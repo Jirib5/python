@@ -59,7 +59,7 @@ const SCREENS = {
     const sReason = sleepBlock();
     return card("Bedenin", stateGrid()
         + p("Zihinsel işlerde verimin " + lower(effWord(efficiency("zihinsel"))) + ", bedensel işlerde " + lower(effWord(efficiency("bedensel"))) + ".", "muted")
-        + row(btn("Ayrıntılar", "body", "", { s: 1 })))
+        + row(btn("Ayrıntılar", "body", "", { s: 1 })), "wide")
       + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "scene", "yemek", { main: 1 }))))
       + card("Kısa dinlenme", p("Bugün kalan gündüz dinlenme hakkın: " + restRemaining() + " dakika.", "muted")
         + row(restBtns) + (restReason ? p(restReason, "warn") : ""))
@@ -143,6 +143,14 @@ function renderTop() {
   pb.setAttribute("aria-pressed", R.paused);
   const st = `<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
+  const who = "Şehzade " + S.p.name;
+  if ($("who-name").textContent !== who) { $("who-name").textContent = who; $("who-sub").textContent = S.p.age + " yaşında · Kütahya"; drawWho(); }
+}
+
+export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };
+export function drawWho() {
+  const cv = $("who-pic");
+  if (cv && cv.offsetWidth) drawPortrait(cv, PLAYER_LOOK, mod());
 }
 
 export function drawHero() {
