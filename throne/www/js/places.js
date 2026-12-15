@@ -27,7 +27,7 @@ const tired = () => S.p.physical >= 85 ? "Bunun için fazla yorgunsun. Biraz din
 function placeScene(id, def) {
   const pl = PLACES[id];
   let closing = false;
-  const sc = makeScene({ title: pl.name, draw: (ctx, w, h, m) => drawPlace(ctx, w, h, m, id), ...def });
+  const sc = makeScene({ title: pl.name, life: id, draw: (ctx, w, h, m) => drawPlace(ctx, w, h, m, id), ...def });
   sc.menu = () => {
     if (closing) return;
     const list = def.choices().filter(Boolean);
@@ -69,7 +69,7 @@ SCENES.oda = () => {
     },
   });
   async function windowLook() {
-    const r = await sc.run({ title: "Pencereden bakıyorsun", minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .2, sabir: .1 }, rep: "pencere", anim: "pencere", real: 7 });
+    const r = await sc.run({ title: "Pencereden bakıyorsun", minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .05, sabir: .03 }, rep: "pencere", anim: "pencere", real: 9 });
     const m = mod();
     let t = m < 420 ? "Şafak kalenin burçlarını pembeye boyuyor. Aşağıda çarşının ilk dumanları yükseliyor."
       : m < 1080 ? "Kale tepesinin eteklerinde çömlekçilerin fırınları tütüyor. Kütahya'nın çinileri bütün memlekete gider."
@@ -98,8 +98,10 @@ SCENES.oda = () => {
     ]);
   }
   async function write(to, k) {
-    const r = await sc.run({ title: "Mektup yazıyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, bilgi: .2 } });
-    const fast = take("ulak");
+    const fast = has("ulak");
+    sc.setText("Kalemi mürekkebe batırıp yazmaya başlıyorsun…");
+    const r = await sc.run({ title: "Mektup yazıyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, bilgi: .2 }, anim: "mektup", real: 10.5, extra: { fast } });
+    take("ulak");
     writeLetter(to, k, fast); setFlag("mektup_yazildi");
     const name = to === "murad" ? "ağabeyin Murad'a" : "ablan İsmihan'a";
     sc.after("Mektubunu " + name + " yazıp mühürledin. " + (fast ? "Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir." : "Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)"), r);
@@ -386,7 +388,7 @@ SCENES.ahir = () => {
     },
   });
   async function groom() {
-    const r = await sc.run({ title: "Kırat'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 } });
+    const r = await sc.run({ title: "Kırat'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 }, anim: "timar", real: 9, extra: { oats: has("yulaf") } });
     const oats = take("yulaf");
     S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + (oats ? 8 : 4));
     sc.after("Kırat'ın yelesini tarayıp önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + ".", r);
@@ -426,7 +428,7 @@ SCENES.avlu = () => {
     },
   });
   async function watch() {
-    const r = await sc.run({ title: "Dışarıyı izliyorsun", minutes: 30, kind: "sakin", mental: 1, physical: 1, traits: { gozlem: .6, siyasi: .2 }, rep: "avlu", anim: "disari", real: 14 });
+    const r = await sc.run({ title: "Dışarıyı izliyorsun", minutes: 30, kind: "sakin", mental: 1, physical: 1, traits: { gozlem: .12, siyasi: .04 }, rep: "avlu", anim: "disari", real: 14 });
     const m = mod();
     const events = m < 360 || m >= 1260 ? ["Gece sessiz. Yalnızca nöbet değişimini görüyorsun."]
       : ["Bir çömlekçi, sarayın mutfağı için çini kâseler getiriyor. Muhafızlar sandıkları tek tek açıyor.",

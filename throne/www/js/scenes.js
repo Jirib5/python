@@ -10,7 +10,8 @@ import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM } from "./shop.js";
 import { drawAction } from "./anim.js";
-import { drawPainting, portrait, MOOD_FACE } from "./paint.js";
+import { drawFlat } from "./flat.js";
+import { portrait, MOOD_FACE, drawSpeaker, hasPortrait } from "./paint.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { formatNarr, formatChoice, speak, stopSpeaking } from "./text.js";
 import { settings } from "./audio.js";
@@ -24,6 +25,16 @@ export function drawArt() {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
     sc.draw(ctx, w, h, mod());
   });
+  if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
+}
+// Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
+const SPEAKERS = [[/Hoca/, "hoca"], [/Annen/, "anne"], [/Bahçıvan|Yusuf/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip/, "katip"], [/Ömer/, "omer"]];
+const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
+function speakerOn(cv, id) {
+  const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || "";
+  drawSpeaker(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""));
 }
 // Animasyon sırasında sahneye dokunmak işi hızlandırır.
 export function hurryAction() {
@@ -48,6 +59,8 @@ export function makeScene(def) {
   };
   sc.run = async a => {
     sc.busy = true;
+    const who = a.who || (a.kind === "sosyal" ? speakerOf(a.title) : null);
+    sc.speaker = who && hasPortrait(who) ? who : null;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
@@ -140,7 +153,7 @@ const ALI = [
 ];
 function gardenScene() {
   let closing = false;
-  const sc = makeScene({ title: "Saray bahçesi", draw: (ctx, w, h, m) => drawPainting(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
+  const sc = makeScene({ title: "Saray bahçesi", life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
@@ -249,8 +262,8 @@ function dinnerScene() {
   const withFather = !fatherAway();
   const present = withFather ? ["anne", "baba"] : ["anne"];
   const sc = makeScene({
-    title: "Akşam sofrası",
-    draw: (ctx, w, h, m) => drawPainting(ctx, w, h, m, "sofra") || drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
+    title: "Akşam sofrası", life: "sofra",
+    draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sofra", { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }) || drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
   });
   sc.canLeave = () => done && !sc.busy;
 

@@ -1,6 +1,6 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.9.3";
+export const VERSION = "0.9.4";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -31,7 +31,7 @@ export const C = {
 
   AUTOSAVE_MIN: 30, AUTOSAVE_REAL_MS: 5000,
   // Özellik büyüme eğrisi: değer yükseldikçe kazanç azalır. 0 = eğri yok, 1 = normal, 2 = çok yavaş.
-  TRAIT_CURVE: 1,
+  TRAIT_CURVE: 1.6,
   // Aynı faaliyetin gün içindeki tekrarı: 1. sefer tam, 2. yarım, sonrası özellik vermez.
   REPEAT_GAIN: [1, 0.5, 0],
   // Çarşı (Hacı Ömer'in tezgâhı): sabah ezanından sonra açılır, ikindiden sonra kapanır.

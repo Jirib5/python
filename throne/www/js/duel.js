@@ -3,6 +3,7 @@
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawTraining } from "./art2.js";
+import { drawFlat } from "./flat.js";
 
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -66,7 +67,7 @@ export function swordDuel(cv, { skill = 10, m = 720, look, foeHp = 5, lives = 3,
         const dt = now - t0, u = Math.min(w, h);
         ctx.save();
         if (shake > 0) { ctx.translate((Math.random() - 0.5) * 14 * shake, (Math.random() - 0.5) * 10 * shake); shake = Math.max(0, shake - 0.06); }
-        drawTraining(ctx, w, h, m, { noTargets: true });
+        if (!drawFlat(ctx, w, h, m, "talim", { quiet: true, noTalk: true })) drawTraining(ctx, w, h, m, { noTargets: true });
         // zemin gölgesi ve toz
         ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.86, u * 0.16, u * 0.035, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -150,7 +151,7 @@ export function swordDuel(cv, { skill = 10, m = 720, look, foeHp = 5, lives = 3,
     function hud(ctx, w, h, u) {
       const pad = Math.max(10, u * 0.03), f = Math.max(13, Math.round(u * 0.04));
       ctx.fillStyle = "rgba(15,3,6,.72)"; ctx.fillRect(0, 0, w, f * 2.3);
-      ctx.font = `700 ${f}px "Source Sans 3", sans-serif`; ctx.textBaseline = "middle";
+      ctx.font = `700 ${f}px Spectral, Georgia, serif`; ctx.textBaseline = "middle";
       const cy = f * 1.15;
       // oyuncu canı: kalpler yerine kalkanlar
       ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "left"; ctx.fillText("Sen", pad, cy);
@@ -247,20 +248,26 @@ function player(ctx, x, y, s, look, lunge, slash) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(-lunge * 0.06);
   // gövde (arkadan)
   ctx.fillStyle = robe; ctx.beginPath();
-  ctx.moveTo(-s * 0.3, -s * 1.15); ctx.lineTo(s * 0.3, -s * 1.15); ctx.quadraticCurveTo(s * 0.62, -s * 0.5, s * 0.6, 0); ctx.lineTo(-s * 0.6, 0); ctx.quadraticCurveTo(-s * 0.62, -s * 0.5, -s * 0.3, -s * 1.15); ctx.fill();
-  ctx.strokeStyle = trim; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.48, -s * 0.55); ctx.lineTo(s * 0.48, -s * 0.55); ctx.stroke();
+  // ince, dik bir genç: dar omuzlar, belde kuşak, aşağı doğru hafif açılan kaftan
+  ctx.moveTo(-s * 0.24, -s * 1.12); ctx.quadraticCurveTo(-s * 0.27, -s * 1.02, -s * 0.24, -s * 0.85);
+  ctx.lineTo(-s * 0.17, -s * 0.58); ctx.lineTo(-s * 0.3, 0); ctx.lineTo(s * 0.3, 0); ctx.lineTo(s * 0.17, -s * 0.58);
+  ctx.lineTo(s * 0.24, -s * 0.85); ctx.quadraticCurveTo(s * 0.27, -s * 1.02, s * 0.24, -s * 1.12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-s * 0.012, -s * 0.56, s * 0.024, s * 0.56);   // kaftan yırtmacı
+  ctx.strokeStyle = trim; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.moveTo(-s * 0.175, -s * 0.6); ctx.lineTo(s * 0.175, -s * 0.6); ctx.stroke();   // kuşak
+  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.09; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-s * 0.22, -s * 1.0); ctx.lineTo(-s * 0.27, -s * 0.62); ctx.stroke();   // sol kol
   // baş (arkadan): kavuk
-  ctx.fillStyle = "#e2b98f"; ctx.beginPath(); ctx.arc(0, -s * 1.27, s * 0.15, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.ellipse(0, -s * 1.38, s * 0.2, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e2b98f"; ctx.fillRect(-s * 0.05, -s * 1.2, s * 0.1, s * 0.1);   // boyun
+  ctx.beginPath(); ctx.arc(0, -s * 1.27, s * 0.12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.ellipse(0, -s * 1.37, s * 0.16, s * 0.13, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = robe; ctx.beginPath(); ctx.ellipse(0, -s * 1.5, s * 0.07, s * 0.08, 0, 0, Math.PI * 2); ctx.fill();
   if (look && look.plume) { ctx.fillStyle = look.plume; ctx.beginPath(); ctx.ellipse(s * 0.06, -s * 1.62, s * 0.03, s * 0.13, 0.35, 0, Math.PI * 2); ctx.fill(); }
   // kılıç kolu: sağ omuzdan sipahiye doğru; kritikte yukarıdan aşağı savurma
-  const sx = s * 0.26, sy = -s * 1.0;
+  const sx = s * 0.22, sy = -s * 1.04;
   const a = slash ? lerp(-1.9, 0.2, ease(slash)) : lerp(-0.5, -0.3, lunge);
   const hx = sx + Math.cos(a) * s * 0.42, hy = sy + Math.sin(a) * s * 0.42;
-  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.12; ctx.lineCap = "round";
+  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
-  ctx.fillStyle = "#e2b98f"; ctx.beginPath(); ctx.arc(hx, hy, s * 0.06, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e2b98f"; ctx.beginPath(); ctx.arc(hx, hy, s * 0.05, 0, Math.PI * 2); ctx.fill();
   blade(ctx, hx, hy, a - 0.25, s * 0.95, trim);
   ctx.restore();
 }

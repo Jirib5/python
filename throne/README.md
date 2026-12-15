@@ -21,6 +21,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.9.4 güncellemesi: haritadaki gibi sade, canlı mekânlar
+- Mekân sahneleri (bahçe, talim, avlu kapısı, pencereden kale, ok meydanı, ahır, oda, sofra, ders, kütüphane) artık yağlı boya tablo değil: haritadaki gibi düz renkli, sade çizimler (`js/flat.js`).
+- Arka planda hayat hep akar: bahçede gezinip konuşan cariyeler, çalışan bahçıvan, testi taşıyan Ali; talimde kılıç çalışanlar ve koşan asker; kapının ardında kervan, yolcular, dörtnala sipahi; su halkaları, kuşlar, kelebekler.
+- Kale tek ve yerinde: geniş bir tepenin düz sırtında, kapısından inen yolla. Gelişigüzel serpiştirilmiş kale yok.
+- İnsanlar ince, düz renkli figürler; kimse şişman değil.
+- Uyku (yatağa uzanma → kararma → rüyada savaş), mektup yazma ve ulağa verme, at tımarı ve at binişi de aynı sade çizimle.
+- Ok atmada her atışın puanı büyükçe anında görünür, oyun bitince toplam ortada çıkar.
+- Avluyu izlemek ve kaleyi seyretmek az özellik verir; özellik yükseldikçe artış yavaşlar.
+- Herkese yağlı boya portre: Hoca, Ferhad, Kethüda, Abdi, Bali, Ali, Kâtip, Hacı Ömer. Konuşan kişinin portresi sahnede görünür.
+
 ## 0.9.3 güncellemesi: "Kadife ve mum ışığı" görünümü
 
 - Yeni görsel tasarım: kadife bordo zemin ve çintemani deseni, gece panelleri, sırma altını çerçeveler, kızıl kehribar ana düğmeler. Yazılar Cormorant Garamond (başlık ve saat) ve Spectral (anlatım, italik).

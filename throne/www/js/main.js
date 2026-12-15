@@ -10,6 +10,8 @@ import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
 import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
+import { drawSleep } from "./anim.js";
+import { playerLook } from "./shop.js";
 import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
@@ -214,6 +216,19 @@ $("t-new").addEventListener("click", () => {
 });
 window.addEventListener("resize", drawTitle);
 
+// ---------- uyku sahnesi: uzanma → kararma → sayaç → rüyada savaş
+let sleepT0 = 0, sleepT = 0;
+function sleepFrame(now) {
+  const ov = $("busyov");
+  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
+  if (!sleepT0) { sleepT0 = now; ov.classList.add("sleep"); }
+  if (now - sleepT < 33) return; sleepT = now;
+  const e = (now - sleepT0) / 1000;
+  const ph = e < 3.6 ? "p-yatis" : e < 5.2 ? "p-karanlik" : "p-ruya";
+  if (!ov.classList.contains(ph)) { ov.classList.remove("p-yatis", "p-karanlik", "p-ruya"); ov.classList.add(ph); }
+  paint($("bo-art"), (ctx, w, h) => drawSleep(ctx, w, h, mod(), e, playerLook()));
+}
+
 // ---------- başlat
 let last = performance.now();
 let mapT = 0, ambT = 0, artT = 0;
@@ -222,6 +237,8 @@ function frame(now) {
   last = now;
   step(dt);
   if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
+  else if (R.scene && !R.hold && !R.scene.anim && R.scene.life && now - artT > 50) { artT = now; drawArt(); }   // arka planda akan hayat
+  sleepFrame(now);
   if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
   if (now - ambT > 1000) { ambT = now; updateAmbient(); }
   requestAnimationFrame(frame);

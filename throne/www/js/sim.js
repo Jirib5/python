@@ -118,8 +118,8 @@ export function efficiency(kind) {
 }
 export const effWord = v => v >= 0.9 ? "Yüksek" : v >= 0.75 ? "İyi" : v >= 0.55 ? "Düşük" : "Çok düşük";
 
-// Başta hızlı, yükseldikçe yavaş: 20'de ~%80, 50'de ~%45, 80'de ~%20 hız (TRAIT_CURVE=1).
-export const traitRate = v => Math.max(0.12, Math.pow(Math.max(0, 1 - v / 110), 1.4 * C.TRAIT_CURVE));
+// Başta hızlı, yükseldikçe çok yavaş: 20'de ~%64, 50'de ~%26, 80'de ~%7 hız (TRAIT_CURVE=1.6).
+export const traitRate = v => Math.max(0.05, Math.pow(Math.max(0, 1 - v / 110), 1.4 * C.TRAIT_CURVE));
 export function growTrait(id, amount) {
   if (!(id in S.p.traits) || amount <= 0) return 0;
   const before = S.p.traits[id];
@@ -166,7 +166,11 @@ export async function sleep(minutes) {
   await travel("oda");
   const bedAt = S.t;
   setState("uyuyor");
-  await spend(minutes, C.SLEEP_RATE);
+  // önce yatağa uzanırsın ve oda kararır (birkaç saniye), sonra uyku hızla akar, rüya görürsün
+  R.sleepWoke = false;
+  const first = Math.min(10, minutes);
+  await spend(first, first / 5.4);
+  if (!R.sleepWoke && minutes > first) await spend(minutes - first, Math.max(30, (minutes - first) / 9));
   const slept = S.t - bedAt;
   setState("uyanik");
   let text = "Yatış " + fmtTime(bedAt) + ", kalkış " + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
@@ -176,7 +180,7 @@ export async function sleep(minutes) {
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
-export function wakeEarly() { if (S.p.state === "uyuyor") finishSpend(); }
+export function wakeEarly() { if (S.p.state === "uyuyor") { R.sleepWoke = true; finishSpend(); } }
 
 // ============================================================ dünya
 // Haberin geldiği gecenin ardından baban saraydan ayrılmış olur (oyunun kurgusu).
