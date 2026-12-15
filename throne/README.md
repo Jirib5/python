@@ -1,4 +1,4 @@
-# THRONE 0.9
+# THRONE 0.10
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,17 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.10.0 güncellemesi: Cihan Hâkimiyeti
+- **Yeni kip: Cihan Hâkimiyeti.** Başlık ekranında "Cihan Hâkimiyeti"ni seç, Eylül 1566 dünyasından bir devlet al: Osmanlı, Safevî, Habsburg, İspanya, Venedik, Fransa, Lehistan-Litvanya, Moskova, Portekiz, İngiltere, Kırım, Fas, Papalık, İsveç, Danimarka. Her birinin 1566'daki hükümdarı, toprakları, orduları, donanmaları, savaşları ve ittifakları gerçeğe göredir.
+- **Büyük dünya haritası** (`js/worldmap.js`): Atlas Okyanusu'ndan Horasan'a, İskandinavya'dan Yemen'e portolan üslubunda düz bir harita; 200'e yakın şehir, kaleler, nehirler, dağlar, pusula hatları. Sürükle, kaydır ya da iki parmakla yakınlaştır.
+- **Ordular ve donanmalar**: Bir orduya dokun, "Yürüt" de, gideceği şehri göster; yol haritada çizilir. Düşman şehrine giren ordu kuşatma kurar, kale gücüne göre aylar sürer. Kadırgalar limandan limana yelken açar, orduları taşıyıp çıkarma yapar (Kıbrıs, Girit, Rodos gibi adalar ancak böyle alınır). Şehirde asker topla, gemi yap, kaleyi güçlendir.
+- **Aylık tur**: "Ay geçir" ile ordular yürür, donanmalar yelken açar; meydan muharebeleri, deniz savaşları ve fetihler kısa animasyonlarla sahnelenir (`js/battle.js`). "▸▸" ile aylar kendiliğinden akar, önemli bir an gelince durur.
+- **Diplomasi**: Savaş ilan et, barış teklif et, ittifak öner, elçi ve hediye gönder, yenilen düşmandan haraç iste. Müttefikler yardıma çağrılır; reddedersen ittifak bozulur.
+- **Tarih kendi tarihinde gelir** (`js/world.js`): Edirne Antlaşması (1568), Felemenk ve Alpujarras isyanları, Astrahan seferi (1569), Lublin Birliği, Kıbrıs seferi (1570), Kutsal İttifak ve İnebahtı (1571), Moskova'nın yakılması ve Molodi, Saint-Barthélemy, Venedik barışı (1573), Tunus (1574), Kasr-ı Kebir (1578), Safevî seferi, İber Birliği (1580), Büyük Armada (1588), Ferhad Paşa Antlaşması (1590), Uzun Savaş (1593), Eğri ve Haçova (1596), Nantes Fermanı (1598)... Hükümdarlar tarihî tarihlerinde değişir. Olay senin devletini ilgilendiriyorsa kararı sen verirsin: tarihe uyabilir ya da başka bir yol seçebilirsin.
+- **Yapay zekâ devletler** asker toplar, donanma kurar, sınırdaki kaleleri güçlendirir, düşman şehirlerini kuşatır, gemiyle çıkarma yapar, yorulunca barış ister.
+- **Şehzadeden padişaha**: Şehzade hikâyesinde üçüncü bölümü bitirince Bugün sekmesinde "Yıllar geçsin" kartı çıkar. Yıllar akar, şehzade büyür; 1574 kışında cülus töreniyle tahta çıkar ve Osmanlı'yı Cihan haritasında yönetirsin (bu yol kurgusal bir alternatif tarihtir).
+- Cihan kaydı ayrı tutulur (`throne_realm_v1`); şehzade kaydına dokunmaz.
 
 ## 0.9.5 güncellemesi: konuşan kişiler canlı
 - Sahnelerde konuşurken yağlı boya portre yerine haritadaki gibi sade, canlı bir yarım boy çıkar: nefes alır, göz kırpar, konuşurken ağzı ve eli oynar, yüzü ruh hâline göre değişir (`js/talker.js`).

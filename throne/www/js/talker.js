@@ -31,7 +31,7 @@ export const MOOD_EXPR = { neseli: "mutlu", memnun: "gururlu", endiseli: "endise
 // Yarım boy kişi. (x, y): gövdenin alt ortası; s: alt kenardan başlığın tepesine boy.
 // o: { t, talk (0–1 konuşma), expr, dir (1 sağa bakar), look (renk değişikliği), gesture }
 export function drawTalker(ctx, x, y, s, id, o = {}) {
-  const L = { ...(LOOKS[id] || LOOKS.sen), ...(o.look && o.look.robe ? { robe: o.look.robe, trim: o.look.trim || (LOOKS[id] || {}).trim } : {}) };
+  const L = { ...(LOOKS[id] || LOOKS.sen), ...(o.look && o.look.robe ? { robe: o.look.robe, trim: o.look.trim || (LOOKS[id] || {}).trim } : {}), ...(o.look && o.look.full ? o.look : {}) };
   const line = dk(L.robe, 0.5), lw = Math.max(1.2, s * 0.005);
   const t = o.t || 0, talk = o.talk || 0, expr = o.expr || "dusunceli", dir = o.dir || 1;
   const breathe = Math.sin(t * 1.7) * s * 0.004;

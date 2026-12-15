@@ -1,9 +1,9 @@
 // Basit çevrimdışı önbellek: oyun bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = "throne-0.9.5";
+const CACHE = "throne-0.10.0";
 const FILES = [
   "./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg",
   "./js/main.js", "./js/config.js", "./js/util.js", "./js/state.js", "./js/sim.js", "./js/ui.js", "./js/art.js", "./js/scenes.js",
-  "./js/art2.js", "./js/map.js", "./js/placeart.js", "./js/places.js", "./js/story.js", "./js/letters.js", "./js/minigame.js", "./js/audio.js", "./js/shop.js", "./js/icons.js", "./js/duel.js", "./js/text.js", "./js/facts.js", "./js/anim.js", "./js/paint.js", "./js/life.js", "./js/flat.js", "./js/talker.js",
+  "./js/art2.js", "./js/map.js", "./js/placeart.js", "./js/places.js", "./js/story.js", "./js/letters.js", "./js/minigame.js", "./js/audio.js", "./js/shop.js", "./js/icons.js", "./js/duel.js", "./js/text.js", "./js/facts.js", "./js/anim.js", "./js/paint.js", "./js/life.js", "./js/flat.js", "./js/talker.js", "./js/world.js", "./js/realm.js", "./js/worldmap.js", "./js/battle.js", "./js/realmui.js",
   "./img/p/abdi.jpg", "./img/p/ali.jpg", "./img/p/anne.jpg", "./img/p/baba.jpg", "./img/p/bali.jpg", "./img/p/bostanci.jpg", "./img/p/ferhad.jpg", "./img/p/hoca.jpg", "./img/p/ismihan.jpg", "./img/p/katip.jpg", "./img/p/kethuda.jpg", "./img/p/murad.jpg", "./img/p/omer.jpg", "./img/p/sen.jpg", "./img/p/sokollu.jpg", "./img/s/acilis.jpg",
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
