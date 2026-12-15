@@ -162,7 +162,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 .b:focus-visible, #nav button:focus-visible, #pause:focus-visible, #fs:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 /* durum kelimeleri */
-.state { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 8px; }
+.state { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 8px; }
 .state div { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(201, 162, 74, .18); }
 .state span { display: block; font-size: 12px; color: var(--muted); }
 .state b { font: 18px/1.2 var(--serif); font-weight: 400; color: var(--cream); }
@@ -1078,3 +1078,85 @@ body { font-variant-numeric: lining-nums; }
 .rw-tech small { display: block; color: var(--gold); font-size: 12.5px; }
 .rw-tech p { margin: 4px 0 0; font-size: 12.5px; color: var(--beige); }
 @media (max-width: 700px) { .rw-fgrid { grid-template-columns: 1fr; } .rw-tech { grid-template-columns: 1fr; } }
+
+/* ---------- 0.12 ahır, at takımı ve satış */
+.card.stable { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 14px; padding: 12px; }
+.card.stable .stv { border-radius: 12px; overflow: hidden; border: 1px solid rgba(232, 194, 122, .35); min-height: 220px; }
+.card.stable .stv canvas { display: block; width: 100%; height: 100%; min-height: 220px; }
+.card.stable h3 small { font: italic 14px var(--serif, Georgia, serif); color: var(--beige); margin-left: 6px; }
+.card.stable .row { flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.slots { display: grid; gap: 6px; margin: 8px 0; }
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, .2); border: 1px solid rgba(232, 194, 122, .18); }
+.slot span { color: var(--beige); font-size: 13px; min-width: 112px; }
+.slot b { font-weight: 600; color: var(--gold-hi, #f0d79a); margin-right: auto; font-size: 14px; }
+.slot .b.s { padding: 4px 10px; font-size: 13px; }
+.hstat { color: #d8c8a0; letter-spacing: .02em; margin: 2px 0 6px; }
+.lockr { color: #e0a890; margin: 4px 0; }
+.card.item.horse { border-color: rgba(232, 194, 122, .35); }
+@media (max-width: 720px) { .card.stable { grid-template-columns: 1fr; } .card.stable .stv, .card.stable .stv canvas { min-height: 180px; } }
+/* mini oyun sırasında dar ekranda resim büyür */
+@media (max-width: 999px) { #scene.mg { grid-template-rows: 66% minmax(0, 1fr); } }
+
+/* ---------- 0.12 yeni oyun akışı: dil, devlet, kayan giriş, karanlık duyuru */
+#ng { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: calc(16px + var(--st, 0px)) 16px calc(16px + var(--sb, 0px)); background: radial-gradient(ellipse at 50% 30%, #2a0a12, #0c0205 70%); color: #f4e8cc; animation: fadein .5s ease-out; overflow: auto; }
+#ng[hidden] { display: none; }
+#ng.out { animation: ngout .7s ease-in forwards; }
+@keyframes ngout { to { opacity: 0; } }
+.ng-box { width: min(620px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 24px 24px 18px; border-radius: 20px; background: rgba(26, 6, 10, .82); border: 1px solid var(--line-strong, rgba(232, 194, 122, .4)); box-shadow: 0 24px 70px rgba(0, 0, 0, .6); }
+.ng-box.wide { width: min(1040px, 100%); }
+.ng-box h1 { margin: 0; font: 400 40px/1.1 var(--serif, Georgia, serif); color: var(--gold-hi, #f0d79a); }
+.ng-kick { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #c9a24a; }
+.ng-sub { margin: 0 0 6px; color: #d8c8a0; font-size: 15px; line-height: 1.5; }
+.ng-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(232, 194, 122, .5); background: rgba(0, 0, 0, .3); }
+.ng-search span { font-size: 20px; color: #c9a24a; }
+.ng-search input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: #f4e8cc; font: 16px var(--sans, system-ui, sans-serif); outline: none; }
+.ng-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; overflow: auto; max-height: min(46vh, 420px); padding: 2px; }
+.ng-li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232, 194, 122, .22); background: rgba(0, 0, 0, .25); color: #f4e8cc; text-align: start; cursor: pointer; font: inherit; }
+.ng-li b { font-weight: 600; font-size: 16px; }
+.ng-li span { font-size: 13px; color: #cdb894; }
+.ng-li em { font-size: 11.5px; color: #9a8a6a; font-style: normal; }
+.ng-li.on { border-color: #e8c27a; background: rgba(232, 194, 122, .16); box-shadow: inset 0 0 0 1px #e8c27a; }
+.ng-li.on em { color: #e8c27a; }
+.ng-li:focus-visible, .ng-era-c:focus-visible { outline: 2px solid #e8c27a; outline-offset: 2px; }
+.ng-empty { color: #cdb894; font-style: italic; }
+.ng-acts { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.ng-eras { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; overflow: auto; max-height: min(62vh, 620px); padding: 2px; }
+.ng-era-c { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 14px 12px 18px; border-radius: 14px; border: 1px solid rgba(232, 194, 122, .3); background: linear-gradient(160deg, color-mix(in srgb, var(--ec) 38%, transparent), rgba(0, 0, 0, .35)); color: #f4e8cc; text-align: start; cursor: pointer; font: inherit; overflow: hidden; }
+.ng-era-c .ng-flag { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--ec); }
+.ng-era-c b { font: 400 23px/1.15 var(--serif, Georgia, serif); color: #fff1d0; }
+.ng-when { font-size: 13px; color: #e8c27a; letter-spacing: .02em; }
+.ng-pitch { font-size: 13.5px; color: #d8c8a0; line-height: 1.45; }
+.ng-era-c em { margin-top: 6px; font-style: normal; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid #e8c27a; color: #e8c27a; }
+.ng-era-c:not(.lock) { border-color: #e8c27a; box-shadow: 0 0 0 1px rgba(232, 194, 122, .35), 0 10px 30px rgba(122, 31, 43, .4); }
+.ng-era-c:not(.lock) em { background: #e8c27a; color: #2a0a10; font-weight: 600; }
+.ng-era-c.lock { filter: grayscale(.65) brightness(.72); cursor: not-allowed; }
+.ng-era-c.lock em { border-color: rgba(232, 194, 122, .4); color: #cdb894; }
+.ng-era-c.shake { animation: ngshake .4s; }
+@keyframes ngshake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+/* kayan giriş */
+#ng.ng-crawl { background: #000; place-items: stretch; padding: 0; overflow: hidden; }
+.ng-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 22%, #fff8, transparent), radial-gradient(1px 1px at 72% 12%, #fff6, transparent), radial-gradient(1.5px 1.5px at 42% 64%, #fff5, transparent), radial-gradient(1px 1px at 88% 78%, #fff6, transparent), radial-gradient(1px 1px at 24% 86%, #fff4, transparent); opacity: .7; }
+.ng-roll { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 72%, transparent 100%); }
+.ng-txt { position: absolute; left: 50%; width: min(680px, 88vw); transform: translate(-50%, 100vh); animation: ngroll 34s linear forwards; text-align: center; }
+@keyframes ngroll { to { transform: translate(-50%, -110%); } }
+.ng-txt p { margin: 0 0 26px; font: 400 clamp(19px, 2.6vw, 27px)/1.55 var(--serif, Georgia, serif); color: #e9dcc0; }
+.ng-txt p.big { font-size: clamp(34px, 5vw, 56px); color: #f0d79a; letter-spacing: .04em; }
+.ng-txt p.gold { color: #f0d79a; }
+.ng-txt p.red { color: #e0706a; font-size: clamp(22px, 3vw, 32px); }
+.ng-txt p.gap { height: 30px; }
+.ng-skip { position: absolute; right: calc(16px + var(--sr, 0px)); bottom: calc(16px + var(--sb, 0px)); opacity: .8; }
+/* karanlık duyuru */
+#ng.ng-dark { background: #000; animation: ngdark 1.4s ease-out; }
+@keyframes ngdark { from { background: rgba(0, 0, 0, 0); } to { background: #000; } }
+.ng-ash { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ng-ash i { position: absolute; top: -10px; left: var(--x); width: 3px; height: 3px; border-radius: 50%; background: rgba(200, 190, 170, .35); animation: ngash var(--d) linear var(--w) infinite; }
+@keyframes ngash { to { transform: translate(30px, 110vh); } }
+.ng-dbox { position: relative; width: min(640px, 100%); text-align: center; padding: 10px 8px; }
+.ng-dk { margin: 0 0 10px; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #8a6a5a; opacity: 0; animation: fadein 1s ease-out .4s forwards; }
+.ng-dbox h1 { margin: 0; font: 400 clamp(30px, 5vw, 50px)/1.15 var(--serif, Georgia, serif); color: #e9dcc0; opacity: 0; animation: ngtitle 1.6s ease-out .7s forwards; }
+@keyframes ngtitle { from { opacity: 0; letter-spacing: .12em; filter: blur(6px); } to { opacity: 1; letter-spacing: .01em; filter: none; } }
+.ng-rule { width: 0; height: 1px; margin: 18px auto; background: linear-gradient(90deg, transparent, #8a1f2b, transparent); animation: ngrule 1.4s ease-out 1.2s forwards; }
+@keyframes ngrule { to { width: 70%; } }
+.ng-dl { margin: 0 0 14px; font: italic 400 clamp(16px, 2.1vw, 20px)/1.6 var(--serif, Georgia, serif); color: #cdbfa6; opacity: 0; animation: fadein 1.2s ease-out forwards; }
+.ng-dgo { margin-top: 18px; opacity: 0; animation: fadein 1s ease-out forwards; }
+@media (max-width: 600px) { .ng-box { padding: 18px 14px 14px; } .ng-box h1 { font-size: 30px; } .ng-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

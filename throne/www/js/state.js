@@ -29,7 +29,8 @@ export function freshState() {
       rels, known, moods: {}, dinner: "bekliyor", flags: {}, counters: {}, memories,
       chapter: 1, goalsDone: [],
       books: {},                       // kitap id → okunan saat
-      horse: { bond: 30, fed: -1 },    // Kırat ile bağ
+      horse: { bond: 30, fed: -1, cur: "kirat", wear: {}, bonds: {} },    // bindiğin at, bağ ve takım
+      itibar: 10, race: { won: {}, ran: {}, last: -1 },
       letters: { out: [], inbox: [] },
       best: { archery: 0 },
       akce: 60, inv: { kaftan_yesil: 1 },   // akçe ve heybe (eşya id → adet)

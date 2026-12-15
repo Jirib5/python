@@ -40,6 +40,7 @@ export const CHAPTERS = {
       { id: "mektup3", text: "Murad'a ya da İsmihan'a mektup yaz", done: () => sentTo("murad", c().taht_gun || 0) || sentTo("ismihan", c().taht_gun || 0) },
       { id: "hediye", text: "Annene bir hediye ver", done: () => counter("hediye_anne") > 0 },
       { id: "ok35", text: "Talimde 35 puan ya da üstü ok at", done: () => S.w.best.archery >= 35, progress: () => "En iyi: " + S.w.best.archery },
+      { id: "kosu", text: "Bir at koşusunda ilk üçe gir (Ahır → At koşusu)", done: () => ((S.w.race || {}).bestPlace || 9) <= 3, progress: () => (S.w.race && S.w.race.bestPlace) ? "En iyi: " + S.w.race.bestPlace + "." : "Henüz koşmadın" },
     ],
   },
 };
@@ -56,6 +57,7 @@ export function checkGoals() {
       hooks.toast("Hedef tamamlandı: " + g.text.split(/[:(]/)[0].trim());
       hooks.sound("chime");
       earn(15, "Hedef ödülü:");
+      S.w.itibar = Math.min(100, (S.w.itibar ?? 10) + 1);
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal("Bölümün bütün hedeflerini tamamladın: " + ch.title + ".", "olay", ["bolum"]);
@@ -85,7 +87,14 @@ minuteListeners.push(m => {
     S.w.chapter = 3;
     changeRel("anne", "guven", 3);
     journal("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun.", "dogrulanmis", ["taht"]);
-    hooks.story("Üçüncü bölüm: Yeni padişahın oğlu",
+    const ch3 = () => hooks.story("Üçüncü bölüm: Yeni padişahın oğlu",
       "Bir ağa seni annenin dairesine çağırıyor. Annen ayakta, gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü ordu dönene kadar gizli tutuldu. Baban o gece haberi aldı ve İstanbul'a gitti. Şimdi tahtta oturuyor.\"\n\nBir an susuyor, sonra ekliyor: \"Artık padişahın oğlusun. Her sözün, her adımın tartılacak.\"");
+    const dark = { kicker: "Beşinci gün", title: "Sultan Süleyman Han vefat etti",
+      lines: ["Kırk altı yıl hüküm süren Kanunî, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı.",
+        "Sadrazam Sokollu ölümü ordudan gizledi. Çadırda bir hekim, padişah sanki hastaymış gibi ilaç kaynattı.",
+        "Baban Şehzade Selim gizli bir ulakla haberi aldı ve gece yarısı İstanbul'a at sürdü.",
+        "Bir devrin sonu. Hanedanın yükü artık sizin omuzlarınızda; bir gün senin."],
+      button: "Annenin dairesine koş" };
+    if (hooks.dark) hooks.dark(dark, ch3); else ch3();
   }
 });

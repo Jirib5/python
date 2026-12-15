@@ -1,4 +1,4 @@
-# THRONE 0.10
+# THRONE 0.12
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,19 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.12.0 güncellemesi: çöküşü durdur
+Oyunun ana amacı: bir devlet çöküşe girerken onu kurtarabilir misin? Şimdilik Osmanlı (1566) oynanır; öteki devletler kendi çöküş dönemleriyle sırada.
+
+- **Yeni oyun akışı** (`js/intro.js`, `js/lang.js`): önce dil seçimi (arama çubuklu, 30 dil), sonra devlet ve dönem seçimi (Osmanlı açık; Bizans 1449, Batı Roma 455, Ptolemaios Mısırı, Fransa 1774, Abbâsîler 1242, İspanya 1665, Safevî 1694 kilitli), sonra kararmış ekranda kayan giriş yazısı. İlk beş gün sarayı ve mekanikleri tanımak için; beşinci gün ekran birden kararır, çan çalar ve Kanunî'nin ölümü duyurulur.
+- **Mektuplar seçtiğin dilde**: mektup yazma animasyonundaki yazı artık seçilen dil ve alfabeyle yazılır (Osmanlıca, Arapça, Farsça, Urduca sağdan sola; diğerleri soldan sağa). Arayüz şimdilik Türkçe.
+- **At koşusu** (`js/race.js`): Ahır → At koşusu. Porsuk çayırında üç kademe: Sipahi çocuklarının koşusu, Sancak koşusu, Sancakbeyi'nin büyük koşusu. Sol taraf basılı: kamçı (at hızlanır, nefesi tükenir); sağ taraf: engelde atla. Ödül akçe ve itibar; bir kademeyi kazanınca bir üstü açılır.
+- **Atlar ve at takımı** (`js/horse.js`): Kırat, Türkmen atı, Arap atı, Necd küheylanı; her birinin hızı, nefesi, uysallığı ve günlük ahır masrafı var. Yular, eyer, çul, göğüslük ve alınlık atın üstünde görünür ve koşuyu etkiler. İyi atlar binicilik ve itibar ister; yeni başlayan biri en iyi atı birkaç günde alamaz.
+- **Çarşı**: yeni ürünler (samur kürk, gül yağı, hat levhası, av doğanı, kahve, nal, bahşiş hizmetleri), Hacı Ömer'e yarı fiyatına satış, harçlıktan düşen ahır masrafı. **İtibar** artık Bugün ekranında; koşular ve hedeflerle artar, tahta çıkış mücadelesinde işe yarar.
+- **Bahşiş**: muhbirlerle o gün konuştuktan sonra bahşiş verip biraz daha konuşturabilirsin.
+- **Cihan: devlet nizamı ve maliye** (`js/devlet.js`, `js/court.js`): Nizam göstergesi (rüşvet, yeniçeri disiplini, halk memnuniyeti, borç ve enflasyon), sektör sektör vergi oranları ve memnuniyet, muhtesib denetimi, borç, aylık gelir-gider tablosu ve grafikler, imar (cami, medrese, imaret, kervansaray, bedesten, kışla, tersane, tophane, köprü), topçuluk, tüfek, gemi inşası ve bahriye eğitimi, devşirme / tımar / saray politikaları, beklenmedik krizler, izdivaç ve veliaht.
+- **Cülus bahşişi**: serbest Osmanlı oyunu tarihteki gibi Belgrad önlerinde bahşiş isteyen yeniçerilerle başlar.
+- Yürüyüşler daha yumuşak: dönüşlerde yavaşlama, dizli adım, gövde salınımı.
 
 ## 0.10.0 güncellemesi: Cihan Hâkimiyeti
 - **Yeni kip: Cihan Hâkimiyeti.** Başlık ekranında "Cihan Hâkimiyeti"ni seç, Eylül 1566 dünyasından bir devlet al: Osmanlı, Safevî, Habsburg, İspanya, Venedik, Fransa, Lehistan-Litvanya, Moskova, Portekiz, İngiltere, Kırım, Fas, Papalık, İsveç, Danimarka. Her birinin 1566'daki hükümdarı, toprakları, orduları, donanmaları, savaşları ve ittifakları gerçeğe göredir.
@@ -91,11 +104,31 @@ www/
     scenes.js       sahne iskeleti, bahçe, sofra, mekâna gitme
     places.js       mekân sahneleri
     minigame.js     ok atma
+    duel.js         kılıç düellosu
+    race.js         at koşusu
+    horse.js        atlar, at takımı, itibar, koşu takvimi
+    lang.js         diller ve mektup yazıları
+    intro.js        yeni oyun akışı ve karanlık duyuru
+    world.js        Cihan: devletler, şehirler, tarih
+    realm.js        Cihan: simülasyon
+    worldmap.js     Cihan: harita çizimi
+    battle.js       Cihan: savaş animasyonları
+    realmui.js      Cihan: arayüz ve tur akışı
+    court.js        Cihan: Divan, paşalar, maliye, nizam, krizler
+    courtui.js      Cihan: Divan sahnesi
+    devlet.js       Cihan: vergiler, yapılar, teknolojiler
     story.js        bölümler, hedefler, büyük olaylar
     letters.js      mektuplaşma
     audio.js        sesler ve ayarlar
     shop.js         akçe, ürünler, heybe, hediyeler, harçlık
     icons.js        çarşı ürünlerinin resimleri
+    anim.js         eylem animasyonları (mektup, binicilik, talim)
+    life.js         canlı figürler ve yürüyüş
+    flat.js         düz çizim sahneleri (ahır, oda, avlu)
+    paint.js        tuval yardımcıları
+    talker.js       konuşan portreler
+    text.js         sahne metinleri
+    facts.js        muhbir bilgileri ve dedikodular
     main.js         olaylar, başlık ekranı, oyun döngüsü
 ```
 

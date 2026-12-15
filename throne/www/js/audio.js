@@ -36,6 +36,7 @@ export function sound(kind) {
   else if (kind === "clang") { tone(1320, 0.25, "square", 0.05, 0, 0.7); tone(1980, 0.35, "triangle", 0.05, 0.01, 0.8); tone(660, 0.2, "sawtooth", 0.03); }
   else if (kind === "coin") { tone(1568, 0.12, "triangle", 0.07); tone(2093, 0.25, "triangle", 0.06, 0.07); }
   else if (kind === "page") tone(2400, 0.08, "triangle", 0.02, 0, 0.6);
+  else if (kind === "toll") { tone(73, 3.2, "sine", 0.22); tone(110, 2.6, "sine", 0.1, 0.05); tone(73, 3, "sine", 0.18, 2.6); tone(55, 3.4, "sine", 0.12, 2.6); }
   else if (kind === "story") { tone(392, 1.2, "sine", 0.1); tone(523, 1.2, "sine", 0.07, 0.15); tone(659, 1.4, "sine", 0.06, 0.3); }
 }
 
