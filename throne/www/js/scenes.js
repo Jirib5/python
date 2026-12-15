@@ -2,8 +2,8 @@
 import { C, CHAR, TRAITS, MOODS } from "./config.js";
 import { S, R, mod, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
 import {
-  perform, setLoc, changeRel, mood, isKnown, meet, availableNow, addFatigue, growTrait,
-  joinDinner, dinnerJoinReason, gardenBlock,
+  perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
+  joinDinner, dinnerJoinReason, gardenBlock, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
@@ -11,7 +11,6 @@ import { modal, render, showTab } from "./ui.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, "Sakin"])[1];
-const P = () => S.p.name;
 
 export function drawArt() {
   const sc = R.scene; if (!sc) return;
@@ -55,17 +54,17 @@ function gainsText(res) {
 const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
 
 // ============================================================ bahçe
-const HALIL_TOPICS = [
-  { text: "Halil Usta toprağı elinden bırakıp selam veriyor. \"Şehzadem, bu tarhlara İstanbul'dan gelen lale soğanlarını diktik. Sabır ister; çiçek acele edeni sevmez.\"",
-    journal: "Bahçıvan Halil Usta İstanbul'dan gelen lale soğanlarından bahsetti.", kind: "olay" },
-  { text: "Halil Usta sesini alçaltıyor: \"Ulaklar söylüyor, Padişahımız Edirne'yi geçmiş. Bu yaşında yine atın üstünde, Allah ömür versin. Ben duyduğumu söylerim, gerisini bilmem.\"",
-    journal: "Bahçıvandan duydun: Sultan Süleyman ordusuyla Edirne'yi geçmiş.", kind: "duyulan", tags: ["sefer"] },
-  { text: "\"Şehirdeki çini ustaları kubbe için yeni bir mavi tutturmuşlar,\" diyor Halil Usta. \"Kütahya'nın çinisi İznik'inkini geçecek diyorlar. Bana sorarsanız toprağın hakkı.\"",
-    journal: "Bahçıvandan duydun: Kütahya'nın çini ustaları yeni bir mavi tutturmuş.", kind: "duyulan" },
-  { text: "Halil Usta etrafına bakınıyor: \"Ağabeyiniz Murad Han'ın Manisa'dan ulak gönderdiği konuşuluyor. Ne yazdığını bilen yok tabii.\"",
-    journal: "Bahçıvandan duydun: ağabeyin Murad Manisa'dan ulak göndermiş.", kind: "duyulan", tags: ["murad"] },
-  { text: "Halil Usta güllerin dibini çapalarken sana hangi çiçeğin ne zaman açtığını anlatıyor. Sohbet uzayıp gidiyor.",
-    journal: "Halil Usta ile çiçekler üzerine sohbet ettin.", kind: "olay" },
+const YUSUF_TOPICS = [
+  { text: "Yusuf Usta toprağı avucunda ufalıyor. \"Kütahya toprağı inattır, şehzadem. Çömlekçiler bayılır ona, ben pek sevmem. Güllerim yine de açıyor, bakın.\"",
+    journal: "Bahçıvan Yusuf Usta, Kütahya toprağından ve güllerinden bahsetti.", kind: "olay" },
+  { text: "Yusuf Usta sesini alçaltıyor: \"Padişahımız bahar başında büyük orduyla Macar diyarına yürümüş. Yaşı ilerlemiş, yolu atla değil arabayla gidiyormuş diyorlar. Ben duyduğumu söylerim, gerisini bilmem.\"",
+    journal: "Bahçıvandan duydun: deden padişah baharda Macaristan seferine çıkmış, yolu arabayla gidiyormuş.", kind: "duyulan" },
+  { text: "\"Çarşıda Zigetvar diye bir kalenin adı geçiyor,\" diyor Yusuf Usta. \"Ordu orayı kuşatmış. Kale düştü mü, düşmedi mi, kimse bilmiyor.\"",
+    journal: "Bahçıvandan duydun: ordu Zigetvar adlı bir kaleyi kuşatmış; sonucu bilinmiyor.", kind: "duyulan", tags: ["zigetvar"] },
+  { text: "Yusuf Usta kaşlarını çatıyor: \"Kapıdaki sipahiler Sokollu Paşa'yı konuşuyor. Devletin dizgini onun elindeymiş diyorlar. Hem de sizin enişteniz! Bu işler bana büyük, şehzadem.\"",
+    journal: "Bahçıvandan duydun: askerler, enişten Sokollu Paşa'nın devlet işlerinde çok güçlü olduğunu konuşuyor.", kind: "duyulan" },
+  { text: "Yusuf Usta ayva ağaçlarının dibini çapalarken sana hangi meyvenin ne zaman olgunlaştığını anlatıyor. Sohbet uzayıp gidiyor.",
+    journal: "Yusuf Usta ile meyve ağaçları üzerine sohbet ettin.", kind: "olay" },
 ];
 
 function gardenScene() {
@@ -73,34 +72,34 @@ function gardenScene() {
   const sc = makeScene({ title: "Saray bahçesi", draw: drawGarden });
   const menu = () => {
     if (closing) return;
-    const talked = flag("halil_konustu"), avail = availableNow("bostanci");
+    const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
     const reason = talked ? "Bugün onunla zaten konuştun." : !avail ? "Bahçıvanlar şu an ortada yok." : "";
     sc.setChoices([
-      { text: "Şadırvanın yanında otur (20 dk)", fn: sit },
-      { text: (isKnown("bostanci") ? "Halil Usta ile" : "Bahçıvanla") + " konuş (15 dk)", fn: talk, disabled: !!reason, reason },
+      { text: "Havuzun yanında otur (20 dk)", fn: sit },
+      { text: (isKnown("bostanci") ? "Yusuf Usta ile" : "Bahçıvanla") + " konuş (15 dk)", fn: talk, disabled: !!reason, reason },
       { text: "Bahçeyi keşfet (30 dk)", fn: explore },
       { text: "Biraz yürü (15 dk)", fn: walk },
       { text: "Bahçeden ayrıl", fn: sc.leave, small: true },
     ]);
   };
   async function sit() {
-    const r = await sc.run({ title: "Şadırvanın yanında oturuyorsun", minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 } });
-    let t = "Mermer kenara oturup suyun sesini dinliyorsun. Düşüncelerin yavaşlıyor.";
-    if (mood("anne") === "endiseli") t += " Aklına bu sabah annenin yüzündeki gölge geliyor.";
-    if (hasTagToday("sefer")) t += " Bir yandan da dedenin şu an nerede olduğunu düşünüyorsun.";
+    const r = await sc.run({ title: "Havuzun yanında oturuyorsun", minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 } });
+    let t = "Mermer kenara oturup fıskiyenin sesini dinliyorsun. Düşüncelerin yavaşlıyor.";
+    if (fatherAway()) t += " Aklın ister istemez babanın boş kalan dairesine gidiyor.";
+    else if (mood("anne") === "endiseli") t += " Aklına bu sabah annenin yüzündeki gölge geliyor.";
     sc.setText(withGains(t, r)); menu();
   }
   async function talk() {
-    if (flag("halil_konustu") || !availableNow("bostanci")) { menu(); return; }
+    if (flag("bostanci_konustu") || !availableNow("bostanci")) { menu(); return; }
     const r = await sc.run({ title: "Bahçıvanla konuşuyorsun", minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .5, siyasi: .1 } });
     const first = !isKnown("bostanci");
-    meet("bostanci"); setFlag("halil_konustu");
-    const topic = HALIL_TOPICS[Math.min(counter("halil_sohbet"), HALIL_TOPICS.length - 1)];
-    addCounter("halil_sohbet");
+    meet("bostanci"); setFlag("bostanci_konustu");
+    const topic = YUSUF_TOPICS[Math.min(counter("bostanci_sohbet"), YUSUF_TOPICS.length - 1)];
+    addCounter("bostanci_sohbet");
     changeRel("bostanci", "sevgi", 2); changeRel("bostanci", "guven", 1);
-    let t = first ? "Yaşlıca bir bahçıvan eğilerek selam veriyor: \"Ben Halil, şehzadem. Bu bahçe yirmi yıldır benim emanetim.\"\n\n" : "";
+    let t = first ? "Yaşlıca bir bahçıvan eğilerek selam veriyor: \"Ben Yusuf, şehzadem. Babanız Kütahya'ya geldiğinden beri bu bahçe benim emanetim.\"\n\n" : "";
     t += topic.text;
-    journal(topic.journal, topic.kind, ["halil", ...(topic.tags || [])]);
+    journal(topic.journal, topic.kind, ["bostanci", ...(topic.tags || [])]);
     sc.setText(withGains(t, r)); menu();
   }
   async function explore() {
@@ -112,37 +111,37 @@ function gardenScene() {
   async function walk() {
     const r = await sc.run({ title: "Bahçede yürüyorsun", minutes: 15, kind: "bedensel", mental: -1, physical: 1.5, traits: { gozlem: .15 } });
     let t = "Servilerin arasındaki yolda ağır ağır yürüyorsun.";
-    if (Math.random() < .25) t += "\n\n" + randomEvent();
+    if (Math.random() < .2) t += "\n\n" + randomEvent();
     sc.setText(withGains(t, r)); menu();
   }
   function randomEvent() {
     const o = [];
-    if (isBetween(780, 1020) && !flag("olay_baba")) o.push("baba");
+    if (placeNow("baba") === "bahce" && !flag("olay_baba")) o.push("baba");
     if (isBetween(360, 1140) && !flag("olay_hizmetkar")) o.push("hizmetkar");
-    if (isBetween(360, 1170) && !flag("olay_lale")) o.push("lale");
-    if (isBetween(360, 1140) && !flag("olay_kus")) o.push("kus");
+    if (isBetween(360, 1170) && !flag("olay_nar")) o.push("nar");
+    if (isBetween(360, 1140) && !flag("olay_turna")) o.push("turna");
     if (!isBetween(360, 1200) && !flag("olay_aga")) o.push("aga");
     if (!o.length) return "Bu kez dikkatini çeken bir şey olmuyor.";
-    const e = pick(o);
+    const e = o[0] === "baba" ? "baba" : pick(o);
     setFlag("olay_" + e);
     if (e === "baba") {
-      setFlag("baba_bahcede"); changeRel("baba", "sevgi", 1);
-      journal("Bahçede babanı musahipleriyle yürürken gördün.", "aile", ["baba"]);
+      setFlag("baba_bahcede"); changeRel("baba", "sevgi", 2);
+      journal("Bahçede babanla karşılaştın.", "aile", ["baba"]);
       const m = mood("baba");
-      if (m === "neseli") return "Revakların altından babanın sesi geliyor; musahipleriyle bir beyit üzerine gülüşüyorlar. Seni görünce elini kaldırıp selam veriyor.";
-      if (m === "dalgin") return "Baban tek başına havuzun kenarında duruyor, gözleri suda. Seni fark etmiyor; yanına gitmeye cesaret edemiyorsun.";
-      return "Baban iki musahibiyle yürüyor. Yanından geçerken başıyla seni selamlıyor: \"Derslerini aksatma, " + P() + ".\"";
+      if (m === "dalgin") return "Baban havuzun başında, elinde bir kâğıt. Seni görünce başıyla selam veriyor ama aklı kâğıttaki satırlarda.";
+      if (m === "neseli") return "Baban seni uzaktan görüp el ediyor. \"Akşam sofrada görüşürüz, aslanım!\" diye sesleniyor; musahipleri gülüşüyor.";
+      return "Servilerin arasında baban Şehzade Selim, iki musahibiyle yürüyor. Seni görünce durup \"Bahçeyi sen de mi seversin?\" diyor ve omzunu sıvazlıyor.";
     }
     if (e === "hizmetkar") {
-      journal("İki hizmetkârdan duydun: İstanbul'dan gelen bir ulak dün gece babanla uzun uzun görüşmüş.", "duyulan", ["ulak"]);
-      return "Duvar dibinde iki hizmetkâr fısıldaşıyor: İstanbul'dan bir ulak gelmiş, dün gece babanla uzun uzun görüşmüş. Seni görünce susup işlerine dönüyorlar.";
+      journal("İki hizmetkârdan duydun: Manisa'ya, ağabeyinin oğlu için hediye sandıkları hazırlanıyormuş.", "duyulan", ["mehmed"]);
+      return "Duvar dibinde iki hizmetkâr fısıldaşıyor: Manisa'ya gidecek hediye sandıkları hazırlanıyormuş, ağabeyinizin oğlu için. Seni görünce susup işlerine dönüyorlar.";
     }
-    if (e === "lale") {
+    if (e === "nar") {
       growTrait("gozlem", .3);
-      journal("Lale tarhlarının renklere göre özenle sıralandığını fark ettin.", "gozlem");
-      return "Lale tarhlarının gelişigüzel değil, renklerine göre sıra sıra dizildiğini fark ediyorsun. Birisi bunu çok düşünmüş.";
+      journal("Nar ağaçlarının meyveden eğilen dallarının ince iplerle duvara bağlandığını fark ettin.", "gozlem");
+      return "Nar ağaçlarının dalları meyveden yere eğilmiş. Birisi onları ince iplerle duvara bağlamış ki kırılmasın. Bunu çok düşünmüş biri.";
     }
-    if (e === "kus") { addFatigue(-2, 0); return "Çınarın dalına bir çift kumru konuyor. Bir süre onları izliyorsun; içine bir hafiflik geliyor."; }
+    if (e === "turna") { addFatigue(-2, 0); return "Gökyüzünden bir turna sürüsü geçiyor, güneye doğru. Bir süre onları izliyorsun; içine bir hafiflik geliyor."; }
     return "Bir harem ağası elinde fenerle geçiyor. Seni görünce eğiliyor ve geç olduğunu, odana dönmeni hatırlatıyor.";
   }
   sc.onMinute = () => {
@@ -156,12 +155,15 @@ function gardenScene() {
   sc.enter = () => {
     setLoc("bahce"); setFlag("bahceye_cikti");
     const texts = {
-      sabah: "Sabah serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; şadırvanın şırıltısı avluyu dolduruyor. Uzakta kale tepesi pembe bir ışıkla aydınlanıyor.",
-      ogle: "Öğle güneşi servilerin gölgesini kısaltmış. Hizmetkârlar gölge yerlerde dinleniyor; şehirden çini fırınlarının dumanı yükseliyor.",
-      ikindi: "İkindi ışığı duvarları altına boyuyor. Revakların altında ayak sesleri artıyor.",
-      aksam: "Akşam iniyor. Kandiller yakılmaya başlanmış, şadırvanın sesi daha belirgin.",
+      sabah: "Eylül sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor.",
+      ogle: "Öğle güneşi hâlâ yakıyor. Hizmetkârlar nar ağaçlarının gölgesinde dinleniyor.",
+      ikindi: "İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor.",
+      aksam: "Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor.",
     };
-    sc.setText(texts[dayPart().id] || "Gece bahçesi sessiz. Yalnızca şadırvan ve uzaktan bir bekçinin adımları duyuluyor.");
+    const part = dayPart().id;
+    let t = texts[part] || "Gece bahçesi sessiz. Yalnızca fıskiye ve uzaktan bir bekçinin adımları duyuluyor.";
+    if (fatherAway() && part !== "gece") t += " Babanın musahipleri bugün ortada yok.";
+    sc.setText(t);
     menu();
   };
   return sc;
@@ -171,16 +173,16 @@ function gardenScene() {
 function dinnerScene() {
   let beat = 0, done = false;
   const summary = [];
-  const father = () => S.w.fatherAtDinner;
+  const withFather = !fatherAway();
+  const present = withFather ? ["anne", "baba"] : ["anne"];
   const sc = makeScene({
     title: "Akşam sofrası",
-    draw: (ctx, w, h, m) => drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: father() ? CHAR.baba.look : null }),
+    draw: (ctx, w, h, m) => drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
   });
   sc.canLeave = () => done && !sc.busy;
 
   const portraits = () => {
-    const ids = father() ? ["anne", "baba"] : ["anne"];
-    $("sc-hdr").innerHTML = `<div class="ports">` + ids.map(id =>
+    $("sc-hdr").innerHTML = `<div class="ports">` + present.map(id =>
       `<div class="port"><canvas data-p="${id}" aria-hidden="true"></canvas><div><div class="gold">${esc(CHAR[id].name)}</div><div class="small">Yüz ifadesi: ${esc(expression(mood(id)))}</div></div></div>`).join("") + `</div>`;
     $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => drawPortrait(cv, CHAR[cv.dataset.p].look, mod()));
   };
@@ -191,7 +193,7 @@ function dinnerScene() {
 
   function next() {
     if (done) return;
-    if (beat > 0 && motherGone()) { finish("Saat ilerledi. Annen kalkıyor: \"Geç oldu, ben iç odama çekiliyorum.\" Sofra toplanıyor."); return; }
+    if (beat > 0 && motherGone()) { finish("Saat ilerledi. Annen kalkıyor: \"Geç oldu, ben iç odaya çekiliyorum.\" Sofra toplanıyor."); return; }
     beat++;
     if (beat === 1) sc.setChoices([
       { text: "Annene gününü sor", fn: askMother },
@@ -199,43 +201,46 @@ function dinnerScene() {
       { text: "Sessizce sofrayı gözle", fn: observe },
       early(),
     ]);
+    else if (beat === 2 && withFather) sc.setChoices([
+      { text: "Babana ordudan haber sor", fn: askArmy },
+      { text: "Babandan bir beyit iste", fn: askPoem },
+      { text: "Manisa'daki yeğenini sor", fn: askNephew },
+      early(),
+    ]);
     else if (beat === 2) sc.setChoices([
-      { text: "Ağabeyin Murad'dan haber sor", fn: askMurad },
-      { text: "Dedenin seferini sor", fn: askCampaign },
-      father() ? { text: "Babana bir beyit oku", fn: recite } : { text: "Annene nakışını sor", fn: askEmbroidery },
+      { text: "Babanın nereye gittiğini sor", fn: askWhere },
+      { text: "Manisa'daki yeğenini sor", fn: askNephew },
+      { text: "Annene yanında olduğunu söyle", fn: comfort },
       early(),
     ]);
     else if (beat === 3) {
-      const asker = father() ? "Baban kadehini bırakıp sana dönüyor" : "Yemeğin sonunda annen sana uzun uzun bakıyor";
-      sc.addText("\n\n" + asker + ": \"Deden yaşlandı, " + P() + ". Bir gün bu kapıların önünde büyük işler olacak. O gün sen nerede duracaksın?\"");
+      sc.addText(withFather
+        ? "\n\nYemeğin sonunda baban şerbet kâsesini bırakıp sana dönüyor: \"Bir gün benim yerime ağabeyin Murad geçecek. O gün sen nerede duracaksın?\" Annen sessizce seni izliyor."
+        : "\n\nYemeğin sonunda annen sana uzun uzun bakıyor: \"Bir gün babanın yerine ağabeyin Murad geçecek. O gün sen nerede duracaksın?\"");
       sc.setChoices([
-        { text: "\"Babamın yanında.\"", fn: futureFather },
-        { text: "\"Ağabeyim Murad'ın yanında.\"", fn: futureBrother },
+        { text: "\"Ağabeyimin yanında.\"", fn: futureBrother },
         { text: "\"Kendi yolumu bulacağım.\"", fn: futureOwn },
+        { text: withFather ? "\"Siz ne derseniz o olur.\"" : "\"Babamız ne derse o olur.\"", fn: futureFather },
       ]);
-    } else finish(father()
-      ? "Sofra kaldırılıyor. Baban selamlığa geçiyor; annen alnından öpüp iç odasına çekiliyor."
-      : "Sofra kaldırılıyor. Annen alnından öpüp iç odasına çekiliyor.");
+    } else finish("Sofra kaldırılıyor. Annen alnından öpüp iç odaya çekiliyor.");
   }
 
   async function askMother() {
     const r = await talk("Annenle konuşuyorsun", { sosyal: .4 });
     const m = mood("anne");
     let t;
-    if (m === "neseli") { t = "Annen gülümsüyor: \"Bugün İstanbul'daki kızlarımdan mektup geldi. Gevherhan ile İsmihan seni soruyor.\" Sorduğun için memnun."; changeRel("anne", "sevgi", 2); }
-    else if (m === "endiseli") { t = "Annen bir an duraksıyor: \"Ulaklar gelip gidiyor, oğlum. Sen dikkatli ol; kime ne söylediğine bak.\""; changeRel("anne", "sevgi", 2); changeRel("anne", "guven", 1); }
-    else if (m === "sert") { t = "Annen kısa cevap veriyor: \"Harem hesaplarıyla uğraştım.\" Bakışları kapıda; yine de sorduğunu fark ediyor."; changeRel("anne", "sevgi", 1); }
-    else { t = "Annen elindeki ekmeği bölüyor: \"Mektup yazdım, mektup okudum. Bir sarayın yükü mektuplarla taşınır.\""; changeRel("anne", "sevgi", 1); changeRel("anne", "saygi", 1); }
+    if (m === "neseli") { t = "Annen gülümsüyor: \"Bugün İsmihan'dan mektup geldi. İstanbul'da hepsi iyiymiş, çocukları da büyüyormuş.\" Sorduğun için memnun."; changeRel("anne", "sevgi", 2); }
+    else if (m === "endiseli") { t = "Annen bir an duraksıyor: \"Sarayda konuşulan çok, oğlum. Sen dikkatli ol; kime ne söylediğine bak.\""; changeRel("anne", "sevgi", 2); changeRel("anne", "guven", 1); }
+    else { t = "Annen sakin bir sesle cevap veriyor: \"Haremin hesaplarıyla uğraştım. Her işin bir düzeni var; düzeni bozan da hep bir kişi olur.\" Bakışı sende kalıyor."; changeRel("anne", "sevgi", 1); changeRel("anne", "saygi", 1); }
     say(t, r, "Annene gününü sordun.");
   }
   async function tellDay() {
     const r = await talk("Gününü anlatıyorsun", { sosyal: .3 });
     let t;
-    if (flag("baba_bahcede")) { t = "Bahçede babanı gördüğünü anlatıyorsun. Annen hafifçe gülümsüyor: \"Baban bahçeyi sever. Orada daha rahat nefes alır.\""; changeRel("anne", "sevgi", 1); }
-    else if (flag("halil_konustu")) { t = "Bahçıvan Halil Usta'yla konuştuğunu anlatıyorsun. Annen kaşını kaldırıyor: \"Bahçıvanlar çok konuşur. Dinle ama her duyduğuna inanma.\""; changeRel("anne", "guven", 1); }
-    else if (flag("bahceye_cikti")) { t = "Bahçede dolaştığını anlatıyorsun. Annen \"Bahar havası iyi gelir,\" diyor."; changeRel("anne", "sevgi", 1); }
+    if (flag("baba_bahcede") && withFather) { t = "Bahçede babana rastladığını anlatıyorsun. Baban gülüyor: \"Gözü her yerde bu oğlanın.\" Annen ikinize bakıp memnun başını sallıyor."; changeRel("baba", "sevgi", 1); changeRel("anne", "sevgi", 1); }
+    else if (flag("bostanci_konustu")) { t = "Bahçıvan Yusuf Usta'yla konuştuğunu anlatıyorsun. Annen kaşını kaldırıyor: \"Bahçıvanlar çok konuşur. Dinle ama her duyduğuna inanma.\""; changeRel("anne", "guven", 1); }
+    else if (flag("bahceye_cikti")) { t = "Bahçede dolaştığını anlatıyorsun. Annen \"Güz havası iyi gelir,\" diyor."; changeRel("anne", "sevgi", 1); }
     else t = "Anlatacak pek bir şeyin yok. Annen hafifçe gülümsüyor: \"Yarın daha dolu geçsin.\"";
-    if (father()) t += "\n\nBaban dinliyor ama bir şey söylemiyor.";
     say(t, r, "Gününü anlattın.");
   }
   async function observe() {
@@ -243,78 +248,82 @@ function dinnerScene() {
     const a = lower(moodName(mood("anne")));
     let t = "Konuşmadan herkesi izliyorsun. Annen bu akşam " + a + " görünüyor";
     let j = "Sofrada gözledin: annen " + a + " görünüyordu";
-    if (father()) { const b = lower(moodName(mood("baba"))); t += "; baban ise " + b; j += ", baban " + b; }
+    if (withFather) { const b = lower(moodName(mood("baba"))); t += "; baban ise " + b; j += ", baban " + b; }
+    else { t += ". Babanın minderine kimse oturmamış"; j += ". Babanın yeri boştu"; }
     t += ". Annen sessizliğini fark ediyor: \"Dilini mi yuttun?\"";
     changeRel("anne", "sevgi", -1);
     journal(j + ".", "gozlem");
     say(t, r, "Sofrada sessizce herkesi gözledin.");
   }
-  async function askMurad() {
-    const r = await talk("Murad'ı soruyorsun", { sosyal: .3, siyasi: .1 });
-    let t = "Annenin yüzü yumuşuyor: \"Ağabeyin Manisa'da iyi. Son mektubunda avdan, kitaplarından yazmış. Senin için de selam göndermiş.\"";
-    if (hasTagToday("murad")) t += "\n\nHalil Usta'nın söylediği ulak demek buymuş.";
-    if (father()) t += "\n\nBaban kısaca ekliyor: \"Murad sancağını iyi yönetiyor.\"";
-    changeRel("anne", "sevgi", 1); changeRel("murad", "sevgi", 1);
-    journal("Annen anlattı: ağabeyin Murad Manisa'dan mektup yazmış, sana selam göndermiş.", "aile", ["murad"]);
-    say(t, r, "Ağabeyin Murad'ı sordun.");
+  async function askArmy() {
+    const r = await talk("Babana ordudan haber soruyorsun", { siyasi: .3, sosyal: .1 });
+    let t = "Baban kaşığını bırakıyor: \"Deden bahar başında Macar diyarına yürüdü. Ordudan haber seyrek gelir. Enişten Sokollu Paşa yanında; bu bize yeter.\"";
+    t += mood("baba") === "dalgin" ? "\n\nSonra uzun süre susuyor. Annen konuyu değiştiriyor." : "\n\nAnnen kısa bir an babana bakıyor, sonra yemeğine dönüyor.";
+    if (hasTagToday("zigetvar")) t += "\n\nBahçıvanın sözünü ettiği Zigetvar'ı soracak oluyorsun, ama babanın yüzünü görünce vazgeçiyorsun.";
+    changeRel("baba", "guven", 1); changeRel("baba", "saygi", 1);
+    journal("Baban anlattı: deden Sultan Süleyman baharda Macaristan seferine çıkmış; enişten Sokollu Paşa yanındaymış.", "aile", ["sefer"]);
+    say(t, r, "Babana ordudan haber sordun.");
   }
-  async function askCampaign() {
-    const r = await talk("Seferi soruyorsun", { siyasi: .4 });
+  async function askPoem() {
+    const r = await talk("Babandan bir beyit istiyorsun", { bilgi: .3, sosyal: .2 });
     let t;
-    if (father()) {
-      t = "Baban bir süre susuyor. \"Deden yetmişini geçti ve yine atın üstünde. Macaristan'a, Zigetvar'a gidiyor. Bu yaşta sefer…\" Sözünü bitirmiyor. Annen ona bir bakış atıyor.";
-      changeRel("baba", "guven", 1); growTrait("siyasi", .2);
-      journal("Baban söyledi: Sultan Süleyman ordusuyla Zigetvar üzerine yürüyor.", "dogrulanmis", ["sefer"]);
-    } else {
-      t = "Annen sesini alçaltıyor: \"Deden Macaristan yolunda. Bu sefer uzun sürecek derler. Biz burada dua ederiz.\"";
-      journal("Annen söyledi: Sultan Süleyman'ın Macaristan seferi uzun sürecekmiş.", "aile", ["sefer"]);
-    }
-    if (hasTagToday("sefer") && counter("sefer_dogru") === 0) { addCounter("sefer_dogru"); t += "\n\nHalil Usta'nın anlattıkları doğru çıktı."; }
-    say(t, r, "Dedenin seferini sordun.");
+    if (mood("baba") === "dalgin") { t = "Baban gülümsüyor ama başını sallıyor: \"Bu akşam kalemim kurudu, oğlum. Başka bir gece.\""; changeRel("baba", "sevgi", 1); }
+    else { t = "Babanın yüzü aydınlanıyor. Son yazdığı bir gazelden iki dize okuyor. Sözlerin hepsini anlamasan da sesindeki keyfi seviyorsun. Annen de gülümsüyor."; changeRel("baba", "sevgi", 3); }
+    say(t, r, "Babandan bir beyit istedin.");
   }
-  async function recite() {
-    const r = await talk("Babana beyit okuyorsun", { cesaret: .4, bilgi: .2 }, 1.5);
-    const m = mood("baba");
-    let t;
-    if (m === "neseli" || m === "memnun") { t = "Ezberindeki bir beyti okuyorsun. Babanın kaşları kalkıyor, sonra gülümsüyor: \"Fena değil. Vezni biraz kaçırdın ama sesin güzel.\""; changeRel("baba", "sevgi", 3); changeRel("baba", "saygi", 1); }
-    else { t = "Beyti okurken sesin titriyor. Baban dalgın, yalnızca başını sallıyor. Annen masanın altından elini sıkıyor."; changeRel("baba", "sevgi", 1); }
-    journal("Sofrada babana bir beyit okudun.", "aile", ["baba"]);
-    say(t, r, "Babana bir beyit okudun.");
-  }
-  async function askEmbroidery() {
-    const r = await talk("Annenin nakışını soruyorsun", { sosyal: .3, sabir: .1 });
+  async function askNephew() {
+    const r = await talk("Yeğenini soruyorsun", { sosyal: .3 });
+    let t = "Annenin yüzü aydınlanıyor: \"Torunum Mehmed bu bahar Manisa'da doğdu. Ağabeyin artık baba; sen de amca oldun.\"";
+    if (withFather) t += " Baban kâsesini kaldırıyor: \"Murad'ın soyu sağlam olsun.\"";
+    if (hasTagToday("mehmed")) t += "\n\nBahçede duyduğun hediye sandıkları demek bunun içinmiş.";
     changeRel("anne", "sevgi", 2);
-    say("Annen gözleri parlayarak anlatıyor: Murad'a gönderilecek bir mendil, köşelerinde lale ve karanfil. \"Bir gün senin için de işleyeceğim.\"", r, "Annene nakışını sordun.");
+    journal("Annen anlattı: ağabeyin Murad'ın oğlu Mehmed bu bahar Manisa'da doğmuş; artık amcasın.", "aile", ["mehmed"]);
+    say(t, r, "Manisa'daki yeğenini sordun.");
   }
-  async function futureFather() {
-    const r = await talk("Cevap veriyorsun", { siyasi: .2 });
-    changeRel("baba", "sadakat", 2); changeRel("baba", "sevgi", father() ? 2 : 0); changeRel("anne", "saygi", 1);
-    say(father() ? "Babanın yüzünde nadir görülen bir sıcaklık beliriyor. \"Aferin,\" diyor yalnızca." : "Annen başını sallıyor: \"Doğru. Babanın yanından ayrılma.\"", r, "Babanın yanında duracağını söyledin.");
+  async function askWhere() {
+    const r = await talk("Babanın nereye gittiğini soruyorsun", { siyasi: .2, cesaret: .2 });
+    changeRel("anne", "guven", 2);
+    journal("Annen babanın nereye gittiğini söylemedi; konuyu kimseyle konuşmamanı istedi.", "aile", ["sir"]);
+    say("Annen elini elinin üstüne koyuyor, sesini alçaltıyor: \"Bunu sofrada sorma. Baban dönünce her şeyi duyacaksın. O zamana kadar bu konuyu kimseyle konuşmayacaksın, anladın mı?\"",
+      r, "Babanın nereye gittiğini sordun; annen cevap vermedi.");
+  }
+  async function comfort() {
+    const r = await talk("Annenle konuşuyorsun", { sosyal: .4 });
+    changeRel("anne", "sevgi", 3);
+    say("Annen yorgun bir gülümsemeyle sana bakıyor: \"Biliyorum, oğlum.\" Bir süre ikiniz de konuşmuyorsunuz; sessizlik bu kez rahatsız etmiyor.", r, "Annene yanında olduğunu söyledin.");
   }
   async function futureBrother() {
     const r = await talk("Cevap veriyorsun", { sosyal: .2 });
-    changeRel("anne", "sevgi", 3); changeRel("murad", "sadakat", 2);
-    say("Annenin gözleri doluyor: \"Kardeş kardeşin yanında durmalı. Bunu hiç unutma.\"" + (father() ? " Baban bir şey demiyor." : ""), r, "Ağabeyin Murad'ın yanında duracağını söyledin.");
+    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2);
+    let t = "Annenin gözleri doluyor, elini elinin üstüne koyuyor.";
+    if (withFather) { changeRel("baba", "saygi", 1); t = "Baban memnun, başını sallıyor: \"İşte kardeş dediğin.\" Annenin gözleri doluyor."; }
+    say(t, r, "Ağabeyinin yanında duracağını söyledin.");
   }
   async function futureOwn() {
     const r = await talk("Cevap veriyorsun", { cesaret: .3 });
     changeRel("anne", "guven", -1); changeRel("anne", "saygi", 2);
-    if (father()) changeRel("baba", "saygi", 1);
-    say("Uzun bir sessizlik oluyor. Annen sonunda konuşuyor: \"Kendi yolun… Bu sarayda kimse yolunu yalnız bulmaz, oğlum.\"", r, "Kendi yolunu bulacağını söyledin.");
+    let t = "Annen uzun süre susuyor. \"Kendi yolun… Bu sarayda kimse yolunu yalnız bulmaz, oğlum.\"";
+    if (withFather) { changeRel("baba", "saygi", 1); t = "Baban kahkaha atıyor: \"Kendi yolun! Dedeni bir görsen…\" Annen ise gülmüyor; sana uzun uzun bakıyor."; }
+    say(t, r, "Kendi yolunu bulacağını söyledin.");
+  }
+  async function futureFather() {
+    const r = await talk("Cevap veriyorsun", { siyasi: .4 });
+    let t;
+    if (withFather) { changeRel("baba", "saygi", 2); changeRel("anne", "saygi", 1); t = "Baban başını sallıyor: \"Akıllı cevap.\" Annen ise dudaklarını sıkıyor; bir şey söylemiyor."; }
+    else { changeRel("anne", "saygi", 1); t = "Annen dudaklarını sıkıyor: \"Doğru. Ama babanın kararını da insanlar şekillendirir.\" Konuyu kapatıyor."; }
+    say(t, r, "Kararın babana ait olduğunu söyledin.");
   }
   function leaveEarly() {
     changeRel("anne", "sevgi", -1);
-    if (father()) changeRel("baba", "saygi", -1);
     summary.push("Sofradan erken kalktın.");
     finish("Müsaade isteyip kalkıyorsun. Annen başıyla izin veriyor ama yüzündeki kırgınlık gözünden kaçmıyor.");
   }
   function finish(text) {
     done = true;
-    let s = father() ? "Akşam sofrasında annen ve babanla oturdun." : "Akşam sofrasında annenle oturdun.";
+    let s = withFather ? "Akşam sofrasında annen ve babanla oturdun." : "Akşam sofrasında annenle oturdun; babanın yeri boştu.";
     if (summary.length) s += " " + summary.join(" ");
     journal(s, "aile", ["sofra"]);
-    S.w.memories.anne.push(s);
-    if (father()) S.w.memories.baba.push(s);
+    present.forEach(id => S.w.memories[id].push(s));
     sc.addText("\n\n" + text);
     sc.setChoices([{ text: "Odana dön", fn: sc.leave }]);
     portraits();
@@ -326,14 +335,18 @@ function dinnerScene() {
     }
     setLoc("yemek");
     portraits();
-    let intro = "Annenin dairesinde bakır sini kurulmuş; mumlar yanıyor. Annen Nurbanu minderinde oturuyor.";
+    let intro = "Annenin dairesinde bakır sini kurulmuş, kandiller yanıyor. Annen Nurbanu minderinde oturuyor.";
     const m = mood("anne");
-    if (m === "neseli") intro += " Yüzü bu akşam açık, seni görünce gülümsüyor.";
+    if (m === "neseli") intro += " Yüzü bu akşam açık; seni görünce gülümsüyor.";
     else if (m === "endiseli") intro += " Dalgın; elindeki tespihi farkında olmadan çeviriyor.";
-    else if (m === "sert") intro += " Dimdik oturuyor, selamını kısa alıyor.";
-    intro += father()
-      ? "\n\nBu akşam baban Şehzade Selim de sofrada. Hizmetkârlar onun gelişiyle daha da sessizleşmiş."
-      : "\n\nBaban bu akşam selamlıkta, kendi sofrasında.";
+    else intro += " Dimdik oturuyor, her şeyi yerli yerinde görmek istiyor.";
+    if (withFather) {
+      const b = mood("baba");
+      intro += "\n\nBaban Şehzade Selim de bu akşam sofrada. ";
+      if (b === "neseli") intro += "Seni görünce \"Gel bakalım, aslanım,\" diyor.";
+      else if (b === "dalgin") intro += "Aklı başka yerde; parmakları minderin püskülüyle oynuyor.";
+      else intro += "Keyfi yerinde, hizmetkârlarla şakalaşıyor.";
+    } else intro += "\n\nBabanın minderi boş. Annen onun adını hiç anmıyor; hizmetkârlar her zamankinden sessiz.";
     sc.setText(intro);
     next();
   };

@@ -292,31 +292,34 @@ export function drawGarden(ctx, w, h, m) {
   };
   cypress(w * 0.06, h * 0.86, h * 0.62); cypress(w * 0.18, h * 0.72, h * 0.44);
   cypress(w * 0.94, h * 0.86, h * 0.62); cypress(w * 0.82, h * 0.72, h * 0.44);
-  // lale tarhları
-  const r = Math.max(3, Math.min(w, h) * 0.014);
-  for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) {
-    const y = h * (0.9 + row * 0.05), dx = w * (0.035 + i * 0.03 + row * 0.015);
-    for (const [px, col] of [[dx, "#c8202e"], [w - dx, "#e8b42a"]]) {
-      ctx.strokeStyle = shade("#3e6a2c", k); ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + r * 2.4); ctx.stroke();
-      ctx.fillStyle = shade(col, k);
-      ctx.beginPath(); ctx.moveTo(px - r, y - r * 0.2); ctx.lineTo(px - r * 0.5, y - r * 1.4); ctx.lineTo(px, y - r * 0.6); ctx.lineTo(px + r * 0.5, y - r * 1.4); ctx.lineTo(px + r, y - r * 0.2); ctx.quadraticCurveTo(px, y + r * 1.1, px - r, y - r * 0.2); ctx.fill();
+  // nar ağaçları (meyveli)
+  const u = Math.min(w, h) / 100;
+  for (const fx of [0.3, 0.7]) {
+    const tx = w * fx, ty = h * 0.6;
+    ctx.fillStyle = shade("#4a3020", k); ctx.fillRect(tx - u, ty, 2 * u, h * 0.09);
+    ctx.fillStyle = shade("#3e5f2c", k); ctx.beginPath(); ctx.ellipse(tx, ty - u, 10 * u, 6.5 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade("#4f7436", k); ctx.beginPath(); ctx.ellipse(tx - 3 * u, ty - 3 * u, 6 * u, 4 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade("#b8322c", k);
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(tx + Math.cos(i * 1.7) * 7 * u, ty - u + Math.sin(i * 2.3) * 3.5 * u, 1.4 * u, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // güz gülleri
+  for (let i = 0; i < 6; i++) {
+    const px = w * (0.04 + i * 0.035), py = h * (0.9 + (i % 2) * 0.035);
+    for (const [x, col] of [[px, "#c2364a"], [w - px, "#e6b44c"]]) {
+      ctx.fillStyle = shade("#2f4a22", k); ctx.beginPath(); ctx.ellipse(x, py, 2.8 * u, 1.9 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = shade(col, k); ctx.beginPath(); ctx.arc(x, py - u, 1.3 * u, 0, Math.PI * 2); ctx.fill();
     }
   }
-  // şadırvan
-  const cx = w * 0.5, cy = h * 0.7;
-  ctx.fillStyle = shade("#cfc8ba", k);
-  ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.17, h * 0.055, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = shade("#3c7aa8", k);
-  ctx.beginPath(); ctx.ellipse(cx, cy - h * 0.005, w * 0.145, h * 0.04, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = shade("#e9e3d6", k);
-  ctx.fillRect(cx - w * 0.15, cy - h * 0.02, w * 0.3, h * 0.03);
-  for (let i = 0; i < 6; i++) ctx.fillRect(cx - w * 0.13 + i * w * 0.052, cy - h * 0.2, w * 0.012, h * 0.19);
-  ctx.fillStyle = shade("#3b5f4a", k);
-  ctx.beginPath(); ctx.moveTo(cx - w * 0.17, cy - h * 0.19); ctx.quadraticCurveTo(cx, cy - h * 0.36, cx + w * 0.17, cy - h * 0.19); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = shade("#c9a24a", k);
-  ctx.fillRect(cx - 1.5, cy - h * 0.36, 3, h * 0.05);
-  ctx.beginPath(); ctx.arc(cx, cy - h * 0.365, 3.5, 0, Math.PI * 2); ctx.fill();
+  // havuz ve fıskiye
+  const cx = w * 0.5, cy = h * 0.72;
+  ctx.fillStyle = "rgba(20,30,20,.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + u, w * 0.19, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = shade("#e4ddd0", k); ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.19, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = shade("#3f6f8f", k); ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.165, h * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.ellipse(cx - w * 0.04, cy - h * 0.015, w * 0.06, h * 0.012, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = shade("#e4ddd0", k); ctx.fillRect(cx - 1.4 * u, cy - h * 0.12, 2.8 * u, h * 0.12);
+  ctx.beginPath(); ctx.ellipse(cx, cy - h * 0.12, 4 * u, 1.4 * u, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(220,235,245,.8)"; ctx.lineWidth = Math.max(1, 0.6 * u);
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.13); ctx.quadraticCurveTo(cx + d * 5 * u, cy - h * 0.19, cx + d * 8 * u, cy - h * 0.12); ctx.stroke(); }
   nightVeil(ctx, w, h, m);
   if (dl < 0.5) {
     const a = (0.5 - dl) / 0.5;

@@ -1,11 +1,11 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
-import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS } from "./config.js";
+import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK } from "./config.js";
 import { S, R, mod, dayIndex, dayPart } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, gardenBlock,
-  availableNow, activityNow, relWord, isKnown, mood,
+  availableNow, activityNow, relWord, isKnown, mood, fatherAway,
 } from "./sim.js";
 import { paint, drawRoom, drawPortrait } from "./art.js";
 
@@ -74,9 +74,9 @@ const SCREENS = {
   faaliyet() {
     const g = gardenBlock(), d = dinnerJoinReason();
     return `<h1>Faaliyetler</h1><p class="sub">Her iş zaman alır; saat sen ne yaparsan yap akmaya devam eder.</p><div class="grid">`
-      + card("Saray bahçesi", p("Servilerin, lale tarhlarının ve şadırvanın arasında yürü; bahçıvanla konuş, çevreni gözle.", "muted")
+      + card("Saray bahçesi", p("Servilerin, havuzun ve nar ağaçlarının arasında yürü; bahçıvanla konuş, çevreni gözle.", "muted")
         + row(btn("Bahçeye çık", "scene", "bahce", { disabled: !!g, main: !g })) + (g ? p(g, "warn") : ""))
-      + card("Akşam sofrası", p("Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban bazı akşamlar sofraya katılır.", "muted")
+      + card("Akşam sofrası", p(fatherAway() ? "Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban şimdilik sarayda değil." : "Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban da çoğu akşam sofraya gelir.", "muted")
         + row(btn("Sofraya git", "scene", "yemek", { disabled: !!d })) + (d ? p(d, "warn") : ""))
       + card("Sonraki sürümlerde", p("Hocanla dersler, kütüphane, ok ve kılıç talimi, ahır, hamam ve babanın huzuruna çıkmak henüz bu sürümde yok.", "small"))
       + `</div>`;
@@ -85,21 +85,22 @@ const SCREENS = {
   aile() {
     const person = id => {
       const c = CHAR[id];
-      let role = c.role + " · " + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
+      const away = c.away || (id === "baba" && fatherAway());
+      const role = c.role + " · " + (c.approx ? "yaklaşık " : "") + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
       let inner = `<div class="person"><canvas data-portrait="${id}" aria-hidden="true"></canvas><div>`
         + p(role, "muted")
-        + p(c.away ? c.away + "." : "Bu saatte: " + lower(activityNow(id)) + ".");
+        + p(away ? "Bildiğin kadarıyla: " + activityNow(id).replace(/\.$/, "") + "." : "Bu saatte: " + lower(activityNow(id)) + ".");
       const tags = [];
-      if (!c.away) tags.push(availableNow(id) ? `<span class="tag on">Görüşmeye uygun</span>` : `<span class="tag off">Şu an uygun değil</span>`);
-      if (!c.away && mood(id)) tags.push(`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
+      if (!away) tags.push(availableNow(id) ? `<span class="tag on">Görüşmeye uygun</span>` : `<span class="tag off">Şu an uygun değil</span>`);
+      if (!away && mood(id)) tags.push(`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
       inner += p("Sevgi: " + relWord(id, "sevgi") + " · Güven: " + relWord(id, "guven"));
-      if (id === "baba") inner += p("Babanın huzuruna çıkmak için izin istemen gerekir. Bu sürümde henüz yok.", "small");
-      if (id === "murad") inner += p("Ağabeyin sekiz yıldır sancakta. Mektupları ara sıra gelir.", "small");
+      if (id === "baba" && !away) inner += p("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin.", "small");
+      if (c.away) inner += p("Kütahya'da değil. Mektuplaşma sonraki sürümlerde gelecek.", "small");
       return card(c.name, inner);
     };
     const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
-    return `<h1>Aile ve tanıdıklar</h1><p class="sub">Duygularını yalnızca davranışlarından okuyabilirsin.</p>`
+    return `<h1>Aile ve tanıdıklar</h1><p class="sub">Selim ile Nurbanu'nun küçük oğlusun, ${S.p.age} yaşındasın; ağabeyin Murad'ın öz kardeşisin. Adın henüz seçilmedi. Başkalarının duygularını yalnızca davranışlarından okuyabilirsin.</p>`
       + `<div class="grid">${FAMILY.map(person).join("")}</div>`
       + (others.length ? `<h2 class="sec">Tanıdıkların</h2><div class="grid">${others.map(person).join("")}</div>` : "");
   },
@@ -118,7 +119,7 @@ const SCREENS = {
   },
 
   ozellik() {
-    return `<h1>Özellikler</h1><p class="sub">Şehzade ${esc(S.p.name)}, ${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir.</p><div class="grid">`
+    return `<h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir.</p><div class="grid">`
       + TRAITS.map(t => {
         const v = S.p.traits[t.id], open = R.openTraits.has(t.id);
         return `<div class="card"><div class="trait"><span>${esc(t.name)}</span><span class="v">${Math.floor(v)}</span>`
@@ -143,11 +144,10 @@ function renderTop() {
   pb.setAttribute("aria-pressed", R.paused);
   const st = `<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
-  const who = "Şehzade " + S.p.name;
+  const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; $("who-sub").textContent = S.p.age + " yaşında · Kütahya"; drawWho(); }
 }
 
-export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };
 export function drawWho() {
   const cv = $("who-pic");
   if (cv && cv.offsetWidth) drawPortrait(cv, PLAYER_LOOK, mod());
@@ -166,7 +166,9 @@ function heroCaption() {
     dinleniyor: "Sedire uzanmış dinleniyorsun.",
     uyuyor: "Uyuyorsun.",
   };
-  return esc(lines[pl.state]) + `<small>Kütahya Sarayı · Şehzade ${esc(pl.name)}</small>`;
+  let sub = "Kütahya sarayı";
+  if (fatherAway()) sub += " · Babanın dairesi boş";
+  return esc(lines[pl.state]) + `<small>${sub}</small>`;
 }
 
 export function render() {
