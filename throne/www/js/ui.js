@@ -129,7 +129,8 @@ const SCREENS = {
       const d = goalDone(g);
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}</span></li>`;
     }).join("");
-    return card("Bölüm " + S.w.chapter + ": " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap")
+    const reign = S.w.counters.bolum_bitti_3 ? card("Yıllar geçsin", p("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + row(btn("Tahta çık (Cihan)", "reign", "", { main: 1 })), "wide chap") : "";
+    return reign + card("Bölüm " + S.w.chapter + ": " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap")
       + card("Bedenin", stateGrid() + row(btn("Ayrıntılar", "body", "", { s: 1 })), "wide")
       + heybe()
       + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "go", "anne", { main: 1 }))))

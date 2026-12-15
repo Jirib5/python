@@ -1,0 +1,536 @@
+// Cihan arayüzü: devlet seçimi, harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
+import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
+import {
+  G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
+  orderMove, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
+  income, upkeep, incomeBase, armyTotal, fleetTotal, mpMax, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
+} from "./realm.js";
+import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
+import { drawBattle, BATTLE_LEN } from "./battle.js";
+import { drawTalker } from "./talker.js";
+import { person } from "./life.js";
+import { $, esc } from "./util.js";
+import { modal, closeModal, toast } from "./ui.js";
+import { sound } from "./audio.js";
+
+const U = {
+  open: false, mode: "play", pick: null, sel: null, target: null, hover: null, preview: null,
+  anim: null, battleQ: [], battle: null, busy: false, auto: false, t0: performance.now(), onClose: null, montage: null,
+};
+const el = id => $(id);
+const cv = () => el("rw-map");
+
+// ============================================================ giriş/çıkış
+export function openRealm(o = {}) {
+  buildGeo();
+  U.open = true; U.onClose = o.onClose || null;
+  el("realm").hidden = false;
+  document.documentElement.classList.add("realm-on");
+  if (o.mode === "continue") { if (!loadRealm()) { toast("Kayıt bulunamadı."); return showPick(); } startPlay(); }
+  else if (o.mode === "sehzade") startMontage(o.name || "Şehzade");
+  else showPick();
+  if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
+}
+export function closeRealm() {
+  if (G && U.mode === "play") saveRealm();
+  U.open = false; U.auto = false;
+  el("realm").hidden = true;
+  document.documentElement.classList.remove("realm-on");
+  if (U.onClose) U.onClose();
+}
+export const realmOpen = () => U.open;
+export { hasRealmSave };
+
+// ============================================================ devlet seçimi
+function showPick() {
+  U.mode = "pick";
+  if (!G || G.turn > 0 || U.pickTemp !== true) { setG(newRealm("osm")); U.pickTemp = true; }
+  el("rw-pick").hidden = false; el("rw-ui").hidden = true;
+  const list = CID.filter(c => COUNTRIES[c].play);
+  el("rw-plist").innerHTML = list.map(c => {
+    const k = COUNTRIES[c];
+    return `<button type="button" class="rw-pc" data-pc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(k.ruler[0])}</small><em>${esc(k.diff || "")}</em></button>`;
+  }).join("");
+  pickCountry(U.pick || "osm");
+}
+function pickCountry(c) {
+  U.pick = c;
+  const k = COUNTRIES[c], g = G;
+  for (const b of el("rw-plist").querySelectorAll(".rw-pc")) b.classList.toggle("on", b.dataset.pc === c);
+  const ps = ownedBy(g, c), inc = incomeBase(g, c), arm = armyTotal(g, c), fl = fleetTotal(g, c);
+  const wars = g.c[c].wars.map(x => COUNTRIES[x].short), allies = g.c[c].allies.map(x => COUNTRIES[x].short);
+  el("rw-pinfo").innerHTML = `<h2 style="--c:${k.col}">${esc(k.name)}</h2>
+    <p class="rw-ruler">${esc(k.title)} <b>${esc(k.ruler[0])}</b> · ${1566 - k.ruler[1]} yaşında · Zorluk: ${esc(k.diff || "-")}</p>
+    <p>${esc(k.blurb || "")}</p>
+    <div class="rw-stats"><span><b>${ps.length}</b> şehir</span><span><b>${Math.round(inc)}</b> bin altın/ay</span><span><b>${kfmt(arm)}</b> asker</span><span><b>${fl}</b> gemi</span></div>
+    ${wars.length ? `<p class="rw-war">Savaşta: ${esc(wars.join(", "))}</p>` : ""}${allies.length ? `<p class="rw-ally">Müttefik: ${esc(allies.join(", "))}</p>` : ""}
+    <h3>Seni bekleyen tarih</h3><ul class="rw-dates">${(k.dates || []).map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+    <div class="rw-acts"><button type="button" class="b main" data-rw="start">${esc(k.short)} ile başla</button><button type="button" class="b s" data-rw="back">Geri</button></div>`;
+  const cap = PROV[k.cap]; if (cap) cam.tx = [cap.x, cap.y, 0.75];
+  sound("click");
+}
+function startPick() {
+  const c = U.pick || "osm";
+  setG(newRealm(c)); U.pickTemp = false;
+  startPlay(true);
+}
+function startPlay(fresh) {
+  U.mode = "play"; U.sel = null; U.target = null;
+  el("rw-pick").hidden = true; el("rw-ui").hidden = false;
+  const cap = PROV[COUNTRIES[G.player].cap] || PROV[ownedBy(G, G.player)[0]];
+  if (cap) cam.tx = [cap.x, cap.y, 1.0];
+  renderAll();
+  if (fresh) {
+    const k = COUNTRIES[G.player], c = G.c[G.player];
+    story(G.mode === "sehzade" ? "Cülûs-ı Hümâyun" : k.name,
+      G.mode === "sehzade"
+        ? "Aralık 1574. Baban Sultan Selim vefat etti. Tarih bu kez başka türlü aktı: Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı.\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas."
+        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + "\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar.");
+  }
+  saveRealm();
+}
+
+// ============================================================ cülus (şehzade yolu)
+function startMontage(name) {
+  U.mode = "montage"; el("rw-pick").hidden = true; el("rw-ui").hidden = true;
+  setG(newRealm("osm", { mode: "sehzade", rulerName: "Sultan " + name }));
+  U.montage = { t0: performance.now(), name };
+  el("rw-battle").hidden = false;
+}
+function drawMontage(ctx, w, h, t) {
+  // 0–5 sn: yıllar akar, şehzade büyür · 5–11 sn: cülus töreni
+  if (t < 5.2) {
+    const k = t / 5.2, year = Math.min(1574, 1566 + Math.floor(k * 9));
+    const seasons = [["#e9d39a", "#b9a46a"], ["#cfe0b0", "#8aa860"], ["#e8c48a", "#b07a3a"], ["#dfe6ee", "#b8c4cc"]];
+    const s = seasons[Math.floor(t * 1.6) % 4];
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, s[0]); g.addColorStop(1, s[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // akan yaprak/kar
+    for (let i = 0; i < 40; i++) { const x = (i * 97 + t * 60 * (1 + i % 3)) % w, y = (i * 53 + t * 90) % h; ctx.fillStyle = Math.floor(t * 1.6) % 4 === 3 ? "rgba(255,255,255,.8)" : "rgba(180,90,40,.5)"; ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.fill(); }
+    const age = 12 + k * 8;
+    const look = { full: true, age, beard: age > 17 ? "#4a2a16" : null, beardLen: Math.max(0, (age - 16) * 0.1), mustache: age > 16, hat: "kavuk", top: age > 18 ? "#7a1f2b" : "#2f6b55", robe: age > 18 ? "#7a1f2b" : "#2f6b55", fur: "#6a4a2e", plume: true };
+    const sz = Math.min(h * 0.75, w * 0.6) * (0.85 + k * 0.15);
+    drawTalker(ctx, w / 2, h + sz * 0.03, sz, "sen", { t, look, expr: "dusunceli" });
+    ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,16,10,.85)"; ctx.font = "600 " + Math.max(28, h * 0.09) + "px Georgia, serif"; ctx.fillText(String(year), w / 2, h * 0.16);
+    ctx.font = "italic " + Math.max(14, h * 0.03) + "px Georgia, serif";
+    const notes = ["Kütahya'da güzler, kışlar geçti…", "Kılıç talimi, kitaplar, uzun akşam sofraları…", "Baban İstanbul'da hüküm sürdü; sen büyüdün.", "1574 kışı: İstanbul'dan bir ulak geldi."];
+    ctx.fillText(notes[Math.min(3, Math.floor(k * 4))], w / 2, h * 0.16 + Math.max(24, h * 0.05));
+    return;
+  }
+  const u = t - 5.2;
+  // taht odası: kırmızı halı, altın taht, eğilen vezirler
+  ctx.fillStyle = "#4a1a16"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#6e2a22"; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(w * (0.08 + i * 0.14), h * 0.3, w * 0.06, Math.PI, 0); ctx.lineTo(w * (0.14 + i * 0.14), h * 0.62); ctx.lineTo(w * (0.02 + i * 0.14), h * 0.62); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = "#3a6a8a"; for (let i = 0; i < 7; i++) { ctx.fillRect(w * (0.05 + i * 0.14), h * 0.32, w * 0.06, h * 0.16); }
+  ctx.fillStyle = "#c9a24a"; ctx.fillRect(0, h * 0.62, w, h * 0.02);
+  ctx.fillStyle = "#8a1f22"; ctx.beginPath(); ctx.moveTo(w * 0.42, h * 0.64); ctx.lineTo(w * 0.58, h * 0.64); ctx.lineTo(w * 0.75, h); ctx.lineTo(w * 0.25, h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#5a2a1a"; ctx.fillRect(0, h * 0.64, w * 0.25, h); ctx.fillRect(w * 0.75, h * 0.64, w * 0.25, h);
+  ctx.beginPath(); ctx.moveTo(0, h * 0.64); ctx.lineTo(w * 0.42, h * 0.64); ctx.lineTo(w * 0.25, h); ctx.lineTo(0, h); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(w, h * 0.64); ctx.lineTo(w * 0.58, h * 0.64); ctx.lineTo(w * 0.75, h); ctx.lineTo(w, h); ctx.fill();
+  // taht
+  const tx = w / 2, ty = h * 0.66, ts = h * 0.28;
+  ctx.fillStyle = "#d9b26a"; ctx.fillRect(tx - ts * 0.55, ty - ts * 0.9, ts * 1.1, ts * 0.9);
+  ctx.fillStyle = "#b8923a"; ctx.beginPath(); ctx.moveTo(tx - ts * 0.65, ty - ts * 0.9); ctx.lineTo(tx, ty - ts * 1.35); ctx.lineTo(tx + ts * 0.65, ty - ts * 0.9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#8a1f22"; ctx.fillRect(tx - ts * 0.42, ty - ts * 0.7, ts * 0.84, ts * 0.55);
+  // padişah tahta oturur
+  const look = { full: true, age: 20, beard: "#4a2a16", beardLen: 0.45, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true };
+  drawTalker(ctx, tx, ty - ts * 0.05, ts * 1.25, "sen", { t: u, look, expr: u > 3 ? "gururlu" : "dusunceli" });
+  // vezirler eğilir
+  for (let i = 0; i < 4; i++) {
+    const side = i < 2 ? -1 : 1, x = tx + side * w * (0.22 + (i % 2) * 0.1), y = h * (0.86 + (i % 2) * 0.06);
+    person(ctx, x, y, h * 0.22, { t: u * (u > 1.5 ? 1 : 0), act: u > 1.5 ? "bend" : "stand", dir: -side, robe: ["#3d5a44", "#2c4f7c", "#6a3a22", "#4a2c5a"][i], hat: "sarik" });
+  }
+  ctx.textAlign = "center";
+  const a = Math.min(1, u / 1.2);
+  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.max(26, h * 0.075) + "px Georgia, serif";
+  ctx.fillText("Cülûs-ı Hümâyun", w / 2, h * 0.13);
+  ctx.font = "italic " + Math.max(15, h * 0.035) + "px Georgia, serif"; ctx.fillStyle = "#e8d2a0";
+  ctx.fillText(G.c.osm.ruler[0] + " · Aralık 1574", w / 2, h * 0.13 + Math.max(26, h * 0.055));
+  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.max(15, h * 0.032) + "px Georgia, serif"; ctx.fillStyle = "#f4e7cc"; ctx.fillText("\"Padişahım, devletinle bin yaşa!\"", w / 2, h * 0.27); }
+  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + "px Georgia, serif"; ctx.fillText("Devam etmek için dokun", w / 2, h * 0.96); }
+  ctx.globalAlpha = 1;
+}
+function endMontage() {
+  U.montage = null; el("rw-battle").hidden = true;
+  startPlay(true);
+}
+
+// ============================================================ döngü
+function fit(c) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
+  const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, r.width, r.height];
+}
+function loop(now) {
+  if (!U.open) { U.loop = false; return; }
+  requestAnimationFrame(loop);
+  const t = (now - U.t0) / 1000;
+  if (U.montage) { const [ctx, w, h] = fit(el("rw-battle")); drawMontage(ctx, w, h, Math.max(0, (now - U.montage.t0) / 1000)); return; }
+  if (U.battle) {
+    const [ctx, w, h] = fit(el("rw-battle")); const bt = (now - U.battle.t0) / 1000;
+    drawBattle(ctx, w, h, U.battle.b, Math.max(0, Math.min(bt, (BATTLE_LEN[U.battle.b.kind] || 6) + 3)));
+    if (U.battle.b.kind === "siege" && bt > BATTLE_LEN.siege) nextBattle();
+    return;
+  }
+  if (!G) return;
+  const [ctx, w, h] = fit(cv());
+  if (cam.tx) { const [x, y, z] = cam.tx; cam.x += (x - cam.x) * 0.12; cam.y += (y - cam.y) * 0.12; cam.z += (z - cam.z) * 0.12; if (Math.abs(x - cam.x) < 1 && Math.abs(z - cam.z) < 0.005) cam.tx = null; }
+  if (U.anim) { U.anim.k = Math.min(1, (now - U.anim.t0) / U.anim.dur); }
+  drawWorld(ctx, w, h, G, { t, anim: U.anim, sel: U.sel, hover: U.hover, preview: U.preview, pickHi: U.mode === "pick" ? U.pick : null, noLabels: false });
+  if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); }
+}
+
+// ============================================================ tur akışı
+function nextMonth() {
+  if (U.busy || U.mode !== "play") return;
+  U.busy = true; U.target = null; U.preview = null; setHint("");
+  sound("page");
+  const res = endMonth(G);
+  U.res = res;
+  U.anim = { t0: performance.now(), dur: res.moves.length || res.battles.length ? 1500 : 500, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
+  renderTop();
+}
+function afterAnim(a) {
+  const res = U.res;
+  // oyuncunun savaşları ve büyük tarihî savaşlar sahnelenir
+  const me = G.player;
+  U.battleQ = [];
+  for (const b of res.battles) if (b.A.o === me || b.B.o === me || b.league || b.armada) U.battleQ.push(b);
+  for (const c of res.conquests) if (c.to === me || c.from === me) {
+    U.battleQ.push({ kind: "siege", p: c.p, from: c.from, to: c.to, lost: c.from === me });
+    toast((c.to === me ? "Fetih: " : "Kayıp: ") + PROV[c.p].name + (c.to === me && c.loot ? " (+" + c.loot + " bin altın ganimet)" : ""));
+  }
+  if (U.battleQ.length && U.auto && res.battles.some(b => b.A.o === me || b.B.o === me)) U.auto = false;
+  nextBattle();
+  void a;
+}
+function nextBattle() {
+  const b = U.battleQ.shift();
+  if (b) { U.battle = { b, t0: performance.now() }; el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
+  U.battle = null; el("rw-battle").hidden = true;
+  processEvents();
+}
+function processEvents() {
+  const res = U.res, q = [];
+  for (const e of res.events) if (!e.quiet) q.push({ ev: e });
+  for (const a of res.asks) q.push({ ask: a });
+  U.evQ = q;
+  for (const f of res.falls) if (f.c === G.player) { q.unshift({ over: true }); }
+  nextEvent();
+}
+function nextEvent() {
+  const it = U.evQ && U.evQ.shift();
+  if (!it) { finishTurn(); return; }
+  if (U.auto && (it.ask || (it.ev && (it.ev.ask || it.ev.war || it.ev.ruler)))) U.auto = false;
+  if (it.over) { story("Devletin yıkıldı", "Son şehrin de düştü. " + COUNTRIES[G.player].name + " tarih sahnesinden çekildi.\n\nYeni bir devletle yeniden başlayabilirsin.", [{ text: "Devlet seç", main: true, fn: () => { closeModal(); showPick(); } }]); return; }
+  if (it.ev) return eventModal(it.ev);
+  return askModal(it.ask);
+}
+function finishTurn() {
+  U.busy = false;
+  saveRealm(); renderAll();
+  if (G.y === 1600 && G.m === 11 && !G.endShown) { G.endShown = true; endSummary(); return; }
+  if (U.auto) setTimeout(() => { if (U.auto && !U.busy && U.open && U.mode === "play") nextMonth(); }, 700);
+}
+function eventModal(e) {
+  const pl = G.player, n = COUNTRIES;
+  if (e.ask === "war") {
+    const foe = e.war[1];
+    return story(e.t, e.x + "\n\nTarih bu yolu yazdı. Ama karar senin.", [
+      { text: "Savaşa gir (" + n[foe].short + ")", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: "Barışı koru", fn: () => { applyEvent(G, e, e.idx, "no"); doneEv(); } }]);
+  }
+  if (e.ask === "peace") {
+    const other = e.peace[0] === pl ? e.peace[1] : e.peace[0];
+    return story(e.t, n[other].name + " barış istiyor.\n\n" + e.x, [
+      { text: "Barışı kabul et", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: "Savaş sürsün", fn: () => doneEv() }]);
+  }
+  if (e.ask === "annex") {
+    return story(e.t, e.x, [{ text: pl === "isp" ? "Portekiz tacını al" : "Direneceğiz", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      ...(pl === "isp" ? [{ text: "Vazgeç", fn: () => doneEv() }] : [])]);
+  }
+  if (e.ask === "league") {
+    return story(e.t, e.x + "\n\nPapa seni de bu ittifaka çağırıyor.", [
+      { text: "Kutsal İttifak'a katıl", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: "Uzak dur", fn: () => doneEv() }]);
+  }
+  return story(e.t, e.x, [{ text: "Devam", main: true, fn: () => doneEv() }]);
+}
+function doneEv() { closeModal(); renderAll(); setTimeout(nextEvent, 150); }
+function askModal(a) {
+  const n = COUNTRIES;
+  if (a.kind === "call") {
+    return story("Müttefikin yardım istiyor", n[a.enemy].name + ", müttefikin " + n[a.ally].name + "'na savaş açtı. Elçisi senden yardım bekliyor.", [
+      { text: "Savaşa katıl", main: true, fn: () => { answerCall(G, true, a.ally, a.enemy); doneEv(); } },
+      { text: "Reddet (ittifak bozulur)", fn: () => { answerCall(G, false, a.ally, a.enemy); doneEv(); } }]);
+  }
+  if (a.kind === "peaceOffer") {
+    if (!atWar(G, G.player, a.from)) return doneEv();
+    const tr = a.tribute && G.c[a.from].gold > 30 ? Math.round(G.c[a.from].gold * 0.3) : 0;
+    return story(n[a.from].short + " barış istiyor", n[a.from].name + " elçisi huzurunda. Savaş onlar için kötü gidiyor; barış istiyorlar." + (tr ? " Barış için " + tr + " bin altın tazminat öneriyorlar." : "") + "\n\nBarışta ele geçirdiğin şehirler sende kalır.", [
+      { text: "Barışı kabul et", main: true, fn: () => { makePeace(G, G.player, a.from); if (tr) { G.c[a.from].gold -= tr; G.c[G.player].gold += tr; } doneEv(); } },
+      { text: "Savaş sürsün", fn: () => doneEv() }]);
+  }
+  doneEv();
+}
+function endSummary() {
+  const s = G.stats, k = COUNTRIES[G.player];
+  story("1600: Bir asrın sonu", `${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nİstersen hükmetmeye devam edebilirsin; tarih burada bitmiyor.`, [{ text: "Devam", main: true, fn: () => { closeModal(); } }]);
+}
+function story(title, body, acts) {
+  modal(title, body.split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), acts || [{ text: "Devam", main: true }], "", true);
+  $("modal").classList.add("story");
+  sound("story");
+}
+
+// ============================================================ panel ve üst çubuk
+const pct = v => Math.round(v * 100) + "%";
+function renderAll() { renderTop(); renderSide(); renderNews(); }
+function renderTop() {
+  if (!G || U.mode !== "play") return;
+  const c = G.c[G.player], k = COUNTRIES[G.player];
+  const inc = income(G, G.player), up = upkeep(G, G.player), net = inc - up;
+  el("rw-flag").style.background = k.col;
+  el("rw-cname").textContent = k.short;
+  el("rw-ruler").textContent = k.title + " " + c.ruler[0];
+  el("rw-date").textContent = dateStr();
+  el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
+  el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>kaynak ${kfmt(c.mp)}</small>`;
+  el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>gemi</small>`;
+  el("rw-next").disabled = U.busy;
+  el("rw-auto").classList.toggle("on", U.auto);
+}
+function chips(list, cls) { return list.map(x => `<button type="button" class="rw-chip ${cls}" data-rwc="${x}" style="--c:${COUNTRIES[x].col}">${esc(COUNTRIES[x].short)}</button>`).join(""); }
+function bar(v, col) { return `<span class="rw-bar"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${col}"></i></span>`; }
+function btn(text, act, arg = "", o = {}) { return `<button type="button" class="b s${o.main ? " main" : ""}" data-rw="${act}" data-arg="${esc(arg)}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`; }
+function renderSide() {
+  if (!G || U.mode !== "play") return;
+  const s = U.sel, pl = G.player, me = G.c[pl];
+  let html = "";
+  if (s && s.a) {
+    const a = G.armies.find(x => x.id === s.a);
+    if (!a) { U.sel = null; return renderSide(); }
+    const k = COUNTRIES[a.o], mine = a.o === pl;
+    const fleetHere = mine && GEOport(a.p) && G.fleets.find(f => f.o === pl && f.p === a.p && !f.path);
+    html = `<h3 style="--c:${k.col}">${mine ? "Ordun" : esc(k.short) + " ordusu"}</h3>
+      <p class="rw-big">${fmtN(a.n)} asker</p>
+      <p>Moral ${bar(a.mor, "#d9b26a")}</p>
+      <p>Yer: <b>${esc(PROV[a.p].name)}</b>${a.path.length ? " → " + esc(PROV[a.path[a.path.length - 1]].name) : ""}</p>
+      ${G.siege[a.p] && G.siege[a.p].by === a.o ? `<p>Kuşatma: ${bar(G.siege[a.p].prog, k.col)}</p>` : ""}
+      ${mine ? `<div class="rw-acts">${btn("Yürüt", "move", a.id, { main: true })}${fleetHere ? btn("Gemiyle taşı", "ship", a.id) : ""}${btn("Böl", "split", a.id, { disabled: a.n < 2000 })}${btn("Birleştir", "merge", a.id)}${a.path.length ? btn("Dur", "stop", a.id) : ""}</div>
+      <p class="rw-tip">Yürüt'e bas, sonra haritada gideceği şehre dokun. Düşman şehrine giren ordu kuşatma başlatır.</p>` : ""}`;
+  } else if (s && s.f) {
+    const f = G.fleets.find(x => x.id === s.f);
+    if (!f) { U.sel = null; return renderSide(); }
+    const k = COUNTRIES[f.o], mine = f.o === pl;
+    html = `<h3 style="--c:${k.col}">${mine ? "Donanman" : esc(k.short) + " donanması"}</h3>
+      <p class="rw-big">${f.n} kadırga</p><p>Moral ${bar(f.mor, "#d9b26a")}</p>
+      <p>${f.path ? "Yolda → <b>" + esc(PROV[f.path.to].name) + "</b>" : "Limanda: <b>" + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? " · gemide asker var" : ""}</p>
+      ${mine ? `<div class="rw-acts">${f.path ? btn("Geri çağır", "fstop", f.id) : btn("Yelken aç", "sail", f.id, { main: true })}${!f.path && f.n >= 10 ? btn("Böl", "fsplit", f.id) : ""}</div><p class="rw-tip">Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç.</p>` : ""}`;
+  } else if (s && s.p) {
+    const p = s.p, pr = PROV[p], o = G.owner[p], k = COUNTRIES[o], mine = o === pl;
+    const here = G.armies.filter(a => a.p === p && !a.ship), sg = G.siege[p];
+    html = `<h3 style="--c:${k.col}">${esc(pr.name)}</h3>
+      <p>${mine ? "Senin şehrin" : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`} · gelir <b>${pr.inc}</b> bin altın/ay · kale ${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}${GEOport(p) ? " · liman" : ""}</p>
+      ${sg ? `<p>Kuşatma (${esc(COUNTRIES[sg.by].short)}): ${bar(sg.prog, COUNTRIES[sg.by].col)}</p>` : ""}
+      ${here.length ? `<p>Burada: ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
+      ${mine ? `<div class="rw-acts">${btn("1.000 asker (6)", "rec", p + ":1000")}${btn("5.000 asker (30)", "rec", p + ":5000")}${btn("10.000 asker (60)", "rec", p + ":10000")}
+        ${GEOport(p) ? btn("10 kadırga (25)", "ships", p + ":10") : ""}${btn("Kaleyi güçlendir (" + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
+        <p class="rw-tip">Fiyatlar bin altın. Asker kaynağın: ${fmtN(me.mp)}.</p>` : ""}`;
+  } else if (s && s.c && s.c !== pl) {
+    html = countryPanel(s.c);
+  } else {
+    const inc = income(G, pl), up = upkeep(G, pl), k = COUNTRIES[pl];
+    html = `<h3 style="--c:${k.col}">${esc(k.name)}</h3>
+      <p>${esc(k.title)} <b>${esc(me.ruler[0])}</b> · ${G.y - me.ruler[1]} yaşında</p>
+      <p>Gelir <b>${Math.round(inc)}</b> · gider <b>${Math.round(up)}</b> (bin altın/ay)</p>
+      <p>${ownedBy(G, pl).length} şehir · şan <b>${Math.round(me.pres)}</b>${me.unrest > 0.02 ? " · huzursuzluk " + pct(me.unrest) : ""}</p>
+      ${me.wars.length ? `<p class="rw-war">Savaşta: ${chips(me.wars, "war")}</p>` : "<p>Barış içindesin.</p>"}
+      ${me.allies.length ? `<p class="rw-ally">Müttefikler: ${chips(me.allies, "ally")}</p>` : ""}
+      ${G.tributes.filter(t => t.to === pl || t.from === pl).map(t => `<p class="rw-tip">${t.to === pl ? esc(COUNTRIES[t.from].short) + " sana yılda " + t.amt + " bin altın haraç ödüyor." : esc(COUNTRIES[t.to].short) + "'a yılda " + t.amt + " bin altın ödüyorsun."}</p>`).join("")}
+      <div class="rw-acts">${btn("Devletler", "states")}${btn("Vakayiname", "chron")}${btn("Ordularım", "myarmies")}</div>
+      <p class="rw-tip">Bir orduya, donanmaya ya da şehre dokun. Başka bir devletle konuşmak için onun toprağına dokun.</p>`;
+  }
+  el("rw-side").innerHTML = html;
+}
+function countryPanel(c) {
+  const pl = G.player, k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0);
+  const war = atWar(G, pl, c), al = allied(G, pl, c);
+  const ratio = power(G, c) / Math.max(1, power(G, pl));
+  const relW = rel > 50 ? "dost" : rel > 15 ? "sıcak" : rel > -15 ? "mesafeli" : rel > -50 ? "soğuk" : "düşmanca";
+  const sc = war ? warScore(G, pl, c) : 0;
+  return `<h3 style="--c:${k.col}">${esc(k.name)}</h3>
+    <p>${esc(k.title)} <b>${esc(C.ruler[0])}</b> · ${G.y - C.ruler[1]} yaşında</p>
+    <p>${ownedBy(G, c).length} şehir · ${kfmt(armyTotal(G, c))} asker · ${fleetTotal(G, c)} gemi</p>
+    <p>Güç: senin ${ratio > 1.3 ? "üstünde" : ratio < 0.75 ? "altında" : "dengi"} · İlişki: <b>${relW}</b> (${rel})</p>
+    ${war ? `<p class="rw-war">Seninle savaşta · savaş durumu: ${sc > 2 ? "üstünsün" : sc < -2 ? "zor durumdasın" : "dengede"}</p>` : al ? `<p class="rw-ally">Müttefikin</p>` : ""}
+    ${C.wars.length ? `<p>Savaştığı: ${chips(C.wars, "war")}</p>` : ""}${C.allies.length ? `<p>Müttefikleri: ${chips(C.allies, "ally")}</p>` : ""}
+    ${c === "reb" ? "" : `<div class="rw-acts">${war ? btn("Barış teklif et", "peace", c, { main: true }) + btn("Haraç iste", "tribute", c) : btn("Savaş ilan et", "war", c) + (al ? "" : btn("İttifak öner", "ally", c)) + btn("Elçi ve hediye (25)", "gift", c)}</div>`}`;
+}
+const GEOport = p => !!GEO.isPort[p];
+function renderNews() {
+  if (!G) return;
+  const L = G.log.slice(-4).reverse();
+  el("rw-news").innerHTML = L.map(e => `<p class="k-${e.k}"><span>${MONTHS_TR[e.m].slice(0, 3)} ${e.y}</span> ${esc(e.t)}</p>`).join("");
+}
+function setHint(t) { const h = el("rw-hint"); h.hidden = !t; if (t) h.innerHTML = esc(t) + ` <button type="button" class="b s" data-rw="cancel">İptal</button>`; }
+
+function statesModal() {
+  const rows = CID.filter(c => G.c[c].alive && c !== "reb").sort((a, b) => power(G, b) - power(G, a)).map(c => {
+    const k = COUNTRIES[c], C = G.c[c];
+    const st = c === G.player ? "sen" : atWar(G, G.player, c) ? "savaş" : allied(G, G.player, c) ? "müttefik" : "";
+    return `<button type="button" class="rw-row" data-rwc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><span>${ownedBy(G, c).length} şehir</span><span>${kfmt(armyTotal(G, c))}</span><span>${fleetTotal(G, c)} gemi</span><em>${st}</em></button>`;
+  }).join("");
+  modal("Devletler", `<div class="rw-table">${rows}</div>`, [{ text: "Kapat" }], "", true);
+}
+function chronModal() {
+  const rows = G.log.slice().reverse().slice(0, 80).map(e => `<div class="rw-ch k-${e.k}"><span>${MONTHS_TR[e.m]} ${e.y}</span><b>${esc(e.t)}</b><p>${esc(e.x)}</p></div>`).join("");
+  modal("Vakayiname", `<div class="rw-chron">${rows}</div>`, [{ text: "Kapat" }], "", true);
+}
+function myArmiesModal() {
+  const rows = G.armies.filter(a => a.o === G.player).map(a => `<button type="button" class="rw-row" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}"><i></i><b>${esc(PROV[a.p].name)}</b><span>${fmtN(a.n)} asker</span><span>moral ${pct(a.mor)}</span><em>${a.path.length ? "yolda" : a.ship ? "gemide" : ""}</em></button>`).join("")
+    + G.fleets.filter(f => f.o === G.player).map(f => `<button type="button" class="rw-row" data-rwf="${f.id}" style="--c:${COUNTRIES[f.o].col}"><i></i><b>${esc(PROV[f.p].name)}</b><span>${f.n} kadırga</span><span>moral ${pct(f.mor)}</span><em>${f.path ? "denizde" : ""}</em></button>`).join("");
+  modal("Ordular ve donanmalar", `<div class="rw-table">${rows || "<p>Hiç ordun yok. Bir şehrine dokunup asker topla.</p>"}</div>`, [{ text: "Kapat" }], "", true);
+}
+
+// ============================================================ eylemler
+function act(name, arg) {
+  const pl = G.player;
+  const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
+  if (name === "start") return startPick();
+  if (name === "back") { closeRealm(); return; }
+  if (name === "next") return nextMonth();
+  if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
+  if (name === "menu") return menu();
+  if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
+  if (name === "move") { U.target = { kind: "move", id: +arg }; setHint("Ordunun gideceği şehre dokun."); return; }
+  if (name === "ship") { U.target = { kind: "ship", id: +arg }; setHint("Ordunun çıkarma yapacağı kıyı şehrine dokun."); return; }
+  if (name === "sail") { U.target = { kind: "sail", id: +arg }; setHint("Donanmanın gideceği limana dokun."); return; }
+  if (name === "split") { splitArmy(G, +arg); renderSide(); return; }
+  if (name === "merge") { mergeHere(G, +arg); renderSide(); return; }
+  if (name === "stop") { const a = G.armies.find(x => x.id === +arg); if (a) a.path = []; renderSide(); return; }
+  if (name === "fstop") { const f = G.fleets.find(x => x.id === +arg); if (f && f.path) { f.path = null; if (f.at != null) { /* en yakın kendi limanına */ } } renderSide(); return; }
+  if (name === "fsplit") { const f = G.fleets.find(x => x.id === +arg); if (f) { const h = Math.floor(f.n / 2); f.n -= h; G.fleets.push({ ...f, id: G.seq++, n: h, carry: [], path: null }); } renderSide(); return; }
+  if (name === "rec") { const [p, n] = arg.split(":"); err(recruit(G, pl, p, +n)); renderAll(); return; }
+  if (name === "ships") { const [p, n] = arg.split(":"); err(buildShips(G, pl, p, +n)); renderAll(); return; }
+  if (name === "fort") { err(fortify(G, pl, arg)); renderAll(); return; }
+  if (["war", "peace", "ally", "gift", "tribute"].includes(name)) {
+    const go = () => { const r = diplo(G, name, pl, arg); toast(r.text); sound(r.ok ? "chime" : "hit"); renderAll(); saveRealm(); };
+    if (name === "war") return modal(COUNTRIES[arg].short + " ile savaş?", "Savaş ilan edersen müttefikleri de sana karşı girebilir." + (allied(G, pl, arg) ? " Müttefikine ihanet şanını lekeler." : ""), [{ text: "Savaş ilan et", main: true, fn: go }, { text: "Vazgeç", small: true }]);
+    return go();
+  }
+  if (name === "states") return statesModal();
+  if (name === "chron") return chronModal();
+  if (name === "myarmies") return myArmiesModal();
+}
+function menu() {
+  modal("Cihan", "Oyun her ayın sonunda kendini kaydeder.", [
+    { text: "Haritaya dön", main: true },
+    { text: "Ana menüye çık", fn: () => closeRealm() },
+    { text: "Yeni devlet seç", small: true, fn: () => modal("Yeni oyun?", "Şu anki Cihan kaydın silinir.", [{ text: "Evet, yeni devlet seç", main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: "Vazgeç", small: true }]) },
+  ]);
+}
+function select(s) {
+  U.sel = s; sound("click");
+  if (s && s.a) { const a = G.armies.find(x => x.id === s.a); if (a) cam.tx = [PROV[a.p].x, PROV[a.p].y, Math.max(cam.z, 1.0)]; }
+  if (s && s.f) { const f = G.fleets.find(x => x.id === s.f); if (f && !f.path) cam.tx = [PROV[f.p].x, PROV[f.p].y, Math.max(cam.z, 1.0)]; }
+  renderSide();
+  el("rw-side").classList.add("open");
+}
+function clickWorld(sx, sy) {
+  const c = cv(), r = c.getBoundingClientRect(), w = r.width, h = r.height;
+  if (U.mode === "pick") {
+    const [wx, wy] = screenToWorld(w, h, sx, sy); const p = provAt(wx, wy);
+    if (p && COUNTRIES[G.owner[p]].play) pickCountry(G.owner[p]);
+    return;
+  }
+  if (U.busy) return;
+  if (U.target) {
+    const [wx, wy] = screenToWorld(w, h, sx, sy);
+    const hit = hitTest(w, h, G, sx, sy);
+    const p = (hit && hit.p) || provAt(wx, wy) || nearestPort(wx, wy);
+    if (!p) return;
+    const T = U.target;
+    let e = null;
+    if (T.kind === "move") e = orderMove(G, T.id, p);
+    else if (T.kind === "sail") e = GEO.isPort[p] ? orderSail(G, T.id, p) : "Donanma yalnızca limanlara gidebilir.";
+    else if (T.kind === "ship") {
+      const a = G.armies.find(x => x.id === T.id), f = a && G.fleets.find(x => x.o === G.player && x.p === a.p && !x.path);
+      e = !f ? "Bu limanda boş donanman yok." : !GEO.isPort[p] ? "Çıkarma için bir kıyı şehri seç." : orderSail(G, f.id, p, [a.id]);
+    }
+    if (e) { toast(e); sound("hit"); return; }
+    sound("bow"); U.target = null; U.preview = null; setHint(""); renderSide();
+    return;
+  }
+  const hit = hitTest(w, h, G, sx, sy);
+  if (!hit) { select(null); return; }
+  if (hit.p && G.owner[hit.p] !== G.player && !G.armies.some(a => a.p === hit.p)) { select({ p: hit.p }); return; }
+  select(hit);
+}
+function nearestPort(wx, wy) { let best = null, bd = 60; for (const p of PIDS) if (GEO.isPort[p]) { const d = Math.hypot(PROV[p].x - wx, PROV[p].y - wy); if (d < bd) { bd = d; best = p; } } return best; }
+function hoverWorld(sx, sy) {
+  if (U.mode !== "play" || !U.target) { U.preview = null; return; }
+  const c = cv(), r = c.getBoundingClientRect();
+  const [wx, wy] = screenToWorld(r.width, r.height, sx, sy);
+  const p = provAt(wx, wy) || nearestPort(wx, wy);
+  if (!p || p === U.hoverP) return;
+  U.hoverP = p; U.hover = p;
+  const T = U.target;
+  if (T.kind === "move") { const a = G.armies.find(x => x.id === T.id); const path = a && landPath(G, a.p, p, a.o); U.preview = path ? path.map(pxy) : null; }
+  else { const f = T.kind === "sail" ? G.fleets.find(x => x.id === T.id) : (() => { const a = G.armies.find(x => x.id === T.id); return a && G.fleets.find(x => x.o === G.player && x.p === a.p); })(); const sp = f && GEO.isPort[p] && seaPath(f.p, p); U.preview = sp ? sp.nodes.map(nodeXY) : null; }
+}
+
+// ============================================================ giriş olayları
+export function initRealmUI() {
+  const root = el("realm");
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); act(b.dataset.rw, b.dataset.arg); return; }
+    const pc = e.target.closest("[data-pc]"); if (pc) { pickCountry(pc.dataset.pc); return; }
+    const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
+    const ca = e.target.closest("[data-rwa]"); if (ca) { select({ a: +ca.dataset.rwa }); return; }
+  });
+  el("m-body").addEventListener("click", e => {
+    if (!U.open) return;
+    const ch = e.target.closest("[data-rwc]"); if (ch) { closeModal(); select({ c: ch.dataset.rwc }); return; }
+    const ca = e.target.closest("[data-rwa]"); if (ca) { closeModal(); select({ a: +ca.dataset.rwa }); return; }
+    const cf = e.target.closest("[data-rwf]"); if (cf) { closeModal(); select({ f: +cf.dataset.rwf }); return; }
+  });
+  el("rw-battle").addEventListener("click", () => {
+    if (U.montage) { if ((performance.now() - U.montage.t0) / 1000 > 7.5) endMontage(); else U.montage.t0 -= 2500; return; }
+    if (!U.battle) return;
+    const L = BATTLE_LEN[U.battle.b.kind] || 6, bt = (performance.now() - U.battle.t0) / 1000;
+    if (bt < L - 0.5) U.battle.t0 = performance.now() - (L - 0.4) * 1000; else nextBattle();
+  });
+  // harita: sürükle, yakınlaştır, dokun
+  const c = cv(); const ptrs = new Map(); let drag = null, pinch = null;
+  c.addEventListener("pointerdown", e => { c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); cam.tx = null;
+    if (ptrs.size === 1) drag = { x: e.offsetX, y: e.offsetY, cx: cam.x, cy: cam.y, moved: false };
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.z }; drag = null; } });
+  c.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) { hoverWorld(e.offsetX, e.offsetY); return; }
+    ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.z = pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d; return; }
+    if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } }
+    hoverWorld(e.offsetX, e.offsetY);
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (drag && !drag.moved && e.type === "pointerup") clickWorld(e.offsetX, e.offsetY); if (!ptrs.size) drag = null; };
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  c.addEventListener("wheel", e => {
+    e.preventDefault(); cam.tx = null;
+    const r = c.getBoundingClientRect(), [wx, wy] = screenToWorld(r.width, r.height, e.offsetX, e.offsetY);
+    cam.z *= Math.exp(-e.deltaY * 0.0015); clampCam(r.width, r.height);
+    const [nx, ny] = screenToWorld(r.width, r.height, e.offsetX, e.offsetY); cam.x += wx - nx; cam.y += wy - ny;
+  }, { passive: false });
+  el("rw-zin").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z * 1.35]; });
+  el("rw-zout").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
+  window.addEventListener("keydown", e => {
+    if (!U.open || U.mode !== "play" || !$("modal").hidden) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextMonth(); }
+    if (e.key === "Escape") { if (U.target) act("cancel"); else select(null); }
+  });
+}
+// Deneme kancaları
+export const REALM_TEST = { U, act, nextMonth, select, clickWorld, get G() { return G; } };
+void focusOn; void soldier; void banner; void galley; void monthIdx;

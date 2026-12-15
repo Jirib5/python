@@ -17,6 +17,7 @@ import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM } from "./shop.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 
 const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
@@ -74,6 +75,12 @@ const ACTIONS = {
       + "\nSon uykudan beri: " + fmtDur(p.awake) + "\nBugün kullanılan gündüz dinlenmesi: " + p.restUsed + " dakika"
       + "\n\nYorgunluk arttıkça faaliyetlerden aldığın verim düşer. Uzun süre uyumamak sağlığını yavaşça etkiler.");
   },
+  reign() {
+    modal("Yıllar geçsin mi?", "Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin.", [
+      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, onClose: showTitle }); } },
+      { text: "Vazgeç", small: true },
+    ]);
+  },
   scene: id => openScene(id),
   go: id => goTo(id),
   tab: id => { sound("click"); showTab(id); },
@@ -106,7 +113,7 @@ const ACTIONS = {
     modal("Ayarlar", "Oyun kendini bu cihaza kaydeder. Saat hızı deneme içindir (normal: ×1).", acts);
   },
   about() {
-    modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nOyun bu cihaza kendini kaydeder. Mekân tabloları ve portreler yağlı boya üslubundadır; harita, mini oyunlar ve sesler kodla üretilir.");
+    modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nCihan Hâkimiyeti kipinde 1566 dünyasındaki on beş devletten birini seçip orduları, donanmaları ve diplomasiyle tarihi yeniden yazabilirsin; tarihî olaylar kendi tarihlerinde gelir. Şehzade hikâyesini bitirince de tahta çıkıp aynı dünyaya geçebilirsin.\n\nOyun bu cihaza kendini kaydeder. Mekân tabloları ve portreler yağlı boya üslubundadır; harita, mini oyunlar ve sesler kodla üretilir.");
   },
   save() { toast(save() ? "Oyun kaydedildi." : "Kayıt yapılamadı."); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -200,7 +207,9 @@ function showTitle() {
   R.hold = true;
   $("t-cont").hidden = !S;
   if (S) $("t-when").textContent = fmtDate(dayIndex()) + " · " + fmtTime(mod());
-  $("t-new").classList.toggle("main", !S);
+  $("t-new").classList.toggle("main", !S && !hasRealmSave());
+  $("t-rcont").hidden = !hasRealmSave();
+  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); $("t-rwhen").textContent = (g.c && g.player ? ({ osm: "Osmanlı", saf: "Safevî", hab: "Habsburg", isp: "İspanya", ven: "Venedik", fra: "Fransa", leh: "Lehistan", mos: "Moskova", por: "Portekiz", ing: "İngiltere", kir: "Kırım", fas: "Fas", pap: "Papalık", isv: "İsveç", dan: "Danimarka" }[g.player] || "") : "") + " · " + ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][g.m] + " " + g.y; } catch (e) {} }
   $("title").hidden = false;
   drawTitle();
 }
@@ -214,6 +223,17 @@ $("t-new").addEventListener("click", () => {
     { text: "Vazgeç", small: true },
   ]);
 });
+$("t-realm").addEventListener("click", () => {
+  sound("click");
+  const go = () => { $("title").hidden = true; R.hold = true; openRealm({ mode: "pick", onClose: showTitle }); };
+  if (!hasRealmSave()) return go();
+  modal("Yeni Cihan oyunu?", "Kayıtlı Cihan oyunun, yeni bir devletle başladığında silinir.", [
+    { text: "Devlet seç", main: true, fn: go },
+    { text: "Vazgeç", small: true },
+  ]);
+});
+$("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
+initRealmUI();
 window.addEventListener("resize", drawTitle);
 
 // ---------- uyku sahnesi: uzanma → kararma → sayaç → rüyada savaş
@@ -270,5 +290,5 @@ window.THRONE = {
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? " [kapalı]" : "")) : [],
   narr: () => R.scene ? R.scene.text : "",
   modalPick: i => { const a = getModalActs()[i]; closeModal(); if (a && a.fn) return a.fn(); },
-  save, load, mod, render, goTo, hideTitle, showTitle,
+  save, load, mod, render, goTo, hideTitle, showTitle, realm: REALM_TEST,
 };

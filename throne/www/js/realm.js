@@ -1,0 +1,787 @@
+// Cihan simülasyonu: aylık tur, ekonomi, ordular, donanmalar, kuşatmalar, diplomasi, yapay zekâ, tarih.
+import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, SEA_PTS, EXTRA_LINKS, NO_LINKS, EVENTS, SUCCESSION, START_WARS, START_ALLIES, START_ARMIES, MONTHS_TR } from "./world.js";
+
+export const REALM_KEY = "throne_realm_v1";
+const rnd = (a, b) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const pxy = id => [PROV[id].x, PROV[id].y];
+
+// ============================================================ coğrafya (bir kez kurulur)
+export const GEO = { ready: false, mask: null, mw: 0, mh: 0, adj: {}, seaN: [], seaAdj: [], portNode: {}, isPort: {} };
+const MS = 4;   // maske ölçeği (dünya birimi / piksel)
+export function landAt(x, y) {
+  const i = Math.floor(x / MS), j = Math.floor(y / MS);
+  if (i < 0 || j < 0 || i >= GEO.mw || j >= GEO.mh) return false;
+  return GEO.mask[j * GEO.mw + i] === 1;
+}
+export function tracePoly(ctx, poly, s = 1) { ctx.moveTo(poly[0][0] * s, poly[0][1] * s); for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0] * s, poly[i][1] * s); ctx.closePath(); }
+function frac(a, b, f, t0 = 0, t1 = 1, n = 24) {
+  let k = 0, c = 0;
+  for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; c++; if (f(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) k++; }
+  return k / c;
+}
+export function buildGeo() {
+  if (GEO.ready) return;
+  const mw = Math.ceil(WW / MS), mh = Math.ceil(WH / MS);
+  const cv = document.createElement("canvas"); cv.width = mw; cv.height = mh;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, mw, mh);
+  ctx.fillStyle = "#fff"; ctx.beginPath(); tracePoly(ctx, LAND[0], 1 / MS); for (const h of HOLES) tracePoly(ctx, h, 1 / MS); ctx.fill("evenodd");
+  ctx.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(ctx, LAND[i], 1 / MS); ctx.fill();
+  // Cebelitarık boğazı açık kalsın
+  ctx.fillStyle = "#000"; ctx.beginPath(); const g1 = P(-5.75, 36.05), g2 = P(-5.45, 35.92); ctx.moveTo(g1[0] / MS - 1, g1[1] / MS); ctx.lineTo(g2[0] / MS + 1, g2[1] / MS); ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.stroke();
+  const d = ctx.getImageData(0, 0, mw, mh).data, mask = new Uint8Array(mw * mh);
+  for (let i = 0; i < mw * mh; i++) mask[i] = d[i * 4] > 127 ? 1 : 0;
+  Object.assign(GEO, { mask, mw, mh });
+  // ---- kara komşulukları: Gabriel grafiği + karadan geçiş
+  const adj = {}; PIDS.forEach(id => adj[id] = new Set());
+  const pts = PIDS.map(pxy);
+  for (let i = 0; i < PIDS.length; i++) for (let j = i + 1; j < PIDS.length; j++) {
+    const a = pts[i], b = pts[j], dd = dist(a, b);
+    if (dd > 240) continue;
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r = dd / 2;
+    let ok = true;
+    for (let k = 0; k < PIDS.length && ok; k++) if (k !== i && k !== j && dist(pts[k], m) < r * 0.98) ok = false;
+    if (!ok) continue;
+    if (frac(a, b, landAt) < 0.82) continue;
+    adj[PIDS[i]].add(PIDS[j]); adj[PIDS[j]].add(PIDS[i]);
+  }
+  for (const [a, b] of EXTRA_LINKS) { adj[a].add(b); adj[b].add(a); }
+  for (const [a, b] of NO_LINKS) { adj[a].delete(b); adj[b].delete(a); }
+  for (const id of PIDS) GEO.adj[id] = [...adj[id]];
+  // ---- deniz grafiği
+  const sea = (x, y) => !landAt(x, y);
+  const nodes = SEA_PTS.map(p => ({ x: p[0], y: p[1], port: null }));
+  const N0 = nodes.length;
+  for (const id of PIDS) if (PROV[id].ports.length) { GEO.portNode[id] = nodes.length; GEO.isPort[id] = true; nodes.push({ x: PROV[id].x, y: PROV[id].y, port: id }); }
+  const sadj = nodes.map(() => []);
+  const link = (i, j) => { const w = dist([nodes[i].x, nodes[i].y], [nodes[j].x, nodes[j].y]); sadj[i].push([j, w]); sadj[j].push([i, w]); };
+  for (let i = 0; i < N0; i++) for (let j = i + 1; j < N0; j++) {
+    const a = [nodes[i].x, nodes[i].y], b = [nodes[j].x, nodes[j].y];
+    if (dist(a, b) > 300) continue;
+    if (frac(a, b, sea, 0.04, 0.96) >= 0.93) link(i, j);
+  }
+  for (let p = N0; p < nodes.length; p++) {
+    const a = [nodes[p].x, nodes[p].y];
+    const c = [];
+    for (let i = 0; i < N0; i++) { const b = [nodes[i].x, nodes[i].y], dd = dist(a, b); if (dd < 230) c.push([i, dd, frac(a, b, sea, 0.3, 1)]); }
+    c.sort((u, v) => u[1] - v[1]);
+    let n = 0;
+    for (const [i, , f] of c) if (f >= 0.8 && n < 3) { link(p, i); n++; }
+    if (!n && c.length) link(p, c[0][0]);
+  }
+  GEO.seaN = nodes; GEO.seaAdj = sadj;
+  GEO.ready = true;
+}
+
+// En kısa deniz yolu (düğüm dizisi) ve uzunluğu
+export function seaPath(fromPid, toPid) {
+  const s = GEO.portNode[fromPid], t = GEO.portNode[toPid];
+  if (s == null || t == null) return null;
+  const n = GEO.seaN.length, D = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
+  D[s] = 0;
+  for (;;) {
+    let u = -1, best = Infinity;
+    for (let i = 0; i < n; i++) if (!done[i] && D[i] < best) { best = D[i]; u = i; }
+    if (u < 0 || u === t) break;
+    done[u] = 1;
+    for (const [v, w] of GEO.seaAdj[u]) {
+      if (GEO.seaN[v].port && v !== t) continue;      // başka limana uğramadan geç
+      if (D[u] + w < D[v]) { D[v] = D[u] + w; prev[v] = u; }
+    }
+  }
+  if (!isFinite(D[t])) return null;
+  const path = []; for (let u = t; u >= 0; u = prev[u]) path.unshift(u);
+  return { nodes: path, len: D[t] };
+}
+export const nodeXY = i => [GEO.seaN[i].x, GEO.seaN[i].y];
+
+// Kara yolu: düşman ilinden geçen yol, her düşman şehrinde kuşatma için durur.
+export function landPath(G, from, to, who) {
+  if (from === to) return [from];
+  const prev = { [from]: null }, D = { [from]: 0 }, open = [from];
+  while (open.length) {
+    open.sort((a, b) => D[a] - D[b]);
+    const u = open.shift();
+    if (u === to) break;
+    for (const v of GEO.adj[u]) {
+      const w = dist(pxy(u), pxy(v)) + (hostileTo(G, who, G.owner[v]) ? 60 + G.fort[v] * 40 : 0);   // düşman kaleleri yolu uzatır
+      if (D[v] == null || D[u] + w < D[v]) { D[v] = D[u] + w; prev[v] = u; if (!open.includes(v)) open.push(v); }
+    }
+  }
+  if (D[to] == null) return null;
+  const path = []; for (let u = to; u != null; u = prev[u]) path.unshift(u);
+  return path;
+}
+
+// ============================================================ durum
+export let G = null;
+export const setG = g => { G = g; };
+export const C = id => G.c[id];
+export const atWar = (G, a, b) => a !== b && !!G.c[a] && G.c[a].wars.includes(b);
+export const hostileTo = (G, a, b) => atWar(G, a, b);
+export const allied = (G, a, b) => !!G.c[a] && G.c[a].allies.includes(b);
+export const dateStr = (g = G) => MONTHS_TR[g.m] + " " + g.y;
+export const monthIdx = (g = G) => g.y * 12 + g.m;
+const RELIG = { osm: "sunni", kir: "sunni", fas: "sunni", ozb: "sunni", saf: "shia", ing: "prot", isk: "prot", isv: "prot", dan: "prot", fel: "prot", alm: "prot", mos: "orth", reb: "x" };
+const relig = c => RELIG[c] || "cath";
+
+export function newRealm(player, o = {}) {
+  buildGeo();
+  const g = { v: 1, y: 1566, m: 8, player, mode: o.mode || "free", seq: 1, turn: 0, c: {}, owner: {}, fort: {}, siege: {}, armies: [], fleets: [], log: [], evDone: {}, sucDone: {}, tributes: [], ends: [], stats: { won: 0, lost: 0, taken: 0, lostP: 0, navWon: 0 }, sel: null };
+  for (const id of CID) {
+    const k = COUNTRIES[id];
+    g.c[id] = { gold: 0, mp: 0, pres: 0, unrest: 0, unrestT: 0, alive: false, ruler: [...k.ruler], wars: [], allies: [], rel: {}, truce: {}, warStart: {} };
+  }
+  for (const id of PIDS) { g.owner[id] = PROV[id].owner; g.fort[id] = PROV[id].fort; g.c[PROV[id].owner].alive = true; }
+  for (const id of CID) {
+    const c = g.c[id]; if (!c.alive) continue;
+    const inc = incomeBase(g, id);
+    c.gold = Math.round(inc * 6); c.mp = Math.round(inc * 500);
+    for (const j of CID) c.rel[j] = 0;
+  }
+  for (const a of CID) for (const b of CID) if (a !== b) {
+    const ra = relig(a), rb = relig(b);
+    g.c[a].rel[b] = ra === rb ? 10 : (ra === "sunni" && rb === "shia") || (rb === "sunni" && ra === "shia") ? -35 : ((ra === "sunni" || ra === "shia") !== (rb === "sunni" || rb === "shia")) ? -20 : -8;
+  }
+  for (const [a, b] of START_WARS) declare(g, a, b, true);
+  for (const [a, b] of START_ALLIES) ally(g, a, b);
+  for (const id of CID) {
+    for (const [p, n] of START_ARMIES[id] || []) addArmy(g, id, p, n);
+    for (const [p, n] of START_ARMIES[id + "F"] || []) addFleet(g, id, p, n);
+  }
+  if (o.mode === "sehzade") {
+    g.c.osm.ruler = [o.rulerName || "Sultan Şehzade", 1554];
+    fastForward(g, 1574, 11);
+  }
+  G = g;
+  logEv(g, "Başlangıç", startText(g), "olay");
+  return g;
+}
+function startText(g) {
+  const k = COUNTRIES[g.player], c = g.c[g.player];
+  return dateStr(g) + ". " + k.name + " seninle. " + k.title + " " + c.ruler[0] + " tahtta.";
+}
+// Şehzade yolu: 1566'dan seçilen tarihe kadar tarihî sonuçları sessizce uygula.
+function fastForward(g, y, m) {
+  for (let i = 0; i < EVENTS.length; i++) {
+    const e = EVENTS[i];
+    if (e.y * 12 + e.m - 1 > y * 12 + m) continue;
+    g.evDone[i] = 1;
+    for (const [p, to] of e.cede || []) if (g.owner[p] !== to) setOwner(g, p, to);
+    if (e.peace) makePeace(g, e.peace[0], e.peace[1], true);
+    if (e.annex) annex(g, e.annex[0], e.annex[1]);
+    if (e.y === 1572 && e.m === 4) { setOwner(g, "amsterdam", "fel"); g.c.fel.alive = true; }
+  }
+  // 1574: Kıbrıs ve Tunus fethedildi; savaşlar barışla bitti
+  setOwner(g, "kibris", "osm"); setOwner(g, "tunus", "osm");
+  for (const s of SUCCESSION) if (s[0] * 12 + s[1] - 1 <= y * 12 + m) { if (s[2] !== "osm") g.c[s[2]].ruler = [s[3], s[4]]; g.sucDone[s.join("|")] = 1; }
+  for (const id of CID) g.c[id].wars = g.c[id].wars.filter(w => ["isp-fel", "fel-isp"].includes(id + "-" + w));
+  g.armies = g.armies.filter(a => g.owner[a.p] === a.o);
+  g.y = y; g.m = m;
+  for (const id of CID) if (g.c[id].alive) g.c[id].gold += Math.round(incomeBase(g, id) * 10);
+}
+
+// ---------- yardımcılar
+export const ownedBy = (g, c) => PIDS.filter(p => g.owner[p] === c);
+export function incomeBase(g, c) { let s = 0; for (const p of PIDS) if (g.owner[p] === c && !(g.siege[p] && g.siege[p].prog > 0.3)) s += PROV[p].inc; return s; }
+export function income(g, c) {
+  const k = g.c[c];
+  let inc = incomeBase(g, c) * (1 - Math.min(0.5, k.unrest));
+  for (const t of g.tributes) if (!t.once) { if (t.to === c) inc += t.amt / 12; if (t.from === c) inc -= t.amt / 12; }
+  return inc;
+}
+export function upkeep(g, c) {
+  let u = 0;
+  for (const a of g.armies) if (a.o === c) u += a.n / 1000 * 0.8;
+  for (const f of g.fleets) if (f.o === c) u += f.n * 0.22;
+  return u;
+}
+export const armyTotal = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.n : 0), 0);
+export const fleetTotal = (g, c) => g.fleets.reduce((s, f) => s + (f.o === c ? f.n : 0), 0);
+export const mpMax = (g, c) => Math.round(incomeBase(g, c) * 900 + 5000);
+export const power = (g, c) => armyTotal(g, c) + fleetTotal(g, c) * 150 + incomeBase(g, c) * 120;
+
+export function addArmy(g, o, p, n, extra = {}) {
+  const a = { id: g.seq++, o, p, n: Math.round(n), mor: 0.8, path: [], ...extra };
+  g.armies.push(a); return a;
+}
+export function addFleet(g, o, p, n, extra = {}) {
+  const f = { id: g.seq++, o, p, n: Math.round(n), mor: 0.8, path: null, carry: [], ...extra };
+  g.fleets.push(f); return f;
+}
+export function logEv(g, t, x, k = "olay", who = []) { g.log.push({ y: g.y, m: g.m, t, x, k, who }); if (g.log.length > 300) g.log.shift(); }
+function setOwner(g, p, to) {
+  const from = g.owner[p];
+  g.owner[p] = to; delete g.siege[p];
+  if (g.c[to]) g.c[to].alive = true;
+  if (from && from !== to && g.c[from] && !PIDS.some(q => g.owner[q] === from)) destroy(g, from, to);
+}
+function destroy(g, c, by) {
+  const k = g.c[c]; if (!k.alive) return;
+  k.alive = false;
+  for (const o of CID) { g.c[o].wars = g.c[o].wars.filter(x => x !== c); g.c[o].allies = g.c[o].allies.filter(x => x !== c); }
+  k.wars = []; k.allies = [];
+  g.armies = g.armies.filter(a => a.o !== c); g.fleets = g.fleets.filter(f => f.o !== c);
+  if (by && g.c[by]) g.c[by].pres += 40;
+  logEv(g, COUNTRIES[c].short + " yıkıldı", COUNTRIES[c].name + " tarih sahnesinden çekildi." + (by ? " Son toprakları " + COUNTRIES[by].short + " eline geçti." : ""), "buyuk", [c, by]);
+  g._fx && g._fx.push({ kind: "fall", c, by });
+}
+export function declare(g, a, b, silent = false) {
+  if (!g.c[a] || !g.c[b] || a === b || atWar(g, a, b)) return false;
+  g.c[a].allies = g.c[a].allies.filter(x => x !== b); g.c[b].allies = g.c[b].allies.filter(x => x !== a);
+  g.c[a].wars.push(b); g.c[b].wars.push(a);
+  g.c[a].warStart[b] = g.c[b].warStart[a] = monthIdx(g);
+  g.c[a].rel[b] = Math.min(g.c[a].rel[b], -60); g.c[b].rel[a] = Math.min(g.c[b].rel[a], -70);
+  if (!silent) logEv(g, "Savaş: " + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + ", " + COUNTRIES[b].name + "'na savaş ilan etti.", "savas", [a, b]);
+  return true;
+}
+export function makePeace(g, a, b, silent = false) {
+  if (!atWar(g, a, b)) return false;
+  g.c[a].wars = g.c[a].wars.filter(x => x !== b); g.c[b].wars = g.c[b].wars.filter(x => x !== a);
+  g.c[a].truce[b] = g.c[b].truce[a] = monthIdx(g) + 24;
+  g.c[a].rel[b] += 30; g.c[b].rel[a] += 30;
+  for (const p of PIDS) { const s = g.siege[p]; if (s && ((s.by === a && g.owner[p] === b) || (s.by === b && g.owner[p] === a))) delete g.siege[p]; }
+  // yabancı topraktaki ordular evine döner
+  for (const ar of g.armies) if ((ar.o === a && g.owner[ar.p] === b) || (ar.o === b && g.owner[ar.p] === a)) sendHome(g, ar);
+  if (!silent) logEv(g, "Barış: " + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + " barış yaptı. Ele geçirilen topraklar yeni sahiplerinde kaldı.", "baris", [a, b]);
+  return true;
+}
+export function ally(g, a, b) {
+  if (atWar(g, a, b) || allied(g, a, b) || a === b) return;
+  g.c[a].allies.push(b); g.c[b].allies.push(a);
+  g.c[a].rel[b] = Math.max(g.c[a].rel[b], 50); g.c[b].rel[a] = Math.max(g.c[b].rel[a], 50);
+}
+function annex(g, c, by) {
+  for (const p of PIDS) if (g.owner[p] === c) g.owner[p] = by;
+  for (const a of g.armies) if (a.o === c) a.o = by;
+  for (const f of g.fleets) if (f.o === c) f.o = by;
+  g.c[by].gold += Math.max(0, g.c[c].gold);
+  destroy(g, c, null);
+}
+function sendHome(g, ar) {
+  let best = null, bd = Infinity;
+  for (const p of PIDS) if (g.owner[p] === ar.o) { const d = dist(pxy(p), pxy(ar.p)); if (d < bd) { bd = d; best = p; } }
+  if (best) { const path = landPath(g, ar.p, best, ar.o); ar.path = path ? path.slice(1) : []; if (!path) { ar.p = best; ar.path = []; } }
+}
+
+// ============================================================ oyuncu emirleri
+export function orderMove(g, aid, to) {
+  const a = g.armies.find(x => x.id === aid); if (!a) return "Ordu bulunamadı.";
+  const path = landPath(g, a.p, to, a.o);
+  if (!path) return "Oraya karadan yol yok. Gemiyle taşımayı dene.";
+  a.path = path.slice(1); a.ship = null;
+  return null;
+}
+export function orderSail(g, fid, to, carryIds = []) {
+  const f = g.fleets.find(x => x.id === fid); if (!f) return "Donanma bulunamadı.";
+  const sp = seaPath(f.p, to); if (!sp) return "Bu limana deniz yolu yok.";
+  f.path = { to, nodes: sp.nodes, len: sp.len, done: 0 };
+  f.carry = carryIds.filter(id => { const a = g.armies.find(x => x.id === id); return a && a.p === f.p && a.o === f.o; });
+  for (const id of f.carry) { const a = g.armies.find(x => x.id === id); a.path = []; a.ship = f.id; }
+  return null;
+}
+export function recruit(g, c, p, n) {
+  const k = g.c[c], cost = n / 1000 * 6;
+  if (k.gold < cost) return "Hazine yetmiyor (" + Math.ceil(cost) + " bin altın gerek).";
+  if (k.mp < n) return "Yeterli asker kaynağı yok.";
+  if (g.siege[p]) return "Kuşatma altındaki şehirde asker toplanamaz.";
+  k.gold -= cost; k.mp -= n;
+  const here = g.armies.find(a => a.o === c && a.p === p && !a.path.length && !a.ship);
+  if (here) { here.mor = (here.mor * here.n + 0.6 * n) / (here.n + n); here.n += n; } else addArmy(g, c, p, n, { mor: 0.6 });
+  return null;
+}
+export function buildShips(g, c, p, n) {
+  const k = g.c[c], cost = n * 2.5;
+  if (!GEO.isPort[p]) return "Bu şehrin limanı yok.";
+  if (k.gold < cost) return "Hazine yetmiyor (" + Math.ceil(cost) + " bin altın gerek).";
+  k.gold -= cost;
+  const here = g.fleets.find(f => f.o === c && f.p === p && !f.path);
+  if (here) here.n += n; else addFleet(g, c, p, n, { mor: 0.7 });
+  return null;
+}
+export function fortify(g, c, p) {
+  const lv = g.fort[p], cost = 30 * (lv + 1);
+  if (lv >= 4) return "Kale en güçlü hâlinde.";
+  if (g.c[c].gold < cost) return "Hazine yetmiyor (" + cost + " bin altın gerek).";
+  g.c[c].gold -= cost; g.fort[p] = lv + 1; return null;
+}
+export function splitArmy(g, aid) {
+  const a = g.armies.find(x => x.id === aid); if (!a || a.n < 2000) return null;
+  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, { mor: a.mor });
+}
+export function mergeHere(g, aid) {
+  const a = g.armies.find(x => x.id === aid); if (!a) return;
+  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; }
+  g.armies = g.armies.filter(x => x.n > 0);
+}
+// Diplomasi — dönüş: {ok, text}
+export function diplo(g, kind, a, b) {
+  const A = g.c[a], B = g.c[b], NB = COUNTRIES[b].short;
+  if (kind === "war") {
+    if (allied(g, a, b)) { A.allies = A.allies.filter(x => x !== b); B.allies = B.allies.filter(x => x !== a); A.pres -= 20; }
+    if ((A.truce[b] || 0) > monthIdx(g)) A.pres -= 15;
+    declare(g, a, b);
+    callAllies(g, b, a);
+    callAllies(g, a, b, true);
+    return { ok: true, text: NB + " ile savaştasın." };
+  }
+  if (kind === "peace") {
+    const sc = warScore(g, b, a);   // b'nin gözünden
+    const tired = monthIdx(g) - (B.warStart[a] || 0) > 18;
+    const ok = sc < -1 || (sc <= 1 && tired && Math.random() < 0.6) || power(g, b) < power(g, a) * 0.45;
+    if (!ok) { A.rel[b] -= 5; return { ok: false, text: NB + " barışı reddetti. Önce sahada üstünlük kurmalısın." }; }
+    makePeace(g, a, b);
+    if (sc < -3 && B.gold > 50) { const t = Math.round(B.gold * 0.3); B.gold -= t; A.gold += t; return { ok: true, text: NB + " barışı kabul etti ve " + t + " bin altın savaş tazminatı ödedi." }; }
+    return { ok: true, text: NB + " barışı kabul etti. Fethettiğin yerler senin." };
+  }
+  if (kind === "ally") {
+    const enemies = A.wars.filter(x => B.wars.includes(x)).length;
+    const ok = B.rel[a] > 35 || (enemies && B.rel[a] > 0) || (B.rel[a] > 15 && power(g, a) > power(g, b) * 1.5);
+    if (!ok) return { ok: false, text: NB + " ittifak teklifini nazikçe geri çevirdi. (İlişkiyi geliştir.)" };
+    ally(g, a, b); return { ok: true, text: NB + " ile ittifak kuruldu." };
+  }
+  if (kind === "gift") {
+    if (A.gold < 25) return { ok: false, text: "Hazine yetmiyor." };
+    A.gold -= 25; B.rel[a] = Math.min(100, B.rel[a] + 18); A.rel[b] = Math.min(100, A.rel[b] + 6);
+    return { ok: true, text: "Elçin hediyelerle " + NB + " sarayına ulaştı. İlişkiler ısınıyor." };
+  }
+  if (kind === "tribute") {
+    const sc = warScore(g, b, a);
+    if (sc > -2 && power(g, b) > power(g, a) * 0.5) return { ok: false, text: NB + " haraç talebini küçümsedi." };
+    makePeace(g, a, b);
+    const amt = Math.max(10, Math.round(incomeBase(g, b) * 2));
+    g.tributes.push({ from: b, to: a, amt, until: monthIdx(g) + 120 });
+    return { ok: true, text: NB + " barış karşılığında her yıl " + amt + " bin altın haraç ödemeyi kabul etti." };
+  }
+  return { ok: false, text: "" };
+}
+// Savaş skoru: c'nin d'ye karşı durumu (alınan il − kaybedilen il + savaş başarıları)
+export function warScore(g, c, d) {
+  const w = (g.c[c].ws || {})[d] || 0;
+  return w;
+}
+function addScore(g, c, d, v) { const A = g.c[c]; A.ws = A.ws || {}; A.ws[d] = (A.ws[d] || 0) + v; const B = g.c[d]; B.ws = B.ws || {}; B.ws[c] = (B.ws[c] || 0) - v; }
+function callAllies(g, target, attacker, offensive = false) {
+  for (const al of [...g.c[target].allies]) {
+    if (al === attacker || atWar(g, al, attacker)) continue;
+    if (al === g.player) { g._ask && g._ask.push({ kind: "call", ally: target, enemy: attacker }); continue; }
+    if (Math.random() < (offensive ? 0.35 : 0.8)) { declare(g, al, attacker); }
+  }
+}
+export function answerCall(g, yes, allyC, enemy) {
+  if (yes) { declare(g, g.player, enemy); return; }
+  g.c[g.player].allies = g.c[g.player].allies.filter(x => x !== allyC); g.c[allyC].allies = g.c[allyC].allies.filter(x => x !== g.player);
+  g.c[allyC].rel[g.player] -= 40; g.c[g.player].pres -= 10;
+}
+
+// ============================================================ tur
+// Dönüş: { moves:[{kind:'army'|'fleet', id, o, pts:[[x,y]...]}], battles:[...], sieges:[...], conquests:[...], events:[...], asks:[...] }
+export function endMonth(g) {
+  const R = { moves: [], battles: [], conquests: [], events: [], asks: [], falls: [] };
+  g._fx = R.falls; g._ask = R.asks;
+  aiTurn(g);
+  // ---- hareket: ordular
+  for (const a of g.armies) {
+    if (a.ship || !a.path.length) continue;
+    if (hostileTo(g, a.o, g.owner[a.p]) && g.siege[a.p] && g.siege[a.p].by === a.o) continue;   // önce kuşatmayı bitir, sonra yola devam
+    const pts = [pxy(a.p)]; let budget = 210 * (a.o === "kir" || a.o === "ozb" ? 1.5 : 1), steps = 0;
+    while (a.path.length) {
+      const nx = a.path[0], d = dist(pxy(a.p), pxy(nx));
+      if (steps > 0 && d > budget) break;
+      budget -= d; steps++;
+      a.path.shift(); a.p = nx; pts.push(pxy(nx));
+      if (hostileTo(g, a.o, g.owner[nx]) || g.armies.some(b => b.p === nx && atWar(g, a.o, b.o))) break;
+    }
+    if (pts.length > 1) R.moves.push({ kind: "army", id: a.id, o: a.o, pts });
+  }
+  // ---- hareket: donanmalar (taşınan ordularla)
+  for (const f of g.fleets) {
+    if (!f.path) continue;
+    const P0 = f.path, pts = [];
+    let budget = 520;
+    const nodes = P0.nodes;
+    let idx = P0.done; pts.push(nodeXY(nodes[idx]));
+    while (idx < nodes.length - 1) {
+      const d = dist(nodeXY(nodes[idx]), nodeXY(nodes[idx + 1]));
+      if (d > budget && pts.length > 1) break;
+      budget -= d; idx++; pts.push(nodeXY(nodes[idx]));
+    }
+    P0.done = idx;
+    f.at = nodes[idx];
+    const carried = f.carry.length;
+    if (idx >= nodes.length - 1) {
+      f.p = P0.to; f.path = null; f.at = null;
+      for (const id of f.carry) { const a = g.armies.find(x => x.id === id); if (a) { a.p = f.p; a.ship = null; } }
+      f.carry = [];
+    }
+    R.moves.push({ kind: "fleet", id: f.id, o: f.o, pts, carry: carried });
+  }
+  // ---- deniz savaşları: aynı limanda ya da yakın denizde karşılaşan düşman donanmalar
+  const fpos = f => f.path ? nodeXY(f.at != null ? f.at : f.path.nodes[f.path.done]) : pxy(f.p);
+  for (let i = 0; i < g.fleets.length; i++) for (let j = i + 1; j < g.fleets.length; j++) {
+    const A = g.fleets[i], B = g.fleets[j];
+    if (A.n <= 0 || B.n <= 0 || !atWar(g, A.o, B.o)) continue;
+    if (dist(fpos(A), fpos(B)) > 75) continue;
+    R.battles.push(navalBattle(g, A, B));
+  }
+  g.fleets = g.fleets.filter(f => f.n > 0);
+  // ---- kara savaşları
+  const byP = {};
+  for (const a of g.armies) if (!a.ship && a.n > 0) (byP[a.p] = byP[a.p] || []).push(a);
+  for (const p in byP) {
+    let list = byP[p];
+    for (let guard = 0; guard < 4; guard++) {
+      const owners = [...new Set(list.filter(a => a.n > 0).map(a => a.o))];
+      let pair = null;
+      for (const x of owners) for (const y of owners) if (!pair && x < y && atWar(g, x, y)) pair = [x, y];
+      if (!pair) break;
+      const sideA = list.filter(a => a.n > 0 && (a.o === pair[0] || allied(g, a.o, pair[0])) && atWar(g, a.o, pair[1]));
+      const sideB = list.filter(a => a.n > 0 && (a.o === pair[1] || allied(g, a.o, pair[1])) && atWar(g, a.o, pair[0]));
+      R.battles.push(landBattle(g, p, sideA, sideB));
+      list = list.filter(a => a.n > 0 && a.p === p);
+    }
+  }
+  g.armies = g.armies.filter(a => a.n >= 200);
+  // ---- kuşatmalar
+  for (const p of PIDS) {
+    const own = g.owner[p];
+    const here = g.armies.filter(a => a.p === p && !a.ship);
+    const besiegers = here.filter(a => atWar(g, a.o, own));
+    const defenders = here.filter(a => a.o === own || allied(g, a.o, own));
+    const s = g.siege[p];
+    if (!besiegers.length || defenders.length) { if (s) { s.prog -= 0.25; if (s.prog <= 0) delete g.siege[p]; } continue; }
+    const lead = besiegers.sort((a, b) => b.n - a.n)[0], n = besiegers.reduce((t, a) => t + a.n, 0);
+    if (n < 1000) continue;
+    const cur = g.siege[p] && g.siege[p].by === lead.o ? g.siege[p] : (g.siege[p] = { by: lead.o, prog: 0, start: monthIdx(g) });
+    const fort = g.fort[p] + (PROV[p].cap ? 1 : 0);
+    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1);
+    for (const a of besiegers) a.n = Math.round(a.n * 0.98);   // kuşatma salgını ve kayıplar
+    if (fort === 0) cur.prog += 0.25;
+    if (cur.prog >= 1) {
+      const loot = Math.round(PROV[p].inc * 3);
+      g.c[lead.o].gold += loot; g.c[lead.o].pres += 3 + PROV[p].inc / 3;
+      addScore(g, lead.o, own, 2 + (PROV[p].cap ? 3 : 0));
+      if (lead.o === g.player) g.stats.taken++;
+      if (own === g.player) g.stats.lostP++;
+      R.conquests.push({ p, from: own, to: lead.o, loot });
+      logEv(g, PROV[p].name + " düştü", PROV[p].name + " " + COUNTRIES[lead.o].short + " eline geçti" + (own ? " (" + COUNTRIES[own].short + "'dan)" : "") + ".", "fetih", [lead.o, own]);
+      // başkent düşerse: başkent başka yere taşınır, büyük moral kaybı
+      if (lead.o === "reb") { g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = own; }
+      setOwner(g, p, lead.o);
+      if (g.c[own] && g.c[own].alive && PROV[p].cap) { g.c[own].unrest += 0.15; g.c[own].unrestT = 24; }
+    }
+  }
+  // ---- ekonomi
+  for (const id of CID) {
+    const k = g.c[id]; if (!k.alive) continue;
+    const inc = income(g, id), up = upkeep(g, id);
+    k.gold += inc - up;
+    k.lastInc = inc; k.lastUp = up;
+    k.mp = Math.min(mpMax(g, id), k.mp + mpMax(g, id) * 0.025);
+    if (k.gold < 0) { for (const a of g.armies) if (a.o === id) { a.n *= 0.96; a.mor = Math.max(0.2, a.mor - 0.05); } k.pres -= 1; }
+    for (const a of g.armies) if (a.o === id) a.mor = Math.min(1, a.mor + (g.owner[a.p] === id ? 0.06 : 0.02));
+    for (const f of g.fleets) if (f.o === id) f.mor = Math.min(1, f.mor + 0.05);
+    if (k.unrestT > 0) k.unrestT--; else k.unrest = Math.max(0, k.unrest - 0.01);
+    for (const o of CID) if (k.rel[o] != null && !atWar(g, id, o)) k.rel[o] += (k.allies.includes(o) ? 0.4 : 0) - Math.sign(k.rel[o]) * 0.15;
+  }
+  for (const t of g.tributes) if (t.once && !t.paid) { g.c[t.from].gold -= t.amt; g.c[t.to].gold += t.amt; t.paid = true; }
+  g.tributes = g.tributes.filter(t => !(t.once && t.paid) && (!t.until || t.until > monthIdx(g)) && g.c[t.from].alive && g.c[t.to].alive);
+  // ---- takvim
+  g.m++; if (g.m > 11) { g.m = 0; g.y++; }
+  g.turn++;
+  // ---- planlı barışlar, tarih
+  for (const e of g.ends) if (!e.done && monthIdx(g) >= e.at) { e.done = true; if (e.a !== g.player && e.b !== g.player) makePeace(g, e.a, e.b); else if (atWar(g, e.a, e.b)) R.asks.push({ kind: "peaceOffer", from: e.a === g.player ? e.b : e.a }); }
+  history(g, R);
+  aiPeace(g, R);
+  g._fx = null; g._ask = null;
+  return R;
+}
+
+// ---------- savaş hesapları
+const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.95, reb: 0.7 };
+const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
+function landBattle(g, p, A, B) {
+  const sum = L => L.reduce((t, a) => t + a.n, 0);
+  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * a.mor) * (CULT_ATK[cultOf(a.o)] || 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
+  const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
+  const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
+  const nA0 = sum(A), nB0 = sum(B);
+  for (const a of W) { a.n = Math.round(a.n * (1 - rnd(0.06, 0.14) * (0.4 + r))); a.mor = Math.min(1, a.mor + 0.1); }
+  for (const a of L) { a.n = Math.round(a.n * (1 - rnd(0.25, 0.4) - (1 - r) * 0.25)); a.mor = Math.max(0.1, a.mor - 0.35); }
+  // yenilen geri çekilir
+  for (const a of L) {
+    if (a.n < 1500) { a.n = 0; continue; }
+    const opts = GEO.adj[p].filter(q => !atWar(g, a.o, g.owner[q]) && !g.armies.some(b => b.p === q && b.n > 0 && atWar(g, a.o, b.o)));
+    if (!opts.length) { a.n = Math.round(a.n * 0.4); continue; }
+    opts.sort((x, y) => (g.owner[y] === a.o) - (g.owner[x] === a.o));
+    a.p = opts[0]; a.path = [];
+  }
+  const wo = W[0].o, lo = L[0].o;
+  addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
+  g.c[wo].pres += 2; g.c[lo].pres -= 1;
+  const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B" };
+  if (res.A.o === g.player || res.B.o === g.player || A.some(a => a.o === g.player) || B.some(a => a.o === g.player)) {
+    const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else g.stats.lost++;
+  }
+  const big = Math.max(nA0, nB0) >= 30000;
+  if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + " meydan savaşı", COUNTRIES[wo].short + " " + PROV[p].name + " önünde " + COUNTRIES[lo].short + " ordusunu yendi. Kayıplar: " + fmtN(nA0 - res.A.n1) + " / " + fmtN(nB0 - res.B.n1) + ".", "savas", [wo, lo]);
+  return res;
+}
+function navalBattle(g, A, B) {
+  const str = f => f.n * (0.5 + 0.5 * f.mor) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
+  const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
+  const n0A = A.n, n0B = B.n;
+  W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);
+  L.n = Math.round(L.n * (1 - rnd(0.35, 0.6) - (1 - r) * 0.3)); L.mor = 0.2;
+  // gemideki askerler de kaybedilir
+  for (const f of [A, B]) {
+    const lostFrac = 1 - f.n / (f === A ? n0A : n0B);
+    for (const id of f.carry || []) { const a = g.armies.find(x => x.id === id); if (a) a.n = Math.round(a.n * (1 - lostFrac)); }
+  }
+  if (L.n < 5) { for (const id of L.carry || []) { const a = g.armies.find(x => x.id === id); if (a) a.n = 0; } L.n = 0; }
+  else if (L.path) { // geri dön
+    let best = null, bd = Infinity;
+    for (const p of PIDS) if (GEO.isPort[p] && g.owner[p] === L.o) { const sp = seaPath(L.path ? L.path.to : L.p, p); if (sp && sp.len < bd) { bd = sp.len; best = p; } }
+    if (best) { const from = L.path.nodes[L.path.done]; L.path = null; L.p = best; for (const id of L.carry) { const a = g.armies.find(x => x.id === id); if (a) { a.p = best; a.ship = null; } } L.carry = []; void from; }
+  }
+  addScore(g, W.o, L.o, 2);
+  if (W.o === g.player) g.stats.navWon++;
+  g.c[W.o].pres += 3;
+  const where = nearestPortName(fposNaval(A));
+  const res = { kind: "naval", p: where.id, A: { o: A.o, n0: n0A, n1: A.n }, B: { o: B.o, n0: n0B, n1: B.n }, win: aWin ? "A" : "B", league: !!(A.league || B.league), armada: !!(A.armada || B.armada) };
+  logEv(g, where.name + " deniz savaşı", COUNTRIES[W.o].short + " donanması " + where.name + " açıklarında " + COUNTRIES[L.o].short + " donanmasını yendi. Batan gemiler: " + (n0A - A.n) + " / " + (n0B - B.n) + ".", "savas", [W.o, L.o]);
+  return res;
+}
+function fposNaval(f) { return f.path ? nodeXY(f.path.nodes[f.path.done]) : pxy(f.p); }
+function nearestPortName(xy) { let best = null, bd = Infinity; for (const p of PIDS) if (GEO.isPort[p]) { const d = dist(pxy(p), xy); if (d < bd) { bd = d; best = p; } } return PROV[best]; }
+export const fmtN = n => Math.round(n).toLocaleString("tr-TR");
+
+// ============================================================ yapay zekâ
+function aiTurn(g) {
+  for (const c of CID) {
+    const k = g.c[c]; if (!k.alive || c === g.player || c === "reb") continue;
+    const inc = incomeBase(g, c), atw = k.wars.length > 0;
+    // asker toplama
+    const target = inc * (atw ? 420 : 260);
+    const have = armyTotal(g, c);
+    if (have < target && k.gold > 25) {
+      const n = Math.max(0, Math.min(Math.round((k.gold * (atw ? 0.5 : 0.25)) / 6) * 1000, k.mp * 0.6, target - have));
+      if (n >= 2000) {
+        const where = frontCity(g, c) || COUNTRIES[c].cap;
+        if (g.owner[where] === c && !g.siege[where]) recruit(g, c, where, Math.round(n / 1000) * 1000);
+      }
+    }
+    // hazine taşarsa: sınır kalelerini güçlendir, yoksa israf
+    if (k.gold > inc * 30) {
+      const fc = frontCity(g, c) || PIDS.find(p => g.owner[p] === c && g.fort[p] < 3);
+      if (fc && g.fort[fc] < 4) fortify(g, c, fc);
+      else k.gold -= k.gold * 0.02;
+    }
+    // donanma
+    const fl = fleetTotal(g, c), ports = PIDS.filter(p => g.owner[p] === c && GEO.isPort[p]);
+    const navalFoe = k.wars.some(e => fleetTotal(g, e) > 0);
+    if (ports.length && fl < inc * (navalFoe ? 0.7 : 0.35) && k.gold > 80) {
+      const p = g.fleets.find(f => f.o === c && !f.path) ? g.fleets.find(f => f.o === c && !f.path).p : ports.sort((a, b) => PROV[b].inc - PROV[a].inc)[0];
+      buildShips(g, c, p, Math.min(30, Math.floor(k.gold * 0.25 / 2.5)));
+    }
+    // ordular
+    for (const a of g.armies.filter(x => x.o === c && !x.ship)) {
+      if (a.path.length) continue;
+      if (!atw) { if (g.owner[a.p] !== c && !allied(g, c, g.owner[a.p])) sendHome(g, a); continue; }
+      if (g.siege[a.p] && g.siege[a.p].by === c) continue;    // kuşatmayı sürdür
+      const t = pickTarget(g, a);
+      if (t) { const path = landPath(g, a.p, t, c); if (path) { a.path = path.slice(1); continue; } }
+      // karadan ulaşılamıyorsa: gemiyle çıkarma
+      aiNaval(g, a);
+    }
+    // donanmalar: zayıf düşman donanmasına saldır
+    if (atw) for (const f of g.fleets.filter(x => x.o === c && !x.path && !x.carry.length)) {
+      let best = null, bs = Infinity;
+      for (const e of g.fleets) if (atWar(g, c, e.o) && !e.path && f.n >= e.n * 0.9) { const sp = seaPath(f.p, e.p); if (sp && sp.len < bs) { bs = sp.len; best = e; } }
+      if (best && bs < 1400) orderSail(g, f.id, best.p);
+    }
+  }
+  // isyancılar yerinde kalır
+}
+function frontCity(g, c) {
+  let best = null, bd = Infinity;
+  const enemies = g.c[c].wars;
+  if (!enemies.length) return null;
+  for (const p of PIDS) if (g.owner[p] === c && !g.siege[p]) for (const q of PIDS) if (enemies.includes(g.owner[q])) { const d = dist(pxy(p), pxy(q)); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+function pickTarget(g, a) {
+  const c = a.o; let best = null, bs = Infinity;
+  for (const p of PIDS) {
+    const o = g.owner[p];
+    if (!atWar(g, c, o)) continue;
+    const d = dist(pxy(a.p), pxy(p));
+    if (d > 900) continue;
+    const def = g.armies.filter(b => b.p === p && (b.o === o || allied(g, b.o, o))).reduce((t, b) => t + b.n, 0);
+    if (def > a.n * 1.15) continue;
+    const s = d * (1 + g.fort[p] * 0.15) - PROV[p].inc * 8 - (PROV[p].cap ? 120 : 0) + def / 400;
+    if (s < bs) { bs = s; best = p; }
+  }
+  // tehlikedeki kendi şehrine dön
+  for (const p of PIDS) if (g.owner[p] === c && g.siege[p]) { const d = dist(pxy(a.p), pxy(p)); if (d < 500 && d * 0.6 < bs) { bs = d * 0.6; best = p; } }
+  return best;
+}
+function aiNaval(g, a) {
+  const c = a.o;
+  const f = g.fleets.find(x => x.o === c && x.p === a.p && !x.path && x.n >= 15);
+  if (f) {
+    let best = null, bd = Infinity;
+    for (const p of PIDS) if (GEO.isPort[p] && atWar(g, c, g.owner[p])) {
+      const def = g.armies.filter(b => b.p === p && b.o === g.owner[p]).reduce((t, b) => t + b.n, 0);
+      if (def > a.n) continue;
+      const sp = seaPath(a.p, p); if (sp && sp.len < bd && sp.len < 1500) { bd = sp.len; best = p; }
+    }
+    if (best) { orderSail(g, f.id, best, [a.id]); return; }
+  }
+  // limanda donanma yoksa: en yakın kendi limanına git, donanmayı oraya çağır
+  if (!GEO.isPort[a.p]) {
+    let best = null, bd = Infinity;
+    for (const p of PIDS) if (g.owner[p] === c && GEO.isPort[p]) { const d = dist(pxy(a.p), pxy(p)); if (d < bd) { bd = d; best = p; } }
+    if (best && bd < 600) { const path = landPath(g, a.p, best, c); if (path) a.path = path.slice(1); }
+  } else {
+    const idle = g.fleets.find(x => x.o === c && !x.path && !x.carry.length && x.p !== a.p);
+    if (idle && Math.random() < 0.5) orderSail(g, idle.id, a.p);
+  }
+}
+function aiPeace(g, R) {
+  for (const a of CID) for (const b of g.c[a].wars) {
+    if (a > b) continue;
+    const len = monthIdx(g) - (g.c[a].warStart[b] || 0);
+    if (a === "reb" || b === "reb") continue;
+    const pl = a === g.player ? a : b === g.player ? b : null;
+    const sc = warScore(g, a, b);
+    if (!pl) {
+      if (len > 8 && (Math.abs(sc) >= 5 && Math.random() < 0.35 || Math.random() < 0.05 + len / 400)) makePeace(g, a, b);
+    } else {
+      const ai = pl === a ? b : a, sAI = warScore(g, ai, pl);
+      if (len > 6 && sAI <= -4 && Math.random() < 0.25 && !R.asks.some(x => x.kind === "peaceOffer")) R.asks.push({ kind: "peaceOffer", from: ai, tribute: sAI <= -8 });
+    }
+  }
+  // isyancıların elindeki şehir zamanla eski sahibine döner (uzlaşma)
+  for (const p of PIDS) if (g.owner[p] === "reb") {
+    g.rebT = g.rebT || {}; g.rebT[p] = (g.rebT[p] || 0) + 1;
+    const back = (g.rebFrom || {})[p];
+    if (g.rebT[p] > 16 && back && g.c[back].alive && Math.random() < 0.15) {
+      g.owner[p] = back; delete g.rebT[p]; g.armies = g.armies.filter(a => !(a.o === "reb" && a.p === p));
+      logEv(g, PROV[p].name + " yatıştı", PROV[p].name + " isyancıları af karşılığında silah bıraktı; şehir yeniden " + COUNTRIES[back].short + " idaresinde.", "olay", [back]);
+    }
+  }
+  // isyancılar: bir süre sonra dağılır
+  for (const e of [...g.c.reb.wars]) if (!g.armies.some(x => x.o === "reb") && !PIDS.some(p => g.owner[p] === "reb")) makePeace(g, "reb", e, true);
+  // yapay zekâ savaş ilanları (seyrek)
+  if (Math.random() < 0.05) {
+    const a = CID[Math.floor(Math.random() * CID.length)];
+    const A = g.c[a];
+    if (A.alive && a !== g.player && !["reb", "fel"].includes(a) && A.wars.length === 0) {
+      const nb = new Set(); for (const p of PIDS) if (g.owner[p] === a) for (const q of GEO.adj[p]) if (g.owner[q] !== a) nb.add(g.owner[q]);
+      for (const b of nb) {
+        if (!g.c[b] || !g.c[b].alive || b === "reb" || allied(g, a, b) || (A.truce[b] || 0) > monthIdx(g)) continue;
+        if (A.rel[b] < -15 && power(g, a) > power(g, b) * 1.9 && Math.random() < 0.25) {
+          declare(g, a, b); callAllies(g, b, a);
+          if (b === g.player) R.events.push({ t: COUNTRIES[a].short + " savaş ilan etti!", x: COUNTRIES[a].name + " sınırlarına asker yığdı ve savaş ilan etti. Ordularını topla.", who: [a, b], war: true });
+          break;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================ tarih
+const api = g => ({
+  revolt(p, n, owner) { const o = owner || g.owner[p]; if (o === g.player || !g.c[o].alive) { } declare(g, "reb", g.owner[p], true); g.c.reb.alive = true; addArmy(g, "reb", p, n, { mor: 0.7 }); },
+  unrest(c, amt, months) { g.c[c].unrest += amt; g.c[c].unrestT = months; },
+  boost(c, gold) { g.c[c].gold += gold; g.c[c].pres += 5; },
+  loot(v, t, gold) { const x = Math.min(gold, Math.max(0, g.c[v].gold)); g.c[v].gold -= gold; g.c[t].gold += x; g.c[v].unrest += 0.05; g.c[v].unrestT = 12; },
+  smash(c, f) { for (const a of g.armies) if (a.o === c) a.n = Math.round(a.n * (1 - f)); g.armies = g.armies.filter(a => a.n >= 200); },
+  secede(p, nc, from, n) { if (g.owner[p] !== from) return; setOwner(g, p, nc); g.fort[p] = Math.max(g.fort[p], 3); g.c[nc].ruler = [...COUNTRIES[nc].ruler]; for (const j of CID) g.c[nc].rel[j] = g.c[nc].rel[j] || 0; declare(g, nc, from); addArmy(g, nc, p, n, { mor: 0.9 }); g.c[nc].gold = 80; g.c[nc].mp = 20000; },
+});
+function nearestOwn(g, c, p, port = false) {
+  if (g.owner[p] === c && (!port || GEO.isPort[p])) return p;
+  let best = null, bd = Infinity;
+  for (const q of PIDS) if (g.owner[q] === c && (!port || GEO.isPort[q])) { const d = dist(pxy(q), pxy(p)); if (d < bd) { bd = d; best = q; } }
+  return best;
+}
+function history(g, R) {
+  const now = monthIdx(g);
+  // hükümdarlar
+  for (const s of SUCCESSION) {
+    const key = s.join("|"); if (g.sucDone[key] || s[0] * 12 + s[1] - 1 > now) continue;
+    g.sucDone[key] = 1;
+    const c = s[2]; if (!g.c[c] || !g.c[c].alive) continue;
+    if (c === g.player && g.mode === "sehzade") continue;
+    g.c[c].ruler = [s[3], s[4]];
+    logEv(g, COUNTRIES[c].short + ": " + s[3], s[5], "hukumdar", [c]);
+    if (c === g.player) R.events.push({ t: "Yeni " + COUNTRIES[c].title.toLowerCase() + ": " + s[3], x: s[5] + "\n\nArtık devletin dümeninde o var; sen de onun gözü ve aklısın.", who: [c], ruler: true });
+  }
+  // olaylar
+  for (let i = 0; i < EVENTS.length; i++) {
+    const e = EVENTS[i]; if (g.evDone[i] || e.y * 12 + e.m - 1 > now) continue;
+    g.evDone[i] = 1;
+    if (e.who.some(c => c !== "fel" && g.c[c] && !g.c[c].alive)) continue;
+    if (e.who[0] === "fel" && !g.c.fel.alive) continue;
+    const mine = e.who.includes(g.player);
+    const agg = e.who[0], def = e.who[1];
+    if (e.war && mine && agg === g.player) { R.events.push({ ...e, idx: i, ask: "war" }); continue; }
+    if (e.peace && mine && atWar(g, e.peace[0], e.peace[1])) { R.events.push({ ...e, idx: i, ask: "peace" }); continue; }
+    if (e.annex && mine) { R.events.push({ ...e, idx: i, ask: "annex" }); continue; }
+    if (e.league && ["isp", "ven", "pap"].includes(g.player)) { R.events.push({ ...e, idx: i, ask: "league" }); continue; }
+    applyEvent(g, e, i);
+    const shown = mine || e.who.some(c => allied(g, c, g.player) || atWar(g, c, g.player)) || e.lepanto || e.armada || e.cede;
+    logEv(g, e.t, e.x, "tarih", e.who);
+    R.events.push({ ...e, idx: i, info: true, quiet: !shown });
+  }
+}
+export function applyEvent(g, e, i, choice = "yes") {
+  const A = api(g);
+  const pl = g.player;
+  if (e.war && choice === "yes") {
+    if (!atWar(g, e.war[0], e.war[1])) { declare(g, e.war[0], e.war[1], true); callAllies(g, e.war[1], e.war[0]); }
+    for (const [p, c, n] of e.spawn || []) { const where = c === pl ? nearestOwn(g, c, p) : p; if (where) addArmy(g, c, where, c === pl ? n * 0.6 : n, { mor: 0.9 }); }
+    for (const [p, c, n] of e.fleet || []) { const where = nearestOwn(g, c, p, true) || p; if (where && c !== pl) addFleet(g, c, where, n, { mor: 0.9 }); else if (where) addFleet(g, c, where, Math.round(n * 0.5), { mor: 0.9 }); }
+    for (const [x, y] of e.ally || []) if (!atWar(g, x, e.war[1])) { if (x !== pl) declare(g, x, e.war[1], true); }
+    if (e.end) g.ends.push({ a: e.war[0], b: e.war[1], at: e.end[0] * 12 + e.end[1] - 1 });
+  }
+  if (e.war && choice === "no") { g.c[e.war[0]].pres -= 5; }
+  if (e.peace && (choice === "yes" || !e.who.includes(pl))) makePeace(g, e.peace[0], e.peace[1]);
+  if (e.cede && (choice === "yes")) for (const [p, to] of e.cede) {
+    const from = g.owner[p];
+    if (from === to || !e.who.includes(from)) continue;
+    if ((from === pl || to === pl) && !e.peace) continue;      // oyuncunun toprağı savaşla el değiştirir
+    if ((from === pl || to === pl) && choice !== "yes") continue;
+    setOwner(g, p, to);
+    for (const a of g.armies) if (a.p === p && a.o === from) sendHome(g, a);
+  }
+  if (e.tribute && choice === "yes") { const [f, t, amt, once] = e.tribute; if (g.c[f].alive && g.c[t].alive) g.tributes.push({ from: f, to: t, amt, once: !!once, until: monthIdx(g) + 96 }); }
+  if (e.rel) { const [a, b, v] = e.rel; g.c[a].rel[b] += v; g.c[b].rel[a] += v; }
+  if (e.fx && choice === "yes") e.fx(g, A);
+  if (e.league && choice === "yes") {
+    for (const c of ["isp", "ven", "pap"]) for (const d of ["isp", "ven", "pap"]) if (c < d && g.c[c].alive && g.c[d].alive) ally(g, c, d);
+    if (atWar(g, "osm", "ven") || g.player === "ven") for (const c of ["isp", "pap"]) if (g.c[c].alive && !atWar(g, c, "osm") && (c !== pl || choice === "yes")) declare(g, c, "osm");
+  }
+  if (e.lepanto && atWar(g, "osm", "ven")) {
+    const leagueFleet = addFleet(g, "isp", "sicilya", pl === "osm" ? 190 : 210, { mor: 1, league: true });
+    let target = null, tn = 0;
+    for (const f of g.fleets) if (f.o === "osm" && f.n > tn && seaPath("sicilya", f.p)) { tn = f.n; target = f; }
+    if (target) orderSail(g, leagueFleet.id, target.p);
+  }
+  if (e.armada && g.c.isp.alive && pl !== "isp") {
+    const f = g.fleets.find(x => x.o === "isp" && x.p === "galicya"); if (f) { f.armada = true; const t = g.fleets.find(x => x.o === "ing"); orderSail(g, f.id, t ? t.p : "plymouth"); }
+  }
+  if (e.annex && choice === "yes") { const [c, by] = e.annex; if (g.c[c].alive && g.c[by].alive) { if (c === pl) { declare(g, by, c); addArmy(g, by, nearestOwn(g, by, "madrid") || "madrid", 40000); } else annex(g, c, by); } }
+  void i;
+}
+
+// ============================================================ kayıt
+export function saveRealm() { if (!G) return; try { localStorage.setItem(REALM_KEY, JSON.stringify(G)); } catch (e) {} }
+export function loadRealm() {
+  try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; buildGeo(); G = g; return g; } catch (e) { return null; }
+}
+export const hasRealmSave = () => { try { return !!localStorage.getItem(REALM_KEY); } catch (e) { return false; } };
+export const clearRealm = () => { try { localStorage.removeItem(REALM_KEY); } catch (e) {} };
