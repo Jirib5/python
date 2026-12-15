@@ -8,8 +8,9 @@ import {
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
-import { giftsOwned, giveGift, playerLook } from "./shop.js";
+import { giftsOwned, giveGift, playerLook, ITEM } from "./shop.js";
 import { drawAction } from "./anim.js";
+import { drawPainting, portrait, MOOD_FACE } from "./paint.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { formatNarr, formatChoice, speak, stopSpeaking } from "./text.js";
 import { settings } from "./audio.js";
@@ -49,6 +50,12 @@ export function makeScene(def) {
     sc.busy = true;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
+    if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
+      const mode = a.mode || (/havuz/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor/i.test(a.title) ? "yuru"
+        : /yıkan|terli/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
+      a.real = a.real || Math.min(7, 3 + a.minutes / 15);
+      a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };
+    }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = a.real || 8; }
     const r = await perform(a);
     if (sc.anim) { sc.anim = null; drawArt(); }
@@ -68,7 +75,13 @@ export function giftChoice(sc, who, back) {
   return { text: "Hediye ver", fn: () => {
     sc.setText("Heybende şunlar var. Kime ne vereceksin?");
     const list = [];
-    for (const p of who) for (const g of gifts) list.push({ text: g.name + " → " + CHAR[p].name, fn: () => { sc.setText(giveGift(g.id, p)); back(); } });
+    for (const p of who) for (const g of gifts) list.push({ text: g.name + " → " + CHAR[p].name, fn: async () => {
+      const fav = ITEM[g.id].fav.includes(p), face = p === "anne" ? MOOD_FACE[mood("anne")] || "dusunceli" : null;
+      sc.setText(`Heybenden ${lower(g.name)} çıkarıp uzatıyorsun…`);
+      await sc.run({ title: "Hediye veriyorsun", minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
+        extra: { to: p, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, face, faceAfter: fav ? "mutlu" : "gururlu", bg: sc.draw } });
+      sc.setText(giveGift(g.id, p)); back();
+    } });
     list.push({ text: "Vazgeç", small: true, fn: () => { sc.setText("Hediyeyi heybene geri koydun."); back(); } });
     sc.setChoices(list);
   } };
@@ -127,7 +140,7 @@ const ALI = [
 ];
 function gardenScene() {
   let closing = false;
-  const sc = makeScene({ title: "Saray bahçesi", draw: drawGarden });
+  const sc = makeScene({ title: "Saray bahçesi", draw: (ctx, w, h, m) => drawPainting(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
@@ -237,15 +250,16 @@ function dinnerScene() {
   const present = withFather ? ["anne", "baba"] : ["anne"];
   const sc = makeScene({
     title: "Akşam sofrası",
-    draw: (ctx, w, h, m) => drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
+    draw: (ctx, w, h, m) => drawPainting(ctx, w, h, m, "sofra") || drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
   });
   sc.canLeave = () => done && !sc.busy;
 
   const portraits = () => {
     $("sc-hdr").innerHTML = `<div class="ports">` + present.map(id =>
       `<div class="port"><canvas data-p="${id}" aria-hidden="true"></canvas><div><div class="gold">${esc(CHAR[id].name)}</div><div class="small">Yüz ifadesi: ${esc(expression(mood(id)))}</div></div></div>`).join("") + `</div>`;
-    $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => drawPortrait(cv, CHAR[cv.dataset.p].look, mod()));
+    $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => portrait(cv, cv.dataset.p, CHAR[cv.dataset.p].look, mod(), cv.dataset.p === "anne" ? MOOD_FACE[mood("anne")] : null));
   };
+  sc.refreshPortraits = portraits;
   const motherGone = () => mod() >= C.MOTHER_LEAVES || mod() < C.DAYTIME_FROM;
   const early = () => ({ text: "Sofradan erken kalk", fn: leaveEarly, small: true });
   const talk = (title, traits, mental = 1) => sc.run({ title, minutes: 10, kind: "sosyal", mental, physical: 0, traits });

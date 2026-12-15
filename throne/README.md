@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.9.3 güncellemesi: "Kadife ve mum ışığı" görünümü
+
+- Yeni görsel tasarım: kadife bordo zemin ve çintemani deseni, gece panelleri, sırma altını çerçeveler, kızıl kehribar ana düğmeler. Yazılar Cormorant Garamond (başlık ve saat) ve Spectral (anlatım, italik).
+- 26 yağlı boya üslubunda resim (`www/img/`): oda penceresi (gündüz ve gece), bahçe, sofra, ders odası, kütüphane, talim, binicilik, dinlenme, açılış; aile portreleri ve annenin dokuz yüz ifadesi. Resimler saate göre ışık alır; yüklenemezse eski tuval çizimleri kullanılır.
+- Annenin portresi o günkü ruh hâline göre değişir. Aile kartlarında "Sana karşı" sevgi ve güven ◆◆◆◇◇ ile gösterilir.
+- Açılış ekranı: açılış tablosu, "Devam et" düğmesinde kaldığın gün ve saat, "Yeni hikâye".
+- Animasyonu olmayan her iş artık canlı bir sahneyle geçer: havuz başında su halkaları ve gül yaprakları, konuşmalarda karşılıklı balonlar, yürürken kayan manzara, derste uçuşan harfler, hamamda buhar.
+- Hediye verirken animasyon: kutu senden karşındakine süzülür, açılır; sevdiği bir şeyse kalpler saçılır ve yüzü değişir.
+
 ## 0.9.2 güncellemesi
 
 - **Okunabilirlik:** Source Sans 3 yazı tipi, paragraflara bölünmüş anlatım, konuşmalar vurgulu, kazanımlar rozet; isteğe bağlı sesli anlatım (Türkçe ses varsa).

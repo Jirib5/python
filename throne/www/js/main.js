@@ -8,6 +8,7 @@ import "./story.js";
 import "./letters.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
+import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
 import { VERSION } from "./config.js";
@@ -103,7 +104,7 @@ const ACTIONS = {
     modal("Ayarlar", "Oyun kendini bu cihaza kaydeder. Saat hızı deneme içindir (normal: ×1).", acts);
   },
   about() {
-    modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nOyun bu cihaza kendini kaydeder. Bütün resimler ve sesler oyunun içinde, kodla üretilir.");
+    modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nOyun bu cihaza kendini kaydeder. Mekân tabloları ve portreler yağlı boya üslubundadır; harita, mini oyunlar ve sesler kodla üretilir.");
   },
   save() { toast(save() ? "Oyun kaydedildi." : "Kayıt yapılamadı."); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -190,12 +191,13 @@ function updateAmbient() {
 let titleBg = 0;
 function drawTitle() {
   if ($("title").hidden) return;
-  paint($("title-bg"), (ctx, w, h) => drawCourtyard(ctx, w, h, 1110, { open: true }));
+  paint($("title-bg"), (ctx, w, h) => drawOpening(ctx, w, h) || drawCourtyard(ctx, w, h, 1110, { open: true }));
 }
 function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
+  if (S) $("t-when").textContent = fmtDate(dayIndex()) + " · " + fmtTime(mod());
   $("t-new").classList.toggle("main", !S);
   $("title").hidden = false;
   drawTitle();
@@ -225,6 +227,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+preloadPaintings();
+onPaintings(() => { drawTitle(); if (!S) return; R.html.aile = null; render(); drawWho(); if (R.scene) { drawArt(); if (R.scene.refreshPortraits) R.scene.refreshPortraits(); } });
 const hadSave = load();
 if (hadSave) {
   render();
