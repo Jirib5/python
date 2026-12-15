@@ -138,29 +138,46 @@ export async function sleep(minutes) {
   let text = "Yatış " + fmtTime(bedAt) + ", kalkış " + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
   if (slept < 360) text += " Kısa bir uykuydu; tam dinlenemedin.";
   journal(text, "beden");
+  if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; hooks.toast("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."); }
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
 export function wakeEarly() { if (S.p.state === "uyuyor") finishSpend(); }
 
 // ============================================================ dünya
+// Haberin geldiği gecenin ardından baban saraydan ayrılmış olur (oyunun kurgusu).
+export const fatherAway = () => !!S.w.counters.baba_yolda;
+
 export function startDay() {
   S.w.flags = {};
   S.w.dinner = "bekliyor";
-  S.w.fatherAtDinner = Math.random() < 0.5;
   CHARS.forEach(c => S.w.moods[c.id] = pick(c.moods));
+  if (S.w.counters.haber === 1 && !S.w.counters.baba_yolda) S.w.counters.baba_yolda = 1;
 }
 
 function worldMinute() {
-  const m = mod(), w = S.w;
+  const m = mod(), w = S.w, c = w.counters;
   if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") hooks.toast("Akşam sofrası 19:00'da annenin dairesinde kurulacak.");
-  else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(w.fatherAtDinner ? "Sofra kuruldu. Annen ve baban seni bekliyor." : "Sofra kuruldu. Annen seni bekliyor.");
+  else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(fatherAway() ? "Sofra kuruldu. Annen seni bekliyor." : "Sofra kuruldu. Annen ve baban seni bekliyor.");
   else if (m === C.DINNER_JOIN_UNTIL && w.dinner === "bekliyor") {
     w.dinner = "kacirildi";
     changeRel("anne", "sevgi", -1);
-    if (w.fatherAtDinner) changeRel("baba", "saygi", -1);
     journal("Akşam sofrasına gitmedin. Annen yerini boş görünce sessiz kaldı.", "aile");
     hooks.toast("Akşam sofrasını kaçırdın.");
+  }
+  // İlk gece saraya gizli bir ulak gelir. Oyuncu yalnızca gördüğünü bilir.
+  if (m === C.NEWS_NIGHT && !c.haber) {
+    c.haber = 1;
+    if (S.p.state === "uyanik") {
+      journal("Gece avluya tozlu atlılar girdi. Babanın dairesinin önünde meşaleler yandı, kapı uzun süre kapalı kaldı. Ne olduğunu kimse söylemedi.", "gozlem", ["ulak"]);
+      hooks.toast("Avludan nal sesleri geliyor. Babanın kapısında meşaleler yanıyor.");
+    }
+  }
+  if (m === C.NEWS_MORNING && c.baba_yolda && !c.yolda_haber) {
+    c.yolda_haber = 1;
+    journal("Sabah, babanın gece birkaç adamıyla saraydan ayrıldığını öğrendin. Nereye gittiğini kimse söylemiyor; saray her zamankinden sessiz.", "olay", ["yolda"]);
+    if (S.p.state === "uyanik") hooks.toast("Baban gece saraydan ayrılmış. Nereye gittiğini kimse söylemiyor.");
+    else c.yolda_toast = 1;
   }
 }
 
@@ -177,12 +194,10 @@ export function meet(id) {
   const c = CHAR[id];
   journal(c.name + " ile tanıştın (" + lower(c.role) + ").", "olay");
 }
-const block = id => CHAR[id].sch.find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", "Bilinmiyor", 0];
+const schedule = id => (id === "baba" && fatherAway()) ? CHAR.baba.awaySch : CHAR[id].sch;
+const block = id => schedule(id).find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", "Bilinmiyor", 0];
 export const availableNow = id => !!block(id)[4];
-export const activityNow = id => {
-  if (id === "baba" && mod() >= C.DINNER_START && mod() < C.MOTHER_LEAVES && !S.w.fatherAtDinner) return "Bu akşam yemeğini selamlıkta yiyor";
-  return block(id)[3];
-};
+export const activityNow = id => block(id)[3];
 export const placeNow = id => block(id)[2];
 
 // ---------- akşam sofrası
@@ -224,11 +239,11 @@ export async function perform(a) {
 }
 
 // ============================================================ yeni oyun
-export function newGame(name) {
+export function newGame() {
   finishSpend();
-  setS(freshState(name));
+  setS(freshState());
   startDay();
-  journal("Kütahya Sarayı'ndaki odanda uyandın. Bugün 12 Mayıs 1566, Pazar. Deden Sultan Süleyman on bir gün önce Macaristan seferine çıktı; baban Şehzade Selim burada, sancağının başında. Annen Nurbanu'nun dairesi avlunun öbür yanında; akşam sofrası 19:00'da kurulacak.", "olay");
+  journal("Kütahya'daki şehzade sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim dört yılı aşkın süredir Kütahya sancakbeyi; deden Sultan Süleyman ise baharda Macaristan seferine çıktı. Akşam sofrası 19:00'da annen Nurbanu'nun dairesinde kurulacak.", "olay");
   R.paused = false; R.lastSaveT = S.t; R.html = {};
   save();
 }

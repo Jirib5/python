@@ -1,6 +1,6 @@
 # THRONE 0.8
 
-1566 yılında, Kütahya Sarayı'nda geçen 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun küçük oğludur. Telefonda yatay oynanır.
+16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir; adı henüz seçilmedi. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
 ## Oyunda neler var
 
@@ -9,8 +9,9 @@
 - Gündüz dinlenmesi günde en fazla 30 dakikadır. Gece uykusu 20:00'den sonradır, istenirse erken kalkılır.
 - Otomatik kayıt: her 30 oyun dakikasında bir ve sayfadan çıkarken `localStorage`'a kaydedilir.
 - Beş sekme: Bugün, Faaliyetler, Aile, Günlük, Özellikler.
-- Saray bahçesi sahnesi: bahçıvan Halil Usta, rastgele olaylar, duyulan bilgiler.
-- 19:00 aile sofrası: annen Nurbanu, bazı akşamlar baban Selim. Üç aşamalı konuşma, ilişkiler ve hatıralar.
+- Saray bahçesi sahnesi (güz): bahçıvan Yusuf Usta, nar ağaçları, turnalar, duyulan bilgiler (Zigetvar, Sokollu Paşa).
+- 19:00 aile sofrası: annen Nurbanu ve baban Selim; baban gittikten sonra yalnız annen. Üç aşamalı konuşma, ilişkiler ve hatıralar.
+- Kayıt anahtarı 0.7'nin 1566 sürümüyle aynıdır (`throne_save_v07_1566`); oradaki kayıtlar kaldığı yerden açılır.
 - Saate göre değişen gökyüzü ve ışıkla çizilmiş sahneler: oda penceresinden Kütahya kalesi, bahçe, sofra.
 - "Günü bitir" düğmesi yoktur. Gün, saat akarak biter.
 

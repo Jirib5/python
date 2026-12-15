@@ -9,21 +9,9 @@ hooks.render = render;
 hooks.toast = toast;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 
-function askName(onDone) {
-  const field = `<input type="text" id="m-name" maxlength="16" value="Mehmed" autocomplete="off" aria-label="Şehzadenin adı">`;
-  modal("Şehzadenin adı", "Şehzade Selim ile Nurbanu Sultan'ın küçük oğlusun, on dört yaşındasın. Adın ne olsun?", [
-    { text: "Başla", main: true, fn: () => { const v = (document.getElementById("m-name")?.value || "").trim(); onDone(v || "Mehmed"); } },
-  ], field);
-  const inp = document.getElementById("m-name");
-  if (inp) {
-    inp.select();
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("m-acts").querySelector("[data-modal]").click(); } });
-  }
-}
-
-function startNew(name) {
+function startNew() {
   if (R.scene) closeScene();
-  newGame(name);
+  newGame();
   showTab("bugun");
   toast("Yeni bir gün başlıyor. Saat akıyor; istersen üstten duraklatabilirsin.");
 }
@@ -48,8 +36,8 @@ const ACTIONS = {
   save() { toast(save() ? "Oyun kaydedildi." : "Kayıt yapılamadı."); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
   newgame() {
-    modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 12 Mayıs 1566 sabahına dönersin.", [
-      { text: "Evet, yeni oyun", fn: () => askName(startNew) },
+    modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin.", [
+      { text: "Evet, yeni oyun", fn: startNew },
       { text: "Vazgeç", small: true },
     ]);
   },
@@ -87,7 +75,6 @@ $("bo-wake").addEventListener("click", wakeEarly);
 
 // ---------- klavye
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
   if (e.key === "Escape") {
     if (!$("modal").hidden) closeModal();
     else if (R.scene) R.scene.leave();
@@ -118,11 +105,10 @@ if (load()) {
   toast("Kaldığın yerden devam ediyorsun: " + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
   R.running = true;
 } else {
-  newGame("Mehmed");
+  newGame();
   render();
-  R.paused = true;
   R.running = true;
-  askName(name => { S.p.name = name; R.paused = false; R.html = {}; save(); render(); toast("Saat akıyor; istersen üstten duraklatabilirsin."); });
+  toast("Yeni bir gün başlıyor. Saat akıyor; istersen üstten duraklatabilirsin.");
 }
 requestAnimationFrame(frame);
 

@@ -1,5 +1,5 @@
 // Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
-import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, VERSION } from "./config.js";
+import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, VERSION, PLAYER_NAME } from "./config.js";
 import { posmod } from "./util.js";
 
 export let S = null;
@@ -13,7 +13,7 @@ export const R = {
 // Arayüz bu kancaları doldurur; simülasyon arayüzü doğrudan bilmez.
 export const hooks = { render() {}, toast() {}, sceneMinute() {} };
 
-export function freshState(name = "Mehmed") {
+export function freshState() {
   const traits = {};
   TRAITS.forEach(t => traits[t.id] = t.start);
   const rels = {}, known = {}, memories = {};
@@ -21,11 +21,11 @@ export function freshState(name = "Mehmed") {
   return {
     v: VERSION, t: C.START_MIN, speed: 1,
     p: {
-      name, age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
+      name: PLAYER_NAME, age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
       state: "uyanik", loc: "oda", traits,
       warned: { long: false, veryLong: false, health: false },
     },
-    w: { rels, known, moods: {}, dinner: "bekliyor", fatherAtDinner: false, flags: {}, counters: {}, memories },
+    w: { rels, known, moods: {}, dinner: "bekliyor", flags: {}, counters: {}, memories },
     j: [],
   };
 }
@@ -72,7 +72,7 @@ export function load() {
     for (const id in f.w.known) if (!(id in S.w.known)) S.w.known[id] = f.w.known[id];
     for (const id in f.w.memories) if (!Array.isArray(S.w.memories[id])) S.w.memories[id] = [];
     // Yarıda kalan dinlenme, uyku, faaliyet ya da sahne yeniden açılışta sürmez.
-    S.p.state = "uyanik"; S.p.loc = "oda";
+    S.p.state = "uyanik"; S.p.loc = "oda"; S.v = VERSION;
     R.lastSaveT = S.t;
     return true;
   } catch (e) { return false; }
