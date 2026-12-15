@@ -1,8 +1,9 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.8";
-// 0.7'nin 1566 hikâyesiyle aynı anahtar: eski kayıtlar 0.8'de kaldığı yerden açılır.
-export const SAVE_KEY = "throne_save_v07_1566";
+export const VERSION = "0.9";
+export const SAVE_KEY = "throne_save_v09";
+// Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
+export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
 // Oyuncunun adı henüz seçilmedi (tasarımda açık konu). Oyun ona şimdilik "şehzadem" diye seslenir.
 export const PLAYER_NAME = "Şehzade";
 
@@ -44,13 +45,8 @@ export const DAY_PARTS = [
 export const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 export const WEEKDAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 
-export const LOCATIONS = {
-  oda: "Odan, Kütahya sarayı",
-  bahce: "Kütahya sarayının bahçesi",
-  yemek: "Annenin dairesi, akşam sofrası",
-};
 
-export const STATE_NAMES = { uyanik: "Uyanık", faaliyette: "Bir işle meşgul", dinleniyor: "Dinleniyor", uyuyor: "Uyuyor" };
+export const STATE_NAMES = { uyanik: "Uyanık", yolda: "Yürüyor", faaliyette: "Bir işle meşgul", dinleniyor: "Dinleniyor", uyuyor: "Uyuyor" };
 export const DINNER_NAMES = { bekliyor: "Henüz başlamadı", katildi: "Bu akşam sofradaydın", kacirildi: "Bu akşamki sofrayı kaçırdın" };
 export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan: "Duyulan bilgi", gozlem: "Gözlem", dogrulanmis: "Doğrulanmış bilgi" };
 
@@ -83,14 +79,14 @@ export const CHARS = [
     look: { robe: "#7a1f2b", trim: "#e3c06a", head: "kavuk" }, moods: ["memnun", "dalgin", "neseli"],
     rel: { sevgi: 55, guven: 40, saygi: 50, korku: 25, sadakat: 60, kiskanclik: 0 },
     sch: [
-      [0, 360, "baba_dairesi", "Uyuyor", 0],
-      [360, 600, "divanhane", "Sancağın divanında, beylerle", 0],
-      [600, 780, "baba_dairesi", "Okuma ve yazışmalar", 0],
-      [780, 960, "av", "At üstünde ya da avda", 0],
+      [0, 360, "baba", "Uyuyor", 0],
+      [360, 600, "baba", "Sancağın divanında, beylerle", 0],
+      [600, 780, "baba", "Okuma ve yazışmalar", 0],
+      [780, 960, "disari", "At üstünde ya da avda", 0],
       [960, 1050, "bahce", "Bahçede, musahipleriyle", 1],
-      [1050, 1140, "baba_dairesi", "Dairesinde", 0],
-      [1140, 1230, "anne_dairesi", "Annenin sofrasında", 1],
-      [1230, 1440, "baba_dairesi", "Kendi meclisinde", 0],
+      [1050, 1140, "baba", "Dairesinde", 0],
+      [1140, 1230, "anne", "Annenin sofrasında", 1],
+      [1230, 1440, "baba", "Kendi meclisinde", 0],
     ],
     // Haberin geldiği gecenin ardından
     awaySch: [[0, 1440, "yol", "Saraydan ayrıldı. Nereye gittiğini bilmiyorsun.", 0]],
@@ -101,12 +97,12 @@ export const CHARS = [
     look: { robe: "#9a2f45", trim: "#f0d79a", head: "hotoz" }, moods: ["neseli", "endiseli", "memnun"],
     rel: { sevgi: 70, guven: 55, saygi: 55, korku: 5, sadakat: 70, kiskanclik: 0 },
     sch: [
-      [0, 360, "anne_dairesi", "Uyuyor", 0],
-      [360, 600, "anne_dairesi", "İbadet ve dairesinin işleri", 1],
-      [600, 840, "anne_dairesi", "Mektuplar ve haremin hesapları", 1],
-      [840, 1080, "anne_dairesi", "Dairesinde, ziyaretçileriyle", 1],
-      [1080, 1200, "anne_dairesi", "Akşam sofrası", 1],
-      [1200, 1440, "anne_dairesi", "Dairesine çekildi", 0],
+      [0, 360, "anne", "Uyuyor", 0],
+      [360, 600, "anne", "İbadet ve dairesinin işleri", 1],
+      [600, 840, "anne", "Mektuplar ve haremin hesapları", 1],
+      [840, 1080, "anne", "Dairesinde, ziyaretçileriyle", 1],
+      [1080, 1200, "anne", "Akşam sofrası", 1],
+      [1200, 1440, "anne", "Dairesine çekildi", 0],
     ],
   },
   // Murad 4 Temmuz 1546 doğumlu, Manisa sancakbeyi; oğlu Mehmed 26 Mayıs 1566'da doğdu.
@@ -133,19 +129,72 @@ export const CHARS = [
     away: "Padişahın yanında, seferde",
     sch: [[0, 1440, "ordu", "Padişahın yanında, seferde", 0]],
   },
+  // Kurgusal kişiler
+  {
+    id: "hoca", name: "Hoca Sinan Efendi", role: "Hocan", age: 58, historical: false, known: true,
+    look: { robe: "#3b3a4a", trim: "#d8cfa8", head: "kavuk" }, moods: ["memnun", "sert", "dalgin"],
+    rel: { sevgi: 40, guven: 45, saygi: 60, korku: 20, sadakat: 40, kiskanclik: 0 },
+    sch: [
+      [0, 450, "disari", "Evinde", 0],
+      [450, 720, "ders", "Ders odasında", 1],
+      [720, 780, "disari", "Öğle namazı ve yemek", 0],
+      [780, 1020, "kutuphane", "Kütüphanede, kitapların başında", 1],
+      [1020, 1440, "disari", "Evinde", 0],
+    ],
+  },
+  {
+    id: "ferhad", name: "Ferhad Ağa", role: "Talim hocan", age: 39, historical: false, known: true,
+    look: { robe: "#6e2a1a", trim: "#c9a24a", head: "kavuk" }, moods: ["memnun", "sert", "neseli"],
+    rel: { sevgi: 35, guven: 40, saygi: 50, korku: 30, sadakat: 45, kiskanclik: 0 },
+    sch: [
+      [0, 420, "disari", "Kışlada", 0],
+      [420, 720, "talim", "Talim meydanında", 1],
+      [720, 840, "disari", "Öğle arası", 0],
+      [840, 1050, "talim", "Talim meydanında", 1],
+      [1050, 1080, "ahir", "Ahırda, atlara bakıyor", 1],
+      [1080, 1440, "disari", "Kışlada", 0],
+    ],
+  },
   {
     id: "bostanci", name: "Bahçıvan Yusuf", role: "Bahçıvan", age: 52, historical: false, known: false,
     look: { robe: "#6b5a3a", trim: "#c9b48a", head: "takke" }, moods: ["neseli"],
     rel: { sevgi: 30, guven: 25, saygi: 40, korku: 15, sadakat: 10, kiskanclik: 0 },
     sch: [
-      [0, 330, "ev", "Evinde", 0],
+      [0, 330, "disari", "Evinde", 0],
       [330, 720, "bahce", "Bahçede çalışıyor", 1],
       [720, 780, "bahce", "Yemek arası", 0],
       [780, 1020, "bahce", "Bahçede çalışıyor", 1],
-      [1020, 1440, "ev", "Evinde", 0],
+      [1020, 1440, "disari", "Evinde", 0],
     ],
   },
 ];
 export const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 export const FAMILY = ["baba", "anne", "murad", "ismihan", "sokollu"];
+// Haritada simge olarak görünen kişiler
+export const MAP_PEOPLE = ["baba", "anne", "hoca", "ferhad", "bostanci"];
+
+// ---------- saray haritası: 1000×620 sanal birim; x,y,w,h bina kutusu; door: giriş noktası
+export const PLACES = {
+  oda:       { name: "Odan", short: "Odan", x: 80, y: 70, w: 160, h: 110, door: [160, 180], hours: null, info: "Yatağın, yazı masan ve pencereden kale." },
+  anne:      { name: "Annenin dairesi", short: "Annen", x: 80, y: 205, w: 170, h: 125, door: [250, 268], hours: [360, 1200], info: "Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur." },
+  hamam:     { name: "Hamam", short: "Hamam", x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1320], info: "Kubbeli saray hamamı. Günde bir kez yorgunluğunu atabilirsin." },
+  ders:      { name: "Ders odası", short: "Ders", x: 320, y: 70, w: 170, h: 115, door: [405, 185], hours: [420, 1080], info: "Hoca Sinan Efendi sabahları burada ders verir." },
+  kutuphane: { name: "Kütüphane", short: "Kütüphane", x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [420, 1200], info: "Babanın kitapları ve sarayın yazmaları." },
+  bahce:     { name: "Saray bahçesi", short: "Bahçe", x: 320, y: 225, w: 355, h: 205, door: [497, 430], hours: [300, 1320], info: "Serviler, havuz, nar ağaçları. Bahçıvan Yusuf Usta burada çalışır." },
+  baba:      { name: "Selamlık", short: "Selamlık", x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: "Babanın dairesi ve sancağın divanı." },
+  talim:     { name: "Talim meydanı", short: "Talim", x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: "Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı." },
+  ahir:      { name: "Ahır", short: "Ahır", x: 715, y: 465, w: 205, h: 95, door: [715, 512], hours: [360, 1140], info: "Atın Kırat burada." },
+  avlu:      { name: "Avlu ve kapı", short: "Avlu", x: 380, y: 465, w: 240, h: 100, door: [500, 465], hours: null, info: "Gelen gidenin, ulakların ve muhafızların yeri." },
+};
+export const WALK_UNITS_PER_MIN = 70;
+export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, v.name]));
+
+// ---------- kütüphanedeki kitaplar: hours = bitirmek için gereken okuma saati
+export const BOOKS = [
+  { id: "kabusname", name: "Kâbusnâme", hours: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Bir hükümdarın oğluna öğütleri: sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
+  { id: "sehname", name: "Şehnâme", hours: 5, traits: { merak: 1.5, cesaret: 1 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
+  { id: "gulistan", name: "Gülistan", hours: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
+  { id: "siyer", name: "Siyer-i Nebî", hours: 4, traits: { bilgi: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
+  { id: "tarih", name: "Tevârih-i Âl-i Osman", hours: 4, traits: { siyasi: 2, bilgi: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
+];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };

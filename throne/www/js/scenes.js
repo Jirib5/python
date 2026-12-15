@@ -1,9 +1,9 @@
-// Sahneler: ortak iskelet, saray bahçesi, akşam sofrası.
-import { C, CHAR, TRAITS, MOODS } from "./config.js";
-import { S, R, mod, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
+// Sahneler: ortak iskelet, saray bahçesi, akşam sofrası; mekâna gitme.
+import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
+import { S, R, hooks, mod, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
-  joinDinner, dinnerJoinReason, gardenBlock, fatherAway,
+  joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, travel, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
@@ -18,7 +18,7 @@ export function drawArt() {
 }
 
 // ============================================================ iskelet
-function makeScene(def) {
+export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => { sc.text = t; $("sc-narr").textContent = t; };
   sc.addText = t => sc.setText(sc.text + t);
@@ -38,12 +38,12 @@ function makeScene(def) {
     return r;
   };
   sc.canLeave = sc.canLeave || (() => !sc.busy);
-  sc.leave = () => { if (!sc.canLeave()) return; setLoc("oda"); closeScene(); };
+  sc.leave = () => { if (!sc.canLeave()) return; closeScene(); };
   sc.minute = () => { drawArt(); if (sc.onMinute) sc.onMinute(); };
   return sc;
 }
 
-function gainsText(res) {
+export function gainsText(res) {
   const parts = [];
   for (const id in res.gains) if (res.gains[id] >= 0.05) parts.push(TRAITS.find(t => t.id === id).name + " +" + num1(res.gains[id]));
   if (!parts.length) return "";
@@ -51,7 +51,7 @@ function gainsText(res) {
   if (res.efficiency < 0.75) t += " (yorgunluk verimini düşürdü)";
   return t;
 }
-const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
+export const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
 
 // ============================================================ bahçe
 const YUSUF_TOPICS = [
@@ -149,11 +149,11 @@ function gardenScene() {
     if (!isBetween(C.GARDEN_FROM, C.GARDEN_UNTIL) && !closing) {
       closing = true;
       sc.setText("Bir harem ağası fenerle yaklaşıyor: bahçe kapıları kapanacak. Odana dönme vakti.");
-      sc.setChoices([{ text: "Odana dön", fn: sc.leave }]);
+      sc.setChoices([{ text: "Bahçeden çık", fn: sc.leave }]);
     }
   };
   sc.enter = () => {
-    setLoc("bahce"); setFlag("bahceye_cikti");
+    setLoc("bahce"); setFlag("bahceye_cikti"); addCounter("bahce_ziyaret");
     const texts = {
       sabah: "Eylül sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor.",
       ogle: "Öğle güneşi hâlâ yakıyor. Hizmetkârlar nar ağaçlarının gölgesinde dinleniyor.",
@@ -325,7 +325,8 @@ function dinnerScene() {
     journal(s, "aile", ["sofra"]);
     present.forEach(id => S.w.memories[id].push(s));
     sc.addText("\n\n" + text);
-    sc.setChoices([{ text: "Odana dön", fn: sc.leave }]);
+    addCounter("sofra_toplam");
+    sc.setChoices([{ text: "Sofradan kalk", fn: sc.leave }]);
     portraits();
   }
 
@@ -333,7 +334,7 @@ function dinnerScene() {
     if (S.w.dinner !== "katildi" && !joinDinner()) {
       done = true; sc.setText(dinnerJoinReason()); sc.setChoices([{ text: "Geri dön", fn: sc.leave }]); return;
     }
-    setLoc("yemek");
+    setLoc("anne");
     portraits();
     let intro = "Annenin dairesinde bakır sini kurulmuş, kandiller yanıyor. Annen Nurbanu minderinde oturuyor.";
     const m = mood("anne");
@@ -354,27 +355,45 @@ function dinnerScene() {
 }
 
 // ============================================================ aç / kapat
-const SCENES = { bahce: gardenScene, yemek: dinnerScene };
+// Mekân sahneleri places.js'te buraya eklenir.
+export const SCENES = { bahce: gardenScene, yemek: dinnerScene };
+
+// Haritadan bir yere git: gerekirse yürü, sonra sahneyi aç.
+export async function goTo(id) {
+  if (R.scene || R.travelling || !PLACES[id]) return;
+  const sceneId = id === "anne" && dinnerOpen() ? "yemek" : id;
+  const reason = sceneId === "yemek" ? dinnerJoinReason() : placeBlock(id);
+  if (reason) { modal("Şimdi olmaz", reason); return; }
+  if (S.p.loc !== id) {
+    R.travelling = true;
+    if (R.tab !== "saray") showTab("saray");
+    try { await travel(id); } finally { R.travelling = false; }
+  }
+  openScene(sceneId);
+}
 
 export function openScene(id) {
   if (R.scene || !SCENES[id]) return;
-  const reason = id === "bahce" ? gardenBlock() : dinnerJoinReason();
+  const reason = id === "yemek" ? dinnerJoinReason() : PLACES[id] ? placeBlock(id) : "";
   if (reason) { modal("Şimdi olmaz", reason); return; }
   const sc = SCENES[id]();
   R.scene = sc;
   $("sc-title").textContent = sc.title; $("sc-hdr").innerHTML = ""; $("sc-busy").hidden = true;
   document.querySelectorAll(".screen").forEach(s => s.hidden = true);
   $("app").classList.add("scene-open");
-  $("scene").hidden = false;
+  const el = $("scene"); el.hidden = false; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  hooks.sound("page");
   sc.enter();
   drawArt();
   render();
 }
 
 export function closeScene() {
+  const sc = R.scene;
   R.scene = null;
+  if (sc && sc.exit) sc.exit();
   $("scene").hidden = true;
   $("app").classList.remove("scene-open");
   R.html = {};
-  showTab(R.tab);
+  showTab(R.tab === "bugun" ? "bugun" : "saray");
 }

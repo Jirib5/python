@@ -2,10 +2,10 @@
 import { posmod } from "./util.js";
 
 // ---------- renk yardımcıları
-const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+export const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mixA = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-const shade = (h, k) => css(hex(h).map(v => v * k));
+export const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+export const shade = (h, k) => css(hex(h).map(v => v * k));
 
 function keyed(keys, m) {
   for (let i = 0; i < keys.length - 1; i++) {
@@ -69,7 +69,7 @@ export function drawSky(ctx, x, y, w, h, m) {
 }
 
 // Kütahya: tepeler ve tepede kale
-function drawHills(ctx, x, y, w, h, m) {
+export function drawHills(ctx, x, y, w, h, m) {
   const k = 0.35 + 0.65 * daylight(m);
   ctx.fillStyle = shade("#7d8a9e", k);
   ctx.beginPath(); ctx.moveTo(x, y + h);
@@ -110,7 +110,7 @@ function drawHills(ctx, x, y, w, h, m) {
 }
 
 // Sivri kemer yolu
-function archPath(ctx, x, y, w, h) {
+export function archPath(ctx, x, y, w, h) {
   const r = h * 0.32;
   ctx.beginPath();
   ctx.moveTo(x, y + h); ctx.lineTo(x, y + r);
@@ -120,7 +120,7 @@ function archPath(ctx, x, y, w, h) {
 }
 
 // Çini şeridi
-function tiles(ctx, x, y, w, h, dim) {
+export function tiles(ctx, x, y, w, h, dim) {
   ctx.fillStyle = shade("#f1ebe0", dim); ctx.fillRect(x, y, w, h);
   const s = h / 2;
   for (let i = 0; i * s < w + s; i++) for (let j = 0; j < 2; j++) {
@@ -134,7 +134,7 @@ function tiles(ctx, x, y, w, h, dim) {
   ctx.fillRect(x, y, w, Math.max(2, h * 0.06)); ctx.fillRect(x, y + h - Math.max(2, h * 0.06), w, Math.max(2, h * 0.06));
 }
 
-function lampGlow(ctx, x, y, r, a = 1) {
+export function lampGlow(ctx, x, y, r, a = 1) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, `rgba(255,210,130,${0.55 * a})`);
   g.addColorStop(0.4, `rgba(255,170,80,${0.22 * a})`);
@@ -142,7 +142,7 @@ function lampGlow(ctx, x, y, r, a = 1) {
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-function nightVeil(ctx, w, h, m, max = 0.62) {
+export function nightVeil(ctx, w, h, m, max = 0.62) {
   const a = (1 - daylight(m)) * max;
   if (a > 0.01) { ctx.fillStyle = `rgba(10,6,24,${a})`; ctx.fillRect(0, 0, w, h); }
 }

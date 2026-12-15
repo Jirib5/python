@@ -1,17 +1,17 @@
 // Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
-import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, VERSION, PLAYER_NAME } from "./config.js";
+import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME } from "./config.js";
 import { posmod } from "./util.js";
 
 export let S = null;
 export const R = {
-  paused: false, running: false, accum: 0, spend: null,
+  paused: false, running: false, hold: false, accum: 0, spend: null, travelling: false, mapSel: null,
   tab: "bugun", scene: null,
   lastSaveT: 0, lastSaveReal: 0,
   openTraits: new Set(), html: {},
 };
 
 // Arayüz bu kancaları doldurur; simülasyon arayüzü doğrudan bilmez.
-export const hooks = { render() {}, toast() {}, sceneMinute() {} };
+export const hooks = { render() {}, toast() {}, sceneMinute() {}, sound() {}, story() {} };
 
 export function freshState() {
   const traits = {};
@@ -25,7 +25,14 @@ export function freshState() {
       state: "uyanik", loc: "oda", traits,
       warned: { long: false, veryLong: false, health: false },
     },
-    w: { rels, known, moods: {}, dinner: "bekliyor", flags: {}, counters: {}, memories },
+    w: {
+      rels, known, moods: {}, dinner: "bekliyor", flags: {}, counters: {}, memories,
+      chapter: 1, goalsDone: [],
+      books: {},                       // kitap id → okunan saat
+      horse: { bond: 30, fed: -1 },    // Kırat ile bağ
+      letters: { out: [], inbox: [] },
+      best: { archery: 0 },
+    },
     j: [],
   };
 }
@@ -58,21 +65,25 @@ export function save() {
 
 export function load() {
   let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+  try {
+    raw = localStorage.getItem(SAVE_KEY);
+    for (const k of OLD_SAVE_KEYS) if (!raw) raw = localStorage.getItem(k);
+  } catch (e) { return false; }
   if (!raw) return false;
   try {
     const d = JSON.parse(raw), f = freshState();
     S = {
       ...f, ...d,
       p: { ...f.p, ...d.p, traits: { ...f.p.traits, ...(d.p && d.p.traits) }, warned: { ...f.p.warned, ...(d.p && d.p.warned) } },
-      w: { ...f.w, ...d.w },
+      w: { ...f.w, ...d.w, horse: { ...f.w.horse, ...(d.w && d.w.horse) }, letters: { ...f.w.letters, ...(d.w && d.w.letters) }, best: { ...f.w.best, ...(d.w && d.w.best) } },
       j: Array.isArray(d.j) ? d.j : [],
     };
     for (const id in f.w.rels) S.w.rels[id] = { ...f.w.rels[id], ...(S.w.rels[id] || {}) };
     for (const id in f.w.known) if (!(id in S.w.known)) S.w.known[id] = f.w.known[id];
     for (const id in f.w.memories) if (!Array.isArray(S.w.memories[id])) S.w.memories[id] = [];
     // Yarıda kalan dinlenme, uyku, faaliyet ya da sahne yeniden açılışta sürmez.
-    S.p.state = "uyanik"; S.p.loc = "oda"; S.v = VERSION;
+    S.p.state = "uyanik"; S.p.travel = null; S.v = VERSION;
+    if (!["oda","anne","hamam","ders","kutuphane","bahce","baba","talim","ahir","avlu"].includes(S.p.loc)) S.p.loc = "oda";
     R.lastSaveT = S.t;
     return true;
   } catch (e) { return false; }

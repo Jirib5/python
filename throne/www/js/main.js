@@ -1,19 +1,42 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
 import { S, R, hooks, save, load, mod, dayIndex } from "./state.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
-import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho } from "./ui.js";
-import { openScene, closeScene, drawArt } from "./scenes.js";
+import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow } from "./ui.js";
+import { openScene, closeScene, drawArt, goTo } from "./scenes.js";
+import "./places.js";
+import "./story.js";
+import "./letters.js";
+import { hitPlace } from "./map.js";
+import { drawCourtyard } from "./art2.js";
+import { paint } from "./art.js";
+import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
+import { VERSION } from "./config.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 
+const TABS = ["bugun", "saray", "aile", "gunluk", "ozellik"];
 hooks.render = render;
-hooks.toast = toast;
+hooks.toast = t => { toast(t); };
+hooks.sound = sound;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
+// Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
+const storyQueue = [];
+hooks.story = (title, text) => {
+  storyQueue.push([title, text]);
+  if (storyQueue.length === 1) showStory();
+};
+function showStory() {
+  const it = storyQueue[0]; if (!it) return;
+  sound("story");
+  modal(it[0], it[1], [{ text: "Devam", main: true, fn: () => { storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } }]);
+  $("modal").classList.add("story");
+}
+document.documentElement.classList.toggle("big", !!settings.bigText);
 
 function startNew() {
   if (R.scene) closeScene();
   newGame();
   showTab("bugun");
-  toast("Yeni bir gün başlıyor. Saat akıyor; istersen üstten duraklatabilirsin.");
+  toast("Yeni bir gün başlıyor. Haritadan saraya çıkabilirsin; saat akıyor, istersen duraklat.");
 }
 
 const ACTIONS = {
@@ -33,6 +56,24 @@ const ACTIONS = {
       + "\n\nYorgunluk arttıkça faaliyetlerden aldığın verim düşer. Uzun süre uyumamak sağlığını yavaşça etkiler.");
   },
   scene: id => openScene(id),
+  go: id => goTo(id),
+  sel: id => { R.mapSel = id; R.html.saray = null; render(); },
+  settings() {
+    const acts = [
+      { text: "Ses: " + (settings.sound ? "Açık" : "Kapalı"), fn: () => { setSound(!settings.sound); ACTIONS.settings(); } },
+      { text: "Yazı: " + (settings.bigText ? "Büyük" : "Normal"), fn: () => { settings.bigText = !settings.bigText; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); ACTIONS.settings(); } },
+    ];
+    if (S) {
+      acts.push({ text: "Saat hızı: ×" + S.speed, fn: () => { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); ACTIONS.settings(); } });
+      acts.push({ text: "Şimdi kaydet", fn: () => ACTIONS.save() });
+      acts.push({ text: "Ana ekran", fn: showTitle });
+    }
+    acts.push({ text: "Kapat", small: true, main: true });
+    modal("Ayarlar", "Saat hızı deneme içindir; oyunun normal hızı ×1, yani bir oyun dakikası bir saniye.", acts);
+  },
+  about() {
+    modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nOyun bu cihaza kendini kaydeder. Bütün resimler ve sesler oyunun içinde, kodla üretilir.");
+  },
   save() { toast(save() ? "Oyun kaydedildi." : "Kayıt yapılamadı."); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
   newgame() {
@@ -49,7 +90,7 @@ document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
   if (m) { const a = getModalActs()[+m.dataset.modal]; closeModal(); if (a && a.fn) a.fn(); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { showTab(t.dataset.tab); return; }
+  if (t) { sound("click"); showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) ch.fn(); return; }
   const a = e.target.closest("[data-act]");
@@ -75,12 +116,13 @@ $("bo-wake").addEventListener("click", wakeEarly);
 
 // ---------- klavye
 document.addEventListener("keydown", e => {
+  if (R.hold && !$("title").hidden) return;
   if (e.key === "Escape") {
     if (!$("modal").hidden) closeModal();
     else if (R.scene) R.scene.leave();
     else if (R.tab !== "bugun") showTab("bugun");
   } else if (e.key === " ") { e.preventDefault(); togglePause(); }
-  else if (!R.scene && $("modal").hidden && /^[1-5]$/.test(e.key)) showTab(["bugun", "faaliyet", "aile", "gunluk", "ozellik"][+e.key - 1]);
+  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-5]$/.test(e.key)) showTab(TABS[+e.key - 1]);
 });
 
 // ---------- kayıt: sayfa gizlenirken
@@ -88,27 +130,74 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S) 
 window.addEventListener("pagehide", () => { if (S) save(); });
 
 // ---------- yeniden boyutlanma
-const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { drawArt(); drawHero(); drawWho(); }) : null;
-if (resizeObs) { resizeObs.observe(document.querySelector(".art")); resizeObs.observe(document.querySelector(".hero")); resizeObs.observe(document.getElementById("who-pic")); }
+const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { if (!S) return; drawArt(); drawHero(); drawWho(); drawMapNow(); }) : null;
+if (resizeObs) for (const el of [document.querySelector(".art"), document.querySelector(".hero"), $("who-pic"), document.querySelector(".mapbox")]) resizeObs.observe(el);
+
+// ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
+$("map").addEventListener("click", e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
+  if (!id) return;
+  sound("click");
+  if (R.mapSel === id && !R.travelling) { goTo(id); return; }
+  R.mapSel = id; R.html.saray = null; render();
+});
+
+// ---------- ses: ilk dokunuşta açılır; ortam sesi bulunulan yere göre
+document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
+function updateAmbient() {
+  if (!S) return;
+  const loc = R.scene ? S.p.loc : null, m = mod(), day = m >= 330 && m < 1170;
+  ambient(loc === "bahce" || loc === "hamam" ? "water" : "none", loc === "bahce" && day);
+}
+
+// ---------- başlık ekranı
+let titleBg = 0;
+function drawTitle() {
+  if ($("title").hidden) return;
+  paint($("title-bg"), (ctx, w, h) => drawCourtyard(ctx, w, h, 1110, { open: true }));
+}
+function showTitle() {
+  closeModal();
+  R.hold = true;
+  $("t-cont").hidden = !S;
+  $("t-new").classList.toggle("main", !S);
+  $("title").hidden = false;
+  drawTitle();
+}
+function hideTitle() { $("title").hidden = true; R.hold = false; last = performance.now(); render(); }
+$("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
+$("t-new").addEventListener("click", () => {
+  sound("click");
+  if (!S) { startNew(); hideTitle(); return; }
+  modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin.", [
+    { text: "Evet, yeni oyun", main: true, fn: () => { startNew(); hideTitle(); } },
+    { text: "Vazgeç", small: true },
+  ]);
+});
+window.addEventListener("resize", drawTitle);
 
 // ---------- başlat
 let last = performance.now();
+let mapT = 0, ambT = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.5);
   last = now;
   step(dt);
+  if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
+  if (now - ambT > 1000) { ambT = now; updateAmbient(); }
   requestAnimationFrame(frame);
 }
 
-if (load()) {
+const hadSave = load();
+if (hadSave) {
   render();
-  toast("Kaldığın yerden devam ediyorsun: " + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
   R.running = true;
+  showTitle();
+  toast("Kaldığın yer: " + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
 } else {
-  newGame();
-  render();
   R.running = true;
-  toast("Yeni bir gün başlıyor. Saat akıyor; istersen üstten duraklatabilirsin.");
+  showTitle();
 }
 requestAnimationFrame(frame);
 
@@ -124,5 +213,5 @@ window.THRONE = {
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? " [kapalı]" : "")) : [],
   narr: () => R.scene ? R.scene.text : "",
   modalPick: i => { const a = getModalActs()[i]; closeModal(); if (a && a.fn) return a.fn(); },
-  save, load, mod, render,
+  save, load, mod, render, goTo, hideTitle, showTitle,
 };

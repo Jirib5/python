@@ -1,5 +1,5 @@
 // Zamanın akışı, beden, dünya kuralları.
-import { C, CHAR, CHARS } from "./config.js";
+import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 
@@ -16,7 +16,7 @@ export function spend(minutes, rate) {
 export function finishSpend() { const sp = R.spend; R.spend = null; R.accum = 0; if (sp) sp.resolve(); }
 
 export function step(dt) {
-  if (!R.running || R.paused || !S) return;
+  if (!R.running || R.paused || R.hold || !S) return;
   let rate = S.speed / C.REAL_SEC_PER_MIN;
   if (R.spend) rate = Math.max(rate, R.spend.rate);
   R.accum += dt * rate;
@@ -35,7 +35,38 @@ function advanceMinute() {
   worldMinute();
   if (dayIndex() !== oldDay) { S.p.restUsed = 0; startDay(); }
   hooks.sceneMinute();
+  for (const f of minuteListeners) f(mod());
   if (S.t - R.lastSaveT >= C.AUTOSAVE_MIN && Date.now() - R.lastSaveReal >= C.AUTOSAVE_REAL_MS) save();
+}
+
+// Hikâye, mektuplar gibi modüller her oyun dakikasında çağrılmak için buraya kaydolur.
+export const minuteListeners = [];
+
+// ============================================================ yürüme
+export function walkMinutes(from, to) {
+  if (from === to) return 0;
+  const a = PLACES[from]?.door || [500, 465], b = PLACES[to]?.door || [500, 465];
+  return Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_UNITS_PER_MIN) + 1);
+}
+export async function travel(to) {
+  const min = walkMinutes(S.p.loc, to);
+  if (!min) return;
+  const from = S.p.loc;
+  S.p.travel = { from, to, start: S.t, min };
+  setState("yolda");
+  await spend(min);
+  S.p.travel = null;
+  setLoc(to);
+  setState("uyanik");
+  addFatigue(0, min * 0.02);
+}
+// Mekân şu an girilebilir mi? Boş metin = girilebilir.
+export function placeBlock(id) {
+  const pl = PLACES[id];
+  if (!pl) return "Böyle bir yer yok.";
+  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
+  if (pl.hours && !isBetween(pl.hours[0], pl.hours[1])) return pl.name + " " + fmtTime(pl.hours[0]) + " ile " + fmtTime(pl.hours[1]) + " arasında açık.";
+  return "";
 }
 
 // ============================================================ beden
@@ -129,7 +160,7 @@ export function sleepOptions() {
 }
 export async function sleep(minutes) {
   if (sleepBlock()) return;
-  setLoc("oda");
+  await travel("oda");
   const bedAt = S.t;
   setState("uyuyor");
   await spend(minutes, C.SLEEP_RATE);
@@ -221,11 +252,8 @@ export function dinnerStatus() {
   return { katildi: "Bu akşam sofradaydın.", kacirildi: "Bu akşamki sofrayı kaçırdın." }[S.w.dinner] || "";
 }
 
-export function gardenBlock() {
-  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
-  if (!isBetween(C.GARDEN_FROM, C.GARDEN_UNTIL)) return "Bahçe kapıları 05:00'te açılır, 22:00'de kapanır.";
-  return "";
-}
+export const gardenBlock = () => placeBlock("bahce");
+export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_START, C.DINNER_JOIN_UNTIL);
 
 // ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir
 export async function perform(a) {
