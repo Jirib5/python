@@ -1,14 +1,14 @@
 // Akçe ekonomisi: harçlık, ödüller, saray tüccarı Hacı Ömer'in sandıkları, heybe ve hediyeler.
 import { S, hooks, mod, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel, addFatigue } from "./sim.js";
-import { CHAR } from "./config.js";
+import { C, CHAR } from "./config.js";
 
 export const START_AKCE = 60;
 
 // kind: outfit (giyilir), plume (sorguç), gift (hediye), book (kütüphaneye), gear (kalıcı), food (kullanılır), service
 export const CATEGORIES = [
   ["kiyafet", "Kıyafet"], ["hediye", "Hediyeler"], ["kitap", "Kitaplar"],
-  ["talim", "Talim ve at"], ["sifa", "Yiyecek ve şifa"], ["hizmet", "Hizmetler"],
+  ["talim", "Talim"], ["at", "Atlar"], ["sifa", "Yiyecek ve şifa"], ["hizmet", "Hizmetler"],
 ];
 export const ITEMS = [
   // kıyafet
@@ -18,20 +18,23 @@ export const ITEMS = [
   { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: "Altın işli seraser kaftan", price: 320, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: "Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır." },
   { id: "sorguc", cat: "kiyafet", kind: "plume", name: "Mücevherli sorguç", price: 180, info: "Kavuğa takılan balıkçıl tüyü ve yakut. Herkes uzaktan tanır." },
   // hediyeler
-  { id: "cini_kase", cat: "hediye", kind: "gift", name: "Kütahya çinisi kâse", price: 30, fav: ["anne"], info: "Kütahya'nın ünlü çömlekçilerinden, mavi-beyaz bir kâse. Annen çiniyi sever." },
+  { id: "cini_kase", cat: "hediye", kind: "gift", name: "Kütahya çinisi kâse", price: 30, fav: ["anne"], info: "Kütahya'nın ünlü çömlekçilerinden, mavi-beyaz bir kâse." },
   { id: "tespih", cat: "hediye", kind: "gift", name: "Kehribar tespih", price: 45, fav: ["anne", "hoca"], info: "Bal rengi, otuz üç taneli bir tespih." },
-  { id: "kalemlik", cat: "hediye", kind: "gift", name: "Sedef kakmalı kalem kutusu", price: 60, fav: ["hoca"], info: "Bir hocaya verilebilecek en güzel hediye." },
-  { id: "bicak", cat: "hediye", kind: "gift", name: "Gümüş kabzalı bıçak", price: 70, fav: ["ferhad"], info: "Şam çeliği. Bir asker değerini bilir." },
-  { id: "lale", cat: "hediye", kind: "gift", name: "Bir kese lale soğanı", price: 15, fav: ["bostanci"], info: "İstanbul'dan gelmiş nadir laleler. Bir bahçıvanın gözlerini parlatır." },
+  { id: "kalemlik", cat: "hediye", kind: "gift", name: "Sedef kakmalı kalem kutusu", price: 60, fav: ["hoca"], info: "Sedef işçiliği; bir âlimin masasına yakışır." },
+  { id: "bicak", cat: "hediye", kind: "gift", name: "Gümüş kabzalı bıçak", price: 70, fav: ["ferhad"], info: "Şam çeliğinden, gümüş kabzalı." },
+  { id: "lale", cat: "hediye", kind: "gift", name: "Bir kese lale soğanı", price: 15, fav: ["bostanci"], info: "İstanbul'dan gelmiş nadir laleler." },
   // kitaplar
-  { id: "kitap_fuzuli", cat: "kitap", kind: "book", name: "Fuzûlî Dîvânı", price: 90, book: { hours: 3, traits: { sosyal: 1.5, sabir: 1 }, info: "Bağdatlı Fuzûlî'nin gazelleri: aşk, ayrılık, hasret.", done: "Fuzûlî'yi bitirdin. Bazı beyitleri dilinden düşmüyor." }, info: "Okumak için kütüphanene eklenir." },
-  { id: "kitap_bahriye", cat: "kitap", kind: "book", name: "Kitâb-ı Bahriye", price: 120, book: { hours: 4, traits: { merak: 2, siyasi: .5 }, info: "Pîrî Reis'in denizcilik kitabı: Akdeniz'in limanları, adaları, haritaları.", done: "Kitâb-ı Bahriye'yi bitirdin. Hiç görmediğin denizleri artık ezbere biliyorsun." }, info: "Okumak için kütüphanene eklenir." },
-  { id: "kitap_mesnevi", cat: "kitap", kind: "book", name: "Mesnevî", price: 150, book: { hours: 6, traits: { sabir: 2, bilgi: 1.5 }, info: "Mevlânâ'nın Mesnevî'si. Ney'in hikâyesiyle başlar.", done: "Mesnevî'yi bitirdin. \"Dinle neyden…\" diye başlayan satırlar içinde yankılanıyor." }, info: "Okumak için kütüphanene eklenir." },
+  { id: "kitap_fuzuli", cat: "kitap", kind: "book", name: "Fuzûlî Dîvânı", price: 90, book: { days: 3, traits: { sosyal: 1.5, sabir: 1 }, info: "Bağdatlı Fuzûlî'nin gazelleri: aşk, ayrılık, hasret.", done: "Fuzûlî'yi bitirdin. Bazı beyitleri dilinden düşmüyor." }, info: "Okumak için kütüphanene eklenir." },
+  { id: "kitap_bahriye", cat: "kitap", kind: "book", name: "Kitâb-ı Bahriye", price: 120, book: { days: 5, traits: { merak: 2, siyasi: .5 }, info: "Pîrî Reis'in denizcilik kitabı: Akdeniz'in limanları, adaları, haritaları.", done: "Kitâb-ı Bahriye'yi bitirdin. Hiç görmediğin denizleri artık ezbere biliyorsun." }, info: "Okumak için kütüphanene eklenir." },
+  { id: "kitap_mesnevi", cat: "kitap", kind: "book", name: "Mesnevî", price: 150, book: { days: 10, traits: { sabir: 2, bilgi: 1.5 }, info: "Mevlânâ'nın Mesnevî'si. Ney'in hikâyesiyle başlar.", done: "Mesnevî'yi bitirdin. \"Dinle neyden…\" diye başlayan satırlar içinde yankılanıyor." }, info: "Okumak için kütüphanene eklenir." },
   // talim ve at
   { id: "yay", cat: "talim", kind: "gear", name: "Usta işi Türk yayı", price: 150, info: "Boynuz ve sinirden kat kat yapılmış. Nişangâh daha az titrer." },
   { id: "oklar", cat: "talim", kind: "gear", name: "Kartal tüylü oklar", price: 60, info: "Rüzgâr okunu daha az savurur." },
-  { id: "eyer", cat: "talim", kind: "gear", name: "İşlemeli eyer", price: 110, info: "Kırat'la binişlerden daha çok şey öğrenirsin." },
-  { id: "yulaf", cat: "talim", kind: "food", name: "Bir çuval yulaf", price: 20, info: "Tımar ederken Kırat'la bağını iki kat güçlendirir. Tek kullanımlık." },
+  { id: "eyer", cat: "at", kind: "gear", name: "İşlemeli eyer", price: 110, info: "Kırat'la binişlerden daha çok şey öğrenirsin." },
+  { id: "kalkan", cat: "talim", kind: "gear", name: "Kalkan talim zırhı", price: 90, info: "Kılıç düellosunda bir darbe fazla dayanırsın (3 yerine 4 can)." },
+  { id: "at_turkmen", cat: "at", kind: "gear", name: "Türkmen atı", price: 240, info: "Dayanıklı, çevik bir yol atı. Saray içinde ve avlularda yolların dörtte bir kısa sürer." },
+  { id: "at_arap", cat: "at", kind: "gear", name: "Arap atı", price: 420, info: "Hızlı, soylu bir küheylan. Yollar neredeyse yarı sürede biter." },
+  { id: "yulaf", cat: "at", kind: "food", name: "Bir çuval yulaf", price: 20, info: "Tımar ederken Kırat'la bağını iki kat güçlendirir. Tek kullanımlık." },
   // yiyecek ve şifa
   { id: "serbet", cat: "sifa", kind: "food", name: "Gül şerbeti", price: 8, use: { mental: -8 }, info: "Serinletir, zihnini toparlar." },
   { id: "helva", cat: "sifa", kind: "food", name: "İrmik helvası", price: 12, use: { mental: -4, physical: -6 }, info: "Tatlı ve doyurucu; bedenini dinlendirir." },
@@ -41,6 +44,13 @@ export const ITEMS = [
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 export const BOOK_ITEMS = ITEMS.filter(i => i.kind === "book").map(i => ({ id: i.id, name: i.name, ...i.book }));
+
+// ---------- at: yürüme sürelerini kısaltır
+export const travelMul = () => has("at_arap") ? 0.55 : has("at_turkmen") ? 0.75 : 1;
+hooks.travelMul = travelMul;
+
+// ---------- çarşı saatleri
+export const shopOpen = (m = mod()) => m >= C.SHOP_FROM && m < C.SHOP_UNTIL;
 
 // ---------- temel
 export const akce = () => S.w.akce;
@@ -56,6 +66,7 @@ export const unique = it => it.kind !== "food" && it.kind !== "gift";
 
 export function buyBlock(it) {
   if (unique(it) && has(it.id)) return "Bu sende zaten var.";
+  if (!shopOpen()) return "Çarşı kapalı. Hacı Ömer tezgâhını 08:00'de açar, 18:00'de kapatır.";
   if (akce() < it.price) return "Yeterli akçen yok. " + (it.price - akce()) + " akçe daha gerekiyor.";
   return "";
 }

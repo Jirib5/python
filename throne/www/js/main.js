@@ -1,8 +1,8 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
 import { S, R, hooks, save, load, mod, dayIndex } from "./state.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
-import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow } from "./ui.js";
-import { openScene, closeScene, drawArt, goTo } from "./scenes.js";
+import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import "./letters.js";
@@ -14,9 +14,19 @@ import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM } from "./shop.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 
 const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
 hooks.render = render;
+// Mektup: parşömen açılır, mühür kırılır
+function openLetter(i) {
+  const l = S.w.letters.inbox[i]; if (!l) return;
+  sound("page");
+  modal(l.from === "murad" ? "Ağabeyin Murad'dan mektup" : "Ablan İsmihan'dan mektup", letterHtml(l), [{ text: "Mektubu katla", main: true }], "", true);
+  $("modal").classList.add("letterm");
+  l.read = true; R.html.gunluk = null; render();
+}
+hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = t => { toast(t); };
 hooks.sound = sound;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
@@ -29,8 +39,12 @@ hooks.story = (title, text) => {
 function showStory() {
   const it = storyQueue[0]; if (!it) return;
   sound("story");
-  modal(it[0], it[1], [{ text: "Devam", main: true, fn: () => { storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } }]);
+  modal(it[0], formatNarr(it[1]), [
+    { text: "Devam", main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
+    ...(canSpeak() ? [{ text: "Sesli dinle", small: true, keep: true, fn: () => speak(it[1]) }] : []),
+  ], "", true);
   $("modal").classList.add("story");
+  if (settings.voice) speak(it[1]);
 }
 document.documentElement.classList.toggle("big", !!settings.bigText);
 
@@ -71,18 +85,22 @@ const ACTIONS = {
   use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
+  jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
+  letter: i => openLetter(+i),
   settings() {
     const acts = [
       { text: "Ses: " + (settings.sound ? "Açık" : "Kapalı"), fn: () => { setSound(!settings.sound); ACTIONS.settings(); } },
       { text: "Yazı: " + (settings.bigText ? "Büyük" : "Normal"), fn: () => { settings.bigText = !settings.bigText; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); ACTIONS.settings(); } },
     ];
+    if (canSpeak()) acts.push({ text: "Sesli anlatım: " + (settings.voice ? "Otomatik" : "Kapalı"), fn: () => { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); ACTIONS.settings(); } });
     if (S) {
       acts.push({ text: "Saat hızı: ×" + S.speed, fn: () => { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); ACTIONS.settings(); } });
       acts.push({ text: "Şimdi kaydet", fn: () => ACTIONS.save() });
       acts.push({ text: "Ana ekran", fn: showTitle });
+      acts.push({ text: "Yeni oyun", fn: () => ACTIONS.newgame() });
     }
     acts.push({ text: "Kapat", small: true, main: true });
-    modal("Ayarlar", "Saat hızı deneme içindir; oyunun normal hızı ×1, yani bir oyun dakikası bir saniye.", acts);
+    modal("Ayarlar", "Oyun kendini bu cihaza kaydeder. Saat hızı deneme içindir (normal: ×1).", acts);
   },
   about() {
     modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nOyun bu cihaza kendini kaydeder. Bütün resimler ve sesler oyunun içinde, kodla üretilir.");
@@ -101,7 +119,8 @@ const ACTIONS = {
 // ---------- tıklamalar
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
-  if (m) { const a = getModalActs()[+m.dataset.modal]; closeModal(); if (a && a.fn) a.fn(); return; }
+  if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
+  if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
   if (t) { sound("click"); showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
@@ -145,6 +164,9 @@ window.addEventListener("pagehide", () => { if (S) save(); });
 // ---------- yeniden boyutlanma
 const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { if (!S) return; drawArt(); drawHero(); drawWho(); drawMapNow(); }) : null;
 if (resizeObs) for (const el of [document.querySelector(".art"), document.querySelector(".hero"), $("who-pic"), document.querySelector(".mapbox")]) resizeObs.observe(el);
+
+// ---------- animasyonlu işte resme dokunmak işi hızlandırır
+$("art").addEventListener("click", () => { if (hurryAction()) toast("İş hızlandı."); });
 
 // ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
 $("map").addEventListener("click", e => {
@@ -192,11 +214,12 @@ window.addEventListener("resize", drawTitle);
 
 // ---------- başlat
 let last = performance.now();
-let mapT = 0, ambT = 0;
+let mapT = 0, ambT = 0, artT = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.5);
   last = now;
   step(dt);
+  if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
   if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
   if (now - ambT > 1000) { ambT = now; updateAmbient(); }
   requestAnimationFrame(frame);

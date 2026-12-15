@@ -7,12 +7,15 @@ import {
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday } from "./util.js";
 import { modal } from "./ui.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice } from "./scenes.js";
+import { learn, knows } from "./facts.js";
+import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
-import { has, take, earn, pay, akce, BOOK_ITEMS } from "./shop.js";
+import { has, take, earn, pay, akce, BOOK_ITEMS, playerLook } from "./shop.js";
 import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
 import { archery } from "./minigame.js";
+import { swordDuel } from "./duel.js";
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
 
 const ch = () => S.w.chapter;
@@ -66,7 +69,7 @@ SCENES.oda = () => {
     },
   });
   async function windowLook() {
-    const r = await sc.run({ title: "Pencereden bakıyorsun", minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .2, sabir: .1 } });
+    const r = await sc.run({ title: "Pencereden bakıyorsun", minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .2, sabir: .1 }, rep: "pencere", anim: "pencere", real: 7 });
     const m = mod();
     let t = m < 420 ? "Şafak kalenin burçlarını pembeye boyuyor. Aşağıda çarşının ilk dumanları yükseliyor."
       : m < 1080 ? "Kale tepesinin eteklerinde çömlekçilerin fırınları tütüyor. Kütahya'nın çinileri bütün memlekete gider."
@@ -123,6 +126,7 @@ SCENES.anne = () => {
       const list = [{ text: "Annenle sohbet et (20 dk)", fn: talk, disabled: !ok || talked, reason: !ok ? "Annen şu an görüşemiyor." : talked ? "Bugün annenle zaten uzun uzun konuştun." : "" }];
       if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: "Babamı sor (10 dk)", fn: askFather });
       if (ok && ch() === 3 && !c().anne_haber) list.push({ text: "Annenin yanına otur, onu dinle (30 dk)", fn: listen, main: true });
+      if (isBetween(480, 1140)) list.push(informantChoice(sc, "kethuda", sc.after, KETHUDA));
       return list;
     },
   });
@@ -132,13 +136,23 @@ SCENES.anne = () => {
     ["Annen İsmihan'dan gelen eski bir mektubu okuyor sana. Ablanın İstanbul'daki konağını, Paşa'nın uzun yokluklarını anlatıyor.", "Annen ablan İsmihan'ın mektubunu okudu."],
     ["Annen ellerini tutuyor: \"Sen yumuşak kalpli çocuksun. Bu iyi; ama sarayda herkes senin kadar iyi niyetli değil.\"", "Annen seni sarayın insanlarına karşı uyardı."],
   ];
+  const KETHUDA = [
+    "Kethüda Hatun hesap defterini kapatıyor: \"Bugün harem sakin, şehzadem. Cariyeler güz için yorgan dikiyor.\"",
+    "Kethüda Hatun gülümsüyor: \"Anneniz bu sabah sizi sordu. Derslerinize gidip gitmediğinizi.\"",
+    "Kethüda Hatun fısıldıyor: \"Mutfakta bugün helva kavruluyor. Akşam sofraya gelirse şaşırmayın.\"",
+  ];
   async function talk() {
     const r = await sc.run({ title: "Annenle sohbet ediyorsun", minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .5, siyasi: .2 } });
     setFlag("anne_sohbet");
     const tp = TOPICS[counter("anne_sohbet_n") % TOPICS.length]; addCounter("anne_sohbet_n");
     changeRel("anne", "sevgi", 2); changeRel("anne", "guven", 1);
     journal(tp[1], "aile", ["anne"]);
-    sc.after(tp[0], r);
+    let t = tp[0];
+    if (!knows("anne_murad") && (S.w.rels.anne || {}).sevgi >= 70) {
+      learn("anne_murad");
+      t += "\n\nSonra sesi alçalıyor: \"Geceleri ağabeyin için dua ediyorum. Manisa'dan mektup gecikince gözüme uyku girmiyor.\" Bunu sana ilk kez söylüyor.\n\nÖğrendin: Annen geceleri Murad için dua eder.";
+    }
+    sc.after(t, r);
   }
   async function askFather() {
     const r = await sc.run({ title: "Annene babanı soruyorsun", minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { siyasi: .3 } });
@@ -163,7 +177,7 @@ SCENES.hamam = () => {
       const done = flag("hamam");
       return [
         { text: "Tellakla yıkan ve dinlen (45 dk, 5 akçe)", fn: bathe, disabled: done || akce() < 5, reason: done ? "Bugün zaten hamama girdin." : akce() < 5 ? "Tellağın bahşişi için 5 akçe gerekiyor." : "" },
-        { text: "Göbek taşında terle (15 dk)", fn: sweat },
+        { text: "Göbek taşında terle (15 dk)", fn: sweat, disabled: flag("terle"), reason: flag("terle") ? "Bugün yeterince terledin. Fazlası başını döndürür." : "" },
       ];
     },
   });
@@ -176,6 +190,7 @@ SCENES.hamam = () => {
   }
   async function sweat() {
     const r = await sc.run({ title: "Terliyorsun", minutes: 15, kind: "sakin", mental: -3, physical: -4, traits: {} });
+    setFlag("terle");
     sc.after("Sıcak mermerin üstüne uzanıp kubbedeki ışık gözlerini sayıyorsun. On yedi tane.", r);
   }
   return sc;
@@ -237,27 +252,38 @@ SCENES.ders = () => {
 // ============================================================ kütüphane
 SCENES.kutuphane = () => {
   const sc = placeScene("kutuphane", {
-    intro: () => "Raflarda deri ciltli yazmalar, pencere önünde okuma rahleleri. Mürekkep ve eski kâğıt kokusu." + (here("hoca", "kutuphane") ? " Hoca Sinan Efendi köşede bir kitaba gömülmüş." : "") + "\n\nÇarşıdan aldığın kitaplar da burada rafına konur.",
-    choices: () => [...BOOKS, ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
-      const h = S.w.books[b.id] || 0, done = h >= b.hours;
-      return { text: done ? b.name + " (bitti)" : b.name + " oku (60 dk) · " + Math.floor(h) + "/" + b.hours + " saat", fn: () => read(b), disabled: done };
-    }),
+    intro: () => "Raflarda deri ciltli yazmalar, pencere önünde okuma rahleleri. Mürekkep ve eski kâğıt kokusu." + (here("hoca", "kutuphane") ? " Hoca Sinan Efendi köşede bir kitaba gömülmüş." : "") + "\n\nBir kitap günler sürer: her gün bir oturum okursun. Kolay kitap 3, zor kitap 5, çok zor kitap 10 gün.",
+    choices: () => [
+      ...[...BOOKS, ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
+        const d = Math.floor(S.w.books[b.id] || 0), done = d >= b.days, today = flag("oku_" + b.id);
+        return { text: done ? b.name + " (bitti)" : b.name + " oku (60 dk) · " + BOOK_LEVEL(b.days) + " · " + d + "/" + b.days + " gün", fn: () => read(b), disabled: done || today, reason: today && !done ? "Bugünkü bölümü okudun. Yarın devam edersin." : "" };
+      }),
+      informantChoice(sc, "abdi", sc.after, ABDI),
+    ],
   });
+  const ABDI = [
+    "Abdi Efendi bir yazmanın sırtını onarıyor: \"Kitap da insan gibidir, şehzadem. İlgilenmezsen dağılır.\"",
+    "Abdi Efendi rafları gösteriyor: \"Babanızın kitaplarının yarısını Manisa'dan biz taşıdık. Develerden biri neredeyse dereye düşüyordu!\"",
+    "Abdi Efendi gülüyor: \"Hocanız bu hafta üç kez Siyer'i sordu. Okuyor musunuz diye.\"",
+  ];
   async function read(b) {
-    const before = S.w.books[b.id] || 0;
+    const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: b.name + " okuyorsun", minutes: 60, kind: "zihinsel", mental: 6, physical: 0, traits });
-    const now = Math.min(b.hours, before + Math.max(.5, r.efficiency));
+    const r = await sc.run({ title: b.name + " okuyorsun", minutes: 60, kind: "zihinsel", mental: 6, physical: 0, traits, anim: "okuma", real: 6 });
+    setFlag("oku_" + b.id);
+    // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
+    const counted = r.efficiency >= .5;
+    const now = Math.min(b.days, before + (counted ? 1 : 0));
     S.w.books[b.id] = now;
     hooks.sound("page");
-    let t = b.info;
-    if (now >= b.hours) {
+    let t = b.info + "\n\n" + (counted ? "Bugünkü bölümü bitirdin: " + now + "/" + b.days + " gün." : "Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı.");
+    if (now >= b.days) {
       for (const k in b.traits) growTrait(k, b.traits[k]);
       journal(b.done, "olay", ["kitap"]);
       earn(10, "Hoca Sinan Efendi kitabı bitirdiğini duyup ödül gönderdi:");
       t = b.done + "\n\nKitabı bitirmek sana kalıcı bir kazanç sağladı.";
       if (b.id === "siyer") changeRel("hoca", "sevgi", 3);
-    } else if (r.efficiency < .75) t += "\n\nYorgunsun; satırlar gözünün önünde kayıyor. Bu kez az ilerleyebildin.";
+    }
     sc.after(t, r);
   }
   return sc;
@@ -274,11 +300,17 @@ SCENES.talim = () => {
       const t = tired(), f = here("ferhad", "talim");
       return [
         { text: "Ok at: 5 ok (20 dk)", fn: shoot, disabled: !!t, reason: t || "En iyi puanın: " + S.w.best.archery + " / 50" },
-        { text: "Ferhad Ağa ile kılıç talimi (40 dk)", fn: sword, disabled: !f || !!t, reason: !f ? "Ferhad Ağa şu an meydanda değil." : "" },
+        { text: "Zırhlı sipahiyle kılıç düellosu (30 dk)", fn: sword, disabled: !!t, reason: t || "" },
         { text: "Meydanda koş (20 dk)", fn: run, disabled: !!t },
+        informantChoice(sc, "bali", sc.after, BALI),
       ];
     },
   });
+  const BALI = [
+    "Sipahi Bali kılıcını biliyor: \"Zırh ağırdır, şehzadem, ama alışırsınız. Ben ilk yıl her akşam ağladım.\"",
+    "Bali gülüyor: \"Ferhad Ağa'nın bağırdığına bakmayın. Sizi en çok o över, arkanızdan.\"",
+    "Bali ufka bakıyor: \"Sefere gidenlerden haber yok. Benim de iki kardeşim orada.\"",
+  ];
   const baseDraw = sc.draw;
   sc.draw = (...a) => { if (!mini) baseDraw(...a); };
   async function shoot() {
@@ -293,7 +325,7 @@ SCENES.talim = () => {
     const score = res.score, best = S.w.best.archery;
     if (score > best) S.w.best.archery = score;
     addCounter("ok_toplam");
-    const r = await sc.run({ title: "Okları topluyorsun", minutes: 20, kind: "bedensel", mental: 2, physical: 5, traits: { askeri: .3 + score / 50 * 1.2, sabir: .2 } });
+    const r = await sc.run({ title: "Okları topluyorsun", minutes: 20, kind: "bedensel", mental: 2, physical: 5, traits: { askeri: .3 + score / 50 * 1.2, sabir: .2 }, rep: "ok" });
     let t = "Beş oktan " + score + " puan aldın.";
     if (score > best && best > 0) t += " Bu senin en iyi atışın!";
     if (here("ferhad", "talim")) t += score >= 35 ? " Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"" : score >= 20 ? " Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"" : " Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"";
@@ -307,40 +339,30 @@ SCENES.talim = () => {
     journal("Talim meydanında ok attın: " + score + " puan.", "olay", ["talim"]);
     sc.after(t, r);
   }
-  // Kılıç: Ferhad'ın duruşunu oku, doğru karşılığı seç.
-  const STANCES = [
-    { text: "Ferhad Ağa kılıcını yukarı kaldırıyor, ağırlığı ön ayağında.", best: 1 },   // sert iniş → savun
-    { text: "Ferhad Ağa geri çekiliyor, kılıcının ucu yere bakıyor.", best: 0 },        // açık → saldır
-    { text: "Ferhad Ağa yana kayıyor, gözleri senin ayaklarında.", best: 2 },            // aldatma → bekle
-  ];
-  const MOVES = ["Saldır", "Savun", "Bekle ve gözle"];
-  function sword() {
-    let round = 0, hits = 0;
-    const next = () => {
-      if (round >= 3) return finish();
-      const st = pick(STANCES); round++;
-      sc.setText((round === 1 ? "Tahta kılıçları alıyorsunuz. Ferhad Ağa karşına geçiyor.\n\n" : "") + "Tur " + round + "/3. " + st.text);
-      sc.setChoices(MOVES.map((m, i) => ({ text: m, fn: () => {
-        const ok = i === st.best;
-        if (ok) hits++;
-        hooks.sound("hit");
-        sc.addText("\n\n" + (ok ? "Hamlen yerinde! Ferhad Ağa'nın kılıcı boşa gidiyor." : "Ferhad Ağa hamleni okuyor; tahta kılıç omzuna dokunuyor."));
-        setTimeout(next, 900);
-      } })));
-    };
-    async function finish() {
-      const r = await sc.run({ title: "Kılıç talimi", minutes: 40, kind: "bedensel", mental: 3, physical: 12, traits: { askeri: .6 + hits * .35, cesaret: .3 + hits * .1 } });
-      changeRel("ferhad", "saygi", hits); changeRel("ferhad", "sevgi", 1);
-      addCounter("kilic_toplam");
-      const t = hits === 3 ? "Üç turun üçünde de doğru hamleyi buldun. Ferhad Ağa kılıcını indiriyor: \"Duruşu okumayı öğrenmişsin. Asıl kılıç budur.\""
-        : hits === 2 ? "İki turu aldın. Ferhad Ağa omzuna vuruyor: \"Gözün açılıyor.\""
-        : "Ferhad Ağa bugün seni terletti. \"Kılıcıma değil, duruşuma bak,\" diyor. \"Yukarı kalkan kılıç iner; geri çekilen adam açık verir; yana kayan aldatır.\"";
-      sc.after(t, r);
+  // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
+  async function sword() {
+    mini = true; sc.busy = true;
+    sc.setText("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner.");
+    sc.setChoices([]);
+    const res = await swordDuel(document.getElementById("art"), {
+      skill: S.p.traits.askeri, m: mod(), look: playerLook(), lives: has("kalkan") ? 4 : 3,
+      onEvent: k => hooks.sound(k === "miss" ? "hit" : "clang"),
+    });
+    mini = false; sc.busy = false;
+    addCounter("kilic_toplam"); if (res.won) addCounter("kilic_zafer");
+    const r = await sc.run({ title: "Kılıç talimi", minutes: 30, kind: "bedensel", mental: 3, physical: 12, traits: { askeri: .5 + res.crits * .25 + (res.won ? .4 : 0), cesaret: .3 + res.crits * .08 }, rep: "kilic" });
+    const f = here("ferhad", "talim");
+    let t = res.won ? "Bali kılıcını indirip eğiliyor: \"Teslim, şehzadem.\"" : "Bali bugün seni yendi. Kalkmana elini uzatıyor.";
+    t += "\n\nKritik: " + res.crits + " · Savuşturma: " + res.parries + " · Aldığın darbe: " + res.hits;
+    if (f) {
+      changeRel("ferhad", "saygi", res.won ? 2 : 0); changeRel("ferhad", "sevgi", 1);
+      if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, "Ferhad Ağa'nın kılıç ödülü:"); t += "\n\nFerhad Ağa: \"Aferin! Al şu 15 akçeyi.\""; }
+      else if (!res.won) t += "\n\nFerhad Ağa: \"Gözünü kılıcına değil, çizgiye dik.\"";
     }
-    next();
+    sc.after(t, r);
   }
   async function run() {
-    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: { askeri: .3, sabir: .2 } });
+    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: { askeri: .3, sabir: .2 }, rep: "kosu" });
     sc.after("Meydanın çevresinde tur atıyorsun. Nefesin açılıyor, bacakların yanıyor.", r);
   }
   return sc;
@@ -371,7 +393,7 @@ SCENES.ahir = () => {
   }
   async function ride() {
     const bond = S.w.horse.bond, k = (.6 + bond / 100) * (has("eyer") ? 1.3 : 1);
-    const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, cesaret: .3 } });
+    const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, cesaret: .3 }, rep: "binis", anim: "binis", real: 8 });
     S.w.horse.bond = Math.min(100, bond + 2); addCounter("binis");
     let t = bond < 40 ? "Kırat bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız."
       : pick(["Kırat'ı dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor.", "Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor.", "Kırat'la dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor."]);
@@ -397,20 +419,22 @@ SCENES.avlu = () => {
       return "Kapının önünde muhafızlar, avluda ulaklar, tüccarlar ve arzuhal getirenler. Saray burada dünyayla buluşuyor." + (isBetween(480, 1080) ? "\n\nSaray tüccarı Hacı Ömer sandıklarını açmış: kumaşlar, çiniler, kitaplar, şerbetler." : "");
     },
     choices: () => {
-      const list = [{ text: "Kapıyı gözle (30 dk)", fn: watch }];
+      const list = [{ text: "Kapıdan dışarıyı izle (30 dk)", fn: watch }];
       if (isBetween(480, 1080)) list.push({ text: "Hacı Ömer'in sandıklarına bak", fn: () => { sc.leave(); showTab("carsi"); }, main: true });
       if (!flag("muhafiz")) list.push({ text: "Muhafızlarla konuş (15 dk)", fn: guards });
       return list;
     },
   });
   async function watch() {
-    const r = await sc.run({ title: "Kapıyı gözlüyorsun", minutes: 30, kind: "sakin", mental: 1, physical: 1, traits: { gozlem: .6, siyasi: .2 } });
+    const r = await sc.run({ title: "Dışarıyı izliyorsun", minutes: 30, kind: "sakin", mental: 1, physical: 1, traits: { gozlem: .6, siyasi: .2 }, rep: "avlu", anim: "disari", real: 14 });
     const m = mod();
     const events = m < 360 || m >= 1260 ? ["Gece sessiz. Yalnızca nöbet değişimini görüyorsun."]
       : ["Bir çömlekçi, sarayın mutfağı için çini kâseler getiriyor. Muhafızlar sandıkları tek tek açıyor.",
         "Toz içinde bir ulak geliyor; mektubunu kâtibe verip hemen geri dönüyor.",
         "Köylüler arzuhal getirmiş. Kâtip onları sıraya diziyor, çoğunu yarına bırakıyor.",
-        "Bir grup sipahi atlarını sulamak için avluya giriyor. Seni görünce selama duruyorlar."];
+        "Bir grup sipahi atlarını sulamak için avluya giriyor. Seni görünce selama duruyorlar.",
+        "Bursa'dan bir kervan geçiyor: develer ipek ve kumaş yüklü. Kervancı başı kapıda yol izni gösteriyor.",
+        "İki sipahi dörtnala kapıdan çıkıyor; arkalarında toz bulutu. Ovada kuşlar havalanıyor."];
     const t = pick(events);
     journal("Avluda gözledin: " + t.charAt(0).toLocaleLowerCase("tr") + t.slice(1), "gozlem");
     sc.after(t, r);
@@ -444,9 +468,14 @@ SCENES.baba = () => {
       const list = [];
       if (!fatherAway() && mod() < 600) list.push({ text: "Divanı kapı aralığından dinle (20 dk)", fn: listen, disabled: flag("divan"), reason: flag("divan") ? "Bugün yeterince dinledin." : "" });
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) list.push({ text: "Kâtiple konuş (15 dk)", fn: clerk });
+      else if (mod() >= 600 || fatherAway()) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       return list;
     },
   });
+  const KATIP = [
+    "Kâtip Mehmed Efendi divitini siliyor: \"Bugün yazacak çok ferman var, şehzadem. Elim kurudu.\"",
+    "Kâtip başını sallıyor: \"Kütahya'nın vergi defterleri bitmez. Her köy bir dert.\"",
+  ];
   async function listen() {
     const r = await sc.run({ title: "Divanı dinliyorsun", minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });
     setFlag("divan");
