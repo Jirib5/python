@@ -1,6 +1,7 @@
 // Faaliyet animasyonları: bir şey yaptığında gerçekten görürsün.
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
 import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
+import { paintingImg, coverImage } from "./paint.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -92,7 +93,7 @@ function walker(ctx, x, y, s, t, look, walking) {
 function bubble(ctx, x, y, text, a, fs) {
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a;
-  ctx.font = `600 ${fs}px 'Source Sans 3', sans-serif`;
+  ctx.font = `500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const bx = Math.max(4, Math.min(ctx.canvas.clientWidth - pw - 4, x - pw / 2)), by = y - ph - fs * 0.6;
   ctx.fillStyle = "rgba(251,246,234,.96)"; ctx.strokeStyle = "rgba(90,60,30,.55)"; ctx.lineWidth = 1;
@@ -258,7 +259,133 @@ function reading(ctx, w, h, m, t) {
   E(ctx, "rgba(255,250,220,.95)", lx + s * 0.05, ly - s * 0.035, s * 0.005, s * 0.012);
 }
 
-export const ACTION_ANIMS = { disari: outside, pencere: windowView, binis: ride, okuma: reading };
+// ---------- hediye verme: kutu senden ona süzülür, açılır; sevdiği şeyse kalpler ve ışıltı
+function giftBox(ctx, x, y, s, open, ribbon) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, s * 0.62, s * 0.55, s * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+  const g = ctx.createLinearGradient(0, -s * 0.4, 0, s * 0.55);
+  g.addColorStop(0, "#9a2a34"); g.addColorStop(1, "#5a1020");
+  ctx.fillStyle = g; ctx.fillRect(-s * 0.45, -s * 0.15, s * 0.9, s * 0.7);
+  ctx.fillStyle = ribbon; ctx.fillRect(-s * 0.07, -s * 0.15, s * 0.14, s * 0.7);
+  ctx.save(); ctx.translate(0, -s * 0.15 - open * s * 0.5); ctx.rotate(-open * 0.6);
+  ctx.fillStyle = "#b0323e"; ctx.fillRect(-s * 0.5, -s * 0.16, s * 1, s * 0.18);
+  ctx.fillStyle = ribbon; ctx.fillRect(-s * 0.07, -s * 0.16, s * 0.14, s * 0.18);
+  ctx.beginPath(); ctx.ellipse(-s * 0.13, -s * 0.22, s * 0.14, s * 0.08, -0.5, 0, Math.PI * 2); ctx.ellipse(s * 0.13, -s * 0.22, s * 0.14, s * 0.08, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore(); ctx.restore();
+}
+function heart(ctx, x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y + s * 0.3);
+  ctx.bezierCurveTo(x - s, y - s * 0.4, x - s * 0.4, y - s, x, y - s * 0.4);
+  ctx.bezierCurveTo(x + s * 0.4, y - s, x + s, y - s * 0.4, x, y + s * 0.3); ctx.fill();
+}
+function framedFace(ctx, x, y, w, h, key, look, glow, label, fs) {
+  ctx.save();
+  if (glow > 0) { ctx.shadowColor = `rgba(232,194,122,${glow})`; ctx.shadowBlur = 28; }
+  ctx.fillStyle = "#2a0a10"; ctx.fillRect(x, y, w, h); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const im = key && paintingImg(key);
+  if (im) coverImage(ctx, im, x, y, w, h, key.startsWith("e/") ? 0.4 : 0.22);
+  else { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#4a1420"); g.addColorStop(1, "#1d0609"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); drawFigure(ctx, x + w / 2, y + h * 1.04, h * 0.5, look, true); }
+  ctx.restore();
+  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.font = `600 ${fs}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign = "center"; ctx.fillStyle = "#F4E7CC";
+  ctx.fillText(label, x + w / 2, y + h + fs * 1.2);
+}
+function giving(ctx, w, h, m, t, look, ex = {}) {
+  if (!ex.bg || ex.bg(ctx, w, h, m) === false) { ctx.fillStyle = "#3E0A17"; ctx.fillRect(0, 0, w, h); }
+  ctx.fillStyle = "rgba(18,4,7,.62)"; ctx.fillRect(0, 0, w, h);
+  const s = Math.min(w, h), fw = Math.min(w * 0.26, s * 0.42), fh = fw * 1.25, fy = h * 0.42 - fh / 2, fs = Math.max(13, s * 0.045);
+  const lx = w * 0.2 - fw / 2, rx = w * 0.8 - fw / 2;
+  const ease = v => v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v);
+  const fly = ease((t - 0.5) / 1.4), opened = ease((t - 2.1) / 0.5), joy = ease((t - 2.3) / 0.6);
+  const face = ex.face ? (joy > 0.5 ? ex.faceAfter : ex.face) : null;
+  framedFace(ctx, lx, fy, fw, fh, "p/sen", look, 0, "Sen", fs);
+  framedFace(ctx, rx, fy, fw, fh, face ? "e/" + face : "p/" + ex.to, ex.look, joy * (ex.fav ? 0.9 : 0.4), ex.name || "", fs);
+  // kutu yay çizerek süzülür
+  const bx = w * 0.2 + (w * 0.6) * fly, by = h * 0.62 - Math.sin(fly * Math.PI) * h * 0.28 + Math.sin(t * 5) * (1 - fly) * 2;
+  const bs = s * 0.14;
+  if (opened < 1 || !ex.fav) giftBox(ctx, bx, by, bs, opened, "#E8C27A");
+  // ışıltı ve kalpler
+  if (opened > 0) {
+    const n = ex.fav ? 14 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + i, r = bs * (0.4 + opened * 1.6 + (t - 2.1) * 0.5);
+      const px = bx + Math.cos(a) * r, py = by - bs * 0.3 + Math.sin(a) * r * 0.7 - (t - 2.1) * s * 0.06;
+      const al = Math.max(0, 1 - (t - 2.1) / 1.6);
+      ctx.fillStyle = `rgba(244,215,150,${al})`;
+      if (ex.fav && i % 2) { ctx.fillStyle = `rgba(217,105,90,${al})`; heart(ctx, px, py, bs * 0.18); }
+      else { ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, bs * 0.05), 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+  if (joy > 0) bubble(ctx, w * 0.8, fy - fs * 0.6, ex.fav ? "♥" : "Teşekkürler", joy, fs * 1.1);
+}
+
+// ---------- canlı sahne: animasyonu olmayan her iş için tablo yavaşça yaklaşır, işe göre ayrıntı eklenir
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const TALK_WORDS = ["…", "Öyle mi?", "Anlat bakalım.", "Hmm…", "Doğru söylersin.", "Bilmem ki…", "Evet, evet.", "Sonra?"];
+const INK = ["ا", "ب", "ت", "ج", "د", "ر", "س", "ع", "ق", "ل", "م", "ن", "و", "ه", "ی"];
+function life(ctx, w, h, m, t, look, ex = {}) {
+  const mode = ex.mode || "toz", s = Math.min(w, h), dur = ex.dur || 6, p = Math.min(1, t / dur);
+  ctx.save();
+  if (mode === "yuru") { const z = 1.14; ctx.translate(-w * (z - 1) * p, -h * (z - 1) * 0.5); ctx.scale(z, z); }
+  else { const z = 1 + 0.07 * p; ctx.translate(w * 0.5, h * 0.55); ctx.scale(z, z); ctx.translate(-w * 0.5, -h * 0.55); }
+  if (!ex.bg || ex.bg(ctx, w, h, m) === false) { ctx.fillStyle = "#3E0A17"; ctx.fillRect(0, 0, w, h); }
+  ctx.restore();
+  const day = daylight(m);
+  if (mode === "havuz") {
+    const cx = w * 0.2, cy = h * 0.74;
+    ctx.lineWidth = Math.max(1, s * 0.004);
+    for (let i = 0; i < 4; i++) {
+      const k = ((t * 0.45 + i / 4) % 1);
+      ctx.strokeStyle = `rgba(235,245,255,${0.8 * (1 - k)})`;
+      ctx.beginPath(); ctx.ellipse(cx, cy, s * (0.03 + k * 0.16), s * (0.01 + k * 0.045), 0, 0, TAU); ctx.stroke();
+    }
+    for (let i = 0; i < 9; i++) { // fıskiye damlaları
+      const k = (t * 1.3 + rnd(i)) % 1, a = rnd(i + 9) * TAU;
+      E(ctx, `rgba(230,240,255,${0.8 * (1 - k)})`, cx + Math.cos(a) * s * 0.05 * k, cy - s * 0.2 + s * 0.24 * k * k - s * 0.08 * Math.sin(k * Math.PI), s * 0.004, s * 0.006);
+    }
+  }
+  if (mode === "havuz" || mode === "yuru") { // süzülen gül yaprakları ve yapraklar
+    for (let i = 0; i < 10; i++) {
+      const y = ((t * 0.07 + rnd(i)) % 1) * h * 1.1 - h * 0.05, x = w * rnd(i + 3) + Math.sin(t * 1.4 + i) * s * 0.04;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * (0.8 + rnd(i))); E(ctx, i % 3 ? "rgba(200,70,80,.75)" : "rgba(170,150,60,.75)", 0, 0, s * 0.012, s * 0.006); ctx.restore();
+    }
+    if (day > 0.4) for (let i = 0; i < 2; i++) { // kelebek
+      const x = w * (0.45 + 0.3 * Math.sin(t * 0.4 + i * 2)), y = h * (0.45 + 0.12 * Math.sin(t * 0.9 + i)), f = Math.abs(Math.sin(t * 12 + i)) * s * 0.012;
+      E(ctx, "rgba(250,236,190,.9)", x - f * 0.6, y, f, s * 0.008); E(ctx, "rgba(250,236,190,.9)", x + f * 0.6, y, f, s * 0.008);
+    }
+  }
+  if (mode === "konus") {
+    const i = Math.floor(t / 1.7), k = (t % 1.7) / 1.7, a = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;
+    const left = i % 2 === 0, word = TALK_WORDS[Math.floor(rnd(i + (ex.seed || 0)) * TALK_WORDS.length)];
+    bubble(ctx, left ? w * 0.32 : w * 0.68, h * (left ? 0.5 : 0.44), word, a, Math.max(13, s * 0.042));
+  }
+  if (mode === "buhar") {
+    for (let i = 0; i < 14; i++) {
+      const k = (t * 0.12 + rnd(i)) % 1, x = w * rnd(i + 5) + Math.sin(t + i) * s * 0.05;
+      const g = ctx.createRadialGradient(x, h * (1 - k), 0, x, h * (1 - k), s * (0.08 + k * 0.15));
+      g.addColorStop(0, `rgba(255,255,255,${0.22 * Math.sin(k * Math.PI)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+  }
+  if (mode === "kalem") {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < 8; i++) {
+      const k = (t * 0.18 + rnd(i)) % 1, x = w * (0.15 + 0.7 * rnd(i + 2)), y = h * (0.75 - k * 0.45);
+      ctx.fillStyle = `rgba(244,215,150,${0.55 * Math.sin(k * Math.PI)})`;
+      ctx.font = `${Math.round(s * (0.05 + rnd(i + 7) * 0.04))}px serif`; ctx.fillText(INK[(i + Math.floor(t / 3)) % INK.length], x, y);
+    }
+  }
+  if (mode === "toz" || mode === "kalem") { // ışıkta uçuşan toz
+    for (let i = 0; i < 18; i++) {
+      const k = (t * 0.05 + rnd(i)) % 1, x = w * rnd(i + 11) + Math.sin(t * 0.7 + i) * s * 0.03;
+      E(ctx, `rgba(255,228,170,${0.5 * Math.sin(k * Math.PI)})`, x, h * (1 - k), s * 0.003, s * 0.003);
+    }
+  }
+  if (day < 0.5) lampGlow(ctx, w * 0.5, h * 0.45, s * 0.6, (0.5 - day) * (0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 3.1)));
+}
+
+export const ACTION_ANIMS = { disari: outside, pencere: windowView, binis: ride, okuma: reading, hediye: giving, sahne: life };
 export function drawAction(ctx, w, h, m, id, t, look, extra) {
   const f = ACTION_ANIMS[id]; if (!f) return false;
   f(ctx, w, h, m, t, look, extra); return true;

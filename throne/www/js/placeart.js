@@ -3,11 +3,16 @@ import { CHAR } from "./config.js";
 import { S } from "./state.js";
 import { placeNow, fatherAway } from "./sim.js";
 import { drawRoom, drawGarden, drawDinner } from "./art.js";
+import { drawPainting, placeArt } from "./paint.js";
 import { drawClassroom, drawLibrary, drawTraining, drawStable, drawBath, drawCourtyard, drawSelamlik } from "./art2.js";
 
 const here = (id, loc) => placeNow(id) === loc;
 
 export function drawPlace(ctx, w, h, m, id) {
+  const asleep = S && S.p.state === "uyuyor";
+  if (S && S.p.state === "dinleniyor" && id === "oda" && drawPainting(ctx, w, h, m, "dinlen")) return;
+  const key = placeArt(id);
+  if (key && drawPainting(ctx, w, h, m, key, { asleep })) return;
   switch (id) {
     case "bahce": return drawGarden(ctx, w, h, m);
     case "anne": return drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: null });

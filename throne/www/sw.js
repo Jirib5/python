@@ -1,9 +1,10 @@
 // Basit çevrimdışı önbellek: oyun bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = "throne-0.9.2";
+const CACHE = "throne-0.9.3";
 const FILES = [
   "./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg",
   "./js/main.js", "./js/config.js", "./js/util.js", "./js/state.js", "./js/sim.js", "./js/ui.js", "./js/art.js", "./js/scenes.js",
-  "./js/art2.js", "./js/map.js", "./js/placeart.js", "./js/places.js", "./js/story.js", "./js/letters.js", "./js/minigame.js", "./js/audio.js", "./js/shop.js", "./js/icons.js", "./js/duel.js", "./js/text.js", "./js/facts.js", "./js/anim.js",
+  "./js/art2.js", "./js/map.js", "./js/placeart.js", "./js/places.js", "./js/story.js", "./js/letters.js", "./js/minigame.js", "./js/audio.js", "./js/shop.js", "./js/icons.js", "./js/duel.js", "./js/text.js", "./js/facts.js", "./js/anim.js", "./js/paint.js",
+  "./img/e/dusunceli.jpg", "./img/e/endiseli.jpg", "./img/e/gururlu.jpg", "./img/e/mutlu.jpg", "./img/e/ofkeli.jpg", "./img/e/saskin.jpg", "./img/e/sogukkanli.jpg", "./img/e/supheli.jpg", "./img/e/uzgun.jpg", "./img/p/anne.jpg", "./img/p/baba.jpg", "./img/p/bostanci.jpg", "./img/p/ismihan.jpg", "./img/p/murad.jpg", "./img/p/sen.jpg", "./img/p/sokollu.jpg", "./img/s/acilis.jpg", "./img/s/bahce.jpg", "./img/s/binicilik.jpg", "./img/s/ders.jpg", "./img/s/dinlen.jpg", "./img/s/kutuphane.jpg", "./img/s/pencere.jpg", "./img/s/pencere_gece.jpg", "./img/s/sofra.jpg", "./img/s/talim.jpg",
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

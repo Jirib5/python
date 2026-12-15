@@ -9,6 +9,7 @@ import {
 } from "./sim.js";
 import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
+import { portrait, MOOD_FACE } from "./paint.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
@@ -45,6 +46,10 @@ const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""
 const p = (t, cls = "") => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`;
 const btn = (text, act, arg = "", o = {}) =>
   `<button type="button" class="b${o.s ? " s" : ""}${o.on ? " on" : ""}${o.main ? " main" : ""}" data-act="${act}" data-arg="${esc(arg)}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
+const relLine = (id, dim, name) => {
+  const v = S.w.rels[id][dim], n = v >= 80 ? 5 : v >= 60 ? 4 : v >= 40 ? 3 : v >= 20 ? 2 : 1;
+  return `<div class="rel"><span>${name}</span><i aria-hidden="true">${"◆".repeat(n)}<u>${"◇".repeat(5 - n)}</u></i><em>${esc(relWord(id, dim))}</em></div>`;
+};
 const row = inner => `<div class="row">${inner}</div>`;
 const moodName = m => (MOODS[m] || [m])[0];
 
@@ -163,7 +168,7 @@ const SCREENS = {
       if (!away) tags.push(availableNow(id) ? `<span class="tag on">Görüşmeye uygun</span>` : `<span class="tag off">Şu an uygun değil</span>`);
       if (!away && mood(id)) tags.push(`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
-      inner += p("Sevgi: " + relWord(id, "sevgi") + " · Güven: " + relWord(id, "guven"));
+      inner += `<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", "Sevgi")}${relLine(id, "guven", "Güven")}</div>`;
       if (id === "baba" && !away) inner += p("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin.", "small");
       const fs = factsAbout(id), total = FACTS.filter(f => f.about === id).length;
       if (fs.length) inner += `<div class="facts"><b>Bildiklerin</b><ul>${fs.map(f => `<li>${esc(f.short)} <em>${esc(srcName(f))}</em></li>`).join("")}</ul></div>`;
@@ -234,7 +239,7 @@ function renderTop() {
 
 export function drawWho() {
   const cv = $("who-pic");
-  if (cv && cv.offsetWidth) drawPortrait(cv, playerLook(), mod());
+  if (cv && cv.offsetWidth) portrait(cv, "sen", playerLook(), mod());
 }
 
 export function drawHero() {
@@ -288,7 +293,7 @@ export function render() {
       const html = SCREENS[R.tab]();
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
-        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => drawPortrait(cv, CHAR[cv.dataset.portrait].look, mod()));
+        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => portrait(cv, cv.dataset.portrait, CHAR[cv.dataset.portrait].look, mod(), cv.dataset.portrait === "anne" && isKnown("anne") ? MOOD_FACE[mood("anne")] : null));
         if (R.tab === "carsi") document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
       }
     }
