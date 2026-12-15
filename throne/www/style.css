@@ -1028,3 +1028,53 @@ body { font-variant-numeric: lining-nums; }
 .b.danger { color: #f0a090; }
 @media (max-width: 560px) { .rw-pasha { grid-template-columns: 1fr; } .rw-pacts { flex-direction: row; flex-wrap: wrap; } }
 #rw-court[hidden] { display: none; }
+
+/* ---------- devlet idaresi (0.12) */
+#modal.rwm .body { white-space: normal; }
+#modal.wide .box { width: min(980px, 100%); }
+.rw-niz { background: none; border: 0; cursor: pointer; padding: 2px 6px; border-radius: 8px; text-align: left; color: inherit; font: inherit; }
+.rw-niz:hover { background: rgba(255,255,255,.06); }
+.rw-niz.warn b { color: #e8b04a; } .rw-niz.crit b { color: #ff7a5a; animation: rwPulse 1.2s ease-in-out infinite; }
+@keyframes rwPulse { 50% { opacity: .45; } }
+.rw-fin h4 { font: 600 15px var(--serif); color: var(--gold); letter-spacing: .08em; text-transform: uppercase; margin: 18px 0 8px; }
+.rw-fin h4 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-family: var(--sans); font-weight: 400; font-size: 12px; margin-left: 6px; }
+.rw-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.rw-meter { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+.rw-meter .rw-bar { width: 100%; margin: 0; }
+.rw-meter b { text-align: right; color: var(--cream); }
+.rw-ft { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rw-ft td { padding: 3px 0; border-bottom: 1px solid rgba(232,194,122,.1); }
+.rw-ft td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rw-ft tr.bad td { color: #e8a080; } .rw-ft tr.sum td { font-weight: 700; color: var(--gold-hi); border-bottom: 0; }
+.rw-chart { width: 100%; height: 90px; display: block; background: rgba(0,0,0,.2); border-radius: 10px; }
+.rw-taxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.rw-tax { padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(232,194,122,.16); }
+.rw-taxh { display: flex; justify-content: space-between; align-items: baseline; }
+.rw-taxh b { font: 600 15px var(--serif); color: var(--cream); }
+.rw-taxv { font: 600 20px var(--serif); color: var(--gold-hi); }
+.rw-tax input[type=range] { width: 100%; accent-color: #e8c27a; margin: 6px 0; }
+.rw-taxs { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--beige); flex-wrap: wrap; }
+.rw-taxs .rw-bar { width: 60px; }
+.rw-tax small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+.rw-pols { display: grid; gap: 10px; }
+.rw-pol b { display: block; font: 600 14px var(--serif); color: var(--cream); margin-bottom: 4px; }
+.rw-pol div { display: flex; gap: 6px; flex-wrap: wrap; }
+.rw-pol small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.rw-chip.on { background: var(--gold-hi); color: var(--wine-dark, #2a0a10); }
+.rw-report { padding: 8px 10px; border-radius: 10px; background: rgba(157,179,122,.1); font-size: 13px; }
+.rw-imar { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(232,194,122,.15); }
+.rw-imar > b { font: 600 14px var(--serif); color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+.rw-blt { display: flex; flex-wrap: wrap; gap: 6px; }
+.rw-blt span { font-size: 12.5px; padding: 3px 8px; border-radius: 99px; background: rgba(232,194,122,.1); }
+.rw-bl { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 6px; }
+.rw-bb { display: flex; gap: 8px; align-items: flex-start; text-align: left; border: 0; cursor: pointer; padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,.05); color: var(--cream); font: 13px var(--sans); }
+.rw-bb:hover:not(:disabled) { background: rgba(232,194,122,.12); }
+.rw-bb:disabled { opacity: .45; cursor: default; }
+.rw-bb small { display: block; color: var(--muted); font-size: 11.5px; }
+.rw-bi { font-style: normal; font-size: 16px; }
+.rw-techs { display: grid; gap: 10px; }
+.rw-tech { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(232,194,122,.16); }
+.rw-tech b { font: 600 16px var(--serif); color: var(--cream); }
+.rw-tech small { display: block; color: var(--gold); font-size: 12.5px; }
+.rw-tech p { margin: 4px 0 0; font-size: 12.5px; color: var(--beige); }
+@media (max-width: 700px) { .rw-fgrid { grid-template-columns: 1fr; } .rw-tech { grid-template-columns: 1fr; } }

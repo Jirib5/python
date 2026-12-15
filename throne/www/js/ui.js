@@ -27,7 +27,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}">${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm");
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus();

@@ -161,6 +161,20 @@ export function refreshTerr(G, hi = null) {
 
 // Ülke adlarının yeri (toprakların ağırlık merkezi)
 let labelCache = null;
+// Yapı simgesi: kubbe, minare, çapa, top…
+function bldIcon(ctx, x, y, r, id) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(250,240,215,.92)"; ctx.strokeStyle = "#5a3a1a"; ctx.lineWidth = Math.max(0.8, r * 0.2);
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#5a3a1a"; ctx.strokeStyle = "#5a3a1a";
+  if (id === "cami" || id === "medrese" || id === "imaret") { ctx.beginPath(); ctx.arc(0, r * 0.25, r * 0.55, Math.PI, 0); ctx.fill(); ctx.fillRect(-r * 0.6, r * 0.25, r * 1.2, r * 0.35); if (id === "cami") ctx.fillRect(r * 0.55, -r * 0.7, r * 0.16, r * 1.3); if (id === "medrese") ctx.fillRect(-r * 0.7, -r * 0.5, r * 0.16, r * 1.1); }
+  else if (id === "tersane") { ctx.lineWidth = r * 0.22; ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.lineTo(0, r * 0.6); ctx.moveTo(-r * 0.4, -r * 0.35); ctx.lineTo(r * 0.4, -r * 0.35); ctx.moveTo(-r * 0.6, r * 0.15); ctx.quadraticCurveTo(0, r * 0.95, r * 0.6, r * 0.15); ctx.stroke(); }
+  else if (id === "tophane") { ctx.beginPath(); ctx.arc(-r * 0.3, r * 0.35, r * 0.3, 0, TAU); ctx.fill(); ctx.save(); ctx.rotate(-0.4); ctx.fillRect(-r * 0.3, -r * 0.2, r * 1.0, r * 0.36); ctx.restore(); }
+  else if (id === "kisla") { ctx.beginPath(); ctx.moveTo(-r * 0.6, r * 0.5); ctx.lineTo(0, -r * 0.6); ctx.lineTo(r * 0.6, r * 0.5); ctx.closePath(); ctx.fill(); }
+  else if (id === "kopru") { ctx.lineWidth = r * 0.25; ctx.beginPath(); ctx.arc(0, r * 0.5, r * 0.6, Math.PI, 0); ctx.stroke(); }
+  else { ctx.fillRect(-r * 0.6, -r * 0.2, r * 1.2, r * 0.75); ctx.beginPath(); ctx.moveTo(-r * 0.7, -r * 0.2); ctx.lineTo(0, -r * 0.7); ctx.lineTo(r * 0.7, -r * 0.2); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
 function labels(G) {
   if (labelCache) return labelCache;
   const L = [];
@@ -294,6 +308,9 @@ export function drawWorld(ctx, w, h, G, st) {
     const isCap = COUNTRIES[o] && COUNTRIES[o].cap === p;
     if (G.fort[p] >= 2 || isCap) fortIcon(ctx, pr.x, pr.y, 9 * S, col, isCap);
     else { ctx.fillStyle = "#f4ead0"; ctx.strokeStyle = dark(col, 0.5); ctx.lineWidth = 1.4 * S; ctx.beginPath(); ctx.arc(pr.x, pr.y, 3.2 * S, 0, TAU); ctx.fill(); ctx.stroke(); }
+    // padişahın imar ettiği yapılar: küçük simgeler
+    const bl = G.court && G.court.bld[p] && o === G.player ? Object.keys(G.court.bld[p]) : null;
+    if (bl && z > 0.7) bl.slice(0, 5).forEach((id, i) => bldIcon(ctx, pr.x - (bl.length - 1) * 5.5 * S + i * 11 * S, pr.y - 15 * S, 4.6 * S, id));
     if (showNames || isCap || (st.sel && st.sel.p === p)) {
       ctx.font = (isCap ? "700 " : "") + (isCap ? 12 : 10.5) * S + "px Georgia, serif"; ctx.textAlign = "center";
       ctx.lineWidth = 3 * S; ctx.strokeStyle = "rgba(250,240,215,.85)"; ctx.strokeText(pr.name, pr.x, pr.y + 15 * S);
