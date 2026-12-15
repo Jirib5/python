@@ -1,7 +1,7 @@
 // Faaliyet animasyonları: bir şey yaptığında gerçekten görürsün.
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
 import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
-import { paintingImg, coverImage } from "./paint.js";
+import { drawTalker, nameTag } from "./talker.js";
 import { drawFlat, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
 
 const TAU = Math.PI * 2;
@@ -213,29 +213,17 @@ function heart(ctx, x, y, s) {
   ctx.bezierCurveTo(x - s, y - s * 0.4, x - s * 0.4, y - s, x, y - s * 0.4);
   ctx.bezierCurveTo(x + s * 0.4, y - s, x + s, y - s * 0.4, x, y + s * 0.3); ctx.fill();
 }
-function framedFace(ctx, x, y, w, h, key, look, glow, label, fs) {
-  ctx.save();
-  if (glow > 0) { ctx.shadowColor = `rgba(232,194,122,${glow})`; ctx.shadowBlur = 28; }
-  ctx.fillStyle = "#2a0a10"; ctx.fillRect(x, y, w, h); ctx.shadowBlur = 0;
-  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  const im = key && paintingImg(key);
-  if (im) coverImage(ctx, im, x, y, w, h, key.startsWith("e/") ? 0.4 : 0.22);
-  else { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#4a1420"); g.addColorStop(1, "#1d0609"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); drawFigure(ctx, x + w / 2, y + h * 1.04, h * 0.5, look, true); }
-  ctx.restore();
-  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-  ctx.font = `600 ${fs}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign = "center"; ctx.fillStyle = "#F4E7CC";
-  ctx.fillText(label, x + w / 2, y + h + fs * 1.2);
-}
 function giving(ctx, w, h, m, t, look, ex = {}) {
   if (!ex.bg || ex.bg(ctx, w, h, m) === false) { ctx.fillStyle = "#3E0A17"; ctx.fillRect(0, 0, w, h); }
-  ctx.fillStyle = "rgba(18,4,7,.62)"; ctx.fillRect(0, 0, w, h);
-  const s = Math.min(w, h), fw = Math.min(w * 0.26, s * 0.42), fh = fw * 1.25, fy = h * 0.42 - fh / 2, fs = Math.max(13, s * 0.045);
-  const lx = w * 0.2 - fw / 2, rx = w * 0.8 - fw / 2;
+  ctx.fillStyle = "rgba(18,4,7,.35)"; ctx.fillRect(0, 0, w, h);
+  const s = Math.min(w, h), fs = Math.max(13, s * 0.045);
   const ease = v => v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v);
   const fly = ease((t - 0.5) / 1.4), opened = ease((t - 2.1) / 0.5), joy = ease((t - 2.3) / 0.6);
-  const face = ex.face ? (joy > 0.5 ? ex.faceAfter : ex.face) : null;
-  framedFace(ctx, lx, fy, fw, fh, "p/sen", look, 0, "Sen", fs);
-  framedFace(ctx, rx, fy, fw, fh, face ? "e/" + face : "p/" + ex.to, ex.look, joy * (ex.fav ? 0.9 : 0.4), ex.name || "", fs);
+  // sen solda hediyeyi uzatırsın; karşındaki sağda, hediye açılınca yüzü değişir
+  const ts = Math.min(h * 0.85, w * 0.42), fy = h - ts * 0.9;
+  drawTalker(ctx, w * 0.2, h + ts * 0.03, ts, "sen", { t, look, expr: "mutlu", gesture: t < 1.2 ? 1 : 1 - fly, seed: 1 });
+  drawTalker(ctx, w * 0.8, h + ts * 0.03, ts, ex.to, { t, dir: -1, expr: joy > 0.5 ? ex.faceAfter || "mutlu" : ex.face || "dusunceli", talk: joy > 0.4 && t < 3.4 ? 1 : 0, seed: 3 });
+  nameTag(ctx, w * 0.2, h - fs * 2.1, "Sen", fs); nameTag(ctx, w * 0.8, h - fs * 2.1, ex.name || "", fs);
   // kutu yay çizerek süzülür
   const bx = w * 0.2 + (w * 0.6) * fly, by = h * 0.62 - Math.sin(fly * Math.PI) * h * 0.28 + Math.sin(t * 5) * (1 - fly) * 2;
   const bs = s * 0.14;

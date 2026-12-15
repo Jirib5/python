@@ -11,7 +11,7 @@ import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM } from "./shop.js";
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
-import { portrait, MOOD_FACE, drawSpeaker, hasPortrait } from "./paint.js";
+import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { formatNarr, formatChoice, speak, stopSpeaking } from "./text.js";
 import { settings } from "./audio.js";
@@ -29,12 +29,14 @@ export function drawArt() {
 }
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
 const SPEAKERS = [[/Hoca/, "hoca"], [/Annen/, "anne"], [/Bahçıvan|Yusuf/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip/, "katip"], [/Ömer/, "omer"]];
+const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "dusunceli";
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 function speakerOn(cv, id) {
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || "";
-  drawSpeaker(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""));
+  const sc = R.scene;
+  drawSpeakerFlat(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t: performance.now() / 1000, talk: sc && sc.anim ? 1 : 0, expr: exprOf(id), seed: id.length });
 }
 // Animasyon sırasında sahneye dokunmak işi hızlandırır.
 export function hurryAction() {
@@ -60,7 +62,7 @@ export function makeScene(def) {
   sc.run = async a => {
     sc.busy = true;
     const who = a.who || (a.kind === "sosyal" ? speakerOf(a.title) : null);
-    sc.speaker = who && hasPortrait(who) ? who : null;
+    sc.speaker = who && hasTalker(who) ? who : null;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
@@ -89,7 +91,7 @@ export function giftChoice(sc, who, back) {
     sc.setText("Heybende şunlar var. Kime ne vereceksin?");
     const list = [];
     for (const p of who) for (const g of gifts) list.push({ text: g.name + " → " + CHAR[p].name, fn: async () => {
-      const fav = ITEM[g.id].fav.includes(p), face = p === "anne" ? MOOD_FACE[mood("anne")] || "dusunceli" : null;
+      const fav = ITEM[g.id].fav.includes(p), face = exprOf(p);
       sc.setText(`Heybenden ${lower(g.name)} çıkarıp uzatıyorsun…`);
       await sc.run({ title: "Hediye veriyorsun", minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
         extra: { to: p, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, face, faceAfter: fav ? "mutlu" : "gururlu", bg: sc.draw } });
@@ -270,7 +272,7 @@ function dinnerScene() {
   const portraits = () => {
     $("sc-hdr").innerHTML = `<div class="ports">` + present.map(id =>
       `<div class="port"><canvas data-p="${id}" aria-hidden="true"></canvas><div><div class="gold">${esc(CHAR[id].name)}</div><div class="small">Yüz ifadesi: ${esc(expression(mood(id)))}</div></div></div>`).join("") + `</div>`;
-    $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => portrait(cv, cv.dataset.p, CHAR[cv.dataset.p].look, mod(), cv.dataset.p === "anne" ? MOOD_FACE[mood("anne")] : null));
+    $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => talkerCanvas(cv, cv.dataset.p, { expr: exprOf(cv.dataset.p), t: 2 }));
   };
   sc.refreshPortraits = portraits;
   const motherGone = () => mod() >= C.MOTHER_LEAVES || mod() < C.DAYTIME_FROM;

@@ -21,6 +21,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.9.5 güncellemesi: konuşan kişiler canlı
+- Sahnelerde konuşurken yağlı boya portre yerine haritadaki gibi sade, canlı bir yarım boy çıkar: nefes alır, göz kırpar, konuşurken ağzı ve eli oynar, yüzü ruh hâline göre değişir (`js/talker.js`).
+- Hediye verirken de iki kişi böyle görünür; hediyeyi açınca yüz ifadesi değişir.
+- Görkemli yağlı boya portreler yalnızca karakterler sayfasında. Ali (bostancı çırağı, kırmızı külah) ve Hacı Ömer (Bursalı ipek tüccarı, beyaz sarık) portreleri döneme uygun yeniden yapıldı.
+
 ## 0.9.4 güncellemesi: haritadaki gibi sade, canlı mekânlar
 - Mekân sahneleri (bahçe, talim, avlu kapısı, pencereden kale, ok meydanı, ahır, oda, sofra, ders, kütüphane) artık yağlı boya tablo değil: haritadaki gibi düz renkli, sade çizimler (`js/flat.js`).
 - Arka planda hayat hep akar: bahçede gezinip konuşan cariyeler, çalışan bahçıvan, testi taşıyan Ali; talimde kılıç çalışanlar ve koşan asker; kapının ardında kervan, yolcular, dörtnala sipahi; su halkaları, kuşlar, kelebekler.
