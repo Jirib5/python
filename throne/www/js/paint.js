@@ -4,9 +4,6 @@ import { daylight, nightVeil, lampGlow, drawPortrait } from "./art.js";
 
 const SCENES = ["acilis"];   // mekânlar artık flat.js'te sade çiziliyor; tablo yalnızca açılışta
 const PORTRAITS = ["baba", "anne", "sen", "murad", "ismihan", "sokollu", "bostanci", "hoca", "ferhad", "kethuda", "abdi", "bali", "ali", "katip", "omer"];
-const FACES = ["mutlu", "ofkeli", "supheli", "uzgun", "saskin", "sogukkanli", "endiseli", "gururlu", "dusunceli"];
-// Annenin ruh hâli → yüz ifadesi tablosu
-export const MOOD_FACE = { neseli: "mutlu", endiseli: "endiseli", dalgin: "dusunceli", memnun: "gururlu", sert: "sogukkanli" };
 
 const IMG = {};
 const ready = [];
@@ -25,7 +22,6 @@ export function onPaintings(fn) { ready.push(fn); }
 export function preloadPaintings() {
   SCENES.forEach(k => load("s/" + k, "img/s/" + k + ".jpg"));
   PORTRAITS.forEach(k => load("p/" + k, "img/p/" + k + ".jpg"));
-  FACES.forEach(k => load("e/" + k, "img/e/" + k + ".jpg"));
 }
 export const hasPortrait = id => PORTRAITS.includes(id);
 

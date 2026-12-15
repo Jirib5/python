@@ -237,7 +237,7 @@ function frame(now) {
   last = now;
   step(dt);
   if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
-  else if (R.scene && !R.hold && !R.scene.anim && R.scene.life && now - artT > 50) { artT = now; drawArt(); }   // arka planda akan hayat
+  else if (R.scene && !R.hold && !R.scene.anim && (R.scene.life || R.scene.speaker) && now - artT > 50) { artT = now; drawArt(); }   // arka planda akan hayat
   sleepFrame(now);
   if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
   if (now - ambT > 1000) { ambT = now; updateAmbient(); }
