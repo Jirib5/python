@@ -20,10 +20,10 @@ const REPLIES = {
   },
 };
 
-export function writeLetter(to, tone) {
-  const delay = 3 + Math.floor(Math.random() * 3);
+export function writeLetter(to, tone, fast = false) {
+  const delay = fast ? 1 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 3);
   S.w.letters.out.push({ to, tone, day: dayIndex(), due: dayIndex() + delay, answered: false, after: !!S.w.counters.taht });
-  journal((to === "murad" ? "Ağabeyin Murad'a" : "Ablan İsmihan'a") + " bir mektup yazdın (" + TONES[tone].toLocaleLowerCase("tr") + "). Ulakla gönderildi.", "aile", ["mektup"]);
+  journal((to === "murad" ? "Ağabeyin Murad'a" : "Ablan İsmihan'a") + " bir mektup yazdın (" + TONES[tone].toLocaleLowerCase("tr") + "). " + (fast ? "Atlı ulakla, menzil menzil gönderildi." : "Ulakla gönderildi."), "aile", ["mektup"]);
   changeRel(to, "sevgi", 1);
 }
 

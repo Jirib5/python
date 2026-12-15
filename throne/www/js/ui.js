@@ -12,6 +12,8 @@ import { drawPlace } from "./placeart.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
+import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique } from "./shop.js";
+import { drawItem } from "./icons.js";
 
 // ============================================================ modal ve bildirim
 let modalActs = [];
@@ -50,8 +52,44 @@ function stateGrid() {
   return `<div class="state">${cell("Zihin", fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell("Beden", fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell("Sağlık", healthWord(), healthTier())}</div>`;
 }
 
+function heybe() {
+  const foods = ITEMS.filter(i => i.use && has(i.id));
+  const extra = ITEMS.filter(i => !i.use && (i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id));
+  let inner = p("Akçen: " + akce(), "gold");
+  if (foods.length) inner += row(foods.map(i => btn(i.name + " (" + count(i.id) + ")", "use", i.id, { s: 1 })).join(""));
+  if (extra.length) inner += p("Heybende: " + extra.map(i => i.name + (count(i.id) > 1 ? " ×" + count(i.id) : "")).join(", "), "small");
+  if (!foods.length && !extra.length) inner += p("Heyben boş. Saray tüccarı Hacı Ömer'den şerbet, hediye ve daha fazlasını alabilirsin.", "muted");
+  inner += row(btn("Çarşıya git", "tab", "carsi", { s: 1 }));
+  return card("Heybe", inner);
+}
+
 // ============================================================ ekranlar
 const SCREENS = {
+  carsi() {
+    const cat = R.shopCat || "kiyafet";
+    const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
+    const cards = ITEMS.filter(i => i.cat === cat && i.price > 0 || (i.cat === cat && i.kind === "outfit")).map(it => {
+      const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
+      const owned = it.price === 0 || n > 0;
+      const reason = buyBlock(it);
+      let acts = "";
+      if (it.kind === "outfit" || it.kind === "plume") {
+        if (owned) acts += btn(worn ? (it.kind === "plume" ? "Çıkar" : "Giyiliyor") : "Giy", "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" });
+        else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+      } else if (unique(it)) {
+        acts += owned ? `<span class="tag on">Sende var</span>` : btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+      } else {
+        acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+        if (it.use && n) acts += btn("Kullan", "use", it.id, { s: 1 });
+      }
+      const status = !unique(it) && n ? `<span class="tag">Sende: ${n}</span>` : "";
+      return `<div class="card item${owned && unique(it) ? " owned" : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${it.price ? `<div class="price"><i></i>${it.price} akçe</div>` : `<div class="price">Senin</div>`}${status}</div></div>`
+        + p(it.info, "muted") + row(acts) + `</div>`;
+    }).join("");
+    return `<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer sandıklarını açmış. Aldıkların hemen odana getirilir. Akçe her sabah harçlık olarak gelir; hedefler, talim ve kitaplar da ödül getirir.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+      + `<div class="chips shopcats">${chips}</div><div class="grid">${cards}</div>`;
+  },
+
   bugun() {
     const pl = S.p;
     const dReason = dinnerJoinReason();
@@ -71,6 +109,7 @@ const SCREENS = {
       + card("Bedenin", stateGrid()
         + p("Zihinsel işlerde verimin " + lower(effWord(efficiency("zihinsel"))) + ", bedensel işlerde " + lower(effWord(efficiency("bedensel"))) + ".", "muted")
         + row(btn("Ayrıntılar", "body", "", { s: 1 })), "wide")
+      + heybe()
       + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "go", "anne", { main: 1 }))))
       + card("Kısa dinlenme", p("Bugün kalan gündüz dinlenme hakkın: " + restRemaining() + " dakika.", "muted")
         + row(restBtns) + (restReason ? p(restReason, "warn") : ""))
@@ -115,6 +154,7 @@ const SCREENS = {
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
       inner += p("Sevgi: " + relWord(id, "sevgi") + " · Güven: " + relWord(id, "guven"));
       if (id === "baba" && !away) inner += p("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin.", "small");
+      if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin.", "small");
       if (c.away && (id === "murad" || id === "ismihan")) inner += p("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin.", "small");
       else if (c.away) inner += p("Kütahya'da değil.", "small");
       return card(c.name, inner);
@@ -170,13 +210,15 @@ function renderTop() {
   pb.setAttribute("aria-pressed", R.paused);
   const st = `<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
+  const ak = String(akce());
+  if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; $("who-sub").textContent = S.p.age + " yaşında · Kütahya"; drawWho(); }
 }
 
 export function drawWho() {
   const cv = $("who-pic");
-  if (cv && cv.offsetWidth) drawPortrait(cv, PLAYER_LOOK, mod());
+  if (cv && cv.offsetWidth) drawPortrait(cv, playerLook(), mod());
 }
 
 export function drawHero() {
@@ -231,6 +273,7 @@ export function render() {
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
         if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => drawPortrait(cv, CHAR[cv.dataset.portrait].look, mod()));
+        if (R.tab === "carsi") document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
       }
     }
   }

@@ -14,7 +14,7 @@ export function drawPlace(ctx, w, h, m, id) {
     case "ders": return drawClassroom(ctx, w, h, m, { hoca: here("hoca", "ders") ? CHAR.hoca.look : null });
     case "kutuphane": return drawLibrary(ctx, w, h, m);
     case "talim": return drawTraining(ctx, w, h, m, { ferhad: here("ferhad", "talim") ? CHAR.ferhad.look : null });
-    case "ahir": return drawStable(ctx, w, h, m, {});
+    case "ahir": return drawStable(ctx, w, h, m, { saddled: S && S.w.inv && S.w.inv.eyer > 0 });
     case "hamam": return drawBath(ctx, w, h, m, performance.now() / 1000);
     case "avlu": return drawCourtyard(ctx, w, h, m, { open: m >= 360 && m < 1260 });
     case "baba": return drawSelamlik(ctx, w, h, m, { empty: fatherAway() });

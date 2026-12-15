@@ -3,7 +3,7 @@ import { R } from "./state.js";
 import { paint, shade } from "./art.js";
 import { drawTraining, target } from "./art2.js";
 
-export function archery(cv, { skill = 10, m = 720, arrows = 5, onShot } = {}) {
+export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1, onShot } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const shots = [];
@@ -36,7 +36,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, onShot } = {}) {
           if (k >= 1) { shots.push(flying); onShot && onShot(flying); flying = null; if (shots.length >= arrows) finish(); }
         } else if (!done) {
           const [ax, ay] = aim(now);
-          const x = tx + (ax + wind * 0.25) * r, y = ty + ay * r;
+          const x = tx + (ax + wind * 0.25 * windMul) * r, y = ty + ay * r;
           ctx.strokeStyle = "#ecd08c"; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(x, y, r * 0.12, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(x - r * 0.2, y); ctx.lineTo(x + r * 0.2, y); ctx.moveTo(x, y - r * 0.2); ctx.lineTo(x, y + r * 0.2); ctx.stroke();
@@ -53,7 +53,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, onShot } = {}) {
     function shoot() {
       if (flying || done) return;
       const [ax, ay] = aim(performance.now());
-      const x = ax + wind * 0.25 + (Math.random() - 0.5) * 0.06, y = ay + (Math.random() - 0.5) * 0.06;
+      const x = ax + wind * 0.25 * windMul + (Math.random() - 0.5) * 0.06, y = ay + (Math.random() - 0.5) * 0.06;
       const d = Math.hypot(x, y);
       flying = { x, y, score: ringScore(d), at: performance.now() };
       wind = Math.max(-1, Math.min(1, wind + (Math.random() - 0.5) * 0.6));

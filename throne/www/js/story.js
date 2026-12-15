@@ -2,6 +2,7 @@
 import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { BOOKS } from "./config.js";
+import { earn } from "./shop.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -17,6 +18,7 @@ export const CHAPTERS = {
       { id: "ders", text: "Hoca Sinan Efendi'yle bir ders yap", done: () => counter("ders_toplam") > 0 },
       { id: "talim", text: "Talim meydanında ok at", done: () => S.w.best.archery > 0 },
       { id: "sofra", text: "Akşam sofrasına katıl", done: () => counter("sofra_toplam") > 0 },
+      { id: "carsi", text: "Saray tüccarı Hacı Ömer'den bir şey satın al (Çarşı sekmesi)", done: () => counter("alisveris") > 0 },
     ],
   },
   2: {
@@ -36,6 +38,7 @@ export const CHAPTERS = {
       { id: "anne_dinle", text: "Annenin dairesine git, onu dinle", done: () => counter("anne_haber") > 0 },
       { id: "hoca_sor", text: "Hocana bu yeni düzeni sor", done: () => counter("hoca_haber") > 0 },
       { id: "mektup3", text: "Murad'a ya da İsmihan'a mektup yaz", done: () => sentTo("murad", c().taht_gun || 0) || sentTo("ismihan", c().taht_gun || 0) },
+      { id: "hediye", text: "Annene bir hediye ver", done: () => counter("hediye_anne") > 0 },
       { id: "ok35", text: "Talimde 35 puan ya da üstü ok at", done: () => S.w.best.archery >= 35, progress: () => "En iyi: " + S.w.best.archery },
     ],
   },
@@ -50,8 +53,9 @@ export function checkGoals() {
     const key = S.w.chapter + ":" + g.id;
     if (!S.w.goalsDone.includes(key) && g.done()) {
       S.w.goalsDone.push(key);
-      hooks.toast("Hedef tamamlandı: " + g.text.split(":")[0]);
+      hooks.toast("Hedef tamamlandı: " + g.text.split(/[:(]/)[0].trim());
       hooks.sound("chime");
+      earn(15, "Hedef ödülü:");
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal("Bölümün bütün hedeflerini tamamladın: " + ch.title + ".", "olay");

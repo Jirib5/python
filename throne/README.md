@@ -9,6 +9,14 @@
 - Mekânlar ve sahneleri: odan (mektup, pencere, dinlenme, uyku), annenin dairesi (sohbet; 19:00–19:30 arası sofra), hamam, ders odası (Arapça ve Kur'an, Tarih, Şiir ve hat; cuma ders yok), kütüphane (beş kitap, saatle ilerleme), talim meydanı (ok atma mini oyunu, Ferhad Ağa ile kılıç talimi, koşu), ahır (atın Kırat, bağ), avlu ve kapı, selamlık.
 - **Hikâye ve hedefler**: Bölüm 1 "Kütahya'da bir güz", Bölüm 2 "Sessiz saray" (babanın nereye gittiğini dört ipucundan ikisiyle çöz), Bölüm 3 "Yeni padişahın oğlu" (5. günde gelen haber). Hedefler Bugün sekmesinde.
 - **Mektuplar**: Murad'a ya da İsmihan'a üç ayrı tonda yaz; cevap 3–5 gün sonra sabah 09:00'da gelir, Günlük sekmesinde okunur.
+- **Akçe ve Çarşı**: Oyun içi para akçedir. Her sabah 07:00'de harçlık gelir (3. bölümde iki katı); hedefler (+15), kitap bitirmek (+10) ve talimde yüksek puan (Ferhad Ağa'dan 10–20) ödül verir. Çarşı sekmesinde saray tüccarı Hacı Ömer şunları satar:
+  - Kıyafet: kaftanlar ve sorguç; giyilince portrede görünür.
+  - Hediyeler: anneye, hocaya, Ferhad Ağa'ya, Yusuf Usta'ya verilir; ilişkiyi güçlendirir.
+  - Kitaplar: kütüphaneye eklenir.
+  - Talim ve at: yay, oklar, eyer, yulaf.
+  - Yiyecek ve şifa: şerbet, helva, macun.
+  - Hizmetler: atlı ulak.
+  Hamamda tellak 5 akçe ister. Akçe şimdilik yalnızca oyunun içinde kazanılır.
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
@@ -38,6 +46,8 @@ www/
     story.js        bölümler, hedefler, büyük olaylar
     letters.js      mektuplaşma
     audio.js        sesler ve ayarlar
+    shop.js         akçe, ürünler, heybe, hediyeler, harçlık
+    icons.js        çarşı ürünlerinin resimleri
     main.js         olaylar, başlık ekranı, oyun döngüsü
 ```
 
