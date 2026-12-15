@@ -1,0 +1,200 @@
+// Ekranlar, üst çubuk, modal ve bildirimler.
+import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS } from "./config.js";
+import { S, R, mod, dayIndex, dayPart } from "./state.js";
+import { $, esc, lower, fmtTime, fmtDate, weekday } from "./util.js";
+import {
+  fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
+  restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, gardenBlock,
+  availableNow, activityNow, relWord, isKnown, mood,
+} from "./sim.js";
+import { paint, drawRoom, drawPortrait } from "./art.js";
+
+// ============================================================ modal ve bildirim
+let modalActs = [];
+export const getModalActs = () => modalActs;
+export function modal(title, body, acts, extraHtml = "") {
+  modalActs = acts && acts.length ? acts : [{ text: "Tamam" }];
+  $("m-title").textContent = title;
+  $("m-body").textContent = body || "";
+  $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
+    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}">${esc(a.text)}</button>`).join("");
+  $("modal").hidden = false;
+  const focus = $("m-acts").querySelector("input, button");
+  if (focus) focus.focus();
+}
+export const closeModal = () => { $("modal").hidden = true; };
+
+export function toast(text) {
+  const host = $("toasts"), el = document.createElement("div");
+  el.className = "toast"; el.textContent = text; host.appendChild(el);
+  while (host.children.length > 3) host.firstChild.remove();
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 650); }, 4200);
+}
+
+// ============================================================ küçük parçalar
+const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""}"><h3>${esc(title)}</h3>${inner}</div>`;
+const p = (t, cls = "") => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`;
+const btn = (text, act, arg = "", o = {}) =>
+  `<button type="button" class="b${o.s ? " s" : ""}${o.on ? " on" : ""}${o.main ? " main" : ""}" data-act="${act}" data-arg="${esc(arg)}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
+const row = inner => `<div class="row">${inner}</div>`;
+const moodName = m => (MOODS[m] || [m])[0];
+
+function stateGrid() {
+  const pl = S.p;
+  const cell = (label, word, tier) => `<div class="t${tier}"><span>${label}</span><b>${esc(word)}</b></div>`;
+  return `<div class="state">${cell("Zihin", fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell("Beden", fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell("Sağlık", healthWord(), healthTier())}</div>`;
+}
+
+// ============================================================ ekranlar
+const SCREENS = {
+  bugun() {
+    const pl = S.p;
+    const dReason = dinnerJoinReason();
+    let restReason = "", restBtns = "";
+    for (const m of C.REST_OPTIONS) {
+      const r = restBlock(m);
+      if (r && !restReason) restReason = r;
+      restBtns += btn(m + " dk", "rest", m, { disabled: !!r });
+    }
+    const sReason = sleepBlock();
+    return card("Bedenin", stateGrid()
+        + p("Zihinsel işlerde verimin " + lower(effWord(efficiency("zihinsel"))) + ", bedensel işlerde " + lower(effWord(efficiency("bedensel"))) + ".", "muted")
+        + row(btn("Ayrıntılar", "body", "", { s: 1 })))
+      + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "scene", "yemek", { main: 1 }))))
+      + card("Kısa dinlenme", p("Bugün kalan gündüz dinlenme hakkın: " + restRemaining() + " dakika.", "muted")
+        + row(restBtns) + (restReason ? p(restReason, "warn") : ""))
+      + card("Uyku", p("Gece uykusu gündüz dinlenmesinden ayrıdır. 20:00'den sonra yatağa gidebilirsin.", "muted")
+        + row(btn("Yatağa git", "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "warn") : ""))
+      + card("Kayıt", p("Oyun her 30 oyun dakikasında ve sayfadan çıkarken bu cihaza kendini kaydeder.", "muted")
+        + row(btn("Şimdi kaydet", "save", "", { s: 1 }) + btn("Yeni oyun", "newgame", "", { s: 1 }))
+        + p("Saat hızı (deneme için; oyunun normal hızı ×1):", "small")
+        + row([1, 5, 20].map(s => btn("×" + s, "speed", s, { s: 1, on: S.speed === s })).join("")));
+  },
+
+  faaliyet() {
+    const g = gardenBlock(), d = dinnerJoinReason();
+    return `<h1>Faaliyetler</h1><p class="sub">Her iş zaman alır; saat sen ne yaparsan yap akmaya devam eder.</p><div class="grid">`
+      + card("Saray bahçesi", p("Servilerin, lale tarhlarının ve şadırvanın arasında yürü; bahçıvanla konuş, çevreni gözle.", "muted")
+        + row(btn("Bahçeye çık", "scene", "bahce", { disabled: !!g, main: !g })) + (g ? p(g, "warn") : ""))
+      + card("Akşam sofrası", p("Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban bazı akşamlar sofraya katılır.", "muted")
+        + row(btn("Sofraya git", "scene", "yemek", { disabled: !!d })) + (d ? p(d, "warn") : ""))
+      + card("Sonraki sürümlerde", p("Hocanla dersler, kütüphane, ok ve kılıç talimi, ahır, hamam ve babanın huzuruna çıkmak henüz bu sürümde yok.", "small"))
+      + `</div>`;
+  },
+
+  aile() {
+    const person = id => {
+      const c = CHAR[id];
+      let role = c.role + " · " + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
+      let inner = `<div class="person"><canvas data-portrait="${id}" aria-hidden="true"></canvas><div>`
+        + p(role, "muted")
+        + p(c.away ? c.away + "." : "Bu saatte: " + lower(activityNow(id)) + ".");
+      const tags = [];
+      if (!c.away) tags.push(availableNow(id) ? `<span class="tag on">Görüşmeye uygun</span>` : `<span class="tag off">Şu an uygun değil</span>`);
+      if (!c.away && mood(id)) tags.push(`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
+      inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
+      inner += p("Sevgi: " + relWord(id, "sevgi") + " · Güven: " + relWord(id, "guven"));
+      if (id === "baba") inner += p("Babanın huzuruna çıkmak için izin istemen gerekir. Bu sürümde henüz yok.", "small");
+      if (id === "murad") inner += p("Ağabeyin sekiz yıldır sancakta. Mektupları ara sıra gelir.", "small");
+      return card(c.name, inner);
+    };
+    const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
+    return `<h1>Aile ve tanıdıklar</h1><p class="sub">Duygularını yalnızca davranışlarından okuyabilirsin.</p>`
+      + `<div class="grid">${FAMILY.map(person).join("")}</div>`
+      + (others.length ? `<h2 class="sec">Tanıdıkların</h2><div class="grid">${others.map(person).join("")}</div>` : "");
+  },
+
+  gunluk() {
+    const days = [...new Set(S.j.map(e => e.day))].sort((a, b) => b - a);
+    let out = `<h1>Günlük</h1><p class="sub">Duyduğun bilgiler doğrulanmış sayılmaz; ayrı işaretlenir.</p>`;
+    if (!days.length) return out + p("Henüz bir şey yazılmadı.", "muted");
+    out += `<div class="grid">`;
+    for (const d of days) {
+      const list = S.j.filter(e => e.day === d).reverse().map(e =>
+        `<div class="entry kind-${esc(e.kind)}"><div class="meta">${fmtTime(e.t)} · <span class="k">${esc(KIND_NAMES[e.kind] || e.kind)}</span></div><div>${esc(e.text)}</div></div>`).join("");
+      out += card(fmtDate(d) + ", " + weekday(d), list);
+    }
+    return out + `</div>`;
+  },
+
+  ozellik() {
+    return `<h1>Özellikler</h1><p class="sub">Şehzade ${esc(S.p.name)}, ${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir.</p><div class="grid">`
+      + TRAITS.map(t => {
+        const v = S.p.traits[t.id], open = R.openTraits.has(t.id);
+        return `<div class="card"><div class="trait"><span>${esc(t.name)}</span><span class="v">${Math.floor(v)}</span>`
+          + `<button type="button" class="b s q" data-act="info" data-arg="${t.id}" aria-expanded="${open}" aria-label="${esc(t.name)} hakkında">?</button></div>`
+          + `<div class="pip"><i style="width:${Math.min(100, v).toFixed(1)}%"></i></div>`
+          + (open ? p(t.info, "muted") : "") + `</div>`;
+      }).join("") + `</div>`;
+  },
+};
+
+// ============================================================ çizim
+function renderTop() {
+  $("clock").textContent = fmtTime(mod());
+  $("part").textContent = dayPart().name;
+  $("paused").hidden = !R.paused;
+  $("date").textContent = fmtDate(dayIndex()) + ", " + weekday(dayIndex());
+  let place = LOCATIONS[S.p.loc];
+  if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];
+  $("place").textContent = place;
+  const pb = $("pause");
+  pb.querySelector("span").textContent = R.paused ? "Devam et" : "Duraklat";
+  pb.setAttribute("aria-pressed", R.paused);
+  const st = `<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
+  if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
+}
+
+export function drawHero() {
+  if (R.scene || R.tab !== "bugun") return;
+  paint($("hero"), (ctx, w, h) => drawRoom(ctx, w, h, mod(), { asleep: S.p.state === "uyuyor" }));
+}
+
+function heroCaption() {
+  const pl = S.p;
+  const lines = {
+    uyanik: dayPart().name + ", odandasın.",
+    faaliyette: "Bir işle meşgulsün.",
+    dinleniyor: "Sedire uzanmış dinleniyorsun.",
+    uyuyor: "Uyuyorsun.",
+  };
+  return esc(lines[pl.state]) + `<small>Kütahya Sarayı · Şehzade ${esc(pl.name)}</small>`;
+}
+
+export function render() {
+  if (!S) return;
+  renderTop();
+  if (!R.scene) {
+    if (R.tab === "bugun") {
+      const html = SCREENS.bugun();
+      if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; }
+      const cap = heroCaption();
+      if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
+      drawHero();
+    } else {
+      const html = SCREENS[R.tab]();
+      if (R.html[R.tab] !== html) {
+        $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
+        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => drawPortrait(cv, CHAR[cv.dataset.portrait].look, mod()));
+      }
+    }
+  }
+  const st = S.p.state, ov = $("busyov");
+  const show = st === "dinleniyor" || st === "uyuyor";
+  ov.hidden = !show;
+  if (show) {
+    $("bo-title").textContent = st === "uyuyor" ? "Uyuyorsun" : "Dinleniyorsun";
+    $("bo-time").textContent = fmtTime(mod());
+    $("bo-wake").hidden = st !== "uyuyor";
+  }
+}
+
+export function showTab(id) {
+  if (R.scene || !SCREENS[id]) return;
+  R.tab = id;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + id);
+  R.html[id] = null;
+  render();
+  $("s-" + id).scrollTop = 0;
+}

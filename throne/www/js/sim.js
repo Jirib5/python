@@ -1,0 +1,234 @@
+// Zamanın akışı, beden, dünya kuralları.
+import { C, CHAR, CHARS } from "./config.js";
+import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
+import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
+
+// ============================================================ zaman
+// spend: oyun saatini hızlıca ileri sarar, bitince söz (Promise) çözülür.
+export function spend(minutes, rate) {
+  if (minutes <= 0) return Promise.resolve();
+  if (R.spend) finishSpend();
+  return new Promise(resolve => {
+    R.spend = { target: S.t + minutes, rate: rate || Math.max(minutes / C.SPEND_REAL_SEC, C.MIN_SPEND_RATE), resolve };
+    R.accum = 0;
+  });
+}
+export function finishSpend() { const sp = R.spend; R.spend = null; R.accum = 0; if (sp) sp.resolve(); }
+
+export function step(dt) {
+  if (!R.running || R.paused || !S) return;
+  let rate = S.speed / C.REAL_SEC_PER_MIN;
+  if (R.spend) rate = Math.max(rate, R.spend.rate);
+  R.accum += dt * rate;
+  let moved = false, guard = 0;
+  while (R.accum >= 1 && guard++ < 2000) {
+    R.accum -= 1; advanceMinute(); moved = true;
+    if (R.spend && S.t >= R.spend.target) { finishSpend(); break; }
+  }
+  if (moved) hooks.render();
+}
+
+function advanceMinute() {
+  const oldDay = dayIndex();
+  S.t += 1;
+  playerMinute();
+  worldMinute();
+  if (dayIndex() !== oldDay) { S.p.restUsed = 0; startDay(); }
+  hooks.sceneMinute();
+  if (S.t - R.lastSaveT >= C.AUTOSAVE_MIN && Date.now() - R.lastSaveReal >= C.AUTOSAVE_REAL_MS) save();
+}
+
+// ============================================================ beden
+export function addFatigue(m, ph) {
+  S.p.mental = clamp(S.p.mental + m, 0, 100);
+  S.p.physical = clamp(S.p.physical + ph, 0, 100);
+}
+
+function playerMinute() {
+  const p = S.p, w = p.warned;
+  if (p.state === "uyuyor") {
+    addFatigue(-C.SLEEP_RECOVERY, -C.SLEEP_RECOVERY);
+    p.awake = Math.max(0, p.awake - C.SLEEP_DEBT_PAYBACK);
+    p.health = Math.min(100, p.health + C.SLEEP_HEALTH);
+    w.long = false; w.veryLong = false;
+    return;
+  }
+  if (p.state === "dinleniyor") {
+    addFatigue(-C.REST_RECOVERY, -C.REST_RECOVERY);
+    p.awake += 1;
+    return;
+  }
+  p.awake += 1;
+  const extra = p.awake > C.LONG_AWAKE ? C.EXTRA_FATIGUE : 0;
+  addFatigue(C.AWAKE_MENTAL + extra, C.AWAKE_PHYSICAL + extra);
+  if (p.awake > C.VERY_LONG_AWAKE) p.health = Math.max(0, p.health - C.HEALTH_LOSS);
+  if (p.mental >= 95 && p.physical >= 95) p.health = Math.max(0, p.health - C.EXHAUSTION_LOSS);
+
+  if (p.awake > C.LONG_AWAKE && !w.long) { w.long = true; hooks.toast("Uzun süredir uyanıksın. Yorgunluk artık daha hızlı birikiyor."); }
+  if (p.awake > C.VERY_LONG_AWAKE && !w.veryLong) { w.veryLong = true; hooks.toast("Bir gündür uyumadın. Uykusuzluk sağlığını yavaşça etkilemeye başladı."); }
+  if (p.health < 40 && !w.health) { w.health = true; hooks.toast("Kendini halsiz hissediyorsun. İyi bir uyku iyi gelebilir."); }
+  else if (p.health >= 50) w.health = false;
+  if (mod() === C.LATE_NIGHT && p.state === "uyanik") hooks.toast("Gece ilerledi. İstersen Bugün sekmesinden yatağa gidebilirsin.");
+}
+
+export const fatigueWord = v => v < 25 ? "Dinç" : v < 50 ? "Hafif yorgun" : v < 75 ? "Yorgun" : "Bitkin";
+export const fatigueTier = v => v < 25 ? 1 : v < 50 ? 2 : v < 75 ? 3 : 4;
+export const healthWord = () => { const h = S.p.health; return h >= 80 ? "Sağlıklı" : h >= 60 ? "İyi" : h >= 40 ? "Halsiz" : "Hasta"; };
+export const healthTier = () => { const h = S.p.health; return h >= 80 ? 1 : h >= 60 ? 2 : h >= 40 ? 3 : 4; };
+
+export function efficiency(kind) {
+  const f = kind === "bedensel" ? S.p.physical : S.p.mental;
+  let e = 1;
+  if (f > 40) e -= Math.min((f - 40) / 120, 0.5);
+  e *= 0.6 + 0.4 * (S.p.health / 100);
+  if (S.p.awake > C.LONG_AWAKE) e *= 0.85;
+  return clamp(e, 0.3, 1);
+}
+export const effWord = v => v >= 0.9 ? "Yüksek" : v >= 0.75 ? "İyi" : v >= 0.55 ? "Düşük" : "Çok düşük";
+
+export function growTrait(id, amount) {
+  if (!(id in S.p.traits) || amount <= 0) return 0;
+  const before = S.p.traits[id];
+  S.p.traits[id] = Math.min(100, before + amount);
+  return S.p.traits[id] - before;
+}
+
+export const setState = st => { S.p.state = st; hooks.render(); };
+export const setLoc = l => { S.p.loc = l; };
+
+// ---------- gündüz dinlenmesi (günde en çok 30 dk)
+export const restRemaining = () => Math.max(0, C.DAY_REST_LIMIT - S.p.restUsed);
+export function restBlock(minutes) {
+  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
+  if (!isBetween(C.DAYTIME_FROM, C.DAYTIME_UNTIL)) return "Gündüz dinlenmesi 05:00 ile 21:00 arasında yapılır. Gece için yatağa gidebilirsin.";
+  if (restRemaining() <= 0) return "Bugünkü 30 dakikalık gündüz dinlenme hakkını kullandın.";
+  if (minutes > restRemaining()) return "Bugün yalnızca " + restRemaining() + " dakika daha dinlenebilirsin.";
+  return "";
+}
+export async function rest(minutes) {
+  if (restBlock(minutes)) return;
+  S.p.restUsed += minutes;
+  setState("dinleniyor");
+  await spend(minutes);
+  setState("uyanik");
+  journal(minutes + " dakika dinlendin.", "beden");
+  hooks.render();
+}
+
+// ---------- gece uykusu
+export function sleepBlock() {
+  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
+  if (!isBetween(C.BED_FROM, C.BED_UNTIL)) return "Yatağa 20:00'den sonra gidebilirsin. Gündüz için kısa dinlenme var.";
+  return "";
+}
+export function sleepOptions() {
+  const o = [], until = minutesUntil(C.WAKE);
+  if (until >= 30 && until <= 720) o.push({ text: "Sabaha kadar uyu (06:00, " + fmtDur(until) + ")", minutes: until });
+  for (const h of [8, 6, 4]) o.push({ text: h + " saat uyu", minutes: h * 60 });
+  return o;
+}
+export async function sleep(minutes) {
+  if (sleepBlock()) return;
+  setLoc("oda");
+  const bedAt = S.t;
+  setState("uyuyor");
+  await spend(minutes, C.SLEEP_RATE);
+  const slept = S.t - bedAt;
+  setState("uyanik");
+  let text = "Yatış " + fmtTime(bedAt) + ", kalkış " + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
+  if (slept < 360) text += " Kısa bir uykuydu; tam dinlenemedin.";
+  journal(text, "beden");
+  hooks.render();
+}
+// Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
+export function wakeEarly() { if (S.p.state === "uyuyor") finishSpend(); }
+
+// ============================================================ dünya
+export function startDay() {
+  S.w.flags = {};
+  S.w.dinner = "bekliyor";
+  S.w.fatherAtDinner = Math.random() < 0.5;
+  CHARS.forEach(c => S.w.moods[c.id] = pick(c.moods));
+}
+
+function worldMinute() {
+  const m = mod(), w = S.w;
+  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") hooks.toast("Akşam sofrası 19:00'da annenin dairesinde kurulacak.");
+  else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(w.fatherAtDinner ? "Sofra kuruldu. Annen ve baban seni bekliyor." : "Sofra kuruldu. Annen seni bekliyor.");
+  else if (m === C.DINNER_JOIN_UNTIL && w.dinner === "bekliyor") {
+    w.dinner = "kacirildi";
+    changeRel("anne", "sevgi", -1);
+    if (w.fatherAtDinner) changeRel("baba", "saygi", -1);
+    journal("Akşam sofrasına gitmedin. Annen yerini boş görünce sessiz kaldı.", "aile");
+    hooks.toast("Akşam sofrasını kaçırdın.");
+  }
+}
+
+export const changeRel = (id, dim, amt) => { const r = S.w.rels[id]; if (r) r[dim] = clamp((r[dim] || 0) + amt, 0, 100); };
+export const relWord = (id, dim) => {
+  const v = S.w.rels[id][dim];
+  return v >= 80 ? "Çok güçlü" : v >= 60 ? "Sıcak" : v >= 40 ? "Ilımlı" : v >= 20 ? "Mesafeli" : "Soğuk";
+};
+export const mood = id => S.w.moods[id] || "";
+export const isKnown = id => !!S.w.known[id];
+export function meet(id) {
+  if (isKnown(id)) return;
+  S.w.known[id] = true;
+  const c = CHAR[id];
+  journal(c.name + " ile tanıştın (" + lower(c.role) + ").", "olay");
+}
+const block = id => CHAR[id].sch.find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", "Bilinmiyor", 0];
+export const availableNow = id => !!block(id)[4];
+export const activityNow = id => {
+  if (id === "baba" && mod() >= C.DINNER_START && mod() < C.MOTHER_LEAVES && !S.w.fatherAtDinner) return "Bu akşam yemeğini selamlıkta yiyor";
+  return block(id)[3];
+};
+export const placeNow = id => block(id)[2];
+
+// ---------- akşam sofrası
+export function dinnerJoinReason() {
+  const w = S.w;
+  if (w.dinner === "katildi") return "Bu akşam zaten sofradaydın.";
+  if (w.dinner === "kacirildi") return "Bu akşamki sofrayı kaçırdın. Yarın 19:00'da yeniden kurulacak.";
+  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
+  const m = mod();
+  if (m < C.DINNER_START) return "Sofra 19:00'da kurulur. " + fmtDur(C.DINNER_START - m) + " kaldı.";
+  if (m >= C.DINNER_JOIN_UNTIL) return "Sofraya 19:30'a kadar katılabilirdin.";
+  return "";
+}
+export function joinDinner() { if (dinnerJoinReason()) return false; S.w.dinner = "katildi"; return true; }
+export function dinnerStatus() {
+  if (S.w.dinner === "bekliyor") {
+    const m = mod();
+    if (m < C.DINNER_START) return "Akşam sofrası 19:00'da, annenin dairesinde. " + fmtDur(C.DINNER_START - m) + " kaldı.";
+    if (m < C.DINNER_JOIN_UNTIL) return "Sofra kuruldu. 19:30'a kadar katılabilirsin.";
+  }
+  return { katildi: "Bu akşam sofradaydın.", kacirildi: "Bu akşamki sofrayı kaçırdın." }[S.w.dinner] || "";
+}
+
+export function gardenBlock() {
+  if (S.p.state !== "uyanik") return "Şu an başka bir şeyle meşgulsün.";
+  if (!isBetween(C.GARDEN_FROM, C.GARDEN_UNTIL)) return "Bahçe kapıları 05:00'te açılır, 22:00'de kapanır.";
+  return "";
+}
+
+// ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir
+export async function perform(a) {
+  setState("faaliyette");
+  await spend(a.minutes);
+  const eff = efficiency(a.kind), gains = {};
+  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff);
+  addFatigue(a.mental || 0, a.physical || 0);
+  setState("uyanik");
+  return { gains, efficiency: eff };
+}
+
+// ============================================================ yeni oyun
+export function newGame(name) {
+  finishSpend();
+  setS(freshState(name));
+  startDay();
+  journal("Kütahya Sarayı'ndaki odanda uyandın. Bugün 12 Mayıs 1566, Pazar. Deden Sultan Süleyman on bir gün önce Macaristan seferine çıktı; baban Şehzade Selim burada, sancağının başında. Annen Nurbanu'nun dairesi avlunun öbür yanında; akşam sofrası 19:00'da kurulacak.", "olay");
+  R.paused = false; R.lastSaveT = S.t; R.html = {};
+  save();
+}

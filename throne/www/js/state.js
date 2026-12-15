@@ -1,0 +1,81 @@
+// Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
+import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, VERSION } from "./config.js";
+import { posmod } from "./util.js";
+
+export let S = null;
+export const R = {
+  paused: false, running: false, accum: 0, spend: null,
+  tab: "bugun", scene: null,
+  lastSaveT: 0, lastSaveReal: 0,
+  openTraits: new Set(), html: {},
+};
+
+// Arayüz bu kancaları doldurur; simülasyon arayüzü doğrudan bilmez.
+export const hooks = { render() {}, toast() {}, sceneMinute() {} };
+
+export function freshState(name = "Mehmed") {
+  const traits = {};
+  TRAITS.forEach(t => traits[t.id] = t.start);
+  const rels = {}, known = {}, memories = {};
+  CHARS.forEach(c => { rels[c.id] = { ...c.rel }; known[c.id] = c.known; memories[c.id] = []; });
+  return {
+    v: VERSION, t: C.START_MIN, speed: 1,
+    p: {
+      name, age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
+      state: "uyanik", loc: "oda", traits,
+      warned: { long: false, veryLong: false, health: false },
+    },
+    w: { rels, known, moods: {}, dinner: "bekliyor", fatherAtDinner: false, flags: {}, counters: {}, memories },
+    j: [],
+  };
+}
+
+// ---------- saat
+export const dayIndex = () => Math.floor(S.t / 1440);
+export const mod = () => posmod(S.t, 1440);
+export const dayPart = (m = mod()) => { let r = DAY_PARTS[0]; for (const p of DAY_PARTS) if (m >= p.from) r = p; return r; };
+export const minutesUntil = target => posmod(target - mod(), 1440);
+export const isBetween = (a, b, m = mod()) => a <= b ? (m >= a && m < b) : (m >= a || m < b);
+
+// ---------- günlük
+export function journal(text, kind = "olay", tags = []) {
+  S.j.push({ t: S.t, day: dayIndex(), text, kind, tags });
+}
+export const hasTagToday = tag => S.j.some(e => e.day === dayIndex() && e.tags.includes(tag));
+
+// ---------- bayraklar
+export const flag = k => !!S.w.flags[k];
+export const setFlag = k => { S.w.flags[k] = true; };
+export const counter = k => S.w.counters[k] || 0;
+export const addCounter = k => { S.w.counters[k] = counter(k) + 1; };
+
+// ---------- kayıt
+export function save() {
+  if (!S) return false;
+  R.lastSaveT = S.t; R.lastSaveReal = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
+}
+
+export function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  try {
+    const d = JSON.parse(raw), f = freshState();
+    S = {
+      ...f, ...d,
+      p: { ...f.p, ...d.p, traits: { ...f.p.traits, ...(d.p && d.p.traits) }, warned: { ...f.p.warned, ...(d.p && d.p.warned) } },
+      w: { ...f.w, ...d.w },
+      j: Array.isArray(d.j) ? d.j : [],
+    };
+    for (const id in f.w.rels) S.w.rels[id] = { ...f.w.rels[id], ...(S.w.rels[id] || {}) };
+    for (const id in f.w.known) if (!(id in S.w.known)) S.w.known[id] = f.w.known[id];
+    for (const id in f.w.memories) if (!Array.isArray(S.w.memories[id])) S.w.memories[id] = [];
+    // Yarıda kalan dinlenme, uyku, faaliyet ya da sahne yeniden açılışta sürmez.
+    S.p.state = "uyanik"; S.p.loc = "oda";
+    R.lastSaveT = S.t;
+    return true;
+  } catch (e) { return false; }
+}
+
+export function setS(next) { S = next; }
