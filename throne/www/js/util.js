@@ -1,0 +1,34 @@
+import { C, MONTHS, WEEKDAYS } from "./config.js";
+
+export const $ = id => document.getElementById(id);
+export const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+export const posmod = (a, n) => ((a % n) + n) % n;
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lower = s => s.toLocaleLowerCase("tr");
+export const num1 = v => v.toFixed(1).replace(".", ",");
+export const pick = list => list[Math.floor(Math.random() * list.length)];
+
+export const fmtTime = m => {
+  m = posmod(Math.floor(m), 1440);
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+};
+export const fmtDur = mins => {
+  const h = Math.floor(mins / 60), m = Math.round(mins % 60);
+  if (h && m) return h + " sa " + m + " dk";
+  if (h) return h + " saat";
+  return m + " dk";
+};
+
+// Jülyen takvimi: her dört yılda bir artık yıl.
+const daysInMonth = (y, mo) => mo === 2 ? (y % 4 === 0 ? 29 : 28) : ([4, 6, 9, 11].includes(mo) ? 30 : 31);
+export function dateFor(dayIndex) {
+  let y = C.START_YEAR, mo = C.START_MONTH, d = C.START_DAY, r = Math.max(dayIndex, 0);
+  while (r > 0) {
+    const left = daysInMonth(y, mo) - d;
+    if (r <= left) { d += r; r = 0; }
+    else { r -= left + 1; d = 1; mo++; if (mo > 12) { mo = 1; y++; } }
+  }
+  return { y, mo, d };
+}
+export const fmtDate = di => { const x = dateFor(di); return x.d + " " + MONTHS[x.mo - 1] + " " + x.y; };
+export const weekday = di => WEEKDAYS[posmod(C.START_WEEKDAY + di, 7)];
