@@ -13,7 +13,7 @@ import { $, esc } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen, appointScene,
-  ensureCourt, nizamWord, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  ensureCourt, culusScene, nizamWord, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, compliance, BUILDINGS, BUILDING, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 
@@ -94,7 +94,8 @@ function startPlay(fresh) {
     story(G.mode === "sehzade" ? "Cülûs-ı Hümâyun" : k.name,
       G.mode === "sehzade"
         ? "Aralık 1574. Baban Sultan Selim vefat etti. Tarih bu kez başka türlü aktı: Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı.\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas."
-        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + "\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar.");
+        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + "\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar.",
+        G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: "Devam", main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
   }
   saveRealm();
 }

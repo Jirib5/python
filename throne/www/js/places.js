@@ -16,6 +16,8 @@ import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
 import { archery } from "./minigame.js";
 import { swordDuel } from "./duel.js";
+import { horseRace } from "./race.js";
+import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, RACE_FROM } from "./horse.js";
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
 
 const ch = () => S.w.chapter;
@@ -372,35 +374,94 @@ SCENES.talim = () => {
 
 // ============================================================ ahır
 SCENES.ahir = () => {
+  let mini = false;
   const sc = placeScene("ahir", {
     intro: () => {
-      const b = S.w.horse.bond;
-      return "Saman ve at kokusu. Kırat, gümüşe çalan kır atın, seni görünce " + (b >= 60 ? "kişneyip başını omzuna dayıyor." : b >= 40 ? "kulaklarını dikip sana dönüyor." : "huysuzca başını sallıyor.") + "\n\nKırat'la bağın: " + bondWord(b) + ".";
+      const b = S.w.horse.bond, hz = curHorse();
+      let t = "Saman ve at kokusu. " + hz.name + " seni görünce " + (b >= 60 ? "kişneyip başını omzuna dayıyor." : b >= 40 ? "kulaklarını dikip sana dönüyor." : "huysuzca başını sallıyor.") + "\n\n" + hz.name + " ile bağın: " + bondWord(b) + ".";
+      const today = racesToday();
+      if (today.length && mod() < 1050) t += "\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: " + today.map(r => r.name.toLocaleLowerCase("tr")).join(" ve ") + ". İkindi vakti başlar.\"";
+      return t;
     },
     choices: () => {
-      const fed = S.w.horse.fed === dayIndex(), t = tired();
+      const fed = S.w.horse.fed === dayIndex(), t = tired(), hz = curHorse();
       const list = [
-        { text: "Kırat'ı tımar et ve yemle (20 dk)", fn: groom, disabled: fed, reason: fed ? "Kırat'ı bugün zaten tımar ettin." : "" },
-        { text: "Kırat'a bin (45 dk)", fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? "At binişi 07:00 ile 18:00 arasında." : "") },
+        { text: hz.name + "'ı tımar et ve yemle (20 dk)", fn: groom, disabled: fed, reason: fed ? hz.name + "'ı bugün zaten tımar ettin." : "" },
+        { text: hz.name + "'a bin (45 dk)", fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? "At binişi 07:00 ile 18:00 arasında." : "") },
+        { text: "At koşusu", fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? "Bugün koşu günü · ikindi vakti" : "Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar" },
+        { text: "Atlarına ve takımına bak", fn: () => { sc.leave(); R.shopCat = "at"; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: "Seyis Hasan'a babanın atlarını sor (10 dk)", fn: askGroom });
       return list;
     },
   });
+  const baseDraw = sc.draw;
+  sc.draw = (...a) => { if (!mini) baseDraw(...a); };
   async function groom() {
-    const r = await sc.run({ title: "Kırat'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 }, anim: "timar", real: 9, extra: { oats: has("yulaf") } });
+    const hz = curHorse();
+    const r = await sc.run({ title: hz.name + "'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 }, anim: "timar", real: 9, extra: { oats: has("yulaf"), horse: horseDraw() } });
     const oats = take("yulaf");
     S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + (oats ? 8 : 4));
-    sc.after("Kırat'ın yelesini tarayıp önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + ".", r);
+    sc.after(hz.name + "'ın yelesini tarayıp önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + ".", r);
   }
   async function ride() {
-    const bond = S.w.horse.bond, k = (.6 + bond / 100) * (has("eyer") ? 1.3 : 1);
-    const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, dayaniklilik: .25, cesaret: .3 }, rep: "binis", anim: "binis", real: 8 });
+    const bond = S.w.horse.bond, hz = curHorse(), k = (.6 + bond / 100) * (worn("eyer") ? 1.3 : 1);
+    const r = await sc.run({ title: hz.name + "'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, dayaniklilik: .25, cesaret: .3 }, rep: "binis", anim: "binis", real: 8, extra: { horse: horseDraw() } });
     S.w.horse.bond = Math.min(100, bond + 2); addCounter("binis");
-    let t = bond < 40 ? "Kırat bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız."
-      : pick(["Kırat'ı dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor.", "Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor.", "Kırat'la dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor."]);
-    journal("Kırat'a bindin.", "olay", ["at"]);
+    let t = bond < 40 ? hz.name + " bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız."
+      : pick([hz.name + "'ı dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor.", "Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor.", hz.name + "'la dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor."]);
+    journal(hz.name + "'a bindin.", "olay", ["at"]);
     sc.after(t, r);
+  }
+  // ---------- at koşusu
+  function raceMenu() {
+    const st = raceState(), hz = curHorse();
+    const lines = RACES.map(r => {
+      const b = raceBlock(r), won = st.won[r.id];
+      return "• " + r.name + " (" + raceDayNames(r) + ")\n   Giriş " + r.entry + " akçe · ödül " + r.prize[0] + " / " + r.prize[1] + " / " + r.prize[2] + " akçe · " + r.jumps + " engel" + (won ? " · " + won + " kez kazandın" : "") + "\n   " + r.info + (b ? "\n   ⟶ " + b : "");
+    }).join("\n\n");
+    const acts = RACES.filter(r => r.days.includes(posWeek()) || !raceBlock(r)).map(r => {
+      const b = raceBlock(r);
+      return { text: "Katıl: " + r.name + " (" + r.entry + " akçe)", main: !b, disabled: !!b, reason: b, fn: () => runRace(r) };
+    });
+    acts.push({ text: "Kapat", small: true });
+    modal("At koşusu", "Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: " + hz.name + " (" + hz.breed + ") · hız " + hz.hiz + " · nefes " + hz.dayan + " · uysallık " + hz.uysal + "\nİtibarın: " + Math.floor(itibar()) + " (" + itibarWord() + ")\n\n" + lines
+      + "\n\nNasıl oynanır: sol taraf (ya da boşluk) basılı tutulunca kamçılarsın; at hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas.", acts);
+  }
+  const posWeek = () => ((C.START_WEEKDAY + dayIndex()) % 7 + 7) % 7;
+  async function runRace(r) {
+    if (raceBlock(r)) return;
+    pay(r.entry);
+    const nal = take("nal"), hz = curHorse(), hd = horseDraw(), fx = tackFx();
+    mini = true; sc.busy = true;
+    const scEl = document.getElementById("scene"); scEl.classList.add("mg");
+    sc.setText(r.name + " başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş." + (nal ? " Nalbant sabah " + hz.name + "'ı yeni nallarla nalladı." : "") + "\n\nSol tarafı basılı tut: kamçı. Sağ taraf: atla.");
+    sc.setChoices([]);
+    const res = await horseRace(document.getElementById("art"), {
+      race: r, m: Math.max(mod(), RACE_FROM), fx, nal,
+      horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, dayaniklilik: S.p.traits.dayaniklilik, bond: S.w.horse.bond, look: playerLook() },
+      onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" ? "click" : "chime"),
+    });
+    mini = false; sc.busy = false; scEl.classList.remove("mg");
+    const firstWin = res.place === 1 && !raceState().won[r.id];
+    const rw = raceReward(r, res.place, fx);
+    addCounter("kosu_toplam");
+    const rr = await sc.run({ title: "Koşudan dönüyorsun", minutes: 60, kind: "bedensel", mental: -2, physical: 14, traits: { binicilik: .8 + res.clean * .15, cesaret: .35 + (res.place === 1 ? .3 : 0) + res.perfect * .05, dayaniklilik: .3 }, rep: "kosu" });
+    let t = res.place === 1 ? "Bitiş tuğunu herkesten önce geçiyorsun! Seyirciler ayağa kalkıyor, davullar susmuyor. Sancakbeyinin kethüdası ödül kesesini eline tutuşturuyor."
+      : res.place === 2 ? "İkinci geldin. Bir boy daha olsa birinciydin; çayırda herkes adını konuşuyor."
+      : res.place === 3 ? "Üçüncü oldun. Fena değil; ama " + res.order[0].name + " seni geçti."
+      : "Sonuncu geldin. " + res.order[0].name + " kazandı. Toz toprak içinde atından iniyorsun.";
+    t += "\n\nTemiz atlayış: " + res.clean + "/" + res.jumps + (res.falls ? " · düşüş: " + res.falls : "") + (rw.money ? " · ödül: " + rw.money + " akçe" : "") + (rw.rep ? " · itibar +" + rw.rep : "");
+    if (firstWin) {
+      const nx = RACES.find(x => x.after === r.id);
+      t += nx ? "\n\nArtık \"" + nx.name + "\" yarışına da katılabilirsin (" + raceDayNames(nx) + ")." : "\n\nKütahya'nın en büyük koşusunu kazandın. Adın sancağın her köşesinde anılıyor.";
+      if (r.tier >= 2) changeRel("ferhad", "saygi", 3);
+      changeRel("anne", "sevgi", 1);
+    }
+    if (res.falls) t += "\n\nDüşerken dizini incittin.";
+    if (res.falls) S.p.health = Math.max(0, S.p.health - 3 * res.falls);
+    sc.after(t, rr);
   }
   async function askGroom() {
     const r = await sc.run({ title: "Seyisle konuşuyorsun", minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .3 } });

@@ -13,16 +13,24 @@ export function person(ctx, x, y, s, o = {}) {
   ctx.save(); ctx.translate(x, y); ctx.scale(o.dir || 1, 1);
   E(ctx, "rgba(0,0,0,.25)", 0, 0, s * 0.22, s * 0.04);
   if (o.act === "bend") ctx.rotate(0.32 + Math.sin(t * 2.2) * 0.08);
-  const walk = o.act === "walk" || o.act === "carry" ? Math.sin(t * 6.5) : 0;
-  const bob = Math.abs(walk) * s * 0.02;
+  const amp = o.amp ?? 1, moving = o.act === "walk" || o.act === "carry";
+  const walk = moving ? Math.sin(t * 6.5) * amp : 0;
+  const bob = moving ? (1 - Math.cos(t * 13)) * 0.5 * s * 0.018 * amp : Math.sin(t * 1.3 + (o.seed || 0)) * s * 0.004;
   ctx.translate(0, -bob);
-  // bacaklar (kaftan altından)
-  ctx.strokeStyle = dark; ctx.lineWidth = s * 0.07; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-s * 0.03, -s * 0.32); ctx.lineTo(-s * 0.04 + walk * s * 0.1, 0); ctx.moveTo(s * 0.03, -s * 0.32); ctx.lineTo(s * 0.04 - walk * s * 0.1, 0); ctx.stroke();
+  if (moving) ctx.rotate(0.035 * amp);   // yürürken hafif öne eğilir
+  // bacaklar: kalça → diz → ayak; diz adımla bükülür
+  ctx.strokeStyle = dark; ctx.lineWidth = s * 0.07; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const leg = (side, ph) => {
+    const sw = Math.sin(ph) * amp, lift = Math.max(0, Math.cos(ph)) * amp;
+    const kx = side * s * 0.03 + sw * s * 0.06 + lift * s * 0.02, ky = -s * 0.16 - lift * s * 0.03;
+    ctx.beginPath(); ctx.moveTo(side * s * 0.03, -s * 0.32); ctx.lineTo(kx, ky); ctx.lineTo(side * s * 0.04 + sw * s * 0.1, -lift * s * 0.025); ctx.stroke();
+  };
+  if (moving) { leg(-1, t * 6.5); leg(1, t * 6.5 + Math.PI); }
+  else { ctx.beginPath(); ctx.moveTo(-s * 0.03, -s * 0.32); ctx.lineTo(-s * 0.04, 0); ctx.moveTo(s * 0.03, -s * 0.32); ctx.lineTo(s * 0.04, 0); ctx.stroke(); }
   // kaftan: düz renk, ince koyu kontur (haritadaki gibi sade)
   ctx.fillStyle = robe; ctx.beginPath();
   ctx.moveTo(-s * 0.09, -s * 0.86); ctx.quadraticCurveTo(-s * 0.13, -s * 0.84, -s * 0.12, -s * 0.7); ctx.lineTo(-s * 0.16, -s * 0.18);
-  ctx.quadraticCurveTo(0, -s * 0.15, s * 0.16, -s * 0.18); ctx.lineTo(s * 0.12, -s * 0.7); ctx.quadraticCurveTo(s * 0.13, -s * 0.84, s * 0.09, -s * 0.86); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(walk * s * 0.03, -s * 0.15 - Math.abs(walk) * s * 0.01, s * 0.16, -s * 0.18); ctx.lineTo(s * 0.12, -s * 0.7); ctx.quadraticCurveTo(s * 0.13, -s * 0.84, s * 0.09, -s * 0.86); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = shadeHex(robe, 0.55); ctx.lineWidth = Math.max(0.8, s * 0.014); ctx.stroke();
   if (o.trim) { ctx.strokeStyle = o.trim; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.moveTo(s * 0.02, -s * 0.84); ctx.lineTo(s * 0.03, -s * 0.18); ctx.stroke(); }
   if (o.sash) { ctx.fillStyle = o.sash; ctx.fillRect(-s * 0.12, -s * 0.56, s * 0.24, s * 0.035); }

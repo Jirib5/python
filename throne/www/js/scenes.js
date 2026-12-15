@@ -120,6 +120,24 @@ export function brave(text, fn, need = 35) {
 // Bir aracıyla konuş: karakterler hakkındaki bilgiler buradan gelir.
 export function informantChoice(sc, src, done, gossip) {
   const inf = INFORMANTS[src], k = "bilgi_" + src, used = flag(k);
+  // Bugün zaten konuştuysan: bahşişle biraz daha konuşturabilirsin
+  if (used && !flag("bahsis_" + src)) {
+    const cost = S.w.chapter >= 3 ? 15 : 8, poor = S.w.akce < cost;
+    return {
+      text: inf.name + "'a bahşiş ver, biraz daha anlatsın (" + cost + " akçe, 10 dk)", disabled: poor, reason: poor ? "Bahşiş için " + cost + " akçe gerekiyor." : "Avucuna birkaç akçe sıkıştırırsan dili çözülür.",
+      fn: async () => {
+        S.w.akce -= cost; hooks.sound("coin");
+        const r = await sc.run({ title: inf.name + " ile fısıldaşıyorsun", minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .25, siyasi: .2 }, rep: "bilgi" });
+        setFlag("bahsis_" + src); addCounter("bahsis");
+        const f = nextFrom(src);
+        let t = inf.name + " akçeleri koynuna koyup etrafına bakınıyor. ";
+        if (f) { learn(f.id); t += f.say + "\n\nÖğrendin: " + whoName(f.about) + ": " + f.short; }
+        else t += "Sesini alçaltıyor: \"Bildiğim her şeyi anlattım, şehzadem. Ama bundan sonra kulağıma bir şey çalınırsa önce size gelirim.\"\n\n" + pick(gossip);
+        journal(inf.name + "'a " + cost + " akçe bahşiş verdin.", "olay", ["bahsis"]);
+        done(t, r);
+      },
+    };
+  }
   return {
     text: inf.name + " ile konuş (10 dk)", disabled: used, reason: used ? "Bugün " + inf.name + " ile zaten konuştun." : inf.role ? inf.name + ", " + inf.role + "." : "",
     fn: async () => {

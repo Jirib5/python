@@ -279,6 +279,7 @@ function muradCaught(g) {
 export function successionScene(traits, rels) {
   const t = id => Math.floor((traits || {})[id] || 10);
   const r = id => (rels || {})[id] || 30;
+  const itb = (rels || {}).itibar ?? 10;   // şehzadelikte kazanılan itibar: koşular, ödüller
   const crowned = (how, alive) => ({ crowned: true, muradAlive: alive, text: how });
   const second = () => ({
     bg: "gece", t: "Murad tahtta", who: ["bostanci", "valide"],
@@ -296,10 +297,27 @@ export function successionScene(traits, rels) {
     x: "Aralık 1574. Gece yarısı Kütahya'ya gizli bir ulak geldi: Baban Sultan Selim vefat etti. Sokollu Paşa ölümü saklıyor; Manisa'ya, ağabeyin Murad'a ulak yolladı.\n\nMurad tahtın varisi. Ama tahtı İstanbul'a ilk varan alır. Ve Murad tahta çıkarsa kardeşlerini yaşatmaz.",
     adv: [["valide", "(Annenden mektup) Sokollu senin eniştendir. Kalbini kazanabilirsen…"], ["sokollu", "(Ulağın sözü) Paşa kimin tarafında olduğunu söylemedi. Ama devletin başı boş kalmasın istiyor."], ["murad", "Manisa'dan İstanbul'a dört gün. Kütahya'dan beş."]],
     ch: [
-      { t: "⚔ At sür! Murad'dan önce İstanbul'a var", need: ["binicilik", 15], chance: clamp(0.25 + t("binicilik") / 120 + t("dayaniklilik") / 300, 0.15, 0.85), fx: (g, ok) => ok ? crowned("Dört gün dört gece at sürdün. Üsküdar'da kayığa bindiğinde Murad daha Mudanya'daydı. Sokollu sarayın kapısında bekliyordu: \"Hoş geldiniz, padişahım.\"", true) : { text: "Kar yolları kapadı. Bilecik'te öğrendin: Murad senden bir gün önce İstanbul'a girdi.", next: second() } },
-      { t: "Sokollu'ya, eniştene mektup yaz", need: ["siyasi", 15], chance: clamp(0.2 + t("siyasi") / 110 + r("sokollu") / 250, 0.15, 0.85), fx: (g, ok) => ok ? crowned("Sokollu mektubunu okudu, uzun süre düşündü. Sonra Murad'ın ulağını bir gün yolda oyalattı ve yeniçeri ağalarına senin adını verdi. Divan seni çağırdı.", true) : { text: "Sokollu cevap vermedi. Bir hafta sonra Murad'ın cülus haberi geldi.", next: second() } },
-      { t: "Yeniçeri ağalarına bahşiş vaat et", need: ["sosyal", 15], chance: clamp(0.2 + t("sosyal") / 130 + t("siyasi") / 300, 0.15, 0.8), fx: (g, ok) => ok ? crowned("Yeniçeriler kazan kaldırdı: \"Kütahya'daki şehzadeyi isteriz!\" Divan kalabalığa boyun eğdi.", true) : { text: "Vaatlerin Murad'ın keselerinin yanında sönük kaldı.", next: second() } },
+      { t: "⚔ At sür! Murad'dan önce İstanbul'a var", need: ["binicilik", 15], chance: clamp(0.25 + t("binicilik") / 120 + t("dayaniklilik") / 300 + itb / 600, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Dört gün dört gece at sürdün. Üsküdar'da kayığa bindiğinde Murad daha Mudanya'daydı. Sokollu sarayın kapısında bekliyordu: \"Hoş geldiniz, padişahım.\"", true) : { text: "Kar yolları kapadı. Bilecik'te öğrendin: Murad senden bir gün önce İstanbul'a girdi.", next: second() } },
+      { t: "Sokollu'ya, eniştene mektup yaz", need: ["siyasi", 15], chance: clamp(0.2 + t("siyasi") / 110 + r("sokollu") / 250 + itb / 400, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Sokollu mektubunu okudu, uzun süre düşündü. Sonra Murad'ın ulağını bir gün yolda oyalattı ve yeniçeri ağalarına senin adını verdi. Divan seni çağırdı.", true) : { text: "Sokollu cevap vermedi. Bir hafta sonra Murad'ın cülus haberi geldi.", next: second() } },
+      { t: "Yeniçeri ağalarına bahşiş vaat et", need: ["sosyal", 15], chance: clamp(0.2 + t("sosyal") / 130 + t("siyasi") / 300 + itb / 250, 0.15, 0.85), fx: (g, ok) => ok ? crowned("Yeniçeriler kazan kaldırdı: \"Kütahya'daki şehzadeyi isteriz!\" Divan kalabalığa boyun eğdi.", true) : { text: "Vaatlerin Murad'ın keselerinin yanında sönük kaldı.", next: second() } },
       { t: "Murad'a biat et", fx: () => ({ text: "Ağabeyine biat mektubu yazdın.", next: second() }) },
+    ],
+  };
+}
+
+// ---------- cülus: 1566 güzü, Belgrad önleri. Yeniçeriler cülus bahşişi ister (tarihî).
+export function culusScene() {
+  return {
+    bg: "sefer", t: "Cülus bahşişi", who: ["yeniceri", "sokollu"],
+    x: "Belgrad önleri, 1566 güzü. Ordu Zigetvar'dan dönüyor; Kanunî'nin naaşı bir arabada, sen de yeni padişah olarak orduyu karşılamaya geldin.\n\nYeniçeriler yolunu kesti. Kazanlar ters çevrilmiş: \"Cülus bahşişi verilmeden padişah tanımayız!\" Sokollu yanına eğiliyor: \"Hazine sanıldığı kadar dolu değil, padişahım.\"",
+    adv: [["sokollu", "Âdeti bozmayın ama keseyi bir anda da boşaltmayın. Ağaları ayrı ayrı razı edelim."], ["yeniceri", "Kılıcımız Zigetvar'da kan içti. Hakkımızı isteriz, padişahım!"]],
+    ch: [
+      { t: "Bahşişi tam ver: her kula kese kese akçe", cost: 70, fx: g => { fx.mor(g, 0.15); const C = g.court; C.disiplin = clamp((C.disiplin || 55) + 6, 0, 100); C.nizam = clamp((C.nizam || 55) + 2, 0, 100); return "Keseler dağıtıldı, kazanlar düzeltildi. Ocak sana \"Padişahım çok yaşa!\" diye bağırıyor. Ama hazine ilk gününden hafifledi; bu âdet her padişahta daha pahalıya gelecek."; } },
+      { t: "Sokollu ağaları tek tek kazansın (yarı bahşiş)", cost: 30, chance: g => clamp(0.45 + ((g.court.p.sokollu || {}).sad || 60) / 250, 0.3, 0.85),
+        fx: (g, ok) => { if (ok) { fx.mor(g, 0.06); fx.sad(g, "sokollu", 4); return "Sokollu gece boyunca ağaların çadırlarını dolaştı. Sabah kazanlar yerine kondu; bahşiş yarı fiyatına."; } fx.unrest(g, 0.06, 8); fx.gold(g, -25); g.court.disiplin = clamp((g.court.disiplin || 55) - 4, 0, 100); return "Ağalar razı oldu ama neferler olmadı. Ortaocak çadırları yağmaladı; sonunda bahşiş yine ödendi."; } },
+      { t: "⚔ Bahşiş yok: \"Ulufeniz yeter!\"", chance: 0.3,
+        fx: (g, ok) => { const C = g.court; if (ok) { C.disiplin = clamp((C.disiplin || 55) + 8, 0, 100); fx.pres(g, 4); return "Atının üstünden ocağa bağırdın. Bir an sessizlik oldu; sonra ön saftakiler başlarını eğdi. Bu sefer kazandın; ocak artık seni kolay sınayamaz."; }
+          fx.unrest(g, 0.12, 14); fx.mor(g, -0.2); fx.gold(g, -45); C.nizam = clamp((C.nizam || 55) - 5, 0, 100); C.disiplin = clamp((C.disiplin || 55) - 8, 0, 100); return "Kazanlar kalktı. İstanbul kapısında vezirlerin konakları yağmalandı. Bahşiş iki katıyla ödendi; devletin nizamı ilk gününden sarsıldı."; } },
     ],
   };
 }

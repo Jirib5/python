@@ -13,7 +13,9 @@ import { portrait } from "./paint.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
-import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen } from "./shop.js";
+import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice } from "./shop.js";
+import { HORSES, SLOTS, ownedHorses, curHorse, horseState, worn, horseDraw, itibar, itibarWord, needBlock } from "./horse.js";
+import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, srcName, FACTS, whoName } from "./facts.js";
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
@@ -26,7 +28,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("m-title").textContent = title;
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
-    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}">${esc(a.text)}</button>`).join("");
+    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? ` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
   $("modal").classList.remove("story", "letterm", "wide", "rwm");
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
@@ -56,7 +58,8 @@ const moodName = m => (MOODS[m] || [m])[0];
 function stateGrid() {
   const pl = S.p;
   const cell = (label, word, tier) => `<div class="t${tier}"><span>${label}</span><b>${esc(word)}</b></div>`;
-  return `<div class="state">${cell("Zihin", fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell("Beden", fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell("Sağlık", healthWord(), healthTier())}</div>`;
+  const it = itibar();
+  return `<div class="state">${cell("Zihin", fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell("Beden", fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell("Sağlık", healthWord(), healthTier())}${cell("İtibar", itibarWord(it) + " · " + Math.floor(it), it >= 30 ? 1 : 2)}</div>`;
 }
 
 function heybe() {
@@ -85,6 +88,32 @@ export function letterHtml(l) {
     + `<div class="sign">${esc(s[1])}</div><div class="wax" aria-hidden="true"><span>${esc(s[1][0])}</span></div></div><div class="rod"></div></div>`;
 }
 
+// Ahırın: bindiğin at, takımı ve diğer atların
+function stablePanel() {
+  const h = horseState(), hz = curHorse();
+  const horses = ownedHorses().map(id => btn((id === h.cur ? "✓ " : "") + HORSES[id].name, "ride", id, { s: 1, on: id === h.cur })).join("");
+  const slots = SLOTS.map(([slot, name]) => {
+    const w = worn(slot), mine = ITEMS.filter(i => i.kind === "tack" && i.slot === slot && has(i.id));
+    return `<div class="slot"><span>${esc(name)}</span><b>${w ? esc(w.name) : slot === "yular" ? "Kenevir yular" : "Boş"}</b>${mine.filter(i => !w || i.id !== w.id).map(i => btn("Tak: " + i.name, "equip", i.id, { s: 1 })).join("")}${w ? btn("Çıkar", "equip", w.id, { s: 1 }) : ""}</div>`;
+  }).join("");
+  const feed = ownedHorses().reduce((a, id) => a + HORSES[id].feed, 0);
+  return `<div class="card stable"><div class="stv"><canvas data-horseview aria-label="${esc(hz.name)} ahırda"></canvas></div><div class="sti"><h3>Ahırın · ${esc(hz.name)} <small>${esc(hz.breed)}</small></h3>`
+    + `<p class="small hstat">Hız ${hz.hiz} · Nefes ${hz.dayan} · Uysallık ${hz.uysal} · Bağ ${Math.round(h.bond)}</p>`
+    + `<p class="small muted">${esc(hz.info)}</p><div class="row">${horses}</div><div class="slots">${slots}</div>`
+    + `<p class="small muted">İtibarın: <b>${Math.floor(itibar())}</b> (${esc(itibarWord())}) · Binicilik: <b>${Math.floor(S.p.traits.binicilik || 0)}</b>${feed ? " · Ahır masrafı günde " + feed + " akçe (harçlıktan düşer)" : ""}</p></div></div>`;
+}
+let hvRaf = 0;
+function horseView() {
+  cancelAnimationFrame(hvRaf);
+  const cv = document.querySelector("[data-horseview]"); if (!cv) return;
+  const loop = () => {
+    if (!cv.isConnected) return;
+    paint(cv, (ctx, w, h) => drawFlat(ctx, w, h, 720, "ahir", { quiet: true, noTalk: true, horse: horseDraw(), fy: 0.86 }));
+    hvRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
 // ============================================================ ekranlar
 const SCREENS = {
   carsi() {
@@ -95,11 +124,18 @@ const SCREENS = {
       const owned = it.price === 0 || n > 0;
       const reason = buyBlock(it);
       let acts = "";
-      if (it.kind === "outfit" || it.kind === "plume") {
-        if (owned) acts += btn(worn ? (it.kind === "plume" ? "Çıkar" : "Giyiliyor") : "Giy", "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" });
+      const sellable = canSell(it) === "ok", sellBtn = sellable ? btn("Sat · " + sellPrice(it), "sell", it.id, { s: 1 }) : "";
+      if (it.kind === "horse") {
+        if (owned) acts += horseState().cur === it.id ? `<span class="tag on">Bindiğin at</span>` : btn("Bu ata geç", "ride", it.id, { main: true }) + sellBtn;
+        else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+      } else if (it.kind === "tack") {
+        if (owned) { const on = horseState().wear[it.slot] === it.id; acts += btn(on ? "Çıkar" : "Tak", "equip", it.id, { main: !on }) + sellBtn; }
+        else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+      } else if (it.kind === "outfit" || it.kind === "plume") {
+        if (owned) acts += btn(worn ? (it.kind === "plume" ? "Çıkar" : "Giyiliyor") : "Giy", "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" }) + (it.price ? sellBtn : "");
         else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
       } else if (unique(it)) {
-        acts += owned ? `<span class="tag on">Sende var</span>` : btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+        acts += owned ? `<span class="tag on">Sende var</span>` + sellBtn : btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
       } else {
         acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
         if (it.use && n) acts += btn("Kullan", "use", it.id, { s: 1 });
@@ -107,11 +143,14 @@ const SCREENS = {
       const status = !unique(it) && n ? `<span class="tag">Sende: ${n}</span>` : "";
       const fans = it.kind === "gift" ? knownFans(it.id) : [];
       const fanTxt = fans.length ? `<p class="fan">♥ ${fans.map(f => esc(whoName(f.about)) + " bunu sever <em>(" + esc(srcName(f)) + " söyledi)</em>").join("<br>♥ ")}</p>` : "";
-      return `<div class="card item${owned && unique(it) ? " owned" : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${it.price ? `<div class="price"><i></i>${it.price} akçe</div>` : `<div class="price">Senin</div>`}${status}</div></div>`
-        + p(it.info, "muted") + fanTxt + row(acts) + `</div>`;
+      const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), "small lockr") : "";
+      const hs = it.kind === "horse" ? `<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
+      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${it.price ? `<div class="price"><i></i>${it.price} akçe</div>` : `<div class="price">Senin</div>`}${status}</div></div>`
+        + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
+    const stable = cat === "at" ? stablePanel() : "";
     return `<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Aldıkların odana getirilir. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? `<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : `<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
-      + `<div class="chips shopcats">${chips}</div><div class="grid">${cards}</div>`;
+      + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
 
   bugun() {
@@ -306,7 +345,7 @@ export function render() {
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
         if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => portrait(cv, cv.dataset.portrait, CHAR[cv.dataset.portrait].look, mod()));
-        if (R.tab === "carsi") document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
+        if (R.tab === "carsi") { document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); horseView(); }
       }
     }
   }

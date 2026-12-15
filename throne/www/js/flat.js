@@ -9,8 +9,11 @@ export const VW = 1200, VH = 800;
 const TAU = Math.PI * 2;
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const wrap = (v, a, b) => a + (((v - a) % (b - a)) + (b - a)) % (b - a);
-const ping = (t, a, b) => { const k = t % 2 < 1 ? t % 2 : 2 - t % 2; return a + (b - a) * k; };
-const pdir = t => (t % 2 < 1 ? 1 : -1);
+// gidip gelen yürüyüş: uçlarda yavaşlar, bir an durur, sonra döner
+const sstep = u => { const q = Math.max(0, Math.min(1, (u - 0.06) / 0.88)); return q * q * (3 - 2 * q); };
+const ping = (t, a, b) => { const u = ((t % 2) + 2) % 2, k = u < 1 ? sstep(u) : sstep(2 - u); return a + (b - a) * k; };
+const pdir = t => (((t % 2) + 2) % 2 < 1 ? 1 : -1);
+const pamp = t => { const u = ((t % 2) + 2) % 2 % 1, q = Math.max(0, Math.min(1, (u - 0.06) / 0.88)); return Math.min(1, 6 * q * (1 - q) * 1.2); };
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 export const mixc = (a, b, k) => { const A = hx(a), B = hx(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, k))).toString(16).padStart(2, "0")).join(""); };
 const dk = (c, k = 0.7) => shadeHex(c, k);
@@ -193,7 +196,8 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   ctx.beginPath(); ctx.moveTo(-s * 0.48, -s * 0.7); ctx.quadraticCurveTo(-s * 0.64, -s * 0.52, -s * 0.58 + sw * s * 0.22, -s * 0.24); ctx.stroke();
   ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(0, -s * 0.62 - breathe, s * 0.52, s * 0.19 + breathe, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
-  if (o.saddle) { R(ctx, "#7a1f2b", -s * 0.14, -s * 0.8, s * 0.28, s * 0.2); R(ctx, "#E8C27A", -s * 0.14, -s * 0.62, s * 0.28, s * 0.025); R(ctx, "#5a3a20", -s * 0.1, -s * 0.84, s * 0.2, s * 0.06); }
+  const tk = o.tack || (o.saddle ? { eyer: { col: "#7a1f2b", trim: "#E8C27A" } } : {});
+  standTackBody(ctx, s, t, tk, breathe);
   // boyun ve baş: ara sıra başını sallar
   const nod = Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.85 ? 0.18 : 0) + (o.eat || 0);
   ctx.save(); ctx.translate(s * 0.36, -s * 0.7); ctx.rotate(nod);
@@ -203,7 +207,50 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   E(ctx, "#1a1008", s * 0.26, -s * 0.3, s * 0.014, s * 0.014);
   ctx.strokeStyle = mane; ctx.lineWidth = s * 0.04;
   for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(s * (0.15 - i * 0.035), -s * (0.33 - i * 0.065)); ctx.lineTo(s * (0.1 - i * 0.035), -s * (0.27 - i * 0.065) + Math.sin(t * 2 + i) * s * 0.01); ctx.stroke(); }
-  ctx.restore(); ctx.restore();
+  standTackHead(ctx, s, t, tk);
+  ctx.restore();
+  if (tk.gogus) { // göğüslük: göğsü saran gümüş kayış ve nazarlık
+    ctx.strokeStyle = tk.gogus.metal; ctx.lineWidth = s * 0.022; ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.78); ctx.quadraticCurveTo(s * 0.52, -s * 0.66, s * 0.44, -s * 0.5); ctx.stroke();
+    E(ctx, tk.gogus.metal, s * 0.47, -s * 0.63, s * 0.04, s * 0.04); E(ctx, tk.gogus.bead, s * 0.47, -s * 0.63, s * 0.025, s * 0.025); E(ctx, "#f4f4f4", s * 0.47, -s * 0.63, s * 0.009, s * 0.009);
+  }
+  ctx.restore();
+}
+// duran atın gövdesindeki takım: çul, eyer, üzengi
+function standTackBody(ctx, s, t, tk, breathe = 0) {
+  if (tk.cul) {
+    const c = tk.cul, top = -s * 0.8 - breathe;
+    poly(ctx, c.col, [[-s * 0.3, top + s * 0.02], [s * 0.2, top + s * 0.02], [s * 0.24, -s * 0.5], [-s * 0.34, -s * 0.5]], dk(c.col, 0.6));
+    R(ctx, c.trim, -s * 0.34, -s * 0.53, s * 0.58, s * 0.03);
+    if (c.gold) for (let i = 0; i < 5; i++) E(ctx, c.trim, -s * 0.24 + i * s * 0.1, -s * 0.66, s * 0.022, s * 0.03);
+    ctx.strokeStyle = c.trim; ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i++) { const x = -s * 0.33 + i * s * 0.05, sw = Math.sin(t * 2 + i) * s * 0.006; ctx.beginPath(); ctx.moveTo(x, -s * 0.5); ctx.lineTo(x + sw, -s * 0.46); ctx.stroke(); }
+  }
+  if (tk.eyer) {
+    const e = tk.eyer, y = -s * 0.8 - breathe;
+    ctx.fillStyle = e.col; ctx.beginPath(); ctx.moveTo(-s * 0.16, y - s * 0.06); ctx.quadraticCurveTo(-s * 0.02, y + s * 0.03, s * 0.12, y - s * 0.05);
+    ctx.lineTo(s * 0.14, y - s * 0.11); ctx.lineTo(s * 0.1, y - s * 0.08); ctx.quadraticCurveTo(-s * 0.02, y - s * 0.02, -s * 0.13, y - s * 0.09); ctx.lineTo(-s * 0.17, y - s * 0.1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = e.trim; ctx.lineWidth = 2; ctx.stroke();
+    R(ctx, e.col, -s * 0.12, y - s * 0.03, s * 0.22, s * 0.16, dk(e.col, 0.6)); R(ctx, e.trim, -s * 0.12, y + s * 0.11, s * 0.22, s * 0.02);
+    ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-s * 0.01, y + s * 0.13); ctx.lineTo(-s * 0.01, -s * 0.44); ctx.stroke();
+    ctx.strokeStyle = e.gold ? "#f0cf6a" : "#9aa0a8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 0.04, -s * 0.44); ctx.lineTo(s * 0.02, -s * 0.44); ctx.stroke();
+    R(ctx, "#4a2e18", -s * 0.2, -s * 0.66, s * 0.42, s * 0.02);
+  }
+}
+// duran atın başındaki takım (dönmüş baş koordinatlarında): yular, dizgin, alınlık
+function standTackHead(ctx, s, t, tk) {
+  const y = tk.yular;
+  if (y) {
+    ctx.strokeStyle = y.col; ctx.lineWidth = s * (y.rope ? 0.012 : 0.018); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(s * 0.21, -s * 0.36); ctx.lineTo(s * 0.37, -s * 0.13); ctx.stroke();           // yanak kayışı
+    ctx.beginPath(); ctx.moveTo(s * 0.33, -s * 0.2); ctx.lineTo(s * 0.47, -s * 0.15); ctx.stroke();            // burunluk
+    if (!y.rope) { ctx.beginPath(); ctx.moveTo(s * 0.17, -s * 0.38); ctx.lineTo(s * 0.3, -s * 0.385); ctx.stroke(); E(ctx, y.metal, s * 0.36, -s * 0.15, s * 0.016, s * 0.016); }
+    ctx.beginPath(); ctx.moveTo(s * 0.38, -s * 0.13); ctx.quadraticCurveTo(s * 0.18, s * 0.06 + Math.sin(t * 1.4) * s * 0.01, -s * 0.12, s * 0.02); ctx.stroke(); // dizgin
+  }
+  if (tk.alin) {
+    E(ctx, tk.alin.gem, s * 0.215, -s * 0.385, s * 0.02, s * 0.02);
+    ctx.fillStyle = tk.alin.col; ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.4);
+    ctx.quadraticCurveTo(s * 0.12 + Math.sin(t * 2) * s * 0.01, -s * 0.5, s * 0.15, -s * 0.6); ctx.quadraticCurveTo(s * 0.22, -s * 0.5, s * 0.23, -s * 0.4); ctx.fill();
+  }
 }
 export function seated(ctx, x, y, s, o = {}) {
   const robe = o.robe || "#5a3a2a", t = o.t || 0, skin = "#d9a882";
@@ -278,7 +325,7 @@ SC.bahce = c => {
   person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a" });
   if (Math.sin(t * 4) > 0.7) for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
   const v = t * 0.04 + 0.3, bx = ping(v, 480, 720);
-  person(ctx, bx, 760, 150, { act: "carry", t: t + 1, dir: pdir(v), robe: "#6a7a4a", hat: "takke", item: "#a8743a" });
+  person(ctx, bx, 760, 150, { act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), robe: "#6a7a4a", hat: "takke", item: "#a8743a" });
 };
 SC.talim = c => {
   const { ctx, t, m } = c;
@@ -306,7 +353,7 @@ SC.talim = c => {
   person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true });
   if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
   const v = t * 0.05;
-  person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), robe: "#6a5a3a", hat: "takke" });
+  person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
   person(ctx, 900, 560, 128, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3 });
   person(ctx, 950, 560, 128, { act: "stand", t, dir: -1, robe: "#2a4a3a", hat: "sarik" });
   c.talk.push([YARD_TALK, [900, 560 - 146], [950, 560 - 146], 1.7]);
@@ -422,8 +469,8 @@ SC.ahir = c => {
   R(ctx, "#5a3a20", 1040, 400, 12, 160); poly(ctx, "#7a1f2b", [[1000, 420], [1092, 420], [1080, 480], [1012, 480]]); R(ctx, "#E8C27A", 1012, 474, 68, 4);
   ctx.fillStyle = "rgba(255,236,180,.13)"; ctx.beginPath(); ctx.moveTo(960, 140); ctx.lineTo(1140, 300); ctx.lineTo(820, 790); ctx.lineTo(520, 790); ctx.closePath(); ctx.fill();
   for (let i = 0; i < 16; i++) { const k = (t * 0.05 + rnd(i)) % 1; E(ctx, `rgba(255,236,180,${0.6 * Math.sin(k * Math.PI)})`, 700 + rnd(i + 3) * 280 + Math.sin(t + i) * 10, 760 - k * 560, 2, 2); }
-  flatHorse(ctx, 560, 690, 420, t, { saddle: c.o.saddled, eat: c.o.eat });
-  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 360), 790, 180, { act: "carry", t, dir: pdir(v), robe: "#5a4630", hat: "takke", item: "#d9b860" }); }
+  flatHorse(ctx, 560, 690, 420, t, { saddle: c.o.saddled, eat: c.o.eat, ...(c.o.horse || {}) });
+  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 360), 790, 180, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4630", hat: "takke", item: "#d9b860" }); }
 };
 function roomBase(ctx, wall = "#ecdcc0", floor = "#8a2430") {
   R(ctx, wall, 0, 0, VW, 520); R(ctx, "#7a1f2b", 0, 30, VW, 26); for (let x = 20; x < VW; x += 40) E(ctx, "#c9a24a", x, 43, 4, 4);
@@ -475,7 +522,7 @@ SC.kutuphane = c => {
   ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(950, 60); ctx.moveTo(930, 520); ctx.lineTo(1000, 60); ctx.stroke();
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");
-  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b" }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b" }); }
   R(ctx, "#6a4026", 420, 640, 360, 26, "#3a2414"); R(ctx, "#4a2c18", 440, 666, 16, 90); R(ctx, "#4a2c18", 744, 666, 16, 90);
   poly(ctx, "#f3e6c4", [[520, 640], [600, 630], [680, 640], [680, 628], [600, 618], [520, 628]], "#8a6a3a");
   R(ctx, "#efe6d6", 726, 600, 12, 40); E(ctx, `rgba(255,214,130,${flicker(t)})`, 732, 594, 6, 10); c.lamps.push([732, 594, c.day < 0.5 ? 300 : 120]);

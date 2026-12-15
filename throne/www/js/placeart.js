@@ -4,6 +4,7 @@ import { S } from "./state.js";
 import { placeNow, fatherAway } from "./sim.js";
 import { drawRoom, drawGarden, drawDinner } from "./art.js";
 import { drawFlat, hasFlat } from "./flat.js";
+import { horseDraw } from "./horse.js";
 import { drawClassroom, drawLibrary, drawTraining, drawStable, drawBath, drawCourtyard, drawSelamlik } from "./art2.js";
 
 const here = (id, loc) => placeNow(id) === loc;
@@ -11,7 +12,7 @@ const here = (id, loc) => placeNow(id) === loc;
 export function drawPlace(ctx, w, h, m, id) {
   // haritadaki gibi sade, canlı mekânlar
   if (hasFlat(id)) {
-    const o = { saddled: S && S.w.inv && S.w.inv.eyer > 0, hoca: here("hoca", "ders"), anne: CHAR.anne.look };
+    const o = { saddled: S && S.w.inv && S.w.inv.eyer > 0, horse: id === "ahir" && S ? horseDraw() : null, hoca: here("hoca", "ders"), anne: CHAR.anne.look };
     if (drawFlat(ctx, w, h, m, id, o)) return;
   }
   switch (id) {

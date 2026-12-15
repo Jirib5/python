@@ -15,7 +15,9 @@ import { playerLook } from "./shop.js";
 import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
-import { buy, useItem, wear, ITEM } from "./shop.js";
+import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
+import { HORSES, switchHorse, equip } from "./horse.js";
+import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
@@ -77,7 +79,7 @@ const ACTIONS = {
   },
   reign() {
     modal("Yıllar geçsin mi?", "Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin.", [
-      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; })), onClose: showTitle }); } },
+      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; }).concat([["itibar", Math.round(S.w.itibar ?? 10)]])), onClose: showTitle }); } },
       { text: "Vazgeç", small: true },
     ]);
   },
@@ -89,6 +91,15 @@ const ACTIONS = {
     const it = ITEM[id];
     modal(it.name, it.info + "\n\nFiyatı " + it.price + " akçe. Satın alınsın mı?", [
       { text: "Satın al", main: true, fn: () => { if (buy(id)) { toast(it.name + " heybene kondu."); R.html = {}; render(); } } },
+      { text: "Vazgeç", small: true },
+    ]);
+  },
+  ride(id) { switchHorse(id); sound("click"); toast(HORSES[id].name + " artık bindiğin at."); R.html = {}; render(); },
+  equip(id) { equip(id); sound("click"); R.html = {}; render(); },
+  sell(id) {
+    const it = ITEM[id];
+    modal(it.name + " satılsın mı?", "Hacı Ömer bunu " + sellPrice(it) + " akçeye geri alır (yarı fiyatı).", [
+      { text: "Sat · " + sellPrice(it) + " akçe", main: true, fn: () => { if (sell(id)) { toast(it.name + " satıldı: +" + sellPrice(it) + " akçe"); R.html = {}; drawWho(); render(); } } },
       { text: "Vazgeç", small: true },
     ]);
   },
@@ -119,7 +130,7 @@ const ACTIONS = {
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
   newgame() {
     modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin.", [
-      { text: "Evet, yeni oyun", fn: startNew },
+      { text: "Evet, yeni oyun", fn: () => { $("title").hidden = false; flowNew(); } },
       { text: "Vazgeç", small: true },
     ]);
   },
@@ -215,14 +226,16 @@ function showTitle() {
 }
 function hideTitle() { $("title").hidden = true; R.hold = false; last = performance.now(); render(); }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
+const flowNew = () => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }); };
 $("t-new").addEventListener("click", () => {
   sound("click");
-  if (!S) { startNew(); hideTitle(); return; }
+  if (!S) { flowNew(); return; }
   modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin.", [
-    { text: "Evet, yeni oyun", main: true, fn: () => { startNew(); hideTitle(); } },
+    { text: "Evet, yeni oyun", main: true, fn: flowNew },
     { text: "Vazgeç", small: true },
   ]);
 });
+hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-realm").addEventListener("click", () => {
   sound("click");
   const go = () => { $("title").hidden = true; R.hold = true; openRealm({ mode: "pick", onClose: showTitle }); };
