@@ -1,13 +1,17 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
-import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK } from "./config.js";
+import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE } from "./config.js";
 import { S, R, mod, dayIndex, dayPart } from "./state.js";
-import { $, esc, lower, fmtTime, fmtDate, weekday } from "./util.js";
+import { $, esc, lower, fmtTime, fmtDate, weekday, fmtDur } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
-  restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, gardenBlock,
-  availableNow, activityNow, relWord, isKnown, mood, fatherAway,
+  restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
+  availableNow, activityNow, placeNow, relWord, isKnown, mood, fatherAway, placeBlock, walkMinutes,
 } from "./sim.js";
-import { paint, drawRoom, drawPortrait } from "./art.js";
+import { paint, drawPortrait } from "./art.js";
+import { drawPlace } from "./placeart.js";
+import { drawMap } from "./map.js";
+import { chapter, goalDone } from "./story.js";
+import { unread } from "./letters.js";
 
 // ============================================================ modal ve bildirim
 let modalActs = [];
@@ -18,6 +22,7 @@ export function modal(title, body, acts, extraHtml = "") {
   $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}">${esc(a.text)}</button>`).join("");
+  $("modal").classList.remove("story");
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus();
@@ -57,10 +62,16 @@ const SCREENS = {
       restBtns += btn(m + " dk", "rest", m, { disabled: !!r });
     }
     const sReason = sleepBlock();
-    return card("Bedenin", stateGrid()
+    const ch = chapter();
+    const goals = ch.goals.map(g => {
+      const d = goalDone(g);
+      return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}</span></li>`;
+    }).join("");
+    return card("Bölüm " + S.w.chapter + ": " + ch.title, p(ch.intro, "muted") + `<ul class="goals">${goals}</ul>`, "wide chap")
+      + card("Bedenin", stateGrid()
         + p("Zihinsel işlerde verimin " + lower(effWord(efficiency("zihinsel"))) + ", bedensel işlerde " + lower(effWord(efficiency("bedensel"))) + ".", "muted")
         + row(btn("Ayrıntılar", "body", "", { s: 1 })), "wide")
-      + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "scene", "yemek", { main: 1 }))))
+      + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "go", "anne", { main: 1 }))))
       + card("Kısa dinlenme", p("Bugün kalan gündüz dinlenme hakkın: " + restRemaining() + " dakika.", "muted")
         + row(restBtns) + (restReason ? p(restReason, "warn") : ""))
       + card("Uyku", p("Gece uykusu gündüz dinlenmesinden ayrıdır. 20:00'den sonra yatağa gidebilirsin.", "muted")
@@ -71,15 +82,23 @@ const SCREENS = {
         + row([1, 5, 20].map(s => btn("×" + s, "speed", s, { s: 1, on: S.speed === s })).join("")));
   },
 
-  faaliyet() {
-    const g = gardenBlock(), d = dinnerJoinReason();
-    return `<h1>Faaliyetler</h1><p class="sub">Her iş zaman alır; saat sen ne yaparsan yap akmaya devam eder.</p><div class="grid">`
-      + card("Saray bahçesi", p("Servilerin, havuzun ve nar ağaçlarının arasında yürü; bahçıvanla konuş, çevreni gözle.", "muted")
-        + row(btn("Bahçeye çık", "scene", "bahce", { disabled: !!g, main: !g })) + (g ? p(g, "warn") : ""))
-      + card("Akşam sofrası", p(fatherAway() ? "Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban şimdilik sarayda değil." : "Her akşam 19:00'da annen Nurbanu'nun dairesinde. Baban da çoğu akşam sofraya gelir.", "muted")
-        + row(btn("Sofraya git", "scene", "yemek", { disabled: !!d })) + (d ? p(d, "warn") : ""))
-      + card("Sonraki sürümlerde", p("Hocanla dersler, kütüphane, ok ve kılıç talimi, ahır, hamam ve babanın huzuruna çıkmak henüz bu sürümde yok.", "small"))
-      + `</div>`;
+  saray() {
+    const id = R.mapSel || S.p.loc, pl = PLACES[id];
+    const people = MAP_PEOPLE.filter(c => placeNow(c) === id && isKnown(c)).map(c => CHAR[c].name);
+    const atHere = S.p.loc === id;
+    const dinner = id === "anne" && dinnerOpen();
+    const block = dinner ? dinnerJoinReason() : placeBlock(id);
+    const hours = pl.hours ? "Açık: " + fmtTime(pl.hours[0]) + "–" + fmtTime(pl.hours[1]) : "Her saat açık";
+    let walk = atHere ? "Şu an buradasın." : "Yürüyerek " + fmtDur(walkMinutes(S.p.loc, id)) + ".";
+    if (S.p.state === "yolda" && S.p.travel) walk = PLACES[S.p.travel.to].name + " yolundasın…";
+    const label = dinner ? "Sofraya otur" : atHere ? "İçeri gir" : "Git";
+    let inner = `<h2>${esc(pl.name)}</h2>` + p(pl.info, "muted") + p(hours + " · " + walk, "small");
+    if (people.length) inner += p("Burada: " + people.join(", "));
+    if (id === "baba" && fatherAway()) inner += p("Baban sarayda değil.", "small");
+    inner += row(btn(label, "go", id, { main: !block, disabled: !!block || R.travelling }));
+    if (block && !R.travelling) inner += p(block, "warn");
+    const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("");
+    return { panel: inner, chips };
   },
 
   aile() {
@@ -96,7 +115,8 @@ const SCREENS = {
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
       inner += p("Sevgi: " + relWord(id, "sevgi") + " · Güven: " + relWord(id, "guven"));
       if (id === "baba" && !away) inner += p("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin.", "small");
-      if (c.away) inner += p("Kütahya'da değil. Mektuplaşma sonraki sürümlerde gelecek.", "small");
+      if (c.away && (id === "murad" || id === "ismihan")) inner += p("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin.", "small");
+      else if (c.away) inner += p("Kütahya'da değil.", "small");
       return card(c.name, inner);
     };
     const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
@@ -108,6 +128,12 @@ const SCREENS = {
   gunluk() {
     const days = [...new Set(S.j.map(e => e.day))].sort((a, b) => b - a);
     let out = `<h1>Günlük</h1><p class="sub">Duyduğun bilgiler doğrulanmış sayılmaz; ayrı işaretlenir.</p>`;
+    const inbox = S.w.letters.inbox;
+    if (inbox.length) {
+      out += `<h2 class="sec">Mektuplar</h2><div class="grid">` + inbox.slice().reverse().map((l, i) =>
+        `<div class="card letter${l.read ? "" : " new"}"><h3>${esc(l.from === "murad" ? "Ağabeyin Murad'dan" : "Ablan İsmihan'dan")}</h3><p class="small">${esc(fmtDate(l.day))}</p><p class="ink">${esc(l.text)}</p></div>`).join("") + `</div><h2 class="sec">Günler</h2>`;
+      inbox.forEach(l => l.read = true);
+    }
     if (!days.length) return out + p("Henüz bir şey yazılmadı.", "muted");
     out += `<div class="grid">`;
     for (const d of days) {
@@ -155,18 +181,32 @@ export function drawWho() {
 
 export function drawHero() {
   if (R.scene || R.tab !== "bugun") return;
-  paint($("hero"), (ctx, w, h) => drawRoom(ctx, w, h, mod(), { asleep: S.p.state === "uyuyor" }));
+  paint($("hero"), (ctx, w, h) => drawPlace(ctx, w, h, mod(), S.p.state === "yolda" ? S.p.travel.to : S.p.loc));
+}
+
+// Harita: yürürken her karede, değilse dakikada bir çizilir.
+export function drawMapNow() {
+  if (R.scene || R.tab !== "saray" || !S) return;
+  const tr = S.p.travel;
+  const people = MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
+    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, letter: isKnown(id) ? CHAR[id].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, "")[0] : "?" }));
+  paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
+    sel: R.mapSel, people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(),
+    travel: tr && S.p.state === "yolda" ? { from: tr.from, to: tr.to, t: Math.min(1, Math.max(0, (S.t + R.accum - tr.start) / tr.min)) } : null,
+  }));
 }
 
 function heroCaption() {
   const pl = S.p;
   const lines = {
-    uyanik: dayPart().name + ", odandasın.",
+    uyanik: dayPart().name + ". " + PLACES[pl.loc].name + ".",
+    yolda: "Yürüyorsun.",
     faaliyette: "Bir işle meşgulsün.",
     dinleniyor: "Sedire uzanmış dinleniyorsun.",
     uyuyor: "Uyuyorsun.",
   };
   let sub = "Kütahya sarayı";
+  if (unread()) sub += " · Okunmamış mektubun var";
   if (fatherAway()) sub += " · Babanın dairesi boş";
   return esc(lines[pl.state]) + `<small>${sub}</small>`;
 }
@@ -181,6 +221,11 @@ export function render() {
       const cap = heroCaption();
       if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
       drawHero();
+    } else if (R.tab === "saray") {
+      const v = SCREENS.saray();
+      if (R.html.saray !== v.panel) { $("map-panel").innerHTML = v.panel; R.html.saray = v.panel; }
+      if (R.html.chips !== v.chips) { $("map-chips").innerHTML = v.chips; R.html.chips = v.chips; }
+      drawMapNow();
     } else {
       const html = SCREENS[R.tab]();
       if (R.html[R.tab] !== html) {
@@ -189,6 +234,8 @@ export function render() {
       }
     }
   }
+  const nb = document.querySelector('#nav [data-tab="gunluk"]');
+  if (nb) nb.classList.toggle("dot", unread() > 0);
   const st = S.p.state, ov = $("busyov");
   const show = st === "dinleniyor" || st === "uyuyor";
   ov.hidden = !show;
@@ -203,8 +250,10 @@ export function showTab(id) {
   if (R.scene || !SCREENS[id]) return;
   R.tab = id;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
-  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + id);
-  R.html[id] = null;
+  document.querySelectorAll(".screen").forEach(s => { s.hidden = s.id !== "s-" + id; s.classList.remove("fade"); });
+  const scr = $("s-" + id); void scr.offsetWidth; scr.classList.add("fade");
+  R.html[id] = null; R.html.chips = null;
+  if (id === "saray") R.mapSel = R.mapSel || S.p.loc;
   render();
   $("s-" + id).scrollTop = 0;
 }

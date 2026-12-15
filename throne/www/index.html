@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#2a0810">
-<title>THRONE 0.8</title>
-<meta name="claude:search" content="A historical life and dynasty simulation set in September 1566 in the Ottoman prince's palace at Kütahya, as Sultan Süleyman's last campaign ends, played as a fictional younger son of Prince Selim and Nurbanu. A clock runs continuously while the player manages mental and physical fatigue, health and sleep, walks in an autumn palace garden and joins the family dinner at seven, with choices written in Turkish. Burgundy, gold and cream interface with painted scenes, laid out separately for phones held sideways and for desktop screens, with tabs for today, activities, family, journal and traits.">
+<title>THRONE 0.9</title>
+<meta name="claude:search" content="A historical life and dynasty simulation set in September 1566 in the Ottoman prince's palace at Kütahya, as Sultan Süleyman's last campaign ends, played as a fictional younger son of Prince Selim and Nurbanu. A painted bird's-eye map of the palace lets the player walk between ten places: his room, his mother's apartments, the bath, the lesson room, the library, the garden, the selamlık, the training ground, the stable and the gate courtyard. A clock runs continuously while he manages fatigue, health and sleep, takes lessons, reads books, shoots arrows in a timing minigame, spars with a sword master, rides his horse, writes letters that are answered days later, and follows three story chapters with goals as he pieces together why his father left the palace. Turkish text; burgundy, gold and cream interface with painted scenes and generated sound, laid out separately for phones held sideways and for desktop screens.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -41,10 +41,11 @@
       <div><div id="who-name"></div><div id="who-sub"></div></div>
     </div>
     <button type="button" data-tab="bugun" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Bugün</span></button>
-    <button type="button" data-tab="faaliyet"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5zM6 21h12"/></svg><span>Faaliyetler</span></button>
+    <button type="button" data-tab="saray"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Saray</span></button>
     <button type="button" data-tab="aile"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1-5 3-5s4 2 4 5"/></svg><span>Aile</span></button>
     <button type="button" data-tab="gunluk"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Günlük</span></button>
     <button type="button" data-tab="ozellik"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Özellikler</span></button>
+    <button type="button" class="navset" data-act="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Ayarlar</span></button>
     <p class="keys">Boşluk: duraklat<br>1–5: sekmeler · Esc: geri</p>
   </nav>
 
@@ -59,7 +60,15 @@
         <div class="cards" id="bugun-cards"></div>
       </div>
     </section>
-    <section class="screen" id="s-faaliyet" hidden></section>
+    <section class="screen" id="s-saray" hidden>
+      <div class="mapwrap">
+        <div class="mapbox"><canvas id="map" aria-label="Kütahya sarayının haritası"></canvas></div>
+        <aside class="mappanel">
+          <div id="map-panel"></div>
+          <div class="chips" id="map-chips"></div>
+        </aside>
+      </div>
+    </section>
     <section class="screen" id="s-aile" hidden></section>
     <section class="screen" id="s-gunluk" hidden></section>
     <section class="screen" id="s-ozellik" hidden></section>
@@ -94,6 +103,22 @@
   </div>
 </div>
 <div id="toasts" aria-live="polite"></div>
+
+<div id="title" hidden>
+  <canvas id="title-bg" aria-hidden="true"></canvas>
+  <div class="tbox">
+    <div class="tlogo">THRONE</div>
+    <div class="tsub">Kütahya · 1566</div>
+    <p class="tline">Şehzade Selim ile Nurbanu'nun küçük oğlusun. Deden seferde, baban sancağın başında. Bir güz gecesi saraya tozlu atlılar girecek.</p>
+    <div class="tacts">
+      <button type="button" class="b main" id="t-cont" hidden>Devam et</button>
+      <button type="button" class="b" id="t-new">Yeni oyun</button>
+      <button type="button" class="b s" data-act="settings">Ayarlar</button>
+      <button type="button" class="b s" data-act="about">Hakkında</button>
+    </div>
+    <p class="tver">Sürüm 0.9</p>
+  </div>
+</div>
 
 <script type="module" src="js/main.js"></script>
 </body>

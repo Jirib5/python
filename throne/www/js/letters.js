@@ -1,0 +1,46 @@
+// Mektuplaşma: yazılan mektuba birkaç gün sonra cevap gelir.
+import { S, hooks, dayIndex, journal } from "./state.js";
+import { minuteListeners, changeRel } from "./sim.js";
+
+export const RECIPIENTS = { murad: "Ağabeyin Murad (Manisa)", ismihan: "Ablan İsmihan (İstanbul)" };
+export const TONES = { sicak: "Sıcak, kardeşçe", saygili: "Saygılı, ağırbaşlı", merak: "Haber sor" };
+
+const REPLIES = {
+  murad: {
+    sicak: "Kardeşim, mektubun Manisa'ya güz yağmurlarıyla geldi. Oğlum Mehmed büyüyor; ağlayınca bütün saray ayağa kalkıyor. Sen ata binmeyi ihmal etme, bir gün geldiğimde yarışırız.",
+    saygili: "Mektubunu aldım. Kalemin güzelleşmiş; hocana selamımı söyle. Babamızdan haber geldikçe bana yaz.",
+    merak: "Sorduğun şeyleri yazamam, kardeşim. Mektuplar yolda çok el değiştirir. Yalnız şunu bil: bu günlerde sözünü tart, dilini tut.",
+    taht: "Kardeşim, haberi aldın. Babamız artık padişah; ben de onun büyük oğlu olarak Manisa'da kalıyorum. Bu yeni düzende hepimize düşen, ona sadık kalmak. Anneme benden el öp.",
+  },
+  ismihan: {
+    sicak: "Canım kardeşim, mektubunu okurken güldüm; hâlâ o yaramaz çocuksun. İstanbul'a güz geldi, Boğaz'dan serin rüzgâr esiyor. Annemizi üzme.",
+    saygili: "Mektubun ne kadar ağırbaşlı! Büyümüşsün. Paşa seferde; ben de konakta onun dönüşünü bekliyorum.",
+    merak: "Bana Paşa'yı soruyorsun. Ondan haber az geliyor, gelen de kısa. Ordunun dönüşü uzun sürecek galiba.",
+    taht: "Kardeşim! İstanbul baştan başa babamızın adıyla çalkalanıyor. Ben de annemizin yanına gelmeyi umuyorum. Sen kendine iyi bak.",
+  },
+};
+
+export function writeLetter(to, tone) {
+  const delay = 3 + Math.floor(Math.random() * 3);
+  S.w.letters.out.push({ to, tone, day: dayIndex(), due: dayIndex() + delay, answered: false, after: !!S.w.counters.taht });
+  journal((to === "murad" ? "Ağabeyin Murad'a" : "Ablan İsmihan'a") + " bir mektup yazdın (" + TONES[tone].toLocaleLowerCase("tr") + "). Ulakla gönderildi.", "aile", ["mektup"]);
+  changeRel(to, "sevgi", 1);
+}
+
+export const unread = () => S.w.letters.inbox.filter(l => !l.read).length;
+
+// Her sabah 09:00'da vadesi gelen mektuplar ulaşır.
+minuteListeners.push(m => {
+  if (m !== 540) return;
+  for (const l of S.w.letters.out) {
+    if (l.answered || l.due > dayIndex()) continue;
+    l.answered = true;
+    const key = l.after || S.w.counters.taht ? "taht" : l.tone;
+    const text = REPLIES[l.to][key];
+    S.w.letters.inbox.push({ from: l.to, day: dayIndex(), text, read: false });
+    changeRel(l.to, "sevgi", 2); changeRel(l.to, "guven", 1);
+    journal((l.to === "murad" ? "Murad'dan" : "İsmihan'dan") + " mektup geldi.", "aile", ["mektup"]);
+    hooks.toast((l.to === "murad" ? "Ağabeyin Murad'dan" : "Ablan İsmihan'dan") + " mektup geldi. Günlük sekmesinde okuyabilirsin.");
+    hooks.sound("chime");
+  }
+});

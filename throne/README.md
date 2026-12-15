@@ -1,19 +1,17 @@
-# THRONE 0.8
+# THRONE 0.9
 
-16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir; adı henüz seçilmedi. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
+16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
-## Oyunda neler var
+## 0.9'da neler var
 
-- Akan saat (×1 hızda bir oyun dakikası bir saniye). Menülerde de akar; üstteki düğmeyle ya da boşluk tuşuyla durur.
-- Zihinsel ve bedensel yorgunluk, sağlık, uykusuzluk. Sayı ya da enerji barı yerine kelimeyle gösterilir.
-- Gündüz dinlenmesi günde en fazla 30 dakikadır. Gece uykusu 20:00'den sonradır, istenirse erken kalkılır.
-- Otomatik kayıt: her 30 oyun dakikasında bir ve sayfadan çıkarken `localStorage`'a kaydedilir.
-- Beş sekme: Bugün, Faaliyetler, Aile, Günlük, Özellikler.
-- Saray bahçesi sahnesi (güz): bahçıvan Yusuf Usta, nar ağaçları, turnalar, duyulan bilgiler (Zigetvar, Sokollu Paşa).
-- 19:00 aile sofrası: annen Nurbanu ve baban Selim; baban gittikten sonra yalnız annen. Üç aşamalı konuşma, ilişkiler ve hatıralar.
-- Kayıt anahtarı 0.7'nin 1566 sürümüyle aynıdır (`throne_save_v07_1566`); oradaki kayıtlar kaldığı yerden açılır.
-- Saate göre değişen gökyüzü ve ışıkla çizilmiş sahneler: oda penceresinden Kütahya kalesi, bahçe, sofra.
-- "Günü bitir" düğmesi yoktur. Gün, saat akarak biter.
+- Başlık ekranı (Devam et, Yeni oyun, Ayarlar, Hakkında) ve ayarlar: ses, büyük yazı, saat hızı.
+- **Saray haritası** (Saray sekmesi): kuşbakışı Kütahya sarayı, on mekân, saate göre ışık, kimin nerede olduğu. Bir yere dokun, bilgi panelini gör, "Git" ile yürü; yürüme süresi mesafeye göre geçer.
+- Mekânlar ve sahneleri: odan (mektup, pencere, dinlenme, uyku), annenin dairesi (sohbet; 19:00–19:30 arası sofra), hamam, ders odası (Arapça ve Kur'an, Tarih, Şiir ve hat; cuma ders yok), kütüphane (beş kitap, saatle ilerleme), talim meydanı (ok atma mini oyunu, Ferhad Ağa ile kılıç talimi, koşu), ahır (atın Kırat, bağ), avlu ve kapı, selamlık.
+- **Hikâye ve hedefler**: Bölüm 1 "Kütahya'da bir güz", Bölüm 2 "Sessiz saray" (babanın nereye gittiğini dört ipucundan ikisiyle çöz), Bölüm 3 "Yeni padişahın oğlu" (5. günde gelen haber). Hedefler Bugün sekmesinde.
+- **Mektuplar**: Murad'a ya da İsmihan'a üç ayrı tonda yaz; cevap 3–5 gün sonra sabah 09:00'da gelir, Günlük sekmesinde okunur.
+- Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
+- 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
+- Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
 ## Dosyalar
 
@@ -25,17 +23,25 @@ www/
   sw.js             çevrimdışı önbellek
   icons/icon.svg
   js/
-    config.js       denge sabitleri, karakterler, özellikler
+    config.js       denge sabitleri, karakterler, mekânlar, kitaplar
     util.js         biçimlendirme, takvim (Jülyen)
     state.js        oyun durumu, saat, kayıt/yükleme
-    sim.js          zamanın akışı, beden, dünya kuralları
-    ui.js           ekranlar, modal, bildirimler
-    art.js          tuval çizimleri
-    scenes.js       bahçe ve akşam sofrası
-    main.js         olaylar ve oyun döngüsü
+    sim.js          zamanın akışı, yürüme, beden, dünya kuralları
+    ui.js           ekranlar, harita paneli, modal, bildirimler
+    art.js          ortak çizimler: gökyüzü, oda, bahçe, sofra, portre
+    art2.js         ders, kütüphane, talim, ahır, hamam, avlu, selamlık
+    placeart.js     mekân → resim eşlemesi
+    map.js          saray haritası ve dokunma
+    scenes.js       sahne iskeleti, bahçe, sofra, mekâna gitme
+    places.js       mekân sahneleri
+    minigame.js     ok atma
+    story.js        bölümler, hedefler, büyük olaylar
+    letters.js      mektuplaşma
+    audio.js        sesler ve ayarlar
+    main.js         olaylar, başlık ekranı, oyun döngüsü
 ```
 
-Denge ayarları yalnızca `js/config.js` içindedir.
+Denge ayarları `js/config.js` içindedir.
 
 ## Tarayıcıda çalıştırma
 

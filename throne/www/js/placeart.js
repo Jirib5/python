@@ -1,0 +1,23 @@
+// Her mekânın resmi: Bugün ekranındaki büyük resim ve sahne resmi aynı yerden gelir.
+import { CHAR } from "./config.js";
+import { S } from "./state.js";
+import { placeNow, fatherAway } from "./sim.js";
+import { drawRoom, drawGarden, drawDinner } from "./art.js";
+import { drawClassroom, drawLibrary, drawTraining, drawStable, drawBath, drawCourtyard, drawSelamlik } from "./art2.js";
+
+const here = (id, loc) => placeNow(id) === loc;
+
+export function drawPlace(ctx, w, h, m, id) {
+  switch (id) {
+    case "bahce": return drawGarden(ctx, w, h, m);
+    case "anne": return drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: null });
+    case "ders": return drawClassroom(ctx, w, h, m, { hoca: here("hoca", "ders") ? CHAR.hoca.look : null });
+    case "kutuphane": return drawLibrary(ctx, w, h, m);
+    case "talim": return drawTraining(ctx, w, h, m, { ferhad: here("ferhad", "talim") ? CHAR.ferhad.look : null });
+    case "ahir": return drawStable(ctx, w, h, m, {});
+    case "hamam": return drawBath(ctx, w, h, m, performance.now() / 1000);
+    case "avlu": return drawCourtyard(ctx, w, h, m, { open: m >= 360 && m < 1260 });
+    case "baba": return drawSelamlik(ctx, w, h, m, { empty: fatherAway() });
+    default: return drawRoom(ctx, w, h, m, { asleep: S && S.p.state === "uyuyor" });
+  }
+}

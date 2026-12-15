@@ -1,0 +1,87 @@
+// Hikâye bölümleri, hedefler ve büyük olaylar.
+import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
+import { minuteListeners, changeRel } from "./sim.js";
+import { BOOKS } from "./config.js";
+
+const c = () => S.w.counters;
+export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
+const sentTo = (id, since = 0) => S.w.letters.out.some(l => l.to === id && l.day >= since);
+const booksDone = () => BOOKS.filter(b => (S.w.books[b.id] || 0) >= b.hours).length;
+
+export const CHAPTERS = {
+  1: {
+    title: "Kütahya'da bir güz",
+    intro: "Baban sancağın başında, deden seferde. Saray her zamanki düzeninde.",
+    goals: [
+      { id: "bahce", text: "Saray bahçesini gez", done: () => counter("bahce_ziyaret") > 0 },
+      { id: "ders", text: "Hoca Sinan Efendi'yle bir ders yap", done: () => counter("ders_toplam") > 0 },
+      { id: "talim", text: "Talim meydanında ok at", done: () => S.w.best.archery > 0 },
+      { id: "sofra", text: "Akşam sofrasına katıl", done: () => counter("sofra_toplam") > 0 },
+    ],
+  },
+  2: {
+    title: "Sessiz saray",
+    intro: "Baban gece saraydan ayrıldı. Kimse nereye gittiğini söylemiyor.",
+    goals: [
+      { id: "ipucu", text: "Babanın nereye gittiğini çöz: avludaki muhafızlara, ahırdaki seyise, selamlıktaki kâtibe ya da annene sor", done: () => clues() >= 2, progress: () => Math.min(clues(), 2) + "/2 ipucu" },
+      { id: "mektup", text: "Ağabeyin Murad'a mektup yaz", done: () => sentTo("murad") },
+      { id: "at", text: "Atın Kırat'a bin", done: () => counter("binis") > 0 },
+      { id: "kitap", text: "Kütüphaneden bir kitap bitir", done: () => booksDone() > 0, progress: () => { const b = BOOKS.map(b => (S.w.books[b.id] || 0) / b.hours); return Math.round(Math.min(1, Math.max(0, ...b)) * 100) + "%"; } },
+    ],
+  },
+  3: {
+    title: "Yeni padişahın oğlu",
+    intro: "Deden vefat etti; baban İstanbul'da tahta oturdu. Hayatın değişmek üzere.",
+    goals: [
+      { id: "anne_dinle", text: "Annenin dairesine git, onu dinle", done: () => counter("anne_haber") > 0 },
+      { id: "hoca_sor", text: "Hocana bu yeni düzeni sor", done: () => counter("hoca_haber") > 0 },
+      { id: "mektup3", text: "Murad'a ya da İsmihan'a mektup yaz", done: () => sentTo("murad", c().taht_gun || 0) || sentTo("ismihan", c().taht_gun || 0) },
+      { id: "ok35", text: "Talimde 35 puan ya da üstü ok at", done: () => S.w.best.archery >= 35, progress: () => "En iyi: " + S.w.best.archery },
+    ],
+  },
+};
+
+export const chapter = () => CHAPTERS[S.w.chapter] || CHAPTERS[1];
+
+export function checkGoals() {
+  if (!S) return;
+  const ch = chapter();
+  for (const g of ch.goals) {
+    const key = S.w.chapter + ":" + g.id;
+    if (!S.w.goalsDone.includes(key) && g.done()) {
+      S.w.goalsDone.push(key);
+      hooks.toast("Hedef tamamlandı: " + g.text.split(":")[0]);
+      hooks.sound("chime");
+      if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
+        c()["bolum_bitti_" + S.w.chapter] = 1;
+        journal("Bölümün bütün hedeflerini tamamladın: " + ch.title + ".", "olay");
+        if (S.w.chapter === 3) hooks.story("0.9'un sonu", "Yeni padişahın oğlu olarak ilk günlerini geride bıraktın. Saray İstanbul'a taşınmaya hazırlanıyor.\n\nHikâye bir sonraki sürümde, İstanbul'da, Yeni Saray'da devam edecek. O zamana kadar Kütahya'da yaşamaya devam edebilirsin: saat akmaya, sofra kurulmaya, Kırat seni beklemeye devam ediyor.");
+      }
+    }
+  }
+}
+export const goalDone = g => S.w.goalsDone.includes(S.w.chapter + ":" + g.id);
+
+// Her dakika: bölüm geçişleri ve ipuçlarının birleşmesi
+minuteListeners.push(m => {
+  const k = c();
+  checkGoals();
+  if (S.w.chapter === 1 && k.baba_yolda && S.p.state === "uyanik" && !R.scene) {
+    S.w.chapter = 2;
+    hooks.story("İkinci bölüm: Sessiz saray", "Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nNereye gittiğini öğrenmek için sarayda dolaş: avludaki muhafızlar, ahırdaki seyis, selamlıktaki kâtip ya da annen bir şey biliyor olabilir.");
+  }
+  if (S.w.chapter === 2 && clues() >= 2 && !k.tahmin) {
+    k.tahmin = 1;
+    journal("İpuçlarını birleştirdin: ordudan gelen gizli bir mektup, batıya giden yol, menzil menzil değiştirilen atlar. Baban büyük bir aceleyle İstanbul'a gidiyor olmalı. Bu kadar acele ancak çok büyük bir haberle olur.", "gozlem", ["tahmin"]);
+    hooks.toast("İpuçlarını birleştirdin: baban İstanbul yolunda olmalı.");
+  }
+  // Beşinci gün: haber resmen gelir (oyunun kurgusunda tarih sabitlenmiştir)
+  if (S.w.chapter === 2 && dayIndex() >= 5 && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
+    k.taht = 1; k.taht_gun = dayIndex();
+    S.w.chapter = 3;
+    changeRel("anne", "guven", 3);
+    journal("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun.", "dogrulanmis", ["taht"]);
+    hooks.story("Üçüncü bölüm: Yeni padişahın oğlu",
+      "Bir ağa seni annenin dairesine çağırıyor. Annen ayakta, gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü ordu dönene kadar gizli tutuldu. Baban o gece haberi aldı ve İstanbul'a gitti. Şimdi tahtta oturuyor.\"\n\nBir an susuyor, sonra ekliyor: \"Artık padişahın oğlusun. Her sözün, her adımın tartılacak.\"");
+  }
+});
