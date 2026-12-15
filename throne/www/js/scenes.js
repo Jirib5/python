@@ -111,6 +111,12 @@ export function gainsText(res) {
   if (res.efficiency < 0.75) t += " (yorgunluk verimini düşürdü)";
   return t;
 }
+// Cesaret isteyen seçenek: yeterli değilse kilitli görünür ve neden kilitli olduğu yazılır.
+export function brave(text, fn, need = 35) {
+  const v = Math.floor(S.p.traits.cesaret || 0);
+  return v >= need ? { text: "⚔ " + text, fn } : { text: "⚔ " + text, fn, disabled: true, reason: "Cesaret " + need + " gerekir (şu an " + v + ")." };
+}
+
 // Bir aracıyla konuş: karakterler hakkındaki bilgiler buradan gelir.
 export function informantChoice(sc, src, done, gossip) {
   const inf = INFORMANTS[src], k = "bilgi_" + src, used = flag(k);
@@ -191,7 +197,7 @@ function gardenScene() {
     sc.setText(withGains(t, r)); menu();
   }
   async function explore() {
-    const r = await sc.run({ title: "Bahçeyi keşfediyorsun", minutes: 30, kind: "bedensel", mental: 1, physical: 3, traits: { merak: .5, gozlem: .4 }, rep: "kesif" });
+    const r = await sc.run({ title: "Bahçeyi keşfediyorsun", minutes: 30, kind: "bedensel", mental: 1, physical: 3, traits: { gozlem: .6, zeka: .15 }, rep: "kesif" });
     let t = "Yollardan sapıp duvar diplerine, eski çınarın arkasına kadar yürüyorsun.";
     if (Math.random() < .5) t += "\n\n" + randomEvent();
     sc.setText(withGains(t, r)); menu();
@@ -294,6 +300,7 @@ function dinnerScene() {
       { text: "Babana ordudan haber sor", fn: askArmy },
       { text: "Babandan bir beyit iste", fn: askPoem },
       { text: "Manisa'daki yeğenini sor", fn: askNephew },
+      brave("\"Ben de dedemin ordusunda olmak isterim!\"", wantArmy, 30),
       early(),
     ]);
     else if (beat === 2) sc.setChoices([
@@ -353,8 +360,17 @@ function dinnerScene() {
     journal("Baban anlattı: deden Sultan Süleyman baharda Macaristan seferine çıkmış; enişten Sokollu Paşa yanındaymış.", "aile", ["sefer"]);
     say(t, r, "Babana ordudan haber sordun.");
   }
+  async function wantArmy() {
+    const r = await talk("Babana sefere gitmek istediğini söylüyorsun", { cesaret: .5, siyasi: .1 });
+    changeRel("baba", "saygi", 3); changeRel("anne", "guven", -1);
+    addCounter("cesur_soz");
+    let t = "Sofrada bir an kimse kıpırdamıyor. Sonra baban gülüyor, ama gözleri ciddi: \"Kılıcı tutmadan seferi isteyen çok olur, oğlum. Ferhad Ağa'ya söyle, seni bundan böyle daha sert çalıştırsın.\"";
+    t += "\n\nAnnen kâsesini yavaşça bırakıyor: \"Sefer çocuk oyunu değil.\" Ama sesinde bir parça da gurur var.";
+    journal("Sofrada babana dedemin ordusunda olmak istediğimi söyledim. Baban Ferhad Ağa'nın beni daha sert çalıştırmasını istedi.", "aile", ["sefer"]);
+    say(t, r, "Sefere gitmek istediğini söyledin.");
+  }
   async function askPoem() {
-    const r = await talk("Babandan bir beyit istiyorsun", { bilgi: .3, sosyal: .2 });
+    const r = await talk("Babandan bir beyit istiyorsun", { zeka: .3, sosyal: .2 });
     let t;
     if (mood("baba") === "dalgin") { t = "Baban gülümsüyor ama başını sallıyor: \"Bu akşam kalemim kurudu, oğlum. Başka bir gece.\""; changeRel("baba", "sevgi", 1); }
     else { t = "Babanın yüzü aydınlanıyor. Son yazdığı bir gazelden iki dize okuyor. Sözlerin hepsini anlamasan da sesindeki keyfi seviyorsun. Annen de gülümsüyor."; changeRel("baba", "sevgi", 3); }

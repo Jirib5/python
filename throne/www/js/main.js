@@ -77,7 +77,7 @@ const ACTIONS = {
   },
   reign() {
     modal("Yıllar geçsin mi?", "Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin.", [
-      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, onClose: showTitle }); } },
+      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; })), onClose: showTitle }); } },
       { text: "Vazgeç", small: true },
     ]);
   },

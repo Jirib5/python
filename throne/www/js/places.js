@@ -100,7 +100,7 @@ SCENES.oda = () => {
   async function write(to, k) {
     const fast = has("ulak");
     sc.setText("Kalemi mürekkebe batırıp yazmaya başlıyorsun…");
-    const r = await sc.run({ title: "Mektup yazıyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, bilgi: .2 }, anim: "mektup", real: 10.5, extra: { fast } });
+    const r = await sc.run({ title: "Mektup yazıyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, zeka: .2 }, anim: "mektup", real: 10.5, extra: { fast } });
     take("ulak");
     writeLetter(to, k, fast); setFlag("mektup_yazildi");
     const name = to === "murad" ? "ağabeyin Murad'a" : "ablan İsmihan'a";
@@ -200,9 +200,9 @@ SCENES.hamam = () => {
 
 // ============================================================ ders odası
 const LESSONS = [
-  { id: "arapca", name: "Arapça ve Kur'an", traits: { bilgi: 1.2, sabir: .5 }, text: ["Hoca Sinan Efendi Arapça sarf kurallarını tahtaya yazdırıyor. Fiillerin çekimleri kafanda dönüp duruyor.", "Bugün Kur'an'dan bir sure okuyup anlamını konuşuyorsunuz. Hoca okuyuşunu düzeltiyor."] },
-  { id: "tarih", name: "Tarih", traits: { siyasi: 1, bilgi: .7 }, text: ["Hoca, Osman Gazi'nin rüyasını ve Söğüt'ten çıkan beyliği anlatıyor.", "Bugünün konusu Fatih'in İstanbul'u alışı. Hoca topların döküldüğü yeri haritada gösteriyor.", "Hoca Yavuz Sultan Selim'in Mısır seferini anlatıyor; deden Süleyman'ın babası."] },
-  { id: "siir", name: "Şiir ve hat", traits: { bilgi: .6, sabir: .8, sosyal: .2 }, text: ["Hoca bir gazelin vezinini çözdürüyor, sonra senden bir beyit yazmanı istiyor.", "Kamış kalemle harfleri çiziyorsun; hoca elif'in nasıl dik durması gerektiğini gösteriyor."] },
+  { id: "arapca", name: "Arapça ve Kur'an", traits: { zeka: 1.2, sabir: .5 }, text: ["Hoca Sinan Efendi Arapça sarf kurallarını tahtaya yazdırıyor. Fiillerin çekimleri kafanda dönüp duruyor.", "Bugün Kur'an'dan bir sure okuyup anlamını konuşuyorsunuz. Hoca okuyuşunu düzeltiyor."] },
+  { id: "tarih", name: "Tarih", traits: { siyasi: 1, zeka: .7 }, text: ["Hoca, Osman Gazi'nin rüyasını ve Söğüt'ten çıkan beyliği anlatıyor.", "Bugünün konusu Fatih'in İstanbul'u alışı. Hoca topların döküldüğü yeri haritada gösteriyor.", "Hoca Yavuz Sultan Selim'in Mısır seferini anlatıyor; deden Süleyman'ın babası."] },
+  { id: "siir", name: "Şiir ve hat", traits: { zeka: .6, sabir: .8, sosyal: .2 }, text: ["Hoca bir gazelin vezinini çözdürüyor, sonra senden bir beyit yazmanı istiyor.", "Kamış kalemle harfleri çiziyorsun; hoca elif'in nasıl dik durması gerektiğini gösteriyor."] },
 ];
 SCENES.ders = () => {
   const sc = placeScene("ders", {
@@ -235,7 +235,7 @@ SCENES.ders = () => {
     sc.after(t, r);
   }
   async function ask() {
-    const r = await sc.run({ title: "Hocana soru soruyorsun", minutes: 15, kind: "zihinsel", mental: 1, physical: 0, traits: { merak: .4, bilgi: .2 } });
+    const r = await sc.run({ title: "Hocana soru soruyorsun", minutes: 15, kind: "zihinsel", mental: 1, physical: 0, traits: { zeka: .4, gozlem: .2 } });
     setFlag("hoca_soru");
     const t = ch() === 2
       ? "\"Hocam, bir şehzade sancağını izinsiz bırakabilir mi?\" Hoca uzun süre susuyor. \"Ancak padişahın emriyle… ya da çok büyük bir hâl olduğunda.\" Bakışlarını kaçırıyor."
@@ -243,7 +243,7 @@ SCENES.ders = () => {
     sc.after(t, r);
   }
   async function askNew() {
-    const r = await sc.run({ title: "Hocanla konuşuyorsun", minutes: 20, kind: "zihinsel", mental: 2, physical: 0, traits: { siyasi: .8, bilgi: .3 } });
+    const r = await sc.run({ title: "Hocanla konuşuyorsun", minutes: 20, kind: "zihinsel", mental: 2, physical: 0, traits: { siyasi: .8, zeka: .3 } });
     addCounter("hoca_haber"); changeRel("hoca", "guven", 2);
     journal("Hoca Sinan Efendi, Fatih'in kanunnamesinden ve şehzadelerin kaderinden çekinerek söz etti. Seni sabırlı ve sadık olmaya çağırdı.", "olay", ["taht"]);
     sc.after("Hoca kapıyı kapatıyor. \"Fatih Sultan Mehmed'in kanunnamesini okuduk, hatırlar mısın? Nizam-ı âlem için…\" Cümlesini bitirmiyor.\n\n\"Sen ilmine sarıl, oğlum. Ağabeyine sadık ol, kimsenin hevesine alet olma. Allah ömür verirse, kalemle de devlete hizmet edilir.\"", r);
@@ -320,14 +320,14 @@ SCENES.talim = () => {
     sc.setText("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nResme dokun ya da boşluk tuşuna bas.");
     sc.setChoices([]);
     const res = await archery(document.getElementById("art"), {
-      skill: S.p.traits.askeri + (has("yay") ? 20 : 0), wind: has("oklar") ? 0.45 : 1, m: mod(),
+      skill: S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3 + (has("yay") ? 20 : 0), wind: has("oklar") ? 0.45 : 1, m: mod(),
       onShot: s => hooks.sound(s.score ? "hit" : "bow"),
     });
     mini = false; sc.busy = false;
     const score = res.score, best = S.w.best.archery;
     if (score > best) S.w.best.archery = score;
     addCounter("ok_toplam");
-    const r = await sc.run({ title: "Okları topluyorsun", minutes: 20, kind: "bedensel", mental: 2, physical: 5, traits: { askeri: .3 + score / 50 * 1.2, sabir: .2 }, rep: "ok" });
+    const r = await sc.run({ title: "Okları topluyorsun", minutes: 20, kind: "bedensel", mental: 2, physical: 5, traits: { kuvvet: .3 + score / 50 * 1.2, gozlem: .15, sabir: .2 }, rep: "ok" });
     let t = "Beş oktan " + score + " puan aldın.";
     if (score > best && best > 0) t += " Bu senin en iyi atışın!";
     if (here("ferhad", "talim")) t += score >= 35 ? " Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"" : score >= 20 ? " Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"" : " Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"";
@@ -347,12 +347,12 @@ SCENES.talim = () => {
     sc.setText("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner.");
     sc.setChoices([]);
     const res = await swordDuel(document.getElementById("art"), {
-      skill: S.p.traits.askeri, m: mod(), look: playerLook(), lives: has("kalkan") ? 4 : 3,
+      skill: S.p.traits.kuvvet, courage: S.p.traits.cesaret, m: mod(), look: playerLook(), lives: has("kalkan") ? 4 : 3,
       onEvent: k => hooks.sound(k === "miss" ? "hit" : "clang"),
     });
     mini = false; sc.busy = false;
     addCounter("kilic_toplam"); if (res.won) addCounter("kilic_zafer");
-    const r = await sc.run({ title: "Kılıç talimi", minutes: 30, kind: "bedensel", mental: 3, physical: 12, traits: { askeri: .5 + res.crits * .25 + (res.won ? .4 : 0), cesaret: .3 + res.crits * .08 }, rep: "kilic" });
+    const r = await sc.run({ title: "Kılıç talimi", minutes: 30, kind: "bedensel", mental: 3, physical: 12, traits: { kuvvet: .5 + res.crits * .25 + (res.won ? .4 : 0), dayaniklilik: .25, cesaret: .3 + res.crits * .08 }, rep: "kilic" });
     const f = here("ferhad", "talim");
     let t = res.won ? "Bali kılıcını indirip eğiliyor: \"Teslim, şehzadem.\"" : "Bali bugün seni yendi. Kalkmana elini uzatıyor.";
     t += "\n\nKritik: " + res.crits + " · Savuşturma: " + res.parries + " · Aldığın darbe: " + res.hits;
@@ -364,7 +364,7 @@ SCENES.talim = () => {
     sc.after(t, r);
   }
   async function run() {
-    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: { askeri: .3, sabir: .2 }, rep: "kosu" });
+    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: { dayaniklilik: .7, kuvvet: .15, sabir: .2 }, rep: "kosu" });
     sc.after("Meydanın çevresinde tur atıyorsun. Nefesin açılıyor, bacakların yanıyor.", r);
   }
   return sc;
@@ -395,7 +395,7 @@ SCENES.ahir = () => {
   }
   async function ride() {
     const bond = S.w.horse.bond, k = (.6 + bond / 100) * (has("eyer") ? 1.3 : 1);
-    const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, cesaret: .3 }, rep: "binis", anim: "binis", real: 8 });
+    const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, dayaniklilik: .25, cesaret: .3 }, rep: "binis", anim: "binis", real: 8 });
     S.w.horse.bond = Math.min(100, bond + 2); addCounter("binis");
     let t = bond < 40 ? "Kırat bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız."
       : pick(["Kırat'ı dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor.", "Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor.", "Kırat'la dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor."]);

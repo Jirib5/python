@@ -1,6 +1,6 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.10.0";
+export const VERSION = "0.11.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -59,17 +59,30 @@ export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan:
 export const IMPORTANT_KINDS = ["duyulan", "dogrulanmis", "bilgi"];
 export const IMPORTANT_TAGS = ["ipucu", "ulak", "baslangic", "taht", "mektup", "hediye", "tahmin", "kitap", "bolum", "sir", "yolda", "haber"];
 
+export const TRAIT_GROUPS = [["zihin", "Zihin"], ["beden", "Beden"], ["devlet", "İnsanlar ve devlet"]];
+// does: bu özellik oyunda neyi değiştirir (Özellikler sayfasında gösterilir)
 export const TRAITS = [
-  { id: "bilgi", name: "Bilgi", start: 15, info: "Derslerle, kitaplarla ve araştırmayla öğrendiklerin." },
-  { id: "binicilik", name: "Binicilik", start: 8, info: "Ata binme ve atı yönetme becerin. Doğuştan gelmez, çalışarak gelişir." },
-  { id: "askeri", name: "Askerî talim", start: 8, info: "Kılıç, ok ve bedenî eğitimle gelişen askerî becerin." },
-  { id: "gozlem", name: "Gözlem", start: 10, info: "Çevrendeki ayrıntıları ve insanların davranışlarını fark etme gücün." },
-  { id: "sosyal", name: "Sosyal beceri", start: 10, info: "İnsanlarla konuşma, onları anlama ve ilişki kurma becerin." },
-  { id: "cesaret", name: "Cesaret", start: 10, info: "Zor kararlar ve riskli durumlar karşısındaki tavrın." },
-  { id: "merak", name: "Merak", start: 12, info: "Yeni yerleri, bilgileri ve soruları keşfetme isteğin." },
-  { id: "sabir", name: "Sabır", start: 10, info: "Uzun ve dikkat isteyen işlere dayanma gücün." },
-  { id: "siyasi", name: "Siyasî bilgi", start: 6, info: "Devlet işlerini, saray dengelerini ve yönetimi anlama becerin." },
+  { id: "zeka", name: "Zekâ", g: "zihin", start: 15, info: "Kavrama, akıl yürütme ve öğrenme gücün. Ders, kitap ve hocanla konuşmalarla gelişir.",
+    does: ["Ders, kitap ve mektuptan aldığın kazancı artırır (40'ta +%10, 80'de +%30).", "Hocanın zor sorularında doğru cevabı görmeni kolaylaştırır.", "Tahta çıkınca divanda hazinenin hesabını daha iyi tutarsın."] },
+  { id: "gozlem", name: "Gözlem", g: "zihin", start: 10, info: "Çevrendeki ayrıntıları ve insanların yüzündeki ifadeyi fark etme gücün.",
+    does: ["Karakterlerin ruh hâlini ve sırlarını daha erken sezersin.", "Okçulukta rüzgârın yönünü daha iyi okursun.", "Tahtta suikast ve fesat haberlerini önceden duyarsın."] },
+  { id: "sabir", name: "Sabır", g: "zihin", start: 10, info: "Uzun ve dikkat isteyen işlere dayanma gücün.",
+    does: ["Zihinsel yorgunluğun daha yavaş birikir.", "Uzun kitapları bitirmen kolaylaşır.", "Divanda aceleci kararların bedeli azalır."] },
+  { id: "kuvvet", name: "Kuvvet", g: "beden", start: 8, info: "Kol ve beden gücün. Kılıç, ok ve güreş talimiyle gelişir.",
+    does: ["Kılıç düellosunda ok daha yavaş kayar: vurmak kolaylaşır.", "Okun daha düz ve uzağa gider.", "Sefere bizzat çıkarsan ordunun gücüne katılır."] },
+  { id: "dayaniklilik", name: "Dayanıklılık", g: "beden", start: 10, info: "Yorgunluğa, soğuğa ve uzun yollara dayanma gücün. Koşu, binicilik ve talimle gelişir.",
+    does: ["Bedensel yorgunluğun daha yavaş birikir (60'ta %25 daha az).", "Hastalıktan daha çabuk iyileşirsin.", "Seferde ordunun aylık kaybını azaltır."] },
+  { id: "binicilik", name: "Binicilik", g: "beden", start: 8, info: "Ata binme ve atı yönetme becerin. Doğuştan gelmez, çalışarak gelişir.",
+    does: ["At binişinde daha uzun ve güvenli sürersin.", "Avda ve törenlerde itibar kazandırır."] },
+  { id: "cesaret", name: "Cesaret", g: "devlet", start: 10, info: "Korkuya rağmen doğru olanı yapabilme gücün. Riskli seçimler, düello ve dürüst cevaplarla gelişir.",
+    does: ["Kılıç düellosunda kritik bölge genişler (her 10 puan için biraz daha).", "Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü).", "Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin."] },
+  { id: "sosyal", name: "Sosyal beceri", g: "devlet", start: 10, info: "İnsanlarla konuşma, onları anlama ve ilişki kurma becerin.",
+    does: ["Konuşmalarda sevgi ve güven daha hızlı artar.", "Hediyeler daha çok etkiler.", "Tahtta paşaların sadakatini korumana yardım eder."] },
+  { id: "siyasi", name: "Siyasî bilgi", g: "devlet", start: 6, info: "Devlet işlerini, saray dengelerini ve yönetimi anlama becerin.",
+    does: ["Saraydaki dengeleri ve taht yarışını daha iyi okursun.", "Tahta çıkınca divanda daha çok seçenek görürsün.", "Vezirlerin tehlikede olduğunu önceden fark etmeni sağlar."] },
 ];
+// Eski kayıtlardaki özellikleri yenilerine taşır
+export const TRAIT_MIGRATE = { bilgi: "zeka", askeri: "kuvvet" };
 
 // Ruh hâlleri: [adı, yüzden okunan ifade]
 export const MOODS = {
@@ -188,7 +201,7 @@ export const PLACES = {
   anne:      { name: "Annenin dairesi", short: "Annen", x: 80, y: 205, w: 170, h: 125, door: [250, 268], hours: [360, 1200], info: "Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur." },
   hamam:     { name: "Hamam", short: "Hamam", x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1200], info: "Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin." },
   ders:      { name: "Ders odası", short: "Ders", x: 320, y: 70, w: 170, h: 115, door: [405, 185], hours: [420, 1080], info: "Hoca Sinan Efendi sabahları burada ders verir." },
-  kutuphane: { name: "Kütüphane", short: "Kütüphane", x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [720, 1200], info: "Babanın kitapları ve sarayın yazmaları." },
+  kutuphane: { name: "Kütüphane", short: "Kütüphane", x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [480, 1080], info: "Babanın kitapları ve sarayın yazmaları. 08:00'de açılır, 18:00'de kapanır." },
   bahce:     { name: "Saray bahçesi", short: "Bahçe", x: 320, y: 225, w: 355, h: 205, door: [497, 430], hours: [300, 1320], info: "Serviler, havuz, nar ağaçları. Bahçıvan Yusuf Usta burada çalışır." },
   baba:      { name: "Selamlık", short: "Selamlık", x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: "Babanın dairesi ve sancağın divanı." },
   talim:     { name: "Talim meydanı", short: "Talim", x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: "Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı." },
@@ -202,9 +215,9 @@ export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) 
 export const BOOK_LEVEL = d => d >= 10 ? "Çok zor" : d >= 5 ? "Zor" : "Kolay";
 export const BOOKS = [
   { id: "kabusname", name: "Kâbusnâme", days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Bir hükümdarın oğluna öğütleri: sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
-  { id: "sehname", name: "Şehnâme", days: 5, traits: { merak: 1.5, cesaret: 1 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
+  { id: "sehname", name: "Şehnâme", days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
   { id: "gulistan", name: "Gülistan", days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
-  { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { bilgi: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
-  { id: "tarih", name: "Tevârih-i Âl-i Osman", days: 5, traits: { siyasi: 2, bilgi: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
+  { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { zeka: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
+  { id: "tarih", name: "Tevârih-i Âl-i Osman", days: 5, traits: { siyasi: 2, zeka: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
 ];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };
