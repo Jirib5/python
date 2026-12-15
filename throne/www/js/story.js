@@ -58,7 +58,7 @@ export function checkGoals() {
       earn(15, "Hedef ödülü:");
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
-        journal("Bölümün bütün hedeflerini tamamladın: " + ch.title + ".", "olay");
+        journal("Bölümün bütün hedeflerini tamamladın: " + ch.title + ".", "olay", ["bolum"]);
         if (S.w.chapter === 3) hooks.story("0.9'un sonu", "Yeni padişahın oğlu olarak ilk günlerini geride bıraktın. Saray İstanbul'a taşınmaya hazırlanıyor.\n\nHikâye bir sonraki sürümde, İstanbul'da, Yeni Saray'da devam edecek. O zamana kadar Kütahya'da yaşamaya devam edebilirsin: saat akmaya, sofra kurulmaya, Kırat seni beklemeye devam ediyor.");
       }
     }

@@ -43,7 +43,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
         }
         // bilgi şeridi
         ctx.fillStyle = "rgba(20,5,9,.78)"; ctx.fillRect(0, 0, w, 40);
-        ctx.fillStyle = "#f4e8cc"; ctx.font = "600 16px Alegreya Sans, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.fillStyle = "#f4e8cc"; ctx.font = "600 16px 'Source Sans 3', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
         ctx.fillText("Ok " + Math.min(shots.length + 1, arrows) + "/" + arrows + "   Puan " + total(), 12, 20);
         ctx.textAlign = "right";
         ctx.fillText("Rüzgâr " + (wind > 0.15 ? "→" : wind < -0.15 ? "←" : "·") + "   Dokun ya da boşluk: bırak", w - 12, 20);

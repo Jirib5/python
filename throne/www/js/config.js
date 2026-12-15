@@ -30,6 +30,12 @@ export const C = {
   GARDEN_FROM: 300, GARDEN_UNTIL: 1320,
 
   AUTOSAVE_MIN: 30, AUTOSAVE_REAL_MS: 5000,
+  // Özellik büyüme eğrisi: değer yükseldikçe kazanç azalır. 0 = eğri yok, 1 = normal, 2 = çok yavaş.
+  TRAIT_CURVE: 1,
+  // Aynı faaliyetin gün içindeki tekrarı: 1. sefer tam, 2. yarım, sonrası özellik vermez.
+  REPEAT_GAIN: [1, 0.5, 0],
+  // Çarşı (Hacı Ömer'in tezgâhı): sabah ezanından sonra açılır, ikindiden sonra kapanır.
+  SHOP_FROM: 480, SHOP_UNTIL: 1080,
   NEWS_NIGHT: 1365, NEWS_MORNING: 360,   // 22:45 gizli ulak; ertesi sabah 06:00 babanın gidişi duyulur
 };
 
@@ -48,7 +54,10 @@ export const WEEKDAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma"
 
 export const STATE_NAMES = { uyanik: "Uyanık", yolda: "Yürüyor", faaliyette: "Bir işle meşgul", dinleniyor: "Dinleniyor", uyuyor: "Uyuyor" };
 export const DINNER_NAMES = { bekliyor: "Henüz başlamadı", katildi: "Bu akşam sofradaydın", kacirildi: "Bu akşamki sofrayı kaçırdın" };
-export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan: "Duyulan bilgi", gozlem: "Gözlem", dogrulanmis: "Doğrulanmış bilgi" };
+export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan: "Duyulan bilgi", gozlem: "Gözlem", dogrulanmis: "Doğrulanmış bilgi", bilgi: "Öğrendiğin" };
+// Günlükte "Önemli" bölümüne düşen kayıtlar
+export const IMPORTANT_KINDS = ["duyulan", "dogrulanmis", "bilgi"];
+export const IMPORTANT_TAGS = ["ipucu", "ulak", "baslangic", "taht", "mektup", "hediye", "tahmin", "kitap", "bolum", "sir", "yolda", "haber"];
 
 export const TRAITS = [
   { id: "bilgi", name: "Bilgi", start: 15, info: "Derslerle, kitaplarla ve araştırmayla öğrendiklerin." },
@@ -177,9 +186,9 @@ export const MAP_PEOPLE = ["baba", "anne", "hoca", "ferhad", "bostanci"];
 export const PLACES = {
   oda:       { name: "Odan", short: "Odan", x: 80, y: 70, w: 160, h: 110, door: [160, 180], hours: null, info: "Yatağın, yazı masan ve pencereden kale." },
   anne:      { name: "Annenin dairesi", short: "Annen", x: 80, y: 205, w: 170, h: 125, door: [250, 268], hours: [360, 1200], info: "Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur." },
-  hamam:     { name: "Hamam", short: "Hamam", x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1320], info: "Kubbeli saray hamamı. Günde bir kez yorgunluğunu atabilirsin." },
+  hamam:     { name: "Hamam", short: "Hamam", x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1200], info: "Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin." },
   ders:      { name: "Ders odası", short: "Ders", x: 320, y: 70, w: 170, h: 115, door: [405, 185], hours: [420, 1080], info: "Hoca Sinan Efendi sabahları burada ders verir." },
-  kutuphane: { name: "Kütüphane", short: "Kütüphane", x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [420, 1200], info: "Babanın kitapları ve sarayın yazmaları." },
+  kutuphane: { name: "Kütüphane", short: "Kütüphane", x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [720, 1200], info: "Babanın kitapları ve sarayın yazmaları." },
   bahce:     { name: "Saray bahçesi", short: "Bahçe", x: 320, y: 225, w: 355, h: 205, door: [497, 430], hours: [300, 1320], info: "Serviler, havuz, nar ağaçları. Bahçıvan Yusuf Usta burada çalışır." },
   baba:      { name: "Selamlık", short: "Selamlık", x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: "Babanın dairesi ve sancağın divanı." },
   talim:     { name: "Talim meydanı", short: "Talim", x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: "Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı." },
@@ -189,12 +198,13 @@ export const PLACES = {
 export const WALK_UNITS_PER_MIN = 70;
 export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, v.name]));
 
-// ---------- kütüphanedeki kitaplar: hours = bitirmek için gereken okuma saati
+// ---------- kütüphanedeki kitaplar: days = bitirmek için kaç günlük okuma (günde bir oturum)
+export const BOOK_LEVEL = d => d >= 10 ? "Çok zor" : d >= 5 ? "Zor" : "Kolay";
 export const BOOKS = [
-  { id: "kabusname", name: "Kâbusnâme", hours: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Bir hükümdarın oğluna öğütleri: sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
-  { id: "sehname", name: "Şehnâme", hours: 5, traits: { merak: 1.5, cesaret: 1 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
-  { id: "gulistan", name: "Gülistan", hours: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
-  { id: "siyer", name: "Siyer-i Nebî", hours: 4, traits: { bilgi: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
-  { id: "tarih", name: "Tevârih-i Âl-i Osman", hours: 4, traits: { siyasi: 2, bilgi: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
+  { id: "kabusname", name: "Kâbusnâme", days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Bir hükümdarın oğluna öğütleri: sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
+  { id: "sehname", name: "Şehnâme", days: 5, traits: { merak: 1.5, cesaret: 1 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
+  { id: "gulistan", name: "Gülistan", days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
+  { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { bilgi: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
+  { id: "tarih", name: "Tevârih-i Âl-i Osman", days: 5, traits: { siyasi: 2, bilgi: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
 ];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };

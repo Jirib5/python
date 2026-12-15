@@ -40,7 +40,8 @@ minuteListeners.push(m => {
     S.w.letters.inbox.push({ from: l.to, day: dayIndex(), text, read: false });
     changeRel(l.to, "sevgi", 2); changeRel(l.to, "guven", 1);
     journal((l.to === "murad" ? "Murad'dan" : "İsmihan'dan") + " mektup geldi.", "aile", ["mektup"]);
-    hooks.toast((l.to === "murad" ? "Ağabeyin Murad'dan" : "Ablan İsmihan'dan") + " mektup geldi. Günlük sekmesinde okuyabilirsin.");
+    hooks.toast((l.to === "murad" ? "Ağabeyin Murad'dan" : "Ablan İsmihan'dan") + " mühürlü bir mektup geldi. Günlük sekmesinde açabilirsin.");
     hooks.sound("chime");
+    if (hooks.letter) setTimeout(() => hooks.letter(S.w.letters.inbox.length - 1), 400);
   }
 });

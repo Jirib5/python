@@ -8,33 +8,50 @@ import {
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
-import { giftsOwned, giveGift } from "./shop.js";
+import { giftsOwned, giveGift, playerLook } from "./shop.js";
+import { drawAction } from "./anim.js";
+import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
+import { formatNarr, formatChoice, speak, stopSpeaking } from "./text.js";
+import { settings } from "./audio.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, "Sakin"])[1];
 
 export function drawArt() {
   const sc = R.scene; if (!sc) return;
-  paint($("art"), (ctx, w, h) => sc.draw(ctx, w, h, mod()));
+  paint($("art"), (ctx, w, h) => {
+    if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
+    sc.draw(ctx, w, h, mod());
+  });
+}
+// Animasyon sırasında sahneye dokunmak işi hızlandırır.
+export function hurryAction() {
+  const sc = R.scene; if (!sc || !sc.anim || !R.spend) return false;
+  R.spend.rate = Math.max(R.spend.rate, 120); return true;
 }
 
 // ============================================================ iskelet
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
-  sc.setText = t => { sc.text = t; $("sc-narr").textContent = t; };
+  sc.setText = t => {
+    sc.text = t; $("sc-narr").innerHTML = formatNarr(t);
+    if (settings.voice && t) speak(t.split(/\n{2,}/).slice(-2).join("\n\n"));
+  };
   sc.addText = t => sc.setText(sc.text + t);
   sc.setChoices = list => {
     sc.choices = list;
     $("sc-choices").innerHTML = list.map((c, i) =>
-      `<button type="button" class="b${c.small ? " s" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>${esc(c.text)}</button>`
+      `<button type="button" class="b${c.small ? " s" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>${formatChoice(c.text)}</button>`
       + (c.reason ? `<p class="small">${esc(c.reason)}</p>` : "")).join("");
     const st = $("story"); st.scrollTop = st.scrollHeight;
   };
   sc.run = async a => {
     sc.busy = true;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
-    const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")"; bl.hidden = false;
+    const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
+    if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = a.real || 8; }
     const r = await perform(a);
+    if (sc.anim) { sc.anim = null; drawArt(); }
     bl.hidden = true; sc.busy = false;
     return r;
   };
@@ -60,11 +77,34 @@ export function giftChoice(sc, who, back) {
 export function gainsText(res) {
   const parts = [];
   for (const id in res.gains) if (res.gains[id] >= 0.05) parts.push(TRAITS.find(t => t.id === id).name + " +" + num1(res.gains[id]));
-  if (!parts.length) return "";
+  if (!parts.length) return res.rep === 0 ? "Tekrar: Bunu bugün yeterince yaptın; artık özelliklerine bir şey katmıyor. Yarın yine işe yarar." : "";
   let t = "Gelişim: " + parts.join(", ");
+  if (res.rep > 0 && res.rep < 1) t += " (bugün ikinci kez: yarım kazanç)";
   if (res.efficiency < 0.75) t += " (yorgunluk verimini düşürdü)";
   return t;
 }
+// Bir aracıyla konuş: karakterler hakkındaki bilgiler buradan gelir.
+export function informantChoice(sc, src, done, gossip) {
+  const inf = INFORMANTS[src], k = "bilgi_" + src, used = flag(k);
+  return {
+    text: inf.name + " ile konuş (10 dk)", disabled: used, reason: used ? "Bugün " + inf.name + " ile zaten konuştun." : inf.role ? inf.name + ", " + inf.role + "." : "",
+    fn: async () => {
+      const r = await sc.run({ title: inf.name + " ile konuşuyorsun", minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .2 }, rep: "bilgi" });
+      setFlag(k);
+      const f = nextFrom(src);
+      let t;
+      if (f) { learn(f.id); t = f.say + "\n\nÖğrendin: " + whoName(f.about) + ": " + f.short; }
+      else {
+        t = pick(gossip);
+        const left = FACT_LEFT(src);
+        if (left) t += "\n\n" + inf.name + " bundan fazlasını anlatmıyor. " + whoName(left) + " ile aran ısındıkça belki daha çok şey paylaşır.";
+      }
+      done(t, r);
+    },
+  };
+}
+const FACT_LEFT = src => { if (!hasMoreFrom(src)) return null; const f = Object.values(FACT).find(f => f.src === src && !(S.w.facts || {})[f.id]); return f ? f.about : null; };
+
 export const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
 
 // ============================================================ bahçe
@@ -81,6 +121,10 @@ const YUSUF_TOPICS = [
     journal: "Yusuf Usta ile meyve ağaçları üzerine sohbet ettin.", kind: "olay" },
 ];
 
+const ALI = [
+  "Çırak Ali terini siliyor: \"Usta beni sabah ezanında kaldırdı, şehzadem. Güller su istermiş.\"",
+  "Ali kıkırdıyor: \"Dün havuza bir kurbağa düştü, Usta yarım gün onu kovaladı.\"",
+];
 function gardenScene() {
   let closing = false;
   const sc = makeScene({ title: "Saray bahçesi", draw: drawGarden });
@@ -93,12 +137,13 @@ function gardenScene() {
       { text: (isKnown("bostanci") ? "Yusuf Usta ile" : "Bahçıvanla") + " konuş (15 dk)", fn: talk, disabled: !!reason, reason },
       { text: "Bahçeyi keşfet (30 dk)", fn: explore },
       { text: "Biraz yürü (15 dk)", fn: walk },
+      isBetween(420, 1080) ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
       giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       { text: "Bahçeden ayrıl", fn: sc.leave, small: true },
     ].filter(Boolean));
   };
   async function sit() {
-    const r = await sc.run({ title: "Havuzun yanında oturuyorsun", minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 } });
+    const r = await sc.run({ title: "Havuzun yanında oturuyorsun", minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 }, rep: "havuz" });
     let t = "Mermer kenara oturup fıskiyenin sesini dinliyorsun. Düşüncelerin yavaşlıyor.";
     if (fatherAway()) t += " Aklın ister istemez babanın boş kalan dairesine gidiyor.";
     else if (mood("anne") === "endiseli") t += " Aklına bu sabah annenin yüzündeki gölge geliyor.";
@@ -118,13 +163,13 @@ function gardenScene() {
     sc.setText(withGains(t, r)); menu();
   }
   async function explore() {
-    const r = await sc.run({ title: "Bahçeyi keşfediyorsun", minutes: 30, kind: "bedensel", mental: 1, physical: 3, traits: { merak: .5, gozlem: .4 } });
+    const r = await sc.run({ title: "Bahçeyi keşfediyorsun", minutes: 30, kind: "bedensel", mental: 1, physical: 3, traits: { merak: .5, gozlem: .4 }, rep: "kesif" });
     let t = "Yollardan sapıp duvar diplerine, eski çınarın arkasına kadar yürüyorsun.";
     if (Math.random() < .5) t += "\n\n" + randomEvent();
     sc.setText(withGains(t, r)); menu();
   }
   async function walk() {
-    const r = await sc.run({ title: "Bahçede yürüyorsun", minutes: 15, kind: "bedensel", mental: -1, physical: 1.5, traits: { gozlem: .15 } });
+    const r = await sc.run({ title: "Bahçede yürüyorsun", minutes: 15, kind: "bedensel", mental: -1, physical: 1.5, traits: { gozlem: .15 }, rep: "yuru" });
     let t = "Servilerin arasındaki yolda ağır ağır yürüyorsun.";
     if (Math.random() < .2) t += "\n\n" + randomEvent();
     sc.setText(withGains(t, r)); menu();
@@ -404,6 +449,7 @@ export function openScene(id) {
 }
 
 export function closeScene() {
+  stopSpeaking();
   const sc = R.scene;
   R.scene = null;
   if (sc && sc.exit) sc.exit();

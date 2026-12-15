@@ -46,7 +46,8 @@ export const minuteListeners = [];
 export function walkMinutes(from, to) {
   if (from === to) return 0;
   const a = PLACES[from]?.door || [500, 465], b = PLACES[to]?.door || [500, 465];
-  return Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_UNITS_PER_MIN) + 1);
+  const m = Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_UNITS_PER_MIN;
+  return Math.max(2, Math.round(m * (hooks.travelMul ? hooks.travelMul() : 1)) + 1);
 }
 export async function travel(to) {
   const min = walkMinutes(S.p.loc, to);
@@ -117,10 +118,12 @@ export function efficiency(kind) {
 }
 export const effWord = v => v >= 0.9 ? "Yüksek" : v >= 0.75 ? "İyi" : v >= 0.55 ? "Düşük" : "Çok düşük";
 
+// Başta hızlı, yükseldikçe yavaş: 20'de ~%80, 50'de ~%45, 80'de ~%20 hız (TRAIT_CURVE=1).
+export const traitRate = v => Math.max(0.12, Math.pow(Math.max(0, 1 - v / 110), 1.4 * C.TRAIT_CURVE));
 export function growTrait(id, amount) {
   if (!(id in S.p.traits) || amount <= 0) return 0;
   const before = S.p.traits[id];
-  S.p.traits[id] = Math.min(100, before + amount);
+  S.p.traits[id] = Math.min(100, before + amount * traitRate(before));
   return S.p.traits[id] - before;
 }
 
@@ -258,12 +261,21 @@ export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_
 // ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir
 export async function perform(a) {
   setState("faaliyette");
-  await spend(a.minutes);
+  // Animasyonlu işler yavaş akar (a.real saniye), ekrana dokununca hızlanır.
+  await spend(a.minutes, a.real ? a.minutes / a.real : undefined);
   const eff = efficiency(a.kind), gains = {};
-  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff);
+  // Aynı şeyi gün içinde tekrar tekrar yapmak özellik kazandırmaz.
+  let rep = 1;
+  if (a.rep) {
+    if (!S.w.rep || S.w.rep.day !== dayIndex()) S.w.rep = { day: dayIndex(), n: {} };
+    const n = S.w.rep.n[a.rep] || 0;
+    S.w.rep.n[a.rep] = n + 1;
+    rep = C.REPEAT_GAIN[Math.min(n, C.REPEAT_GAIN.length - 1)];
+  }
+  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff * rep);
   addFatigue(a.mental || 0, a.physical || 0);
   setState("uyanik");
-  return { gains, efficiency: eff };
+  return { gains, efficiency: eff, rep };
 }
 
 // ============================================================ yeni oyun
@@ -271,7 +283,7 @@ export function newGame() {
   finishSpend();
   setS(freshState());
   startDay();
-  journal("Kütahya'daki şehzade sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim dört yılı aşkın süredir Kütahya sancakbeyi; deden Sultan Süleyman ise baharda Macaristan seferine çıktı. Akşam sofrası 19:00'da annen Nurbanu'nun dairesinde kurulacak.", "olay");
+  journal("Kütahya'daki şehzade sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim dört yılı aşkın süredir Kütahya sancakbeyi; deden Sultan Süleyman ise baharda Macaristan seferine çıktı. Akşam sofrası 19:00'da annen Nurbanu'nun dairesinde kurulacak.", "olay", ["baslangic"]);
   R.paused = false; R.lastSaveT = S.t; R.html = {};
   save();
 }

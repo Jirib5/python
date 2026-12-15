@@ -21,6 +21,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.9.2 güncellemesi
+
+- **Okunabilirlik:** Source Sans 3 yazı tipi, paragraflara bölünmüş anlatım, konuşmalar vurgulu, kazanımlar rozet; isteğe bağlı sesli anlatım (Türkçe ses varsa).
+- **Kılıç düellosu** (talim meydanı): zırhlı sipahiye karşı ileri geri giden oku altın bölgede durdur. Bölgenin yeri ve boyu her turda değişir. Kalkan talim zırhı bir can ekler.
+- **Özellik eğrisi:** özellikler başta hızlı, yükseldikçe yavaş gelişir (`C.TRAIT_CURVE`, 0 = eğri yok, 2 = çok yavaş).
+- **Tekrar sınırı:** aynı iş gün içinde 1. sefer tam, 2. sefer yarım, sonrası özellik vermez (`C.REPEAT_GAIN`). Göbek taşı günde bir.
+- **Saatler:** hamam 06:00–20:00, kütüphane 12:00–20:00, çarşı 08:00–18:00 (`C.SHOP_FROM/UNTIL`), talim 07:00–18:00.
+- **Kitaplar günler sürer:** günde bir oturum; kolay 3, zor 5, çok zor 10 gün.
+- **Karakter bilgisi:** kimin neyi sevdiğini aracılardan öğrenirsin (Kethüda Hatun, kütüphaneci Abdi Efendi, sipahi Bali, çırak Ali, kâtip Mehmed Efendi). Bazı bilgiler ancak o kişiyle aran ısınınca gelir. Aile kartlarında "Bildiklerin" (`js/facts.js`).
+- **Günlük:** "Önemli / Hepsi" seçimi; mektuplar mühürlü parşömen olarak açılır.
+- **Animasyonlu işler** (`js/anim.js`): dışarıyı izlerken atlılar, kervan, kuşlar ve konuşan insanlar; pencerede duman ve kuşlar; at binişi; kitap okuma. Resme dokunmak işi hızlandırır.
+- **Atlar:** Türkmen atı (yollar ¼ kısa) ve Arap atı (yollar neredeyse yarı sürede).
+
 ## Dosyalar
 
 ```

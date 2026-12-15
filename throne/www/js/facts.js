@@ -1,0 +1,74 @@
+// Karakterler hakkında bildiklerin. Bilgi kendiliğinden gelmez: onları tanıyan insanlarla konuşarak,
+// ya da kişiyle yakınlaştıkça öğrenirsin. Kim söylediyse kaydedilir.
+import { S, dayIndex, journal } from "./state.js";
+
+// src: kimden öğrenilir · about: kim hakkında · min: o kişiyle gereken en az sevgi · gift: bu bilgi hangi hediyeyi işaret eder
+export const INFORMANTS = {
+  kethuda: { name: "Kethüda Hatun", role: "annenin kethüdası" },
+  abdi: { name: "Abdi Efendi", role: "kütüphaneci" },
+  bali: { name: "Sipahi Bali", role: "Ferhad Ağa'nın sipahisi" },
+  ali: { name: "Çırak Ali", role: "Yusuf Usta'nın çırağı" },
+  katip: { name: "Kâtip Mehmed Efendi", role: "babanın kâtibi" },
+  anne: { name: "Annen", role: "" },
+  ferhad: { name: "Ferhad Ağa", role: "" },
+  hoca: { name: "Hoca Sinan Efendi", role: "" },
+};
+
+export const FACTS = [
+  // annen
+  { id: "anne_cini", about: "anne", src: "kethuda", gift: "cini_kase", short: "Kütahya çinisini çok sever.",
+    say: "Kethüda Hatun sesini alçaltıyor: \"Valide hanım Kütahya çinisine bayılır, şehzadem. Odasındaki mavi-beyaz kâseleri kimseye sildirmez, kendisi siler.\"" },
+  { id: "anne_tespih", about: "anne", src: "kethuda", gift: "tespih", short: "Akşamları kehribar tespih çeker; eskisinin ipi koptu.",
+    say: "Kethüda Hatun gülümsüyor: \"Anneniz akşam namazından sonra kehribar tespihini çeker. Geçen hafta ipi koptu, taneleri halının altından topladık. Hâlâ yenisini almadı.\"" },
+  { id: "anne_mektup", about: "anne", src: "kethuda", min: 55, short: "Mektuplarını kimseye bırakmaz, hepsini kendisi okur ve yazar.",
+    say: "Kethüda Hatun bir an duraksıyor: \"Anneniz gelen mektupları kendi eliyle açar, cevabını kendi yazar. Haremde bir şey olup da onun haberi olmaması mümkün değildir.\"" },
+  { id: "anne_murad", about: "anne", src: "anne", min: 70, short: "Geceleri Murad için dua eder; ondan haber gelmeyince uyuyamaz.",
+    say: "" },
+  // hocan
+  { id: "hoca_kalem", about: "hoca", src: "abdi", gift: "kalemlik", short: "Sedef kalem kutusu kırıldı; kalemlerini bez parçasına sarıyor.",
+    say: "Kütüphaneci Abdi Efendi gözlüğünü siliyor: \"Hocanızın sedef kalem kutusu geçen kış düşüp kırıldı. O günden beri kalemlerini bir bez parçasına sarıp taşıyor, garibim.\"" },
+  { id: "hoca_tespih", about: "hoca", src: "abdi", gift: "tespih", short: "Ders aralarında tespih çeker.",
+    say: "Abdi Efendi raflara bakıyor: \"Sinan Efendi ders aralarında tespih çeker, dudakları kıpırdar. Düşünürken de öyle yapar.\"" },
+  { id: "hoca_misir", about: "hoca", src: "abdi", min: 50, short: "Gençliğinde Kahire'de okumuş; Ezher'i anlatmaya doyamaz.",
+    say: "Abdi Efendi fısıldıyor: \"Hocanız gençliğinde Kahire'de, Ezher'de okumuş. Bir kez sorarsanız akşama kadar anlatır, haberiniz olsun.\"" },
+  // Ferhad Ağa
+  { id: "ferhad_bicak", about: "ferhad", src: "bali", gift: "bicak", short: "Bıçak meraklısıdır; Şam çeliği görünce gözü parlar.",
+    say: "Sipahi Bali kılıcını kınına sokuyor: \"Ağa'nın bıçak merakı vardır, şehzadem. Şam çeliği gördü mü çocuk gibi olur. Kendi bıçağı Zigetvar'a giden bir dostuna kaldı.\"" },
+  { id: "ferhad_bosna", about: "ferhad", src: "bali", min: 45, short: "Bosnalıdır; devşirme gelmiş, köyünü hiç unutmaz.",
+    say: "Bali sesini alçaltıyor: \"Ağa Bosnalıdır. On iki yaşında devşirmeyle gelmiş. Hâlâ köyünün adını anınca susar.\"" },
+  // Yusuf Usta
+  { id: "yusuf_lale", about: "bostanci", src: "ali", gift: "lale", short: "İstanbul lalesi arar durur.",
+    say: "Çırak Ali tırmığına yaslanıyor: \"Usta yıllardır İstanbul lalesi arar, şehzadem. 'Bu toprakta yetişmez' diyorlar, o inanmıyor. Bir kese soğan bulsa sevinçten ağlar.\"" },
+  { id: "yusuf_nar", about: "bostanci", src: "ali", short: "Havuz başındaki nar ağacını kendi eliyle aşılamış.",
+    say: "Ali havuz başındaki ağacı gösteriyor: \"O nar ağacını ustam kendi eliyle aşıladı. Kimse dalını kıramaz, kıranı kovalar.\"" },
+  // baban
+  { id: "baba_siir", about: "baba", src: "katip", short: "\"Selîmî\" mahlasıyla şiir yazar, kimseye göstermez.",
+    say: "Kâtip Mehmed Efendi etrafına bakıp fısıldıyor: \"Babanız şiir yazar, şehzadem. 'Selîmî' mahlasıyla. Kimseye göstermez ama defterini ben ciltledim.\"" },
+  { id: "baba_bahce", about: "baba", src: "katip", short: "Akşamüstü bahçede yalnız yürümeyi sever.",
+    say: "Kâtip gülümsüyor: \"Divandan sonra babanız bahçede yalnız yürümeyi sever. O saatlerde keyfi yerinde olur.\"" },
+];
+export const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
+
+const known = () => (S.w.facts = S.w.facts || {});
+export const knows = id => !!known()[id];
+export const factsAbout = who => FACTS.filter(f => f.about === who && knows(f.id));
+import { CHAR } from "./config.js";
+export const whoName = id => ({ anne: "Annen", baba: "Baban", hoca: "Hocan", bostanci: "Yusuf Usta" })[id] || CHAR[id].name;
+export const srcName = f => INFORMANTS[f.src].name;
+
+export function learn(id) {
+  const f = FACT[id]; if (!f || knows(id)) return null;
+  known()[id] = { day: dayIndex(), src: f.src };
+  journal("Öğrendin (" + srcName(f) + "): " + f.short, "bilgi", ["bilgi", f.about]);
+  return f;
+}
+
+// Bir aracıdan sıradaki bilgiyi öğren. Yakınlık yetmiyorsa ya da bilgi bittiyse null döner.
+export function nextFrom(src) {
+  const rel = w => (S.w.rels[w] || {}).sevgi || 0;
+  return FACTS.find(f => f.src === src && !knows(f.id) && rel(f.about) >= (f.min || 0)) || null;
+}
+export const hasMoreFrom = src => FACTS.some(f => f.src === src && !knows(f.id));
+
+// Hediyeyi kimin sevdiğini biliyor musun?
+export const knownFans = itemId => FACTS.filter(f => f.gift === itemId && knows(f.id));
