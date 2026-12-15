@@ -2,6 +2,7 @@
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
 import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
 import { paintingImg, coverImage } from "./paint.js";
+import { drawFlat, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -118,107 +119,41 @@ const PEOPLE = [
   { robe: "#5a2a4a", trim: "#e3c06a", head: "sarik" },
 ];
 
-// ============================================================ kapıdan dışarısı
-function outside(ctx, w, h, m, t) {
-  const k = 0.35 + 0.65 * daylight(m), night = daylight(m) < 0.25;
-  const hor = h * 0.5;
-  drawSky(ctx, 0, 0, w, hor + 4, m);
-  drawHills(ctx, 0, h * 0.12, w, hor - h * 0.12 + 2, m);
-  // ova ve yol
-  const g = ctx.createLinearGradient(0, hor, 0, h);
-  g.addColorStop(0, shade("#b39a6a", k)); g.addColorStop(1, shade("#8f7a4e", k));
-  ctx.fillStyle = g; ctx.fillRect(0, hor, w, h - hor);
-  ctx.fillStyle = shade("#cdb68a", k);
-  ctx.beginPath(); ctx.moveTo(0, h * 0.66); ctx.quadraticCurveTo(w * 0.5, h * 0.6, w, h * 0.68); ctx.lineTo(w, h * 0.8); ctx.quadraticCurveTo(w * 0.5, h * 0.72, 0, h * 0.8); ctx.fill();
-  // uzakta selviler
-  for (let i = 0; i < 8; i++) { const cx = w * (0.06 + i * 0.13), cy = hor + h * 0.04; ctx.fillStyle = shade("#3e5a3a", k); ctx.beginPath(); ctx.ellipse(cx, cy - h * 0.04, w * 0.008, h * 0.05, 0, 0, TAU); ctx.fill(); }
-  const s = Math.min(w, h);
-  if (!night) {
-    birds(ctx, wrap(t * w * 0.07, -w * 0.2, w * 1.2), h * 0.16, 5, s * 0.012, t, k);
-    birds(ctx, wrap(w - t * w * 0.05, -w * 0.2, w * 1.2), h * 0.26, 3, s * 0.009, t + 1, k, -1);
-    // kervan: develer yavaşça soldan sağa
-    const cx = wrap(t * w * 0.035 - w * 0.1, -w * 0.4, w * 1.1);
-    for (let i = 0; i < 4; i++) camel(ctx, cx - i * s * 0.14, h * 0.63, s * 0.11, t + i * 0.4, k, ["#7a1f2b", "#2f6b55", "#c9a24a", "#5a3a2a"][i]);
-    walker(ctx, cx + s * 0.08, h * 0.63, s * 0.09, t, { robe: "#5a4a3a", trim: "#d9b48f", head: "sarik" }, true);
-    // atlılar dörtnala sağdan sola
-    const rx = wrap(w * 1.2 - t * w * 0.28, -w * 0.3, w * 1.3);
-    gallopHorse(ctx, rx, h * 0.73, s * 0.14, t, { k, dir: -1, coat: "#6a3a22", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
-    gallopHorse(ctx, rx + s * 0.2, h * 0.75, s * 0.13, t + 0.3, { k, dir: -1, coat: "#d8d0c0", mane: "#8a8274", rider: { robe: "#24406e", head: "sipahi" } });
-    // toz
-    for (let i = 0; i < 10; i++) { const a = (1 - i / 10) * 0.25; E(ctx, `rgba(205,182,138,${a})`, rx + s * 0.28 + i * s * 0.05, h * 0.75 - Math.sin(t * 3 + i) * s * 0.01, s * (0.03 + i * 0.006), s * (0.02 + i * 0.004)); }
-  }
-  // kapı kemeri (önde, iki yandan)
-  const pw = w * 0.11;
-  ctx.fillStyle = shade("#c9b48c", k);
-  ctx.fillRect(0, 0, pw, h); ctx.fillRect(w - pw, 0, pw, h);
-  ctx.beginPath(); ctx.moveTo(pw, 0); ctx.lineTo(pw, h * 0.22); ctx.quadraticCurveTo(w * 0.5, -h * 0.12, w - pw, h * 0.22); ctx.lineTo(w - pw, 0); ctx.fill();
-  ctx.strokeStyle = shade("#8a6a3a", k); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(pw, h); ctx.lineTo(pw, h * 0.22); ctx.quadraticCurveTo(w * 0.5, -h * 0.12, w - pw, h * 0.22); ctx.lineTo(w - pw, h); ctx.stroke();
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? shade("#7a1f2b", k) : shade("#e3c06a", k); ctx.fillRect(pw * 0.25, h * (0.3 + i * 0.1), pw * 0.5, h * 0.04); ctx.fillRect(w - pw * 0.75, h * (0.3 + i * 0.1), pw * 0.5, h * 0.04); }
-  // konuşan insanlar (önde)
-  const fs = Math.max(11, Math.min(16, w * 0.018));
-  const pair = TALK[Math.floor(t / 7) % TALK.length], lt = t % 7;
-  if (!night) {
-    walker(ctx, w * 0.62, h * 0.98, s * 0.15, t, PEOPLE[0], false);
-    walker(ctx, w * 0.7, h * 0.98, s * 0.15, t, PEOPLE[1], false);
-    bubble(ctx, w * 0.62, h * 0.98 - s * 0.26, pair[0], Math.min(1, lt * 2) * (lt < 3.4 ? 1 : 0), fs);
-    bubble(ctx, w * 0.7, h * 0.98 - s * 0.26, pair[1], lt > 3.4 ? Math.min(1, (lt - 3.4) * 2) * (lt < 6.7 ? 1 : 0) : 0, fs);
-    walker(ctx, wrap(w * 0.2 + t * w * 0.03, w * 0.14, w * 0.52), h * 0.95, s * 0.13, t, PEOPLE[2], true);
-  }
-  // nöbetçi muhafızlar
-  walker(ctx, pw * 1.35, h * 0.99, s * 0.24, 0, { robe: "#7a1424", trim: "#e3c06a", head: "sarik" }, false);
-  walker(ctx, w - pw * 1.35, h * 0.99, s * 0.24, 0, { robe: "#7a1424", trim: "#e3c06a", head: "sarik" }, false);
-  if (night) { nightVeil(ctx, w, h, m, 0.5); lampGlow(ctx, pw * 1.1, h * 0.45, s * 0.15, 0.9); lampGlow(ctx, w - pw * 1.1, h * 0.45, s * 0.15, 0.9); }
-}
+// ============================================================ kapıdan dışarısı: sade avlu kapısı, ardında akan hayat
+function outside(ctx, w, h, m, t) { drawFlat(ctx, w, h, m, "avlu", { t }); }
 
-// ============================================================ pencereden kale
+// ============================================================ pencereden kale: kamera yavaşça gezinir, pencere kemeri önde
 function windowView(ctx, w, h, m, t) {
-  const k = 0.35 + 0.65 * daylight(m);
-  drawSky(ctx, 0, 0, w, h * 0.7, m);
-  drawHills(ctx, 0, h * 0.18, w, h * 0.6, m);
-  ctx.fillStyle = shade("#8f7a4e", k); ctx.fillRect(0, h * 0.76, w, h * 0.24);
-  // çömlekçi fırınlarından duman
-  for (const fx of [0.18, 0.34, 0.78]) {
-    for (let i = 0; i < 8; i++) {
-      const p = ((t * 0.25 + i / 8) % 1);
-      E(ctx, `rgba(225,220,210,${0.35 * (1 - p)})`, w * fx + Math.sin(p * 6 + fx * 10) * w * 0.012 + p * w * 0.03, h * 0.72 - p * h * 0.3, w * (0.01 + p * 0.025), w * (0.008 + p * 0.02));
-    }
-  }
-  if (daylight(m) > 0.25) {
-    birds(ctx, wrap(t * w * 0.06, -w * 0.2, w * 1.2), h * 0.22, 4, Math.min(w, h) * 0.014, t, k);
-    birds(ctx, wrap(w * 0.6 - t * w * 0.04, -w * 0.2, w * 1.2), h * 0.12, 2, Math.min(w, h) * 0.01, t + 2, k, -1);
-  }
-  nightVeil(ctx, w, h, m, 0.45);
-  // pencere çerçevesi: sivri kemer, parmaklık
-  const fw = w * 0.07;
-  ctx.fillStyle = "#3a2418";
-  ctx.fillRect(0, 0, fw, h); ctx.fillRect(w - fw, 0, fw, h); ctx.fillRect(0, h - fw * 0.8, w, fw * 0.8);
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.3); ctx.quadraticCurveTo(w * 0.5, -h * 0.15, 0, h * 0.3); ctx.fill();
-  ctx.strokeStyle = "rgba(58,36,24,.85)"; ctx.lineWidth = Math.max(2, w * 0.005);
-  for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(w * i / 4, h * 0.12); ctx.lineTo(w * i / 4, h); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.55); ctx.stroke();
-  ctx.fillStyle = "#c9a24a"; ctx.fillRect(0, h - fw * 0.8, w, 3);
+  drawFlat(ctx, w, h, m, "kale", { t, zoom: 1.12, fx: 0.5 + 0.45 * Math.sin(t * 0.07), fy: 0.45 });
+  const fw = Math.max(14, w * 0.045);
+  ctx.fillStyle = "#4a2c18";
+  ctx.fillRect(0, 0, fw, h); ctx.fillRect(w - fw, 0, fw, h); ctx.fillRect(0, h - fw * 0.7, w, fw * 0.7);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.32); ctx.quadraticCurveTo(w - fw, h * 0.04, w / 2, 0); ctx.quadraticCurveTo(fw, h * 0.04, 0, h * 0.32); ctx.fill();
+  ctx.fillStyle = "#c9a24a"; ctx.fillRect(0, h - fw * 0.7, w, 3);
 }
 
 // ============================================================ at binişi: kayan manzara
 function ride(ctx, w, h, m, t, look, extra) {
   const k = 0.35 + 0.65 * daylight(m), s = Math.min(w, h);
-  drawSky(ctx, 0, 0, w, h * 0.6, m);
-  ctx.save(); ctx.translate(-((t * w * 0.03) % (w * 0.5)), 0);
-  drawHills(ctx, 0, h * 0.2, w * 1.5, h * 0.42, m);
-  ctx.restore();
-  ctx.fillStyle = shade("#9fae6a", k); ctx.fillRect(0, h * 0.6, w, h * 0.4);
+  // sade, kesintisiz manzara: uzak dağlar yavaş, yakın selviler hızlı kayar; tek kale uzakta bir kez geçer
+  sky(ctx, m, 0, 0, w, h * 0.7, t);
+  hills(ctx, "#93a6b0", 0, h * 0.5, w, h * 0.05, 1, t * w * 0.02);
+  const kx = w * 0.95 - t * w * 0.018;
+  if (kx > -w * 0.4) { castleHill(ctx, kx, h * 0.47, s * 0.3, h * 0.62, "#86a07c"); castle(ctx, kx, h * 0.47, s * 0.3, t); }
+  hills(ctx, "#86a07c", 0, h * 0.6, w, h * 0.04, 2.4, t * w * 0.08);
+  const gap = w * 0.24;
+  for (let i = 0; i < 6; i++) cypress(ctx, wrap(w - t * w * 0.25 + i * gap, -gap, w + gap * 0.5), h * 0.68, s * 0.22, t);
+  ctx.fillStyle = "#a7b46a"; ctx.fillRect(0, h * 0.67, w, h * 0.34);
   // hızla geçen çalılar ve taşlar
   for (let i = 0; i < 9; i++) {
     const x = wrap(w - t * w * 0.6 - i * w * 0.17, -w * 0.1, w * 1.1);
-    E(ctx, shade("#5e7a3a", k), x, h * (0.68 + (i % 3) * 0.1), s * 0.04, s * 0.025);
+    E(ctx, "#5e8a3a", x, h * (0.7 + (i % 3) * 0.09), s * 0.04, s * 0.022);
   }
-  ctx.fillStyle = shade("#c8b080", k); ctx.fillRect(0, h * 0.82, w, h * 0.05);
-  for (let i = 0; i < 14; i++) { const x = wrap(w - t * w * 0.9 - i * w * 0.09, -20, w + 20); ctx.fillStyle = shade("#a89060", k); ctx.fillRect(x, h * 0.84, s * 0.02, 2); }
+  ctx.fillStyle = "#dcc59a"; ctx.fillRect(0, h * 0.82, w, h * 0.05);
+  for (let i = 0; i < 14; i++) { const x = wrap(w - t * w * 0.9 - i * w * 0.09, -20, w + 20); ctx.fillStyle = "#b8a070"; ctx.fillRect(x, h * 0.84, s * 0.02, 2); }
   gallopHorse(ctx, w * 0.45, h * 0.84, s * 0.32, t, { k, coat: "#e6e0d4", mane: "#8a8274", speed: 11, rider: { robe: look.robe, trim: look.trim, plume: look.plume } });
   for (let i = 0; i < 8; i++) E(ctx, `rgba(200,176,128,${0.3 * (1 - i / 8)})`, w * 0.45 - s * 0.3 - i * s * 0.06, h * 0.84 - s * 0.02, s * (0.03 + i * 0.008), s * 0.02);
-  if (extra === "seyis") walker(ctx, w * 0.86, h * 0.9, s * 0.2, t, { robe: "#5a4a3a", trim: "#d9b48f", head: "sarik" }, false);
-  nightVeil(ctx, w, h, m, 0.4);
+  nightVeil(ctx, w, h, m, 0.45);
 }
 
 // ============================================================ okuma: rahle, açık kitap, sayfa çevirme, kandil
@@ -385,7 +320,260 @@ function life(ctx, w, h, m, t, look, ex = {}) {
   if (day < 0.5) lampGlow(ctx, w * 0.5, h * 0.45, s * 0.6, (0.5 - day) * (0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 3.1)));
 }
 
-export const ACTION_ANIMS = { disari: outside, pencere: windowView, binis: ride, okuma: reading, hediye: giving, sahne: life };
+// ============================================================ mektup: birinci ağızdan yazma, mühürleme, ulağa verme
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const ease = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+// Sağdan sola akan divanî benzeri satır: kelimeler, ilmekler, noktalar
+function inkLine(ctx, xr, xl, y, amp, seed, p) {
+  const len = xr - xl, end = xr - len * p;
+  ctx.beginPath(); let pen = false, x = xr;
+  for (let i = 0; x > end; i++) {
+    const wordLen = len * (0.08 + rnd(seed + i) * 0.12), gap = len * 0.025;
+    const x0 = x, x1 = Math.max(end, x - wordLen);
+    for (let xx = x0; xx >= x1; xx -= 1.5) {
+      const ph = (x0 - xx) / amp;
+      const yy = y - Math.abs(Math.sin(ph * 1.3 + seed)) * amp * (0.4 + 0.6 * rnd(seed + i * 3 + Math.floor(ph))) + Math.sin(ph * 2.6) * amp * 0.15;
+      if (!pen) { ctx.moveTo(xx, yy); pen = true; } else ctx.lineTo(xx, yy);
+    }
+    pen = false;
+    if (x1 > end && rnd(seed + i * 7) > 0.5) { ctx.moveTo(x1 + wordLen * 0.4 + 1.5, y - amp * 1.5); ctx.arc(x1 + wordLen * 0.4, y - amp * 1.5, 1.2, 0, TAU); }
+    x = x1 - gap;
+  }
+  ctx.stroke();
+  return [end, y];
+}
+function hand(ctx, x, y, s, robe, angle = -0.6, pen = true) {
+  ctx.save(); ctx.translate(x, y);
+  if (pen) { ctx.strokeStyle = "#6a4a2a"; ctx.lineWidth = s * 0.05; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * 0.9 * Math.cos(angle + 1.2), s * 0.9 * Math.sin(angle + 1.2) - s * 0.9); ctx.stroke(); }
+  ctx.rotate(angle);
+  E(ctx, "#d9a882", s * 0.2, s * 0.25, s * 0.28, s * 0.2);
+  E(ctx, "#c9946c", s * 0.02, s * 0.1, s * 0.09, s * 0.06);
+  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(s * 0.3, s * 0.15); ctx.lineTo(s * 1.6, s * 0.2); ctx.lineTo(s * 1.6, s * 0.9); ctx.lineTo(s * 0.35, s * 0.5); ctx.fill();
+  ctx.fillStyle = "#E8C27A"; ctx.fillRect(s * 0.33, s * 0.12, s * 0.08, s * 0.42);
+  ctx.restore();
+}
+function foldedLetter(ctx, x, y, s, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = s * 0.3;
+  ctx.fillStyle = "#efe2c0"; ctx.fillRect(-s, -s * 0.6, s * 2, s * 1.2); ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(120,90,50,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-s, -s * 0.6); ctx.lineTo(0, s * 0.1); ctx.lineTo(s, -s * 0.6); ctx.stroke();
+  E(ctx, "#8a1420", 0, s * 0.1, s * 0.28, s * 0.28); E(ctx, "#b0323e", -s * 0.06, s * 0.04, s * 0.12, s * 0.1);
+  ctx.restore();
+}
+const BESMELE = "بسم الله الرحمن الرحیم";
+const LETTER_LINES = [
+  "سعادتلو قرنداشم حضرتلرینه",
+  "سلام و دعادن صکره معلوم اوله که",
+  "بو طرفده جمله مز صحت و عافیتده یز",
+  "پدرمز حضرتلری دخی خیر ایله درلر",
+  "سزی غایت اوزلدك، مکتوبکزه منتظرز",
+  "باقی دائم حق تعالی حفظ ایلیه",
+];
+// Kalemi tutan el: sağ alttan gelen yen, altın kenar, parmaklar ve kamış kalem
+function writingHand(ctx, x, y, s, robe) {
+  const L = s * 0.32;
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = "#5a3a1a"; ctx.lineWidth = Math.max(2, s * 0.008); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L * 0.55, -L * 0.62); ctx.stroke();               // kamış kalem
+  ctx.strokeStyle = "#1a0a04"; ctx.lineWidth = Math.max(1.5, s * 0.005); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L * 0.05, -L * 0.06); ctx.stroke();
+  const g = ctx.createLinearGradient(L * 0.2, 0, L * 0.6, 0); g.addColorStop(0, "#e6b48e"); g.addColorStop(1, "#b98260");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(L * 0.2, -L * 0.2, L * 0.09, L * 0.045, -0.85, 0, TAU); ctx.fill();          // işaret parmağı
+  ctx.beginPath(); ctx.ellipse(L * 0.13, -L * 0.1, L * 0.08, L * 0.04, -0.4, 0, TAU); ctx.fill();          // başparmak
+  ctx.beginPath(); ctx.ellipse(L * 0.36, -L * 0.18, L * 0.17, L * 0.12, -0.5, 0, TAU); ctx.fill();         // el
+  ctx.beginPath(); ctx.ellipse(L * 0.3, -L * 0.06, L * 0.09, L * 0.045, -0.2, 0, TAU); ctx.fill();         // kıvrık parmaklar
+  const sg = ctx.createLinearGradient(L * 0.5, 0, L * 1.4, 0); sg.addColorStop(0, shadeC(robe, 1.15)); sg.addColorStop(1, shadeC(robe, 0.6));
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(L * 0.44, -L * 0.34); ctx.lineTo(L * 1.6, -L * 0.1); ctx.lineTo(L * 1.6, L * 0.6); ctx.lineTo(L * 0.5, -L * 0.02); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = L * 0.05; ctx.beginPath(); ctx.moveTo(L * 0.46, -L * 0.33); ctx.lineTo(L * 0.52, -L * 0.03); ctx.stroke();
+  ctx.restore();
+}
+function writing(ctx, w, h, m, t, look, ex = {}) {
+  const robe = (look && look.robe) || "#2f6b55", sMin = Math.min(w, h);
+  const WRITE = 5.2, FOLD = 6.2, SWITCH = 6.8;
+  if (t < SWITCH) {
+    const M = drawFlat(ctx, w, h, m, "masa", { t, zoom: 1.04 + t * 0.006 });
+    const [pl, pt] = M(0.22, 0.12), [pr, pb] = M(0.76, 0.9);
+    const fold = ease((t - WRITE) / (FOLD - WRITE - 0.3));
+    const cx = (pl + pr) / 2, cy = (pt + pb) / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1 - fold * 0.75, 1 - fold * 0.82); ctx.translate(-cx, -cy);
+    if (fold > 0) { ctx.fillStyle = `rgba(236,224,196,${fold})`; ctx.fillRect(pl, pt, pr - pl, pb - pt); }
+    // Osmanlıca satırlar sağdan sola, kalemin ucu ilerledikçe görünür
+    const pw = pr - pl, ph = pb - pt, lines = LETTER_LINES.length, lh = ph * 0.74 / (lines + 1);
+    const fsz = Math.max(9, Math.min(lh * 0.62, pw * 0.055));
+    const prog = clamp01(t / WRITE) * (lines + 0.4);
+    ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    let tip = [pr - pw * 0.1, pt + lh * 1.5];
+    for (let i = 0; i <= lines; i++) {
+      const p = clamp01(prog - i), y = pt + ph * 0.1 + lh * (i + 0.9);
+      if (p <= 0) break;
+      const head = i === 0, txt = head ? BESMELE : LETTER_LINES[i - 1];
+      ctx.font = `${head ? 700 : 400} ${Math.round(fsz * (head ? 0.95 : 1))}px Amiri, "Noto Naskh Arabic", "Scheherazade New", "Times New Roman", serif`;
+      const xr = head ? cx + ctx.measureText(txt).width / 2 : pr - pw * 0.09;
+      const tw = Math.min(ctx.measureText(txt).width, pw * 0.82), x0 = xr - tw * p;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y - fsz * 1.4, xr - x0 + 2, fsz * 2); ctx.clip();
+      ctx.fillStyle = head ? "#8a1f2e" : "#24130a"; ctx.fillText(txt, xr, y, pw * 0.82); ctx.restore();
+      if (p < 1) tip = [x0, y - fsz * 0.3];
+      else tip = [xr - tw, y - fsz * 0.3];
+    }
+    ctx.direction = "ltr";
+    ctx.restore();
+    if (fold > 0.95) { // mühür basılır
+      const k = ease((t - FOLD + 0.3) / 0.4);
+      foldedLetter(ctx, cx, cy, sMin * 0.12 * (1 + (1 - k) * 0.4), 0);
+      if (k < 1) { ctx.fillStyle = `rgba(255,230,180,${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(cx, cy + sMin * 0.012, sMin * 0.08 * (1 + k), 0, TAU); ctx.fill(); }
+    }
+    if (t < WRITE) writingHand(ctx, tip[0], tip[1] + Math.sin(t * 14) * 1.2, sMin, robe);
+    if (t > SWITCH - 0.6) { ctx.fillStyle = `rgba(18,4,7,${(t - SWITCH + 0.6) / 0.6})`; ctx.fillRect(0, 0, w, h); }
+    return;
+  }
+  // ulağa verme
+  const M = drawFlat(ctx, w, h, m, "ulak", { t, fx: 0.8 });
+  const k = ease((t - SWITCH - 0.3) / 1.6), [ux, uy] = M.P(990 - 0.17 * 520, 812 - 0.57 * 520);
+  const sx = w * 0.12, sy = h * 0.88;
+  const x = lerp(sx, ux, k), y = lerp(sy, uy, k) - Math.sin(k * Math.PI) * h * 0.08;
+  if (k < 1) hand(ctx, x - sMin * 0.05, y + sMin * 0.06, sMin * 0.14, robe, -0.2, false);
+  foldedLetter(ctx, x, y, sMin * 0.06, -0.2 + k * 0.2);
+  if (t < SWITCH + 0.5) { ctx.fillStyle = `rgba(18,4,7,${1 - (t - SWITCH) / 0.5})`; ctx.fillRect(0, 0, w, h); }
+  if (k >= 1) bubble(ctx, ux, M.P(990, 812 - 1.15 * 520)[1], ex.fast ? "Hemen yola çıkıyorum, şehzadem!" : "Emredersiniz, şehzadem.", clamp01((t - SWITCH - 2) * 2), Math.max(13, sMin * 0.042));
+}
+
+// ============================================================ uyku: yatağa uzanma, kararma, rüyada savaş
+function soldier(ctx, x, y, s, side, t, fight, look) {
+  const dir = side, walk = Math.sin(t * 7), swing = fight ? Math.sin(t * 6 + x * 0.05) : 0.2;
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+  const robe = look ? look.robe : side > 0 ? "#7a1f2b" : "#3a3f48", dark = side > 0 ? "#3a1016" : "#1e2228";
+  ctx.strokeStyle = dark; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, -s * 0.45); ctx.lineTo(walk * s * 0.14, 0); ctx.moveTo(0, -s * 0.45); ctx.lineTo(-walk * s * 0.14, 0); ctx.stroke();
+  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.95); ctx.lineTo(s * 0.13, -s * 0.95); ctx.lineTo(s * 0.18, -s * 0.38); ctx.lineTo(-s * 0.18, -s * 0.38); ctx.fill();
+  if (look) { ctx.fillStyle = look.trim || "#E8C27A"; ctx.fillRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.04); }
+  E(ctx, "#c99a74", 0, -s * 1.05, s * 0.09, s * 0.1);
+  if (side > 0) { // yeniçeri börkü / oyuncunun kavuğu
+    ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 1.1); ctx.lineTo(s * 0.1, -s * 1.1); ctx.quadraticCurveTo(s * 0.02, -s * 1.4, -s * 0.22, -s * 1.38); ctx.quadraticCurveTo(-s * 0.08, -s * 1.3, -s * 0.1, -s * 1.1); ctx.fill();
+    if (look && look.plume) { ctx.fillStyle = look.plume; E(ctx, look.plume, s * 0.02, -s * 1.3, s * 0.025, s * 0.1); }
+  } else { ctx.fillStyle = "#9aa4b0"; ctx.beginPath(); ctx.arc(0, -s * 1.12, s * 0.11, Math.PI, 0); ctx.fill(); ctx.fillRect(-s * 0.16, -s * 1.13, s * 0.32, s * 0.025); }
+  const a = -0.4 - swing * 1.1, hx = s * 0.12 + Math.cos(a) * s * 0.3, hy = -s * 0.85 + Math.sin(a) * s * 0.3;
+  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.08; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.88); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = s * 0.035; ctx.beginPath(); ctx.moveTo(hx, hy);
+  if (side > 0) ctx.quadraticCurveTo(hx + Math.cos(a - 0.6) * s * 0.35, hy + Math.sin(a - 0.6) * s * 0.35, hx + Math.cos(a - 0.2) * s * 0.6, hy + Math.sin(a - 0.2) * s * 0.6);
+  else ctx.lineTo(hx + Math.cos(a - 0.3) * s * 0.6, hy + Math.sin(a - 0.3) * s * 0.6);
+  ctx.stroke();
+  ctx.restore();
+}
+export function drawSleep(ctx, w, h, m, e, look) {
+  const sMin = Math.min(w, h), robe = (look && look.robe) || "#2f6b55";
+  if (e < 4.2) {
+    const M = drawFlat(ctx, w, h, m, "yatak", { t: e, zoom: 1 + e * 0.01 });
+    ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
+    // uzanma: kalçadan dönerek oturuştan yatışa (sanal sahne birimleriyle)
+    const lie = ease(e / 1.5), hx = 520, hy = 548, L = 150, ang = lerp(-Math.PI / 2 - 0.2, -Math.PI + 0.08, lie), qx = 780;
+    ctx.fillStyle = robe; ctx.fillRect(hx, hy - 22, qx - hx, 40);
+    const tx = hx + Math.cos(ang) * L, ty = hy + Math.sin(ang) * L;
+    ctx.strokeStyle = robe; ctx.lineWidth = 50; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    E(ctx, "#d9a882", hx + Math.cos(ang) * L * 1.32, hy + Math.sin(ang) * L * 1.32, 30, 34);
+    E(ctx, "#f4efe4", hx + Math.cos(ang) * L * 1.52, hy + Math.sin(ang) * L * 1.52, 28, 24);
+    // yorgan çekilir
+    const q = ease((e - 1.3) / 0.9);
+    if (q > 0) {
+      ctx.fillStyle = "#8a1f2a"; ctx.beginPath(); ctx.moveTo(qx + 30, hy - 24);
+      ctx.lineTo(lerp(qx, hx - L * 0.95, q), hy - 28 - q * 8); ctx.lineTo(lerp(qx, hx - L * 0.95, q), hy + 36); ctx.lineTo(qx + 30, hy + 36); ctx.fill();
+      ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 4; ctx.stroke();
+    }
+    E(ctx, `rgba(255,214,130,${Math.max(0, 1 - e / 2)})`, 90, 548, 7, 12);
+    lampGlow(ctx, 90, 548, 300, Math.max(0, 0.8 - e / 2));
+    ctx.restore();
+    // mum söner, oda kararır
+    const dark = clamp01((e - 1.9) / 2.1);
+    ctx.fillStyle = `rgba(4,2,6,${dark})`; ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  ctx.fillStyle = "#050206"; ctx.fillRect(0, 0, w, h);
+  // karanlıkta "z" harfleri
+  if (e < 6.5) for (let i = 0; i < 3; i++) {
+    const k = ((e - 4.2) * 0.6 + i / 3) % 1;
+    ctx.fillStyle = `rgba(232,194,122,${0.5 * Math.sin(k * Math.PI)})`; ctx.font = `600 ${Math.round(sMin * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
+    ctx.fillText("z", w * 0.55 + k * sMin * 0.15, h * 0.62 - k * sMin * 0.25);
+  }
+  if (e < 5.2) return;
+  // rüya: savaş meydanı
+  const a = ease((e - 5.2) / 1.6), d = e - 5.2;
+  ctx.save(); ctx.globalAlpha = a;
+  drawFlat(ctx, w, h, m, "ruya", { t: d, zoom: 1.05 + d * 0.008, fx: 0.5 + Math.sin(d * 0.2) * 0.2 });
+  const ground = h * 0.86, u = sMin * 0.22;
+  // top dumanları
+  for (let i = 0; i < 6; i++) {
+    const k = (d * 0.15 + rnd(i)) % 1, x = w * rnd(i + 20);
+    E(ctx, `rgba(210,200,190,${0.3 * Math.sin(k * Math.PI)})`, x + k * u, h * 0.62 - k * u * 0.8, u * (0.3 + k), u * (0.18 + k * 0.5));
+  }
+  // iki saf birbirine yürür, ortada çarpışır
+  const meet = ease(d / 3);
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) {
+    const sz = u * (0.55 + r * 0.25), y = ground - (1 - r) * u * 0.25;
+    const lx = lerp(-u * 0.6, w * 0.46, meet) - i * u * 0.42 - r * u * 0.2, rx = lerp(w + u * 0.6, w * 0.54, meet) + i * u * 0.42 + r * u * 0.2;
+    soldier(ctx, lx, y, sz, 1, d + i * 0.7 + r, meet > 0.9);
+    soldier(ctx, rx, y, sz, -1, d + i * 0.9 + r * 2, meet > 0.9);
+  }
+  if (meet > 0.9) for (let i = 0; i < 10; i++) { // kılıç kıvılcımları
+    const k = (d * 2.2 + rnd(i + 40)) % 1;
+    ctx.fillStyle = `rgba(255,${200 + 50 * rnd(i)},120,${1 - k})`;
+    ctx.beginPath(); ctx.arc(w * 0.5 + (rnd(i) - 0.5) * u * 1.2 + k * u * (rnd(i + 3) - 0.5), ground - u * 0.7 - k * u * 0.5 + (rnd(i + 8) - 0.5) * u * 0.4, 1.5 + 2 * (1 - k), 0, TAU); ctx.fill();
+  }
+  // atlı sipahiler arkadan dörtnala
+  gallopHorse(ctx, wrap(d * w * 0.2 - w * 0.2, -w * 0.3, w * 1.3), ground - u * 0.55, u * 0.6, d, { k: 0.75, dir: 1, coat: "#3a2a20", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
+  // sen: önde, kılıcını kaldırmış
+  soldier(ctx, w * 0.36 + Math.sin(d * 0.8) * u * 0.1, h * 1.02, u * 1.35, 1, d, true, look || { robe, trim: "#E8C27A" });
+  // ön planda dalgalanan sancak
+  const fx = w * 0.08, fy = h * 0.2;
+  ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = u * 0.03; ctx.beginPath(); ctx.moveTo(fx, h); ctx.lineTo(fx, fy); ctx.stroke();
+  ctx.fillStyle = "#b0222e"; ctx.beginPath(); ctx.moveTo(fx, fy);
+  for (let i = 0; i <= 10; i++) ctx.lineTo(fx + i * u * 0.09, fy + Math.sin(d * 4 - i * 0.6) * u * 0.05);
+  for (let i = 10; i >= 0; i--) ctx.lineTo(fx + i * u * 0.09, fy + u * 0.55 + Math.sin(d * 4 - i * 0.6) * u * 0.05);
+  ctx.fill();
+  ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.arc(fx + u * 0.42, fy + u * 0.28 + Math.sin(d * 4 - 4.6) * u * 0.05, u * 0.12, 0.6, TAU - 0.6); ctx.arc(fx + u * 0.46, fy + u * 0.28 + Math.sin(d * 4 - 5.1) * u * 0.05, u * 0.1, TAU - 0.7, 0.7, true); ctx.fill();
+  // rüya buğusu
+  const g = ctx.createRadialGradient(w / 2, h / 2, sMin * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
+  g.addColorStop(0, "rgba(60,10,20,0)"); g.addColorStop(1, "rgba(20,2,8,.85)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+// ============================================================ at tımarı: ahırda Kırat durur, kaşağı böğründe ve boynunda gidip gelir
+function grooming(ctx, w, h, m, t, look, ex = {}) {
+  const eat = t > 7 ? Math.min(1, (t - 7) / 0.8) * 0.5 : 0;
+  const M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat, fx: 0.4 });
+  const s = Math.min(w, h), robe = (look && look.robe) || "#2f6b55";
+  // atın yeri: sanal (560,690), boy 420 → böğür ve boyun bölgeleri
+  const zone = t < 4 ? [[440, 420], [590, 445]] : [[730, 360], [770, 315]];
+  const at = q => M.P(zone[0][0] + (zone[1][0] - zone[0][0]) * q, zone[0][1] + (zone[1][1] - zone[0][1]) * q);
+  const k = (Math.sin(t * 3.4) + 1) / 2, [bx, by] = at(k);
+  for (let i = 0; i < 6; i++) { const [gx, gy] = at((Math.sin(t * 3.4 - i * 0.25) + 1) / 2); E(ctx, `rgba(255,250,235,${0.35 * (1 - i / 6)})`, gx, gy, s * 0.05, s * 0.016); }
+  // sen: atın yanında, sırtın bize dönük; omzundan kaşağıya uzanan kol
+  const px = bx - s * 0.16, py = h + s * 0.02, ps = Math.min(s * 0.62, (py - by) * 1.15);
+  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(px - ps * 0.17, py - ps * 0.78); ctx.quadraticCurveTo(px, py - ps * 0.86, px + ps * 0.17, py - ps * 0.78); ctx.lineTo(px + ps * 0.24, py); ctx.lineTo(px - ps * 0.24, py); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = shadeC(robe, 0.55); ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#E8C27A"; ctx.fillRect(px - ps * 0.2, py - ps * 0.42, ps * 0.4, ps * 0.03);
+  E(ctx, "#c9946c", px, py - ps * 0.86, ps * 0.07, ps * 0.07);
+  E(ctx, "#f2ece0", px, py - ps * 0.94, ps * 0.11, ps * 0.08);
+  const shx = px + ps * 0.13, shy = py - ps * 0.74;
+  ctx.strokeStyle = robe; ctx.lineWidth = ps * 0.09; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(bx + s * 0.025, by + s * 0.025); ctx.stroke();
+  E(ctx, "#d9a882", bx + s * 0.02, by + s * 0.025, s * 0.024, s * 0.02);
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.3 + (k - 0.5) * 0.4);
+  ctx.fillStyle = "#5a3a20"; ctx.fillRect(-s * 0.035, -s * 0.018, s * 0.07, s * 0.032);
+  ctx.fillStyle = "#c9a24a"; for (let i = 0; i < 6; i++) ctx.fillRect(-s * 0.032 + i * s * 0.012, -s * 0.03, s * 0.004, s * 0.013);
+  ctx.restore();
+  for (let i = 0; i < 9; i++) { const q = (t * 1.3 + rnd(i)) % 1; E(ctx, `rgba(235,215,175,${0.6 * (1 - q)})`, bx + (rnd(i + 2) - 0.5) * s * 0.1, by + q * s * 0.18, 1.4 + q * 2.4, 1.4 + q * 2.4); }
+  if (t > 7) { // yem kovası konur, Kırat başını eğip yer
+    const q = Math.min(1, (t - 7) / 0.6), [kx, ky] = M.P(860, 700), u = M.s;
+    ctx.fillStyle = "#6a4a2a"; ctx.beginPath(); ctx.moveTo(kx - 50 * u, ky - 70 * u * q); ctx.lineTo(kx + 50 * u, ky - 70 * u * q); ctx.lineTo(kx + 40 * u, ky); ctx.lineTo(kx - 40 * u, ky); ctx.fill();
+    E(ctx, ex.oats ? "#d9b860" : "#c8a868", kx, ky - 70 * u * q, 46 * u, 12 * u);
+    const [hx2, hy2] = M.P(880, 230);
+    bubble(ctx, hx2, hy2, ex.oats ? "♥ Kişner!" : "Hıhh…", q, Math.max(13, s * 0.045));
+  }
+}
+function shadeC(hex, k) { const n = parseInt(hex.slice(1), 16), c = v => Math.round(Math.min(255, v * k)); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; }
+
+export const ACTION_ANIMS = { disari: outside, pencere: windowView, binis: ride, okuma: reading, hediye: giving, sahne: life, mektup: writing, timar: grooming };
 export function drawAction(ctx, w, h, m, id, t, look, extra) {
   const f = ACTION_ANIMS[id]; if (!f) return false;
   f(ctx, w, h, m, t, look, extra); return true;

@@ -149,21 +149,23 @@ export function nightVeil(ctx, w, h, m, max = 0.62) {
 
 // ---------- figürler
 export function drawFigure(ctx, x, y, s, look, seated = true) {
-  const bodyH = s * (seated ? 1.1 : 1.6), bodyW = s * 1.1;
-  // gövde (kaftan)
+  const bodyH = s * (seated ? 1.1 : 1.6), bodyW = s * 0.8;
+  // gövde (kaftan): dar omuz, ince bel, aşağı doğru hafifçe açılan etek
   ctx.fillStyle = look.robe;
   ctx.beginPath();
-  ctx.moveTo(x - bodyW * 0.28, y - bodyH);
-  ctx.lineTo(x + bodyW * 0.28, y - bodyH);
-  ctx.quadraticCurveTo(x + bodyW * 0.62, y - bodyH * 0.3, x + bodyW * 0.6, y);
-  ctx.lineTo(x - bodyW * 0.6, y);
-  ctx.quadraticCurveTo(x - bodyW * 0.62, y - bodyH * 0.3, x - bodyW * 0.28, y - bodyH);
+  ctx.moveTo(x - bodyW * 0.3, y - bodyH);
+  ctx.lineTo(x + bodyW * 0.3, y - bodyH);
+  ctx.quadraticCurveTo(x + bodyW * 0.3, y - bodyH * 0.55, x + bodyW * 0.25, y - bodyH * 0.45);
+  ctx.lineTo(x + bodyW * 0.42, y);
+  ctx.lineTo(x - bodyW * 0.42, y);
+  ctx.lineTo(x - bodyW * 0.25, y - bodyH * 0.45);
+  ctx.quadraticCurveTo(x - bodyW * 0.3, y - bodyH * 0.55, x - bodyW * 0.3, y - bodyH);
   ctx.fill();
   ctx.strokeStyle = look.trim; ctx.lineWidth = Math.max(1, s * 0.05);
   ctx.beginPath(); ctx.moveTo(x, y - bodyH); ctx.lineTo(x, y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - bodyW * 0.45, y - bodyH * 0.45); ctx.lineTo(x + bodyW * 0.45, y - bodyH * 0.45); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - bodyW * 0.26, y - bodyH * 0.45); ctx.lineTo(x + bodyW * 0.26, y - bodyH * 0.45); ctx.stroke();
   // baş
-  const hr = s * 0.24, hy = y - bodyH - hr * 0.85;
+  const hr = s * 0.2, hy = y - bodyH - hr * 0.85;
   ctx.fillStyle = "#e2b98f";
   ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.fill();
   if (look.head === "kavuk") {

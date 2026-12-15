@@ -166,7 +166,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
     ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.arc(x + 2, y + 3, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = pe.color; ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#f4e8cc"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#f4e8cc"; ctx.font = "700 16px 'Source Sans 3', sans-serif"; ctx.fillText(pe.letter, x, y + 1);
+    ctx.fillStyle = "#f4e8cc"; ctx.font = "700 16px Spectral, Georgia, serif"; ctx.fillText(pe.letter, x, y + 1);
   }
   // oyuncu
   let pp = null;
@@ -179,7 +179,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
     ctx.fillStyle = `rgba(236,208,140,${0.25 + 0.15 * Math.sin(pulse)})`; ctx.beginPath(); ctx.arc(x, y, 26 + 4 * Math.sin(pulse), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#2a0810"; ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.arc(x, y - 16, 14, Math.PI * 0.8, Math.PI * 0.2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#ecd08c"; ctx.beginPath(); ctx.arc(x, y - 18, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#2a0810"; ctx.font = "700 13px 'Source Sans 3', sans-serif"; ctx.fillText("Sen", x, y - 17);
+    ctx.fillStyle = "#2a0810"; ctx.font = "700 13px Spectral, Georgia, serif"; ctx.fillText("Sen", x, y - 17);
   }
   ctx.restore();
 }

@@ -9,7 +9,7 @@ import {
 } from "./sim.js";
 import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
-import { portrait, MOOD_FACE } from "./paint.js";
+import { portrait } from "./paint.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
@@ -161,7 +161,7 @@ const SCREENS = {
       const c = CHAR[id];
       const away = c.away || (id === "baba" && fatherAway());
       const role = c.role + " · " + (c.approx ? "yaklaşık " : "") + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
-      let inner = `<div class="person"><canvas data-portrait="${id}" aria-hidden="true"></canvas><div>`
+      let inner = `<div class="person"><div class="pframe"><canvas data-portrait="${id}" aria-hidden="true"></canvas></div><div class="pinfo">`
         + p(role, "muted")
         + p(away ? "Bildiğin kadarıyla: " + activityNow(id).replace(/\.$/, "") + "." : "Bu saatte: " + lower(activityNow(id)) + ".");
       const tags = [];
@@ -293,7 +293,7 @@ export function render() {
       const html = SCREENS[R.tab]();
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
-        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => portrait(cv, cv.dataset.portrait, CHAR[cv.dataset.portrait].look, mod(), cv.dataset.portrait === "anne" && isKnown("anne") ? MOOD_FACE[mood("anne")] : null));
+        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => portrait(cv, cv.dataset.portrait, CHAR[cv.dataset.portrait].look, mod()));
         if (R.tab === "carsi") document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
       }
     }
