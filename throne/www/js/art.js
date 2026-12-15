@@ -242,8 +242,14 @@ export function drawRoom(ctx, w, h, m, opt = {}) {
   const lx = w * 0.84, ly = h * 0.3;
   ctx.strokeStyle = shade("#c9a24a", lit); ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, ly - h * 0.04); ctx.stroke();
-  ctx.fillStyle = shade("#b8893a", lit);
-  ctx.beginPath(); ctx.moveTo(lx - w * 0.03, ly - h * 0.04); ctx.lineTo(lx + w * 0.03, ly - h * 0.04); ctx.lineTo(lx, ly + h * 0.03); ctx.fill();
+  // cam kandil: altın kapak, şişkin gövde, alt püskül
+  const lr = Math.max(6, w * 0.022);
+  ctx.fillStyle = shade("#c9a24a", lit);
+  ctx.fillRect(lx - lr * 0.5, ly - h * 0.04 - lr * 0.3, lr, lr * 0.35);
+  ctx.fillStyle = shade("#3f7f8a", lit * 0.9);
+  ctx.beginPath(); ctx.moveTo(lx - lr * 0.5, ly - h * 0.04); ctx.quadraticCurveTo(lx - lr * 1.3, ly, lx, ly + lr * 0.9); ctx.quadraticCurveTo(lx + lr * 1.3, ly, lx + lr * 0.5, ly - h * 0.04); ctx.fill();
+  ctx.strokeStyle = shade("#c9a24a", lit); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(lx, ly + lr * 0.9); ctx.lineTo(lx, ly + lr * 1.6); ctx.stroke();
   nightVeil(ctx, w, h, m, opt.asleep ? 0.75 : 0.55);
   if (dl < 0.7 && !opt.asleep) {
     const a = (0.7 - dl) / 0.7;

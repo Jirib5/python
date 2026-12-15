@@ -1,7 +1,7 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
 import { S, R, hooks, save, load, mod, dayIndex } from "./state.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
-import { render, showTab, modal, closeModal, toast, getModalActs, drawHero } from "./ui.js";
+import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho } from "./ui.js";
 import { openScene, closeScene, drawArt } from "./scenes.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 
@@ -101,8 +101,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S) 
 window.addEventListener("pagehide", () => { if (S) save(); });
 
 // ---------- yeniden boyutlanma
-const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { drawArt(); drawHero(); }) : null;
-if (resizeObs) { resizeObs.observe(document.querySelector(".art")); resizeObs.observe(document.querySelector(".hero")); }
+const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { drawArt(); drawHero(); drawWho(); }) : null;
+if (resizeObs) { resizeObs.observe(document.querySelector(".art")); resizeObs.observe(document.querySelector(".hero")); resizeObs.observe(document.getElementById("who-pic")); }
 
 // ---------- başlat
 let last = performance.now();
