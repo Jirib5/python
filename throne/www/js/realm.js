@@ -1,4 +1,5 @@
 // Cihan simülasyonu: aylık tur, ekonomi, ordular, donanmalar, kuşatmalar, diplomasi, yapay zekâ, tarih.
+import { SECTORS, compliance, BUILDING } from "./devlet.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, SEA_PTS, EXTRA_LINKS, NO_LINKS, EVENTS, SUCCESSION, START_WARS, START_ALLIES, START_ARMIES, MONTHS_TR } from "./world.js";
 
 export const REALM_KEY = "throne_realm_v1";
@@ -193,9 +194,27 @@ export function courtIncMul(g, c) {
   const S = pasha(g, g.court.sadr);
   return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05);
 }
+// Oyuncu devletinin gelir dökümü: vergi kalemleri, imar yapıları, rüşvetin yediği pay.
+export function finance(g) {
+  const C = g.court, k = g.c[g.player];
+  const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player);
+  const leak = 1 - Math.min(0.35, (C.rusvet || 0) / 260);
+  const rows = SECTORS.map(([id, , share, def]) => { const r = C.tax[id]; return { id, v: base * share * (r / def) * compliance(r, def) * leak }; });
+  let bld = 0;
+  for (const p in C.bld) if (g.owner[p] === g.player) for (const b in C.bld[p]) { const f = BUILDING[b] && BUILDING[b].fx; if (f && f.inc) bld += PROV[p].inc * f.inc * (1 - Math.min(0.5, k.unrest)); }
+  const taxes = rows.reduce((t, r) => t + r.v, 0);
+  const pol = C.pol || {};
+  const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
+  // fiyat devrimi: Amerika gümüşü akçenin değerini eritir; maaşlar her yıl biraz daha pahalı
+  const enf = 1 + Math.max(0, g.y - 1566) * 0.022;
+  const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1);
+  const faiz = (C.debt || 0) * 0.015;
+  return { rows, bld, bonus: C.bonus || 0, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, total: taxes + bld + (C.bonus || 0) };
+}
+const playerCourt = (g, c) => g.court && c === g.player && g.court.tax;
 export function income(g, c) {
   const k = g.c[c];
-  let inc = incomeBase(g, c) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, c) + (g.court && c === g.player ? g.court.bonus || 0 : 0);
+  let inc = playerCourt(g, c) ? finance(g).total : incomeBase(g, c) * (1 - Math.min(0.5, k.unrest));
   for (const t of g.tributes) if (!t.once) { if (t.to === c) inc += t.amt / 12; if (t.from === c) inc -= t.amt / 12; }
   return inc;
 }
@@ -203,11 +222,14 @@ export function upkeep(g, c) {
   let u = 0;
   for (const a of g.armies) if (a.o === c) u += a.n / 1000 * 0.8;
   for (const f of g.fleets) if (f.o === c) u += f.n * 0.22;
+  if (playerCourt(g, c)) { const F = finance(g); u += F.saray + F.ulufe + F.faiz; }
   return u;
 }
 export const armyTotal = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.n : 0), 0);
 export const fleetTotal = (g, c) => g.fleets.reduce((s, f) => s + (f.o === c ? f.n : 0), 0);
-export const mpMax = (g, c) => Math.round(incomeBase(g, c) * 900 + 5000);
+export const bldCount = (g, c, id) => { if (!g.court || c !== g.player) return 0; let n = 0; for (const p in g.court.bld) if (g.owner[p] === c && g.court.bld[p][id]) n++; return n; };
+export const tech = (g, c, id) => g.court && c === g.player && g.court.tech ? g.court.tech[id] || 0 : 0;
+export const mpMax = (g, c) => Math.round(incomeBase(g, c) * 900 + 5000 + bldCount(g, c, "kisla") * 6000);
 export const power = (g, c) => armyTotal(g, c) + fleetTotal(g, c) * 150 + incomeBase(g, c) * 120;
 
 export function addArmy(g, o, p, n, extra = {}) {
@@ -299,8 +321,9 @@ export function recruit(g, c, p, n) {
   if (here) { here.mor = (here.mor * here.n + 0.6 * n) / (here.n + n); here.n += n; } else addArmy(g, c, p, n, { mor: 0.6 });
   return null;
 }
+export const shipCost = (g, c, p) => 2.5 * (g.court && c === g.player && g.court.bld[p] && g.court.bld[p].tersane ? 0.65 : 1);
 export function buildShips(g, c, p, n) {
-  const k = g.c[c], cost = n * 2.5;
+  const k = g.c[c], cost = n * shipCost(g, c, p);
   if (!GEO.isPort[p]) return "Bu şehrin limanı yok.";
   if (k.gold < cost) return "Hazine yetmiyor (" + Math.ceil(cost) + " bin altın gerek).";
   k.gold -= cost;
@@ -393,7 +416,7 @@ export function endMonth(g) {
   for (const a of g.armies) {
     if (a.ship || !a.path.length) continue;
     if (hostileTo(g, a.o, g.owner[a.p]) && g.siege[a.p] && g.siege[a.p].by === a.o) continue;   // önce kuşatmayı bitir, sonra yola devam
-    const pts = [pxy(a.p)]; let budget = 210 * (a.o === "kir" || a.o === "ozb" ? 1.5 : 1), steps = 0;
+    const pts = [pxy(a.p)]; let budget = 210 * (a.o === "kir" || a.o === "ozb" ? 1.5 : 1) + (g.court && a.o === g.player && (g.court.bld[a.p] || {}).kopru ? 80 : 0), steps = 0;
     while (a.path.length) {
       const nx = a.path[0], d = dist(pxy(a.p), pxy(nx));
       if (steps > 0 && d > budget) break;
@@ -463,7 +486,7 @@ export function endMonth(g) {
     if (n < 1000) continue;
     const cur = g.siege[p] && g.siege[p].by === lead.o ? g.siege[p] : (g.siege[p] = { by: lead.o, prog: 0, start: monthIdx(g) });
     const fort = g.fort[p] + (PROV[p].cap ? 1 : 0);
-    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead));
+    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead) + 0.12 * tech(g, lead.o, "top"));
     for (const a of besiegers) a.n = Math.round(a.n * 0.98);   // kuşatma salgını ve kayıplar
     if (fort === 0) cur.prog += 0.25;
     if (cur.prog >= 1) {
@@ -489,7 +512,7 @@ export function endMonth(g) {
     k.mp = Math.min(mpMax(g, id), k.mp + mpMax(g, id) * 0.025);
     if (k.gold < 0) { for (const a of g.armies) if (a.o === id) { a.n *= 0.96; a.mor = Math.max(0.2, a.mor - 0.05); } k.pres -= 1; }
     for (const a of g.armies) if (a.o === id) a.mor = Math.min(1, a.mor + (g.owner[a.p] === id ? 0.06 : 0.02));
-    for (const f of g.fleets) if (f.o === id) f.mor = Math.min(1, f.mor + 0.05);
+    for (const f of g.fleets) if (f.o === id) f.mor = Math.min(1, f.mor + 0.05 + 0.02 * tech(g, id, "bahriye"));
     if (k.unrestT > 0) k.unrestT--; else k.unrest = Math.max(0, k.unrest - 0.01);
     for (const o of CID) if (k.rel[o] != null && !atWar(g, id, o)) k.rel[o] += (k.allies.includes(o) ? 0.4 : 0) - Math.sign(k.rel[o]) * 0.15;
   }
@@ -511,7 +534,7 @@ const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.
 const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
 function landBattle(g, p, A, B) {
   const sum = L => L.reduce((t, a) => t + a.n, 0);
-  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a)), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * tech(g, a.o, "top") + 0.04 * tech(g, a.o, "tufek")), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
@@ -540,7 +563,7 @@ function landBattle(g, p, A, B) {
 }
 function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;
-  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
+  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * tech(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
   const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
   const n0A = A.n, n0B = B.n;
   W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);
@@ -789,7 +812,7 @@ export function applyEvent(g, e, i, choice = "yes") {
 }
 
 // ============================================================ kayıt
-export const hooksR = { migrate: null };
+export const hooksR = { migrate: null, isPort: p => !!GEO.isPort[p] };
 export function saveRealm() { if (!G) return; try { localStorage.setItem(REALM_KEY, JSON.stringify(G)); } catch (e) {} }
 export function loadRealm() {
   try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; if (!g.court && hooksR.migrate) hooksR.migrate(g); buildGeo(); G = g; return g; } catch (e) { return null; }
