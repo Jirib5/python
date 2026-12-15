@@ -1,5 +1,5 @@
 // Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
-import { C, CHARS, TRAITS, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME } from "./config.js";
+import { C, CHARS, TRAITS, TRAIT_MIGRATE, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME } from "./config.js";
 import { posmod } from "./util.js";
 
 export let S = null;
@@ -79,6 +79,12 @@ export function load() {
       w: { ...f.w, ...d.w, horse: { ...f.w.horse, ...(d.w && d.w.horse) }, letters: { ...f.w.letters, ...(d.w && d.w.letters) }, best: { ...f.w.best, ...(d.w && d.w.best) }, inv: { ...f.w.inv, ...(d.w && d.w.inv) } },
       j: Array.isArray(d.j) ? d.j : [],
     };
+    // 0.11: bilgi→zekâ, askerî talim→kuvvet; dayanıklılık eski talimden türetilir; merak kalktı
+    const ot = (d.p && d.p.traits) || {};
+    for (const o in TRAIT_MIGRATE) if (o in ot && !(TRAIT_MIGRATE[o] in ot)) S.p.traits[TRAIT_MIGRATE[o]] = ot[o];
+    if ("askeri" in ot && !("dayaniklilik" in ot)) S.p.traits.dayaniklilik = Math.max(f.p.traits.dayaniklilik, ot.askeri * 0.85);
+    if ("merak" in ot && !("zeka" in ot)) S.p.traits.gozlem = Math.max(S.p.traits.gozlem, (S.p.traits.gozlem + ot.merak) / 2);
+    for (const k of Object.keys(S.p.traits)) if (!(k in f.p.traits)) delete S.p.traits[k];
     for (const id in f.w.rels) S.w.rels[id] = { ...f.w.rels[id], ...(S.w.rels[id] || {}) };
     for (const id in f.w.known) if (!(id in S.w.known)) S.w.known[id] = f.w.known[id];
     for (const id in f.w.memories) if (!Array.isArray(S.w.memories[id])) S.w.memories[id] = [];

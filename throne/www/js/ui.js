@@ -1,5 +1,5 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
-import { C, TRAITS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
+import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, mod, dayIndex, dayPart } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday, fmtDur } from "./util.js";
 import {
@@ -207,14 +207,25 @@ const SCREENS = {
   },
 
   ozellik() {
-    return `<h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir.</p><div class="grid">`
-      + TRAITS.map(t => {
-        const v = S.p.traits[t.id], open = R.openTraits.has(t.id);
-        return `<div class="card"><div class="trait"><span>${esc(t.name)}</span><span class="v">${Math.floor(v)}</span>`
+    const tv = id => S.p.traits[id] || 0;
+    const tier = v => v >= 75 ? "Usta" : v >= 50 ? "Güçlü" : v >= 30 ? "Gelişiyor" : v >= 15 ? "Acemi" : "Zayıf";
+    const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
+    const top = sorted[0], second = sorted[1];
+    const NATURE = { zeka: "âlim ruhlu", gozlem: "keskin gözlü", sabir: "sabırlı", kuvvet: "pehlivan yapılı", dayaniklilik: "yorulmak bilmez", binicilik: "iyi süvari", cesaret: "yürekli", sosyal: "sevilen", siyasi: "devlet adamı tabiatlı" };
+    let out = `<div class="tr-head"><div><h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Yükseldikçe gelişmeleri yavaşlar.</p></div>`
+      + `<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
+    for (const [g, gname] of TRAIT_GROUPS) {
+      out += `<h2 class="tr-g">${esc(gname)}</h2><div class="grid tr-grid">`;
+      out += TRAITS.filter(t => t.g === g).map(t => {
+        const v = tv(t.id), open = R.openTraits.has(t.id);
+        return `<div class="card tr-card tr-${g}${open ? " open" : ""}"><div class="trait"><span>${esc(t.name)}</span><em class="tr-tier">${tier(v)}</em><span class="v">${Math.floor(v)}</span>`
           + `<button type="button" class="b s q" data-act="info" data-arg="${t.id}" aria-expanded="${open}" aria-label="${esc(t.name)} hakkında">?</button></div>`
           + `<div class="pip"><i style="width:${Math.min(100, v).toFixed(1)}%"></i></div>`
-          + (open ? p(t.info, "muted") + p("Şu anki gelişme hızı: %" + Math.round(traitRate(v) * 100) + ". Özellik yükseldikçe gelişmesi yavaşlar.", "small") : "") + `</div>`;
+          + `<ul class="tr-does">${(open ? t.does : t.does.slice(0, 1)).map(d => `<li>${esc(d)}</li>`).join("")}</ul>`
+          + (open ? p(t.info, "muted") + p("Şu anki gelişme hızı: %" + Math.round(traitRate(v) * 100) + ".", "small") : "") + `</div>`;
       }).join("") + `</div>`;
+    }
+    return out;
   },
 };
 

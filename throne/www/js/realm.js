@@ -185,9 +185,17 @@ function fastForward(g, y, m) {
 // ---------- yardımcılar
 export const ownedBy = (g, c) => PIDS.filter(p => g.owner[p] === c);
 export function incomeBase(g, c) { let s = 0; for (const p of PIDS) if (g.owner[p] === c && !(g.siege[p] && g.siege[p].prog > 0.3)) s += PROV[p].inc; return s; }
+// ---------- Divan etkileri (court.js'in tuttuğu g.court verisi)
+export const pasha = (g, id) => { const P = g.court && id && g.court.p[id]; return P && P.alive ? P : null; };
+export const genSevk = (g, a) => { const P = pasha(g, a.gen); return P ? P.sevk : 0; };
+export function courtIncMul(g, c) {
+  if (!g.court || c !== g.player) return 1;
+  const S = pasha(g, g.court.sadr);
+  return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05);
+}
 export function income(g, c) {
   const k = g.c[c];
-  let inc = incomeBase(g, c) * (1 - Math.min(0.5, k.unrest));
+  let inc = incomeBase(g, c) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, c) + (g.court && c === g.player ? g.court.bonus || 0 : 0);
   for (const t of g.tributes) if (!t.once) { if (t.to === c) inc += t.amt / 12; if (t.from === c) inc -= t.amt / 12; }
   return inc;
 }
@@ -308,11 +316,11 @@ export function fortify(g, c, p) {
 }
 export function splitArmy(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a || a.n < 2000) return null;
-  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, { mor: a.mor });
+  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, { mor: a.mor, gen: null });
 }
 export function mergeHere(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a) return;
-  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; }
+  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; }
   g.armies = g.armies.filter(x => x.n > 0);
 }
 // Diplomasi — dönüş: {ok, text}
@@ -455,7 +463,7 @@ export function endMonth(g) {
     if (n < 1000) continue;
     const cur = g.siege[p] && g.siege[p].by === lead.o ? g.siege[p] : (g.siege[p] = { by: lead.o, prog: 0, start: monthIdx(g) });
     const fort = g.fort[p] + (PROV[p].cap ? 1 : 0);
-    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1);
+    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead));
     for (const a of besiegers) a.n = Math.round(a.n * 0.98);   // kuşatma salgını ve kayıplar
     if (fort === 0) cur.prog += 0.25;
     if (cur.prog >= 1) {
@@ -503,7 +511,7 @@ const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.
 const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
 function landBattle(g, p, A, B) {
   const sum = L => L.reduce((t, a) => t + a.n, 0);
-  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * a.mor) * (CULT_ATK[cultOf(a.o)] || 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a)), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
@@ -521,7 +529,8 @@ function landBattle(g, p, A, B) {
   const wo = W[0].o, lo = L[0].o;
   addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
   g.c[wo].pres += 2; g.c[lo].pres -= 1;
-  const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B" };
+  const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B",
+    gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) } };
   if (res.A.o === g.player || res.B.o === g.player || A.some(a => a.o === g.player) || B.some(a => a.o === g.player)) {
     const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else g.stats.lost++;
   }
@@ -530,7 +539,8 @@ function landBattle(g, p, A, B) {
   return res;
 }
 function navalBattle(g, A, B) {
-  const str = f => f.n * (0.5 + 0.5 * f.mor) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
+  const kap = g.court ? pasha(g, g.court.kaptan) : null;
+  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
   const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
   const n0A = A.n, n0B = B.n;
   W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);
@@ -779,9 +789,10 @@ export function applyEvent(g, e, i, choice = "yes") {
 }
 
 // ============================================================ kayıt
+export const hooksR = { migrate: null };
 export function saveRealm() { if (!G) return; try { localStorage.setItem(REALM_KEY, JSON.stringify(G)); } catch (e) {} }
 export function loadRealm() {
-  try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; buildGeo(); G = g; return g; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; if (!g.court && hooksR.migrate) hooksR.migrate(g); buildGeo(); G = g; return g; } catch (e) { return null; }
 }
 export const hasRealmSave = () => { try { return !!localStorage.getItem(REALM_KEY); } catch (e) { return false; } };
 export const clearRealm = () => { try { localStorage.removeItem(REALM_KEY); } catch (e) {} };

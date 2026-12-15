@@ -8,7 +8,7 @@ import { drawFlat } from "./flat.js";
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function swordDuel(cv, { skill = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
+export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
@@ -21,7 +21,9 @@ export function swordDuel(cv, { skill = 10, m = 720, look, foeHp = 5, lives = 3,
       st.round++;
       // kritik bölgenin yeri ve boyu her turda değişir: bazen dar, bazen geniş
       const wide = Math.random();
-      zone = { c: 0.15 + Math.random() * 0.7, w: wide < 0.33 ? 0.05 : wide < 0.66 ? 0.09 : 0.14 };
+      // cesaret kritik bölgeyi genişletir: korkmayan göz açığı daha iyi görür
+      const brave = 1 + Math.min(0.6, Math.max(0, courage - 10) / 100);
+      zone = { c: 0.15 + Math.random() * 0.7, w: (wide < 0.33 ? 0.05 : wide < 0.66 ? 0.09 : 0.14) * brave };
       passMs = Math.max(480, baseMs - st.round * 30) * (0.85 + Math.random() * 0.3);
       phase = "windup"; t0 = performance.now(); line = 0; dir = 1; res = null;
     }

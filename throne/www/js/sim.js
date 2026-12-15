@@ -71,7 +71,14 @@ export function placeBlock(id) {
 }
 
 // ============================================================ beden
+// Dayanıklılık bedensel, sabır zihinsel yorgunluğun birikmesini yavaşlatır.
+export const enduranceMul = () => 1 - Math.min(0.35, Math.max(0, (S.p.traits.dayaniklilik || 10) - 10) / 200);
+export const patienceMul = () => 1 - Math.min(0.25, Math.max(0, (S.p.traits.sabir || 10) - 10) / 250);
+// Zekâ zihinsel işlerden gelen kazancı artırır: 40'ta +%10, 80'de +%30.
+export const wisdomMul = () => 1 + Math.max(0, (S.p.traits.zeka || 15) - 20) / 200;
 export function addFatigue(m, ph) {
+  if (m > 0) m *= patienceMul();
+  if (ph > 0) ph *= enduranceMul();
   S.p.mental = clamp(S.p.mental + m, 0, 100);
   S.p.physical = clamp(S.p.physical + ph, 0, 100);
 }
@@ -81,7 +88,7 @@ function playerMinute() {
   if (p.state === "uyuyor") {
     addFatigue(-C.SLEEP_RECOVERY, -C.SLEEP_RECOVERY);
     p.awake = Math.max(0, p.awake - C.SLEEP_DEBT_PAYBACK);
-    p.health = Math.min(100, p.health + C.SLEEP_HEALTH);
+    p.health = Math.min(100, p.health + C.SLEEP_HEALTH * (1 + Math.max(0, (p.traits.dayaniklilik || 10) - 10) / 90));
     w.long = false; w.veryLong = false;
     return;
   }
@@ -276,7 +283,8 @@ export async function perform(a) {
     S.w.rep.n[a.rep] = n + 1;
     rep = C.REPEAT_GAIN[Math.min(n, C.REPEAT_GAIN.length - 1)];
   }
-  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff * rep);
+  const wis = a.kind === "zihinsel" ? wisdomMul() : 1;
+  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff * rep * wis);
   addFatigue(a.mental || 0, a.physical || 0);
   setState("uyanik");
   return { gains, efficiency: eff, rep };
