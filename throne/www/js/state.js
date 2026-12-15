@@ -22,7 +22,7 @@ export function freshState() {
     v: VERSION, t: C.START_MIN, speed: 1,
     p: {
       name: PLAYER_NAME, age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
-      state: "uyanik", loc: "oda", traits,
+      state: "uyanik", loc: "oda", traits, outfit: "kaftan_yesil", plume: false,
       warned: { long: false, veryLong: false, health: false },
     },
     w: {
@@ -32,6 +32,7 @@ export function freshState() {
       horse: { bond: 30, fed: -1 },    // Kırat ile bağ
       letters: { out: [], inbox: [] },
       best: { archery: 0 },
+      akce: 60, inv: { kaftan_yesil: 1 },   // akçe ve heybe (eşya id → adet)
     },
     j: [],
   };
@@ -75,7 +76,7 @@ export function load() {
     S = {
       ...f, ...d,
       p: { ...f.p, ...d.p, traits: { ...f.p.traits, ...(d.p && d.p.traits) }, warned: { ...f.p.warned, ...(d.p && d.p.warned) } },
-      w: { ...f.w, ...d.w, horse: { ...f.w.horse, ...(d.w && d.w.horse) }, letters: { ...f.w.letters, ...(d.w && d.w.letters) }, best: { ...f.w.best, ...(d.w && d.w.best) } },
+      w: { ...f.w, ...d.w, horse: { ...f.w.horse, ...(d.w && d.w.horse) }, letters: { ...f.w.letters, ...(d.w && d.w.letters) }, best: { ...f.w.best, ...(d.w && d.w.best) }, inv: { ...f.w.inv, ...(d.w && d.w.inv) } },
       j: Array.isArray(d.j) ? d.j : [],
     };
     for (const id in f.w.rels) S.w.rels[id] = { ...f.w.rels[id], ...(S.w.rels[id] || {}) };

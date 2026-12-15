@@ -8,6 +8,7 @@ import {
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
+import { giftsOwned, giveGift } from "./shop.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, "Sakin"])[1];
@@ -41,6 +42,19 @@ export function makeScene(def) {
   sc.leave = () => { if (!sc.canLeave()) return; closeScene(); };
   sc.minute = () => { drawArt(); if (sc.onMinute) sc.onMinute(); };
   return sc;
+}
+
+// Yanındaki birine heybendeki bir hediyeyi ver. who: kişi id listesi; back: menüye dönüş.
+export function giftChoice(sc, who, back) {
+  const gifts = giftsOwned();
+  if (!gifts.length || !who.length) return null;
+  return { text: "Hediye ver", fn: () => {
+    sc.setText("Heybende şunlar var. Kime ne vereceksin?");
+    const list = [];
+    for (const p of who) for (const g of gifts) list.push({ text: g.name + " → " + CHAR[p].name, fn: () => { sc.setText(giveGift(g.id, p)); back(); } });
+    list.push({ text: "Vazgeç", small: true, fn: () => { sc.setText("Hediyeyi heybene geri koydun."); back(); } });
+    sc.setChoices(list);
+  } };
 }
 
 export function gainsText(res) {
@@ -79,8 +93,9 @@ function gardenScene() {
       { text: (isKnown("bostanci") ? "Yusuf Usta ile" : "Bahçıvanla") + " konuş (15 dk)", fn: talk, disabled: !!reason, reason },
       { text: "Bahçeyi keşfet (30 dk)", fn: explore },
       { text: "Biraz yürü (15 dk)", fn: walk },
+      giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       { text: "Bahçeden ayrıl", fn: sc.leave, small: true },
-    ]);
+    ].filter(Boolean));
   };
   async function sit() {
     const r = await sc.run({ title: "Havuzun yanında oturuyorsun", minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 } });

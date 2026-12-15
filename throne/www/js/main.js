@@ -11,9 +11,11 @@ import { drawCourtyard } from "./art2.js";
 import { paint } from "./art.js";
 import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
 import { VERSION } from "./config.js";
+import "./shop.js";
+import { buy, useItem, wear, ITEM } from "./shop.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 
-const TABS = ["bugun", "saray", "aile", "gunluk", "ozellik"];
+const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
 hooks.render = render;
 hooks.toast = t => { toast(t); };
 hooks.sound = sound;
@@ -57,6 +59,17 @@ const ACTIONS = {
   },
   scene: id => openScene(id),
   go: id => goTo(id),
+  tab: id => { sound("click"); showTab(id); },
+  cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
+  buy(id) {
+    const it = ITEM[id];
+    modal(it.name, it.info + "\n\nFiyatı " + it.price + " akçe. Satın alınsın mı?", [
+      { text: "Satın al", main: true, fn: () => { if (buy(id)) { toast(it.name + " heybene kondu."); R.html = {}; render(); } } },
+      { text: "Vazgeç", small: true },
+    ]);
+  },
+  use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
+  wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
   settings() {
     const acts = [
@@ -122,7 +135,7 @@ document.addEventListener("keydown", e => {
     else if (R.scene) R.scene.leave();
     else if (R.tab !== "bugun") showTab("bugun");
   } else if (e.key === " ") { e.preventDefault(); togglePause(); }
-  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-5]$/.test(e.key)) showTab(TABS[+e.key - 1]);
+  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-6]$/.test(e.key)) showTab(TABS[+e.key - 1]);
 });
 
 // ---------- kayıt: sayfa gizlenirken

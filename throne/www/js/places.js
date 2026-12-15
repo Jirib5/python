@@ -7,7 +7,10 @@ import {
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday } from "./util.js";
 import { modal } from "./ui.js";
-import { SCENES, makeScene, withGains, gainsText } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice } from "./scenes.js";
+import { MAP_PEOPLE } from "./config.js";
+import { has, take, earn, pay, akce, BOOK_ITEMS } from "./shop.js";
+import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
 import { archery } from "./minigame.js";
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
@@ -25,6 +28,8 @@ function placeScene(id, def) {
   sc.menu = () => {
     if (closing) return;
     const list = def.choices().filter(Boolean);
+    const g = giftChoice(sc, MAP_PEOPLE.filter(p => here(p, id) && p !== "baba"), sc.menu);
+    if (g) list.push(g);
     list.push({ text: id === "oda" ? "Saraya çık" : "Ayrıl", fn: sc.leave, small: true });
     sc.setChoices(list);
   };
@@ -91,9 +96,10 @@ SCENES.oda = () => {
   }
   async function write(to, k) {
     const r = await sc.run({ title: "Mektup yazıyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, bilgi: .2 } });
-    writeLetter(to, k); setFlag("mektup_yazildi");
+    const fast = take("ulak");
+    writeLetter(to, k, fast); setFlag("mektup_yazildi");
     const name = to === "murad" ? "ağabeyin Murad'a" : "ablan İsmihan'a";
-    sc.after("Mektubunu " + name + " yazıp mühürledin. Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir.", r);
+    sc.after("Mektubunu " + name + " yazıp mühürledin. " + (fast ? "Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir." : "Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)"), r);
   }
   return sc;
 };
@@ -156,12 +162,13 @@ SCENES.hamam = () => {
     choices: () => {
       const done = flag("hamam");
       return [
-        { text: "Yıkan ve dinlen (45 dk)", fn: bathe, disabled: done, reason: done ? "Bugün zaten hamama girdin." : "" },
+        { text: "Tellakla yıkan ve dinlen (45 dk, 5 akçe)", fn: bathe, disabled: done || akce() < 5, reason: done ? "Bugün zaten hamama girdin." : akce() < 5 ? "Tellağın bahşişi için 5 akçe gerekiyor." : "" },
         { text: "Göbek taşında terle (15 dk)", fn: sweat },
       ];
     },
   });
   async function bathe() {
+    if (!pay(5)) return sc.menu();
     const r = await sc.run({ title: "Yıkanıyorsun", minutes: 45, kind: "sakin", mental: -10, physical: -30, traits: { sabir: .2 } });
     setFlag("hamam"); S.p.health = Math.min(100, S.p.health + 2);
     journal("Hamamda yıkandın; yorgunluğun büyük ölçüde geçti.", "beden");
@@ -230,8 +237,8 @@ SCENES.ders = () => {
 // ============================================================ kütüphane
 SCENES.kutuphane = () => {
   const sc = placeScene("kutuphane", {
-    intro: () => "Raflarda deri ciltli yazmalar, pencere önünde okuma rahleleri. Mürekkep ve eski kâğıt kokusu." + (here("hoca", "kutuphane") ? " Hoca Sinan Efendi köşede bir kitaba gömülmüş." : ""),
-    choices: () => BOOKS.map(b => {
+    intro: () => "Raflarda deri ciltli yazmalar, pencere önünde okuma rahleleri. Mürekkep ve eski kâğıt kokusu." + (here("hoca", "kutuphane") ? " Hoca Sinan Efendi köşede bir kitaba gömülmüş." : "") + "\n\nÇarşıdan aldığın kitaplar da burada rafına konur.",
+    choices: () => [...BOOKS, ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
       const h = S.w.books[b.id] || 0, done = h >= b.hours;
       return { text: done ? b.name + " (bitti)" : b.name + " oku (60 dk) · " + Math.floor(h) + "/" + b.hours + " saat", fn: () => read(b), disabled: done };
     }),
@@ -247,6 +254,7 @@ SCENES.kutuphane = () => {
     if (now >= b.hours) {
       for (const k in b.traits) growTrait(k, b.traits[k]);
       journal(b.done, "olay", ["kitap"]);
+      earn(10, "Hoca Sinan Efendi kitabı bitirdiğini duyup ödül gönderdi:");
       t = b.done + "\n\nKitabı bitirmek sana kalıcı bir kazanç sağladı.";
       if (b.id === "siyer") changeRel("hoca", "sevgi", 3);
     } else if (r.efficiency < .75) t += "\n\nYorgunsun; satırlar gözünün önünde kayıyor. Bu kez az ilerleyebildin.";
@@ -278,7 +286,7 @@ SCENES.talim = () => {
     sc.setText("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nResme dokun ya da boşluk tuşuna bas.");
     sc.setChoices([]);
     const res = await archery(document.getElementById("art"), {
-      skill: S.p.traits.askeri, m: mod(),
+      skill: S.p.traits.askeri + (has("yay") ? 20 : 0), wind: has("oklar") ? 0.45 : 1, m: mod(),
       onShot: s => hooks.sound(s.score ? "hit" : "bow"),
     });
     mini = false; sc.busy = false;
@@ -290,6 +298,12 @@ SCENES.talim = () => {
     if (score > best && best > 0) t += " Bu senin en iyi atışın!";
     if (here("ferhad", "talim")) t += score >= 35 ? " Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"" : score >= 20 ? " Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"" : " Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"";
     if (score >= 35) changeRel("ferhad", "saygi", 2);
+    if (here("ferhad", "talim") && score >= 30 && !flag("ok_odul")) {
+      setFlag("ok_odul");
+      const prize = score >= 40 ? 20 : 10;
+      earn(prize, "Ferhad Ağa'nın talim ödülü:");
+      t += " Kesesinden " + prize + " akçe çıkarıp avucuna koyuyor: \"Bugünün ödülü.\"";
+    }
     journal("Talim meydanında ok attın: " + score + " puan.", "olay", ["talim"]);
     sc.after(t, r);
   }
@@ -351,11 +365,12 @@ SCENES.ahir = () => {
   });
   async function groom() {
     const r = await sc.run({ title: "Kırat'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 } });
-    S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + 4);
-    sc.after("Kırat'ın yelesini tarayıp önüne arpa koyuyorsun. Burnunu avucuna sürtüyor. Bağın: " + bondWord(S.w.horse.bond) + ".", r);
+    const oats = take("yulaf");
+    S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + (oats ? 8 : 4));
+    sc.after("Kırat'ın yelesini tarayıp önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + ".", r);
   }
   async function ride() {
-    const bond = S.w.horse.bond, k = .6 + bond / 100;
+    const bond = S.w.horse.bond, k = (.6 + bond / 100) * (has("eyer") ? 1.3 : 1);
     const r = await sc.run({ title: "Kırat'la at sürüyorsun", minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, cesaret: .3 } });
     S.w.horse.bond = Math.min(100, bond + 2); addCounter("binis");
     let t = bond < 40 ? "Kırat bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız."
@@ -379,10 +394,11 @@ SCENES.avlu = () => {
     intro: () => {
       const m = mod();
       if (m < 360 || m >= 1260) return "Avlu karanlık. Kapı kapalı; muhafızlar meşale ışığında nöbet tutuyor.";
-      return "Kapının önünde muhafızlar, avluda ulaklar, tüccarlar ve arzuhal getirenler. Saray burada dünyayla buluşuyor.";
+      return "Kapının önünde muhafızlar, avluda ulaklar, tüccarlar ve arzuhal getirenler. Saray burada dünyayla buluşuyor." + (isBetween(480, 1080) ? "\n\nSaray tüccarı Hacı Ömer sandıklarını açmış: kumaşlar, çiniler, kitaplar, şerbetler." : "");
     },
     choices: () => {
       const list = [{ text: "Kapıyı gözle (30 dk)", fn: watch }];
+      if (isBetween(480, 1080)) list.push({ text: "Hacı Ömer'in sandıklarına bak", fn: () => { sc.leave(); showTab("carsi"); }, main: true });
       if (!flag("muhafiz")) list.push({ text: "Muhafızlarla konuş (15 dk)", fn: guards });
       return list;
     },
