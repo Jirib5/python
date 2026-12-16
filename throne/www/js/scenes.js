@@ -57,6 +57,7 @@ export function adHurry() {
 export const sceneExtras = [];
 
 // ============================================================ iskelet
+const EXIT_RE = /^(Ayrıl|Geri|Geri dön|Vazgeç|Cancel|Never mind)$|^(Leave|Back|Go back|Get up)\b|\s(çık|ayrıl|kalk)$/i;
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => {
@@ -69,9 +70,14 @@ export function makeScene(def) {
   sc.addText = t => sc.setText(sc.text + t);
   sc.setChoices = list => {
     sc.choices = list;
-    $("sc-choices").innerHTML = list.map((c, i) =>
-      `<button type="button" class="b${c.small ? " s" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>${formatChoice(c.text)}</button>`
-      + (c.reason ? `<p class="small">${esc(c.reason)}</p>` : "")).join("");
+    // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
+    const isExit = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
+    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+      + (exit ? `<span class="ex-i" aria-hidden="true">←</span>` : "") + `<span class="ch-t">${formatChoice(c.text)}</span>`
+      + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
+    const acts = [], exits = [];
+    list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
+    $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}</div>` : "");
     const st = $("story"); st.scrollTop = st.scrollHeight;
   };
   sc.run = async a => {

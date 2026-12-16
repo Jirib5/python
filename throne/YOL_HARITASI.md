@@ -9,6 +9,8 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.25.0: oyunun adı Empeira; ahırda yalnızca atlar ve takımlar (geri tuşlu); düzenli seçimler, belirgin çıkış tuşu; günün olayları sabah bildirimi.
+- 0.24.1: devlet seçimi geri geldi.
 - 0.24.0: kazanç ve bedel dengesi: yenilgide zekâ −, sabır +; cesur seçim cesaret verir, korkak seçim götürür; büyük olaylarda kazanç ×1,5; Sipahinin sözü olayı; rüşvet ve kayıtsızlık itibar götürür; kaybedilen savaş şan götürür.
 - 0.23.0: şehzadenin adı (Korkud, Ahmed, Orhan, Yakub); kütüphane 12:00–20:00; girişteki kilitli devletler kalktı.
 - 0.22.0: hocanla satranç (ders gibi, günde bir); ilk gün babanla bahçede satranç ya da mangala.

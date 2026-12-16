@@ -1,4 +1,4 @@
-# THRONE 0.16
+# Empeira (eski adı THRONE)
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,15 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.25.0 güncellemesi: Empeira adı, düzenli seçimler, olay bildirimi
+
+- Oyunun adı **Empeira** oldu (başlık ekranı, sekme ve uygulama adı, Premium ve destekçi yazıları; Türkçe ve İngilizce). Instagram: @empeira.thegame. Klasör ve kod içi adlar (throne) şimdilik aynı.
+- **Ahırda "Atlarına ve takımına bak"** artık çarşıya götürmüyor: yalnızca atların ve takımın görünür, "← Ahıra dön" tuşuyla ahıra geri dönersin.
+- **Seçimler düzenli**: açıklamalar seçimin içinde; "Ayrıl", "Geri", "Vazgeç" gibi çıkışlar en altta ayrı bir çizginin altında, altın çerçeveli ve belirgin.
+- **Günün olayları bildirim olarak gelir**: Bugün ekranındaki "Bugün sarayda" listesi kalktı; sabah bir kez "Bugün sarayda: ★ …" bildirimi çıkar. Olay vakti gelince davet penceresi yine açılır.
+
+- Oyunun adı **Empeira** oldu (başlık ekranı, sekme adı, uygulama adı, Premium ve destekçi yazıları; Türkçe ve İngilizce). Instagram: @empeira.thegame. Klasör ve kod içi adlar (throne) şimdilik aynı.
 
 ## 0.24.1 güncellemesi
 

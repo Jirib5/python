@@ -45,13 +45,13 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
 }
 export const closeModal = () => { $("modal").hidden = true; };
 
-export function toast(text) {
+export function toast(text, ms, cls) {
   const host = $("toasts"), el = document.createElement("div");
-  el.className = "toast"; el.textContent = text; host.appendChild(el);
+  el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
   const gone = () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
   el.addEventListener("click", gone);   // dokununca kapanır
-  setTimeout(gone, Math.min(4200, 2200 + text.length * 25));
+  setTimeout(gone, ms || Math.min(4200, 2200 + text.length * 25));
 }
 
 // ============================================================ küçük parçalar
@@ -130,7 +130,9 @@ const SCREENS = {
   carsi() {
     const cat = R.shopCat || "kiyafet";
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
-    const cards = ITEMS.filter(i => i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
+    // Ahırdan gelince: yalnızca sahip olduğun atlar ve takımlar, geri dönüş tuşuyla.
+    const stableOnly = !!R.stableOnly;
+    const cards = ITEMS.filter(i => stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
       const owned = it.kind === "outfit" ? ownsOutfit(it) : it.special ? n > 0 : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
@@ -173,7 +175,9 @@ const SCREENS = {
       return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : _t`<div class="price">Senin</div>`}${status}</div></div>`
         + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
-    const stable = cat === "at" ? stablePanel() : "";
+    const stable = cat === "at" || stableOnly ? stablePanel() : "";
+    if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in tezgâhında, avluda satılır.</p></div>`
+      + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in tezgâhından alabilirsin."), "muted")}</div>`;
     return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
@@ -209,7 +213,7 @@ const SCREENS = {
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
-    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + calCard + evCard + taht
+    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + calCard + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
       + heybe()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))
@@ -430,7 +434,8 @@ export function render() {
 export function showTab(id) {
   if (R.scene || !SCREENS[id]) return;
   R.tab = id;
-  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  if (id !== "carsi") R.stableOnly = false;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && R.stableOnly)));
   document.querySelectorAll(".screen").forEach(s => { s.hidden = s.id !== "s-" + id; s.classList.remove("fade"); });
   const scr = $("s-" + id); void scr.offsetWidth; scr.classList.add("fade");
   R.html[id] = null; R.html.chips = null;
