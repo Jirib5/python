@@ -22,6 +22,15 @@ export const LOOKS = {
   katip:    { skin: "#d6a280", robe: "#24325a", trim: "#c9a24a", inner: "#e8e0cc", hat: "sarik", beard: "#2a1a10", beardLen: 0.55, age: 45 },
   omer:     { skin: "#cf9a74", robe: "#b8862a", trim: "#7a1f2b", inner: "#efe4cc", hat: "sarik", beard: "#9a948a", beardLen: 0.7, fur: "#6a4a2e", age: 60 },
   ali:      { skin: "#d39c74", robe: "#2f5a3a", trim: "#9a3a2a", inner: "#eee4cc", hat: "kulah", cap: "#a8282a", age: 14 },
+  dervis:   { skin: "#c9946e", robe: "#6a5a44", trim: "#8a7a5a", inner: "#d8ccb0", hat: "kulah", cap: "#9a8a6a", beard: "#e2ddd4", beardLen: 1.25, age: 72 },
+  bayram:   { skin: "#d6a07c", robe: "#4a2a5a", trim: "#c9a24a", inner: "#efe4cc", hat: "kavuk", top: "#4a2a5a", beard: "#6a5a4a", beardLen: 0.8, fur: "#6a4a2e", age: 55 },
+  tuccar:   { skin: "#d8a888", robe: "#2a6a6a", trim: "#e3c06a", inner: "#efe4cc", hat: "sarik", beard: "#a8421a", beardLen: 0.95, age: 50 },
+  yoruk:    { skin: "#b9805a", robe: "#6a3a22", trim: "#c9a24a", inner: "#d8c8a8", hat: "kulah", cap: "#ece4d2", beard: "#e8e4dc", beardLen: 0.9, mustache: true, fur: "#5a3a22", age: 62 },
+  muderris: { skin: "#e0b090", robe: "#1e2a3a", trim: "#d8cfa8", inner: "#e8e0cc", hat: "orfi", beard: "#1a1410", beardLen: 0.9, age: 45 },
+  agop:     { skin: "#d2a07a", robe: "#2e3e66", trim: "#a8282a", inner: "#e8dcc4", hat: "takke", cap: "#3a3a5a", beard: "#3a2a1e", beardLen: 0.6, mustache: true, age: 50 },
+  ulak:     { skin: "#c48a62", robe: "#7a4a22", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#7a1f2b", mustache: true, beard: "#2a1a10", beardLen: 0.12, age: 30 },
+  kerem:    { skin: "#c08458", robe: "#6a5a44", trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: "#8a3a2a", age: 13 },
+  huseyin:  { skin: "#e0b090", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#2c4f7c", beard: "#3a2a1e", beardLen: 0.6, fur: "#5a3a22", age: 40 },
   sen:      { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4c8", hat: "kavuk", top: "#2f6b55", plume: true, fur: "#6a4a2e", age: 14 },
 };
 export const hasTalker = id => !!LOOKS[id];

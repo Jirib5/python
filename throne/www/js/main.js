@@ -2,12 +2,13 @@
 import { S, R, hooks, save, load, mod, dayIndex } from "./state.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
-import { openScene, closeScene, drawArt, goTo, hurryAction } from "./scenes.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import "./letters.js";
 import "./dream.js";
 import "./arcs.js";
+import "./events.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
@@ -26,6 +27,7 @@ import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 import { isPremium, setPremium, usePause, addPauses, rewardedAd, adsLeftToday, FREE_PAUSES } from "./premium.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
+import { throneRels, showThrone } from "./taht.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
@@ -87,10 +89,11 @@ const ACTIONS = {
   },
   reign() {
     modal("Yıllar geçsin mi?", "Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin.", [
-      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; }).concat([["itibar", Math.round(S.w.itibar ?? 10)], ["yemin", S.w.counters.ferhad_yemin ? 1 : 0], ["casus", S.w.counters.casus_cift ? 1 : 0], ["yol", S.w.counters.yol_kanun ? "kanun" : S.w.counters.yol_merhamet ? "merhamet" : S.w.counters.yol_sukut ? "sukut" : ""]])), onClose: showTitle }); } },
+      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
       { text: "Vazgeç", small: true },
     ]);
   },
+  taht: () => showThrone(),
   scene: id => openScene(id),
   go: id => goTo(id),
   tab: id => { sound("click"); showTab(id); },
@@ -154,12 +157,12 @@ const ACTIONS = {
       <div class="prem-cols"><div><h4>Ücretsiz</h4><ul>
         <li>Bütün hikâye, bütün bölümler, Cihan kipi</li>
         <li>Her oyun günü ${FREE_PAUSES} duraklatma; uygulamadan çıkınca oyun kendiliğinden durur</li>
-        <li>Resme dokununca iş iki kat hızlanır</li>
+        <li>İşler olağan süresinde biter; istersen kısa bir reklamla o işi hızlandırırsın</li>
         <li>Günlük ihsan her gün bedava; istersen kısa bir reklamla iki katı</li>
         <li>Zorla gösterilen reklam yok</li></ul></div>
       <div class="on"><h4>Premium · tek seferlik</h4><ul>
         <li>Sınırsız duraklatma</li>
-        <li>Dokununca işler anında biter</li>
+        <li>Resme dokununca işler anında biter</li>
         <li>Reklamsız: ödüllü hediyeler doğrudan iki katı</li>
         <li>Oyunun gelişmesine destek</li></ul></div></div>
       <p class="small">Premium güç satmaz: özellik, itibar, ordu ya da hikâye satın alınmaz. Ücretsiz oynayan da oyunun sonunu görür.</p></div>`;
@@ -237,9 +240,34 @@ window.addEventListener("pagehide", () => { if (S) save(); });
 const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { if (!S) return; drawArt(); drawHero(); drawWho(); drawMapNow(); }) : null;
 if (resizeObs) for (const el of [document.querySelector(".art"), document.querySelector(".hero"), $("who-pic"), document.querySelector(".mapbox")]) resizeObs.observe(el);
 
-// ---------- animasyonlu işte resme dokunmak işi hızlandırır
-let hurryHints = 0;
-$("art").addEventListener("click", () => { if (hurryAction()) toast(isPremium() ? "İş hızlandı." : "İş iki kat hızlandı." + (hurryHints++ < 2 ? " (Premium'da anında biter.)" : "")); });
+// ---------- animasyonlu işte resme dokunmak: Premium'da iş hızlanır; ücretsiz oyunda
+// küçük bir öneri çıkar (isteğe bağlı reklamla o işi hızlandır). Öneri kendiliğinden kaybolur.
+$("art").addEventListener("click", () => {
+  const r = hurryAction();
+  if (r === "fast") toast("İş hızlandı.");
+  else if (r === "offer") hurryOffer();
+});
+function hurryOffer() {
+  const host = $("art").parentElement;
+  if (host.querySelector("#hurryov")) return;
+  const el = document.createElement("div");
+  el.id = "hurryov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Hızlandırma");
+  const ads = adsLeftToday() > 0;
+  el.innerHTML = `<p>Dokununca hızlanma Premium'a özel. İş birkaç saniyede kendiliğinden biter.</p><div class="row">`
+    + (ads ? `<button type="button" class="b main s" data-h="ad">▶ Kısa reklamla hızlandır</button>` : "")
+    + `<button type="button" class="b s" data-h="prem">Premium nedir?</button><button type="button" class="b s" data-h="x" aria-label="Kapat">✕</button></div>`;
+  host.appendChild(el);
+  const kill = () => { clearInterval(iv); el.remove(); };
+  const iv = setInterval(() => { if (!R.spend || !R.scene || !R.scene.busy) kill(); }, 300);
+  setTimeout(kill, 6000);
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-h]"); if (!b) return;
+    kill();
+    if (b.dataset.h === "ad") rewardedAd("hizlandir").then(ok => { if (ok && adHurry()) toast("İş hızlandı."); });
+    else if (b.dataset.h === "prem") ACTIONS.premium();
+  });
+}
 
 // ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
 $("map").addEventListener("click", e => {
@@ -281,7 +309,7 @@ function hideTitle() {
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
-  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = () => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }); };

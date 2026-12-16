@@ -7,7 +7,7 @@ import {
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday } from "./util.js";
 import { modal } from "./ui.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, idleChoice } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
@@ -17,6 +17,7 @@ import { drawPlace } from "./placeart.js";
 import { archery } from "./minigame.js";
 import { swordDuel } from "./duel.js";
 import { horseRace } from "./race.js";
+import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
 import { useTalk } from "./talks.js";
@@ -103,7 +104,7 @@ SCENES.oda = () => {
       return [
         { text: "Mektup yaz (30 dk)", fn: letter, disabled: sentToday, reason: sentToday ? "Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir." : "" },
         ch() === 2 && !c().tahmin_dogru && clues() >= 3 ? { text: "İpuçlarını birleştir (20 dk)", fn: deduce, main: !flag("tahmin_dene"), disabled: flag("tahmin_dene"), reason: flag("tahmin_dene") ? "Bugün yeterince düşündün. Yarın kafan dinçken yeniden dene." : "Bildiklerini alt alta yaz ve düşün." } : null,
-        { text: "Pencereden kaleyi seyret (10 dk)", fn: windowLook },
+        idleChoice("pencere", "Pencereden kaleyi seyret (10 dk)", windowLook),
         { text: "Sedire uzan (10 dk)", fn: () => restNow(), disabled: !!r, reason: r },
         { text: "Yatağa yat", fn: bed, disabled: !!s, reason: s },
       ];
@@ -484,23 +485,60 @@ SCENES.ahir = () => {
     choices: () => {
       const fed = S.w.horse.fed === dayIndex(), t = tired(), hz = curHorse();
       const list = [
-        { text: hz.name + "'ı tımar et ve yemle (20 dk)", fn: groom, disabled: fed, reason: fed ? hz.name + "'ı bugün zaten tımar ettin." : "" },
+        { text: hz.name + "'ı tımar et ve yemle (20 dk)", fn: groom, disabled: fed, reason: fed ? hz.name + "'ı bugün zaten tımar ettin." : "Kaşağı, fırça, tarak: kendi elinle bakarsan bağınız güçlenir." },
+        fed ? null : { text: "Seyis Hasan'a tımar ettir (2 akçe, 10 dk)", fn: hireGroom, small: true, disabled: akce() < 2, reason: akce() < 2 ? "2 akçen yok." : "Çabuk biter ama bağ pek güçlenmez." },
         { text: hz.name + "'a bin (45 dk)", fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? "At binişi 07:00 ile 18:00 arasında." : "") },
         { text: "At koşusu", fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? "Bugün koşu günü · ikindi vakti" : "Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar" },
         { text: "Atlarına ve takımına bak", fn: () => { sc.leave(); R.shopCat = "at"; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: "Seyis Hasan'a babanın atlarını sor (10 dk)", fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? "Hasan bugün ağzını açmayacak. Yarın yeniden dene." : "" });
-      return list;
+      return list.filter(Boolean);
     },
   });
   const baseDraw = sc.draw;
   sc.draw = (...a) => { if (!mini) baseDraw(...a); };
+  // Tımar: önce el emeği (mini oyun), sonra yem seçimi. Bağ, tımarın kalitesine göre artar.
   async function groom() {
     const hz = curHorse();
-    const r = await sc.run({ title: hz.name + "'ı tımar ediyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .3, sabir: .3 }, anim: "timar", real: 9, extra: { oats: has("yulaf"), horse: horseDraw() } });
-    const oats = take("yulaf");
-    S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + (oats ? 8 : 4));
-    sc.after(hz.name + "'ın yelesini tarayıp önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + ".", r);
+    if (S.w.horse.fed === dayIndex()) return sc.menu();
+    mini = true; sc.busy = true;
+    const scEl = document.getElementById("scene"); scEl.classList.add("mg");
+    sc.setText(hz.name + " bağlandığı direğin yanında seni bekliyor. Seyis Hasan kaşağıyı, fırçayı, tarağı ve toynak kazmasını önüne diziyor.\n\nSürükleyerek tımar et: önce kaşağıyla çamuru ovala, sonra kılın yönünde, kuyruğa doğru fırçala (geri dönerken parmağını kaldır). Yeleyi yukarıdan aşağı tara, en son parlayan toynaklara basılı tut.");
+    sc.setChoices([]);
+    const res = await groomHorse(document.getElementById("art"), {
+      m: mod(), name: hz.name, horse: horseDraw(), bond: S.w.horse.bond,
+      onEvent: k => hooks.sound(k === "annoy" ? "hit" : k === "step" || k === "done" ? "chime" : "click"),
+    });
+    mini = false; sc.busy = false; scEl.classList.remove("mg");
+    const q = res.quality;
+    let t = q >= 0.9 ? hz.name + "'ın tüyleri ayna gibi parlıyor. Seyis Hasan ıslık çalıyor: \"Sancakbeyinin ahırında böylesini görmedim, şehzadem.\""
+      : q >= 0.7 ? hz.name + " tertemiz. Başını omzuna dayayıp burnuyla seni dürtüyor."
+      : q >= 0.45 ? "İş biraz aceleye geldi ama " + hz.name + " yine de memnun."
+      : hz.name + " hâlâ tozlu. Seyis Hasan kaşlarını kaldırıp kalanını kendisi bitiriyor.";
+    if (res.annoy >= 2) t += "\n\nKılın tersine fırçalarken huysuzlandı; bir süre sana kulak asmadı.";
+    if (q >= 0.9) addCounter("timar_iyi");
+    addCounter("timar");
+    const feed = async kind => {
+      const oats = kind === "yulaf" && take("yulaf");
+      const r = await sc.run({ title: hz.name + "'ı yemliyorsun", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .15 + .3 * q, sabir: .15 + .3 * q }, anim: "timar", real: 4, extra: { oats, horse: horseDraw() } });
+      const gain = Math.max(1, Math.round(2 + q * 6) + (oats ? 3 : 1) - Math.min(3, res.annoy));
+      S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + gain);
+      journal(hz.name + "'ı tımar ettin" + (q >= 0.85 ? "; ayna gibi parladı." : "."), "olay", ["at"]);
+      sc.after("Önüne " + (oats ? "taze yulaf" : "arpa") + " koyuyorsun. " + (oats ? "Yulafı görünce sevinçle kişniyor." : "Burnunu avucuna sürtüyor.") + " Bağın: " + bondWord(S.w.horse.bond) + " (+" + gain + ").", r);
+    };
+    sc.setText(t + "\n\nŞimdi yemini ver.");
+    sc.setChoices([
+      { text: "Taze yulaf ver", fn: () => feed("yulaf"), main: has("yulaf"), disabled: !has("yulaf"), reason: has("yulaf") ? "Atlar yulafa bayılır: bağ daha çok güçlenir." : "Heybende yulaf yok. Hacı Ömer'in sandıklarında bulunur." },
+      { text: "Yemliğe arpa koy", fn: () => feed("arpa") },
+    ]);
+  }
+  // Seyise bırakmak: mini oyunsuz, az bağ
+  async function hireGroom() {
+    const hz = curHorse();
+    if (!pay(2)) return sc.menu();
+    const r = await sc.run({ title: "Seyis Hasan " + hz.name + "'ı tımar ediyor", minutes: 10, kind: "sakin", mental: -1, physical: 0, traits: { gozlem: .05 } });
+    S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + 1);
+    sc.after("Hasan atını tımar edip yemliyor. " + hz.name + " temiz ama gözü sende değil; bağınız ancak kendi elinle bakarsan güçlenir. Bağın: " + bondWord(S.w.horse.bond) + " (+1).", r);
   }
   async function ride() {
     const bond = S.w.horse.bond, hz = curHorse(), k = (.6 + bond / 100) * (worn("eyer") ? 1.3 : 1);
@@ -594,7 +632,7 @@ SCENES.avlu = () => {
       return "Kapının önünde muhafızlar, avluda ulaklar, tüccarlar ve arzuhal getirenler. Saray burada dünyayla buluşuyor." + (isBetween(480, 1080) ? "\n\nSaray tüccarı Hacı Ömer sandıklarını açmış: kumaşlar, çiniler, kitaplar, şerbetler." : "");
     },
     choices: () => {
-      const list = [{ text: "Kapıdan dışarıyı izle (30 dk)", fn: watch }];
+      const list = [idleChoice("avlu", "Kapıdan dışarıyı izle (30 dk)", watch)];
       if (isBetween(480, 1080)) list.push({ text: "Hacı Ömer'in sandıklarına bak", fn: () => { sc.leave(); showTab("carsi"); }, main: true });
       if (!flag("muhafiz")) list.push({ text: "Muhafızlarla konuş (15 dk)", fn: guards });
       if (ch() === 2 && !c().ipucu_avlu && c().avlu_gece && isBetween(1260, 1410)) list.push({ text: "Nöbetteki genç muhafız Davud'la konuş (15 dk)", fn: nightGuard, main: true });

@@ -1,6 +1,6 @@
 // Sahneler: ortak iskelet, saray bahçesi, akşam sofrası; mekâna gitme.
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
-import { hurryRate } from "./premium.js";
+import { hurryRate, isPremium } from "./premium.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
@@ -9,7 +9,7 @@ import {
 import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
-import { giftsOwned, giveGift, playerLook, ITEM } from "./shop.js";
+import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
@@ -39,10 +39,17 @@ function speakerOn(cv, id) {
   const sc = R.scene;
   drawSpeakerFlat(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t: performance.now() / 1000, talk: sc && sc.anim ? 1 : 0, expr: exprOf(id), seed: id.length });
 }
-// Animasyon sırasında sahneye dokunmak işi hızlandırır.
+// Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
+// reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
 export function hurryAction() {
-  const sc = R.scene; if (!sc || !sc.anim || !R.spend) return false;
-  const before = R.spend.rate; R.spend.rate = hurryRate(R.spend); return R.spend.rate > before;
+  const sc = R.scene; if (!sc || !sc.anim || !R.spend) return "none";
+  if (!isPremium() && !R.spend.adHurry) return "offer";
+  const before = R.spend.rate; R.spend.rate = hurryRate(R.spend); return R.spend.rate > before ? "fast" : "none";
+}
+// Reklam izlendikten sonra o anki işi hızlandırır.
+export function adHurry() {
+  if (!R.spend) return false;
+  R.spend.adHurry = true; R.spend.rate = hurryRate(R.spend); return true;
 }
 
 // Mekân sahnelerine başka modüllerin eklediği seçenekler: (sc, mekân, here) => seçenek | [seçenekler] | null
@@ -68,7 +75,7 @@ export function makeScene(def) {
     const who = a.who || (a.kind === "sosyal" ? speakerOf(a.title) : null);
     sc.speaker = who && hasTalker(who) ? who : null;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
-    const bl = $("sc-busy"); bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
+    const bl = $("sc-busy");
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
       const mode = a.mode || (/havuz/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor/i.test(a.title) ? "yuru"
         : /yıkan|terli/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
@@ -76,6 +83,7 @@ export function makeScene(def) {
       a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };
     }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = a.real || 8; }
+    bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
     const r = await perform(a);
     if (sc.anim) { sc.anim = null; drawArt(); }
     bl.hidden = true; sc.busy = false;
@@ -88,22 +96,36 @@ export function makeScene(def) {
 }
 
 // Yanındaki birine heybendeki bir hediyeyi ver. who: kişi id listesi; back: menüye dönüş.
+// Önce kime (birden çok kişi varsa), sonra ne vereceğini seçersin. Daha önce denediğin
+// hediyenin tepkisini hatırlarsın; sevmeyeceği bir şeyi bile bile de verebilirsin.
+const TASTE_MARK = { 2: " ♥", 1: " ♡", 0: "", "-1": " ✗", "-2": " ✗✗" };
+const DAT = { anne: "Annene", hoca: "Hocana", ferhad: "Ferhad Ağa'ya", bostanci: "Yusuf Usta'ya", baba: "Babana" };
 export function giftChoice(sc, who, back) {
   const gifts = giftsOwned();
   if (!gifts.length || !who.length) return null;
-  return { text: "Hediye ver", fn: () => {
-    sc.setText("Heybende şunlar var. Kime ne vereceksin?");
-    const list = [];
-    for (const p of who) for (const g of gifts) list.push({ text: g.name + " → " + CHAR[p].name, fn: async () => {
-      const fav = ITEM[g.id].fav.includes(p), face = exprOf(p);
-      sc.setText(`Heybenden ${lower(g.name)} çıkarıp uzatıyorsun…`);
-      await sc.run({ title: "Hediye veriyorsun", minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
-        extra: { to: p, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, face, faceAfter: fav ? "mutlu" : "gururlu", bg: sc.draw } });
-      sc.setText(giveGift(g.id, p)); back();
-    } });
-    list.push({ text: "Vazgeç", small: true, fn: () => { sc.setText("Hediyeyi heybene geri koydun."); back(); } });
+  const pickGift = p => {
+    sc.setText(DAT[p] + " ne vereceksin? Heybende şunlar var." + (gifts.some(g => triedTaste(g.id, p) != null) ? "\n\n♥ bayılır · ♡ sever · ✗ sevmez (daha önce denediklerin)" : ""));
+    const list = gifts.map(g => {
+      const tr = triedTaste(g.id, p);
+      return { text: g.name + (S.w.inv[g.id] > 1 ? " (" + S.w.inv[g.id] + ")" : "") + (tr != null ? TASTE_MARK[tr] : ""), fn: () => give(g, p) };
+    });
+    list.push({ text: who.length > 1 ? "Başka birine ver" : "Vazgeç", small: true, fn: who.length > 1 ? start : () => { sc.setText("Hediyeyi heybene geri koydun."); back(); } });
     sc.setChoices(list);
-  } };
+  };
+  const give = async (g, p) => {
+    const ts = tasteOf(g.id, p), fav = ts >= 2;
+    sc.setText(`Heybenden ${lower(g.name)} çıkarıp uzatıyorsun…`);
+    await sc.run({ title: "Hediye veriyorsun", minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
+      extra: { to: p, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, taste: ts, face: exprOf(p),
+        faceAfter: ts >= 2 ? "mutlu" : ts === 1 ? "gururlu" : ts === 0 ? "dusunceli" : ts === -1 ? "supheli" : (ITEM[g.id].dark ? "saskin" : "ofkeli"), bg: sc.draw } });
+    sc.setText(giveGift(g.id, p)); back();
+  };
+  const start = () => {
+    if (who.length === 1) return pickGift(who[0]);
+    sc.setText("Kime hediye vereceksin?");
+    sc.setChoices([...who.map(p => ({ text: CHAR[p].name, fn: () => pickGift(p) })), { text: "Vazgeç", small: true, fn: () => { sc.setText("Hediyeyi heybene geri koydun."); back(); } }]);
+  };
+  return { text: "Hediye ver", fn: start };
 }
 
 export function gainsText(res) {
@@ -163,6 +185,48 @@ const FACT_LEFT = src => { if (!hasMoreFrom(src)) return null; const f = Object.
 
 export const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
 
+// ============================================================ boş vakit sınırı
+// Havuz başında oturmak, yürümek, pencereden kaleyi seyretmek gibi işler saati hızla
+// ileri sarar. Oyuncu günü bunlarla geçirmesin diye: her biri günde bir kez yapılır,
+// günde en çok IDLE_MAX boş iş olur ve her birinin makul bir sebebi gerekir
+// (yorgunluk ya da vakit). Kapalı seçenek sebebini her zaman yazar.
+export const IDLE_MAX = 2;
+const IDLE_AGAIN = {
+  havuz: "Bugün havuz başında zaten oturdun. Aynı fıskiyeyi ikinci kez seyretmek içini daraltır.",
+  yuru: "Bugün servilerin arasında zaten yürüdün.",
+  kesif: "Bahçenin bugün görülecek köşelerini gezdin. Yarın başka şeyler çıkar.",
+  pencere: "Bugün pencereden yeterince baktın; kale yerinden kımıldamıyor.",
+  avlu: "Bugün kapıdan dışarıyı zaten izledin. Muhafızlar seni merakla süzmeye başladı.",
+};
+const IDLE_FULL = [
+  "Bugün yeterince boş durdun. Hocanın sözü kulağında: \"Vakit kılıç gibidir; sen onu kesmezsen o seni keser.\"",
+  "Hizmetkârlar \"Şehzade bugün hep boş geziyor\" diye fısıldaşmaya başladı. Bir işe koyulmanın vakti.",
+  "Annenin sözü aklına geliyor: \"Boş duran şehzadeye şeytan iş bulur.\" Bugün yeterince oyalandın.",
+];
+const IDLE_NEED = {
+  // oturup dinlenmek için önce yorulmak gerekir
+  havuz: () => S.p.mental >= 25 || S.p.physical >= 40 ? "" : "Kafan dinç, bedenin dinlenmiş. Şimdi oturup fıskiye seyretmek tembellik olur. Önce bir işe koyul, yorulunca gel.",
+  // yürüyüş kafayı dağıtmak içindir
+  yuru: () => S.p.mental >= 18 ? "" : "Kafan zaten berrak. Amaçsızca dolaşmak için bir sebebin yok; ders ya da kitap seni yorunca kafanı dağıtmaya gel.",
+  // keşfe çıkmak için bacakların taşıması gerekir
+  kesif: () => S.p.physical < 60 ? "" : "Bacakların yorgun; duvar diplerinde dolaşacak hâlin yok. Önce dinlen.",
+  // kaleyi seyretmenin vakti şafak ya da gün batımıdır
+  pencere: () => { const m = mod(); return m < 450 || m >= 1050 || S.p.mental >= 40 ? "" : "Gün ortasında pencere başında oyalanırsan hizmetkârlar dedikodu eder. Kaleyi seyretmenin vakti şafak (07:30'a kadar) ya da gün batımı (17:30'dan sonra)."; },
+  // kapı ancak gündüz kalabalık olur
+  avlu: () => isBetween(420, 1140) ? "" : "Kapı kapalı, yol boş. İzlenecek bir şey yok.",
+};
+export const idleCount = () => S.w.flags.bos_n || 0;
+export function idleBlock(kind) {
+  if (S.w.flags["bos_" + kind]) return IDLE_AGAIN[kind];
+  if (idleCount() >= IDLE_MAX) return IDLE_FULL[dayIndex() % IDLE_FULL.length];
+  return IDLE_NEED[kind] ? IDLE_NEED[kind]() : "";
+}
+export function idleDone(kind) { S.w.flags["bos_" + kind] = true; S.w.flags.bos_n = idleCount() + 1; }
+export function idleChoice(kind, text, fn) {
+  const why = idleBlock(kind);
+  return { text, fn: () => { idleDone(kind); return fn(); }, disabled: !!why, reason: why };
+}
+
 // ============================================================ bahçe
 const YUSUF_TOPICS = [
   { text: "Yusuf Usta toprağı avucunda ufalıyor. \"Kütahya toprağı inattır, şehzadem. Çömlekçiler bayılır ona, ben pek sevmem. Güllerim yine de açıyor, bakın.\"",
@@ -189,10 +253,10 @@ function gardenScene() {
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
     const reason = talked ? "Bugün onunla zaten konuştun." : !avail ? "Bahçıvanlar şu an ortada yok." : "";
     sc.setChoices([
-      { text: "Havuzun yanında otur (20 dk)", fn: sit },
+      idleChoice("havuz", "Havuzun yanında otur (20 dk)", sit),
       { text: (isKnown("bostanci") ? "Yusuf Usta ile" : "Bahçıvanla") + " konuş (15 dk)", fn: talk, disabled: !!reason, reason },
-      { text: "Bahçeyi keşfet (30 dk)", fn: explore },
-      { text: "Biraz yürü (15 dk)", fn: walk },
+      idleChoice("kesif", "Bahçeyi keşfet (30 dk)", explore),
+      idleChoice("yuru", "Biraz yürü (15 dk)", walk),
       isBetween(420, 1080) ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
       giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       ...gardenExtras(),

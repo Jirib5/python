@@ -64,11 +64,12 @@ export function usePause() {
 }
 export const addPauses = n => { pz().bonus += n; };
 
-// ---------- dokununca hızlandırma
-// Ücretsiz: iş iki kat hızlanır (her işte bir kez). Premium: iş neredeyse anında biter.
+// ---------- dokununca hızlandırma (Premium)
+// Premium: animasyonlu bir işte resme dokununca iş neredeyse anında biter.
+// Ücretsiz: dokunmak işi hızlandırmaz; işlerin olağan süresi zaten kısadır. İsteyen kısa bir
+// reklamla o tek işi hızlandırabilir (günlük reklam sınırına sayılır). Hiçbir iş bunun için uzatılmaz.
+export const canHurry = () => isPremium();
 export function hurryRate(sp) {
-  if (isPremium()) return Math.max(sp.rate, 120);
-  if (sp.hurried) return sp.rate;
-  sp.hurried = true;
-  return Math.max(sp.rate * 2, 24);
+  if (isPremium() || sp.adHurry) return Math.max(sp.rate, 120);
+  return sp.rate;
 }
