@@ -2,7 +2,7 @@
 // Bu web sürümünde gerçek ödeme ve gerçek reklam YOKTUR. Mağaza sürümünde (Google Play)
 // isPremium() Play Billing'deki tek seferlik "premium" ürününe, rewardedAd() AdMob'un
 // ödüllü reklamına bağlanır (ayrıntılar: PREMIUM.md).
-// İlke: ücretsiz oyuncu hikâyenin ve Cihan kipinin tamamını oynar. Premium yalnızca rahatlık
+// İlke: ücretsiz oyuncu hikâyenin ve saltanatın tamamını oynar. Premium yalnızca rahatlık
 // ve zaman kazandırır; güç satmaz. Reklam hiçbir zaman zorla gösterilmez, hep oyuncu ister.
 import { _t } from "./i18n.js";
 import { S, R, dayIndex } from "./state.js";

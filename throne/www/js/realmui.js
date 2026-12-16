@@ -33,10 +33,21 @@ export function openRealm(o = {}) {
   U.open = true; U.onClose = o.onClose || null;
   el("realm").hidden = false;
   document.documentElement.classList.add("realm-on");
-  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return showPick(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
+  el("realm").classList.toggle("rw-viewing", o.mode === "view");
+  if (o.mode === "view") { showView(); if (!U.loop) { U.loop = true; requestAnimationFrame(loop); } return; }
+  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
   else if (o.mode === "sehzade") startMontage(o.name || _t("Şehzade"), o.traits, o.rels);
-  else showPick();
+  else return closeRealm();
   if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
+}
+// Yalnızca bakmak için dünya haritası (şehzade yılları). İleride padişahlıkla birlikte gelişecek.
+function showView() {
+  U.mode = "view"; U.sel = null; U.target = null;
+  setG(newRealm("osm"));
+  el("rw-pick").hidden = true; el("rw-ui").hidden = false; el("rw-side").classList.remove("open");
+  el("rw-vtitle").textContent = _t("Dünya · Eylül 1566");
+  const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
+  el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
 export function closeRealm() {
   if (G && U.mode === "play") saveRealm();
@@ -793,6 +804,11 @@ function select(s) {
 }
 function clickWorld(sx, sy) {
   const c = cv(), r = c.getBoundingClientRect(), w = r.width, h = r.height;
+  if (U.mode === "view") {
+    const [wx, wy] = screenToWorld(w, h, sx, sy); const p = provAt(wx, wy);
+    if (p) { const k = COUNTRIES[G.owner[p]]; el("rw-vinfo").textContent = PROV[p].name + " · " + (k ? k.name : ""); }
+    return;
+  }
   if (U.mode === "pick") {
     const [wx, wy] = screenToWorld(w, h, sx, sy); const p = provAt(wx, wy);
     if (p && COUNTRIES[G.owner[p]].play) pickCountry(G.owner[p]);
@@ -838,7 +854,7 @@ function hoverWorld(sx, sy) {
 export function initRealmUI() {
   const root = el("realm");
   root.addEventListener("click", e => {
-    const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); act(b.dataset.rw, b.dataset.arg); return; }
+    const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } act(b.dataset.rw, b.dataset.arg); return; }
     const pc = e.target.closest("[data-pc]"); if (pc) { pickCountry(pc.dataset.pc); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
     const ca = e.target.closest("[data-rwa]"); if (ca) { select({ a: +ca.dataset.rwa }); return; }

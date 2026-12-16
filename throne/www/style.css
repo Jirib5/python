@@ -1422,3 +1422,9 @@ body { font-variant-numeric: lining-nums; }
 .rw-mix span b { color: var(--cream, #f4e7cc); font-weight: 600; }
 .rw-mix .rw-tip { grid-column: 1 / -1; margin: 2px 0 0; }
 .goals .g-how { display: block; margin-top: 2px; font-size: 13px; color: var(--muted, #a89880); font-style: italic; }
+/* 0.19 dünya haritası: yalnızca bakmak için */
+#rw-vbar { display: none; }
+#realm.rw-viewing #rw-vbar { display: flex; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; align-items: center; gap: 16px; max-width: calc(100% - 24px); padding: 10px 14px 10px 18px; border-radius: 14px; background: rgba(40, 12, 16, .88); box-shadow: 0 6px 24px rgba(0,0,0,.4), inset 0 0 0 1px rgba(232,194,122,.35); }
+#rw-vbar b { display: block; font: 600 18px var(--serif, Georgia, serif); color: var(--cream, #f4e7cc); }
+#rw-vbar small { display: block; font-size: 13px; color: var(--beige, #d8c8a8); }
+#realm.rw-viewing #rw-top, #realm.rw-viewing #rw-side, #realm.rw-viewing #rw-news, #realm.rw-viewing #rw-hint { display: none !important; }

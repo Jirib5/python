@@ -93,6 +93,10 @@ const ACTIONS = {
       + _t("\nSon uykudan beri: ") + fmtDur(p.awake) + _t("\nBugün kullanılan gündüz dinlenmesi: ") + p.restUsed + " dakika"
       + _t("\n\nYorgunluk arttıkça faaliyetlerden aldığın verim düşer. Uzun süre uyumamak sağlığını yavaşça etkiler."));
   },
+  world() {
+    R.hold = true;
+    openRealm({ mode: "view", onClose: () => { R.hold = false; last = performance.now(); render(); } });
+  },
   reign() {
     modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
       { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
@@ -314,9 +318,9 @@ function showTitle() {
   $("t-cont").hidden = !S;
   if (S) $("t-when").textContent = (curSlot()) + _t(". kayıt · ") + (dayIndex() + 1) + _t(". gün · ") + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
   $("t-new").classList.toggle("main", !S);
-  // Cihan Hâkimiyeti şimdilik kapalı (ileride adım adım açılacak)
-  $("t-realm").hidden = true; $("t-rcont").hidden = true;
-  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); $("t-rwhen").textContent = (g.c && g.player ? ({ osm: _t("Osmanlı"), saf: _t("Safevî"), hab: _t("Habsburg"), isp: _t("İspanya"), ven: _t("Venedik"), fra: _t("Fransa"), leh: _t("Lehistan"), mos: _t("Moskova"), por: _t("Portekiz"), ing: _t("İngiltere"), kir: _t("Kırım"), fas: _t("Fas"), pap: _t("Papalık"), isv: _t("İsveç"), dan: _t("Danimarka") }[g.player] || "") : "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } catch (e) {} }
+  // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
+  $("t-rcont").hidden = true;
+  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
   const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
   $("title").hidden = false;
   drawTitle();
@@ -382,15 +386,6 @@ document.addEventListener("click", e => {
   if (k === "new") return ACTIONS.newgame();
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
-$("t-realm").addEventListener("click", () => {
-  sound("click");
-  const go = () => { $("title").hidden = true; R.hold = true; openRealm({ mode: "pick", onClose: showTitle }); };
-  if (!hasRealmSave()) return go();
-  modal(_t("Yeni Cihan oyunu?"), _t("Kayıtlı Cihan oyunun, yeni bir devletle başladığında silinir."), [
-    { text: _t("Devlet seç"), main: true, fn: go },
-    { text: _t("Vazgeç"), small: true },
-  ]);
-});
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
 initRealmUI();
 window.addEventListener("resize", drawTitle);
