@@ -1132,6 +1132,9 @@ body { font-variant-numeric: lining-nums; }
 .ng-era-c.lock { filter: grayscale(.65) brightness(.72); cursor: not-allowed; }
 .ng-era-c.lock em { border-color: rgba(232, 194, 122, .4); color: #cdb894; }
 .ng-era-c.shake { animation: ngshake .4s; }
+.ng-name:not(.on) { border-color: rgba(232, 194, 122, .3); box-shadow: none; filter: brightness(.85); }
+.ng-name:not(.on) em { background: transparent; color: #e8c27a; font-weight: 400; }
+.ng-name.on { transform: translateY(-2px); }
 @keyframes ngshake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 /* kayan giriş */
 #ng.ng-crawl { background: #000; place-items: stretch; padding: 0; overflow: hidden; }

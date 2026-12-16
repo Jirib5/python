@@ -21,6 +21,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.23.0 güncellemesi: şehzadenin adı, kütüphane saati, sade giriş
+
+- **Şehzadenin bir adı var**: oyun "Şehzade Korkud" olarak başlar. Yeni oyunda dönemin dört adından birini seçersin: Korkud, Ahmed, Orhan, Yakub. Ad elle yazılmaz. Tahta çıkınca "Sultan Korkud" olursun. Eski kayıtlar Korkud olarak açılır.
+- **Kütüphane 12:00–20:00** arası açık.
+- **Girişteki kilitli "Yakında" devletleri kalktı**: tek oyun, Osmanlı. Yeni oyun adımları artık dil → ad → giriş yazısı.
+
 ## 0.22.0 güncellemesi: hocanla ve babanla satranç, mangala
 
 - **Hocanla satranç**: Hoca Sinan Efendi öğleden sonra kütüphanedeyken oynanır, günde bir kez. Abdi Efendi'den daha güçlü oynar (iki kez yenince daha da güçlenir). Her oyunu derse çevirir: yenilsen de zekâ ve sabır kazanırsın; yenersen güveni artar. Kütüphanede iki rakip tek "♟ Satranç oyna" seçeneğinde, kiminle oynayacağını sen seçersin.

@@ -65,7 +65,7 @@ function showPick() {
   U.mode = "pick";
   if (!G || G.turn > 0 || U.pickTemp !== true) { setG(newRealm("osm")); U.pickTemp = true; }
   el("rw-pick").hidden = false; el("rw-ui").hidden = true;
-  const list = CID.filter(c => COUNTRIES[c].play);
+  const list = CID.filter(c => COUNTRIES[c].play && c === "osm");
   el("rw-plist").innerHTML = list.map(c => {
     const k = COUNTRIES[c];
     const soon = c !== "osm";
