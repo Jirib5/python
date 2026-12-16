@@ -14,6 +14,7 @@ import "./arcs.js";
 import "./events.js";
 import "./calendar.js";
 import "./karagoz.js";
+import "./karsilik.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";

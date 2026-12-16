@@ -9,6 +9,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.29.0: kütüphanede etkileşimli kitaplık, öğreten ve kalıcı kazanç veren kitaplar, kişiliğe göre karşılık hediyeler.
 - 0.28.0: Kütahya sarayı tek yapı (iç saray, selamlık, dış avlu), gerçek yürüme yolları, yeni mutfak.
 - 0.27.0: yeni taht kavgası (yedi yol, bedeller, dallar), bahşişi reddedenler ve gönül alma, görsel olay davetleri.
 - 0.26.0: sekiz yıl geçişi (yıllar, tarih, 15 Aralık 1574), "Bu sekiz yılda…" odak seçimi, "Sen yokken olanlar", yeni ikna yeteneği.

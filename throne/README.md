@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.29.0 güncellemesi: kitaplık, işe yarayan kitaplar, karşılık hediyeler
+
+- **Kütüphanede büyük kitaplık.** "Kitap oku" artık raf açar. Her kitabın sırtında adı yazar. Tıklayınca kitap raftan çekilir, ekrana uçar, kapağı açılır; okurken sayfalar çevrilir.
+  - Çarşıdan aldığın kitaplar rafta birikir; bitenlerde ✓, bugün okunanlarda ayraç durur.
+- **Kitaplar öğretir.** Her bölüm oyunda işe yarayan bir şey söyler ve günlüğe yazılır. Bitirilen kitap kalıcı bir kazanç verir:
+  - Kabusname hediyeleri güçlendirir, Gülistan muhbiri ikna etmeyi kolaylaştırır, Mesnevi okumanın zihin yükünü yarıya indirir, Ahlâk kitabı adil kararları iki kat sayar, Okçuluk risalesi oku ve rüzgârı kolaylaştırır.
+  - Şehname, Siyer, Siyasetname, Fuzuli, Bahriye, Hümayunname, Mukaddime, Kanunname ve Tarih taht kavgasında yollara şans ekler; Taht yolu ekranında bitirdiğin kitaplar görünür.
+- **Karşılık hediyeler.** Sevdiği hediyeleri verdikçe insanlar da sana hediye verir, her biri kendi huyuna göre:
+  - Annen ("kitap sevdiğini biliyorum") Leyla ile Mecnun'u, hocan Mukaddime'yi, Ferhad Ağa ("okçulukla uğraştığını gördüm") okçuluk risalesini verir; bulamayan akçe verir. Bu kitaplar çarşıda satılmaz.
+  - Baban uzaktayken, kitap okuduğunu duyunca ulakla Kanunname gönderir.
+
 ## 0.28.0 güncellemesi: yeni Kütahya sarayı ve mutfak
 
 - **Saray artık tek bir yapı.** Kütahya sancak sarayı üç bölüm:

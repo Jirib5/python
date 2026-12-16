@@ -24,6 +24,8 @@ import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curH
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
 import { useTalk } from "./talks.js";
 import { clues, CLUE_TEXT } from "./story.js";
+import { bookDone, bookTip, BOOK_INFO } from "./books.js";
+import { openShelf } from "./shelf.js";
 
 const ch = () => S.w.chapter;
 const c = () => S.w.counters;
@@ -360,14 +362,14 @@ SCENES.kutuphane = () => {
       ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
     ],
   });
-  // Kitaplar tek seçenekte: rafa bakınca liste açılır (seçenek kalabalığı olmasın).
+  // Kitaplar rafta dizili: büyük kitaplık açılır, kitaba dokununca raftan çekilir ve açılır (shelf.js).
+  const shelfBooks = () => [...BOOKS.filter(b => !b.secret || c()[b.secret]), ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
+    const d = Math.floor(S.w.books[b.id] || 0);
+    return { ...b, read: d, done: d >= b.days, today: flag("oku_" + b.id) };
+  });
   function shelf() {
-    const books = [...BOOKS.filter(b => !b.secret || c()[b.secret]), ...BOOK_ITEMS.filter(b => has(b.id))];
-    sc.setText(_t("Bir kitap günlerce okunur: her gün bir bölüm. Kolay 3, zor 5, çok zor 10 gün."));
-    sc.setChoices([...books.map(b => {
-      const d = Math.floor(S.w.books[b.id] || 0), done = d >= b.days, today = flag("oku_" + b.id);
-      return { text: done ? b.name + _t(" · bitti") : b.name + " · " + BOOK_LEVEL(b.days) + " · " + d + "/" + b.days, fn: () => read(b), disabled: done || today, reason: today && !done ? _t("Bugünkü bölümü okudun.") : "" };
-    }), { text: _t("Geri"), fn: () => sc.menu(), small: true }]);
+    sc.setText(_t("Abdi Efendi rafları gösteriyor: \"Hangisini istersiniz, şehzadem?\""));
+    openShelf({ books: shelfBooks(), onRead: b => read(b, true), onClose: () => sc.menu() });
   }
   async function findLedger() {
     const helped = flag("bilgi_abdi");
@@ -385,25 +387,31 @@ SCENES.kutuphane = () => {
     _t("Abdi Efendi rafları gösteriyor: \"Babanızın kitaplarının yarısını Manisa'dan biz taşıdık. Develerden biri neredeyse dereye düşüyordu!\""),
     _t("Abdi Efendi gülüyor: \"Hocanız bu hafta üç kez Siyer'i sordu. Okuyor musunuz diye.\""),
   ];
-  async function read(b) {
+  async function read(b, fromShelf) {
     const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: b.name + " okuyorsun", minutes: 60, kind: "zihinsel", mental: 6, physical: 0, traits, anim: "okuma", real: 6 });
+    const r = await sc.run({ title: b.name + _t(" okuyorsun"), minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: 6 });
     setFlag("oku_" + b.id);
     // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
     const counted = r.efficiency >= .5;
     const now = Math.min(b.days, before + (counted ? 1 : 0));
     S.w.books[b.id] = now;
     hooks.sound("page");
-    let t = b.info + "\n\n" + (counted ? _t("Bugünkü bölümü bitirdin: ") + now + "/" + b.days + _t(" gün.") : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı."));
-    if (now >= b.days) {
+    const tip = counted ? bookTip(b.id, before) : "";
+    const perk = (BOOK_INFO[b.id] || {}).perk || "";
+    if (tip) journal(b.name + ": " + tip, "bilgi", ["kitap"]);
+    let t = (counted ? _t("Bugünkü bölümü bitirdin: ") + now + "/" + b.days + _t(" gün.") : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı."))
+      + (tip ? _t("\n\n📜 Bu sayfadan öğrendin: ") + tip : "");
+    const done = now >= b.days && before < b.days;
+    if (done) {
       for (const k in b.traits) growTrait(k, b.traits[k]);
       journal(b.done, "olay", ["kitap"]);
       earn(10, _t("Hoca Sinan Efendi kitabı bitirdiğini duyup ödül gönderdi:"));
-      t = b.done + _t("\n\nKitabı bitirmek sana kalıcı bir kazanç sağladı.");
+      t = b.done + (tip ? _t("\n\n📜 Bu sayfadan öğrendin: ") + tip : "") + _t("\n\nKitabı bitirmek sana kalıcı bir kazanç sağladı.") + (perk ? _t("\n✦ Kazancın: ") + perk : "");
       if (b.id === "siyer") changeRel("hoca", "sevgi", 3);
     }
     sc.after(t, r);
+    return { tip, read: now, done: now >= b.days, perk, line: gainsText(r) || (counted ? "" : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı.")) };
   }
   return sc;
 };
@@ -438,7 +446,7 @@ SCENES.talim = () => {
     sc.setText(_t("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nResme dokun ya da boşluk tuşuna bas."));
     sc.setChoices([]);
     const res = await archery(document.getElementById("art"), {
-      skill: S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3 + (has("yay") ? 20 : 0), wind: has("oklar") ? 0.45 : 1, m: mod(),
+      skill: S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3 + (has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0), wind: (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1), m: mod(),
       onShot: s => hooks.sound(s.score ? "hit" : "bow"),
     });
     mini = false; sc.busy = false;
