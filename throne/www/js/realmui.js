@@ -1,4 +1,5 @@
 // Cihan arayüzü: devlet seçimi, harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
+import { _t } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
@@ -32,8 +33,8 @@ export function openRealm(o = {}) {
   U.open = true; U.onClose = o.onClose || null;
   el("realm").hidden = false;
   document.documentElement.classList.add("realm-on");
-  if (o.mode === "continue") { if (!loadRealm()) { toast("Kayıt bulunamadı."); return showPick(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
-  else if (o.mode === "sehzade") startMontage(o.name || "Şehzade", o.traits, o.rels);
+  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return showPick(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
+  else if (o.mode === "sehzade") startMontage(o.name || _t("Şehzade"), o.traits, o.rels);
   else showPick();
   if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
 }
@@ -56,7 +57,7 @@ function showPick() {
   el("rw-plist").innerHTML = list.map(c => {
     const k = COUNTRIES[c];
     const soon = c !== "osm";
-    return `<button type="button" class="rw-pc${soon ? " soon" : ""}" data-pc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(k.ruler[0])}</small><em>${soon ? "Yakında" : esc(k.diff || "")}</em></button>`;
+    return `<button type="button" class="rw-pc${soon ? " soon" : ""}" data-pc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(k.ruler[0])}</small><em>${soon ? _t("Yakında") : esc(k.diff || "")}</em></button>`;
   }).join("");
   pickCountry(U.pick || "osm");
 }
@@ -66,13 +67,13 @@ function pickCountry(c) {
   for (const b of el("rw-plist").querySelectorAll(".rw-pc")) b.classList.toggle("on", b.dataset.pc === c);
   const ps = ownedBy(g, c), inc = incomeBase(g, c), arm = armyTotal(g, c), fl = fleetTotal(g, c);
   const wars = g.c[c].wars.map(x => COUNTRIES[x].short), allies = g.c[c].allies.map(x => COUNTRIES[x].short);
-  el("rw-pinfo").innerHTML = `<h2 style="--c:${k.col}">${esc(k.name)}</h2>
+  el("rw-pinfo").innerHTML = _t`<h2 style="--c:${k.col}">${esc(k.name)}</h2>
     <p class="rw-ruler">${esc(k.title)} <b>${esc(k.ruler[0])}</b> · ${1566 - k.ruler[1]} yaşında · Zorluk: ${esc(k.diff || "-")}</p>
     <p>${esc(k.blurb || "")}</p>
     <div class="rw-stats"><span><b>${ps.length}</b> şehir</span><span><b>${Math.round(inc)}</b> bin altın/ay</span><span><b>${kfmt(arm)}</b> asker</span><span><b>${fl}</b> gemi</span></div>
-    ${wars.length ? `<p class="rw-war">Savaşta: ${esc(wars.join(", "))}</p>` : ""}${allies.length ? `<p class="rw-ally">Müttefik: ${esc(allies.join(", "))}</p>` : ""}
+    ${wars.length ? _t`<p class="rw-war">Savaşta: ${esc(wars.join(", "))}</p>` : ""}${allies.length ? _t`<p class="rw-ally">Müttefik: ${esc(allies.join(", "))}</p>` : ""}
     <h3>Seni bekleyen tarih</h3><ul class="rw-dates">${(k.dates || []).map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-    ${c === "osm" ? `<p class="rw-tip">Divan, paşalar, kardeş meselesi ve kurtarılabilir vezirler bu devlette.</p>` : `<p class="rw-war">Bu devlet yakında oynanabilir olacak. Şimdilik Osmanlı'yı derinleştiriyoruz.</p>`}
+    ${c === "osm" ? _t`<p class="rw-tip">Divan, paşalar, kardeş meselesi ve kurtarılabilir vezirler bu devlette.</p>` : _t`<p class="rw-war">Bu devlet yakında oynanabilir olacak. Şimdilik Osmanlı'yı derinleştiriyoruz.</p>`}
     <div class="rw-acts"><button type="button" class="b main" data-rw="start"${c === "osm" ? "" : " disabled"}>${esc(k.short)} ile başla</button><button type="button" class="b s" data-rw="back">Geri</button></div>`;
   const cap = PROV[k.cap]; if (cap) cam.tx = [cap.x, cap.y, 0.75];
   sound("click");
@@ -93,11 +94,11 @@ function startPlay(fresh) {
   renderAll();
   if (fresh) {
     const k = COUNTRIES[G.player], c = G.c[G.player];
-    story(G.mode === "sehzade" ? "Cülûs-ı Hümâyun" : k.name,
+    story(G.mode === "sehzade" ? _t("Cülûs-ı Hümâyun") : k.name,
       G.mode === "sehzade"
-        ? "Aralık 1574. Baban Sultan Selim vefat etti. Tarih bu kez başka türlü aktı: Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı.\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas."
-        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + "\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar.",
-        G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: "Devam", main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
+        ? _t("Aralık 1574. Baban Sultan Selim vefat etti. Tarih bu kez başka türlü aktı: Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı.\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas.")
+        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar."),
+        G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: _t("Devam"), main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
   }
   saveRealm();
 }
@@ -105,7 +106,7 @@ function startPlay(fresh) {
 // ============================================================ cülus (şehzade yolu)
 function startMontage(name, traits, rels) {
   U.mode = "montage"; el("rw-pick").hidden = true; el("rw-ui").hidden = true;
-  setG(newRealm("osm", { mode: "sehzade", rulerName: "Sultan " + name }));
+  setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
   G.court = newCourt(G, { traits: traits || null, rels: rels || null });
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
   U.montage = { t0: performance.now(), name, traits, rels, crisis: 0 };
@@ -121,9 +122,9 @@ function succession() {
       return;
     }
     // oyun sonu: yeniden dene ya da çık
-    story(r.exile ? "Sürgün" : r.spared ? "Kafeste bir ömür" : "Kanun işledi", (r.text || "") + "\n\nTarih bu kez seni yazmadı. Ama hikâye yeniden denenebilir: Kütahya'daki o geceye dön.", [
-      { text: "O geceye dön, yeniden dene", main: true, fn: () => { closeModal(); M.crisis = 0; M.t0 = performance.now() - 5000; } },
-      { text: "Ana menüye çık", fn: () => { closeModal(); U.montage = null; el("rw-battle").hidden = true; closeRealm(); } }]);
+    story(r.exile ? _t("Sürgün") : r.spared ? _t("Kafeste bir ömür") : _t("Kanun işledi"), (r.text || "") + _t("\n\nTarih bu kez seni yazmadı. Ama hikâye yeniden denenebilir: Kütahya'daki o geceye dön."), [
+      { text: _t("O geceye dön, yeniden dene"), main: true, fn: () => { closeModal(); M.crisis = 0; M.t0 = performance.now() - 5000; } },
+      { text: _t("Ana menüye çık"), fn: () => { closeModal(); U.montage = null; el("rw-battle").hidden = true; closeRealm(); } }]);
   });
 }
 function drawMontage(ctx, w, h, t) {
@@ -139,9 +140,9 @@ function drawMontage(ctx, w, h, t) {
     const look = { full: true, age, beard: age > 17 ? "#4a2a16" : null, beardLen: Math.max(0, (age - 16) * 0.1), mustache: age > 16, hat: "kavuk", top: age > 18 ? "#7a1f2b" : "#2f6b55", robe: age > 18 ? "#7a1f2b" : "#2f6b55", fur: "#6a4a2e", plume: true };
     const sz = Math.min(h * 0.75, w * 0.6) * (0.85 + k * 0.15);
     drawTalker(ctx, w / 2, h + sz * 0.03, sz, "sen", { t, look, expr: "dusunceli" });
-    ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,16,10,.85)"; ctx.font = "600 " + Math.max(28, h * 0.09) + "px Georgia, serif"; ctx.fillText(String(year), w / 2, h * 0.16);
-    ctx.font = "italic " + Math.max(14, h * 0.03) + "px Georgia, serif";
-    const notes = ["Kütahya'da güzler, kışlar geçti…", "Kılıç talimi, kitaplar, uzun akşam sofraları…", "Baban İstanbul'da hüküm sürdü; sen büyüdün.", "1574 kışı: İstanbul'dan bir ulak geldi."];
+    ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,16,10,.85)"; ctx.font = "600 " + Math.max(28, h * 0.09) + _t("px Georgia, serif"); ctx.fillText(String(year), w / 2, h * 0.16);
+    ctx.font = "italic " + Math.max(14, h * 0.03) + _t("px Georgia, serif");
+    const notes = [_t("Kütahya'da güzler, kışlar geçti…"), _t("Kılıç talimi, kitaplar, uzun akşam sofraları…"), _t("Baban İstanbul'da hüküm sürdü; sen büyüdün."), _t("1574 kışı: İstanbul'dan bir ulak geldi.")];
     ctx.fillText(notes[Math.min(3, Math.floor(k * 4))], w / 2, h * 0.16 + Math.max(24, h * 0.05));
     return;
   }
@@ -170,12 +171,12 @@ function drawMontage(ctx, w, h, t) {
   }
   ctx.textAlign = "center";
   const a = Math.min(1, u / 1.2);
-  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.max(26, h * 0.075) + "px Georgia, serif";
-  ctx.fillText("Cülûs-ı Hümâyun", w / 2, h * 0.13);
-  ctx.font = "italic " + Math.max(15, h * 0.035) + "px Georgia, serif"; ctx.fillStyle = "#e8d2a0";
-  ctx.fillText(G.c.osm.ruler[0] + " · Aralık 1574", w / 2, h * 0.13 + Math.max(26, h * 0.055));
-  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.max(15, h * 0.032) + "px Georgia, serif"; ctx.fillStyle = "#f4e7cc"; ctx.fillText("\"Padişahım, devletinle bin yaşa!\"", w / 2, h * 0.27); }
-  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + "px Georgia, serif"; ctx.fillText("Devam etmek için dokun", w / 2, h * 0.96); }
+  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.max(26, h * 0.075) + _t("px Georgia, serif");
+  ctx.fillText(_t("Cülûs-ı Hümâyun"), w / 2, h * 0.13);
+  ctx.font = "italic " + Math.max(15, h * 0.035) + _t("px Georgia, serif"); ctx.fillStyle = "#e8d2a0";
+  ctx.fillText(G.c.osm.ruler[0] + _t(" · Aralık 1574"), w / 2, h * 0.13 + Math.max(26, h * 0.055));
+  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.max(15, h * 0.032) + _t("px Georgia, serif"); ctx.fillStyle = "#f4e7cc"; ctx.fillText(_t("\"Padişahım, devletinle bin yaşa!\""), w / 2, h * 0.27); }
+  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + _t("px Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, h * 0.96); }
   ctx.globalAlpha = 1;
 }
 function endMontage() {
@@ -236,7 +237,7 @@ function afterAnim(a) {
   for (const b of res.battles) if (b.A.o === me || b.B.o === me || b.league || b.armada) U.battleQ.push(b);
   for (const c of res.conquests) if (c.to === me || c.from === me) {
     U.battleQ.push({ kind: "siege", p: c.p, from: c.from, to: c.to, lost: c.from === me });
-    toast((c.to === me ? "Fetih: " : "Kayıp: ") + PROV[c.p].name + (c.to === me && c.loot ? " (+" + c.loot + " bin altın ganimet)" : ""));
+    toast((c.to === me ? _t("Fetih: ") : _t("Kayıp: ")) + PROV[c.p].name + (c.to === me && c.loot ? " (+" + c.loot + _t(" bin altın ganimet)") : ""));
   }
   if (U.battleQ.length && U.auto && res.battles.some(b => b.A.o === me || b.B.o === me)) U.auto = false;
   nextBattle();
@@ -260,7 +261,7 @@ function nextEvent() {
   const it = U.evQ && U.evQ.shift();
   if (!it) { finishTurn(); return; }
   if (U.auto && (it.ask || (it.ev && (it.ev.ask || it.ev.war || it.ev.ruler)))) U.auto = false;
-  if (it.over) { story("Devletin yıkıldı", "Son şehrin de düştü. " + COUNTRIES[G.player].name + " tarih sahnesinden çekildi.\n\nYeni bir devletle yeniden başlayabilirsin.", [{ text: "Devlet seç", main: true, fn: () => { closeModal(); showPick(); } }]); return; }
+  if (it.over) { story(_t("Devletin yıkıldı"), _t("Son şehrin de düştü. ") + COUNTRIES[G.player].name + _t(" tarih sahnesinden çekildi.\n\nYeni bir devletle yeniden başlayabilirsin."), [{ text: _t("Devlet seç"), main: true, fn: () => { closeModal(); showPick(); } }]); return; }
   if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, () => { renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
   if (it.ev) return eventModal(it.ev);
   return askModal(it.ask);
@@ -268,7 +269,7 @@ function nextEvent() {
 function finishTurn() {
   U.busy = false;
   saveRealm(); renderAll();
-  if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story("Bir devrin sonu", "Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin.", [{ text: "Yeniden başla", main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: "Haritaya bak", fn: () => closeModal() }]); return; }
+  if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story(_t("Bir devrin sonu"), _t("Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin."), [{ text: _t("Yeniden başla"), main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: _t("Haritaya bak"), fn: () => closeModal() }]); return; }
   if (G.y === 1600 && G.m === 11 && !G.endShown) { G.endShown = true; endSummary(); return; }
   checkNisan();
   if (U.snap) { U.lastReport = { sn: U.snap, res: U.res }; if (!U.auto && reportOn()) showReport(U.snap, U.res); }
@@ -278,52 +279,52 @@ function eventModal(e) {
   const pl = G.player, n = COUNTRIES;
   if (e.ask === "war") {
     const foe = e.war[1];
-    return story(e.t, e.x + "\n\nTarih bu yolu yazdı. Ama karar senin.", [
-      { text: "Savaşa gir (" + n[foe].short + ")", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
-      { text: "Barışı koru", fn: () => { applyEvent(G, e, e.idx, "no"); doneEv(); } }]);
+    return story(e.t, e.x + _t("\n\nTarih bu yolu yazdı. Ama karar senin."), [
+      { text: _t("Savaşa gir (") + n[foe].short + ")", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: _t("Barışı koru"), fn: () => { applyEvent(G, e, e.idx, "no"); doneEv(); } }]);
   }
   if (e.ask === "peace") {
     const other = e.peace[0] === pl ? e.peace[1] : e.peace[0];
-    return story(e.t, n[other].name + " barış istiyor.\n\n" + e.x, [
-      { text: "Barışı kabul et", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
-      { text: "Savaş sürsün", fn: () => doneEv() }]);
+    return story(e.t, n[other].name + _t(" barış istiyor.\n\n") + e.x, [
+      { text: _t("Barışı kabul et"), main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: _t("Savaş sürsün"), fn: () => doneEv() }]);
   }
   if (e.ask === "annex") {
-    return story(e.t, e.x, [{ text: pl === "isp" ? "Portekiz tacını al" : "Direneceğiz", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
-      ...(pl === "isp" ? [{ text: "Vazgeç", fn: () => doneEv() }] : [])]);
+    return story(e.t, e.x, [{ text: pl === "isp" ? _t("Portekiz tacını al") : _t("Direneceğiz"), main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      ...(pl === "isp" ? [{ text: _t("Vazgeç"), fn: () => doneEv() }] : [])]);
   }
   if (e.ask === "league") {
-    return story(e.t, e.x + "\n\nPapa seni de bu ittifaka çağırıyor.", [
-      { text: "Kutsal İttifak'a katıl", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
-      { text: "Uzak dur", fn: () => doneEv() }]);
+    return story(e.t, e.x + _t("\n\nPapa seni de bu ittifaka çağırıyor."), [
+      { text: _t("Kutsal İttifak'a katıl"), main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: _t("Uzak dur"), fn: () => doneEv() }]);
   }
-  return story(e.t, e.x, [{ text: "Devam", main: true, fn: () => doneEv() }]);
+  return story(e.t, e.x, [{ text: _t("Devam"), main: true, fn: () => doneEv() }]);
 }
 function doneEv() { closeModal(); renderAll(); setTimeout(nextEvent, 150); }
 function askModal(a) {
   const n = COUNTRIES;
   if (a.kind === "call") {
-    return story("Müttefikin yardım istiyor", n[a.enemy].name + ", müttefikin " + n[a.ally].name + "'na savaş açtı. Elçisi senden yardım bekliyor.", [
-      { text: "Savaşa katıl", main: true, fn: () => { answerCall(G, true, a.ally, a.enemy); doneEv(); } },
-      { text: "Reddet (ittifak bozulur)", fn: () => { answerCall(G, false, a.ally, a.enemy); doneEv(); } }]);
+    return story(_t("Müttefikin yardım istiyor"), n[a.enemy].name + _t(", müttefikin ") + n[a.ally].name + _t("'na savaş açtı. Elçisi senden yardım bekliyor."), [
+      { text: _t("Savaşa katıl"), main: true, fn: () => { answerCall(G, true, a.ally, a.enemy); doneEv(); } },
+      { text: _t("Reddet (ittifak bozulur)"), fn: () => { answerCall(G, false, a.ally, a.enemy); doneEv(); } }]);
   }
   if (a.kind === "peaceOffer") {
     if (!atWar(G, G.player, a.from)) return doneEv();
     const tr = a.tribute && G.c[a.from].gold > 30 ? Math.round(G.c[a.from].gold * 0.3) : 0;
-    return story(n[a.from].short + " barış istiyor", n[a.from].name + " elçisi huzurunda. Savaş onlar için kötü gidiyor; barış istiyorlar." + (tr ? " Barış için " + tr + " bin altın tazminat öneriyorlar." : "") + "\n\nBarışta ele geçirdiğin şehirler sende kalır.", [
-      { text: "Barışı kabul et", main: true, fn: () => { makePeace(G, G.player, a.from); if (tr) { G.c[a.from].gold -= tr; G.c[G.player].gold += tr; } doneEv(); } },
-      { text: "Savaş sürsün", fn: () => doneEv() }]);
+    return story(n[a.from].short + _t(" barış istiyor"), n[a.from].name + _t(" elçisi huzurunda. Savaş onlar için kötü gidiyor; barış istiyorlar.") + (tr ? _t(" Barış için ") + tr + _t(" bin altın tazminat öneriyorlar.") : "") + _t("\n\nBarışta ele geçirdiğin şehirler sende kalır."), [
+      { text: _t("Barışı kabul et"), main: true, fn: () => { makePeace(G, G.player, a.from); if (tr) { G.c[a.from].gold -= tr; G.c[G.player].gold += tr; } doneEv(); } },
+      { text: _t("Savaş sürsün"), fn: () => doneEv() }]);
   }
   doneEv();
 }
 function endSummary() {
   const s = G.stats, k = COUNTRIES[G.player];
   const nz = G.court ? G.court.nizam : null;
-  const verdict = nz == null ? "" : nz >= 70 ? "DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: " + Math.round(nz) + ".\n\n" : nz >= 45 ? "Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: " + Math.round(nz) + ".\n\n" : "Devlet çöküşün eşiğinde. Yeni padişahı zor yıllar bekliyor. Nizam: " + Math.round(nz) + ".\n\n";
-  story("1600: Bir asrın sonu", verdict + `${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nİstersen hükmetmeye devam edebilirsin; tarih burada bitmiyor.`, [{ text: "Devam", main: true, fn: () => { closeModal(); } }]);
+  const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Yeni padişahı zor yıllar bekliyor. Nizam: ") + Math.round(nz) + ".\n\n";
+  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nİstersen hükmetmeye devam edebilirsin; tarih burada bitmiyor.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
 function story(title, body, acts) {
-  modal(title, body.split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), acts || [{ text: "Devam", main: true }], "", true);
+  modal(title, body.split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), acts || [{ text: _t("Devam"), main: true }], "", true);
   $("modal").classList.add("story");
   sound("story");
 }
@@ -343,7 +344,7 @@ function renderTop() {
   el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>kaynak ${kfmt(c.mp)}</small>`;
   el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>gemi</small>`;
   const nz = el("rw-niz"); nz.hidden = !G.court;
-  if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
+  if (G.court) { const v = G.court.nizam; nz.className = _t("rw-stat rw-niz") + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
   el("rw-next").disabled = U.busy;
   el("rw-auto").classList.toggle("on", U.auto);
 }
@@ -359,46 +360,46 @@ function renderSide() {
     if (!a) { U.sel = null; return renderSide(); }
     const k = COUNTRIES[a.o], mine = a.o === pl;
     const fleetHere = mine && GEOport(a.p) && G.fleets.find(f => f.o === pl && f.p === a.p && !f.path);
-    html = `<h3 style="--c:${k.col}">${mine ? "Ordun" : esc(k.short) + " ordusu"}</h3>
+    html = _t`<h3 style="--c:${k.col}">${mine ? _t("Ordun") : esc(k.short) + " ordusu"}</h3>
       <p class="rw-big">${fmtN(a.n)} asker</p>
       <p>Moral ${bar(a.mor, "#d9b26a")}</p>
       ${genLine(a, mine)}
       <p>Yer: <b>${esc(PROV[a.p].name)}</b>${a.path.length ? " → " + esc(PROV[a.path[a.path.length - 1]].name) : ""}</p>
-      ${G.siege[a.p] && G.siege[a.p].by === a.o ? `<p>Kuşatma: ${bar(G.siege[a.p].prog, k.col)}</p>` : ""}
-      ${mine ? `<div class="rw-acts">${btn("Yürüt", "move", a.id, { main: true })}${fleetHere ? btn("Gemiyle taşı", "ship", a.id) : ""}${btn("Böl", "split", a.id, { disabled: a.n < 2000 })}${btn("Birleştir", "merge", a.id)}${a.path.length ? btn("Dur", "stop", a.id) : ""}</div>
+      ${G.siege[a.p] && G.siege[a.p].by === a.o ? _t`<p>Kuşatma: ${bar(G.siege[a.p].prog, k.col)}</p>` : ""}
+      ${mine ? _t`<div class="rw-acts">${btn(_t("Yürüt"), "move", a.id, { main: true })}${fleetHere ? btn(_t("Gemiyle taşı"), "ship", a.id) : ""}${btn(_t("Böl"), "split", a.id, { disabled: a.n < 2000 })}${btn(_t("Birleştir"), "merge", a.id)}${a.path.length ? btn(_t("Dur"), "stop", a.id) : ""}</div>
       <p class="rw-tip">Yürüt'e bas, sonra haritada gideceği şehre dokun. Düşman şehrine giren ordu kuşatma başlatır.</p>` : ""}`;
   } else if (s && s.f) {
     const f = G.fleets.find(x => x.id === s.f);
     if (!f) { U.sel = null; return renderSide(); }
     const k = COUNTRIES[f.o], mine = f.o === pl;
-    html = `<h3 style="--c:${k.col}">${mine ? "Donanman" : esc(k.short) + " donanması"}</h3>
+    html = _t`<h3 style="--c:${k.col}">${mine ? _t("Donanman") : esc(k.short) + _t(" donanması")}</h3>
       <p class="rw-big">${f.n} kadırga</p><p>Moral ${bar(f.mor, "#d9b26a")}</p>
-      <p>${f.path ? "Yolda → <b>" + esc(PROV[f.path.to].name) + "</b>" : "Limanda: <b>" + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? " · gemide asker var" : ""}</p>
-      ${mine ? `<div class="rw-acts">${f.path ? btn("Geri çağır", "fstop", f.id) : btn("Yelken aç", "sail", f.id, { main: true })}${!f.path && f.n >= 10 ? btn("Böl", "fsplit", f.id) : ""}${G.court && !f.path ? btn("Talim (" + scaledCost(G, f.n / 40) + ")", "ftrain", f.id, { disabled: (f.xp || 0) >= 1 }) : ""}</div>${G.court ? `<p>Talim ${bar(f.xp || 0, "#7fa6c9")}</p>` : ""}<p class="rw-tip">Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç.</p>` : ""}`;
+      <p>${f.path ? _t("Yolda → <b>") + esc(PROV[f.path.to].name) + "</b>" : _t("Limanda: <b>") + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? _t(" · gemide asker var") : ""}</p>
+      ${mine ? _t`<div class="rw-acts">${f.path ? btn(_t("Geri çağır"), "fstop", f.id) : btn(_t("Yelken aç"), "sail", f.id, { main: true })}${!f.path && f.n >= 10 ? btn(_t("Böl"), "fsplit", f.id) : ""}${G.court && !f.path ? btn(_t("Talim (") + scaledCost(G, f.n / 40) + ")", "ftrain", f.id, { disabled: (f.xp || 0) >= 1 }) : ""}</div>${G.court ? _t`<p>Talim ${bar(f.xp || 0, "#7fa6c9")}</p>` : ""}<p class="rw-tip">Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç.</p>` : ""}`;
   } else if (s && s.p) {
     const p = s.p, pr = PROV[p], o = G.owner[p], k = COUNTRIES[o], mine = o === pl;
     const here = G.armies.filter(a => a.p === p && !a.ship), sg = G.siege[p];
-    html = `<h3 style="--c:${k.col}">${esc(pr.name)}</h3>
-      <p>${mine ? "Senin şehrin" : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`} · gelir <b>${pr.inc}</b> bin altın/ay · kale ${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}${GEOport(p) ? " · liman" : ""}</p>
-      ${sg ? `<p>Kuşatma (${esc(COUNTRIES[sg.by].short)}): ${bar(sg.prog, COUNTRIES[sg.by].col)}</p>` : ""}
-      ${here.length ? `<p>Burada: ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
-      ${mine ? `<div class="rw-acts">${btn("1.000 asker (6)", "rec", p + ":1000")}${btn("5.000 asker (30)", "rec", p + ":5000")}${btn("10.000 asker (60)", "rec", p + ":10000")}
-        ${GEOport(p) ? btn("10 kadırga (" + Math.round(shipCost(G, pl, p) * 10) + ")", "ships", p + ":10") : ""}${btn("Kaleyi güçlendir (" + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
+    html = _t`<h3 style="--c:${k.col}">${esc(pr.name)}</h3>
+      <p>${mine ? _t("Senin şehrin") : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`} · gelir <b>${pr.inc}</b> bin altın/ay · kale ${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}${GEOport(p) ? _t(" · liman") : ""}</p>
+      ${sg ? _t`<p>Kuşatma (${esc(COUNTRIES[sg.by].short)}): ${bar(sg.prog, COUNTRIES[sg.by].col)}</p>` : ""}
+      ${here.length ? _t`<p>Burada: ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
+      ${mine ? _t`<div class="rw-acts">${btn(_t("1.000 asker (6)"), "rec", p + ":1000")}${btn(_t("5.000 asker (30)"), "rec", p + ":5000")}${btn(_t("10.000 asker (60)"), "rec", p + ":10000")}
+        ${GEOport(p) ? btn(_t("10 kadırga (") + Math.round(shipCost(G, pl, p) * 10) + ")", "ships", p + ":10") : ""}${btn(_t("Kaleyi güçlendir (") + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
         <p class="rw-tip">Fiyatlar bin altın. Asker kaynağın: ${fmtN(me.mp)}.</p>${G.court ? imarHtml(p) : ""}` : ""}
-      ${!mine && G.court && sg && sg.by === pl ? `<div class="rw-acts">${btn("Dizdara rüşvet teklif et (" + scaledCost(G, 4 + G.fort[p] * 3) + ")", "garrison", p, { disabled: !!sg.bribed })}</div><p class="rw-tip">Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor.</p>` : ""}`;
+      ${!mine && G.court && sg && sg.by === pl ? _t`<div class="rw-acts">${btn(_t("Dizdara rüşvet teklif et (") + scaledCost(G, 4 + G.fort[p] * 3) + ")", "garrison", p, { disabled: !!sg.bribed })}</div><p class="rw-tip">Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor.</p>` : ""}`;
   } else if (s && s.c && s.c !== pl) {
     html = countryPanel(s.c);
   } else {
     const inc = income(G, pl), up = upkeep(G, pl), k = COUNTRIES[pl];
-    html = `<h3 style="--c:${k.col}">${esc(k.name)}</h3>
+    html = _t`<h3 style="--c:${k.col}">${esc(k.name)}</h3>
       <p>${esc(k.title)} <b>${esc(me.ruler[0])}</b> · ${G.y - me.ruler[1]} yaşında</p>
       <p>Gelir <b>${Math.round(inc)}</b> · gider <b>${Math.round(up)}</b> (bin altın/ay)</p>
-      <p>${ownedBy(G, pl).length} şehir · şan <b>${Math.round(me.pres)}</b>${me.unrest > 0.02 ? " · huzursuzluk " + pct(me.unrest) : ""}</p>
-      ${me.wars.length ? `<p class="rw-war">Savaşta: ${chips(me.wars, "war")}</p>` : "<p>Barış içindesin.</p>"}
-      ${me.allies.length ? `<p class="rw-ally">Müttefikler: ${chips(me.allies, "ally")}</p>` : ""}
-      ${G.tributes.filter(t => t.to === pl || t.from === pl).map(t => `<p class="rw-tip">${t.to === pl ? esc(COUNTRIES[t.from].short) + " sana yılda " + t.amt + " bin altın haraç ödüyor." : esc(COUNTRIES[t.to].short) + "'a yılda " + t.amt + " bin altın ödüyorsun."}</p>`).join("")}
+      <p>${ownedBy(G, pl).length} şehir · şan <b>${Math.round(me.pres)}</b>${me.unrest > 0.02 ? _t(" · huzursuzluk ") + pct(me.unrest) : ""}</p>
+      ${me.wars.length ? _t`<p class="rw-war">Savaşta: ${chips(me.wars, "war")}</p>` : _t("<p>Barış içindesin.</p>")}
+      ${me.allies.length ? _t`<p class="rw-ally">Müttefikler: ${chips(me.allies, "ally")}</p>` : ""}
+      ${G.tributes.filter(t => t.to === pl || t.from === pl).map(t => `<p class="rw-tip">${t.to === pl ? esc(COUNTRIES[t.from].short) + _t(" sana yılda ") + t.amt + _t(" bin altın haraç ödüyor.") : esc(COUNTRIES[t.to].short) + _t("'a yılda ") + t.amt + _t(" bin altın ödüyorsun.")}</p>`).join("")}
       ${G.court ? courtSummary() : ""}
-      <div class="rw-acts">${G.court ? btn("Divân-ı Hümâyun", "court", "", { main: true }) + btn("Hazine ve vergiler", "finance") + btn("Ordu ve donanma", "tech") : ""}${btn("Dış ilişkiler", "rels")}${btn("Vakayiname", "chron")}${btn("Ordularım", "myarmies")}${U.lastReport ? btn("Son arz", "report") : ""}</div>
+      <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
       <p class="rw-tip">Bir orduya, donanmaya ya da şehre dokun. Başka bir devletle konuşmak için onun toprağına dokun.</p>`;
   }
   el("rw-side").innerHTML = html;
@@ -407,16 +408,16 @@ function countryPanel(c) {
   const pl = G.player, k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0);
   const war = atWar(G, pl, c), al = allied(G, pl, c);
   const ratio = power(G, c) / Math.max(1, power(G, pl));
-  const relW = rel > 50 ? "dost" : rel > 15 ? "sıcak" : rel > -15 ? "mesafeli" : rel > -50 ? "soğuk" : "düşmanca";
+  const relW = rel > 50 ? "dost" : rel > 15 ? _t("sıcak") : rel > -15 ? "mesafeli" : rel > -50 ? _t("soğuk") : _t("düşmanca");
   const sc = war ? warScore(G, pl, c) : 0;
   return `<h3 style="--c:${k.col}">${esc(k.name)}</h3>
     <p>${esc(k.title)} <b>${esc(C.ruler[0])}</b> · ${G.y - C.ruler[1]} yaşında</p>
     <p>${ownedBy(G, c).length} şehir · ${kfmt(armyTotal(G, c))} asker · ${fleetTotal(G, c)} gemi</p>
-    <p>Güç: senin ${ratio > 1.3 ? "üstünde" : ratio < 0.75 ? "altında" : "dengi"} · İlişki: <b>${relW}</b> (${rel})</p>
-    ${war ? `<p class="rw-war">Seninle savaşta · savaş durumu: ${sc > 2 ? "üstünsün" : sc < -2 ? "zor durumdasın" : "dengede"}</p>` : al ? `<p class="rw-ally">Müttefikin</p>` : ""}
+    <p>Güç: senin ${ratio > 1.3 ? _t("üstünde") : ratio < 0.75 ? _t("altında") : "dengi"} · İlişki: <b>${relW}</b> (${rel})</p>
+    ${war ? _t`<p class="rw-war">Seninle savaşta · savaş durumu: ${sc > 2 ? _t("üstünsün") : sc < -2 ? _t("zor durumdasın") : "dengede"}</p>` : al ? _t`<p class="rw-ally">Müttefikin</p>` : ""}
     ${c === "reb" ? "" : intelHtml(c)}
-    ${C.wars.length ? `<p>Savaştığı: ${chips(C.wars, "war")}</p>` : ""}${C.allies.length ? `<p>Müttefikleri: ${chips(C.allies, "ally")}</p>` : ""}
-    ${c === "reb" ? "" : `<div class="rw-acts">${war ? btn("Barış teklif et", "peace", c, { main: true }) + btn("Haraç iste", "tribute", c) : btn("Savaş ilan et", "war", c) + (al ? "" : btn("İttifak öner", "ally", c)) + btn("Elçi ve hediye (25)", "gift", c) + (tradeWith(G, pl, c) ? "" : btn("Ticaret antlaşması", "trade", c))}${btn("Casus gönder (10)", "spy", c)}</div>`}`;
+    ${C.wars.length ? _t`<p>Savaştığı: ${chips(C.wars, "war")}</p>` : ""}${C.allies.length ? _t`<p>Müttefikleri: ${chips(C.allies, "ally")}</p>` : ""}
+    ${c === "reb" ? "" : `<div class="rw-acts">${war ? btn(_t("Barış teklif et"), "peace", c, { main: true }) + btn(_t("Haraç iste"), "tribute", c) : btn(_t("Savaş ilan et"), "war", c) + (al ? "" : btn(_t("İttifak öner"), "ally", c)) + btn(_t("Elçi ve hediye (25)"), "gift", c) + (tradeWith(G, pl, c) ? "" : btn(_t("Ticaret antlaşması"), "trade", c))}${btn(_t("Casus gönder (10)"), "spy", c)}</div>`}`;
 }
 const GEOport = p => !!GEO.isPort[p];
 // ---------- imar
@@ -424,7 +425,7 @@ function imarHtml(p) {
   const have = G.court.bld[p] || {};
   const built = BUILDINGS.filter(b => have[b.id]);
   const can = BUILDINGS.filter(b => !have[b.id] && (!b.port || GEOport(p)));
-  return `<div class="rw-imar"><b>İmar</b>${built.length ? `<p class="rw-blt">${built.map(b => `<span title="${esc(b.info)}">${bicon(b.id)} ${esc(b.name)}</span>`).join("")}</p>` : `<p class="rw-tip">Burada henüz padişah eliyle yapılmış bir eser yok.</p>`}
+  return `<div class="rw-imar"><b>İmar</b>${built.length ? `<p class="rw-blt">${built.map(b => `<span title="${esc(b.info)}">${bicon(b.id)} ${esc(b.name)}</span>`).join("")}</p>` : _t`<p class="rw-tip">Burada henüz padişah eliyle yapılmış bir eser yok.</p>`}
     <div class="rw-bl">${can.map(b => `<button type="button" class="rw-bb" data-rw="build" data-arg="${p}:${b.id}" title="${esc(b.info)}"${G.c[G.player].gold < buildCost(G, b.id) ? " disabled" : ""}>${bicon(b.id)}<span>${esc(b.name)}<small>${buildCost(G, b.id)} · ${esc(b.info)}</small></span></button>`).join("")}</div></div>`;
 }
 const BI = { cami: "🕌", medrese: "📜", imaret: "🍲", kervansaray: "🐪", bedesten: "🏬", kisla: "⚔", tersane: "⚓", tophane: "💥", kopru: "🌉" };
@@ -444,7 +445,7 @@ function keepScroll(title, fn) {
   const y = !$("modal").hidden && $("m-title").textContent === title ? box.scrollTop : 0;
   fn(); box.scrollTop = y;
 }
-function financeModal() { keepScroll("Hazine ve devlet idaresi", financeModal0); }
+function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
 function financeModal0() {
   const C = ensureCourt(G), F = finance(G), k = G.c[G.player];
   const exp = upkeep(G, G.player), army = exp - F.saray - F.faiz - F.ulufe;
@@ -458,85 +459,85 @@ function financeModal0() {
   }).join("");
   const pols = Object.entries(POLICIES).map(([key, P]) => `<div class="rw-pol"><b>${esc(P.name)}</b><div>${P.opts.map(([v, n, info]) => `<button type="button" class="rw-chip${C.pol[key] === v ? " on" : ""}" data-pol="${key}:${v}" title="${esc(info)}">${esc(n)}</button>`).join("")}</div><small>${esc(P.opts.find(o => o[0] === C.pol[key])[2])}</small></div>`).join("");
   const rep = C.report && C.report.i >= monthIdxNow() - 1 ? `<p class="rw-report">${esc(C.report.text)}</p>` : "";
-  modal("Hazine ve devlet idaresi", `<div class="rw-fin">
+  modal(_t("Hazine ve devlet idaresi"), _t`<div class="rw-fin">
     <div class="rw-fgrid">
       <div class="rw-fcol"><h4>Devletin hâli</h4>
-        ${meter("Nizam", C.nizam, true, "Devletin düzeni. Sıfıra inerse devlet çöker.")}
-        ${meter("Rüşvet", C.rusvet, false, "Rüşvet vergilerin bir kısmını yer, nizamı bozar. Medrese ve denetim azaltır.")}
-        ${meter("Ocak disiplini", C.disiplin, true, "Yeniçerinin disiplini. Düşerse zorbalık başlar.")}
-        ${meter("Huzursuzluk", k.unrest * 100 * 1.6, false, "Halkın huzursuzluğu geliri azaltır.")}
+        ${meter(_t("Nizam"), C.nizam, true, _t("Devletin düzeni. Sıfıra inerse devlet çöker."))}
+        ${meter(_t("Rüşvet"), C.rusvet, false, _t("Rüşvet vergilerin bir kısmını yer, nizamı bozar. Medrese ve denetim azaltır."))}
+        ${meter(_t("Ocak disiplini"), C.disiplin, true, _t("Yeniçerinin disiplini. Düşerse zorbalık başlar."))}
+        ${meter(_t("Huzursuzluk"), k.unrest * 100 * 1.6, false, _t("Halkın huzursuzluğu geliri azaltır."))}
         <p class="rw-tip">Çağın yükü her ay devleti biraz aşındırır: fiyatlar yükselir, rüşvet yayılır, ocak bozulur. Sen tutmazsan devlet çöker.</p></div>
       <div class="rw-fcol"><h4>Geçen ayın hesabı <small>(bin altın)</small></h4>
-        <table class="rw-ft"><tr><td>Vergiler</td><td>+${F.taxes.toFixed(1)}</td></tr>${F.bld ? `<tr><td>Kervansaray, bedesten, köprü</td><td>+${F.bld.toFixed(1)}</td></tr>` : ""}${F.bonus || F.trade ? `<tr><td>Ticaret anlaşmaları</td><td>+${(F.bonus + (F.trade || 0)).toFixed(1)}</td></tr>` : ""}
+        <table class="rw-ft"><tr><td>Vergiler</td><td>+${F.taxes.toFixed(1)}</td></tr>${F.bld ? _t`<tr><td>Kervansaray, bedesten, köprü</td><td>+${F.bld.toFixed(1)}</td></tr>` : ""}${F.bonus || F.trade ? _t`<tr><td>Ticaret anlaşmaları</td><td>+${(F.bonus + (F.trade || 0)).toFixed(1)}</td></tr>` : ""}
         <tr class="bad"><td>Rüşvetin yediği</td><td>−${F.leakLoss.toFixed(1)}</td></tr>
-        <tr><td>Ordu ve donanma</td><td>−${army.toFixed(1)}</td></tr><tr><td>Kapıkulu ulufesi ve maaşlar</td><td>−${F.ulufe.toFixed(1)}</td></tr><tr><td>Saray masrafı</td><td>−${F.saray.toFixed(1)}</td></tr>${C.debt ? `<tr><td>Borç faizi</td><td>−${F.faiz.toFixed(1)}</td></tr>` : ""}
+        <tr><td>Ordu ve donanma</td><td>−${army.toFixed(1)}</td></tr><tr><td>Kapıkulu ulufesi ve maaşlar</td><td>−${F.ulufe.toFixed(1)}</td></tr><tr><td>Saray masrafı</td><td>−${F.saray.toFixed(1)}</td></tr>${C.debt ? _t`<tr><td>Borç faizi</td><td>−${F.faiz.toFixed(1)}</td></tr>` : ""}
         <tr class="sum"><td>Net</td><td>${(F.total - exp) >= 0 ? "+" : ""}${(F.total - exp).toFixed(1)}</td></tr></table>
         <p>Hazine: <b>${fmtN(k.gold)}</b> · Borç: <b>${fmtN(C.debt)}</b> · Fiyatlar 1566'ya göre: <b>%${Math.round((F.enf - 1) * 100)} pahalı</b></p>
-        <div class="rw-acts"><button type="button" class="b s" data-fin="inspect">Muhtesibe çarşı denetimi emret (${scaledCost(G, 2)})</button><button type="button" class="b s" data-fin="borrow">Galata sarraflarından borç al</button>${C.debt ? `<button type="button" class="b s" data-fin="repay">Borç öde</button>` : ""}</div>${rep}</div>
+        <div class="rw-acts"><button type="button" class="b s" data-fin="inspect">Muhtesibe çarşı denetimi emret (${scaledCost(G, 2)})</button><button type="button" class="b s" data-fin="borrow">Galata sarraflarından borç al</button>${C.debt ? _t`<button type="button" class="b s" data-fin="repay">Borç öde</button>` : ""}</div>${rep}</div>
     </div>
     <h4>Hazine <small>son ${C.hist.length} ay</small></h4>${sparkSvg(C.hist, "gold", "#e8c27a")}
     <h4>Nizam</h4>${sparkSvg(C.hist, "nizam", "#9db37a")}
     <h4>Vergiler <small>kaydırarak oranı belirle; memnuniyet her ay yavaşça yeni orana göre değişir</small></h4><div class="rw-taxes">${taxes}</div>
-    <h4>Düzen</h4><div class="rw-pols">${pols}</div></div>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+    <h4>Düzen</h4><div class="rw-pols">${pols}</div></div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
   $("modal").classList.add("wide");
 }
 const monthIdxNow = () => G.y * 12 + G.m;
-function techModal() { keepScroll("Ordu ve donanma", techModal0); }
+function techModal() { keepScroll(_t("Ordu ve donanma"), techModal0); }
 function techModal0() {
   const C = ensureCourt(G);
   const rows = TECHS.map(t => {
     const lv = C.tech[t.id] || 0, lock = techLock(G, t.id), cost = techCost(G, t.id);
-    return `<div class="rw-tech"><div><b>${esc(t.name)}</b> <span class="rw-stars">${"★".repeat(lv)}${"☆".repeat(t.max - lv)}</span><small>${lv ? esc(t.levels[lv - 1]) : "Henüz yok"}${lv < t.max ? " → " + esc(t.levels[lv]) : ""}</small><p>${esc(t.info)}</p></div>
-      <button type="button" class="b s${lock ? "" : " main"}" data-tech="${t.id}"${lock || G.c[G.player].gold < cost ? " disabled" : ""}>${lock ? esc(lock) : "Geliştir (" + cost + ")"}</button></div>`;
+    return `<div class="rw-tech"><div><b>${esc(t.name)}</b> <span class="rw-stars">${"★".repeat(lv)}${"☆".repeat(t.max - lv)}</span><small>${lv ? esc(t.levels[lv - 1]) : _t("Henüz yok")}${lv < t.max ? " → " + esc(t.levels[lv]) : ""}</small><p>${esc(t.info)}</p></div>
+      <button type="button" class="b s${lock ? "" : " main"}" data-tech="${t.id}"${lock || G.c[G.player].gold < cost ? " disabled" : ""}>${lock ? esc(lock) : _t("Geliştir (") + cost + ")"}</button></div>`;
   }).join("");
   const tops = Object.keys(C.bld).filter(p => C.bld[p].tophane && G.owner[p] === G.player).map(p => PROV[p].name).join(", ") || "yok";
   const ters = Object.keys(C.bld).filter(p => C.bld[p].tersane && G.owner[p] === G.player).map(p => PROV[p].name).join(", ") || "yok";
-  modal("Ordu ve donanma", `<p class="rw-tip">Her devletin silahı kendi çağına göredir. 16. yüzyılda savaş karada ve denizde yapılır; gökyüzü henüz kimsenin değil. Teknolojiyi açmak için akçe ve doğru yapılar gerekir.</p>
+  modal(_t("Ordu ve donanma"), _t`<p class="rw-tip">Her devletin silahı kendi çağına göredir. 16. yüzyılda savaş karada ve denizde yapılır; gökyüzü henüz kimsenin değil. Teknolojiyi açmak için akçe ve doğru yapılar gerekir.</p>
     <p>Tophaneler: <b>${esc(tops)}</b> · Tersaneler: <b>${esc(ters)}</b></p><div class="rw-techs">${rows}</div>
-    <p class="rw-tip">Donanmayı talim ettirmek için tersanesi olan bir limandaki donanmana dokun. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin.</p>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+    <p class="rw-tip">Donanmayı talim ettirmek için tersanesi olan bir limandaki donanmana dokun. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin.</p>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
-const pname = id => id === "sultan" ? "Padişah (bizzat)" : PASHAS[id] ? PASHAS[id].short : id;
+const pname = id => id === "sultan" ? _t("Padişah (bizzat)") : PASHAS[id] ? PASHAS[id].short : id;
 function genLine(a, mine) {
   if (!G.court || (!mine && a.gen !== "murad")) return "";
   if (a.gen === "murad") return `<p class="rw-war">Başında: <b>Şehzade Murad</b></p>`;
   const P = a.gen && G.court.p[a.gen];
-  return `<p class="rw-gen">Serdar: ${P && P.alive ? `<b>${esc(pname(a.gen))}</b> <span class="rw-stars">${"★".repeat(Math.round(P.sevk / 2))}</span>` : "<i>yok</i>"} ${btn(P && P.alive ? "Değiştir" : "Serdar ata", "gen", a.id)}</p>`;
+  return `<p class="rw-gen">Serdar: ${P && P.alive ? `<b>${esc(pname(a.gen))}</b> <span class="rw-stars">${"★".repeat(Math.round(P.sevk / 2))}</span>` : "<i>yok</i>"} ${btn(P && P.alive ? _t("Değiştir") : _t("Serdar ata"), "gen", a.id)}</p>`;
 }
 function courtSummary() {
-  const C = G.court, sd = C.sadr && C.p[C.sadr] && C.p[C.sadr].alive ? PASHAS[C.sadr].short : "boş", kp = C.kaptan && C.p[C.kaptan] && C.p[C.kaptan].alive ? PASHAS[C.kaptan].short : "boş";
-  const M = C.murad, mt = !M ? "" : { manisa: "Manisa'da", surgun: "Kefe'de sürgün", kafes: "sarayda gözetimde", isyan: "isyanda!", olu: "", bekle: "", ilk: "", esir: "esir", yakalandi: "esir" }[M.st];
-  return `<p class="rw-court">Sadrazam <b>${esc(sd)}</b> · Kaptan-ı derya <b>${esc(kp)}</b>${mt ? ` · Murad: <b>${esc(mt)}</b>` : ""}</p>`;
+  const C = G.court, sd = C.sadr && C.p[C.sadr] && C.p[C.sadr].alive ? PASHAS[C.sadr].short : _t("boş"), kp = C.kaptan && C.p[C.kaptan] && C.p[C.kaptan].alive ? PASHAS[C.kaptan].short : _t("boş");
+  const M = C.murad, mt = !M ? "" : { manisa: _t("Manisa'da"), surgun: _t("Kefe'de sürgün"), kafes: _t("sarayda gözetimde"), isyan: "isyanda!", olu: "", bekle: "", ilk: "", esir: "esir", yakalandi: "esir" }[M.st];
+  return `<p class="rw-court">Sadrazam <b>${esc(sd)}</b> · Kaptan-ı derya <b>${esc(kp)}</b>${mt ? _t` · Murad: <b>${esc(mt)}</b>` : ""}</p>`;
 }
-function courtModal() { keepScroll("Divân-ı Hümâyun", courtModal0); }
+function courtModal() { keepScroll(_t("Divân-ı Hümâyun"), courtModal0); }
 function courtModal0() {
   const C = G.court;
   const rows = alivePashas(G).map(id => {
     const P = C.p[id], d = PASHAS[id], A = armyOfPasha(G, id);
-    const off = C.sadr === id ? "Sadrazam" : C.kaptan === id ? "Kaptan-ı derya" : "Vezir";
-    const sadW = P.sad >= 70 ? "sadık" : P.sad >= 45 ? "güvenilir" : P.sad >= 25 ? "soğuk" : "tehlikeli";
-    return `<div class="rw-pasha${P.sad < 25 ? " bad" : ""}"><div><b>${esc(d.name)}</b><small>${esc(off)} · ${pashaAge(G, id)} yaşında${P.saved ? " · <i>kurtardığın can</i>" : ""}${P.hoca ? " · <i>eski talim hocan</i>" : ""}</small>
+    const off = C.sadr === id ? _t("Sadrazam") : C.kaptan === id ? _t("Kaptan-ı derya") : _t("Vezir");
+    const sadW = P.sad >= 70 ? _t("sadık") : P.sad >= 45 ? _t("güvenilir") : P.sad >= 25 ? _t("soğuk") : "tehlikeli";
+    return `<div class="rw-pasha${P.sad < 25 ? " bad" : ""}"><div><b>${esc(d.name)}</b><small>${esc(off)} · ${pashaAge(G, id)} yaşında${P.saved ? _t(" · <i>kurtardığın can</i>") : ""}${P.hoca ? _t(" · <i>eski talim hocan</i>") : ""}</small>
       <p>${esc(d.bio)}</p>
       <span class="rw-ps">Sevk ${P.sevk} · Siyaset ${P.siyaset} · Deniz ${P.deniz} · Sadakat ${bar(P.sad / 100, P.sad < 25 ? "#c0392b" : "#9db37a")} <em>${sadW}</em></span>
-      <span class="rw-ps">${A ? "Ordu: " + esc(PROV[A.p].name) + " (" + kfmt(A.n) + ")" : "İstanbul'da"}</span></div>
-      <div class="rw-pacts"><button type="button" class="b s" data-rwp="bahsis:${id}">Bahşiş ver (${scaledCost(G, 10)})</button>${C.sadr !== id ? `<button type="button" class="b s" data-rwp="sadr:${id}">Sadrazam yap</button>` : ""}${C.kaptan !== id ? `<button type="button" class="b s" data-rwp="kaptan:${id}">Kaptan-ı derya yap</button>` : ""}${C.sadr === id || C.kaptan === id ? `<button type="button" class="b s" data-rwp="azl:${id}">Azlet</button>` : ""}<button type="button" class="b s danger" data-rwp="katl:${id}">Siyaseten katl</button></div></div>`;
+      <span class="rw-ps">${A ? _t("Ordu: ") + esc(PROV[A.p].name) + " (" + kfmt(A.n) + ")" : _t("İstanbul'da")}</span></div>
+      <div class="rw-pacts"><button type="button" class="b s" data-rwp="bahsis:${id}">Bahşiş ver (${scaledCost(G, 10)})</button>${C.sadr !== id ? _t`<button type="button" class="b s" data-rwp="sadr:${id}">Sadrazam yap</button>` : ""}${C.kaptan !== id ? _t`<button type="button" class="b s" data-rwp="kaptan:${id}">Kaptan-ı derya yap</button>` : ""}${C.sadr === id || C.kaptan === id ? _t`<button type="button" class="b s" data-rwp="azl:${id}">Azlet</button>` : ""}<button type="button" class="b s danger" data-rwp="katl:${id}">Siyaseten katl</button></div></div>`;
   }).join("");
   const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => esc(PASHAS[id].short) + " (" + esc(C.p[id].cause || "") + ")").join(", ");
-  modal("Divân-ı Hümâyun", `<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p><div class="rw-pashas">${rows}</div>${dead ? `<p class="rw-tip">Ölenler: ${dead}</p>` : ""}`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Divân-ı Hümâyun"), _t`<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p><div class="rw-pashas">${rows}</div>${dead ? _t`<p class="rw-tip">Ölenler: ${dead}</p>` : ""}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function genModal(aid) {
   const C = G.court, a = G.armies.find(x => x.id === aid); if (!a) return;
   const ids = [...(C.p.sultan && C.p.sultan.alive ? ["sultan"] : []), ...alivePashas(G)];
-  const rows = ids.map(id => { const P = C.p[id], A = armyOfPasha(G, id); return `<button type="button" class="rw-row" data-rwg="${aid}:${id}"><b>${esc(pname(id))}</b><span>sevk ${P.sevk}</span><span>${id === "sultan" ? "moral +" : "sadakat " + Math.round(P.sad)}</span><em>${A ? (A.id === aid ? "burada" : esc(PROV[A.p].name)) : ""}</em></button>`; }).join("");
-  modal("Serdar seç", `<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="rw-table">${rows}</div>`, [{ text: "Vazgeç" }], "", true); $("modal").classList.add("rwm");
+  const rows = ids.map(id => { const P = C.p[id], A = armyOfPasha(G, id); return `<button type="button" class="rw-row" data-rwg="${aid}:${id}"><b>${esc(pname(id))}</b><span>sevk ${P.sevk}</span><span>${id === "sultan" ? _t("moral +") : "sadakat " + Math.round(P.sad)}</span><em>${A ? (A.id === aid ? "burada" : esc(PROV[A.p].name)) : ""}</em></button>`; }).join("");
+  modal(_t("Serdar seç"), _t`<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="rw-table">${rows}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
 }
 function courtAct(kind, id) {
-  if (kind === "sadr" || kind === "kaptan") { setOffice(G, kind, id); toast(PASHAS[id].short + (kind === "sadr" ? " sadrazam oldu." : " kaptan-ı derya oldu.")); sound("chime"); }
-  if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + " keseyi aldı. Sadakati arttı; rüşvet de."); sound("coin"); } }
+  if (kind === "sadr" || kind === "kaptan") { setOffice(G, kind, id); toast(PASHAS[id].short + (kind === "sadr" ? _t(" sadrazam oldu.") : _t(" kaptan-ı derya oldu."))); sound("chime"); }
+  if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + _t(" keseyi aldı. Sadakati arttı; rüşvet de.")); sound("coin"); } }
   if (kind === "azl") { dismiss(G, id); toast(PASHAS[id].short + " azledildi."); sound("page"); }
   if (kind === "katl") {
-    return modal("Siyaseten katl?", PASHAS[id].name + " idam edilecek ve malına el konulacak. Diğer paşalar korkuya kapılır; sadakatleri düşer.", [
-      { text: "Emri ver", main: true, fn: () => { const loot = execute(G, id); toast(PASHAS[id].short + " idam edildi. Hazineye " + loot + " bin altın."); sound("hit"); saveRealm(); renderAll(); courtModal(); } },
-      { text: "Vazgeç", small: true, fn: () => courtModal() }]);
+    return modal(_t("Siyaseten katl?"), PASHAS[id].name + _t(" idam edilecek ve malına el konulacak. Diğer paşalar korkuya kapılır; sadakatleri düşer."), [
+      { text: _t("Emri ver"), main: true, fn: () => { const loot = execute(G, id); toast(PASHAS[id].short + _t(" idam edildi. Hazineye ") + loot + _t(" bin altın.")); sound("hit"); saveRealm(); renderAll(); courtModal(); } },
+      { text: _t("Vazgeç"), small: true, fn: () => courtModal() }]);
   }
   saveRealm(); renderAll(); courtModal();
 }
@@ -545,65 +546,65 @@ function renderNews() {
   const L = G.log.slice(-4).reverse();
   el("rw-news").innerHTML = L.map(e => `<p class="k-${e.k}"><span>${MONTHS_TR[e.m].slice(0, 3)} ${e.y}</span> ${esc(e.t)}</p>`).join("");
 }
-function setHint(t) { const h = el("rw-hint"); h.hidden = !t; if (t) h.innerHTML = esc(t) + ` <button type="button" class="b s" data-rw="cancel">İptal</button>`; }
+function setHint(t) { const h = el("rw-hint"); h.hidden = !t; if (t) h.innerHTML = esc(t) + _t` <button type="button" class="b s" data-rw="cancel">İptal</button>`; }
 
 function statesModal() {
   const rows = CID.filter(c => G.c[c].alive && c !== "reb").sort((a, b) => power(G, b) - power(G, a)).map(c => {
     const k = COUNTRIES[c], C = G.c[c];
-    const st = c === G.player ? "sen" : atWar(G, G.player, c) ? "savaş" : allied(G, G.player, c) ? "müttefik" : "";
+    const st = c === G.player ? "sen" : atWar(G, G.player, c) ? _t("savaş") : allied(G, G.player, c) ? _t("müttefik") : "";
     return `<button type="button" class="rw-row" data-rwc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><span>${ownedBy(G, c).length} şehir</span><span>${kfmt(armyTotal(G, c))}</span><span>${fleetTotal(G, c)} gemi</span><em>${st}</em></button>`;
   }).join("");
-  modal("Devletler", `<div class="rw-table">${rows}</div>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Devletler"), `<div class="rw-table">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function chronModal() {
   const rows = G.log.slice().reverse().slice(0, 80).map(e => `<div class="rw-ch k-${e.k}"><span>${MONTHS_TR[e.m]} ${e.y}</span><b>${esc(e.t)}</b><p>${esc(e.x)}</p></div>`).join("");
-  modal("Vakayiname", `<div class="rw-chron">${rows}</div>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Vakayiname"), `<div class="rw-chron">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function myArmiesModal() {
-  const rows = G.armies.filter(a => a.o === G.player).map(a => `<button type="button" class="rw-row" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}"><i></i><b>${esc(PROV[a.p].name)}</b><span>${fmtN(a.n)} asker</span><span>moral ${pct(a.mor)}</span><em>${a.path.length ? "yolda" : a.ship ? "gemide" : ""}</em></button>`).join("")
-    + G.fleets.filter(f => f.o === G.player).map(f => `<button type="button" class="rw-row" data-rwf="${f.id}" style="--c:${COUNTRIES[f.o].col}"><i></i><b>${esc(PROV[f.p].name)}</b><span>${f.n} kadırga</span><span>moral ${pct(f.mor)}</span><em>${f.path ? "denizde" : ""}</em></button>`).join("");
-  modal("Ordular ve donanmalar", `<div class="rw-table">${rows || "<p>Hiç ordun yok. Bir şehrine dokunup asker topla.</p>"}</div>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm");
+  const rows = G.armies.filter(a => a.o === G.player).map(a => _t`<button type="button" class="rw-row" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}"><i></i><b>${esc(PROV[a.p].name)}</b><span>${fmtN(a.n)} asker</span><span>moral ${pct(a.mor)}</span><em>${a.path.length ? "yolda" : a.ship ? "gemide" : ""}</em></button>`).join("")
+    + G.fleets.filter(f => f.o === G.player).map(f => _t`<button type="button" class="rw-row" data-rwf="${f.id}" style="--c:${COUNTRIES[f.o].col}"><i></i><b>${esc(PROV[f.p].name)}</b><span>${f.n} kadırga</span><span>moral ${pct(f.mor)}</span><em>${f.path ? "denizde" : ""}</em></button>`).join("");
+  modal(_t("Ordular ve donanmalar"), `<div class="rw-table">${rows || _t("<p>Hiç ordun yok. Bir şehrine dokunup asker topla.</p>")}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 
 // ============================================================ dış ilişkiler
-const relWordOf = rel => rel > 50 ? "dost" : rel > 15 ? "sıcak" : rel > -15 ? "mesafeli" : rel > -50 ? "soğuk" : "düşmanca";
+const relWordOf = rel => rel > 50 ? "dost" : rel > 15 ? _t("sıcak") : rel > -15 ? "mesafeli" : rel > -50 ? _t("soğuk") : _t("düşmanca");
 const yearOf = idx => Math.floor(idx / 12);
 // Elçinin bildiği (herkes görür) ve casusun öğrendiği (yalnızca casus varken)
 function intelHtml(c) {
   const pl = G.player, C = G.c[c], it = intentOf(G, c), spy = spied(G, c);
   const tr = tradeWith(G, pl, c), truce = (C.truce[pl] || 0) > monthIdx(G);
   const tags = [];
-  if (tr) tags.push("Ticaret antlaşması: ayda +" + tr.amt + " (" + yearOf(tr.until) + "'e dek)");
-  if (truce) tags.push("Ateşkes " + yearOf(C.truce[pl]) + "'e dek");
+  if (tr) tags.push(_t("Ticaret antlaşması: ayda +") + tr.amt + " (" + yearOf(tr.until) + _t("'e dek)"));
+  if (truce) tags.push(_t("Ateşkes ") + yearOf(C.truce[pl]) + _t("'e dek"));
   let h = tags.length ? `<p class="rw-tip">${esc(tags.join(" · "))}</p>` : "";
-  if (spy) h += `<p class="rw-spy">Casusun diyor ki: <b>${esc(it.t)}</b>. Hazinesi ${fmtN(C.gold)} bin altın, asker kaynağı ${kfmt(C.mp)}.${C.wars.length ? " Şu an " + C.wars.map(w => COUNTRIES[w].short).join(", ") + " ile savaşta." : ""}</p>`;
-  else if (it.k === "threat") h += `<p class="rw-warn">Sınırda bir hareketlilik var. Ne düşündüğünü öğrenmek için casus gönder.</p>`;
+  if (spy) h += _t`<p class="rw-spy">Casusun diyor ki: <b>${esc(it.t)}</b>. Hazinesi ${fmtN(C.gold)} bin altın, asker kaynağı ${kfmt(C.mp)}.${C.wars.length ? _t(" Şu an ") + C.wars.map(w => COUNTRIES[w].short).join(", ") + _t(" ile savaşta.") : ""}</p>`;
+  else if (it.k === "threat") h += _t`<p class="rw-warn">Sınırda bir hareketlilik var. Ne düşündüğünü öğrenmek için casus gönder.</p>`;
   return h;
 }
-function relationsModal() { keepScroll("Dış ilişkiler", relationsModal0); }
+function relationsModal() { keepScroll(_t("Dış ilişkiler"), relationsModal0); }
 function relationsModal0() {
   const pl = G.player, nb = neighbors(G, pl);
   const alive = CID.filter(c => c !== pl && c !== "reb" && G.c[c].alive).sort((a, b) => power(G, b) - power(G, a));
-  const grp = [["Müttefiklerin", []], ["Savaşta olduğun devletler", []], ["Komşuların", []], ["Uzak devletler", []]];
+  const grp = [[_t("Müttefiklerin"), []], [_t("Savaşta olduğun devletler"), []], [_t("Komşuların"), []], [_t("Uzak devletler"), []]];
   for (const c of alive) grp[allied(G, pl, c) ? 0 : atWar(G, pl, c) ? 1 : nb.has(c) ? 2 : 3][1].push(c);
   const b = (text, k, c, o = {}) => `<button type="button" class="b s${o.main ? " main" : ""}" data-rwd="${k}:${c}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
   const row = c => {
     const k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0), ratio = power(G, c) / Math.max(1, power(G, pl));
     const war = atWar(G, pl, c), al = allied(G, pl, c), tr = tradeWith(G, pl, c);
-    const acts = war ? b("Barış teklif et", "peace", c, { main: true }) + b("Haraç iste", "tribute", c)
-      : b("Elçi ve hediye (25)", "gift", c) + (tr ? "" : b("Ticaret antlaşması", "trade", c, { disabled: rel < 20 })) + (al ? "" : b("İttifak öner", "ally", c)) + b("Savaş ilan et", "war", c);
+    const acts = war ? b(_t("Barış teklif et"), "peace", c, { main: true }) + b(_t("Haraç iste"), "tribute", c)
+      : b(_t("Elçi ve hediye (25)"), "gift", c) + (tr ? "" : b(_t("Ticaret antlaşması"), "trade", c, { disabled: rel < 20 })) + (al ? "" : b(_t("İttifak öner"), "ally", c)) + b(_t("Savaş ilan et"), "war", c);
     return `<div class="rw-rel" style="--c:${k.col}"><div class="rw-relh"><button type="button" class="rw-chip" data-rwc="${c}" style="--c:${k.col}">${esc(k.short)}</button>`
-      + `<span>${esc(k.title)} ${esc(C.ruler[0])}</span><span class="rw-relp">${ratio > 1.3 ? "Senden güçlü" : ratio < 0.75 ? "Senden zayıf" : "Dengin"}</span></div>`
-      + `<div class="rw-relb"><span>İlişki</span>${bar((rel + 100) / 200, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#c0392b")}<b>${relWordOf(rel)} (${rel})</b></div>`
-      + intelHtml(c) + `<div class="rw-acts">${acts}${b("Casus gönder (10)", "spy", c)}</div></div>`;
+      + `<span>${esc(k.title)} ${esc(C.ruler[0])}</span><span class="rw-relp">${ratio > 1.3 ? _t("Senden güçlü") : ratio < 0.75 ? _t("Senden zayıf") : _t("Dengin")}</span></div>`
+      + _t`<div class="rw-relb"><span>İlişki</span>${bar((rel + 100) / 200, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#c0392b")}<b>${relWordOf(rel)} (${rel})</b></div>`
+      + intelHtml(c) + `<div class="rw-acts">${acts}${b(_t("Casus gönder (10)"), "spy", c)}</div></div>`;
   };
-  const html = `<p class="rw-tip">Elçi ve hediye ilişkiyi ısıtır. İlişki 20'yi geçince ticaret antlaşması yapılabilir: iki taraf da her ay kazanır, savaş çıkarsa bozulur. Casus bir yıl boyunca o devletin hazinesini, ordusunu ve sana karşı gerçek niyetini gösterir.</p>`
+  const html = _t`<p class="rw-tip">Elçi ve hediye ilişkiyi ısıtır. İlişki 20'yi geçince ticaret antlaşması yapılabilir: iki taraf da her ay kazanır, savaş çıkarsa bozulur. Casus bir yıl boyunca o devletin hazinesini, ordusunu ve sana karşı gerçek niyetini gösterir.</p>`
     + grp.filter(g => g[1].length).map(([t, list]) => `<h4>${esc(t)} <small>${list.length}</small></h4>${list.map(row).join("")}`).join("");
-  modal("Dış ilişkiler", `<div class="rpx">${html}</div>`, [{ text: "Kapat" }], "", true); $("modal").classList.add("rwm", "wide");
+  modal(_t("Dış ilişkiler"), `<div class="rpx">${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
 }
 function relAct(k, c) {
   const run = () => { const r = diplo(G, k, G.player, c); toast(r.text); sound(r.ok ? "chime" : "hit"); checkNisan(); renderAll(); saveRealm(); relationsModal(); };
-  if (k === "war") return modal(COUNTRIES[c].short + " ile savaş?", "Savaş ilan edersen müttefikleri de sana karşı girebilir." + (allied(G, G.player, c) ? " Müttefikine ihanet şanını lekeler." : "") + (tradeWith(G, G.player, c) ? " Ticaret antlaşman bozulur." : ""), [{ text: "Savaş ilan et", main: true, fn: run }, { text: "Vazgeç", small: true, fn: relationsModal }]);
+  if (k === "war") return modal(COUNTRIES[c].short + _t(" ile savaş?"), _t("Savaş ilan edersen müttefikleri de sana karşı girebilir.") + (allied(G, G.player, c) ? _t(" Müttefikine ihanet şanını lekeler.") : "") + (tradeWith(G, G.player, c) ? _t(" Ticaret antlaşman bozulur.") : ""), [{ text: _t("Savaş ilan et"), main: true, fn: run }, { text: _t("Vazgeç"), small: true, fn: relationsModal }]);
   run();
 }
 
@@ -622,74 +623,74 @@ function showReport(sn, res, again = false) {
   const pl = G.player, k = G.c[pl], C = G.court, now = snapshot();
   const dlt = (a, b, f = v => fmtN(v), good = 1) => { const x = b - a, cls = Math.abs(x) < 0.05 ? "" : (x * good > 0 ? "ok" : "bad"); return `<em class="${cls}">${x > 0.04 ? "+" : x < -0.04 ? "−" : "±"}${f(Math.abs(x))}</em>`; };
   const box = (name, v, d) => `<div class="rp-box"><small>${name}</small><b>${v}</b>${d}</div>`;
-  let h = `<p class="rp-lead">${pl === "osm" ? "Defterdar Efendi defterini açıyor" : "Hazinedarın defterini açıyor"}: "<b>${MONTHS_TR[sn.m]} ${sn.y}</b> ayının hesabı şöyledir."</p><div class="rp-grid">`
-    + box("Hazine", fmtN(now.gold), dlt(sn.gold, now.gold))
-    + (C ? box("Nizam", Math.round(now.nizam), dlt(sn.nizam, now.nizam, v => v.toFixed(1))) : "")
-    + box("Ordu", kfmt(now.army), dlt(sn.army, now.army, v => kfmt(v)))
-    + box("Donanma", now.fleet, dlt(sn.fleet, now.fleet, v => Math.round(v)))
-    + box("Şehir", now.cities, dlt(sn.cities, now.cities, v => Math.round(v)))
-    + box("Şan", Math.round(k.pres), dlt(sn.pres, k.pres, v => v.toFixed(0))) + `</div>`;
+  let h = _t`<p class="rp-lead">${pl === "osm" ? _t("Defterdar Efendi defterini açıyor") : _t("Hazinedarın defterini açıyor")}: "<b>${MONTHS_TR[sn.m]} ${sn.y}</b> ayının hesabı şöyledir."</p><div class="rp-grid">`
+    + box(_t("Hazine"), fmtN(now.gold), dlt(sn.gold, now.gold))
+    + (C ? box(_t("Nizam"), Math.round(now.nizam), dlt(sn.nizam, now.nizam, v => v.toFixed(1))) : "")
+    + box(_t("Ordu"), kfmt(now.army), dlt(sn.army, now.army, v => kfmt(v)))
+    + box(_t("Donanma"), now.fleet, dlt(sn.fleet, now.fleet, v => Math.round(v)))
+    + box(_t("Şehir"), now.cities, dlt(sn.cities, now.cities, v => Math.round(v)))
+    + box(_t("Şan"), Math.round(k.pres), dlt(sn.pres, k.pres, v => v.toFixed(0))) + `</div>`;
   // bu ay olanlar
   const li = [], base0 = incomeBase(G, pl);
-  li.push(["", "Gelir " + now.inc.toFixed(1) + " · gider " + now.up.toFixed(1) + " · net " + (now.inc - now.up >= 0 ? "+" : "−") + Math.abs(now.inc - now.up).toFixed(1) + " bin altın/ay"]);
+  li.push(["", _t("Gelir ") + now.inc.toFixed(1) + _t(" · gider ") + now.up.toFixed(1) + _t(" · net ") + (now.inc - now.up >= 0 ? "+" : "−") + Math.abs(now.inc - now.up).toFixed(1) + _t(" bin altın/ay")]);
   const extra = (now.gold - sn.gold) - (sn.inc - sn.up);
-  if (!again && Math.abs(extra) >= Math.max(5, base0 * 0.5)) li.push(extra < 0 ? ["bad", "Olağan dışı harcama: −" + fmtN(-extra) + " bin altın (divan kararları, olaylar, bahşişler)"] : ["ok", "Olağan dışı gelir: +" + fmtN(extra) + " bin altın (ganimet, tazminat, olaylar)"]);
+  if (!again && Math.abs(extra) >= Math.max(5, base0 * 0.5)) li.push(extra < 0 ? ["bad", _t("Olağan dışı harcama: −") + fmtN(-extra) + _t(" bin altın (divan kararları, olaylar, bahşişler)")] : ["ok", _t("Olağan dışı gelir: +") + fmtN(extra) + _t(" bin altın (ganimet, tazminat, olaylar)")]);
   if (res) {
-    for (const c of res.conquests || []) { if (c.to === pl) li.push(["ok", "Fetih: " + PROV[c.p].name]); else if (c.from === pl) li.push(["bad", "Kayıp: " + PROV[c.p].name]); }
+    for (const c of res.conquests || []) { if (c.to === pl) li.push(["ok", _t("Fetih: ") + PROV[c.p].name]); else if (c.from === pl) li.push(["bad", _t("Kayıp: ") + PROV[c.p].name]); }
     let w = 0, l = 0; for (const b of res.battles || []) { if (b.A.o === pl) (b.win === "A" ? w++ : l++); else if (b.B.o === pl) (b.win === "B" ? w++ : l++); }
-    if (w || l) li.push([w >= l ? "ok" : "bad", "Meydan savaşları: " + w + " zafer, " + l + " yenilgi"]);
+    if (w || l) li.push([w >= l ? "ok" : "bad", _t("Meydan savaşları: ") + w + " zafer, " + l + " yenilgi"]);
   }
-  for (const c of now.wars) if (!sn.wars.includes(c)) li.push(["bad", COUNTRIES[c].short + " ile savaş başladı"]);
-  for (const c of sn.wars) if (!now.wars.includes(c) && G.c[c] && G.c[c].alive) li.push(["ok", COUNTRIES[c].short + " ile barış yapıldı"]);
-  for (const c of now.allies) if (!sn.allies.includes(c)) li.push(["ok", COUNTRIES[c].short + " ile ittifak kuruldu"]);
-  for (const c of sn.allies) if (!now.allies.includes(c)) li.push(["bad", COUNTRIES[c].short + " ittifakı bozuldu"]);
+  for (const c of now.wars) if (!sn.wars.includes(c)) li.push(["bad", COUNTRIES[c].short + _t(" ile savaş başladı")]);
+  for (const c of sn.wars) if (!now.wars.includes(c) && G.c[c] && G.c[c].alive) li.push(["ok", COUNTRIES[c].short + _t(" ile barış yapıldı")]);
+  for (const c of now.allies) if (!sn.allies.includes(c)) li.push(["ok", COUNTRIES[c].short + _t(" ile ittifak kuruldu")]);
+  for (const c of sn.allies) if (!now.allies.includes(c)) li.push(["bad", COUNTRIES[c].short + _t(" ittifakı bozuldu")]);
   const start = sn.lastLog ? G.log.indexOf(sn.lastLog) + 1 : 0;
   const evs = G.log.slice(Math.max(0, start)).filter(e => !/^(Savaş|Barış|Ticaret):/.test(e.t)).slice(-5);
   for (const e of evs) li.push(["", e.t]);
-  h += `<h4>Bu ay</h4><ul class="rp-list">${li.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("")}</ul>` + (li.length <= 1 ? `<p class="rw-tip">Sakin bir ay geçti.</p>` : "");
+  h += _t`<h4>Bu ay</h4><ul class="rp-list">${li.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("")}</ul>` + (li.length <= 1 ? _t`<p class="rw-tip">Sakin bir ay geçti.</p>` : "");
   // halk
   if (C) {
     const sx = SECTORS.filter(s => Math.abs(now.sat[s[0]] - sn.sat[s[0]]) >= 1).map(s => `<li class="${now.sat[s[0]] > sn.sat[s[0]] ? "ok" : "bad"}">${esc(s[1].replace(/ \(.*\)$/, ""))}: ${Math.round(sn.sat[s[0]])} → ${Math.round(now.sat[s[0]])}</li>`);
-    if (Math.abs(now.unrest - sn.unrest) >= 0.01) sx.push(`<li class="${now.unrest > sn.unrest ? "bad" : "ok"}">Huzursuzluk: %${Math.round(sn.unrest * 160)} → %${Math.round(now.unrest * 160)}</li>`);
-    if (sx.length) h += `<h4>Halkın memnuniyeti</h4><ul class="rp-list">${sx.join("")}</ul>`;
+    if (Math.abs(now.unrest - sn.unrest) >= 0.01) sx.push(_t`<li class="${now.unrest > sn.unrest ? "bad" : "ok"}">Huzursuzluk: %${Math.round(sn.unrest * 160)} → %${Math.round(now.unrest * 160)}</li>`);
+    if (sx.length) h += _t`<h4>Halkın memnuniyeti</h4><ul class="rp-list">${sx.join("")}</ul>`;
   }
   // dış ilişkiler
   const rx = Object.keys(now.rel).filter(c => sn.rel[c] != null && Math.abs(now.rel[c] - sn.rel[c]) >= 5).sort((a, b) => Math.abs(now.rel[b] - sn.rel[b]) - Math.abs(now.rel[a] - sn.rel[a])).slice(0, 5)
     .map(c => `<li class="${now.rel[c] > sn.rel[c] ? "ok" : "bad"}">${esc(COUNTRIES[c].short)}: ${relWordOf(sn.rel[c])} → ${relWordOf(now.rel[c])} (${now.rel[c] > sn.rel[c] ? "+" : "−"}${Math.round(Math.abs(now.rel[c] - sn.rel[c]))})</li>`);
   const threats = Object.keys(now.rel).filter(c => intentOf(G, c).k === "threat" && spied(G, c));
-  for (const c of threats) rx.push(`<li class="bad">Casusun uyarıyor: ${esc(COUNTRIES[c].short)} sana saldırmaya hazırlanıyor olabilir.</li>`);
-  if (rx.length) h += `<h4>Dış ilişkiler</h4><ul class="rp-list">${rx.join("")}</ul>`;
+  for (const c of threats) rx.push(_t`<li class="bad">Casusun uyarıyor: ${esc(COUNTRIES[c].short)} sana saldırmaya hazırlanıyor olabilir.</li>`);
+  if (rx.length) h += _t`<h4>Dış ilişkiler</h4><ul class="rp-list">${rx.join("")}</ul>`;
   // divan
   if (C) {
     const px = Object.keys(C.p).filter(id => PASHAS[id] && C.p[id].alive && C.p[id].up && !C.p[id].sultan).map(id => [id, C.p[id].sad, sn.sad[id]])
       .filter(([, s, s0]) => s < 30 || (s0 != null && s0 - s >= 8)).slice(0, 3)
-      .map(([id, s, s0]) => `<li class="bad">${esc(PASHAS[id].short)}: ${s < 30 ? "hoşnutsuz (sadakat " + Math.round(s) + ")" : "gönlü kırıldı (" + Math.round(s0) + " → " + Math.round(s) + ")"}</li>`);
-    if (px.length) h += `<h4>Divan</h4><ul class="rp-list">${px.join("")}</ul>`;
+      .map(([id, s, s0]) => `<li class="bad">${esc(PASHAS[id].short)}: ${s < 30 ? _t("hoşnutsuz (sadakat ") + Math.round(s) + ")" : _t("gönlü kırıldı (") + Math.round(s0) + " → " + Math.round(s) + ")"}</li>`);
+    if (px.length) h += _t`<h4>Divan</h4><ul class="rp-list">${px.join("")}</ul>`;
   }
   // defterdarın tavsiyesi ve bir karar
   const net = income(G, pl) - upkeep(G, pl), base = incomeBase(G, pl), opts = [];
   let advice;
-  const pay = (cost, f, msg) => () => { if (k.gold < cost) { toast("Hazine yetmiyor (" + cost + " bin altın)."); sound("hit"); return; } k.gold -= cost; f(); toast(msg); sound("chime"); renderAll(); saveRealm(); };
-  if (again) advice = "Bu arz geçen ayın kaydıdır.";
+  const pay = (cost, f, msg) => () => { if (k.gold < cost) { toast(_t("Hazine yetmiyor (") + cost + _t(" bin altın).")); sound("hit"); return; } k.gold -= cost; f(); toast(msg); sound("chime"); renderAll(); saveRealm(); };
+  if (again) advice = _t("Bu arz geçen ayın kaydıdır.");
   else if (C && (net < 0 || k.gold < 0)) {
-    advice = `"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Böyle giderse ulufe gecikir; ulufesi geciken yeniçeri kazan kaldırır."`;
-    if (C.pol.saray !== "tasarruf") opts.push({ text: "Saray masrafını kıs", fn: () => { setPolicy(G, "saray", "tasarruf"); toast("Saray mutfağı ve ahırı yarıya indirildi."); sound("click"); renderAll(); saveRealm(); } });
-    opts.push({ text: "Galata sarraflarından borç al", fn: () => { const e = borrow(G); toast(e || "Borç alındı; faizi her ay hazineden düşecek."); sound(e ? "hit" : "coin"); renderAll(); saveRealm(); } });
-    opts.push({ text: "Akçenin ayarını düşür (tağşiş)", fn: () => { const gain = Math.round(base * 2.5); k.gold += gain; C.nizam -= 4; C.rusvet = clamp(C.rusvet + 2, 0, 100); for (const s of SECTORS) C.sat[s[0]] = clamp(C.sat[s[0]] - 5, 0, 100); k.unrest = Math.min(0.6, k.unrest + 0.03); C.flags.tagsis = monthIdx(G); toast("Darphane daha hafif akçe basıyor: +" + gain + " bin altın. Esnaf ve asker bunu unutmayacak."); sound("coin"); renderAll(); saveRealm(); } });
+    advice = _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Böyle giderse ulufe gecikir; ulufesi geciken yeniçeri kazan kaldırır."`;
+    if (C.pol.saray !== "tasarruf") opts.push({ text: _t("Saray masrafını kıs"), fn: () => { setPolicy(G, "saray", "tasarruf"); toast(_t("Saray mutfağı ve ahırı yarıya indirildi.")); sound("click"); renderAll(); saveRealm(); } });
+    opts.push({ text: _t("Galata sarraflarından borç al"), fn: () => { const e = borrow(G); toast(e || _t("Borç alındı; faizi her ay hazineden düşecek.")); sound(e ? "hit" : "coin"); renderAll(); saveRealm(); } });
+    opts.push({ text: _t("Akçenin ayarını düşür (tağşiş)"), fn: () => { const gain = Math.round(base * 2.5); k.gold += gain; C.nizam -= 4; C.rusvet = clamp(C.rusvet + 2, 0, 100); for (const s of SECTORS) C.sat[s[0]] = clamp(C.sat[s[0]] - 5, 0, 100); k.unrest = Math.min(0.6, k.unrest + 0.03); C.flags.tagsis = monthIdx(G); toast(_t("Darphane daha hafif akçe basıyor: +") + gain + _t(" bin altın. Esnaf ve asker bunu unutmayacak.")); sound("coin"); renderAll(); saveRealm(); } });
   } else if (C && (k.unrest > 0.1 || C.nizam < 40)) {
     const af = Math.max(5, Math.round(base * 0.6)), vk = scaledCost(G, 12);
-    advice = `"Hazine ayakta, ama reaya huzursuz. Bir hayır işi ya da vergi affı gönülleri yumuşatır."`;
-    opts.push({ text: "Bir yıllık vergi affı ilan et (" + af + ")", fn: pay(af, () => { k.unrest = Math.max(0, k.unrest - 0.04); for (const s of SECTORS) C.sat[s[0]] = clamp(C.sat[s[0]] + 6, 0, 100); C.nizam += 1; }, "Ferman okundu: yoksul köylerin vergisi bağışlandı. Köy meydanlarında dua ediliyor.") });
-    opts.push({ text: "Vakıf kur: aşevi ve çeşme (" + vk + ")", fn: pay(vk, () => { C.nizam += 2; k.unrest = Math.max(0, k.unrest - 0.02); k.pres += 2; }, "Aşevinin kazanları kaynamaya başladı; çeşmenin kitabesine adın yazıldı.") });
+    advice = _t`"Hazine ayakta, ama reaya huzursuz. Bir hayır işi ya da vergi affı gönülleri yumuşatır."`;
+    opts.push({ text: _t("Bir yıllık vergi affı ilan et (") + af + ")", fn: pay(af, () => { k.unrest = Math.max(0, k.unrest - 0.04); for (const s of SECTORS) C.sat[s[0]] = clamp(C.sat[s[0]] + 6, 0, 100); C.nizam += 1; }, _t("Ferman okundu: yoksul köylerin vergisi bağışlandı. Köy meydanlarında dua ediliyor.")) });
+    opts.push({ text: _t("Vakıf kur: aşevi ve çeşme (") + vk + ")", fn: pay(vk, () => { C.nizam += 2; k.unrest = Math.max(0, k.unrest - 0.02); k.pres += 2; }, _t("Aşevinin kazanları kaynamaya başladı; çeşmenin kitabesine adın yazıldı.")) });
   } else if (C && net > 0 && k.gold > base * 6) {
     const vk = scaledCost(G, 12), bh = scaledCost(G, 10);
-    advice = `"Hazine dolu. Bu bolluğu iyi kullanmak gerek; para durdukça rüşvetçinin iştahı kabarır."`;
-    opts.push({ text: "Vakıf kur: medrese ve aşevi (" + vk + ")", fn: pay(vk, () => { C.nizam += 2; C.rusvet = clamp(C.rusvet - 1.5, 0, 100); k.pres += 3; }, "Yeni medresenin temeli atıldı. Ulema memnun.") });
-    opts.push({ text: "Kapıkuluna bahşiş dağıt (" + bh + ")", fn: pay(bh, () => { C.disiplin = clamp(C.disiplin + 6, 0, 100); for (const id in C.p) if (C.p[id].alive) C.p[id].sad = clamp(C.p[id].sad + 2, 0, 100); }, "Ocakta bahşiş dağıtıldı; kazanlar sevinçle çalındı.") });
-  } else advice = net < 0 ? `"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."` : `"Hesaplar dengede. Bu ay ayrıca bir tedbire gerek görmüyorum."`;
-  h += `<h4>Defterdarın tavsiyesi</h4><p class="rp-adv">${esc(advice)}</p>`;
-  if (opts.length) h += `<p class="rw-tip">İstersen bir tedbir seç; seçmezsen hiçbir şey değişmez.</p>`;
-  modal("Defterdar'ın arzı", `<div class="rpx">${h}</div>`, [...opts, { text: opts.length ? "Bir şey yapma" : "Tamam", main: !opts.length, small: !!opts.length }], "", true);
+    advice = _t`"Hazine dolu. Bu bolluğu iyi kullanmak gerek; para durdukça rüşvetçinin iştahı kabarır."`;
+    opts.push({ text: _t("Vakıf kur: medrese ve aşevi (") + vk + ")", fn: pay(vk, () => { C.nizam += 2; C.rusvet = clamp(C.rusvet - 1.5, 0, 100); k.pres += 3; }, _t("Yeni medresenin temeli atıldı. Ulema memnun.")) });
+    opts.push({ text: _t("Kapıkuluna bahşiş dağıt (") + bh + ")", fn: pay(bh, () => { C.disiplin = clamp(C.disiplin + 6, 0, 100); for (const id in C.p) if (C.p[id].alive) C.p[id].sad = clamp(C.p[id].sad + 2, 0, 100); }, _t("Ocakta bahşiş dağıtıldı; kazanlar sevinçle çalındı.")) });
+  } else advice = net < 0 ? _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."` : _t`"Hesaplar dengede. Bu ay ayrıca bir tedbire gerek görmüyorum."`;
+  h += _t`<h4>Defterdarın tavsiyesi</h4><p class="rp-adv">${esc(advice)}</p>`;
+  if (opts.length) h += _t`<p class="rw-tip">İstersen bir tedbir seç; seçmezsen hiçbir şey değişmez.</p>`;
+  modal(_t("Defterdar'ın arzı"), `<div class="rpx">${h}</div>`, [...opts, { text: opts.length ? _t("Bir şey yapma") : _t("Tamam"), main: !opts.length, small: !!opts.length }], "", true);
   $("modal").classList.add("rwm");
 }
 
@@ -703,9 +704,9 @@ function act(name, arg) {
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
-  if (name === "move") { U.target = { kind: "move", id: +arg }; setHint("Ordunun gideceği şehre dokun."); return; }
-  if (name === "ship") { U.target = { kind: "ship", id: +arg }; setHint("Ordunun çıkarma yapacağı kıyı şehrine dokun."); return; }
-  if (name === "sail") { U.target = { kind: "sail", id: +arg }; setHint("Donanmanın gideceği limana dokun."); return; }
+  if (name === "move") { U.target = { kind: "move", id: +arg }; setHint(_t("Ordunun gideceği şehre dokun.")); return; }
+  if (name === "ship") { U.target = { kind: "ship", id: +arg }; setHint(_t("Ordunun çıkarma yapacağı kıyı şehrine dokun.")); return; }
+  if (name === "sail") { U.target = { kind: "sail", id: +arg }; setHint(_t("Donanmanın gideceği limana dokun.")); return; }
   if (name === "split") { splitArmy(G, +arg); renderSide(); return; }
   if (name === "merge") { mergeHere(G, +arg); renderSide(); return; }
   if (name === "stop") { const a = G.armies.find(x => x.id === +arg); if (a) a.path = []; renderSide(); return; }
@@ -718,7 +719,7 @@ function act(name, arg) {
   if (name === "report") return U.lastReport ? showReport(U.lastReport.sn, U.lastReport.res, true) : null;
   if (["war", "peace", "ally", "gift", "tribute", "trade", "spy"].includes(name)) {
     const go = () => { const r = diplo(G, name, pl, arg); toast(r.text); sound(r.ok ? "chime" : "hit"); renderAll(); saveRealm(); };
-    if (name === "war") return modal(COUNTRIES[arg].short + " ile savaş?", "Savaş ilan edersen müttefikleri de sana karşı girebilir." + (allied(G, pl, arg) ? " Müttefikine ihanet şanını lekeler." : ""), [{ text: "Savaş ilan et", main: true, fn: go }, { text: "Vazgeç", small: true }]);
+    if (name === "war") return modal(COUNTRIES[arg].short + _t(" ile savaş?"), _t("Savaş ilan edersen müttefikleri de sana karşı girebilir.") + (allied(G, pl, arg) ? _t(" Müttefikine ihanet şanını lekeler.") : ""), [{ text: _t("Savaş ilan et"), main: true, fn: go }, { text: _t("Vazgeç"), small: true }]);
     return go();
   }
   if (name === "states") return statesModal();
@@ -733,13 +734,13 @@ function act(name, arg) {
   if (name === "gen") return genModal(+arg);
 }
 function menu() {
-  modal("Cihan", "Oyun her ayın sonunda kendini kaydeder.", [
-    { text: "Haritaya dön", main: true },
-    { text: "Aylık arz: " + (reportOn() ? "Açık" : "Kapalı"), fn: () => { setReportOn(!reportOn()); menu(); } },
-    { text: "Günlük ihsan", fn: () => showIhsan("cihan", true) },
-    { text: "Nişanlar", fn: showNisan },
-    { text: "Ana menüye çık", fn: () => closeRealm() },
-    { text: "Yeni devlet seç", small: true, fn: () => modal("Yeni oyun?", "Şu anki Cihan kaydın silinir.", [{ text: "Evet, yeni devlet seç", main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: "Vazgeç", small: true }]) },
+  modal(_t("Cihan"), _t("Oyun her ayın sonunda kendini kaydeder."), [
+    { text: _t("Haritaya dön"), main: true },
+    { text: _t("Aylık arz: ") + (reportOn() ? _t("Açık") : _t("Kapalı")), fn: () => { setReportOn(!reportOn()); menu(); } },
+    { text: _t("Günlük ihsan"), fn: () => showIhsan("cihan", true) },
+    { text: _t("Nişanlar"), fn: showNisan },
+    { text: _t("Ana menüye çık"), fn: () => closeRealm() },
+    { text: _t("Yeni devlet seç"), small: true, fn: () => modal(_t("Yeni oyun?"), _t("Şu anki Cihan kaydın silinir."), [{ text: _t("Evet, yeni devlet seç"), main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: _t("Vazgeç"), small: true }]) },
   ]);
 }
 function select(s) {
@@ -765,10 +766,10 @@ function clickWorld(sx, sy) {
     const T = U.target;
     let e = null;
     if (T.kind === "move") e = orderMove(G, T.id, p);
-    else if (T.kind === "sail") e = GEO.isPort[p] ? orderSail(G, T.id, p) : "Donanma yalnızca limanlara gidebilir.";
+    else if (T.kind === "sail") e = GEO.isPort[p] ? orderSail(G, T.id, p) : _t("Donanma yalnızca limanlara gidebilir.");
     else if (T.kind === "ship") {
       const a = G.armies.find(x => x.id === T.id), f = a && G.fleets.find(x => x.o === G.player && x.p === a.p && !x.path);
-      e = !f ? "Bu limanda boş donanman yok." : !GEO.isPort[p] ? "Çıkarma için bir kıyı şehri seç." : orderSail(G, f.id, p, [a.id]);
+      e = !f ? _t("Bu limanda boş donanman yok.") : !GEO.isPort[p] ? _t("Çıkarma için bir kıyı şehri seç.") : orderSail(G, f.id, p, [a.id]);
     }
     if (e) { toast(e); sound("hit"); return; }
     sound("bow"); U.target = null; U.preview = null; setHint(""); renderSide();
@@ -809,12 +810,12 @@ export function initRealmUI() {
     const cp = e.target.closest("[data-rwp]"); if (cp) { const [k, id] = cp.dataset.rwp.split(":"); courtAct(k, id); return; }
     const fi = e.target.closest("[data-fin]"); if (fi) {
       const k = fi.dataset.fin;
-      if (k === "inspect") { const r = inspect(G); toast(r.err || "Denetim yapıldı."); sound(r.err ? "hit" : "coin"); }
+      if (k === "inspect") { const r = inspect(G); toast(r.err || _t("Denetim yapıldı.")); sound(r.err ? "hit" : "coin"); }
       else { const e2 = k === "borrow" ? borrow(G) : repay(G); if (e2) { toast(e2); sound("hit"); } else sound("coin"); }
       saveRealm(); renderAll(); financeModal(); return;
     }
     const po = e.target.closest("[data-pol]"); if (po) { const [k, v] = po.dataset.pol.split(":"); setPolicy(G, k, v); sound("click"); saveRealm(); financeModal(); return; }
-    const te = e.target.closest("[data-tech]"); if (te && !te.disabled) { const e2 = upgradeTech(G, te.dataset.tech); if (e2) { toast(e2); sound("hit"); } else { sound("chime"); toast("Yeni teknoloji: " + TECHS.find(t => t.id === te.dataset.tech).name); } saveRealm(); renderAll(); techModal(); return; }
+    const te = e.target.closest("[data-tech]"); if (te && !te.disabled) { const e2 = upgradeTech(G, te.dataset.tech); if (e2) { toast(e2); sound("hit"); } else { sound("chime"); toast(_t("Yeni teknoloji: ") + TECHS.find(t => t.id === te.dataset.tech).name); } saveRealm(); renderAll(); techModal(); return; }
     const dp = e.target.closest("[data-rwd]"); if (dp) { const [k, c] = dp.dataset.rwd.split(":"); relAct(k, c); return; }
     const cg = e.target.closest("[data-rwg]"); if (cg) { const [aid, id] = cg.dataset.rwg.split(":"); assignGen(G, +aid, id); closeModal(); sound("chime"); saveRealm(); renderSide(); return; }
   });

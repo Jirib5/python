@@ -4,6 +4,7 @@
 // ödüllü reklamına bağlanır (ayrıntılar: PREMIUM.md).
 // İlke: ücretsiz oyuncu hikâyenin ve Cihan kipinin tamamını oynar. Premium yalnızca rahatlık
 // ve zaman kazandırır; güç satmaz. Reklam hiçbir zaman zorla gösterilmez, hep oyuncu ister.
+import { _t } from "./i18n.js";
 import { S, R, dayIndex } from "./state.js";
 
 const KEY = "throne-premium";
@@ -31,11 +32,11 @@ export function rewardedAd(placement) {
   const held = R.hold; R.hold = true;
   return new Promise(resolve => {
     const ov = document.createElement("div");
-    ov.id = "adov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Reklam");
-    ov.innerHTML = `<div class="ad-box"><small>Reklam · örnek alan</small><b>Burada kısa bir video reklam oynar.</b>`
-      + `<p>Mağaza sürümünde bu alana gerçek, ödüllü bir reklam gelir. Reklamı sonuna kadar izlersen ödülünü alırsın; kapatırsan hiçbir şey kaybetmezsin.</p>`
+    ov.id = "adov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", _t("Reklam"));
+    ov.innerHTML = _t`<div class="ad-box"><small>Reklam · örnek alan</small><b>Burada kısa bir video reklam oynar.</b>`
+      + _t`<p>Mağaza sürümünde bu alana gerçek, ödüllü bir reklam gelir. Reklamı sonuna kadar izlersen ödülünü alırsın; kapatırsan hiçbir şey kaybetmezsin.</p>`
       + `<div class="ad-count" aria-live="polite">5</div>`
-      + `<div class="ad-acts"><button type="button" class="b s" data-ad="close">Vazgeç</button><button type="button" class="b main" data-ad="take" disabled>Ödülü al</button></div></div>`;
+      + _t`<div class="ad-acts"><button type="button" class="b s" data-ad="close">Vazgeç</button><button type="button" class="b main" data-ad="take" disabled>Ödülü al</button></div></div>`;
     document.body.appendChild(ov);
     let n = 5;
     const cnt = ov.querySelector(".ad-count"), take = ov.querySelector("[data-ad=take]");

@@ -1,19 +1,20 @@
 // Oyuncunun seçtiği dil: mektup animasyonundaki yazı bu dilde ve alfabede yazılır.
 // Arayüz şimdilik Türkçe; diller burada büyüdükçe çeviriler eklenecek.
+import { _t } from "./i18n.js";
 import { settings } from "./audio.js";
 
 // [kod, kendi adıyla, Türkçe adı, yön]
 export const LANGS = [
-  ["tr", "Türkçe", "Türkçe", "ltr"], ["ota", "Osmanlıca · عثمانلیجه", "Osmanlı Türkçesi", "rtl"],
-  ["en", "English", "İngilizce", "ltr"], ["de", "Deutsch", "Almanca", "ltr"], ["fr", "Français", "Fransızca", "ltr"],
-  ["es", "Español", "İspanyolca", "ltr"], ["it", "Italiano", "İtalyanca", "ltr"], ["pt", "Português", "Portekizce", "ltr"],
-  ["ru", "Русский", "Rusça", "ltr"], ["uk", "Українська", "Ukraynaca", "ltr"], ["pl", "Polski", "Lehçe", "ltr"],
-  ["nl", "Nederlands", "Felemenkçe", "ltr"], ["ro", "Română", "Rumence", "ltr"], ["hu", "Magyar", "Macarca", "ltr"],
-  ["el", "Ελληνικά", "Yunanca", "ltr"], ["bs", "Bosanski", "Boşnakça", "ltr"], ["sq", "Shqip", "Arnavutça", "ltr"],
-  ["sv", "Svenska", "İsveççe", "ltr"], ["az", "Azərbaycanca", "Azerbaycan Türkçesi", "ltr"], ["uz", "Oʻzbekcha", "Özbekçe", "ltr"],
-  ["kk", "Қазақша", "Kazakça", "ltr"], ["ar", "العربية", "Arapça", "rtl"],
-  ["fa", "فارسی", "Farsça", "rtl"], ["ur", "اردو", "Urduca", "rtl"], ["hi", "हिन्दी", "Hintçe", "ltr"],
-  ["id", "Bahasa Indonesia", "Endonezce", "ltr"], ["ja", "日本語", "Japonca", "ltr"], ["zh", "中文", "Çince", "ltr"], ["ko", "한국어", "Korece", "ltr"],
+  ["tr", _t("Türkçe"), _t("Türkçe"), "ltr"], ["ota", _t("Osmanlıca · عثمانلیجه"), _t("Osmanlı Türkçesi"), "rtl"],
+  ["en", _t("English"), _t("İngilizce"), "ltr"], ["de", _t("Deutsch"), _t("Almanca"), "ltr"], ["fr", _t("Français"), _t("Fransızca"), "ltr"],
+  ["es", "Español", _t("İspanyolca"), "ltr"], ["it", _t("Italiano"), _t("İtalyanca"), "ltr"], ["pt", "Português", _t("Portekizce"), "ltr"],
+  ["ru", "Русский", _t("Rusça"), "ltr"], ["uk", "Українська", _t("Ukraynaca"), "ltr"], ["pl", _t("Polski"), _t("Lehçe"), "ltr"],
+  ["nl", _t("Nederlands"), _t("Felemenkçe"), "ltr"], ["ro", _t("Română"), _t("Rumence"), "ltr"], ["hu", _t("Magyar"), _t("Macarca"), "ltr"],
+  ["el", "Ελληνικά", _t("Yunanca"), "ltr"], ["bs", _t("Bosanski"), _t("Boşnakça"), "ltr"], ["sq", _t("Shqip"), _t("Arnavutça"), "ltr"],
+  ["sv", _t("Svenska"), _t("İsveççe"), "ltr"], ["az", "Azərbaycanca", _t("Azerbaycan Türkçesi"), "ltr"], ["uz", "Oʻzbekcha", _t("Özbekçe"), "ltr"],
+  ["kk", "Қазақша", _t("Kazakça"), "ltr"], ["ar", "العربية", _t("Arapça"), "rtl"],
+  ["fa", "فارسی", _t("Farsça"), "rtl"], ["ur", "اردو", _t("Urduca"), "rtl"], ["hi", "हिन्दी", _t("Hintçe"), "ltr"],
+  ["id", _t("Bahasa Indonesia"), _t("Endonezce"), "ltr"], ["ja", "日本語", _t("Japonca"), "ltr"], ["zh", "中文", _t("Çince"), "ltr"], ["ko", "한국어", _t("Korece"), "ltr"],
 ];
 
 // Mektup: başlık ve altı satır (ağabeye yazılan aynı mektup, her dilde)
@@ -57,10 +58,10 @@ export function letterScript(c = lang()) {
   const cjk = ["ja", "zh", "ko"].includes(c);
   return {
     head: t[0], lines: t.slice(1), rtl,
-    font: arabic ? 'Amiri, "Noto Naskh Arabic", "Scheherazade New", "Times New Roman", serif'
-      : cjk ? '"Noto Serif CJK JP", "Noto Serif SC", "Songti SC", "MS Mincho", serif'
-      : c === "hi" ? '"Noto Serif Devanagari", "Mangal", serif'
-      : '"Cormorant Garamond", Spectral, Georgia, serif',
+    font: arabic ? _t('Amiri, "Noto Naskh Arabic", "Scheherazade New", "Times New Roman", serif')
+      : cjk ? _t('"Noto Serif CJK JP", "Noto Serif SC", "Songti SC", "MS Mincho", serif')
+      : c === "hi" ? _t('"Noto Serif Devanagari", "Mangal", serif')
+      : _t('"Cormorant Garamond", Spectral, Georgia, serif'),
     italic: !arabic && !cjk && c !== "hi",
   };
 }

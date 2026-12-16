@@ -1,5 +1,6 @@
 // Akan hayat: mekânlarda arka planda hep bir şeyler olur. İnsanlar yürür, konuşur, çalışır;
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
+import { _t } from "./i18n.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -61,7 +62,7 @@ export function person(ctx, x, y, s, o = {}) {
 export function bubble(ctx, x, y, text, a, fs) {
   if (a <= 0 || !text) return;
   ctx.save(); ctx.globalAlpha = a;
-  ctx.font = `italic 500 ${fs}px Spectral, Georgia, serif`;
+  ctx.font = _t`italic 500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const W = ctx.canvas.clientWidth || 9999;
   const bx = Math.max(4, Math.min(W - pw - 4, x - pw / 2)), by = y - ph - fs * 0.5;
@@ -97,20 +98,20 @@ export function shadeHex(hex, k) {
 export const flicker = (t, i = 0) => 0.8 + 0.2 * Math.sin(t * 7 + i) * Math.sin(t * 3.3 + i * 2);
 
 export const GARDEN_TALK = [
-  ["Güller bu yıl geç açtı.", "Yusuf Usta'nın eli değdi mi açar."],
-  ["Valide hanım bahçeye inecek mi?", "İkindiden sonra, dediler."],
-  ["Ulak geldi diyorlar…", "Sus, duyan olur!"],
-  ["Havuzun suyu ne serin.", "Dağdan gelir, kardeşim."],
-  ["Şehzademiz büyümüş maşallah.", "Babasına çekmiş."],
+  [_t("Güller bu yıl geç açtı."), _t("Yusuf Usta'nın eli değdi mi açar.")],
+  [_t("Valide hanım bahçeye inecek mi?"), _t("İkindiden sonra, dediler.")],
+  [_t("Ulak geldi diyorlar…"), _t("Sus, duyan olur!")],
+  [_t("Havuzun suyu ne serin."), _t("Dağdan gelir, kardeşim.")],
+  [_t("Şehzademiz büyümüş maşallah."), _t("Babasına çekmiş.")],
 ];
 export const YARD_TALK = [
-  ["Nöbet kaçta değişiyor?", "Akşam ezanından sonra."],
-  ["Kılıcını bilemişsin.", "Ferhad Ağa görse beğenir mi?"],
-  ["Bali yine yayını kırmış!", "Hep fazla geriyor o."],
+  [_t("Nöbet kaçta değişiyor?"), _t("Akşam ezanından sonra.")],
+  [_t("Kılıcını bilemişsin."), _t("Ferhad Ağa görse beğenir mi?")],
+  [_t("Bali yine yayını kırmış!"), _t("Hep fazla geriyor o.")],
 ];
 export const GATE_TALK = [
-  ["Hacı Ömer'in sandıkları geldi.", "Bursa ipeği var mı?"],
-  ["Arzuhalim kabul olur mu?", "Kâtip efendiye götür."],
-  ["Kervan Bursa'dan geliyor.", "Yollar kurumuş, iyi."],
+  [_t("Hacı Ömer'in sandıkları geldi."), _t("Bursa ipeği var mı?")],
+  [_t("Arzuhalim kabul olur mu?"), _t("Kâtip efendiye götür.")],
+  [_t("Kervan Bursa'dan geliyor."), _t("Yollar kurumuş, iyi.")],
 ];
 

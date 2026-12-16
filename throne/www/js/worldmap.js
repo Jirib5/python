@@ -1,4 +1,5 @@
 // Cihan haritası: portolan üslubunda düz, sıcak renkli dünya; ordular, donanmalar, kuşatmalar ve hareket animasyonları.
+import { _t } from "./i18n.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, RIVERS, MTN, FORESTS, DESERT } from "./world.js";
 import { GEO, tracePoly, pxy, atWar, nodeXY, fmtN } from "./realm.js";
 
@@ -136,8 +137,8 @@ function buildTerr(G, hi) {
   c.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i]); c.stroke();
   // deniz adları
   c.fillStyle = "rgba(40,70,70,.5)"; c.textAlign = "center"; c.font = "italic 22px Georgia, serif";
-  for (const [t, lo, la, s] of [["Akdeniz", 17.5, 35.2, 26], ["Karadeniz", 34, 43.3, 22], ["Bahr-i Muhit", -12, 41, 20], ["Hazar Denizi", 51, 42.2, 16], ["Kızıldeniz", 38, 21.5, 15], ["Basra Körfezi", 51.5, 27.4, 14], ["Baltık", 19, 57.3, 16], ["Adalar Denizi", 25.2, 38.8, 13], ["Bahr-i Umman", 60, 16, 18], ["Kuzey Denizi", 3.5, 55.6, 15]]) {
-    const [x, y] = P(lo, la); c.font = "italic " + s + "px Georgia, serif"; c.fillText(t, x, y);
+  for (const [t, lo, la, s] of [[_t("Akdeniz"), 17.5, 35.2, 26], [_t("Karadeniz"), 34, 43.3, 22], [_t("Bahr-i Muhit"), -12, 41, 20], [_t("Hazar Denizi"), 51, 42.2, 16], [_t("Kızıldeniz"), 38, 21.5, 15], [_t("Basra Körfezi"), 51.5, 27.4, 14], [_t("Baltık"), 19, 57.3, 16], [_t("Adalar Denizi"), 25.2, 38.8, 13], [_t("Bahr-i Umman"), 60, 16, 18], [_t("Kuzey Denizi"), 3.5, 55.6, 15]]) {
+    const [x, y] = P(lo, la); c.font = "italic " + s + _t("px Georgia, serif"); c.fillText(t, x, y);
   }
   // pusula gülü
   rose(c, ...P(-9.5, 31.5), 46); rose(c, ...P(57, 17.5), 36);
@@ -260,7 +261,7 @@ function fortIcon(ctx, x, y, s, col, cap) {
 }
 function star(ctx, x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
 function badge(ctx, x, y, text, col, fs, sel) {
-  ctx.font = "700 " + fs + "px Georgia, serif";
+  ctx.font = "700 " + fs + _t("px Georgia, serif");
   const w = ctx.measureText(text).width + fs * 0.7, h = fs * 1.3;
   ctx.fillStyle = sel ? "#f4e0a8" : "rgba(30,14,10,.82)";
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill();
@@ -295,7 +296,7 @@ export function drawWorld(ctx, w, h, G, st) {
     const k = COUNTRIES[L.c];
     ctx.save(); ctx.textAlign = "center";
     const fs = L.s * (z < 0.6 ? 1.15 : 1);
-    ctx.font = "600 " + fs + "px Georgia, serif";
+    ctx.font = "600 " + fs + _t("px Georgia, serif");
     ctx.fillStyle = "rgba(255,248,230,.55)"; ctx.strokeStyle = "rgba(255,248,230,.55)"; ctx.lineWidth = 4;
     const txt = k.short.toLocaleUpperCase("tr").split("").join(" ");
     ctx.strokeText(txt, L.x, L.y); ctx.fillStyle = dark(k.col, 0.45); ctx.fillText(txt, L.x, L.y);
@@ -312,7 +313,7 @@ export function drawWorld(ctx, w, h, G, st) {
     const bl = G.court && G.court.bld[p] && o === G.player ? Object.keys(G.court.bld[p]) : null;
     if (bl && z > 0.7) bl.slice(0, 5).forEach((id, i) => bldIcon(ctx, pr.x - (bl.length - 1) * 5.5 * S + i * 11 * S, pr.y - 15 * S, 4.6 * S, id));
     if (showNames || isCap || (st.sel && st.sel.p === p)) {
-      ctx.font = (isCap ? "700 " : "") + (isCap ? 12 : 10.5) * S + "px Georgia, serif"; ctx.textAlign = "center";
+      ctx.font = (isCap ? "700 " : "") + (isCap ? 12 : 10.5) * S + _t("px Georgia, serif"); ctx.textAlign = "center";
       ctx.lineWidth = 3 * S; ctx.strokeStyle = "rgba(250,240,215,.85)"; ctx.strokeText(pr.name, pr.x, pr.y + 15 * S);
       ctx.fillStyle = "#2a1a10"; ctx.fillText(pr.name, pr.x, pr.y + 15 * S);
     }

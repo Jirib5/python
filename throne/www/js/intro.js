@@ -1,5 +1,6 @@
 // Yeni oyun akışı: dil seçimi (arama çubuklu) → devlet ve dönem seçimi → kararmış ekranda kayan giriş yazısı.
 // Ayrıca 5. gün gelen karanlık ölüm duyurusu.
+import { _t } from "./i18n.js";
 import { LANGS, lang, setLang } from "./lang.js";
 import { sound } from "./audio.js";
 
@@ -7,15 +8,15 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 // Her devletin kendi çöküş dönemi. Şimdilik yalnızca Osmanlı oynanır; ötekiler sırada.
 export const ERAS = [
-  { id: "osm", name: "Osmanlı Devleti", era: "1566 · Kanunî'nin son seferi", col: "#7a1f2b", open: true,
-    pitch: "Üç kıtaya yayılmış bir cihan devleti zirvede. Ama hazine boşalıyor, ocak huzursuz, taht kavgası kapıda. Çöküşü durdurabilir misin?" },
-  { id: "biz", name: "Bizans", era: "1449 · Konstantinopolis'in son günleri", col: "#5a2a6e", pitch: "Surların ardında bin yıllık bir imparatorluğun son kıvılcımı." },
-  { id: "rom", name: "Batı Roma", era: "455 · Vandallar kapıda", col: "#8a1a1a", pitch: "Roma'yı yağmadan kurtar, lejyonları yeniden topla." },
-  { id: "mis", name: "Mısır (Ptolemaioslar)", era: "MÖ 51 · Kleopatra'nın tahtı", col: "#b8892e", pitch: "Nil'in son firavunları ile Roma'nın gölgesi arasında." },
-  { id: "fra", name: "Fransa", era: "1774 · Devrimden önce", col: "#24406e", pitch: "Versay şatafatta, halk açlıkta. Devrimi önleyebilir misin?" },
-  { id: "abb", name: "Abbâsî Halifeliği", era: "1242 · Moğol fırtınası", col: "#1f4a3a", pitch: "Bağdat ilimle parlıyor; doğudan bir kasırga geliyor." },
-  { id: "isp", name: "İspanya", era: "1665 · Son Habsburg", col: "#b0222e", pitch: "Gümüş filoları geliyor ama hazine iflasta, tahtın varisi hasta." },
-  { id: "saf", name: "Safevî Devleti", era: "1694 · İsfahan'ın son baharı", col: "#2a6ab8", pitch: "Yarı dünya İsfahan; ama ordular paslı, Afgan sınırı kaynıyor." },
+  { id: "osm", name: _t("Osmanlı Devleti"), era: _t("1566 · Kanunî'nin son seferi"), col: "#7a1f2b", open: true,
+    pitch: _t("Üç kıtaya yayılmış bir cihan devleti zirvede. Ama hazine boşalıyor, ocak huzursuz, taht kavgası kapıda. Çöküşü durdurabilir misin?") },
+  { id: "biz", name: _t("Bizans"), era: _t("1449 · Konstantinopolis'in son günleri"), col: "#5a2a6e", pitch: _t("Surların ardında bin yıllık bir imparatorluğun son kıvılcımı.") },
+  { id: "rom", name: _t("Batı Roma"), era: _t("455 · Vandallar kapıda"), col: "#8a1a1a", pitch: _t("Roma'yı yağmadan kurtar, lejyonları yeniden topla.") },
+  { id: "mis", name: _t("Mısır (Ptolemaioslar)"), era: _t("MÖ 51 · Kleopatra'nın tahtı"), col: "#b8892e", pitch: _t("Nil'in son firavunları ile Roma'nın gölgesi arasında.") },
+  { id: "fra", name: _t("Fransa"), era: _t("1774 · Devrimden önce"), col: "#24406e", pitch: _t("Versay şatafatta, halk açlıkta. Devrimi önleyebilir misin?") },
+  { id: "abb", name: _t("Abbâsî Halifeliği"), era: _t("1242 · Moğol fırtınası"), col: "#1f4a3a", pitch: _t("Bağdat ilimle parlıyor; doğudan bir kasırga geliyor.") },
+  { id: "isp", name: _t("İspanya"), era: _t("1665 · Son Habsburg"), col: "#b0222e", pitch: _t("Gümüş filoları geliyor ama hazine iflasta, tahtın varisi hasta.") },
+  { id: "saf", name: _t("Safevî Devleti"), era: _t("1694 · İsfahan'ın son baharı"), col: "#2a6ab8", pitch: _t("Yarı dünya İsfahan; ama ordular paslı, Afgan sınırı kaynıyor.") },
 ];
 
 function overlay() {
@@ -41,10 +42,10 @@ function langStep(next, back) {
   const list = () => {
     const L = items();
     ov.querySelector("#ng-list").innerHTML = L.length ? L.map(([c, n, t]) =>
-      `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" ? "Tam destek" : "Mektuplar bu dilde"}</em></button>`).join("")
-      : `<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
+      `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`).join("")
+      : _t`<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
   };
-  ov.innerHTML = `<div class="ng-box"><p class="ng-kick">Yeni oyun · 1 / 3</p><h1>Dilini seç</h1>
+  ov.innerHTML = _t`<div class="ng-box"><p class="ng-kick">Yeni oyun · 1 / 3</p><h1>Dilini seç</h1>
     <p class="ng-sub">Oyunun anlatımı şimdilik Türkçe. Seçtiğin dil ve alfabe, kalemin kâğıda yazdığı mektuplarda kullanılır; çeviriler geldikçe arayüze de yayılacak.</p>
     <label class="ng-search"><span aria-hidden="true">⌕</span><input id="ng-q" type="search" placeholder="Dil ara… (ör. English, Deutsch, العربية)" autocomplete="off" aria-label="Dil ara"></label>
     <div id="ng-list" class="ng-list" role="listbox"></div>
@@ -59,11 +60,11 @@ function langStep(next, back) {
 
 function eraStep(next, back) {
   const ov = overlay(); ov.className = "ng-era";
-  ov.innerHTML = `<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 3</p><h1>Hangi devleti kurtaracaksın?</h1>
+  ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 3</p><h1>Hangi devleti kurtaracaksın?</h1>
     <p class="ng-sub">Her devlet, kendi çöküş döneminde başlar. Tarih bildiğin gibi akar; ta ki senin kararların onu değiştirene dek.</p>
     <div class="ng-eras">${ERAS.map(e => `<button type="button" class="ng-era-c${e.open ? "" : " lock"}" data-era="${e.id}" ${e.open ? "" : 'aria-disabled="true"'} style="--ec:${e.col}">
       <span class="ng-flag" aria-hidden="true"></span><b>${esc(e.name)}</b><span class="ng-when">${esc(e.era)}</span><span class="ng-pitch">${esc(e.pitch)}</span>
-      <em>${e.open ? "Oyna" : "🔒 Yakında"}</em></button>`).join("")}</div>
+      <em>${e.open ? _t("Oyna") : _t("🔒 Yakında")}</em></button>`).join("")}</div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button></div></div>`;
   ov.querySelector(".ng-eras").addEventListener("click", e => {
     const b = e.target.closest("[data-era]"); if (!b) return;
@@ -75,23 +76,23 @@ function eraStep(next, back) {
 }
 
 const CRAWL = [
-  ["big", "1566 güzü."],
-  ["", "Osmanlı Devleti, üç kıtaya yayılmış gücünün doruğunda."],
-  ["", "Ama zirve, inişin başladığı yerdir."],
-  ["", "Hazine her yıl biraz daha boşalıyor. Yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor."],
-  ["", "Kanunî Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde."],
+  ["big", _t("1566 güzü.")],
+  ["", _t("Osmanlı Devleti, üç kıtaya yayılmış gücünün doruğunda.")],
+  ["", _t("Ama zirve, inişin başladığı yerdir.")],
+  ["", _t("Hazine her yıl biraz daha boşalıyor. Yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
+  ["", _t("Kanunî Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
   ["gap", ""],
-  ["", "Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun."],
-  ["gold", "Önündeki beş gün, sarayı ve kendini tanıman için."],
-  ["", "Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç çal. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz."],
-  ["", "Her şeyi dene. Hata yapmaktan korkma."],
+  ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
+  ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],
+  ["", _t("Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç çal. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz.")],
+  ["", _t("Her şeyi dene. Hata yapmaktan korkma.")],
   ["gap", ""],
-  ["red", "Çünkü beşinci gün her şey değişecek."],
-  ["", "Ve bir gün, çökmekte olan bu devleti ayakta tutup tutamayacağın, senin kararlarına kalacak."],
+  ["red", _t("Çünkü beşinci gün her şey değişecek.")],
+  ["", _t("Ve bir gün, çökmekte olan bu devleti ayakta tutup tutamayacağın, senin kararlarına kalacak.")],
 ];
 function crawl(done) {
   const ov = overlay(); ov.className = "ng-crawl";
-  ov.innerHTML = `<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div></div>
+  ov.innerHTML = _t`<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div></div>
     <button type="button" class="b s ng-skip" id="ng-skip">Geç ▸</button>`;
   const txt = ov.querySelector(".ng-txt"), dur = 34;
   txt.style.animationDuration = dur + "s";
@@ -110,7 +111,7 @@ export function darkAnnounce({ kicker, title, lines, button }, done) {
   ov.innerHTML = `<div class="ng-ash" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${6 + (i % 7)}s;--w:${(i * 13) % 9}s"></i>`).join("")}</div>
     <div class="ng-dbox"><p class="ng-dk">${esc(kicker || "")}</p><h1>${esc(title)}</h1><div class="ng-rule"></div>
     ${lines.map((l, i) => `<p class="ng-dl" style="animation-delay:${1.6 + i * 1.5}s">${esc(l)}</p>`).join("")}
-    <button type="button" class="b main ng-dgo" style="animation-delay:${1.8 + lines.length * 1.5}s">${esc(button || "Devam")}</button></div>`;
+    <button type="button" class="b main ng-dgo" style="animation-delay:${1.8 + lines.length * 1.5}s">${esc(button || _t("Devam"))}</button></div>`;
   sound("toll");
   const go = ov.querySelector(".ng-dgo");
   go.addEventListener("click", () => { sound("click"); ov.classList.add("out"); setTimeout(() => { close(); done && done(); }, 600); });

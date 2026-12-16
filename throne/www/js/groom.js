@@ -5,6 +5,7 @@
 //  4. Toynak: parlayan toynağa basılı tut, içindeki taşı çıkar.
 // Gönül çubuğu atın keyfini gösterir. Klavyeyle oynayan Enter ile adımı geçer, Esc ile bitirir.
 // Sonuç: { quality 0–1, annoy, done: adımlar, skipped }.
+import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawFlat } from "./flat.js";
@@ -23,14 +24,14 @@ const nodAt = (t, extra) => Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.8
 const rot = ([x, y], a) => [PIVOT[0] + x * Math.cos(a) - y * Math.sin(a), PIVOT[1] + x * Math.sin(a) + y * Math.cos(a)];
 
 const STEPS = [
-  { id: "kasagi", name: "Kaşağı", tip: "Çamurlu yerleri ovala: lekenin üstünde ileri geri sürükle." },
-  { id: "firca", name: "Fırça", tip: "Kılın yönünde, kuyruğa doğru (sola) fırçala. Tersine fırçalama!" },
-  { id: "yele", name: "Yele", tip: "Düğümleri yukarıdan aşağı tara." },
-  { id: "toynak", name: "Toynak", tip: "Parlayan toynağa basılı tut, taşı çıkar." },
+  { id: "kasagi", name: _t("Kaşağı"), tip: _t("Çamurlu yerleri ovala: lekenin üstünde ileri geri sürükle.") },
+  { id: "firca", name: _t("Fırça"), tip: _t("Kılın yönünde, kuyruğa doğru (sola) fırçala. Tersine fırçalama!") },
+  { id: "yele", name: _t("Yele"), tip: _t("Düğümleri yukarıdan aşağı tara.") },
+  { id: "toynak", name: _t("Toynak"), tip: _t("Parlayan toynağa basılı tut, taşı çıkar.") },
 ];
 
 export function groomHorse(cv, o = {}) {
-  const { m = 600, horse = {}, name = "At", bond = 30, onEvent = () => {} } = o;
+  const { m = 600, horse = {}, name = _t("At"), bond = 30, onEvent = () => {} } = o;
   // çamur: gövdede 6, bacaklarda 2 leke
   const spots = [];
   for (let i = 0; i < 6; i++) {
@@ -102,15 +103,15 @@ export function groomHorse(cv, o = {}) {
         if (st.shine >= 1) nextStep(false);
       } else if (dx > 2 && Math.abs(dx) > Math.abs(dy)) {
         st.annoyAcc += dx;
-        if (st.annoyAcc > 300) { st.annoyAcc = 0; annoyed("Kılın tersine fırçaladın! " + name + " huysuzca kişniyor."); }
+        if (st.annoyAcc > 300) { st.annoyAcc = 0; annoyed(_t("Kılın tersine fırçaladın! ") + name + _t(" huysuzca kişniyor.")); }
       }
     } else if (s === "yele") {
       for (const k of knots) {
         if (k.hp <= 0) continue;
         const [kx, ky] = knotPos(k);
         if (Math.hypot(x1 - kx, y1 - ky) > 34) continue;
-        if (dy > 1) { k.hp -= dy / 110; st.idle = 0; if (k.hp <= 0) { gonul(4); onEvent("clean"); say("Bir düğüm çözüldü.", "#BFE3A0"); } }
-        else if (dy < -2) { st.annoyAcc += -dy; if (st.annoyAcc > 110) { st.annoyAcc = 0; annoyed("Yeleyi yukarı çektin; canı yandı!"); } }
+        if (dy > 1) { k.hp -= dy / 110; st.idle = 0; if (k.hp <= 0) { gonul(4); onEvent("clean"); say(_t("Bir düğüm çözüldü."), "#BFE3A0"); } }
+        else if (dy < -2) { st.annoyAcc += -dy; if (st.annoyAcc > 110) { st.annoyAcc = 0; annoyed(_t("Yeleyi yukarı çektin; canı yandı!")); } }
       }
       if (knots.every(k => k.hp <= 0)) nextStep(false);
     }
@@ -119,7 +120,7 @@ export function groomHorse(cv, o = {}) {
     if (cur() !== "toynak") return;
     const h = hooves[order[st.hoofIdx]];
     const near = hooves.find(q => Math.hypot(x - q.x, y - (q.y - 20)) < 46);
-    if (near && near !== h && !near.done) say("Önce parlayan toynak.", "#CDB894");
+    if (near && near !== h && !near.done) say(_t("Önce parlayan toynak."), "#CDB894");
   }
 
   return new Promise(resolve => {
@@ -145,13 +146,13 @@ export function groomHorse(cv, o = {}) {
         if (h.hold >= 0.8) {
           h.done = true; gonul(3); onEvent("hoof");
           for (let i = 0; i < 5; i++) st.dust.push({ x: h.x, y: h.y - 10, vx: (Math.random() - 0.5) * 120, vy: -90 - Math.random() * 60, life: 0.8, col: i ? "#6a5a48" : "#9a9a92" });
-          say(["Toynaktan bir çakıl fırladı.", "Toynak tertemiz.", "Nalın arası temizlendi.", "Son toynak da tamam."][st.hoofIdx], "#BFE3A0");
+          say([_t("Toynaktan bir çakıl fırladı."), _t("Toynak tertemiz."), _t("Nalın arası temizlendi."), _t("Son toynak da tamam.")][st.hoofIdx], "#BFE3A0");
           st.hoofIdx++;
           if (st.hoofIdx >= 4) nextStep(false);
         }
       }
       // takılan oyuncuya ipucu
-      if (st.idle > 9) { st.idle = 0; say("İpucu: " + STEPS[st.step].tip, "#CDB894"); }
+      if (st.idle > 9) { st.idle = 0; say(_t("İpucu: ") + STEPS[st.step].tip, "#CDB894"); }
     }
 
     function draw(ctx, w, h) {
@@ -236,21 +237,21 @@ export function groomHorse(cv, o = {}) {
       const fs = Math.max(12, Math.min(17, w * 0.032));
       ctx.save();
       ctx.fillStyle = "rgba(20,12,8,.62)"; ctx.fillRect(0, 0, w, fs * 3.4);
-      ctx.font = `600 ${Math.round(fs)}px Spectral, Georgia, serif`; ctx.fillStyle = "#E8C27A"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.font = _t`600 ${Math.round(fs)}px Spectral, Georgia, serif`; ctx.fillStyle = "#E8C27A"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       const s = STEPS[Math.min(st.step, 3)];
-      ctx.fillText(st.finished ? "Tımar bitti" : (st.step + 1) + "/4 · " + s.name, 12, fs * 1.05);
+      ctx.fillText(st.finished ? _t("Tımar bitti") : (st.step + 1) + "/4 · " + s.name, 12, fs * 1.05);
       // adım ilerlemesi
       const pw = Math.min(w * 0.34, 220), px = 12, py = fs * 2.1;
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(px, py, pw, fs * 0.5);
       ctx.fillStyle = "#BFE3A0"; ctx.fillRect(px, py, pw * (st.finished ? 1 : clamp(progress(), 0, 1)), fs * 0.5);
       // gönül
-      ctx.textAlign = "right"; ctx.fillStyle = "#F4E7CC"; ctx.font = `500 ${Math.round(fs * 0.85)}px Spectral, Georgia, serif`;
-      ctx.fillText(name + "'ın gönlü", w - 12, fs * 1.05);
+      ctx.textAlign = "right"; ctx.fillStyle = "#F4E7CC"; ctx.font = _t`500 ${Math.round(fs * 0.85)}px Spectral, Georgia, serif`;
+      ctx.fillText(name + _t("'ın gönlü"), w - 12, fs * 1.05);
       const gw = Math.min(w * 0.3, 180);
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(w - 12 - gw, py, gw, fs * 0.5);
       ctx.fillStyle = st.gonul >= 60 ? "#E8C27A" : st.gonul >= 35 ? "#CDB894" : "#D9695A"; ctx.fillRect(w - 12 - gw, py, gw * st.gonul / 100, fs * 0.5);
       // mesajlar
-      ctx.textAlign = "center"; ctx.font = `italic ${Math.round(fs)}px Spectral, Georgia, serif`;
+      ctx.textAlign = "center"; ctx.font = _t`italic ${Math.round(fs)}px Spectral, Georgia, serif`;
       st.msgs.filter(q => st.t - q.at < 4).forEach((q, i, arr) => {
         const a = clamp(4 - (st.t - q.at), 0, 1), y = fs * 4.6 + (arr.length - 1 - i) * fs * 1.5;
         ctx.globalAlpha = a; ctx.fillStyle = "rgba(20,12,8,.55)"; const tw = ctx.measureText(q.text).width;
@@ -261,14 +262,14 @@ export function groomHorse(cv, o = {}) {
         const b = skipBox();
         ctx.fillStyle = "rgba(20,12,8,.7)"; ctx.strokeStyle = "rgba(232,194,122,.6)"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, 8) : ctx.rect(b.x, b.y, b.w, b.h); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#E8C27A"; ctx.font = `500 ${Math.round(b.fs)}px Spectral, Georgia, serif`; ctx.fillText("Adımı geç ›", b.x + b.w / 2, b.y + b.h / 2);
+        ctx.fillStyle = "#E8C27A"; ctx.font = _t`500 ${Math.round(b.fs)}px Spectral, Georgia, serif`; ctx.fillText(_t("Adımı geç ›"), b.x + b.w / 2, b.y + b.h / 2);
       } else {
         const q = st.result.quality, stars = q >= 0.9 ? 4 : q >= 0.7 ? 3 : q >= 0.45 ? 2 : 1;
         ctx.fillStyle = "rgba(20,12,8,.6)"; ctx.fillRect(0, h / 2 - fs * 2.4, w, fs * 4.4);
-        ctx.font = `600 ${Math.round(fs * 1.7)}px Spectral, Georgia, serif`; ctx.fillStyle = "#E8C27A";
+        ctx.font = _t`600 ${Math.round(fs * 1.7)}px Spectral, Georgia, serif`; ctx.fillStyle = "#E8C27A";
         ctx.fillText("★".repeat(stars) + "☆".repeat(4 - stars), w / 2, h / 2 - fs * 0.7);
-        ctx.font = `italic ${Math.round(fs)}px Spectral, Georgia, serif`; ctx.fillStyle = "#F4E7CC";
-        ctx.fillText(q >= 0.9 ? name + " ayna gibi parlıyor!" : q >= 0.7 ? name + " tertemiz." : q >= 0.45 ? "Fena değil; biraz aceleye geldi." : "Yarım kalan bir tımar.", w / 2, h / 2 + fs * 0.9);
+        ctx.font = _t`italic ${Math.round(fs)}px Spectral, Georgia, serif`; ctx.fillStyle = "#F4E7CC";
+        ctx.fillText(q >= 0.9 ? name + _t(" ayna gibi parlıyor!") : q >= 0.7 ? name + " tertemiz." : q >= 0.45 ? _t("Fena değil; biraz aceleye geldi.") : _t("Yarım kalan bir tımar."), w / 2, h / 2 + fs * 0.9);
       }
       ctx.restore();
     }

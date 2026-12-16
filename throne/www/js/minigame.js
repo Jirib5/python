@@ -1,4 +1,5 @@
 // Ok atma mini oyunu: nişangâh salınır, rüzgâr sürükler; dokun ya da boşluğa bas, oku bırak.
+import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint, shade } from "./art.js";
 import { drawTraining, target } from "./art2.js";
@@ -57,19 +58,19 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
         // bilgi şeridi
         ctx.fillStyle = "rgba(18,4,7,.8)"; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, 40, w, 1);
         const fsz = w < 520 ? 13 : 16;
-        ctx.fillStyle = "#f4e8cc"; ctx.font = `600 ${fsz}px Spectral, Georgia, serif`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-        ctx.fillText("Ok " + Math.min(shots.length + 1, arrows) + "/" + arrows + " · Puan " + total(), 12, 20);
+        ctx.fillStyle = "#f4e8cc"; ctx.font = _t`600 ${fsz}px Spectral, Georgia, serif`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.fillText(_t("Ok ") + Math.min(shots.length + 1, arrows) + "/" + arrows + _t(" · Puan ") + total(), 12, 20);
         ctx.textAlign = "right";
-        ctx.fillText("Rüzgâr " + (wind > 0.15 ? "→" : wind < -0.15 ? "←" : "yok"), w - 12, 20);
-        if (!shots.length && !flying) { ctx.textAlign = "center"; ctx.font = `italic ${fsz}px Spectral, Georgia, serif`; ctx.fillStyle = "rgba(18,4,7,.7)"; ctx.fillRect(w / 2 - 130, h - 34, 260, 26); ctx.fillStyle = "#f4e8cc"; ctx.fillText("Dokun ya da boşluk: oku bırak", w / 2, h - 21); }
+        ctx.fillText(_t("Rüzgâr ") + (wind > 0.15 ? "→" : wind < -0.15 ? "←" : "yok"), w - 12, 20);
+        if (!shots.length && !flying) { ctx.textAlign = "center"; ctx.font = _t`italic ${fsz}px Spectral, Georgia, serif`; ctx.fillStyle = "rgba(18,4,7,.7)"; ctx.fillRect(w / 2 - 130, h - 34, 260, 26); ctx.fillStyle = "#f4e8cc"; ctx.fillText(_t("Dokun ya da boşluk: oku bırak"), w / 2, h - 21); }
         // her isabetin puanı, okun üstünde büyükçe belirip yükselir
         const big = Math.max(26, Math.min(w, h) * 0.11);
         for (const sh of shots) {
           const a = (now - sh.hitAt) / 1100; if (a > 1) continue;
           const px = tx + sh.x * r, py = ty + sh.y * r - r * 0.25 - a * r * 0.5;
           ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.font = `600 ${Math.round(big * (1 + 0.25 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
-          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)"; const txt = sh.score ? "+" + sh.score : "Iska";
+          ctx.font = _t`600 ${Math.round(big * (1 + 0.25 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
+          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)"; const txt = sh.score ? "+" + sh.score : _t("Iska");
           ctx.strokeText(txt, px, py); ctx.fillStyle = sh.score >= 8 ? "#E8C27A" : sh.score ? "#F4E7CC" : "#D9695A"; ctx.fillText(txt, px, py);
           ctx.restore();
         }
@@ -78,11 +79,11 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           const a = Math.min(1, (now - doneAt) / 300);
           ctx.fillStyle = `rgba(18,4,7,${0.6 * a})`; ctx.fillRect(0, 0, w, h);
           ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillStyle = "#CDB894"; ctx.font = `italic ${Math.round(big * 0.45)}px Spectral, Georgia, serif`; ctx.fillText("Toplam puan", w / 2, h / 2 - big * 0.95);
-          ctx.font = `600 ${Math.round(big * 1.9 * (1 + 0.15 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
+          ctx.fillStyle = "#CDB894"; ctx.font = _t`italic ${Math.round(big * 0.45)}px Spectral, Georgia, serif`; ctx.fillText(_t("Toplam puan"), w / 2, h / 2 - big * 0.95);
+          ctx.font = _t`600 ${Math.round(big * 1.9 * (1 + 0.15 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
           ctx.shadowColor = "rgba(232,194,122,.6)"; ctx.shadowBlur = 24; ctx.fillStyle = "#E8C27A"; ctx.fillText(String(total()), w / 2, h / 2 + big * 0.15);
-          ctx.shadowBlur = 0; ctx.fillStyle = "#F4E7CC"; ctx.font = `500 ${Math.round(big * 0.42)}px Spectral, Georgia, serif`;
-          const tt = total(), word = tt >= 40 ? "Usta işi!" : tt >= 28 ? "Çok iyi" : tt >= 16 ? "Fena değil" : "Daha çok talim gerek";
+          ctx.shadowBlur = 0; ctx.fillStyle = "#F4E7CC"; ctx.font = _t`500 ${Math.round(big * 0.42)}px Spectral, Georgia, serif`;
+          const tt = total(), word = tt >= 40 ? _t("Usta işi!") : tt >= 28 ? _t("Çok iyi") : tt >= 16 ? _t("Fena değil") : _t("Daha çok talim gerek");
           ctx.fillText(word + " · " + shots.filter(x => x.score).length + "/" + arrows + " isabet", w / 2, h / 2 + big * 1.25);
           ctx.restore();
         }

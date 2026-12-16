@@ -1,6 +1,7 @@
 // At koşusu mini oyunu.
 // Sol taraf (ya da boşluk tuşu) basılı tutulunca kamçı: at hızlanır ama nefesi tükenir.
 // Sağ taraf (ya da yukarı ok) atlar: engelin önündeki yeşil şeritte basarsan temiz atlarsın.
+import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { sky, hills, castle, castleHill, cypress } from "./flat.js";
@@ -28,7 +29,7 @@ export function horseRace(cv, o) {
     dayan: you ? horse.dayan : r.dayan, skill: r.skill ?? 1, style: r.style || "dengeli",
     pos: 0, v: 0, nefes: 100, winded: false, push: false, air: 0, down: 0, ph: Math.random() * 6, cleared: new Set(), decided: {}, fin: null, wob: 0,
   });
-  const me = mk({ name: "Sen", horse: horse.name, coat: horse.coat, mane: horse.mane, robe: rider.look.robe }, 2, true);
+  const me = mk({ name: _t("Sen"), horse: horse.name, coat: horse.coat, mane: horse.mane, robe: rider.look.robe }, 2, true);
   const rivals = race.rivals.map((r, i) => mk(r, [0, 1, 3][i], false));
   const all = [...rivals, me].sort((a, b) => a.lane - b.lane);
   const st = { phase: "count", t: 0, t0: performance.now(), hold: false, msgs: [], dust: [], finAt: 0, done: false, falls: 0, clean: 0, perfect: 0, stumbles: 0, endAt: 0 };
@@ -47,13 +48,13 @@ export function horseRace(cv, o) {
       const ideal = v * LEAP / 2;
       const w = v * (0.14 + B / 500) * (fx.jump || 1) * (0.8 + horse.uysal / 250) * (0.9 + bond / 500);
       me.air = LEAP;
-      if (!q || q.x - me.pos > ideal + w + v * 0.6) { me.v *= 0.93; me.nefes = Math.max(0, me.nefes - 3); say("Boş atlayış", "#CDB894"); return; }
+      if (!q || q.x - me.pos > ideal + w + v * 0.6) { me.v *= 0.93; me.nefes = Math.max(0, me.nefes - 3); say(_t("Boş atlayış"), "#CDB894"); return; }
       const d = q.x - me.pos, err = d - ideal;
       if (Math.abs(err) <= w) {
         me.cleared.add(q.x); st.clean++;
-        if (Math.abs(err) <= w * 0.35) { st.perfect++; me.v *= 1.06; me.nefes = Math.min(100, me.nefes + 4); say("Kusursuz!", "#E8C27A", 1.2); onEvent("perfect"); }
-        else { say("Temiz atlayış", "#BFE3A0"); onEvent("jump"); }
-      } else { me.pendingHit = err > 0 ? "Erken!" : "Geç!"; me.pendingObs = q.x; }
+        if (Math.abs(err) <= w * 0.35) { st.perfect++; me.v *= 1.06; me.nefes = Math.min(100, me.nefes + 4); say(_t("Kusursuz!"), "#E8C27A", 1.2); onEvent("perfect"); }
+        else { say(_t("Temiz atlayış"), "#BFE3A0"); onEvent("jump"); }
+      } else { me.pendingHit = err > 0 ? _t("Erken!") : _t("Geç!"); me.pendingObs = q.x; }
     }
     function stumble(r, kind) {
       const nal = r.you && o.nal;
@@ -61,18 +62,18 @@ export function horseRace(cv, o) {
       const pFall = r.you ? 0.42 * (1 - B / 130) * (fx.fall || 1) * (nal ? 0.7 : 1) : 0.15;
       if (Math.random() < pFall) {
         r.down = r.you ? 1.8 : 1.4; r.v = 0;
-        if (r.you) { st.falls++; say("Düştün! Hemen atına atla!", "#D9695A", 1.2); onEvent("fall"); }
-      } else if (r.you) { st.stumbles++; say(kind || "Tökezledi!", "#D9695A"); onEvent("stumble"); }
+        if (r.you) { st.falls++; say(_t("Düştün! Hemen atına atla!"), "#D9695A", 1.2); onEvent("fall"); }
+      } else if (r.you) { st.stumbles++; say(kind || _t("Tökezledi!"), "#D9695A"); onEvent("stumble"); }
     }
 
     // ---------- simülasyon
     function step(dt) {
       st.t += dt;
-      if (st.phase === "count") { if (st.t >= 3) { st.phase = "run"; st.t = 0; say("Haydi!", "#E8C27A", 1.6); onEvent("start"); } return; }
+      if (st.phase === "count") { if (st.t >= 3) { st.phase = "run"; st.t = 0; say(_t("Haydi!"), "#E8C27A", 1.6); onEvent("start"); } return; }
       if (st.phase === "run") st.raceT = st.t;
       for (const r of all) {
         if (r.fin != null) { r.v = Math.max(r.top * 0.35, r.v - 10 * dt); r.pos += r.v * dt; r.ph += dt * r.v / 4.5; continue; }
-        if (r.down > 0) { r.down -= dt; r.v = 0; r.nefes = Math.min(100, r.nefes + 10 * dt); if (r.down <= 0 && r.you) say("Yeniden eyerde!", "#CDB894"); continue; }
+        if (r.down > 0) { r.down -= dt; r.v = 0; r.nefes = Math.min(100, r.nefes + 10 * dt); if (r.down <= 0 && r.you) say(_t("Yeniden eyerde!"), "#CDB894"); continue; }
         const prog = r.pos / len;
         // kamçı kararı
         if (r.you) r.push = st.hold;
@@ -91,7 +92,7 @@ export function horseRace(cv, o) {
         // nefes
         if (r.push && !r.winded) {
           r.nefes -= 15 * (1.5 - r.dayan / 100) * (r.you ? (fx.drain || 1) * (1 - D / 600) : 1) * dt;
-          if (r.nefes <= 0) { r.nefes = 0; r.winded = true; if (r.you) { say("Atın soluksuz kaldı!", "#D9695A"); onEvent("winded"); } }
+          if (r.nefes <= 0) { r.nefes = 0; r.winded = true; if (r.you) { say(_t("Atın soluksuz kaldı!"), "#D9695A"); onEvent("winded"); } }
         } else r.nefes = Math.min(100, r.nefes + (6 + r.dayan / 12) * dt);
         // hareket ve havada kalma
         r.pos += r.v * dt; r.ph += dt * r.v / 4.5;
@@ -109,7 +110,7 @@ export function horseRace(cv, o) {
               if (Math.random() < r.skill) r.air = LEAP; else { r.air = LEAP * 0.5; r.hitAt = q.x; }
             }
             if (r.hitAt && r.pos >= r.hitAt) { r.hitAt = 0; stumble(r); }
-          } else if (r.pos >= q.x + 2 && r.air <= 0) { r.cleared.add(q.x); stumble(r, r.pendingHit || "Engele çarptın!"); r.pendingHit = null; }
+          } else if (r.pos >= q.x + 2 && r.air <= 0) { r.cleared.add(q.x); stumble(r, r.pendingHit || _t("Engele çarptın!")); r.pendingHit = null; }
         }
         if (r.pos >= len && r.fin == null) {
           r.fin = st.t;
@@ -152,7 +153,7 @@ export function horseRace(cv, o) {
       line(ctx, sx(len), h, "#c3263a");
       finishFlag(ctx, sx(len), h * 0.585, px, t);
       // mesafe taşları
-      ctx.font = `600 ${Math.max(10, Math.round(h * 0.022))}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = _t`600 ${Math.max(10, Math.round(h * 0.022))}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let d = 250; d < len; d += 250) { const x = sx(d); if (x < -30 || x > w + 30) continue; ctx.fillStyle = "#e8dcc0"; ctx.fillRect(x - 7, h * 0.56, 14, h * 0.03); ctx.fillStyle = "#4a3a24"; ctx.fillText(String(len - d), x, h * 0.575); }
       // atlama şeridi (yalnız senin şeridinde)
       const q = st.phase === "run" && me.fin == null ? nextObs(me) : null;
@@ -163,7 +164,7 @@ export function horseRace(cv, o) {
           const y = laneY(2);
           ctx.fillStyle = inZone ? "rgba(120,220,120,.5)" : "rgba(120,220,120,.25)"; ctx.fillRect(a, y - h * 0.03, b - a, h * 0.05);
           ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(sx(q.x - ideal) - 1, y - h * 0.03, 2, h * 0.05);
-          if (q.x - me.pos < 140) { ctx.font = `700 ${Math.round(h * 0.03)}px Spectral, Georgia, serif`; ctx.fillStyle = inZone ? "#2f7a2a" : "rgba(40,60,30,.7)"; ctx.fillText("ATLA", (a + b) / 2, y - h * 0.05); }
+          if (q.x - me.pos < 140) { ctx.font = _t`700 ${Math.round(h * 0.03)}px Spectral, Georgia, serif`; ctx.fillStyle = inZone ? "#2f7a2a" : "rgba(40,60,30,.7)"; ctx.fillText("ATLA", (a + b) / 2, y - h * 0.05); }
         }
       }
       // engeller
@@ -193,19 +194,19 @@ export function horseRace(cv, o) {
     function hud(ctx, w, h) {
       const fs = w < 560 ? 12 : 15;
       ctx.fillStyle = "rgba(18,4,7,.82)"; ctx.fillRect(0, 0, w, fs * 3.9); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, fs * 3.9, w, 1);
-      ctx.textBaseline = "middle"; ctx.font = `600 ${fs}px Spectral, Georgia, serif`;
+      ctx.textBaseline = "middle"; ctx.font = _t`600 ${fs}px Spectral, Georgia, serif`;
       const order = [...all].sort((a, b) => (a.fin ?? 1e9) - (b.fin ?? 1e9) || b.pos - a.pos), place = order.indexOf(me) + 1;
       const narrow = w < 560;
       ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "left"; if (!narrow) ctx.fillText(race.name, 10, fs * 1.1);
-      ctx.textAlign = "right"; ctx.fillText(me.fin != null ? "Bitirdin" : "Kalan " + Math.max(0, Math.ceil(len - me.pos)) + " arşın", w - 10, fs * 1.1);
-      ctx.textAlign = narrow ? "left" : "center"; ctx.fillStyle = place === 1 ? "#E8C27A" : "#f4e8cc"; ctx.font = `700 ${Math.round(fs * 1.15)}px Spectral, Georgia, serif`;
-      ctx.fillText(place + ". sıradasın", narrow ? 10 : w / 2, fs * 1.1);
+      ctx.textAlign = "right"; ctx.fillText(me.fin != null ? _t("Bitirdin") : _t("Kalan ") + Math.max(0, Math.ceil(len - me.pos)) + _t(" arşın"), w - 10, fs * 1.1);
+      ctx.textAlign = narrow ? "left" : "center"; ctx.fillStyle = place === 1 ? "#E8C27A" : "#f4e8cc"; ctx.font = _t`700 ${Math.round(fs * 1.15)}px Spectral, Georgia, serif`;
+      ctx.fillText(place + _t(". sıradasın"), narrow ? 10 : w / 2, fs * 1.1);
       // nefes çubuğu
       const bx = 10, by = fs * 2.3, bw = Math.min(w * (w < 560 ? 0.34 : 0.42), 260), bh = fs * 0.9;
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(bx + 48, by - bh / 2, bw, bh);
       const nc = me.winded ? "#D9695A" : me.nefes < 30 ? "#e0a040" : "#7fc06a";
       ctx.fillStyle = nc; ctx.fillRect(bx + 48, by - bh / 2, bw * me.nefes / 100, bh);
-      ctx.textAlign = "left"; ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.fillStyle = "#f4e8cc"; ctx.fillText("Nefes", bx, by);
+      ctx.textAlign = "left"; ctx.font = _t`600 ${fs}px Spectral, Georgia, serif`; ctx.fillStyle = "#f4e8cc"; ctx.fillText(_t("Nefes"), bx, by);
       if (me.winded) { ctx.fillStyle = "#D9695A"; ctx.fillText("soluksuz", bx + 56 + bw, by); }
       // yarış çizgisi: herkesin yeri
       const lx = w * 0.55, lw = w * 0.42 - 10;
@@ -220,23 +221,23 @@ export function horseRace(cv, o) {
           ctx.fillStyle = on ? "rgba(160,40,40,.88)" : glow ? "rgba(60,120,50,.85)" : "rgba(18,4,7,.72)";
           ctx.strokeStyle = glow ? "#bfe3a0" : "rgba(232,194,122,.7)"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, yb, wd, hb, 10) : ctx.rect(x, yb, wd, hb); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(fs * 1.1)}px Spectral, Georgia, serif`; ctx.fillText(label, x + wd / 2, yb + hb / 2);
+          ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "center"; ctx.font = _t`700 ${Math.round(fs * 1.1)}px Spectral, Georgia, serif`; ctx.fillText(label, x + wd / 2, yb + hb / 2);
         };
         const q = nextObs(me), v = Math.max(me.v, 8);
         const near = q && st.phase === "run" && Math.abs(q.x - me.pos - v * LEAP / 2) <= v * (0.14 + B / 500) * (fx.jump || 1) * (0.8 + horse.uysal / 250) * (0.9 + bond / 500);
-        btnr(10, split - 20, st.hold ? "Kamçı! (bırakırsan nefes alır)" : "Kamçı · basılı tut", st.hold, false);
-        btnr(split, w - split - 10, "Atla!", false, near);
-        if (w > 700) { ctx.font = `italic ${fs - 1}px Spectral, Georgia, serif`; ctx.fillStyle = "rgba(30,20,10,.75)"; ctx.textAlign = "center"; ctx.fillText("Klavye: boşluk = kamçı · ↑ = atla", w / 2, yb - fs * 0.9); }
+        btnr(10, split - 20, st.hold ? _t("Kamçı! (bırakırsan nefes alır)") : _t("Kamçı · basılı tut"), st.hold, false);
+        btnr(split, w - split - 10, _t("Atla!"), false, near);
+        if (w > 700) { ctx.font = _t`italic ${fs - 1}px Spectral, Georgia, serif`; ctx.fillStyle = "rgba(30,20,10,.75)"; ctx.textAlign = "center"; ctx.fillText(_t("Klavye: boşluk = kamçı · ↑ = atla"), w / 2, yb - fs * 0.9); }
       }
       // geri sayım
       if (st.phase === "count") {
         const n = 3 - Math.floor(st.t), k = st.t % 1;
         ctx.fillStyle = "rgba(18,4,7,.35)"; ctx.fillRect(0, 0, w, h);
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = 1 - k * 0.6;
-        ctx.font = `600 ${Math.round(Math.min(w, h) * 0.22 * (1 + 0.3 * (1 - k)))}px "Cormorant Garamond", Georgia, serif`;
+        ctx.font = _t`600 ${Math.round(Math.min(w, h) * 0.22 * (1 + 0.3 * (1 - k)))}px "Cormorant Garamond", Georgia, serif`;
         ctx.lineWidth = 6; ctx.strokeStyle = "rgba(18,4,7,.85)"; ctx.strokeText(String(n), w / 2, h * 0.45); ctx.fillStyle = "#E8C27A"; ctx.fillText(String(n), w / 2, h * 0.45);
-        ctx.globalAlpha = 1; ctx.font = `italic ${fs + 2}px Spectral, Georgia, serif`; ctx.fillStyle = "#f4e8cc";
-        ctx.fillText("Nefesi idareli kullan: hep kamçılarsan atın soluksuz kalır.", w / 2, h * 0.62);
+        ctx.globalAlpha = 1; ctx.font = _t`italic ${fs + 2}px Spectral, Georgia, serif`; ctx.fillStyle = "#f4e8cc";
+        ctx.fillText(_t("Nefesi idareli kullan: hep kamçılarsan atın soluksuz kalır."), w / 2, h * 0.62);
         ctx.restore();
       }
       // uçan yazılar
@@ -245,7 +246,7 @@ export function horseRace(cv, o) {
       st.msgs.slice(-3).forEach((mm, i) => {
         const a = clamp((st.t - mm.at) / 1.4, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = `700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
+        ctx.font = _t`700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
         const y = h * 0.3 - a * h * 0.06 + i * big * 1.1;
         ctx.strokeText(mm.text, w / 2, y); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, y); ctx.restore();
       });
@@ -255,16 +256,16 @@ export function horseRace(cv, o) {
         ctx.fillStyle = `rgba(18,4,7,${0.72 * a})`; ctx.fillRect(0, 0, w, h);
         ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         const res = st.result, fsz = Math.max(14, Math.min(w, h) * 0.04);
-        ctx.font = `600 ${Math.round(fsz * 2.2)}px "Cormorant Garamond", Georgia, serif`; ctx.fillStyle = res.place === 1 ? "#E8C27A" : "#F4E7CC";
+        ctx.font = _t`600 ${Math.round(fsz * 2.2)}px "Cormorant Garamond", Georgia, serif`; ctx.fillStyle = res.place === 1 ? "#E8C27A" : "#F4E7CC";
         ctx.shadowColor = "rgba(232,194,122,.5)"; ctx.shadowBlur = res.place === 1 ? 24 : 0;
-        ctx.fillText(res.place === 1 ? "Birinci geldin!" : res.place + ". oldun", w / 2, h * 0.24); ctx.shadowBlur = 0;
+        ctx.fillText(res.place === 1 ? _t("Birinci geldin!") : res.place + _t(". oldun"), w / 2, h * 0.24); ctx.shadowBlur = 0;
         res.order.forEach((r, i) => {
           const y = h * 0.38 + i * fsz * 1.6;
-          ctx.font = `${r.you ? 700 : 500} ${Math.round(fsz)}px Spectral, Georgia, serif`; ctx.fillStyle = r.you ? "#E8C27A" : "#F4E7CC";
+          ctx.font = _t`${r.you ? 700 : 500} ${Math.round(fsz)}px Spectral, Georgia, serif`; ctx.fillStyle = r.you ? "#E8C27A" : "#F4E7CC";
           ctx.fillText((i + 1) + ". " + r.name + " · " + r.horse + " · " + (r.time != null ? r.time.toFixed(1) + " sn" : "yolda"), w / 2, y);
         });
-        ctx.font = `italic ${Math.round(fsz * 0.85)}px Spectral, Georgia, serif`; ctx.fillStyle = "#CDB894";
-        ctx.fillText("Temiz atlayış " + st.clean + "/" + obs.length + (st.perfect ? " · kusursuz " + st.perfect : "") + (st.falls ? " · düşüş " + st.falls : ""), w / 2, h * 0.38 + 4 * fsz * 1.6 + fsz * 0.4);
+        ctx.font = _t`italic ${Math.round(fsz * 0.85)}px Spectral, Georgia, serif`; ctx.fillStyle = "#CDB894";
+        ctx.fillText(_t("Temiz atlayış ") + st.clean + "/" + obs.length + (st.perfect ? _t(" · kusursuz ") + st.perfect : "") + (st.falls ? _t(" · düşüş ") + st.falls : ""), w / 2, h * 0.38 + 4 * fsz * 1.6 + fsz * 0.4);
         ctx.restore();
       }
     }
@@ -366,7 +367,7 @@ function obstacle(ctx, x, h, laneY, px, kind) {
 }
 function tag(ctx, text, x, y, h) {
   const fs = Math.max(10, Math.round(h * 0.024));
-  ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = _t`600 ${fs}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const tw = ctx.measureText(text).width + 10;
   ctx.fillStyle = "rgba(18,4,7,.6)"; ctx.fillRect(x - tw / 2, y - fs * 0.7, tw, fs * 1.4);
   ctx.fillStyle = "#f4e8cc"; ctx.fillText(text, x, y);

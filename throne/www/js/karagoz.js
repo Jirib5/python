@@ -1,5 +1,6 @@
 // THRONE — Hayal perdesi: her akşam yemekten sonra avluda Karagöz ile Hacivat oynatılır.
 // Perde arkadan kandille aydınlanır; renkli deri tasvirler perdeye yapışık oynar.
+import { _t } from "./i18n.js";
 import { S, R, hooks, dayIndex, mod, isBetween, flag, setFlag, journal, addCounter, counter } from "./state.js";
 import { growTrait, changeRel } from "./sim.js";
 import { SCENES, makeScene, sceneExtras, openScene, withGains } from "./scenes.js";
@@ -12,41 +13,41 @@ export const perdeOpen = () => isBetween(PERDE_FROM, PERDE_TO) && !seen();
 // Oyunlar: mukaddime (Hacivat'ın girişi), muhavere (karşılıklı atışma), fasıl (asıl hikâye), bitiş.
 // k: kim konuşuyor (h: Hacivat, k: Karagöz); a: tasvirin hareketi.
 const PLAYS = [
-  { name: "Salıncak", lines: [
-    ["h", "Hay Hak! Perdemize hoş geldiniz. Gel bakalım Karagöz'üm, nerelerdesin?", "gir"],
-    ["k", "Buradayım, buradayım! Uyuyordum, rüyamda salıncağa biniyordum.", "zipla"],
-    ["h", "Ne güzel, Karagöz'üm. Salıncak, insana hayatın inişini çıkışını öğretir.", "dur"],
-    ["k", "Ben inişini öğrendim, Hacivat. Kafamın üstüne indim!", "dus"],
-    ["h", "Ah, Karagöz! Sana ölçü, sana tedbir lazım.", "dur"],
-    ["k", "Tedbir mi? Ben tencere sandım, karnım aç!", "zipla"],
-    ["h", "Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!", "cik"],
+  { name: _t("Salıncak"), lines: [
+    ["h", _t("Hay Hak! Perdemize hoş geldiniz. Gel bakalım Karagöz'üm, nerelerdesin?"), "gir"],
+    ["k", _t("Buradayım, buradayım! Uyuyordum, rüyamda salıncağa biniyordum."), "zipla"],
+    ["h", _t("Ne güzel, Karagöz'üm. Salıncak, insana hayatın inişini çıkışını öğretir."), "dur"],
+    ["k", _t("Ben inişini öğrendim, Hacivat. Kafamın üstüne indim!"), "dus"],
+    ["h", _t("Ah, Karagöz! Sana ölçü, sana tedbir lazım."), "dur"],
+    ["k", _t("Tedbir mi? Ben tencere sandım, karnım aç!"), "zipla"],
+    ["h", _t("Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!"), "cik"],
   ] },
-  { name: "Ters Evlenme", lines: [
-    ["h", "Hay Hak! Karagöz'üm, mahallede bir düğün var; sana iş buldum.", "gir"],
-    ["k", "İş mi? Ben iş görünce yolumu değiştiririm, Hacivat.", "zipla"],
-    ["h", "Sağdıç olacaksın; gelini gelinliğiyle, damadı damatlığıyla buluşturacaksın.", "dur"],
-    ["k", "Kolay! Damada gelinliği giydiririm, gelini ata bindiririm.", "dus"],
-    ["h", "Aman Karagöz, ters evlendirdin herkesi!", "dur"],
-    ["k", "Ne yapayım? Bizim mahallede her şey ters: kedi köpeği kovalar, ev sahibi kiracıya kira öder!", "zipla"],
-    ["h", "Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!", "cik"],
+  { name: _t("Ters Evlenme"), lines: [
+    ["h", _t("Hay Hak! Karagöz'üm, mahallede bir düğün var; sana iş buldum."), "gir"],
+    ["k", _t("İş mi? Ben iş görünce yolumu değiştiririm, Hacivat."), "zipla"],
+    ["h", _t("Sağdıç olacaksın; gelini gelinliğiyle, damadı damatlığıyla buluşturacaksın."), "dur"],
+    ["k", _t("Kolay! Damada gelinliği giydiririm, gelini ata bindiririm."), "dus"],
+    ["h", _t("Aman Karagöz, ters evlendirdin herkesi!"), "dur"],
+    ["k", _t("Ne yapayım? Bizim mahallede her şey ters: kedi köpeği kovalar, ev sahibi kiracıya kira öder!"), "zipla"],
+    ["h", _t("Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!"), "cik"],
   ] },
-  { name: "Tahmis", lines: [
-    ["h", "Hay Hak! Karagöz'üm, kahve dövmeyi bilir misin?", "gir"],
-    ["k", "Kahveyi bilmem, ama beni döverler, ondan bilirim!", "zipla"],
-    ["h", "Kahve Yemen'den gelir, tahmiste dövülür, fincanda içilir.", "dur"],
-    ["k", "Bende de öyle: bir kere Yemen'e gittim, döndüm döndüm, başım döndü!", "dus"],
-    ["h", "Karagöz, sen her sözü ters anlarsın.", "dur"],
-    ["k", "Sen de her sözü doğru söylersin ama kimse anlamaz, Hacivat!", "zipla"],
-    ["h", "Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!", "cik"],
+  { name: _t("Tahmis"), lines: [
+    ["h", _t("Hay Hak! Karagöz'üm, kahve dövmeyi bilir misin?"), "gir"],
+    ["k", _t("Kahveyi bilmem, ama beni döverler, ondan bilirim!"), "zipla"],
+    ["h", _t("Kahve Yemen'den gelir, tahmiste dövülür, fincanda içilir."), "dur"],
+    ["k", _t("Bende de öyle: bir kere Yemen'e gittim, döndüm döndüm, başım döndü!"), "dus"],
+    ["h", _t("Karagöz, sen her sözü ters anlarsın."), "dur"],
+    ["k", _t("Sen de her sözü doğru söylersin ama kimse anlamaz, Hacivat!"), "zipla"],
+    ["h", _t("Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!"), "cik"],
   ] },
-  { name: "Kanlı Nigâr", lines: [
-    ["h", "Hay Hak! Karagöz'üm, bu akşam kahvede bir hanende okuyacak.", "gir"],
-    ["k", "Hanende mi? Ben hane mi, ende mi, bilmem; benim hanem dar, hendek de yok!", "zipla"],
-    ["h", "Ah Karagöz, hanende şarkı okuyandır.", "dur"],
-    ["k", "O zaman ben de hanendeyim: sabahtan beri karnım şarkı söylüyor!", "dus"],
-    ["h", "Gel otur, dinle; belki gönlün yumuşar.", "dur"],
-    ["k", "Gönlüm yumuşadı Hacivat, ama midem hâlâ sert!", "zipla"],
-    ["h", "Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!", "cik"],
+  { name: _t("Kanlı Nigâr"), lines: [
+    ["h", _t("Hay Hak! Karagöz'üm, bu akşam kahvede bir hanende okuyacak."), "gir"],
+    ["k", _t("Hanende mi? Ben hane mi, ende mi, bilmem; benim hanem dar, hendek de yok!"), "zipla"],
+    ["h", _t("Ah Karagöz, hanende şarkı okuyandır."), "dur"],
+    ["k", _t("O zaman ben de hanendeyim: sabahtan beri karnım şarkı söylüyor!"), "dus"],
+    ["h", _t("Gel otur, dinle; belki gönlün yumuşar."), "dur"],
+    ["k", _t("Gönlüm yumuşadı Hacivat, ama midem hâlâ sert!"), "zipla"],
+    ["h", _t("Yıktın perdeyi, eyledin viran… Varayım sahibine haber vereyim, heman!"), "cik"],
   ] },
 ];
 const playOf = () => PLAYS[dayIndex() % PLAYS.length];
@@ -59,8 +60,8 @@ function perde(ctx, w, h, m, st) {
   // ahşap çerçeve
   const px = w * 0.12, py = h * 0.08, pw = w * 0.76, ph = h * 0.62;
   ctx.fillStyle = "#5a3418"; ctx.fillRect(px - w * 0.03, py - h * 0.05, pw + w * 0.06, ph + h * 0.09);
-  ctx.fillStyle = "#c9a24a"; ctx.font = `600 ${Math.max(10, h * 0.035)}px serif`; ctx.textAlign = "center";
-  ctx.fillText("✦ HAYAL PERDESİ ✦", w / 2, py - h * 0.013);
+  ctx.fillStyle = "#c9a24a"; ctx.font = _t`600 ${Math.max(10, h * 0.035)}px serif`; ctx.textAlign = "center";
+  ctx.fillText(_t("✦ HAYAL PERDESİ ✦"), w / 2, py - h * 0.013);
   // perde: arkadan kandil ışığı, titreşir
   const flick = 0.9 + Math.sin(t * 7) * 0.03 + Math.sin(t * 13) * 0.02;
   const g = ctx.createRadialGradient(w / 2, py + ph * 0.55, ph * 0.1, w / 2, py + ph * 0.5, pw * 0.7);
@@ -128,34 +129,34 @@ function rod(ctx, x, y, s) { ctx.strokeStyle = "rgba(60,40,20,.5)"; ctx.lineWidt
 SCENES.karagoz = () => {
   const play = playOf(), st = { beat: 0, line: null, t0: performance.now() / 1000 };
   let ended = false;
-  const sc = makeScene({ title: "Hayal perdesi · " + play.name, life: "karagoz", draw: (ctx, w, h, m) => perde(ctx, w, h, m, st) });
+  const sc = makeScene({ title: _t("Hayal perdesi · ") + play.name, life: "karagoz", draw: (ctx, w, h, m) => perde(ctx, w, h, m, st) });
   sc.canLeave = () => !sc.busy;
-  const who = k => k === "h" ? "Hacivat" : "Karagöz";
+  const who = k => k === "h" ? _t("Hacivat") : _t("Karagöz");
   const show = () => {
     const l = play.lines[st.beat];
     st.line = l; st.t0 = performance.now() / 1000;
     hooks.sound(l[0] === "k" ? "nareke" : "def");
     const prev = play.lines.slice(Math.max(0, st.beat - 1), st.beat).map(x => who(x[0]) + `: "${x[1]}"`);
-    sc.setText((st.beat === 0 ? "Avluda kandiller söndürülüyor. Hayalî perdenin arkasında, tasvirleri oynatmaya hazır. Def çalıyor.\n\n" : "") + prev.concat(who(l[0]) + `: "${l[1]}"`).join("\n\n"));
+    sc.setText((st.beat === 0 ? _t("Avluda kandiller söndürülüyor. Hayalî perdenin arkasında, tasvirleri oynatmaya hazır. Def çalıyor.\n\n") : "") + prev.concat(who(l[0]) + `: "${l[1]}"`).join("\n\n"));
     const last = st.beat >= play.lines.length - 1;
-    sc.setChoices(last ? [{ text: "Oyunu alkışla", main: true, fn: finish }] : [
-      { text: "Devam", main: true, fn: next },
-      { text: "Kalk", small: true, fn: sc.leave },
+    sc.setChoices(last ? [{ text: _t("Oyunu alkışla"), main: true, fn: finish }] : [
+      { text: _t("Devam"), main: true, fn: next },
+      { text: _t("Kalk"), small: true, fn: sc.leave },
     ]);
   };
   async function next() {
-    await sc.run({ title: "Perdeyi izliyorsun", minutes: 4, kind: "sakin", mental: -1, physical: 0, traits: {}, live: false, real: 0.8 });
+    await sc.run({ title: _t("Perdeyi izliyorsun"), minutes: 4, kind: "sakin", mental: -1, physical: 0, traits: {}, live: false, real: 0.8 });
     st.beat++; show();
   }
   async function finish() {
     if (ended) return; ended = true;
     hooks.sound("alkis");
-    const r = await sc.run({ title: "Seyirciler alkışlıyor", minutes: 5, kind: "sakin", mental: -3, physical: 0, traits: { sosyal: .2, zeka: .1 }, live: false, real: 1 });
+    const r = await sc.run({ title: _t("Seyirciler alkışlıyor"), minutes: 5, kind: "sakin", mental: -3, physical: 0, traits: { sosyal: .2, zeka: .1 }, live: false, real: 1 });
     setFlag("karagoz"); addCounter("karagoz");
-    if (counter("karagoz") === 1) journal("İlk kez hayal perdesinde Karagöz ile Hacivat'ı izledin: " + play.name + ".", "eglence", ["karagoz"]);
+    if (counter("karagoz") === 1) journal(_t("İlk kez hayal perdesinde Karagöz ile Hacivat'ı izledin: ") + play.name + ".", "eglence", ["karagoz"]);
     changeRel("anne", "sevgi", 1);
-    sc.setText(withGains(`Perdenin arkasından hayalî çıkıp eğiliyor. Seyirciler gülüyor, alkışlıyor; muhafızlardan biri hâlâ Karagöz'ün sözünü tekrarlıyor: "${play.lines[3][1].split(/[.!?]/)[0]}!"\n\nHayalî sana dönüp göz kırpıyor: "Perde bir aynadır, şehzadem. Gülen kendine güler."`, r));
-    sc.setChoices([{ text: "Avludan ayrıl", fn: sc.leave }]);
+    sc.setText(withGains(_t`Perdenin arkasından hayalî çıkıp eğiliyor. Seyirciler gülüyor, alkışlıyor; muhafızlardan biri hâlâ Karagöz'ün sözünü tekrarlıyor: "${play.lines[3][1].split(/[.!?]/)[0]}!"\n\nHayalî sana dönüp göz kırpıyor: "Perde bir aynadır, şehzadem. Gülen kendine güler."`, r));
+    sc.setChoices([{ text: _t("Avludan ayrıl"), fn: sc.leave }]);
   }
   sc.enter = () => { S.p.loc = "avlu"; show(); };
   return sc;
@@ -164,8 +165,8 @@ SCENES.karagoz = () => {
 // Avluda seçenek ve sofradan sonra davet
 sceneExtras.push((sc, place) => {
   if (place !== "avlu" || !isBetween(PERDE_FROM, PERDE_TO)) return null;
-  if (seen()) return { text: "Hayal perdesi", disabled: true, reason: "Bu akşamın oyununu izledin. Yarın akşam yeni bir oyun var." };
-  return { text: "Hayal perdesi: " + playOf().name + " (30 dk)", main: true, fn: () => { sc.leave(); if (!R.scene) openScene("karagoz"); } };
+  if (seen()) return { text: _t("Hayal perdesi"), disabled: true, reason: _t("Bu akşamın oyununu izledin. Yarın akşam yeni bir oyun var.") };
+  return { text: _t("Hayal perdesi: ") + playOf().name + _t(" (30 dk)"), main: true, fn: () => { sc.leave(); if (!R.scene) openScene("karagoz"); } };
 });
-(hooks.dailyMore = hooks.dailyMore || []).push(() => !seen() && mod() < PERDE_TO ? { id: "perde", title: "Hayal perdesi: " + playOf().name, place: "avlu", from: PERDE_FROM, to: PERDE_TO } : null);
-hooks.afterDinner = () => perdeOpen() ? { text: "Avluya, hayal perdesine geç (" + playOf().name + ")", main: true } : null;
+(hooks.dailyMore = hooks.dailyMore || []).push(() => !seen() && mod() < PERDE_TO ? { id: "perde", title: _t("Hayal perdesi: ") + playOf().name, place: "avlu", from: PERDE_FROM, to: PERDE_TO } : null);
+hooks.afterDinner = () => perdeOpen() ? { text: _t("Avluya, hayal perdesine geç (") + playOf().name + ")", main: true } : null;

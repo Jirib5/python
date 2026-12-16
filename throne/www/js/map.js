@@ -1,4 +1,5 @@
 // Kütahya sarayının kuşbakışı haritası.
+import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
 import { daylight, shade, lampGlow } from "./art.js";
 
@@ -149,7 +150,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
   }
   // etiketler
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = `600 ${Math.round(22)}px Marcellus, Georgia, serif`;
+  ctx.font = _t`600 ${Math.round(22)}px Marcellus, Georgia, serif`;
   for (const id in PLACES) {
     const p = PLACES[id], cx = p.x + p.w / 2, cy = id === "bahce" ? p.y + 22 : p.y + p.h - 18;
     const tw = ctx.measureText(p.short).width + 18;
@@ -179,7 +180,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
     ctx.fillStyle = `rgba(236,208,140,${0.25 + 0.15 * Math.sin(pulse)})`; ctx.beginPath(); ctx.arc(x, y, 26 + 4 * Math.sin(pulse), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#2a0810"; ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.arc(x, y - 16, 14, Math.PI * 0.8, Math.PI * 0.2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#ecd08c"; ctx.beginPath(); ctx.arc(x, y - 18, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#2a0810"; ctx.font = "700 13px Spectral, Georgia, serif"; ctx.fillText("Sen", x, y - 17);
+    ctx.fillStyle = "#2a0810"; ctx.font = "700 13px Spectral, Georgia, serif"; ctx.fillText(_t("Sen"), x, y - 17);
   }
   ctx.restore();
 }
