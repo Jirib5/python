@@ -790,11 +790,31 @@ function nearestOwn(g, c, p, port = false) {
   for (const q of PIDS) if (g.owner[q] === c && (!port || GEO.isPort[q])) { const d = dist(pxy(q), pxy(p)); if (d < bd) { bd = d; best = q; } }
   return best;
 }
+// Tarih oyun başlayana kadar gerçektir; ondan sonra kurgu. Olaylar kayabilir, olmayabilir;
+// kimin savaşacağı ilişkilere ve güce, kimin toprak alacağı gerçek savaşlara bağlıdır.
+const roll = p => Math.random() < p;
+function fictionFate(g, e) {
+  const pl = g.player, aw = (a, b) => g.c[a] && g.c[b] && atWar(g, a, b);
+  if (e.peace) return aw(e.peace[0], e.peace[1]);
+  if (e.cede) return e.cede.every(([p, to]) => g.owner[p] !== to && aw(g.owner[p], to) && (to !== pl || power(g, pl) > power(g, g.owner[p]) * 0.8) && g.owner[p] !== pl) && roll(0.75);
+  if (e.annex) return e.annex.every(c => g.c[c] && g.c[c].alive) && !e.annex.includes(pl) && roll(0.7);
+  if (e.war) {
+    const [a, d] = e.war; if (a === pl) return true;
+    if (allied(g, a, d)) return false;
+    let p = Math.max(0.2, Math.min(0.9, 0.6 - ((g.c[a].rel[d] || 0) / 150)));
+    if (d === pl && power(g, pl) > power(g, a) * 1.5) p *= 0.5;
+    return roll(p);
+  }
+  return roll(e.fx ? 0.7 : 0.85);
+}
 function history(g, R) {
   const now = monthIdx(g);
-  // hükümdarlar
+  if (g.histStart == null) g.histStart = now - 1;
+  if (!g.drift) g.drift = {};
+  // hükümdarlar: başlangıçtan sonra ölüm tarihleri kayar
   for (const s of SUCCESSION) {
-    const key = s.join("|"); if (g.sucDone[key] || s[0] * 12 + s[1] - 1 > now) continue;
+    const key = s.join("|"), base = s[0] * 12 + s[1] - 1; if (g.sucDone[key] || base > now) continue;
+    if (base > g.histStart) { if (g.drift[key] == null) g.drift[key] = Math.floor(Math.random() * 31); if (base + g.drift[key] > now) continue; }
     g.sucDone[key] = 1;
     const c = s[2]; if (!g.c[c] || !g.c[c].alive) continue;
     if (c === g.player && g.mode === "sehzade") continue;
@@ -804,11 +824,17 @@ function history(g, R) {
   }
   // olaylar
   for (let i = 0; i < EVENTS.length; i++) {
-    const e = EVENTS[i]; if (g.evDone[i] || e.y * 12 + e.m - 1 > now) continue;
+    const e = EVENTS[i], base = e.y * 12 + e.m - 1; if (g.evDone[i] || base > now) continue;
+    const fiction = base > g.histStart;
+    if (fiction && !(e.war && e.war[0] === g.player)) { if (g.drift[i] == null) g.drift[i] = Math.floor(Math.random() * 11); if (base + g.drift[i] > now) continue; }
     g.evDone[i] = 1;
     if (e.who.some(c => c !== "fel" && g.c[c] && !g.c[c].alive)) continue;
     if (e.who[0] === "fel" && !g.c.fel.alive) continue;
     const mine = e.who.includes(g.player);
+    if (fiction && !fictionFate(g, e)) {
+      if (!e.peace && (mine || e.who.some(c => allied(g, c, g.player) || atWar(g, c, g.player)) || e.lepanto || e.armada)) logEv(g, _t("Tarih başka aktı"), _t`Gerçek tarihte ${MONTHS_TR[e.m - 1]} ${e.y}: "${e.t}". Bu dünyada olmadı.`, "tarih", e.who);
+      continue;
+    }
     const agg = e.who[0], def = e.who[1];
     if (e.war && mine && agg === g.player) { R.events.push({ ...e, idx: i, ask: "war" }); continue; }
     if (e.peace && mine && atWar(g, e.peace[0], e.peace[1])) { R.events.push({ ...e, idx: i, ask: "peace" }); continue; }

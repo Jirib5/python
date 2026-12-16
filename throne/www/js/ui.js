@@ -13,7 +13,7 @@ import { drawPlace } from "./placeart.js";
 import { portrait } from "./paint.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
-import { chapter, goalDone } from "./story.js";
+import { chapter, goalDone, isFree, LEARN_DAYS } from "./story.js";
 import { unread } from "./letters.js";
 import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit, tastes } from "./shop.js";
 import { ihsanLine, ihsanDue, nisanCount, unvan, nextUnvan, NISAN } from "./rewards.js";
@@ -188,12 +188,15 @@ const SCREENS = {
     }
     const sReason = sleepBlock();
     const ch = chapter();
+    const free = isFree();
     const goals = ch.goals.map(g => {
       const d = goalDone(g);
-      return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}</span></li>`;
+      return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
     }).join("");
-    const reign = S.w.counters.bolum_bitti_3 ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.")) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
-    const taht = card(_t("Taht yolu"), p(S.w.counters.bolum_bitti_3 ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
+    const chapHead = free ? _t`Serbest · Fırsatlar` : _t`Öğrenme günleri · Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}`;
+    const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(ch.title + " · " + _t("Hedefler sana sarayı öğretir. Beşinci gün büyük haber gelir; ondan sonra serbestsin."));
+    const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
+    const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
     const stars = evs.filter(e => !e.daily), daily = evs.filter(e => e.daily);
@@ -205,7 +208,7 @@ const SCREENS = {
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
-    return reign + card(_t("Bölüm ") + S.w.chapter + ": " + ch.title, `<ul class="goals">${goals}</ul>`, _t("wide chap")) + calCard + evCard + taht
+    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + calCard + evCard + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
       + heybe()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))

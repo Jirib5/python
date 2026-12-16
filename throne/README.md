@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.18.0 güncellemesi: öğrenme günleri, serbest oyun ve kurgu tarih
+
+- **İlk beş gün öğrenme günleri**: Bugün sekmesinde "Öğrenme günleri · Gün N/5" kartı. Her hedefin altında nasıl yapılacağını söyleyen kısa bir ipucu var.
+- **Beşinci günden sonra serbestsin**: büyük haber gelince hedefler "Fırsatlar" olur ve artık zorunlu değildir. "Yıllar geçsin" kartı hemen açılır; istediğin zaman tahta yürüyebilirsin. Fırsatları değerlendirdikçe o gecenin şansı artar.
+- Taht yolu penceresi sadeleşti; gizli Cihan Hâkimiyeti yolundan söz etmiyor.
+- **Tarih oyun başlayana kadar gerçek, sonrası kurgu**: tahta çıktığın andan sonra tarihî olaylar birkaç ay kayabilir ya da hiç olmayabilir. Savaşlar ilişkilere ve güce, toprak el değiştirmesi gerçek savaşlara bağlı; güçlüysen sana savaş açılma ihtimali düşer. Hükümdarların ve paşaların ölüm tarihleri de kayar. Olmayan bir olay vakayinamede "Tarih başka aktı" diye yazılır.
+- Bütün yeni metinler İngilizce de var.
+
 ## 0.17.0 güncellemesi: ayarlar, sade metinler, padişahın sarayı ve ömrü
 
 - **Ayarlar yeniden düzenlendi**: bölümler (Ses ve görünüm, Dil · Language, Ödüller, Oyun), açma-kapama anahtarları, yazı boyutu ve dil için seçmeli düğmeler. Premium artık düz bir yazı değil, taçlı mor-altın bir kart.
