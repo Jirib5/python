@@ -14,8 +14,8 @@ import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
-import { formatNarr, formatChoice, speak, stopSpeaking } from "./text.js";
-import { settings } from "./audio.js";
+import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking } from "./text.js";
+import { settings, animSound } from "./audio.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, "Sakin"])[1];
@@ -59,7 +59,10 @@ export const sceneExtras = [];
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => {
-    sc.text = t; $("sc-narr").innerHTML = formatNarr(t);
+    sc.text = t;
+    const parts = splitNarr(t), g = $("sc-gains");
+    $("sc-narr").innerHTML = parts.story;
+    if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">Kazandıkların</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
     if (settings.voice && t) speak(t.split(/\n{2,}/).slice(-2).join("\n\n"));
   };
   sc.addText = t => sc.setText(sc.text + t);
@@ -84,7 +87,8 @@ export function makeScene(def) {
     }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = a.real || 8; }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? " · hızlandırmak için resme dokun" : ""); bl.hidden = false;
-    const r = await perform(a);
+    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode) : () => {};
+    let r; try { r = await perform(a); } finally { stopSnd(); }
     if (sc.anim) { sc.anim = null; drawArt(); }
     bl.hidden = true; sc.busy = false;
     return r;
@@ -776,7 +780,8 @@ function dinnerScene() {
     present.forEach(id => S.w.memories[id].push(s));
     sc.addText("\n\n" + text);
     addCounter("sofra_toplam");
-    sc.setChoices([{ text: "Sofradan kalk", fn: sc.leave }]);
+    const kg = hooks.afterDinner && hooks.afterDinner();
+    sc.setChoices([kg ? { ...kg, fn: () => { sc.leave(); if (!R.scene) openScene("karagoz"); } } : null, { text: "Sofradan kalk", fn: sc.leave, small: !!kg }].filter(Boolean));
     portraits();
   }
   const c = () => S.w.counters;

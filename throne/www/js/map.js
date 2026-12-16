@@ -13,7 +13,7 @@ export function hitPlace(px, py) {
   return null;
 }
 
-const ROOF = { oda: "#9a3b2e", anne: "#9a3b2e", hamam: "#8c9096", ders: "#9a3b2e", kutuphane: "#9a3b2e", baba: "#7d2a24", ahir: "#7a5634", avlu: null, bahce: null, talim: null };
+const ROOF = { oda: "#9a3b2e", anne: "#9a3b2e", hamam: "#8c9096", ders: "#9a3b2e", kutuphane: "#9a3b2e", baba: "#7d2a24", ahir: "#7a5634", sifahane: "#4f6a48", avlu: null, bahce: null, talim: null };
 
 function stoneRect(ctx, x, y, w, h, k) {
   ctx.fillStyle = shade("#d9c7a2", k); ctx.fillRect(x, y, w, h);

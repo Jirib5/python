@@ -65,6 +65,7 @@ async function ferhadChat(sc) {
 
 // Kapanış sözleri: herkes kendi diliyle uğurlar
 const CLOSE_TEXT = {
+  sifahane: "Hekim Mahmud Efendi kavanozların ağzını kapatıyor: \"Hastalar uyusun, şehzadem. Bir derdin olursa sabah ezanından sonra gel.\"",
   anne: "Annen yanına gelip saçını okşuyor: \"Geç oldu yavrum. Haydi odana, yarın yine gel.\"",
   hamam: "Külhancı ateşi söndürüyor: \"Hamam soğudu şehzadem, yarın sabah yine ısıtırız.\"",
   ders: "Hoca Sinan Efendi kitabını kapatıyor: \"Bugünlük bu kadar, şehzadem. Gözlerini dinlendir.\"",
@@ -478,7 +479,7 @@ SCENES.talim = () => {
   }
   async function run() {
     const st = streak("talim");
-    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: scaled({ dayaniklilik: .7, kuvvet: .15, sabir: .2 }, st.mul), rep: "kosu" });
+    const r = await sc.run({ title: "Koşuyorsun", minutes: 20, kind: "bedensel", mental: -1, physical: 8, traits: scaled({ dayaniklilik: .7, kuvvet: .15, sabir: .2 }, st.mul), rep: "kosu", anim: "kosu", real: 8 });
     sc.after("Meydanın çevresinde tur atıyorsun. Nefesin açılıyor, bacakların yanıyor." + streakNote(st, "ferhad"), r);
   }
   return sc;
@@ -760,6 +761,70 @@ SCENES.baba = () => {
   function clerkClue() {
     c().ipucu_katip = 1;
     journal("Kâtip Mehmed Efendi, babanın Üsküdar'a kadar menzillere haber gönderttiğini söyledi.", "duyulan", ["ipucu"]);
+  }
+  return sc;
+};
+
+// ============================================================ şifahane: hekim muayenesi, şurup, otlar
+const HERBS = [
+  ["Papatya", "sinir yatıştırır, uykuyu tatlandırır"],
+  ["Nane", "mideyi rahatlatır, baş ağrısını hafifletir"],
+  ["Ihlamur", "öksürüğe ve soğuk algınlığına iyi gelir"],
+  ["Adaçayı", "boğazı temizler, yarayı kurutur"],
+  ["Kekik", "nefes yolunu açar, bağırsak kurtlarını düşürür"],
+  ["Rezene", "gaz söker, emzikli kadına süt yapar"],
+  ["Sarı kantaron", "yarayı iyileştirir; kantaron yağı her ordunun heybesindedir"],
+  ["Meyankökü", "öksürüğü keser ama çok içilirse yüzü şişirir"],
+];
+SCENES.sifahane = () => {
+  const sc = placeScene("sifahane", {
+    intro: () => "Raflarda sıra sıra kavanozlar; otların keskin kokusu havaya sinmiş. Sedirlerde iki hasta yatıyor. Hekim Mahmud Efendi havanda bir şeyler dövüyor, seni görünce eğiliyor.",
+    choices: () => {
+      const low = S.p.health >= 95;
+      return [
+        { text: "Hekime muayene ol (15 dk)", main: !flag("muayene"), fn: examine, disabled: flag("muayene"), reason: flag("muayene") ? "Hekim bugün seni muayene etti. \"Nabzını yarın yine yoklarım.\"" : "" },
+        { text: "Şifa şurubu iç (20 akçe)", fn: syrup, disabled: flag("surup") || low || akce() < 20, reason: flag("surup") ? "Günde bir kâseden fazlası zehir olur, diyor hekim." : low ? "Hekim gülüyor: \"Sağlığın yerinde; ilaç hastaya verilir.\"" : akce() < 20 ? "Şurubun bedeli 20 akçe." : "" },
+        { text: "Otların sırrını öğren (30 dk)", fn: herbs, disabled: flag("otlar"), reason: flag("otlar") ? "Hekim bugünlük bu kadar anlattı. Yarın başka bir ot gösterecek." : "" },
+        { text: "Hastalara geçmiş olsun de (15 dk)", fn: visit, disabled: flag("hastaziyaret"), reason: flag("hastaziyaret") ? "Bugün hastaları ziyaret ettin." : "" },
+      ];
+    },
+  });
+  async function examine() {
+    const r = await sc.run({ title: "Hekim nabzını yokluyor", minutes: 15, kind: "sakin", mental: 0, physical: 0, traits: {}, who: "hekim" });
+    setFlag("muayene");
+    const p = S.p, out = [];
+    out.push(p.health >= 85 ? "\"Nabzın düzgün, rengin yerinde. Bünyen sağlam.\"" : p.health >= 60 ? "\"Nabzın biraz zayıf. Bedenin yorgun düşmüş; iyi beslen.\"" : "\"Nabzın ince, dilin paslı. Hastalık kapıda bekliyor, şehzadem. Bugün kendini yorma.\"");
+    if (p.awake > 16 * 60) out.push("\"Gözlerin kızarmış. Uykusuz kalan beden hastalığa kapı açar. Bu gece erken yat.\"");
+    else if (p.physical > 60) out.push("\"Kasların gergin. Hamama gir, sıcak su düğümleri çözer.\"");
+    else if (p.mental > 60) out.push("\"Zihnin yorulmuş. Bahçede biraz otur, kitabı bir gün kapat.\"");
+    else out.push("\"Böyle devam et. Ölçülü ye, ölçülü uyu; hekime az uğrayan uzun yaşar.\"");
+    const word = p.health >= 85 ? "iyi" : p.health >= 60 ? "orta" : "zayıf";
+    journal("Hekim muayene etti: sağlığın " + word + ".", "beden", ["saglik"]);
+    sc.after("Hekim bileğini tutup nabzını sayıyor, dilini, gözlerinin akını yokluyor.\n\n" + out.join(" ") + "\n\nDurum: Sağlık " + Math.round(p.health) + " · Beden yorgunluğu " + Math.round(p.physical) + " · Zihin yorgunluğu " + Math.round(p.mental), r);
+  }
+  function syrup() {
+    if (!pay(20)) return sc.menu();
+    setFlag("surup");
+    S.p.health = Math.min(100, S.p.health + 8);
+    hooks.sound("coin");
+    sc.after("Hekim kehribar renkli koyu bir şurup uzatıyor: bal, zencefil, tarçın ve içinde ne olduğunu söylemediği bir kök. Acı, sonra tatlı. Göğsünde bir sıcaklık yayılıyor.\n\nDurum: Sağlık +8");
+  }
+  async function herbs() {
+    const k = HERBS[(dayIndex() + counter("ot_ders")) % HERBS.length];
+    const r = await sc.run({ title: "Otları öğreniyorsun", minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { gozlem: .5, zeka: .3 }, who: "hekim" });
+    setFlag("otlar"); addCounter("ot_ders");
+    journal("Hekimden öğrendin: " + k[0] + " " + k[1] + ".", "bilgi", ["ot"]);
+    sc.after(`Hekim bir kavanozu açıp avucuna bir tutam döküyor: "Kokla. Bu ${k[0].toLowerCase()}. ${k[1].charAt(0).toUpperCase() + k[1].slice(1)}. Ama unutma: dozunu bilmeyen hekimin ilacı zehirdir."\n\nÖğrendin: ${k[0]}, ${k[1]}.`, r);
+  }
+  async function visit() {
+    const r = await sc.run({ title: "Hastaların yanındasın", minutes: 15, kind: "sosyal", mental: 2, physical: 0, traits: { sosyal: .3, sabir: .2 } });
+    setFlag("hastaziyaret"); addCounter("hasta_ziyaret");
+    if (counter("hasta_ziyaret") === 3) addItibar(1, "Hizmetkârlar şehzadenin hastaları ziyaret ettiğini konuşuyor:");
+    sc.after(pick([
+      "Ateşler içinde yatan genç bir bostancının alnına ıslak bez koyuyorsun. Gözlerini aralayıp fısıldıyor: \"Şehzadem… siz mi?\" Hekim başını sallıyor: \"Ziyaretin ilaçtan iyi gelir.\"",
+      "Ayağı kırılmış yaşlı bir aşçı, seni görünce doğrulmaya çalışıyor. \"Yat, baba,\" diyorsun. Gözleri doluyor.",
+      "Sedirdeki çocuk, ahırın çırağı Kerem. Attan düşmüş. Ona Kırat'ın hikâyesini anlatıyorsun; ağrısını unutup gülüyor.",
+    ]), r);
   }
   return sc;
 };
