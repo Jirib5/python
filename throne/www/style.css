@@ -1405,3 +1405,19 @@ body { font-variant-numeric: lining-nums; }
 .st-tile small { font-size: 11.5px; opacity: .7; }
 .st-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .st-note { margin: 2px 0 0; font-size: 12px; opacity: .6; text-align: center; }
+/* 0.17 Divan: bağlar, has oda, ocak */
+.rw-bonds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.rw-bonds > span { display: inline-flex; align-items: center; font-size: 12px; color: var(--beige, #d8c8a8); }
+.rw-bonds small { display: inline !important; min-width: 44px; font-size: 12px !important; }
+.rw-bonds .rw-bar { width: 58px; margin-left: 4px; }
+.rw-palace { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.rw-pal { padding: 12px 14px; border-radius: 12px; background: linear-gradient(160deg, rgba(58,90,58,.28), rgba(0,0,0,.25)); box-shadow: inset 0 0 0 1px rgba(232,194,122,.28); }
+.rw-pal + .rw-pal { background: linear-gradient(160deg, rgba(42,74,122,.3), rgba(0,0,0,.25)); }
+.rw-pal.bad { box-shadow: inset 0 0 0 1px rgba(192,57,43,.6); }
+.rw-pal b { font: 600 16px var(--serif, Georgia, serif); color: var(--cream, #f4e7cc); }
+.rw-pal small { display: block; color: var(--muted, #a89880); font-size: 12px; }
+.rw-pal p { margin: 6px 0 8px; font-size: 13px; color: var(--beige, #d8c8a8); }
+.rw-mix { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.2); }
+.rw-mix span { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--beige, #d8c8a8); }
+.rw-mix span b { color: var(--cream, #f4e7cc); font-weight: 600; }
+.rw-mix .rw-tip { grid-column: 1 / -1; margin: 2px 0 0; }

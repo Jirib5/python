@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.17.0 güncellemesi: ayarlar, sade metinler, padişahın sarayı ve ömrü
+
+- **Ayarlar yeniden düzenlendi**: bölümler (Ses ve görünüm, Dil · Language, Ödüller, Oyun), açma-kapama anahtarları, yazı boyutu ve dil için seçmeli düğmeler. Premium artık düz bir yazı değil, taçlı mor-altın bir kart.
+- **Metinler sadeleşti**: en uzun 59 anlatım metni kısaltıldı (Türkçe ve İngilizce). Şehzadenin yaşı her yerde on altı.
+- **Paşaların bağları**: Divan'da her paşanın güven, saygı ve sevgisi ayrı çubuklarla görünür; sadakat bu üçünden beslenir. Makam vermek güveni, zafer ve sert kararlar saygıyı, bahşiş sevgiyi artırır; azil ve katl güveni düşürür.
+- **Suikast tertibi**: sadakati düşük paşalar, gevşek ocak ve bozuk nizam bir tertibi büyütür. Sadık bir **has odabaşı** (Cafer Ağa) önceden haber verir: tertipçiyi katlettir, gönlünü al, muhafızı ikiye katla ya da önemseme. Gece baskınında dövüşebilir, gizli geçitten kaçabilir ya da has odabaşına seslenebilirsin; o seni korurken ölebilir. Yaralanmak ya da ölmek de mümkün.
+- **Yeniçeri Ocağı kartı**: disiplinin hâli ve iki ayda bir "Talim yaptır".
+- **Ordunun terkibi**: ordu panelinde yeniçeri, tımarlı sipahi, topçu ve azap sayıları.
+- **Hayat boyu saltanat**: padişah yaşlanır (şehzade 1550 doğumlu), altmışlardan sonra hastalanabilir, zehirlenebilir; ortalama yetmiş civarı ölür. Ölünce saltanatın **son sözü** gelir: nizam, kazanılan ve kaybedilen şehirler, yapılar, varis ve kardeş meselesine göre iyi ya da kötü bir anlatı ve tarihin sana verdiği lakap (Âdil, Gazi, Yapıcı…).
+- Bütün yeni metinler İngilizce de var.
+
 ## 0.16.0 güncellemesi: İngilizce
 
 - **Oyun artık İngilizce de oynanır.** Şehzade hikâyesinin bütün anlatımı, konuşmalar, olaylar, rüyalar, kitaplar, çarşı, takvim, Karagöz, satranç ve mangala, Cihan Hâkimiyeti metinleri ve ana ekran doğal İngilizceye çevrildi (yaklaşık 4.300 metin).
