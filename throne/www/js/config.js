@@ -1,12 +1,20 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.22.0";
+export const VERSION = "0.23.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
 // Oyuncunun adı henüz seçilmedi (tasarımda açık konu). Oyun ona şimdilik "şehzadem" diye seslenir.
 export const PLAYER_NAME = _t("Şehzade");
+// Şehzadenin adı: dönemin kısa bir listesinden seçilir, oyuncu kendisi yazamaz.
+export const PRINCE_NAMES = [
+  { id: "Korkud", note: _t("II. Bayezid'in âlim ve şair oğlu da bu adı taşırdı.") },
+  { id: "Ahmed", note: _t("Peygamberin adlarından; sarayda en sevilen adlardan biri.") },
+  { id: "Orhan", note: _t("Osman Gazi'nin oğlu, devletin ikinci beyi bu adı taşırdı.") },
+  { id: "Yakub", note: _t("I. Murad'ın oğlu Yakub Çelebi de bu adı taşırdı.") },
+];
+export const princeName = given => PLAYER_NAME + " " + (given || "Korkud");
 
 // Tüm dakikalar gece yarısından itibaren sayılır (420 = 07:00).
 export const C = {
@@ -204,7 +212,7 @@ export const PLACES = {
   anne:      { name: _t("Annenin dairesi"), short: _t("Annen"), x: 80, y: 205, w: 170, h: 125, door: [250, 268], hours: [360, 1200], info: _t("Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur.") },
   hamam:     { name: _t("Hamam"), short: _t("Hamam"), x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1200], info: _t("Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin.") },
   ders:      { name: _t("Ders odası"), short: _t("Ders"), x: 320, y: 70, w: 170, h: 115, door: [405, 185], hours: [420, 1080], info: _t("Hoca Sinan Efendi sabahları burada ders verir.") },
-  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [480, 1080], info: _t("Babanın kitapları ve sarayın yazmaları. 08:00'de açılır, 18:00'de kapanır.") },
+  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [720, 1200], info: _t("Babanın kitapları ve sarayın yazmaları. 12:00'de açılır, 20:00'de kapanır.") },
   bahce:     { name: _t("Saray bahçesi"), short: _t("Bahçe"), x: 320, y: 225, w: 355, h: 205, door: [497, 430], hours: [300, 1320], info: _t("Serviler, havuz, nar ağaçları. Bahçıvan Yusuf Usta burada çalışır.") },
   baba:      { name: _t("Selamlık"), short: _t("Selamlık"), x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: _t("Babanın dairesi ve sancağın divanı.") },
   talim:     { name: _t("Talim meydanı"), short: _t("Talim"), x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: _t("Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı.") },

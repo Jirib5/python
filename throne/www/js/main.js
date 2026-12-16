@@ -71,9 +71,9 @@ function showStory() {
 }
 document.documentElement.classList.toggle("big", !!settings.bigText);
 
-function startNew() {
+function startNew(given) {
   if (R.scene) closeScene();
-  newGame();
+  newGame(given);
   showTab("bugun");
   toast(_t("Yeni bir gün başlıyor. Saat haritada akar; bir yere girince ya da biriyle konuşunca bekler."));
 }
@@ -100,7 +100,7 @@ const ACTIONS = {
   },
   reign() {
     modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+      { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
       { text: _t("Vazgeç"), small: true },
     ]);
   },
@@ -339,7 +339,7 @@ function hideTitle() {
   if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
-const flowNew = skipLang => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }, skipLang === true); };
+const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }, skipLang === true); };
 // ---------- kayıt yerleri: üç ayrı oyun
 function slotHtml(i) {
   const d = slotData(i);

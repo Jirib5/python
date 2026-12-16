@@ -1,5 +1,5 @@
 // Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
-import { C, CHARS, TRAITS, TRAIT_MIGRATE, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME } from "./config.js";
+import { C, CHARS, TRAITS, TRAIT_MIGRATE, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME, princeName } from "./config.js";
 import { posmod } from "./util.js";
 
 export let S = null;
@@ -21,7 +21,7 @@ export function freshState() {
   return {
     v: VERSION, t: C.START_MIN, speed: 1,
     p: {
-      name: PLAYER_NAME, age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
+      name: princeName("Korkud"), given: "Korkud", age: C.START_AGE, mental: 12, physical: 8, health: 92, awake: 60, restUsed: 0,
       state: "uyanik", loc: "oda", traits, outfit: "kaftan_yesil", plume: false,
       warned: { long: false, veryLong: false, health: false },
     },
@@ -106,6 +106,9 @@ export function load(slot = curSlot()) {
     for (const id in f.w.known) if (!(id in S.w.known)) S.w.known[id] = f.w.known[id];
     for (const id in f.w.memories) if (!Array.isArray(S.w.memories[id])) S.w.memories[id] = [];
     // Yarıda kalan dinlenme, uyku, faaliyet ya da sahne yeniden açılışta sürmez.
+    // 0.23: şehzadenin bir adı var (eski kayıtlarda Korkud); ad dile göre yeniden kurulur.
+    if (!S.p.given) S.p.given = "Korkud";
+    S.p.name = princeName(S.p.given);
     S.p.state = "uyanik"; S.p.travel = null; S.v = VERSION;
     if (!["oda","anne","hamam","ders","kutuphane","bahce","baba","talim","ahir","avlu"].includes(S.p.loc)) S.p.loc = "oda";
     R.lastSaveT = S.t;

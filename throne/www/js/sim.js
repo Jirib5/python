@@ -1,6 +1,6 @@
 // Zamanın akışı, beden, dünya kuralları.
 import { _t } from "./i18n.js";
-import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN } from "./config.js";
+import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, princeName } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 
@@ -298,9 +298,10 @@ export async function perform(a) {
 }
 
 // ============================================================ yeni oyun
-export function newGame() {
+export function newGame(given) {
   finishSpend();
   setS(freshState());
+  if (given) { S.p.given = given; S.p.name = princeName(given); }
   startDay();
   journal(_t("Kütahya sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim burada sancakbeyi; deden Sultan Süleyman Macaristan seferinde. Akşam yemeği 19:00'da annenin dairesinde."), "olay", ["baslangic"]);
   R.paused = false; R.lastSaveT = S.t; R.html = {};

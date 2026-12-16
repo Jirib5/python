@@ -9,6 +9,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.23.0: şehzadenin adı (Korkud, Ahmed, Orhan, Yakub); kütüphane 12:00–20:00; girişteki kilitli devletler kalktı.
 - 0.22.0: hocanla satranç (ders gibi, günde bir); ilk gün babanla bahçede satranç ya da mangala.
 - 0.21.0: duraklatma yerine kendiliğinden duran saat; Premium 2×/3×/5× hız; cuma harçlığı ve haftalık ahır masrafı; kuvvet ve dinçlik macunu; destekçi paketi; premium ihsan kozmetiği.
 - 0.20.0: tüccarla tahtada satranç; yere göre sesler; kısa yazılar; rüşvet ve kötü kararla özellik ve itibar kaybı; karakter mizaçları.
