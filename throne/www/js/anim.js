@@ -1,5 +1,6 @@
 // Faaliyet animasyonları: bir şey yaptığında gerçekten görürsün.
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
+import { _t } from "./i18n.js";
 import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
 import { drawTalker, nameTag } from "./talker.js";
 import { drawFlat, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
@@ -137,7 +138,7 @@ function walker(ctx, x, y, s, t, look, walking) {
 function bubble(ctx, x, y, text, a, fs) {
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a;
-  ctx.font = `500 ${fs}px Spectral, Georgia, serif`;
+  ctx.font = _t`500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const bx = Math.max(4, Math.min(ctx.canvas.clientWidth - pw - 4, x - pw / 2)), by = y - ph - fs * 0.6;
   ctx.fillStyle = "rgba(251,246,234,.96)"; ctx.strokeStyle = "rgba(90,60,30,.55)"; ctx.lineWidth = 1;
@@ -149,11 +150,11 @@ function bubble(ctx, x, y, text, a, fs) {
 }
 
 const TALK = [
-  ["Zigetvar'dan haber var mı?", "Ulaklar susuyor, kardeş."],
-  ["Narh yine arttı, bir okka et kaç oldu!", "Kadı efendi duysun bunu."],
-  ["Kervan Bursa'dan ipek getirmiş!", "Hacı Ömer hepsini alır."],
-  ["Şehzademizi gördün mü?", "Kapıda, bize bakıyor!"],
-  ["Çömlekçiler fırınları yaktı.", "Bu yıl çini bol olacak."],
+  [_t("Zigetvar'dan haber var mı?"), _t("Ulaklar susuyor, kardeş.")],
+  [_t("Narh yine arttı, bir okka et kaç oldu!"), _t("Kadı efendi duysun bunu.")],
+  [_t("Kervan Bursa'dan ipek getirmiş!"), _t("Hacı Ömer hepsini alır.")],
+  [_t("Şehzademizi gördün mü?"), _t("Kapıda, bize bakıyor!")],
+  [_t("Çömlekçiler fırınları yaktı."), _t("Bu yıl çini bol olacak.")],
 ];
 const PEOPLE = [
   { robe: "#6b3a2a", trim: "#d9b48f", head: "sarik" },
@@ -365,7 +366,7 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
   const ts = Math.min(h * 0.85, w * 0.42), fy = h - ts * 0.9;
   drawTalker(ctx, w * 0.2, h + ts * 0.03, ts, "sen", { t, look, expr: "mutlu", gesture: t < 1.2 ? 1 : 1 - fly, seed: 1 });
   drawTalker(ctx, w * 0.8, h + ts * 0.03, ts, ex.to, { t, dir: -1, expr: joy > 0.5 ? ex.faceAfter || "mutlu" : ex.face || "dusunceli", talk: joy > 0.4 && t < 3.4 ? 1 : 0, seed: 3 });
-  nameTag(ctx, w * 0.2, h - fs * 2.1, "Sen", fs); nameTag(ctx, w * 0.8, h - fs * 2.1, ex.name || "", fs);
+  nameTag(ctx, w * 0.2, h - fs * 2.1, _t("Sen"), fs); nameTag(ctx, w * 0.8, h - fs * 2.1, ex.name || "", fs);
   // kutu yay çizerek süzülür
   const bx = w * 0.2 + (w * 0.6) * fly, by = h * 0.62 - Math.sin(fly * Math.PI) * h * 0.28 + Math.sin(t * 5) * (1 - fly) * 2;
   const bs = s * 0.14;
@@ -382,13 +383,13 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
       else { ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, bs * 0.05), 0, Math.PI * 2); ctx.fill(); }
     }
   }
-  const say = ex.taste == null ? (ex.fav ? "♥" : "Teşekkürler") : ex.taste >= 2 ? "♥" : ex.taste === 1 ? "Ne güzel!" : ex.taste === 0 ? "Teşekkürler" : ex.taste === -1 ? "Hmm…" : "!";
+  const say = ex.taste == null ? (ex.fav ? "♥" : _t("Teşekkürler")) : ex.taste >= 2 ? "♥" : ex.taste === 1 ? _t("Ne güzel!") : ex.taste === 0 ? _t("Teşekkürler") : ex.taste === -1 ? _t("Hmm…") : "!";
   if (joy > 0) bubble(ctx, w * 0.8, fy - fs * 0.6, say, joy, fs * 1.1);
 }
 
 // ---------- canlı sahne: animasyonu olmayan her iş için tablo yavaşça yaklaşır, işe göre ayrıntı eklenir
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const TALK_WORDS = ["…", "Öyle mi?", "Anlat bakalım.", "Hmm…", "Doğru söylersin.", "Bilmem ki…", "Evet, evet.", "Sonra?"];
+const TALK_WORDS = ["…", _t("Öyle mi?"), _t("Anlat bakalım."), _t("Hmm…"), _t("Doğru söylersin."), _t("Bilmem ki…"), _t("Evet, evet."), _t("Sonra?")];
 const INK = ["ا", "ب", "ت", "ج", "د", "ر", "س", "ع", "ق", "ل", "م", "ن", "و", "ه", "ی"];
 function life(ctx, w, h, m, t, look, ex = {}) {
   const mode = ex.mode || "toz", s = Math.min(w, h), dur = ex.dur || 6, p = Math.min(1, t / dur);
@@ -439,7 +440,7 @@ function life(ctx, w, h, m, t, look, ex = {}) {
     for (let i = 0; i < 8; i++) {
       const k = (t * 0.18 + rnd(i)) % 1, x = w * (0.15 + 0.7 * rnd(i + 2)), y = h * (0.75 - k * 0.45);
       ctx.fillStyle = `rgba(244,215,150,${0.55 * Math.sin(k * Math.PI)})`;
-      ctx.font = `${Math.round(s * (0.05 + rnd(i + 7) * 0.04))}px serif`; ctx.fillText(INK[(i + Math.floor(t / 3)) % INK.length], x, y);
+      ctx.font = _t`${Math.round(s * (0.05 + rnd(i + 7) * 0.04))}px serif`; ctx.fillText(INK[(i + Math.floor(t / 3)) % INK.length], x, y);
     }
   }
   if (mode === "toz" || mode === "kalem") { // ışıkta uçuşan toz
@@ -561,7 +562,7 @@ function writing(ctx, w, h, m, t, look, ex = {}) {
   if (k < 1) hand(ctx, x - sMin * 0.05, y + sMin * 0.06, sMin * 0.14, robe, -0.2, false);
   foldedLetter(ctx, x, y, sMin * 0.06, -0.2 + k * 0.2);
   if (t < SWITCH + 0.5) { ctx.fillStyle = `rgba(18,4,7,${1 - (t - SWITCH) / 0.5})`; ctx.fillRect(0, 0, w, h); }
-  if (k >= 1) bubble(ctx, ux, M.P(990, 812 - 1.15 * 520)[1], ex.fast ? "Hemen yola çıkıyorum, şehzadem!" : "Emredersiniz, şehzadem.", clamp01((t - SWITCH - 2) * 2), Math.max(13, sMin * 0.042));
+  if (k >= 1) bubble(ctx, ux, M.P(990, 812 - 1.15 * 520)[1], ex.fast ? _t("Hemen yola çıkıyorum, şehzadem!") : _t("Emredersiniz, şehzadem."), clamp01((t - SWITCH - 2) * 2), Math.max(13, sMin * 0.042));
 }
 
 // ============================================================ uyku: yatağa uzanma, kararma, sonra rüya (dreamart.js)
@@ -596,7 +597,7 @@ export function drawSleep(ctx, w, h, m, e, look, dream, ex) {
   // karanlıkta "z" harfleri
   if (e < 6.5) for (let i = 0; i < 3; i++) {
     const k = ((e - 4.2) * 0.6 + i / 3) % 1;
-    ctx.fillStyle = `rgba(232,194,122,${0.5 * Math.sin(k * Math.PI)})`; ctx.font = `600 ${Math.round(sMin * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
+    ctx.fillStyle = `rgba(232,194,122,${0.5 * Math.sin(k * Math.PI)})`; ctx.font = _t`600 ${Math.round(sMin * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
     ctx.fillText("z", w * 0.55 + k * sMin * 0.15, h * 0.62 - k * sMin * 0.25);
   }
   if (e < 5.2) return;
@@ -638,7 +639,7 @@ function grooming(ctx, w, h, m, t, look, ex = {}) {
     ctx.fillStyle = "#6a4a2a"; ctx.beginPath(); ctx.moveTo(kx - 50 * u, ky - 70 * u * q); ctx.lineTo(kx + 50 * u, ky - 70 * u * q); ctx.lineTo(kx + 40 * u, ky); ctx.lineTo(kx - 40 * u, ky); ctx.fill();
     E(ctx, ex.oats ? "#d9b860" : "#c8a868", kx, ky - 70 * u * q, 46 * u, 12 * u);
     const [hx2, hy2] = M.P(880, 230);
-    bubble(ctx, hx2, hy2, ex.oats ? "♥ Kişner!" : "Hıhh…", q, Math.max(13, s * 0.045));
+    bubble(ctx, hx2, hy2, ex.oats ? _t("♥ Kişner!") : _t("Hıhh…"), q, Math.max(13, s * 0.045));
   }
 }
 function shadeC(hex, k) { const n = parseInt(hex.slice(1), 16), c = v => Math.round(Math.min(255, v * k)); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; }

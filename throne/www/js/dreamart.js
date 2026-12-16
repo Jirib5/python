@@ -1,4 +1,5 @@
 // Rüya sahneleri: uykunun karanlığından sonra gelen düşler. drawDream(ctx, w, h, id, d, look, ex): d = rüyanın başından beri saniye.
+import { _t } from "./i18n.js";
 import { gallopHorse } from "./anim.js";
 import { person, birds } from "./life.js";
 import { cypress } from "./flat.js";
@@ -301,7 +302,7 @@ D.harfler = (ctx, w, h, d) => {
   for (let i = 0; i < 22; i++) {
     const k = (d * 0.07 + rnd(i + 500)) % 1, x = bx + (rnd(i + 510) - 0.5) * u * 0.5 + Math.sin(d * 0.8 + i) * u * 0.06 * k + (rnd(i + 520) - 0.5) * k * w * 0.7, y = by - u * 0.05 - k * h * 0.75;
     const a = Math.sin(k * Math.PI);
-    if (k < 0.55) { ctx.fillStyle = `rgba(245,210,120,${a})`; ctx.font = `${Math.round(u * (0.04 + k * 0.03))}px "Amiri", "Noto Naskh Arabic", serif`; ctx.fillText(GLYPH[i % GLYPH.length], x, y); }
+    if (k < 0.55) { ctx.fillStyle = `rgba(245,210,120,${a})`; ctx.font = _t`${Math.round(u * (0.04 + k * 0.03))}px "Amiri", "Noto Naskh Arabic", serif`; ctx.fillText(GLYPH[i % GLYPH.length], x, y); }
     else { const f = Math.sin(d * 8 + i) * u * 0.012; ctx.strokeStyle = `rgba(245,225,170,${a})`; ctx.lineWidth = Math.max(1, u * 0.004); ctx.beginPath(); ctx.moveTo(x - u * 0.02, y - f); ctx.quadraticCurveTo(x - u * 0.01, y - u * 0.01, x, y); ctx.quadraticCurveTo(x + u * 0.01, y - u * 0.01, x + u * 0.02, y - f); ctx.stroke(); }
   }
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
@@ -401,7 +402,7 @@ function dreamless(ctx, w, h, d) {
   for (let i = 0; i < 18; i++) { const k = (d * 0.03 + rnd(i + 800)) % 1; E(ctx, `rgba(200,210,240,${0.25 * Math.sin(k * Math.PI)})`, w * (0.45 + rnd(i + 810) * 0.25) - k * u * 0.1, h * (1 - k), 1, 1); }
   for (let i = 0; i < 3; i++) {
     const k = ((d * 0.25) + i / 3) % 1;
-    ctx.fillStyle = `rgba(232,194,122,${0.35 * Math.sin(k * Math.PI)})`; ctx.font = `600 ${Math.round(u * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
+    ctx.fillStyle = `rgba(232,194,122,${0.35 * Math.sin(k * Math.PI)})`; ctx.font = _t`600 ${Math.round(u * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
     ctx.fillText("z", w * 0.55 + k * u * 0.15, h * 0.62 - k * u * 0.25);
   }
 }

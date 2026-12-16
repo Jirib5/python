@@ -1,4 +1,5 @@
 // Cihan simülasyonu: aylık tur, ekonomi, ordular, donanmalar, kuşatmalar, diplomasi, yapay zekâ, tarih.
+import { _t } from "./i18n.js";
 import { SECTORS, compliance, BUILDING } from "./devlet.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, SEA_PTS, EXTRA_LINKS, NO_LINKS, EVENTS, SUCCESSION, START_WARS, START_ALLIES, START_ARMIES, MONTHS_TR } from "./world.js";
 
@@ -152,11 +153,11 @@ export function newRealm(player, o = {}) {
     for (const [p, n] of START_ARMIES[id + "F"] || []) addFleet(g, id, p, n);
   }
   if (o.mode === "sehzade") {
-    g.c.osm.ruler = [o.rulerName || "Sultan Şehzade", 1554];
+    g.c.osm.ruler = [o.rulerName || _t("Sultan Şehzade"), 1554];
     fastForward(g, 1574, 11);
   }
   G = g;
-  logEv(g, "Başlangıç", startText(g), "olay");
+  logEv(g, _t("Başlangıç"), startText(g), "olay");
   return g;
 }
 function startText(g) {
@@ -255,7 +256,7 @@ function destroy(g, c, by) {
   k.wars = []; k.allies = [];
   g.armies = g.armies.filter(a => a.o !== c); g.fleets = g.fleets.filter(f => f.o !== c);
   if (by && g.c[by]) g.c[by].pres += 40;
-  logEv(g, COUNTRIES[c].short + " yıkıldı", COUNTRIES[c].name + " tarih sahnesinden çekildi." + (by ? " Son toprakları " + COUNTRIES[by].short + " eline geçti." : ""), "buyuk", [c, by]);
+  logEv(g, COUNTRIES[c].short + _t(" yıkıldı"), COUNTRIES[c].name + _t(" tarih sahnesinden çekildi.") + (by ? _t(" Son toprakları ") + COUNTRIES[by].short + _t(" eline geçti.") : ""), "buyuk", [c, by]);
   g._fx && g._fx.push({ kind: "fall", c, by });
 }
 export function declare(g, a, b, silent = false) {
@@ -265,7 +266,7 @@ export function declare(g, a, b, silent = false) {
   g.c[a].warStart[b] = g.c[b].warStart[a] = monthIdx(g);
   g.c[a].rel[b] = Math.min(g.c[a].rel[b], -60); g.c[b].rel[a] = Math.min(g.c[b].rel[a], -70);
   if (g.trade) g.trade = g.trade.filter(t => !((t.a === a && t.b === b) || (t.a === b && t.b === a)));
-  if (!silent) logEv(g, "Savaş: " + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + ", " + COUNTRIES[b].name + "'na savaş ilan etti.", "savas", [a, b]);
+  if (!silent) logEv(g, _t("Savaş: ") + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + ", " + COUNTRIES[b].name + _t("'na savaş ilan etti."), "savas", [a, b]);
   return true;
 }
 export function makePeace(g, a, b, silent = false) {
@@ -276,7 +277,7 @@ export function makePeace(g, a, b, silent = false) {
   for (const p of PIDS) { const s = g.siege[p]; if (s && ((s.by === a && g.owner[p] === b) || (s.by === b && g.owner[p] === a))) delete g.siege[p]; }
   // yabancı topraktaki ordular evine döner
   for (const ar of g.armies) if ((ar.o === a && g.owner[ar.p] === b) || (ar.o === b && g.owner[ar.p] === a)) sendHome(g, ar);
-  if (!silent) logEv(g, "Barış: " + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + " barış yaptı. Ele geçirilen topraklar yeni sahiplerinde kaldı.", "baris", [a, b]);
+  if (!silent) logEv(g, _t("Barış: ") + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + _t(" barış yaptı. Ele geçirilen topraklar yeni sahiplerinde kaldı."), "baris", [a, b]);
   return true;
 }
 export function ally(g, a, b) {
@@ -299,15 +300,15 @@ function sendHome(g, ar) {
 
 // ============================================================ oyuncu emirleri
 export function orderMove(g, aid, to) {
-  const a = g.armies.find(x => x.id === aid); if (!a) return "Ordu bulunamadı.";
+  const a = g.armies.find(x => x.id === aid); if (!a) return _t("Ordu bulunamadı.");
   const path = landPath(g, a.p, to, a.o);
-  if (!path) return "Oraya karadan yol yok. Gemiyle taşımayı dene.";
+  if (!path) return _t("Oraya karadan yol yok. Gemiyle taşımayı dene.");
   a.path = path.slice(1); a.ship = null;
   return null;
 }
 export function orderSail(g, fid, to, carryIds = []) {
-  const f = g.fleets.find(x => x.id === fid); if (!f) return "Donanma bulunamadı.";
-  const sp = seaPath(f.p, to); if (!sp) return "Bu limana deniz yolu yok.";
+  const f = g.fleets.find(x => x.id === fid); if (!f) return _t("Donanma bulunamadı.");
+  const sp = seaPath(f.p, to); if (!sp) return _t("Bu limana deniz yolu yok.");
   f.path = { to, nodes: sp.nodes, len: sp.len, done: 0 };
   f.carry = carryIds.filter(id => { const a = g.armies.find(x => x.id === id); return a && a.p === f.p && a.o === f.o; });
   for (const id of f.carry) { const a = g.armies.find(x => x.id === id); a.path = []; a.ship = f.id; }
@@ -315,9 +316,9 @@ export function orderSail(g, fid, to, carryIds = []) {
 }
 export function recruit(g, c, p, n) {
   const k = g.c[c], cost = n / 1000 * 6;
-  if (k.gold < cost) return "Hazine yetmiyor (" + Math.ceil(cost) + " bin altın gerek).";
-  if (k.mp < n) return "Yeterli asker kaynağı yok.";
-  if (g.siege[p]) return "Kuşatma altındaki şehirde asker toplanamaz.";
+  if (k.gold < cost) return _t("Hazine yetmiyor (") + Math.ceil(cost) + _t(" bin altın gerek).");
+  if (k.mp < n) return _t("Yeterli asker kaynağı yok.");
+  if (g.siege[p]) return _t("Kuşatma altındaki şehirde asker toplanamaz.");
   k.gold -= cost; k.mp -= n;
   const here = g.armies.find(a => a.o === c && a.p === p && !a.path.length && !a.ship);
   if (here) { here.mor = (here.mor * here.n + 0.6 * n) / (here.n + n); here.n += n; } else addArmy(g, c, p, n, { mor: 0.6 });
@@ -326,8 +327,8 @@ export function recruit(g, c, p, n) {
 export const shipCost = (g, c, p) => 2.5 * (g.court && c === g.player && g.court.bld[p] && g.court.bld[p].tersane ? 0.65 : 1);
 export function buildShips(g, c, p, n) {
   const k = g.c[c], cost = n * shipCost(g, c, p);
-  if (!GEO.isPort[p]) return "Bu şehrin limanı yok.";
-  if (k.gold < cost) return "Hazine yetmiyor (" + Math.ceil(cost) + " bin altın gerek).";
+  if (!GEO.isPort[p]) return _t("Bu şehrin limanı yok.");
+  if (k.gold < cost) return _t("Hazine yetmiyor (") + Math.ceil(cost) + _t(" bin altın gerek).");
   k.gold -= cost;
   const here = g.fleets.find(f => f.o === c && f.p === p && !f.path);
   if (here) here.n += n; else addFleet(g, c, p, n, { mor: 0.7 });
@@ -335,8 +336,8 @@ export function buildShips(g, c, p, n) {
 }
 export function fortify(g, c, p) {
   const lv = g.fort[p], cost = 30 * (lv + 1);
-  if (lv >= 4) return "Kale en güçlü hâlinde.";
-  if (g.c[c].gold < cost) return "Hazine yetmiyor (" + cost + " bin altın gerek).";
+  if (lv >= 4) return _t("Kale en güçlü hâlinde.");
+  if (g.c[c].gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın gerek).");
   g.c[c].gold -= cost; g.fort[p] = lv + 1; return null;
 }
 export function splitArmy(g, aid) {
@@ -357,54 +358,54 @@ export function diplo(g, kind, a, b) {
     declare(g, a, b);
     callAllies(g, b, a);
     callAllies(g, a, b, true);
-    return { ok: true, text: NB + " ile savaştasın." };
+    return { ok: true, text: NB + _t(" ile savaştasın.") };
   }
   if (kind === "peace") {
     const sc = warScore(g, b, a);   // b'nin gözünden
     const tired = monthIdx(g) - (B.warStart[a] || 0) > 18;
     const ok = sc < -1 || (sc <= 1 && tired && Math.random() < 0.6) || power(g, b) < power(g, a) * 0.45;
-    if (!ok) { A.rel[b] -= 5; return { ok: false, text: NB + " barışı reddetti. Önce sahada üstünlük kurmalısın." }; }
+    if (!ok) { A.rel[b] -= 5; return { ok: false, text: NB + _t(" barışı reddetti. Önce sahada üstünlük kurmalısın.") }; }
     makePeace(g, a, b);
-    if (sc < -3 && B.gold > 50) { const t = Math.round(B.gold * 0.3); B.gold -= t; A.gold += t; return { ok: true, text: NB + " barışı kabul etti ve " + t + " bin altın savaş tazminatı ödedi." }; }
-    return { ok: true, text: NB + " barışı kabul etti. Fethettiğin yerler senin." };
+    if (sc < -3 && B.gold > 50) { const t = Math.round(B.gold * 0.3); B.gold -= t; A.gold += t; return { ok: true, text: NB + _t(" barışı kabul etti ve ") + t + _t(" bin altın savaş tazminatı ödedi.") }; }
+    return { ok: true, text: NB + _t(" barışı kabul etti. Fethettiğin yerler senin.") };
   }
   if (kind === "ally") {
     const enemies = A.wars.filter(x => B.wars.includes(x)).length;
     const ok = B.rel[a] > 35 || (enemies && B.rel[a] > 0) || (B.rel[a] > 15 && power(g, a) > power(g, b) * 1.5);
-    if (!ok) return { ok: false, text: NB + " ittifak teklifini nazikçe geri çevirdi. (İlişkiyi geliştir.)" };
+    if (!ok) return { ok: false, text: NB + _t(" ittifak teklifini nazikçe geri çevirdi. (İlişkiyi geliştir.)") };
     ally(g, a, b); if (a === g.player) g.stats.ally = (g.stats.ally || 0) + 1;
-    return { ok: true, text: NB + " ile ittifak kuruldu." };
+    return { ok: true, text: NB + _t(" ile ittifak kuruldu.") };
   }
   if (kind === "trade") {
-    if (atWar(g, a, b)) return { ok: false, text: "Savaştığın devletle ticaret olmaz." };
-    if (tradeWith(g, a, b)) return { ok: false, text: NB + " ile zaten bir ticaret antlaşman var." };
-    if ((B.rel[a] || 0) < 20) return { ok: false, text: NB + " tüccarlarına kapılarını açmaya yanaşmıyor. (İlişki en az 20 olmalı; önce elçi gönder.)" };
+    if (atWar(g, a, b)) return { ok: false, text: _t("Savaştığın devletle ticaret olmaz.") };
+    if (tradeWith(g, a, b)) return { ok: false, text: NB + _t(" ile zaten bir ticaret antlaşman var.") };
+    if ((B.rel[a] || 0) < 20) return { ok: false, text: NB + _t(" tüccarlarına kapılarını açmaya yanaşmıyor. (İlişki en az 20 olmalı; önce elçi gönder.)") };
     const amt = Math.max(0.4, Math.round((incomeBase(g, a) + incomeBase(g, b)) * 0.015 * 10) / 10);
     (g.trade = g.trade || []).push({ a, b, amt, until: monthIdx(g) + 120 });
     B.rel[a] = Math.min(100, B.rel[a] + 6); A.rel[b] = Math.min(100, A.rel[b] + 6);
     if (a === g.player) g.stats.trade = (g.stats.trade || 0) + 1;
-    logEv(g, "Ticaret: " + COUNTRIES[a].short + " – " + NB, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + " on yıllık bir ticaret antlaşması imzaladı.", "olay", [a, b]);
-    return { ok: true, text: NB + " ile on yıllık ticaret antlaşması imzalandı: iki taraf da ayda " + amt + " bin altın kazanır." };
+    logEv(g, _t("Ticaret: ") + COUNTRIES[a].short + " – " + NB, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + _t(" on yıllık bir ticaret antlaşması imzaladı."), "olay", [a, b]);
+    return { ok: true, text: NB + _t(" ile on yıllık ticaret antlaşması imzalandı: iki taraf da ayda ") + amt + _t(" bin altın kazanır.") };
   }
   if (kind === "spy") {
-    if (A.gold < 10) return { ok: false, text: "Hazine yetmiyor (10 bin altın)." };
+    if (A.gold < 10) return { ok: false, text: _t("Hazine yetmiyor (10 bin altın).") };
     A.gold -= 10;
-    if (Math.random() < 0.25) { B.rel[a] = (B.rel[a] || 0) - 12; return { ok: false, text: "Casusun " + NB + " sarayında yakalandı. İlişkiler soğudu." }; }
+    if (Math.random() < 0.25) { B.rel[a] = (B.rel[a] || 0) - 12; return { ok: false, text: _t("Casusun ") + NB + _t(" sarayında yakalandı. İlişkiler soğudu.") }; }
     (g.spy = g.spy || {})[b] = monthIdx(g) + 12;
-    return { ok: true, text: "Casusun " + NB + " sarayına sızdı. Bir yıl boyunca gizli işlerini öğreneceksin (devletin paneline bak)." };
+    return { ok: true, text: _t("Casusun ") + NB + _t(" sarayına sızdı. Bir yıl boyunca gizli işlerini öğreneceksin (devletin paneline bak).") };
   }
   if (kind === "gift") {
-    if (A.gold < 25) return { ok: false, text: "Hazine yetmiyor." };
+    if (A.gold < 25) return { ok: false, text: _t("Hazine yetmiyor.") };
     A.gold -= 25; B.rel[a] = Math.min(100, B.rel[a] + 18); A.rel[b] = Math.min(100, A.rel[b] + 6);
-    return { ok: true, text: "Elçin hediyelerle " + NB + " sarayına ulaştı. İlişkiler ısınıyor." };
+    return { ok: true, text: _t("Elçin hediyelerle ") + NB + _t(" sarayına ulaştı. İlişkiler ısınıyor.") };
   }
   if (kind === "tribute") {
     const sc = warScore(g, b, a);
-    if (sc > -2 && power(g, b) > power(g, a) * 0.5) return { ok: false, text: NB + " haraç talebini küçümsedi." };
+    if (sc > -2 && power(g, b) > power(g, a) * 0.5) return { ok: false, text: NB + _t(" haraç talebini küçümsedi.") };
     makePeace(g, a, b);
     const amt = Math.max(10, Math.round(incomeBase(g, b) * 2));
     g.tributes.push({ from: b, to: a, amt, until: monthIdx(g) + 120 });
-    return { ok: true, text: NB + " barış karşılığında her yıl " + amt + " bin altın haraç ödemeyi kabul etti." };
+    return { ok: true, text: NB + _t(" barış karşılığında her yıl ") + amt + _t(" bin altın haraç ödemeyi kabul etti.") };
   }
   return { ok: false, text: "" };
 }
@@ -424,15 +425,15 @@ export function neighbors(g, c) {
 // Bir devletin sana karşı niyeti. Casus yoksa yalnızca elçinin gördüğü kadarı bilinir.
 export function intentOf(g, c, to = g.player) {
   const A = g.c[c]; if (!A || !A.alive) return { k: "none", t: "" };
-  if (atWar(g, c, to)) return { k: "war", t: "Seninle savaşta" };
-  if (allied(g, c, to)) return { k: "ally", t: "Müttefikin: çağırınca yardıma gelir" };
+  if (atWar(g, c, to)) return { k: "war", t: _t("Seninle savaşta") };
+  if (allied(g, c, to)) return { k: "ally", t: _t("Müttefikin: çağırınca yardıma gelir") };
   const rel = A.rel[to] || 0, ratio = power(g, c) / Math.max(1, power(g, to));
   const nb = neighbors(g, c).has(to), truce = (A.truce[to] || 0) > monthIdx(g);
-  if (nb && rel < -15 && ratio > 1.9 && !truce) return { k: "threat", t: A.wars.length ? "Sana diş biliyor; şimdilik başka bir savaşla meşgul" : "Sana saldırmaya hazırlanıyor olabilir!" };
-  if (rel < -15) return { k: "hostile", t: ratio < 0.8 ? "Seni sevmiyor ama gücünden çekiniyor" : "Seni sevmiyor" };
-  if (rel > 40) return { k: "friendly", t: "Dostça: ittifaka ve ticarete açık" };
-  if (rel >= 20) return { k: "warm", t: "Sıcak: ticarete açık" };
-  return { k: "wary", t: "Temkinli" };
+  if (nb && rel < -15 && ratio > 1.9 && !truce) return { k: "threat", t: A.wars.length ? _t("Sana diş biliyor; şimdilik başka bir savaşla meşgul") : _t("Sana saldırmaya hazırlanıyor olabilir!") };
+  if (rel < -15) return { k: "hostile", t: ratio < 0.8 ? _t("Seni sevmiyor ama gücünden çekiniyor") : _t("Seni sevmiyor") };
+  if (rel > 40) return { k: "friendly", t: _t("Dostça: ittifaka ve ticarete açık") };
+  if (rel >= 20) return { k: "warm", t: _t("Sıcak: ticarete açık") };
+  return { k: "wary", t: _t("Temkinli") };
 }
 
 // Savaş skoru: c'nin d'ye karşı durumu (alınan il − kaybedilen il + savaş başarıları)
@@ -544,7 +545,7 @@ export function endMonth(g) {
       if (lead.o === g.player) g.stats.taken++;
       if (own === g.player) g.stats.lostP++;
       R.conquests.push({ p, from: own, to: lead.o, loot });
-      logEv(g, PROV[p].name + " düştü", PROV[p].name + " " + COUNTRIES[lead.o].short + " eline geçti" + (own ? " (" + COUNTRIES[own].short + "'dan)" : "") + ".", "fetih", [lead.o, own]);
+      logEv(g, PROV[p].name + _t(" düştü"), PROV[p].name + " " + COUNTRIES[lead.o].short + _t(" eline geçti") + (own ? " (" + COUNTRIES[own].short + "'dan)" : "") + ".", "fetih", [lead.o, own]);
       // başkent düşerse: başkent başka yere taşınır, büyük moral kaybı
       if (lead.o === "reb") { g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = own; }
       setOwner(g, p, lead.o);
@@ -606,7 +607,7 @@ function landBattle(g, p, A, B) {
     const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else g.stats.lost++;
   }
   const big = Math.max(nA0, nB0) >= 30000;
-  if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + " meydan savaşı", COUNTRIES[wo].short + " " + PROV[p].name + " önünde " + COUNTRIES[lo].short + " ordusunu yendi. Kayıplar: " + fmtN(nA0 - res.A.n1) + " / " + fmtN(nB0 - res.B.n1) + ".", "savas", [wo, lo]);
+  if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + _t(" meydan savaşı"), COUNTRIES[wo].short + " " + PROV[p].name + _t(" önünde ") + COUNTRIES[lo].short + _t(" ordusunu yendi. Kayıplar: ") + fmtN(nA0 - res.A.n1) + " / " + fmtN(nB0 - res.B.n1) + ".", "savas", [wo, lo]);
   return res;
 }
 function navalBattle(g, A, B) {
@@ -632,7 +633,7 @@ function navalBattle(g, A, B) {
   g.c[W.o].pres += 3;
   const where = nearestPortName(fposNaval(A));
   const res = { kind: "naval", p: where.id, A: { o: A.o, n0: n0A, n1: A.n }, B: { o: B.o, n0: n0B, n1: B.n }, win: aWin ? "A" : "B", league: !!(A.league || B.league), armada: !!(A.armada || B.armada) };
-  logEv(g, where.name + " deniz savaşı", COUNTRIES[W.o].short + " donanması " + where.name + " açıklarında " + COUNTRIES[L.o].short + " donanmasını yendi. Batan gemiler: " + (n0A - A.n) + " / " + (n0B - B.n) + ".", "savas", [W.o, L.o]);
+  logEv(g, where.name + _t(" deniz savaşı"), COUNTRIES[W.o].short + _t(" donanması ") + where.name + _t(" açıklarında ") + COUNTRIES[L.o].short + _t(" donanmasını yendi. Batan gemiler: ") + (n0A - A.n) + " / " + (n0B - B.n) + ".", "savas", [W.o, L.o]);
   return res;
 }
 function fposNaval(f) { return f.path ? nodeXY(f.path.nodes[f.path.done]) : pxy(f.p); }
@@ -751,7 +752,7 @@ function aiPeace(g, R) {
     const back = (g.rebFrom || {})[p];
     if (g.rebT[p] > 16 && back && g.c[back].alive && Math.random() < 0.15) {
       g.owner[p] = back; delete g.rebT[p]; g.armies = g.armies.filter(a => !(a.o === "reb" && a.p === p));
-      logEv(g, PROV[p].name + " yatıştı", PROV[p].name + " isyancıları af karşılığında silah bıraktı; şehir yeniden " + COUNTRIES[back].short + " idaresinde.", "olay", [back]);
+      logEv(g, PROV[p].name + _t(" yatıştı"), PROV[p].name + _t(" isyancıları af karşılığında silah bıraktı; şehir yeniden ") + COUNTRIES[back].short + " idaresinde.", "olay", [back]);
     }
   }
   // isyancılar: bir süre sonra dağılır
@@ -766,7 +767,7 @@ function aiPeace(g, R) {
         if (!g.c[b] || !g.c[b].alive || b === "reb" || allied(g, a, b) || (A.truce[b] || 0) > monthIdx(g)) continue;
         if (A.rel[b] < -15 && power(g, a) > power(g, b) * 1.9 && Math.random() < 0.25) {
           declare(g, a, b); callAllies(g, b, a);
-          if (b === g.player) R.events.push({ t: COUNTRIES[a].short + " savaş ilan etti!", x: COUNTRIES[a].name + " sınırlarına asker yığdı ve savaş ilan etti. Ordularını topla.", who: [a, b], war: true });
+          if (b === g.player) R.events.push({ t: COUNTRIES[a].short + _t(" savaş ilan etti!"), x: COUNTRIES[a].name + _t(" sınırlarına asker yığdı ve savaş ilan etti. Ordularını topla."), who: [a, b], war: true });
           break;
         }
       }
@@ -799,7 +800,7 @@ function history(g, R) {
     if (c === g.player && g.mode === "sehzade") continue;
     g.c[c].ruler = [s[3], s[4]];
     logEv(g, COUNTRIES[c].short + ": " + s[3], s[5], "hukumdar", [c]);
-    if (c === g.player) R.events.push({ t: "Yeni " + COUNTRIES[c].title.toLowerCase() + ": " + s[3], x: s[5] + "\n\nArtık devletin dümeninde o var; sen de onun gözü ve aklısın.", who: [c], ruler: true });
+    if (c === g.player) R.events.push({ t: _t("Yeni ") + COUNTRIES[c].title.toLowerCase() + ": " + s[3], x: s[5] + _t("\n\nArtık devletin dümeninde o var; sen de onun gözü ve aklısın."), who: [c], ruler: true });
   }
   // olaylar
   for (let i = 0; i < EVENTS.length; i++) {

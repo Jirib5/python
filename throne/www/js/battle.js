@@ -1,4 +1,5 @@
 // Savaş sahneleri: meydan muharebesi, deniz savaşı ve kale fethi — düz, sıcak renkli, kısa animasyonlar.
+import { _t } from "./i18n.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { soldier, banner, galley, dark } from "./worldmap.js";
 import { fmtN } from "./realm.js";
@@ -87,7 +88,7 @@ function land(ctx, w, h, b, t) {
     // kılıç parıltıları
     for (let i = 0; i < 6; i++) { const ph = (t * 3 + i * 0.37) % 1; if (ph < 0.25) { ctx.strokeStyle = "rgba(255,255,240,.9)"; ctx.lineWidth = 2; const x = w * 0.5 + Math.sin(i * 3.3 + t) * w * 0.1, y = h * 0.66 + Math.cos(i * 2.2) * h * 0.08; ctx.beginPath(); ctx.moveTo(x - 8, y - 8); ctx.lineTo(x + 8, y + 8); ctx.stroke(); } }
   }
-  title(ctx, w, h, (PROV[b.p] ? PROV[b.p].name : "") + " Meydan Muharebesi", fs, t);
+  title(ctx, w, h, (PROV[b.p] ? PROV[b.p].name : "") + _t(" Meydan Muharebesi"), fs, t);
 }
 function naval(ctx, w, h, b, t) {
   sky(ctx, w, h, "#e7cfa0", "#f0dcb4");
@@ -120,7 +121,7 @@ function naval(ctx, w, h, b, t) {
   }
   if (t > 2.4 && t < 5.4) for (let i = 0; i < 10; i++) { const ph = (t * 0.5 + i / 10) % 1; puff(ctx, w * 0.5 + Math.sin(i * 2.3) * w * 0.14, h * 0.6 - ph * h * 0.15 + Math.cos(i) * h * 0.06, h * (0.03 + ph * 0.05), 0.4 * (1 - ph)); }
   const where = PROV[b.p] ? PROV[b.p].name : "";
-  title(ctx, w, h, (b.league ? "İnebahtı: " : b.armada ? "Armada: " : "") + where + " Deniz Savaşı", Math.max(14, h * 0.032), t);
+  title(ctx, w, h, (b.league ? _t("İnebahtı: ") : b.armada ? _t("Armada: ") : "") + where + _t(" Deniz Savaşı"), Math.max(14, h * 0.032), t);
 }
 function siege(ctx, w, h, b, t) {
   sky(ctx, w, h, "#e3c08a", "#f1dcb0");
@@ -147,13 +148,13 @@ function siege(ctx, w, h, b, t) {
   }
   for (let i = 0; i < 12; i++) { const x = w * (0.08 + (i % 6) * 0.05) + (t > 2.8 ? ez((t - 2.8) / 1.6) * w * 0.2 : 0), y = h * (0.78 + Math.floor(i / 6) * 0.08); soldier(ctx, x, y, h * 0.075, k.col, k.cult, t + i, t > 2.8 ? 1 : 0); }
   banner(ctx, w * 0.06 + (t > 2.8 ? ez((t - 2.8) / 1.6) * w * 0.2 : 0), h * 0.78, h * 0.1, k.col, t, k.cult);
-  title(ctx, w, h, (PROV[b.p] ? PROV[b.p].name : "") + (b.lost ? " düştü" : " fethedildi"), Math.max(14, h * 0.032), t);
+  title(ctx, w, h, (PROV[b.p] ? PROV[b.p].name : "") + (b.lost ? _t(" düştü") : " fethedildi"), Math.max(14, h * 0.032), t);
 }
 function title(ctx, w, h, text, fs, t) {
   const a = Math.min(1, t * 2);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center";
   ctx.fillStyle = "rgba(30,10,8,.55)"; ctx.fillRect(0, h * 0.06, w, fs * 2.2);
-  ctx.font = "600 " + fs * 1.2 + "px Georgia, serif"; ctx.fillStyle = "#f4e2b0"; ctx.fillText(text, w / 2, h * 0.06 + fs * 1.5);
+  ctx.font = "600 " + fs * 1.2 + _t("px Georgia, serif"); ctx.fillStyle = "#f4e2b0"; ctx.fillText(text, w / 2, h * 0.06 + fs * 1.5);
   ctx.restore();
 }
 export function drawBattle(ctx, w, h, b, t) {
@@ -169,13 +170,13 @@ export function drawBattle(ctx, w, h, b, t) {
     ctx.fillStyle = "rgba(26,6,10,.86)"; ctx.strokeStyle = "#d9b26a"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, ch, 14) : ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
     const W = b.win === "A" ? b.A : b.B;
-    ctx.textAlign = "center"; ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + fs * 1.5 + "px Georgia, serif";
-    ctx.fillText(COUNTRIES[W.o].short + " kazandı", w / 2, y + fs * 1.9);
-    ctx.font = fs + "px Georgia, serif"; ctx.fillStyle = "#f4e7cc";
+    ctx.textAlign = "center"; ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + fs * 1.5 + _t("px Georgia, serif");
+    ctx.fillText(COUNTRIES[W.o].short + _t(" kazandı"), w / 2, y + fs * 1.9);
+    ctx.font = fs + _t("px Georgia, serif"); ctx.fillStyle = "#f4e7cc";
     const unit = b.kind === "naval" ? " gemi" : " asker";
-    const line = s => COUNTRIES[s.o].short + ": " + fmtN(s.n0) + unit + " → kayıp " + fmtN(s.n0 - s.n1);
+    const line = s => COUNTRIES[s.o].short + ": " + fmtN(s.n0) + unit + _t(" → kayıp ") + fmtN(s.n0 - s.n1);
     ctx.fillText(line(b.A), w / 2, y + fs * 3.6); ctx.fillText(line(b.B), w / 2, y + fs * 5.0);
-    ctx.fillStyle = "#b09c7c"; ctx.font = "italic " + fs * 0.85 + "px Georgia, serif"; ctx.fillText("Devam etmek için dokun", w / 2, y + fs * 6.6);
+    ctx.fillStyle = "#b09c7c"; ctx.font = "italic " + fs * 0.85 + _t("px Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, y + fs * 6.6);
     ctx.restore();
   }
 }

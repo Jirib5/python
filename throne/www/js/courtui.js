@@ -1,5 +1,6 @@
 // Divan sahnesi: Kubbealtı'nda paşalar konuşur, sen karar verirsin.
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
+import { _t } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
 import { PASHA_LOOK, whoName, resolveChoice, choiceLock, chancePct, chanceOf, scaledCost } from "./court.js";
 import { $, esc } from "./util.js";
@@ -37,7 +38,7 @@ function renderPanel() {
   if (CU.result) {
     $("rwc-x").innerHTML = paras(CU.result.text || "…");
     $("rwc-adv").innerHTML = "";
-    $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? "Devam" : "Tamam"}</button>`;
+    $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
     return;
   }
   $("rwc-x").innerHTML = paras(s.x);
@@ -45,9 +46,9 @@ function renderPanel() {
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
-    const meta = [cost ? cost + " bin altın" : "", c.chance != null ? "şans " + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
+    const meta = [cost ? cost + _t(" bin altın") : "", c.chance != null ? _t("şans ") + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
     return `<button type="button" class="b${c.main || i === 0 ? " main" : ""}" data-ch="${i}"${lock || poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}</button>`
-      + (lock ? `<p class="rwc-lock">🔒 ${esc(lock)}</p>` : poor ? `<p class="rwc-lock">Hazine yetmiyor.</p>` : "");
+      + (lock ? `<p class="rwc-lock">🔒 ${esc(lock)}</p>` : poor ? _t`<p class="rwc-lock">Hazine yetmiyor.</p>` : "");
   }).join("");
 }
 function choose(i) {

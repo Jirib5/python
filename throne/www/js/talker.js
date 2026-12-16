@@ -1,6 +1,7 @@
 // Konuşan kişiler: sahnede yağlı boya portre yerine, haritadaki gibi sade ama canlı bir yarım boy.
 // Nefes alır, göz kırpar, konuşurken ağzı oynar ve eli hareket eder; yüz ifadesi ruh hâline göre değişir.
 // Görkemli yağlı boya portreler yalnızca karakterler sayfasında kalır.
+import { _t } from "./i18n.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -168,7 +169,7 @@ function hat(ctx, x, y, r, L, t) {
 }
 
 export function nameTag(ctx, x, y, name, fs) {
-  ctx.font = `600 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  ctx.font = _t`600 ${fs}px "Cormorant Garamond", Georgia, serif`;
   const tw = ctx.measureText(name).width + fs * 1.4, tx = x - tw / 2;
   ctx.fillStyle = "rgba(18,4,7,.86)"; ctx.fillRect(tx, y, tw, fs * 1.6);
   ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, y + 0.5, tw - 1, fs * 1.6 - 1);

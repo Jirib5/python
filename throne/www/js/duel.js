@@ -1,5 +1,6 @@
 // Kılıç düellosu: zırhlı sipahi kılıcını kaldırır; alttaki çubukta çizgi kayar.
 // Çizgi altın kritik bölgedeyken dokun ya da boşluğa bas: karşı vuruş. Kenar bölge: savuşturma. Iska: darbe yersin.
+import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawTraining } from "./art2.js";
@@ -36,9 +37,9 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
     }
     function resolveRound(kind) {
       res = kind; phase = "strike"; t0 = performance.now();
-      if (kind === "crit") { st.foe--; st.crits++; banner = { text: "Kritik vuruş!", col: "#ecd08c" }; burst(0.62, 0.42, "#ffe9a8", 26); }
-      else if (kind === "parry") { st.parries++; banner = { text: "Savuşturdun", col: "#cfd6de" }; burst(0.47, 0.5, "#ffffff", 18); }
-      else { st.me--; st.hits++; banner = { text: "Darbe aldın", col: "#f08a6a" }; shake = 1; flash = { col: "rgba(190,20,30,", a: 0.45 }; }
+      if (kind === "crit") { st.foe--; st.crits++; banner = { text: _t("Kritik vuruş!"), col: "#ecd08c" }; burst(0.62, 0.42, "#ffe9a8", 26); }
+      else if (kind === "parry") { st.parries++; banner = { text: _t("Savuşturdun"), col: "#cfd6de" }; burst(0.47, 0.5, "#ffffff", 18); }
+      else { st.me--; st.hits++; banner = { text: _t("Darbe aldın"), col: "#f08a6a" }; shake = 1; flash = { col: "rgba(190,20,30,", a: 0.45 }; }
       onEvent && onEvent(kind);
     }
     function burst(x, y, col, n) {
@@ -55,7 +56,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
         if (p >= PASSES) { resolveRound("miss"); }
       }
       if (phase === "strike" && dt > 750) {
-        if (st.foe <= 0 || st.me <= 0) { phase = "end"; t0 = now; banner = st.foe <= 0 ? { text: "Sipahiyi yendin!", col: "#ecd08c" } : { text: "Yenildin", col: "#f08a6a" }; }
+        if (st.foe <= 0 || st.me <= 0) { phase = "end"; t0 = now; banner = st.foe <= 0 ? { text: _t("Sipahiyi yendin!"), col: "#ecd08c" } : { text: _t("Yenildin"), col: "#f08a6a" }; }
         else { phase = "rest"; t0 = now; }
       }
       if (phase === "rest" && dt > 350) newRound();
@@ -140,27 +141,27 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
         if (banner && (phase === "strike" || phase === "end")) {
           const k = Math.min(1, dt / 160);
           ctx.save(); ctx.translate(w / 2, h * 0.3); ctx.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
-          ctx.font = `${Math.round(u * 0.09)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = _t`${Math.round(u * 0.09)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,4,8,.85)"; ctx.strokeText(banner.text, 0, 0);
           ctx.fillStyle = banner.col; ctx.fillText(banner.text, 0, 0); ctx.restore();
         } else if (phase === "intro") {
-          ctx.font = `${Math.round(u * 0.07)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,4,8,.85)"; ctx.strokeText("Hazır ol!", w / 2, h * 0.3);
-          ctx.fillStyle = "#ecd08c"; ctx.fillText("Hazır ol!", w / 2, h * 0.3);
+          ctx.font = _t`${Math.round(u * 0.07)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,4,8,.85)"; ctx.strokeText(_t("Hazır ol!"), w / 2, h * 0.3);
+          ctx.fillStyle = "#ecd08c"; ctx.fillText(_t("Hazır ol!"), w / 2, h * 0.3);
         }
       });
     }
     function hud(ctx, w, h, u) {
       const pad = Math.max(10, u * 0.03), f = Math.max(13, Math.round(u * 0.04));
       ctx.fillStyle = "rgba(15,3,6,.72)"; ctx.fillRect(0, 0, w, f * 2.3);
-      ctx.font = `700 ${f}px Spectral, Georgia, serif`; ctx.textBaseline = "middle";
+      ctx.font = _t`700 ${f}px Spectral, Georgia, serif`; ctx.textBaseline = "middle";
       const cy = f * 1.15;
       // oyuncu canı: kalpler yerine kalkanlar
-      ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "left"; ctx.fillText("Sen", pad, cy);
+      ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "left"; ctx.fillText(_t("Sen"), pad, cy);
       for (let i = 0; i < lives; i++) shield(ctx, pad + f * 2.6 + i * f * 1.3, cy, f * 0.5, i < st.me);
       // sipahinin canı
-      ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "right"; ctx.fillText("Zırhlı sipahi", w - pad, cy);
-      const tw = ctx.measureText("Zırhlı sipahi").width, bw = Math.min(w * 0.25, f * 8), bx = w - pad - tw - f * 0.8 - bw;
+      ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "right"; ctx.fillText(_t("Zırhlı sipahi"), w - pad, cy);
+      const tw = ctx.measureText(_t("Zırhlı sipahi")).width, bw = Math.min(w * 0.25, f * 8), bx = w - pad - tw - f * 0.8 - bw;
       ctx.fillStyle = "#2a0810"; rr(ctx, bx, cy - f * 0.35, bw, f * 0.7, 4); ctx.fill();
       for (let i = 0; i < foeHp; i++) if (i < st.foe) { ctx.fillStyle = "#c33a3a"; ctx.fillRect(bx + 2 + i * (bw - 4) / foeHp, cy - f * 0.3, (bw - 4) / foeHp - 2, f * 0.6); }
     }
