@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.24.0 güncellemesi: her kararın bir kazancı ve bir bedeli var
+
+- **Yenilgi sabır öğretir**: satrançta ve mangalada yenilince zekâ biraz düşer (−0,1), sabır artar. Kazanınca zekâ artar. Tebrizli tüccarla oyunda da öyle.
+- **Cesaret**: "⚔" ile başlayan her cesur seçim en az +0,3 cesaret verir. Korkakça seçimler (divanda kaçmak, yangında sarayda kalmak, hakarete susmak) cesaret ve itibar götürür.
+- **Büyük olaylarda kazanç ×1,5**: babanın divanı, yangın, ulak, Yörük beyi gibi önemli olaylar sıradan işlerden belirgin fazla geliştirir.
+- **Yeni olay: Sipahinin sözü** (4. gün sabahı, avlu). Hızır Bey herkesin önünde seninle alay eder. Üstüne yürürsen ya da keskin bir sözle karşılık verirsen cesaret ve itibar kazanırsın; Ferhad Ağa'ya bırakırsan ya da susarsan cesaretin, itibarın ve Ferhad Ağa'nın sana güveni düşer.
+- **Rüşvet ve kayıtsızlık bedeli**: Yörük beyinden ve kâtipten rüşvet almak siyaseti ve itibarı düşürür (−3); "Bu benim işim değil", "Babam dönünce bakılır", "Bu kadarı kader" gibi kayıtsız cevaplar itibar götürür.
+- **Padişahken kaybedilen savaş şanı düşürür**: kaybedilen meydan savaşı ve batan donanma −4 şan.
+
 ## 0.23.0 güncellemesi: şehzadenin adı, kütüphane saati, sade giriş
 
 - **Şehzadenin bir adı var**: oyun "Şehzade Korkud" olarak başlar. Yeni oyunda dönemin dört adından birini seçersin: Korkud, Ahmed, Orhan, Yakub. Ad elle yazılmaz. Tahta çıkınca "Sultan Korkud" olursun. Eski kayıtlar Korkud olarak açılır.

@@ -604,7 +604,7 @@ function landBattle(g, p, A, B) {
   const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B",
     gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) } };
   if (res.A.o === g.player || res.B.o === g.player || A.some(a => a.o === g.player) || B.some(a => a.o === g.player)) {
-    const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else g.stats.lost++;
+    const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else { g.stats.lost++; g.c[g.player].pres -= 4; }   // kaybedilen meydan savaşı şanı götürür
   }
   const big = Math.max(nA0, nB0) >= 30000;
   if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + _t(" meydan savaşı"), COUNTRIES[wo].short + " " + PROV[p].name + _t(" önünde ") + COUNTRIES[lo].short + _t(" ordusunu yendi. Kayıplar: ") + fmtN(nA0 - res.A.n1) + " / " + fmtN(nB0 - res.B.n1) + ".", "savas", [wo, lo]);
@@ -630,7 +630,7 @@ function navalBattle(g, A, B) {
   }
   addScore(g, W.o, L.o, 2);
   if (W.o === g.player) g.stats.navWon++;
-  g.c[W.o].pres += 3;
+  g.c[W.o].pres += 3; g.c[L.o].pres -= L.o === g.player ? 4 : 1;   // batan donanma şanı götürür
   const where = nearestPortName(fposNaval(A));
   const res = { kind: "naval", p: where.id, A: { o: A.o, n0: n0A, n1: A.n }, B: { o: B.o, n0: n0B, n1: B.n }, win: aWin ? "A" : "B", league: !!(A.league || B.league), armada: !!(A.armada || B.armada) };
   logEv(g, where.name + _t(" deniz savaşı"), COUNTRIES[W.o].short + _t(" donanması ") + where.name + _t(" açıklarında ") + COUNTRIES[L.o].short + _t(" donanmasını yendi. Batan gemiler: ") + (n0A - A.n) + " / " + (n0B - B.n) + ".", "savas", [W.o, L.o]);
