@@ -153,7 +153,7 @@ export function newRealm(player, o = {}) {
     for (const [p, n] of START_ARMIES[id + "F"] || []) addFleet(g, id, p, n);
   }
   if (o.mode === "sehzade") {
-    g.c.osm.ruler = [o.rulerName || _t("Sultan Şehzade"), 1554];
+    g.c.osm.ruler = [o.rulerName || _t("Sultan Şehzade"), 1550];
     fastForward(g, 1574, 11);
   }
   G = g;

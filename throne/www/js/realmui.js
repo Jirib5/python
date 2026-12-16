@@ -16,7 +16,7 @@ import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen, appointScene,
-  ensureCourt, culusScene, nizamWord, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  ensureCourt, culusScene, nizamWord, epilogue, sultanAge, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, compliance, BUILDINGS, BUILDING, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 
@@ -220,6 +220,7 @@ function loop(now) {
 // ============================================================ tur akışı
 function nextMonth() {
   if (U.busy || U.mode !== "play") return;
+  if (G.over) return reignEnd();
   U.busy = true; U.target = null; U.preview = null; setHint("");
   sound("page");
   U.snap = snapshot();
@@ -262,7 +263,7 @@ function nextEvent() {
   if (!it) { finishTurn(); return; }
   if (U.auto && (it.ask || (it.ev && (it.ev.ask || it.ev.war || it.ev.ruler)))) U.auto = false;
   if (it.over) { story(_t("Devletin yıkıldı"), _t("Son şehrin de düştü. ") + COUNTRIES[G.player].name + _t(" tarih sahnesinden çekildi.\n\nYeni bir devletle yeniden başlayabilirsin."), [{ text: _t("Devlet seç"), main: true, fn: () => { closeModal(); showPick(); } }]); return; }
-  if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, () => { renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
+  if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, r => { if (r && r.died) return reignEnd(); renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
   if (it.ev) return eventModal(it.ev);
   return askModal(it.ask);
 }
@@ -323,6 +324,14 @@ function endSummary() {
   const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Yeni padişahı zor yıllar bekliyor. Nizam: ") + Math.round(nz) + ".\n\n";
   story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nİstersen hükmetmeye devam edebilirsin; tarih burada bitmiyor.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
+// Padişahın ölümü: saltanatın son sözü (iyi ya da kötü)
+function reignEnd() {
+  G.over = 1; U.auto = false; U.busy = false; U.evQ = []; saveRealm(); renderAll();
+  const E = epilogue(G);
+  story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text, [
+    { text: _t("Ana menüye dön"), main: true, fn: () => { closeModal(); closeRealm(); } },
+    { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
+}
 function story(title, body, acts) {
   modal(title, body.split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), acts || [{ text: _t("Devam"), main: true }], "", true);
   $("modal").classList.add("story");
@@ -364,6 +373,7 @@ function renderSide() {
       <p class="rw-big">${fmtN(a.n)} asker</p>
       <p>Moral ${bar(a.mor, "#d9b26a")}</p>
       ${genLine(a, mine)}
+      ${mine ? armyMix(a) : ""}
       <p>Yer: <b>${esc(PROV[a.p].name)}</b>${a.path.length ? " → " + esc(PROV[a.path[a.path.length - 1]].name) : ""}</p>
       ${G.siege[a.p] && G.siege[a.p].by === a.o ? _t`<p>Kuşatma: ${bar(G.siege[a.p].prog, k.col)}</p>` : ""}
       ${mine ? _t`<div class="rw-acts">${btn(_t("Yürüt"), "move", a.id, { main: true })}${fleetHere ? btn(_t("Gemiyle taşı"), "ship", a.id) : ""}${btn(_t("Böl"), "split", a.id, { disabled: a.n < 2000 })}${btn(_t("Birleştir"), "merge", a.id)}${a.path.length ? btn(_t("Dur"), "stop", a.id) : ""}</div>
@@ -497,6 +507,14 @@ function techModal0() {
     <p class="rw-tip">Donanmayı talim ettirmek için tersanesi olan bir limandaki donanmana dokun. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin.</p>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 const pname = id => id === "sultan" ? _t("Padişah (bizzat)") : PASHAS[id] ? PASHAS[id].short : id;
+// Ordunun terkibi (gösterim): kapıkulu, tımarlı sipahi, topçu, azap. Ocak disiplini kapıkulunun hâlini söyler.
+function armyMix(a) {
+  if (!G.court || G.player !== "osm") return "";
+  const C = G.court, sp = C.pol && C.pol.timar === "sipahi" ? 0.5 : 0.4, kk = 0.24 + (C.pol && C.pol.devsirme === "agir" ? 0.06 : C.pol && C.pol.devsirme === "az" ? -0.06 : 0), tp = 0.04 + ((C.tech && C.tech.top) || 1) * 0.01;
+  const parts = [[_t("Yeniçeri ve kapıkulu"), kk], [_t("Tımarlı sipahi"), sp], [_t("Topçu ve cebeci"), tp], [_t("Azap ve levend"), Math.max(0.05, 1 - kk - sp - tp)]];
+  const d = C.disiplin, dw = d >= 70 ? _t("talimli") : d >= 45 ? _t("idare eder") : d >= 28 ? _t("gevşek") : _t("zorba");
+  return `<div class="rw-mix">${parts.map(([n, f]) => `<span><small>${esc(n)}</small><b>${fmtN(Math.round(a.n * f / 100) * 100)}</b></span>`).join("")}<p class="rw-tip">${esc(_t("Ocak disiplini"))}: <b>${esc(dw)}</b></p></div>`;
+}
 function genLine(a, mine) {
   if (!G.court || (!mine && a.gen !== "murad")) return "";
   if (a.gen === "murad") return _t`<p class="rw-war">Başında: <b>Şehzade Murad</b></p>`;
@@ -518,11 +536,31 @@ function courtModal0() {
     return _t`<div class="rw-pasha${P.sad < 25 ? " bad" : ""}"><div><b>${esc(d.name)}</b><small>${esc(off)} · ${pashaAge(G, id)} yaşında${P.saved ? _t(" · <i>kurtardığın can</i>") : ""}${P.hoca ? _t(" · <i>eski talim hocan</i>") : ""}</small>
       <p>${esc(d.bio)}</p>
       <span class="rw-ps">Sevk ${P.sevk} · Siyaset ${P.siyaset} · Deniz ${P.deniz} · Sadakat ${bar(P.sad / 100, P.sad < 25 ? "#c0392b" : "#9db37a")} <em>${sadW}</em></span>
+      ${bondRow(P)}
       <span class="rw-ps">${A ? _t("Ordu: ") + esc(PROV[A.p].name) + " (" + kfmt(A.n) + ")" : _t("İstanbul'da")}</span></div>
       <div class="rw-pacts"><button type="button" class="b s" data-rwp="bahsis:${id}">Bahşiş ver (${scaledCost(G, 10)})</button>${C.sadr !== id ? _t`<button type="button" class="b s" data-rwp="sadr:${id}">Sadrazam yap</button>` : ""}${C.kaptan !== id ? _t`<button type="button" class="b s" data-rwp="kaptan:${id}">Kaptan-ı derya yap</button>` : ""}${C.sadr === id || C.kaptan === id ? _t`<button type="button" class="b s" data-rwp="azl:${id}">Azlet</button>` : ""}<button type="button" class="b s danger" data-rwp="katl:${id}">Siyaseten katl</button></div></div>`;
   }).join("");
   const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => esc(PASHAS[id].short) + " (" + esc(C.p[id].cause || "") + ")").join(", ");
-  modal(_t("Divân-ı Hümâyun"), _t`<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p><div class="rw-pashas">${rows}</div>${dead ? _t`<p class="rw-tip">Ölenler: ${dead}</p>` : ""}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Divân-ı Hümâyun"), palaceCards() + _t`<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p><div class="rw-pashas">${rows}</div>${dead ? _t`<p class="rw-tip">Ölenler: ${dead}</p>` : ""}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+}
+// Güven, saygı, sevgi: sadakat bu üçünden beslenir
+function bondRow(P) {
+  if (P.guv == null) return "";
+  const B = [[_t("Güven"), P.guv, "#7fa6c9", _t("Sözüne ve verdiğin makama inanır. Azil ve katl düşürür.")], [_t("Saygı"), P.say, "#d8b060", _t("Gücünü tanır. Zafer ve sert kararlar yükseltir; bozgun düşürür.")], [_t("Sevgi"), P.sev, "#c97a8a", _t("Sana gönülden bağlıdır. Bahşiş ve iyilik yükseltir.")]];
+  return `<span class="rw-bonds">${B.map(([n, v, c, tip]) => `<span title="${esc(tip)}"><small>${esc(n)}</small>${bar(v / 100, c)}</span>`).join("")}</span>`;
+}
+// Has oda ve Ocak: padişahın canı ve yeniçerinin hâli
+function palaceCards() {
+  const C = G.court, H = C.has; let h = `<div class="rw-palace">`;
+  if (H && H.alive) {
+    const w = H.sad >= 70 ? _t("canını verir") : H.sad >= 45 ? _t("sadık") : _t("gönülsüz");
+    const plot = H.sad >= 50 ? (C.plot >= 45 ? _t("Sarayda tehlikeli fısıltılar var.") : C.plot >= 25 ? _t("Bazı paşalar gizli gizli görüşüyor.") : _t("Saray sakin.")) : _t("Has odabaşı sana pek bir şey anlatmıyor.");
+    h += `<div class="rw-pal"><b>${esc(H.name)}</b><small>${_t("Has odabaşı · canının bekçisi")}</small><span class="rw-ps">${_t("Sadakat")} ${bar(H.sad / 100, H.sad < 40 ? "#c0392b" : "#9db37a")} <em>${esc(w)}</em></span><p>${esc(plot)}${C.guard > 0 ? esc(_t(" Muhafız iki katı.")) : ""}</p><button type="button" class="b s" data-rwp="hasihsan:x">${esc(_t("İhsan ver"))} (${scaledCost(G, 4)})</button></div>`;
+  } else h += `<div class="rw-pal bad"><b>${esc(_t("Has oda boş"))}</b><p>${esc(_t("Kapında seni koruyacak güvendiğin bir adam yok."))}</p><button type="button" class="b s" data-rwp="hasyeni:x">${esc(_t("Yeni has odabaşı seç"))}</button></div>`;
+  const d = Math.round(C.disiplin), dw = d >= 70 ? _t("talimli ve itaatkâr") : d >= 45 ? _t("idare eder") : d >= 28 ? _t("gevşek") : _t("zorbalık kapıda");
+  const can = C.done.drill == null || monthIdx(G) - C.done.drill >= 2;
+  h += `<div class="rw-pal"><b>${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t("Kapıkulu askerinin hâli"))}</small><span class="rw-ps">${_t("Disiplin")} ${bar(d / 100, d < 35 ? "#c0392b" : "#d8b060")} <em>${esc(dw)}</em></span><p>${esc(_t("Talim disiplini artırır, askerin moralini biraz yükseltir. İki ayda bir yapılabilir."))}</p><button type="button" class="b s" data-rwp="talim:x"${can ? "" : " disabled"}>${esc(_t("Talim yaptır"))} (${drillCost(G)})</button></div>`;
+  return h + `</div>`;
 }
 function genModal(aid) {
   const C = G.court, a = G.armies.find(x => x.id === aid); if (!a) return;
@@ -531,9 +569,12 @@ function genModal(aid) {
   modal(_t("Serdar seç"), _t`<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="rw-table">${rows}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
 }
 function courtAct(kind, id) {
+  if (kind === "hasihsan") { const e = hasIhsan(G); toast(e || _t("Has odabaşı ihsanı aldı; sadakati arttı.")); sound(e ? "hit" : "coin"); }
+  if (kind === "hasyeni") { newHas(G); toast(_t`${G.court.has.name} has odabaşı oldu.`); sound("chime"); }
+  if (kind === "talim") { const e = drill(G); toast(e || _t("Atmeydanı'nda talim yapıldı. Ocağın disiplini arttı.")); sound(e ? "hit" : "chime"); }
   if (kind === "sadr" || kind === "kaptan") { setOffice(G, kind, id); toast(PASHAS[id].short + (kind === "sadr" ? _t(" sadrazam oldu.") : _t(" kaptan-ı derya oldu."))); sound("chime"); }
   if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + _t(" keseyi aldı. Sadakati arttı; rüşvet de.")); sound("coin"); } }
-  if (kind === "azl") { dismiss(G, id); toast(PASHAS[id].short + " azledildi."); sound("page"); }
+  if (kind === "azl") { dismiss(G, id); toast(PASHAS[id].short + _t(" azledildi.")); sound("page"); }
   if (kind === "katl") {
     return modal(_t("Siyaseten katl?"), PASHAS[id].name + _t(" idam edilecek ve malına el konulacak. Diğer paşalar korkuya kapılır; sadakatleri düşer."), [
       { text: _t("Emri ver"), main: true, fn: () => { const loot = execute(G, id); toast(PASHAS[id].short + _t(" idam edildi. Hazineye ") + loot + _t(" bin altın.")); sound("hit"); saveRealm(); renderAll(); courtModal(); } },

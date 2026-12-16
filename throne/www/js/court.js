@@ -51,10 +51,11 @@ export const PASHA_LOOK = id => {
   if (id === "ferhad") return { full: true, age: 47, skin: "#c99064", robe: "#6e2a1a", trim: "#c9a24a", inner: "#e0d0b0", hat: "kavuk", top: "#6e2a1a", mustache: true, beard: "#5a5048", beardLen: 0.35 };
   if (id === "yoruk") return { full: true, age: 52, skin: "#b9805a", robe: "#7a3a22", trim: "#d8b060", inner: "#e6d2a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#d8d0c4", beardLen: 0.6 };
   if (id === "yahya") return { full: true, age: 26, skin: "#e0b896", robe: "#4a4a5a", trim: "#9a9a8a", inner: "#ece2cc", hat: "takke", cap: "#efe6d0", beard: "#4a2a16", beardLen: 0.15 };
+  if (id === "hasoda") return { full: true, age: 40, skin: "#d2a07a", robe: "#3a5a3a", trim: "#d8b060", inner: "#ece0c4", hat: "kulah", cap: "#f4ede0", mustache: true, beard: "#3a2a1a", beardLen: 0.3 };
   if (id === "yeniceri") return { full: true, age: 35, skin: "#c98e68", robe: "#2a4a7a", trim: "#c9a24a", inner: "#d8c8a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#2a1a10", beardLen: 0.1 };
   return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? d.look : {}) };
 };
-export const WHO_NAME = { sultan: _t("Padişah"), murad: _t("Şehzade Murad"), dervis: _t("Derviş"), bostanci: _t("Bostancıbaşı"), hekim: _t("Hekimbaşı"), valide: _t("Valide Sultan"), elci: _t("Elçi"), yeniceri: _t("Yeniçeri ağası"), ferhad: _t("Ferhad Ağa"), yahya: _t("Kâtip Yahya"), yoruk: _t("Yörük beyi") };
+export const WHO_NAME = { hasoda: _t("Has odabaşı"), sultan: _t("Padişah"), murad: _t("Şehzade Murad"), dervis: _t("Derviş"), bostanci: _t("Bostancıbaşı"), hekim: _t("Hekimbaşı"), valide: _t("Valide Sultan"), elci: _t("Elçi"), yeniceri: _t("Yeniçeri ağası"), ferhad: _t("Ferhad Ağa"), yahya: _t("Kâtip Yahya"), yoruk: _t("Yörük beyi") };
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);
 
 // ---------- kurulum
@@ -93,6 +94,11 @@ export function upgradeCourt(g, C) {
   if (C.saray == null) C.saray = 0;
   if (!C.bld.istanbul) C.bld.istanbul = { tophane: 1, tersane: 1, cami: 1, bedesten: 1 };
   if (!C.bld.edirne) C.bld.edirne = { cami: 1 };
+  // bağlar (0.17): güven, saygı, sevgi — sadakat bunlardan beslenir
+  for (const id in C.p) { const P = C.p[id]; if (P.sultan || P.guv != null) continue; const b = P.sad; P.guv = clamp(b + rnd(-12, 12), 5, 100); P.say = clamp(55 + rnd(-15, 15), 5, 100); P.sev = clamp(b + rnd(-15, 10), 5, 100); }
+  if (!C.has) C.has = { name: _t("Cafer Ağa"), sad: C.sehzade ? 74 : 66, alive: true };
+  if (C.plot == null) C.plot = 0;
+  if (C.guard == null) C.guard = 0;
   return C;
 }
 hooksR.migrate = g => { if (g.player === "osm") g.court = newCourt(g); };
@@ -114,6 +120,8 @@ const fx = {
   mor: (g, v) => { for (const a of g.armies) if (a.o === "osm") a.mor = clamp(a.mor + v, 0.1, 1); },
   sad: (g, id, v) => { const P = g.court.p[id]; if (P) P.sad = clamp(P.sad + v, 0, 100); },
   allSad: (g, v, except) => { for (const id of alivePashas(g)) if (id !== except) fx.sad(g, id, v); },
+  bond: (g, id, o) => { const P = g.court.p[id]; if (!P || P.sultan) return; for (const k of ["guv", "say", "sev"]) if (o[k]) P[k] = clamp((P[k] == null ? 50 : P[k]) + o[k], 0, 100); },
+  allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
 const pct = v => "%" + Math.round(clamp(v, 0.03, 0.97) * 100);
@@ -224,7 +232,7 @@ function muradFirst(g) {
     ],
   };
 }
-function muradDies(g) { g.court.murad = { st: "olu", ten: 0 }; const P = g.court.p.murad; if (P) P.alive = false; for (const a of g.armies) if (a.gen === "murad") a.gen = null; logEv(g, _t("Şehzade Murad öldü"), _t("Padişahın ağabeyi Şehzade Murad hayatını kaybetti."), "hukumdar", ["osm"]); }
+function muradDies(g) { g.court.murad = { st: "olu", ten: 0 }; g.court.flags.kardes = 1; const P = g.court.p.murad; if (P) P.alive = false; for (const a of g.armies) if (a.gen === "murad") a.gen = null; logEv(g, _t("Şehzade Murad öldü"), _t("Padişahın ağabeyi Şehzade Murad hayatını kaybetti."), "hukumdar", ["osm"]); }
 function muradRevolt(g, R, why) {
   const C = g.court; C.murad.st = "isyan";
   C.p.murad = { alive: true, up: false, sevk: 5, siyaset: 5, deniz: 1, sad: 0, dieAt: 99999 };
@@ -504,16 +512,16 @@ export function appointScene(g, office) {
 }
 export function setOffice(g, office, id) {
   const C = g.court, prev = office === "sadr" ? C.sadr : C.kaptan;
-  if (prev && prev !== id) fx.sad(g, prev, -12);
+  if (prev && prev !== id) { fx.sad(g, prev, -12); fx.bond(g, prev, { guv: -10, sev: -6 }); }
   if (office === "sadr") { if (C.kaptan === id) C.kaptan = null; C.sadr = id; } else { if (C.sadr === id) C.sadr = null; C.kaptan = id; }
-  fx.sad(g, id, 10);
+  fx.sad(g, id, 10); fx.bond(g, id, { guv: 8, sev: 3 });
   logEv(g, PASHAS[id].short + (office === "sadr" ? " sadrazam" : _t(" kaptan-ı derya")), PASHAS[id].name + (office === "sadr" ? _t(" sadrazamlığa getirildi.") : _t(" kaptan-ı deryalığa getirildi.")), "olay", ["osm"]);
 }
 export function dismiss(g, id) {
   const C = g.court;
   if (C.sadr === id) C.sadr = null; if (C.kaptan === id) C.kaptan = null;
-  fx.sad(g, id, -20);
-  logEv(g, PASHAS[id].short + " azledildi", PASHAS[id].name + _t(" makamından azledildi."), "olay", ["osm"]);
+  fx.sad(g, id, -20); fx.bond(g, id, { guv: -15, sev: -10 });
+  logEv(g, PASHAS[id].short + _t(" azledildi"), PASHAS[id].name + _t(" makamından azledildi."), "olay", ["osm"]);
 }
 // Siyaseten katl: malına el konur, diğer paşalar korkar.
 export function execute(g, id) {
@@ -522,7 +530,7 @@ export function execute(g, id) {
   P.alive = false; P.cause = "idam";
   for (const a of g.armies) if (a.gen === id) { a.gen = null; a.mor = Math.max(0.2, a.mor - 0.2); }
   if (g.court.sadr === id) g.court.sadr = null; if (g.court.kaptan === id) g.court.kaptan = null;
-  g.c.osm.gold += loot; fx.allSad(g, -10); fx.unrest(g, 0.02);
+  g.c.osm.gold += loot; fx.allSad(g, -10); fx.allBond(g, { say: 6, sev: -8, guv: -10 }); fx.unrest(g, 0.02);
   logEv(g, PASHAS[id].short + _t(" idam edildi"), PASHAS[id].name + _t(" siyaseten katledildi; malına el konuldu (") + loot + _t(" bin altın)."), "hukumdar", ["osm"]);
   return loot;
 }
@@ -552,6 +560,7 @@ export function courtMonth(g, R) {
     if (lost && roll(0.1)) { killPasha(g, R, gid, _t("şehit"), PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
     if (!lost && roll(0.3) && P.sevk < 10) { P.sevk++; fx.sad(g, gid, 3); }
   }
+  for (const b of R.battles) if (b.kind === "land" && b.gens) { const side = b.gens.A.includes("sultan") ? "A" : b.gens.B.includes("sultan") ? "B" : null; if (side) fx.allBond(g, { say: b.win === side ? 3 : -2 }); }
   // tarihî ölümler ve kurtarma şansı
   for (const id of alivePashas(g)) {
     const P = C.p[id];
@@ -567,6 +576,7 @@ export function courtMonth(g, R) {
     const P = C.p[id];
     if (g.c.osm.gold < 0) P.sad -= 0.6;
     P.sad += (PASHAS[id].sad - P.sad) * 0.01;
+    if (P.guv != null) P.sad += ((P.guv * 0.35 + P.say * 0.3 + P.sev * 0.35) - P.sad) * 0.04;
     if (P.sad < 15) {
       const A = armyOfPasha(g, id);
       if (A && roll(0.06)) {
@@ -579,6 +589,8 @@ export function courtMonth(g, R) {
       }
     }
   }
+  plotMonth(g, R);
+  if (lastBreath(g, R)) return;
   // boş makamlar
   if (C.nextKaptan && !pasha(g, C.kaptan) && pasha(g, C.nextKaptan)) { C.kaptan = C.nextKaptan; C.nextKaptan = null; }
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
@@ -792,7 +804,7 @@ export function bribe(g, id) {
   const P = g.court.p[id], cost = scaledCost(g, 10);
   if (!P || !P.alive) return _t("Paşa bulunamadı.");
   if (g.c.osm.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın).");
-  g.c.osm.gold -= cost; P.sad = clamp(P.sad + 14 - (P.bribed || 0) * 3, 0, 100); P.bribed = (P.bribed || 0) + 1;
+  g.c.osm.gold -= cost; P.sad = clamp(P.sad + 14 - (P.bribed || 0) * 3, 0, 100); P.bribed = (P.bribed || 0) + 1; fx.bond(g, id, { sev: 5, say: -1 });
   g.court.rusvet = clamp(g.court.rusvet + 1.2, 0, 100);
   return null;
 }
@@ -884,10 +896,122 @@ function marriageScene(g) {
 function heirScene(g) {
   const C = g.court;
   return { bg: "divan", t: _t("Bir şehzade doğdu"), who: ["valide", "hekim"], x: _t("Haremden müjde geldi: bir oğlun oldu! Toplar atıldı, şehir donatıldı. Adını sen koyacaksın.\n\nArtık soyun sürüyor; taht boş kalmayacak."),
-    ch: [_t("Mehmed"), _t("Ahmed"), _t("Mustafa"), _t("Selim")].map(n => ({ t: _t("Adı ") + n + " olsun", fx: g => { C.flags.veliaht = n; C.nizam += 3; fx.pres(g, 4); return _t("Şehzade ") + n + _t(" beşikte. Saray şenlik içinde."); } })) };
+    ch: [_t("Mehmed"), _t("Ahmed"), _t("Mustafa"), _t("Selim")].map(n => ({ t: _t`Adı ${n} olsun`, fx: g => { const C = g.court; C.flags.veliaht = n; C.nizam += 3; fx.pres(g, 4); return _t`Şehzade ${n} beşikte. Saray şenlik içinde.`; } })) };
 }
 export function lifeEvents(g, R) {
   const C = g.court, now = monthIdx(g);
   if (C.sehzade && !C.flags.es && g.y >= 1575 && g.m >= 4 && !C.done.marriage) { C.done.marriage = now; R.events.push({ court: marriageScene(g) }); return; }
   if (C.flags.es && !C.flags.veliaht && now - C.flags.esT >= 14 && roll(0.12)) { R.events.push({ court: heirScene(g) }); C.flags.veliaht = "?"; }
+}
+
+// ---------- padişahın canı (0.17): suikast tertibi, has odabaşı, yeniçeri talimi
+// Sadakati düşük paşalar, gevşek ocak ve bozuk nizam tertibi büyütür. Sadık bir has odabaşı önceden haber verir ve korur.
+const hasOK = C => C.has && C.has.alive;
+export const plotSuspect = g => { return alivePashas(g).sort((a, b) => g.court.p[a].sad - g.court.p[b].sad)[0]; };
+function plotMonth(g, R) {
+  const C = g.court;
+  if (C.guard > 0) C.guard--;
+  if (hasOK(C)) C.has.sad = clamp(C.has.sad - 0.25 + (g.c.osm.gold < 0 ? -0.5 : 0), 0, 100);
+  const low = alivePashas(g).filter(id => C.p[id].sad < 35).length;
+  C.plot = clamp(C.plot + low * 1.6 + (C.disiplin < 35 ? 1.5 : 0) + (C.nizam < 30 ? 1 : 0) - (C.guard > 0 ? 3 : 0) - 1.2, 0, 100);
+  if (C.plot < 30 || C.done.plotT != null && monthIdx(g) - C.done.plotT < 8) return;
+  if (!roll((C.plot - 25) / 160)) return;
+  C.done.plotT = monthIdx(g);
+  const sus = plotSuspect(g); if (!sus) return;
+  if (hasOK(C) && !C.warned && roll(C.has.sad / 110)) { C.warned = sus; R.events.push({ court: warnScene(g, sus) }); return; }
+  R.events.push({ court: attackScene(g, sus) });
+}
+function warnScene(g, sus) {
+  const C = g.court, H = C.has, nm = PASHAS[sus].short;
+  return { bg: "gece", t: _t("Has odadan bir fısıltı"), who: ["hasoda", sus], x: _t`Gece yarısı ${H.name} kapını çaldı. Elinde mühürlü bir mektup vardı: ${nm} adına çalışan adamlar saray muhafızlarıyla gizlice görüşüyor. "Bir şey hazırlanıyor, padişahım. Henüz kanıt yok; ama kokusunu alıyorum."`,
+    adv: [["hasoda", _t("Muhafızı ikiye katlayalım. Ben de kapının önünde yatarım.")]],
+    ch: [
+      { t: _t`${nm} siyaseten katledilsin`, need: ["cesaret", 25], fx: g => { execute(g, sus); C.plot = Math.max(0, C.plot - 35); C.warned = 0; return _t`${nm} sabaha karşı Yedikule'de boğduruldu. Tertip başsız kaldı; ama öteki paşalar sana artık korkuyla bakıyor.`; } },
+      { t: _t`Kese gönder, ${nm} gönlü alınsın`, cost: 18, fx: g => { fx.sad(g, sus, 18); fx.bond(g, sus, { sev: 8, guv: 6 }); C.plot = Math.max(0, C.plot - 20); C.rusvet = clamp(C.rusvet + 2, 0, 100); C.warned = 0; return _t`${nm} keseyi ve hil'ati aldı, ertesi gün divanda elini öptü. Tertip dağıldı mı, yoksa sadece ertelendi mi? Bilmiyorsun.`; } },
+      { t: _t("Muhafızı ikiye katla (altı ay)"), cost: 8, fx: g => { C.guard = 6; C.plot = Math.max(0, C.plot - 10); fx.bond(g, sus, { guv: -5 }); return _t("Bostancılar gece nöbetini ikiye katladı. Has odanın kapısında artık dört kişi bekliyor."); } },
+      { t: _t("Önemseme, fısıltıdır"), fx: g => { H.sad = clamp(H.sad - 6, 0, 100); return _t`${H.name} başını eğdi ve çıktı. Uyarısını dinlemediğin için kırıldı.`; } },
+    ] };
+}
+function attackScene(g, sus) {
+  const C = g.court, H = C.has, nm = PASHAS[sus].short, hasP = hasOK(C) ? clamp(0.25 + H.sad / 160 + (C.guard > 0 ? 0.2 : 0), 0.1, 0.95) : 0;
+  const after = () => afterScene(g, sus);
+  const hurt = (txt) => {
+    if (roll(0.35)) return { gameover: true, died: true, text: txt + _t("\n\nYara derindi. Hekimler üç gün uğraştı; dördüncü gün saray kapıları siyaha büründü. Padişah öldü.") };
+    fx.unrest(g, 0.05); C.nizam = clamp(C.nizam - 4, 0, 100); C.hurt = monthIdx(g);
+    return { text: txt + _t("\n\nYaralandın ama yaşıyorsun. Hekimbaşı yaranı dikti; bir ay yataktan kalkamayacaksın."), next: after() };
+  };
+  const ch = [
+    { t: _t("Kılıcını çek, dövüş"), need: ["cesaret", 20], chance: g => clamp(0.35 + T(g, "cesaret") / 250 + T(g, "kuvvet") / 300, 0.2, 0.85), fx: (g, ok) => { if (ok) { fx.pres(g, 6); fx.allBond(g, { say: 5 }); return { text: _t("İki adamı kendi elinle yere serdin; üçüncüsü kaçtı. Sabah bütün İstanbul padişahın kılıcını konuşuyordu."), next: after() }; } return hurt(_t("Birini yaraladın, ama öteki hançerini böğrüne sapladı.")); } },
+    { t: _t("Gizli geçitten kaç"), chance: g => clamp(0.4 + T(g, "gozlem") / 220, 0.25, 0.85), fx: (g, ok) => { if (ok) return { text: _t("Duvardaki dolabın ardındaki dar geçitten Harem'e indin. Katiller boş bir odada kaldı; bostancılar onları sabaha kadar yakaladı."), next: after() }; return hurt(_t("Geçidin kapısı sıkışmıştı. Yetiştiler.")); } },
+  ];
+  if (hasOK(C)) ch.unshift({ t: _t`${H.name}'ya seslen`, chance: hasP, main: true, fx: (g, ok) => {
+    if (ok) {
+      if (roll(0.3)) { H.alive = false; logEv(g, _t("Has odabaşı şehit"), _t`${H.name} padişahı korurken hançer yarasından öldü.`, "hukumdar", ["osm"]); return { text: _t`${H.name} kapıyı tuttu. Üç katili durdurdu; dördüncüsünün hançeri göğsüne girdi. Kollarında can verirken "Padişahım sağ ya, gerisi önemli değil" dedi.`, next: after() }; }
+      H.sad = clamp(H.sad + 8, 0, 100); return { text: _t`${H.name} perdenin ardından fırladı; bağırışına bostancılar koştu. Katiller yakalandı. Has odabaşın yine uyumamıştı.`, next: after() };
+    }
+    return hurt(_t`${H.name} geç kaldı; katillerden biri sana ulaştı.`); } });
+  return { bg: "gece", t: _t("Suikast!"), who: hasOK(C) ? ["hasoda"] : ["bostanci"], x: _t("Gece, has odanın kapısı yavaşça açıldı. Kandilin ışığında üç gölge, ellerinde hançer. Saniyeler var."), ch };
+}
+function afterScene(g, sus) {
+  const C = g.court, nm = PASHAS[sus].short; C.plot = 0; C.warned = 0;
+  return { bg: "divan", t: _t("Tertibin ardından"), who: ["bostanci", sus], x: _t`Yakalanan katil sorguda konuştu. Tertibin başında ${nm} var. Divan seni bekliyor.`,
+    ch: [
+      { t: _t`${nm} idam edilsin`, main: true, fx: g => { execute(g, sus); fx.pres(g, 3); return _t`${nm} Atmeydanı'nda idam edildi. Kimse bir daha kolay kolay has odanın kapısına yaklaşmayacak.`; } },
+      { t: _t`${nm} sürgüne gönderilsin`, fx: g => { const P = C.p[sus]; P.alive = false; P.cause = _t("sürgün"); if (C.sadr === sus) C.sadr = null; if (C.kaptan === sus) C.kaptan = null; for (const a of g.armies) if (a.gen === sus) a.gen = null; logEv(g, _t`${nm} sürgünde`, _t`${PASHAS[sus].name} Rodos'a sürüldü.`, "hukumdar", ["osm"]); return _t`${nm} bir kadırgayla Rodos'a gönderildi. Hayatını bağışladın; bu bazılarına merhamet, bazılarına zayıflık gibi geldi.`; } },
+      { t: _t("Bağışla, kanıt zayıf"), need: ["sabir", 25], fx: g => { fx.sad(g, sus, 30); fx.bond(g, sus, { sev: 20, guv: 10 }); fx.allBond(g, { say: -4, sev: 4 }); return _t`${nm} ayaklarına kapandı. "Bu iyiliği unutmayacağım." Belki unutmaz. Belki de.`; } },
+    ] };
+}
+export function hasIhsan(g) {
+  const C = g.court, cost = scaledCost(g, 4);
+  if (!hasOK(C)) return _t("Has odabaşı yok.");
+  if (g.c.osm.gold < cost) return _t("Hazine yetmiyor.");
+  g.c.osm.gold -= cost; C.has.sad = clamp(C.has.sad + 10 - (C.has.ih || 0), 0, 100); C.has.ih = Math.min(6, (C.has.ih || 0) + 1);
+  return null;
+}
+export function newHas(g) { const C = g.court; C.has = { name: [_t("Bayram Ağa"), _t("Hasan Ağa"), _t("Ali Ağa")][Math.floor(rnd(0, 3))], sad: 55, alive: true }; }
+export const drillCost = g => scaledCost(g, 6);
+export function drill(g) {
+  const C = g.court, cost = drillCost(g), now = monthIdx(g);
+  if (C.done.drill != null && now - C.done.drill < 2) return _t("Ocak bu ay zaten talimde. İki ayda bir yapılabilir.");
+  if (g.c.osm.gold < cost) return _t("Hazine yetmiyor.");
+  g.c.osm.gold -= cost; C.done.drill = now;
+  C.disiplin = clamp(C.disiplin + 6 + rnd(0, 3), 0, 100); fx.mor(g, 0.05);
+  return null;
+}
+
+// ---------- ömür (0.17): padişah yaşlanır, hastalanır, ölür. Ortalama yetmiş civarı.
+export const sultanAge = g => g.y - (g.c.osm.ruler[1] || 1550);
+function lastBreath(g, R) {
+  const C = g.court; if (!C.sehzade || C.dead) return false;
+  const a = sultanAge(g), hurt = C.hurt != null && monthIdx(g) - C.hurt < 24 ? 1.6 : 1;
+  if (a < 56) return false;
+  const h = 0.002 * Math.pow(1.25, a - 60) * hurt * (C.plot > 45 ? 1.5 : 1);
+  if (a === 64 && !C.done.ill && roll(0.08)) { C.done.ill = 1; R.events.push({ court: { bg: "gece", t: _t("Nikris"), who: ["hekim"], x: _t("Ayakların şişti, geceleri ağrıdan uyuyamıyorsun. Hekimbaşı başını sallıyor: \"Yaş, padişahım. Az et, çok su ve biraz dinlenme.\""), ch: [{ t: _t("Söz dinle, perhiz et"), main: true, fx: g => { g.court.perhiz = 1; return _t("Perhize başladın. Ağrılar biraz hafifledi."); } }, { t: _t("Boş ver, sofradan kalkmam"), fx: () => _t("Ziyafetler sürdü. Hekimbaşı bir şey demedi; ama yüzü her şeyi söylüyordu.") }] } }); return false; }
+  if (!roll(h * (C.perhiz ? 0.8 : 1))) return false;
+  C.dead = 1;
+  const poison = C.plot > 45 && roll(0.5);
+  const x = poison ? _t("Akşam yemeğinden sonra midene bir ateş düştü. Hekimbaşı yüzünü buruşturdu, tası kokladı ve sustu. Gece boyunca has odada mumlar yandı.")
+    : _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
+  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${g.y - 1574} yıl sürdü.`,
+    ch: [{ t: _t("Gözlerini kapa"), main: true, fx: () => ({ gameover: true, died: true, text: poison ? _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") : _t("Padişah, kısa bir hastalığın ardından vefat etti. Cenaze namazında Süleymaniye avlusu doldu taştı.") }) }] } });
+  return true;
+}
+// Saltanatın hükmü: iyi ya da kötü bir son söz
+export function epilogue(g) {
+  const C = g.court, s = g.stats || {}, k = g.c.osm, yrs = g.y - 1574;
+  const land = (s.taken || 0) - (s.lostP || 0), wars = (s.won || 0) - (s.lost || 0), nz = C.nizam;
+  const bld = Object.values(C.bld || {}).reduce((t, b) => t + Object.values(b).reduce((u, v) => u + v, 0), 0);
+  const score = (nz - 45) * 1.2 + land * 2.5 + wars * 1.5 + Math.min(20, (bld - 6) * 1.5) + (k.unrest < 0.08 ? 6 : -6) + Math.min(15, k.pres / 8);
+  const good = score >= 15;
+  const title = nz >= 65 && nz >= 40 + land * 2 ? _t("Âdil") : wars >= 6 || land >= 5 ? _t("Gazi") : bld >= 14 ? _t("Yapıcı") : good ? _t("Kanunşinas") : nz < 30 ? _t("Bedbaht") : _t("Sessiz");
+  const P = [];
+  P.push(good ? _t`Tarih seni "${title}" diye andı. ${yrs} yıllık saltanatında devlet ayakta kaldı; kahvehanelerde senin adınla hikâyeler anlatıldı.` : _t`Tarih seni "${title}" diye andı. ${yrs} yıllık saltanatın, sonradan gelenlerin "keşke" diye başladığı cümlelerle hatırlandı.`);
+  P.push(nz >= 60 ? _t("Nizam sağlamdı: divan işliyor, kadılar adaletle hükmediyordu.") : nz >= 38 ? _t("Nizam sarsılsa da yıkılmadı; ardından gelen, toparlanacak bir devlet buldu.") : _t("Nizam çözülmüştü; ardından gelenlere rüşvet, zorba ve boş bir hazine kaldı."));
+  if (land > 0) P.push(_t`Sınırları genişlettin: ${land} şehir senin zamanında Osmanlı oldu.`); else if (land < 0) P.push(_t`Senin zamanında ${-land} şehir elden çıktı.`);
+  if (bld >= 10) P.push(_t("Camilerin, medreselerin ve kervansarayların hâlâ ayakta; kitabelerinde adın okunuyor."));
+  const v = C.flags.veliaht;
+  P.push(v && v !== "?" ? _t`Tahta oğlun Şehzade ${v} çıktı. Cülus günü senin kılıcını kuşandı.` : _t("Ardında bir oğul bırakmadın; taht hanedanın uzak bir koluna geçti ve saray yıllarca kaynadı."));
+  if (C.murad && C.murad.st === "olu" && C.flags.kardes) P.push(_t("Kardeşinin kanı, saltanatının üzerinde hep bir gölge olarak kaldı."));
+  P.push(good ? _t("Bir şehzade olarak başladığın yol burada bitti. İyi bir yoldu.") : _t("Bir şehzade olarak başladığın yol burada bitti. Belki bir başka hayatta daha iyisi yazılır."));
+  return { good, title, text: P.join("\n\n") };
 }

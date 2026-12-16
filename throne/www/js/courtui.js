@@ -74,7 +74,7 @@ function finish() {
 
 // ============================================================ çizim
 const TAU = Math.PI * 2;
-const EXPR = { valide: "endiseli", murad: "gururlu", sinan: "sogukkanli", hekim: "endiseli", yeniceri: "ofkeli", dervis: "supheli" };
+const EXPR = { hasoda: "sogukkanli", valide: "endiseli", murad: "gururlu", sinan: "sogukkanli", hekim: "endiseli", yeniceri: "ofkeli", dervis: "supheli" };
 function fit(c) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
   const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
