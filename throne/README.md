@@ -21,6 +21,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.21.0 güncellemesi: duraklatma yerine kendiliğinden duran saat, Premium hız, haftalık harçlık, macunlar, destekçi paketi
+
+- **Duraklatma kalktı.** Konuşurken, bir yere girince, çarşıda ya da bir pencere açıkken saat kendiliğinden durur ("⏸ Saat bekliyor"). Bir iş yaparken ve haritada akar. Uygulamadan çıkınca durur, dönünce devam eder.
+- **Premium hız**: saatin yanındaki düğmeyle 1× → 2× → 3× → 5×. Ücretsizde düğme Premium'u tanıtır.
+- **Haftalık harçlık**: her cuma 07:00'de 140 akçe (padişah oğluyken 280). Ahır masrafı da haftalık, cuma harçlığından düşer. Başlangıç akçesi 100'e çıktı ki ilk cumaya yetsin.
+- **İki pahalı macun**, Hacı Ömer günde birer tane satar: kuvvet macunu beden yorgunluğunu alır; dinçlik macunu gece çalışmak için zihni açar ama ertesi sabah zihin yorgun başlar, üst üste yenirse sağlık bozulur.
+- **Destekçi paketi**: bütün kaftanlar, at takımları ve atlar hemen senin (hediye atların ahır masrafı yok, satılamaz). Yalnız destekçilere kurucu kaftanı, kurucu çulu ve odada kurucu sancağı; adın yanında "✦ Kurucu destekçi" mührü; oyun sonunda destekçiler listesi; sıradaki içeriğe oy. Güç ya da akçe vermez.
+- **Premium kozmetik**: Premium'da her günlük ihsanla yeni bir kaftan rengi açılır.
+- Ayrıntılar: PREMIUM.md.
+
 ## 0.20.0 güncellemesi: tahtada satranç, yerine göre sesler, kayıplar ve karakterler
 
 - **Tüccarla satranç artık gerçek tahtada.** Avludaki Tebrizli tüccar Hâce Ferruh'la oynarken tahta açılır; önce izlersen o daha kolay oynar. Kazanırsan ipek mendil ve itibar, berabere ya da pes edersen başka bir son.

@@ -31,7 +31,8 @@ import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
-import { isPremium, setPremium, usePause, addPauses, rewardedAd, adsLeftToday, FREE_PAUSES } from "./premium.js";
+import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
+import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
 import { throneRels, showThrone } from "./taht.js";
 
@@ -74,7 +75,7 @@ function startNew() {
   if (R.scene) closeScene();
   newGame();
   showTab("bugun");
-  toast(_t("Yeni bir gün başlıyor. Haritadan saraya çıkabilirsin; saat akıyor, istersen duraklat."));
+  toast(_t("Yeni bir gün başlıyor. Saat haritada akar; bir yere girince ya da biriyle konuşunca bekler."));
 }
 
 const ACTIONS = {
@@ -142,7 +143,7 @@ const ACTIONS = {
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr") + `</section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>THRONE Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("Sınırsız duraklatma, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>THRONE Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("2×·3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
       + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
@@ -171,22 +172,28 @@ const ACTIONS = {
   ihsan: () => showIhsan("sehzade", true),
   nisan: () => showNisan(),
   premium() {
-    const on = isPremium();
+    const on = isPremium(), sup = isSupporter();
     const tile = (ic, h, t) => `<div class="pm-tile"><i aria-hidden="true">${ic}</i><b>${h}</b><span>${t}</span></div>`;
+    const vote = myVote();
     const body = _t`<div class="pm">
       <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
         <h2>${on ? _t("Premium açık") : _t("THRONE Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
       <div class="pm-grid">
-        ${tile("⏸", _t("Sınırsız duraklatma"), _t`Ücretsizde günde ${FREE_PAUSES}`)}
+        ${tile("»", _t("2× · 3× · 5× hız"), _t("Saatin üstündeki düğmeyle"))}
+        ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
+        ${tile("♛", _t("Her ihsanda kozmetik"), _t("Yeni kaftan renkleri"))}
         ${tile("⚡", _t("Dokun, iş bitsin"), _t("Beklemeden geç"))}
-        ${tile("✦", _t("Reklamsız"), _t("Ödüller doğrudan iki kat"))}
-        ${tile("♥", _t("Destek"), _t("Oyun büyümeye devam etsin"))}
       </div>
       <div class="pm-price"><span>Tek seferlik</span><b>Abonelik yok</b></div>
-      <p class="pm-note">Güç satılmaz: özellik, itibar ya da hikâye parayla alınmaz.</p></div>`;
+      <div class="pm-sup"><h3>${sup ? _t("✦ Kurucu destekçisin") : _t("Destekçi paketi")}</h3>
+        <p>${_t("Bütün kaftanlar, at takımları ve atlar bu oyunda hemen senin; hepsine hemen binebilirsin. Yalnız destekçilere: kurucu kaftanı, kurucu çulu, odana kurucu sancağı. Adının yanında \"Kurucu destekçi\" mührü, oyun sonunda destekçiler listesinde adın ve sıradaki içeriğe oy.")}</p>
+        ${sup ? `<div class="pm-vote"><b>${_t("Sıradaki içerik için oyun")}</b>${VOTE_OPTS.map(([id, t]) => `<button type="button" class="chip${vote === id ? " on" : ""}" data-vote="${id}">${vote === id ? "✓ " : ""}${t}</button>`).join("")}</div>` : ""}
+      </div>
+      <p class="pm-note">Güç satılmaz: akçe, özellik, itibar ya da hikâye parayla alınmaz.</p></div>`;
     modal("", body, [
       { text: on ? _t("Premium açık ✓") : _t("Premium'u al"), main: !on, disabled: on, fn: () => modal(_t("Satın alma"), _t("Bu web sürümünde satın alma yok. Mağaza sürümünde tek seferlik alınacak."), [{ text: _t("Tamam") }]) },
-      { text: on ? _t("Deneme: kapat") : _t("Deneme: ücretsiz aç"), small: true, fn: () => { setPremium(!on); toast(on ? _t("Premium kapatıldı (deneme).") : _t("Premium açıldı (deneme).")); R.html = {}; render(); ACTIONS.premium(); } },
+      { text: on ? _t("Deneme: Premium kapat") : _t("Deneme: Premium aç"), small: true, fn: () => { setPremium(!on); toast(on ? _t("Premium kapatıldı (deneme).") : _t("Premium açıldı (deneme).")); R.html = {}; render(); ACTIONS.premium(); } },
+      { text: sup ? _t("Deneme: destekçiyi kapat") : _t("Deneme: destekçi ol"), small: true, fn: () => { setSupporter(!sup); if (!sup) grantSupporter(); toast(sup ? _t("Destekçi paketi kapatıldı (deneme).") : _t("Kurucu destekçi oldun (deneme). Kaftanlar ve atlar çarşıda seni bekliyor.")); R.html = {}; render(); ACTIONS.premium(); } },
       { text: _t("Kapat"), small: true },
     ], "", true);
     $("modal").classList.add("premm");
@@ -202,23 +209,20 @@ document.addEventListener("click", e => {
   if (t) { sound("click"); showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
+  const v = e.target.closest("[data-vote]");
+  if (v) { castVote(v.dataset.vote); sound("click"); toast(_t("Oyun kaydedildi. Teşekkürler!")); ACTIONS.premium(); return; }
   const a = e.target.closest("[data-act]");
   if (a && !a.disabled && ACTIONS[a.dataset.act]) ACTIONS[a.dataset.act](a.dataset.arg);
 });
-// Duraklatma: devam etmek her zaman serbest. Ücretsiz oyuncunun her oyun günü 3 hakkı var.
-function pauseOffer() {
-  const acts = [];
-  if (adsLeftToday() > 0) acts.push({ text: _t("▶ Kısa reklam izle: +3 duraklatma"), main: true, fn: () => rewardedAd("duraklat").then(ok => { if (!ok) return; addPauses(3); usePause(); R.paused = true; render(); toast(_t("3 duraklatma hakkı eklendi; oyun durdu.")); }) });
-  acts.push({ text: _t("Premium nedir?"), fn: () => ACTIONS.premium() });
-  acts.push({ text: _t("Tamam"), small: true });
-  modal(_t("Bugünkü duraklatma hakların bitti"), _t("Ücretsiz oyunda her oyun günü ") + FREE_PAUSES + _t(" duraklatma hakkın var; gece yarısı yenilenir.\n\nUygulamadan çıktığında ya da başka bir uygulamaya geçtiğinde oyun kendiliğinden durur; bu hak harcamaz. At koşusu, düello gibi mini oyunlarda ve büyük olaylarda da saat bekler."), acts);
-}
-const togglePause = () => {
-  if (R.paused) { R.paused = false; R.autoPaused = false; render(); return; }
-  if (!S || !usePause()) { if (S) pauseOffer(); return; }
-  R.paused = true; render();
+// Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
+hooks.speedMult = speedMult;
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi");
+// Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
+const speedClick = () => {
+  if (!isPremium()) { ACTIONS.premium(); return; }
+  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×"); render();
 };
-$("pause").addEventListener("click", togglePause);
+$("pause").addEventListener("click", speedClick);
 $("bo-wake").addEventListener("click", wakeEarly);
 
 // ---------- tam ekran (destekleyen tarayıcılarda)
@@ -242,15 +246,16 @@ document.addEventListener("keydown", e => {
     if (!$("modal").hidden) closeModal();
     else if (R.scene) R.scene.leave();
     else if (R.tab !== "bugun") showTab("bugun");
-  } else if (e.key === " ") { e.preventDefault(); togglePause(); }
+  } else if (e.key === " " && isPremium()) { e.preventDefault(); speedClick(); }
   else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-6]$/.test(e.key)) showTab(TABS[+e.key - 1]);
 });
 
 // ---------- kayıt: sayfa gizlenirken
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden || !S) return;
+  if (!S) return;
+  // arka plana geçince oyun kendiliğinden durur, dönünce kendiliğinden devam eder
+  if (!document.hidden) { if (R.autoPaused) { R.paused = false; R.autoPaused = false; last = performance.now(); render(); } return; }
   save();
-  // arka plana geçince oyun kendiliğinden durur (hak harcamaz)
   if (R.running && !R.paused && !R.hold && $("title").hidden) { R.paused = true; R.autoPaused = true; render(); }
 });
 window.addEventListener("pagehide", () => { if (S) save(); });
@@ -327,6 +332,7 @@ function showTitle() {
 }
 function hideTitle() {
   $("title").hidden = true; R.hold = false; last = performance.now();
+  grantSupporter();
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster

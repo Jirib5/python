@@ -15,9 +15,9 @@ import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone, isFree, LEARN_DAYS } from "./story.js";
 import { unread } from "./letters.js";
-import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit, tastes } from "./shop.js";
+import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit, tastes, WEEKLY } from "./shop.js";
 import { ihsanLine, ihsanDue, nisanCount, unvan, nextUnvan, NISAN } from "./rewards.js";
-import { isPremium, pausesLeft, FREE_PAUSES } from "./premium.js";
+import { isPremium, isSupporter, speedMult } from "./premium.js";
 import { closeness, tierOf, nextTier, lockedTalks } from "./talks.js";
 const CLOSE_IDS = ["anne", "hoca", "ferhad", "bostanci"];
 const TASTE_ICON = { 2: "♥", 1: "♡", 0: "·", "-1": "✗", "-2": "✗✗" };
@@ -107,11 +107,11 @@ function stablePanel() {
     const w = worn(slot), mine = ITEMS.filter(i => i.kind === "tack" && i.slot === slot && has(i.id));
     return `<div class="slot"><span>${esc(name)}</span><b>${w ? esc(w.name) : slot === "yular" ? _t("Kenevir yular") : _t("Boş")}</b>${mine.filter(i => !w || i.id !== w.id).map(i => btn(_t("Tak: ") + i.name, "equip", i.id, { s: 1 })).join("")}${w ? btn(_t("Çıkar"), "equip", w.id, { s: 1 }) : ""}</div>`;
   }).join("");
-  const feed = ownedHorses().reduce((a, id) => a + HORSES[id].feed, 0);
+  const feed = ownedHorses().filter(id => !(S.w.supGift || {})[id]).reduce((a, id) => a + HORSES[id].feed, 0);
   return _t`<div class="card stable"><div class="stv"><canvas data-horseview aria-label="${esc(hz.name)} ahırda"></canvas></div><div class="sti"><h3>Ahırın · ${esc(hz.name)} <small>${esc(hz.breed)}</small></h3>`
     + _t`<p class="small hstat">Hız ${hz.hiz} · Nefes ${hz.dayan} · Uysallık ${hz.uysal} · Bağ ${Math.round(h.bond)}</p>`
     + `<p class="small muted">${esc(hz.info)}</p><div class="row">${horses}</div><div class="slots">${slots}</div>`
-    + _t`<p class="small muted">İtibarın: <b>${Math.floor(itibar())}</b> (${esc(itibarWord())}) · Binicilik: <b>${Math.floor(S.p.traits.binicilik || 0)}</b>${feed ? _t(" · Ahır masrafı günde ") + feed + _t(" akçe (harçlıktan düşer)") : ""}</p></div></div>`;
+    + _t`<p class="small muted">İtibarın: <b>${Math.floor(itibar())}</b> (${esc(itibarWord())}) · Binicilik: <b>${Math.floor(S.p.traits.binicilik || 0)}</b>${feed ? _t(" · Ahır masrafı haftada ") + feed * 7 + _t(" akçe (cuma harçlığından düşer)") : ""}</p></div></div>`;
 }
 let hvRaf = 0;
 function horseView() {
@@ -130,20 +130,20 @@ const SCREENS = {
   carsi() {
     const cat = R.shopCat || "kiyafet";
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
-    const cards = ITEMS.filter(i => i.cat === cat && i.price > 0 || (i.cat === cat && i.kind === "outfit")).map(it => {
+    const cards = ITEMS.filter(i => i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
-      const owned = it.kind === "outfit" ? ownsOutfit(it) : (it.price === 0 || n > 0);
+      const owned = it.kind === "outfit" ? ownsOutfit(it) : it.special ? n > 0 : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
       let acts = "";
       const sellable = canSell(it) === "ok", sellBtn = sellable ? btn(_t("Sat · ") + sellPrice(it), "sell", it.id, { s: 1 }) : "";
-      if (it.kind === "horse") {
+      if (it.special && !owned) {
+        acts += `<span class="tag">🔒 ${esc(it.special === "sup" ? _t("Yalnız kurucu destekçilere") : it.special === "prem" ? _t("Premium günlük ihsanıyla açılır") : _t("Yedi gün üst üste günlük ihsanını al"))}</span>`;
+      } else if (it.kind === "horse") {
         if (owned) acts += horseState().cur === it.id ? _t`<span class="tag on">Bindiğin at</span>` : btn(_t("Bu ata geç"), "ride", it.id, { main: true }) + sellBtn;
         else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else if (it.kind === "tack") {
         if (owned) { const on = horseState().wear[it.slot] === it.id; acts += btn(on ? _t("Çıkar") : _t("Tak"), "equip", it.id, { main: !on }) + sellBtn; }
         else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
-      } else if (it.special && !owned) {
-        acts += _t`<span class="tag">🔒 Yedi gün üst üste günlük ihsanını al</span>`;
       } else if (it.kind === "outfit" || it.kind === "plume") {
         if (owned) acts += btn(worn ? (it.kind === "plume" ? _t("Çıkar") : _t("Giyiliyor")) : _t("Giy"), "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" }) + (it.price ? sellBtn : "");
         else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
@@ -174,7 +174,7 @@ const SCREENS = {
         + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" ? stablePanel() : "";
-    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Aldıkların odana getirilir. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
 
@@ -216,7 +216,7 @@ const SCREENS = {
       + card(_t("Dinlenme · kalan ") + restRemaining() + MIN(), row(restBtns) + (restReason && restRemaining() > 0 ? p(restReason, "small") : ""))
       + card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""))
       + card(_t("İhsan ve nişanlar"), p(ihsanLine()) + row(btn(ihsanDue() ? _t("İhsanı al") : _t("İhsan zinciri"), "ihsan", "", { main: ihsanDue() }) + btn(_t("Nişanlar · ") + nisanCount() + "/" + NISAN.length, "nisan", "", { s: 1 }))
-        + p(isPremium() ? _t("Premium: sınırsız duraklatma, dokununca anında biten işler, reklamsız iki kat ihsan.") : _t("Bugün kalan duraklatma hakkın: ") + pausesLeft() + "/" + FREE_PAUSES + _t(". Uygulamadan çıkınca oyun kendiliğinden durur; bu hak harcamaz. Dokununca hızlanma Premium'da."), "small"));
+        + p(isPremium() ? _t("Premium: 2×, 3×, 5× hız, reklamsız iki kat ihsan, her ihsanda bir kozmetik.") : _t("Konuşurken, sahnede ve çarşıda saat kendiliğinden durur. Hız ve reklamsız ihsan Premium'da."), "small"));
   },
 
   saray() {
@@ -334,22 +334,24 @@ const SCREENS = {
 function renderTop() {
   $("clock").textContent = fmtTime(mod());
   $("part").textContent = dayPart().name;
-  $("paused").hidden = !R.paused;
   $("date").textContent = fmtDate(dayIndex()) + ", " + weekday(dayIndex());
   { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
   let place = LOCATIONS[S.p.loc];
   if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];
   $("place").textContent = place;
   const pb = $("pause");
-  pb.querySelector("span").textContent = R.paused ? _t("Devam et") : _t("Duraklat");
-  pb.setAttribute("aria-pressed", R.paused);
+  const sp = speedMult(), sl = sp + "×";
+  if (pb.querySelector("span").textContent !== sl) pb.querySelector("span").textContent = sl;
+  pb.classList.toggle("fast", sp > 1);
+  pb.title = isPremium() ? _t("Hız: dokunarak değiştir") : _t("Hız Premium'da");
+  $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
   const ak = String(akce());
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
-  { const sub = S.p.age + _t(" yaşında · ") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
+  { const sub = S.p.age + _t(" yaşında · ") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
 }
 
 export function drawWho() {

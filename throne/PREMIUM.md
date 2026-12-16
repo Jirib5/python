@@ -14,13 +14,27 @@ Bu belge, 0.13.0 ile koda eklenen premium ve reklam iskeletini ve mağaza sürü
 
 | Konu | Ücretsiz | Premium (tek seferlik) |
 |---|---|---|
-| Hikâye, bölümler, Cihan kipi | Tamamı | Tamamı |
-| Duraklatma | Her oyun günü 3 hak (gece yarısı yenilenir); hak bitince isteğe bağlı reklamla +3. Uygulamadan çıkınca oyun kendiliğinden durur, bu hak harcamaz. | Sınırsız |
+| Hikâye, bölümler, saltanat | Tamamı | Tamamı |
+| Zaman | Duraklatma düğmesi yok. Konuşma, sahne, çarşı ya da bir pencere açıkken saat kendiliğinden durur; bir iş yaparken akar. Uygulamadan çıkınca durur, dönünce devam eder. | Aynısı, ayrıca 2×, 3×, 5× hız (saatin yanındaki düğme) |
+| Kozmetik | Çarşıda akçeyle | Ayrıca her günlük ihsanda yeni bir kaftan rengi (Erguvan, Firuze, Nar çiçeği, Gümüş sırma) |
 | Dokununca hızlandırma | Yok: işler olağan süresinde (birkaç saniye) biter. İstenirse kısa bir reklamla o tek iş hızlandırılır. | Resme dokununca iş neredeyse anında biter |
 | Günlük ihsan | Her gün bedava; istersen kısa reklamla iki katı | Reklamsız, doğrudan iki katı |
 | Reklam | Yalnızca isteğe bağlı ödüllü reklam; günde en çok 8 | Hiç reklam yok |
 
-Not: ücretsiz oyunda bir oyun günü, ×1 hızda yaklaşık 24 gerçek dakikadır. Günde 3 duraklatma, sıradan bir oyuncunun ihtiyacını karşılar. Oyuncular sık sık "hak bitti" penceresi görüyorsa (ölçümlere bakın) hak 4'e çıkarılmalıdır.
+Not: ücretsiz oyunda bir oyun günü, ×1 hızda yaklaşık 24 gerçek dakikadır; saat yalnızca haritada ve iş yaparken aktığı için gerçekte daha uzun sürer.
+
+## Destekçi paketi (tek seferlik, ayrı ürün)
+
+- Bütün kaftanlar, at takımları ve atlar o oyunda hemen oyuncunun; hepsine hemen binilir. Bu atların ahır masrafı yoktur.
+- Yalnız destekçilere: kurucu kaftanı, kurucu çulu, odada kurucu sancağı.
+- Adın yanında "✦ Kurucu destekçi" mührü; oyun sonunda destekçiler listesinde ad; sıradaki içeriğe oy (Cirit, Sancak işleri, Kütahya şehri).
+- Güç ya da akçe vermez. Hediye gelen eşya satılamaz.
+- Kodda: `isSupporter()`, `setSupporter()`, `myVote()`, `castVote()` (js/premium.js), `grantSupporter()` (js/shop.js). Mağaza sürümünde oylar ve destekçi listesi bir sunucudan gelmelidir; bu web sürümünde yalnızca bu cihazdaki destekçi gösterilir.
+
+## Ekonomi
+
+- Harçlık haftalık: her cuma 07:00'de 140 akçe (padişah oğluyken 280). Ahır masrafı da haftalık, aynı anda düşer. Akçe hiçbir zaman gerçek parayla satılmaz.
+- Çarşıda iki pahalı macun, günde birer tane: kuvvet macunu (beden yorgunluğu −30) ve dinçlik macunu (zihin yorgunluğu −30; ertesi sabah zihin +15 yorgun başlar, iki gün içinde yeniden yenirse sağlık −8).
 
 ## Fiyat önerisi
 
@@ -36,7 +50,6 @@ Hepsi ödüllü ve hepsi isteğe bağlıdır.
 | Yer | Oyuncu ne alır | Sınır | Kodda |
 |---|---|---|---|
 | Günlük ihsan | Akçenin ya da hazine altınının iki katı | Günde 1 | `showIhsan()` (js/rewards.js) |
-| Duraklatma hakkı bitince | +3 duraklatma | Günlük reklam sınırı içinde | `pauseOffer()` (js/main.js) |
 | Animasyonlu bir işte resme dokununca | O iş hemen biter | Günlük reklam sınırı içinde | `hurryOffer()` (js/main.js) |
 | İleride: Hacı Ömer'in numunesi | Günde bir küçük ürün (şerbet, helva) | Günde 1 | eklenmedi |
 
@@ -57,10 +70,11 @@ Bunlar ücretsizdir ve premium'dan bağımsızdır (js/rewards.js):
   - `isPremium()`, `setPremium(v)`: premium bayrağı (şimdilik cihazda; mağazada satın alma doğrulaması buraya bağlanır)
   - `rewardedAd(placement)`: ödüllü reklam; premium'da reklamsız `true` döner
   - `adsLeftToday()`, `AD_DAILY_CAP`: günlük reklam sınırı
-  - `FREE_PAUSES`, `pausesLeft()`, `usePause()`, `addPauses(n)`: duraklatma hakkı
+  - `speedMult()`, `nextSpeed()`: Premium hızı (1×, 2×, 3×, 5×)
+  - `premiumCos()`, `addPremiumCos(id)`: premium ihsanıyla açılan kaftanlar
   - `hurryRate(spend)`: dokununca hızlanma oranı (yalnızca Premium ya da reklam izlenmiş iş)
 - `js/rewards.js`: günlük ihsan, nişanlar, unvan
-- `js/main.js`: duraklatma, hak bitince çıkan pencere, Premium penceresi, arka plana geçince otomatik duraklama
+- `js/main.js`: `hooks.frozen` (saatin kendiliğinden durduğu durumlar), hız düğmesi, Premium ve destekçi penceresi, arka plana geçince otomatik duraklama
 - Saat hızı ayarı (×5, ×20) artık yalnızca geliştirici kipinde görünür: adresin sonuna `?dev` ekleyin.
 
 ## Mağaza sürümüne geçiş (Capacitor + Google Play)
@@ -76,7 +90,7 @@ Bunlar ücretsizdir ve premium'dan bağımsızdır (js/rewards.js):
 - 1., 7. ve 30. gün geri dönüş oranı
 - İhsan zincirinin ortalama uzunluğu; 7. güne ulaşanların oranı
 - Reklam teklif edildiğinde izlenme oranı (yer yer)
-- "Duraklatma hakların bitti" penceresinde ne seçildiği: reklam, Premium'a bakma ya da vazgeçme
+- Ücretsiz oyuncunun hız düğmesine basıp Premium penceresine gelme oranı
 - Premium'a geçiş oranı ve geçişten önce oynanan gün sayısı
 
 Bu ölçümler için oyuncudan izin alınmalı ve kişisel veri toplanmamalıdır.

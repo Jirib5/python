@@ -3,9 +3,11 @@ import { _t, LOC, isEN } from "./i18n.js";
 import { S, hooks, mod, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel, addFatigue } from "./sim.js";
 import { C, CHAR } from "./config.js";
-import { needBlock, stableUpkeep, horseState, switchHorse, equip, addItibar } from "./horse.js";
+import { needBlock, stableUpkeep, horseState, switchHorse, equip, addItibar, weekdayIdx } from "./horse.js";
+import { isSupporter, isPremium, premiumCos } from "./premium.js";
 
-export const START_AKCE = 60;
+export const START_AKCE = 100;   // ilk cumaya kadar yeter
+export const WEEKLY = 140, FRIDAY = 4;
 
 // kind: outfit (giyilir), plume (sorguç), gift (hediye), book (kütüphaneye), gear (kalıcı), food (kullanılır), service
 export const CATEGORIES = [
@@ -20,6 +22,12 @@ export const ITEMS = [
   { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: _t("Altın işli seraser kaftan"), price: 320, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: _t("Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır.") },
   { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: _t("Samur kürk"), price: 650, need: { itibar: 25 }, look: { robe: "#4a3326", trim: "#e9dcc0" }, info: _t("Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez.") },
   { id: "hilat", cat: "kiyafet", kind: "outfit", name: _t("Sadakat hil'ati"), price: 0, special: "ihsan", look: { robe: "#4a2a6e", trim: "#f0cf6a" }, info: _t("Yedi gün üst üste günlük ihsanını alana verilen mor hil'at. Çarşıda satılmaz; görenler senin saraya ne kadar bağlı olduğunu anlar.") },
+  // yalnız destekçilere (kurucu) ve premium ihsanla açılan kaftanlar: çarşıda satılmaz
+  { id: "kaftan_kurucu", cat: "kiyafet", kind: "outfit", name: _t("Kurucu kaftanı"), price: 0, special: "sup", look: { robe: "#16324a", trim: "#f6d77a" }, info: _t("Gece mavisi kemha, yakası altın mühürlü. Yalnız oyunun kurucu destekçileri giyer.") },
+  { id: "kaftan_mor", cat: "kiyafet", kind: "outfit", name: _t("Erguvan kaftan"), price: 0, special: "prem", look: { robe: "#5a2a5e", trim: "#e9c46a" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_turkuaz", cat: "kiyafet", kind: "outfit", name: _t("Firuze kaftan"), price: 0, special: "prem", look: { robe: "#1f7a7a", trim: "#f0e0a8" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_nar", cat: "kiyafet", kind: "outfit", name: _t("Nar çiçeği kaftan"), price: 0, special: "prem", look: { robe: "#b8402e", trim: "#f6e2a0" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_gumus", cat: "kiyafet", kind: "outfit", name: _t("Gümüş sırma kaftan"), price: 0, special: "prem", look: { robe: "#5c6470", trim: "#e8ecf0" }, info: _t("Premium günlük ihsanıyla açılır.") },
   { id: "sorguc", cat: "kiyafet", kind: "plume", name: _t("Mücevherli sorguç"), price: 180, info: _t("Kavuğa takılan balıkçıl tüyü ve yakut. Herkes uzaktan tanır.") },
   // hediyeler. taste: kişiye göre tepki (2 bayılır, 1 sever, 0 nazikçe alır, -1 sevmez, -2 kırılır/korkar).
   // Kimin neyi sevip sevmediğini ancak onları tanıyanlardan ya da deneyerek öğrenirsin.
@@ -67,12 +75,16 @@ export const ITEMS = [
   { id: "cul_zerbaft", cat: "at", kind: "tack", slot: "cul", name: _t("Zerbaft çul"), price: 280, tack: { col: "#1f4a3a", trim: "#f0cf6a", gold: true }, info: _t("Altın telle dokunmuş yeşil zerbaft. Nefes daha geç tükenir; kazandığında görenler kimin oğlu olduğunu anlar (+itibar).") },
   { id: "gogus", cat: "at", kind: "tack", slot: "gogus", name: _t("Gümüş göğüslük ve nazarlık"), price: 95, tack: { metal: "#d8dce2", bead: "#2a6ab8" }, info: _t("Atın göğsüne takılan gümüş kayış ve mavi nazar boncuğu. Eyer kaymaz: tökezleyince düşme ihtimalin azalır.") },
   { id: "alin_sorguc", cat: "at", kind: "tack", slot: "alin", name: _t("At alınlığı ve tüy sorguç"), price: 130, tack: { col: "#f4efe4", gem: "#c3263a" }, info: _t("Atın alnına takılan yakutlu sorguç. Seyirciler seni uzaktan tanır: ilk üçe girersen +2 itibar.") },
+  { id: "cul_kurucu", cat: "at", kind: "tack", slot: "cul", name: _t("Kurucu çulu"), price: 0, special: "sup", tack: { col: "#16324a", trim: "#f6d77a", gold: true }, info: _t("Gece mavisi, altın mühürlü çul. Yalnız kurucu destekçilere. Güç vermez, göz alır.") },
   { id: "yulaf", cat: "at", kind: "food", name: _t("Bir çuval yulaf"), price: 20, info: _t("Tımar ederken atınla bağını iki kat güçlendirir. Tek kullanımlık.") },
   { id: "nal", cat: "at", kind: "food", name: _t("Nalbant: yeni nal"), price: 25, info: _t("Koşudan önce atın yeniden nallanır: o koşuda tökezlersen daha az hız kaybedersin. Tek kullanımlık, koşuda kendiliğinden kullanılır.") },
   // yiyecek ve şifa
   { id: "serbet", cat: "sifa", kind: "food", name: _t("Gül şerbeti"), price: 8, use: { mental: -8 }, info: _t("Serinletir, zihnini toparlar.") },
   { id: "helva", cat: "sifa", kind: "food", name: _t("İrmik helvası"), price: 12, use: { mental: -4, physical: -6 }, info: _t("Tatlı ve doyurucu; bedenini dinlendirir.") },
   { id: "macun", cat: "sifa", kind: "food", name: _t("Mesir macunu"), price: 35, use: { health: 8 }, info: _t("Manisa'nın şifalı macunu. Sağlığına iyi gelir.") },
+  // macunlar: pahalı, günde birer tane
+  { id: "kuvvet_macunu", cat: "sifa", kind: "food", daily: true, name: _t("Kuvvet macunu"), price: 45, use: { physical: -30 }, info: _t("Bal, zencefil ve otlarla yoğrulmuş. Beden yorgunluğunu hemen alır. Günde bir tane satılır.") },
+  { id: "dinclik_macunu", cat: "sifa", kind: "food", daily: true, name: _t("Dinçlik macunu"), price: 55, use: { mental: -30 }, info: _t("Gece ders çalışmak için: zihnini hemen açar. Ama ertesi gün zihnin daha çabuk yorulur; üst üste yersen sağlığın bozulur. Günde bir tane satılır.") },
   { id: "kahve", cat: "sifa", kind: "food", name: _t("Bir fincan kahve"), price: 10, use: { mental: -10, physical: 2 }, info: _t("Yemen'den gelen yeni içecek. Zihnini açar, ama bedenini biraz yorar.") },
   // hizmetler
   { id: "ulak", cat: "hizmet", kind: "food", name: _t("Atlı ulak"), price: 25, info: _t("Bir sonraki mektubun menzil atlarıyla gider; cevap 1–2 günde gelir.") },
@@ -103,6 +115,8 @@ export const unique = it => it.kind !== "food" && it.kind !== "gift" && it.kind 
 
 export function buyBlock(it) {
   if (unique(it) && has(it.id)) return _t("Bu sende zaten var.");
+  if (it.special) return _t("Çarşıda satılmaz.");
+  if (it.daily && S.w.flags["al_" + it.id]) return _t("Hacı Ömer bugün bundan yalnız bir tane satar. Yarın gel.");
   const nb = needBlock(it); if (nb) return nb;
   if (!shopOpen()) return _t("Çarşı kapalı. Hacı Ömer tezgâhını 08:00'de açar, 18:00'de kapatır.");
   if (akce() < it.price) return _t("Yeterli akçen yok. ") + (it.price - akce()) + _t(" akçe daha gerekiyor.");
@@ -111,6 +125,7 @@ export function buyBlock(it) {
 export function buy(id) {
   const it = ITEM[id]; if (!it || buyBlock(it)) return false;
   pay(it.price);
+  if (it.daily) S.w.flags["al_" + it.id] = 1;
   if (it.kind === "service") { S.w.counters.alisveris = (S.w.counters.alisveris || 0) + 1; serviceNow(id); hooks.sound("coin"); return true; }
   S.w.inv[id] = count(id) + 1;
   if (it.kind === "tack" && !horseState().wear[it.slot]) equip(id);
@@ -128,7 +143,7 @@ export function serviceNow(id) {
 // ---------- satış: Hacı Ömer yarı fiyatına geri alır
 export const sellPrice = it => Math.floor(it.price * 0.5);
 export function canSell(it) {
-  if (!it || !it.price || !has(it.id) || !unique(it)) return "";
+  if (!it || !it.price || !has(it.id) || !unique(it) || (S.w.supGift || {})[it.id]) return "";
   if (it.kind === "outfit" && S.p.outfit === it.id) return _t("Üstündekini satamazsın; önce başka bir kaftan giy.");
   if (it.kind === "horse" && horseState().cur === it.id) return _t("Bindiğin atı satamazsın; önce başka bir ata geç.");
   return "ok";
@@ -151,7 +166,17 @@ export function playerLook() {
   return { ...it.look, head: "kavuk", plume: S && S.p.plume && has("sorguc") ? "#f4efe4" : null };
 }
 // Özel kıyafetler (ihsan hil'ati) çarşıda satılmaz; kazanılınca bu cihazdaki her oyunda giyilebilir.
-export const specialOwned = it => { try { return it.special === "ihsan" && !!(JSON.parse(localStorage.getItem("throne-ihsan") || "{}") || {}).hilat; } catch (e) { return false; } };
+export const specialOwned = it => {
+  if (it.special === "sup") return isSupporter();
+  if (it.special === "prem") return isPremium() && premiumCos().includes(it.id);
+  try { return it.special === "ihsan" && !!(JSON.parse(localStorage.getItem("throne-ihsan") || "{}") || {}).hilat; } catch (e) { return false; }
+};
+// Destekçi paketi: bütün kozmetikler ve atlar bu oyunda hemen senin. Akçe ya da güç vermez.
+export function grantSupporter() {
+  if (!S || !isSupporter()) return;
+  for (const it of ITEMS) if (["outfit", "plume", "tack", "horse"].includes(it.kind) && !it.special && !has(it.id)) { S.w.inv[it.id] = 1; (S.w.supGift = S.w.supGift || {})[it.id] = 1; }
+  if (!has("cul_kurucu")) { S.w.inv.cul_kurucu = 1; (S.w.supGift = S.w.supGift || {}).cul_kurucu = 1; }
+}
 export const ownsOutfit = it => has(it.id) || (it.special ? specialOwned(it) : it.price === 0);
 export function wear(id) {
   const it = ITEM[id];
@@ -164,6 +189,11 @@ export function useItem(id) {
   const it = ITEM[id]; if (!it || !it.use || !take(id)) return "";
   addFatigue(it.use.mental || 0, it.use.physical || 0);
   if (it.use.health) S.p.health = Math.min(100, S.p.health + it.use.health);
+  if (id === "dinclik_macunu") {
+    const d = dayIndex(), last = S.w.dinclik ?? -9;
+    S.w.dinclik = d;   // ertesi sabah zihin daha yorgun başlar
+    if (d - last <= 2) { S.p.health = Math.max(5, S.p.health - 8); hooks.toast(_t("Dinçlik macununu üst üste yedin: sağlığın bozuluyor (−8).")); }
+  }
   if (isEN) return "You " + (id === "serbet" ? "drank" : "ate") + " the " + it.name.toLocaleLowerCase(LOC) + ". You feel better.";
   return it.name + " " + (id === "serbet" ? _t("içtin.") : "yedin.") + _t(" Kendini daha iyi hissediyorsun.");
 }
@@ -264,15 +294,16 @@ export function giveGift(id, to) {
 }
 export const giftsOwned = () => ITEMS.filter(i => i.kind === "gift" && has(i.id));
 
-// ---------- gelir: her sabah harçlık
+// ---------- gelir: her cuma haftalık harçlık; ahır masrafı da haftalık
 minuteListeners.push(m => {
-  if (m !== 420) return;
+  if (m === 300 && S.w.dinclik === dayIndex() - 1) { addFatigue(15, 0); hooks.toast(_t("Dün gece dinçlik macunu yedin; bugün başın ağır, zihnin çabuk yoruluyor.")); }
+  if (m !== 420 || weekdayIdx() !== FRIDAY) return;
   const c = S.w.counters;
   if (c.harclik_gun === dayIndex()) return;
   c.harclik_gun = dayIndex();
-  const n = S.w.chapter >= 3 ? 40 : 20;
+  const n = S.w.chapter >= 3 ? WEEKLY * 2 : WEEKLY;
   S.w.akce += n;
-  const up = stableUpkeep();
-  hooks.toast((S.w.chapter >= 3 ? _t("Padişah oğlu harçlığın geldi: +") : _t("Annenin kethüdası günlük harçlığını getirdi: +")) + n + _t(" akçe") + (up ? _t(" · ahır masrafı −") + up : ""));
+  const up = stableUpkeep(7);
+  hooks.toast((S.w.chapter >= 3 ? _t("Cuma: padişah oğlu harçlığın geldi: +") : _t("Cuma: annenin kethüdası haftalık harçlığını getirdi: +")) + n + _t(" akçe") + (up ? _t(" · haftalık ahır masrafı −") + up : ""));
   hooks.sound("coin");
 });

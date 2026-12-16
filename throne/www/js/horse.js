@@ -79,8 +79,9 @@ export function needBlock(it) {
 }
 
 // ---------- ahır masrafı: her sabah harçlıktan düşer
-export function stableUpkeep() {
-  const cost = ownedHorses().reduce((a, id) => a + HORSES[id].feed, 0);
+export function stableUpkeep(days = 1) {
+  // Destekçi paketiyle gelen atların arpası saraydan: masraf yalnız satın aldıkların için.
+  const cost = days * ownedHorses().filter(id => !(S.w.supGift || {})[id]).reduce((a, id) => a + HORSES[id].feed, 0);
   if (!cost) return 0;
   const h = horseState();
   if (S.w.akce >= cost) { S.w.akce -= cost; return cost; }
