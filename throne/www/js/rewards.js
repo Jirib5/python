@@ -121,16 +121,16 @@ export const NISAN = [
   { id: "akce500", g: "s", name: _t("Dolu kese"), desc: _t("Kesende 500 akçe biriktir."), test: () => S && S.w.akce >= 500 },
   { id: "bolum3", g: "s", name: _t("Yeni devir"), desc: _t("Üçüncü bölüme ulaş."), test: () => S && S.w.chapter >= 3 },
   { id: "tahta", g: "s", name: _t("Tahtın vârisi"), desc: _t("Şehzadeliği bitir, tahta çıkmaya hazır ol."), test: () => !!c().bolum_bitti_3 },
-  { id: "c_fetih", g: "c", name: _t("Fatih"), desc: _t("Cihan kipinde bir şehir fethet."), test: () => G && G.stats && G.stats.taken >= 1 },
-  { id: "c_fetih10", g: "c", name: _t("Cihangir"), desc: _t("Cihan kipinde on şehir fethet."), test: () => G && G.stats && G.stats.taken >= 10 },
-  { id: "c_ahd", g: "c", name: _t("Ahdname"), desc: _t("Cihan kipinde bir ittifak ya da ticaret antlaşması yap."), test: () => G && G.stats && ((G.stats.ally || 0) + (G.stats.trade || 0)) >= 1 },
-  { id: "c_on_yil", g: "c", name: _t("On yıllık saltanat"), desc: _t("Cihan kipinde on yıl hüküm sür."), test: () => G && G.turn >= 120 },
+  { id: "c_fetih", g: "c", name: _t("Fatih"), desc: _t("Padişahken bir şehir fethet."), test: () => G && G.stats && G.stats.taken >= 1 },
+  { id: "c_fetih10", g: "c", name: _t("Cihangir"), desc: _t("Padişahken on şehir fethet."), test: () => G && G.stats && G.stats.taken >= 10 },
+  { id: "c_ahd", g: "c", name: _t("Ahdname"), desc: _t("Padişahken bir ittifak ya da ticaret antlaşması yap."), test: () => G && G.stats && ((G.stats.ally || 0) + (G.stats.trade || 0)) >= 1 },
+  { id: "c_on_yil", g: "c", name: _t("On yıllık saltanat"), desc: _t("On yıl hüküm sür."), test: () => G && G.turn >= 120 },
   { id: "c_nizam", g: "c", name: _t("Nizam-ı âlem"), desc: _t("Devlet nizamını 75'in üstüne çıkar."), test: () => G && G.court && G.court.nizam >= 75 },
   { id: "c_hazine", g: "c", secret: true, name: _t("Borçsuz hazine"), desc: _t("Hiç borcun yokken hazineyi 1.000 bin altının üstüne çıkar."), test: () => G && me() && me().gold >= 1000 && !(G.court && G.court.debt > 0) },
   { id: "ihsan7", g: "b", name: _t("Sadakat"), desc: _t("Yedi gün üst üste günlük ihsanını al."), test: () => ihsanInfo().best >= 7 },
   { id: "ihsan30", g: "b", secret: true, name: _t("Kadim dost"), desc: _t("Otuz gün günlük ihsan al."), test: () => ihsanInfo().total >= 30 },
 ];
-const GROUPS = { s: _t("Şehzade"), c: _t("Cihan"), b: _t("Bağlılık") };
+const GROUPS = { s: _t("Şehzade"), c: _t("Saltanat"), b: _t("Bağlılık") };
 export const nisanGot = () => rd(NK);
 export const nisanCount = () => NISAN.filter(n => nisanGot()[n.id]).length;
 

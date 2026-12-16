@@ -21,6 +21,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.19.0 güncellemesi: tek oyun ve dünya haritası
+
+- **Ayrı Cihan Hâkimiyeti modu kaldırıldı.** Artık tek oyun var: şehzade Kütahya'da büyür, baban ölünce İstanbul'a ilk varmak için yarışır, padişah olur, Osmanlı'yı çöküşten kurtarır ve yeniden yükseltir. "Doğrudan padişah ol" seçeneği ana ekrandan ve koddaki giriş yolundan çıkarıldı.
+- **Dünya haritası**: o mod için yapılan harita, Saray sekmesinde "🗺 Dünya haritası" düğmesiyle açılır. Şimdilik yalnızca bakmak için: kaydır, yakınlaştır, bir şehre dokununca adı ve kimin elinde olduğu görünür. Harita açıkken oyun saati durur. Padişahlık bölümü büyüdükçe geliştirilecek.
+- **Saltanata devam**: tahta çıktıysan ana ekranda "Saltanata devam" düğmesi kaldığın yerden açar (önceden bu yol kapalıydı).
+- Nişanlarda "Cihan" grubu "Saltanat" oldu.
+
 ## 0.18.0 güncellemesi: öğrenme günleri, serbest oyun ve kurgu tarih
 
 - **İlk beş gün öğrenme günleri**: Bugün sekmesinde "Öğrenme günleri · Gün N/5" kartı. Her hedefin altında nasıl yapılacağını söyleyen kısa bir ipucu var.

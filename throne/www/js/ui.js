@@ -233,7 +233,7 @@ const SCREENS = {
     if (id === "baba" && fatherAway()) inner += p(_t("Baban sarayda değil."), "small");
     inner += row(btn(label, "go", id, { main: !block, disabled: !!block || R.travelling }));
     if (block && !R.travelling) inner += p(block, "warn");
-    const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("");
+    const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("") + `<button type="button" class="chip chip-world" data-act="world">${esc(_t("🗺 Dünya haritası"))}</button>`;
     return { panel: inner, chips };
   },
 
