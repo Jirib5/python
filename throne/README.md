@@ -21,6 +21,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.28.0 güncellemesi: yeni Kütahya sarayı ve mutfak
+
+- **Saray artık tek bir yapı.** Kütahya sancak sarayı üç bölüm:
+  - **İç saray (Harem):** odan, ders odası, kütüphane, annenin dairesi ve hamam tek binada; ortada revaklı iç bahçe ve havuz.
+  - **Selamlık:** babanın dairesi ve kubbeli divanhane; iç saraya yan kapıdan geçilir. Altında talim meydanı.
+  - **Dış avlu (Birun):** taş döşeli avlu, ahır, yeni mutfak, ana kapı. Şifahane küçüldü ve ana kapının yanına taşındı.
+- **Yürüme yolları.** Süreler artık revaktan, Saadet kapısından ve avludan geçen gerçek yoldan hesaplanıyor; haritada da bu yol izleniyor. İç saraydaki odalar birbirine yakın, ahır ve ana kapı uzak.
+- **Yeni yer: Mutfak.** Aşçıbaşı Hüseyin Usta ve aşçılar:
+  - Dedikodu dinle (sosyal, gözlem, ikna). Üçüncü sohbette Hüseyin Usta İstanbul'daki has mutfakta bir hemşehrisini tanıtır: taht kavgasında zehir yolu kolaylaşır.
+  - Yemeklerin sırrını öğren: zerde, keşkek, hoşaf, mutancana, pilav, gül şerbeti, börek.
+  - Sıcak pide ve ayran: zihin yorgunluğu azalır.
+  - Padişahın yemeği nasıl korunur? Çeşnigirbaşının tatmadığı şerbet de zehir şansını artırır.
+
 ## 0.27.0 güncellemesi: yeni taht kavgası, bahşişe tepki, okunur davetler
 
 - **Yeni taht kavgası.** Açılış: "Tüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Ne yapacaksın?"

@@ -281,3 +281,53 @@ export function drawInfirmary(ctx, w, h, m, o = {}) {
   nightVeil(ctx, w, h, m, 0.5);
   if (daylight(m) < 0.6) lampGlow(ctx, w * 0.5, h * 0.45, Math.max(w, h) * 0.5, 1 - daylight(m));
 }
+
+// Saray mutfağı: kubbeli ocaklar, bakır kazanlar, ekmek tezgâhı, aşçıbaşı
+export function drawKitchen(ctx, w, h, m, o = {}) {
+  const lit = interior(ctx, w, h, m, "#5a4030");
+  const t = (o.t || 0) / 1000;
+  // arka duvarda üç ocak ağzı
+  for (const fx of [0.1, 0.4, 0.7]) {
+    const x = w * fx, y = h * 0.22, ow = w * 0.2, oh = h * 0.3;
+    R(ctx, shade("#8a7a62", lit), x - w * 0.01, y - h * 0.02, ow + w * 0.02, oh + h * 0.04);
+    ctx.save(); archPath(ctx, x, y, ow, oh); ctx.clip();
+    R(ctx, "#1a0c06", x, y, ow, oh);
+    // ateş
+    for (let i = 0; i < 5; i++) {
+      const fxp = x + ow * (0.2 + i * 0.15), fl = oh * (0.3 + 0.12 * Math.sin(t * 6 + i * 1.7 + fx * 9));
+      const g = ctx.createLinearGradient(0, y + oh, 0, y + oh - fl);
+      g.addColorStop(0, "#ffcf5a"); g.addColorStop(0.6, "#e0602a"); g.addColorStop(1, "rgba(200,40,20,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fxp - ow * 0.08, y + oh); ctx.quadraticCurveTo(fxp, y + oh - fl * 1.2, fxp + ow * 0.08, y + oh); ctx.fill();
+    }
+    ctx.restore();
+    lampGlow(ctx, x + ow / 2, y + oh * 0.8, ow * 0.9, 0.55);
+    // ocağın üstünde bakır kazan
+    E(ctx, shade("#b8683a", lit), x + ow / 2, y + oh * 0.62, ow * 0.34, oh * 0.16);
+    E(ctx, shade("#e09a5a", lit), x + ow / 2, y + oh * 0.52, ow * 0.3, oh * 0.05);
+  }
+  // asılı kepçeler ve kevgirler
+  ctx.strokeStyle = shade("#3a2a1a", lit); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(w * 0.04, h * 0.12); ctx.lineTo(w * 0.96, h * 0.12); ctx.stroke();
+  for (let i = 0; i < 9; i++) {
+    const x = w * (0.08 + i * 0.105);
+    ctx.strokeStyle = shade("#8a5a3a", lit); ctx.beginPath(); ctx.moveTo(x, h * 0.12); ctx.lineTo(x, h * 0.17); ctx.stroke();
+    E(ctx, shade(i % 2 ? "#c47a4a" : "#a8a8a0", lit), x, h * 0.18, w * 0.014, h * 0.012);
+  }
+  tiles(ctx, 0, h * 0.56, w, h * 0.06, lit);
+  floor(ctx, w, h, h * 0.62, lit, "#7a6448");
+  // buhar
+  for (let i = 0; i < 6; i++) {
+    const sx = w * (0.2 + (i % 3) * 0.3) + Math.sin(t + i) * 8, sy = h * (0.3 - ((t * 25 + i * 30) % 120) / 500);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, w * 0.05);
+    g.addColorStop(0, "rgba(245,240,230,.22)"); g.addColorStop(1, "rgba(245,240,230,0)");
+    ctx.fillStyle = g; ctx.fillRect(sx - w * 0.05, sy - w * 0.05, w * 0.1, w * 0.1);
+  }
+  // tezgâh: ekmekler, soğan, tepsi
+  R(ctx, shade("#6a4426", lit), w * 0.05, h * 0.72, w * 0.36, h * 0.05);
+  R(ctx, shade("#4a2e18", lit), w * 0.07, h * 0.77, w * 0.03, h * 0.13); R(ctx, shade("#4a2e18", lit), w * 0.36, h * 0.77, w * 0.03, h * 0.13);
+  for (let i = 0; i < 4; i++) E(ctx, shade("#d8a45a", lit), w * (0.1 + i * 0.075), h * 0.71, w * 0.03, h * 0.018);
+  E(ctx, shade("#c9a24a", lit), w * 0.78, h * 0.76, w * 0.1, h * 0.03);
+  for (let i = 0; i < 5; i++) E(ctx, shade(i % 2 ? "#b8322c" : "#e8d070", lit), w * (0.72 + i * 0.03), h * 0.75, w * 0.012, h * 0.01);
+  if (o.asci) drawFigure(ctx, w * 0.55, h * 0.86, Math.min(w, h) * 0.18, o.asci);
+  nightVeil(ctx, w, h, m, 0.45);
+}

@@ -1,6 +1,6 @@
 // Zamanın akışı, beden, dünya kuralları.
 import { _t } from "./i18n.js";
-import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, princeName } from "./config.js";
+import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 
@@ -48,8 +48,7 @@ export const minuteListeners = [];
 // ============================================================ yürüme
 export function walkMinutes(from, to) {
   if (from === to) return 0;
-  const a = PLACES[from]?.door || [500, 465], b = PLACES[to]?.door || [500, 465];
-  const m = Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_UNITS_PER_MIN;
+  const m = pathLength(walkPath(from, to)) / WALK_UNITS_PER_MIN;
   return Math.max(2, Math.round(m * (hooks.travelMul ? hooks.travelMul() : 1)) + 1);
 }
 export async function travel(to) {

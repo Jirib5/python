@@ -36,6 +36,7 @@ function tapAt(place) {
     case "bahce": for (let i = 0; i < 3; i++) tone(jit(3200, 0.2), 0.05, "triangle", 0.012, i * 0.03, 0.6); break;
     case "hamam": tone(jit(1400), 0.14, "sine", 0.06, 0, 0.45); break;
     case "talim": tone(jit(120), 0.1, "sine", 0.14, 0, 0.6); tone(jit(900), 0.03, "triangle", 0.02); break;
+    case "mutfak": tone(jit(520), 0.06, "triangle", 0.04); tone(jit(1800), 0.04, "sine", 0.015, 0.03); break;
     case "sifahane": tone(jit(2600), 0.12, "sine", 0.03); tone(jit(3900), 0.1, "sine", 0.015, 0.01); break;
     case "anne": case "baba": tone(jit(380), 0.07, "triangle", 0.05, 0, 0.8); break;
     default: tone(jit(320), 0.07, "triangle", 0.1, 0, 0.8); tone(jit(640), 0.04, "triangle", 0.035, 0.01);   // ceviz tahta

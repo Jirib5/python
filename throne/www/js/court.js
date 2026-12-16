@@ -305,9 +305,10 @@ export function successionOdds(traits, rels) {
   const yoruk = o.yoruk ? 1 : 0;     // Karaca Bey'in dostluğu
   const adalet = o.adalet ? 1 : 0;   // "adil şehzade" şöhreti
   const hekim = (ol.hasta || 0) >= 3 ? 1 : 0;   // şifahaneyi ziyaret eden şehzadeyi hekim sever
+  const asci = ((ol.mutfak || 0) >= 3 ? 0.08 : 0) + (ol.cesnigir ? 0.04 : 0);   // has mutfakta tanıdık, çeşnigirin bilinmeyen açığı
   return {
     suikast: { chance: clamp(0.14 + t("gozlem") / 220 + t("siyasi") / 260 + kulak * 0.1 + itb / 700, 0.08, 0.7), minus: _t("Kardeş kanı: paşaların güveni düşer") },
-    zehir: { chance: clamp(0.16 + t("siyasi") / 200 + t("gozlem") / 300 + kulak * 0.06 + (yol === "kanun" ? 0.04 : 0), 0.08, 0.7), minus: _t("Zehir sırrı: sarayda huzursuzluk") },
+    zehir: { chance: clamp(0.16 + t("siyasi") / 200 + t("gozlem") / 300 + kulak * 0.06 + asci + (yol === "kanun" ? 0.04 : 0), 0.08, 0.7), minus: _t("Zehir sırrı: sarayda huzursuzluk") },
     yalvar: { chance: clamp(0.25 + t("sosyal") / 200 + t("ikna") / 150 + r("murad") / 300 + r("anne") / 400 + (yol === "merhamet" ? 0.06 : 0), 0.15, 0.85), minus: _t("Diz çöken şehzade: şanın düşer") },
     ulema: { chance: clamp(0.15 + t("ikna") / 140 + t("siyasi") / 260 + adalet * 0.08 + itb / 500, 0.08, 0.75), minus: _t("Ulemaya borçlusun: hazineden vakıf") },
     yeniceri: { chance: clamp(0.15 + t("sosyal") / 220 + t("ikna") / 200 + itb / 350 + adalet * 0.04, 0.08, 0.75), minus: _t("Ocağa borçlusun: bahşiş, gevşek disiplin") },
@@ -351,6 +352,7 @@ export function successionScene(traits, rels) {
   const lose = text => ({ gameover: true, text });
 
   // ------------------------------------------------ açılış
+  const asciDost = ((o.olay || {}).mutfak || 0) >= 3;
   const S0 = () => ({
     bg: "gece", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
     x: _t("22 Aralık 1574. Baban Sultan Selim on gün önce öldü. Sokollu ölümü sakladı; Murad Manisa'dan gelip tahta oturana dek.\n\nO gece Topkapı'da beş kardeşin, Mustafa, Osman, Süleyman, Abdullah ve Cihangir, dilsizlerin kementiyle boğuldu. Tabutları babanın tabutunun ardından çıktı.\n\nTüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Kütahya'ya bostancılar yola çıktı.\n\nNe yapacaksın?"),
@@ -366,7 +368,7 @@ export function successionScene(traits, rels) {
       { t: _t("🗡 Suikast: Murad'ın yanına hançerli bir adam sok"), chance: ch("suikast"), minus: O.suikast.minus,
         fx: (g, ok) => ok ? win(g, _t("Adamın bir has oda hizmetkârıydı. Bir sabah padişahın abdest suyunu getirdi ve hançerini çekti. Murad tahtta bir hafta kaldı.\n\nDivan seni çağırdı: \"Osmanlı'nın tek şehzadesi sizsiniz.\""), false, "suikast")
           : { text: _t("Adamın Bab-üs Saade'de yakalandı. İşkencede adını verdi."), next: S_IZ() } },
-      { t: _t("⚗ Zehir: Has mutfağın aşçısını satın al"), chance: ch("zehir"), minus: O.zehir.minus,
+      { t: asciDost ? _t("⚗ Zehir: Hüseyin Usta'nın has mutfaktaki hemşehrisi") : _t("⚗ Zehir: Has mutfağın aşçısını satın al"), chance: ch("zehir"), minus: O.zehir.minus,
         fx: (g, ok) => ok ? win(g, _t("Aşçı kırk gün bekledi. Sonra bir akşam, padişahın sevdiği vişne şerbetine bir tutam toz karıştı. Sabah Murad uyanmadı; hekimler \"Allah'ın takdiri\" dedi.\n\nDivan Kütahya'ya ulak yolladı."), false, "zehir")
           : { text: _t("Aşçı keseyi aldı ve doğruca Bostancıbaşı'na gitti. Keseyle birlikte."), next: S_IZ() } },
       { t: _t("🙏 Abine yalvar: bağışlanmayı dile"), chance: ch("yalvar"), minus: O.yalvar.minus,
