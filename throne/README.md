@@ -21,6 +21,23 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.27.0 güncellemesi: yeni taht kavgası, bahşişe tepki, okunur davetler
+
+- **Yeni taht kavgası.** Açılış: "Tüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Ne yapacaksın?"
+  - Yedi yol: 🗡 suikast, ⚗ zehir, 🙏 abine yalvar, 🗣 dedikodu (ulema ya da yeniçeri), 🐎 kaç, ⚔ boğmaya gelenleri kılıçla karşıla, 🕊 ikna (Sokollu ya da annen).
+  - Her seçeneğin altında şansı ve bedeli (⚖) yazar. Tahta çıkınca yol boyunca biriken bedeller tek tek uygulanır: paşaların güveni, şan, hazine, huzursuzluk, annenin gönlü.
+  - Hiçbir yol tek başına son değildir. Plan açığa çıkarsa bostancılar gelir; savaşabilir, kementçileri ikna edebilir ya da kaçabilirsin. Bağışlanırsan hemen sarayın içine girersin (bekleme yok) ve oradaki yollar kolaylaşır.
+  - Yeni dallar: Topkapı'da bir köşk, Anadolu ayaklanması (Yörük atlıları), ölü taklidi (şifahanedeki hekim yardım eder), Safevî Şahı'na sığınma.
+  - İlk haftanın izleri işe yarar: Ferhad Ağa'nın yemini, Manisa'daki kulak, Karaca Bey, Kerem, şifahane ziyaretleri, adil şehzade şöhreti.
+  - Annene "Murad'ın kanı dökülmeyecek" sözü verip sonra Murad'ı öldürürsen annen sana küser.
+  - "Taht yolu" penceresi yeni yolları ve bugünkü şanslarını gösterir.
+- **Bahşişe tepki.** Herkes bahşiş almaz:
+  - Abdi Efendi her zaman reddeder: "Sen beni ilmini akçeye satan biri mi zannettin?"
+  - Kâtip Mehmed Efendi bazen reddeder; ikna ve itibarın yüksekse kabul etmesi kolaylaşır.
+  - Reddeden gücenir: akçen geri gelir, hocanın ya da babanın sana saygısı −3, itibar −1.
+  - Ertesi gün akçeyle değil, özür dileyip rica ederek gönlünü alabilirsin (ikna 12).
+- **Okunur davetler.** "Baban yok, sana soralım" gibi olay davetleri artık bir kart: çağıranın yüzü, büyük bir ilk cümle, renkli konuşmalar, yer ve saat rozetleri, kalan süre.
+
 ## 0.26.0 güncellemesi: sekiz yıl geçişi ve ikna yeteneği
 
 - **Sekiz yıl geçişi.** "Yıllar geçsin" dendiğinde 1567'den 1574'e her yıl ekrana gelir:

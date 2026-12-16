@@ -12,7 +12,8 @@ import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
 import { pay, akce, earn, ITEM } from "./shop.js";
 import { addItibar, itibar } from "./horse.js";
-import { fmtTime, MIN } from "./util.js";
+import { fmtTime, MIN, esc } from "./util.js";
+import { talkerCanvas, hasTalker } from "./talker.js";
 import { playChess } from "./boards.js";
 
 const EV = () => (S.w.events = S.w.events || {});
@@ -572,11 +573,27 @@ minuteListeners.push(() => {
     hooks.toast("★ " + ev.title + ": " + ev.star);
     return;
   }
-  modal("★ " + ev.title, ev.invite + "\n\n" + PLACES[ev.place].name + " · " + fmtTime(ev.from) + "–" + fmtTime(ev.to) + _t(" arası."), [
+  modal("★ " + ev.title, inviteHtml(ev, m), [
     { text: _t("Git: ") + PLACES[ev.place].name, main: true, fn: () => { if (R.scene) R.scene.leave(); if (!R.scene) goTo(ev.place); } },
     { text: _t("Sonra"), small: true },
-  ]);
+  ], "", true);
+  document.getElementById("modal").classList.add("invm");
+  const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: "endiseli" });
 });
+
+// Davet kartı: kim çağırıyor (yüz), ilk cümle başlık gibi, konuşmalar ayrı balonda, yer ve saat rozetlerde
+function inviteHtml(ev, m) {
+  const txt = String(ev.invite || "");
+  const cut = txt.search(/[.!?…](\s|$)/), lead = cut > 0 ? txt.slice(0, cut + 1) : txt, rest = cut > 0 ? txt.slice(cut + 1).trim() : "";
+  // konuşmalar cümlenin içinde kalır ama ayrı renkte görünür
+  const plain = rest.split(/("[^"]+")/).map(x => /^".+"$/.test(x) ? `<q class="inv-qi">${esc(x.slice(1, -1))}</q>` : esc(x)).join("");
+  const left = ev.to - m, h = Math.floor(left / 60), mi = left % 60;
+  const leftTxt = (h ? h + _t(" sa ") : "") + (mi ? mi + _t(" dk") : "");
+  return `<div class="inv">${hasTalker(ev.who) ? `<canvas id="inv-pt" class="inv-pt" aria-hidden="true"></canvas>` : ""}<div class="inv-main">`
+    + `<p class="inv-lead">${esc(lead)}</p>${plain ? `<p class="inv-txt">${plain}</p>` : ""}</div></div>`
+    + `<div class="inv-meta"><span>📍 ${esc(PLACES[ev.place].name)}</span><span>🕖 ${fmtTime(ev.from)} – ${fmtTime(ev.to)}</span>`
+    + (isBetween(ev.from, ev.to) ? `<span class="now">${esc(_t("Şimdi"))}</span>` : "") + (leftTxt ? `<span>⏳ ${esc(leftTxt)} ${esc(_t("kaldı"))}</span>` : "") + `</div>`;
+}
 
 // Olay, yerinin seçeneklerinde ★ ile durur
 sceneExtras.push((sc, place) => {

@@ -1474,3 +1474,20 @@ body { font-variant-numeric: lining-nums; }
 .yl-away { display: grid; gap: 10px; margin-top: 8px; }
 .yl-away > div { padding: 8px 12px; border-left: 3px solid #c9a24a; background: rgba(201,162,74,.08); border-radius: 0 8px 8px 0; }
 .yl-away p { margin: 3px 0 0; }
+
+/* 0.27: olay daveti kartı */
+#modal.invm .box { width: min(560px, 100%); }
+#modal.invm .body { white-space: normal; }
+.inv { display: flex; gap: 14px; align-items: flex-start; }
+.inv-pt { width: 92px; height: 112px; flex: none; border-radius: 12px; border: 2px solid rgba(201,162,74,.7); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.inv-main { flex: 1; min-width: 0; }
+.inv-lead { font-size: 1.18em; font-weight: 600; line-height: 1.35; margin: 0 0 6px; color: #f4e2b0; }
+.inv-txt { margin: 0 0 8px; line-height: 1.5; }
+.inv-q { margin: 6px 0 0; padding: 8px 12px; border-radius: 12px 12px 12px 2px; background: rgba(232,194,122,.16); border-left: 3px solid #e8c27a; font-style: italic; line-height: 1.45; }
+.inv-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.inv-meta span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(232,194,122,.3); font-size: .9em; }
+.inv-meta span.now { background: #2f6b55; border-color: #4f9b7e; color: #fff; font-weight: 600; }
+@media (max-width: 420px) { .inv-pt { width: 70px; height: 86px; } .inv-lead { font-size: 1.08em; } }
+.inv-qi { color: #f1d48f; font-style: italic; quotes: "“" "”"; }
+.rwc-ch .b .rwc-minus { font-size: 12px; font-style: normal; color: #f0a08a; opacity: .95; }
+.rwc-ch .b.main .rwc-minus { color: #ffd0c0; }

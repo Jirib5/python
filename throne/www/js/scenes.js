@@ -15,6 +15,7 @@ import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
+import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking } from "./text.js";
 import { settings, animSound } from "./audio.js";
 
@@ -163,19 +164,51 @@ export function brave(text, fn, need = 35) {
 export function informantChoice(sc, src, done, gossip) {
   const inf = INFORMANTS[src], k = "bilgi_" + src, used = flag(k);
   // Bugün zaten konuştuysan: bahşişle biraz daha konuşturabilirsin
+  // Bahşişi reddeden biri gücendiyse: ertesi günlerde akçe değil, gönül alınır (ikna)
+  const kirgin = (S.w.kirgin || {})[src];
+  if (used && kirgin != null && !flag("bahsis_" + src)) {
+    const need = 12, v = Math.floor(S.p.traits.ikna || 0);
+    return {
+      text: inf.name + _t("'nin gönlünü al, özür dileyip rica et (15 dk)"), disabled: v < need,
+      reason: v < need ? _t("İkna ") + need + _t(" gerekir (sende ") + v + _t("). Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
+      fn: async () => {
+        const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { ikna: .4, sosyal: .2, sabir: .1 }, rep: "bilgi" });
+        setFlag("bahsis_" + src); delete S.w.kirgin[src];
+        if (inf.kirar) changeRel(inf.kirar, "saygi", 1);
+        const f = nextFrom(src);
+        let t = _t`"Dünkü akçe için özür dilerim, ${inf.name}. Sizi tartmadım; yanıldım."\n\n` + inf.name + _t(" bir süre susuyor, sonra yumuşuyor: \"Hürmet eden hürmet görür, şehzadem.\" ");
+        if (f) { learn(f.id); t += f.say + _t("\n\nÖğrendin: ") + whoName(f.about) + ": " + f.short; } else t += pick(gossip);
+        journal(inf.name + _t(" ile barıştın."), "olay", ["bahsis"]);
+        done(t, r);
+      },
+    };
+  }
   if (used && !flag("bahsis_" + src)) {
     const cost = S.w.chapter >= 3 ? 15 : 8, poor = S.w.akce < cost;
+    // Kim kabul eder, kim gücenir: "bazen" olanlar ikna ve itibarla daha kolay yumuşar
+    const refuses = () => inf.bahsis === "red" || (inf.bahsis === "bazen" && Math.random() > 0.35 + ((S.p.traits.ikna || 0) + (S.w.itibar || 0)) / 200);
     return {
-      text: inf.name + _t("'a bahşiş ver, biraz daha anlatsın (") + cost + _t(" akçe, 10 dk)"), disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
+      text: (inf.dat || inf.name) + _t(" bahşiş ver, biraz daha anlatsın (") + cost + _t(" akçe, 10 dk)"), disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
       fn: async () => {
+        if (refuses()) {
+          // Gücendi: akçe geri gelir, saygı ve itibar düşer
+          const r = await sc.run({ title: inf.name + _t(" akçelere bakıyor"), minutes: 5, kind: "sosyal", mental: 1, physical: 0, traits: { gozlem: .1 } });
+          setFlag("bahsis_" + src); (S.w.kirgin ||= {})[src] = dayIndex();
+          if (inf.kirar) changeRel(inf.kirar, "saygi", -3);
+          addItibar(-1, _t("Bahşişin geri itildi:"));
+          journal(inf.name + _t(" bahşişini reddetti ve gücendi."), "olay", ["bahsis"]);
+          hooks.sound("hit");
+          done(inf.red + (inf.kirar ? "\n\n" + _t("Saygı düştü: ") + CHAR[inf.kirar].name + " −3 · " + _t("İtibar −1") : "\n\n" + _t("İtibar −1")) + _t("\n\nYarın gönlünü alabilirsin; ama bu kez akçeyle değil."), r);
+          return;
+        }
         S.w.akce -= cost; hooks.sound("coin");
         const r = await sc.run({ title: inf.name + _t(" ile fısıldaşıyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 }, rep: "bilgi" });
         setFlag("bahsis_" + src); addCounter("bahsis");
         const f = nextFrom(src);
-        let t = inf.name + _t(" akçeleri koynuna koyup etrafına bakınıyor. ");
+        let t = inf.kabul ? inf.kabul + " " : inf.name + _t(" akçeleri koynuna koyup etrafına bakınıyor. ");
         if (f) { learn(f.id); t += f.say + _t("\n\nÖğrendin: ") + whoName(f.about) + ": " + f.short; }
         else t += _t("Sesini alçaltıyor: \"Bildiğim her şeyi anlattım, şehzadem. Ama bundan sonra kulağıma bir şey çalınırsa önce size gelirim.\"\n\n") + pick(gossip);
-        journal(inf.name + "'a " + cost + _t(" akçe bahşiş verdin."), "olay", ["bahsis"]);
+        journal((inf.dat || inf.name) + " " + cost + _t(" akçe bahşiş verdin."), "olay", ["bahsis"]);
         done(t, r);
       },
     };

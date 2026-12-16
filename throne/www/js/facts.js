@@ -5,11 +5,16 @@ import { S, dayIndex, journal } from "./state.js";
 
 // src: kimden öğrenilir · about: kim hakkında · min: o kişiyle gereken en az sevgi · gift: bu bilgi hangi hediyeyi işaret eder
 export const INFORMANTS = {
-  kethuda: { name: _t("Kethüda Hatun"), role: _t("annenin kethüdası") },
-  abdi: { name: _t("Abdi Efendi"), role: _t("kütüphaneci") },
-  bali: { name: _t("Sipahi Bali"), role: _t("Ferhad Ağa'nın sipahisi") },
-  ali: { name: _t("Çırak Ali"), role: _t("Yusuf Usta'nın çırağı") },
-  katip: { name: _t("Kâtip Mehmed Efendi"), role: _t("babanın kâtibi") },
+  // bahsis: "kabul" alır · "red" gücenir · "bazen" kişiye ve güne göre
+  // kirar: reddeden gücenince kimin gözünde saygın düşer (ilişki kimliği)
+  kethuda: { name: _t("Kethüda Hatun"), dat: _t("Kethüda Hatun'a"), role: _t("annenin kethüdası"), bahsis: "kabul" },
+  abdi: { name: _t("Abdi Efendi"), dat: _t("Abdi Efendi'ye"), role: _t("kütüphaneci"), bahsis: "red", kirar: "hoca",
+    red: _t("Abdi Efendi akçelere dokunmuyor bile. Gözlüğünü çıkarıp sana uzun uzun bakıyor:\n\n\"Sen beni ilmini akçeye satan biri mi zannettin, şehzadem? Kırk yıldır bu kitapların bekçisiyim; bir kuruş almadan.\"\n\nAkçeleri usulca sana geri itiyor. Bu akşam Hoca Sinan Efendi'yle çay içecekler; bunu ona da anlatacak.") },
+  bali: { name: _t("Sipahi Bali"), dat: _t("Sipahi Bali'ye"), role: _t("Ferhad Ağa'nın sipahisi"), bahsis: "kabul" },
+  ali: { name: _t("Çırak Ali"), dat: _t("Çırak Ali'ye"), role: _t("Yusuf Usta'nın çırağı"), bahsis: "kabul" },
+  katip: { name: _t("Kâtip Mehmed Efendi"), dat: _t("Kâtip Mehmed Efendi'ye"), role: _t("babanın kâtibi"), bahsis: "bazen", kirar: "baba",
+    red: _t("Kâtip Mehmed Efendi kalemini bırakıyor; yüzü kızarmış.\n\n\"Sen beni böyle biri mi zannettin, şehzadem? Babanızın defterleri benim namusumdur. Akçeyle açılmaz.\"\n\nKeseyi masanın kenarına, senden yana itiyor. Babana bundan söz eder mi, bilmiyorsun."),
+    kabul: _t("Kâtip Mehmed Efendi kapıya bakıyor, sonra akçeleri hızla defterin altına kaydırıyor. \"Bunu ben söylemedim, şehzadem.\"") },
   anne: { name: _t("Annen"), role: "" },
   ferhad: { name: _t("Ferhad Ağa"), role: "" },
   hoca: { name: _t("Hoca Sinan Efendi"), role: "" },
