@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.25.0";
+export const VERSION = "0.26.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -87,6 +87,8 @@ export const TRAITS = [
     does: [_t("Kılıç düellosunda kritik bölge genişler (her 10 puan için biraz daha)."), _t("Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü)."), _t("Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin.")] },
   { id: "sosyal", name: _t("Sosyal beceri"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
     does: [_t("Konuşmalarda sevgi ve güven daha hızlı artar."), _t("Hediyeler daha çok etkiler."), _t("Tahtta paşaların sadakatini korumana yardım eder.")] },
+  { id: "ikna", name: _t("İkna"), g: "devlet", start: 6, info: _t("Karşındakini sözle kendi yanına çekme becerin: pazarlık, rica, kılıç çekmeden kazanmak."),
+    does: [_t("Pazarlıkta, aracılıkta ve tartışmada yeni cevaplar açar."), _t("Taht kavgasında ulemayı, paşaları, hatta ağabeyini sözle çevirmeyi mümkün kılar."), _t("Tahtta: inatçı bir paşayı ya da Şeyhülislamı kızdırmadan razı edersin.")] },
   { id: "siyasi", name: _t("Siyasî bilgi"), g: "devlet", start: 6, info: _t("Devlet işlerini, saray dengelerini ve yönetimi anlama becerin."),
     does: [_t("Saraydaki dengeleri ve taht yarışını daha iyi okursun."), _t("Tahta çıkınca divanda daha çok seçenek görürsün."), _t("Vezirlerin tehlikede olduğunu önceden fark etmeni sağlar.")] },
 ];

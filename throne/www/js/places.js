@@ -201,7 +201,7 @@ SCENES.oda = () => {
   async function write(to, k) {
     const fast = has("ulak");
     sc.setText(_t("Kalemi mürekkebe batırıp yazmaya başlıyorsun…"));
-    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .4, zeka: .2 }, anim: "mektup", real: 10.5, extra: { fast } });
+    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: 10.5, extra: { fast } });
     take("ulak");
     writeLetter(to, k, fast); setFlag("mektup_yazildi");
     const name = to === "murad" ? _t("ağabeyin Murad'a") : _t("ablan İsmihan'a");
@@ -241,7 +241,7 @@ SCENES.anne = () => {
     _t("Kethüda Hatun fısıldıyor: \"Mutfakta bugün helva kavruluyor. Akşam sofraya gelirse şaşırmayın.\""),
   ];
   async function talk() {
-    const r = await sc.run({ title: _t("Annenle sohbet ediyorsun"), minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .5, siyasi: .2 } });
+    const r = await sc.run({ title: _t("Annenle sohbet ediyorsun"), minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .4, ikna: .15, siyasi: .2 } });
     setFlag("anne_sohbet"); addCounter("anne_sohbet_n");
     changeRel("anne", "sevgi", 2); changeRel("anne", "guven", 1);
     const tk = useTalk("anne");
@@ -753,7 +753,7 @@ SCENES.baba = () => {
     sc.after(_t("Kâtip Mehmed Efendi defterlerini karıştırıyor. \"Bir şey bilmem, şehzadem.\" Terini siliyor: \"Kütahya'nın tımar defterini kütüphaneye götürmüştüm, kayboldu. Babanız sorarsa başım gider.\"\n\nDefterini bulursan belki dili çözülür."), r);
   }
   async function giveLedger() {
-    const r = await sc.run({ title: _t("Defteri kâtibe veriyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: .3, siyasi: .2 } });
+    const r = await sc.run({ title: _t("Defteri kâtibe veriyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 } });
     c().katip_defter = 3; clerkClue();
     sc.after(_t("Mehmed Efendi defteri alnına götürüyor. \"Allah razı olsun, şehzadem!\" Sesini alçaltıyor: \"Babanız gitmeden Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazdırdı. Ben yazdım.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor."), r);
   }

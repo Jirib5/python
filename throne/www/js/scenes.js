@@ -169,7 +169,7 @@ export function informantChoice(sc, src, done, gossip) {
       text: inf.name + _t("'a bahşiş ver, biraz daha anlatsın (") + cost + _t(" akçe, 10 dk)"), disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
       fn: async () => {
         S.w.akce -= cost; hooks.sound("coin");
-        const r = await sc.run({ title: inf.name + _t(" ile fısıldaşıyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .25, siyasi: .2 }, rep: "bilgi" });
+        const r = await sc.run({ title: inf.name + _t(" ile fısıldaşıyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 }, rep: "bilgi" });
         setFlag("bahsis_" + src); addCounter("bahsis");
         const f = nextFrom(src);
         let t = inf.name + _t(" akçeleri koynuna koyup etrafına bakınıyor. ");

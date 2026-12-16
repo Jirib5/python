@@ -136,7 +136,7 @@ const EVENTS = [
         c: [
           { t: _t`"Kadı kanunnameye baksın; fazla alındıysa geri verilsin."`, to: "kadi", tr: { siyasi: .5 }, fx: () => { adil(); addItibar(1); } },
           { t: _t`"Fazlayı bugün geri ver; yoksa tımarını babama yazarım!"`, to: "tehdit", tr: { cesaret: .5, siyasi: .2 }, need: ["cesaret", 13], fx: () => { adil(); addItibar(2, _t("Sipahiye diklendin:")); addCounter("sipahi_kin"); } },
-          { t: _t`Hızır Bey'in kulağına eğil: "Yarısını geri ver, mesele kapansın."`, to: "pazarlik", tr: { siyasi: .4, sosyal: .2 }, need: ["siyasi", 9] },
+          { t: _t`Hızır Bey'in kulağına eğil: "Yarısını geri ver, mesele kapansın."`, to: "pazarlik", tr: { siyasi: .3, ikna: .4, sosyal: .1 }, need: ["siyasi", 9] },
         ] },
       kadi: { t: _t`Ertesi sabah Kütahya kadısının mührüyle bir hüccet geliyor: Fazla alınan öşür geri verilecek. Kadın, kapıda senin için dua etmiş.\n\nHızır Bey'in seni selamlarken başını biraz daha az eğdiğini fark ediyorsun.`, next: "rusvet" },
       tehdit: { t: _t`Hızır Bey'in yüzü kıpkırmızı oluyor ama keseyi çıkarıp kadının önüne atıyor. Divan buz kesiyor. Kapıdaki sipahiler birbirine bakıyor.\n\nBayram Ağa fısıldıyor: "Doğru yaptınız. Ama sipahi kinini unutmaz, şehzadem."`, next: "rusvet" },
@@ -314,7 +314,7 @@ const EVENTS = [
           + _t`\n\n"Sütten yeni kesilmiş kuzu sancak yönetirmiş! Babası İstanbul'a gitti; Kütahya'yı artık mektep çocukları mı yönetecek?"\n\nSipahiler gülüyor. Muhafızlar yere bakıyor. Talim meydanının kenarında Ferhad Ağa durmuş, seni izliyor.`,
         c: [
           { t: _t`⚔ Yanına yürü: "Bir daha söyle, Hızır Bey."`, to: "yuru", tr: { cesaret: .6 }, need: ["cesaret", 11], main: true, fx: () => { addItibar(2, _t("Sipahiye boyun eğmedin:")); changeRel("ferhad", "saygi", 3); changeRel("ferhad", "guven", 2); addCounter("hakaret_karsilik"); } },
-          { t: _t`Keskin bir sözle karşılık ver`, to: "soz", tr: { sosyal: .4, siyasi: .2, cesaret: .2 }, need: ["sosyal", 11], fx: () => { addItibar(1); changeRel("ferhad", "saygi", 2); addCounter("hakaret_karsilik"); } },
+          { t: _t`Keskin bir sözle karşılık ver`, to: "soz", tr: { sosyal: .3, ikna: .3, siyasi: .1, cesaret: .2 }, need: ["sosyal", 11], fx: () => { addItibar(1); changeRel("ferhad", "saygi", 2); addCounter("hakaret_karsilik"); } },
           { t: _t`Ferhad Ağa'ya bak; o halletsin`, to: "ferhad", tr: { cesaret: -0.2 }, itb: -1, fx: () => changeRel("ferhad", "guven", -1) },
           { t: _t`Duymamış gibi yap, yürü`, to: "sus", small: true, kork: true, tr: { cesaret: -0.4 }, itb: -2, fx: () => { changeRel("ferhad", "guven", -3); changeRel("ferhad", "saygi", -2); addCounter("hakaret_sustu"); } },
         ] },
@@ -344,7 +344,7 @@ const EVENTS = [
       dert: { t: _t`"Kışlağa inerken köylünün ekinine girmeyelim diye dedelerimizden kalma bir göç yolunu kullanırız. Şimdi Sipahi Hızır Bey o yolu tarlaya çevirmiş; geçen sürüye ceza kesiyor. Ya ekine gireceğiz ya cezayı ödeyeceğiz. Kış kapıda, şehzadem."`,
         c: [
           { t: _t`"Göç yolu kanunnamede yazılıdır; sipahi yolu açacak."`, to: "kanun", tr: { siyasi: .5 }, need: ["siyasi", 11], main: true, fx: () => { adil(); addCounter("yoruk_dost"); } },
-          { t: _t`"Sipahiyle aranızı ben bulayım: ortak bir yol çizelim."`, to: "ara", min: 20, kind: "sosyal", tr: { sosyal: .5, siyasi: .3 }, need: ["sosyal", 12], fx: () => { addCounter("yoruk_dost"); addItibar(1); } },
+          { t: _t`"Sipahiyle aranızı ben bulayım: ortak bir yol çizelim."`, to: "ara", min: 20, kind: "sosyal", tr: { sosyal: .4, ikna: .5, siyasi: .2 }, need: ["sosyal", 12], fx: () => { addCounter("yoruk_dost"); addItibar(1); } },
           { t: _t`"Babam dönünce bakılır."`, to: "bekle", tr: { siyasi: -0.1, cesaret: -0.1 }, itb: -1 },
           { t: _t`"Yolu açtırırım; ama bunun bir bedeli olur."`, to: "bedel", tr: { siyasi: -0.4, sosyal: -0.2 }, itb: -3, fx: () => { earn(15, _t("Karaca Bey'in kesesi:")); addCounter("rusvet_aldi"); } },
         ] },
@@ -414,7 +414,7 @@ const EVENTS = [
         ] },
       yuzles: { t: _t`Kasım önce inkâr ediyor; makbuzları görünce çöküyor. Bayram Ağa kıpkırmızı: "Benim burnumun dibinde!" Kasım muhafızlara veriliyor.\n\nBayram Ağa sana dönüyor: "Şehzadem, bu iş babanızın kulağına benden önce gitmesin…"`,
         c: [
-          { t: _t`"Babama sen anlatırsın, Ağa. Senin hatan değildi."`, to: _t("cömert"), tr: { siyasi: .4, sosyal: .3 }, fx: () => { addCounter("bayram_dost"); } },
+          { t: _t`"Babama sen anlatırsın, Ağa. Senin hatan değildi."`, to: _t("cömert"), tr: { siyasi: .3, sosyal: .2, ikna: .3 }, fx: () => { addCounter("bayram_dost"); } },
           { t: _t`"Babama ben yazacağım; olduğu gibi."`, to: "dogru", tr: { cesaret: .3 }, fx: () => adil() },
         ] },
       cömert: { t: _t`Bayram Ağa elini göğsüne koyuyor. "Bu iyiliği ölene kadar unutmam." Kâtip Mehmed Efendi arkada derin bir nefes alıyor. Bir dost kazandın; ve bir sır.`, fx: () => journal(_t("Hazine defterindeki açığı buldun; suçlu yazıcı Kasım yakalandı. Kethüda Bayram Ağa'yı babanın önünde mahcup etmedin."), "olay", ["siyaset"]) },
@@ -433,7 +433,7 @@ const EVENTS = [
       start: { t: _t`Murad'ın musahibi Hüseyin Ağa geldi: yağlı bir gülümseme, ipek kaftan, iki sandık.\n\n"Ağabeyiniz sizi çok özlemiş. Bu kılıcı yolladı." Şam işi, altın kakmalı. "Bir de sordu: Kütahya'da kimler gelip gidiyor?"`,
         c: [
           { t: _t("Kılıcı al, sorulara içten cevap ver"), to: "icten", tr: { sosyal: .3 }, fx: () => { changeRel("murad", "sevgi", 4); changeRel("murad", "guven", 3); } },
-          { t: _t("Kılıcı al, sorulara kaçamak cevap ver"), to: "kacamak", tr: { siyasi: .5 }, need: ["siyasi", 11], main: true },
+          { t: _t("Kılıcı al, sorulara kaçamak cevap ver"), to: "kacamak", tr: { siyasi: .4, ikna: .3 }, need: ["siyasi", 11], main: true },
           { t: _t("⚔ Kılıcı geri ver: \"Ağabeyim casusla mı hediye yollar?\""), to: "red", tr: { cesaret: .5 }, need: ["cesaret", 16] },
         ] },
       icten: { t: _t`Bayram Ağa'yı, arzuhal divanını, yangını anlatıyorsun. Hüseyin Ağa dikkatle dinliyor; annenin yüzü gölgeleniyor.\n\nElçi gidince annen fısıldıyor: "Ağabeyin seni sever. Ama adamları her sözü Manisa'da tartar."`, fx: () => { changeRel("anne", "guven", -1); journal(_t("Murad'ın elçisine Kütahya'daki işleri olduğu gibi anlattın."), "olay", ["murad"]); } },
