@@ -58,6 +58,11 @@ export const ITEMS = [
   { id: "kitap_ahlak", cat: "kitap", kind: "book", name: _t("Ahlâk-ı Alâî"), price: 110, book: { days: 5, traits: { siyasi: 1.5, sosyal: 1, sabir: .5 }, info: _t("Kınalızâde Ali Efendi'nin daha geçen yıl (1565) bitirdiği ahlak ve devlet kitabı. İstanbul'da elden ele dolaşıyor."), done: _t("Ahlâk-ı Alâî'yi bitirdin. Adaletin devleti nasıl ayakta tuttuğunu artık daha iyi anlıyorsun.") }, info: _t("Kınalızâde'nin yeni kitabı (1565): aile, ahlak ve devlet.") },
   { id: "kitap_humayun", cat: "kitap", kind: "book", name: _t("Hümâyûnnâme"), price: 100, book: { days: 5, traits: { zeka: 1.2, siyasi: 1, sosyal: .5 }, info: _t("Ali Çelebi'nin Kanunî'ye sunduğu Kelile ve Dimne: hayvan masallarıyla hükümdarlık dersleri."), done: _t("Hümâyûnnâme'yi bitirdin. Aslanın vezirleri arasındaki entrikalar sana hiç yabancı gelmedi.") }, info: _t("Ali Çelebi'nin Kanunî'ye sunduğu masallı siyaset kitabı.") },
   { id: "kitap_mesnevi", cat: "kitap", kind: "book", name: _t("Mesnevî"), price: 150, book: { days: 10, traits: { sabir: 2, zeka: 1.5 }, info: _t("Mevlânâ'nın Mesnevî'si. Ney'in hikâyesiyle başlar."), done: _t("Mesnevî'yi bitirdin. \"Dinle neyden…\" diye başlayan satırlar içinde yankılanıyor.") }, info: _t("Okumak için kütüphanene eklenir.") },
+  // Çarşıda satılmaz: yakınların, hediyelerine karşılık verir (karsilik.js)
+  { id: "kitap_leyla", cat: "kitap", kind: "book", rare: true, name: _t("Leylâ vü Mecnûn"), price: 0, book: { days: 5, traits: { sosyal: 1.5, sabir: 1.2, ikna: .8 }, info: _t("Fuzûlî'nin otuz yıl önce Bağdat'ta yazdığı mesnevi. Annenin kendi rahlesinden, kenarlarında onun notları var."), done: _t("Leylâ vü Mecnûn'u bitirdin. Annenin kenara düştüğü notlar, kitaptan bile güzeldi.") }, info: _t("Annenin hediyesi. Çarşıda bulunmaz.") },
+  { id: "kitap_mukaddime", cat: "kitap", kind: "book", rare: true, name: _t("Mukaddime"), price: 0, book: { days: 10, traits: { siyasi: 2.5, zeka: 2 }, info: _t("İbn Haldûn'un tarih ve devlet üzerine büyük eseri (1377). Hoca Sinan Efendi'nin Kahire'den getirdiği Arapça nüsha."), done: _t("Mukaddime'yi bitirdin. Devletlerin neden doğup neden öldüğünü artık başka gözle görüyorsun.") }, info: _t("Hocanın hediyesi. Çarşıda bulunmaz.") },
+  { id: "kitap_kanunname", cat: "kitap", kind: "book", rare: true, name: _t("Kanunnâme-i Âl-i Osman"), price: 0, book: { days: 3, traits: { siyasi: 2, zeka: .5 }, info: _t("Fatih'in teşkilat kanunnamesi: vezirler, divan, teşrifat ve tahta çıkan şehzadenin kardeşlerine ne yapacağı."), done: _t("Kanunnâme'yi bitirdin. Kardeş katlinin yazıldığı satırı iki kez okudun.") }, info: _t("Babanın hediyesi. Çarşıda bulunmaz.") },
+  { id: "kitap_okculuk", cat: "kitap", kind: "book", rare: true, name: _t("Kemankeşler Risalesi"), price: 0, book: { days: 3, traits: { kuvvet: .8, gozlem: 1.5, sabir: .5 }, info: _t("Okmeydanı kemankeşlerinin el yazması risalesi: yay germe, nefes, rüzgâr okuma. Ferhad Ağa'nın gençliğinde ustasından aldığı nüsha."), done: _t("Kemankeşler Risalesi'ni bitirdin. Bir dahaki atışta rüzgârı başka türlü okuyacaksın.") }, info: _t("Ferhad Ağa'nın hediyesi. Çarşıda bulunmaz.") },
   // talim
   { id: "yay", cat: "talim", kind: "gear", name: _t("Usta işi Türk yayı"), price: 150, info: _t("Boynuz ve sinirden kat kat yapılmış. Nişangâh daha az titrer.") },
   { id: "oklar", cat: "talim", kind: "gear", name: _t("Kartal tüylü oklar"), price: 60, info: _t("Rüzgâr okunu daha az savurur.") },
@@ -270,13 +275,14 @@ export function giveGift(id, to) {
   const again = last != null && d - last < 3;
   S.w.giftLast[id + ":" + to] = d;
   const [sev, guv, say, kor] = GIFT_FX[sc];
-  const soc = 1 + Math.max(0, (S.p.traits.sosyal || 10) - 10) / 100;   // sosyal beceri hediyelerin etkisini artırır
+  const soc = (1 + Math.max(0, (S.p.traits.sosyal || 10) - 10) / 100) * (((S.w.books || {}).kabusname || 0) >= 3 ? 1.2 : 1);   // sosyal beceri ve Kâbusnâme hediyelerin etkisini artırır
   const pos = v => v > 0 ? v * soc * (again ? 0.4 : 1) : v;
   changeRel(to, "sevgi", pos(sev)); changeRel(to, "guven", pos(guv));
   if (say) changeRel(to, "saygi", say);
   if (kor) changeRel(to, "korku", it.dark ? kor * 2 : kor);
   if (id === "bicak" && to === "anne") S.w.akce += 1;   // "satın aldım, şimdi kesmez"
   (tastes()[id] = tastes()[id] || {})[to] = sc;
+  if (hooks.onGift) hooks.onGift(to, sc, id);   // karşılık hediye (karsilik.js)
   S.w.counters["hediye_" + to] = (S.w.counters["hediye_" + to] || 0) + 1;
   if (sc < 0) S.w.counters["kotu_hediye_" + to] = (S.w.counters["kotu_hediye_" + to] || 0) + 1;
   const name = CHAR[to].name;

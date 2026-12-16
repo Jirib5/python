@@ -306,7 +306,7 @@ export function successionOdds(traits, rels) {
   const adalet = o.adalet ? 1 : 0;   // "adil şehzade" şöhreti
   const hekim = (ol.hasta || 0) >= 3 ? 1 : 0;   // şifahaneyi ziyaret eden şehzadeyi hekim sever
   const asci = ((ol.mutfak || 0) >= 3 ? 0.08 : 0) + (ol.cesnigir ? 0.04 : 0);   // has mutfakta tanıdık, çeşnigirin bilinmeyen açığı
-  return {
+  const res = {
     suikast: { chance: clamp(0.14 + t("gozlem") / 220 + t("siyasi") / 260 + kulak * 0.1 + itb / 700, 0.08, 0.7), minus: _t("Kardeş kanı: paşaların güveni düşer") },
     zehir: { chance: clamp(0.16 + t("siyasi") / 200 + t("gozlem") / 300 + kulak * 0.06 + asci + (yol === "kanun" ? 0.04 : 0), 0.08, 0.7), minus: _t("Zehir sırrı: sarayda huzursuzluk") },
     yalvar: { chance: clamp(0.25 + t("sosyal") / 200 + t("ikna") / 150 + r("murad") / 300 + r("anne") / 400 + (yol === "merhamet" ? 0.06 : 0), 0.15, 0.85), minus: _t("Diz çöken şehzade: şanın düşer") },
@@ -320,6 +320,13 @@ export function successionOdds(traits, rels) {
     safevi: { chance: clamp(0.1 + t("siyasi") / 300 + t("ikna") / 300, 0.06, 0.4), minus: _t("Düşmanla dönen şehzade: şan ve huzur çöker") },
     olu: { need: ["sabir", 14], chance: clamp(0.25 + t("sabir") / 150 + t("gozlem") / 300 + hekim * 0.15, 0.15, 0.8), minus: _t("Annen yasını tuttu: ona yalan söyledin") },
   };
+  // Okunan kitapların taht yollarına katkısı (books.js)
+  const kb = new Set(o.kitap || []);
+  const BB = { sehname: { savas: .05 }, siyer: { ulema: .05 }, siyasetname: { suikast: .05, zehir: .05 }, kitap_fuzuli: { valide: .05 },
+    kitap_bahriye: { olu: .05, safevi: .05 }, kitap_humayun: { sokollu: .05 }, kitap_mukaddime: { yeniceri: .05, isyan: .05 }, kitap_kanunname: { ulema: .04, yalvar: .04 } };
+  for (const id of kb) for (const k in BB[id] || {}) res[k].chance = clamp(res[k].chance + BB[id][k], 0.05, 0.92);
+  if (kb.has("tarih")) for (const k in res) res[k].chance = clamp(res[k].chance + 0.02, 0.05, 0.92);
+  return res;
 }
 
 export function successionScene(traits, rels) {

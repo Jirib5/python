@@ -6,6 +6,7 @@ import { isFree, LEARN_DAYS } from "./story.js";
 import { esc } from "./util.js";
 import { modal } from "./ui.js";
 import { successionOdds } from "./court.js";
+import { doneBooks } from "./books.js";
 
 const avg = id => { const r = S.w.rels[id] || {}; return Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2); };
 const cnt = k => (S.w.counters || {})[k] || 0;
@@ -22,6 +23,7 @@ export function throneRels() {
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
+  o.kitap = doneBooks();   // bazı kitaplar taht yollarını kolaylaştırır
   // ilk günlerin izleri: 8 yıl sonra "Sen yokken olanlar" sayfasında anılır
   o.olay = { yorukCocuk: cnt("yoruk_cocuk"), yorukKin: cnt("yoruk_kin"), sipahiKin: cnt("sipahi_kin"), hakaretSus: cnt("hakaret_sustu"),
     hakaretKarsilik: cnt("hakaret_karsilik"), agop: cnt("agop_dost"), rusvet: cnt("rusvet_aldi"), hasta: cnt("hasta_ziyaret"), mutfak: cnt("mutfak_sohbet"), cesnigir: cnt("cesnigir") };
@@ -60,6 +62,7 @@ export function showThrone() {
     [_t("Hocanın son sorusu"), yolName || _t("henüz sorulmadı"), _t("Üçüncü bölümde hocan sorar. Cevabın zehir ya da merhamet yolunu etkiler.")],
     [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : "yok", _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
     [_t("Adil şehzade şöhreti"), R.adalet ? _t("var ✓") : Math.min(cnt("adalet"), ADALET_NEED) + "/" + ADALET_NEED + _t(" adil hüküm"), _t("Selamlıktaki arzuhal meclisinde hakkı gözeten kararlar ver.")],
+    [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehnâme, Siyer, Siyasetnâme, Hümâyûnnâme gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
   ];
   const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`
     + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Beşinci gün büyük haber gelir; ondan sonra istediğin zaman tahta yürüyebilirsin.`}</p>`

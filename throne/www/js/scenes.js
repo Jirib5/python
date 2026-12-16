@@ -167,7 +167,7 @@ export function informantChoice(sc, src, done, gossip) {
   // Bahşişi reddeden biri gücendiyse: ertesi günlerde akçe değil, gönül alınır (ikna)
   const kirgin = (S.w.kirgin || {})[src];
   if (used && kirgin != null && !flag("bahsis_" + src)) {
-    const need = 12, v = Math.floor(S.p.traits.ikna || 0);
+    const need = ((S.w.books || {}).gulistan || 0) >= 3 ? 8 : 12, v = Math.floor(S.p.traits.ikna || 0);   // Gülistan: gönül almayı öğretir
     return {
       text: inf.name + _t("'nin gönlünü al, özür dileyip rica et (15 dk)"), disabled: v < need,
       reason: v < need ? _t("İkna ") + need + _t(" gerekir (sende ") + v + _t("). Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
@@ -186,7 +186,7 @@ export function informantChoice(sc, src, done, gossip) {
   if (used && !flag("bahsis_" + src)) {
     const cost = S.w.chapter >= 3 ? 15 : 8, poor = S.w.akce < cost;
     // Kim kabul eder, kim gücenir: "bazen" olanlar ikna ve itibarla daha kolay yumuşar
-    const refuses = () => inf.bahsis === "red" || (inf.bahsis === "bazen" && Math.random() > 0.35 + ((S.p.traits.ikna || 0) + (S.w.itibar || 0)) / 200);
+    const refuses = () => inf.bahsis === "red" || (inf.bahsis === "bazen" && Math.random() > 0.35 + ((S.w.books || {}).gulistan >= 3 ? 0.1 : 0) + ((S.p.traits.ikna || 0) + (S.w.itibar || 0)) / 200);
     return {
       text: (inf.dat || inf.name) + _t(" bahşiş ver, biraz daha anlatsın (") + cost + _t(" akçe, 10 dk)"), disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
       fn: async () => {

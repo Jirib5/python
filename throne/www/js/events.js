@@ -22,7 +22,7 @@ const T = id => S.p.traits[id] || 0;
 const c = () => S.w.counters;
 const TNAME = Object.fromEntries(TRAITS.map(t => [t.id, t.name]));
 const grant = id => { S.w.inv[id] = (S.w.inv[id] || 0) + 1; };
-const adil = (n = 1) => addCounter("adalet", n);
+const adil = (n = 1) => addCounter("adalet", ((S.w.books || {}).kitap_ahlak || 0) >= 5 ? n * 2 : n);   // Ahlâk-ı Alâî: adil hüküm iki sayılır
 
 // ============================================================ olaylar
 // düğüm: { t: metin | () => metin, who, c: [seçenek] } · seçeneği olmayan düğüm olayı bitirir.
