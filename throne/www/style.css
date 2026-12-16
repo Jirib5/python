@@ -1261,3 +1261,46 @@ body { font-variant-numeric: lining-nums; }
 .evl li b { font-weight: 600; }
 .evl li span { font-size: .82em; opacity: .75; }
 .evl li .b { flex: none; }
+
+/* Bildirimler: üstte küçük, kısa süreli, dokununca kapanan haplar (alt tarafı kapatmaz) */
+#toasts { top: calc(env(safe-area-inset-top, 0px) + 74px) !important; bottom: auto !important; left: 50% !important; right: auto !important;
+  transform: translateX(-50%); width: auto !important; max-width: min(92vw, 440px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { pointer-events: auto; cursor: pointer; font-size: 13px !important; line-height: 1.35; padding: 7px 14px !important; border-radius: 999px !important; border-left: 0 !important;
+  border: 1px solid rgba(232, 194, 122, .45) !important; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; transition: opacity .4s; }
+
+/* Kayıt yerleri */
+.slots { display: grid; gap: 10px; margin-top: 10px; }
+.slot { display: flex; align-items: stretch; gap: 8px; }
+.slot-open { flex: 1; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(232, 194, 122, .25); color: inherit; font: inherit; cursor: pointer; }
+.slot-open:hover, .slot-open:focus-visible { border-color: rgba(232, 194, 122, .7); background: rgba(232, 194, 122, .08); }
+.slot.cur .slot-open { border-color: rgba(232, 194, 122, .8); }
+.slot-open b { font-size: 1.05em; color: var(--gold-hi, #E8C27A); }
+.slot-open span { font-size: .88em; opacity: .85; }
+.slot-open em { font-size: .78em; opacity: .6; }
+.slot.empty .slot-open { border-style: dashed; opacity: .85; }
+.slot-del { width: 48px; flex: none; border-radius: 12px; border: 1px solid rgba(200, 70, 70, .45); background: rgba(120, 20, 20, .25); color: #f0a0a0; cursor: pointer; display: grid; place-items: center; }
+.slot-del svg { width: 22px; height: 22px; }
+.slot-del:hover { background: rgba(160, 30, 30, .45); color: #fff; }
+#m-body .danger { color: #ff8a80; font-weight: 600; }
+.b.danger { background: linear-gradient(#8a1e1e, #5e1010) !important; border-color: #c0504a !important; color: #fff !important; }
+
+/* Premium penceresi: altın ve gece moru, az yazı, kutucuklar */
+#modal.premm .box { background: radial-gradient(120% 80% at 50% 0%, #3a1d52 0%, #1d0c26 55%, #12060f 100%) !important; border: 1px solid rgba(255, 215, 130, .55) !important;
+  box-shadow: 0 0 0 1px rgba(255, 215, 130, .15), 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px rgba(200, 144, 46, .18) !important; }
+#modal.premm #m-title { display: none; }
+.pm { text-align: center; }
+.pm-hero h2 { margin: 6px 0 4px; font-size: 28px; letter-spacing: .04em; background: linear-gradient(#fff3c4, #d9a441); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm-hero p { margin: 0 auto 14px; max-width: 32ch; opacity: .85; }
+.pm-crest { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, rgba(255, 215, 130, .25), rgba(255, 215, 130, 0) 70%); animation: pmGlow 3s ease-in-out infinite; }
+.pm-crest svg { width: 52px; height: 52px; filter: drop-shadow(0 2px 6px rgba(200, 144, 46, .6)); }
+@keyframes pmGlow { 50% { transform: scale(1.06); } }
+.pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.pm-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 215, 130, .10), rgba(255, 215, 130, .03)); border: 1px solid rgba(255, 215, 130, .28); }
+.pm-tile i { font-style: normal; font-size: 24px; line-height: 1; color: #ffd98a; }
+.pm-tile b { font-size: 15px; color: #fff1cf; }
+.pm-tile span { font-size: 12.5px; opacity: .72; }
+.pm-price { display: inline-flex; gap: 10px; align-items: baseline; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255, 215, 130, .4); background: rgba(0, 0, 0, .25); margin-bottom: 8px; }
+.pm-price span { color: #ffd98a; font-weight: 600; } .pm-price b { font-weight: 400; opacity: .8; font-size: .9em; }
+.pm-note { font-size: 12.5px; opacity: .6; margin: 0; }
+#modal.premm .b.main { background: linear-gradient(#f3cf7a, #c08a2c) !important; color: #2a1206 !important; border-color: #ffe3a0 !important; font-weight: 700; }

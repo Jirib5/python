@@ -73,7 +73,7 @@ export function needBlock(it) {
   if (!it.need) return "";
   const n = it.need, tr = S.p.traits;
   if (n.binicilik && (tr.binicilik || 0) < n.binicilik) return "Seyis Hasan bu atı sana vermez: binicilik " + n.binicilik + " gerekir (şu an " + Math.floor(tr.binicilik || 0) + ").";
-  if (n.itibar && itibar() < n.itibar) return "Hacı Ömer bu atı ancak adı duyulmuş birine satar: itibar " + n.itibar + " gerekir (şu an " + Math.floor(itibar()) + "). Koşu kazanarak itibar edinirsin.";
+  if (n.itibar && itibar() < n.itibar) return (it.kind === "horse" ? "Hacı Ömer bu atı" : it.kind === "outfit" ? "Terzi bunu" : "Hacı Ömer bunu") + " ancak adı duyulmuş birine verir: itibar " + n.itibar + " gerekir (şu an " + Math.floor(itibar()) + "). İtibar; koşu, olaylar ve adil kararlarla gelir.";
   return "";
 }
 

@@ -77,7 +77,7 @@ export function makeScene(def) {
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
-      const mode = a.mode || (/havuz/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor/i.test(a.title) ? "yuru"
+      const mode = a.mode || (sc.speaker ? "konus" : /havuz/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor/i.test(a.title) ? "yuru"
         : /yıkan|terli/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
       a.real = a.real || Math.min(7, 3 + a.minutes / 15);
       a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };

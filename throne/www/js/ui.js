@@ -33,8 +33,8 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("m-title").textContent = title;
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
-    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? ` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm", "wide", "rwm");
+    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? ` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm");
   $("modal").classList.toggle("htm", !!html);
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
@@ -45,8 +45,10 @@ export const closeModal = () => { $("modal").hidden = true; };
 export function toast(text) {
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast"; el.textContent = text; host.appendChild(el);
-  while (host.children.length > 3) host.firstChild.remove();
-  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 650); }, 4200);
+  while (host.children.length > 2) host.firstChild.remove();
+  const gone = () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
+  el.addEventListener("click", gone);   // dokununca kapanır
+  setTimeout(gone, Math.min(4200, 2200 + text.length * 25));
 }
 
 // ============================================================ küçük parçalar
@@ -188,7 +190,7 @@ const SCREENS = {
       const d = goalDone(g);
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}</span></li>`;
     }).join("");
-    const reign = S.w.counters.bolum_bitti_3 ? card("Yıllar geçsin", p("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + row(btn("Tahta çık (Cihan)", "reign", "", { main: 1 })), "wide chap") : "";
+    const reign = S.w.counters.bolum_bitti_3 ? card("Yıllar geçsin", p("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + row(btn("Tahta çık", "reign", "", { main: 1 })), "wide chap") : "";
     const taht = card("Taht yolu", p(S.w.counters.bolum_bitti_3 ? "Tahta çıkmaya hazırsın. O gecenin şanslarını gör." : "Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.") + row(btn("Taht yolunu gör", "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];

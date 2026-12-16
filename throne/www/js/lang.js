@@ -11,7 +11,7 @@ export const LANGS = [
   ["nl", "Nederlands", "Felemenkçe", "ltr"], ["ro", "Română", "Rumence", "ltr"], ["hu", "Magyar", "Macarca", "ltr"],
   ["el", "Ελληνικά", "Yunanca", "ltr"], ["bs", "Bosanski", "Boşnakça", "ltr"], ["sq", "Shqip", "Arnavutça", "ltr"],
   ["sv", "Svenska", "İsveççe", "ltr"], ["az", "Azərbaycanca", "Azerbaycan Türkçesi", "ltr"], ["uz", "Oʻzbekcha", "Özbekçe", "ltr"],
-  ["kk", "Қазақша", "Kazakça", "ltr"], ["ku", "Kurdî", "Kürtçe", "ltr"], ["ar", "العربية", "Arapça", "rtl"],
+  ["kk", "Қазақша", "Kazakça", "ltr"], ["ar", "العربية", "Arapça", "rtl"],
   ["fa", "فارسی", "Farsça", "rtl"], ["ur", "اردو", "Urduca", "rtl"], ["hi", "हिन्दी", "Hintçe", "ltr"],
   ["id", "Bahasa Indonesia", "Endonezce", "ltr"], ["ja", "日本語", "Japonca", "ltr"], ["zh", "中文", "Çince", "ltr"], ["ko", "한국어", "Korece", "ltr"],
 ];
@@ -39,7 +39,6 @@ const L = {
   az: ["Bismillahirrahmanirrahim", "Əziz və bəxtiyar qardaşıma,", "salam və duadan sonra məlum olsun ki,", "bu tərəfdə hamımız sağ-salamatıq.", "Atamız da xeyir ilədir.", "Səni çox darıxdıq, məktubunu gözləyirik.", "Allah səni həmişə qorusun."],
   uz: ["Mehribon Alloh nomi bilan", "Aziz va baxtli akamga,", "salom va duodan so'ng ma'lum bo'lsinki,", "bu tarafda barchamiz sog'-salomatmiz.", "Otamiz ham yaxshilar.", "Sizni juda sog'indik, maktubingizni kutamiz.", "Alloh taolo sizni doimo asrasin."],
   kk: ["Мейірімді Алланың атымен", "Қадірлі ағама,", "сәлем мен дұғадан кейін мәлім болсын,", "мұнда бәріміз аман-есенбіз.", "Әкеміз де жақсы.", "Сізді қатты сағындық, хатыңызды күтеміз.", "Алла тағала сізді әрдайым сақтасын."],
-  ku: ["Bi navê Xwedayê dilovan", "Ji birayê min ê delal re,", "piştî silav û duayan, bila zanîbe", "ku em hemû li vir saxlem in.", "Bavê me jî baş e.", "Em gelekî bêriya te dikin, li benda nameya te ne.", "Xwedayê mezin her tim te biparêze."],
   ar: ["بسم الله الرحمن الرحيم", "إلى أخي العزيز السعيد،", "بعد السلام والدعاء، ليكن معلومًا", "أننا جميعًا هنا في صحة وعافية.", "ووالدنا أيضًا بخير.", "اشتقنا إليك كثيرًا وننتظر رسالتك.", "حفظك الله تعالى دائمًا."],
   fa: ["به نام خداوند بخشنده مهربان", "به برادر گرامی و نیک‌بختم،", "پس از سلام و دعا معلوم باد", "که همه ما در این سو تندرست هستیم.", "پدرمان نیز به خیر و سلامت است.", "بسیار دلتنگ توییم و چشم‌به‌راه نامه‌ات.", "خداوند همواره نگهدارت باد."],
   ur: ["بسم اللہ الرحمن الرحیم", "میرے نہایت عزیز بھائی کے نام،", "سلام اور دعا کے بعد معلوم ہو", "کہ ہم سب یہاں خیریت سے ہیں۔", "ہمارے والد صاحب بھی خیریت سے ہیں۔", "آپ کی بہت یاد آتی ہے، خط کا انتظار ہے۔", "اللہ تعالیٰ آپ کو ہمیشہ اپنی حفاظت میں رکھے۔"],

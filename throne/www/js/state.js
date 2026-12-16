@@ -58,18 +58,34 @@ export const setFlag = k => { S.w.flags[k] = true; };
 export const counter = k => S.w.counters[k] || 0;
 export const addCounter = (k, n = 1) => { S.w.counters[k] = counter(k) + n; };
 
-// ---------- kayıt
+// ---------- kayıt: üç ayrı kayıt yeri (1. yer eski kayıt anahtarını kullanır)
+export const SLOTS = [1, 2, 3];
+export const slotKey = i => i === 1 ? SAVE_KEY : SAVE_KEY + "_" + i;
+export function curSlot() { try { return +localStorage.getItem("throne_slot") || 1; } catch (e) { return 1; } }
+export function setSlot(i) { try { localStorage.setItem("throne_slot", String(i)); } catch (e) {} }
+export function slotData(i) {
+  try {
+    let raw = localStorage.getItem(slotKey(i));
+    if (!raw && i === 1) for (const k of OLD_SAVE_KEYS) if (!raw) raw = localStorage.getItem(k);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+export function deleteSlot(i) {
+  try { localStorage.removeItem(slotKey(i)); if (i === 1) for (const k of OLD_SAVE_KEYS) localStorage.removeItem(k); } catch (e) {}
+  if (i === curSlot()) S = null;
+}
 export function save() {
   if (!S) return false;
   R.lastSaveT = S.t; R.lastSaveReal = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
+  S.savedAt = Date.now();
+  try { localStorage.setItem(slotKey(curSlot()), JSON.stringify(S)); return true; } catch (e) { return false; }
 }
 
-export function load() {
+export function load(slot = curSlot()) {
   let raw = null;
   try {
-    raw = localStorage.getItem(SAVE_KEY);
-    for (const k of OLD_SAVE_KEYS) if (!raw) raw = localStorage.getItem(k);
+    raw = localStorage.getItem(slotKey(slot));
+    if (slot === 1) for (const k of OLD_SAVE_KEYS) if (!raw) raw = localStorage.getItem(k);
   } catch (e) { return false; }
   if (!raw) return false;
   try {
