@@ -176,7 +176,7 @@ SCENES.oda = () => {
     journal(_t("İpuçlarını birleştirdin: ordudan gelen gizli mektup, batıya giden yol, menzil menzil hazırlanan atlar. Deden Sultan Süleyman vefat etmiş olmalı; baban tahta oturmak için İstanbul'a gidiyor. Bunu kimseye söylemedin."), "gozlem", ["tahmin", "sir"]);
     hooks.toast(_t("Sırrı çözdün: baban tahta oturmaya gidiyor."));
     hooks.sound("chime");
-    sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan gizli bir mektup, gece yarısı yola çıkan bir şehzade, yol boyunca hazır bekleyen atlar… Bu kadar acele ancak tek bir haberle olur.\n\nDeden ölmüş olmalı. Baban tahta oturmaya gidiyor.\n\nKâğıdı kandilin alevine tutuyorsun. Bu sırrı kimseye söylemeyeceksin; zamanı gelince herkes öğrenecek."));
+    sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan gizli bir mektup, gece yola çıkan baban, yol boyu hazır atlar… Bu acele tek bir haber demek.\n\nDeden ölmüş olmalı. Baban tahta oturmaya gidiyor.\n\nKâğıdı kandilde yakıyorsun. Bu sırrı kimseye söylemeyeceksin."));
   }
   function bed() {
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
@@ -268,7 +268,7 @@ SCENES.anne = () => {
     const r = await sc.run({ title: _t("Annenle oturuyorsun"), minutes: 30, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .6, sosyal: .3 } });
     addCounter("anne_haber"); changeRel("anne", "sevgi", 3); changeRel("anne", "guven", 3);
     journal(_t("Annen yeni düzeni anlattı: yakında İstanbul'a, Yeni Saray'a geçeceksiniz. Ağabeyin Murad artık tahtın varisi. Ona sadık kalmanı ve dilini tutmanı istedi."), "aile", ["taht"]);
-    sc.after(_t("Annen elini avucuna alıyor. \"Yakında hepimiz İstanbul'a, Yeni Saray'a geçeceğiz. Baban artık padişah, ağabeyin Murad onun varisi.\"\n\nBir an duruyor, sesi titriyor: \"Hanedanın kanunları serttir, oğlum. Ağabeyine sadık ol, kimseye onun aleyhine söz verme. Ne olursa olsun önce bana gel.\""), r);
+    sc.after(_t("Annen elini tutuyor. \"Yakında İstanbul'a, Yeni Saray'a geçeceğiz. Baban artık padişah, ağabeyin Murad onun varisi.\"\n\nSesi titriyor: \"Hanedanın kanunları serttir, oğlum. Ağabeyine sadık ol. Ne olursa olsun önce bana gel.\""), r);
   }
   return sc;
 };
@@ -342,7 +342,7 @@ SCENES.ders = () => {
     const r = await sc.run({ title: _t("Hocanla konuşuyorsun"), minutes: 20, kind: "zihinsel", mental: 2, physical: 0, traits: { siyasi: .8, zeka: .3 } });
     addCounter("hoca_haber"); changeRel("hoca", "guven", 2);
     journal(_t("Hoca Sinan Efendi, Fatih'in kanunnamesinden ve şehzadelerin kaderinden çekinerek söz etti. Seni sabırlı ve sadık olmaya çağırdı."), "olay", ["taht"]);
-    sc.after(_t("Hoca kapıyı kapatıyor. \"Fatih Sultan Mehmed'in kanunnamesini okuduk, hatırlar mısın? Nizam-ı âlem için…\" Cümlesini bitirmiyor.\n\n\"Sen ilmine sarıl, oğlum. Ağabeyine sadık ol, kimsenin hevesine alet olma. Allah ömür verirse, kalemle de devlete hizmet edilir.\""), r);
+    sc.after(_t("Hoca kapıyı kapatıyor. \"Fatih'in kanunnamesini okuduk, hatırlar mısın? Nizam-ı âlem için…\" Cümleyi bitirmiyor.\n\n\"İlmine sarıl, oğlum. Ağabeyine sadık ol, kimsenin oyununa alet olma. Kalemle de devlete hizmet edilir.\""), r);
   }
   return sc;
 };
@@ -518,7 +518,7 @@ SCENES.ahir = () => {
     if (S.w.horse.fed === dayIndex()) return sc.menu();
     mini = true; sc.busy = true;
     const scEl = document.getElementById("scene"); scEl.classList.add("mg");
-    sc.setText(hz.name + _t(" bağlandığı direğin yanında seni bekliyor. Seyis Hasan kaşağıyı, fırçayı, tarağı ve toynak kazmasını önüne diziyor.\n\nSürükleyerek tımar et: önce kaşağıyla çamuru ovala, sonra kılın yönünde, kuyruğa doğru fırçala (geri dönerken parmağını kaldır). Yeleyi yukarıdan aşağı tara, en son parlayan toynaklara basılı tut."));
+    sc.setText(hz.name + _t(" direğin yanında seni bekliyor. Seyis Hasan kaşağı, fırça, tarak ve toynak kazmasını diziyor.\n\nSürükleyerek tımar et: önce kaşağıyla çamuru ovala, sonra kuyruğa doğru fırçala. Yeleyi yukarıdan aşağı tara, en son toynaklara basılı tut."));
     sc.setChoices([]);
     const res = await groomHorse(document.getElementById("art"), {
       m: mod(), name: hz.name, horse: horseDraw(), bond: S.w.horse.bond,
@@ -674,7 +674,7 @@ SCENES.avlu = () => {
     let t;
     if (ch() === 2 && !c().ipucu_avlu) {
       c().avlu_gece = 1;
-      sc.setText(withGains(_t("Muhafızbaşı seni görünce dikleşiyor. \"Emir var, şehzadem: o gece kimse bir şey görmedi.\" Arkadaki genç muhafızlardan biri gözlerini kaçırıyor. Muhafızbaşının sözü onları susturuyor.\n\nDuyduğuna göre geceleri kapıda yalnızca genç Davud nöbet tutuyor (21:00 sonrası)."), r));
+      sc.setText(withGains(_t("Muhafızbaşı dikleşiyor. \"Emir var, şehzadem: o gece kimse bir şey görmedi.\" Genç muhafızlardan biri gözlerini kaçırıyor.\n\nGeceleri kapıda yalnızca genç Davud nöbet tutuyormuş (21:00 sonrası)."), r));
       const can = T("cesaret") >= 14 || itibar() >= 16;
       sc.setChoices([
         { text: _t("Muhafızbaşının avucuna 10 akçe sıkıştır"), disabled: akce() < 10, reason: akce() < 10 ? _t("10 akçen yok.") : "", fn: async () => {
@@ -742,18 +742,18 @@ SCENES.baba = () => {
     const r = await sc.run({ title: _t("Kâtiple konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { siyasi: .3, sosyal: .2 } });
     c().katip_defter = 1;
     journal(_t("Kâtip Mehmed Efendi babanı konuşmadı; kütüphaneye götürdüğü tımar defterini kaybettiği için başı dertteymiş."), "olay", ["ipucu"]);
-    sc.after(_t("Kâtip Mehmed Efendi defterlerini karıştırıp duruyor. \"Bir şey bilmem, şehzadem.\" Sonra alnındaki teri siliyor: \"Bilsem de şimdi aklım başka yerde. Kütahya'nın tımar defterini kütüphaneye götürmüştüm; kayboldu. Babanız dönüp sorarsa başım gider.\"\n\nKâtibin derdi var. Defterini bulursan belki dili çözülür."), r);
+    sc.after(_t("Kâtip Mehmed Efendi defterlerini karıştırıyor. \"Bir şey bilmem, şehzadem.\" Terini siliyor: \"Kütahya'nın tımar defterini kütüphaneye götürmüştüm, kayboldu. Babanız sorarsa başım gider.\"\n\nDefterini bulursan belki dili çözülür."), r);
   }
   async function giveLedger() {
     const r = await sc.run({ title: _t("Defteri kâtibe veriyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: .3, siyasi: .2 } });
     c().katip_defter = 3; clerkClue();
-    sc.after(_t("Mehmed Efendi defteri görünce iki eliyle alıp alnına götürüyor. \"Allah sizden razı olsun, şehzadem!\" Kapıya bakıyor, sesini alçaltıyor: \"Size bir borcum var. Babanız o gece gitmeden Üsküdar'a kadar bütün menzillere at hazır tutulsun diye ferman yazdırdı. Ben yazdım.\"\n\nİpucu: yol Üsküdar'a, yani İstanbul'un karşısına gidiyor."), r);
+    sc.after(_t("Mehmed Efendi defteri alnına götürüyor. \"Allah razı olsun, şehzadem!\" Sesini alçaltıyor: \"Babanız gitmeden Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazdırdı. Ben yazdım.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor."), r);
   }
   async function bluff() {
     const r = await sc.run({ title: _t("Kâtibi sıkıştırıyorsun"), minutes: 10, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .4, cesaret: .1 } });
     if (Math.random() < .5 + (T("siyasi") - 10) * .05) {
       c().katip_defter = 3; clerkClue();
-      sc.after(_t("\"Menzillere at hazırlansın diye ferman yazdınız, değil mi Mehmed Efendi?\" Kâtibin yüzü bembeyaz oluyor. \"Kim söyledi?\" Sonra pes ediyor: \"Üsküdar'a kadar… bütün menzillere. Ne olur kimseye benden duyduğunuzu söylemeyin.\"\n\nİpucu: yol Üsküdar'a, yani İstanbul'un karşısına gidiyor."), r);
+      sc.after(_t("\"Menzillere at hazırlansın diye ferman yazdınız, değil mi?\" Kâtip bembeyaz kesiliyor, sonra pes ediyor: \"Üsküdar'a kadar… bütün menzillere. Ne olur benden duyduğunuzu söylemeyin.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor."), r);
     } else {
       setFlag("katip_kapali");
       sc.after(_t("\"Menzillere ferman yazdınız, değil mi?\" Kâtip gözlerini kısıyor. \"Ben ferman yazarım, şehzadem; hangisini, kime yazdığımı söyleyemem.\" Kapanıyor. Bugün ondan bir şey çıkmaz."), r);

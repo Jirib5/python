@@ -72,7 +72,7 @@ export function checkGoals() {
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal(_t("Bölümün bütün hedeflerini tamamladın: ") + ch.title + ".", "olay", ["bolum"]);
-        if (S.w.chapter === 3) hooks.story(_t("0.9'un sonu"), _t("Yeni padişahın oğlu olarak ilk günlerini geride bıraktın. Saray İstanbul'a taşınmaya hazırlanıyor.\n\nİstersen Kütahya'da yaşamaya devam edebilirsin: saat akmaya, sofra kurulmaya, Kırat seni beklemeye devam ediyor.\n\nYa da Bugün sekmesindeki 'Yıllar geçsin' kartından yılları geçirip tahta çıkabilirsin. Orada seni dünya haritası, ordular, donanmalar ve fetihler bekliyor."));
+        if (S.w.chapter === 3) hooks.story(_t("0.9'un sonu"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Saray İstanbul'a taşınmaya hazırlanıyor.\n\nKütahya'da yaşamaya devam edebilirsin: saat akıyor, sofra kuruluyor, Kırat seni bekliyor."));
       }
     }
   }
@@ -85,7 +85,7 @@ minuteListeners.push(m => {
   checkGoals();
   if (S.w.chapter === 1 && k.baba_yolda && S.p.state === "uyanik" && !R.scene) {
     S.w.chapter = 2;
-    hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nNereye gittiğini öğrenmek için sarayda dolaş: avludaki muhafızlar, ahırdaki seyis, selamlıktaki kâtip ya da annen bir şey biliyor olabilir. Ama kimse sana bedavaya bir şey söylemeyecek: güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu topladığında odanda oturup hepsini birleştir."));
+    hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));
   }
   // Beşinci gün: haber resmen gelir (oyunun kurgusunda tarih sabitlenmiştir)
   if (S.w.chapter === 2 && dayIndex() >= 5 && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
@@ -94,7 +94,7 @@ minuteListeners.push(m => {
     changeRel("anne", "guven", 3);
     journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
     const ch3 = () => hooks.story(_t("Üçüncü bölüm: Yeni padişahın oğlu"),
-      _t("Bir ağa seni annenin dairesine çağırıyor. Annen ayakta, gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü ordu dönene kadar gizli tutuldu. Baban o gece haberi aldı ve İstanbul'a gitti. Şimdi tahtta oturuyor.\"\n\nBir an susuyor, sonra ekliyor: \"Artık padişahın oğlusun. Her sözün, her adımın tartılacak.\"") +
+      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"") +
       (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
     const dark = { kicker: _t("Beşinci gün"), title: _t("Sultan Süleyman Han vefat etti"),
