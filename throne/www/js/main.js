@@ -1,5 +1,5 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
-import { _t } from "./i18n.js";
+import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES } from "./config.js";
@@ -131,6 +131,9 @@ const ACTIONS = {
       { text: _t("Yazı: ") + (settings.bigText ? _t("Büyük") : _t("Normal")), fn: () => { settings.bigText = !settings.bigText; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); ACTIONS.settings(); } },
     ];
     if (canSpeak()) acts.push({ text: _t("Sesli anlatım: ") + (settings.voice ? _t("Otomatik") : _t("Kapalı")), fn: () => { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); ACTIONS.settings(); } });
+    acts.push({ text: isEN ? "Language: English · Dil" : "Dil: Türkçe · Language", fn: () => {
+      if (S) save();
+      settings.lang = isEN ? "tr" : "en"; saveSettings(); location.reload(); } });
     acts.push({ text: isPremium() ? _t("Premium ✓") : _t("Premium"), fn: () => ACTIONS.premium() });
     acts.push({ text: _t("Nişanlar"), fn: showNisan });
     if (S) {
@@ -308,6 +311,7 @@ function showTitle() {
   // Cihan Hâkimiyeti şimdilik kapalı (ileride adım adım açılacak)
   $("t-realm").hidden = true; $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); $("t-rwhen").textContent = (g.c && g.player ? ({ osm: _t("Osmanlı"), saf: _t("Safevî"), hab: _t("Habsburg"), isp: _t("İspanya"), ven: _t("Venedik"), fra: _t("Fransa"), leh: _t("Lehistan"), mos: _t("Moskova"), por: _t("Portekiz"), ing: _t("İngiltere"), kir: _t("Kırım"), fas: _t("Fas"), pap: _t("Papalık"), isv: _t("İsveç"), dan: _t("Danimarka") }[g.player] || "") : "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } catch (e) {} }
+  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
   $("title").hidden = false;
   drawTitle();
 }
@@ -319,18 +323,18 @@ function hideTitle() {
   if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
-const flowNew = () => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }); };
+const flowNew = skipLang => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }, skipLang === true); };
 // ---------- kayıt yerleri: üç ayrı oyun
 function slotHtml(i) {
   const d = slotData(i);
-  if (!d || !d.w || !d.p) return `<div class="slot empty"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt</b><span>Boş · yeni bir şehzade hikâyesi başlat</span></button></div>`;
+  if (!d || !d.w || !d.p) return _t`<div class="slot empty"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt</b><span>Boş · yeni bir şehzade hikâyesi başlat</span></button></div>`;
   const day = Math.floor(d.t / 1440), m = ((d.t % 1440) + 1440) % 1440;
   const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
   const pl = (PLACES[d.p.loc] || PLACES.oda).name;
-  const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
-  return `<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
+  const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
+  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
     + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe · Bölüm ${d.w.chapter}: ${ch.title}</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
-    + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${i}. kaydı sil" title="Kaydı sil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+    + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 function showSlots() {
   modal(_t("Şehzade hikâyesi"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
@@ -400,6 +404,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+applyStatic();
 preloadPaintings();
 onPaintings(() => { drawTitle(); if (!S) return; R.html.aile = null; render(); drawWho(); if (R.scene) { drawArt(); if (R.scene.refreshPortraits) R.scene.refreshPortraits(); } });
 const hadSave = load();
@@ -413,6 +418,8 @@ if (hadSave) {
   showTitle();
 }
 requestAnimationFrame(frame);
+// Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
+try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}
 
 // Uygulama olarak kurulduğunda çevrimdışı çalışsın (sanal çerçevede sessizce atlanır).
 if ("serviceWorker" in navigator && location.protocol === "https:") {

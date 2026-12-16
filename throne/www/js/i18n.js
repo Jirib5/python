@@ -6,6 +6,9 @@ import EN from "./i18n/en.js";
 export const LANG = (() => { try { return JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || "tr"; } catch (e) { return "tr"; } })();
 export const UI_LANGS = ["tr", "en"];
 export const isEN = LANG === "en";
+// Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).
+export const LOC = isEN ? "en" : "tr";
+export const DATE_LOC = isEN ? "en-GB" : "tr-TR";
 
 function fnv(s, h) {
   const b = new TextEncoder().encode(s);
@@ -28,3 +31,27 @@ export function _t(s, ...vals) {
   const e = look(s);
   return e === undefined ? s : e;
 }
+
+// index.html'deki sabit yazılar (düğmeler, etiketler, title/aria-label) açılışta çevrilir.
+export function applyStatic(root = document.body) {
+  if (!isEN || !root) return;
+  document.documentElement.lang = "en";
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const fix = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue.trim();
+    if (!t || n.parentNode.closest("script,style")) continue;
+    const e = look(t.replace(/\s+/g, " "));
+    if (e !== undefined) fix.push([n, n.nodeValue.replace(t, e)]);
+  }
+  fix.forEach(([n, v]) => { n.nodeValue = v; });
+  root.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(el => {
+    for (const a of ["title", "aria-label", "placeholder", "alt"]) {
+      const v = el.getAttribute(a); if (!v) continue;
+      const e = look(v.trim()); if (e !== undefined) el.setAttribute(a, e);
+    }
+  });
+}
+
+// Sıra sayısı: Türkçede "3.", İngilizcede "3rd".
+export const ord = n => isEN ? n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]) : n + ".";

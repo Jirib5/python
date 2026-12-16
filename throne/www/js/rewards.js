@@ -1,7 +1,7 @@
 // Düzenli oynayanı ödüllendiren şeyler: günlük ihsan (gerçek takvim), nişanlar ve unvan.
 // İlke: ihsan herkese bedavadır. Reklam ya da premium yalnızca akçesini iki katına çıkarır.
 // Nişanlar ve ihsan zinciri cihaza kaydedilir; yeni oyuna başlasan da kaybolmaz.
-import { _t } from "./i18n.js";
+import { _t, LOC } from "./i18n.js";
 import { BOOKS } from "./config.js";
 import { S, dayIndex, hooks } from "./state.js";
 import { minuteListeners } from "./sim.js";
@@ -39,7 +39,7 @@ function rewardFor(streak, mode) {
 }
 const dayLabel = (d, mode) => mode === "cihan"
   ? (d === 7 ? _t("Hazine + şan") : _t("Hazine"))
-  : AKCE[d - 1] + _t(" akçe") + (EXTRA[d] ? " + " + EXTRA[d][1].toLocaleLowerCase("tr") : d === 7 ? (rd(IK).hilat ? _t(" + mesir macunu") : _t(" + hil'at")) : "");
+  : AKCE[d - 1] + _t(" akçe") + (EXTRA[d] ? " + " + EXTRA[d][1].toLocaleLowerCase(LOC) : d === 7 ? (rd(IK).hilat ? _t(" + mesir macunu") : _t(" + hil'at")) : "");
 
 function apply(rw, mult, mode) {
   const parts = [];
@@ -49,7 +49,7 @@ function apply(rw, mult, mode) {
     return parts.join(", ");
   }
   S.w.akce += rw.akce * mult; parts.push("+" + rw.akce * mult + _t(" akçe"));
-  if (rw.item) { S.w.inv[rw.item[0]] = (S.w.inv[rw.item[0]] || 0) + 1; parts.push(rw.item[1].toLocaleLowerCase("tr")); }
+  if (rw.item) { S.w.inv[rw.item[0]] = (S.w.inv[rw.item[0]] || 0) + 1; parts.push(rw.item[1].toLocaleLowerCase(LOC)); }
   if (rw.hilat) parts.push(_t("Sadakat hil'ati (Çarşı → Kıyafet'ten giyebilirsin)"));
   if (rw.itibar) { addItibar(rw.itibar); parts.push(_t("itibar +1")); }
   return parts.join(", ");

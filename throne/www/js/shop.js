@@ -1,5 +1,5 @@
 // Akçe ekonomisi: harçlık, ödüller, saray tüccarı Hacı Ömer'in sandıkları, heybe ve hediyeler.
-import { _t } from "./i18n.js";
+import { _t, LOC, isEN } from "./i18n.js";
 import { S, hooks, mod, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel, addFatigue } from "./sim.js";
 import { C, CHAR } from "./config.js";
@@ -164,6 +164,7 @@ export function useItem(id) {
   const it = ITEM[id]; if (!it || !it.use || !take(id)) return "";
   addFatigue(it.use.mental || 0, it.use.physical || 0);
   if (it.use.health) S.p.health = Math.min(100, S.p.health + it.use.health);
+  if (isEN) return "You " + (id === "serbet" ? "drank" : "ate") + " the " + it.name.toLocaleLowerCase(LOC) + ". You feel better.";
   return it.name + " " + (id === "serbet" ? _t("içtin.") : "yedin.") + _t(" Kendini daha iyi hissediyorsun.");
 }
 
@@ -251,7 +252,11 @@ export function giveGift(id, to) {
   const name = CHAR[to].name;
   const dat = { anne: _t("Annene"), baba: _t("Babana"), hoca: _t("Hoca Sinan Efendi'ye"), ferhad: _t("Ferhad Ağa'ya"), bostanci: _t("Yusuf Usta'ya") }[to] || name + "'a";
   const word = { 2: _t("çok sevindi"), 1: "sevindi", 0: _t("nazikçe aldı"), "-1": _t("hoşlanmadı"), "-2": _t("çok kırıldı") }[sc];
-  journal(dat + " " + it.name.toLocaleLowerCase("tr") + _t(" hediye ettin; ") + word + ".", "aile", ["hediye"]);
+  if (isEN) {
+    const who = { anne: "your mother", baba: "your father", hoca: "Hoca Sinan Efendi", ferhad: "Ferhad Agha", bostanci: "Yusuf Usta" }[to] || name;
+    const how = { 2: "was delighted", 1: "was pleased", 0: "accepted it politely", "-1": "did not like it", "-2": "was deeply hurt" }[sc];
+    journal("You gave " + who + " a gift: " + it.name.toLocaleLowerCase(LOC) + ". " + who.charAt(0).toUpperCase() + who.slice(1) + " " + how + ".", "aile", ["hediye"]);
+  } else journal(dat + " " + it.name.toLocaleLowerCase(LOC) + _t(" hediye ettin; ") + word + ".", "aile", ["hediye"]);
   let t = GIFT_SPECIAL[id + ":" + to] || (GIFT_SAY[to] || {})[sc] || (name + (sc >= 0 ? _t(" hediyene seviniyor.") : _t(" hediyenden hoşlanmadı.")));
   if (again && sc > 0) t += _t("\n\n(Aynı hediyeyi kısa sürede yeniden verdin; bu kez o kadar etkilemedi.)");
   t += "\n\n" + ({ 2: _t("♥ Bayıldı."), 1: _t("♡ Sevdi."), 0: _t("Nazikçe aldı."), "-1": _t("✗ Hoşlanmadı."), "-2": _t("✗✗ Çok kırıldı.") })[sc];

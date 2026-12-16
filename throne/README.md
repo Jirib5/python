@@ -1,4 +1,4 @@
-# THRONE 0.14
+# THRONE 0.16
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,14 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.16.0 güncellemesi: İngilizce
+
+- **Oyun artık İngilizce de oynanır.** Şehzade hikâyesinin bütün anlatımı, konuşmalar, olaylar, rüyalar, kitaplar, çarşı, takvim, Karagöz, satranç ve mangala, Cihan Hâkimiyeti metinleri ve ana ekran doğal İngilizceye çevrildi (yaklaşık 4.300 metin).
+- Dil seçimi: yeni oyunun ilk adımında ya da Ayarlar'daki "Dil · Language" düğmesiyle. Arayüz dili değişince sayfa kendini yeniler; yeni oyun devlet seçiminden sürer, kayıtlar korunur.
+- Türkçeye özgü yerler İngilizceye uyarlandı: büyük-küçük harf, tarih ve ondalık biçimi, süreler (min, h), sıra sayıları (1st, 2nd), sesli anlatımın dili, yarış ve hediye cümlelerinin kelime sırası.
+- Ana ekranda gizli kalması gereken Cihan Hâkimiyeti düğmesi artık gerçekten gizli.
+- Çeviri düzeni (`tools/i18n`): ekrana yazılan her metin `_t(...)` ile geçer; Türkçe metin anahtardır, İngilizce karşılıklar `en_*.json` dosyalarında durur ve `build.py` bunları `www/js/i18n/en.js` kataloğunda birleştirir. `scan_unwrapped.py` sarılmamış metinleri, `missing.py` çevrilmemiş metinleri listeler.
 
 ## 0.15.0 güncellemesi: takvim, şifahane, hayal perdesi, satranç ve mangala
 

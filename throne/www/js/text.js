@@ -1,11 +1,12 @@
 // Anlatımı okunur kılmak: paragrafları ayır, konuşmaları vurgula, kazanımları ve ipuçlarını rozet yap, sesli oku.
+import { _t, isEN } from "./i18n.js";
 import { esc } from "./util.js";
 import { settings } from "./audio.js";
 
 const quote = s => s.replace(/"([^"]+)"/g, '<span class="say">“$1”</span>');
 
 // Puanlar ve kazanımlar anlatımdan ayrı gösterilsin: sahnede yalnız hikâye, kazanımlar alttaki şeritte.
-const SIDE = /^(Gelişim|Tekrar|Kritik|Durum):/;
+const SIDE = /^(Gelişim|Tekrar|Kritik|Durum|Gains|Repeat|Critical|Status):/;
 export function splitNarr(text) {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const side = paras.filter(p => SIDE.test(p));
@@ -17,19 +18,19 @@ export function splitNarr(text) {
 
 export function formatNarr(text) {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Durum|Öğrendin|Tekrar):/.test(p)).length;
+  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Durum|Öğrendin|Tekrar|Gains|Clue|Critical|Status|Learned|Repeat):/.test(p)).length;
   let n = 0;
   return paras.map(p => {
     let m;
-    if ((m = p.match(/^Gelişim: (.*?)(?: \((.*)\))?$/))) {
+    if ((m = p.match(/^(?:Gelişim|Gains): (.*?)(?: \((.*)\))?$/))) {
       const chips = m[1].split(", ").map(g => { const k = g.match(/^(.*) \+([\d,]+)$/); return k ? `<span class="gain"><b>+${esc(k[2])}</b> ${esc(k[1])}</span>` : `<span class="gain">${esc(g)}</span>`; }).join("");
       return `<div class="gains">${chips}${m[2] ? `<span class="gain low">${esc(m[2])}</span>` : ""}</div>`;
     }
-    if ((m = p.match(/^Öğrendin: (.*)$/))) return `<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;
-    if ((m = p.match(/^Tekrar: (.*)$/))) return `<div class="gains"><span class="gain low">${esc(m[1])}</span></div>`;
-    if ((m = p.match(/^İpucu: (.*)$/))) return `<div class="clue"><b>İpucu</b><span>${esc(m[1])}</span></div>`;
-    if ((m = p.match(/^Durum: (.*)$/))) return `<div class="gains">${m[1].split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
-    if (/^Kritik:/.test(p)) return `<div class="gains">${p.split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
+    if ((m = p.match(/^(?:Öğrendin|Learned): (.*)$/))) return _t`<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;
+    if ((m = p.match(/^(?:Tekrar|Repeat): (.*)$/))) return `<div class="gains"><span class="gain low">${esc(m[1])}</span></div>`;
+    if ((m = p.match(/^(?:İpucu|Clue): (.*)$/))) return _t`<div class="clue"><b>İpucu</b><span>${esc(m[1])}</span></div>`;
+    if ((m = p.match(/^(?:Durum|Status): (.*)$/))) return `<div class="gains">${m[1].split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
+    if (/^(?:Kritik|Critical):/.test(p)) return `<div class="gains">${p.split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
     n++;
     const old = story > 2 && n <= story - 2;
     const lines = esc(p).split("\n").join("<br>");
@@ -39,7 +40,7 @@ export function formatNarr(text) {
 
 // Seçenek metnindeki "(20 dk)" kısmı ayrı bir rozet olur.
 export function formatChoice(text) {
-  const m = String(text).match(/^(.*?)\s*\(([^()]*\b(?:dk|sa|akçe)\b[^()]*)\)$/);
+  const m = String(text).match(/^(.*?)\s*\(([^()]*\b(?:dk|sa|akçe|min|h|hr|hrs)\b[^()]*)\)$/);
   if (!m) return esc(text);
   return `<span>${esc(m[1])}</span><span class="dur">${esc(m[2])}</span>`;
 }
@@ -50,7 +51,7 @@ let voice = null;
 function pickVoice() {
   if (!canSpeak()) return null;
   const vs = speechSynthesis.getVoices();
-  return vs.find(v => /^tr/i.test(v.lang)) || null;
+  return vs.find(v => (isEN ? /^en/i : /^tr/i).test(v.lang)) || null;
 }
 if (canSpeak()) { voice = pickVoice(); speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); }; }
 export const speaking = () => canSpeak() && speechSynthesis.speaking;
@@ -61,7 +62,7 @@ export function speak(text, onEnd) {
   const clean = String(text || "").split(/\n{2,}/).filter(p => !/^(Gelişim|Kritik|Durum|Tekrar):/.test(p)).join(". ").replace(/["“”]/g, "").replace(/\n/g, " ");
   if (!clean.trim()) return false;
   const u = new SpeechSynthesisUtterance(clean);
-  u.lang = "tr-TR"; if (voice) u.voice = voice; u.rate = settings.voiceRate || 1; u.pitch = 1;
+  u.lang = isEN ? "en-GB" : "tr-TR"; if (voice) u.voice = voice; u.rate = settings.voiceRate || 1; u.pitch = 1;
   u.onend = u.onerror = () => onEnd && onEnd();
   speechSynthesis.speak(u);
   return true;

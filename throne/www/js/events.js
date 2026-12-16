@@ -12,7 +12,7 @@ import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
 import { pay, akce, earn, ITEM } from "./shop.js";
 import { addItibar } from "./horse.js";
-import { fmtTime } from "./util.js";
+import { fmtTime, MIN } from "./util.js";
 
 const EV = () => (S.w.events = S.w.events || {});
 const st = id => EV()[id] || (EV()[id] = {});
@@ -219,8 +219,8 @@ const EVENTS = [
         ] },
       sonuc: { t: () => {
           const s = st("satranc"), p = s.puan - (s.tuzak ? 1 : 0);
-          if (s.beraber) { growTrait("sosyal", .2); return `Ferruh elini uzatıyor: "Kabul. Akıllı adam bilmediği savaşı uzatmaz." Muhafızlar alkışlıyor.`; }
-          if (p >= 2) { s.kazandi = 1; growTrait("zeka", .8); grant("ipek_mendil"); addItibar(1, _t("Satrançta Tebrizli tüccarı yendin:")); return `"Şah mat." Avluda bir an sessizlik, sonra muhafızlar bağırıyor! Ferruh şahını eğip çekiyor, sonra koynundan ince bir Tebriz ipeği mendil çıkarıyor: "Söz sözdür, şehzadem. Tebriz'de anlatacağım: Kütahya'da bir çocuk beni yendi."`; }
+          if (s.beraber) { growTrait("sosyal", .2); return _t`Ferruh elini uzatıyor: "Kabul. Akıllı adam bilmediği savaşı uzatmaz." Muhafızlar alkışlıyor.`; }
+          if (p >= 2) { s.kazandi = 1; growTrait("zeka", .8); grant("ipek_mendil"); addItibar(1, _t("Satrançta Tebrizli tüccarı yendin:")); return _t`"Şah mat." Avluda bir an sessizlik, sonra muhafızlar bağırıyor! Ferruh şahını eğip çekiyor, sonra koynundan ince bir Tebriz ipeği mendil çıkarıyor: "Söz sözdür, şehzadem. Tebriz'de anlatacağım: Kütahya'da bir çocuk beni yendi."`; }
           growTrait("zeka", .4);
           return p >= 1 ? _t`Son hamlede şahın kaçıyor; oyun berabere bitiyor. Ferruh başını eğiyor: "İyi oynadınız. Bir dahaki sefere tuzağıma da düşmezsiniz."` : _t`Ferruh'un şahı ellerinin arasından kayıp gidiyor; üç hamle sonra mat oluyorsun. "Kaybetmek de öğretir, şehzadem. Ben otuz yıl kaybettim."`;
         },
@@ -252,7 +252,7 @@ const EVENTS = [
         ] },
       muhur: { t: () => { st("ulak").muhur = 1; return T("gozlem") >= 10 ? _t`Mumun üstündeki mühür tanıdık: sadrazamın, eniştenin, Sokollu Mehmed Paşa'nın mührü. Ordudan, Zigetvar'dan geliyor. Bu kadar acele…` : _t`Kırmızı mum, bir tuğra gibi kıvrımlı bir mühür. Önemli birinin olduğu belli; kim olduğunu çıkaramıyorsun.`; },
         c: "start" },
-      haber: { t: () => { st("ulak").haber = 1; return `Ulak suyunu içip anlatıyor: "Zigetvar düştü, şehzadem. Ama ordu kalkmıyor; padişah hazretlerini kimse görmüyor. Çadırından yalnızca sadrazamın fermanları çıkıyor. Askerler fısıldaşıyor…"\n\nSusuyor; daha fazlasını söylemekten korkuyor.`; },
+      haber: { t: () => { st("ulak").haber = 1; return _t`Ulak suyunu içip anlatıyor: "Zigetvar düştü, şehzadem. Ama ordu kalkmıyor; padişah hazretlerini kimse görmüyor. Çadırından yalnızca sadrazamın fermanları çıkıyor. Askerler fısıldaşıyor…"\n\nSusuyor; daha fazlasını söylemekten korkuyor.`; },
         fx: () => journal(_t("İstanbul yolundan gelen ulaktan duydun: Zigetvar düşmüş ama ordu kalkmıyor; padişahı kimse görmüyormuş."), "duyulan", ["siyaset"]),
         c: "start" },
       ac: { t: _t`Mumu bıçağının ucuyla kaldırıyorsun. Kâğıtta tek satır, harf değil rakamlar: 40 · 1000 · 2 · 200\n\nŞifre bu. Ebced hesabı olabilir mi?`,
@@ -452,7 +452,7 @@ function blockOf(o) {
 }
 function label(o) {
   let t = o.t;
-  if (o.min) t += " (" + o.min + " dk)";
+  if (o.min) t += " (" + o.min + MIN() + ")";
   if (o.cost) t += " · " + o.cost + _t(" akçe");
   return t;
 }

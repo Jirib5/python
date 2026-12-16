@@ -119,6 +119,7 @@ def scan(src):
 
 def is_tagged(src, s):
     j = prev_sig(src, s)
+    if j >= 0 and re.search(r"(?<![\w$.])(return|case|typeof|in|of|else|do|yield|await|void)$", src[:j + 1]): return False
     return j >= 0 and (src[j].isalnum() or src[j] in "_$)]")
 
 def main():
@@ -173,6 +174,7 @@ def main():
                 if not natural(key.replace("{}", " ")): continue
                 edits.append((s, "_t"))
             else:
+                if re.search(r"_t\(\s*$", before): continue
                 try:
                     cooked = ast.literal_eval(src[s:e])
                 except Exception:

@@ -1,5 +1,5 @@
 // Atlar, at takımı (yular, eyer, çul, göğüslük, alınlık), itibar ve at koşuları.
-import { _t } from "./i18n.js";
+import { _t, LOC, isEN, ord } from "./i18n.js";
 import { S, hooks, dayIndex, mod, journal } from "./state.js";
 import { WEEKDAYS, C } from "./config.js";
 import { ITEM, has, count, earn } from "./shop.js";
@@ -124,7 +124,7 @@ export const racesToday = () => RACES.filter(r => r.days.includes(weekdayIdx()))
 export const raceDayNames = r => r.days.map(d => WEEKDAYS[d]).join(", ");
 export function raceBlock(r) {
   const st = raceState();
-  if (r.after && !st.won[r.after]) return _t("Önce ") + RACES.find(x => x.id === r.after).name.toLocaleLowerCase("tr") + _t(" kazanmalısın.");
+  if (r.after && !st.won[r.after]) return _t("Önce ") + (n => isEN ? n : n.toLocaleLowerCase(LOC))(RACES.find(x => x.id === r.after).name) + _t(" kazanmalısın.");
   if (!r.days.includes(weekdayIdx())) return _t("Bu koşu ") + raceDayNames(r) + _t(" günleri yapılır.");
   const m = mod();
   if (m < RACE_FROM) return _t("Koşu ikindi vakti, 14:30'da başlar.");
@@ -141,9 +141,9 @@ export function raceReward(r, place, fx) {
   const i = place - 1;
   let money = r.prize[i] || 0, rep = Math.round((r.itibar[i] || 0) * fx.itibar) + (place <= 3 ? fx.show : 0);
   if (place === 1) { const first = !st.won[r.id]; st.won[r.id] = (st.won[r.id] || 0) + 1; if (first) rep += 3; }
-  if (money) earn(money, place === 1 ? _t("Koşu birinciliği:") : place + _t(". oldun:"));
+  if (money) earn(money, place === 1 ? _t("Koşu birinciliği:") : isEN ? "Race, " + ord(place) + " place:" : place + _t(". oldun:"));
   if (rep) addItibar(rep);
   const h = horseState(); h.bond = Math.min(100, h.bond + (place === 1 ? 4 : 2));
-  journal(r.name + ": " + curHorse().name + " ile " + place + _t(". oldun") + (money ? " (" + money + _t(" akçe)") : "") + ".", "olay", ["kosu"]);
+  journal(isEN ? r.name + ": " + ord(place) + " place on " + curHorse().name + (money ? " (" + money + " akçe)" : "") + "." : r.name + ": " + curHorse().name + " ile " + place + _t(". oldun") + (money ? " (" + money + _t(" akçe)") : "") + ".", "olay", ["kosu"]);
   return { money, rep };
 }
