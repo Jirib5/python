@@ -108,6 +108,7 @@ export const NISAN = [
   { id: "ali", g: "s", secret: true, name: "Bahçenin dostu", desc: "Çırak Ali'nin derdine çare ol.", test: () => arcSt("ali") >= 2 && S.w.arcs.ali.yol !== "yok" },
   { id: "kemankes", g: "s", name: "Kemankeş", desc: "Talimde 40 puan ya da üstü ok at.", test: () => S && (S.w.best.archery || 0) >= 40 },
   { id: "kilic", g: "s", name: "Kılıç ehli", desc: "Zırhlı sipahiyi beş kez yen.", test: () => (c().kilic_zafer || 0) >= 5 },
+  { id: "timar", g: "s", name: "Ayna gibi", desc: "Atını kusursuz tımar et: dört yıldız.", test: () => (c().timar_iyi || 0) > 0 },
   { id: "yaris1", g: "s", name: "İlk zafer", desc: "Bir at koşusu kazan.", test: () => S && racesWon() >= 1 },
   { id: "yaris3", g: "s", name: "Altın nal", desc: "Üç koşunun üçünü de kazan.", test: () => S && racesWon() >= 3 },
   { id: "ders7", g: "s", name: "Devamlı talebe", desc: "Yedi gün aralıksız derse git.", test: () => S && streakN("ders") >= 7 },

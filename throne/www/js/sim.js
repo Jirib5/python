@@ -274,7 +274,7 @@ export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_
 // ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir
 export async function perform(a) {
   setState("faaliyette");
-  // Animasyonlu işler yavaş akar (a.real saniye), ekrana dokununca hızlanır.
+  // Animasyonlu işler yavaş akar (a.real saniye); Premium'da ekrana dokununca hızlanır.
   await spend(a.minutes, a.real ? a.minutes / a.real : undefined);
   const eff = efficiency(a.kind), gains = {};
   // Aynı şeyi gün içinde tekrar tekrar yapmak özellik kazandırmaz.

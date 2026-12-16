@@ -547,6 +547,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 .facts em::before { content: "· "; }
 .fan { margin: 6px 0; color: #f0b8c0; font-size: 15px; }
 .fan em { color: var(--muted, #b9a98a); font-style: normal; font-size: .9em; }
+.fan .lk { color: #f0b8c0; } .fan .dl { color: #e0a080; } .fan .nt { color: var(--beige); }
 .jhead { display: flex; gap: 12px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 .seg { display: inline-flex; gap: 6px; margin-bottom: 8px; }
 .grid.letters { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -1216,3 +1217,47 @@ body { font-variant-numeric: lining-nums; }
 .rp-adv { font-style: italic; color: var(--cream); border-left: 2px solid var(--gold); padding-left: 10px; }
 .rpx h4 { margin: 12px 0 4px; font: 18px var(--serif); color: var(--gold-hi); font-weight: 400; }
 .rpx h4 small { color: var(--muted); font-size: 13px; }
+/* 0.14: ücretsiz oyuncuya hızlandırma önerisi (resmin altında, kendiliğinden kaybolur) */
+#hurryov { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; width: min(420px, calc(100% - 20px)); background: rgba(18,4,7,.92); border: 1px solid var(--line-strong); border-radius: 12px; padding: 8px 10px; color: var(--cream); box-shadow: 0 6px 20px rgba(0,0,0,.45); animation: hurryIn .2s ease-out; }
+#hurryov p { margin: 0 0 6px; font-size: 13.5px; color: var(--beige); }
+#hurryov .row { display: flex; gap: 6px; flex-wrap: wrap; }
+@keyframes hurryIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { #hurryov { animation: none; } }
+
+/* Aile kartı: yakınlık ve verilen hediyeler */
+.close { margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, .18); box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .28); display: flex; flex-direction: column; gap: 3px; }
+.close b { font: 600 15px var(--serif); color: var(--gold-hi, #e8c766); letter-spacing: .04em; }
+.close span { font-size: .9em; color: var(--muted, #b9a98a); }
+.close .gifts { color: var(--ink, #efe6d2); }
+
+/* Taht yolu penceresi */
+.ty-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.ty-ways > div { padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, .2); box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .25); display: flex; flex-direction: column; gap: 4px; }
+.ty-ways b { font: 600 15px var(--serif); color: var(--gold-hi, #e8c766); }
+.ty-ways span { font-size: 14px; line-height: 1.45; }
+.ty-now { padding: 8px 12px; border-left: 3px solid var(--gold, #c9a227); background: rgba(201, 162, 39, .08); border-radius: 0 8px 8px 0; }
+.ty-opts { display: flex; flex-direction: column; gap: 8px; }
+.ty-opt { padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, .18); }
+.ty-opt.lock { opacity: .75; }
+.ty-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ty-need { font-size: 13px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.ty-need.ok { color: var(--ok); }
+.ty-need.no { color: var(--bad); }
+.ty-bar { height: 7px; margin: 6px 0 4px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.ty-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8a6a1a, var(--gold-hi, #e8c766)); }
+.ty-opt.lock .ty-bar i { background: rgba(255, 255, 255, .18); }
+.ty-opt small, .ty-fac small { color: var(--muted, #b9a98a); font-size: 13px; line-height: 1.4; }
+.ty-fac { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px; }
+.ty-fac > div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.ty-fac b { font-weight: 600; }
+.ty-fac .v { color: var(--gold-hi, #e8c766); font-variant-numeric: tabular-nums; text-align: right; }
+.ty-fac small { grid-column: 1 / -1; }
+
+/* Bugün sarayda: büyük olaylar ve günlük işler */
+.evl { list-style: none; margin: 0 0 .4rem; padding: 0; display: grid; gap: .35rem; }
+.evl li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem .6rem; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(227,192,106,.14); }
+.evl li.now { border-color: rgba(227,192,106,.55); background: rgba(227,192,106,.09); }
+.evl li div { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.evl li b { font-weight: 600; }
+.evl li span { font-size: .82em; opacity: .75; }
+.evl li .b { flex: none; }

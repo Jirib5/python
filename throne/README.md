@@ -1,4 +1,4 @@
-# THRONE 0.13
+# THRONE 0.14
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,18 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.14.0 güncellemesi: büyük olaylar, taht yolu, tımar
+
+- **Büyük olaylar** (`js/events.js`): ilk yedi güne yayılmış on bir dallanan olay. Babanın sabah divanı, bahçede bilmece soran derviş, babanın yokluğunda arzuhal divanı (su davası, sipahinin iki kat öşrü, tüccarın rüşveti), gece yakalanan Yörük çocuğu, Tebrizli tüccarla satranç, İstanbul'dan şifreli mektup getiren ulak, çarşıda yangın, Yörük beyi Karaca Bey, Bursalı müderrisle münazara, hazine defterindeki açık ve Murad'ın Manisa'dan elçisi. Her seçim yeni seçimler açar; bazı yollar bir özellik (cesaret, zekâ, siyasî bilgi…) ya da akçe ister, kilitliyse nedeni yazar. Kararlar sonraki olayları değiştirir: bağışladığın çocuk Yörük beyinin oğlu çıkar, kızdırdığın sipahi kinini unutmaz.
+- Olayın vakti gelince haber gelir ("Git" / "Sonra"); olay o yerde ★ ile seçeneklerde durur, kaçırılırsa ertesi gün bir şansı daha olur. Bugün sekmesindeki **Bugün sarayda** kartı günün olaylarını ve saatlerini gösterir.
+- **Her gün:** selamlıkta Bayram Ağa'yla **arzuhal meclisi** (sekiz dava; adil hüküm siyasî bilgi ve "adil şehzade" şöhreti getirir) ve kütüphanede **Abdi Efendi'nin akıl oyunu** (sekiz bilmece; ipucu istenebilir ama kazanç azalır).
+- **Taht yolu** (`js/taht.js`): Bugün sekmesinden açılır. Padişah olmanın iki yolu, tahta çıkış gecesinin seçenekleri, her birinin şansı ve şansı artıran on beş etken (her biri için şu anki değer ve nasıl yükseltileceği).
+- **Atı tımar etmek artık etkileşimli** (`js/groom.js`): kaşağıyla çamuru kazı, kılın yönünde fırçala (ters fırçalarsan at huysuzlanır), yeledeki düğümleri tara, toynakları temizle. İyi tımar atla bağı güçlendirir; dört yıldız "Ayna gibi" nişanını verir.
+- **Dokununca hızlanma artık Premium'da.** Ücretsiz oyuncu dilerse kısa bir reklamla tek bir işi hızlandırabilir.
+- **Bilgi ilişkiye bağlı:** kişiler sırlarını hemen vermez. Yakınlık (sevgi ve güven) arttıkça yeni konuşmalar açılır; çok yakın olunca kendi geçmişlerini anlatırlar. Aile sekmesinde her kişinin yakınlığı, anlatmadığı şeyler ve verdiğin hediyeler görünür.
+- **Çarşıda yirmi hediye:** her kişinin sevdiği ve sevmediği şeyler var (İznik tabağı, bülbül kafesi, zihgir, tavla, kahve, ebru, Frenk saati, keçe külah, ipek kordon…). Aranı bozmak için bile bile sevmediği bir şeyi verebilirsin; bazı hediyeler unutulmaz bir sahne bırakır.
+- **Boş vakit sınırı:** havuz başında oturmak, bahçede gezinmek, pencereden kaleyi seyretmek ve kapıdan dışarıyı izlemek günde en çok iki kez yapılabilir ve her biri bir sebep ister (yorgunluk, saat, kapının açık olması).
 
 ## 0.13.0 güncellemesi: derinlik, rüyalar, sadakat
 
@@ -138,6 +150,9 @@ www/
     dreamart.js     rüya resimleri
     rewards.js      günlük ihsan, nişanlar, unvan
     premium.js      premium ve reklam iskeleti
+    events.js       büyük olaylar, arzuhal meclisi ve akıl oyunu
+    taht.js         taht yolu ekranı: tahta çıkışın yolları ve şansları
+    groom.js        etkileşimli at tımarı
     letters.js      mektuplaşma
     audio.js        sesler ve ayarlar
     shop.js         akçe, ürünler, heybe, hediyeler, harçlık

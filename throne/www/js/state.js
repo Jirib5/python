@@ -56,7 +56,7 @@ export const hasTagToday = tag => S.j.some(e => e.day === dayIndex() && e.tags.i
 export const flag = k => !!S.w.flags[k];
 export const setFlag = k => { S.w.flags[k] = true; };
 export const counter = k => S.w.counters[k] || 0;
-export const addCounter = k => { S.w.counters[k] = counter(k) + 1; };
+export const addCounter = (k, n = 1) => { S.w.counters[k] = counter(k) + n; };
 
 // ---------- kayıt
 export function save() {

@@ -16,7 +16,7 @@ Bu belge, 0.13.0 ile koda eklenen premium ve reklam iskeletini ve mağaza sürü
 |---|---|---|
 | Hikâye, bölümler, Cihan kipi | Tamamı | Tamamı |
 | Duraklatma | Her oyun günü 3 hak (gece yarısı yenilenir); hak bitince isteğe bağlı reklamla +3. Uygulamadan çıkınca oyun kendiliğinden durur, bu hak harcamaz. | Sınırsız |
-| Dokununca hızlandırma | İş iki kat hızlanır (her işte bir kez) | İş neredeyse anında biter |
+| Dokununca hızlandırma | Yok: işler olağan süresinde (birkaç saniye) biter. İstenirse kısa bir reklamla o tek iş hızlandırılır. | Resme dokununca iş neredeyse anında biter |
 | Günlük ihsan | Her gün bedava; istersen kısa reklamla iki katı | Reklamsız, doğrudan iki katı |
 | Reklam | Yalnızca isteğe bağlı ödüllü reklam; günde en çok 8 | Hiç reklam yok |
 
@@ -37,6 +37,7 @@ Hepsi ödüllü ve hepsi isteğe bağlıdır.
 |---|---|---|---|
 | Günlük ihsan | Akçenin ya da hazine altınının iki katı | Günde 1 | `showIhsan()` (js/rewards.js) |
 | Duraklatma hakkı bitince | +3 duraklatma | Günlük reklam sınırı içinde | `pauseOffer()` (js/main.js) |
+| Animasyonlu bir işte resme dokununca | O iş hemen biter | Günlük reklam sınırı içinde | `hurryOffer()` (js/main.js) |
 | İleride: Hacı Ömer'in numunesi | Günde bir küçük ürün (şerbet, helva) | Günde 1 | eklenmedi |
 
 **Geçiş reklamı (interstitial):** önerilmez. Eklenecekse: varsayılan kapalı, ilk 3 gün hiç yok, 30 dakikada en çok 1, yalnızca uyanırken, hikâye anlarında, mini oyunlarda ve savaşta asla.
@@ -57,7 +58,7 @@ Bunlar ücretsizdir ve premium'dan bağımsızdır (js/rewards.js):
   - `rewardedAd(placement)`: ödüllü reklam; premium'da reklamsız `true` döner
   - `adsLeftToday()`, `AD_DAILY_CAP`: günlük reklam sınırı
   - `FREE_PAUSES`, `pausesLeft()`, `usePause()`, `addPauses(n)`: duraklatma hakkı
-  - `hurryRate(spend)`: dokununca hızlanma oranı
+  - `hurryRate(spend)`: dokununca hızlanma oranı (yalnızca Premium ya da reklam izlenmiş iş)
 - `js/rewards.js`: günlük ihsan, nişanlar, unvan
 - `js/main.js`: duraklatma, hak bitince çıkan pencere, Premium penceresi, arka plana geçince otomatik duraklama
 - Saat hızı ayarı (×5, ×20) artık yalnızca geliştirici kipinde görünür: adresin sonuna `?dev` ekleyin.

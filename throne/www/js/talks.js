@@ -2,7 +2,7 @@
 // Konuların bir kısmı öğüttür: oyunun işleyişini (yorgunluk, hamam, hediyeler, at, itibar,
 // kitaplar, rüyalar, devlet işleri) kendi ağızlarından, üstü kapalı anlatırlar.
 // Bir konu bir kez anlatılır; bazı öğütler (again) birkaç gün sonra yeniden açılabilir.
-import { S, dayIndex, counter, flag, hasTagToday } from "./state.js";
+import { S, dayIndex, counter, addCounter, flag, hasTagToday } from "./state.js";
 import { changeRel, fatherAway, growTrait } from "./sim.js";
 import { knows } from "./facts.js";
 import { BOOKS } from "./config.js";
@@ -78,7 +78,7 @@ export const TALKS = {
       text: `"Bir odaya girdiğinde önce kimin nerede oturduğuna bak," diyor annen. "Kim susuyor, kim fazla gülüyor? Sofrada sessizce izlemek de bir derstir. Sarayda gözünü açık tutan yaşar."`,
       j: "Annen sofrada ve sarayda gözünü açık tutmanı öğütledi." },
     // ---------- ikinci bölüm
-    { id: "a_ch2_kulak", p: 2, hint: 1, when: () => ch() === 2,
+    { id: "a_ch2_kulak", p: 2, hint: 1, need: 65, when: () => ch() === 2,
       text: `Annen cariyeleri dışarı gönderiyor, sonra fısıldıyor: "Bu günlerde herkes fısıldıyor. Fısıltıya kulak ver ama kimseye bir şey söyleme. Bu sarayın duvarlarının kulağı var, oğlum. Hem de iki kulağı."`,
       j: "Annen sarayda kulak olduğunu ima etti." },
     { id: "a_ch2_guven", p: 3, when: () => ch() === 2 && !S.w.counters.ipucu_anne && rel("anne", "guven") < 60,
@@ -92,12 +92,31 @@ export const TALKS = {
       text: `"İstanbul'da her şey başka olacak." Annen sandıklara bakıyor. "Yeni Saray'da her köşede bir göz, her kapıda bir kulak var. Orada dostunu da düşmanını da gülümserken tanıyamazsın."` },
     { id: "a_ch3_murad", p: 2, when: () => ch() >= 3,
       text: `"Ağabeyin artık veliaht." Annen sesini alçaltıyor. "Ona yazacağın her mektup okunacak, yalnız onun tarafından değil. Kelimelerini seç, oğlum. Bir kelime bir ömür hatırlanır."` },
-    { id: "a_ch3_yuk", p: 2, hint: 1, when: () => ch() >= 3,
+    { id: "a_ch3_yuk", p: 2, hint: 1, need: 65, when: () => ch() >= 3,
       text: `Annen ellerini dizine koyuyor: "Bir gün devletin yükü omzuna binerse, bil ki yalnız kılıç yetmez. Hazineyi bilen, askerin ulufesini vaktinde veren, reayayı ezmeyen ayakta kalır. Baban bunu bilir. Sen de öğren."`,
       j: "Annen devletin hazine, ulufe ve reaya üzerinde durduğunu anlattı." },
     { id: "a_ch3_dede", p: 2, when: () => ch() >= 3,
       text: `"Deden kırk altı yıl hüküm sürdü," diyor annen. "Onu ilk gördüğümde yüzüne bakamadım. Herkes ondan korkardı ama torunlarını görünce yumuşardı." Gözlerini siliyor. "Rahmetli seni bir kez kucağına almıştı. Sen hatırlamazsın."`,
       fx: () => changeRel("anne", "sevgi", 1) },
+    // ---------- yaptıklarına tepki
+    { id: "a_kotu_hediye", p: 3, when: () => counter("kotu_hediye_anne") > 0,
+      text: `Annen sana bir süre bakıyor: "Geçen gün verdiğin hediye… neyse." Kalemini bırakıyor. "Bazen insan ne verildiğini değil, neden verildiğini merak eder, oğlum. Bir derdin varsa bana söyle; hediyeyle değil, dilinle."` },
+    { id: "a_kordon", p: 3, when: () => ((S.w.tastes || {}).ipek_kordon || {}).anne != null,
+      text: `Annen kapıyı kendi eliyle kapatıyor, sürgüyü çekiyor. "O kordonu nereden buldun? Kim verdi sana?" Ellerin arasına alıyor yüzünü. "Bu sarayda biri sana bir şey mi fısıldıyor? Bana söyle. Kim olursa olsun."`,
+      fx: () => changeRel("anne", "guven", -2) },
+    // ---------- yakınlaştıkça açılanlar (dost ve sırdaş)
+    { id: "a_taslar", p: 2, hint: 1, need: 55, when: () => day() >= 2,
+      text: `Annen satranç tahtasındaki taşları diziyor; babanın tahtası. "Saray bir satranç tahtasıdır, oğlum. Ferhad Ağa'nın sipahileri, hocanın sözü, kâtiplerin kalemi, hatta Yusuf Usta'nın bahçesi… Her biri bir taştır. Taşlarını tanımayan oyuncu, oyunu ilk hamlede kaybeder."`,
+      j: "Annen sarayın bir satranç tahtası olduğunu, herkesin bir taş olduğunu söyledi: insanları kazan." },
+    { id: "a_sokollu", p: 2, hint: 1, need: 72, when: () => day() >= 3,
+      text: `Annen sesini iyice alçaltıyor: "Enişten Sokollu'yu unutma. Devletin kapısı onun elindedir; bir gün o kapıyı kime açacağına o karar verir." Gözlerini senden ayırmıyor. "Ablan İsmihan'a sık yaz. Sokollu karısını dinler."`,
+      j: "Annen devletin kapısının Sokollu'nun elinde olduğunu, ablan İsmihan aracılığıyla onun gönlünü kazanmanı ima etti." },
+    { id: "a_sir_murad", p: 1, seq: 1, need: 80,
+      text: `Annen ilk kez sana içini döküyor: "Ağabeyin tahtın varisi; bunu herkes bilir. Ama ben anayım, oğlum. Geceleri bir rüya görüyorum: ikiniz bir köprünün iki ucundasınız ve köprü yanıyor." Gözlerini kapatıyor. "Sakın birbirinize kılıç çekmeyin. Ben ikinizi de doğurdum. Ama bir gün çekmek zorunda kalırsan…" Cümlesini bitirmiyor; elini sıkıyor.`,
+      j: "Annen, Murad'la aranızda bir gün taht kavgası çıkmasından korktuğunu söyledi.", fx: () => { changeRel("anne", "sadakat", 4); changeRel("anne", "guven", 2); } },
+    { id: "a_sir_ayna", p: 1, seq: 1, need: 68,
+      text: `Annen sandığını açıyor; ipeklere sarılı, kenarı altın işlemeli küçük bir ayna çıkarıyor. "Bunu bana çocukken babam vermişti, denizin öbür yakasında. Bu saraya geldiğimde elimde bir bu kalmıştı." Aynayı sana tutuyor. "Bak. Yüzünde babanın kaşları, benim gözlerim var. Ama bakışın kimseye benzemiyor. O senin."`,
+      fx: () => changeRel("anne", "sevgi", 2) },
     // ---------- hikâyeler (sırayla)
     { id: "a_manisa", p: 1, seq: 1,
       text: `Annen sana Manisa'daki yıllarını anlatıyor: ağabeyin Murad'ın doğduğu sarayı, bahçedeki büyük çınarı. "Sen orada doğdun," diyor, "ama hatırlamazsın."`, j: "Annen Manisa yıllarını anlattı." },
@@ -105,13 +124,13 @@ export const TALKS = {
       text: `Annen hesap defterini kapatıyor: "Harem bir devlet gibidir, oğlum. Kimin ne istediğini bilmezsen, kimin ne yapacağını da bilemezsin."`, j: "Annen haremin düzeninden söz etti." },
     { id: "a_ismihan", p: 1, seq: 1,
       text: `Annen İsmihan'dan gelen eski bir mektubu okuyor sana. Ablanın İstanbul'daki konağını, Paşa'nın uzun yokluklarını anlatıyor. "Kadın kısmı bekler," diyor, "ama beklerken boş durmaz."`, j: "Annen ablan İsmihan'ın mektubunu okudu." },
-    { id: "a_hurrem", p: 1, seq: 1,
+    { id: "a_hurrem", p: 1, seq: 1, need: 50,
       text: `"Büyükannen Hürrem Sultan beni çok severdi," diyor annen. "Sekiz yıl oldu vefat edeli. Bana bir şey öğretti: 'Sarayda sevgi bir kalkandır, ama tek kalkan değildir.' O gün anlamadım. Şimdi her gün anlıyorum."`, j: "Annen büyükannen Hürrem Sultan'ın öğüdünü anlattı." },
-    { id: "a_uzak", p: 1, seq: 1,
+    { id: "a_uzak", p: 1, seq: 1, need: 65,
       text: `Annen pencereden bakıyor. "Ben bu saraya çok uzaklardan, denizin öbür yakasından geldim. Dilimi de adımı da burada yeniden öğrendim. Nurbanu: 'ışığın hanımı'. Adımı hak etmeye çalıştım, oğlum."`, j: "Annen saraya uzaklardan geldiğini anlattı." },
     { id: "a_iyi", p: 1, seq: 1,
       text: `Annen ellerini tutuyor: "Sen yumuşak kalpli çocuksun. Bu iyi; ama sarayda herkes senin kadar iyi niyetli değil."`, j: "Annen seni sarayın insanlarına karşı uyardı." },
-    { id: "a_bayezid", p: 1, seq: 1, when: () => ch() >= 2 || rel("anne", "guven") >= 62,
+    { id: "a_bayezid", p: 1, seq: 1, need: 65, when: () => ch() >= 2,
       text: `Annen uzun süre susuyor, sonra bir adı fısıldıyor: "Bayezid." Amcanın adı. "Babanla amcan birbirine kılıç çekti. Konya ovasında kardeş kardeşe… Sonra Acem diyarına kaçtı, oradan da…" Cümlesini bitirmiyor. "Kardeş kavgası nereye varır, gördük. Allah bir daha göstermesin."`,
       j: "Annen amcan Bayezid'in babanla savaşını ve acı sonunu anlattı.", fx: () => changeRel("anne", "guven", 1) },
     { id: "a_cini", p: 1, seq: 1,
@@ -155,11 +174,25 @@ export const TALKS = {
     { id: "h_elci", p: 2, hint: 1, when: () => ch() >= 3,
       text: `"Komşuyla dost olmak, iki düşmanla birden savaşmaktan ucuzdur," diyor hoca. "Elçi göndermek de kılıç çekmek kadar cesaret ister. Hediye gönderen, mektup yazan devlet savaşı kazanmadan önce kazanır."`,
       j: "Hoca diplomasinin savaştan ucuz olduğunu söyledi." },
+    { id: "h_arzuhal", p: 2, hint: 1, need: 50, when: () => day() >= 1,
+      text: `"Siyaset kitapta yazılı değildir, şehzadem," diyor hoca. "İnsanın yüzünde yazılıdır. Selamlıkta arzuhaller dinlenirken git, bir köşeye otur. Bir köylünün derdini dinlemek, Siyasetnâme'nin on sayfasına bedeldir."`,
+      j: "Hoca selamlıkta arzuhal dinlemenin siyaseti öğrettiğini söyledi." },
+    { id: "h_satranc", p: 2, hint: 1, need: 50,
+      text: `Hoca parmağıyla masaya bir kare çiziyor: "Satranç bilir misin? Abdi Efendi kütüphanede öğleden sonra tahtayı kurar. Satranç savaşın kitabıdır: her hamlenin bir bedeli var, her taşın bir görevi. Zihnini açar."`,
+      j: "Hoca kütüphanede Abdi Efendi'yle satranç oynamanın zihni açtığını söyledi." },
+    { id: "h_taht", p: 2, hint: 1, need: 70, when: () => day() >= 2,
+      text: `Hoca kapıyı kapatıp yanına oturuyor: "Tarih bir şeyi hep tekrar eder, şehzadem: taht boşaldığında İstanbul'a ilk varan oturur. Ama yola çıkmadan önce iki şeyi bilmek gerekir: yolun nasıl kısalacağını ve kapıyı kimin açacağını." Parmağını kaldırıyor. "Yol ata, kapı sadrazama bakar. Gerisini sen düşün."`,
+      j: "Hoca, taht boşalınca İstanbul'a ilk varanın oturduğunu; yolun ata, kapının sadrazama baktığını ima etti." },
+    { id: "h_kahve", p: 3, when: () => ((S.w.tastes || {}).kahve_kese || {}).hoca != null && !told().h_kahve,
+      text: `Hoca burnunu çekiyor, sonra sana dönüyor: "Üstün başın kahve kokuyor mu, şehzadem?" Gülümsüyor ama gözleri gülmüyor. "Şaka ediyorum. Ama o kese hâlâ aklımda."` },
+    { id: "h_sir_bayezid", p: 1, seq: 1, need: 80,
+      text: `Hoca uzun süre pencereden bakıyor. "Sana hiç söylemedim, şehzadem. Bu odada, bu minderde bir şehzadeye daha ders verdim: amcan Bayezid'e. Kütahya onun sancağıydı." Sesi kısılıyor. "Zekiydi, cesurdu, halk onu severdi. Ama sabırsızdı. Sabırsız akıl, keskin bir kılıç gibidir; önce sahibini keser." Sana dönüyor. "Seni ona benzetiyorum. Bu yüzden sana sabrı öğretmeye çalışıyorum."`,
+      j: "Hoca bir zamanlar amcan Bayezid'e de Kütahya'da ders verdiğini anlattı.", fx: () => { changeRel("hoca", "sadakat", 5); growTrait("sabir", 0.5); growTrait("siyasi", 0.3); } },
     // ---------- ikinci ve üçüncü bölüm
-    { id: "h_ch2_sancak", p: 3, when: () => ch() === 2,
+    { id: "h_ch2_sancak", p: 3, need: 55, when: () => ch() === 2,
       text: `"Hocam, bir şehzade sancağını izinsiz bırakabilir mi?" Hoca uzun süre susuyor. "Ancak padişahın emriyle… ya da çok büyük bir hâl olduğunda." Bakışlarını kaçırıyor, sonra kitabını açıyor. "Bugün tarih çalışalım. Tarih, büyük hâllerin nasıl geldiğini anlatır."`,
       j: "Hoca, bir şehzadenin sancağını ancak padişahın emriyle ya da büyük bir hâlde bırakabileceğini söyledi." },
-    { id: "h_ch2_kapi", p: 2, when: () => ch() === 2,
+    { id: "h_ch2_kapi", p: 2, need: 50, when: () => ch() === 2,
       text: `Hoca dersin başında kapıyı kapatıyor, sürgüsünü çekiyor. "Fark ettin mi? Bu günlerde sözler sarayda çok yol alıyor. Ne söylediğine değil, kime söylediğine dikkat et."` },
     { id: "h_ch3_enderun", p: 2, when: () => ch() >= 3,
       text: `Hoca gülümsüyor ama gözleri buğulu: "İstanbul'da seni Enderun'un hocaları okutacak. Onlar beni çoktan geride bırakır." Sonra parmağını kaldırıyor: "Ama sen benim öğrencimsin. Bunu unutma."`,
@@ -171,7 +204,7 @@ export const TALKS = {
       text: `"Bu şehrin hikâyesini bilir misin?" diyor hoca. "Kütahya Germiyanoğulları'nın başkentiydi. Yıldırım Bayezid, Germiyan beyinin kızıyla evlendi; Kütahya çeyiz olarak geldi. Bazen bir düğün, bir savaştan çok toprak kazandırır."` },
     { id: "h_fatih", p: 1, seq: 1,
       text: `Hoca Fatih'in İstanbul'u alışını anlatıyor: gemilerin karadan yürütülüşünü, Urban'ın döktüğü büyük topu. "Yirmi bir yaşındaydı, şehzadem. Ağabeyinden bir yaş büyük. Ama kırk yıllık vezirleri dinlemeyi de bilirdi."` },
-    { id: "h_cem", p: 1, seq: 1,
+    { id: "h_cem", p: 1, seq: 1, need: 50,
       text: `Hoca bir süre susuyor, sonra Cem Sultan'ı anlatıyor: ağabeyi Bayezid'le taht kavgasını, Rodos'u, Frenk diyarında geçen sürgün yıllarını. "Şair adamdı; şiirleri bugün bile okunur. Ama Frenkler onu bir rehine gibi elden ele dolaştırdı. Kardeş kavgasının bedelini hep devlet öder."`,
       j: "Hoca Cem Sultan'ın sürgün hikâyesini anlattı." },
     { id: "h_yavuz", p: 1, seq: 1,
@@ -183,7 +216,7 @@ export const TALKS = {
       fx: () => { changeRel("hoca", "sevgi", 3); growTrait("zeka", 0.3); } },
     { id: "h_gulistan", p: 1, seq: 1,
       text: `Hoca Sadi'den bir söz okuyor: "Ademoğulları bir bedenin uzuvlarıdır; bir uzuv acırsa öbürleri de rahat durmaz." Sonra ekliyor: "Bunu bir gün reayana bakarken hatırla."` },
-    { id: "h_kanun", p: 1, seq: 1, when: () => ch() >= 2,
+    { id: "h_kanun", p: 1, seq: 1, need: 65, when: () => ch() >= 2,
       text: `Hoca Fatih'in kanunnamesinden söz açıyor, sonra yarıda bırakıyor. "Bazı kanunlar mürekkeple değil, kanla yazılmıştır. Okuması da zordur, şehzadem." Kitabı kapatıyor.` },
   ],
   ferhad: [
@@ -211,13 +244,25 @@ export const TALKS = {
     { id: "f_sefer", p: 2, hint: 1, when: () => ch() >= 3,
       text: `"Seferde en çok askeri kılıç öldürmez," diyor Ferhad Ağa. "Hastalık öldürür, kış öldürür, açlık öldürür. Büyük orduyu uzağa götüren, dönüşünü de düşünmeli. Deden bunu bilirdi."`,
       j: "Ferhad Ağa seferde kışın ve hastalığın orduyu erittiğini anlattı." },
-    { id: "f_ocak", p: 1, seq: 1,
+    { id: "f_sipahi", p: 2, hint: 1, need: 55, when: () => day() >= 2,
+      text: `Ferhad Ağa meydandaki sipahileri gösteriyor: "Bunların hepsi Germiyan sipahisidir, şehzadem. Tımarları buradadır, gönülleri de. Kütahya'da kime bağlanırlarsa, iş sıkışınca onun arkasında dururlar." Göz ucuyla sana bakıyor. "Bir gün bir işaretinizi bekleyecek adamlarınız olsun isterseniz, onları tanıyın."`,
+      j: "Ferhad Ağa, Germiyan sipahisinin Kütahya'da bağlandığı kişinin arkasında durduğunu söyledi." },
+    { id: "f_engel", p: 2, hint: 1, need: 50,
+      text: `"Koşuda engeli at atlamaz, binici atlatır," diyor Ferhad Ağa. "Engelden üç boy önce atı topla, son boyda bırak. Erken kalkarsan çite takılırsın, geç kalkarsan hendeğe düşersin. Kamçıyı da hep basma; atın nefesi kesesindeki akçe gibidir."`,
+      j: "Ferhad Ağa koşuda engel zamanlamasını ve atın nefesini idareli kullanmayı anlattı." },
+    { id: "f_kordon", p: 3, when: () => ((S.w.tastes || {}).ipek_kordon || {}).ferhad != null,
+      text: `Ferhad Ağa seni meydanın kenarına çekiyor: "O kordon meselesini kimseye anlatmadım, şehzadem. Sipahiler duysa bir daha yüzünüze bakmazlar." Sesi sert ama alçak. "Bir daha olmasın."`,
+      fx: () => changeRel("ferhad", "saygi", -1) },
+    { id: "f_sir_vuk", p: 1, seq: 1, need: 80,
+      text: `Ferhad Ağa okunu bırakıp yere oturuyor. "Köyümde bana Vuk derlerdi, şehzadem. Kurt demek. Ferhad adını devşirme kafilesinde bir kâtip verdi; defterine öyle yazdı." Gülüyor, gözleri uzakta. "Bunu otuz yıldır kimseye söylemedim. Siz bilin. Bir gün bana 'Vuk' diye seslenirseniz, nerede olursam olayım gelirim."`,
+      j: "Ferhad Ağa sana köyündeki adını söyledi: Vuk, yani kurt. Otuz yıldır kimseye söylememiş.", fx: () => { changeRel("ferhad", "sadakat", 8); addCounter("ferhad_vuk"); } },
+    { id: "f_ocak", p: 1, seq: 1, need: 50,
       text: `Ferhad Ağa yayını bırakıyor: "Ocakta ilk öğrendiğim şey sabırdı. Sonra ok. Sonra susmak. Susmayı öğrenmesi en uzun sürdü." Gülüyor. "Hâlâ öğreniyorum."` },
     { id: "f_mohac", p: 1, seq: 1,
       text: `"Mohaç'ı eski sipahilerden dinledim," diyor Ferhad Ağa. "İki saat sürmüş derler. Macar kralı kaçarken bir derede boğulmuş. Ama o iki saatin hazırlığı iki yıl sürmüş. Savaş, savaştan önce kazanılır."` },
     { id: "f_bali", p: 1, seq: 1,
       text: `Ferhad Ağa Bali'yi gösteriyor: "Şu oğlanı görüyor musun? Geldiğinde yayı geremiyordu. Şimdi meydanın en iyi kılıççısı. İnsan çalışınca kendine bile şaşırır, şehzadem."` },
-    { id: "f_kirat", p: 1, seq: 1,
+    { id: "f_kirat", p: 1, seq: 1, need: 45,
       text: `"Kırat iyi hayvandır," diyor Ferhad Ağa. "Ama huysuzdur; sahibini sınar. Sabırla yaklaşırsan seni ölüme bile taşır. Benim ilk atım da öyleydi; adı Yıldız'dı."` },
   ],
 };
@@ -241,13 +286,44 @@ const SMALL = {
   ],
 };
 
+// ---------- yakınlık: sevgi ve güvenin ortalaması
+// Öğütler "Yakın" (50), sırlar "Dost" (65) ve "Sırdaş" (80) olunca açılır. Kimse bildiğini
+// ilk gün söylemez; önce seni tanımak ister.
+export const closeness = id => { const r = S.w.rels[id] || {}; return ((r.sevgi || 0) + (r.guven || 0)) / 2; };
+export const TIERS = [[80, "Sırdaş"], [65, "Dost"], [50, "Yakın"], [35, "Tanıdık"], [0, "Mesafeli"]];
+export const tierOf = v => TIERS.find(t => v >= t[0])[1];
+export const nextTier = v => { const up = TIERS.slice().reverse().find(t => t[0] > v); return up ? { at: up[0], name: up[1] } : null; };
+const needOf = t => t.need ?? (t.p >= 3 ? 0 : t.hint ? 50 : 0);
+// Bilgiyi saklarken söyledikleri: aranız ısınınca anlatacaklarını sezdirirler
+const HOLD = {
+  anne: [
+    `Annen bir şey söyleyecek gibi oluyor, sonra vazgeçiyor: "Bazı şeyleri zamanı gelince anlatırım, oğlum."`,
+    `Annen gözlerini kaçırıyor: "Sen daha bunları düşünme." Ama bir şey sakladığı belli.`,
+    `Annen tespihini çekiyor, susuyor. "Bana biraz daha yakın dur," diyor sonunda. "O zaman konuşuruz."`,
+  ],
+  hoca: [
+    `Hoca seni süzüyor: "Önce dersine çalış, şehzadem. Sohbetin sırası sonra gelir."`,
+    `Hoca bir şey söyleyecek gibi oluyor, sonra kitabına dönüyor: "Her sözün bir vakti var."`,
+    `Hoca sakalını sıvazlıyor: "Bilgi emanettir, şehzadem. Emanet, ehline verilir." Sonra konuyu değiştiriyor.`,
+  ],
+  ferhad: [
+    `Ferhad Ağa omuz silkiyor: "Asker lafı meydanda edilir, şehzadem. Önce bir ok at, sonra konuşuruz."`,
+    `Ferhad Ağa seni tepeden tırnağa süzüyor: "Seni daha iyi tanımam lazım, şehzadem."`,
+    `Ferhad Ağa kılıcını biliyor, cevap vermiyor. Sipahileri gösterip "Onlar bile bana güvenmeyi yıllarca öğrendi," diyor.`,
+  ],
+};
+const pickR = a => a[Math.floor(Math.random() * a.length)];
+
 export function pickTalk(who) {
-  const d = day(), list = TALKS[who] || [];
-  const ok = list.filter(t => (!t.when || t.when()) && (told()[t.id] === undefined || (t.again && d - told()[t.id] >= t.again)));
+  const d = day(), list = TALKS[who] || [], cl = closeness(who);
+  const elig = list.filter(t => (!t.when || t.when()) && (told()[t.id] === undefined || (t.again && d - told()[t.id] >= t.again)));
+  const ok = elig.filter(t => cl >= needOf(t)), locked = elig.filter(t => cl < needOf(t) && (t.hint || t.need >= 65));
   const urgent = ok.filter(t => t.p >= 3), hints = ok.filter(t => t.p === 2), lore = ok.filter(t => t.p === 1);
-  if (urgent.length) return urgent[Math.floor(Math.random() * urgent.length)];
+  if (urgent.length) return pickR(urgent);
+  // Anlatacakları var ama aranız henüz yetmiyor: bazen bunu sezdirirler
+  if (locked.length && (Math.random() < 0.35 || (!hints.length && !lore.length))) return { hold: true, need: Math.min(...locked.map(needOf)) };
   // Öğütle hikâye karışık gelir: öğüt üstü kapalı kalsın.
-  if (hints.length && (!lore.length || Math.random() < 0.55)) return hints[Math.floor(Math.random() * hints.length)];
+  if (hints.length && (!lore.length || Math.random() < 0.55)) return pickR(hints);
   if (lore.length) return lore.find(t => t.seq) || lore[0];
   return null;
 }
@@ -255,9 +331,18 @@ export function pickTalk(who) {
 // Bir sohbeti yaşa: metni döndürür, etkilerini uygular, günlüğe yazar.
 export function useTalk(who) {
   const t = pickTalk(who);
+  if (t && t.hold) {
+    const cl = closeness(who), nx = nextTier(cl);
+    return { text: pickR(HOLD[who] || SMALL[who]) + "\n\n(Aranız ısındıkça daha çok şey anlatır. Yakınlık: " + tierOf(cl) + (nx ? "; " + nx.name + " olunca yeni şeyler açılır" : "") + ".)", j: null, hint: false, hold: true };
+  }
   if (!t) return { text: SMALL[who][Math.floor(Math.random() * SMALL[who].length)], j: null, hint: false };
   told()[t.id] = day();
   if (t.fx) t.fx();
   return { text: typeof t.text === "function" ? t.text() : t.text, j: t.j || null, hint: !!t.hint, id: t.id };
 }
 export const talksLeft = who => (TALKS[who] || []).filter(t => told()[t.id] === undefined).length;
+// Aranız ısınınca anlatacağı, henüz anlatmadığı şeyler: sayısı ve en yakın eşik (Aile kartı için)
+export function lockedTalks(who) {
+  const cl = closeness(who), l = (TALKS[who] || []).filter(t => told()[t.id] === undefined && needOf(t) > cl);
+  return { n: l.length, at: l.length ? Math.min(...l.map(needOf)) : null };
+}

@@ -274,17 +274,18 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
   if (opened < 1 || !ex.fav) giftBox(ctx, bx, by, bs, opened, "#E8C27A");
   // ışıltı ve kalpler
   if (opened > 0) {
-    const n = ex.fav ? 14 : 6;
+    const n = ex.fav ? 14 : ex.taste < 0 ? 4 : 6;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + i, r = bs * (0.4 + opened * 1.6 + (t - 2.1) * 0.5);
       const px = bx + Math.cos(a) * r, py = by - bs * 0.3 + Math.sin(a) * r * 0.7 - (t - 2.1) * s * 0.06;
       const al = Math.max(0, 1 - (t - 2.1) / 1.6);
-      ctx.fillStyle = `rgba(244,215,150,${al})`;
+      ctx.fillStyle = ex.taste < 0 ? `rgba(120,110,100,${al})` : `rgba(244,215,150,${al})`;
       if (ex.fav && i % 2) { ctx.fillStyle = `rgba(217,105,90,${al})`; heart(ctx, px, py, bs * 0.18); }
       else { ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, bs * 0.05), 0, Math.PI * 2); ctx.fill(); }
     }
   }
-  if (joy > 0) bubble(ctx, w * 0.8, fy - fs * 0.6, ex.fav ? "♥" : "Teşekkürler", joy, fs * 1.1);
+  const say = ex.taste == null ? (ex.fav ? "♥" : "Teşekkürler") : ex.taste >= 2 ? "♥" : ex.taste === 1 ? "Ne güzel!" : ex.taste === 0 ? "Teşekkürler" : ex.taste === -1 ? "Hmm…" : "!";
+  if (joy > 0) bubble(ctx, w * 0.8, fy - fs * 0.6, say, joy, fs * 1.1);
 }
 
 // ---------- canlı sahne: animasyonu olmayan her iş için tablo yavaşça yaklaşır, işe göre ayrıntı eklenir
