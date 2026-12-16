@@ -21,6 +21,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.22.0 güncellemesi: hocanla ve babanla satranç, mangala
+
+- **Hocanla satranç**: Hoca Sinan Efendi öğleden sonra kütüphanedeyken oynanır, günde bir kez. Abdi Efendi'den daha güçlü oynar (iki kez yenince daha da güçlenir). Her oyunu derse çevirir: yenilsen de zekâ ve sabır kazanırsın; yenersen güveni artar. Kütüphanede iki rakip tek "♟ Satranç oyna" seçeneğinde, kiminle oynayacağını sen seçersin.
+- **Babanla oyun**: ilk gün ikindide baban bahçede musahipleriyle oturur; "★ Babanla oyna" deyip satranç ya da mangala seçersin. Bir kez olur, çünkü o gece yola çıkacak. Yenersen saygısı ve güveni artar, itibar +1; yenilirsen sevgisi artar; pes edersen saygısı düşer. Günlüğe yazılır.
+- Mangala tahtasında artık rakibe göre konuşmalar var; "Pes et" düğmesi tek satır.
+
 ## 0.21.0 güncellemesi: duraklatma yerine kendiliğinden duran saat, Premium hız, haftalık harçlık, macunlar, destekçi paketi
 
 - **Duraklatma kalktı.** Konuşurken, bir yere girince, çarşıda ya da bir pencere açıkken saat kendiliğinden durur ("⏸ Saat bekliyor"). Bir iş yaparken ve haritada akar. Uygulamadan çıkınca durur, dönünce devam eder.
