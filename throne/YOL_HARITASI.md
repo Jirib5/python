@@ -9,6 +9,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.27.0: yeni taht kavgası (yedi yol, bedeller, dallar), bahşişi reddedenler ve gönül alma, görsel olay davetleri.
 - 0.26.0: sekiz yıl geçişi (yıllar, tarih, 15 Aralık 1574), "Bu sekiz yılda…" odak seçimi, "Sen yokken olanlar", yeni ikna yeteneği.
 - 0.25.0: oyunun adı Empeira; ahırda yalnızca atlar ve takımlar (geri tuşlu); düzenli seçimler, belirgin çıkış tuşu; günün olayları sabah bildirimi.
 - 0.24.1: devlet seçimi geri geldi.

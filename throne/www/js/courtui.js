@@ -47,7 +47,7 @@ function renderPanel() {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     const meta = [cost ? cost + _t(" bin altın") : "", c.chance != null ? _t("şans ") + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
-    return `<button type="button" class="b${c.main || i === 0 ? " main" : ""}" data-ch="${i}"${lock || poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}</button>`
+    return `<button type="button" class="b${c.main || i === 0 ? " main" : ""}" data-ch="${i}"${lock || poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}</button>`
       + (lock ? `<p class="rwc-lock">🔒 ${esc(lock)}</p>` : poor ? _t`<p class="rwc-lock">Hazine yetmiyor.</p>` : "");
   }).join("");
 }
@@ -74,7 +74,7 @@ function finish() {
 
 // ============================================================ çizim
 const TAU = Math.PI * 2;
-const EXPR = { hasoda: "sogukkanli", valide: "endiseli", murad: "gururlu", sinan: "sogukkanli", hekim: "endiseli", yeniceri: "ofkeli", dervis: "supheli" };
+const EXPR = { sultanMurad: "gururlu", kementci: "sogukkanli", hasoda: "sogukkanli", valide: "endiseli", murad: "gururlu", sinan: "sogukkanli", hekim: "endiseli", yeniceri: "ofkeli", dervis: "supheli" };
 function fit(c) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
   const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));

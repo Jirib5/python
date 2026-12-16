@@ -28,7 +28,7 @@ export function throneRels() {
   return o;
 }
 
-const TR = { binicilik: _t("Binicilik"), siyasi: _t("Siyaset"), sosyal: _t("Sosyal"), cesaret: _t("Cesaret") };
+const TR = { binicilik: _t("Binicilik"), siyasi: _t("Siyaset"), sosyal: _t("Sosyal"), cesaret: _t("Cesaret"), ikna: _t("İkna"), sabir: _t("Sabır") };
 const word = c => c >= 0.7 ? _t("güçlü") : c >= 0.5 ? (isEN ? "good" : "iyi") : c >= 0.35 ? (isEN ? "fair" : "orta") : _t("zayıf");
 function optRow(name, o, what) {
   const T = S.p.traits, need = o.need, have = need ? Math.floor(T[need[0]] || 0) : 0, ok = !need || have >= need[1];
@@ -53,20 +53,27 @@ export function showThrone() {
     [_t("İtibar"), R.itibar, _t("At yarışları, cesur ve adil kararlar.")],
     [_t("Sokollu'nun gönlü"), R.sokollu, _t("Ablan İsmihan, Paşa'nın eşi: ona mektup yaz.")],
     [_t("Annenle yakınlık"), R.anne, _t("Onunla konuş, sevdiği hediyeleri ver.")],
-    [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Teslim olursan işe yarar.")],
+    [_t("İkna"), t("ikna"), _t("Pazarlık, aracılık, mektuplar, sohbetler ve fısıldaşmalar.")],
+    [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Ona yalvarırsan işe yarar.")],
     [_t("Ferhad Ağa'nın yemini"), R.yemin ? _t("var ✓") : "yok", _t("Ferhad Ağa'nın hikâyesini sonuna götür: Kütahya sipahisi arkanda olur.")],
     [_t("Manisa'daki kulak"), R.casus ? _t("senin adamın ✓") : "yok", _t("Saraydaki casusu bul ve kendi adamın yap: Murad'ın haberini önce sen alırsın.")],
     [_t("Hocanın son sorusu"), yolName || _t("henüz sorulmadı"), _t("Üçüncü bölümde hocan sorar. Cevabın zehir ya da merhamet yolunu etkiler.")],
     [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : "yok", _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
     [_t("Adil şehzade şöhreti"), R.adalet ? _t("var ✓") : Math.min(cnt("adalet"), ADALET_NEED) + "/" + ADALET_NEED + _t(" adil hüküm"), _t("Selamlıktaki arzuhal meclisinde hakkı gözeten kararlar ver.")],
   ];
-  const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; tahtı İstanbul'a ilk varan alır. Murad tahta çıkarsa kardeşlerini yaşatmaz.</span></div></div>`
+  const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`
     + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Beşinci gün büyük haber gelir; ondan sonra istediğin zaman tahta yürüyebilirsin.`}</p>`
     + _t`<h4 class="ni-g">O gece önüne çıkacak yollar</h4><div class="ty-opts">`
-    + optRow(_t("⚔ At sür, Murad'dan önce İstanbul'a var"), O.at, _t("binicilik, dayanıklılık, itibar, kulak, yemin, Yörük atları"))
-    + optRow(_t("Sokollu'ya, eniştene mektup yaz"), O.mektup, _t("siyaset, Sokollu'nun gönlü, itibar, kulak, adalet şöhreti"))
-    + optRow(_t("Yeniçeri ağalarına bahşiş vaat et"), O.bahsis, _t("sosyal, siyaset, itibar, adalet şöhreti"))
-    + _t`</div><p class="small">İlk yol tutmazsa Murad tahta çıkar ve ikinci bir şansın olur: saray içinden suikast (şimdi %${Math.round(O.zehir.chance * 100)}), Kütahya'da ayaklanma (cesaret 30 gerekir; şimdi %${Math.round(O.isyan.chance * 100)}), merhamet dilemek (%${Math.round(O.teslim.chance * 100)}) ya da Safevî sarayına kaçmak.</p>`
+    + optRow(_t("🗡 Suikast"), O.suikast, _t("gözlem, siyaset, Manisa'daki kulak, itibar"))
+    + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, kulak"))
+    + optRow(_t("🙏 Abine yalvar"), O.yalvar, _t("sosyal, ikna, Murad ve annenle yakınlık"))
+    + optRow(_t("🗣 Ulemayı çevir"), O.ulema, _t("ikna, siyaset, adil şehzade şöhreti, itibar"))
+    + optRow(_t("🗣 Yeniçeriyi kışkırt"), O.yeniceri, _t("sosyal, ikna, itibar"))
+    + optRow(_t("⚔ Kılıçla karşıla, Anadolu'yu kaldır"), O.savas, _t("kuvvet, cesaret, Ferhad Ağa'nın yemini, Yörük dostluğu"))
+    + optRow(_t("🕊 Sokollu'yu ikna et"), O.sokollu, _t("ikna, siyaset, Sokollu'nun gönlü"))
+    + optRow(_t("🕊 Annenden yardım iste"), O.valide, _t("ikna, annenle yakınlık"))
+    + optRow(_t("🐎 Kaç: ölü taklidi"), O.olu, _t("sabır, gözlem, şifahanedeki hekim"))
+    + _t`</div><p class="small">Bir yol tutmazsa her şey bitmez: plan açığa çıkar, bostancılar gelir, kaçabilir ya da savaşabilirsin. Bağışlanırsan sarayın içine girersin ve diğer yollar kolaylaşır. Her yolun bir bedeli var: güven, şan, hazine ya da annenin gönlü.</p>`
     + _t`<h4 class="ni-g">Etkenler ve nasıl gelişir</h4><div class="ty-fac">`
     + fac.map(([n, v, how]) => `<div><b>${esc(n)}</b><span class="v">${esc(String(v))}</span><small>${esc(how)}</small></div>`).join("")
     + _t`</div><p class="small">Özelliklerin padişahlığında da işe yarar: kuvvet ve cesaret ordu sevkini, siyaset hazineyi güçlendirir.</p>`;
