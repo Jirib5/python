@@ -511,7 +511,7 @@ SCENES.ahir = () => {
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (2 akçe, 10 dk)"), fn: hireGroom, small: true, disabled: akce() < 2, reason: akce() < 2 ? _t("2 akçen yok.") : _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
-        { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.shopCat = "at"; R.html = {}; showTab("carsi"); } },
+        { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: _t("Seyis Hasan'a babanın atlarını sor (10 dk)"), fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? _t("Hasan bugün ağzını açmayacak. Yarın yeniden dene.") : "" });
       return list.filter(Boolean);

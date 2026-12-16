@@ -550,6 +550,14 @@ function canInvite() {
   const md = document.getElementById("modal"), tl = document.getElementById("title");
   return md && md.hidden && (!tl || tl.hidden);
 }
+// Sabah bildirimi: o günün büyük olayları ana ekranda liste olarak değil, bir kez bildirim olarak gelir.
+minuteListeners.push(() => {
+  if (!canInvite() || S.w.notedDay === dayIndex()) return;
+  S.w.notedDay = dayIndex();
+  const stars = hooks.todayEvents().filter(e => !e.daily);
+  if (!stars.length) return;
+  hooks.toast(_t("Bugün sarayda: ") + stars.map(e => "★ " + e.title + " (" + e.placeName + ", " + e.when + ")").join(" · "), 7000, "note");
+});
 minuteListeners.push(() => {
   if (!canInvite()) return;
   const d = dayIndex(), m = mod();
