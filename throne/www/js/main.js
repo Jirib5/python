@@ -1,5 +1,7 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
-import { S, R, hooks, save, load, mod, dayIndex } from "./state.js";
+import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
+import { CHAPTERS } from "./story.js";
+import { PLACES } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
@@ -153,24 +155,24 @@ const ACTIONS = {
   nisan: () => showNisan(),
   premium() {
     const on = isPremium();
-    const body = `<div class="prem"><p>${on ? "<b>Premium açık.</b> Desteğin için teşekkürler." : "THRONE'un tamamı ücretsizdir: Şehzade hikâyesi, bütün bölümler ve Cihan kipi. Premium yalnızca rahatlık sağlar ve oyunun gelişmesine destek olur."}</p>
-      <div class="prem-cols"><div><h4>Ücretsiz</h4><ul>
-        <li>Bütün hikâye, bütün bölümler, Cihan kipi</li>
-        <li>Her oyun günü ${FREE_PAUSES} duraklatma; uygulamadan çıkınca oyun kendiliğinden durur</li>
-        <li>İşler olağan süresinde biter; istersen kısa bir reklamla o işi hızlandırırsın</li>
-        <li>Günlük ihsan her gün bedava; istersen kısa bir reklamla iki katı</li>
-        <li>Zorla gösterilen reklam yok</li></ul></div>
-      <div class="on"><h4>Premium · tek seferlik</h4><ul>
-        <li>Sınırsız duraklatma</li>
-        <li>Resme dokununca işler anında biter</li>
-        <li>Reklamsız: ödüllü hediyeler doğrudan iki katı</li>
-        <li>Oyunun gelişmesine destek</li></ul></div></div>
-      <p class="small">Premium güç satmaz: özellik, itibar, ordu ya da hikâye satın alınmaz. Ücretsiz oynayan da oyunun sonunu görür.</p></div>`;
-    modal("Premium", body, [
-      { text: on ? "Premium açık ✓" : "Premium'u al", main: !on, disabled: on, fn: () => modal("Satın alma", "Bu web sürümünde satın alma yok. Google Play sürümünde Premium, mağazanın kendi ödeme ekranından tek seferlik alınacak. Oyun hiçbir ödeme bilgisi istemez ve saklamaz.", [{ text: "Tamam" }]) },
-      { text: on ? "Deneme: Premium'u kapat" : "Deneme: Premium'u aç (ücretsiz test)", fn: () => { setPremium(!on); toast(on ? "Premium kapatıldı (deneme)." : "Premium açıldı (deneme)."); R.html = {}; render(); ACTIONS.premium(); } },
+    const tile = (ic, h, t) => `<div class="pm-tile"><i aria-hidden="true">${ic}</i><b>${h}</b><span>${t}</span></div>`;
+    const body = `<div class="pm">
+      <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
+        <h2>${on ? "Premium açık" : "THRONE Premium"}</h2><p>${on ? "Desteğin için teşekkürler, şehzadem." : "Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir."}</p></div>
+      <div class="pm-grid">
+        ${tile("⏸", "Sınırsız duraklatma", `Ücretsizde günde ${FREE_PAUSES}`)}
+        ${tile("⚡", "Dokun, iş bitsin", "Beklemeden geç")}
+        ${tile("✦", "Reklamsız", "Ödüller doğrudan iki kat")}
+        ${tile("♥", "Destek", "Oyun büyümeye devam etsin")}
+      </div>
+      <div class="pm-price"><span>Tek seferlik</span><b>Abonelik yok</b></div>
+      <p class="pm-note">Güç satılmaz: özellik, itibar ya da hikâye parayla alınmaz.</p></div>`;
+    modal("", body, [
+      { text: on ? "Premium açık ✓" : "Premium'u al", main: !on, disabled: on, fn: () => modal("Satın alma", "Bu web sürümünde satın alma yok. Mağaza sürümünde tek seferlik alınacak.", [{ text: "Tamam" }]) },
+      { text: on ? "Deneme: kapat" : "Deneme: ücretsiz aç", small: true, fn: () => { setPremium(!on); toast(on ? "Premium kapatıldı (deneme)." : "Premium açıldı (deneme)."); R.html = {}; render(); ACTIONS.premium(); } },
       { text: "Kapat", small: true },
     ], "", true);
+    $("modal").classList.add("premm");
   },
 };
 
@@ -297,9 +299,10 @@ function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
-  if (S) $("t-when").textContent = fmtDate(dayIndex()) + " · " + fmtTime(mod());
-  $("t-new").classList.toggle("main", !S && !hasRealmSave());
-  $("t-rcont").hidden = !hasRealmSave();
+  if (S) $("t-when").textContent = (curSlot()) + ". kayıt · " + (dayIndex() + 1) + ". gün · " + fmtTime(mod()) + " · " + S.w.akce + " akçe";
+  $("t-new").classList.toggle("main", !S);
+  // Cihan Hâkimiyeti şimdilik kapalı (ileride adım adım açılacak)
+  $("t-realm").hidden = true; $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); $("t-rwhen").textContent = (g.c && g.player ? ({ osm: "Osmanlı", saf: "Safevî", hab: "Habsburg", isp: "İspanya", ven: "Venedik", fra: "Fransa", leh: "Lehistan", mos: "Moskova", por: "Portekiz", ing: "İngiltere", kir: "Kırım", fas: "Fas", pap: "Papalık", isv: "İsveç", dan: "Danimarka" }[g.player] || "") : "") + " · " + ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][g.m] + " " + g.y; } catch (e) {} }
   $("title").hidden = false;
   drawTitle();
@@ -313,14 +316,42 @@ function hideTitle() {
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = () => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }); };
-$("t-new").addEventListener("click", () => {
+// ---------- kayıt yerleri: üç ayrı oyun
+function slotHtml(i) {
+  const d = slotData(i);
+  if (!d || !d.w || !d.p) return `<div class="slot empty"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt</b><span>Boş · yeni bir şehzade hikâyesi başlat</span></button></div>`;
+  const day = Math.floor(d.t / 1440), m = ((d.t % 1440) + 1440) % 1440;
+  const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
+  const pl = (PLACES[d.p.loc] || PLACES.oda).name;
+  const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+  return `<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
+    + `<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe · Bölüm ${d.w.chapter}: ${ch.title}</span>${when ? `<em>Son oynama: ${when}</em>` : ""}</button>`
+    + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${i}. kaydı sil" title="Kaydı sil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+}
+function showSlots() {
+  modal("Şehzade hikâyesi", `<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: "Kapat", small: true }], "", true);
+}
+function openSlot(i) {
   sound("click");
-  if (!S) { flowNew(); return; }
-  modal("Yeni oyun başlatılsın mı?", "Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin.", [
-    { text: "Evet, yeni oyun", main: true, fn: flowNew },
-    { text: "Vazgeç", small: true },
-  ]);
+  if (S) save();
+  if (!slotData(i)) { setSlot(i); closeModal(); flowNew(); return; }
+  if (R.scene) closeScene();
+  setSlot(i);
+  if (!load(i)) { modal("Kayıt açılamadı", "Bu kayıt bozulmuş görünüyor."); return; }
+  closeModal(); render(); hideTitle();
+  toast("Kaldığın yer: " + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
+}
+function askDelete(i) {
+  modal("Kaydı sil?", `<p>${i}. kayıt silinecek.</p><p class="danger">Emin misiniz? Bu kayda bir daha ulaşamayacaksınız.</p>`, [
+    { text: "Evet, kalıcı olarak sil", danger: true, fn: () => { if (i === curSlot() && R.scene) closeScene(); deleteSlot(i); showTitle(); showSlots(); } },
+    { text: "Vazgeç", small: true, fn: showSlots },
+  ], "", true);
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-slot-open]"); if (o) { openSlot(+o.dataset.slotOpen); return; }
+  const d = e.target.closest("[data-slot-del]"); if (d) { sound("click"); askDelete(+d.dataset.slotDel); }
 });
+$("t-new").addEventListener("click", () => { sound("click"); showSlots(); });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-realm").addEventListener("click", () => {
   sound("click");

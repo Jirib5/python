@@ -3,11 +3,11 @@ import { C, CHAR, PLACES, BOOKS, TRAITS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
-  rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency,
+  rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday } from "./util.js";
 import { modal } from "./ui.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, idleChoice } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, idleChoice, openScene } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
@@ -63,6 +63,17 @@ async function ferhadChat(sc) {
   sc.after(tk.text, r);
 }
 
+// Kapanış sözleri: herkes kendi diliyle uğurlar
+const CLOSE_TEXT = {
+  anne: "Annen yanına gelip saçını okşuyor: \"Geç oldu yavrum. Haydi odana, yarın yine gel.\"",
+  hamam: "Külhancı ateşi söndürüyor: \"Hamam soğudu şehzadem, yarın sabah yine ısıtırız.\"",
+  ders: "Hoca Sinan Efendi kitabını kapatıyor: \"Bugünlük bu kadar, şehzadem. Gözlerini dinlendir.\"",
+  kutuphane: "Abdi Efendi kandili alıyor: \"Kitaplar da uyur, şehzadem. Yarın yine buyurun.\"",
+  bahce: "Yusuf Usta kapıyı kapatıyor: \"Gece bahçe serinler, şehzadem. Üşütmeyin.\"",
+  baba: "Kapıdaki ağa eğiliyor: \"Selamlık kapanıyor, şehzadem.\"",
+  talim: "Ferhad Ağa yayları topluyor: \"Karanlıkta ok atılmaz, şehzadem. Yarın erkenden!\"",
+  ahir: "Seyis Hasan feneri asıyor: \"Atlar uyuyor, şehzadem. Sabah görüşürüz.\"",
+};
 // Ortak: mekân sahnesi iskeleti. menu() her işten sonra seçenekleri yeniler.
 function placeScene(id, def) {
   const pl = PLACES[id];
@@ -82,7 +93,7 @@ function placeScene(id, def) {
     if (sc.busy || closing || !pl.hours) return;
     if (!isBetween(pl.hours[0], pl.hours[1])) {
       closing = true;
-      sc.setText(pl.name + " kapanıyor. Görevliler kandilleri söndürüp seni nazikçe dışarı uğurluyor.");
+      sc.setText(CLOSE_TEXT[id] || (pl.name + " kapanıyor. Kandiller sönüyor; yarın yine gelirsin."));
       sc.setChoices([{ text: "Ayrıl", fn: sc.leave }]);
     }
   };
@@ -216,6 +227,8 @@ SCENES.anne = () => {
       if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: "Babamı sor (10 dk)", fn: askFather, disabled: flag("anne_babasor"), reason: flag("anne_babasor") ? "Annen bugün bu konuyu kapattı. Yarın yeniden sorabilirsin." : "" });
       if (ok && ch() === 3 && !c().anne_haber) list.push({ text: "Annenin yanına otur, onu dinle (30 dk)", fn: listen, main: true });
       if (isBetween(480, 1140)) list.push(informantChoice(sc, "kethuda", sc.after, KETHUDA));
+      // Sofra burada kurulur: buradayken doğrudan katıl
+      if (dinnerOpen()) list.unshift({ text: "Akşam sofrasına otur", main: true, fn: () => { sc.leave(); if (!R.scene) openScene("yemek"); } });
       return list;
     },
   });

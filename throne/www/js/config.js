@@ -1,6 +1,6 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.14.0";
+export const VERSION = "0.14.1";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -216,11 +216,11 @@ export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) 
 // ---------- kütüphanedeki kitaplar: days = bitirmek için kaç günlük okuma (günde bir oturum)
 export const BOOK_LEVEL = d => d >= 10 ? "Çok zor" : d >= 5 ? "Zor" : "Kolay";
 export const BOOKS = [
-  { id: "kabusname", name: "Kâbusnâme", days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Bir hükümdarın oğluna öğütleri: sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
-  { id: "sehname", name: "Şehnâme", days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: "Firdevsî'nin eski İran şahlarını ve kahramanlarını anlatan destanı.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
-  { id: "gulistan", name: "Gülistan", days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
-  { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { zeka: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
-  { id: "tarih", name: "Tevârih-i Âl-i Osman", days: 5, traits: { siyasi: 2, zeka: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
+  { id: "kabusname", name: "Kâbusnâme", days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: "Keykâvus'un oğluna öğütleri (11. yy); Mercimek Ahmed'in Türkçesi, II. Murad için. Sofra adabından devlet yönetimine.", done: "Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi." },
+  { id: "sehname", name: "Şehnâme", days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: "Firdevsî'nin (öl. 1020) eski İran şahlarını ve Rüstem'i anlatan destanı. Saray nakkaşlarının en sevdiği kitap.", done: "Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor." },
+  { id: "gulistan", name: "Gülistan", days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Şirazlı Sâdî'nin (1258) hikâyeleri ve hikmetli sözleri. Her şehzade Farsçayı bununla söker.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
+  { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { zeka: 2, sabir: .5 }, info: "Peygamberin hayatı; Kazerûnî'nin siyerinin Türkçesi. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
+  { id: "tarih", name: "Âşıkpaşazâde Tarihi", days: 5, traits: { siyasi: 2, zeka: 1 }, info: "Tevârîh-i Âl-i Osman: Âşıkpaşazâde'nin (1484) hanedan tarihi, Osman Gazi'den Fatih'in oğullarına.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
   // Gizli kitap: Hoca Sinan Efendi Kahire yıllarını anlatınca emanet eder.
   { id: "siyasetname", name: "Siyasetnâme", days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: "Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha.", done: "Siyasetnâme'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun." },
 ];
