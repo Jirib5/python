@@ -1,5 +1,5 @@
 // Cihan simülasyonu: aylık tur, ekonomi, ordular, donanmalar, kuşatmalar, diplomasi, yapay zekâ, tarih.
-import { _t } from "./i18n.js";
+import { _t, DATE_LOC } from "./i18n.js";
 import { SECTORS, compliance, BUILDING } from "./devlet.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, SEA_PTS, EXTRA_LINKS, NO_LINKS, EVENTS, SUCCESSION, START_WARS, START_ALLIES, START_ARMIES, MONTHS_TR } from "./world.js";
 
@@ -638,7 +638,7 @@ function navalBattle(g, A, B) {
 }
 function fposNaval(f) { return f.path ? nodeXY(f.path.nodes[f.path.done]) : pxy(f.p); }
 function nearestPortName(xy) { let best = null, bd = Infinity; for (const p of PIDS) if (GEO.isPort[p]) { const d = dist(pxy(p), xy); if (d < bd) { bd = d; best = p; } } return PROV[best]; }
-export const fmtN = n => Math.round(n).toLocaleString("tr-TR");
+export const fmtN = n => Math.round(n).toLocaleString(DATE_LOC);
 
 // ============================================================ yapay zekâ
 function aiTurn(g) {

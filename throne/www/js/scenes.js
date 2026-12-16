@@ -30,7 +30,7 @@ export function drawArt() {
   if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
 }
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
-const SPEAKERS = [[/Hoca/, "hoca"], [/Annen/, "anne"], [/Bahçıvan|Yusuf/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip/, "katip"], [/Ömer/, "omer"]];
+const SPEAKERS = [[/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "dusunceli";
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 function speakerOn(cv, id) {
@@ -81,8 +81,8 @@ export function makeScene(def) {
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
-      const mode = a.mode || (sc.speaker ? "konus" : /havuz/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor/i.test(a.title) ? "yuru"
-        : /yıkan|terli/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
+      const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
+        : /yıkan|terli|bath|wash|sweat/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
       a.real = a.real || Math.min(7, 3 + a.minutes / 15);
       a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };
     }

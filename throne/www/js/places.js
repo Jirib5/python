@@ -1,5 +1,5 @@
 // Saraydaki mekânların sahneleri: odan, annenin dairesi, hamam, ders, kütüphane, talim, ahır, avlu, selamlık.
-import { _t } from "./i18n.js";
+import { _t, LOC, isEN } from "./i18n.js";
 import { C, CHAR, PLACES, BOOKS, TRAITS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
@@ -468,7 +468,7 @@ SCENES.talim = () => {
     const r = await sc.run({ title: _t("Kılıç talimi"), minutes: 30, kind: "bedensel", mental: 3, physical: 12, traits: scaled({ kuvvet: .5 + res.crits * .25 + (res.won ? .4 : 0), dayaniklilik: .25, cesaret: .3 + res.crits * .08 }, st.mul), rep: "kilic" });
     const f = here("ferhad", "talim");
     let t = res.won ? _t("Bali kılıcını indirip eğiliyor: \"Teslim, şehzadem.\"") : _t("Bali bugün seni yendi. Kalkmana elini uzatıyor.");
-    t += "\n\nKritik: " + res.crits + _t(" · Savuşturma: ") + res.parries + _t(" · Aldığın darbe: ") + res.hits;
+    t += _t("\n\nKritik: ") + res.crits + _t(" · Savuşturma: ") + res.parries + _t(" · Aldığın darbe: ") + res.hits;
     if (f) {
       changeRel("ferhad", "saygi", res.won ? 2 : 0); changeRel("ferhad", "sevgi", 1);
       if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, _t("Ferhad Ağa'nın kılıç ödülü:")); t += _t("\n\nFerhad Ağa: \"Aferin! Al şu 15 akçeyi.\""); }
@@ -494,7 +494,7 @@ SCENES.ahir = () => {
       const b = S.w.horse.bond, hz = curHorse();
       let t = _t("Saman ve at kokusu. ") + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + hz.name + _t(" ile bağın: ") + bondWord(b) + ".";
       const today = racesToday();
-      if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => r.name.toLocaleLowerCase("tr")).join(" ve ") + _t(". İkindi vakti başlar.\"");
+      if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? r.name : r.name.toLocaleLowerCase(LOC)).join(" ve ") + _t(". İkindi vakti başlar.\"");
       return t;
     },
     choices: () => {
@@ -665,7 +665,7 @@ SCENES.avlu = () => {
         _t("Bursa'dan bir kervan geçiyor: develer ipek ve kumaş yüklü. Kervancı başı kapıda yol izni gösteriyor."),
         _t("İki sipahi dörtnala kapıdan çıkıyor; arkalarında toz bulutu. Ovada kuşlar havalanıyor.")];
     const t = pick(events);
-    journal(_t("Avluda gözledin: ") + t.charAt(0).toLocaleLowerCase("tr") + t.slice(1), "gozlem");
+    journal(_t("Avluda gözledin: ") + t.charAt(0).toLocaleLowerCase(LOC) + t.slice(1), "gozlem");
     sc.after(t, r);
   }
   async function guards() {

@@ -1,6 +1,6 @@
 // Taht yolu: oyuncu padişah olmanın yollarını, o gecenin seçeneklerini ve
 // her etkenin bugünkü değerini görür. Şanslar court.js'teki successionOdds ile aynıdır.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { S } from "./state.js";
 import { esc } from "./util.js";
 import { modal } from "./ui.js";
@@ -25,14 +25,14 @@ export function throneRels() {
 }
 
 const TR = { binicilik: _t("Binicilik"), siyasi: _t("Siyaset"), sosyal: _t("Sosyal"), cesaret: _t("Cesaret") };
-const word = c => c >= 0.7 ? _t("güçlü") : c >= 0.5 ? "iyi" : c >= 0.35 ? "orta" : _t("zayıf");
+const word = c => c >= 0.7 ? _t("güçlü") : c >= 0.5 ? (isEN ? "good" : "iyi") : c >= 0.35 ? (isEN ? "fair" : "orta") : _t("zayıf");
 function optRow(name, o, what) {
   const T = S.p.traits, need = o.need, have = need ? Math.floor(T[need[0]] || 0) : 0, ok = !need || have >= need[1];
   const pc = Math.round(o.chance * 100);
   return `<div class="ty-opt${ok ? "" : " lock"}"><div class="ty-h"><b>${esc(name)}</b>`
     + (need ? `<span class="ty-need ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${TR[need[0]]} ${have}/${need[1]}</span>` : "")
-    + `</div><div class="ty-bar" role="img" aria-label="Şans yüzde ${pc}"><i style="width:${pc}%"></i></div>`
-    + `<small>${ok ? _t("Şu an şansın: %") + pc + " (" + word(o.chance) + ")" : _t("Bu yol kapalı: ") + TR[need[0]] + " " + need[1] + _t(" olmalı")} · ${esc(what)}</small></div>`;
+    + `</div><div class="ty-bar" role="img" aria-label="${isEN ? "Chance " + pc + "%" : "Şans yüzde " + pc}"><i style="width:${pc}%"></i></div>`
+    + `<small>${ok ? (isEN ? "Your chance now: " + pc + "%" : _t("Şu an şansın: %") + pc) + " (" + word(o.chance) + ")" : _t("Bu yol kapalı: ") + TR[need[0]] + " " + need[1] + _t(" olmalı")} · ${esc(what)}</small></div>`;
 }
 
 export function showThrone() {

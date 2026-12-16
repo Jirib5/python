@@ -1,5 +1,5 @@
 // Mektuplaşma: yazılan mektuba birkaç gün sonra cevap gelir.
-import { _t } from "./i18n.js";
+import { _t, LOC } from "./i18n.js";
 import { S, hooks, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 
@@ -24,7 +24,7 @@ const REPLIES = {
 export function writeLetter(to, tone, fast = false) {
   const delay = fast ? 1 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 3);
   S.w.letters.out.push({ to, tone, day: dayIndex(), due: dayIndex() + delay, answered: false, after: !!S.w.counters.taht });
-  journal((to === "murad" ? _t("Ağabeyin Murad'a") : _t("Ablan İsmihan'a")) + _t(" bir mektup yazdın (") + TONES[tone].toLocaleLowerCase("tr") + "). " + (fast ? _t("Atlı ulakla, menzil menzil gönderildi.") : _t("Ulakla gönderildi.")), "aile", ["mektup"]);
+  journal((to === "murad" ? _t("Ağabeyin Murad'a") : _t("Ablan İsmihan'a")) + _t(" bir mektup yazdın (") + TONES[tone].toLocaleLowerCase(LOC) + "). " + (fast ? _t("Atlı ulakla, menzil menzil gönderildi.") : _t("Ulakla gönderildi.")), "aile", ["mektup"]);
   changeRel(to, "sevgi", 1);
 }
 

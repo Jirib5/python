@@ -1,6 +1,6 @@
 // Rüyalar: hangi gece ne görülür, uyanınca ne kalır, sabah kime anlatılır (rüya tabiri).
 // Bazı geceler rüyasız geçer: deliksiz uyku zihni daha iyi dinlendirir.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { S, R, hooks, dayIndex, journal, counter } from "./state.js";
 import { growTrait, changeRel } from "./sim.js";
 import { BOOKS } from "./config.js";
@@ -163,7 +163,7 @@ sceneExtras.push((sc, place, here) => {
     const r = await sc.run({ title: to + _t(" rüyanı anlatıyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: 0.2 } });
     const [text, fx] = DREAMS[dr.id].tabir[who];
     dr.told[who] = 1; fx();
-    journal((who === "anne" ? _t("Annene") : _t("Hocana")) + _t(" rüyanı (") + DREAMS[dr.id].name + _t(") anlattın."), "ruya", ["ruya"]);
+    journal(isEN ? "You told " + (who === "anne" ? "your mother" : "your tutor") + " your dream (" + DREAMS[dr.id].name + ")." : (who === "anne" ? _t("Annene") : _t("Hocana")) + _t(" rüyanı (") + DREAMS[dr.id].name + _t(") anlattın."), "ruya", ["ruya"]);
     sc.after(text, r);
   } };
 });

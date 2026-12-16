@@ -1,7 +1,7 @@
 // At koşusu mini oyunu.
 // Sol taraf (ya da boşluk tuşu) basılı tutulunca kamçı: at hızlanır ama nefesi tükenir.
 // Sağ taraf (ya da yukarı ok) atlar: engelin önündeki yeşil şeritte basarsan temiz atlarsın.
-import { _t } from "./i18n.js";
+import { _t, isEN, ord } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { sky, hills, castle, castleHill, cypress } from "./flat.js";
@@ -200,7 +200,7 @@ export function horseRace(cv, o) {
       ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "left"; if (!narrow) ctx.fillText(race.name, 10, fs * 1.1);
       ctx.textAlign = "right"; ctx.fillText(me.fin != null ? _t("Bitirdin") : _t("Kalan ") + Math.max(0, Math.ceil(len - me.pos)) + _t(" arşın"), w - 10, fs * 1.1);
       ctx.textAlign = narrow ? "left" : "center"; ctx.fillStyle = place === 1 ? "#E8C27A" : "#f4e8cc"; ctx.font = _t`700 ${Math.round(fs * 1.15)}px Spectral, Georgia, serif`;
-      ctx.fillText(place + _t(". sıradasın"), narrow ? 10 : w / 2, fs * 1.1);
+      ctx.fillText(isEN ? ord(place) + " place" : place + _t(". sıradasın"), narrow ? 10 : w / 2, fs * 1.1);
       // nefes çubuğu
       const bx = 10, by = fs * 2.3, bw = Math.min(w * (w < 560 ? 0.34 : 0.42), 260), bh = fs * 0.9;
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(bx + 48, by - bh / 2, bw, bh);
@@ -258,7 +258,7 @@ export function horseRace(cv, o) {
         const res = st.result, fsz = Math.max(14, Math.min(w, h) * 0.04);
         ctx.font = _t`600 ${Math.round(fsz * 2.2)}px "Cormorant Garamond", Georgia, serif`; ctx.fillStyle = res.place === 1 ? "#E8C27A" : "#F4E7CC";
         ctx.shadowColor = "rgba(232,194,122,.5)"; ctx.shadowBlur = res.place === 1 ? 24 : 0;
-        ctx.fillText(res.place === 1 ? _t("Birinci geldin!") : res.place + _t(". oldun"), w / 2, h * 0.24); ctx.shadowBlur = 0;
+        ctx.fillText(res.place === 1 ? _t("Birinci geldin!") : isEN ? "You came " + ord(res.place) + "!" : res.place + _t(". oldun"), w / 2, h * 0.24); ctx.shadowBlur = 0;
         res.order.forEach((r, i) => {
           const y = h * 0.38 + i * fsz * 1.6;
           ctx.font = _t`${r.you ? 700 : 500} ${Math.round(fsz)}px Spectral, Georgia, serif`; ctx.fillStyle = r.you ? "#E8C27A" : "#F4E7CC";

@@ -1,5 +1,5 @@
 // Cihan haritası: portolan üslubunda düz, sıcak renkli dünya; ordular, donanmalar, kuşatmalar ve hareket animasyonları.
-import { _t } from "./i18n.js";
+import { _t, LOC } from "./i18n.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, RIVERS, MTN, FORESTS, DESERT } from "./world.js";
 import { GEO, tracePoly, pxy, atWar, nodeXY, fmtN } from "./realm.js";
 
@@ -298,7 +298,7 @@ export function drawWorld(ctx, w, h, G, st) {
     const fs = L.s * (z < 0.6 ? 1.15 : 1);
     ctx.font = "600 " + fs + _t("px Georgia, serif");
     ctx.fillStyle = "rgba(255,248,230,.55)"; ctx.strokeStyle = "rgba(255,248,230,.55)"; ctx.lineWidth = 4;
-    const txt = k.short.toLocaleUpperCase("tr").split("").join(" ");
+    const txt = k.short.toLocaleUpperCase(LOC).split("").join(" ");
     ctx.strokeText(txt, L.x, L.y); ctx.fillStyle = dark(k.col, 0.45); ctx.fillText(txt, L.x, L.y);
     ctx.restore();
   }

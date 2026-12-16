@@ -1,7 +1,8 @@
 // Yeni oyun akışı: dil seçimi (arama çubuklu) → devlet ve dönem seçimi → kararmış ekranda kayan giriş yazısı.
 // Ayrıca 5. gün gelen karanlık ölüm duyurusu.
-import { _t } from "./i18n.js";
+import { _t, LOC } from "./i18n.js";
 import { LANGS, lang, setLang } from "./lang.js";
+import { isEN } from "./i18n.js";
 import { sound } from "./audio.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -28,7 +29,8 @@ function overlay() {
 const close = () => { const ov = document.getElementById("ng"); if (ov) { ov.hidden = true; ov.innerHTML = ""; } };
 
 // ---------- akış: dil → devlet → giriş
-export function newGameFlow(done, cancel) {
+export function newGameFlow(done, cancel, skipLang) {
+  if (skipLang) { eraStep(() => crawl(done), () => newGameFlow(done, cancel)); return; }
   langStep(() => eraStep(() => crawl(done), () => newGameFlow(done, cancel)), () => { close(); cancel && cancel(); });
 }
 
@@ -36,25 +38,27 @@ function langStep(next, back) {
   const ov = overlay(); ov.className = "ng-lang";
   let sel = lang();
   const items = () => {
-    const q = (ov.querySelector("#ng-q").value || "").toLocaleLowerCase("tr").trim();
-    return LANGS.filter(([c, n, t]) => !q || n.toLocaleLowerCase("tr").includes(q) || t.toLocaleLowerCase("tr").includes(q) || c.includes(q));
+    const q = (ov.querySelector("#ng-q").value || "").toLocaleLowerCase(LOC).trim();
+    return LANGS.filter(([c, n, t]) => !q || n.toLocaleLowerCase(LOC).includes(q) || t.toLocaleLowerCase(LOC).includes(q) || c.includes(q));
   };
   const list = () => {
     const L = items();
     ov.querySelector("#ng-list").innerHTML = L.length ? L.map(([c, n, t]) =>
-      `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`).join("")
+      `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" || c === "en" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`).join("")
       : _t`<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
   };
   ov.innerHTML = _t`<div class="ng-box"><p class="ng-kick">Yeni oyun · 1 / 3</p><h1>Dilini seç</h1>
-    <p class="ng-sub">Oyunun anlatımı şimdilik Türkçe. Seçtiğin dil ve alfabe, kalemin kâğıda yazdığı mektuplarda kullanılır; çeviriler geldikçe arayüze de yayılacak.</p>
+    <p class="ng-sub">Oyun Türkçe ve İngilizce oynanır. Öteki dillerde anlatım Türkçe kalır; seçtiğin dil ve alfabe, kalemin kâğıda yazdığı mektuplarda kullanılır.</p>
     <label class="ng-search"><span aria-hidden="true">⌕</span><input id="ng-q" type="search" placeholder="Dil ara… (ör. English, Deutsch, العربية)" autocomplete="off" aria-label="Dil ara"></label>
     <div id="ng-list" class="ng-list" role="listbox"></div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button><button type="button" class="b main" id="ng-next">Devam</button></div></div>`;
   list();
   ov.querySelector("#ng-q").addEventListener("input", list);
   ov.querySelector("#ng-list").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; sel = b.dataset.lang; sound("click"); list(); });
-  ov.querySelector("#ng-list").addEventListener("dblclick", e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; setLang(sel); next(); } });
-  ov.querySelector("#ng-next").addEventListener("click", () => { setLang(sel); sound("click"); next(); });
+  // Arayüz dili değişirse (Türkçe ↔ İngilizce) sayfa yenilenir; akış devlet seçiminden sürer.
+  const go = () => { setLang(sel); if ((sel === "en") !== isEN) { try { sessionStorage.setItem("throne_ng", "1"); } catch (e) {} location.reload(); return; } next(); };
+  ov.querySelector("#ng-list").addEventListener("dblclick", e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; go(); } });
+  ov.querySelector("#ng-next").addEventListener("click", () => { sound("click"); go(); });
   ov.querySelector("#ng-back").addEventListener("click", () => { sound("click"); back(); });
 }
 

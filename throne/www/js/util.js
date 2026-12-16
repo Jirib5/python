@@ -1,19 +1,22 @@
+import { LOC } from "./i18n.js";
 import { C, MONTHS, WEEKDAYS } from "./config.js";
 
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 export const posmod = (a, n) => ((a % n) + n) % n;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lower = s => s.toLocaleLowerCase("tr");
-export const num1 = v => v.toFixed(1).replace(".", ",");
+export const lower = s => s.toLocaleLowerCase(LOC);
+export const num1 = v => LOC === "en" ? v.toFixed(1) : v.toFixed(1).replace(".", ",");
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 
 export const fmtTime = m => {
   m = posmod(Math.floor(m), 1440);
   return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 };
+export const MIN = () => LOC === "en" ? " min" : " dk";
 export const fmtDur = mins => {
   const h = Math.floor(mins / 60), m = Math.round(mins % 60);
+  if (LOC === "en") return h && m ? h + " h " + m + " min" : h ? h + (h === 1 ? " hour" : " hours") : m + " min";
   if (h && m) return h + " sa " + m + " dk";
   if (h) return h + " saat";
   return m + " dk";
