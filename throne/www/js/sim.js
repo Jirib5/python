@@ -129,8 +129,10 @@ export const effWord = v => v >= 0.9 ? _t("Yüksek") : v >= 0.75 ? _t("İyi") : 
 // Başta hızlı, yükseldikçe çok yavaş: 20'de ~%64, 50'de ~%26, 80'de ~%7 hız (TRAIT_CURVE=1.6).
 export const traitRate = v => Math.max(0.05, Math.pow(Math.max(0, 1 - v / 110), 1.4 * C.TRAIT_CURVE));
 export function growTrait(id, amount) {
-  if (!(id in S.p.traits) || amount <= 0) return 0;
+  if (!(id in S.p.traits) || !amount) return 0;
   const before = S.p.traits[id];
+  // Kayıp: kötü karar, rüşvet, korkaklık. Kazançtaki yavaşlama kayıpta yok.
+  if (amount < 0) { S.p.traits[id] = Math.max(0, before + amount); return S.p.traits[id] - before; }
   S.p.traits[id] = Math.min(100, before + amount * traitRate(before));
   return S.p.traits[id] - before;
 }
@@ -287,7 +289,7 @@ export async function perform(a) {
     rep = C.REPEAT_GAIN[Math.min(n, C.REPEAT_GAIN.length - 1)];
   }
   const wis = a.kind === "zihinsel" ? wisdomMul() : 1;
-  for (const id in a.traits) gains[id] = growTrait(id, a.traits[id] * eff * rep * wis);
+  for (const id in a.traits) { const v = a.traits[id]; gains[id] = growTrait(id, v < 0 ? v : v * eff * rep * wis); }
   addFatigue(a.mental || 0, a.physical || 0);
   setState("uyanik");
   return { gains, efficiency: eff, rep };

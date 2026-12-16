@@ -350,17 +350,23 @@ SCENES.ders = () => {
 // ============================================================ kütüphane
 SCENES.kutuphane = () => {
   const sc = placeScene("kutuphane", {
-    intro: () => _t("Raflarda deri ciltli yazmalar, pencere önünde okuma rahleleri. Mürekkep ve eski kâğıt kokusu.") + (here("hoca", "kutuphane") ? _t(" Hoca Sinan Efendi köşede bir kitaba gömülmüş.") : "") + _t("\n\nBir kitap günler sürer: her gün bir oturum okursun. Kolay kitap 3, zor kitap 5, çok zor kitap 10 gün."),
+    intro: () => _t("Deri ciltli yazmalar, mürekkep ve eski kâğıt kokusu.") + (here("hoca", "kutuphane") ? _t(" Hoca Sinan Efendi köşede okuyor.") : ""),
     choices: () => [
-      ...[...BOOKS.filter(b => !b.secret || c()[b.secret]), ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
-        const d = Math.floor(S.w.books[b.id] || 0), done = d >= b.days, today = flag("oku_" + b.id);
-        return { text: done ? b.name + " (bitti)" : b.name + _t(" oku (60 dk) · ") + BOOK_LEVEL(b.days) + " · " + d + "/" + b.days + _t(" gün"), fn: () => read(b), disabled: done || today, reason: today && !done ? _t("Bugünkü bölümü okudun. Yarın devam edersin.") : "" };
-      }),
+      { text: _t("📖 Kitap oku (60 dk)"), fn: shelf, main: true },
       informantChoice(sc, "abdi", sc.after, ABDI),
       here("hoca", "kutuphane") && !flag("hoca_soru") ? { text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc), small: true } : null,
       ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
     ],
   });
+  // Kitaplar tek seçenekte: rafa bakınca liste açılır (seçenek kalabalığı olmasın).
+  function shelf() {
+    const books = [...BOOKS.filter(b => !b.secret || c()[b.secret]), ...BOOK_ITEMS.filter(b => has(b.id))];
+    sc.setText(_t("Bir kitap günlerce okunur: her gün bir bölüm. Kolay 3, zor 5, çok zor 10 gün."));
+    sc.setChoices([...books.map(b => {
+      const d = Math.floor(S.w.books[b.id] || 0), done = d >= b.days, today = flag("oku_" + b.id);
+      return { text: done ? b.name + _t(" · bitti") : b.name + " · " + BOOK_LEVEL(b.days) + " · " + d + "/" + b.days, fn: () => read(b), disabled: done || today, reason: today && !done ? _t("Bugünkü bölümü okudun.") : "" };
+    }), { text: _t("Geri"), fn: () => sc.menu(), small: true }]);
+  }
   async function findLedger() {
     const helped = flag("bilgi_abdi");
     const r = await sc.run({ title: _t("Rafların arasında defter arıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 1, traits: { gozlem: .5, sabir: .3 }, rep: "defter" });
@@ -643,14 +649,14 @@ SCENES.avlu = () => {
   const sc = placeScene("avlu", {
     intro: () => {
       const m = mod();
-      if (m < 360 || m >= 1260) return _t("Avlu karanlık. Kapı kapalı; muhafızlar meşale ışığında nöbet tutuyor.");
-      return _t("Kapının önünde muhafızlar, avluda ulaklar, tüccarlar ve arzuhal getirenler. Saray burada dünyayla buluşuyor.") + (isBetween(480, 1080) ? _t("\n\nSaray tüccarı Hacı Ömer sandıklarını açmış: kumaşlar, çiniler, kitaplar, şerbetler.") : "");
+      if (m < 360 || m >= 1260) return _t("Avlu karanlık; muhafızlar meşale başında.");
+      return _t("Kapıda muhafızlar, avluda ulaklar ve arzuhalciler.") + (isBetween(480, 1080) ? _t(" Hacı Ömer sandıklarını açmış.") : "");
     },
     choices: () => {
       const list = [idleChoice("avlu", _t("Kapıdan dışarıyı izle (30 dk)"), watch)];
       if (isBetween(480, 1080)) list.push({ text: _t("Hacı Ömer'in sandıklarına bak"), fn: () => { sc.leave(); showTab("carsi"); }, main: true });
       if (!flag("muhafiz")) list.push({ text: _t("Muhafızlarla konuş (15 dk)"), fn: guards });
-      if (ch() === 2 && !c().ipucu_avlu && c().avlu_gece && isBetween(1260, 1410)) list.push({ text: _t("Nöbetteki genç muhafız Davud'la konuş (15 dk)"), fn: nightGuard, main: true });
+      if (ch() === 2 && !c().ipucu_avlu && c().avlu_gece && isBetween(1260, 1410)) list.push({ text: _t("Davud'la konuş (15 dk)"), fn: nightGuard, main: true });
       return list;
     },
   });
@@ -674,34 +680,35 @@ SCENES.avlu = () => {
     let t;
     if (ch() === 2 && !c().ipucu_avlu) {
       c().avlu_gece = 1;
-      sc.setText(withGains(_t("Muhafızbaşı dikleşiyor. \"Emir var, şehzadem: o gece kimse bir şey görmedi.\" Genç muhafızlardan biri gözlerini kaçırıyor.\n\nGeceleri kapıda yalnızca genç Davud nöbet tutuyormuş (21:00 sonrası)."), r));
+      sc.setText(withGains(_t("Muhafızbaşı dikleşiyor: \"O gece kimse bir şey görmedi, şehzadem.\" Genç muhafız Davud gözlerini kaçırıyor. Geceleri kapıda o bekliyor."), r));
       const can = T("cesaret") >= 14 || itibar() >= 16;
       sc.setChoices([
-        { text: _t("Muhafızbaşının avucuna 10 akçe sıkıştır"), disabled: akce() < 10, reason: akce() < 10 ? _t("10 akçen yok.") : "", fn: async () => {
+        { text: _t("Rüşvet ver (10 akçe)"), disabled: akce() < 10, reason: akce() < 10 ? _t("10 akçen yok.") : "", fn: async () => {
           if (!pay(10)) return sc.menu();
-          const r2 = await sc.run({ title: _t("Muhafıza bahşiş veriyorsun"), minutes: 5, kind: "sosyal", mental: 0, physical: 0, traits: { siyasi: .1 } });
-          gateClue(r2, _t("Muhafızbaşı akçeyi tartıyor, sonra genç muhafızı başıyla işaret ediyor. Delikanlı fısıldıyor: "));
+          const r2 = await sc.run({ title: _t("Muhafıza bahşiş veriyorsun"), minutes: 5, kind: "sosyal", mental: 0, physical: 0, traits: { siyasi: .1, cesaret: -0.2 } });
+          addItibar(-1); r2.itb = -1;   // şehzade rüşvetle iş görürse adı küçülür
+          gateClue(r2, _t("Muhafızbaşı akçeyi cebine atıp Davud'a başını sallıyor: "));
         } },
-        { text: _t("⚔ Emret: \"Ben şehzadeyim, konuş!\""), disabled: !can, reason: can ? "" : _t("Cesaret 14 ya da itibar 16 gerekir (şu an cesaret ") + Math.floor(T("cesaret")) + _t(", itibar ") + Math.floor(itibar()) + ").", fn: async () => {
+        { text: _t("⚔ Emret: \"Konuş!\""), disabled: !can, reason: can ? "" : _t("Cesaret 14 ya da itibar 16 gerekir."), fn: async () => {
           const r2 = await sc.run({ title: _t("Muhafızbaşına emrediyorsun"), minutes: 5, kind: "sosyal", mental: 2, physical: 0, traits: { cesaret: .4, siyasi: .1 } });
           addCounter("muhafiz_emir");
-          gateClue(r2, _t("Muhafızbaşı bir an direniyor, sonra gözlerini indiriyor: \"Emredersiniz.\" Genç muhafıza dönüp \"Söyle!\" diyor. Delikanlı yutkunuyor: "));
+          gateClue(r2, _t("Muhafızbaşı gözlerini indiriyor: \"Söyle, Davud!\" "));
         } },
-        { text: _t("Gece yeniden gel"), fn: () => sc.after(_t("Muhafızların yanından ayrılıyorsun. Gece, muhafızbaşı uyurken kapıda kim kalıyor, onu göreceksin.")), small: true },
+        { text: _t("Gece Davud'a gel"), fn: () => sc.after(_t("Gece, muhafızbaşı uyurken gelirsin.")), small: true },
       ]);
       return;
-    } else if (ch() === 3) t = _t("Muhafızlar heyecanlı: \"Padişahımız çok yaşa! Saray yakında İstanbul'a taşınacakmış diyorlar, şehzadem.\"");
-    else t = pick([_t("Muhafızbaşı gülüyor: \"Bu kapıdan her gün yüz kişi geçer, şehzadem. Hepsinin bir derdi var.\""), _t("Muhafızlar seferden haber bekliyor. \"Zigetvar düştü mü acaba?\" diye soruyor biri; kimse bilmiyor.")]);
+    } else if (ch() === 3) t = _t("Muhafızlar heyecanlı: \"İstanbul'a taşınıyormuşuz, şehzadem!\"");
+    else t = pick([_t("Muhafızbaşı gülüyor: \"Bu kapıdan her gün yüz dert geçer, şehzadem.\""), _t("\"Zigetvar düştü mü acaba?\" diye soruyor bir muhafız. Kimse bilmiyor.")]);
     sc.after(t, r);
   }
   async function nightGuard() {
     const r = await sc.run({ title: _t("Gece nöbetçisiyle konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 2, physical: 0, traits: { sosyal: .4, cesaret: .15 } });
-    gateClue(r, _t("Genç Davud meşalenin ışığında üşüyor. Ona sıcak bir söz, kuşağından bir parça peynir… Yalnız nöbet uzun sürer. Sonunda dayanamıyor: "));
+    gateClue(r, _t("Davud meşale başında üşüyor. Bir parça peynir uzatıyorsun; dili çözülüyor: "));
   }
   function gateClue(r, lead) {
     c().ipucu_avlu = 1;
     journal(_t("Kapı muhafızından duydun: baban gece batı kapısından çıkıp Bursa yoluna sapmış."), "duyulan", ["ipucu"]);
-    sc.after(lead + _t("\"Babanız gece batı kapısından çıktı, şehzadem. Bursa yoluna saptılar. Bu kadarını gördüm, gerisini bilmem.\"\n\nİpucu: batıya, Bursa yoluna."), r);
+    sc.after(lead + _t("\"Babanız gece batı kapısından çıktı, Bursa yoluna saptı.\"\n\nİpucu: batıya, Bursa yoluna."), r);
   }
   return sc;
 };

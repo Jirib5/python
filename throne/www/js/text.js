@@ -23,7 +23,7 @@ export function formatNarr(text) {
   return paras.map(p => {
     let m;
     if ((m = p.match(/^(?:Gelişim|Gains): (.*?)(?: \((.*)\))?$/))) {
-      const chips = m[1].split(", ").map(g => { const k = g.match(/^(.*) \+([\d,]+)$/); return k ? `<span class="gain"><b>+${esc(k[2])}</b> ${esc(k[1])}</span>` : `<span class="gain">${esc(g)}</span>`; }).join("");
+      const chips = m[1].split(", ").map(g => { const k = g.match(/^(.*) ([+−])([\d.,]+)$/); return k ? `<span class="gain${k[2] === "−" ? " loss" : ""}"><b>${k[2]}${esc(k[3])}</b> ${esc(k[1])}</span>` : `<span class="gain">${esc(g)}</span>`; }).join("");
       return `<div class="gains">${chips}${m[2] ? `<span class="gain low">${esc(m[2])}</span>` : ""}</div>`;
     }
     if ((m = p.match(/^(?:Öğrendin|Learned): (.*)$/))) return _t`<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;

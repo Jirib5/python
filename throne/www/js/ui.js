@@ -26,6 +26,7 @@ import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, knownHaters, srcName, FACTS, whoName } from "./facts.js";
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
+import { PROFILE } from "./chars.js";
 
 // ============================================================ modal ve bildirim
 let modalActs = [];
@@ -259,6 +260,13 @@ const SCREENS = {
       if (!away) tags.push(availableNow(id) ? _t`<span class="tag on">Görüşmeye uygun</span>` : _t`<span class="tag off">Şu an uygun değil</span>`);
       if (!away && mood(id)) tags.push(_t`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
+      const pf = PROFILE[id];
+      if (pf) {
+        const r = S.w.rels[id] || {}, close = Math.max(r.sevgi || 0, r.guven || 0) >= 40;
+        inner += `<div class="profile"><p class="say">“${esc(pf.soz)}”</p><p>${esc(pf.mizac)}</p>`
+          + (close ? `<ul>${pf.huy.map(h => `<li>${esc(h)}</li>`).join("")}</ul><p class="small">${esc(_t("Sever: "))}${esc(pf.sever)}<br>${esc(_t("Korkar: "))}${esc(pf.korkar)}</p>`
+                   : `<p class="small muted">${esc(_t("Seni sevdikçe ya da sana güvendikçe huylarını tanırsın."))}</p>`) + `</div>`;
+      }
       inner += _t`<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
       if (CLOSE_IDS.includes(id) && isKnown(id)) inner += closeLine(id);
       if (id === "baba" && !away) inner += p(_t("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin."), "small");

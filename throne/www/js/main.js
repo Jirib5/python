@@ -201,7 +201,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
   if (t) { sound("click"); showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
-  if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) ch.fn(); return; }
+  if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
   const a = e.target.closest("[data-act]");
   if (a && !a.disabled && ACTIONS[a.dataset.act]) ACTIONS[a.dataset.act](a.dataset.arg);
 });
