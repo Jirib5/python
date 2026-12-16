@@ -1421,3 +1421,4 @@ body { font-variant-numeric: lining-nums; }
 .rw-mix span { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--beige, #d8c8a8); }
 .rw-mix span b { color: var(--cream, #f4e7cc); font-weight: 600; }
 .rw-mix .rw-tip { grid-column: 1 / -1; margin: 2px 0 0; }
+.goals .g-how { display: block; margin-top: 2px; font-size: 13px; color: var(--muted, #a89880); font-style: italic; }

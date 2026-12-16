@@ -23,21 +23,21 @@ export const CHAPTERS = {
     title: _t("Kütahya'da bir güz"),
     intro: _t("Baban sancağın başında, deden seferde. Saray her zamanki düzeninde."),
     goals: [
-      { id: "bahce", text: _t("Saray bahçesini gez"), done: () => counter("bahce_ziyaret") > 0 },
-      { id: "ders", text: _t("Hoca Sinan Efendi'yle bir ders yap"), done: () => counter("ders_toplam") > 0 },
-      { id: "talim", text: _t("Talim meydanında ok at"), done: () => S.w.best.archery > 0 },
-      { id: "sofra", text: _t("Akşam sofrasına katıl"), done: () => counter("sofra_toplam") > 0 },
-      { id: "carsi", text: _t("Saray tüccarı Hacı Ömer'den bir şey satın al (Çarşı sekmesi)"), done: () => counter("alisveris") > 0 },
+      { id: "bahce", text: _t("Saray bahçesini gez"), how: _t("Saray sekmesinde haritadan Bahçe'ye dokun."), done: () => counter("bahce_ziyaret") > 0 },
+      { id: "ders", text: _t("Hoca Sinan Efendi'yle bir ders yap"), how: _t("Sabah Saray sekmesinden Ders odasına git, bir ders seç."), done: () => counter("ders_toplam") > 0 },
+      { id: "talim", text: _t("Talim meydanında ok at"), how: _t("Saray sekmesinden Talim meydanına git, \"Ok at\" seç."), done: () => S.w.best.archery > 0 },
+      { id: "sofra", text: _t("Akşam sofrasına katıl"), how: _t("Sofra saat 19:00'da annenin dairesinde kurulur; vaktinde orada ol."), done: () => counter("sofra_toplam") > 0 },
+      { id: "carsi", text: _t("Saray tüccarı Hacı Ömer'den bir şey satın al (Çarşı sekmesi)"), how: _t("Alttaki Çarşı sekmesinden bir şey seç ve al."), done: () => counter("alisveris") > 0 },
     ],
   },
   2: {
     title: _t("Sessiz saray"),
     intro: _t("Baban gece saraydan ayrıldı. Kimse nereye gittiğini söylemiyor."),
     goals: [
-      { id: "ipucu", text: _t("Babanın nereye gittiğini çöz: ipuçlarını topla (avlu, ahır, selamlık, annen), sonra odanda birleştir"), done: () => !!c().tahmin_dogru, progress: () => clues() < 3 ? clues() + _t("/3 ipucu") : c().tahmin ? _t("Neden bu acele? Odanda düşün") : _t("Odanda birleştir") },
-      { id: "mektup", text: _t("Ağabeyin Murad'a mektup yaz"), done: () => sentTo("murad") },
-      { id: "at", text: _t("Atın Kırat'a bin"), done: () => counter("binis") > 0 },
-      { id: "kitap", text: _t("Kütüphaneden bir kitap bitir"), done: () => booksDone() > 0, progress: () => { const b = BOOKS.map(b => (S.w.books[b.id] || 0) / b.days); return Math.round(Math.min(1, Math.max(0, ...b)) * 100) + "%"; } },
+      { id: "ipucu", text: _t("Babanın nereye gittiğini çöz: ipuçlarını topla (avlu, ahır, selamlık, annen), sonra odanda birleştir"), how: _t("İnsanlarla konuş; üç ipucu toplanınca odanda birleştir."), done: () => !!c().tahmin_dogru, progress: () => clues() < 3 ? clues() + _t("/3 ipucu") : c().tahmin ? _t("Neden bu acele? Odanda düşün") : _t("Odanda birleştir") },
+      { id: "mektup", text: _t("Ağabeyin Murad'a mektup yaz"), how: _t("Odanda \"Mektup yaz\" seç, alıcı olarak Murad'ı işaretle."), done: () => sentTo("murad") },
+      { id: "at", text: _t("Atın Kırat'a bin"), how: _t("Ahır'a git, \"Kırat'a bin\" seç (gündüz)."), done: () => counter("binis") > 0 },
+      { id: "kitap", text: _t("Kütüphaneden bir kitap bitir"), how: _t("Kütüphanede bir kitap seç; her gün bir oturum oku."), done: () => booksDone() > 0, progress: () => { const b = BOOKS.map(b => (S.w.books[b.id] || 0) / b.days); return Math.round(Math.min(1, Math.max(0, ...b)) * 100) + "%"; } },
     ],
   },
   3: {
@@ -57,6 +57,9 @@ export const CHAPTERS = {
 };
 
 export const chapter = () => CHAPTERS[S.w.chapter] || CHAPTERS[1];
+// İlk beş gün öğrenme günleridir: hedefler yol gösterir. Beşinci gün haber gelir; ondan sonra oyun serbesttir.
+export const LEARN_DAYS = 5;
+export const isFree = () => !!(S && S.w.counters.taht);
 
 export function checkGoals() {
   if (!S) return;
@@ -72,7 +75,7 @@ export function checkGoals() {
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal(_t("Bölümün bütün hedeflerini tamamladın: ") + ch.title + ".", "olay", ["bolum"]);
-        if (S.w.chapter === 3) hooks.story(_t("0.9'un sonu"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Saray İstanbul'a taşınmaya hazırlanıyor.\n\nKütahya'da yaşamaya devam edebilirsin: saat akıyor, sofra kuruluyor, Kırat seni bekliyor."));
+        if (S.w.chapter === 3) hooks.story(_t("Bütün fırsatları değerlendirdin"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Taht için elinden geleni yaptın.\n\nKütahya'da yaşamaya devam edebilir ya da Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin."));
       }
     }
   }
@@ -94,7 +97,7 @@ minuteListeners.push(m => {
     changeRel("anne", "guven", 3);
     journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
     const ch3 = () => hooks.story(_t("Üçüncü bölüm: Yeni padişahın oğlu"),
-      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"") +
+      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"\n\nÖğrenme günlerin bitti. Bundan sonra yol senin: hedefler artık zorunlu değil, birer fırsat. İstediğin zaman Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin; ne kadar hazırlanırsan o gece şansın o kadar yüksek olur.") +
       (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
     const dark = { kicker: _t("Beşinci gün"), title: _t("Sultan Süleyman Han vefat etti"),

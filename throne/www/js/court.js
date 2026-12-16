@@ -66,6 +66,8 @@ export function newCourt(g, o = {}) {
   for (const id in PASHAS) {
     const d = PASHAS[id];
     C.p[id] = { alive: true, up: now >= mi(d.from, 1), sevk: d.sevk, siyaset: d.siyaset, deniz: d.deniz, sad: d.sad, dieAt: mi(d.die[0], d.die[1]), cause: d.die[2], saved: 0 };
+    // oyun başladıktan sonrası kurgu: tarihî ölüm tarihleri kayar (şehzade yolu)
+    if (g.mode === "sehzade" && C.p[id].dieAt > now + 6) C.p[id].dieAt += Math.round(rnd(-12, 36));
   }
   if (g.mode === "sehzade") {
     const T = o.traits || {}, R = o.rels || {};
@@ -547,6 +549,7 @@ export function assignGen(g, aid, id) {
 export function courtMonth(g, R) {
   const C = g.court; if (!C || g.player !== "osm") return;
   const now = monthIdx(g);
+  if (C.sehzade && !C.done.fic) { C.done.fic = 1; logEv(g, _t("Tarih senin elinde"), _t("Buraya kadar her şey gerçek tarihti. Bundan sonrası kurgu: savaşlar, barışlar, paşaların ve hükümdarların ömrü senin kararlarınla değişebilir."), "olay", ["osm"]); }
   // yeni yükselen paşalar
   for (const id in PASHAS) {
     const P = C.p[id];

@@ -1,7 +1,8 @@
 // Taht yolu: oyuncu padişah olmanın yollarını, o gecenin seçeneklerini ve
 // her etkenin bugünkü değerini görür. Şanslar court.js'teki successionOdds ile aynıdır.
 import { _t, isEN } from "./i18n.js";
-import { S } from "./state.js";
+import { S, dayIndex } from "./state.js";
+import { isFree, LEARN_DAYS } from "./story.js";
 import { esc } from "./util.js";
 import { modal } from "./ui.js";
 import { successionOdds } from "./court.js";
@@ -37,7 +38,7 @@ function optRow(name, o, what) {
 
 export function showThrone() {
   const T = S.p.traits, R = throneRels(), O = successionOdds(T, R), t = id => Math.floor(T[id] || 0);
-  const chap = S.w.chapter || 1, ready = !!cnt("bolum_bitti_3");
+  const ready = isFree();
   const yolName = { kanun: _t("\"Kanun neyse o\""), merhamet: _t("\"Merhamet ederim\""), sukut: _t("\"Susarım\"") }[R.yol];
   const fac = [
     [_t("Binicilik"), t("binicilik"), _t("Ahırda at sür, at yarışlarına katıl.")],
@@ -56,10 +57,8 @@ export function showThrone() {
     [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : "yok", _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
     [_t("Adil şehzade şöhreti"), R.adalet ? _t("var ✓") : Math.min(cnt("adalet"), ADALET_NEED) + "/" + ADALET_NEED + _t(" adil hüküm"), _t("Selamlıktaki arzuhal meclisinde hakkı gözeten kararlar ver.")],
   ];
-  const html = _t`<p>Padişah olmanın iki yolu var:</p>`
-    + _t`<div class="ty-ways"><div><b>1 · Cihan Hâkimiyeti</b><span>Ana menüden doğrudan padişah olarak başlarsın (Eylül 1566). Hikâye yok, devlet senin.</span></div>`
-    + _t`<div><b>2 · Şehzade yolu</b><span>Kütahya'da büyü. Üçüncü bölümü bitirince Bugün sekmesinde "Yıllar geçsin" kartı açılır. 1574 kışında baban ölür; tahtı İstanbul'a ilk varan alır. Murad tahta çıkarsa kardeşlerini yaşatmaz.</span></div></div>`
-    + `<p class="ty-now">${ready ? _t("✓ Hazırsın: Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta çıkabilirsin.") : _t("Şu an ") + chap + _t(". bölümdesin. Tahta çıkmak için 3. bölümü bitirmelisin. Kalan günlerde aşağıdakileri geliştir.")}</p>`
+  const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; tahtı İstanbul'a ilk varan alır. Murad tahta çıkarsa kardeşlerini yaşatmaz.</span></div></div>`
+    + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Beşinci gün büyük haber gelir; ondan sonra istediğin zaman tahta yürüyebilirsin.`}</p>`
     + _t`<h4 class="ni-g">O gece önüne çıkacak yollar</h4><div class="ty-opts">`
     + optRow(_t("⚔ At sür, Murad'dan önce İstanbul'a var"), O.at, _t("binicilik, dayanıklılık, itibar, kulak, yemin, Yörük atları"))
     + optRow(_t("Sokollu'ya, eniştene mektup yaz"), O.mektup, _t("siyaset, Sokollu'nun gönlü, itibar, kulak, adalet şöhreti"))
