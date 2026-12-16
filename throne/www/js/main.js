@@ -126,25 +126,31 @@ const ACTIONS = {
   jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
   letter: i => openLetter(+i),
   settings() {
-    const acts = [
-      { text: _t("Ses: ") + (settings.sound ? _t("Açık") : _t("Kapalı")), fn: () => { setSound(!settings.sound); ACTIONS.settings(); } },
-      { text: _t("Yazı: ") + (settings.bigText ? _t("Büyük") : _t("Normal")), fn: () => { settings.bigText = !settings.bigText; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); ACTIONS.settings(); } },
-    ];
-    if (canSpeak()) acts.push({ text: _t("Sesli anlatım: ") + (settings.voice ? _t("Otomatik") : _t("Kapalı")), fn: () => { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); ACTIONS.settings(); } });
-    acts.push({ text: isEN ? "Language: English · Dil" : "Dil: Türkçe · Language", fn: () => {
-      if (S) save();
-      settings.lang = isEN ? "tr" : "en"; saveSettings(); location.reload(); } });
-    acts.push({ text: isPremium() ? _t("Premium ✓") : _t("Premium"), fn: () => ACTIONS.premium() });
-    acts.push({ text: _t("Nişanlar"), fn: showNisan });
-    if (S) {
-      if (DEV) acts.push({ text: _t("Saat hızı (geliştirici): ×") + S.speed, fn: () => { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); ACTIONS.settings(); } });
-      acts.push({ text: _t("Günlük ihsan"), fn: () => showIhsan("sehzade", true) });
-      acts.push({ text: _t("Şimdi kaydet"), fn: () => ACTIONS.save() });
-      acts.push({ text: _t("Ana ekran"), fn: showTitle });
-      acts.push({ text: _t("Yeni oyun"), fn: () => ACTIONS.newgame() });
-    }
-    acts.push({ text: _t("Kapat"), small: true, main: true });
-    modal(_t("Ayarlar"), _t("Oyun kendini bu cihaza kaydeder."), acts);
+    // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
+    const sw = (id, label, on, sub = "") => `<button type="button" class="st-row" data-set="${id}" role="switch" aria-checked="${on}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="st-sw${on ? " on" : ""}" aria-hidden="true"></i></button>`;
+    const seg = (id, label, opts, cur) => `<div class="st-row st-segrow"><span><b>${label}</b></span><span class="st-seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-set="${id}:${v}" class="${v === cur ? "on" : ""}" aria-pressed="${v === cur}">${t}</button>`).join("")}</span></div>`;
+    const tile = (id, ic, label, sub) => `<button type="button" class="st-tile" data-set="${id}"><i aria-hidden="true">${ic}</i><b>${label}</b><small>${sub}</small></button>`;
+    const prem = isPremium();
+    let h = `<div class="st">`
+      + `<section><h4>${_t("Ses ve görünüm")}</h4>`
+      + sw("sound", _t("Ses"), !!settings.sound, _t("Müzik ve sesler"))
+      + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
+      + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
+      + `</section>`
+      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr") + `</section>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>THRONE Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("Sınırsız duraklatma, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
+      + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
+      + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
+      + `</div></section>`;
+    if (S) h += `<section><h4>${_t("Oyun")}</h4><div class="st-acts">`
+      + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
+      + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
+      + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
+      + `<button type="button" class="b s danger" data-set="new">${_t("Yeni oyun")}</button></div></section>`;
+    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · THRONE ${VERSION}</p></div>`;
+    modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
+    $("modal").classList.add("setm");
   },
   about() {
     modal("THRONE " + VERSION, _t("1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nCihan Hâkimiyeti kipinde 1566 dünyasındaki on beş devletten birini seçip orduları, donanmaları ve diplomasiyle tarihi yeniden yazabilirsin; tarihî olaylar kendi tarihlerinde gelir. Şehzade hikâyesini bitirince de tahta çıkıp aynı dünyaya geçebilirsin.\n\nOyun bu cihaza kendini kaydeder. Mekân tabloları ve portreler yağlı boya üslubundadır; harita, mini oyunlar ve sesler kodla üretilir."));
@@ -360,6 +366,21 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-slot-del]"); if (d) { sound("click"); askDelete(+d.dataset.slotDel); }
 });
 $("t-new").addEventListener("click", () => { sound("click"); showSlots(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  const [k, v] = b.dataset.set.split(":"); sound("click");
+  if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
+  if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
+  if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
+  if (k === "premium") return ACTIONS.premium();
+  if (k === "nisan") return showNisan();
+  if (k === "ihsan") return showIhsan("sehzade", true);
+  if (k === "save") { closeModal(); return ACTIONS.save(); }
+  if (k === "title") return showTitle();
+  if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
+  if (k === "new") return ACTIONS.newgame();
+});
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-realm").addEventListener("click", () => {
   sound("click");
