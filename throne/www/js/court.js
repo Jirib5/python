@@ -47,10 +47,12 @@ export const PASHA_LOOK = id => {
   if (id === "hekim") return { full: true, age: 55, skin: "#d6a684", robe: "#24325a", trim: "#c9a24a", inner: "#e8e0cc", hat: "orfi", beard: "#cfcac0", beardLen: 0.9 };
   if (id === "valide") return { full: true, age: 50, woman: true, skin: "#ecc9ad", hair: "#5a2a1a", robe: "#9a2f45", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#7a1f3a", veil: true, pearls: true };
   if (id === "elci") return { full: true, age: 38, skin: "#e8c4a8", robe: "#2a2a2a", trim: "#c9c9c9", inner: "#efe4cc", hat: "takke", cap: "#1a1a1a", beard: "#6a4a2a", beardLen: 0.3, mustache: true };
+  if (id === "ferhad") return { full: true, age: 47, skin: "#c99064", robe: "#6e2a1a", trim: "#c9a24a", inner: "#e0d0b0", hat: "kavuk", top: "#6e2a1a", mustache: true, beard: "#5a5048", beardLen: 0.35 };
+  if (id === "yahya") return { full: true, age: 26, skin: "#e0b896", robe: "#4a4a5a", trim: "#9a9a8a", inner: "#ece2cc", hat: "takke", cap: "#efe6d0", beard: "#4a2a16", beardLen: 0.15 };
   if (id === "yeniceri") return { full: true, age: 35, skin: "#c98e68", robe: "#2a4a7a", trim: "#c9a24a", inner: "#d8c8a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#2a1a10", beardLen: 0.1 };
   return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? d.look : {}) };
 };
-export const WHO_NAME = { sultan: "Padişah", murad: "Şehzade Murad", dervis: "Derviş", bostanci: "Bostancıbaşı", hekim: "Hekimbaşı", valide: "Valide Sultan", elci: "Elçi", yeniceri: "Yeniçeri ağası" };
+export const WHO_NAME = { sultan: "Padişah", murad: "Şehzade Murad", dervis: "Derviş", bostanci: "Bostancıbaşı", hekim: "Hekimbaşı", valide: "Valide Sultan", elci: "Elçi", yeniceri: "Yeniçeri ağası", ferhad: "Ferhad Ağa", yahya: "Kâtip Yahya" };
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);
 
 // ---------- kurulum
@@ -280,25 +282,28 @@ export function successionScene(traits, rels) {
   const t = id => Math.floor((traits || {})[id] || 10);
   const r = id => (rels || {})[id] || 30;
   const itb = (rels || {}).itibar ?? 10;   // şehzadelikte kazanılan itibar: koşular, ödüller
+  const yemin = (rels || {}).yemin ? 1 : 0;   // Ferhad Ağa'nın yemini: Kütahya sipahisi arkanda
+  const kulak = (rels || {}).casus ? 1 : 0;   // Manisa'nın kulağı senin adamın: haberi önce sen alırsın
+  const yol = (rels || {}).yol || "";        // hocanın son sorusuna verdiğin cevap
   const crowned = (how, alive) => ({ crowned: true, muradAlive: alive, text: how });
   const second = () => ({
     bg: "gece", t: "Murad tahtta", who: ["bostanci", "valide"],
     x: "Murad İstanbul'a senden önce vardı ve III. Murad olarak tahta oturdu. İlk emri kardeşleri içindi. Kütahya'ya bostancılar yola çıktı; yanlarında bir kement var.\n\nBir gecen var. Belki iki.",
     adv: [["valide", "(Annenden gizli bir mektup) Oğlum, kaç. Ya da… Ne yaparsan yap, yaşa."], ["bostanci", "(Seni seven eski bir muhafız) Kapıda üç atlı var. Emrinizi bekliyoruz."]],
     ch: [
-      { t: "Saray içinden suikast kur: Murad zehirlensin", chance: clamp(0.18 + t("siyasi") / 160 + t("gozlem") / 300 + r("anne") / 400, 0.1, 0.8), fx: (g, ok) => ok ? crowned("Kırk gün sonra Topkapı'dan ulak geldi: \"Sultan Murad ani bir hastalıkla vefat etti. Divan sizi bekliyor.\" Kimse sormadı. Sen de anlatmadın.", false) : { gameover: true, text: "Aşçıbaşı sorguda her şeyi anlattı. Bostancılar Kütahya'ya vardı. Şehzade, kardeşlerinin yanına gömüldü." } },
-      { t: "⚔ Kütahya'da ayaklan, İstanbul'a yürü", need: ["cesaret", 30], chance: clamp(0.15 + (t("kuvvet") + t("cesaret")) / 260 + t("binicilik") / 500, 0.1, 0.82), fx: (g, ok) => ok ? crowned("Germiyan sipahisi, Kütahya levendleri, Ferhad Ağa'nın talim ettiği yiğitler… İznik önünde Murad'ın ordusu dağıldı. Murad kaçarken yakalandı. İstanbul kapılarını sana açtı.", "esir") : { gameover: true, text: "Sakarya kıyısında yeniçerilerin karşısında ordun dağıldı. Seni zincirlere vurup İstanbul'a götürdüler." } },
+      { t: "Saray içinden suikast kur: Murad zehirlensin", chance: clamp(0.18 + t("siyasi") / 160 + t("gozlem") / 300 + r("anne") / 400 + (yol === "kanun" ? 0.04 : 0) + kulak * 0.04, 0.1, 0.8), fx: (g, ok) => ok ? crowned("Kırk gün sonra Topkapı'dan ulak geldi: \"Sultan Murad ani bir hastalıkla vefat etti. Divan sizi bekliyor.\" Kimse sormadı. Sen de anlatmadın.", false) : { gameover: true, text: "Aşçıbaşı sorguda her şeyi anlattı. Bostancılar Kütahya'ya vardı. Şehzade, kardeşlerinin yanına gömüldü." } },
+      { t: "⚔ Kütahya'da ayaklan, İstanbul'a yürü", need: ["cesaret", 30], chance: clamp(0.15 + (t("kuvvet") + t("cesaret")) / 260 + t("binicilik") / 500 + yemin * 0.08, 0.1, 0.82), fx: (g, ok) => ok ? crowned("Germiyan sipahisi, Kütahya levendleri, Ferhad Ağa'nın talim ettiği yiğitler… İznik önünde Murad'ın ordusu dağıldı. Murad kaçarken yakalandı. İstanbul kapılarını sana açtı.", "esir") : { gameover: true, text: "Sakarya kıyısında yeniçerilerin karşısında ordun dağıldı. Seni zincirlere vurup İstanbul'a götürdüler." } },
       { t: "Kaç: Safevî sarayına sığın", fx: () => ({ gameover: true, exile: true, text: "Bir gece, üç atlıyla doğuya kaçtın. Kazvin'de Şah'ın misafiri, Osmanlı tahtının sürgün şehzadesi oldun. Yıllar sonra adın bir kroniklerde geçecek: 'Kütahya'dan kaçan şehzade'." }) },
-      { t: "Teslim ol, merhamet dile", chance: clamp(0.05 + t("sosyal") / 400 + r("murad") / 500, 0.03, 0.4), fx: (g, ok) => ok ? { gameover: true, spared: true, text: "Murad seni bağışladı — belki kardeşliğinizi hatırladığı için. Ömrünün geri kalanını sarayın bir köşkünde, kitaplar arasında geçireceksin. Taht ise artık bir hayal." } : { gameover: true, text: "Merhamet beklediğin kapı açılmadı. Kanun işledi." } },
+      { t: "Teslim ol, merhamet dile", chance: clamp(0.05 + t("sosyal") / 400 + r("murad") / 500 + (yol === "merhamet" ? 0.06 : 0), 0.03, 0.4), fx: (g, ok) => ok ? { gameover: true, spared: true, text: "Murad seni bağışladı — belki kardeşliğinizi hatırladığı için. Ömrünün geri kalanını sarayın bir köşkünde, kitaplar arasında geçireceksin. Taht ise artık bir hayal." } : { gameover: true, text: "Merhamet beklediğin kapı açılmadı. Kanun işledi." } },
     ],
   });
   return {
-    bg: "gece", t: "Saltanat kavgası", who: ["valide", "sokollu", "murad"],
+    bg: "gece", t: "Saltanat kavgası", who: ["valide", "sokollu", "murad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : [])],
     x: "Aralık 1574. Gece yarısı Kütahya'ya gizli bir ulak geldi: Baban Sultan Selim vefat etti. Sokollu Paşa ölümü saklıyor; Manisa'ya, ağabeyin Murad'a ulak yolladı.\n\nMurad tahtın varisi. Ama tahtı İstanbul'a ilk varan alır. Ve Murad tahta çıkarsa kardeşlerini yaşatmaz.",
-    adv: [["valide", "(Annenden mektup) Sokollu senin eniştendir. Kalbini kazanabilirsen…"], ["sokollu", "(Ulağın sözü) Paşa kimin tarafında olduğunu söylemedi. Ama devletin başı boş kalmasın istiyor."], ["murad", "Manisa'dan İstanbul'a dört gün. Kütahya'dan beş."]],
+    adv: [["valide", "(Annenden mektup) Sokollu senin eniştendir. Kalbini kazanabilirsen…"], ["sokollu", "(Ulağın sözü) Paşa kimin tarafında olduğunu söylemedi. Ama devletin başı boş kalmasın istiyor."], ["murad", "Manisa'dan İstanbul'a dört gün. Kütahya'dan beş."], ...(yemin ? [["ferhad", "(Ferhad Ağa'dan) Yeminimi unutmadım, şehzadem. Kütahya sipahisi bir işaretinizi bekliyor; atlar eyerli."]] : []), ...(kulak ? [["yahya", "(Yahya'dan, gizlice) Murad'ın ulağı yola çıkmadan size haber verdim, şehzadem. Bir gün öndesiniz."]] : [])],
     ch: [
-      { t: "⚔ At sür! Murad'dan önce İstanbul'a var", need: ["binicilik", 15], chance: clamp(0.25 + t("binicilik") / 120 + t("dayaniklilik") / 300 + itb / 600, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Dört gün dört gece at sürdün. Üsküdar'da kayığa bindiğinde Murad daha Mudanya'daydı. Sokollu sarayın kapısında bekliyordu: \"Hoş geldiniz, padişahım.\"", true) : { text: "Kar yolları kapadı. Bilecik'te öğrendin: Murad senden bir gün önce İstanbul'a girdi.", next: second() } },
-      { t: "Sokollu'ya, eniştene mektup yaz", need: ["siyasi", 15], chance: clamp(0.2 + t("siyasi") / 110 + r("sokollu") / 250 + itb / 400, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Sokollu mektubunu okudu, uzun süre düşündü. Sonra Murad'ın ulağını bir gün yolda oyalattı ve yeniçeri ağalarına senin adını verdi. Divan seni çağırdı.", true) : { text: "Sokollu cevap vermedi. Bir hafta sonra Murad'ın cülus haberi geldi.", next: second() } },
+      { t: "⚔ At sür! Murad'dan önce İstanbul'a var", need: ["binicilik", 15], chance: clamp(0.25 + t("binicilik") / 120 + t("dayaniklilik") / 300 + itb / 600 + kulak * 0.06 + yemin * 0.04, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Dört gün dört gece at sürdün. Üsküdar'da kayığa bindiğinde Murad daha Mudanya'daydı. Sokollu sarayın kapısında bekliyordu: \"Hoş geldiniz, padişahım.\"", true) : { text: "Kar yolları kapadı. Bilecik'te öğrendin: Murad senden bir gün önce İstanbul'a girdi.", next: second() } },
+      { t: "Sokollu'ya, eniştene mektup yaz", need: ["siyasi", 15], chance: clamp(0.2 + t("siyasi") / 110 + r("sokollu") / 250 + itb / 400 + kulak * 0.03, 0.15, 0.88), fx: (g, ok) => ok ? crowned("Sokollu mektubunu okudu, uzun süre düşündü. Sonra Murad'ın ulağını bir gün yolda oyalattı ve yeniçeri ağalarına senin adını verdi. Divan seni çağırdı.", true) : { text: "Sokollu cevap vermedi. Bir hafta sonra Murad'ın cülus haberi geldi.", next: second() } },
       { t: "Yeniçeri ağalarına bahşiş vaat et", need: ["sosyal", 15], chance: clamp(0.2 + t("sosyal") / 130 + t("siyasi") / 300 + itb / 250, 0.15, 0.85), fx: (g, ok) => ok ? crowned("Yeniçeriler kazan kaldırdı: \"Kütahya'daki şehzadeyi isteriz!\" Divan kalabalığa boyun eğdi.", true) : { text: "Vaatlerin Murad'ın keselerinin yanında sönük kaldı.", next: second() } },
       { t: "Murad'a biat et", fx: () => ({ text: "Ağabeyine biat mektubu yazdın.", next: second() }) },
     ],

@@ -4,6 +4,7 @@ import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } 
 import { drawTalker, nameTag } from "./talker.js";
 import { drawFlat, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
 import { letterScript } from "./lang.js";
+import { drawDream } from "./dreamart.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -464,29 +465,8 @@ function writing(ctx, w, h, m, t, look, ex = {}) {
   if (k >= 1) bubble(ctx, ux, M.P(990, 812 - 1.15 * 520)[1], ex.fast ? "Hemen yola çıkıyorum, şehzadem!" : "Emredersiniz, şehzadem.", clamp01((t - SWITCH - 2) * 2), Math.max(13, sMin * 0.042));
 }
 
-// ============================================================ uyku: yatağa uzanma, kararma, rüyada savaş
-function soldier(ctx, x, y, s, side, t, fight, look) {
-  const dir = side, walk = Math.sin(t * 7), swing = fight ? Math.sin(t * 6 + x * 0.05) : 0.2;
-  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
-  const robe = look ? look.robe : side > 0 ? "#7a1f2b" : "#3a3f48", dark = side > 0 ? "#3a1016" : "#1e2228";
-  ctx.strokeStyle = dark; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(0, -s * 0.45); ctx.lineTo(walk * s * 0.14, 0); ctx.moveTo(0, -s * 0.45); ctx.lineTo(-walk * s * 0.14, 0); ctx.stroke();
-  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.95); ctx.lineTo(s * 0.13, -s * 0.95); ctx.lineTo(s * 0.18, -s * 0.38); ctx.lineTo(-s * 0.18, -s * 0.38); ctx.fill();
-  if (look) { ctx.fillStyle = look.trim || "#E8C27A"; ctx.fillRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.04); }
-  E(ctx, "#c99a74", 0, -s * 1.05, s * 0.09, s * 0.1);
-  if (side > 0) { // yeniçeri börkü / oyuncunun kavuğu
-    ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 1.1); ctx.lineTo(s * 0.1, -s * 1.1); ctx.quadraticCurveTo(s * 0.02, -s * 1.4, -s * 0.22, -s * 1.38); ctx.quadraticCurveTo(-s * 0.08, -s * 1.3, -s * 0.1, -s * 1.1); ctx.fill();
-    if (look && look.plume) { ctx.fillStyle = look.plume; E(ctx, look.plume, s * 0.02, -s * 1.3, s * 0.025, s * 0.1); }
-  } else { ctx.fillStyle = "#9aa4b0"; ctx.beginPath(); ctx.arc(0, -s * 1.12, s * 0.11, Math.PI, 0); ctx.fill(); ctx.fillRect(-s * 0.16, -s * 1.13, s * 0.32, s * 0.025); }
-  const a = -0.4 - swing * 1.1, hx = s * 0.12 + Math.cos(a) * s * 0.3, hy = -s * 0.85 + Math.sin(a) * s * 0.3;
-  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.08; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.88); ctx.lineTo(hx, hy); ctx.stroke();
-  ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = s * 0.035; ctx.beginPath(); ctx.moveTo(hx, hy);
-  if (side > 0) ctx.quadraticCurveTo(hx + Math.cos(a - 0.6) * s * 0.35, hy + Math.sin(a - 0.6) * s * 0.35, hx + Math.cos(a - 0.2) * s * 0.6, hy + Math.sin(a - 0.2) * s * 0.6);
-  else ctx.lineTo(hx + Math.cos(a - 0.3) * s * 0.6, hy + Math.sin(a - 0.3) * s * 0.6);
-  ctx.stroke();
-  ctx.restore();
-}
-export function drawSleep(ctx, w, h, m, e, look) {
+// ============================================================ uyku: yatağa uzanma, kararma, sonra rüya (dreamart.js)
+export function drawSleep(ctx, w, h, m, e, look, dream, ex) {
   const sMin = Math.min(w, h), robe = (look && look.robe) || "#2f6b55";
   if (e < 4.2) {
     const M = drawFlat(ctx, w, h, m, "yatak", { t: e, zoom: 1 + e * 0.01 });
@@ -521,45 +501,10 @@ export function drawSleep(ctx, w, h, m, e, look) {
     ctx.fillText("z", w * 0.55 + k * sMin * 0.15, h * 0.62 - k * sMin * 0.25);
   }
   if (e < 5.2) return;
-  // rüya: savaş meydanı
-  const a = ease((e - 5.2) / 1.6), d = e - 5.2;
+  // rüya (ya da rüyasız, deliksiz bir uyku)
+  const a = ease((e - 5.2) / 1.6);
   ctx.save(); ctx.globalAlpha = a;
-  drawFlat(ctx, w, h, m, "ruya", { t: d, zoom: 1.05 + d * 0.008, fx: 0.5 + Math.sin(d * 0.2) * 0.2 });
-  const ground = h * 0.86, u = sMin * 0.22;
-  // top dumanları
-  for (let i = 0; i < 6; i++) {
-    const k = (d * 0.15 + rnd(i)) % 1, x = w * rnd(i + 20);
-    E(ctx, `rgba(210,200,190,${0.3 * Math.sin(k * Math.PI)})`, x + k * u, h * 0.62 - k * u * 0.8, u * (0.3 + k), u * (0.18 + k * 0.5));
-  }
-  // iki saf birbirine yürür, ortada çarpışır
-  const meet = ease(d / 3);
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) {
-    const sz = u * (0.55 + r * 0.25), y = ground - (1 - r) * u * 0.25;
-    const lx = lerp(-u * 0.6, w * 0.46, meet) - i * u * 0.42 - r * u * 0.2, rx = lerp(w + u * 0.6, w * 0.54, meet) + i * u * 0.42 + r * u * 0.2;
-    soldier(ctx, lx, y, sz, 1, d + i * 0.7 + r, meet > 0.9);
-    soldier(ctx, rx, y, sz, -1, d + i * 0.9 + r * 2, meet > 0.9);
-  }
-  if (meet > 0.9) for (let i = 0; i < 10; i++) { // kılıç kıvılcımları
-    const k = (d * 2.2 + rnd(i + 40)) % 1;
-    ctx.fillStyle = `rgba(255,${200 + 50 * rnd(i)},120,${1 - k})`;
-    ctx.beginPath(); ctx.arc(w * 0.5 + (rnd(i) - 0.5) * u * 1.2 + k * u * (rnd(i + 3) - 0.5), ground - u * 0.7 - k * u * 0.5 + (rnd(i + 8) - 0.5) * u * 0.4, 1.5 + 2 * (1 - k), 0, TAU); ctx.fill();
-  }
-  // atlı sipahiler arkadan dörtnala
-  gallopHorse(ctx, wrap(d * w * 0.2 - w * 0.2, -w * 0.3, w * 1.3), ground - u * 0.55, u * 0.6, d, { k: 0.75, dir: 1, coat: "#3a2a20", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
-  // sen: önde, kılıcını kaldırmış
-  soldier(ctx, w * 0.36 + Math.sin(d * 0.8) * u * 0.1, h * 1.02, u * 1.35, 1, d, true, look || { robe, trim: "#E8C27A" });
-  // ön planda dalgalanan sancak
-  const fx = w * 0.08, fy = h * 0.2;
-  ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = u * 0.03; ctx.beginPath(); ctx.moveTo(fx, h); ctx.lineTo(fx, fy); ctx.stroke();
-  ctx.fillStyle = "#b0222e"; ctx.beginPath(); ctx.moveTo(fx, fy);
-  for (let i = 0; i <= 10; i++) ctx.lineTo(fx + i * u * 0.09, fy + Math.sin(d * 4 - i * 0.6) * u * 0.05);
-  for (let i = 10; i >= 0; i--) ctx.lineTo(fx + i * u * 0.09, fy + u * 0.55 + Math.sin(d * 4 - i * 0.6) * u * 0.05);
-  ctx.fill();
-  ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.arc(fx + u * 0.42, fy + u * 0.28 + Math.sin(d * 4 - 4.6) * u * 0.05, u * 0.12, 0.6, TAU - 0.6); ctx.arc(fx + u * 0.46, fy + u * 0.28 + Math.sin(d * 4 - 5.1) * u * 0.05, u * 0.1, TAU - 0.7, 0.7, true); ctx.fill();
-  // rüya buğusu
-  const g = ctx.createRadialGradient(w / 2, h / 2, sMin * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
-  g.addColorStop(0, "rgba(60,10,20,0)"); g.addColorStop(1, "rgba(20,2,8,.85)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  drawDream(ctx, w, h, dream, e - 5.2, look, ex);
   ctx.restore();
 }
 

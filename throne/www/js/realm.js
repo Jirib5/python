@@ -209,12 +209,13 @@ export function finance(g) {
   const enf = 1 + Math.max(0, g.y - 1566) * 0.022;
   const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1);
   const faiz = (C.debt || 0) * 0.015;
-  return { rows, bld, bonus: C.bonus || 0, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, total: taxes + bld + (C.bonus || 0) };
+  const trade = tradeIncome(g, g.player);
+  return { rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, total: taxes + bld + (C.bonus || 0) + trade };
 }
 const playerCourt = (g, c) => g.court && c === g.player && g.court.tax;
 export function income(g, c) {
   const k = g.c[c];
-  let inc = playerCourt(g, c) ? finance(g).total : incomeBase(g, c) * (1 - Math.min(0.5, k.unrest));
+  let inc = playerCourt(g, c) ? finance(g).total : incomeBase(g, c) * (1 - Math.min(0.5, k.unrest)) + tradeIncome(g, c);
   for (const t of g.tributes) if (!t.once) { if (t.to === c) inc += t.amt / 12; if (t.from === c) inc -= t.amt / 12; }
   return inc;
 }
@@ -263,6 +264,7 @@ export function declare(g, a, b, silent = false) {
   g.c[a].wars.push(b); g.c[b].wars.push(a);
   g.c[a].warStart[b] = g.c[b].warStart[a] = monthIdx(g);
   g.c[a].rel[b] = Math.min(g.c[a].rel[b], -60); g.c[b].rel[a] = Math.min(g.c[b].rel[a], -70);
+  if (g.trade) g.trade = g.trade.filter(t => !((t.a === a && t.b === b) || (t.a === b && t.b === a)));
   if (!silent) logEv(g, "Savaş: " + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + ", " + COUNTRIES[b].name + "'na savaş ilan etti.", "savas", [a, b]);
   return true;
 }
@@ -370,7 +372,26 @@ export function diplo(g, kind, a, b) {
     const enemies = A.wars.filter(x => B.wars.includes(x)).length;
     const ok = B.rel[a] > 35 || (enemies && B.rel[a] > 0) || (B.rel[a] > 15 && power(g, a) > power(g, b) * 1.5);
     if (!ok) return { ok: false, text: NB + " ittifak teklifini nazikçe geri çevirdi. (İlişkiyi geliştir.)" };
-    ally(g, a, b); return { ok: true, text: NB + " ile ittifak kuruldu." };
+    ally(g, a, b); if (a === g.player) g.stats.ally = (g.stats.ally || 0) + 1;
+    return { ok: true, text: NB + " ile ittifak kuruldu." };
+  }
+  if (kind === "trade") {
+    if (atWar(g, a, b)) return { ok: false, text: "Savaştığın devletle ticaret olmaz." };
+    if (tradeWith(g, a, b)) return { ok: false, text: NB + " ile zaten bir ticaret antlaşman var." };
+    if ((B.rel[a] || 0) < 20) return { ok: false, text: NB + " tüccarlarına kapılarını açmaya yanaşmıyor. (İlişki en az 20 olmalı; önce elçi gönder.)" };
+    const amt = Math.max(0.4, Math.round((incomeBase(g, a) + incomeBase(g, b)) * 0.015 * 10) / 10);
+    (g.trade = g.trade || []).push({ a, b, amt, until: monthIdx(g) + 120 });
+    B.rel[a] = Math.min(100, B.rel[a] + 6); A.rel[b] = Math.min(100, A.rel[b] + 6);
+    if (a === g.player) g.stats.trade = (g.stats.trade || 0) + 1;
+    logEv(g, "Ticaret: " + COUNTRIES[a].short + " – " + NB, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + " on yıllık bir ticaret antlaşması imzaladı.", "olay", [a, b]);
+    return { ok: true, text: NB + " ile on yıllık ticaret antlaşması imzalandı: iki taraf da ayda " + amt + " bin altın kazanır." };
+  }
+  if (kind === "spy") {
+    if (A.gold < 10) return { ok: false, text: "Hazine yetmiyor (10 bin altın)." };
+    A.gold -= 10;
+    if (Math.random() < 0.25) { B.rel[a] = (B.rel[a] || 0) - 12; return { ok: false, text: "Casusun " + NB + " sarayında yakalandı. İlişkiler soğudu." }; }
+    (g.spy = g.spy || {})[b] = monthIdx(g) + 12;
+    return { ok: true, text: "Casusun " + NB + " sarayına sızdı. Bir yıl boyunca gizli işlerini öğreneceksin (devletin paneline bak)." };
   }
   if (kind === "gift") {
     if (A.gold < 25) return { ok: false, text: "Hazine yetmiyor." };
@@ -387,6 +408,33 @@ export function diplo(g, kind, a, b) {
   }
   return { ok: false, text: "" };
 }
+// ---------- ticaret ve istihbarat
+export const tradeWith = (g, a, b) => (g.trade || []).find(t => (t.a === a && t.b === b) || (t.a === b && t.b === a));
+export function tradeIncome(g, c) {
+  let s = 0; const now = monthIdx(g);
+  for (const t of g.trade || []) if ((t.a === c || t.b === c) && t.until > now && g.c[t.a === c ? t.b : t.a].alive) s += t.amt;
+  return s;
+}
+export const spied = (g, c) => ((g.spy || {})[c] || 0) > monthIdx(g);
+export function neighbors(g, c) {
+  const nb = new Set();
+  for (const p of PIDS) if (g.owner[p] === c) for (const q of GEO.adj[p] || []) if (g.owner[q] !== c) nb.add(g.owner[q]);
+  return nb;
+}
+// Bir devletin sana karşı niyeti. Casus yoksa yalnızca elçinin gördüğü kadarı bilinir.
+export function intentOf(g, c, to = g.player) {
+  const A = g.c[c]; if (!A || !A.alive) return { k: "none", t: "" };
+  if (atWar(g, c, to)) return { k: "war", t: "Seninle savaşta" };
+  if (allied(g, c, to)) return { k: "ally", t: "Müttefikin: çağırınca yardıma gelir" };
+  const rel = A.rel[to] || 0, ratio = power(g, c) / Math.max(1, power(g, to));
+  const nb = neighbors(g, c).has(to), truce = (A.truce[to] || 0) > monthIdx(g);
+  if (nb && rel < -15 && ratio > 1.9 && !truce) return { k: "threat", t: A.wars.length ? "Sana diş biliyor; şimdilik başka bir savaşla meşgul" : "Sana saldırmaya hazırlanıyor olabilir!" };
+  if (rel < -15) return { k: "hostile", t: ratio < 0.8 ? "Seni sevmiyor ama gücünden çekiniyor" : "Seni sevmiyor" };
+  if (rel > 40) return { k: "friendly", t: "Dostça: ittifaka ve ticarete açık" };
+  if (rel >= 20) return { k: "warm", t: "Sıcak: ticarete açık" };
+  return { k: "wary", t: "Temkinli" };
+}
+
 // Savaş skoru: c'nin d'ye karşı durumu (alınan il − kaybedilen il + savaş başarıları)
 export function warScore(g, c, d) {
   const w = (g.c[c].ws || {})[d] || 0;

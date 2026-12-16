@@ -1,0 +1,176 @@
+// Düzenli oynayanı ödüllendiren şeyler: günlük ihsan (gerçek takvim), nişanlar ve unvan.
+// İlke: ihsan herkese bedavadır. Reklam ya da premium yalnızca akçesini iki katına çıkarır.
+// Nişanlar ve ihsan zinciri cihaza kaydedilir; yeni oyuna başlasan da kaybolmaz.
+import { BOOKS } from "./config.js";
+import { S, dayIndex, hooks } from "./state.js";
+import { minuteListeners } from "./sim.js";
+import { addItibar } from "./horse.js";
+import { isPremium, rewardedAd, adsLeftToday } from "./premium.js";
+import { modal } from "./ui.js";
+import { G, incomeBase } from "./realm.js";
+import { esc } from "./util.js";
+
+const rd = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+const dstr = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dnum = s => Math.round(new Date(s + "T12:00:00").getTime() / 864e5);
+
+// ============================================================ günlük ihsan
+const IK = "throne-ihsan";
+export const ihsanInfo = () => { const o = rd(IK); return { streak: o.streak || 0, best: o.best || 0, total: o.total || 0, last: o.last || "", hilat: !!o.hilat }; };
+export const ihsanDue = () => rd(IK).last !== dstr();
+// Bir gün ara vermek zinciri koparmaz; iki gün üst üste gelmezsen zincir baştan başlar.
+function nextStreak() {
+  const o = rd(IK); if (!o.last) return 1;
+  const gap = dnum(dstr()) - dnum(o.last);
+  return gap <= 0 ? (o.streak || 1) : gap <= 2 ? (o.streak || 0) + 1 : 1;
+}
+const cycleDay = s => ((s - 1) % 7) + 1;
+const AKCE = [10, 15, 20, 25, 30, 35, 50];
+const GOLDF = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.5];
+const EXTRA = { 3: ["serbet", "Gül şerbeti"], 5: ["yulaf", "Bir çuval yulaf"] };
+
+function rewardFor(streak, mode) {
+  const d = cycleDay(streak);
+  if (mode === "cihan") return { d, gold: Math.max(2, Math.round(incomeBase(G, G.player) * GOLDF[d - 1])), pres: d === 7 ? 2 : 0 };
+  const first7 = d === 7 && !rd(IK).hilat;
+  return { d, akce: AKCE[d - 1], item: EXTRA[d] || (d === 7 && !first7 ? ["macun", "Mesir macunu"] : null), hilat: first7, itibar: d === 7 && streak >= 14 ? 1 : 0 };
+}
+const dayLabel = (d, mode) => mode === "cihan"
+  ? (d === 7 ? "Hazine + şan" : "Hazine")
+  : AKCE[d - 1] + " akçe" + (EXTRA[d] ? " + " + EXTRA[d][1].toLocaleLowerCase("tr") : d === 7 ? (rd(IK).hilat ? " + mesir macunu" : " + hil'at") : "");
+
+function apply(rw, mult, mode) {
+  const parts = [];
+  if (mode === "cihan") {
+    const k = G.c[G.player]; k.gold += rw.gold * mult; parts.push("+" + rw.gold * mult + " bin altın");
+    if (rw.pres) { k.pres += rw.pres; parts.push("şan +" + rw.pres); }
+    return parts.join(", ");
+  }
+  S.w.akce += rw.akce * mult; parts.push("+" + rw.akce * mult + " akçe");
+  if (rw.item) { S.w.inv[rw.item[0]] = (S.w.inv[rw.item[0]] || 0) + 1; parts.push(rw.item[1].toLocaleLowerCase("tr")); }
+  if (rw.hilat) parts.push("Sadakat hil'ati (Çarşı → Kıyafet'ten giyebilirsin)");
+  if (rw.itibar) { addItibar(rw.itibar); parts.push("itibar +1"); }
+  return parts.join(", ");
+}
+function claim(mult, mode) {
+  const s = nextStreak(), rw = rewardFor(s, mode), o = rd(IK);
+  const got = apply(rw, mult, mode);
+  wr(IK, { last: dstr(), streak: s, best: Math.max(o.best || 0, s), total: (o.total || 0) + 1, hilat: !!(o.hilat || rw.hilat) });
+  hooks.sound("coin");
+  hooks.toast("Günlük ihsan: " + got + (mult > 1 ? " (iki katı)" : ""));
+  checkNisan();
+  hooks.render();
+}
+
+// Günün ihsanını göster. mode: "sehzade" | "cihan". force: alınmış olsa da durumu göster.
+export function showIhsan(mode, force = false) {
+  if (mode === "cihan" && !G) return;
+  if (mode === "sehzade" && !S) return;
+  const due = ihsanDue();
+  if (!due && !force) return;
+  const s = due ? nextStreak() : ihsanInfo().streak, cd = cycleDay(Math.max(1, s)), info = ihsanInfo();
+  const days = [1, 2, 3, 4, 5, 6, 7].map(d => `<div class="ih-d${d < cd || (!due && d === cd) ? " got" : ""}${due && d === cd ? " now" : ""}${d === 7 ? " big" : ""}"><small>${d}. gün</small><b>${esc(dayLabel(d, mode))}</b></div>`).join("");
+  const body = `<p>${due ? "Saraya her gün uğrayana küçük bir ihsan verilir. Bugün zincirinin <b>" + s + ". günü</b>." : "Bugünkü ihsanını aldın. Yarın yine gel."}</p>`
+    + `<div class="ih-week">${days}</div>`
+    + `<p class="small">Zincir: ${due ? s - 1 : info.streak} gün · En uzun zincir: ${info.best} gün · Toplam: ${info.total} ihsan. Bir gün ara vermek zinciri koparmaz; iki gün üst üste gelmezsen baştan başlar.</p>`
+    + (mode === "cihan" ? "" : `<p class="small">Yedinci gün ilk kez dolduğunda çarşıda satılmayan mor <b>Sadakat hil'ati</b> senin olur.</p>`);
+  if (!due) return modal("Günlük ihsan", body, [{ text: "Tamam", main: true }], "", true);
+  const acts = [];
+  if (isPremium()) acts.push({ text: "İhsanı al · Premium: iki katı", main: true, fn: () => claim(2, mode) });
+  else {
+    acts.push({ text: "İhsanı al", main: true, fn: () => claim(1, mode) });
+    if (adsLeftToday() > 0) acts.push({ text: "▶ Kısa reklam izle, iki katını al", fn: () => rewardedAd("ihsan").then(ok => ok ? claim(2, mode) : showIhsan(mode)) });
+  }
+  acts.push({ text: "Sonra", small: true });
+  modal("Günlük ihsan", body, acts, "", true);
+}
+
+// ============================================================ nişanlar
+const NK = "throne-nisan";
+const c = () => (S && S.w.counters) || {};
+const arcSt = id => (S && S.w.arcs && S.w.arcs[id] && S.w.arcs[id].st) || 0;
+const booksDone = () => BOOKS.filter(b => (S.w.books[b.id] || 0) >= b.days).length;
+const gifts = () => Object.keys(c()).filter(k => k.startsWith("hediye_")).reduce((t, k) => t + c()[k], 0);
+const racesWon = () => Object.keys((S.w.race && S.w.race.won) || {}).length;
+const streakN = k => (S.w.streak && S.w.streak[k] && S.w.streak[k].n) || 0;
+const me = () => G && G.c[G.player];
+
+// g: "s" şehzade, "c" cihan, "b" bağlılık. secret: kazanılana kadar adı gizli.
+export const NISAN = [
+  { id: "ilk_gun", g: "s", name: "İlk sabah", desc: "Saraydaki ilk gününü bitir.", test: () => S && dayIndex() >= 1 },
+  { id: "kitap1", g: "s", name: "İlk kitap", desc: "Kütüphanede bir kitabı baştan sona oku.", test: () => S && booksDone() >= 1 },
+  { id: "kitap3", g: "s", name: "Kitap kurdu", desc: "Üç kitap bitir.", test: () => S && booksDone() >= 3 },
+  { id: "gizli_kitap", g: "s", secret: true, name: "Gizli kitap", desc: "Hocanın sakladığı kitabı bul ve sonuna kadar oku.", test: () => S && (S.w.books.siyasetname || 0) >= 10 },
+  { id: "sir", g: "s", name: "Sır perdesi", desc: "Babanın nereye gittiğini ipuçlarından kendin çıkar.", test: () => !!c().tahmin_dogru },
+  { id: "kulak", g: "s", name: "Duvarların kulağı", desc: "Saraydaki casusu yakala.", test: () => arcSt("casus") >= 4 && !c().casus_kacti },
+  { id: "yemin", g: "s", name: "Kan kardeşliği", desc: "Ferhad Ağa'nın yeminini kazan.", test: () => !!c().ferhad_yemin },
+  { id: "ali", g: "s", secret: true, name: "Bahçenin dostu", desc: "Çırak Ali'nin derdine çare ol.", test: () => arcSt("ali") >= 2 && S.w.arcs.ali.yol !== "yok" },
+  { id: "kemankes", g: "s", name: "Kemankeş", desc: "Talimde 40 puan ya da üstü ok at.", test: () => S && (S.w.best.archery || 0) >= 40 },
+  { id: "kilic", g: "s", name: "Kılıç ehli", desc: "Zırhlı sipahiyi beş kez yen.", test: () => (c().kilic_zafer || 0) >= 5 },
+  { id: "yaris1", g: "s", name: "İlk zafer", desc: "Bir at koşusu kazan.", test: () => S && racesWon() >= 1 },
+  { id: "yaris3", g: "s", name: "Altın nal", desc: "Üç koşunun üçünü de kazan.", test: () => S && racesWon() >= 3 },
+  { id: "ders7", g: "s", name: "Devamlı talebe", desc: "Yedi gün aralıksız derse git.", test: () => S && streakN("ders") >= 7 },
+  { id: "talim7", g: "s", name: "Demir bilek", desc: "Yedi gün aralıksız talim yap.", test: () => S && streakN("talim") >= 7 },
+  { id: "soz5", g: "s", name: "Sözünün eri", desc: "Sofrada annene verdiğin beş sözü tut.", test: () => (c().soz_tuttu || 0) >= 5 },
+  { id: "ruya5", g: "s", name: "Rüya defteri", desc: "Beş farklı rüya gör.", test: () => S && Object.keys((S.w.dreams && S.w.dreams.seen) || {}).length >= 5 },
+  { id: "hediye5", g: "s", name: "Gönül alan", desc: "Beş hediye ver.", test: () => S && gifts() >= 5 },
+  { id: "itibar30", g: "s", name: "Adı dilden dile", desc: "İtibarını 30'a çıkar.", test: () => S && (S.w.itibar || 0) >= 30 },
+  { id: "akce500", g: "s", name: "Dolu kese", desc: "Kesende 500 akçe biriktir.", test: () => S && S.w.akce >= 500 },
+  { id: "bolum3", g: "s", name: "Yeni devir", desc: "Üçüncü bölüme ulaş.", test: () => S && S.w.chapter >= 3 },
+  { id: "tahta", g: "s", name: "Tahtın vârisi", desc: "Şehzadeliği bitir, tahta çıkmaya hazır ol.", test: () => !!c().bolum_bitti_3 },
+  { id: "c_fetih", g: "c", name: "Fatih", desc: "Cihan kipinde bir şehir fethet.", test: () => G && G.stats && G.stats.taken >= 1 },
+  { id: "c_fetih10", g: "c", name: "Cihangir", desc: "Cihan kipinde on şehir fethet.", test: () => G && G.stats && G.stats.taken >= 10 },
+  { id: "c_ahd", g: "c", name: "Ahdname", desc: "Cihan kipinde bir ittifak ya da ticaret antlaşması yap.", test: () => G && G.stats && ((G.stats.ally || 0) + (G.stats.trade || 0)) >= 1 },
+  { id: "c_on_yil", g: "c", name: "On yıllık saltanat", desc: "Cihan kipinde on yıl hüküm sür.", test: () => G && G.turn >= 120 },
+  { id: "c_nizam", g: "c", name: "Nizam-ı âlem", desc: "Devlet nizamını 75'in üstüne çıkar.", test: () => G && G.court && G.court.nizam >= 75 },
+  { id: "c_hazine", g: "c", secret: true, name: "Borçsuz hazine", desc: "Hiç borcun yokken hazineyi 1.000 bin altının üstüne çıkar.", test: () => G && me() && me().gold >= 1000 && !(G.court && G.court.debt > 0) },
+  { id: "ihsan7", g: "b", name: "Sadakat", desc: "Yedi gün üst üste günlük ihsanını al.", test: () => ihsanInfo().best >= 7 },
+  { id: "ihsan30", g: "b", secret: true, name: "Kadim dost", desc: "Otuz gün günlük ihsan al.", test: () => ihsanInfo().total >= 30 },
+];
+const GROUPS = { s: "Şehzade", c: "Cihan", b: "Bağlılık" };
+export const nisanGot = () => rd(NK);
+export const nisanCount = () => NISAN.filter(n => nisanGot()[n.id]).length;
+
+const UNVAN = [[0, "Acemi"], [3, "Meraklı şehzade"], [6, "Gözü açık şehzade"], [10, "Sarayın umudu"], [15, "Devlet adamı adayı"], [20, "Cihan şehzadesi"], [25, "Âl-i Osman'ın gözbebeği"]];
+export function unvan(n = nisanCount()) { let t = UNVAN[0][1]; for (const [k, v] of UNVAN) if (n >= k) t = v; return t; }
+export function nextUnvan(n = nisanCount()) { const x = UNVAN.find(([k]) => k > n); return x ? { need: x[0] - n, name: x[1] } : null; }
+
+export function checkNisan() {
+  const got = nisanGot(); let changed = false;
+  for (const n of NISAN) {
+    if (got[n.id]) continue;
+    let ok = false; try { ok = !!n.test(); } catch (e) { ok = false; }
+    if (!ok) continue;
+    const before = unvan(Object.keys(got).length);
+    got[n.id] = dstr(); changed = true;
+    hooks.sound("chime");
+    hooks.toast("Nişan kazandın: " + n.name);
+    const after = unvan(Object.keys(got).length);
+    if (after !== before) hooks.toast("Yeni unvan: " + after);
+  }
+  if (changed) { wr(NK, got); hooks.render(); }
+}
+// her yarım oyun saatinde bir bak
+minuteListeners.push(m => { if (m % 30 === 0) checkNisan(); });
+
+export function showNisan() {
+  const got = nisanGot(), n = nisanCount(), nx = nextUnvan(n);
+  let html = `<p>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? " · " + nx.need + " nişan sonra: " + esc(nx.name) : ""}</p>`
+    + `<p class="small">Nişanlar bu cihaza kaydedilir; yeni oyuna başlasan da seninle kalır.</p>`;
+  for (const g of Object.keys(GROUPS)) {
+    html += `<h4 class="ni-g">${GROUPS[g]}</h4><div class="ni-grid">`;
+    html += NISAN.filter(x => x.g === g).map(x => {
+      const ok = !!got[x.id], hide = x.secret && !ok;
+      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? "Gizli nişan" : x.name)}</b><small>${esc(hide ? "Oynadıkça ortaya çıkar." : x.desc)}${ok ? " · " + esc(got[x.id]) : ""}</small></div></div>`;
+    }).join("") + `</div>`;
+  }
+  modal("Nişanlar", html, [{ text: "Kapat", main: true }], "", true);
+  document.getElementById("modal").classList.add("wide");
+}
+
+// Bugün sekmesi için kısa özet
+export function ihsanLine() {
+  const i = ihsanInfo();
+  return ihsanDue() ? "Bugünün ihsanı seni bekliyor (zincirin " + nextStreak() + ". günü)." : "Bugünkü ihsanını aldın. Zincir: " + i.streak + " gün.";
+}

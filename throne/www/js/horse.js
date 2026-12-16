@@ -136,7 +136,7 @@ export function raceBlock(r) {
 // Koşu sonucu: ödül, itibar, günlük
 export function raceReward(r, place, fx) {
   const st = raceState();
-  st.last = dayIndex(); st.ran[r.id] = (st.ran[r.id] || 0) + 1; st.bestPlace = Math.min(st.bestPlace || 9, place);
+  st.last = dayIndex(); st.lastPlace = place; st.ran[r.id] = (st.ran[r.id] || 0) + 1; st.bestPlace = Math.min(st.bestPlace || 9, place);
   const i = place - 1;
   let money = r.prize[i] || 0, rep = Math.round((r.itibar[i] || 0) * fx.itibar) + (place <= 3 ? fx.show : 0);
   if (place === 1) { const first = !st.won[r.id]; st.won[r.id] = (st.won[r.id] || 0) + 1; if (first) rep += 3; }

@@ -1,4 +1,4 @@
-# THRONE 0.12
+# THRONE 0.13
 
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
@@ -20,6 +20,20 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.13.0 güncellemesi: derinlik, rüyalar, sadakat
+
+- **Konuşmalar** (`js/talks.js`): annen, hocan ve Ferhad Ağa her sohbette başka bir şey söyler. Oyunun nasıl oynandığını alttan alta, kendi ağızlarıyla ima ederler: yorgunluk, devamlılık, hediyeler, ipuçları, itibar, kitaplar.
+- **Akşam sofrası baştan yazıldı:** sorular bölüme göre değişir. Annene gününü sor ya da kendi gününü anlat (yaptıkların konuşulur), sofrayı gözle, sözler ver (ertesi akşam tutup tutmadığın sorulur), annenin hikâyelerini dinle, ikilemlere cevap ver. Haber geldikten sonra artık babanın nereye gittiği sorulmaz.
+- **İkinci bölüm daha zor:** ipuçları bedava değil. Annenin güvenini kazan, atınla bağ kur, seyise ya da muhafızlara bahşiş ver, gece nöbetçisiyle konuş, kâtibin kaybolan defterini bul. Üç ipucunu toplayınca odanda birleştirip doğru yeri ve sebebi kendin bulmalısın.
+- **Karakter hikâyeleri** (`js/arcs.js`): Ferhad Ağa'nın kardeşi Hüsrev, Hocanın zor soruları ve Ezher'den getirdiği gizli kitap, saraydaki casus, çırak Ali'nin borcu. Günlere yayılır, iki günde bitmez. Ferhad'ın yemini, casusu kendi adamın yapman ve hocanın son sorusuna cevabın tahta çıkışta işe yarar.
+- **Devamlılık:** art arda günlerde derse ve talime gidersen kazancın artar; hoca ve Ferhad bunu fark eder.
+- **Rüyalar** (`js/dream.js`, `js/dreamart.js`): dokuz rüya (yenilenmiş savaş rüyası, gece atlısı, koca çınar, Manisa, kadırgalar, uçan harfler, kâbus, altın tarla, otağdaki ihtiyar). Bazı geceler rüya görülmez. Sabah annene ya da hocana anlatınca rüyanı yorumlarlar.
+- **Günlük ihsan, nişanlar, unvan** (`js/rewards.js`): gerçek takvime göre 7 günlük ihsan zinciri, 7. gün çarşıda satılmayan Sadakat hil'ati, 29 nişan (bazıları gizli), nişan sayısına göre unvan.
+- **Premium ve reklam iskeleti** (`js/premium.js`): ücretsizde her oyun günü 3 duraklatma ve dokununca iki kat hızlanma; premium'da sınırsız. Reklamlar yalnızca isteğe bağlı. Ayrıntılar `PREMIUM.md` dosyasında.
+- **Cihan:** her ayın sonunda Defterdar'ın arzı (hazine, nizam, ordu, fetih ve kayıplar, halkın memnuniyeti, ilişkiler, hoşnutsuz paşalar ve bir tedbir önerisi). Yeni **Dış ilişkiler** ekranı: müttefikler, savaştakiler, komşular; ticaret antlaşması, casus gönderme ve devletlerin sana karşı niyeti.
+- **Düzeltmeler:** kitap hedefindeki "NaN%" yazısı, 3. bölümde Aile sekmesinde babanın yeri ve unvanı (Sultan Selim).
+- Saat hızı ayarı artık yalnızca geliştirici kipinde: adresin sonuna `?dev` ekleyin.
 
 ## 0.12.0 güncellemesi: çöküşü durdur
 Oyunun ana amacı: bir devlet çöküşe girerken onu kurtarabilir misin? Şimdilik Osmanlı (1566) oynanır; öteki devletler kendi çöküş dönemleriyle sırada.
@@ -118,6 +132,12 @@ www/
     courtui.js      Cihan: Divan sahnesi
     devlet.js       Cihan: vergiler, yapılar, teknolojiler
     story.js        bölümler, hedefler, büyük olaylar
+    talks.js        annenin, hocanın ve Ferhad Ağa'nın sohbetleri
+    arcs.js         karakter hikâyeleri (Ferhad, Hoca, casus, Ali)
+    dream.js        rüyalar ve tabirleri
+    dreamart.js     rüya resimleri
+    rewards.js      günlük ihsan, nişanlar, unvan
+    premium.js      premium ve reklam iskeleti
     letters.js      mektuplaşma
     audio.js        sesler ve ayarlar
     shop.js         akçe, ürünler, heybe, hediyeler, harçlık
