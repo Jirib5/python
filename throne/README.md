@@ -21,6 +21,21 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.15.0 güncellemesi: takvim, şifahane, hayal perdesi, satranç ve mangala
+
+- **Hicrî takvim** (`calendar.js`): oyunun ilk günü 29 Safer 974. Bugün sekmesinde Takvim kartı Hicrî tarihi, bugünün mübarek gününü ve yaklaşanları gösterir. Mevlid, Regaib, Miraç, Berat ve Kadir kandilleri; Üç Aylar; Ramazan; Ramazan ve Kurban bayramları; Aşure; Hicrî yılbaşı. Doğum günü kutlanmadığı için sevgi bayramda gösterilir: annenin ve babanın elini öpmek, bayram harçlığı, hocayla bayramlaşmak, seyise harçlık, kurban eti ve aşure dağıtmak, kandil gecesi dua.
+- **Kazanımlar ayrı şeritte**: "Gelişim", "Tekrar" ve durum rozetleri artık anlatımın içinde değil; metnin altında "Kazandıkların" şeridinde görünür.
+- **Şifahane**: haritada yeni yer. Raflarda ot kavanozları, sedirler, havan ve buhurdan. Hekim Mahmud Efendi nabzını yoklar ve durumunu söyler; şifa şurubu, otların sırrı, hasta ziyareti.
+- **Hayal perdesi** (`karagoz.js`): her akşam 19:30–22:30 arası avluda Karagöz ile Hacivat. Dört oyun sırayla oynanır (Salıncak, Ters Evlenme, Tahmis, Kanlı Nigâr). Arkadan aydınlanan perde, renkli tasvirler, nareke ve def sesi, alkış. Sofradan kalkınca davet gelir.
+- **Satranç ve mangala** (`boards.js`): dokunarak oynanır. Oyma ceviz tahtada Abdi Efendi ile satranç (kütüphane, 13:00–17:30); oyma taş tahtada Yusuf Usta ile mangala (bahçe, 10:00–18:00). Rakibin yüzü ve sözleri görünür; oyun sürerken zaman durur. Kazandıkça rakip güçlenir.
+- **Karakter sayfası**: yağlı boya resimlerin yerine kişilerin oyundaki görünüşü ve o günkü yüz ifadesi.
+- **Yeni animasyonlar**: kapının kemerinden dışarıyı izlemek (kervan, atlı ulak, köylüler, nöbetçiler) ve birinci ağızdan koşu (sallanan kollar, yaklaşan meydan).
+- **Animasyon sesleri**: koşu ve yürüyüşte adım, binişte nal, dışarıda kalabalık, okumada sayfa, yazıda kalem, hamamda su, konuşmada mırıltı.
+
+## 0.14.1 güncellemesi: kayıt yerleri ve sadelik
+
+- Üç kayıt yeri (yer, akçe, gün, son oynama), silmeden önce kırmızı uyarı. Kürtçe kaldırıldı. Premium penceresi yeniden tasarlandı. Bildirimler küçük, üstte ve kısa. Konuşmalarda harf yerine konuşan kişi görünür. Annen "Geç oldu yavrum" der; anne dairesinden sofraya oturulur. Kitaplara yazar ve tarih eklendi.
+
 ## 0.14.0 güncellemesi: büyük olaylar, taht yolu, tımar
 
 - **Büyük olaylar** (`js/events.js`): ilk yedi güne yayılmış on bir dallanan olay. Babanın sabah divanı, bahçede bilmece soran derviş, babanın yokluğunda arzuhal divanı (su davası, sipahinin iki kat öşrü, tüccarın rüşveti), gece yakalanan Yörük çocuğu, Tebrizli tüccarla satranç, İstanbul'dan şifreli mektup getiren ulak, çarşıda yangın, Yörük beyi Karaca Bey, Bursalı müderrisle münazara, hazine defterindeki açık ve Murad'ın Manisa'dan elçisi. Her seçim yeni seçimler açar; bazı yollar bir özellik (cesaret, zekâ, siyasî bilgi…) ya da akçe ister, kilitliyse nedeni yazar. Kararlar sonraki olayları değiştirir: bağışladığın çocuk Yörük beyinin oğlu çıkar, kızdırdığın sipahi kinini unutmaz.
@@ -151,6 +166,9 @@ www/
     rewards.js      günlük ihsan, nişanlar, unvan
     premium.js      premium ve reklam iskeleti
     events.js       büyük olaylar, arzuhal meclisi ve akıl oyunu
+    calendar.js     Hicrî takvim, kandiller, bayramlar ve bayramlaşma
+    karagoz.js      hayal perdesi: Karagöz ile Hacivat
+    boards.js       dokunarak oynanan satranç ve mangala
     taht.js         taht yolu ekranı: tahta çıkışın yolları ve şansları
     groom.js        etkileşimli at tımarı
     letters.js      mektuplaşma

@@ -1,6 +1,6 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.14.1";
+export const VERSION = "0.15.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -208,6 +208,7 @@ export const PLACES = {
   baba:      { name: "Selamlık", short: "Selamlık", x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: "Babanın dairesi ve sancağın divanı." },
   talim:     { name: "Talim meydanı", short: "Talim", x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: "Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı." },
   ahir:      { name: "Ahır", short: "Ahır", x: 715, y: 465, w: 205, h: 95, door: [715, 512], hours: [360, 1140], info: "Atın Kırat burada." },
+  sifahane:  { name: "Şifahane", short: "Şifahane", x: 80, y: 505, w: 170, h: 90, door: [250, 550], hours: [420, 1200], info: "Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir." },
   avlu:      { name: "Avlu ve kapı", short: "Avlu", x: 380, y: 465, w: 240, h: 100, door: [500, 465], hours: null, info: "Gelen gidenin, ulakların ve muhafızların yeri." },
 };
 export const WALK_UNITS_PER_MIN = 70;

@@ -10,6 +10,7 @@ import {
 import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
 import { portrait } from "./paint.js";
+import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
@@ -194,11 +195,16 @@ const SCREENS = {
     const taht = card("Taht yolu", p(S.w.counters.bolum_bitti_3 ? "Tahta çıkmaya hazırsın. O gecenin şanslarını gör." : "Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.") + row(btn("Taht yolunu gör", "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
-    const evCard = evs.length ? card("Bugün sarayda", `<ul class="evl">` + evs.map(e =>
-      `<li class="${e.now ? "now" : ""}"><div><b>${e.daily ? "" : "★ "}${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? " · şimdi" : ""}</span></div>`
-      + (e.now && S.p.loc !== e.place ? btn("Git", "go", e.place, { s: 1, main: !e.daily }) : "") + `</li>`).join("") + `</ul>`
-      + p("★ olaylar bir kez olur; vakti gelince haber gelir. Kaçırırsan ertesi gün bir şansın daha olur.", "small"), "wide evc") : "";
-    return reign + card("Bölüm " + S.w.chapter + ": " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") + evCard + taht
+    const stars = evs.filter(e => !e.daily), daily = evs.filter(e => e.daily);
+    const evRow = e => `<li class="${e.now ? "now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? " · şimdi" : ""}</span></div>`
+      + (e.now && S.p.loc !== e.place ? btn("Git", "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
+    const evCard = stars.length || daily.length ? card("Bugün sarayda", (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
+      + (daily.length ? `<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), "wide evc") : "";
+    const cal = hooks.calendar ? hooks.calendar() : null;
+    const calCard = cal ? card("Takvim · " + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
+      + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p("Üç Aylar'dasın: Recep, Şaban, Ramazan.", "small") : "")
+      + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? "yarın" : n.in + " gün sonra"}</b></li>`).join("") + `</ul>`, "wide calc") : "";
+    return reign + card("Bölüm " + S.w.chapter + ": " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") + calCard + evCard + taht
       + card("Bedenin", stateGrid() + row(btn("Ayrıntılar", "body", "", { s: 1 })), "wide")
       + heybe()
       + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "go", "anne", { main: 1 }))))
@@ -318,6 +324,7 @@ function renderTop() {
   $("part").textContent = dayPart().name;
   $("paused").hidden = !R.paused;
   $("date").textContent = fmtDate(dayIndex()) + ", " + weekday(dayIndex());
+  { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
   let place = LOCATIONS[S.p.loc];
   if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];
   $("place").textContent = place;
@@ -335,7 +342,7 @@ function renderTop() {
 
 export function drawWho() {
   const cv = $("who-pic");
-  if (cv && cv.offsetWidth) portrait(cv, "sen", playerLook(), mod());
+  if (cv && cv.offsetWidth) talkerCanvas(cv, "sen", { t: 1.3, look: playerLook(), expr: "gururlu" });
 }
 
 export function drawHero() {
@@ -389,7 +396,7 @@ export function render() {
       const html = SCREENS[R.tab]();
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
-        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => portrait(cv, cv.dataset.portrait, CHAR[cv.dataset.portrait].look, mod()));
+        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); else portrait(cv, id, CHAR[id].look, mod()); });
         if (R.tab === "carsi") { document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); horseView(); }
       }
     }

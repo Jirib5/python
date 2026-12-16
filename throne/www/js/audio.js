@@ -37,6 +37,13 @@ export function sound(kind) {
   else if (kind === "coin") { tone(1568, 0.12, "triangle", 0.07); tone(2093, 0.25, "triangle", 0.06, 0.07); }
   else if (kind === "page") tone(2400, 0.08, "triangle", 0.02, 0, 0.6);
   else if (kind === "toll") { tone(73, 3.2, "sine", 0.22); tone(110, 2.6, "sine", 0.1, 0.05); tone(73, 3, "sine", 0.18, 2.6); tone(55, 3.4, "sine", 0.12, 2.6); }
+  else if (kind === "nareke") { tone(1900, 0.18, "square", 0.035, 0, 1.4); tone(2600, 0.22, "square", 0.03, 0.17, 0.7); }   // Karagöz'ün düdüğü
+  else if (kind === "def") { tone(140, 0.12, "sine", 0.18, 0, 0.6); tone(2800, 0.05, "triangle", 0.02, 0.01); tone(140, 0.1, "sine", 0.12, 0.22, 0.6); }
+  else if (kind === "alkis") { for (let i = 0; i < 14; i++) tone(900 + Math.random() * 1600, 0.04, "square", 0.025, i * 0.07 + Math.random() * 0.04, 0.5); }
+  else if (kind === "step") tone(95, 0.07, "sine", 0.1, 0, 0.7);
+  else if (kind === "pour") tone(500, 0.6, "sine", 0.04, 0, 1.8);
+  else if (kind === "wood") { tone(320, 0.08, "triangle", 0.12, 0, 0.8); tone(640, 0.05, "triangle", 0.04, 0.01); }
+  else if (kind === "stone") { tone(210, 0.09, "triangle", 0.1, 0, 0.9); tone(1300, 0.03, "square", 0.02); }
   else if (kind === "story") { tone(392, 1.2, "sine", 0.1); tone(523, 1.2, "sine", 0.07, 0.15); tone(659, 1.4, "sine", 0.06, 0.3); }
 }
 
@@ -70,4 +77,28 @@ function scheduleBirds(on) {
     birdTimer = setTimeout(chirp, 2500 + Math.random() * 6000);
   };
   birdTimer = setTimeout(chirp, 1200);
+}
+
+// Animasyonların sesi: her canlı sahne kendi küçük ses döngüsünü çalar. Durdurmak için dönen işlevi çağır.
+export function animSound(id, mode) {
+  if (!ac || !settings.sound) return () => {};
+  const timers = [];
+  const every = (ms, fn, jitter = 0) => { const go = () => { fn(); timers.push(setTimeout(go, ms + Math.random() * jitter)); }; timers.push(setTimeout(go, 120)); };
+  const kind = id === "sahne" ? mode : id;
+  if (kind === "kosu") every(380, () => sound("step"));
+  else if (kind === "yuru") every(620, () => sound("step"), 80);
+  else if (kind === "binis") every(330, () => { tone(110, 0.06, "sine", 0.12, 0, 0.7); tone(90, 0.06, "sine", 0.1, 0.09, 0.7); });
+  else if (kind === "disari") { every(2600, () => tone(520 + Math.random() * 200, 0.25, "triangle", 0.025, 0, 1.1), 1800); every(4200, () => { for (let i = 0; i < 4; i++) tone(170, 0.05, "sine", 0.06, i * 0.18, 0.6); }, 3000); }
+  else if (kind === "pencere") scheduleBirds(true);
+  else if (kind === "okuma" || kind === "kalem") every(2400, () => sound("page"), 1600);
+  else if (kind === "mektup") every(900, () => tone(3200 + Math.random() * 800, 0.05, "sawtooth", 0.012, 0, 0.7), 500);
+  else if (kind === "timar") every(500, () => tone(1800, 0.12, "sawtooth", 0.012, 0, 0.5), 200);
+  else if (kind === "buhar" || kind === "havuz") { const prev = ambKind; ambient("water"); timers.push({ stopAmb: prev }); }
+  else if (kind === "konus") every(1700, () => { const b = 180 + Math.random() * 60; tone(b, 0.12, "triangle", 0.03, 0, 1.1); tone(b * 1.1, 0.1, "triangle", 0.025, 0.13, 0.9); });
+  else if (kind === "toz") every(3000, () => tone(880, 0.6, "sine", 0.015, 0, 1.01), 2000);
+  else if (kind === "hediye") sound("chime");
+  return () => {
+    for (const x of timers) { if (x && x.stopAmb !== undefined) ambient(x.stopAmb || "none"); else clearTimeout(x); }
+    if (kind === "pencere") scheduleBirds(false);
+  };
 }

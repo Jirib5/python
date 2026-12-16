@@ -229,3 +229,55 @@ export function drawSelamlik(ctx, w, h, m, o = {}) {
   nightVeil(ctx, w, h, m, 0.5);
   if (daylight(m) < 0.7) for (const fx of [0.3, 0.7]) lampGlow(ctx, w * fx, h * 0.35, Math.max(w, h) * 0.3, 1 - daylight(m));
 }
+
+// ---------- şifahane: raflarda ot kavanozları, sedirler, havan, hekim
+export function drawInfirmary(ctx, w, h, m, o = {}) {
+  const lit = interior(ctx, w, h, m, "#3e4a3a");
+  windowArch(ctx, w * 0.42, h * 0.12, w * 0.16, h * 0.32, m, lit);
+  // raflar ve kavanozlar
+  const jars = ["#7a9a5a", "#b8862a", "#8a3a2a", "#c9b98a", "#5a7a8a", "#9a6a8a", "#6a8a4a", "#c47a3a"];
+  for (const [sx, sw] of [[0.04, 0.32], [0.64, 0.32]]) {
+    for (let row = 0; row < 3; row++) {
+      const y = h * (0.2 + row * 0.12);
+      R(ctx, shade("#5a3a22", lit), w * sx, y + h * 0.075, w * sw, h * 0.014);
+      for (let i = 0; i < 5; i++) {
+        const jx = w * (sx + 0.03 + i * sw / 5.2), jw = w * 0.04, jh = h * (0.055 + ((i + row) % 3) * 0.008);
+        const col = jars[(i * 3 + row * 2 + (sx > .5 ? 1 : 0)) % jars.length];
+        ctx.fillStyle = shade("#e8e2d0", lit * 0.9);
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(jx, y + h * 0.075 - jh, jw, jh, 3) : ctx.rect(jx, y + h * 0.075 - jh, jw, jh); ctx.fill();
+        R(ctx, shade(col, lit), jx + jw * 0.12, y + h * 0.075 - jh * 0.65, jw * 0.76, jh * 0.6);
+        R(ctx, shade("#6a4020", lit), jx + jw * 0.2, y + h * 0.075 - jh - h * 0.008, jw * 0.6, h * 0.01);
+      }
+    }
+  }
+  // kurutulan ot demetleri
+  ctx.strokeStyle = shade("#6a7a3a", lit); ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    const x = w * (0.08 + i * 0.17), y = h * 0.09;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h * 0.03); ctx.stroke();
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x, y + h * 0.03); ctx.lineTo(x + k * w * 0.008, y + h * 0.08); ctx.stroke(); }
+  }
+  tiles(ctx, 0, h * 0.56, w, h * 0.06, lit);
+  floor(ctx, w, h, h * 0.62, lit, "#6a4a2a");
+  // sedirler: hastaların yattığı minderler
+  for (const fx of [0.02, 0.7]) {
+    R(ctx, shade("#7a2a2a", lit), w * fx, h * 0.66, w * 0.28, h * 0.1);
+    R(ctx, shade("#e8dcc0", lit), w * fx + w * 0.01, h * 0.64, w * 0.26, h * 0.035);
+    E(ctx, shade("#f0e6cc", lit), w * fx + w * 0.05, h * 0.645, w * 0.035, h * 0.02);
+  }
+  // havan ve buhurdan
+  const hx = w * 0.66, hy = h * 0.88;
+  ctx.fillStyle = shade("#8a7a5a", lit); ctx.beginPath(); ctx.moveTo(hx - w * 0.03, hy - h * 0.05); ctx.lineTo(hx + w * 0.03, hy - h * 0.05); ctx.lineTo(hx + w * 0.02, hy); ctx.lineTo(hx - w * 0.02, hy); ctx.fill();
+  R(ctx, shade("#5a4a3a", lit), hx + w * 0.005, hy - h * 0.1, w * 0.008, h * 0.07);
+  const t = (o.t || 0) / 1000;
+  for (let i = 0; i < 4; i++) {
+    const sx = w * 0.32 + Math.sin(t + i) * 6, sy = h * (0.84 - ((t * 30 + i * 25) % 100) / 400);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, w * 0.05);
+    g.addColorStop(0, "rgba(240,240,230,.25)"); g.addColorStop(1, "rgba(240,240,230,0)");
+    ctx.fillStyle = g; ctx.fillRect(sx - w * 0.05, sy - w * 0.05, w * 0.1, w * 0.1);
+  }
+  E(ctx, shade("#c9a24a", lit), w * 0.32, h * 0.88, w * 0.025, h * 0.015);
+  if (o.hekim) drawFigure(ctx, w * 0.5, h * 0.8, Math.min(w, h) * 0.18, o.hekim);
+  nightVeil(ctx, w, h, m, 0.5);
+  if (daylight(m) < 0.6) lampGlow(ctx, w * 0.5, h * 0.45, Math.max(w, h) * 0.5, 1 - daylight(m));
+}

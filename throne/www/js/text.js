@@ -4,9 +4,20 @@ import { settings } from "./audio.js";
 
 const quote = s => s.replace(/"([^"]+)"/g, '<span class="say">“$1”</span>');
 
+// Puanlar ve kazanımlar anlatımdan ayrı gösterilsin: sahnede yalnız hikâye, kazanımlar alttaki şeritte.
+const SIDE = /^(Gelişim|Tekrar|Kritik|Durum):/;
+export function splitNarr(text) {
+  const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+  const side = paras.filter(p => SIDE.test(p));
+  // Yalnızca son kazanım öbeği (en yeni) gösterilir; eskileri hikâyeyi kalabalıklaştırmasın.
+  const lastStory = paras.reduce((a, p, i) => SIDE.test(p) ? a : i, -1);
+  const fresh = paras.filter((p, i) => SIDE.test(p) && i > lastStory - 1);
+  return { story: formatNarr(paras.filter(p => !SIDE.test(p)).join("\n\n")), side: formatNarr((fresh.length ? fresh : side.slice(-1)).join("\n\n")), has: side.length > 0 };
+}
+
 export function formatNarr(text) {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Öğrendin|Tekrar):/.test(p)).length;
+  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Durum|Öğrendin|Tekrar):/.test(p)).length;
   let n = 0;
   return paras.map(p => {
     let m;
@@ -17,6 +28,7 @@ export function formatNarr(text) {
     if ((m = p.match(/^Öğrendin: (.*)$/))) return `<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;
     if ((m = p.match(/^Tekrar: (.*)$/))) return `<div class="gains"><span class="gain low">${esc(m[1])}</span></div>`;
     if ((m = p.match(/^İpucu: (.*)$/))) return `<div class="clue"><b>İpucu</b><span>${esc(m[1])}</span></div>`;
+    if ((m = p.match(/^Durum: (.*)$/))) return `<div class="gains">${m[1].split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
     if (/^Kritik:/.test(p)) return `<div class="gains">${p.split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
     n++;
     const old = story > 2 && n <= story - 2;
@@ -46,7 +58,7 @@ export function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
 export function speak(text, onEnd) {
   if (!canSpeak()) return false;
   stopSpeaking();
-  const clean = String(text || "").split(/\n{2,}/).filter(p => !/^(Gelişim|Kritik):/.test(p)).join(". ").replace(/["“”]/g, "").replace(/\n/g, " ");
+  const clean = String(text || "").split(/\n{2,}/).filter(p => !/^(Gelişim|Kritik|Durum|Tekrar):/.test(p)).join(". ").replace(/["“”]/g, "").replace(/\n/g, " ");
   if (!clean.trim()) return false;
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = "tr-TR"; if (voice) u.voice = voice; u.rate = settings.voiceRate || 1; u.pitch = 1;
