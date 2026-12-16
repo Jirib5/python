@@ -6,6 +6,9 @@ import { openScene, closeScene, drawArt, goTo, hurryAction } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import "./letters.js";
+import "./dream.js";
+import "./arcs.js";
+import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
 import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
@@ -16,11 +19,16 @@ import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./a
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
-import { HORSES, switchHorse, equip } from "./horse.js";
+import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
+import { isPremium, setPremium, usePause, addPauses, rewardedAd, adsLeftToday, FREE_PAUSES } from "./premium.js";
+import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
+
+// Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
+const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
 const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
 hooks.render = render;
@@ -79,7 +87,7 @@ const ACTIONS = {
   },
   reign() {
     modal("Yıllar geçsin mi?", "Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin.", [
-      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; }).concat([["itibar", Math.round(S.w.itibar ?? 10)]])), onClose: showTitle }); } },
+      { text: "Tahta çık", main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.name, traits: { ...S.p.traits }, rels: Object.fromEntries(["sokollu", "ferhad", "murad", "anne", "baba"].map(id => { const r = S.w.rels[id] || {}; return [id, Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2)]; }).concat([["itibar", Math.round(S.w.itibar ?? 10)], ["yemin", S.w.counters.ferhad_yemin ? 1 : 0], ["casus", S.w.counters.casus_cift ? 1 : 0], ["yol", S.w.counters.yol_kanun ? "kanun" : S.w.counters.yol_merhamet ? "merhamet" : S.w.counters.yol_sukut ? "sukut" : ""]])), onClose: showTitle }); } },
       { text: "Vazgeç", small: true },
     ]);
   },
@@ -114,14 +122,17 @@ const ACTIONS = {
       { text: "Yazı: " + (settings.bigText ? "Büyük" : "Normal"), fn: () => { settings.bigText = !settings.bigText; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); ACTIONS.settings(); } },
     ];
     if (canSpeak()) acts.push({ text: "Sesli anlatım: " + (settings.voice ? "Otomatik" : "Kapalı"), fn: () => { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); ACTIONS.settings(); } });
+    acts.push({ text: isPremium() ? "Premium ✓" : "Premium", fn: () => ACTIONS.premium() });
+    acts.push({ text: "Nişanlar", fn: showNisan });
     if (S) {
-      acts.push({ text: "Saat hızı: ×" + S.speed, fn: () => { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); ACTIONS.settings(); } });
+      if (DEV) acts.push({ text: "Saat hızı (geliştirici): ×" + S.speed, fn: () => { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); ACTIONS.settings(); } });
+      acts.push({ text: "Günlük ihsan", fn: () => showIhsan("sehzade", true) });
       acts.push({ text: "Şimdi kaydet", fn: () => ACTIONS.save() });
       acts.push({ text: "Ana ekran", fn: showTitle });
       acts.push({ text: "Yeni oyun", fn: () => ACTIONS.newgame() });
     }
     acts.push({ text: "Kapat", small: true, main: true });
-    modal("Ayarlar", "Oyun kendini bu cihaza kaydeder. Saat hızı deneme içindir (normal: ×1).", acts);
+    modal("Ayarlar", "Oyun kendini bu cihaza kaydeder.", acts);
   },
   about() {
     modal("THRONE " + VERSION, "1566 güzünde, Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan simülasyonu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçeğe dayanır; ayrıntılar ve konuşmalar kurgudur. Tarihler o dönemin takvimiyle (Jülyen) verilir.\n\nCihan Hâkimiyeti kipinde 1566 dünyasındaki on beş devletten birini seçip orduları, donanmaları ve diplomasiyle tarihi yeniden yazabilirsin; tarihî olaylar kendi tarihlerinde gelir. Şehzade hikâyesini bitirince de tahta çıkıp aynı dünyaya geçebilirsin.\n\nOyun bu cihaza kendini kaydeder. Mekân tabloları ve portreler yağlı boya üslubundadır; harita, mini oyunlar ve sesler kodla üretilir.");
@@ -135,6 +146,29 @@ const ACTIONS = {
     ]);
   },
   info: id => { R.openTraits.has(id) ? R.openTraits.delete(id) : R.openTraits.add(id); R.html = {}; render(); },
+  ihsan: () => showIhsan("sehzade", true),
+  nisan: () => showNisan(),
+  premium() {
+    const on = isPremium();
+    const body = `<div class="prem"><p>${on ? "<b>Premium açık.</b> Desteğin için teşekkürler." : "THRONE'un tamamı ücretsizdir: Şehzade hikâyesi, bütün bölümler ve Cihan kipi. Premium yalnızca rahatlık sağlar ve oyunun gelişmesine destek olur."}</p>
+      <div class="prem-cols"><div><h4>Ücretsiz</h4><ul>
+        <li>Bütün hikâye, bütün bölümler, Cihan kipi</li>
+        <li>Her oyun günü ${FREE_PAUSES} duraklatma; uygulamadan çıkınca oyun kendiliğinden durur</li>
+        <li>Resme dokununca iş iki kat hızlanır</li>
+        <li>Günlük ihsan her gün bedava; istersen kısa bir reklamla iki katı</li>
+        <li>Zorla gösterilen reklam yok</li></ul></div>
+      <div class="on"><h4>Premium · tek seferlik</h4><ul>
+        <li>Sınırsız duraklatma</li>
+        <li>Dokununca işler anında biter</li>
+        <li>Reklamsız: ödüllü hediyeler doğrudan iki katı</li>
+        <li>Oyunun gelişmesine destek</li></ul></div></div>
+      <p class="small">Premium güç satmaz: özellik, itibar, ordu ya da hikâye satın alınmaz. Ücretsiz oynayan da oyunun sonunu görür.</p></div>`;
+    modal("Premium", body, [
+      { text: on ? "Premium açık ✓" : "Premium'u al", main: !on, disabled: on, fn: () => modal("Satın alma", "Bu web sürümünde satın alma yok. Google Play sürümünde Premium, mağazanın kendi ödeme ekranından tek seferlik alınacak. Oyun hiçbir ödeme bilgisi istemez ve saklamaz.", [{ text: "Tamam" }]) },
+      { text: on ? "Deneme: Premium'u kapat" : "Deneme: Premium'u aç (ücretsiz test)", fn: () => { setPremium(!on); toast(on ? "Premium kapatıldı (deneme)." : "Premium açıldı (deneme)."); R.html = {}; render(); ACTIONS.premium(); } },
+      { text: "Kapat", small: true },
+    ], "", true);
+  },
 };
 
 // ---------- tıklamalar
@@ -149,7 +183,19 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
   if (a && !a.disabled && ACTIONS[a.dataset.act]) ACTIONS[a.dataset.act](a.dataset.arg);
 });
-const togglePause = () => { R.paused = !R.paused; render(); };
+// Duraklatma: devam etmek her zaman serbest. Ücretsiz oyuncunun her oyun günü 3 hakkı var.
+function pauseOffer() {
+  const acts = [];
+  if (adsLeftToday() > 0) acts.push({ text: "▶ Kısa reklam izle: +3 duraklatma", main: true, fn: () => rewardedAd("duraklat").then(ok => { if (!ok) return; addPauses(3); usePause(); R.paused = true; render(); toast("3 duraklatma hakkı eklendi; oyun durdu."); }) });
+  acts.push({ text: "Premium nedir?", fn: () => ACTIONS.premium() });
+  acts.push({ text: "Tamam", small: true });
+  modal("Bugünkü duraklatma hakların bitti", "Ücretsiz oyunda her oyun günü " + FREE_PAUSES + " duraklatma hakkın var; gece yarısı yenilenir.\n\nUygulamadan çıktığında ya da başka bir uygulamaya geçtiğinde oyun kendiliğinden durur; bu hak harcamaz. At koşusu, düello gibi mini oyunlarda ve büyük olaylarda da saat bekler.", acts);
+}
+const togglePause = () => {
+  if (R.paused) { R.paused = false; R.autoPaused = false; render(); return; }
+  if (!S || !usePause()) { if (S) pauseOffer(); return; }
+  R.paused = true; render();
+};
 $("pause").addEventListener("click", togglePause);
 $("bo-wake").addEventListener("click", wakeEarly);
 
@@ -179,7 +225,12 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- kayıt: sayfa gizlenirken
-document.addEventListener("visibilitychange", () => { if (document.hidden && S) save(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !S) return;
+  save();
+  // arka plana geçince oyun kendiliğinden durur (hak harcamaz)
+  if (R.running && !R.paused && !R.hold && $("title").hidden) { R.paused = true; R.autoPaused = true; render(); }
+});
 window.addEventListener("pagehide", () => { if (S) save(); });
 
 // ---------- yeniden boyutlanma
@@ -187,7 +238,8 @@ const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { if (!S) ret
 if (resizeObs) for (const el of [document.querySelector(".art"), document.querySelector(".hero"), $("who-pic"), document.querySelector(".mapbox")]) resizeObs.observe(el);
 
 // ---------- animasyonlu işte resme dokunmak işi hızlandırır
-$("art").addEventListener("click", () => { if (hurryAction()) toast("İş hızlandı."); });
+let hurryHints = 0;
+$("art").addEventListener("click", () => { if (hurryAction()) toast(isPremium() ? "İş hızlandı." : "İş iki kat hızlandı." + (hurryHints++ < 2 ? " (Premium'da anında biter.)" : "")); });
 
 // ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
 $("map").addEventListener("click", e => {
@@ -224,7 +276,13 @@ function showTitle() {
   $("title").hidden = false;
   drawTitle();
 }
-function hideTitle() { $("title").hidden = true; R.hold = false; last = performance.now(); render(); }
+function hideTitle() {
+  $("title").hidden = true; R.hold = false; last = performance.now();
+  if (S && !DEV && S.speed > 1) S.speed = 1;
+  render();
+  // günün ihsanı: açık bir pencere yoksa biraz sonra göster
+  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+}
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = () => { R.hold = true; newGameFlow(() => { startNew(); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }); };
 $("t-new").addEventListener("click", () => {
@@ -249,7 +307,7 @@ $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden
 initRealmUI();
 window.addEventListener("resize", drawTitle);
 
-// ---------- uyku sahnesi: uzanma → kararma → sayaç → rüyada savaş
+// ---------- uyku sahnesi: uzanma → kararma → sayaç → rüya (ya da rüyasız gece)
 let sleepT0 = 0, sleepT = 0;
 function sleepFrame(now) {
   const ov = $("busyov");
@@ -259,7 +317,9 @@ function sleepFrame(now) {
   const e = (now - sleepT0) / 1000;
   const ph = e < 3.6 ? "p-yatis" : e < 5.2 ? "p-karanlik" : "p-ruya";
   if (!ov.classList.contains(ph)) { ov.classList.remove("p-yatis", "p-karanlik", "p-ruya"); ov.classList.add(ph); }
-  paint($("bo-art"), (ctx, w, h) => drawSleep(ctx, w, h, mod(), e, playerLook()));
+  const note = $("bo-note"), cap = dreamCaption(R.dream);
+  if (note.dataset.dream !== cap) note.dataset.dream = cap;
+  paint($("bo-art"), (ctx, w, h) => drawSleep(ctx, w, h, mod(), e, playerLook(), R.dream, { horse: horseDraw() }));
 }
 
 // ---------- başlat

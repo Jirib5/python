@@ -18,6 +18,7 @@ export const ITEMS = [
   { id: "kaftan_bordo", cat: "kiyafet", kind: "outfit", name: "Bordo kemha kaftan", price: 140, look: { robe: "#7a1424", trim: "#f0d79a" }, info: "Altın sırmalı kemha. Bayramlarda ve kabullerde giyilir." },
   { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: "Altın işli seraser kaftan", price: 320, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: "Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır." },
   { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: "Samur kürk", price: 650, need: { itibar: 25 }, look: { robe: "#4a3326", trim: "#e9dcc0" }, info: "Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez." },
+  { id: "hilat", cat: "kiyafet", kind: "outfit", name: "Sadakat hil'ati", price: 0, special: "ihsan", look: { robe: "#4a2a6e", trim: "#f0cf6a" }, info: "Yedi gün üst üste günlük ihsanını alana verilen mor hil'at. Çarşıda satılmaz; görenler senin saraya ne kadar bağlı olduğunu anlar." },
   { id: "sorguc", cat: "kiyafet", kind: "plume", name: "Mücevherli sorguç", price: 180, info: "Kavuğa takılan balıkçıl tüyü ve yakut. Herkes uzaktan tanır." },
   // hediyeler
   { id: "cini_kase", cat: "hediye", kind: "gift", name: "Kütahya çinisi kâse", price: 30, fav: ["anne"], info: "Kütahya'nın ünlü çömlekçilerinden, mavi-beyaz bir kâse." },
@@ -132,10 +133,13 @@ export function playerLook() {
   const it = ITEM[S && S.p.outfit] || ITEM.kaftan_yesil;
   return { ...it.look, head: "kavuk", plume: S && S.p.plume && has("sorguc") ? "#f4efe4" : null };
 }
+// Özel kıyafetler (ihsan hil'ati) çarşıda satılmaz; kazanılınca bu cihazdaki her oyunda giyilebilir.
+export const specialOwned = it => { try { return it.special === "ihsan" && !!(JSON.parse(localStorage.getItem("throne-ihsan") || "{}") || {}).hilat; } catch (e) { return false; } };
+export const ownsOutfit = it => has(it.id) || (it.special ? specialOwned(it) : it.price === 0);
 export function wear(id) {
   const it = ITEM[id];
   if (it.kind === "plume") S.p.plume = !S.p.plume;
-  else if (it.kind === "outfit" && (has(id) || it.price === 0)) S.p.outfit = id;
+  else if (it.kind === "outfit" && ownsOutfit(it)) S.p.outfit = id;
 }
 
 // ---------- yiyecek ve şifa

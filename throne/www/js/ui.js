@@ -13,7 +13,9 @@ import { portrait } from "./paint.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone } from "./story.js";
 import { unread } from "./letters.js";
-import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice } from "./shop.js";
+import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit } from "./shop.js";
+import { ihsanLine, ihsanDue, nisanCount, unvan, nextUnvan, NISAN } from "./rewards.js";
+import { isPremium, pausesLeft, FREE_PAUSES } from "./premium.js";
 import { HORSES, SLOTS, ownedHorses, curHorse, horseState, worn, horseDraw, itibar, itibarWord, needBlock } from "./horse.js";
 import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, srcName, FACTS, whoName } from "./facts.js";
@@ -30,6 +32,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? ` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
   $("modal").classList.remove("story", "letterm", "wide", "rwm");
+  $("modal").classList.toggle("htm", !!html);
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus();
@@ -121,7 +124,7 @@ const SCREENS = {
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
     const cards = ITEMS.filter(i => i.cat === cat && i.price > 0 || (i.cat === cat && i.kind === "outfit")).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
-      const owned = it.price === 0 || n > 0;
+      const owned = it.kind === "outfit" ? ownsOutfit(it) : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
       let acts = "";
       const sellable = canSell(it) === "ok", sellBtn = sellable ? btn("Sat · " + sellPrice(it), "sell", it.id, { s: 1 }) : "";
@@ -131,6 +134,8 @@ const SCREENS = {
       } else if (it.kind === "tack") {
         if (owned) { const on = horseState().wear[it.slot] === it.id; acts += btn(on ? "Çıkar" : "Tak", "equip", it.id, { main: !on }) + sellBtn; }
         else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
+      } else if (it.special && !owned) {
+        acts += `<span class="tag">🔒 Yedi gün üst üste günlük ihsanını al</span>`;
       } else if (it.kind === "outfit" || it.kind === "plume") {
         if (owned) acts += btn(worn ? (it.kind === "plume" ? "Çıkar" : "Giyiliyor") : "Giy", "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" }) + (it.price ? sellBtn : "");
         else acts += btn("Satın al · " + it.price + " akçe", "buy", it.id, { main: !reason, disabled: !!reason });
@@ -174,7 +179,9 @@ const SCREENS = {
       + heybe()
       + card("Akşam sofrası", p(dinnerStatus()) + (dReason ? "" : row(btn("Sofraya git", "go", "anne", { main: 1 }))))
       + card("Dinlenme · kalan " + restRemaining() + " dk", row(restBtns) + (restReason && restRemaining() > 0 ? p(restReason, "small") : ""))
-      + card("Uyku", row(btn("Yatağa git", "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""));
+      + card("Uyku", row(btn("Yatağa git", "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""))
+      + card("İhsan ve nişanlar", p(ihsanLine()) + row(btn(ihsanDue() ? "İhsanı al" : "İhsan zinciri", "ihsan", "", { main: ihsanDue() }) + btn("Nişanlar · " + nisanCount() + "/" + NISAN.length, "nisan", "", { s: 1 }))
+        + p(isPremium() ? "Premium: sınırsız duraklatma, dokununca anında biten işler, reklamsız iki kat ihsan." : "Bugün kalan duraklatma hakkın: " + pausesLeft() + "/" + FREE_PAUSES + ". Uygulamadan çıkınca oyun kendiliğinden durur; bu hak harcamaz.", "small"));
   },
 
   saray() {
@@ -200,7 +207,7 @@ const SCREENS = {
     const person = id => {
       const c = CHAR[id];
       const away = c.away || (id === "baba" && fatherAway());
-      const role = c.role + " · " + (c.approx ? "yaklaşık " : "") + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
+      const role = (S.w.chapter >= 3 && c.sultanRole ? c.sultanRole : c.role) + " · " + (c.approx ? "yaklaşık " : "") + c.age + " yaşında" + (c.historical ? " · tarihî kişi" : "");
       let inner = `<div class="person"><div class="pframe"><canvas data-portrait="${id}" aria-hidden="true"></canvas></div><div class="pinfo">`
         + p(role, "muted")
         + p(away ? "Bildiğin kadarıyla: " + activityNow(id).replace(/\.$/, "") + "." : "Bu saatte: " + lower(activityNow(id)) + ".");
@@ -216,7 +223,7 @@ const SCREENS = {
       if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin.", "small");
       if (c.away && (id === "murad" || id === "ismihan")) inner += p("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin.", "small");
       else if (c.away) inner += p("Kütahya'da değil.", "small");
-      return card(c.name, inner);
+      return card(S.w.chapter >= 3 && c.sultanName ? c.sultanName : c.name, inner);
     };
     const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
     return `<h1>Aile ve tanıdıklar</h1><p class="sub">Selim ile Nurbanu'nun küçük oğlusun, ${S.p.age} yaşındasın; ağabeyin Murad'ın öz kardeşisin. Adın henüz seçilmedi. Başkalarının duygularını yalnızca davranışlarından okuyabilirsin.</p>`
@@ -253,6 +260,8 @@ const SCREENS = {
     const NATURE = { zeka: "âlim ruhlu", gozlem: "keskin gözlü", sabir: "sabırlı", kuvvet: "pehlivan yapılı", dayaniklilik: "yorulmak bilmez", binicilik: "iyi süvari", cesaret: "yürekli", sosyal: "sevilen", siyasi: "devlet adamı tabiatlı" };
     let out = `<div class="tr-head"><div><h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Yükseldikçe gelişmeleri yavaşlar.</p></div>`
       + `<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
+    { const n = nisanCount(), nx = nextUnvan(n);
+      out += `<div class="ni-strip"><span>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? ` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn("Nişanları gör", "nisan", "", { s: 1 })}</div>`; }
     for (const [g, gname] of TRAIT_GROUPS) {
       out += `<h2 class="tr-g">${esc(gname)}</h2><div class="grid tr-grid">`;
       out += TRAITS.filter(t => t.g === g).map(t => {
@@ -285,7 +294,8 @@ function renderTop() {
   const ak = String(akce());
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;
-  if ($("who-name").textContent !== who) { $("who-name").textContent = who; $("who-sub").textContent = S.p.age + " yaşında · Kütahya"; drawWho(); }
+  if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
+  { const sub = S.p.age + " yaşında · " + (nisanCount() >= 3 ? unvan() : "Kütahya"); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
 }
 
 export function drawWho() {

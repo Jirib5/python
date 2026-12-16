@@ -1,6 +1,6 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 
-export const VERSION = "0.12.0";
+export const VERSION = "0.13.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -54,7 +54,7 @@ export const WEEKDAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma"
 
 export const STATE_NAMES = { uyanik: "Uyanık", yolda: "Yürüyor", faaliyette: "Bir işle meşgul", dinleniyor: "Dinleniyor", uyuyor: "Uyuyor" };
 export const DINNER_NAMES = { bekliyor: "Henüz başlamadı", katildi: "Bu akşam sofradaydın", kacirildi: "Bu akşamki sofrayı kaçırdın" };
-export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan: "Duyulan bilgi", gozlem: "Gözlem", dogrulanmis: "Doğrulanmış bilgi", bilgi: "Öğrendiğin" };
+export const KIND_NAMES = { olay: "Olay", aile: "Aile", beden: "Beden", duyulan: "Duyulan bilgi", gozlem: "Gözlem", dogrulanmis: "Doğrulanmış bilgi", bilgi: "Öğrendiğin", ruya: "Rüya", ogut: "Öğüt" };
 // Günlükte "Önemli" bölümüne düşen kayıtlar
 export const IMPORTANT_KINDS = ["duyulan", "dogrulanmis", "bilgi"];
 export const IMPORTANT_TAGS = ["ipucu", "ulak", "baslangic", "taht", "mektup", "hediye", "tahmin", "kitap", "bolum", "sir", "yolda", "haber"];
@@ -112,6 +112,8 @@ export const CHARS = [
     ],
     // Haberin geldiği gecenin ardından
     awaySch: [[0, 1440, "yol", "Saraydan ayrıldı. Nereye gittiğini bilmiyorsun.", 0]],
+    // Haber geldikten sonra (üçüncü bölüm): baban padişah
+    sultanSch: [[0, 1440, "istanbul", "İstanbul'da, padişah olarak tahtta", 0]], sultanRole: "Baban, padişah", sultanName: "Sultan Selim",
   },
   // Nurbanu yaklaşık 1525 doğumlu; 1543'te Manisa'da Selim'in haremine girdi.
   {
@@ -133,7 +135,7 @@ export const CHARS = [
     look: { robe: "#2c4f7c", trim: "#e3c06a", head: "kavuk" }, moods: ["memnun", "dalgin"],
     rel: { sevgi: 55, guven: 45, saygi: 50, korku: 5, sadakat: 50, kiskanclik: 20 },
     away: "Manisa'da, sancağının başında",
-    sch: [[0, 1440, "manisa", "Manisa'da, sancağının başında", 0]],
+    sch: [[0, 1440, "manisa", "Manisa'da, sancağının başında", 0]], sultanRole: "Ağabeyin, veliaht; Manisa sancakbeyi",
   },
   // İsmihan 1545 doğumlu; 1562'de Sokollu Mehmed Paşa ile evlendi.
   {
@@ -219,5 +221,7 @@ export const BOOKS = [
   { id: "gulistan", name: "Gülistan", days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: "Sadi'nin hikâyeleri ve hikmetli sözleri.", done: "Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile." },
   { id: "siyer", name: "Siyer-i Nebî", days: 5, traits: { zeka: 2, sabir: .5 }, info: "Peygamberin hayatı. Hocanın en çok önerdiği kitap.", done: "Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek." },
   { id: "tarih", name: "Tevârih-i Âl-i Osman", days: 5, traits: { siyasi: 2, zeka: 1 }, info: "Osmanlı hanedanının tarihi: Osman Gazi'den dedene kadar.", done: "Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü." },
+  // Gizli kitap: Hoca Sinan Efendi Kahire yıllarını anlatınca emanet eder.
+  { id: "siyasetname", name: "Siyasetnâme", days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: "Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha.", done: "Siyasetnâme'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun." },
 ];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };

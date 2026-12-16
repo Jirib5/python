@@ -172,6 +172,7 @@ export async function sleep(minutes) {
   if (sleepBlock()) return;
   await travel("oda");
   const bedAt = S.t;
+  if (hooks.dreamPick) hooks.dreamPick(minutes);
   setState("uyuyor");
   // önce yatağa uzanırsın ve oda kararır (birkaç saniye), sonra uyku hızla akar, rüya görürsün
   R.sleepWoke = false;
@@ -183,6 +184,7 @@ export async function sleep(minutes) {
   let text = "Yatış " + fmtTime(bedAt) + ", kalkış " + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
   if (slept < 360) text += " Kısa bir uykuydu; tam dinlenemedin.";
   journal(text, "beden");
+  if (hooks.dreamWake) hooks.dreamWake(slept);
   if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; hooks.toast("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."); }
   hooks.render();
 }
@@ -239,7 +241,7 @@ export function meet(id) {
   const c = CHAR[id];
   journal(c.name + " ile tanıştın (" + lower(c.role) + ").", "olay");
 }
-const schedule = id => (id === "baba" && fatherAway()) ? CHAR.baba.awaySch : CHAR[id].sch;
+const schedule = id => (id === "baba" && fatherAway()) ? (S.w.chapter >= 3 ? CHAR.baba.sultanSch : CHAR.baba.awaySch) : CHAR[id].sch;
 const block = id => schedule(id).find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", "Bilinmiyor", 0];
 export const availableNow = id => !!block(id)[4];
 export const activityNow = id => block(id)[3];

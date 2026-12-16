@@ -862,7 +862,8 @@ body { font-variant-numeric: lining-nums; }
 #busyov.sleep.p-yatis .bo { opacity: 0; }
 #busyov.sleep.p-ruya { place-items: start center; }
 #busyov.sleep.p-ruya .bo { transform: scale(.62); transform-origin: top center; opacity: .92; text-shadow: 0 2px 12px #000; }
-#busyov.sleep.p-ruya #bo-note::before { content: "Rüyanda bir savaş meydanındasın… "; }
+#busyov.sleep.p-ruya #bo-note { max-width: 48ch; }
+#busyov.sleep.p-ruya #bo-note::before { content: attr(data-dream); display: block; color: #f8ecd2; font-size: 1.55em; font-style: italic; line-height: 1.35; margin-bottom: 8px; text-shadow: 0 2px 10px #000, 0 0 2px #000; }
 
 /* ============================================================ Cihan (dünya haritası) */
 #modal { z-index: 60; }
@@ -1160,3 +1161,58 @@ body { font-variant-numeric: lining-nums; }
 .ng-dl { margin: 0 0 14px; font: italic 400 clamp(16px, 2.1vw, 20px)/1.6 var(--serif, Georgia, serif); color: #cdbfa6; opacity: 0; animation: fadein 1.2s ease-out forwards; }
 .ng-dgo { margin-top: 18px; opacity: 0; animation: fadein 1s ease-out forwards; }
 @media (max-width: 600px) { .ng-box { padding: 18px 14px 14px; } .ng-box h1 { font-size: 30px; } .ng-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- 0.13: HTML pencereler, günlük ihsan, nişanlar, premium, reklam */
+#modal.htm:not(.letterm) .body { white-space: normal; }
+.ih-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
+.ih-d { border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; background: rgba(255,255,255,.04); display: flex; flex-direction: column; gap: 4px; min-height: 74px; justify-content: center; }
+.ih-d small { color: var(--muted); font-size: 11px; }
+.ih-d b { font: 600 12.5px/1.2 var(--sans); color: var(--cream); }
+.ih-d.got { opacity: .55; }
+.ih-d.got small::after { content: " ✓"; color: var(--ok); }
+.ih-d.now { border-color: var(--gold-hi); box-shadow: 0 0 0 1px var(--gold-hi), 0 0 18px rgba(232,194,122,.35); background: rgba(232,194,122,.12); }
+.ih-d.big b { color: var(--gold-hi); }
+@media (max-width: 560px) { .ih-week { grid-template-columns: repeat(4, 1fr); } }
+.ni-g { font: 20px var(--serif); color: var(--gold-hi); margin: 14px 0 6px; font-weight: 400; }
+.ni-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ni { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); opacity: .62; }
+.ni i { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 16px; color: var(--muted); border: 1px solid var(--line); }
+.ni b { display: block; font: 600 14px var(--sans); color: var(--cream); }
+.ni small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.ni.ok { opacity: 1; border-color: var(--line-strong); background: rgba(232,194,122,.08); }
+.ni.ok i { color: #2a1208; background: radial-gradient(circle at 35% 30%, #fbe7a8, #d9b26a 60%, #9a7330); border-color: #f0cf6a; }
+.ni.sec b { color: var(--muted); font-style: italic; }
+.ni-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(232,194,122,.06); }
+.prem-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.prem-cols > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: rgba(255,255,255,.03); }
+.prem-cols > div.on { border-color: var(--gold-hi); background: rgba(232,194,122,.08); }
+.prem-cols h4 { margin: 2px 0 6px; font: 19px var(--serif); color: var(--gold-hi); font-weight: 400; }
+.prem-cols ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+@media (max-width: 560px) { .prem-cols { grid-template-columns: 1fr; } }
+#adov { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(6,2,3,.92); padding: 20px; }
+.ad-box { width: min(440px, 100%); text-align: center; border: 1px dashed var(--line-strong); border-radius: 14px; padding: 22px 20px; background: #1a0a0e; color: var(--cream); }
+.ad-box small { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+.ad-box b { display: block; margin: 8px 0; font: 22px var(--serif); color: var(--gold-hi); font-weight: 400; }
+.ad-box p { color: var(--beige); font-size: 14px; }
+.ad-count { font: 44px var(--serif); color: var(--gold-hi); margin: 6px 0 12px; }
+.ad-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+/* Cihan: dış ilişkiler ve aylık arz */
+.rw-rel { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 8px 10px; margin: 6px 0; background: rgba(255,255,255,.03); }
+.rw-relh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--beige); }
+.rw-relp { margin-left: auto; color: var(--gold); font-size: 12.5px; }
+.rw-relb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: 4px 0; }
+.rw-relb b { color: var(--cream); font-weight: 600; }
+.rw-spy { font-size: 13px; color: #d8c8f0; background: rgba(120,90,180,.12); border-radius: 8px; padding: 5px 8px; margin: 4px 0; }
+.rw-warn { font-size: 13px; color: var(--warn); margin: 4px 0; }
+.rp-lead { font-style: italic; color: var(--beige); }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin: 8px 0 4px; }
+.rp-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: rgba(255,255,255,.04); display: flex; flex-direction: column; }
+.rp-box small { color: var(--muted); font-size: 11.5px; }
+.rp-box b { font: 22px var(--serif); color: var(--cream); font-weight: 400; }
+.rp-box em, .rp-list em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.rp-box em.ok { color: var(--ok); } .rp-box em.bad { color: var(--bad); }
+.rp-list { margin: 4px 0 8px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.rp-list li.ok { color: #c4dba8; } .rp-list li.bad { color: #f0a08a; }
+.rp-adv { font-style: italic; color: var(--cream); border-left: 2px solid var(--gold); padding-left: 10px; }
+.rpx h4 { margin: 12px 0 4px; font: 18px var(--serif); color: var(--gold-hi); font-weight: 400; }
+.rpx h4 small { color: var(--muted); font-size: 13px; }
