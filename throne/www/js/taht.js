@@ -22,6 +22,9 @@ export function throneRels() {
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
+  // ilk günlerin izleri: 8 yıl sonra "Sen yokken olanlar" sayfasında anılır
+  o.olay = { yorukCocuk: cnt("yoruk_cocuk"), yorukKin: cnt("yoruk_kin"), sipahiKin: cnt("sipahi_kin"), hakaretSus: cnt("hakaret_sustu"),
+    hakaretKarsilik: cnt("hakaret_karsilik"), agop: cnt("agop_dost"), rusvet: cnt("rusvet_aldi"), hasta: cnt("hasta_ziyaret") };
   return o;
 }
 

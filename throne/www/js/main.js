@@ -99,8 +99,8 @@ const ACTIONS = {
     openRealm({ mode: "view", onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
   reign() {
-    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer; 1574 kışında baban vefat eder ve tarih bu kez başka türlü akar: tahta sen çıkarsın.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
+      { text: _t("Yıllar geçsin"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
       { text: _t("Vazgeç"), small: true },
     ]);
   },

@@ -1454,3 +1454,23 @@ body { font-variant-numeric: lining-nums; }
 .choices .b.exit .ch-t { flex: 0 1 auto; }
 .choices .b.exit .ex-i { margin-right: 4px; font-size: 1.05em; }
 .toast.note { max-width: min(92vw, 620px); border: 1px solid #e8c27a; background: linear-gradient(180deg, rgba(74, 26, 22, .97), rgba(40, 12, 10, .97)); color: #f6e2b2; line-height: 1.45; }
+
+/* 0.26: sekiz yıl geçişi */
+.yl-note { opacity: .8; font-style: italic; }
+.yl-cs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.yl-c { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(201,162,74,.55);
+  background: linear-gradient(#fbf3e2, #f1e2c2); color: #3a2414; cursor: pointer; font: inherit; }
+.yl-c:hover, .yl-c:focus-visible { border-color: #b8862e; box-shadow: 0 0 0 2px rgba(201,162,74,.45); }
+.yl-c b { font-size: 1.08em; }
+.yl-c small { opacity: .75; }
+.yl-gs { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.yl-g { font-size: .82em; padding: 2px 7px; border-radius: 999px; background: rgba(47,107,85,.13); color: #24503f; }
+.yl-g.yl-o { background: rgba(0,0,0,.06); color: #6a5a48; }
+.yl-res { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 12px; }
+.yl-res li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed rgba(0,0,0,.12); }
+.yl-res li span { flex: 1; }
+.yl-res li small { opacity: .7; }
+.yl-res li.on b { color: #2f6b55; }
+.yl-away { display: grid; gap: 10px; margin-top: 8px; }
+.yl-away > div { padding: 8px 12px; border-left: 3px solid #c9a24a; background: rgba(201,162,74,.08); border-radius: 0 8px 8px 0; }
+.yl-away p { margin: 3px 0 0; }

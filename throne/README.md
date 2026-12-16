@@ -21,6 +21,21 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.26.0 güncellemesi: sekiz yıl geçişi ve ikna yeteneği
+
+- **Sekiz yıl geçişi.** "Yıllar geçsin" dendiğinde 1567'den 1574'e her yıl ekrana gelir:
+  - Arkada Kütahya (kale, Ulu Cami, şehzade sarayı) mevsimlerle değişir; şehzade 12 yaşından 20 yaşına büyür, sakalı çıkar.
+  - Her yılın tarihî olayı yazılır: Yemen isyanı, Edirne Antlaşması, Astrahan seferi, Kıbrıs, Magosa ve İnebahtı, yeni donanma, Venedik barışı, Tunus'un fethi. Altında Kütahya'dan bir satır vardır.
+  - Dokununca bir sonraki yıla geçilir.
+  - Sonunda tam tarih gelir: **15 Aralık 1574**.
+- **"Bu sekiz yılda…" seçimi.** Kitaplar ve hocalar, kılıç ve talim, at ve av, insanlar arasında ya da her şeyden biraz.
+  - Seçilen alan daha çok büyür (ana yetenekler +5,5'e kadar); diğer bütün yetenekler +1,5 büyür. Hiçbir yetenek düşmez.
+  - "Her şeyden biraz" bütün yetenekleri +2,5 büyütür. "İnsanlar arasında" itibarı da +3 artırır.
+  - Kartlarda yeteneğin şimdiki ve sonraki değeri görünür.
+- **"Sen yokken olanlar" sayfası.** Baban, annen, ağabeyin Murad, Sokollu ve Ferhad Ağa'nın sekiz yılı; ilk haftadaki seçimlerine göre Kerem, Karaca Bey, Hızır Bey, Agop Usta, Kâtip Yahya ve Kütahya halkı da anılır.
+- **Yeni yetenek: İkna.** Pazarlık, aracılık, kaçamak cevap, mektup, sohbet ve fısıldaşma ikna yeteneğini büyütür. Tahtta "Şeyhülislamı ikna et" seçeneği artık ikna ister.
+- Şehzade oyunundan kalan bildirimler harita açılınca temizlenir.
+
 ## 0.25.0 güncellemesi: Empeira adı, düzenli seçimler, olay bildirimi
 
 - Oyunun adı **Empeira** oldu (başlık ekranı, sekme ve uygulama adı, Premium ve destekçi yazıları; Türkçe ve İngilizce). Instagram: @empeira.thegame. Klasör ve kod içi adlar (throne) şimdilik aynı.

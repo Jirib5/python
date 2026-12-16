@@ -20,6 +20,7 @@ import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha
   ensureCourt, culusScene, nizamWord, epilogue, sultanAge, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, compliance, BUILDINGS, BUILDING, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
 const U = {
   open: false, mode: "play", pick: null, sel: null, target: null, hover: null, preview: null,
@@ -32,6 +33,7 @@ const cv = () => el("rw-map");
 export function openRealm(o = {}) {
   buildGeo();
   U.open = true; U.onClose = o.onClose || null;
+  const tz = $("toasts"); if (tz) tz.innerHTML = "";   // şehzade oyunundan kalan bildirimler
   el("realm").hidden = false;
   document.documentElement.classList.add("realm-on");
   el("realm").classList.toggle("rw-viewing", o.mode === "view");
@@ -124,41 +126,49 @@ function startMontage(name, traits, rels) {
   U.montage = { t0: performance.now(), name, traits, rels, crisis: 0 };
   el("rw-battle").hidden = false;
 }
+// Sekiz yıl bitti: önce "Bu sekiz yılda…" seçimi, sonra "Sen yokken olanlar", sonra taht kavgası
+function eightYears() {
+  const M = U.montage; M.crisis = 1; M.stage = "focus"; showStage();
+}
+function showStage() {
+  const M = U.montage; if (!M) return;
+  if (M.stage === "focus") {
+    modal(_t("Bu sekiz yılda…"), focusHtml(M.traits), [], "", true);
+    $("m-acts").innerHTML = ""; $("modal").classList.add("story", "wide");
+  } else if (M.stage === "result") {
+    const f = FOCUS.find(x => x.id === M.focus);
+    modal(f.t, focusResultHtml(f, M.before, M.traits), [{ text: _t("Devam"), main: true, fn: () => { M.stage = "away"; showStage(); } }], "", true);
+    $("modal").classList.add("story");
+  } else if (M.stage === "away") {
+    modal(_t("Sen yokken olanlar"), awayHtml(M.rels), [{ text: _t("Devam"), main: true, fn: () => { M.stage = null; M.focusDone = 1; closeModal(); succession(); } }], "", true);
+    $("modal").classList.add("story", "wide");
+  }
+  sound("page");
+}
+function pickFocus(id) {
+  const M = U.montage, f = FOCUS.find(x => x.id === id); if (!M || !f || M.stage !== "focus") return;
+  M.before = { ...M.traits }; applyFocus(f, M.traits, M.rels); M.focus = id; M.stage = "result";
+  sound("chime"); showStage();
+}
 // Taht kavgası: yıllar akışının sonunda, cülustan önce
 function succession() {
   const M = U.montage; M.crisis = 1;
   showCourt(successionScene(M.traits, M.rels), G, r => {
     if (r.crowned) {
       G.court.murad = r.muradAlive === "esir" ? { st: "esir", ten: 0 } : r.muradAlive ? { st: "ilk", ten: 0 } : { st: "olu", ten: 0 };
-      M.crisis = 2; M.t0 = performance.now() - 5200;
+      M.crisis = 2; M.t0 = performance.now() - DATE_END * 1000;
       return;
     }
     // oyun sonu: yeniden dene ya da çık
     story(r.exile ? _t("Sürgün") : r.spared ? _t("Kafeste bir ömür") : _t("Kanun işledi"), (r.text || "") + _t("\n\nTarih bu kez seni yazmadı. Ama hikâye yeniden denenebilir: Kütahya'daki o geceye dön."), [
-      { text: _t("O geceye dön, yeniden dene"), main: true, fn: () => { closeModal(); M.crisis = 0; M.t0 = performance.now() - 5000; } },
+      { text: _t("O geceye dön, yeniden dene"), main: true, fn: () => { closeModal(); M.crisis = 0; M.t0 = performance.now() - DATE_END * 1000; } },
       { text: _t("Ana menüye çık"), fn: () => { closeModal(); U.montage = null; el("rw-battle").hidden = true; closeRealm(); } }]);
   });
 }
 function drawMontage(ctx, w, h, t) {
-  // 0–5 sn: yıllar akar, şehzade büyür · 5–11 sn: cülus töreni
-  if (t < 5.2) {
-    const k = t / 5.2, year = Math.min(1574, 1566 + Math.floor(k * 9));
-    const seasons = [["#e9d39a", "#b9a46a"], ["#cfe0b0", "#8aa860"], ["#e8c48a", "#b07a3a"], ["#dfe6ee", "#b8c4cc"]];
-    const s = seasons[Math.floor(t * 1.6) % 4];
-    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, s[0]); g.addColorStop(1, s[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // akan yaprak/kar
-    for (let i = 0; i < 40; i++) { const x = (i * 97 + t * 60 * (1 + i % 3)) % w, y = (i * 53 + t * 90) % h; ctx.fillStyle = Math.floor(t * 1.6) % 4 === 3 ? "rgba(255,255,255,.8)" : "rgba(180,90,40,.5)"; ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.fill(); }
-    const age = 12 + k * 8;
-    const look = { full: true, age, beard: age > 17 ? "#4a2a16" : null, beardLen: Math.max(0, (age - 16) * 0.1), mustache: age > 16, hat: "kavuk", top: age > 18 ? "#7a1f2b" : "#2f6b55", robe: age > 18 ? "#7a1f2b" : "#2f6b55", fur: "#6a4a2e", plume: true };
-    const sz = Math.min(h * 0.75, w * 0.6) * (0.85 + k * 0.15);
-    drawTalker(ctx, w / 2, h + sz * 0.03, sz, "sen", { t, look, expr: "dusunceli" });
-    ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,16,10,.85)"; ctx.font = "600 " + Math.max(28, h * 0.09) + _t("px Georgia, serif"); ctx.fillText(String(year), w / 2, h * 0.16);
-    ctx.font = "italic " + Math.max(14, h * 0.03) + _t("px Georgia, serif");
-    const notes = [_t("Kütahya'da güzler, kışlar geçti…"), _t("Kılıç talimi, kitaplar, uzun akşam sofraları…"), _t("Baban İstanbul'da hüküm sürdü; sen büyüdün."), _t("1574 kışı: İstanbul'dan bir ulak geldi.")];
-    ctx.fillText(notes[Math.min(3, Math.floor(k * 4))], w / 2, h * 0.16 + Math.max(24, h * 0.05));
-    return;
-  }
-  const u = t - 5.2;
+  // 0–DATE_END: sekiz yıl akar (yillar.js) · sonrası: cülus töreni
+  if (t < DATE_END) { drawYears(ctx, w, h, t); return; }
+  const u = t - DATE_END;
   // taht odası: kırmızı halı, altın taht, eğilen vezirler
   ctx.fillStyle = "#4a1a16"; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = "#6e2a22"; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(w * (0.08 + i * 0.14), h * 0.3, w * 0.06, Math.PI, 0); ctx.lineTo(w * (0.14 + i * 0.14), h * 0.62); ctx.lineTo(w * (0.02 + i * 0.14), h * 0.62); ctx.closePath(); ctx.fill(); }
@@ -211,8 +221,10 @@ function loop(now) {
   if (courtActive()) { drawCourtFrame(now); return; }
   if (U.montage) {
     const mt = Math.max(0, (now - U.montage.t0) / 1000);
-    if (mt >= 5.2 && !U.montage.crisis && $("modal").hidden) { succession(); return; }
-    if (U.montage.crisis === 1 || (mt >= 5.2 && U.montage.crisis !== 2)) return;
+    const M = U.montage;
+    if (mt >= DATE_END && !M.crisis && $("modal").hidden) { if (M.focusDone) succession(); else eightYears(); return; }
+    if (M.crisis === 1 && M.stage && $("modal").hidden) showStage();   // Esc ile kapatılırsa geri getir
+    if (M.crisis === 1 || (mt >= DATE_END && M.crisis !== 2)) return;
     const [ctx, w, h] = fit(el("rw-battle")); drawMontage(ctx, w, h, mt); return;
   }
   if (U.battle) {
@@ -864,6 +876,7 @@ export function initRealmUI() {
   });
   el("m-body").addEventListener("click", e => {
     if (!U.open) return;
+    const od = e.target.closest("[data-odak]"); if (od) { pickFocus(od.dataset.odak); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch) { closeModal(); select({ c: ch.dataset.rwc }); return; }
     const ca = e.target.closest("[data-rwa]"); if (ca) { closeModal(); select({ a: +ca.dataset.rwa }); return; }
     const cf = e.target.closest("[data-rwf]"); if (cf) { closeModal(); select({ f: +cf.dataset.rwf }); return; }
@@ -889,7 +902,14 @@ export function initRealmUI() {
   });
   el("m-body").addEventListener("change", e => { if (e.target.closest("[data-tax]") && G) saveRealm(); });
   el("rw-battle").addEventListener("click", () => {
-    if (U.montage) { if ((performance.now() - U.montage.t0) / 1000 > 7.5) endMontage(); else U.montage.t0 -= 2500; return; }
+    if (U.montage) {
+      const M = U.montage, mt = (performance.now() - M.t0) / 1000;
+      if (M.crisis === 1) return;
+      if (M.crisis === 2) { if (mt > DATE_END + 2.3) endMontage(); else M.t0 -= 2500; return; }
+      // yıllar: bir sonraki yıla geç; son yılda tarih kartına, kartta sona
+      const nx = mt < YEARS_END ? (Math.floor(mt / YEAR_LEN) + 1) * YEAR_LEN : DATE_END;
+      M.t0 -= (nx - mt) * 1000 + 30; return;
+    }
     if (!U.battle) return;
     const L = BATTLE_LEN[U.battle.b.kind] || 6, bt = (performance.now() - U.battle.t0) / 1000;
     if (bt < L - 0.5) U.battle.t0 = performance.now() - (L - 0.4) * 1000; else nextBattle();

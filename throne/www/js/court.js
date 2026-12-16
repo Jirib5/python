@@ -388,7 +388,7 @@ const AG = [
     ch: [
       { t: _t("Fetvaya uy, yıktır"), fx: g => { fx.unrest(g, -0.03); return _t("Kılıç Ali Paşa'nın adamları bir gecede rasathaneyi yerle bir etti. Takiyüddin'in aletleri denize atıldı."); } },
       { t: _t("⚔ Rasathane yaşayacak"), need: ["cesaret", 35], fx: g => { fx.unrest(g, 0.04); fx.pres(g, 8); g.court.bonus += 1; return _t("\"Gökleri okumak günah değil, ilimdir.\" Ulema homurdanıyor; ama Avrupa'dan bilginler İstanbul'a mektup yazmaya başladı."); } },
-      { t: _t("Şeyhülislamı ikna et"), need: ["zeka", 40], fx: g => { fx.pres(g, 5); return _t("Saatlerce konuştunuz; sonunda Şeyhülislam bir şart koştu: müneccimlik yapılmayacak, yalnızca takvim hesabı. Rasathane kaldı."); } },
+      { t: _t("Şeyhülislamı ikna et"), need: ["ikna", 30], fx: g => { fx.pres(g, 5); return _t("Saatlerce konuştunuz; sonunda Şeyhülislam bir şart koştu: müneccimlik yapılmayacak, yalnızca takvim hesabı. Rasathane kaldı."); } },
     ] },
   { id: "fas", at: [1576, 1], to: 1577, t: _t("Faslı şehzadenin ricası"), who: ["elci", "sinan"],
     x: _t("Faslı Şehzade Abdülmelik huzurda: \"Amcam tahtımı gasbetti. Bana Cezayir'den asker verin; Fas'ı Osmanlı'nın dostu yapayım, adınıza hutbe okutayım.\""),
@@ -644,7 +644,7 @@ export const choiceLock = (g, ch, traitsOverride) => {
   const [tr, v] = ch.need, have = traitsOverride ? Math.floor(traitsOverride[tr] || 0) : T(g, tr);
   return have >= v ? null : TRAIT_TR[tr] + " " + v + _t(" gerekir (sende ") + have + ")";
 };
-export const TRAIT_TR = { zeka: _t("Zekâ"), gozlem: _t("Gözlem"), sabir: _t("Sabır"), kuvvet: _t("Kuvvet"), dayaniklilik: _t("Dayanıklılık"), binicilik: _t("Binicilik"), cesaret: _t("Cesaret"), sosyal: _t("Sosyal beceri"), siyasi: _t("Siyasî bilgi") };
+export const TRAIT_TR = { zeka: _t("Zekâ"), gozlem: _t("Gözlem"), sabir: _t("Sabır"), kuvvet: _t("Kuvvet"), dayaniklilik: _t("Dayanıklılık"), binicilik: _t("Binicilik"), cesaret: _t("Cesaret"), sosyal: _t("Sosyal beceri"), ikna: _t("İkna"), siyasi: _t("Siyasî bilgi") };
 export { pct as chancePct };
 void COUNTRIES;
 
