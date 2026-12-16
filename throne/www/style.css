@@ -1440,3 +1440,4 @@ body { font-variant-numeric: lining-nums; }
 .pm-sup p { margin: 0; font-size: 14px; line-height: 1.5; }
 .pm-vote { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
 .pm-vote b { width: 100%; font-size: 13px; color: var(--gold-hi); }
+.bquit { white-space: nowrap; flex-shrink: 0; }

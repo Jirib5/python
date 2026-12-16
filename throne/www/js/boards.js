@@ -86,7 +86,7 @@ function bestMove(b, level) {
     if (!replies.length) s = inCheck(nb, 1) ? 1000 : 0;
     else if (level >= 2) { s = 1e9; for (const r of replies) { const v = material(apply(nb, r)); if (v < s) s = v; } }
     else s = material(nb);
-    s += Math.random() * (level >= 2 ? 0.35 : 1.2);
+    s += Math.random() * (level >= 3 ? 0.08 : level >= 2 ? 0.35 : 1.2);
     if (s > bestS) { bestS = s; best = m; }
   }
   return best;
@@ -181,10 +181,11 @@ function mangalaAI(p, level) {
   }
   return best;
 }
-export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), level = 1 } = {}) {
+export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), level = 1, lines = {} } = {}) {
   const ui = overlay("mangala", opp, oppName, _t("Mangala"));
   let p = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn = 1, over = false, think = false, moves = 0;
-  ui.say(_t("Taşlar kırk sekiz, şehzadem. Benim dedem bu tahtayı Kütahya taşından oymuş. Buyurun."));
+  const L = { start: _t("Taşlar kırk sekiz, şehzadem. Benim dedem bu tahtayı Kütahya taşından oymuş. Buyurun."), took: [_t("Vay! Kaptınız."), _t("Gözünüz keskin, şehzadem.")], mine: _t("Bunları ben alayım."), again: _t("Bir daha bana!"), ...lines };
+  ui.say(L.start);
   return new Promise(resolve => {
     const end = res => { if (over) return; over = true; render(); setTimeout(() => { ui.close(); resolve({ ...res, moves, you: p[6], them: p[13] }); }, res.resigned ? 0 : 1800); };
     ui.onQuit(() => end({ win: false, resigned: true }));
@@ -192,16 +193,16 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
     function render() {
       const pit = (k, mine) => `<button type="button" class="pit${mine && turn === 1 && !over && p[k] ? " can" : ""}" data-pit="${k}" ${mine ? "" : "disabled"} aria-label="${p[k]} taş"><span class="st">${stones(p[k], k)}</span><b>${p[k]}</b></button>`;
       ui.board.innerHTML = `<div class="mb"><div class="store">${stones(p[13], 13)}<b>${p[13]}</b></div><div class="rows"><div class="row">${[12, 11, 10, 9, 8, 7].map(k => pit(k, false)).join("")}</div><div class="row">${[0, 1, 2, 3, 4, 5].map(k => pit(k, true)).join("")}</div></div><div class="store mine">${stones(p[6], 6)}<b>${p[6]}</b></div></div>`;
-      ui.status(over ? "" : turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun. Son taş hazinene düşerse bir daha oynarsın.") : _t("Yusuf Usta düşünüyor…"));
+      ui.status(over ? "" : turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun. Son taş hazinene düşerse bir daha oynarsın.") : _t("Rakip düşünüyor…"));
     }
     function finish() { end(p[6] > p[13] ? { win: true } : p[6] === p[13] ? { draw: true } : { win: false }); }
     function play(i, who) {
       const r = sow(p, i, who); p = r.p; moves++;
       for (let k = 0; k < Math.min(6, p[i] + 3); k++) setTimeout(() => hooks.sound("stone"), k * 70);
-      if (r.cap) ui.say(who === 1 ? [_t("Vay! Kaptınız."), _t("Gözünüz keskin, şehzadem.")][moves % 2] : _t("Bunları ben alayım."), who === 1 ? "endiseli" : "gururlu");
+      if (r.cap) ui.say(who === 1 ? [].concat(L.took)[moves % [].concat(L.took).length] : L.mine, who === 1 ? "endiseli" : "gururlu");
       if (r.done) { render(); return finish(); }
       turn = r.again ? who : -who;
-      if (r.again && who === -1) ui.say(_t("Bir daha bana!"), "gururlu");
+      if (r.again && who === -1) ui.say(L.again, "gururlu");
       render();
       if (turn === -1) { think = true; setTimeout(() => { think = false; if (!over) { const m = mangalaAI(p, level); if (m == null) return finish(); play(m, -1); } }, 700); }
     }
@@ -217,7 +218,7 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
 
 // ============================================================ sahnelere bağla
 import { S as _S, flag, setFlag, addCounter, counter, isBetween, journal, mod as _mod } from "./state.js";
-import { changeRel } from "./sim.js";
+import { changeRel, placeNow, availableNow, fatherAway } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
 import { addItibar } from "./horse.js";
 
@@ -227,6 +228,7 @@ async function afterGame(sc, res, o) {
   const r = await sc.run({ title: o.busy, minutes: Math.max(15, Math.min(60, Math.round(res.moves * (o.flag === "satranc_i" ? 0.8 : 1.5)))), kind: "zihinsel", mental: 3, physical: 0,
     traits: won ? o.win : draw ? o.draw : o.lose, live: false, real: 0.8, who: o.who });
   if (won) changeRel(o.who, "saygi", 2); else changeRel(o.who, "sevgi", 1);
+  if (o.extra) o.extra(res);
   if (won && counter(o.flag + "_galip") === 3) addItibar(1, o.fame);
   if (won && counter(o.flag + "_galip") === 1) journal(o.firstWin, "eglence", [o.flag]);
   sc.after(res.resigned ? o.resign : won ? o.winText : draw ? o.drawText : o.loseText, r);
@@ -235,8 +237,69 @@ async function afterGame(sc, res, o) {
 (hooks.dailyMore = hooks.dailyMore || []).push(
   () => !flag("satranc_i") && _mod() < 1050 ? { id: "satranc", title: _t("Abdi Efendi ile satranç"), place: "kutuphane", from: 780, to: 1050 } : null,
   () => !flag("mangala_i") && _mod() < 1080 ? { id: "mangala", title: _t("Yusuf Usta ile mangala"), place: "bahce", from: 600, to: 1080 } : null);
+// ---------- Hoca Sinan Efendi: öğleden sonra kütüphanede, satranç dersi gibi oynar
+const hocaHere = () => placeNow("hoca") === "kutuphane" && availableNow("hoca");
 sceneExtras.push((sc, place) => {
+  if (place !== "kutuphane" || !hocaHere()) return null;
+  const g = counter("satranc_h_galip"), lvl = g >= 2 ? 3 : 2;
+  const hoca = flag("satranc_h") ? { text: _t("Hocanla"), disabled: true, reason: _t("Bugün hocanla oynadın. \"Bir ders günde bir kez iyi öğrenilir.\"") } : { text: _t("Hocanla (zor, ders gibi)"), fn: hocaGame, main: true };
+  const abdi = abdiExtra(sc, place, true);
+  return { text: _t("♟ Satranç oyna"), fn: () => {
+    sc.setText(_t("Kiminle oynayacaksın?"));
+    sc.setChoices([hoca, abdi && { ...abdi, text: abdi.disabled ? _t("Abdi Efendi'yle") : _t("Abdi Efendi'yle (kolay)") }, { text: _t("Geri"), fn: () => sc.menu(), small: true }].filter(Boolean));
+  } };
+  async function hocaGame() {
+    const res = await playChess({ opp: "hoca", oppName: _t("Hoca Sinan Efendi"), level: lvl, lines: {
+      start: g ? _t("Yine mi geldin? Güzel. Bu sefer atlarını erken çıkar.") : _t("Satranç, şehzadem, sabrın dersidir. Önce merkezi tut, sonra saldır."),
+      took: _t("Hmm. Bu taşı ucuza verdim; sen vermemeyi öğren."), check: _t("Şah. Acele eden şahını kaybeder."),
+    } });
+    await afterGame(sc, res, { flag: "satranc_h", busy: _t("Hocanla hamleleri konuşuyorsun"), who: "hoca",
+      // Hoca her oyunu derse çevirir: kaybetsen de öğrenirsin.
+      win: { zeka: 1, sabir: .5 }, draw: { zeka: .7, sabir: .4 }, lose: { zeka: .6, sabir: .4 },
+      extra: r => { if (r.win) changeRel("hoca", "guven", 2); },
+      fame: _t("Hoca Sinan Efendi'yi satrançta üç kez yendin; ulema arasında konuşuluyor:"),
+      firstWin: _t("Satrançta hocanı ilk kez yendin. Sakalını sıvazladı."),
+      winText: _t("Hoca şahını yatırıyor, sakalını sıvazlıyor: \"Mat. Bunu ben öğrettim ama sen buldun. Hocanın en büyük sevinci, yenilmektir.\""),
+      drawText: _t("Hoca gülümsüyor: \"Berabere. Sabrın gelişiyor. Yarın atlarını daha erken çıkar.\""),
+      loseText: _t("Hoca son hamleyi yapıp tahtayı sana çeviriyor: \"Mat. Şimdi bak: on hamle önce vezirini neden oraya sürdün? Bir dahakine sormadan önce düşün.\"\n\nHamleleri birlikte geri alıyorsunuz; yenilsen de öğrendin."),
+      resign: _t("Taşları toplarken hoca elini tutuyor: \"Pes etmek kolay. Ama kaybedeceğin oyunu da sonuna kadar oyna; asıl ders oradadır.\"") });
+  }
+});
+// ---------- Baban: ilk gün ikindide bahçede. Yarın yola çıkacağını bilmiyorsun.
+const babaHere = () => placeNow("baba") === "bahce" && availableNow("baba") && !fatherAway();
+const babaGame = (sc, kind) => async () => {
+  const chess = kind === "satranc";
+  const res = chess
+    ? await playChess({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Gel bakalım, aslanım. Beyazlar senin; ama baban kolay yenilmez."), took: _t("Ha! Babanın atını aldın demek."), check: _t("Şah! Kaç bakalım, oğlum.") } })
+    : await playMangala({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Manisa'da senin yaşındayken dedemle oynardım. O hep yenerdi. Haydi bakalım."), took: [_t("Aferin! Gözün açık."), _t("Vay, babanı soydun!")], mine: _t("Bunlar babanın."), again: _t("Bir daha bana, oğlum!") } });
+  await afterGame(sc, res, { flag: "baba_oyun", busy: chess ? _t("Babanla satranç oynuyorsun") : _t("Babanla mangala oynuyorsun"), who: "baba",
+    win: { zeka: .6, cesaret: .3 }, draw: { zeka: .4, sosyal: .2 }, lose: { zeka: .3, sosyal: .3 },
+    extra: r => {
+      addCounter("baba_oyun_bitti");
+      if (r.resigned) { changeRel("baba", "saygi", -3); return; }
+      if (r.win) { changeRel("baba", "saygi", 4); changeRel("baba", "guven", 2); addItibar(1); }
+      else changeRel("baba", "sevgi", 3);
+      journal(r.win ? _t("İkindide bahçede babanı yendin. \"Murad beni hiç yenemedi,\" dedi.") : _t("İkindide bahçede babanla oynadın. Yenildin ama baban uzun zamandır ilk kez bu kadar güldü."), "olay", ["aile"]);
+    },
+    fame: "", firstWin: _t("Babanı ilk kez yendin."),
+    winText: _t("Baban taşlara bakıp uzun uzun gülüyor, sonra omzuna vuruyor: \"Murad beni hiç yenemedi, biliyor musun?\" Bir an susuyor; gözü uzaklara, İstanbul yoluna gidiyor. \"Aklını sakla, oğlum. Bir gün lazım olacak.\""),
+    drawText: _t("Baban taşları karıştırıyor: \"Berabere. Ne sen bana boyun eğdin, ne ben sana. Kardeşler de böyle olmalı.\""),
+    loseText: _t("Baban son taşı koyup arkasına yaslanıyor; yüzü gülüyor: \"Yenildin ama iyi direndin. Bir gün bu bahçede beni yeneceksin.\" Musahipleri alkışlıyor."),
+    resign: _t("Taşları bırakıyorsun. Babanın yüzü soğuyor: \"Selim'in oğlu pes etmez. Bir daha oynarsan sonuna kadar oyna.\"") });
+};
+sceneExtras.push((sc, place) => {
+  if (place !== "bahce" || !babaHere() || counter("baba_oyun_bitti")) return null;
+  return { text: _t("★ Babanla oyna"), main: true, fn: () => {
+    sc.setText(_t("Baban musahiplerinin arasından sana el ediyor: \"Gel, aslanım. Satranç mı, mangala mı?\""));
+    sc.setChoices([{ text: _t("Satranç"), fn: babaGame(sc, "satranc"), main: true }, { text: _t("Mangala"), fn: babaGame(sc, "mangala") }, { text: _t("Geri"), fn: () => sc.menu(), small: true }]);
+  } };
+});
+(hooks.dailyMore = hooks.dailyMore || []).push(
+  () => !fatherAway() && !counter("baba_oyun_bitti") && _mod() < 1050 ? { id: "babaoyun", title: _t("Babanla bahçede oyun"), place: "bahce", from: 960, to: 1050 } : null,
+  () => !flag("satranc_h") && _mod() < 1020 ? { id: "hocasatranc", title: _t("Hocanla satranç"), place: "kutuphane", from: 780, to: 1020 } : null);
+function abdiExtra(sc, place, inMenu) {
   if (place === "kutuphane" && isBetween(780, 1050)) {
+    if (hocaHere() && !inMenu) return null;   // hoca da buradaysa "♟ Satranç oyna" altında
     if (flag("satranc_i")) return { text: _t("Abdi Efendi ile satranç"), disabled: true, reason: _t("Bugün bir oyun oynadınız. \"Satranç da kitap gibi, şehzadem; her gün bir sayfa.\"") };
     const lvl = counter("satranc_i_galip") >= 2 ? 2 : 1;
     return { text: _t("Abdi Efendi ile satranç oyna"), fn: async () => {
@@ -266,4 +329,5 @@ sceneExtras.push((sc, place) => {
     } };
   }
   return null;
-});
+}
+sceneExtras.push((sc, place) => abdiExtra(sc, place));
