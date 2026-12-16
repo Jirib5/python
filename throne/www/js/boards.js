@@ -255,13 +255,13 @@ sceneExtras.push((sc, place) => {
     } });
     await afterGame(sc, res, { flag: "satranc_h", busy: _t("Hocanla hamleleri konuşuyorsun"), who: "hoca",
       // Hoca her oyunu derse çevirir: kaybetsen de öğrenirsin.
-      win: { zeka: 1, sabir: .5 }, draw: { zeka: .7, sabir: .4 }, lose: { zeka: .6, sabir: .4 },
+      win: { zeka: 1, sabir: .5 }, draw: { zeka: .7, sabir: .4 }, lose: { zeka: -0.1, sabir: .6 },
       extra: r => { if (r.win) changeRel("hoca", "guven", 2); },
       fame: _t("Hoca Sinan Efendi'yi satrançta üç kez yendin; ulema arasında konuşuluyor:"),
       firstWin: _t("Satrançta hocanı ilk kez yendin. Sakalını sıvazladı."),
       winText: _t("Hoca şahını yatırıyor, sakalını sıvazlıyor: \"Mat. Bunu ben öğrettim ama sen buldun. Hocanın en büyük sevinci, yenilmektir.\""),
       drawText: _t("Hoca gülümsüyor: \"Berabere. Sabrın gelişiyor. Yarın atlarını daha erken çıkar.\""),
-      loseText: _t("Hoca son hamleyi yapıp tahtayı sana çeviriyor: \"Mat. Şimdi bak: on hamle önce vezirini neden oraya sürdün? Bir dahakine sormadan önce düşün.\"\n\nHamleleri birlikte geri alıyorsunuz; yenilsen de öğrendin."),
+      loseText: _t("Hoca son hamleyi yapıp tahtayı sana çeviriyor: \"Mat. Şimdi bak: on hamle önce vezirini neden oraya sürdün? Bir dahakine sormadan önce düşün.\"\n\nHamleleri birlikte geri alıyorsunuz. Yenilgi zekâyı değil, sabrı büyütür."),
       resign: _t("Taşları toplarken hoca elini tutuyor: \"Pes etmek kolay. Ama kaybedeceğin oyunu da sonuna kadar oyna; asıl ders oradadır.\"") });
   }
 });
@@ -273,7 +273,7 @@ const babaGame = (sc, kind) => async () => {
     ? await playChess({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Gel bakalım, aslanım. Beyazlar senin; ama baban kolay yenilmez."), took: _t("Ha! Babanın atını aldın demek."), check: _t("Şah! Kaç bakalım, oğlum.") } })
     : await playMangala({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Manisa'da senin yaşındayken dedemle oynardım. O hep yenerdi. Haydi bakalım."), took: [_t("Aferin! Gözün açık."), _t("Vay, babanı soydun!")], mine: _t("Bunlar babanın."), again: _t("Bir daha bana, oğlum!") } });
   await afterGame(sc, res, { flag: "baba_oyun", busy: chess ? _t("Babanla satranç oynuyorsun") : _t("Babanla mangala oynuyorsun"), who: "baba",
-    win: { zeka: .6, cesaret: .3 }, draw: { zeka: .4, sosyal: .2 }, lose: { zeka: .3, sosyal: .3 },
+    win: { zeka: .6, cesaret: .3 }, draw: { zeka: .4, sosyal: .2 }, lose: { zeka: -0.1, sabir: .5, sosyal: .2 },
     extra: r => {
       addCounter("baba_oyun_bitti");
       if (r.resigned) { changeRel("baba", "saygi", -3); return; }
@@ -305,7 +305,7 @@ function abdiExtra(sc, place, inMenu) {
     return { text: _t("Abdi Efendi ile satranç oyna"), fn: async () => {
       const res = await playChess({ opp: "abdi", oppName: _t("Abdi Efendi"), level: lvl, lines: { start: _t("Ceviz tahtayı Halep'ten getirttim, şehzadem. Beyazlar sizin."), took: _t("Hmm… bunu görmemişim."), check: _t("Şah, şehzadem!") } });
       await afterGame(sc, res, { flag: "satranc_i", busy: _t("Satranç tahtasının başındasın"), who: "abdi",
-        win: { zeka: .8, sabir: .3 }, draw: { zeka: .5, sabir: .2 }, lose: { zeka: .3, sabir: .2 },
+        win: { zeka: .8, sabir: .3 }, draw: { zeka: .5, sabir: .2 }, lose: { zeka: -0.1, sabir: .4 },
         fame: _t("Sarayda Abdi Efendi'yi satrançta yenen şehzade konuşuluyor:"),
         firstWin: _t("Satrançta Abdi Efendi'yi ilk kez yendin."),
         winText: _t("Abdi Efendi şahını yavaşça yatırıyor ve gözlüğünü çıkarıp siliyor: \"Mat. Hocanıza söyleyeyim, şehzadem; aklınız keskinleşmiş.\""),
@@ -319,7 +319,7 @@ function abdiExtra(sc, place, inMenu) {
     return { text: _t("Yusuf Usta ile mangala oyna"), fn: async () => {
       const res = await playMangala({ opp: "bostanci", oppName: _t("Yusuf Usta"), level: counter("mangala_i_galip") >= 2 ? 2 : 1 });
       await afterGame(sc, res, { flag: "mangala_i", busy: _t("Mangala taşlarını sayıyorsun"), who: "bostanci",
-        win: { zeka: .5, gozlem: .3 }, draw: { zeka: .3, gozlem: .2 }, lose: { zeka: .2, gozlem: .2 },
+        win: { zeka: .5, gozlem: .3 }, draw: { zeka: .3, gozlem: .2 }, lose: { zeka: -0.1, sabir: .4, gozlem: .1 },
         fame: _t("Bahçıvanlar şehzadenin mangalada ustalarını yendiğini anlatıyor:"),
         firstWin: _t("Mangalada Yusuf Usta'yı ilk kez yendin."),
         winText: _t("Yusuf Usta hazinesindeki taşları sayıp başını kaşıyor: \"Yenildim, şehzadem. Dedem görse 'taşı sayan değil, kuyuyu gören kazanır' derdi. Siz kuyuyu gördünüz.\""),

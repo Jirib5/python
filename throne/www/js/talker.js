@@ -29,6 +29,7 @@ export const LOOKS = {
   yoruk:    { skin: "#b9805a", robe: "#6a3a22", trim: "#c9a24a", inner: "#d8c8a8", hat: "kulah", cap: "#ece4d2", beard: "#e8e4dc", beardLen: 0.9, mustache: true, fur: "#5a3a22", age: 62 },
   muderris: { skin: "#e0b090", robe: "#1e2a3a", trim: "#d8cfa8", inner: "#e8e0cc", hat: "orfi", beard: "#1a1410", beardLen: 0.9, age: 45 },
   agop:     { skin: "#d2a07a", robe: "#2e3e66", trim: "#a8282a", inner: "#e8dcc4", hat: "takke", cap: "#3a3a5a", beard: "#3a2a1e", beardLen: 0.6, mustache: true, age: 50 },
+  hizir:    { skin: "#c8946a", robe: "#5a2418", trim: "#b08a3a", inner: "#d8c8a8", hat: "kavuk", top: "#5a2418", beard: "#1e140c", beardLen: 0.45, mustache: true, fur: "#3a2a1a", age: 44 },
   ulak:     { skin: "#c48a62", robe: "#7a4a22", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#7a1f2b", mustache: true, beard: "#2a1a10", beardLen: 0.12, age: 30 },
   kerem:    { skin: "#c08458", robe: "#6a5a44", trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: "#8a3a2a", age: 13 },
   huseyin:  { skin: "#e0b090", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#2c4f7c", beard: "#3a2a1e", beardLen: 0.6, fur: "#5a3a22", age: 40 },
