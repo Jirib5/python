@@ -51,19 +51,28 @@ export function rewardedAd(placement) {
   });
 }
 
-// ---------- duraklatma hakkı
-// Ücretsiz: her oyun günü 3 duraklatma (gece yarısı yenilenir). Uygulamadan çıkınca, menüde
-// ya da tam ekran olaylarda oyun zaten kendiliğinden durur; bunlar hak harcamaz.
-// Premium: sınırsız.
-export const FREE_PAUSES = 3;
-const pz = () => { const d = dayIndex(); if (!S.w.pz || S.w.pz.day !== d) S.w.pz = { day: d, used: 0, bonus: 0 }; return S.w.pz; };
-export const pausesLeft = () => isPremium() ? Infinity : Math.max(0, FREE_PAUSES + pz().bonus - pz().used);
-export function usePause() {
-  if (isPremium()) return true;
-  if (pausesLeft() <= 0) return false;
-  pz().used++; return true;
-}
-export const addPauses = n => { pz().bonus += n; };
+// ---------- zaman: duraklatma yok
+// Konuşma, sahne, çarşı ya da bir pencere açıkken saat kendiliğinden durur; bir iş yaparken akar.
+// Uygulamadan çıkınca da durur. Bu yüzden duraklatma düğmesi ve hakkı kalktı.
+
+// ---------- hız (Premium): saatin ve işlerin akışı 2×, 3× ya da 5×
+export const SPEEDS = [1, 2, 3, 5];
+export const speedMult = () => isPremium() ? (SPEEDS.includes(read().speed) ? read().speed : 1) : 1;
+export const nextSpeed = () => { const i = SPEEDS.indexOf(speedMult()); write({ speed: SPEEDS[(i + 1) % SPEEDS.length] }); return speedMult(); };
+
+// ---------- destekçi paketi (tek seferlik; mağaza sürümünde ayrı ürün)
+// Bütün kozmetikler ve bütün atlar (hepsine hemen binilir). Güç ya da akçe vermez.
+// Yalnız destekçilere: kurucu kaftanı, kurucu çulu, odana kurucu sancağı; "Kurucu destekçi" mührü;
+// oyun sonunda destekçiler listesinde adın; sıradaki içeriğe oy.
+export const isSupporter = () => !!read().sup;
+export const setSupporter = v => write({ sup: !!v });
+export const VOTE_OPTS = [["cirit", _t("Cirit: atlı takım oyunu")], ["sancak", _t("Sancak işleri")], ["kutahya", _t("Kütahya şehri")]];
+export const myVote = () => read().vote || "";
+export const castVote = id => write({ vote: id });
+
+// ---------- premium kozmetikleri: premium oyuncu her günlük ihsanda bir tane daha açar
+export const premiumCos = () => read().cos || [];
+export const addPremiumCos = id => { const c = premiumCos(); if (!c.includes(id)) write({ cos: [...c, id] }); };
 
 // ---------- dokununca hızlandırma (Premium)
 // Premium: animasyonlu bir işte resme dokununca iş neredeyse anında biter.

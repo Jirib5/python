@@ -18,8 +18,10 @@ export function finishSpend() { const sp = R.spend; R.spend = null; R.accum = 0;
 
 export function step(dt) {
   if (!R.running || R.paused || R.hold || !S) return;
-  let rate = S.speed / C.REAL_SEC_PER_MIN;
-  if (R.spend) rate = Math.max(rate, R.spend.rate);
+  if (hooks.frozen && hooks.frozen()) return;          // konuşma, sahne, çarşı: saat bekler
+  const mult = hooks.speedMult ? hooks.speedMult() : 1; // Premium hız
+  let rate = S.speed * mult / C.REAL_SEC_PER_MIN;
+  if (R.spend) rate = Math.max(rate, R.spend.rate * mult);
   R.accum += dt * rate;
   let moved = false, guard = 0;
   while (R.accum >= 1 && guard++ < 2000) {

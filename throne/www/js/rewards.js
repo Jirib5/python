@@ -6,7 +6,8 @@ import { BOOKS } from "./config.js";
 import { S, dayIndex, hooks } from "./state.js";
 import { minuteListeners } from "./sim.js";
 import { addItibar } from "./horse.js";
-import { isPremium, rewardedAd, adsLeftToday } from "./premium.js";
+import { isPremium, rewardedAd, adsLeftToday, premiumCos, addPremiumCos } from "./premium.js";
+import { ITEMS } from "./shop.js";
 import { modal } from "./ui.js";
 import { G, incomeBase } from "./realm.js";
 import { esc } from "./util.js";
@@ -52,6 +53,8 @@ function apply(rw, mult, mode) {
   if (rw.item) { S.w.inv[rw.item[0]] = (S.w.inv[rw.item[0]] || 0) + 1; parts.push(rw.item[1].toLocaleLowerCase(LOC)); }
   if (rw.hilat) parts.push(_t("Sadakat hil'ati (Çarşı → Kıyafet'ten giyebilirsin)"));
   if (rw.itibar) { addItibar(rw.itibar); parts.push(_t("itibar +1")); }
+  // Premium: her ihsanda henüz açılmamış bir kozmetik kaftan
+  if (isPremium()) { const next = ITEMS.find(i => i.special === "prem" && !premiumCos().includes(i.id)); if (next) { addPremiumCos(next.id); parts.push(next.name + _t(" (Çarşı → Kıyafet)")); } }
   return parts.join(", ");
 }
 function claim(mult, mode) {

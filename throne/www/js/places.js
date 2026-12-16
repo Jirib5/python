@@ -8,6 +8,7 @@ import {
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday } from "./util.js";
 import { modal } from "./ui.js";
+import { isSupporter } from "./premium.js";
 import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, idleChoice, openScene } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
@@ -109,7 +110,7 @@ SCENES.oda = () => {
     intro: () => {
       const m = mod();
       if (m < 360 || m >= 1260) return _t("Odan karanlık; yalnızca kandilin titrek ışığı yanıyor. Pencereden kalenin siluetini görüyorsun.");
-      return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya kalesi görünüyor.");
+      return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya kalesi görünüyor.") + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
     },
     choices: () => {
       const s = sleepBlock(), r = restBlock(10);

@@ -1,4 +1,5 @@
 // Cihan arayüzü: devlet seçimi, harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
+import { isSupporter } from "./premium.js";
 import { _t } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
@@ -339,7 +340,9 @@ function endSummary() {
 function reignEnd() {
   G.over = 1; U.auto = false; U.busy = false; U.evQ = []; saveRealm(); renderAll();
   const E = epilogue(G);
-  story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text, [
+  // Oyun sonu: destekçiler listesi (mağaza sürümünde sunucudan gelir; burada bu cihazın destekçisi)
+  const sup = isSupporter() ? _t("\n\nTHRONE'u destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
+  story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text + sup, [
     { text: _t("Ana menüye dön"), main: true, fn: () => { closeModal(); closeRealm(); } },
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
 }
