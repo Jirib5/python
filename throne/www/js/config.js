@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.27.0";
+export const VERSION = "0.28.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -208,21 +208,50 @@ export const FAMILY = ["baba", "anne", "murad", "ismihan", "sokollu"];
 // Haritada simge olarak görünen kişiler
 export const MAP_PEOPLE = ["baba", "anne", "hoca", "ferhad", "bostanci"];
 
-// ---------- saray haritası: 1000×620 sanal birim; x,y,w,h bina kutusu; door: giriş noktası
+// ---------- saray haritası: 1000×620 sanal birim; x,y,w,h bina kutusu; door: giriş noktası; node: yürüme ağındaki durak
+// Kütahya sancak sarayı üç bölümdür: iç saray (harem: odalar, iç bahçe), selamlık (babanın divanı), dış avlu (birun).
 export const PLACES = {
-  oda:       { name: _t("Odan"), short: _t("Odan"), x: 80, y: 70, w: 160, h: 110, door: [160, 180], hours: null, info: _t("Yatağın, yazı masan ve pencereden kale.") },
-  anne:      { name: _t("Annenin dairesi"), short: _t("Annen"), x: 80, y: 205, w: 170, h: 125, door: [250, 268], hours: [360, 1200], info: _t("Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur.") },
-  hamam:     { name: _t("Hamam"), short: _t("Hamam"), x: 80, y: 360, w: 170, h: 120, door: [250, 420], hours: [360, 1200], info: _t("Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin.") },
-  ders:      { name: _t("Ders odası"), short: _t("Ders"), x: 320, y: 70, w: 170, h: 115, door: [405, 185], hours: [420, 1080], info: _t("Hoca Sinan Efendi sabahları burada ders verir.") },
-  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 515, y: 70, w: 160, h: 115, door: [595, 185], hours: [720, 1200], info: _t("Babanın kitapları ve sarayın yazmaları. 12:00'de açılır, 20:00'de kapanır.") },
-  bahce:     { name: _t("Saray bahçesi"), short: _t("Bahçe"), x: 320, y: 225, w: 355, h: 205, door: [497, 430], hours: [300, 1320], info: _t("Serviler, havuz, nar ağaçları. Bahçıvan Yusuf Usta burada çalışır.") },
-  baba:      { name: _t("Selamlık"), short: _t("Selamlık"), x: 715, y: 70, w: 205, h: 160, door: [715, 190], hours: [360, 1260], info: _t("Babanın dairesi ve sancağın divanı.") },
-  talim:     { name: _t("Talim meydanı"), short: _t("Talim"), x: 715, y: 265, w: 205, h: 170, door: [715, 350], hours: [420, 1080], info: _t("Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı.") },
-  ahir:      { name: _t("Ahır"), short: _t("Ahır"), x: 715, y: 465, w: 205, h: 95, door: [715, 512], hours: [360, 1140], info: _t("Atın Kırat burada.") },
-  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 80, y: 505, w: 170, h: 90, door: [250, 550], hours: [420, 1200], info: _t("Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
-  avlu:      { name: _t("Avlu ve kapı"), short: _t("Avlu"), x: 380, y: 465, w: 240, h: 100, door: [500, 465], hours: null, info: _t("Gelen gidenin, ulakların ve muhafızların yeri.") },
+  oda:       { name: _t("Odan"), short: _t("Odan"), x: 60, y: 60, w: 175, h: 108, door: [147, 168], node: "rtl", hours: null, info: _t("Yatağın, yazı masan ve pencereden kale. İç sarayın üst kanadında.") },
+  ders:      { name: _t("Ders odası"), short: _t("Ders"), x: 235, y: 60, w: 170, h: 108, door: [320, 168], node: "rt", hours: [420, 1080], info: _t("Hoca Sinan Efendi sabahları burada ders verir.") },
+  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 405, y: 60, w: 160, h: 108, door: [485, 168], node: "rtr", hours: [720, 1200], info: _t("Babanın kitapları ve sarayın yazmaları. 12:00'de açılır, 20:00'de kapanır.") },
+  anne:      { name: _t("Annenin dairesi"), short: _t("Annen"), x: 60, y: 168, w: 108, h: 132, door: [168, 234], node: "rl", hours: [360, 1200], info: _t("Annen Nurbanu'nun dairesi, iç sarayın sol kanadında. Akşam sofrası 19:00'da burada kurulur.") },
+  hamam:     { name: _t("Hamam"), short: _t("Hamam"), x: 60, y: 300, w: 108, h: 104, door: [168, 352], node: "rbl", hours: [360, 1200], info: _t("Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin.") },
+  bahce:     { name: _t("İç bahçe"), short: _t("Bahçe"), x: 176, y: 176, w: 376, h: 216, door: [365, 285], node: "gc", hours: [300, 1320], info: _t("İç sarayın ortasındaki bahçe: serviler, havuz, nar ağaçları. Etrafı revaklı; bütün odalar buraya açılır. Bahçıvan Yusuf Usta burada çalışır.") },
+  baba:      { name: _t("Selamlık"), short: _t("Selamlık"), x: 612, y: 60, w: 330, h: 200, door: [612, 200], node: "sg", hours: [360, 1260], info: _t("Babanın dairesi ve sancağın divanhanesi. İç saraya yan kapıdan, dış avluya revaktan geçilir.") },
+  talim:     { name: _t("Talim meydanı"), short: _t("Talim"), x: 612, y: 300, w: 330, h: 125, door: [612, 362], node: "tv", hours: [420, 1080], info: _t("Ok, kılıç ve güreş. Ferhad Ağa'nın meydanı.") },
+  mutfak:    { name: _t("Mutfak"), short: _t("Mutfak"), x: 232, y: 472, w: 150, h: 118, door: [307, 472], node: "mk", hours: [300, 1260], info: _t("Sarayın mutfağı: ocaklar, kazanlar, aşçılar. Bütün dedikodu önce buraya ulaşır.") },
+  ahir:      { name: _t("Ahır"), short: _t("Ahır"), x: 776, y: 474, w: 160, h: 120, door: [856, 474], node: "ae", hours: [360, 1140], info: _t("Atın Kırat burada.") },
+  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 64, y: 486, w: 118, h: 84, door: [182, 528], node: "sf", hours: [420, 1200], info: _t("Ana kapıya yakın küçük şifahane. Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
+  avlu:      { name: _t("Dış avlu ve ana kapı"), short: _t("Avlu"), x: 220, y: 440, w: 720, h: 160, door: [560, 520], node: "out", hours: null, info: _t("Taş döşeli dış avlu: ulaklar, muhafızlar, gelen giden. Ana kapı şehre açılır.") },
 };
-export const WALK_UNITS_PER_MIN = 70;
+// Yürüme ağı: duraklar ve aralarındaki yollar. Yürüme süresi bu yollardan hesaplanır, haritadaki yürüyüş de bu yolu izler.
+export const WALK_NODES = {
+  rt: [365, 176], rtl: [176, 176], rtr: [552, 176], gc: [365, 285], rb: [365, 396], rl: [176, 285], rbl: [176, 396], re: [552, 200], rem: [552, 285],
+  saad: [365, 420], as: [365, 455], mk: [307, 455], sfw: [205, 455], sf: [205, 528],
+  out: [560, 455], sv: [590, 455], tv: [590, 362], sg: [590, 200], ae: [856, 455],
+};
+export const WALK_EDGES = [["rt", "gc"], ["rt", "rtl"], ["rtl", "rl"], ["rt", "rtr"], ["rtr", "re"], ["gc", "rb"], ["gc", "rl"], ["rl", "rbl"], ["rbl", "rb"], ["gc", "rem"], ["rem", "re"], ["re", "sg"],
+  ["rb", "saad"], ["saad", "as"], ["as", "mk"], ["mk", "sfw"], ["sfw", "sf"], ["as", "out"], ["out", "sv"], ["sv", "tv"], ["tv", "sg"], ["sv", "ae"]];
+export const WALK_UNITS_PER_MIN = 85;
+// İki yer arasındaki yürüme yolu: kapı → duraklar (en kısa yol) → kapı. Noktaların listesini döndürür.
+const _wd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export function walkPath(from, to) {
+  const A = PLACES[from] || PLACES.avlu, B = PLACES[to] || PLACES.avlu;
+  const dist = { [A.node]: 0 }, prev = {}, todo = new Set(Object.keys(WALK_NODES));
+  while (todo.size) {
+    let u = null; for (const n of todo) if (dist[n] != null && (u == null || dist[n] < dist[u])) u = n;
+    if (u == null || u === B.node) break;
+    todo.delete(u);
+    for (const [p, q] of WALK_EDGES) {
+      const v = p === u ? q : q === u ? p : null; if (!v || !todo.has(v)) continue;
+      const d = dist[u] + _wd(WALK_NODES[u], WALK_NODES[v]);
+      if (dist[v] == null || d < dist[v]) { dist[v] = d; prev[v] = u; }
+    }
+  }
+  const nodes = []; for (let n = B.node; n != null; n = prev[n]) { nodes.unshift(n); if (n === A.node) break; }
+  return [A.door, ...nodes.map(n => WALK_NODES[n]), B.door];
+}
+export function pathLength(pts) { let s = 0; for (let i = 1; i < pts.length; i++) s += _wd(pts[i - 1], pts[i]); return s; }
 export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, v.name]));
 
 // ---------- kütüphanedeki kitaplar: days = bitirmek için kaç günlük okuma (günde bir oturum)

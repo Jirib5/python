@@ -110,7 +110,7 @@ export function load(slot = curSlot()) {
     if (!S.p.given) S.p.given = "Korkud";
     S.p.name = princeName(S.p.given);
     S.p.state = "uyanik"; S.p.travel = null; S.v = VERSION;
-    if (!["oda","anne","hamam","ders","kutuphane","bahce","baba","talim","ahir","avlu"].includes(S.p.loc)) S.p.loc = "oda";
+    if (!["oda","anne","hamam","ders","kutuphane","bahce","baba","talim","ahir","avlu","sifahane","mutfak"].includes(S.p.loc)) S.p.loc = "oda";
     R.lastSaveT = S.t;
     return true;
   } catch (e) { return false; }

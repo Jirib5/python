@@ -76,6 +76,7 @@ const CLOSE_TEXT = {
   baba: _t("Kapıdaki ağa eğiliyor: \"Selamlık kapanıyor, şehzadem.\""),
   talim: _t("Ferhad Ağa yayları topluyor: \"Karanlıkta ok atılmaz, şehzadem. Yarın erkenden!\""),
   ahir: _t("Seyis Hasan feneri asıyor: \"Atlar uyuyor, şehzadem. Sabah görüşürüz.\""),
+  mutfak: _t("Aşçıbaşı Hüseyin Usta ocakların külünü örtüyor: \"Kazanlar soğudu, şehzadem. Sabah çorbası ezanla kaynar.\""),
 };
 // Ortak: mekân sahnesi iskeleti. menu() her işten sonra seçenekleri yeniler.
 function placeScene(id, def) {
@@ -785,6 +786,71 @@ const HERBS = [
   [_t("Sarı kantaron"), _t("yarayı iyileştirir; kantaron yağı her ordunun heybesindedir")],
   [_t("Meyankökü"), _t("öksürüğü keser ama çok içilirse yüzü şişirir")],
 ];
+// ============================================================ mutfak
+// Sarayın bütün dedikodusu önce mutfağa ulaşır. Aşçılarla dost olan şehzade, İstanbul'daki has mutfakta da bir tanıdık bulur.
+const KITCHEN_GOSSIP = [
+  _t("Kazanı karıştıran çırak fısıldıyor: \"Manisa'dan gelen tüccar söyledi: Şehzade Murad'ın sofrasında her lokmayı önce çeşnigir tadarmış. Zehirden korkuyormuş.\""),
+  _t("Ekmekçi gülüyor: \"Selamlığın kâtibi dün gece iki tabak pilav yedi, üçüncüsünü de cebine koydu. Karısı aç bırakıyormuş!\""),
+  _t("Yaşlı aşçı kaşığı bırakıyor: \"Sokollu Paşa'nın adamları İstanbul'da her şeyi bilir derler. Has mutfağın kilerciyi bile onun adamıymış.\""),
+  _t("Çırak gözlerini kırpıştırıyor: \"Sipahi Bali dün akşam iki kâse hoşaf içti, sonra Ferhad Ağa'ya yeniçerileri anlattı. 'Kapıkulu kimin akçesini alırsa onun kılıcıdır' demiş.\""),
+  _t("Aşçıbaşı sesini alçaltıyor: \"İstanbul'dan gelen ulak padişahın iştahının kesildiğini söyledi. Hekimler et yerine tavuk suyu veriyormuş.\""),
+  _t("Bulaşıkçı kadın başını sallıyor: \"Annenizin kethüdası her sabah buraya gelip ekmeği kendi seçer. Kimseye güvenmez o kadın.\""),
+  _t("Kasap çırağı anlatıyor: \"Yörükler bu yıl koyunu pahalı verdi. Karaca Bey 'sancakbeyi bizi unuttu' diye söylenmiş.\""),
+  _t("Aşçı Mustafa kepçeyi sallıyor: \"Hoca Efendi'nin sofrasında yalnız mercimek çorbası olur. Kırk yıldır aynı çorba! Ama aklı kırk kitaba sığmaz.\""),
+];
+const KITCHEN_DISH = [
+  [_t("Zerde"), _t("Pirinç, bal ve safranla pişer; üstüne nar tanesi serpilir. Düğünlerin ve sünnetlerin tatlısıdır.")],
+  [_t("Keşkek"), _t("Döğülmüş buğday ve et, kazanda bütün gece kaynar. Tokmakla dövülürken davul çalınır.")],
+  [_t("Hoşaf"), _t("Kuru üzüm ve kayısı soğuk suda bekler. Padişahın sofrasında pilavın yanından eksik olmaz.")],
+  [_t("Mutancana"), _t("Kuzu eti, kuru kayısı ve badem: tatlı ile tuzlunun bir arada piştiği saray yemeği.")],
+  [_t("Pilav"), _t("Pirinç önce tuzlu suda bekler, sonra tereyağında kavrulur. Taneleri birbirine yapışırsa aşçı utanır.")],
+  [_t("Gül şerbeti"), _t("Gül yaprağı, şeker ve limon. Yazın karla soğutulur; dağdan kar getiren karcılar vardır.")],
+  [_t("Börek"), _t("Yufka ince açılır, arasına peynir ya da kıyma konur. İyi yufkadan güneş görünür derler.")],
+];
+SCENES.mutfak = () => {
+  const sc = placeScene("mutfak", {
+    intro: () => _t("Üç ocakta ateş harlı, bakır kazanlarda çorba fokurduyor. Taze ekmek kokusu her yere sinmiş. Aşçıbaşı Hüseyin Usta önlüğünü silip eğiliyor: \"Şehzadem, mutfağa hoş geldiniz! Burada sarayın bütün haberi pişer.\""),
+    choices: () => [
+      { text: _t("Aşçılarla sohbet et, dedikodu dinle (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin şehzadem, yeni haber de pişer.\"") : "" },
+      { text: _t("Aşçıbaşından bir yemeğin sırrını öğren (30 dk)"), fn: dish, disabled: flag("mutfak_yemek"), reason: flag("mutfak_yemek") ? _t("Hüseyin Usta bugünlük bu kadar anlattı.") : "" },
+      { text: _t("Sıcak bir pide ve ayran iste"), fn: snack, disabled: flag("mutfak_pide"), reason: flag("mutfak_pide") ? _t("Bugün zaten yedin. \"Akşam sofrası bozulmasın, şehzadem.\"") : "" },
+      counter("mutfak_sohbet") >= 2 && !counter("cesnigir") ? { text: _t("Padişahın yemeği nasıl korunur, sor (15 dk)"), fn: taster } : null,
+    ],
+  });
+  async function gossip() {
+    const r = await sc.run({ title: _t("Aşçılarla sohbet ediyorsun"), minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .25, gozlem: .2, ikna: .1 } });
+    setFlag("mutfak_sohbet"); addCounter("mutfak_sohbet");
+    const n = counter("mutfak_sohbet");
+    const g = KITCHEN_GOSSIP[(dayIndex() * 3 + n) % KITCHEN_GOSSIP.length];
+    journal(g, "olay", ["mutfak"]);
+    let text = g;
+    if (n === 3) {
+      addItibar(1, _t("Aşçılar şehzadenin mutfağa inip onlarla sohbet ettiğini anlatıyor:"));
+      text += _t("\n\nHüseyin Usta seni bir kenara çekiyor: \"Şehzadem, size bir şey söyleyeyim. İstanbul'da has mutfakta helvacıbaşının yardımcısı benim hemşehrim. Bir gün işiniz düşerse benim adımı verin.\"\n\nİstanbul'daki has mutfakta bir tanıdığın oldu. (Taht kavgasında zehir yolu kolaylaşır)");
+    }
+    sc.after(text, r);
+  }
+  async function dish() {
+    const d = KITCHEN_DISH[(dayIndex() + counter("mutfak_yemek")) % KITCHEN_DISH.length];
+    const r = await sc.run({ title: _t("Aşçıbaşını izliyorsun"), minutes: 30, kind: "zihinsel", mental: 2, physical: 1, traits: { gozlem: .3, sabir: .2 } });
+    setFlag("mutfak_yemek"); addCounter("mutfak_yemek");
+    journal(_t("Mutfakta öğrendin: ") + d[0] + ": " + d[1], "bilgi", ["mutfak"]);
+    sc.after(_t`Hüseyin Usta kepçeyi uzatıyor: "Tadına bakın, şehzadem. Bu ${d[0].toLowerCase()}." ${d[1]}\n\n"Aşçının sabrı yemeğin tadıdır," diyor. "Acele eden aşçı tuzu iki kere atar."`, r);
+  }
+  function snack() {
+    setFlag("mutfak_pide");
+    S.p.mental = Math.max(0, S.p.mental - 3); S.p.health = Math.min(100, S.p.health + 1);
+    sc.after(_t("Fırından yeni çıkmış, üstü çörekotlu bir pide ve bakır taşta soğumuş ayran. Aşçılar seni yerken izliyor, gülümsüyor.\n\nDurum: Zihin yorgunluğu −3 · Sağlık +1"));
+  }
+  async function taster() {
+    const r = await sc.run({ title: _t("Aşçıbaşını dinliyorsun"), minutes: 15, kind: "zihinsel", mental: 1, physical: 0, traits: { gozlem: .3, siyasi: .2 } });
+    addCounter("cesnigir");
+    journal(_t("Hüseyin Usta anlattı: padişahın yemeğini çeşnigirbaşı tadar, kapları mühürlenir, şerbet ayrı kilerde durur."), "bilgi", ["mutfak"]);
+    sc.after(_t("Hüseyin Usta etrafına bakınıp sesini alçaltıyor: \"Padişahın yemeği kazandan çıkınca kapağı mühürlenir. Çeşnigirbaşı her tabaktan bir lokma tadar. Ama şerbet ayrı kilerden gelir, onu kimse tatmaz. Bunu niye sordunuz, şehzadem?\"\n\nGülüp geçiyorsun. Ama aklında kaldı."), r);
+  }
+  return sc;
+};
+
 SCENES.sifahane = () => {
   const sc = placeScene("sifahane", {
     intro: () => _t("Raflarda sıra sıra kavanozlar; otların keskin kokusu havaya sinmiş. Sedirlerde iki hasta yatıyor. Hekim Mahmud Efendi havanda bir şeyler dövüyor, seni görünce eğiliyor."),

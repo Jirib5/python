@@ -5,7 +5,7 @@ import { placeNow, fatherAway } from "./sim.js";
 import { drawRoom, drawGarden, drawDinner } from "./art.js";
 import { drawFlat, hasFlat } from "./flat.js";
 import { horseDraw } from "./horse.js";
-import { drawClassroom, drawLibrary, drawTraining, drawStable, drawBath, drawCourtyard, drawSelamlik, drawInfirmary } from "./art2.js";
+import { drawClassroom, drawLibrary, drawTraining, drawStable, drawBath, drawCourtyard, drawSelamlik, drawInfirmary, drawKitchen } from "./art2.js";
 
 const here = (id, loc) => placeNow(id) === loc;
 
@@ -25,6 +25,7 @@ export function drawPlace(ctx, w, h, m, id) {
     case "hamam": return drawBath(ctx, w, h, m, performance.now() / 1000);
     case "avlu": return drawCourtyard(ctx, w, h, m, { open: m >= 360 && m < 1260 });
     case "sifahane": return drawInfirmary(ctx, w, h, m, { hekim: { robe: "#2f4a3a", trim: "#e8e0cc", head: "sarik" }, t: performance.now() });
+    case "mutfak": return drawKitchen(ctx, w, h, m, { asci: m >= 300 && m < 1260 ? { robe: "#e8e0cc", trim: "#8a3a2a", head: "sarik" } : null, t: performance.now() });
     case "baba": return drawSelamlik(ctx, w, h, m, { empty: fatherAway() });
     default: return drawRoom(ctx, w, h, m, { asleep: S && S.p.state === "uyuyor" });
   }

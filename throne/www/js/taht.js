@@ -24,7 +24,7 @@ export function throneRels() {
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
   // ilk günlerin izleri: 8 yıl sonra "Sen yokken olanlar" sayfasında anılır
   o.olay = { yorukCocuk: cnt("yoruk_cocuk"), yorukKin: cnt("yoruk_kin"), sipahiKin: cnt("sipahi_kin"), hakaretSus: cnt("hakaret_sustu"),
-    hakaretKarsilik: cnt("hakaret_karsilik"), agop: cnt("agop_dost"), rusvet: cnt("rusvet_aldi"), hasta: cnt("hasta_ziyaret") };
+    hakaretKarsilik: cnt("hakaret_karsilik"), agop: cnt("agop_dost"), rusvet: cnt("rusvet_aldi"), hasta: cnt("hasta_ziyaret"), mutfak: cnt("mutfak_sohbet"), cesnigir: cnt("cesnigir") };
   return o;
 }
 
@@ -65,7 +65,7 @@ export function showThrone() {
     + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Beşinci gün büyük haber gelir; ondan sonra istediğin zaman tahta yürüyebilirsin.`}</p>`
     + _t`<h4 class="ni-g">O gece önüne çıkacak yollar</h4><div class="ty-opts">`
     + optRow(_t("🗡 Suikast"), O.suikast, _t("gözlem, siyaset, Manisa'daki kulak, itibar"))
-    + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, kulak"))
+    + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, kulak, mutfaktaki dostların"))
     + optRow(_t("🙏 Abine yalvar"), O.yalvar, _t("sosyal, ikna, Murad ve annenle yakınlık"))
     + optRow(_t("🗣 Ulemayı çevir"), O.ulema, _t("ikna, siyaset, adil şehzade şöhreti, itibar"))
     + optRow(_t("🗣 Yeniçeriyi kışkırt"), O.yeniceri, _t("sosyal, ikna, itibar"))
