@@ -9,6 +9,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.20.0: tüccarla tahtada satranç; yere göre sesler; kısa yazılar; rüşvet ve kötü kararla özellik ve itibar kaybı; karakter mizaçları.
 - 0.19.0: ayrı Cihan modu kaldırıldı; dünya haritası Saray sekmesinde (yalnızca bakmak için); ana ekranda "Saltanata devam".
 - 0.18.0: ilk beş gün öğrenme günleri (ipuçlarıyla), sonra serbest oyun ve her an açık "Yıllar geçsin"; oyun başladıktan sonra tarih kurgu (olaylar kayar ya da olmaz, ölüm tarihleri değişir).
 - 0.17.0: ayarlar ekranı ve premium kartı; uzun metinler sadeleşti; paşaların güven/saygı/sevgisi; has odabaşı, suikast tertibi; yeniçeri talimi; ordu terkibi; padişahın yaşlanması, ölümü ve iyi ya da kötü son söz.

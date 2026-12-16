@@ -27,9 +27,24 @@ function tone(freq, dur, type = "sine", vol = 0.2, when = 0, slide = 0) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 
-export function sound(kind) {
+const jit = (v, k = 0.07) => v * (1 + (Math.random() * 2 - 1) * k);
+// Yere göre dokunuş sesi: odada tahta, avluda taş, ahırda nal, bahçede yaprak, hamamda damla…
+function tapAt(place) {
+  switch (place) {
+    case "avlu": case "talim_tas": tone(jit(210), 0.09, "triangle", 0.09, 0, 0.9); tone(jit(1300), 0.03, "square", 0.015); break;
+    case "ahir": tone(jit(230), 0.05, "sine", 0.12, 0, 0.7); tone(jit(190), 0.05, "sine", 0.1, 0.09, 0.7); break;
+    case "bahce": for (let i = 0; i < 3; i++) tone(jit(3200, 0.2), 0.05, "triangle", 0.012, i * 0.03, 0.6); break;
+    case "hamam": tone(jit(1400), 0.14, "sine", 0.06, 0, 0.45); break;
+    case "talim": tone(jit(120), 0.1, "sine", 0.14, 0, 0.6); tone(jit(900), 0.03, "triangle", 0.02); break;
+    case "sifahane": tone(jit(2600), 0.12, "sine", 0.03); tone(jit(3900), 0.1, "sine", 0.015, 0.01); break;
+    case "anne": case "baba": tone(jit(380), 0.07, "triangle", 0.05, 0, 0.8); break;
+    default: tone(jit(320), 0.07, "triangle", 0.1, 0, 0.8); tone(jit(640), 0.04, "triangle", 0.035, 0.01);   // ceviz tahta
+  }
+}
+export function sound(kind, arg) {
   if (!ac) return;
-  if (kind === "click") tone(660, 0.06, "triangle", 0.06);
+  if (kind === "tap") return tapAt(arg);
+  if (kind === "click") { tone(jit(420), 0.05, "triangle", 0.08, 0, 0.8); tone(jit(1050), 0.025, "triangle", 0.02, 0.005); }   // yumuşak tahta tık
   else if (kind === "chime") { tone(784, 0.5, "sine", 0.12); tone(1175, 0.7, "sine", 0.08, 0.08); }
   else if (kind === "hit") tone(180, 0.12, "square", 0.08, 0, 0.5);
   else if (kind === "bow") tone(900, 0.18, "sawtooth", 0.04, 0, 0.3);
@@ -42,8 +57,9 @@ export function sound(kind) {
   else if (kind === "alkis") { for (let i = 0; i < 14; i++) tone(900 + Math.random() * 1600, 0.04, "square", 0.025, i * 0.07 + Math.random() * 0.04, 0.5); }
   else if (kind === "step") tone(95, 0.07, "sine", 0.1, 0, 0.7);
   else if (kind === "pour") tone(500, 0.6, "sine", 0.04, 0, 1.8);
-  else if (kind === "wood") { tone(320, 0.08, "triangle", 0.12, 0, 0.8); tone(640, 0.05, "triangle", 0.04, 0.01); }
-  else if (kind === "stone") { tone(210, 0.09, "triangle", 0.1, 0, 0.9); tone(1300, 0.03, "square", 0.02); }
+  else if (kind === "wood2") { tone(jit(240), 0.12, "triangle", 0.16, 0, 0.7); tone(jit(480), 0.06, "triangle", 0.06, 0.01); tone(jit(180), 0.1, "sine", 0.08, 0.06, 0.8); }   // taş alındı
+  else if (kind === "wood") { tone(jit(320), 0.08, "triangle", 0.12, 0, 0.8); tone(jit(640), 0.05, "triangle", 0.04, 0.01); }
+  else if (kind === "stone") { tone(jit(210, 0.12), 0.09, "triangle", 0.1, 0, 0.9); tone(1300, 0.03, "square", 0.02); }
   else if (kind === "story") { tone(392, 1.2, "sine", 0.1); tone(523, 1.2, "sine", 0.07, 0.15); tone(659, 1.4, "sine", 0.06, 0.3); }
 }
 

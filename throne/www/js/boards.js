@@ -123,7 +123,7 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
         const m = bestMove(b, level);
         if (!m) return end({ draw: true });
         const cap = b[m[1]] !== ".";
-        b = apply(b, m); last = m; moves++; hooks.sound("wood");
+        b = apply(b, m); last = m; moves++; hooks.sound(cap ? "wood2" : "wood");
         if (cap) ui.say([_t("Affedersiniz, bunu alıyorum."), _t("Bir taş eksildi, şehzadem."), _t("Dikkat!")][moves % 3], "gururlu");
         think = false; ui.status(_t("Sıra sende.")); render(); after(-1);
       }, 550);
@@ -135,12 +135,12 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
         const m = legal(b, 1).find(x => x[0] === sel && x[1] === i);
         if (m) {
           const cap = b[i] !== ".";
-          b = apply(b, m); last = m; sel = -1; moves++; hooks.sound("wood");
+          b = apply(b, m); last = m; sel = -1; moves++; hooks.sound(cap ? "wood2" : "wood");
           if (cap) ui.say(L.took, "endiseli");
           render(); after(1); if (!over) oppMove(); return;
         }
       }
-      sel = side(b[i]) === 1 ? i : -1; hooks.sound("click"); render();
+      sel = side(b[i]) === 1 ? i : -1; hooks.sound("wood"); render();
     });
     ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Rok yok; piyon sona varınca vezir olur."));
     render();

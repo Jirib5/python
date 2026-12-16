@@ -1428,3 +1428,11 @@ body { font-variant-numeric: lining-nums; }
 #rw-vbar b { display: block; font: 600 18px var(--serif, Georgia, serif); color: var(--cream, #f4e7cc); }
 #rw-vbar small { display: block; font-size: 13px; color: var(--beige, #d8c8a8); }
 #realm.rw-viewing #rw-top, #realm.rw-viewing #rw-side, #realm.rw-viewing #rw-news, #realm.rw-viewing #rw-hint { display: none !important; }
+/* kayıplar: rüşvet, kötü karar */
+.gain.loss { background: rgba(214, 96, 80, .14); border-color: rgba(214, 96, 80, .5); color: #f0a090; }
+.gain.loss b { color: #ffb4a4; }
+/* karakter mizacı */
+.profile { margin: 8px 0 4px; padding: 8px 10px; border-left: 2px solid var(--line-strong); background: rgba(201, 162, 74, .05); border-radius: 0 8px 8px 0; }
+.profile p { margin: 3px 0; }
+.profile .say { font-style: italic; color: var(--gold-hi); }
+.profile ul { margin: 4px 0 4px 16px; padding: 0; font-size: 14px; }

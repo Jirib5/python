@@ -11,8 +11,9 @@ import { changeRel, growTrait, minuteListeners, addFatigue } from "./sim.js";
 import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
 import { pay, akce, earn, ITEM } from "./shop.js";
-import { addItibar } from "./horse.js";
+import { addItibar, itibar } from "./horse.js";
 import { fmtTime, MIN } from "./util.js";
+import { playChess } from "./boards.js";
 
 const EV = () => (S.w.events = S.w.events || {});
 const st = id => EV()[id] || (EV()[id] = {});
@@ -34,7 +35,7 @@ const EVENTS = [
       start: { t: _t`Selamlıkta baban minderinde; yanında kethüda Bayram Ağa ve kâtip. Kapıda köylüler, sipahiler, tüccarlar.\n\nBaban seni yanına oturtuyor, sonra soruyor:\n\n"Söğüt'ün bir köyü kıtlıkta tohumluk buğdayını yemiş. Şimdi ekecek tohumu yok. Ne yapmalı, oğlum?"`,
         c: [
           { t: _t`"Sancak ambarından tohumluk ödünç verelim; hasatta geri alırız."`, to: "odunc", tr: { siyasi: .5, zeka: .2 }, fx: () => { changeRel("baba", "saygi", 3); changeRel("baba", "guven", 2); addCounter("baba_divan_iyi"); } },
-          { t: _t`"Tohumluğunu yiyen ceza görmeli; başkalarına ibret olsun."`, to: "ceza", tr: { siyasi: .2 } },
+          { t: _t`"Tohumluğunu yiyen ceza görmeli; başkalarına ibret olsun."`, to: "ceza", tr: { sosyal: -0.2 }, itb: -1 },
           { t: _t`"Bu yıl vergilerini affedelim."`, to: "af", tr: { siyasi: .3, sosyal: .2 } },
           { t: _t`"Bilmiyorum, baba. Siz ne yapardınız?"`, to: "sor", tr: { siyasi: .3, sabir: .2 } },
         ] },
@@ -115,7 +116,7 @@ const EVENTS = [
         c: [
           { t: _t`"Suyu gün aşırı paylaşın."`, to: "su_pay", min: 15, tr: { siyasi: .4, sabir: .2 } },
           { t: _t`"Tahrir defterine bakalım: ark kimin adına yazılı?"`, to: "defter", min: 20, tr: { siyasi: .5, zeka: .3 }, need: ["zeka", 11], main: true },
-          { t: _t`"Toprak kimin, su onundur."`, to: "su_zalim", min: 10, tr: { siyasi: .2 } },
+          { t: _t`"Toprak kimin, su onundur."`, to: "su_zalim", min: 10, tr: { siyasi: -0.2 }, itb: -1 },
         ] },
       su_pay: { t: _t`İki taraf da homurdanıyor ama boyun eğiyor. Bayram Ağa kulağına eğiliyor: "Fena değil, şehzadem. Yarı yarıya razı olan, kavgayı yarıda bırakır."`, fx: () => adil(), next: "vergi" },
       defter: { t: _t`Kâtip tozlu defteri açıyor: "Burada, şehzadem: ark üç yüz yıllık bir vakıf arkı. Şartı açık: iki köy suyu ortak kullanacak."\n\nYukarı köyün ağası kızarıyor. Aşağı köyün ihtiyarı ellerini göğe açıyor.`,
@@ -144,7 +145,7 @@ const EVENTS = [
       agaya: { t: _t`Bayram Ağa "Bakarız," diyor ve davayı ertesi haftaya bırakıyor. Kadın çocuğunu bağrına basıp çıkıyor.`, next: "rusvet" },
       rusvet: { t: _t`Divan dağılırken ipek kaftanlı bir tüccar yanına sokuluyor; kuşağından ağır bir kese çıkarıyor.\n\n"Şehzadem, Kütahya'nın narhı pek düşük. Kadı efendiye bir söz söyleseniz de fiyatlar biraz yükselse… Bu da sizin zahmetiniz için."`,
         c: [
-          { t: _t("Keseyi al"), to: "aldi", fx: () => { earn(20, _t("Tüccarın kesesi:")); addCounter("rusvet_aldi"); addItibar(-1); } },
+          { t: _t("Keseyi al"), to: "aldi", tr: { siyasi: -0.4, cesaret: -0.3 }, itb: -3, fx: () => { earn(20, _t("Tüccarın kesesi:")); addCounter("rusvet_aldi"); changeRel("baba", "saygi", -2); } },
           { t: _t("Keseyi geri it"), to: "itti", tr: { sabir: .2 }, fx: () => addItibar(1) },
           { t: _t("Tüccarı Bayram Ağa'ya göster"), to: "ihbar", tr: { siyasi: .4, cesaret: .2 }, need: ["siyasi", 8], fx: () => { adil(); addItibar(2, _t("Rüşveti ihbar ettin:")); } },
         ] },
@@ -195,30 +196,13 @@ const EVENTS = [
     n: {
       start: { t: _t`Hâce Ferruh, kırmızı sakallı, ipek sarıklı bir Acem tüccarı. Önünde fildişi taşlı bir tahta.\n\n"Şah Tahmasb'ın sarayında bile beni yenen az çıktı, şehzadem. Bir el oynar mısınız? Kaybederseniz bir şey istemem; dua ederim."`,
         c: [
-          { t: _t("Oyna"), to: "g1", min: 15, kind: "zihinsel", tr: { zeka: .3 }, busy: _t("Satranç oynuyorsun"), main: true, fx: () => { st("satranc").puan = 0; } },
+          { t: _t("Oyna"), to: "sonuc", board: () => ferruhGame(), min: 15, kind: "zihinsel", tr: { zeka: .3 }, busy: _t("Taşları topluyorsunuz"), main: true },
           { t: _t("Önce izle, sonra oynarsın"), to: "izle", min: 15, tr: { gozlem: .3, zeka: .2 }, busy: _t("Oyunları izliyorsun") },
         ] },
-      izle: { t: _t`Ferruh iki muhafızı arka arkaya yeniyor. Dikkatini çekiyor: her oyunda erken bir taşını feda ediyor gibi yapıyor; alan kaybediyor.`, fx: () => { st("satranc").izledi = 1; }, c: [{ t: _t("Şimdi sen oyna"), to: "g1", min: 15, kind: "zihinsel", tr: { zeka: .3 }, busy: _t("Satranç oynuyorsun"), fx: () => { st("satranc").puan = 0; } }] },
-      g1: { t: _t`Taşlar dizildi. Ferruh beyazla açıyor: piyadeler öne, filler kanatlarda.\n\nNasıl karşılık verirsin?`,
-        c: [
-          { t: _t("Merkezi tut: piyadelerini öne sür"), to: "g2", fx: () => { if (T("zeka") >= 10) st("satranc").puan++; } },
-          { t: _t("Atlarınla hemen saldır"), to: "g2", fx: () => { if (T("cesaret") >= 14) st("satranc").puan++; } },
-          { t: _t("Bekle, onun planını gör"), to: "g2", fx: () => { if (T("sabir") >= 12) st("satranc").puan++; } },
-        ] },
-      g2: { t: _t`Ferruh bir atını ortaya, savunmasız bir kareye sürüyor. Bedava bir at!` + _t`\n\nAlacak mısın?`,
-        c: [
-          { t: _t("Atı al"), to: "g3", fx: () => { st("satranc").tuzak = 1; } },
-          { t: _t("Almadan şahını sıkıştır"), to: "g3", need: ["gozlem", 11], fx: () => { st("satranc").puan += 1; }, if: () => !st("satranc").izledi },
-          { t: _t("Bu bir tuzak: almadan şahını sıkıştır"), to: "g3", fx: () => { st("satranc").puan += 1; }, if: () => !!st("satranc").izledi, main: true },
-          { t: _t("Vezirini korumaya çek"), to: "g3" },
-        ] },
-      g3: { t: () => (st("satranc").tuzak ? _t`Atı alıyorsun. Ferruh gülümsüyor; iki hamle sonra vezirin elinden gidiyor. "Bedava at, pahalı vezir, şehzadem."\n\n` : _t`Ferruh kaşlarını kaldırıyor: "Hm. Tuzağı gördünüz."\n\n`) + _t`Oyun sona yaklaşıyor. Kalen ve şahın onun şahını köşeye sıkıştırmış gibi.`,
-        c: [
-          { t: _t("Kaleyle mat etmeye çalış"), to: "sonuc", min: 10, tr: { zeka: .3 }, fx: () => { if (T("zeka") >= 12 && !st("satranc").tuzak) st("satranc").puan++; } },
-          { t: _t("Beraberlik teklif et"), to: "sonuc", fx: () => { st("satranc").beraber = 1; } },
-        ] },
+      izle: { t: _t`Ferruh iki muhafızı arka arkaya yeniyor. Dikkatini çekiyor: her oyunda erken bir taşını feda ediyor gibi yapıyor; alan kaybediyor.`, fx: () => { st("satranc").izledi = 1; }, c: [{ t: _t("Şimdi sen oyna"), to: "sonuc", board: () => ferruhGame(), min: 15, kind: "zihinsel", tr: { zeka: .3 }, busy: _t("Taşları topluyorsunuz"), main: true }] },
       sonuc: { t: () => {
-          const s = st("satranc"), p = s.puan - (s.tuzak ? 1 : 0);
+          const s = st("satranc"), p = s.puan || 0;
+          if (s.resigned) { growTrait("zeka", .2); return _t`Taşlarını topluyorsun. Ferruh gülümsüyor: "Akıllı adam bilmediği savaşı uzatmaz. Yine gelin, şehzadem."`; }
           if (s.beraber) { growTrait("sosyal", .2); return _t`Ferruh elini uzatıyor: "Kabul. Akıllı adam bilmediği savaşı uzatmaz." Muhafızlar alkışlıyor.`; }
           if (p >= 2) { s.kazandi = 1; growTrait("zeka", .8); grant("ipek_mendil"); addItibar(1, _t("Satrançta Tebrizli tüccarı yendin:")); return _t`"Şah mat." Avluda bir an sessizlik, sonra muhafızlar bağırıyor! Ferruh şahını eğip çekiyor, sonra koynundan ince bir Tebriz ipeği mendil çıkarıyor: "Söz sözdür, şehzadem. Tebriz'de anlatacağım: Kütahya'da bir çocuk beni yendi."`; }
           growTrait("zeka", .4);
@@ -445,6 +429,12 @@ const nodeChoices = (ev, n) => {
   if (typeof n.c === "string") { const k = ev.n[n.c] ? n.c : n.c + "c"; const m = ev.n[k] || ev.n[n.c + "c"]; return m && m.c ? (typeof m.c === "string" ? nodeChoices(ev, m) : m.c) : []; }
   return n.c || [];
 };
+// Tebrizli Ferruh'la gerçek tahtada satranç. İzlediysen onun tuzağını bilirsin: daha kolay oynar.
+async function ferruhGame() {
+  const s = st("satranc");
+  const res = await playChess({ opp: "tuccar", oppName: _t("Hâce Ferruh"), level: s.izledi ? 1 : 2, lines: { start: _t("Fildişi taşlar Tebriz'den geldi, şehzadem. Beyazlar sizin."), took: _t("Vay! Bu hamleyi Şah'ın sarayında görmedim."), check: _t("Şah, şehzadem! Kaçın bakalım.") } });
+  s.puan = res.win ? 2 : res.draw ? 1 : 0; s.beraber = res.draw ? 1 : 0; s.resigned = res.resigned ? 1 : 0;
+}
 function blockOf(o) {
   if (o.need) { const [k, v] = o.need; if (T(k) < v) return TNAME[k] + " " + v + _t(" gerekir (şu an ") + Math.floor(T(k)) + ")."; }
   if (o.cost && akce() < o.cost) return o.cost + _t(" akçen yok.");
@@ -476,9 +466,16 @@ function play(sc, ev, id, r) {
       if (blockOf(o)) return;
       if (o.cost && !pay(o.cost)) return;
       let res = null;
+      const tr0 = { ...S.p.traits }, it0 = itibar();
+      if (o.board) await o.board();
       if (o.min) res = await sc.run({ title: o.busy || ev.title, minutes: o.min, kind: o.kind || "zihinsel", mental: o.kind === "bedensel" ? 1 : Math.max(1, Math.round(o.min / 8)), physical: o.physical || 0, traits: o.tr || {}, who: o.who || ev.who });
-      else if (o.tr) res = { gains: Object.fromEntries(Object.entries(o.tr).map(([k, v]) => [k, growTrait(k, v)])) };
+      else if (o.tr) Object.entries(o.tr).forEach(([k, v]) => growTrait(k, v));
+      if (o.itb) addItibar(o.itb);
       if (o.fx) o.fx();
+      // Kazanç ve kayıplar: koşunun ve fx'in toplamı, itibar dahil.
+      const gains = {}; for (const k in S.p.traits) { const d = S.p.traits[k] - (tr0[k] || 0); if (Math.abs(d) >= 0.05) gains[k] = d; }
+      const itb = Math.round(itibar() - it0);
+      if (Object.keys(gains).length || itb) res = { ...(res || {}), gains, itb };
       play(sc, ev, typeof o.to === "function" ? o.to() : o.to, res);
     } };
   }));
@@ -608,9 +605,11 @@ async function arzuhal(sc) {
     return { text: o.t, disabled: !!why, reason: why, fn: () => {
       if (blockOf(o) || (o.cost && !pay(o.cost))) return;
       const gains = Object.fromEntries(Object.entries(o.tr || {}).map(([t, v]) => [t, growTrait(t, v)]));
+      const it0 = itibar();
       if (o.fair) { adil(); if (counter("adalet") === 4) addItibar(2, _t("Kütahya'da \"adil şehzade\" diye anılıyorsun:")); }
+      else if (!Object.keys(o.tr || {}).length) { addItibar(-1); gains.siyasi = growTrait("siyasi", -0.2); }   // halkı geri çevirmek: ad gider
       journal(_t("Arzuhal meclisinde bir davaya hüküm verdin") + (o.fair ? _t("; hakkı gözettin.") : "."), "olay", ["siyaset"]);
-      sc.after(o.r + (o.fair ? _t("\n\n(Adil hüküm: ") + Math.min(counter("adalet"), 99) + ")" : ""), { gains });
+      sc.after(o.r + (o.fair ? _t("\n\n(Adil hüküm: ") + Math.min(counter("adalet"), 99) + ")" : ""), { gains, itb: Math.round(itibar() - it0) });
     } };
   }));
 }

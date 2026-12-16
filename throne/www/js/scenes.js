@@ -63,7 +63,7 @@ export function makeScene(def) {
     sc.text = t;
     const parts = splitNarr(t), g = $("sc-gains");
     $("sc-narr").innerHTML = parts.story;
-    if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? _t`<span class="sg-l">Kazandıkların</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
+    if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">${/gain loss/.test(parts.side) ? _t("Değişim") : _t("Kazandıkların")}</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
     if (settings.voice && t) speak(t.split(/\n{2,}/).slice(-2).join("\n\n"));
   };
   sc.addText = t => sc.setText(sc.text + t);
@@ -135,11 +135,16 @@ export function giftChoice(sc, who, back) {
 
 export function gainsText(res) {
   const parts = [];
-  for (const id in res.gains) if (res.gains[id] >= 0.05) parts.push(TRAITS.find(t => t.id === id).name + " +" + num1(res.gains[id]));
-  if (!parts.length) return res.rep === 0 ? _t("Tekrar: Bunu bugün yeterince yaptın; artık özelliklerine bir şey katmıyor. Yarın yine işe yarar.") : "";
+  for (const id in res.gains) {
+    const g = res.gains[id], n = TRAITS.find(t => t.id === id)?.name || id;
+    if (g >= 0.05) parts.push(n + " +" + num1(g));
+    else if (g <= -0.05) parts.push(n + " −" + num1(-g));
+  }
+  if (res.itb) parts.push(_t("İtibar ") + (res.itb > 0 ? "+" : "−") + Math.abs(res.itb));
+  if (!parts.length) return res.rep === 0 ? _t("Tekrar: Bugün bunu yeterince yaptın; kazanç yok.") : "";
   let t = _t("Gelişim: ") + parts.join(", ");
-  if (res.rep > 0 && res.rep < 1) t += _t(" (bugün ikinci kez: yarım kazanç)");
-  if (res.efficiency < 0.75) t += _t(" (yorgunluk verimini düşürdü)");
+  if (res.rep > 0 && res.rep < 1) t += _t(" (yarım kazanç)");
+  if (res.efficiency < 0.75) t += _t(" (yorgunsun)");
   return t;
 }
 // Cesaret isteyen seçenek: yeterli değilse kilitli görünür ve neden kilitli olduğu yazılır.

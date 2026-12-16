@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.20.0 güncellemesi: tahtada satranç, yerine göre sesler, kayıplar ve karakterler
+
+- **Tüccarla satranç artık gerçek tahtada.** Avludaki Tebrizli tüccar Hâce Ferruh'la oynarken tahta açılır; önce izlersen o daha kolay oynar. Kazanırsan ipek mendil ve itibar, berabere ya da pes edersen başka bir son.
+- **Her yerin kendi sesi**: avluda taş, ahırda nal, bahçede yaprak, hamamda damla, talimde tok vuruş, şifahanede cam, annenin ve babanın dairesinde kumaş; geri kalanında ceviz tahta. Satranç taşı tahta sesi verir, taş alınca daha tok çıkar.
+- **Kısa yazılar, az seçenek**: avlu ve muhafız konuşması kısaldı. Kütüphanedeki beş kitap tek "📖 Kitap oku" seçeneğinde toplandı. Gelişim yazısı sadeleşti.
+- **Özellikler ve itibar düşebilir**: rüşvet almak itibar −3 ve siyaset ile cesaret kaybı; muhafıza rüşvet vermek itibar −1; arzuhal meclisinde halkı geri çevirmek itibar −1 ve siyaset kaybı; zalim divan kararları itibar −1. Kayıplar şeritte kırmızı görünür.
+- **Karakterler derinleşti**: aile kartında her birinin sözü ve mizacı; seni sevdikçe ya da sana güvendikçe huyları, sevdiği ve korktuğu açılır.
+
 ## 0.19.0 güncellemesi: tek oyun ve dünya haritası
 
 - **Ayrı Cihan Hâkimiyeti modu kaldırıldı.** Artık tek oyun var: şehzade Kütahya'da büyür, baban ölünce İstanbul'a ilk varmak için yarışır, padişah olur, Osmanlı'yı çöküşten kurtarır ve yeniden yükseltir. "Doğrudan padişah ol" seçeneği ana ekrandan ve koddaki giriş yolundan çıkarıldı.
