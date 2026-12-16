@@ -298,7 +298,7 @@ export function newGame() {
   finishSpend();
   setS(freshState());
   startDay();
-  journal(_t("Kütahya'daki şehzade sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim dört yılı aşkın süredir Kütahya sancakbeyi; deden Sultan Süleyman ise baharda Macaristan seferine çıktı. Akşam sofrası 19:00'da annen Nurbanu'nun dairesinde kurulacak."), "olay", ["baslangic"]);
+  journal(_t("Kütahya sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim burada sancakbeyi; deden Sultan Süleyman Macaristan seferinde. Akşam yemeği 19:00'da annenin dairesinde."), "olay", ["baslangic"]);
   R.paused = false; R.lastSaveT = S.t; R.html = {};
   save();
 }

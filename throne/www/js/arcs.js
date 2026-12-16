@@ -35,7 +35,7 @@ async function ferhad1(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'yla konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .3, gozlem: .2 } });
   set("ferhad", 1);
   journal(_t("Ferhad Ağa'nın Zigetvar'da savaşan bir dostu varmış: Deli Hüsrev. Bıçağını sefere giderken ona vermiş."), "olay", ["ferhad"]);
-  sc.setText(withGains(_t("Ferhad Ağa bugün sipahilere bağırmıyor. Gözü hep batıda, yolda.\n\n\"Zigetvar'da bir dostum var, şehzadem. Hüsrev. Deli Hüsrev derler. Benimle aynı köyden, aynı devşirme kafilesinden; on iki yaşındaydık, birlikte yürüdük İstanbul'a.\" Kuşağına dokunuyor: boş bir kın. \"Bıçağımı ona verdim, sefere giderken. 'Getir bana geri,' dedim.\""), r));
+  sc.setText(withGains(_t("Ferhad Ağa'nın gözü hep batıda, yolda.\n\n\"Zigetvar'da bir dostum var, şehzadem: Deli Hüsrev. Aynı köyden, aynı devşirme kafilesinden.\" Boş kınına dokunuyor. \"Bıçağımı ona verdim. 'Getir bana geri,' dedim.\""), r));
   sc.setChoices([
     { text: _t("\"Dostun için dua ederim, Ağa.\""), fn: () => { changeRel("ferhad", "sevgi", 3); sc.after(_t("Ferhad Ağa başını eğiyor. \"Amin, şehzadem.\" Bir süre ikiniz de susuyorsunuz. Sonra yayı alıp sana uzatıyor: \"Hadi. Ok bekler.\"")); } },
     { text: _t("\"Zigetvar nasıl bir kale?\""), fn: () => { growTrait("siyasi", .3); growTrait("gozlem", .2); changeRel("ferhad", "saygi", 1); sc.after(_t("Ferhad Ağa bir çöple toprağa çiziyor: bataklığın ortasında bir kale, iki ayrı şehir, aralarında köprüler. \"Dört bir yanı su. Asker bataklıkta batar, top yaklaşamaz. Sabır kalesi, şehzadem.\" Çöpü kırıyor. \"Hüsrev'in sabrı hiç yoktu.\"")); } },
@@ -44,7 +44,7 @@ async function ferhad1(sc) {
 
 async function ferhad2(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'nın yanına gidiyorsun"), minutes: 10, kind: "sosyal", mental: 2, physical: 0, traits: { gozlem: .2 } });
-  sc.setText(withGains(_t("Ferhad Ağa'nın elinde buruşmuş bir kâğıt var; ordudan dönen bir sipahi getirmiş. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşmaya cesaret edemiyor."), r));
+  sc.setText(withGains(_t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
   sc.setChoices([
     { text: _t("Yanına otur, sessizce dinle (30 dk)"), fn: async () => {
       const r2 = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 0, traits: { sosyal: .6, sabir: .4 } });
@@ -52,14 +52,14 @@ async function ferhad2(sc) {
       changeRel("ferhad", "sevgi", 5); changeRel("ferhad", "guven", 5);
       const f = learn("ferhad_bosna");
       journal(_t("Ferhad Ağa'nın dostu Hüsrev Zigetvar'da son hücumda şehit düşmüş. Yanına oturup onu dinledin."), "olay", ["ferhad"]);
-      sc.after(_t("Yanına oturuyorsun. Uzun süre hiçbir şey söylemiyor. Sonra anlatmaya başlıyor: Bosna'daki köyünü, Drina'nın buz gibi suyunu, devşirme kafilesine katıldıkları sabahı. \"Annesi arkamızdan koştu. Hüsrev dönüp bakmadı; ben baktım. Ömrüm boyunca o bakışı taşıdım.\"") + (f ? _t("\n\nÖğrendin: Ferhad Ağa Bosnalıdır; devşirme gelmiş, köyünü hiç unutmaz.") : ""), r2);
+      sc.after(_t("Yanına oturuyorsun. Uzun süre susuyor. Sonra Bosna'daki köyünü, Drina'nın soğuk suyunu anlatıyor. \"Annesi arkamızdan koştu. Hüsrev dönüp bakmadı; ben baktım. O bakışı ömrüm boyu taşıdım.\"") + (f ? _t("\n\nÖğrendin: Ferhad Ağa Bosnalıdır; devşirme gelmiş, köyünü hiç unutmaz.") : ""), r2);
     } },
     brave(_t("\"Kalk Ağa, içini kılıçla dök!\" (30 dk)"), async () => {
       const r2 = await sc.run({ title: _t("Ferhad Ağa'yla kılıç kılıca"), minutes: 30, kind: "bedensel", mental: 2, physical: 12, traits: { kuvvet: .5, cesaret: .6, dayaniklilik: .3 } });
       set("ferhad", 2, { yol: "kilic" });
       changeRel("ferhad", "saygi", 6); changeRel("ferhad", "sevgi", 2);
       journal(_t("Ferhad Ağa'nın dostu Zigetvar'da şehit düşmüş. Onu kılıç talimine kaldırdın; acısını kılıçla döktü."), "olay", ["ferhad"]);
-      sc.after(_t("Ferhad Ağa sana uzun uzun bakıyor, sonra kalkıyor. Her darbesi bir öncekinden ağır; kolların titriyor ama geri adım atmıyorsun. Sonunda kılıcını toprağa saplıyor, nefes nefese gülüyor; gözleri yaşlı.\n\n\"Hüsrev de böyle dövüşürdü. Delice.\" Omzuna vuruyor. \"Sağ ol, şehzadem.\""), r2);
+      sc.after(_t("Ferhad Ağa kalkıyor. Her darbesi daha ağır; kolların titriyor ama geri adım atmıyorsun. Sonunda kılıcını toprağa saplıyor, gözleri yaşlı gülüyor.\n\n\"Hüsrev de böyle dövüşürdü. Delice. Sağ ol, şehzadem.\""), r2);
     }, 14),
     { text: _t("Onu yalnız bırak"), small: true, fn: () => {
       set("ferhad", 2, { yol: "yalniz" });
@@ -105,7 +105,7 @@ async function ferhad4(sc) {
     sc.after(_t("Ferhad Ağa İstanbul'a taşınacağınızı duymuş. \"Kışla burada kalıyor, şehzadem. Yolunuz açık olsun.\" Elini göğsüne koyup eğiliyor. Kibar ve saygılı; ama bir dostun vedası değil, bir ağanın vedası."), r);
     return;
   }
-  sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş. Kılıcını çekip iki eliyle önüne tutuyor:\n\n\"Şehzadem. Yarın İstanbul'a gideceksiniz, ben Kütahya'da kalacağım. Bilin ki bir gün bir meydanda yalnız kalırsanız, arkanızda ben olurum. Kütahya sipahisi de benimle.\" Sesi titremiyor. \"Hüsrev'in anasına yazdığınız mektubu ömrüm boyunca unutmam.\""), r));
+  sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş. Kılıcını iki eliyle tutuyor:\n\n\"Yarın İstanbul'a gidiyorsunuz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben ve Kütahya sipahisi oluruz. Hüsrev'in anasına yazdığınız mektubu unutmam.\""), r));
   sc.setChoices([
     { text: _t("Yeminini kabul et"), main: true, fn: () => {
       set("ferhad", 4, { yemin: 1 }); c().ferhad_yemin = 1;
@@ -144,7 +144,7 @@ async function hoca1(sc) {
     sc.after(text);
   };
   sc.setChoices([
-    { text: _t("\"Önce sarayın masrafını kısarım, kendi soframdan başlarım.\""), fn: answer("israf", _t("Hocanın yüzü aydınlanıyor. \"Devlet bir evin büyüğüdür, şehzadem. Ev ağası kendi lokmasını kısmadan kimseden fedakârlık isteyemez.\" Sonra parmağını kaldırıyor. \"Ama unutma: masraf kısmak hazineyi bir anda doldurmaz. Zaman kazandırır. O zamanı iyi kullanmak gerek.\""),
+    { text: _t("\"Önce sarayın masrafını kısarım, kendi soframdan başlarım.\""), fn: answer("israf", _t("Hocanın yüzü aydınlanıyor. \"Devlet bir evin büyüğüdür. Kendi lokmasını kısmadan kimseden fedakârlık isteyemez.\" Parmağını kaldırıyor. \"Ama masraf kısmak hazineyi doldurmaz; zaman kazandırır. O zamanı iyi kullan.\""),
       () => { growTrait("siyasi", .8); growTrait("zeka", .4); changeRel("hoca", "saygi", 3); changeRel("hoca", "sevgi", 2); }) },
     { text: _t("\"Vergiyi artırırım.\""), fn: answer("vergi", _t("Hoca kaşlarını çatıyor. \"Kolay cevap. Vergiyi kim öder? Reaya. Reaya ezilirse toprağını bırakıp kaçar; ertesi yıl vergi verecek kimse kalmaz. Bazen gerekir, şehzadem, ama ilk çare değil, son çare olmalı.\""),
       () => { growTrait("siyasi", .4); changeRel("hoca", "saygi", -1); }) },
@@ -163,7 +163,7 @@ async function hoca2(sc) {
   if (!arc("casus").st) set("casus", 1);
   changeRel("hoca", "guven", 3);
   journal(_t("Hoca seni uyardı: sarayda Manisa'ya haber taşıyan biri varmış; mektuplarının mühürlerine dikkat etmelisin."), "duyulan", ["casus", "sir"]);
-  sc.setText(withGains(_t("Hoca kapıyı kapatıp sürgüyü çekiyor. Sesi fısıltıya dönüyor:\n\n\"Şehzadem, kulağıma bir şey geldi. Bu sarayda Manisa'ya haber taşıyan biri var. Kimin mektubu kime gidiyor, kim ne konuşuyor… Senin mektuplarının da açılıp kapandığını sanıyorum. Mühürlerine dikkat et.\""), r));
+  sc.setText(withGains(_t("Hoca kapıyı sürgülüyor, fısıldıyor:\n\n\"Bu sarayda Manisa'ya haber taşıyan biri var, şehzadem. Senin mektuplarının da açılıp kapandığını sanıyorum. Mühürlerine dikkat et.\""), r));
   sc.setChoices([
     { text: _t("\"Kim olduğunu biliyor musun?\""), fn: () => sc.after(_t("Hoca başını sallıyor. \"Bilsem söylerdim. Ama gece kapıda ulaklar dolaşıyor; kâtiplerin odasında mum geç sönüyor. Gözünü açık tut. Önce odandaki mektuplarına bak.\"")) },
     { text: _t("\"Bunu anneme söylemeliyim.\""), fn: () => sc.after(_t("\"Önce emin ol,\" diyor hoca. \"Yanlış birini suçlarsan asıl kulak saklanır, sen de iftiracı olursun. Odandaki mektuplarına bak; mühürler yalan söylemez.\"")) },
@@ -172,7 +172,7 @@ async function hoca2(sc) {
 
 async function hoca3(sc) {
   const r = await sc.run({ title: _t("Hocanın sorusunu dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 4, physical: 0, traits: { siyasi: .4, sabir: .3 } });
-  sc.setText(withGains(_t("Hoca uzun süre pencereden dışarı bakıyor. Sonra sana dönüyor; sesi hiç olmadığı kadar ağır:\n\n\"Fatih Sultan Mehmed'in kanunnamesini okuduk. 'Nizâm-ı âlem için…' Cümlenin devamını biliyorsun. Bir gün ağabeyin tahta çıkar. Ya da Allah bilir, sen. O gün kardeşlerine ne yaparsın, şehzadem?\""), r));
+  sc.setText(withGains(_t("Hoca pencereden dönüyor; sesi çok ağır:\n\n\"Fatih'in kanunnamesini okuduk: 'Nizâm-ı âlem için…' Devamını biliyorsun. Bir gün ağabeyin tahta çıkar. Ya da sen. O gün kardeşlerine ne yaparsın, şehzadem?\""), r));
   const way = (k, text, fx) => () => {
     set("hoca", 3, { yol: k }); c()["yol_" + k] = 1; fx();
     journal(_t("Hocanın son sorusuna cevap verdin: bir gün tahta çıkarsan kardeşlerine ne yapacağını."), "olay", ["hoca", "sir"]);
@@ -194,7 +194,7 @@ async function ezher(sc) {
   changeRel("hoca", "sevgi", 3); changeRel("hoca", "guven", 3);
   c().siyasetname = 1;
   journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetnâme'yi emanet etti."), "olay", ["hoca", "kitap"]);
-  sc.after(_t("Hocanın gözleri parlıyor. Kahire'yi anlatıyor: Nil'in taşkınını, Ezher'in avlusunda ders veren hocaları, kitapçılar çarşısının mürekkep kokusunu. \"Gençtim; cebimde iki akçe, kafamda bin soru.\"\n\nSonra rahlesinin altından eski, deri kaplı bir kitap çıkarıyor. \"Bunu orada kendi elimle istinsah ettim: Nizâmülmülk'ün Siyasetnâme'si. Selçuklu'nun büyük veziri, sultanına devletin nasıl yönetileceğini yazmış.\" Kitabı sana uzatıyor. \"Kimseye vermedim. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Çok zor bir kitap, ama siyasette eşi yok."), r);
+  sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetnâme'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
 }
 
 // ============================================================ saraydaki kulak
@@ -228,7 +228,7 @@ async function casus2(sc) {
       const r2 = await sc.run({ title: _t("Yahya'yı yakalıyorsun"), minutes: 10, kind: "bedensel", mental: 3, physical: 5, traits: { cesaret: .6, kuvvet: .2 } });
       set("casus", 3, { nasil: "yakala" });
       journal(_t("Gece avluda kâtibin çırağı Yahya'yı mühürlü bir paketi bir atlıya verirken yakaladın. Atlı kaçtı."), "olay", ["casus", "sir"]);
-      sc.after(_t("Karanlıktan fırlıyorsun. Yahya bağırıp kaçmaya çalışıyor ama bileğini yakalıyorsun. Atlı mahmuzlayıp gecede kayboluyor. Paket yere düşüyor: içinde senin ve annenin mektuplarının suretleri, bir de Manisa'ya yazılmış kısa bir not.\n\nYahya titriyor: \"Şehzadem, ne olur…\" Yarın selamlıkta bu işi çözmelisin."), r2);
+      sc.after(_t("Karanlıktan fırlayıp Yahya'nın bileğini yakalıyorsun. Atlı gecede kayboluyor. Paket yere düşüyor: senin ve annenin mektuplarının suretleri, bir de Manisa'ya yazılmış bir not.\n\nYahya titriyor. Yarın selamlıkta bu işi çözmelisin."), r2);
     }, 16),
     { text: _t("Gölgede kal, izle"), disabled: T("gozlem") < 14, reason: T("gozlem") < 14 ? _t("Gözlem 14 gerekir (şu an ") + Math.floor(T("gozlem")) + ")." : "", fn: async () => {
       const r2 = await sc.run({ title: _t("Yahya'yı izliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 1, traits: { gozlem: .6, sabir: .3 } });
@@ -263,7 +263,7 @@ async function casus3(sc) {
           set("casus", 4, { son: "cift" }); c().casus_cift = 1;
           growTrait("siyasi", 1); growTrait("cesaret", .3);
           journal(_t("Kâtibin çırağı Yahya'yı kendi adamın yaptın: bundan sonra Manisa'ya senin istediğin haberler gidecek, oradan gelen her şey de önce sana."), "olay", ["casus", "sir"]);
-          sc.after(_t("Yahya'nın gözlerinin içine bakıyorsun. \"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman göstereceğine ben karar vereceğim. Manisa'dan ne istenirse önce bana söyleyeceksin.\"\n\nYahya hıçkırarak elini öpüyor. Bugünden sonra Manisa'nın kulağı senin ağzın."));
+          sc.after(_t("\"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman, ben söyleyeceğim. Manisa ne isterse önce bana gelirsin.\"\n\nYahya ağlayarak elini öpüyor. Artık Manisa'nın kulağı senin ağzın."));
         } }
       : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasî bilgin yetmiyor: 12 gerekir (şu an ") + Math.floor(T("siyasi")) + ")." },
     { text: _t("Affet; bir daha yapmasın"), fn: () => {
@@ -286,7 +286,7 @@ sceneExtras.push((sc, place) => {
 
 async function ali1(sc) {
   const r = await sc.run({ title: _t("Ali'nin yanına gidiyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2 } });
-  sc.setText(withGains(_t("Yusuf Usta'nın çırağı Ali nar ağacının arkasında gözlerini siliyor. Seni görünce toparlanmaya çalışıyor ama dayanamıyor:\n\n\"Çarşıda zar attım, şehzadem. Kara Mahmud'a kırk akçe borçlandım. Cumaya kadar ödemezsem ustama söyleyecekmiş… Bir de dövecekmiş.\" Burnunu çekiyor. \"Ustam beni kovar.\""), r));
+  sc.setText(withGains(_t("Çırak Ali nar ağacının arkasında ağlıyor:\n\n\"Çarşıda zar attım, şehzadem. Kara Mahmud'a kırk akçe borçlandım. Cumaya kadar ödemezsem ustama söyleyecek, bir de dövecek.\" Burnunu çekiyor. \"Ustam beni kovar.\""), r));
   sc.setChoices([
     { text: _t("Borcunu öde (40 akçe)"), disabled: akce() < 40, reason: lack(40), fn: () => {
       if (!pay(40)) return sc.menu();
@@ -298,13 +298,13 @@ async function ali1(sc) {
       set("ali", 1, { yol: "yusuf" });
       changeRel("bostanci", "guven", 4); changeRel("bostanci", "sevgi", 1);
       journal(_t("Çırak Ali'nin zar borcunu Yusuf Usta'ya söyledin."), "olay", ["ali"]);
-      sc.after(_t("Yusuf Usta'yı çağırıyorsun. Usta önce kıpkırmızı kesiliyor, Ali'nin kulağını çekiyor; sonra kesesini açıyor. \"Borcunu ben öderim, ama bahçenin bütün kuyularını sen temizleyeceksin!\" Sana dönüyor: \"Sağ olun, şehzadem. Benden saklasaydı daha kötü olurdu.\""));
+      sc.after(_t("Yusuf Usta'yı çağırıyorsun. Usta kızarıp Ali'nin kulağını çekiyor, sonra kesesini açıyor: \"Borcu ben öderim, ama bütün kuyuları sen temizleyeceksin!\" Sana dönüyor: \"Sağ olun, şehzadem.\""));
     } },
     brave(_t("Kara Mahmud'la ben konuşurum (30 dk)"), async () => {
       const r2 = await sc.run({ title: _t("Kara Mahmud'la konuşuyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 2, traits: { cesaret: .6, siyasi: .2 } });
       set("ali", 1, { yol: "zarci" }); addItibar(1, _t("Zarcıya dikildin:"));
       journal(_t("Çarşıda zarcı Kara Mahmud'a dikildin; Ali'nin borcunu sildirdin."), "olay", ["ali"]);
-      sc.after(_t("Kara Mahmud'u çarşının girişinde buluyorsun: iri, yüzü yara izli. Kim olduğunu duyunca sırıtması donuyor. \"Hileli zarla çocuk dolandırdığını kadı duyarsa ne olur, Mahmud?\" Adam bir süre sana bakıyor, sonra borcu sildiğini söylüyor.\n\nAli'nin yanına döndüğünde çocuk sevinçten ne diyeceğini bilmiyor."), r2);
+      sc.after(_t("Kara Mahmud'u çarşı girişinde buluyorsun: iri, yüzü yara izli. Kim olduğunu duyunca sırıtması donuyor. \"Hileli zarla çocuk dolandırdığını kadı duyarsa?\" Adam borcu siliyor.\n\nAli sevinçten ne diyeceğini bilmiyor."), r2);
     }, 15),
     { text: _t("\"Bu senin derdin, Ali.\""), small: true, fn: () => { set("ali", 1, { yol: "yok" }); sc.after(_t("Ali başını eğiyor. \"Haklısınız, şehzadem.\" Giderken arkandan hıçkırığını duyuyorsun.")); } },
   ]);
@@ -317,7 +317,7 @@ async function ali2(sc) {
   let t;
   if (a.yol === "ode") {
     S.w.inv.lale = (S.w.inv.lale || 0) + 1; learn("yusuf_nar"); changeRel("bostanci", "sevgi", 3);
-    t = _t("Ali etrafına bakınıp heybene küçük bir kese sıkıştırıyor. \"Ustamın sakladığı İstanbul lalelerinden, şehzadem. Borcu öğrendi; ben söyledim. Kızmadı, 'Şehzade iyi adammış,' dedi. Size vermemi o istedi.\"\n\nHeybene bir kese lale soğanı girdi. Ali bir de sır veriyor: havuz başındaki nar ağacını ustası kendi eliyle aşılamış; kimse dalını kıramazmış.");
+    t = _t("Ali heybene küçük bir kese sıkıştırıyor. \"Ustamın İstanbul lalelerinden, şehzadem. Ustam kızmadı, 'Şehzade iyi adammış,' dedi. Size o yolladı.\"\n\nHeybene bir kese lale soğanı girdi.");
   } else if (a.yol === "yusuf") {
     learn("yusuf_nar"); learn("yusuf_lale"); changeRel("bostanci", "guven", 2);
     t = _t("Ali kuyulardan çamur içinde çıkıyor ama gülüyor. \"Ustam beni affetti, şehzadem. Size kırgın değilim; iyi ki söylediniz.\" Sonra fısıldıyor: \"Ustam yıllardır İstanbul lalesi arar. Bir kese bulsanız, sevinçten ağlar.\"");
