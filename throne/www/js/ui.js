@@ -26,6 +26,7 @@ import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, knownHaters, srcName, FACTS, whoName } from "./facts.js";
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
+import { heybeHtml, rarity, RARITY } from "./heybe.js";
 import { PROFILE } from "./chars.js";
 
 // ============================================================ modal ve bildirim
@@ -101,16 +102,6 @@ function stateGrid() {
   return `<div class="state">${cell(_t("Zihin"), fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell(_t("Beden"), fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell(_t("Sağlık"), healthWord(), healthTier())}${cell(_t("İtibar"), itibarWord(it) + " · " + Math.floor(it), it >= 30 ? 1 : 2)}</div>`;
 }
 
-function heybe() {
-  const foods = ITEMS.filter(i => i.use && has(i.id));
-  const extra = ITEMS.filter(i => !i.use && (i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id));
-  let inner = "";
-  if (foods.length) inner += row(foods.map(i => btn(i.name + " (" + count(i.id) + ")", "use", i.id, { s: 1 })).join(""));
-  if (extra.length) inner += p(_t("Heybende: ") + extra.map(i => i.name + (count(i.id) > 1 ? " ×" + count(i.id) : "")).join(", "), "small");
-  if (!foods.length && !extra.length) inner += p(_t("Heyben boş."), "muted");
-  inner += row(btn(_t("Çarşıya git"), "tab", "carsi", { s: 1 }));
-  return card(_t("Heybe"), inner);
-}
 
 // Mektup kartı: parşömen, mühür, imza
 const SENDER = { murad: [_t("Ağabeyin Murad'dan"), _t("Murad"), _t("Manisa")], ismihan: [_t("Ablan İsmihan'dan"), _t("İsmihan"), _t("İstanbul")] };
@@ -200,7 +191,7 @@ const SCREENS = {
       }
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
-      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : _t`<div class="price">Senin</div>`}${status}</div></div>`
+      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : _t`<div class="price">Senin</div>`}${status}</div></div>`
         + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
@@ -265,7 +256,7 @@ const SCREENS = {
     R.html.sideNext = evCard + calCard + recCard + sozCard;
     return reign + (hooks.guideCard ? hooks.guideCard() : "") + (hooks.questCard ? hooks.questCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
-      + heybe()
+      + heybeHtml()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))
       + card(_t("Dinlenme · kalan ") + restRemaining() + MIN(), row(restBtns) + (restReason && restRemaining() > 0 ? p(restReason, "small") : ""))
       + card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""))
@@ -463,7 +454,7 @@ export function render() {
   if (!R.scene) {
     if (R.tab === "bugun") {
       const html = SCREENS.bugun();
-      if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; }
+      if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; document.querySelectorAll("#bugun-cards [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); }
       if (R.html.side !== R.html.sideNext) { $("hero-side").innerHTML = R.html.sideNext; R.html.side = R.html.sideNext; }
       const cap = heroCaption();
       if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
@@ -478,7 +469,8 @@ export function render() {
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
         if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); else portrait(cv, id, CHAR[id].look, mod()); });
-        if (R.tab === "carsi") { document.querySelectorAll("[data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); horseView(); }
+        document.querySelectorAll("#s-" + R.tab + " [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
+        if (R.tab === "carsi") horseView();
       }
     }
   }
