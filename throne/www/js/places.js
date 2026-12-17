@@ -1044,7 +1044,7 @@ SCENES.mutfak = () => {
   const sc = placeScene("mutfak", {
     intro: () => _t("Üç ocakta ateş harlı, bakır kazanlarda çorba fokurduyor. Taze ekmek kokusu her yere sinmiş. Aşçıbaşı Hüseyin Usta önlüğünü silip eğiliyor: \"Şehzadem, mutfağa hoş geldiniz! Burada sarayın bütün haberi pişer.\""),
     choices: () => [
-      { text: _t("Aşçılarla sohbet et, dedikodu dinle (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin şehzadem, yeni haber de pişer.\"") : "" },
+      { text: _t("Aşçılarla sohbet et (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin şehzadem, yeni haber de pişer.\"") : "" },
       { text: _t("Aşçıbaşından bir yemeğin sırrını öğren (30 dk)"), fn: dish, disabled: flag("mutfak_yemek"), reason: flag("mutfak_yemek") ? _t("Hüseyin Usta bugünlük bu kadar anlattı.") : "" },
       { text: _t("Sıcak bir pide ve ayran iste"), fn: snack, disabled: flag("mutfak_pide"), reason: flag("mutfak_pide") ? _t("Bugün zaten yedin. \"Akşam sofrası bozulmasın, şehzadem.\"") : "" },
       counter("mutfak_sohbet") >= 2 && !counter("cesnigir") ? { text: _t("Padişahın yemeği nasıl korunur, sor (15 dk)"), fn: taster } : null,
