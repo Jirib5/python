@@ -24,7 +24,10 @@ export function throneRels() {
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
-  o.kitap = doneBooks();   // bazı kitaplar taht yollarını kolaylaştırır
+  o.kitap = doneBooks();
+  const mz = ((S.w.vault || {}).mz) || {};
+  o.kacis = mz.kacis ? 1 : 0;              // mahzendeki kaçış yolu: ölü taklidi
+  o.muhbir = (mz.muhbir || 0) >= 3 ? 1 : 0;   // şehirdeki muhbir Kör Hasan   // bazı kitaplar taht yollarını kolaylaştırır
   // ilk günlerin izleri: 8 yıl sonra "Sen yokken olanlar" sayfasında anılır
   o.olay = { yorukCocuk: cnt("yoruk_cocuk"), yorukKin: cnt("yoruk_kin"), sipahiKin: cnt("sipahi_kin"), hakaretSus: cnt("hakaret_sustu"),
     hakaretKarsilik: cnt("hakaret_karsilik"), agop: cnt("agop_dost"), rusvet: cnt("rusvet_aldi"), hasta: cnt("hasta_ziyaret"), mutfak: cnt("mutfak_sohbet"), cesnigir: cnt("cesnigir") };
@@ -58,12 +61,14 @@ export function showThrone() {
     [_t("Annenle yakınlık"), R.anne, _t("Onunla konuş, sevdiği hediyeleri ver.")],
     [_t("İkna"), t("ikna"), _t("Pazarlık, aracılık, mektuplar, sohbetler ve fısıldaşmalar.")],
     [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Ona yalvarırsan işe yarar.")],
-    [_t("Ferhad Ağa'nın yemini"), R.yemin ? _t("var ✓") : "yok", _t("Ferhad Ağa'nın hikâyesini sonuna götür: Kütahya sipahisi arkanda olur.")],
-    [_t("Deli Hüsrev"), R.husrev ? _t("yanında ✓") : "yok", _t("Ferhad Ağa'nın ricasını babana arz et: Zigetvar'dan kurtulan gazi kılıcını sana adar.")],
-    [_t("Manisa'daki kulak"), R.casus ? _t("senin adamın ✓") : "yok", _t("Saraydaki casusu bul ve kendi adamın yap: Murad'ın haberini önce sen alırsın.")],
+    [_t("Ferhad Ağa'nın yemini"), R.yemin ? _t("var ✓") : _t("yok"), _t("Ferhad Ağa'nın hikâyesini sonuna götür: Kütahya sipahisi arkanda olur.")],
+    [_t("Deli Hüsrev"), R.husrev ? _t("yanında ✓") : _t("yok"), _t("Ferhad Ağa'nın ricasını babana arz et: Zigetvar'dan kurtulan gazi kılıcını sana adar.")],
+    [_t("Manisa'daki kulak"), R.casus ? _t("senin adamın ✓") : _t("yok"), _t("Saraydaki casusu bul ve kendi adamın yap: Murad'ın haberini önce sen alırsın.")],
     [_t("Hocanın son sorusu"), yolName || _t("henüz sorulmadı"), _t("Üçüncü bölümde hocan sorar. Cevabın zehir ya da merhamet yolunu etkiler.")],
-    [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : "yok", _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
+    [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : _t("yok"), _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
     [_t("Adil şehzade şöhreti"), R.adalet ? _t("var ✓") : Math.min(cnt("adalet"), ADALET_NEED) + "/" + ADALET_NEED + _t(" adil hüküm"), _t("Selamlıktaki arzuhal meclisinde hakkı gözeten kararlar ver.")],
+    [_t("Mahzendeki kaçış yolu"), R.kacis ? _t("biliyorsun ✓") : _t("yok"), _t("Sarayın altında bir yerde surların dışına çıkan bir yol olduğu söylenir.")],
+    [_t("Şehirdeki kulaklar"), R.muhbir ? _t("var ✓") : _t("yok"), _t("Şehirde her şeyi duyan biriyle gizlice buluş, güvenini kazan.")],
     [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehnâme, Siyer, Siyasetnâme, Hümâyûnnâme gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
   ];
   const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`

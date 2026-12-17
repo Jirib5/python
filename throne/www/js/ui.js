@@ -242,6 +242,7 @@ const SCREENS = {
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
+      + (hooks.calendarNote && hooks.calendarNote() ? p(hooks.calendarNote(), "small") : "")
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
     // sol sütun: sahnenin altında günün akışı, takvim, son kayıtlar ve günün sözü
     const KIND_ICON = { olay: "✦", duyulan: "👂", beden: "❖", ders: "✎", mektup: "✉" };
@@ -261,7 +262,7 @@ const SCREENS = {
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
     R.html.sideNext = evCard + calCard + recCard + sozCard;
-    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
+    return reign + (hooks.guideCard ? hooks.guideCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
       + heybe()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))

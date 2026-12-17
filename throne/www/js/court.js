@@ -325,6 +325,8 @@ export function successionOdds(traits, rels) {
   const BB = { sehname: { savas: .05 }, siyer: { ulema: .05 }, siyasetname: { suikast: .05, zehir: .05 }, kitap_fuzuli: { valide: .05 },
     kitap_bahriye: { olu: .05, safevi: .05 }, kitap_humayun: { sokollu: .05 }, kitap_mukaddime: { yeniceri: .05, isyan: .05 }, kitap_kanunname: { ulema: .04, yalvar: .04 } };
   for (const id of kb) for (const k in BB[id] || {}) res[k].chance = clamp(res[k].chance + BB[id][k], 0.05, 0.92);
+  if (o.kacis) res.olu.chance = clamp(res.olu.chance + 0.1, 0.05, 0.92);          // mahzendeki gizli kaçış yolu
+  if (o.muhbir) res.suikast.chance = clamp(res.suikast.chance + 0.04, 0.05, 0.92);  // Kör Hasan'ın haberleri
   if (o.husrev) { res.savas.chance = clamp(res.savas.chance + 0.06, 0.05, 0.92); res.yeniceri.chance = clamp(res.yeniceri.chance + 0.03, 0.05, 0.92); }   // Deli Hüsrev yanında
   if (kb.has("tarih")) for (const k in res) res[k].chance = clamp(res[k].chance + 0.02, 0.05, 0.92);
   return res;
