@@ -1730,3 +1730,10 @@ body { font-variant-numeric: lining-nums; }
 .guide .goals .g-rw { display: block; margin-top: 2px; font-size: 12px; color: var(--gold, #c9a24a); }
 @keyframes gpulse { 50% { box-shadow: 0 0 0 5px rgba(236, 208, 140, .25); } }
 @media (prefers-reduced-motion: reduce) { .guide .goals li.cur i { animation: none; } }
+
+/* Bir pencere açıkken bildirimler metni kapatmasın: yalnız başlıklar, en çok iki tane.
+   Pencere kapanınca hâlâ ekrandaysa tam hâline döner. */
+#modal:not([hidden]) ~ #toasts .toast.notice span { display: none; }
+#modal:not([hidden]) ~ #toasts .toast:not(:nth-last-child(-n+2)) { display: none; }
+#modal:not([hidden]) ~ #toasts .toast { opacity: .92; }
+#modal:not([hidden]) ~ #toasts { top: calc(env(safe-area-inset-top, 0px) + 6px) !important; }
