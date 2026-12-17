@@ -21,6 +21,22 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.34.0 güncellemesi: okçuluk seviyeleri, Okmeydanı müsabakası, kitap rozetleri
+
+- **Okçuluk yeniden:** nişan daha az salınır; her oktan sonra yay gerilirken 2 saniye geniş salınıp durulur. **Basılı tut** = nefesini tutarsın, nişan daralır; 2,5 saniyeden sonra kolun titrer. Bırakınca ok çıkar. Arada beliren **altın halka** +5.
+- **Beş seviye:** yakın, uzak, küçük, hareketli hedef ve **atlı okçuluk** (binicilik 20). Bir seviyede 30 puan sonrakini açar; zor hedef daha çok geliştirir.
+- **Okmeydanı müsabakası:** her ayın ilk üç günü, 10:00–16:00, giriş 15 akçe. Üç okçuya karşı küçük hedefe beş ok. Birinciye 120 akçe ve itibar +4.
+- **Kitap rozetleri:** bitirdiğin kitabı Hoca Sinan Efendi'ye anlat (ders odası ya da kütüphane, günde bir). İki soruyu da bilirsen rozet, 15 akçe, hocanın sevgisi ve kitabın kazancının dörtte biri kadar ek gelişim. Rozetli kitap rafta ★ ile görünür.
+- Yeni başarımlar: Atlı kemankeş, Okmeydanı birincisi, Okuyup anlayan.
+
+## 0.33.0 güncellemesi: cephane, hizmetler ve kıyafet şartları
+
+- Çarşı'da **Cephane** sekmesi (eski "Talim"): çelik talim kılıcı (kuvvet 12), Şam çeliği kılıç (kuvvet 18), çatal uçlu Zülfikar kılıcı (kuvvet 25, itibar 20). Kılıç düelloda vurmayı kolaylaştırır ve kılıç talimini artırır (+%10 / +%20 / +%35).
+- Kılıç on talimde bir körelir; körelmiş kılıcın etkisi yarıya iner. **Demirci** 10 akçeye bileyler.
+- Kemankeşbaşı yayı (kuvvet 20, okçulukta en sabit nişan), abanoz cirit takımı (ciritte yeşil alan genişler), deri yelek (talim yorgunluğu −%10), zincir zırh (kuvvet 16; yorgunluk −%20, düelloda +1 can).
+- **Hizmetler:** odana musikişinas (80 akçe; zihin −20, beden −5), hekimbaşı (50 akçe; sağlık +15). İkisi de günde bir kez.
+- Pahalı kaftanlar artık sosyal beceri ister (lacivert 12, bordo 15, serâser 18; samur kürk sosyal 20 ve itibar 25). Lüks kıyafetle selamlığa girersen günde bir +1 itibar; talim meydanına girersen etekler çamura bulanır (20 akçe).
+
 ## 0.32.0 güncellemesi: saray mutfağı ve hediyelerin gizli tarafı
 
 - **Öğün ye** (mutfak, günde bir): vakte göre tarhana çorbası (beden yorgunluğu −15), şiş kebap (bir sonraki bedensel işte +%10), baklava (3 saat sohbetlerde +%5), gül şerbeti (3 saat okuma ve derste +%10). Ramazan'da gündüz oruçlusun; akşam sofrası iftar olur ve sabrı artırır.
