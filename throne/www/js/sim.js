@@ -290,7 +290,10 @@ export async function perform(a) {
     rep = C.REPEAT_GAIN[Math.min(n, C.REPEAT_GAIN.length - 1)];
   }
   const wis = a.kind === "zihinsel" ? wisdomMul() : 1;
-  for (const id in a.traits) { const v = a.traits[id]; gains[id] = growTrait(id, v < 0 ? v : v * eff * rep * wis); }
+  // yemekten gelen kısa süreli güç (mutfak): kebap bedenseli, şerbet zihinseli, tatlı sosyali artırır
+  const bf = S.w.buff, food = bf && bf.until > S.t && (bf.kind === a.kind || bf.kind === "hepsi") ? bf.mul : 1;
+  if (bf && bf.once && food > 1) S.w.buff = null;
+  for (const id in a.traits) { const v = a.traits[id]; gains[id] = growTrait(id, v < 0 ? v : v * eff * rep * wis * food); }
   addFatigue(a.mental || 0, a.physical || 0);
   setState("uyanik");
   return { gains, efficiency: eff, rep };

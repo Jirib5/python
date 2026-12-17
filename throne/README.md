@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.32.0 güncellemesi: saray mutfağı ve hediyelerin gizli tarafı
+
+- **Öğün ye** (mutfak, günde bir): vakte göre tarhana çorbası (beden yorgunluğu −15), şiş kebap (bir sonraki bedensel işte +%10), baklava (3 saat sohbetlerde +%5), gül şerbeti (3 saat okuma ve derste +%10). Ramazan'da gündüz oruçlusun; akşam sofrası iftar olur ve sabrı artırır.
+- **Hüseyin Usta'dan tarif öğren**: mercimek çorbası, su böreği, kuzu tandır, baklava, zerde (safran gerekir; Hacı Ömer'de). Malzemenin parasını verirsin, sonra adımları doğru sırayla seçersin; yanlış sıra = malzeme ziyan, yarın yeniden.
+- **Bildiğin yemeği pişir**: kap heybene girer; annene, babana, hocaya, Ferhad Ağa'ya, Yusuf Usta'ya hediye edebilirsin. Herkesin sevdiği yemek başka.
+- **Gizli favori hediyeler**: herkesin bir "en çok sevdiği" hediyesi var (Şam çeliği hançer, Kâşân gülsuyu, Siyâsetnâme nüshası, deri kemer, kara lale). İlk kez verince etkisi iki kat ve özel bir sahne; sonraki hediyeler de biraz daha sevindirir. İpuçları mutfaktaki dedikodularda.
+- **Nefret ve ikinci şans**: babana 20 akçeden ucuz hediye götürürsen "Benim oğlum cimri mi?" diye kırılır. Birini kırdıysan 3 gün içinde sevdiği bir hediye ver: kırgınlığın yarısı geçer.
+
 ## 0.31.0 güncellemesi: cirit, yeni yarış ekranı, hava durumu
 
 - **Cirit oyunu** (ahırdan): Pazartesi ve Çarşamba sabahı Porsuk çayırında. Dört tur; her turda önce sen hücum edersin (nişan çizgisi yeşildeyken ciridi at; kırmızı = atı vurursun, ayıp sayılır), sonra sana atılır (halka kesik çizgiye oturunca bas: altın = havada yakala, yeşil = eğil). Talim ciridi → Sancak ciridi → Sancakbeyi'nin büyük ciridi. Deli Hüsrev'i kurtardıysan senin takımında oynar.

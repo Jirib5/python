@@ -52,6 +52,18 @@ export const ITEMS = [
   { id: "kece_kulah", cat: "hediye", kind: "gift", name: _t("Kaba keçe külah"), price: 6, taste: { bostanci: 2, ferhad: 0, anne: -1, hoca: -1 }, info: _t("Çobanların, bahçıvanların giydiği kalın keçe külah. Bir şehzadenin vereceği hediye değil… belki de öyle değildir.") },
   { id: "frenk_sapka", cat: "hediye", kind: "gift", name: _t("Frenk şapkası (Venedik işi)"), price: 18, taste: { bostanci: 1, anne: -1, hoca: -1, ferhad: -1 }, info: _t("Kenarı geniş, tüylü bir Frenk şapkası. Gülmek için alınır; ama herkes gülmez.") },
   { id: "ipek_kordon", cat: "hediye", kind: "gift", name: _t("İpek kordon"), price: 20, dark: true, taste: { anne: -2, hoca: -2, ferhad: -2, bostanci: -2, baba: -2 }, info: _t("Hacı Ömer bunu tezgâhın altından, sesini alçaltarak çıkarıyor. Sarayda bu kordonun ne anlama geldiğini herkes bilir. Hediye edilmez; edilirse unutulmaz.") },
+  // gizli favoriler: herkesin bir "en çok sevdiği" hediyesi var; ilk kez verilince etkisi iki kat, bağ kalıcı güçlenir
+  { id: "hancer_sam", cat: "hediye", kind: "gift", name: _t("Şam çeliği hançer"), price: 220, secret: "baba", taste: { baba: 2, ferhad: 1, anne: -1, hoca: -1 }, info: _t("Dalgalı Şam çeliği, yeşim kabzalı bir hançer. Kılıç kuşanmış bir sancakbeyinin belinde parlar.") },
+  { id: "gulsuyu", cat: "hediye", kind: "gift", name: _t("Kâşân gülsuyu"), price: 55, secret: "anne", taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Acem diyarının Kâşân şehrinden, gümüş kapaklı bir şişede gülsuyu. Kokusu odayı günlerce doldurur.") },
+  { id: "siyasetname_nusha", cat: "hediye", kind: "gift", name: _t("Siyâsetnâme'nin nadir nüshası"), price: 160, secret: "hoca", taste: { hoca: 2, baba: 1 }, info: _t("Nizâmülmülk'ün devlet kitabının yaldızlı, eski bir nüshası. Hacı Ömer bir Bağdat sahafından getirmiş.") },
+  { id: "deri_kemer", cat: "hediye", kind: "gift", name: _t("El işi deri kemer"), price: 35, secret: "ferhad", taste: { ferhad: 2, bostanci: 1, anne: -1 }, info: _t("Kalın sığır derisinden, pirinç tokalı bir asker kemeri. Gösterişsiz ama ömürlük.") },
+  { id: "kara_lale", cat: "hediye", kind: "gift", name: _t("Kara lale soğanı"), price: 70, secret: "bostanci", taste: { bostanci: 2, anne: 1 }, info: _t("Neredeyse siyah açan nadir bir lale. Bahçıvanlar böylesini ömürlerinde bir kez görür.") },
+  // mutfakta pişirdiğin yemekler (çarşıda satılmaz)
+  { id: "y_corba", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tas mercimek çorbası"), price: 0, taste: { hoca: 2, bostanci: 1, anne: 1, baba: 0, ferhad: 1 }, info: _t("Kendi elinle pişirdiğin sıcak çorba.") },
+  { id: "y_borek", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tepsi su böreği"), price: 0, taste: { bostanci: 2, anne: 1, baba: 1, ferhad: 1, hoca: 1 }, info: _t("Kat kat peynirli su böreği, kendi elinle.") },
+  { id: "y_tandir", cat: "yemek", kind: "gift", dish: true, name: _t("Kuzu tandır"), price: 0, taste: { baba: 2, ferhad: 2, hoca: 0, anne: 1 }, info: _t("Kendi yağında pişmiş, kemikten ayrılan kuzu.") },
+  { id: "y_baklava", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tepsi baklava"), price: 0, taste: { ferhad: 2, anne: 1, baba: 1, hoca: 1, bostanci: 1 }, info: _t("Kendi elinle açtığın yufkalardan fıstıklı baklava.") },
+  { id: "y_zerde", cat: "yemek", kind: "gift", dish: true, name: _t("Bir kâse zerde"), price: 0, taste: { anne: 2, hoca: 1, bostanci: 1 }, info: _t("Safranlı, nar taneli zerde. Düğünlerin ve mevlitlerin tatlısı.") },
   // kitaplar
   { id: "kitap_fuzuli", cat: "kitap", kind: "book", name: _t("Fuzûlî Dîvânı"), price: 90, book: { days: 3, traits: { sosyal: 1.5, sabir: 1 }, info: _t("Bağdatlı Fuzûlî'nin gazelleri: aşk, ayrılık, hasret."), done: _t("Fuzûlî'yi bitirdin. Bazı beyitleri dilinden düşmüyor.") }, info: _t("Okumak için kütüphanene eklenir.") },
   { id: "kitap_bahriye", cat: "kitap", kind: "book", name: _t("Kitâb-ı Bahriye"), price: 120, book: { days: 5, traits: { zeka: 1.2, gozlem: .8, siyasi: .5 }, info: _t("Pîrî Reis'in denizcilik kitabı: Akdeniz'in limanları, adaları, haritaları."), done: _t("Kitâb-ı Bahriye'yi bitirdin. Hiç görmediğin denizleri artık ezbere biliyorsun.") }, info: _t("Okumak için kütüphanene eklenir.") },
@@ -84,6 +96,7 @@ export const ITEMS = [
   { id: "yulaf", cat: "at", kind: "food", name: _t("Bir çuval yulaf"), price: 20, info: _t("Tımar ederken atınla bağını iki kat güçlendirir. Tek kullanımlık.") },
   { id: "nal", cat: "at", kind: "food", name: _t("Nalbant: yeni nal"), price: 25, info: _t("Koşudan önce atın yeniden nallanır: o koşuda tökezlersen daha az hız kaybedersin. Tek kullanımlık, koşuda kendiliğinden kullanılır.") },
   // yiyecek ve şifa
+  { id: "safran", cat: "sifa", kind: "food", name: _t("Bir tutam safran"), price: 30, info: _t("Altından pahalı baharat. Zerde gibi saray tatlılarına renk ve koku verir. Mutfakta kullanılır.") },
   { id: "serbet", cat: "sifa", kind: "food", name: _t("Gül şerbeti"), price: 8, use: { mental: -8 }, info: _t("Serinletir, zihnini toparlar.") },
   { id: "helva", cat: "sifa", kind: "food", name: _t("İrmik helvası"), price: 12, use: { mental: -4, physical: -6 }, info: _t("Tatlı ve doyurucu; bedenini dinlendirir.") },
   { id: "macun", cat: "sifa", kind: "food", name: _t("Mesir macunu"), price: 35, use: { health: 8 }, info: _t("Manisa'nın şifalı macunu. Sağlığına iyi gelir.") },
@@ -241,6 +254,20 @@ const GIFT_SAY = {
   },
 };
 // Bazı hediyeler bazı kişilerde unutulmaz bir sahne bırakır
+const SECRET_SAY = {
+  baba: _t("Baban hançeri kınından çekiyor; çeliğin dalgaları ışıkta oynuyor. Uzun uzun bakıyor, sonra sana: \"İşte bu bir şehzadeye yakışır!\" Hançeri hemen kuşağına takıyor. Divan kâtipleri birbirine bakıyor: baban kimseye böyle gülmez."),
+  anne: _t("Annen şişenin kapağını açınca gözlerini kapatıyor. Uzun bir sessizlik. \"Bu koku…\" diyor yavaşça, \"…gençliğimin sarayını hatırlattı.\" Seni bağrına basıyor, bırakmıyor."),
+  hoca: _t("Hoca nüshayı açınca elleri titriyor. Yaldızlı satırlara parmağıyla dokunuyor: \"Bunu Kahire'de bir kez görmüştüm, alamamıştım… Şehzadem, size artık başka dersler de vereceğim.\""),
+  ferhad: _t("Ferhad Ağa kemeri evirip çeviriyor, tokasını sıkıyor. \"Süslü şeylerden hoşlanmam, bilirsiniz. Ama bu… bu bir askerin kemeri.\" Hemen eskisini çıkarıp bunu takıyor. \"Ölünceye kadar bunu takacağım, şehzadem.\""),
+  bostanci: _t("Yusuf Usta soğanı avucunda tutuyor, sanki kuş yavrusu. \"Kara lale… Babam ömrü boyunca bir tane arardı.\" Gözleri doluyor. \"Bahçenin en güzel köşesine dikeceğim. Açınca ilk siz göreceksiniz.\""),
+};
+const DISH_SAY = {
+  anne: [_t("Annen kabın örtüsünü kaldırıyor: \"Bunu sen mi pişirdin? Kendi ellerinle mi?\" Tadına bakıyor, gözleri parlıyor: \"Mutfakta vakit geçiriyormuşsun, duydum. İyi, şehzade dediğin halkının ne yediğini de bilmeli.\""), _t("Annen yemeği tadıyor, gülümsüyor: \"Emeğine sağlık, oğlum.\"")],
+  baba: [_t("Baban şaşırıyor: \"Şehzade mutfakta, ha?\" Bir lokma alıyor, bir daha. \"Fena değil. Seferde aşçı ölünce ordu açlıktan ölür; bilmek iyidir.\""), _t("Baban bir lokma alıp kâtibine uzatıyor: \"Şehzadenin eli lezzetli,\" diyor kuru bir sesle.")],
+  hoca: [_t("Hoca sıcak tası avuçlarına alıyor: \"Ah, şehzadem… Medresede talebeyken her akşam böyle bir tas çorba hayal ederdim.\" Gözleri nemleniyor."), _t("Hoca yemeği besmeleyle tadıyor: \"Emeğe hürmet gerek, şehzadem. Elinize sağlık.\"")],
+  ferhad: [_t("Ferhad Ağa kabı görünce sipahileri çağırıyor: \"Gelin, şehzademiz kendi eliyle pişirmiş!\" Bir lokma alıp gözlerini kapatıyor: \"Zigetvar'dan beri böylesini yemedim.\""), _t("Ferhad Ağa yemeği afiyetle yiyor: \"Asker karnını doyuranı unutmaz, şehzadem.\"")],
+  bostanci: [_t("Yusuf Usta kabı çırağıyla paylaşıyor: \"Şehzade eli değmiş yemek! Ali, bunu köyde anlatsan kimse inanmaz.\""), _t("Yusuf Usta yemeği bahçe duvarında oturup yiyor: \"Allah razı olsun, şehzadem.\"")],
+};
 const GIFT_SPECIAL = {
   "bicak:anne": _t("Annen bıçağı görünce elini çekiyor: \"Bıçak hediye edilmez, oğlum; aradaki sevgiyi keser derler.\" Kesesinden bir akçe çıkarıp avucuna bırakıyor: \"Al, ben senden satın aldım; şimdi kesmez.\" Gülümsüyor ama içi rahat değil."),
   "bicak:hoca": _t("Hoca bıçağı kınından bile çıkarmıyor: \"Benim kılıcım kalemdir, şehzadem. Bunu Ferhad Ağa'ya götür; o sevinir.\""),
@@ -269,17 +296,27 @@ const GIFT_SPECIAL = {
 };
 export function giveGift(id, to) {
   const it = ITEM[id]; if (!it || !take(id)) return "";
-  const sc = tasteOf(id, to), d = dayIndex();
+  // babana ucuz hediye: "Benim oğlum cimri mi?"
+  const cheap = to === "baba" && !it.dish && !it.special && it.price > 0 && it.price < 20;
+  const sc = cheap ? -2 : tasteOf(id, to), d = dayIndex();
+  const secretHit = it.secret === to && !(S.w.secretFav = S.w.secretFav || {})[to];
   // Aynı hediyeyi aynı kişiye kısa sürede yeniden vermek etkisini azaltır
   const last = ((S.w.giftLast = S.w.giftLast || {})[id + ":" + to]);
   const again = last != null && d - last < 3;
   S.w.giftLast[id + ":" + to] = d;
   const [sev, guv, say, kor] = GIFT_FX[sc];
   const soc = (1 + Math.max(0, (S.p.traits.sosyal || 10) - 10) / 100) * (((S.w.books || {}).kabusname || 0) >= 3 ? 1.2 : 1);   // sosyal beceri ve Kâbusnâme hediyelerin etkisini artırır
-  const pos = v => v > 0 ? v * soc * (again ? 0.4 : 1) : v;
+  const fav2 = (S.w.secretFav || {})[to] ? 1.15 : 1;   // gizli favorisini bulduğun kişi: sonraki hediyeler de biraz daha sevindirir
+  const pos = v => v > 0 ? v * soc * (again ? 0.4 : 1) * (secretHit ? 2 : fav2) : v;
   changeRel(to, "sevgi", pos(sev)); changeRel(to, "guven", pos(guv));
   if (say) changeRel(to, "saygi", say);
   if (kor) changeRel(to, "korku", it.dark ? kor * 2 : kor);
+  // ikinci şans: kırgın birine 3 gün içinde sevdiği bir hediye verirsen kırgınlığın yarısı geçer
+  const bad = (S.w.badGift = S.w.badGift || {})[to];
+  let forgiven = false;
+  if (sc >= 1 && bad && d - bad.day <= 3) { changeRel(to, "sevgi", bad.sev / 2); changeRel(to, "guven", bad.guv / 2); delete S.w.badGift[to]; forgiven = true; }
+  if (sc < 0) S.w.badGift[to] = { day: d, sev: -sev, guv: -guv };
+  if (secretHit) { S.w.secretFav[to] = 1; changeRel(to, "guven", 5); S.w.counters.gizli_favori = (S.w.counters.gizli_favori || 0) + 1; }
   if (id === "bicak" && to === "anne") S.w.akce += 1;   // "satın aldım, şimdi kesmez"
   (tastes()[id] = tastes()[id] || {})[to] = sc;
   if (hooks.onGift) hooks.onGift(to, sc, id);   // karşılık hediye (karsilik.js)
@@ -293,7 +330,9 @@ export function giveGift(id, to) {
     const how = { 2: "was delighted", 1: "was pleased", 0: "accepted it politely", "-1": "did not like it", "-2": "was deeply hurt" }[sc];
     journal("You gave " + who + " a gift: " + it.name.toLocaleLowerCase(LOC) + ". " + who.charAt(0).toUpperCase() + who.slice(1) + " " + how + ".", "aile", ["hediye"]);
   } else journal(dat + " " + it.name.toLocaleLowerCase(LOC) + _t(" hediye ettin; ") + word + ".", "aile", ["hediye"]);
-  let t = GIFT_SPECIAL[id + ":" + to] || (GIFT_SAY[to] || {})[sc] || (name + (sc >= 0 ? _t(" hediyene seviniyor.") : _t(" hediyenden hoşlanmadı.")));
+  let t = (secretHit && SECRET_SAY[to]) || (cheap && _t("Baban hediyeyi evirip çeviriyor, kaşları çatılıyor: \"Benim oğlum cimri mi? Bir sancakbeyinin oğlu babasına çarşı pazar malı mı getirir?\" Hediyeyi kâtibine uzatıyor.")) || GIFT_SPECIAL[id + ":" + to] || (it.dish && DISH_SAY[to] && DISH_SAY[to][sc >= 2 ? 0 : 1]) || (GIFT_SAY[to] || {})[sc] || (name + (sc >= 0 ? _t(" hediyene seviniyor.") : _t(" hediyenden hoşlanmadı.")));
+  if (secretHit) t += _t("\n\n★ Gizli favorisini buldun! Etkisi iki kat; bundan sonra ona verdiğin her hediye biraz daha sevindirecek.");
+  if (forgiven) t += _t("\n\nGeçen seferki kırgınlık yumuşadı: kendini affettirdin.");
   if (again && sc > 0) t += _t("\n\n(Aynı hediyeyi kısa sürede yeniden verdin; bu kez o kadar etkilemedi.)");
   t += "\n\n" + ({ 2: _t("♥ Bayıldı."), 1: _t("♡ Sevdi."), 0: _t("Nazikçe aldı."), "-1": _t("✗ Hoşlanmadı."), "-2": _t("✗✗ Çok kırıldı.") })[sc];
   return t;
