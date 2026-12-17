@@ -137,6 +137,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
             bonus = null;
             flying.hitAt = now; shots.push(flying); onShot && onShot(flying); if (flying.score) lastHit = now; flying = null; ready = now;
             if (shots.length >= arrows) finish();
+            else if (pend) { const p = pend; pend = 0; holdAt = now; if (p === 2) shoot(); }
           }
         } else if (!done) {
           const [ax, ay] = aim(now);
@@ -193,7 +194,8 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       });
       if (!done || now - doneAt < 2300) raf = requestAnimationFrame(frame);
     }
-    function hold() { if (flying || done || holdAt) return; holdAt = performance.now(); }
+    let pend = 0; // ok uçarken basılırsa kaybolmasın: 1 basılı, 2 bırakıldı
+    function hold() { if (done || holdAt) return; if (flying) { pend = 1; return; } holdAt = performance.now(); }
     function shoot() {
       if (flying || done) return;
       const now = performance.now(), [ax, ay] = aim(now), g = geo;
@@ -205,9 +207,9 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       wind = Math.max(-1, Math.min(1, wind + (Math.random() - 0.5) * 0.6));
     }
     const onDown = e => { e.preventDefault(); hold(); };
-    const onUp = e => { if (!holdAt) return; e.preventDefault(); shoot(); };
+    const onUp = e => { if (pend === 1) { pend = 2; return; } if (!holdAt) return; e.preventDefault(); shoot(); };
     const onKey = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) hold(); } };
-    const onKeyUp = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopImmediatePropagation(); if (holdAt) shoot(); } };
+    const onKeyUp = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopImmediatePropagation(); if (pend === 1) pend = 2; else if (holdAt) shoot(); } };
     function finish() {
       done = true; doneAt = performance.now() + 250;
       cv.removeEventListener("pointerdown", onDown);
