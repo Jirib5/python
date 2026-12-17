@@ -110,6 +110,19 @@ function playerMinute() {
   if (p.health < 40 && !w.health) { w.health = true; hooks.toast(_t("Kendini halsiz hissediyorsun. İyi bir uyku iyi gelebilir.")); }
   else if (p.health >= 50) w.health = false;
   if (mod() === C.LATE_NIGHT && p.state === "uyanik") hooks.toast(_t("Gece ilerledi. İstersen Bugün sekmesinden yatağa gidebilirsin."));
+  // sağlık tükendi: şehzade bayılır, odasına taşınır ve zorla uyur
+  if (p.health <= 3 && p.state === "uyanik" && !R.spend && !R.scene && !R.travelling && !R.fainting) collapse();
+}
+async function collapse() {
+  const p = S.p; R.fainting = true;
+  hooks.story(_t("Bayıldın"), _t("Bir an gözlerin karardı; dizlerin seni taşımadı, yere yığıldın.\n\nUyandığında odandasın. Muhafızlar seni kollarında taşımış, hekim gece boyu başında beklemiş. Annen kapının eşiğinde: \"Bir daha böyle yapma, oğlum.\"\n\nBeden kendi hakkını zorla alır."));
+  setLoc("oda"); setState("uyuyor");
+  await spend(720, 90);
+  setState("uyanik");
+  p.health = Math.max(p.health, 35); p.awake = 0; p.warned.long = false; p.warned.veryLong = false;
+  journal(_t("Uykusuzluktan bayıldın. On iki saat uyudun; hekim birkaç gün dinlenmeni söyledi."), "beden");
+  R.fainting = false;
+  hooks.render();
 }
 
 export const fatigueWord = v => v < 25 ? _t("Dinç") : v < 50 ? _t("Hafif yorgun") : v < 75 ? _t("Yorgun") : _t("Bitkin");

@@ -47,22 +47,27 @@ export function skyColors(m) {
   const d = daylight(m), u = dusk(m);
   return [mixc(mixc("#141c3c", "#79b2d4", d), "#8a6a9a", u * 0.45), mixc(mixc("#2a3462", "#d4e8ee", d), "#f2a874", u * 0.85)];
 }
-export function sky(ctx, m, x, y, w, h, t = 0) {
-  const [a, b] = skyColors(m), d = daylight(m);
+// over: kapalı hava (0 açık … 1 yağmur/kar): gök griye çalar, güneş görünmez, bulutlar koyulaşır
+export function sky(ctx, m, x, y, w, h, t = 0, over = 0) {
+  let [a, b] = skyColors(m); const d = daylight(m);
+  if (over > 0) { a = mixc(a, mixc("#3a4048", "#8f979c", d), over * 0.85); b = mixc(b, mixc("#4a5058", "#b9bec0", d), over * 0.85); }
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b);
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-  if (d > 0.05) { // güneş
+  if (d > 0.05 && over < 0.5) { // güneş
     const p = Math.max(0, Math.min(1, (m - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
     E(ctx, `rgba(255,236,180,${0.25 * d})`, sx, sy, h * 0.13, h * 0.13);
     E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07);
   }
-  if (d < 0.6) { // ay ve yıldızlar
+  if (d < 0.6 && over < 0.5) { // ay ve yıldızlar
     const a2 = 1 - d / 0.6;
     for (let i = 0; i < 26; i++) E(ctx, `rgba(255,250,230,${a2 * (0.4 + 0.4 * rnd(i + 3))})`, x + w * rnd(i), y + h * 0.75 * rnd(i + 50), 1.6, 1.6);
     E(ctx, `rgba(242,236,214,${a2})`, x + w * 0.8, y + h * 0.22, h * 0.06, h * 0.06);
     E(ctx, mixc(a, "#000000", 0.1), x + w * 0.8 + h * 0.025, y + h * 0.2, h * 0.055, h * 0.055);
   }
-  if (d > 0.2) for (let i = 0; i < 3; i++) cloud(ctx, x + wrap(w * (0.15 + i * 0.37) + t * 6, -w * 0.15, w * 1.15), y + h * (0.16 + (i % 2) * 0.14), h * (0.09 + (i % 2) * 0.03), d);
+  if (over > 0) { // kalın, gri bulut örtüsü
+    for (let i = 0; i < 7; i++) { ctx.save(); ctx.globalAlpha = 0.55 + 0.3 * over; ctx.filter = "none"; cloud(ctx, x + wrap(w * (0.05 + i * 0.17) + t * 9, -w * 0.15, w * 1.15), y + h * (0.1 + (i % 3) * 0.09), h * (0.12 + (i % 2) * 0.05), 1); ctx.restore(); }
+    ctx.fillStyle = `rgba(70,76,84,${0.25 * over})`; ctx.fillRect(x, y, w, h);
+  } else if (d > 0.2) for (let i = 0; i < 3; i++) cloud(ctx, x + wrap(w * (0.15 + i * 0.37) + t * 6, -w * 0.15, w * 1.15), y + h * (0.16 + (i % 2) * 0.14), h * (0.09 + (i % 2) * 0.03), d);
 }
 function cloud(ctx, x, y, s, a) {
   ctx.fillStyle = `rgba(255,255,255,${0.75 * a})`; ctx.beginPath();

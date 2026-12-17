@@ -40,7 +40,7 @@ export function horseRace(cv, o) {
 
   return new Promise(resolve => {
     R.hold = true;
-    const say = (text, col = "#F4E7CC", big = 1) => st.msgs.push({ text, col, big, at: st.t });
+    const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(st.t - q.at) < 1)) return; st.msgs.push({ text, col, big, at: st.t }); };
     const nextObs = r => obs.find(q => !r.cleared.has(q.x) && q.x > r.pos - 4);
     const winW = v => v * (0.14 + B / 500) * (fx.jump || 1) * (0.8 + horse.uysal / 250) * (0.9 + bond / 500) / slip;
     // ---------- kamçı: üç hak, iki saniyelik ani hız
@@ -144,7 +144,7 @@ export function horseRace(cv, o) {
       const t = (performance.now() - st.t0) / 1000;
       const laneY = i => h * (0.615 + i * 0.062), laneS = i => Math.min(h * 0.19, w * (w < 560 ? 0.19 : 0.14)) * (0.8 + i * 0.07);
       // gökyüzü, dağlar, kale
-      sky(ctx, m, 0, 0, w, h * 0.6, t);
+      sky(ctx, m, 0, 0, w, h * 0.6, t, wet ? 1 : 0);
       hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, camX * px * 0.04);
       const kx = w * 0.85 - (camX * px) * 0.06, s0 = Math.min(w, h);
       if (kx > -w * 0.5 && kx < w * 1.5) { castleHill(ctx, kx, h * 0.43, s0 * 0.26, h * 0.56, "#8aa07e"); castle(ctx, kx, h * 0.43, s0 * 0.26, t); }
@@ -272,11 +272,12 @@ export function horseRace(cv, o) {
       // uçan yazılar
       const big = Math.max(20, Math.min(w, h) * 0.055);
       st.msgs = st.msgs.filter(mm => st.t - mm.at < 1.4 || mm.at > st.t);
+      let off = 0;   // satırlar yazı boyuna göre alt alta dizilir
       st.msgs.slice(-3).forEach((mm, i) => {
         const a = clamp((st.t - mm.at) / 1.4, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.font = _t`700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
-        const y = fs * 4.4 + big * 0.9 + h * 0.04 - a * h * 0.04 + i * big * 1.05;
+        const y = fs * 4.4 + big * 0.9 + h * 0.04 - a * h * 0.04 + off; off += big * mm.big * 1.15; void i;
         ctx.strokeText(mm.text, w / 2, y); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, y); ctx.restore();
       });
       // sonuç

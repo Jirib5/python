@@ -11,7 +11,7 @@ export const DATE_END = YEARS_END + 3.6;     // "15 Aralık 1574" kartı
 
 // Her yıl: tarihî olay (başlık, ayrıntı) ve Kütahya'dan bir satır
 export const YEARS = [
-  { y: 1567, h: _t("Yemen ayaklandı"), d: _t("Zeydî imam Mutahhar isyan etti; San'a elden çıktı. Mısır'dan asker yola çıktı."), k: _t("Kütahya'da: Lalan seni ilk kez sancak divanına oturttu. Sesin titredi ama kimse gülmedi.") },
+  { y: 1567, h: _t("Yemen ayaklandı"), d: _t("Zeydî imam Mutahhar isyan etti; San'a elden çıktı. Mısır'dan asker yola çıktı."), k: _t("Kütahya'da: Lalan, divanda bir meseleyi ilk kez senin karara bağlamana izin verdi. Sesin titredi ama kimse gülmedi.") },
   { y: 1568, h: _t("Edirne Antlaşması"), d: _t("Habsburglarla sekiz yıllık barış. Avusturya her yıl otuz bin duka haraç ödeyecek."), k: _t("Kütahya'da: Annenin İstanbul'dan ilk mektubu geldi. Mührünü uzun uzun öptün.") },
   { y: 1569, h: _t("Astrahan seferi"), d: _t("Don ile İdil'i bir kanalla birleştirme denemesi başarısız oldu. İstanbul'da büyük bir yangın çıktı."), k: _t("Kütahya'da: Yörük obaları yaylaya çıkarken sen de onlarla at sürdün.") },
   { y: 1570, h: _t("Kıbrıs seferi"), d: _t("Lala Mustafa Paşa Lefkoşa'yı kuşattı ve aldı. Magosa direniyor."), k: _t("Kütahya'da: Sefere giden sipahiler şehrin içinden geçti. Avluda onları sen uğurladın.") },
@@ -61,7 +61,7 @@ export function focusHtml(traits) {
 export function focusResultHtml(f, before, traits) {
   const rows = TRAITS.map(tr => {
     const a = Math.floor(before[tr.id] || 0), b = Math.floor(traits[tr.id] || 0), g = focusGain(f, tr.id);
-    return `<li${g > BASE_GAIN + 0.01 && !f.all ? ` class="on"` : ""}><span>${esc(tr.name)}</span><b>${a} → ${b}</b><small>+${num(g)}</small></li>`;
+    return `<li${g > BASE_GAIN + 0.01 && !f.all ? ` class="on"` : ""}><span>${esc(tr.name)}</span><b>${a} → ${b}</b><small>+${b - a}</small></li>`;
   }).join("");
   return `<p>${esc(f.r)}</p><ul class="yl-res">${rows}</ul>` + (f.itb ? `<p class="yl-note">${esc(_t("İtibarın da arttı"))} (+${f.itb}).</p>` : "");
 }
@@ -179,7 +179,8 @@ export function drawYears(ctx, w, h, t) {
   ctx.font = sm + "px Georgia, serif"; const n1 = wrap(ctx, Y.d, 0, 0, pw, 1, true);
   ctx.font = "italic " + sm + "px Georgia, serif"; const n2 = wrap(ctx, Y.k, 0, 0, pw, 1, true);
   const boxH = big * 1.08 + mid * 1.5 + (n1 + n2) * sm * 1.3 + sm * 0.6 + 22;
-  ctx.save(); ctx.fillStyle = "rgba(30,14,8,.62)"; ctx.fillRect(px - 14, top - 10, pw + 28, boxH); ctx.restore();
+  ctx.save(); ctx.fillStyle = "rgba(34,10,12,.84)"; ctx.fillRect(px - 14, top - 10, pw + 28, boxH);
+  ctx.strokeStyle = "rgba(201,163,90,.7)"; ctx.lineWidth = 1.5; ctx.strokeRect(px - 10.5, top - 6.5, pw + 21, boxH - 7); ctx.restore();
   ctx.save(); ctx.globalAlpha = fade; ctx.textAlign = "left"; ctx.textBaseline = "top";
   ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + big + "px Georgia, serif"; ctx.fillText(String(Y.y), px, top);
   ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + mid + "px Georgia, serif"; ctx.fillText(Y.h, px, top + big * 1.08);
@@ -190,8 +191,10 @@ export function drawYears(ctx, w, h, t) {
   ctx.restore();
   // ilerleme: sekiz yıl
   ctx.save(); const dy = h * 0.965, dw = Math.min(w * 0.6, 360);
+  // karlı zeminde de okunsun: altta koyu bir şerit
+  ctx.fillStyle = "rgba(34,10,12,.72)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w / 2 - dw / 2 - 24, dy - 22 - Math.max(12, sm * 0.85) - 6, dw + 48, Math.max(12, sm * 0.85) + 40, 14) : ctx.rect(w / 2 - dw / 2 - 24, dy - 40, dw + 48, 52); ctx.fill();
   for (let k = 0; k < 8; k++) { ctx.fillStyle = k < i ? "#e8c27a" : k === i ? "#fff4d6" : "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(w / 2 - dw / 2 + k * dw / 7, dy, k === i ? 5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
-  ctx.globalAlpha = 0.75; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "italic " + Math.max(12, sm * 0.85) + "px Georgia, serif";
+  ctx.globalAlpha = 0.95; ctx.fillStyle = "#f4e7cc"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.font = "italic " + Math.max(12, sm * 0.85) + "px Georgia, serif";
   ctx.fillText(_t("Geçmek için dokun"), w / 2, dy - 22); ctx.restore();
 }
 

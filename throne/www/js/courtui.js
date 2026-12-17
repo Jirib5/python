@@ -163,18 +163,20 @@ function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
   const back = list.filter(id => id !== sp);
-  const floor = bg === "divan" ? h * 0.8 : h * 0.86;
+  const floor = bg === "divan" ? h * 0.8 : h * 0.86, tags = [];
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
     const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);
     drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, look: PASHA_LOOK(id), expr: EXPR[id] || "dusunceli", dir: x > w / 2 ? -1 : 1 });
-    nameTag(ctx, x, floor + h * 0.02, whoName(CU.g, id), Math.max(11, h * 0.028));
+    tags.push([x, floor + h * 0.075, whoName(CU.g, id), Math.max(11, h * 0.028)]);
   });
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (sp) {
     const talk = Math.max(0, 1 - (now - CU.talkT) / 3200);
     const x = w * 0.28, sz = h * 0.78;
     drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: CU.result && CU.result.ok === false ? "endiseli" : EXPR[sp] || "dusunceli" });
-    nameTag(ctx, x, h * 0.96, whoName(CU.g, sp), Math.max(12, h * 0.034));
+    nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * 1.06), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
+  // arkadakilerin adları en son: sedirin ve öndeki konuşanın üstünde kalır, yüzleri örtmez
+  tags.forEach(a => nameTag(ctx, ...a));
 }

@@ -334,7 +334,7 @@ export function successionScene(traits, rels) {
   const O = successionOdds(traits, rels), o = rels || {}, ol = o.olay || {};
   const yemin = o.yemin ? 1 : 0, kulak = o.casus ? 1 : 0, yoruk = o.yoruk ? 1 : 0, hekim = (ol.hasta || 0) >= 3;
   // Yol boyunca biriken bedeller ve kazanılan avantajlar
-  const P = { pen: [], b: {}, yorukDone: 0 };
+  const P = { pen: [], b: {}, yorukDone: 0, ist: 0 };   // ist: Topkapı'daki köşkte
   const ch = k => clamp(O[k].chance + (P.b[k] || 0), 0.05, 0.92);
   const bonus = (o2) => { for (const k in o2) P.b[k] = (P.b[k] || 0) + o2[k]; };
   const PEN = {
@@ -355,7 +355,7 @@ export function successionScene(traits, rels) {
     const keys = [...P.pen, ...extra];
     const lines = keys.map(k => PEN[k](g));
     if (keys.includes("valide") && alive === false) { g.court.flags.valideKirgin = 1; lines.push(_t("Annene verdiğin sözü tutmadın. Annen artık yüzüne bakmıyor.")); }
-    return { crowned: true, muradAlive: alive, text: text + (lines.length ? "\n\n⚖ " + _t("Bedeli:") + "\n• " + lines.join("\n• ") : "") };
+    return { crowned: true, muradAlive: alive, way: extra[extra.length - 1] || null, text: text + (lines.length ? "\n\n⚖ " + _t("Bedeli:") + "\n• " + lines.join("\n• ") : "") };
   };
   const lose = text => ({ gameover: true, text });
 
@@ -392,10 +392,11 @@ export function successionScene(traits, rels) {
   // ------------------------------------------------ plan açığa çıktı
   const S_IZ = () => ({
     bg: "gece", t: _t("İz sürüldü"), who: ["bostanci", "sultanMurad"],
-    x: _t("Murad artık biliyor. Ferman değişti: \"Kardeşim getirilmesin; orada işi bitirile.\"\n\nBostancılar bu kez acele ediyor. Bir gecen var."),
-    adv: [["bostanci", _t("(Kapıdaki muhafızın) Yolda atlılar görülmüş, şehzadem. Yarın şafakta buradalar.")]],
+    x: P.ist ? _t("Murad artık biliyor. Ferman değişti: \"Kardeşim köşkünden çıkmasın; işi orada bitirile.\"\n\nKöşkün kapısındaki bostancılar ikiye katlandı. Bir gecen var.")
+      : _t("Murad artık biliyor. Ferman değişti: \"Kardeşim getirilmesin; orada işi bitirile.\"\n\nBostancılar bu kez acele ediyor. Bir gecen var."),
+    adv: [["bostanci", P.ist ? _t("(Kapıdaki muhafızın) Bostancıbaşı bu akşam iki dilsizle geldi, şehzadem. Sabah fermanı okuyacaklar.") : _t("(Kapıdaki muhafızın) Yolda atlılar görülmüş, şehzadem. Yarın şafakta buradalar.")]],
     ch: [
-      { t: _t("🐎 Kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: _t("Atlar eyerlendi. Kütahya'nın ışıkları arkanda kaldı."), next: S_KAC() }; } },
+      { t: _t("🐎 Kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: P.ist ? _t("Bir kayıkçıya kese verdin. Karanlıkta Üsküdar'a geçtin; Topkapı'nın ışıkları arkanda kaldı.") : _t("Atlar eyerlendi. Kütahya'nın ışıkları arkanda kaldı."), next: S_KAC() }; } },
       { t: _t("⚔ Kapıda bekle ve savaş"), fx: () => ({ text: _t("Kaçmak yok. Kılıcını dizlerinin üstüne koyup bekledin."), next: S_KEMENT() }) },
     ],
   });
@@ -410,7 +411,7 @@ export function successionScene(traits, rels) {
         fx: (g, ok) => { if (ok) { P.pen.push("savas"); bonus({ isyan: 0.08 }); return { text: _t("Mumu pencereye koydun. Kırk atlı avluya daldı; dilsizlerin kementi yere düştü. Bostancıbaşı esir.\n\nArtık geri dönüş yok."), next: S_ISYAN() }; }
           return lose(_t("Ferhad Ağa'nın atlıları geç kaldı. Avluya girdiklerinde iş bitmişti.")); } }] : []),
       { t: _t("⚔ Kılıcını çek, savaş"), need: O.savas.need, chance: ch("savas"), minus: O.savas.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("savas"); return { text: _t("İlk dilsiz kapının eşiğinde düştü. Bostancıbaşı kaçtı. Sabah Kütahya senin adını konuşuyordu: \"Şehzade kılıç çekti!\"\n\nArtık geri dönüş yok."), next: S_ISYAN() }; }
+        fx: (g, ok) => { if (ok) { P.pen.push("savas"); return { text: (P.ist ? _t("İlk dilsiz köşkün eşiğinde düştü. Bostancıbaşı kaçtı. Sabah İstanbul senin adını konuşuyordu:") : _t("İlk dilsiz kapının eşiğinde düştü. Bostancıbaşı kaçtı. Sabah Kütahya senin adını konuşuyordu:")) + _t(" \"Şehzade kılıç çekti!\"\n\nArtık geri dönüş yok."), next: S_ISYAN() }; }
           return lose(_t("Muhafızların ilk darbede düştü. İpek kement boynuna dolandı. Kanun işledi.")); } },
       { t: _t("Kementçileri ikna et: \"Padişahınız yarın değişebilir.\""), need: O.kement.need, chance: ch("kement"),
         fx: (g, ok) => { if (ok) { bonus({ isyan: 0.12 }); return { text: _t("\"Beni boğarsanız Murad sizi unutur. Beni yaşatırsanız ben sizi unutmam.\"\n\nBostancıbaşı uzun süre sustu. Sonra kementi ateşe attı: \"Biz sizi bulamadık, şehzadem.\" Adamlarıyla birlikte senin yanına geçti."), next: S_ISYAN() }; }
@@ -434,7 +435,7 @@ export function successionScene(traits, rels) {
   });
 
   // ------------------------------------------------ bağışlandın: Topkapı'da bir köşk (bekleme yok)
-  const S_SARAY = () => { bonus({ suikast: 0.1, zehir: 0.1, ulema: 0.12, yeniceri: 0.1 }); return {
+  const S_SARAY = () => { P.ist = 1; bonus({ suikast: 0.1, zehir: 0.1, ulema: 0.12, yeniceri: 0.1 }); return {
     bg: "divan", t: _t("Topkapı'da bir köşk"), who: ["sultanMurad", "valide", "hasoda"],
     x: _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAğabeyin sana gülümsüyor. Ama annen kulağına fısıldıyor: \"Bu merhamet uzun sürmez, oğlum.\"\n\nBeklemek yok. Ya şimdi ya hiç. Artık sarayın içindesin: her yol biraz daha kolay."),
     adv: [["valide", _t("Murad'ın kâtipleri her sözünü yazıyor. Ama ulemanın kulağı bende.")], ["hasoda", _t("(Has odabaşı, eğilerek) Ağabeyiniz geceleri uyuyamıyor, şehzadem. Müneccimlerini çağırıyor.")]],
@@ -447,7 +448,7 @@ export function successionScene(traits, rels) {
     ],
   }; };
   const ulemaWin = g => win(g, _t("Fısıltın medreselerden camilere yayıldı: \"Bir gecede beş masum!\" Cuma hutbelerinde padişahın adı kısık sesle okunur oldu.\n\nŞeyhülislam Hamid Efendi bir fetva yazdı ve Hekimbaşı'ya gösterdi. Bir hafta sonra Murad \"ani bir hastalıktan\" öldü."), false, "ulema");
-  const yeniceriWin = g => win(g, _t("Bir sabah Atmeydanı'nda kazanlar ters döndü: \"Kardeş katili padişah istemeyiz! Kütahya'daki şehzadeyi isteriz!\"\n\nDivan kalabalığa boyun eğdi. Murad'ı bir köşke kapattılar."), "esir", "yeniceri");
+  const yeniceriWin = g => win(g, _t("Bir sabah Atmeydanı'nda kazanlar ters döndü: \"Kardeş katili padişah istemeyiz! Köşkteki şehzadeyi isteriz!\"\n\nDivan kalabalığa boyun eğdi. Murad'ı bir köşke kapattılar."), "esir", "yeniceri");
 
   // ------------------------------------------------ dedikodu
   const S_DED = () => ({
@@ -465,11 +466,11 @@ export function successionScene(traits, rels) {
   const S_KAC = () => ({
     bg: "gece", t: _t("Kaçış"), who: ["yoruk", "hekim", "elci"],
     x: _t("Gece, üç atla. Ama nereye?"),
-    adv: [["hekim", hekim ? _t("(Şifahanenin hekimi) Hastalarımı ziyaret eden şehzadeyi unutmadım. Bir şurup var; insanı bir gün ölü gibi uyutur.") : _t("(Kütahya hekimi) Ölüm taklidi mi? Zor iş, şehzadem. Sabır ister.")], ["elci", _t("(Bir İran tüccarı) Şah, Osmanlı şehzadelerini misafir etmeyi sever. Bedelini de sonra ister.")]],
+    adv: [["hekim", hekim ? _t("(Şifahanenin hekimi) Hastalarımı ziyaret eden şehzadeyi unutmadım. Bir şurup var; insanı bir gün ölü gibi uyutur.") : (P.ist ? _t("(Sarayın bir hekimi, fısıltıyla) Ölüm taklidi mi? Zor iş, şehzadem. Sabır ister.") : _t("(Kütahya hekimi) Ölüm taklidi mi? Zor iş, şehzadem. Sabır ister."))], ["elci", _t("(Bir İran tüccarı) Şah, Osmanlı şehzadelerini misafir etmeyi sever. Bedelini de sonra ister.")]],
     ch: [
       { t: _t("Dağlara: Yörük obalarına"), fx: () => { bonus({ isyan: yoruk ? 0.1 : ol.yorukKin ? -0.06 : 0 }); return { text: yoruk ? _t("Karaca Bey seni çadırında ağırladı. \"Bir Yörük misafirini vermez.\"") : ol.yorukKin ? _t("Obalar seni soğuk karşıladı. Kerem'in hikâyesi senden önce gelmişti.") : _t("Toroslar'da bir obada sana yer verdiler. Kimin oğlu olduğunu sormadılar."), next: S_ISYAN() }; } },
-      { t: _t("Ölü taklidi yap: Kütahya'da cenazen kılınsın"), need: O.olu.need, chance: ch("olu"), minus: O.olu.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("olu"); bonus({ suikast: 0.18, isyan: 0.15 }); return { text: _t("Hekimin şurubu bir gün ve bir gece seni ölü gibi uyuttu. Kütahya'da boş bir tabut toprağa verildi. Murad'a haber gitti: \"Şehzade öldü.\""), next: S_GIZLI() }; }
+      { t: P.ist ? _t("Ölü taklidi yap: Üsküdar'da cenazen kılınsın") : _t("Ölü taklidi yap: Kütahya'da cenazen kılınsın"), need: O.olu.need, chance: ch("olu"), minus: O.olu.minus,
+        fx: (g, ok) => { if (ok) { P.pen.push("olu"); bonus({ suikast: 0.18, isyan: 0.15 }); return { text: (P.ist ? _t("Hekimin şurubu bir gün ve bir gece seni ölü gibi uyuttu. Üsküdar'da boş bir tabut toprağa verildi.") : _t("Hekimin şurubu bir gün ve bir gece seni ölü gibi uyuttu. Kütahya'da boş bir tabut toprağa verildi.")) + _t(" Murad'a haber gitti: \"Şehzade öldü.\""), next: S_GIZLI() }; }
           return { text: _t("Hekim korktu ve konuştu. Sahte cenaze ortaya çıktı."), next: S_KEMENT() }; } },
       { t: _t("Doğuya: Safevî Şahı'na sığın"), chance: ch("safevi"), minus: O.safevi.minus,
         fx: (g, ok) => ok ? win(g, _t("Kazvin'de Şah'ın misafiri oldun. Bir yıl sonra kırk bin Kızılbaş atlısıyla Erzurum'dan girdin. Anadolu ikiye bölündü; Murad'ın ordusu Sivas önünde dağıldı."), "esir", "safevi")

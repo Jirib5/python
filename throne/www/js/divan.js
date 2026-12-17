@@ -177,6 +177,12 @@ sceneExtras.push((sc, place) => {
     out.push({ text: _t("Perde arkasından divanı dinle (15 dk)"), fn: () => eavesdrop(sc), small: true, disabled: !ok,
       reason: ok ? _t("Divandan önce kimin ne düşündüğünü öğrenirsin. Yakalanırsan ayıp olur.") : _t("Gözlem en az 15 olmalı (şimdi ") + Math.floor(T("gozlem")) + ")." });
   }
+  // divandan önce: toplanmayı bekle (kulak misafirliği 07:50'de biter, divan 08:00'de başlar)
+  if (mod() >= KULAK_FROM - 60 && mod() < DIVAN_FROM && d.went !== di) {
+    const left = DIVAN_FROM - mod();
+    out.push({ text: "★ " + _t("Divanın toplanmasını bekle (") + left + _t(" dk)"), main: true, fn: async () => { const r = await sc.run({ title: _t("Divanın toplanmasını bekliyorsun"), minutes: Math.max(1, DIVAN_FROM - mod()), kind: "zihinsel", mental: 0, physical: 0, traits: { sabir: .05 } }); sc.after(_t("Ağalar birer birer selamlığa giriyor; kâtipler defterlerini açtı. Divan toplanıyor."), r); },
+      reason: _t("Divan ") + fmtTime(DIVAN_FROM) + _t("'de toplanır. Gündem: ") + todayIssue().t });
+  }
   if (isBetween(DIVAN_FROM, DIVAN_TO)) {
     out.push(d.went === di ? { text: _t("Sancak divanı"), disabled: true, reason: _t("Bugünkü divan dağıldı. Pazartesi ya da Perşembe yine toplanır.") }
       : { text: "★ " + _t("Sancak divanına katıl (60 dk)"), fn: () => divan(sc), main: true, reason: _t("Gündem: ") + todayIssue().t });
