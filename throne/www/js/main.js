@@ -141,6 +141,7 @@ const ACTIONS = {
   use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
+  jfrom: () => { sound("click"); R.jBack = 1; showTab("gunluk"); },
   jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
   letter: i => openLetter(+i),
   settings() {

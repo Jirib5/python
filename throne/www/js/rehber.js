@@ -118,7 +118,7 @@ hooks.guideCard = () => {
       + (open && !done ? ` <em>${esc(t.prog(d))}</em>` + (cur ? `<small class="g-how">${esc(t.how)}</small>` : "") : "")
       + (rw && open ? `<small class="g-rw">${esc(rw)}</small>` : "") + `</span></li>`;
   }).join("");
-  return `<div class="card wide guide"><h3>${esc(_t("İlk günler rehberi"))} · ${esc(_t("Gün "))}${Math.min(5, di + 1)}/5</h3>`
+  return `<div class="card wide guide"><h3>${esc(_t("İlk günler rehberi"))} · ${esc(_t("Gün "))}${Math.min(5, di + 1)}</h3>`
     + `<ul class="goals">${rows}</ul><p class="small muted">${esc(_t("Beşini de bitirene: +50 akçe ve \"Hazır Şehzade\" nişanı. Ayarlar'dan kapatılabilir."))}</p></div>`;
 };
 
