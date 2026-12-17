@@ -5,9 +5,9 @@ import { TRAITS } from "./config.js";
 import { drawTalker } from "./talker.js";
 import { esc } from "./util.js";
 
-export const YEAR_LEN = 2.6;                 // bir yılın ekranda kalma süresi (sn)
+export const YEAR_LEN = 4.8;                 // bir yılın ekranda kalma süresi (sn)
 export const YEARS_END = YEAR_LEN * 8;       // 1567…1574
-export const DATE_END = YEARS_END + 3.6;     // "15 Aralık 1574" kartı
+export const DATE_END = YEARS_END + 4.6;     // "15 Aralık 1574" kartı
 
 // Her yıl: tarihî olay (başlık, ayrıntı) ve Kütahya'dan bir satır
 export const YEARS = [
@@ -129,11 +129,30 @@ function kutahya(ctx, w, h, se, t, snow) {
   const hx = w * 0.3, hy = h * 0.5;
   ctx.fillStyle = snow ? "#e8ecf0" : S[2];
   ctx.beginPath(); ctx.moveTo(hx - w * 0.3, h * 0.66); ctx.quadraticCurveTo(hx - w * 0.08, hy - h * 0.02, hx, hy); ctx.quadraticCurveTo(hx + w * 0.1, hy, hx + w * 0.32, h * 0.66); ctx.closePath(); ctx.fill();
-  // kale surları ve burçlar
-  ctx.fillStyle = "#8a7a62";
-  ctx.fillRect(hx - w * 0.09, hy - h * 0.035, w * 0.18, h * 0.04);
-  for (let i = 0; i < 5; i++) { const bx = hx - w * 0.09 + i * w * 0.045; ctx.fillRect(bx - w * 0.008, hy - h * 0.06, w * 0.02, h * 0.065);
-    for (let j = 0; j < 2; j++) ctx.fillRect(bx - w * 0.008 + j * w * 0.012, hy - h * 0.07, w * 0.006, h * 0.012); }
+  // Kütahya kalesi: sur tepeye oturur, burçlar surdan yükselir; dipleri öndeki yamaç sırtıyla örtülür
+  const stone = snow ? "#b4a88e" : "#a89676", dark = snow ? "#968a72" : "#8a7a5e", lite = snow ? "#cfc4aa" : "#c2b08c";
+  const wl = hx - w * 0.115, wr = hx + w * 0.115, wt = hy - h * 0.045, wb = hy + h * 0.07;
+  ctx.fillStyle = stone; ctx.fillRect(wl, wt, wr - wl, wb - wt);
+  ctx.fillStyle = dark; ctx.fillRect(wl, wt + h * 0.012, wr - wl, h * 0.004);          // taş sırası
+  ctx.fillStyle = dark; for (let x = wl; x < wr - 1; x += w * 0.014) ctx.fillRect(x, wt - h * 0.012, w * 0.008, h * 0.013);   // dişler
+  ctx.fillStyle = "#4a3a2a"; ctx.beginPath(); ctx.arc(hx, wt + h * 0.05, w * 0.012, Math.PI, 0); ctx.lineTo(hx + w * 0.012, wb); ctx.lineTo(hx - w * 0.012, wb); ctx.closePath(); ctx.fill();   // kapı
+  const TW = [[-0.115, 0.07], [-0.06, 0.085], [0.0, 0.11], [0.06, 0.085], [0.115, 0.07]];
+  TW.forEach(([dx, tall], i) => {
+    const cx = hx + w * dx, tw = w * (i === 2 ? 0.034 : 0.028), top = hy - h * tall;
+    ctx.fillStyle = stone; ctx.beginPath(); ctx.moveTo(cx - tw / 2, top); ctx.lineTo(cx + tw / 2, top); ctx.lineTo(cx + tw * 0.58, wb); ctx.lineTo(cx - tw * 0.58, wb); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(cx + tw * 0.12, top); ctx.lineTo(cx + tw / 2, top); ctx.lineTo(cx + tw * 0.58, wb); ctx.lineTo(cx + tw * 0.14, wb); ctx.closePath(); ctx.fill();   // gölge yüzü
+    ctx.fillStyle = lite; ctx.fillRect(cx - tw * 0.62, top - h * 0.004, tw * 1.24, h * 0.008);                                    // korniş
+    for (let j = 0; j < 3; j++) { ctx.fillStyle = j === 2 ? dark : stone; ctx.fillRect(cx - tw * 0.6 + j * tw * 0.45, top - h * 0.018, tw * 0.3, h * 0.015); }
+    if (snow) { ctx.fillStyle = "#f4f6f8"; ctx.fillRect(cx - tw * 0.62, top - h * 0.022, tw * 1.24, h * 0.006); }
+    ctx.fillStyle = "#3a2c20"; ctx.fillRect(cx - tw * 0.06, top + h * 0.02, tw * 0.12, h * 0.022);                                  // mazgal
+  });
+  if (snow) { ctx.fillStyle = "#f4f6f8"; ctx.fillRect(wl, wt - h * 0.014, wr - wl, h * 0.005); }
+  // yamacın ön sırtı: sur ve burç diplerini toprağa gömer
+  ctx.fillStyle = snow ? "#e2e7ec" : S[2];
+  ctx.beginPath(); ctx.moveTo(hx - w * 0.26, h * 0.67); ctx.quadraticCurveTo(hx - w * 0.12, hy + h * 0.06, hx - w * 0.02, hy + h * 0.045);
+  ctx.quadraticCurveTo(hx + w * 0.1, hy + h * 0.035, hx + w * 0.28, h * 0.67); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.08)";   // kaya lekeleri
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(hx + w * (-0.12 + i * 0.05), hy + h * (0.065 + (i % 2) * 0.02), w * 0.018, h * 0.007, 0, 0, Math.PI * 2); ctx.fill(); }
   // eteklerde evler
   for (let i = 0; i < 18; i++) {
     const x = w * (0.04 + i * 0.053), y = h * (0.6 + 0.025 * ((i * 7) % 3)), s = w * 0.028;

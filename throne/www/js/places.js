@@ -6,7 +6,7 @@ import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
   rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
 } from "./sim.js";
-import { fmtTime, num1, pick, weekday, dateFor } from "./util.js";
+import { fmtTime, num1, pick, weekday, dateFor, esc } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
 import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, idleChoice, openScene } from "./scenes.js";
@@ -671,27 +671,41 @@ SCENES.ahir = () => {
     sc.after(t, r);
   }
   // ---------- at koşusu
+  // Koşu ve cirit pencereleri: durum şeridi, kısa bilgi çipleri, her yarış için bir kart
+  const gi = {
+    chip: (k, v, cls = "") => `<span class="gi-chip ${cls}"><small>${esc(k)}</small><b>${esc(v)}</b></span>`,
+    card: (o) => `<div class="gi-card${o.lock ? " lock" : ""}${o.today ? " today" : ""}"><div class="gi-h"><b>${esc(o.name)}</b><span class="gi-days">${esc(o.days)}</span></div>`
+      + `<div class="gi-meta">${o.meta.map(m => `<span>${esc(m)}</span>`).join("")}</div><p>${esc(o.info)}</p>`
+      + (o.won ? `<div class="gi-won">🏆 ${esc(o.won)}</div>` : "") + (o.lock ? `<div class="gi-lock">🔒 ${esc(o.lock)}</div>` : "") + `</div>`,
+    how: (t) => `<details class="gi-how"><summary>${esc(_t("Nasıl oynanır?"))}</summary><p>${esc(t)}</p></details>`,
+    band: (on, t) => `<div class="gi-band${on ? " on" : ""}">${esc(t)}</div>`,
+  };
   function raceMenu() {
     const st = raceState(), hz = curHorse();
-    const lines = RACES.map(r => {
-      const b = raceBlock(r), won = st.won[r.id];
-      return "• " + r.name + " (" + raceDayNames(r) + _t(")\n   Giriş ") + r.entry + _t(" akçe · ödül ") + r.prize[0] + " / " + r.prize[1] + " / " + r.prize[2] + _t(" akçe · ") + r.jumps + " engel" + (won ? " · " + won + _t(" kez kazandın") : "") + "\n   " + r.info + (b ? "\n   ⟶ " + b : "");
-    }).join("\n\n");
-    const acts = RACES.filter(r => r.days.includes(posWeek()) || !raceBlock(r)).map(r => {
+    const wd = posWeek(), wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
+    const acts = RACES.filter(r => r.days.includes(wd) || !raceBlock(r)).map(r => {
       const b = raceBlock(r);
       return { text: _t("Katıl: ") + r.name + " (" + r.entry + _t(" akçe)"), main: !b, disabled: !!b, reason: b, fn: () => runRace(r) };
     });
     acts.push({ text: _t("Kapat"), small: true });
-    const wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
-    // önce açıkça: bugün koşu var mı, yoksa sıradaki ne zaman?
-    const wd = posWeek(), today = RACES.filter(r => r.days.includes(wd));
-    let head;
-    if (today.length) head = _t("🏇 Bugün koşu günü: ") + today.map(r => r.name).join(", ") + _t(" · ikindi vakti (14:30–17:30)") + "\n\n";
-    else { let d = 1; while (d < 7 && !RACES.some(r => r.days.includes((wd + d) % 7))) d++; head = _t("Bugün koşu yok. Sıradaki koşu: ") + (d === 1 ? _t("yarın") : WEEKDAYS[(wd + d) % 7]) + " (" + RACES.filter(r => r.days.includes((wd + d) % 7)).map(r => r.name).join(", ") + ").\n\n"; }
-    modal(_t("At koşusu"), head + _t("Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: ") + hz.name + " (" + hz.breed + _t(") · hız ") + hz.hiz + _t(" · nefes ") + hz.dayan + _t(" · uysallık ") + hz.uysal
-      + _t("\nAtın kondisyonu: ") + (fedToday ? _t("bugün tımar edilip yemlendi, dinç (hız +%2)") : _t("bugün yemlenmedi (hız −%3). Koşudan önce tımar et."))
-      + _t("\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan: atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar.") : "") + _t("\nİtibarın: ") + Math.floor(itibar()) + " (" + itibarWord() + ")\n\n" + lines
-      + _t("\n\nNasıl oynanır: sol taraf (ya da boşluk) basılı tutulunca atı zorlarsın; hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Orta düğme (ya da K) kamçıdır: 3 hakkın var, her biri iki saniye ani hız verir; birden fazla kamçı atını küstürür. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."), acts);
+    const today = RACES.filter(r => r.days.includes(wd));
+    let band;
+    if (today.length) band = gi.band(true, _t("🏇 Bugün koşu günü: ") + today.map(r => r.name).join(", ") + _t(" · ikindi vakti 14:30–17:30"));
+    else { let d = 1; while (d < 7 && !RACES.some(r => r.days.includes((wd + d) % 7))) d++;
+      band = gi.band(false, _t("Bugün koşu yok. Sıradaki: ") + (d === 1 ? _t("yarın") : WEEKDAYS[(wd + d) % 7]) + " · " + RACES.filter(r => r.days.includes((wd + d) % 7)).map(r => r.name).join(", ")); }
+    const chips = `<div class="gi-chips">` + gi.chip(_t("Atın"), hz.name + " · " + hz.breed)
+      + gi.chip(_t("Hız / nefes / uysallık"), hz.hiz + " / " + hz.dayan + " / " + hz.uysal)
+      + gi.chip(_t("Kondisyon"), fedToday ? _t("Yemlendi · hız +%2") : _t("Yemlenmedi · hız −%3"), fedToday ? "good" : "bad")
+      + gi.chip(_t("Hava"), wx.name + (wx.slip > 1 ? _t(" · zemin kaygan") : ""), wx.slip > 1 ? "bad" : "")
+      + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
+    const cards = RACES.map(r => gi.card({ name: r.name, days: raceDayNames(r), today: r.days.includes(wd),
+      meta: [_t("Giriş ") + r.entry + _t(" akçe"), _t("Ödül ") + r.prize.join(" / "), r.jumps + _t(" engel")],
+      info: r.info, won: st.won[r.id] ? st.won[r.id] + _t(" kez kazandın") : "", lock: raceBlock(r) })).join("");
+    const body = band + chips + (wx.slip > 1 ? `<p class="gi-note">${esc(_t("Kaygan zeminde atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar."))}</p>` : "")
+      + `<div class="gi-cards">${cards}</div>`
+      + gi.how(_t("Sol taraf (ya da boşluk) basılı tutulunca atı zorlarsın; hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Orta düğme (ya da K) kamçıdır: 3 hakkın var, her biri iki saniye ani hız verir; birden fazla kamçı atını küstürür. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."));
+    modal(_t("At koşusu · Porsuk çayırı"), body, acts, "", true);
+    document.getElementById("modal").classList.add("wide", "gim");
   }
   const posWeek = () => ((C.START_WEEKDAY + dayIndex()) % 7 + 7) % 7;
   async function runRace(r) {
@@ -734,17 +748,24 @@ SCENES.ahir = () => {
   // ---------- cirit
   function ciritMenu() {
     const cs = ciritState(), wx = weatherOf();
-    const lines = CIRIT.map(g => {
-      const b = ciritBlock(g), won = cs.won[g.id];
-      return "• " + g.name + _t("\n   Giriş ") + g.entry + _t(" akçe · kazanan takıma ") + g.prize[0] + _t(" akçe · binicilik en az ") + g.need + (won ? " · " + won + _t(" kez kazandın") : "") + "\n   " + g.info + (b ? "\n   ⟶ " + b : "");
-    }).join("\n\n");
     const acts = CIRIT.map(g => { const b = ciritBlock(g); return { text: _t("Oyna: ") + g.name + (g.entry ? " (" + g.entry + _t(" akçe)") : ""), main: !b, disabled: !!b, reason: b, fn: () => runCirit(g) }; })
       .filter((a, i) => !CIRIT[i].after || cs.won[CIRIT[i].after]);
     acts.push({ text: _t("Kapat"), small: true });
     const cwd = posWeek(), cnext = cwd < 2 ? 2 - cwd : 7 - cwd;   // Pazartesi (0) ve Çarşamba (2)
-    const chead = ciritDay() ? _t("🐎 Bugün cirit günü · 09:00–12:00") + "\n\n" : _t("Bugün cirit yok. Sıradaki cirit: ") + (cnext === 1 ? _t("yarın sabah") : WEEKDAYS[(cwd + cnext) % 7] + _t(" sabahı")) + ".\n\n";
-    modal(_t("Cirit oyunu"), chead + _t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek (cirit) fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır.\n\nOyun Porsuk çayırında, Pazartesi ve Çarşamba sabahı (09:00–12:00) oynanır. Günde bir kez.\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan, nişan ve eğilmek zorlaşır.") : "") + "\n\n" + lines
-      + _t("\n\nNasıl oynanır: Hücumda rakibin üstünde bir nişan çizgisi iner çıkar; beyaz çizgi yeşildeyken bas. Savunmada halka sana doğru daralır; kesik çizgiye oturduğu an bas."), acts);
+    const band = ciritDay() ? gi.band(true, _t("🐎 Bugün cirit günü · sabah 09:00–12:00"))
+      : gi.band(false, _t("Bugün cirit yok. Sıradaki: ") + (cnext === 1 ? _t("yarın sabah") : WEEKDAYS[(cwd + cnext) % 7] + _t(" sabahı")));
+    const chips = `<div class="gi-chips">` + gi.chip(_t("Günler"), _t("Pazartesi, Çarşamba · 09:00–12:00"))
+      + gi.chip(_t("Binicilik"), String(Math.floor(S.p.traits.binicilik || 0)))
+      + gi.chip(_t("Hava"), wx.name + (wx.slip > 1 ? _t(" · nişan zor") : ""), wx.slip > 1 ? "bad" : "")
+      + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
+    const cards = CIRIT.map(g => gi.card({ name: g.name, days: g.entry ? g.entry + _t(" akçe") : _t("ücretsiz"),
+      meta: [_t("Kazanan takıma ") + g.prize[0] + _t(" akçe"), _t("Binicilik en az ") + g.need],
+      info: g.info, won: cs.won[g.id] ? cs.won[g.id] + _t(" kez kazandın") : "", lock: ciritBlock(g) })).join("");
+    const body = band + `<p class="gi-intro">${esc(_t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır."))}</p>`
+      + chips + `<div class="gi-cards">${cards}</div>`
+      + gi.how(_t("Hücumda rakibin üstünde bir nişan çizgisi iner çıkar; beyaz çizgi yeşildeyken bas. Savunmada halka sana doğru daralır; kesik çizgiye oturduğu an bas."));
+    modal(_t("Cirit oyunu · Porsuk çayırı"), body, acts, "", true);
+    document.getElementById("modal").classList.add("wide", "gim");
   }
   async function runCirit(g) {
     if (ciritBlock(g)) return;

@@ -3,7 +3,6 @@ import { _t, isEN } from "./i18n.js";
 import { esc } from "./util.js";
 import { settings } from "./audio.js";
 
-const quote = s => s.replace(/"([^"]+)"/g, '<span class="say">“$1”</span>');
 
 // Puanlar ve kazanımlar anlatımdan ayrı gösterilsin: sahnede yalnız hikâye, kazanımlar alttaki şeritte.
 const SIDE = /^(Gelişim|Tekrar|Kritik|Durum|Gains|Repeat|Critical|Status):/;
@@ -33,8 +32,31 @@ export function formatNarr(text) {
     if (/^(?:Kritik|Critical):/.test(p)) return `<div class="gains">${p.split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
     n++;
     const old = story > 2 && n <= story - 2;
-    const lines = esc(p).split("\n").join("<br>");
-    return `<p class="${/"/.test(p) ? "talk" : "tell"}${old ? " old" : ""}">${quote(lines)}</p>`;
+    const br = x => esc(x).split("\n").join("<br>");
+    if (!/"/.test(p)) return `<p class="tell${old ? " old" : ""}">${br(p)}</p>`;
+    // Konuşma: anlatım italik, uzun alıntılar ayrı bir söz balonu; kısa alıntılar satır içinde vurgulanır
+    // tırnakları derinliğe göre ayır: iç içe alıntılar ("… \"Zigetvar\" …") sözün içinde kalır
+    const parts = []; { let cur = "", d = 0;
+      for (let i = 0; i < p.length; i++) {
+        const c = p[i];
+        if (c !== '"') { cur += c; continue; }
+        const prev = p[i - 1] || " ", next = p[i + 1] || " ";
+        const opening = d === 0 || (/[\s(—:]/.test(prev) && /\S/.test(next));
+        if (d === 0) { if (cur) parts.push(cur); cur = '"'; d = 1; }
+        else if (opening) { cur += "“"; d++; }
+        else if (d > 1) { cur += "”"; d--; }
+        else { parts.push(cur + '"'); cur = ""; d = 0; }
+      }
+      if (cur) parts.push(d ? cur + '"' : cur); }
+    const blocks = []; let line = "";
+    const flush = () => { if (line.trim()) blocks.push(`<span class="dlg-n">${line.trim()}</span>`); line = ""; };
+    for (const s of parts) {
+      if (/^"[^"]+"$/.test(s) && s.length > 26) { flush(); blocks.push(`<q class="dlg-q">${br(s.slice(1, -1))}</q>`); }
+      else if (/^"[^"]+"$/.test(s)) line += `<span class="say">“${br(s.slice(1, -1))}”</span>`;
+      else line += br(s);
+    }
+    flush();
+    return `<div class="dlg talk${old ? " old" : ""}">${blocks.join("")}</div>`;
   }).join("");
 }
 
