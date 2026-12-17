@@ -19,6 +19,8 @@ import { drawPlace } from "./placeart.js";
 import { archery } from "./minigame.js";
 import { swordDuel } from "./duel.js";
 import { horseRace } from "./race.js";
+import { weatherOf } from "./calendar.js";
+import { ciritGame, CIRIT } from "./cirit.js";
 import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
 import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
@@ -528,6 +530,7 @@ SCENES.ahir = () => {
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (2 akçe, 10 dk)"), fn: hireGroom, small: true, disabled: akce() < 2, reason: akce() < 2 ? _t("2 akçen yok.") : _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
+        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 09:00–12:00") : _t("Cirit günleri: Pazartesi ve Çarşamba sabahı") },
         { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: _t("Seyis Hasan'a babanın atlarını sor (10 dk)"), fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? _t("Hasan bugün ağzını açmayacak. Yarın yeniden dene.") : "" });
@@ -600,29 +603,33 @@ SCENES.ahir = () => {
       return { text: _t("Katıl: ") + r.name + " (" + r.entry + _t(" akçe)"), main: !b, disabled: !!b, reason: b, fn: () => runRace(r) };
     });
     acts.push({ text: _t("Kapat"), small: true });
-    modal(_t("At koşusu"), _t("Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: ") + hz.name + " (" + hz.breed + _t(") · hız ") + hz.hiz + _t(" · nefes ") + hz.dayan + _t(" · uysallık ") + hz.uysal + _t("\nİtibarın: ") + Math.floor(itibar()) + " (" + itibarWord() + ")\n\n" + lines
-      + _t("\n\nNasıl oynanır: sol taraf (ya da boşluk) basılı tutulunca kamçılarsın; at hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."), acts);
+    const wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
+    modal(_t("At koşusu"), _t("Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: ") + hz.name + " (" + hz.breed + _t(") · hız ") + hz.hiz + _t(" · nefes ") + hz.dayan + _t(" · uysallık ") + hz.uysal
+      + _t("\nAtın kondisyonu: ") + (fedToday ? _t("bugün tımar edilip yemlendi, dinç (hız +%2)") : _t("bugün yemlenmedi (hız −%3). Koşudan önce tımar et."))
+      + _t("\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan: atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar.") : "") + _t("\nİtibarın: ") + Math.floor(itibar()) + " (" + itibarWord() + ")\n\n" + lines
+      + _t("\n\nNasıl oynanır: sol taraf (ya da boşluk) basılı tutulunca atı zorlarsın; hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Orta düğme (ya da K) kamçıdır: 3 hakkın var, her biri iki saniye ani hız verir; birden fazla kamçı atını küstürür. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."), acts);
   }
   const posWeek = () => ((C.START_WEEKDAY + dayIndex()) % 7 + 7) % 7;
   async function runRace(r) {
     if (raceBlock(r)) return;
     pay(r.entry);
-    const nal = take("nal"), hz = curHorse(), hd = horseDraw(), fx = tackFx();
+    const nal = take("nal"), hz = curHorse(), hd = horseDraw(), fx = tackFx(), wx = weatherOf();
+    fx.speed = (fx.speed || 1) * (S.w.horse.fed === dayIndex() ? 1.02 : 0.97);
     mini = true; sc.busy = true;
     const scEl = document.getElementById("scene"); scEl.classList.add("mg");
-    sc.setText(r.name + _t(" başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş.") + (nal ? _t(" Nalbant sabah ") + hz.name + _t("'ı yeni nallarla nalladı.") : "") + _t("\n\nSol tarafı basılı tut: kamçı. Sağ taraf: atla."));
+    sc.setText(r.name + _t(" başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş.") + (nal ? _t(" Nalbant sabah ") + hz.name + _t("'ı yeni nallarla nalladı.") : "") + _t("\n\nSol: basılı tut, atı zorla. Orta: kamçı (3 hak). Sağ: atla."));
     sc.setChoices([]);
     const res = await horseRace(document.getElementById("art"), {
-      race: r, m: Math.max(mod(), RACE_FROM), fx, nal,
+      race: r, m: Math.max(mod(), RACE_FROM), fx, nal, weather: wx,
       horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, dayaniklilik: S.p.traits.dayaniklilik, bond: S.w.horse.bond, look: playerLook() },
-      onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" ? "click" : "chime"),
+      onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" || k === "whip" ? "click" : "chime"),
     });
     mini = false; sc.busy = false; scEl.classList.remove("mg");
     const firstWin = res.place === 1 && !raceState().won[r.id];
     const rw = raceReward(r, res.place, fx);
     addCounter("kosu_toplam");
-    const rr = await sc.run({ title: _t("Koşudan dönüyorsun"), minutes: 60, kind: "bedensel", mental: -2, physical: 14, traits: { binicilik: .8 + res.clean * .15, cesaret: .35 + (res.place === 1 ? .3 : 0) + res.perfect * .05, dayaniklilik: .3 }, rep: "kosu" });
+    const rr = await sc.run({ title: _t("Koşudan dönüyorsun"), minutes: 60, kind: "bedensel", mental: -2, physical: 14, traits: { binicilik: .8 + res.clean * .15, cesaret: .35 + (res.place === 1 ? .3 : 0) + res.perfect * .05 + (wx.slip > 1 ? .5 : 0), dayaniklilik: .3 }, rep: "kosu" });
     let t = res.place === 1 ? _t("Bitiş tuğunu herkesten önce geçiyorsun! Seyirciler ayağa kalkıyor, davullar susmuyor. Sancakbeyinin kethüdası ödül kesesini eline tutuşturuyor.")
       : res.place === 2 ? _t("İkinci geldin. Bir boy daha olsa birinciydin; çayırda herkes adını konuşuyor.")
       : res.place === 3 ? _t("Üçüncü oldun. Fena değil; ama ") + res.order[0].name + _t(" seni geçti.")
@@ -634,8 +641,68 @@ SCENES.ahir = () => {
       if (r.tier >= 2) changeRel("ferhad", "saygi", 3);
       changeRel("anne", "sevgi", 1);
     }
+    if (res.whipped > 1) { S.w.horse.bond = Math.max(0, S.w.horse.bond - (res.whipped - 1)); t += "\n\n" + hz.name + _t(" kamçıdan incindi; sana küskün bakıyor. Bağınız biraz zayıfladı."); }
+    if (wx.slip > 1 && res.place === 1) t += _t("\n\nKaygan zeminde kazanmak cesaret ister; herkes bunu konuşuyor.");
     if (res.falls) t += _t("\n\nDüşerken dizini incittin.");
     if (res.falls) S.p.health = Math.max(0, S.p.health - 3 * res.falls);
+    sc.after(t, rr);
+  }
+  // ---------- cirit
+  function ciritMenu() {
+    const cs = ciritState(), wx = weatherOf();
+    const lines = CIRIT.map(g => {
+      const b = ciritBlock(g), won = cs.won[g.id];
+      return "• " + g.name + _t("\n   Giriş ") + g.entry + _t(" akçe · kazanan takıma ") + g.prize[0] + _t(" akçe · binicilik en az ") + g.need + (won ? " · " + won + _t(" kez kazandın") : "") + "\n   " + g.info + (b ? "\n   ⟶ " + b : "");
+    }).join("\n\n");
+    const acts = CIRIT.map(g => { const b = ciritBlock(g); return { text: _t("Oyna: ") + g.name + (g.entry ? " (" + g.entry + _t(" akçe)") : ""), main: !b, disabled: !!b, reason: b, fn: () => runCirit(g) }; })
+      .filter((a, i) => !CIRIT[i].after || cs.won[CIRIT[i].after]);
+    acts.push({ text: _t("Kapat"), small: true });
+    modal(_t("Cirit oyunu"), _t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek (cirit) fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır.\n\nOyun Porsuk çayırında, Pazartesi ve Çarşamba sabahı (09:00–12:00) oynanır. Günde bir kez.\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan, nişan ve eğilmek zorlaşır.") : "") + "\n\n" + lines
+      + _t("\n\nNasıl oynanır: Hücumda rakibin üstünde bir nişan çizgisi iner çıkar; beyaz çizgi yeşildeyken bas. Savunmada halka sana doğru daralır; kesik çizgiye oturduğu an bas."), acts);
+  }
+  async function runCirit(g) {
+    if (ciritBlock(g)) return;
+    if (g.entry) pay(g.entry);
+    const hz = curHorse(), hd = horseDraw(), wx = weatherOf(), cs = ciritState();
+    const mates = [...g.mates];
+    const husrev = (S.w.arcs && S.w.arcs.husrev && S.w.arcs.husrev.st >= 4);
+    if (husrev) mates.push({ name: _t("Deli Hüsrev"), short: "Hüsrev", robe: "#7a1f2b", coat: "#3a2a22", mane: "#100806", skill: .8, dodge: .6 });
+    mini = true; sc.busy = true;
+    const scEl = document.getElementById("scene"); scEl.classList.add("mg");
+    sc.setText(g.name + _t(" başlıyor. Takımlar çayırın iki ucuna dizildi; davul vuruldu.") + (husrev ? _t(" Deli Hüsrev senin takımında: \"Korkma şehzadem, arkanı ben kollarım!\"") : ""));
+    sc.setChoices([]);
+    const res = await ciritGame(document.getElementById("art"), {
+      m: Math.max(mod(), 540), weather: wx, mates, foes: g.foes,
+      horse: { coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook() },
+      onEvent: k => hooks.sound(k === "struck" || k === "foul" ? "hit" : k === "catch" || k === "hit" ? "coin" : k === "throw" ? "click" : "chime"),
+    });
+    mini = false; sc.busy = false; scEl.classList.remove("mg");
+    cs.last = dayIndex(); cs.played[g.id] = (cs.played[g.id] || 0) + 1; addCounter("cirit");
+    const first = res.win && !cs.won[g.id];
+    let money = 0, rep = res.win ? g.itibar[0] : res.draw ? g.itibar[1] : 0;
+    if (res.win) { cs.won[g.id] = (cs.won[g.id] || 0) + 1; money = g.prize[0]; if (first) rep += 3; }
+    else if (res.draw) money = g.prize[1];
+    rep += res.catches; rep -= res.fouls * 2;
+    if (money) earn(money, _t("Cirit ödülü:"));
+    if (rep) addItibar(rep);
+    const rr = await sc.run({ title: _t("Ciritten dönüyorsun"), minutes: 75, kind: "bedensel", mental: -2, physical: 16,
+      traits: { binicilik: .9 + res.dodges * .1, cesaret: .5 + res.catches * .25 + (wx.slip > 1 ? .4 : 0), kuvvet: .3 + res.hits * .1, gozlem: .2 + res.catches * .1, dayaniklilik: .3 }, rep: "cirit" });
+    S.w.horse.bond = Math.min(100, S.w.horse.bond + 2);
+    let t = res.win ? _t("Takımın kazandı! Seyirciler \"Maşallah!\" diye bağırıyor; sipahiler seni omuzlarında taşımaya yelteniyor.")
+      : res.draw ? _t("Oyun berabere bitti. İki takım da atlarından inip birbirini kutluyor.")
+      : _t("Takımın yenildi. Rakipler kibarca selam veriyor; ama bir dahaki sefere daha çok çalışman gerektiğini biliyorsun.");
+    t += "\n\n" + _t("Skor ") + res.us + " – " + res.them + _t(" · isabet ") + res.hits + _t(" · yakalama ") + res.catches + _t(" · vurulma ") + res.hitBy + (money ? _t(" · ödül ") + money + _t(" akçe") : "") + (rep ? _t(" · itibar ") + (rep > 0 ? "+" : "") + rep : "");
+    if (res.catches) t += _t("\n\nHavada cirit yakalamak az görülür; seyirciler adını birbirine soruyor.");
+    if (res.fouls) { t += _t("\n\nAta cirit değdirdin. Yaşlı sipahiler başlarını sallıyor: \"Ata vurmak, yiğide yakışmaz.\""); changeRel("ferhad", "saygi", -1); }
+    if (res.hitBy >= 3) { S.p.health = Math.max(0, S.p.health - 3); t += _t("\n\nÇok cirit yedin; omzun ve sırtın mosmor."); }
+    if (first) {
+      changeRel("ferhad", "saygi", 3); changeRel("baba", "saygi", 1);
+      const nx = CIRIT.find(x => x.after === g.id);
+      t += nx ? _t("\n\nArtık \"") + nx.name + _t("\" oyununa da çağrılırsın.") : _t("\n\nSancakbeyinin büyük ciridini kazandın. Babana bile haber gitti.");
+      if (husrev) t += _t("\n\nDeli Hüsrev kahkahayla sırtına vuruyor: \"İşte Zigetvar'da böyle çarpışırdık!\"");
+    }
+    journal(g.name + ": " + res.us + "–" + res.them + (res.win ? _t(", kazandınız.") : res.draw ? _t(", berabere.") : _t(", yenildiniz.")), "olay", ["cirit"]);
     sc.after(t, rr);
   }
   async function askGroom() {
@@ -660,6 +727,21 @@ SCENES.ahir = () => {
   }
   return sc;
 };
+const ciritState = () => (S.w.cirit ||= { won: {}, played: {}, last: -1 });
+const ciritDay = () => [0, 2].includes(((C.START_WEEKDAY + dayIndex()) % 7 + 7) % 7);
+function ciritBlock(g) {
+  const cs = ciritState();
+  if (g.after && !cs.won[g.after]) return _t("Önce ") + (isEN ? CIRIT.find(x => x.id === g.after).name : CIRIT.find(x => x.id === g.after).name.toLocaleLowerCase(LOC)) + _t(" kazanmalısın.");
+  if (!ciritDay()) return _t("Cirit Pazartesi ve Çarşamba sabahı oynanır.");
+  const m = mod();
+  if (m < 540) return _t("Oyun 09:00'da başlar.");
+  if (m >= 720) return _t("Bugünün ciridi bitti.");
+  if (ciritState().last === dayIndex()) return _t("Bugün zaten cirit oynadın.");
+  if ((S.p.traits.binicilik || 0) < g.need) return _t("Ferhad Ağa: \"Önce at üstünde dengede dur, şehzadem.\" Binicilik ") + g.need + _t(" gerekir (şu an ") + Math.floor(S.p.traits.binicilik || 0) + ").";
+  if (S.w.akce < g.entry) return g.entry + _t(" akçen yok.");
+  if (S.p.physical >= 80) return _t("Cirit için fazla yorgunsun.");
+  return "";
+}
 const bondWord = b => b >= 80 ? _t("çok güçlü") : b >= 60 ? _t("sıcak") : b >= 40 ? _t("gelişiyor") : _t("zayıf");
 
 // ============================================================ avlu ve kapı

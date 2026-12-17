@@ -837,7 +837,7 @@ function dinnerScene() {
     const rep = S.w.rep && S.w.rep.day === day ? S.w.rep.n : {};
     const did = {
       ders: ["arapca", "tarih", "siir"].some(l => flag("ders_" + l)),
-      talim: !!(rep.ok || rep.kilic || rep.kosu),
+      talim: !!(rep.ok || rep.kilic || rep.kosu || rep.cirit),
       kitap: Object.keys(S.w.flags).some(f => f.startsWith("oku_")),
       at: S.w.horse.fed === day,
     }[pr.k];

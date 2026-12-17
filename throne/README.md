@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.31.0 güncellemesi: cirit, yeni yarış ekranı, hava durumu
+
+- **Cirit oyunu** (ahırdan): Pazartesi ve Çarşamba sabahı Porsuk çayırında. Dört tur; her turda önce sen hücum edersin (nişan çizgisi yeşildeyken ciridi at; kırmızı = atı vurursun, ayıp sayılır), sonra sana atılır (halka kesik çizgiye oturunca bas: altın = havada yakala, yeşil = eğil). Talim ciridi → Sancak ciridi → Sancakbeyi'nin büyük ciridi. Deli Hüsrev'i kurtardıysan senin takımında oynar.
+- **At yarışı ekranı düzenlendi**: üstte sabit panel — solda büyük sıralama, ortada mesafe çubuğu, sağda hız ve nefes; altta kontrol ipuçları. Uçan yazılar artık panelin hemen altında.
+- **Kamçı**: koşu başına 3 hak, her biri 2 saniye ani hız. Birden fazla kamçı atını küstürür.
+- **Hava durumu**: her günün havası var (açık, rüzgârlı, yağmurlu, karlı; mevsime göre). Yağmurda ve karda zemin kaygan: atlamak ve eğilmek zorlaşır, ama kazanmak daha çok cesaret kazandırır.
+- **Atın kondisyonu**: koşu günü tımar edip yemlediysen at dinç (hız +%2), yemlemediysen hız −%3.
+
 ## 0.30.1 güncellemesi: 1566'nın gerçek haritası
 
 - Odadaki "Duvardaki haritaya bak" artık eski dünya haritasını değil, yepyeni bir haritayı açıyor: **Memâlik-i Mahrûse ve Etrâfı, Eylül 1566**.

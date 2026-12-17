@@ -7,7 +7,7 @@ import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
 import { earn, pay, akce } from "./shop.js";
 import { addItibar } from "./horse.js";
-import { weekday } from "./util.js";
+import { weekday, dateFor } from "./util.js";
 
 export const HMONTHS = [_t("Muharrem"), _t("Safer"), _t("Rebiülevvel"), _t("Rebiülahir"), _t("Cemaziyelevvel"), _t("Cemaziyelahir"), _t("Recep"), _t("Şaban"), _t("Ramazan"), _t("Şevval"), _t("Zilkade"), _t("Zilhicce")];
 const LEAP = [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29];
@@ -147,3 +147,13 @@ sceneExtras.push((sc, place) => {
   }
   return out;
 });
+
+// ---------- günün havası: her gün için sabit (tohumlu), aya göre yağmur ihtimali.
+// Kütahya: güz ve kış yağışlı, yaz kuru. Koşuyu ve ciriti etkiler.
+const RAIN_P = [0, .38, .34, .3, .28, .24, .14, .06, .05, .12, .26, .34, .38];
+export function weatherOf(di = dayIndex()) {
+  let s = (di + 1) * 2654435761 >>> 0; s ^= s >>> 13; s = Math.imul(s, 1274126177) >>> 0; s ^= s >>> 16;
+  const r = (s % 1000) / 1000, mo = dateFor(di).mo;
+  const rain = r < RAIN_P[mo], snow = rain && (mo === 12 || mo <= 2) && r < RAIN_P[mo] * 0.4;
+  return snow ? { id: "kar", name: _t("Karlı"), slip: 1.3 } : rain ? { id: "yagmur", name: _t("Yağmurlu"), slip: 1.25 } : r > 0.8 ? { id: "ruzgar", name: _t("Rüzgârlı"), slip: 1 } : { id: "acik", name: _t("Açık"), slip: 1 };
+}
