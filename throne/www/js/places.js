@@ -17,6 +17,7 @@ import { has, take, earn, pay, akce, BOOK_ITEMS, playerLook, ITEM, bestSword, sw
 import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
 import { archery, ARCH_LV } from "./minigame.js";
+import { divanDay } from "./divan.js";
 import { swordDuel } from "./duel.js";
 import { horseRace } from "./race.js";
 import { weatherOf } from "./calendar.js";
@@ -878,15 +879,17 @@ SCENES.avlu = () => {
 SCENES.baba = () => {
   const sc = placeScene("baba", {
     intro: () => {
+      if (!fatherAway() && divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Sancağın beyleri babanın huzurunda toplanıyor; baban çavuşla haber yollamış: \"Oğlum da gelsin, yanımda otursun.\"");
       if (!fatherAway()) return mod() < 600
         ? _t("Divan kurulmuş; sancağın beyleri babanın huzurunda. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
         : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
+      if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda kethüda Bayram Ağa haftada iki kez, Pazartesi ve Perşembe sabahı divanı topluyor. Kâtipler minderleri diziyor; kapıda alaybeyi ile subaşının atları bekliyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
       return _t("Selamlık bomboş. Babanın minderi yerinde ama divan kurulmuyor. Yalnızca yaşlı kâtip Mehmed Efendi defterlerin başında.");
     },
     choices: () => {
       const list = [];
-      if (!fatherAway() && mod() < 600) list.push({ text: _t("Divanı kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
+      if (!fatherAway() && mod() < 600 && !divanDay()) list.push({ text: _t("Divanı kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
       const kd = c().katip_defter || 0;
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) {
         if (!kd) list.push({ text: _t("Kâtiple konuş (15 dk)"), fn: clerk });

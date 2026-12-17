@@ -4,7 +4,7 @@ import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotDa
 import { CHAPTERS } from "./story.js";
 import { PLACES } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
-import { render, showTab, modal, closeModal, toast, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
+import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
 import "./places.js";
 import "./story.js";
@@ -17,6 +17,7 @@ import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
 import "./quiz.js";
+import "./divan.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
@@ -55,6 +56,7 @@ function openLetter(i) {
 }
 hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
+hooks.notice = (t, x, k) => { notice(t, x, k); };
 hooks.openWorld = done => { R.hold = true; openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
 hooks.sound = sound;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };

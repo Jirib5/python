@@ -54,6 +54,19 @@ export function toast(text, ms, cls) {
   setTimeout(gone, ms || Math.min(4200, 2200 + text.length * 25));
 }
 
+// Renkli olay bildirimi: başlık + metin; good (yeşil) · bad (kırmızı) · news (mavi) · gold
+export function notice(title, text, kind = "news") {
+  const host = $("toasts"), el = document.createElement("div");
+  el.className = "toast notice k-" + kind;
+  const ic = { good: "✓", bad: "!", news: "✉", gold: "★" }[kind] || "✉";
+  el.innerHTML = `<i class="nt-i" aria-hidden="true">${ic}</i><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+  host.appendChild(el);
+  while (host.children.length > 3) host.firstChild.remove();
+  const gone = () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
+  el.addEventListener("click", gone);
+  setTimeout(gone, Math.min(14000, 6000 + text.length * 30));
+}
+
 // ============================================================ küçük parçalar
 const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""}"><h3>${esc(title)}</h3>${inner}</div>`;
 const p = (t, cls = "") => `<p${cls ? _t` class="${cls}"` : ""}>${esc(t)}</p>`;
