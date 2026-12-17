@@ -903,7 +903,22 @@ function dinnerScene() {
 export const SCENES = { bahce: gardenScene, yemek: dinnerScene };
 
 // Haritadan bir yere git: gerekirse yürü, sonra sahneyi aç.
+// Haritada ayrı görünen ama bir mekânın içinden girilen yerler (vaults.js): { parent, scene, block() }
+export const PLACE_ALIAS = {};
 export async function goTo(id) {
+  const al = PLACE_ALIAS[id];
+  if (al) {
+    if (R.scene || R.travelling) return;
+    const why = al.block() || placeBlock(al.parent);
+    if (why) { modal(_t("Şimdi olmaz"), why); return; }
+    if (S.p.loc !== al.parent) {
+      R.travelling = true;
+      if (R.tab !== "saray") showTab("saray");
+      try { await travel(al.parent); } finally { R.travelling = false; }
+    }
+    openScene(al.scene);
+    return;
+  }
   if (R.scene || R.travelling || !PLACES[id]) return;
   const sceneId = id === "anne" && dinnerOpen() ? "yemek" : id;
   const reason = sceneId === "yemek" ? dinnerJoinReason() : placeBlock(id);

@@ -46,6 +46,7 @@ export function sound(kind, arg) {
   if (!ac) return;
   if (kind === "tap") return tapAt(arg);
   if (kind === "click") { tone(jit(420), 0.05, "triangle", 0.08, 0, 0.8); tone(jit(1050), 0.025, "triangle", 0.02, 0.005); }   // yumuşak tahta tık
+  else if (kind === "kilit") { tone(jit(260), 0.08, "square", 0.06, 0, 0.6); tone(jit(180), 0.1, "triangle", 0.08, 0.12, 0.7); tone(880, 0.6, "sine", 0.08, 0.3); tone(1320, 0.8, "sine", 0.06, 0.42); tone(1760, 0.9, "sine", 0.04, 0.55); }   // kilit açılır, parıltı
   else if (kind === "chime") { tone(784, 0.5, "sine", 0.12); tone(1175, 0.7, "sine", 0.08, 0.08); }
   else if (kind === "hit") tone(180, 0.12, "square", 0.08, 0, 0.5);
   else if (kind === "bow") tone(900, 0.18, "sawtooth", 0.04, 0, 0.3);

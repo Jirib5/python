@@ -15,7 +15,8 @@ import { dateFor, fmtTime } from "./util.js";
 export const DIVAN_FROM = 480, DIVAN_TO = 600, KULAK_FROM = 450;
 const posmod = (a, b) => ((a % b) + b) % b;
 export const divanDay = (d = dayIndex()) => d >= 3 && [0, 3].includes(posmod(C.START_WEEKDAY + d, 7));
-const D = () => S.w.divan || (S.w.divan = { g: {}, pend: [], seen: {}, cur: null, n: 0, wise: 0, heard: -1, went: -1, log: [], ms: {} });
+export const divanState = () => S.w.divan || (S.w.divan = { g: {}, pend: [], seen: {}, cur: null, n: 0, wise: 0, heard: -1, went: -1, log: [], ms: {} });
+const D = divanState;
 const T = id => S.p.traits[id] || 0;
 
 // ---------- divan üyeleri

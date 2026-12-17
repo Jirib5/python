@@ -1719,3 +1719,5 @@ body { font-variant-numeric: lining-nums; }
 /* "Öğrendin" rozeti okunur olsun */
 .clue.fact b { background: #2f6b55; color: #eaf7ef; }
 .clue.fact { border-color: rgba(127, 179, 154, .7); background: rgba(47, 107, 85, .14); }
+/* kilitli yapılar */
+.chip.vchip.locked { opacity: .7; border-style: dashed; }

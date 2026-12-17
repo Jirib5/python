@@ -5,11 +5,14 @@ import { daylight, shade, lampGlow } from "./art.js";
 
 const VW = 1000, VH = 620;
 let view = { s: 1, ox: 0, oy: 0 };
+// Sonradan açılan yapılar (vaults.js): { id, visible(), hit(x,y), draw(ctx,k,o) }
+export const MAP_EXTRAS = [];
 
 // Ekran noktası → harita birimi
 export function toMap(px, py) { return [(px - view.ox) / view.s, (py - view.oy) / view.s]; }
 export function hitPlace(px, py) {
   const [x, y] = toMap(px, py);
+  for (const e of MAP_EXTRAS) if (e.visible() && e.hit(x, y)) return e.id;
   // iç içe alanlarda (avlu içindeki mutfak, ahır) en küçük kutu kazanır
   let best = null, area = Infinity;
   for (const id in PLACES) { const p = PLACES[id]; if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h && p.w * p.h < area) { best = id; area = p.w * p.h; } }
@@ -181,6 +184,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
     roundRect(ctx, cx - tw / 2, cy - 15, tw, 30, 8); ctx.fill();
     ctx.fillStyle = o.sel === id ? "#2a0810" : "#f4e8cc"; ctx.fillText(p.short, cx, cy + 1);
   }
+  for (const e of MAP_EXTRAS) if (e.visible()) { ctx.save(); try { e.draw(ctx, k, o); } catch (err) { console.warn(err); } ctx.restore(); }
   // kişiler
   const counts = {};
   for (const pe of o.people || []) {
