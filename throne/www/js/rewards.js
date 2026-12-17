@@ -126,6 +126,7 @@ export const NISAN = [
   { id: "rehber_hepsi", g: "s", name: _t("Hazır Şehzade"), desc: _t("İlk günler rehberinin beş görevini de bitir."), test: () => S && !!((S.w.rehber || {}).all) },
   { id: "avci", g: "s", name: _t("Avcı"), desc: _t("Bir avda 150 puan ya da üstü topla."), test: () => S && ((S.w.av || {}).best || 0) >= 150 },
   { id: "turna", g: "s", secret: true, name: _t("Turna gözlü"), desc: _t("Gökten geçen bir turnayı okla düşür."), test: () => S && !!(((S.w.av || {}).tot || {}).turna) },
+  { id: "cihan", g: "s", name: _t("Cihannümâ"), desc: _t("Odadaki haritanın bütün bilinmez diyarlarını doldur."), test: () => S && !!((S.w.diyar || {}).done) },
   { id: "kesif1", g: "s", name: _t("Sarayın kâşifi"), desc: _t("Sarayın açık bütün binalarına gir."), test: () => S && ((S.w.gorev || {}).kesif || 0) >= 1 },
   { id: "kesif2", g: "s", secret: true, name: _t("Her kapının ardı"), desc: _t("Kilitli yapılar dahil sarayın her binasına gir."), test: () => S && ((S.w.gorev || {}).kesif || 0) >= 2 },
   { id: "muneccim", g: "s", name: _t("Müneccimbaşı"), desc: _t("Gözlemevindeki müneccim defterinin on sayfasını da çöz."), test: () => S && ((((S.w.vault || {}).gz) || {}).pages || 0) >= 10 },

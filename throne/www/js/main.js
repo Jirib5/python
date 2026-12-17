@@ -22,6 +22,7 @@ import "./vaults.js";
 import "./rehber.js";
 import "./gorevler.js";
 import "./av.js";
+import "./diyarlar.js";
 import "./kervan.js";
 import "./gardirop.js";
 import { showPreview } from "./onizleme.js";

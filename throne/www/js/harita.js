@@ -5,6 +5,7 @@ import { _t, LANG } from "./i18n.js";
 import { LAND, LAKES, RIVERS } from "./harita_geo.js";
 import { S as GS, dayIndex } from "./state.js";
 import { dateFor } from "./util.js";
+import { FOG, diyarKnown, diyarSeen, diyarTakePend } from "./diyarlar.js";
 
 const LON0 = -14, LAT1 = 62, KX = 18, KY = 24, W = 82 * KX, H = 55 * KY;   // dünya pikseli
 const S = 1.5, BW = Math.round(W * S), BH = Math.round(H * S);              // sabit katmanın çözünürlüğü
@@ -14,14 +15,14 @@ const TAU = Math.PI * 2;
 // ============================================================ devletler (çizim sırası önemli: sonra gelen öncekinin üstüne yazar)
 const ST = [
   { id: "habes", n: _t("Habeşistan"), r: _t("Neguş Sarsa Dengel"), x: _t("Dağlık Hıristiyan Habeş krallığı. Kıyıdaki Musavva Osmanlı'nın."), c: "#a88f6a", l: [38.5, 10.6, 13],
-    p: [[[36.0, 15.6], [38.8, 15.3], [40.0, 14.0], [41.5, 11.5], [43, 9], [42, 7], [36, 7], [35, 10]]] },
+    p: [[[36.5, 14.3], [37.4, 14.6], [38.6, 15.1], [39.3, 14.6], [40.1, 14.2], [40.6, 13.2], [40.2, 12.2], [40.6, 11.1], [41.2, 9.9], [40.4, 9.2], [39.4, 8.0], [38.2, 7.0], [36.2, 7.0], [35.4, 8.3], [35.1, 9.6], [35.4, 11.2], [36.0, 12.8]]] },
   { id: "funj", n: _t("Funj Sultanlığı"), r: _t("Funj sultanları (Sennar)"), x: _t("Mavi ve Beyaz Nil'in kavuştuğu yerde bir Sudan sultanlığı."), c: "#b9a27e", l: [32.8, 15.6, 12],
-    p: [[[30.5, 21.7], [36.4, 21.5], [37.1, 19.0], [36.6, 16.5], [36.0, 15.5], [35, 10], [32, 9.5], [29.5, 12], [28.5, 17]]] },
+    p: [[[31.0, 21.8], [32.6, 21.0], [33.6, 19.6], [34.8, 18.9], [35.9, 18.0], [36.4, 16.4], [36.5, 14.3], [36.0, 12.8], [35.4, 11.2], [35.1, 9.6], [33.8, 9.9], [32.4, 10.6], [31.2, 12.0], [31.0, 13.8], [31.6, 15.6], [32.2, 17.6], [31.4, 19.6], [30.8, 20.8]]] },
   { id: "saf", n: _t("Safevî Devleti"), r: _t("Şah Tahmasb"), x: _t("1555 Amasya Antlaşması'ndan beri Osmanlı'yla barışta. Payitaht Kazvin."), c: "#6f9a5c", l: [53.5, 33.2, 20],
     p: [[[43.0, 41.4], [45.0, 41.6], [46.5, 41.9], [48.4, 41.9], [49.5, 40.5], [49.0, 38.0], [51, 36.9], [54, 37.4], [56, 38.2], [60, 37.0], [61.5, 36.4], [62.2, 35.0], [63.2, 34], [62, 31], [61.5, 29], [62, 26.0], [61.5, 25.0], [57, 25.5], [54.5, 26.6], [51, 28], [49.8, 30.0], [48.4, 30.3],
       [47.4, 31.5], [46.3, 32.6], [45.5, 33.6], [45.6, 35.0], [45.0, 35.8], [44.6, 37.3], [44.0, 38.4], [43.8, 39.3], [43.6, 40.0], [43.2, 40.6]]] },
   { id: "ozb", n: _t("Özbek Hanlıkları"), r: _t("Buhara'da İskender Han"), x: _t("Safevîlerin doğudaki düşmanı, Osmanlı'nın uzak dostu."), c: "#a9b07a", l: [61.5, 41.0, 13],
-    p: [[[53, 38.3], [56, 38.6], [60, 37.4], [61.6, 36.8], [64, 37.0], [68, 37.0], [68, 46], [58, 46], [53, 42]]] },
+    p: [[[56.4, 41.0], [57.6, 39.6], [59.4, 38.9], [61.2, 38.2], [62.6, 37.6], [64.6, 37.4], [66.6, 37.4], [68.4, 37.2], [68.4, 43.6], [66.4, 44.4], [64.2, 45.0], [61.6, 45.4], [59.4, 44.6], [57.6, 43.2]]] },
   { id: "mos", n: _t("Moskova Çarlığı"), r: _t("Çar IV. İvan"), x: _t("Kazan'ı 1552'de, Astarhan'ı 1556'da aldı. Livonya'da savaşıyor."), c: "#8c79aa", l: [41.5, 56.2, 22],
     p: [[[28.0, 59.6], [27.2, 58.9], [26.4, 58.4], [27.0, 57.6], [27.6, 56.4], [28.2, 55.7], [29.3, 55.1], [30.9, 54.4], [31.6, 53.2], [31.3, 52.2], [32.0, 51.5], [33.5, 51.4], [36.5, 51.0], [39.5, 51.4], [43.0, 52.4],
       [45.6, 51.4], [46.6, 49.2], [47.3, 47.2], [47.6, 46.0], [48.9, 46.2], [48.2, 47.4], [46.9, 49.6], [46.2, 51.4], [49.5, 53.0], [52, 53.6], [54.5, 56], [58, 57.6], [60, 59], [62, 62.5], [30.4, 62.5], [30.0, 61.2], [28.9, 60.6]]] },
@@ -99,12 +100,23 @@ const ST = [
     p: [[[21.6, 47.95], [22.8, 48.0], [24.5, 47.95], [25.0, 47.8], [25.3, 47.0], [25.6, 46.0], [26.0, 45.7], [25.0, 45.5], [23.0, 45.4], [22.4, 45.4], [22.0, 46.0], [21.8, 46.6], [21.6, 47.3]]] },
   { id: "ragusa", v: 1, n: _t("Dubrovnik"), r: _t("Dubrovnik Cumhuriyeti"), x: _t("Osmanlı'ya her yıl haraç verir; karşılığında gemileri Akdeniz'de serbestçe dolaşır."), c: "#d9926e", l: [18.1, 42.4, 7],
     p: [[[17.75, 42.95], [18.1, 42.9], [18.55, 42.6], [18.3, 42.45], [17.8, 42.75]]] },
+  // bilinmez diyarlar açılınca görünenler (sisin altında)
+  { id: "songay", n: _t("Songay"), r: _t("Askiya Davud (Gao)"), x: _t("Nijer ırmağı boyunca uzanan büyük bir Sudan padişahlığı. Tuz ve altın ticareti Timbuktu'dan geçer."), c: "#c79a5a", l: [-3.0, 15.0, 13],
+    p: [[[-11.5, 15.2], [-10.4, 16.6], [-7.5, 17.4], [-4.0, 18.3], [-0.6, 18.4], [2.4, 17.6], [3.8, 16.2], [4.1, 14.2], [2.8, 12.6], [0.6, 12.4], [-2.6, 12.8], [-5.6, 13.0], [-8.4, 13.4], [-10.6, 14.0]]] },
+  { id: "hausa", n: _t("Hausa Şehirleri"), r: _t("Kano, Katsina ve Zaria emirleri"), x: _t("Surlarla çevrili tüccar şehirleri. Kumaşları ve deri işleri Sahra'yı aşar."), c: "#b3956b", l: [7.6, 11.8, 9],
+    p: [[[4.1, 14.2], [6.4, 13.9], [8.6, 13.6], [10.3, 13.0], [10.6, 11.4], [9.6, 10.0], [7.4, 9.8], [5.4, 10.6], [4.4, 11.8]]] },
+  { id: "bornu", n: _t("Bornu Sultanlığı"), r: _t("Bornu sultanı (Gazargamu)"), x: _t("Çad gölünün kıyısında eski bir sultanlık. Hac yolu ve kervanlarla Trablusgarp'a bağlıdır."), c: "#a98d5e", l: [14.2, 14.6, 11],
+    p: [[[10.3, 13.0], [10.9, 15.0], [12.6, 17.4], [14.6, 19.2], [17.2, 18.6], [18.6, 16.6], [18.4, 14.2], [16.6, 12.2], [14.6, 10.8], [12.8, 10.6], [11.2, 11.0], [10.6, 11.4]]] },
+  { id: "sind", n: _t("Sind"), r: _t("Tarhan beyleri (Tatta)"), x: _t("İndus ırmağının ağzında bir beylik. Ötesinde Babür padişahı Ekber Şah'ın memleketi başlar."), c: "#b49870", l: [67.6, 26.4, 9],
+    p: [[[66.6, 24.6], [67.2, 23.7], [68.4, 23.6], [68.4, 28.8], [67.6, 29.0], [67.2, 27.6], [66.8, 26.2]]] },
+  { id: "sibir", n: _t("Sibir Hanlığı"), r: _t("Küçüm Han"), x: _t("İrtiş ırmağı boyunda ormanlar ve bataklıklar içinde bir Tatar hanlığı. Kürk buradan gelir."), c: "#9e9a78", l: [64.6, 57.8, 11],
+    p: [[[59.8, 55.2], [62.4, 54.8], [65.6, 54.6], [68.4, 54.4], [68.4, 61.0], [65.4, 61.4], [62.4, 60.8], [60.4, 59.0], [59.4, 57.0]]] },
 ];
-// sınırlar elle çizilmiş gibi: köşeler yuvarlanır (Chaikin), sonra konuma bağlı hafif bir titreme (komşu sınırlar aynı titrer)
+// sınırlar: köşeler yuvarlanır (Chaikin); titreme yok, sınır çizgisi net
 function soft(poly) {
   let q = poly;
-  for (let it = 0; it < 3; it++) { const o = []; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q = o; }
-  return q.map(([x, y]) => [x + .06 * Math.sin(x * 2.3 + y * 1.1) + .035 * Math.sin(x * 6.1 - y * 4.7), y + .05 * Math.sin(y * 2.7 - x * 1.3) + .03 * Math.sin(y * 7.3 + x * 3.9)]);
+  for (let it = 0; it < 1; it++) { const o = []; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q = o; }
+  return q;
 }
 ST.forEach(s => { s.sp = s.p.map(soft); });
 const SID = {}; ST.forEach((s, i) => { SID[s.id] = i + 1; s.k = i + 1; });
@@ -220,6 +232,14 @@ const CT = [
   ["Mercidabık 1516", 37.3, 36.6, "osm", 3, _t("1516 Mercidabık zaferi: Memlûk sultanı Kansu Gavri savaş meydanında öldü.")],
   ["Preveze 1538", 20.75, 38.96, "osm", 3, _t("1538 Preveze zaferi: Barbaros Hayreddin Paşa Haçlı donanmasını yendi.")],
   ["Cerbe 1560", 10.86, 33.8, "osm", 3, _t("1560 Cerbe zaferi: Piyale Paşa İspanyol donanmasını bozdu.")],
+  ["Timbuktu", -3.0, 16.77, "songay", 0, _t("Kumun kıyısında âlimler şehri. Medreseleri ve kitap çarşısı meşhurdur.")],
+  ["Gao", -0.04, 16.27, "songay", 1, _t("Songay padişahlarının şehri, Nijer'in kıyısında.")],
+  ["Kano", 8.52, 12.0, "hausa", 1, _t("Hausa şehirlerinin en büyüğü; boyalı kumaşları her yere gider.")],
+  ["Gazargamu", 12.0, 13.0, "bornu", 1, _t("Bornu sultanlarının tuğla surlu şehri.")],
+  ["Tatta", 67.92, 24.75, "sind", 1, _t("Sind'in şehri, İndus'un ağzında. Hint denizinin gemileri buraya uğrar.")],
+  ["İsker", 67.9, 58.1, "sibir", 1, _t("Sibir hanlarının ahşap kalesi, İrtiş kıyısında.")],
+  ["Semerkand", 66.96, 39.65, "ozb", 0, _t("Timur'un şehri. Uluğ Bey'in rasathanesi buradaydı.")],
+  ["Hive", 60.36, 41.38, "ozb", 0, _t("Hârezm'in şehri, Ceyhun'un deltasında.")],
 ];
 const CID = new Map(CT.map(c => [c[0], c]));
 CT.forEach(c => { c.o0 = [c[3], c[4], c[5]]; });
@@ -284,16 +304,6 @@ const baseKey = () => REPAINT.filter(r => marked(r[0])).map(r => r[0]).join(",")
 
 // 1566 Sefer-i Hümâyûn yolu
 const ROUTE = [[28.98, 41.01], [26.56, 41.68], [24.75, 42.15], [23.32, 42.7], [21.9, 43.32], [20.46, 44.82], [19.6, 45.25], [18.68, 45.99], [17.79, 46.05]].map(([a, b]) => P(a, b));
-// gemiler ve kervanlar: yol, renk, hız, tür
-const MOVERS = [
-  { k: "ship", c: "#b9473a", s: 0.018, p: [[28.98, 40.9], [26.5, 40.2], [26.3, 39.2], [26.3, 38.2], [27.6, 36.9], [28.3, 36.2], [26.6, 37.2], [25.6, 38.4], [26.3, 40.0], [28.98, 40.9]] },
-  { k: "ship", c: "#8a5d9a", s: 0.014, p: [[12.6, 45.2], [14.4, 43.6], [17.6, 41.9], [19.5, 39.7], [20.5, 37.5], [23.0, 36.1], [25.1, 35.6], [23.0, 36.1], [20.5, 37.5], [19.5, 39.7], [17.6, 41.9], [14.4, 43.6], [12.6, 45.2]] },
-  { k: "ship", c: "#d18c3e", s: 0.012, p: [[2.3, 41.2], [6.0, 40.5], [9.6, 39.8], [13.4, 39.8], [13.6, 38.6], [12.5, 37.9], [9.6, 38.6], [5.5, 39.6], [2.3, 41.2]] },
-  { k: "ship", c: "#9aad52", s: 0.011, p: [[56.5, 26.8], [57.6, 25.2], [59.0, 23.4], [60.2, 21.6], [59.0, 23.4], [57.6, 25.2], [56.5, 26.8]] },
-  { k: "ship", c: "#b9473a", s: 0.010, p: [[32.6, 29.6], [33.8, 27.4], [35.6, 24.2], [38.6, 21.3], [39.9, 17.6], [41.8, 14.6], [43.3, 12.6], [41.8, 14.6], [39.9, 17.6], [38.6, 21.3], [35.6, 24.2], [33.8, 27.4], [32.6, 29.6]] },
-  { k: "camel", c: "#7a5a3a", s: 0.010, p: [[36.29, 33.51], [36.1, 32.0], [36.0, 30.2], [35.9, 28.6], [37.8, 27.2], [38.7, 25.6], [39.61, 24.47], [39.83, 21.42], [39.61, 24.47], [38.7, 25.6], [37.8, 27.2], [35.9, 28.6], [36.0, 30.2], [36.1, 32.0], [36.29, 33.51]] },
-  { k: "camel", c: "#7a5a3a", s: 0.009, p: [[46.29, 38.08], [44.0, 39.3], [41.27, 39.9], [38.5, 40.0], [35.0, 40.2], [32.0, 40.0], [29.06, 40.19], [32.0, 40.0], [35.0, 40.2], [38.5, 40.0], [41.27, 39.9], [44.0, 39.3], [46.29, 38.08]] },
-].map(m => { const pts = m.p.map(([a, b]) => P(a, b)); let L = 0; const acc = [0]; for (let i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); acc.push(L); } return { ...m, pts, acc, L }; });
 
 const SEAS = [
   [_t("Bahr-i Siyah"), 34.0, 43.3, 15], [_t("Bahr-i Sefîd"), 18.0, 34.3, 17], [_t("Adalar Denizi"), 25.2, 39.3, 10], [_t("Bahr-i Hazar"), 50.9, 42.3, 12], [_t("Bahr-i Ahmer"), 38.2, 20.3, 11],
@@ -381,12 +391,12 @@ function buildBase() {
     if (d < BAND) a += (id === OSM ? 0.42 : 0.34) * (1 - d / BAND) ** 1.6;
     let col = c;
     if (VAS[id] && ((x + y) % Math.round(9 * S)) < 2 * S) { col = OC; a = Math.max(a, 0.55); }
-    if (d <= 10) { const q = o; bd[q] = Math.round(c[0] * .42); bd[q + 1] = Math.round(c[1] * .36); bd[q + 2] = Math.round(c[2] * .34); bd[q + 3] = d === 0 ? 200 : 90; }
+    if (d <= 14) { const q = o; bd[q] = Math.round(c[0] * .38); bd[q + 1] = Math.round(c[1] * .32); bd[q + 2] = Math.round(c[2] * .30); bd[q + 3] = d === 0 ? 235 : d <= 10 ? 150 : 40; }
     td[o] = col[0]; td[o + 1] = col[1]; td[o + 2] = col[2]; td[o + 3] = Math.round(a * 255);
   }
   const tc = document.createElement("canvas"); tc.width = BW; tc.height = BH; tc.getContext("2d").putImageData(tl, 0, 0);
   const bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; bc.getContext("2d").putImageData(bl, 0, 0);
-  b.save(); b.filter = `blur(${(0.9 * S).toFixed(2)}px)`; b.drawImage(tc, 0, 0); b.filter = `blur(${(0.55 * S).toFixed(2)}px)`; b.drawImage(bc, 0, 0); b.globalAlpha = .5; b.drawImage(bc, 0, 0); b.restore();
+  b.save(); b.filter = `blur(${(0.5 * S).toFixed(2)}px)`; b.drawImage(tc, 0, 0); b.filter = "none"; b.drawImage(bc, 0, 0); b.restore();
   // kâğıt dokusu (karada)
   b.save(); b.clip(land, "evenodd");
   for (let i = 0; i < 9000; i++) { const x = R() * BW, y = R() * BH; b.fillStyle = R() < .5 ? "rgba(120,90,50,.07)" : "rgba(255,250,235,.12)"; b.fillRect(x, y, 1.2 * S + R() * 3 * S, 0.8 * S); }
@@ -440,6 +450,52 @@ function buildBase() {
   BASE = cv; BASE.key = baseKey();
 }
 
+// ============================================================ bilinmez diyarlar (sis)
+// Her diyar için kendi küçük katmanı: eski kâğıt rengi, yumuşak kenar, hafif tarama. Diyar öğrenilince solar.
+const FOGL = FOG.map(f => {
+  const pts = f.p.map(([lo, la]) => P(lo, la));
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), m = 40;
+  return { f, pts, x0: Math.min(...xs) - m, y0: Math.min(...ys) - m, x1: Math.max(...xs) + m, y1: Math.max(...ys) + m, cv: null };
+});
+function inPoly(x, y, pts) { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
+// görünür sis: bilinmeyen ya da şu an solmakta olan diyar
+const fogVisible = L => !diyarKnown(L.f.id) || (U.fogFade && U.fogFade.ids.includes(L.f.id) && ((performance.now() - U.t0) / 1000 - U.fogFade.t) < 1.2);
+function fogAt(lon, lat) { const [x, y] = P(lon, lat); for (const L of FOGL) if (fogVisible(L) && inPoly(x, y, L.pts)) return L.f; return null; }
+function fogLayer(L) {
+  if (L.cv) return L.cv;
+  const w = Math.ceil((L.x1 - L.x0) * S), h = Math.ceil((L.y1 - L.y0) * S), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const g = cv.getContext("2d"), R = rng(L.f.id.length * 977);
+  const path = new Path2D(); L.pts.forEach(([x, y], i) => { const px = (x - L.x0) * S, py = (y - L.y0) * S; i ? path.lineTo(px, py) : path.moveTo(px, py); }); path.closePath();
+  g.filter = `blur(${(9 * S).toFixed(1)}px)`; g.fillStyle = "#e6d5ab"; g.fill(path); g.filter = "none";
+  g.save(); g.clip(path);
+  g.fillStyle = "rgba(233,219,180,.9)"; g.fill(path);
+  g.strokeStyle = "rgba(120,88,50,.13)"; g.lineWidth = 1 * S;
+  for (let k = -h; k < w; k += 7 * S) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h * .6, h); g.stroke(); }
+  for (let i = 0; i < 700; i++) { g.fillStyle = R() < .5 ? "rgba(120,90,50,.08)" : "rgba(255,250,235,.16)"; g.fillRect(R() * w, R() * h, 1.2 * S + R() * 3 * S, .8 * S); }
+  g.restore();
+  // kenarda kalemle bırakılmış kesik çizgi
+  g.setLineDash([5 * S, 6 * S]); g.strokeStyle = "rgba(90,60,30,.45)"; g.lineWidth = 1.1 * S; g.stroke(path);
+  return (L.cv = cv);
+}
+function drawFog(c, t, z, fz) {
+  const ls = Math.min(1.4, Math.max(.8, z / fz / 1.5));
+  for (const L of FOGL) {
+    const known = diyarKnown(L.f.id), fading = U.fogFade && U.fogFade.ids.includes(L.f.id);
+    let a = 1;
+    if (known) { if (!fading) continue; a = 1 - Math.min(1, Math.max(0, (t - U.fogFade.t) / 1.8)); if (a <= 0) continue; }
+    const [sx, sy] = w2s(L.x0, L.y0);
+    c.save(); c.globalAlpha = a; c.drawImage(fogLayer(L), sx, sy, (L.x1 - L.x0) * z, (L.y1 - L.y0) * z);
+    const [lx, ly] = w2s(...P(L.f.l[0], L.f.l[1]));
+    c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    c.font = `italic 600 ${Math.round(14 * ls)}px "Cormorant Garamond",Georgia,serif`; c.lineWidth = 3; c.strokeStyle = "rgba(240,228,196,.8)"; c.fillStyle = "rgba(70,45,25,.8)";
+    c.strokeText(L.f.n, lx, ly); c.fillText(L.f.n, lx, ly);
+    c.font = `italic 500 ${Math.round(11 * ls)}px "Cormorant Garamond",Georgia,serif`; c.fillStyle = "rgba(90,60,35,.75)";
+    c.fillText(_t("bilinmez diyar"), lx, ly + 15 * ls);
+    c.font = `700 ${Math.round(22 * ls)}px "Cormorant Garamond",Georgia,serif`; c.fillStyle = "rgba(110,26,18,.55)"; c.fillText("?", lx, ly - 20 * ls);
+    c.restore();
+  }
+}
+
 // ============================================================ ekran
 const U = { open: false, cv: null, ctx: null, w: 0, h: 0, dpr: 1, cam: { x: 0, y: 0, z: 1 }, t0: 0, sel: null, ptr: new Map(), drag: null, onClose: null, raf: 0, tgt: null };
 const el = id => document.getElementById(id);
@@ -459,6 +515,7 @@ function ensureDom() {
     <p><i class="ln"></i>${esc(_t("1566 seferinin yolu"))}</p>
     <p><b class="gl">☪</b>${esc(_t("Osmanlı şehri"))} &nbsp; <b class="gl">♜</b>${esc(_t("yabancı şehir"))}</p>
     <p><b class="gl">⚔</b>${esc(_t("Meşhur savaş yeri"))}</p>
+    <p><i class="sw fog"></i>${esc(_t("Bilinmez diyar: sarayda soran, okuyan öğrenir"))}</p>
     <p class="hint">${esc(_t("Bir şehre ya da memlekete dokun."))}</p>
   </div>
   <div id="hm-card" hidden></div>`;
@@ -515,9 +572,11 @@ function resize() {
 function tap(sx, sy) {
   if (U.marking) return;
   let best = null, bd = 18;
-  for (const c of CT) { if (!cityVisible(c)) continue; const [x, y] = w2s(...P(c[1], c[2])); const d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; best = c; } }
+  for (const c of CT) { if (!cityVisible(c) || fogAt(c[1], c[2])) continue; const [x, y] = w2s(...P(c[1], c[2])); const d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; best = c; } }
   if (best) return showCity(best);
   const [wx, wy] = s2w(sx, sy), gx = Math.round(wx * S), gy = Math.round(wy * S);
+  const fg = fogAt(wx / KX + LON0, LAT1 - wy / KY);
+  if (fg) { U.sel = { fog: fg.id }; card(fg.n, _t("Bilinmez diyar"), _t("Haritacı burayı boş bırakmış. ") + fg.hint); return; }
   if (gx < 0 || gy < 0 || gx >= BW || gy >= BH) return;
   const id = IDG[gy * BW + gx];
   if (!id) { U.sel = null; el("hm-card").hidden = !LANDM[gy * BW + gx] ? true : false; if (LANDM[gy * BW + gx]) card(_t("Sahipsiz topraklar"), "", _t("Göçebe boyların ve bedevi kabilelerin dolaştığı yerler.")); return; }
@@ -560,27 +619,6 @@ function swords(c, x, y, s) {
   c.beginPath(); c.moveTo(x - s, y - s); c.lineTo(x + s, y + s); c.moveTo(x + s, y - s); c.lineTo(x - s, y + s); c.stroke();
   c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - s * .9, y + s * .3); c.lineTo(x - s * .3, y + s * .9); c.moveTo(x + s * .9, y + s * .3); c.lineTo(x + s * .3, y + s * .9); c.stroke();
 }
-function ship(c, x, y, s, col, dir, t) {
-  c.save(); c.translate(x, y + Math.sin(t * 2) * s * .08); c.scale(dir, 1);
-  c.fillStyle = "#5a3a22"; c.beginPath(); c.moveTo(-s, 0); c.quadraticCurveTo(0, s * .55, s * 1.1, -s * .15); c.lineTo(-s, -s * .1); c.closePath(); c.fill();
-  c.strokeStyle = "#3a2414"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -s * .1); c.lineTo(0, -s * 1.3); c.stroke();
-  c.fillStyle = "#f2ead2"; c.beginPath(); c.moveTo(0, -s * 1.25); c.quadraticCurveTo(s * .75, -s * .7, s * .05, -s * .2); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = col; c.beginPath(); c.moveTo(0, -s * 1.3); c.lineTo(s * .45 + Math.sin(t * 6) * s * .08, -s * 1.2); c.lineTo(0, -s * 1.1); c.fill();
-  c.strokeStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.moveTo(-s * 1.2, s * .2); c.lineTo(-s * 2.2, s * .25); c.stroke();
-  c.restore();
-}
-function camel(c, x, y, s, t) {
-  c.save(); c.translate(x, y); c.fillStyle = "#6b4a2a";
-  for (let k = 0; k < 3; k++) {
-    const ox = -k * s * 1.8, b = Math.sin(t * 5 + k) * s * .08;
-    c.beginPath(); c.ellipse(ox, -s * .5 + b, s * .55, s * .3, 0, 0, TAU); c.fill();
-    c.beginPath(); c.arc(ox - s * .1, -s * .78 + b, s * .22, 0, TAU); c.fill();
-    c.fillRect(ox + s * .4, -s * .9 + b, s * .12, s * .45); c.beginPath(); c.arc(ox + s * .55, -s * .95 + b, s * .14, 0, TAU); c.fill();
-    c.fillRect(ox - s * .4, -s * .3, s * .08, s * .45); c.fillRect(ox + s * .3, -s * .3, s * .08, s * .45);
-  }
-  c.restore();
-}
-function along(m, u) { const d = (u % 1) * m.L; let i = 1; while (i < m.acc.length - 1 && m.acc[i] < d) i++; const a = m.pts[i - 1], b = m.pts[i], k = (d - m.acc[i - 1]) / ((m.acc[i] - m.acc[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.sign(b[0] - a[0]) || 1]; }
 function compass(c, x, y, r, t) {
   c.save(); c.translate(x, y); c.rotate(Math.sin(t * .4) * .04);
   c.strokeStyle = "rgba(60,40,25,.8)"; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke(); c.beginPath(); c.arc(0, 0, r * .82, 0, TAU); c.stroke();
@@ -594,10 +632,16 @@ function compass(c, x, y, r, t) {
   c.fillText(_t("Şimal"), 0, -r * 1.4); c.restore();
 }
 
+// Duvardaki harita durağandır: yalnız kaydırınca, yakınlaşınca ya da kalemle bir şey işlenirken yeniden çizilir.
 function draw(now) {
   if (!U.open) return;
   U.raf = requestAnimationFrame(draw);
-  const t = Math.max(0, (now - U.t0) / 1000), c = U.ctx, z = U.cam.z, fz = fitZ();
+  const t = Math.max(0, (now - U.t0) / 1000), c = U.ctx;
+  const inkBusy = U.reveal && t - U.reveal.t < 2.2, fogBusy = U.fogFade && t - U.fogFade.t < 2.4;
+  const key = [U.cam.x, U.cam.y, U.cam.z, U.w, U.h, U.sel && (U.sel.city || U.sel.st || U.sel.fog), BASE, U.dirty].join("|");
+  if (!U.tgt && !inkBusy && !fogBusy && key === U.lastKey && U.lastBase === BASE) return;
+  U.lastKey = key; U.lastBase = BASE;
+  const z = U.cam.z, fz = fitZ();
   if (U.tgt) { const k = 0.12; U.cam.x += (U.tgt.x - U.cam.x) * k; U.cam.y += (U.tgt.y - U.cam.y) * k; U.cam.z += (U.tgt.z - U.cam.z) * k; clampCam(); if (Math.abs(U.tgt.z - U.cam.z) < .002 && Math.hypot(U.tgt.x - U.cam.x, U.tgt.y - U.cam.y) < .5) U.tgt = null; }
   c.setTransform(U.dpr, 0, 0, U.dpr, 0, 0);
   c.fillStyle = "#d9c79c"; c.fillRect(0, 0, U.w, U.h);
@@ -607,33 +651,28 @@ function draw(now) {
   c.drawImage(BASE, x0 * S, y0 * S, U.w / z * S, U.h / z * S, 0, 0, U.w, U.h);
   const ls = Math.min(1.5, Math.max(.75, z / fz / 1.6));   // yazı ölçeği
   // pusula (Bahr-i Muhît'te)
-  { const [x, y] = w2s(...P(-10.5, 49.5)); compass(c, x, y, 34 * Math.min(1.6, z / fz), t); }
+  { const [x, y] = w2s(...P(-10.5, 49.5)); compass(c, x, y, 34 * Math.min(1.6, z / fz), 0); }
   // sefer yolu
   c.save(); c.lineCap = "round"; c.lineJoin = "round";
   c.beginPath(); ROUTE.forEach(([x, y], i) => { const [sx, sy] = w2s(x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); });
   c.strokeStyle = "rgba(255,240,210,.7)"; c.lineWidth = 5; c.stroke();
-  c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.strokeStyle = "#9a2a1e"; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]);
-  // askerler yol boyunca (kale düştükten sonra ordu geri döner)
+  c.setLineDash([9, 7]); c.lineDashOffset = 0; c.strokeStyle = "#9a2a1e"; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]);
   const zigDone = marked("zig");
-  { const m = ROUTE_M, u0 = (t * 0.035) % 1, u = zigDone ? 1 - u0 : u0; for (let k = 0; k < 4; k++) { const [x, y] = along(m, (u + k * .02) % 1); const [sx, sy] = w2s(x, y); c.fillStyle = "#8f2a22"; c.beginPath(); c.arc(sx, sy - 3, 2.6, 0, TAU); c.fill(); c.fillStyle = "#f2ead2"; c.beginPath(); c.arc(sx, sy - 6.5, 2, Math.PI, 0); c.fill(); } }
   { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Sefer-i Hümâyûn"), mx, my); }
   c.restore();
-  // Zigetvar kuşatması: duman ve top ateşi (haritaya düşüşü işlenene dek)
+  // Zigetvar kuşatması: kalenin çevresinde otağlar (haritaya düşüşü işlenene dek)
   if (!zigDone) { const [x, y] = w2s(...P(17.79, 46.05)); const s = Math.min(1.6, z / fz) * .6;
-    for (let k = 0; k < 6; k++) { const ph = (t * .35 + k / 6) % 1; c.fillStyle = `rgba(90,80,70,${.45 * (1 - ph)})`; c.beginPath(); c.arc(x + Math.sin(k * 2.1 + t) * 6 * s + ph * 10 * s, y - 8 * s - ph * 34 * s, (4 + ph * 10) * s, 0, TAU); c.fill(); }
-    if ((t * 1.7) % 1 < .12) { c.fillStyle = "rgba(255,190,80,.9)"; c.beginPath(); c.arc(x + 12 * s, y + 4 * s, 4 * s, 0, TAU); c.fill(); }
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, tx = x + Math.cos(a) * 16 * s, ty = y + Math.sin(a) * 10 * s; c.fillStyle = k % 2 ? "#f2ead2" : "#c9473a"; c.beginPath(); c.moveTo(tx - 3.5 * s, ty + 2 * s); c.lineTo(tx, ty - 4 * s); c.lineTo(tx + 3.5 * s, ty + 2 * s); c.closePath(); c.fill(); c.strokeStyle = "#3a1a10"; c.lineWidth = .8; c.stroke(); }
   }
-  // gemiler, kervanlar
-  for (const m of MOVERS) { const [x, y, dir] = along(m, t * m.s * 40 / m.L * 10); const [sx, sy] = w2s(x, y); if (m.k === "ship") ship(c, sx, sy, 7 * Math.min(1.8, Math.max(.8, z / fz)), m.c, dir, t); else camel(c, sx, sy, 4.2 * Math.min(1.8, Math.max(.8, z / fz)), t); }
+  drawFog(c, t, z, fz);
   // deniz adları
   c.textAlign = "center"; c.textBaseline = "middle";
   for (const [n, lo, la, sz] of SEAS) { const [x, y] = w2s(...P(lo, la)); c.font = `italic 500 ${Math.round(sz * ls)}px "Cormorant Garamond",Georgia,serif`; c.fillStyle = "rgba(35,70,80,.78)"; spaced(c, n, x, y, 2 * ls); }
   // bölge adları
-  if (z > fz * 1.25) for (const [n, lo, la] of REGIONS) { const [x, y] = w2s(...P(lo, la)); c.font = `italic 600 ${Math.round(11 * ls)}px "Cormorant Garamond",Georgia,serif`; c.fillStyle = "rgba(70,45,25,.75)"; c.fillText(n, x, y); }
+  if (z > fz * 1.25) for (const [n, lo, la] of REGIONS) { if (fogAt(lo, la)) continue; const [x, y] = w2s(...P(lo, la)); c.font = `italic 600 ${Math.round(11 * ls)}px "Cormorant Garamond",Georgia,serif`; c.fillStyle = "rgba(70,45,25,.75)"; c.fillText(n, x, y); }
   // devlet adları
   for (const s of ST) {
-    const [lo, la, sz] = s.l; if (sz < 10 && z < fz * 1.6) continue;
+    const [lo, la, sz] = s.l; if (sz < 10 && z < fz * 1.6) continue; if (fogAt(lo, la)) continue;
     const [x, y] = w2s(...P(lo, la));
     c.save(); c.translate(x, y); if (s.a) c.rotate(s.a);
     c.font = `700 ${Math.round(sz * ls)}px "Cormorant Garamond",Georgia,serif`;
@@ -646,15 +685,15 @@ function draw(now) {
   }
   // şehirler
   for (const ct of CT) {
-    if (!cityVisible(ct)) continue;
+    if (!cityVisible(ct) || fogAt(ct[1], ct[2])) continue;
     const [x, y] = w2s(...P(ct[1], ct[2])), osm = ["osm", "kir", "eflak", "bogdan", "erdel", "ragusa"].includes(ct[3]) && ct[4] !== 3, cs = Math.min(1.5, Math.max(.8, z / fz / 1.4));
     const sel = U.sel && U.sel.city === ct[0];
-    if (sel) { c.strokeStyle = "#e3c06a"; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 13 + Math.sin(t * 4) * 2, 0, TAU); c.stroke(); }
+    if (sel) { c.strokeStyle = "#e3c06a"; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.stroke(); }
     if (ct[4] === 3) swords(c, x, y, 5 * cs);
     else if (ct[4] === 4) glyphTower(c, x, y, 7 * cs, "#c9b48a");
     else if (osm) glyphOsm(c, x, y, (ct[4] === 1 ? 5 : 3.8) * cs, ct[4] === 1);
     else glyphTower(c, x, y, (ct[4] === 1 ? 7 : 5.5) * cs, ct[4] === 2 ? "#a99a80" : "#e8dcc0");
-    if (ct[6]) { const ph = (t * .8) % 1; c.strokeStyle = `rgba(143,42,34,${1 - ph})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 6 + ph * 22, 0, TAU); c.stroke(); }
+    if (ct[6]) { c.strokeStyle = "rgba(143,42,34,.75)"; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 10, 0, TAU); c.stroke(); }
     const fs = Math.round((ct[4] === 1 ? 13 : ct[4] === 3 ? 10.5 : 11.5) * Math.min(1.35, Math.max(.85, z / fz / 1.5)));
     c.font = `${ct[4] === 3 ? "italic " : ""}${ct[4] === 1 || ct[6] ? 700 : 600} ${fs}px "Cormorant Garamond",Georgia,serif`;
     c.lineWidth = 3; c.strokeStyle = "rgba(240,228,196,.85)"; c.fillStyle = ct[6] ? "#8f2a22" : "#2a1a10";
@@ -668,7 +707,7 @@ function draw(now) {
   if (U.sel && U.sel.st) {
     const s = ST.find(q => q.id === U.sel.st); c.save(); c.beginPath();
     for (const poly of s.sp) poly.forEach(([lo, la], i) => { const [x, y] = w2s(...P(lo, la)); i ? c.lineTo(x, y) : c.moveTo(x, y); });
-    c.clip("evenodd"); c.fillStyle = `rgba(255,236,170,${.16 + Math.sin(t * 3) * .06})`; c.fillRect(0, 0, U.w, U.h); c.restore();
+    c.clip("evenodd"); c.fillStyle = "rgba(255,236,170,.18)"; c.fillRect(0, 0, U.w, U.h); c.restore();
   }
   // ölçek
   { const px = 4.95 * KY * z, x = 18, y = U.h - 22; if (U.w > 520 && px < U.w * .4) { c.strokeStyle = "#3a2a1a"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + px, y); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.moveTo(x + px, y - 4); c.lineTo(x + px, y + 4); c.stroke(); c.fillStyle = "#3a2a1a"; c.font = `italic 600 12px "Cormorant Garamond",Georgia,serif`; c.textAlign = "left"; c.fillText(_t("yaklaşık 100 fersah"), x, y - 9); } }
@@ -710,7 +749,7 @@ function cartouche() {
 // Kalemle işleme sırası: her haberde oraya uçulur, yazı belirir, alttaki kartta yapılan iş yazılır
 function markStep() {
   const id = U.queue.shift();
-  if (!id) { U.reveal = null; card(_t("Harita yeniden duvarda"), "", _t("Mürekkep kuruyor. Haritayı yeniden duvara asıyorsun.")); U.marking = false; return; }
+  if (!id) { U.reveal = null; U.dirty = (U.dirty || 0) + 1; card(_t("Harita yeniden duvarda"), "", _t("Mürekkep kuruyor. Haritayı yeniden duvara asıyorsun.")); U.marking = false; setTimeout(() => { if (U.open && !U.marking) fogNews(diyarSeen()); }, 1400); return; }
   const n = NEWS[id], m = MS();
   m.pend = m.pend.filter(q => q !== id); if (!m.done.includes(id)) m.done.push(id);
   applyMarks(); cartouche();
@@ -721,7 +760,6 @@ function markStep() {
   k.innerHTML = `<b>${esc(n.title)}</b><small>${esc(_t("Kalemi mürekkebe batırıyorsun"))}</small><p>${esc(n.do)}</p><p class="hm-sigh">${esc(n.sigh())}</p>
     <button type="button" class="b hm-next" data-hm="next">${esc(U.queue.length ? _t("Sonraki haber") : _t("Bitir"))}</button>`;
 }
-const ROUTE_M = (() => { let L = 0; const acc = [0]; for (let i = 1; i < ROUTE.length; i++) { L += Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]); acc.push(L); } return { pts: ROUTE, acc, L }; })();
 
 // ============================================================ dışa açık
 export function openHarita(o = {}) {
@@ -737,8 +775,22 @@ export function openHarita(o = {}) {
   const [kx, ky] = P(27.5, 41.5); U.cam.x = kx; U.cam.y = ky; const z0 = Math.max(fitZ(), Math.min(U.w / (30 * KX), U.h / (20 * KY)));
   U.cam.z = z0 * .8; clampCam();
   flyTo(29.0, 41.0, z0);
+  U.lastKey = null; U.fogFade = null;
   cancelAnimationFrame(U.raf); U.raf = requestAnimationFrame(draw);
   if (U.marking) setTimeout(() => { if (U.open && U.marking) markStep(); }, 500);
+  else fogNews(diyarSeen());
+}
+// Haritanın boş yerleri: ilk açılışta açıklama, yeni öğrenilen diyarlar solarak açılır
+function fogNews(first) {
+  const ids = diyarTakePend();
+  if (ids.length) {
+    const L = FOGL.find(q => q.f.id === ids[0]);
+    U.fogFade = { ids, t: (performance.now() - U.t0) / 1000 + 1.0 };
+    flyTo(L.f.l[0], L.f.l[1], fitZ() * 1.8);
+    card(_t("Haritaya yeni diyar işledin"), ids.map(id => FOGL.find(q => q.f.id === id).f.n).join(" · "), _t("Öğrendiklerini kalemle haritanın boş yerine yazıyorsun. Sis kalkıyor; artık orada kimin yaşadığını biliyorsun."));
+  } else if (first) {
+    card(_t("Haritanın boş yerleri"), _t("Bilinmez diyarlar"), _t("Haritacı bazı yerleri boş bırakmış: kenarlarda sisli, soru işaretli diyarlar. Bir diyara dokununca orayı kimin bildiği yazar. Sarayda doğru kişiye sorar ya da doğru kitabı okursan, orayı haritaya kendi elinle işlersin. Görevlerine eklendi."));
+  }
 }
 export function closeHarita() {
   if (!U.open) return;
@@ -747,4 +799,4 @@ export function closeHarita() {
   const f = U.onClose; U.onClose = null; if (f) f();
 }
 export const haritaOpen = () => U.open;
-export const HARITA_TEST = { U, ST, CT, P, s2w, w2s, NEWS, MS };
+export const HARITA_TEST = { U, ST, CT, P, s2w, w2s, NEWS, MS, FOGL };
