@@ -103,10 +103,10 @@ function nameStep(next, back) {
 
 const CRAWL = [
   ["big", _t("1566 güzü.")],
-  ["", _t("Osmanlı Devleti, üç kıtaya yayılmış gücünün doruğunda.")],
-  ["", _t("Ama zirve, inişin başladığı yerdir.")],
-  ["", _t("Hazine her yıl biraz daha boşalıyor. Yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
-  ["", _t("Kanunî Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
+  ["", _t("Devletler de insanlar gibidir: doğar, büyür, yükselir; sonra yaşlanır ve ölür.")],
+  ["", _t("Osmanlı Devleti bugün, üç kıtaya yayılmış, gücünün doruğunda. Ama zirve, inişin başladığı yerdir.")],
+  ["", _t("Yaşlılığın ilk izleri görünüyor: hazine her yıl biraz daha boşalıyor, yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
+  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanunî Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
   ["gap", ""],
   ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
   ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],

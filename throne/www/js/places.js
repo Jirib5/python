@@ -28,6 +28,7 @@ import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
 import { useTalk } from "./talks.js";
 import { clues, CLUE_TEXT } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
+import { mapPending, mapNewsTitle } from "./harita.js";
 import { openShelf } from "./shelf.js";
 
 const ch = () => S.w.chapter;
@@ -124,6 +125,7 @@ SCENES.oda = () => {
       return [
         { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
         ch() === 2 && !c().tahmin_dogru && clues() >= 3 ? { text: _t("İpuçlarını birleştir (20 dk)"), fn: deduce, main: !flag("tahmin_dene"), disabled: flag("tahmin_dene"), reason: flag("tahmin_dene") ? _t("Bugün yeterince düşündün. Yarın kafan dinçken yeniden dene.") : _t("Bildiklerini alt alta yaz ve düşün.") } : null,
+        mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
         idleChoice("pencere", _t("Pencereden kaleyi seyret (10 dk)"), windowLook),
         { text: _t("Sedire uzan (10 dk)"), fn: () => restNow(), disabled: !!r, reason: r },
@@ -145,7 +147,22 @@ SCENES.oda = () => {
     if (!hooks.openWorld) return;
     sc.busy = true;
     hooks.sound("page");
-    hooks.openWorld(() => { sc.busy = false; addCounter("harita_bak"); sc.after(_t("Haritayı yeniden duvara asıyorsun. Kütahya'dan Zigetvar'a, Bağdat'tan Kefe'ye: hepsi bir gün senin derdin olabilir.")); });
+    const pend = mapPending();
+    hooks.openWorld(() => { sc.busy = false; addCounter("harita_bak"); sc.after(pend.length
+      ? _t("Haritayı yeniden duvara asıyorsun. Ama harita eskidi: ") + pend.map(mapNewsTitle).join(", ") + _t(" haberi daha üstünde yok. Kalemi alıp işlemelisin.")
+      : _t("Haritayı yeniden duvara asıyorsun. Kütahya'dan Zigetvar'a, Bağdat'tan Kefe'ye: hepsi bir gün senin derdin olabilir.")); });
+  }
+  // Duyulan haberleri haritaya kendi elinle işle
+  async function fixMap() {
+    const ids = mapPending(); if (!ids.length || !hooks.openWorld) return;
+    const r = await sc.run({ title: _t("Haritayı düzeltiyorsun"), minutes: 15, kind: "zihinsel", mental: 2, physical: 0, traits: { siyasi: .15, gozlem: .1, sabir: .05 } });
+    sc.busy = true;
+    hooks.sound("page");
+    hooks.openWorld(() => {
+      sc.busy = false; addCounter("harita_isle");
+      journal(_t("Duvardaki haritaya işledin: ") + ids.map(mapNewsTitle).join(", ") + ".", "olay", ["harita"]);
+      sc.after(_t("Kalemi bırakıp haritayı yeniden duvara asıyorsun. Mürekkep daha kurumadı; ama harita artık bugünün dünyasını gösteriyor."), r);
+    }, { mark: ids });
   }
   async function restNow() { await rest(10); sc.after(_t("Sedire uzanıp gözlerini kapadın. Biraz toparlandın.")); }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)

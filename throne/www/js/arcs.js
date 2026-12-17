@@ -7,6 +7,7 @@ import { S, hooks, dayIndex, isBetween, journal, counter, addCounter } from "./s
 import { changeRel, growTrait, placeNow } from "./sim.js";
 import { sceneExtras, brave, withGains } from "./scenes.js";
 import { learn, knows } from "./facts.js";
+import { mapLearn } from "./harita.js";
 import { pay, akce } from "./shop.js";
 import { addItibar } from "./horse.js";
 
@@ -112,6 +113,7 @@ async function ferhadSag(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'nın yanına koşuyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 1, traits: { sosyal: .2 } });
   set("ferhad", 3, { yol: "kurtuldu", mektup: "kurtuldu" });
   set("husrev", 3);
+  mapLearn("zig");
   changeRel("ferhad", "sevgi", 10); changeRel("ferhad", "sadakat", 25); changeRel("ferhad", "guven", 8);
   addItibar(2);
   journal(_t("Zigetvar düştü; ama son hücumdan bir gün önce babanın tezkeresi yetişti. Deli Hüsrev kaleden çekildi, Kütahya'ya geliyor. Tarihte orada şehit düşmüştü."), "olay", ["ferhad", "sir"]);
@@ -148,6 +150,7 @@ async function ferhad2(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'nın yanına gidiyorsun"), minutes: 10, kind: "sosyal", mental: 2, physical: 0, traits: { gozlem: .2 } });
   const gec = arc("husrev").st === 1;   // ricayı kabul ettin ama babana arz edemedin
   if (gec) set("husrev", 9);
+  mapLearn("zig");
   sc.setText(withGains((gec ? _t("Babana zamanında arz edemedin.\n\n") : "") + _t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
   sc.setChoices([
     { text: _t("Yanına otur, sessizce dinle (30 dk)"), fn: async () => {

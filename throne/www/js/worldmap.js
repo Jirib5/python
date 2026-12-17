@@ -20,7 +20,7 @@ function buildBase() {
   const c = base.getContext("2d");
   // deniz
   const sg = c.createLinearGradient(0, 0, WW, WH);
-  sg.addColorStop(0, "#8fb2ab"); sg.addColorStop(1, "#6f9896");
+  sg.addColorStop(0, "#a9bcae"); sg.addColorStop(1, "#8fa597");
   c.fillStyle = sg; c.fillRect(0, 0, WW, WH);
   // portolan pusula hatları
   const roses = [P(-10, 46), P(4, 35), P(20, 34), P(31, 43.5), P(-10, 31), P(52, 41), P(60, 18), P(6, 58)];
@@ -34,7 +34,7 @@ function buildBase() {
   const landPath = () => { c.beginPath(); tracePoly(c, LAND[0]); for (const h of HOLES) tracePoly(c, h); };
   const isl = () => { c.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i]); };
   c.lineJoin = "round";
-  for (const [w, col] of [[16, "rgba(190,214,200,.35)"], [8, "rgba(205,225,208,.55)"]]) {
+  for (const [w, col] of [[18, "rgba(70,95,90,.10)"], [11, "rgba(214,222,204,.45)"], [5, "rgba(70,95,90,.16)"]]) {
     c.strokeStyle = col; c.lineWidth = w; landPath(); c.stroke(); isl(); c.stroke();
   }
   // kara
@@ -77,7 +77,7 @@ function buildGrid() {
   c.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i], 1 / TS); c.fill();
   const d = c.getImageData(0, 0, gw, gh).data;
   provGrid = new Int16Array(gw * gh).fill(-1); edgeA = new Uint8Array(gw * gh);
-  const R = 92, B = 24, bw = Math.ceil(gw / B), bh = Math.ceil(gh / B), cand = [];
+  const R = 230, FADE = 26, B = 24, bw = Math.ceil(gw / B), bh = Math.ceil(gh / B), cand = [];
   const pts = PIDS.map(pxy);
   for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
     const cx = (i + 0.5) * B * TS, cy = (j + 0.5) * B * TS, lim = R + B * TS;
@@ -88,7 +88,8 @@ function buildGrid() {
     const wx = x * TS, wy = y * TS, L = cand[Math.floor(y / B) * bw + Math.floor(x / B)];
     let best = -1, bd = R * R;
     for (const k of L) { const dx = pts[k][0] - wx, dy = (pts[k][1] - wy) * 1.15, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = k; } }
-    provGrid[y * gw + x] = best; edgeA[y * gw + x] = Math.round(Math.max(0, Math.min(1, (R - Math.sqrt(bd)) / 28)) * 255);
+    const wob = Math.sin(wx * 0.047 + wy * 0.013) * 16 + Math.sin(wx * 0.011 - wy * 0.052) * 12 + Math.sin((wx + wy) * 0.15) * 4;
+    provGrid[y * gw + x] = best; edgeA[y * gw + x] = Math.round(Math.max(0, Math.min(1, (R - Math.sqrt(bd) + wob - 10) / FADE)) * 255);
   }
 }
 export function provAt(wx, wy) {
@@ -102,7 +103,7 @@ function buildTerr(G, hi) {
   if (!provGrid) buildGrid();
   const img = new ImageData(gw, gh), D = img.data;
   const oi = PIDS.map(p => G.owner[p]);
-  const colOf = {}; for (const c of CID) colOf[c] = hx(COUNTRIES[c].col);
+  const colOf = {}; for (const c of CID) { const v = hx(COUNTRIES[c].col), g = (v[0] + v[1] + v[2]) / 3; colOf[c] = mix(v, [g, g * .96, g * .86], 0.28); }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
     const i = y * gw + x, k = provGrid[i];
     if (k < 0) continue;
@@ -115,10 +116,12 @@ function buildTerr(G, hi) {
     const border = (or && or !== o) || (od && od !== o) || (ol && ol !== o) || (ou && ou !== o);
     const pb = (kr >= 0 && kr !== k && or === o) || (kd >= 0 && kd !== k && od === o);
     const dim = hi && o !== hi ? 0.25 : 0;
-    if (border) c = mix(col, [40, 22, 14], 0.55);
-    else if (pb) c = mix(mix(col, PARCH, 0.45), [60, 40, 20], 0.18);
-    else c = mix(col, PARCH, 0.42 + dim);
+    const mine = G.player && o === G.player;
+    if (border) c = mine ? [112, 28, 22] : mix(col, [46, 28, 16], 0.62);
+    else if (pb) c = mix(mix(col, PARCH, 0.5), [60, 40, 20], 0.14);
+    else c = mix(col, PARCH, (mine ? 0.4 : 0.5) + dim);
     if (hi && o === hi && !border) c = mix(col, [255, 240, 200], 0.18);
+    if (!border && edgeA[i] < 255) c = mix(c, mix(col, [46, 28, 16], 0.5), 0.5 * (1 - edgeA[i] / 255));   // boyanın kenarı koyulaşır
     D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; D[i * 4 + 3] = border ? Math.max(edgeA[i], 140) : edgeA[i]; void a;
   }
   const small = document.createElement("canvas"); small.width = gw; small.height = gh; small.getContext("2d").putImageData(img, 0, 0);
@@ -128,7 +131,7 @@ function buildTerr(G, hi) {
   c.save();
   c.beginPath(); tracePoly(c, LAND[0]); for (const h of HOLES) tracePoly(c, h); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i]);
   c.clip("evenodd");
-  c.globalAlpha = 0.78; c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, WW, WH);
+  c.globalAlpha = 0.82; c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, WW, WH);
   c.restore();
   decorate(c);
   // kıyı çizgisi
@@ -276,7 +279,7 @@ export function drawWorld(ctx, w, h, G, st) {
   refreshTerr(G, st.pickHi || null);
   clampCam(w, h);
   const z = cam.z, t = st.t;
-  ctx.fillStyle = "#6f9896"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#8fa597"; ctx.fillRect(0, 0, w, h);
   ctx.save();
   ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-cam.x, -cam.y);
   ctx.imageSmoothingEnabled = true;
@@ -291,6 +294,9 @@ export function drawWorld(ctx, w, h, G, st) {
   }
   ctx.globalAlpha = 1;
   const S = 1 / Math.max(0.45, Math.min(z, 1.6));   // ekran boyutunu sabit tut
+  // yazı çakışması: konan yazıların kutuları (dünya koordinatı)
+  const boxes = [];
+  const free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
   // ülke adları
   if (!st.noLabels) for (const L of labels(G)) {
     const k = COUNTRIES[L.c];
@@ -298,12 +304,14 @@ export function drawWorld(ctx, w, h, G, st) {
     const fs = L.s * (z < 0.6 ? 1.15 : 1);
     ctx.font = "600 " + fs + _t("px Georgia, serif");
     ctx.fillStyle = "rgba(255,248,230,.55)"; ctx.strokeStyle = "rgba(255,248,230,.55)"; ctx.lineWidth = 4;
-    const txt = k.short.toLocaleUpperCase(LOC).split("").join(" ");
-    ctx.strokeText(txt, L.x, L.y); ctx.fillStyle = dark(k.col, 0.45); ctx.fillText(txt, L.x, L.y);
+    const txt = k.short.toLocaleUpperCase(LOC).split("").join(" "), tw = ctx.measureText(txt).width;
+    if (!free(L.x - tw / 2, L.y - fs * .8, L.x + tw / 2, L.y + fs * .2)) { ctx.restore(); continue; }
+    boxes.push([L.x - tw / 2, L.y - fs * .8, L.x + tw / 2, L.y + fs * .2]);
+    ctx.strokeText(txt, L.x, L.y); ctx.fillStyle = dark(k.col, 0.4); ctx.fillText(txt, L.x, L.y);
     ctx.restore();
   }
   // şehirler
-  const showNames = z > 0.95;
+  const showNames = z > 0.95, names = [];
   for (const p of PIDS) {
     const pr = PROV[p], o = G.owner[p], col = COUNTRIES[o] ? COUNTRIES[o].col : "#888";
     const isCap = COUNTRIES[o] && COUNTRIES[o].cap === p;
@@ -312,11 +320,8 @@ export function drawWorld(ctx, w, h, G, st) {
     // padişahın imar ettiği yapılar: küçük simgeler
     const bl = G.court && G.court.bld[p] && o === G.player ? Object.keys(G.court.bld[p]) : null;
     if (bl && z > 0.7) bl.slice(0, 5).forEach((id, i) => bldIcon(ctx, pr.x - (bl.length - 1) * 5.5 * S + i * 11 * S, pr.y - 15 * S, 4.6 * S, id));
-    if (showNames || isCap || (st.sel && st.sel.p === p)) {
-      ctx.font = (isCap ? "700 " : "") + (isCap ? 12 : 10.5) * S + _t("px Georgia, serif"); ctx.textAlign = "center";
-      ctx.lineWidth = 3 * S; ctx.strokeStyle = "rgba(250,240,215,.85)"; ctx.strokeText(pr.name, pr.x, pr.y + 15 * S);
-      ctx.fillStyle = "#2a1a10"; ctx.fillText(pr.name, pr.x, pr.y + 15 * S);
-    }
+    const selP = st.sel && st.sel.p === p;
+    if (showNames || isCap || selP) names.push([selP ? 3 : isCap ? 2 : 0, pr.inc || 0, p, isCap]);
     // kuşatma
     const sg = G.siege[p];
     if (sg) {
@@ -327,6 +332,18 @@ export function drawWorld(ctx, w, h, G, st) {
       ctx.fillStyle = "rgba(20,10,5,.7)"; ctx.fillRect(pr.x - 12 * S, pr.y + 20 * S, 24 * S, 4 * S);
       ctx.fillStyle = sc; ctx.fillRect(pr.x - 12 * S, pr.y + 20 * S, 24 * S * Math.min(1, sg.prog), 4 * S);
     }
+  }
+  // şehir adları: önce seçili ve başkentler, sonra zenginler; yer yoksa küçük şehrin adı yazılmaz
+  names.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  ctx.textAlign = "center";
+  for (const [pri, , p, isCap] of names) {
+    const pr = PROV[p], fs = (isCap ? 12 : 10.5) * S;
+    ctx.font = (isCap ? "700 " : "600 ") + fs + _t("px Georgia, serif");
+    const tw = ctx.measureText(pr.name).width, y = pr.y + 15 * S, bx = [pr.x - tw / 2 - 2 * S, y - fs, pr.x + tw / 2 + 2 * S, y + fs * .3];
+    if (pri < 3 && !free(...bx)) continue;
+    boxes.push(bx);
+    ctx.lineWidth = 3 * S; ctx.strokeStyle = "rgba(240,228,196,.88)"; ctx.strokeText(pr.name, pr.x, y);
+    ctx.fillStyle = "#2a1a10"; ctx.fillText(pr.name, pr.x, y);
   }
   // seçili ordunun yolu / önizleme
   const pathLine = (pts, col) => {
@@ -401,6 +418,11 @@ export function drawWorld(ctx, w, h, G, st) {
   if (st.hover) { const pr = PROV[st.hover]; if (pr) { ctx.strokeStyle = "rgba(255,240,200,.9)"; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.arc(pr.x, pr.y, 14 * S, 0, TAU); ctx.stroke(); } }
   if (st.sel && st.sel.p && PROV[st.sel.p]) { const pr = PROV[st.sel.p]; ctx.strokeStyle = "#f4d58a"; ctx.lineWidth = 2.5 * S; ctx.setLineDash([5 * S, 4 * S]); ctx.lineDashOffset = t * 10; ctx.beginPath(); ctx.arc(pr.x, pr.y, 18 * S, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
   ctx.restore();
+  // kenar: arayüzün bordo çerçevesine yumuşakça kararır
+  const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.hypot(w, h) * 0.62);
+  vg.addColorStop(0, "rgba(42,16,18,0)"); vg.addColorStop(1, "rgba(42,16,18,.5)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(201,163,90,.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(4.5, 4.5, w - 9, h - 9);
 }
 const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function landAtSafe(x, y) { const i = Math.floor(x / 4), j = Math.floor(y / 4); return GEO.mask[j * GEO.mw + i] === 1; }

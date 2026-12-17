@@ -4,6 +4,7 @@ import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { BOOKS } from "./config.js";
 import { earn } from "./shop.js";
+import { mapLearn } from "./harita.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -93,6 +94,7 @@ minuteListeners.push(m => {
   // Beşinci gün: haber resmen gelir (oyunun kurgusunda tarih sabitlenmiştir)
   if (S.w.chapter === 2 && dayIndex() >= 5 && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
     k.taht = 1; k.taht_gun = dayIndex();
+    mapLearn("zig"); mapLearn("kanuni");
     S.w.chapter = 3;
     changeRel("anne", "guven", 3);
     journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
