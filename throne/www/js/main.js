@@ -52,6 +52,7 @@ function openLetter(i) {
 }
 hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
+hooks.openWorld = done => { R.hold = true; openRealm({ mode: "view", onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
 hooks.sound = sound;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 // Hikâyenin büyük anları: tam ekran bir anlatı kutusu.

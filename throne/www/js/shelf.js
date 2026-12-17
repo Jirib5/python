@@ -2,7 +2,7 @@
 // "Oku" denince sayfalar çevrilir; okuma bitince o günün sayfasından öğrendiğin şey sayfada yazar.
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
-import { BOOK_INFO, learnedTips } from "./books.js";
+import { bookEmblem, BOOK_INFO, learnedTips } from "./books.js";
 import { BOOK_LEVEL } from "./config.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -94,8 +94,9 @@ async function pull(st, spine) {
   const bk = document.createElement("div");
   bk.className = "shf-book"; bk.style.cssText = `--c:${c};width:${W * 2}px;height:${H}px;left:${(vw - W * 2) / 2}px;top:${(vh - H) / 2}px`;
   bk.innerHTML = `<div class="shf-pg l"></div><div class="shf-pg r">${rightHtml(b)}</div>`
-    + `<div class="shf-cv"><div class="shf-cf"><div class="shf-frame"><b>${esc(b.name)}</b><span>${esc((BOOK_INFO[b.id] || {}).author || "")}</span></div></div><div class="shf-cb">${pageHtml(b)}</div></div>`;
+    + `<div class="shf-cv"><div class="shf-cf"><div class="shf-frame"><canvas class="shf-em" width="120" height="120" aria-hidden="true"></canvas><b>${esc(b.name)}</b><span>${esc((BOOK_INFO[b.id] || {}).author || "")}</span></div></div><div class="shf-cb">${pageHtml(b)}</div></div>`;
   st.ov.appendChild(bk); st.bk = bk;
+  { const em = $(".shf-em", bk), x = em && em.getContext("2d"); if (x) bookEmblem(x, 60, 60, 44, b.id); }
   st.ov.classList.add("reading");
   const cv = $(".shf-cv", bk), r = spine.getBoundingClientRect(), f = cv.getBoundingClientRect();
   spine.classList.add("gone");

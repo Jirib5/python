@@ -1565,3 +1565,4 @@ body { font-variant-numeric: lining-nums; }
 @media (prefers-reduced-motion: reduce) { .shf-leafs i { animation-duration: 4s; } }
 .tr-next { margin: 6px 0 2px; font-size: .78rem; color: var(--muted, #b9a88a); letter-spacing: .01em; }
 .tr-next b { color: var(--gold-hi, #e8c27a); font-weight: 600; }
+.shf-em { width: clamp(46px, 9vw, 70px); height: clamp(46px, 9vw, 70px); }

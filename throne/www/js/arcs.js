@@ -4,7 +4,7 @@
 // iki günde her şeyi görmek mümkün değil. Seçimler Cihan'daki saltanat kavgasına kadar uzanır.
 import { _t } from "./i18n.js";
 import { S, hooks, dayIndex, isBetween, journal, counter, addCounter } from "./state.js";
-import { changeRel, growTrait } from "./sim.js";
+import { changeRel, growTrait, placeNow } from "./sim.js";
 import { sceneExtras, brave, withGains } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { pay, akce } from "./shop.js";
@@ -23,9 +23,17 @@ const lack = (n, what) => akce() < n ? n + _t(" akçen yok.") : what || "";
 // ============================================================ Ferhad Ağa: Zigetvar'daki dost
 sceneExtras.push((sc, place, here) => {
   if (place !== "talim" || !here("ferhad", "talim")) return null;
-  const a = arc("ferhad");
+  const a = arc("ferhad"), h = arc("husrev");
   if (a.st === 0 && dayIndex() >= 1) return { text: _t("Ferhad Ağa'ya dalgınlığının sebebini sor (15 dk)"), fn: () => ferhad1(sc) };
-  if (a.st === 1 && dayIndex() >= 3 && gap("ferhad", 2)) return { text: _t("Ferhad Ağa meydanın kenarında tek başına oturuyor"), fn: () => ferhad2(sc), main: true };
+  // Ricası: haber gelmeden önce, Ferhad'ın ilk sözünden bir gün sonra
+  if (a.st === 1 && h.st === 0 && gap("ferhad", 1) && h.later !== dayIndex()) return { text: _t("Ferhad Ağa'nın sizden bir ricası var (10 dk)"), fn: () => husrevRica(sc), main: true };
+  // Haber: babana arz etmeyi kabul ettiysen bir gün daha beklenir
+  const news = dayIndex() >= (h.st === 1 ? 4 : 3) && gap("ferhad", 2);
+  if (a.st === 1 && news) return h.st === 2
+    ? { text: _t("Ferhad Ağa elinde bir kâğıtla koşarak geliyor"), fn: () => ferhadSag(sc), main: true }
+    : { text: _t("Ferhad Ağa meydanın kenarında tek başına oturuyor"), fn: () => ferhad2(sc), main: true };
+  if (h.st === 3 && gap("husrev", 1)) return { text: _t("Talim meydanına tozlu bir atlı girdi"), fn: () => husrevGeldi(sc), main: true };
+  if (h.st === 4 && !c()["husrev_talim_" + dayIndex()]) return { text: _t("Deli Hüsrev'le kılıç talimi (30 dk)"), fn: () => husrevTalim(sc) };
   if (a.st === 2 && gap("ferhad")) return { text: _t("Ferhad Ağa seninle konuşmak istiyor (10 dk)"), fn: () => ferhad3(sc), main: true };
   if (a.st === 3 && ch() >= 3 && gap("ferhad")) return { text: _t("Ferhad Ağa'nın sözü (15 dk)"), fn: () => ferhad4(sc), main: true };
   return null;
@@ -42,9 +50,105 @@ async function ferhad1(sc) {
   ]);
 }
 
+// ============================================================ Deli Hüsrev'i Zigetvar'dan getirtmek
+// Tarihte Zigetvar'ın son hücumunda şehit düşer. Oyunda şehzade babasına arz ederse kurtulabilir.
+async function husrevRica(sc) {
+  const r = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2 } });
+  sc.setText(withGains(_t("Ferhad Ağa elini göğsüne koyup eğiliyor. Sesi titrek:\n\n\"Şehzadem, haddimi aşarsam affola. Zigetvar'dan gelen haberler kötü; kale her gün biraz daha yanıyor. Hüsrev oradan sağ çıkmaz, bilirim onu.\"\n\n\"Pederiniz sancakbeyi hazretleri bir tezkere yazsa, 'Kütahya sarayına bir talim ağası lazımdır' dese, Hüsrev'i kaleden çekerler. Bu ricamı pederinize arz etmek lütfunda bulunur musunuz?\""), r));
+  sc.setChoices([
+    { text: _t("\"Başüstüne, Ağa. Ricanı pederime ben arz ederim.\""), main: true, fn: () => {
+      set("husrev", 1);
+      changeRel("ferhad", "sevgi", 4); changeRel("ferhad", "guven", 4);
+      journal(_t("Ferhad Ağa'nın ricası: babandan, Deli Hüsrev'i Zigetvar'dan Kütahya sarayına getirtmesini isteyeceksin. Selamlıkta babana arz et; Zigetvar'dan haber gelmeden."), "olay", ["ferhad", "gorev"]);
+      hooks.toast(_t("Yeni görev: Babana Ferhad Ağa'nın ricasını arz et (Selamlık)"));
+      sc.after(_t("Ferhad Ağa'nın gözleri doluyor. \"Allah razı olsun, şehzadem. Ömrüm oldukça bu iyiliği unutmam.\" Sonra kendini toparlıyor: \"Yalnız acele edin. Kale fazla dayanmaz.\""));
+    } },
+    { text: _t("\"Sefer işine karışmak bana düşmez, Ağa. Kusura bakma.\""), fn: () => {
+      set("husrev", -1);
+      changeRel("ferhad", "sevgi", -3); changeRel("ferhad", "saygi", 1);
+      journal(_t("Ferhad Ağa, dostu Hüsrev için babana arz etmeni rica etti. Sefer işine karışmadın."), "olay", ["ferhad"]);
+      sc.after(_t("Ferhad Ağa başını eğiyor. \"Haklısınız, şehzadem. Haddimi bildim.\" Yayını alıp meydanın öbür ucuna yürüyor. Sırtı her zamankinden kambur."));
+    } },
+    { text: _t("\"Biraz düşüneyim, Ağa.\""), small: true, fn: () => {
+      arc("husrev").later = dayIndex();
+      sc.after(_t("\"Elbette, şehzadem.\" Ferhad Ağa bekliyor; ama gözü yine batıdaki yolda."));
+    } },
+  ]);
+}
+
+// Selamlıkta: babana arz et. Üç yol, her birinin şansı bir yeteneğe bağlı; olmazsa ertesi gün yeniden denenir.
+sceneExtras.push((sc, place, here) => {
+  if (place !== "baba" || arc("husrev").st !== 1) return null;
+  if (placeNow("baba") !== "baba") return null;   // divanda olsa da huzura çıkılır
+  const tried = c()["husrev_arz_" + dayIndex()];
+  return { text: _t("Babana Ferhad Ağa'nın ricasını arz et (15 dk)"), fn: () => babaArz(sc), main: !tried, disabled: !!tried, reason: tried ? _t("Baban bugün bu konuyu kapattı. Yarın yeniden dene.") : _t("Zigetvar'dan haber gelmeden.") };
+});
+const odds = p => p >= .6 ? _t("şansı yüksek") : p >= .4 ? _t("şansı orta") : _t("şansı düşük");
+async function babaArz(sc) {
+  const r = await sc.run({ title: _t("Babanın huzurundasın"), minutes: 15, kind: "sosyal", mental: 3, physical: 0, traits: { ikna: .3, siyasi: .2 } });
+  c()["husrev_arz_" + dayIndex()] = 1;
+  const pI = Math.min(.85, .3 + (T("ikna") - 6) * .05), pS = Math.min(.85, .3 + (T("siyasi") - 6) * .05), pG = Math.min(.85, .15 + rel("baba", "sevgi") * .007);
+  sc.setText(withGains(_t("Babanın elini öpüp divanın ucuna diz çöküyorsun. Kâtipler susuyor.\n\n\"Söyle oğlum. Yüzünden bir derdin olduğu belli.\"\n\nFerhad Ağa'nın ricasını nasıl arz edeceksin?"), r));
+  const done = ok => {
+    if (ok) {
+      set("husrev", 2);
+      changeRel("baba", "saygi", 3);
+      journal(_t("Babana Ferhad Ağa'nın ricasını arz ettin. Baban Zigetvar'a tezkere yazdırdı: Deli Hüsrev Kütahya sarayına çağrılıyor."), "olay", ["baba", "ferhad", "gorev"]);
+      hooks.toast(_t("Babanın tezkeresi Zigetvar yoluna çıktı."));
+      sc.after(_t("Baban bir süre susuyor, sonra kâtibe dönüyor: \"Yaz. Serdar paşaya: Kütahya sarayına talim için Deli Hüsrev nam yiğit lazımdır; kaleden çekilip bu yana gönderile.\"\n\nTezkereyi mühürlüyor. \"Ulak bu gece yola çıkar. Yetişir mi bilmem, oğlum. Gerisi Allah'ın takdiri.\""));
+    } else {
+      changeRel("baba", "saygi", -1);
+      sc.after(_t("Baban kaşlarını çatıyor. \"Sefer padişahın işidir, oğlum. Kaleden bir yiğit çekmek, ötekilerin yüreğini zayıflatır.\" Eliyle seni savıyor. \"Bunu bir daha düşünürüz.\"\n\nOlmadı. Yarın başka bir yoldan yeniden deneyebilirsin."));
+    }
+  };
+  sc.setChoices([
+    { text: _t("Hüsrev'in yiğitliğini ve Ferhad'ın sadakatini anlat (ikna, ") + odds(pI) + ")", fn: () => done(Math.random() < pI) },
+    { text: _t("\"Sarayın talimine usta bir gazi lazım, baba\" (siyaset, ") + odds(pS) + ")", fn: () => done(Math.random() < pS) },
+    { text: _t("\"Sizden bir lütuf diliyorum, baba\" (babanın sevgisi, ") + odds(pG) + ")", fn: () => done(Math.random() < pG) },
+  ]);
+}
+
+async function ferhadSag(sc) {
+  const r = await sc.run({ title: _t("Ferhad Ağa'nın yanına koşuyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 1, traits: { sosyal: .2 } });
+  set("ferhad", 3, { yol: "kurtuldu", mektup: "kurtuldu" });
+  set("husrev", 3);
+  changeRel("ferhad", "sevgi", 10); changeRel("ferhad", "sadakat", 25); changeRel("ferhad", "guven", 8);
+  addItibar(2);
+  journal(_t("Zigetvar düştü; ama son hücumdan bir gün önce babanın tezkeresi yetişti. Deli Hüsrev kaleden çekildi, Kütahya'ya geliyor. Tarihte orada şehit düşmüştü."), "olay", ["ferhad", "sir"]);
+  sc.after(_t("Ferhad Ağa nefes nefese: \"Zigetvar düştü, şehzadem! Ama Hüsrev… son hücumdan bir gün önce pederinizin tezkeresi yetişmiş. Serdar onu kaleden çekip Kütahya yoluna çıkarmış!\"\n\nKâğıdı sana uzatıyor, elleri titriyor. \"Yaşıyor, şehzadem. Sizin sayenizde yaşıyor.\"\n\nSipahiler tekbir getiriyor; meydanda bir sevinç dalgası."), r);
+}
+
+async function husrevGeldi(sc) {
+  const r = await sc.run({ title: _t("Atlıyı karşılıyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .3, cesaret: .2 } });
+  sc.setText(withGains(_t("Tozlu, kolu sargılı, iri yarı bir sipahi atından iniyor. Ferhad Ağa koşup ona sarılıyor; iki koca adam çocuk gibi ağlıyor.\n\nSonra Deli Hüsrev kuşağından bir bıçak çıkarıp Ferhad'a uzatıyor: \"Getirdim işte. Söz sözdür.\"\n\nSana dönüp diz çöküyor: \"Şehzadem, canımı size borçluyum. Bu kılıç bundan sonra sizindir.\""), r));
+  const fin = extra => {
+    set("husrev", 4); c().husrev_sag = 1;
+    journal(_t("Deli Hüsrev Zigetvar'dan sağ geldi; Ferhad'ın bıçağını geri getirdi ve kılıcını sana adadı. Artık talim meydanında."), "olay", ["ferhad", "husrev"]);
+    sc.after(extra);
+  };
+  sc.setChoices([
+    { text: _t("\"Hoş geldin, gazi. Kılıcını kabul ediyorum.\""), main: true, fn: () => { growTrait("cesaret", .4); fin(_t("Hüsrev'in kılıcının kabzasına dokunuyorsun. \"Emriniz olur, şehzadem.\" Ferhad Ağa gülerek omzuna vuruyor: \"Deli, şimdi şehzadeye de kılıç öğreteceksin. Bakalım sabrın yeter mi?\"")); } },
+    { text: _t("\"Canını bana değil, Ferhad Ağa'ya borçlusun.\""), fn: () => { changeRel("ferhad", "sevgi", 5); growTrait("sosyal", .3); fin(_t("Hüsrev şaşırıp Ferhad'a bakıyor. Ferhad Ağa kızarıyor. \"Bu şehzade başka, Hüsrev,\" diyor. \"Görürsün.\" Hüsrev ayağa kalkıp sana bir kez daha eğiliyor; bu sefer daha derin.")); } },
+  ]);
+}
+
+const HUSREV_TALK = [
+  _t("Hüsrev kılıcını indirip soluklanıyor: \"Zigetvar'da hendek dolana kadar kırk gün bekledik. Sabır kalesiydi, şehzadem. Ben sabırsızdım; beni orada tutsalar ölürdüm.\""),
+  _t("Hüsrev bir hamleni savuşturup gülüyor: \"Zrinski son hücumda kapıyı kendisi açtı, ipekler giyip çıktı. Ölmeye çıkan adam korkusuz olur, şehzadem. Ondan uzak dur.\""),
+  _t("Hüsrev terini siliyor: \"Kâfirin topçusu iyiydi, bizimkiler cesur. Cesaret topu yenmez; ama iyi bir kumandan ikisini birleştirir.\""),
+];
+async function husrevTalim(sc) {
+  c()["husrev_talim_" + dayIndex()] = 1;
+  const r = await sc.run({ title: _t("Deli Hüsrev'le kılıç kılıca"), minutes: 30, kind: "bedensel", mental: 2, physical: 10, traits: { kuvvet: .4, cesaret: .5, dayaniklilik: .3 } });
+  addCounter("husrev_talim");
+  sc.after(HUSREV_TALK[counter("husrev_talim") % HUSREV_TALK.length], r);
+}
+
 async function ferhad2(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'nın yanına gidiyorsun"), minutes: 10, kind: "sosyal", mental: 2, physical: 0, traits: { gozlem: .2 } });
-  sc.setText(withGains(_t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
+  const gec = arc("husrev").st === 1;   // ricayı kabul ettin ama babana arz edemedin
+  if (gec) set("husrev", 9);
+  sc.setText(withGains((gec ? _t("Babana zamanında arz edemedin.\n\n") : "") + _t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
   sc.setChoices([
     { text: _t("Yanına otur, sessizce dinle (30 dk)"), fn: async () => {
       const r2 = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 0, traits: { sosyal: .6, sabir: .4 } });
@@ -106,6 +210,7 @@ async function ferhad4(sc) {
     return;
   }
   sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş. Kılıcını iki eliyle tutuyor:\n\n\"Yarın İstanbul'a gidiyorsunuz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben ve Kütahya sipahisi oluruz. Hüsrev'in anasına yazdığınız mektubu unutmam.\""), r));
+  if (arc("husrev").st >= 3) sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş, Deli Hüsrev en önde. Ferhad kılıcını iki eliyle tutuyor:\n\n\"Yarın İstanbul'a gidiyorsunuz. Hüsrev'i ölümün elinden siz çektiniz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben, Hüsrev ve Kütahya sipahisi oluruz.\""), r));
   sc.setChoices([
     { text: _t("Yeminini kabul et"), main: true, fn: () => {
       set("ferhad", 4, { yemin: 1 }); c().ferhad_yemin = 1;
