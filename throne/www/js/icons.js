@@ -35,6 +35,44 @@ export function drawItem(ctx, w, h, it) {
   if (id === "at_arap") { gallopHorse(ctx, w * .42, h * .78, h * .5, 1.1, { coat: "#f0ebe0", mane: "#9a9284" }); E(ctx, "#7a1f2b", w * .4, h * .5, w * .1, h * .045); return; }
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   switch (id) {
+    case "misk":   // ağzı bağlı küçük deri kese, yanında misk tanesi
+      ctx.fillStyle = "#6a4426"; ctx.beginPath(); ctx.moveTo(w * .36, h * .34); ctx.quadraticCurveTo(w * .18, h * .86, w * .5, h * .86); ctx.quadraticCurveTo(w * .82, h * .86, w * .64, h * .34); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .36, h * .36); ctx.lineTo(w * .64, h * .36); ctx.stroke();
+      ctx.fillStyle = "#6a4426"; ctx.beginPath(); ctx.moveTo(w * .38, h * .34); ctx.lineTo(w * .32, h * .2); ctx.lineTo(w * .5, h * .28); ctx.lineTo(w * .68, h * .2); ctx.lineTo(w * .62, h * .34); ctx.fill();
+      E(ctx, "#2a1a10", w * .78, h * .78, w * .06, w * .05); E(ctx, "#3a2414", w * .7, h * .84, w * .045, w * .04);
+      for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(240,220,190,${.5 - i * .12})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(w * (.44 + i * .06), h * .16); ctx.quadraticCurveTo(w * (.4 + i * .06), h * .08, w * (.46 + i * .06), h * .02); ctx.stroke(); }
+      break;
+    case "venedik_ayna":   // gümüş çerçeveli el aynası
+      ctx.fillStyle = "#c9ced6"; ctx.fillRect(w * .46, h * .62, w * .08, h * .3);
+      E(ctx, "#c9ced6", w * .5, h * .4, w * .26, h * .28); E(ctx, "#9fb8cc", w * .5, h * .4, w * .2, h * .22);
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.moveTo(w * .38, h * .3); ctx.lineTo(w * .46, h * .24); ctx.lineTo(w * .4, h * .46); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; E(ctx, "#e8ecf0", w * .5 + Math.cos(a) * w * .25, h * .4 + Math.sin(a) * h * .27, w * .02, w * .02); }
+      break;
+    case "cin_fincan":   // mavi-beyaz Çin porseleni
+      ctx.fillStyle = "#f4f4f2"; ctx.beginPath(); ctx.moveTo(w * .16, h * .4); ctx.quadraticCurveTo(w * .5, h * .98, w * .84, h * .4); ctx.closePath(); ctx.fill();
+      E(ctx, "#1f3f8a", w * .5, h * .4, w * .34, h * .05); E(ctx, "#f4f4f2", w * .5, h * .39, w * .31, h * .035);
+      ctx.strokeStyle = "#1f3f8a"; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 12; i++) { const x = w * (.26 + i * .04), y = h * (.58 + Math.sin(i * 1.3) * .04); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      E(ctx, "#1f3f8a", w * .5, h * .7, w * .05, h * .03); ctx.fillStyle = "#f4f4f2"; ctx.fillRect(w * .4, h * .76, w * .2, h * .05); break;
+    case "lal_yuzuk":   // altın yüzük, kırmızı lal taşı
+      ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(w * .5, h * .6, w * .22, h * .2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.moveTo(w * .38, h * .42); ctx.lineTo(w * .62, h * .42); ctx.lineTo(w * .56, h * .32); ctx.lineTo(w * .44, h * .32); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#c21f3a"; ctx.beginPath(); ctx.moveTo(w * .5, h * .14); ctx.lineTo(w * .62, h * .26); ctx.lineTo(w * .5, h * .38); ctx.lineTo(w * .38, h * .26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(w * .5, h * .17); ctx.lineTo(w * .56, h * .24); ctx.lineTo(w * .5, h * .26); ctx.closePath(); ctx.fill(); break;
+    case "hint_kumas":   // top kumaş, desenli
+      ctx.fillStyle = "#c2552a"; ctx.fillRect(w * .16, h * .3, w * .56, h * .44);
+      E(ctx, "#a8401e", w * .72, h * .52, w * .1, h * .22); E(ctx, "#e8b04a", w * .72, h * .52, w * .04, h * .1);
+      for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 4; c2++) E(ctx, (r + c2) % 2 ? "#f2d07a" : "#2f6b55", w * (.24 + c2 * .12), h * (.4 + r * .12), w * .03, w * .03);
+      ctx.fillStyle = "#c2552a"; ctx.beginPath(); ctx.moveTo(w * .16, h * .74); ctx.lineTo(w * .3, h * .9); ctx.lineTo(w * .4, h * .74); ctx.fill(); break;
+    case "kemankes_oku":   // uzun, ince menzil oku
+      ctx.strokeStyle = "#c9a46a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .14, h * .86); ctx.lineTo(w * .82, h * .18); ctx.stroke();
+      ctx.fillStyle = "#cfd6de"; ctx.beginPath(); ctx.moveTo(w * .88, h * .12); ctx.lineTo(w * .76, h * .18); ctx.lineTo(w * .82, h * .24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#7a1f2b"; for (const k of [0, 1]) { ctx.beginPath(); ctx.moveTo(w * (.2 + k * .06), h * (.8 - k * .06)); ctx.lineTo(w * (.1 + k * .06), h * (.78 - k * .06)); ctx.lineTo(w * (.16 + k * .06), h * (.92 - k * .06)); ctx.closePath(); ctx.fill(); }
+      ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * .4, h * .6); ctx.lineTo(w * .44, h * .56); ctx.stroke(); break;
+    case "ipek_mendil":   // katlanmış ipek mendil, işlemeli köşe
+      ctx.fillStyle = "#f0e2c8"; ctx.beginPath(); ctx.moveTo(w * .2, h * .3); ctx.lineTo(w * .8, h * .3); ctx.lineTo(w * .74, h * .74); ctx.lineTo(w * .26, h * .74); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e2cfa8"; ctx.beginPath(); ctx.moveTo(w * .2, h * .3); ctx.lineTo(w * .5, h * .56); ctx.lineTo(w * .8, h * .3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#7a1f2b"; ctx.lineWidth = 2; ctx.strokeRect(w * .3, h * .62, w * .4, h * .06);
+      E(ctx, "#c23a5a", w * .66, h * .66, w * .04, w * .04); E(ctx, "#4f8a3a", w * .6, h * .67, w * .03, w * .02); break;
     case "cini_kase":
       ctx.fillStyle = "#f2efe6"; ctx.beginPath(); ctx.moveTo(w * .18, h * .45); ctx.quadraticCurveTo(w * .5, h * .95, w * .82, h * .45); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#2a5ea8"; for (let i = 0; i < 5; i++) E(ctx, "#2a5ea8", w * (.3 + i * .1), h * (.56 + (i % 2) * .06), w * .035, h * .03);

@@ -1833,3 +1833,16 @@ body:has(#scene.hunting) #toasts { display: none; }
 /* özellik ya da ilişki yetmeyince altta uyarı */
 .need-warn { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; background: rgba(200, 90, 60, .12); border: 1px solid rgba(220, 120, 80, .55); color: #f3d6b8; font-size: .95em; }
 .need-warn b { color: #f0a070; }
+/* Heybe ızgarası ve nadirlik renkleri (sıradan · nadir · çok nadir · efsanevi) */
+.hb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.hb-it { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 6px; background: rgba(255,240,210,.06); border: 2px solid rgba(232,194,122,.28); border-radius: 12px; cursor: pointer; font: inherit; color: inherit; min-height: 44px; }
+.hb-it canvas { width: 52px; height: 52px; border-radius: 8px; }
+.hb-it span { font-size: 12px; line-height: 1.15; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-it b { position: absolute; top: 3px; right: 5px; font-size: 12px; background: rgba(40,25,15,.8); color: #f6ecd6; border-radius: 8px; padding: 0 5px; }
+.hb-it i { position: absolute; top: 3px; left: 6px; font-style: normal; color: #E8C27A; font-size: 13px; }
+.hb-it:hover, .hb-it:focus-visible { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(60,40,20,.18); }
+.hb-it.r1 { border-color: #6fae5c; background: linear-gradient(rgba(255,240,210,.05), rgba(111,174,92,.16)); }
+.hb-it.r2 { border-color: #5b8fd0; background: linear-gradient(rgba(255,240,210,.05), rgba(91,143,208,.18)); }
+.hb-it.r3 { border-color: #a974cc; background: linear-gradient(rgba(255,240,210,.05), rgba(169,116,204,.2)); box-shadow: 0 0 10px rgba(169,116,204,.3); }
+.rar { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; border-radius: 6px; padding: 1px 6px; margin: 2px 0; color: #fff; }
+.rar.r1 { background: #5f9a4e; } .rar.r2 { background: #3f6fa8; } .rar.r3 { background: #7d4a9e; }

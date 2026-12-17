@@ -21,6 +21,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.37.1 güncellemesi: heybe ızgarası ve eşya nadirliği
+
+- **Heybe:** Bugün sekmesindeki heybe artık kare kare bir ızgara. Her eşyanın çizilmiş ikonu var; çerçeve rengi nadirliği gösterir: sıradan, nadir (yeşil), çok nadir (mavi, kervan malları), efsanevi (mor, gizli favoriler).
+- Bir eşyaya dokununca adı, nadirliği, açıklaması ve kimin sevip sevmediği çıkar; yiyecek ve şerbetlerde "Kullan" düğmesi var.
+- Çarşı kartlarında da nadirlik etiketi görünür. Eksik yedi eşya ikonu çizildi (misk, Venedik aynası, Çin kâsesi, lal yüzük, Hint kumaşı, menzil oku, ipek mendil).
+
 ## 0.37.0 güncellemesi: av, görevler, oda haritasının bilinmez diyarları ve görsel düzeltmeler
 
 - **Av:** ahırdan sabah ava çıkılır (Murat Dağı eteği). Dokunarak vurulan tavşan, keklik, ördek, tilki, turna, ceylan ve yaban domuzu; keçiye ve köylüye ok cezalıdır. Et mutfağa, tilki postu akçeye; iki yeni nişan (Avcı, gizli Turna gözlü).

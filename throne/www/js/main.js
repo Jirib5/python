@@ -4,6 +4,7 @@ import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotDa
 import { CHAPTERS } from "./story.js";
 import { PLACES } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
+import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
 import "./places.js";
@@ -143,6 +144,7 @@ const ACTIONS = {
     ]);
   },
   use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
+  heybe(id) { sound("click"); heybeInfo(id, modal, ACTIONS.use); },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
   guideoff: () => { settings.guide = false; saveSettings(); R.html = {}; render(); toast(_t("Rehber gizlendi. İstersen Ayarlar'dan yeniden açabilirsin.")); },
