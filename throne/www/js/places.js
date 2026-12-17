@@ -6,17 +6,17 @@ import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
   rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
 } from "./sim.js";
-import { fmtTime, num1, pick, weekday } from "./util.js";
+import { fmtTime, num1, pick, weekday, dateFor } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, idleChoice, openScene } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, idleChoice, openScene } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
-import { has, take, earn, pay, akce, BOOK_ITEMS, playerLook } from "./shop.js";
+import { has, take, earn, pay, akce, BOOK_ITEMS, playerLook, ITEM, bestSword, swordDull, swordPower, swordUse, armorFatigue } from "./shop.js";
 import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
-import { archery } from "./minigame.js";
+import { archery, ARCH_LV } from "./minigame.js";
 import { swordDuel } from "./duel.js";
 import { horseRace } from "./race.js";
 import { weatherOf } from "./calendar.js";
@@ -375,7 +375,7 @@ SCENES.kutuphane = () => {
   // Kitaplar rafta dizili: büyük kitaplık açılır, kitaba dokununca raftan çekilir ve açılır (shelf.js).
   const shelfBooks = () => [...BOOKS.filter(b => !b.secret || c()[b.secret]), ...BOOK_ITEMS.filter(b => has(b.id))].map(b => {
     const d = Math.floor(S.w.books[b.id] || 0);
-    return { ...b, read: d, done: d >= b.days, today: flag("oku_" + b.id) };
+    return { ...b, read: d, done: d >= b.days, today: flag("oku_" + b.id), badge: !!(S.w.rozet || {})[b.id] };
   });
   function shelf() {
     sc.setText(_t("Abdi Efendi rafları gösteriyor: \"Hangisini istersiniz, şehzadem?\""));
@@ -436,7 +436,8 @@ SCENES.talim = () => {
     choices: () => {
       const t = tired(), f = here("ferhad", "talim");
       return [
-        { text: _t("Ok at: 5 ok (20 dk)"), fn: shoot, disabled: !!t, reason: t || _t("En iyi puanın: ") + S.w.best.archery + " / 50" },
+        { text: _t("Ok at: 5 ok (20 dk)"), fn: archMenu, disabled: !!t, reason: t || _t("Seviye ") + archOpen() + "/5 · " + _t("En iyi puanın: ") + S.w.best.archery + " / 50" },
+        tournOpen() ? { text: _t("Okmeydanı müsabakası (ayın ilk üç günü)"), fn: tournMenu, main: !tournBlock(), disabled: !!(t || tournBlock()), reason: t || tournBlock() || _t("Giriş 15 akçe · birinciye 120 akçe") } : null,
         { text: _t("Zırhlı sipahiyle kılıç düellosu (30 dk)"), fn: sword, disabled: !!t, reason: t || "" },
         { text: _t("Meydanda koş (20 dk)"), fn: run, disabled: !!t },
         f ? { text: _t("Ferhad Ağa'yla konuş (10 dk)"), fn: () => ferhadChat(sc), disabled: flag("ferhad_sohbet"), reason: flag("ferhad_sohbet") ? _t("Ferhad Ağa'yla bugün konuştun. Şimdi talim zamanı.") : "" } : null,
@@ -451,22 +452,42 @@ SCENES.talim = () => {
   ];
   const baseDraw = sc.draw;
   sc.draw = (...a) => { if (!mini) baseDraw(...a); };
-  async function shoot() {
+  // Okçuluk seviyeleri: bir seviyede 30 puan, sonrakini açar; atlı okçuluk binicilik ister
+  const ARCH_NAME = [null, _t("Yakın hedef"), _t("Uzak hedef"), _t("Küçük hedef"), _t("Hareketli hedef"), _t("Atlı okçuluk")];
+  const ARCH_INFO = [null, _t("Elli adımda büyük nişan tahtası."), _t("Yüz adım: hedef küçülür, rüzgâr daha çok savurur."), _t("Kabak büyüklüğünde bir nişan."), _t("İpe bağlı tahta sağa sola kayar."), _t("Dörtnala giden attan, kayan hedefe. Atın her adımı nişanı sarsar.")];
+  const arch = () => S.w.okcu || (S.w.okcu = { best: {}, tourn: -1, wins: 0 });
+  const archNeed = lv => lv === 1 ? "" : (arch().best[lv - 1] || 0) < 30 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 30 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
+  const archOpen = () => { let n = 1; while (n < 5 && !archNeed(n + 1)) n++; return n; };
+  function archMenu() {
+    const open = archOpen();
+    if (open === 1) return shoot(1);
+    const acts = [1, 2, 3, 4, 5].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
+    acts.push({ text: _t("Kapat"), small: true });
+    modal(_t("Ok at: hangi hedef?"), _t("Bir seviyede 30 puan alırsan sonraki açılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
+  }
+  const archSkill = lv => (lv === 5 ? S.p.traits.kuvvet * .4 + S.p.traits.gozlem * .2 + S.p.traits.binicilik * .4 : S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3) + (has("yay_kemankes") ? 32 : has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0);
+  const archWind = () => (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1);
+  async function shoot(lv = 1) {
+    if (typeof lv !== "number") lv = 1;
     mini = true; sc.busy = true;
-    sc.setText(_t("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nResme dokun ya da boşluk tuşuna bas."));
+    sc.setText(_t("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nBasılı tut: nefesini tutarsın, nişan durulur. Bırakınca ok çıkar.") + (lv > 1 ? "\n\n" + lv + ". " + ARCH_NAME[lv] + ": " + ARCH_INFO[lv] : ""));
     sc.setChoices([]);
     const res = await archery(document.getElementById("art"), {
-      skill: S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3 + (has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0), wind: (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1), m: mod(),
+      skill: archSkill(lv), wind: archWind(), m: mod(), level: lv, title: ARCH_NAME[lv],
       onShot: s => hooks.sound(s.score ? "hit" : "bow"),
     });
     mini = false; sc.busy = false;
-    const score = res.score, best = S.w.best.archery;
+    const score = res.score, best = S.w.best.archery, A = arch(), lvBest = A.best[lv] || 0;
     if (score > best) S.w.best.archery = score;
+    if (score > lvBest) A.best[lv] = score;
+    const unlocked = lv < 5 && score >= 30 && lvBest < 30;
     addCounter("ok_toplam");
-    const st = streak("talim");
-    const r = await sc.run({ title: _t("Okları topluyorsun"), minutes: 20, kind: "bedensel", mental: 2, physical: 5, traits: scaled({ kuvvet: .3 + score / 50 * 1.2, gozlem: .15, sabir: .2 }, st.mul), rep: "ok" });
+    const st = streak("talim"), lm = 1 + (lv - 1) * 0.12;
+    const r = await sc.run({ title: _t("Okları topluyorsun"), minutes: 20, kind: "bedensel", mental: 2, physical: (5 + (lv === 5 ? 4 : 0)) * armorFatigue(), traits: scaled({ kuvvet: (.3 + score / 50 * 1.2) * lm, gozlem: .15 * lm, sabir: .2, ...(lv === 5 ? { binicilik: .4 } : {}) }, st.mul), rep: "ok" });
     let t = _t("Beş oktan ") + score + _t(" puan aldın.");
+    if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
     if (score > best && best > 0) t += _t(" Bu senin en iyi atışın!");
+    if (unlocked) t += "\n\n" + (lv === 4 && archNeed(5) ? _t("Hareketli hedefi geçtin. Atlı okçuluk için biniciliğin daha çok gelişmeli.") : _t("Yeni seviye açıldı: ") + ARCH_NAME[lv + 1] + ".");
     if (here("ferhad", "talim")) t += score >= 35 ? _t(" Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"") : score >= 20 ? _t(" Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"") : _t(" Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"");
     if (score >= 35) changeRel("ferhad", "saygi", 2);
     if (here("ferhad", "talim") && score >= 30 && !flag("ok_odul")) {
@@ -479,19 +500,57 @@ SCENES.talim = () => {
     t += streakNote(st, "ferhad");
     sc.after(t, r);
   }
+  // Okmeydanı müsabakası: her ayın ilk üç günü, ayda bir kez
+  const RIVALS = [_t("Kemankeş Davud"), _t("Sipahi Bali"), _t("Okçu Hasan Çelebi"), _t("Yeniçeri Kara Memi"), _t("Tatar Ali")];
+  const monthKey = () => { const d = dateFor(dayIndex()); return d.y * 12 + d.mo; };
+  const tournOpen = () => dateFor(dayIndex()).d <= 3;
+  const tournBlock = () => !tournOpen() ? _t("Müsabaka ayın ilk üç günü olur.") : arch().tourn === monthKey() ? _t("Bu ayın müsabakasına katıldın.") : !isBetween(600, 960) ? _t("Müsabaka 10:00–16:00 arası.") : archOpen() < 3 ? _t("Katılmak için küçük hedef seviyesini aç.") : akce() < 15 ? _t("Giriş için 15 akçe gerek.") : "";
+  function tournMenu() {
+    const b = tournBlock();
+    modal(_t("Okmeydanı müsabakası"), _t("Her ayın başında Kütahya'nın okçuları talim meydanında yarışır. Herkes küçük hedefe beş ok atar.\n\nGiriş 15 akçe. Birinciye 120 akçe ve itibar +4, ikinciye 40 akçe ve itibar +2, üçüncüye itibar +1.") + (A0() ? _t("\n\nŞimdiye kadar ") + A0() + _t(" kez birinci oldun.") : ""), [
+      { text: _t("Katıl (15 akçe)"), main: !b, disabled: !!b, reason: b, fn: runTourn },
+      { text: _t("Kapat"), small: true },
+    ]);
+  }
+  const A0 = () => arch().wins || 0;
+  async function runTourn() {
+    if (tournBlock()) return;
+    pay(15); arch().tourn = monthKey();
+    mini = true; sc.busy = true;
+    const rivals = [...RIVALS].sort(() => Math.random() - .5).slice(0, 3).map((n, i) => ({ n, s: Math.round(18 + Math.random() * 16 + i * 2 + Math.min(8, dayIndex() / 30)) }));
+    sc.setText(_t("Davul vuruluyor. Rakiplerin sırayla atıyor:\n") + rivals.map(r => "• " + r.n + ": " + r.s).join("\n") + _t("\n\nŞimdi sıra sende. Basılı tut, nefesini tut, bırak."));
+    sc.setChoices([]);
+    const res = await archery(document.getElementById("art"), { skill: archSkill(3), wind: archWind(), m: mod(), level: 3, title: _t("Okmeydanı müsabakası"), onShot: s => hooks.sound(s.score ? "hit" : "bow") });
+    mini = false; sc.busy = false;
+    const A = arch(); if (res.score > (A.best[3] || 0)) A.best[3] = res.score;
+    if (res.score > S.w.best.archery) S.w.best.archery = res.score;
+    const rank = 1 + rivals.filter(r => r.s >= res.score).length;
+    const prize = [0, 120, 40, 0, 0][rank], rep = [0, 4, 2, 1, 0][rank];
+    if (rank === 1) A.wins = (A.wins || 0) + 1;
+    if (prize) earn(prize, _t("Müsabaka ödülü:"));
+    if (rep) addItibar(rep);
+    const r = await sc.run({ title: _t("Müsabakadan dönüyorsun"), minutes: 90, kind: "bedensel", mental: 4, physical: 8 * armorFatigue(), traits: { kuvvet: .4 + res.score / 50, gozlem: .4, sabir: .3, cesaret: rank === 1 ? .4 : .1 }, rep: "ok" });
+    let t = _t("Senin puanın: ") + res.score + _t(". Sıran: ") + rank + "/4.";
+    t += rank === 1 ? _t("\n\nKazandın! Kemankeşler başlarını eğiyor; kadı efendi kesesini kendi eliyle uzatıyor.") : rank === 2 ? _t("\n\nİkincisin. Birinci gelen usta okçu elini sıkıyor: \"Gelecek ay belki siz.\"") : rank === 3 ? _t("\n\nÜçüncüsün. Kalabalık yine de alkışlıyor.") : _t("\n\nSonuncusun. Kimse bir şey demiyor, ama gelecek aya kadar talim etmen gerek.");
+    if (here("ferhad", "talim") && rank === 1) { changeRel("ferhad", "saygi", 3); t += _t(" Ferhad Ağa'nın gözleri parlıyor."); }
+    journal(_t("Okmeydanı müsabakasında ") + rank + _t(". oldun (") + res.score + _t(" puan)."), "olay", ["talim"]);
+    sc.after(t, r);
+  }
   // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
   async function sword() {
     mini = true; sc.busy = true;
     sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner."));
     sc.setChoices([]);
     const res = await swordDuel(document.getElementById("art"), {
-      skill: S.p.traits.kuvvet, courage: S.p.traits.cesaret, m: mod(), look: playerLook(), lives: has("kalkan") ? 4 : 3,
+      skill: S.p.traits.kuvvet + swordPower(), courage: S.p.traits.cesaret, m: mod(), look: playerLook(), lives: (has("kalkan") ? 4 : 3) + (has("zirh_zincir") ? 1 : 0),
       onEvent: k => hooks.sound(k === "miss" ? "hit" : "clang"),
     });
     mini = false; sc.busy = false;
     addCounter("kilic_toplam"); if (res.won) addCounter("kilic_zafer");
-    const st = streak("talim");
-    const r = await sc.run({ title: _t("Kılıç talimi"), minutes: 30, kind: "bedensel", mental: 3, physical: 12, traits: scaled({ kuvvet: .5 + res.crits * .25 + (res.won ? .4 : 0), dayaniklilik: .25, cesaret: .3 + res.crits * .08 }, st.mul), rep: "kilic" });
+    const st = streak("talim"), sw = bestSword(), wasDull = swordDull();
+    const swMul = sw ? 1 + ({ 1: .1, 2: .2, 3: .35 }[sw.tier] || 0) * (wasDull ? 0.5 : 1) : 1;
+    swordUse();
+    const r = await sc.run({ title: _t("Kılıç talimi"), minutes: 30, kind: "bedensel", mental: 3, physical: 12 * armorFatigue(), traits: scaled({ kuvvet: (.5 + res.crits * .25 + (res.won ? .4 : 0)) * swMul, dayaniklilik: .25, cesaret: .3 + res.crits * .08 }, st.mul), rep: "kilic" });
     const f = here("ferhad", "talim");
     let t = res.won ? _t("Bali kılıcını indirip eğiliyor: \"Teslim, şehzadem.\"") : _t("Bali bugün seni yendi. Kalkmana elini uzatıyor.");
     t += _t("\n\nKritik: ") + res.crits + _t(" · Savuşturma: ") + res.parries + _t(" · Aldığın darbe: ") + res.hits;
@@ -500,6 +559,8 @@ SCENES.talim = () => {
       if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, _t("Ferhad Ağa'nın kılıç ödülü:")); t += _t("\n\nFerhad Ağa: \"Aferin! Al şu 15 akçeyi.\""); }
       else if (!res.won) t += _t("\n\nFerhad Ağa: \"Gözünü kılıcına değil, çizgiye dik.\"");
     }
+    if (sw && !wasDull && swordDull()) t += "\n\n" + sw.name + _t(" köreldi. Çarşıdaki demirciye bileylet (10 akçe); yoksa etkisi yarıya iner.");
+    else if (sw && wasDull) t += "\n\n" + _t("Kılıcın kör; darbelerin kesmiyor. Demirciye bileylet.");
     journal(res.won ? _t("Talimde kılıç düellosunu kazandın.") : _t("Talimde kılıç düellosunu kaybettin."), "olay", ["talim"]);
     t += streakNote(st, "ferhad");
     sc.after(t, r);
@@ -674,7 +735,7 @@ SCENES.ahir = () => {
     const res = await ciritGame(document.getElementById("art"), {
       m: Math.max(mod(), 540), weather: wx, mates, foes: g.foes,
       horse: { coat: hd.coat, mane: hd.mane, tack: hd.tack },
-      rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook() },
+      rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook(), javelin: has("cirit_takimi") },
       onEvent: k => hooks.sound(k === "struck" || k === "foul" ? "hit" : k === "catch" || k === "hit" ? "coin" : k === "throw" ? "click" : "chime"),
     });
     mini = false; sc.busy = false; scEl.classList.remove("mg");
@@ -1006,3 +1067,15 @@ SCENES.sifahane = () => {
   }
   return sc;
 };
+
+// ---------- kıyafetin yeri: tören kaftanı selamlıkta itibar, talimde çamur
+sceneEnterHooks.push(id => {
+  const it = ITEM[S.p.outfit], c = S.w.counters, d = dayIndex();
+  const lux = it && (it.price >= 140 || it.id === "hilat" || it.special === "sup");
+  if (!lux) return;
+  if (id === "baba" && c.kaftan_divan !== d) { c.kaftan_divan = d; addItibar(1, it.name + _t(" selamlıkta göze çarpıyor; kâtipler sana yer açıyor.")); }
+  if (id === "talim" && c.kaftan_camur !== d) {
+    c.kaftan_camur = d; const fee = Math.min(20, S.w.akce); S.w.akce -= fee;
+    hooks.toast(_t("Talim meydanına tören kaftanıyla geldin; etekler çamura bulandı. Temizletmek ") + fee + _t(" akçe. (Talime sade kaftanla gel.)"));
+  }
+});

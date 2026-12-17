@@ -16,6 +16,7 @@ import "./calendar.js";
 import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
+import "./quiz.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";

@@ -32,7 +32,7 @@ export function ciritGame(cv, o) {
     R.hold = true;
     const say = (text, col = "#F4E7CC", big = 1) => st.msgs.push({ text, col, big, at: st.t });
     // nişan: -1 (baş üstü) .. +1 (yere); bölgeler
-    const greenW = () => clamp((0.26 + B / 220 + K / 400) * (0.6 + 0.9 * closeness()) / slip, 0.16, 0.62);
+    const greenW = () => clamp((0.26 + B / 220 + K / 400) * (0.6 + 0.9 * closeness()) * (rider.javelin ? 1.1 : 1) / slip, 0.16, 0.66);
     const closeness = () => clamp(1 - (dist() - NEAR) / (FAR - NEAR), 0, 1);
     const dist = () => st.phase === "atk" ? FAR - (FAR - NEAR) * clamp(st.t / ATK_T, 0, 1) : FAR;
     const aimSpeed = () => (3.4 - B / 45) * (wet ? 1.12 : 1);

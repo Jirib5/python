@@ -12,15 +12,15 @@ export const WEEKLY = 140, FRIDAY = 4;
 // kind: outfit (giyilir), plume (sorguç), gift (hediye), book (kütüphaneye), gear (kalıcı), food (kullanılır), service
 export const CATEGORIES = [
   ["kiyafet", _t("Kıyafet")], ["hediye", _t("Hediyeler")], ["kitap", _t("Kitaplar")],
-  ["talim", _t("Talim")], ["at", _t("Atlar")], ["sifa", _t("Yiyecek ve şifa")], ["hizmet", _t("Hizmetler")],
+  ["talim", _t("Cephane")], ["at", _t("Atlar")], ["sifa", _t("Yiyecek ve şifa")], ["hizmet", _t("Hizmetler")],
 ];
 export const ITEMS = [
   // kıyafet
   { id: "kaftan_yesil", cat: "kiyafet", kind: "outfit", name: _t("Yeşil kutnu kaftan"), price: 0, look: { robe: "#2f6b55", trim: "#e3c06a" }, info: _t("Her gün giydiğin sade, temiz kaftan.") },
-  { id: "kaftan_lacivert", cat: "kiyafet", kind: "outfit", name: _t("Lacivert serenk kaftan"), price: 80, look: { robe: "#24406e", trim: "#e3c06a" }, info: _t("Bursa işi ipekli. Divanda göze batmadan şık durur.") },
-  { id: "kaftan_bordo", cat: "kiyafet", kind: "outfit", name: _t("Bordo kemha kaftan"), price: 140, look: { robe: "#7a1424", trim: "#f0d79a" }, info: _t("Altın sırmalı kemha. Bayramlarda ve kabullerde giyilir.") },
-  { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: _t("Altın işli seraser kaftan"), price: 320, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: _t("Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır.") },
-  { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: _t("Samur kürk"), price: 650, need: { itibar: 25 }, look: { robe: "#4a3326", trim: "#e9dcc0" }, info: _t("Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez.") },
+  { id: "kaftan_lacivert", cat: "kiyafet", kind: "outfit", name: _t("Lacivert serenk kaftan"), price: 80, need: { sosyal: 12 }, look: { robe: "#24406e", trim: "#e3c06a" }, info: _t("Bursa işi ipekli. Divanda göze batmadan şık durur.") },
+  { id: "kaftan_bordo", cat: "kiyafet", kind: "outfit", name: _t("Bordo kemha kaftan"), price: 140, need: { sosyal: 15 }, look: { robe: "#7a1424", trim: "#f0d79a" }, info: _t("Altın sırmalı kemha. Bayramlarda ve kabullerde giyilir.") },
+  { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: _t("Altın işli seraser kaftan"), price: 320, need: { sosyal: 18 }, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: _t("Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır.") },
+  { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: _t("Samur kürk"), price: 650, need: { itibar: 25, sosyal: 20 }, look: { robe: "#4a3326", trim: "#e9dcc0" }, info: _t("Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez.") },
   { id: "hilat", cat: "kiyafet", kind: "outfit", name: _t("Sadakat hil'ati"), price: 0, special: "ihsan", look: { robe: "#4a2a6e", trim: "#f0cf6a" }, info: _t("Yedi gün üst üste günlük ihsanını alana verilen mor hil'at. Çarşıda satılmaz; görenler senin saraya ne kadar bağlı olduğunu anlar.") },
   // yalnız destekçilere (kurucu) ve premium ihsanla açılan kaftanlar: çarşıda satılmaz
   { id: "kaftan_kurucu", cat: "kiyafet", kind: "outfit", name: _t("Kurucu kaftanı"), price: 0, special: "sup", look: { robe: "#16324a", trim: "#f6d77a" }, info: _t("Gece mavisi kemha, yakası altın mühürlü. Yalnız oyunun kurucu destekçileri giyer.") },
@@ -78,6 +78,15 @@ export const ITEMS = [
   // talim
   { id: "yay", cat: "talim", kind: "gear", name: _t("Usta işi Türk yayı"), price: 150, info: _t("Boynuz ve sinirden kat kat yapılmış. Nişangâh daha az titrer.") },
   { id: "oklar", cat: "talim", kind: "gear", name: _t("Kartal tüylü oklar"), price: 60, info: _t("Rüzgâr okunu daha az savurur.") },
+  // kılıçlar: kademeli; kuvvet şartı. En iyisi kendiliğinden kuşanılır. 10 talimde bir bileylenmezse körelir.
+  { id: "kilic_celik", cat: "talim", kind: "gear", tier: 1, sword: 4, name: _t("Çelik talim kılıcı"), price: 110, need: { kuvvet: 12 }, info: _t("Tahta kılıcın yerine gerçek çelik. Düelloda okun daha yavaş kayar (vurmak kolaylaşır); kılıç talimi +%10.") },
+  { id: "kilic_sam", cat: "talim", kind: "gear", tier: 2, sword: 8, name: _t("Şam çeliği kılıç"), price: 340, need: { kuvvet: 18 }, info: _t("Dalgalı Şam çeliği, hafif ve keskin. Düelloda daha da kolay vurursun; kılıç talimi +%20.") },
+  { id: "kilic_zulfikar", cat: "talim", kind: "gear", tier: 3, sword: 13, name: _t("Çatal uçlu Zülfikar kılıcı"), price: 900, need: { kuvvet: 25, itibar: 20 }, info: _t("Ucu iki dilli, sırtı altın işlemeli. Usta bir kılıççının elinde korkulur. Düelloda en büyük üstünlük; kılıç talimi +%35.") },
+  { id: "yay_kemankes", cat: "talim", kind: "gear", tier: 2, name: _t("Kemankeşbaşı yayı"), price: 520, need: { kuvvet: 20 }, info: _t("Okmeydanı ustalarının yayı: menzili uzun, kirişi sert. Usta işi Türk yayından da iyi; nişangâh neredeyse hiç titremez.") },
+  { id: "cirit_takimi", cat: "talim", kind: "gear", name: _t("Abanoz cirit takımı"), price: 70, info: _t("Dengesi iyi, abanoz ciritler. Ciritte nişan yeşili biraz genişler.") },
+  // zırh
+  { id: "zirh_deri", cat: "talim", kind: "gear", tier: 1, name: _t("Deri yelek"), price: 60, info: _t("Kalın sığır derisi. Kılıç ve okçuluk talimi bedenini biraz daha az yorar (−%10).") },
+  { id: "zirh_zincir", cat: "talim", kind: "gear", tier: 2, name: _t("Zincir zırh"), price: 280, need: { kuvvet: 16 }, info: _t("Bin halkalı zincir gömlek. Talimde yorgunluk −%20 ve düelloda bir can fazla.") },
   { id: "kalkan", cat: "talim", kind: "gear", name: _t("Kalkan talim zırhı"), price: 90, info: _t("Kılıç düellosunda bir darbe fazla dayanırsın (3 yerine 4 can).") },
   // atlar: pahalı, şartlı ve bakımı akçe ister
   { id: "at_turkmen", cat: "at", kind: "horse", name: _t("Türkmen atı Karayel"), price: 380, need: { binicilik: 20 }, info: _t("Dayanıklı, uysal bir doru. Koşuda nefesi uzundur. Saray içindeki yolların dörtte biri kısalır. Ahır masrafı günde 3 akçe.") },
@@ -107,6 +116,9 @@ export const ITEMS = [
   // hizmetler
   { id: "ulak", cat: "hizmet", kind: "food", name: _t("Atlı ulak"), price: 25, info: _t("Bir sonraki mektubun menzil atlarıyla gider; cevap 1–2 günde gelir.") },
   { id: "seyis_bahsis", cat: "hizmet", kind: "service", name: _t("Seyis Hasan'a bahşiş"), price: 15, info: _t("Seyis atına bir gün fazladan bakar ve yarış rakiplerinin atları hakkında ne biliyorsa anlatır. Atınla bağın güçlenir.") },
+  { id: "bileyci", cat: "hizmet", kind: "service", name: _t("Demirci: kılıcı bileylet"), price: 10, info: _t("Kılıcın on talimde bir körelir; körelmiş kılıcın etkisi yarıya iner. Demirci bileyler, ilk günkü gibi olur.") },
+  { id: "muzisyen", cat: "hizmet", kind: "service", name: _t("Odana musikişinas çağır"), price: 80, info: _t("Bir neyzen ile bir udi odanda çalar. Zihin yorgunluğu −20, beden −5. Günde bir kez.") },
+  { id: "hekimbasi", cat: "hizmet", kind: "service", name: _t("Hekimbaşını özel çağır"), price: 50, info: _t("Şifahanede olmayan ilaçlarla özel tedavi: sağlık +15. Günde bir kez.") },
   { id: "hamam_kese", cat: "hizmet", kind: "service", name: _t("Hamamcıya bahşiş: kese ve masaj"), price: 20, info: _t("Yorgun bedenini usta bir tellak ovar: beden yorgunluğun hemen azalır.") },
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
@@ -136,6 +148,10 @@ export function buyBlock(it) {
   if (it.special) return _t("Çarşıda satılmaz.");
   if (it.daily && S.w.flags["al_" + it.id]) return _t("Hacı Ömer bugün bundan yalnız bir tane satar. Yarın gel.");
   const nb = needBlock(it); if (nb) return nb;
+  if (it.id === "bileyci" && !bestSword()) return _t("Bileyletecek bir çelik kılıcın yok.");
+  if (it.id === "bileyci" && !(S.w.swordWear > 0)) return _t("Kılıcın zaten keskin.");
+  if ((it.id === "muzisyen" || it.id === "hekimbasi") && S.w.counters[it.id + "_gun"] === dayIndex()) return _t("Bugün zaten çağırdın. Yarın yine gelirler.");
+  if (it.id === "hekimbasi" && S.p.health >= 95) return _t("Hekimbaşı: \"Sağlığınız yerinde, şehzadem. İlaç hastaya verilir.\"");
   if (!shopOpen()) return _t("Çarşı kapalı. Hacı Ömer tezgâhını 08:00'de açar, 18:00'de kapatır.");
   if (akce() < it.price) return _t("Yeterli akçen yok. ") + (it.price - akce()) + _t(" akçe daha gerekiyor.");
   return "";
@@ -156,6 +172,9 @@ export function buy(id) {
 // ---------- hizmetler: hemen etkisini gösterir
 export function serviceNow(id) {
   if (id === "seyis_bahsis") { const h = horseState(); h.bond = Math.min(100, h.bond + 5); S.w.counters.seyis_bahsis = (S.w.counters.seyis_bahsis || 0) + 1; hooks.toast(_t("Seyis Hasan bahşişi koynuna koydu: \"Atınız bugün bir padişah atı gibi bakılacak, şehzadem.\" Bağ +5")); }
+  if (id === "bileyci") { S.w.swordWear = 0; hooks.toast(_t("Demirci kılıcını bileyledi; ağzı ışıkta parlıyor.")); }
+  if (id === "muzisyen") { S.w.counters.muzisyen_gun = dayIndex(); addFatigue(-20, -5); hooks.toast(_t("Ney ve ud odanı dolduruyor; bir saat her şeyi unutuyorsun. Zihin −20, beden −5.")); }
+  if (id === "hekimbasi") { S.w.counters.hekimbasi_gun = dayIndex(); S.p.health = Math.min(100, S.p.health + 15); hooks.toast(_t("Hekimbaşı nabzını yoklayıp acı bir ilaç içirdi. Sağlık +15.")); }
   if (id === "hamam_kese") { addFatigue(0, -12); hooks.toast(_t("Tellak seni bir güzel keseledi. Beden yorgunluğun azaldı.")); }
 }
 // ---------- satış: Hacı Ömer yarı fiyatına geri alır
@@ -337,6 +356,12 @@ export function giveGift(id, to) {
   t += "\n\n" + ({ 2: _t("♥ Bayıldı."), 1: _t("♡ Sevdi."), 0: _t("Nazikçe aldı."), "-1": _t("✗ Hoşlanmadı."), "-2": _t("✗✗ Çok kırıldı.") })[sc];
   return t;
 }
+// ---------- cephane: en iyi kılıç, yay ve zırh
+export const bestSword = () => ITEMS.filter(i => i.sword && has(i.id)).sort((a, b) => b.sword - a.sword)[0] || null;
+export const swordDull = () => (S.w.swordWear || 0) >= 10;
+export function swordPower() { const b = bestSword(); return b ? b.sword * (swordDull() ? 0.5 : 1) : 0; }
+export function swordUse() { if (bestSword()) S.w.swordWear = (S.w.swordWear || 0) + 1; }
+export const armorFatigue = () => has("zirh_zincir") ? 0.8 : has("zirh_deri") ? 0.9 : 1;
 export const giftsOwned = () => ITEMS.filter(i => i.kind === "gift" && has(i.id));
 
 // ---------- gelir: her cuma haftalık harçlık; ahır masrafı da haftalık

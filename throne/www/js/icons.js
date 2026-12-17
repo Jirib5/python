@@ -116,6 +116,38 @@ export function drawItem(ctx, w, h, it) {
       ctx.fillStyle = "#7a5a32"; ctx.beginPath(); ctx.moveTo(w * .32, h * .38); ctx.quadraticCurveTo(w * .14, h * .86, w * .5, h * .86); ctx.quadraticCurveTo(w * .86, h * .86, w * .68, h * .38); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .32, h * .38); ctx.lineTo(w * .68, h * .38); ctx.stroke();
       for (let i = 0; i < 3; i++) E(ctx, "#e3c06a", w * (.4 + i * .1), h * .3 - (i % 2) * h * .04, w * .05, w * .05); break;
+    case "kilic_celik": case "kilic_sam": case "kilic_zulfikar": {
+      const blade = id === "kilic_celik" ? "#c8ced6" : id === "kilic_sam" ? "#a8b4c0" : "#d8dce2";
+      ctx.fillStyle = blade; ctx.beginPath(); ctx.moveTo(w * .26, h * .74); ctx.quadraticCurveTo(w * .5, h * .4, w * .86, h * .14); ctx.quadraticCurveTo(w * .6, h * .5, w * .32, h * .8); ctx.closePath(); ctx.fill();
+      if (id === "kilic_zulfikar") { ctx.strokeStyle = blade; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .8, h * .2); ctx.lineTo(w * .92, h * .2); ctx.moveTo(w * .8, h * .2); ctx.lineTo(w * .86, h * .06); ctx.stroke(); ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(w * .34, h * .7); ctx.quadraticCurveTo(w * .5, h * .5, w * .7, h * .32); ctx.stroke(); }
+      if (id === "kilic_sam") { ctx.strokeStyle = "rgba(70,80,95,.55)"; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(w * (.36 + i * .08), h * (.66 - i * .08)); ctx.lineTo(w * (.4 + i * .08), h * (.6 - i * .08)); ctx.stroke(); } }
+      ctx.strokeStyle = id === "kilic_celik" ? "#8a8070" : "#e3c06a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(w * .18, h * .66); ctx.lineTo(w * .4, h * .86); ctx.stroke();
+      ctx.strokeStyle = "#3a2414"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(w * .26, h * .8); ctx.lineTo(w * .14, h * .92); ctx.stroke(); break;
+    }
+    case "yay_kemankes":
+      ctx.strokeStyle = "#3a1a10"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(w * .3, h * .1); ctx.bezierCurveTo(w * .95, h * .25, w * .95, h * .75, w * .3, h * .9); ctx.stroke();
+      ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * .3, h * .1); ctx.bezierCurveTo(w * .95, h * .25, w * .95, h * .75, w * .3, h * .9); ctx.stroke();
+      ctx.strokeStyle = "#e8e0c8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(w * .3, h * .1); ctx.lineTo(w * .3, h * .9); ctx.stroke(); E(ctx, "#c33", w * .76, h * .5, w * .04, w * .04); break;
+    case "cirit_takimi":
+      for (let i = 0; i < 3; i++) { ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(w * (.2 + i * .1), h * .88); ctx.lineTo(w * (.6 + i * .1), h * .14); ctx.stroke(); ctx.strokeStyle = "#7a1f2b"; ctx.beginPath(); ctx.moveTo(w * (.2 + i * .1), h * .88); ctx.lineTo(w * (.25 + i * .1), h * .79); ctx.stroke(); } break;
+    case "zirh_deri":
+      ctx.fillStyle = "#7a4a22"; ctx.beginPath(); ctx.moveTo(w * .3, h * .18); ctx.lineTo(w * .42, h * .26); ctx.lineTo(w * .58, h * .26); ctx.lineTo(w * .7, h * .18); ctx.lineTo(w * .8, h * .36); ctx.lineTo(w * .72, h * .42); ctx.lineTo(w * .72, h * .86); ctx.lineTo(w * .28, h * .86); ctx.lineTo(w * .28, h * .42); ctx.lineTo(w * .2, h * .36); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#a06a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * .5, h * .28); ctx.lineTo(w * .5, h * .86); ctx.stroke(); break;
+    case "zirh_zincir":
+      ctx.fillStyle = "#8a9098"; ctx.beginPath(); ctx.moveTo(w * .3, h * .18); ctx.lineTo(w * .42, h * .26); ctx.lineTo(w * .58, h * .26); ctx.lineTo(w * .7, h * .18); ctx.lineTo(w * .82, h * .42); ctx.lineTo(w * .72, h * .46); ctx.lineTo(w * .74, h * .88); ctx.lineTo(w * .26, h * .88); ctx.lineTo(w * .28, h * .46); ctx.lineTo(w * .18, h * .42); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(220,226,232,.6)"; ctx.lineWidth = 1; for (let y = .3; y < .86; y += .05) for (let x = .32; x < .7; x += .05) { ctx.beginPath(); ctx.arc(w * x, h * y, w * .015, 0, Math.PI * 2); ctx.stroke(); } break;
+    case "bileyci":
+      E(ctx, "#6a6a6a", w * .5, h * .7, w * .26, h * .1); E(ctx, "#8a8a8a", w * .5, h * .5, w * .22, w * .22); E(ctx, "#5a5a5a", w * .5, h * .5, w * .05, w * .05);
+      ctx.strokeStyle = "#d8dce2"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(w * .2, h * .2); ctx.lineTo(w * .52, h * .38); ctx.stroke();
+      for (let i = 0; i < 6; i++) E(ctx, "#f0c040", w * (.56 + i * .04), h * (.32 - (i % 2) * .05), w * .012, w * .012); break;
+    case "muzisyen":
+      ctx.strokeStyle = "#c9a26a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(w * .2, h * .84); ctx.lineTo(w * .46, h * .16); ctx.stroke();
+      for (let i = 0; i < 4; i++) E(ctx, "#3a2414", w * (.27 + i * .045), h * (.66 - i * .12), w * .012, w * .012);
+      E(ctx, "#8a5a2a", w * .66, h * .62, w * .17, h * .2); E(ctx, "#3a2414", w * .66, h * .6, w * .05, w * .05);
+      ctx.strokeStyle = "#6a4020"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(w * .66, h * .44); ctx.lineTo(w * .74, h * .14); ctx.stroke(); break;
+    case "hekimbasi":
+      ctx.fillStyle = "#e8dcc0"; ctx.fillRect(w * .3, h * .34, w * .4, h * .5); ctx.fillStyle = "#4f6a48"; ctx.fillRect(w * .28, h * .26, w * .44, h * .1);
+      ctx.fillStyle = "#b0222e"; ctx.fillRect(w * .46, h * .46, w * .08, h * .26); ctx.fillRect(w * .38, h * .55, w * .24, h * .08); break;
     case "hamam_kese":
       ctx.fillStyle = "#d8cbb0"; ctx.fillRect(w * .26, h * .3, w * .48, h * .44); ctx.strokeStyle = "#a8452f"; ctx.lineWidth = 3;
       for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(w * .26, h * (.36 + i * .1)); ctx.lineTo(w * .74, h * (.36 + i * .1)); ctx.stroke(); }

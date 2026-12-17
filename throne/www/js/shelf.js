@@ -34,7 +34,7 @@ export function openShelf({ books, onRead, onClose }) {
       const c = (BOOK_INFO[b.id] || {}).color || PALETTE[hash(b.id) % PALETTE.length];
       const h = 78 + (hash(b.id + "h") % 22), w = 82 + (hash(b.id + "w") % 18);
       row += `<button type="button" class="shf-b${b.done ? " done" : ""}${b.today ? " today" : ""}" data-book="${esc(b.id)}" style="--c:${c};--hp:${h / 100};--wp:${w / 100}" title="${esc(b.name)}">`
-        + `<i class="shf-band shf-bt"></i><span class="shf-t">${esc(b.name)}</span><i class="shf-band shf-bb"></i>${b.done ? `<em class="shf-ok">✓</em>` : b.today ? `<em class="shf-mark"></em>` : ""}</button>`;
+        + `<i class="shf-band shf-bt"></i><span class="shf-t">${esc(b.name)}</span><i class="shf-band shf-bb"></i>${b.done ? `<em class="shf-ok">${b.badge ? "★" : "✓"}</em>` : b.today ? `<em class="shf-mark"></em>` : ""}</button>`;
     }
     rows += `<div class="shf-row">${row}</div>`;
   }
@@ -69,7 +69,7 @@ function pageHtml(b) {
   const pct = Math.round(100 * Math.min(1, b.read / b.days));
   return `<h4>${esc(b.name)}</h4>${inf.author ? `<p class="shf-au">${esc(inf.author)}</p>` : ""}`
     + `<p class="shf-lv">${esc(BOOK_LEVEL(b.days))} · ${esc(_t`${b.days} günde biter`)}</p>`
-    + `<div class="shf-bar"><i style="width:${pct}%"></i></div><p class="shf-prog">${esc(b.done ? _t("Bitirdin ✓") : _t`Okunan: ${b.read}/${b.days} gün`)}</p>`
+    + `<div class="shf-bar"><i style="width:${pct}%"></i></div><p class="shf-prog">${esc(b.done ? (b.badge ? _t("Bitirdin ✓ · ★ Hocanın rozeti") : _t("Bitirdin ✓ · Rozet için hocana anlat")) : _t`Okunan: ${b.read}/${b.days} gün`)}</p>`
     + (inf.perk ? `<p class="shf-perk"><b>✦ ${esc(b.done ? _t("Kazancın:") : _t("Bitirince:"))}</b> ${esc(inf.perk)}</p>` : "")
     + `<p class="shf-info">${esc(b.info || "")}</p>`;
 }

@@ -56,6 +56,7 @@ export function adHurry() {
 
 // Mekân sahnelerine başka modüllerin eklediği seçenekler: (sc, mekân, here) => seçenek | [seçenekler] | null
 export const sceneExtras = [];
+export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
 const EXIT_RE = /^(Ayrıl|Geri|Geri dön|Vazgeç|Cancel|Never mind)$|^(Leave|Back|Go back|Get up)\b|\s(çık|ayrıl|kalk)$/i;
@@ -902,6 +903,7 @@ export function openScene(id) {
   const el = $("scene"); el.hidden = false; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
   hooks.sound("page");
   sc.enter();
+  for (const f of sceneEnterHooks) try { f(id); } catch (e) { console.warn(e); }
   drawArt();
   render();
 }
