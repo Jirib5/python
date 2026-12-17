@@ -65,7 +65,7 @@ export function showThrone() {
     [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehnâme, Siyer, Siyasetnâme, Hümâyûnnâme gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
   ];
   const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`
-    + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Beşinci gün büyük haber gelir; ondan sonra istediğin zaman tahta yürüyebilirsin.`}</p>`
+    + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Yıllar geçsin\" kartından istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t`Şu an öğrenme günlerindesin (Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}). Öğrenme günlerin bitince istediğin zaman tahta yürüyebilirsin.`}</p>`
     + _t`<h4 class="ni-g">O gece önüne çıkacak yollar</h4><div class="ty-opts">`
     + optRow(_t("🗡 Suikast"), O.suikast, _t("gözlem, siyaset, Manisa'daki kulak, itibar"))
     + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, kulak, mutfaktaki dostların"))

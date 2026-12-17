@@ -29,7 +29,7 @@ const adil = (n = 1) => addCounter("adalet", ((S.w.books || {}).kitap_ahlak || 0
 // seçenek: { t, to, min, kind, tr: {özellik: artış}, need: [özellik, değer], cost, fx(), if(), main, small, who, busy }
 const EVENTS = [
   // ---------------------------------------------------------- 1. gün sabahı: babanın divanı (siyaset)
-  { id: "babadivan", day: 0, span: 0, place: "baba", from: 480, to: 600, who: "baba", title: _t("Babanın divanı"),
+  { id: "babadivan", planned: true, day: 0, span: 0, place: "baba", from: 480, to: 600, who: "baba", title: _t("Babanın divanı"),
     invite: _t`Babanın çavuşu kapında: "Şehzade Selim hazretleri divanda. 'Oğlum da gelsin, dinlesin,' buyurdu."`,
     star: _t("Babanın divanında otur"),
     n: {
@@ -101,7 +101,7 @@ const EVENTS = [
     } },
 
   // ---------------------------------------------------------- 2. gün: arzuhal divanı (siyaset)
-  { id: "divan", day: 1, place: "baba", from: 570, to: 750, who: "bayram", title: _t("Arzuhal divanı"),
+  { id: "divan", planned: true, day: 1, place: "baba", from: 570, to: 750, who: "bayram", title: _t("Arzuhal divanı"),
     invite: _t`Babanın yokluğunda sancağın kethüdası Bayram Ağa selamlıkta arzuhal dinleyecek. Bir çavuş geldi: "Ağa, şehzademiz de teşrif etsin, halk onu görsün, diyor."`,
     star: _t("Bayram Ağa'nın arzuhal divanına katıl"),
     n: {
@@ -358,7 +358,7 @@ const EVENTS = [
     } },
 
   // ---------------------------------------------------------- 5. gün: Bursalı müderrisle münazara (zekâ, siyaset)
-  { id: "munazara", day: 4, place: "kutuphane", from: 840, to: 1020, who: "muderris", title: _t("Bursalı müderris"),
+  { id: "munazara", planned: true, day: 4, place: "kutuphane", from: 840, to: 1020, who: "muderris", title: _t("Bursalı müderris"),
     invite: _t`Bursa'dan gelen müderris Lütfullah Efendi kütüphanede hocan Sinan Efendi'yle tartışıyormuş. Sesleri koridordan duyuluyor; Abdi Efendi seni de çağırtmış.`,
     star: _t("Müderris ile hocan tartışıyor"),
     n: {
@@ -533,7 +533,8 @@ export const activeEvents = () => EVENTS.filter(open);
 // Bugün sekmesi için: bugünün olayları (geçmiş, açık, yakında)
 export function todayEvents() {
   const d = dayIndex(), m = mod();
-  return EVENTS.filter(ev => d >= ev.day && d <= lastDay(ev) && (!ev.when || ev.when()) && st(ev.id).done == null && m < ev.to)
+  // Sürprizler önceden bilinmez: yalnız önceden duyurulan işler (divan, misafir âlim) saatinden önce görünür.
+  return EVENTS.filter(ev => d >= ev.day && d <= lastDay(ev) && (!ev.when || ev.when()) && st(ev.id).done == null && m < ev.to && (ev.planned || m >= ev.from))
     .map(ev => ({ id: ev.id, title: ev.title, place: ev.place, from: ev.from, to: ev.to, now: isBetween(ev.from, ev.to) }));
 }
 hooks.todayEvents = () => {

@@ -664,7 +664,7 @@ SCENES.avlu = () => {
     },
     choices: () => {
       const list = [idleChoice("avlu", _t("Kapıdan dışarıyı izle (30 dk)"), watch)];
-      if (isBetween(480, 1080)) list.push({ text: _t("Hacı Ömer'in sandıklarına bak"), fn: () => { sc.leave(); showTab("carsi"); }, main: true });
+      if (isBetween(480, 1080)) list.push({ text: _t("Hacı Ömer'in sandıklarına bak"), fn: () => { sc.leave(); R.chestOnly = true; R.html = {}; showTab("carsi"); }, main: true });
       if (!flag("muhafiz")) list.push({ text: _t("Muhafızlarla konuş (15 dk)"), fn: guards });
       if (ch() === 2 && !c().ipucu_avlu && c().avlu_gece && isBetween(1260, 1410)) list.push({ text: _t("Davud'la konuş (15 dk)"), fn: nightGuard, main: true });
       return list;

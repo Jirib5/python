@@ -109,7 +109,8 @@ const ACTIONS = {
   scene: id => openScene(id),
   go: id => goTo(id),
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
-  tab: id => { sound("click"); R.stableOnly = false; showTab(id); },
+  backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
+  tab: id => { sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
   cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
   buy(id) {
     const it = ITEM[id];
@@ -208,7 +209,7 @@ document.addEventListener("click", e => {
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
   if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { sound("click"); showTab(t.dataset.tab); return; }
+  if (t) { sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
   const v = e.target.closest("[data-vote]");

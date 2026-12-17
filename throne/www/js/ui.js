@@ -131,8 +131,8 @@ const SCREENS = {
     const cat = R.shopCat || "kiyafet";
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
     // Ahırdan gelince: yalnızca sahip olduğun atlar ve takımlar, geri dönüş tuşuyla.
-    const stableOnly = !!R.stableOnly;
-    const cards = ITEMS.filter(i => stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
+    const stableOnly = !!R.stableOnly, chestOnly = !stableOnly && !!R.chestOnly;
+    const cards = ITEMS.filter(i => chestOnly ? i.cat === "kiyafet" && (i.price > 0 || i.kind === "outfit" || i.special) : stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
       const owned = it.kind === "outfit" ? ownsOutfit(it) : it.special ? n > 0 : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
@@ -178,6 +178,8 @@ const SCREENS = {
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
     if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in tezgâhında, avluda satılır.</p></div>`
       + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in tezgâhından alabilirsin."), "muted")}</div>`;
+    if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
+      + btn(_t("← Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
     return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
@@ -199,7 +201,7 @@ const SCREENS = {
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
     }).join("");
     const chapHead = free ? _t`Serbest · Fırsatlar` : _t`Öğrenme günleri · Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}`;
-    const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(ch.title + " · " + _t("Hedefler sana sarayı öğretir. Beşinci gün büyük haber gelir; ondan sonra serbestsin."));
+    const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(ch.title + " · " + _t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
     const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
     const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
@@ -312,10 +314,18 @@ const SCREENS = {
   ozellik() {
     const tv = id => S.p.traits[id] || 0;
     const tier = v => v >= 75 ? _t("Usta") : v >= 50 ? _t("Güçlü") : v >= 30 ? _t("Gelişiyor") : v >= 15 ? _t("Acemi") : _t("Zayıf");
+    // Dereceler basamak basamak: her basamak bir öncekinden uzun, yükseldikçe kazanç da azalır.
+    const STEPS = [0, 15, 30, 50, 75, 100];
+    const tierPct = v => { const i = Math.max(0, STEPS.findIndex(x => x > v) - 1), lo = STEPS[i], hi = STEPS[i + 1] || 100; return v >= 100 ? 100 : Math.min(100, (v - lo) / (hi - lo) * 100); };
+    const nextTierTxt = v => {
+      const hi = STEPS.find(x => x > v), rate = Math.round(traitRate(v) * 100);
+      const slow = rate >= 60 ? _t("hızlı") : rate >= 35 ? _t("yavaşlıyor") : rate >= 15 ? _t("zor") : _t("çok zor");
+      return hi && hi < 100 ? _t`Sonraki derece <b>${tier(hi)}</b>: ${Math.ceil(hi - v)} puan · gelişme ${slow} (%${rate})` : hi ? _t`Ustalığın son basamağı · gelişme ${slow} (%${rate})` : _t("Tam ustalık");
+    };
     const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
     const top = sorted[0], second = sorted[1];
     const NATURE = { zeka: _t("âlim ruhlu"), gozlem: _t("keskin gözlü"), sabir: _t("sabırlı"), kuvvet: _t("pehlivan yapılı"), dayaniklilik: _t("yorulmak bilmez"), binicilik: _t("iyi süvari"), cesaret: _t("yürekli"), sosyal: "sevilen", siyasi: _t("devlet adamı tabiatlı") };
-    let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Yükseldikçe gelişmeleri yavaşlar.</p></div>`
+    let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır.</p></div>`
       + _t`<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
     { const n = nisanCount(), nx = nextUnvan(n);
       out += _t`<div class="ni-strip"><span>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
@@ -325,9 +335,10 @@ const SCREENS = {
         const v = tv(t.id), open = R.openTraits.has(t.id);
         return `<div class="card tr-card tr-${g}${open ? " open" : ""}"><div class="trait"><span>${esc(t.name)}</span><em class="tr-tier">${tier(v)}</em><span class="v">${Math.floor(v)}</span>`
           + `<button type="button" class="b s q" data-act="info" data-arg="${t.id}" aria-expanded="${open}" aria-label="${esc(t.name)}: ${_t("hakkında")}">?</button></div>`
-          + `<div class="pip"><i style="width:${Math.min(100, v).toFixed(1)}%"></i></div>`
+          + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div>`
+          + `<p class="tr-next">${nextTierTxt(v)}</p>`
           + `<ul class="tr-does">${(open ? t.does : t.does.slice(0, 1)).map(d => `<li>${esc(d)}</li>`).join("")}</ul>`
-          + (open ? p(t.info, "muted") + p(_t("Şu anki gelişme hızı: %") + Math.round(traitRate(v) * 100) + ".", "small") : "") + `</div>`;
+          + (open ? p(t.info, "muted") : "") + `</div>`;
       }).join("") + `</div>`;
     }
     return out;
@@ -434,8 +445,8 @@ export function render() {
 export function showTab(id) {
   if (R.scene || !SCREENS[id]) return;
   R.tab = id;
-  if (id !== "carsi") R.stableOnly = false;
-  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && R.stableOnly)));
+  if (id !== "carsi") R.stableOnly = R.chestOnly = false;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && (R.stableOnly || R.chestOnly))));
   document.querySelectorAll(".screen").forEach(s => { s.hidden = s.id !== "s-" + id; s.classList.remove("fade"); });
   const scr = $("s-" + id); void scr.offsetWidth; scr.classList.add("fade");
   R.html[id] = null; R.html.chips = null;
