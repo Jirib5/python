@@ -958,5 +958,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, nextMonth, select, clickWorld, get G() { return G; }, courtActive };
+export const REALM_TEST = { U, act, nextMonth, select, clickWorld, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

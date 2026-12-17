@@ -93,31 +93,31 @@ export function stableUpkeep(days = 1) {
 }
 
 // ---------- at koşuları
-const RV = (name, horse, coat, mane, robe, hiz, dayan, skill, style) => ({ name, horse, coat, mane, robe, hiz, dayan, skill, style });
+const RV = (name, horse, coat, mane, robe, hiz, dayan, skill, style, short) => ({ name, horse, coat, mane, robe, hiz, dayan, skill, style, short });   // short: yarışta ad etiketi
 export const RACES = [
   {
     id: "cocuk", tier: 1, name: _t("Sipahi çocuklarının koşusu"), place: _t("Porsuk çayırı"), days: [1, 3, 5], entry: 5, len: 1500, jumps: 2,
     prize: [60, 25, 10], itibar: [4, 2, 0],
     info: _t("Sipahi ve ağa oğullarının haftalık koşusu. Kırat'la bile kazanılabilir; iyi zamanlama yeter."),
-    rivals: [RV(_t("Bali'nin oğlu Mustafa"), _t("Doru kısrak"), "#8a5a34", "#2a1a10", "#5a6a2a", 47, 60, .72, "erken"),
-             RV(_t("Seyis'in yeğeni Hızır"), _t("Yağız tay"), "#3a2a22", "#120a06", "#6a3a2a", 52, 50, .62, "dengeli"),
-             RV(_t("Kethüda oğlu Ahmed"), _t("Al at"), "#a0522d", "#3a1a0a", "#2a4a7a", 50, 58, .7, "son")],
+    rivals: [RV(_t("Bali'nin oğlu Mustafa"), _t("Doru kısrak"), "#8a5a34", "#2a1a10", "#5a6a2a", 47, 60, .72, "erken", "Mustafa"),
+             RV(_t("Seyis'in yeğeni Hızır"), _t("Yağız tay"), "#3a2a22", "#120a06", "#6a3a2a", 52, 50, .62, "dengeli", "Hızır"),
+             RV(_t("Kethüda oğlu Ahmed"), _t("Al at"), "#a0522d", "#3a1a0a", "#2a4a7a", 50, 58, .7, "son", "Ahmed")],
   },
   {
     id: "sancak", tier: 2, name: _t("Sancak koşusu"), place: _t("Porsuk çayırı"), days: [4, 6], entry: 25, len: 1900, jumps: 3, after: "cocuk",
     prize: [190, 70, 25], itibar: [9, 4, 1],
     info: _t("Kütahya sipahilerinin cuma ve pazar koşusu. Kırat burada zorlanır; Türkmen atı ya da iyi bir takım gerekir."),
-    rivals: [RV(_t("Sipahi Bali"), _t("Karakaş"), "#2a201a", "#0a0604", "#6a2a2a", 60, 70, .8, "dengeli"),
-             RV(_t("Türkmen beyinin oğlu Durmuş"), _t("Boz Yel"), "#9a9488", "#4a4640", "#7a5a2a", 63, 78, .72, "son"),
-             RV(_t("Kadı'nın oğlu Mehmed"), _t("Arap kısrağı"), "#efe8dc", "#a8a090", "#2a2a5a", 67, 52, .66, "erken")],
+    rivals: [RV(_t("Sipahi Bali"), _t("Karakaş"), "#2a201a", "#0a0604", "#6a2a2a", 60, 70, .8, "dengeli", "Bali"),
+             RV(_t("Türkmen beyinin oğlu Durmuş"), _t("Boz Yel"), "#9a9488", "#4a4640", "#7a5a2a", 63, 78, .72, "son", "Durmuş"),
+             RV(_t("Kadı'nın oğlu Mehmed"), _t("Arap kısrağı"), "#efe8dc", "#a8a090", "#2a2a5a", 67, 52, .66, "erken", "Mehmed")],
   },
   {
     id: "bayram", tier: 3, name: _t("Sancakbeyi'nin büyük koşusu"), place: _t("Kütahya ovası"), days: [4], entry: 60, len: 2300, jumps: 4, after: "sancak",
     prize: [520, 160, 50], itibar: [16, 7, 2],
     info: _t("Cuma günleri sancakbeyinin ödüllü büyük koşusu. Ovanın en iyi atları gelir; ancak soylu bir at ve usta bir binici kazanır."),
-    rivals: [RV(_t("Çuhadar Hüsrev"), _t("Yıldız"), "#6a3a22", "#1a0a04", "#7a1f2b", 76, 70, .84, "dengeli"),
-             RV(_t("Yörük Ali"), _t("Kır Şimşek"), "#d8d2c6", "#7a7468", "#3a5a3a", 74, 84, .78, "son"),
-             RV(_t("Dulkadirli Murtaza Bey"), _t("Al Yele"), "#8a3a1a", "#2a0a04", "#4a2a6a", 81, 62, .8, "erken")],
+    rivals: [RV(_t("Çuhadar Hüsrev"), _t("Yıldız"), "#6a3a22", "#1a0a04", "#7a1f2b", 76, 70, .84, "dengeli", "Hüsrev"),
+             RV(_t("Yörük Ali"), _t("Kır Şimşek"), "#d8d2c6", "#7a7468", "#3a5a3a", 74, 84, .78, "son", "Ali"),
+             RV(_t("Dulkadirli Murtaza Bey"), _t("Al Yele"), "#8a3a1a", "#2a0a04", "#4a2a6a", 81, 62, .8, "erken", "Murtaza")],
   },
 ];
 export const RACE_FROM = 870, RACE_UNTIL = 1050;   // 14:30 – 17:30

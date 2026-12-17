@@ -27,7 +27,7 @@ export function horseRace(cv, o) {
     obs.push({ x: Math.round(len * u), kind: i % 2 ? "hendek" : "cit" });
   }
   const mk = (r, lane, you) => ({
-    name: r.name, horse: r.horse, coat: r.coat, mane: r.mane, robe: r.robe, lane, you,
+    name: r.name, short: r.short, horse: r.horse, coat: r.coat, mane: r.mane, robe: r.robe, lane, you,
     top: you ? topOf(horse.hiz) * (fx.speed || 1) * (0.94 + B / 1250) * (0.94 + bond / 1250) : topOf(r.hiz) * 0.93 * (0.97 + Math.random() * 0.05),
     dayan: you ? horse.dayan : r.dayan, skill: r.skill ?? 1, style: r.style || "dengeli",
     pos: 0, v: 0, boost: 0, nefes: 100, winded: false, push: false, air: 0, down: 0, ph: Math.random() * 6, cleared: new Set(), decided: {}, fin: null, wob: 0,
@@ -197,7 +197,7 @@ export function horseRace(cv, o) {
           gallopHorse(ctx, x, y - air * s * 0.5, s, r.air > 0 ? 0.15 : r.ph, { coat: r.coat, mane: r.mane, tack, speed: 1,
             rider: { robe: r.robe, trim: r.you ? rider.look.trim : "#e3c06a", plume: r.you ? rider.look.plume : null, head: r.you ? null : "takke" } });
         }
-        if (!r.you && st.phase !== "count") { tag(ctx, r.name.split(" ").pop(), x, y - s * 1.3, h); }
+        if (!r.you && st.phase !== "count") { tag(ctx, r.short || r.name.split(" ").pop(), x, y - s * 1.3, h); }
         if (r.you) { ctx.fillStyle = "#E8C27A"; ctx.beginPath(); ctx.moveTo(x, y - s * 1.32 - air * s * 0.5); ctx.lineTo(x - 7, y - s * 1.45 - air * s * 0.5); ctx.lineTo(x + 7, y - s * 1.45 - air * s * 0.5); ctx.fill(); }
       }
       rail(ctx, w, h * 0.885, px, camX, 1);
@@ -277,7 +277,7 @@ export function horseRace(cv, o) {
         const a = clamp((st.t - mm.at) / 1.4, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.font = _t`700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
-        const y = fs * 4.4 + big * 0.9 + h * 0.04 - a * h * 0.04 + off; off += big * mm.big * 1.15; void i;
+        const y = fs * 4.4 + big * 0.9 + h * 0.04 - a * h * 0.04 + off; off += big * mm.big * 1.3; void i;
         ctx.strokeText(mm.text, w / 2, y); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, y); ctx.restore();
       });
       // sonuç

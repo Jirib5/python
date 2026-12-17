@@ -89,7 +89,7 @@ async function pull(st, spine) {
   spine.classList.add("pull");
   await wait(240);
   const vw = window.innerWidth, vh = window.innerHeight;
-  const W = Math.min(300, (vw - 16) / 2), H = vw < 600 ? Math.min(vh - 110, W * 2.7) : Math.min(W * 1.42, vh - 70);   // telefonda sayfalar uzun
+  const W = Math.min(340, (vw - 16) / 2), H = vw < 600 ? Math.min(vh - 110, W * 2.7) : Math.min(W * 1.42, vh - 70);   // telefonda sayfalar uzun
   const c = (BOOK_INFO[b.id] || {}).color || PALETTE[hash(b.id) % PALETTE.length];
   const bk = document.createElement("div");
   bk.className = "shf-book"; bk.style.cssText = `--c:${c};width:${W * 2}px;height:${H}px;left:${(vw - W * 2) / 2}px;top:${(vh - H) / 2}px`;

@@ -1,5 +1,5 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday, fmtDur, MIN } from "./util.js";
@@ -37,7 +37,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim");
   $("modal").classList.toggle("htm", !!html);
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
@@ -68,6 +68,21 @@ export function notice(title, text, kind = "news") {
 }
 
 // ============================================================ küçük parçalar
+// Günlük kayıtları yazıldığı dilde saklanır; dil değişince bilinen kayıtlar (ya da "önek: ayrıntı" biçimindekilerin öneki) çevrilir
+const JT = new Map();
+function jText(t) {
+  if (!isEN || !t) return t;
+  if (JT.has(t)) return JT.get(t);
+  const tr = x => { const w = _t(x); return w !== x ? w : null; };
+  if (/^Öğrendin \(/.test(t)) { const v = "Learned (" + t.slice(10); JT.set(t, v.includes(": ") ? v.slice(0, v.indexOf(": ") + 2) + jText(v.slice(v.indexOf(": ") + 2)) : v); return JT.get(t); }
+  let out = tr(t);
+  // "önek: ayrıntı" → iki yanı ayrı ayrı
+  if (!out && t.includes(": ")) { const i = t.indexOf(": "), l = t.slice(0, i), r = t.slice(i + 2); const L = tr(l) || tr(l + ": "), R = jText(r); if (L || R !== r) out = (L ? L.replace(/:\s*$/, "") : l) + ": " + R; }
+  // ad + bilinen kuyruk ("Kırat" + "'ı tımar ettin; …") ya da bilinen baş + ad
+  if (!out) for (let i = 1; i < Math.min(t.length - 4, 48) && !out; i++) if (/['’ ]/.test(t[i])) { const w = tr(t.slice(i)); if (w) out = t.slice(0, i) + w; }
+  if (!out) for (let j = t.length - 1; j > 6 && !out; j--) if (/[ :(]/.test(t[j])) { const w = tr(t.slice(0, j + 1)); if (w) out = w + t.slice(j + 1); }
+  out = out || t; JT.set(t, out); return out;
+}
 const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""}"><h3>${esc(title)}</h3>${inner}</div>`;
 const p = (t, cls = "") => `<p${cls ? _t` class="${cls}"` : ""}>${esc(t)}</p>`;
 const btn = (text, act, arg = "", o = {}) =>
@@ -223,12 +238,30 @@ const SCREENS = {
     const evRow = e => `<li class="${e.now ? "now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
       + (e.now && S.p.loc !== e.place ? btn(_t("Git"), "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
     const evCard = stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
-      + (daily.length ? _t`<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
+      + (daily.length ? _t`<details class="daily" open><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
-    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + calCard + taht
+    // sol sütun: sahnenin altında günün akışı, takvim, son kayıtlar ve günün sözü
+    const KIND_ICON = { olay: "✦", duyulan: "👂", beden: "❖", ders: "✎", mektup: "✉" };
+    const recent = S.j.slice(-5).reverse().map(e => `<li><i aria-hidden="true">${KIND_ICON[e.kind] || "·"}</i><div><span>${esc(jText(e.text))}</span><small>${e.day === dayIndex() ? _t("bugün") : e.day === dayIndex() - 1 ? _t("dün") : (dayIndex() - e.day) + _t(" gün önce")} · ${fmtTime(e.t % 1440)}</small></div></li>`).join("");
+    const recCard = recent ? card(_t("Son kayıtlar"), `<ul class="recent">${recent}</ul>` + row(btn(_t("Günlüğü aç"), "tab", "gunluk", { s: 1 })), "side recc") : "";
+    const SOZ = [
+      [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), "Kanunî Sultan Süleyman (Muhibbî)"],
+      [_t("Adalet mülkün temelidir."), _t("eski söz")],
+      [_t("Bilgi sultanların süsüdür; cahil sultan, kör kılıçtır."), _t("Hoca Sinan Efendi'nin öğüdü")],
+      [_t("Ağaç yaşken eğilir."), _t("atasözü")],
+      [_t("Bir ülkeyi yıkmak bir günlük iş, kurmak bir ömürlük."), _t("Lala'nın sözü")],
+      [_t("Söz ola kese savaşı, söz ola kestire başı."), "Yunus Emre"],
+      [_t("Padişah olan, önce kendi nefsine hükmeder."), _t("Kâbusnâme'den")],
+      [_t("Sabır acıdır, meyvesi tatlıdır."), _t("atasözü")],
+      [_t("Kişi kendi ününü kılıçla değil, adaletle kazanır."), _t("Ferhad Ağa'nın sözü")],
+    ];
+    const soz = SOZ[dayIndex() % SOZ.length];
+    const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
+    R.html.sideNext = evCard + calCard + recCard + sozCard;
+    return reign + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
       + heybe()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))
@@ -318,7 +351,7 @@ const SCREENS = {
     out += `<div class="grid">`;
     for (const d of shown) {
       const list = S.j.filter(e => e.day === d && keep(e)).reverse().map(e =>
-        `<div class="entry kind-${esc(e.kind)}"><div class="meta">${fmtTime(e.t)} · <span class="k">${esc(KIND_NAMES[e.kind] || e.kind)}</span></div><div>${esc(e.text)}</div></div>`).join("");
+        `<div class="entry kind-${esc(e.kind)}"><div class="meta">${fmtTime(e.t)} · <span class="k">${esc(KIND_NAMES[e.kind] || e.kind)}</span></div><div>${esc(jText(e.text))}</div></div>`).join("");
       out += card(fmtDate(d) + ", " + weekday(d), list);
     }
     return out + `</div>`;
@@ -426,6 +459,7 @@ export function render() {
     if (R.tab === "bugun") {
       const html = SCREENS.bugun();
       if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; }
+      if (R.html.side !== R.html.sideNext) { $("hero-side").innerHTML = R.html.sideNext; R.html.side = R.html.sideNext; }
       const cap = heroCaption();
       if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
       drawHero();
