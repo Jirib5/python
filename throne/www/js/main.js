@@ -22,6 +22,7 @@ import "./vaults.js";
 import "./rehber.js";
 import "./kervan.js";
 import "./gardirop.js";
+import { showPreview } from "./onizleme.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
@@ -86,7 +87,7 @@ function startNew(given) {
   if (R.scene) closeScene();
   newGame(given);
   showTab("bugun");
-  toast(_t("Yeni bir gün başlıyor. Saat haritada akar; bir yere girince ya da biriyle konuşunca bekler."));
+  R.preview = true; setTimeout(showPreview, 700);
 }
 
 const ACTIONS = {
@@ -141,6 +142,8 @@ const ACTIONS = {
   use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
+  guideoff: () => { settings.guide = false; saveSettings(); R.html = {}; render(); toast(_t("Rehber gizlendi. İstersen Ayarlar'dan yeniden açabilirsin.")); },
+  preview: () => { closeModal(); showPreview(); },
   jfrom: () => { sound("click"); R.jBack = 1; showTab("gunluk"); },
   jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
   letter: i => openLetter(+i),
@@ -163,6 +166,7 @@ const ACTIONS = {
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
     if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Görevler, ipuçları ve haritada altın ok")) + `<div class="st-acts">`
+      + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
       + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
@@ -350,7 +354,7 @@ function hideTitle() {
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
-  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }, skipLang === true); };
@@ -363,7 +367,7 @@ function slotHtml(i) {
   const pl = (PLACES[d.p.loc] || PLACES.oda).name;
   const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
   return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
-    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe · Bölüm ${d.w.chapter}: ${ch.title}</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
+    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 function showSlots() {
@@ -402,6 +406,7 @@ document.addEventListener("click", e => {
   if (k === "nisan") return showNisan();
   if (k === "ihsan") return showIhsan("sehzade", true);
   if (k === "save") { closeModal(); return ACTIONS.save(); }
+  if (k === "preview") { closeModal(); return showPreview(); }
   if (k === "title") return showTitle();
   if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
   if (k === "new") return ACTIONS.newgame();

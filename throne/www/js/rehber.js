@@ -26,13 +26,13 @@ const note = (title, text, kind = "gold") => { if (hooks.notice) hooks.notice(ti
 export const TASKS = [
   { day: 0, id: "gez", t: _t("Sarayı tanı: bir günde 5 farklı yere git"), how: _t("Saray sekmesinde haritadan bir yere dokun, Git'e bas."),
     prog: d => Math.min(5, d.places.length) + "/5", ok: d => d.places.length >= 5, akce: 25, nisan: _t("Meraklı Şehzade") },
-  { day: 1, id: "ders_talim", t: _t("Aynı gün hem ders yap hem talimde çalış"), how: _t("Sabah Ders odasında bir ders, öğleden sonra Talim meydanında ok ya da kılıç."),
+  { day: 0, id: "ders_talim", t: _t("Aynı gün hem ders yap hem talimde çalış"), how: _t("Sabah Ders odasında bir ders, öğleden sonra Talim meydanında ok ya da kılıç."),
     prog: d => (d.ders ? "✓ " : "· ") + _t("ders") + "  " + (d.talim ? "✓ " : "· ") + _t("talim"), ok: d => d.ders && d.talim, akce: 15 },
-  { day: 2, id: "hediye", t: _t("Birine hediye ver"), how: _t("Hacı Ömer'in tezgâhından (Çarşı sekmesi) bir şey al, sonra o kişinin yanında \"Hediye ver\" seç."),
+  { day: 0, id: "hediye", t: _t("Birine hediye ver"), how: _t("Hacı Ömer'in tezgâhından (Çarşı sekmesi) bir şey al, sonra o kişinin yanında \"Hediye ver\" seç."),
     prog: d => giftCount() > d.gift0 ? "✓" : "0/1", ok: d => giftCount() > d.gift0, akce: 10, fx: () => changeRel("anne", "sevgi", 2), fxText: _t("annen gururlandı") },
-  { day: 3, id: "uc_is", t: _t("Bir günde üç farklı türde iş yap"), how: _t("Zihinsel (ders, kitap), bedensel (talim, at), sosyal (konuşma) ve dinlenme işleri ayrı türlerdir."),
+  { day: 1, id: "uc_is", t: _t("Bir günde üç farklı türde iş yap"), how: _t("Zihinsel (ders, kitap), bedensel (talim, at), sosyal (konuşma) ve dinlenme işleri ayrı türlerdir."),
     prog: d => Math.min(3, d.kinds.length) + "/3", ok: d => d.kinds.length >= 3, akce: 0, nisan: _t("Vaktin ustası") },
-  { day: 4, id: "sir", t: _t("Bir sır öğren: günlüğüne bir duyduğun ya da gözlediğin şey düşsün"), how: _t("İnsanlarla konuş, kulak kabart, etrafı gözle. Günlük sekmesinde 👂 işaretli kayıtlar."),
+  { day: 1, id: "sir", t: _t("Bir sır öğren: günlüğüne bir duyduğun ya da gözlediğin şey düşsün"), how: _t("İnsanlarla konuş, kulak kabart, etrafı gözle. Günlük sekmesinde 👂 işaretli kayıtlar."),
     prog: d => secretToday(d) ? "✓" : "0/1", ok: d => secretToday(d), akce: 20, nisan: _t("Dikkatli Şehzade") },
 ];
 const secretToday = d => S.j.slice(d.j0).some(e => ["duyulan", "gozlem", "dogrulanmis"].includes(e.kind));
@@ -114,12 +114,12 @@ hooks.guideCard = () => {
   const rows = TASKS.map((t, i) => {
     const done = !!g.done[t.id], open = di >= t.day, cur = open && !done && TASKS.findIndex(x => !g.done[x.id] && di >= x.day) === i;
     const rw = [t.akce ? "+" + t.akce + _t(" akçe") : "", t.nisan ? "✪ " + t.nisan : ""].filter(Boolean).join(" · ");
-    return `<li class="${done ? "done" : open ? "" : "later"}${cur ? " cur" : ""}"><i aria-hidden="true">${done ? "✓" : open ? i + 1 : "·"}</i><span>${esc(open ? t.t : _t("Gün ") + (i + 1) + _t(" · o gün açılır"))}`
+    return `<li class="${done ? "done" : open ? "" : "later"}${cur ? " cur" : ""}"><i aria-hidden="true">${done ? "✓" : open ? i + 1 : "·"}</i><span>${esc(open ? t.t : _t("Gün ") + (t.day + 1) + _t(" · o gün açılır"))}`
       + (open && !done ? ` <em>${esc(t.prog(d))}</em>` + (cur ? `<small class="g-how">${esc(t.how)}</small>` : "") : "")
       + (rw && open ? `<small class="g-rw">${esc(rw)}</small>` : "") + `</span></li>`;
   }).join("");
-  return `<div class="card wide guide"><h3>${esc(_t("İlk günler rehberi"))} · ${esc(_t("Gün "))}${Math.min(5, di + 1)}</h3>`
-    + `<ul class="goals">${rows}</ul><p class="small muted">${esc(_t("Beşini de bitirene: +50 akçe ve \"Hazır Şehzade\" nişanı. Ayarlar'dan kapatılabilir."))}</p></div>`;
+  return `<div class="card wide guide"><div class="g-head"><h3>${esc(_t("İlk günler rehberi"))}</h3><button type="button" class="b s g-hide" data-act="guideoff">${esc(_t("Gizle"))}</button></div>`
+    + `<ul class="goals">${rows}</ul><p class="small muted">${esc(_t("Beşini de bitirene: +50 akçe ve \"Hazır Şehzade\" nişanı. Gizlersen Ayarlar'dan yeniden açabilirsin."))}</p></div>`;
 };
 
 // haritada bugünkü göreve giden ok
