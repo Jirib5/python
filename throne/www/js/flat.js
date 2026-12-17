@@ -671,12 +671,27 @@ const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmey
 export const hasFlat = id => !!SC[id];
 
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
+// Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
+export const MEWALK = { on: false, q: 0, look: null };
+const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [220, 980, 712, 150] };
+function meWalking(ctx, id, t, mw) {
+  const P = WALKPATH[id]; if (!P) return false;
+  const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
+  const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];
+  person(ctx, x, P[2], s, { act: "walk", t, dir: 1, robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", hat: "sarik", plume: lk.plume, seed: 4.2 });
+  // başının üstünde küçük altın işaret: "bu sensin"
+  const ty = P[2] - s * 1.32 + Math.sin(t * 3) * 3;
+  ctx.fillStyle = "#E8C27A"; ctx.strokeStyle = "rgba(40,20,10,.6)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x - 13, ty - 15); ctx.lineTo(x + 13, ty - 15); ctx.lineTo(x, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
+  return true;
+}
 export function drawFlat(ctx, w, h, m, id, o = {}) {
   const f = SC[id]; if (!f) return null;
   const M = frame(w, h, { fy: DEF_FY[id] ?? 0.5, ...o }), t = o.t ?? performance.now() / 1000, day = daylight(m);
   const c = { ctx, m, t, day, awake: m >= 390 && m < 1170, o, talk: [], lamps: [] };
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   f(c);
+  { const mw = o.meWalk || (MEWALK.on ? MEWALK : null); if (mw) MEWALK.drawn = meWalking(ctx, id, t, mw); }
   const indoor = ["oda", "sofra", "anne", "ders", "kutuphane", "ahir", "yatak", "masa"].includes(id);
   if (id !== "ruya" && id !== "masa") veil(ctx, day, indoor ? 0.4 : 0.55);
   c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));

@@ -21,6 +21,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.37.2 güncellemesi: şehzade sahnenin içinde yürür
+
+- Bahçeyi keşfederken, bahçede yürürken, talimde koşarken ve ok toplarken şehzade artık ekranın önünde değil, sahnenin kendi yolunda, öteki insanlarla aynı boyda ve gölgesiyle yürür; başının üstündeki küçük altın işaret onun sen olduğunu gösterir.
+
 ## 0.37.1 güncellemesi: heybe ızgarası ve eşya nadirliği
 
 - **Heybe:** Bugün sekmesindeki heybe artık kare kare bir ızgara. Her eşyanın çizilmiş ikonu var; çerçeve rengi nadirliği gösterir: sıradan, nadir (yeşil), çok nadir (mavi, kervan malları), efsanevi (mor, gizli favoriler).
