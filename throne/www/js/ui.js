@@ -263,7 +263,7 @@ const SCREENS = {
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
     R.html.sideNext = evCard + calCard + recCard + sozCard;
-    return reign + (hooks.guideCard ? hooks.guideCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
+    return reign + (hooks.guideCard ? hooks.guideCard() : "") + (hooks.questCard ? hooks.questCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
       + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
       + heybe()
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))

@@ -92,11 +92,12 @@ async function learn(sc, r) {
   if (!pay(r.learnCost)) return sc.menu();
   if (r.need) take(r.need);
   setFlag("mutfak_tarif");
-  const order = [], mix = shuffled(r.steps);
+  // ilk adımı usta kendisi yapar, gösterir; ikinci adımdan sonrası şehzadede
+  const order = [r.steps[0]], mix = shuffled(r.steps.slice(1));
   const ask = () => {
     const i = order.length;
-    sc.setText(_t("Malzemeler tezgâhta: ") + r.name + _t(". Hüseyin Usta kollarını kavuşturmuş, izliyor: \"Buyurun şehzadem, sıra sizde.\"\n\n") +
-      (order.length ? order.map((s, k) => (k + 1) + ". " + s).join("\n") + "\n\n" : "") + (isEN ? "Step " + (i + 1) + ": what comes next?" : (i + 1) + _t(". adım: şimdi ne yapılır?")));
+    sc.setText(_t("Malzemeler tezgâhta: ") + r.name + (i === 1 ? _t(". Hüseyin Usta kepçeyi alıp ilk işi kendisi yapıyor: \"Bakın, şehzadem, böyle başlanır. Gerisi sizde.\"\n\n") : _t(". Hüseyin Usta kollarını kavuşturmuş, izliyor: \"Buyurun şehzadem, sıra sizde.\"\n\n")) +
+      (order.length ? order.map((s, k) => (k + 1) + ". " + s + (k === 0 ? _t(" (Usta yaptı)") : "")).join("\n") + "\n\n" : "") + (isEN ? "Step " + (i + 1) + ": what comes next?" : (i + 1) + _t(". adım: şimdi ne yapılır?")));
     sc.setChoices(mix.filter(s => !order.includes(s)).map(s => ({ text: s, fn: () => stepPick(s) })));
   };
   const stepPick = async s => {

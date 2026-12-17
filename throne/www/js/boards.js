@@ -31,8 +31,19 @@ function overlay(kind, opp, oppName, title) {
 }
 
 // ============================================================ satranç
-// Taşlar: büyük harf senin (açık renk), küçük harf rakibin. Kurallar sade: rok ve geçerken alma yok, piyon vezir olur.
+// Taşlar: büyük harf senin (fildişi), küçük harf rakibin (abanoz). Rok var; geçerken alma yok, piyon vezir olur.
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+// Osmanlı işi taşlar: şah sorguçlu sarıkla, vezir kavukla, fil gerçekten fil, kale burçlu, at başı, piyon börklü yaya.
+const BASE = '<path d="M9 37h22v-3.5c0-1.4-1.2-2.5-2.6-2.5H11.6C10.2 31 9 32.1 9 33.5z"/>';
+const PIECE = {
+  p: BASE + '<path d="M14 31c1-5 2.5-8 3.4-10h5.2c.9 2 2.4 5 3.4 10z"/><circle cx="20" cy="16.5" r="4.6"/><path d="M16.2 13.6c.4-3.6 1.8-6 3.8-7.6 2 1.6 3.4 4 3.8 7.6z"/>',
+  r: BASE + '<path d="M13 31l1-15h12l1 15z"/><path d="M11.5 16.5V9.5h3.4v2.6h3.4V9.5h3.4v2.6h3.4V9.5h3.4v7z"/><path class="ln" d="M18 31v-5a2 2 0 0 1 4 0v5M14.5 19.5h11"/>',
+  n: BASE + '<path d="M12 31c.6-4.8 3-7.4 5.6-9.4-2.6.4-4.8 1.6-6.6 2.6-1.4-1.6-1.2-3.6.4-5.4l6.4-7.2c.6-2.2 2-3.6 3.6-4.2l.6 2.6c4.4 1.6 7.4 6.6 7 12.6L28 31z"/><circle class="ey" cx="18.6" cy="13.6" r="1.1"/><path class="ln" d="M22.4 8.6c2.4 1.6 4 4.2 4.4 7.6"/>',
+  b: BASE + '<path d="M11.5 31c.4-5.6 2.6-9.6 8.5-10.4 5.9.8 8.1 4.8 8.5 10.4z"/><circle cx="20" cy="15.5" r="6.4"/><path d="M13.6 12.6c-3.8-.4-5.6 2-5 5.4.4 2.4 2.6 3.2 5 2.2M26.4 12.6c3.8-.4 5.6 2 5 5.4-.4 2.4-2.6 3.2-5 2.2"/><path d="M18.4 19.6c-.4 3.4.4 6 3 7.4 1.2.6 2.4-.2 2-1.4-1.6-1-2.2-3.2-1.8-6z"/><path class="ln" d="M17 19.4l-2.6 2.8M23 19.4l2.6 2.8"/><circle class="ey" cx="17.6" cy="14.8" r=".9"/><circle class="ey" cx="22.4" cy="14.8" r=".9"/>',
+  q: BASE + '<path d="M13 31c.6-6 2.4-10 4-12.6h6c1.6 2.6 3.4 6.6 4 12.6z"/><circle cx="20" cy="16" r="3.6"/><path d="M13.2 12.8c0-5.2 3-8.6 6.8-8.6s6.8 3.4 6.8 8.6z"/><path class="ln" d="M13.4 10.8h13.2M15 7.6c1.6 1.4 3.2 2 5 2s3.4-.6 5-2"/>',
+  k: BASE + '<path d="M12.4 31c.6-6.4 2.6-10.4 4.4-13h6.4c1.8 2.6 3.8 6.6 4.4 13z"/><circle cx="20" cy="16.4" r="3.6"/><path d="M12 13.4c0-4.4 3.6-7.4 8-7.4s8 3 8 7.4c-2.4 1-5.2 1.4-8 1.4s-5.6-.4-8-1.4z"/><path class="ln" d="M12.6 11.6c4.6 1.4 10.2 1.4 14.8 0M14.4 8.6c3.6 1.2 7.6 1.2 11.2 0"/><path class="gd" d="M20 6.4c-.4-1.8.2-3.4 1.6-4.4.4 1.4.2 3-.8 4.4z"/><circle class="gd" cx="20" cy="7" r="1.1"/>',
+};
+const pieceSvg = c => `<svg class="pc ${isW(c) ? "w" : "k"}" viewBox="0 0 40 40" aria-hidden="true">${PIECE[c.toLowerCase()]}</svg>`;
 const VAL = { p: 1, n: 3, b: 3.2, r: 5, q: 9, k: 0 };
 const START = "rnbqkbnrpppppppp" + ".".repeat(32) + "PPPPPPPPRNBQKBNR";
 const isW = c => c !== "." && c === c.toUpperCase();
@@ -69,12 +80,25 @@ function pseudo(b, who) {
 function apply(b, [from, to]) {
   const n = b.slice(); let c = n[from];
   if (c.toLowerCase() === "p" && (to >> 3 === 0 || to >> 3 === 7)) c = isW(c) ? "Q" : "q";
-  n[to] = c; n[from] = "."; return n;
+  // rok: şah iki kare kayarsa kale de yanına atlar
+  if (c.toLowerCase() === "k" && Math.abs(to - from) === 2) { const rf = to > from ? from + 3 : from - 4, rt = (from + to) >> 1; n[rt] = n[rf]; n[rf] = "."; }
+  n[to] = c; n[from] = ".";
+  // rok hakları 64. hücrede durur ("KQkq"); şah ya da kale yerinden oynarsa (ya da kale alınırsa) hak düşer
+  let cr = n[64] || "";
+  for (const [sq, k] of [[60, "KQ"], [4, "kq"], [63, "K"], [56, "Q"], [7, "k"], [0, "q"]]) if (from === sq || to === sq) cr = cr.replace(new RegExp("[" + k + "]", "g"), "");
+  n[64] = cr; return n;
+}
+function castles(b, who) {
+  const out = [], cr = b[64] || "", k = who === 1 ? 60 : 4, K = who === 1 ? "K" : "k", Q = who === 1 ? "Q" : "q";
+  if (b[k] !== (who === 1 ? "K" : "k") || (!cr.includes(K) && !cr.includes(Q)) || attacked(b, k, -who)) return out;
+  if (cr.includes(K) && b[k + 1] === "." && b[k + 2] === "." && !attacked(b, k + 1, -who) && !attacked(b, k + 2, -who)) out.push([k, k + 2]);
+  if (cr.includes(Q) && b[k - 1] === "." && b[k - 2] === "." && b[k - 3] === "." && !attacked(b, k - 1, -who) && !attacked(b, k - 2, -who)) out.push([k, k - 2]);
+  return out;
 }
 function attacked(b, sq, by) { return pseudo(b, by).some(m => m[1] === sq); }
 const kingSq = (b, who) => b.indexOf(who === 1 ? "K" : "k");
 const inCheck = (b, who) => attacked(b, kingSq(b, who), -who);
-const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));
+const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who)).concat(castles(b, who));
 function material(b) { let s = 0; for (let i = 0; i < 64; i++) { const c = b[i]; if (c === ".") continue; const v = VAL[c.toLowerCase()] + (c.toLowerCase() === "p" ? (isW(c) ? (6 - (i >> 3)) : ((i >> 3) - 1)) * 0.05 : 0) + ((i & 7) > 1 && (i & 7) < 6 && (i >> 3) > 1 && (i >> 3) < 6 ? 0.08 : 0); s += isW(c) ? -v : v; } return s; }   // rakip açısından
 function bestMove(b, level) {
   const moves = legal(b, -1);
@@ -94,7 +118,7 @@ function bestMove(b, level) {
 
 export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2, lines = {} } = {}) {
   const ui = overlay("chess", opp, oppName, _t("Satranç"));
-  let b = START.split(""), sel = -1, turn = 1, moves = 0, last = null, over = false, think = false;
+  let b = START.split("").concat("KQkq"), sel = -1, turn = 1, moves = 0, last = null, over = false, think = false;
   const L = { start: _t("Buyur, şehzadem. Beyazlar senin; ilk hamle sizden."), check: _t("Şah!"), took: _t("Hmm. Bu taşı vermemeliydim."), win: _t("Şah mat. Bugün akıl benden yanaydı."), lose: _t("Şah mat… Tebrik ederim, şehzadem."), ...lines };
   ui.say(L.start);
   return new Promise(resolve => {
@@ -106,9 +130,10 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       for (let i = 0; i < 64; i++) {
         const c = b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1;
         const cls = ["sq", dark ? "d" : "l", i === sel ? "sel" : "", targets.includes(i) ? (c !== "." ? "cap" : "tgt") : "", last && (last[0] === i || last[1] === i) ? "last" : ""].join(" ");
-        h += `<button type="button" class="${cls}" data-sq="${i}" aria-label="${"abcdefgh"[i & 7]}${8 - (i >> 3)}">${c !== "." ? `<span class="pc ${isW(c) ? "w" : "k"}">${GLYPH[c.toLowerCase()]}︎</span>` : ""}</button>`;
+        h += `<button type="button" class="${cls}" data-sq="${i}" aria-label="${"abcdefgh"[i & 7]}${8 - (i >> 3)}">${c !== "." ? pieceSvg(c) : ""}</button>`;
       }
-      ui.board.innerHTML = `<div class="cb">${h}</div>`;
+      const fl = "abcdefgh".split("").map(x => `<i>${x}</i>`).join(""), rk = [8, 7, 6, 5, 4, 3, 2, 1].map(x => `<i>${x}</i>`).join("");
+      ui.board.innerHTML = `<div class="cbf"><div class="cbr">${rk}</div><div class="cb">${h}</div><div class="cbl">${fl}</div></div>`;
     }
     function after(who) {
       const ms = legal(b, -who);
@@ -142,7 +167,7 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       }
       sel = side(b[i]) === 1 ? i : -1; hooks.sound("wood"); render();
     });
-    ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Rok yok; piyon sona varınca vezir olur."));
+    ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Rok için şahını iki kare yana kaydır; piyon sona varınca vezir olur."));
     render();
     if (typeof window !== "undefined") window.__chess = { get b() { return b; }, legal: () => legal(b, 1), move: (f, t) => { sel = f; ui.board.querySelector(`[data-sq="${t}"]`).click(); }, end };
   }).then(r => { if (typeof window !== "undefined") window.__chess = null; return r; });
@@ -155,10 +180,10 @@ function sow(p, i, who) {
   let n = a[i]; a[i] = 0; let j = i;
   if (n === 1) { j = (i + 1) % 14; a[j]++; }
   else { a[i] = 1; n--; while (n > 0) { j = (j + 1) % 14; if (j === theirs) continue; a[j]++; n--; } }
-  let again = j === mine, cap = 0;
+  let again = j === mine, cap = 0, at = -1, how = "";
   const ownSide = k => who === 1 ? k <= 5 : k >= 7 && k <= 12;
-  if (!again && !ownSide(j) && j !== theirs && a[j] % 2 === 0) { cap = a[j]; a[mine] += a[j]; a[j] = 0; }
-  else if (!again && ownSide(j) && a[j] === 1) { const o = 12 - j; if (a[o] > 0) { cap = a[o] + 1; a[mine] += a[o] + 1; a[o] = 0; a[j] = 0; } }
+  if (!again && !ownSide(j) && j !== theirs && a[j] % 2 === 0) { cap = a[j]; at = j; how = "cift"; a[mine] += a[j]; a[j] = 0; }
+  else if (!again && ownSide(j) && a[j] === 1) { const o = 12 - j; if (a[o] > 0) { cap = a[o] + 1; at = o; how = "bos"; a[mine] += a[o] + 1; a[o] = 0; a[j] = 0; } }
   // oyun sonu: bir taraf boşaldıysa, son taşı atan karşının kalanlarını alır
   const empty1 = [0, 1, 2, 3, 4, 5].every(k => !a[k]), empty2 = [7, 8, 9, 10, 11, 12].every(k => !a[k]);
   let done = false;
@@ -167,7 +192,7 @@ function sow(p, i, who) {
     const rest = (empty1 ? [7, 8, 9, 10, 11, 12] : [0, 1, 2, 3, 4, 5]).reduce((s, k) => { const v = a[k]; a[k] = 0; return s + v; }, 0);
     a[empty1 ? 6 : 13] += rest;
   }
-  return { p: a, again: again && !done, cap, done };
+  return { p: a, again: again && !done, cap, done, at, how };
 }
 function mangalaAI(p, level) {
   let best = null, bs = -1e9;
@@ -183,7 +208,7 @@ function mangalaAI(p, level) {
 }
 export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), level = 1, lines = {} } = {}) {
   const ui = overlay("mangala", opp, oppName, _t("Mangala"));
-  let p = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn = 1, over = false, think = false, moves = 0;
+  let p = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn = 1, over = false, think = false, moves = 0, flash = -1, note = "";
   const L = { start: _t("Taşlar kırk sekiz, şehzadem. Benim dedem bu tahtayı Kütahya taşından oymuş. Buyurun."), took: [_t("Vay! Kaptınız."), _t("Gözünüz keskin, şehzadem.")], mine: _t("Bunları ben alayım."), again: _t("Bir daha bana!"), ...lines };
   ui.say(L.start);
   return new Promise(resolve => {
@@ -191,14 +216,16 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
     ui.onQuit(() => end({ win: false, resigned: true }));
     const stones = (n, k) => { let s = ""; for (let i = 0; i < Math.min(n, 14); i++) s += `<i style="--a:${(i * 137 + k * 31) % 360}deg;--r:${(i % 5) * 4 + 2}px;--c:${["#d8c8a8", "#a8b8c8", "#c8a888", "#b8c8a8"][(i + k) % 4]}"></i>`; return s; };
     function render() {
-      const pit = (k, mine) => `<button type="button" class="pit${mine && turn === 1 && !over && p[k] ? " can" : ""}" data-pit="${k}" ${mine ? "" : "disabled"} aria-label="${p[k]} taş"><span class="st">${stones(p[k], k)}</span><b>${p[k]}</b></button>`;
+      const pit = (k, mine) => `<button type="button" class="pit${k === flash ? " took" : ""}${mine && turn === 1 && !over && p[k] ? " can" : ""}" data-pit="${k}" ${mine ? "" : "disabled"} aria-label="${p[k]} taş"><span class="st">${stones(p[k], k)}</span><b>${p[k]}</b></button>`;
       ui.board.innerHTML = `<div class="mb"><div class="store">${stones(p[13], 13)}<b>${p[13]}</b></div><div class="rows"><div class="row">${[12, 11, 10, 9, 8, 7].map(k => pit(k, false)).join("")}</div><div class="row">${[0, 1, 2, 3, 4, 5].map(k => pit(k, true)).join("")}</div></div><div class="store mine">${stones(p[6], 6)}<b>${p[6]}</b></div></div>`;
-      ui.status(over ? "" : turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun. Son taş hazinene düşerse bir daha oynarsın.") : _t("Rakip düşünüyor…"));
+      ui.status(over ? "" : note || (turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun. Son taş hazinene düşerse bir daha oynarsın; rakip kuyuyu çift yaparsa o kuyu senin.") : _t("Rakip düşünüyor…")));
     }
     function finish() { end(p[6] > p[13] ? { win: true } : p[6] === p[13] ? { draw: true } : { win: false }); }
     function play(i, who) {
       const r = sow(p, i, who); p = r.p; moves++;
       for (let k = 0; k < Math.min(6, p[i] + 3); k++) setTimeout(() => hooks.sound("stone"), k * 70);
+      flash = r.at; note = r.cap ? (who === 1 ? (r.how === "cift" ? _t("Son taşın rakip kuyuyu çift yaptı: {} taş hazinene!") : _t("Son taşın boş kuyuna düştü: karşıdakilerle birlikte {} taş hazinene!")) : (r.how === "cift" ? _t("Rakibin son taşı kuyunu çift yaptı: {} taş aldı.") : _t("Rakibin son taşı boş kuyusuna düştü: {} taş aldı."))).replace("{}", r.cap) : "";
+      if (r.cap) setTimeout(() => { flash = -1; note = ""; if (!over) render(); }, 1600);
       if (r.cap) ui.say(who === 1 ? [].concat(L.took)[moves % [].concat(L.took).length] : L.mine, who === 1 ? "endiseli" : "gururlu");
       if (r.done) { render(); return finish(); }
       turn = r.again ? who : -who;

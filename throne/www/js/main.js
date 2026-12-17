@@ -20,6 +20,7 @@ import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
 import "./rehber.js";
+import "./gorevler.js";
 import "./kervan.js";
 import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
