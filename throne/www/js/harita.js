@@ -3,6 +3,8 @@
 // Gelecekte olacak hiçbir şey yazılmaz: harita, oyunun tarihinde bilinenleri gösterir.
 import { _t, LANG } from "./i18n.js";
 import { LAND, LAKES, RIVERS } from "./harita_geo.js";
+import { S as GS, dayIndex } from "./state.js";
+import { dateFor } from "./util.js";
 
 const LON0 = -14, LAT1 = 62, KX = 18, KY = 24, W = 82 * KX, H = 55 * KY;   // dünya pikseli
 const S = 1.5, BW = Math.round(W * S), BH = Math.round(H * S);              // sabit katmanın çözünürlüğü
@@ -25,7 +27,7 @@ const ST = [
       [45.6, 51.4], [46.6, 49.2], [47.3, 47.2], [47.6, 46.0], [48.9, 46.2], [48.2, 47.4], [46.9, 49.6], [46.2, 51.4], [49.5, 53.0], [52, 53.6], [54.5, 56], [58, 57.6], [60, 59], [62, 62.5], [30.4, 62.5], [30.0, 61.2], [28.9, 60.6]]] },
   { id: "nog", n: _t("Nogay Ordası"), r: _t("Nogay mirzaları"), x: _t("İdil ile Yayık arasında göçebe ordalar."), c: "#b6a37c", l: [51.0, 49.6, 12],
     p: [[[48.9, 46.2], [51, 46.6], [53.5, 47], [55.5, 49.5], [56.5, 52], [52, 53.6], [49.5, 53.0], [46.2, 51.4], [46.9, 49.6], [48.2, 47.4]]] },
-  { id: "osm", n: _t("Memâlik-i Osmâniye"), r: _t("Sultan Süleyman Han"), x: _t("Üç kıtaya yayılan devlet. Padişah 1566 baharında Zigetvar seferine çıktı."), c: "#b9473a", l: [35.6, 38.9, 26],
+  { id: "osm", n: _t("Memâlik-i Osmâniye"), r: _t("Sultan Süleyman Han"), x: _t("Üç kıtaya yayılan devlet. Padişah 1566 baharında Zigetvar seferine çıktı."), c: "#b9473a", l: [36.4, 38.45, 26],
     p: [[[14.5, 44.0], [15.2, 44.7], [15.8, 45.1], [16.4, 45.3], [16.9, 45.7], [17.4, 46.0], [17.6, 46.3], [17.3, 46.8], [17.9, 47.1], [18.3, 47.6], [18.8, 47.85], [19.4, 47.95], [19.9, 47.85], [20.1, 47.5], [20.6, 47.3], [21.3, 46.9], [21.6, 46.4], [22.3, 46.1],
       [24.0, 46.5], [27.0, 47.0], [28.4, 46.5], [29.4, 47.0], [30.3, 46.9], [31.8, 46.7], [32.5, 44.0], [40.5, 41.75], [41.6, 41.6], [42.5, 41.5], [43.2, 41.2], [43.5, 40.6], [44.2, 39.8], [44.2, 39.2], [44.4, 38.4], [44.9, 37.7], [45.3, 36.6],
       [45.6, 35.6], [46.0, 35.0], [45.9, 34.2], [46.6, 33.4], [47.5, 32.5], [48.0, 31.2], [48.6, 30.2], [49.0, 29.4], [50.0, 26.6], [50.6, 25.0], [50.0, 24.3], [48.0, 25.5], [47.0, 28.0], [44.0, 29.8], [40.0, 29.5], [38.6, 28.2],
@@ -220,6 +222,65 @@ const CT = [
   ["Cerbe 1560", 10.86, 33.8, "osm", 3, _t("1560 Cerbe zaferi: Piyale Paşa İspanyol donanmasını bozdu.")],
 ];
 const CID = new Map(CT.map(c => [c[0], c]));
+CT.forEach(c => { c.o0 = [c[3], c[4], c[5]]; });
+ST.forEach(s => { s.r0 = s.r; s.x0 = s.x; });
+
+// ============================================================ dünyadan gelen haberler: şehzade duyar, sonra odasında haritaya kendi eliyle işler
+// at: kalemin işleyeceği yer; ink: haritaya düşülen el yazısı not; sigh: işlerken içinden geçen
+const NEWS = {
+  zig: { at: [17.79, 46.05], z: 3.2, title: _t("Zigetvar düştü"), ink: _t("fethedildi · Eylül 1566"),
+    do: _t("Kalemi mürekkebe batırıp kuşatma çadırlarını kazıyorsun. Zigetvar'ın üstüne küçük bir hilal çiziyorsun; yanına titrek bir yazıyla: fethedildi."),
+    sigh: () => (GS && GS.w.arcs && GS.w.arcs.husrev && GS.w.arcs.husrev.st === 3)
+      ? _t("Bir kale daha. Bu kez bir adamı oradan sağ çekip aldın; Deli Hüsrev avluda kılıç sallıyor. Yine de kaç kişi o bataklıkta kaldı, bilmiyorsun. İç çekiyorsun.")
+      : _t("Bir kale daha. Ferhad Ağa'nın dostu gibi kaç kişi o bataklıkta kaldı, kimse yazmaz bunu haritaya. İç çekiyorsun.") },
+  kanuni: { at: [17.79, 46.05], z: 3.2, title: _t("Deden vefat etti"), ink: _t("Kanunî burada vefat etti"),
+    do: _t("Kalemin Zigetvar'ın yanında duruyor. Hilalin altına ince bir kara çizgi çekiyorsun. Sonra köşedeki yazıya gidiyorsun: \"Sultan Süleyman Han devri.\" Üstünü çiziyorsun ve altına yazıyorsun: Sultan Selim Han."),
+    sigh: () => _t("Bu haritayı baban sana dedenin devrinde vermişti. Şimdi o devrin üstünü kendi elinle çizdin. Bir süre kalemi bırakamıyorsun; sonra derin bir iç çekiyorsun.") },
+  edirne: { date: [1568, 2], at: [16.37, 48.21], z: 2.6, title: _t("Edirne barışı"), ink: _t("1568 Edirne barışı · haraç verir"),
+    do: _t("Viyana'nın altına yazıyorsun: Edirne barışı. İmparator her yıl otuz bin duka verecek."),
+    sigh: () => _t("Dedenin kuşatıp alamadığı şehir, şimdi haraç veriyor. Kalemle yazmak kolay; kaç sefer, kaç ölü… İç çekiyorsun.") },
+  kibris: { date: [1571, 8], at: [33.36, 35.17], z: 3.2, title: _t("Kıbrıs alındı"), ink: _t("Kıbrıs · 1571"),
+    do: _t("Kıbrıs'ı Venedik'in morundan alıp kırmızıya boyuyorsun. Fırça adanın kıyısında biraz taşıyor."),
+    sigh: () => _t("Magosa on bir ay dayanmış. Kalemin ucuyla adayı boyamak bir dakika sürdü. İç çekiyorsun.") },
+  inebahti: { date: [1571, 10], at: [21.3, 38.4], z: 3.2, title: _t("İnebahtı"), ink: _t("İnebahtı 1571 · donanma yandı"),
+    do: _t("İnebahtı'nın yanına iki kılıç çiziyorsun; sonra yanlarına küçük, yanık bir kadırga."),
+    sigh: () => _t("Bu haritada zaferlere kılıç çizilir. Yenilgiye ne çizilir, bilmiyorsun. İç çekiyorsun.") },
+  tunus: { date: [1574, 9], at: [10.17, 36.8], z: 3.0, title: _t("Tunus alındı"), ink: _t("Tunus · 1574"),
+    do: _t("Tunus'u ve Halkulvad kalesini kırmızıya boyuyorsun. İspanyol kulesini kazıyıp yerine bir hilal koyuyorsun."),
+    sigh: () => _t("Haritanın batısı da kızardı. Babanın devri böyle geçiyor: senin kalemin, onların kılıcı. İç çekiyorsun.") },
+};
+const NEWS_ORDER = Object.keys(NEWS);
+const MS = () => { if (!GS || !GS.w) return { done: [], pend: [] }; if (!GS.w.harita) GS.w.harita = { done: [], pend: [] }; return GS.w.harita; };
+const marked = id => MS().done.includes(id);
+// Şehzade bir haberi duydu: haritaya işlenmeyi bekler
+export function mapLearn(id) { const m = MS(); if (NEWS[id] && !m.done.includes(id) && !m.pend.includes(id)) m.pend.push(id); }
+function checkDates() {
+  if (!GS) return;
+  if (GS.w && GS.w.chapter >= 3) { mapLearn("zig"); mapLearn("kanuni"); }   // bu sürümden önceki kayıtlar
+  const d = dateFor(dayIndex());
+  for (const id of NEWS_ORDER) { const n = NEWS[id]; if (n.date && (d.y > n.date[0] || (d.y === n.date[0] && d.mo >= n.date[1]))) mapLearn(id); }
+}
+export function mapPending() { checkDates(); const m = MS(); return NEWS_ORDER.filter(id => m.pend.includes(id)); }
+export const mapNewsTitle = id => NEWS[id] ? NEWS[id].title : id;
+export const mapSigh = id => NEWS[id] ? NEWS[id].sigh() : "";
+// Haritanın bugünkü hâli: işlenmiş haberlere göre şehirler ve hükümdarlar
+function applyMarks() {
+  CT.forEach(c => { [c[3], c[4], c[5]] = c.o0; });
+  ST.forEach(s => { s.r = s.r0; s.x = s.x0; });
+  const city = (n, o, t, x) => { const c = CID.get(n); if (c) { c[3] = o; c[4] = t; if (x) c[5] = x; } };
+  if (marked("zig")) city("Zigetvar", "osm", 2, _t("Eylül 1566'da düştü. Nikola Zrinski son hücumda öldü."));
+  if (marked("kanuni")) {
+    const o = ST[OSM - 1]; o.r = _t("Sultan Selim Han");
+    o.x = _t("Üç kıtaya yayılan devlet. Kanunî Sultan Süleyman 1566'da Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var.");
+    const z = CID.get("Zigetvar"); if (z) z[5] = _t("Eylül 1566'da düştü. Dedin Kanunî Sultan Süleyman kalenin düştüğü sabaha çıkamadı.");
+  }
+  if (marked("edirne")) { const h = ST[SID.hab - 1]; h.x = h.x0 + " " + _t("1568 Edirne barışından beri padişaha haraç verir."); }
+  if (marked("kibris")) city("Lefkoşa", "osm", 0, _t("Kıbrıs 1571'de Lala Mustafa Paşa'nın seferiyle Osmanlı'nın oldu."));
+  if (marked("tunus")) { city("Tunus", "osm", 0, _t("1574'te Sinan Paşa ve Kılıç Ali Paşa aldı.")); city("Halkulvad", "osm", 2, _t("1574'te İspanyollardan alındı.")); const t = ST[SID.tun - 1]; t.x = _t("1574'ten beri Osmanlı'nın."); }
+}
+// Boyası değişen topraklar: [haber, devlet, halka sırası]
+const REPAINT = [["kibris", "ven", 6], ["tunus", "tun", 0]];
+const baseKey = () => REPAINT.filter(r => marked(r[0])).map(r => r[0]).join(",");
 
 // 1566 Sefer-i Hümâyûn yolu
 const ROUTE = [[28.98, 41.01], [26.56, 41.68], [24.75, 42.15], [23.32, 42.7], [21.9, 43.32], [20.46, 44.82], [19.6, 45.25], [18.68, 45.99], [17.79, 46.05]].map(([a, b]) => P(a, b));
@@ -299,6 +360,7 @@ function buildBase() {
   LANDM = new Uint8Array(BW * BH); for (let i = 0; i < LANDM.length; i++) LANDM[i] = la[i * 4 + 3] > 110 ? 1 : 0;
   IDG = new Uint8Array(BW * BH);
   for (const s of ST) for (const poly of s.sp) scanFill(IDG, BW, BH, poly.map(([lo, la2]) => { const [x, y] = P(lo, la2); return [x * S, y * S]; }), s.k);
+  for (const [id, st, ri] of REPAINT) if (marked(id)) scanFill(IDG, BW, BH, ST[SID[st] - 1].sp[ri].map(([lo, la2]) => { const [x, y] = P(lo, la2); return [x * S, y * S]; }), OSM);
   for (let i = 0; i < IDG.length; i++) if (!LANDM[i]) IDG[i] = 0;
   // sınırdan uzaklık (kenar boyası için)
   const D = new Uint16Array(BW * BH).fill(999);
@@ -375,7 +437,7 @@ function buildBase() {
   for (let i = 0; i < 26; i++) { const x = R() * BW, y = R() * BH, r = (40 + R() * 160) * S; const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(140,100,50,.06)"); g.addColorStop(1, "rgba(140,100,50,0)"); b.fillStyle = g; b.fillRect(x - r, y - r, r * 2, r * 2); }
   const vg = b.createRadialGradient(BW / 2, BH / 2, BW * .3, BW / 2, BH / 2, BW * .78); vg.addColorStop(0, "rgba(90,60,30,0)"); vg.addColorStop(1, "rgba(90,60,30,.35)");
   b.fillStyle = vg; b.fillRect(0, 0, BW, BH);
-  BASE = cv;
+  BASE = cv; BASE.key = baseKey();
 }
 
 // ============================================================ ekran
@@ -411,6 +473,7 @@ function ensureDom() {
     else if (a === "home") flyTo(29.98, 39.42, Math.max(U.cam.z, fitZ() * 2.4));
     else if (a === "leg") el("hm-leg").hidden = !el("hm-leg").hidden;
     else if (a === "x") { U.sel = null; el("hm-card").hidden = true; }
+    else if (a === "next") markStep();
   });
   const cv = U.cv;
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); U.ptr.set(e.pointerId, [e.offsetX, e.offsetY]); U.drag = { x: e.offsetX, y: e.offsetY, moved: 0, pinch: U.ptr.size === 2 ? pinchD() : 0, z: U.cam.z }; U.tgt = null; });
@@ -450,6 +513,7 @@ function resize() {
 }
 
 function tap(sx, sy) {
+  if (U.marking) return;
   let best = null, bd = 18;
   for (const c of CT) { if (!cityVisible(c)) continue; const [x, y] = w2s(...P(c[1], c[2])); const d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; best = c; } }
   if (best) return showCity(best);
@@ -549,12 +613,13 @@ function draw(now) {
   c.beginPath(); ROUTE.forEach(([x, y], i) => { const [sx, sy] = w2s(x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); });
   c.strokeStyle = "rgba(255,240,210,.7)"; c.lineWidth = 5; c.stroke();
   c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.strokeStyle = "#9a2a1e"; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]);
-  // askerler yol boyunca
-  { const m = ROUTE_M, u = (t * 0.035) % 1; for (let k = 0; k < 4; k++) { const [x, y] = along(m, (u + k * .02) % 1); const [sx, sy] = w2s(x, y); c.fillStyle = "#8f2a22"; c.beginPath(); c.arc(sx, sy - 3, 2.6, 0, TAU); c.fill(); c.fillStyle = "#f2ead2"; c.beginPath(); c.arc(sx, sy - 6.5, 2, Math.PI, 0); c.fill(); } }
+  // askerler yol boyunca (kale düştükten sonra ordu geri döner)
+  const zigDone = marked("zig");
+  { const m = ROUTE_M, u0 = (t * 0.035) % 1, u = zigDone ? 1 - u0 : u0; for (let k = 0; k < 4; k++) { const [x, y] = along(m, (u + k * .02) % 1); const [sx, sy] = w2s(x, y); c.fillStyle = "#8f2a22"; c.beginPath(); c.arc(sx, sy - 3, 2.6, 0, TAU); c.fill(); c.fillStyle = "#f2ead2"; c.beginPath(); c.arc(sx, sy - 6.5, 2, Math.PI, 0); c.fill(); } }
   { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Sefer-i Hümâyûn"), mx, my); }
   c.restore();
-  // Zigetvar kuşatması: duman ve top ateşi
-  { const [x, y] = w2s(...P(17.79, 46.05)); const s = Math.min(1.6, z / fz) * .6;
+  // Zigetvar kuşatması: duman ve top ateşi (haritaya düşüşü işlenene dek)
+  if (!zigDone) { const [x, y] = w2s(...P(17.79, 46.05)); const s = Math.min(1.6, z / fz) * .6;
     for (let k = 0; k < 6; k++) { const ph = (t * .35 + k / 6) % 1; c.fillStyle = `rgba(90,80,70,${.45 * (1 - ph)})`; c.beginPath(); c.arc(x + Math.sin(k * 2.1 + t) * 6 * s + ph * 10 * s, y - 8 * s - ph * 34 * s, (4 + ph * 10) * s, 0, TAU); c.fill(); }
     if ((t * 1.7) % 1 < .12) { c.fillStyle = "rgba(255,190,80,.9)"; c.beginPath(); c.arc(x + 12 * s, y + 4 * s, 4 * s, 0, TAU); c.fill(); }
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, tx = x + Math.cos(a) * 16 * s, ty = y + Math.sin(a) * 10 * s; c.fillStyle = k % 2 ? "#f2ead2" : "#c9473a"; c.beginPath(); c.moveTo(tx - 3.5 * s, ty + 2 * s); c.lineTo(tx, ty - 4 * s); c.lineTo(tx + 3.5 * s, ty + 2 * s); c.closePath(); c.fill(); c.strokeStyle = "#3a1a10"; c.lineWidth = .8; c.stroke(); }
@@ -598,6 +663,7 @@ function draw(now) {
     else { c.textAlign = "left"; c.strokeText(nm, x + 8 * cs, y - 4); c.fillText(nm, x + 8 * cs, y - 4); }
     if (ct[6]) { c.font = `italic 600 ${fs - 1}px "Cormorant Garamond",Georgia,serif`; c.strokeText(_t("sen buradasın"), x + 8 * cs, y + 9); c.fillText(_t("sen buradasın"), x + 8 * cs, y + 9); }
   }
+  inkNotes(c, t, z, fz);
   // seçili memleketin sınırı parlasın
   if (U.sel && U.sel.st) {
     const s = ST.find(q => q.id === U.sel.st); c.save(); c.beginPath();
@@ -607,26 +673,78 @@ function draw(now) {
   // ölçek
   { const px = 4.95 * KY * z, x = 18, y = U.h - 22; if (U.w > 520 && px < U.w * .4) { c.strokeStyle = "#3a2a1a"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + px, y); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.moveTo(x + px, y - 4); c.lineTo(x + px, y + 4); c.stroke(); c.fillStyle = "#3a2a1a"; c.font = `italic 600 12px "Cormorant Garamond",Georgia,serif`; c.textAlign = "left"; c.fillText(_t("yaklaşık 100 fersah"), x, y - 9); } }
 }
+// Şehzadenin kendi eliyle haritaya düştüğü notlar: koyu mürekkep, hafif eğik, yeni yazılan satır yavaşça belirir
+const INK = "#2e1a0c";
+function inkNotes(c, t, z, fz) {
+  const cs = Math.min(1.5, Math.max(.8, z / fz / 1.4)), fs = Math.round(12.5 * Math.min(1.35, Math.max(.85, z / fz / 1.5)));
+  const stack = {};
+  for (const id of NEWS_ORDER) {
+    if (!marked(id)) continue;
+    const n = NEWS[id], [x, y] = w2s(...P(n.at[0], n.at[1]));
+    const row = stack[n.at] = (stack[n.at] || 0) + 1;
+    let k = 1;
+    if (U.reveal && U.reveal.id === id) k = Math.max(0, Math.min(1, (t - U.reveal.t) / 1.8));
+    if (k <= 0) continue;
+    c.save();
+    // simgeler
+    if (id === "kanuni") { c.globalAlpha = k; c.strokeStyle = "#140a04"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x - 7 * cs, y + 7 * cs); c.lineTo(x + 7 * cs, y + 7 * cs); c.stroke(); c.globalAlpha = 1; }
+    if (id === "inebahti") { c.globalAlpha = k; swords(c, x, y, 5 * cs); c.globalAlpha = 1; }
+    // yazı: soldan sağa açılır
+    c.translate(x + 8 * cs, y + 8 + row * (fs + 3)); c.rotate(-0.04);
+    c.font = `italic 600 ${fs}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "left"; c.textBaseline = "alphabetic";
+    const wtxt = c.measureText(n.ink).width;
+    c.beginPath(); c.rect(-2, -fs * 1.2, (wtxt + 8) * k, fs * 1.8); c.clip();
+    c.lineWidth = 3; c.strokeStyle = "rgba(240,228,196,.8)"; c.strokeText(n.ink, 0, 0);
+    c.fillStyle = INK; c.fillText(n.ink, 0, 0);
+    c.strokeStyle = "rgba(46,26,12,.55)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 3); c.quadraticCurveTo(wtxt * .5, 5, wtxt, 2.5); c.stroke();
+    if (k < 1) { const px = wtxt * k; c.fillStyle = INK; c.beginPath(); c.arc(px, -fs * .3 + Math.sin(t * 20) * 2, 2, 0, TAU); c.fill(); }
+    c.restore();
+  }
+}
+function cartouche() {
+  const sp = el("hm-cart") && el("hm-cart").querySelector("span"); if (!sp) return;
+  sp.innerHTML = marked("kanuni")
+    ? `${esc(_t("Eylül 1566"))} · <s>${esc(_t("Sultan Süleyman Han devri"))}</s> <i class="hm-hand">${esc(_t("Sultan Selim Han"))}</i>`
+    : esc(_t("Eylül 1566 · Sultan Süleyman Han devri"));
+}
+// Kalemle işleme sırası: her haberde oraya uçulur, yazı belirir, alttaki kartta yapılan iş yazılır
+function markStep() {
+  const id = U.queue.shift();
+  if (!id) { U.reveal = null; card(_t("Harita yeniden duvarda"), "", _t("Mürekkep kuruyor. Haritayı yeniden duvara asıyorsun.")); U.marking = false; return; }
+  const n = NEWS[id], m = MS();
+  m.pend = m.pend.filter(q => q !== id); if (!m.done.includes(id)) m.done.push(id);
+  applyMarks(); cartouche();
+  if (REPAINT.some(r => r[0] === id)) buildBase();
+  U.reveal = { id, t: (performance.now() - U.t0) / 1000 + 0.9 };
+  flyTo(n.at[0], n.at[1], fitZ() * n.z);
+  const k = el("hm-card"); k.hidden = false;
+  k.innerHTML = `<b>${esc(n.title)}</b><small>${esc(_t("Kalemi mürekkebe batırıyorsun"))}</small><p>${esc(n.do)}</p><p class="hm-sigh">${esc(n.sigh())}</p>
+    <button type="button" class="b hm-next" data-hm="next">${esc(U.queue.length ? _t("Sonraki haber") : _t("Bitir"))}</button>`;
+}
 const ROUTE_M = (() => { let L = 0; const acc = [0]; for (let i = 1; i < ROUTE.length; i++) { L += Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]); acc.push(L); } return { pts: ROUTE, acc, L }; })();
 
 // ============================================================ dışa açık
 export function openHarita(o = {}) {
   ensureDom();
-  if (!BASE) buildBase();
-  U.onClose = o.onClose || null; U.open = true; U.sel = null; U.t0 = performance.now();
+  applyMarks();
+  if (!BASE || BASE.key !== baseKey()) buildBase();
+  U.onClose = o.onClose || null; U.open = true; U.sel = null; U.t0 = performance.now(); U.reveal = null;
+  U.queue = (o.mark || []).filter(id => NEWS[id] && !marked(id)); U.marking = U.queue.length > 0;
   el("hm").hidden = false; el("hm-card").hidden = true; el("hm-leg").hidden = true;
   document.documentElement.classList.add("hm-on");
+  cartouche();
   resize();
   const [kx, ky] = P(27.5, 41.5); U.cam.x = kx; U.cam.y = ky; const z0 = Math.max(fitZ(), Math.min(U.w / (30 * KX), U.h / (20 * KY)));
   U.cam.z = z0 * .8; clampCam();
   flyTo(29.0, 41.0, z0);
   cancelAnimationFrame(U.raf); U.raf = requestAnimationFrame(draw);
+  if (U.marking) setTimeout(() => { if (U.open && U.marking) markStep(); }, 500);
 }
 export function closeHarita() {
   if (!U.open) return;
-  U.open = false; cancelAnimationFrame(U.raf);
+  U.open = false; U.marking = false; U.queue = []; cancelAnimationFrame(U.raf);
   el("hm").hidden = true; document.documentElement.classList.remove("hm-on");
   const f = U.onClose; U.onClose = null; if (f) f();
 }
 export const haritaOpen = () => U.open;
-export const HARITA_TEST = { U, ST, CT, P, s2w, w2s };
+export const HARITA_TEST = { U, ST, CT, P, s2w, w2s, NEWS, MS };
