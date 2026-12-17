@@ -56,6 +56,7 @@ export function person(ctx, x, y, s, o = {}) {
     ctx.lineTo(s * 0.13, -s * 0.74); ctx.lineTo(-s * 0.13, -s * 0.74); ctx.closePath(); ctx.fill();
     E(ctx, skin, 0, -s * 0.95, s * 0.055, s * 0.065); }
   else if (hat === "takke") { E(ctx, o.hatColor || "#6a4a2a", 0, -s * 1.02, s * 0.075, s * 0.04); }
+  if (o.plume) E(ctx, o.plume, s * 0.02, -s * 1.12, s * 0.018, s * 0.06);
   ctx.restore();
 }
 

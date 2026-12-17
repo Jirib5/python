@@ -3,7 +3,7 @@
 import { _t } from "./i18n.js";
 import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
 import { drawTalker, nameTag } from "./talker.js";
-import { drawFlat, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
+import { drawFlat, MEWALK, frame, sky, hills, castle, castleHill, cypress, flatHorse, VW, VH } from "./flat.js";
 import { letterScript } from "./lang.js";
 import { drawDream } from "./dreamart.js";
 
@@ -397,7 +397,10 @@ function life(ctx, w, h, m, t, look, ex = {}) {
   ctx.save();
   if (mode === "yuru") { const z = 1.14; ctx.translate(-w * (z - 1) * p, -h * (z - 1) * 0.5); ctx.scale(z, z); }
   else { const z = 1 + 0.07 * p; ctx.translate(w * 0.5, h * 0.55); ctx.scale(z, z); ctx.translate(-w * 0.5, -h * 0.55); }
+  const walkMe = mode === "yuru" && look;
+  if (walkMe) { MEWALK.on = true; MEWALK.q = clamp01(t / dur); MEWALK.look = look; MEWALK.drawn = false; }
   if (!ex.bg || ex.bg(ctx, w, h, m) === false) { ctx.fillStyle = "#3E0A17"; ctx.fillRect(0, 0, w, h); }
+  MEWALK.on = false;
   ctx.restore();
   const day = daylight(m);
   if (mode === "havuz") {
@@ -412,10 +415,6 @@ function life(ctx, w, h, m, t, look, ex = {}) {
       const k = (t * 1.3 + rnd(i)) % 1, a = rnd(i + 9) * TAU;
       E(ctx, `rgba(230,240,255,${0.8 * (1 - k)})`, cx + Math.cos(a) * s * 0.05 * k, cy - s * 0.2 + s * 0.24 * k * k - s * 0.08 * Math.sin(k * Math.PI), s * 0.004, s * 0.006);
     }
-  }
-  if (mode === "yuru" && look) { // şehzade yürüyor: soldan sağa ağır ağır geçer
-    const q = clamp01(t / dur), x = w * (0.12 + 0.76 * q);
-    walker(ctx, x, h * 0.9, s * 0.34, t, look, true);
   }
   if (mode === "havuz" || mode === "yuru") { // süzülen gül yaprakları ve yapraklar
     for (let i = 0; i < 10; i++) {
