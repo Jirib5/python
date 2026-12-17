@@ -88,7 +88,7 @@ sceneExtras.push((sc, place) => {
   const g = G();
   if (!g.tips[place]) {
     g.tips[place] = 1;
-    setTimeout(() => note(_t("İpucu: ") + PLACES[place].short, TIPS[place], "news"), 400);
+    setTimeout(() => note(_t("Yeni yer: ") + PLACES[place].short, TIPS[place], "news"), 400);
   }
   return null;
 });

@@ -209,6 +209,7 @@ const SCREENS = {
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("← Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
     return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+      + (hooks.caravanInfo ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
 
@@ -415,7 +416,7 @@ function renderTop() {
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
-  { const sub = S.p.age + _t(" yaşında · ") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
+  { const sub = S.p.age + _t(" yaşında · ") + (S.w.alim ? _t("Âlim") + " · " : "") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
 }
 
 export function drawWho() {
