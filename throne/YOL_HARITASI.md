@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.37.0: av, görevler kartı (keşif, görevi üstlen/üstlenme), oda haritası durağan ve bilinmez diyarlı, satrançta rok ve yeni taşlar, mangalada alınan kuyu, gardırop dolabı, mektup teslimi, uyku odası, derviş başı sallar.
 - 0.36.0: kilitli yapılar (hazine, mahzen, gözlemevi), ilk günler rehberi, okçulukta elma ve mum, Hacı Ömer kervanı, Âlim unvanı, gardırop, divanı kafesten izleme.
 - 0.35.0: sancak divanı (5 üye, 12 gündem, perde arkası, gizli çıkar), renkli anlık bildirimler, kaçırılan olay haberleri.
 - 0.34.0: okçulukta nefes tutma, 5 seviye, atlı okçuluk, altın halka, aylık Okmeydanı müsabakası; kitap soruları ve rozetler.

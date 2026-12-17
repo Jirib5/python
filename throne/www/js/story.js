@@ -25,7 +25,7 @@ export const CHAPTERS = {
     intro: _t("Baban sancağın başında, deden seferde. Saray her zamanki düzeninde."),
     goals: [
       { id: "bahce", text: _t("Saray bahçesini gez"), how: _t("Saray sekmesinde haritadan Bahçe'ye dokun."), done: () => counter("bahce_ziyaret") > 0 },
-      { id: "ders", text: _t("Hoca Sinan Efendi'yle bir ders yap"), how: _t("Sabah Saray sekmesinden Ders odasına git, bir ders seç."), done: () => counter("ders_toplam") > 0 },
+      { id: "ders", text: _t("Hoca Sinan Efendi'yle bir ders yap"), how: _t("Sabah Saray sekmesinden Dershaneye git, bir ders seç."), done: () => counter("ders_toplam") > 0 },
       { id: "talim", text: _t("Talim meydanında ok at"), how: _t("Saray sekmesinden Talim meydanına git, \"Ok at\" seç."), done: () => S.w.best.archery > 0 },
       { id: "sofra", text: _t("Akşam sofrasına katıl"), how: _t("Sofra saat 19:00'da annenin dairesinde kurulur; vaktinde orada ol."), done: () => counter("sofra_toplam") > 0 },
       { id: "carsi", text: _t("Saray tüccarı Hacı Ömer'den bir şey satın al (Çarşı sekmesi)"), how: _t("Alttaki Çarşı sekmesinden bir şey seç ve al."), done: () => counter("alisveris") > 0 },

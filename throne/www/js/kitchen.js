@@ -103,9 +103,9 @@ async function learn(sc, r) {
   const stepPick = async s => {
     const i = order.length;
     if (s !== r.steps[i]) {
-      const res = await sc.run({ title: _t("Yemek elinde kalıyor"), minutes: 30, kind: "zihinsel", mental: 3, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });
+      const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });
       journal(r.name + _t(" tarifinde sırayı şaşırdın; malzeme ziyan oldu."), "olay", ["mutfak"]);
-      return sc.after(_t("Hüseyin Usta elini kaldırıyor: \"Dur, şehzadem! ") + _t("Önce \"") + r.steps[i] + _t("\" gerekirdi.\" Tencere dibi tutuyor; malzeme ziyan oldu.\n\nUsta gülüyor: \"Aşçılık sabır işidir. Yarın yine deneriz.\""), res);
+      return sc.after(_t("Yarım saat sonra Hüseyin Usta kapağı kaldırıp tencereye bakıyor, başını sallıyor: \"Olmamış, şehzadem. ") + _t("Önce \"") + r.steps[i] + _t("\" gerekirdi.\" Tencerenin dibi tutmuş; malzeme ziyan oldu.\n\nUsta gülüyor: \"Aşçılık sabır işidir. Yarın yine deneriz.\""), res);
     }
     order.push(s);
     if (order.length < r.steps.length) return ask();

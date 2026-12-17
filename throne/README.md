@@ -21,6 +21,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.37.0 güncellemesi: av, görevler, oda haritasının bilinmez diyarları ve görsel düzeltmeler
+
+- **Av:** ahırdan sabah ava çıkılır (Murat Dağı eteği). Dokunarak vurulan tavşan, keklik, ördek, tilki, turna, ceylan ve yaban domuzu; keçiye ve köylüye ok cezalıdır. Et mutfağa, tilki postu akçeye; iki yeni nişan (Avcı, gizli Turna gözlü).
+- **Görevler kartı:** sarayın her binasına gir (+40 akçe), kilitli yapılara da gir (+100 akçe, +2 itibar). Biri bir şey isteyince "Görevi üstlen / Üstlenme" seçeneği (Ferhad Ağa'nın ricası, kâtibin defteri).
+- **Oda haritası:** artık durağan, düz bir harita; sınırlar keskin. Kenarda beş bilinmez diyar sisle örtülü: sarayda doğru kişiye sorunca ya da doğru kitabı okuyunca sis kalkar, altında 1566'nın devletleri (Songay, Bornu, Hausa, Sind, Sibir…) görünür. Hepsi açılınca Cihannümâ nişanı.
+- **Satranç:** rok eklendi; taşlar Osmanlı işi yeniden çizildi (sorguçlu şah, kavuklu vezir, fil biçiminde fil). **Mangala:** taş alınan kuyu parlar, kaç taş alındığı yazılır.
+- **Görsel:** derviş konuşurken başını sallar; gardırop artık görsel bir dolap; mektup ulağa elden verilir, ulak ata binip gider; uyku sahnesi gerçek bir yatak odası.
+- **Mutfak:** tarifte ilk adımı Hüseyin Usta yapar. **Talim:** ok uçarken yapılan dokunuş kaybolmaz.
+- Bütün olayların geliştirici listesi: `OLAYLAR.md`.
+
 ## 0.36.0 güncellemesi: kilitli yapılar, ilk günler rehberi, kervan, gardırop
 
 - **Kilitli yapılar:** haritada baştan kilitli siluet olarak duran üç yapı. Koşulu sağlanınca parıltı ve kilit sesiyle açılır.

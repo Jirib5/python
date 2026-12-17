@@ -308,7 +308,6 @@ function gardenScene() {
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
     const reason = talked ? _t("Bugün onunla zaten konuştun.") : !avail ? _t("Bahçıvanlar şu an ortada yok.") : "";
     sc.setChoices([
-      idleChoice("havuz", _t("Havuzun yanında otur (20 dk)"), sit),
       { text: (isKnown("bostanci") ? _t("Yusuf Usta ile") : _t("Bahçıvanla")) + _t(" konuş (15 dk)"), fn: talk, disabled: !!reason, reason },
       idleChoice("kesif", _t("Bahçeyi keşfet (30 dk)"), explore),
       idleChoice("yuru", _t("Biraz yürü (15 dk)"), walk),
