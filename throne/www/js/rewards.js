@@ -114,6 +114,8 @@ export const NISAN = [
   { id: "atli_okcu", g: "s", name: _t("Atlı kemankeş"), desc: _t("Atlı okçulukta 30 puan ya da üstü al."), test: () => S && ((S.w.okcu || {}).best || {})[5] >= 30 },
   { id: "okmeydani", g: "s", name: _t("Okmeydanı birincisi"), desc: _t("Ayın okçuluk müsabakasını kazan."), test: () => S && ((S.w.okcu || {}).wins || 0) >= 1 },
   { id: "rozet3", g: "s", name: _t("Okuyup anlayan"), desc: _t("Üç kitabın rozetini hocandan al."), test: () => S && Object.keys(S.w.rozet || {}).length >= 3 },
+  { id: "divan5", g: "s", name: _t("Divan ehli"), desc: _t("Sancak divanında beş kez isabetli görüş söyle."), test: () => S && ((S.w.divan || {}).wise || 0) >= 5 },
+  { id: "ifsa", g: "s", secret: true, name: _t("Perde arkası"), desc: _t("Divanda bir üyenin gizli çıkarını ortaya dök."), test: () => (c().divan_ifsa || 0) >= 1 },
   { id: "kilic", g: "s", name: _t("Kılıç ehli"), desc: _t("Zırhlı sipahiyi beş kez yen."), test: () => (c().kilic_zafer || 0) >= 5 },
   { id: "timar", g: "s", name: _t("Ayna gibi"), desc: _t("Atını kusursuz tımar et: dört yıldız."), test: () => (c().timar_iyi || 0) > 0 },
   { id: "yaris1", g: "s", name: _t("İlk zafer"), desc: _t("Bir at koşusu kazan."), test: () => S && racesWon() >= 1 },

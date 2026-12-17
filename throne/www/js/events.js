@@ -582,6 +582,36 @@ minuteListeners.push(() => {
   const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: "endiseli" });
 });
 
+// Kaçırılan olaylar: sen gelmeden de bir şeyler olur; ertesi sabah kısa bir haber gelir (yalnız olmuş olanı söyler).
+const MISSED = {
+  babadivan: _t("Babanın divanına gitmedin. Kıtlıkta tohumluğunu yiyen köye ambardan ödünç tohum verildi; baban seni sordu."),
+  dervis: _t("Bahçedeki keçe külahlı derviş akşama kadar bekledi, sonra asasını alıp yoluna gitti. Bilmecelerini başkası da bilemedi."),
+  divan: _t`Bayram Ağa arzuhal divanını sensiz topladı. Halk şehzadeyi görmek istemişti; "Belki başka sefere," dediler.`,
+  hirsiz: _t("Gece ahırda bir hırsız yakalandı; sen gelmeden muhafızlar işi kendi aralarında hallettiler."),
+  satranc: _t("Tebrizli tüccar satranç tahtasını toplayıp kervanıyla Bursa'ya gitti. İpek mendil kimseye kısmet olmadı."),
+  ulak: _t("İstanbul'dan gelen ulak geceyi kapıda bekleyerek geçirdi; sabah mektubu kethüdanın kâtibine bırakıp döndü."),
+  yangin: _t`Çarşıdaki yangını esnaf ve muhafızlar kendi başına söndürdü. Birkaç dükkân yandı; "Şehzade neredeydi?" diye soran oldu.`,
+  hakaret: _t("Sipahi Hızır Bey avluda arkandan konuşmayı sürdürdü. Söyledikleri sana başkalarından ulaştı."),
+  yoruk: _t("Yörük beyi Karaca Bey seni bekledi, sonra derdini kethüdaya anlatıp obasına döndü."),
+  munazara: _t`Bursalı müderris ile hocanın münazarası sensiz bitti. Abdi Efendi "Çok şey kaçırdınız" dedi.`,
+  defter: _t("Kâtip Mehmed Efendi defterdeki açığı kimseye söyleyemedi. Açık hâlâ orada duruyor."),
+  manisa: _t("Ağabeyinin elçisi seni bekledi; sonra hediyelerini annene bırakıp Manisa'ya döndü."),
+};
+minuteListeners.push(() => {
+  if (!canInvite() || mod() < 420 || S.t - (S.w.missT ?? -1e9) < 40) return;   // haberler üst üste yığılmasın
+  const d = dayIndex();
+  for (const ev of EVENTS) {
+    const s = st(ev.id);
+    if (s.done != null || s.miss || d <= lastDay(ev) || (ev.when && !ev.when())) continue;
+    s.miss = 1;
+    if (!MISSED[ev.id] || d - lastDay(ev) > 2) continue;
+    hooks.notice ? hooks.notice(_t("Kaçırdığın olay: ") + ev.title, MISSED[ev.id], "news") : hooks.toast(MISSED[ev.id]);
+    journal(_t("Kaçırdın: ") + ev.title + ". " + MISSED[ev.id], "duyulan");
+    S.w.missT = S.t;
+    return;
+  }
+});
+
 // Davet kartı: kim çağırıyor (yüz), ilk cümle başlık gibi, konuşmalar ayrı balonda, yer ve saat rozetlerde
 function inviteHtml(ev, m) {
   const txt = String(ev.invite || "");

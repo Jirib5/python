@@ -21,6 +21,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.35.0 güncellemesi: sancak divanı ve anlık bildirimler
+
+- **Sancak divanı:** Pazartesi ve Perşembe sabahı 08:00–10:00 arası (3. günden itibaren) selamlıkta toplanır. Baban oradaysa o başkanlık eder; yokken kethüda Bayram Ağa toplar ve son söz sana kalır.
+- **Beş üye:** kethüda Bayram Ağa, Kadı Abdülkerim Efendi, alaybeyi Turgut Bey, subaşı Mahmud Ağa, kâtip Mehmed Efendi. Her birinin sana karşı gönlü var (−10…10); 5'e çıkan üye bir kez özel yardım eder.
+- **12 gündem:** Porsuk köprüsü, Uşak yolunda eşkıya, et narhı, medrese vakfının açığı, ölet söylentisi, şehidin tımarı, Yörük sürüleri, donanma avarızı, Acem tüccarları, çinicilerin odunu, karlı derbentler (yalnız kışın), bedestende hırsızlık.
+- **Seçenekler:** bir üyeyi desteklemek, özelliğin yeterse kendi fikrini söylemek, susup dinlemek. Gözlem 15 ile divandan önce **perde arkasından dinleyip** bir üyenin gizli çıkarını öğrenebilir ve divanda **ortaya dökebilirsin** (yakalanma riski var).
+- **Sonuç haberi:** kararın sonucu iki gün içinde renkli bildirimle gelir. Kaçırdığın divanın kararı da bildirilir.
+- **Anlık bildirimler:** yeşil (iyi), kırmızı (kötü), mavi (haber) kartlar. Kaçırdığın 12 davet olayının ne olduğunu da haber olarak öğrenirsin.
+- **Başarımlar:** "Divan ehli" (5 isabetli görüş) ve gizli "Perde arkası".
+
 ## 0.34.0 güncellemesi: okçuluk seviyeleri, Okmeydanı müsabakası, kitap rozetleri
 
 - **Okçuluk yeniden:** nişan daha az salınır; her oktan sonra yay gerilirken 2 saniye geniş salınıp durulur. **Basılı tut** = nefesini tutarsın, nişan daralır; 2,5 saniyeden sonra kolun titrer. Bırakınca ok çıkar. Arada beliren **altın halka** +5.
