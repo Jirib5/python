@@ -429,13 +429,61 @@ SC.oda = c => {
   R(ctx, "#7a1f2b", 0, 0, VW, 34); for (let x = 20; x < VW; x += 40) E(ctx, "#c9a24a", x, 17, 4, 4);
   niche(ctx, 100, 260, 200, 470); R(ctx, "#6a4026", 100, 440, 160, 10);
   poly(ctx, "#c9a24a", [[160, 440], [200, 440], [190, 420], [170, 420]]); E(ctx, `rgba(255,214,130,${flicker(t)})`, 180, 410, 5, 9); c.lamps.push([180, 410, c.day < 0.5 ? 260 : 90]);
-  niche(ctx, 940, 1100, 200, 470, "#5a2a24");
-  for (let j = 0; j < 2; j++) { R(ctx, "#6a4026", 940, 330 + j * 110, 160, 8); for (let i = 0; i < 7; i++) R(ctx, ["#7a1f2b", "#2f5a4a", "#3a4a6e", "#8a6a3a"][(i + j) % 4], 952 + i * 20, 270 + j * 110 + (i % 2) * 8, 16, 60 - (i % 2) * 8); }
+  wallMap(ctx, 818, 110, 292, 360, t);
   tileBand(ctx, 562, 40);
   R(ctx, "#9a2a34", 0, 602, VW, 40); for (let x = 30; x < VW; x += 130) { ctx.fillStyle = "#7a1f2b"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 590, 110, 56, 14) : ctx.rect(x, 590, 110, 56); ctx.fill(); }
   R(ctx, "#8a2430", 0, 642, VW, 80); R(ctx, "#E8C27A", 0, 642, VW, 5); R(ctx, "#E8C27A", 0, 716, VW, 3);
   rug(ctx, 0, 722, VW, 120, "#6a1a24");
 };
+// Duvardaki harita: babanın hediyesi. Kütahya'da yanıp sönen bir işaret, Zigetvar'a akan yol, Akdeniz'de bir kadırga.
+function wallMap(ctx, x, y, w, h, t) {
+  const X = u => x + u * w, Y = v => y + v * h;
+  ctx.save();
+  R(ctx, "rgba(30,16,8,.35)", x + 8, y + 12, w, h);
+  R(ctx, "#e9d9b0", x, y, w, h);
+  // denizler
+  const sea = "#8fb3c0";
+  E(ctx, sea, X(.66), Y(.27), w * .2, h * .085);
+  poly(ctx, sea, [[0, .72], [.25, .66], [.42, .72], [.5, .62], [.58, .66], [.7, .64], [.85, .7], [1, .68], [1, 1], [0, 1]].map(([u, v]) => [X(u), Y(v)]));
+  poly(ctx, sea, [[.42, .72], [.44, .5], [.5, .46], [.52, .58], [.5, .62]].map(([u, v]) => [X(u), Y(v)]));
+  poly(ctx, sea, [[.1, .7], [.05, .42], [.12, .43], [.2, .67]].map(([u, v]) => [X(u), Y(v)]));
+  // Âl-i Osman'ın memleketleri
+  ctx.globalAlpha = .22;
+  poly(ctx, "#a8222e", [[.15, .2], [.4, .14], [.52, .3], [.98, .36], [.98, .64], [.58, .66], [.5, .62], [.2, .66]].map(([u, v]) => [X(u), Y(v)]));
+  ctx.globalAlpha = 1;
+  // dalgacıklar
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) { const u = .1 + i * .15, v = .84 + (i % 2) * .06, o = Math.sin(t * 1.5 + i) * 3; ctx.beginPath(); ctx.moveTo(X(u) + o, Y(v)); ctx.quadraticCurveTo(X(u) + 7 + o, Y(v) - 5, X(u) + 14 + o, Y(v)); ctx.stroke(); }
+  // yol: Kütahya → İstanbul → Zigetvar, akan kesik çizgi
+  const KU = [X(.58), Y(.52)], IS = [X(.52), Y(.42)], ZI = [X(.18), Y(.26)];
+  ctx.setLineDash([7, 7]); ctx.lineDashOffset = -t * 18; ctx.strokeStyle = "#7a1f2b"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(...KU); ctx.lineTo(...IS); ctx.quadraticCurveTo(X(.34), Y(.24), ...ZI); ctx.stroke(); ctx.setLineDash([]);
+  // şehirler
+  for (const [px, py] of [IS, ZI, [X(.95), Y(.55)]]) { E(ctx, "#5a2a1a", px, py, 4.5, 4.5); }
+  const pulse = (Math.sin(t * 3) + 1) / 2;
+  ctx.strokeStyle = `rgba(176,34,46,${0.8 - pulse * .6})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(...KU, 7 + pulse * 10, 0, TAU); ctx.stroke();
+  E(ctx, "#b0222e", KU[0], KU[1], 6, 6); E(ctx, "#f6e2a0", KU[0], KU[1], 2.5, 2.5);
+  // Zigetvar'da dalgalanan sancak
+  R(ctx, "#4a2c18", ZI[0] - 1, ZI[1] - 22, 2, 22); poly(ctx, "#b0222e", [[ZI[0] + 1, ZI[1] - 22], [ZI[0] + 16 + Math.sin(t * 4) * 2, ZI[1] - 18], [ZI[0] + 1, ZI[1] - 13]]);
+  // kadırga
+  const sx = X(.12 + ((t * .02) % .76)), sy = Y(.8) + Math.sin(t * 2) * 1.5;
+  poly(ctx, "#5a3a20", [[sx - 12, sy], [sx + 12, sy], [sx + 8, sy + 5], [sx - 8, sy + 5]]); R(ctx, "#4a2c18", sx - 1, sy - 16, 2, 16); poly(ctx, "#f3ead6", [[sx + 1, sy - 15], [sx + 10, sy - 6], [sx + 1, sy - 4]]);
+  // pusula
+  const cx = X(.86), cy = Y(.12);
+  ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, TAU); ctx.stroke();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * .8) * .25); poly(ctx, "#b0222e", [[0, -14], [4, 0], [-4, 0]]); poly(ctx, "#5a3a20", [[0, 14], [4, 0], [-4, 0]]); ctx.restore();
+  // yazılar
+  ctx.fillStyle = "#4a2414"; ctx.font = "italic 600 15px 'Cormorant Garamond', Georgia, serif"; ctx.textAlign = "center";
+  ctx.fillText("Kütahya", KU[0] + 4, KU[1] + 22); ctx.fillText("İstanbul", IS[0] - 2, IS[1] - 10); ctx.fillText("Zigetvar", ZI[0] + 6, ZI[1] + 18);
+  ctx.font = "600 13px 'Cormorant Garamond', Georgia, serif"; ctx.fillStyle = "rgba(40,60,80,.8)"; ctx.fillText("Bahr-i Sefid", X(.3), Y(.92)); ctx.fillText("Karadeniz", X(.66), Y(.28));
+  // çerçeve ve çubuklar
+  ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 3; ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  R(ctx, "#5a3a1a", x - 14, y - 12, w + 28, 14); R(ctx, "#5a3a1a", x - 14, y + h - 2, w + 28, 14);
+  for (const ex of [x - 18, x + w + 10]) { E(ctx, "#c9a24a", ex + 4, y - 5, 7, 9); E(ctx, "#c9a24a", ex + 4, y + h + 5, 7, 9); }
+  // kandil ışığı titreşimi
+  ctx.fillStyle = `rgba(255,210,140,${0.05 + Math.sin(t * 7) * 0.02})`; ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
 SC.okmeydani = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 470, t);

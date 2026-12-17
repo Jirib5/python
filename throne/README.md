@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.30.0 güncellemesi: Deli Hüsrev'i kurtar, odadaki harita, her kitaba kendi kapağı
+
+- **Ferhad Ağa'nın ricası:** Talim meydanında Ferhad Ağa, Zigetvar'daki dostu Deli Hüsrev için senden rica ediyor: "Pederinize arz etmek lütfunda bulunur musunuz?" Kabul edebilir, reddedebilir ya da düşünmek için vakit isteyebilirsin.
+- **Babana arz:** Kabul edersen selamlıkta babana üç yoldan biriyle arz edersin: ikna, siyaset ya da babanın sevgisi. Her yolun şansı görünür. Olmazsa ertesi gün yeniden denersin.
+- **Tarih değişir:** Tezkere zamanında giderse Hüsrev Zigetvar'dan sağ çıkar (tarihte orada şehit düşmüştü). Kütahya'ya gelir, kılıcını sana adar ve her gün seninle kılıç talimi yapar. Ferhad Ağa'nın sadakati büyür; taht yolunda sefer ve yeniçeri yolları güçlenir. Geç kalırsan eski hikâye olduğu gibi yaşanır.
+- **Odandaki harita:** Saraydaki "Dünya haritası" düğmesi kalktı. Artık odanın duvarında hareketli bir harita asılı: dalgalanan denizler, Zigetvar'da sallanan bayrak, yol çizgisi, gezen bir kadırga. "Duvardaki haritaya bak" ile dünya haritası açılır.
+- **Kitap kapakları:** Bütün 15 kitabın ayrı rengi ve ayrı süsü var: taç, kılıç, gül, kubbe, kum saati, anahtar, lale, gemi, terazi, kuş, sema, hurma, usturlap, tuğra, yay. Çarşıda da kitaplıkta da görünür.
+- Babanın divan saatinde de selamlıkta huzuruna çıkılabiliyor.
+
 ## 0.29.1 güncellemesi: sürprizler sürpriz kalıyor, zorlaşan gelişme, Hacı Ömer'in sandıkları
 
 - **Olaylar önceden söylenmiyor.** Sabah bildirimi ve Bugün sekmesi yalnız önceden bilinen işleri gösteriyor (babanın divanı, arzuhal divanı, misafir müderris). Derviş, hırsız, yangın, ulak gibi sürprizler ancak olduğu anda ortaya çıkıyor. "Beşinci gün büyük haber gelir" gibi ipuçları kaldırıldı.

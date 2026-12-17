@@ -121,6 +121,7 @@ SCENES.oda = () => {
       return [
         { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
         ch() === 2 && !c().tahmin_dogru && clues() >= 3 ? { text: _t("İpuçlarını birleştir (20 dk)"), fn: deduce, main: !flag("tahmin_dene"), disabled: flag("tahmin_dene"), reason: flag("tahmin_dene") ? _t("Bugün yeterince düşündün. Yarın kafan dinçken yeniden dene.") : _t("Bildiklerini alt alta yaz ve düşün.") } : null,
+        { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
         idleChoice("pencere", _t("Pencereden kaleyi seyret (10 dk)"), windowLook),
         { text: _t("Sedire uzan (10 dk)"), fn: () => restNow(), disabled: !!r, reason: r },
         { text: _t("Yatağa yat"), fn: bed, disabled: !!s, reason: s },
@@ -135,6 +136,13 @@ SCENES.oda = () => {
       : _t("Gün batıyor. Kalenin üstünde ilk yıldızlar beliriyor; şehrin ezan sesleri birbirine karışıyor.");
     if (ch() === 2) t += _t(" Batıya giden yola bakıyorsun. Baban o yoldan mı gitti?");
     sc.after(t, r);
+  }
+  // Duvardaki harita: dünya haritasını bakmak için açar; kapatınca odaya dönülür.
+  function lookMap() {
+    if (!hooks.openWorld) return;
+    sc.busy = true;
+    hooks.sound("page");
+    hooks.openWorld(() => { sc.busy = false; addCounter("harita_bak"); sc.after(_t("Haritayı yeniden duvara asıyorsun. Kütahya'dan Zigetvar'a, Bağdat'tan Kefe'ye: hepsi bir gün senin derdin olabilir.")); });
   }
   async function restNow() { await rest(10); sc.after(_t("Sedire uzanıp gözlerini kapadın. Biraz toparlandın.")); }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)

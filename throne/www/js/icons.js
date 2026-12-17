@@ -1,13 +1,18 @@
 // Çarşıdaki eşyaların küçük resimleri (kodla çizilir).
 import { drawFigure } from "./art.js";
 import { gallopHorse } from "./anim.js";
+import { BOOK_INFO, bookEmblem } from "./books.js";
 
 function E(ctx, c, x, y, rx, ry) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
-function book(ctx, w, h, col) {
+// Kitap: kendi rengi ve kendi kapak süsü (books.js)
+function book(ctx, w, h, id) {
+  const col = (BOOK_INFO[id] || {}).color || "#5a2a24";
+  ctx.fillStyle = "#f1e6cc"; ctx.fillRect(w * .26, h * .22, w * .54, h * .6);
   ctx.fillStyle = "#3a1a10"; ctx.fillRect(w * .24, h * .2, w * .56, h * .62);
-  ctx.fillStyle = col; ctx.fillRect(w * .2, h * .18, w * .54, h * .6);
-  ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 2; ctx.strokeRect(w * .26, h * .25, w * .42, h * .46);
-  E(ctx, "#e3c06a", w * .47, h * .48, w * .08, h * .1);
+  ctx.fillStyle = col; ctx.fillRect(w * .2, h * .16, w * .54, h * .62);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(w * .2, h * .16, w * .07, h * .62);
+  ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = 1.5; ctx.strokeRect(w * .3, h * .22, w * .38, h * .5);
+  bookEmblem(ctx, w * .49, h * .47, Math.min(w, h) * .14, id);
 }
 
 export function drawItem(ctx, w, h, it) {
@@ -16,6 +21,7 @@ export function drawItem(ctx, w, h, it) {
   g.addColorStop(0, "#5a1a26"); g.addColorStop(1, "#22070d");
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   const id = it.id;
+  if (it.kind === "book") { book(ctx, w, h, id); return; }
   if (it.kind === "outfit") { drawFigure(ctx, w / 2, h * .96, h * .5, { ...it.look, head: "kavuk" }, false); return; }
   if (id === "sorguc") { drawFigure(ctx, w / 2, h * 1.88, h * .7, { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk", plume: "#f4efe4" }, false); return; }
   if (it.kind === "tack") {
@@ -49,9 +55,6 @@ export function drawItem(ctx, w, h, it) {
       ctx.strokeStyle = "#4f8a3a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .5, h * .9); ctx.lineTo(w * .5, h * .45); ctx.stroke();
       ctx.fillStyle = "#d23a3a"; ctx.beginPath(); ctx.moveTo(w * .5, h * .5); ctx.quadraticCurveTo(w * .3, h * .45, w * .36, h * .15); ctx.lineTo(w * .44, h * .28); ctx.lineTo(w * .5, h * .1); ctx.lineTo(w * .56, h * .28); ctx.lineTo(w * .64, h * .15); ctx.quadraticCurveTo(w * .7, h * .45, w * .5, h * .5); ctx.fill();
       E(ctx, "#4f8a3a", w * .38, h * .7, w * .12, h * .04); break;
-    case "kitap_fuzuli": book(ctx, w, h, "#7a1424"); break;
-    case "kitap_bahriye": book(ctx, w, h, "#1f4a6e"); break;
-    case "kitap_mesnevi": book(ctx, w, h, "#2f5a3a"); break;
     case "yay":
       ctx.strokeStyle = "#7a4a22"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(w * .3, h * .12); ctx.bezierCurveTo(w * .9, h * .3, w * .9, h * .7, w * .3, h * .88); ctx.stroke();
       ctx.strokeStyle = "#e8e0c8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(w * .3, h * .12); ctx.lineTo(w * .3, h * .88); ctx.stroke();

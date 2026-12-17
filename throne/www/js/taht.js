@@ -19,6 +19,7 @@ export function throneRels() {
   o.sokollu = Math.round(avg("sokollu") + Math.max(0, avg("ismihan") - 60) * 0.8);
   o.itibar = Math.round(S.w.itibar ?? 10);
   o.yemin = cnt("ferhad_yemin") ? 1 : 0;
+  o.husrev = cnt("husrev_sag") ? 1 : 0;   // Zigetvar'dan kurtarılan Deli Hüsrev
   o.casus = cnt("casus_cift") ? 1 : 0;
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
@@ -58,6 +59,7 @@ export function showThrone() {
     [_t("İkna"), t("ikna"), _t("Pazarlık, aracılık, mektuplar, sohbetler ve fısıldaşmalar.")],
     [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Ona yalvarırsan işe yarar.")],
     [_t("Ferhad Ağa'nın yemini"), R.yemin ? _t("var ✓") : "yok", _t("Ferhad Ağa'nın hikâyesini sonuna götür: Kütahya sipahisi arkanda olur.")],
+    [_t("Deli Hüsrev"), R.husrev ? _t("yanında ✓") : "yok", _t("Ferhad Ağa'nın ricasını babana arz et: Zigetvar'dan kurtulan gazi kılıcını sana adar.")],
     [_t("Manisa'daki kulak"), R.casus ? _t("senin adamın ✓") : "yok", _t("Saraydaki casusu bul ve kendi adamın yap: Murad'ın haberini önce sen alırsın.")],
     [_t("Hocanın son sorusu"), yolName || _t("henüz sorulmadı"), _t("Üçüncü bölümde hocan sorar. Cevabın zehir ya da merhamet yolunu etkiler.")],
     [_t("Yörük dostluğu"), R.yoruk ? _t("var ✓") : "yok", _t("Avluya gelen Yörük beyini ağırla: yol boyu taze at, dağda atlı.")],
