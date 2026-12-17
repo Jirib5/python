@@ -6,11 +6,11 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **Kilitli yapılar** (hazine, mahzen, gözlemevi) ve **ilk 5 gün rehberi**.
 - **Kütahya sarayının yeni çizimi:** bağlı kanatlar, üç avlu ve kapılar (taslak 3 onay bekliyor). Padişahlık sarayı (Topkapı) daha sonra.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.36.0: kilitli yapılar (hazine, mahzen, gözlemevi), ilk günler rehberi, okçulukta elma ve mum, Hacı Ömer kervanı, Âlim unvanı, gardırop, divanı kafesten izleme.
 - 0.35.0: sancak divanı (5 üye, 12 gündem, perde arkası, gizli çıkar), renkli anlık bildirimler, kaçırılan olay haberleri.
 - 0.34.0: okçulukta nefes tutma, 5 seviye, atlı okçuluk, altın halka, aylık Okmeydanı müsabakası; kitap soruları ve rozetler.
 - 0.33.0: cephane (kılıçlar, zırh, yay, cirit takımı), demirci/musikişinas/hekimbaşı hizmetleri, kıyafet şartları.
