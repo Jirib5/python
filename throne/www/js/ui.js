@@ -204,8 +204,8 @@ const SCREENS = {
         + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
-    if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in tezgâhında, avluda satılır.</p></div>`
-      + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in tezgâhından alabilirsin."), "muted")}</div>`;
+    if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in sandıklarında, avluda ya da Çarşı sekmesinde satılır.</p></div>`
+      + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("← Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
     return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
@@ -229,7 +229,7 @@ const SCREENS = {
       const d = goalDone(g);
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
     }).join("");
-    const chapHead = free ? _t`Serbest · Fırsatlar` : _t`Öğrenme günleri · Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}/${LEARN_DAYS}`;
+    const chapHead = free ? _t`Serbest · Fırsatlar` : _t`Öğrenme günleri · Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}`;
     const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(ch.title + " · " + _t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
     const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
     const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
@@ -248,7 +248,7 @@ const SCREENS = {
     // sol sütun: sahnenin altında günün akışı, takvim, son kayıtlar ve günün sözü
     const KIND_ICON = { olay: "✦", duyulan: "👂", beden: "❖", ders: "✎", mektup: "✉" };
     const recent = S.j.slice(-5).reverse().map(e => `<li><i aria-hidden="true">${KIND_ICON[e.kind] || "·"}</i><div><span>${esc(jText(e.text))}</span><small>${e.day === dayIndex() ? _t("bugün") : e.day === dayIndex() - 1 ? _t("dün") : (dayIndex() - e.day) + _t(" gün önce")} · ${fmtTime(e.t % 1440)}</small></div></li>`).join("");
-    const recCard = recent ? card(_t("Son kayıtlar"), `<ul class="recent">${recent}</ul>` + row(btn(_t("Günlüğü aç"), "tab", "gunluk", { s: 1 })), "side recc") : "";
+    const recCard = recent ? card(_t("Son kayıtlar"), `<ul class="recent">${recent}</ul>` + row(btn(_t("Günlüğü aç"), "jfrom", "", { s: 1 })), "side recc") : "";
     const SOZ = [
       [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), "Kanunî Sultan Süleyman (Muhibbî)"],
       [_t("Adalet mülkün temelidir."), _t("eski söz")],
@@ -341,9 +341,10 @@ const SCREENS = {
   },
 
   gunluk() {
+    const back = R.jBack ? `<div class="jback">${btn(_t("← Bugün'e dön"), "tab", "bugun", { main: 1 })}</div>` : "";
     const days = [...new Set(S.j.map(e => e.day))].sort((a, b) => b - a);
     const all = R.jAll;
-    let out = _t`<div class="jhead"><div><h1>Günlük</h1><p class="sub">${all ? _t("Her şey, gün gün. Duyduğun bilgiler doğrulanmış sayılmaz; ayrı işaretlenir.") : _t("Yalnızca önemli olanlar: ipuçları, öğrendiklerin, mektuplar, büyük haberler.")}</p></div>`
+    let out = back + _t`<div class="jhead"><div><h1>Günlük</h1><p class="sub">${all ? _t("Her şey, gün gün. Duyduğun bilgiler doğrulanmış sayılmaz; ayrı işaretlenir.") : _t("Yalnızca önemli olanlar: ipuçları, öğrendiklerin, mektuplar, büyük haberler.")}</p></div>`
       + `<div class="seg">${btn(_t("Önemli"), "jmode", "0", { s: 1, on: !all })}${btn(_t("Hepsi"), "jmode", "1", { s: 1, on: all })}</div></div>`;
     const inbox = S.w.letters.inbox;
     if (inbox.length) {
@@ -497,6 +498,7 @@ export function showTab(id) {
   if (R.scene || !SCREENS[id]) return;
   R.tab = id;
   if (id !== "carsi") R.stableOnly = R.chestOnly = false;
+  if (id !== "gunluk") R.jBack = 0;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && (R.stableOnly || R.chestOnly))));
   document.querySelectorAll(".screen").forEach(s => { s.hidden = s.id !== "s-" + id; s.classList.remove("fade"); });
   const scr = $("s-" + id); void scr.offsetWidth; scr.classList.add("fade");

@@ -73,15 +73,15 @@ const EVENTS = [
           { t: _t("Yazı"), to: "b1d", tr: { zeka: .3 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
           { t: _t("Bahar"), to: "b1y", fx: () => { st("dervis").yanlis = 1; } },
         ] },
-      b1d: { t: _t`"Yazı! Kâğıt tarla, mürekkep tohum. Okuyan biçer." Derviş başını sallıyor. "İkincisi:\n\nBiri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, c: "b2" },
-      b1y: { t: _t`Derviş başını iki yana sallıyor: "Ekini orakla biçerler, dille değil. Cevap yazıydı: kâğıt tarla, mürekkep tohum." Sonra: "İkincisi:\n\nBiri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, c: "b2" },
+      b1d: { t: _t`"Yazı! Kâğıt tarla, mürekkep tohum. Okuyan biçer." Derviş başını sallıyor: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, nod: 1, c: "b2" },
+      b1y: { t: _t`Derviş başını iki yana sallıyor: "Ekini orakla biçerler, dille değil. Cevap yazıydı: kâğıt tarla, mürekkep tohum." Sonra: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, c: "b2" },
       b2c: { c: [
         { t: _t("Gece ile gündüz"), to: "b2d", tr: { zeka: .4 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
         { t: _t("Ak at ile kara at"), to: "b2y" },
         { t: _t("Ak koyun ile kara koyun"), to: "b2y" },
       ] },
-      b2d: { t: _t`"Gece ile gündüz. Dünya döndükçe kovalarlar." Derviş sesini alçaltıyor. "Üçüncüsü:\n\nHerkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
-      b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor. "Üçüncüsü:\n\nHerkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
+      b2d: { t: _t`"Gece ile gündüz. Dünya döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
+      b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
       b3c: { c: [
         { t: _t("Altın"), to: "b3y" },
         { t: _t("Taht"), to: "b3t" },
@@ -89,14 +89,31 @@ const EVENTS = [
       ] },
       b3t: { t: _t`Derviş uzun uzun yüzüne bakıyor. "Taht da dünyadandır, şehzade. Ama ben dünyayı sordum. Sen tahtı düşünüyorsun." Bu sözden sonra ikiniz de susuyorsunuz.`, c: "son" },
       b3y: { t: _t`"Altını bulan tutar da, şehzade; götüremez ama. Cevap dünyaydı."`, c: "son" },
-      b3d: { t: _t`"Dünya!" Derviş ilk kez gözlerini açıyor; gözleri bulutlu, kör. "Bunu bilen, onu tutmaya da kalkmaz belki."`, c: "son" },
+      b3d: { t: _t`"Dünya!" Derviş ilk kez gözlerini açıyor; gözleri bulutlu, kör. "Bunu bilen, onu tutmaya da kalkmaz belki."`, nod: 1, c: "son" },
       sonc: { c: [
-        { t: _t("Vaat ettiği sırrı iste"), to: "sir", if: () => (st("dervis").dogru || 0) >= 2, main: true },
-        { t: _t("Duasını al"), to: "dua", if: () => (st("dervis").dogru || 0) < 2 },
+        { t: _t("Vaat ettiği sırrı iste"), to: "sir", if: () => (st("dervis").dogru || 0) >= 1, main: true },
+        { t: _t("Duasını al"), to: "dua" },
         { t: _t("Ekmek ve iki akçe sadaka ver"), cost: 2, to: "sadaka", small: true, if: () => !st("dervis").sadaka },
       ] },
-      sir: { t: _t`Derviş kulağına fısıldıyor:\n\n"Taht at üstünde kazanılır, kalemle korunur. Atını iyi besle, kalemini iyi tut. Bir de: kapıyı ilk açan değil, anahtarı tutan girer."\n\nSonra servilerin arasında kayboluyor.`,
-        fx: () => { addCounter("dervis_sir"); journal(_t`Gezgin derviş bir sır verdi: "Taht at üstünde kazanılır, kalem ucunda korunur. Kapının anahtarını tutan girer."`, "olay", ["sir"]); } },
+      // bildiğin bilmece sayısı arttıkça sözleri değerlenir
+      sir: { t: () => {
+          const n = Math.min(3, st("dervis").dogru || 0);
+          let t = n >= 3 ? _t("Derviş seni yanına çekiyor: \"Üçünü de bildin. Üç söz hakkın var, şehzade; dinle.\"")
+            : n === 2 ? _t("Derviş kulağına eğiliyor: \"İki bilmece bildin; iki söz hakkın var.\"")
+            : _t("Derviş kulağına eğiliyor: \"Bir bilmece bildin; bir söz hakkın var.\"");
+          t += "\n\n" + _t("\"Sarayda bir soru doğduğunda cevabı yüksek yerlerde arama. Atların, kapıların ve anaların bildiği çoktur.\"");
+          if (n >= 2) t += "\n\n" + _t("\"Bu sarayda duvarların da kulağı var. En çok konuşandan değil, en az konuşandan sakın.\"");
+          if (n >= 3) t += "\n\n" + _t("\"Sonuncusu, en değerlisi: bildiğini hemen söyleme. Bir sırrı tutan, onu söyleyenden güçlüdür; divanda da, sofrada da.\"");
+          return t + "\n\n" + _t("Sonra servilerin arasında kayboluyor.");
+        },
+        fx: () => {
+          const n = Math.min(3, st("dervis").dogru || 0);
+          addCounter("dervis_sir");
+          growTrait("gozlem", .1 + .15 * n); if (n >= 3) growTrait("siyasi", .4);
+          journal(_t("Derviş: Bir soru doğunca cevabı atlara, kapılara ve analara sor."), "duyulan", ["sir"]);
+          if (n >= 2) journal(_t("Derviş: Sarayda duvarların kulağı var; en az konuşandan sakın."), "duyulan", ["sir"]);
+          if (n >= 3) journal(_t("Derviş: Sırrı tutan, söyleyenden güçlüdür."), "duyulan", ["sir"]);
+        } },
       dua: { t: _t`Derviş elini başına koyuyor: "Allah zihnini açsın, yolunu aydınlatsın." Asasına dayanıp kalkıyor. "Yine gelirim belki. Belki gelmem."`, fx: () => journal(_t("Bahçede gezgin bir derviş sana bilmeceler sordu ve dua etti."), "olay") },
       sadaka: { t: _t`Dervişin avucuna iki akçe ve sıcak bir somun bırakıyorsun. Ekmeği öpüp alnına götürüyor: "Veren el, alan elden üstündür. Bunu unutma, şehzade."`, fx: () => { st("dervis").sadaka = 1; changeRel("bostanci", "sevgi", 2); growTrait("sosyal", .2); }, c: "son" },
     } },

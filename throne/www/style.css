@@ -1737,3 +1737,37 @@ body { font-variant-numeric: lining-nums; }
 #modal:not([hidden]) ~ #toasts .toast:not(:nth-last-child(-n+2)) { display: none; }
 #modal:not([hidden]) ~ #toasts .toast { opacity: .92; }
 #modal:not([hidden]) ~ #toasts { top: calc(env(safe-area-inset-top, 0px) + 6px) !important; }
+
+/* Günlük işler: yer ve saat altın */
+.evc .dl li i { color: var(--gold-hi, #ecd08c); font-weight: 600; }
+.evc .dl li.now i { color: #ffe39a; }
+
+/* İlk günler rehberi: daha belirgin */
+.card.guide {
+  border: 2px solid var(--gold-hi, #ecd08c);
+  background: linear-gradient(160deg, rgba(120, 78, 20, .38), rgba(40, 8, 14, .92) 60%);
+  box-shadow: 0 0 0 1px rgba(236, 208, 140, .25), 0 0 22px rgba(236, 190, 90, .22);
+}
+.card.guide h3 { color: var(--gold-hi, #ecd08c); font-size: 1.25em; letter-spacing: .02em; }
+.card.guide h3::before { content: "✦ "; }
+.guide .goals li.cur {
+  background: rgba(236, 208, 140, .13); border: 1px solid rgba(236, 208, 140, .45);
+  border-radius: 10px; padding: 8px 10px;
+}
+.guide .goals li.cur span { color: #fff3cf; font-weight: 600; }
+.guide .goals .g-how { display: block; margin-top: 4px; color: #f2dfb0; font-style: italic; font-weight: 400; }
+.guide .goals li em { color: var(--gold-hi, #ecd08c); font-style: normal; font-weight: 700; }
+
+/* Günlükte Bugün'e dön */
+.jback { margin: 0 0 10px; }
+
+/* Sahnedeki önceki anlatım: daha büyük, daha az soluk */
+.narr p.old { opacity: .82; font-size: 1em; }
+.dlg.old { opacity: .85; }
+/* Bugün sarayda: yıldızlı (önemli) olaylar belirgin kutuda */
+.evc .evl li { background: linear-gradient(120deg, rgba(150, 100, 30, .32), rgba(60, 14, 22, .6)); border: 1.5px solid rgba(236, 208, 140, .7); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 0 12px rgba(236, 190, 90, .15); }
+.evc .evl li b { color: #ffe9b0; }
+.evc .evl li span { color: var(--gold-hi, #ecd08c); opacity: 1; }
+.evc .evl li.now { border-color: #ffe39a; box-shadow: 0 0 16px rgba(255, 220, 130, .35); }
+.evc .dl li i { white-space: normal; text-align: right; max-width: 58%; }
+.evc .dl li span { min-width: 0; }
