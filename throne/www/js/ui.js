@@ -37,7 +37,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm");
   $("modal").classList.toggle("htm", !!html);
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
@@ -229,8 +229,8 @@ const SCREENS = {
       const d = goalDone(g);
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
     }).join("");
-    const chapHead = free ? _t`Serbest · Fırsatlar` : _t`Öğrenme günleri · Gün ${Math.min(LEARN_DAYS, dayIndex() + 1)}`;
-    const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(ch.title + " · " + _t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
+    const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
+    const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(_t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
     const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
     const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler

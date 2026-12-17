@@ -1771,3 +1771,20 @@ body { font-variant-numeric: lining-nums; }
 .evc .evl li.now { border-color: #ffe39a; box-shadow: 0 0 16px rgba(255, 220, 130, .35); }
 .evc .dl li i { white-space: normal; text-align: right; max-width: 58%; }
 .evc .dl li span { min-width: 0; }
+
+/* Öngösterim kartları */
+#modal.pvm .box { text-align: center; }
+.pv-ic { font-size: 44px; line-height: 1; margin: 4px 0 10px; }
+.pv p { font-size: 1.08em; line-height: 1.55; }
+.pv-dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+.pv-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(236, 208, 140, .3); }
+.pv-dots i.on { background: var(--gold-hi, #ecd08c); }
+/* Rehber kartı başlığı ve Gizle tuşu */
+.guide .g-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.guide .g-head h3 { margin: 0; }
+.guide .g-hide { flex: none; }
+
+/* Konuşmalar kutusuz: tırnak içinde, aydınlık yazı */
+.dlg-q { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff6e2; font-size: 16.5px; }
+.dlg-q::before { content: "“"; position: static; font: inherit; color: #f0d79a; }
+.dlg-q::after { content: "”"; color: #f0d79a; }
