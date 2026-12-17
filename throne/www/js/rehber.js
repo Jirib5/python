@@ -79,7 +79,7 @@ const TIPS = {
   baba: _t("Babanın selamlığı. Pazartesi ve perşembe sabahları sancak divanı burada toplanır."),
   talim: _t("Ok, kılıç ve koşu. Bedensel işler kuvvet ve cesaret kazandırır; yorgunken daha az verir."),
   mutfak: _t("Aşçıbaşı burada. Aç kalırsan bir şeyler atıştırabilir, yemek yapmayı öğrenebilirsin."),
-  ahir: _t("Atın burada. Binicilik, at tımarı ve at koşuları; atına iyi bakarsan seni yarı yolda bırakmaz."),
+  ahir: _t("Atın burada. Binicilik, at tımarı, at koşuları ve sabahları ava çıkmak; atına iyi bakarsan seni yarı yolda bırakmaz."),
   sifahane: _t("Hasta ya da yaralıysan hekim burada. Sağlığın kötüyse önce buraya gel."),
   avlu: _t("Saray tüccarı Hacı Ömer'in tezgâhı burada; 08:00'den 18:00'e kadar açık. Ana kapıdan gelen gidenleri de buradan görürsün."),
 };

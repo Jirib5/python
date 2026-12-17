@@ -1826,3 +1826,6 @@ body { font-variant-numeric: lining-nums; }
 .gw-k.on span { color: #fff3cf; font-weight: 600; }
 .gw-k.tip:not(.on) { border-color: rgba(236, 208, 140, .35); border-style: dashed; }
 @media (max-width: 520px) { .gw { grid-template-columns: 1fr; } .gw-me { position: static; } .gw-me canvas { width: 62%; } }
+/* Av sırasında telefonda resim büyür: av küçük, parmak büyük */
+@media (orientation: portrait) and (max-width: 760px) { #scene.hunting { grid-template-rows: 72% minmax(0, 1fr); } }
+body:has(#scene.hunting) #toasts { display: none; }
