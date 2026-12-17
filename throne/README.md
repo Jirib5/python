@@ -21,6 +21,20 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.36.0 güncellemesi: kilitli yapılar, ilk günler rehberi, kervan, gardırop
+
+- **Kilitli yapılar:** haritada baştan kilitli siluet olarak duran üç yapı. Koşulu sağlanınca parıltı ve kilit sesiyle açılır.
+  - **Hazine Dairesi** (selamlığın arkasında): sancağın defterleri, eski mektuplar, mühürlü sandıklar.
+  - **Mahzen** (dış avlunun köşesi): kör bekçiden haber, kaçış tüneli, gizli oda; yakalanma riski var.
+  - **Gözlemevi** (odanın üstündeki burç): gece yıldız okuma, günlük takvim hesabı (ay evresi, yeni ay, mübarek gün), 10 sayfalık müneccim defteri ve ay tutulması.
+- **İlk günler rehberi:** ilk 5 günde beş küçük görev (saraydan beş yeri gez, aynı gün ders ve talim, hediye ver, bir günde üç farklı iş, bir sır öğren). Akçe ödülleri ve nişanlar; haritada altın ok; her yerin ilk ziyaretinde kısa bilgi. Ayarlardan kapatılabilir.
+- **Okçuluk:** 6. seviye **direkteki elma**, 7. seviye **mumun alevi** (vur ya da ıskala, 10 puan). Yeni nişanlar: Elma avcısı, gizli Alev söndüren.
+- **Hacı Ömer'in kervanı:** 8. günden itibaren on günde bir avluya gelir, iki gün kalır (10:00–17:00). Çarşıda bulunmayan altı nadir maldan üçünü getirir; kervancılardan yol haberi dinlenir; kervana 25/50/100 akçe ortak olunur, hesabı bir sonraki gelişte.
+- **Âlim unvanı:** on kitabın rozetini alınca hoca icazet yazar; profilde "Âlim" yazar.
+- **Gardırop:** odada sahip olduğun kaftanları ve sorgucu seç. Güne göre öğüt (divan, bayram, Cuma, talim). İstersen hizmetkâr talime giderken tören kaftanını sade kaftanla değiştirir. Bayramda bayramlıkla anneni ziyaret edersen sevinir.
+- **Divanı kafesten izle:** divana girmeden üst kattaki kafesli pencereden seyret. Söz söyleyemezsin ama gözlemin yeterse gizli çıkarları fark edersin.
+- Telefonda bildirimlerin dar sütun hâlinde görünmesi düzeltildi; tek kelimelik bazı çevrilmemiş metinler İngilizceye çevrildi.
+
 ## 0.35.0 güncellemesi: sancak divanı ve anlık bildirimler
 
 - **Sancak divanı:** Pazartesi ve Perşembe sabahı 08:00–10:00 arası (3. günden itibaren) selamlıkta toplanır. Baban oradaysa o başkanlık eder; yokken kethüda Bayram Ağa toplar ve son söz sana kalır.
