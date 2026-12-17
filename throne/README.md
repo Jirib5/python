@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.30.1 güncellemesi: 1566'nın gerçek haritası
+
+- Odadaki "Duvardaki haritaya bak" artık eski dünya haritasını değil, yepyeni bir haritayı açıyor: **Memâlik-i Mahrûse ve Etrâfı, Eylül 1566**.
+- Kıyılar gerçek kıyı verisinden (Natural Earth, kamu malı) çizildi; sınırlar 1566 sonbaharına göre elle girildi: Osmanlı'ya bağlı Kırım, Eflak, Boğdan, Erdel ve Dubrovnik taralı; Venedik'in Girit'i, Kıbrıs'ı ve Dalmaçya'sı; Amasya Antlaşması sonrası Safevî sınırı; Moskova'nın aldığı Kazan ve Astarhan; Hafsî Tunus; Habsburg, Lehistan-Litvanya, İspanya ve diğerleri.
+- Her memlekete dokununca 1566'daki hükümdarı ve kısa bir not; her şehre dokununca gerçek tarih notu (ne zaman, kim aldı) çıkıyor. Mohaç 1526, Çaldıran 1514, Mercidabık 1516, Preveze 1538, Cerbe 1560 savaş yerleri işaretli.
+- Canlı: İstanbul'dan Zigetvar'a 1566 Sefer-i Hümâyûn yolu ve yürüyen askerler, Zigetvar'da kuşatma dumanı, Ege'de Osmanlı donanması, Adriya'da Venedik kadırgası, Hac ve ipek kervanları, Kütahya'da "sen buradasın".
+- Gelecekte olacak hiçbir şey yazmıyor (Zigetvar için "haber bekleniyor").
+- "Kapat" yok: sağ üstte "← Geri dön". Sürükleyerek gezilir, iki parmakla ya da tekerlekle yakınlaşılır.
+
 ## 0.30.0 güncellemesi: Deli Hüsrev'i kurtar, odadaki harita, her kitaba kendi kapağı
 
 - **Ferhad Ağa'nın ricası:** Talim meydanında Ferhad Ağa, Zigetvar'daki dostu Deli Hüsrev için senden rica ediyor: "Pederinize arz etmek lütfunda bulunur musunuz?" Kabul edebilir, reddedebilir ya da düşünmek için vakit isteyebilirsin.

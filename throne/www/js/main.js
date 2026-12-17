@@ -31,6 +31,7 @@ import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
+import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
 import { grantSupporter } from "./shop.js";
@@ -52,7 +53,7 @@ function openLetter(i) {
 }
 hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
-hooks.openWorld = done => { R.hold = true; openRealm({ mode: "view", onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
+hooks.openWorld = done => { R.hold = true; openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
 hooks.sound = sound;
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 // Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
@@ -98,7 +99,7 @@ const ACTIONS = {
   },
   world() {
     R.hold = true;
-    openRealm({ mode: "view", onClose: () => { R.hold = false; last = performance.now(); render(); } });
+    openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
   reign() {
     modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [

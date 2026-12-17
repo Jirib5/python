@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.30.1: odadaki harita yenilendi: gerçek kıyılar, 1566 sınırları, hükümdarlar ve şehirlerin tarih notları.
 - 0.30.0: Ferhad Ağa'nın ricası ve Deli Hüsrev'in kurtuluşu (tarih değişebilir), odada hareketli duvar haritası, her kitaba ayrı kapak.
 - 0.29.1: sürpriz olaylar önceden duyurulmuyor, özellikler basamak basamak zorlaşıyor, Hacı Ömer'in sandıkları ayrı ekran.
 - 0.29.0: kütüphanede etkileşimli kitaplık, öğreten ve kalıcı kazanç veren kitaplar, kişiliğe göre karşılık hediyeler.
