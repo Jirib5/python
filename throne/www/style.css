@@ -1095,7 +1095,9 @@ body { font-variant-numeric: lining-nums; }
 .card.item.horse { border-color: rgba(232, 194, 122, .35); }
 @media (max-width: 720px) { .card.stable { grid-template-columns: 1fr; } .card.stable .stv, .card.stable .stv canvas { min-height: 180px; } }
 /* mini oyun sırasında dar ekranda resim büyür */
-@media (max-width: 999px) { #scene.mg { grid-template-rows: 66% minmax(0, 1fr); } }
+/* yan yana düzende: mini oyun tüm yüksekliği ve genişliğin çoğunu kullanır */
+#scene.mg { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 64%) minmax(0, 1fr); }
+@media (orientation: portrait) and (max-width: 760px) { #scene.mg { grid-template-columns: minmax(0, 1fr); grid-template-rows: 66% minmax(0, 1fr); } }
 
 /* ---------- 0.12 yeni oyun akışı: dil, devlet, kayan giriş, karanlık duyuru */
 #ng { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: calc(16px + var(--st, 0px)) 16px calc(16px + var(--sb, 0px)); background: radial-gradient(ellipse at 50% 30%, #2a0a12, #0c0205 70%); color: #f4e8cc; animation: fadein .5s ease-out; overflow: auto; }
@@ -1264,7 +1266,7 @@ body { font-variant-numeric: lining-nums; }
 .evl li .b { flex: none; }
 
 /* Bildirimler: üstte küçük, kısa süreli, dokununca kapanan haplar (alt tarafı kapatmaz) */
-#toasts { top: calc(env(safe-area-inset-top, 0px) + 74px) !important; bottom: auto !important; left: 50% !important; right: auto !important;
+#toasts { top: calc(var(--hdr, calc(env(safe-area-inset-top, 0px) + 64px)) + 10px) !important; bottom: auto !important; left: 50% !important; right: auto !important;
   transform: translateX(-50%); width: auto !important; max-width: min(92vw, 440px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast { pointer-events: auto; cursor: pointer; font-size: 13px !important; line-height: 1.35; padding: 7px 14px !important; border-radius: 999px !important; border-left: 0 !important;
   border: 1px solid rgba(232, 194, 122, .45) !important; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; transition: opacity .4s; }

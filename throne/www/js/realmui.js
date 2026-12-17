@@ -100,6 +100,20 @@ function startPick() {
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 4);    // hazine kanunî günlerden kalma ama sanıldığı kadar dolu değil
   startPlay(true);
 }
+// Cülus metni: tahta hangi yoldan çıkıldığını söyler
+function culusLine() {
+  const Y = {
+    zehir: _t("Murad bir sabah uyanmadı; hekimler \"Allah'ın takdiri\" dedi. Divan seni tahta çağırdı."),
+    suikast: _t("Murad Ayasofya yolunda, kalabalığın içinde düştü. Divan tahtı sana verdi."),
+    ulema: _t("Bir fetva, sonra \"ani bir hastalık\": Murad öldü. Ulema seni tahta çağırdı."),
+    yeniceri: _t("Atmeydanı'nda kazanlar kalktı. Yeniçeriler Murad'ı bir köşke kapattı, seni tahta çıkardı."),
+    isyan: _t("Anadolu'dan yürüdün. Murad Üsküdar'da yakalandı; İstanbul kapılarını sana açtı."),
+    sokollu: _t("Sokollu divanda tek bir cümle söyledi. Murad bir köşke kapatıldı; sen çağrıldın."),
+    safevi: _t("Şah'ın atlılarıyla döndün. Murad'ın ordusu Sivas önünde dağıldı; İstanbul sana boyun eğdi."),
+  };
+  const y = G.court && G.court.yol;
+  return _t("Baban Sultan Selim Aralık 1574'te vefat etti. Tarih bu kez başka türlü aktı. ") + (Y[y] || _t("Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı."));
+}
 function startPlay(fresh) {
   U.mode = "play"; U.sel = null; U.target = null;
   el("rw-pick").hidden = true; el("rw-ui").hidden = false;
@@ -110,7 +124,7 @@ function startPlay(fresh) {
     const k = COUNTRIES[G.player], c = G.c[G.player];
     story(G.mode === "sehzade" ? _t("Cülûs-ı Hümâyun") : k.name,
       G.mode === "sehzade"
-        ? _t("Aralık 1574. Baban Sultan Selim vefat etti. Tarih bu kez başka türlü aktı: Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı.\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas.")
+        ? culusLine() + _t("\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nHaritada bir orduya ya da donanmaya dokun, sonra hedef göster. Bir şehre dokunup asker topla, gemi yap, kaleni güçlendir. Hazır olduğunda 'Ay geçir'e bas.")
         : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nHaritada bir orduya ya da donanmaya dokun, sonra gideceği yeri göster. Bir şehre dokunarak asker toplayabilir, gemi yapabilir, kaleyi güçlendirebilirsin. Diğer devletlerle savaş, barış ve ittifak için onların toprağına dokun. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar."),
         G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: _t("Devam"), main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
   }
@@ -155,6 +169,7 @@ function succession() {
   const M = U.montage; M.crisis = 1;
   showCourt(successionScene(M.traits, M.rels), G, r => {
     if (r.crowned) {
+      G.court.yol = r.way || null;
       G.court.murad = r.muradAlive === "esir" ? { st: "esir", ten: 0 } : r.muradAlive ? { st: "ilk", ten: 0 } : { st: "olu", ten: 0 };
       M.crisis = 2; M.t0 = performance.now() - DATE_END * 1000;
       return;

@@ -7,7 +7,7 @@ import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, travel, fatherAway,
 } from "./sim.js";
-import { $, esc, lower, num1, fmtDur, pick } from "./util.js";
+import { $, esc, lower, num1, fmtDur, pick, dateFor } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
@@ -393,12 +393,37 @@ function gardenScene() {
   };
   sc.enter = () => {
     setLoc("bahce"); setFlag("bahceye_cikti"); addCounter("bahce_ziyaret");
-    const texts = {
-      sabah: _t("Eylül sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor."),
-      ogle: _t("Öğle güneşi hâlâ yakıyor. Hizmetkârlar nar ağaçlarının gölgesinde dinleniyor."),
-      ikindi: _t("İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor."),
-      aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor."),
+    // mevsime göre: güz (Eylül–Kasım), kış (Aralık–Şubat), bahar (Mart–Mayıs), yaz (Haziran–Ağustos)
+    const mo = dateFor(dayIndex()).mo;
+    const sea = mo >= 9 && mo <= 11 ? "guz" : mo === 12 || mo <= 2 ? "kis" : mo <= 5 ? "bahar" : "yaz";
+    const AY = [_t("Ocak"), _t("Şubat"), _t("Mart"), _t("Nisan"), _t("Mayıs"), _t("Haziran"), _t("Temmuz"), _t("Ağustos"), _t("Eylül"), _t("Ekim"), _t("Kasım"), _t("Aralık")][mo - 1];
+    const T = {
+      guz: {
+        sabah: AY + _t(" sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor."),
+        ogle: mo === 9 ? _t("Öğle güneşi hâlâ yakıyor. Hizmetkârlar nar ağaçlarının gölgesinde dinleniyor.") : _t("Öğle güneşi artık yakmıyor, ısıtıyor. Nar ağaçlarının yaprakları sararmış; bahçıvanlar yaprak süpürüyor."),
+        ikindi: _t("İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor."),
+        aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor."),
+      },
+      kis: {
+        sabah: AY + _t(" sabahı. Havuzun kıyısı buz tutmuş, fıskiye susmuş. Bahçıvanlar gül diplerine saman seriyor."),
+        ogle: _t("Kış güneşi cılız. Hizmetkârlar mangalların başında ellerini ısıtıyor."),
+        ikindi: _t("Gün erken kararıyor. Kalenin tepesinde ince bir kar örtüsü var."),
+        aksam: _t("Akşam iniyor. Kandiller erkenden yakılmış; soğuk taşların içine işliyor."),
+      },
+      bahar: {
+        sabah: AY + _t(" sabahı. Erguvanlar açmış, havuzun fıskiyesi yeniden şırıldıyor. Bahçıvanlar fide dikiyor."),
+        ogle: _t("Öğle güneşi tatlı. Hizmetkârlar ilk açan güllerin kokusunda dinleniyor."),
+        ikindi: _t("İkindi ışığı yeşeren tepeyi altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
+        aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; bahar akşamı ılık."),
+      },
+      yaz: {
+        sabah: AY + _t(" sabahı. Gün daha yeni doğmuş ama sıcak şimdiden hissediliyor. Bahçıvanlar ağaçları erkenden suluyor."),
+        ogle: _t("Öğle güneşi kavuruyor. Hizmetkârlar asmanın gölgesine sığınmış."),
+        ikindi: _t("İkindi sıcağı yavaş yavaş kırılıyor. Havuzun başında serinlemeye gelenler var."),
+        aksam: _t("Akşam iniyor. Kandiller yakılıyor; gündüzün sıcağından sonra serin bir yel esiyor."),
+      },
     };
+    const texts = T[sea];
     const part = dayPart().id;
     let t = texts[part] || _t("Gece bahçesi sessiz. Yalnızca fıskiye ve uzaktan bir bekçinin adımları duyuluyor.");
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");

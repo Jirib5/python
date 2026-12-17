@@ -1,6 +1,6 @@
 // Saraydaki mekânların sahneleri: odan, annenin dairesi, hamam, ders, kütüphane, talim, ahır, avlu, selamlık.
 import { _t, LOC, isEN } from "./i18n.js";
-import { C, CHAR, PLACES, BOOKS, TRAITS } from "./config.js";
+import { C, CHAR, PLACES, BOOKS, TRAITS, WEEKDAYS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
@@ -683,7 +683,12 @@ SCENES.ahir = () => {
     });
     acts.push({ text: _t("Kapat"), small: true });
     const wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
-    modal(_t("At koşusu"), _t("Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: ") + hz.name + " (" + hz.breed + _t(") · hız ") + hz.hiz + _t(" · nefes ") + hz.dayan + _t(" · uysallık ") + hz.uysal
+    // önce açıkça: bugün koşu var mı, yoksa sıradaki ne zaman?
+    const wd = posWeek(), today = RACES.filter(r => r.days.includes(wd));
+    let head;
+    if (today.length) head = _t("🏇 Bugün koşu günü: ") + today.map(r => r.name).join(", ") + _t(" · ikindi vakti (14:30–17:30)") + "\n\n";
+    else { let d = 1; while (d < 7 && !RACES.some(r => r.days.includes((wd + d) % 7))) d++; head = _t("Bugün koşu yok. Sıradaki koşu: ") + (d === 1 ? _t("yarın") : WEEKDAYS[(wd + d) % 7]) + " (" + RACES.filter(r => r.days.includes((wd + d) % 7)).map(r => r.name).join(", ") + ").\n\n"; }
+    modal(_t("At koşusu"), head + _t("Koşular Porsuk çayırında, ikindi vakti (14:30–17:30) yapılır. Bir günde bir kez koşabilirsin.\n\nAtın: ") + hz.name + " (" + hz.breed + _t(") · hız ") + hz.hiz + _t(" · nefes ") + hz.dayan + _t(" · uysallık ") + hz.uysal
       + _t("\nAtın kondisyonu: ") + (fedToday ? _t("bugün tımar edilip yemlendi, dinç (hız +%2)") : _t("bugün yemlenmedi (hız −%3). Koşudan önce tımar et."))
       + _t("\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan: atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar.") : "") + _t("\nİtibarın: ") + Math.floor(itibar()) + " (" + itibarWord() + ")\n\n" + lines
       + _t("\n\nNasıl oynanır: sol taraf (ya da boşluk) basılı tutulunca atı zorlarsın; hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Orta düğme (ya da K) kamçıdır: 3 hakkın var, her biri iki saniye ani hız verir; birden fazla kamçı atını küstürür. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."), acts);
@@ -736,7 +741,9 @@ SCENES.ahir = () => {
     const acts = CIRIT.map(g => { const b = ciritBlock(g); return { text: _t("Oyna: ") + g.name + (g.entry ? " (" + g.entry + _t(" akçe)") : ""), main: !b, disabled: !!b, reason: b, fn: () => runCirit(g) }; })
       .filter((a, i) => !CIRIT[i].after || cs.won[CIRIT[i].after]);
     acts.push({ text: _t("Kapat"), small: true });
-    modal(_t("Cirit oyunu"), _t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek (cirit) fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır.\n\nOyun Porsuk çayırında, Pazartesi ve Çarşamba sabahı (09:00–12:00) oynanır. Günde bir kez.\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan, nişan ve eğilmek zorlaşır.") : "") + "\n\n" + lines
+    const cwd = posWeek(), cnext = cwd < 2 ? 2 - cwd : 7 - cwd;   // Pazartesi (0) ve Çarşamba (2)
+    const chead = ciritDay() ? _t("🐎 Bugün cirit günü · 09:00–12:00") + "\n\n" : _t("Bugün cirit yok. Sıradaki cirit: ") + (cnext === 1 ? _t("yarın sabah") : WEEKDAYS[(cwd + cnext) % 7] + _t(" sabahı")) + ".\n\n";
+    modal(_t("Cirit oyunu"), chead + _t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek (cirit) fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır.\n\nOyun Porsuk çayırında, Pazartesi ve Çarşamba sabahı (09:00–12:00) oynanır. Günde bir kez.\nHava: ") + wx.name + (wx.slip > 1 ? _t(" · zemin kaygan, nişan ve eğilmek zorlaşır.") : "") + "\n\n" + lines
       + _t("\n\nNasıl oynanır: Hücumda rakibin üstünde bir nişan çizgisi iner çıkar; beyaz çizgi yeşildeyken bas. Savunmada halka sana doğru daralır; kesik çizgiye oturduğu an bas."), acts);
   }
   async function runCirit(g) {

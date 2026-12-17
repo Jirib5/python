@@ -30,7 +30,7 @@ export function ciritGame(cv, o) {
 
   return new Promise(resolve => {
     R.hold = true;
-    const say = (text, col = "#F4E7CC", big = 1) => st.msgs.push({ text, col, big, at: st.t });
+    const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(st.t - q.at) < 1)) return; st.msgs.push({ text, col, big, at: st.t }); };
     // nişan: -1 (baş üstü) .. +1 (yere); bölgeler
     const greenW = () => clamp((0.26 + B / 220 + K / 400) * (0.6 + 0.9 * closeness()) * (rider.javelin ? 1.1 : 1) / slip, 0.16, 0.66);
     const closeness = () => clamp(1 - (dist() - NEAR) / (FAR - NEAR), 0, 1);
@@ -255,11 +255,12 @@ export function ciritGame(cv, o) {
       // uçan yazılar: panelin hemen altında
       const big = Math.max(18, Math.min(w, h) * 0.05);
       st.msgs = st.msgs.filter(mm => st.t - mm.at < 1.5 || mm.at > st.t);
+      let off = 0;
       st.msgs.slice(-2).forEach((mm, i) => {
         const a = clamp((st.t - mm.at) / 1.5, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.font = `700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
-        const yy = ph + big * 1.1 + i * big * 1.1 - a * h * 0.02;
+        const yy = ph + big * 1.1 + off - a * h * 0.02; off += big * mm.big * 1.2; void i;
         ctx.strokeText(mm.text, w / 2, yy); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, yy); ctx.restore();
       });
       if (st.done) {

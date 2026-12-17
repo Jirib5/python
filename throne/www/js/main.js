@@ -198,13 +198,13 @@ const ACTIONS = {
         <p>${_t("Bütün kaftanlar, at takımları ve atlar bu oyunda hemen senin; hepsine hemen binebilirsin. Yalnız destekçilere: kurucu kaftanı, kurucu çulu, odana kurucu sancağı. Adının yanında \"Kurucu destekçi\" mührü, oyun sonunda destekçiler listesinde adın ve sıradaki içeriğe oy.")}</p>
         ${sup ? `<div class="pm-vote"><b>${_t("Sıradaki içerik için oyun")}</b>${VOTE_OPTS.map(([id, t]) => `<button type="button" class="chip${vote === id ? " on" : ""}" data-vote="${id}">${vote === id ? "✓ " : ""}${t}</button>`).join("")}</div>` : ""}
       </div>
-      <p class="pm-note">Güç satılmaz: akçe, özellik, itibar ya da hikâye parayla alınmaz.</p></div>`;
+      <p class="pm-note">${_t("Güç satılmaz: akçe, özellik, itibar ya da hikâye parayla alınmaz.")}</p></div>`;
     modal("", body, [
       { text: on ? _t("Premium açık ✓") : _t("Premium'u al"), main: !on, disabled: on, fn: () => modal(_t("Satın alma"), _t("Bu web sürümünde satın alma yok. Mağaza sürümünde tek seferlik alınacak."), [{ text: _t("Tamam") }]) },
-      { text: on ? _t("Deneme: Premium kapat") : _t("Deneme: Premium aç"), small: true, fn: () => { setPremium(!on); toast(on ? _t("Premium kapatıldı (deneme).") : _t("Premium açıldı (deneme).")); R.html = {}; render(); ACTIONS.premium(); } },
-      { text: sup ? _t("Deneme: destekçiyi kapat") : _t("Deneme: destekçi ol"), small: true, fn: () => { setSupporter(!sup); if (!sup) grantSupporter(); toast(sup ? _t("Destekçi paketi kapatıldı (deneme).") : _t("Kurucu destekçi oldun (deneme). Kaftanlar ve atlar çarşıda seni bekliyor.")); R.html = {}; render(); ACTIONS.premium(); } },
+      DEV && { text: on ? _t("Deneme: Premium kapat") : _t("Deneme: Premium aç"), small: true, fn: () => { setPremium(!on); toast(on ? _t("Premium kapatıldı (deneme).") : _t("Premium açıldı (deneme).")); R.html = {}; render(); ACTIONS.premium(); } },
+      DEV && { text: sup ? _t("Deneme: destekçiyi kapat") : _t("Deneme: destekçi ol"), small: true, fn: () => { setSupporter(!sup); if (!sup) grantSupporter(); toast(sup ? _t("Destekçi paketi kapatıldı (deneme).") : _t("Kurucu destekçi oldun (deneme). Kaftanlar ve atlar çarşıda seni bekliyor.")); R.html = {}; render(); ACTIONS.premium(); } },
       { text: _t("Kapat"), small: true },
-    ], "", true);
+    ].filter(Boolean), "", true);
     $("modal").classList.add("premm");
   },
 };
@@ -404,6 +404,10 @@ hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = fals
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
 initRealmUI();
 window.addEventListener("resize", drawTitle);
+// bildirimler üst çubuğun (Zihin/Beden/Sağlık) hemen altında başlar; çubuk iki satıra inse de üstüne binmez
+const hdrH = () => { const t = document.getElementById("top"); if (t) document.documentElement.style.setProperty("--hdr", Math.round(t.getBoundingClientRect().bottom) + "px"); };
+window.addEventListener("resize", hdrH); hdrH();
+if (window.ResizeObserver && document.getElementById("top")) new ResizeObserver(hdrH).observe(document.getElementById("top"));
 
 // ---------- uyku sahnesi: uzanma → kararma → sayaç → rüya (ya da rüyasız gece)
 let sleepT0 = 0, sleepT = 0;
