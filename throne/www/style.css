@@ -1598,6 +1598,7 @@ body { font-variant-numeric: lining-nums; }
 #hm-leg { position: absolute; left: 14px; bottom: 88px; background: #f3e7c8; border: 1.5px solid #7a4a2a; border-radius: 6px; padding: 10px 14px; color: #3a2414; font: 600 .92rem var(--serif); box-shadow: 0 4px 14px rgba(40,20,10,.3); max-width: 80vw; }
 #hm-leg p { margin: 4px 0; display: flex; align-items: center; gap: 8px; }
 #hm-leg .sw { width: 22px; height: 14px; border: 1px solid #5a2a1a; display: inline-block; opacity: .8; }
+#hm-leg .sw.fog { background: repeating-linear-gradient(60deg, #e6d5ab 0 4px, #cdb88a 4px 5px); border-style: dashed; }
 #hm-leg .sw.hatch { background: repeating-linear-gradient(45deg, #b9473a 0 2px, #e9c6a8 2px 7px); }
 #hm-leg .ln { width: 26px; border-top: 3px dashed #9a2a1e; display: inline-block; }
 #hm-leg .gl { color: #8f2a22; width: 18px; text-align: center; }

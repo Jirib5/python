@@ -163,7 +163,9 @@ sceneExtras.push((sc, place) => Object.keys(VAULTS).filter(id => isOpen(id) && V
 function vaultScene(id, def) {
   const b = VAULTS[id];
   const sc = makeScene({ title: b.name, life: b.parent, draw: (ctx, w, h, m) => def.draw(ctx, w, h, m), ...def });
-  sc.menu = () => { const list = def.choices().filter(Boolean); list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true }); sc.setChoices(list); };
+  sc.menu = () => { const list = def.choices().filter(Boolean);
+    for (const f of sceneExtras) { const x = f(sc, id, () => false); if (Array.isArray(x)) list.push(...x.filter(Boolean)); else if (x) list.push(x); }
+    list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true }); sc.setChoices(list); };
   sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };
   sc.enter = () => { sc.setText(def.intro()); sc.menu(); };
   return sc;
