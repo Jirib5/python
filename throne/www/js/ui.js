@@ -273,6 +273,8 @@ const SCREENS = {
 
   saray() {
     const id = R.mapSel || S.p.loc, pl = PLACES[id];
+    const extraChips = hooks.extraChips ? hooks.extraChips(id) : "";
+    if (!pl && hooks.extraPanel) return { panel: hooks.extraPanel(id), chips: Object.keys(PLACES).map(k => `<button type="button" class="chip${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("") + extraChips };
     const people = MAP_PEOPLE.filter(c => placeNow(c) === id && isKnown(c)).map(c => CHAR[c].name);
     const atHere = S.p.loc === id;
     const dinner = id === "anne" && dinnerOpen();
@@ -286,7 +288,7 @@ const SCREENS = {
     if (id === "baba" && fatherAway()) inner += p(_t("Baban sarayda değil."), "small");
     inner += row(btn(label, "go", id, { main: !block, disabled: !!block || R.travelling }));
     if (block && !R.travelling) inner += p(block, "warn");
-    const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("");
+    const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("") + extraChips;
     return { panel: inner, chips };
   },
 

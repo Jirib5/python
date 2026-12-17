@@ -18,6 +18,7 @@ import "./karsilik.js";
 import "./kitchen.js";
 import "./quiz.js";
 import "./divan.js";
+import "./vaults.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
