@@ -582,13 +582,32 @@ SC.kutuphane = c => {
 };
 // yatak odası (uyku): sedir, yastık, mum, ay ışığı
 SC.yatak = c => {
-  const { ctx, t } = c;
-  roomBase(ctx, "#d8c8a8", "#5a1a24");
-  windowArch(ctx, c, 880, 1060, 110, 380);
-  R(ctx, "#6a4026", 250, 600, 620, 110, "#3a2414");
-  R(ctx, "#efe6d6", 262, 556, 596, 52, "#b8aa90");
-  E(ctx, "#f4efe4", 330, 548, 62, 22); ctx.strokeStyle = "#b8aa90"; ctx.lineWidth = 2; ctx.stroke();
-  R(ctx, "#5a3a20", 70, 600, 40, 110); R(ctx, "#efe6d6", 82, 560, 16, 40);
+  const { ctx, t } = c, o = c.o;
+  // şehzadenin yatak odası: kilim, duvar nişleri, yüklük, askıda kaftan, sehpada mum
+  roomBase(ctx, "#e2d2b2", "#6a1a26");
+  windowArch(ctx, c, 900, 1060, 110, 380);
+  niche(ctx, 640, 760, 170, 400); E(ctx, "#2a8f9a", 700, 372, 22, 26); R(ctx, "#c9a24a", 668, 300, 64, 10);   // nişte ibrik ve kitap rafı
+  R(ctx, "#7a3a24", 672, 276, 14, 24); R(ctx, "#2a4a6a", 688, 280, 12, 20); R(ctx, "#6a2a3a", 702, 274, 16, 26);
+  // yüklük: oyma kapaklı dolap
+  R(ctx, "#6a4026", 470, 150, 150, 300, "#3a2414"); R(ctx, "#7a4a2e", 482, 162, 60, 276); R(ctx, "#7a4a2e", 548, 162, 60, 276);
+  for (const x of [512, 578]) { ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, 250, 18, Math.PI, 0); ctx.lineTo(x + 18, 330); ctx.lineTo(x - 18, 330); ctx.closePath(); ctx.stroke(); E(ctx, "#c9a24a", x + (x < 550 ? 24 : -24), 300, 4, 4); }
+  // duvarda askı: çıkarılmış kaftan ve kavuk
+  R(ctx, "#5a3a20", 150, 150, 150, 10); E(ctx, "#c9a24a", 175, 155, 6, 6); E(ctx, "#c9a24a", 275, 155, 6, 6);
+  const robe = o.robe || "#2f6b55";
+  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(196, 160); ctx.lineTo(166, 196); ctx.lineTo(178, 390); ctx.lineTo(238, 396); ctx.lineTo(234, 196); ctx.lineTo(214, 160); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = o.trim || "#E8C27A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(205, 168); ctx.lineTo(207, 392); ctx.stroke();
+  E(ctx, "#f2ece0", 272, 196, 30, 22); E(ctx, robe, 272, 178, 14, 10); ctx.strokeStyle = "#c8b898"; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(272, 192 + i * 5, 28 - i * 2, 6, 0, 0, Math.PI); ctx.stroke(); }
+  // yatak: alçak sedir üstünde döşek, işlemeli kenar
+  R(ctx, "#5a3420", 230, 600, 660, 100, "#2a1408"); for (let x = 250; x < 880; x += 46) E(ctx, "#c9a24a", x, 650, 5, 5);
+  R(ctx, "#f2eadb", 242, 560, 636, 46, "#c8b898"); R(ctx, "#b8323a", 242, 596, 636, 8);
+  // yastıklar: yanda büyük minder, başın altında yastık
+  ctx.fillStyle = "#8a2a3a"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(240, 470, 70, 100, 18) : ctx.rect(240, 470, 70, 100); ctx.fill(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 3; ctx.stroke();
+  E(ctx, "#f7f1e4", 330, 550, 64, 22); ctx.strokeStyle = "#c8b898"; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.ellipse(330, 550, 52, 14, 0, 0, Math.PI * 2); ctx.stroke();
+  // sehpa ve mum (mumu drawSleep söndürür)
+  R(ctx, "#6a4026", 60, 612, 90, 12, "#3a2414"); R(ctx, "#5a3420", 72, 624, 10, 80); R(ctx, "#5a3420", 128, 624, 10, 80);
+  R(ctx, "#c9a24a", 92, 600, 16, 14); R(ctx, "#efe6d6", 95, 566, 10, 36);
+  // terlikler yerde
+  E(ctx, "#b8323a", 560, 742, 34, 12); E(ctx, "#b8323a", 612, 748, 34, 12); E(ctx, "#e3c06a", 548, 740, 10, 5); E(ctx, "#e3c06a", 600, 746, 10, 5);
 };
 SC.ruya = c => {
   const { ctx, t } = c;
@@ -613,13 +632,28 @@ SC.masa = c => {
   c.lamps.push([130, 620, 340]);
 };
 SC.ulak = c => {
-  const { ctx, t, m } = c;
+  const { ctx, t, m } = c, u = c.o.ulak;
   sky(ctx, m, 0, 0, VW, 400, t);
   wallCren(ctx, 0, VW, 290, 460);
   ctx.fillStyle = "#4a3020"; ctx.beginPath(); archPath(ctx, 120, 300, 300, 360, 460); ctx.fill();
   R(ctx, SAND, 0, 460, VW, 340);
-  flatHorse(ctx, 1180, 740, 400, t, { dir: -1, saddle: true, coat: "#6a3a22", mane: "#2a1a10" });
-  person(ctx, 990, 812, 520, { act: "stand", t, dir: -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: [0.17, -0.57] });
+  if (!u) {   // eski, durağan hâl
+    flatHorse(ctx, 1180, 740, 400, t, { dir: -1, saddle: true, coat: "#6a3a22", mane: "#2a1a10" });
+    person(ctx, 990, 812, 520, { act: "stand", t, dir: -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: [0.17, -0.57] });
+    return;
+  }
+  // at: koşarken sallanır; heybe eyerin arkasında
+  const hx = u.hx, hy = 740 - (u.gallop ? Math.abs(Math.sin(t * 9)) * 18 : 0), hd = u.hdir || -1;
+  ctx.save(); if (u.gallop) { ctx.translate(hx, hy); ctx.rotate(Math.sin(t * 9) * 0.03 * hd); ctx.translate(-hx, -hy); }
+  // atlı, atın gövdesinin arkasında: bacakları gövdeyle örtülür, ata binmiş görünür
+  if (u.rider) person(ctx, hx + 10 * hd, hy - 215, 340, { act: "stand", t, dir: hd, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: [0.3, -0.5] });
+  flatHorse(ctx, hx, hy, 400, t, { dir: hd, saddle: true, coat: "#6a3a22", mane: "#2a1a10" });
+  const bx = hd < 0 ? hx + 30 : hx - 94;
+  R(ctx, "#7a4a24", bx, hy - 236, 64, 58, "#3a2010"); R(ctx, "#8a5a2e", bx, hy - 236, 64, 20, "#3a2010"); E(ctx, "#c9a24a", bx + 32, hy - 214, 6, 6);
+  ctx.restore();
+  if (u.cx != null) person(ctx, u.cx, 812, 520, { act: u.cact || "stand", t, dir: u.cdir || -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: u.carm });
+  // sen
+  person(ctx, u.mx, 820, 500, { act: u.mact || "stand", t, dir: 1, robe: u.robe, trim: u.trim, hat: "sarik", sash: u.trim, armTo: u.marm });
 };
 export const FLAT = Object.keys(SC);
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt)

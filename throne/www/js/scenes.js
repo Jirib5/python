@@ -39,7 +39,7 @@ function speakerOn(cv, id) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || "";
   const sc = R.scene;
-  drawSpeakerFlat(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t: performance.now() / 1000, talk: sc && sc.anim ? 1 : 0, expr: exprOf(id), seed: id.length });
+  drawSpeakerFlat(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t: performance.now() / 1000, talk: sc && sc.anim ? 1 : 0, expr: exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".

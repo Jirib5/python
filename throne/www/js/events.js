@@ -503,16 +503,19 @@ function label(o) {
 function play(sc, ev, id, r) {
   // Düğüm ve "next" ile ardından gelenler tek metinde birleşir
   let n = ev.n[id], text = "", guard = 0;
+  // olayın kişisi sahnede durur; "başını sallar" dendiğinde gerçekten sallar
+  if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = 0; }
   while (n && guard++ < 8) {
+    if (n.nod) sc.nodAt = performance.now() + 700;
     const t = typeof n.t === "function" ? n.t() : (n.t || "");
     if (n.fx) n.fx();
     if (t) text += (text ? "\n\n" : "") + t;
     if (!n.next) break;
     n = ev.n[n.next];
   }
-  if (!n) { endEvent(ev); sc.after(text || ev.title, r); return; }
+  if (!n) { endEvent(ev); sc.speaker = null; sc.after(text || ev.title, r); return; }
   const list = nodeChoices(ev, n).filter(o => !o.if || o.if());
-  if (!list.length) { endEvent(ev); sc.after(text, r); return; }
+  if (!list.length) { endEvent(ev); sc.speaker = null; sc.after(text, r); return; }
   sc.setText(r ? withGains(text, r) : text);
   sc.setChoices(list.map(o => {
     const why = blockOf(o);
