@@ -1566,3 +1566,32 @@ body { font-variant-numeric: lining-nums; }
 .tr-next { margin: 6px 0 2px; font-size: .78rem; color: var(--muted, #b9a88a); letter-spacing: .01em; }
 .tr-next b { color: var(--gold-hi, #e8c27a); font-weight: 600; }
 .shf-em { width: clamp(46px, 9vw, 70px); height: clamp(46px, 9vw, 70px); }
+/* ===== Odadaki harita (1566) ===== */
+#hm { position: fixed; inset: 0; z-index: 900; background: #d9c79c; overflow: hidden; touch-action: none; }
+#hm[hidden] { display: none; }
+#hm-cv { position: absolute; inset: 0; display: block; cursor: grab; touch-action: none; }
+#hm-cv:active { cursor: grabbing; }
+#hm-cart { position: absolute; left: 14px; top: 12px; padding: 10px 22px 11px; max-width: min(70vw, 420px); text-align: center; color: #3a2414;
+  background: linear-gradient(#f3e7c8, #e7d6ad); border: 2px solid #7a4a2a; border-radius: 4px; box-shadow: 0 0 0 4px #f3e7c8, 0 0 0 5px #7a4a2a, 0 6px 18px rgba(40,20,10,.35); font-family: var(--serif); pointer-events: none; }
+#hm-cart small { display: block; font-style: italic; font-size: .82rem; color: #7a4a2a; letter-spacing: .04em; }
+#hm-cart b { display: block; font-size: clamp(1.05rem, 2.4vw, 1.45rem); font-weight: 700; letter-spacing: .03em; color: #6e1a12; line-height: 1.15; }
+#hm-cart span { display: block; font-size: .88rem; font-style: italic; margin-top: 2px; }
+#hm-back { position: absolute; right: 14px; top: 14px; z-index: 2; font-size: 1rem; padding: .55em 1.1em; }
+#hm-zoom { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+#hm-zoom button, #hm-legbtn { min-width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #7a4a2a; background: #f3e7c8; color: #3a2414; font: 700 1.25rem var(--serif); box-shadow: 0 2px 8px rgba(40,20,10,.3); cursor: pointer; }
+#hm-legbtn { position: absolute; left: 14px; bottom: 40px; border-radius: 21px; padding: 0 14px; font-size: .95rem; }
+#hm-leg { position: absolute; left: 14px; bottom: 88px; background: #f3e7c8; border: 1.5px solid #7a4a2a; border-radius: 6px; padding: 10px 14px; color: #3a2414; font: 600 .92rem var(--serif); box-shadow: 0 4px 14px rgba(40,20,10,.3); max-width: 80vw; }
+#hm-leg p { margin: 4px 0; display: flex; align-items: center; gap: 8px; }
+#hm-leg .sw { width: 22px; height: 14px; border: 1px solid #5a2a1a; display: inline-block; opacity: .8; }
+#hm-leg .sw.hatch { background: repeating-linear-gradient(45deg, #b9473a 0 2px, #e9c6a8 2px 7px); }
+#hm-leg .ln { width: 26px; border-top: 3px dashed #9a2a1e; display: inline-block; }
+#hm-leg .gl { color: #8f2a22; width: 18px; text-align: center; }
+#hm-leg .hint { font-style: italic; font-weight: 500; color: #7a4a2a; }
+#hm-card { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(92vw, 460px); background: linear-gradient(#f6ecd2, #ecdcb4); border: 2px solid #7a4a2a; border-radius: 6px;
+  padding: 12px 40px 12px 16px; color: #2a1a10; font-family: var(--serif); box-shadow: 0 8px 24px rgba(40,20,10,.4); animation: hmIn .25s ease-out; }
+#hm-card b { display: block; font-size: 1.25rem; color: #6e1a12; }
+#hm-card small { display: block; font-style: italic; color: #7a4a2a; font-size: .92rem; }
+#hm-card p { margin: 6px 0 0; font-size: 1.02rem; line-height: 1.35; }
+#hm-card button { position: absolute; right: 8px; top: 6px; border: 0; background: none; font: 700 1.4rem var(--serif); color: #7a4a2a; cursor: pointer; }
+@keyframes hmIn { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (max-width: 600px) { #hm-cart { top: 10px; left: 10px; max-width: calc(100vw - 150px); padding: 6px 10px; box-shadow: 0 0 0 3px #f3e7c8, 0 0 0 4px #7a4a2a, 0 4px 12px rgba(40,20,10,.3); } #hm-cart small { font-size: .7rem; } #hm-cart b { font-size: .98rem; } #hm-cart span { font-size: .72rem; } #hm-back { top: 12px; right: 10px; } #hm-legbtn { bottom: 22px; } #hm-leg { bottom: 70px; } }
