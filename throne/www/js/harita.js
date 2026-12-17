@@ -336,8 +336,57 @@ function pathOf(ctx, rings, k) { ctx.beginPath(); for (const r of rings) { r.for
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
+// ============================================================ vektör sınırlar
+// Devlet ızgarasındaki piksel kenarlarını zincirleyip sadeleştirir; çizgi her yakınlıkta keskin kalır.
+function traceBorders() {
+  const CW = BW + 1, adj = new Map();
+  const add = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+  // denize çok yakın sahipsiz kara şeritleri (poligonun kıyıya tam oturmadığı yerler) sınır sayılmaz
+  const SD = new Uint8Array(BW * BH).fill(255);
+  for (let i = 0; i < SD.length; i++) if (!LANDM[i]) SD[i] = 0;
+  for (let y = 1; y < BH; y++) for (let x = 1; x < BW - 1; x++) { const i = y * BW + x; SD[i] = Math.min(SD[i], SD[i - 1] + 1, SD[i - BW] + 1, SD[i - BW - 1] + 1, SD[i - BW + 1] + 1); }
+  for (let y = BH - 2; y >= 0; y--) for (let x = BW - 2; x >= 1; x--) { const i = y * BW + x; SD[i] = Math.min(SD[i], SD[i + 1] + 1, SD[i + BW] + 1, SD[i + BW + 1] + 1, SD[i + BW - 1] + 1); }
+  const NEAR = Math.round(9 * S);
+  const diff = (i, j) => LANDM[i] && LANDM[j] && IDG[i] !== IDG[j] && (IDG[i] && IDG[j] || SD[IDG[i] ? j : i] > NEAR);
+  for (let y = 1; y < BH; y++) for (let x = 0; x < BW; x++) { const i = y * BW + x; if (diff(i, i - BW)) add(y * CW + x, y * CW + x + 1); }
+  for (let y = 0; y < BH; y++) for (let x = 1; x < BW; x++) { const i = y * BW + x; if (diff(i, i - 1)) add(y * CW + x, (y + 1) * CW + x); }
+  const used = new Set(), ek = (a, b) => a < b ? a * 4e6 + b : b * 4e6 + a, out = [];
+  const walk = (start, next) => {
+    const pts = [start]; let prev = start, cur = next; used.add(ek(start, next));
+    for (;;) {
+      pts.push(cur);
+      const nb = adj.get(cur); if (nb.length !== 2) break;
+      const nx = nb[0] === prev ? nb[1] : nb[0]; const k = ek(cur, nx); if (used.has(k)) break;
+      used.add(k); prev = cur; cur = nx;
+    }
+    return pts;
+  };
+  for (const [v, nb] of adj) if (nb.length !== 2) for (const n of nb) if (!used.has(ek(v, n))) out.push(walk(v, n));
+  for (const [v, nb] of adj) for (const n of nb) if (!used.has(ek(v, n))) out.push(walk(v, n));   // kapalı halkalar
+  const dp = (P, eps) => {   // Douglas-Peucker
+    if (P.length < 3) return P;
+    const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length - 1]];
+    while (st.length) { const [a, b] = st.pop(); const [ax, ay] = P[a], [bx, by] = P[b], L = Math.hypot(bx - ax, by - ay) || 1; let m = -1, md = eps;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((bx - ax) * (ay - P[i][1]) - (ax - P[i][0]) * (by - ay)) / L; if (d > md) { md = d; m = i; } }
+      if (m > 0) { keep[m] = 1; st.push([a, m], [m, b]); } }
+    return P.filter((_, i) => keep[i]);
+  };
+  const chaikin = P => { if (P.length < 3) return P; const o = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1]; o.push([ax * .75 + bx * .25, ay * .75 + by * .25], [ax * .25 + bx * .75, ay * .25 + by * .75]); } o.push(P[P.length - 1]); return o; };
+  return out.filter(p => p.length > 3).map(p => chaikin(dp(p.map(v => [(v % CW) / S, Math.floor(v / CW) / S]), 0.9)));
+}
+function drawBorders(c) {
+  if (!BORD.length) return;
+  c.save(); c.lineJoin = "round"; c.lineCap = "round";
+  const path = new Path2D();
+  for (const P of BORD) P.forEach(([x, y], i) => { const [sx, sy] = w2s(x, y); i ? path.lineTo(sx, sy) : path.moveTo(sx, sy); });
+  const k = Math.min(1.6, Math.max(.9, U.cam.z / fitZ()));
+  c.strokeStyle = "rgba(250,240,215,.55)"; c.lineWidth = 3.2 * k; c.stroke(path);
+  c.strokeStyle = "rgba(70,40,25,.92)"; c.lineWidth = 1.3 * k; c.stroke(path);
+  c.restore();
+}
+
 // ============================================================ sabit katman (bir kez çizilir)
-let BASE = null, IDG = null, LANDM = null;
+let BASE = null, IDG = null, LANDM = null, BORD = [];
 function buildBase() {
   const cv = document.createElement("canvas"); cv.width = BW; cv.height = BH;
   const b = cv.getContext("2d");
@@ -380,8 +429,9 @@ function buildBase() {
   }
   for (let y = 1; y < BH; y++) for (let x = 1; x < BW - 1; x++) { const i = y * BW + x; D[i] = Math.min(D[i], D[i - 1] + 10, D[i - BW] + 10, D[i - BW - 1] + 14, D[i - BW + 1] + 14); }
   for (let y = BH - 2; y >= 0; y--) for (let x = BW - 2; x >= 1; x--) { const i = y * BW + x; D[i] = Math.min(D[i], D[i + 1] + 10, D[i + BW] + 10, D[i + BW + 1] + 14, D[i + BW - 1] + 14); }
+  BORD = traceBorders();
   // devlet boyası: içi açık, sınır boyunca koyu bir şerit (elle boyanmış harita gibi)
-  const tl = b.createImageData(BW, BH), td = tl.data, bl = b.createImageData(BW, BH), bd = bl.data;
+  const tl = b.createImageData(BW, BH), td = tl.data;
   const COLS = [null, ...ST.map(s => hex(s.c))], VAS = [0, ...ST.map(s => s.v ? 1 : 0)], OC = hex("#b9473a");
   const BAND = 7 * S * 10;
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
@@ -391,12 +441,10 @@ function buildBase() {
     if (d < BAND) a += (id === OSM ? 0.42 : 0.34) * (1 - d / BAND) ** 1.6;
     let col = c;
     if (VAS[id] && ((x + y) % Math.round(9 * S)) < 2 * S) { col = OC; a = Math.max(a, 0.55); }
-    if (d <= 14) { const q = o; bd[q] = Math.round(c[0] * .38); bd[q + 1] = Math.round(c[1] * .32); bd[q + 2] = Math.round(c[2] * .30); bd[q + 3] = d === 0 ? 235 : d <= 10 ? 150 : 40; }
     td[o] = col[0]; td[o + 1] = col[1]; td[o + 2] = col[2]; td[o + 3] = Math.round(a * 255);
   }
   const tc = document.createElement("canvas"); tc.width = BW; tc.height = BH; tc.getContext("2d").putImageData(tl, 0, 0);
-  const bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; bc.getContext("2d").putImageData(bl, 0, 0);
-  b.save(); b.filter = `blur(${(0.5 * S).toFixed(2)}px)`; b.drawImage(tc, 0, 0); b.filter = "none"; b.drawImage(bc, 0, 0); b.restore();
+  b.save(); b.filter = `blur(${(0.5 * S).toFixed(2)}px)`; b.drawImage(tc, 0, 0); b.filter = "none"; b.restore();   // sınır çizgisi artık vektör (drawBorders)
   // kâğıt dokusu (karada)
   b.save(); b.clip(land, "evenodd");
   for (let i = 0; i < 9000; i++) { const x = R() * BW, y = R() * BH; b.fillStyle = R() < .5 ? "rgba(120,90,50,.07)" : "rgba(255,250,235,.12)"; b.fillRect(x, y, 1.2 * S + R() * 3 * S, 0.8 * S); }
@@ -649,6 +697,7 @@ function draw(now) {
   const [x0, y0] = s2w(0, 0);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
   c.drawImage(BASE, x0 * S, y0 * S, U.w / z * S, U.h / z * S, 0, 0, U.w, U.h);
+  drawBorders(c);
   const ls = Math.min(1.5, Math.max(.75, z / fz / 1.6));   // yazı ölçeği
   // pusula (Bahr-i Muhît'te)
   { const [x, y] = w2s(...P(-10.5, 49.5)); compass(c, x, y, 34 * Math.min(1.6, z / fz), 0); }

@@ -181,7 +181,7 @@ SCENES.oda = () => {
       { text: _t("Zigetvar'a, dedenin ordusuna"), fn: () => wrong(_t("Ordu Tuna'nın ötesinde, kuzeyde. Baban orduya gidecek olsaydı bu kadar gizli gitmez, yanına asker alırdı.")) },
       { text: _t("İstanbul'a"), fn: rightPlace },
       { text: _t("Manisa'ya, ağabeyin Murad'ın yanına"), fn: () => wrong(_t("Ağabeyini görmeye giden adam gece yarısı gizlice çıkıp menzil menzil at değiştirmez.")) },
-      { text: _t("Bursa'ya"), fn: () => wrong(_t("Bursa yolun üstünde, evet. Ama Bursa için gizli ulak, menzil menzil at? Yol daha ileri gidiyor olmalı.")) },
+      { text: _t("Bursa'ya"), fn: () => wrong(_t("Bursa yolun üstünde, evet. Ama Seyis Hasan'a \"Bursa'da bile durmayacağım\" demiş. Yol daha ileri gidiyor olmalı.")) },
     ]);
   }
   function wrong(why) {
@@ -211,10 +211,10 @@ SCENES.oda = () => {
     c().tahmin_dogru = 1;
     growTrait("siyasi", 1); growTrait("zeka", .5);
     addItibar(2, _t("Sırrı çözdün:"));
-    journal(_t("İpuçlarını birleştirdin: ordudan gelen gizli mektup, batıya giden yol, menzil menzil hazırlanan atlar. Deden Sultan Süleyman vefat etmiş olmalı; baban tahta oturmak için İstanbul'a gidiyor. Bunu kimseye söylemedin."), "gozlem", ["tahmin", "sir"]);
+    journal(_t("İpuçlarını birleştirdin: ordudan gelen mektubu okuyunca babanın Fatiha okuması, emri padişah yerine Sokollu Paşa'nın vermesi, sancaksız gece yolculuğu, Üsküdar'a kadar hazır atlar. Deden Sultan Süleyman vefat etmiş olmalı; Sokollu Paşa bunu saklıyor ve baban tahta oturmak için İstanbul'a gidiyor. Bunu kimseye söylemedin."), "gozlem", ["tahmin", "sir"]);
     hooks.toast(_t("Sırrı çözdün: baban tahta oturmaya gidiyor."));
     hooks.sound("chime");
-    sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan gizli bir mektup, gece yola çıkan baban, yol boyu hazır atlar… Bu acele tek bir haber demek.\n\nDeden ölmüş olmalı. Baban tahta oturmaya gidiyor.\n\nKâğıdı kandilde yakıyorsun. Bu sırrı kimseye söylemeyeceksin."));
+    sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan bir mektup ve ardından okunan bir Fatiha: ölünün ardından okunur. Ferman padişahtan değil, Sokollu Paşa'dan: çünkü padişah artık mühür basamıyor. Sancaksız, davulsuz bir gece yolculuğu ve Üsküdar'a kadar hazır atlar… Bu acele tek bir haber demek.\n\nDeden ölmüş olmalı. Sokollu Paşa bunu ordudan saklıyor; baban tahta oturmaya gidiyor.\n\nKâğıdı kandilde yakıyorsun. Bu sırrı kimseye söylemeyeceksin."));
   }
   function bed() {
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
@@ -299,8 +299,8 @@ SCENES.anne = () => {
       return;
     }
     c().ipucu_anne = 1; changeRel("anne", "guven", 2);
-    journal(_t("Annen, o gece gelen mektubun enişten Sokollu Paşa'dan, yani ordudan geldiğini söyledi. Fazlasını söylemedi."), "duyulan", ["ipucu"]);
-    sc.after(_t("Annen bir süre susuyor, sonra cariyeleri dışarı gönderiyor. Fısıltıyla: \"O gece gelen mektup enişten Sokollu Paşa'dandı. Ordudan. Gerisini sorma; baban dönünce öğrenirsin.\"\n\nİpucu: mektup ordudan geldi."), r);
+    journal(_t("Annen anlattı: o gece ordudan, enişten Sokollu Paşa'dan bir mektup gelmiş. Baban okuyunca kıbleye dönüp Fatiha okumuş, sonra \"Bu gece gidiyorum, kimse bilmeyecek\" demiş."), "duyulan", ["ipucu"]);
+    sc.after(_t("Annen bir süre susuyor, sonra cariyeleri dışarı gönderiyor. Fısıltıyla: \"O gece ordudan bir mektup geldi; enişten Sokollu Paşa'dan. Baban okuyunca uzun uzun sustu; sonra kalkıp yüzünü kıbleye döndü, Fatiha okudu. Ardından 'Bu gece gidiyorum, kimse bilmeyecek' dedi. Gerisini sorma.\"\n\nİpucu: ordudan bir mektup geldi; baban okuyunca Fatiha okudu ve aynı gece gitmeye karar verdi."), r);
   }
   async function listen() {
     const r = await sc.run({ title: _t("Annenle oturuyorsun"), minutes: 30, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .6, sosyal: .3 } });
@@ -840,8 +840,8 @@ SCENES.ahir = () => {
   }
   function groomClue(r, lead) {
     c().ipucu_ahir = 1;
-    journal(_t("Seyis Hasan anlattı: baban en iyi yol atlarını aldırmış, yol boyunca menzillerde at değiştirecekmiş. Uzun ve çok acele bir yolculuk."), "duyulan", ["ipucu"]);
-    sc.after(lead + _t("\"Babanız en hızlı yol atlarını aldırdı, şehzadem. Menzil menzil at değiştirecekmiş. Bu kadar acele, ancak uzak ve çok önemli bir yere olur.\"\n\nİpucu: uzun ve acele bir yolculuk."), r);
+    journal(_t("Seyis Hasan anlattı: baban yüksüz, çadırsız, en hızlı yol atlarıyla gitmiş; \"Bursa'da bile durmayacağım, menzillerde taze at bekliyor\" demiş."), "duyulan", ["ipucu"]);
+    sc.after(lead + _t("\"Babanız en hızlı yol atlarını aldırdı, şehzadem. Ne yük ne çadır; yalnız bir heybe. Eyerini ben vurdum, kulağıma eğilip 'Bursa'da bile durmayacağım, Hasan; menzillerde taze at bekliyor' dedi.\"\n\nİpucu: Bursa yolu yalnızca başlangıç; baban çok daha uzağa, durmadan gidiyor."), r);
   }
   return sc;
 };
@@ -925,8 +925,8 @@ SCENES.avlu = () => {
   }
   function gateClue(r, lead) {
     c().ipucu_avlu = 1;
-    journal(_t("Kapı muhafızından duydun: baban gece batı kapısından çıkıp Bursa yoluna sapmış."), "duyulan", ["ipucu"]);
-    sc.after(lead + _t("\"Babanız gece batı kapısından çıktı, Bursa yoluna saptı.\"\n\nİpucu: batıya, Bursa yoluna."), r);
+    journal(_t("Davud anlattı: akşam ezanında Zigetvar'dan köpük içinde bir ulak gelmiş; birkaç saat sonra baban, sancak açmadan, yalnız üç adamla batı kapısından çıkıp Bursa yoluna sapmış."), "duyulan", ["ipucu"]);
+    sc.after(lead + _t("\"Akşam ezanında bir ulak geldi, şehzadem; atı köpük içindeydi, Zigetvar'dan geliyorum dedi. Gece yarısı babanız çıktı: sancak açmadan, davul çalmadan, yanında yalnız üç adam. Batı kapısından Bursa yoluna saptı.\"\n\nİpucu: ulak ordudan geldi, baban birkaç saat sonra gizlice batıya çıktı."), r);
   }
   return sc;
 };
@@ -984,13 +984,13 @@ SCENES.baba = () => {
   async function giveLedger() {
     const r = await sc.run({ title: _t("Defteri kâtibe veriyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 } });
     c().katip_defter = 3; clerkClue();
-    sc.after(_t("Mehmed Efendi defteri alnına götürüyor. \"Allah razı olsun, şehzadem!\" Sesini alçaltıyor: \"Babanız gitmeden Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazdırdı. Ben yazdım.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor."), r);
+    sc.after(_t("Mehmed Efendi defteri alnına götürüyor. \"Allah razı olsun, şehzadem!\" Sesini alçaltıyor: \"Babanız gitmeden Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazdırdı. Ben yazdım. Tuhafı şu: emir padişahımızdan değil, ordudaki Sokollu Paşa'nın mektubundan geliyordu. Altında da 'kimseye bir şey söylenmesin' kaydı vardı.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor; emri padişah değil Sokollu Paşa vermiş."), r);
   }
   async function bluff() {
     const r = await sc.run({ title: _t("Kâtibi sıkıştırıyorsun"), minutes: 10, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .4, cesaret: .1 } });
     if (Math.random() < .5 + (T("siyasi") - 10) * .05) {
       c().katip_defter = 3; clerkClue();
-      sc.after(_t("\"Menzillere at hazırlansın diye ferman yazdınız, değil mi?\" Kâtip bembeyaz kesiliyor, sonra pes ediyor: \"Üsküdar'a kadar… bütün menzillere. Ne olur benden duyduğunuzu söylemeyin.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor."), r);
+      sc.after(_t("\"Menzillere at hazırlansın diye ferman yazdınız, değil mi?\" Kâtip bembeyaz kesiliyor, sonra pes ediyor: \"Üsküdar'a kadar… bütün menzillere. Emir padişahımızdan değil, Sokollu Paşa'nın mektubundan geldi. Ne olur benden duyduğunuzu söylemeyin.\"\n\nİpucu: yol Üsküdar'a, İstanbul'un karşısına gidiyor; emri padişah değil Sokollu Paşa vermiş."), r);
     } else {
       setFlag("katip_kapali");
       sc.after(_t("\"Menzillere ferman yazdınız, değil mi?\" Kâtip gözlerini kısıyor. \"Ben ferman yazarım, şehzadem; hangisini, kime yazdığımı söyleyemem.\" Kapanıyor. Bugün ondan bir şey çıkmaz."), r);
@@ -998,7 +998,7 @@ SCENES.baba = () => {
   }
   function clerkClue() {
     c().ipucu_katip = 1;
-    journal(_t("Kâtip Mehmed Efendi, babanın Üsküdar'a kadar menzillere haber gönderttiğini söyledi."), "duyulan", ["ipucu"]);
+    journal(_t("Kâtip Mehmed Efendi anlattı: baban Üsküdar'a kadar bütün menzillere at hazırlatmış; emir padişahtan değil, ordudaki Sokollu Paşa'nın mektubundan gelmiş."), "duyulan", ["ipucu"]);
   }
   return sc;
 };

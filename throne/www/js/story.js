@@ -10,10 +10,10 @@ const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
 // Odadaki "İpuçlarını birleştir" ekranında bildiklerin
 export const CLUE_TEXT = {
-  ipucu_anne: _t("Annen: o gece gelen mektup enişten Sokollu Paşa'dan, yani ordudan geldi."),
-  ipucu_avlu: _t("Muhafız: baban gece batı kapısından çıkıp Bursa yoluna saptı."),
-  ipucu_ahir: _t("Seyis Hasan: en hızlı yol atlarını aldırdı, menzil menzil at değiştirecek."),
-  ipucu_katip: _t("Kâtip: Üsküdar'a kadar bütün menzillere at hazır tutulsun diye ferman yazıldı."),
+  ipucu_anne: _t("Annen: o gece ordudan, enişten Sokollu Paşa'dan bir mektup geldi; baban okuyunca kıbleye dönüp Fatiha okudu, sonra \"bu gece gidiyorum, kimse bilmeyecek\" dedi."),
+  ipucu_avlu: _t("Davud: Zigetvar'dan gelen ulaktan birkaç saat sonra baban, sancak açmadan, üç adamla batı kapısından çıkıp Bursa yoluna saptı."),
+  ipucu_ahir: _t("Seyis Hasan: yüksüz, çadırsız, en hızlı atlarla gitti; \"Bursa'da bile durmayacağım\" dedi."),
+  ipucu_katip: _t("Kâtip: Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazıldı; emir padişahtan değil, Sokollu Paşa'nın mektubundan geliyordu."),
 };
 const arc = id => (((S.w.arcs || {})[id]) || {}).st || 0;
 const sentTo = (id, since = 0) => S.w.letters.out.some(l => l.to === id && l.day >= since);
