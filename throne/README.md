@@ -29,6 +29,11 @@
 - **Satranç:** rok eklendi; taşlar Osmanlı işi yeniden çizildi (sorguçlu şah, kavuklu vezir, fil biçiminde fil). **Mangala:** taş alınan kuyu parlar, kaç taş alındığı yazılır.
 - **Görsel:** derviş konuşurken başını sallar; gardırop artık görsel bir dolap; mektup ulağa elden verilir, ulak ata binip gider; uyku sahnesi gerçek bir yatak odası.
 - **Mutfak:** tarifte ilk adımı Hüseyin Usta yapar. **Talim:** ok uçarken yapılan dokunuş kaybolmaz.
+- **Kısa düzeltmeler:** bir özellik ya da ilişki yetmeyince altta "Yetmedi" uyarısı (ne kadar gerektiği, seninkinin kaç olduğu). Ok atmada hedef 35 (35 iyi, 40 çok iyi, 45 mükemmel). Ders odasının adı Dershane. Kütüphane 08:00–18:00, cirit 14:00–17:00. Tarif denerken yarım saat sonra sonucu aşçı söyler. Havuz başında oturma kaldırıldı; ulağın şifresinde "çözemezsin" seçeneği kaldırıldı; aşçının zehir sözü kaldırıldı.
+- **Sen sahnelerdesin:** akşam sofrasında, annenin dairesinde, dershanede, kütüphanede ve odanda kendi kaftanınla oturursun; bahçeyi keşfederken arkada yürürsün.
+- **Savaş rüyası:** kılıçlar düz; senin elinde çatal uçlu Zülfikâr, arkanda Osmanlı sancağını taşıyan sancaktar.
+- **Harita:** sınırlar vektör çizgi; her yakınlıkta keskin.
+- **2. bölüm ipuçları birbirine bağlandı:** annenin anlattığı mektup → Davud'un gördüğü ulak → seyisin "Bursa'da bile durmayacağım" sözü → kâtibin "emir padişahtan değil Sokollu'dan" bilgisi. Birleştirince sonuç mantıkla çıkar.
 - Bütün olayların geliştirici listesi: `OLAYLAR.md`.
 
 ## 0.36.0 güncellemesi: kilitli yapılar, ilk günler rehberi, kervan, gardırop
