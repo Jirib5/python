@@ -21,6 +21,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.29.1 güncellemesi: sürprizler sürpriz kalıyor, zorlaşan gelişme, Hacı Ömer'in sandıkları
+
+- **Olaylar önceden söylenmiyor.** Sabah bildirimi ve Bugün sekmesi yalnız önceden bilinen işleri gösteriyor (babanın divanı, arzuhal divanı, misafir müderris). Derviş, hırsız, yangın, ulak gibi sürprizler ancak olduğu anda ortaya çıkıyor. "Beşinci gün büyük haber gelir" gibi ipuçları kaldırıldı.
+- **Özellikler basamak basamak zorlaşıyor.** Gelişme eğrisi dikleşti. Her kartta bir sonraki derece, kalan puan ve gelişme hızı (hızlı, yavaşlıyor, zor, çok zor) görünüyor; çubuk, derecenin içindeki ilerlemeyi gösteriyor.
+- **Hacı Ömer'in sandıkları.** Avludan açınca çarşıya atmıyor: ahırdaki gibi yalnız kıyafetler görünüyor ve "← Avluya dön" tuşu çıkıyor. Ahır ya da sandık görünümündeyken alttaki Çarşı sekmesine basınca artık tam çarşı açılıyor.
+
 ## 0.29.0 güncellemesi: kitaplık, işe yarayan kitaplar, karşılık hediyeler
 
 - **Kütüphanede büyük kitaplık.** "Kitap oku" artık raf açar. Her kitabın sırtında adı yazar. Tıklayınca kitap raftan çekilir, ekrana uçar, kapağı açılır; okurken sayfalar çevrilir.

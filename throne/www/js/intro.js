@@ -113,7 +113,7 @@ const CRAWL = [
   ["", _t("Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç çal. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz.")],
   ["", _t("Her şeyi dene. Hata yapmaktan korkma.")],
   ["gap", ""],
-  ["red", _t("Çünkü beşinci gün her şey değişecek.")],
+  ["red", _t("Ama saray hiçbir zaman uzun süre aynı kalmaz.")],
   ["", _t("Ve bir gün, çökmekte olan bu devleti ayakta tutup tutamayacağın, senin kararlarına kalacak.")],
 ];
 function crawl(done) {

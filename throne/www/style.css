@@ -1563,3 +1563,5 @@ body { font-variant-numeric: lining-nums; }
   .shf-read, .shf-back { font-size: 13px; padding: 9px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .shf-leafs i { animation-duration: 4s; } }
+.tr-next { margin: 6px 0 2px; font-size: .78rem; color: var(--muted, #b9a88a); letter-spacing: .01em; }
+.tr-next b { color: var(--gold-hi, #e8c27a); font-weight: 600; }
