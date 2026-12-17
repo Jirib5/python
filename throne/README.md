@@ -24,6 +24,7 @@
 ## 0.37.2 güncellemesi: şehzade sahnenin içinde yürür
 
 - Bahçeyi keşfederken, bahçede yürürken, talimde koşarken ve ok toplarken şehzade artık ekranın önünde değil, sahnenin kendi yolunda, öteki insanlarla aynı boyda ve gölgesiyle yürür; başının üstündeki küçük altın işaret onun sen olduğunu gösterir.
+- Mutfakta seçeneğin adı kısaldı: "Aşçılarla sohbet et".
 
 ## 0.37.1 güncellemesi: heybe ızgarası ve eşya nadirliği
 
