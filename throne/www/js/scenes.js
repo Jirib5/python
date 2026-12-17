@@ -80,7 +80,12 @@ export function makeScene(def) {
     const acts = [], exits = [];
     list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
     $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}</div>` : "");
-    const st = $("story"); st.scrollTop = st.scrollHeight;
+    // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
+    const st = $("story"), last = $("sc-narr").lastElementChild;
+    if (last) {
+      const y = st.scrollTop + last.getBoundingClientRect().top - st.getBoundingClientRect().top - 16;
+      st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
+    } else st.scrollTop = 0;
   };
   sc.run = async a => {
     sc.busy = true;
