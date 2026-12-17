@@ -210,6 +210,7 @@ export function playerLook() {
   const it = ITEM[S && S.p.outfit] || ITEM.kaftan_yesil;
   return { ...it.look, head: "kavuk", plume: S && S.p.plume && has("sorguc") ? "#f4efe4" : null };
 }
+hooks.playerLook = playerLook;
 // Özel kıyafetler (ihsan hil'ati) çarşıda satılmaz; kazanılınca bu cihazdaki her oyunda giyilebilir.
 export const specialOwned = it => {
   if (it.special === "sup") return isSupporter();

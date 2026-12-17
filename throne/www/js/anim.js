@@ -413,6 +413,10 @@ function life(ctx, w, h, m, t, look, ex = {}) {
       E(ctx, `rgba(230,240,255,${0.8 * (1 - k)})`, cx + Math.cos(a) * s * 0.05 * k, cy - s * 0.2 + s * 0.24 * k * k - s * 0.08 * Math.sin(k * Math.PI), s * 0.004, s * 0.006);
     }
   }
+  if (mode === "yuru" && look) { // şehzade yürüyor: soldan sağa ağır ağır geçer
+    const q = clamp01(t / dur), x = w * (0.12 + 0.76 * q);
+    walker(ctx, x, h * 0.9, s * 0.34, t, look, true);
+  }
   if (mode === "havuz" || mode === "yuru") { // süzülen gül yaprakları ve yapraklar
     for (let i = 0; i < 10; i++) {
       const y = ((t * 0.07 + rnd(i)) % 1) * h * 1.1 - h * 0.05, x = w * rnd(i + 3) + Math.sin(t * 1.4 + i) * s * 0.04;

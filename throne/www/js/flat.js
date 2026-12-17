@@ -4,6 +4,7 @@
 import { daylight, lampGlow } from "./art.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } from "./life.js";
 import { gallopHorse } from "./anim.js";
+import { hooks } from "./state.js";
 
 export const VW = 1200, VH = 800;
 const TAU = Math.PI * 2;
@@ -269,6 +270,12 @@ export function seated(ctx, x, y, s, o = {}) {
   E(ctx, skin, x, y - s * 0.72, s * 0.08, s * 0.09);
   if (o.hat === "yasmak") { ctx.fillStyle = o.veil || "#efe6d6"; ctx.beginPath(); ctx.moveTo(x - s * 0.11, y - s * 0.7); ctx.quadraticCurveTo(x - s * 0.12, y - s * 0.88, x, y - s * 0.88); ctx.quadraticCurveTo(x + s * 0.12, y - s * 0.88, x + s * 0.11, y - s * 0.7); ctx.lineTo(x + s * 0.15, y - s * 0.5); ctx.lineTo(x - s * 0.15, y - s * 0.5); ctx.closePath(); ctx.fill(); E(ctx, skin, x, y - s * 0.72, s * 0.06, s * 0.07); }
   else { E(ctx, "#f2ece0", x, y - s * 0.82, s * (o.big ? 0.15 : 0.11), s * (o.big ? 0.09 : 0.07)); if (o.beard) E(ctx, o.beard, x, y - s * 0.64, s * 0.06, s * 0.05); }
+  if (o.plume) E(ctx, o.plume, x + s * 0.03, y - s * 0.95, s * 0.025, s * 0.08);
+}
+// Şehzadenin kendisi: giydiği kaftanla oturur (sofrada, rahlede, kütüphanede)
+function me(ctx, x, y, s, t, extra = {}) {
+  const lk = (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
+  seated(ctx, x, y, s, { robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume, t, seed: 4.2, ...extra });
 }
 function camel(ctx, x, y, s, t, load) {
   const ph = t * 3.2, body = "#c49a64";
@@ -438,7 +445,7 @@ SC.oda = c => {
   tileBand(ctx, 562, 40);
   R(ctx, "#9a2a34", 0, 602, VW, 40); for (let x = 30; x < VW; x += 130) { ctx.fillStyle = "#7a1f2b"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 590, 110, 56, 14) : ctx.rect(x, 590, 110, 56); ctx.fill(); }
   R(ctx, "#8a2430", 0, 642, VW, 80); R(ctx, "#E8C27A", 0, 642, VW, 5); R(ctx, "#E8C27A", 0, 716, VW, 3);
-  rug(ctx, 0, 722, VW, 120, "#6a1a24");
+  rug(ctx, 0, 722, VW, 120, "#6a1a24");  if (c.awake && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
 };
 // Duvardaki harita: babanın hediyesi. Kütahya'da yanıp sönen bir işaret, Zigetvar'a akan yol, Akdeniz'de bir kadırga.
 function wallMap(ctx, x, y, w, h, t) {
@@ -544,6 +551,7 @@ SC.sofra = c => {
   E(ctx, "#a8452f", 330, 706, 80, 22); E(ctx, "#2f5a4a", 870, 706, 80, 22);
   if (o.anne !== false) seated(ctx, 330, 700, 220, { robe: (o.anne && o.anne.robe) || "#6a2a5a", hat: "yasmak", t, talk: true, seed: 1, cushion: "#a8452f" });
   if (o.baba) seated(ctx, 870, 700, 240, { robe: o.baba.robe || "#7a1f2b", trim: "#E8C27A", big: true, beard: "#4a3a2a", t, talk: true, seed: 2.6, cushion: "#2f5a4a" });
+  me(ctx, 600, 618, 190, t, { talk: true, cushion: "#c9a24a" });
   R(ctx, "#6a4026", 560, 660, 80, 50);
   E(ctx, "#c9a24a", 600, 650, 240, 56); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 3; ctx.stroke();
   [[520, 640, "#e8d8b0"], [600, 632, "#a8452f"], [680, 640, "#6a8a3a"], [560, 666, "#f0e0b0"], [644, 666, "#d98a3a"]].forEach(([x, y, col]) => { E(ctx, "#f4efe4", x, y, 34, 12); E(ctx, col, x, y - 2, 26, 8); });
@@ -556,8 +564,9 @@ SC.ders = c => {
   R(ctx, "#6a4026", 60, 110, 300, 370, "#3a2414");
   for (let j = 0; j < 4; j++) { R(ctx, "#4a2c18", 70, 190 + j * 90, 280, 8); for (let i = 0; i < 12; i++) R(ctx, ["#7a1f2b", "#2f5a4a", "#3a4a6e", "#8a6a3a", "#5a2a4a"][(i * 3 + j) % 5], 76 + i * 22, 130 + j * 90 + (i % 3) * 6, 18, 60 - (i % 3) * 6); }
   windowArch(ctx, c, 860, 1040, 110, 380);
-  rahle(ctx, 400, 750, 150);
   E(ctx, "#7a1f2b", 400, 776, 90, 18);
+  me(ctx, 400, 776, 230, t);
+  rahle(ctx, 470, 790, 150);
   if (o.hoca) { seated(ctx, 780, 720, 260, { robe: "#3a4a3a", big: true, beard: "#d8d0c0", t, talk: true, seed: 1 }); rahle(ctx, 640, 730, 150); }
   else rahle(ctx, 700, 720, 150);
   if (c.day < 0.5) { c.lamps.push([560, 470, 220]); E(ctx, "#ffcf6a", 560, 470, 6, 10); }
@@ -576,6 +585,7 @@ SC.kutuphane = c => {
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");
   if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b" }); }
+  me(ctx, 600, 690, 210, t, { cushion: "#3a4a6e" });
   R(ctx, "#6a4026", 420, 640, 360, 26, "#3a2414"); R(ctx, "#4a2c18", 440, 666, 16, 90); R(ctx, "#4a2c18", 744, 666, 16, 90);
   poly(ctx, "#f3e6c4", [[520, 640], [600, 630], [680, 640], [680, 628], [600, 618], [520, 628]], "#8a6a3a");
   R(ctx, "#efe6d6", 726, 600, 12, 40); E(ctx, `rgba(255,214,130,${flicker(t)})`, 732, 594, 6, 10); c.lamps.push([732, 594, c.day < 0.5 ? 300 : 120]);
