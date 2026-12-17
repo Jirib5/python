@@ -26,7 +26,7 @@ const note = (title, text, kind = "gold") => { if (hooks.notice) hooks.notice(ti
 export const TASKS = [
   { day: 0, id: "gez", t: _t("Sarayı tanı: bir günde 5 farklı yere git"), how: _t("Saray sekmesinde haritadan bir yere dokun, Git'e bas."),
     prog: d => Math.min(5, d.places.length) + "/5", ok: d => d.places.length >= 5, akce: 25, nisan: _t("Meraklı Şehzade") },
-  { day: 0, id: "ders_talim", t: _t("Aynı gün hem ders yap hem talimde çalış"), how: _t("Sabah Ders odasında bir ders, öğleden sonra Talim meydanında ok ya da kılıç."),
+  { day: 0, id: "ders_talim", t: _t("Aynı gün hem ders yap hem talimde çalış"), how: _t("Sabah Dershanede bir ders, öğleden sonra Talim meydanında ok ya da kılıç."),
     prog: d => (d.ders ? "✓ " : "· ") + _t("ders") + "  " + (d.talim ? "✓ " : "· ") + _t("talim"), ok: d => d.ders && d.talim, akce: 15 },
   { day: 0, id: "hediye", t: _t("Birine hediye ver"), how: _t("Hacı Ömer'in tezgâhından (Çarşı sekmesi) bir şey al, sonra o kişinin yanında \"Hediye ver\" seç."),
     prog: d => giftCount() > d.gift0 ? "✓" : "0/1", ok: d => giftCount() > d.gift0, akce: 10, fx: () => changeRel("anne", "sevgi", 2), fxText: _t("annen gururlandı") },

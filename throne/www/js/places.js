@@ -295,7 +295,7 @@ SCENES.anne = () => {
     const g = Math.floor((S.w.rels.anne || {}).guven || 0);
     if (g < 60) {
       setFlag("anne_babasor"); changeRel("anne", "saygi", 1);
-      sc.after(_t("Annen kalemini bırakıp sana uzun uzun bakıyor. \"Bu işler senin yaşına göre değil, oğlum. Baban ne yaptığını bilir.\" Konuyu kapatıyor; ama elindeki mektubu defterin altına itişini görüyorsun.\n\nAnnen sana henüz bu kadar güvenmiyor (güveni ") + g + _t(", en az 60 gerekir). Onunla sohbet et, sofrasına katıl, sevdiği bir hediye ver; sonra yeniden sor."), r);
+      sc.after(_t("Annen kalemini bırakıp sana uzun uzun bakıyor. \"Bu işler senin yaşına göre değil, oğlum. Baban ne yaptığını bilir.\" Konuyu kapatıyor; ama elindeki mektubu defterin altına itişini görüyorsun.\n\n") + _t("Yetmedi: Annenin sana güveni en az 60 olmalı; şu an ") + g + _t(". Onunla sohbet et, sofrasına katıl, sevdiği bir hediye ver; sonra yeniden sor."), r);
       return;
     }
     c().ipucu_anne = 1; changeRel("anne", "guven", 2);
@@ -347,7 +347,7 @@ const LESSONS = [
 SCENES.ders = () => {
   const sc = placeScene("ders", {
     intro: () => {
-      if (!here("hoca", "ders")) return _t("Ders odası boş. Rahlelerin üstünde kitaplar duruyor. Hoca Sinan Efendi sabahları burada ders verir (07:30–12:00).");
+      if (!here("hoca", "ders")) return _t("Dershane boş. Rahlelerin üstünde kitaplar duruyor. Hoca Sinan Efendi sabahları burada ders verir (07:30–12:00).");
       const m = mood("hoca");
       return _t("Hoca Sinan Efendi rahlesinin başında. ") + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
     },
@@ -476,19 +476,19 @@ SCENES.talim = () => {
   ];
   const baseDraw = sc.draw;
   sc.draw = (...a) => { if (!mini) baseDraw(...a); };
-  // Okçuluk seviyeleri: bir seviyede 30 puan, sonrakini açar; atlı okçuluk binicilik ister
+  // Okçuluk seviyeleri: bir seviyede 35 puan, sonrakini açar; atlı okçuluk binicilik ister
   const ARCH_NAME = [null, _t("Yakın hedef"), _t("Uzak hedef"), _t("Küçük hedef"), _t("Hareketli hedef"), _t("Atlı okçuluk"), _t("Direkteki elma"), _t("Mumun alevi")];
   const ARCH_INFO = [null, _t("Elli adımda büyük nişan tahtası."), _t("Yüz adım: hedef küçülür, rüzgâr daha çok savurur."), _t("Kabak büyüklüğünde bir nişan."), _t("İpe bağlı tahta sağa sola kayar."), _t("Dörtnala giden attan, kayan hedefe. Atın her adımı nişanı sarsar."),
     _t("Direğin tepesine bir elma konur. Ya vurursun ya ıskalarsın; her elma 10 puan."), _t("Şamdandaki mumun alevini okla söndür. Akşam karanlığında alev daha iyi görünür; her sönen mum 10 puan.")];
   const arch = () => S.w.okcu || (S.w.okcu = { best: {}, tourn: -1, wins: 0 });
-  const archNeed = lv => lv === 6 ? ((arch().best[3] || 0) < 30 ? _t("Önce küçük hedef seviyesinde 30 puan al.") : "") : lv === 7 ? ((arch().best[6] || 0) < 20 ? _t("Önce bir atışta iki elma vur.") : "") : lv === 1 ? "" : (arch().best[lv - 1] || 0) < 30 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 30 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
+  const archNeed = lv => lv === 6 ? ((arch().best[3] || 0) < 35 ? _t("Önce küçük hedef seviyesinde 35 puan al.") : "") : lv === 7 ? ((arch().best[6] || 0) < 20 ? _t("Önce bir atışta iki elma vur.") : "") : lv === 1 ? "" : (arch().best[lv - 1] || 0) < 35 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 35 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
   const archOpen = () => { let n = 1; while (n < 5 && !archNeed(n + 1)) n++; return n; };
   function archMenu() {
     const open = archOpen();
     if (open === 1) return shoot(1);
     const acts = [1, 2, 3, 4, 5, 6, 7].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
     acts.push({ text: _t("Kapat"), small: true });
-    modal(_t("Ok at: hangi hedef?"), _t("Bir seviyede 30 puan alırsan sonraki açılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
+    modal(_t("Ok at: hangi hedef?"), _t("Bir seviyede 35 puan alırsan sonraki açılır. 35 iyi, 40 çok iyi, 45 ve üstü mükemmel sayılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
   }
   const archSkill = lv => (lv === 5 ? S.p.traits.kuvvet * .4 + S.p.traits.gozlem * .2 + S.p.traits.binicilik * .4 : S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3) + (has("yay_kemankes") ? 32 : has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0);
   const archWind = () => (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1);
@@ -505,22 +505,23 @@ SCENES.talim = () => {
     const score = res.score, best = S.w.best.archery, A = arch(), lvBest = A.best[lv] || 0;
     if (score > best && lv <= 5) S.w.best.archery = score;   // elma ve mum ayrı sayılır
     if (score > lvBest) A.best[lv] = score;
-    const unlocked = lv < 5 && score >= 30 && lvBest < 30;
+    const unlocked = lv < 5 && score >= 35 && lvBest < 35;
     addCounter("ok_toplam");
     const st = streak("talim"), lm = 1 + (lv - 1) * 0.12;
     const r = await sc.run({ title: _t("Okları topluyorsun"), minutes: 20, kind: "bedensel", mental: 2, physical: (5 + (lv === 5 ? 4 : 0)) * armorFatigue(), traits: scaled({ kuvvet: (.3 + score / 50 * 1.2) * lm, gozlem: .15 * lm, sabir: .2, ...(lv === 5 ? { binicilik: .4 } : {}) }, st.mul), rep: "ok" });
     let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t("Beş oktan ") + score + _t(" puan aldın.");
     if (lv === 7 && score / 10 >= 3) t += _t(" Meydandaki askerler alkışlıyor: alevi okla söndürmek kemankeşlerin bile her gün yaptığı iş değil.");
+    if (lv <= 5) t += score >= 45 ? _t(" Mükemmel!") : score >= 40 ? _t(" Çok iyi.") : score >= 35 ? _t(" İyi.") : lv < 5 ? _t(" Sonraki hedef için 35 puan gerekir.") : "";
     if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
     if (score > best && best > 0 && lv <= 5) t += _t(" Bu senin en iyi atışın!");
     if (lv === 3 && unlocked) t += "\n\n" + _t("Ferhad Ağa bir direğin tepesine elma koyuyor: \"Kabağı vurduysan, sıra elmada.\" Yeni hedef: ") + ARCH_NAME[6] + ".";
     if (lv === 6 && score >= 20 && lvBest < 20) t += "\n\n" + _t("Yeni hedef açıldı: ") + ARCH_NAME[7] + ".";
     if (unlocked) t += "\n\n" + (lv === 4 && archNeed(5) ? _t("Hareketli hedefi geçtin. Atlı okçuluk için biniciliğin daha çok gelişmeli.") : _t("Yeni seviye açıldı: ") + ARCH_NAME[lv + 1] + ".");
-    if (here("ferhad", "talim")) t += score >= 35 ? _t(" Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"") : score >= 20 ? _t(" Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"") : _t(" Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"");
+    if (here("ferhad", "talim")) t += score >= 45 ? _t(" Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"") : score >= 35 ? _t(" Ferhad Ağa: \"İyi. Şimdi aynısını her gün yap.\"") : score >= 20 ? _t(" Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"") : _t(" Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"");
     if (score >= 35) changeRel("ferhad", "saygi", 2);
-    if (here("ferhad", "talim") && score >= 30 && !flag("ok_odul")) {
+    if (here("ferhad", "talim") && score >= 35 && !flag("ok_odul")) {
       setFlag("ok_odul");
-      const prize = score >= 40 ? 20 : 10;
+      const prize = score >= 45 ? 30 : score >= 40 ? 20 : 10;
       earn(prize, _t("Ferhad Ağa'nın talim ödülü:"));
       t += _t(" Kesesinden ") + prize + _t(" akçe çıkarıp avucuna koyuyor: \"Bugünün ödülü.\"");
     }
@@ -619,7 +620,7 @@ SCENES.ahir = () => {
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (2 akçe, 10 dk)"), fn: hireGroom, small: true, disabled: akce() < 2, reason: akce() < 2 ? _t("2 akçen yok.") : _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
-        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 09:00–12:00") : _t("Cirit günleri: Pazartesi ve Çarşamba sabahı") },
+        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Cirit günleri: Pazartesi ve Çarşamba sabahı") },
         { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: _t("Seyis Hasan'a babanın atlarını sor (10 dk)"), fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? _t("Hasan bugün ağzını açmayacak. Yarın yeniden dene.") : "" });
@@ -762,9 +763,9 @@ SCENES.ahir = () => {
       .filter((a, i) => !CIRIT[i].after || cs.won[CIRIT[i].after]);
     acts.push({ text: _t("Kapat"), small: true });
     const cwd = posWeek(), cnext = cwd < 2 ? 2 - cwd : 7 - cwd;   // Pazartesi (0) ve Çarşamba (2)
-    const band = ciritDay() ? gi.band(true, _t("🐎 Bugün cirit günü · sabah 09:00–12:00"))
-      : gi.band(false, _t("Bugün cirit yok. Sıradaki: ") + (cnext === 1 ? _t("yarın sabah") : WEEKDAYS[(cwd + cnext) % 7] + _t(" sabahı")));
-    const chips = `<div class="gi-chips">` + gi.chip(_t("Günler"), _t("Pazartesi, Çarşamba · 09:00–12:00"))
+    const band = ciritDay() ? gi.band(true, _t("🐎 Bugün cirit günü · öğleden sonra 14:00–17:00"))
+      : gi.band(false, _t("Bugün cirit yok. Sıradaki: ") + (cnext === 1 ? _t("yarın öğleden sonra") : WEEKDAYS[(cwd + cnext) % 7] + _t(" öğleden sonra")));
+    const chips = `<div class="gi-chips">` + gi.chip(_t("Günler"), _t("Pazartesi, Çarşamba · 14:00–17:00"))
       + gi.chip(_t("Binicilik"), String(Math.floor(S.p.traits.binicilik || 0)))
       + gi.chip(_t("Hava"), wx.name + (wx.slip > 1 ? _t(" · nişan zor") : ""), wx.slip > 1 ? "bad" : "")
       + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
@@ -827,7 +828,7 @@ SCENES.ahir = () => {
     const b = Math.floor(S.w.horse.bond);
     if (b >= 45) return groomClue(r, _t("Seyis Hasan, Kırat'ın parlayan yelesine bakıp gülümsüyor: \"Atına bu kadar iyi bakan bir şehzadeden bir şey saklamam.\" Sesini alçaltıyor.\n\n"));
     setFlag("seyis_sor");
-    sc.setText(withGains(_t("Seyis Hasan yemliği doldurmaya devam ediyor. \"Atlar konuşmaz, şehzadem. Seyis de konuşmaz.\" Kırat'ın huysuz hâline bakıp ekliyor: \"Hem atına bakmayan şehzadeye at sırrı söylenmez.\"\n\nHasan ancak atına iyi bakana açılır (Kırat'la bağın ") + b + _t(", en az 45 gerekir). Ya da…"), r));
+    sc.setText(withGains(_t("Seyis Hasan yemliği doldurmaya devam ediyor. \"Atlar konuşmaz, şehzadem. Seyis de konuşmaz.\" Kırat'ın huysuz hâline bakıp ekliyor: \"Hem atına bakmayan şehzadeye at sırrı söylenmez.\"\n\n") + _t("Yetmedi: Kırat'la bağın en az 45 olmalı; şu an ") + b + _t(". Atını tımar et, yemle, bin. Ya da…"), r));
     sc.setChoices([
       { text: _t("Avucuna 15 akçe sıkıştır"), disabled: akce() < 15, reason: akce() < 15 ? _t("15 akçen yok.") : "", fn: async () => {
         if (!pay(15)) return sc.menu();
@@ -849,10 +850,10 @@ const ciritDay = () => [0, 2].includes(((C.START_WEEKDAY + dayIndex()) % 7 + 7) 
 function ciritBlock(g) {
   const cs = ciritState();
   if (g.after && !cs.won[g.after]) return _t("Önce ") + (isEN ? CIRIT.find(x => x.id === g.after).name : CIRIT.find(x => x.id === g.after).name.toLocaleLowerCase(LOC)) + _t(" kazanmalısın.");
-  if (!ciritDay()) return _t("Cirit Pazartesi ve Çarşamba sabahı oynanır.");
+  if (!ciritDay()) return _t("Cirit Pazartesi ve Çarşamba öğleden sonra oynanır.");
   const m = mod();
-  if (m < 540) return _t("Oyun 09:00'da başlar.");
-  if (m >= 720) return _t("Bugünün ciridi bitti.");
+  if (m < 840) return _t("Oyun 14:00'te başlar.");
+  if (m >= 1020) return _t("Bugünün ciridi bitti.");
   if (ciritState().last === dayIndex()) return _t("Bugün zaten cirit oynadın.");
   if ((S.p.traits.binicilik || 0) < g.need) return _t("Ferhad Ağa: \"Önce at üstünde dengede dur, şehzadem.\" Binicilik ") + g.need + _t(" gerekir (şu an ") + Math.floor(S.p.traits.binicilik || 0) + ").";
   if (S.w.akce < g.entry) return g.entry + _t(" akçen yok.");
@@ -1058,7 +1059,7 @@ SCENES.mutfak = () => {
     let text = g;
     if (n === 3) {
       addItibar(1, _t("Aşçılar şehzadenin mutfağa inip onlarla sohbet ettiğini anlatıyor:"));
-      text += _t("\n\nHüseyin Usta seni bir kenara çekiyor: \"Şehzadem, size bir şey söyleyeyim. İstanbul'da has mutfakta helvacıbaşının yardımcısı benim hemşehrim. Bir gün işiniz düşerse benim adımı verin.\"\n\nİstanbul'daki has mutfakta bir tanıdığın oldu. (Taht kavgasında zehir yolu kolaylaşır)");
+      text += _t("\n\nHüseyin Usta seni bir kenara çekiyor: \"Şehzadem, size bir şey söyleyeyim. İstanbul'da has mutfakta helvacıbaşının yardımcısı benim hemşehrim. Bir gün işiniz düşerse benim adımı verin.\"\n\nİstanbul'daki has mutfakta bir tanıdığın oldu.");
     }
     sc.after(text, r);
   }

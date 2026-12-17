@@ -261,7 +261,6 @@ const EVENTS = [
         fx: () => { st("ulak").acti = 1; },
         c: [
           { t: _t("Ebced hesabıyla çöz"), to: "cozum", min: 20, tr: { zeka: .6, siyasi: .3 }, need: ["zeka", 12], busy: _t("Şifreyi çözüyorsun"), main: true },
-          { t: _t("Çözemezsin; mührü yeniden bas"), to: "kapat", need: ["gozlem", 11] },
           { t: _t("Annene götür"), to: "anne" },
         ] },
       cozum: { t: _t`Hocanın öğrettiği ebced: her harfin bir sayısı var. Bir saat uğraşıyorsun. Sonunda kâğıtta iki kelime kalıyor:\n\n"Kırk gün. Sabır."\n\nNeyi kırk gün saklayacaklar? İçin ürperiyor.`,

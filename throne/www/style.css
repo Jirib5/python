@@ -1830,3 +1830,6 @@ body { font-variant-numeric: lining-nums; }
 /* Av sırasında telefonda resim büyür: av küçük, parmak büyük */
 @media (orientation: portrait) and (max-width: 760px) { #scene.hunting { grid-template-rows: 72% minmax(0, 1fr); } }
 body:has(#scene.hunting) #toasts { display: none; }
+/* özellik ya da ilişki yetmeyince altta uyarı */
+.need-warn { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; background: rgba(200, 90, 60, .12); border: 1px solid rgba(220, 120, 80, .55); color: #f3d6b8; font-size: .95em; }
+.need-warn b { color: #f0a070; }

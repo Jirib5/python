@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.36.0";
+export const VERSION = "0.37.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -171,7 +171,7 @@ export const CHARS = [
     rel: { sevgi: 40, guven: 45, saygi: 60, korku: 20, sadakat: 40, kiskanclik: 0 },
     sch: [
       [0, 450, "disari", _t("Evinde"), 0],
-      [450, 720, "ders", _t("Ders odasında"), 1],
+      [450, 720, "ders", _t("Dershanede"), 1],
       [720, 780, "disari", _t("Öğle namazı ve yemek"), 0],
       [780, 1020, "kutuphane", _t("Kütüphanede, kitapların başında"), 1],
       [1020, 1440, "disari", _t("Evinde"), 0],
@@ -212,8 +212,8 @@ export const MAP_PEOPLE = ["baba", "anne", "hoca", "ferhad", "bostanci"];
 // Kütahya sancak sarayı üç bölümdür: iç saray (harem: odalar, iç bahçe), selamlık (babanın divanı), dış avlu (birun).
 export const PLACES = {
   oda:       { name: _t("Odan"), short: _t("Odan"), x: 60, y: 60, w: 175, h: 108, door: [147, 168], node: "rtl", hours: null, info: _t("Yatağın, yazı masan ve pencereden kale. İç sarayın üst kanadında.") },
-  ders:      { name: _t("Ders odası"), short: _t("Ders"), x: 235, y: 60, w: 170, h: 108, door: [320, 168], node: "rt", hours: [420, 1080], info: _t("Hoca Sinan Efendi sabahları burada ders verir.") },
-  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 405, y: 60, w: 160, h: 108, door: [485, 168], node: "rtr", hours: [720, 1200], info: _t("Babanın kitapları ve sarayın yazmaları. 12:00'de açılır, 20:00'de kapanır.") },
+  ders:      { name: _t("Dershane"), short: _t("Ders"), x: 235, y: 60, w: 170, h: 108, door: [320, 168], node: "rt", hours: [420, 1080], info: _t("Hoca Sinan Efendi sabahları burada ders verir.") },
+  kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 405, y: 60, w: 160, h: 108, door: [485, 168], node: "rtr", hours: [480, 1080], info: _t("Babanın kitapları ve sarayın yazmaları. 08:00'de açılır, 18:00'de kapanır.") },
   anne:      { name: _t("Annenin dairesi"), short: _t("Annen"), x: 60, y: 168, w: 108, h: 132, door: [168, 234], node: "rl", hours: [360, 1200], info: _t("Annen Nurbanu'nun dairesi, iç sarayın sol kanadında. Akşam sofrası 19:00'da burada kurulur.") },
   hamam:     { name: _t("Hamam"), short: _t("Hamam"), x: 60, y: 300, w: 108, h: 104, door: [168, 352], node: "rbl", hours: [360, 1200], info: _t("Kubbeli saray hamamı. Külhan akşam ezanıyla söner. Günde bir kez yorgunluğunu atabilirsin.") },
   bahce:     { name: _t("İç bahçe"), short: _t("Bahçe"), x: 176, y: 176, w: 376, h: 216, door: [365, 285], node: "gc", hours: [300, 1320], info: _t("İç sarayın ortasındaki bahçe: serviler, havuz, nar ağaçları. Etrafı revaklı; bütün odalar buraya açılır. Bahçıvan Yusuf Usta burada çalışır.") },

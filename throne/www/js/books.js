@@ -23,7 +23,7 @@ export const BOOK_INFO = {
   ] },
   siyer: { author: _t("Kazerûnî"), color: "#0f6a5e", perk: _t("Hocanın sevgisi artar; taht kavgasında ulema yolu +%5."), tips: [
     _t("Hocanın sevdiği kitapları bitir: Siyer'i bitirdiğini duyan Hoca Sinan Efendi'nin sana sevgisi artar."),
-    _t("Ders odasında her sabah ders almak zekânı en hızlı büyüten yoldur."),
+    _t("Dershanede her sabah ders almak zekânı en hızlı büyüten yoldur."),
     _t("Bir kitap her gün bir bölüm okunur; aynı kitap aynı gün iki kez okunmaz. Birkaç kitabı birlikte götürebilirsin."),
   ] },
   tarih: { author: _t("Âşıkpaşazâde"), color: "#7a5a1e", perk: _t("Taht kavgasında bütün yollar +%2."), tips: [

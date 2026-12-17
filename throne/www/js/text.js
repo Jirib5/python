@@ -16,8 +16,17 @@ export function splitNarr(text) {
 }
 
 export function formatNarr(text) {
-  const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Durum|Öğrendin|Tekrar|Gains|Clue|Critical|Status|Learned|Repeat):/.test(p)).length;
+  const paras0 = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+  // Bir söz birkaç paragrafa yayılıyorsa her paragrafta ayrı tırnağa al (yoksa ikinci paragraf anlatım gibi küçük görünür)
+  let carry = false;
+  const paras = paras0.map(p => {
+    if (carry) p = '"' + p;
+    const odd = ((p.match(/"/g) || []).length % 2) === 1;
+    if (odd) p += '"';
+    carry = odd;
+    return p;
+  });
+  const story = paras.filter(p => !/^(Gelişim|İpucu|Kritik|Durum|Öğrendin|Tekrar|Yetmedi|Gains|Clue|Critical|Status|Learned|Repeat|Not enough):/.test(p)).length;
   let n = 0;
   return paras.map(p => {
     let m;
@@ -26,6 +35,7 @@ export function formatNarr(text) {
       return `<div class="gains">${chips}${m[2] ? `<span class="gain low">${esc(m[2])}</span>` : ""}</div>`;
     }
     if ((m = p.match(/^(?:Öğrendin|Learned): (.*)$/))) return _t`<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;
+    if ((m = p.match(/^(?:Yetmedi|Not enough): (.*)$/))) return `<div class="need-warn"><b>⚠</b><span>${esc(m[1])}</span></div>`;
     if ((m = p.match(/^(?:Tekrar|Repeat): (.*)$/))) return `<div class="gains"><span class="gain low">${esc(m[1])}</span></div>`;
     if ((m = p.match(/^(?:İpucu|Clue): (.*)$/))) return _t`<div class="clue"><b>İpucu</b><span>${esc(m[1])}</span></div>`;
     if ((m = p.match(/^(?:Durum|Status): (.*)$/))) return `<div class="gains">${m[1].split(" · ").map(x => `<span class="gain stat">${esc(x)}</span>`).join("")}</div>`;
