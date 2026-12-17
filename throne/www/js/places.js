@@ -887,6 +887,11 @@ const HERBS = [
 // ============================================================ mutfak
 // Sarayın bütün dedikodusu önce mutfağa ulaşır. Aşçılarla dost olan şehzade, İstanbul'daki has mutfakta da bir tanıdık bulur.
 const KITCHEN_GOSSIP = [
+  _t("Şerbetçi kız fısıldıyor: \"Nurbanu Sultan geçen gün bir Acem tüccarının getirdiği Kâşân gülsuyunu koklayıp uzun uzun dalmış. Almamış ama; pahalıymış.\""),
+  _t("Kasap çırağı anlatıyor: \"Selamlıkta bir elçi Şam çeliği bir hançer göstermiş. Sancakbeyimiz gözünü ondan ayıramamış, derler.\""),
+  _t("Aşçılardan biri gülüyor: \"Ferhad Ağa'nın kemeri yine kopmuş, ip bağlamış. Süslü kemer istemez; sağlam, asker işi bir deri kemer arıyormuş.\""),
+  _t("Kilerci anlatıyor: \"Hoca Sinan Efendi Hacı Ömer'e eski bir Siyâsetnâme nüshası sormuş. Bulursan haber ver demiş.\""),
+  _t("Bahçeden sebze getiren çocuk diyor ki: \"Yusuf Usta'nın babası ömrü boyunca bir kara lale aramış. Usta hâlâ anar.\""),
   _t("Kazanı karıştıran çırak fısıldıyor: \"Manisa'dan gelen tüccar söyledi: Şehzade Murad'ın sofrasında her lokmayı önce çeşnigir tadarmış. Zehirden korkuyormuş.\""),
   _t("Ekmekçi gülüyor: \"Selamlığın kâtibi dün gece iki tabak pilav yedi, üçüncüsünü de cebine koydu. Karısı aç bırakıyormuş!\""),
   _t("Yaşlı aşçı kaşığı bırakıyor: \"Sokollu Paşa'nın adamları İstanbul'da her şeyi bilir derler. Has mutfağın kilerciyi bile onun adamıymış.\""),
