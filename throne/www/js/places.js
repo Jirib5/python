@@ -30,8 +30,14 @@ import { clues, CLUE_TEXT } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
 import { mapPending, mapNewsTitle } from "./harita.js";
 import { openShelf } from "./shelf.js";
+import { defineQuest, offerQuest, questTaken } from "./gorevler.js";
 
 const ch = () => S.w.chapter;
+defineQuest("katip_defter", {
+  t: () => _t("Kâtibin kayıp tımar defterini bul"), who: () => _t("Kâtip Mehmed Efendi"),
+  how: () => S.w.counters.katip_defter === 2 ? _t("Defter sende. Selamlıkta kâtibe ver.") : _t("Kütüphanede raflara bak; Abdi Efendi yardım edebilir."),
+  state: () => (S.w.counters.katip_defter || 0) >= 3 || S.w.counters.ipucu_katip ? "done" : ch() !== 2 ? "lost" : "",
+});
 const c = () => S.w.counters;
 const here = (id, loc) => placeNow(id) === loc && availableNow(id);
 const tired = () => S.p.physical >= 85 ? _t("Bunun için fazla yorgunsun. Biraz dinlen ya da uyu.") : "";
@@ -387,7 +393,7 @@ SCENES.kutuphane = () => {
       { text: _t("📖 Kitap oku (60 dk)"), fn: shelf, main: true },
       informantChoice(sc, "abdi", sc.after, ABDI),
       here("hoca", "kutuphane") && !flag("hoca_soru") ? { text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc), small: true } : null,
-      ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
+      ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
     ],
   });
   // Kitaplar rafta dizili: büyük kitaplık açılır, kitaba dokununca raftan çekilir ve açılır (shelf.js).
@@ -944,6 +950,7 @@ SCENES.baba = () => {
         if (!kd) list.push({ text: _t("Kâtiple konuş (15 dk)"), fn: clerk });
         else if (kd === 2) list.push({ text: _t("Defteri kâtibe ver (10 dk)"), fn: giveLedger, main: true });
         if (kd === 1) list.push({ text: _t("Kâtibi sıkıştır: menzilleri sor (10 dk)"), fn: bluff, disabled: T("siyasi") < 10 || flag("katip_kapali"), reason: flag("katip_kapali") ? _t("Kâtip bugün tetikte; ağzını açmaz.") : T("siyasi") < 10 ? _t("Siyasî bilgi 10 gerekir (şu an ") + Math.floor(T("siyasi")) + _t("). Yoksa defterini bul.") : _t("Ferman yazdığını bildiğini sezdir.") });
+        if (kd === 1 && !questTaken("katip_defter")) list.push({ text: _t("Kâtibe defterini aramayı öner"), fn: () => { sc.setText(_t("Kâtip umutla bakıyor: \"Defteri mi diyorsunuz, şehzadem?\"")); ledgerOffer(); }, small: true });
         if (kd) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       } else if (mod() >= 600 || fatherAway()) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       return list;
@@ -962,7 +969,16 @@ SCENES.baba = () => {
     const r = await sc.run({ title: _t("Kâtiple konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { siyasi: .3, sosyal: .2 } });
     c().katip_defter = 1;
     journal(_t("Kâtip Mehmed Efendi babanı konuşmadı; kütüphaneye götürdüğü tımar defterini kaybettiği için başı dertteymiş."), "olay", ["ipucu"]);
-    sc.after(_t("Kâtip Mehmed Efendi defterlerini karıştırıyor. \"Bir şey bilmem, şehzadem.\" Terini siliyor: \"Kütahya'nın tımar defterini kütüphaneye götürmüştüm, kayboldu. Babanız sorarsa başım gider.\"\n\nDefterini bulursan belki dili çözülür."), r);
+    sc.setText(withGains(_t("Kâtip Mehmed Efendi defterlerini karıştırıyor. \"Bir şey bilmem, şehzadem.\" Terini siliyor: \"Kütahya'nın tımar defterini kütüphaneye götürmüştüm, kayboldu. Babanız sorarsa başım gider.\"\n\nDefterini bulursan belki dili çözülür."), r));
+    ledgerOffer();
+  }
+  // Defteri aramayı üstlenmek oyuncunun seçimi; üstlenmezse kâtibe sonra yine söyleyebilir
+  function ledgerOffer() {
+    offerQuest(sc, "katip_defter", {
+      yesText: _t("\"Defterini ben ararım, Efendi.\""), noText: _t("\"Bu senin işin, Efendi.\""),
+      yes: () => { c().katip_red = 0; sc.after(_t("Kâtibin yüzü aydınlanıyor: \"Allah sizden razı olsun! Kütüphanede, tarih kitaplarının oralarda bırakmış olmalıyım.\"")); },
+      no: () => { c().katip_red = 1; sc.after(_t("Kâtip başını eğiyor. \"Haklısınız, şehzadem.\" Ama elleri hâlâ titriyor.")); },
+    });
   }
   async function giveLedger() {
     const r = await sc.run({ title: _t("Defteri kâtibe veriyorsun"), minutes: 10, kind: "sosyal", mental: 0, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 } });

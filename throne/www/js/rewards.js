@@ -124,6 +124,8 @@ export const NISAN = [
   { id: "rehber_uc", g: "s", name: _t("Vaktin ustası"), desc: _t("İlk günler rehberi: bir günde üç farklı türde iş yap."), test: () => S && !!(((S.w.rehber || {}).done || {}).uc_is) },
   { id: "rehber_sir", g: "s", name: _t("Dikkatli Şehzade"), desc: _t("İlk günler rehberi: bir sır öğren."), test: () => S && !!(((S.w.rehber || {}).done || {}).sir) },
   { id: "rehber_hepsi", g: "s", name: _t("Hazır Şehzade"), desc: _t("İlk günler rehberinin beş görevini de bitir."), test: () => S && !!((S.w.rehber || {}).all) },
+  { id: "kesif1", g: "s", name: _t("Sarayın kâşifi"), desc: _t("Sarayın açık bütün binalarına gir."), test: () => S && ((S.w.gorev || {}).kesif || 0) >= 1 },
+  { id: "kesif2", g: "s", secret: true, name: _t("Her kapının ardı"), desc: _t("Kilitli yapılar dahil sarayın her binasına gir."), test: () => S && ((S.w.gorev || {}).kesif || 0) >= 2 },
   { id: "muneccim", g: "s", name: _t("Müneccimbaşı"), desc: _t("Gözlemevindeki müneccim defterinin on sayfasını da çöz."), test: () => S && ((((S.w.vault || {}).gz) || {}).pages || 0) >= 10 },
   { id: "tutulma", g: "s", secret: true, name: _t("Kızıl ay"), desc: _t("Bir ay tutulmasını gözlemevinden sonuna kadar izle."), test: () => S && ((((S.w.vault || {}).gz) || {}).eclSeen ?? -1) >= 0 },
   { id: "germiyan", g: "s", secret: true, name: _t("Germiyan'ın sırrı"), desc: _t("Mahzenin üçüncü tünelindeki gizli odayı aç."), test: () => S && !!((((S.w.vault || {}).mz) || {}).oda) },

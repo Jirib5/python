@@ -10,6 +10,7 @@ import { learn, knows } from "./facts.js";
 import { mapLearn } from "./harita.js";
 import { pay, akce } from "./shop.js";
 import { addItibar } from "./horse.js";
+import { defineQuest, takeQuest } from "./gorevler.js";
 
 const A = () => (S.w.arcs = S.w.arcs || {});
 export const arc = id => A()[id] || (A()[id] = { st: 0, day: -9 });
@@ -53,18 +54,23 @@ async function ferhad1(sc) {
 
 // ============================================================ Deli Hüsrev'i Zigetvar'dan getirtmek
 // Tarihte Zigetvar'ın son hücumunda şehit düşer. Oyunda şehzade babasına arz ederse kurtulabilir.
+defineQuest("husrev", {
+  t: () => _t("Babana Ferhad Ağa'nın ricasını arz et"), who: () => _t("Ferhad Ağa"),
+  how: () => _t("Selamlıkta babanın huzuruna çık; Zigetvar'dan haber gelmeden."),
+  state: () => { const st = arc("husrev").st; return st >= 9 || st < 0 ? "lost" : st >= 2 ? "done" : ""; },
+});
 async function husrevRica(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2 } });
   sc.setText(withGains(_t("Ferhad Ağa elini göğsüne koyup eğiliyor. Sesi titrek:\n\n\"Şehzadem, haddimi aşarsam affola. Zigetvar'dan gelen haberler kötü; kale her gün biraz daha yanıyor. Hüsrev oradan sağ çıkmaz, bilirim onu.\"\n\n\"Pederiniz sancakbeyi hazretleri bir tezkere yazsa, 'Kütahya sarayına bir talim ağası lazımdır' dese, Hüsrev'i kaleden çekerler. Bu ricamı pederinize arz etmek lütfunda bulunur musunuz?\""), r));
   sc.setChoices([
-    { text: _t("\"Başüstüne, Ağa. Ricanı pederime ben arz ederim.\""), main: true, fn: () => {
+    { text: _t("✔ \"Başüstüne, Ağa. Ricanı pederime ben arz ederim.\""), main: true, fn: () => {
       set("husrev", 1);
       changeRel("ferhad", "sevgi", 4); changeRel("ferhad", "guven", 4);
       journal(_t("Ferhad Ağa'nın ricası: babandan, Deli Hüsrev'i Zigetvar'dan Kütahya sarayına getirtmesini isteyeceksin. Selamlıkta babana arz et; Zigetvar'dan haber gelmeden."), "olay", ["ferhad", "gorev"]);
-      hooks.toast(_t("Yeni görev: Babana Ferhad Ağa'nın ricasını arz et (Selamlık)"));
+      takeQuest("husrev");
       sc.after(_t("Ferhad Ağa'nın gözleri doluyor. \"Allah razı olsun, şehzadem. Ömrüm oldukça bu iyiliği unutmam.\" Sonra kendini toparlıyor: \"Yalnız acele edin. Kale fazla dayanmaz.\""));
     } },
-    { text: _t("\"Sefer işine karışmak bana düşmez, Ağa. Kusura bakma.\""), fn: () => {
+    { text: _t("✖ \"Sefer işine karışmak bana düşmez, Ağa. Kusura bakma.\""), fn: () => {
       set("husrev", -1);
       changeRel("ferhad", "sevgi", -3); changeRel("ferhad", "saygi", 1);
       journal(_t("Ferhad Ağa, dostu Hüsrev için babana arz etmeni rica etti. Sefer işine karışmadın."), "olay", ["ferhad"]);
