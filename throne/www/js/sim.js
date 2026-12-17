@@ -309,6 +309,7 @@ export async function perform(a) {
   for (const id in a.traits) { const v = a.traits[id]; gains[id] = growTrait(id, v < 0 ? v : v * eff * rep * wis * food); }
   addFatigue(a.mental || 0, a.physical || 0);
   setState("uyanik");
+  if (hooks.performed) try { hooks.performed(a); } catch (e) { console.warn(e); }
   return { gains, efficiency: eff, rep };
 }
 

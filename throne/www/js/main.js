@@ -19,6 +19,7 @@ import "./kitchen.js";
 import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
+import "./rehber.js";
 import "./boards.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
@@ -158,7 +159,7 @@ const ACTIONS = {
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4><div class="st-acts">`
+    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Görevler, ipuçları ve haritada altın ok")) + `<div class="st-acts">`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
       + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
@@ -393,6 +394,7 @@ document.addEventListener("click", e => {
   if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
+  if (k === "guide") { settings.guide = settings.guide === false; saveSettings(); R.html = {}; render(); return ACTIONS.settings(); }
   if (k === "premium") return ACTIONS.premium();
   if (k === "nisan") return showNisan();
   if (k === "ihsan") return showIhsan("sehzade", true);
