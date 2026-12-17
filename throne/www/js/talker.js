@@ -73,7 +73,9 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (L.pearls) { for (let i = 0; i < 11; i++) { const a = Math.PI * (0.15 + i * 0.07); E(ctx, "#f6efe2", Math.cos(a) * sh * 0.36, top + Math.sin(a) * s * 0.1, s * 0.009, s * 0.009); } E(ctx, "#b0222e", 0, top + s * 0.11, s * 0.016, s * 0.02); }
   // boyun ve baş: konuşurken hafif başını sallar
   const nod = Math.sin(t * 0.7) * 0.025 + talk * Math.sin(t * 5.3) * 0.03;
-  ctx.save(); ctx.translate(0, top + s * 0.02); ctx.rotate(nod);
+  // "başını sallıyor": iki kez aşağı yukarı (onaylar gibi), çene öne eğilir
+  const nk = o.nodT != null && o.nodT >= 0 && o.nodT < 1.6 ? Math.max(0, Math.sin(o.nodT * Math.PI * 2.5)) * (1 - o.nodT / 1.6 * 0.4) : 0;
+  ctx.save(); ctx.translate(0, top + s * 0.02 + nk * s * 0.028); ctx.rotate(nod); if (nk) ctx.scale(1, 1 - nk * 0.06);
   ctx.fillStyle = dk(L.skin, 0.92); ctx.fillRect(-s * 0.04, -s * 0.07, s * 0.08, s * 0.08);
   const hy = -s * 0.165, hr = HR;
   if (L.woman && L.hat !== "yasmak") { E(ctx, L.hair, 0, hy - hr * 0.1, hr * 1.18, hr * 1.22); ctx.fillStyle = L.hair; ctx.fillRect(-hr * 1.15, hy, hr * 0.5, hr * 2.2); ctx.fillRect(hr * 0.65, hy, hr * 0.5, hr * 2.2); }

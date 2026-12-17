@@ -188,7 +188,7 @@ async function ferhad3(sc) {
   sc.setChoices([
     { text: _t("Mektubu sen yaz (30 dk)"), fn: async () => {
       sc.setText(_t("Kalemi mürekkebe batırıyorsun. Ferhad Ağa yanında, kelime kelime anlatıyor…"));
-      const r2 = await sc.run({ title: _t("Hüsrev'in anasına mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 4, physical: 0, traits: { sosyal: .6, zeka: .2, sabir: .3 }, anim: "mektup", real: 10.5, extra: { fast: false } });
+      const r2 = await sc.run({ title: _t("Hüsrev'in anasına mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 4, physical: 0, traits: { sosyal: .6, zeka: .2, sabir: .3 }, anim: "mektup", real: 13, extra: { fast: false } });
       set("ferhad", 3, { mektup: "kendin" });
       changeRel("ferhad", "sadakat", 15); changeRel("ferhad", "sevgi", 5);
       addCounter("ferhad_mektup");
