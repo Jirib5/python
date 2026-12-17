@@ -471,15 +471,16 @@ SCENES.talim = () => {
   const baseDraw = sc.draw;
   sc.draw = (...a) => { if (!mini) baseDraw(...a); };
   // Okçuluk seviyeleri: bir seviyede 30 puan, sonrakini açar; atlı okçuluk binicilik ister
-  const ARCH_NAME = [null, _t("Yakın hedef"), _t("Uzak hedef"), _t("Küçük hedef"), _t("Hareketli hedef"), _t("Atlı okçuluk")];
-  const ARCH_INFO = [null, _t("Elli adımda büyük nişan tahtası."), _t("Yüz adım: hedef küçülür, rüzgâr daha çok savurur."), _t("Kabak büyüklüğünde bir nişan."), _t("İpe bağlı tahta sağa sola kayar."), _t("Dörtnala giden attan, kayan hedefe. Atın her adımı nişanı sarsar.")];
+  const ARCH_NAME = [null, _t("Yakın hedef"), _t("Uzak hedef"), _t("Küçük hedef"), _t("Hareketli hedef"), _t("Atlı okçuluk"), _t("Direkteki elma"), _t("Mumun alevi")];
+  const ARCH_INFO = [null, _t("Elli adımda büyük nişan tahtası."), _t("Yüz adım: hedef küçülür, rüzgâr daha çok savurur."), _t("Kabak büyüklüğünde bir nişan."), _t("İpe bağlı tahta sağa sola kayar."), _t("Dörtnala giden attan, kayan hedefe. Atın her adımı nişanı sarsar."),
+    _t("Direğin tepesine bir elma konur. Ya vurursun ya ıskalarsın; her elma 10 puan."), _t("Şamdandaki mumun alevini okla söndür. Akşam karanlığında alev daha iyi görünür; her sönen mum 10 puan.")];
   const arch = () => S.w.okcu || (S.w.okcu = { best: {}, tourn: -1, wins: 0 });
-  const archNeed = lv => lv === 1 ? "" : (arch().best[lv - 1] || 0) < 30 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 30 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
+  const archNeed = lv => lv === 6 ? ((arch().best[3] || 0) < 30 ? _t("Önce küçük hedef seviyesinde 30 puan al.") : "") : lv === 7 ? ((arch().best[6] || 0) < 20 ? _t("Önce bir atışta iki elma vur.") : "") : lv === 1 ? "" : (arch().best[lv - 1] || 0) < 30 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 30 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
   const archOpen = () => { let n = 1; while (n < 5 && !archNeed(n + 1)) n++; return n; };
   function archMenu() {
     const open = archOpen();
     if (open === 1) return shoot(1);
-    const acts = [1, 2, 3, 4, 5].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
+    const acts = [1, 2, 3, 4, 5, 6, 7].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
     acts.push({ text: _t("Kapat"), small: true });
     modal(_t("Ok at: hangi hedef?"), _t("Bir seviyede 30 puan alırsan sonraki açılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
   }
@@ -496,15 +497,18 @@ SCENES.talim = () => {
     });
     mini = false; sc.busy = false;
     const score = res.score, best = S.w.best.archery, A = arch(), lvBest = A.best[lv] || 0;
-    if (score > best) S.w.best.archery = score;
+    if (score > best && lv <= 5) S.w.best.archery = score;   // elma ve mum ayrı sayılır
     if (score > lvBest) A.best[lv] = score;
     const unlocked = lv < 5 && score >= 30 && lvBest < 30;
     addCounter("ok_toplam");
     const st = streak("talim"), lm = 1 + (lv - 1) * 0.12;
     const r = await sc.run({ title: _t("Okları topluyorsun"), minutes: 20, kind: "bedensel", mental: 2, physical: (5 + (lv === 5 ? 4 : 0)) * armorFatigue(), traits: scaled({ kuvvet: (.3 + score / 50 * 1.2) * lm, gozlem: .15 * lm, sabir: .2, ...(lv === 5 ? { binicilik: .4 } : {}) }, st.mul), rep: "ok" });
-    let t = _t("Beş oktan ") + score + _t(" puan aldın.");
+    let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t("Beş oktan ") + score + _t(" puan aldın.");
+    if (lv === 7 && score / 10 >= 3) t += _t(" Meydandaki askerler alkışlıyor: alevi okla söndürmek kemankeşlerin bile her gün yaptığı iş değil.");
     if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
-    if (score > best && best > 0) t += _t(" Bu senin en iyi atışın!");
+    if (score > best && best > 0 && lv <= 5) t += _t(" Bu senin en iyi atışın!");
+    if (lv === 3 && unlocked) t += "\n\n" + _t("Ferhad Ağa bir direğin tepesine elma koyuyor: \"Kabağı vurduysan, sıra elmada.\" Yeni hedef: ") + ARCH_NAME[6] + ".";
+    if (lv === 6 && score >= 20 && lvBest < 20) t += "\n\n" + _t("Yeni hedef açıldı: ") + ARCH_NAME[7] + ".";
     if (unlocked) t += "\n\n" + (lv === 4 && archNeed(5) ? _t("Hareketli hedefi geçtin. Atlı okçuluk için biniciliğin daha çok gelişmeli.") : _t("Yeni seviye açıldı: ") + ARCH_NAME[lv + 1] + ".");
     if (here("ferhad", "talim")) t += score >= 35 ? _t(" Ferhad Ağa başını sallıyor: \"Bu el, dedenizin okçularına layık.\"") : score >= 20 ? _t(" Ferhad Ağa: \"Fena değil. Nefesini tut, öyle bırak.\"") : _t(" Ferhad Ağa gülümsüyor: \"Ok gözle değil, sabırla atılır, şehzadem.\"");
     if (score >= 35) changeRel("ferhad", "saygi", 2);

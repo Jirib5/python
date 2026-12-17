@@ -188,6 +188,9 @@ sceneExtras.push((sc, place) => {
     out.push(d.went === di ? { text: _t("Sancak divanı"), disabled: true, reason: _t("Bugünkü divan dağıldı. Pazartesi ya da Perşembe yine toplanır.") }
       : { text: "★ " + _t("Sancak divanına katıl (60 dk)"), fn: () => divan(sc), main: true, reason: _t("Gündem: ") + todayIssue().t });
   }
+  if (isBetween(DIVAN_FROM, DIVAN_TO - 30) && d.went !== di)
+    out.push({ text: _t("Kafesli pencereden seyret (60 dk)"), fn: () => kafes(sc), small: true,
+      reason: _t("Divana girmeden, üst kattaki kafesin ardından izlersin. Söz söyleyemezsin; ama kimse yüzünü görmezken herkesin yüzünü görürsün.") });
   if (d.n > 0 || d.went >= 0) out.push({ text: _t("Divan üyelerini düşün"), fn: members, small: true });
   return out;
 });
@@ -219,6 +222,43 @@ async function eavesdrop(sc) {
   else t += _t("Kimsenin bu işte gizli bir çıkarı yok gibi. Herkes kendi bildiğini söyleyecek.");
   journal(_t("Divandan önce kulak misafiri oldun: ") + it.t + (it.bias ? " — " + it.bias.t : ""), "duyulan", ["siyaset", "sir"]);
   sc.after(t, r);
+}
+
+// ---------- kafes ardından: söz yok, göz var
+async function kafes(sc) {
+  const d = D(), di = dayIndex(), it = todayIssue(), pres = presider();
+  if (d.went === di) return sc.menu();
+  d.went = di; d.watched = di;
+  const r = await sc.run({ title: _t("Kafesin ardından divanı izliyorsun"), minutes: 60, kind: "zihinsel", mental: 4, physical: 0, traits: { gozlem: .4, siyasi: .3, sabir: .2 }, rep: "divan" });
+  const best = [...it.adv].sort((a, b) => b.q - a.q)[0];
+  const final = pres === "baba" ? best : (it.adv.find(a => a.who === "bayram") || best);
+  const sharp = T("gozlem") >= 12, gains = {};
+  let t = _t("Üst kattaki dar odada, ağaç kafesin ardındasın. Aşağıda selamlık; senin yerin boş. Kâtip gündemi okuyor: ") + it.t + ".\n\n"
+    + it.adv.map(a => "• " + nm(a.who) + ": \"" + a.say + "\"").join("\n") + "\n\n";
+  // yüzler: kimse izlendiğini bilmezken daha açık konuşur
+  if (it.bias && sharp) {
+    t += _t("Sen yokken dilleri daha rahat. ") + nm(it.bias.who) + _t(" konuşurken gözü hep kâtibin defterinde; bir ara yanındakine eğilip fısıldıyor. Kafesin ardından duyuyorsun: ") + it.bias.t + "\n\n";
+    journal(_t("Divanı kafesin ardından izledin: ") + it.t + " — " + it.bias.t, "gozlem", ["siyaset", "sir"]);
+    gains.gozlem = growTrait("gozlem", .2);
+  } else {
+    t += sharp ? _t("Yüzleri tek tek süzüyorsun; bu işte kimsenin gizli bir çıkarı yok gibi.\n\n")
+      : _t("Kafesin delikleri dar; yüzleri iyi seçemiyorsun. Gözün keskinleştikçe daha çoğunu görürsün.\n\n");
+    journal(_t("Divanı kafesin ardından izledin: ") + it.t + ".", "gozlem", ["siyaset"]);
+  }
+  t += (pres === "baba" ? _t("Baban hepsini dinliyor, sonra kararını veriyor: ") + gen(final.who) + _t(" görüşü.")
+    : _t("Senin yerin boş kalınca Bayram Ağa kendi bildiğini yazdırıyor: ") + gen(final.who) + _t(" görüşü."));
+  if (pres === "baba") {
+    changeRel("baba", "saygi", 1);
+    t += _t("\n\nDivan dağılınca baban kafese doğru bakıp hafifçe gülümsüyor. Akşam sana yalnız şunu diyor: \"Dinlemeyi bilen, söz söylemeyi de öğrenir.\"");
+  }
+  t += _t("\n\nPadişahlar da divanı böyle izlerdi: üyeler kafesin ardında kimin olduğunu hiç bilemezdi, bu yüzden her sözü tartarak söylerlerdi.");
+  d.seen[it.id] = true; d.n++;
+  if (d.cur) d.cur.closed = true;
+  d.log.push({ day: di, id: it.id, pick: "kafes", q: null, final: final.who });
+  schedule(it, final);
+  addCounter("divan_kafes");
+  const g = { ...(r.gains || {}) }; for (const k in gains) g[k] = (g[k] || 0) + gains[k];
+  sc.after(t, { ...r, gains: g });
 }
 
 // ---------- divan

@@ -52,6 +52,13 @@ export const ITEMS = [
   { id: "kece_kulah", cat: "hediye", kind: "gift", name: _t("Kaba keçe külah"), price: 6, taste: { bostanci: 2, ferhad: 0, anne: -1, hoca: -1 }, info: _t("Çobanların, bahçıvanların giydiği kalın keçe külah. Bir şehzadenin vereceği hediye değil… belki de öyle değildir.") },
   { id: "frenk_sapka", cat: "hediye", kind: "gift", name: _t("Frenk şapkası (Venedik işi)"), price: 18, taste: { bostanci: 1, anne: -1, hoca: -1, ferhad: -1 }, info: _t("Kenarı geniş, tüylü bir Frenk şapkası. Gülmek için alınır; ama herkes gülmez.") },
   { id: "ipek_kordon", cat: "hediye", kind: "gift", name: _t("İpek kordon"), price: 20, dark: true, taste: { anne: -2, hoca: -2, ferhad: -2, bostanci: -2, baba: -2 }, info: _t("Hacı Ömer bunu tezgâhın altından, sesini alçaltarak çıkarıyor. Sarayda bu kordonun ne anlama geldiğini herkes bilir. Hediye edilmez; edilirse unutulmaz.") },
+  // Hacı Ömer'in kervanının getirdiği nadir mallar: çarşıda satılmaz, yalnız kervan avludayken alınır (kervan.js)
+  { id: "misk", cat: "hediye", kind: "gift", name: _t("Hoten miski"), price: 90, special: "kervan", taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Orta Asya'dan, ipek yoluyla gelen ağır kokulu misk. Bir damlası bir odayı doldurur.") },
+  { id: "venedik_ayna", cat: "hediye", kind: "gift", name: _t("Venedik aynası"), price: 120, special: "kervan", taste: { anne: 2, bostanci: -1, hoca: -1 }, info: _t("Murano camından, gümüş sırlı bir el aynası. Bakır aynaya alışmış göz kendini ilk kez böyle net görür.") },
+  { id: "cin_fincan", cat: "hediye", kind: "gift", name: _t("Çin işi porselen kâse"), price: 110, special: "kervan", taste: { hoca: 2, anne: 1 }, info: _t("Mavi-beyaz Çin porseleni. Saray hazinelerinde bile azdır; İznik ustaları bunu taklit etmeye çalışır.") },
+  { id: "lal_yuzuk", cat: "hediye", kind: "gift", name: _t("Bedahşan lali yüzük"), price: 200, special: "kervan", taste: { baba: 2, anne: 1, ferhad: 1, hoca: -1 }, info: _t("Bedahşan dağlarından kan kırmızısı bir lal, altın yuvada. Beylerin parmağına yakışır.") },
+  { id: "hint_kumas", cat: "hediye", kind: "gift", name: _t("Hint işi ince kumaş"), price: 65, special: "kervan", taste: { anne: 2, bostanci: 1 }, info: _t("Gujarat'tan, tül gibi ince, altın işlemeli bir kumaş. Basra ve Halep üstünden gelmiş.") },
+  { id: "kemankes_oku", cat: "hediye", kind: "gift", name: _t("Kırım işi menzil oku"), price: 55, special: "kervan", taste: { ferhad: 2, baba: 1, anne: -1 }, info: _t("Hafif, uzun uçuşlu bir menzil oku. Kemankeşler böyle bir oku sandıkta saklar, ancak rekor günü çıkarır.") },
   // gizli favoriler: herkesin bir "en çok sevdiği" hediyesi var; ilk kez verilince etkisi iki kat, bağ kalıcı güçlenir
   { id: "hancer_sam", cat: "hediye", kind: "gift", name: _t("Şam çeliği hançer"), price: 220, secret: "baba", taste: { baba: 2, ferhad: 1, anne: -1, hoca: -1 }, info: _t("Dalgalı Şam çeliği, yeşim kabzalı bir hançer. Kılıç kuşanmış bir sancakbeyinin belinde parlar.") },
   { id: "gulsuyu", cat: "hediye", kind: "gift", name: _t("Kâşân gülsuyu"), price: 55, secret: "anne", taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Acem diyarının Kâşân şehrinden, gümüş kapaklı bir şişede gülsuyu. Kokusu odayı günlerce doldurur.") },
@@ -145,6 +152,7 @@ export const unique = it => it.kind !== "food" && it.kind !== "gift" && it.kind 
 
 export function buyBlock(it) {
   if (unique(it) && has(it.id)) return _t("Bu sende zaten var.");
+  if (it.special === "kervan") return _t("Yalnız Hacı Ömer'in kervanı getirir: on günde bir, iki gün avluda kalır.");
   if (it.special) return _t("Çarşıda satılmaz.");
   if (it.daily && S.w.flags["al_" + it.id]) return _t("Hacı Ömer bugün bundan yalnız bir tane satar. Yarın gel.");
   const nb = needBlock(it); if (nb) return nb;

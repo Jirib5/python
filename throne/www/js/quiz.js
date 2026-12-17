@@ -82,6 +82,8 @@ export const QUIZ = {
   ],
 };
 
+// On kitabın rozetini toplayan şehzadeye hoca icazet yazar: "Âlim" unvanı (profilde görünür)
+export const ALIM_NEED = 10;
 const rozet = () => S.w.rozet || (S.w.rozet = {});
 export const hasBadge = id => !!rozet()[id];
 export const badgeCount = () => Object.keys(rozet()).filter(k => rozet()[k]).length;
@@ -96,7 +98,7 @@ sceneExtras.push((sc, place, here) => {
   if (!list.length) return null;
   const today = flag("hoca_sinav");
   return { text: _t("Bitirdiğin kitabı hocana anlat (15 dk)"), fn: () => pickBook(sc, list), main: !today, disabled: today,
-    reason: today ? _t("Hocan bugün seni dinledi. Yarın başka bir kitabı sorar.") : list.length + _t(" kitabın rozeti bekliyor.") };
+    reason: today ? _t("Hocan bugün seni dinledi. Yarın başka bir kitabı sorar.") : list.length + _t(" kitabın rozeti bekliyor.") + (S.w.alim ? "" : _t(" Âlim unvanına: ") + badgeCount() + "/" + ALIM_NEED + _t(" rozet.")) };
 });
 
 function pickBook(sc, list) {
@@ -129,6 +131,12 @@ async function finish(sc, b, right, n) {
     earn(15, _t("Hocanın ödülü:"));
     journal(b.name + _t(" rozetini kazandın."), "olay", ["kitap"]);
     t = _t("Hoca Sinan Efendi gülümsüyor: \"Okumuşsun, anlamışsın da. Okuyup anlamayan, kitap taşıyan merkebe benzer.\"\n\n✦ ") + b.name + _t(" rozeti senin. Kitaplıkta adının yanında bir kurdele duruyor.");
+    if (!S.w.alim && badgeCount() >= ALIM_NEED) {
+      S.w.alim = dayIndex() + 1;
+      growTrait("zeka", 1); growTrait("siyasi", .5); changeRel("hoca", "saygi", 4); changeRel("hoca", "sevgi", 2);
+      journal(_t("Hoca Sinan Efendi sana icazet yazdı. Artık sarayda sana \"Âlim şehzade\" diyorlar."), "olay", ["kitap", "unvan"]);
+      t += _t("\n\nHoca bir süre susuyor. Sonra rahlesinin çekmecesinden bir kâğıt çıkarıp kamışını mürekkebe batırıyor. Yavaş yavaş, tezhipli bir başlıkla bir icazetname yazıyor: okuduğun kitapların adları, sorduğu sorular, en altta kendi mührü.\n\n\"Kahire'de hocam bana bunu yazdığında yirmi beş yaşındaydım,\" diyor. \"Sen daha çok gençsin. Bundan sonra sana şehzadem değil, âlim şehzadem diyeceğim.\"\n\n✦ Unvan: Âlim");
+    }
   } else if (right) {
     t = _t("Hoca başını sallıyor: \"Yarısını biliyorsun. Yarım bilgi tehlikelidir, şehzadem. Bir kez daha göz at, yarın yine sorarım.\"");
   } else {
