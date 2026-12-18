@@ -285,7 +285,6 @@ export function dinnerStatus() {
   return { katildi: _t("Bu akşam sofradaydın."), kacirildi: _t("Bu akşamki sofrayı kaçırdın.") }[S.w.dinner] || "";
 }
 
-export const gardenBlock = () => placeBlock("bahce");
 export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_START, C.DINNER_JOIN_UNTIL);
 
 // ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir

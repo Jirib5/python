@@ -4,7 +4,6 @@
 import EN from "./i18n/en.js";
 
 export const LANG = (() => { try { return JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || "tr"; } catch (e) { return "tr"; } })();
-export const UI_LANGS = ["tr", "en"];
 export const isEN = LANG === "en";
 // Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).
 export const LOC = isEN ? "en" : "tr";

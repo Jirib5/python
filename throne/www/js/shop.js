@@ -6,7 +6,6 @@ import { C, CHAR } from "./config.js";
 import { needBlock, stableUpkeep, horseState, switchHorse, equip, addItibar, weekdayIdx } from "./horse.js";
 import { isSupporter, isPremium, premiumCos } from "./premium.js";
 
-export const START_AKCE = 100;   // ilk cumaya kadar yeter
 export const WEEKLY = 140, FRIDAY = 4;
 
 // kind: outfit (giyilir), plume (sorguç), gift (hediye), book (kütüphaneye), gear (kalıcı), food (kullanılır), service

@@ -5,7 +5,7 @@
 // İlke: ücretsiz oyuncu hikâyenin ve saltanatın tamamını oynar. Premium yalnızca rahatlık
 // ve zaman kazandırır; güç satmaz. Reklam hiçbir zaman zorla gösterilmez, hep oyuncu ister.
 import { _t } from "./i18n.js";
-import { S, R, dayIndex } from "./state.js";
+import { R } from "./state.js";
 
 const KEY = "throne-premium";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
@@ -78,7 +78,6 @@ export const addPremiumCos = id => { const c = premiumCos(); if (!c.includes(id)
 // Premium: animasyonlu bir işte resme dokununca iş neredeyse anında biter.
 // Ücretsiz: dokunmak işi hızlandırmaz; işlerin olağan süresi zaten kısadır. İsteyen kısa bir
 // reklamla o tek işi hızlandırabilir (günlük reklam sınırına sayılır). Hiçbir iş bunun için uzatılmaz.
-export const canHurry = () => isPremium();
 export function hurryRate(sp) {
   if (isPremium() || sp.adHurry) return Math.max(sp.rate, 120);
   return sp.rate;

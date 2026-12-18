@@ -5,7 +5,7 @@ import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
   orderMove, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
-  income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, mpMax, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
+  income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
   tradeWith, spied, neighbors, intentOf,
 } from "./realm.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
@@ -16,9 +16,9 @@ import { person } from "./life.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
-import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen, appointScene,
-  ensureCourt, culusScene, nizamWord, epilogue, sultanAge, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
-import { SECTORS, compliance, BUILDINGS, BUILDING, TECHS } from "./devlet.js";
+import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
+  ensureCourt, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct } from "./harem.js";
@@ -64,7 +64,6 @@ export function closeRealm() {
   document.documentElement.classList.remove("realm-on");
   if (U.onClose) U.onClose();
 }
-export const realmOpen = () => U.open;
 export { hasRealmSave };
 
 // ============================================================ devlet seçimi

@@ -226,5 +226,4 @@ export function elciHtml(g) {
   h += `<p class="rw-tip">${esc(_t`Zaferler: ${E.st.zafer} · fetihler: ${E.st.feth} · cömert bayramlar: ${E.st.comert} · büyük törenler: ${E.st.toren}`)}</p>`;
   return h;
 }
-export const unvanNames = g => { const E = g.court && g.court.elc; return E ? UNVAN.filter(U => E.unv[U.id] != null && U.good).map(U => U.t) : []; };
 export { bayramScene, surScene, ENVOY };

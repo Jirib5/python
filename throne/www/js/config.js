@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.44.0";
+export const VERSION = "0.44.1";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -62,7 +62,6 @@ export const WEEKDAYS = [_t("Pazartesi"), _t("Salı"), _t("Çarşamba"), _t("Per
 
 
 export const STATE_NAMES = { uyanik: _t("Uyanık"), yolda: _t("Yürüyor"), faaliyette: _t("Bir işle meşgul"), dinleniyor: _t("Dinleniyor"), uyuyor: _t("Uyuyor") };
-export const DINNER_NAMES = { bekliyor: _t("Henüz başlamadı"), katildi: _t("Bu akşam sofradaydın"), kacirildi: _t("Bu akşamki sofrayı kaçırdın") };
 export const KIND_NAMES = { olay: _t("Olay"), aile: _t("Aile"), beden: _t("Beden"), duyulan: _t("Duyulan bilgi"), gozlem: _t("Gözlem"), dogrulanmis: _t("Doğrulanmış bilgi"), bilgi: _t("Öğrendiğin"), ruya: _t("Rüya"), ogut: _t("Öğüt") };
 // Günlükte "Önemli" bölümüne düşen kayıtlar
 export const IMPORTANT_KINDS = ["duyulan", "dogrulanmis", "bilgi"];
