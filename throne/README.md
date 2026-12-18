@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.72.0 güncellemesi: Celali zinciri
+
+- Anadolu'da Celali gücü birikir: kargaşa, boşalan köyler, düşük nizam ve 1596-1610 "büyük kaçgun" yılları onu büyütür. Güç 25'i geçince bir reis çıkar; tarihî sırayla Karayazıcı Abdülhalim, Deli Hasan, Tavil Ahmed, Kalenderoğlu Mehmed, Canbolatoğlu Ali (Halep).
+- Reisin üzerine paşa gönderilir (sevk becerisi önemli; altı ayda bir) ya da ona sancak verilip susturulur; sancak verilen reis bir buçuk yıl sonra iki kat sekbanla yeniden dağa çıkabilir. Güç 60'ı geçerse reis bir Anadolu şehrini alır.
+- Kuyucu Murad Paşa yaşıyorsa seferi o yürütür: çok daha kesin, ama adalet ve reaya gönlü düşer.
+- Divan'da "Anadolu'da Celaliler" kartı: güç çubuğu, reis, yakalanan reis sayısı.
+
 ## 0.71.0 güncellemesi: saltanatın seyri
 
 - Divân-ı Hümâyun'da yeni kart: üç ayda bir kaydedilen hazine, nizam, adalet ve huzursuzluk dört küçük çizgi grafikte; her birinin yanında bugünkü değer ve saltanat başından beri değişim. Noktaların üzerine gelince ay ve değer görünür.
