@@ -1,5 +1,5 @@
 // Saray daireleri (0.84): mühürlü üç daire padişahın emriyle kurulur.
-//  Darphâne: akçenin ayarı. Tağşiş hazineye hemen altın getirir, ama gelir erir ve ocak bozuk akçeyle maaşa isyan eder (1589 Beylerbeyi vakası).
+//  Darphâne: akçenin ayarı (mevsim.js'teki ayar ve fiyatlarla aynı). Ayar düşükse ocak bozuk akçeyle maaşa isyan eder (1589 Beylerbeyi vakası); kalpazan avı.
 //  Defterhâne: tahrir gelirleri sağlamlaştırır; iltizam bugün para getirir, reayayı yıllarca ezer.
 //  Yalı Köşkü ve Bostancı Ocağı: saray güvenliği, fesat azalır, hal' teşebbüsü daha kolay bastırılır; Boğaz'da kayık gezisi.
 // Durum G.court.dr; aylık işler daireMonth, panel openDaire. Gelir çarpanı C.drMul realm.js finance içinde kullanılır.
@@ -7,6 +7,7 @@ import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { modal, toast } from "./ui.js";
+import { ensureMev, mevsimAct } from "./mevsim.js";
 import { clamp, esc } from "./util.js";
 
 const roll = p => Math.random() < p;
@@ -18,7 +19,7 @@ WHO_NAME.defteremin = _t("Defter emini");
 export const DAIRE = {
   darphane: { n: () => _t("Darphâne"), cost: 30, mo: 6, who: "darpemin",
     d: () => _t("Darphâne-i Âmire kurulursa akçe ve sultani sarayın gözü önünde basılır. Ayar sağlam kaldıkça hazine her ay biraz kazanır."),
-    od: () => _t("Ocakta gümüş eriyor, çekiçler sikke basıyor. Tağşiş hazineyi bir anda doldurur ama akçe değer kaybeder; ayarı düzeltmek pahalıdır.") },
+    od: () => _t("Ocakta gümüş eriyor, çekiçler sikke basıyor. Tağşiş hazineyi bir anda doldurur ama fiyatları hızlandırır; ayar 70'in altına düşerse ocak bozuk akçeyle maaşa razı olmaz.") },
   defter: { n: () => _t("Defterhâne"), cost: 20, mo: 4, who: "defteremin",
     d: () => _t("Defterhâne kurulursa vilayetler yeniden yazılır, gizlenen tımarlar ve kaçan vergiler ortaya çıkar."),
     od: () => _t("Raflarda vilayet vilayet tahrir defterleri. Yeni tahrir geliri kalıcı artırır; iltizam peşin para getirir ama köylüyü ezer.") },
@@ -26,7 +27,7 @@ export const DAIRE = {
     d: () => _t("Yalı Köşkü ve Bostancı Ocağı kurulursa saray kapıları sıkı tutulur; fesat azalır, ayaklanma günü padişahın yanında sadık bir ocak olur."),
     od: () => _t("Bostancıbaşı saray kapılarını, Boğaz kıyısını ve saltanat kayığını tutar. Fesat her ay biraz söner.") },
 };
-export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, ayar: 0, tg: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; return C.dr; };
+export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; return C.dr; };
 // 1 açık, 0–1 arası yapım ilerleyişi, null kurulmamış
 export function daireState(g) {
   if (!g.court || !g.court.dr) return {};
@@ -46,7 +47,6 @@ function mulOf(g) {
   const D = dr(g); let m = 0;
   if (isOpen(g, "darphane")) m += 0.02;
   m += Math.min(4, D.tahN) * 0.03;
-  m -= D.ayar * 0.004;
   if (D.ilt > 0) m -= 0.03;
   return clamp(m, -0.15, 0.15);
 }
@@ -64,23 +64,23 @@ export function daireMonth(g, R) {
     if (roll(0.45)) R && R.events.push({ court: gizliTimar(g) });
   }
   if (D.ilt > 0) { D.ilt--; adlK(g, "reaya", -0.25); if (roll(0.08)) fx.unrest(g, 0.01, 4); }
-  if (D.ayar > 0) disip(g, -D.ayar / 80);
   if (isOpen(g, "yali") && C.plot != null) C.plot = clamp(C.plot - 0.5, 0, 100);
   // bozuk akçeyle maaş: ocak ayaklanır
-  if (D.ayar >= 12 && t - D.riot >= 24 && roll(0.012 * D.ayar)) { D.riot = t; R && R.events.push({ court: beylerbeyi(g) }); }
+  const ay = ensureMev(g).ayar;
+  if (ay < 70 && t - D.riot >= 24 && roll((70 - ay) * 0.006)) { D.riot = t; R && R.events.push({ court: beylerbeyi(g) }); }
   C.drMul = mulOf(g);
 }
 
 // ------------------------------------------------------------ sahneler
 function beylerbeyi(g) {
-  const D = dr(g), quell = clamp(0.3 + (g.court.disiplin ?? 55) / 250 + yaliBonus(g) * 2, 0.15, 0.8);
+  const M = ensureMev(g), quell = clamp(0.3 + (g.court.disiplin ?? 55) / 250 + yaliBonus(g) * 2, 0.15, 0.8);
   return {
     bg: "divan", t: _t("Bozuk akçe divanı"), who: ["yeniceri", "darpemin"],
-    x: _t`Ulufe günü kullara dağıtılan akçeler eğri ve kara çıktı; ayarı ${D.ayar} kırat düşük. Yeniçeriler kazanları devirip Divan'a yürüdü. Akçeyi kestiren defterdarla Rumeli beylerbeyinin başını istiyorlar.`,
+    x: _t`Ulufe günü kullara dağıtılan akçeler eğri ve kara çıktı; akçede gümüş yüzde ${Math.round(M.ayar)}. Yeniçeriler kazanları devirip Divan'a yürüdü. Akçeyi kestiren defterdarla Rumeli beylerbeyinin başını istiyorlar.`,
     adv: [["yeniceri", _t("Ağalar sözümü dinlemiyor hünkârım. Kaşıkla verdiğin akçe bakırdan ibaret.")], ["darpemin", _t("Hazine boştu efendim; ferman böyleydi.")]],
     ch: [
       { t: _t("Başları ver"), fx: g2 => { fx.pres(g2, -8); nizam(g2, -4); disip(g2, 4); fx.unrest(g2, -0.03); return _t("İki başı Divan avlusuna attılar. Ocak dağıldı ama kullar padişahtan baş almayı öğrendi."); } },
-      { t: _t("Ulufeyi sağlam akçeyle yeniden öde"), cost: 40, fx: g2 => { D.ayar = Math.max(0, D.ayar - 6); disip(g2, 6); fx.pres(g2, 2); return _t("Hazineden eski sultaniler çıktı, ulufe yeniden sayıldı. Kazanlar yerine kondu."); } },
+      { t: _t("Ulufeyi sağlam akçeyle yeniden öde"), cost: 40, fx: g2 => { M.ayar = Math.min(100, M.ayar + 5); disip(g2, 6); fx.pres(g2, 2); return _t("Hazineden eski sultaniler çıktı, ulufe yeniden sayıldı. Kazanlar yerine kondu."); } },
       { t: _t("Bostancılarla kapıyı tut"), chance: quell, fx: (g2, ok) => {
         if (ok) { disip(g2, -6); fx.pres(g2, 4); return _t("Bostancılar Orta Kapı'yı tuttu; ağalar kapı önünde dağıldı. Kimse baş alamadı ama ocak kinini sakladı."); }
         fx.unrest(g2, 0.06, 10); nizam(g2, -10); fx.pres(g2, -12); return _t("Kapı kırıldı. Yeniçeriler iki başı kendileri aldı; İstanbul üç gün yağmalandı."); } },
@@ -104,11 +104,14 @@ function gizliTimar(g) {
 function opts(g, id) {
   const D = dr(g), t = now(g), A = [];
   if (id === "darphane") {
-    const tg = t - D.tg < 6;
-    A.push({ text: _t("Sikkeyi tağşiş et") + " (+" + scaledCost(g, 25) + ")", danger: true, disabled: tg || D.ayar >= 30, reason: tg ? _t("Darphâne yeni ayarı daha bitirmedi.") : D.ayar >= 30 ? _t("Akçede gümüş kalmadı.") : "",
-      fn: () => { D.tg = t; D.ayar += 6; fx.gold(g, 25); disip(g, -3); again(g, id, _t("Yeni akçeler daha hafif basıldı. Hazine doldu, çarşıda fiyatlar kıpırdadı.")); } });
-    A.push({ text: _t("Ayarı düzelt") + " (" + scaledCost(g, 20) + ")", disabled: D.ayar <= 0 || g.c.osm.gold < scaledCost(g, 20), reason: D.ayar <= 0 ? _t("Akçenin ayarı zaten sağlam.") : _t("Hazine yetmiyor."),
-      fn: () => { if (!pay(g, 20)) return; D.ayar = Math.max(0, D.ayar - 6); fx.pres(g, 3); disip(g, 2); again(g, id, _t("Eski akçeler toplanıp yeniden eritildi; sikke ağırlığını geri aldı.")); } });
+    const M = ensureMev(g), act = k => { const r = mevsimAct(g, k); if (!r) return; if (r.err) { toast(r.err); openDaire(g, id, { onChange: onChg }); return; } again(g, id, r.text); };
+    A.push({ text: _t("Akçenin ayarını düşür (tağşiş)"), danger: true, disabled: t - (M.ownTag ?? -99) < 24, reason: _t("Akçenin ayarı yakın zamanda düşürüldü. Bir daha denemek kıyamet koparır."), fn: () => act("tagsis") });
+    A.push({ text: _t("Akçeyi tashih et") + " (" + scaledCost(g, 30) + ")", disabled: M.ayar >= 100 || t - (M.tasT ?? -99) < 12 || g.c.osm.gold < scaledCost(g, 30), reason: M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle."), fn: () => act("tashih") });
+    const kc = t - D.kal < 12;
+    A.push({ text: _t("Kalpazan avı") + " (" + scaledCost(g, 6) + ")", disabled: kc || M.ayar >= 100 || g.c.osm.gold < scaledCost(g, 6), reason: kc ? _t("Kalpazanlar daha yeni dağıtıldı.") : M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 6)) return; D.kal = t; M.ayar = Math.min(100, M.ayar + 3); adlK(g, "esnaf", 2); again(g, id, roll(0.5)
+        ? _t("Darphâne emini Galata'da bir mahzen buldu: kalıplar, kırpılmış akçe, bakır külçe. Kalpazanlar kürek mahkûmu oldu.")
+        : _t("Muhtesipler çarşıda kırpık akçe kesenleri yakaladı. Esnaf terazileri yeniden mühürlendi.")); } });
   } else if (id === "defter") {
     A.push({ text: _t("Yeni tahrir başlat") + " (" + scaledCost(g, 15) + ")", main: true, disabled: !!D.tah || D.tahN >= 4 || g.c.osm.gold < scaledCost(g, 15), reason: D.tah ? _t("Kâtipler hâlâ vilayetlerde.") : D.tahN >= 4 ? _t("Bütün vilayetler yeni yazıldı.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 15)) return; D.tah = { s: t, e: t + 12 }; adlK(g, "reaya", -4); fx.unrest(g, 0.02, 6); again(g, id, _t("Kâtipler ve emirler yola çıktı. Köy köy hane, çift, değirmen sayılacak; bir yıl sürer.")); } });
@@ -136,9 +139,11 @@ function again(g, id, msg) { toast(msg); onChg && onChg(); openDaire(g, id, { on
 function statusHtml(g, id) {
   const D = dr(g), t = now(g), rows = [];
   if (id === "darphane") {
-    rows.push([_t("Akçenin ayarı"), D.ayar ? _t`${D.ayar} kırat düşük` : _t("sağlam")]);
-    rows.push([_t("Hazineye etkisi"), (D.ayar ? "-" + Math.round(D.ayar * 0.4) + "% · " : "") + "+2%"]);
-    if (D.ayar >= 12) rows.push([_t("Uyarı"), _t("Ocak bozuk akçeyle maaş almaktan bıktı.")]);
+    const M = ensureMev(g);
+    rows.push([_t("Akçenin ayarı"), "%" + Math.round(M.ayar)]);
+    rows.push([_t("Fiyatlar (1566 = 100)"), Math.round(M.fiyat * 100) + ""]);
+    rows.push([_t("Hazineye etkisi"), "+2%"]);
+    if (M.ayar < 70) rows.push([_t("Uyarı"), _t("Ocak bozuk akçeyle maaş almaktan bıktı.")]);
   } else if (id === "defter") {
     rows.push([_t("Biten tahrir"), D.tahN + " / 4" + "  (+" + Math.min(4, D.tahN) * 3 + "%)"]);
     if (D.tah) rows.push([_t("Süren tahrir"), _t`${D.tah.e - t} ay kaldı`]);
