@@ -12,6 +12,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 ## Bitenler (son partiler)
 - 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
 - 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
+- 0.75.0: - 0.75.0: hamam yeniden (peştemal, göbek taşı, kurnada yıkanma), şal başörtüsü, kol ve el düzeltmeleri
 - 0.74.0: iki dal birleşti (padişahlık 0.73 + çizim 0.65–0.66)
 - 0.73.0: Sinan'ın çırakları (Davud, Dalgıç Ahmed, Sedefkâr Mehmed), Yeni Cami ve Atmeydanı Selâtin Camii (diğer oturum)
 - 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
