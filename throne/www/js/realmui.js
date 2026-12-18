@@ -117,6 +117,7 @@ function culusLine() {
     isyan: _t("Anadolu'dan yürüdün. Murad Üsküdar'da yakalandı; İstanbul kapılarını sana açtı."),
     sokollu: _t("Sokollu divanda tek bir cümle söyledi. Murad bir köşke kapatıldı; sen çağrıldın."),
     safevi: _t("Şah'ın atlılarıyla döndün. Murad'ın ordusu Sivas önünde dağıldı; İstanbul sana boyun eğdi."),
+    sadakat: _t("Ağabeyine sadık kaldın. Murad bir kış hastalığında öldü; ölüm döşeğinde devleti sana emanet etti."),
   };
   const y = G.court && G.court.yol;
   return _t("Baban Sultan Selim Aralık 1574'te vefat etti. Tarih bu kez başka türlü aktı. ") + (Y[y] || _t("Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı."));

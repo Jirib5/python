@@ -4,7 +4,7 @@ import { _t, isEN } from "./i18n.js";
 import { S, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, addCounter } from "./state.js";
 import { growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
-import { pay, akce, has, take } from "./shop.js";
+import { has, take } from "./shop.js";
 import { holy } from "./calendar.js";
 
 const fasting = () => { const h = holy(); return !!h && h.id === "ramazan" && isBetween(330, 1110); };
@@ -53,7 +53,7 @@ sceneExtras.push((sc, place) => {
   const left = RECIPES.filter(r => !knowsRecipe(r.id));
   if (left.length) out.push({
     text: _t("Hüseyin Usta'dan bir tarif öğren (45 dk)"), disabled: flag("mutfak_tarif"),
-    reason: flag("mutfak_tarif") ? _t("Hüseyin Usta bugün bir tarif öğretti; ikincisine kazanlar müsait değil.") : _t("Malzemenin parasını sen verirsin. Adımları doğru sırayla yaparsan tarif senindir."),
+    reason: flag("mutfak_tarif") ? _t("Hüseyin Usta bugün bir tarif öğretti; ikincisine kazanlar müsait değil.") : _t("Malzeme kilerden çıkar. Adımları doğru sırayla yaparsan tarif senindir."),
     fn: () => learnMenu(sc, left),
   });
   // pişir
@@ -80,16 +80,15 @@ function eat(sc, x) {
 }
 
 function learnMenu(sc, left) {
-  sc.setText(_t("Hüseyin Usta kepçesini bırakıyor: \"Hangi yemeği öğrenmek istersiniz? Malzemesini kilerden çıkarırız; bedelini siz verirsiniz.\""));
+  sc.setText(_t("Hüseyin Usta kepçesini bırakıyor: \"Hangi yemeği öğrenmek istersiniz? Malzemesini kilerden çıkarırız, şehzadem.\""));
   sc.setChoices([...left.map(r => {
-    const needIt = r.need && !has(r.need), poor = akce() < r.learnCost;
-    return { text: r.name + " (" + r.learnCost + _t(" akçe)"), disabled: needIt || poor,
-      reason: needIt ? _t("Safran gerekir: Hacı Ömer'in sandıklarında bulunur.") : poor ? r.learnCost + _t(" akçen yok.") : r.steps.length + _t(" adım"),
+    const needIt = r.need && !has(r.need);
+    return { text: r.name, disabled: needIt,
+      reason: needIt ? _t("Safran gerekir: Hacı Ömer'in sandıklarında bulunur.") : r.steps.length + _t(" adım"),
       fn: () => learn(sc, r) };
   }), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
 }
 async function learn(sc, r) {
-  if (!pay(r.learnCost)) return sc.menu();
   if (r.need) take(r.need);
   setFlag("mutfak_tarif");
   // ilk adımı usta kendisi yapar, gösterir; ikinci adımdan sonrası şehzadede
@@ -119,14 +118,13 @@ async function learn(sc, r) {
   ask();
 }
 function cookMenu(sc, known) {
-  sc.setText(_t("Hangi yemeği pişireceksin? Malzemenin bedeli kilere ödenir."));
+  sc.setText(_t("Hangi yemeği pişireceksin? Kilerci istediğin malzemeyi çıkarıyor."));
   sc.setChoices([...known.map(r => {
-    const needIt = r.need && !has(r.need), poor = akce() < r.cost;
-    return { text: r.name + " (" + r.cost + _t(" akçe)"), disabled: needIt || poor, reason: needIt ? _t("Safran gerekir: Hacı Ömer'in sandıklarında bulunur.") : poor ? r.cost + _t(" akçen yok.") : "", fn: () => cook(sc, r) };
+    const needIt = r.need && !has(r.need);
+    return { text: r.name, disabled: needIt, reason: needIt ? _t("Safran gerekir: Hacı Ömer'in sandıklarında bulunur.") : "", fn: () => cook(sc, r) };
   }), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
 }
 async function cook(sc, r) {
-  if (!pay(r.cost)) return sc.menu();
   if (r.need) take(r.need);
   setFlag("mutfak_pisir");
   const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 40, kind: "zihinsel", mental: 2, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });

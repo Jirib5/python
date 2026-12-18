@@ -788,7 +788,7 @@ function dinnerScene() {
   }
   async function futureBrother() {
     const r = await talk(_t("Cevap veriyorsun"), { sosyal: .2 });
-    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2);
+    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2); addCounter("kardes_sozu");
     let t = _t("Annenin gözleri doluyor, elini elinin üstüne koyuyor.");
     if (withFather) { changeRel("baba", "saygi", 1); t = _t("Baban memnun, başını sallıyor: \"İşte kardeş dediğin.\" Annenin gözleri doluyor."); }
     say(t, r, _t("Ağabeyinin yanında duracağını söyledin."));
