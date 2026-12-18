@@ -23,6 +23,9 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.64.0: iki dalın birleşmesi
+- Padişahlık dalındaki 0.61–0.63 ile çizim dalındaki 0.61–0.62 (başörtüleri, kürek eller, göz renkleri) tek sürümde birleşti. İki dal aynı numaraları kullandığı için çizim dalının notları "(çizim dalı)" diye ayrıldı.
+
 ## 0.63.0 güncellemesi: saltanat vazifeleri, divan makamları, Kütahya'dan gelenler
 - Saltanat vazifeleri: her yılın başında devletin hâline göre üç vazife çıkar (hazine, nizam, huzur, dava, elçi, sefer, fetih, deniz zaferi, yapı, ambar, yeniçeri disiplini, Enderun). Savaştaysan biri askerî olur. Yapılan vazife şan getirir; üçü birden yapılırsa hazineye bağış gelir; hiçbiri yapılmazsa divanda fısıltı başlar. Divan ekranında kart olarak görünür.
 - Divanın kalemiye ve ilmiye makamları: defterdar (hüneri geliri artırır, rüşvetçisi eksiltir), nişancı (nizamı her ay düzeltir), kazasker (adalet ününü yükseltir). Her birinin hüneri ve dürüstlüğü var; azledilebilir, ölür ya da çekilir; boşalan makama divan üç aday sunar.
@@ -63,6 +66,15 @@
 - Elçiler: kendi elçini yabancı saraya gönder (altı ayda bir, ilişki ısınır; düşman saray soğuk karşılayabilir). Yeni unvanlar: "İmar sahibi" (dört büyük yapı), "Akdeniz'in hâkimi" (üç deniz zaferi).
 - İstihbarat: sefer hedefinin sarayında 2. seviye casus ağın varsa kale planları elindedir; kuşatma %15 hızlanır.
 - Saray sahnesi: halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık, veba varken kapının üstünde kara bayrak.
+## 0.62.0 (çizim dalı) güncellemesi: eller, omuz örtüsü ve göz renkleri
+- Eller yeniden çizildi ("kürek" el): avuç ve parmaklar tek parça, yanda küçük bir başparmak. Dinlenen, konuşurken açılan ve bir şey tutan üç duruş; el yenden kolun yönünde çıkıyor.
+- Başörtüsü artık omuzları tamamen örtüyor ve kolların üstüne hafifçe iniyor; omuz üstü açıkta kalmıyor.
+- Göz renkleri: kahve, ela, yeşil, gri-mavi, mavi, kehribar, zeytin, kestane. Tanınan kişilerin gözleri sabit ve yan yana gelenler birbirinden farklı; yakındaki sahne figürlerinde de renkli iris görünüyor.
+
+## 0.61.0 (çizim dalı) güncellemesi: başörtüleri
+- Kadınların başörtüsü yeniden çizildi: yüzü yumuşak bir ovalle sarar, çenenin altından dolanır, başın arkasından omuzlara dökülür. Tek bir ortak çizimle her yerde aynı (konuşma ekranı, minderde oturanlar, ayakta yürüyenler).
+- Osmanlı hanımlarında saç ve kulak artık görünmüyor. Valide, anne, İsmihan ve haseki gibi saray hanımları başörtüsünün üstüne mücevherli hotoz takıyor.
+
 ## 0.60.0 güncellemesi: sakal, bıyık ve oturuş
 - Sakallar artık yüzün kendi kenarından çıkıyor: dış kenar yüzü izliyor, yanakta tene yumuşak geçiyor, çenenin altında boyna gölge düşüyor. Sonradan takılmış gibi durmuyor.
 - Bıyık üst dudağı tamamen örtüyor; bıyıklı yüzlerde ağız dar ve bıyığın altında kalıyor, dudak bıyıktan taşmıyor.
