@@ -21,12 +21,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 0.57.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
+## 0.58.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
 - Ortam sesi her yere göre ayrı: bahçede havuz ve kuşlar, ahırda at solutması ve toynak, mutfakta ocak çıtırtısı ve kaynayan kazan, talimde uzaktan kılıç ve yay sesi.
 - Şehirde çarşıda bakırcı çekici ve kalabalık uğultusu, camide şadırvan ve kumrular, kervansarayda deve çanı.
 - Ses saate, mevsime ve havaya uyar: gece yazın cırcır böcekleri, kışın baykuş; yağmurlu günde yağmur sesi (içeride boğuk), rüzgârlı günde rüzgâr; kışın kapalı odalarda mangal çıtırtısı.
 - Nişanlar ekranında sayılabilen her nişanın ilerleme çubuğu var (ör. 27 / 40); en üstte bir sonraki unvana doğru genel çubuk.
 - Bir yere ilk kez girince resmin üstünde yerin adı ve havasını anlatan kısa bir kart çıkar (saray yerleri ve şehrin üç yeri).
+
+## 0.57.0 güncellemesi: padişahlık saraydan yönetilir
+- Padişahlık döneminde dünya haritası kalktı. Yerine Topkapı'nın üç avlusu büyük bir sahne olarak geliyor.
+- 13 daire bir pencere açar: Kubbealtı (divan), Adalet Kulesi (halk), Harem, Dış Hazine, Matbah (mevsim ve ambar), Bâbüssaâde (elçiler), Arz Odası (dış ilişkiler), Enderun Kütüphanesi (vakayiname), Bâbüsselâm (ordular ve şehirler), Cebehâne (ordu ve donanma), Yeniçeri Ocağı, Tersane (donanma), Bâb-ı Hümâyun (istihbarat ve ticaret).
+- Sefer ve yelken hedefleri listeden seçilir; düşman şehirleri önce gelir.
+- Sahne yaşar: mevsime göre kar, güz yaprağı, bahar çiçeği; ordu büyüklüğüne göre Alay Meydanı'nda asker, gemi sayısına göre kadırga; savaşta sancak ve çadır; nizam düşünce dumanlar. Ay geçerken gece iner.
+- İlgilenilmesi gereken dairede kırmızı işaret çıkar. "Devlet" düğmesi özet paneli açar.
 
 ## 0.56.0 güncellemesi: test raporu, arayüz düzeltmeleri
 - Günlük ihsan penceresi artık ilk gün ve sahne/yolculuk sırasında açılmıyor; yalnız odadayken çıkar.
