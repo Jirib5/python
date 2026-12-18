@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.57.0 (lucid-dirac dalı).
+Son güncelleme: 2026-12-18, sürüm 0.59.0 (lucid-dirac dalı).
 
 ## 01 Hedef
 
@@ -14,6 +14,12 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.59.0 (lucid-dirac): padişahlık derinleşti, kod `www/js/padisah.js` içinde.
+  - Ordu sınıfları (UNITS) ve terkip (`a.mix`); savaş gücü `hooksR.armyMul/siegeMul/fleetMul` kancalarıyla `realm.js`'e bağlı.
+  - Hassa Mimarları büyük yapıları (PROJ), tersane kızak siparişleri (`P.yard`), gemi türleri (`f.mix`).
+  - Sefer-i Hümâyun (`P.sefer`) ve Akdeniz donanma seferi (`P.cruise`; donanma seferdeyken `g.fleets`'ten çıkar).
+  - Durum `G.court.pad` içinde; aylık işler `padisahMonth` (realmui `nextMonth`).
+  - Sürüm üç yerde: config.js, sw.js ve index.html'deki "Sürüm" yazısı.
 - 0.57.0 (lucid-dirac): padişahlıkta harita kaldırıldı, saray görünümü geldi (`www/js/sarayview.js`). Öbür dalın 0.56.0'a kadarki işleri alındı. Çeviriler `tools/i18n/en_51.json` içinde (öbür dal en_50 kullanıyor, çakışmasın diye).
   - Harita yalnızca şehzade yıllarındaki "bakma" ekranında ve Cihan devlet seçiminde kaldı.
   - Hedef seçimi `targetModal`, tersane `fleetModal`, şehir listesi `myArmiesModal` içinde (`realmui.js`).
