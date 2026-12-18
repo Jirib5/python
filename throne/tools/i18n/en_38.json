@@ -1,0 +1,14 @@
+{
+"ec00bf607bd2": "<div class=\"shophead\"><div><h1>Courtyard · Hacı Ömer's chests</h1><p class=\"sub\">Hacı Ömer lifts kaftans, furs and plumes out of his chests and lays them out. For gifts, books and food, see the Bazaar tab.</p></div><div class=\"purse\"><i></i><b>{}</b><span>akçe</span></div>",
+"e1f4bec4a3a2": "← Back to the courtyard",
+"335cda7d5287": "fast",
+"b2ddbd4d3c47": "slowing",
+"4262326a2930": "very hard",
+"ec065cd9f253": "Next rank <b>{}</b>: {} points · growth {} ({}%)",
+"a9cc63be57f4": "Last step of mastery · growth {} ({}%)",
+"a8e111749f56": "Full mastery",
+"aa08bf0d1777": "<div class=\"tr-head\"><div><h1>Traits</h1><p class=\"sub\">You are {}. Your traits grow slowly through what you do, depending on how tired you are. Each rank is harder than the last: the higher you climb, the less the same work gives.</p></div>",
+"b476c267f795": "But a palace never stays the same for long.",
+"df85a16fa47d": "You are in your days of learning (Day {}/{}). When they end, you can march on the throne whenever you choose.",
+"74d7bf835fb5": "The goals teach you the palace. When the days of learning end, you are free."
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Empeira",
+  "short_name": "Empeira",
+  "description": "1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2a0810",
+  "theme_color": "#2a0810",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,56 @@
+// THRONE — arayüz dili. Ekrana yazılan her metin _t(...) ya da _t`...` ile geçer.
+// Türkçede metin olduğu gibi döner; İngilizcede i18n/en.js katalogundan karşılığı gelir.
+// Anahtar: Türkçe metnin (şablonlarda ${} yerine {} konmuş hâlinin) iki FNV-1a özeti.
+import EN from "./i18n/en.js";
+
+export const LANG = (() => { try { return JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || "tr"; } catch (e) { return "tr"; } })();
+export const isEN = LANG === "en";
+// Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).
+export const LOC = isEN ? "en" : "tr";
+export const DATE_LOC = isEN ? "en-GB" : "tr-TR";
+
+function fnv(s, h) {
+  const b = new TextEncoder().encode(s);
+  for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+export const keyId = s => fnv(s, 0x811C9DC5).toString(16).padStart(8, "0") + (fnv(s, 0x01234567) & 0xFFFF).toString(16).padStart(4, "0");
+const cache = new Map();
+const look = key => { if (cache.has(key)) return cache.get(key); const v = EN[keyId(key)]; cache.set(key, v); return v; };
+
+export function _t(s, ...vals) {
+  if (Array.isArray(s) && s.raw) {
+    if (!isEN) { let o = s[0]; for (let i = 0; i < vals.length; i++) o += vals[i] + s[i + 1]; return o; }
+    const e = look(s.join("{}"));
+    if (e === undefined) { let o = s[0]; for (let i = 0; i < vals.length; i++) o += vals[i] + s[i + 1]; return o; }
+    let n = 0;
+    return e.replace(/\{(\d*)\}/g, (m, d) => { const v = vals[d === "" ? n++ : +d]; return v === undefined ? "" : v; });
+  }
+  if (!isEN || typeof s !== "string") return s;
+  const e = look(s);
+  return e === undefined ? s : e;
+}
+
+// index.html'deki sabit yazılar (düğmeler, etiketler, title/aria-label) açılışta çevrilir.
+export function applyStatic(root = document.body) {
+  if (!isEN || !root) return;
+  document.documentElement.lang = "en";
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const fix = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue.trim();
+    if (!t || n.parentNode.closest("script,style")) continue;
+    const e = look(t.replace(/\s+/g, " "));
+    if (e !== undefined) fix.push([n, n.nodeValue.replace(t, e)]);
+  }
+  fix.forEach(([n, v]) => { n.nodeValue = v; });
+  root.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(el => {
+    for (const a of ["title", "aria-label", "placeholder", "alt"]) {
+      const v = el.getAttribute(a); if (!v) continue;
+      const e = look(v.trim()); if (e !== undefined) el.setAttribute(a, e);
+    }
+  });
+}
+
+// Sıra sayısı: Türkçede "3.", İngilizcede "3rd".
+export const ord = n => isEN ? n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]) : n + ".";

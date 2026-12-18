@@ -1,0 +1,64 @@
+# THRONE yol haritası
+
+Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan düşülür.
+
+## Oyunun amacı
+Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
+
+## Sırada
+- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) daha sonra.
+- **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
+
+## Bitenler (son partiler)
+- 0.56.0: Test raporu R6b: arayüz, ihsan, mağaza, yapım süresi, kış devriyesi, elçiler, yüzler
+- 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
+- 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)
+- 0.53.0: Test raporu R4: denge (düello, okçuluk, eşik payı, boş vakit, rövanş, mangala)
+- 0.52.0: Test raporu R3: saat, süre ve hava (divan süresi, yürüme, hava tutarlılığı, güneşin doğuşu, rüya kartı).
+- 0.51.0: Test raporu R2: hikâye ve metin hataları (yaş, Murad'ın akıbeti, Raziye, Ferhad, selamlık, Yusuf, eski metinler, İngilizce).
+- 0.50.0: Test raporu R1: telefon kilitleri (rehber kartı, Ay geçir, satranç, bildirimler, Adımı geç, pencere kaydırması).
+- 0.49.0: Parti K: konuşma animasyonu (balonla eşzamanlı ağız, kaş, baş ve el; göz kırpma) ve sakallar yeniden çizildi.
+- 0.48.0: Parti J: şehzade tarafında mevsimler (güz, kış, bahar; yağmur, kar, rüzgâr çizimleri; hava hesabı düzeltildi).
+- 0.47.0: Parti I: şehre çıkış (çarşı, muhtesip, çırak Ali, Ulu Cami, kervansaray).
+- 0.46.0: Parti H: istihbarat (casus ağları, fesat, hafiyeler), ticaret yolları, Akdeniz korsanları; harita yazıları çakışmıyor.
+- 0.45.0: Parti G: hamamda sohbet ve soğuk su, babanın huzuru ve gece meclisi, boş selamlık, odada yıldız seyri, günce ve gece sesleri.
+- 0.44.3: ok talimi: ilk seferki nasıl oynanır kartı, küçük yazılar kalktı.
+- 0.44.2: ekran rehberi yeni oyunda açılıyor; atın arka bacakları düzeltildi.
+- 0.44.1: temizlik (kullanılmayan kod, eski çeviri dökümleri).
+- 0.44.0: kısa düzeltmeler, yeni insan ve at çizimleri, hamam, şifahane, mutfak, selamlık sahneleri, odada yatak; öğretici rehber taslağı.
+- 0.43.0: kitaplar oyun bilgisi veriyor, telefonda tek sayfa okuma; yeni oturan insan çizimi, annenin dairesi eşyalı, dershane, savaş rüyası düzeltmeleri.
+- 0.42.1: oyuncu düzeltmeleri A partisi (kayıt akışı, Kayıtlar düğmesi, okçuluk puanı, düello bölgesi kuvvete bağlı, öğleden sonra dersi, parlayan ★ olaylar).
+- 0.42.0: padişahlık 5. parti: elçi kabulü (ahidname, barış, ittifak, haraç, Açe ve Babür), Ramazan ve Kurban bayramları, sur-i hümayun, padişah unvanları.
+- 0.41.0: padişahlık 4. parti: mevsimler, hasat ve devlet ambarı, iklim olayları (kuraklık, çekirge, sel, sert kış, bahar yağmurları), akçenin ayarı, fiyatlar, narh, tashih.
+- 0.40.0: padişahlık 3. parti: yeniçeri ulufesi ve morali, kazan kaldırma, tüfek talimi, Şeyhülislam ve fetva, 5 kanunluk kanunname, sultan külliyesi.
+- 0.39.0: padişahlık 2. parti: Valide ve Haseki, haremin huzuru ve masrafı, 6 entrika, şehzadelerin eğitimi ve sancağı, sultanların izdivacı, veliaht ve şehzade isyanı.
+- 0.38.0: padişahlık 1. parti: Divân-ı Mezâlim (12 dava, gizli doğru, şahit adımı), adalet puanı ve Adil/Zalim lakabı, halkın beş katmanı, Halk ve adalet penceresi.
+- 0.37.2: şehzade bahçe yolunda, talimde ve okmeydanında sahnenin içinde yürür.
+- 0.37.1: heybe ızgarası, eşya ikonları ve nadirlik renkleri (planlama belgesi Madde 10).
+- 0.37.0: av, görevler kartı (keşif, görevi üstlen/üstlenme), oda haritası durağan ve bilinmez diyarlı, satrançta rok ve yeni taşlar, mangalada alınan kuyu, gardırop dolabı, mektup teslimi, uyku odası, derviş başı sallar; "Yetmedi" uyarıları, Dershane, sahnelerde sen, rüyada Zülfikâr ve sancak, vektör sınırlar, birbirine bağlı ipuçları.
+- 0.36.0: kilitli yapılar (hazine, mahzen, gözlemevi), ilk günler rehberi, okçulukta elma ve mum, Hacı Ömer kervanı, Âlim unvanı, gardırop, divanı kafesten izleme.
+- 0.35.0: sancak divanı (5 üye, 12 gündem, perde arkası, gizli çıkar), renkli anlık bildirimler, kaçırılan olay haberleri.
+- 0.34.0: okçulukta nefes tutma, 5 seviye, atlı okçuluk, altın halka, aylık Okmeydanı müsabakası; kitap soruları ve rozetler.
+- 0.33.0: cephane (kılıçlar, zırh, yay, cirit takımı), demirci/musikişinas/hekimbaşı hizmetleri, kıyafet şartları.
+- 0.32.0: mutfakta öğünler ve tarifler, yemek hediyesi, gizli favori hediyeler, ikinci şans, Ramazan iftarı.
+- 0.31.0: cirit oyunu, at yarışında üst panel ve kamçı hakkı, günlük hava durumu, atın kondisyonu.
+- 0.30.1: odadaki harita yenilendi: gerçek kıyılar, 1566 sınırları, hükümdarlar ve şehirlerin tarih notları.
+- 0.30.0: Ferhad Ağa'nın ricası ve Deli Hüsrev'in kurtuluşu (tarih değişebilir), odada hareketli duvar haritası, her kitaba ayrı kapak.
+- 0.29.1: sürpriz olaylar önceden duyurulmuyor, özellikler basamak basamak zorlaşıyor, Hacı Ömer'in sandıkları ayrı ekran.
+- 0.29.0: kütüphanede etkileşimli kitaplık, öğreten ve kalıcı kazanç veren kitaplar, kişiliğe göre karşılık hediyeler.
+- 0.28.0: Kütahya sarayı tek yapı (iç saray, selamlık, dış avlu), gerçek yürüme yolları, yeni mutfak.
+- 0.27.0: yeni taht kavgası (yedi yol, bedeller, dallar), bahşişi reddedenler ve gönül alma, görsel olay davetleri.
+- 0.26.0: sekiz yıl geçişi (yıllar, tarih, 15 Aralık 1574), "Bu sekiz yılda…" odak seçimi, "Sen yokken olanlar", yeni ikna yeteneği.
+- 0.25.0: oyunun adı Empeira; ahırda yalnızca atlar ve takımlar (geri tuşlu); düzenli seçimler, belirgin çıkış tuşu; günün olayları sabah bildirimi.
+- 0.24.1: devlet seçimi geri geldi.
+- 0.24.0: kazanç ve bedel dengesi: yenilgide zekâ −, sabır +; cesur seçim cesaret verir, korkak seçim götürür; büyük olaylarda kazanç ×1,5; Sipahinin sözü olayı; rüşvet ve kayıtsızlık itibar götürür; kaybedilen savaş şan götürür.
+- 0.23.0: şehzadenin adı (Korkud, Ahmed, Orhan, Yakub); kütüphane 12:00–20:00; girişteki kilitli devletler kalktı.
+- 0.22.0: hocanla satranç (ders gibi, günde bir); ilk gün babanla bahçede satranç ya da mangala.
+- 0.21.0: duraklatma yerine kendiliğinden duran saat; Premium 2×/3×/5× hız; cuma harçlığı ve haftalık ahır masrafı; kuvvet ve dinçlik macunu; destekçi paketi; premium ihsan kozmetiği.
+- 0.20.0: tüccarla tahtada satranç; yere göre sesler; kısa yazılar; rüşvet ve kötü kararla özellik ve itibar kaybı; karakter mizaçları.
+- 0.19.0: ayrı Cihan modu kaldırıldı; dünya haritası Saray sekmesinde (yalnızca bakmak için); ana ekranda "Saltanata devam".
+- 0.18.0: ilk beş gün öğrenme günleri (ipuçlarıyla), sonra serbest oyun ve her an açık "Yıllar geçsin"; oyun başladıktan sonra tarih kurgu (olaylar kayar ya da olmaz, ölüm tarihleri değişir).
+- 0.17.0: ayarlar ekranı ve premium kartı; uzun metinler sadeleşti; paşaların güven/saygı/sevgisi; has odabaşı, suikast tertibi; yeniçeri talimi; ordu terkibi; padişahın yaşlanması, ölümü ve iyi ya da kötü son söz.
+- 0.16.0: oyunun tamamı İngilizce.
+- 0.15.0: Hicrî takvim ve bayramlar, ayrı kazanım şeridi, şifahane, Karagöz, satranç ve mangala, karakter sayfası, avlu ve koşu animasyonları, animasyon sesleri.
+- 0.14.1: kayıt yerleri, premium penceresi, bildirimler, kitaplar.

@@ -1,0 +1,19 @@
+{
+  "name": "throne",
+  "version": "0.8.0",
+  "private": true,
+  "description": "THRONE: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
+  "scripts": {
+    "serve": "python3 -m http.server 8080 --directory www",
+    "android": "npx cap sync android && npx cap open android",
+    "ios": "npx cap sync ios && npx cap open ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/ios": "^6.1.0"
+  }
+}

@@ -1,0 +1,504 @@
+// Giriş noktası: olayları bağlar, döngüyü başlatır.
+import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
+import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
+import { CHAPTERS } from "./story.js";
+import { PLACES } from "./config.js";
+import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
+import { heybeInfo } from "./heybe.js";
+import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
+import "./places.js";
+import "./story.js";
+import "./letters.js";
+import "./dream.js";
+import "./arcs.js";
+import "./events.js";
+import "./calendar.js";
+import "./karagoz.js";
+import "./karsilik.js";
+import "./kitchen.js";
+import "./quiz.js";
+import "./divan.js";
+import "./vaults.js";
+import "./rehber.js";
+import { startTutorial, tutorialOn } from "./ogretici.js";
+import "./gorevler.js";
+import "./av.js";
+import "./diyarlar.js";
+import "./kervan.js";
+import "./gardirop.js";
+import { showPreview } from "./onizleme.js";
+import "./boards.js";
+import "./gece.js";
+import "./sehir.js";
+import "./mevsimart.js";
+import { dreamCaption } from "./dream.js";
+import { hitPlace } from "./map.js";
+import { drawCourtyard } from "./art2.js";
+import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
+import { paint } from "./art.js";
+import { drawSleep } from "./anim.js";
+import { playerLook } from "./shop.js";
+import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
+import { VERSION } from "./config.js";
+import "./shop.js";
+import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
+import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
+import { newGameFlow, darkAnnounce } from "./intro.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
+import { openHarita } from "./harita.js";
+import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
+import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
+import { grantSupporter } from "./shop.js";
+import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
+import { throneRels, showThrone } from "./taht.js";
+
+// Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
+const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
+
+const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
+hooks.render = render;
+// Mektup: parşömen açılır, mühür kırılır
+function openLetter(i) {
+  const l = S.w.letters.inbox[i]; if (!l) return;
+  sound("page");
+  modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : _t("Ablan İsmihan'dan mektup"), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
+  $("modal").classList.add("letterm");
+  l.read = true; R.html.gunluk = null; render();
+}
+hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
+hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
+hooks.notice = (t, x, k) => { notice(t, x, k); };
+hooks.openWorld = (done, o = {}) => { R.hold = true; openHarita({ ...o, onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
+hooks.sound = sound;
+hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
+// Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
+const storyQueue = [];
+hooks.story = (title, text) => {
+  storyQueue.push([title, text]);
+  if (storyQueue.length === 1) showStory();
+};
+function showStory() {
+  const it = storyQueue[0]; if (!it) return;
+  sound("story");
+  modal(it[0], formatNarr(it[1]), [
+    { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
+    ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
+  ], "", true);
+  $("modal").classList.add("story");
+  if (settings.voice) speak(it[1]);
+}
+document.documentElement.classList.toggle("big", !!settings.bigText);
+
+function startNew(given) {
+  if (R.scene) closeScene();
+  newGame(given);
+  showTab("bugun");
+  R.preview = true; setTimeout(showPreview, 700);
+}
+
+const ACTIONS = {
+  rest: m => rest(+m),
+  bed() {
+    const r = sleepBlock();
+    if (r) { modal(_t("Henüz yatma vakti değil"), r); return; }
+    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => sleep(o.minutes) }));
+    acts.push({ text: _t("Vazgeç"), small: true });
+    modal(_t("Ne kadar uyuyacaksın?"), _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
+  },
+  body() {
+    const p = S.p;
+    modal(_t("Bedenin"),
+      _t("Zihinsel yorgunluk: ") + Math.round(p.mental) + _t(" / 100\nBedensel yorgunluk: ") + Math.round(p.physical) + _t(" / 100\nSağlık: ") + Math.round(p.health) + " / 100"
+      + _t("\nSon uykudan beri: ") + fmtDur(p.awake) + _t("\nBugün kullanılan gündüz dinlenmesi: ") + p.restUsed + " dakika"
+      + _t("\n\nYorgunluk arttıkça faaliyetlerden aldığın verim düşer. Uzun süre uyumamak sağlığını yavaşça etkiler."));
+  },
+  world() {
+    R.hold = true;
+    openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
+  },
+  reign() {
+    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
+      { text: _t("Yıllar geçsin"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+      { text: _t("Vazgeç"), small: true },
+    ]);
+  },
+  taht: () => showThrone(),
+  scene: id => openScene(id),
+  go: id => goTo(id),
+  backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
+  backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
+  tab: id => { sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
+  cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
+  buy(id) {
+    const it = ITEM[id];
+    modal(it.name, it.info + _t("\n\nFiyatı ") + it.price + _t(" akçe. Satın alınsın mı?"), [
+      { text: _t("Satın al"), main: true, fn: () => { if (buy(id)) { toast(it.name + _t(" heybene kondu.")); R.html = {}; render(); } } },
+      { text: _t("Vazgeç"), small: true },
+    ]);
+  },
+  ride(id) { switchHorse(id); sound("click"); toast(HORSES[id].name + _t(" artık bindiğin at.")); R.html = {}; render(); },
+  equip(id) { equip(id); sound("click"); R.html = {}; render(); },
+  sell(id) {
+    const it = ITEM[id];
+    modal(it.name + _t(" satılsın mı?"), _t("Hacı Ömer bunu ") + sellPrice(it) + _t(" akçeye geri alır (yarı fiyatı)."), [
+      { text: _t("Sat · ") + sellPrice(it) + _t(" akçe"), main: true, fn: () => { if (sell(id)) { toast(it.name + _t(" satıldı: +") + sellPrice(it) + _t(" akçe")); R.html = {}; drawWho(); render(); } } },
+      { text: _t("Vazgeç"), small: true },
+    ]);
+  },
+  use(id) { const t = useItem(id); if (t) { toast(t); R.html = {}; render(); } },
+  heybe(id) { sound("click"); heybeInfo(id, modal, ACTIONS.use); },
+  wear(id) { wear(id); R.html = {}; drawWho(); render(); },
+  sel: id => { R.mapSel = id; R.html.saray = null; render(); },
+  guideoff: () => { settings.guide = false; saveSettings(); R.html = {}; render(); toast(_t("Rehber gizlendi. İstersen Ayarlar'dan yeniden açabilirsin.")); },
+  preview: () => { closeModal(); showPreview(); },
+  jfrom: () => { sound("click"); R.jBack = 1; showTab("gunluk"); },
+  jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
+  letter: i => openLetter(+i),
+  settings() {
+    // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
+    const sw = (id, label, on, sub = "") => `<button type="button" class="st-row" data-set="${id}" role="switch" aria-checked="${on}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="st-sw${on ? " on" : ""}" aria-hidden="true"></i></button>`;
+    const seg = (id, label, opts, cur) => `<div class="st-row st-segrow"><span><b>${label}</b></span><span class="st-seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-set="${id}:${v}" class="${v === cur ? "on" : ""}" aria-pressed="${v === cur}">${t}</button>`).join("")}</span></div>`;
+    const tile = (id, ic, label, sub) => `<button type="button" class="st-tile" data-set="${id}"><i aria-hidden="true">${ic}</i><b>${label}</b><small>${sub}</small></button>`;
+    const prem = isPremium();
+    let h = `<div class="st">`
+      + `<section><h4>${_t("Ses ve görünüm")}</h4>`
+      + sw("sound", _t("Ses"), !!settings.sound, _t("Müzik ve sesler"))
+      + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
+      + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
+      + `</section>`
+      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr") + `</section>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("2×·3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
+      + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
+      + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
+      + `</div></section>`;
+    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Günlük görevler ve ipuçları")) + `<div class="st-acts">`
+      + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
+      + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
+      + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
+      + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
+      + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
+      + `<button type="button" class="b s danger" data-set="new">${_t("Yeni oyun")}</button></div></section>`;
+    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${VERSION}</p></div>`;
+    modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
+    $("modal").classList.add("setm");
+  },
+  about() {
+    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder."));
+  },
+  save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
+  speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
+  newgame() {
+    modal(_t("Yeni oyun başlatılsın mı?"), _t("Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin."), [
+      { text: _t("Evet, yeni oyun"), fn: () => { if (R.scene) closeScene(); deleteSlot(curSlot()); showTitle(); flowNew(); } },
+      { text: _t("Vazgeç"), small: true },
+    ]);
+  },
+  info: id => { R.openTraits.has(id) ? R.openTraits.delete(id) : R.openTraits.add(id); R.html = {}; render(); },
+  ihsan: () => showIhsan("sehzade", true),
+  nisan: () => showNisan(),
+  premium() {
+    const on = isPremium(), sup = isSupporter();
+    const tile = (ic, h, t) => `<div class="pm-tile"><i aria-hidden="true">${ic}</i><b>${h}</b><span>${t}</span></div>`;
+    const vote = myVote();
+    const body = _t`<div class="pm">
+      <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
+        <h2>${on ? _t("Premium açık") : _t("Empeira Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
+      <div class="pm-grid">
+        ${tile("»", _t("2× · 3× · 5× hız"), _t("Saatin üstündeki düğmeyle"))}
+        ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
+        ${tile("♛", _t("Her ihsanda kozmetik"), _t("Yeni kaftan renkleri"))}
+        ${tile("⚡", _t("Dokun, iş bitsin"), _t("Beklemeden geç"))}
+      </div>
+      <div class="pm-price"><span>Tek seferlik</span><b>Abonelik yok</b></div>
+      <div class="pm-sup"><h3>${sup ? _t("✦ Kurucu destekçisin") : _t("Destekçi paketi")}</h3>
+        <p>${_t("Bütün kaftanlar, at takımları ve atlar bu oyunda hemen senin; hepsine hemen binebilirsin. Yalnız destekçilere: kurucu kaftanı, kurucu çulu, odana kurucu sancağı. Adının yanında \"Kurucu destekçi\" mührü, oyun sonunda destekçiler listesinde adın ve sıradaki içeriğe oy.")}</p>
+        ${sup ? `<div class="pm-vote"><b>${_t("Sıradaki içerik için oyun")}</b>${VOTE_OPTS.map(([id, t]) => `<button type="button" class="chip${vote === id ? " on" : ""}" data-vote="${id}">${vote === id ? "✓ " : ""}${t}</button>`).join("")}</div>` : ""}
+      </div>
+      <p class="pm-note">${_t("Güç satılmaz: akçe, özellik, itibar ya da hikâye parayla alınmaz.")}</p></div>`;
+    modal("", body, [
+      { text: on ? _t("Premium açık ✓") : _t("Premium'u al"), main: !on, disabled: on, fn: () => modal(_t("Satın alma"), _t("Bu web sürümünde satın alma yok. Mağaza sürümünde tek seferlik alınacak."), [{ text: _t("Tamam") }]) },
+      DEV && { text: on ? _t("Deneme: Premium kapat") : _t("Deneme: Premium aç"), small: true, fn: () => { setPremium(!on); toast(on ? _t("Premium kapatıldı (deneme).") : _t("Premium açıldı (deneme).")); R.html = {}; render(); ACTIONS.premium(); } },
+      DEV && { text: sup ? _t("Deneme: destekçiyi kapat") : _t("Deneme: destekçi ol"), small: true, fn: () => { setSupporter(!sup); if (!sup) grantSupporter(); toast(sup ? _t("Destekçi paketi kapatıldı (deneme).") : _t("Kurucu destekçi oldun (deneme). Kaftanlar ve atlar çarşıda seni bekliyor.")); R.html = {}; render(); ACTIONS.premium(); } },
+      { text: _t("Kapat"), small: true },
+    ].filter(Boolean), "", true);
+    $("modal").classList.add("premm");
+  },
+};
+
+// ---------- tıklamalar
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-modal]");
+  if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
+  if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
+  const t = e.target.closest("[data-tab]");
+  if (t) { sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
+  const c = e.target.closest("[data-choice]");
+  if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
+  const v = e.target.closest("[data-vote]");
+  if (v) { castVote(v.dataset.vote); sound("click"); toast(_t("Oyun kaydedildi. Teşekkürler!")); ACTIONS.premium(); return; }
+  const a = e.target.closest("[data-act]");
+  if (a && !a.disabled && ACTIONS[a.dataset.act]) ACTIONS[a.dataset.act](a.dataset.arg);
+});
+// Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
+hooks.speedMult = speedMult;
+// Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi"
+  || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
+// Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
+const speedClick = () => {
+  if (!isPremium()) { ACTIONS.premium(); return; }
+  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×"); render();
+};
+$("pause").addEventListener("click", speedClick);
+$("bo-wake").addEventListener("click", wakeEarly);
+
+// ---------- tam ekran (destekleyen tarayıcılarda)
+{
+  const fs = $("fs"), root = document.documentElement;
+  if (root.requestFullscreen && document.fullscreenEnabled) fs.hidden = false;
+  fs.addEventListener("click", () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else root.requestFullscreen()
+        .then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} })
+        .catch(() => { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); });
+    } catch (e) { fs.hidden = true; }
+  });
+}
+
+// ---------- klavye
+document.addEventListener("keydown", e => {
+  if (R.hold && !$("title").hidden) return;
+  if (e.key === "Escape") {
+    if (!$("modal").hidden) closeModal();
+    else if (R.scene) R.scene.leave();
+    else if (R.tab !== "bugun") showTab("bugun");
+  } else if (e.key === " " && isPremium()) { e.preventDefault(); speedClick(); }
+  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-6]$/.test(e.key)) showTab(TABS[+e.key - 1]);
+});
+
+// ---------- kayıt: sayfa gizlenirken
+document.addEventListener("visibilitychange", () => {
+  if (!S) return;
+  // arka plana geçince oyun kendiliğinden durur, dönünce kendiliğinden devam eder
+  if (!document.hidden) { if (R.autoPaused) { R.paused = false; R.autoPaused = false; last = performance.now(); render(); } return; }
+  save();
+  if (R.running && !R.paused && !R.hold && $("title").hidden) { R.paused = true; R.autoPaused = true; render(); }
+});
+window.addEventListener("pagehide", () => { if (S) save(); });
+
+// ---------- yeniden boyutlanma
+const resizeObs = window.ResizeObserver ? new ResizeObserver(() => { if (!S) return; drawArt(); drawHero(); drawWho(); drawMapNow(); }) : null;
+if (resizeObs) for (const el of [document.querySelector(".art"), document.querySelector(".hero"), $("who-pic"), document.querySelector(".mapbox")]) resizeObs.observe(el);
+
+// ---------- animasyonlu işte resme dokunmak: Premium'da iş hızlanır; ücretsiz oyunda
+// küçük bir öneri çıkar (isteğe bağlı reklamla o işi hızlandır). Öneri kendiliğinden kaybolur.
+$("art").addEventListener("click", () => {
+  const r = hurryAction();
+  if (r === "fast") toast(_t("İş hızlandı."));
+  else if (r === "offer") hurryOffer();
+});
+function hurryOffer() {
+  const host = $("art").parentElement;
+  if (host.querySelector("#hurryov")) return;
+  const el = document.createElement("div");
+  el.id = "hurryov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Hızlandırma"));
+  const ads = adsLeftToday() > 0;
+  el.innerHTML = _t`<p>Dokununca hızlanma Premium'a özel. İş birkaç saniyede kendiliğinden biter.</p><div class="row">`
+    + (ads ? _t`<button type="button" class="b main s" data-h="ad">▶ Kısa reklamla hızlandır</button>` : "")
+    + _t`<button type="button" class="b s" data-h="prem">Premium nedir?</button><button type="button" class="b s" data-h="x" aria-label="Kapat">✕</button></div>`;
+  host.appendChild(el);
+  const kill = () => { clearInterval(iv); el.remove(); };
+  const iv = setInterval(() => { if (!R.spend || !R.scene || !R.scene.busy) kill(); }, 300);
+  setTimeout(kill, 6000);
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-h]"); if (!b) return;
+    kill();
+    if (b.dataset.h === "ad") rewardedAd("hizlandir").then(ok => { if (ok && adHurry()) toast(_t("İş hızlandı.")); });
+    else if (b.dataset.h === "prem") ACTIONS.premium();
+  });
+}
+
+// ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
+$("map").addEventListener("click", e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
+  if (!id) return;
+  sound("click");
+  if (R.mapSel === id && !R.travelling) { goTo(id); return; }
+  R.mapSel = id; R.html.saray = null; render();
+});
+
+// ---------- ses: ilk dokunuşta açılır; ortam sesi bulunulan yere göre
+document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
+function updateAmbient() {
+  if (!S) return;
+  const loc = R.scene ? S.p.loc : null, m = mod(), day = m >= 330 && m < 1170;
+  ambient(loc === "bahce" || loc === "hamam" ? "water" : "none", loc === "bahce" && day);
+}
+
+// ---------- başlık ekranı
+let titleBg = 0;
+function drawTitle() {
+  if ($("title").hidden) return;
+  paint($("title-bg"), (ctx, w, h) => drawOpening(ctx, w, h) || drawCourtyard(ctx, w, h, 1110, { open: true }));
+}
+function showTitle() {
+  closeModal();
+  R.hold = true;
+  $("t-cont").hidden = !S;
+  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
+  $("t-new").classList.toggle("main", !S);
+  // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
+  $("t-rcont").hidden = true;
+  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
+  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
+  $("title").hidden = false;
+  drawTitle();
+}
+function hideTitle() {
+  $("title").hidden = true; R.hold = false; last = performance.now();
+  grantSupporter();
+  if (S && !DEV && S.speed > 1) S.speed = 1;
+  render();
+  // günün ihsanı: açık bir pencere yoksa biraz sonra göster
+  // Günlük ihsan kendiliğinden yalnız odandayken ve boştayken açılır; ilk gün (rehber ve tur varken) hiç açılmaz.
+  // Açılmazsa Bugün sekmesindeki ihsan satırı bekler: ders ya da sahne ortasında pencere çıkmaz.
+  if (ihsanDue() && dayIndex() > 0) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return;
+    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && S.p.loc === "oda" && !R.travelling) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  // yeni oyunda ekran rehberi: giriş pencereleri kapanınca bir kez açılır
+  if (S && !S.w.ogretici && dayIndex() === 0) { let n = 0; const go = () => { if (!S || !$("title").hidden || S.w.ogretici) return;
+    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 1200); }
+}
+$("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
+const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === true); };
+// ---------- kayıt yerleri: üç ayrı oyun
+function slotHtml(i) {
+  const d = slotData(i);
+  if (!d || !d.w || !d.p) return _t`<div class="slot empty"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt</b><span>Boş · yeni bir şehzade hikâyesi başlat</span></button></div>`;
+  const day = Math.floor(d.t / 1440), m = ((d.t % 1440) + 1440) % 1440;
+  const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
+  const pl = (PLACES[d.p.loc] || PLACES.oda).name;
+  const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
+  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
+    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
+    + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+}
+function showSlots() {
+  modal(_t("Kayıtlar"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
+}
+function openSlot(i) {
+  sound("click");
+  if (S) save();
+  if (!slotData(i)) { setSlot(i); closeModal(); flowNew(); return; }
+  if (R.scene) closeScene();
+  setSlot(i);
+  if (!load(i)) { modal(_t("Kayıt açılamadı"), _t("Bu kayıt bozulmuş görünüyor.")); return; }
+  closeModal(); render(); hideTitle();
+  toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
+}
+function askDelete(i) {
+  modal(_t("Kaydı sil?"), _t`<p>${i}. kayıt silinecek.</p><p class="danger">Emin misiniz? Bu kayda bir daha ulaşamayacaksınız.</p>`, [
+    { text: _t("Evet, kalıcı olarak sil"), danger: true, fn: () => { if (i === curSlot() && R.scene) closeScene(); deleteSlot(i); showTitle(); showSlots(); } },
+    { text: _t("Vazgeç"), small: true, fn: showSlots },
+  ], "", true);
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-slot-open]"); if (o) { openSlot(+o.dataset.slotOpen); return; }
+  const d = e.target.closest("[data-slot-del]"); if (d) { sound("click"); askDelete(+d.dataset.slotDel); }
+});
+$("t-new").addEventListener("click", () => { sound("click"); showSlots(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  const [k, v] = b.dataset.set.split(":"); sound("click");
+  if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
+  if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
+  if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
+  if (k === "guide") { settings.guide = settings.guide === false; saveSettings(); R.html = {}; render(); return ACTIONS.settings(); }
+  if (k === "premium") return ACTIONS.premium();
+  if (k === "nisan") return showNisan();
+  if (k === "ihsan") return showIhsan("sehzade", true);
+  if (k === "save") { closeModal(); return ACTIONS.save(); }
+  if (k === "preview") { closeModal(); return showPreview(); }
+  if (k === "ogretici") { closeModal(); return startTutorial(); }
+  if (k === "title") return showTitle();
+  if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
+  if (k === "new") return ACTIONS.newgame();
+});
+hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
+$("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
+initRealmUI();
+window.addEventListener("resize", drawTitle);
+// bildirimler üst çubuğun (Zihin/Beden/Sağlık) hemen altında başlar; çubuk iki satıra inse de üstüne binmez
+const hdrH = () => { const t = document.getElementById("top"); if (t) document.documentElement.style.setProperty("--hdr", Math.round(t.getBoundingClientRect().bottom) + "px"); };
+window.addEventListener("resize", hdrH); hdrH();
+if (window.ResizeObserver && document.getElementById("top")) new ResizeObserver(hdrH).observe(document.getElementById("top"));
+
+// ---------- uyku sahnesi: uzanma → kararma → sayaç → rüya (ya da rüyasız gece)
+let sleepT0 = 0, sleepT = 0;
+function sleepFrame(now) {
+  const ov = $("busyov");
+  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
+  if (!sleepT0) { sleepT0 = now; ov.classList.add("sleep"); }
+  if (now - sleepT < 33) return; sleepT = now;
+  const e = (now - sleepT0) / 1000;
+  const ph = e < 3.6 ? "p-yatis" : e < 5.2 ? "p-karanlik" : "p-ruya";
+  if (!ov.classList.contains(ph)) { ov.classList.remove("p-yatis", "p-karanlik", "p-ruya"); ov.classList.add(ph); }
+  const note = $("bo-note"), cap = dreamCaption(R.dream);
+  if (note.dataset.dream !== cap) note.dataset.dream = cap;
+  paint($("bo-art"), (ctx, w, h) => drawSleep(ctx, w, h, mod(), e, playerLook(), R.dream, { horse: horseDraw() }));
+}
+
+// ---------- başlat
+let last = performance.now();
+let mapT = 0, ambT = 0, artT = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.5);
+  last = now;
+  step(dt);
+  if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
+  else if (R.scene && !R.hold && !R.scene.anim && (R.scene.life || R.scene.speaker) && now - artT > 50) { artT = now; drawArt(); }   // arka planda akan hayat
+  sleepFrame(now);
+  if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
+  if (now - ambT > 1000) { ambT = now; updateAmbient(); }
+  requestAnimationFrame(frame);
+}
+
+applyStatic();
+preloadPaintings();
+onPaintings(() => { drawTitle(); if (!S) return; R.html.aile = null; render(); drawWho(); if (R.scene) { drawArt(); if (R.scene.refreshPortraits) R.scene.refreshPortraits(); } });
+const hadSave = load();
+if (hadSave) {
+  render();
+  R.running = true;
+  showTitle();
+  toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
+} else {
+  R.running = true;
+  showTitle();
+}
+requestAnimationFrame(frame);
+// Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
+try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}
+
+// Uygulama olarak kurulduğunda çevrimdışı çalışsın (sanal çerçevede sessizce atlanır).
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  try { if (window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+}
+
+// Deneme kancaları (oyuncu görmez)
+window.THRONE = {
+  ogretici: () => startTutorial(),
+  state: () => S, rt: R, step, act: (n, a) => ACTIONS[n](a), openScene,
+  closeScene: () => { if (R.scene) closeScene(); },
+  choose: i => { const ch = R.scene && R.scene.choices[i]; if (ch && !ch.disabled && !R.scene.busy) return ch.fn(); },
+  choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? _t(" [kapalı]") : "")) : [],
+  narr: () => R.scene ? R.scene.text : "",
+  modalPick: i => { const a = getModalActs()[i]; closeModal(); if (a && a.fn) return a.fn(); },
+  save, load, mod, render, goTo, hideTitle, showTitle, realm: REALM_TEST,
+};

@@ -1,0 +1,8 @@
+{
+  "appId": "com.throne.game",
+  "appName": "THRONE",
+  "webDir": "www",
+  "backgroundColor": "#2a0810",
+  "android": { "backgroundColor": "#2a0810" },
+  "ios": { "backgroundColor": "#2a0810", "contentInset": "never" }
+}
