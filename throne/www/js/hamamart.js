@@ -75,7 +75,7 @@ export function bather(ctx, x, y, s, o = {}) {
   const toLocal = p => { if (!o.bend) return [p[0] * s, p[1] * s]; const X = p[0] * s, Y = p[1] * s - yW, c = Math.cos(-o.bend), n = Math.sin(-o.bend); return [X * c - Y * n, X * n + Y * c + yW]; };
   const La = s * 0.37;
   const limb = (side, tgt, pose, back) => {
-    const sx = side * s * 0.112, sy = sh + s * 0.035;
+    const sx = side * s * 0.1, sy = sh + s * 0.045;
     const [tx, ty] = tgt ? toLocal(tgt) : [side * s * 0.13, sh + s * 0.34];
     const [ex, ey, wx, wy] = armIK(sx, sy, tx, ty, La);
     const w = sleeve(ctx, [sx, sy, ex, ey, wx, wy], s * 0.072, s * 0.046, { robe: back ? sk2 : skin, line, lw: Math.max(1, s * 0.006) });
@@ -86,9 +86,11 @@ export function bather(ctx, x, y, s, o = {}) {
   limb(-1, o.back, o.backPose, true);
   // gövde: omuzlar yuvarlak, bele doğru daralır
   ctx.fillStyle = skin; ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, s * 0.006);
-  ctx.beginPath(); ctx.moveTo(-s * 0.09, yW + s * 0.02);
-  ctx.quadraticCurveTo(-s * 0.1, sh + s * 0.14, -s * 0.13, sh + s * 0.05); ctx.quadraticCurveTo(-s * 0.13, sh, -s * 0.08, sh - s * 0.005);
-  ctx.lineTo(s * 0.08, sh - s * 0.005); ctx.quadraticCurveTo(s * 0.13, sh, s * 0.13, sh + s * 0.05); ctx.quadraticCurveTo(s * 0.1, sh + s * 0.14, s * 0.09, yW + s * 0.02);
+  ctx.beginPath(); ctx.moveTo(-s * 0.105, yW + s * 0.06);
+  ctx.quadraticCurveTo(-s * 0.085, yW - s * 0.06, -s * 0.1, sh + s * 0.16); ctx.quadraticCurveTo(-s * 0.115, sh + s * 0.1, -s * 0.135, sh + s * 0.06);
+  ctx.quadraticCurveTo(-s * 0.14, sh + s * 0.005, -s * 0.09, sh - s * 0.003); ctx.quadraticCurveTo(-s * 0.05, sh - s * 0.012, -s * 0.03, sh - s * 0.04);
+  ctx.lineTo(s * 0.03, sh - s * 0.04); ctx.quadraticCurveTo(s * 0.05, sh - s * 0.012, s * 0.09, sh - s * 0.003); ctx.quadraticCurveTo(s * 0.14, sh + s * 0.005, s * 0.135, sh + s * 0.06);
+  ctx.quadraticCurveTo(s * 0.115, sh + s * 0.1, s * 0.1, sh + s * 0.16); ctx.quadraticCurveTo(s * 0.085, yW - s * 0.06, s * 0.105, yW + s * 0.06);
   ctx.closePath(); ctx.fill(); ctx.stroke();
   // göğüs, karın çizgisi, göbek
   ctx.strokeStyle = dk(skin, 0.8); ctx.lineWidth = Math.max(1, s * 0.005);
@@ -113,17 +115,19 @@ export function bather(ctx, x, y, s, o = {}) {
   // peştemal: belde sarılı, dize iner (oturanda kucakta toplanır)
   const top = yW - s * 0.015, bot = sit ? -s * 0.2 : -s * 0.24;
   pestemal(ctx, () => {
-    ctx.beginPath(); ctx.moveTo(-s * 0.1, top); ctx.lineTo(s * 0.1, top);
-    if (sit) { ctx.quadraticCurveTo(s * 0.15, top + s * 0.03, s * 0.14, -s * 0.24); ctx.quadraticCurveTo(s * 0.07, -s * 0.19, 0, bot + s * 0.06); ctx.quadraticCurveTo(-s * 0.07, -s * 0.19, -s * 0.14, -s * 0.24); ctx.quadraticCurveTo(-s * 0.15, top + s * 0.03, -s * 0.1, top); }
-    else { ctx.quadraticCurveTo(s * 0.12, top + s * 0.1, s * 0.12, bot); ctx.quadraticCurveTo(0, bot + s * 0.02, -s * 0.12, bot); ctx.quadraticCurveTo(-s * 0.12, top + s * 0.1, -s * 0.1, top); }
+    ctx.beginPath(); ctx.moveTo(-s * 0.108, top); ctx.quadraticCurveTo(0, top + s * 0.016, s * 0.108, top);
+    if (sit) { ctx.quadraticCurveTo(s * 0.15, top + s * 0.03, s * 0.14, -s * 0.24); ctx.quadraticCurveTo(s * 0.07, -s * 0.19, 0, bot + s * 0.06); ctx.quadraticCurveTo(-s * 0.07, -s * 0.19, -s * 0.14, -s * 0.24); ctx.quadraticCurveTo(-s * 0.15, top + s * 0.03, -s * 0.108, top); }
+    else { ctx.quadraticCurveTo(s * 0.125, top + s * 0.1, s * 0.12, bot); ctx.quadraticCurveTo(0, bot + s * 0.02, -s * 0.12, bot); ctx.quadraticCurveTo(-s * 0.125, top + s * 0.1, -s * 0.108, top); }
     ctx.closePath();
   }, pc, pc2, -s * 0.15, s * 0.15, top, sit ? -s * 0.15 : bot);
-  ctx.fillStyle = dk(pc, 0.8); ctx.fillRect(-s * 0.1, top - s * 0.004, s * 0.2, s * 0.02);   // bel kıvrımı
+  ctx.strokeStyle = dk(pc, 0.7); ctx.lineWidth = Math.max(1.5, s * 0.012); ctx.beginPath(); ctx.moveTo(-s * 0.1, top + s * 0.006); ctx.quadraticCurveTo(0, top + s * 0.022, s * 0.1, top + s * 0.006); ctx.stroke();   // belde kıvrılan kenar
   ctx.strokeStyle = dk(pc, 0.6); ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(s * 0.03, top + s * 0.016); ctx.quadraticCurveTo(s * 0.05, top + s * 0.1, s * 0.035, sit ? -s * 0.22 : bot - s * 0.01); ctx.stroke();   // katlanan ucun izi
   // ön kol en son (gövdenin önünde)
   ctx.save();
   if (o.bend) { ctx.translate(0, yW); ctx.rotate(o.bend); ctx.translate(0, -yW); }
   const hand = limb(1, o.front, o.frontPose, false);
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(s * 0.108, sh + s * 0.055, s * 0.036, s * 0.055, -0.15, 0, TAU); ctx.fill();   // omuz başı kolu gövdeye bağlar
+  ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, s * 0.006); ctx.beginPath(); ctx.ellipse(s * 0.108, sh + s * 0.055, s * 0.036, s * 0.055, -0.15, -Math.PI * 0.62, Math.PI * 0.12); ctx.stroke();
   if (o.tasIn) tas(ctx, hand[0], hand[1] - s * 0.01, s * 0.05, o.tasTilt || 0);
   if (o.kese) { ctx.fillStyle = "#5a3a2a"; ctx.beginPath(); ctx.ellipse(hand[0], hand[1], s * 0.03, s * 0.022, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
@@ -156,7 +160,10 @@ export function lyingBather(ctx, x, y, L, t, o = {}) {
   ctx.beginPath(); ctx.ellipse(L * 0.09, -L * 0.03 * Y, L * 0.1, L * 0.03, 0, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(L * 0.17, -L * 0.05 * Y, L * 0.06, L * 0.03, -0.35, 0, TAU); ctx.fill(); ctx.stroke();
   // baş yana dönük, yanağı kolda; gözler kapalı, sakal çeneden aşağı
-  const hx2 = L * 0.08, hy2 = -L * 0.09 * Y, r = L * 0.058;
+  const hx2 = L * 0.095, hy2 = -L * 0.09 * Y, r = L * 0.058;
+  ctx.fillStyle = skin; ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(hx2 + r * 0.2, hy2 - r * 0.75);   // boyun ve omuz: baş sırta bağlanır
+  ctx.quadraticCurveTo(L * 0.15, -L * 0.15 * Y, L * 0.21, -L * 0.1 * Y); ctx.lineTo(L * 0.22, -L * 0.012); ctx.lineTo(hx2 + r * 0.4, -L * 0.03); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx2 + r * 0.2, hy2 - r * 0.75); ctx.quadraticCurveTo(L * 0.15, -L * 0.15 * Y, L * 0.21, -L * 0.1 * Y); ctx.stroke();
   E(ctx, skin, hx2, hy2, r, r * 1.05);
   ctx.strokeStyle = line; ctx.beginPath(); ctx.ellipse(hx2, hy2, r, r * 1.05, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = "rgba(70,50,35,.28)"; ctx.beginPath(); ctx.ellipse(hx2 + r * 0.1, hy2 - r * 0.25, r * 0.9, r * 0.75, 0, Math.PI * 0.95, Math.PI * 1.95); ctx.fill();
