@@ -3,7 +3,7 @@ import { _t, LOC, isEN, ord } from "./i18n.js";
 import { S, hooks, dayIndex, mod, journal } from "./state.js";
 import { WEEKDAYS, C } from "./config.js";
 import { ITEM, has, count, earn } from "./shop.js";
-import { posmod } from "./util.js";
+import { posmod, meets, needWord } from "./util.js";
 
 // ---------- atlar: hız, nefes (dayanıklılık), uysallık
 export const HORSES = {
@@ -67,15 +67,15 @@ export function addItibar(n, why) {
   S.w.itibar = Math.max(0, Math.min(100, itibar() + n));
   if (why) hooks.toast(why + _t(" İtibar ") + (n > 0 ? "+" : "") + n);
 }
-export const itibarWord = (v = itibar()) => v >= 70 ? _t("Herkesçe bilinir") : v >= 50 ? _t("Sözü dinlenir") : v >= 30 ? _t("Saygı görür") : v >= 15 ? _t("Adı duyuluyor") : _t("Tanınmıyor");
+export const itibarWord = (v = itibar()) => v >= 70 ? _t("Herkesçe bilinir") : v >= 50 ? _t("Sözü dinlenir") : v >= 30 ? _t("Saygı görür") : v >= 15 ? _t("Adı duyuluyor") : _t("Yalnız sarayda bilinir");
 
 // ---------- satın alma şartları
 export function needBlock(it) {
   if (!it.need) return "";
   const n = it.need, tr = S.p.traits;
-  if (n.kuvvet && (tr.kuvvet || 0) < n.kuvvet) return _t("Bunu kaldıracak kolun yok: kuvvet ") + n.kuvvet + _t(" gerekir (şu an ") + Math.floor(tr.kuvvet || 0) + _t("). Kılıç ve ok talimiyle gelişir.");
-  if (n.sosyal && (tr.sosyal || 0) < n.sosyal) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\" Sosyal beceri ") + n.sosyal + _t(" gerekir (şu an ") + Math.floor(tr.sosyal || 0) + ").";
-  if (n.binicilik && (tr.binicilik || 0) < n.binicilik) return _t("Seyis Hasan bu atı sana vermez: binicilik ") + n.binicilik + _t(" gerekir (şu an ") + Math.floor(tr.binicilik || 0) + ").";
+  if (n.kuvvet && !meets(tr.kuvvet || 0, n.kuvvet)) return _t("Bunu kaldıracak kolun yok.") + " " + needWord(_t("Kuvvet"), n.kuvvet, tr.kuvvet || 0) + _t(" Kılıç ve ok talimiyle gelişir.");
+  if (n.sosyal && !meets(tr.sosyal || 0, n.sosyal)) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\"") + " " + needWord(_t("Sosyal beceri"), n.sosyal, tr.sosyal || 0);
+  if (n.binicilik && !meets(tr.binicilik || 0, n.binicilik)) return _t("Seyis Hasan bu atı sana vermez.") + " " + needWord(_t("Binicilik"), n.binicilik, tr.binicilik || 0);
   if (n.itibar && itibar() < n.itibar) return (it.kind === "horse" ? _t("Hacı Ömer bu atı") : it.kind === "outfit" ? _t("Terzi bunu") : _t("Hacı Ömer bunu")) + _t(" ancak adı duyulmuş birine verir: itibar ") + n.itibar + _t(" gerekir (şu an ") + Math.floor(itibar()) + _t("). İtibar; koşu, olaylar ve adil kararlarla gelir.");
   return "";
 }
@@ -112,9 +112,9 @@ export const RACES = [
              RV(_t("Kadı'nın oğlu Mehmed"), _t("Arap kısrağı"), "#efe8dc", "#a8a090", "#2a2a5a", 67, 52, .66, "erken", "Mehmed")],
   },
   {
-    id: "bayram", tier: 3, name: _t("Sancakbeyi'nin büyük koşusu"), place: _t("Kütahya ovası"), days: [4], entry: 60, len: 2300, jumps: 4, after: "sancak",
+    id: "bayram", tier: 3, name: _t("Sancakbeyi'nin büyük koşusu"), place: _t("Kütahya ovası"), days: [4], entry: 0, len: 2300, jumps: 4, after: "sancak",
     prize: [520, 160, 50], itibar: [16, 7, 2],
-    info: _t("Cuma günleri sancakbeyinin ödüllü büyük koşusu. Ovanın en iyi atları gelir; ancak soylu bir at ve usta bir binici kazanır."),
+    info: _t("Cuma günleri babanın, sancakbeyinin ödüllü büyük koşusu. Şehzadeden pay alınmaz. Ovanın en iyi atları gelir; ancak soylu bir at ve usta bir binici kazanır."),
     rivals: [RV(_t("Çuhadar Hüsrev"), _t("Yıldız"), "#6a3a22", "#1a0a04", "#7a1f2b", 76, 70, .84, "dengeli", "Hüsrev"),
              RV(_t("Yörük Ali"), _t("Kır Şimşek"), "#d8d2c6", "#7a7468", "#3a5a3a", 74, 84, .78, "son", "Ali"),
              RV(_t("Dulkadirli Murtaza Bey"), _t("Al Yele"), "#8a3a1a", "#2a0a04", "#4a2a6a", 81, 62, .8, "erken", "Murtaza")],

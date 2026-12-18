@@ -30,6 +30,8 @@ import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
 import "./boards.js";
 import "./gece.js";
+import "./sehir.js";
+import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
@@ -242,7 +244,9 @@ document.addEventListener("click", e => {
 });
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
-hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi");
+// Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi"
+  || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
 const speedClick = () => {
   if (!isPremium()) { ACTIONS.premium(); return; }
@@ -347,7 +351,7 @@ function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
-  if (S) $("t-when").textContent = (curSlot()) + _t(". kayıt · ") + (dayIndex() + 1) + _t(". gün · ") + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
+  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
   $("t-new").classList.toggle("main", !S);
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
@@ -362,8 +366,10 @@ function hideTitle() {
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
-  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; const fresh = dayIndex() === 0 && mod() < 600;   // ilk sabah: bölüm girişi, annenin notu ve divan varken bekle
-    if (!fresh && $("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (fresh || tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  // Günlük ihsan kendiliğinden yalnız odandayken ve boştayken açılır; ilk gün (rehber ve tur varken) hiç açılmaz.
+  // Açılmazsa Bugün sekmesindeki ihsan satırı bekler: ders ya da sahne ortasında pencere çıkmaz.
+  if (ihsanDue() && dayIndex() > 0) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return;
+    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && S.p.loc === "oda" && !R.travelling) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
   // yeni oyunda ekran rehberi: giriş pencereleri kapanınca bir kez açılır
   if (S && !S.w.ogretici && dayIndex() === 0) { let n = 0; const go = () => { if (!S || !$("title").hidden || S.w.ogretici) return;
     if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 1200); }
@@ -489,6 +495,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 window.THRONE = {
   ogretici: () => startTutorial(),
   state: () => S, rt: R, step, act: (n, a) => ACTIONS[n](a), openScene,
+  closeScene: () => { if (R.scene) closeScene(); },
   choose: i => { const ch = R.scene && R.scene.choices[i]; if (ch && !ch.disabled && !R.scene.busy) return ch.fn(); },
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? _t(" [kapalı]") : "")) : [],
   narr: () => R.scene ? R.scene.text : "",

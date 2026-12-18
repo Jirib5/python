@@ -16,8 +16,8 @@ EXTRA_LOOKS.cavus = { full: true, age: 40, skin: "#d2a07a", robe: "#7a1f2b", tri
 WHO_NAME.elcidogu = _t("Elçi");
 WHO_NAME.cavus = _t("Çavuşbaşı");
 
-// ---------- hicri bayramlar: 2024 Ramazan Bayramı 10 Nisan; hicri yıl 354,367 gün
-const HY = 354.36707 * 864e5, T0 = Date.UTC(2024, 3, 10);
+// ---------- hicri bayramlar: 1 Şevval 982 = 12 Ocak 1575 (Kurban 10 Zilhicce 982 = 22 Mart 1575); hicri yıl 354,367 gün
+const HY = 354.36707 * 864e5, T0 = Date.UTC(1575, 0, 12);
 export function bayramlar(y) {
   const out = [], a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1);
   for (let k = Math.floor((a - T0) / HY) - 1; ; k++) {
@@ -65,14 +65,31 @@ function ceremony(g, c, extra) {
     { t: _t("Elçiyi haftalarca beklet"), fx: g => { fx.pres(g, 1); fx.rel(g, c, -6); elog(g, _t`${CN(c)} elçisi bekletildi`); return { text: _t("Elçi Galata'daki konağında üç hafta bekletildi. Sonunda huzura alındığında kibri kırılmıştı."), next: extra(g, false) }; } },
   ];
 }
+// Her elçinin hediyesi ve derdi kendi memleketinden: şablon gibi aynı sandıklar gelmesin
+const AHD_GIFT = {
+  ven: _t("Elçi kapıda bekliyor, padişahım. Balyosun hediyeleri avluda: Murano camından avizeler, altın sırmalı kadife ve bir sandık şeker."),
+  fra: _t("Elçi kapıda bekliyor, padişahım. Fransa kralının hediyeleri avluda: Lyon ipeği, Gobelen halısı ve iki cins tazı."),
+  ing: _t("Elçi kapıda bekliyor, padişahım. İngiliz tüccarlarının hediyeleri avluda: ince yünlü çuha topları, top dökümü için kalay ve kurşun."),
+  leh: _t("Elçi kapıda bekliyor, padişahım. Leh kralının hediyeleri avluda: samur kürkler, kehribar ve bir çift beyaz doğan."),
+  isv: _t("Elçi kapıda bekliyor, padişahım. İsveç kralının hediyeleri avluda: bakır kazanlar, demir külçeleri ve ak kürkler."),
+  dan: _t("Elçi kapıda bekliyor, padişahım. Danimarka kralının hediyeleri avluda: Norveç'ten ak şahinler, mors dişi ve tuzlu balık fıçıları."),
+};
+const AHD_ASK = {
+  ven: _t("Balyos eskiden kalma imtiyazların yenilenmesini, Kıbrıs ve Girit yolunda korsanlara karşı güvence istiyor."),
+  fra: _t("Elçi, başka Frenk tüccarlarının da Fransız bayrağı altında gelebilmesini istiyor."),
+  ing: _t("Elçi, İngiliz gemilerinin Venedik ve Fransa bayrağına muhtaç olmadan kendi bayraklarıyla gelmesini istiyor."),
+  leh: _t("Elçi, Leh tüccarlarının Kefe ve Akkerman yolundan geçerken Kırım beylerine bac ödememesini istiyor."),
+  isv: _t("Elçi, İsveç tüccarlarının Leh topraklarını aşarak Karadeniz'e inebilmesini istiyor."),
+  dan: _t("Elçi, Danimarka'nın Sund boğazında aldığı geçiş akçesine karşılık Akdeniz'de serbest ticaret istiyor."),
+};
 const ENVOY = {
   // Venedik, Fransa, İngiltere, Lehistan: ticaret ayrıcalığı ister
   ahidname: { can: (g, c) => ["ven", "fra", "ing", "leh", "isv", "dan"].includes(c) && !atWar(g, "osm", c) && !tradeWith(g, "osm", c),
     scene: (g, c) => ({ bg: "divan", t: _t`${CN(c)} elçisi: ahidname`, who: [whoFor(c), "cavus"],
       x: _t`${COUNTRIES[c].name} elçisi huzura çıkmak istiyor. Tüccarları için ahidname, yani Osmanlı limanlarında ticaret izni ve imtiyaz isteyecek. Önce nasıl kabul edileceğine karar ver.`,
-      adv: [["cavus", _t("Elçi kapıda bekliyor, padişahım. Hediyeleri saray avlusunda: kumaş, saat ve av köpekleri.")]],
+      adv: [["cavus", AHD_GIFT[c] || _t("Elçi kapıda bekliyor, padişahım. Hediyeleri saray avlusunda: kumaş, saat ve av köpekleri.")]],
       ch: ceremony(g, c, (g, big) => ({ bg: "divan", t: _t`Ahidname: ${CN(c)}`, who: [whoFor(c)],
-        x: _t`Elçi isteğini sundu: ${CN(c)} tüccarları Osmanlı limanlarında serbestçe alışveriş edebilsin, konsolosları kendi tebaasını yargılasın.`,
+        x: _t`Elçi isteğini sundu: ${CN(c)} tüccarları Osmanlı limanlarında serbestçe alışveriş edebilsin, konsolosları kendi tebaasını yargılasın.` + (AHD_ASK[c] ? "\n\n" + AHD_ASK[c] : ""),
         adv: [[whoFor(c), big ? _t("Bu cömert kabulden sonra efendim size ebedî dostluk yemin eder.") : _t("Efendim bu imtiyazı padişahın dostluğunun nişanı sayacaktır.")]],
         ch: [
           { t: _t("Ahidnameyi ver"), main: true, fx: g => { const amt = Math.max(0.4, Math.round((incomeBase(g, "osm") + incomeBase(g, c)) * 0.018 * 10) / 10); (g.trade = g.trade || []).push({ a: "osm", b: c, amt, until: monthIdx(g) + 120 }); fx.rel(g, c, 12); const A = g.court.adl; if (A) A.mod.esnaf = clamp(A.mod.esnaf - 3, -30, 30); logEv(g, _t`Ahidname: ${CN(c)}`, _t`${COUNTRIES[c].name} tüccarlarına ahidname verildi.`, "olay", ["osm", c]); return _t`Ahidname tuğrayla mühürlendi. ${CN(c)} gemileri limanlara akacak; ama yerli tüccar homurdanıyor.`; } },

@@ -23,6 +23,7 @@ export function throneRels() {
   o.casus = cnt("casus_cift") ? 1 : 0;
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
+  o.kardes = cnt("kardes_sozu") ? 1 : 0;   // 1. gün sofrada "Ağabeyimin yanında" dedin
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
   o.kitap = doneBooks();
   const mz = ((S.w.vault || {}).mz) || {};
@@ -61,6 +62,7 @@ export function showThrone() {
     [_t("Annenle yakınlık"), R.anne, _t("Onunla konuş, sevdiği hediyeleri ver.")],
     [_t("İkna"), t("ikna"), _t("Pazarlık, aracılık, mektuplar, sohbetler ve fısıldaşmalar.")],
     [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Ona yalvarırsan işe yarar.")],
+    [_t("Ağabeyine verdiğin söz"), R.kardes ? _t("var ✓") : _t("yok"), _t("Sofrada geleceğini sorduklarında \"Ağabeyimin yanında\" de: Murad bunu duyar.")],
     [_t("Ferhad Ağa'nın yemini"), R.yemin ? _t("var ✓") : _t("yok"), _t("Ferhad Ağa'nın hikâyesini sonuna götür: Kütahya sipahisi arkanda olur.")],
     [_t("Deli Hüsrev"), R.husrev ? _t("yanında ✓") : _t("yok"), _t("Ferhad Ağa'nın ricasını babana arz et: Zigetvar'dan kurtulan gazi kılıcını sana adar.")],
     [_t("Manisa'daki kulak"), R.casus ? _t("senin adamın ✓") : _t("yok"), _t("Saraydaki casusu bul ve kendi adamın yap: Murad'ın haberini önce sen alırsın.")],
@@ -77,6 +79,7 @@ export function showThrone() {
     + optRow(_t("🗡 Suikast"), O.suikast, _t("gözlem, siyaset, Manisa'daki kulak, itibar"))
     + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, kulak, mutfaktaki dostların"))
     + optRow(_t("🙏 Abine yalvar"), O.yalvar, _t("sosyal, ikna, Murad ve annenle yakınlık"))
+    + optRow(_t("🤝 Sadık kal (bağışlanırsan)"), O.sadakat, _t("Murad'la yakınlık, sabır, ağabeyine verdiğin söz"))
     + optRow(_t("🗣 Ulemayı çevir"), O.ulema, _t("ikna, siyaset, adil şehzade şöhreti, itibar"))
     + optRow(_t("🗣 Yeniçeriyi kışkırt"), O.yeniceri, _t("sosyal, ikna, itibar"))
     + optRow(_t("⚔ Kılıçla karşıla, Anadolu'yu kaldır"), O.savas, _t("kuvvet, cesaret, Ferhad Ağa'nın yemini, Yörük dostluğu"))

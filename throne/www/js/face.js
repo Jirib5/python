@@ -1,0 +1,82 @@
+// Yüz: göz (kırpar), kaş, burun, yanak, sakal ve bıyık, konuşurken açılıp kapanan ağız.
+// Hem ayaktaki (life.js person) hem oturan (flat.js seated) insanlar bunu kullanır.
+const TAU = Math.PI * 2;
+const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const shade = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",") + ")" : h;
+const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, TAU); ctx.fill(); };
+
+// Konuşma balonlarının sırası (life.js chat ile aynı saat): şu an kim konuşuyor? 0 = ilk kişi, 1 = ikinci, -1 = kimse
+export const TALK_STEP = 3.6;
+export function speaker(t, seed = 0) {
+  const n = Math.floor((t + seed) / TALK_STEP), k = ((t + seed) % TALK_STEP) / TALK_STEP;
+  return k > 0.06 && k < 0.84 ? n % 2 : -1;
+}
+// hece hece açılıp kapanan ağız (0 kapalı … 1 açık); arada kısa duraklar
+export function mouthOpen(t, sd = 0) {
+  const syl = Math.max(0, Math.sin(t * 12.5 + sd)), word = 0.45 + 0.55 * Math.max(0, Math.min(1, Math.sin(t * 4.1 + sd * 1.7) + 0.3));
+  return Math.sin(t * 1.9 + sd) < -0.75 ? syl * word * 0.15 : syl * word;
+}
+
+// o: { fx, hc, s, ex (yüzün baktığı yana kayma), ry (yüz yarı yüksekliği), skin, beard, beardLen, brow, t, sd, talking, female, detail }
+export function drawFace(ctx, o) {
+  const { fx, hc, s, ex = 0, skin = "#d9a882", t = 0, sd = 0 } = o, hr = o.hr ?? s * 0.072, ry = o.ry ?? hr * 1.13;
+  const m = o.talking ? mouthOpen(t, sd) : 0, mx = fx + ex * 0.9, my = hc + s * 0.045;
+  if (o.detail === false) { E(ctx, "#2a1a12", fx + s * 0.03, hc - s * 0.005, Math.max(0.8, s * 0.008), Math.max(0.8, s * 0.008)); if (o.beard) beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, 0, o.beardLen); return; }
+  // gözler: arada bir kırpar; kaşlar konuşurken vurguda kalkar
+  const blink = ((t * 0.9 + sd * 2.3) % 3.7 + 3.7) % 3.7 < 0.1;
+  const lift = o.talking && Math.sin(t * 1.3 + sd) > 0.55 ? s * 0.005 : 0;
+  for (const k of [-1, 1]) {
+    const exx = fx + ex + k * s * 0.026, ey = hc - s * 0.006;
+    if (blink) { ctx.strokeStyle = "#2a1a12"; ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(exx - s * 0.008, ey); ctx.lineTo(exx + s * 0.008, ey); ctx.stroke(); }
+    else { E(ctx, "#2a1a12", exx, ey, s * 0.0075, s * 0.0095); E(ctx, "rgba(255,255,255,.55)", exx + s * 0.002, ey - s * 0.003, s * 0.0022, s * 0.0022); }
+    ctx.strokeStyle = o.brow || (o.beard && !o.female ? shade(o.beard, 0.9) : "#4a2e1e"); ctx.lineWidth = Math.max(1, s * 0.0075);
+    ctx.beginPath(); ctx.moveTo(fx + ex + k * s * 0.013, hc - s * 0.026 - lift); ctx.quadraticCurveTo(fx + ex + k * s * 0.027, hc - s * 0.031 - lift, fx + ex + k * s * 0.041, hc - s * 0.022 - lift * 0.6); ctx.stroke();
+  }
+  // burun ve yanaklar
+  ctx.strokeStyle = shade(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hc); ctx.quadraticCurveTo(fx + ex * 1.6 + s * 0.011, hc + s * 0.018, fx + ex * 1.6 + s * 0.002, hc + s * 0.023); ctx.stroke();
+  E(ctx, "rgba(200,110,90,.2)", fx + ex - s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008); E(ctx, "rgba(200,110,90,.2)", fx + ex + s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008);
+  if (o.beard) {
+    beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, m * s * 0.007, o.beardLen);
+    mouth(ctx, mx, my, s, m, "#5a2018", false);
+    // bıyık: burnun altından iki yana kıvrılır, ağzın üst kenarını örter
+    ctx.fillStyle = o.beard; ctx.beginPath();
+    ctx.moveTo(mx, hc + s * 0.03);
+    ctx.quadraticCurveTo(mx - s * 0.02, hc + s * 0.026, mx - s * 0.032, hc + s * 0.048);
+    ctx.quadraticCurveTo(mx - s * 0.016, hc + s * 0.041, mx, hc + s * 0.042);
+    ctx.quadraticCurveTo(mx + s * 0.016, hc + s * 0.041, mx + s * 0.032, hc + s * 0.048);
+    ctx.quadraticCurveTo(mx + s * 0.02, hc + s * 0.026, mx, hc + s * 0.03); ctx.fill();
+  } else mouth(ctx, mx, my, s, m, o.female ? "#a8484e" : "#8a3a30", true);
+}
+function mouth(ctx, mx, my, s, m, col, lips) {
+  if (m > 0.08) {
+    E(ctx, "#3a1410", mx, my + s * 0.002 * m, s * (0.013 + 0.002 * m), s * (0.003 + 0.011 * m));
+    if (m > 0.4) E(ctx, "#f2ece0", mx, my - s * 0.0015, s * 0.008, s * 0.0018);   // üst dişler
+    if (lips) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * 0.004); ctx.beginPath(); ctx.ellipse(mx, my + s * 0.002 * m, s * (0.014 + 0.002 * m), s * (0.004 + 0.011 * m), 0, 0, TAU); ctx.stroke(); }
+  } else {
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * (lips ? 0.0065 : 0.005)); ctx.beginPath();
+    ctx.moveTo(mx - s * 0.014, my - s * 0.001); ctx.quadraticCurveTo(mx, my + s * 0.004, mx + s * 0.014, my - s * 0.001); ctx.stroke();
+  }
+}
+// sakal: şakaklardan inen favoriler, çene boyunca dolgun, ucu hafif yuvarlak; yanaklar açıkta kalır.
+// jaw: ağız açıldıkça çene (ve sakalın ucu) aşağı iner
+function beardShape(ctx, col, fx, hc, s, hr, ry, mx, jaw = 0, len = 1) {
+  const L = s * 0.05 * len, top = hc - s * 0.014, cheek = hc + s * 0.024, chin = hc + ry + L + jaw;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(fx - hr * 0.99, top);
+  ctx.quadraticCurveTo(fx - hr * 1.04, hc + ry * 0.75, fx - hr * 0.55, hc + ry * 0.95 + L * 0.6 + jaw);
+  ctx.quadraticCurveTo(mx - hr * 0.2, chin, mx, chin);
+  ctx.quadraticCurveTo(mx + hr * 0.2, chin, fx + hr * 0.55, hc + ry * 0.95 + L * 0.6 + jaw);
+  ctx.quadraticCurveTo(fx + hr * 1.04, hc + ry * 0.75, fx + hr * 0.99, top);
+  ctx.lineTo(fx + hr * 0.84, top + s * 0.004);
+  ctx.quadraticCurveTo(fx + hr * 0.82, cheek, fx + hr * 0.55, cheek + s * 0.01);   // sağ yanak sınırı
+  ctx.quadraticCurveTo(mx + s * 0.03, hc + s * 0.045, mx + s * 0.02, hc + s * 0.052 + jaw);
+  ctx.quadraticCurveTo(mx, hc + s * 0.06 + jaw, mx - s * 0.02, hc + s * 0.052 + jaw);   // dudak altı
+  ctx.quadraticCurveTo(mx - s * 0.03, hc + s * 0.045, fx - hr * 0.55, cheek + s * 0.01);
+  ctx.quadraticCurveTo(fx - hr * 0.82, cheek, fx - hr * 0.84, top + s * 0.004);   // sol yanak sınırı
+  ctx.closePath(); ctx.fill();
+  // tel tel doku: birkaç koyu, kısa çizgi
+  if (s >= 60) {
+    ctx.strokeStyle = shade(col, 0.86); ctx.lineWidth = Math.max(1, s * 0.0035);
+    for (const i of [-1.5, 0, 1.5]) { const x0 = mx + i * hr * 0.28; ctx.beginPath(); ctx.moveTo(x0, hc + ry * 0.85 + jaw); ctx.quadraticCurveTo(x0 + i * s * 0.002, hc + ry + L * 0.4 + jaw, x0 - i * s * 0.004, chin - L * 0.25 - Math.abs(i) * s * 0.01); ctx.stroke(); }
+  }
+}

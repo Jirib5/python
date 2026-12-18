@@ -13,7 +13,7 @@ const roll = p => Math.random() < p;
 
 const SONS = ["Mehmed", "Ahmed", "Mustafa", "Selim", "Osman", "Bayezid", "Cihangir", "Abdullah", "Yahya", "Mahmud"];
 const DAUGHTERS = ["Ayşe", "Fatma", "Hümaşah", "Mihrimah", "Hatice", "Gevherhan", "Şah", "Fahriye"];
-const HASEKI = { safiye: _t("Safiye"), kirim: _t("Hanzade Hanım"), sokollu: _t("Ayşe Hanım"), safevi: _t("Pervin Begüm") };
+const HASEKI = { safiye: _t("Raziye"), kirim: _t("Hanzade Hanım"), sokollu: _t("Ayşe Hanım"), safevi: _t("Pervin Begüm") };
 EXTRA_LOOKS.haseki = { full: true, age: 26, woman: true, skin: "#f0d2b8", hair: "#6a2a1a", robe: "#2a5a6a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#9a2f45", veil: true, pearls: true };
 EXTRA_LOOKS.kizlaragasi = { full: true, age: 50, skin: "#6a4a3a", robe: "#4a2a5a", trim: "#e3c06a", inner: "#efe4cc", hat: "kulah", cap: "#f4ede0" };
 EXTRA_LOOKS.lala = { full: true, age: 58, skin: "#d6a684", robe: "#3a4a2a", trim: "#c9a24a", inner: "#e8e0cc", hat: "kallavi", beard: "#d8d4cc", beardLen: 0.9 };

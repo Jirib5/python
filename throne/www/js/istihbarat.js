@@ -125,6 +125,12 @@ export function istMonth(g, R) {
   const nets = Object.values(I.net).reduce((s, v) => s + v, 0) + I.haf;
   if (nets) fx.gold(g, -0.12 * nets);
   if (I.dev > 0) { fx.gold(g, -0.5); I.dev--; }
+  // yapımı süren kervansaraylar ve limanlar
+  const insa = I.insa || (I.insa = {});
+  for (const id in insa) if (--insa[id] <= 0) {
+    delete insa[id]; I.kerv[id] = (I.kerv[id] || 0) + 1;
+    const Y = YOLLAR.find(y => y.id === id); if (Y) ilog(g, Y.sea ? _t`${Y.t}: liman ve fener onarıldı` : _t`${Y.t}: yeni kervansaray`);
+  }
   // korsan tehdidi
   let dk = 3;
   for (const c of ["isp", "ven"]) if (alive(g, c) && atWar(g, "osm", c)) dk += 3;
@@ -176,14 +182,17 @@ export function istAct(g, kind) {
   }
   if (op === "kerv") {
     const Y = YOLLAR.find(y => y.id === arg), l = I.kerv[arg] || 0;
+    const insa = I.insa || (I.insa = {});
     if (!Y || l >= 3) return { err: _t("Bu yolda yeni bir şey yapılamaz.") };
+    if (insa[arg]) return { err: _t("Bu yoldaki yapı daha bitmedi.") };
     if (!spend(5 * (l + 1))) return { err: _t("Hazine yetmiyor.") };
-    I.kerv[arg] = l + 1; modA(g, "esnaf", 2); ilog(g, Y.sea ? _t`${Y.t}: liman ve fener onarıldı` : _t`${Y.t}: yeni kervansaray`);
-    return { text: Y.sea ? _t("Limanlara yeni rıhtımlar ve fenerler yapıldı.") : _t("Yol üstüne bir kervansaray, çeşme ve derbent karakolu yapıldı.") };
+    insa[arg] = Y.sea ? 4 : 6; modA(g, "esnaf", 2);
+    return { text: Y.sea ? _t("Limanlarda rıhtım ve fener işine başlandı; dört ayda biter.") : _t("Yol üstünde kervansaray, çeşme ve derbent karakolu için temel atıldı; altı ayda biter.") };
   }
   if (op === "dev") {
     if (I.dev > 0) return { err: _t("Devriye zaten denizde.") };
     if (fleetTotal(g, "osm") < 10) return { err: _t("Devriyeye çıkacak kadar gemi yok.") };
+    if (g.m >= 10 || g.m <= 2) return { err: _t("Kasım'dan Nisan'a donanma tersanede kışlar; devriye baharda çıkar.") };
     I.dev = 6; return { text: _t("Kadırgalar altı ay boyunca Ege ve Doğu Akdeniz'de devriye gezecek.") };
   }
   return {};
@@ -192,7 +201,7 @@ export function istAct(g, kind) {
 // ---------- pencere
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
 const b = (t, data, dis) => `<button type="button" class="b s" data-ist="${data}"${dis ? " disabled" : ""}>${t}</button>`;
-const sm = v => ` <small>${v}</small>`;
+const sm = v => ` <small>${v} ${esc(_t("bin altın"))}</small>`;
 const LV = [_t("yok"), _t("bir adam"), _t("küçük ağ"), _t("güçlü ağ")];
 export function istHtml(g) {
   const I = ensureIst(g), now = monthIdx(g);
@@ -202,14 +211,14 @@ export function istHtml(g) {
   for (const Y of YOLLAR) {
     const d = yolDurum(g, Y), l = I.kerv[Y.id] || 0;
     h += `<div class="hk-adl ist-yol"><div><b>${esc(Y.t)}</b> ${d.open ? bar(d.s, d.s < 35 ? "#c0392b" : d.s < 65 ? "#c9a24a" : "#5a9a5a") + `<span>${esc(_t`güvenlik %${d.s}`)}</span>` : `<span class="mv-warn">${esc(_t("kapalı"))}</span>`}</div>
-      <p class="rw-tip">${esc(Y.x)}${d.open ? " " + esc(_t`Ayda ${Math.round(yolGelir(g, Y) * goldScale(g))} bin altın.`) : " " + esc(d.why)}${l ? " " + esc(Y.sea ? _t`Onarılan limanlar: ${l}/3.` : _t`Kervansaraylar: ${l}/3.`) : ""}</p>
-      ${d.open && l < 3 ? `<div class="hm-mas">${b(esc(Y.sea ? _t("Liman ve fener yaptır") : _t("Kervansaray yaptır")) + sm(scaledCost(g, 5 * (l + 1))), "kerv:" + Y.id)}</div>` : ""}</div>`;
+      <p class="rw-tip">${esc(Y.x)}${d.open ? " " + esc(_t`Ayda ${Math.round(yolGelir(g, Y) * goldScale(g))} bin altın.`) : " " + esc(d.why)}${l ? " " + esc(Y.sea ? _t`Onarılan limanlar: ${l}/3.` : _t`Kervansaraylar: ${l}/3.`) : ""}${(I.insa || {})[Y.id] ? " " + esc(_t`Yapım sürüyor: ${I.insa[Y.id]} ay kaldı.`) : ""}${d.open && l > 0 && l < 3 ? " " + esc(_t("Her yeni yapı yolun daha ıssız bir yerine kurulur; bedeli bir öncekinden yüksektir.")) : ""}</p>
+      ${d.open && l < 3 && !(I.insa || {})[Y.id] ? `<div class="hm-mas">${b(esc(Y.sea ? _t("Liman ve fener yaptır") : _t("Kervansaray yaptır")) + sm(scaledCost(g, 5 * (l + 1))), "kerv:" + Y.id)}</div>` : ""}</div>`;
   }
   // korsanlar
   h += `<h3 class="hk-h">${esc(_t("Akdeniz'de korsanlar"))}</h3><div class="hk-adl"><div><b>${esc(_t("Korsan tehdidi"))}</b> ${bar(I.kor, I.kor > 60 ? "#c0392b" : "#c9a24a")} <span>${esc(_t`%${Math.round(I.kor)}`)}</span></div>
     <p class="rw-tip">${esc(_t("Malta şövalyeleri ve Uskoklar tüccar gemilerini basıyor; tehdit büyüdükçe deniz yolu güvensizleşir. İspanya ve Venedik'le savaşta tehdit hızla artar; kışın deniz kapanınca azalır."))}</p>
     <p>${esc(I.dev > 0 ? _t`Devriye denizde: ${I.dev} ay kaldı.` : _t("Denizde devriye yok."))}${I.reis > 0 ? " " + esc(_t`Cezayir reislerinin levent izni: ${I.reis} ay.`) : ""}</p>
-    <div class="hm-mas">${b(esc(_t("Kadırgaları devriyeye çıkar (altı ay)")), "dev", I.dev > 0)}</div>
+    <div class="hm-mas">${b(esc(_t("Kadırgaları devriyeye çıkar (altı ay)")), "dev", I.dev > 0 || g.m >= 10 || g.m <= 2)}</div>
     <p class="rw-tip">${esc(_t("Devriye her ay biraz altına mal olur; otuz gemiden büyük donanma tehdidi hızla düşürür."))}</p></div>`;
   // istihbarat
   h += `<h3 class="hk-h">${esc(_t("İstihbarat"))}</h3><p class="rw-tip">${esc(_t("Tüccarlar, tercümanlar ve Raguzalı aracılar yabancı saraylardan haber getirir. Ağ büyüdükçe raporlar sıklaşır; ikinci seviyeden sonra fesat çıkarılabilir. Her ağın aylık bir masrafı var ve casuslar yakalanabilir."))}</p><div class="ist-ag">`;

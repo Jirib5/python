@@ -2,7 +2,8 @@
 // Her sahne 1200×800'lük sanal bir sahnede çizilir, ekranı kaplayacak biçimde ölçeklenir.
 // Arka planda hayat hep akar: insanlar yürür, konuşur, çalışır; su halkalanır, kuşlar uçar.
 import { addScenes } from "./flat2.js";
-import { daylight, lampGlow } from "./art.js";
+import { daylight, lampGlow, sunWarp } from "./art.js";
+import { drawFace, speaker } from "./face.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
@@ -44,20 +45,27 @@ export function frame(w, h, o = {}) {
 }
 
 // ---------- gök
-function dusk(m) { return m >= 1020 && m < 1230 ? Math.sin(Math.PI * (m - 1020) / 210) : m >= 300 && m < 480 ? Math.sin(Math.PI * (m - 300) / 180) : 0; }
+function dusk(m) { m = sunWarp(m); return m >= 1020 && m < 1230 ? Math.sin(Math.PI * (m - 1020) / 210) : m >= 300 && m < 480 ? Math.sin(Math.PI * (m - 300) / 180) : 0; }
 export function skyColors(m) {
   const d = daylight(m), u = dusk(m);
   return [mixc(mixc("#141c3c", "#79b2d4", d), "#8a6a9a", u * 0.45), mixc(mixc("#2a3462", "#d4e8ee", d), "#f2a874", u * 0.85)];
 }
 // over: kapalı hava (0 açık … 1 yağmur/kar): gök griye çalar, güneş görünmez, bulutlar koyulaşır
 const SUN = { x: 0, y: 0, r: 0 };
-export function sky(ctx, m, x, y, w, h, t = 0, over = 0) {
+// mevsim ve günün havası (mevsimart.js her karede doldurur): ağaç yaprağı, çiçek, damda kar, kapalı gök
+// fall 0..1 sararma, bloom 0..1 çiçek, bare: yapraksız kış ağacı, snowy: yerde ve damda kar, over: gök kapalılığı
+export const SEAS = { fall: 0, bloom: 0, bare: false, snowy: false, over: 0, wx: "acik", lock: false };
+const SNOW = "#eef2f4";
+const snowC = col => SEAS.snowy ? mixc(col, SNOW, 0.82) : col;                                         // kum, toprak: karla örtülür
+const grassC = col => SEAS.snowy ? mixc(col, SNOW, 0.85) : SEAS.fall ? mixc(col, "#a8a052", SEAS.fall * 0.55) : col;   // çimen: güzün sararır
+const leafC = col => SEAS.bare ? mixc(col, SEAS.snowy ? SNOW : "#7a6a50", 0.6) : SEAS.fall ? mixc(col, "#c06a28", SEAS.fall) : col;   // çalı, ağaç kümesi
+export function sky(ctx, m, x, y, w, h, t = 0, over = SEAS.over) {
   let [a, b] = skyColors(m); const d = daylight(m); SUN.r = 0;
   if (over > 0) { a = mixc(a, mixc("#3a4048", "#8f979c", d), over * 0.85); b = mixc(b, mixc("#4a5058", "#b9bec0", d), over * 0.85); }
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b);
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   if (d > 0.05 && over < 0.5) { // güneş
-    const p = Math.max(0, Math.min(1, (m - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
+    const p = Math.max(0, Math.min(1, (sunWarp(m) - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
     E(ctx, `rgba(255,236,180,${0.25 * d})`, sx, sy, h * 0.13, h * 0.13);
     E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07); SUN.x = sx; SUN.y = sy; SUN.r = h * 0.13;
   }
@@ -93,8 +101,20 @@ export function cypress(ctx, x, y, hgt, t = 0) {
 function tree(ctx, x, y, r, t = 0, fruit) {
   const sw = Math.sin(t * 0.8 + x) * r * 0.04;
   R(ctx, "#6a4426", x - r * 0.1, y - r * 0.9, r * 0.2, r * 0.9);
-  E(ctx, "#4a7a34", x + sw, y - r * 1.3, r, r * 0.85);
-  E(ctx, "#5c8c40", x - r * 0.25 + sw, y - r * 1.45, r * 0.55, r * 0.45);
+  if (SEAS.bare) { // kış: çıplak dallar, karlıysa dalların üstünde ince kar
+    ctx.strokeStyle = "#6a4426"; ctx.lineCap = "round";
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i - 2) * 0.42, L = r * (0.75 + 0.25 * rnd(i + x)), bx = x + Math.cos(a) * L + sw, by = y - r * 0.85 + Math.sin(a) * L;
+      ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.beginPath(); ctx.moveTo(x, y - r * 0.8); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.lineWidth = Math.max(1, r * 0.035); ctx.beginPath(); ctx.moveTo((x + bx) / 2, (y - r * 0.8 + by) / 2); ctx.lineTo(bx + (i - 2) * r * 0.18, by + r * 0.08); ctx.stroke();
+      if (SEAS.snowy) E(ctx, "#f4f6f8", bx, by, r * 0.1, r * 0.05);
+    }
+    return;
+  }
+  const f = SEAS.fall;
+  E(ctx, f ? mixc("#4a7a34", "#c06a28", f) : "#4a7a34", x + sw, y - r * 1.3, r, r * 0.85);
+  E(ctx, f ? mixc("#5c8c40", "#e0a83a", f) : "#5c8c40", x - r * 0.25 + sw, y - r * 1.45, r * 0.55, r * 0.45);
+  if (SEAS.bloom) { for (let i = 0; i < 14; i++) E(ctx, i % 3 ? "#f6d4dc" : "#ffffff", x + sw + (rnd(i + 3 + x) - 0.5) * r * 1.6, y - r * 1.3 + (rnd(i + 17 + x) - 0.5) * r * 1.2, r * 0.08, r * 0.08); return; }
   if (fruit) for (let i = 0; i < 7; i++) E(ctx, fruit, x + sw + (rnd(i + x) - 0.5) * r * 1.5, y - r * 1.3 + (rnd(i + 9 + x) - 0.5) * r, r * 0.07, r * 0.07);
 }
 // tek kale: tepede, yerinde
@@ -105,6 +125,7 @@ export function castle(ctx, x, y, s, t = 0, flagOn = true) {
   const tower = (tx, tw, th) => {
     R(ctx, W, tx - tw / 2, y - th, tw, th, L);
     poly(ctx, ROOF, [[tx - tw * 0.62, y - th], [tx + tw * 0.62, y - th], [tx, y - th - tw * 1.1]]);
+    if (SEAS.snowy) poly(ctx, SNOW, [[tx - tw * 0.3, y - th - tw * 0.57], [tx + tw * 0.3, y - th - tw * 0.57], [tx, y - th - tw * 1.1]]);
     R(ctx, "#3a2a1a", tx - tw * 0.08, y - th * 0.7, tw * 0.16, th * 0.14);
   };
   tower(x - s * 0.42, s * 0.16, s * 0.48); tower(x + s * 0.42, s * 0.16, s * 0.48); tower(x, s * 0.2, s * 0.66);
@@ -113,6 +134,7 @@ export function castle(ctx, x, y, s, t = 0, flagOn = true) {
 }
 // kalenin oturduğu geniş, düz tepeli sırt: yamaçlar yumuşakça yayılır, kapıdan aşağı kıvrılan bir yol iner
 export function castleHill(ctx, x, y, s, bottom, col = "#7c8f56") {
+  col = grassC(col);
   const half = s * 0.62, d = bottom - y, spread = Math.max(d * 1.7, s * 0.9);
   ctx.fillStyle = col; ctx.beginPath();
   ctx.moveTo(x - half - spread, bottom);
@@ -144,10 +166,12 @@ function house(ctx, x, y, w, h, roof, lit) {
   poly(ctx, roof, [[x - w * 0.08, y - h], [x + w * 1.08, y - h], [x + w * 0.8, y - h - w * 0.32], [x + w * 0.2, y - h - w * 0.32]]);
   R(ctx, lit ? "#ffcf6a" : "#5a4430", x + w * 0.2, y - h * 0.62, w * 0.16, h * 0.26);
   R(ctx, lit ? "#ffcf6a" : "#5a4430", x + w * 0.62, y - h * 0.62, w * 0.16, h * 0.26);
+  if (SEAS.snowy) poly(ctx, "#f2f5f7", [[x + w * 0.06, y - h - w * 0.12], [x + w * 0.94, y - h - w * 0.12], [x + w * 0.8, y - h - w * 0.32], [x + w * 0.2, y - h - w * 0.32]]);
 }
 function mosque(ctx, x, y, s, t) {
   R(ctx, "#e6d8bc", x - s * 0.4, y - s * 0.35, s * 0.8, s * 0.35, "#a89268");
   ctx.fillStyle = "#8f98a2"; ctx.beginPath(); ctx.arc(x, y - s * 0.35, s * 0.3, Math.PI, 0); ctx.fill();
+  if (SEAS.snowy) { ctx.fillStyle = "#f2f5f7"; ctx.beginPath(); ctx.arc(x, y - s * 0.35, s * 0.3, Math.PI * 1.2, Math.PI * 1.8); ctx.lineTo(x, y - s * 0.4); ctx.fill(); }
   R(ctx, "#c9a24a", x - s * 0.01, y - s * 0.75, s * 0.02, s * 0.1);
   R(ctx, "#ece2cc", x + s * 0.5, y - s * 1.15, s * 0.08, s * 1.15, "#a89268");
   poly(ctx, "#8f98a2", [[x + s * 0.48, y - s * 1.15], [x + s * 0.6, y - s * 1.15], [x + s * 0.54, y - s * 1.4]]);
@@ -157,6 +181,7 @@ function birdsV(ctx, x0, y0, n, s, t, dir = 1) {
   ctx.strokeStyle = "rgba(40,32,28,.7)"; ctx.lineWidth = Math.max(1.5, s * 0.15); ctx.lineCap = "round";
   for (let i = 0; i < n; i++) {
     const x = x0 - i * s * 2.6 * dir, y = y0 + Math.sin(i * 1.7) * s * 1.4, f = Math.sin(t * 9 + i) * s * 0.5;
+    if (SEAS.over > 0.5) return;   // yağmurda, karda kuş uçmaz
     if (SUN.r && Math.hypot(x - SUN.x, y - SUN.y) < SUN.r + s * 1.5) continue;   // güneşin önünden geçen kuş surat gibi görünür
     ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.2, x, y); ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.2, x + s, y - f); ctx.stroke();
   }
@@ -308,6 +333,7 @@ export function seated(ctx, x, y, s, o = {}) {
   const robe = o.robe || "#5a3a2a", t = o.t || 0, skin = o.skin || "#dcaa84", dir = o.dir || 0, line = dk(robe, 0.55);
   const inner = o.inner || "#efe3c8", sash = o.trim || "#c9a24a", pose = o.pose || (o.talk ? "talk" : "lap"), sd = o.seed || 0;
   const breathe = Math.sin(t * 1.4 + sd) * s * 0.004;
+  const talking = o.say ?? (pose === "talk" && Math.sin(t * 0.9 + sd) > 0);
   ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
   // minder: köşelerinde püskül
   E(ctx, "rgba(0,0,0,.2)", x, y + s * 0.015, s * 0.46, s * 0.05);
@@ -345,8 +371,9 @@ export function seated(ctx, x, y, s, o = {}) {
   } else {
     // sol el dizde; sağ el konuşurken göğüs hizasına kalkar, ağır ağır iner
     arm(...sL, x - s * 0.22, y - s * 0.38, x - s * 0.19, y - s * 0.25);
-    const g = pose === "talk" ? Math.max(0, Math.sin(t * 0.9 + sd)) : 0, gg = g * g * (3 - 2 * g);
-    const hx = x + s * (0.19 - gg * 0.05) + dir * gg * s * 0.04, hy = y - s * (0.25 + gg * 0.2);
+    const g = pose !== "talk" || o.say === false ? 0 : o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g);
+    const beat = talking ? Math.sin(t * 6 + sd) * s * 0.012 * gg : 0;
+    const hx = x + s * (0.19 - gg * 0.05) + dir * gg * s * 0.04, hy = y - s * (0.25 + gg * 0.2) + beat;
     arm(...sR, x + s * (0.22 + gg * 0.03), y - s * (0.38 + gg * 0.02), hx, hy);
   }
   // boyun, yüz
@@ -359,21 +386,10 @@ export function seated(ctx, x, y, s, o = {}) {
     ctx.lineTo(x + s * 0.19, top + s * 0.12); ctx.quadraticCurveTo(x + s * 0.13, top + s * 0.02, x + s * 0.1, hy0 - s * 0.02);
     ctx.quadraticCurveTo(x, hy0 - s * 0.16, x - s * 0.1, hy0 - s * 0.02); ctx.fill(); ctx.stroke();
   }
+  const nod = talking ? Math.sin(t * 2.1 + sd) * s * 0.003 : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * s * 0.012 : 0;
+  ctx.save(); ctx.translate(0, nod);
   E(ctx, skin, fx, hy0, s * 0.072, s * 0.085);
-  // göz, kaş, burun, ağız
-  const ex = dir * s * 0.018;
-  for (const k of [-1, 1]) { E(ctx, "#2a1a12", fx + ex + k * s * 0.027, hy0 - s * 0.008, s * 0.008, s * 0.01); ctx.strokeStyle = o.brow || "#4a2e1e"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex + k * s * 0.014, hy0 - s * 0.028); ctx.lineTo(fx + ex + k * s * 0.042, hy0 - s * 0.024); ctx.stroke(); }
-  ctx.strokeStyle = dk(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hy0); ctx.lineTo(fx + ex * 1.6 + (dir || 0.4) * s * 0.008, hy0 + s * 0.022); ctx.stroke();
-  E(ctx, "rgba(200,110,90,.22)", fx + ex - s * 0.04, hy0 + s * 0.02, s * 0.014, s * 0.009); E(ctx, "rgba(200,110,90,.22)", fx + ex + s * 0.04, hy0 + s * 0.02, s * 0.014, s * 0.009);
-  if (o.beard) {
-    ctx.fillStyle = o.beard; ctx.beginPath(); ctx.moveTo(fx - s * 0.068, hy0 + s * 0.005);
-    ctx.quadraticCurveTo(fx - s * 0.06, hy0 + s * (o.big ? 0.13 : 0.1), fx + ex, hy0 + s * (o.big ? 0.15 : 0.11));
-    ctx.quadraticCurveTo(fx + s * 0.06, hy0 + s * (o.big ? 0.13 : 0.1), fx + s * 0.068, hy0 + s * 0.005);
-    ctx.quadraticCurveTo(fx + s * 0.04, hy0 + s * 0.05, fx + ex, hy0 + s * 0.045); ctx.quadraticCurveTo(fx - s * 0.04, hy0 + s * 0.05, fx - s * 0.068, hy0 + s * 0.005); ctx.fill();
-    ctx.strokeStyle = o.beard; ctx.lineWidth = s * 0.012; ctx.beginPath(); ctx.moveTo(fx + ex - s * 0.03, hy0 + s * 0.034); ctx.quadraticCurveTo(fx + ex, hy0 + s * 0.026, fx + ex + s * 0.03, hy0 + s * 0.034); ctx.stroke();
-  }
-  const talkM = pose === "talk" ? Math.abs(Math.sin(t * 7 + sd)) * (Math.sin(t * 0.9 + sd) > 0 ? 1 : 0.2) : 0;
-  E(ctx, "#8a3a30", fx + ex * 1.2, hy0 + s * 0.045, s * 0.016, s * (0.003 + 0.007 * talkM));
+  drawFace(ctx, { fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.big ? 1.6 : 1, brow: o.brow, t, sd, talking, female: o.hat === "yasmak" });
   // başlık
   if (o.hat === "yasmak") {
     ctx.fillStyle = o.veil || "#f3ece0"; ctx.beginPath(); ctx.moveTo(fx - s * 0.078, hy0 + s * 0.01); ctx.quadraticCurveTo(fx - s * 0.085, hy0 - s * 0.1, fx, hy0 - s * 0.105); ctx.quadraticCurveTo(fx + s * 0.085, hy0 - s * 0.1, fx + s * 0.078, hy0 + s * 0.01); ctx.lineTo(fx + s * 0.07, hy0 - s * 0.05); ctx.quadraticCurveTo(fx, hy0 - s * 0.085, fx - s * 0.07, hy0 - s * 0.05); ctx.closePath(); ctx.fill();
@@ -388,6 +404,7 @@ export function seated(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.ellipse(fx, cy, W, H, 0, 0, TAU); ctx.stroke();
   }
   if (o.plume) { E(ctx, o.plume, fx + s * 0.04, hy0 - s * 0.19, s * 0.02, s * 0.07); E(ctx, "#E8C27A", fx + s * 0.04, hy0 - s * 0.13, s * 0.014, s * 0.014); }
+  ctx.restore();   // baş
   ctx.restore();
 }
 // Şehzadenin kendisi: giydiği kaftanla oturur (sofrada, rahlede, kütüphanede)
@@ -417,6 +434,7 @@ SC.bahce = c => {
   // arkada saray kanadı ve kubbeli köşk
   R(ctx, STONE, 70, 120, 400, 160, STONE_L);
   poly(ctx, ROOF, [[50, 122], [490, 122], [440, 70], [100, 70]], "#6a2418");
+  if (SEAS.snowy) poly(ctx, SNOW, [[80, 92], [460, 92], [440, 70], [100, 70]]);
   for (let i = 0; i < 6; i++) { ctx.fillStyle = "#4a3a2a"; ctx.beginPath(); archPath(ctx, 100 + i * 62, 128 + i * 62, 150, 165, 205); ctx.fill(); }
   R(ctx, STONE, 790, 160, 280, 120, STONE_L);
   ctx.fillStyle = "#8f98a2"; ctx.beginPath(); ctx.arc(930, 162, 92, Math.PI, 0); ctx.fill(); ctx.strokeStyle = "#6a7078"; ctx.lineWidth = 2; ctx.stroke();
@@ -425,11 +443,12 @@ SC.bahce = c => {
   wallCren(ctx, 0, VW, 262, 350);
   [40, 150, 1050, 1160].forEach(x => cypress(ctx, x, 360, 250, t));
   // çimen, yollar, havuz
-  R(ctx, GRASS, 0, 350, VW, 450);
-  R(ctx, SAND, 0, 432, VW, 40);
-  poly(ctx, SAND, [[566, 350], [634, 350], [770, 800], [430, 800]]);
+  R(ctx, grassC(GRASS), 0, 350, VW, 450);
+  R(ctx, snowC(SAND), 0, 432, VW, 40);
+  poly(ctx, snowC(SAND), [[566, 350], [634, 350], [770, 800], [430, 800]]);
   const bed = (x0, x1) => {
-    R(ctx, "#4f7a36", x0, 500, x1 - x0, 270, "#b8a070");
+    R(ctx, SEAS.snowy ? "#eef2f3" : SEAS.bare ? "#7a6448" : "#4f7a36", x0, 500, x1 - x0, 270, "#b8a070");
+    if (SEAS.bare) return;   // kışın tarhlar boş
     for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) {
       const fx = x0 + 28 + i * ((x1 - x0 - 56) / 6), fy = 528 + j * 66, sway = Math.sin(t * 1.5 + i + j) * 2;
       E(ctx, "#3e6a2c", fx, fy + 8, 14, 7); E(ctx, ["#c0392b", "#e07a8a", "#e8c04a"][(i + j) % 3], fx + sway, fy, 9, 9);
@@ -445,12 +464,13 @@ SC.bahce = c => {
   for (let i = 0; i < 14; i++) { const k = (t * 1.1 + rnd(i)) % 1, a = rnd(i + 9) * TAU; E(ctx, `rgba(230,244,255,${0.9 * (1 - k)})`, 600 + Math.cos(a) * 50 * k, 552 - 46 * Math.sin(k * Math.PI) + 30 * k, 3, 4); }
   if (c.day > 0.3) {
     birdsV(ctx, wrap(t * 50, -100, 1300), 80, 4, 10, t);
-    for (let i = 0; i < 3; i++) { const x = 220 + 760 * (0.5 + 0.5 * Math.sin(t * 0.3 + i * 2.1)), y = 540 + 60 * Math.sin(t * 0.8 + i), f = Math.abs(Math.sin(t * 12 + i)) * 9; E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x - f * 0.6, y, f, 6); E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x + f * 0.6, y, f, 6); }
+    if (!SEAS.bare && SEAS.fall < 0.6 && SEAS.over < 0.5) for (let i = 0; i < 3; i++) { const x = 220 + 760 * (0.5 + 0.5 * Math.sin(t * 0.3 + i * 2.1)), y = 540 + 60 * Math.sin(t * 0.8 + i), f = Math.abs(Math.sin(t * 12 + i)) * 9; E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x - f * 0.6, y, f, 6); E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x + f * 0.6, y, f, 6); }
   }
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[470, 450], [730, 450]].forEach(([x, y]) => { R(ctx, "#3a2a1a", x - 4, y - 80, 8, 80); E(ctx, "#ffcf6a", x, y - 86, 10, 12); c.lamps.push([x, y - 86, 90]); }); return; }
   const u = t * 0.028, ax = ping(u, 300, 900), d = pdir(u);
-  person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf" });
-  person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak" });
+  const sp = speaker(t, 0);
+  person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
+  person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
   c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
   person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
   if (Math.sin(t * 4) > 0.7) for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
@@ -460,14 +480,14 @@ SC.bahce = c => {
 SC.talim = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 330, t);
-  for (let i = 0; i < 9; i++) E(ctx, i % 2 ? "#3e6a34" : "#4a7a3a", 60 + i * 140, 236, 70, 52);
+  for (let i = 0; i < 9; i++) E(ctx, leafC(i % 2 ? "#3e6a34" : "#4a7a3a"), 60 + i * 140, 236, 70, 52);
   wallCren(ctx, 0, VW, 250, 372);
   R(ctx, STONE, 525, 120, 150, 252, STONE_L);
   poly(ctx, ROOF, [[505, 122], [695, 122], [600, 40]], "#6a2418");
   flag(ctx, 600, 30, 60, t);
   ctx.fillStyle = "#6a4426"; ctx.beginPath(); archPath(ctx, 562, 638, 285, 310, 372); ctx.fill(); ctx.strokeStyle = "#3a2414"; ctx.lineWidth = 3; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(600, 290); ctx.lineTo(600, 372); ctx.stroke();
-  R(ctx, SAND, 0, 372, VW, 428);
+  R(ctx, snowC(SAND), 0, 372, VW, 428);
   for (let i = 0; i < 8; i++) E(ctx, "rgba(150,120,70,.14)", 80 + i * 150, 470 + (i % 3) * 110, 90, 16);
   // talim kuklası, silah sehpası, hedef
   R(ctx, WOOD, 162, 430, 16, 200); R(ctx, WOOD, 118, 470, 104, 12);
@@ -487,8 +507,9 @@ SC.talim = c => {
   if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
   const v = t * 0.05;
   person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
-  person(ctx, 800, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414" });
-  person(ctx, 858, 590, 140, { act: "stand", t, dir: -1, robe: "#2a4a3a", hat: "sarik", beard: "#6a5a4a" });
+  const sp = speaker(t, 1.7);
+  person(ctx, 800, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 });
+  person(ctx, 858, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [800, 590 - 160], [858, 590 - 160], 1.7]);
 };
 // kapıdan dışarısı: kemerin ardında kasaba, tepede tek kale, meydanda hayat
@@ -500,8 +521,8 @@ SC.avlu = c => {
   castle(ctx, 900, 350, 190, t);
   for (let i = 0; i < 10; i++) house(ctx, 160 + i * 92 + (i % 2) * 14, 478 - (i % 2) * 8, 66 + (i % 3) * 8, 46, ["#a8452f", "#9a3b2e", "#b0553a"][i % 3], c.day < 0.4 && i % 3 === 0);
   mosque(ctx, 330, 470, 110, t);
-  R(ctx, "#d6c299", 0, 478, VW, 322);
-  poly(ctx, "#e4d4ae", [[520, 478], [680, 478], [860, 800], [340, 800]]);
+  R(ctx, snowC("#d6c299"), 0, 478, VW, 322);
+  poly(ctx, snowC("#e4d4ae"), [[520, 478], [680, 478], [860, 800], [340, 800]]);
   if (c.day > 0.3) { birdsV(ctx, wrap(t * 60, -100, 1300), 120, 5, 11, t); birdsV(ctx, wrap(1100 - t * 40, -100, 1300), 170, 3, 9, t + 1, -1); }
   if (c.awake && !c.o.quiet) {
     ctx.save(); ctx.beginPath(); archPath(ctx, 262, 938, 90, 250, 800); ctx.clip();
@@ -513,8 +534,9 @@ SC.avlu = c => {
     const rx = wrap(1300 - t * 130, -300, 1600);
     gallopHorse(ctx, rx, 612, 110, t, { dir: -1, coat: "#6a3a22", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
     for (let i = 0; i < 8; i++) E(ctx, `rgba(225,205,165,${(1 - i / 8) * 0.3})`, rx + 60 + i * 16, 616 - Math.sin(t * 3 + i) * 4, 10 + i * 3, 7 + i * 2);
-    person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a" });
-    person(ctx, 672, 672, 150, { act: "stand", t, dir: -1, robe: "#3c5a6e", hat: "sarik", beard: "#4a3020" });
+    const sp = speaker(t, 0);
+    person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a", say: sp === 0 });
+    person(ctx, 672, 672, 150, { act: "talk", t, dir: -1, robe: "#3c5a6e", hat: "sarik", seed: 6, beard: "#4a3020", say: sp === 1 });
     c.talk.push([GATE_TALK, [600, 672 - 168], [672, 672 - 168], 0]);
     ctx.restore();
   }
@@ -531,14 +553,14 @@ SC.avlu = c => {
 SC.kale = c => {
   const { ctx, t, m } = c, lit = c.day < 0.4;
   sky(ctx, m, 0, 0, VW, 540, t);
-  R(ctx, "#86a07c", 0, 430, VW, 370);
-  hills(ctx, "#90a2b6", 0, 380, VW, 50, 1);
-  hills(ctx, "#86a07c", 0, 440, VW, 30, 2.4);
+  R(ctx, grassC("#86a07c"), 0, 430, VW, 370);
+  hills(ctx, SEAS.snowy ? "#c8d2dc" : "#90a2b6", 0, 380, VW, 50, 1);
+  hills(ctx, grassC("#86a07c"), 0, 440, VW, 30, 2.4);
   castleHill(ctx, 430, 336, 260, 560);
   castle(ctx, 430, 336, 260, t);
   ctx.fillStyle = "#6a9ab4"; ctx.beginPath(); ctx.moveTo(0, 560); ctx.bezierCurveTo(300, 530, 700, 600, 1200, 548); ctx.lineTo(1200, 580); ctx.bezierCurveTo(700, 632, 300, 562, 0, 592); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { const x = wrap(i * 260 + t * 20, -40, 1240); ctx.beginPath(); ctx.moveTo(x, 568 + Math.sin(x / 200) * 10); ctx.lineTo(x + 34, 568 + Math.sin(x / 200) * 10); ctx.stroke(); }
-  R(ctx, "#8aa860", 0, 585, VW, 215);
+  R(ctx, grassC("#8aa860"), 0, 585, VW, 215);
   const rows = [[612, 52, 40, 0], [672, 62, 48, 3], [742, 76, 58, 7]];
   rows.forEach(([y, wd, ht, sd], r) => { for (let i = 0; i < 14; i++) { const x = -30 + i * (wd * 1.5) + (r % 2) * wd * 0.7; if (r === 0 && x > 820 && x < 1020) continue; house(ctx, x, y, wd, ht, ["#a8452f", "#9a3b2e", "#b0553a"][(i + r) % 3], lit && (i + sd) % 3 === 0); } });
   mosque(ctx, 900, 610, 120, t);
@@ -626,17 +648,21 @@ function wallMap(ctx, x, y, w, h, t) {
 SC.okmeydani = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 470, t);
-  hills(ctx, "#98ac86", 0, 420, VW, 40, 0.7);
+  hills(ctx, grassC("#98ac86"), 0, 420, VW, 40, 0.7);
   castleHill(ctx, 1020, 404, 120, 470, "#8aa070");
   castle(ctx, 1020, 404, 120, t);
-  R(ctx, "#a7b46a", 0, 462, VW, 338);
+  R(ctx, grassC("#a7b46a"), 0, 462, VW, 338);
   for (let i = 0; i < 4; i++) R(ctx, "rgba(255,255,255,.06)", 0, 520 + i * 70, VW, 34);
   for (let i = 0; i < 9; i++) if (i !== 7) (i % 2 ? tree(ctx, 70 + i * 130, 470, 30, t) : cypress(ctx, 70 + i * 130, 470, 120, t));
-  // çadır ve nişan taşı
-  poly(ctx, "#f0e6d0", [[60, 480], [240, 480], [210, 420], [90, 420]], "#8a6a3a");
-  for (let i = 0; i < 4; i++) poly(ctx, "#b0222e", [[75 + i * 45, 480], [97 + i * 45, 480], [97 + i * 37, 420], [90 + i * 37, 420]]);
-  poly(ctx, "#b0222e", [[90, 420], [210, 420], [150, 385]]); flag(ctx, 150, 375, 30, t);
-  R(ctx, "#efe8da", 1080, 460, 18, 64, "#a89a80"); poly(ctx, "#efe8da", [[1078, 460], [1100, 460], [1089, 446]]);
+  // okçuların gölgeliği: ahşap direkli, kiremit örtülü çardak; yanında namazgâh taşı
+  R(ctx, "#5a3a20", 72, 420, 10, 62); R(ctx, "#5a3a20", 218, 420, 10, 62); R(ctx, "#5a3a20", 145, 424, 8, 58);
+  poly(ctx, "#a4492e", [[56, 424], [244, 424], [214, 396], [86, 396]], "#6a2a1a");
+  for (let x = 96; x < 210; x += 16) R(ctx, "rgba(0,0,0,.12)", x, 400, 3, 22);
+  R(ctx, "#d9cfb8", 84, 476, 132, 8, "#a89a80");
+  R(ctx, "#efe8da", 262, 456, 30, 26, "#a89a80"); poly(ctx, "#efe8da", [[262, 456], [292, 456], [277, 440]], "#a89a80");
+  flag(ctx, 150, 386, 30, t);
+  // nişan taşları: uzun atışların hatırasına dikilen ince mermer sütunlar
+  for (const [x, hh] of [[1080, 64], [1124, 52], [1162, 58]]) { R(ctx, "#efe8da", x, 524 - hh, 14, hh, "#a89a80"); poly(ctx, "#efe8da", [[x - 2, 524 - hh], [x + 16, 524 - hh], [x + 7, 510 - hh]], "#a89a80"); }
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 90, 3, 9, t);
   if (c.awake && !c.o.quiet) { person(ctx, 270, 500, 64, { act: "talk", t, robe: "#5a2a2a", hat: "bork" }); person(ctx, 300, 502, 64, { act: "stand", t, dir: -1, robe: "#2f4a6e" }); }
 };
@@ -841,7 +867,12 @@ SC.ulak = c => {
   // sen
   person(ctx, u.mx, 820, 500, { act: u.mact || "stand", t, dir: 1, robe: u.robe, trim: u.trim, hat: "sarik", sash: u.trim, armTo: u.marm });
 };
-addScenes(SC, { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp });
+export const H = { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp,
+  castle, castleHill, cypress, tree, house, mosque, camel, birdsV, mixc, STONE, STONE_L, ROOF, WOOD };
+addScenes(SC, H);
+// Başka dosyalardan sade mekân eklemek için (sehirart.js): fy = geniş ekranda görünen yükseklik, indoor = gece karartması
+const INDOOR_EXTRA = new Set();
+export function addFlat(id, f, fy = 0.5, indoor = false) { SC[id] = f; DEF_FY[id] = fy; if (indoor) INDOOR_EXTRA.add(id); }
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt)
 const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ahir: 0.75, sofra: 0.9, anne: 0.9, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
 export const hasFlat = id => !!SC[id];
@@ -865,10 +896,12 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   const f = SC[id]; if (!f) return null;
   const M = frame(w, h, { fy: DEF_FY[id] ?? 0.5, ...o }), t = o.t ?? performance.now() / 1000, day = daylight(m);
   const c = { ctx, m, t, day, awake: m >= 390 && m < 1170, o, talk: [], lamps: [] };
+  const indoor = ["oda", "sofra", "anne", "ders", "kutuphane", "ahir", "yatak", "masa", "hamam", "sifahane", "mutfak", "baba"].includes(id) || INDOOR_EXTRA.has(id);
+  if (hooks.flatSeason && !SEAS.lock) hooks.flatSeason();
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   f(c);
   { const mw = o.meWalk || (MEWALK.on ? MEWALK : null); if (mw) MEWALK.drawn = meWalking(ctx, id, t, mw); }
-  const indoor = ["oda", "sofra", "anne", "ders", "kutuphane", "ahir", "yatak", "masa", "hamam", "sifahane", "mutfak", "baba"].includes(id);
+  if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);
   if (id !== "ruya" && id !== "masa") veil(ctx, day, indoor ? 0.62 : 0.55);
   c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));
   ctx.restore();

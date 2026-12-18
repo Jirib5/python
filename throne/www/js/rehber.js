@@ -71,15 +71,15 @@ hooks.performed = a => {
 // ilk girişte ipucu
 const TIPS = {
   oda: _t("Burada uyur, mektup yazar, düşünürsün. Gece yatmadan önce günlüğüne bakmayı unutma."),
-  ders: _t("Hoca Sinan Efendi 07:30–12:00 ve 13:00–15:30 arası burada. Ders zekânı geliştirir; aynı dersi bir günde iki kez yapmak az kazandırır."),
-  kutuphane: _t("Her kitap birkaç günde biter; günde bir oturum oku. Bitirdiğin kitabın rozetini hocandan alabilirsin."),
+  ders: _t("Hoca Sinan Efendi 07:30–12:00 ve 13:00–15:30 arası burada. Ders zekânı geliştirir; her ders günde bir kez yapılır."),
+  kutuphane: _t("Her kitap birkaç günde biter; her gün her kitaptan bir bölüm okunur. Bitirdiğin kitabın rozetini hocandan alabilirsin."),
   anne: _t("Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur; geç kalırsan söylenir."),
   hamam: _t("Yorgunluğu alır. Bedenin yorulunca işlerden az kazanırsın; arada dinlen."),
-  bahce: _t("Bostancılar gündüz burada çalışır. Havuz başında dinlenebilir, insanlarla karşılaşabilirsin."),
+  bahce: _t("Bostancılar gündüz burada çalışır. Bahçede yürüyüp keşfedebilir, insanlarla karşılaşabilirsin."),
   baba: _t("Babanın selamlığı. Pazartesi ve perşembe sabahları sancak divanı burada toplanır."),
   talim: _t("Ok, kılıç ve koşu. Bedensel işler kuvvet ve cesaret kazandırır; yorgunken daha az verir."),
   mutfak: _t("Aşçıbaşı burada. Aç kalırsan bir şeyler atıştırabilir, yemek yapmayı öğrenebilirsin."),
-  ahir: _t("Atın burada. Binicilik, at tımarı, at koşuları ve sabahları ava çıkmak; atına iyi bakarsan seni yarı yolda bırakmaz."),
+  ahir: _t("Atın burada. Binicilik, at tımarı, at koşuları ve gündüz ava çıkmak; atına iyi bakarsan seni yarı yolda bırakmaz."),
   sifahane: _t("Hasta ya da yaralıysan hekim burada. Sağlığın kötüyse önce buraya gel."),
   avlu: _t("Saray tüccarı Hacı Ömer'in tezgâhı burada; 08:00'den 18:00'e kadar açık. Ana kapıdan gelen gidenleri de buradan görürsün."),
 };
@@ -88,7 +88,7 @@ sceneExtras.push((sc, place) => {
   const g = G();
   if (!g.tips[place]) {
     g.tips[place] = 1;
-    setTimeout(() => note(_t("Yeni yer: ") + PLACES[place].short, TIPS[place], "news"), 400);
+    setTimeout(() => note(place === "oda" ? _t("Odanda neler var") : _t("Yeni yer: ") + PLACES[place].short, TIPS[place], "news"), 400);
   }
   return null;
 });

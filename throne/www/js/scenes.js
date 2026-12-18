@@ -7,7 +7,7 @@ import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, travel, fatherAway,
 } from "./sim.js";
-import { $, esc, lower, num1, fmtDur, pick, dateFor } from "./util.js";
+import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
@@ -90,6 +90,9 @@ export function makeScene(def) {
   };
   sc.run = async a => {
     sc.busy = true;
+    if (R.idleTired) {   // bugün çok oyalandın: boş işin kazancı ve dinlendirmesi azalır
+      R.idleTired = false; a = { ...a, traits: Object.fromEntries(Object.entries(a.traits || {}).map(([k, v]) => [k, v > 0 ? v * 0.3 : v])), mental: a.mental < 0 ? a.mental * 0.4 : a.mental };
+    }
     const who = a.who || (a.kind === "sosyal" ? speakerOf(a.title) : null);
     sc.speaker = who && hasTalker(who) ? who : null;
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
@@ -97,10 +100,10 @@ export function makeScene(def) {
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
       const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
         : /yıkan|terli|bath|wash|sweat/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
-      a.real = a.real || Math.min(7, 3 + a.minutes / 15);
+      a.real = a.real ? Math.min(a.real, 6) : Math.min(5, 2.5 + a.minutes / 20);   // gerçek bekleme kısa kalsın
       a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };
     }
-    if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = a.real || 8; }
+    if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
     const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode) : () => {};
     let r; try { r = await perform(a); } finally { stopSnd(); }
@@ -164,7 +167,7 @@ export function gainsText(res) {
 // Cesaret isteyen seçenek: yeterli değilse kilitli görünür ve neden kilitli olduğu yazılır.
 export function brave(text, fn, need = 35) {
   const v = Math.floor(S.p.traits.cesaret || 0);
-  return v >= need ? { text: "⚔ " + text, fn } : { text: "⚔ " + text, fn, disabled: true, reason: _t("Cesaret ") + need + _t(" gerekir (şu an ") + v + ")." };
+  return meets(v, need) ? { text: "⚔ " + text, fn } : { text: "⚔ " + text, fn, disabled: true, reason: needWord(_t("Cesaret"), need, v) };
 }
 
 // Bir aracıyla konuş: karakterler hakkındaki bilgiler buradan gelir.
@@ -176,8 +179,8 @@ export function informantChoice(sc, src, done, gossip) {
   if (used && kirgin != null && !flag("bahsis_" + src)) {
     const need = ((S.w.books || {}).gulistan || 0) >= 3 ? 8 : 12, v = Math.floor(S.p.traits.ikna || 0);   // Gülistan: gönül almayı öğretir
     return {
-      text: inf.name + _t("'nin gönlünü al, özür dileyip rica et (15 dk)"), disabled: v < need,
-      reason: v < need ? _t("İkna ") + need + _t(" gerekir (sende ") + v + _t("). Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
+      text: inf.name + _t("'nin gönlünü al, özür dileyip rica et (15 dk)"), disabled: !meets(v, need),
+      reason: !meets(v, need) ? needWord(_t("İkna"), need, v) + _t(" Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
       fn: async () => {
         const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { ikna: .4, sosyal: .2, sabir: .1 }, rep: "bilgi" });
         setFlag("bahsis_" + src); delete S.w.kirgin[src];
@@ -221,7 +224,7 @@ export function informantChoice(sc, src, done, gossip) {
     };
   }
   return {
-    text: inf.name + _t(" ile konuş (10 dk)"), disabled: used, reason: used ? _t("Bugün ") + inf.name + _t(" ile zaten konuştun.") : inf.role ? inf.name + ", " + inf.role + "." : "",
+    text: _t`${inf.name} ile konuş (10 dk)`, disabled: used, reason: used ? _t("Bugün ") + inf.name + _t(" ile zaten konuştun.") : inf.role ? inf.name + ", " + inf.role + "." : "",
     fn: async () => {
       const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .2 }, rep: "bilgi" });
       setFlag(k);
@@ -274,13 +277,14 @@ const IDLE_NEED = {
 export const idleCount = () => S.w.flags.bos_n || 0;
 export function idleBlock(kind) {
   if (S.w.flags["bos_" + kind]) return IDLE_AGAIN[kind];
-  if (idleCount() >= IDLE_MAX) return IDLE_FULL[dayIndex() % IDLE_FULL.length];
   return IDLE_NEED[kind] ? IDLE_NEED[kind]() : "";
 }
+// Günde IDLE_MAX boş işten sonrası kilitlenmez; ama kazancı azalır (R.idleTired: bir sonraki sc.run)
 export function idleDone(kind) { S.w.flags["bos_" + kind] = true; S.w.flags.bos_n = idleCount() + 1; }
 export function idleChoice(kind, text, fn) {
-  const why = idleBlock(kind);
-  return { text, fn: () => { idleDone(kind); return fn(); }, disabled: !!why, reason: why };
+  const why = idleBlock(kind), tired = !why && idleCount() >= IDLE_MAX;
+  return { text, fn: () => { R.idleTired = idleCount() >= IDLE_MAX; idleDone(kind); return fn(); }, disabled: !!why,
+    reason: why || (tired ? IDLE_FULL[dayIndex() % IDLE_FULL.length] + " " + _t("(Bundan bugün pek bir şey kazanmazsın.)") : "") };
 }
 
 // ============================================================ bahçe
@@ -315,7 +319,7 @@ function gardenScene() {
       isBetween(420, 1080) ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
       giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       ...gardenExtras(),
-      { text: _t("Bahçeden ayrıl"), fn: sc.leave, small: true },
+      { text: _t("Ayrıl"), fn: sc.leave, small: true },
     ].filter(Boolean));
   };
   // Karakter hikâyeleri gibi dışarıdan eklenen seçenekler (arcs.js)
@@ -431,6 +435,10 @@ function gardenScene() {
     const texts = T[sea];
     const part = dayPart().id;
     let t = texts[part] || _t("Gece bahçesi sessiz. Yalnızca fıskiye ve uzaktan bir bekçinin adımları duyuluyor.");
+    const wx = hooks.weather ? hooks.weather() : { id: "acik" };   // günün havası koşu, cirit ve gece ekranlarıyla aynı
+    if (part !== "gece" && wx.id === "yagmur") t = _t("Yağmur çiseliyor. Bahçıvanlar ağaçların altına sığınmış; havuzun yüzü halka halka.");
+    else if (part !== "gece" && wx.id === "kar") t = _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvanlar yolları kürüyor.");
+    else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
     sc.setText(t);
     menu();
@@ -780,7 +788,7 @@ function dinnerScene() {
   }
   async function futureBrother() {
     const r = await talk(_t("Cevap veriyorsun"), { sosyal: .2 });
-    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2);
+    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2); addCounter("kardes_sozu");
     let t = _t("Annenin gözleri doluyor, elini elinin üstüne koyuyor.");
     if (withFather) { changeRel("baba", "saygi", 1); t = _t("Baban memnun, başını sallıyor: \"İşte kardeş dediğin.\" Annenin gözleri doluyor."); }
     say(t, r, _t("Ağabeyinin yanında duracağını söyledin."));

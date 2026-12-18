@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.46.0";
+export const VERSION = "0.56.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -52,13 +52,14 @@ export const DAY_PARTS = [
   { id: "gece", name: _t("Gece"), from: 0 },
   { id: "sabah", name: _t("Sabah"), from: 300 },
   { id: "ogle", name: _t("Öğle"), from: 660 },
-  { id: "ikindi", name: _t("İkindi"), from: 840 },
+  { id: "ikindi", name: _t("İkindi"), from: 930 },
   { id: "aksam", name: _t("Akşam"), from: 1080 },
   { id: "gece", name: _t("Gece"), from: 1260 },
 ];
 
 export const MONTHS = [_t("Ocak"), _t("Şubat"), _t("Mart"), _t("Nisan"), _t("Mayıs"), _t("Haziran"), _t("Temmuz"), _t("Ağustos"), _t("Eylül"), _t("Ekim"), _t("Kasım"), _t("Aralık")];
 export const WEEKDAYS = [_t("Pazartesi"), _t("Salı"), _t("Çarşamba"), _t("Perşembe"), _t("Cuma"), _t("Cumartesi"), _t("Pazar")];
+export const WEEKDAYS_SHORT = [_t("Pzt"), _t("Sal"), _t("Çar"), _t("Per"), _t("Cum"), _t("Cmt"), _t("Paz")];
 
 
 export const STATE_NAMES = { uyanik: _t("Uyanık"), yolda: _t("Yürüyor"), faaliyette: _t("Bir işle meşgul"), dinleniyor: _t("Dinleniyor"), uyuyor: _t("Uyuyor") };

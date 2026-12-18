@@ -44,7 +44,7 @@ export const VAULTS = {
     unlock: () => ((((S.w.arcs || {}).casus) || {}).st || 0) >= 4,
   },
   gozlemevi: {
-    name: _t("Gözlemevi"), short: _t("Gözlemevi"), parent: "oda", x: 12, y: 12, w: 50, h: 50, tagDx: 40,
+    name: _t("Müneccim kulesi"), short: _t("Müneccim kulesi"), parent: "oda", x: 12, y: 12, w: 50, h: 50, tagDx: 40,
     info: _t("Odanın üstündeki köşe burcu: kubbesinde bir yarık, içinde eski bir usturlab, rubu tahtası ve tozlu bir müneccim defteri."),
     hint: _t("Kütüphanedeki bütün kitapları bitiren ve aklı keskin bir şehzadeye açılır."),
     unlock: () => BOOKS.every(b => (S.w.books[b.id] || 0) >= b.days) && T("zeka") >= 25,
@@ -431,9 +431,9 @@ SCENES.mahzen = () => {
 // ============================================================ 3. Gözlemevi
 // Odanın üstündeki köşe burcu. Gece yıldız okuma (haftada bir), her gün takvim hesabı,
 // müneccimin on sayfalık defteri (günde bir sayfa) ve dolunay gecelerinde nadir ay tutulması.
-VAULTS.gozlemevi.go = _t("Gözlemevine çık");
+VAULTS.gozlemevi.go = _t("Müneccim kulesine çık");
 VAULTS.gozlemevi.goWhy = _t("Odanın köşesindeki dar merdiven burca çıkar.");
-VAULTS.gozlemevi.opened = _t("Son kitabı kapattığında Hoca Sinan Efendi gülümsedi: \"Kitapların bittiyse gökyüzünü oku.\" Odanın köşesindeki kilitli kapının anahtarını verdi: yukarıda, burcun içinde Germiyan beylerinin müneccimlerinden kalma eski bir gözlemevi varmış.");
+VAULTS.gozlemevi.opened = _t("Son kitabı kapattığında Hoca Sinan Efendi gülümsedi: \"Kitapların bittiyse gökyüzünü oku.\" Odanın köşesindeki kilitli kapının anahtarını verdi: yukarıda, Germiyan beylerinin müneccimlerinden kalma eski bir müneccim kulesi varmış.");
 const GZ = () => { const v = V(); v.gz ||= { pages: 0, pday: -1, star: -1, calc: -1, calcN: 0, ecl: -1, eclMonth: "", eclSeen: -1, stars: 0, in: 0 }; return v.gz; };
 PLACE_ALIAS.gozlemevi = { parent: "oda", scene: "gozlemevi", block: () => isOpen("gozlemevi") ? "" : _t("Kapı kilitli.") };
 const night = () => mod() >= 1200 || mod() < 240;
@@ -533,7 +533,7 @@ SCENES.gozlemevi = () => {
   async function stars() {
     g.star = week(); g.stars++;
     const r = await sc.run({ title: _t("Yıldızları okuyorsun"), minutes: 60, kind: "zihinsel", mental: 3, physical: 0, traits: { gozlem: 1, zeka: .3, sabir: .2 } });
-    journal(_t("Gözlemevinde yıldızları okudun."), "gozlem", ["gozlemevi"]);
+    journal(_t("Müneccim kulesinde yıldızları okudun."), "gozlem", ["gozlemevi"]);
     sc.after(STARS[(g.stars * 5 + week()) % STARS.length], r);
   }
   async function calc() {
@@ -570,7 +570,7 @@ SCENES.gozlemevi = () => {
     g.eclSeen = g.ecl;
     const r = await sc.run({ title: _t("Ay tutulmasını izliyorsun"), minutes: 90, kind: "zihinsel", mental: 2, physical: 2, traits: { gozlem: 1 } });
     const gg = { cesaret: growTraitV("cesaret", 3) };
-    journal(_t("Gözlemevinden bir ay tutulmasını sonuna kadar izledin. Herkes korkarken sen yerinden kıpırdamadın."), "olay", ["gozlemevi", "gok"]);
+    journal(_t("Müneccim kulesinden bir ay tutulmasını sonuna kadar izledin. Herkes korkarken sen yerinden kıpırdamadın."), "olay", ["gozlemevi", "gok"]);
     sc.after(_t("Yer'in gölgesi Ay'ın üstüne yavaş yavaş kayıyor. Ay önce bakır, sonra kan rengine dönüyor. Aşağıda davullar, dualar, tüfek sesleri; saray halkı \"kötülük geliyor\" diye fısıldaşıyor. Sen müneccimin defterindeki satırı hatırlıyorsun: \"Ay kendi ışığıyla parlamaz.\" Korkacak bir şey yok; yalnızca bir gölge.\n\nBir saat sonra Ay'ın kenarında ince bir ak çizgi beliriyor. Gölge çekiliyor. Herkes korkarken sen yerinden kıpırdamadın."), mergeGains(r, gg));
   }
   function list() {
@@ -589,7 +589,7 @@ minuteListeners.push(() => {
   }
   if (mod() === 1200 && g.ecl === dayIndex()) {
     hooks.sound("chime");
-    note(_t("Bu gece ay tutulacak"), g.calc >= dayIndex() - 3 ? _t("Hesabın doğru çıktı: dolunay bu gece Yer'in gölgesine girecek. 21:00'den sonra gözlemevine çık.") : _t("Muvakkithaneden haber geldi: bu gece ay tutulacak. Gözlemevinden en iyi 21:00'den sonra görünür."), "news");
+    note(_t("Bu gece ay tutulacak"), g.calc >= dayIndex() - 3 ? _t("Hesabın doğru çıktı: dolunay bu gece Yer'in gölgesine girecek. 21:00'den sonra müneccim kulesine çık.") : _t("Muvakkithaneden haber geldi: bu gece ay tutulacak. Müneccim kulesinden en iyi 21:00'den sonra görünür."), "news");
   }
 });
 
@@ -597,5 +597,5 @@ minuteListeners.push(() => {
 hooks.calendarNote = () => {
   if (!S || !isOpen("gozlemevi") || GZ().calc !== dayIndex()) return "";
   const h = hijri();
-  return "🔭 " + _t("Gözlemevi hesabı: ") + MOON(h.d) + (GZ().ecl >= dayIndex() ? _t(" · ay tutulması yakında") : "");
+  return "✦ " + _t("Müneccim kulesi hesabı: ") + MOON(h.d) + (GZ().ecl >= dayIndex() ? _t(" · ay tutulması yakında") : "");
 };
