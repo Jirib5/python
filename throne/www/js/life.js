@@ -2,6 +2,7 @@
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
 import { drawFace } from "./face.js";
 import { _t } from "./i18n.js";
+import { drawSarik, drawBork } from "./sarik.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -89,16 +90,9 @@ export function person(ctx, x, y, s, o = {}) {
   drawFace(ctx, { fx, hc, s, hr, ry: hr * 1.13, ex: s * 0.016, skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
   // başlık
   if (hat === "sarik" || hat === "kavuk") {
-    const big = hat === "kavuk", W = s * (big ? 0.11 : 0.095), H = s * (big ? 0.1 : 0.06), cy = hc - s * (big ? 0.11 : 0.085);
-    if (o.hatColor !== "none") E(ctx, o.hatColor || "#a8452f", fx, cy - H * 0.6, W * 0.45, H * 0.6);
-    E(ctx, "#f4efe4", fx, cy, W, H);
-    if (detail) { ctx.strokeStyle = "#c8baa0"; ctx.lineWidth = Math.max(1, s * 0.007); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(fx, cy + i * H * 0.3, W * 0.96, H * 0.45, 0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); } }
-  } else if (hat === "bork") {   // yeniçeri börkü: uzun, arkaya kıvrılan yatırma, altın alınlık
-    ctx.fillStyle = "#f0e8d8"; ctx.strokeStyle = "#c8baa0"; ctx.lineWidth = Math.max(1, s * 0.007);
-    ctx.beginPath(); ctx.moveTo(fx - s * 0.075, hc - s * 0.06); ctx.lineTo(fx + s * 0.075, hc - s * 0.06); ctx.lineTo(fx + s * 0.05, hc - s * 0.2);
-    ctx.quadraticCurveTo(fx - s * 0.02, hc - s * 0.24, fx - s * 0.09, hc - s * 0.14); ctx.quadraticCurveTo(fx - s * 0.13, hc - s * 0.04, fx - s * 0.12, hc + s * 0.03); ctx.lineTo(fx - s * 0.085, hc - s * 0.04); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#c9a24a"; ctx.fillRect(fx - s * 0.078, hc - s * 0.08, s * 0.156, s * 0.026);
-    if (o.plume) E(ctx, o.plume, fx + s * 0.03, hc - s * 0.11, s * 0.014, s * 0.04);
+    drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || "#a8452f"), h: hat === "kavuk" ? 1 : 0.85, plume: o.plume, t, ry: hr * 1.13 });
+  } else if (hat === "bork") {   // yeniçeri börkü: ak keçe, altın alınlık ve kaşıklık, arkaya sarkan yatırma
+    drawBork(ctx, fx, hc, hr, { plume: o.plume });
   } else if (hat === "yasmak") {
     ctx.fillStyle = o.veil || "#efe6d6"; ctx.beginPath(); ctx.moveTo(fx - hr * 1.08, hc + s * 0.01); ctx.quadraticCurveTo(fx - hr * 1.15, hc - s * 0.1, fx, hc - s * 0.105);
     ctx.quadraticCurveTo(fx + hr * 1.15, hc - s * 0.1, fx + hr * 1.08, hc + s * 0.01); ctx.lineTo(fx + hr * 0.95, hc - s * 0.045); ctx.quadraticCurveTo(fx, hc - s * 0.085, fx - hr * 0.95, hc - s * 0.045); ctx.closePath(); ctx.fill();
@@ -106,7 +100,7 @@ export function person(ctx, x, y, s, o = {}) {
   } else if (hat === "takke") {
     ctx.fillStyle = o.hatColor || "#6a4a2a"; ctx.beginPath(); ctx.ellipse(fx, hc - s * 0.055, hr * 1.02, s * 0.05, 0, Math.PI, TAU); ctx.fill();
   }
-  if (o.plume && hat !== "bork") { E(ctx, o.plume, fx + s * 0.035, hc - s * 0.2, s * 0.016, s * 0.055); E(ctx, "#E8C27A", fx + s * 0.035, hc - s * 0.15, s * 0.011, s * 0.011); }
+  if (o.plume && hat !== "bork" && hat !== "sarik" && hat !== "kavuk") { E(ctx, o.plume, fx + s * 0.035, hc - s * 0.2, s * 0.016, s * 0.055); E(ctx, "#E8C27A", fx + s * 0.035, hc - s * 0.15, s * 0.011, s * 0.011); }
   ctx.restore();   // baş
   ctx.restore();
 }
