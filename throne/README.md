@@ -21,6 +21,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.43.0 güncellemesi: kitaplar ve görseller (B ve C partileri)
+
+- Kitaplar artık oyunu öğretiyor: her okuma en fazla bir yeni bilgi verir (ne yaparsan ne olur: divan saatleri, bahşiş, düello, kılıç bileme, devamlılık, kervan, ulufe…). Uzun kitaplarda bilgiler günlere eşit yayılır; arada bir gün "dünkü konu pekişti" denir.
+- Kimin hangi hediyeyi sevdiği kitaplarda yazmıyor; bunu Kethüda Hatun, Sipahi Bali, Abdi Efendi gibi o kişiyi tanıyanlardan öğreniyorsun.
+- Telefonda kitap açılınca iki dar sayfa yerine tek, geniş ve büyük yazılı bir okuma sayfası çıkıyor.
+- Oturan insan çizimi baştan yapıldı: omuzlar, iki kol, dizde duran eller, konuşurken ağır ağır kalkan el, yüz (göz, kaş, ağız), sakal, sarık ve annenin hotozlu baş örtüsü.
+- Annenin dairesi: duvar dibinde aynı zemine basan çekmeceli konsol ve ayna, yüklük dolabı, çeyiz sandığı, nişlerde çini vazo ve kitaplar. Gündüz annen elinde mektupla, sen karşısında; aranızda şerbet sehpası. Akşam sofrası da aynı odada kurulur.
+- Dershane: hoca karşında rahlesinin arkasında sana dönük, sen kendi rahlende kitabına eğilmişsin.
+- Savaş rüyası: arkadaki saflar sırtın üstüne düzgün basıyor; şehzadenin başının arkasındaki börk kalktı (yerine sarık ve sorguç), yakından geçen askerler ve atlılar silikleşiyor.
+
 ## 0.42.1 güncellemesi: oyuncu düzeltmeleri (A partisi)
 
 - Annenin ilk notundaki "altın ok" lafı kalktı; not artık yalnızca Bugün sekmesini gösteriyor. Ayarlardaki rehber açıklaması da "Günlük görevler ve ipuçları" oldu.
