@@ -136,6 +136,7 @@ export function istMonth(g, R) {
   for (const c of ["isp", "ven"]) if (alive(g, c) && atWar(g, "osm", c)) dk += 3;
   if (I.dev > 0) dk -= fleetTotal(g, "osm") >= 30 ? 9 : 4;
   if (I.reis > 0) dk -= 3;
+  if (C.pad && C.pad.cruise) dk -= 8;   // Akdeniz'deki donanma korsanı limanına kapatır
   if (g.m === 11 || g.m <= 1) dk -= 4;   // kışın deniz kapalı
   I.kor = clamp(I.kor + dk, 5, 100);
   // hafiyeler tertibi söndürür
