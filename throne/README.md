@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.83.0: kanun ve devlet işleri
+- Kerem Kaya'nın 0.82.0 sürümü (kaos ve seçimler) bu tarafla birleşti.
+- Yeni saray kartı **Kanun ve devlet işleri**:
+  - **Kanunname:** narh, ihtisap, tımar yoklaması, avarız artırımı, kahve yasağı, tütün yasağı (1605 sonrası) ve sikke tashihi. Aynı anda en çok dört kanun yürürlükte olur; her kanunun her ay bir etkisi var. Yeni kanun altı ay dolmadan kaldırılamaz.
+  - **Arz Odası dilekçeleri:** her ay iki ya da üç kısa dilekçe; tek tıkla kabul ya da ret.
+  - **Hint Okyanusu seferi:** Basra ya da Aden elindeyse kadırgalar sekiz aylık sefere çıkar. Başarırsa ganimet ve kalıcı baharat geliri, bozulursa şan ve moral kaybı. Süveyş kanalı açıksa şans artar.
+- **Barış pazarlığı:** bir yıldan uzun süren savaşta düşman sulh ister. Tazminat, komşu bir vilayet ya da beyaz barış istenebilir; şans iki ordunun gücüne, şana ve iknaya bağlı.
+- **Salgın:** bir liman şehrinde başlar, komşu vilayetlere yayılır; hazineyi ve huzuru kemirir. Karantina yayılmayı yavaşlatır, tabipler sönmesini hızlandırır.
+
 ## 0.82.0: kaos ve seçimler (oyunun ilerisi)
 - Devlet yoruldukça büyük olaylar gelir (her ay en çok bir tane, aralarında 4–8 ay; bazı seçimlerin sonucu aylar sonra döner):
   - **Ortacami'de ayak divanı:** nizam, disiplin ya da huzur düşükse ocak ve ulemanın bir kısmı baş ister. Başları ver, bahşiş dağıt, bostancılarla bastır ya da ayak divanına kendin çık. Bastırma ya da konuşma tutmazsa **hal'**: padişah tahttan indirilir, Kafes'teki kardeş (yoksa veliaht) tahta çıkar, eski padişah Kafes'e girer. Kafes'te büyüyen şehzade devlet görmemiştir.
