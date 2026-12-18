@@ -23,6 +23,8 @@ function glow(ctx, x, y, r, col, a = 1) {
 function stars(ctx, w, h, d, n = 70, top = 0.65) {
   for (let i = 0; i < n; i++) { const a = 0.35 + 0.65 * Math.abs(Math.sin(d * (0.6 + rnd(i) * 1.6) + i)); E(ctx, `rgba(255,248,225,${a * 0.85})`, rnd(i + 3) * w, rnd(i + 7) * h * top, 0.7 + rnd(i + 11) * 1.3, 0.7 + rnd(i + 11) * 1.3); }
 }
+// sırtın o noktadaki yüksekliği: üstünde duran saflar ve tuğlar aynı çizgiye basar
+const ridgeAt = (x, w, y, amp, seed, off = 0) => { const q = (x + off) / (w * 0.16); return y - amp * (0.55 * Math.sin(q + seed) + 0.3 * Math.sin(q * 2.3 + seed * 2) + 0.15 * Math.sin(q * 4.7 + seed)); };
 function ridge(ctx, col, w, y, amp, seed, off = 0, bottom) {
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, bottom);
   for (let i = 0; i <= 60; i++) { const u = i / 60, q = (u * w + off) / (w * 0.16); ctx.lineTo(u * w, y - amp * (0.55 * Math.sin(q + seed) + 0.3 * Math.sin(q * 2.3 + seed * 2) + 0.15 * Math.sin(q * 4.7 + seed))); }
@@ -53,9 +55,13 @@ function soldier(ctx, x, y, s, side, t, fight, look, opt = {}) {
   ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.95); ctx.lineTo(s * 0.13, -s * 0.95); ctx.lineTo(s * 0.18, -s * 0.38); ctx.lineTo(-s * 0.18, -s * 0.38); ctx.fill();
   if (look) { ctx.fillStyle = look.trim || "#E8C27A"; ctx.fillRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.04); }
   E(ctx, "#c99a74", 0, -s * 1.05, s * 0.09, s * 0.1);
-  if (side > 0) {
+  if (look) {   // şehzade: başının arkasına sarkan börk değil, başına oturan sarık ve sorguç
+    E(ctx, "#a8452f", 0, -s * 1.2, s * 0.06, s * 0.05);
+    E(ctx, "#f4efe4", 0, -s * 1.15, s * 0.13, s * 0.075);
+    ctx.strokeStyle = "#cbbca0"; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.ellipse(0, -s * 1.14, s * 0.125, s * 0.035, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    if (look.plume) { E(ctx, look.plume, s * 0.05, -s * 1.27, s * 0.022, s * 0.08); E(ctx, "#E8C27A", s * 0.05, -s * 1.2, s * 0.018, s * 0.018); }
+  } else if (side > 0) {
     ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 1.1); ctx.lineTo(s * 0.1, -s * 1.1); ctx.quadraticCurveTo(s * 0.02, -s * 1.4, -s * 0.22, -s * 1.38); ctx.quadraticCurveTo(-s * 0.08, -s * 1.3, -s * 0.1, -s * 1.1); ctx.fill();
-    if (look && look.plume) E(ctx, look.plume, s * 0.02, -s * 1.3, s * 0.025, s * 0.1);
   } else { ctx.fillStyle = "#9aa4b0"; ctx.beginPath(); ctx.arc(0, -s * 1.12, s * 0.11, Math.PI, 0); ctx.fill(); ctx.fillRect(-s * 0.16, -s * 1.13, s * 0.32, s * 0.025); }
   const a = -0.4 - swing * 1.1, hx = s * 0.12 + Math.cos(a) * s * 0.3, hy = -s * 0.85 + Math.sin(a) * s * 0.3;
   ctx.strokeStyle = robe; ctx.lineWidth = s * 0.08; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.88); ctx.lineTo(hx, hy); ctx.stroke();
@@ -89,10 +95,10 @@ function soldier(ctx, x, y, s, side, t, fight, look, opt = {}) {
   ctx.restore();
 }
 // uzak saflar: mızrak ormanı ve sancaklar
-function ranks(ctx, x0, x1, y, s, col, d, seed, side) {
+function ranks(ctx, x0, x1, y0, s, col, d, seed, side, yAt) {
   const n = Math.max(6, Math.round((x1 - x0) / (s * 0.22)));
   for (let i = 0; i < n; i++) {
-    const x = lerp(x0, x1, i / (n - 1)) + Math.sin(d * 2 + i * 1.7 + seed) * s * 0.03, bob = Math.abs(Math.sin(d * 3 + i)) * s * 0.03;
+    const x = lerp(x0, x1, i / (n - 1)) + Math.sin(d * 2 + i * 1.7 + seed) * s * 0.03, y = yAt ? yAt(x) + s * 0.04 : y0, bob = Math.abs(Math.sin(d * 3 + i)) * s * 0.03;
     E(ctx, col, x, y - s * 0.35 - bob, s * 0.08, s * 0.32);
     E(ctx, side > 0 ? "#efe6d6" : "#8a94a0", x, y - s * 0.72 - bob, s * 0.07, s * 0.06);
     if (i % 2 === 0) { ctx.strokeStyle = "rgba(40,24,14,.8)"; ctx.lineWidth = Math.max(1, s * 0.025); ctx.beginPath(); ctx.moveTo(x + s * 0.06, y - s * 0.3); ctx.lineTo(x + s * 0.12 * side, y - s * 1.25 - bob); ctx.stroke(); }
@@ -126,11 +132,12 @@ D.savas = (ctx, w, h, d, look) => {
   for (const [dx, th] of [[-0.12, 0.16], [0, 0.22], [0.12, 0.14]]) ctx.fillRect(kx + dx * u - u * 0.025, ky - th * u, u * 0.05, th * u);
   for (let i = 0; i < 7; i++) { const k = (d * 0.12 + rnd(i)) % 1; E(ctx, `rgba(60,30,26,${0.5 * (1 - k)})`, kx + (rnd(i + 2) - 0.5) * u * 0.1 + k * u * 0.15, ky - u * 0.2 - k * u * 0.4, u * (0.04 + k * 0.1), u * (0.03 + k * 0.07)); }
   E(ctx, `rgba(255,140,60,${0.5 + 0.3 * Math.sin(d * 9)})`, kx, ky - u * 0.2, u * 0.03, u * 0.04);
-  ridge(ctx, "#4a1a12", w, h * 0.68, u * 0.035, 3.1, 0, h);
-  // iki ordunun safları
-  ranks(ctx, -w * 0.05, w * 0.42, h * 0.7, u * 0.13, "#5a1418", d, 1, 1);
-  ranks(ctx, w * 0.58, w * 1.05, h * 0.7, u * 0.13, "#22262e", d, 4, -1);
-  tug(ctx, w * 0.12, h * 0.68, u * 0.24, d); tug(ctx, w * 0.32, h * 0.68, u * 0.22, d + 1);
+  // iki ordunun safları: hepsi aynı sırtın üstüne basar (biri havada, biri gömülü durmasın)
+  const RY = x => ridgeAt(x, w, h * 0.68, u * 0.02, 3.1);
+  ranks(ctx, -w * 0.05, w * 0.42, 0, u * 0.13, "#5a1418", d, 1, 1, RY);
+  ranks(ctx, w * 0.58, w * 1.05, 0, u * 0.13, "#22262e", d, 4, -1, RY);
+  ridge(ctx, "#4a1a12", w, h * 0.68, u * 0.02, 3.1, 0, h);
+  tug(ctx, w * 0.12, RY(w * 0.12) + u * 0.02, u * 0.24, d); tug(ctx, w * 0.32, RY(w * 0.32) + u * 0.02, u * 0.22, d + 1);
   // toplar: ateş, alev, duman halkası
   for (let c = 0; c < 2; c++) {
     const cx = w * (0.22 + c * 0.14), cy = h * 0.76, per = 3.4, k = ((d + c * 1.7) % per) / per;
@@ -150,11 +157,14 @@ D.savas = (ctx, w, h, d, look) => {
   }
   // ön saflar yürür, ortada çarpışır
   const ground = h * 0.88, s0 = u * 0.2, meet = ease(d / 4);
+  // senin başının arkası boş kalsın: sana yakın geçen asker ve atlılar silikleşir
+  const heroX = w * 0.36, heroClear = x => clamp01((Math.abs(x - heroX) - s0 * 0.3) / (s0 * 0.35)) * 0.85 + 0.15;
   for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) {
     const sz = s0 * (0.55 + r * 0.25), y = ground - (1 - r) * s0 * 0.25;
     const lx = lerp(-s0 * 0.6, w * 0.46, meet) - i * s0 * 0.42 - r * s0 * 0.2, rx = lerp(w + s0 * 0.6, w * 0.54, meet) + i * s0 * 0.42 + r * s0 * 0.2;
-    soldier(ctx, lx, y, sz, 1, d + i * 0.7 + r, meet > 0.9);
-    soldier(ctx, rx, y, sz, -1, d + i * 0.9 + r * 2, meet > 0.9);
+    ctx.globalAlpha = heroClear(lx); soldier(ctx, lx, y, sz, 1, d + i * 0.7 + r, meet > 0.9);
+    ctx.globalAlpha = heroClear(rx); soldier(ctx, rx, y, sz, -1, d + i * 0.9 + r * 2, meet > 0.9);
+    ctx.globalAlpha = 1;
   }
   if (meet > 0.9) for (let i = 0; i < 12; i++) {
     const k = (d * 2.2 + rnd(i + 40)) % 1;
@@ -162,7 +172,7 @@ D.savas = (ctx, w, h, d, look) => {
     ctx.beginPath(); ctx.arc(w * 0.5 + (rnd(i) - 0.5) * s0 * 1.2 + k * s0 * (rnd(i + 3) - 0.5), ground - s0 * 0.7 - k * s0 * 0.5 + (rnd(i + 8) - 0.5) * s0 * 0.4, 1.5 + 2 * (1 - k), 0, TAU); ctx.fill();
   }
   // sipahi akını: üç atlı dörtnala
-  for (let i = 0; i < 3; i++) gallopHorse(ctx, wrap(d * w * 0.22 - w * 0.25 - i * u * 0.32, -w * 0.3, w * 1.3), ground - s0 * 0.5 + i * s0 * 0.08, s0 * (0.55 + i * 0.05), d + i * 0.3, { k: 0.72 + i * 0.05, dir: 1, coat: ["#3a2a20", "#6a4026", "#2a1e18"][i], rider: { robe: "#7a1424", head: "sipahi", lance: true } });
+  for (let i = 0; i < 3; i++) { const hx = wrap(d * w * 0.22 - w * 0.25 - i * u * 0.32, -w * 0.3, w * 1.3); ctx.globalAlpha = heroClear(hx); gallopHorse(ctx, hx, ground - s0 * 0.5 + i * s0 * 0.08, s0 * (0.55 + i * 0.05), d + i * 0.3, { k: 0.72 + i * 0.05, dir: 1, coat: ["#3a2a20", "#6a4026", "#2a1e18"][i], rider: { robe: "#7a1424", head: "sipahi", lance: true } }); ctx.globalAlpha = 1; }
   // toz ve yükselen közler
   for (let i = 0; i < 26; i++) { const k = (d * 0.08 + rnd(i + 70)) % 1; E(ctx, `rgba(255,${150 + 80 * rnd(i)},90,${0.7 * Math.sin(k * Math.PI)})`, rnd(i + 90) * w + Math.sin(d + i) * u * 0.02, h * (0.95 - k * 0.8), 1 + rnd(i) * 1.6, 1 + rnd(i) * 1.6); }
   // sen: önde, bir tümseğin üstünde, kılıcın havada
