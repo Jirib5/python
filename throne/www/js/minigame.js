@@ -26,7 +26,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     const shots = [];
     let t0 = performance.now(), flying = null, done = false, raf = 0, doneAt = 0;
     let wind = (Math.random() * 2 - 1);
-    const amp = Math.max(0.20, 0.9 - skill / 50);     // beceri arttıkça salınım daralır
+    const amp = Math.max(0.22, 1.3 - skill / 28);     // beceri arttıkça salınım daralır (acemi el çok titrer)
     const speed = 1.0 + Math.max(0, 40 - skill) / 45;  // ve yavaşlar
     let ready = performance.now(), holdAt = 0, bonusHits = 0;
     let bonus = null; // { x, y, from, to }: kısa süre beliren altın halka
@@ -36,7 +36,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     const breath = now => {
       if (!holdAt) return { k: 1, left: 1 };
       const d = (now - holdAt) / 1000;
-      if (d < 2.5) return { k: 1 - 0.5 * Math.min(1, d / 0.25), left: 1 - d / 2.5 };
+      if (d < 2.5) return { k: 1 - 0.28 * Math.min(1, d / 0.25), left: 1 - d / 2.5 };
       return { k: 1.7 + Math.sin(now / 40) * 0.25, left: 0 };
     };
     // her oktan sonra 2 sn: yay yeniden gerilir, nişan geniş başlar ve durulur
@@ -48,7 +48,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       if (L.mounted) y += Math.sin((now - t0) / 1000 * 9) * 0.18 * (holdAt ? 0.75 : 1); // at sırtında sarsıntı
       return [x, y];
     };
-    const ringScore = d => L.kind ? (d < 1 ? 10 : 0) : d < 0.2 ? 10 : d < 0.4 ? 8 : d < 0.6 ? 6 : d < 0.8 ? 4 : d < 1 ? 2 : 0;
+    const ringScore = d => L.kind ? (d < 1 ? 10 : 0) : d < 0.24 ? 10 : d < 0.43 ? 8 : d < 0.62 ? 6 : d < 0.81 ? 4 : d < 1 ? 2 : 0;   // halkalar art2.target ile aynı
     let lastHit = -9999;   // elma düşer / mum söner, sonra yenisi konur
     const total = () => shots.reduce((a, s) => a + s.score + (s.bonus || 0), 0);
 

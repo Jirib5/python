@@ -3,7 +3,7 @@ import { _t, LOC, isEN, ord } from "./i18n.js";
 import { S, hooks, dayIndex, mod, journal } from "./state.js";
 import { WEEKDAYS, C } from "./config.js";
 import { ITEM, has, count, earn } from "./shop.js";
-import { posmod } from "./util.js";
+import { posmod, meets, needWord } from "./util.js";
 
 // ---------- atlar: hız, nefes (dayanıklılık), uysallık
 export const HORSES = {
@@ -73,9 +73,9 @@ export const itibarWord = (v = itibar()) => v >= 70 ? _t("Herkesçe bilinir") : 
 export function needBlock(it) {
   if (!it.need) return "";
   const n = it.need, tr = S.p.traits;
-  if (n.kuvvet && (tr.kuvvet || 0) < n.kuvvet) return _t("Bunu kaldıracak kolun yok: kuvvet ") + n.kuvvet + _t(" gerekir (şu an ") + Math.floor(tr.kuvvet || 0) + _t("). Kılıç ve ok talimiyle gelişir.");
-  if (n.sosyal && (tr.sosyal || 0) < n.sosyal) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\" Sosyal beceri ") + n.sosyal + _t(" gerekir (şu an ") + Math.floor(tr.sosyal || 0) + ").";
-  if (n.binicilik && (tr.binicilik || 0) < n.binicilik) return _t("Seyis Hasan bu atı sana vermez: binicilik ") + n.binicilik + _t(" gerekir (şu an ") + Math.floor(tr.binicilik || 0) + ").";
+  if (n.kuvvet && !meets(tr.kuvvet || 0, n.kuvvet)) return _t("Bunu kaldıracak kolun yok.") + " " + needWord(_t("Kuvvet"), n.kuvvet, tr.kuvvet || 0) + _t(" Kılıç ve ok talimiyle gelişir.");
+  if (n.sosyal && !meets(tr.sosyal || 0, n.sosyal)) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\"") + " " + needWord(_t("Sosyal beceri"), n.sosyal, tr.sosyal || 0);
+  if (n.binicilik && !meets(tr.binicilik || 0, n.binicilik)) return _t("Seyis Hasan bu atı sana vermez.") + " " + needWord(_t("Binicilik"), n.binicilik, tr.binicilik || 0);
   if (n.itibar && itibar() < n.itibar) return (it.kind === "horse" ? _t("Hacı Ömer bu atı") : it.kind === "outfit" ? _t("Terzi bunu") : _t("Hacı Ömer bunu")) + _t(" ancak adı duyulmuş birine verir: itibar ") + n.itibar + _t(" gerekir (şu an ") + Math.floor(itibar()) + _t("). İtibar; koşu, olaylar ve adil kararlarla gelir.");
   return "";
 }

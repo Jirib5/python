@@ -93,7 +93,9 @@ async function learn(sc, r) {
   if (r.need) take(r.need);
   setFlag("mutfak_tarif");
   // ilk adımı usta kendisi yapar, gösterir; ikinci adımdan sonrası şehzadede
-  const order = [r.steps[0]], mix = shuffled(r.steps.slice(1));
+  // başka tariflerden iki yanlış adım da tezgâhta durur: son adımda bile seçim kalır
+  const decoys = shuffled(RECIPES.filter(x => x.id !== r.id).flatMap(x => x.steps.slice(1))).slice(0, 2);
+  const order = [r.steps[0]], mix = shuffled([...r.steps.slice(1), ...decoys]);
   const ask = () => {
     const i = order.length;
     sc.setText(_t("Malzemeler tezgâhta: ") + r.name + (i === 1 ? _t(". Hüseyin Usta kepçeyi alıp ilk işi kendisi yapıyor: \"Bakın, şehzadem, böyle başlanır. Gerisi sizde.\"\n\n") : _t(". Hüseyin Usta kollarını kavuşturmuş, izliyor: \"Buyurun şehzadem, sıra sizde.\"\n\n")) +

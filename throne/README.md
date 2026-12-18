@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.53.0 güncellemesi: test raporu R4, denge
+- Kılıç düellosu: rakip 3 canla başlar, savuşturma alanı genişledi, her iki savuşturmada bir karşı vuruş gelir.
+- Okçuluk: nişan salınımı beceriye göre daha yumuşak düşer; halkalar hedef çizimiyle aynı.
+- Beceri eşikleri: 1 puanlık pay var; kilitli seçenekler artık sayı yerine "biraz daha gelişmeli / daha gelişmeli / çok zayıf" der.
+- Boş vakit işleri artık kilitlenmez; sınırdan sonra yapılabilir ama kazancı azdır. Bekleme süreleri kısaldı.
+- Oyun kaybetmek zekâ düşürmez; babayla aynı ikindi bir rövanş oynanabilir.
+- Sekiz yıl seçiminde her alana temel kazanç verildi.
+- Tarif bulmacasına başka tariflerden iki şaşırtma adımı eklendi.
+- Mangala: oyunu bitiren, tahtada kalan taşları alır.
+- Talim ciridinde "0 akçe" yerine "Ödül yok" yazar.
+
 ## 0.52.0 güncellemesi: saat, süre ve hava (test raporu, 3. parti)
 
 - Babanın divanı artık zaman alıyor (bir buçuk saat); arzuhal divanındaki her karar süresini yazıldığı gibi harcıyor.
