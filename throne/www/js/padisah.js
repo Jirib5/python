@@ -118,6 +118,7 @@ const SINAN_DIES = 1588 * 12 + 3;   // Nisan 1588
 export const sinanAlive = g => monthIdx(g) < SINAN_DIES;
 export const MAX_WORKS = 2;
 export const projCost = (g, id) => scaledCost(g, PROJ_BY[id].cost);
+export const projCity = id => id === "selimiye" ? "edirne" : "istanbul";
 export function projLock(g, id) {
   const P = ensurePad(g), X = PROJ_BY[id];
   if (P.done[id]) return _t("Tamamlandı.");
@@ -125,6 +126,7 @@ export function projLock(g, id) {
   if (g.y < X.from) return X.from + _t(" yılından önce olmaz.");
   if (P.work.length >= MAX_WORKS) return _t("Mimarbaşının elinde iki yapı var.");
   if (g.owner.istanbul !== g.player) return _t("Başkent elinde değil.");
+  if (g.owner[projCity(id)] !== g.player) return PROV[projCity(id)].name + _t(" düşman elinde.");
   return null;
 }
 export function startProj(g, id) {
@@ -163,6 +165,8 @@ export function padisahMonth(g, R) {
   // yapılar: her ay taksit ödenir; para yoksa iş durur
   for (const w of P.work.slice()) {
     const X = PROJ_BY[w.id], left = Math.max(1, w.mo - Math.round(w.prog * w.mo)), pay = Math.round(w.rest / left);
+    if (g.owner[projCity(w.id)] !== g.player) { w.stall = (w.stall || 0) + 1; w.why = "foe"; if (w.stall === 1) logEv(g, X.n() + _t(": iş durdu"), PROV[projCity(w.id)].name + _t(" düşman elinde; ustalar iskeleyi bırakıp kaçtı."), "olay", [g.player]); continue; }
+    w.why = "gold";
     if (k.gold < pay) { w.stall = (w.stall || 0) + 1; if (w.stall === 1) logEv(g, X.n() + _t(": iş durdu"), _t("Hazine ustaların gündeliğini ödeyemedi; iskelede kimse yok."), "olay", [g.player]); continue; }
     k.gold -= pay; w.rest -= pay; w.stall = 0;
     w.prog = Math.min(1, w.prog + 1 / w.mo);
@@ -222,9 +226,10 @@ function seferMonth(g, R) {
   const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
   const end = (t, x, good) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
   if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
+  if (!atWar(g, pl, S.foe) && g.owner[S.p] !== pl) { for (const a of alive) a.path = []; return end(_t("Sefer barışla bitti"), _t("Barış yapıldı; tuğlar indirildi. Ordular bulundukları yerde konakladı, kimse gazi olmadan döndü."), false); }
   if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false); }
   if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }
-  if (S.sultan) C.nizam = clamp(C.nizam - 0.4, 0, 100);   // padişah başkentte değil
+  if (S.sultan && g.armies.some(a => a.o === pl && a.gen === "sultan")) C.nizam = clamp(C.nizam - 0.4, 0, 100);   // padişah başkentte değil
 }
 
 // ------------------------------------------------------------ Donanma-yı Hümâyun'un yaz seferi
@@ -257,7 +262,7 @@ function cruiseMonth(g, R) {
   if (foes.length && r() < 0.3) {
     const e = foes[Math.floor(r() * foes.length)];
     const sA = f.n * f.mor * fleetMul(g, f) * (1 + sk * 0.03) * (0.75 + r() * 0.5), sB = e.n * e.mor * (0.75 + r() * 0.5);
-    if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
+    if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; if (g.court.ist) g.court.ist.kor = clamp(g.court.ist.kor - 10, 5, 100); Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
     else { const lost = Math.round(f.n * 0.3); f.n -= lost; Q.lost += lost; f.mor = Math.max(0.2, f.mor - 0.3); g.c[pl].pres -= 3; Q.notes.push(COUNTRIES[e.o].short + _t(" donanmasına yenildik; ") + lost + _t(" gemi kaybettik.")); }
     g.fleets = g.fleets.filter(x => x.n > 0);
   }

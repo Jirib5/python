@@ -362,7 +362,7 @@ function cruiseBox() {
   const L = P.lastCruise ? `<small>${esc(_t("Son sefer"))}: ${esc(_t("ganimet"))} ${P.lastCruise.loot} · ${esc(_t("esir gemi"))} ${P.lastCruise.took} · ${esc(_t("kayıp"))} ${P.lastCruise.lost}</small>` : "";
   if (!cruiseSeason(G)) return `<div class="rw-sefer"><b>${esc(_t("Akdeniz seferi"))}</b><small>${esc(_t("Donanma Nisan ile Ağustos arasında denize çıkar; kışın limanda bekler."))}</small>${L}</div>`;
   const fl = cruiseFleets(G).map(f => `<button type="button" class="b s main" data-rw="cruise" data-arg="${f.id}">${esc(PROV[f.p].name)}: ${f.n} ${esc(_t("gemi"))}</button>`).join(" ");
-  return `<div class="rw-sefer"><b>${esc(_t("Akdeniz seferi"))}</b><small>${esc(_t("Üç ay sürer: tüccar gemisi ve ganimet; fırtına ve düşman donanması da çıkabilir. Kaptan-ı deryanın deniz becerisi önemlidir. Erzak:"))} ${cruiseCost(G)}</small>${L}<div class="rw-acts">${fl || esc(_t("En az 20 gemilik, limanda bekleyen bir donanma gerekir."))}</div></div>`;
+  return `<div class="rw-sefer"><b>${esc(_t("Akdeniz seferi"))}</b><small>${esc(_t("Üç ay sürer: tüccar gemisi ve ganimet; fırtına ve düşman donanması da çıkabilir. Kaptan-ı deryanın deniz becerisi önemlidir. Erzak:"))} ${cruiseCost(G)}</small><small>${esc(_t("Donanma denizdeyken korsan tehdidi azalır; kazanılan her deniz savaşı korsanı daha da sindirir."))}</small>${L}<div class="rw-acts">${fl || esc(_t("En az 20 gemilik, limanda bekleyen bir donanma gerekir."))}</div></div>`;
 }
 // ---------- donanma: gemi türleri ve tersane
 const SCOL = { kad: "#8a5a32", bas: "#c8a24a", mav: "#6a4426", kal: "#3e5a74" };
@@ -389,7 +389,7 @@ function yardModal(p) {
 function hassaModal() {
   const P = ensurePad(G), me = G.c[G.player];
   const head = sinanAlive(G) ? _t("Mimarbaşı Koca Sinan Ağa. Yaşı seksenin üstünde; ama eli hâlâ cetvelde.") : _t("Mimarbaşı Davud Ağa. Sinan'ın çırağı; yapılar eskisinden uzun sürüyor.");
-  const work = P.work.map(w => { const X = PROJ_BY[w.id], left = Math.max(0, w.mo - Math.round(w.prog * w.mo)); return `<div class="rw-proj on"><b>${esc(X.n())}</b><span class="rw-bar"><i style="width:${Math.round(w.prog * 100)}%;background:${w.stall ? "#c0392b" : "#c8a24a"}"></i></span><small>${w.stall ? esc(_t("İş durdu: hazine gündeliği ödeyemiyor.")) : left + " " + esc(_t("ay kaldı")) + " · " + esc(_t("kalan taksit")) + " " + Math.round(w.rest)}</small></div>`; }).join("");
+  const work = P.work.map(w => { const X = PROJ_BY[w.id], left = Math.max(0, w.mo - Math.round(w.prog * w.mo)); return `<div class="rw-proj on"><b>${esc(X.n())}</b><span class="rw-bar"><i style="width:${Math.round(w.prog * 100)}%;background:${w.stall ? "#c0392b" : "#c8a24a"}"></i></span><small>${w.stall ? esc(w.why === "foe" ? _t("İş durdu: şehir düşman elinde.") : _t("İş durdu: hazine gündeliği ödeyemiyor.")) : left + " " + esc(_t("ay kaldı")) + " · " + esc(_t("kalan taksit")) + " " + Math.round(w.rest)}</small></div>`; }).join("");
   const rest = PROJ.filter(X => !P.work.some(w => w.id === X.id)).map(X => {
     if (P.done[X.id] != null) return `<div class="rw-proj done"><b>✓ ${esc(X.n())}</b><small>${esc(monthName(P.done[X.id]))} ${Math.floor(P.done[X.id] / 12)}</small></div>`;
     const lock = projLock(G, X.id), cost = projCost(G, X.id), first = Math.round(cost * 0.3);

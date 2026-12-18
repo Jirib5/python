@@ -27,9 +27,11 @@
 - Tersane: kadırga, baştarda, mavna ve kalyon kızakta sırayla yapılır; gemi türü donanmanın gücünü belirler.
 - Sahnede iskeleler ve vinçler, biten yapılar, kızaktaki gemi kaburgaları, atlı sipahiler, toplar, kalyonlar ve martılar görünür. Enderun Kütüphanesi (1719) yerine Enderun Mektebi yazıldı.
 - Sefer-i Hümâyun (Bâbüsselâm): savaştaki bir düşman şehrini hedef seç, yakın orduları topla, istersen padişah bizzat sefere çıksın. Tuğlar sarayın önüne dikilir. Şehir alınınca şan ve nizam; ordular erirse ya da on ay geçerse sefer sonuçsuz biter. Padişah seferdeyken başkentte nizam yavaşça düşer.
-- Akdeniz seferi (Tersane): Nisan–Ağustos arasında en az 20 gemilik donanma üç aylığına açılır. Tüccar gemisi ve ganimet, esir kadırga, fırtına ve düşman donanmasıyla çarpışma; kaptan-ı deryanın deniz becerisi sonucu etkiler. Sahnede ufukta uzaklaşan yelkenler görünür.
+- Akdeniz seferi (Tersane): Nisan–Ağustos arasında en az 20 gemilik donanma üç aylığına açılır. Tüccar gemisi ve ganimet, esir kadırga, fırtına ve düşman donanmasıyla çarpışma; kaptan-ı deryanın deniz becerisi sonucu etkiler. Sahnede ufukta uzaklaşan yelkenler görünür. Donanma denizdeyken korsan tehdidi azalır.
 - Hassa Mimarları penceresinde "Vilayetlerde imar defteri": her şehirde hangi yapının olduğu tek tabloda; şehre dokununca inşa paneli açılır.
 - Düzeltme: pencerelerin içindeki bazı düğmeler (Temel at, gemi ısmarla) tıklamaya cevap vermiyordu.
+- Büyük yapı, bulunduğu şehir düşman eline geçerse durur (Selimiye için Edirne, ötekiler için İstanbul).
+- İngilizcede çevrilmemiş kalan tek kelimeler çevrildi (ay, temel, asker, kale, gelir, liman, memnun, huzursuz, bereketli…).
 
 ## 0.58.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
 - Ortam sesi her yere göre ayrı: bahçede havuz ve kuşlar, ahırda at solutması ve toynak, mutfakta ocak çıtırtısı ve kaynayan kazan, talimde uzaktan kılıç ve yay sesi.
