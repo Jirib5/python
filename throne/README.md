@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.48.0 güncellemesi: mevsimler
+
+Şehzade tarafındaki dış mekânlar artık takvimle birlikte değişiyor.
+
+- **Güz (eylül–kasım):** ağaçlar yavaş yavaş sararıp kızarır, çimen solar, rüzgârda yapraklar uçuşur.
+- **Kış (aralık–şubat):** ağaçlar yapraksız kalır, tarhlar boşalır. Kar yağdığı gün ve ardından iki gün damlar, kale kuleleri, kubbeler, tepeler ve yollar karla örtülür.
+- **Bahar (mart–nisan):** ağaçlar beyaz ve pembe çiçek açar, havada çiçek yaprakları uçuşur.
+- **Günün havası görünür:** yağmurlu günde gök kapanır, yağmur yağar, yerde damla halkaları belirir; karlı günde kar taneleri düşer; rüzgârlı günde yapraklar ve toz savrulur. Kötü havada kuşlar uçmaz.
+- Bahçe, talim meydanı, avlu, kale manzarası, okmeydanı ve şehir sahnelerinin hepsinde geçerli.
+- **Düzeltme:** günün havası hesabındaki bir hata yüzünden günlerin yarısı yağmurlu çıkıyordu; artık aya göre doğru oranda yağıyor (yazın kurak, kışın yağışlı).
+
 ## 0.47.0 güncellemesi: şehre çıkış
 
 Sarayın kapısı artık şehre açılıyor. Dış avludan **muhafızlarla şehre inebilirsin** (günde bir kez, 08:00–17:00 arası; akşam ezanından önce dönmek gerek).
