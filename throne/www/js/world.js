@@ -316,6 +316,21 @@ export const SUCCESSION = [
   [1595, 1, "osm", _t("III. Mehmed"), 1566, _t("Sultan III. Murad vefat etti; oğlu III. Mehmed tahta çıktı.")],
   [1598, 1, "mos", _t("Boris Godunov"), 1552, _t("Çar Fyodor çocuksuz öldü; Rurik hanedanı sona erdi. Boris Godunov çar seçildi.")],
   [1598, 9, "isp", _t("III. Felipe"), 1578, _t("II. Felipe Escorial'de öldü; oğlu III. Felipe kral oldu.")],
+  // 1600 sonrası (0.62.0)
+  [1603, 4, "ing", _t("I. James"), 1566, _t("Kraliçe Elizabeth çocuksuz öldü. İskoçya kralı VI. James, I. James olarak İngiltere tahtına da oturdu.")],
+  [1603, 8, "fas", _t("Zeydan en-Nasır"), 1574, _t("Ahmed el-Mansur vebadan öldü. Oğulları tahta ortak çıktı; Fas iç savaşa sürükleniyor.")],
+  [1604, 3, "isv", _t("IX. Karl"), 1550, _t("Zygmunt'un amcası Karl, İsveç tahtını resmen aldı. İsveç ile Lehistan arasındaki kan davası sürecek.")],
+  [1605, 5, "pap", _t("V. Paulus"), 1552, _t("V. Paulus papa seçildi.")],
+  [1605, 6, "mos", _t("Yalancı Dimitri"), 1581, _t("Boris Godunov ani bir ölümle gitti. Korkunç İvan'ın oğlu olduğunu söyleyen biri Leh askeriyle Moskova'ya girdi ve çar oldu.")],
+  [1606, 5, "mos", _t("Vasili Şuyski"), 1552, _t("Moskova boyarları Yalancı Dimitri'yi öldürdü; Vasili Şuyski çar oldu. 'Karışıklık Devri' derinleşiyor.")],
+  [1606, 1, "ven", _t("Leonardo Donà"), 1536, _t("Leonardo Donà Venedik dojı oldu; Papa ile arası açık bir doj.")],
+  [1610, 5, "fra", _t("XIII. Louis"), 1601, _t("IV. Henri Paris'te bir bıçaklının elinde öldü. Dokuz yaşındaki XIII. Louis kral; ülkeyi annesi Marie de Médicis yönetiyor.")],
+  [1611, 10, "isv", _t("II. Gustav Adolf"), 1594, _t("IX. Karl öldü; on yedi yaşındaki oğlu Gustav Adolf İsveç kralı oldu.")],
+  [1612, 1, "hab", _t("Matthias"), 1557, _t("İmparator II. Rudolf Prag'da öldü; kardeşi Matthias imparator oldu.")],
+  [1613, 2, "mos", _t("Mihail Romanov"), 1596, _t("Zemski Sobor on altı yaşındaki Mihail Romanov'u çar seçti. Karışıklık Devri bitiyor; Romanov hanedanı başlıyor.")],
+  [1619, 3, "hab", _t("II. Ferdinand"), 1578, _t("İmparator Matthias öldü. Koyu Katolik II. Ferdinand imparator oldu; Bohemya ona karşı ayaklandı.")],
+  [1621, 2, "pap", _t("XV. Gregorius"), 1554, _t("XV. Gregorius papa seçildi.")],
+  [1621, 3, "isp", _t("IV. Felipe"), 1605, _t("III. Felipe öldü; on altı yaşındaki IV. Felipe kral oldu. Ülkeyi gözdesi Olivares yönetecek.")],
 ];
 
 // ------------------------------------------------------------ tarihî olaylar
@@ -357,6 +372,29 @@ export const EVENTS = [
   { y: 1598, m: 4, who: ["fra"], t: _t("Nantes Fermanı"), x: _t("IV. Henri Protestanlara din özgürlüğü tanıyan Nantes Fermanı'nı ilan etti. Fransa'da din savaşları sona erdi."), fx: (G, a) => a.boost("fra", 300) },
   { y: 1598, m: 5, who: ["isp", "fra"], t: _t("Vervins Barışı"), x: _t("İspanya ile Fransa Vervins'de barış imzaladı."), peace: ["isp", "fra"] },
   { y: 1600, m: 10, who: ["osm", "hab"], t: _t("Kanije"), x: _t("Tiryaki Hasan Paşa'nın savunduğu Kanije kalesi kuşatmaya dayandı; Damat İbrahim Paşa kaleyi aldı."), cede: [["kanije", "osm"]] },
+  // ---- 1600 sonrası (0.62.0): oyun Aralık 1622'ye dek sürer
+  { y: 1601, m: 3, who: ["osm"], t: _t("Tütün geldi"), x: _t("İngiliz ve Venedik gemileriyle gelen tütün İstanbul'da tiryakilerini buldu. Ulema 'duman' hakkında fetva tartışıyor; kahvehaneler bir yeni keyif daha buldu.") },
+  { y: 1601, m: 11, who: ["hab", "osm"], t: _t("Kanije müdafaası"), x: _t("Habsburg ordusu Kanije'yi geri almak için kuşattı. Tiryaki Hasan Paşa bir avuç askerle kaleyi tuttu; kar ve açlık kuşatanları dağıttı."), fx: (G, a) => a.smash("hab", 0.12) },
+  { y: 1602, m: 8, who: ["osm"], t: _t("Celali fırtınası"), x: _t("Karayazıcı'nın ölümünden sonra kardeşi Deli Hasan Anadolu'yu yakıp yıkıyor. Sekbanlar köyleri basıyor; köylüler şehirlere kaçıyor: 'büyük kaçgun' başladı."), fx: (G, a) => a.unrest("osm", 0.05, 24) },
+  { y: 1603, m: 9, who: ["saf", "osm"], t: _t("Şah Abbas yürüdü"), x: _t("Yeniden düzenlediği ordusu ve tüfekçileriyle Şah Abbas sınırı geçti. Hedefi Tebriz ve 1590'da kaybettiği her şey."), war: ["saf", "osm"] },
+  { y: 1603, m: 10, who: ["saf", "osm"], t: _t("Tebriz düştü"), x: _t("Şah Abbas Tebriz'i aldı. Osmanlı muhafızları teslim oldu; Azerbaycan yeniden Safevî elinde."), cede: [["tebriz", "saf"]] },
+  { y: 1604, m: 6, who: ["saf", "osm"], t: _t("Revan kuşatması"), x: _t("Revan kalesi aylar süren kuşatmadan sonra Şah Abbas'a teslim oldu."), cede: [["revan", "saf"]] },
+  { y: 1604, m: 8, who: ["isp", "ing"], t: _t("Londra Barışı"), x: _t("İngiltere'nin yeni kralı I. James İspanya ile barış yaptı. Armada'dan beri süren deniz savaşı bitti."), peace: ["isp", "ing"] },
+  { y: 1604, m: 10, who: ["hab", "osm"], t: _t("Bocskai ayaklanması"), x: _t("Erdel'de Bocskai István Habsburglara karşı ayaklandı ve Osmanlı'dan destek istedi. Habsburg ordusu iki cephede sıkışıyor."), fx: (G, a) => { a.unrest("hab", 0.06, 24); a.smash("hab", 0.08); } },
+  { y: 1605, m: 11, who: ["saf", "osm"], t: _t("Sufiyan"), x: _t("Cığalazade Sinan Paşa'nın ordusu Tebriz yakınlarında Sufiyan'da Şah Abbas'a yenildi. Doğu cephesi çöktü."), fx: (G, a) => a.smash("osm", 0.08) },
+  { y: 1606, m: 11, who: ["osm", "hab"], t: _t("Zitvatorok Barışı"), x: _t("Uzun Savaş on üç yılın sonunda bitti. İmparator bir defalık 200.000 florin ödeyecek, yıllık haraç kalkıyor; padişah imparatora ilk kez 'kardeş' diyor."), peace: ["osm", "hab"], fx: (G, a) => a.boost("osm", 200) },
+  { y: 1607, m: 7, who: ["osm"], t: _t("Kuyucu Murad Paşa"), x: _t("Yaşlı sadrazam Kuyucu Murad Paşa Anadolu'ya yürüdü. Celali reisleri birer birer yakalandı; açtırdığı kuyular cesetlerle doldu. Anadolu sustu, ama korkudan."), fx: (G, a) => a.unrest("osm", -0.05, 12) },
+  { y: 1609, m: 4, who: ["isp"], t: _t("On İki Yıl Ateşkesi"), x: _t("İspanya Felemenk'le on iki yıllık ateşkes imzaladı. Birleşik Eyaletler fiilen bağımsız."), peace: ["isp", "fel"] },
+  { y: 1609, m: 9, who: ["isp"], t: _t("Moriskoların sürgünü"), x: _t("III. Felipe Moriskoların İspanya'dan sürülmesini emretti. Yüz binlerce kişi Kuzey Afrika kıyılarına, Osmanlı topraklarına geliyor."), fx: (G, a) => a.unrest("isp", 0.04, 24) },
+  { y: 1610, m: 7, who: ["leh", "mos"], t: _t("Kluşino"), x: _t("Leh süvarisi Kluşino'da Moskova ordusunu dağıttı. Leh askerleri Kremlin'e girdi; Moskova tahtı boş."), fx: (G, a) => a.smash("mos", 0.3) },
+  { y: 1612, m: 11, who: ["osm", "saf"], t: _t("Nasuh Paşa Antlaşması"), x: _t("Sadrazam Nasuh Paşa Şah Abbas'la barış imzaladı. Sınır 1555 Amasya Antlaşması'na döndü; Şah her yıl ipek gönderecek."), peace: ["osm", "saf"] },
+  { y: 1612, m: 10, who: ["mos", "leh"], t: _t("Moskova kurtuldu"), x: _t("Minin ve Pojarski'nin halk ordusu Leh garnizonunu Kremlin'den çıkardı."), fx: (G, a) => a.smash("leh", 0.1) },
+  { y: 1617, m: 2, who: ["isv", "mos"], t: _t("Stolbovo Barışı"), x: _t("İsveç ile Moskova barıştı. Moskova Baltık kıyısından tamamen çekildi."), peace: ["isv", "mos"] },
+  { y: 1618, m: 5, who: ["hab"], t: _t("Prag'da pencere"), x: _t("Bohemyalı soylular imparatorun iki naibini Prag sarayının penceresinden attı. Bohemya ayaklandı; Otuz Yıl Savaşı başlıyor."), fx: (G, a) => { a.unrest("hab", 0.1, 36); a.smash("hab", 0.1); } },
+  { y: 1618, m: 9, who: ["osm", "saf"], t: _t("Serav Antlaşması"), x: _t("Yeniden alevlenen doğu savaşı Serav'da imzalanan barışla bitti. Şah'ın ipek haracı yarıya indi."), peace: ["osm", "saf"] },
+  { y: 1620, m: 9, who: ["osm", "leh"], t: _t("Cecora"), x: _t("Lehistan'ın Boğdan'a soktuğu ordu Cecora'da (Țuțora) Osmanlı ve Tatar askerlerine yenildi. Hetman Zółkiewski savaş meydanında öldü."), war: ["osm", "leh"] },
+  { y: 1620, m: 11, who: ["hab"], t: _t("Beyaz Dağ"), x: _t("İmparatorluk ordusu Prag önündeki Beyaz Dağ'da Bohemya ordusunu dağıttı. Bohemya'nın isyanı bitti; Habsburglar yeniden güçleniyor."), fx: (G, a) => a.boost("hab", 300) },
+  { y: 1621, m: 10, who: ["osm", "leh"], t: _t("Hotin"), x: _t("Hotin kalesi önünde Osmanlı ordusu Leh ve Kazak siperlerine haftalarca saldırdı ama alamadı. Barış imzalandı; yeniçeri sefer bitmeden İstanbul'a dönmek için söylendi durdu."), peace: ["osm", "leh"] },
 ];
 
 // Başlangıçtaki savaşlar ve ittifaklar (Eylül 1566)

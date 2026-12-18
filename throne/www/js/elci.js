@@ -4,7 +4,7 @@
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, incomeBase, atWar, makePeace, ally, tradeWith, power } from "./realm.js";
 import { COUNTRIES, MONTHS_TR } from "./world.js";
-import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T } from "./court.js";
+import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, grow } from "./court.js";
 import { esc } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -225,7 +225,7 @@ export function elciAct(g, kind) {
     g.c.osm.gold -= cost; E.gonder = now;
     const r = g.c.osm.rel[c] || 0, cold = r < -20 && roll(0.35);
     if (cold) { fx.rel(g, c, -3); elog(g, _t`${CN(c)} sarayı elçimizi soğuk karşıladı`); return { text: _t`${COUNTRIES[c].name} sarayı elçini kapıda bekletti, hediyeleri geri çevirdi. Aradaki buz erimedi.` }; }
-    fx.rel(g, c, 8); fx.pres(g, 1); elog(g, _t`${CN(c)} sarayına elçi gönderildi`);
+    fx.rel(g, c, 8); fx.pres(g, 1); elog(g, _t`${CN(c)} sarayına elçi gönderildi`); grow(g, "ikna", 0.6); grow(g, "sosyal", 0.6);
     return { text: _t`Elçin ${COUNTRIES[c].name} sarayında törenle karşılandı; hilatler, atlar ve bir name sunuldu. İlişkiler ısındı.` };
   }
   if (kind === "sur") {

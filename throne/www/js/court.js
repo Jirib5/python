@@ -39,6 +39,22 @@ export const PASHAS = {
   cigala: { name: _t("Cığalazade Sinan Paşa"), short: _t("Cığalazade"), born: 1545, from: 1580, die: [1605, 12, _t("hastalık")], sevk: 6, siyaset: 4, deniz: 7, sad: 55,
     look: { robe: "#2a4a6a", beard: "#2a1a10", beardLen: 0.45, hat: "kallavi", mustache: true, fur: "#3a2a1a" },
     bio: _t("Cenevizli Cigala ailesinden, çocukken esir düşüp saraya alınmış. Deniz de bilir, kara da; ama sabırsızdır.") },
+  // 1600 sonrasının paşaları (0.62.0)
+  tiryaki: { name: _t("Tiryaki Hasan Paşa"), short: _t("Tiryaki Hasan"), born: 1530, from: 1598, die: [1611, 4, _t("yaşlılık")], sevk: 9, siyaset: 4, deniz: 1, sad: 80,
+    look: { robe: "#5a4a2a", beard: "#e0dcd2", beardLen: 1.0, hat: "kallavi", fur: "#4a3a2a" },
+    bio: _t("Kanije'nin müdafii. Kahveye ve afyona düşkünlüğüyle ünlü; ama kalede bir duvar gibi durur.") },
+  kuyucu: { name: _t("Kuyucu Murad Paşa"), short: _t("Kuyucu Murad"), born: 1535, from: 1599, die: [1611, 8, _t("yaşlılık")], sevk: 8, siyaset: 6, deniz: 2, sad: 70,
+    look: { robe: "#5a2a1a", beard: "#ece8e0", beardLen: 1.15, hat: "kallavi", fur: "#3a2a1a" },
+    bio: _t("Hırvat asıllı, yetmişini aşmış, demir yumruklu bir asker. Celalilere acımaz; açtırdığı kuyular adını verecek.") },
+  nasuh: { name: _t("Nasuh Paşa"), short: _t("Nasuh"), born: 1565, from: 1605, die: [1614, 10, "idam"], sevk: 5, siyaset: 8, deniz: 2, sad: 50,
+    look: { robe: "#2a5a5a", beard: "#3a2414", beardLen: 0.6, hat: "kallavi", fur: "#6a4a2e", mustache: true },
+    bio: _t("Gümülcineli, zengin ve hırslı bir vezir. Safevî barışını yapabilecek adam; ama serveti düşman toplar.") },
+  halil: { name: _t("Halil Paşa"), short: _t("Halil"), born: 1565, from: 1608, die: [1629, 1, _t("yaşlılık")], sevk: 6, siyaset: 6, deniz: 8, sad: 70,
+    look: { robe: "#1f3a6a", beard: "#4a3020", beardLen: 0.7, hat: "kallavi", fur: "#3a2a1a" },
+    bio: _t("Kayserili, Enderun'dan yetişme bir denizci. Malta şövalyelerini Akdeniz'de kovalayan kaptan.") },
+  okuz: { name: _t("Öküz Kara Mehmed Paşa"), short: _t("Öküz Mehmed"), born: 1570, from: 1612, die: [1620, 1, _t("hastalık")], sevk: 5, siyaset: 6, deniz: 3, sad: 65,
+    look: { robe: "#6a4a22", beard: "#1a1410", beardLen: 0.8, hat: "kallavi", fur: "#5a3a22", mustache: true },
+    bio: _t("Kaba görünüşlü ama sabırlı bir vezir. Lakabını iri yapısından almış; divanda acele etmez.") },
 };
 export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
 export const PASHA_LOOK = id => {
@@ -63,8 +79,21 @@ export const PASHA_LOOK = id => {
 export const WHO_NAME = { sultanMurad: _t("Sultan Murad"), kementci: _t("Dilsiz cellat"), hasoda: _t("Has odabaşı"), sultan: _t("Padişah"), murad: _t("Şehzade Murad"), dervis: _t("Derviş"), bostanci: _t("Bostancıbaşı"), hekim: _t("Hekimbaşı"), valide: _t("Valide Sultan"), elci: _t("Elçi"), yeniceri: _t("Yeniçeri ağası"), ferhad: _t("Ferhad Ağa"), yahya: _t("Kâtip Yahya"), yoruk: _t("Yörük beyi") };
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);
 
+// Enderun'dan yetişen kurgu paşalar (enderun.js): kayıtla gelir, PASHAS'a "e_" ile eklenir
+export const ENDERUN_ETH = { bos: () => _t("Bosnalı"), arn: () => _t("Arnavut"), hir: () => _t("Hırvat"), sir: () => _t("Sırp"), rum: () => _t("Rum"), bul: () => _t("Bulgar"), gur: () => _t("Gürcü"), cer: () => _t("Çerkes"), mac: () => _t("Macar"), aba: () => _t("Abaza") };
+const ENDERUN_FOC = { kalem: () => _t("kalem ve divan işinde"), kilic: () => _t("kılıç ve at üstünde"), deniz: () => _t("tersanede ve denizde") };
+export function registerGrads(g) {
+  for (const id of Object.keys(PASHAS)) if (id.startsWith("e_")) delete PASHAS[id];
+  const E = g && g.court && g.court.end; if (!E) return;
+  for (const d of E.grads || []) {
+    const eth = (ENDERUN_ETH[d.eth] || (() => ""))();
+    PASHAS[d.id] = { ...d, name: eth + " " + d.nm + _t(" Paşa"), short: eth + " " + d.nm,
+      bio: _t`${eth} bir devşirme. Enderun'da ${(ENDERUN_FOC[d.foc] || ENDERUN_FOC.kalem)()} yetişti.` + (d.has ? " " + _t("Has Oda'da padişahın gözü önünde büyüdü; ona her şeyini borçlu.") : "") };
+  }
+}
 // ---------- kurulum
 export function newCourt(g, o = {}) {
+  registerGrads(null);
   const now = monthIdx(g);
   const C = { p: {}, sadr: "sokollu", kaptan: g.y < 1571 ? "piyale" : "kilicali", bonus: 0, flags: {}, done: {}, divanNext: now + 1,
     traits: o.traits || null, rels: o.rels || null, murad: null, sehzade: g.mode === "sehzade" };
@@ -104,13 +133,22 @@ export function upgradeCourt(g, C) {
   // bağlar (0.17): güven, saygı, sevgi — sadakat bunlardan beslenir
   for (const id in C.p) { const P = C.p[id]; if (P.sultan || P.guv != null) continue; const b = P.sad; P.guv = clamp(b + rnd(-12, 12), 5, 100); P.say = clamp(55 + rnd(-15, 15), 5, 100); P.sev = clamp(b + rnd(-15, 10), 5, 100); }
   if (!C.has) C.has = { name: _t("Cafer Ağa"), sad: C.sehzade ? 74 : 66, alive: true };
+  // sonradan eklenen paşalar (0.62.0) eski kayıtlarda da yer alsın
+  const now = monthIdx(g);
+  for (const id in PASHAS) if (!C.p[id]) { const d = PASHAS[id]; C.p[id] = { alive: true, up: now >= mi(d.from, 1), sevk: d.sevk, siyaset: d.siyaset, deniz: d.deniz, sad: d.sad, dieAt: mi(d.die[0], d.die[1]) + (C.sehzade ? Math.round(rnd(-12, 36)) : 0), cause: d.die[2], saved: 0, guv: d.sad, say: 55, sev: 50 }; }
   if (C.plot == null) C.plot = 0;
   if (C.guard == null) C.guard = 0;
   return C;
 }
 hooksR.migrate = g => { if (g.player === "osm") g.court = newCourt(g); };
-export const ensureCourt = g => { if (g && g.court) upgradeCourt(g, g.court); return g && g.court; };
+export const ensureCourt = g => { if (g && g.court) { registerGrads(g); upgradeCourt(g, g.court); } return g && g.court; };
 export const T = (g, id) => g.court && g.court.traits ? Math.floor(g.court.traits[id] || 0) : 35;
+// Saltanatta da padişah gelişir (0.62.0): adil hükümler zekâyı, seferler cesareti, elçilikler iknayı besler; yaş kuvveti alır.
+export function grow(g, id, amt) {
+  const C = g.court; if (!C || !C.traits) return;
+  const v = C.traits[id] || 0, nv = Math.max(0, Math.min(100, v + amt)); C.traits[id] = nv;
+  if (!C.tgain) C.tgain = {}; C.tgain[id] = (C.tgain[id] || 0) + (nv - v);
+}
 const age = (g, id) => g.y - (PASHAS[id] ? PASHAS[id].born : 1540);
 export const pashaAge = age;
 export const alivePashas = g => Object.keys(g.court.p).filter(id => PASHAS[id] && g.court.p[id].alive && g.court.p[id].up);
@@ -754,7 +792,7 @@ export function courtMonth(g, R) {
     if (lost && roll(0.1)) { killPasha(g, R, gid, _t("şehit"), PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
     if (!lost && roll(0.3) && P.sevk < 10) { P.sevk++; fx.sad(g, gid, 3); }
   }
-  for (const b of R.battles) if (b.kind === "land" && b.gens) { const side = b.gens.A.includes("sultan") ? "A" : b.gens.B.includes("sultan") ? "B" : null; if (side) fx.allBond(g, { say: b.win === side ? 3 : -2 }); }
+  for (const b of R.battles) if (b.kind === "land" && b.gens) { const side = b.gens.A.includes("sultan") ? "A" : b.gens.B.includes("sultan") ? "B" : null; if (side) { fx.allBond(g, { say: b.win === side ? 3 : -2 }); grow(g, "cesaret", b.win === side ? 0.8 : 0.3); grow(g, "binicilik", 0.3); } }
   // tarihî ölümler ve kurtarma şansı
   for (const id of alivePashas(g)) {
     const P = C.p[id];
@@ -784,6 +822,7 @@ export function courtMonth(g, R) {
     }
   }
   plotMonth(g, R);
+  if (C.sehzade && C.traits) { grow(g, "siyasi", 0.04); if (sultanAge(g) >= 55) { grow(g, "kuvvet", -0.06); grow(g, "dayaniklilik", -0.04); } }
   if (lastBreath(g, R)) return;
   // boş makamlar
   if (C.nextKaptan && !pasha(g, C.kaptan) && pasha(g, C.nextKaptan)) { C.kaptan = C.nextKaptan; C.nextKaptan = null; }
@@ -1244,6 +1283,10 @@ export function epilogue(g) {
   P.push(v && v !== "?" ? _t`Tahta oğlun Şehzade ${v} çıktı. Cülus günü senin kılıcını kuşandı.`
     : liveSons.length ? _t`Veliaht seçmeden gittin. Tahta en büyük oğlun Şehzade ${liveSons[0].name} çıktı; ama kardeşler arasındaki sancak kavgası yıllarca sürdü.`
     : _t("Ardında bir oğul bırakmadın; taht hanedanın uzak bir koluna geçti ve saray yıllarca kaynadı."));
+  const heirK = C.harem && C.harem.kids ? (v && v !== "?" ? C.harem.kids.find(k => k.alive && k.name === v && k.g === "e") : liveSons[0]) : null;
+  if (heirK) { const q = (heirK.ilim + heirK.kilic + heirK.siyaset) / 3, best = heirK.siyaset >= heirK.kilic && heirK.siyaset >= heirK.ilim ? "siyaset" : heirK.kilic >= heirK.ilim ? "kilic" : "ilim";
+    P.push(q >= 55 ? (best === "kilic" ? _t("Yeni padişah at üstünde büyümüştü; ordular onu babasından çok sevdi.") : best === "ilim" ? _t("Yeni padişah âlim bir hükümdar oldu; medreseler onun devrinde doldu taştı.") : _t("Yeni padişah divanı iyi tanıyordu; sancakta öğrendikleri devlete yaradı."))
+      : q < 30 ? _t("Ama yeni padişah tahta hazırlıksız çıktı; hocaları ona yeterince şey öğretememişti.") : _t("Yeni padişah ne çok parlak ne çok sönüktü; devlet onunla yoluna devam etti.")); }
   if (C.fullReign) P.push(_t("Saltanatın tarihin bu sayfasının sonuna dek sürdü; sen yaşlılıkla, döşeğinde öldün. Bunu pek az padişah başarabildi."));
   const VS = { ogut: _t("Veliahta yazdırdığın öğüt mektubu, sonraki padişahların hazine odasında saklandı."), veliaht: _t("Son nefesindeki tek cümle tahtı kavgasız devretti."),
     kan: _t("\"Kardeş kanı dökülmesin\" vasiyetin hanedanın kaderini değiştirdi; şehzadeler sancaklarında yaşadı."), sadaka: _t("Ölüm döşeğinde dağıttığın sadaka, halkın dilinde bir dua olarak kaldı.") };

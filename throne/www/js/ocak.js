@@ -107,9 +107,15 @@ function kulliyeDone(g, K) {
 export function ocakMonth(g, R) {
   const C = g.court; if (!C || g.player !== "osm" || C.collapsed) return;
   const O = ensureOcak(g), U = C.ulema, now = monthIdx(g), k = g.c.osm;
-  // mevcud: devşirme ve kışla büyütür, savaş kayıpları azaltır (kaba bir kestirme)
+  // mevcud: devşirme ve kışla büyütür, savaş kayıpları azaltır (aşağıda)
   if (g.m === 3) O.mevcud = Math.round(O.mevcud * 1.015 + ({ az: 200, olagan: 500, agir: 900 }[C.pol.devsirme] || 500));
   // kul kardeşi: ocağa dışarıdan kayıt; her ay asker kaynağı ve mevcud artar, disiplin ve rüşvet bozulur
+  // meydan muharebesinde düşen kapıkulu: kayıpların yaklaşık beşte biri yeniçeri sayılır (0.62.0)
+  for (const b of R.battles || []) if (b.kind === "land") for (const sd of ["A", "B"]) if (b[sd].o === "osm") {
+    const lost = Math.max(0, b[sd].n0 - b[sd].n1); if (!lost) continue;
+    const yen = Math.round(lost * 0.2); O.mevcud = Math.max(4000, O.mevcud - yen);
+    if (yen >= 1500) O.moral = clamp(O.moral - Math.min(6, yen / 1500), 0, 100);
+  }
   if (O.ecnebi) { O.mevcud += 150; k.mp += 300; C.disiplin = clamp(C.disiplin - 0.18, 0, 100); C.rusvet = clamp(C.rusvet + 0.06, 0, 100); }
   // ulufe günü
   if (now >= O.next) {
