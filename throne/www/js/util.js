@@ -6,7 +6,7 @@ export function needWord(name, need, have) {
   const gap = need - NEED_SLACK - have;
   return gap <= 3 ? _t`${name} biraz daha gelişmeli.` : gap <= 10 ? _t`${name} daha gelişmeli.` : _t`${name} henüz bunun için çok zayıf.`;
 }
-import { C, MONTHS, WEEKDAYS } from "./config.js";
+import { C, MONTHS, WEEKDAYS, WEEKDAYS_SHORT } from "./config.js";
 
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -42,3 +42,4 @@ export function dateFor(dayIndex) {
 }
 export const fmtDate = di => { const x = dateFor(di); return x.d + " " + MONTHS[x.mo - 1] + " " + x.y; };
 export const weekday = di => WEEKDAYS[posmod(C.START_WEEKDAY + di, 7)];
+export const weekdayShort = di => WEEKDAYS_SHORT[posmod(C.START_WEEKDAY + di, 7)];

@@ -101,7 +101,7 @@ function placeScene(id, def) {
     for (const f of sceneExtras) { const x = f(sc, id, here); if (Array.isArray(x)) list.push(...x.filter(Boolean)); else if (x) list.push(x); }
     const g = giftChoice(sc, MAP_PEOPLE.filter(p => here(p, id) && p !== "baba"), sc.menu);
     if (g) list.push(g);
-    list.push({ text: id === "oda" ? _t("Saraya çık") : _t("Ayrıl"), fn: sc.leave, small: true });
+    list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true });
     sc.setChoices(list);
   };
   sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };

@@ -1936,3 +1936,8 @@ body.mg-on #toasts { visibility: hidden; }
 /* Yeni oyun ekranları alçak telefonda üstten kesilmesin: kutu ortalanır ama sığmazsa yukarıdan başlar ve kaydırılır */
 #ng { align-items: start; }
 #ng > * { margin-block: auto; }
+
+/* mini oyunlar (ok, cirit, tımar…) yatay telefonda ekranın yarısına sıkışmasın */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.mg-on #scene:not(.hunting) { grid-template-columns: minmax(0, 70%) minmax(0, 1fr); }
+}

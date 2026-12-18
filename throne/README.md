@@ -21,6 +21,20 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.56.0 güncellemesi: test raporu, arayüz düzeltmeleri
+- Günlük ihsan penceresi artık ilk gün ve sahne/yolculuk sırasında açılmıyor; yalnız odadayken çıkar.
+- Mağazada sahip olunmayan özel eşyalar gizlendi; satılmayan eşyada "Satılmaz" yazar.
+- Kilitli seçeneklerde yüzde gösterilmiyor.
+- Bilgi ekranında tutarlar "bin altın" birimiyle yazılıyor.
+- Kervansaray ve liman yapımı artık süre istiyor (karada 6, denizde 4 ay).
+- Kasım–Nisan arası donanma devriyesi kapalı (kışlak).
+- Ahidname elçileri her ülkeye özel hediye ve istekle geliyor.
+- Yüz ifadeleri düzeltildi: öfkeli kaşlar çatık, endişeli kaşlar kalkık.
+- Telefonda tarih kısa gün adıyla (Pzt, Sal…) yazılıyor.
+- Yatay telefonda ok talimi alanı genişledi.
+- Kitap rafı/tahta açıkken bildirimler bekletiliyor.
+- Çıkış düğmeleri "Ayrıl" olarak birleştirildi; başlıkta "Yeni oyun · Kayıtlar".
+
 ## 0.55.0 güncellemesi: test raporu R6a, tarih düzeltmeleri
 - Satranç artık 1566'nın şatrancı: vezir (ferz) bir kare çapraz, fil iki kare çapraz atlar, rok yok, piyon tek adım yürür. Rakibi taşsız bırakan da kazanır.
 - Okmeydanı: olimpik hedef yerine toprak puta üstünde deri nişan; turnuva çadırı yerine ahşap çardak, namazgâh taşı ve nişan taşları.
