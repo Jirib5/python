@@ -205,6 +205,7 @@ export function finance(g) {
   const rows = SECTORS.map(([id, , share, def]) => { const r = C.tax[id]; return { id, v: base * share * (r / def) * compliance(r, def) * leak }; });
   let bld = 0;
   for (const p in C.bld) if (g.owner[p] === g.player) for (const b in C.bld[p]) { const f = BUILDING[b] && BUILDING[b].fx; if (f && f.inc) bld += PROV[p].inc * f.inc * (1 - Math.min(0.5, k.unrest)); }
+  bld += (C.imarInc || 0) * (1 - Math.min(0.5, k.unrest));   // İmar Dairesi'nin mahalleleri, dükkânları, tarlaları (imar.js)
   const taxes = rows.reduce((t, r) => t + r.v, 0);
   const pol = C.pol || {};
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
