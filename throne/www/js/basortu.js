@@ -9,16 +9,23 @@ const dk = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min
 // o: { color, sh: omuz yarı genişliği, shY: omuz çizgisinin y'si, drop: omuzdan sonra sarkma, sheer: tül (yarı saydam), lw }
 export function basortuBack(ctx, fx, hc, hr, ry, o = {}) {
   const col = o.color || "#efe6d6", sh = o.sh ?? hr * 2.2, shY = o.shY ?? hc + ry * 1.9, drop = o.drop ?? ry * 0.9, lw = o.lw ?? Math.max(1, hr * 0.05);
-  const path = () => { ctx.beginPath();
-    ctx.moveTo(fx, hc - ry * 1.2);
-    ctx.bezierCurveTo(fx + hr * 0.85, hc - ry * 1.2, fx + hr * 1.3, hc - ry * 0.6, fx + hr * 1.26, hc + ry * 0.2);   // başın üstü ve yanı
-    ctx.bezierCurveTo(fx + hr * 1.22, hc + ry * 0.75, fx + hr * 1.05, hc + ry * 1.1, fx + hr * 1.08, shY - ry * 0.15);   // boyna iner
-    ctx.bezierCurveTo(fx + sh * 0.75, shY - ry * 0.08, fx + sh * 1.02, shY + drop * 0.1, fx + sh, shY + drop * 0.82);   // omzu örter, kolun üstüne iner
-    ctx.bezierCurveTo(fx + sh * 0.7, shY + drop * 0.98, fx + sh * 0.3, shY + drop * 1.02, fx, shY + drop * 1.12);        // etek: ortada hafif sivri
-    ctx.bezierCurveTo(fx - sh * 0.3, shY + drop * 1.02, fx - sh * 0.7, shY + drop * 0.98, fx - sh, shY + drop * 0.82);
-    ctx.bezierCurveTo(fx - sh * 1.02, shY + drop * 0.1, fx - sh * 0.75, shY - ry * 0.08, fx - hr * 1.08, shY - ry * 0.15);
-    ctx.bezierCurveTo(fx - hr * 1.05, hc + ry * 1.1, fx - hr * 1.22, hc + ry * 0.75, fx - hr * 1.26, hc + ry * 0.2);
-    ctx.bezierCurveTo(fx - hr * 1.3, hc - ry * 0.6, fx - hr * 0.85, hc - ry * 1.2, fx, hc - ry * 1.2);
+  // baş: örtü başı yakından sarar; boyundan omuzların eğimini izleyerek iner, kenarları yuvarlak,
+  // göğüste yumuşak bir U yapar (köşeli pelerin gibi durmaz)
+  const half = k => {   // k = 1 sağ yarı, -1 sol yarı (yukarıdan aşağı)
+    const X = v => fx + k * v;
+    return [
+      [X(hr * 0.85), hc - ry * 1.18, X(hr * 1.24), hc - ry * 0.6, X(hr * 1.2), hc + ry * 0.2],
+      [X(hr * 1.16), hc + ry * 0.75, X(hr * 1.06), shY - ry * 0.45, X(hr * 1.12), shY - ry * 0.22],
+      [X(sh * 0.5), shY - ry * 0.12, X(sh * 0.88), shY + drop * 0.02, X(sh * 0.97), shY + drop * 0.35],
+      [X(sh * 1.02), shY + drop * 0.6, X(sh * 0.85), shY + drop * 0.86, X(sh * 0.6), shY + drop * 0.95],
+      [X(sh * 0.35), shY + drop * 1.02, X(sh * 0.12), shY + drop * 1.14, fx, shY + drop * 1.18]];
+  };
+  const path = () => { ctx.beginPath(); ctx.moveTo(fx, hc - ry * 1.18);
+    for (const c of half(1)) ctx.bezierCurveTo(...c);
+    const L = half(-1); ctx.lineTo(fx, shY + drop * 1.18);
+    // sol yarıyı tersten yürü
+    const pts = [[fx, hc - ry * 1.18], ...L.map(c => [c[4], c[5]])];
+    for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; ctx.bezierCurveTo(c[2], c[3], c[0], c[1], pts[i][0], pts[i][1]); }
     ctx.closePath(); };
   ctx.save(); if (o.sheer) ctx.globalAlpha = 0.72;
   path(); ctx.fillStyle = col; ctx.fill();
@@ -26,10 +33,11 @@ export function basortuBack(ctx, fx, hc, hr, ry, o = {}) {
   ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.fillRect(fx + hr * 0.2, hc - ry * 2, sh * 2, ry * 6);   // ışık soldan
   // kumaş kıvrımları: boyundan eteğe inen yumuşak çizgiler
   ctx.strokeStyle = dk(col, 0.82); ctx.lineWidth = lw; ctx.lineCap = "round";
-  for (const k of [-1, 1]) for (const [a, b] of [[0.75, 0.62]]) {
-    ctx.beginPath(); ctx.moveTo(fx + k * hr * a * 1.4, shY - ry * 0.05);
-    ctx.quadraticCurveTo(fx + k * sh * b * 0.95, shY + drop * 0.35, fx + k * sh * b, shY + drop * (0.95 - b * 0.3)); ctx.stroke();
+  for (const k of [-1, 1]) {   // boyundan göğse inen tek yumuşak kıvrım
+    ctx.beginPath(); ctx.moveTo(fx + k * hr * 0.95, shY - ry * 0.05);
+    ctx.quadraticCurveTo(fx + k * sh * 0.5, shY + drop * 0.35, fx + k * sh * 0.45, shY + drop * 0.85); ctx.stroke();
   }
+  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(fx, shY - ry * 0.05, hr * 1.0, ry * 0.35, 0, 0, Math.PI * 2); ctx.fill();   // çene altının gölgesi
   ctx.restore();
   path(); ctx.strokeStyle = dk(col, 0.7); ctx.lineWidth = lw; ctx.stroke();
   ctx.restore();

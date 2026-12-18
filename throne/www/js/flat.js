@@ -9,7 +9,7 @@ import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } fr
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
 import { drawSarik } from "./sarik.js";
-import { drawHand } from "./el.js";
+import { drawHand, sleeve } from "./el.js";
 
 export const VW = 1200, VH = 800;
 const TAU = Math.PI * 2;
@@ -381,11 +381,10 @@ export function seated(ctx, x, y, s, o = {}) {
   ctx.beginPath(); ctx.moveTo(x - s * 0.15, wy - s * 0.012); ctx.quadraticCurveTo(x, wy + s * 0.002, x + s * 0.15, wy - s * 0.012); ctx.stroke();
   // kollar: omuzdan dirseğe, dirsekten ele; yen geniş
   const arm = (sx, sy, ex, ey, hx, hy, p = "rest") => {
-    for (const [w, c] of [[s * 0.068, line], [s * 0.055, robe]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); }
-    const a = Math.atan2(hy - ey, hx - ex), L = s * 0.1;   // el yenden, kolun gittiği yönde çıkar
-    drawHand(ctx, hx - Math.cos(a) * L * 0.12, hy - Math.sin(a) * L * 0.12, a, L, p, { skin, side: sx < x ? -1 : 1 });
+    const w = sleeve(ctx, [sx, sy, ex, ey, hx, hy], s * 0.068, s * 0.078, { robe, line, trim: sash, lw: 2 }), L = s * 0.1;   // yen omuza kaynar, dirsekte yumuşak kıvrılır
+    drawHand(ctx, hx - Math.cos(w.a) * L * 0.14, hy - Math.sin(w.a) * L * 0.14, w.a, L, p, { skin, side: sx < x ? -1 : 1 });
   };
-  const sL = [x - s * 0.13, top + s * 0.045], sR = [x + s * 0.13, top + s * 0.045];
+  const sL = [x - s * 0.118, top + s * 0.06], sR = [x + s * 0.118, top + s * 0.06];
   if (pose === "read" || pose === "sew") {
     const f = dir || 1, k = Math.sin(t * 1.1 + sd) * s * 0.006;
     arm(...sL, x - s * 0.18, y - s * 0.36, x + f * s * 0.05 - s * 0.04, y - s * 0.31 + k);
