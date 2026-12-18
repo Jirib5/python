@@ -1883,3 +1883,4 @@ body:has(#scene.hunting) #toasts { display: none; }
 /* mevsim ve ambar (0.41) */
 .mv-warn { color: #f2b0a6; font-size: 13px; margin: 6px 0 0; }
 .mv-good { color: #cfe3ad; font-size: 13px; margin: 6px 0 0; }
+.hk-adl > .hk-log { display: block; margin-top: 8px; }
