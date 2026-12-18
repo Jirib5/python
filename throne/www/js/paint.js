@@ -1,6 +1,5 @@
 // Boyalı resimler: mekân tabloları, portreler ve annenin yüz ifadeleri.
 // Resim yüklenmemişse çağıran kendi tuval çizimine döner (false döner).
-import { _t } from "./i18n.js";
 import { daylight, nightVeil, lampGlow, drawPortrait } from "./art.js";
 
 const SCENES = ["acilis"];   // mekânlar artık flat.js'te sade çiziliyor; tablo yalnızca açılışta
@@ -24,7 +23,6 @@ export function preloadPaintings() {
   SCENES.forEach(k => load("s/" + k, "img/s/" + k + ".jpg"));
   PORTRAITS.forEach(k => load("p/" + k, "img/p/" + k + ".jpg"));
 }
-export const hasPortrait = id => PORTRAITS.includes(id);
 
 // Resmi kutuya taşırmadan doldurur (cover). fy: dikey odak (0 üst, 1 alt).
 function cover(ctx, im, x, y, w, h, fy = 0.5, zoom = 1) {
@@ -72,23 +70,6 @@ export function portrait(cv, id, look, m, face) {
   cover(ctx, im, 0, 0, w, h, face ? 0.4 : 0.22);
 }
 
-// Animasyonların kullanması için: yüklenmiş tablo (yoksa null) ve kutuya sığdırma
-export const paintingImg = key => IMG[key] || null;
+// Animasyonların kullanması için: kutuya sığdırma
 export { cover as coverImage };
-
-// Konuşan kişinin portresi sahne resminin sol altında, altın çerçevede ve ad levhasıyla
-export function drawSpeaker(ctx, w, h, id, name) {
-  const im = IMG["p/" + id]; if (!im) return;
-  const ph = Math.min(h * 0.42, 190), pw = ph * 0.8, x = Math.max(10, w * 0.03), y = h - ph - Math.max(28, ph * 0.2);
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 18; ctx.fillStyle = "#120407"; ctx.fillRect(x, y, pw, ph); ctx.shadowBlur = 0;
-  ctx.beginPath(); ctx.rect(x, y, pw, ph); ctx.clip(); cover(ctx, im, x, y, pw, ph, 0.22); ctx.restore();
-  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.75, y + 0.75, pw - 1.5, ph - 1.5);
-  const fs = Math.max(12, Math.min(16, ph * 0.09));
-  ctx.font = _t`600 ${fs}px "Cormorant Garamond", Georgia, serif`;
-  const tw = ctx.measureText(name).width + fs * 1.2, tx = x + pw / 2 - tw / 2, ty = y + ph - fs * 0.6;
-  ctx.fillStyle = "rgba(18,4,7,.88)"; ctx.fillRect(tx, ty, tw, fs * 1.6);
-  ctx.strokeStyle = "rgba(232,194,122,.6)"; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, fs * 1.6 - 1);
-  ctx.fillStyle = "#F4E7CC"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, x + pw / 2, ty + fs * 0.8);
-}
 

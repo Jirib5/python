@@ -2,17 +2,13 @@
 """Türkçe bir metni kaynakta yenisiyle değiştirir, İngilizcesini yeni anahtarla yazar.
 usage: simplify.py <edits.json> <en_NN.json>
 edits.json: [{"id": eski_anahtar, "tr": yeni_türkçe, "en": yeni_ingilizce}]  (şablonlarda {} yer tutucuları aynı sayıda ve sırada)"""
-import os, re, sys, json, glob
+import os, re, sys, json, glob, ast
 here = os.path.dirname(os.path.abspath(__file__))
 JS = os.path.join(here, "..", "..", "www", "js")
 src_w = open(os.path.join(here, "wrap.py"), encoding="utf-8").read().replace("\nmain()", "\n")
 EDITS, ENF = sys.argv[1], sys.argv[2]
 sys.argv = [sys.argv[0], JS, "/dev/null"]
 g = {"__name__": "w"}; exec(src_w, g)
-old = {}
-for f in glob.glob(os.path.join(here, "chunk_*.tsv")):
-    for line in open(f, encoding="utf-8"):
-        k, fn, t = line.rstrip("\n").split("\t", 2); old[k] = (fn, t.replace("\\n", "\n"))
 enp = os.path.join(here, ENF)
 en = json.load(open(enp, encoding="utf-8")) if os.path.exists(enp) else {}
 def tparts(body):
@@ -34,6 +30,22 @@ def tparts(body):
             exprs.append(body[s:k]); continue
         cur += body[k]; k += 1
     parts.append(cur); return parts, exprs
+# eski anahtar -> (dosya, türkçe metin): kaynaktaki _t(...) metinlerinden o an çıkarılır
+old = {}
+for f in sorted(glob.glob(os.path.join(JS, "*.js"))):
+    fn = os.path.basename(f)[:-3]
+    if fn + ".js" in g["SKIP_FILES"]: continue
+    src = open(f, encoding="utf-8").read()
+    for kind, a, b in g["scan"](src):
+        before = src[max(0, a - 10):a]
+        if kind == "q":
+            if not re.search(r"_t\(\s*$", before): continue
+            try: t = ast.literal_eval(src[a:b])
+            except Exception: continue
+        else:
+            if not re.search(r"_t\s*$", before): continue
+            t = g["cook_template_key"]("{}".join(tparts(src[a + 1:b - 1])[0]))
+        old.setdefault(g["key_id"](t), (fn, t))
 ok = 0
 for e in json.load(open(EDITS, encoding="utf-8")):
     fn, t_old = old[e["id"]] if e["id"] in old else (e.get("file"), e.get("old"))

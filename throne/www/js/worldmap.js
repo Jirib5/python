@@ -1,7 +1,7 @@
 // Cihan haritası: portolan üslubunda düz, sıcak renkli dünya; ordular, donanmalar, kuşatmalar ve hareket animasyonları.
 import { _t, LOC } from "./i18n.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, RIVERS, MTN, FORESTS, DESERT } from "./world.js";
-import { GEO, tracePoly, pxy, atWar, nodeXY, fmtN } from "./realm.js";
+import { GEO, tracePoly, pxy, nodeXY, fmtN } from "./realm.js";
 
 const TAU = Math.PI * 2;
 const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -194,7 +194,6 @@ function labels(G) {
 }
 
 // ============================================================ çizim
-export function worldToScreen(w, h, x, y) { return [(x - cam.x) * cam.z + w / 2, (y - cam.y) * cam.z + h / 2]; }
 export function screenToWorld(w, h, sx, sy) { return [(sx - w / 2) / cam.z + cam.x, (sy - h / 2) / cam.z + cam.y]; }
 export function clampCam(w, h) {
   cam.z = Math.max(Math.max(w / WW, h / WH) * 1.0, Math.min(3.2, cam.z));

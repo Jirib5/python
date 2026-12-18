@@ -3,10 +3,10 @@
 // parıltı ve kilit sesiyle açılırlar. Her biri bir mekânın içinden girilir.
 import { _t } from "./i18n.js";
 import { PLACES, BOOKS } from "./config.js";
-import { S, R, hooks, mod, dayIndex, isBetween, journal } from "./state.js";
+import { S, R, hooks, mod, dayIndex, journal } from "./state.js";
 import { changeRel, minuteListeners, placeNow, availableNow, growTrait, fatherAway, isKnown } from "./sim.js";
 import { earn } from "./shop.js";
-import { SCENES, PLACE_ALIAS, openScene, makeScene, sceneExtras, withGains, drawArt } from "./scenes.js";
+import { SCENES, PLACE_ALIAS, openScene, makeScene, sceneExtras, withGains } from "./scenes.js";
 import { MAP_EXTRAS } from "./map.js";
 import { modal } from "./ui.js";
 import { esc } from "./util.js";
@@ -306,8 +306,6 @@ sceneExtras.push((sc, place, here) => {
         : _t("Çukurları birlikte kazıyorsunuz. Yusuf Usta her fidanın kökünü suya batırıp toprağa öyle koyuyor. \"Ağaç da insan gibidir, şehzadem: önce kök, sonra dal.\" Sana biraz daha ısınıyor.")) + _t("\n\nYusuf Usta'nın sadakati: ") + s + "/" + HZ_NEED, r);
     } };
 });
-
-export const vaultOpen = isOpen;
 
 // ============================================================ 2. Mahzen ve tüneller
 VAULTS.mahzen.go = _t("Mahzene in");

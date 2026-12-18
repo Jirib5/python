@@ -3,7 +3,7 @@
 // kitaplar, rüyalar, devlet işleri) kendi ağızlarından, üstü kapalı anlatırlar.
 // Bir konu bir kez anlatılır; bazı öğütler (again) birkaç gün sonra yeniden açılabilir.
 import { _t } from "./i18n.js";
-import { S, dayIndex, counter, addCounter, flag, hasTagToday } from "./state.js";
+import { S, dayIndex, counter, addCounter, hasTagToday } from "./state.js";
 import { changeRel, fatherAway, growTrait } from "./sim.js";
 import { knows } from "./facts.js";
 import { BOOKS } from "./config.js";
@@ -341,7 +341,6 @@ export function useTalk(who) {
   if (t.fx) t.fx();
   return { text: typeof t.text === "function" ? t.text() : t.text, j: t.j || null, hint: !!t.hint, id: t.id };
 }
-export const talksLeft = who => (TALKS[who] || []).filter(t => told()[t.id] === undefined).length;
 // Aranız ısınınca anlatacağı, henüz anlatmadığı şeyler: sayısı ve en yakın eşik (Aile kartı için)
 export function lockedTalks(who) {
   const cl = closeness(who), l = (TALKS[who] || []).filter(t => told()[t.id] === undefined && needOf(t) > cl);

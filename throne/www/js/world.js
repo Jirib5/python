@@ -362,7 +362,6 @@ export const EVENTS = [
 // Başlangıçtaki savaşlar ve ittifaklar (Eylül 1566)
 export const START_WARS = [["osm", "hab"], ["isv", "dan"], ["leh", "mos"], ["isv", "leh"]];
 export const START_ALLIES = [["osm", "kir"], ["isp", "hab"], ["isp", "pap"], ["leh", "dan"], ["fra", "osm"]];
-export const START_VASSALS = [["kir", "osm"]];
 // Başlangıç orduları: [şehir, asker] — devletin gücüne göre
 export const START_ARMIES = {
   osm: [["budin", 45000], ["belgrad", 30000], ["istanbul", 25000], ["erzurum", 15000], ["kahire", 12000], ["cezayir", 10000], ["bagdat", 8000]],
