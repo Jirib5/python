@@ -146,10 +146,11 @@ function place() {
   const r = el.getBoundingClientRect(), pad = 8;
   const L = Math.max(2, r.left - pad), T = Math.max(2, r.top - pad), Rr = Math.min(W - 2, r.right + pad), B = Math.min(H - 2, r.bottom + pad);
   Object.assign(hole.style, { left: L + "px", top: T + "px", width: Rr - L + "px", height: B - T + "px" });
-  // halka: küçük düğmede tam yuvarlak, geniş alanda oval
-  const cx = (L + Rr) / 2, cy = (T + B) / 2, big = (Rr - L) * (B - T) > W * H * 0.2;
-  const rw = big ? (Rr - L) / 2 : Math.min((Rr - L) * 0.62 + 10, Math.min(cx, W - cx) - 3), rh = big ? (B - T) / 2 : Math.min((B - T) * 0.66 + 10, Math.min(cy, H - cy) - 3);
-  Object.assign(ring.style, { opacity: 1, left: cx - rw + "px", top: cy - rh + "px", width: rw * 2 + "px", height: rh * 2 + "px", borderRadius: big ? "18px" : "50%" });
+  // halka: kare gibi küçük düğmede yuvarlak; uzun, geniş ya da büyük yerde hedefi saran köşeleri yumuşak bir kare
+  // (ikisi de aynı biçimde nefes alır gibi büyüyüp küçülür)
+  const cx = (L + Rr) / 2, cy = (T + B) / 2, big = (Rr - L) * (B - T) > W * H * 0.2, ar = (Rr - L) / Math.max(1, B - T), box = big || ar > 1.7 || ar < 0.6;
+  const rw = box ? Math.min((Rr - L) / 2 + 4, Math.min(cx, W - cx) - 3) : Math.min((Rr - L) * 0.62 + 10, Math.min(cx, W - cx) - 3), rh = box ? Math.min((B - T) / 2 + 4, Math.min(cy, H - cy) - 3) : Math.min((B - T) * 0.66 + 10, Math.min(cy, H - cy) - 3);
+  Object.assign(ring.style, { opacity: 1, left: cx - rw + "px", top: cy - rh + "px", width: rw * 2 + "px", height: rh * 2 + "px", borderRadius: box ? (big ? "18px" : "12px") : "50%" });
   // ipucu kutusu: hedefin en geniş boş yanına
   const tw = tip.offsetWidth, th = tip.offsetHeight, m = 26;
   const cand = [

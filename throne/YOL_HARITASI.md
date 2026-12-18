@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
 - 0.72.0: Celali zinciri: biriken güç, tarihî reisler, paşa seferi, sancak verme, Kuyucu yolu, şehir alma (diğer oturum)
 - 0.71.0: Saltanatın seyri: dört küçük grafik (diğer oturum)
 - 0.70.0: Padişahlıkta üç kayıt yuvası (diğer oturum)
@@ -23,6 +24,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - 0.63.0: Saltanat vazifeleri, defterdar/nişancı/kazasker makamları, müsadere, Kütahya'dan gelenler, sekiz yeni saltanat nişanı (diğer oturum)
 - 0.62.0: Padişahın vasiyeti, padişahlık yıllarını anan son söz, saltanatın gerçek süresi ve Aralık 1622 sonu; Enderun, 1601-1622 tarihi ve yeni paşalar, Haseki ölümü ve yeni Haseki, nüfuzun etkileri, özelliklerin tahtta gelişmesi, yeniçeri kayıpları (diğer oturum)
 - 0.61.0: Padişahlık: ordu sınıfları, Hassa Mimarları, tersane, Sefer-i Hümâyun, Akdeniz seferi, imar defteri (diğer oturum)
+- 0.64.0 (çizim dalı): yer sesleri ve kapılar, kare işaret, tek rehber
 - 0.63.0 (çizim dalı): tek parça kollar, yeni başörtüsü biçimi
 - 0.62.0 (çizim dalı): kürek eller, omuz örtüsü, göz renkleri
 - 0.61.0 (çizim dalı): başörtüleri, saç ve kulak örtülü
