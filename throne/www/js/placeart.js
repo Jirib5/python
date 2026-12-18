@@ -12,7 +12,7 @@ const here = (id, loc) => placeNow(id) === loc;
 export function drawPlace(ctx, w, h, m, id) {
   // haritadaki gibi sade, canlı mekânlar
   if (hasFlat(id)) {
-    const o = { saddled: S && S.w.inv && S.w.inv.eyer > 0, horse: id === "ahir" && S ? horseDraw() : null, hoca: here("hoca", "ders"), anne: CHAR.anne.look };
+    const o = { saddled: S && S.w.inv && S.w.inv.eyer > 0, horse: id === "ahir" && S ? horseDraw() : null, hoca: here("hoca", "ders"), anne: CHAR.anne.look, open: id === "baba" && !fatherAway() };
     if (drawFlat(ctx, w, h, m, id, o)) return;
   }
   switch (id) {
