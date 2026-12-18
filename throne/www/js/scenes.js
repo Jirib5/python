@@ -74,7 +74,7 @@ export function makeScene(def) {
     sc.choices = list;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
-    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + (exit ? `<span class="ex-i" aria-hidden="true">←</span>` : "") + `<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
     const acts = [], exits = [];

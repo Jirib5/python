@@ -561,7 +561,7 @@ hooks.todayEvents = () => {
   const list = todayEvents().map(e => ({ ...e, placeName: PLACES[e.place].name, when: fmtTime(e.from) + "–" + fmtTime(e.to) }));
   // tekrar eden işler
   const m = mod();
-  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", title: _t("Arzuhal meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true });
+  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", title: _t("Arzuhal meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true, star: true });
   if (!flag("akil") && m < AKIL_TO) list.push({ id: "akil", title: _t("Abdi Efendi'nin akıl oyunu"), place: "kutuphane", placeName: PLACES.kutuphane.name, when: fmtTime(AKIL_FROM) + "–" + fmtTime(AKIL_TO), now: isBetween(AKIL_FROM, AKIL_TO), daily: true });
   for (const f of hooks.dailyMore || []) { const x = f(); if (x) list.push({ daily: true, placeName: PLACES[x.place].name, when: fmtTime(x.from) + "–" + fmtTime(x.to), now: isBetween(x.from, x.to), ...x }); }
   return list;
@@ -576,7 +576,7 @@ function canInvite() {
 minuteListeners.push(() => {
   if (!canInvite() || S.w.notedDay === dayIndex()) return;
   S.w.notedDay = dayIndex();
-  const stars = hooks.todayEvents().filter(e => !e.daily);
+  const stars = hooks.todayEvents().filter(e => !e.daily || e.star);
   if (!stars.length) return;
   hooks.toast(_t("Bugün sarayda: ") + stars.map(e => "★ " + e.title + " (" + e.placeName + ", " + e.when + ")").join(" · "), 7000, "note");
 });

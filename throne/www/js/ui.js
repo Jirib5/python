@@ -226,8 +226,8 @@ const SCREENS = {
     const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
-    const stars = evs.filter(e => !e.daily), daily = evs.filter(e => e.daily);
-    const evRow = e => `<li class="${e.now ? "now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
+    const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
+    const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
       + (e.now && S.p.loc !== e.place ? btn(_t("Git"), "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
     const evCard = stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
       + (daily.length ? _t`<details class="daily" open><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";

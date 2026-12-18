@@ -187,7 +187,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           ctx.font = _t`600 ${Math.round(big * 1.9 * (1 + 0.15 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
           ctx.shadowColor = "rgba(232,194,122,.6)"; ctx.shadowBlur = 24; ctx.fillStyle = "#E8C27A"; ctx.fillText(String(total()), w / 2, h / 2 + big * 0.15);
           ctx.shadowBlur = 0; ctx.fillStyle = "#F4E7CC"; ctx.font = _t`500 ${Math.round(big * 0.42)}px Spectral, Georgia, serif`;
-          const tt = total(), word = tt >= 40 ? _t("Usta işi!") : tt >= 28 ? _t("Çok iyi") : tt >= 16 ? _t("Fena değil") : _t("Daha çok talim gerek");
+          const tt = total(), hn = shots.filter(x => x.score).length, word = L.kind ? (hn >= 4 ? _t("Usta işi!") : hn >= 3 ? _t("Çok iyi") : hn >= 2 ? _t("Fena değil") : _t("Daha çok talim gerek")) : tt >= 45 ? _t("Mükemmel!") : tt >= 40 ? _t("Çok iyi") : tt >= 35 ? _t("İyi") : tt >= 20 ? _t("Fena değil") : _t("Daha çok talim gerek");
           ctx.fillText(word + " · " + shots.filter(x => x.score).length + "/" + arrows + _t(" isabet") + (bonusHits ? " · ★" + bonusHits : ""), w / 2, h / 2 + big * 1.25);
           ctx.restore();
         }

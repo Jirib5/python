@@ -124,7 +124,7 @@ function crawl(done) {
   txt.style.animationDuration = dur + "s";
   sound("story");
   let ended = false;
-  const end = () => { if (ended) return; ended = true; clearTimeout(tm); ov.classList.add("out"); setTimeout(() => { close(); done(); }, 700); };
+  const end = () => { if (ended) return; ended = true; clearTimeout(tm); done(); ov.classList.add("out"); setTimeout(close, 700); };
   const tm = setTimeout(end, dur * 1000);
   ov.querySelector("#ng-skip").addEventListener("click", end);
   const key = e => { if (e.key === "Escape" || e.key === "Enter") { document.removeEventListener("keydown", key, true); e.preventDefault(); end(); } };

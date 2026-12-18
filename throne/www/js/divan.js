@@ -195,7 +195,7 @@ sceneExtras.push((sc, place) => {
   return out;
 });
 (hooks.dailyMore = hooks.dailyMore || []).push(() => divanDay() && D().went !== dayIndex() && mod() < DIVAN_TO
-  ? { id: "sdivan", title: _t("Sancak divanı"), place: "baba", from: DIVAN_FROM, to: DIVAN_TO } : null);
+  ? { id: "sdivan", title: _t("Sancak divanı"), place: "baba", from: DIVAN_FROM, to: DIVAN_TO, star: true } : null);
 
 function members() {
   const lines = Object.keys(MEMBERS).map(id => "• " + nm(id) + ": " + MEMBERS[id].role + ".\n   " + _t("Sana karşı: ") + gonWord(gon(id)) + (D().ms[id] ? " ✦" : ""));

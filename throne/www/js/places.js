@@ -347,7 +347,7 @@ const LESSONS = [
 SCENES.ders = () => {
   const sc = placeScene("ders", {
     intro: () => {
-      if (!here("hoca", "ders")) return _t("Dershane boş. Rahlelerin üstünde kitaplar duruyor. Hoca Sinan Efendi sabahları burada ders verir (07:30–12:00).");
+      if (!here("hoca", "ders")) return _t("Dershane boş. Rahlelerin üstünde kitaplar duruyor. Hoca Sinan Efendi burada 07:30–12:00 ve 13:00–15:30 arası ders verir; öğle arasında namazda, ikindiden sonra kütüphanededir.");
       const m = mood("hoca");
       return _t("Hoca Sinan Efendi rahlesinin başında. ") + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
     },
@@ -568,7 +568,7 @@ SCENES.talim = () => {
   // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
   async function sword() {
     mini = true; sc.busy = true;
-    sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner."));
+    sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner. Altın bölge kuvvetin arttıkça genişler."));
     sc.setChoices([]);
     const res = await swordDuel(document.getElementById("art"), {
       skill: S.p.traits.kuvvet + swordPower(), courage: S.p.traits.cesaret, m: mod(), look: playerLook(), lives: (has("kalkan") ? 4 : 3) + (has("zirh_zincir") ? 1 : 0),

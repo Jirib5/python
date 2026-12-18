@@ -20,11 +20,11 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
 
     function newRound() {
       st.round++;
-      // kritik bölgenin yeri ve boyu her turda değişir: bazen dar, bazen geniş
-      const wide = Math.random();
-      // cesaret kritik bölgeyi genişletir: korkmayan göz açığı daha iyi görür
-      const brave = 1 + Math.min(0.6, Math.max(0, courage - 10) / 100);
-      zone = { c: 0.15 + Math.random() * 0.7, w: (wide < 0.33 ? 0.05 : wide < 0.66 ? 0.09 : 0.14) * brave };
+      // kritik bölgenin yeri her turda değişir; boyu kuvvetine (ve kılıcına) bağlıdır: güçlendikçe genişler
+      // cesaret de biraz genişletir: korkmayan göz açığı daha iyi görür
+      const brave = 1 + Math.min(0.3, Math.max(0, courage - 10) / 200);
+      const zw = Math.min(0.2, 0.045 + Math.max(0, skill) / 420) * brave;
+      zone = { c: 0.12 + zw / 2 + Math.random() * (0.76 - zw), w: zw };
       passMs = Math.max(480, baseMs - st.round * 30) * (0.85 + Math.random() * 0.3);
       phase = "windup"; t0 = performance.now(); line = 0; dir = 1; res = null;
     }

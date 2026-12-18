@@ -71,7 +71,7 @@ hooks.performed = a => {
 // ilk girişte ipucu
 const TIPS = {
   oda: _t("Burada uyur, mektup yazar, düşünürsün. Gece yatmadan önce günlüğüne bakmayı unutma."),
-  ders: _t("Hoca Sinan Efendi sabahları burada. Ders zekânı geliştirir; aynı dersi bir günde iki kez yapmak az kazandırır."),
+  ders: _t("Hoca Sinan Efendi 07:30–12:00 ve 13:00–15:30 arası burada. Ders zekânı geliştirir; aynı dersi bir günde iki kez yapmak az kazandırır."),
   kutuphane: _t("Her kitap birkaç günde biter; günde bir oturum oku. Bitirdiğin kitabın rozetini hocandan alabilirsin."),
   anne: _t("Annen Nurbanu'nun dairesi. Akşam sofrası 19:00'da burada kurulur; geç kalırsan söylenir."),
   hamam: _t("Yorgunluğu alır. Bedenin yorulunca işlerden az kazanırsın; arada dinlen."),
@@ -102,7 +102,7 @@ minuteListeners.push(() => {
   const g = G();
   if (!g.hello) {
     g.hello = 1;
-    setTimeout(() => note(_t("Annenden bir not"), _t("\"Hoş geldin aslanım. İlk günlerde sarayı tanı: her gün sana küçük bir iş bırakacağım. Bugün sekmesinde yazılı; haritadaki altın ok da yolu gösterir.\""), "gold"), 1500);
+    setTimeout(() => note(_t("Annenden bir not"), _t("\"Hoş geldin aslanım. İlk günlerde sarayı tanı: her gün sana küçük bir iş bırakacağım. Ne yapacağını Bugün sekmesinde bulursun.\""), "gold"), 1500);
   }
 });
 
