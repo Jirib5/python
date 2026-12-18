@@ -2,8 +2,9 @@
 // Veri g.court.pad içinde durur; ordu ve donanmanın terkibi a.mix / f.mix (oranlar, toplamı 1).
 import { _t } from "./i18n.js";
 import { PROV, MONTHS_TR } from "./world.js";
-import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx } from "./realm.js";
-import { scaledCost } from "./court.js";
+import { COUNTRIES } from "./world.js";
+import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx, orderMove, atWar, pasha, landPath } from "./realm.js";
+import { scaledCost, assignGen, PASHAS } from "./court.js";
 import { clamp } from "./util.js";
 
 // ------------------------------------------------------------ birlikler
@@ -173,6 +174,8 @@ export function padisahMonth(g, R) {
     }
   }
   if (!sinanAlive(g) && !P.sinanNote) { P.sinanNote = 1; logEv(g, _t("Mimar Sinan vefat etti"), _t("Koca Mimar Sinan doksanını aşkın yaşında göçtü. Hassa Mimarları'nın başına Davud Ağa geçti; yapılar artık daha uzun sürecek."), "olay", [g.player]); }
+  seferMonth(g, R);
+  cruiseMonth(g, R);
   // tersane: siparişler ilerler, biten gemiler limandaki donanmaya katılır
   for (const o of P.yard.slice()) {
     if (g.owner[o.p] !== g.player) { P.yard = P.yard.filter(x => x !== o); continue; }
@@ -189,6 +192,86 @@ export function padisahMonth(g, R) {
   if (P.done.kirkcesme && g.m >= 5 && g.m <= 7) k.unrest = Math.max(0, k.unrest - 0.004);
   if (P.done.harem) k.gold -= 1;   // genişleyen sarayın masrafı
 }
+// ------------------------------------------------------------ Sefer-i Hümâyun: ordular tek hedefe yürür
+export const seferCost = g => scaledCost(g, 6);
+export function seferTargets(g) {
+  const pl = g.player, me = g.c[pl], out = [];
+  const from = g.owner.istanbul === pl ? "istanbul" : Object.keys(g.owner).find(p => g.owner[p] === pl);
+  for (const p in g.owner) { const o = g.owner[p]; if (o === pl || !atWar(g, pl, o)) continue; const path = landPath(g, from, p, pl); if (path) out.push({ p, foe: o, d: path.length }); }
+  void me; return out.sort((a, b) => a.d - b.d).slice(0, 24);
+}
+export function seferArmies(g) { return g.armies.filter(a => a.o === g.player && !a.ship && g.owner[a.p] === g.player && a.n >= 3000); }
+export function startSefer(g, p, ids, sultan) {
+  const P = ensurePad(g), pl = g.player;
+  if (P.sefer) return _t("Bir sefer zaten sürüyor.");
+  const foe = g.owner[p]; if (!foe || foe === pl || !atWar(g, pl, foe)) return _t("Bu şehrin sahibiyle savaşta değilsin.");
+  const cost = seferCost(g); if (g.c[pl].gold < cost) return _t("Sefer bahşişi için hazine yetmiyor (") + cost + _t(" bin altın).");
+  const go = [];
+  for (const id of ids) { const a = g.armies.find(x => x.id === id && x.o === pl); if (a && !orderMove(g, id, p)) { go.push(a); a.mor = Math.min(1, a.mor + 0.08); } }
+  if (!go.length) return _t("Seçilen ordulardan hiçbiri oraya yol bulamadı.");
+  g.c[pl].gold -= cost;
+  if (g.court) g.court.disiplin = clamp(g.court.disiplin + 3, 0, 100);
+  if (sultan) { const big = go.slice().sort((a, b) => b.n - a.n)[0]; assignGen(g, big.id, "sultan"); }
+  P.sefer = { p, foe, start: monthIdx(g), ids: go.map(a => a.id), sultan: !!sultan };
+  logEv(g, _t("Sefer-i Hümâyun"), _t("Tuğlar Üsküdar'a dikildi. Ordu-yı Hümâyun ") + PROV[p].name + _t(" üzerine yürüyor."), "savas", [pl, foe]);
+  return null;
+}
+function seferMonth(g, R) {
+  const P = g.court.pad, S = P.sefer; if (!S) return;
+  const pl = g.player, k = g.c[pl], C = g.court;
+  const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
+  const end = (t, x, good) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
+  if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
+  if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false); }
+  if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }
+  if (S.sultan) C.nizam = clamp(C.nizam - 0.4, 0, 100);   // padişah başkentte değil
+}
+
+// ------------------------------------------------------------ Donanma-yı Hümâyun'un yaz seferi
+export const cruiseCost = g => scaledCost(g, 4);
+export const cruiseSeason = g => g.m >= 3 && g.m <= 7;   // Nisan–Ağustos
+export function cruiseFleets(g) { return g.fleets.filter(f => f.o === g.player && !f.path && f.n >= 20 && !(f.carry && f.carry.length)); }
+export function startCruise(g, fid) {
+  const P = ensurePad(g), pl = g.player;
+  if (P.cruise) return _t("Donanma zaten seferde.");
+  if (!cruiseSeason(g)) return _t("Donanma yalnız Nisan ile Ağustos arasında denize çıkar.");
+  const f = g.fleets.find(x => x.id === fid && x.o === pl); if (!f || f.path || f.n < 20) return _t("Sefere en az 20 gemilik, limanda bekleyen bir donanma gerekir.");
+  const cost = cruiseCost(g); if (g.c[pl].gold < cost) return _t("Erzak ve barut için hazine yetmiyor (") + cost + _t(" bin altın).");
+  g.c[pl].gold -= cost;
+  g.fleets = g.fleets.filter(x => x !== f);
+  P.cruise = { f, home: f.p, left: 3, loot: 0, won: 0, lost: 0, took: 0, notes: [] };
+  const kap = pasha(g, g.court.kaptan);
+  logEv(g, _t("Donanma denize açıldı"), (kap ? PASHAS[g.court.kaptan].short + _t(" Paşa ") : _t("Donanma ")) + f.n + _t(" gemiyle Akdeniz'e açıldı."), "olay", [pl]);
+  return null;
+}
+function cruiseMonth(g, R) {
+  const P = g.court.pad, Q = P.cruise; if (!Q) return;
+  const pl = g.player, f = Q.f, kap = pasha(g, g.court.kaptan), sk = kap ? kap.deniz : 3, r = () => Math.random();
+  // ganimet: tüccar gemileri ve kıyı akınları
+  if (r() < 0.55 + sk * 0.03) { const v = Math.round(scaledCost(g, 2 + r() * 4) * (1 + sk * 0.06)); g.c[pl].gold += v; Q.loot += v; Q.notes.push(_t("Sicilya açıklarında tüccar gemileri ele geçirildi.")); }
+  if (r() < 0.18 + sk * 0.01) { const n = 1 + Math.floor(r() * 3); f.n += n; f.mix = fblend(f.mix, f.n - n, { kad: 1 }, n); Q.took += n; Q.notes.push(n + _t(" düşman kadırgası esir alındı.")); }
+  // fırtına
+  if (r() < (g.m >= 7 ? 0.22 : 0.1) - sk * 0.008) { const n = Math.max(1, Math.round(f.n * (0.04 + r() * 0.08))); f.n -= n; Q.lost += n; Q.notes.push(_t("Fırtınada ") + n + _t(" gemi battı.")); }
+  // düşman donanmasıyla karşılaşma
+  const foes = g.fleets.filter(x => x.o !== pl && atWar(g, pl, x.o) && x.n >= 10);
+  if (foes.length && r() < 0.3) {
+    const e = foes[Math.floor(r() * foes.length)];
+    const sA = f.n * f.mor * fleetMul(g, f) * (1 + sk * 0.03) * (0.75 + r() * 0.5), sB = e.n * e.mor * (0.75 + r() * 0.5);
+    if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
+    else { const lost = Math.round(f.n * 0.3); f.n -= lost; Q.lost += lost; f.mor = Math.max(0.2, f.mor - 0.3); g.c[pl].pres -= 3; Q.notes.push(COUNTRIES[e.o].short + _t(" donanmasına yenildik; ") + lost + _t(" gemi kaybettik.")); }
+    g.fleets = g.fleets.filter(x => x.n > 0);
+  }
+  Q.left--;
+  if (Q.left > 0 && f.n >= 5 && g.m <= 8) return;
+  // dönüş
+  P.cruise = null; f.path = null; f.carry = [];
+  if (f.n > 0) { f.p = g.owner[Q.home] === pl ? Q.home : "istanbul"; g.fleets.push(f); }
+  const t = _t("Donanma limana döndü"), x = _t("Ganimet: ") + Q.loot + _t(" bin altın · esir gemi: ") + Q.took + _t(" · kayıp: ") + Q.lost + _t(" gemi.") + (Q.notes.length ? "\n\n" + Q.notes.slice(-4).join("\n") : "");
+  P.lastCruise = { loot: Q.loot, took: Q.took, lost: Q.lost, won: Q.won };
+  logEv(g, t, x, "olay", [pl]);
+  if (R && R.events) R.events.push({ t, x });
+}
+
 export const monthName = i => MONTHS_TR[((i % 12) + 12) % 12];
 
 // realm.js savaş hesabına kancalar

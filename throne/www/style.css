@@ -2001,3 +2001,24 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-proj.done b { color: #b8d49a; }
 @media (max-width: 700px) { .rw-proj { grid-template-columns: 1fr; } }
 .rw-slip .rw-bar { display: block; width: 100%; margin: 5px 0 3px; }
+/* 0.59: sefer, donanma seferi, imar defteri */
+.rw-sefer { display: grid; gap: 5px; padding: 10px 12px; margin: 4px 0 10px; border-radius: 12px; background: rgba(0,0,0,.24); box-shadow: inset 0 0 0 1px rgba(232,194,122,.2); }
+.rw-sefer.on { background: rgba(120,28,20,.32); box-shadow: inset 0 0 0 1px rgba(232,120,90,.45); }
+.rw-sefer b { font: 600 16px var(--serif); color: var(--cream); }
+.rw-sefer small { color: var(--beige); font-size: 12.5px; }
+.rw-sefer p { margin: 0; font-size: 12.5px; }
+.rw-sefer .b { justify-self: start; }
+.rw-sefer .rw-acts { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--beige); }
+.rw-chks { display: grid; gap: 6px; margin: 6px 0; }
+.rw-chk { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.22); cursor: pointer; }
+.rw-chk input { grid-row: span 2; width: 20px; height: 20px; accent-color: #c8a24a; }
+.rw-chk b { color: var(--cream); font-weight: 600; }
+.rw-chk span { font-size: 12.5px; color: var(--beige); }
+.rw-chk.sultan { margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(232,194,122,.35); }
+.rw-imars { display: grid; gap: 2px; max-height: 46vh; overflow: auto; }
+.rw-imar { display: grid; grid-template-columns: minmax(110px, 1.6fr) repeat(9, 1fr); gap: 2px; align-items: center; padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(0,0,0,.18); color: var(--beige); font: inherit; text-align: center; cursor: pointer; }
+.rw-imar:hover { background: rgba(200,162,74,.18); }
+.rw-imar.h { background: none; cursor: default; font-size: 11px; position: sticky; top: 0; background: #2a0f12; }
+.rw-imar b { text-align: left; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--cream); font-size: 13px; }
+.rw-imar b small { color: var(--beige); opacity: .7; }
+.rw-imar span.y { color: #e0b64a; }
