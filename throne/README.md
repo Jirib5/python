@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.74.0 güncellemesi: ordular kendini savunur
+
+- Padişahlıkta harita olmadığı için oyuncunun seferde olmayan orduları artık kendi topraklarını kendileri savunuyor: kuşatılan ya da düşman girmiş şehre en yakın yeterli ordu yürür, isyancıya geçen şehirler geri alınmaya çalışılır, başkente yakın düşman varsa bir ordu İstanbul'a çekilir, barışta yabancı topraktaki ordu evine döner.
+- Düzeltme: Habsburg'la savaş açıkken emir verilmezse 1595'te Edirne ve İstanbul düşüyordu (Budin ve Belgrad'daki 75 bin asker yerinden kıpırdamıyordu). Aynı testte artık İstanbul elde kalıyor, Edirne geri alınıyor.
+
 ## 0.73.0 güncellemesi: Sinan'ın çırakları ve iki selâtin camii
 
 - Mimar Sinan'dan sonra Hassa Mimarları'nın başına çırakları sırayla geçer: Davud Ağa (1588), Dalgıç Ahmed Ağa (1599), Sedefkâr Mehmed Ağa (1606). Her birinin elinde yapılar başka hızda yürür; Hassa Mimarları penceresi mimarbaşını ve gerçek süreyi gösterir.
