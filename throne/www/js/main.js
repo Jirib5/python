@@ -349,7 +349,7 @@ function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
-  if (S) $("t-when").textContent = (curSlot()) + _t(". kayıt · ") + (dayIndex() + 1) + _t(". gün · ") + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
+  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
   $("t-new").classList.toggle("main", !S);
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;

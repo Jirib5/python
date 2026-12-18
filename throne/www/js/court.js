@@ -276,19 +276,23 @@ function muradTension(g) {
     ch: [
       { t: _t("Murad'ın sipahi beylerini satın al"), cost: 14, chance: g => clamp(0.5 + T(g, "siyasi") / 200, 0.3, 0.9), fx: (g, ok) => { g.court.rusvet += 1; if (ok) { M.ten = Math.max(0, M.ten - 2); return _t("Üç sancakbeyi keselerini aldı ve Manisa'dan uzaklaştı. Murad'ın etrafı boşalıyor."); } M.ten++; return _t("Beyler keseyi aldı… ve Murad'a gösterdi. Ağabeyin artık neyin peşinde olduğunu biliyor."); } },
       { t: _t("Hediye ve tatlı söz gönder"), cost: 30, fx: g => { M.ten = Math.max(0, M.ten - 1); return _t("Murad'a samur kürk, cevahirli kılıç ve bir mektup gittin. Bir süre ses kesildi."); } },
-      { t: _t("İstanbul'a getirt, gözetim altına al"), chance: 0.7 + T(g, "siyasi") / 400, fx: (g, ok) => { if (ok) { M.st = "kafes"; M.ten = 0; return _t("Murad itiraz edemeden saraya getirildi. Artık bir köşkün içinde yaşıyor."); } muradRevolt(g, null, _t("Murad gelmeyi reddetti: \"Beni kafese mi koyacaksın? Gel de al!\"")); return { text: _t("Murad emre uymadı ve ayaklandı!"), revolt: true }; } },
+      { t: _t("İstanbul'a getirt, gözetim altına al"), chance: 0.7 + T(g, "siyasi") / 400, fx: (g, ok) => { if (ok) { M.st = "kafes"; M.ten = 0; return _t("Murad itiraz edemeden saraya getirildi. Artık bir köşkün içinde yaşıyor."); } muradRevolt(g, null, _t("Murad gelmeyi reddetti: \"Beni bir köşke mi kapatacaksın? Gel de al!\"")); return { text: _t("Murad emre uymadı ve ayaklandı!"), revolt: true }; } },
       { t: _t("Suikast kur"), need: ["cesaret", 25], fx: g => ({ text: _t("Karar verdin."), next: assassinScene(g) }) },
       { t: _t("Bekle ve izle"), fx: g => { M.ten++; return _t("Bekliyorsun. Bostancıbaşı bir şey demiyor ama yüzü her şeyi söylüyor."); } },
     ],
   };
 }
-function muradCaught(g) {
+function muradCaught(g, was) {
+  const war = was === "isyan", soz = g.court.flags.valideSoz;
   return {
-    bg: "sefer", t: _t("Murad yakalandı"), who: ["murad"], x: _t("İsyancı ordu dağıldı. Ağabeyin Murad zincirler içinde çadırına getirildi. Başı dik; gözleri seninkilere benziyor.\n\n\"Kardeşim. Ne yapacaksan yap.\""),
+    bg: war ? "sefer" : "divan", t: war ? _t("Murad yakalandı") : _t("Murad'ın akıbeti"), who: ["murad"],
+    x: (war ? _t("İsyancı ordu dağıldı. Ağabeyin Murad zincirler içinde çadırına getirildi. Başı dik; gözleri seninkilere benziyor.\n\n\"Kardeşim. Ne yapacaksan yap.\"")
+      : _t("Yeniçeriler Murad'ı bir köşke kapattı; kapısında bostancılar bekliyor. Savaş olmadı, kan dökülmedi. Şimdi divan senin sözünü bekliyor.\n\nMurad haber yolladı: \"Kardeşim. Ne yapacaksan yap.\""))
+      + (soz ? _t("\n\nAnnenin sesi kulağında: \"Söz verdin, oğlum.\"") : ""),
     ch: [
-      { t: _t("İdam ettir"), fx: g => { muradDies(g); fx.unrest(g, -0.04); fx.pres(g, 3); g.court.flags.valideKirgin = 1; return _t("Asi bir şehzade için Kanun açıktı. Kimse itiraz etmedi; Valide Sultan bile."); } },
-      { t: _t("Kafese al"), fx: g => { g.court.murad = { st: "kafes", ten: 0 }; return _t("Murad saraya, bekçili bir köşke götürüldü. Ağabeyini yendin; ama öldürmedin."); } },
-      { t: _t("Bağışla ve Manisa'ya geri gönder"), need: ["cesaret", 35], fx: g => { g.court.murad = { st: "manisa", ten: 2 }; fx.pres(g, 6); fx.allSad(g, -3); return _t("Herkes şaşkın. \"Padişah kardeşini bağışladı!\" Halk seviyor bunu; paşalar ise başlarını sallıyor."); } },
+      { t: _t("Köşkte gözetim altında tut"), fx: g => { g.court.murad = { st: "kafes", ten: 0 }; return war ? _t("Murad saraya, bekçili bir köşke götürüldü. Ağabeyini yendin; ama öldürmedin.") : _t("Murad köşkünde kaldı. Kapısında bostancılar, penceresinde Boğaz. Ağabeyini yendin; ama öldürmedin."); } },
+      { t: _t("Bağışla ve Manisa'ya geri gönder"), minus: _t("Paşalar bunu zaaf sayar"), fx: g => { g.court.murad = { st: "manisa", ten: 2 }; fx.pres(g, 6); fx.allSad(g, -3); return _t("Herkes şaşkın. \"Padişah kardeşini bağışladı!\" Halk seviyor bunu; paşalar ise başlarını sallıyor."); } },
+      { t: _t("İdam ettir"), fx: g => { muradDies(g); fx.unrest(g, war ? -0.04 : 0.02); fx.pres(g, war ? 3 : 0); g.court.flags.valideKirgin = 1; return war ? _t("Asi bir şehzade için Kanun açıktı. Kimse itiraz etmedi; Valide Sultan bile.") : _t("Kılıç çekmemiş bir ağabeyi öldürttün. Kanun izin veriyordu; ama Valide Sultan o günden sonra seninle konuşmadı."); } },
     ],
   };
 }
@@ -369,7 +373,7 @@ export function successionScene(traits, rels) {
     bg: "gece", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
     x: _t("22 Aralık 1574. Baban Sultan Selim on gün önce öldü. Sokollu ölümü sakladı; Murad Manisa'dan gelip tahta oturana dek.\n\nO gece Topkapı'da beş kardeşin, Mustafa, Osman, Süleyman, Abdullah ve Cihangir, dilsizlerin kementiyle boğuldu. Tabutları babanın tabutunun ardından çıktı.\n\nTüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Kütahya'ya bostancılar yola çıktı.\n\nNe yapacaksın?"),
     adv: [
-      ["valide", (o.anne ?? 30) >= 50 ? _t("(Annenden, gözyaşıyla yazılmış) İkisi de benim oğlum. Birini daha toprağa veremem. Bana gel; ya da bana yaz.") : _t("(Annenden kısa bir satır) Murad padişahtır artık. Ona boyun eğ, oğlum.")],
+      ["valide", (o.anne ?? 30) >= 50 ? _t("(Annenden, gözyaşıyla yazılmış) İkisi de benim oğlum. Birini toprağa veremem. Bana gel; ya da bana yaz.") : _t("(Annenden kısa bir satır) Murad padişahtır artık. Ona boyun eğ, oğlum.")],
       ["sokollu", (o.sokollu ?? 30) >= 50 ? _t("(Ablan İsmihan aracılığıyla) Paşa devletin başı boş kalmasın istiyor. Kimin başı olacağını henüz söylemedi.") : _t("(Sokollu'dan tek satır) Kanun işledi. Devlet bekler.")],
       ["sultanMurad", _t("(Murad'ın fermanı) Kardeşim Kütahya'dan İstanbul'a getirile. Ne dirisi ne ölüsü yolda kala.")],
       ...(yemin ? [["ferhad", _t("Yeminimi unutmadım, şehzadem. Kütahya sipahisi bir işaretinizi bekliyor.")]] : []),
@@ -505,7 +509,7 @@ export function successionScene(traits, rels) {
         fx: (g, ok) => ok ? win(g, _t("Sokollu mektubunu üç kez okudu. Sonra yeniçeri ağalarını konağına çağırdı.\n\nBir hafta sonra divanda tek bir cümle söyledi: \"Kardeş kanıyla başlayan saltanat uğursuzdur.\" Murad bir köşke kapatıldı; sen çağrıldın."), "esir", "sokollu")
           : { text: _t("Sokollu mektubunu Murad'a gösterdi. \"Devlete sadakatim kimseye değil, tahta.\""), next: S_IZ() } },
       { t: _t("Annene: \"İki oğlundan birini kurtar\""), chance: ch("valide"), minus: O.valide.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("valide"); return { text: _t("Annen Murad'ın ayaklarına kapandı. \"Bir oğlumu daha toprağa veremem.\" Murad annesine hayır diyemedi.\n\nAma annen senden bir söz aldı: Murad'ın kanı dökülmeyecek."), next: S_SARAY() }; }
+        fx: (g, ok) => { if (ok) { P.pen.push("valide"); return { text: _t("Annen Murad'ın ayaklarına kapandı. \"Bir oğlumu toprağa veremem.\" Murad annesine hayır diyemedi.\n\nAma annen senden bir söz aldı: Murad'ın kanı dökülmeyecek."), next: S_SARAY() }; }
           return { text: _t("Annen ağladı. Ama Murad'ı seçti: \"O padişahtır, oğlum.\""), next: S_KEMENT() }; } },
       { t: _t("Geri dön, başka bir yol düşün"), fx: () => ({ text: _t("Mürekkep kurudu."), next: S0() }) },
     ],
@@ -780,7 +784,7 @@ export function courtMonth(g, R) {
     else if ((M.st === "manisa" || M.st === "surgun") && roll(0.07)) {
       if (M.ten >= 3) muradRevolt(g, R);
       else { M.ten++; R.events.push({ court: muradTension(g) }); }
-    } else if ((M.st === "isyan" && !g.armies.some(a => a.gen === "murad")) || M.st === "esir") { M.st = "yakalandi"; R.events.push({ court: muradCaught(g) }); }
+    } else if ((M.st === "isyan" && !g.armies.some(a => a.gen === "murad")) || M.st === "esir") { const was = M.st; M.st = "yakalandi"; R.events.push({ court: muradCaught(g, was) }); }
     else if (M.st === "kafes" && roll(0.008)) { M.st = "manisa"; M.ten = 2; R.events.push({ court: { bg: "gece", t: _t("Murad kaçtı!"), who: ["bostanci"], x: _t("Bekçiler uyurken Murad köşkten kaçtı; Üsküdar'dan bir kayıkla Anadolu'ya geçtiği söyleniyor. Manisa'ya gidiyor olmalı."), ch: [{ t: _t("Ara, bul!"), main: true }] } }); }
   }
   // devlet idaresi, hayat olayları
@@ -1066,7 +1070,7 @@ function marriageScene(g) {
   return { bg: "divan", t: _t("Padişahın izdivacı"), who: ["valide", "sokollu"], x: _t("Valide Sultan bir akşam seni çağırdı: \"Oğlum, devletin bir varise ihtiyacı var. Saray senin evlenmeni bekliyor.\" Önünde dört ihtimal var; her biri başka bir kapı açar."),
     adv: [["valide", _t("Kalbinin sesini dinle; ama devletin sesini de.")], ["sokollu", _t("Evlilik bir antlaşmadır, padişahım. Kimi seçerseniz o devlet sizin olur.")]],
     ch: [
-      { t: _t("Safiye: haremin en zeki cariyesi"), fx: g => { C.flags.es = "safiye"; C.flags.esT = monthIdx(g); fx.rel(g, "ven", 10); C.rusvet += 2; return _t("Arnavut asıllı Safiye, keskin zekâsıyla saray entrikalarının ortasında yerini aldı. Venedik balyosu ona hediyeler göndermeye başladı bile."); } },
+      { t: _t("Raziye: haremin en zeki cariyesi"), fx: g => { C.flags.es = "safiye"; C.flags.esT = monthIdx(g); fx.rel(g, "ven", 10); C.rusvet += 2; return _t("Arnavut asıllı Raziye, keskin zekâsıyla saray entrikalarının ortasında yerini aldı. Venedik balyosu ona hediyeler göndermeye başladı bile."); } },
       { t: _t("Kırım hanının kızı"), fx: g => { C.flags.es = "kirim"; C.flags.esT = monthIdx(g); fx.rel(g, "kir", 40); if (g.c.kir.alive && !g.c.osm.allies.includes("kir")) ally(g, "osm", "kir"); return _t("Bahçesaray'dan gelin alayı geldi. Giray hanedanı artık senin akraban; Tatar atlıları emrinde."); } },
       { t: _t("Sokollu'nun torunu"), fx: g => { C.flags.es = "sokollu"; C.flags.esT = monthIdx(g); fx.sad(g, "sokollu", 20); fx.allSad(g, -4, "sokollu"); return _t("Enişten Sokollu artık kayınbaban. Divan'da sözü daha da ağır; diğer paşalar kıskanç."); } },
       { t: _t("Safevî şahının kızı: barış için"), need: ["siyasi", 35], fx: g => { C.flags.es = "safevi"; C.flags.esT = monthIdx(g); fx.rel(g, "saf", 50); if (atWar(g, "osm", "saf")) makePeace(g, "osm", "saf"); fx.unrest(g, 0.03); return _t("Kazvin'den gelin geldi. Sünni ulema homurdanıyor; ama doğu sınırında tüfekler sustu."); } },

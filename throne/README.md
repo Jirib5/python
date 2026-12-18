@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.51.0 güncellemesi: hikâye ve metin düzeltmeleri (test raporu, 2. parti)
+
+- Sekiz yıl ekranı artık doğru yaşı söylüyor (16 → 24) ve şehzadenin neden Kütahya'da kaldığını anlatıyor.
+- "Murad yakalandı" sahnesi yola göre ayrıldı: savaşsız yolda "Murad'ın akıbeti" açılıyor. Bağışlamak artık kilitli değil; ilk seçenek "Köşkte gözetim altında tut".
+- Padişahın izdivacında Safiye yerine Raziye var. Sekiz yıl özetinde Ferhad Ağa artık Bosna'ya gitmiyor.
+- Selamlıkta sabah arzuhalcileri görülüyor; Yusuf Usta mangalada tanışıyor ve yokken oynamıyor.
+- Babanla satrançta yenilince satranca özgü bir söz; "dedemle oynardım" yerine "lalamla".
+- "Kese" yerine "on akçe", vakıf davasında taraf sözleri düzeldi, Nurbanu'nun sözü, "felek döndükçe", Osman Gazi rüyası, "hatırlamazsın".
+- Eski metinler: rehberde talim süresi, ders, kitap, bahçe, av saatleri; Kırat; kitap kartlarından sayılar kalktı. İkindi 15:30'da başlıyor.
+- İngilizce: "Save 1 · Day 2", "1 day", "Talk with Ali the apprentice".
+
 ## 0.50.0 güncellemesi: telefonda takılan yerler (test raporu, 1. parti)
 
 - Rehber kartı yatay telefonda kısalır, düğmeleri her zaman görünür.

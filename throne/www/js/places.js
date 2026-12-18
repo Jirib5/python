@@ -849,7 +849,7 @@ SCENES.ahir = () => {
     const b = Math.floor(S.w.horse.bond);
     if (b >= 45) return groomClue(r, _t("Seyis Hasan, Kırat'ın parlayan yelesine bakıp gülümsüyor: \"Atına bu kadar iyi bakan bir şehzadeden bir şey saklamam.\" Sesini alçaltıyor.\n\n"));
     setFlag("seyis_sor");
-    sc.setText(withGains(_t("Seyis Hasan yemliği doldurmaya devam ediyor. \"Atlar konuşmaz, şehzadem. Seyis de konuşmaz.\" Kırat'ın huysuz hâline bakıp ekliyor: \"Hem atına bakmayan şehzadeye at sırrı söylenmez.\"\n\n") + _t("Yetmedi: Kırat'la bağın en az 45 olmalı; şu an ") + b + _t(". Atını tımar et, yemle, bin. Ya da…"), r));
+    sc.setText(withGains(_t("Seyis Hasan yemliği doldurmaya devam ediyor. \"Atlar konuşmaz, şehzadem. Seyis de konuşmaz.\" Kırat'ın boynunu sıvazlayıp ekliyor: \"Hem atına bakmayan şehzadeye at sırrı söylenmez.\"\n\n") + _t("Yetmedi: Kırat'la bağın en az 45 olmalı; şu an ") + b + _t(". Atını tımar et, yemle, bin. Ya da…"), r));
     sc.setChoices([
       { text: _t("Avucuna 15 akçe sıkıştır"), disabled: akce() < 15, reason: akce() < 15 ? _t("15 akçen yok.") : "", fn: async () => {
         if (!pay(15)) return sc.menu();
@@ -964,6 +964,7 @@ SCENES.baba = () => {
         : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
       if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda kethüda Bayram Ağa haftada iki kez, Pazartesi ve Perşembe sabahı divanı topluyor. Kâtipler minderleri diziyor; kapıda alaybeyi ile subaşının atları bekliyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
+      if (isBetween(540, 750)) return _t("Selamlığın önünde dilekçeli köylüler birikmiş. Babanın minderi boş; kâtip Mehmed Efendi arzuhalleri sıraya diziyor.");
       return _t("Selamlık bomboş. Babanın minderi yerinde ama divan kurulmuyor. Yalnızca yaşlı kâtip Mehmed Efendi defterlerin başında.");
     },
     choices: () => {

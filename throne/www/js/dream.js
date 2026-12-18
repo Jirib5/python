@@ -42,7 +42,7 @@ export const DREAMS = {
     w: () => ch() === 2 && dayIndex() >= 2 ? (seen("cinar") ? 0.4 : 2.5) : 0,
     tabir: {
       anne: [_t("Annenin yüzü bembeyaz oluyor. \"Çınar… Dedene ne derler bilir misin? 'Koca çınar.'\" Tespihini sıkıyor. \"Dua et, oğlum. Çok dua et.\""), () => changeRel("anne", "guven", 2)],
-      hoca: [_t("Hoca uzun süre susuyor. \"Osman Gazi rüyasında göğsünden bir ağaç çıktığını, gölgesinin cihanı kapladığını görmüş. Ağaç devlettir, şehzadem. Bir çınar devrilirse…\" Cümlesini bitirmiyor. \"Hayırdır inşallah.\""), () => growTrait("siyasi", 0.4)],
+      hoca: [_t("Hoca uzun süre susuyor. \"Osman Gazi rüyasında göbeğinden bir ağaç çıktığını, gölgesinin cihanı kapladığını görmüş. Ağaç devlettir, şehzadem. Bir çınar devrilirse…\" Cümlesini bitirmiyor. \"Hayırdır inşallah.\""), () => growTrait("siyasi", 0.4)],
     },
   },
   manisa: {

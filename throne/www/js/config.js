@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.50.0";
+export const VERSION = "0.51.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -52,7 +52,7 @@ export const DAY_PARTS = [
   { id: "gece", name: _t("Gece"), from: 0 },
   { id: "sabah", name: _t("Sabah"), from: 300 },
   { id: "ogle", name: _t("Öğle"), from: 660 },
-  { id: "ikindi", name: _t("İkindi"), from: 840 },
+  { id: "ikindi", name: _t("İkindi"), from: 930 },
   { id: "aksam", name: _t("Akşam"), from: 1080 },
   { id: "gece", name: _t("Gece"), from: 1260 },
 ];

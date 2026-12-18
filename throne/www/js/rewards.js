@@ -1,7 +1,8 @@
 // Düzenli oynayanı ödüllendiren şeyler: günlük ihsan (gerçek takvim), nişanlar ve unvan.
 // İlke: ihsan herkese bedavadır. Reklam ya da premium yalnızca akçesini iki katına çıkarır.
 // Nişanlar ve ihsan zinciri cihaza kaydedilir; yeni oyuna başlasan da kaybolmaz.
-import { _t, LOC } from "./i18n.js";
+import { _t, LOC, isEN } from "./i18n.js";
+const one = s => isEN ? s.replace(/(^|[^\d.])1 days/g, "$11 day") : s;   // "1 days" → "1 day"
 import { BOOKS } from "./config.js";
 import { S, dayIndex, hooks } from "./state.js";
 import { minuteListeners } from "./sim.js";
@@ -77,7 +78,7 @@ export function showIhsan(mode, force = false) {
   const days = [1, 2, 3, 4, 5, 6, 7].map(d => _t`<div class="ih-d${d < cd || (!due && d === cd) ? " got" : ""}${due && d === cd ? " now" : ""}${d === 7 ? " big" : ""}"><small>${d}. gün</small><b>${esc(dayLabel(d, mode))}</b></div>`).join("");
   const body = `<p>${due ? _t("Saraya her gün uğrayana küçük bir ihsan verilir. Bugün zincirinin <b>") + s + _t(". günü</b>.") : _t("Bugünkü ihsanını aldın. Yarın yine gel.")}</p>`
     + `<div class="ih-week">${days}</div>`
-    + _t`<p class="small">Zincir: ${due ? s - 1 : info.streak} gün · En uzun zincir: ${info.best} gün · Toplam: ${info.total} ihsan. Bir gün ara vermek zinciri koparmaz; iki gün üst üste gelmezsen baştan başlar.</p>`
+    + one(_t`<p class="small">Zincir: ${due ? s : info.streak} gün · En uzun zincir: ${info.best} gün · Toplam: ${info.total} ihsan. Bir gün ara vermek zinciri koparmaz; iki gün üst üste gelmezsen baştan başlar.</p>`)
     + (mode === "cihan" ? "" : _t`<p class="small">Yedinci gün ilk kez dolduğunda çarşıda satılmayan mor <b>Sadakat hil'ati</b> senin olur.</p>`);
   if (!due) return modal(_t("Günlük ihsan"), body, [{ text: _t("Tamam"), main: true }], "", true);
   const acts = [];
@@ -198,5 +199,5 @@ export function showNisan() {
 // Bugün sekmesi için kısa özet
 export function ihsanLine() {
   const i = ihsanInfo();
-  return ihsanDue() ? _t("Bugünün ihsanı seni bekliyor (zincirin ") + nextStreak() + _t(". günü).") : _t("Bugünkü ihsanını aldın. Zincir: ") + i.streak + _t(" gün.");
+  return ihsanDue() ? _t("Bugünün ihsanı seni bekliyor (zincirin ") + nextStreak() + _t(". günü).") : one(_t("Bugünkü ihsanını aldın. Zincir: ") + i.streak + _t(" gün."));
 }

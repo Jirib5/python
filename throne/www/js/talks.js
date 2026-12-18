@@ -120,7 +120,7 @@ export const TALKS = {
       fx: () => changeRel("anne", "sevgi", 2) },
     // ---------- hikâyeler (sırayla)
     { id: "a_manisa", p: 1, seq: 1,
-      text: _t`Annen sana Manisa'daki yıllarını anlatıyor: ağabeyin Murad'ın doğduğu sarayı, bahçedeki büyük çınarı. "Sen orada doğdun," diyor, "ama hatırlamazsın."`, j: _t("Annen Manisa yıllarını anlattı.") },
+      text: _t`Annen sana Manisa'daki yıllarını anlatıyor: ağabeyin Murad'ın doğduğu sarayı, bahçedeki büyük çınarı. "Sen orada doğdun," diyor, "o çınarın gölgesinde sekiz yaşına kadar koştun. Hatırlıyor musun?"`, j: _t("Annen Manisa yıllarını anlattı.") },
     { id: "a_harem", p: 1, seq: 1,
       text: _t`Annen hesap defterini kapatıyor: "Harem bir devlet gibidir, oğlum. Kimin ne istediğini bilmezsen, kimin ne yapacağını da bilemezsin."`, j: _t("Annen haremin düzeninden söz etti.") },
     { id: "a_ismihan", p: 1, seq: 1,
@@ -143,7 +143,7 @@ export const TALKS = {
       text: _t`Hoca gözlüğünün üstünden bakıyor: "Uykusuz göz harf tanımaz, şehzadem. Yorgunken okuduğun satır akılda durmaz. Kitabı kapatıp uyumak da ilimdendir."`,
       j: _t("Hoca yorgunken okunan satırın akılda durmadığını söyledi.") },
     { id: "h_dersler", p: 2, hint: 1,
-      text: _t`Hoca parmaklarını sayıyor: "Arapça zihnini açar, tarih siyasete gözünü, şiir ve hat sabrını. Hangisine çalışırsan o yanın güçlenir. Ama aynı dersi bir günde iki kez yaparsan ikincisi ilki kadar fayda etmez; zihin de toprak gibidir, dinlenmek ister."`,
+      text: _t`Hoca parmaklarını sayıyor: "Arapça zihnini açar, tarih siyasete gözünü, şiir ve hat sabrını. Hangisine çalışırsan o yanın güçlenir. Ama her dersi günde bir kez yaparız; zihin de toprak gibidir, dinlenmek ister."`,
       j: _t("Hoca derslerin hangi yanını geliştirdiğini, aynı işin günde ikinci kez yarım fayda verdiğini anlattı.") },
     { id: "h_kitap", p: 2, hint: 1, when: () => !booksDone(),
       text: _t`"Bir kitap bir günde okunmaz," diyor hoca. "Her gün bir bölüm, ne fazla ne eksik. Acele eden çok okur, az anlar. Kolay kitap üç günde, zoru beş günde biter. Kütüphane sekizde açılır."`,

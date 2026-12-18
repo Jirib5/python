@@ -80,7 +80,7 @@ const EVENTS = [
         { t: _t("Ak at ile kara at"), to: "b2y" },
         { t: _t("Ak koyun ile kara koyun"), to: "b2y" },
       ] },
-      b2d: { t: _t`"Gece ile gündüz. Dünya döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
+      b2d: { t: _t`"Gece ile gündüz. Felek döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
       b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
       b3c: { c: [
         { t: _t("Altın"), to: "b3y" },
@@ -148,7 +148,7 @@ const EVENTS = [
       vergi: { t: _t`İkinci dava: Esmer yüzlü bir köylü kadın, kucağında çocuğu. "Sipahi Hızır Bey öşrü iki kat aldı, ağam. Kışa ekmeğimiz kalmadı."\n\nHızır Bey kapıda; kılıcının kabzasına dayanmış, sıkılmış bir yüzle bekliyor.`,
         c: [
           { t: _t("⚔ Sipahiyi huzura çağır, hesap sor"), to: "sipahi", min: 10, kind: "sosyal", who: "bayram", tr: { cesaret: .3, siyasi: .2 }, need: ["cesaret", 11], main: true },
-          { t: _t("Kadına kendi kesenden bir kese ver"), cost: 10, to: "kese", tr: { sosyal: .3 } },
+          { t: _t("Kadına kendi harçlığından on akçe ver"), cost: 10, to: "kese", tr: { sosyal: .3 } },
           { t: _t("Bayram Ağa'ya bırak"), to: "agaya", tr: { siyasi: .1, cesaret: -0.1 } },
         ] },
       sipahi: { t: _t`Hızır Bey içeri giriyor, gönülsüzce eğiliyor. "Kanunnameyi ben mi yazdım, şehzadem? Köylü yalan söyler. Kıtlık var, herkes ağlar."`,
@@ -160,7 +160,7 @@ const EVENTS = [
       kadi: { t: _t`Ertesi sabah Kütahya kadısının mührüyle bir hüccet geliyor: Fazla alınan öşür geri verilecek. Kadın, kapıda senin için dua etmiş.\n\nHızır Bey'in seni selamlarken başını biraz daha az eğdiğini fark ediyorsun.`, next: "rusvet" },
       tehdit: { t: _t`Hızır Bey'in yüzü kıpkırmızı oluyor ama keseyi çıkarıp kadının önüne atıyor. Divan buz kesiyor. Kapıdaki sipahiler birbirine bakıyor.\n\nBayram Ağa fısıldıyor: "Doğru yaptınız. Ama sipahi kinini unutmaz, şehzadem."`, next: "rusvet" },
       pazarlik: { t: _t`Hızır Bey bir an düşünüyor, sonra omuz silkiyor: "Şehzadem hatırına." Kadın ağlayarak elini öpmeye uzanıyor. Kimse kazanmadı, kimse kaybetmedi; ama herkes yüzünü kurtardı.`, fx: () => adil(), next: "rusvet" },
-      kese: { t: _t`Kadın keseyi alıp elini öpüyor. Bayram Ağa kaşlarını kaldırıyor: "Kendi kesenizden adalet olmaz, şehzadem. Sipahi gelecek yıl yine iki kat alır."`, next: "rusvet" },
+      kese: { t: _t`Kadın akçeleri alıp elini öpüyor. Bayram Ağa kaşlarını kaldırıyor: "Kendi harçlığınızdan adalet olmaz, şehzadem. Sipahi gelecek yıl yine iki kat alır."`, next: "rusvet" },
       agaya: { t: _t`Bayram Ağa "Bakarız," diyor ve davayı ertesi haftaya bırakıyor. Kadın çocuğunu bağrına basıp çıkıyor.`, next: "rusvet" },
       rusvet: { t: _t`Divan dağılırken ipek kaftanlı bir tüccar yanına sokuluyor; kuşağından ağır bir kese çıkarıyor.\n\n"Şehzadem, Kütahya'nın narhı pek düşük. Kadı efendiye bir söz söyleseniz de fiyatlar biraz yükselse… Bu da sizin zahmetiniz için."`,
         c: [

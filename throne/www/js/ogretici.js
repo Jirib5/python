@@ -37,7 +37,7 @@ function summary() {
 
 const STEPS = () => [
   { card: true, t: _t("Saraya hoş geldin"), x: _t("Sana ekranı bir kez gezdireyim. Altın halkanın gösterdiği yere bak; \"Dokun\" diyorsam yalnız oraya dokunabilirsin."), extra: summary() },
-  { sel: "#clockbox", t: _t("Saat"), x: _t("Oyunda zaman akar. Her iş saat yer: ders bir saat, talim iki saat. Sabah uyanır, gece yatarsın.") },
+  { sel: "#clockbox", t: _t("Saat"), x: _t("Oyunda zaman akar. Her iş saat yer: ders bir saat, talim yarım saat kadar. Sabah uyanır, gece yatarsın.") },
   { sel: "#where", t: _t("Tarih ve yer"), x: _t("Bugünün tarihi ve şu an nerede olduğun burada yazar.") },
   { sel: "#stat", t: _t("Hâlin"), x: _t("Zihnin, bedenin ve sağlığın. Çok çalışınca yorulursun; yemek, uyku ve gezinti seni toparlar.") },
   { sel: "#akce", t: _t("Akçe"), x: _t("Paran. Derslerden, görevlerden ve günlük ihsandan kazanır, çarşıda harcarsın.") },

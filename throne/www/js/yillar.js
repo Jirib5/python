@@ -46,7 +46,7 @@ export function applyFocus(f, traits, rels) {
 }
 
 export function focusHtml(traits) {
-  const head = `<p>${esc(_t("Sekiz yıl Kütahya'da geçti. On iki yaşında bir çocuktun; şimdi yirmi yaşında bir şehzadesin. Bu yılları en çok neye verdin?"))}</p>`
+  const head = `<p>${esc(_t("Baban tahta çıkınca küçük kardeşlerin İstanbul'a götürüldü; seni ise yaşın yettiği için lalanla birlikte Kütahya sancağına verdi. Sekiz yıl geçti. On altı yaşında bir delikanlıydın; şimdi yirmi dört yaşında bir şehzadesin. Bu yılları en çok neye verdin?"))}</p>`
     + `<p class="yl-note">${esc(_t("Seçtiğin alan daha çok büyür. Diğerleri de biraz büyür; hiçbir yeteneğin düşmez."))}</p>`;
   const cards = FOCUS.map(f => {
     const main = Object.keys(f.add || {});
@@ -80,7 +80,7 @@ export function awayLines(r) {
     + (a("sokollu") >= 50 ? _t("Ablan İsmihan'ın aracılığıyla sana gizlice selam gönderiyor.") : _t("Sana karşı ölçülü; kimden yana olduğunu kimse bilmiyor."))]);
   L.push([_t("Ferhad Ağa"), r.yemin ? _t("Kütahya sipahisinin başına geçti. Yeminini unutmadı: \"Bir işaretinizle atlar eyerlenir, şehzadem.\"")
     : a("ferhad") >= 50 ? _t("Talimhanede yeni yiğitler yetiştiriyor; senden hâlâ \"benim şehzadem\" diye söz ediyor.")
-    : _t("Bosna'ya tayin edildi. Giderken vedalaşmaya gelmedi.")]);
+    : _t("Talimhaneden çekildi; seni gördüğünde selamı kısa kesiyor. Aranız soğudu.")]);
   if (o.yorukCocuk) L.push([_t("Yörük çocuğu Kerem"), _t("Büyüdü; Karaca Bey'in obasında at yetiştiriyor. O gece ahırda bağışlandığını her konakta anlatıyor.")]);
   else if (o.yorukKin) L.push([_t("Yörük çocuğu Kerem"), _t("Kadıdan sopa yedi. Obası bunu unutmadı; Yörükler senin adını duyunca susuyor.")]);
   if (r.yoruk) L.push([_t("Karaca Bey"), _t("Obası her yaz Kütahya'dan geçerken sana bir tay getiriyor. Gümüş saplı bıçağı hâlâ sende.")]);
