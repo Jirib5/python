@@ -23,6 +23,77 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.79.0: dallar birleşti
+- Kerem'in 0.75–0.78 sürümleri ile lucid-dirac dalının ordu savunması (aşağıda "0.74.0 güncellemesi: ordular kendini savunur") tek sürümde birleşti.
+
+## 0.66.0 (çizim dalı) güncellemesi: iç bahçe baştan
+- Güller artık top değil: her gül taç yaprakları ve içe kıvrılan sarmalıyla çiziliyor; renk, boy ve açıklık her birinde farklı, aralarında goncalar var.
+- Sol tarhta gül fidanları; sağ tarhta Osmanlı laleleri (alevli olanlar da var), sümbüller ve karanfil kenarlığı.
+- Fıskiye yolun ortasında, sekizgen mermer havuzda; tarhlara taşmıyor.
+- Arkada yan yana ağaçlar; zemin taş döşeli, çimen yalnız ağaç diplerinde.
+- Arkadaki kötü görünen çalılar yerine nar ağaçları: çatallı gövde, öbek yapraklar, taçlı narlar; mevsime göre çiçek, meyve ya da çıplak dal.
+- Sağdaki bina artık cami: kasnaklı dilimli kubbe, köşe kubbecikleri, revak, şerefeli minare, alemler.
+- Soldaki saray kanadı işlemeli: çini kuşak, kafesli sivri kemerli pencereler, saçak payandaları, kitabeli taçkapı.
+- Duvarlarda kuş köşkleri; kuşlar uçup gelip tüneğe konuyor ve içeri giriyor.
+- Bahçede kuş sesleri: serçe, ispinoz, bülbül, kumru.
+- Osmanlı bahçe eşyaları: fenerler (gece yanar), çiçekli toprak küpler, minderli mermer sekiler.
+
+## 0.65.0 (çizim dalı) güncellemesi: selamlık kâtibi, muhafızlar, kalkan kol, mangala sonucu
+- Selamlık: kâtip artık kapı önünde yerde değil; duvar dibindeki kendi sedirinde, yastıklara yaslanmış oturuyor. Önünde rahle, yanında divit ve dürülü kâğıtlar.
+- Muhafızlar: kollar gövdeye yakın sarkıyor, el teberin sapını kavrıyor; arada bir sağa sola bakıyorlar. Pabuçlar sade: yuvarlak topuk, ucu hafif kalkık.
+- Konuşanların kaldırdığı kol: üst kol gövdenin yanı oldu, dirsek kadrajın altında kalıyor, ön kol aşağıdan kalkıyor. Artık sonradan yapıştırılmış gibi durmuyor.
+- Mangala kuralı açıkça yazıyor: dokununca taşlar sağa dağılır; son taşın rakibin kuyusunu çift yaparsa o taşlar senin olur.
+- Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
+- Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
+
+## 0.78.0 güncellemesi: saray, hanedan, ordu ve dış işler
+- Has oda ağaları: silahdar, çuhadar ve rikabdar ağalar seçilir; sadık ağa entrikayı azaltır, hırslı ağa rüşveti artırır, sert ağa sarayı huzursuz eder.
+- Darüssaade ağası: Haremeyn vakıfları için gelir; isteği kabul edilir, reddedilir ya da ağa Mısır'a sürülür.
+- Veraset usulü: şehzadeler sancakta yönetmeyi öğrenir ya da sarayda gözetim altında büyür.
+- Topkapı'ya köşkler (Sofa, İncili, Sepetçiler) ve nakkaşhane portresi.
+- Şairlerin himayesi (Bâkî, Nev'î, genç bir hicivci), lonca davaları, tütün kararı (1601'den sonra) ve damat paşalar.
+- Savaş meclisi: padişah sefere çıkınca düzen seçilir (hilal düzeni, önce kaleler, akıncılar önde).
+- Serhad kaleleri: sınır vilayetlerinden tamir ve ulufe istekleri; tahkim kalenin seviyesini artırır.
+- Kırım hanından atlı istemek (savaş sırasında, dört ay ordu gücü), baş tercüman (dragoman) seçimi.
+- Sığınmacı şehzadeler, madenler (darphaneye kalıcı gümüş) ve İstanbul'un iaşesi (ambar azalınca).
+
+## 0.77.0 güncellemesi: saltanatın ayrıntıları
+- Cülus sikkesi ve tuğra: saltanatın ilk ayında sikkenin ayarı ve tuğranın biçimi seçilir.
+- Mısır irsaliyesi: Kahire Osmanlı'daysa her yıl Mısır hazinesi gelir; tam istenir, bir kısmı Haremeyn'e bırakılır ya da memlûk beyleri teftiş edilir.
+- Savaş esirleri: zaferle biten seferden sonra esirler fidyeyle salınır, kadırgalara verilir ya da azat edilir.
+- Ordugâh olayları: padişah seferdeyken yağmur, salgın, casus ve ulufe isteği.
+- Cuma selamlığı (Ayasofya, Süleymaniye, mahalle mescidi) ve kandil donanması.
+- Tahrir defteri: sekiz ayda tamamlanır; nizamı artırır, rüşveti azaltır, geliri kalıcı artırır.
+- Sancaktaki şehzadelerden mektuplar; cevaba göre şehzadenin gönlü ve becerisi değişir.
+- Hekimbaşı ve perhiz: padişahın sağlığı yaşla düşer; hasta olunca seçimli bir sahne gelir.
+- Müneccimbaşı: eşref saati iki ay boyunca ordunun gücünü artırır.
+- "Neden değişti?": Saltanat kartında geçen aydan bu aya hazine, huzursuzluk, prestij, nizam, rüşvet ve disiplin farkları ile ayın olayları.
+
+## 0.76.0 güncellemesi: divan işleri (Kerem'in padişahlık listesinden)
+- Kadı tayinleri: bir şehrin kadılığı boşalınca üç adaydan biri seçilir. Kadının dürüstlüğü her ay rüşveti ve adaleti etkiler.
+- Mukataa ihaleleri: gümrük, darphane ve tuzlalar emanette ya da iltizamda tutulur. İltizam peşin para getirir ama köylüyü ezer ve rüşveti büyütür.
+- Bezirgânbaşı: saray alımları açık ihaleyle, gözde bir tüccarla ya da en ucuz teklifle yapılır.
+- Humbaracı ve lağımcı ocakları kurulabilir; ikisi de kuşatmayı hızlandırır, ulufesi her ay ödenir.
+- Giden elçiler: padişah da elçi heyeti gönderir. Elçinin rütbesi seçilir, birkaç ay sonra bir sefaretname gelir ve ilişki değişir.
+- Zaferle biten seferden sonra tımar dağıtımı; zaferden sonraki altı ay içinde zafer şenliği yapılabilir.
+- Halvetî, Bektaşî ve Mevlevî şeyhleri yılda bir huzura gelir. Bektaşîler ocağa, Halvetîler halka, Mevlevîler saraya dokunur.
+- Rum patriği ve hahambaşı seçimleri; 1588'den sonra basma kitap fermanı kararı.
+- Yeni metinlerin hepsi İngilizceye çevrildi.
+- Hamamda uzanan adamın başı boyun ve omuzla sırtına bağlandı. Ayaktakilerin gövdesi peştemale kesintisiz iniyor; belde kıvrılmış kenar var, düz bant yok. Kollar omuz başının altından çıkıyor.
+- Ayaktaki herkesin kaftanı yeniden çizildi: boyundan omza eğim, yuvarlak omuz, bele hafif daralma, kuşaktan eteğe açılma. Kuşak bele sarılı, düğümlü ve ucu sarkıyor. Artık dümdüz bir boru gibi durmuyor.
+
+## 0.75.0 güncellemesi: hamam yeniden, başörtüsü şal gibi dökülür, kollar ve eller
+- Hamam baştan çizildi: herkes peştemalli ve nalınlı. Göbek taşında biri yüzüstü uzanıyor, peştemalli tellak keseyle sırtını keseliyor.
+- Kurnalardaki insanlar musluğu kendileri açıyor, elini yıkıyor, tası doldurup başından döküyor, sonra musluğu kapatıyor. Kimsenin olmadığı kurnalarda musluk kapalı, arada bir damla düşer.
+- Başörtüsü şal gibi: omuzları örter, iki ucu önde kavisli iner. Kol şalın üstünden gelir.
+- Selamlıkta kâtibin sediri küçüldü ve muhafızın arkasında kaldı.
+- Bahçede kuşluklar camların arasındaki duvar paylarına taşındı. Ortadaki açılan kapı normal pencere oldu.
+- Mutfakta aşçıbaşı uzun kepçeyi omuz hizasından tutuyor. Kol artık yüzünün önünden geçmiyor. Kolu yukarı kalkan herkeste dirsek doğal yerde.
+- Diyaloglardaki altın yazı biraz büyüdü.
+
+## 0.74.0: iki dal birleşti
+- Padişahlık dalının 0.73.0'ı (tebdil-i kıyafet, padişahın bir günü, bağlı beylikler ve Kırım, üç kayıt yuvası, saltanatın seyri, Celali zinciri, Sinan'ın çırakları ve iki selâtin camii) ile çizim dalının 0.65.0–0.66.0'ı (kâtip, muhafızlar, kalkan kol, mangala sonucu, yeni iç bahçe) tek sürümde.
+
 ## 0.74.0 güncellemesi: ordular kendini savunur
 
 - Padişahlıkta harita olmadığı için oyuncunun seferde olmayan orduları artık kendi topraklarını kendileri savunuyor: kuşatılan ya da düşman girmiş şehre en yakın yeterli ordu yürür, isyancıya geçen şehirler geri alınmaya çalışılır, başkente yakın düşman varsa bir ordu İstanbul'a çekilir, barışta yabancı topraktaki ordu evine döner.
