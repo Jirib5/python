@@ -10,8 +10,10 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.85.0: dallar yeniden birleşti (Kerem'in 0.83.0'ı ve 0.84.0)
 - 0.84.0: mühürlü daireler açıldı: Darphâne (tağşiş, ayar, bozuk akçe divanı), Defterhâne (tahrir, iltizam, gizli tımarlar), Yalı Köşkü (bostancılar, kayık gezisi)
-- 0.83.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
+- 0.83.0: kanunname, arz dilekçeleri, barış pazarlığı, Hint seferi, salgın
+- 0.82.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
 - 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)
 - 0.81.0: Has Oda (taht odası), İmar Dairesi (kendi toprakları haritası, kasaba, arsa, tarla, istimlak), mühürlü daireler
 - 0.80.0: hanedanla devam: padişah 1622'den önce ölürse veliahtla sürer (cülus, bahşiş, Kafes)
