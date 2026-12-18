@@ -112,6 +112,8 @@ export const PROJ = [
   { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, from: 1566, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
   { id: "harem", n: () => _t("Harem-i Hümâyun'un genişletilmesi"), cost: 20, mo: 5, from: 1574, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
   { id: "rasathane", n: () => _t("İstanbul Rasathanesi"), cost: 24, mo: 6, from: 1575, info: () => _t("Takiyüddin Efendi'nin gözlemevi, Tophane sırtlarında. Âlimlerin dünyada şanı yükselir; ama bazı ulema bunu uğursuz sayar."), done: () => _t("Rasathane tamam. Takiyüddin Efendi ilk gece kuyruklu yıldızı izledi.") },
+  { id: "yenicami", n: () => _t("Yeni Cami (Eminönü)"), cost: 40, mo: 8, from: 1597, info: () => _t("Eminönü'nde, Haliç'in ağzında Valide Sultan'ın camii. Davud Ağa'nın planı; çarşı ve hünkâr kasrıyla. Şan getirir, Valide'nin nüfuzunu artırır."), done: () => _t("Eminönü'nde Yeni Cami'nin kubbesi kapandı. Haliç'ten bakan herkes onu görüyor.") },
+  { id: "selatin", n: () => _t("Atmeydanı Selâtin Camii"), cost: 85, mo: 10, from: 1606, info: () => _t("Atmeydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("Atmeydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
 ];
 export const PROJ_BY = Object.fromEntries(PROJ.map(x => [x.id, x]));
 // Son söz için padişahlık yılları: eserler, seferler, deniz, ambar ve hanedan
@@ -119,7 +121,8 @@ export function padEpilogue(g) {
   const C = g.court, P = C && C.pad, out = []; if (!P) return out;
   const done = Object.keys(P.done || {}).filter(id => PROJ_BY[id]);
   if (done.includes("selimiye")) out.push(_t("Edirne'de Selimiye'nin kubbesi gökyüzüne açıldı. Sinan ona \"ustalık eserim\" dedi; yüzyıllar sonra da yolcular Edirne'ye varmadan minarelerini görecek."));
-  const rest = done.filter(id => id !== "selimiye");
+  if (done.includes("selatin")) out.push(_t("Atmeydanı'nda altı minareli selâtin camiin yükseldi; Ayasofya'nın karşısında, mavi çinileriyle."));
+  const rest = done.filter(id => id !== "selimiye" && id !== "selatin");
   if (rest.length) out.push(_t("Hassa Mimarları senin fermanınla şunları yaptı: ") + rest.map(id => PROJ_BY[id].n()).join(", ") + ".");
   const w = P.seferW || 0, l = P.seferL || 0;
   if (w || l) out.push(w > l ? _t`Ordu-yı Hümâyun ${w} seferden zaferle döndü` + (P.seferP && P.seferP.length ? _t(": ") + P.seferP.map(p => PROV[p] ? PROV[p].name : p).join(", ") : "") + (l ? _t`; ${l} sefer bozgunla bitti.` : ".")
@@ -134,6 +137,14 @@ export function padEpilogue(g) {
 export const pDone = (g, id) => !!(g.court && g.court.pad && g.court.pad.done[id]);
 const SINAN_DIES = 1588 * 12 + 3;   // Nisan 1588
 export const sinanAlive = g => monthIdx(g) < SINAN_DIES;
+// Sinan'dan sonra Hassa Mimarları'nın başı: çırakları sırayla geçer; her birinin elinde yapılar başka hızda yürür
+export const ARCH = [
+  { from: 0, n: () => _t("Koca Sinan Ağa"), mul: 1, d: () => _t("Yaşı seksenin üstünde; ama eli hâlâ cetvelde.") },
+  { from: SINAN_DIES, n: () => _t("Davud Ağa"), mul: 1.15, d: () => _t("Sinan'ın çırağı, su yollarının ustası. Yapılar Sinan'ınkinden biraz uzun sürüyor.") },
+  { from: 1599 * 12 + 1, n: () => _t("Dalgıç Ahmed Ağa"), mul: 1.25, d: () => _t("Eskiden dalgıçmış, sonra Sinan'ın yanında taş işçisi. Dikkatli ama yavaş.") },
+  { from: 1606 * 12 + 6, n: () => _t("Sedefkâr Mehmed Ağa"), mul: 1.1, d: () => _t("Sedef kakmacısıyken mimar oldu; Sinan'ın son çırağı. Büyük bir selâtin camii için sabırsızlanıyor.") },
+];
+export const archOf = g => { let a = ARCH[0]; for (const x of ARCH) if (monthIdx(g) >= x.from) a = x; return a; };
 export const MAX_WORKS = 2;
 export const projCost = (g, id) => scaledCost(g, PROJ_BY[id].cost);
 export const projCity = id => id === "selimiye" ? "edirne" : "istanbul";
@@ -152,9 +163,9 @@ export function startProj(g, id) {
   const P = ensurePad(g), X = PROJ_BY[id], cost = projCost(g, id), first = Math.round(cost * 0.3), k = g.c[g.player];
   if (k.gold < first) return _t("Temel atmak için hazine yetmiyor (") + first + _t(" bin altın).");
   k.gold -= first;
-  const mo = Math.round(X.mo * (sinanAlive(g) ? 1 : 1.25));
+  const mo = Math.round(X.mo * archOf(g).mul);
   P.work.push({ id, prog: 0, mo, rest: cost - first, stall: 0 });
-  logEv(g, X.n() + _t(": temel atıldı"), (sinanAlive(g) ? _t("Mimar Sinan ") : _t("Mimarbaşı ")) + X.n() + _t(" için ilk taşı koydu."), "olay", [g.player]);
+  logEv(g, X.n() + _t(": temel atıldı"), _t`Mimarbaşı ${archOf(g).n()}, ${X.n()} için ilk taşı koydu.`, "olay", [g.player]);
   return null;
 }
 function applyDone(g, id) {
@@ -167,6 +178,8 @@ function applyDone(g, id) {
   if (id === "yeniodalar") { C.disiplin = clamp(C.disiplin + 8, 0, 100); bi.kisla = 1; }
   if (id === "harem") { k.pres += 6; C.nizam = clamp(C.nizam + 1, 0, 100); }
   if (id === "rasathane") { k.pres += 8; C.nizam = clamp(C.nizam - 1, 0, 100); }
+  if (id === "yenicami") { k.pres += 8; k.unrest = Math.max(0, k.unrest - 0.02); const H = C.harem; if (H && H.valide && H.valide.alive) H.valide.nufuz = clamp(H.valide.nufuz + 5, 0, 100); }
+  if (id === "selatin") { k.pres += 18; C.nizam = clamp(C.nizam + 4, 0, 100); k.unrest = Math.max(0, k.unrest - 0.03); if (C.adl) C.adl.k.ulema = clamp(C.adl.k.ulema + 6, 0, 100); }
 }
 
 // ------------------------------------------------------------ kurulum ve ay sonu
@@ -196,6 +209,7 @@ export function padisahMonth(g, R) {
     }
   }
   if (!sinanAlive(g) && !P.sinanNote) { P.sinanNote = 1; logEv(g, _t("Mimar Sinan vefat etti"), _t("Koca Mimar Sinan doksanını aşkın yaşında göçtü. Hassa Mimarları'nın başına Davud Ağa geçti; yapılar artık daha uzun sürecek."), "olay", [g.player]); }
+  { const ai = ARCH.indexOf(archOf(g)); if (ai >= 2 && (P.archN || 1) < ai) { P.archN = ai; const A = ARCH[ai]; logEv(g, _t("Yeni mimarbaşı"), _t`Hassa Mimarları'nın başına ${A.n()} geçti.` + " " + A.d(), "olay", [g.player]); } }
   seferMonth(g, R);
   cruiseMonth(g, R);
   // tersane: siparişler ilerler, biten gemiler limandaki donanmaya katılır

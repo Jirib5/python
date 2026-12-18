@@ -37,7 +37,7 @@ import { elciMonth, elciHtml, elciAct } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
 import { istMonth, istHtml, istAct } from "./istihbarat.js";
 import { drawPalace, hallAt, HALLS, playerLook } from "./sarayview.js";
-import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, MAX_WORKS, monthName } from "./padisah.js";
+import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
@@ -369,12 +369,12 @@ function yardModal(p) {
 // ---------- Hassa Mimarları
 function hassaModal() {
   const P = ensurePad(G), me = G.c[G.player];
-  const head = sinanAlive(G) ? _t("Mimarbaşı Koca Sinan Ağa. Yaşı seksenin üstünde; ama eli hâlâ cetvelde.") : _t("Mimarbaşı Davud Ağa. Sinan'ın çırağı; yapılar eskisinden uzun sürüyor.");
+  const A = archOf(G), head = _t`Mimarbaşı: ${A.n()}.` + " " + A.d();
   const work = P.work.map(w => { const X = PROJ_BY[w.id], left = Math.max(0, w.mo - Math.round(w.prog * w.mo)); return `<div class="rw-proj on"><b>${esc(X.n())}</b><span class="rw-bar"><i style="width:${Math.round(w.prog * 100)}%;background:${w.stall ? "#c0392b" : "#c8a24a"}"></i></span><small>${w.stall ? esc(w.why === "foe" ? _t("İş durdu: şehir düşman elinde.") : _t("İş durdu: hazine gündeliği ödeyemiyor.")) : left + " " + esc(_t("ay kaldı")) + " · " + esc(_t("kalan taksit")) + " " + Math.round(w.rest)}</small></div>`; }).join("");
   const rest = PROJ.filter(X => !P.work.some(w => w.id === X.id)).map(X => {
     if (P.done[X.id] != null) return `<div class="rw-proj done"><b>✓ ${esc(X.n())}</b><small>${esc(monthName(P.done[X.id]))} ${Math.floor(P.done[X.id] / 12)}</small></div>`;
     const lock = projLock(G, X.id), cost = projCost(G, X.id), first = Math.round(cost * 0.3);
-    return `<div class="rw-proj"><div><b>${esc(X.n())}</b><p>${esc(X.info())}</p><small>${cost} ${esc(_t("bin altın"))} · ${X.mo} ${esc(_t("ay"))} · ${esc(_t("temel"))} ${first}</small></div><button type="button" class="b s${lock ? "" : " main"}" data-rw="proj" data-arg="${X.id}"${lock || me.gold < first ? " disabled" : ""}>${esc(lock || _t("Temel at"))}</button></div>`;
+    return `<div class="rw-proj"><div><b>${esc(X.n())}</b><p>${esc(X.info())}</p><small>${cost} ${esc(_t("bin altın"))} · ${Math.round(X.mo * archOf(G).mul)} ${esc(_t("ay"))} · ${esc(_t("temel"))} ${first}</small></div><button type="button" class="b s${lock ? "" : " main"}" data-rw="proj" data-arg="${X.id}"${lock || me.gold < first ? " disabled" : ""}>${esc(lock || _t("Temel at"))}</button></div>`;
   }).join("");
   modal(_t("Hassa Mimarları"), `<p class="rw-tip">${esc(head)} ${esc(_t("Aynı anda en çok iki büyük yapı yürür. Temelde bedelin üçte biri, kalanı her ay taksitle ödenir; hazine boşsa iş durur."))}</p>${work ? `<h4>${esc(_t("Yapılanlar"))} (${P.work.length}/${MAX_WORKS})</h4>${work}` : ""}<h4>${esc(_t("Büyük yapılar"))}</h4>${rest}<h4>${esc(_t("Vilayetlerde imar defteri"))}</h4>${imarDefter()}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }

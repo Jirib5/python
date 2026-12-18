@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.73.0 güncellemesi: Sinan'ın çırakları ve iki selâtin camii
+
+- Mimar Sinan'dan sonra Hassa Mimarları'nın başına çırakları sırayla geçer: Davud Ağa (1588), Dalgıç Ahmed Ağa (1599), Sedefkâr Mehmed Ağa (1606). Her birinin elinde yapılar başka hızda yürür; Hassa Mimarları penceresi mimarbaşını ve gerçek süreyi gösterir.
+- İki yeni büyük yapı: Yeni Cami (Eminönü, 1597'den sonra; şan ve Valide'nin nüfuzu) ve Atmeydanı Selâtin Camii (1606'dan sonra; altı minare, büyük şan, huzur ve ulemanın gönlü). İkisi de tamamlanınca saray sahnesinde, surların dışında görünür; selâtin camii saltanatın son sözünde anılır.
+
 ## 0.72.1: çizim dalı birleşti
 - Çizim dalının 0.64.0'ı (yer sesleri, kapılar, kare işaret, tek rehber) padişahlık dalına katıldı.
 
