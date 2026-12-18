@@ -2,6 +2,7 @@
 // Nefes alır, göz kırpar, konuşurken ağzı oynar ve eli hareket eder; yüz ifadesi ruh hâline göre değişir.
 // Görkemli yağlı boya portreler yalnızca karakterler sayfasında kalır.
 import { _t } from "./i18n.js";
+import { drawSarik } from "./sarik.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -55,6 +56,8 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   const sh = s * (L.woman ? 0.19 : 0.22), top = -s * 0.46 + breathe, HR = s * (L.age < 16 ? 0.118 : 0.125);
   // duvak gövdenin arkasında omuzlara iner
   if (L.veil && L.hat !== "yasmak") { ctx.fillStyle = "rgba(250,246,236,.8)"; ctx.beginPath(); ctx.moveTo(-HR * 1.1, top - s * 0.32); ctx.quadraticCurveTo(-HR * 2.3, top - s * 0.05, -sh * 1.35, 0); ctx.lineTo(sh * 1.35, 0); ctx.quadraticCurveTo(HR * 2.3, top - s * 0.05, HR * 1.1, top - s * 0.32); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(180,165,140,.6)"; ctx.lineWidth = lw; ctx.stroke(); }
+  if (!L.woman && !L.mail) manBody(ctx, s, sh, top, L, line, lw);
+  else {
   ctx.fillStyle = L.robe; ctx.beginPath();
   ctx.moveTo(-sh * 1.25, 0); ctx.lineTo(-sh * 1.08, top + s * 0.1); ctx.quadraticCurveTo(-sh, top, -sh * 0.45, top - s * 0.01);
   ctx.lineTo(sh * 0.45, top - s * 0.01); ctx.quadraticCurveTo(sh, top, sh * 1.08, top + s * 0.1); ctx.lineTo(sh * 1.25, 0); ctx.closePath(); ctx.fill();
@@ -68,6 +71,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   ctx.strokeStyle = L.trim; ctx.lineWidth = Math.max(2, s * 0.014);
   ctx.beginPath(); ctx.moveTo(-sh * 0.34, top); ctx.lineTo(-s * 0.02, top + s * 0.2); ctx.lineTo(-s * 0.02, 0); ctx.moveTo(sh * 0.34, top); ctx.lineTo(s * 0.02, top + s * 0.2); ctx.lineTo(s * 0.02, 0); ctx.stroke();
   if (!L.woman && !L.mail) for (let i = 0; i < 5; i++) E(ctx, L.trim, 0, top + s * (0.24 + i * 0.05), s * 0.008, s * 0.008); // düğmeler
+  }
   if (L.fur) { ctx.fillStyle = L.fur; ctx.beginPath(); ctx.moveTo(-sh * 1.08, top + s * 0.1); ctx.quadraticCurveTo(-sh, top - s * 0.01, -sh * 0.32, top - s * 0.01); ctx.lineTo(-s * 0.05, top + s * 0.22); ctx.lineTo(-sh * 0.62, top + s * 0.2); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(sh * 1.08, top + s * 0.1); ctx.quadraticCurveTo(sh, top - s * 0.01, sh * 0.32, top - s * 0.01); ctx.lineTo(s * 0.05, top + s * 0.22); ctx.lineTo(sh * 0.62, top + s * 0.2); ctx.closePath(); ctx.fill(); }
   if (L.pearls) { for (let i = 0; i < 11; i++) { const a = Math.PI * (0.15 + i * 0.07); E(ctx, "#f6efe2", Math.cos(a) * sh * 0.36, top + Math.sin(a) * s * 0.1, s * 0.009, s * 0.009); } E(ctx, "#b0222e", 0, top + s * 0.11, s * 0.016, s * 0.02); }
@@ -165,15 +169,48 @@ function beard(ctx, x, y, r, col, bl, jaw, my) {
     ctx.moveTo(x + k * r * 0.9, y + ry * 0.75 + jaw * 0.5); ctx.quadraticCurveTo(x + k * r * 0.75, y + ry + jaw, x + k * r * 0.35, tip - r * 0.1 - Math.abs(k) * r * 0.12); ctx.stroke();
   }
 }
+// Erkek gövdesi: omuzlar boyundan eğimle iner, kollar dikişle belli, kaftanda ince altın desen,
+// önde krem iç entari ve iki yanda altın yaka şeritleri, ortada altın düğmeler.
+function manBody(ctx, s, sh, top, L, line, lw) {
+  const nw = s * 0.06, B = 0, SH = sh * 1.1;
+  const body = () => { ctx.beginPath(); ctx.moveTo(-nw, top - s * 0.005);
+    ctx.bezierCurveTo(-SH * 0.45, top, -SH * 0.85, top + s * 0.015, -SH, top + s * 0.06);
+    ctx.bezierCurveTo(-SH * 1.12, top + s * 0.1, -SH * 1.14, top + s * 0.2, -SH * 1.15, top + s * 0.3);
+    ctx.lineTo(-sh * 1.25, B); ctx.lineTo(sh * 1.25, B); ctx.lineTo(SH * 1.15, top + s * 0.3);
+    ctx.bezierCurveTo(SH * 1.14, top + s * 0.2, SH * 1.12, top + s * 0.1, SH, top + s * 0.06);
+    ctx.bezierCurveTo(SH * 0.85, top + s * 0.015, SH * 0.45, top, nw, top - s * 0.005); ctx.closePath(); };
+  body(); ctx.fillStyle = L.robe; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
+  ctx.save(); body(); ctx.clip();
+  ctx.fillStyle = "rgba(0,0,0,.13)"; ctx.fillRect(sh * 0.5, top - s * 0.1, sh * 2, s);
+  ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.ellipse(-SH * 0.68, top + s * 0.07, SH * 0.34, s * 0.03, -0.25, 0, TAU); ctx.fill();
+  ctx.strokeStyle = line; ctx.lineWidth = lw * 0.9;
+  for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * SH * 0.95, top + s * 0.055); ctx.bezierCurveTo(k * SH * 0.78, top + s * 0.11, k * SH * 0.76, top + s * 0.22, k * SH * 0.8, B); ctx.stroke(); }
+  const st = s * 0.095;
+  for (let yy = top + s * 0.11, row = 0; yy < B; yy += st, row++) for (let xx = -SH * 1.1; xx < SH * 1.2; xx += st) {
+    const px = xx + (row % 2 ? st / 2 : 0); if (Math.abs(px) < sh * 0.42) continue;
+    for (const [dx, dy] of [[0, 0], [0.009, 0.008], [-0.009, 0.008]]) E(ctx, "rgba(232,194,122,.35)", px + dx * s, yy + dy * s, s * 0.005, s * 0.005);
+  }
+  ctx.restore();
+  // iç entari: boyundan aşağı genişleyen krem şerit
+  const iw = sh * 0.22, ib = sh * 0.3, inner = L.inner || "#efe3c8";
+  ctx.beginPath(); ctx.moveTo(-iw, top - s * 0.002); ctx.lineTo(-ib, B); ctx.lineTo(ib, B); ctx.lineTo(iw, top - s * 0.002); ctx.closePath();
+  ctx.fillStyle = inner; ctx.fill(); ctx.strokeStyle = dk(inner, 0.8); ctx.lineWidth = lw * 0.7; ctx.stroke();
+  ctx.fillStyle = dk(inner, 0.9); ctx.beginPath(); ctx.moveTo(-iw, top - s * 0.002); ctx.quadraticCurveTo(0, top + s * 0.035, iw, top - s * 0.002); ctx.lineTo(iw * 0.65, top - s * 0.012); ctx.quadraticCurveTo(0, top + s * 0.014, -iw * 0.65, top - s * 0.012); ctx.closePath(); ctx.fill();
+  // altın yaka şeritleri ve düğmeler
+  for (const k of [-1, 1]) { ctx.strokeStyle = dk(L.trim, 0.62); ctx.lineWidth = s * 0.02; ctx.beginPath(); ctx.moveTo(k * iw * 1.15, top - s * 0.004); ctx.lineTo(k * ib * 1.17, B); ctx.stroke();
+    ctx.strokeStyle = L.trim; ctx.lineWidth = s * 0.014; ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { const yy = top + s * (0.05 + i * 0.065); if (yy > -s * 0.01) break;
+    ctx.strokeStyle = dk(L.trim, 0.75); ctx.lineWidth = s * 0.005; ctx.beginPath(); ctx.moveTo(-s * 0.026, yy); ctx.lineTo(s * 0.026, yy); ctx.stroke();
+    E(ctx, dk(L.trim, 0.62), 0, yy + s * 0.001, s * 0.012, s * 0.012); E(ctx, L.trim, -s * 0.001, yy - s * 0.001, s * 0.009, s * 0.009); }
+}
+
 function hat(ctx, x, y, r, L, t) {
   const line = "rgba(90,70,40,.55)", lw = Math.max(1, r * 0.06);
   const stroke = () => { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke(); };
   if (L.hat === "kavuk" || L.hat === "orfi" || L.hat === "sarik") {
-    const big = L.hat === "orfi" ? 1.35 : L.hat === "kavuk" ? 1.2 : 1.05;
-    if (L.hat === "kavuk") { ctx.fillStyle = L.top || "#7a1f2b"; ctx.beginPath(); ctx.moveTo(x - r * 0.45, y - r * 1.2); ctx.lineTo(x - r * 0.35, y - r * 2.1); ctx.quadraticCurveTo(x, y - r * 2.3, x + r * 0.35, y - r * 2.1); ctx.lineTo(x + r * 0.45, y - r * 1.2); ctx.fill(); }
-    ctx.fillStyle = "#f6f1e6"; ctx.beginPath(); ctx.ellipse(x, y - r * 1.0, r * 1.2 * big, r * 0.62 * big, 0, 0, TAU); ctx.fill(); stroke();
-    ctx.strokeStyle = "rgba(160,140,110,.5)"; ctx.lineWidth = lw; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(x, y - r * (0.85 + i * 0.12) * big, r * (1.05 - i * 0.12) * big, r * 0.25 * big, -0.12 + i * 0.08, 0.2, Math.PI - 0.2); ctx.stroke(); }
-    if (L.plume) { const sw = Math.sin(t * 1.4) * 0.08; ctx.save(); ctx.translate(x + r * 0.35, y - r * 1.45); ctx.rotate(0.25 + sw); E(ctx, "#f4efe4", 0, -r * 0.6, r * 0.13, r * 0.65); ctx.restore(); E(ctx, "#b0222e", x + r * 0.35, y - r * 1.4, r * 0.14, r * 0.14); E(ctx, "#E8C27A", x + r * 0.35, y - r * 1.4, r * 0.06, r * 0.06); }
+    // ortak sarık: kavukta renkli külah, örfide iri ve yüksek ak sarık, sade sarıkta külah yok
+    const o = L.hat === "kavuk" ? { cap: L.top || "#a8452f" } : L.hat === "orfi" ? { cap: "#e6ddc8", w: 1.12, h: 1.3 } : { cap: false, h: 0.85, w: 0.98 };
+    drawSarik(ctx, x, y, r, { ...o, plume: L.plume, t, ry: r * 1.14 });
   } else if (L.hat === "kallavi") { // vezir kallavisi: uzun koni, altın şerit çapraz
     poly(ctx, "#f6f1e6", [[x - r * 0.95, y - r * 0.75], [x + r * 0.95, y - r * 0.75], [x + r * 0.62, y - r * 2.7], [x - r * 0.62, y - r * 2.7]], line, lw);
     ctx.fillStyle = "#f6f1e6"; ctx.beginPath(); ctx.ellipse(x, y - r * 2.7, r * 0.62, r * 0.18, 0, 0, TAU); ctx.fill();
