@@ -221,6 +221,20 @@ export function haremAct(g, kind, arg) {
     H.done["z_" + arg] = monthIdx(g); who.sev = clamp(who.sev + 4, 0, 100); H.huzur = clamp(H.huzur + 1.5, 0, 100);
     return { text: arg === "valide" ? _t("Annenle şerbet içip Kütahya günlerini andınız.") : _t("Haseki'yle bahçede yürüdünüz; çocukların gülüşleri köşke kadar geliyordu.") };
   }
+  if (kind === "name") {   // taşradaki şehzadeye hediye ve name
+    const k = H.kids.find(x => x.id === +arg); if (!k || !k.alive || !k.sancak || ["saray", "isyan"].includes(k.sancak)) return {};
+    if (k.nameAt != null && monthIdx(g) - k.nameAt < 6) return { err: _t("Son nameden bu yana altı ay geçmedi.") };
+    const c = scaledCost(g, 3); if (g.c.osm.gold < c) return { err: _t("Hazine yetmiyor.") };
+    g.c.osm.gold -= c; k.nameAt = monthIdx(g); k.sad = clamp(k.sad + 8, 0, 100);
+    return { text: _t`${kidName(k)} için bir hilat, bir kılıç ve kendi elinle yazılmış bir name ${sancakName(k.sancak)} yoluna çıktı.` };
+  }
+  if (kind === "hoca") {   // mektepteki şehzadenin hocasını değiştir
+    const [id, h] = String(arg).split(":"); const k = H.kids.find(x => x.id === +id);
+    if (!k || !k.alive || k.g !== "e" || !["alim", "lala", "talim"].includes(h)) return {};
+    const a = ageOf(g, k); if (a < 7 || a >= 16) return { err: _t("Hoca yalnız 7 ile 15 yaş arasında seçilir.") };
+    if (k.hoca === h) return {};
+    k.hoca = h; return { text: _t`${kidName(k)} artık ${{ alim: _t("bir müderristen ders alıyor"), lala: _t("bir lalanın yanında devlet işi öğreniyor"), talim: _t("talim ağasıyla kılıç çalışıyor") }[h]}.` };
+  }
   return {};
 }
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
@@ -247,9 +261,10 @@ export function haremHtml(g) {
     return `<div class="hk-k${heir ? " heir" : ""}"><b>${esc(kidName(k))}${heir ? ` <em class="hk-lak ok">${esc(_t("Veliaht"))}</em>` : ""}</b><span>${esc(_t`${a} yaşında`)} · ${esc(where)}${hoca ? " · " + esc(hoca) : ""}</span>
       ${a >= 5 ? `<span>${esc(_t("İlim"))} ${bar(k.ilim, "#7fa6c9")}</span><span>${esc(_t("Kılıç"))} ${bar(k.kilic, "#c97a5a")}</span><span>${esc(_t("Siyaset"))} ${bar(k.siyaset, "#d8b060")}</span>` : ""}
       ${k.g === "e" && a >= 12 ? `<span>${esc(_t("Sana bağlılığı"))} ${bar(k.sad, k.sad < 30 ? "#c0392b" : "#9db37a")}</span>` : ""}
+      ${k.g === "e" && a >= 7 && a < 16 ? `<span class="hm-hoca">${[["alim", _t("Müderris")], ["lala", _t("Lala")], ["talim", _t("Talim ağası")]].map(([h, n]) => `<button type="button" class="b s${k.hoca === h ? " main" : ""}" data-hrm="hoca:${k.id}:${h}">${esc(n)}</button>`).join("")}</span>` : ""}
+      ${k.g === "e" && k.sancak && !["saray", "isyan"].includes(k.sancak) ? `<button type="button" class="b s" data-hrm="name:${k.id}"${k.nameAt != null && now - k.nameAt < 6 ? " disabled" : ""}>${esc(_t("Hediye ve name gönder"))} · ${scaledCost(g, 3)}</button>` : ""}
       ${k.g === "e" && a >= 12 && !heir && k.sancak !== "isyan" ? `<button type="button" class="b s" data-hrm="veliaht:${k.id}">${esc(_t("Veliaht ilan et"))}</button>` : ""}</div>`;
   }).join("") + `</div>`;
   if (sons(H).length > 1) h += `<p class="rw-tip">${esc(_t("Birden çok şehzade taşrada güçlenirse taht kavgası çıkabilir. Veliahtı erken seçmek ötekileri kırar; geç seçmek de onları cesaretlendirir."))}</p>`;
-  void now;
   return h;
 }

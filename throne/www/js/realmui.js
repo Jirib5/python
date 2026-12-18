@@ -20,14 +20,14 @@ import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha
   ensureCourt, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
-import { adaletMonth, halkHtml, canConvene, conveneNow } from "./adalet.js";
+import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct } from "./harem.js";
 import { ocakMonth, ocakHtml, ocakAct } from "./ocak.js";
 import { elciMonth, elciHtml, elciAct } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
 import { istMonth, istHtml, istAct } from "./istihbarat.js";
 import { drawPalace, hallAt, HALLS, playerLook } from "./sarayview.js";
-import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, MAX_WORKS, monthName } from "./padisah.js";
+import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
@@ -307,7 +307,9 @@ function palaceExtras() {
   for (const a of G.armies) if (a.o === pl && a.mix) { n += a.n; for (const k in mx) mx[k] += (a.mix[k] || 0) * a.n; }
   for (const f of G.fleets) if (f.o === pl && f.mix) { fn += f.n; for (const k in fx) fx[k] += (f.mix[k] || 0) * f.n; }
   for (const k in mx) mx[k] = n ? mx[k] / n : 0; for (const k in fx) fx[k] = fn ? fx[k] / fn : 0;
-  return { done: P ? P.done : {}, work: P ? P.work.map(w => ({ id: w.id, prog: w.prog, stall: !!w.stall })) : [], yard: P ? P.yard.filter(o => o.p === "istanbul").map(o => ({ id: o.id, k: 1 - o.left / o.tot })) : [], mix: mx, fmix: fx, winter: G.m >= 10 || G.m <= 2, sefer: !!(P && P.sefer), cruise: !!(P && P.cruise) };
+  const A = C && C.adl, M = C && C.mev;
+  const crowd = !!(A && (A.title === "zalim" || A.k.reaya < 30)), veba = !!(M && M.iklim && M.iklim.id === "veba" && monthIdx(G) - M.iklim.at <= 2);
+  return { crowd, veba, done: P ? P.done : {}, work: P ? P.work.map(w => ({ id: w.id, prog: w.prog, stall: !!w.stall })) : [], yard: P ? P.yard.filter(o => o.p === "istanbul").map(o => ({ id: o.id, k: 1 - o.left / o.tot })) : [], mix: mx, fmix: fx, winter: G.m >= 10 || G.m <= 2, sefer: !!(P && P.sefer), cruise: !!(P && P.cruise) };
 }
 // ---------- ordu: birlik sınıfları
 const UCOL = { yen: "#e9e1cf", sip: "#c0392b", top: "#7a7f86", aza: "#a0784a" };
@@ -341,8 +343,8 @@ function seferBox() {
 function seferModal(p) {
   const me = G.c[G.player];
   if (!p) {
-    const rows = seferTargets(G).map(t => `<button type="button" class="rw-row" data-rw="sefer" data-arg="${t.p}" style="--c:${COUNTRIES[t.foe].col}"><i></i><b>${esc(PROV[t.p].name)}</b><span>${esc(COUNTRIES[t.foe].short)}</span><span>${t.d} ${esc(_t("konak"))}</span><em>${esc(_t("kale"))} ${G.fort[t.p]}</em></button>`).join("");
-    return modal(_t("Sefer: hedef"), `<p class="rw-tip">${esc(_t("Düşman şehirleri İstanbul'a yakınlığına göre sıralı. Kalesi güçlü şehir uzun kuşatma ister; topçu getir."))}</p><div class="rw-table">${rows || esc(_t("Karadan ulaşılabilecek düşman şehri yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true), $("modal").classList.add("rwm");
+    const rows = seferTargets(G).map(t => `<button type="button" class="rw-row" data-rw="sefer" data-arg="${t.p}" style="--c:${COUNTRIES[t.foe].col}"><i></i><b>${esc(PROV[t.p].name)}</b><span>${esc(COUNTRIES[t.foe].short)}</span><span>${t.d} ${esc(_t("konak"))}</span><em>${esc(_t("kale"))} ${G.fort[t.p]}${spyNet(G, t.foe) ? " · " + esc(_t("casus haritası")) : ""}</em></button>`).join("");
+    return modal(_t("Sefer: hedef"), `<p class="rw-tip">${esc(_t("Düşman şehirleri İstanbul'a yakınlığına göre sıralı. Kalesi güçlü şehir uzun kuşatma ister; topçu getir."))} ${esc(_t("O sarayda casus ağın güçlüyse (2. seviye) kale planları elindedir; kuşatma daha çabuk biter."))}</p><div class="rw-table">${rows || esc(_t("Karadan ulaşılabilecek düşman şehri yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true), $("modal").classList.add("rwm");
   }
   const arm = seferArmies(G).map(a => { const path = landPath(G, a.p, p, G.player); return { a, d: path ? path.length : 99 }; }).filter(x => x.d < 99).sort((x, y) => x.d - y.d);
   const list = arm.map(({ a, d }) => `<label class="rw-chk"><input type="checkbox" data-sa="${a.id}"${d <= 10 ? " checked" : ""}><b>${esc(PROV[a.p].name)}</b><span>${fmtN(a.n)} ${esc(_t("asker"))} · ×${armyMul(G, a).toFixed(2)} · ${d} ${esc(_t("konak"))}</span></label>`).join("");
@@ -742,7 +744,7 @@ function mevsimModal() { keepScroll(_t("Mevsim ve ambar"), () => { modal(_t("Mev
 function ocakModal() { keepScroll(_t("Ocak ve ulema"), () => { modal(_t("Ocak ve ulema"), ocakHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function halkModal() {
   const can = canConvene(G);
-  modal(_t("Halk ve adalet"), halkHtml(G), [{ text: _t("Divân-ı Mezâlim'i şimdi topla"), main: true, disabled: !can, fn: () => act("mezalim") }, { text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Halk ve adalet"), halkHtml(G), [{ text: _t("Divân-ı Mezâlim'i şimdi topla"), main: true, disabled: !can, fn: () => act("mezalim") }, { text: _t("Kadıları teftiş ettir"), disabled: !!teftisLock(G), reason: teftisLock(G) || "", fn: () => { const r = teftis(G); toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); act("halk"); } }, { text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function courtModal() { keepScroll(_t("Divân-ı Hümâyun"), courtModal0); }
 function courtModal0() {
@@ -1131,7 +1133,7 @@ export function initRealmUI() {
     const is_ = e.target.closest("[data-ist]"); if (is_) { const r = istAct(G, is_.dataset.ist); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); istModal(); return; }
     const mv_ = e.target.closest("[data-mev]"); if (mv_) { const r = mevsimAct(G, mv_.dataset.mev); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); mevsimModal(); return; }
     const ok_ = e.target.closest("[data-ock]"); if (ok_) { const i = ok_.dataset.ock.indexOf(":"); const r = ocakAct(G, ok_.dataset.ock.slice(0, i), ok_.dataset.ock.slice(i + 1)); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); ocakModal(); return; }
-    const hm = e.target.closest("[data-hrm]"); if (hm) { const [k, id] = hm.dataset.hrm.split(":"); const r = haremAct(G, k, id); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); haremModal(); return; }
+    const hm = e.target.closest("[data-hrm]"); if (hm) { const d = hm.dataset.hrm, i = d.indexOf(":"), k = d.slice(0, i), id = d.slice(i + 1); const r = haremAct(G, k, id); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); haremModal(); return; }
     const fi = e.target.closest("[data-fin]"); if (fi) {
       const k = fi.dataset.fin;
       if (k === "inspect") { const r = inspect(G); toast(r.err || _t("Denetim yapıldı.")); sound(r.err ? "hit" : "coin"); }
