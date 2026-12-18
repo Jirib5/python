@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.52.0: Test raporu R3: saat, süre ve hava (divan süresi, yürüme, hava tutarlılığı, güneşin doğuşu, rüya kartı).
 - 0.51.0: Test raporu R2: hikâye ve metin hataları (yaş, Murad'ın akıbeti, Raziye, Ferhad, selamlık, Yusuf, eski metinler, İngilizce).
 - 0.50.0: Test raporu R1: telefon kilitleri (rehber kartı, Ay geçir, satranç, bildirimler, Adımı geç, pencere kaydırması).
 - 0.49.0: Parti K: konuşma animasyonu (balonla eşzamanlı ağız, kaş, baş ve el; göz kırpma) ve sakallar yeniden çizildi.

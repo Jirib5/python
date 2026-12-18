@@ -5,6 +5,7 @@ import { S, R, hooks, dayIndex, mod, isBetween, flag, setFlag, journal, addCount
 import { growTrait, changeRel } from "./sim.js";
 import { SCENES, makeScene, sceneExtras, openScene, withGains } from "./scenes.js";
 import { daylight } from "./art.js";
+import { weatherOf } from "./calendar.js";
 
 export const PERDE_FROM = 1170, PERDE_TO = 1350;     // 19:30 – 22:30
 const seen = () => flag("karagoz");
@@ -137,7 +138,7 @@ SCENES.karagoz = () => {
     st.line = l; st.t0 = performance.now() / 1000;
     hooks.sound(l[0] === "k" ? "nareke" : "def");
     const prev = play.lines.slice(Math.max(0, st.beat - 1), st.beat).map(x => who(x[0]) + `: "${x[1]}"`);
-    sc.setText((st.beat === 0 ? _t("Avluda kandiller söndürülüyor. Hayalî perdenin arkasında, tasvirleri oynatmaya hazır. Def çalıyor.\n\n") : "") + prev.concat(who(l[0]) + `: "${l[1]}"`).join("\n\n"));
+    sc.setText((st.beat === 0 ? (["yagmur", "kar"].includes(weatherOf().id) ? _t("Yağış yüzünden perde avlunun revakları altına kuruldu. Kandiller söndürülüyor; hayalî perdenin arkasında hazır. Def çalıyor.\n\n") : _t("Avluda kandiller söndürülüyor. Hayalî perdenin arkasında, tasvirleri oynatmaya hazır. Def çalıyor.\n\n")) : "") + prev.concat(who(l[0]) + `: "${l[1]}"`).join("\n\n"));
     const last = st.beat >= play.lines.length - 1;
     sc.setChoices(last ? [{ text: _t("Oyunu alkışla"), main: true, fn: finish }] : [
       { text: _t("Devam"), main: true, fn: next },

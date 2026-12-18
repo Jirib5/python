@@ -2,7 +2,7 @@
 // Her sahne 1200×800'lük sanal bir sahnede çizilir, ekranı kaplayacak biçimde ölçeklenir.
 // Arka planda hayat hep akar: insanlar yürür, konuşur, çalışır; su halkalanır, kuşlar uçar.
 import { addScenes } from "./flat2.js";
-import { daylight, lampGlow } from "./art.js";
+import { daylight, lampGlow, sunWarp } from "./art.js";
 import { drawFace, speaker } from "./face.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } from "./life.js";
 import { gallopHorse } from "./anim.js";
@@ -45,7 +45,7 @@ export function frame(w, h, o = {}) {
 }
 
 // ---------- gök
-function dusk(m) { return m >= 1020 && m < 1230 ? Math.sin(Math.PI * (m - 1020) / 210) : m >= 300 && m < 480 ? Math.sin(Math.PI * (m - 300) / 180) : 0; }
+function dusk(m) { m = sunWarp(m); return m >= 1020 && m < 1230 ? Math.sin(Math.PI * (m - 1020) / 210) : m >= 300 && m < 480 ? Math.sin(Math.PI * (m - 300) / 180) : 0; }
 export function skyColors(m) {
   const d = daylight(m), u = dusk(m);
   return [mixc(mixc("#141c3c", "#79b2d4", d), "#8a6a9a", u * 0.45), mixc(mixc("#2a3462", "#d4e8ee", d), "#f2a874", u * 0.85)];
@@ -65,7 +65,7 @@ export function sky(ctx, m, x, y, w, h, t = 0, over = SEAS.over) {
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b);
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   if (d > 0.05 && over < 0.5) { // güneş
-    const p = Math.max(0, Math.min(1, (m - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
+    const p = Math.max(0, Math.min(1, (sunWarp(m) - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
     E(ctx, `rgba(255,236,180,${0.25 * d})`, sx, sy, h * 0.13, h * 0.13);
     E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07); SUN.x = sx; SUN.y = sy; SUN.r = h * 0.13;
   }

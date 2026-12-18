@@ -147,7 +147,8 @@ export function dreamWake(id, slept) {
   d.fx();
   S.w.dream = { id, day: dayIndex(), told: {} };
   journal(d.wake, "ruya", ["ruya", id]);
-  hooks.toast(_t("Rüya: ") + d.name + _t(". Sabah annene ya da hocana anlatabilirsin."));
+  if (hooks.notice) hooks.notice(_t("Rüya: ") + d.name, d.wake + "\n\n" + _t("Sabah annene ya da hocana anlatabilirsin."), "news");
+  else hooks.toast(_t("Rüya: ") + d.name + _t(". Sabah annene ya da hocana anlatabilirsin."));
 }
 hooks.dreamPick = minutes => { R.dream = pickDream(minutes); return R.dream; };
 hooks.dreamWake = slept => { dreamWake(R.dream, slept); R.dream = null; };

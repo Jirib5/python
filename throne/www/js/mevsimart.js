@@ -4,6 +4,7 @@ import { hooks, dayIndex } from "./state.js";
 import { weatherOf } from "./calendar.js";
 import { dateFor } from "./util.js";
 import { SEAS } from "./flat.js";
+import { SUN_T } from "./art.js";
 
 const VW = 1200, VH = 800, TAU = Math.PI * 2;
 const rnd = i => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
@@ -23,6 +24,17 @@ export function seasonFor(di) {
 let last = -1;
 // oyun yüklenmeden (başlık ekranı) S yoktur: o zaman mevsim değişmez
 hooks.flatSeason = () => { let di; try { di = dayIndex(); } catch { return; } if (!Number.isFinite(di) || di === last) return; last = di; Object.assign(SEAS, seasonFor(di)); };
+
+// Kütahya'da güneş: haziranda ~05:40 doğar, 20:30 batar; aralıkta ~08:00 doğar, 17:30 batar.
+export function sunFor(di) {
+  const d = dateFor(di), doy = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][d.mo - 1] + (d.d || 1);
+  const c = Math.cos(2 * Math.PI * (doy - 172) / 365);
+  return { rise: Math.round(412 - 70 * c), set: Math.round(1140 + 90 * c) };
+}
+let lastSun = -1;
+const sunTick = () => { let di; try { di = dayIndex(); } catch { return; } if (!Number.isFinite(di) || di === lastSun) return; lastSun = di; Object.assign(SUN_T, sunFor(di)); };
+setInterval(sunTick, 1000);
+const _fs = hooks.flatSeason; hooks.flatSeason = () => { sunTick(); _fs(); };
 
 function leaf(ctx, x, y, s, a, col) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;
