@@ -5,14 +5,15 @@
 //   Huzursuzluk yüksekken kahvehaneler kapattırılabilir.
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
-import { courtFx as fx, scaledCost } from "./court.js";
+import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
 
 const roll = p => Math.random() < p;
 
 export function ensureAh(g) {
   const C = g.court; if (!C) return null;
-  if (!C.ah) C.ah = { surreY: 0, surre: 0, comert: 0, kis: 0, kapat: -99 };
+  if (!C.ah) C.ah = { surreY: 0, surre: 0, comert: 0, kis: 0, kapat: -99, tebdil: -99, tebN: 0 };
+  if (C.ah.tebdil == null) { C.ah.tebdil = -99; C.ah.tebN = 0; }
   return C.ah;
 }
 // Recep ayının miladî karşılığı: 1566'da Şubat, her yıl yaklaşık 11 gün öne kayar
@@ -78,9 +79,48 @@ export function ahvalAct(g, kind) {
   }
   return { err: "?" };
 }
+// ---------- tebdil-i kıyafet (0.67.0): padişah kılık değiştirip şehre iner; altı ayda bir
+const TEB = [
+  g => ({ t: _t("Tebdil-i kıyafet: Kapalıçarşı"), x: _t("Sade bir kaftan, başında bir esnaf sarığı; yanında yalnız has odabaşı. Kapalıçarşı'da bir fırının önünde kuyruk var. Ekmeği tartıyorsun: narhtan eksik. Fırıncı göz kırpıp \"Herkes böyle yapıyor, efendi\" diyor."),
+    ch: [
+      { t: _t("Muhtesibi çağırt, fırıncıyı cezalandır"), main: true, fx: g => { fx.unrest(g, -0.01); adlMod(g, "reaya", 3); adlMod(g, "esnaf", -2); fx.pres(g, 1); return _t("Muhtesip koşarak geldi. Fırıncı dükkânının önünde falakaya yatırıldı; ertesi gün bütün çarşıda ekmek tam tartıldı. \"Padişah tebdil gezer\" sözü bir haftada her mahalleye yayıldı."); } },
+      { t: _t("Kesenden ekmek alıp kuyruktakilere dağıt"), cost: 4, fx: g => { fx.pres(g, 2); adlMod(g, "reaya", 2); return _t("Kuyruktaki herkes bir somun aldı. Kimse kim olduğunu bilmedi; ama bir ihtiyar arkandan uzun uzun dua etti."); } },
+      { t: _t("Hiçbir şey deme, yürü"), fx: g => _t("Kalabalığa karıştın. Narhın neden tutmadığını artık biliyorsun.") },
+    ] }),
+  g => ({ t: _t("Tebdil-i kıyafet: Galata"), x: _t("Galata'da bir kahvehanenin köşesinde iki yeniçeri konuşuyor: ulufe gecikmiş, ağaları bahşişi cebe atmış. Biri \"Bir daha gecikirse kazanı devireceğiz\" diyor."),
+    ch: [
+      { t: _t("Ertesi sabah ağayı huzura çağırt"), main: true, fx: g => { g.court.disiplin = clamp(g.court.disiplin + 4, 0, 100); g.court.plot = clamp((g.court.plot || 0) - 3, 0, 100); return _t("Yeniçeri ağası huzurda titredi: ulufe o hafta eksiksiz dağıtıldı. Kahvehanedeki iki yeniçeri, padişahın nereden bildiğini hâlâ merak ediyor."); } },
+      { t: _t("Dinle, bir şey belli etme"), fx: g => { g.court.plot = clamp((g.court.plot || 0) - 5, 0, 100); return _t("Bir saat daha oturdun. Ocakta kimin kimi kışkırttığını, hangi odanın huzursuz olduğunu öğrendin."); } },
+    ] }),
+  g => ({ t: _t("Tebdil-i kıyafet: Eyüp"), x: _t("Eyüp'te bir dul kadın caminin avlusunda ağlıyor: kocasından kalan bağ için kadıya gitmiş, kadı kese istemiş. \"Padişaha kim söyleyecek?\" diyor."),
+    ch: [
+      { t: _t("Kadıyı azlettir, bağı kadına geri ver"), main: true, fx: g => { const A = g.court.adl; if (A) A.v = clamp(A.v + 3, 0, 100); g.court.rusvet = clamp((g.court.rusvet || 0) - 2, 0, 100); adlMod(g, "reaya", 3); return _t("Ertesi gün kadı azledildi; bağın hücceti kadının eline verildi. Eyüp'te herkes bu hikâyeyi anlatıyor."); } },
+      { t: _t("Kazaskere havale et"), fx: g => { const K = g.court.mk && g.court.mk.kaz, A = g.court.adl; if (K && K.hb >= 6 && A) { A.v = clamp(A.v + 2, 0, 100); return _t("Kazasker işi hemen ele aldı; kadı azledildi."); } return _t("Kazasker evrakı bir kenara koydu. Kadın hâlâ bekliyor."); } },
+    ] }),
+  g => ({ t: _t("Tebdil-i kıyafet: Atmeydanı"), x: _t("Atmeydanı'nda tek kollu bir ihtiyar dilenmiş. Yanına oturunca anlatıyor: Zigetvar'da sağ kolunu bırakmış, tımarı başkasına verilmiş. Birden gözlerin buluşuyor; seni tanıdı."),
+    ch: [
+      { t: _t("Ona tımar ver"), cost: 3, main: true, fx: g => { fx.pres(g, 2); g.court.disiplin = clamp(g.court.disiplin + 1, 0, 100); return _t("İhtiyar gazi elini öpmek istedi; izin vermedin, sen onun elini öptün. Tımarı ertesi gün beratıyla geri verildi. Ocakta bu, uzun yıllar anlatılacak."); } },
+      { t: _t("Parmağını dudağına götür, kalk"), fx: g => { fx.pres(g, 1); return _t("İhtiyar anladı ve sustu. Kalkarken avucuna bir kese bıraktın."); } },
+    ] }),
+  g => ({ t: _t("Tebdil-i kıyafet: gece"), x: _t("Dönüş yolunda dar bir sokakta üç kişi önünü kesti. Has odabaşı elini kılıcına götürdü. \"Kesen dolu görünüyor, efendi.\""),
+    ch: [
+      { t: _t("Kılıcını çek"), main: true, fx: g => { grow(g, "cesaret", 1); if (Math.random() < 0.8) { g.court.nizam = clamp(g.court.nizam + 1, 0, 100); return _t("İkisi kaçtı, biri yere düştü. Ertesi gün subaşı azledildi: padişahın gezdiği sokakta eşkıya varsa, başkasının sokağında neler vardır?"); } fx.pres(g, -1); return _t("Kolundan hafif bir yara aldın. Hekimbaşı sarayda kimseye bir şey söylememeye yemin etti; ama subaşı o gece azledildi."); } },
+      { t: _t("Keseyi at, uzaklaş"), fx: g => { g.court.nizam = clamp(g.court.nizam - 1, 0, 100); return _t("Kese yere düştü, eşkıya kaçtı. Sarayın kapısına vardığında İstanbul'un geceleri senin için başka bir şey ifade ediyordu."); } },
+    ] }),
+];
+export function tebdilScene(g) {
+  const A = ensureAh(g), now = monthIdx(g);
+  if (now - A.tebdil < 6) return { err: _t("Tebdil-i kıyafet sık olmaz; saray fark eder. Biraz bekle.") };
+  A.tebdil = now; A.tebN++;
+  grow(g, "gozlem", 0.5); grow(g, "sosyal", 0.4);
+  const night = g.court.nizam < 45 && Math.random() < 0.35;
+  const sc = night ? TEB[4](g) : TEB[Math.floor(Math.random() * 4)](g);
+  return { scene: { bg: night ? "gece" : "sehir", who: [], ...sc } };
+}
+
 export function ahvalHtml(g) {
   const A = ensureAh(g); if (!A) return "";
   const r = rumors(g), now = monthIdx(g), can = now - A.kapat >= 24 && g.c.osm.unrest >= 0.12;
   const surre = g.owner.mekke === "osm" ? `<small>${esc(_t`Surre: ${A.surre} kez yollandı`)}${A.comert ? " · " + esc(_t`${A.comert} cömert`) : ""}</small>` : "";
-  return `<div class="rw-pal rw-ah"><b>${esc(_t("Kahvehanelerde konuşulanlar"))}</b>${surre}${r.map(x => `<p class="ah-r">${esc(x)}</p>`).join("")}<button type="button" class="b s" data-rwp="kapat:x"${can ? "" : " disabled"}>${esc(_t("Kahvehaneleri kapattır"))}</button></div>`;
+  return `<div class="rw-pal rw-ah"><b>${esc(_t("Kahvehanelerde konuşulanlar"))}</b>${surre}${r.map(x => `<p class="ah-r">${esc(x)}</p>`).join("")}<div class="hm-mas"><button type="button" class="b s" data-rwp="tebdil:x"${now - A.tebdil >= 6 ? "" : " disabled"}>${esc(_t("Tebdil-i kıyafet"))}</button><button type="button" class="b s" data-rwp="kapat:x"${can ? "" : " disabled"}>${esc(_t("Kahvehaneleri kapattır"))}</button></div></div>`;
 }

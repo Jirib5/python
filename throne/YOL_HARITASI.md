@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.67.0: Tebdil-i kıyafet: beş İstanbul sahnesi, sokak arka planı (diğer oturum)
 - 0.66.0: Sefer ve kaymakam: padişahın yokluğunda İstanbul'u kaymakam ya da Valide yönetir, fesat sahnesi (diğer oturum)
 - 0.65.0: Surre alayı, kahvehane söylentileri ve kahvehane yasağı (diğer oturum)
 - 0.64.0: iki dal birleşti (padişahlık 0.61–0.63 ve çizim 0.61–0.62)
