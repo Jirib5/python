@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.40.0 güncellemesi: ocak ve ulema (padişahlık, 3. parti)
+- **Yeni pencere "Ocak ve ulema"** (Cihan ekranında sağ panel). Yeni dosya `www/js/ocak.js`.
+- **Yeniçeri Ocağı:** mevcut nefer ve moral. Ulufe üç ayda bir dağıtılır: tam ve vaktinde, bozuk akçeyle (hazine yarısını kazanır, asker fark edebilir) ya da geciktir. Moral ordunun cesaretine ve ocak disiplinine yansır. Tüfek talimi (3 kademe; tüfek teknolojisini de ilerletir) ve evlenme izni.
+- **Kazan kaldırma:** moral 25'in altına düşerse ocak ayaklanır. Tam ulufe ve bahşiş, bir paşayı feda etmek, ağaları tek tek kazanmak (siyasi 40) ya da bostancılarla direnmek (şanslı).
+- **Ulema:** Şeyhülislam'ın adı, meşrebi (ılımlı, muhafazakâr, saraya yakın) ve yaşı. Ulemayla ilişki medreseler, adil hükümler ve ihsanla yükselir. Şeyhülislam ölünce üç adaydan biri seçilir; istenirse azledilir.
+- **Kanunname:** 5 kanun (ihtisab, kahvehane yasağı, ecnebi gümrüğü, azap yazımı, tımarın babadan oğula geçmesi). Her biri fetva ister; fetva ihtimali ilişkiye ve Şeyhülislam'ın meşrebine bağlı. Fetva çıkmazsa vazgeçilir ya da Şeyhülislam azledilir. Kanunlar her ay halk katmanlarına ve devlete kalıcı etki eder.
+- **Sultan külliyesi:** İstanbul, Edirne, Bursa ya da Konya'da temel atılır. Cami, medrese, imaret, darüşşifa ve hamam sırayla yapılır; her bölüm bitince parası ödenir. Bitince açılış sahnesi, kalıcı gönül ve son sözde bir satır.
+
 ## 0.39.0 güncellemesi: harem ve hanedan (padişahlık, 2. parti)
 - **Valide ve Haseki:** annen Nurbanu Valide Sultan olur; evlendiğin kadın Haseki. İkisinin de nüfuzu ve sana gönlü var; ayda bir ziyaret edebilirsin. Valide yaşlanır; vefat edince haremin dizginleri el değiştirir.
 - **Haremin huzuru ve masrafı:** Tutumlu, Olağan, Bol ve şatafatlı. Masraf hazineden aylık düşer; huzur saray çevresinin gönlüne yansır. Huzursuz harem entrika doğurur.

@@ -1872,3 +1872,11 @@ body:has(#scene.hunting) #toasts { display: none; }
 .hk-k.dead { opacity: .6; }
 .hk-k.heir { box-shadow: inset 0 0 0 1px rgba(232,194,122,.75); background: linear-gradient(160deg, rgba(122,31,43,.35), rgba(0,0,0,.25)); }
 .hk-k { align-content: start; }
+/* ocak ve ulema (0.40) */
+.ok-law { grid-template-columns: 1fr; }
+.ok-law b { grid-column: 1 / -1; }
+.ok-law .b { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+.kl-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.kl-p { padding: 4px 10px; border-radius: 10px; font-size: 12.5px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(232,194,122,.18); color: var(--muted); }
+.kl-p.ok { color: #cfe3ad; background: rgba(157,179,122,.2); }
+.kl-p.cur { color: #f4e2b4; box-shadow: inset 0 0 0 1px rgba(232,194,122,.6); }
