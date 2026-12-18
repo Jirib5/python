@@ -1896,3 +1896,22 @@ body:has(#scene.hunting) #toasts { display: none; }
 @keyframes starGlow { 0%, 100% { box-shadow: 0 0 0 2px rgba(227,178,78,.3), 0 0 10px rgba(246,200,90,.3); } 50% { box-shadow: 0 0 0 2px rgba(255,222,140,.7), 0 0 24px rgba(255,210,110,.75); } }
 @keyframes starShine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { #sc-choices .b.star, .evc .evl li.star { animation: none; } #sc-choices .b.star::after { display: none; } }
+
+/* Kitap: telefonda tek geniş sayfa (dar iki sayfada kelimeler alt alta düşmesin) */
+.shf-book.solo { perspective: none; transition: left .35s, width .35s, top .35s, height .35s; }
+.shf-book.solo .shf-pg.l, .shf-book.solo .shf-cv { display: none; }
+.shf-book.solo .shf-pg.r { left: 0; right: 0; width: 100%; border-radius: 10px; padding: 22px 22px 18px; font-size: 16px; line-height: 1.6; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
+.shf-book.solo .shf-pg.r::before { margin: -10px -4px 12px; }
+.shf-solohead { text-align: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(166, 40, 30, .3); }
+.shf-solohead h4 { margin: 0; font: 700 25px/1.15 "Cormorant Garamond", Marcellus, Georgia, serif; color: #9a1f17; }
+.shf-solohead .shf-au { margin: 2px 0 8px; }
+.shf-solohead .shf-au::after { display: none; }
+.shf-solohead .shf-bar { max-width: 240px; margin: 0 auto; }
+.shf-solohead .shf-prog { margin: 6px 0 0; font-size: 14px; }
+.shf-solohead .shf-perk { text-align: left; font-size: 14.5px; margin: 10px 0 0; }
+.shf-book.solo .shf-pg h5 { font-size: 20px; }
+.shf-book.solo .shf-tips { font-size: 15.5px; line-height: 1.55; padding-left: 22px; }
+.shf-book.solo .shf-tips li { margin-bottom: 10px; }
+.shf-book.solo .shf-tip { font-size: 17px; line-height: 1.6; }
+.shf-book.solo .shf-read, .shf-book.solo .shf-back { font-size: 16px; padding: 13px 12px; }
+.shf-calm { font-size: 16px; line-height: 1.6; font-style: italic; color: #4a2e14; padding: 12px 14px; border-left: 3px solid #b8862a; background: rgba(255, 255, 255, .35); border-radius: 4px; }

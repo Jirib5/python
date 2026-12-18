@@ -73,6 +73,14 @@ function pageHtml(b) {
     + (inf.perk ? `<p class="shf-perk"><b>✦ ${esc(b.done ? _t("Kazancın:") : _t("Bitirince:"))}</b> ${esc(inf.perk)}</p>` : "")
     + `<p class="shf-info">${esc(b.info || "")}</p>`;
 }
+// Telefonda tek, geniş sayfa: üstte kitabın künyesi, altında öğrendiklerin
+function headHtml(b) {
+  const inf = BOOK_INFO[b.id] || {}, pct = Math.round(100 * Math.min(1, b.read / b.days));
+  return `<div class="shf-solohead"><h4>${esc(b.name)}</h4>${inf.author ? `<p class="shf-au">${esc(inf.author)}</p>` : ""}`
+    + `<div class="shf-bar"><i style="width:${pct}%"></i></div><p class="shf-prog">${esc(b.done ? _t("Bitirdin ✓") : _t`Okunan: ${b.read}/${b.days} gün`)} · ${esc(BOOK_LEVEL(b.days))}</p>`
+    + (inf.perk ? `<p class="shf-perk"><b>✦ ${esc(b.done ? _t("Kazancın:") : _t("Bitirince:"))}</b> ${esc(inf.perk)}</p>` : "") + `</div>`;
+}
+const solo = () => window.innerWidth < 600;
 function rightHtml(b) {
   const tips = learnedTips(b.id);
   const can = !b.done && !b.today && !b.locked;
@@ -113,6 +121,14 @@ async function pull(st, spine) {
   // kapak açılır
   await anim(cv, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], { duration: 760, easing: "cubic-bezier(.4,.1,.2,1)" });
   bk.classList.add("opened");
+  if (solo()) {
+    // telefon: iki dar sayfa yerine tek geniş sayfa
+    const pr = $(".shf-pg.r", bk);
+    pr.innerHTML = headHtml(b) + rightHtml(b);
+    bk.classList.add("solo");
+    Object.assign(bk.style, { left: "10px", width: (vw - 20) + "px", top: "64px", height: Math.min(vh - 76, 760) + "px" });
+    st.solo = true;
+  }
   st.busy = false;
 }
 
@@ -120,6 +136,7 @@ async function putBack(st) {
   if (!st.bk) return;
   st.busy = true;
   const bk = st.bk, cv = $(".shf-cv", bk);
+  if (st.solo) { bk.remove(); st.bk = null; st.book = null; st.solo = false; const sp = st.spine; sp.classList.remove("gone", "pull"); st.ov.classList.remove("reading"); st.busy = false; return; }
   bk.classList.remove("opened");
   await anim(cv, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], { duration: 520 });
   bk.classList.remove("pages");
@@ -145,12 +162,13 @@ async function readNow(st) {
   if (res) { b.read = res.read; b.done = res.done; b.today = true; }
   const lp = $(".shf-cb", st.bk); if (lp) lp.innerHTML = pageHtml(b);
   const spine = st.spine; spine.classList.toggle("done", !!b.done); spine.classList.add("today");
-  pr.innerHTML = res && res.tip
-    ? `<h5>📜 ${esc(_t("Bu sayfadan öğrendin"))}</h5><p class="shf-tip">${esc(res.tip)}</p>`
-      + (res.done && res.perk ? `<p class="shf-perk big"><b>✦ ${esc(_t("Kitabı bitirdin!"))}</b> ${esc(res.perk)}</p>` : "")
-      + (res.line ? `<p class="shf-gain">${esc(res.line)}</p>` : "")
-      + `<div class="shf-acts"><button type="button" class="shf-back" data-shf="back">${esc(_t("Rafa geri koy"))}</button></div>`
-    : `<p class="shf-tip">${esc(res && res.line ? res.line : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı."))}</p>`
-      + `<div class="shf-acts"><button type="button" class="shf-back" data-shf="back">${esc(_t("Rafa geri koy"))}</button></div>`;
+  const head = st.solo ? headHtml(b) : "";
+  const back = `<div class="shf-acts"><button type="button" class="shf-back" data-shf="back">${esc(_t("Rafa geri koy"))}</button></div>`;
+  let body;
+  if (res && res.tip) body = `<h5>📜 ${esc(_t("Bu sayfadan öğrendin"))}</h5><p class="shf-tip">${esc(res.tip)}</p>`;
+  else if (res && res.calm) body = `<h5>📜 ${esc(_t("Bugünkü bölüm"))}</h5><p class="shf-calm">${esc(res.calm)}</p>`;
+  else body = `<p class="shf-tip">${esc(res && res.line ? res.line : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı."))}</p>`;
+  if (res && (res.tip || res.calm)) body += (res.done && res.perk ? `<p class="shf-perk big"><b>✦ ${esc(_t("Kitabı bitirdin!"))}</b> ${esc(res.perk)}</p>` : "") + (res.line ? `<p class="shf-gain">${esc(res.line)}</p>` : "");
+  pr.innerHTML = head + body + back;
   st.busy = false;
 }
