@@ -2015,3 +2015,5 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-mk .mk-r small { grid-column: 1; }
 .rw-mk .mk-r button { grid-column: 2; grid-row: 2 / span 2; }
 .rw-ah .ah-r { font-style: italic; margin: 6px 0; font-size: 13px; }
+.rw-gun .hm-mas { flex-wrap: wrap; }
+.rw-gun .b.on { background: #6b4a1f; color: #f4e3b5; opacity: 1; border-color: #d8b060; }

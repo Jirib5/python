@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.68.0 güncellemesi: padişahın bir günü
+
+- Divân-ı Hümâyun'un başında yeni kart: padişah günlerinin nasıl geçeceğini seçer: Divan, Harem, Av, İlim meclisi ya da Ocak teftişi. Her seçimin küçük ama her ay biriken bir etkisi var: Divan nizamı ve adaleti, Harem haremin huzurunu ve Haseki'nin sevgisini, Av binicilik ve kuvveti (nizam biraz düşer), İlim ulemanın gönlünü ve zekâyı, Ocak disiplini ve askerin moralini artırır.
+- Seçimde üç ay kalınca o uğraştan bir kez küçük bir sahne çıkabilir (köprü arzı, Valide'nin sitemi, av kazası, rasathane teklifi, kışla kazanı).
+- Seferdeyken günler ordugâhta geçer; seçim bekler.
+
 ## 0.67.0 güncellemesi: tebdil-i kıyafet
 
 - Divân-ı Hümâyun'daki Ahvâl kartında "Tebdil-i kıyafet" düğmesi: padişah kılık değiştirip İstanbul'u gezer (Kapalıçarşı, Galata, Eyüp, Atmeydanı, gece). Her sahne 6 ayda bir açılır, gözlem ve sosyal özelliklerini büyütür.
