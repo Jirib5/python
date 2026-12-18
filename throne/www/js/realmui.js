@@ -1,11 +1,11 @@
-// Cihan arayüzü: devlet seçimi, harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
+// Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { isSupporter } from "./premium.js";
 import { _t } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
   orderMove, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
-  income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
+  REALM_KEY, income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
   tradeWith, spied, neighbors, intentOf,
 } from "./realm.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
@@ -32,7 +32,7 @@ import { seasonOf } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
 const U = {
-  open: false, mode: "play", pick: null, sel: null, target: null, hover: null, preview: null,
+  open: false, mode: "play", sel: null, target: null, hover: null, preview: null,
   anim: null, battleQ: [], battle: null, busy: false, auto: false, t0: performance.now(), onClose: null, montage: null,
 };
 const el = id => $(id);
@@ -58,7 +58,7 @@ export function openRealm(o = {}) {
 function showView() {
   U.mode = "view"; U.sel = null; U.target = null; el("realm").classList.remove("rw-palace");
   setG(newRealm("osm"));
-  el("rw-pick").hidden = true; el("rw-ui").hidden = false; el("rw-side").classList.remove("open");
+  el("rw-ui").hidden = false; el("rw-side").classList.remove("open");
   el("rw-vtitle").textContent = _t("Dünya · Eylül 1566");
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
@@ -71,45 +71,14 @@ export function closeRealm() {
   if (U.onClose) U.onClose();
 }
 export { hasRealmSave };
+// Devlet yıkıldı ya da çöktü: Cihan kaydını sil, ana menüye dön (yeni oyun oradan başlar)
+function endRealm() {
+  closeModal();
+  U.mode = "ended"; U.sel = null; U.target = null;
+  try { localStorage.removeItem(REALM_KEY); } catch (e) {}
+  closeRealm();
+}
 
-// ============================================================ devlet seçimi
-function showPick() {
-  U.mode = "pick"; el("realm").classList.remove("rw-palace");
-  if (!G || G.turn > 0 || U.pickTemp !== true) { setG(newRealm("osm")); U.pickTemp = true; }
-  el("rw-pick").hidden = false; el("rw-ui").hidden = true;
-  const list = CID.filter(c => COUNTRIES[c].play && c === "osm");
-  el("rw-plist").innerHTML = list.map(c => {
-    const k = COUNTRIES[c];
-    const soon = c !== "osm";
-    return `<button type="button" class="rw-pc${soon ? " soon" : ""}" data-pc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(k.ruler[0])}</small><em>${soon ? _t("Yakında") : esc(k.diff || "")}</em></button>`;
-  }).join("");
-  pickCountry(U.pick || "osm");
-}
-function pickCountry(c) {
-  U.pick = c;
-  const k = COUNTRIES[c], g = G;
-  for (const b of el("rw-plist").querySelectorAll(".rw-pc")) b.classList.toggle("on", b.dataset.pc === c);
-  const ps = ownedBy(g, c), inc = incomeBase(g, c), arm = armyTotal(g, c), fl = fleetTotal(g, c);
-  const wars = g.c[c].wars.map(x => COUNTRIES[x].short), allies = g.c[c].allies.map(x => COUNTRIES[x].short);
-  el("rw-pinfo").innerHTML = _t`<h2 style="--c:${k.col}">${esc(k.name)}</h2>
-    <p class="rw-ruler">${esc(k.title)} <b>${esc(k.ruler[0])}</b> · ${1566 - k.ruler[1]} yaşında · Zorluk: ${esc(k.diff || "-")}</p>
-    <p>${esc(k.blurb || "")}</p>
-    <div class="rw-stats"><span><b>${ps.length}</b> şehir</span><span><b>${Math.round(inc)}</b> bin altın/ay</span><span><b>${kfmt(arm)}</b> asker</span><span><b>${fl}</b> gemi</span></div>
-    ${wars.length ? _t`<p class="rw-war">Savaşta: ${esc(wars.join(", "))}</p>` : ""}${allies.length ? _t`<p class="rw-ally">Müttefik: ${esc(allies.join(", "))}</p>` : ""}
-    <h3>Seni bekleyen tarih</h3><ul class="rw-dates">${(k.dates || []).map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-    ${c === "osm" ? _t`<p class="rw-tip">Divan, paşalar, kardeş meselesi ve kurtarılabilir vezirler bu devlette.</p>` : _t`<p class="rw-war">Bu devlet yakında oynanabilir olacak. Şimdilik Osmanlı'yı derinleştiriyoruz.</p>`}
-    <div class="rw-acts"><button type="button" class="b main" data-rw="start"${c === "osm" ? "" : " disabled"}>${esc(k.short)} ile başla</button><button type="button" class="b s" data-rw="back">Geri</button></div>`;
-  const cap = PROV[k.cap]; if (cap) cam.tx = [cap.x, cap.y, 0.75];
-  sound("click");
-}
-function startPick() {
-  const c = U.pick || "osm";
-  if (c !== "osm") return;
-  setG(newRealm(c)); U.pickTemp = false;
-  G.court = newCourt(G);
-  G.c.osm.gold = Math.round(incomeBase(G, "osm") * 4);    // hazine kanunî günlerden kalma ama sanıldığı kadar dolu değil
-  startPlay(true);
-}
 // Cülus metni: tahta hangi yoldan çıkıldığını söyler
 function culusLine() {
   const Y = {
@@ -129,7 +98,7 @@ function startPlay(fresh) {
   U.mode = "play"; U.sel = null; U.target = null;
   el("realm").classList.add("rw-palace"); el("rw-side").classList.remove("open");
   if (G.court) ensurePad(G);
-  el("rw-pick").hidden = true; el("rw-ui").hidden = false;
+  el("rw-ui").hidden = false;
   const cap = PROV[COUNTRIES[G.player].cap] || PROV[ownedBy(G, G.player)[0]];
   if (cap) cam.tx = [cap.x, cap.y, 1.0];
   renderAll();
@@ -146,7 +115,7 @@ function startPlay(fresh) {
 
 // ============================================================ cülus (şehzade yolu)
 function startMontage(name, traits, rels) {
-  U.mode = "montage"; el("rw-pick").hidden = true; el("rw-ui").hidden = true;
+  U.mode = "montage"; el("rw-ui").hidden = true;
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
   G.court = newCourt(G, { traits: traits || null, rels: rels || null });
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
@@ -266,7 +235,7 @@ function loop(now) {
   if (U.mode === "play") { drawPalaceNow(ctx, w, h, t, now); return; }
   if (cam.tx) { const [x, y, z] = cam.tx; cam.x += (x - cam.x) * 0.12; cam.y += (y - cam.y) * 0.12; cam.z += (z - cam.z) * 0.12; if (Math.abs(x - cam.x) < 1 && Math.abs(z - cam.z) < 0.005) cam.tx = null; }
   if (U.anim) { U.anim.k = Math.min(1, (now - U.anim.t0) / U.anim.dur); }
-  drawWorld(ctx, w, h, G, { t, anim: U.anim, sel: U.sel, hover: U.hover, preview: U.preview, pickHi: U.mode === "pick" ? U.pick : null, noLabels: false });
+  drawWorld(ctx, w, h, G, { t, anim: U.anim, sel: U.sel, hover: U.hover, preview: U.preview, noLabels: false });
   if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); }
 }
 
@@ -466,7 +435,7 @@ function nextEvent() {
   const it = U.evQ && U.evQ.shift();
   if (!it) { finishTurn(); return; }
   if (U.auto && (it.ask || (it.ev && (it.ev.ask || it.ev.war || it.ev.ruler)))) U.auto = false;
-  if (it.over) { story(_t("Devletin yıkıldı"), _t("Son şehrin de düştü. ") + COUNTRIES[G.player].name + _t(" tarih sahnesinden çekildi.\n\nYeni bir devletle yeniden başlayabilirsin."), [{ text: _t("Devlet seç"), main: true, fn: () => { closeModal(); showPick(); } }]); return; }
+  if (it.over) { story(_t("Devletin yıkıldı"), _t("Son şehrin de düştü. ") + COUNTRIES[G.player].name + _t(" tarih sahnesinden çekildi.\n\nAna menüden yeni bir oyuna başlayabilirsin."), [{ text: _t("Ana menüye dön"), main: true, fn: endRealm }]); return; }
   if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, r => { if (r && r.died) return reignEnd(); renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
   if (it.ev) return eventModal(it.ev);
   return askModal(it.ask);
@@ -474,7 +443,7 @@ function nextEvent() {
 function finishTurn() {
   U.busy = false;
   saveRealm(); renderAll();
-  if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story(_t("Bir devrin sonu"), _t("Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin."), [{ text: _t("Yeniden başla"), main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: _t("Saraya dön"), fn: () => closeModal() }]); return; }
+  if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story(_t("Bir devrin sonu"), _t("Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin."), [{ text: _t("Yeniden başla"), main: true, fn: endRealm }, { text: _t("Saraya dön"), fn: () => closeModal() }]); return; }
   if (G.y === 1600 && G.m === 11 && !G.endShown) { G.endShown = true; endSummary(); return; }
   checkNisan();
   if (U.snap) { U.lastReport = { sn: U.snap, res: U.res }; if (!U.auto && reportOn()) showReport(U.snap, U.res); }
@@ -962,8 +931,6 @@ function showReport(sn, res, again = false) {
 function act(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
-  if (name === "start") return startPick();
-  if (name === "back") { closeRealm(); return; }
   if (name === "next") return nextMonth();
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
@@ -1019,7 +986,6 @@ function menu() {
     { text: _t("Günlük ihsan"), fn: () => showIhsan("cihan", true) },
     { text: _t("Nişanlar"), fn: showNisan },
     { text: _t("Ana menüye çık"), fn: () => closeRealm() },
-    { text: _t("Yeni devlet seç"), small: true, fn: () => modal(_t("Yeni oyun?"), _t("Şu anki Cihan kaydın silinir."), [{ text: _t("Evet, yeni devlet seç"), main: true, fn: () => { closeModal(); U.pickTemp = false; showPick(); } }, { text: _t("Vazgeç"), small: true }]) },
   ]);
 }
 function select(s, open) {
@@ -1035,11 +1001,6 @@ function clickWorld(sx, sy) {
   if (U.mode === "view") {
     const [wx, wy] = screenToWorld(w, h, sx, sy); const p = provAt(wx, wy);
     if (p) { const k = COUNTRIES[G.owner[p]]; el("rw-vinfo").textContent = PROV[p].name + " · " + (k ? k.name : ""); }
-    return;
-  }
-  if (U.mode === "pick") {
-    const [wx, wy] = screenToWorld(w, h, sx, sy); const p = provAt(wx, wy);
-    if (p && COUNTRIES[G.owner[p]].play) pickCountry(G.owner[p]);
     return;
   }
   if (U.busy) return;
@@ -1116,7 +1077,6 @@ export function initRealmUI() {
   const root = el("realm");
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } act(b.dataset.rw, b.dataset.arg); return; }
-    const pc = e.target.closest("[data-pc]"); if (pc) { pickCountry(pc.dataset.pc); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
     const ca = e.target.closest("[data-rwa]"); if (ca) { select({ a: +ca.dataset.rwa }); return; }
   });
