@@ -12,6 +12,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 ## Bitenler (son partiler)
 - 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
 - 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
+- 0.77.0: saltanatın ayrıntıları: cülus sikkesi, Mısır irsaliyesi, esirler, ordugâh, Cuma selamlığı, tahrir, şehzade mektupları, hekimbaşı, eşref saati, Neden değişti?
 - 0.76.0: - 0.76.0: divan işleri (kadı, mukataa, bezirgânbaşı, humbaracı/lağımcı, giden elçi, tımar, şenlik, tarikat, patrik, basma kitap), kaftan ve hamam çizimi
 - 0.75.0: - 0.75.0: hamam yeniden (peştemal, göbek taşı, kurnada yıkanma), şal başörtüsü, kol ve el düzeltmeleri
 - 0.74.0: iki dal birleşti (padişahlık 0.73 + çizim 0.65–0.66)
