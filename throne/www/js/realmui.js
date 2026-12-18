@@ -22,6 +22,8 @@ import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
 import { seyirMonth, seyirHtml } from "./seyir.js";
 import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
+import { imarMonth, openImar, imarOpen, closeImar } from "./imar.js";
+import { openTaht, tahtOpen, closeTaht } from "./tahtodasi.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
@@ -401,6 +403,8 @@ function clickPalace(sx, sy) {
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
+  if (H.lock) { modal(H.n(), H.i() + "\n\n" + _t("Bu daire henüz kurulmadı; kapısı mühürlü. İleride açılacak."), [{ text: _t("Tamam"), main: true }]); return; }
+  if (!G.court && (H.act === "hasoda" || H.act === "imar")) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   act(H.act);
 }
 function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
@@ -413,7 +417,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -1024,6 +1028,8 @@ function act(name, arg) {
   if (name === "ftrain") { const f = G.fleets.find(x => x.id === +arg); err(trainFleet(G, f)); renderAll(); saveRealm(); return; }
   if (name === "garrison") { const r = bribeGarrison(G, arg); toast(r.err || r.text); sound(r.err ? "hit" : "coin"); renderAll(); saveRealm(); return; }
   if (name === "gen") return genModal(+arg);
+  if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
+  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
 }
 function menu() {
   modal(_t("Cihan"), _t("Oyun her ayın sonunda kendini kaydeder."), [

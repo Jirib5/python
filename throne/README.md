@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.81.0: Has Oda, İmar Dairesi, yeni saray planı
+- **Has Oda (selamlık):** Enderun avlusunda padişahın kendi odası. Cülus törenindeki taht odası burada yaşar: İznik çinileri, altın kafesli pencereler, baldaken, tahtta yaşı ve sakalıyla bugünkü padişah, iki yanında solaklar. Odadaki her şey bir daireye açılır: taht (padişahın hâli), Divan kapısı, Harem kapısı, arzuhal rahlesi, hazine sandığı, pencere (İmar Dairesi), vakayiname.
+- **İmar Dairesi (şehremaneti):** yalnız kendi devletini gösteren harita (yabancı topraklar soluk, kendi şehirlerinin sınırları kesik çizgiyle). Sürükle, iki parmakla ya da tekerlekle büyüt; bir şehre çift dokun, kasaba açılır.
+- **Kasaba:** sur ya da çit, kale, Ulu Cami, çarşı, kadı konağı, liman ya da dere; şehrin büyüklüğüne göre 6–15 arsa ve 4–8 tarla. Arsalar mîrî (devletin), özel mülk ya da vakıftır.
+- **Yapılar:** mahalle evleri, dükkânlar, mahalle mescidi, çeşme, çifte hamam ve devletin selâtin yapıları (cami, medrese, imaret, kervansaray, bedesten, kışla, tophane, limanda tersane); tarlalarda buğday, bağ, bostan, su değirmeni. Her yapının bedeli ve süresi var; bir şehirde aynı anda en çok iki inşaat yürür. Bitenler gelire, tarım/ticaret/zanaat memnuniyetine ve huzura yazılır.
+- **İstimlak:** özel mülk ve vakıf arsası için şehremini divana gelir: rayiç bedel (ya da vakfa trampa), kadı hükmü (ya da Şeyhülislam fetvası), emr-i şerifle zor ya da vazgeçmek. Zor kullanılırsa mahalleli arsa başında toplanabilir; arsası alınan, aylar sonra divana şikâyete gelir.
+- **Saray planı:** Has Oda ve İmar Dairesi'nin yanı sıra mühürlü üç daire: Darphâne, Defterhâne, Yalı Köşkü (Bostancı Ocağı). Dokununca ileride ne olacakları yazar.
+
 ## 0.80.0: hanedanla devam
 - Padişah Aralık 1622'den önce ölürse oyun bitmez: veliaht (yoksa en büyük şehzade) tahta çıkar. Son ekranda "Hanedanla devam et: Sultan X" düğmesi çıkar.
 - Cülus: yeni padişahın özellikleri şehzadelik terbiyesinden (ilim, kılıç, siyaset) gelir; saltanat sayacı sıfırlanır, Haseki Valide olur, kardeşler Kafes'e alınır, kız kardeşler haremde kalır.
