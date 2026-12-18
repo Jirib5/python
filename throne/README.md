@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.52.0 güncellemesi: saat, süre ve hava (test raporu, 3. parti)
+
+- Babanın divanı artık zaman alıyor (bir buçuk saat); arzuhal divanındaki her karar süresini yazıldığı gibi harcıyor.
+- Haritada gideceğin yeri seçerken saat bekliyor: "Yürüyerek 5 dk" diyorsa 5 dakika geçiyor.
+- Günün havası her yerde aynı: yağmurlu günde bahçe yağmuru anlatıyor; yağışta Karagöz perdesi avlunun revakları altına kuruluyor.
+- Güneş mevsime göre doğup batıyor: eylülde ~06:45 doğar, aralıkta ~08:00, haziranda ~05:40. Gök ve ışık buna uyuyor. İkindi 15:30'da başlıyor.
+- Rüya ve babanın gidişi küçük bir bildirim yerine okunaklı bir kartla geliyor.
+- "Ulaklar gündüz gelir" yerine ulağın saatleri yazıyor; odana ilk girişte "Yeni yer: Odan" yerine "Odanda neler var".
+
 ## 0.51.0 güncellemesi: hikâye ve metin düzeltmeleri (test raporu, 2. parti)
 
 - Sekiz yıl ekranı artık doğru yaşı söylüyor (16 → 24) ve şehzadenin neden Kütahya'da kaldığını anlatıyor.

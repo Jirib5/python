@@ -202,7 +202,7 @@ export async function sleep(minutes) {
   if (slept < 360) text += _t(" Kısa bir uykuydu; tam dinlenemedin.");
   journal(text, "beden");
   if (hooks.dreamWake) hooks.dreamWake(slept);
-  if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; hooks.toast(_t("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor.")); }
+  if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news"); }
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
@@ -240,7 +240,7 @@ function worldMinute() {
   if (m === C.NEWS_MORNING && c.baba_yolda && !c.yolda_haber) {
     c.yolda_haber = 1;
     journal(_t("Sabah, babanın gece birkaç adamıyla saraydan ayrıldığını öğrendin. Nereye gittiğini kimse söylemiyor; saray her zamankinden sessiz."), "olay", ["yolda"]);
-    if (S.p.state === "uyanik") hooks.toast(_t("Baban gece saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."));
+    if (S.p.state === "uyanik") (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Baban gece saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news");
     else c.yolda_toast = 1;
   }
 }

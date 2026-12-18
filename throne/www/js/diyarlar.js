@@ -97,7 +97,7 @@ sceneExtras.push((sc, place) => {
       } };
   }
   if (place === "baba" && open("sibir")) {
-    const why = isBetween(540, 1020) ? "" : _t("Ulaklar gündüz gelir.");
+    const why = isBetween(540, 1020) ? "" : _t("Kırım ulağı 09:00 ile 17:00 arasında selamlıkta.");
     return { text: _t("🗺 Kırım'dan gelen ulağı dinle (30 dk)"), disabled: !!why, reason: why || _t("Kırım ulakları kuzeyin haberlerini getirir."),
       fn: async () => {
         const r = await RUN(sc, _t("Kırım ulağını dinliyorsun"), { siyasi: .4, sosyal: .1 });

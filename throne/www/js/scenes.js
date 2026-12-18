@@ -431,6 +431,10 @@ function gardenScene() {
     const texts = T[sea];
     const part = dayPart().id;
     let t = texts[part] || _t("Gece bahçesi sessiz. Yalnızca fıskiye ve uzaktan bir bekçinin adımları duyuluyor.");
+    const wx = hooks.weather ? hooks.weather() : { id: "acik" };   // günün havası koşu, cirit ve gece ekranlarıyla aynı
+    if (part !== "gece" && wx.id === "yagmur") t = _t("Yağmur çiseliyor. Bahçıvanlar ağaçların altına sığınmış; havuzun yüzü halka halka.");
+    else if (part !== "gece" && wx.id === "kar") t = _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvanlar yolları kürüyor.");
+    else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
     sc.setText(t);
     menu();

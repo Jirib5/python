@@ -17,8 +17,19 @@ function keyed(keys, m) {
 const SKY_TOP = [[0, "#070b22"], [300, "#121a44"], [360, "#2f4a86"], [480, "#5f97d0"], [720, "#4f8fd6"], [1020, "#5f8fc4"], [1110, "#3a4c86"], [1170, "#20285a"], [1260, "#0c1233"], [1440, "#070b22"]];
 const SKY_BOT = [[0, "#141a3d"], [300, "#3a3060"], [360, "#f0a067"], [450, "#f4d6b0"], [720, "#cfe4f2"], [1020, "#f2d9a6"], [1110, "#f0864a"], [1170, "#7a3f5a"], [1260, "#1e2250"], [1440, "#141a3d"]];
 
+// Güneşin doğuşu ve batışı mevsime göre kayar (mevsimart.js her gün ayarlar). Renk tabloları
+// 06:15 doğan, 18:45 batan bir güne göre yazıldı; saat bu güne göre esnetilir.
+export const SUN_T = { rise: 375, set: 1125 };
+const REF_R = 375, REF_S = 1125;
+export function sunWarp(m) {
+  const r = SUN_T.rise, s = SUN_T.set;
+  if (m < r) return m * REF_R / r;
+  if (m < s) return REF_R + (m - r) * (REF_S - REF_R) / (s - r);
+  return REF_S + (m - s) * (1440 - REF_S) / (1440 - s);
+}
 // 0 gece … 1 tam gündüz
 export function daylight(m) {
+  m = sunWarp(m);
   if (m < 300 || m >= 1260) return 0;
   if (m < 450) return (m - 300) / 150;
   if (m < 1050) return 1;
@@ -34,8 +45,8 @@ const STARS = Array.from({ length: 70 }, (_, i) => {
 
 export function drawSky(ctx, x, y, w, h, m) {
   const g = ctx.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, css(keyed(SKY_TOP, m)));
-  g.addColorStop(1, css(keyed(SKY_BOT, m)));
+  g.addColorStop(0, css(keyed(SKY_TOP, sunWarp(m))));
+  g.addColorStop(1, css(keyed(SKY_BOT, sunWarp(m))));
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   const dl = daylight(m);
   if (dl < 0.6) {
@@ -63,7 +74,7 @@ export function drawSky(ctx, x, y, w, h, m) {
     const r = Math.max(5, Math.min(w, h) * 0.04);
     ctx.fillStyle = "rgba(245,240,220,.95)";
     ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = css(keyed(SKY_TOP, m));
+    ctx.fillStyle = css(keyed(SKY_TOP, sunWarp(m)));
     ctx.beginPath(); ctx.arc(mx + r * 0.45, my - r * 0.2, r * 0.85, 0, Math.PI * 2); ctx.fill();
   }
 }
