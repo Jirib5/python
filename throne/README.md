@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.47.0 güncellemesi: şehre çıkış
+
+Sarayın kapısı artık şehre açılıyor. Dış avludan **muhafızlarla şehre inebilirsin** (günde bir kez, 08:00–17:00 arası; akşam ezanından önce dönmek gerek).
+
+- **Kütahya çarşısı:** attar, çinici, bezzaz ve bakırcı dükkânları. Dükkânları gezebilir, Attar Musa'yla sohbet edebilir, sarayda bulunmayan malları alabilirsin: Kütahya çinisi ibrik, öd ağacı, cevizli sucuk, kemankeş kirişi. Musa'yla dostluğun ilerleyince fiyatlar ucuzlar.
+- **Muhtesibin teftişi:** üç günde bir muhtesiple çarşıyı dolaşırsın. Eksik tartan fırıncı, narhı aşan kasap, kısa kumaş satan bezzaz: kararın itibarını ve niteliklerini etkiler.
+- **Çırak Ali:** çarşıda elma çalan yetim bir çocuk. Onu teslim edebilir ya da borcunu ödeyebilirsin. Sonra Attar Musa'nın yanına çırak verdirirsen şehirdeki kulağın olur ve sana çarşının haberlerini getirir.
+- **Ulu Cami:** namaz, ikindi vaazı (Vaiz Şeyh Hamdi Efendi), cuma namazı (itibar kazandırır), medrese talebeleriyle sohbet, yoksullara sadaka. Vaizi üç kez dinleyince seninle baş başa konuşur.
+- **Kervansaray:** kervancılardan uzak diyarların haberleri, seyyah dervişten Nasreddin Hoca fıkraları, develerin yükünü indirmek (kuvvet ve itibar).
+- Üç yeni sade sahne: çarşı, cami avlusu ve kervansaray; gündüz ve gece ayrı.
+
 ## 0.46.0 güncellemesi: istihbarat, ticaret yolları, korsanlar
 
 Padişahlıkta yeni bir pencere: **İstihbarat ve ticaret**.

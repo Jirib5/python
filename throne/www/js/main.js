@@ -30,6 +30,7 @@ import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
 import "./boards.js";
 import "./gece.js";
+import "./sehir.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
@@ -489,6 +490,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 window.THRONE = {
   ogretici: () => startTutorial(),
   state: () => S, rt: R, step, act: (n, a) => ACTIONS[n](a), openScene,
+  closeScene: () => { if (R.scene) closeScene(); },
   choose: i => { const ch = R.scene && R.scene.choices[i]; if (ch && !ch.disabled && !R.scene.busy) return ch.fn(); },
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? _t(" [kapalı]") : "")) : [],
   narr: () => R.scene ? R.scene.text : "",

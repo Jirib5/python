@@ -51,6 +51,11 @@ export const ITEMS = [
   { id: "kece_kulah", cat: "hediye", kind: "gift", name: _t("Kaba keçe külah"), price: 6, taste: { bostanci: 2, ferhad: 0, anne: -1, hoca: -1 }, info: _t("Çobanların, bahçıvanların giydiği kalın keçe külah. Bir şehzadenin vereceği hediye değil… belki de öyle değildir.") },
   { id: "frenk_sapka", cat: "hediye", kind: "gift", name: _t("Frenk şapkası (Venedik işi)"), price: 18, taste: { bostanci: 1, anne: -1, hoca: -1, ferhad: -1 }, info: _t("Kenarı geniş, tüylü bir Frenk şapkası. Gülmek için alınır; ama herkes gülmez.") },
   { id: "ipek_kordon", cat: "hediye", kind: "gift", name: _t("İpek kordon"), price: 20, dark: true, taste: { anne: -2, hoca: -2, ferhad: -2, bostanci: -2, baba: -2 }, info: _t("Hacı Ömer bunu tezgâhın altından, sesini alçaltarak çıkarıyor. Sarayda bu kordonun ne anlama geldiğini herkes bilir. Hediye edilmez; edilirse unutulmaz.") },
+  // Yalnız Kütahya çarşısında satılır (sehir.js): şehre inince alınır
+  { id: "cini_ibrik", cat: "hediye", kind: "gift", name: _t("Kütahya çinisi ibrik"), price: 45, special: "sehir", taste: { anne: 2, hoca: 1, bostanci: 1 }, info: _t("Çiniciler sokağından, firuze ve lacivert lalelerle bezeli bir ibrik. Saraya gelen tüccarlar bunu taşımaz; kırılır diye.") },
+  { id: "od_agaci", cat: "hediye", kind: "gift", name: _t("Bir parça öd ağacı"), price: 40, special: "sehir", taste: { hoca: 2, anne: 1, ferhad: -1 }, info: _t("Hind'den gelen, yakılınca odayı tatlı bir dumanla dolduran buhur ağacı. Attar Musa tartıyla değil, parmak ucuyla satar.") },
+  { id: "cevizli_sucuk", cat: "hediye", kind: "gift", name: _t("Pekmezli cevizli sucuk"), price: 8, special: "sehir", taste: { bostanci: 2, ferhad: 1, anne: 1, hoca: 1 }, info: _t("Bağ bozumundan sonra üzüm pekmezine batırılıp kurutulan ceviz dizisi. Köylü işi; herkes sever.") },
+  { id: "kiris", cat: "hediye", kind: "gift", name: _t("Kemankeş kirişi"), price: 30, special: "sehir", taste: { ferhad: 2, baba: 1, anne: -1 }, info: _t("Yaycılar çarşısından, ipekten bükülmüş sağlam bir yay kirişi. Ferhad Ağa'nın yayı her mevsim bir kiriş eskitir.") },
   // Hacı Ömer'in kervanının getirdiği nadir mallar: çarşıda satılmaz, yalnız kervan avludayken alınır (kervan.js)
   { id: "misk", cat: "hediye", kind: "gift", name: _t("Hoten miski"), price: 90, special: "kervan", taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Orta Asya'dan, ipek yoluyla gelen ağır kokulu misk. Bir damlası bir odayı doldurur.") },
   { id: "venedik_ayna", cat: "hediye", kind: "gift", name: _t("Venedik aynası"), price: 120, special: "kervan", taste: { anne: 2, bostanci: -1, hoca: -1 }, info: _t("Murano camından, gümüş sırlı bir el aynası. Bakır aynaya alışmış göz kendini ilk kez böyle net görür.") },
@@ -152,6 +157,7 @@ export const unique = it => it.kind !== "food" && it.kind !== "gift" && it.kind 
 export function buyBlock(it) {
   if (unique(it) && has(it.id)) return _t("Bu sende zaten var.");
   if (it.special === "kervan") return _t("Yalnız Hacı Ömer'in kervanı getirir: on günde bir, iki gün avluda kalır.");
+  if (it.special === "sehir") return _t("Yalnız Kütahya çarşısında satılır: muhafızlarla şehre in.");
   if (it.special) return _t("Çarşıda satılmaz.");
   if (it.daily && S.w.flags["al_" + it.id]) return _t("Hacı Ömer bugün bundan yalnız bir tane satar. Yarın gel.");
   const nb = needBlock(it); if (nb) return nb;
