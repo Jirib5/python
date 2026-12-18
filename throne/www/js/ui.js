@@ -2,7 +2,7 @@
 import { _t, isEN } from "./i18n.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart } from "./state.js";
-import { $, esc, lower, fmtTime, fmtDate, weekday, fmtDur, MIN } from "./util.js";
+import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
@@ -49,8 +49,9 @@ export const closeModal = () => { $("modal").hidden = true; };
 
 // Mini oyun sürerken (R.hold) bildirimler oyunu örtmesin: kutu gizlenir, yeni bildirimler oyun bitince gösterilir
 setInterval(() => document.body.classList.toggle("mg-on", !!R.hold), 250);
+const busyOverlay = () => !!document.querySelector(".bov, #shelf");
 export function toast(text, ms, cls) {
-  if (R.hold) return void setTimeout(() => toast(text, ms, cls), 600);
+  if (R.hold || busyOverlay()) return void setTimeout(() => toast(text, ms, cls), 600);   // mini oyun, satranç/mangala tahtası ya da kitaplık açıkken bekler
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
@@ -61,7 +62,7 @@ export function toast(text, ms, cls) {
 
 // Renkli olay bildirimi: başlık + metin; good (yeşil) · bad (kırmızı) · news (mavi) · gold
 export function notice(title, text, kind = "news") {
-  if (R.hold) return void setTimeout(() => notice(title, text, kind), 600);
+  if (R.hold || busyOverlay()) return void setTimeout(() => notice(title, text, kind), 600);
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast notice k-" + kind;
   const ic = { good: "✓", bad: "!", news: "✉", gold: "★" }[kind] || "✉";
@@ -156,7 +157,7 @@ const SCREENS = {
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
     // Ahırdan gelince: yalnızca sahip olduğun atlar ve takımlar, geri dönüş tuşuyla.
     const stableOnly = !!R.stableOnly, chestOnly = !stableOnly && !!R.chestOnly;
-    const cards = ITEMS.filter(i => chestOnly ? i.cat === "kiyafet" && (i.price > 0 || i.kind === "outfit" || i.special) : stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).map(it => {
+    const cards = ITEMS.filter(i => chestOnly ? i.cat === "kiyafet" && (i.price > 0 || i.kind === "outfit" || i.special) : stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).filter(i => !(i.special === "prem" || i.special === "sup") || (i.kind === "outfit" ? ownsOutfit(i) : count(i.id) > 0)).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
       const owned = it.kind === "outfit" ? ownsOutfit(it) : it.special ? n > 0 : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
@@ -196,7 +197,7 @@ const SCREENS = {
       }
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
-      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : _t`<div class="price">Senin</div>`}${status}</div></div>`
+      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
         + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
@@ -398,7 +399,8 @@ const SCREENS = {
 function renderTop() {
   $("clock").textContent = fmtTime(mod());
   $("part").textContent = dayPart().name;
-  $("date").textContent = fmtDate(dayIndex()) + ", " + weekday(dayIndex());
+  // dar ekranda gün adı kısalır: "Pazart…" diye kesilmesin
+  $("date").textContent = fmtDate(dayIndex()) + ", " + (innerWidth < 1000 ? weekdayShort(dayIndex()) : weekday(dayIndex()));
   { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
   let place = (R.scene && R.scene.city) || LOCATIONS[S.p.loc];
   if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];

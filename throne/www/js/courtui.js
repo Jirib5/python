@@ -46,8 +46,8 @@ function renderPanel() {
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
-    const meta = [cost ? cost + _t(" bin altın") : "", c.chance != null ? _t("şans ") + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
-    return `<button type="button" class="b${c.main || i === 0 ? " main" : ""}" data-ch="${i}"${lock || poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}</button>`
+    const meta = [cost ? cost + _t(" bin altın") : "", c.chance != null && !lock ? _t("şans ") + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="b${(c.main || i === 0) && !lock && !poor ? " main" : ""}" data-ch="${i}"${lock || poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}</button>`
       + (lock ? `<p class="rwc-lock">🔒 ${esc(lock)}</p>` : poor ? _t`<p class="rwc-lock">Hazine yetmiyor.</p>` : "");
   }).join("");
 }

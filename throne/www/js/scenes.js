@@ -319,7 +319,7 @@ function gardenScene() {
       isBetween(420, 1080) ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
       giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       ...gardenExtras(),
-      { text: _t("Bahçeden ayrıl"), fn: sc.leave, small: true },
+      { text: _t("Ayrıl"), fn: sc.leave, small: true },
     ].filter(Boolean));
   };
   // Karakter hikâyeleri gibi dışarıdan eklenen seçenekler (arcs.js)
