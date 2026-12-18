@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.69.0 güncellemesi: bağlı beylikler ve Kırım
+
+- Divân-ı Hümâyun'da yeni kart: Eflak, Boğdan ve Erdel'in beyleri ve Kırım hanı. Beylerin sadakati devletin şanı, kargaşa ve Habsburg savaşıyla değişir; her Ocak ayında sadakate göre haraç gelir, gönülsüz bey haracı keser, başkaldırmaya hazır bey isyan edebilir.
+- Hil'at (yılda bir, sadakat artar) ve azil. Bey ölünce ya da azledilince divana üç aday gelir: eski hanedandan sadık beyzade, peşkeşi bol ama sevilmeyen Fenerli, boyarların adayı.
+- Tarih kancası: Kasım 1594'te Eflak voyvodasının sadakati düşükse Mihal Voyvoda'nın kanlı kışı yaşanır (Sinan Paşa'yı gönder ya da haracı bağışla); sadıksa Eflak sakin kalır.
+- Kırım hanına yılda bir hediye; bir düşmanla savaştayken Han'dan akıncı istenebilir: Han o düşmana savaş açar ve atlılarını sürer. Kırım hanlarının tahta geçişleri (1577, 1584, 1588, 1608, 1610) tarihe eklendi.
+
 ## 0.68.1: çizim dalı birleşti
 - Çizim dalının 0.63.0'ı (tek parça kollar, eller, başörtüsü) padişahlık dalına katıldı.
 

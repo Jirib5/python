@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.68.1 (lucid-dirac dalı; çizim dalı 0.63 birleşti).
+Son güncelleme: 2026-12-18, sürüm 0.69.0 (lucid-dirac dalı; çizim dalı 0.63 birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.69.0 (lucid-dirac): tabi.js (C.tb={v:{eflak,bogdan,erdel:{nm,sad,since,hil,paid,noHar}},hanSad,akin,hed,mihai}); tabiMonth döngüde gunMonth'tan sonra; courtAct thil/tazl/hhed/akin; world.js SUCCESSION'a Kırım hanları.
 - 0.68.0 (lucid-dirac): gun.js (C.gun={m,n,next,seen}); gunMonth realmui döngüsünün sonunda; gunHtml palaceCards'ın başında; courtAct "gun".
 - 0.67.0 (lucid-dirac): tebdil-i kıyafet ahval.js içinde (TEB dizisi, tebdilScene, C.ah.tebdil bekleme, tebN sayaç); courtui.js drawStreetBg (bg "sehir").
 - 0.66.0 (lucid-dirac): kaymakam padisah.js seferMonth içinde (S.kay: paşa id'si ya da "valide"; kaymakamScene, fesatScene; S.fired azledilenler).
