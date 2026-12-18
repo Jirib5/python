@@ -2,6 +2,8 @@
 // aynı 1200×800'lük sanal sahnede çizilir; flat.js bunları kendi sahne listesine ekler.
 // Her mekânda içeride biri iş görür: tellak keseler, hekim havanda döver, aşçıbaşı kazanı karıştırır.
 
+import { bather, lyingBather, tas, kurnaCycle } from "./hamamart.js";
+
 export function addScenes(SC, H) {
   const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp } = H;
 
@@ -50,38 +52,65 @@ export function addScenes(SC, H) {
     }
     // ışık huzmeleri
     if (c.day > 0.3) for (let i = 0; i < 4; i++) { const x = 380 + i * 150; ctx.fillStyle = `rgba(255,250,230,${0.07 * c.day})`; ctx.beginPath(); ctx.moveTo(x, 120 + i * 10); ctx.lineTo(x + 24, 120 + i * 10); ctx.lineTo(x + 140, 640); ctx.lineTo(x + 70, 640); ctx.closePath(); ctx.fill(); }
+    // kurnada yıkananlar: musluğu kendileri açıp kapar (kimse yokken musluklar kapalı)
+    const busyH = open && c.awake && !c.o.quiet;
+    const KUR = [[40, 240], [290, 450], [750, 910], [960, 1160]];
+    // [kurna, x, ayak y, boy, yön, oturur mu, döngü süresi, kayma]
+    const BATH = busyH ? [[0, 236, 612, 200, -1, true, 15, 0], [3, 984, 650, 232, 1, false, 13, 6]] : [];
+    const cyc = BATH.map(([ki, x, y, s, d, sit, per, off]) => {
+      const cx = (KUR[ki][0] + KUR[ki][1]) / 2, U = sit ? s * 0.22 : 0;
+      const k = { tap: [cx + 4, 486], water: [cx + 14, 522], rest: [cx + 44, 536], head: [x + d * s * 0.01, y - s * 0.98 + U], idleF: [x + d * s * 0.14, y - s * 0.45 + U], idleB: [x - d * s * 0.13, y - s * 0.46 + U] };
+      return { ki, x, y, s, d, sit, cx, st: kurnaCycle(t, per, off, k) };
+    });
     // duvar: mermer kemerler ve kurnalar
     R(ctx, "#ddd4c2", 0, 360, 1200, 220); R(ctx, "#c8bea8", 0, 356, 1200, 8);
-    for (const [x0, x1] of [[40, 240], [290, 450], [750, 910], [960, 1160]]) {
+    KUR.forEach(([x0, x1], i) => {
       ctx.fillStyle = "#cfc5b0"; ctx.beginPath(); archPath(ctx, x0, x1, 380, 440, 580); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#a89c82"; ctx.lineWidth = 3; ctx.stroke();
-      const cx = (x0 + x1) / 2;
-      // kurna: mermer tekne, pirinç musluk, akan su
+      const cx = (x0 + x1) / 2, who = cyc.find(q => q.ki === i), on = who && who.st.open;
+      // kurna: mermer tekne, pirinç musluk (açıkken kulp yan döner), akan su
       ctx.fillStyle = "#f2eee6"; ctx.beginPath(); ctx.moveTo(cx - 54, 520); ctx.quadraticCurveTo(cx, 590, cx + 54, 520); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#b8ae98"; ctx.lineWidth = 2; ctx.stroke();
-      E(ctx, "#9cc4d0", cx, 524, 46, 7);
+      E(ctx, open ? "#9cc4d0" : "#b4ccd2", cx, 524, 46, 7);
       R(ctx, "#c9a24a", cx - 5, 470, 10, 20, "#8a6a2a"); E(ctx, "#c9a24a", cx, 468, 10, 6);
-      if (open) { ctx.strokeStyle = "rgba(170,210,225,.85)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, 490); ctx.quadraticCurveTo(cx + 2 + Math.sin(t * 8 + x0) * 1.5, 505, cx, 522); ctx.stroke();
-        for (let i = 0; i < 3; i++) { const k = (t * 1.5 + i / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, 524, 6 + k * 30, 2 + k * 4, 0, 0, TAU); ctx.stroke(); } }
-      E(ctx, "#c9a24a", cx + 44, 540, 14, 6);   // tas
-    }
+      ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath();
+      if (on) { ctx.moveTo(cx - 12, 476); ctx.lineTo(cx + 12, 476); } else { ctx.moveTo(cx, 464); ctx.lineTo(cx, 452); } ctx.stroke();
+      if (on) {
+        const blocked = who.st.wash ? 506 : who.st.fill ? 510 : 522;
+        ctx.strokeStyle = "rgba(170,210,225,.85)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, 490); ctx.quadraticCurveTo(cx + 2 + Math.sin(t * 8 + x0) * 1.5, (490 + blocked) / 2, cx, blocked); ctx.stroke();
+        for (let j = 0; j < 3; j++) { const k = (t * 1.5 + j / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, 524, 6 + k * 30, 2 + k * 4, 0, 0, TAU); ctx.stroke(); }
+      } else { const k = (t * 0.7 + i * 0.3) % 1; E(ctx, "rgba(170,210,225,.8)", cx, 492 + k * 28, 1.6, 2.4); }   // kapalı muslukta arada bir damla
+      if (!(who && who.st.tas)) tas(ctx, cx + 44, 536, 15);
+    });
     // zemin: mermer döşeme
     R(ctx, "#ece6da", 0, 580, 1200, 220);
     ctx.strokeStyle = "rgba(170,160,140,.4)"; ctx.lineWidth = 1.5;
     for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 600 + i * 38); ctx.lineTo(1200, 600 + i * 38); ctx.stroke(); }
     for (let i = -6; i < 14; i++) { ctx.beginPath(); ctx.moveTo(600 + i * 90, 580); ctx.lineTo(600 + i * 160, 800); ctx.stroke(); }
+    if (open) for (const [px, py, r] of [[150, 640, 50], [1080, 690, 60], [600, 720, 80]]) E(ctx, "rgba(170,205,215,.22)", px, py, r, r * 0.16);   // ıslak zemin
+    // oturan yıkananı zemin çizildikten sonra seki önüne koy
+    for (const q of cyc) if (q.sit) { poly(ctx, "#ddd4c2", [[q.x - 44, q.y - q.s * 0.24], [q.x + 44, q.y - q.s * 0.24], [q.x + 44, q.y], [q.x - 44, q.y]], "#a89c82"); R(ctx, "#ece6da", q.x - 44, q.y - q.s * 0.24 - 6, 88, 8); }
+    const drawBath = (q, opt) => {
+      const { st, x, y, s, d } = q, loc = P => [(P[0] - x) * d / s, (P[1] - y) / s];
+      bather(ctx, x, y, s, { t, dir: d, sit: q.sit, front: loc(st.front), back: loc(st.back), frontPose: st.tas ? "fist" : "open", backPose: "open", tasIn: st.tas, tasTilt: st.tilt, bend: q.sit ? 0.12 : 0.1, ...opt });
+      if (st.pour) {   // tastan başa dökülen su, omuzlardan süzülür
+        const hx = st.front[0], hy = st.front[1] - 6, hd = y - s * 0.98 + (q.sit ? s * 0.22 : 0);
+        ctx.strokeStyle = "rgba(170,210,225,.8)"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + d * 6, (hy + hd) / 2, x, hd); ctx.stroke();
+        for (let j = 0; j < 6; j++) { const k = (t * 2 + j / 6) % 1, side = j % 2 ? 1 : -1; E(ctx, `rgba(190,220,232,${0.8 * (1 - k)})`, x + side * s * (0.06 + k * 0.08), hd + 10 + k * s * 0.45, 2, 3.4); }
+      }
+    };
+    for (const q of cyc) drawBath(q, q.sit ? { pest: "#2f6a8a", beard: "#3a2a1a", seed: 3, towel: false } : { pest: "#b8353a", beard: "#6a5a4a", seed: 5, towel: true, skin: "#d4a07c" });
     // göbek taşı: sekizgen, üstü açık mermer, yanları gölgeli
     const top = [[420, 632], [480, 606], [720, 606], [780, 632], [720, 658], [480, 658]];
     poly(ctx, "#d6ccb8", [[420, 632], [420, 676], [480, 704], [720, 704], [780, 676], [780, 632], [720, 658], [480, 658]], "#a89c82");
     poly(ctx, "#f6f2ea", top, "#b8ae98");
     ctx.strokeStyle = "rgba(180,170,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(500, 632); ctx.lineTo(700, 632); ctx.stroke();
-    if (open && c.awake && !c.o.quiet) {
-      // göbek taşında terleyen biri; yanında eğilmiş tellak kese sürüyor
-      seated(ctx, 560, 640, 190, { robe: "#c84a3a", inner: "#efe3c8", trim: "#f0e0c0", hat: "sarik", cap: false, t, seed: 2, dir: 1, cushion: "#e8dcc4", beard: "#4a3020" });
-      person(ctx, 690, 700, 250, { act: "bend", t: t * 1.4, dir: -1, robe: "#3a6a8a", inner: "#e8dcc4", hat: "takke", hatColor: "#e8e0d0", sash: "#c84a3a", beard: "#3a2a1a", seed: 1 });
-      // kurnada su döken biri
-      const pour = (Math.sin(t * 0.8) + 1) / 2;
-      person(ctx, 1060, 760, 230, { act: "stand", t, dir: -1, robe: "#c8a060", inner: "#efe3c8", hat: "sarik", hatColor: "none", sash: "#7a3a2a", armTo: [0.18, -0.95 - pour * 0.05], beard: "#6a5a4a" });
-      E(ctx, "#c9a24a", 1060 - 0.18 * 230, 760 - (0.95 + pour * 0.05) * 230 - 8, 16, 7);
-      if (pour > 0.6) { ctx.strokeStyle = "rgba(170,210,225,.7)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1060 - 0.18 * 230 - 12, 760 - 0.98 * 230); ctx.quadraticCurveTo(1010, 560, 1000, 520); ctx.stroke(); }
+    if (busyH) {
+      // göbek taşında yüzüstü uzanan biri; peştemalli tellak keseyle sırtını keseler
+      lyingBather(ctx, 764, 640, 330, t, { flip: true, pest: "#2f6a8a", beard: "#4a3020" });
+      const sc = Math.sin(t * 3.2), kx = 640 + sc * 36, ky = 594 + Math.abs(sc) * 3;
+      const tx = 840, ty = 716, ts = 240, td = -1;
+      bather(ctx, tx, ty, ts, { t, dir: td, bend: 0.62, front: [(kx - tx) * td / ts, (ky - ty) / ts], back: [(kx + 40 - tx) * td / ts, (ky + 6 - ty) / ts], frontPose: "fist", backPose: "open", kese: true, pest: "#7a2a5a", pest2: "#f0d890", beard: "#2a1a10", seed: 1, towel: true, skin: "#c8946a" });
+      // keselenen sırtta köpük izi
+      for (let j = 0; j < 4; j++) E(ctx, "rgba(255,255,255,.55)", 606 + j * 22 + Math.sin(t + j) * 4, 590 + (j % 2) * 4, 8, 3);
     }
     // buhar
     if (open) for (let i = 0; i < 10; i++) { const k = (t * 0.06 + rnd(i)) % 1; E(ctx, `rgba(255,255,255,${0.16 * Math.sin(k * Math.PI)})`, 120 + rnd(i + 9) * 960 + Math.sin(t * 0.5 + i) * 30, 700 - k * 520, 90 + k * 80, 40 + k * 30); }
@@ -161,9 +190,9 @@ export function addScenes(SC, H) {
     for (let i = 0; i < 3; i++) { const x = 1000 + i * 56; ctx.fillStyle = "#e8dcc0"; ctx.beginPath(); ctx.moveTo(x - 26, 720); ctx.quadraticCurveTo(x - 30, 640, x - 12, 630); ctx.lineTo(x + 12, 630); ctx.quadraticCurveTo(x + 30, 640, x + 26, 720); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#b8a888"; ctx.lineWidth = 2; ctx.stroke(); R(ctx, "#a8452f", x - 14, 636, 28, 6); }
     if (busy && hot) {
       // aşçıbaşı ortadaki kazanı uzun kepçeyle karıştırır
-      const a = t * 1.6, hxp = 600 + Math.cos(a) * 34, hyp = 372 + Math.sin(a) * 6;
-      person(ctx, 520, 760, 330, { act: "stand", t, dir: 1, robe: "#efe8dc", inner: "#d8ccb4", trim: "#a8452f", sash: "#a8452f", hat: "kavuk", hatColor: "#efe8dc", beard: "#3a2a1a", armTo: [(hxp - 40 - 520) / 330, (hyp + 40 - 760) / 330] });
-      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hxp - 40, hyp + 40); ctx.lineTo(hxp + 10, hyp + 8); ctx.stroke(); E(ctx, "#b86a3a", hxp + 14, hyp + 6, 12, 6);
+      const a = t * 1.6, hxp = 600 + Math.cos(a) * 34, hyp = 372 + Math.sin(a) * 6, gx = 600 + Math.cos(a) * 14, gy = 500 + Math.sin(a) * 4;   // el omuz hizasında, uzun sapı kazana uzanır
+      person(ctx, 520, 760, 330, { act: "stand", t, dir: 1, robe: "#efe8dc", inner: "#d8ccb4", trim: "#a8452f", sash: "#a8452f", hat: "kavuk", hatColor: "#efe8dc", beard: "#3a2a1a", armTo: [(gx - 520) / 330, (gy - 760) / 330], elbowTo: [0.2, -0.6] });
+      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx - 8, gy + 14); ctx.lineTo(hxp + 10, hyp + 8); ctx.stroke(); E(ctx, "#b86a3a", hxp + 14, hyp + 6, 12, 6);
       // çırak tezgâhta hamur açar
       person(ctx, 190, 760, 250, { act: "bend", t: t * 1.6, dir: 1, robe: "#8a6a4a", inner: "#efe3c8", hat: "takke", hatColor: "#efe8dc", sash: "#5a3a20", seed: 2 });
       // tepsi taşıyan aşçı gidip gelir
@@ -195,18 +224,28 @@ export function addScenes(SC, H) {
     }
     R(ctx, "#6a4026", 0, 560, 1200, 240); ctx.strokeStyle = "rgba(30,14,6,.3)"; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 600 + i * 46); ctx.lineTo(1200, 600 + i * 46); ctx.stroke(); }
     rug(ctx, 380, 600, 440, 200, "#7a1f2b");
+    // kâtip: sol duvar dibinde kendi sedirinde, önünde rahlesi; divit, kâğıt tomarları yanında
+    if (c.awake && !c.o.quiet) {
+      // alçak sedir: duvara dayalı, minderli; arkada yastıklar. Kâtip minderinde, rahlesi ve dividi sedirin üstünde
+      E(ctx, "rgba(0,0,0,.25)", 160, 650, 140, 12);
+      R(ctx, "#4a2c18", 30, 612, 262, 36, "#2a160a"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(40, 620, 242, 20);
+      R(ctx, "#7a1f2b", 34, 596, 254, 20, "#4a1018");
+      for (let i = 0; i < 4; i++) { const bx = 38 + i * 62; R(ctx, "#a8402c", bx, 544, 58, 54, "#5a1a10"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(bx + 7, 551, 44, 40); E(ctx, "#c9a24a", bx + 29, 571, 5, 5); }
+      seated(ctx, 118, 612, 215, { robe: "#4a5a3a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#5a4a3a", cushion: "#2f5a4a" });
+      // sedirin üstünde alçak rahle, açık defter
+      const rx = 212, ry = 604;
+      ctx.strokeStyle = "#6b3f22"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(rx - 26, ry); ctx.lineTo(rx + 24, ry - 40); ctx.moveTo(rx + 26, ry); ctx.lineTo(rx - 24, ry - 40); ctx.stroke();
+      poly(ctx, "#f3e6c4", [[rx - 38, ry - 38], [rx, ry - 30], [rx + 38, ry - 38], [rx + 34, ry - 52], [rx, ry - 44], [rx - 34, ry - 52]], "#8a6a3a");
+      ctx.strokeStyle = "rgba(40,30,20,.45)"; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(rx - 28, ry - 45 + i * 4); ctx.lineTo(rx - 6, ry - 40 + i * 4); ctx.stroke(); }
+      // divit ve dürülü kâğıtlar
+      ctx.save(); ctx.translate(244, 596); ctx.rotate(-0.08); R(ctx, "#2a1a10", 0, -6, 36, 8, "#c9a24a"); E(ctx, "#1a1208", 6, -8, 5, 4); ctx.restore();
+      for (let i = 0; i < 2; i++) { const kx = 244 + i * 12, ky = 604 - i * 3; R(ctx, "#efe6cf", kx, ky - 5, 34, 10, "#b8a47a"); E(ctx, "#e4d8b8", kx + 34, ky, 5, 5); }
+    }
     // muhafızlar: börklü, sorguçlu, ellerinde teber; çavuş ara sıra eğilir
     const bow = Math.max(0, Math.sin(t * 0.5)) > 0.9;
     for (const [x, d] of [[380, 1], [820, -1]]) {
-      person(ctx, x, 720, 320, { act: d < 0 && bow ? "bend" : "stand", t: d < 0 && bow ? 0.3 : t, dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.17, -0.5] });
-      ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + d * 0.17 * 320, 720 - 0.05 * 320); ctx.lineTo(x + d * 0.17 * 320, 720 - 1.25 * 320); ctx.stroke();
-      ctx.fillStyle = "#cfd6dc"; ctx.beginPath(); const bx = x + d * 0.17 * 320, by = 720 - 1.25 * 320; ctx.moveTo(bx, by - 30); ctx.quadraticCurveTo(bx + d * 36, by - 4, bx + d * 30, by + 34); ctx.lineTo(bx, by + 22); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#8a9098"; ctx.lineWidth = 2; ctx.stroke();
-    }
-    // kâtip: solda rahlesinde yazar
-    if (c.awake && !c.o.quiet) {
-      R(ctx, "#6a4026", 120, 690, 120, 14, "#3a2414"); poly(ctx, "#6a4026", [[130, 704], [150, 750], [210, 750], [230, 704]], "#3a2414");
-      R(ctx, "#f4efe4", 140, 680, 80, 10);
-      seated(ctx, 110, 760, 200, { robe: "#4a5a3a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#5a4a3a", cushion: "#2f5a4a" });
+      person(ctx, x, 720, 320, { act: d < 0 && bow ? "bend" : "stand", t: d < 0 && bow ? 0.3 : t, dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.19, -0.53], elbowTo: [0.145, -0.63], teber: true, scan: true, shoe: "#5a2a18" });
     }
   };
 }

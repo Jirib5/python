@@ -56,6 +56,14 @@ const EV = {
   kus: () => { const b = R_(2200, 3600); for (let i = 0, n = 2 + (Math.random() * 3 | 0); i < n; i++) tone(b, 0.08, "sine", 0.03, i * 0.12, 1.35); },
   kumru: () => { const b = R_(380, 430); tone(b, 0.32, "sine", 0.045, 0, 0.85); tone(b * 1.05, 0.5, "sine", 0.05, 0.42, 0.8); tone(b, 0.3, "sine", 0.035, 1.0, 0.85); },
   circir: () => { const b = R_(4200, 4900); for (let i = 0; i < 6; i++) tone(b, 0.025, "triangle", 0.012, i * 0.045); },
+  // bahçe kuşları: serçe cıvıltısı, ispinoz ıslığı, bülbül trili, kumru; her seferinde biri
+  kusB: () => {
+    const k = Math.random();
+    if (k < 0.3) { const b = R_(3800, 4800); for (let i = 0, n = 3 + (Math.random() * 4 | 0); i < n; i++) tone(b * (1 + (Math.random() - 0.5) * 0.12), 0.05, "sine", 0.022, i * 0.075, 0.8); }   // serçe
+    else if (k < 0.55) { const b = R_(2600, 3200); tone(b, 0.16, "sine", 0.028, 0, 1.25); tone(b * 1.3, 0.12, "sine", 0.024, 0.2, 0.85); tone(b * 0.95, 0.22, "sine", 0.02, 0.36, 1.4); }   // ispinoz
+    else if (k < 0.8) { const b = R_(2000, 2600); for (let i = 0; i < 9; i++) tone(b + (i % 2) * 600, 0.045, "sine", 0.018, i * 0.05); tone(b * 1.6, 0.35, "sine", 0.02, 0.5, 0.7); }   // bülbül
+    else { tone(R_(520, 600), 0.3, "sine", 0.03, 0, 0.92); tone(R_(480, 540), 0.5, "sine", 0.03, 0.38, 0.95); }   // kumru
+  },
   baykus: () => { tone(330, 0.35, "sine", 0.05, 0, 0.92); tone(310, 0.7, "sine", 0.05, 0.55, 0.9); },
   at: () => Math.random() < 0.6
     ? (burst(0.35, "lowpass", 600, 0.05, 0, "brown"), burst(0.2, "lowpass", 500, 0.04, 0.3, "brown"))   // burun solutması
@@ -88,7 +96,7 @@ function plan(place, m, mo, wx) {
     if (night && !warm) p.ev.push(["baykus", 14000, 30000]);
   } else if (wx === "yagmur") p.beds.push(["white", "lowpass", 700, 0.5, 0.045]);   // içeriden yağmur boğuk duyulur
   switch (place) {
-    case "bahce": p.beds.push(["brown", "bandpass", 900, 0.7, 0.1]); break;   // havuz
+    case "bahce": p.beds.push(["brown", "bandpass", 900, 0.7, 0.07]); if (day && wx !== "yagmur") p.ev.push(["kusB", 1400, 4200]); break;   // fıskiye ve kuşlar
     case "hamam": p.beds.push(["brown", "bandpass", 900, 0.7, 0.16]); p.ev.push(["damla", 1200, 3500]); break;
     case "ahir": p.ev.push(["at", 3000, 8000], ["saman", 5000, 12000]); break;
     case "mutfak": if (m >= 300 && m < 1260) { p.beds.push(["brown", "lowpass", 250, 0.6, 0.06]); p.ev.push(["citir", 120, 700], ["fokur", 2500, 6000], ["bicak", 6000, 14000]); } break;
