@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.73.0 (lucid-dirac dalı; çizim dalı 0.64 birleşti).
+Son güncelleme: 2026-12-18, sürüm 0.74.0 (lucid-dirac dalı; çizim dalı 0.64 birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.74.0 (lucid-dirac): realm.js guardTurn (aiTurn sonunda, g.court && player osm): seferde olmayan oyuncu ordularının savunması.
 - 0.73.0 (lucid-dirac): padisah.js ARCH/archOf (mimarbaşı ve süre çarpanı), PROJ'a yenicami ve selatin; sarayview surların dışında iki cami.
 - 0.72.0 (lucid-dirac): celali.js (C.cel={g,r:{nm,p,since,bought,took},used,killed,last}); celaliMonth döngüde seyirMonth'tan sonra; courtAct celsef/celsan.
 - 0.71.0 (lucid-dirac): seyir.js (C.sy: 3 ayda bir {i,y,m,gold,niz,adl,unr}, en çok 140); seyirHtml SVG grafikleri, gunHtml'den sonra.

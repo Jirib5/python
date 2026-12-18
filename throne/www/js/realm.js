@@ -688,6 +688,47 @@ function aiTurn(g) {
     }
   }
   // isyancılar yerinde kalır
+  if (g.court && g.player === "osm") guardTurn(g);
+}
+// Padişahlıkta harita yok: oyuncunun seferde olmayan orduları kendi topraklarını kendileri savunur.
+//  Kuşatılan ya da düşman ordusu girmiş kendi şehrine en yakın, yeterince güçlü ordu yürür; başkente yakın
+//  düşman varsa bir ordu başkente çekilir; yabancı topraktaki boşta ordu (savaş yoksa) evine döner.
+function guardTurn(g) {
+  const c = g.player, k = g.c[c], P = g.court.pad, inSefer = new Set(P && P.sefer ? P.sefer.ids || [] : []);
+  const mine = g.armies.filter(a => a.o === c && !a.ship && !inSefer.has(a.id));
+  if (!k.wars.length) { for (const a of mine) if (!a.path.length && g.owner[a.p] !== c && !allied(g, c, g.owner[a.p])) sendHome(g, a); return; }
+  const foeAt = p => g.armies.filter(b => b.p === p && atWar(g, c, b.o)).reduce((t, b) => t + b.n, 0);
+  // tehdit altındaki kendi şehirleri: kuşatma ya da içinde düşman ordusu; ayrıca düşmanın aldığı eski şehirlerimiz
+  const threats = [];
+  for (const p of PIDS) {
+    const o = g.owner[p], f = foeAt(p);
+    if (o === c && (f > 0 || (g.siege[p] && atWar(g, c, g.siege[p].by)))) threats.push({ p, f, w: PROV[p].inc + (PROV[p].cap ? 40 : 0) + (p === "istanbul" ? 100 : 0) });
+    else if (atWar(g, c, o) && g.rebFrom && g.rebFrom[p] === c) threats.push({ p, f, w: PROV[p].inc * 0.6 });
+  }
+  threats.sort((a, b) => b.w - a.w);
+  const busy = new Set();
+  for (const T of threats) {
+    let best = null, bd = Infinity;
+    for (const a of mine) {
+      if (busy.has(a.id) || a.n < Math.max(3000, T.f * 0.9)) continue;
+      if (a.path.length && a.path[a.path.length - 1] === T.p) { best = a; bd = 0; break; }
+      if (g.siege[a.p] && g.siege[a.p].by === c) continue;
+      const d = dist(pxy(a.p), pxy(T.p)); if (d < 760 && d < bd) { bd = d; best = a; }
+    }
+    if (!best) continue;
+    busy.add(best.id);
+    if (best.p === T.p || (best.path.length && best.path[best.path.length - 1] === T.p)) continue;
+    const path = landPath(g, best.p, T.p, c); if (path) best.path = path.slice(1);
+  }
+  // başkent: yakında düşman varsa ve içinde ordu yoksa en yakın boştaki ordu gelsin
+  const cap = COUNTRIES[c].cap;
+  if (g.owner[cap] === c && !mine.some(a => a.p === cap || (a.path.length && a.path[a.path.length - 1] === cap))) {
+    const near = g.armies.some(b => atWar(g, c, b.o) && dist(pxy(b.p), pxy(cap)) < 420);
+    if (near) {
+      const a = mine.filter(x => !busy.has(x.id) && !x.path.length && x.n >= 5000).sort((x, y) => dist(pxy(x.p), pxy(cap)) - dist(pxy(y.p), pxy(cap)))[0];
+      if (a) { const path = landPath(g, a.p, cap, c); if (path) { a.path = path.slice(1); busy.add(a.id); } }
+    }
+  }
 }
 function frontCity(g, c) {
   let best = null, bd = Infinity;

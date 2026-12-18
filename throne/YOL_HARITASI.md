@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.74.0: Oyuncu ordularının kendiliğinden savunması (İstanbul'un boş düşmesi düzeltildi) (diğer oturum)
 - 0.73.0: Sinan'ın çırakları (Davud, Dalgıç Ahmed, Sedefkâr Mehmed), Yeni Cami ve Atmeydanı Selâtin Camii (diğer oturum)
 - 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
 - 0.72.0: Celali zinciri: biriken güç, tarihî reisler, paşa seferi, sancak verme, Kuyucu yolu, şehir alma (diğer oturum)
