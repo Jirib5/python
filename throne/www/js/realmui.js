@@ -10,7 +10,7 @@ import {
 } from "./realm.js";
 import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
-import { ahvalMonth, ahvalHtml, ahvalAct } from "./ahval.js";
+import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
@@ -775,6 +775,7 @@ function courtAct(kind, id) {
   if (kind === "talim") { const e = drill(G); toast(e || _t("Atmeydanı'nda talim yapıldı. Ocağın disiplini arttı.")); sound(e ? "hit" : "chime"); }
   if (kind === "sadr" || kind === "kaptan") { setOffice(G, kind, id); toast(PASHAS[id].short + (kind === "sadr" ? _t(" sadrazam oldu.") : _t(" kaptan-ı derya oldu."))); sound("chime"); }
   if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + _t(" keseyi aldı. Sadakati arttı; rüşvet de.")); sound("coin"); } }
+  if (kind === "tebdil") { const r = tebdilScene(G); if (r.err) { toast(r.err); sound("hit"); } else { closeModal(); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return; } }
   if (kind === "kapat") { const r = ahvalAct(G, kind); toast(r.err || r.text); sound(r.err ? "hit" : "page"); }
   if (kind === "mkazl") { const t = makamAct(G, kind, id); if (t) { toast(t); sound("page"); } }
   if (kind === "azl") { dismiss(G, id); toast(PASHAS[id].short + _t(" azledildi.")); sound("page"); }
