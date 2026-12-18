@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.71.0 güncellemesi: saltanatın seyri
+
+- Divân-ı Hümâyun'da yeni kart: üç ayda bir kaydedilen hazine, nizam, adalet ve huzursuzluk dört küçük çizgi grafikte; her birinin yanında bugünkü değer ve saltanat başından beri değişim. Noktaların üzerine gelince ay ve değer görünür.
+
 ## 0.70.0 güncellemesi: padişahlıkta kayıt yuvaları
 
 - Cihan menüsünde "Kayıt yuvaları": oyunun o anı üç ayrı yuvaya kaydedilir (padişah, ay, yıl ve kayıt tarihiyle), istenince yuvadan geri yüklenir. Aylık kendiliğinden kayıt sürer.
