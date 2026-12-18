@@ -318,13 +318,12 @@ SCENES.hamam = () => {
     choices: () => {
       const done = flag("hamam");
       return [
-        { text: _t("Tellakla yıkan ve dinlen (45 dk, 5 akçe)"), fn: bathe, disabled: done || akce() < 5, reason: done ? _t("Bugün zaten hamama girdin.") : akce() < 5 ? _t("Tellağın bahşişi için 5 akçe gerekiyor.") : "" },
+        { text: _t("Tellakla yıkan ve dinlen (45 dk)"), fn: bathe, disabled: done, reason: done ? _t("Bugün zaten hamama girdin.") : "" },
         { text: _t("Göbek taşında terle (15 dk)"), fn: sweat, disabled: flag("terle"), reason: flag("terle") ? _t("Bugün yeterince terledin. Fazlası başını döndürür.") : "" },
       ];
     },
   });
   async function bathe() {
-    if (!pay(5)) return sc.menu();
     const r = await sc.run({ title: _t("Yıkanıyorsun"), minutes: 45, kind: "sakin", mental: -10, physical: -30, traits: { sabir: .2 } });
     setFlag("hamam"); S.p.health = Math.min(100, S.p.health + 2);
     journal(_t("Hamamda yıkandın; yorgunluğun büyük ölçüde geçti."), "beden");
@@ -543,8 +542,8 @@ SCENES.talim = () => {
     if (here("ferhad", "talim") && score >= 35 && !flag("ok_odul")) {
       setFlag("ok_odul");
       const prize = score >= 45 ? 30 : score >= 40 ? 20 : 10;
-      earn(prize, _t("Ferhad Ağa'nın talim ödülü:"));
-      t += _t(" Kesesinden ") + prize + _t(" akçe çıkarıp avucuna koyuyor: \"Bugünün ödülü.\"");
+      earn(prize, _t("Babanın ihsanı:"));
+      t += _t(" \"Bunu babanıza arz edeceğim.\" Akşamüstü babandan bir kese geliyor: ") + prize + _t(" akçe, okçuluğuna ihsan.");
     }
     journal(_t("Talim meydanında ok attın: ") + score + " puan.", "olay", ["talim"]);
     t += streakNote(st, "ferhad");
@@ -606,7 +605,7 @@ SCENES.talim = () => {
     t += _t("\n\nKritik: ") + res.crits + _t(" · Savuşturma: ") + res.parries + _t(" · Aldığın darbe: ") + res.hits;
     if (f) {
       changeRel("ferhad", "saygi", res.won ? 2 : 0); changeRel("ferhad", "sevgi", 1);
-      if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, _t("Ferhad Ağa'nın kılıç ödülü:")); t += _t("\n\nFerhad Ağa: \"Aferin! Al şu 15 akçeyi.\""); }
+      if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, _t("Babanın ihsanı:")); t += _t("\n\nFerhad Ağa: \"Aferin! Bunu babanıza anlatacağım.\" Akşam babandan 15 akçelik bir ihsan kesesi geliyor."); }
       else if (!res.won) t += _t("\n\nFerhad Ağa: \"Gözünü kılıcına değil, çizgiye dik.\"");
     }
     if (sw && !wasDull && swordDull()) t += "\n\n" + sw.name + _t(" köreldi. Çarşıdaki demirciye bileylet (10 akçe); yoksa etkisi yarıya iner.");
@@ -638,7 +637,7 @@ SCENES.ahir = () => {
       const fed = S.w.horse.fed === dayIndex(), t = tired(), hz = curHorse();
       const list = [
         { text: hz.name + _t("'ı tımar et ve yemle (20 dk)"), fn: groom, disabled: fed, reason: fed ? hz.name + _t("'ı bugün zaten tımar ettin.") : _t("Kaşağı, fırça, tarak: kendi elinle bakarsan bağınız güçlenir.") },
-        fed ? null : { text: _t("Seyis Hasan'a tımar ettir (2 akçe, 10 dk)"), fn: hireGroom, small: true, disabled: akce() < 2, reason: akce() < 2 ? _t("2 akçen yok.") : _t("Çabuk biter ama bağ pek güçlenmez.") },
+        fed ? null : { text: _t("Seyis Hasan'a tımar ettir (10 dk)"), fn: hireGroom, small: true, reason: _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
         { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Cirit günleri: Pazartesi ve Çarşamba sabahı") },
@@ -688,7 +687,6 @@ SCENES.ahir = () => {
   // Seyise bırakmak: mini oyunsuz, az bağ
   async function hireGroom() {
     const hz = curHorse();
-    if (!pay(2)) return sc.menu();
     const r = await sc.run({ title: _t("Seyis Hasan ") + hz.name + _t("'ı tımar ediyor"), minutes: 10, kind: "sakin", mental: -1, physical: 0, traits: { gozlem: .05 } });
     S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + 1);
     sc.after(_t("Hasan atını tımar edip yemliyor. ") + hz.name + _t(" temiz ama gözü sende değil; bağınız ancak kendi elinle bakarsan güçlenir. Bağın: ") + bondWord(S.w.horse.bond) + " (+1).", r);
@@ -717,7 +715,7 @@ SCENES.ahir = () => {
     const wd = posWeek(), wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
     const acts = RACES.filter(r => r.days.includes(wd) || !raceBlock(r)).map(r => {
       const b = raceBlock(r);
-      return { text: _t("Katıl: ") + r.name + " (" + r.entry + _t(" akçe)"), main: !b, disabled: !!b, reason: b, fn: () => runRace(r) };
+      return { text: _t("Katıl: ") + r.name + (r.entry ? " (" + r.entry + _t(" akçe)") : ""), main: !b, disabled: !!b, reason: b, fn: () => runRace(r) };
     });
     acts.push({ text: _t("Kapat"), small: true });
     const today = RACES.filter(r => r.days.includes(wd));
@@ -731,7 +729,7 @@ SCENES.ahir = () => {
       + gi.chip(_t("Hava"), wx.name + (wx.slip > 1 ? _t(" · zemin kaygan") : ""), wx.slip > 1 ? "bad" : "")
       + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
     const cards = RACES.map(r => gi.card({ name: r.name, days: raceDayNames(r), today: r.days.includes(wd),
-      meta: [_t("Giriş ") + r.entry + _t(" akçe"), _t("Ödül ") + r.prize.join(" / "), r.jumps + _t(" engel")],
+      meta: [r.entry ? _t("Giriş ") + r.entry + _t(" akçe") : _t("Giriş ücretsiz"), _t("Ödül ") + r.prize.join(" / "), r.jumps + _t(" engel")],
       info: r.info, won: st.won[r.id] ? st.won[r.id] + _t(" kez kazandın") : "", lock: raceBlock(r) })).join("");
     const body = band + chips + (wx.slip > 1 ? `<p class="gi-note">${esc(_t("Kaygan zeminde atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar."))}</p>` : "")
       + `<div class="gi-cards">${cards}</div>`
@@ -742,7 +740,7 @@ SCENES.ahir = () => {
   const posWeek = () => ((C.START_WEEKDAY + dayIndex()) % 7 + 7) % 7;
   async function runRace(r) {
     if (raceBlock(r)) return;
-    pay(r.entry);
+    if (r.entry) pay(r.entry);
     const nal = take("nal"), hz = curHorse(), hd = horseDraw(), fx = tackFx(), wx = weatherOf();
     fx.speed = (fx.speed || 1) * (S.w.horse.fed === dayIndex() ? 1.02 : 0.97);
     mini = true; sc.busy = true;
@@ -1115,7 +1113,7 @@ SCENES.sifahane = () => {
       const low = S.p.health >= 95;
       return [
         { text: _t("Hekime muayene ol (15 dk)"), main: !flag("muayene"), fn: examine, disabled: flag("muayene"), reason: flag("muayene") ? _t("Hekim bugün seni muayene etti. \"Nabzını yarın yine yoklarım.\"") : "" },
-        { text: _t("Şifa şurubu iç (20 akçe)"), fn: syrup, disabled: flag("surup") || low || akce() < 20, reason: flag("surup") ? _t("Günde bir kâseden fazlası zehir olur, diyor hekim.") : low ? _t("Hekim gülüyor: \"Sağlığın yerinde; ilaç hastaya verilir.\"") : akce() < 20 ? _t("Şurubun bedeli 20 akçe.") : "" },
+        { text: _t("Şifa şurubu iç"), fn: syrup, disabled: flag("surup") || low, reason: flag("surup") ? _t("Günde bir kâseden fazlası zehir olur, diyor hekim.") : low ? _t("Hekim gülüyor: \"Sağlığın yerinde; ilaç hastaya verilir.\"") : "" },
         { text: _t("Otların sırrını öğren (30 dk)"), fn: herbs, disabled: flag("otlar"), reason: flag("otlar") ? _t("Hekim bugünlük bu kadar anlattı. Yarın başka bir ot gösterecek.") : "" },
         { text: _t("Hastalara geçmiş olsun de (15 dk)"), fn: visit, disabled: flag("hastaziyaret"), reason: flag("hastaziyaret") ? _t("Bugün hastaları ziyaret ettin.") : "" },
       ];
@@ -1135,10 +1133,8 @@ SCENES.sifahane = () => {
     sc.after(_t("Hekim bileğini tutup nabzını sayıyor, dilini, gözlerinin akını yokluyor.\n\n") + out.join(" ") + _t("\n\nDurum: Sağlık ") + Math.round(p.health) + _t(" · Beden yorgunluğu ") + Math.round(p.physical) + _t(" · Zihin yorgunluğu ") + Math.round(p.mental), r);
   }
   function syrup() {
-    if (!pay(20)) return sc.menu();
     setFlag("surup");
     S.p.health = Math.min(100, S.p.health + 8);
-    hooks.sound("coin");
     sc.after(_t("Hekim kehribar renkli koyu bir şurup uzatıyor: bal, zencefil, tarçın ve içinde ne olduğunu söylemediği bir kök. Acı, sonra tatlı. Göğsünde bir sıcaklık yayılıyor.\n\nDurum: Sağlık +8"));
   }
   async function herbs() {

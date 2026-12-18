@@ -310,13 +310,15 @@ export function successionOdds(traits, rels) {
   const kulak = o.casus ? 1 : 0;     // Manisa'daki kulak: Murad'ın sarayından haber
   const yol = o.yol || "";           // hocanın son sorusuna verdiğin cevap
   const yoruk = o.yoruk ? 1 : 0;     // Karaca Bey'in dostluğu
+  const kardes = o.kardes ? 1 : 0;   // ilk gün "Ağabeyimin yanında" dedin: Murad bunu duymuştu
   const adalet = o.adalet ? 1 : 0;   // "adil şehzade" şöhreti
   const hekim = (ol.hasta || 0) >= 3 ? 1 : 0;   // şifahaneyi ziyaret eden şehzadeyi hekim sever
   const asci = ((ol.mutfak || 0) >= 3 ? 0.08 : 0) + (ol.cesnigir ? 0.04 : 0);   // has mutfakta tanıdık, çeşnigirin bilinmeyen açığı
   const res = {
     suikast: { chance: clamp(0.14 + t("gozlem") / 220 + t("siyasi") / 260 + kulak * 0.1 + itb / 700, 0.08, 0.7), minus: _t("Kardeş kanı: paşaların güveni düşer") },
     zehir: { chance: clamp(0.16 + t("siyasi") / 200 + t("gozlem") / 300 + kulak * 0.06 + asci + (yol === "kanun" ? 0.04 : 0), 0.08, 0.7), minus: _t("Zehir sırrı: sarayda huzursuzluk") },
-    yalvar: { chance: clamp(0.25 + t("sosyal") / 200 + t("ikna") / 150 + r("murad") / 300 + r("anne") / 400 + (yol === "merhamet" ? 0.06 : 0), 0.15, 0.85), minus: _t("Diz çöken şehzade: şanın düşer") },
+    yalvar: { chance: clamp(0.25 + t("sosyal") / 200 + t("ikna") / 150 + r("murad") / 300 + r("anne") / 400 + (yol === "merhamet" ? 0.06 : 0) + kardes * 0.08, 0.15, 0.85), minus: _t("Diz çöken şehzade: şanın düşer") },
+    sadakat: { chance: clamp(0.2 + r("murad") / 250 + t("sabir") / 250 + r("anne") / 500 + kardes * 0.12 + (yol === "merhamet" ? 0.04 : 0), 0.1, 0.8), minus: _t("Taht gelirse kan dökülmeden gelir; gelmezse köşkte bir ömür") },
     ulema: { chance: clamp(0.15 + t("ikna") / 140 + t("siyasi") / 260 + adalet * 0.08 + itb / 500, 0.08, 0.75), minus: _t("Ulemaya borçlusun: hazineden vakıf") },
     yeniceri: { chance: clamp(0.15 + t("sosyal") / 220 + t("ikna") / 200 + itb / 350 + adalet * 0.04, 0.08, 0.75), minus: _t("Ocağa borçlusun: bahşiş, gevşek disiplin") },
     savas: { need: ["cesaret", 18], chance: clamp(0.2 + (t("kuvvet") + t("cesaret")) / 220 + yemin * 0.15, 0.1, 0.85), minus: _t("Kan döktün; artık dönüş yok") },
@@ -341,7 +343,7 @@ export function successionOdds(traits, rels) {
 
 export function successionScene(traits, rels) {
   const O = successionOdds(traits, rels), o = rels || {}, ol = o.olay || {};
-  const yemin = o.yemin ? 1 : 0, kulak = o.casus ? 1 : 0, yoruk = o.yoruk ? 1 : 0, hekim = (ol.hasta || 0) >= 3;
+  const yemin = o.yemin ? 1 : 0, kulak = o.casus ? 1 : 0, yoruk = o.yoruk ? 1 : 0, hekim = (ol.hasta || 0) >= 3, kardes = o.kardes ? 1 : 0;
   // Yol boyunca biriken bedeller ve kazanılan avantajlar
   const P = { pen: [], b: {}, yorukDone: 0, ist: 0 };   // ist: Topkapı'daki köşkte
   const ch = k => clamp(O[k].chance + (P.b[k] || 0), 0.05, 0.92);
@@ -357,13 +359,14 @@ export function successionScene(traits, rels) {
     isyan: g => { fx.unrest(g, 0.05); fx.mor(g, -0.1); return _t("Kardeş savaşı: ordu yorgun, ülke huzursuz. (Moral düşer)"); },
     sokollu: g => { fx.pres(g, -3); fx.sad(g, "sokollu", 15); g.court.flags.sokolluGolge = 1; return _t("Paşanın padişahı: herkes tahtı sana Sokollu'nun verdiğini biliyor. (Şan −3, Sokollu çok güçlü)"); },
     valide: g => { g.court.flags.valideSoz = 1; return _t("Annene söz verdin: Murad'ın kanı dökülmeyecek."); },
+    sadakat: g => { fx.pres(g, 4); fx.allSad(g, 4); g.court.flags.sadikKardes = 1; return _t("Kan dökmeden gelen padişah: paşalar ve ulema sana güveniyor. (Şan +4, paşaların gönlü +4)"); },
     safevi: g => { fx.pres(g, -10); fx.unrest(g, 0.06); fx.rel(g, "saf", 25); return _t("Şah'ın ordusuyla döndün: Anadolu sana \"Kızılbaş şehzade\" diyor. (Şan −10, huzursuzluk)"); },
     olu: g => { g.court.flags.valideKirgin = 1; return _t("Annen senin için kırk gün yas tuttu. Yalanını affetmedi."); },
   };
   const win = (g, text, alive, ...extra) => {
     const keys = [...P.pen, ...extra];
     const lines = keys.map(k => PEN[k](g));
-    if (keys.includes("valide") && alive === false) { g.court.flags.valideKirgin = 1; lines.push(_t("Annene verdiğin sözü tutmadın. Annen artık yüzüne bakmıyor.")); }
+    if (keys.includes("valide") && alive === false && !keys.includes("sadakat")) { g.court.flags.valideKirgin = 1; lines.push(_t("Annene verdiğin sözü tutmadın. Annen artık yüzüne bakmıyor.")); }
     return { crowned: true, muradAlive: alive, way: extra[extra.length - 1] || null, text: text + (lines.length ? "\n\n⚖ " + _t("Bedeli:") + "\n• " + lines.join("\n• ") : "") };
   };
   const lose = text => ({ gameover: true, text });
@@ -446,12 +449,19 @@ export function successionScene(traits, rels) {
   // ------------------------------------------------ bağışlandın: Topkapı'da bir köşk (bekleme yok)
   const S_SARAY = () => { P.ist = 1; bonus({ suikast: 0.1, zehir: 0.1, ulema: 0.12, yeniceri: 0.1 }); return {
     bg: "divan", t: _t("Topkapı'da bir köşk"), who: ["sultanMurad", "valide", "hasoda"],
-    x: _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAğabeyin sana gülümsüyor. Ama annen kulağına fısıldıyor: \"Bu merhamet uzun sürmez, oğlum.\"\n\nBeklemek yok. Ya şimdi ya hiç. Artık sarayın içindesin: her yol biraz daha kolay."),
+    x: (P.pen.includes("valide")
+      ? _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAnnen elini tutuyor: \"Sözünü unutma, oğlum. Kardeş kanı dökülmeyecek. Sabret; Allah kimin alnına ne yazdıysa o olur.\"")
+      : _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAğabeyin sana gülümsüyor. Annen ise kulağına fısıldıyor: \"Sabret, oğlum. Ama gözünü açık tut; bu sarayda merhametin de bir süresi vardır.\""))
+      + (kardes ? _t("\n\nMurad seni kucaklarken bir şey söylüyor: \"Babama 'ağabeyimin yanındayım' demişsin. Duydum.\"") : "")
+      + _t("\n\nArtık sarayın içindesin. Ağabeyine sadık kalabilirsin; ya da içeriden bir yol arayabilirsin."),
     adv: [["valide", _t("Murad'ın kâtipleri her sözünü yazıyor. Ama ulemanın kulağı bende.")], ["hasoda", _t("(Has odabaşı, eğilerek) Ağabeyiniz geceleri uyuyamıyor, şehzadem. Müneccimlerini çağırıyor.")]],
     ch: [
+      { t: _t("🤝 Ağabeyine sadık kal: köşkünde sabret, ona hizmet et"), chance: ch("sadakat"), minus: O.sadakat.minus,
+        fx: (g, ok) => ok ? win(g, _t("Bir kış boyunca köşkünden yalnız Murad çağırınca çıktın. Divanda yanında durdun, Sokollu'yla onun adına konuştun.\n\nŞubatın sonunda Murad ateşli bir hastalığa yakalandı. Hekimler çaresiz kaldı. Ölüm döşeğinde seni çağırdı, elini tuttu: \"Kardeşim, devleti sana emanet ediyorum.\"\n\nTahta kan dökmeden çıktın."), false, "sadakat")
+          : { gameover: true, spared: true, text: _t("Murad sana dokunmadı; sözünü tuttu. Ama vezirleri seni köşkünden hiç çıkarmadı. Yıllar geçti. Kapında hep aynı bostancılar, penceren hep aynı bahçeye bakıyor.\n\nKan dökmedin; tahta da çıkmadın.") } },
       { t: _t("🗣 Ulemaya fısılda: \"Beş masum çocuğun kanı\""), chance: ch("ulema"), minus: O.ulema.minus, fx: (g, ok) => ok ? ulemaWin(g) : { text: _t("Medresede bir talebe seni ele verdi."), next: S_IZ() } },
       { t: _t("🗣 Yeniçeri ağalarına fısılda: \"Bahşişiniz az verildi\""), chance: ch("yeniceri"), minus: O.yeniceri.minus, fx: (g, ok) => ok ? yeniceriWin(g) : { text: _t("Ağalardan biri sözlerini Murad'a taşıdı."), next: S_IZ() } },
-      { t: _t("⚗ Zehir: içeriden, has mutfaktan"), chance: ch("zehir"), minus: O.zehir.minus,
+      { t: _t("⚗ Zehir: içeriden, has mutfaktan"), chance: ch("zehir"), minus: P.pen.includes("valide") ? _t("Annene verdiğin sözü bozarsın") : O.zehir.minus,
         fx: (g, ok) => ok ? win(g, _t("Has mutfak dört adım ötendeydi. Bir akşam padişahın şerbeti biraz acı geldi; kimse fark etmedi.\n\nSabah divan seni çağırdı."), false, "zehir") : { text: _t("Aşçı titredi, sonra koştu."), next: S_IZ() } },
       { t: _t("🐎 Gece kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: _t("Bir kayıkçıya kese verdin. Sabah Üsküdar'daydın."), next: S_KAC() }; } },
     ],

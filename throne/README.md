@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.54.0 güncellemesi: test raporu R5, sadık kardeş yolu ve para
+- Sadık kardeş yolu: bağışlanınca "Beklemek yok" baskısı kalktı; köşkte yeni seçenek "Ağabeyine sadık kal". Başarırsan Murad ölüm döşeğinde devleti sana emanet eder; olmazsa "Kafeste bir ömür" sonu.
+- Sofrada "Ağabeyimin yanında" demek artık sayılır: yalvarma ve sadakat şansını artırır, Murad bunu hatırlar. Taht yolu penceresinde de görünür.
+- Annenin sözü tutarlı: söz verdiysen "Sabret" der; zehir seçeneği "Annene verdiğin sözü bozarsın" diye uyarır.
+- Para hiyerarşisi: hamam, seyisin tımarı, hekimin şurubu ve kilerden malzeme artık ücretsiz. Babanın büyük koşusuna giriş ücreti yok.
+- Ferhad Ağa kesesinden para vermez; başarılarını babana arz eder, babandan ihsan gelir.
+- Terzi kaftanı sosyal beceri yüzünden reddetmez; en pahalı kumaşlar itibara bağlı. En düşük itibar artık "Yalnız sarayda bilinir".
+
 ## 0.53.0 güncellemesi: test raporu R4, denge
 - Kılıç düellosu: rakip 3 canla başlar, savuşturma alanı genişledi, her iki savuşturmada bir karşı vuruş gelir.
 - Okçuluk: nişan salınımı beceriye göre daha yumuşak düşer; halkalar hedef çizimiyle aynı.

@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)
 - 0.53.0: Test raporu R4: denge (düello, okçuluk, eşik payı, boş vakit, rövanş, mangala)
 - 0.52.0: Test raporu R3: saat, süre ve hava (divan süresi, yürüme, hava tutarlılığı, güneşin doğuşu, rüya kartı).
 - 0.51.0: Test raporu R2: hikâye ve metin hataları (yaş, Murad'ın akıbeti, Raziye, Ferhad, selamlık, Yusuf, eski metinler, İngilizce).
