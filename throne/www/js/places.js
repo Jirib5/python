@@ -432,10 +432,11 @@ SCENES.kutuphane = () => {
     S.w.books[b.id] = now;
     hooks.sound("page");
     const tip = counted ? bookTip(b.id, before) : "";
+    const calm = counted && !tip ? _t("Bugünkü bölüm dünkü konuyu derinleştirdi. Yeni bir şey yok, ama öğrendiklerin aklına iyice yerleşti.") : "";
     const perk = (BOOK_INFO[b.id] || {}).perk || "";
     if (tip) journal(b.name + ": " + tip, "bilgi", ["kitap"]);
     let t = (counted ? _t("Bugünkü bölümü bitirdin: ") + now + "/" + b.days + _t(" gün.") : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı."))
-      + (tip ? _t("\n\n📜 Bu sayfadan öğrendin: ") + tip : "");
+      + (tip ? _t("\n\n📜 Bu sayfadan öğrendin: ") + tip : calm ? "\n\n" + calm : "");
     const done = now >= b.days && before < b.days;
     if (done) {
       for (const k in b.traits) growTrait(k, b.traits[k]);
@@ -445,7 +446,7 @@ SCENES.kutuphane = () => {
       if (b.id === "siyer") changeRel("hoca", "sevgi", 3);
     }
     sc.after(t, r);
-    return { tip, read: now, done: now >= b.days, perk, line: gainsText(r) || (counted ? "" : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı.")) };
+    return { tip, calm, read: now, done: now >= b.days, perk, line: gainsText(r) || (counted ? "" : _t("Çok yorgunsun; satırlar gözünün önünde kaydı. Bugünkü okuma sayılmadı.")) };
   }
   return sc;
 };

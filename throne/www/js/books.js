@@ -5,72 +5,94 @@ import { S } from "./state.js";
 import { BOOK_ITEMS } from "./shop.js";
 
 // tips: her okuma gününde bir sayfa (sırayla); perk: kitap bitince kazanılan fayda; author: kitabın kapağında
+// Kitaplar oyunu öğretir: ne yaparsan ne olur. Kimin neyi sevdiği kitapta yazmaz; onu tanıyanlardan öğrenilir.
+// Her okuma en fazla bir şey öğretir; uzun kitaplarda bazı günler dünkü konu pekişir.
 export const BOOK_INFO = {
   kabusname: { author: _t("Keykâvus"), color: "#8a3a1e", perk: _t("Hediyelerin %20 daha çok sevindirir."), tips: [
-    _t("Hediye, alanın gönlüne göre seçilir. Annen çini kâse ve gül yağı sever, Ferhad Ağa bıçak ve av doğanı, hocan hat levhası ve kehribar tespih."),
-    _t("Aynı hediyeyi üç gün geçmeden aynı kişiye yeniden verme. İkinci seferde yarısı kadar bile sevindirmez."),
-    _t("Sözü güzel olanın hediyesi de güzel görünür: sosyal becerin arttıkça hediyelerin daha çok sevindirir."),
+    _t("Kimin neyi sevdiğini kitaplar söylemez; onu yakından tanıyanlar söyler. Annenin kethüdasına, Ferhad Ağa'nın sipahisine, kütüphaneci Abdi Efendi'ye sor."),
+    _t("Aynı hediyeyi aynı kişiye üç gün dolmadan yeniden verirsen sevinci yarıya bile varmaz."),
+    _t("Babana çarşı pazar malı götürme: yirmi akçeden ucuz bir hediye onu sevindirmez, kırar."),
   ] },
   sehname: { author: _t("Firdevsî"), color: "#2b4f86", perk: _t("Taht kavgasında kılıçla karşılama yolu +%5."), tips: [
-    _t("Rüstem gibi yiğit olmak için talim meydanına git: ok atmak kuvvetini, kılıç talimi cesaretini büyütür."),
-    _t("Taht gecesinde boğmaya gelenleri kılıçla karşılamak için cesaret 18 gerekir. Ferhad Ağa'nın yemini bu yolu çok kolaylaştırır."),
+    _t("Talim meydanında ok atmak kuvvetini, kılıç talimi cesaretini büyütür. Yorgunken çalışırsan az kazanırsın."),
+    _t("Zırhlı sipahiyle düelloda vuruş bölgesi kuvvetin ve kılıcın iyileştikçe genişler. Önce kuvvet, sonra düello."),
+    _t("Kılıç on talimde bir körelir. Çarşıdaki demirciye bileyletmezsen gücü yarıya iner."),
+    _t("Taht gecesinde boğmaya gelenleri kılıçla karşılamak için cesaret 18 gerekir."),
     _t("Yiğit tek başına savaşmaz: Yörük beyi Karaca Bey'i ağırlarsan dağdaki atlılar senin olur."),
   ] },
   gulistan: { author: _t("Sâdî"), color: "#3f7a3a", perk: _t("Bahşişi reddeden azalır; gücenenin gönlünü almak için ikna 8 yeter."), tips: [
-    _t("Herkes akçe almaz. Bilgili bir adama bahşiş uzatırsan gücenir; ertesi gün özür dileyip gönlünü al."),
-    _t("Sabrın sonu selamettir: yorgunken okunan sayfa akılda kalmaz. Önce dinlen, sonra oku."),
-    _t("İkna ve itibarın arttıkça, bahşişi geri itmeye niyetli olanlar bile yumuşar."),
+    _t("Herkes akçe almaz. Kethüda Hatun ve sipahiler bahşişi alır; Abdi Efendi gibi ilim ehli gücenir ve itibarın düşer."),
+    _t("Bahşişi geri iten birinin gönlünü ertesi gün akçeyle değil, sözle alırsın: özür dile, rica et."),
+    _t("Yorgunken okunan sayfa akılda kalmaz ve o gün sayılmaz. Önce dinlen, sonra oku."),
   ] },
   siyer: { author: _t("Kazerûnî"), color: "#0f6a5e", perk: _t("Hocanın sevgisi artar; taht kavgasında ulema yolu +%5."), tips: [
-    _t("Hocanın sevdiği kitapları bitir: Siyer'i bitirdiğini duyan Hoca Sinan Efendi'nin sana sevgisi artar."),
-    _t("Dershanede her sabah ders almak zekânı en hızlı büyüten yoldur."),
-    _t("Bir kitap her gün bir bölüm okunur; aynı kitap aynı gün iki kez okunmaz. Birkaç kitabı birlikte götürebilirsin."),
+    _t("Hoca Sinan Efendi 07:30–12:00 ve 13:00–15:30 arası dershanededir. Cuma günleri ders yapılmaz."),
+    _t("Derse her gün aksatmadan gidersen kazancın artar; bir gün kaçırırsan devamlılık baştan başlar."),
+    _t("Hocanın sert olduğu gün ders daha çok yorar, ama daha çok öğretir."),
+    _t("Bitirdiğin kitabı hocana anlatırsan rozetini alırsın."),
+    _t("Siyer'i bitirdiğini duyan Hoca Sinan Efendi'nin sana sevgisi artar."),
   ] },
   tarih: { author: _t("Âşıkpaşazâde"), color: "#7a5a1e", perk: _t("Taht kavgasında bütün yollar +%2."), tips: [
     _t("Fatih'ten beri tahta çıkan, kardeşlerini boğdurur. Hazırlıksız şehzade ölür: \"Taht yolu\" penceresinde şanslarını izle."),
+    _t("Tahta çıkmak bir gecede olur, hazırlığı yıllar sürer: her gün bir beceriyi biraz büyütmek, bir günde hepsini zorlamaktan iyidir."),
+    _t("O gecenin şansları yalnız becerine bağlı değildir: annen, Ferhad Ağa ve hocan seni sevdikçe yeni yollar açılır."),
     _t("Padişahın ölümünü vezir saklar, haber şehzadeye en son ulaşır. Manisa'da bir kulağın olursa haber sana önce gelir."),
     _t("Cem Sultan kaçtı ve gurbette öldü. Kaçmak da bir yoldur, ama bedeli ağırdır."),
   ] },
   siyasetname: { author: _t("Nizâmülmülk"), color: "#5a2050", perk: _t("Taht kavgasında suikast ve zehir +%5."), tips: [
-    _t("Devlet casussuz yönetilmez: aracılarla konuş, sarayda kimin ne düşündüğünü öğren."),
-    _t("Adil hüküm halkı sana bağlar: selamlıktaki arzuhal meclisinde hakkı gözet."),
-    _t("Vezirini iyi tanı: Sokollu'nun gönlünü kazanan divanı kazanır."),
+    _t("Sancak divanı Pazartesi ve Perşembe 08:00'de selamlıkta toplanır. Vaktinde gidersen babanın yanında oturursun."),
+    _t("Gözlemin 15 olunca divandan önce perde arkasından dinleyip kimin gizli bir çıkarı olduğunu öğrenebilirsin."),
+    _t("Divanda desteklediğin görüşün sonucu iki gün sonra haber olarak gelir: iyi, kötü ya da karışık."),
+    _t("Kafesli pencereden divanı izlersen söz söyleyemezsin; ama kimse seni görmeden herkesi görürsün."),
+    _t("Arzuhal meclisi 09:00–12:00 arası selamlıkta toplanır. Adil hüküm halkı sana bağlar."),
   ] },
   kitap_fuzuli: { author: _t("Fuzûlî"), color: "#b0476e", perk: _t("Taht kavgasında annenden yardım yolu +%5."), tips: [
-    _t("Annenin sofrasına git, ona mektup yaz: annenle yakınlığın, taht gecesinde ondan yardım istemeni kolaylaştırır."),
-    _t("Söz de bir hediyedir: annenle sohbet etmek ikna becerini büyütür."),
+    _t("Akşam sofrası 19:00'da annenin dairesinde kurulur. Geç kalırsan annen söylenir."),
+    _t("Annenle yakınlaştıkça taht gecesinde ondan yardım istemek kolaylaşır."),
     _t("Kırdığın birinin gönlünü akçeyle değil, sözle alırsın."),
   ] },
   kitap_bahriye: { author: _t("Pîrî Reis"), color: "#1f7fa0", perk: _t("Taht kavgasında kaçış ve ölü taklidi +%5."), tips: [
     _t("Dünya haritasında ülkeleri ve denizleri görebilirsin. Limanları bilen, kaçış yolunu da bilir."),
     _t("Ölü taklidi yapıp kaçmak için sabır 14 gerekir. Gözlemin de işe yarar."),
-    _t("Şifahanedeki hekimin dostluğu, ölü taklidi yolunda en büyük yardımdır: hastaları ziyaret et."),
+    _t("Şifahanedeki hekimin dostluğu ölü taklidi yolunda en büyük yardımdır: hastaları ziyaret et."),
+    _t("Atına iyi bakarsan seni yarı yolda bırakmaz: Kırat'ı ahırda tımar et."),
+    _t("Hacı Ömer'in kervanı on günde bir avluya gelir ve iki gün kalır; uzak diyarların malı ve haberi onunla gelir."),
   ] },
   kitap_ahlak: { author: _t("Kınalızâde"), color: "#5e4632", perk: _t("Arzuhal meclisinde verdiğin her adil hüküm iki sayılır."), tips: [
-    _t("Adalet mülkün temelidir: selamlıktaki arzuhal meclisinde dört adil hüküm verirsen Kütahya'da \"adil şehzade\" diye anılırsın."),
+    _t("Selamlıktaki arzuhal meclisinde dört adil hüküm verirsen Kütahya'da \"adil şehzade\" diye anılırsın."),
     _t("Adil şehzade şöhreti, taht gecesinde ulemayı ve yeniçeriyi senden yana çevirir."),
+    _t("İtibar adaletle ve cömertlikle büyür; geri itilen bir bahşiş itibarını düşürür."),
+    _t("Hastalara geçmiş olsun demek gönülleri kazanır ve itibarını artırır."),
     _t("Aile de küçük bir devlettir: annenin ve babanın gönlünü kazanmak sarayda sana kapı açar."),
   ] },
   kitap_humayun: { author: _t("Ali Çelebi"), color: "#9c861e", perk: _t("Taht kavgasında Sokollu'yu ikna yolu +%5."), tips: [
-    _t("Aslanın sarayı gibi Kütahya sarayı da dedikoduyla döner: mutfaktaki aşçılar her haberi ilk duyar."),
+    _t("Sarayda haber önce mutfağa ulaşır: aşçılarla konuşan, olanı ilk duyar."),
+    _t("Babanın kâtibi bazen bahşiş alır, bazen gücenir. İkna ve itibarın arttıkça kabul etmesi kolaylaşır."),
+    _t("Yakın adamlar sırlarını yavaş açar: biriyle aranız ısındıkça onu tanıyanlar sana daha çok şey anlatır."),
     _t("Kurnaz vezir sözle kazanır: ikna 15 olmadan Sokollu'yu ikna etmeyi deneyemezsin."),
     _t("Kementçileri bile sözle durdurabilirsin, ama bunun için ikna 18 gerekir."),
   ] },
   kitap_mesnevi: { author: _t("Mevlânâ"), color: "#7a6a9a", perk: _t("Kitap okumak zihnini yarı yarıya daha az yorar."), tips: [
     _t("Sabır her kapıyı açar: uzun kitaplar on gün sürer ama en büyük kazancı verir."),
-    _t("Hamama girmek ve bahçede oturmak yorgunluğu alır. Yorgun zihin öğrenmez."),
-    _t("Hastalara geçmiş olsun demek gönülleri kazanır ve itibarını artırır."),
+    _t("Hamama girmek yorgunluğu alır. Yorgun zihin öğrenmez, yorgun beden güçlenmez."),
+    _t("Boş oturmanın da bir sınırı var: havuz başında ve bahçede dinlenme süren gün içinde azalır."),
+    _t("Vaktinde yat: uykusuz geçen gece ertesi günün bütün işlerinden az kazandırır."),
+    _t("Rüyalar boşuna gelmez: sabah rüyanı annene ya da hocana anlatmak sana yol gösterir."),
   ] },
   // Çarşıda satılmayan, hediye gelen kitaplar
   kitap_leyla: { author: _t("Fuzûlî"), color: "#c4602a", perk: _t("İnsanlar hediyelerine daha çabuk karşılık verir."), tips: [
     _t("Hediye veren hediye alır: insanlara gönüllerine göre hediye verirsen onlar da sana hediye verir."),
     _t("Herkes hediyesini kendi gözüyle seçer: ne yaptığını görürler. Okursan kitap, ok atarsan ok kitabı gelir."),
+    _t("Herkesin gizli bir favorisi vardır. Onu ilk kez verirsen etkisi iki kat olur ve bağınız kalıcı güçlenir."),
+    _t("Birine bir hediye verince tepkisi çarşıda o eşyanın üstüne işlenir; bir kez öğrendiğini unutmazsın."),
     _t("Sevdiğin birini kırdıysan, sevdiği bir hediye en kısa yoldur."),
   ] },
   kitap_mukaddime: { author: _t("İbn Haldûn"), color: "#33336e", perk: _t("Taht kavgasında yeniçeri ve Anadolu'yu kaldırma yolları +%5."), tips: [
     _t("Asabiyet: devleti kuran, birbirine bağlı insanlardır. Sipahiler, Yörükler ve ocak senin asabiyetin olabilir."),
     _t("Yeniçeriyi kışkırtmak itibar ve sosyal beceri ister: ocak, sevilen şehzadenin peşinden gider."),
     _t("Devletler de insan gibi doğar, büyür, yaşlanır. Tahta çıkınca hazineye ve halkın huzuruna dikkat et."),
+    _t("Hazine boşalırsa ulufe gecikir; ulufesi geciken ocak kazan kaldırır."),
+    _t("Hasat ağustosta kalkar. Ambar dolu değilse kıtlık yılında ekmek pahalanır, halk huzursuzlanır."),
   ] },
   kitap_kanunname: { author: _t("Fatih Sultan Mehmed"), color: "#2a1a12", perk: _t("Taht kavgasında ulema ve abine yalvarma yolları +%4."), tips: [
     _t("\"Nizâm-ı âlem için kardeş katli\": kanun budur. Ama kanunu ulema yorumlar; ulemayı çeviren kanunu da çevirir."),
@@ -88,9 +110,13 @@ export const allBooks = () => [...BOOKS, ...BOOK_ITEMS];
 export const bookById = id => allBooks().find(b => b.id === id);
 export function bookDone(id) { const b = bookById(id); return !!b && S && (S.w.books[id] || 0) >= b.days; }
 export const doneBooks = () => allBooks().filter(b => bookDone(b.id)).map(b => b.id);
-// Bugünkü sayfanın öğrettiği şey: okunan gün sayısına göre sırayla
-export function bookTip(id, n) { const t = (BOOK_INFO[id] || {}).tips || []; return t.length ? t[n % t.length] : ""; }
-export function learnedTips(id) { const t = (BOOK_INFO[id] || {}).tips || [], n = Math.floor((S.w.books || {})[id] || 0); return t.slice(0, Math.min(n, t.length)); }
+// Bilgiler kitabın günlerine eşit yayılır: her okuma en fazla bir yeni şey öğretir, bazı günler dünkü konu pekişir.
+const tipsOf = id => (BOOK_INFO[id] || {}).tips || [];
+const daysOf = id => { const b = bookById(id); return b ? b.days : tipsOf(id).length || 1; };
+const tipAt = (id, n) => Math.floor(n * tipsOf(id).length / Math.max(daysOf(id), tipsOf(id).length));
+// n: bu okumadan önce okunmuş gün sayısı. Yeni bir şey yoksa "" döner.
+export function bookTip(id, n) { const t = tipsOf(id); if (!t.length) return ""; const i = tipAt(id, n); return i < t.length && (n === 0 || tipAt(id, n - 1) !== i) ? t[i] : ""; }
+export function learnedTips(id) { const t = tipsOf(id), n = Math.floor((S.w.books || {})[id] || 0); return n ? t.slice(0, Math.min(t.length, tipAt(id, n - 1) + 1)) : []; }
 
 // Her kitabın kendi kapak süsü: çarşıdaki resimde ve raftaki kapakta aynı süs görünür.
 const EMB = { kabusname: "tac", sehname: "kilic", gulistan: "gul", siyer: "kubbe", tarih: "kumsaati", siyasetname: "anahtar",
