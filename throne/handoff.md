@@ -21,11 +21,11 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
   - Durum `G.court.pad` içinde; aylık işler `padisahMonth` (realmui `nextMonth`).
   - Sürüm üç yerde: config.js, sw.js ve index.html'deki "Sürüm" yazısı.
 - 0.57.0 (lucid-dirac): padişahlıkta harita kaldırıldı, saray görünümü geldi (`www/js/sarayview.js`). Öbür dalın 0.56.0'a kadarki işleri alındı. Çeviriler `tools/i18n/en_51.json` içinde (öbür dal en_50 kullanıyor, çakışmasın diye).
-  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında ve Cihan devlet seçiminde kaldı.
+  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında kaldı (Cihan devlet seçimi ekranı kaldırıldı).
   - Hedef seçimi `targetModal`, tersane `fleetModal`, şehir listesi `myArmiesModal` içinde (`realmui.js`).
 
 - 0.44.1 temizliği bitti ve test edildi (aşağıda nasıl). İki dalda da aynı commit var.
-- Bekleyen karar: Cihan modundan kalan "devlet seçimi" (aşağıda 06). Kullanıcı onay vermeden silinmeyecek.
+- Cihan modundan kalan "devlet seçimi" ekranı ve "Yeni devlet seç" düğmesi kaldırıldı (`claude/cihan-sil` dalı). Devlet yıkılınca/çökünce çıkan düğme Cihan kaydını silip ana menüye döndürür (`realmui.js` içinde `endRealm`).
 - PR #1 bu temizlikle 182 dosya / 39.114 satırdan 164 dosya / 34.667 satıra indi.
 - Oyunun claude.ai sayfası (slug `19117146-cc0c-4fd3-afe5-552641d34184`) 0.44.1'e güncellendi.
 
@@ -69,12 +69,6 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 06 Sıradaki adım
 
-1. Kullanıcıya sor: Cihan devlet seçimi silinsin mi? Kalıntılar şunlar:
-   - `www/js/realmui.js` içinde `showPick`.
-   - Menüdeki "Yeni devlet seç" (satır ~844).
-   - Devlet yıkılınca/çökünce çıkan "Devlet seç / Yeniden başla" seçenekleri (satır ~309, ~317).
-   - `U.mode === "pick"` dalları.
-   Onay gelirse bu düğmeler ana ekrana dönmeye bağlanır.
-2. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
-3. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
-4. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").
+1. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
+2. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
+3. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").

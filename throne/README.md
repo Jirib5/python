@@ -38,6 +38,7 @@
 - Harem: taşradaki şehzadeye hediye ve name gönder (altı ayda bir, bağlılık artar); mektepteki şehzadenin hocası pencereden değiştirilir (müderris, lala, talim ağası).
 - Ocak: "Ocağa dışarıdan kayıt" (kul kardeşi) politikası: asker kaynağı ve mevcud artar, disiplin aşınır, rüşvet döner. Bâbüsselâm'da yazılan yeniçeri artık ocak mevcuduna ve ulufeye ekleniyor.
 - Mevsim: yaz aylarında veba salgını; karantina, hekim ya da tevekkül. Darüşşifa tamamlandıysa kayıplar yarıya iner.
+- Kullanılmayan Cihan devlet seçimi ekranı ve 'Yeni devlet seç' düğmesi kaldırıldı. Devlet yıkılınca ya da çökünce "Yeniden başla" Cihan kaydını siler ve ana menüye döndürür.
 - Elçiler: kendi elçini yabancı saraya gönder (altı ayda bir, ilişki ısınır; düşman saray soğuk karşılayabilir). Yeni unvanlar: "İmar sahibi" (dört büyük yapı), "Akdeniz'in hâkimi" (üç deniz zaferi).
 - İstihbarat: sefer hedefinin sarayında 2. seviye casus ağın varsa kale planları elindedir; kuşatma %15 hızlanır.
 - Saray sahnesi: halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık, veba varken kapının üstünde kara bayrak.
