@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.44.1.
+Son güncelleme: 2026-12-18, sürüm 0.57.0 (lucid-dirac dalı).
 
 ## 01 Hedef
 
@@ -14,9 +14,14 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.57.0 (lucid-dirac): padişahlıkta harita kaldırıldı, saray görünümü geldi (`www/js/sarayview.js`). Öbür dalın 0.56.0'a kadarki işleri alındı. Çeviriler `tools/i18n/en_51.json` içinde (öbür dal en_50 kullanıyor, çakışmasın diye).
+  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında ve Cihan devlet seçiminde kaldı.
+  - Hedef seçimi `targetModal`, tersane `fleetModal`, şehir listesi `myArmiesModal` içinde (`realmui.js`).
+
 - 0.44.1 temizliği bitti ve test edildi (aşağıda nasıl). İki dalda da aynı commit var.
 - Bekleyen karar: Cihan modundan kalan "devlet seçimi" (aşağıda 06). Kullanıcı onay vermeden silinmeyecek.
-- Oyunun claude.ai sayfası 0.44.0'ı gösteriyor; 0.44.1 ile güncellenecek.
+- PR #1 bu temizlikle 182 dosya / 39.114 satırdan 164 dosya / 34.667 satıra indi.
+- Oyunun claude.ai sayfası (slug `19117146-cc0c-4fd3-afe5-552641d34184`) 0.44.1'e güncellendi.
 
 ## 03 İlgili dosyalar
 
@@ -65,5 +70,5 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
    - `U.mode === "pick"` dalları.
    Onay gelirse bu düğmeler ana ekrana dönmeye bağlanır.
 2. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
-3. claude.ai sayfasını (slug `19117146-cc0c-4fd3-afe5-552641d34184`) 0.44.1 dosyalarıyla güncelle.
+3. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
 4. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").

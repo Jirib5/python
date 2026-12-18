@@ -10,7 +10,8 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
-- 0.57.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı
+- 0.58.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı
+- 0.57.0: Padişahlık saraydan yönetilir; dünya haritası kaldırıldı (diğer oturum)
 - 0.56.0: Test raporu R6b: arayüz, ihsan, mağaza, yapım süresi, kış devriyesi, elçiler, yüzler
 - 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
 - 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)
