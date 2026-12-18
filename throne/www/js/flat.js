@@ -411,7 +411,7 @@ SC.bahce = c => {
   person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf" });
   person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak" });
   c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
-  person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a" });
+  person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
   if (Math.sin(t * 4) > 0.7) for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
   const v = t * 0.04 + 0.3, bx = ping(v, 480, 720);
   person(ctx, bx, 760, 150, { act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), robe: "#6a7a4a", hat: "takke", item: "#a8743a" });
@@ -438,13 +438,13 @@ SC.talim = c => {
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 70, 3, 9, t);
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[520, 250], [680, 250]].forEach(([x, y]) => { E(ctx, "#ffb04a", x, y, 8, 12); c.lamps.push([x, y, 110]); }); return; }
   const lunge = Math.sin(t * 2.4) * 18;
-  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true });
-  person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true });
+  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
+  person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true, beard: "#5a3a22" });
   if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
   const v = t * 0.05;
   person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
-  person(ctx, 900, 560, 128, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3 });
-  person(ctx, 950, 560, 128, { act: "stand", t, dir: -1, robe: "#2a4a3a", hat: "sarik" });
+  person(ctx, 900, 560, 128, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414" });
+  person(ctx, 950, 560, 128, { act: "stand", t, dir: -1, robe: "#2a4a3a", hat: "sarik", beard: "#6a5a4a" });
   c.talk.push([YARD_TALK, [900, 560 - 146], [950, 560 - 146], 1.7]);
 };
 // kapıdan dışarısı: kemerin ardında kasaba, tepede tek kale, meydanda hayat
@@ -470,7 +470,7 @@ SC.avlu = c => {
     gallopHorse(ctx, rx, 612, 110, t, { dir: -1, coat: "#6a3a22", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
     for (let i = 0; i < 8; i++) E(ctx, `rgba(225,205,165,${(1 - i / 8) * 0.3})`, rx + 60 + i * 16, 616 - Math.sin(t * 3 + i) * 4, 10 + i * 3, 7 + i * 2);
     person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a" });
-    person(ctx, 672, 672, 150, { act: "stand", t, dir: -1, robe: "#3c5a6e", hat: "sarik" });
+    person(ctx, 672, 672, 150, { act: "stand", t, dir: -1, robe: "#3c5a6e", hat: "sarik", beard: "#4a3020" });
     c.talk.push([GATE_TALK, [600, 672 - 168], [672, 672 - 168], 0]);
     ctx.restore();
   }
@@ -710,7 +710,7 @@ SC.kutuphane = c => {
   ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(950, 60); ctx.moveTo(930, 520); ctx.lineTo(1000, 60); ctx.stroke();
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");
-  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b" }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b", beard: "#b8b0a0", seed: 2 }); }
   me(ctx, 600, 690, 210, t, { cushion: "#3a4a6e" });
   R(ctx, "#6a4026", 420, 640, 360, 26, "#3a2414"); R(ctx, "#4a2c18", 440, 666, 16, 90); R(ctx, "#4a2c18", 744, 666, 16, 90);
   poly(ctx, "#f3e6c4", [[520, 640], [600, 630], [680, 640], [680, 628], [600, 618], [520, 628]], "#8a6a3a");
@@ -775,7 +775,7 @@ SC.ulak = c => {
   R(ctx, SAND, 0, 460, VW, 340);
   if (!u) {   // eski, durağan hâl
     flatHorse(ctx, 1180, 740, 400, t, { dir: -1, saddle: true, coat: "#6a3a22", mane: "#2a1a10" });
-    person(ctx, 990, 812, 520, { act: "stand", t, dir: -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: [0.17, -0.57] });
+    person(ctx, 990, 812, 520, { act: "stand", t, dir: -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: [0.17, -0.57], beard: "#4a3020" });
     return;
   }
   // at: koşarken sallanır; heybe eyerin arkasında
@@ -787,7 +787,7 @@ SC.ulak = c => {
   const bx = hd < 0 ? hx + 30 : hx - 94;
   R(ctx, "#7a4a24", bx, hy - 236, 64, 58, "#3a2010"); R(ctx, "#8a5a2e", bx, hy - 236, 64, 20, "#3a2010"); E(ctx, "#c9a24a", bx + 32, hy - 214, 6, 6);
   ctx.restore();
-  if (u.cx != null) person(ctx, u.cx, 812, 520, { act: u.cact || "stand", t, dir: u.cdir || -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: u.carm });
+  if (u.cx != null) person(ctx, u.cx, 812, 520, { act: u.cact || "stand", t, dir: u.cdir || -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: u.carm, beard: "#4a3020" });
   // sen
   person(ctx, u.mx, 820, 500, { act: u.mact || "stand", t, dir: 1, robe: u.robe, trim: u.trim, hat: "sarik", sash: u.trim, armTo: u.marm });
 };
