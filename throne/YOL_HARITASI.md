@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.70.0: Padişahlıkta üç kayıt yuvası (diğer oturum)
 - 0.69.0: Bağlı beylikler: Eflak/Boğdan/Erdel beyleri, haraç, hil'at, azil ve üç aday, Mihal Voyvoda 1594, Kırım hanına hediye ve akıncı, Kırım hanlarının tahta geçişleri (diğer oturum)
 - 0.68.1: çizim dalının 0.63.0'ı birleşti (tek parça kollar, yeni başörtüsü biçimi)
 - 0.68.0: Padişahın bir günü: aylık uğraş seçimi (Divan, Harem, Av, İlim, Ocak) ve beş küçük sahne (diğer oturum)
