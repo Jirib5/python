@@ -21,6 +21,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.44.1: temizlik
+
+- Hiçbir yerden çağrılmayan kod silindi: 26 kullanılmayan fonksiyon ve sabit (konuşan kişi portresi `drawSpeaker`, `motes`, `HARITA_TEST` dahil), 14 kullanılmayan içe aktarma, 5 boşta CSS kuralı. Oyun değişmedi.
+- `tools/i18n/chunk_*.tsv` (ilk çeviri döküm dosyaları) silindi; `simplify.py` eski metni artık doğrudan kaynak koddan buluyor.
+
 ## 0.44.0 güncellemesi: düzeltmeler, insanlar, atlar ve yeni mekânlar (D, E, F partileri)
 
 - Oyun başında üst üste açılan pencereler ayrıldı; bildirimler pencere açıkken bekliyor, saatin üstüne binmiyor.

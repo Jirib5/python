@@ -59,7 +59,6 @@ export function openShelf({ books, onRead, onClose }) {
   requestAnimationFrame(() => ov.classList.add("in"));
   return { close };
 }
-export const shelfOpen = () => !!open;
 
 function closeNow() { if (!open) return; window.removeEventListener("keydown", open.key, true); open.ov.remove(); const f = open.onClose; open = null; if (f) f(); }
 export function close() { closeNow(); }

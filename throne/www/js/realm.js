@@ -893,4 +893,3 @@ export function loadRealm() {
   try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; if (!g.court && hooksR.migrate) hooksR.migrate(g); buildGeo(); G = g; return g; } catch (e) { return null; }
 }
 export const hasRealmSave = () => { try { return !!localStorage.getItem(REALM_KEY); } catch (e) { return false; } };
-export const clearRealm = () => { try { localStorage.removeItem(REALM_KEY); } catch (e) {} };

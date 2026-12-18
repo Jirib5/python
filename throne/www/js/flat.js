@@ -841,7 +841,6 @@ SC.ulak = c => {
   person(ctx, u.mx, 820, 500, { act: u.mact || "stand", t, dir: 1, robe: u.robe, trim: u.trim, hat: "sarik", sash: u.trim, armTo: u.marm });
 };
 addScenes(SC, { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp });
-export const FLAT = Object.keys(SC);
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt)
 const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ahir: 0.75, sofra: 0.9, anne: 0.9, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
 export const hasFlat = id => !!SC[id];

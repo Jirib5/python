@@ -441,7 +441,6 @@ function dreamless(ctx, w, h, d) {
   }
 }
 
-export const DREAM_ART = D;
 export function drawDream(ctx, w, h, id, d, look, ex) {
   const f = id && D[id];
   if (!f) { dreamless(ctx, w, h, d); return; }

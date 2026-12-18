@@ -25,7 +25,6 @@ export function ensureAdl(g) {
   return C.adl;
 }
 export const adlWord = v => v >= 80 ? _t("Adil padişah") : v >= 60 ? _t("Hakkaniyetli") : v >= 40 ? _t("Sıradan") : v >= 20 ? _t("Sert ve keyfî") : _t("Zalim");
-export const titleOf = g => { const A = g.court && g.court.adl; return A ? A.title : null; };
 
 // ---------- davacı ve davalılar
 const MEN = ["Hasan", "Mehmed", "Ali", "Hüseyin", "İbrahim", "Mustafa", "Osman", "Yusuf", "Ömer", "Halil", "Musa", "Süleyman"];

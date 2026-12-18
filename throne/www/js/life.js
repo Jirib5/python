@@ -144,12 +144,6 @@ export function birds(ctx, x0, y0, n, s, t, dir = 1) {
     ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.2, x, y); ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.2, x + s, y - f); ctx.stroke();
   }
 }
-export function motes(ctx, w, h, t, n = 16, a = 0.45) {
-  for (let i = 0; i < n; i++) {
-    const k = (t * 0.04 + rnd(i)) % 1, x = w * rnd(i + 11) + Math.sin(t * 0.7 + i) * 10;
-    E(ctx, `rgba(255,228,170,${a * Math.sin(k * Math.PI)})`, x, h * (1 - k), 1.4, 1.4);
-  }
-}
 export function shadeHex(hex, k) {
   const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k)));
   return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
