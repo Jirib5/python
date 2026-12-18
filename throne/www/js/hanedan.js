@@ -1,0 +1,62 @@
+// Hanedanla devam (0.80.0): padişah Aralık 1622'den önce ölürse oyun veliahtla sürer.
+//  Veliaht (yoksa en büyük oğul) tahta çıkar; özellikleri şehzadeliğinde aldığı ilim, kılıç ve siyaset terbiyesinden gelir.
+//  Haseki Valide olur, kardeşler Kafes'e alınır (I. Ahmed'in 1603 usulü), saltanat sayacı yeniden başlar.
+//  Oyunun sonu değişmez: tarihin sayfası Aralık 1622'de kapanır; son söz hanedanın bütün padişahlarını anar.
+import { _t } from "./i18n.js";
+import { monthIdx, logEv } from "./realm.js";
+import { courtFx as fx, REIGN_END } from "./court.js";
+import { clamp } from "./util.js";
+
+export function heirOf(g) {
+  const C = g.court, H = C && C.harem; if (!H || !H.kids) return null;
+  const sons = H.kids.filter(k => k.alive && k.g === "e").sort((a, b) => a.born - b.born);
+  const v = C.flags && C.flags.veliaht && C.flags.veliaht !== "?" ? sons.find(k => k.name === C.flags.veliaht) : null;
+  return v || (H.veliaht != null ? sons.find(k => k.id === H.veliaht) : null) || sons[0] || null;
+}
+export function canContinue(g) {
+  const C = g.court; if (!C || !C.sehzade || C.fullReign || g.player !== "osm") return null;
+  if (monthIdx(g) >= REIGN_END - 1) return null;
+  return heirOf(g);
+}
+const T = v => clamp(Math.round(v), 5, 95);
+
+export function continueDynasty(g) {
+  const C = g.court, H = C.harem, k = g.c.osm, heir = heirOf(g); if (!heir) return null;
+  const now = monthIdx(g), old = k.ruler[0], age = Math.floor((now - heir.born) / 12);
+  // hanedan defteri
+  if (!C.dyn) C.dyn = [];
+  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
+  // yeni padişah
+  k.ruler = [heir.name, Math.floor(heir.born / 12)];
+  const I = heir.ilim || 10, K = heir.kilic || 10, S = heir.siyaset || 10;
+  C.traits = { zeka: T(28 + I * 0.5), gozlem: T(28 + I * 0.3 + S * 0.2), sabir: T(38 + S * 0.2), kuvvet: T(28 + K * 0.5), dayaniklilik: T(38 + K * 0.3), binicilik: T(28 + K * 0.5), cesaret: T(28 + K * 0.5), sosyal: T(32 + S * 0.3), ikna: T(28 + S * 0.4), siyasi: T(22 + S * 0.6) };
+  C.tgain = {};
+  C.culus = now; C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
+  C.plot = clamp((C.plot || 20) * 0.5, 0, 100);
+  if (C.done) { C.done.ill = 0; }
+  // harem: Haseki Valide olur; kardeşler Kafes'e; yeni padişahın Hasekisi bir süre sonra seçilir
+  const brothers = H.kids.filter(x => x.alive && x.g === "e" && x !== heir);
+  C.kafes = (C.kafes || []).concat(brothers.map(x => x.name));
+  H.kids = H.kids.filter(x => x !== heir && !(x.g === "e"));
+  if (H.haseki && H.haseki.alive) H.valide = { alive: true, nufuz: clamp(H.haseki.nufuz + 15, 0, 100), sev: 80, born: Math.floor(heir.born / 12) - 20, name: H.haseki.name };
+  H.haseki = { alive: false, name: "" }; H.hasekiAt = now - 2; H.veliaht = null;
+  if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }
+  logEv(g, _t`Cülus: Sultan ${heir.name}`, _t`Sultan ${old} vefat etti. Oğlu ${heir.name} tahta çıktı.`, "saray", ["osm"]);
+  const naib = age < 16;
+  const x = _t`Sultan ${old} toprağa verildi. Topkapı'nın Bâbüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.` + "\n\n" +
+    (naib ? _t`Yeni padişah ${heir.name} henüz ${age} yaşında. Valide Sultan perde arkasından devleti yönetecek; divan buna alışık değil.` : _t`Yeni padişah ${heir.name} ${age} yaşında; şehzadeliğinde aldığı terbiye artık devletin kaderi.`) +
+    (brothers.length ? "\n\n" + _t`Kardeşleri boğdurulmadı: ${brothers.map(b => b.name).join(", ")} Kafes'e, harem dairesinin içindeki odalara alındı.` : "") +
+    "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");
+  return { bg: "divan", t: _t`Cülus: Sultan ${heir.name}`, who: ["yeniceri", "valide"], x, ch: [
+    { t: _t("Bahşişi tam ver"), cost: 50, main: true, fx: g2 => { fx.mor(g2, 0.1); g2.court.disiplin = clamp((g2.court.disiplin || 55) + 4, 0, 100); return _t("Keseler dağıtıldı. Ocak yeni padişahı \"Padişahım çok yaşa!\" sesleriyle tanıdı."); } },
+    { t: _t("Yarısını ver, gerisini söz ver"), cost: 25, fx: g2 => { fx.unrest(g2, 0.04, 10); g2.court.disiplin = clamp((g2.court.disiplin || 55) - 3, 0, 100); return _t("Ağalar razı oldu, ama ortalarda homurtu var. Söz verilen akçe unutulmayacak."); } },
+    { t: _t("Hazine boş, bahşiş yok"), fx: g2 => { fx.unrest(g2, 0.1, 14); fx.mor(g2, -0.15); g2.court.nizam = clamp(g2.court.nizam - 6, 0, 100); return _t("Yeniçeri vezirlerin konaklarını yağmaladı. Yeni saltanat kötü başladı."); } },
+  ] };
+}
+// son sözde hanedanın listesi
+export function dynLine(g) {
+  const C = g.court; if (!C || !C.dyn || !C.dyn.length) return "";
+  const y = m => Math.floor(m / 12);
+  const list = C.dyn.map(d => `${d.n} (${y(d.from)}–${y(d.to)})`).concat(`${g.c.osm.ruler[0]} (${y(C.culus)}–${g.y})`);
+  return _t`Hanedanın bu sayfası: ${list.join(", ")}.` + (C.kafes && C.kafes.length ? " " + _t`Kafes'te yaşayan şehzadeler: ${C.kafes.join(", ")}.` : "");
+}

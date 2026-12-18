@@ -887,6 +887,7 @@ export function idareMonth(g, R) {
   // vergi memnuniyeti: oran ve yapılar
   const bonus = { tarim: 0, ticaret: 0, zanaat: 0 };
   for (const p in C.bld) if (g.owner[p] === "osm") for (const b in C.bld[p]) { const f = BUILDING[b] && BUILDING[b].fx || {}; for (const key in bonus) if (f[key]) bonus[key] += f[key]; }
+  const ib = C.imarB || {}; for (const key in bonus) bonus[key] += ib[key] || 0;   // imar.js: tarla, değirmen, dükkân
   for (const [id, , , def] of SECTORS) {
     let tgt = satTarget(C.tax[id], def) + (bonus[id] || 0) - (C.nizam < 35 ? 8 : 0);
     if (id === "tarim" && C.pol.timar === "iltizam") tgt -= 14;

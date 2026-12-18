@@ -24,6 +24,12 @@ export const HALLS = [
   { id: "ocak", x: 680, y: 452, w: 170, h: 100, act: "ocak", n: () => _t("Yeniçeri Ocağı"), s: () => _t("Ocak ve ulema") },
   { id: "hassa", x: 92, y: 452, w: 96, h: 104, act: "hassa", n: () => _t("Hassa Mimarları"), s: () => _t("Büyük yapılar") },
   { id: "humayun", x: 450, y: 566, w: 120, h: 70, act: "ist", n: () => _t("Bâb-ı Hümâyun"), s: () => _t("İstihbarat ve ticaret") },
+  // 0.81: padişahın selamlığı ve şehremaneti; kilitli daireler ileride kurulacak
+  { id: "hasoda", x: 768, y: 144, w: 112, h: 98, act: "hasoda", n: () => _t("Has Oda"), s: () => _t("Selamlık ve taht") },
+  { id: "imar", x: 862, y: 300, w: 96, h: 122, act: "imar", n: () => _t("İmar Dairesi"), s: () => _t("Şehirler, arsalar, tarlalar") },
+  { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
+  { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
+  { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
 ];
 
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
@@ -132,7 +138,7 @@ export function drawPalace(ctx, w, h, top, o) {
   for (let i = 0; i < 6; i++) cypress(c, 700 + i * 34, 590, 9, winter ? "#4f6555" : "#2f5236");
   for (let i = 0; i < 6; i++) tree(c, 600 + i * 46, 410 + (i % 2) * 10, 14, tr, bloom);
   for (let i = 0; i < 4; i++) cypress(c, 380 + i * 34, 288, 8, winter ? "#4f6555" : "#2f5236");
-  for (let i = 0; i < 5; i++) tree(c, 760 + i * 30, 236, 12, tr, bloom);
+  for (let i = 0; i < 4; i++) tree(c, 772 + i * 30, 286, 11, tr, bloom);
 
   // Tersane (Haliç tarafı)
   const PD = (o.pad && o.pad.done) || {}, PW = (o.pad && o.pad.work) || [], wk = id => PW.find(w => w.id === id);
@@ -200,6 +206,24 @@ export function drawPalace(ctx, w, h, top, o) {
   if (PD.selatin) mosque(1032, 560, 16, [-34, -27, -21, 21, 27, 34]); else if (wk("selatin")) scaffold(c, 1000, 536, 64, 46, wk("selatin").prog, t);
   if (PD.yenicami) mosque(1032, 440, 11, [-20, 20]); else if (wk("yenicami")) scaffold(c, 1010, 420, 44, 36, wk("yenicami").prog, t);
   if (PW.length) crane(c, 130, 548, 70, t, PW.some(w => w.stall));
+  // Has Oda: Revan Köşkü gibi geniş saçaklı köşk
+  c.fillStyle = stone; c.fillRect(784, 188, 82, 40); c.fillStyle = "#2a8a7a"; for (let i = 0; i < 5; i++) c.fillRect(790 + i * 16, 200, 8, 12);
+  c.fillStyle = roof; c.beginPath(); c.moveTo(774, 192); c.lineTo(876, 192); c.lineTo(864, 180); c.lineTo(786, 180); c.closePath(); c.fill();
+  dome(c, 825, 180, 18, lead); c.fillStyle = "#c8a24a"; c.fillRect(784, 226, 82, 3);
+  // İmar Dairesi: iki katlı konak, önünde taş ve kereste
+  block(c, 872, 336, 76, 50, stone2, roof); c.fillStyle = "#8a5a3a"; c.fillRect(868, 352, 84, 4);
+  for (let i = 0; i < 4; i++) { c.fillStyle = "#5a4030"; c.fillRect(878 + i * 17, 342, 8, 9); c.fillRect(878 + i * 17, 362, 8, 12); }
+  c.fillStyle = "#d8ccb0"; for (let i = 0; i < 4; i++) c.fillRect(874 + (i % 2) * 12, 392 + Math.floor(i / 2) * 6, 10, 5); c.fillStyle = "#9a7a4a"; c.fillRect(904, 394, 34, 4); c.fillRect(904, 400, 34, 4);
+  // kilitli daireler: soluk silüet ve mühür
+  const locked = (x, y, w2, h2, kind) => {
+    c.save(); c.globalAlpha = 0.5;
+    if (kind === "yali") { c.fillStyle = "#cdb994"; c.fillRect(x, y + h2 - 6, w2, 6); for (let i = 0; i < 4; i++) c.fillRect(x + 6 + i * (w2 - 12) / 3, y + h2, 3, 10); }
+    block(c, x, y, w2, h2 - 6, "#d8d0c0", "#9aa2a8"); if (kind === "darphane") { c.fillStyle = "#7a6a5a"; c.fillRect(x + w2 - 14, y - 22, 8, 22); }
+    c.restore();
+    c.fillStyle = "rgba(40,20,10,.85)"; c.beginPath(); c.arc(x + w2 / 2, y + h2 / 2 - 2, 9, 0, TAU); c.fill();
+    c.strokeStyle = "#e3c06a"; c.lineWidth = 1.6; c.beginPath(); c.arc(x + w2 / 2, y + h2 / 2 - 5, 3.2, Math.PI, 0); c.stroke(); c.fillStyle = "#e3c06a"; c.fillRect(x + w2 / 2 - 4, y + h2 / 2 - 5, 8, 6);
+  };
+  locked(598, 492, 72, 46, "darphane"); locked(590, 330, 46, 64, "defter"); locked(870, 100, 76, 40, "yali");
   // Bâb-ı Hümâyun
   c.fillStyle = wallD; c.fillRect(450, 590, 120, 46);
   c.fillStyle = stone; c.fillRect(456, 586, 108, 46);
@@ -241,9 +265,9 @@ export function drawPalace(ctx, w, h, top, o) {
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
     c.font = `600 ${fs}px Georgia, serif`;
     const label = H.n(), tw = c.measureText(label).width + 14, lx = H.x + H.w / 2 - tw / 2, ly = H.y + H.h - fs - 4;
-    c.fillStyle = hov ? "rgba(120,30,20,.92)" : "rgba(26,6,10,.74)"; roundRect(c, lx, ly, tw, fs + 6, 6); c.fill();
+    c.fillStyle = hov ? "rgba(120,30,20,.92)" : H.lock ? "rgba(40,30,26,.62)" : "rgba(26,6,10,.74)"; roundRect(c, lx, ly, tw, fs + 6, 6); c.fill();
     c.strokeStyle = "rgba(232,194,122,.6)"; c.lineWidth = 1 / V.s; c.stroke();
-    c.fillStyle = "#f3e3c0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, H.x + H.w / 2, ly + (fs + 6) / 2 + 0.5);
+    c.fillStyle = H.lock ? "#b8ab94" : "#f3e3c0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, H.x + H.w / 2, ly + (fs + 6) / 2 + 0.5);
     if (hov && H.s) { const sub = H.s(); c.font = `italic ${fs * 0.9}px Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, ly + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, ly + fs + 8 + (fs + 4) / 2); }
     if (B) {
       const bx = lx + tw - 2, by = ly - 2, r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
