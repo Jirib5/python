@@ -102,6 +102,8 @@ export function drawPalace(ctx, w, h, top, o) {
     else if (k === "bas") { galley(c, x, y, 40, o.col, t, d); c.fillStyle = `rgba(255,200,90,${0.7 + 0.3 * Math.sin(t * 3 + i)})`; c.beginPath(); c.arc(x - d * 28, y - 22, 2.6, 0, TAU); c.fill(); }
     else galley(c, x, y, k === "mav" ? 36 : 30, k === "mav" ? "#5a3a22" : o.col, t, d);
   }
+  // yaz seferindeki donanma ufukta: küçük yelkenler açığa doğru
+  if (o.pad && o.pad.cruise) for (let i = 0; i < 6; i++) { const x = SW - 150 + ((t * 6 + i * 37) % 260), y = 8 + (i % 3) * 9; galley(c, x, y, 12 + (i % 2) * 3, o.col, t, 1); }
   // martılar
   c.strokeStyle = "rgba(250,250,250,.85)"; c.lineWidth = 1.6;
   for (let i = 0; i < 5; i++) { const x = ((t * (18 + i * 4) + i * 230) % (SW + 300)) - 150, y = 24 + i * 9 + Math.sin(t * 1.3 + i) * 6, f = Math.sin(t * 7 + i) * 3; c.beginPath(); c.moveTo(x - 7, y - f); c.quadraticCurveTo(x - 3, y - 4, x, y); c.quadraticCurveTo(x + 3, y - 4, x + 7, y - f); c.stroke(); }
@@ -215,6 +217,8 @@ export function drawPalace(ctx, w, h, top, o) {
     banner(c, 420, 560, 22, o.col, t, o.cult); banner(c, 610, 560, 22, o.col, t, o.cult);
     for (let i = 0; i < 4; i++) { const x = 120 + i * 30, y = 600; c.fillStyle = "#e9dfc6"; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x, y - 18); c.lineTo(x + 12, y); c.fill(); c.strokeStyle = o.col; c.lineWidth = 2; c.stroke(); }
   }
+  // Sefer-i Hümâyun: Bâbüsselâm önüne tuğlar dikilir
+  if (o.pad && o.pad.sefer) for (let i = 0; i < 3; i++) tug(c, 462 + i * 48, 556, 50, t + i);
   // nizam bozuksa şehirden duman yükselir
   if (o.nizam != null && o.nizam < 35) { smoke(c, 30, 560, 14, t, "rgba(70,60,55,A)"); smoke(c, 980, 520, 12, t + 1.3, "rgba(70,60,55,A)"); }
   // kış: kar
@@ -281,6 +285,13 @@ function rider(c, x, y, s, col, t) {
 function cannon(c, x, y, s) {
   c.fillStyle = "#3a3a3e"; c.save(); c.translate(x, y - s * 0.45); c.rotate(-0.18); c.fillRect(-s * 0.2, -s * 0.12, s * 0.95, s * 0.24); c.restore();
   c.strokeStyle = "#5a4028"; c.lineWidth = s * 0.1; c.beginPath(); c.arc(x, y - s * 0.25, s * 0.25, 0, TAU); c.stroke();
+}
+// tuğ: direk, altın alem ve sallanan at kılı
+function tug(c, x, y, h, t) {
+  c.strokeStyle = "#5a3a22"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h); c.stroke();
+  c.fillStyle = "#e0b64a"; c.beginPath(); c.arc(x, y - h - 3, 3.2, 0, TAU); c.fill();
+  const sw = Math.sin(t * 2) * 3;
+  for (let j = 0; j < 3; j++) { c.fillStyle = j === 1 ? "#7a1c14" : "#2a1a12"; c.beginPath(); c.moveTo(x - 4, y - h + 2 + j * 7); c.quadraticCurveTo(x + sw, y - h + 14 + j * 7, x - 5 + sw, y - h + 20 + j * 7); c.quadraticCurveTo(x + 5 + sw, y - h + 14 + j * 7, x + 4, y - h + 2 + j * 7); c.fill(); }
 }
 function galleon(c, x, y, s, col, t, dir) {
   c.save(); c.translate(x, y + Math.sin(t * 1.6 + x) * s * 0.03); c.scale(dir, 1);
