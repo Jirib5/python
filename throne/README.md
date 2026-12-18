@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.64.0 güncellemesi: yer sesleri, kare işaret, tek rehber
+- Haritada her yerin kendi sesi var: Dershane zil, Kütüphane sayfa, Hamam damla, Bahçe kuş, Selamlık davul, Ahır nal, Mutfak kepçe…
+- Sekmelerin her biri ayrı tıklar (Bugün, Saray, Çarşı, Aile, Günlük, Özellikler).
+- İçeri girerken kapı sesi: odalarda tahta kapı, Selamlık ve Kubbealtı divanında büyük çift kanatlı kapı, ahırda sürgülü kapı, mahzende kapak, hazinede demir kapı.
+- Ekran turunda uzun ve geniş yerler artık nefes alan yuvarlak köşeli kare ile gösteriliyor.
+- Yeni oyunda ilk tanıtım kartları kaldırıldı; yalnız ekran turu açılıyor (kartlar Ayarlar'dan yine açılabilir).
+- Metin: "kılıç çal" yerine "kılıç talimi yap".
+
 ## 0.63.0 güncellemesi: kollar, eller ve başörtüsü
 - Kollar artık iki düz çubuk değil: omuzdan bileğe tek parça, dirsekte yumuşak kıvrılan bir yen. Omuz ucu gövdeye kaynıyor, bilekte yen hafifçe açılıyor ve ince şeritle bitiyor; el yenin ağzından çıkıyor. Kukla gibi yapıştırılmış görüntü kalktı.
 - Konuşma ekranında kalkan el: kol omuzdan iniyor, ön kol göğüs önünde kalkıyor; elin etrafındaki eski oval çizgi kaldırıldı.
