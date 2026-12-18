@@ -34,6 +34,13 @@
 - Düzeltme: pencerelerin içindeki bazı düğmeler (Temel at, gemi ısmarla) tıklamaya cevap vermiyordu.
 - Büyük yapı, bulunduğu şehir düşman eline geçerse durur (Selimiye için Edirne, ötekiler için İstanbul).
 - İngilizcede çevrilmemiş kalan tek kelimeler çevrildi (ay, temel, asker, kale, gelir, liman, memnun, huzursuz, bereketli…).
+- Divân-ı Mezâlim: üç yeni dava (Su hakkı, Geçitte haraç, Ustalık hakkı; toplam 15). Gerçeği bulanık kalan hükmün aslı 3–6 ay sonra ortaya çıkar, adalet ona göre değişir. Yılda bir "Kadıları teftiş ettir": rüşvet düşer, reaya sevinir, saray çevresi somurtur.
+- Harem: taşradaki şehzadeye hediye ve name gönder (altı ayda bir, bağlılık artar); mektepteki şehzadenin hocası pencereden değiştirilir (müderris, lala, talim ağası).
+- Ocak: "Ocağa dışarıdan kayıt" (kul kardeşi) politikası: asker kaynağı ve mevcud artar, disiplin aşınır, rüşvet döner. Bâbüsselâm'da yazılan yeniçeri artık ocak mevcuduna ve ulufeye ekleniyor.
+- Mevsim: yaz aylarında veba salgını; karantina, hekim ya da tevekkül. Darüşşifa tamamlandıysa kayıplar yarıya iner.
+- Elçiler: kendi elçini yabancı saraya gönder (altı ayda bir, ilişki ısınır; düşman saray soğuk karşılayabilir). Yeni unvanlar: "İmar sahibi" (dört büyük yapı), "Akdeniz'in hâkimi" (üç deniz zaferi).
+- İstihbarat: sefer hedefinin sarayında 2. seviye casus ağın varsa kale planları elindedir; kuşatma %15 hızlanır.
+- Saray sahnesi: halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık, veba varken kapının üstünde kara bayrak.
 
 ## 0.59.0 güncellemesi: yeni sarık ve karakter tasarımı
 - Bütün sarıklar yeniden çizildi: başı saran yuvarlak kavuk, alt kenarı alnı ve şakakları izliyor; alında hafif gölge, tepede renkli külah, eğri sargı çizgileri, sağda gölge, solda ışık.

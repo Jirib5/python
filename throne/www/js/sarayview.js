@@ -219,6 +219,10 @@ export function drawPalace(ctx, w, h, top, o) {
   }
   // Sefer-i Hümâyun: Bâbüsselâm önüne tuğlar dikilir
   if (o.pad && o.pad.sefer) for (let i = 0; i < 3; i++) tug(c, 462 + i * 48, 556, 50, t + i);
+  // halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık
+  if (o.pad && o.pad.crowd) for (let i = 0; i < 14; i++) { const x = (i < 7 ? 372 + i * 11 : 586 + (i - 7) * 11) + Math.sin(t * 2 + i) * 1.5, y = 624 + (i % 2) * 5; soldier(c, x, y, 15, ["#7a6a4a", "#5a4a3a", "#8a5a3a", "#4a5a6a"][i % 4], "reb", t, 0.05); if (i % 3 === 0) { c.fillStyle = "#efe6d0"; c.fillRect(x + 3, y - 20 - Math.abs(Math.sin(t * 3 + i)) * 4, 5, 6); } }
+  // veba: kapının üstünde kara bayrak
+  if (o.pad && o.pad.veba) { const x = 510, y = 548, w = Math.sin(t * 2.4) * 3; c.strokeStyle = "#3a2a1a"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x, y - 22); c.stroke(); c.fillStyle = "#121212"; c.beginPath(); c.moveTo(x, y - 22); c.quadraticCurveTo(x + 12, y - 20 + w, x + 24, y - 16 + w); c.lineTo(x, y - 8); c.fill(); }
   // nizam bozuksa şehirden duman yükselir
   if (o.nizam != null && o.nizam < 35) { smoke(c, 30, 560, 14, t, "rgba(70,60,55,A)"); smoke(c, 980, 520, 12, t + 1.3, "rgba(70,60,55,A)"); }
   // kış: kar

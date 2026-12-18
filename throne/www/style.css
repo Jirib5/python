@@ -2022,3 +2022,5 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-imar b { text-align: left; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--cream); font-size: 13px; }
 .rw-imar b small { color: var(--beige); opacity: .7; }
 .rw-imar span.y { color: #e0b64a; }
+.hm-hoca { display: flex; flex-wrap: wrap; gap: 4px; }
+.hm-hoca .b { padding: 3px 8px; font-size: 12px; }

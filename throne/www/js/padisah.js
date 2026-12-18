@@ -35,7 +35,7 @@ export function armyMul(g, a) {
 export function siegeMul(g, list) {
   const mine = list.filter(a => a.o === g.player && a.mix); if (!mine.length || !g.court) return 1;
   const n = mine.reduce((t, a) => t + a.n, 0), tp = mine.reduce((t, a) => t + a.n * (a.mix.top || 0), 0) / Math.max(1, n);
-  return clamp(1 + (tp - 0.05) * 4 + (pDone(g, "tophane") ? 0.1 : 0), 0.85, 1.8);
+  return clamp(1 + (tp - 0.05) * 4 + (pDone(g, "tophane") ? 0.1 : 0), 0.85, 1.8) * (spyMap(g, mine[0].p) ? 1.15 : 1);
 }
 const atCapital = p => p === "istanbul";
 export function canRecruit(g, p, id) {
@@ -61,6 +61,7 @@ export function recruitType(g, p, id, n) {
   if (here) { here.mix = blend(here.mix, here.n, mix, n); here.mor = (here.mor * here.n + mor * n) / (here.n + n); here.n += n; }
   else addArmy(g, pl, p, n, { mor, mix });
   if (id === "yen" && C) C.disiplin = clamp(C.disiplin - n / 1000 * (pDone(g, "yeniodalar") ? 0.3 : 0.6), 0, 100);
+  if (id === "yen" && C && C.ocak) C.ocak.mevcud += n;   // ocağın defterine yazılır, ulufesi artar
   return null;
 }
 
@@ -198,6 +199,9 @@ export function padisahMonth(g, R) {
 }
 // ------------------------------------------------------------ Sefer-i Hümâyun: ordular tek hedefe yürür
 export const seferCost = g => scaledCost(g, 6);
+// casus ağı (istihbarat) 2. seviyedeyse sefer hedefinin kale planları elimizde: kuşatma hızlanır
+export function spyMap(g, p) { const C = g.court, S = C && C.pad && C.pad.sefer, foe = g.owner[p]; return !!(S && S.p === p && C.ist && (C.ist.net[foe] || 0) >= 2); }
+export const spyNet = (g, foe) => !!(g.court && g.court.ist && (g.court.ist.net[foe] || 0) >= 2);
 export function seferTargets(g) {
   const pl = g.player, me = g.c[pl], out = [];
   const from = g.owner.istanbul === pl ? "istanbul" : Object.keys(g.owner).find(p => g.owner[p] === pl);
@@ -262,7 +266,7 @@ function cruiseMonth(g, R) {
   if (foes.length && r() < 0.3) {
     const e = foes[Math.floor(r() * foes.length)];
     const sA = f.n * f.mor * fleetMul(g, f) * (1 + sk * 0.03) * (0.75 + r() * 0.5), sB = e.n * e.mor * (0.75 + r() * 0.5);
-    if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; if (g.court.ist) g.court.ist.kor = clamp(g.court.ist.kor - 10, 5, 100); Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
+    if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; P.navWins = (P.navWins || 0) + 1; if (g.court.ist) g.court.ist.kor = clamp(g.court.ist.kor - 10, 5, 100); Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
     else { const lost = Math.round(f.n * 0.3); f.n -= lost; Q.lost += lost; f.mor = Math.max(0.2, f.mor - 0.3); g.c[pl].pres -= 3; Q.notes.push(COUNTRIES[e.o].short + _t(" donanmasına yenildik; ") + lost + _t(" gemi kaybettik.")); }
     g.fleets = g.fleets.filter(x => x.n > 0);
   }
