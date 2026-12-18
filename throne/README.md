@@ -43,6 +43,14 @@
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
 
+## 0.79.0 güncellemesi: büyük işler ve İstanbul
+- Kanal projeleri: Süveyş, Don-Volga ve Sakarya-İzmit kanalları; yıllarca sürer, yarım da kalabilir; biterse kalıcı gelir ve prestij getirir.
+- Kraliçe Elizabeth ile mektuplaşma (1579-1603): İspanya'ya karşı donanma, İngiliz bayrağı, Cezayir tutsakları.
+- Kutsal İttifak'a karşı denge: dört Hristiyan devletin üçü düşmanlaşınca Venedik'i koparmak, Fransa'yla yakınlaşmak ya da donanmayla gözdağı vermek.
+- İskân: zaferle alınan yere Yörük ve derviş yerleştirmek, yerli halkı korumak ya da sürgün göndermek.
+- İstanbul paneli: ambar, fiyatlar, huzursuzluk, halk, esnaf, kadılar ve padişahın sağlığı tek bakışta.
+- Padişahlık zorluğu (kolay, olağan, zor) ve kartın altında açılan padişahlık rehberi.
+
 ## 0.78.0 güncellemesi: saray, hanedan, ordu ve dış işler
 - Has oda ağaları: silahdar, çuhadar ve rikabdar ağalar seçilir; sadık ağa entrikayı azaltır, hırslı ağa rüşveti artırır, sert ağa sarayı huzursuz eder.
 - Darüssaade ağası: Haremeyn vakıfları için gelir; isteği kabul edilir, reddedilir ya da ağa Mısır'a sürülür.
