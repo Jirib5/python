@@ -23,6 +23,9 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.68.1: çizim dalı birleşti
+- Çizim dalının 0.63.0'ı (tek parça kollar, eller, başörtüsü) padişahlık dalına katıldı.
+
 ## 0.68.0 güncellemesi: padişahın bir günü
 
 - Divân-ı Hümâyun'un başında yeni kart: padişah günlerinin nasıl geçeceğini seçer: Divan, Harem, Av, İlim meclisi ya da Ocak teftişi. Her seçimin küçük ama her ay biriken bir etkisi var: Divan nizamı ve adaleti, Harem haremin huzurunu ve Haseki'nin sevgisini, Av binicilik ve kuvveti (nizam biraz düşer), İlim ulemanın gönlünü ve zekâyı, Ocak disiplini ve askerin moralini artırır.
@@ -87,6 +90,14 @@
 - Elçiler: kendi elçini yabancı saraya gönder (altı ayda bir, ilişki ısınır; düşman saray soğuk karşılayabilir). Yeni unvanlar: "İmar sahibi" (dört büyük yapı), "Akdeniz'in hâkimi" (üç deniz zaferi).
 - İstihbarat: sefer hedefinin sarayında 2. seviye casus ağın varsa kale planları elindedir; kuşatma %15 hızlanır.
 - Saray sahnesi: halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık, veba varken kapının üstünde kara bayrak.
+## 0.63.0 (çizim dalı) güncellemesi: kollar, eller ve başörtüsü
+- Kollar artık iki düz çubuk değil: omuzdan bileğe tek parça, dirsekte yumuşak kıvrılan bir yen. Omuz ucu gövdeye kaynıyor, bilekte yen hafifçe açılıyor ve ince şeritle bitiyor; el yenin ağzından çıkıyor. Kukla gibi yapıştırılmış görüntü kalktı.
+- Konuşma ekranında kalkan el: kol omuzdan iniyor, ön kol göğüs önünde kalkıyor; elin etrafındaki eski oval çizgi kaldırıldı.
+- Başörtüsü yeniden biçimlendi: başı yakından sarıyor, omuzların eğimini izleyerek iniyor, kenarları yuvarlak ve göğüste yumuşak bir U yapıyor; çene altında hafif gölge.
+- Kadınların gözleri de renkli (yeşil, mavi, ela, kahve…).
+
+## 0.62.0 güncellemesi: eller, omuz örtüsü ve göz renkleri
+
 ## 0.62.0 (çizim dalı) güncellemesi: eller, omuz örtüsü ve göz renkleri
 - Eller yeniden çizildi ("kürek" el): avuç ve parmaklar tek parça, yanda küçük bir başparmak. Dinlenen, konuşurken açılan ve bir şey tutan üç duruş; el yenden kolun yönünde çıkıyor.
 - Başörtüsü artık omuzları tamamen örtüyor ve kolların üstüne hafifçe iniyor; omuz üstü açıkta kalmıyor.

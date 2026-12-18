@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.68.1: çizim dalının 0.63.0'ı birleşti (tek parça kollar, yeni başörtüsü biçimi)
 - 0.68.0: Padişahın bir günü: aylık uğraş seçimi (Divan, Harem, Av, İlim, Ocak) ve beş küçük sahne (diğer oturum)
 - 0.67.0: Tebdil-i kıyafet: beş İstanbul sahnesi, sokak arka planı (diğer oturum)
 - 0.66.0: Sefer ve kaymakam: padişahın yokluğunda İstanbul'u kaymakam ya da Valide yönetir, fesat sahnesi (diğer oturum)
@@ -18,6 +19,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - 0.63.0: Saltanat vazifeleri, defterdar/nişancı/kazasker makamları, müsadere, Kütahya'dan gelenler, sekiz yeni saltanat nişanı (diğer oturum)
 - 0.62.0: Padişahın vasiyeti, padişahlık yıllarını anan son söz, saltanatın gerçek süresi ve Aralık 1622 sonu; Enderun, 1601-1622 tarihi ve yeni paşalar, Haseki ölümü ve yeni Haseki, nüfuzun etkileri, özelliklerin tahtta gelişmesi, yeniçeri kayıpları (diğer oturum)
 - 0.61.0: Padişahlık: ordu sınıfları, Hassa Mimarları, tersane, Sefer-i Hümâyun, Akdeniz seferi, imar defteri (diğer oturum)
+- 0.63.0 (çizim dalı): tek parça kollar, yeni başörtüsü biçimi
 - 0.62.0 (çizim dalı): kürek eller, omuz örtüsü, göz renkleri
 - 0.61.0 (çizim dalı): başörtüleri, saç ve kulak örtülü
 - 0.60.0: sakal, bıyık ve oturuş düzeltmeleri

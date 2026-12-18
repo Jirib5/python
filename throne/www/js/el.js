@@ -29,3 +29,38 @@ export function drawHand(ctx, wx, wy, ang, len, pose = "rest", o = {}) {
   }
   ctx.restore();
 }
+
+// Kol (yen): omuzdan dirseğe, dirsekten bileğe tek parça, kıvrımlı bir kumaş. Dirsekte keskin kırılma yok;
+// omuz ucu açık bırakılır (kontur çizilmez) ki kol gövdeye kaynasın, yapıştırılmış gibi durmasın.
+// Bilekte yen biraz genişler ve kenarında ince şerit olur; el oradan çıkar.
+// p: [sx, sy, ex, ey, hx, hy] · w0: omuzdaki en · w1: bilekteki en · döndürür: { a: bileğin yönü, x, y }
+export function sleeve(ctx, p, w0, w1, o = {}) {
+  const [sx, sy, ex, ey, wx, wy] = p, robe = o.robe || "#5a3a2a", line = o.line || dk(robe, 0.55);
+  const cx = ex * 0.75 + (sx + wx) / 8, cy = ey * 0.75 + (sy + wy) / 8;   // dirseğe doğru yumuşak bir yay (keskin kırılma ve katlanma olmaz)
+  const N = 14, L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, u = 1 - t;
+    const x = u * u * sx + 2 * u * t * cx + t * t * wx, y = u * u * sy + 2 * u * t * cy + t * t * wy;
+    let dx = 2 * u * (cx - sx) + 2 * t * (wx - cx), dy = 2 * u * (cy - sy) + 2 * t * (wy - cy); const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const w = (w0 + (w1 - w0) * t * t) / 2 * (1 + 0.08 * Math.sin(t * Math.PI));   // yen bileğe doğru açılır, dirsekte hafif dolgun
+    L.push([x - dy * w, y + dx * w]); R.push([x + dy * w, y - dx * w]);
+  }
+  const path = () => { ctx.beginPath(); ctx.moveTo(...L[0]); for (const q of L) ctx.lineTo(...q); for (let i = N; i >= 0; i--) ctx.lineTo(...R[i]); ctx.closePath(); };
+  path(); ctx.fillStyle = robe; ctx.fill();
+  ctx.save(); path(); ctx.clip();   // kumaşın iç yanı hafif gölgeli, dirsekte bir kıvrım
+  ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = (w0 + w1) * 0.18; ctx.beginPath(); ctx.moveTo(...R[0]); for (const q of R) ctx.lineTo(...q); ctx.stroke();
+  const m = N >> 1; ctx.strokeStyle = "rgba(0,0,0,.14)"; ctx.lineWidth = Math.max(1, w0 * 0.06); ctx.beginPath();   // dirsek içinde tek kısa kıvrım
+  ctx.moveTo(R[m - 1][0] * 0.75 + L[m - 1][0] * 0.25, R[m - 1][1] * 0.75 + L[m - 1][1] * 0.25); ctx.lineTo(R[m + 1][0] * 0.55 + L[m + 1][0] * 0.45, R[m + 1][1] * 0.55 + L[m + 1][1] * 0.45); ctx.stroke();
+  ctx.restore();
+  // dış hatlar: yalnız iki yan, omuz ucu açık
+  ctx.strokeStyle = line; ctx.lineWidth = o.lw || Math.max(1, w0 * 0.08); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const side of [L, R]) { ctx.beginPath(); ctx.moveTo(...side[2]); for (let i = 3; i <= N; i++) ctx.lineTo(...side[i]); ctx.stroke(); }
+  // bilekte yen ağzı: koyu iç ve ince şerit
+  ctx.beginPath(); ctx.moveTo(...L[N]); ctx.lineTo(...R[N]); ctx.stroke();
+  if (o.trim) {   // yen ağzında ince şerit, yenin içinde kalır
+    const k = 0.82, q = (A, B) => [A[0] * k + B[0] * (1 - k), A[1] * k + B[1] * (1 - k)];
+    const a1 = q(L[N], R[N]), b1 = q(R[N], L[N]), a0 = q(L[N - 1], R[N - 1]), b0 = q(R[N - 1], L[N - 1]);
+    ctx.fillStyle = o.trim; ctx.beginPath(); ctx.moveTo(...L[N]); ctx.lineTo(...R[N]);
+    ctx.lineTo(R[N][0] * 0.45 + R[N - 1][0] * 0.55, R[N][1] * 0.45 + R[N - 1][1] * 0.55); ctx.lineTo(L[N][0] * 0.45 + L[N - 1][0] * 0.55, L[N][1] * 0.45 + L[N - 1][1] * 0.55); ctx.closePath(); ctx.fill(); }
+  const dx = wx - cx, dy = wy - cy; return { a: Math.atan2(dy, dx), x: wx, y: wy };
+}
