@@ -23,6 +23,27 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.82.0: dallar yeniden birleşti
+- Kerem Kaya'nın 0.80.0 (hanedanla devam) ve 0.81.0 (Has Oda, İmar Dairesi, yeni saray planı) sürümleri, Şeref Ali Kalaycı tarafındaki 0.77.0–0.79.0 (saltanatın ayrıntıları; saray, hanedan, ordu ve dış işler; büyük işler ve İstanbul) ile birleşti.
+- İki tarafta da aynı adı taşıyan 0.79.0 sürümleri bu birleşmede tek sürüm çizgisine bağlandı.
+
+## 0.81.0: Has Oda, İmar Dairesi, yeni saray planı
+- **Has Oda (selamlık):** Enderun avlusunda padişahın kendi odası. Cülus törenindeki taht odası burada yaşar: İznik çinileri, altın kafesli pencereler, baldaken, tahtta yaşı ve sakalıyla bugünkü padişah, iki yanında solaklar. Odadaki her şey bir daireye açılır: taht (padişahın hâli), Divan kapısı, Harem kapısı, arzuhal rahlesi, hazine sandığı, pencere (İmar Dairesi), vakayiname.
+- **İmar Dairesi (şehremaneti):** yalnız kendi devletini gösteren harita (yabancı topraklar soluk, kendi şehirlerinin sınırları kesik çizgiyle). Sürükle, iki parmakla ya da tekerlekle büyüt; bir şehre çift dokun, kasaba açılır.
+- **Kasaba:** sur ya da çit, kale, Ulu Cami, çarşı, kadı konağı, liman ya da dere; şehrin büyüklüğüne göre 6–15 arsa ve 4–8 tarla. Arsalar mîrî (devletin), özel mülk ya da vakıftır.
+- **Yapılar:** mahalle evleri, dükkânlar, mahalle mescidi, çeşme, çifte hamam ve devletin selâtin yapıları (cami, medrese, imaret, kervansaray, bedesten, kışla, tophane, limanda tersane); tarlalarda buğday, bağ, bostan, su değirmeni. Her yapının bedeli ve süresi var; bir şehirde aynı anda en çok iki inşaat yürür. Bitenler gelire, tarım/ticaret/zanaat memnuniyetine ve huzura yazılır.
+- **İstimlak:** özel mülk ve vakıf arsası için şehremini divana gelir: rayiç bedel (ya da vakfa trampa), kadı hükmü (ya da Şeyhülislam fetvası), emr-i şerifle zor ya da vazgeçmek. Zor kullanılırsa mahalleli arsa başında toplanabilir; arsası alınan, aylar sonra divana şikâyete gelir.
+- **Saray planı:** Has Oda ve İmar Dairesi'nin yanı sıra mühürlü üç daire: Darphâne, Defterhâne, Yalı Köşkü (Bostancı Ocağı). Dokununca ileride ne olacakları yazar.
+
+## 0.80.0: hanedanla devam
+- Padişah Aralık 1622'den önce ölürse oyun bitmez: veliaht (yoksa en büyük şehzade) tahta çıkar. Son ekranda "Hanedanla devam et: Sultan X" düğmesi çıkar.
+- Cülus: yeni padişahın özellikleri şehzadelik terbiyesinden (ilim, kılıç, siyaset) gelir; saltanat sayacı sıfırlanır, Haseki Valide olur, kardeşler Kafes'e alınır, kız kardeşler haremde kalır.
+- Cülus bahşişi sahnesi: tam, yarım ya da hiç. 16 yaşından küçük padişahta Valide naiblik eder.
+- Oyun her durumda Aralık 1622'de biter; son ekran hanedanın bu sayfasını (hükümdarlar ve Kafes) sayar.
+
+## 0.79.0: dallar birleşti
+- Kerem'in 0.75–0.78 sürümleri ile lucid-dirac dalının ordu savunması (aşağıda "0.74.0 güncellemesi: ordular kendini savunur") tek sürümde birleşti.
+
 ## 0.66.0 (çizim dalı) güncellemesi: iç bahçe baştan
 - Güller artık top değil: her gül taç yaprakları ve içe kıvrılan sarmalıyla çiziliyor; renk, boy ve açıklık her birinde farklı, aralarında goncalar var.
 - Sol tarhta gül fidanları; sağ tarhta Osmanlı laleleri (alevli olanlar da var), sümbüller ve karanfil kenarlığı.
@@ -98,6 +119,11 @@
 
 ## 0.74.0: iki dal birleşti
 - Padişahlık dalının 0.73.0'ı (tebdil-i kıyafet, padişahın bir günü, bağlı beylikler ve Kırım, üç kayıt yuvası, saltanatın seyri, Celali zinciri, Sinan'ın çırakları ve iki selâtin camii) ile çizim dalının 0.65.0–0.66.0'ı (kâtip, muhafızlar, kalkan kol, mangala sonucu, yeni iç bahçe) tek sürümde.
+
+## 0.74.0 güncellemesi: ordular kendini savunur
+
+- Padişahlıkta harita olmadığı için oyuncunun seferde olmayan orduları artık kendi topraklarını kendileri savunuyor: kuşatılan ya da düşman girmiş şehre en yakın yeterli ordu yürür, isyancıya geçen şehirler geri alınmaya çalışılır, başkente yakın düşman varsa bir ordu İstanbul'a çekilir, barışta yabancı topraktaki ordu evine döner.
+- Düzeltme: Habsburg'la savaş açıkken emir verilmezse 1595'te Edirne ve İstanbul düşüyordu (Budin ve Belgrad'daki 75 bin asker yerinden kıpırdamıyordu). Aynı testte artık İstanbul elde kalıyor, Edirne geri alınıyor.
 
 ## 0.73.0 güncellemesi: Sinan'ın çırakları ve iki selâtin camii
 

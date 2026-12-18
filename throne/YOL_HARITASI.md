@@ -10,6 +10,10 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)
+- 0.81.0: Has Oda (taht odası), İmar Dairesi (kendi toprakları haritası, kasaba, arsa, tarla, istimlak), mühürlü daireler
+- 0.80.0: hanedanla devam: padişah 1622'den önce ölürse veliahtla sürer (cülus, bahşiş, Kafes)
+- 0.79.0: iki dal yeniden birleşti (Kerem'in 0.75–0.78'i ve ordu savunması)
 - 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
 - 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
 - 0.79.0: büyük işler ve İstanbul (kanallar, Elizabeth mektupları, Kutsal İttifak dengesi, iskân, İstanbul paneli, zorluk, rehber)
@@ -17,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - 0.77.0: saltanatın ayrıntıları: cülus sikkesi, Mısır irsaliyesi, esirler, ordugâh, Cuma selamlığı, tahrir, şehzade mektupları, hekimbaşı, eşref saati, Neden değişti?
 - 0.76.0: - 0.76.0: divan işleri (kadı, mukataa, bezirgânbaşı, humbaracı/lağımcı, giden elçi, tımar, şenlik, tarikat, patrik, basma kitap), kaftan ve hamam çizimi
 - 0.75.0: - 0.75.0: hamam yeniden (peştemal, göbek taşı, kurnada yıkanma), şal başörtüsü, kol ve el düzeltmeleri
+- 0.74.0 (lucid-dirac): ordu savunması: seferde olmayan ordular kendi topraklarını savunur
 - 0.74.0: iki dal birleşti (padişahlık 0.73 + çizim 0.65–0.66)
 - 0.73.0: Sinan'ın çırakları (Davud, Dalgıç Ahmed, Sedefkâr Mehmed), Yeni Cami ve Atmeydanı Selâtin Camii (diğer oturum)
 - 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
