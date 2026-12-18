@@ -288,7 +288,7 @@ export function groomHorse(cv, o = {}) {
       e.preventDefault();
       if (st.finished) return;
       const [px, py] = local(e), b = skipBox();
-      if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) { nextStep(true); return; }
+      if (px >= b.x - 14 && px <= b.x + b.w + 10 && py >= b.y - 14 && py <= b.y + b.h + 10) { nextStep(true); return; }   // parmak için geniş dokunma alanı
       pid = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       st.down = true; lastV = toV(px, py); st.ptr = lastV; press(...lastV);
     };

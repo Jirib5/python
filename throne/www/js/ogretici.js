@@ -66,6 +66,9 @@ const CSS = `
 #og svg.og-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #og .og-tip{position:absolute;max-width:min(380px,calc(100vw - 24px));background:linear-gradient(180deg,#4a0f1e,#2a0710);border:1px solid #E8C27A;border-radius:14px;padding:14px 16px 12px;color:#F4E7CC;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:left .35s ease,top .35s ease}
 #og .og-tip.card{max-width:min(620px,calc(100vw - 24px))}
+#og .og-tip{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#og .og-tip .og-row{position:sticky;bottom:-12px;margin:0 -16px -12px;padding:8px 16px 10px;background:#2a0710;border-top:1px solid rgba(232,194,122,.25)}
+@media (max-height:500px){#og .og-tabs{display:grid;grid-template-columns:1fr 1fr}#og .og-tab small{display:none}#og .og-tip p{font-size:14px;margin-bottom:6px}#og .og-map{margin:2px 0 8px}#og .og-tip h3{font-size:20px;margin-bottom:2px}}
 #og .og-tip h3{margin:0 0 6px;font-family:"Cormorant Garamond",serif;font-size:24px;color:#E8C27A;font-weight:600}
 #og .og-tip p{margin:0 0 10px;line-height:1.45;font-size:15px}
 #og .og-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -128,7 +131,7 @@ function show() {
   tip.className = "og-tip" + (s.card ? " card" : "");
   tip.innerHTML = `<h3>${s.t}</h3><p>${s.x}</p>${s.extra || ""}<div class="og-row">${s.card && !s.last ? `<button class="og-skip" type="button">${_t("Rehberi atla")}</button>` : `<span class="og-n">${s.card ? "" : n + " / " + real}</span>`}
     ${s.click ? `<span class="og-tap"><i></i>${_t("Dokun")}</span>` : `<button class="og-go" type="button">${s.last ? _t("Başla") : s.card ? _t("Gezdir") : _t("İleri")}</button>`}</div>`;
-  const go = tip.querySelector(".og-go"); if (go) { go.onclick = next; setTimeout(() => go.focus(), 50); }
+  const go = tip.querySelector(".og-go"); if (go) { go.onclick = next; setTimeout(() => go.focus({ preventScroll: true }), 50); }
   const sk = tip.querySelector(".og-skip"); if (sk) sk.onclick = end;
   place();
 }

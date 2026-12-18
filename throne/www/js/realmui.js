@@ -39,6 +39,8 @@ const cv = () => el("rw-map");
 export function openRealm(o = {}) {
   buildGeo();
   U.open = true; U.onClose = o.onClose || null;
+  // üst çubuk telefonda iki satıra kırılabilir: sağ panel onun gerçek yüksekliğinin altından başlasın ("Ay geçir"i örtmesin)
+  if (!U.topObs && window.ResizeObserver) { U.topObs = new ResizeObserver(() => { const t = el("rw-top"); if (t) el("realm").style.setProperty("--rwtop", t.offsetHeight + "px"); }); U.topObs.observe(el("rw-top")); }
   const tz = $("toasts"); if (tz) tz.innerHTML = "";   // şehzade oyunundan kalan bildirimler
   el("realm").hidden = false;
   document.documentElement.classList.add("realm-on");
