@@ -1,7 +1,7 @@
 // Öğretici: oyunun ekranını adım adım gösterir. Ekranın geri kalanı kararır, gösterilen yer altın bir
 // halkayla çevrilir ve bir ok onu gösterir. "Dokun" adımlarında oyuncu yalnızca o düğmeye basabilir;
 // başka yere dokunmak işe yaramaz, halka bir kez sallanır. İlk kartta ekranı özetleyen bir şema durur.
-// Saat rehber boyunca durur. THRONE.ogretici() ile ya da adresin sonuna ?ogretici yazarak açılır.
+// Saat rehber boyunca durur. Yeni oyunda bir kez kendiliğinden açılır; Ayarlar'dan yeniden açılabilir.
 import { _t } from "./i18n.js";
 import { R } from "./state.js";
 
@@ -52,7 +52,7 @@ const STEPS = () => [
   { sel: '#nav [data-tab="ozellik"]', click: true, t: _t("Özellikler"), x: _t("Becerilerin burada. Dokun.") },
   { sel: "#s-ozellik", t: _t("Özellikler"), x: _t("Akıl, kılıç, ok, binicilik, siyaset... Ders ve talimle artar. Tahta giden yol bunlardan geçer.") },
   { sel: '#nav [data-tab="bugun"]', click: true, t: _t("Bugün"), x: _t("Her gün buradan başlarsın. Dokun.") },
-  { card: true, t: _t("Hazırsın"), x: _t("Bugün sekmesindeki ilk görevle başla."), last: true },
+  { card: true, t: _t("Hazırsın"), x: _t("Bugün sekmesindeki ilk görevle başla. Bu rehberi Ayarlar'dan yeniden açabilirsin."), last: true },
 ];
 
 const CSS = `
