@@ -23,12 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 0.82.0: kaos ve seçimler (oyunun ilerisi)
+## 0.83.0: kaos ve seçimler (oyunun ilerisi)
 - Devlet yoruldukça büyük olaylar gelir (her ay en çok bir tane, aralarında 4–8 ay; bazı seçimlerin sonucu aylar sonra döner):
   - **Ortacami'de ayak divanı:** nizam, disiplin ya da huzur düşükse ocak ve ulemanın bir kısmı baş ister. Başları ver, bahşiş dağıt, bostancılarla bastır ya da ayak divanına kendin çık. Bastırma ya da konuşma tutmazsa **hal'**: padişah tahttan indirilir, Kafes'teki kardeş (yoksa veliaht) tahta çıkar, eski padişah Kafes'e girer. Kafes'te büyüyen şehzade devlet görmemiştir.
   - **Genç zabitlerin planı ve Haile** (1617 sonrası): hac bahanesiyle Anadolu'ya geçip yeni ordu kurmak. Plan duyulursa Atmeydanı ayaklanır: ya Ocak kırılır ya taht el değiştirir.
   - **Sahte şehzade Yahya:** Avrupa saraylarında tahta varis olduğunu söyleyen biri; ihmal edilirse Kazaklarla Karadeniz'e iner.
   - **Hac kervanı basıldı**, **Felemenk ahdnamesi**, **Kafes'te fısıltı** (kardeşin etrafında halka; Fatih kanunu da bir seçenek), **Yemen'de İmam Kasım** (ihmal edilirse Yemen elden çıkar), **terhis edilen sekbanlar** (Celali gücüne yazılır), **Mısır'da sipahi isyanı**, **dükkân açan yeniçeri**.
+## 0.82.0: dallar yeniden birleşti
+- Kerem Kaya'nın 0.80.0 (hanedanla devam) ve 0.81.0 (Has Oda, İmar Dairesi, yeni saray planı) sürümleri, Şeref Ali Kalaycı tarafındaki 0.77.0–0.79.0 (saltanatın ayrıntıları; saray, hanedan, ordu ve dış işler; büyük işler ve İstanbul) ile birleşti.
+- İki tarafta da aynı adı taşıyan 0.79.0 sürümleri bu birleşmede tek sürüm çizgisine bağlandı.
 
 ## 0.81.0: Has Oda, İmar Dairesi, yeni saray planı
 - **Has Oda (selamlık):** Enderun avlusunda padişahın kendi odası. Cülus törenindeki taht odası burada yaşar: İznik çinileri, altın kafesli pencereler, baldaken, tahtta yaşı ve sakalıyla bugünkü padişah, iki yanında solaklar. Odadaki her şey bir daireye açılır: taht (padişahın hâli), Divan kapısı, Harem kapısı, arzuhal rahlesi, hazine sandığı, pencere (İmar Dairesi), vakayiname.
@@ -66,6 +69,14 @@
 - Mangala kuralı açıkça yazıyor: dokununca taşlar sağa dağılır; son taşın rakibin kuyusunu çift yaparsa o taşlar senin olur.
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
+
+## 0.79.0 güncellemesi: büyük işler ve İstanbul
+- Kanal projeleri: Süveyş, Don-Volga ve Sakarya-İzmit kanalları; yıllarca sürer, yarım da kalabilir; biterse kalıcı gelir ve prestij getirir.
+- Kraliçe Elizabeth ile mektuplaşma (1579-1603): İspanya'ya karşı donanma, İngiliz bayrağı, Cezayir tutsakları.
+- Kutsal İttifak'a karşı denge: dört Hristiyan devletin üçü düşmanlaşınca Venedik'i koparmak, Fransa'yla yakınlaşmak ya da donanmayla gözdağı vermek.
+- İskân: zaferle alınan yere Yörük ve derviş yerleştirmek, yerli halkı korumak ya da sürgün göndermek.
+- İstanbul paneli: ambar, fiyatlar, huzursuzluk, halk, esnaf, kadılar ve padişahın sağlığı tek bakışta.
+- Padişahlık zorluğu (kolay, olağan, zor) ve kartın altında açılan padişahlık rehberi.
 
 ## 0.78.0 güncellemesi: saray, hanedan, ordu ve dış işler
 - Has oda ağaları: silahdar, çuhadar ve rikabdar ağalar seçilir; sadık ağa entrikayı azaltır, hırslı ağa rüşveti artırır, sert ağa sarayı huzursuz eder.

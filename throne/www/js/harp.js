@@ -105,7 +105,7 @@ export function harpMonth(g, R) {
   if (now % 6 === 0) { const c = pick(EURO.filter(x => g.c[x] && g.c[x].alive)); if (c) { if (hr.drag === "rum") fx.rel(g, c, 1); else if (hr.drag === "donme") { fx.rel(g, c, 2); g.court.rusvet = clamp((g.court.rusvet || 0) + 0.5, 0, 100); } else adlMod(g, "ulema", 0.5); } }
   if (!R || !R.events) return;
   if (P && P.sefer && P.sefer.sultan && hr.meclisAt < P.sefer.start) { hr.meclisAt = P.sefer.start; R.events.push({ court: meclisScene(g, P.sefer.foe) }); return; }
-  const M = C.mev; if (M && M.ambar != null && M.ambar < 4 && now - hr.iaseAt > 8) { hr.iaseAt = now; R.events.push({ court: iaseScene(g) }); return; }
+  const M = C.mev; if (M && M.ambar != null && M.ambar < 4 && now - hr.iaseAt > 14) { hr.iaseAt = now; R.events.push({ court: iaseScene(g) }); return; }
   if (now >= hr.serhadAt) { hr.serhadAt = now + 14 + Math.floor(Math.random() * 8); const s = serhadScene(g); if (s) { R.events.push({ court: s }); return; } }
   if (now >= hr.madenAt) { hr.madenAt = now + 24 + Math.floor(Math.random() * 12); R.events.push({ court: madenScene(g) }); return; }
   if (now >= hr.sigAt) { hr.sigAt = now + 48 + Math.floor(Math.random() * 30); const s = sigScene(g); if (s) { R.events.push({ court: s }); return; } }

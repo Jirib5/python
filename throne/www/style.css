@@ -2035,6 +2035,13 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-sl p { margin: 6px 0 0; font-size: 13px; }
 .rw-sl .sl-h { font-weight: 700; color: var(--gold, #d8b25a); }
 .rw-sr p { margin: 6px 0 0; font-size: 13px; }
+.rw-uz p, .rw-hr p { margin: 6px 0 0; font-size: 13px; }
+.rw-uz .uz-ist { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-top: 4px; }
+.rw-uz .uz-ist b { font-size: 13px; color: var(--gold, #d8b25a); }
+.rw-uz .uz-reh { margin-top: 8px; font-size: 13px; }
+.rw-uz .uz-reh summary { cursor: pointer; color: var(--gold, #d8b25a); min-height: 32px; display: flex; align-items: center; }
+.rw-uz .uz-reh ul { margin: 4px 0 0 18px; padding: 0; }
+.rw-uz .uz-reh li { margin: 3px 0; }
 
 /* ---------- İmar Dairesi ve Has Oda (0.81) */
 #rw-imar, #rw-taht { position: absolute; inset: 0; z-index: 28; background: #1a0a08; touch-action: none; }
