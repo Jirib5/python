@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.60.0: 0.60.0: sakal, bıyık ve oturuş düzeltmeleri
 - 0.59.0: Yeni sarık ve karakter tasarımı (bütün karakterler)
 - 0.58.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı
 - 0.57.0: Padişahlık saraydan yönetilir; dünya haritası kaldırıldı (diğer oturum)

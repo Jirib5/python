@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.60.0 güncellemesi: sakal, bıyık ve oturuş
+- Sakallar artık yüzün kendi kenarından çıkıyor: dış kenar yüzü izliyor, yanakta tene yumuşak geçiyor, çenenin altında boyna gölge düşüyor. Sonradan takılmış gibi durmuyor.
+- Bıyık üst dudağı tamamen örtüyor; bıyıklı yüzlerde ağız dar ve bıyığın altında kalıyor, dudak bıyıktan taşmıyor.
+- Sahnedeki küçük figürlerde de sakal ve bıyık aynı biçimde düzeltildi.
+- Minderde oturan karakterler tek parça: omuz, bel, kalça ve dizler kesintisiz bir kaftan çizgisiyle bağlanıyor; daha ince, daha doğal oranlar, bele oturan kuşak.
+
 ## 0.59.0 güncellemesi: yeni sarık ve karakter tasarımı
 - Bütün sarıklar yeniden çizildi: başı saran yuvarlak kavuk, alt kenarı alnı ve şakakları izliyor; alında hafif gölge, tepede renkli külah, eğri sargı çizgileri, sağda gölge, solda ışık.
 - Şehzadenin ve Murad'ın sarığında ortada sorguç: tüy ve altın yuvada yakut.
