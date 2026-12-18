@@ -214,7 +214,7 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   const hoof = (pts) => { ctx.fillStyle = "#2e2218"; ctx.beginPath(); pts.forEach(([a, b], i) => ctx[i ? "lineTo" : "moveTo"](a * s, b * s)); ctx.closePath(); ctx.fill(); };
   const front = (h, k) => {
     const col = dk(coat, k);
-    fill(col, [[h - 0.06, -0.52], [h - 0.04, -0.4], [h - 0.027, -0.31], [h - 0.019, -0.22], [h - 0.024, -0.105], [h - 0.012, -0.06], [h - 0.02, -0.01, 1], [h + 0.042, -0.01, 1], [h + 0.03, -0.05, 1], [h + 0.013, -0.085], [h + 0.011, -0.115], [h + 0.014, -0.22], [h + 0.024, -0.31], [h + 0.04, -0.41], [h + 0.055, -0.53]], dk(coat, k * 0.62));
+    fill(col, [[h - 0.055, -0.52], [h - 0.042, -0.4], [h - 0.033, -0.31], [h - 0.027, -0.22], [h - 0.03, -0.105], [h - 0.012, -0.06], [h - 0.02, -0.01, 1], [h + 0.042, -0.01, 1], [h + 0.03, -0.05, 1], [h + 0.013, -0.085], [h + 0.018, -0.115], [h + 0.022, -0.22], [h + 0.03, -0.31], [h + 0.042, -0.41], [h + 0.05, -0.53]], dk(coat, k * 0.62));
     hoof([[h - 0.022, -0.035], [h + 0.034, -0.035], [h + 0.048, 0], [h - 0.024, 0]]);
   };
   const hind = (h, k) => {
@@ -230,44 +230,32 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   for (let i = 0; i < 4; i++) stroke(dk(mane, 0.75), [[-0.5 - i * 0.01, -0.76], [-0.56 - i * 0.008, -0.62], [-0.565 + sw * 0.7 - i * 0.008, -0.45], [-0.575 + sw - i * 0.005, -0.33]], 0.003);
   hind(-0.27, 1); front(0.39, 1);
   // gövde: göğüs, karın, böğür, sağrı, bel, sırt, cidago
-  const g = ctx.createLinearGradient(0, -s * 0.83, 0, -s * 0.43); g.addColorStop(0, coat); g.addColorStop(0.6, coat); g.addColorStop(1, dk(coat, 0.86));
-  fill(g, [[0.47, -0.62], [0.445, -0.53], [0.36, -0.47], [0.24, -0.435 - breathe], [0.05, -0.425 - breathe], [-0.13, -0.445], [-0.22, -0.5], [-0.3, -0.56], [-0.42, -0.6], [-0.5, -0.69], [-0.46, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.15, -0.815], [0.3, -0.77], [0.43, -0.7]]);
-  // kas hatları: omuz, dirsek, kalça kemiği, böğür
-  const mus = dk(coat, 0.8);
-  stroke(mus, [[0.17, -0.8], [0.3, -0.68], [0.42, -0.58]], 0.0035);
-  stroke(mus, [[0.31, -0.5], [0.35, -0.56], [0.33, -0.6]], 0.003);
-  stroke(mus, [[-0.27, -0.79], [-0.3, -0.73], [-0.27, -0.68]], 0.003);
-  stroke(mus, [[-0.2, -0.75], [-0.25, -0.62], [-0.22, -0.52]], 0.003);
-  ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.ellipse(-s * 0.05, -s * 0.73, s * 0.3, s * 0.04, 0, 0, TAU); ctx.fill();
+  const g = coat;
+  // gövde, boyun ve baş tek bir siluet: dikiş yok. Boyun noktaları başın sallanışıyla birlikte döner.
+  const nod = Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.85 ? 0.18 : 0) + (o.eat || 0), cn = Math.cos(nod), sn = Math.sin(nod);
+  const tf = ([a, b]) => [0.36 + a * cn - b * sn, -0.7 + a * sn + b * cn];
+  const NK = [[-0.14, -0.18], [0.0, -0.27], [0.12, -0.35], [0.2, -0.387], [0.27, -0.372], [0.35, -0.282], [0.42, -0.182], [0.465, -0.125], [0.478, -0.09], [0.46, -0.062], [0.42, -0.06], [0.37, -0.098], [0.31, -0.128], [0.255, -0.16], [0.2, -0.2], [0.15, -0.1], [0.13, 0.0]].map(tf);
+  fill(g, [[0.47, -0.62], [0.445, -0.53], [0.36, -0.47], [0.24, -0.435 - breathe], [0.05, -0.425 - breathe], [-0.13, -0.445], [-0.22, -0.5], [-0.3, -0.56], [-0.42, -0.6], [-0.5, -0.69], [-0.46, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81], ...NK]);
   const tk = o.tack || (o.saddle ? { eyer: { col: "#7a1f2b", trim: "#E8C27A" } } : {});
   standTackBody(ctx, s, t, tk, breathe * s);
   // boyun ve baş: ara sıra başını sallar; yemlikte başını eğer
-  const nod = Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.85 ? 0.18 : 0) + (o.eat || 0);
   ctx.save(); ctx.translate(s * 0.36, -s * 0.7); ctx.rotate(nod);
-  const ng = ctx.createLinearGradient(-s * 0.2, -s * 0.3, s * 0.1, 0); ng.addColorStop(0, coat); ng.addColorStop(1, dk(coat, 0.92));
-  const NK = [[-0.25, -0.1], [-0.12, -0.205], [0.0, -0.29], [0.1, -0.352], [0.155, -0.338], [0.215, -0.245], [0.265, -0.15], [0.298, -0.1], [0.307, -0.066], [0.29, -0.044], [0.25, -0.048], [0.212, -0.085], [0.165, -0.112], [0.12, -0.165], [0.075, -0.1], [0.06, 0.02], [0.085, 0.09], [-0.11, 0.08]];
-  fill(ng, NK, null);
-  ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.2, s * 0.004); smoothPath(ctx, NK.slice(0, 17), s, false); ctx.stroke();   // gövdeye kaynayan dip çizilmez
-  // yanak (çene kemiği), burun ucu, burun deliği, ağız
-  stroke(dk(coat, 0.8), [[0.12, -0.2], [0.16, -0.17], [0.2, -0.125], [0.2, -0.1]], 0.0035);
-  ctx.fillStyle = dk(coat, 0.86); smoothPath(ctx, [[0.262, -0.115], [0.298, -0.1], [0.307, -0.066], [0.29, -0.044], [0.25, -0.048], [0.245, -0.08]], s); ctx.fill();
-  E(ctx, dk(coat, 0.5), s * 0.282, -s * 0.088, s * 0.011, s * 0.007, -0.6);
-  stroke(dk(coat, 0.55), [[0.292, -0.056], [0.27, -0.058], [0.252, -0.064]], 0.003);
+  // yanak, burun deliği, ağız
+  stroke(dk(coat, 0.8), [[0.22, -0.245], [0.27, -0.215], [0.31, -0.16]], 0.0035);
+  E(ctx, dk(coat, 0.5), s * 0.455, -s * 0.105, s * 0.011, s * 0.007, -0.6);
+  stroke(dk(coat, 0.55), [[0.462, -0.07], [0.44, -0.074], [0.42, -0.078]], 0.003);
   // kulaklar
-  fill(dk(coat, 0.88), [[0.085, -0.345], [0.075, -0.4], [0.08, -0.43, 1], [0.105, -0.395], [0.11, -0.35]]);
-  fill(coat, [[0.105, -0.35], [0.103, -0.405], [0.112, -0.44, 1], [0.13, -0.4], [0.135, -0.345]]);
-  stroke(dk(coat, 0.7), [[0.112, -0.42], [0.118, -0.38], [0.12, -0.355]], 0.0025);
-  // göz: badem, kirpik, parıltı
-  ctx.fillStyle = "#1c120a"; ctx.beginPath(); ctx.ellipse(s * 0.148, -s * 0.288, s * 0.016, s * 0.011, 0.5, 0, TAU); ctx.fill();
-  E(ctx, "rgba(255,255,255,.75)", s * 0.153, -s * 0.292, s * 0.004, s * 0.003);
-  stroke(dk(coat, 0.65), [[0.13, -0.3], [0.15, -0.305], [0.168, -0.29]], 0.0025);
-  // yele: yelenin kökünden boynun yanına dökülen tutamlar, alnında perçem
-  for (let i = 0; i < 11; i++) {
-    const u = i / 10, cx = 0.095 - u * 0.33, cy = -0.35 + u * 0.24, l = 0.06 + Math.sin(i * 1.7) * 0.012, w = Math.sin(t * 1.8 + i) * 0.006;
-    fill(i % 2 ? mane : dk(mane, 0.88), [[cx + 0.022, cy - 0.012], [cx - 0.008, cy + l * 0.5], [cx - 0.03 + w, cy + l, 1], [cx - 0.02, cy + l * 0.45], [cx - 0.022, cy - 0.006]], null);
-  }
-  stroke(mane, [[0.1, -0.36], [0.06, -0.31], [-0.04, -0.255], [-0.14, -0.19], [-0.23, -0.115]], 0.016);
-  fill(mane, [[0.1, -0.36], [0.135, -0.345], [0.15, -0.31 + Math.sin(t * 1.7) * 0.004, 1], [0.12, -0.33]], null);
+  const ear = (col, pts) => { fill(col, pts, null); ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.2, s * 0.004); smoothPath(ctx, pts.slice(0, -1), s, false); ctx.stroke(); };
+  ear(dk(coat, 0.88), [[0.17, -0.375], [0.16, -0.44], [0.168, -0.47, 1], [0.193, -0.43], [0.2, -0.38]]);
+  ear(coat, [[0.195, -0.385], [0.195, -0.445], [0.205, -0.48, 1], [0.222, -0.44], [0.232, -0.38]]);
+  // göz
+  ctx.fillStyle = "#1c120a"; ctx.beginPath(); ctx.ellipse(s * 0.262, -s * 0.318, s * 0.016, s * 0.012, 0.4, 0, TAU); ctx.fill();
+  E(ctx, "rgba(255,255,255,.75)", s * 0.267, -s * 0.322, s * 0.004, s * 0.003);
+  // yele: yelenin kökünden boynun yanına dökülür; alında perçem
+  { const w = k => Math.sin(t * 1.6 + k) * 0.006;
+    fill(mane, [[0.2, -0.398], [0.1, -0.352], [-0.0, -0.29], [-0.1, -0.222], [-0.2, -0.15], [-0.27, -0.1], [-0.25, -0.06, 1], [-0.2, -0.095 + w(1)], [-0.14, -0.13 + w(2)], [-0.08, -0.17 + w(3)], [-0.02, -0.215 + w(4)], [0.04, -0.255 + w(5)], [0.1, -0.29 + w(6)], [0.16, -0.33]], dk(mane, 0.75));
+    for (let i = 0; i < 7; i++) { const u = i / 6, x0 = 0.17 - u * 0.4, y0 = -0.375 + u * 0.25; stroke(dk(mane, 0.8), [[x0, y0], [x0 - 0.03, y0 + 0.035], [x0 - 0.045, y0 + 0.07 + w(i)]], 0.003); }
+    fill(mane, [[0.2, -0.395], [0.24, -0.38], [0.255, -0.345 + w(7), 1], [0.225, -0.36]], null); }
   standTackHead(ctx, s, t, tk);
   ctx.restore();
   if (tk.gogus) { // göğüslük: göğsü saran gümüş kayış ve nazarlık
@@ -302,15 +290,15 @@ function standTackHead(ctx, s, t, tk) {
   const y = tk.yular;
   if (y) {
     ctx.strokeStyle = y.col; ctx.lineWidth = s * (y.rope ? 0.01 : 0.014); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(s * 0.12, -s * 0.34); ctx.lineTo(s * 0.225, -s * 0.105); ctx.stroke();          // yanak kayışı
-    ctx.beginPath(); ctx.moveTo(s * 0.215, -s * 0.09); ctx.lineTo(s * 0.272, -s * 0.14); ctx.stroke();          // burunluk
-    if (!y.rope) { ctx.beginPath(); ctx.moveTo(s * 0.09, -s * 0.345); ctx.lineTo(s * 0.16, -s * 0.33); ctx.stroke(); E(ctx, y.metal, s * 0.222, -s * 0.1, s * 0.013, s * 0.013); }
-    ctx.beginPath(); ctx.moveTo(s * 0.222, -s * 0.095); ctx.quadraticCurveTo(s * 0.05, s * 0.04 + Math.sin(t * 1.4) * s * 0.01, -s * 0.16, -s * 0.03); ctx.stroke(); // dizgin
+    ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.37); ctx.lineTo(s * 0.37, -s * 0.11); ctx.stroke();           // yanak kayışı
+    ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.09); ctx.lineTo(s * 0.43, -s * 0.17); ctx.stroke();          // burunluk
+    if (!y.rope) { ctx.beginPath(); ctx.moveTo(s * 0.19, -s * 0.38); ctx.lineTo(s * 0.27, -s * 0.365); ctx.stroke(); E(ctx, y.metal, s * 0.37, -s * 0.105, s * 0.013, s * 0.013); }
+    ctx.beginPath(); ctx.moveTo(s * 0.37, -s * 0.1); ctx.quadraticCurveTo(s * 0.12, s * 0.05 + Math.sin(t * 1.4) * s * 0.01, -s * 0.16, -s * 0.03); ctx.stroke(); // dizgin
   }
   if (tk.alin) {
-    E(ctx, tk.alin.gem, s * 0.135, -s * 0.345, s * 0.017, s * 0.017);
-    ctx.fillStyle = tk.alin.col; ctx.beginPath(); ctx.moveTo(s * 0.12, -s * 0.36);
-    ctx.quadraticCurveTo(s * 0.06 + Math.sin(t * 2) * s * 0.01, -s * 0.46, s * 0.09, -s * 0.55); ctx.quadraticCurveTo(s * 0.15, -s * 0.46, s * 0.15, -s * 0.36); ctx.fill();
+    E(ctx, tk.alin.gem, s * 0.235, -s * 0.385, s * 0.017, s * 0.017);
+    ctx.fillStyle = tk.alin.col; ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.4);
+    ctx.quadraticCurveTo(s * 0.16 + Math.sin(t * 2) * s * 0.01, -s * 0.5, s * 0.19, -s * 0.59); ctx.quadraticCurveTo(s * 0.25, -s * 0.5, s * 0.25, -s * 0.4); ctx.fill();
   }
 }
 // Oturan insan: minderde bağdaş kurmuş; omuzlu kaftan, iç entari, kuşak, iki kol, yüz ve başlık.
