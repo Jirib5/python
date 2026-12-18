@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.44.0 güncellemesi: düzeltmeler, insanlar, atlar ve yeni mekânlar (D, E, F partileri)
+
+- Oyun başında üst üste açılan pencereler ayrıldı; bildirimler pencere açıkken bekliyor, saatin üstüne binmiyor.
+- Ayakta duran insan yeniden çizildi: yüz, kaş, sakal, kollar, pabuç, kuşak, sarık, börk, yaşmak.
+- Atlar gerçek oranlarla yeniden çizildi: duran at tek parça siluet (baş, boyun, gövde dikişsiz), dizli bacaklar, yele; koşan at ve süvarinin yüzü.
+- Hamam, şifahane, mutfak ve selamlık yeni sade sahnelerde, içlerinde iş gören insanlarla. Odada yatak; gece daha karanlık.
+- Öğretici rehber hazır (karartma, altın halka, ok, zorunlu dokunma); onay bekliyor, şimdilik yalnız THRONE.ogretici() ile açılır.
+
 ## 0.43.0 güncellemesi: kitaplar ve görseller (B ve C partileri)
 
 - Kitaplar artık oyunu öğretiyor: her okuma en fazla bir yeni bilgi verir (ne yaparsan ne olur: divan saatleri, bahşiş, düello, kılıç bileme, devamlılık, kervan, ulufe…). Uzun kitaplarda bilgiler günlere eşit yayılır; arada bir gün "dünkü konu pekişti" denir.

@@ -21,6 +21,7 @@ import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
 import "./rehber.js";
+import { startTutorial } from "./ogretici.js";
 import "./gorevler.js";
 import "./av.js";
 import "./diyarlar.js";
@@ -480,6 +481,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 // Deneme kancaları (oyuncu görmez)
 window.THRONE = {
+  ogretici: () => startTutorial(),
   state: () => S, rt: R, step, act: (n, a) => ACTIONS[n](a), openScene,
   choose: i => { const ch = R.scene && R.scene.choices[i]; if (ch && !ch.disabled && !R.scene.busy) return ch.fn(); },
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? _t(" [kapalı]") : "")) : [],
