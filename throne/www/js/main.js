@@ -29,6 +29,7 @@ import "./kervan.js";
 import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
 import "./boards.js";
+import "./gece.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";

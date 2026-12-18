@@ -569,9 +569,10 @@ SC.oda = c => {
   rug(ctx, 0, 722, VW, 120, "#6a1a24");
   // yatak: halının üstüne serilmiş döşek, yastık ve yorgan; gece içinde sen uyursun
   const lk = (hooks.playerLook && hooks.playerLook()) || {};
-  if (!c.awake && !c.o.empty) SC._lying(ctx, 760, 790, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: lk.robe || "#2f6b55" });
+  const asleep = c.o.asleep === undefined ? !c.awake : c.o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
+  if (asleep && !c.o.empty) SC._lying(ctx, 760, 790, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: lk.robe || "#2f6b55" });
   else { R(ctx, "rgba(0,0,0,.2)", 766, 774, 392, 18); R(ctx, "#efe6d2", 760, 750, 392, 34, "#b8a888"); R(ctx, "#2f4a6e", 860, 740, 290, 30, "#1a2a44"); ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 2; ctx.strokeRect(868, 746, 274, 18); E(ctx, "#f4efe4", 806, 748, 40, 14); }
-  if (c.awake && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
+  if (!asleep && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
 };
 // Duvardaki harita: babanın hediyesi. Kütahya'da yanıp sönen bir işaret, Zigetvar'a akan yol, Akdeniz'de bir kadırga.
 function wallMap(ctx, x, y, w, h, t) {
