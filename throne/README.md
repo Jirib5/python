@@ -21,6 +21,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.41.0 güncellemesi: mevsim, hasat ve fiyatlar (padişahlık, 4. parti)
+- **Yeni pencere "Mevsim ve ambar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/mevsim.js`. Üst çubuktaki tarihin yanında artık mevsim de yazar.
+- **Mevsimler:** kışın düşman toprağında kışlayan ordu erir ve morali düşer, denizdeki donanma fırtınaya yakalanabilir, Mısır'dan buğday gelmez.
+- **Hasat ve devlet ambarı:** her ağustos harman kalkar (bereketli, iyi, orta, kötü ya da felaket). Ambar şehirleri ve orduyu besler; boşalırsa halk ayaklanır, ordunun morali düşer. Ambarı yoksula açmak, fazlayı satmak, Mısır'dan buğday getirmek ve yeni ambarlar yaptırmak mümkün. Kötü harmanda öşrü yarıya indirebilirsin.
+- **İklim olayları:** kuraklık, çekirge, sel, sert kış ve bereketli bahar yağmurları; her biri seçimli bir sahne ve harmanı etkiler.
+- **Akçe ve fiyatlar:** akçenin ayarı ve 1566'ya göre fiyat endeksi. Amerika gümüşü fiyatları yavaşça yükseltir; tağşiş hızlandırır, tashih yavaşlatır. Narh halkı sevindirir, esnafı kızdırır. Ulufe gideri fiyatlarla birlikte artar. Divandaki ve aylık arzdaki tağşiş kararları da akçenin ayarını düşürür.
+
 ## 0.40.0 güncellemesi: ocak ve ulema (padişahlık, 3. parti)
 - **Yeni pencere "Ocak ve ulema"** (Cihan ekranında sağ panel). Yeni dosya `www/js/ocak.js`.
 - **Yeniçeri Ocağı:** mevcut nefer ve moral. Ulufe üç ayda bir dağıtılır: tam ve vaktinde, bozuk akçeyle (hazine yarısını kazanır, asker fark edebilir) ya da geciktir. Moral ordunun cesaretine ve ocak disiplinine yansır. Tüfek talimi (3 kademe; tüfek teknolojisini de ilerletir) ve evlenme izni.

@@ -23,6 +23,7 @@ import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct } from "./harem.js";
 import { ocakMonth, ocakHtml, ocakAct } from "./ocak.js";
+import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
 const U = {
@@ -267,7 +268,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: res.moves.length || res.battles.length ? 1500 : 500, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -392,7 +393,7 @@ function renderTop() {
   el("rw-flag").style.background = k.col;
   el("rw-cname").textContent = k.short;
   el("rw-ruler").textContent = k.title + " " + c.ruler[0];
-  el("rw-date").textContent = dateStr();
+  el("rw-date").textContent = dateStr() + (G.court ? " · " + seasonLabel(G) : "");
   el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
   el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>kaynak ${kfmt(c.mp)}</small>`;
   el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>gemi</small>`;
@@ -453,7 +454,7 @@ function renderSide() {
       ${me.allies.length ? _t`<p class="rw-ally">Müttefikler: ${chips(me.allies, "ally")}</p>` : ""}
       ${G.tributes.filter(t => t.to === pl || t.from === pl).map(t => `<p class="rw-tip">${t.to === pl ? esc(COUNTRIES[t.from].short) + _t(" sana yılda ") + t.amt + _t(" bin altın haraç ödüyor.") : esc(COUNTRIES[t.to].short) + _t("'a yılda ") + t.amt + _t(" bin altın ödüyorsun.")}</p>`).join("")}
       ${G.court ? courtSummary() : ""}
-      <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Halk ve adalet"), "halk") + (G.court.sehzade ? btn(_t("Harem ve hanedan"), "harem") : "") + btn(_t("Ocak ve ulema"), "ocak") + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
+      <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Halk ve adalet"), "halk") + (G.court.sehzade ? btn(_t("Harem ve hanedan"), "harem") : "") + btn(_t("Ocak ve ulema"), "ocak") + btn(_t("Mevsim ve ambar"), "mevsim") + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
       <p class="rw-tip">Bir orduya, donanmaya ya da şehre dokun. Başka bir devletle konuşmak için onun toprağına dokun.</p>`;
   }
   el("rw-side").innerHTML = html;
@@ -571,6 +572,7 @@ function courtSummary() {
   return _t`<p class="rw-court">Sadrazam <b>${esc(sd)}</b> · Kaptan-ı derya <b>${esc(kp)}</b>${mt ? _t` · Murad: <b>${esc(mt)}</b>` : ""}</p>`;
 }
 function haremModal() { keepScroll(_t("Harem ve hanedan"), () => { modal(_t("Harem ve hanedan"), haremHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
+function mevsimModal() { keepScroll(_t("Mevsim ve ambar"), () => { modal(_t("Mevsim ve ambar"), mevsimHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function ocakModal() { keepScroll(_t("Ocak ve ulema"), () => { modal(_t("Ocak ve ulema"), ocakHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function halkModal() {
   const can = canConvene(G);
@@ -820,6 +822,7 @@ function act(name, arg) {
   if (name === "halk") return G.court ? halkModal() : null;
   if (name === "harem") return G.court ? haremModal() : null;
   if (name === "ocak") return G.court ? ocakModal() : null;
+  if (name === "mevsim") return G.court ? mevsimModal() : null;
   if (name === "mezalim") { const sc = conveneNow(G); if (!sc) return; closeModal(); return showCourt(sc, G, () => { renderAll(); saveRealm(); }); }
   if (name === "finance") return G.court ? financeModal() : null;
   if (name === "tech") return techModal();
@@ -909,6 +912,7 @@ export function initRealmUI() {
     const ca = e.target.closest("[data-rwa]"); if (ca) { closeModal(); select({ a: +ca.dataset.rwa }); return; }
     const cf = e.target.closest("[data-rwf]"); if (cf) { closeModal(); select({ f: +cf.dataset.rwf }); return; }
     const cp = e.target.closest("[data-rwp]"); if (cp) { const [k, id] = cp.dataset.rwp.split(":"); courtAct(k, id); return; }
+    const mv_ = e.target.closest("[data-mev]"); if (mv_) { const r = mevsimAct(G, mv_.dataset.mev); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); mevsimModal(); return; }
     const ok_ = e.target.closest("[data-ock]"); if (ok_) { const i = ok_.dataset.ock.indexOf(":"); const r = ocakAct(G, ok_.dataset.ock.slice(0, i), ok_.dataset.ock.slice(i + 1)); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); ocakModal(); return; }
     const hm = e.target.closest("[data-hrm]"); if (hm) { const [k, id] = hm.dataset.hrm.split(":"); const r = haremAct(G, k, id); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); haremModal(); return; }
     const fi = e.target.closest("[data-fin]"); if (fi) {

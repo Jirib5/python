@@ -1880,3 +1880,6 @@ body:has(#scene.hunting) #toasts { display: none; }
 .kl-p { padding: 4px 10px; border-radius: 10px; font-size: 12.5px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(232,194,122,.18); color: var(--muted); }
 .kl-p.ok { color: #cfe3ad; background: rgba(157,179,122,.2); }
 .kl-p.cur { color: #f4e2b4; box-shadow: inset 0 0 0 1px rgba(232,194,122,.6); }
+/* mevsim ve ambar (0.41) */
+.mv-warn { color: #f2b0a6; font-size: 13px; margin: 6px 0 0; }
+.mv-good { color: #cfe3ad; font-size: 13px; margin: 6px 0 0; }
