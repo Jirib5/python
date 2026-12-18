@@ -1,0 +1,669 @@
+# Empeira (eski adı THRONE)
+
+16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
+
+## 0.9'da neler var
+
+- Başlık ekranı (Devam et, Yeni oyun, Ayarlar, Hakkında) ve ayarlar: ses, büyük yazı, saat hızı.
+- **Saray haritası** (Saray sekmesi): kuşbakışı Kütahya sarayı, on mekân, saate göre ışık, kimin nerede olduğu. Bir yere dokun, bilgi panelini gör, "Git" ile yürü; yürüme süresi mesafeye göre geçer.
+- Mekânlar ve sahneleri: odan (mektup, pencere, dinlenme, uyku), annenin dairesi (sohbet; 19:00–19:30 arası sofra), hamam, ders odası (Arapça ve Kur'an, Tarih, Şiir ve hat; cuma ders yok), kütüphane (beş kitap, saatle ilerleme), talim meydanı (ok atma mini oyunu, Ferhad Ağa ile kılıç talimi, koşu), ahır (atın Kırat, bağ), avlu ve kapı, selamlık.
+- **Hikâye ve hedefler**: Bölüm 1 "Kütahya'da bir güz", Bölüm 2 "Sessiz saray" (babanın nereye gittiğini dört ipucundan ikisiyle çöz), Bölüm 3 "Yeni padişahın oğlu" (5. günde gelen haber). Hedefler Bugün sekmesinde.
+- **Mektuplar**: Murad'a ya da İsmihan'a üç ayrı tonda yaz; cevap 3–5 gün sonra sabah 09:00'da gelir, Günlük sekmesinde okunur.
+- **Akçe ve Çarşı**: Oyun içi para akçedir. Her sabah 07:00'de harçlık gelir (3. bölümde iki katı); hedefler (+15), kitap bitirmek (+10) ve talimde yüksek puan (Ferhad Ağa'dan 10–20) ödül verir. Çarşı sekmesinde saray tüccarı Hacı Ömer şunları satar:
+  - Kıyafet: kaftanlar ve sorguç; giyilince portrede görünür.
+  - Hediyeler: anneye, hocaya, Ferhad Ağa'ya, Yusuf Usta'ya verilir; ilişkiyi güçlendirir.
+  - Kitaplar: kütüphaneye eklenir.
+  - Talim ve at: yay, oklar, eyer, yulaf.
+  - Yiyecek ve şifa: şerbet, helva, macun.
+  - Hizmetler: atlı ulak.
+  Hamamda tellak 5 akçe ister. Akçe şimdilik yalnızca oyunun içinde kazanılır.
+- Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
+- 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
+- Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 0.57.0 güncellemesi: padişahlık saraydan yönetilir
+- Padişahlık döneminde dünya haritası kalktı. Yerine Topkapı'nın üç avlusu büyük bir sahne olarak geliyor.
+- 13 daire bir pencere açar: Kubbealtı (divan), Adalet Kulesi (halk), Harem, Dış Hazine, Matbah (mevsim ve ambar), Bâbüssaâde (elçiler), Arz Odası (dış ilişkiler), Enderun Kütüphanesi (vakayiname), Bâbüsselâm (ordular ve şehirler), Cebehâne (ordu ve donanma), Yeniçeri Ocağı, Tersane (donanma), Bâb-ı Hümâyun (istihbarat ve ticaret).
+- Sefer ve yelken hedefleri listeden seçilir; düşman şehirleri önce gelir.
+- Sahne yaşar: mevsime göre kar, güz yaprağı, bahar çiçeği; ordu büyüklüğüne göre Alay Meydanı'nda asker, gemi sayısına göre kadırga; savaşta sancak ve çadır; nizam düşünce dumanlar. Ay geçerken gece iner.
+- İlgilenilmesi gereken dairede kırmızı işaret çıkar. "Devlet" düğmesi özet paneli açar.
+
+## 0.56.0 güncellemesi: test raporu, arayüz düzeltmeleri
+- Günlük ihsan penceresi artık ilk gün ve sahne/yolculuk sırasında açılmıyor; yalnız odadayken çıkar.
+- Mağazada sahip olunmayan özel eşyalar gizlendi; satılmayan eşyada "Satılmaz" yazar.
+- Kilitli seçeneklerde yüzde gösterilmiyor.
+- Bilgi ekranında tutarlar "bin altın" birimiyle yazılıyor.
+- Kervansaray ve liman yapımı artık süre istiyor (karada 6, denizde 4 ay).
+- Kasım–Nisan arası donanma devriyesi kapalı (kışlak).
+- Ahidname elçileri her ülkeye özel hediye ve istekle geliyor.
+- Yüz ifadeleri düzeltildi: öfkeli kaşlar çatık, endişeli kaşlar kalkık.
+- Telefonda tarih kısa gün adıyla (Pzt, Sal…) yazılıyor.
+- Yatay telefonda ok talimi alanı genişledi.
+- Kitap rafı/tahta açıkken bildirimler bekletiliyor.
+- Çıkış düğmeleri "Ayrıl" olarak birleştirildi; başlıkta "Yeni oyun · Kayıtlar".
+
+## 0.55.0 güncellemesi: test raporu R6a, tarih düzeltmeleri
+- Satranç artık 1566'nın şatrancı: vezir (ferz) bir kare çapraz, fil iki kare çapraz atlar, rok yok, piyon tek adım yürür. Rakibi taşsız bırakan da kazanır.
+- Okmeydanı: olimpik hedef yerine toprak puta üstünde deri nişan; turnuva çadırı yerine ahşap çardak, namazgâh taşı ve nişan taşları.
+- Gözlemevi "Müneccim kulesi" oldu; rasathane olayındaki teleskoplar çıktı.
+- Kurban Bayramı 1575 artık 22 Mart'ta (bayram takvimi 16. yüzyıla göre ayarlandı).
+- Özdemiroğlu Osman Paşa'nın biyografisindeki ileri tarihli savaşlar çıktı; divan sorusundaki köy Söğüt yerine Altıntaş'tan.
+- Kırım ulağı ve divan üyeleri kahve yerine şerbet içiyor.
+
+## 0.54.0 güncellemesi: test raporu R5, sadık kardeş yolu ve para
+- Sadık kardeş yolu: bağışlanınca "Beklemek yok" baskısı kalktı; köşkte yeni seçenek "Ağabeyine sadık kal". Başarırsan Murad ölüm döşeğinde devleti sana emanet eder; olmazsa "Kafeste bir ömür" sonu.
+- Sofrada "Ağabeyimin yanında" demek artık sayılır: yalvarma ve sadakat şansını artırır, Murad bunu hatırlar. Taht yolu penceresinde de görünür.
+- Annenin sözü tutarlı: söz verdiysen "Sabret" der; zehir seçeneği "Annene verdiğin sözü bozarsın" diye uyarır.
+- Para hiyerarşisi: hamam, seyisin tımarı, hekimin şurubu ve kilerden malzeme artık ücretsiz. Babanın büyük koşusuna giriş ücreti yok.
+- Ferhad Ağa kesesinden para vermez; başarılarını babana arz eder, babandan ihsan gelir.
+- Terzi kaftanı sosyal beceri yüzünden reddetmez; en pahalı kumaşlar itibara bağlı. En düşük itibar artık "Yalnız sarayda bilinir".
+
+## 0.53.0 güncellemesi: test raporu R4, denge
+- Kılıç düellosu: rakip 3 canla başlar, savuşturma alanı genişledi, her iki savuşturmada bir karşı vuruş gelir.
+- Okçuluk: nişan salınımı beceriye göre daha yumuşak düşer; halkalar hedef çizimiyle aynı.
+- Beceri eşikleri: 1 puanlık pay var; kilitli seçenekler artık sayı yerine "biraz daha gelişmeli / daha gelişmeli / çok zayıf" der.
+- Boş vakit işleri artık kilitlenmez; sınırdan sonra yapılabilir ama kazancı azdır. Bekleme süreleri kısaldı.
+- Oyun kaybetmek zekâ düşürmez; babayla aynı ikindi bir rövanş oynanabilir.
+- Sekiz yıl seçiminde her alana temel kazanç verildi.
+- Tarif bulmacasına başka tariflerden iki şaşırtma adımı eklendi.
+- Mangala: oyunu bitiren, tahtada kalan taşları alır.
+- Talim ciridinde "0 akçe" yerine "Ödül yok" yazar.
+
+## 0.52.0 güncellemesi: saat, süre ve hava (test raporu, 3. parti)
+
+- Babanın divanı artık zaman alıyor (bir buçuk saat); arzuhal divanındaki her karar süresini yazıldığı gibi harcıyor.
+- Haritada gideceğin yeri seçerken saat bekliyor: "Yürüyerek 5 dk" diyorsa 5 dakika geçiyor.
+- Günün havası her yerde aynı: yağmurlu günde bahçe yağmuru anlatıyor; yağışta Karagöz perdesi avlunun revakları altına kuruluyor.
+- Güneş mevsime göre doğup batıyor: eylülde ~06:45 doğar, aralıkta ~08:00, haziranda ~05:40. Gök ve ışık buna uyuyor. İkindi 15:30'da başlıyor.
+- Rüya ve babanın gidişi küçük bir bildirim yerine okunaklı bir kartla geliyor.
+- "Ulaklar gündüz gelir" yerine ulağın saatleri yazıyor; odana ilk girişte "Yeni yer: Odan" yerine "Odanda neler var".
+
+## 0.51.0 güncellemesi: hikâye ve metin düzeltmeleri (test raporu, 2. parti)
+
+- Sekiz yıl ekranı artık doğru yaşı söylüyor (16 → 24) ve şehzadenin neden Kütahya'da kaldığını anlatıyor.
+- "Murad yakalandı" sahnesi yola göre ayrıldı: savaşsız yolda "Murad'ın akıbeti" açılıyor. Bağışlamak artık kilitli değil; ilk seçenek "Köşkte gözetim altında tut".
+- Padişahın izdivacında Safiye yerine Raziye var. Sekiz yıl özetinde Ferhad Ağa artık Bosna'ya gitmiyor.
+- Selamlıkta sabah arzuhalcileri görülüyor; Yusuf Usta mangalada tanışıyor ve yokken oynamıyor.
+- Babanla satrançta yenilince satranca özgü bir söz; "dedemle oynardım" yerine "lalamla".
+- "Kese" yerine "on akçe", vakıf davasında taraf sözleri düzeldi, Nurbanu'nun sözü, "felek döndükçe", Osman Gazi rüyası, "hatırlamazsın".
+- Eski metinler: rehberde talim süresi, ders, kitap, bahçe, av saatleri; Kırat; kitap kartlarından sayılar kalktı. İkindi 15:30'da başlıyor.
+- İngilizce: "Save 1 · Day 2", "1 day", "Talk with Ali the apprentice".
+
+## 0.50.0 güncellemesi: telefonda takılan yerler (test raporu, 1. parti)
+
+- Rehber kartı yatay telefonda kısalır, düğmeleri her zaman görünür.
+- Sancak haritasında "Ay geçir" düğmesini yan panel artık örtmüyor.
+- Satranç yatay telefonda tahta sağda, bilgi solda: tahtanın tamamı ve "Bırak" görünür.
+- Mini oyun sürerken bildirimler bekletilir, oyunun üstünü kapatmaz. Tımar oyunundaki "Adımı geç" daha kolay basılır.
+- Pencereler (Kayıtlar, sekiz yıl, yeni oyun adımları) en üstten açılır; başlık kırpılmaz.
+
+## 0.49.0 güncellemesi: canlı yüzler ve doğal sakallar
+
+- **Konuşma balonuyla eşzamanlı ağız:** sahnelerde iki kişi sohbet ederken balon kimin üstündeyse onun ağzı hece hece açılıp kapanır, kaşları vurguda kalkar, başı hafifçe sallanır ve eliyle sözünü vurgular. Dinleyen susar, elini indirir, arada bir başını onaylar gibi eğer.
+- **Göz kırpma:** ayakta ve oturan herkes ara ara gözünü kırpar.
+- **Sakallar yeniden çizildi:** artık yüze yapıştırılmış bir önlük gibi değil; şakaklardan inen favoriler, çene boyunca dolgun ve ucu yuvarlak sakal, yanaklar açıkta, ayrı bir bıyık ve tel tel doku. Konuşurken ağız açıldıkça çene ve sakalın ucu biraz aşağı iner. Bu hem sahnelerdeki küçük insanlarda hem konuşma ekranındaki büyük portrelerde (Sokollu, Ferhad Ağa, hoca, babanın adamları…) geçerli.
+- Düzeltme: oyun yüklenmeden sahne çizilirse mevsim kodu hata veriyordu.
+
+## 0.48.0 güncellemesi: mevsimler
+
+Şehzade tarafındaki dış mekânlar artık takvimle birlikte değişiyor.
+
+- **Güz (eylül–kasım):** ağaçlar yavaş yavaş sararıp kızarır, çimen solar, rüzgârda yapraklar uçuşur.
+- **Kış (aralık–şubat):** ağaçlar yapraksız kalır, tarhlar boşalır. Kar yağdığı gün ve ardından iki gün damlar, kale kuleleri, kubbeler, tepeler ve yollar karla örtülür.
+- **Bahar (mart–nisan):** ağaçlar beyaz ve pembe çiçek açar, havada çiçek yaprakları uçuşur.
+- **Günün havası görünür:** yağmurlu günde gök kapanır, yağmur yağar, yerde damla halkaları belirir; karlı günde kar taneleri düşer; rüzgârlı günde yapraklar ve toz savrulur. Kötü havada kuşlar uçmaz.
+- Bahçe, talim meydanı, avlu, kale manzarası, okmeydanı ve şehir sahnelerinin hepsinde geçerli.
+- **Düzeltme:** günün havası hesabındaki bir hata yüzünden günlerin yarısı yağmurlu çıkıyordu; artık aya göre doğru oranda yağıyor (yazın kurak, kışın yağışlı).
+
+## 0.47.0 güncellemesi: şehre çıkış
+
+Sarayın kapısı artık şehre açılıyor. Dış avludan **muhafızlarla şehre inebilirsin** (günde bir kez, 08:00–17:00 arası; akşam ezanından önce dönmek gerek).
+
+- **Kütahya çarşısı:** attar, çinici, bezzaz ve bakırcı dükkânları. Dükkânları gezebilir, Attar Musa'yla sohbet edebilir, sarayda bulunmayan malları alabilirsin: Kütahya çinisi ibrik, öd ağacı, cevizli sucuk, kemankeş kirişi. Musa'yla dostluğun ilerleyince fiyatlar ucuzlar.
+- **Muhtesibin teftişi:** üç günde bir muhtesiple çarşıyı dolaşırsın. Eksik tartan fırıncı, narhı aşan kasap, kısa kumaş satan bezzaz: kararın itibarını ve niteliklerini etkiler.
+- **Çırak Ali:** çarşıda elma çalan yetim bir çocuk. Onu teslim edebilir ya da borcunu ödeyebilirsin. Sonra Attar Musa'nın yanına çırak verdirirsen şehirdeki kulağın olur ve sana çarşının haberlerini getirir.
+- **Ulu Cami:** namaz, ikindi vaazı (Vaiz Şeyh Hamdi Efendi), cuma namazı (itibar kazandırır), medrese talebeleriyle sohbet, yoksullara sadaka. Vaizi üç kez dinleyince seninle baş başa konuşur.
+- **Kervansaray:** kervancılardan uzak diyarların haberleri, seyyah dervişten Nasreddin Hoca fıkraları, develerin yükünü indirmek (kuvvet ve itibar).
+- Üç yeni sade sahne: çarşı, cami avlusu ve kervansaray; gündüz ve gece ayrı.
+
+## 0.46.0 güncellemesi: istihbarat, ticaret yolları, korsanlar
+
+Padişahlıkta yeni bir pencere: **İstihbarat ve ticaret**.
+
+- **Ticaret yolları:** İpek Yolu, Baharat Yolu, Akdeniz deniz yolu ve Karadeniz yolu her ay hazineye gelir getirir. Her yolun bir güvenliği var: savaş, isyan, Portekiz ve korsanlar düşürür; kervansaray ve liman onarımı yükseltir. Yolun ucundaki şehirleri kaybedersen yol kapanır.
+- **Korsanlar:** Akdeniz'de korsan tehdidi her ay büyür (İspanya ve Venedik'le savaşta daha hızlı, kışın yavaş). Kadırgaları altı aylık devriyeye çıkarabilirsin. Malta korsanlarının hacı gemisi baskını, Uskok akını ve Cezayir reislerinin levent izni isteği gibi seçimli olaylar var.
+- **İstihbarat:** Sekiz yabancı saraya casus gönderip ağı üç seviyeye kadar büyütebilirsin. Casuslar ordu, hazine, savaş ve ittifak raporları getirir. İkinci seviyeden sonra fesat çıkarabilirsin. Casus yakalanırsa inkâr, fidye ya da onu tanımamak arasında seçim yaparsın. İçerideki hafiyeler saraydaki tertiplerin büyümesini yavaşlatır.
+- **Harita yazıları:** Ülke adları artık ordu rozetlerinin, şehirlerin ve denizin üstüne düşmüyor; her ad birkaç yer arasından en boş olanına yazılıyor. Telefonda son haber etiketi üst çubuğun altına girmiyor.
+
+## 0.45.0 güncellemesi: hamam, selamlık ve gece
+
+- **Hamam:** soğuklukta halkın sohbetine kulak verebilirsin (çinici ustaları, kervancılar, sipahiler; padişahlık bölümünde yeni dedikodular). Bir de soğuk suyla yıkanmak var: cesaret ve dayanıklılık.
+- **Babanın huzuru:** ilk günlerde akşamüstü (17.30–19.00) selamlıkta babanın dairesine çıkabilirsin. Her gün başka bir konu açar (dersler, ağabeyin Murad, bir köylünün dilekçesi, itaatin sebebi); verdiğin cevap babanla ilişkini etkiler. Üçüncü sohbette bir kese verir. Bugün sekmesinde de görünür.
+- **Gece meclisi:** 20.30–21.00 arası babanın şairli, neyli meclisine kulak verebilirsin.
+- **Boş selamlık:** baban gittikten sonra boş minderinin başında durabilirsin.
+- **Odada gece:** pencereden yıldızlara bakmak (mevsime göre Ülker, Yedi Kardeş, Hacılar Yolu; yağmurda gök kapalı), kandil ışığında günce yazmak (yedi gecede alışkanlık olur) ve gece seslerini dinlemek.
+
+## 0.44.3 güncellemesi: ok talimi sadeleşti
+
+- Seçenek artık yalnız "Ok talimi (20 dk)". İlk talimde bir kez "nasıl oynanır" kartı çıkar (basılı tut, bırak, nefes, rüzgâr, 5 ok, altın halka); "Anladım" ile kapanır, bir daha çıkmaz.
+- Atış ekranındaki küçük yazılar kalktı (alttaki ipucu, nefes çubuğunun yazısı); üst şerit büyüdü; talim sırasında bildirimler şeridi örtmüyor.
+
+## 0.44.2 güncellemesi: ekran rehberi açıldı, at düzeltildi
+
+- Yeni oyunda ekran rehberi bir kez kendiliğinden açılır (karartma, altın halka, ok, zorunlu dokunma); Ayarlar → "Ekran rehberini yeniden aç".
+- Duran atın arka bacakları dik, kalçası gövdeyle bir; yanak çizgisi kalktı, çene altı sade.
+
+## 0.44.1: temizlik
+
+- Hiçbir yerden çağrılmayan kod silindi: 26 kullanılmayan fonksiyon ve sabit (konuşan kişi portresi `drawSpeaker`, `motes`, `HARITA_TEST` dahil), 14 kullanılmayan içe aktarma, 5 boşta CSS kuralı. Oyun değişmedi.
+- `tools/i18n/chunk_*.tsv` (ilk çeviri döküm dosyaları) silindi; `simplify.py` eski metni artık doğrudan kaynak koddan buluyor.
+
+## 0.44.0 güncellemesi: düzeltmeler, insanlar, atlar ve yeni mekânlar (D, E, F partileri)
+
+- Oyun başında üst üste açılan pencereler ayrıldı; bildirimler pencere açıkken bekliyor, saatin üstüne binmiyor.
+- Ayakta duran insan yeniden çizildi: yüz, kaş, sakal, kollar, pabuç, kuşak, sarık, börk, yaşmak.
+- Atlar gerçek oranlarla yeniden çizildi: duran at tek parça siluet (baş, boyun, gövde dikişsiz), dizli bacaklar, yele; koşan at ve süvarinin yüzü.
+- Hamam, şifahane, mutfak ve selamlık yeni sade sahnelerde, içlerinde iş gören insanlarla. Odada yatak; gece daha karanlık.
+- Öğretici rehber hazır (karartma, altın halka, ok, zorunlu dokunma); onay bekliyor, şimdilik yalnız THRONE.ogretici() ile açılır.
+
+## 0.43.0 güncellemesi: kitaplar ve görseller (B ve C partileri)
+
+- Kitaplar artık oyunu öğretiyor: her okuma en fazla bir yeni bilgi verir (ne yaparsan ne olur: divan saatleri, bahşiş, düello, kılıç bileme, devamlılık, kervan, ulufe…). Uzun kitaplarda bilgiler günlere eşit yayılır; arada bir gün "dünkü konu pekişti" denir.
+- Kimin hangi hediyeyi sevdiği kitaplarda yazmıyor; bunu Kethüda Hatun, Sipahi Bali, Abdi Efendi gibi o kişiyi tanıyanlardan öğreniyorsun.
+- Telefonda kitap açılınca iki dar sayfa yerine tek, geniş ve büyük yazılı bir okuma sayfası çıkıyor.
+- Oturan insan çizimi baştan yapıldı: omuzlar, iki kol, dizde duran eller, konuşurken ağır ağır kalkan el, yüz (göz, kaş, ağız), sakal, sarık ve annenin hotozlu baş örtüsü.
+- Annenin dairesi: duvar dibinde aynı zemine basan çekmeceli konsol ve ayna, yüklük dolabı, çeyiz sandığı, nişlerde çini vazo ve kitaplar. Gündüz annen elinde mektupla, sen karşısında; aranızda şerbet sehpası. Akşam sofrası da aynı odada kurulur.
+- Dershane: hoca karşında rahlesinin arkasında sana dönük, sen kendi rahlende kitabına eğilmişsin.
+- Savaş rüyası: arkadaki saflar sırtın üstüne düzgün basıyor; şehzadenin başının arkasındaki börk kalktı (yerine sarık ve sorguç), yakından geçen askerler ve atlılar silikleşiyor.
+
+## 0.42.1 güncellemesi: oyuncu düzeltmeleri (A partisi)
+
+- Annenin ilk notundaki "altın ok" lafı kalktı; not artık yalnızca Bugün sekmesini gösteriyor. Ayarlardaki rehber açıklaması da "Günlük görevler ve ipuçları" oldu.
+- Ayarlar → Yeni oyun → Evet dendiği anda eski kayıt siliniyor; dil ekranında Geri'ye basınca eski oyun geri gelmiyor, başlık ekranına dönülüyor.
+- Başlık ekranındaki "Şehzade hikâyesi" düğmesi "Kayıtlar" oldu; kayıt penceresinin başlığı da "Kayıtlar".
+- Giriş anlatısı biterken başlık ekranı bir an görünmüyor: oyun, siyah ekran kararırken başlıyor.
+- Okçuluk taliminde değerlendirme 50 üzerinden: 45+ Mükemmel, 40+ Çok iyi, 35+ İyi, 20+ Fena değil.
+- Zırhlı sipahi düellosunda altın bölge artık rastgele büyümüyor: genişliği kuvvetine (ve kılıcına) göre, cesaretin biraz katkı yapıyor.
+- Hoca Sinan Efendi dershanede 07:30–12:00 ve 13:00–15:30 arası; 15:30–18:00 kütüphanede (satranç da bu saatlerde).
+- ★ işaretli olaylar (sancak divanı, arzuhal meclisi, büyük olaylar) seçeneklerde altın renkli ve parlayarak duruyor; Bugün sekmesinde de yıldızlı ve ışıltılı listeleniyor.
+
+## 0.42.0 güncellemesi: elçiler, bayramlar ve unvanlar (padişahlık, 5. parti)
+- **Yeni pencere "Elçiler ve bayramlar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/elci.js`.
+- **Elçi kabulü:** yabancı elçiler birkaç ayda bir kendi istekleriyle gelir. Önce kabul şekli seçilir (büyük tören, olağan kabul ya da haftalarca bekletmek), sonra istek cevaplanır: ahidname (ticaret imtiyazı), barış (savaştaki devlet), ittifak (ortak düşman), Habsburg'un yıllık haracı, uzak diyarlardan Açe ve Babür elçileri. "Bekleyen elçileri divana çağır" ile elçi beklemeden çağrılabilir.
+- **Bayramlar:** Ramazan ve Kurban bayramları hicri takvime göre her yıl kayar; pencerede sıradaki iki bayram yazar. Bayram sabahı sadaka, kapıkulu bahşişi ya da sade bayramlaşma seçilir.
+- **Sur-i Hümayun:** yedi yaşını geçmiş şehzadeler için sünnet düğünü; sade, on beş gün ya da elli iki gün. Büyük şenlik halkın her kesimini sevindirir ve elçileri etkiler.
+- **Unvanlar:** Gazi, Fâtih, Sâhib-kırân, Kanun koyucu, Adil, Hayrat sahibi, Eli açık, Elçilerin padişahı; kötü işlerden de Zalim ve Kalpazan padişah. Kazanılan unvanlar sahneyle duyurulur ve son sözde yazılır.
+
+## 0.41.0 güncellemesi: mevsim, hasat ve fiyatlar (padişahlık, 4. parti)
+- **Yeni pencere "Mevsim ve ambar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/mevsim.js`. Üst çubuktaki tarihin yanında artık mevsim de yazar.
+- **Mevsimler:** kışın düşman toprağında kışlayan ordu erir ve morali düşer, denizdeki donanma fırtınaya yakalanabilir, Mısır'dan buğday gelmez.
+- **Hasat ve devlet ambarı:** her ağustos harman kalkar (bereketli, iyi, orta, kötü ya da felaket). Ambar şehirleri ve orduyu besler; boşalırsa halk ayaklanır, ordunun morali düşer. Ambarı yoksula açmak, fazlayı satmak, Mısır'dan buğday getirmek ve yeni ambarlar yaptırmak mümkün. Kötü harmanda öşrü yarıya indirebilirsin.
+- **İklim olayları:** kuraklık, çekirge, sel, sert kış ve bereketli bahar yağmurları; her biri seçimli bir sahne ve harmanı etkiler.
+- **Akçe ve fiyatlar:** akçenin ayarı ve 1566'ya göre fiyat endeksi. Amerika gümüşü fiyatları yavaşça yükseltir; tağşiş hızlandırır, tashih yavaşlatır. Narh halkı sevindirir, esnafı kızdırır. Ulufe gideri fiyatlarla birlikte artar. Divandaki ve aylık arzdaki tağşiş kararları da akçenin ayarını düşürür.
+
+## 0.40.0 güncellemesi: ocak ve ulema (padişahlık, 3. parti)
+- **Yeni pencere "Ocak ve ulema"** (Cihan ekranında sağ panel). Yeni dosya `www/js/ocak.js`.
+- **Yeniçeri Ocağı:** mevcut nefer ve moral. Ulufe üç ayda bir dağıtılır: tam ve vaktinde, bozuk akçeyle (hazine yarısını kazanır, asker fark edebilir) ya da geciktir. Moral ordunun cesaretine ve ocak disiplinine yansır. Tüfek talimi (3 kademe; tüfek teknolojisini de ilerletir) ve evlenme izni.
+- **Kazan kaldırma:** moral 25'in altına düşerse ocak ayaklanır. Tam ulufe ve bahşiş, bir paşayı feda etmek, ağaları tek tek kazanmak (siyasi 40) ya da bostancılarla direnmek (şanslı).
+- **Ulema:** Şeyhülislam'ın adı, meşrebi (ılımlı, muhafazakâr, saraya yakın) ve yaşı. Ulemayla ilişki medreseler, adil hükümler ve ihsanla yükselir. Şeyhülislam ölünce üç adaydan biri seçilir; istenirse azledilir.
+- **Kanunname:** 5 kanun (ihtisab, kahvehane yasağı, ecnebi gümrüğü, azap yazımı, tımarın babadan oğula geçmesi). Her biri fetva ister; fetva ihtimali ilişkiye ve Şeyhülislam'ın meşrebine bağlı. Fetva çıkmazsa vazgeçilir ya da Şeyhülislam azledilir. Kanunlar her ay halk katmanlarına ve devlete kalıcı etki eder.
+- **Sultan külliyesi:** İstanbul, Edirne, Bursa ya da Konya'da temel atılır. Cami, medrese, imaret, darüşşifa ve hamam sırayla yapılır; her bölüm bitince parası ödenir. Bitince açılış sahnesi, kalıcı gönül ve son sözde bir satır.
+
+## 0.39.0 güncellemesi: harem ve hanedan (padişahlık, 2. parti)
+- **Valide ve Haseki:** annen Nurbanu Valide Sultan olur; evlendiğin kadın Haseki. İkisinin de nüfuzu ve sana gönlü var; ayda bir ziyaret edebilirsin. Valide yaşlanır; vefat edince haremin dizginleri el değiştirir.
+- **Haremin huzuru ve masrafı:** Tutumlu, Olağan, Bol ve şatafatlı. Masraf hazineden aylık düşer; huzur saray çevresinin gönlüne yansır. Huzursuz harem entrika doğurur.
+- **Entrikalar:** Valide ile Haseki'nin çekişmesi, şehzadenin tasında zehir, Darüssaade ağasının kesesi, Haseki'nin ricası (Safiye ise Venedik), Valide'nin Üsküdar vakfı, sancaktaki iki şehzade arasında fısıltı.
+- **Şehzadeler ve sultanlar:** çocuklar doğar, büyür. Yedi yaşında şehzadenin hocasını seçersin (ilim, siyaset ya da kılıç). On beşinde sancağa çıkar: Manisa veliaht demektir (dolu ise Kütahya), Amasya güvenli, Konya zor ama öğretici, ya da sarayda kalır. Sultanlar on dördünde bir paşaya (damat sadık olur, ötekiler kıskanır) ya da Kırım hanının oğluna verilir.
+- **Veliaht:** Harem penceresinden veliaht ilan edebilirsin. Veliaht olmayan ve kırgın bir şehzade sancağında ayaklanabilir.
+- Saltanatın sonundaki değerlendirme artık adalet lakabını ve senin seçtiğin veliahtı anar.
+- Yeni kod ayrı dosyada: `www/js/harem.js`.
+
+## 0.38.0 güncellemesi: Divân-ı Mezâlim ve halkın gönlü (padişahlık, 1. parti)
+- **Divân-ı Mezâlim:** padişah olunca iki üç ayda bir halkın şikâyetini bizzat dinlersin. On iki dava türü var: tarla, esnaf vergisi, kan davası, bedesten hırsızlığı, vakıf geliri, sancakbeyi ihbarı, dul kadının mirası, kilise onarımı, eksik ekmek (narh), çarşıda yeniçeri, faiz borcu, kadı şikâyeti. Davacı ve davalının adı, yüzü ve kıyafeti her seferinde değişir.
+- **Gizli doğru:** her davada bir taraf haklıdır. "Şahitleri dinle / defteri getirt" seçeneği Gözlem ve Zekâ'na göre gerçeği ortaya çıkarır; başaramazsa gerçek bulanık kalır. Bilerek doğru hüküm adaleti en çok yükseltir, bilerek haksızlık en çok düşürür. Bazı orta yollar Zekâ, Siyaset, Sosyal, Sabır ya da Gözlem ister. Davayı kadıya havale etmek de mümkün (rüşvet artar).
+- **Adalet puanı ve lakap:** 80'in üstü "Adil", 20'nin altı "Zalim" lakabı. Zalim padişahın kapısına kalabalık toplanabilir. Adalet her ay nizamı biraz besler ya da aşındırır.
+- **Halkın beş katmanı:** reaya, esnaf ve tüccar, ulema, asker, saray çevresi. Her biri kendi derdine (vergi memnuniyeti, cami ve medrese, ocak disiplini, paşaların sadakati, adalet) ve verdiğin hükümlere göre memnun ya da öfkeli olur. Öfkeli reaya isyanı, öfkeli esnaf hazineyi, küskün ulema nizamı, huzursuz asker disiplini, küskün saray suikast tertibini büyütür.
+- **Halk ve adalet penceresi:** Cihan haritasında Osmanlı panelinde "Halk ve adalet" düğmesi. Adalet, katmanlar, son sekiz hüküm ve "Divân-ı Mezâlim'i şimdi topla".
+- Yeni kod ayrı dosyada: `www/js/adalet.js`.
+
+## 0.37.2 güncellemesi: şehzade sahnenin içinde yürür
+
+- Bahçeyi keşfederken, bahçede yürürken, talimde koşarken ve ok toplarken şehzade artık ekranın önünde değil, sahnenin kendi yolunda, öteki insanlarla aynı boyda ve gölgesiyle yürür; başının üstündeki küçük altın işaret onun sen olduğunu gösterir.
+- Mutfakta seçeneğin adı kısaldı: "Aşçılarla sohbet et".
+
+## 0.37.1 güncellemesi: heybe ızgarası ve eşya nadirliği
+
+- **Heybe:** Bugün sekmesindeki heybe artık kare kare bir ızgara. Her eşyanın çizilmiş ikonu var; çerçeve rengi nadirliği gösterir: sıradan, nadir (yeşil), çok nadir (mavi, kervan malları), efsanevi (mor, gizli favoriler).
+- Bir eşyaya dokununca adı, nadirliği, açıklaması ve kimin sevip sevmediği çıkar; yiyecek ve şerbetlerde "Kullan" düğmesi var.
+- Çarşı kartlarında da nadirlik etiketi görünür. Eksik yedi eşya ikonu çizildi (misk, Venedik aynası, Çin kâsesi, lal yüzük, Hint kumaşı, menzil oku, ipek mendil).
+
+## 0.37.0 güncellemesi: av, görevler, oda haritasının bilinmez diyarları ve görsel düzeltmeler
+
+- **Av:** ahırdan sabah ava çıkılır (Murat Dağı eteği). Dokunarak vurulan tavşan, keklik, ördek, tilki, turna, ceylan ve yaban domuzu; keçiye ve köylüye ok cezalıdır. Et mutfağa, tilki postu akçeye; iki yeni nişan (Avcı, gizli Turna gözlü).
+- **Görevler kartı:** sarayın her binasına gir (+40 akçe), kilitli yapılara da gir (+100 akçe, +2 itibar). Biri bir şey isteyince "Görevi üstlen / Üstlenme" seçeneği (Ferhad Ağa'nın ricası, kâtibin defteri).
+- **Oda haritası:** artık durağan, düz bir harita; sınırlar keskin. Kenarda beş bilinmez diyar sisle örtülü: sarayda doğru kişiye sorunca ya da doğru kitabı okuyunca sis kalkar, altında 1566'nın devletleri (Songay, Bornu, Hausa, Sind, Sibir…) görünür. Hepsi açılınca Cihannümâ nişanı.
+- **Satranç:** rok eklendi; taşlar Osmanlı işi yeniden çizildi (sorguçlu şah, kavuklu vezir, fil biçiminde fil). **Mangala:** taş alınan kuyu parlar, kaç taş alındığı yazılır.
+- **Görsel:** derviş konuşurken başını sallar; gardırop artık görsel bir dolap; mektup ulağa elden verilir, ulak ata binip gider; uyku sahnesi gerçek bir yatak odası.
+- **Mutfak:** tarifte ilk adımı Hüseyin Usta yapar. **Talim:** ok uçarken yapılan dokunuş kaybolmaz.
+- **Kısa düzeltmeler:** bir özellik ya da ilişki yetmeyince altta "Yetmedi" uyarısı (ne kadar gerektiği, seninkinin kaç olduğu). Ok atmada hedef 35 (35 iyi, 40 çok iyi, 45 mükemmel). Ders odasının adı Dershane. Kütüphane 08:00–18:00, cirit 14:00–17:00. Tarif denerken yarım saat sonra sonucu aşçı söyler. Havuz başında oturma kaldırıldı; ulağın şifresinde "çözemezsin" seçeneği kaldırıldı; aşçının zehir sözü kaldırıldı.
+- **Sen sahnelerdesin:** akşam sofrasında, annenin dairesinde, dershanede, kütüphanede ve odanda kendi kaftanınla oturursun; bahçeyi keşfederken arkada yürürsün.
+- **Savaş rüyası:** kılıçlar düz; senin elinde çatal uçlu Zülfikâr, arkanda Osmanlı sancağını taşıyan sancaktar.
+- **Harita:** sınırlar vektör çizgi; her yakınlıkta keskin.
+- **2. bölüm ipuçları birbirine bağlandı:** annenin anlattığı mektup → Davud'un gördüğü ulak → seyisin "Bursa'da bile durmayacağım" sözü → kâtibin "emir padişahtan değil Sokollu'dan" bilgisi. Birleştirince sonuç mantıkla çıkar.
+- Bütün olayların geliştirici listesi: `OLAYLAR.md`.
+
+## 0.36.0 güncellemesi: kilitli yapılar, ilk günler rehberi, kervan, gardırop
+
+- **Kilitli yapılar:** haritada baştan kilitli siluet olarak duran üç yapı. Koşulu sağlanınca parıltı ve kilit sesiyle açılır.
+  - **Hazine Dairesi** (selamlığın arkasında): sancağın defterleri, eski mektuplar, mühürlü sandıklar.
+  - **Mahzen** (dış avlunun köşesi): kör bekçiden haber, kaçış tüneli, gizli oda; yakalanma riski var.
+  - **Gözlemevi** (odanın üstündeki burç): gece yıldız okuma, günlük takvim hesabı (ay evresi, yeni ay, mübarek gün), 10 sayfalık müneccim defteri ve ay tutulması.
+- **İlk günler rehberi:** ilk 5 günde beş küçük görev (saraydan beş yeri gez, aynı gün ders ve talim, hediye ver, bir günde üç farklı iş, bir sır öğren). Akçe ödülleri ve nişanlar; haritada altın ok; her yerin ilk ziyaretinde kısa bilgi. Ayarlardan kapatılabilir.
+- **Okçuluk:** 6. seviye **direkteki elma**, 7. seviye **mumun alevi** (vur ya da ıskala, 10 puan). Yeni nişanlar: Elma avcısı, gizli Alev söndüren.
+- **Hacı Ömer'in kervanı:** 8. günden itibaren on günde bir avluya gelir, iki gün kalır (10:00–17:00). Çarşıda bulunmayan altı nadir maldan üçünü getirir; kervancılardan yol haberi dinlenir; kervana 25/50/100 akçe ortak olunur, hesabı bir sonraki gelişte.
+- **Âlim unvanı:** on kitabın rozetini alınca hoca icazet yazar; profilde "Âlim" yazar.
+- **Gardırop:** odada sahip olduğun kaftanları ve sorgucu seç. Güne göre öğüt (divan, bayram, Cuma, talim). İstersen hizmetkâr talime giderken tören kaftanını sade kaftanla değiştirir. Bayramda bayramlıkla anneni ziyaret edersen sevinir.
+- **Divanı kafesten izle:** divana girmeden üst kattaki kafesli pencereden seyret. Söz söyleyemezsin ama gözlemin yeterse gizli çıkarları fark edersin.
+- Telefonda bildirimlerin dar sütun hâlinde görünmesi düzeltildi; tek kelimelik bazı çevrilmemiş metinler İngilizceye çevrildi.
+
+## 0.35.0 güncellemesi: sancak divanı ve anlık bildirimler
+
+- **Sancak divanı:** Pazartesi ve Perşembe sabahı 08:00–10:00 arası (3. günden itibaren) selamlıkta toplanır. Baban oradaysa o başkanlık eder; yokken kethüda Bayram Ağa toplar ve son söz sana kalır.
+- **Beş üye:** kethüda Bayram Ağa, Kadı Abdülkerim Efendi, alaybeyi Turgut Bey, subaşı Mahmud Ağa, kâtip Mehmed Efendi. Her birinin sana karşı gönlü var (−10…10); 5'e çıkan üye bir kez özel yardım eder.
+- **12 gündem:** Porsuk köprüsü, Uşak yolunda eşkıya, et narhı, medrese vakfının açığı, ölet söylentisi, şehidin tımarı, Yörük sürüleri, donanma avarızı, Acem tüccarları, çinicilerin odunu, karlı derbentler (yalnız kışın), bedestende hırsızlık.
+- **Seçenekler:** bir üyeyi desteklemek, özelliğin yeterse kendi fikrini söylemek, susup dinlemek. Gözlem 15 ile divandan önce **perde arkasından dinleyip** bir üyenin gizli çıkarını öğrenebilir ve divanda **ortaya dökebilirsin** (yakalanma riski var).
+- **Sonuç haberi:** kararın sonucu iki gün içinde renkli bildirimle gelir. Kaçırdığın divanın kararı da bildirilir.
+- **Anlık bildirimler:** yeşil (iyi), kırmızı (kötü), mavi (haber) kartlar. Kaçırdığın 12 davet olayının ne olduğunu da haber olarak öğrenirsin.
+- **Başarımlar:** "Divan ehli" (5 isabetli görüş) ve gizli "Perde arkası".
+
+## 0.34.0 güncellemesi: okçuluk seviyeleri, Okmeydanı müsabakası, kitap rozetleri
+
+- **Okçuluk yeniden:** nişan daha az salınır; her oktan sonra yay gerilirken 2 saniye geniş salınıp durulur. **Basılı tut** = nefesini tutarsın, nişan daralır; 2,5 saniyeden sonra kolun titrer. Bırakınca ok çıkar. Arada beliren **altın halka** +5.
+- **Beş seviye:** yakın, uzak, küçük, hareketli hedef ve **atlı okçuluk** (binicilik 20). Bir seviyede 30 puan sonrakini açar; zor hedef daha çok geliştirir.
+- **Okmeydanı müsabakası:** her ayın ilk üç günü, 10:00–16:00, giriş 15 akçe. Üç okçuya karşı küçük hedefe beş ok. Birinciye 120 akçe ve itibar +4.
+- **Kitap rozetleri:** bitirdiğin kitabı Hoca Sinan Efendi'ye anlat (ders odası ya da kütüphane, günde bir). İki soruyu da bilirsen rozet, 15 akçe, hocanın sevgisi ve kitabın kazancının dörtte biri kadar ek gelişim. Rozetli kitap rafta ★ ile görünür.
+- Yeni başarımlar: Atlı kemankeş, Okmeydanı birincisi, Okuyup anlayan.
+
+## 0.33.0 güncellemesi: cephane, hizmetler ve kıyafet şartları
+
+- Çarşı'da **Cephane** sekmesi (eski "Talim"): çelik talim kılıcı (kuvvet 12), Şam çeliği kılıç (kuvvet 18), çatal uçlu Zülfikar kılıcı (kuvvet 25, itibar 20). Kılıç düelloda vurmayı kolaylaştırır ve kılıç talimini artırır (+%10 / +%20 / +%35).
+- Kılıç on talimde bir körelir; körelmiş kılıcın etkisi yarıya iner. **Demirci** 10 akçeye bileyler.
+- Kemankeşbaşı yayı (kuvvet 20, okçulukta en sabit nişan), abanoz cirit takımı (ciritte yeşil alan genişler), deri yelek (talim yorgunluğu −%10), zincir zırh (kuvvet 16; yorgunluk −%20, düelloda +1 can).
+- **Hizmetler:** odana musikişinas (80 akçe; zihin −20, beden −5), hekimbaşı (50 akçe; sağlık +15). İkisi de günde bir kez.
+- Pahalı kaftanlar artık sosyal beceri ister (lacivert 12, bordo 15, serâser 18; samur kürk sosyal 20 ve itibar 25). Lüks kıyafetle selamlığa girersen günde bir +1 itibar; talim meydanına girersen etekler çamura bulanır (20 akçe).
+
+## 0.32.0 güncellemesi: saray mutfağı ve hediyelerin gizli tarafı
+
+- **Öğün ye** (mutfak, günde bir): vakte göre tarhana çorbası (beden yorgunluğu −15), şiş kebap (bir sonraki bedensel işte +%10), baklava (3 saat sohbetlerde +%5), gül şerbeti (3 saat okuma ve derste +%10). Ramazan'da gündüz oruçlusun; akşam sofrası iftar olur ve sabrı artırır.
+- **Hüseyin Usta'dan tarif öğren**: mercimek çorbası, su böreği, kuzu tandır, baklava, zerde (safran gerekir; Hacı Ömer'de). Malzemenin parasını verirsin, sonra adımları doğru sırayla seçersin; yanlış sıra = malzeme ziyan, yarın yeniden.
+- **Bildiğin yemeği pişir**: kap heybene girer; annene, babana, hocaya, Ferhad Ağa'ya, Yusuf Usta'ya hediye edebilirsin. Herkesin sevdiği yemek başka.
+- **Gizli favori hediyeler**: herkesin bir "en çok sevdiği" hediyesi var (Şam çeliği hançer, Kâşân gülsuyu, Siyâsetnâme nüshası, deri kemer, kara lale). İlk kez verince etkisi iki kat ve özel bir sahne; sonraki hediyeler de biraz daha sevindirir. İpuçları mutfaktaki dedikodularda.
+- **Nefret ve ikinci şans**: babana 20 akçeden ucuz hediye götürürsen "Benim oğlum cimri mi?" diye kırılır. Birini kırdıysan 3 gün içinde sevdiği bir hediye ver: kırgınlığın yarısı geçer.
+
+## 0.31.0 güncellemesi: cirit, yeni yarış ekranı, hava durumu
+
+- **Cirit oyunu** (ahırdan): Pazartesi ve Çarşamba sabahı Porsuk çayırında. Dört tur; her turda önce sen hücum edersin (nişan çizgisi yeşildeyken ciridi at; kırmızı = atı vurursun, ayıp sayılır), sonra sana atılır (halka kesik çizgiye oturunca bas: altın = havada yakala, yeşil = eğil). Talim ciridi → Sancak ciridi → Sancakbeyi'nin büyük ciridi. Deli Hüsrev'i kurtardıysan senin takımında oynar.
+- **At yarışı ekranı düzenlendi**: üstte sabit panel — solda büyük sıralama, ortada mesafe çubuğu, sağda hız ve nefes; altta kontrol ipuçları. Uçan yazılar artık panelin hemen altında.
+- **Kamçı**: koşu başına 3 hak, her biri 2 saniye ani hız. Birden fazla kamçı atını küstürür.
+- **Hava durumu**: her günün havası var (açık, rüzgârlı, yağmurlu, karlı; mevsime göre). Yağmurda ve karda zemin kaygan: atlamak ve eğilmek zorlaşır, ama kazanmak daha çok cesaret kazandırır.
+- **Atın kondisyonu**: koşu günü tımar edip yemlediysen at dinç (hız +%2), yemlemediysen hız −%3.
+
+## 0.30.1 güncellemesi: 1566'nın gerçek haritası
+
+- Odadaki "Duvardaki haritaya bak" artık eski dünya haritasını değil, yepyeni bir haritayı açıyor: **Memâlik-i Mahrûse ve Etrâfı, Eylül 1566**.
+- Kıyılar gerçek kıyı verisinden (Natural Earth, kamu malı) çizildi; sınırlar 1566 sonbaharına göre elle girildi: Osmanlı'ya bağlı Kırım, Eflak, Boğdan, Erdel ve Dubrovnik taralı; Venedik'in Girit'i, Kıbrıs'ı ve Dalmaçya'sı; Amasya Antlaşması sonrası Safevî sınırı; Moskova'nın aldığı Kazan ve Astarhan; Hafsî Tunus; Habsburg, Lehistan-Litvanya, İspanya ve diğerleri.
+- Her memlekete dokununca 1566'daki hükümdarı ve kısa bir not; her şehre dokununca gerçek tarih notu (ne zaman, kim aldı) çıkıyor. Mohaç 1526, Çaldıran 1514, Mercidabık 1516, Preveze 1538, Cerbe 1560 savaş yerleri işaretli.
+- Canlı: İstanbul'dan Zigetvar'a 1566 Sefer-i Hümâyûn yolu ve yürüyen askerler, Zigetvar'da kuşatma dumanı, Ege'de Osmanlı donanması, Adriya'da Venedik kadırgası, Hac ve ipek kervanları, Kütahya'da "sen buradasın".
+- Gelecekte olacak hiçbir şey yazmıyor (Zigetvar için "haber bekleniyor").
+- "Kapat" yok: sağ üstte "← Geri dön". Sürükleyerek gezilir, iki parmakla ya da tekerlekle yakınlaşılır.
+
+## 0.30.0 güncellemesi: Deli Hüsrev'i kurtar, odadaki harita, her kitaba kendi kapağı
+
+- **Ferhad Ağa'nın ricası:** Talim meydanında Ferhad Ağa, Zigetvar'daki dostu Deli Hüsrev için senden rica ediyor: "Pederinize arz etmek lütfunda bulunur musunuz?" Kabul edebilir, reddedebilir ya da düşünmek için vakit isteyebilirsin.
+- **Babana arz:** Kabul edersen selamlıkta babana üç yoldan biriyle arz edersin: ikna, siyaset ya da babanın sevgisi. Her yolun şansı görünür. Olmazsa ertesi gün yeniden denersin.
+- **Tarih değişir:** Tezkere zamanında giderse Hüsrev Zigetvar'dan sağ çıkar (tarihte orada şehit düşmüştü). Kütahya'ya gelir, kılıcını sana adar ve her gün seninle kılıç talimi yapar. Ferhad Ağa'nın sadakati büyür; taht yolunda sefer ve yeniçeri yolları güçlenir. Geç kalırsan eski hikâye olduğu gibi yaşanır.
+- **Odandaki harita:** Saraydaki "Dünya haritası" düğmesi kalktı. Artık odanın duvarında hareketli bir harita asılı: dalgalanan denizler, Zigetvar'da sallanan bayrak, yol çizgisi, gezen bir kadırga. "Duvardaki haritaya bak" ile dünya haritası açılır.
+- **Kitap kapakları:** Bütün 15 kitabın ayrı rengi ve ayrı süsü var: taç, kılıç, gül, kubbe, kum saati, anahtar, lale, gemi, terazi, kuş, sema, hurma, usturlap, tuğra, yay. Çarşıda da kitaplıkta da görünür.
+- Babanın divan saatinde de selamlıkta huzuruna çıkılabiliyor.
+
+## 0.29.1 güncellemesi: sürprizler sürpriz kalıyor, zorlaşan gelişme, Hacı Ömer'in sandıkları
+
+- **Olaylar önceden söylenmiyor.** Sabah bildirimi ve Bugün sekmesi yalnız önceden bilinen işleri gösteriyor (babanın divanı, arzuhal divanı, misafir müderris). Derviş, hırsız, yangın, ulak gibi sürprizler ancak olduğu anda ortaya çıkıyor. "Beşinci gün büyük haber gelir" gibi ipuçları kaldırıldı.
+- **Özellikler basamak basamak zorlaşıyor.** Gelişme eğrisi dikleşti. Her kartta bir sonraki derece, kalan puan ve gelişme hızı (hızlı, yavaşlıyor, zor, çok zor) görünüyor; çubuk, derecenin içindeki ilerlemeyi gösteriyor.
+- **Hacı Ömer'in sandıkları.** Avludan açınca çarşıya atmıyor: ahırdaki gibi yalnız kıyafetler görünüyor ve "← Avluya dön" tuşu çıkıyor. Ahır ya da sandık görünümündeyken alttaki Çarşı sekmesine basınca artık tam çarşı açılıyor.
+
+## 0.29.0 güncellemesi: kitaplık, işe yarayan kitaplar, karşılık hediyeler
+
+- **Kütüphanede büyük kitaplık.** "Kitap oku" artık raf açar. Her kitabın sırtında adı yazar. Tıklayınca kitap raftan çekilir, ekrana uçar, kapağı açılır; okurken sayfalar çevrilir.
+  - Çarşıdan aldığın kitaplar rafta birikir; bitenlerde ✓, bugün okunanlarda ayraç durur.
+- **Kitaplar öğretir.** Her bölüm oyunda işe yarayan bir şey söyler ve günlüğe yazılır. Bitirilen kitap kalıcı bir kazanç verir:
+  - Kabusname hediyeleri güçlendirir, Gülistan muhbiri ikna etmeyi kolaylaştırır, Mesnevi okumanın zihin yükünü yarıya indirir, Ahlâk kitabı adil kararları iki kat sayar, Okçuluk risalesi oku ve rüzgârı kolaylaştırır.
+  - Şehname, Siyer, Siyasetname, Fuzuli, Bahriye, Hümayunname, Mukaddime, Kanunname ve Tarih taht kavgasında yollara şans ekler; Taht yolu ekranında bitirdiğin kitaplar görünür.
+- **Karşılık hediyeler.** Sevdiği hediyeleri verdikçe insanlar da sana hediye verir, her biri kendi huyuna göre:
+  - Annen ("kitap sevdiğini biliyorum") Leyla ile Mecnun'u, hocan Mukaddime'yi, Ferhad Ağa ("okçulukla uğraştığını gördüm") okçuluk risalesini verir; bulamayan akçe verir. Bu kitaplar çarşıda satılmaz.
+  - Baban uzaktayken, kitap okuduğunu duyunca ulakla Kanunname gönderir.
+
+## 0.28.0 güncellemesi: yeni Kütahya sarayı ve mutfak
+
+- **Saray artık tek bir yapı.** Kütahya sancak sarayı üç bölüm:
+  - **İç saray (Harem):** odan, ders odası, kütüphane, annenin dairesi ve hamam tek binada; ortada revaklı iç bahçe ve havuz.
+  - **Selamlık:** babanın dairesi ve kubbeli divanhane; iç saraya yan kapıdan geçilir. Altında talim meydanı.
+  - **Dış avlu (Birun):** taş döşeli avlu, ahır, yeni mutfak, ana kapı. Şifahane küçüldü ve ana kapının yanına taşındı.
+- **Yürüme yolları.** Süreler artık revaktan, Saadet kapısından ve avludan geçen gerçek yoldan hesaplanıyor; haritada da bu yol izleniyor. İç saraydaki odalar birbirine yakın, ahır ve ana kapı uzak.
+- **Yeni yer: Mutfak.** Aşçıbaşı Hüseyin Usta ve aşçılar:
+  - Dedikodu dinle (sosyal, gözlem, ikna). Üçüncü sohbette Hüseyin Usta İstanbul'daki has mutfakta bir hemşehrisini tanıtır: taht kavgasında zehir yolu kolaylaşır.
+  - Yemeklerin sırrını öğren: zerde, keşkek, hoşaf, mutancana, pilav, gül şerbeti, börek.
+  - Sıcak pide ve ayran: zihin yorgunluğu azalır.
+  - Padişahın yemeği nasıl korunur? Çeşnigirbaşının tatmadığı şerbet de zehir şansını artırır.
+
+## 0.27.0 güncellemesi: yeni taht kavgası, bahşişe tepki, okunur davetler
+
+- **Yeni taht kavgası.** Açılış: "Tüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Ne yapacaksın?"
+  - Yedi yol: 🗡 suikast, ⚗ zehir, 🙏 abine yalvar, 🗣 dedikodu (ulema ya da yeniçeri), 🐎 kaç, ⚔ boğmaya gelenleri kılıçla karşıla, 🕊 ikna (Sokollu ya da annen).
+  - Her seçeneğin altında şansı ve bedeli (⚖) yazar. Tahta çıkınca yol boyunca biriken bedeller tek tek uygulanır: paşaların güveni, şan, hazine, huzursuzluk, annenin gönlü.
+  - Hiçbir yol tek başına son değildir. Plan açığa çıkarsa bostancılar gelir; savaşabilir, kementçileri ikna edebilir ya da kaçabilirsin. Bağışlanırsan hemen sarayın içine girersin (bekleme yok) ve oradaki yollar kolaylaşır.
+  - Yeni dallar: Topkapı'da bir köşk, Anadolu ayaklanması (Yörük atlıları), ölü taklidi (şifahanedeki hekim yardım eder), Safevî Şahı'na sığınma.
+  - İlk haftanın izleri işe yarar: Ferhad Ağa'nın yemini, Manisa'daki kulak, Karaca Bey, Kerem, şifahane ziyaretleri, adil şehzade şöhreti.
+  - Annene "Murad'ın kanı dökülmeyecek" sözü verip sonra Murad'ı öldürürsen annen sana küser.
+  - "Taht yolu" penceresi yeni yolları ve bugünkü şanslarını gösterir.
+- **Bahşişe tepki.** Herkes bahşiş almaz:
+  - Abdi Efendi her zaman reddeder: "Sen beni ilmini akçeye satan biri mi zannettin?"
+  - Kâtip Mehmed Efendi bazen reddeder; ikna ve itibarın yüksekse kabul etmesi kolaylaşır.
+  - Reddeden gücenir: akçen geri gelir, hocanın ya da babanın sana saygısı −3, itibar −1.
+  - Ertesi gün akçeyle değil, özür dileyip rica ederek gönlünü alabilirsin (ikna 12).
+- **Okunur davetler.** "Baban yok, sana soralım" gibi olay davetleri artık bir kart: çağıranın yüzü, büyük bir ilk cümle, renkli konuşmalar, yer ve saat rozetleri, kalan süre.
+
+## 0.26.0 güncellemesi: sekiz yıl geçişi ve ikna yeteneği
+
+- **Sekiz yıl geçişi.** "Yıllar geçsin" dendiğinde 1567'den 1574'e her yıl ekrana gelir:
+  - Arkada Kütahya (kale, Ulu Cami, şehzade sarayı) mevsimlerle değişir; şehzade 12 yaşından 20 yaşına büyür, sakalı çıkar.
+  - Her yılın tarihî olayı yazılır: Yemen isyanı, Edirne Antlaşması, Astrahan seferi, Kıbrıs, Magosa ve İnebahtı, yeni donanma, Venedik barışı, Tunus'un fethi. Altında Kütahya'dan bir satır vardır.
+  - Dokununca bir sonraki yıla geçilir.
+  - Sonunda tam tarih gelir: **15 Aralık 1574**.
+- **"Bu sekiz yılda…" seçimi.** Kitaplar ve hocalar, kılıç ve talim, at ve av, insanlar arasında ya da her şeyden biraz.
+  - Seçilen alan daha çok büyür (ana yetenekler +5,5'e kadar); diğer bütün yetenekler +1,5 büyür. Hiçbir yetenek düşmez.
+  - "Her şeyden biraz" bütün yetenekleri +2,5 büyütür. "İnsanlar arasında" itibarı da +3 artırır.
+  - Kartlarda yeteneğin şimdiki ve sonraki değeri görünür.
+- **"Sen yokken olanlar" sayfası.** Baban, annen, ağabeyin Murad, Sokollu ve Ferhad Ağa'nın sekiz yılı; ilk haftadaki seçimlerine göre Kerem, Karaca Bey, Hızır Bey, Agop Usta, Kâtip Yahya ve Kütahya halkı da anılır.
+- **Yeni yetenek: İkna.** Pazarlık, aracılık, kaçamak cevap, mektup, sohbet ve fısıldaşma ikna yeteneğini büyütür. Tahtta "Şeyhülislamı ikna et" seçeneği artık ikna ister.
+- Şehzade oyunundan kalan bildirimler harita açılınca temizlenir.
+
+## 0.25.0 güncellemesi: Empeira adı, düzenli seçimler, olay bildirimi
+
+- Oyunun adı **Empeira** oldu (başlık ekranı, sekme ve uygulama adı, Premium ve destekçi yazıları; Türkçe ve İngilizce). Instagram: @empeira.thegame. Klasör ve kod içi adlar (throne) şimdilik aynı.
+- **Ahırda "Atlarına ve takımına bak"** artık çarşıya götürmüyor: yalnızca atların ve takımın görünür, "← Ahıra dön" tuşuyla ahıra geri dönersin.
+- **Seçimler düzenli**: açıklamalar seçimin içinde; "Ayrıl", "Geri", "Vazgeç" gibi çıkışlar en altta ayrı bir çizginin altında, altın çerçeveli ve belirgin.
+- **Günün olayları bildirim olarak gelir**: Bugün ekranındaki "Bugün sarayda" listesi kalktı; sabah bir kez "Bugün sarayda: ★ …" bildirimi çıkar. Olay vakti gelince davet penceresi yine açılır.
+
+- Oyunun adı **Empeira** oldu (başlık ekranı, sekme adı, uygulama adı, Premium ve destekçi yazıları; Türkçe ve İngilizce). Instagram: @empeira.thegame. Klasör ve kod içi adlar (throne) şimdilik aynı.
+
+## 0.24.1 güncellemesi
+
+- Yeni oyundaki devlet seçimi geri geldi: dil → devlet → ad → giriş yazısı.
+
+## 0.24.0 güncellemesi: her kararın bir kazancı ve bir bedeli var
+
+- **Yenilgi sabır öğretir**: satrançta ve mangalada yenilince zekâ biraz düşer (−0,1), sabır artar. Kazanınca zekâ artar. Tebrizli tüccarla oyunda da öyle.
+- **Cesaret**: "⚔" ile başlayan her cesur seçim en az +0,3 cesaret verir. Korkakça seçimler (divanda kaçmak, yangında sarayda kalmak, hakarete susmak) cesaret ve itibar götürür.
+- **Büyük olaylarda kazanç ×1,5**: babanın divanı, yangın, ulak, Yörük beyi gibi önemli olaylar sıradan işlerden belirgin fazla geliştirir.
+- **Yeni olay: Sipahinin sözü** (4. gün sabahı, avlu). Hızır Bey herkesin önünde seninle alay eder. Üstüne yürürsen ya da keskin bir sözle karşılık verirsen cesaret ve itibar kazanırsın; Ferhad Ağa'ya bırakırsan ya da susarsan cesaretin, itibarın ve Ferhad Ağa'nın sana güveni düşer.
+- **Rüşvet ve kayıtsızlık bedeli**: Yörük beyinden ve kâtipten rüşvet almak siyaseti ve itibarı düşürür (−3); "Bu benim işim değil", "Babam dönünce bakılır", "Bu kadarı kader" gibi kayıtsız cevaplar itibar götürür.
+- **Padişahken kaybedilen savaş şanı düşürür**: kaybedilen meydan savaşı ve batan donanma −4 şan.
+
+## 0.23.0 güncellemesi: şehzadenin adı, kütüphane saati, sade giriş
+
+- **Şehzadenin bir adı var**: oyun "Şehzade Korkud" olarak başlar. Yeni oyunda dönemin dört adından birini seçersin: Korkud, Ahmed, Orhan, Yakub. Ad elle yazılmaz. Tahta çıkınca "Sultan Korkud" olursun. Eski kayıtlar Korkud olarak açılır.
+- **Kütüphane 12:00–20:00** arası açık.
+- **Girişteki kilitli "Yakında" devletleri kalktı**: tek oyun, Osmanlı. Yeni oyun adımları artık dil → ad → giriş yazısı.
+
+## 0.22.0 güncellemesi: hocanla ve babanla satranç, mangala
+
+- **Hocanla satranç**: Hoca Sinan Efendi öğleden sonra kütüphanedeyken oynanır, günde bir kez. Abdi Efendi'den daha güçlü oynar (iki kez yenince daha da güçlenir). Her oyunu derse çevirir: yenilsen de zekâ ve sabır kazanırsın; yenersen güveni artar. Kütüphanede iki rakip tek "♟ Satranç oyna" seçeneğinde, kiminle oynayacağını sen seçersin.
+- **Babanla oyun**: ilk gün ikindide baban bahçede musahipleriyle oturur; "★ Babanla oyna" deyip satranç ya da mangala seçersin. Bir kez olur, çünkü o gece yola çıkacak. Yenersen saygısı ve güveni artar, itibar +1; yenilirsen sevgisi artar; pes edersen saygısı düşer. Günlüğe yazılır.
+- Mangala tahtasında artık rakibe göre konuşmalar var; "Pes et" düğmesi tek satır.
+
+## 0.21.0 güncellemesi: duraklatma yerine kendiliğinden duran saat, Premium hız, haftalık harçlık, macunlar, destekçi paketi
+
+- **Duraklatma kalktı.** Konuşurken, bir yere girince, çarşıda ya da bir pencere açıkken saat kendiliğinden durur ("⏸ Saat bekliyor"). Bir iş yaparken ve haritada akar. Uygulamadan çıkınca durur, dönünce devam eder.
+- **Premium hız**: saatin yanındaki düğmeyle 1× → 2× → 3× → 5×. Ücretsizde düğme Premium'u tanıtır.
+- **Haftalık harçlık**: her cuma 07:00'de 140 akçe (padişah oğluyken 280). Ahır masrafı da haftalık, cuma harçlığından düşer. Başlangıç akçesi 100'e çıktı ki ilk cumaya yetsin.
+- **İki pahalı macun**, Hacı Ömer günde birer tane satar: kuvvet macunu beden yorgunluğunu alır; dinçlik macunu gece çalışmak için zihni açar ama ertesi sabah zihin yorgun başlar, üst üste yenirse sağlık bozulur.
+- **Destekçi paketi**: bütün kaftanlar, at takımları ve atlar hemen senin (hediye atların ahır masrafı yok, satılamaz). Yalnız destekçilere kurucu kaftanı, kurucu çulu ve odada kurucu sancağı; adın yanında "✦ Kurucu destekçi" mührü; oyun sonunda destekçiler listesi; sıradaki içeriğe oy. Güç ya da akçe vermez.
+- **Premium kozmetik**: Premium'da her günlük ihsanla yeni bir kaftan rengi açılır.
+- Ayrıntılar: PREMIUM.md.
+
+## 0.20.0 güncellemesi: tahtada satranç, yerine göre sesler, kayıplar ve karakterler
+
+- **Tüccarla satranç artık gerçek tahtada.** Avludaki Tebrizli tüccar Hâce Ferruh'la oynarken tahta açılır; önce izlersen o daha kolay oynar. Kazanırsan ipek mendil ve itibar, berabere ya da pes edersen başka bir son.
+- **Her yerin kendi sesi**: avluda taş, ahırda nal, bahçede yaprak, hamamda damla, talimde tok vuruş, şifahanede cam, annenin ve babanın dairesinde kumaş; geri kalanında ceviz tahta. Satranç taşı tahta sesi verir, taş alınca daha tok çıkar.
+- **Kısa yazılar, az seçenek**: avlu ve muhafız konuşması kısaldı. Kütüphanedeki beş kitap tek "📖 Kitap oku" seçeneğinde toplandı. Gelişim yazısı sadeleşti.
+- **Özellikler ve itibar düşebilir**: rüşvet almak itibar −3 ve siyaset ile cesaret kaybı; muhafıza rüşvet vermek itibar −1; arzuhal meclisinde halkı geri çevirmek itibar −1 ve siyaset kaybı; zalim divan kararları itibar −1. Kayıplar şeritte kırmızı görünür.
+- **Karakterler derinleşti**: aile kartında her birinin sözü ve mizacı; seni sevdikçe ya da sana güvendikçe huyları, sevdiği ve korktuğu açılır.
+
+## 0.19.0 güncellemesi: tek oyun ve dünya haritası
+
+- **Ayrı Cihan Hâkimiyeti modu kaldırıldı.** Artık tek oyun var: şehzade Kütahya'da büyür, baban ölünce İstanbul'a ilk varmak için yarışır, padişah olur, Osmanlı'yı çöküşten kurtarır ve yeniden yükseltir. "Doğrudan padişah ol" seçeneği ana ekrandan ve koddaki giriş yolundan çıkarıldı.
+- **Dünya haritası**: o mod için yapılan harita, Saray sekmesinde "🗺 Dünya haritası" düğmesiyle açılır. Şimdilik yalnızca bakmak için: kaydır, yakınlaştır, bir şehre dokununca adı ve kimin elinde olduğu görünür. Harita açıkken oyun saati durur. Padişahlık bölümü büyüdükçe geliştirilecek.
+- **Saltanata devam**: tahta çıktıysan ana ekranda "Saltanata devam" düğmesi kaldığın yerden açar (önceden bu yol kapalıydı).
+- Nişanlarda "Cihan" grubu "Saltanat" oldu.
+
+## 0.18.0 güncellemesi: öğrenme günleri, serbest oyun ve kurgu tarih
+
+- **İlk beş gün öğrenme günleri**: Bugün sekmesinde "Öğrenme günleri · Gün N/5" kartı. Her hedefin altında nasıl yapılacağını söyleyen kısa bir ipucu var.
+- **Beşinci günden sonra serbestsin**: büyük haber gelince hedefler "Fırsatlar" olur ve artık zorunlu değildir. "Yıllar geçsin" kartı hemen açılır; istediğin zaman tahta yürüyebilirsin. Fırsatları değerlendirdikçe o gecenin şansı artar.
+- Taht yolu penceresi sadeleşti; gizli Cihan Hâkimiyeti yolundan söz etmiyor.
+- **Tarih oyun başlayana kadar gerçek, sonrası kurgu**: tahta çıktığın andan sonra tarihî olaylar birkaç ay kayabilir ya da hiç olmayabilir. Savaşlar ilişkilere ve güce, toprak el değiştirmesi gerçek savaşlara bağlı; güçlüysen sana savaş açılma ihtimali düşer. Hükümdarların ve paşaların ölüm tarihleri de kayar. Olmayan bir olay vakayinamede "Tarih başka aktı" diye yazılır.
+- Bütün yeni metinler İngilizce de var.
+
+## 0.17.0 güncellemesi: ayarlar, sade metinler, padişahın sarayı ve ömrü
+
+- **Ayarlar yeniden düzenlendi**: bölümler (Ses ve görünüm, Dil · Language, Ödüller, Oyun), açma-kapama anahtarları, yazı boyutu ve dil için seçmeli düğmeler. Premium artık düz bir yazı değil, taçlı mor-altın bir kart.
+- **Metinler sadeleşti**: en uzun 59 anlatım metni kısaltıldı (Türkçe ve İngilizce). Şehzadenin yaşı her yerde on altı.
+- **Paşaların bağları**: Divan'da her paşanın güven, saygı ve sevgisi ayrı çubuklarla görünür; sadakat bu üçünden beslenir. Makam vermek güveni, zafer ve sert kararlar saygıyı, bahşiş sevgiyi artırır; azil ve katl güveni düşürür.
+- **Suikast tertibi**: sadakati düşük paşalar, gevşek ocak ve bozuk nizam bir tertibi büyütür. Sadık bir **has odabaşı** (Cafer Ağa) önceden haber verir: tertipçiyi katlettir, gönlünü al, muhafızı ikiye katla ya da önemseme. Gece baskınında dövüşebilir, gizli geçitten kaçabilir ya da has odabaşına seslenebilirsin; o seni korurken ölebilir. Yaralanmak ya da ölmek de mümkün.
+- **Yeniçeri Ocağı kartı**: disiplinin hâli ve iki ayda bir "Talim yaptır".
+- **Ordunun terkibi**: ordu panelinde yeniçeri, tımarlı sipahi, topçu ve azap sayıları.
+- **Hayat boyu saltanat**: padişah yaşlanır (şehzade 1550 doğumlu), altmışlardan sonra hastalanabilir, zehirlenebilir; ortalama yetmiş civarı ölür. Ölünce saltanatın **son sözü** gelir: nizam, kazanılan ve kaybedilen şehirler, yapılar, varis ve kardeş meselesine göre iyi ya da kötü bir anlatı ve tarihin sana verdiği lakap (Âdil, Gazi, Yapıcı…).
+- Bütün yeni metinler İngilizce de var.
+
+## 0.16.0 güncellemesi: İngilizce
+
+- **Oyun artık İngilizce de oynanır.** Şehzade hikâyesinin bütün anlatımı, konuşmalar, olaylar, rüyalar, kitaplar, çarşı, takvim, Karagöz, satranç ve mangala, Cihan Hâkimiyeti metinleri ve ana ekran doğal İngilizceye çevrildi (yaklaşık 4.300 metin).
+- Dil seçimi: yeni oyunun ilk adımında ya da Ayarlar'daki "Dil · Language" düğmesiyle. Arayüz dili değişince sayfa kendini yeniler; yeni oyun devlet seçiminden sürer, kayıtlar korunur.
+- Türkçeye özgü yerler İngilizceye uyarlandı: büyük-küçük harf, tarih ve ondalık biçimi, süreler (min, h), sıra sayıları (1st, 2nd), sesli anlatımın dili, yarış ve hediye cümlelerinin kelime sırası.
+- Ana ekranda gizli kalması gereken Cihan Hâkimiyeti düğmesi artık gerçekten gizli.
+- Çeviri düzeni (`tools/i18n`): ekrana yazılan her metin `_t(...)` ile geçer; Türkçe metin anahtardır, İngilizce karşılıklar `en_*.json` dosyalarında durur ve `build.py` bunları `www/js/i18n/en.js` kataloğunda birleştirir. `scan_unwrapped.py` sarılmamış metinleri, `missing.py` çevrilmemiş metinleri listeler.
+
+## 0.15.0 güncellemesi: takvim, şifahane, hayal perdesi, satranç ve mangala
+
+- **Hicrî takvim** (`calendar.js`): oyunun ilk günü 29 Safer 974. Bugün sekmesinde Takvim kartı Hicrî tarihi, bugünün mübarek gününü ve yaklaşanları gösterir. Mevlid, Regaib, Miraç, Berat ve Kadir kandilleri; Üç Aylar; Ramazan; Ramazan ve Kurban bayramları; Aşure; Hicrî yılbaşı. Doğum günü kutlanmadığı için sevgi bayramda gösterilir: annenin ve babanın elini öpmek, bayram harçlığı, hocayla bayramlaşmak, seyise harçlık, kurban eti ve aşure dağıtmak, kandil gecesi dua.
+- **Kazanımlar ayrı şeritte**: "Gelişim", "Tekrar" ve durum rozetleri artık anlatımın içinde değil; metnin altında "Kazandıkların" şeridinde görünür.
+- **Şifahane**: haritada yeni yer. Raflarda ot kavanozları, sedirler, havan ve buhurdan. Hekim Mahmud Efendi nabzını yoklar ve durumunu söyler; şifa şurubu, otların sırrı, hasta ziyareti.
+- **Hayal perdesi** (`karagoz.js`): her akşam 19:30–22:30 arası avluda Karagöz ile Hacivat. Dört oyun sırayla oynanır (Salıncak, Ters Evlenme, Tahmis, Kanlı Nigâr). Arkadan aydınlanan perde, renkli tasvirler, nareke ve def sesi, alkış. Sofradan kalkınca davet gelir.
+- **Satranç ve mangala** (`boards.js`): dokunarak oynanır. Oyma ceviz tahtada Abdi Efendi ile satranç (kütüphane, 13:00–17:30); oyma taş tahtada Yusuf Usta ile mangala (bahçe, 10:00–18:00). Rakibin yüzü ve sözleri görünür; oyun sürerken zaman durur. Kazandıkça rakip güçlenir.
+- **Karakter sayfası**: yağlı boya resimlerin yerine kişilerin oyundaki görünüşü ve o günkü yüz ifadesi.
+- **Yeni animasyonlar**: kapının kemerinden dışarıyı izlemek (kervan, atlı ulak, köylüler, nöbetçiler) ve birinci ağızdan koşu (sallanan kollar, yaklaşan meydan).
+- **Animasyon sesleri**: koşu ve yürüyüşte adım, binişte nal, dışarıda kalabalık, okumada sayfa, yazıda kalem, hamamda su, konuşmada mırıltı.
+
+## 0.14.1 güncellemesi: kayıt yerleri ve sadelik
+
+- Üç kayıt yeri (yer, akçe, gün, son oynama), silmeden önce kırmızı uyarı. Kürtçe kaldırıldı. Premium penceresi yeniden tasarlandı. Bildirimler küçük, üstte ve kısa. Konuşmalarda harf yerine konuşan kişi görünür. Annen "Geç oldu yavrum" der; anne dairesinden sofraya oturulur. Kitaplara yazar ve tarih eklendi.
+
+## 0.14.0 güncellemesi: büyük olaylar, taht yolu, tımar
+
+- **Büyük olaylar** (`js/events.js`): ilk yedi güne yayılmış on bir dallanan olay. Babanın sabah divanı, bahçede bilmece soran derviş, babanın yokluğunda arzuhal divanı (su davası, sipahinin iki kat öşrü, tüccarın rüşveti), gece yakalanan Yörük çocuğu, Tebrizli tüccarla satranç, İstanbul'dan şifreli mektup getiren ulak, çarşıda yangın, Yörük beyi Karaca Bey, Bursalı müderrisle münazara, hazine defterindeki açık ve Murad'ın Manisa'dan elçisi. Her seçim yeni seçimler açar; bazı yollar bir özellik (cesaret, zekâ, siyasî bilgi…) ya da akçe ister, kilitliyse nedeni yazar. Kararlar sonraki olayları değiştirir: bağışladığın çocuk Yörük beyinin oğlu çıkar, kızdırdığın sipahi kinini unutmaz.
+- Olayın vakti gelince haber gelir ("Git" / "Sonra"); olay o yerde ★ ile seçeneklerde durur, kaçırılırsa ertesi gün bir şansı daha olur. Bugün sekmesindeki **Bugün sarayda** kartı günün olaylarını ve saatlerini gösterir.
+- **Her gün:** selamlıkta Bayram Ağa'yla **arzuhal meclisi** (sekiz dava; adil hüküm siyasî bilgi ve "adil şehzade" şöhreti getirir) ve kütüphanede **Abdi Efendi'nin akıl oyunu** (sekiz bilmece; ipucu istenebilir ama kazanç azalır).
+- **Taht yolu** (`js/taht.js`): Bugün sekmesinden açılır. Padişah olmanın iki yolu, tahta çıkış gecesinin seçenekleri, her birinin şansı ve şansı artıran on beş etken (her biri için şu anki değer ve nasıl yükseltileceği).
+- **Atı tımar etmek artık etkileşimli** (`js/groom.js`): kaşağıyla çamuru kazı, kılın yönünde fırçala (ters fırçalarsan at huysuzlanır), yeledeki düğümleri tara, toynakları temizle. İyi tımar atla bağı güçlendirir; dört yıldız "Ayna gibi" nişanını verir.
+- **Dokununca hızlanma artık Premium'da.** Ücretsiz oyuncu dilerse kısa bir reklamla tek bir işi hızlandırabilir.
+- **Bilgi ilişkiye bağlı:** kişiler sırlarını hemen vermez. Yakınlık (sevgi ve güven) arttıkça yeni konuşmalar açılır; çok yakın olunca kendi geçmişlerini anlatırlar. Aile sekmesinde her kişinin yakınlığı, anlatmadığı şeyler ve verdiğin hediyeler görünür.
+- **Çarşıda yirmi hediye:** her kişinin sevdiği ve sevmediği şeyler var (İznik tabağı, bülbül kafesi, zihgir, tavla, kahve, ebru, Frenk saati, keçe külah, ipek kordon…). Aranı bozmak için bile bile sevmediği bir şeyi verebilirsin; bazı hediyeler unutulmaz bir sahne bırakır.
+- **Boş vakit sınırı:** havuz başında oturmak, bahçede gezinmek, pencereden kaleyi seyretmek ve kapıdan dışarıyı izlemek günde en çok iki kez yapılabilir ve her biri bir sebep ister (yorgunluk, saat, kapının açık olması).
+
+## 0.13.0 güncellemesi: derinlik, rüyalar, sadakat
+
+- **Konuşmalar** (`js/talks.js`): annen, hocan ve Ferhad Ağa her sohbette başka bir şey söyler. Oyunun nasıl oynandığını alttan alta, kendi ağızlarıyla ima ederler: yorgunluk, devamlılık, hediyeler, ipuçları, itibar, kitaplar.
+- **Akşam sofrası baştan yazıldı:** sorular bölüme göre değişir. Annene gününü sor ya da kendi gününü anlat (yaptıkların konuşulur), sofrayı gözle, sözler ver (ertesi akşam tutup tutmadığın sorulur), annenin hikâyelerini dinle, ikilemlere cevap ver. Haber geldikten sonra artık babanın nereye gittiği sorulmaz.
+- **İkinci bölüm daha zor:** ipuçları bedava değil. Annenin güvenini kazan, atınla bağ kur, seyise ya da muhafızlara bahşiş ver, gece nöbetçisiyle konuş, kâtibin kaybolan defterini bul. Üç ipucunu toplayınca odanda birleştirip doğru yeri ve sebebi kendin bulmalısın.
+- **Karakter hikâyeleri** (`js/arcs.js`): Ferhad Ağa'nın kardeşi Hüsrev, Hocanın zor soruları ve Ezher'den getirdiği gizli kitap, saraydaki casus, çırak Ali'nin borcu. Günlere yayılır, iki günde bitmez. Ferhad'ın yemini, casusu kendi adamın yapman ve hocanın son sorusuna cevabın tahta çıkışta işe yarar.
+- **Devamlılık:** art arda günlerde derse ve talime gidersen kazancın artar; hoca ve Ferhad bunu fark eder.
+- **Rüyalar** (`js/dream.js`, `js/dreamart.js`): dokuz rüya (yenilenmiş savaş rüyası, gece atlısı, koca çınar, Manisa, kadırgalar, uçan harfler, kâbus, altın tarla, otağdaki ihtiyar). Bazı geceler rüya görülmez. Sabah annene ya da hocana anlatınca rüyanı yorumlarlar.
+- **Günlük ihsan, nişanlar, unvan** (`js/rewards.js`): gerçek takvime göre 7 günlük ihsan zinciri, 7. gün çarşıda satılmayan Sadakat hil'ati, 29 nişan (bazıları gizli), nişan sayısına göre unvan.
+- **Premium ve reklam iskeleti** (`js/premium.js`): ücretsizde her oyun günü 3 duraklatma ve dokununca iki kat hızlanma; premium'da sınırsız. Reklamlar yalnızca isteğe bağlı. Ayrıntılar `PREMIUM.md` dosyasında.
+- **Cihan:** her ayın sonunda Defterdar'ın arzı (hazine, nizam, ordu, fetih ve kayıplar, halkın memnuniyeti, ilişkiler, hoşnutsuz paşalar ve bir tedbir önerisi). Yeni **Dış ilişkiler** ekranı: müttefikler, savaştakiler, komşular; ticaret antlaşması, casus gönderme ve devletlerin sana karşı niyeti.
+- **Düzeltmeler:** kitap hedefindeki "NaN%" yazısı, 3. bölümde Aile sekmesinde babanın yeri ve unvanı (Sultan Selim).
+- Saat hızı ayarı artık yalnızca geliştirici kipinde: adresin sonuna `?dev` ekleyin.
+
+## 0.12.0 güncellemesi: çöküşü durdur
+Oyunun ana amacı: bir devlet çöküşe girerken onu kurtarabilir misin? Şimdilik Osmanlı (1566) oynanır; öteki devletler kendi çöküş dönemleriyle sırada.
+
+- **Yeni oyun akışı** (`js/intro.js`, `js/lang.js`): önce dil seçimi (arama çubuklu, 30 dil), sonra devlet ve dönem seçimi (Osmanlı açık; Bizans 1449, Batı Roma 455, Ptolemaios Mısırı, Fransa 1774, Abbâsîler 1242, İspanya 1665, Safevî 1694 kilitli), sonra kararmış ekranda kayan giriş yazısı. İlk beş gün sarayı ve mekanikleri tanımak için; beşinci gün ekran birden kararır, çan çalar ve Kanunî'nin ölümü duyurulur.
+- **Mektuplar seçtiğin dilde**: mektup yazma animasyonundaki yazı artık seçilen dil ve alfabeyle yazılır (Osmanlıca, Arapça, Farsça, Urduca sağdan sola; diğerleri soldan sağa). Arayüz şimdilik Türkçe.
+- **At koşusu** (`js/race.js`): Ahır → At koşusu. Porsuk çayırında üç kademe: Sipahi çocuklarının koşusu, Sancak koşusu, Sancakbeyi'nin büyük koşusu. Sol taraf basılı: kamçı (at hızlanır, nefesi tükenir); sağ taraf: engelde atla. Ödül akçe ve itibar; bir kademeyi kazanınca bir üstü açılır.
+- **Atlar ve at takımı** (`js/horse.js`): Kırat, Türkmen atı, Arap atı, Necd küheylanı; her birinin hızı, nefesi, uysallığı ve günlük ahır masrafı var. Yular, eyer, çul, göğüslük ve alınlık atın üstünde görünür ve koşuyu etkiler. İyi atlar binicilik ve itibar ister; yeni başlayan biri en iyi atı birkaç günde alamaz.
+- **Çarşı**: yeni ürünler (samur kürk, gül yağı, hat levhası, av doğanı, kahve, nal, bahşiş hizmetleri), Hacı Ömer'e yarı fiyatına satış, harçlıktan düşen ahır masrafı. **İtibar** artık Bugün ekranında; koşular ve hedeflerle artar, tahta çıkış mücadelesinde işe yarar.
+- **Bahşiş**: muhbirlerle o gün konuştuktan sonra bahşiş verip biraz daha konuşturabilirsin.
+- **Cihan: devlet nizamı ve maliye** (`js/devlet.js`, `js/court.js`): Nizam göstergesi (rüşvet, yeniçeri disiplini, halk memnuniyeti, borç ve enflasyon), sektör sektör vergi oranları ve memnuniyet, muhtesib denetimi, borç, aylık gelir-gider tablosu ve grafikler, imar (cami, medrese, imaret, kervansaray, bedesten, kışla, tersane, tophane, köprü), topçuluk, tüfek, gemi inşası ve bahriye eğitimi, devşirme / tımar / saray politikaları, beklenmedik krizler, izdivaç ve veliaht.
+- **Cülus bahşişi**: serbest Osmanlı oyunu tarihteki gibi Belgrad önlerinde bahşiş isteyen yeniçerilerle başlar.
+- Yürüyüşler daha yumuşak: dönüşlerde yavaşlama, dizli adım, gövde salınımı.
+
+## 0.10.0 güncellemesi: Cihan Hâkimiyeti
+- **Yeni kip: Cihan Hâkimiyeti.** Başlık ekranında "Cihan Hâkimiyeti"ni seç, Eylül 1566 dünyasından bir devlet al: Osmanlı, Safevî, Habsburg, İspanya, Venedik, Fransa, Lehistan-Litvanya, Moskova, Portekiz, İngiltere, Kırım, Fas, Papalık, İsveç, Danimarka. Her birinin 1566'daki hükümdarı, toprakları, orduları, donanmaları, savaşları ve ittifakları gerçeğe göredir.
+- **Büyük dünya haritası** (`js/worldmap.js`): Atlas Okyanusu'ndan Horasan'a, İskandinavya'dan Yemen'e portolan üslubunda düz bir harita; 200'e yakın şehir, kaleler, nehirler, dağlar, pusula hatları. Sürükle, kaydır ya da iki parmakla yakınlaştır.
+- **Ordular ve donanmalar**: Bir orduya dokun, "Yürüt" de, gideceği şehri göster; yol haritada çizilir. Düşman şehrine giren ordu kuşatma kurar, kale gücüne göre aylar sürer. Kadırgalar limandan limana yelken açar, orduları taşıyıp çıkarma yapar (Kıbrıs, Girit, Rodos gibi adalar ancak böyle alınır). Şehirde asker topla, gemi yap, kaleyi güçlendir.
+- **Aylık tur**: "Ay geçir" ile ordular yürür, donanmalar yelken açar; meydan muharebeleri, deniz savaşları ve fetihler kısa animasyonlarla sahnelenir (`js/battle.js`). "▸▸" ile aylar kendiliğinden akar, önemli bir an gelince durur.
+- **Diplomasi**: Savaş ilan et, barış teklif et, ittifak öner, elçi ve hediye gönder, yenilen düşmandan haraç iste. Müttefikler yardıma çağrılır; reddedersen ittifak bozulur.
+- **Tarih kendi tarihinde gelir** (`js/world.js`): Edirne Antlaşması (1568), Felemenk ve Alpujarras isyanları, Astrahan seferi (1569), Lublin Birliği, Kıbrıs seferi (1570), Kutsal İttifak ve İnebahtı (1571), Moskova'nın yakılması ve Molodi, Saint-Barthélemy, Venedik barışı (1573), Tunus (1574), Kasr-ı Kebir (1578), Safevî seferi, İber Birliği (1580), Büyük Armada (1588), Ferhad Paşa Antlaşması (1590), Uzun Savaş (1593), Eğri ve Haçova (1596), Nantes Fermanı (1598)... Hükümdarlar tarihî tarihlerinde değişir. Olay senin devletini ilgilendiriyorsa kararı sen verirsin: tarihe uyabilir ya da başka bir yol seçebilirsin.
+- **Yapay zekâ devletler** asker toplar, donanma kurar, sınırdaki kaleleri güçlendirir, düşman şehirlerini kuşatır, gemiyle çıkarma yapar, yorulunca barış ister.
+- **Şehzadeden padişaha**: Şehzade hikâyesinde üçüncü bölümü bitirince Bugün sekmesinde "Yıllar geçsin" kartı çıkar. Yıllar akar, şehzade büyür; 1574 kışında cülus töreniyle tahta çıkar ve Osmanlı'yı Cihan haritasında yönetirsin (bu yol kurgusal bir alternatif tarihtir).
+- Cihan kaydı ayrı tutulur (`throne_realm_v1`); şehzade kaydına dokunmaz.
+
+## 0.9.5 güncellemesi: konuşan kişiler canlı
+- Sahnelerde konuşurken yağlı boya portre yerine haritadaki gibi sade, canlı bir yarım boy çıkar: nefes alır, göz kırpar, konuşurken ağzı ve eli oynar, yüzü ruh hâline göre değişir (`js/talker.js`).
+- Hediye verirken de iki kişi böyle görünür; hediyeyi açınca yüz ifadesi değişir.
+- Görkemli yağlı boya portreler yalnızca karakterler sayfasında. Ali (bostancı çırağı, kırmızı külah) ve Hacı Ömer (Bursalı ipek tüccarı, beyaz sarık) portreleri döneme uygun yeniden yapıldı.
+
+## 0.9.4 güncellemesi: haritadaki gibi sade, canlı mekânlar
+- Mekân sahneleri (bahçe, talim, avlu kapısı, pencereden kale, ok meydanı, ahır, oda, sofra, ders, kütüphane) artık yağlı boya tablo değil: haritadaki gibi düz renkli, sade çizimler (`js/flat.js`).
+- Arka planda hayat hep akar: bahçede gezinip konuşan cariyeler, çalışan bahçıvan, testi taşıyan Ali; talimde kılıç çalışanlar ve koşan asker; kapının ardında kervan, yolcular, dörtnala sipahi; su halkaları, kuşlar, kelebekler.
+- Kale tek ve yerinde: geniş bir tepenin düz sırtında, kapısından inen yolla. Gelişigüzel serpiştirilmiş kale yok.
+- İnsanlar ince, düz renkli figürler; kimse şişman değil.
+- Uyku (yatağa uzanma → kararma → rüyada savaş), mektup yazma ve ulağa verme, at tımarı ve at binişi de aynı sade çizimle.
+- Ok atmada her atışın puanı büyükçe anında görünür, oyun bitince toplam ortada çıkar.
+- Avluyu izlemek ve kaleyi seyretmek az özellik verir; özellik yükseldikçe artış yavaşlar.
+- Herkese yağlı boya portre: Hoca, Ferhad, Kethüda, Abdi, Bali, Ali, Kâtip, Hacı Ömer. Konuşan kişinin portresi sahnede görünür.
+
+## 0.9.3 güncellemesi: "Kadife ve mum ışığı" görünümü
+
+- Yeni görsel tasarım: kadife bordo zemin ve çintemani deseni, gece panelleri, sırma altını çerçeveler, kızıl kehribar ana düğmeler. Yazılar Cormorant Garamond (başlık ve saat) ve Spectral (anlatım, italik).
+- 26 yağlı boya üslubunda resim (`www/img/`): oda penceresi (gündüz ve gece), bahçe, sofra, ders odası, kütüphane, talim, binicilik, dinlenme, açılış; aile portreleri ve annenin dokuz yüz ifadesi. Resimler saate göre ışık alır; yüklenemezse eski tuval çizimleri kullanılır.
+- Annenin portresi o günkü ruh hâline göre değişir. Aile kartlarında "Sana karşı" sevgi ve güven ◆◆◆◇◇ ile gösterilir.
+- Açılış ekranı: açılış tablosu, "Devam et" düğmesinde kaldığın gün ve saat, "Yeni hikâye".
+- Animasyonu olmayan her iş artık canlı bir sahneyle geçer: havuz başında su halkaları ve gül yaprakları, konuşmalarda karşılıklı balonlar, yürürken kayan manzara, derste uçuşan harfler, hamamda buhar.
+- Hediye verirken animasyon: kutu senden karşındakine süzülür, açılır; sevdiği bir şeyse kalpler saçılır ve yüzü değişir.
+
+## 0.9.2 güncellemesi
+
+- **Okunabilirlik:** Source Sans 3 yazı tipi, paragraflara bölünmüş anlatım, konuşmalar vurgulu, kazanımlar rozet; isteğe bağlı sesli anlatım (Türkçe ses varsa).
+- **Kılıç düellosu** (talim meydanı): zırhlı sipahiye karşı ileri geri giden oku altın bölgede durdur. Bölgenin yeri ve boyu her turda değişir. Kalkan talim zırhı bir can ekler.
+- **Özellik eğrisi:** özellikler başta hızlı, yükseldikçe yavaş gelişir (`C.TRAIT_CURVE`, 0 = eğri yok, 2 = çok yavaş).
+- **Tekrar sınırı:** aynı iş gün içinde 1. sefer tam, 2. sefer yarım, sonrası özellik vermez (`C.REPEAT_GAIN`). Göbek taşı günde bir.
+- **Saatler:** hamam 06:00–20:00, kütüphane 12:00–20:00, çarşı 08:00–18:00 (`C.SHOP_FROM/UNTIL`), talim 07:00–18:00.
+- **Kitaplar günler sürer:** günde bir oturum; kolay 3, zor 5, çok zor 10 gün.
+- **Karakter bilgisi:** kimin neyi sevdiğini aracılardan öğrenirsin (Kethüda Hatun, kütüphaneci Abdi Efendi, sipahi Bali, çırak Ali, kâtip Mehmed Efendi). Bazı bilgiler ancak o kişiyle aran ısınınca gelir. Aile kartlarında "Bildiklerin" (`js/facts.js`).
+- **Günlük:** "Önemli / Hepsi" seçimi; mektuplar mühürlü parşömen olarak açılır.
+- **Animasyonlu işler** (`js/anim.js`): dışarıyı izlerken atlılar, kervan, kuşlar ve konuşan insanlar; pencerede duman ve kuşlar; at binişi; kitap okuma. Resme dokunmak işi hızlandırır.
+- **Atlar:** Türkmen atı (yollar ¼ kısa) ve Arap atı (yollar neredeyse yarı sürede).
+
+## Dosyalar
+
+```
+www/
+  index.html        iskelet
+  style.css         görünüm (bordo, altın, krem)
+  manifest.json     uygulama bilgisi (PWA)
+  sw.js             çevrimdışı önbellek
+  icons/icon.svg
+  js/
+    config.js       denge sabitleri, karakterler, mekânlar, kitaplar
+    util.js         biçimlendirme, takvim (Jülyen)
+    state.js        oyun durumu, saat, kayıt/yükleme
+    sim.js          zamanın akışı, yürüme, beden, dünya kuralları
+    ui.js           ekranlar, harita paneli, modal, bildirimler
+    art.js          ortak çizimler: gökyüzü, oda, bahçe, sofra, portre
+    art2.js         ders, kütüphane, talim, ahır, hamam, avlu, selamlık
+    placeart.js     mekân → resim eşlemesi
+    map.js          saray haritası ve dokunma
+    scenes.js       sahne iskeleti, bahçe, sofra, mekâna gitme
+    places.js       mekân sahneleri
+    minigame.js     ok atma
+    duel.js         kılıç düellosu
+    race.js         at koşusu
+    horse.js        atlar, at takımı, itibar, koşu takvimi
+    lang.js         diller ve mektup yazıları
+    intro.js        yeni oyun akışı ve karanlık duyuru
+    world.js        Cihan: devletler, şehirler, tarih
+    realm.js        Cihan: simülasyon
+    worldmap.js     Cihan: harita çizimi
+    battle.js       Cihan: savaş animasyonları
+    realmui.js      Cihan: arayüz ve tur akışı
+    court.js        Cihan: Divan, paşalar, maliye, nizam, krizler
+    courtui.js      Cihan: Divan sahnesi
+    devlet.js       Cihan: vergiler, yapılar, teknolojiler
+    story.js        bölümler, hedefler, büyük olaylar
+    talks.js        annenin, hocanın ve Ferhad Ağa'nın sohbetleri
+    arcs.js         karakter hikâyeleri (Ferhad, Hoca, casus, Ali)
+    dream.js        rüyalar ve tabirleri
+    dreamart.js     rüya resimleri
+    rewards.js      günlük ihsan, nişanlar, unvan
+    premium.js      premium ve reklam iskeleti
+    events.js       büyük olaylar, arzuhal meclisi ve akıl oyunu
+    calendar.js     Hicrî takvim, kandiller, bayramlar ve bayramlaşma
+    karagoz.js      hayal perdesi: Karagöz ile Hacivat
+    boards.js       dokunarak oynanan satranç ve mangala
+    taht.js         taht yolu ekranı: tahta çıkışın yolları ve şansları
+    groom.js        etkileşimli at tımarı
+    letters.js      mektuplaşma
+    audio.js        sesler ve ayarlar
+    shop.js         akçe, ürünler, heybe, hediyeler, harçlık
+    icons.js        çarşı ürünlerinin resimleri
+    anim.js         eylem animasyonları (mektup, binicilik, talim)
+    life.js         canlı figürler ve yürüyüş
+    flat.js         düz çizim sahneleri (ahır, oda, avlu)
+    paint.js        tuval yardımcıları
+    talker.js       konuşan portreler
+    text.js         sahne metinleri
+    facts.js        muhbir bilgileri ve dedikodular
+    main.js         olaylar, başlık ekranı, oyun döngüsü
+```
+
+Denge ayarları `js/config.js` içindedir.
+
+## Tarayıcıda çalıştırma
+
+ES modülleri kullanıldığı için dosya çift tıklanarak değil, bir sunucuyla açılmalıdır:
+
+```
+cd throne
+python3 -m http.server 8080 --directory www
+# http://localhost:8080
+```
+
+## Mobil uygulamaya dönüştürme (Capacitor)
+
+```
+cd throne
+npm install
+npx cap add android      # ya da: npx cap add ios (macOS + Xcode gerekir)
+npx cap sync
+npx cap open android     # Android Studio açılır, oradan derlenir
+```
+
+Yatay kilit için `android/app/src/main/AndroidManifest.xml` içinde ana aktiviteye `android:screenOrientation="sensorLandscape"` ekleyin. iOS'ta Xcode'da *Deployment Info* altında yalnızca Landscape Left/Right seçili kalsın.
+
+Yazı tipleri Google Fonts'tan gelir. Uygulama internetsiz açılırsa sistem yazı tiplerine düşer; tamamen çevrimdışı istenirse `.woff2` dosyaları `www/fonts/` altına konup `style.css`'te `@font-face` ile bağlanabilir.
+
+## Deneme kancaları
+
+Tarayıcı konsolunda `THRONE` nesnesi vardır: `THRONE.openScene("bahce")`, `THRONE.choose(0)`, `THRONE.state()` gibi.

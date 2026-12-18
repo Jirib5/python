@@ -1,0 +1,74 @@
+# handoff.md — Oturum devir notu
+
+Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
+Son güncelleme: 2026-12-18, sürüm 0.57.0 (lucid-dirac dalı).
+
+## 01 Hedef
+
+Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı Claude oturumu birlikte geliştiriyor:
+
+- Depo sahibi Jirib5'in oturumu `claude/funny-archimedes-x110pj` dalında çalışıyor (main'e açık PR #1).
+- İkinci oturum `claude/lucid-dirac-2gqgjf` dalında çalışıyor ve öbür dalın değişikliklerini düzenli olarak kendi dalına alıyor.
+
+Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
+
+## 02 Son durum
+
+- 0.57.0 (lucid-dirac): padişahlıkta harita kaldırıldı, saray görünümü geldi (`www/js/sarayview.js`). Öbür dalın 0.56.0'a kadarki işleri alındı. Çeviriler `tools/i18n/en_51.json` içinde (öbür dal en_50 kullanıyor, çakışmasın diye).
+  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında ve Cihan devlet seçiminde kaldı.
+  - Hedef seçimi `targetModal`, tersane `fleetModal`, şehir listesi `myArmiesModal` içinde (`realmui.js`).
+
+- 0.44.1 temizliği bitti ve test edildi (aşağıda nasıl). İki dalda da aynı commit var.
+- Bekleyen karar: Cihan modundan kalan "devlet seçimi" (aşağıda 06). Kullanıcı onay vermeden silinmeyecek.
+- PR #1 bu temizlikle 182 dosya / 39.114 satırdan 164 dosya / 34.667 satıra indi.
+- Oyunun claude.ai sayfası (slug `19117146-cc0c-4fd3-afe5-552641d34184`) 0.44.1'e güncellendi.
+
+## 03 İlgili dosyalar
+
+- Kodun durduğu yer:
+  - `www/js/*.js` oyun kodu, `www/style.css`.
+  - Sürüm numarası iki yerde: `www/js/config.js` (VERSION) ve `www/sw.js` (CACHE).
+- Çeviri:
+  - `tools/i18n/en_*.json` çevirilerin kaynağı; `www/js/i18n/en.js` bunlardan `build.py` ile üretilir, elle düzenlenmez.
+  - `tools/i18n/simplify.py` artık eski metni kaynak koddan buluyor; `chunk_*.tsv` dosyaları yok.
+- Belgeler: `README.md` (sürüm sürüm değişiklikler), `YOL_HARITASI.md`, `OLAYLAR.md`.
+
+## 04 Yapılan değişiklikler
+
+0.44.1 (temizlik, oyun davranışı değişmedi):
+
+- **Kod:**
+  - 26 kullanılmayan fonksiyon ve sabit silindi: `drawSpeaker`, `motes`, `HARITA_TEST`, `haritaOpen`, `realmOpen`, `shelfOpen` vb.
+  - 14 kullanılmayan içe aktarma kaldırıldı.
+  - 5 boşta CSS kuralı silindi: `.navset`, `.prem-cols`, `.inv-q`, `#t-realm`.
+- **Çeviri dökümleri:**
+  - `tools/i18n/chunk_*.tsv` silindi: 19 dosya, ~4.400 satır, ilk çeviriden kalma döküm.
+  - `simplify.py` güncellendi; kopya bir depoda gerçek bir düz metin ve bir şablon metniyle denendi, ikisi de doğru değişti.
+- **Bilerek bırakılanlar:**
+  - `ogretici.js` içindeki `tutorialOn`: öğretici taslağı onay bekliyor.
+  - Dinamik oluşturulan CSS sınıfları: `k-*`, `kind-*`, `tr-*`, `r1..r3`, `t1..t4`.
+- **Doğrulama:**
+  - Bütün modüller `node --check` ile denetlendi.
+  - Playwright ile oyun Türkçe ve İngilizce açıldı; değişen 22 modül tek tek yüklendi. Konsolda 0 hata çıktı.
+  - Oynanış uçtan uca denenmedi. Ancak silinen her şeyin hiçbir yerden çağrılmadığı grep ile tek tek doğrulandı.
+
+## 05 Ne tutmadı + neden
+
+- **Yanlış varsayım: "Kendi dalımda silersem PR #1 küçülür."** Elendi. PR #1 öbür dalın PR'ı. Kullanıcı bu temizlik için öbür dala doğrudan gönderme izni verdi.
+- **Yanlış varsayım: "Çok sayıda iptal edilmiş özellik var."** Elendi.
+  - Cihan modu, Kürtçe ve "Doğrudan padişah ol" önceki sürümlerde zaten silinmişti.
+  - Bütün JS modülleri kullanılıyor.
+  - Gerçek ölü kod ~100 satırdı. PR'daki asıl şişkinlik çeviri dökümleriydi.
+- **Bilinen hata, düzeltilmedi (geliştirme yasağı):** `sw.js` önbellek listesinde `flat2.js` ve `ogretici.js` yok. Bu yüzden oyun çevrimdışı açılmaz.
+
+## 06 Sıradaki adım
+
+1. Kullanıcıya sor: Cihan devlet seçimi silinsin mi? Kalıntılar şunlar:
+   - `www/js/realmui.js` içinde `showPick`.
+   - Menüdeki "Yeni devlet seç" (satır ~844).
+   - Devlet yıkılınca/çökünce çıkan "Devlet seç / Yeniden başla" seçenekleri (satır ~309, ~317).
+   - `U.mode === "pick"` dalları.
+   Onay gelirse bu düğmeler ana ekrana dönmeye bağlanır.
+2. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
+3. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
+4. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").
