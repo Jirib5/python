@@ -2014,6 +2014,8 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-mk .mk-r span em { font-size: 11px; color: #d8b060; font-style: normal; }
 .rw-mk .mk-r small { grid-column: 1; }
 .rw-mk .mk-r button { grid-column: 2; grid-row: 2 / span 2; }
+.rw-tb .tb-b { grid-column: 1 / -1; grid-row: auto; display: flex; gap: 6px; margin-top: 6px; }
+.rw-tb .tb-b button { grid-row: auto; }
 .rw-ah .ah-r { font-style: italic; margin: 6px 0; font-size: 13px; }
 .rw-gun .hm-mas { flex-wrap: wrap; }
 .rw-gun .b.on { background: #6b4a1f; color: #f4e3b5; opacity: 1; border-color: #d8b060; }
