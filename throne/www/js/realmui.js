@@ -18,6 +18,7 @@ import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { uzakMonth, uzakHtml, uzakAct } from "./uzak.js";
+import { daireMonth, openDaire, daireState } from "./daire.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
 import { seyirMonth, seyirHtml } from "./seyir.js";
@@ -283,7 +284,7 @@ function drawPalaceNow(ctx, w, h, t, now) {
   drawPalace(ctx, w, h, palaceTop(), {
     t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: seasonOf(G.m).id,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
-    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(),
+    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {},
   });
   if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); }
 }
@@ -405,6 +406,7 @@ function clickPalace(sx, sy) {
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
+  if (H.lock && G.court) { openDaire(G, H.id, { onChange: () => { U.bdg = null; renderTop(); } }); return; }
   if (H.lock) { modal(H.n(), H.i() + "\n\n" + _t("Bu daire henüz kurulmadı; kapısı mühürlü. İleride açılacak."), [{ text: _t("Tamam"), main: true }]); return; }
   if (!G.court && (H.act === "hasoda" || H.act === "imar")) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   act(H.act);
@@ -419,7 +421,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -557,7 +559,7 @@ function renderTop() {
   el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>${_t("kaynak")} ${kfmt(c.mp)}</small>`;
   el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>${_t("gemi")}</small>`;
   const nz = el("rw-niz"); nz.hidden = !G.court;
-  if (G.court) { const v = G.court.nizam; nz.className = _t("rw-stat rw-niz") + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
+  if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
   el("rw-next").disabled = U.busy;
   el("rw-auto").classList.toggle("on", U.auto);
 }

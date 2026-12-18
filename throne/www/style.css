@@ -2069,3 +2069,7 @@ body.mg-on #toasts { visibility: hidden; }
 .rwt-acts { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 8px; }
 .rwt-acts .b { background: rgba(26,10,8,.82); }
 @media (max-width: 560px) { .rwi-bar b { font-size: 16px; } .rwt-acts .b { font-size: 12px; padding: 6px 8px; } }
+/* saray daireleri (daire.js) */
+.rwd-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .92em; }
+.rwd-t th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; color: #8a6a3a; white-space: nowrap; }
+.rwd-t td { padding: 4px 0; border-bottom: 1px dotted rgba(138,106,58,.35); }

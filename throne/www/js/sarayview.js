@@ -27,9 +27,9 @@ export const HALLS = [
   // 0.81: padişahın selamlığı ve şehremaneti; kilitli daireler ileride kurulacak
   { id: "hasoda", x: 768, y: 144, w: 112, h: 98, act: "hasoda", n: () => _t("Has Oda"), s: () => _t("Selamlık ve taht") },
   { id: "imar", x: 862, y: 300, w: 96, h: 122, act: "imar", n: () => _t("İmar Dairesi"), s: () => _t("Şehirler, arsalar, tarlalar") },
-  { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
-  { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
-  { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
+  { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), s2: () => _t("Sikke, ayar, tağşiş"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
+  { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), s2: () => _t("Tahrir ve iltizam"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
+  { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), s2: () => _t("Bostancılar ve Boğaz"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
 ];
 
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
@@ -223,7 +223,26 @@ export function drawPalace(ctx, w, h, top, o) {
     c.fillStyle = "rgba(40,20,10,.85)"; c.beginPath(); c.arc(x + w2 / 2, y + h2 / 2 - 2, 9, 0, TAU); c.fill();
     c.strokeStyle = "#e3c06a"; c.lineWidth = 1.6; c.beginPath(); c.arc(x + w2 / 2, y + h2 / 2 - 5, 3.2, Math.PI, 0); c.stroke(); c.fillStyle = "#e3c06a"; c.fillRect(x + w2 / 2 - 4, y + h2 / 2 - 5, 8, 6);
   };
-  locked(598, 492, 72, 46, "darphane"); locked(590, 330, 46, 64, "defter"); locked(870, 100, 76, 40, "yali");
+  const DR = o.dr || {};
+  const daire = (x, y, w2, h2, kind) => {
+    const st = DR[kind];
+    if (st == null) return locked(x, y, w2, h2, kind);
+    if (st < 1) return scaffold(c, x, y - 6, w2, h2, st, t);
+    if (kind === "darphane") {   // darphâne: ocak bacası, duman, avluda sikke kasaları
+      block(c, x, y, w2, h2 - 6, stone2, roof); dome(c, x + 22, y, 10, lead); dome(c, x + 46, y, 10, lead);
+      c.fillStyle = "#6a5040"; c.fillRect(x + w2 - 14, y - 24, 9, 24); smoke(c, x + w2 - 10, y - 26, 6, t, "rgba(90,80,70,A)");
+      c.fillStyle = "#c8a24a"; for (let i = 0; i < 3; i++) c.fillRect(x + 8 + i * 12, y + h2 - 2, 9, 6);
+    } else if (kind === "defter") {   // defterhâne: kâgir, demir kepenkli pencereler
+      block(c, x, y, w2, h2 - 6, stone, roof); c.fillStyle = "#3a3a3a"; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c.fillRect(x + 9 + i * 18, y + 10 + j * 16, 8, 9);
+      dome(c, x + w2 / 2, y, 11, lead);
+    } else {   // yalı köşkü: denize uzanan iskele, saltanat kayığı
+      c.fillStyle = "#b8935a"; c.fillRect(x - 6, y + h2 - 6, w2 + 12, 6); for (let i = 0; i < 5; i++) c.fillRect(x - 2 + i * (w2 + 4) / 4, y + h2, 3, 10);
+      block(c, x + 6, y, w2 - 12, h2 - 8, "#e8dcc0", roof); c.fillStyle = "#2a8a7a"; for (let i = 0; i < 4; i++) c.fillRect(x + 14 + i * 14, y + 10, 8, 10);
+      const bx = x + w2 + 18 + Math.sin(t * 0.6) * 6; c.fillStyle = "#7a3a1a"; c.beginPath(); c.moveTo(bx - 22, y + h2 + 4); c.lineTo(bx + 22, y + h2 + 4); c.lineTo(bx + 16, y + h2 + 10); c.lineTo(bx - 16, y + h2 + 10); c.closePath(); c.fill();
+      c.fillStyle = "#c8a24a"; c.fillRect(bx - 6, y + h2 - 4, 12, 8); c.fillStyle = "#c0392b"; c.fillRect(bx - 6, y + h2 - 6, 12, 3);
+    }
+  };
+  daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali");
   // Bâb-ı Hümâyun
   c.fillStyle = wallD; c.fillRect(450, 590, 120, 46);
   c.fillStyle = stone; c.fillRect(456, 586, 108, 46);
@@ -261,14 +280,14 @@ export function drawPalace(ctx, w, h, top, o) {
   // daire tabelaları
   const fs = Math.max(12.5, 9.5 / V.s);
   for (const H of HALLS) {
-    const hov = o.hover === H.id, B = o.badges && o.badges[H.id];
+    const hov = o.hover === H.id, B = o.badges && o.badges[H.id], LK = H.lock && !(o.dr && o.dr[H.id] === 1);
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
     c.font = `600 ${fs}px Georgia, serif`;
     const label = H.n(), tw = c.measureText(label).width + 14, lx = H.x + H.w / 2 - tw / 2, ly = H.y + H.h - fs - 4;
-    c.fillStyle = hov ? "rgba(120,30,20,.92)" : H.lock ? "rgba(40,30,26,.62)" : "rgba(26,6,10,.74)"; roundRect(c, lx, ly, tw, fs + 6, 6); c.fill();
+    c.fillStyle = hov ? "rgba(120,30,20,.92)" : LK ? "rgba(40,30,26,.62)" : "rgba(26,6,10,.74)"; roundRect(c, lx, ly, tw, fs + 6, 6); c.fill();
     c.strokeStyle = "rgba(232,194,122,.6)"; c.lineWidth = 1 / V.s; c.stroke();
-    c.fillStyle = H.lock ? "#b8ab94" : "#f3e3c0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, H.x + H.w / 2, ly + (fs + 6) / 2 + 0.5);
-    if (hov && H.s) { const sub = H.s(); c.font = `italic ${fs * 0.9}px Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, ly + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, ly + fs + 8 + (fs + 4) / 2); }
+    c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, H.x + H.w / 2, ly + (fs + 6) / 2 + 0.5);
+    if (hov && H.s) { const sub = LK || !H.s2 ? H.s() : H.s2(); c.font = `italic ${fs * 0.9}px Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, ly + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, ly + fs + 8 + (fs + 4) / 2); }
     if (B) {
       const bx = lx + tw - 2, by = ly - 2, r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
       c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill(); c.strokeStyle = "#f3e3c0"; c.lineWidth = 1.5 / V.s; c.stroke();
