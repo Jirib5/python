@@ -2029,3 +2029,6 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-ah .ah-r { font-style: italic; margin: 6px 0; font-size: 13px; }
 .rw-gun .hm-mas { flex-wrap: wrap; }
 .rw-gun .b.on { background: #6b4a1f; color: #f4e3b5; opacity: 1; border-color: #d8b060; }
+
+.rw-mc .mc-to { min-height: 36px; padding: 4px 8px; border-radius: 8px; background: var(--panel-2); color: var(--cream); border: 1px solid var(--line-strong); font: inherit; font-size: 13px; }
+.rw-mc p { margin: 6px 0 0; font-size: 13px; }

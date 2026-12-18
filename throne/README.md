@@ -43,6 +43,19 @@
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
 
+## 0.76.0 güncellemesi: divan işleri (Kerem'in padişahlık listesinden)
+- Kadı tayinleri: bir şehrin kadılığı boşalınca üç adaydan biri seçilir. Kadının dürüstlüğü her ay rüşveti ve adaleti etkiler.
+- Mukataa ihaleleri: gümrük, darphane ve tuzlalar emanette ya da iltizamda tutulur. İltizam peşin para getirir ama köylüyü ezer ve rüşveti büyütür.
+- Bezirgânbaşı: saray alımları açık ihaleyle, gözde bir tüccarla ya da en ucuz teklifle yapılır.
+- Humbaracı ve lağımcı ocakları kurulabilir; ikisi de kuşatmayı hızlandırır, ulufesi her ay ödenir.
+- Giden elçiler: padişah da elçi heyeti gönderir. Elçinin rütbesi seçilir, birkaç ay sonra bir sefaretname gelir ve ilişki değişir.
+- Zaferle biten seferden sonra tımar dağıtımı; zaferden sonraki altı ay içinde zafer şenliği yapılabilir.
+- Halvetî, Bektaşî ve Mevlevî şeyhleri yılda bir huzura gelir. Bektaşîler ocağa, Halvetîler halka, Mevlevîler saraya dokunur.
+- Rum patriği ve hahambaşı seçimleri; 1588'den sonra basma kitap fermanı kararı.
+- Yeni metinlerin hepsi İngilizceye çevrildi.
+- Hamamda uzanan adamın başı boyun ve omuzla sırtına bağlandı. Ayaktakilerin gövdesi peştemale kesintisiz iniyor; belde kıvrılmış kenar var, düz bant yok. Kollar omuz başının altından çıkıyor.
+- Ayaktaki herkesin kaftanı yeniden çizildi: boyundan omza eğim, yuvarlak omuz, bele hafif daralma, kuşaktan eteğe açılma. Kuşak bele sarılı, düğümlü ve ucu sarkıyor. Artık dümdüz bir boru gibi durmuyor.
+
 ## 0.75.0 güncellemesi: hamam yeniden, başörtüsü şal gibi dökülür, kollar ve eller
 - Hamam baştan çizildi: herkes peştemalli ve nalınlı. Göbek taşında biri yüzüstü uzanıyor, peştemalli tellak keseyle sırtını keseliyor.
 - Kurnalardaki insanlar musluğu kendileri açıyor, elini yıkıyor, tası doldurup başından döküyor, sonra musluğu kapatıyor. Kimsenin olmadığı kurnalarda musluk kapalı, arada bir damla düşer.
