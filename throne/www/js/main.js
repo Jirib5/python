@@ -188,7 +188,7 @@ const ACTIONS = {
     $("modal").classList.add("setm");
   },
   about() {
-    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder."));
+    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
   },
   save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -360,7 +360,7 @@ function showTitle() {
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
-  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
+  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION + " · Şeref Ali Kalaycı · Kerem Kaya";
   $("title").hidden = false;
   drawTitle();
 }

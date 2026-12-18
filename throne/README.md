@@ -1,5 +1,7 @@
 # Empeira (eski adı THRONE)
 
+**Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
+
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
 ## 0.9'da neler var
