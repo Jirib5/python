@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.38.0 güncellemesi: Divân-ı Mezâlim ve halkın gönlü (padişahlık, 1. parti)
+- **Divân-ı Mezâlim:** padişah olunca iki üç ayda bir halkın şikâyetini bizzat dinlersin. On iki dava türü var: tarla, esnaf vergisi, kan davası, bedesten hırsızlığı, vakıf geliri, sancakbeyi ihbarı, dul kadının mirası, kilise onarımı, eksik ekmek (narh), çarşıda yeniçeri, faiz borcu, kadı şikâyeti. Davacı ve davalının adı, yüzü ve kıyafeti her seferinde değişir.
+- **Gizli doğru:** her davada bir taraf haklıdır. "Şahitleri dinle / defteri getirt" seçeneği Gözlem ve Zekâ'na göre gerçeği ortaya çıkarır; başaramazsa gerçek bulanık kalır. Bilerek doğru hüküm adaleti en çok yükseltir, bilerek haksızlık en çok düşürür. Bazı orta yollar Zekâ, Siyaset, Sosyal, Sabır ya da Gözlem ister. Davayı kadıya havale etmek de mümkün (rüşvet artar).
+- **Adalet puanı ve lakap:** 80'in üstü "Adil", 20'nin altı "Zalim" lakabı. Zalim padişahın kapısına kalabalık toplanabilir. Adalet her ay nizamı biraz besler ya da aşındırır.
+- **Halkın beş katmanı:** reaya, esnaf ve tüccar, ulema, asker, saray çevresi. Her biri kendi derdine (vergi memnuniyeti, cami ve medrese, ocak disiplini, paşaların sadakati, adalet) ve verdiğin hükümlere göre memnun ya da öfkeli olur. Öfkeli reaya isyanı, öfkeli esnaf hazineyi, küskün ulema nizamı, huzursuz asker disiplini, küskün saray suikast tertibini büyütür.
+- **Halk ve adalet penceresi:** Cihan haritasında Osmanlı panelinde "Halk ve adalet" düğmesi. Adalet, katmanlar, son sekiz hüküm ve "Divân-ı Mezâlim'i şimdi topla".
+- Yeni kod ayrı dosyada: `www/js/adalet.js`.
+
 ## 0.37.2 güncellemesi: şehzade sahnenin içinde yürür
 
 - Bahçeyi keşfederken, bahçede yürürken, talimde koşarken ve ok toplarken şehzade artık ekranın önünde değil, sahnenin kendi yolunda, öteki insanlarla aynı boyda ve gölgesiyle yürür; başının üstündeki küçük altın işaret onun sen olduğunu gösterir.

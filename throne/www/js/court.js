@@ -39,7 +39,9 @@ export const PASHAS = {
     look: { robe: "#2a4a6a", beard: "#2a1a10", beardLen: 0.45, hat: "kallavi", mustache: true, fur: "#3a2a1a" },
     bio: _t("Cenevizli Cigala ailesinden, çocukken esir düşüp saraya alınmış. Deniz de bilir, kara da; ama sabırsızdır.") },
 };
+export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
 export const PASHA_LOOK = id => {
+  if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];
   if (id === "sultan") return { full: true, age: 30, beard: "#4a2a16", beardLen: 0.55, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true, skin: "#ecc4a2", inner: "#f0e4c8" };
   if (id === "murad") return { full: true, age: 28, skin: "#ebc2a0", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#7a1f2b", plume: true, beard: "#8a4a22", beardLen: 0.5, fur: "#5a3a22" };

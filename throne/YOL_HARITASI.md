@@ -6,10 +6,12 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
+- **Padişahlık partileri (planlama belgesi B bölümü):** 2. Harem ve hanedan (Valide, Haseki, şehzadeler, varis), 3. Yeniçeri ocağı ulufesi, ulema ve fetva, vakıf ve külliye, 4. mevsim, hasat, ambar, iklim olayları, enflasyon, 5. elçi kabulü, bayramlar, padişah unvanları, 6. istihbarat ağı, ticaret yolları ve korsanlar.
 - **Kütahya sarayının yeni çizimi:** bağlı kanatlar, üç avlu ve kapılar (taslak 3 onay bekliyor). Padişahlık sarayı (Topkapı) daha sonra.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.38.0: padişahlık 1. parti: Divân-ı Mezâlim (12 dava, gizli doğru, şahit adımı), adalet puanı ve Adil/Zalim lakabı, halkın beş katmanı, Halk ve adalet penceresi.
 - 0.37.2: şehzade bahçe yolunda, talimde ve okmeydanında sahnenin içinde yürür.
 - 0.37.1: heybe ızgarası, eşya ikonları ve nadirlik renkleri (planlama belgesi Madde 10).
 - 0.37.0: av, görevler kartı (keşif, görevi üstlen/üstlenme), oda haritası durağan ve bilinmez diyarlı, satrançta rok ve yeni taşlar, mangalada alınan kuyu, gardırop dolabı, mektup teslimi, uyku odası, derviş başı sallar; "Yetmedi" uyarıları, Dershane, sahnelerde sen, rüyada Zülfikâr ve sancak, vektör sınırlar, birbirine bağlı ipuçları.
