@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.72.0: Celali zinciri: biriken güç, tarihî reisler, paşa seferi, sancak verme, Kuyucu yolu, şehir alma (diğer oturum)
 - 0.71.0: Saltanatın seyri: dört küçük grafik (diğer oturum)
 - 0.70.0: Padişahlıkta üç kayıt yuvası (diğer oturum)
 - 0.69.0: Bağlı beylikler: Eflak/Boğdan/Erdel beyleri, haraç, hil'at, azil ve üç aday, Mihal Voyvoda 1594, Kırım hanına hediye ve akıncı, Kırım hanlarının tahta geçişleri (diğer oturum)
