@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.55.0 güncellemesi: test raporu R6a, tarih düzeltmeleri
+- Satranç artık 1566'nın şatrancı: vezir (ferz) bir kare çapraz, fil iki kare çapraz atlar, rok yok, piyon tek adım yürür. Rakibi taşsız bırakan da kazanır.
+- Okmeydanı: olimpik hedef yerine toprak puta üstünde deri nişan; turnuva çadırı yerine ahşap çardak, namazgâh taşı ve nişan taşları.
+- Gözlemevi "Müneccim kulesi" oldu; rasathane olayındaki teleskoplar çıktı.
+- Kurban Bayramı 1575 artık 22 Mart'ta (bayram takvimi 16. yüzyıla göre ayarlandı).
+- Özdemiroğlu Osman Paşa'nın biyografisindeki ileri tarihli savaşlar çıktı; divan sorusundaki köy Söğüt yerine Altıntaş'tan.
+- Kırım ulağı ve divan üyeleri kahve yerine şerbet içiyor.
+
 ## 0.54.0 güncellemesi: test raporu R5, sadık kardeş yolu ve para
 - Sadık kardeş yolu: bağışlanınca "Beklemek yok" baskısı kalktı; köşkte yeni seçenek "Ağabeyine sadık kal". Başarırsan Murad ölüm döşeğinde devleti sana emanet eder; olmazsa "Kafeste bir ömür" sonu.
 - Sofrada "Ağabeyimin yanında" demek artık sayılır: yalvarma ve sadakat şansını artırır, Murad bunu hatırlar. Taht yolu penceresinde de görünür.

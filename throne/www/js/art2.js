@@ -108,10 +108,16 @@ export function drawTraining(ctx, w, h, m, o = {}) {
   if (o.ferhad) drawFigure(ctx, w * 0.4, h * 0.82, Math.min(w, h) * 0.13, o.ferhad, false);
   nightVeil(ctx, w, h, m);
 }
+// Osmanlı okmeydanında hedef: toprak yığını (puta) üstünde deri kaplı yuvarlak nişan
 export function target(ctx, x, y, r, k = 1) {
-  R(ctx, shade("#5a3a22", k), x - 2, y, 4, r * 1.6);
-  const rings = ["#f2ead6", "#c62f2f", "#f2ead6", "#2c4f7c", "#e3b23c"];
+  ctx.fillStyle = shade("#8a6a44", k);
+  ctx.beginPath(); ctx.ellipse(x, y + r * 1.2, r * 1.25, r * 0.75, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade("#6e5234", k);
+  ctx.beginPath(); ctx.ellipse(x + r * 0.3, y + r * 1.2, r * 0.75, r * 0.38, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+  const rings = ["#e8d6a8", "#9a5a30", "#e8d6a8", "#5a3a1e", "#b0222e"];
   rings.forEach((c, i) => E(ctx, shade(c, k), x, y, r * (1 - i * 0.19), r * (1 - i * 0.19)));
+  ctx.strokeStyle = shade("#4a2e18", k); ctx.lineWidth = Math.max(1.5, r * 0.04);
+  ctx.beginPath(); ctx.ellipse(x, y, r, r, 0, 0, Math.PI * 2); ctx.stroke();
 }
 
 // ---------- ahır: bölmeler, saman, at

@@ -654,11 +654,15 @@ SC.okmeydani = c => {
   R(ctx, grassC("#a7b46a"), 0, 462, VW, 338);
   for (let i = 0; i < 4; i++) R(ctx, "rgba(255,255,255,.06)", 0, 520 + i * 70, VW, 34);
   for (let i = 0; i < 9; i++) if (i !== 7) (i % 2 ? tree(ctx, 70 + i * 130, 470, 30, t) : cypress(ctx, 70 + i * 130, 470, 120, t));
-  // çadır ve nişan taşı
-  poly(ctx, "#f0e6d0", [[60, 480], [240, 480], [210, 420], [90, 420]], "#8a6a3a");
-  for (let i = 0; i < 4; i++) poly(ctx, "#b0222e", [[75 + i * 45, 480], [97 + i * 45, 480], [97 + i * 37, 420], [90 + i * 37, 420]]);
-  poly(ctx, "#b0222e", [[90, 420], [210, 420], [150, 385]]); flag(ctx, 150, 375, 30, t);
-  R(ctx, "#efe8da", 1080, 460, 18, 64, "#a89a80"); poly(ctx, "#efe8da", [[1078, 460], [1100, 460], [1089, 446]]);
+  // okçuların gölgeliği: ahşap direkli, kiremit örtülü çardak; yanında namazgâh taşı
+  R(ctx, "#5a3a20", 72, 420, 10, 62); R(ctx, "#5a3a20", 218, 420, 10, 62); R(ctx, "#5a3a20", 145, 424, 8, 58);
+  poly(ctx, "#a4492e", [[56, 424], [244, 424], [214, 396], [86, 396]], "#6a2a1a");
+  for (let x = 96; x < 210; x += 16) R(ctx, "rgba(0,0,0,.12)", x, 400, 3, 22);
+  R(ctx, "#d9cfb8", 84, 476, 132, 8, "#a89a80");
+  R(ctx, "#efe8da", 262, 456, 30, 26, "#a89a80"); poly(ctx, "#efe8da", [[262, 456], [292, 456], [277, 440]], "#a89a80");
+  flag(ctx, 150, 386, 30, t);
+  // nişan taşları: uzun atışların hatırasına dikilen ince mermer sütunlar
+  for (const [x, hh] of [[1080, 64], [1124, 52], [1162, 58]]) { R(ctx, "#efe8da", x, 524 - hh, 14, hh, "#a89a80"); poly(ctx, "#efe8da", [[x - 2, 524 - hh], [x + 16, 524 - hh], [x + 7, 510 - hh]], "#a89a80"); }
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 90, 3, 9, t);
   if (c.awake && !c.o.quiet) { person(ctx, 270, 500, 64, { act: "talk", t, robe: "#5a2a2a", hat: "bork" }); person(ctx, 300, 502, 64, { act: "stand", t, dir: -1, robe: "#2f4a6e" }); }
 };

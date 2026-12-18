@@ -34,7 +34,7 @@ const EVENTS = [
     invite: _t`Babanın çavuşu kapında: "Şehzade Selim hazretleri divanda. 'Oğlum da gelsin, dinlesin,' buyurdu."`,
     star: _t("Babanın divanında otur"),
     n: {
-      start: { t: _t`Selamlıkta baban minderinde; yanında kethüda Bayram Ağa ve kâtip. Kapıda köylüler, sipahiler, tüccarlar.\n\nBaban seni yanına oturtuyor, sonra soruyor:\n\n"Söğüt'ün bir köyü kıtlıkta tohumluk buğdayını yemiş. Şimdi ekecek tohumu yok. Ne yapmalı, oğlum?"`,
+      start: { t: _t`Selamlıkta baban minderinde; yanında kethüda Bayram Ağa ve kâtip. Kapıda köylüler, sipahiler, tüccarlar.\n\nBaban seni yanına oturtuyor, sonra soruyor:\n\n"Altıntaş'ın bir köyü kıtlıkta tohumluk buğdayını yemiş. Şimdi ekecek tohumu yok. Ne yapmalı, oğlum?"`,
         c: [
           { t: _t`"Sancak ambarından tohumluk ödünç verelim; hasatta geri alırız."`, to: "odunc", min: 90, busy: _t("Divanı dinliyorsun"), tr: { siyasi: .5, zeka: .2 }, fx: () => { changeRel("baba", "saygi", 3); changeRel("baba", "guven", 2); addCounter("baba_divan_iyi"); } },
           { t: _t`"Tohumluğunu yiyen ceza görmeli; başkalarına ibret olsun."`, to: "ceza", min: 90, busy: _t("Divanı dinliyorsun"), tr: { sosyal: -0.2 }, itb: -1 },
