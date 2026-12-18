@@ -2014,3 +2014,4 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-mk .mk-r span em { font-size: 11px; color: #d8b060; font-style: normal; }
 .rw-mk .mk-r small { grid-column: 1; }
 .rw-mk .mk-r button { grid-column: 2; grid-row: 2 / span 2; }
+.rw-ah .ah-r { font-style: italic; margin: 6px 0; font-size: 13px; }
