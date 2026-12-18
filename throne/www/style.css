@@ -2069,3 +2069,9 @@ body.mg-on #toasts { visibility: hidden; }
 .rwt-acts { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 8px; }
 .rwt-acts .b { background: rgba(26,10,8,.82); }
 @media (max-width: 560px) { .rwi-bar b { font-size: 16px; } .rwt-acts .b { font-size: 12px; padding: 6px 8px; } }
+/* 0.83.0 kanun ve devlet işleri */
+.rw-kn p { margin: 6px 0 0; font-size: 13px; }
+.rw-kn .b.on { background: #2f5a3a; border-color: #8fd09a; }
+.rw-kn .kn-arz { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; flex-wrap: wrap; }
+.rw-kn .kn-arz span { flex: 1 1 180px; }
+.rw-kn .kn-sal { color: #e8a07a; }

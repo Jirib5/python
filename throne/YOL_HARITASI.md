@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.83.0: - 0.83.0: kanunname, arz dilekçeleri, barış pazarlığı, Hint seferi, salgın
 - 0.82.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
 - 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)
 - 0.81.0: Has Oda (taht odası), İmar Dairesi (kendi toprakları haritası, kasaba, arsa, tarla, istimlak), mühürlü daireler
