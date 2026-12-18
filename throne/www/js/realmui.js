@@ -17,7 +17,7 @@ import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
-  ensureCourt, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  ensureCourt, reignYear, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock } from "./adalet.js";
@@ -151,7 +151,7 @@ function succession() {
   const M = U.montage; M.crisis = 1;
   showCourt(successionScene(M.traits, M.rels), G, r => {
     if (r.crowned) {
-      G.court.yol = r.way || null;
+      G.court.yol = r.way || null; G.court.culus = monthIdx(G);
       G.court.murad = r.muradAlive === "esir" ? { st: "esir", ten: 0 } : r.muradAlive ? { st: "ilk", ten: 0 } : { st: "olu", ten: 0 };
       M.crisis = 2; M.t0 = performance.now() - DATE_END * 1000;
       return;
@@ -494,8 +494,8 @@ function askModal(a) {
 function endSummary() {
   const s = G.stats, k = COUNTRIES[G.player];
   const nz = G.court ? G.court.nizam : null;
-  const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Yeni padişahı zor yıllar bekliyor. Nizam: ") + Math.round(nz) + ".\n\n";
-  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nİstersen hükmetmeye devam edebilirsin; tarih burada bitmiyor.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
+  const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Önünde zor yıllar var. Nizam: ") + Math.round(nz) + ".\n\n";
+  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Ölüm seni daha önce bulmazsa saltanatın Aralık 1622'de, tarihin bu sayfası kapanırken sona erecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
 // Padişahın ölümü: saltanatın son sözü (iyi ya da kötü)
 function reignEnd() {
@@ -526,7 +526,7 @@ function renderTop() {
   const inc = income(G, G.player), up = upkeep(G, G.player), net = inc - up;
   el("rw-flag").style.background = k.col;
   el("rw-cname").textContent = k.short;
-  el("rw-ruler").textContent = k.title + " " + c.ruler[0];
+  el("rw-ruler").textContent = k.title + " " + c.ruler[0] + (G.court && G.court.sehzade ? _t` · ${reignYear(G)}. yıl` : "");
   el("rw-date").textContent = dateStr() + (G.court ? " · " + seasonLabel(G) : "");
   el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
   el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>${_t("kaynak")} ${kfmt(c.mp)}</small>`;

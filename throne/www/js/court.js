@@ -1175,9 +1175,19 @@ export function drill(g) {
 
 // ---------- ömür (0.17): padişah yaşlanır, hastalanır, ölür. Ortalama yetmiş civarı.
 export const sultanAge = g => g.y - (g.c.osm.ruler[1] || 1550);
+// Saltanat gerçek oyun aylarıyla sayılır: cülus (Aralık 1574) ile bugün arası.
+export const CULUS = 1574 * 12 + 11;
+export const REIGN_END = 1622 * 12 + 11;   // Aralık 1622: tarihin sayfası burada kapanır; padişah yaşasa da saltanat biter
+export const reignMonths = g => Math.max(0, monthIdx(g) - (g.court && g.court.culus != null ? g.court.culus : CULUS));
+export function reignStr(g) {
+  const n = reignMonths(g), y = Math.floor(n / 12), m = n % 12;
+  return y && m ? _t`${y} yıl ${m} ay` : y ? _t`${y} yıl` : _t`${m} ay`;
+}
+export const reignYear = g => Math.floor(reignMonths(g) / 12) + 1;
 function lastBreath(g, R) {
   const C = g.court; if (!C.sehzade || C.dead) return false;
   const a = sultanAge(g), hurt = C.hurt != null && monthIdx(g) - C.hurt < 24 ? 1.6 : 1;
+  if (monthIdx(g) >= REIGN_END) return lastPage(g, R);
   if (a < 56) return false;
   const h = 0.002 * Math.pow(1.25, a - 60) * hurt * (C.plot > 45 ? 1.5 : 1);
   if (a === 64 && !C.done.ill && roll(0.08)) { C.done.ill = 1; R.events.push({ court: { bg: "gece", t: _t("Nikris"), who: ["hekim"], x: _t("Ayakların şişti, geceleri ağrıdan uyuyamıyorsun. Hekimbaşı başını sallıyor: \"Yaş, padişahım. Az et, çok su ve biraz dinlenme.\""), ch: [{ t: _t("Söz dinle, perhiz et"), main: true, fx: g => { g.court.perhiz = 1; return _t("Perhize başladın. Ağrılar biraz hafifledi."); } }, { t: _t("Boş ver, sofradan kalkmam"), fx: () => _t("Ziyafetler sürdü. Hekimbaşı bir şey demedi; ama yüzü her şeyi söylüyordu.") }] } }); return false; }
@@ -1186,8 +1196,16 @@ function lastBreath(g, R) {
   const poison = C.plot > 45 && roll(0.5);
   const x = poison ? _t("Akşam yemeğinden sonra midene bir ateş düştü. Hekimbaşı yüzünü buruşturdu, tası kokladı ve sustu. Gece boyunca has odada mumlar yandı.")
     : _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
-  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${g.y - 1574} yıl sürdü.` + (poison ? "" : _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.")),
+  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${reignStr(g)} sürdü.` + (poison ? "" : _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.")),
     ch: poison ? [{ t: _t("Gözlerini kapa"), main: true, fx: () => ({ gameover: true, died: true, text: _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") }) }] : vasiyetCh(g) } });
+  return true;
+}
+// Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
+function lastPage(g, R) {
+  const C = g.court; C.dead = 1; C.fullReign = 1;
+  R.events.push({ court: { bg: "gece", t: _t("Uzun bir saltanatın sonu"), who: ["hekim"],
+    x: _t`Kış geldi. ${sultanAge(g)} yaşındasın; ${reignStr(g)} boyunca tahtta oturdun. Saraydakilerin çoğu senden önceki padişahı hiç görmedi. Bir akşam yemekten sonra yorgun düştün; hekimbaşı bu kez ilaç önermedi, yalnızca yanında oturdu.\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.`,
+    ch: vasiyetCh(g) } });
   return true;
 }
 // Vasiyet: hastalıkla gelen ölümde son bir söz. Seçim son söze yazılır.
@@ -1206,7 +1224,7 @@ function vasiyetCh(g) {
 }
 // Saltanatın hükmü: iyi ya da kötü bir son söz
 export function epilogue(g) {
-  const C = g.court, s = g.stats || {}, k = g.c.osm, yrs = g.y - 1574;
+  const C = g.court, s = g.stats || {}, k = g.c.osm, yrs = reignStr(g);
   const land = (s.taken || 0) - (s.lostP || 0), wars = (s.won || 0) - (s.lost || 0), nz = C.nizam;
   const bld = Object.values(C.bld || {}).reduce((t, b) => t + Object.values(b).reduce((u, v) => u + v, 0), 0);
   const PD = C.pad || {}, padB = Object.keys(PD.done || {}).length * 2 + ((PD.seferW || 0) - (PD.seferL || 0)) * 2 + Math.min(6, PD.navWins || 0);
@@ -1214,7 +1232,7 @@ export function epilogue(g) {
   const good = score >= 15;
   const title = nz >= 65 && nz >= 40 + land * 2 ? _t("Âdil") : wars >= 6 || land >= 5 ? _t("Gazi") : bld >= 14 ? _t("Yapıcı") : good ? _t("Kanunşinas") : nz < 30 ? _t("Bedbaht") : _t("Sessiz");
   const P = [];
-  P.push(good ? _t`Tarih seni "${title}" diye andı. ${yrs} yıllık saltanatında devlet ayakta kaldı; kahvehanelerde senin adınla hikâyeler anlatıldı.` : _t`Tarih seni "${title}" diye andı. ${yrs} yıllık saltanatın, sonradan gelenlerin "keşke" diye başladığı cümlelerle hatırlandı.`);
+  P.push(good ? _t`Tarih seni "${title}" diye andı. ${yrs} süren saltanatında devlet ayakta kaldı; kahvehanelerde senin adınla hikâyeler anlatıldı.` : _t`Tarih seni "${title}" diye andı. ${yrs} süren saltanatın, sonradan gelenlerin "keşke" diye başladığı cümlelerle hatırlandı.`);
   P.push(nz >= 60 ? _t("Nizam sağlamdı: divan işliyor, kadılar adaletle hükmediyordu.") : nz >= 38 ? _t("Nizam sarsılsa da yıkılmadı; ardından gelen, toparlanacak bir devlet buldu.") : _t("Nizam çözülmüştü; ardından gelenlere rüşvet, zorba ve boş bir hazine kaldı."));
   const AD = C.adl; if (AD && AD.title === "adil") P.push(_t("Divân-ı Mezâlim'deki hükümlerin dilden dile dolaştı; halk seni \"adil padişah\" diye andı.")); else if (AD && AD.title === "zalim") P.push(_t("Hükümlerin korku saldı; halk arasında adın \"zalim\" diye anıldı."));
   if (C.elc) { const un = C.elc.unvN || []; if (un.length) P.push(_t`Tarih seni şu unvanlarla andı: ${un.map(x => _t(x)).join(", ")}.`); }
@@ -1226,6 +1244,7 @@ export function epilogue(g) {
   P.push(v && v !== "?" ? _t`Tahta oğlun Şehzade ${v} çıktı. Cülus günü senin kılıcını kuşandı.`
     : liveSons.length ? _t`Veliaht seçmeden gittin. Tahta en büyük oğlun Şehzade ${liveSons[0].name} çıktı; ama kardeşler arasındaki sancak kavgası yıllarca sürdü.`
     : _t("Ardında bir oğul bırakmadın; taht hanedanın uzak bir koluna geçti ve saray yıllarca kaynadı."));
+  if (C.fullReign) P.push(_t("Saltanatın tarihin bu sayfasının sonuna dek sürdü; sen yaşlılıkla, döşeğinde öldün. Bunu pek az padişah başarabildi."));
   const VS = { ogut: _t("Veliahta yazdırdığın öğüt mektubu, sonraki padişahların hazine odasında saklandı."), veliaht: _t("Son nefesindeki tek cümle tahtı kavgasız devretti."),
     kan: _t("\"Kardeş kanı dökülmesin\" vasiyetin hanedanın kaderini değiştirdi; şehzadeler sancaklarında yaşadı."), sadaka: _t("Ölüm döşeğinde dağıttığın sadaka, halkın dilinde bir dua olarak kaldı.") };
   if (VS[C.vasiyet]) P.push(VS[C.vasiyet]);
