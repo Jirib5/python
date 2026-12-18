@@ -2,6 +2,7 @@
 
 **Nasıl test edildi:** Oyun gerçek bir tarayıcıda oynandı. Çoğu yatay telefon boyutunda (844×390, dokunmatik), bir kısmı masaüstünde (1280×720).
 **Oynanan kısımlar:**
+
 - Gün 1 ve gün 2'nin tamamı: 12 yerin hepsi ve bütün mini oyunlar (ok, kılıç, mangala, satranç, tımar, yemek, koşu/cirit ekranları).
 - Akşam sofrası, Karagöz, uyku ve 2. bölümün ipucu avı.
 - Arzuhal divanı, çarşı ve sekmeler.
@@ -81,6 +82,7 @@ Oyun boyunca konsola hiç JavaScript hatası düşmedi. Toplam 100 bulgu var; a�
 33. **Osman Gazi'nin rüyası.** `dream.js` ağacın "göğsünden", Dershane "göbeğinden" çıktığını söylüyor; iki metin birbirini tutmuyor.
 
 **Doğru bulunanlar** (övgüye değer):
+
 - 16 Eylül 1566 Pazartesi; Süleyman'ın ölümünün gizlenmesi; Sokollu'nun menzil emri; Üsküdar yolu.
 - Aile yaşları: Selim 42, Murad 20, İsmihan 21, Mehmed 8.
 - 22 Aralık 1574 ve öldürülen beş kardeşin adları.
@@ -113,6 +115,7 @@ Oyun boyunca konsola hiç JavaScript hatası düşmedi. Toplam 100 bulgu var; a�
 ## 5. Gerçekçilik: tekrar eden "para hiyerarşisi" sorunu
 
 Şehzade kendi sarayında sürekli para ödüyor ya da hizmetkârlardan para alıyor:
+
 - Tellağa 5 akçe.
 - Kilerden malzeme.
 - Seyise 2 akçe.
@@ -124,6 +127,7 @@ Oyun boyunca konsola hiç JavaScript hatası düşmedi. Toplam 100 bulgu var; a�
 Hepsi ters hiyerarşi hissi veriyor. Ödüller "babandan ihsan", hil'at ya da itibar olarak verilmeli; giderler bahşiş gibi isteğe bağlı olmalı.
 
 Diğerleri:
+
 - Terzi şehzadeye kaftan satmayı "sosyal beceri yetmez" diye reddediyor.
 - Şehzade "İtibar 12 · Tanınmıyor".
 - Sarayın iç hamamında çarşı ustaları sohbet ediyor.
