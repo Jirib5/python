@@ -217,7 +217,7 @@ async function eavesdrop(sc) {
     return sc.after(_t("Perdenin ardında nefesini tutmuşken bir el omzuna dokunuyor. Bayram Ağa: \"Şehzadem… Divanın sözü divanda dinlenir.\" Yüzü kızarıyor; seninki daha çok.\n\nBugünkü gündemi öğrenemedin."), r);
   }
   d.heardId = it.id;
-  let t = _t("Kâtiplerin odasıyla divanhane arasındaki perdenin ardındasın. Üyeler kahvelerini içerken bugünkü meseleyi konuşuyor: ") + it.t + ".\n\n";
+  let t = _t("Kâtiplerin odasıyla divanhane arasındaki perdenin ardındasın. Üyeler şerbetlerini içerken bugünkü meseleyi konuşuyor: ") + it.t + ".\n\n";
   if (it.bias) t += _t("Bir fısıltı kulağına çalınıyor: ") + it.bias.t + _t("\n\nBunu divanda ortaya dökebilirsin; ama dökersen o kişi sana kin besler.");
   else t += _t("Kimsenin bu işte gizli bir çıkarı yok gibi. Herkes kendi bildiğini söyleyecek.");
   journal(_t("Divandan önce kulak misafiri oldun: ") + it.t + (it.bias ? " — " + it.bias.t : ""), "duyulan", ["siyaset", "sir"]);

@@ -97,6 +97,24 @@ export function drawItem(ctx, w, h, it) {
       ctx.fillStyle = "#e2cfa8"; ctx.beginPath(); ctx.moveTo(w * .2, h * .3); ctx.lineTo(w * .5, h * .56); ctx.lineTo(w * .8, h * .3); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "#7a1f2b"; ctx.lineWidth = 2; ctx.strokeRect(w * .3, h * .62, w * .4, h * .06);
       E(ctx, "#c23a5a", w * .66, h * .66, w * .04, w * .04); E(ctx, "#4f8a3a", w * .6, h * .67, w * .03, w * .02); break;
+    case "cini_ibrik":   // firuze gövdeli ibrik, ince boyun, emzik ve kulp
+      ctx.strokeStyle = "#1f5f9a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .66, h * .5); ctx.quadraticCurveTo(w * .86, h * .5, w * .84, h * .3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * .34, h * .56); ctx.quadraticCurveTo(w * .18, h * .5, w * .14, h * .32); ctx.stroke();
+      E(ctx, "#f2efe6", w * .5, h * .62, w * .2, h * .22); E(ctx, "#2a8f9a", w * .5, h * .62, w * .14, h * .15);
+      ctx.fillStyle = "#f2efe6"; ctx.fillRect(w * .45, h * .2, w * .1, h * .24); E(ctx, "#1f5f9a", w * .5, h * .2, w * .08, h * .03);
+      E(ctx, "#b8402e", w * .5, h * .62, w * .05, w * .05); E(ctx, "#1f5f9a", w * .5, h * .86, w * .12, h * .03); break;
+    case "od_agaci":   // kara, damarlı buhur ağacı parçaları ve tütsü dumanı
+      ctx.fillStyle = "#4a2e1a"; ctx.beginPath(); ctx.moveTo(w * .2, h * .72); ctx.lineTo(w * .56, h * .56); ctx.lineTo(w * .62, h * .68); ctx.lineTo(w * .26, h * .84); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#6a4426"; ctx.beginPath(); ctx.moveTo(w * .46, h * .78); ctx.lineTo(w * .8, h * .66); ctx.lineTo(w * .82, h * .76); ctx.lineTo(w * .5, h * .88); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(160,150,140,.8)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(w * .58, h * .54); ctx.quadraticCurveTo(w * .46, h * .4, w * .58, h * .3); ctx.quadraticCurveTo(w * .7, h * .2, w * .56, h * .1); ctx.stroke(); break;
+    case "cevizli_sucuk":   // ipe dizili, pekmezli kahverengi dizi
+      ctx.strokeStyle = "#c9b08a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * .5, h * .06); ctx.lineTo(w * .5, h * .18); ctx.stroke();
+      ctx.fillStyle = "#6a2e1e"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w * .4, h * .16, w * .2, h * .74, w * .1) : ctx.rect(w * .4, h * .16, w * .2, h * .74); ctx.fill();
+      for (let i = 0; i < 6; i++) E(ctx, "#8a4226", w * (.46 + (i % 2) * .08), h * (.24 + i * .11), w * .05, h * .04); break;
+    case "kiris":   // halka yapılmış ipek kiriş, uçlarında ilmek
+      ctx.strokeStyle = "#e8dcc0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(w * .5, h * .5, w * .3, h * .26, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#c9b08a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(w * .5, h * .52, w * .24, h * .2, 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#7a1f2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w * .22, h * .5, w * .06, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(w * .78, h * .5, w * .06, 0, Math.PI * 2); ctx.stroke(); break;
     case "cini_kase":
       ctx.fillStyle = "#f2efe6"; ctx.beginPath(); ctx.moveTo(w * .18, h * .45); ctx.quadraticCurveTo(w * .5, h * .95, w * .82, h * .45); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#2a5ea8"; for (let i = 0; i < 5; i++) E(ctx, "#2a5ea8", w * (.3 + i * .1), h * (.56 + (i % 2) * .06), w * .035, h * .03);

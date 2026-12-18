@@ -151,8 +151,9 @@ sceneExtras.push((sc, place) => {
 // ---------- günün havası: her gün için sabit (tohumlu), aya göre yağmur ihtimali.
 // Kütahya: güz ve kış yağışlı, yaz kuru. Koşuyu ve ciriti etkiler.
 const RAIN_P = [0, .38, .34, .3, .28, .24, .14, .06, .05, .12, .26, .34, .38];
+hooks.weather = di => weatherOf(di);
 export function weatherOf(di = dayIndex()) {
-  let s = (di + 1) * 2654435761 >>> 0; s ^= s >>> 13; s = Math.imul(s, 1274126177) >>> 0; s ^= s >>> 16;
+  let s = (di + 1) * 2654435761 >>> 0; s = (s ^ (s >>> 13)) >>> 0; s = Math.imul(s, 1274126177) >>> 0; s = (s ^ (s >>> 16)) >>> 0;   // >>> 0: eksi sayı çıkmasın (yoksa her gün yağmur)
   const r = (s % 1000) / 1000, mo = dateFor(di).mo;
   const rain = r < RAIN_P[mo], snow = rain && (mo === 12 || mo <= 2) && r < RAIN_P[mo] * 0.4;
   return snow ? { id: "kar", name: _t("Karlı"), slip: 1.3 } : rain ? { id: "yagmur", name: _t("Yağmurlu"), slip: 1.25 } : r > 0.8 ? { id: "ruzgar", name: _t("Rüzgârlı"), slip: 1 } : { id: "acik", name: _t("Açık"), slip: 1 };

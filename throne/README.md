@@ -21,6 +21,104 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.56.0 güncellemesi: test raporu, arayüz düzeltmeleri
+- Günlük ihsan penceresi artık ilk gün ve sahne/yolculuk sırasında açılmıyor; yalnız odadayken çıkar.
+- Mağazada sahip olunmayan özel eşyalar gizlendi; satılmayan eşyada "Satılmaz" yazar.
+- Kilitli seçeneklerde yüzde gösterilmiyor.
+- Bilgi ekranında tutarlar "bin altın" birimiyle yazılıyor.
+- Kervansaray ve liman yapımı artık süre istiyor (karada 6, denizde 4 ay).
+- Kasım–Nisan arası donanma devriyesi kapalı (kışlak).
+- Ahidname elçileri her ülkeye özel hediye ve istekle geliyor.
+- Yüz ifadeleri düzeltildi: öfkeli kaşlar çatık, endişeli kaşlar kalkık.
+- Telefonda tarih kısa gün adıyla (Pzt, Sal…) yazılıyor.
+- Yatay telefonda ok talimi alanı genişledi.
+- Kitap rafı/tahta açıkken bildirimler bekletiliyor.
+- Çıkış düğmeleri "Ayrıl" olarak birleştirildi; başlıkta "Yeni oyun · Kayıtlar".
+
+## 0.55.0 güncellemesi: test raporu R6a, tarih düzeltmeleri
+- Satranç artık 1566'nın şatrancı: vezir (ferz) bir kare çapraz, fil iki kare çapraz atlar, rok yok, piyon tek adım yürür. Rakibi taşsız bırakan da kazanır.
+- Okmeydanı: olimpik hedef yerine toprak puta üstünde deri nişan; turnuva çadırı yerine ahşap çardak, namazgâh taşı ve nişan taşları.
+- Gözlemevi "Müneccim kulesi" oldu; rasathane olayındaki teleskoplar çıktı.
+- Kurban Bayramı 1575 artık 22 Mart'ta (bayram takvimi 16. yüzyıla göre ayarlandı).
+- Özdemiroğlu Osman Paşa'nın biyografisindeki ileri tarihli savaşlar çıktı; divan sorusundaki köy Söğüt yerine Altıntaş'tan.
+- Kırım ulağı ve divan üyeleri kahve yerine şerbet içiyor.
+
+## 0.54.0 güncellemesi: test raporu R5, sadık kardeş yolu ve para
+- Sadık kardeş yolu: bağışlanınca "Beklemek yok" baskısı kalktı; köşkte yeni seçenek "Ağabeyine sadık kal". Başarırsan Murad ölüm döşeğinde devleti sana emanet eder; olmazsa "Kafeste bir ömür" sonu.
+- Sofrada "Ağabeyimin yanında" demek artık sayılır: yalvarma ve sadakat şansını artırır, Murad bunu hatırlar. Taht yolu penceresinde de görünür.
+- Annenin sözü tutarlı: söz verdiysen "Sabret" der; zehir seçeneği "Annene verdiğin sözü bozarsın" diye uyarır.
+- Para hiyerarşisi: hamam, seyisin tımarı, hekimin şurubu ve kilerden malzeme artık ücretsiz. Babanın büyük koşusuna giriş ücreti yok.
+- Ferhad Ağa kesesinden para vermez; başarılarını babana arz eder, babandan ihsan gelir.
+- Terzi kaftanı sosyal beceri yüzünden reddetmez; en pahalı kumaşlar itibara bağlı. En düşük itibar artık "Yalnız sarayda bilinir".
+
+## 0.53.0 güncellemesi: test raporu R4, denge
+- Kılıç düellosu: rakip 3 canla başlar, savuşturma alanı genişledi, her iki savuşturmada bir karşı vuruş gelir.
+- Okçuluk: nişan salınımı beceriye göre daha yumuşak düşer; halkalar hedef çizimiyle aynı.
+- Beceri eşikleri: 1 puanlık pay var; kilitli seçenekler artık sayı yerine "biraz daha gelişmeli / daha gelişmeli / çok zayıf" der.
+- Boş vakit işleri artık kilitlenmez; sınırdan sonra yapılabilir ama kazancı azdır. Bekleme süreleri kısaldı.
+- Oyun kaybetmek zekâ düşürmez; babayla aynı ikindi bir rövanş oynanabilir.
+- Sekiz yıl seçiminde her alana temel kazanç verildi.
+- Tarif bulmacasına başka tariflerden iki şaşırtma adımı eklendi.
+- Mangala: oyunu bitiren, tahtada kalan taşları alır.
+- Talim ciridinde "0 akçe" yerine "Ödül yok" yazar.
+
+## 0.52.0 güncellemesi: saat, süre ve hava (test raporu, 3. parti)
+
+- Babanın divanı artık zaman alıyor (bir buçuk saat); arzuhal divanındaki her karar süresini yazıldığı gibi harcıyor.
+- Haritada gideceğin yeri seçerken saat bekliyor: "Yürüyerek 5 dk" diyorsa 5 dakika geçiyor.
+- Günün havası her yerde aynı: yağmurlu günde bahçe yağmuru anlatıyor; yağışta Karagöz perdesi avlunun revakları altına kuruluyor.
+- Güneş mevsime göre doğup batıyor: eylülde ~06:45 doğar, aralıkta ~08:00, haziranda ~05:40. Gök ve ışık buna uyuyor. İkindi 15:30'da başlıyor.
+- Rüya ve babanın gidişi küçük bir bildirim yerine okunaklı bir kartla geliyor.
+- "Ulaklar gündüz gelir" yerine ulağın saatleri yazıyor; odana ilk girişte "Yeni yer: Odan" yerine "Odanda neler var".
+
+## 0.51.0 güncellemesi: hikâye ve metin düzeltmeleri (test raporu, 2. parti)
+
+- Sekiz yıl ekranı artık doğru yaşı söylüyor (16 → 24) ve şehzadenin neden Kütahya'da kaldığını anlatıyor.
+- "Murad yakalandı" sahnesi yola göre ayrıldı: savaşsız yolda "Murad'ın akıbeti" açılıyor. Bağışlamak artık kilitli değil; ilk seçenek "Köşkte gözetim altında tut".
+- Padişahın izdivacında Safiye yerine Raziye var. Sekiz yıl özetinde Ferhad Ağa artık Bosna'ya gitmiyor.
+- Selamlıkta sabah arzuhalcileri görülüyor; Yusuf Usta mangalada tanışıyor ve yokken oynamıyor.
+- Babanla satrançta yenilince satranca özgü bir söz; "dedemle oynardım" yerine "lalamla".
+- "Kese" yerine "on akçe", vakıf davasında taraf sözleri düzeldi, Nurbanu'nun sözü, "felek döndükçe", Osman Gazi rüyası, "hatırlamazsın".
+- Eski metinler: rehberde talim süresi, ders, kitap, bahçe, av saatleri; Kırat; kitap kartlarından sayılar kalktı. İkindi 15:30'da başlıyor.
+- İngilizce: "Save 1 · Day 2", "1 day", "Talk with Ali the apprentice".
+
+## 0.50.0 güncellemesi: telefonda takılan yerler (test raporu, 1. parti)
+
+- Rehber kartı yatay telefonda kısalır, düğmeleri her zaman görünür.
+- Sancak haritasında "Ay geçir" düğmesini yan panel artık örtmüyor.
+- Satranç yatay telefonda tahta sağda, bilgi solda: tahtanın tamamı ve "Bırak" görünür.
+- Mini oyun sürerken bildirimler bekletilir, oyunun üstünü kapatmaz. Tımar oyunundaki "Adımı geç" daha kolay basılır.
+- Pencereler (Kayıtlar, sekiz yıl, yeni oyun adımları) en üstten açılır; başlık kırpılmaz.
+
+## 0.49.0 güncellemesi: canlı yüzler ve doğal sakallar
+
+- **Konuşma balonuyla eşzamanlı ağız:** sahnelerde iki kişi sohbet ederken balon kimin üstündeyse onun ağzı hece hece açılıp kapanır, kaşları vurguda kalkar, başı hafifçe sallanır ve eliyle sözünü vurgular. Dinleyen susar, elini indirir, arada bir başını onaylar gibi eğer.
+- **Göz kırpma:** ayakta ve oturan herkes ara ara gözünü kırpar.
+- **Sakallar yeniden çizildi:** artık yüze yapıştırılmış bir önlük gibi değil; şakaklardan inen favoriler, çene boyunca dolgun ve ucu yuvarlak sakal, yanaklar açıkta, ayrı bir bıyık ve tel tel doku. Konuşurken ağız açıldıkça çene ve sakalın ucu biraz aşağı iner. Bu hem sahnelerdeki küçük insanlarda hem konuşma ekranındaki büyük portrelerde (Sokollu, Ferhad Ağa, hoca, babanın adamları…) geçerli.
+- Düzeltme: oyun yüklenmeden sahne çizilirse mevsim kodu hata veriyordu.
+
+## 0.48.0 güncellemesi: mevsimler
+
+Şehzade tarafındaki dış mekânlar artık takvimle birlikte değişiyor.
+
+- **Güz (eylül–kasım):** ağaçlar yavaş yavaş sararıp kızarır, çimen solar, rüzgârda yapraklar uçuşur.
+- **Kış (aralık–şubat):** ağaçlar yapraksız kalır, tarhlar boşalır. Kar yağdığı gün ve ardından iki gün damlar, kale kuleleri, kubbeler, tepeler ve yollar karla örtülür.
+- **Bahar (mart–nisan):** ağaçlar beyaz ve pembe çiçek açar, havada çiçek yaprakları uçuşur.
+- **Günün havası görünür:** yağmurlu günde gök kapanır, yağmur yağar, yerde damla halkaları belirir; karlı günde kar taneleri düşer; rüzgârlı günde yapraklar ve toz savrulur. Kötü havada kuşlar uçmaz.
+- Bahçe, talim meydanı, avlu, kale manzarası, okmeydanı ve şehir sahnelerinin hepsinde geçerli.
+- **Düzeltme:** günün havası hesabındaki bir hata yüzünden günlerin yarısı yağmurlu çıkıyordu; artık aya göre doğru oranda yağıyor (yazın kurak, kışın yağışlı).
+
+## 0.47.0 güncellemesi: şehre çıkış
+
+Sarayın kapısı artık şehre açılıyor. Dış avludan **muhafızlarla şehre inebilirsin** (günde bir kez, 08:00–17:00 arası; akşam ezanından önce dönmek gerek).
+
+- **Kütahya çarşısı:** attar, çinici, bezzaz ve bakırcı dükkânları. Dükkânları gezebilir, Attar Musa'yla sohbet edebilir, sarayda bulunmayan malları alabilirsin: Kütahya çinisi ibrik, öd ağacı, cevizli sucuk, kemankeş kirişi. Musa'yla dostluğun ilerleyince fiyatlar ucuzlar.
+- **Muhtesibin teftişi:** üç günde bir muhtesiple çarşıyı dolaşırsın. Eksik tartan fırıncı, narhı aşan kasap, kısa kumaş satan bezzaz: kararın itibarını ve niteliklerini etkiler.
+- **Çırak Ali:** çarşıda elma çalan yetim bir çocuk. Onu teslim edebilir ya da borcunu ödeyebilirsin. Sonra Attar Musa'nın yanına çırak verdirirsen şehirdeki kulağın olur ve sana çarşının haberlerini getirir.
+- **Ulu Cami:** namaz, ikindi vaazı (Vaiz Şeyh Hamdi Efendi), cuma namazı (itibar kazandırır), medrese talebeleriyle sohbet, yoksullara sadaka. Vaizi üç kez dinleyince seninle baş başa konuşur.
+- **Kervansaray:** kervancılardan uzak diyarların haberleri, seyyah dervişten Nasreddin Hoca fıkraları, develerin yükünü indirmek (kuvvet ve itibar).
+- Üç yeni sade sahne: çarşı, cami avlusu ve kervansaray; gündüz ve gece ayrı.
+
 ## 0.46.0 güncellemesi: istihbarat, ticaret yolları, korsanlar
 
 Padişahlıkta yeni bir pencere: **İstihbarat ve ticaret**.

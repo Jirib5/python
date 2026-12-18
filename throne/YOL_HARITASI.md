@@ -6,10 +6,20 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **Kütahya sarayının yeni çizimi:** bağlı kanatlar, üç avlu ve kapılar (taslak 3 onay bekliyor). Padişahlık sarayı (Topkapı) daha sonra.
+- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) daha sonra.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.56.0: Test raporu R6b: arayüz, ihsan, mağaza, yapım süresi, kış devriyesi, elçiler, yüzler
+- 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
+- 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)
+- 0.53.0: Test raporu R4: denge (düello, okçuluk, eşik payı, boş vakit, rövanş, mangala)
+- 0.52.0: Test raporu R3: saat, süre ve hava (divan süresi, yürüme, hava tutarlılığı, güneşin doğuşu, rüya kartı).
+- 0.51.0: Test raporu R2: hikâye ve metin hataları (yaş, Murad'ın akıbeti, Raziye, Ferhad, selamlık, Yusuf, eski metinler, İngilizce).
+- 0.50.0: Test raporu R1: telefon kilitleri (rehber kartı, Ay geçir, satranç, bildirimler, Adımı geç, pencere kaydırması).
+- 0.49.0: Parti K: konuşma animasyonu (balonla eşzamanlı ağız, kaş, baş ve el; göz kırpma) ve sakallar yeniden çizildi.
+- 0.48.0: Parti J: şehzade tarafında mevsimler (güz, kış, bahar; yağmur, kar, rüzgâr çizimleri; hava hesabı düzeltildi).
+- 0.47.0: Parti I: şehre çıkış (çarşı, muhtesip, çırak Ali, Ulu Cami, kervansaray).
 - 0.46.0: Parti H: istihbarat (casus ağları, fesat, hafiyeler), ticaret yolları, Akdeniz korsanları; harita yazıları çakışmıyor.
 - 0.45.0: Parti G: hamamda sohbet ve soğuk su, babanın huzuru ve gece meclisi, boş selamlık, odada yıldız seyri, günce ve gece sesleri.
 - 0.44.3: ok talimi: ilk seferki nasıl oynanır kartı, küçük yazılar kalktı.

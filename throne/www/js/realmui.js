@@ -39,6 +39,8 @@ const cv = () => el("rw-map");
 export function openRealm(o = {}) {
   buildGeo();
   U.open = true; U.onClose = o.onClose || null;
+  // üst çubuk telefonda iki satıra kırılabilir: sağ panel onun gerçek yüksekliğinin altından başlasın ("Ay geçir"i örtmesin)
+  if (!U.topObs && window.ResizeObserver) { U.topObs = new ResizeObserver(() => { const t = el("rw-top"); if (t) el("realm").style.setProperty("--rwtop", t.offsetHeight + "px"); }); U.topObs.observe(el("rw-top")); }
   const tz = $("toasts"); if (tz) tz.innerHTML = "";   // şehzade oyunundan kalan bildirimler
   el("realm").hidden = false;
   document.documentElement.classList.add("realm-on");
@@ -115,6 +117,7 @@ function culusLine() {
     isyan: _t("Anadolu'dan yürüdün. Murad Üsküdar'da yakalandı; İstanbul kapılarını sana açtı."),
     sokollu: _t("Sokollu divanda tek bir cümle söyledi. Murad bir köşke kapatıldı; sen çağrıldın."),
     safevi: _t("Şah'ın atlılarıyla döndün. Murad'ın ordusu Sivas önünde dağıldı; İstanbul sana boyun eğdi."),
+    sadakat: _t("Ağabeyine sadık kaldın. Murad bir kış hastalığında öldü; ölüm döşeğinde devleti sana emanet etti."),
   };
   const y = G.court && G.court.yol;
   return _t("Baban Sultan Selim Aralık 1574'te vefat etti. Tarih bu kez başka türlü aktı. ") + (Y[y] || _t("Divan ve yeniçeriler Kütahya'da büyüyen şehzadeyi tahta çağırdı."));

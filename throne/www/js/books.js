@@ -17,11 +17,11 @@ export const BOOK_INFO = {
     _t("Talim meydanında ok atmak kuvvetini, kılıç talimi cesaretini büyütür. Yorgunken çalışırsan az kazanırsın."),
     _t("Zırhlı sipahiyle düelloda vuruş bölgesi kuvvetin ve kılıcın iyileştikçe genişler. Önce kuvvet, sonra düello."),
     _t("Kılıç on talimde bir körelir. Çarşıdaki demirciye bileyletmezsen gücü yarıya iner."),
-    _t("Taht gecesinde boğmaya gelenleri kılıçla karşılamak için cesaret 18 gerekir."),
+    _t("Boğmaya gelenleri kılıçla karşılamak yürek ister; korkak el kılıcı tutamaz."),
     _t("Yiğit tek başına savaşmaz: Yörük beyi Karaca Bey'i ağırlarsan dağdaki atlılar senin olur."),
   ] },
-  gulistan: { author: _t("Sâdî"), color: "#3f7a3a", perk: _t("Bahşişi reddeden azalır; gücenenin gönlünü almak için ikna 8 yeter."), tips: [
-    _t("Herkes akçe almaz. Kethüda Hatun ve sipahiler bahşişi alır; Abdi Efendi gibi ilim ehli gücenir ve itibarın düşer."),
+  gulistan: { author: _t("Sâdî"), color: "#3f7a3a", perk: _t("Bahşişi reddeden azalır; gücenenin gönlünü tatlı sözle almak kolaylaşır."), tips: [
+    _t("Sâdî der ki: herkes akçe almaz. Kâhya ile sipahi bahşişi alır; ilim ehli akçeyi hakaret sayar, gücenir ve itibarın düşer."),
     _t("Bahşişi geri iten birinin gönlünü ertesi gün akçeyle değil, sözle alırsın: özür dile, rica et."),
     _t("Yorgunken okunan sayfa akılda kalmaz ve o gün sayılmaz. Önce dinlen, sonra oku."),
   ] },
@@ -41,7 +41,7 @@ export const BOOK_INFO = {
   ] },
   siyasetname: { author: _t("Nizâmülmülk"), color: "#5a2050", perk: _t("Taht kavgasında suikast ve zehir +%5."), tips: [
     _t("Sancak divanı Pazartesi ve Perşembe 08:00'de selamlıkta toplanır. Vaktinde gidersen babanın yanında oturursun."),
-    _t("Gözlemin 15 olunca divandan önce perde arkasından dinleyip kimin gizli bir çıkarı olduğunu öğrenebilirsin."),
+    _t("Gözü keskin olan, divandan önce perde arkasından dinleyip kimin gizli bir çıkarı olduğunu öğrenir."),
     _t("Divanda desteklediğin görüşün sonucu iki gün sonra haber olarak gelir: iyi, kötü ya da karışık."),
     _t("Kafesli pencereden divanı izlersen söz söyleyemezsin; ama kimse seni görmeden herkesi görürsün."),
     _t("Arzuhal meclisi 09:00–12:00 arası selamlıkta toplanır. Adil hüküm halkı sana bağlar."),
@@ -53,7 +53,7 @@ export const BOOK_INFO = {
   ] },
   kitap_bahriye: { author: _t("Pîrî Reis"), color: "#1f7fa0", perk: _t("Taht kavgasında kaçış ve ölü taklidi +%5."), tips: [
     _t("Dünya haritasında ülkeleri ve denizleri görebilirsin. Limanları bilen, kaçış yolunu da bilir."),
-    _t("Ölü taklidi yapıp kaçmak için sabır 14 gerekir. Gözlemin de işe yarar."),
+    _t("Ölü taklidi yapıp kaçmak büyük sabır ister. Keskin göz de işe yarar."),
     _t("Şifahanedeki hekimin dostluğu ölü taklidi yolunda en büyük yardımdır: hastaları ziyaret et."),
     _t("Atına iyi bakarsan seni yarı yolda bırakmaz: Kırat'ı ahırda tımar et."),
     _t("Hacı Ömer'in kervanı on günde bir avluya gelir ve iki gün kalır; uzak diyarların malı ve haberi onunla gelir."),
@@ -69,8 +69,8 @@ export const BOOK_INFO = {
     _t("Sarayda haber önce mutfağa ulaşır: aşçılarla konuşan, olanı ilk duyar."),
     _t("Babanın kâtibi bazen bahşiş alır, bazen gücenir. İkna ve itibarın arttıkça kabul etmesi kolaylaşır."),
     _t("Yakın adamlar sırlarını yavaş açar: biriyle aranız ısındıkça onu tanıyanlar sana daha çok şey anlatır."),
-    _t("Kurnaz vezir sözle kazanır: ikna 15 olmadan Sokollu'yu ikna etmeyi deneyemezsin."),
-    _t("Kementçileri bile sözle durdurabilirsin, ama bunun için ikna 18 gerekir."),
+    _t("Kurnaz vezir sözle kazanır: dili güçlü olmayan Sokollu'yu ikna etmeyi deneyemez."),
+    _t("Kementçileri bile sözle durdurabilirsin; ama bunun için dilin çok güçlü olmalı."),
   ] },
   kitap_mesnevi: { author: _t("Mevlânâ"), color: "#7a6a9a", perk: _t("Kitap okumak zihnini yarı yarıya daha az yorar."), tips: [
     _t("Sabır her kapıyı açar: uzun kitaplar on gün sürer ama en büyük kazancı verir."),

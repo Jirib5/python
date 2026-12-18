@@ -13,7 +13,7 @@ import { modal } from "./ui.js";
 import { mapLearn } from "./harita.js";
 import { pay, akce, earn } from "./shop.js";
 import { addItibar, itibar } from "./horse.js";
-import { fmtTime, MIN, esc } from "./util.js";
+import { fmtTime, MIN, esc, meets, needWord } from "./util.js";
 import { talkerCanvas, hasTalker } from "./talker.js";
 import { playChess } from "./boards.js";
 
@@ -34,18 +34,18 @@ const EVENTS = [
     invite: _t`Babanın çavuşu kapında: "Şehzade Selim hazretleri divanda. 'Oğlum da gelsin, dinlesin,' buyurdu."`,
     star: _t("Babanın divanında otur"),
     n: {
-      start: { t: _t`Selamlıkta baban minderinde; yanında kethüda Bayram Ağa ve kâtip. Kapıda köylüler, sipahiler, tüccarlar.\n\nBaban seni yanına oturtuyor, sonra soruyor:\n\n"Söğüt'ün bir köyü kıtlıkta tohumluk buğdayını yemiş. Şimdi ekecek tohumu yok. Ne yapmalı, oğlum?"`,
+      start: { t: _t`Selamlıkta baban minderinde; yanında kethüda Bayram Ağa ve kâtip. Kapıda köylüler, sipahiler, tüccarlar.\n\nBaban seni yanına oturtuyor, sonra soruyor:\n\n"Altıntaş'ın bir köyü kıtlıkta tohumluk buğdayını yemiş. Şimdi ekecek tohumu yok. Ne yapmalı, oğlum?"`,
         c: [
-          { t: _t`"Sancak ambarından tohumluk ödünç verelim; hasatta geri alırız."`, to: "odunc", tr: { siyasi: .5, zeka: .2 }, fx: () => { changeRel("baba", "saygi", 3); changeRel("baba", "guven", 2); addCounter("baba_divan_iyi"); } },
-          { t: _t`"Tohumluğunu yiyen ceza görmeli; başkalarına ibret olsun."`, to: "ceza", tr: { sosyal: -0.2 }, itb: -1 },
-          { t: _t`"Bu yıl vergilerini affedelim."`, to: "af", tr: { siyasi: .3, sosyal: .2 } },
-          { t: _t`"Bilmiyorum, baba. Siz ne yapardınız?"`, to: "sor", tr: { siyasi: .3, sabir: .2 } },
+          { t: _t`"Sancak ambarından tohumluk ödünç verelim; hasatta geri alırız."`, to: "odunc", min: 90, busy: _t("Divanı dinliyorsun"), tr: { siyasi: .5, zeka: .2 }, fx: () => { changeRel("baba", "saygi", 3); changeRel("baba", "guven", 2); addCounter("baba_divan_iyi"); } },
+          { t: _t`"Tohumluğunu yiyen ceza görmeli; başkalarına ibret olsun."`, to: "ceza", min: 90, busy: _t("Divanı dinliyorsun"), tr: { sosyal: -0.2 }, itb: -1 },
+          { t: _t`"Bu yıl vergilerini affedelim."`, to: "af", min: 90, busy: _t("Divanı dinliyorsun"), tr: { siyasi: .3, sosyal: .2 } },
+          { t: _t`"Bilmiyorum, baba. Siz ne yapardınız?"`, to: "sor", min: 90, busy: _t("Divanı dinliyorsun"), tr: { siyasi: .3, sabir: .2 } },
         ] },
       odunc: { t: _t`Baban bir an sana bakıyor, sonra Bayram Ağa'ya dönüyor: "Duydun mu? Ambardan yüz kile tohumluk; hasatta geri alınsın." Sana dönerken bıyığının altında bir gülümseme: "Aç köylü ne vergi verir ne asker. Tok köylü ikisini de verir."`, next: "son" },
       ceza: { t: _t`Baban başını iki yana sallıyor. "Aç adam tohumu da yer, oğlum. Kanun açlığı bilmez ama sancakbeyi bilmeli. Cezayla tarla ekilmez." Bayram Ağa'ya dönüyor: "Ambardan tohumluk verin, hasatta geri alın."`, fx: () => changeRel("baba", "saygi", -1), next: "son" },
       af: { t: _t`"Affedersen gelecek yıl hazine neyle asker besler?" diyor baban. "Ama iyi niyetin var. Affetme, ödünç ver: tohumluk ödünç verilir, hasatta geri alınır."`, next: "son" },
       sor: { t: _t`Baban gülüyor: "Bilmediğini söyleyen öğrenir, oğlum." Bayram Ağa'ya dönüyor: "Ambardan tohumluk verin, hasatta geri alınsın." Sonra sana: "Aç köylü ne vergi verir ne asker. Bunu unutma."`, fx: () => changeRel("baba", "sevgi", 2), next: "son" },
-      son: { t: _t`Divan öğleye doğru dağılıyor. Çıkarken baban elini omzuna koyuyor: "Bir gün senin de bir divanın olacak. Dinlemeyi şimdiden öğren."`,
+      son: { t: _t`Divan kuşluk vaktine doğru dağılıyor. Çıkarken baban elini omzuna koyuyor: "Bir gün senin de bir divanın olacak. Dinlemeyi şimdiden öğren."`,
         fx: () => journal(_t`Babanın divanında oturdun. Baban, kıtlıkta tohumluğunu yiyen köye ambardan ödünç tohum verdirdi: "Aç köylü ne vergi verir ne asker."`, "olay", ["siyaset"]) },
     } },
 
@@ -80,7 +80,7 @@ const EVENTS = [
         { t: _t("Ak at ile kara at"), to: "b2y" },
         { t: _t("Ak koyun ile kara koyun"), to: "b2y" },
       ] },
-      b2d: { t: _t`"Gece ile gündüz. Dünya döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
+      b2d: { t: _t`"Gece ile gündüz. Felek döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
       b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
       b3c: { c: [
         { t: _t("Altın"), to: "b3y" },
@@ -140,33 +140,33 @@ const EVENTS = [
       su_pay: { t: _t`İki taraf da homurdanıyor ama boyun eğiyor. Bayram Ağa kulağına eğiliyor: "Fena değil, şehzadem. Yarı yarıya razı olan, kavgayı yarıda bırakır."`, fx: () => adil(), next: "vergi" },
       defter: { t: _t`Kâtip tozlu defteri açıyor: "Burada, şehzadem: ark üç yüz yıllık bir vakıf arkı. Şartı açık: iki köy suyu ortak kullanacak."\n\nYukarı köyün ağası kızarıyor. Aşağı köyün ihtiyarı ellerini göğe açıyor.`,
         c: [
-          { t: _t`"Vakfın şartı neyse o."`, to: "defter_son", tr: { siyasi: .3 }, fx: () => { adil(); addItibar(1, _t("Vakfın hakkını gözettin:")); } },
-          { t: _t`"Arkı kesen ağa, kuruyan bostanın zararını ödesin."`, to: "defter_son", tr: { siyasi: .4, cesaret: .2 }, need: ["siyasi", 8], fx: () => { adil(2); addItibar(2, _t("Zararı ödettin:")); } },
+          { t: _t`"Vakfın şartı neyse o."`, to: "defter_son", min: 10, tr: { siyasi: .3 }, fx: () => { adil(); addItibar(1, _t("Vakfın hakkını gözettin:")); } },
+          { t: _t`"Arkı kesen ağa, kuruyan bostanın zararını ödesin."`, to: "defter_son", min: 10, tr: { siyasi: .4, cesaret: .2 }, need: ["siyasi", 8], fx: () => { adil(2); addItibar(2, _t("Zararı ödettin:")); } },
         ] },
       defter_son: { t: _t`Divanda bir uğultu yükseliyor. Bayram Ağa sana bakıp gülümsüyor: "Babanız defter açtırmayı severdi. Kalem kılıçtan uzun yaşar, derdi."`, next: "vergi" },
       su_zalim: { t: _t`Yukarı köyün ağası sırıtıyor. Aşağı köyün ihtiyarı başını öne eğip çıkıyor; kapıda bir an duruyor ama bir şey demiyor. Bayram Ağa sessizce bir not alıyor.`, fx: () => addCounter("divan_zalim"), next: "vergi" },
       vergi: { t: _t`İkinci dava: Esmer yüzlü bir köylü kadın, kucağında çocuğu. "Sipahi Hızır Bey öşrü iki kat aldı, ağam. Kışa ekmeğimiz kalmadı."\n\nHızır Bey kapıda; kılıcının kabzasına dayanmış, sıkılmış bir yüzle bekliyor.`,
         c: [
           { t: _t("⚔ Sipahiyi huzura çağır, hesap sor"), to: "sipahi", min: 10, kind: "sosyal", who: "bayram", tr: { cesaret: .3, siyasi: .2 }, need: ["cesaret", 11], main: true },
-          { t: _t("Kadına kendi kesenden bir kese ver"), cost: 10, to: "kese", tr: { sosyal: .3 } },
-          { t: _t("Bayram Ağa'ya bırak"), to: "agaya", tr: { siyasi: .1, cesaret: -0.1 } },
+          { t: _t("Kadına kendi harçlığından on akçe ver"), cost: 10, to: "kese", min: 5, tr: { sosyal: .3 } },
+          { t: _t("Bayram Ağa'ya bırak"), to: "agaya", min: 5, tr: { siyasi: .1, cesaret: -0.1 } },
         ] },
       sipahi: { t: _t`Hızır Bey içeri giriyor, gönülsüzce eğiliyor. "Kanunnameyi ben mi yazdım, şehzadem? Köylü yalan söyler. Kıtlık var, herkes ağlar."`,
         c: [
-          { t: _t`"Kadı kanunnameye baksın; fazla alındıysa geri verilsin."`, to: "kadi", tr: { siyasi: .5 }, fx: () => { adil(); addItibar(1); } },
-          { t: _t`"Fazlayı bugün geri ver; yoksa tımarını babama yazarım!"`, to: "tehdit", tr: { cesaret: .5, siyasi: .2 }, need: ["cesaret", 13], fx: () => { adil(); addItibar(2, _t("Sipahiye diklendin:")); addCounter("sipahi_kin"); } },
-          { t: _t`Hızır Bey'in kulağına eğil: "Yarısını geri ver, mesele kapansın."`, to: "pazarlik", tr: { siyasi: .3, ikna: .4, sosyal: .1 }, need: ["siyasi", 9] },
+          { t: _t`"Kadı kanunnameye baksın; fazla alındıysa geri verilsin."`, to: "kadi", min: 15, tr: { siyasi: .5 }, fx: () => { adil(); addItibar(1); } },
+          { t: _t`"Fazlayı bugün geri ver; yoksa tımarını babama yazarım!"`, to: "tehdit", min: 10, tr: { cesaret: .5, siyasi: .2 }, need: ["cesaret", 13], fx: () => { adil(); addItibar(2, _t("Sipahiye diklendin:")); addCounter("sipahi_kin"); } },
+          { t: _t`Hızır Bey'in kulağına eğil: "Yarısını geri ver, mesele kapansın."`, to: "pazarlik", min: 15, tr: { siyasi: .3, ikna: .4, sosyal: .1 }, need: ["siyasi", 9] },
         ] },
       kadi: { t: _t`Ertesi sabah Kütahya kadısının mührüyle bir hüccet geliyor: Fazla alınan öşür geri verilecek. Kadın, kapıda senin için dua etmiş.\n\nHızır Bey'in seni selamlarken başını biraz daha az eğdiğini fark ediyorsun.`, next: "rusvet" },
       tehdit: { t: _t`Hızır Bey'in yüzü kıpkırmızı oluyor ama keseyi çıkarıp kadının önüne atıyor. Divan buz kesiyor. Kapıdaki sipahiler birbirine bakıyor.\n\nBayram Ağa fısıldıyor: "Doğru yaptınız. Ama sipahi kinini unutmaz, şehzadem."`, next: "rusvet" },
       pazarlik: { t: _t`Hızır Bey bir an düşünüyor, sonra omuz silkiyor: "Şehzadem hatırına." Kadın ağlayarak elini öpmeye uzanıyor. Kimse kazanmadı, kimse kaybetmedi; ama herkes yüzünü kurtardı.`, fx: () => adil(), next: "rusvet" },
-      kese: { t: _t`Kadın keseyi alıp elini öpüyor. Bayram Ağa kaşlarını kaldırıyor: "Kendi kesenizden adalet olmaz, şehzadem. Sipahi gelecek yıl yine iki kat alır."`, next: "rusvet" },
+      kese: { t: _t`Kadın akçeleri alıp elini öpüyor. Bayram Ağa kaşlarını kaldırıyor: "Kendi harçlığınızdan adalet olmaz, şehzadem. Sipahi gelecek yıl yine iki kat alır."`, next: "rusvet" },
       agaya: { t: _t`Bayram Ağa "Bakarız," diyor ve davayı ertesi haftaya bırakıyor. Kadın çocuğunu bağrına basıp çıkıyor.`, next: "rusvet" },
       rusvet: { t: _t`Divan dağılırken ipek kaftanlı bir tüccar yanına sokuluyor; kuşağından ağır bir kese çıkarıyor.\n\n"Şehzadem, Kütahya'nın narhı pek düşük. Kadı efendiye bir söz söyleseniz de fiyatlar biraz yükselse… Bu da sizin zahmetiniz için."`,
         c: [
-          { t: _t("Keseyi al"), to: "aldi", tr: { siyasi: -0.4, cesaret: -0.3 }, itb: -3, fx: () => { earn(20, _t("Tüccarın kesesi:")); addCounter("rusvet_aldi"); changeRel("baba", "saygi", -2); } },
-          { t: _t("Keseyi geri it"), to: "itti", tr: { sabir: .2 }, fx: () => addItibar(1) },
-          { t: _t("Tüccarı Bayram Ağa'ya göster"), to: "ihbar", tr: { siyasi: .4, cesaret: .2 }, need: ["siyasi", 8], fx: () => { adil(); addItibar(2, _t("Rüşveti ihbar ettin:")); } },
+          { t: _t("Keseyi al"), to: "aldi", min: 5, tr: { siyasi: -0.4, cesaret: -0.3 }, itb: -3, fx: () => { earn(20, _t("Tüccarın kesesi:")); addCounter("rusvet_aldi"); changeRel("baba", "saygi", -2); } },
+          { t: _t("Keseyi geri it"), to: "itti", min: 5, tr: { sabir: .2 }, fx: () => addItibar(1) },
+          { t: _t("Tüccarı Bayram Ağa'ya göster"), to: "ihbar", min: 10, tr: { siyasi: .4, cesaret: .2 }, need: ["siyasi", 8], fx: () => { adil(); addItibar(2, _t("Rüşveti ihbar ettin:")); } },
         ] },
       aldi: { t: _t`Kese ağır ve sıcak. Tüccar eğilip uzaklaşıyor. Bayram Ağa'nın gözü bir an keseye takılıyor; sonra başka yere bakıyor.\n\nBu akşam annenin sofrasında bu keseden söz etmesen iyi olur.`,
         fx: () => journal(_t("Divandan sonra bir tüccardan narh için rüşvet aldın."), "olay", ["sir"]), next: "bitti" },
@@ -475,7 +475,7 @@ async function ferruhGame() {
   const res = await playChess({ opp: "tuccar", oppName: _t("Hâce Ferruh"), level: s.izledi ? 1 : 2, lines: { start: _t("Fildişi taşlar Tebriz'den geldi, şehzadem. Beyazlar sizin."), took: _t("Vay! Bu hamleyi Şah'ın sarayında görmedim."), check: _t("Şah, şehzadem! Kaçın bakalım.") } });
   s.puan = res.win ? 2 : res.draw ? 1 : 0; s.beraber = res.draw ? 1 : 0; s.resigned = res.resigned ? 1 : 0;
   // Yenmek zekâ, yenilmek sabır öğretir: yenilgi zekâdan biraz götürür.
-  const g = res.win ? { zeka: 1.2, cesaret: .2 } : res.draw ? { zeka: .5, sosyal: .3 } : res.resigned ? { zeka: -0.1, sabir: .3 } : { zeka: -0.1, sabir: .6 };
+  const g = res.win ? { zeka: 1.2, cesaret: .2 } : res.draw ? { zeka: .5, sosyal: .3 } : res.resigned ? { sabir: .2 } : { sabir: .6, zeka: .1 };   // yenilgi zekâyı düşürmez, sabrı büyütür
   for (const k in g) growTrait(k, g[k]);
 }
 // Büyük olaylarda kararın ağırlığı: kazançlar sıradan işlerden belirgin büyük (×1,5).
@@ -489,7 +489,7 @@ function bigTr(o) {
   return t;
 }
 function blockOf(o) {
-  if (o.need) { const [k, v] = o.need; if (T(k) < v) return TNAME[k] + " " + v + _t(" gerekir (şu an ") + Math.floor(T(k)) + ")."; }
+  if (o.need) { const [k, v] = o.need; if (!meets(T(k), v)) return needWord(TNAME[k], v, T(k)); }
   if (o.cost && akce() < o.cost) return o.cost + _t(" akçen yok.");
   return "";
 }

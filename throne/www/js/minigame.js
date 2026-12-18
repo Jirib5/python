@@ -26,7 +26,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     const shots = [];
     let t0 = performance.now(), flying = null, done = false, raf = 0, doneAt = 0;
     let wind = (Math.random() * 2 - 1);
-    const amp = Math.max(0.20, 0.9 - skill / 50);     // beceri arttıkça salınım daralır
+    const amp = Math.max(0.22, 1.3 - skill / 28);     // beceri arttıkça salınım daralır (acemi el çok titrer)
     const speed = 1.0 + Math.max(0, 40 - skill) / 45;  // ve yavaşlar
     let ready = performance.now(), holdAt = 0, bonusHits = 0;
     let bonus = null; // { x, y, from, to }: kısa süre beliren altın halka
@@ -36,7 +36,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     const breath = now => {
       if (!holdAt) return { k: 1, left: 1 };
       const d = (now - holdAt) / 1000;
-      if (d < 2.5) return { k: 1 - 0.5 * Math.min(1, d / 0.25), left: 1 - d / 2.5 };
+      if (d < 2.5) return { k: 1 - 0.28 * Math.min(1, d / 0.25), left: 1 - d / 2.5 };
       return { k: 1.7 + Math.sin(now / 40) * 0.25, left: 0 };
     };
     // her oktan sonra 2 sn: yay yeniden gerilir, nişan geniş başlar ve durulur
@@ -48,7 +48,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       if (L.mounted) y += Math.sin((now - t0) / 1000 * 9) * 0.18 * (holdAt ? 0.75 : 1); // at sırtında sarsıntı
       return [x, y];
     };
-    const ringScore = d => L.kind ? (d < 1 ? 10 : 0) : d < 0.2 ? 10 : d < 0.4 ? 8 : d < 0.6 ? 6 : d < 0.8 ? 4 : d < 1 ? 2 : 0;
+    const ringScore = d => L.kind ? (d < 1 ? 10 : 0) : d < 0.24 ? 10 : d < 0.43 ? 8 : d < 0.62 ? 6 : d < 0.81 ? 4 : d < 1 ? 2 : 0;   // halkalar art2.target ile aynı
     let lastHit = -9999;   // elma düşer / mum söner, sonra yenisi konur
     const total = () => shots.reduce((a, s) => a + s.score + (s.bonus || 0), 0);
 
@@ -105,10 +105,8 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           for (let i = 0; i < 9; i++) { const x = (w - ((now / 2.2 + i * 137) % (w + 80))); const y = h * (0.78 + (i % 3) * 0.06); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40, y); ctx.stroke(); }
         }
         if (L.kind) special(ctx, w, h, tx, ty, r, u, now); else {
-        // nişan tahtasının ayakları ve gölgesi
-        ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(tx, ty + r * 1.55, r * 0.9, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#4a2e18"; ctx.lineWidth = Math.max(3, r * 0.07); ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(tx - r * 0.45, ty + r * 0.6); ctx.lineTo(tx - r * 0.7, ty + r * 1.55); ctx.moveTo(tx + r * 0.45, ty + r * 0.6); ctx.lineTo(tx + r * 0.7, ty + r * 1.55); ctx.moveTo(tx, ty + r * 0.8); ctx.lineTo(tx + r * 0.15, ty + r * 1.5); ctx.stroke();
+        // putanın gölgesi (toprak yığınını target() çizer)
+        ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(tx, ty + r * 1.22, r * 1.35, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
         }
         // rüzgârda dalgalanan sancak: yönü gösterir
         const fx = w * 0.12, fy = h * 0.22, wd = wind * windMul, tt = now / 1000;

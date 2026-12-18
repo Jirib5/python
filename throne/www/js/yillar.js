@@ -22,7 +22,7 @@ export const YEARS = [
 ];
 
 // Odaklar: seçilen alan daha çok büyür; diğerleri de biraz büyür, hiçbiri düşmez.
-export const BASE_GAIN = 1.5;
+export const BASE_GAIN = 3;   // sekiz yıl uzun bir zaman: iki günlük oyundan çok daha fazla büyütür
 export const FOCUS = [
   { id: "ders", t: _t("Kitaplar ve hocalar"), s: _t("Kanunnâmeler, tarih, Farsça divanlar, hesap…"), add: { zeka: 4, siyasi: 4, sabir: 2.5, gozlem: 2 },
     r: _t("Sekiz yıl boyunca Kütahya'ya devrin en iyi hocaları geldi. Kanunnâmeleri, vakanüvislerin tarihlerini, Farsça divanları okudun. Sarayda \"ağabeyinden çok kitap okumuş şehzade\" diye anılıyorsun.") },
@@ -35,7 +35,7 @@ export const FOCUS = [
   { id: "denge", t: _t("Her şeyden biraz"), s: _t("Biraz kitap, biraz kılıç, biraz at, biraz sohbet"), all: 1,
     r: _t("Biraz kitap, biraz kılıç, biraz at, biraz sohbet. Hiçbirinde en iyisi olmadın ama hiçbir kapı sana kapalı değil.") },
 ];
-export const focusGain = (f, id) => BASE_GAIN + (f.all || 0) + ((f.add || {})[id] || 0);
+export const focusGain = (f, id) => BASE_GAIN + 2 * ((f.all || 0) + ((f.add || {})[id] || 0));
 const num = v => (Math.round(v * 10) / 10).toString().replace(".", isEN ? "." : ",");
 const tname = id => (TRAITS.find(x => x.id === id) || {}).name || id;
 
@@ -46,7 +46,7 @@ export function applyFocus(f, traits, rels) {
 }
 
 export function focusHtml(traits) {
-  const head = `<p>${esc(_t("Sekiz yıl Kütahya'da geçti. On iki yaşında bir çocuktun; şimdi yirmi yaşında bir şehzadesin. Bu yılları en çok neye verdin?"))}</p>`
+  const head = `<p>${esc(_t("Baban tahta çıkınca küçük kardeşlerin İstanbul'a götürüldü; seni ise yaşın yettiği için lalanla birlikte Kütahya sancağına verdi. Sekiz yıl geçti. On altı yaşında bir delikanlıydın; şimdi yirmi dört yaşında bir şehzadesin. Bu yılları en çok neye verdin?"))}</p>`
     + `<p class="yl-note">${esc(_t("Seçtiğin alan daha çok büyür. Diğerleri de biraz büyür; hiçbir yeteneğin düşmez."))}</p>`;
   const cards = FOCUS.map(f => {
     const main = Object.keys(f.add || {});
@@ -80,7 +80,7 @@ export function awayLines(r) {
     + (a("sokollu") >= 50 ? _t("Ablan İsmihan'ın aracılığıyla sana gizlice selam gönderiyor.") : _t("Sana karşı ölçülü; kimden yana olduğunu kimse bilmiyor."))]);
   L.push([_t("Ferhad Ağa"), r.yemin ? _t("Kütahya sipahisinin başına geçti. Yeminini unutmadı: \"Bir işaretinizle atlar eyerlenir, şehzadem.\"")
     : a("ferhad") >= 50 ? _t("Talimhanede yeni yiğitler yetiştiriyor; senden hâlâ \"benim şehzadem\" diye söz ediyor.")
-    : _t("Bosna'ya tayin edildi. Giderken vedalaşmaya gelmedi.")]);
+    : _t("Talimhaneden çekildi; seni gördüğünde selamı kısa kesiyor. Aranız soğudu.")]);
   if (o.yorukCocuk) L.push([_t("Yörük çocuğu Kerem"), _t("Büyüdü; Karaca Bey'in obasında at yetiştiriyor. O gece ahırda bağışlandığını her konakta anlatıyor.")]);
   else if (o.yorukKin) L.push([_t("Yörük çocuğu Kerem"), _t("Kadıdan sopa yedi. Obası bunu unutmadı; Yörükler senin adını duyunca susuyor.")]);
   if (r.yoruk) L.push([_t("Karaca Bey"), _t("Obası her yaz Kütahya'dan geçerken sana bir tay getiriyor. Gümüş saplı bıçağı hâlâ sende.")]);

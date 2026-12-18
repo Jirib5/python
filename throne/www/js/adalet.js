@@ -102,6 +102,7 @@ const CASES = [
     ] }; },
   () => { const a = _t`Mütevelli ${pick(MEN)} Efendi`, b = _t`Mahalleli ${pick(MEN)}`; return {
     id: "vakif", t: _t("Vakıf gelirleri"), A: [a, L.imam()], B: [b, L.esnaf()], ta: 0.45,
+    la: _t("Dükkânlar yandı, padişahım; vakfa ihanet etmedim."), lb: _t("Aşevinde çorba kaynamıyor, padişahım! Hakkımızı ancak siz verirsiniz."),
     x: _t`Bir imaret vakfının mahallelileri şikâyetçi: "Aşevinde artık çorba kaynamıyor, ${a} vakfın gelirini kendi konağına harcıyor." Mütevelli "Vakfın dükkânları yandı, gelir yok" diyor.`,
     kadi: _t("Vakıf mülkü dokunulmazdır; mütevelli hesap vermekle yükümlüdür."),
     probe: _t("Vakfın muhasebe defterini teftiş ettir"),
@@ -240,7 +241,7 @@ export function mezalimScene(g) {
   const fog = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: _t("Şahitler birbirini tutmadı, defterler eksik çıktı. Gerçek bulanık kaldı; hükmü yine de sen vereceksin."), adv: [["kazasker", cs.kadi]], ch: [...optList(g, cs, false), reject()] };
   return {
     bg: "divan", t: _t("Divân-ı Mezâlim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1,
-    x: cs.x, adv: [[cs.ia, _t("Hakkımı ancak padişahım verir!")], [cs.ib, _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
+    x: cs.x, adv: [[cs.ia, cs.la || _t("Hakkımı ancak padişahım verir!")], [cs.ib, cs.lb || _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
     ch: [
       { t: cs.probe, chance, main: true, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
       ...optList(g, cs, false), reject(),

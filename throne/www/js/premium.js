@@ -40,7 +40,7 @@ export function rewardedAd(placement) {
     document.body.appendChild(ov);
     let n = 5;
     const cnt = ov.querySelector(".ad-count"), take = ov.querySelector("[data-ad=take]");
-    const iv = setInterval(() => { n--; cnt.textContent = n > 0 ? n : "✓"; if (n <= 0) { clearInterval(iv); take.disabled = false; take.focus(); } }, 1000);
+    const iv = setInterval(() => { n--; cnt.textContent = n > 0 ? n : "✓"; if (n <= 0) { clearInterval(iv); take.disabled = false; take.focus({ preventScroll: true }); } }, 1000);
     const end = ok => {
       clearInterval(iv); ov.remove(); adBusy = false; R.hold = held;
       if (ok) { const a = read().ads || {}; write({ ads: a.day === realDay() ? { day: a.day, n: a.n + 1 } : { day: realDay(), n: 1 } }); }
