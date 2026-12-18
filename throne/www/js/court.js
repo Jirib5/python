@@ -1,6 +1,7 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
 import { _t } from "./i18n.js";
+import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { logEv, addArmy, declare, makePeace, monthIdx, atWar, pasha, hooksR, ally, incomeBase, income, upkeep, bldCount } from "./realm.js";
 import { SECTORS, satTarget, BUILDING, BUILDINGS, TECH, TECH_YEAR } from "./devlet.js";
@@ -822,7 +823,7 @@ export const chanceOf = (g, ch) => typeof ch.chance === "function" ? ch.chance(g
 export const choiceLock = (g, ch, traitsOverride) => {
   if (!ch.need) return null;
   const [tr, v] = ch.need, have = traitsOverride ? Math.floor(traitsOverride[tr] || 0) : T(g, tr);
-  return have >= v ? null : TRAIT_TR[tr] + " " + v + _t(" gerekir (sende ") + have + ")";
+  return meets(have, v) ? null : needWord(TRAIT_TR[tr], v, have);
 };
 export const TRAIT_TR = { zeka: _t("Zekâ"), gozlem: _t("Gözlem"), sabir: _t("Sabır"), kuvvet: _t("Kuvvet"), dayaniklilik: _t("Dayanıklılık"), binicilik: _t("Binicilik"), cesaret: _t("Cesaret"), sosyal: _t("Sosyal beceri"), ikna: _t("İkna"), siyasi: _t("Siyasî bilgi") };
 export { pct as chancePct };

@@ -3,6 +3,7 @@
 // Her aşama belli bir yerde, belli bir saatte ve öncekinden en az bir gün sonra açılır:
 // iki günde her şeyi görmek mümkün değil. Seçimler Cihan'daki saltanat kavgasına kadar uzanır.
 import { _t } from "./i18n.js";
+import { meets, needWord } from "./util.js";
 import { S, hooks, dayIndex, isBetween, journal, counter, addCounter } from "./state.js";
 import { changeRel, growTrait, placeNow } from "./sim.js";
 import { sceneExtras, brave, withGains } from "./scenes.js";
@@ -344,7 +345,7 @@ async function casus2(sc) {
       journal(_t("Gece avluda kâtibin çırağı Yahya'yı mühürlü bir paketi bir atlıya verirken yakaladın. Atlı kaçtı."), "olay", ["casus", "sir"]);
       sc.after(_t("Karanlıktan fırlayıp Yahya'nın bileğini yakalıyorsun. Atlı gecede kayboluyor. Paket yere düşüyor: senin ve annenin mektuplarının suretleri, bir de Manisa'ya yazılmış bir not.\n\nYahya titriyor. Yarın selamlıkta bu işi çözmelisin."), r2);
     }, 16),
-    { text: _t("Gölgede kal, izle"), disabled: T("gozlem") < 14, reason: T("gozlem") < 14 ? _t("Gözlem 14 gerekir (şu an ") + Math.floor(T("gozlem")) + ")." : "", fn: async () => {
+    { text: _t("Gölgede kal, izle"), disabled: !meets(T("gozlem"), 14), reason: !meets(T("gozlem"), 14) ? needWord(_t("Gözlem"), 14, T("gozlem")) : "", fn: async () => {
       const r2 = await sc.run({ title: _t("Yahya'yı izliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 1, traits: { gozlem: .6, sabir: .3 } });
       set("casus", 3, { nasil: "izle" });
       journal(_t("Gece kâtibin çırağı Yahya'yı izledin: mektupların suretlerini Manisa'ya bir atlıyla gönderiyor, karşılığında akçe alıyor."), "gozlem", ["casus", "sir"]);
@@ -379,7 +380,7 @@ async function casus3(sc) {
           journal(_t("Kâtibin çırağı Yahya'yı kendi adamın yaptın: bundan sonra Manisa'ya senin istediğin haberler gidecek, oradan gelen her şey de önce sana."), "olay", ["casus", "sir"]);
           sc.after(_t("\"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman, ben söyleyeceğim. Manisa ne isterse önce bana gelirsin.\"\n\nYahya ağlayarak elini öpüyor. Artık Manisa'nın kulağı senin ağzın."));
         } }
-      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasî bilgin yetmiyor: 12 gerekir (şu an ") + Math.floor(T("siyasi")) + ")." },
+      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasî bilgin yetmiyor.") + " " + needWord(_t("Siyasî bilgi"), 12, T("siyasi")) },
     { text: _t("Affet; bir daha yapmasın"), fn: () => {
       set("casus", 4, { son: "af" }); c().casus_af = 1;
       growTrait("sosyal", .5); changeRel("anne", "guven", -1);

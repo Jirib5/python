@@ -6,7 +6,7 @@ import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
   rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
 } from "./sim.js";
-import { fmtTime, num1, pick, weekday, dateFor, esc } from "./util.js";
+import { fmtTime, num1, pick, weekday, dateFor, esc, meets, needWord } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
 import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, idleChoice, openScene } from "./scenes.js";
@@ -791,7 +791,7 @@ SCENES.ahir = () => {
       + gi.chip(_t("Hava"), wx.name + (wx.slip > 1 ? _t(" · nişan zor") : ""), wx.slip > 1 ? "bad" : "")
       + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
     const cards = CIRIT.map(g => gi.card({ name: g.name, days: g.entry ? g.entry + _t(" akçe") : _t("ücretsiz"),
-      meta: [_t("Kazanan takıma ") + g.prize[0] + _t(" akçe"), _t("Binicilik en az ") + g.need],
+      meta: [g.prize[0] ? _t("Kazanan takıma ") + g.prize[0] + _t(" akçe") : _t("Ödül yok · itibar ve binicilik kazanırsın"), _t("Binicilik en az ") + g.need],
       info: g.info, won: cs.won[g.id] ? cs.won[g.id] + _t(" kez kazandın") : "", lock: ciritBlock(g) })).join("");
     const body = band + `<p class="gi-intro">${esc(_t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır."))}</p>`
       + chips + `<div class="gi-cards">${cards}</div>`
@@ -876,7 +876,7 @@ function ciritBlock(g) {
   if (m < 840) return _t("Oyun 14:00'te başlar.");
   if (m >= 1020) return _t("Bugünün ciridi bitti.");
   if (ciritState().last === dayIndex()) return _t("Bugün zaten cirit oynadın.");
-  if ((S.p.traits.binicilik || 0) < g.need) return _t("Ferhad Ağa: \"Önce at üstünde dengede dur, şehzadem.\" Binicilik ") + g.need + _t(" gerekir (şu an ") + Math.floor(S.p.traits.binicilik || 0) + ").";
+  if (!meets(S.p.traits.binicilik || 0, g.need)) return _t("Ferhad Ağa: \"Önce at üstünde dengede dur, şehzadem.\"") + " " + needWord(_t("Binicilik"), g.need, S.p.traits.binicilik || 0);
   if (S.w.akce < g.entry) return g.entry + _t(" akçen yok.");
   if (S.p.physical >= 80) return _t("Cirit için fazla yorgunsun.");
   return "";
@@ -974,7 +974,7 @@ SCENES.baba = () => {
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) {
         if (!kd) list.push({ text: _t("Kâtiple konuş (15 dk)"), fn: clerk });
         else if (kd === 2) list.push({ text: _t("Defteri kâtibe ver (10 dk)"), fn: giveLedger, main: true });
-        if (kd === 1) list.push({ text: _t("Kâtibi sıkıştır: menzilleri sor (10 dk)"), fn: bluff, disabled: T("siyasi") < 10 || flag("katip_kapali"), reason: flag("katip_kapali") ? _t("Kâtip bugün tetikte; ağzını açmaz.") : T("siyasi") < 10 ? _t("Siyasî bilgi 10 gerekir (şu an ") + Math.floor(T("siyasi")) + _t("). Yoksa defterini bul.") : _t("Ferman yazdığını bildiğini sezdir.") });
+        if (kd === 1) list.push({ text: _t("Kâtibi sıkıştır: menzilleri sor (10 dk)"), fn: bluff, disabled: !meets(T("siyasi"), 10) || flag("katip_kapali"), reason: flag("katip_kapali") ? _t("Kâtip bugün tetikte; ağzını açmaz.") : !meets(T("siyasi"), 10) ? needWord(_t("Siyasî bilgin"), 10, T("siyasi")) + _t(" Yoksa defterini bul.") : _t("Ferman yazdığını bildiğini sezdir.") });
         if (kd === 1 && !questTaken("katip_defter")) list.push({ text: _t("Kâtibe defterini aramayı öner"), fn: () => { sc.setText(_t("Kâtip umutla bakıyor: \"Defteri mi diyorsunuz, şehzadem?\"")); ledgerOffer(); }, small: true });
         if (kd) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       } else if (mod() >= 600 || fatherAway()) list.push(informantChoice(sc, "katip", sc.after, KATIP));

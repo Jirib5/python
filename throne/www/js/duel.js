@@ -9,7 +9,7 @@ import { drawFlat } from "./flat.js";
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
+export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp = 3, lives = 3, onEvent } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
@@ -23,7 +23,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
       // kritik bölgenin yeri her turda değişir; boyu kuvvetine (ve kılıcına) bağlıdır: güçlendikçe genişler
       // cesaret de biraz genişletir: korkmayan göz açığı daha iyi görür
       const brave = 1 + Math.min(0.3, Math.max(0, courage - 10) / 200);
-      const zw = Math.min(0.2, 0.045 + Math.max(0, skill) / 420) * brave;
+      const zw = Math.min(0.26, 0.12 + Math.max(0, skill) / 400) * brave;   // en az %12: insan gözü ~100 ms yakalar
       zone = { c: 0.12 + zw / 2 + Math.random() * (0.76 - zw), w: zw };
       passMs = Math.max(480, baseMs - st.round * 30) * (0.85 + Math.random() * 0.3);
       phase = "windup"; t0 = performance.now(); line = 0; dir = 1; res = null;
@@ -38,7 +38,9 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
     function resolveRound(kind) {
       res = kind; phase = "strike"; t0 = performance.now();
       if (kind === "crit") { st.foe--; st.crits++; banner = { text: _t("Kritik vuruş!"), col: "#ecd08c" }; burst(0.62, 0.42, "#ffe9a8", 26); }
-      else if (kind === "parry") { st.parries++; banner = { text: _t("Savuşturdun"), col: "#cfd6de" }; burst(0.47, 0.5, "#ffffff", 18); }
+      else if (kind === "parry") {   // iki savuşturma bir karşı vuruş eder
+        st.parries++; const counter = st.parries % 2 === 0; if (counter) st.foe--;
+        banner = { text: counter ? _t("Savuşturup karşı vurdun") : _t("Savuşturdun"), col: "#cfd6de" }; burst(0.47, 0.5, "#ffffff", 18); }
       else { st.me--; st.hits++; banner = { text: _t("Darbe aldın"), col: "#f08a6a" }; shake = 1; flash = { col: "rgba(190,20,30,", a: 0.45 }; }
       onEvent && onEvent(kind);
     }

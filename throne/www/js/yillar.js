@@ -22,7 +22,7 @@ export const YEARS = [
 ];
 
 // Odaklar: seçilen alan daha çok büyür; diğerleri de biraz büyür, hiçbiri düşmez.
-export const BASE_GAIN = 1.5;
+export const BASE_GAIN = 3;   // sekiz yıl uzun bir zaman: iki günlük oyundan çok daha fazla büyütür
 export const FOCUS = [
   { id: "ders", t: _t("Kitaplar ve hocalar"), s: _t("Kanunnâmeler, tarih, Farsça divanlar, hesap…"), add: { zeka: 4, siyasi: 4, sabir: 2.5, gozlem: 2 },
     r: _t("Sekiz yıl boyunca Kütahya'ya devrin en iyi hocaları geldi. Kanunnâmeleri, vakanüvislerin tarihlerini, Farsça divanları okudun. Sarayda \"ağabeyinden çok kitap okumuş şehzade\" diye anılıyorsun.") },
@@ -35,7 +35,7 @@ export const FOCUS = [
   { id: "denge", t: _t("Her şeyden biraz"), s: _t("Biraz kitap, biraz kılıç, biraz at, biraz sohbet"), all: 1,
     r: _t("Biraz kitap, biraz kılıç, biraz at, biraz sohbet. Hiçbirinde en iyisi olmadın ama hiçbir kapı sana kapalı değil.") },
 ];
-export const focusGain = (f, id) => BASE_GAIN + (f.all || 0) + ((f.add || {})[id] || 0);
+export const focusGain = (f, id) => BASE_GAIN + 2 * ((f.all || 0) + ((f.add || {})[id] || 0));
 const num = v => (Math.round(v * 10) / 10).toString().replace(".", isEN ? "." : ",");
 const tname = id => (TRAITS.find(x => x.id === id) || {}).name || id;
 

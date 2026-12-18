@@ -13,7 +13,7 @@ import { modal } from "./ui.js";
 import { mapLearn } from "./harita.js";
 import { pay, akce, earn } from "./shop.js";
 import { addItibar, itibar } from "./horse.js";
-import { fmtTime, MIN, esc } from "./util.js";
+import { fmtTime, MIN, esc, meets, needWord } from "./util.js";
 import { talkerCanvas, hasTalker } from "./talker.js";
 import { playChess } from "./boards.js";
 
@@ -475,7 +475,7 @@ async function ferruhGame() {
   const res = await playChess({ opp: "tuccar", oppName: _t("Hâce Ferruh"), level: s.izledi ? 1 : 2, lines: { start: _t("Fildişi taşlar Tebriz'den geldi, şehzadem. Beyazlar sizin."), took: _t("Vay! Bu hamleyi Şah'ın sarayında görmedim."), check: _t("Şah, şehzadem! Kaçın bakalım.") } });
   s.puan = res.win ? 2 : res.draw ? 1 : 0; s.beraber = res.draw ? 1 : 0; s.resigned = res.resigned ? 1 : 0;
   // Yenmek zekâ, yenilmek sabır öğretir: yenilgi zekâdan biraz götürür.
-  const g = res.win ? { zeka: 1.2, cesaret: .2 } : res.draw ? { zeka: .5, sosyal: .3 } : res.resigned ? { zeka: -0.1, sabir: .3 } : { zeka: -0.1, sabir: .6 };
+  const g = res.win ? { zeka: 1.2, cesaret: .2 } : res.draw ? { zeka: .5, sosyal: .3 } : res.resigned ? { sabir: .2 } : { sabir: .6, zeka: .1 };   // yenilgi zekâyı düşürmez, sabrı büyütür
   for (const k in g) growTrait(k, g[k]);
 }
 // Büyük olaylarda kararın ağırlığı: kazançlar sıradan işlerden belirgin büyük (×1,5).
@@ -489,7 +489,7 @@ function bigTr(o) {
   return t;
 }
 function blockOf(o) {
-  if (o.need) { const [k, v] = o.need; if (T(k) < v) return TNAME[k] + " " + v + _t(" gerekir (şu an ") + Math.floor(T(k)) + ")."; }
+  if (o.need) { const [k, v] = o.need; if (!meets(T(k), v)) return needWord(TNAME[k], v, T(k)); }
   if (o.cost && akce() < o.cost) return o.cost + _t(" akçen yok.");
   return "";
 }
