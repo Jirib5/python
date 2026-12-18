@@ -200,7 +200,7 @@ export function courtIncMul(g, c) {
 // Oyuncu devletinin gelir dökümü: vergi kalemleri, imar yapıları, rüşvetin yediği pay.
 export function finance(g) {
   const C = g.court, k = g.c[g.player];
-  const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player);
+  const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player) * (1 + (C.drMul || 0));   // saray daireleri: darphâne, tahrir, ayar, iltizam (daire.js)
   const leak = 1 - Math.min(0.35, (C.rusvet || 0) / 260);
   const rows = SECTORS.map(([id, , share, def]) => { const r = C.tax[id]; return { id, v: base * share * (r / def) * compliance(r, def) * leak }; });
   let bld = 0;

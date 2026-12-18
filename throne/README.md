@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.84.0: mühürlü daireler açıldı
+- Saraydaki üç mühürlü daire artık padişahın emriyle kurulur (bedel ve birkaç ay yapım; yapım sırasında iskele, açılınca kendi binası görünür):
+  - **Darphâne:** açık kaldıkça gelir +%2. **Tağşiş** hazineye hemen altın getirir ama her 6 kırat gelirden %2,4 yer, ocağın disiplini erir. Ayar 12 kıratın altına düşerse **bozuk akçe divanı** (1589 Beylerbeyi vakası) gelebilir: başları ver, ulufeyi sağlam akçeyle yeniden öde ya da bostancılarla kapıyı tut. **Ayarı düzelt** pahalıdır ama itibar getirir.
+  - **Defterhâne:** **yeni tahrir** bir yıl sürer; her biri geliri kalıcı %3 artırır (en çok 4). Tahrir bitince gizlenen tımarlar çıkabilir. **İltizam** peşin para getirir; iki yıl reaya ezilir, gelir %3 düşer.
+  - **Yalı Köşkü ve Bostancı Ocağı:** fesat her ay söner, hal' gününde bastırma şansı +%12. **Kayıkla Boğaz gezisi** ve **bostancıbaşına teftiş emri**.
+- Küçük düzeltme: nizam göstergesinin CSS sınıfı yanlışlıkla çeviriden geçiyordu.
+
 ## 0.83.0: kaos ve seçimler (oyunun ilerisi)
 - Devlet yoruldukça büyük olaylar gelir (her ay en çok bir tane, aralarında 4–8 ay; bazı seçimlerin sonucu aylar sonra döner):
   - **Ortacami'de ayak divanı:** nizam, disiplin ya da huzur düşükse ocak ve ulemanın bir kısmı baş ister. Başları ver, bahşiş dağıt, bostancılarla bastır ya da ayak divanına kendin çık. Bastırma ya da konuşma tutmazsa **hal'**: padişah tahttan indirilir, Kafes'teki kardeş (yoksa veliaht) tahta çıkar, eski padişah Kafes'e girer. Kafes'te büyüyen şehzade devlet görmemiştir.
