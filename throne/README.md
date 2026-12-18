@@ -1,5 +1,7 @@
 # Empeira (eski adı THRONE)
 
+**Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
+
 16 Eylül 1566'da, Kütahya'daki şehzade sarayında başlayan 2D hayat ve hanedan simülasyonu. Oyuncu, Şehzade Selim ile Nurbanu'nun 16 yaşındaki küçük oğlu, Murad'ın öz kardeşidir. İlk gece saraya gizli bir ulak gelir, ertesi sabah baba açıklama yapmadan saraydan ayrılmıştır. Telefonda yatay oynanır, bilgisayarda kendi düzeniyle açılır.
 
 ## 0.9'da neler var
@@ -21,7 +23,7 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 0.59.0 güncellemesi: ordu, inşaat, donanma, sefer
+## 0.60.0 güncellemesi: ordu, inşaat, donanma, sefer
 - Ordu sınıfları: yeniçeri, tımarlı sipahi, topçu ve cebeci, azap. Her birinin gücü, bedeli ve şartı ayrı; ordunun terkibi savaş gücünü belirler. Kışın sipahi tımarına döner; çok yeniçeri yazmak ocağın disiplinini bozar; topçu kuşatmayı hızlandırır.
 - Hassa Mimarları: Selimiye, Kırkçeşme su yolları, Darüşşifa, Tophane, Kasımpaşa tersane gözleri, Yeni Odalar, Harem genişletmesi, Rasathane. Aylarca süren, taksitle ödenen yapılar; para biterse iş durur. Mimar Sinan 1588'de ölür.
 - Tersane: kadırga, baştarda, mavna ve kalyon kızakta sırayla yapılır; gemi türü donanmanın gücünü belirler.
@@ -32,6 +34,14 @@
 - Düzeltme: pencerelerin içindeki bazı düğmeler (Temel at, gemi ısmarla) tıklamaya cevap vermiyordu.
 - Büyük yapı, bulunduğu şehir düşman eline geçerse durur (Selimiye için Edirne, ötekiler için İstanbul).
 - İngilizcede çevrilmemiş kalan tek kelimeler çevrildi (ay, temel, asker, kale, gelir, liman, memnun, huzursuz, bereketli…).
+
+## 0.59.0 güncellemesi: yeni sarık ve karakter tasarımı
+- Bütün sarıklar yeniden çizildi: başı saran yuvarlak kavuk, alt kenarı alnı ve şakakları izliyor; alında hafif gölge, tepede renkli külah, eğri sargı çizgileri, sağda gölge, solda ışık.
+- Şehzadenin ve Murad'ın sarığında ortada sorguç: tüy ve altın yuvada yakut.
+- Âlimlerin örfisi iri ve yüksek, halkın sarığı daha alçak ve külahsız.
+- Konuşan erkek karakterlerin gövdesi yeni: omuzlar boyundan eğimle iniyor, kollar dikişle belli, kaftanda ince altın desen, önde krem iç entari ve altın yaka şeritleri, altın düğmeler.
+- Yeniçeri ve muhafızlarda altın alınlıklı ak börk, arkaya sarkan yatırma.
+- Aynı sarık sahnelerdeki insanlarda, oturanlarda ve saray haritasındaki küçük figürlerde de kullanılıyor.
 
 ## 0.58.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
 - Ortam sesi her yere göre ayrı: bahçede havuz ve kuşlar, ahırda at solutması ve toynak, mutfakta ocak çıtırtısı ve kaynayan kazan, talimde uzaktan kılıç ve yay sesi.

@@ -7,6 +7,7 @@ import { drawFace, speaker } from "./face.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
+import { drawSarik } from "./sarik.js";
 
 export const VW = 1200, VH = 800;
 const TAU = Math.PI * 2;
@@ -397,13 +398,9 @@ export function seated(ctx, x, y, s, o = {}) {
     poly(ctx, hc, [[fx - s * 0.06, hy0 - s * 0.09], [fx + s * 0.06, hy0 - s * 0.09], [fx + s * 0.045, hy0 - s * 0.16], [fx - s * 0.045, hy0 - s * 0.16]], dk(hc, 0.6));
     R(ctx, "#E8C27A", fx - s * 0.06, hy0 - s * 0.1, s * 0.12, s * 0.012); E(ctx, "#E8C27A", fx, hy0 - s * 0.165, s * 0.012, s * 0.012);
   } else {
-    const W = s * (o.big ? 0.13 : 0.1), H = s * (o.big ? 0.085 : 0.07), cy = hy0 - s * 0.085;
-    if (o.cap !== false) E(ctx, o.cap || "#a8452f", fx, cy - H * 0.55, W * 0.45, H * 0.55);
-    E(ctx, "#f4efe4", fx, cy, W, H); ctx.strokeStyle = "#c8baa0"; ctx.lineWidth = Math.max(1, s * 0.008);
-    for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(fx, cy + i * H * 0.3, W * 0.97, H * 0.45, 0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
-    ctx.beginPath(); ctx.ellipse(fx, cy, W, H, 0, 0, TAU); ctx.stroke();
+    drawSarik(ctx, fx, hy0, s * 0.072, { cap: o.cap === false ? false : (o.cap || "#a8452f"), w: o.big ? 1.2 : 1, h: o.big ? 1.25 : 0.95, plume: o.plume, t, ry: s * 0.085 });
   }
-  if (o.plume) { E(ctx, o.plume, fx + s * 0.04, hy0 - s * 0.19, s * 0.02, s * 0.07); E(ctx, "#E8C27A", fx + s * 0.04, hy0 - s * 0.13, s * 0.014, s * 0.014); }
+  if (o.plume && o.hat === "yasmak") { E(ctx, o.plume, fx + s * 0.04, hy0 - s * 0.19, s * 0.02, s * 0.07); E(ctx, "#E8C27A", fx + s * 0.04, hy0 - s * 0.13, s * 0.014, s * 0.014); }
   ctx.restore();   // baş
   ctx.restore();
 }
