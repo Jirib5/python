@@ -101,7 +101,7 @@ export function enderunHtml(g) {
   h += `<div class="hk-ks">` + E.pupils.map(p => {
     const yrs = (p.prog / 12).toFixed(1), known = p.prog >= 12, eth = ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() : "";
     const sts = known ? `<small>${esc(_t("Sevk"))} ${star(p.cur.sevk)} · ${esc(_t("Siyaset"))} ${star(p.cur.siyaset)} · ${esc(_t("Deniz"))} ${star(p.cur.deniz)}</small>` : `<small>${esc(_t("Hocalar henüz bir şey söyleyemiyor."))}</small>`;
-    return `<div class="hk-k${p.has ? " heir" : ""}"><b>${esc(eth + " " + p.nm)}</b><small>${esc(_t`${yrs} / 4 yıl`)}${p.has ? " · " + esc(_t("Has Oda")) : ""}</small>${sts}
+    return `<div class="hk-k en${p.has ? " heir" : ""}"><b>${esc(eth + " " + p.nm)}</b><small>${esc(_t`${yrs} / 4 yıl`)}${p.has ? " · " + esc(_t("Has Oda")) : ""}</small>${sts}
       <div class="en-row">${FOC.map(f => bt(esc(FOC_T[f]()), "foc:" + p.id + ":" + f, p.foc === f)).join("")}</div>
       <div class="en-row">${p.has ? "" : bt(esc(_t("Has Oda'ya al")) + ` <small>${scaledCost(g, 2)}</small>`, "has:" + p.id)}${bt(esc(_t("Erken çıkar")), "cikar:" + p.id, false, p.prog < EARLY)}</div></div>`;
   }).join("") + `</div>`;

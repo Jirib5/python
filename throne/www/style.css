@@ -1998,7 +1998,8 @@ body.mg-on #toasts { visibility: hidden; }
 .hm-hoca { display: flex; flex-wrap: wrap; gap: 4px; }
 .hm-hoca .b { padding: 3px 8px; font-size: 12px; }
 /* Enderun (0.62.0) */
-.en-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.en-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-width: 0; }
+.hk-k.en > b { grid-column: 1 / -1; }
 .en-row .b { flex: 0 0 auto; }
 .rw-trs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; font-size: 13px; }
 .rw-tr b { color: var(--gold, #e8c27a); margin-left: 3px; }
