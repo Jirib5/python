@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.62.0 güncellemesi: eller, omuz örtüsü ve göz renkleri
+- Eller yeniden çizildi ("kürek" el): avuç ve parmaklar tek parça, yanda küçük bir başparmak. Dinlenen, konuşurken açılan ve bir şey tutan üç duruş; el yenden kolun yönünde çıkıyor.
+- Başörtüsü artık omuzları tamamen örtüyor ve kolların üstüne hafifçe iniyor; omuz üstü açıkta kalmıyor.
+- Göz renkleri: kahve, ela, yeşil, gri-mavi, mavi, kehribar, zeytin, kestane. Tanınan kişilerin gözleri sabit ve yan yana gelenler birbirinden farklı; yakındaki sahne figürlerinde de renkli iris görünüyor.
+
 ## 0.61.0 güncellemesi: başörtüleri
 - Kadınların başörtüsü yeniden çizildi: yüzü yumuşak bir ovalle sarar, çenenin altından dolanır, başın arkasından omuzlara dökülür. Tek bir ortak çizimle her yerde aynı (konuşma ekranı, minderde oturanlar, ayakta yürüyenler).
 - Osmanlı hanımlarında saç ve kulak artık görünmüyor. Valide, anne, İsmihan ve haseki gibi saray hanımları başörtüsünün üstüne mücevherli hotoz takıyor.

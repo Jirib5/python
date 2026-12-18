@@ -13,10 +13,10 @@ export function basortuBack(ctx, fx, hc, hr, ry, o = {}) {
     ctx.moveTo(fx, hc - ry * 1.2);
     ctx.bezierCurveTo(fx + hr * 0.85, hc - ry * 1.2, fx + hr * 1.3, hc - ry * 0.6, fx + hr * 1.26, hc + ry * 0.2);   // başın üstü ve yanı
     ctx.bezierCurveTo(fx + hr * 1.22, hc + ry * 0.75, fx + hr * 1.05, hc + ry * 1.1, fx + hr * 1.08, shY - ry * 0.15);   // boyna iner
-    ctx.bezierCurveTo(fx + sh * 0.7, shY - ry * 0.05, fx + sh * 0.98, shY + drop * 0.2, fx + sh, shY + drop * 0.55);   // omza dökülür
-    ctx.bezierCurveTo(fx + sh * 0.75, shY + drop * 0.85, fx + sh * 0.3, shY + drop, fx, shY + drop * 1.12);        // etek: ortada sivrice
-    ctx.bezierCurveTo(fx - sh * 0.3, shY + drop, fx - sh * 0.75, shY + drop * 0.85, fx - sh, shY + drop * 0.55);
-    ctx.bezierCurveTo(fx - sh * 0.98, shY + drop * 0.2, fx - sh * 0.7, shY - ry * 0.05, fx - hr * 1.08, shY - ry * 0.15);
+    ctx.bezierCurveTo(fx + sh * 0.75, shY - ry * 0.08, fx + sh * 1.02, shY + drop * 0.1, fx + sh, shY + drop * 0.82);   // omzu örter, kolun üstüne iner
+    ctx.bezierCurveTo(fx + sh * 0.7, shY + drop * 0.98, fx + sh * 0.3, shY + drop * 1.02, fx, shY + drop * 1.12);        // etek: ortada hafif sivri
+    ctx.bezierCurveTo(fx - sh * 0.3, shY + drop * 1.02, fx - sh * 0.7, shY + drop * 0.98, fx - sh, shY + drop * 0.82);
+    ctx.bezierCurveTo(fx - sh * 1.02, shY + drop * 0.1, fx - sh * 0.75, shY - ry * 0.08, fx - hr * 1.08, shY - ry * 0.15);
     ctx.bezierCurveTo(fx - hr * 1.05, hc + ry * 1.1, fx - hr * 1.22, hc + ry * 0.75, fx - hr * 1.26, hc + ry * 0.2);
     ctx.bezierCurveTo(fx - hr * 1.3, hc - ry * 0.6, fx - hr * 0.85, hc - ry * 1.2, fx, hc - ry * 1.2);
     ctx.closePath(); };
