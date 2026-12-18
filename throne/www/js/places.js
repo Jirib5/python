@@ -461,7 +461,7 @@ SCENES.talim = () => {
     choices: () => {
       const t = tired(), f = here("ferhad", "talim");
       return [
-        { text: _t("Ok at: 5 ok (20 dk)"), fn: archMenu, disabled: !!t, reason: t || _t("Seviye ") + archOpen() + "/5 · " + _t("En iyi puanın: ") + S.w.best.archery + " / 50" },
+        { text: _t("Ok talimi (20 dk)"), fn: archMenu, disabled: !!t, reason: t || _t("Seviye ") + archOpen() + "/5 · " + _t("En iyi puanın: ") + S.w.best.archery + " / 50" },
         tournOpen() ? { text: _t("Okmeydanı müsabakası (ayın ilk üç günü)"), fn: tournMenu, main: !tournBlock(), disabled: !!(t || tournBlock()), reason: t || tournBlock() || _t("Giriş 15 akçe · birinciye 120 akçe") } : null,
         { text: _t("Zırhlı sipahiyle kılıç düellosu (30 dk)"), fn: sword, disabled: !!t, reason: t || "" },
         { text: _t("Meydanda koş (20 dk)"), fn: run, disabled: !!t },
@@ -484,19 +484,39 @@ SCENES.talim = () => {
   const arch = () => S.w.okcu || (S.w.okcu = { best: {}, tourn: -1, wins: 0 });
   const archNeed = lv => lv === 6 ? ((arch().best[3] || 0) < 35 ? _t("Önce küçük hedef seviyesinde 35 puan al.") : "") : lv === 7 ? ((arch().best[6] || 0) < 20 ? _t("Önce bir atışta iki elma vur.") : "") : lv === 1 ? "" : (arch().best[lv - 1] || 0) < 35 ? _t("Önce ") + ARCH_NAME[lv - 1].toLowerCase() + _t(" seviyesinde 35 puan al.") : lv === 5 && S.p.traits.binicilik < 20 ? _t("Atlı okçuluk için binicilik en az 20 olmalı (şimdi ") + Math.floor(S.p.traits.binicilik) + ")." : "";
   const archOpen = () => { let n = 1; while (n < 5 && !archNeed(n + 1)) n++; return n; };
+  // İlk talimde bir kez: nasıl oynanır kartı; "Anladım" deyince talim başlar, bir daha çıkmaz
+  const OKI = {
+    el: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7s-5-1.5-7-5l-1.3-2.4a1.4 1.4 0 0 1 2.4-1.4L8 13"/>',
+    hedef: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    nefes: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>',
+    ruzgar: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+    yildiz: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  };
+  function archHelp(then) {
+    const row = (ic, t) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${OKI[ic]}</svg><span>${t}</span></li>`;
+    const body = `<div class="okh"><p class="okh-q">${_t("Ferhad Ağa yayı eline verir: \"Beş okun var. Acele etme, nefesine hâkim ol.\"")}</p>
+      <div class="okh-hr"><i></i><b>➶</b><i></i></div>
+      <ol>${row("el", _t("Ekrana basılı tut: nefesini tutarsın, nişangâh durulur."))}${row("hedef", _t("Nişangâh hedefin ortasına gelince parmağını kaldır; ok yaydan çıkar."))}
+      ${row("nefes", _t("Nefesini en çok iki buçuk saniye tutabilirsin; sonra kolun titrer. Alttaki yeşil çizgi nefesini gösterir."))}
+      ${row("ruzgar", _t("Rüzgâr oku savurur. Üstteki ok rüzgârın yönünü gösterir."))}
+      ${row("yildiz", _t("Her talimde 5 ok atarsın. Arada beliren altın halkayı vurursan 5 puan daha."))}</ol>
+      <p class="okh-not">${_t("Bir hedefte 35 puan alırsan sonraki hedef açılır.")}</p></div>`;
+    modal(_t("Ok talimi"), body, [{ text: _t("Anladım"), main: true, fn: () => { arch().help = 1; then(); } }], "", true);
+  }
   function archMenu() {
+    if (!arch().help) return archHelp(archMenu);
     const open = archOpen();
     if (open === 1) return shoot(1);
     const acts = [1, 2, 3, 4, 5, 6, 7].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
     acts.push({ text: _t("Kapat"), small: true });
-    modal(_t("Ok at: hangi hedef?"), _t("Bir seviyede 35 puan alırsan sonraki açılır. 35 iyi, 40 çok iyi, 45 ve üstü mükemmel sayılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
+    modal(_t("Ok talimi: hangi hedef?"), _t("Bir seviyede 35 puan alırsan sonraki açılır. 35 iyi, 40 çok iyi, 45 ve üstü mükemmel sayılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
   }
   const archSkill = lv => (lv === 5 ? S.p.traits.kuvvet * .4 + S.p.traits.gozlem * .2 + S.p.traits.binicilik * .4 : S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3) + (has("yay_kemankes") ? 32 : has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0);
   const archWind = () => (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1);
   async function shoot(lv = 1) {
     if (typeof lv !== "number") lv = 1;
     mini = true; sc.busy = true;
-    sc.setText(_t("Yayı ger, nişangâh hedefin ortasına geldiğinde bırak. Rüzgâra dikkat et.\n\nBasılı tut: nefesini tutarsın, nişan durulur. Bırakınca ok çıkar.") + (lv > 1 ? "\n\n" + lv + ". " + ARCH_NAME[lv] + ": " + ARCH_INFO[lv] : ""));
+    sc.setText(lv + ". " + ARCH_NAME[lv] + ": " + ARCH_INFO[lv]);
     sc.setChoices([]);
     const res = await archery(document.getElementById("art"), {
       skill: archSkill(lv), wind: archWind(), m: mod(), level: lv, title: ARCH_NAME[lv],

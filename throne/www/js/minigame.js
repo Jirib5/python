@@ -20,6 +20,7 @@ export const ARCH_LV = [
 export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1, onShot, level = 1, title = "" } = {}) {
   return new Promise(resolve => {
     R.hold = true;
+    document.querySelectorAll("#toasts > *").forEach(e => e.remove());   // bildirimler puan şeridini örtmesin
     const L = ARCH_LV[level] || ARCH_LV[1];
     windMul *= L.wind;
     const shots = [];
@@ -150,7 +151,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
         }
         // bilgi şeridi
         ctx.fillStyle = "rgba(18,4,7,.8)"; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, 40, w, 1);
-        const fsz = w < 520 ? 13 : 16;
+        const fsz = w < 520 ? 15 : 17;
         ctx.fillStyle = "#f4e8cc"; ctx.font = _t`600 ${fsz}px Spectral, Georgia, serif`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
         ctx.fillText(_t("Ok ") + Math.min(shots.length + 1, arrows) + "/" + arrows + _t(" · Puan ") + total(), 12, 20);
         if (title && w >= 520) { ctx.textAlign = "center"; ctx.fillStyle = "#E8C27A"; ctx.fillText(title, w / 2, 20); ctx.fillStyle = "#f4e8cc"; }
@@ -159,14 +160,11 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
         // nefes çubuğu
         if (!done && !flying) {
           const bw = Math.min(180, w * 0.35), bx = 12, by = h - 22, br = breath(now);
-          ctx.fillStyle = "rgba(18,4,7,.75)"; ctx.fillRect(bx - 4, by - 18, bw + 8, 30);
+          ctx.fillStyle = "rgba(18,4,7,.6)"; ctx.fillRect(bx - 5, by - 5, bw + 10, 17);
           ctx.fillStyle = "rgba(244,232,204,.2)"; ctx.fillRect(bx, by, bw, 7);
           ctx.fillStyle = !holdAt ? "rgba(191,227,160,.6)" : br.left > 0 ? "#bfe3a0" : "#D9695A";
           ctx.fillRect(bx, by, bw * (holdAt ? Math.max(0.03, br.left) : 1), 7);
-          ctx.font = _t`italic ${fsz - 2}px Spectral, Georgia, serif`; ctx.textAlign = "left"; ctx.fillStyle = "#f4e8cc";
-          ctx.fillText(!holdAt ? (settle(now) > 1.05 ? _t("Yay geriliyor…") : _t("Nefes")) : br.left > 0 ? _t("Nefesini tutuyorsun") : _t("Kolun titriyor, bırak!"), bx, by - 8);
         }
-        if (!shots.length && !flying && !holdAt) { ctx.textAlign = "center"; ctx.font = _t`italic ${fsz}px Spectral, Georgia, serif`; const tw = Math.min(w - 20, 380); ctx.fillStyle = "rgba(18,4,7,.7)"; ctx.fillRect(w / 2 - tw / 2, h - 62, tw, 26); ctx.fillStyle = "#f4e8cc"; ctx.fillText(_t("Basılı tut: nefes tut · bırak: ok çıkar"), w / 2, h - 49); }
         // her isabetin puanı, okun üstünde büyükçe belirip yükselir
         const big = Math.max(26, Math.min(w, h) * 0.11);
         for (const sh of shots) {

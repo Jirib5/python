@@ -21,6 +21,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.44.3 güncellemesi: ok talimi sadeleşti
+
+- Seçenek artık yalnız "Ok talimi (20 dk)". İlk talimde bir kez "nasıl oynanır" kartı çıkar (basılı tut, bırak, nefes, rüzgâr, 5 ok, altın halka); "Anladım" ile kapanır, bir daha çıkmaz.
+- Atış ekranındaki küçük yazılar kalktı (alttaki ipucu, nefes çubuğunun yazısı); üst şerit büyüdü; talim sırasında bildirimler şeridi örtmüyor.
+
 ## 0.44.2 güncellemesi: ekran rehberi açıldı, at düzeltildi
 
 - Yeni oyunda ekran rehberi bir kez kendiliğinden açılır (karartma, altın halka, ok, zorunlu dokunma); Ayarlar → "Ekran rehberini yeniden aç".
