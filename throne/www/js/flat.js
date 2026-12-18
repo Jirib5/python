@@ -443,10 +443,11 @@ SC.bahce = c => {
   sky(ctx, m, 0, 0, VW, 300, t);
   // arkada: yan yana ağaçlar, solda süslü saray kanadı, sağda cami (minaresiyle)
   treeRow(ctx, 470, 760, 290, t, { leaf: leafC("#3f6e34"), leaf2: leafC("#4f8040") });
-  palaceWing(ctx, 70, 470, 122, 280, { n: 6, door: true, snowy: SEAS.snowy });
+  palaceWing(ctx, 70, 470, 122, 280, { n: 6, door: false, snowy: SEAS.snowy });
   cami(ctx, 960, 282, 230, { snowy: SEAS.snowy });
-  const holes = [[160, 205, 30], [385, 205, 30], [1060, 225, 26]];   // kuş köşkleri: saray duvarında iki, cami duvarında bir
-  birdhouse(ctx, holes[0][0], holes[0][1], 30, true); birdhouse(ctx, holes[1][0], holes[1][1], 30, false); birdhouse(ctx, holes[2][0], holes[2][1], 26, true);
+  // kuş köşkleri: pencerelerin üstüne değil, aralarındaki duvar ayaklarına; cami duvarında iki pencere arasında
+  const holes = [[136.7, 214, 20], [403.3, 214, 20], [1029, 196, 17]];
+  holes.forEach(([x, y, z], i) => birdhouse(ctx, x, y, z, i !== 1));
   wallCren(ctx, 0, VW, 262, 350);
   [30, 1170].forEach(x => cypress(ctx, x, 360, 250, t));
   // zemin: taş döşeli yollar ve meydan; ağaç altı dar çimen; yeşil az

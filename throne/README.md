@@ -43,6 +43,15 @@
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
 
+## 0.75.0 güncellemesi: hamam yeniden, başörtüsü şal gibi dökülür, kollar ve eller
+- Hamam baştan çizildi: herkes peştemalli ve nalınlı. Göbek taşında biri yüzüstü uzanıyor, peştemalli tellak keseyle sırtını keseliyor.
+- Kurnalardaki insanlar musluğu kendileri açıyor, elini yıkıyor, tası doldurup başından döküyor, sonra musluğu kapatıyor. Kimsenin olmadığı kurnalarda musluk kapalı, arada bir damla düşer.
+- Başörtüsü şal gibi: omuzları örter, iki ucu önde kavisli iner. Kol şalın üstünden gelir.
+- Selamlıkta kâtibin sediri küçüldü ve muhafızın arkasında kaldı.
+- Bahçede kuşluklar camların arasındaki duvar paylarına taşındı. Ortadaki açılan kapı normal pencere oldu.
+- Mutfakta aşçıbaşı uzun kepçeyi omuz hizasından tutuyor. Kol artık yüzünün önünden geçmiyor. Kolu yukarı kalkan herkeste dirsek doğal yerde.
+- Diyaloglardaki altın yazı biraz büyüdü.
+
 ## 0.74.0: iki dal birleşti
 - Padişahlık dalının 0.73.0'ı (tebdil-i kıyafet, padişahın bir günü, bağlı beylikler ve Kırım, üç kayıt yuvası, saltanatın seyri, Celali zinciri, Sinan'ın çırakları ve iki selâtin camii) ile çizim dalının 0.65.0–0.66.0'ı (kâtip, muhafızlar, kalkan kol, mangala sonucu, yeni iç bahçe) tek sürümde.
 

@@ -9,35 +9,42 @@ const dk = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min
 // o: { color, sh: omuz yarı genişliği, shY: omuz çizgisinin y'si, drop: omuzdan sonra sarkma, sheer: tül (yarı saydam), lw }
 export function basortuBack(ctx, fx, hc, hr, ry, o = {}) {
   const col = o.color || "#efe6d6", sh = o.sh ?? hr * 2.2, shY = o.shY ?? hc + ry * 1.9, drop = o.drop ?? ry * 0.9, lw = o.lw ?? Math.max(1, hr * 0.05);
-  // baş: örtü başı yakından sarar; boyundan omuzların eğimini izleyerek iner, kenarları yuvarlak,
-  // göğüste yumuşak bir U yapar (köşeli pelerin gibi durmaz)
-  const half = k => {   // k = 1 sağ yarı, -1 sol yarı (yukarıdan aşağı)
-    const X = v => fx + k * v;
+  // Örtü bir şal gibi dökülür: başı sarar, omuzları tamamen örter, kolların üstünden aşağı iner.
+  // Yanlardaki uçlar ağır kumaş gibi yumuşakça sarkar, içe kıvrılır; ön kenar göğüste hafif bir kavisle iner.
+  // Sağ ve sol uç birbirinin aynısı değildir (biri biraz daha uzun), böylece kumaş canlı durur.
+  const D = drop * 1.75;
+  const half = k => {   // k = 1 sağ yarı, -1 sol yarı; baştan ön ortaya doğru
+    const X = v => fx + k * v, a = k === 1 ? 1 : 0.92;
     return [
-      [X(hr * 0.85), hc - ry * 1.18, X(hr * 1.24), hc - ry * 0.6, X(hr * 1.2), hc + ry * 0.2],
-      [X(hr * 1.16), hc + ry * 0.75, X(hr * 1.06), shY - ry * 0.45, X(hr * 1.12), shY - ry * 0.22],
-      [X(sh * 0.5), shY - ry * 0.12, X(sh * 0.88), shY + drop * 0.02, X(sh * 0.97), shY + drop * 0.35],
-      [X(sh * 1.02), shY + drop * 0.6, X(sh * 0.85), shY + drop * 0.86, X(sh * 0.6), shY + drop * 0.95],
-      [X(sh * 0.35), shY + drop * 1.02, X(sh * 0.12), shY + drop * 1.14, fx, shY + drop * 1.18]];
+      [X(hr * 0.9), hc - ry * 1.2, X(hr * 1.3), hc - ry * 0.6, X(hr * 1.25), hc + ry * 0.1],
+      [X(hr * 1.22), hc + ry * 0.6, X(hr * 1.12), shY - ry * 0.5, X(hr * 1.25), shY - ry * 0.18],
+      [X(sh * 0.55), shY - ry * 0.15, X(sh * 0.88), shY - drop * 0.02, X(sh * 0.96), shY + drop * 0.32],   // omzun üstünden yuvarlanır
+      [X(sh * 1.01), shY + D * 0.42, X(sh * 0.8), shY + D * 0.72, X(sh * 0.66), shY + D * a],              // dış kenar göğsün önüne doğru iner
+      [X(sh * 0.61), shY + D * a * 1.07, X(sh * 0.43), shY + D * a * 1.06, X(sh * 0.38), shY + D * a * 0.94],   // ucun yumuşak, yuvarlak ucu
+      [X(sh * 0.33), shY + D * 0.7, X(hr * 0.62), shY + D * 0.42, fx, shY + D * 0.36]];                     // iki uç arasında göğüste U
   };
-  const path = () => { ctx.beginPath(); ctx.moveTo(fx, hc - ry * 1.18);
+  const top = [fx, hc - ry * 1.2];
+  const path = () => { ctx.beginPath(); ctx.moveTo(top[0], top[1]);
     for (const c of half(1)) ctx.bezierCurveTo(...c);
-    const L = half(-1); ctx.lineTo(fx, shY + drop * 1.18);
-    // sol yarıyı tersten yürü
-    const pts = [[fx, hc - ry * 1.18], ...L.map(c => [c[4], c[5]])];
+    const L = half(-1), pts = [top, ...L.map(c => [c[4], c[5]])];
     for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; ctx.bezierCurveTo(c[2], c[3], c[0], c[1], pts[i][0], pts[i][1]); }
     ctx.closePath(); };
   ctx.save(); if (o.sheer) ctx.globalAlpha = 0.72;
   path(); ctx.fillStyle = col; ctx.fill();
   ctx.save(); path(); ctx.clip();
-  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.fillRect(fx + hr * 0.2, hc - ry * 2, sh * 2, ry * 6);   // ışık soldan
-  // kumaş kıvrımları: boyundan eteğe inen yumuşak çizgiler
-  ctx.strokeStyle = dk(col, 0.82); ctx.lineWidth = lw; ctx.lineCap = "round";
-  for (const k of [-1, 1]) {   // boyundan göğse inen tek yumuşak kıvrım
-    ctx.beginPath(); ctx.moveTo(fx + k * hr * 0.95, shY - ry * 0.05);
-    ctx.quadraticCurveTo(fx + k * sh * 0.5, shY + drop * 0.35, fx + k * sh * 0.45, shY + drop * 0.85); ctx.stroke();
+  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.fillRect(fx + hr * 0.2, hc - ry * 2, sh * 2, D * 4);   // ışık soldan: sağ yan gölgede
+  // kıvrımlar: boyundan uçlara inen, dışa doğru bükülen yumuşak çizgiler; ortada çeneden inen bir kat
+  ctx.strokeStyle = dk(col, 0.8); ctx.lineWidth = lw; ctx.lineCap = "round";
+  for (const k of [-1, 1]) {
+    const a = k === 1 ? 1 : 0.92;
+    ctx.beginPath(); ctx.moveTo(fx + k * hr * 1.3, shY - ry * 0.05);
+    ctx.bezierCurveTo(fx + k * sh * 0.8, shY + D * 0.15, fx + k * sh * 0.78, shY + D * 0.6, fx + k * sh * 0.54, shY + D * a * 0.98); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx + k * sh * 0.72, shY + drop * 0.12);
+    ctx.quadraticCurveTo(fx + k * sh * 0.82, shY + D * 0.45, fx + k * sh * 0.62, shY + D * a * 0.85); ctx.stroke();
+    // ucun içe dönen kıvrımı gölgede
+    ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.beginPath(); ctx.ellipse(fx + k * sh * 0.47, shY + D * a * 0.98, sh * 0.08, D * 0.06, k * 0.3, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(fx, shY - ry * 0.05, hr * 1.0, ry * 0.35, 0, 0, Math.PI * 2); ctx.fill();   // çene altının gölgesi
+  ctx.fillStyle = "rgba(0,0,0,.09)"; ctx.beginPath(); ctx.ellipse(fx, shY - ry * 0.05, hr * 1.05, ry * 0.32, 0, 0, Math.PI * 2); ctx.fill();   // çene altının gölgesi
   ctx.restore();
   path(); ctx.strokeStyle = dk(col, 0.7); ctx.lineWidth = lw; ctx.stroke();
   ctx.restore();

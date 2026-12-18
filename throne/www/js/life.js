@@ -76,7 +76,9 @@ export function person(ctx, x, y, s, o = {}) {
   if (detail) { ctx.fillStyle = shadeHex(sash, 0.7); ctx.fillRect(-s * 0.145, -s * 0.465, s * 0.29, s * 0.006); }
   // ön kol: duruma göre
   let hx, hy, ex, ey;
-  if (o.armTo) { hx = o.armTo[0] * s; hy = o.armTo[1] * s; if (o.elbowTo) { ex = o.elbowTo[0] * s; ey = o.elbowTo[1] * s; } else { ex = (s * 0.14 + hx) / 2 + s * 0.05; ey = (sh + hy) / 2 + s * 0.06; } }
+  if (o.armTo) { hx = o.armTo[0] * s; hy = o.armTo[1] * s; if (o.elbowTo) { ex = o.elbowTo[0] * s; ey = o.elbowTo[1] * s; }
+    else if (hy < sh + s * 0.08) { ex = Math.max(hx, s * 0.14) + s * 0.07; ey = sh + s * 0.13; }   // kol yukarı kalkınca: dirsek yana ve aşağı, ön kol dirsekten yukarı
+    else { ex = (s * 0.14 + hx) / 2 + s * 0.05; ey = (sh + hy) / 2 + s * 0.06; } }
   else if (o.act === "talk" && (talking || o.say === undefined)) {   // el göğüs hizasına kalkar; konuşurken sözü vurgular, sonra iner
     const g = o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g), beat = talking ? Math.sin(t * 6 + sd) * 0.025 * gg : 0;
     ex = s * (0.17 + gg * 0.02); ey = sh + s * (0.22 - gg * 0.04); hx = s * (0.14 + gg * 0.09); hy = sh + s * (0.38 - gg * 0.2 + beat);
@@ -96,13 +98,14 @@ export function person(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.09); ctx.quadraticCurveTo(px + s * 0.11, top - s * 0.01, px + s * 0.09, top + s * 0.11); ctx.quadraticCurveTo(px + s * 0.04, top + s * 0.05, px, top + s * 0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  arm(s * 0.12, sh + s * 0.04, ex, ey, hx, hy, false, o.act === "carry" || o.sword || o.teber ? "fist" : o.act === "talk" && hy < sh + s * 0.3 ? "open" : "rest");
+  const frontArm = () => arm(s * 0.12, sh + s * 0.04, ex, ey, hx, hy, false, o.act === "carry" || o.sword || o.teber ? "fist" : o.act === "talk" && hy < sh + s * 0.3 ? "open" : "rest");
+  if (o.hat !== "yasmak") frontArm();   // başörtülüde kol şalın üstünden gelir (aşağıda)
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   // boyun ve baş
   const hc = -s * 0.905, hr = s * 0.072, fx = s * 0.01;
   ctx.fillStyle = shadeHex(skin, 0.88); ctx.fillRect(-s * 0.025, sh - s * 0.05, s * 0.05, s * 0.05);
   const hat = o.hat || "sarik";
-  if (hat === "yasmak") basortuBack(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.2, shY: sh + s * 0.005, drop: s * 0.13, lw: detail ? undefined : 0.6 });   // başörtüsü omuzlara iner
+  if (hat === "yasmak") { basortuBack(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.19, shY: sh + s * 0.005, drop: s * 0.12, lw: detail ? undefined : 0.6 }); frontArm(); }   // başörtüsü omuzlardan göğse iner, kol üstünden
   // baş: konuşan hafifçe sallanır, dinleyen arada bir başını onaylar gibi eğer
   const nod = talking ? Math.sin(t * 2.1 + sd) * 0.035 : listening ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * 0.09 : 0;
   ctx.save(); if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
