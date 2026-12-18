@@ -11,6 +11,7 @@ import { ITEM, akce, pay, count, FRIDAY } from "./shop.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
 import "./sehirart.js";
+import { placeIntro } from "./placeintro.js";
 
 const ch = () => S.w.chapter;
 const W = () => (S.w.sehir ||= { n: 0, ali: 0, musa: 0, hamdi: 0, yakub: 0, vaaz: 0, fikra: 0, haber: 0, tef: 0, aliHaber: 0, sadaka: -1 });
@@ -155,7 +156,7 @@ const YUK = [
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
   const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
-  const setSpot = id => { spot = id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; placeIntro("sehir_" + id, SPOT[id].name); sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   const T = id => S.p.traits[id] || 0;
   const goBack = async () => {
     if (sc.busy || back) return; back = true;
