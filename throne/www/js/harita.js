@@ -282,7 +282,6 @@ function checkDates() {
 }
 export function mapPending() { checkDates(); const m = MS(); return NEWS_ORDER.filter(id => m.pend.includes(id)); }
 export const mapNewsTitle = id => NEWS[id] ? NEWS[id].title : id;
-export const mapSigh = id => NEWS[id] ? NEWS[id].sigh() : "";
 // Haritanın bugünkü hâli: işlenmiş haberlere göre şehirler ve hükümdarlar
 function applyMarks() {
   CT.forEach(c => { [c[3], c[4], c[5]] = c.o0; });
@@ -847,5 +846,3 @@ export function closeHarita() {
   el("hm").hidden = true; document.documentElement.classList.remove("hm-on");
   const f = U.onClose; U.onClose = null; if (f) f();
 }
-export const haritaOpen = () => U.open;
-export const HARITA_TEST = { U, ST, CT, P, s2w, w2s, NEWS, MS, FOGL };

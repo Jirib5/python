@@ -16,8 +16,6 @@ const OPEN = () => Object.keys(PLACES);
 const ALL = () => OPEN().concat(Object.keys(VAULT_NAMES));
 const note = (title, text, kind = "good") => { if (hooks.notice) hooks.notice(title, text, kind); else hooks.toast(title); };
 
-export const kesifDone = () => !!S && (G().kesif || 0);
-
 function checkKesif() {
   const g = G(), open = OPEN().every(k => g.seen[k]), all = ALL().every(k => g.seen[k]);
   if (open && g.kesif < 1) {

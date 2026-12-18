@@ -7,11 +7,11 @@
 import { _t } from "./i18n.js";
 import { PLACES, TRAITS } from "./config.js";
 import { S, R, hooks, dayIndex, mod, isBetween, journal, counter, addCounter, flag, setFlag } from "./state.js";
-import { changeRel, growTrait, minuteListeners, addFatigue } from "./sim.js";
+import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
 import { mapLearn } from "./harita.js";
-import { pay, akce, earn, ITEM } from "./shop.js";
+import { pay, akce, earn } from "./shop.js";
 import { addItibar, itibar } from "./horse.js";
 import { fmtTime, MIN, esc } from "./util.js";
 import { talkerCanvas, hasTalker } from "./talker.js";
@@ -549,7 +549,6 @@ const open = ev => {
   const s = st(ev.id), d = dayIndex();
   return s.done == null && d >= ev.day && d <= lastDay(ev) && isBetween(ev.from, ev.to) && (!ev.when || ev.when());
 };
-export const activeEvents = () => EVENTS.filter(open);
 // Bugün sekmesi için: bugünün olayları (geçmiş, açık, yakında)
 export function todayEvents() {
   const d = dayIndex(), m = mod();

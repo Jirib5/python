@@ -10,7 +10,6 @@ export const SECTORS = [
   ["cizye", _t("Cizye"), 0.16, 8, _t("Gayrimüslim tebaanın baş vergisi. Balkan köylerinin sabrı sınırlıdır.")],
   ["maden", _t("Madenler ve darphane"), 0.10, 6, _t("Sırp ve Bosna gümüş madenleri, darphane kârı.")],
 ];
-export const SECTOR = Object.fromEntries(SECTORS.map(s => [s[0], s]));
 // oran olağanın üstüne çıktıkça bir kısmı kaçar
 export const compliance = (rate, def) => Math.max(0.35, 1 - Math.max(0, (rate - def) / def) * 0.32);
 export const satTarget = (rate, def) => Math.max(0, Math.min(100, 74 - (rate - def) / def * 42));
