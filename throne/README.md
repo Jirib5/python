@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.65.0 güncellemesi: selamlık kâtibi, muhafızlar, kalkan kol, mangala sonucu
+- Selamlık: kâtip artık kapı önünde yerde değil; duvar dibindeki kendi sedirinde, yastıklara yaslanmış oturuyor. Önünde rahle, yanında divit ve dürülü kâğıtlar.
+- Muhafızlar: kollar gövdeye yakın sarkıyor, el teberin sapını kavrıyor; arada bir sağa sola bakıyorlar. Pabuçlar sade: yuvarlak topuk, ucu hafif kalkık.
+- Konuşanların kaldırdığı kol: üst kol gövdenin yanı oldu, dirsek kadrajın altında kalıyor, ön kol aşağıdan kalkıyor. Artık sonradan yapıştırılmış gibi durmuyor.
+- Mangala kuralı açıkça yazıyor: dokununca taşlar sağa dağılır; son taşın rakibin kuyusunu çift yaparsa o taşlar senin olur.
+- Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
+- Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
+
 ## 0.64.0 güncellemesi: yer sesleri, kare işaret, tek rehber
 - Haritada her yerin kendi sesi var: Dershane zil, Kütüphane sayfa, Hamam damla, Bahçe kuş, Selamlık davul, Ahır nal, Mutfak kepçe…
 - Sekmelerin her biri ayrı tıklar (Bugün, Saray, Çarşı, Aile, Günlük, Özellikler).
