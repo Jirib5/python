@@ -18,7 +18,7 @@ export function setSound(on) {
   if (master) master.gain.setTargetAtTime(on ? 0.6 : 0, ac.currentTime, 0.05);
 }
 
-function tone(freq, dur, type = "sine", vol = 0.2, when = 0, slide = 0) {
+export function tone(freq, dur, type = "sine", vol = 0.2, when = 0, slide = 0) {
   if (!ac || !settings.sound) return;
   const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -27,6 +27,8 @@ function tone(freq, dur, type = "sine", vol = 0.2, when = 0, slide = 0) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 
+// ortam sesi modülü (ambience.js) aynı ses bağlamını kullanır
+export const audioCore = () => ac ? { ac, master } : null;
 const jit = (v, k = 0.07) => v * (1 + (Math.random() * 2 - 1) * k);
 // Yere göre dokunuş sesi: odada tahta, avluda taş, ahırda nal, bahçede yaprak, hamamda damla…
 function tapAt(place) {
