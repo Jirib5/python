@@ -1941,3 +1941,21 @@ body.mg-on #toasts { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 520px) {
   body.mg-on #scene:not(.hunting) { grid-template-columns: minmax(0, 70%) minmax(0, 1fr); }
 }
+/* nişan ilerleme çubukları */
+.ni > div { flex: 1; min-width: 0; }
+.ni-bar { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ni-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #9a7330, #e8c27a); }
+.ni-bar.big { height: 8px; margin: 0; flex: 1; }
+.ni-num { display: block; font: 11px var(--sans); font-style: normal; color: var(--muted); margin-top: 2px; }
+.ni-top { display: flex; align-items: center; gap: 10px; margin: -2px 0 12px; }
+.ni-top .ni-num { margin: 0; white-space: nowrap; }
+/* bir yere ilk girişte tanıtım kartı */
+.pintro { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(440px, calc(100% - 28px)); padding: 12px 16px 13px; text-align: center; border-radius: 12px; border: 1px solid rgba(232,194,122,.45); background: rgba(20,4,8,.82); box-shadow: 0 6px 24px rgba(0,0,0,.45); z-index: 4; cursor: pointer; animation: pintro-in .7s ease-out both; }
+.pintro small { display: block; font: 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.pintro b { display: block; font: 400 24px var(--serif); color: var(--gold-hi); margin: 2px 0 4px; }
+.pintro p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--cream); }
+.pintro.out { animation: pintro-out .6s ease-in both; }
+@keyframes pintro-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes pintro-out { to { opacity: 0; transform: translate(-50%, 6px); } }
+@media (prefers-reduced-motion: reduce) { .pintro, .pintro.out { animation-duration: .01s; } }
+@media (max-height: 520px) { .pintro { bottom: 8px; padding: 8px 12px; } .pintro b { font-size: 18px; } .pintro p { font-size: 12.5px; } }

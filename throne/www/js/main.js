@@ -13,7 +13,9 @@ import "./letters.js";
 import "./dream.js";
 import "./arcs.js";
 import "./events.js";
-import "./calendar.js";
+import { weatherOf } from "./calendar.js";
+import { ambience } from "./ambience.js";
+import "./placeintro.js";
 import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
@@ -39,13 +41,13 @@ import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
-import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
+import { settings, saveSettings, setSound, initAudio, sound } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
-import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
@@ -337,8 +339,10 @@ $("map").addEventListener("click", e => {
 document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
 function updateAmbient() {
   if (!S) return;
-  const loc = R.scene ? S.p.loc : null, m = mod(), day = m >= 330 && m < 1170;
-  ambient(loc === "bahce" || loc === "hamam" ? "water" : "none", loc === "bahce" && day);
+  // yolculuk, rüya ve kapalı başlık ekranında ortam sesi susar
+  const place = R.scene && !R.travelling ? (R.scene.amb || S.p.loc) : null;
+  let di = 0; try { di = dayIndex(); } catch (e) { return; }
+  ambience(place, mod(), dateFor(di).mo, weatherOf(di).id);
 }
 
 // ---------- başlık ekranı
