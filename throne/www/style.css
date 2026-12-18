@@ -2032,3 +2032,5 @@ body.mg-on #toasts { visibility: hidden; }
 
 .rw-mc .mc-to { min-height: 36px; padding: 4px 8px; border-radius: 8px; background: var(--panel-2); color: var(--cream); border: 1px solid var(--line-strong); font: inherit; font-size: 13px; }
 .rw-mc p { margin: 6px 0 0; font-size: 13px; }
+.rw-sl p { margin: 6px 0 0; font-size: 13px; }
+.rw-sl .sl-h { font-weight: 700; color: var(--gold, #d8b25a); }

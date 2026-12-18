@@ -43,6 +43,18 @@
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
 
+## 0.77.0 güncellemesi: saltanatın ayrıntıları
+- Cülus sikkesi ve tuğra: saltanatın ilk ayında sikkenin ayarı ve tuğranın biçimi seçilir.
+- Mısır irsaliyesi: Kahire Osmanlı'daysa her yıl Mısır hazinesi gelir; tam istenir, bir kısmı Haremeyn'e bırakılır ya da memlûk beyleri teftiş edilir.
+- Savaş esirleri: zaferle biten seferden sonra esirler fidyeyle salınır, kadırgalara verilir ya da azat edilir.
+- Ordugâh olayları: padişah seferdeyken yağmur, salgın, casus ve ulufe isteği.
+- Cuma selamlığı (Ayasofya, Süleymaniye, mahalle mescidi) ve kandil donanması.
+- Tahrir defteri: sekiz ayda tamamlanır; nizamı artırır, rüşveti azaltır, geliri kalıcı artırır.
+- Sancaktaki şehzadelerden mektuplar; cevaba göre şehzadenin gönlü ve becerisi değişir.
+- Hekimbaşı ve perhiz: padişahın sağlığı yaşla düşer; hasta olunca seçimli bir sahne gelir.
+- Müneccimbaşı: eşref saati iki ay boyunca ordunun gücünü artırır.
+- "Neden değişti?": Saltanat kartında geçen aydan bu aya hazine, huzursuzluk, prestij, nizam, rüşvet ve disiplin farkları ile ayın olayları.
+
 ## 0.76.0 güncellemesi: divan işleri (Kerem'in padişahlık listesinden)
 - Kadı tayinleri: bir şehrin kadılığı boşalınca üç adaydan biri seçilir. Kadının dürüstlüğü her ay rüşveti ve adaleti etkiler.
 - Mukataa ihaleleri: gümrük, darphane ve tuzlalar emanette ya da iltizamda tutulur. İltizam peşin para getirir ama köylüyü ezer ve rüşveti büyütür.
