@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.82.0: kaos ve seçimler (oyunun ilerisi)
+- Devlet yoruldukça büyük olaylar gelir (her ay en çok bir tane, aralarında 4–8 ay; bazı seçimlerin sonucu aylar sonra döner):
+  - **Ortacami'de ayak divanı:** nizam, disiplin ya da huzur düşükse ocak ve ulemanın bir kısmı baş ister. Başları ver, bahşiş dağıt, bostancılarla bastır ya da ayak divanına kendin çık. Bastırma ya da konuşma tutmazsa **hal'**: padişah tahttan indirilir, Kafes'teki kardeş (yoksa veliaht) tahta çıkar, eski padişah Kafes'e girer. Kafes'te büyüyen şehzade devlet görmemiştir.
+  - **Genç zabitlerin planı ve Haile** (1617 sonrası): hac bahanesiyle Anadolu'ya geçip yeni ordu kurmak. Plan duyulursa Atmeydanı ayaklanır: ya Ocak kırılır ya taht el değiştirir.
+  - **Sahte şehzade Yahya:** Avrupa saraylarında tahta varis olduğunu söyleyen biri; ihmal edilirse Kazaklarla Karadeniz'e iner.
+  - **Hac kervanı basıldı**, **Felemenk ahdnamesi**, **Kafes'te fısıltı** (kardeşin etrafında halka; Fatih kanunu da bir seçenek), **Yemen'de İmam Kasım** (ihmal edilirse Yemen elden çıkar), **terhis edilen sekbanlar** (Celali gücüne yazılır), **Mısır'da sipahi isyanı**, **dükkân açan yeniçeri**.
+
 ## 0.81.0: Has Oda, İmar Dairesi, yeni saray planı
 - **Has Oda (selamlık):** Enderun avlusunda padişahın kendi odası. Cülus törenindeki taht odası burada yaşar: İznik çinileri, altın kafesli pencereler, baldaken, tahtta yaşı ve sakalıyla bugünkü padişah, iki yanında solaklar. Odadaki her şey bir daireye açılır: taht (padişahın hâli), Divan kapısı, Harem kapısı, arzuhal rahlesi, hazine sandığı, pencere (İmar Dairesi), vakayiname.
 - **İmar Dairesi (şehremaneti):** yalnız kendi devletini gösteren harita (yabancı topraklar soluk, kendi şehirlerinin sınırları kesik çizgiyle). Sürükle, iki parmakla ya da tekerlekle büyüt; bir şehre çift dokun, kasaba açılır.

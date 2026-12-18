@@ -20,7 +20,7 @@ export function canContinue(g) {
 }
 const T = v => clamp(Math.round(v), 5, 95);
 
-export function continueDynasty(g) {
+export function continueDynasty(g, o = {}) {
   const C = g.court, H = C.harem, k = g.c.osm, heir = heirOf(g); if (!heir) return null;
   const now = monthIdx(g), old = k.ruler[0], age = Math.floor((now - heir.born) / 12);
   // hanedan defteri
@@ -41,9 +41,10 @@ export function continueDynasty(g) {
   if (H.haseki && H.haseki.alive) H.valide = { alive: true, nufuz: clamp(H.haseki.nufuz + 15, 0, 100), sev: 80, born: Math.floor(heir.born / 12) - 20, name: H.haseki.name };
   H.haseki = { alive: false, name: "" }; H.hasekiAt = now - 2; H.veliaht = null;
   if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }
-  logEv(g, _t`Cülus: Sultan ${heir.name}`, _t`Sultan ${old} vefat etti. Oğlu ${heir.name} tahta çıktı.`, "saray", ["osm"]);
+  if (o.hal) C.kafes.push(old);
+  logEv(g, _t`Cülus: Sultan ${heir.name}`, o.hal ? _t`Sultan ${old} tahttan indirildi. Oğlu ${heir.name} tahta çıktı.` : _t`Sultan ${old} vefat etti. Oğlu ${heir.name} tahta çıktı.`, "saray", ["osm"]);
   const naib = age < 16;
-  const x = _t`Sultan ${old} toprağa verildi. Topkapı'nın Bâbüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.` + "\n\n" +
+  const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Bâbüssaade önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Bâbüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
     (naib ? _t`Yeni padişah ${heir.name} henüz ${age} yaşında. Valide Sultan perde arkasından devleti yönetecek; divan buna alışık değil.` : _t`Yeni padişah ${heir.name} ${age} yaşında; şehzadeliğinde aldığı terbiye artık devletin kaderi.`) +
     (brothers.length ? "\n\n" + _t`Kardeşleri boğdurulmadı: ${brothers.map(b => b.name).join(", ")} Kafes'e, harem dairesinin içindeki odalara alındı.` : "") +
     "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");
@@ -52,6 +53,28 @@ export function continueDynasty(g) {
     { t: _t("Yarısını ver, gerisini söz ver"), cost: 25, fx: g2 => { fx.unrest(g2, 0.04, 10); g2.court.disiplin = clamp((g2.court.disiplin || 55) - 3, 0, 100); return _t("Ağalar razı oldu, ama ortalarda homurtu var. Söz verilen akçe unutulmayacak."); } },
     { t: _t("Hazine boş, bahşiş yok"), fx: g2 => { fx.unrest(g2, 0.1, 14); fx.mor(g2, -0.15); g2.court.nizam = clamp(g2.court.nizam - 6, 0, 100); return _t("Yeniçeri vezirlerin konaklarını yağmaladı. Yeni saltanat kötü başladı."); } },
   ] };
+}
+// Hal' (0.82, kaos.js): padişah tahttan indirilir. Kafes'te kardeş varsa o çıkar (I. Mustafa usulü), yoksa veliaht.
+// Kafes'te büyüyen şehzade devlet görmemiştir: özellikleri düşük başlar. Eski padişah Kafes'e girer.
+export function depose(g) {
+  const C = g.court, k = g.c.osm; if (!C || g.player !== "osm") return null;
+  if (!(C.kafes && C.kafes.length)) return heirOf(g) ? continueDynasty(g, { hal: 1 }) : null;
+  const now = monthIdx(g), old = k.ruler[0], nm = C.kafes.shift();
+  if (!C.dyn) C.dyn = [];
+  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
+  k.ruler = [nm, (k.ruler[1] || 1560) + 3];
+  C.traits = { zeka: 34, gozlem: 30, sabir: 30, kuvvet: 32, dayaniklilik: 36, binicilik: 24, cesaret: 28, sosyal: 22, ikna: 24, siyasi: 18 };
+  C.tgain = {}; C.culus = now; C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
+  C.plot = clamp((C.plot || 20) * 0.4, 0, 100); C.kafes.push(old);
+  const H = C.harem; if (H) { H.haseki = { alive: false, name: "" }; H.hasekiAt = now - 2; H.veliaht = null; }
+  if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }
+  logEv(g, _t`Cülus: Sultan ${nm}`, _t`Sultan ${old} tahttan indirildi. Kardeşi ${nm} Kafes'ten çıkarılıp tahta oturtuldu.`, "saray", ["osm"]);
+  return { bg: "divan", t: _t`Cülus: Sultan ${nm}`, who: ["yeniceri", "valide"],
+    x: _t`Sultan ${old} tahttan indirildi ve Kafes'e kapatıldı. Yıllardır Kafes'te yaşayan kardeşi ${nm} gün ışığına çıkarıldı; gözleri kamaşıyor, el öpenlerin adlarını bilmiyor.` + "\n\n" + _t("Devlet artık divanın ve Valide'nin elinde. Yeniçeriler cülus bahşişi bekliyor."),
+    ch: [
+      { t: _t("Bahşişi tam ver"), cost: 50, main: true, fx: g2 => { fx.mor(g2, 0.08); g2.court.disiplin = clamp((g2.court.disiplin || 55) + 3, 0, 100); return _t("Keseler dağıtıldı. Ocak yatıştı; ama tahtı bir kez deviren el, yolunu öğrendi."); } },
+      { t: _t("Hazine boş, bahşiş yok"), fx: g2 => { fx.unrest(g2, 0.1, 14); g2.court.nizam = clamp(g2.court.nizam - 8, 0, 100); return _t("Ocak yağmaya döküldü. İstanbul bir hafta sokağa çıkamadı."); } },
+    ] };
 }
 // son sözde hanedanın listesi
 export function dynLine(g) {
