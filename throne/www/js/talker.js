@@ -4,7 +4,7 @@
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
 import { basortuBack, basortuFront } from "./basortu.js";
-import { drawHand } from "./el.js";
+import { drawHand, sleeve } from "./el.js";
 import { eyeColor } from "./face.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
@@ -105,11 +105,9 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   const g = Math.max(talk, o.gesture || 0);
   if (g > 0.01) {
     const a = Math.sin(t * 2.6 + (o.seed || 0)) * 0.5 + 0.5, hx = sh * (0.55 + 0.15 * a), hy2 = -s * (0.1 + 0.16 * g * (0.6 + 0.4 * a));
-    ctx.strokeStyle = dk(L.robe, 0.85); ctx.lineWidth = s * 0.085; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(sh * 0.85, s * 0.05); ctx.lineTo(hx, hy2); ctx.stroke(); ctx.lineCap = "round";
-    ctx.strokeStyle = L.trim; ctx.lineWidth = s * 0.015; ctx.beginPath(); ctx.moveTo(hx - s * 0.035, hy2 + s * 0.035); ctx.lineTo(hx + s * 0.035, hy2 - s * 0.01); ctx.stroke();
-    const ha = Math.atan2(hy2 - s * 0.05, hx - sh * 0.85);   // el yenden, kolun yönünde, açık avuç
-    drawHand(ctx, hx - Math.cos(ha) * s * 0.012, hy2 - Math.sin(ha) * s * 0.012, ha - 0.25 + a * 0.3, s * 0.115, "open", { skin: L.skin, side: -1 });
-    ctx.strokeStyle = dk(L.skin, 0.7); ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(hx - s * 0.01, hy2 - s * 0.035, s * 0.03, s * 0.036, -0.4 + a * 0.5, 0, TAU); ctx.stroke();
+    // kol omuzdan iner, dirsek aşağıda, ön kol göğüs önünde kalkar; tek parça yen, el yenden çıkar
+    const w = sleeve(ctx, [sh * 0.9, top + s * 0.1, sh * 1.0, -s * 0.02, hx, hy2], s * 0.1, s * 0.105, { robe: L.robe, line, trim: L.trim, lw });
+    drawHand(ctx, hx - Math.cos(w.a) * s * 0.014, hy2 - Math.sin(w.a) * s * 0.014, w.a - 0.15 + a * 0.2, s * 0.115, "open", { skin: L.skin, side: -1 });
   }
   ctx.restore();
 }

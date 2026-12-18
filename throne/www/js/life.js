@@ -2,7 +2,7 @@
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
 import { basortuBack, basortuFront } from "./basortu.js";
 import { drawFace } from "./face.js";
-import { drawHand } from "./el.js";
+import { drawHand, sleeve } from "./el.js";
 import { _t } from "./i18n.js";
 import { drawSarik, drawBork } from "./sarik.js";
 
@@ -39,12 +39,12 @@ export function person(ctx, x, y, s, o = {}) {
   const sh = -s * 0.8, hem = -s * 0.1;   // omuz ve etek hizası
   // kol: omuzdan dirseğe, dirsekten ele; geniş yen, el
   const arm = (sx, sy, ex, ey, hx, hy, back, p = "rest") => {
-    const c = back ? shadeHex(robe, 0.82) : robe;
-    for (const [w, col] of [[s * 0.075, line], [s * 0.06, c]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); }
-    const a = Math.atan2(hy - ey, hx - ex), L = s * 0.088;   // el yenden, kolun gittiği yönde çıkar
-    if (!detail) E(ctx, back ? shadeHex(skin, 0.9) : skin, hx, hy, s * 0.026, s * 0.024);
-    else drawHand(ctx, hx - Math.cos(a) * L * 0.12, hy - Math.sin(a) * L * 0.12, a, L, p, { skin: back ? shadeHex(skin, 0.9) : skin, side: back ? -1 : 1 });
+    const c = back ? shadeHex(robe, 0.82) : robe, sk = back ? shadeHex(skin, 0.9) : skin;
+    if (!detail) { for (const [w, col] of [[s * 0.075, line], [s * 0.06, c]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); } E(ctx, sk, hx, hy, s * 0.026, s * 0.024); return; }
+    const w = sleeve(ctx, [sx, sy, ex, ey, hx, hy], s * 0.07, s * 0.078, { robe: c, line, trim: back ? null : (o.trim || null), lw: Math.max(1, s * 0.01) }), L = s * 0.088;
+    drawHand(ctx, hx - Math.cos(w.a) * L * 0.14, hy - Math.sin(w.a) * L * 0.14, w.a, L, p, { skin: sk, side: back ? -1 : 1 });
   };
+
   // arka kol (gövdenin arkasında)
   const swing = moving ? -walk * 0.5 : Math.sin(t * 0.8 + sd) * 0.03;
   arm(-s * 0.12, sh + s * 0.04, -s * 0.15 + swing * s * 0.12, sh + s * 0.2, -s * 0.13 + swing * s * 0.22, sh + s * 0.36, true);
