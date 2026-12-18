@@ -1,5 +1,6 @@
 // Akan hayat: mekânlarda arka planda hep bir şeyler olur. İnsanlar yürür, konuşur, çalışır;
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
+import { basortuBack, basortuFront } from "./basortu.js";
 import { drawFace } from "./face.js";
 import { _t } from "./i18n.js";
 import { drawSarik, drawBork } from "./sarik.js";
@@ -79,10 +80,7 @@ export function person(ctx, x, y, s, o = {}) {
   const hc = -s * 0.905, hr = s * 0.072, fx = s * 0.01;
   ctx.fillStyle = shadeHex(skin, 0.88); ctx.fillRect(-s * 0.025, sh - s * 0.05, s * 0.05, s * 0.05);
   const hat = o.hat || "sarik";
-  if (hat === "yasmak") {   // başörtüsü yüzü çevreler, omuzlara iner
-    ctx.fillStyle = o.veil || "#efe6d6"; ctx.beginPath(); ctx.moveTo(-s * 0.09, hc - s * 0.02); ctx.quadraticCurveTo(-s * 0.1, sh + s * 0.0, -s * 0.13, sh + s * 0.06);
-    ctx.quadraticCurveTo(0, sh + s * 0.1, s * 0.13, sh + s * 0.06); ctx.quadraticCurveTo(s * 0.1, sh + s * 0.0, s * 0.09, hc - s * 0.02); ctx.quadraticCurveTo(0, hc - s * 0.15, -s * 0.09, hc - s * 0.02); ctx.fill();
-  }
+  if (hat === "yasmak") basortuBack(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.15, shY: sh + s * 0.01, drop: s * 0.12, lw: detail ? undefined : 0.6 });   // başörtüsü omuzlara iner
   // baş: konuşan hafifçe sallanır, dinleyen arada bir başını onaylar gibi eğer
   const nod = talking ? Math.sin(t * 2.1 + sd) * 0.035 : listening ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * 0.09 : 0;
   ctx.save(); if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
@@ -94,9 +92,7 @@ export function person(ctx, x, y, s, o = {}) {
   } else if (hat === "bork") {   // yeniçeri börkü: ak keçe, altın alınlık ve kaşıklık, arkaya sarkan yatırma
     drawBork(ctx, fx, hc, hr, { plume: o.plume });
   } else if (hat === "yasmak") {
-    ctx.fillStyle = o.veil || "#efe6d6"; ctx.beginPath(); ctx.moveTo(fx - hr * 1.08, hc + s * 0.01); ctx.quadraticCurveTo(fx - hr * 1.15, hc - s * 0.1, fx, hc - s * 0.105);
-    ctx.quadraticCurveTo(fx + hr * 1.15, hc - s * 0.1, fx + hr * 1.08, hc + s * 0.01); ctx.lineTo(fx + hr * 0.95, hc - s * 0.045); ctx.quadraticCurveTo(fx, hc - s * 0.085, fx - hr * 0.95, hc - s * 0.045); ctx.closePath(); ctx.fill();
-    if (detail && o.hotoz !== false) { ctx.fillStyle = o.hotoz || "#a8452f"; ctx.fillRect(fx - s * 0.045, hc - s * 0.15, s * 0.09, s * 0.05); ctx.fillStyle = "#E8C27A"; ctx.fillRect(fx - s * 0.05, hc - s * 0.105, s * 0.1, s * 0.01); }
+    basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: detail && o.hotoz !== false ? (o.hotoz || "#a8452f") : false, lw: detail ? undefined : 0.6 });
   } else if (hat === "takke") {
     ctx.fillStyle = o.hatColor || "#6a4a2a"; ctx.beginPath(); ctx.ellipse(fx, hc - s * 0.055, hr * 1.02, s * 0.05, 0, Math.PI, TAU); ctx.fill();
   }

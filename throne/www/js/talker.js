@@ -3,6 +3,7 @@
 // Görkemli yağlı boya portreler yalnızca karakterler sayfasında kalır.
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
+import { basortuBack, basortuFront } from "./basortu.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -10,9 +11,9 @@ function poly(ctx, c, pts, line, lw = 2) { ctx.fillStyle = c; ctx.beginPath(); p
 
 // Kişilerin görünüşü: 1566 Kütahya sarayına uygun kıyafet ve başlıklar
 export const LOOKS = {
-  anne:     { woman: true, skin: "#ecc9ad", hair: "#5a2a1a", robe: "#9a2f45", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#7a1f3a", veil: true, pearls: true, age: 41 },
-  ismihan:  { woman: true, skin: "#efcfb4", hair: "#3a1e12", robe: "#5a3a6a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#2a5a5a", veil: true, pearls: true, age: 21 },
-  kethuda:  { woman: true, skin: "#d9ac8a", hair: "#4a3020", robe: "#2c3f6a", trim: "#c9a24a", inner: "#efe4cc", hat: "yasmak", veil: true, age: 50 },
+  anne:     { woman: true, skin: "#ecc9ad", robe: "#9a2f45", trim: "#f0d79a", inner: "#f4e6cc", hat: "yasmak", cap: "#7a1f3a", jewel: true, scarf: "#f7f0e2", pearls: true, age: 41 },
+  ismihan:  { woman: true, skin: "#efcfb4", robe: "#5a3a6a", trim: "#f0d79a", inner: "#f4e6cc", hat: "yasmak", cap: "#2a5a5a", jewel: true, scarf: "#eef2ee", pearls: true, age: 21 },
+  kethuda:  { woman: true, skin: "#d9ac8a", robe: "#2c3f6a", trim: "#c9a24a", inner: "#efe4cc", hat: "yasmak", age: 50 },
   baba:     { skin: "#e6b896", robe: "#7a1f2b", trim: "#e3c06a", inner: "#f0e0c0", hat: "kavuk", top: "#8a1f2a", beard: "#a0522d", beardLen: 0.7, fur: "#6a4a2e", age: 42 },
   murad:    { skin: "#ebc2a0", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#7a1f2b", plume: true, beard: "#8a4a22", beardLen: 0.35, fur: "#5a3a22", age: 20 },
   sokollu:  { skin: "#e0b08e", robe: "#3d5a44", trim: "#e3c06a", inner: "#efe4cc", hat: "kallavi", beard: "#e8e4dc", beardLen: 1.25, fur: "#7a5a3a", age: 61 },
@@ -48,6 +49,8 @@ export const MOOD_EXPR = { neseli: "mutlu", memnun: "gururlu", endiseli: "endise
 // o: { t, talk (0–1 konuşma), expr, dir (1 sağa bakar), look (renk değişikliği), gesture }
 export function drawTalker(ctx, x, y, s, id, o = {}) {
   const L = { ...(LOOKS[id] || LOOKS.sen), ...(o.look && o.look.robe ? { robe: o.look.robe, trim: o.look.trim || (LOOKS[id] || {}).trim } : {}), ...(o.look && o.look.full ? o.look : {}) };
+  // Osmanlı hanımları: saç ve kulak görünmez; hepsi başörtülü, hotozlular mücevherli hotozla
+  if (L.woman && L.hat !== "yasmak") { if (L.hat === "hotoz") { L.jewel = true; L.scarf = L.scarf || "#f6efe2"; } else L.cap = false; L.hat = "yasmak"; }
   const line = dk(L.robe, 0.5), lw = Math.max(1.2, s * 0.005);
   const t = o.t || 0, talk = o.talk || 0, expr = o.expr || "dusunceli", dir = o.dir || 1;
   const breathe = Math.sin(t * 1.7) * s * 0.004;
@@ -55,7 +58,9 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
     // gövde: geniş omuzlar, kaftan, önü açık yaka
   const sh = s * (L.woman ? 0.19 : 0.22), top = -s * 0.46 + breathe, HR = s * (L.age < 16 ? 0.118 : 0.125);
   // duvak gövdenin arkasında omuzlara iner
-  if (L.veil && L.hat !== "yasmak") { ctx.fillStyle = "rgba(250,246,236,.8)"; ctx.beginPath(); ctx.moveTo(-HR * 1.1, top - s * 0.32); ctx.quadraticCurveTo(-HR * 2.3, top - s * 0.05, -sh * 1.35, 0); ctx.lineTo(sh * 1.35, 0); ctx.quadraticCurveTo(HR * 2.3, top - s * 0.05, HR * 1.1, top - s * 0.32); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(180,165,140,.6)"; ctx.lineWidth = lw; ctx.stroke(); }
+  // tül duvak: hotozdan başın arkasına, oradan omuzların arkasına dökülür (gövdenin arkasında kalır)
+  if (L.veil && L.hat !== "yasmak") { const hr0 = HR, hy0 = top + s * 0.02 - s * 0.165;
+    basortuBack(ctx, 0, hy0 - hr0 * 0.15, hr0 * 1.05, hr0 * 1.2, { color: "#faf6ec", sh: sh * 1.4, shY: top + s * 0.02, drop: s * 0.3, sheer: true, lw }); }
   if (!L.woman && !L.mail) manBody(ctx, s, sh, top, L, line, lw);
   else {
   ctx.fillStyle = L.robe; ctx.beginPath();
@@ -82,14 +87,16 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   ctx.save(); ctx.translate(0, top + s * 0.02 + nk * s * 0.028); ctx.rotate(nod); if (nk) ctx.scale(1, 1 - nk * 0.06);
   ctx.fillStyle = dk(L.skin, 0.92); ctx.fillRect(-s * 0.04, -s * 0.07, s * 0.08, s * 0.08);
   const hy = -s * 0.165, hr = HR;
+  // başörtüsü: başın arkasından omuzlara dökülür; hotozlu hanımlarda saçın arkasında ince tül duvak
+  if (L.hat === "yasmak") basortuBack(ctx, 0, hy, hr, hr * 1.14, { color: L.scarf || "#efe4cc", sh: sh * 1.0, shY: -s * 0.02, drop: s * 0.13, lw });
   if (L.woman && L.hat !== "yasmak") { E(ctx, L.hair, 0, hy - hr * 0.1, hr * 1.18, hr * 1.22); ctx.fillStyle = L.hair; ctx.fillRect(-hr * 1.15, hy, hr * 0.5, hr * 2.2); ctx.fillRect(hr * 0.65, hy, hr * 0.5, hr * 2.2); }
-  if (L.hat === "yasmak") { ctx.fillStyle = "#efe4cc"; ctx.beginPath(); ctx.ellipse(0, hy - hr * 0.1, hr * 1.35, hr * 1.45, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-hr * 1.3, hy); ctx.lineTo(-sh * 0.7, s * 0.06); ctx.lineTo(sh * 0.7, s * 0.06); ctx.lineTo(hr * 1.3, hy); ctx.fill(); ctx.strokeStyle = "#c8b898"; ctx.lineWidth = lw; ctx.stroke(); }
   // kulak ve yüz
-  E(ctx, dk(L.skin, 0.9), -hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26); E(ctx, dk(L.skin, 0.9), hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26);
+  if (L.hat !== "yasmak") { E(ctx, dk(L.skin, 0.9), -hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26); E(ctx, dk(L.skin, 0.9), hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26); }   // örtülü hanımlarda kulak görünmez
   E(ctx, L.skin, 0, hy, hr, hr * 1.14);
   ctx.strokeStyle = dk(L.skin, 0.7); ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(0, hy, hr, hr * 1.14, 0, 0, TAU); ctx.stroke();
   face(ctx, 0, hy, hr, L, expr, t, talk, o.seed || 0);
-  hat(ctx, 0, hy, hr, L, t);
+  if (L.hat === "yasmak") basortuFront(ctx, 0, hy, hr, hr * 1.14, { color: L.scarf || "#efe4cc", cap: L.cap || false, jewel: L.jewel, lw });
+  else hat(ctx, 0, hy, hr, L, t);
   ctx.restore();
   // konuşurken el hareketi: yen ve el aşağıdan kalkar
   const g = Math.max(talk, o.gesture || 0);
@@ -261,9 +268,6 @@ function hat(ctx, x, y, r, L, t) {
     for (let i = 0; i < 5; i++) E(ctx, i % 2 ? "#f6efe2" : "#b0222e", x - r * 0.6 + i * r * 0.3, y - r * 0.86, r * 0.06, r * 0.06);
     E(ctx, "#2a8f9a", x, y - r * 1.4, r * 0.14, r * 0.17); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y - r * 1.4, r * 0.18, r * 0.21, 0, 0, TAU); ctx.stroke();
     E(ctx, "#f4efe4", x + r * 0.62, y - r * 0.5, r * 0.05, r * 0.05); E(ctx, "#f4efe4", x - r * 0.62, y - r * 0.5, r * 0.05, r * 0.05);
-  } else if (L.hat === "yasmak") {
-    ctx.fillStyle = "#efe4cc"; ctx.beginPath(); ctx.ellipse(x, y - r * 0.55, r * 1.2, r * 0.75, 0, Math.PI, TAU); ctx.fill();
-    ctx.strokeStyle = "#c8b898"; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y - r * 0.3, r * 1.08, r * 0.95, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
   } else if (L.hat === "kizilbork") { // kırmızı keçe börk üstüne sarık (talim ağası)
     poly(ctx, "#9a2424", [[x - r * 0.7, y - r * 0.9], [x + r * 0.7, y - r * 0.9], [x + r * 0.35, y - r * 2.0], [x - r * 0.45, y - r * 1.95]], line, lw);
     ctx.fillStyle = "#e9dfca"; ctx.beginPath(); ctx.ellipse(x, y - r * 0.95, r * 1.05, r * 0.38, 0, 0, TAU); ctx.fill(); stroke();

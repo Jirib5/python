@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.61.0 güncellemesi: başörtüleri
+- Kadınların başörtüsü yeniden çizildi: yüzü yumuşak bir ovalle sarar, çenenin altından dolanır, başın arkasından omuzlara dökülür. Tek bir ortak çizimle her yerde aynı (konuşma ekranı, minderde oturanlar, ayakta yürüyenler).
+- Osmanlı hanımlarında saç ve kulak artık görünmüyor. Valide, anne, İsmihan ve haseki gibi saray hanımları başörtüsünün üstüne mücevherli hotoz takıyor.
+
 ## 0.60.0 güncellemesi: sakal, bıyık ve oturuş
 - Sakallar artık yüzün kendi kenarından çıkıyor: dış kenar yüzü izliyor, yanakta tene yumuşak geçiyor, çenenin altında boyna gölge düşüyor. Sonradan takılmış gibi durmuyor.
 - Bıyık üst dudağı tamamen örtüyor; bıyıklı yüzlerde ağız dar ve bıyığın altında kalıyor, dudak bıyıktan taşmıyor.
