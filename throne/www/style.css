@@ -1941,3 +1941,19 @@ body.mg-on #toasts { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 520px) {
   body.mg-on #scene:not(.hunting) { grid-template-columns: minmax(0, 70%) minmax(0, 1fr); }
 }
+
+/* Padişahlık: harita yerine saray */
+#realm.rw-palace { background: #6f8796; }
+#realm.rw-palace #rw-map { cursor: default; }
+#realm.rw-palace #rw-zoom, #realm.rw-palace #rw-hint { display: none !important; }
+#realm.rw-palace #rw-side:not(.open) { display: none; }
+#realm:not(.rw-palace) #rw-state { display: none; }
+#rw-side .rw-x { position: sticky; top: -6px; float: right; margin: -6px -8px 0 6px; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--gold-hi); font-size: 20px; line-height: 1; cursor: pointer; z-index: 1; }
+#realm.rw-palace #rw-news { pointer-events: none; }
+@media (max-height: 500px) and (min-width: 600px) {
+  #realm.rw-palace #rw-top { flex-wrap: nowrap; gap: 4px 10px; padding: 4px 8px; }
+  #realm.rw-palace .rw-me small, #realm.rw-palace .rw-stat em, #realm.rw-palace .rw-stat small { display: none; }
+  #realm.rw-palace .rw-date { font-size: 15px; white-space: nowrap; }
+  #realm.rw-palace #rw-next { min-height: 36px; padding: 4px 12px; }
+  #realm.rw-palace .rw-go .b.s { min-height: 36px; padding: 4px 10px; }
+}
