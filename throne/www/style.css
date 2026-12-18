@@ -1864,3 +1864,11 @@ body:has(#scene.hunting) #toasts { display: none; }
 .hk-log span { color: var(--muted); margin-right: 4px; }
 .hk-log i { font-style: normal; color: var(--muted); }
 .hk-log i.ok { color: #9db37a; } .hk-log i.bad { color: #e07a6a; }
+/* Harem ve hanedan (0.39) */
+.hm-mas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hm-mas small { opacity: .75; margin-left: 4px; }
+.hk-k > button { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+.hk-k > span .rw-bar { width: 90px; }
+.hk-k.dead { opacity: .6; }
+.hk-k.heir { box-shadow: inset 0 0 0 1px rgba(232,194,122,.75); background: linear-gradient(160deg, rgba(122,31,43,.35), rgba(0,0,0,.25)); }
+.hk-k { align-content: start; }
