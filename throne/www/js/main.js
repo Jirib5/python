@@ -31,6 +31,7 @@ import { showPreview } from "./onizleme.js";
 import "./boards.js";
 import "./gece.js";
 import "./sehir.js";
+import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
