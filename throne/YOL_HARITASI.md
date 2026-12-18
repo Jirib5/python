@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.80.0: hanedanla devam: padişah 1622'den önce ölürse veliahtla sürer (cülus, bahşiş, Kafes)
 - 0.79.0: iki dal yeniden birleşti (Kerem'in 0.75–0.78'i ve ordu savunması)
 - 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
 - 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
