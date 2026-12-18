@@ -4,7 +4,7 @@ import { _t } from "./i18n.js";
 import { PROV, MONTHS_TR } from "./world.js";
 import { COUNTRIES } from "./world.js";
 import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx, orderMove, atWar, pasha, landPath } from "./realm.js";
-import { scaledCost, assignGen, PASHAS, grow } from "./court.js";
+import { scaledCost, assignGen, PASHAS, grow, alivePashas, courtFx } from "./court.js";
 import { clamp } from "./util.js";
 
 // ------------------------------------------------------------ birlikler
@@ -245,12 +245,47 @@ function seferMonth(g, R) {
   const P = g.court.pad, S = P.sefer; if (!S) return;
   const pl = g.player, k = g.c[pl], C = g.court;
   const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
-  const end = (t, x, good, lost) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; if (good) P.seferW = (P.seferW || 0) + 1; else if (lost) P.seferL = (P.seferL || 0) + 1; if (good) P.seferP = (P.seferP || []).concat(S.p).slice(-6); logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
+  const end = (t, x, good, lost) => { if (S.sultan && S.kay && S.kay !== "valide" && C.p[S.kay] && C.p[S.kay].alive) { const K = C.p[S.kay]; if (K.sad >= 45) { courtFx.sad(g, S.kay, 5); x += _t`\n\nKaymakam ${PASHAS[S.kay].short} İstanbul'u iyi korudu.`; } } P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; if (good) P.seferW = (P.seferW || 0) + 1; else if (lost) P.seferL = (P.seferL || 0) + 1; if (good) P.seferP = (P.seferP || []).concat(S.p).slice(-6); logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
   if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); if (S.sultan) { grow(g, "cesaret", 1.5); grow(g, "kuvvet", 0.5); } return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
   if (!atWar(g, pl, S.foe) && g.owner[S.p] !== pl) { for (const a of alive) a.path = []; return end(_t("Sefer barışla bitti"), _t("Barış yapıldı; tuğlar indirildi. Ordular bulundukları yerde konakladı, kimse gazi olmadan döndü."), false); }
   if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false, true); }
   if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }
-  if (S.sultan && g.armies.some(a => a.o === pl && a.gen === "sultan")) C.nizam = clamp(C.nizam - 0.4, 0, 100);   // padişah başkentte değil
+  if (S.sultan && g.armies.some(a => a.o === pl && a.gen === "sultan")) {   // padişah başkentte değil: İstanbul kaymakama emanet
+    if (S.kay === undefined) { S.kay = null; if (R && R.events) R.events.push({ court: kaymakamScene(g, S) }); C.nizam = clamp(C.nizam - 0.4, 0, 100); return; }
+    const K = S.kay && S.kay !== "valide" ? C.p[S.kay] : null;
+    const kaySiy = S.kay === "valide" ? 6 : K && K.alive ? K.siyaset : 3;
+    C.nizam = clamp(C.nizam - 0.4 + (kaySiy - 5) * 0.06, 0, 100);
+    if (S.kay === "valide" && C.harem && C.harem.valide) C.harem.valide.nufuz = clamp(C.harem.valide.nufuz + 0.6, 0, 100);
+    if (K && K.alive && K.sad < 45 && !S.fesat && Math.random() < 0.05 && R && R.events) { S.fesat = 1; R.events.push({ court: fesatScene(g, S) }); }
+  }
+}
+// ------------------------------------------------------------ sefer ve kaymakam (0.66.0)
+// Padişah bizzat sefere çıkınca İstanbul'u bir kaymakam paşaya (ya da Valide Sultan'a) bırakır.
+// Kaymakamın siyaset becerisi nizamın aşınmasını azaltır; sadakatsiz kaymakam padişahın yokluğunda fesat çevirebilir.
+function kaymakamScene(g, S) {
+  const C = g.court, onCamp = new Set(g.armies.filter(a => a.o === g.player && a.gen).map(a => a.gen));
+  const list = alivePashas(g).filter(id => !onCamp.has(id) && C.p[id].up !== false && !(S.fired || []).includes(id)).sort((a, b) => C.p[b].siyaset + C.p[b].sad / 20 - C.p[a].siyaset - C.p[a].sad / 20).slice(0, 3);
+  const H = C.harem, val = H && H.valide && H.valide.alive;
+  return {
+    bg: "sefer", t: _t("İstanbul kime emanet?"), who: list.slice(0, 2),
+    x: _t("Tuğlar Üsküdar'a dikildi; Ordu-yı Hümâyun yola çıkmak üzere. Padişah sefere çıkarken payitahtı bir kaymakama bırakır: mührün gölgesi onda olur, divanı o toplar. Kaymakamın becerisi İstanbul'un düzenini korur; ama sadakatsiz bir kaymakam, padişahın yokluğunda kendi işini görebilir."),
+    ch: [
+      ...list.map((id, i) => ({ t: _t`${PASHAS[id].short} (siyaset ${C.p[id].siyaset}, sadakat ${Math.round(C.p[id].sad)})`, main: i === 0, fx: g => { S.kay = id; courtFx.sad(g, id, 4); logEv(g, _t("Kaymakam paşa"), _t`${PASHAS[id].name} padişah seferdeyken İstanbul'a kaymakam bırakıldı.`, "hukumdar", [g.player]); return _t`${PASHAS[id].name} kaymakamlık mührünü aldı. "Payitaht emin ellerde, padişahım; siz zaferle dönün."`; } })),
+      ...(val ? [{ t: _t("Valide Sultan'a emanet et"), fx: g => { S.kay = "valide"; logEv(g, _t("Valide Sultan İstanbul'da"), _t("Padişah seferdeyken payitahtın işleri Valide Sultan'a emanet edildi."), "hukumdar", [g.player]); return _t("Valide Sultan perde arkasından divanı yönetecek. Paşalar bundan hoşlanmadı; ama kimse annesinin sözünden çıkmaya cesaret edemez."); } }] : []),
+    ],
+  };
+}
+function fesatScene(g, S) {
+  const C = g.court, id = S.kay, nm = PASHAS[id].short;
+  return {
+    bg: "gece", t: _t("Kaymakamın fesadı"), who: [id],
+    x: _t`Ordugâha İstanbul'dan gizli bir ulak geldi. Kaymakam ${nm} yeniçeri ağalarına bahşiş dağıtıyor, şehzadelerin hocalarıyla görüşüyormuş. "Padişah seferden dönmezse..." diye konuşulduğunu duyan olmuş.`,
+    ch: [
+      { t: _t("Azlet; yerine sadık bir paşa gönder"), main: true, fx: g => { courtFx.sad(g, id, -15); delete S.kay; S.fesat = 0; S.fired = (S.fired || []).concat(id); C.nizam = clamp(C.nizam - 1, 0, 100); return _t`Ulak hatt-ı hümayunla geri döndü: ${nm} azledildi. Kaymakamlık için yeni bir paşa seçeceksin.`; } },
+      { t: _t("Muhafızları artır, onu gözlet"), cost: 8, fx: g => { C.plot = clamp((C.plot || 0) - 6, 0, 100); return _t("Bostancıbaşı kaymakamın konağını gece gündüz gözlüyor. Fısıltılar kesildi; ama güven de kalmadı."); } },
+      { t: _t("Ulağa inanma"), fx: g => { C.plot = clamp((C.plot || 0) + 12, 0, 100); return _t("Ulak zindana atıldı. Kaymakam İstanbul'da rahat; sarayda kimin kime ne söylediğini artık bilmiyorsun."); } },
+    ],
+  };
 }
 
 // ------------------------------------------------------------ Donanma-yı Hümâyun'un yaz seferi
