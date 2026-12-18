@@ -128,14 +128,14 @@ export function mevsimMonth(g, R) {
     for (let i = 0; i < 5; i++) { r -= w[i]; if (r <= 0) { key = HKEYS[i]; break; } }
     M.hasat = key; M.kot = 0; const gain = HASAT[key].v * (1 + M.lvl * 0.05);
     logEv(g, _t`Hasat: ${HASAT[key].t}`, _t`Bu yılın harmanı ${HASAT[key].t} geçti.`, "olay", ["osm"]); note(g, _t`Hasat ${HASAT[key].t}`);
-    if (key === "kitlik") mod(g, "reaya", -4);
+    if (key === "kitlik") { mod(g, "reaya", -4); M.kitN = (M.kitN || 0) + 1; }
     if (busy() < 3) R.events.push({ court: harvestScene(g, key, gain) }); else M.ambar = Math.min(ambarCap(M), M.ambar + gain);
     return;
   }
   // iklim olayları
   if (now >= M.nextIk && busy() < 2 && roll(0.08)) {
     const ids = Object.keys(IKLIM).filter(id => IKLIM[id].mo.includes(g.m));
-    if (ids.length) { const id = pick(ids), E = IKLIM[id]; E.fx(M, g); M.iklim = { id, at: now }; M.nextIk = now + 7 + Math.floor(Math.random() * 6); const sc = E.scene(g); note(g, sc.t); R.events.push({ court: sc }); }
+    if (ids.length) { const id = pick(ids), E = IKLIM[id]; E.fx(M, g); M.iklim = { id, at: now }; if (id === "veba") M.vebaN = (M.vebaN || 0) + 1; M.nextIk = now + 7 + Math.floor(Math.random() * 6); const sc = E.scene(g); note(g, sc.t); R.events.push({ court: sc }); }
   }
 }
 

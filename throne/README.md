@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.61.0 güncellemesi: vasiyet ve son söz
+- Padişah hastalıkla ölürken artık son bir söz söyler: veliahta öğüt mektubu yazdırır, veliaht seçmemişse en büyük oğlunu veliaht ilan eder, "kardeş kanı dökülmesin" der, hazinenin dörtte birini sadaka olarak dağıtır ya da sessizce gözlerini kapar. Zehirle gelen ölümde vasiyete vakit yoktur.
+- Saltanatın son sözü padişahlık yıllarını da anar: Selimiye ve Hassa Mimarları'nın yapıları, kazanılan ve kaybedilen seferler (alınan şehirlerle), deniz zaferleri, kıtlık yılları ve ambar, veba ve Darüşşifa, ardında kalan şehzade ve sultanlar, seçilen vasiyet.
+- Yapılar, seferler ve deniz zaferleri saltanatın iyi ya da kötü anılmasına katkı yapar.
+- Veliaht seçmeden ölen padişahın oğulları varken son söz yanlışlıkla "oğul bırakmadın" diyordu; artık en büyük oğul tahta çıkar ve kardeşler arasındaki kavga anılır.
+
 ## 0.60.0 güncellemesi: ordu, inşaat, donanma, sefer
 - Ordu sınıfları: yeniçeri, tımarlı sipahi, topçu ve cebeci, azap. Her birinin gücü, bedeli ve şartı ayrı; ordunun terkibi savaş gücünü belirler. Kışın sipahi tımarına döner; çok yeniçeri yazmak ocağın disiplinini bozar; topçu kuşatmayı hızlandırır.
 - Hassa Mimarları: Selimiye, Kırkçeşme su yolları, Darüşşifa, Tophane, Kasımpaşa tersane gözleri, Yeni Odalar, Harem genişletmesi, Rasathane. Aylarca süren, taksitle ödenen yapılar; para biterse iş durur. Mimar Sinan 1588'de ölür.

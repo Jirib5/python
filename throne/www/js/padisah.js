@@ -114,6 +114,23 @@ export const PROJ = [
   { id: "rasathane", n: () => _t("İstanbul Rasathanesi"), cost: 24, mo: 6, from: 1575, info: () => _t("Takiyüddin Efendi'nin gözlemevi, Tophane sırtlarında. Âlimlerin dünyada şanı yükselir; ama bazı ulema bunu uğursuz sayar."), done: () => _t("Rasathane tamam. Takiyüddin Efendi ilk gece kuyruklu yıldızı izledi.") },
 ];
 export const PROJ_BY = Object.fromEntries(PROJ.map(x => [x.id, x]));
+// Son söz için padişahlık yılları: eserler, seferler, deniz, ambar ve hanedan
+export function padEpilogue(g) {
+  const C = g.court, P = C && C.pad, out = []; if (!P) return out;
+  const done = Object.keys(P.done || {}).filter(id => PROJ_BY[id]);
+  if (done.includes("selimiye")) out.push(_t("Edirne'de Selimiye'nin kubbesi gökyüzüne açıldı. Sinan ona \"ustalık eserim\" dedi; yüzyıllar sonra da yolcular Edirne'ye varmadan minarelerini görecek."));
+  const rest = done.filter(id => id !== "selimiye");
+  if (rest.length) out.push(_t("Hassa Mimarları senin fermanınla şunları yaptı: ") + rest.map(id => PROJ_BY[id].n()).join(", ") + ".");
+  const w = P.seferW || 0, l = P.seferL || 0;
+  if (w || l) out.push(w > l ? _t`Ordu-yı Hümâyun ${w} seferden zaferle döndü` + (P.seferP && P.seferP.length ? _t(": ") + P.seferP.map(p => PROV[p] ? PROV[p].name : p).join(", ") : "") + (l ? _t`; ${l} sefer bozgunla bitti.` : ".")
+    : _t`Seferlerin talihsizdi: ${l} bozgun, ${w} zafer. Tuğların dönüşünde davul çalınmadı.`);
+  if ((P.navWins || 0) >= 3) out.push(_t`Donanma-yı Hümâyun ${P.navWins} deniz savaşı kazandı; Akdeniz yine "Türk gölü" diye anıldı.`);
+  const M = C.mev; if (M && (M.kitN || 0) >= 2) out.push(_t`${M.kitN} yıl kıtlık yaşandı; ` + ((M.ambar || 0) > 20 ? _t("ama ambarlar hiç boşalmadı, açlıktan ölen olmadı.") : _t("köylerde açlık uzun yıllar unutulmadı.")));
+  if (M && M.vebaN) out.push(P.done.darussifa != null ? _t("Veba geldiğinde Darüşşifa'nın kapıları açıktı; salgın şehri yıkmadan geçti.") : _t("Veba yıllarında İstanbul'un mezarlıkları genişledi."));
+  const H = C.harem; if (H && H.kids) { const s = H.kids.filter(k => k.alive && k.g === "e").length, d = H.kids.filter(k => k.alive && k.g !== "e").length;
+    if (s + d) out.push(_t`Ardında kalan hanedan: ${s} şehzade, ${d} sultan.`); }
+  return out;
+}
 export const pDone = (g, id) => !!(g.court && g.court.pad && g.court.pad.done[id]);
 const SINAN_DIES = 1588 * 12 + 3;   // Nisan 1588
 export const sinanAlive = g => monthIdx(g) < SINAN_DIES;
@@ -228,10 +245,10 @@ function seferMonth(g, R) {
   const P = g.court.pad, S = P.sefer; if (!S) return;
   const pl = g.player, k = g.c[pl], C = g.court;
   const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
-  const end = (t, x, good) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
+  const end = (t, x, good, lost) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; if (good) P.seferW = (P.seferW || 0) + 1; else if (lost) P.seferL = (P.seferL || 0) + 1; if (good) P.seferP = (P.seferP || []).concat(S.p).slice(-6); logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
   if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
   if (!atWar(g, pl, S.foe) && g.owner[S.p] !== pl) { for (const a of alive) a.path = []; return end(_t("Sefer barışla bitti"), _t("Barış yapıldı; tuğlar indirildi. Ordular bulundukları yerde konakladı, kimse gazi olmadan döndü."), false); }
-  if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false); }
+  if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false, true); }
   if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }
   if (S.sultan && g.armies.some(a => a.o === pl && a.gen === "sultan")) C.nizam = clamp(C.nizam - 0.4, 0, 100);   // padişah başkentte değil
 }
