@@ -21,6 +21,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.39.0 güncellemesi: harem ve hanedan (padişahlık, 2. parti)
+- **Valide ve Haseki:** annen Nurbanu Valide Sultan olur; evlendiğin kadın Haseki. İkisinin de nüfuzu ve sana gönlü var; ayda bir ziyaret edebilirsin. Valide yaşlanır; vefat edince haremin dizginleri el değiştirir.
+- **Haremin huzuru ve masrafı:** Tutumlu, Olağan, Bol ve şatafatlı. Masraf hazineden aylık düşer; huzur saray çevresinin gönlüne yansır. Huzursuz harem entrika doğurur.
+- **Entrikalar:** Valide ile Haseki'nin çekişmesi, şehzadenin tasında zehir, Darüssaade ağasının kesesi, Haseki'nin ricası (Safiye ise Venedik), Valide'nin Üsküdar vakfı, sancaktaki iki şehzade arasında fısıltı.
+- **Şehzadeler ve sultanlar:** çocuklar doğar, büyür. Yedi yaşında şehzadenin hocasını seçersin (ilim, siyaset ya da kılıç). On beşinde sancağa çıkar: Manisa veliaht demektir (dolu ise Kütahya), Amasya güvenli, Konya zor ama öğretici, ya da sarayda kalır. Sultanlar on dördünde bir paşaya (damat sadık olur, ötekiler kıskanır) ya da Kırım hanının oğluna verilir.
+- **Veliaht:** Harem penceresinden veliaht ilan edebilirsin. Veliaht olmayan ve kırgın bir şehzade sancağında ayaklanabilir.
+- Saltanatın sonundaki değerlendirme artık adalet lakabını ve senin seçtiğin veliahtı anar.
+- Yeni kod ayrı dosyada: `www/js/harem.js`.
+
 ## 0.38.0 güncellemesi: Divân-ı Mezâlim ve halkın gönlü (padişahlık, 1. parti)
 - **Divân-ı Mezâlim:** padişah olunca iki üç ayda bir halkın şikâyetini bizzat dinlersin. On iki dava türü var: tarla, esnaf vergisi, kan davası, bedesten hırsızlığı, vakıf geliri, sancakbeyi ihbarı, dul kadının mirası, kilise onarımı, eksik ekmek (narh), çarşıda yeniçeri, faiz borcu, kadı şikâyeti. Davacı ve davalının adı, yüzü ve kıyafeti her seferinde değişir.
 - **Gizli doğru:** her davada bir taraf haklıdır. "Şahitleri dinle / defteri getirt" seçeneği Gözlem ve Zekâ'na göre gerçeği ortaya çıkarır; başaramazsa gerçek bulanık kalır. Bilerek doğru hüküm adaleti en çok yükseltir, bilerek haksızlık en çok düşürür. Bazı orta yollar Zekâ, Siyaset, Sosyal, Sabır ya da Gözlem ister. Davayı kadıya havale etmek de mümkün (rüşvet artar).
