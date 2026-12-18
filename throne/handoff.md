@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.70.0 (lucid-dirac dalı; çizim dalı 0.63 birleşti).
+Son güncelleme: 2026-12-18, sürüm 0.71.0 (lucid-dirac dalı; çizim dalı 0.63 birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.71.0 (lucid-dirac): seyir.js (C.sy: 3 ayda bir {i,y,m,gold,niz,adl,unr}, en çok 140); seyirHtml SVG grafikleri, gunHtml'den sonra.
 - 0.70.0 (lucid-dirac): realm.js kayıt yuvaları (throne_realm_slot_1..3; realmSlotInfo, saveRealmSlot, realmSlotRaw, putRealmRaw); realmui menu → slotMenu/loadSlot (closeRealm, REALM_KEY'e yaz, openRealm continue).
 - 0.69.0 (lucid-dirac): tabi.js (C.tb={v:{eflak,bogdan,erdel:{nm,sad,since,hil,paid,noHar}},hanSad,akin,hed,mihai}); tabiMonth döngüde gunMonth'tan sonra; courtAct thil/tazl/hhed/akin; world.js SUCCESSION'a Kırım hanları.
 - 0.68.0 (lucid-dirac): gun.js (C.gun={m,n,next,seen}); gunMonth realmui döngüsünün sonunda; gunHtml palaceCards'ın başında; courtAct "gun".

@@ -14,6 +14,7 @@ import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
+import { seyirMonth, seyirHtml } from "./seyir.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
@@ -405,7 +406,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -755,7 +756,7 @@ function palaceCards() {
     const rows = keys.map(k => { const v = Math.round(C.traits[k]), d = Math.round((C.tgain || {})[k] || 0); return `<span class="rw-tr">${esc(TRAIT_TR[k] || k)} <b>${v}</b>${d ? `<em class="${d > 0 ? "ok" : "bad"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</span>`; }).join("");
     h += `<div class="rw-pal"><b>${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small><div class="rw-trs">${rows}</div><p>${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
   }
-  h += gunHtml(G) + vazifeHtml(G) + makamHtml(G) + tabiHtml(G) + ahvalHtml(G);
+  h += gunHtml(G) + seyirHtml(G) + vazifeHtml(G) + makamHtml(G) + tabiHtml(G) + ahvalHtml(G);
   if (H && H.alive) {
     const w = H.sad >= 70 ? _t("canını verir") : H.sad >= 45 ? _t("sadık") : _t("gönülsüz");
     const plot = H.sad >= 50 ? (C.plot >= 45 ? _t("Sarayda tehlikeli fısıltılar var.") : C.plot >= 25 ? _t("Bazı paşalar gizli gizli görüşüyor.") : _t("Saray sakin.")) : _t("Has odabaşı sana pek bir şey anlatmıyor.");
