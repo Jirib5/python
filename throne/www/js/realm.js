@@ -207,7 +207,7 @@ export function finance(g) {
   const pol = C.pol || {};
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
   // fiyat devrimi: Amerika gümüşü akçenin değerini eritir; maaşlar her yıl biraz daha pahalı
-  const enf = 1 + Math.max(0, g.y - 1566) * 0.022;
+  const enf = C.mev ? C.mev.fiyat : 1 + Math.max(0, g.y - 1566) * 0.022;
   const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1);
   const faiz = (C.debt || 0) * 0.015;
   const trade = tradeIncome(g, g.player);
