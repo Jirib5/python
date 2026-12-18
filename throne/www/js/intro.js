@@ -50,6 +50,7 @@ function langStep(next, back) {
       `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" || c === "en" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`).join("")
       : _t`<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
   };
+  ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
   ov.innerHTML = _t`<div class="ng-box"><p class="ng-kick">Yeni oyun · 1 / 4</p><h1>Dilini seç</h1>
     <p class="ng-sub">Oyun Türkçe ve İngilizce oynanır. Öteki dillerde anlatım Türkçe kalır; seçtiğin dil ve alfabe, kalemin kâğıda yazdığı mektuplarda kullanılır.</p>
     <label class="ng-search"><span aria-hidden="true">⌕</span><input id="ng-q" type="search" placeholder="Dil ara… (ör. English, Deutsch, العربية)" autocomplete="off" aria-label="Dil ara"></label>
@@ -67,6 +68,7 @@ function langStep(next, back) {
 
 function eraStep(next, back) {
   const ov = overlay(); ov.className = "ng-era";
+  ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
   ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 4</p><h1>Hangi devleti kurtaracaksın?</h1>
     <p class="ng-sub">Her devlet, kendi çöküş döneminde başlar. Tarih bildiğin gibi akar; ta ki senin kararların onu değiştirene dek.</p>
     <div class="ng-eras">${ERAS.map(e => `<button type="button" class="ng-era-c${e.open ? "" : " lock"}" data-era="${e.id}" ${e.open ? "" : 'aria-disabled="true"'} style="--ec:${e.col}">
@@ -90,6 +92,7 @@ function nameStep(next, back) {
       <span class="ng-flag" aria-hidden="true"></span><b>${esc(_t("Şehzade"))} ${esc(n.id)}</b><span class="ng-pitch">${esc(n.note)}</span>
       <em>${n.id === sel ? _t("✓ Seçildi") : _t("Seç")}</em></button>`).join("");
   };
+  ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
   ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 3 / 4</p><h1>Adın ne olsun?</h1>
     <p class="ng-sub">Sen, Şehzade Selim'in küçük oğlusun. Doğduğunda kulağına bu adlardan biri okundu. Hangisi?</p>
     <div class="ng-eras"></div>
@@ -141,5 +144,5 @@ export function darkAnnounce({ kicker, title, lines, button }, done) {
   sound("toll");
   const go = ov.querySelector(".ng-dgo");
   go.addEventListener("click", () => { sound("click"); ov.classList.add("out"); setTimeout(() => { close(); done && done(); }, 600); });
-  setTimeout(() => go.focus && go.focus(), 300);
+  setTimeout(() => go.focus && go.focus({ preventScroll: true }), 300);
 }

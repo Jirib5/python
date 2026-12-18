@@ -42,11 +42,15 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("modal").classList.toggle("htm", !!html);
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
-  if (focus) focus.focus();
+  if (focus) focus.focus({ preventScroll: true });   // alçak ekranda pencere en alta kaymasın: başlık görünsün
+  const box = $("modal").querySelector(".box"); if (box) box.scrollTop = 0;
 }
 export const closeModal = () => { $("modal").hidden = true; };
 
+// Mini oyun sürerken (R.hold) bildirimler oyunu örtmesin: kutu gizlenir, yeni bildirimler oyun bitince gösterilir
+setInterval(() => document.body.classList.toggle("mg-on", !!R.hold), 250);
 export function toast(text, ms, cls) {
+  if (R.hold) return void setTimeout(() => toast(text, ms, cls), 600);
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
@@ -57,6 +61,7 @@ export function toast(text, ms, cls) {
 
 // Renkli olay bildirimi: başlık + metin; good (yeşil) · bad (kırmızı) · news (mavi) · gold
 export function notice(title, text, kind = "news") {
+  if (R.hold) return void setTimeout(() => notice(title, text, kind), 600);
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast notice k-" + kind;
   const ic = { good: "✓", bad: "!", news: "✉", gold: "★" }[kind] || "✉";

@@ -894,7 +894,7 @@ body { font-variant-numeric: lining-nums; }
 #rw-next { min-height: 42px; padding: 6px 16px; }
 #rw-auto.on { border-color: var(--gold-hi); color: var(--wine-dark); background: var(--gold); }
 #rw-side {
-  position: absolute; right: calc(8px + var(--sr)); top: calc(82px + var(--st)); width: min(330px, 40vw); max-height: calc(100% - 100px - var(--st) - var(--sb)); overflow: auto; z-index: 3;
+  position: absolute; right: calc(8px + var(--sr)); top: calc(var(--rwtop, 66px) + 16px + var(--st)); width: min(330px, 40vw); max-height: calc(100% - var(--rwtop, 66px) - 32px - var(--st) - var(--sb)); overflow: auto; z-index: 3;
   padding: 12px 14px; border-radius: 14px; background: rgba(26, 6, 10, .86); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 14px;
 }
 #rw-side h3 { margin: 0 0 6px; font: 600 22px/1.1 var(--serif); color: var(--gold-hi); display: flex; align-items: center; gap: 8px; }
@@ -1920,3 +1920,19 @@ body:has(#scene.hunting) #toasts { display: none; }
 .ist-c > span { font-size: 13px; opacity: .75; font-style: italic; }
 .ist-c > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .ist-yol .hm-mas { margin-top: 6px; }
+
+/* Yatay telefonda (alçak ekran) satranç: kişi ve düğmeler solda, tahta sağda, tahta ekran yüksekliğine sığar */
+@media (max-height: 560px) and (orientation: landscape) {
+  .bov.chess { padding: 6px; }
+  .bov.chess .bpanel { width: auto; max-width: 100%; display: grid; grid-template-columns: minmax(150px, 230px) auto; grid-template-rows: 1fr auto; grid-template-areas: "head board" "foot board"; gap: 4px 12px; padding: 8px; }
+  .bov.chess .bhead { grid-area: head; flex-direction: column; align-items: flex-start; margin: 0; }
+  .bov.chess .bboard { grid-area: board; }
+  .bov.chess .bfoot { grid-area: foot; flex-direction: column; align-items: stretch; margin: 0; }
+  .bov.chess .cbf { width: calc(100dvh - 30px); max-width: calc(100vw - 280px); }
+}
+
+/* mini oyun sürerken bildirimler gizli (oyun bitince gelir) */
+body.mg-on #toasts { visibility: hidden; }
+/* Yeni oyun ekranları alçak telefonda üstten kesilmesin: kutu ortalanır ama sığmazsa yukarıdan başlar ve kaydırılır */
+#ng { align-items: start; }
+#ng > * { margin-block: auto; }

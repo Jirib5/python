@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.50.0: Test raporu R1: telefon kilitleri (rehber kartı, Ay geçir, satranç, bildirimler, Adımı geç, pencere kaydırması).
 - 0.49.0: Parti K: konuşma animasyonu (balonla eşzamanlı ağız, kaş, baş ve el; göz kırpma) ve sakallar yeniden çizildi.
 - 0.48.0: Parti J: şehzade tarafında mevsimler (güz, kış, bahar; yağmur, kar, rüzgâr çizimleri; hava hesabı düzeltildi).
 - 0.47.0: Parti I: şehre çıkış (çarşı, muhtesip, çırak Ali, Ulu Cami, kervansaray).

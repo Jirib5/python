@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.50.0 güncellemesi: telefonda takılan yerler (test raporu, 1. parti)
+
+- Rehber kartı yatay telefonda kısalır, düğmeleri her zaman görünür.
+- Sancak haritasında "Ay geçir" düğmesini yan panel artık örtmüyor.
+- Satranç yatay telefonda tahta sağda, bilgi solda: tahtanın tamamı ve "Bırak" görünür.
+- Mini oyun sürerken bildirimler bekletilir, oyunun üstünü kapatmaz. Tımar oyunundaki "Adımı geç" daha kolay basılır.
+- Pencereler (Kayıtlar, sekiz yıl, yeni oyun adımları) en üstten açılır; başlık kırpılmaz.
+
 ## 0.49.0 güncellemesi: canlı yüzler ve doğal sakallar
 
 - **Konuşma balonuyla eşzamanlı ağız:** sahnelerde iki kişi sohbet ederken balon kimin üstündeyse onun ağzı hece hece açılıp kapanır, kaşları vurguda kalkar, başı hafifçe sallanır ve eliyle sözünü vurgular. Dinleyen susar, elini indirir, arada bir başını onaylar gibi eğer.
