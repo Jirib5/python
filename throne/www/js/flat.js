@@ -49,15 +49,16 @@ export function skyColors(m) {
   return [mixc(mixc("#141c3c", "#79b2d4", d), "#8a6a9a", u * 0.45), mixc(mixc("#2a3462", "#d4e8ee", d), "#f2a874", u * 0.85)];
 }
 // over: kapalı hava (0 açık … 1 yağmur/kar): gök griye çalar, güneş görünmez, bulutlar koyulaşır
+const SUN = { x: 0, y: 0, r: 0 };
 export function sky(ctx, m, x, y, w, h, t = 0, over = 0) {
-  let [a, b] = skyColors(m); const d = daylight(m);
+  let [a, b] = skyColors(m); const d = daylight(m); SUN.r = 0;
   if (over > 0) { a = mixc(a, mixc("#3a4048", "#8f979c", d), over * 0.85); b = mixc(b, mixc("#4a5058", "#b9bec0", d), over * 0.85); }
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b);
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   if (d > 0.05 && over < 0.5) { // güneş
     const p = Math.max(0, Math.min(1, (m - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
     E(ctx, `rgba(255,236,180,${0.25 * d})`, sx, sy, h * 0.13, h * 0.13);
-    E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07);
+    E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07); SUN.x = sx; SUN.y = sy; SUN.r = h * 0.13;
   }
   if (d < 0.6 && over < 0.5) { // ay ve yıldızlar
     const a2 = 1 - d / 0.6;
@@ -73,7 +74,7 @@ export function sky(ctx, m, x, y, w, h, t = 0, over = 0) {
 function cloud(ctx, x, y, s, a) {
   ctx.fillStyle = `rgba(255,255,255,${0.75 * a})`; ctx.beginPath();
   ctx.arc(x - s * 0.9, y, s * 0.5, 0, TAU); ctx.arc(x, y - s * 0.3, s * 0.75, 0, TAU); ctx.arc(x + s, y, s * 0.55, 0, TAU);
-  ctx.fill(); ctx.fillRect(x - s * 0.9, y - s * 0.1, s * 1.9, s * 0.6);
+  ctx.rect(x - s * 0.9, y - s * 0.1, s * 1.9, s * 0.6); ctx.fill();   // tek yol: üst üste binen yerler koyulaşmaz
 }
 // kesintisiz, yumuşak tepeler (rastgele değil: sinüslerin toplamı)
 export function hills(ctx, col, x, y, w, amp, seed = 0, off = 0, bottom) {
@@ -155,6 +156,7 @@ function birdsV(ctx, x0, y0, n, s, t, dir = 1) {
   ctx.strokeStyle = "rgba(40,32,28,.7)"; ctx.lineWidth = Math.max(1.5, s * 0.15); ctx.lineCap = "round";
   for (let i = 0; i < n; i++) {
     const x = x0 - i * s * 2.6 * dir, y = y0 + Math.sin(i * 1.7) * s * 1.4, f = Math.sin(t * 9 + i) * s * 0.5;
+    if (SUN.r && Math.hypot(x - SUN.x, y - SUN.y) < SUN.r + s * 1.5) continue;   // güneşin önünden geçen kuş surat gibi görünür
     ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.2, x, y); ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.2, x + s, y - f); ctx.stroke();
   }
 }

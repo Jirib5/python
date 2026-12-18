@@ -1003,7 +1003,7 @@ body { font-variant-numeric: lining-nums; }
 .rwc-say.on { background: rgba(232,194,122,.16); box-shadow: inset 0 0 0 1px rgba(232,194,122,.55); color: #f4e7cc; }
 .rwc-say:hover { background: rgba(232,194,122,.12); }
 .rwc-ch { display: grid; gap: 8px; margin-top: 16px; }
-.rwc-ch .b { text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.rwc-ch .b { text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; }
 .rwc-ch .b small { font-size: 12px; opacity: .75; }
 .rwc-lock { margin: -4px 0 4px 4px; font-size: 12.5px; color: #e0a080; }
 @media (max-width: 760px), (orientation: portrait) {
@@ -1747,10 +1747,7 @@ body { font-variant-numeric: lining-nums; }
 
 /* Bir pencere açıkken bildirimler metni kapatmasın: yalnız başlıklar, en çok iki tane.
    Pencere kapanınca hâlâ ekrandaysa tam hâline döner. */
-#modal:not([hidden]) ~ #toasts .toast.notice span { display: none; }
-#modal:not([hidden]) ~ #toasts .toast:not(:nth-last-child(-n+2)) { display: none; }
-#modal:not([hidden]) ~ #toasts .toast { opacity: .92; }
-#modal:not([hidden]) ~ #toasts { top: calc(env(safe-area-inset-top, 0px) + 6px) !important; }
+#modal:not([hidden]) ~ #toasts { display: none; }   /* pencere açıkken bildirimler bekler, kapanınca görünür */
 
 /* Günlük işler: yer ve saat altın */
 .evc .dl li i { color: var(--gold-hi, #ecd08c); font-weight: 600; }

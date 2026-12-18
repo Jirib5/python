@@ -82,7 +82,8 @@ export function makeScene(def) {
     $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}</div>` : "");
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
-    if (last) {
+    const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
+    if (last && !fits) {   // her şey sığıyorsa başlıktan başla; sığmıyorsa yeni yazının başına git
       const y = st.scrollTop + last.getBoundingClientRect().top - st.getBoundingClientRect().top - 16;
       st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
     } else st.scrollTop = 0;
@@ -302,7 +303,7 @@ const ALI = [
 ];
 function gardenScene() {
   let closing = false;
-  const sc = makeScene({ title: _t("Saray bahçesi"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
+  const sc = makeScene({ title: _t("İç bahçe"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");

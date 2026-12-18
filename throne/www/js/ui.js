@@ -50,8 +50,8 @@ export function toast(text, ms, cls) {
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
-  const gone = () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
-  el.addEventListener("click", gone);   // dokununca kapanır
+  const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };   // pencere açıkken bekler
+  el.addEventListener("click", () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); });   // dokununca kapanır
   setTimeout(gone, ms || Math.min(4200, 2200 + text.length * 25));
 }
 
@@ -63,8 +63,8 @@ export function notice(title, text, kind = "news") {
   el.innerHTML = `<i class="nt-i" aria-hidden="true">${ic}</i><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
   host.appendChild(el);
   while (host.children.length > 3) host.firstChild.remove();
-  const gone = () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
-  el.addEventListener("click", gone);
+  const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
+  el.addEventListener("click", () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); });
   setTimeout(gone, Math.min(14000, 6000 + text.length * 30));
 }
 
@@ -199,7 +199,7 @@ const SCREENS = {
       + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("← Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
-    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + (hooks.caravanInfo ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
@@ -311,12 +311,14 @@ const SCREENS = {
       if (pf) {
         const r = S.w.rels[id] || {}, close = Math.max(r.sevgi || 0, r.guven || 0) >= 40;
         inner += `<div class="profile"><p class="say">“${esc(pf.soz)}”</p><p>${esc(pf.mizac)}</p>`
-          + (close ? `<ul>${pf.huy.map(h => `<li>${esc(h)}</li>`).join("")}</ul><p class="small">${esc(_t("Sever: "))}${esc(pf.sever)}<br>${esc(_t("Korkar: "))}${esc(pf.korkar)}</p>`
+          + (close ? `<ul>${pf.huy.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` + (Math.max(r.sevgi || 0, r.guven || 0) >= 70
+                     ? `<p class="small">${esc(_t("Sever: "))}${esc(pf.sever)}<br>${esc(_t("Korkar: "))}${esc(pf.korkar)}</p>`
+                     : `<p class="small muted">${esc(_t("Neyi sevip neyden korktuğunu ancak çok yakın olunca kendisi söyler; o zamana kadar yakınındakilere sor."))}</p>`)
                    : `<p class="small muted">${esc(_t("Seni sevdikçe ya da sana güvendikçe huylarını tanırsın."))}</p>`) + `</div>`;
       }
       inner += _t`<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
       if (CLOSE_IDS.includes(id) && isKnown(id)) inner += closeLine(id);
-      if (id === "baba" && !away) inner += p(_t("Babanla baş başa görüşmek için çağrılman gerekir. Bu sürümde onu sofrada ve bahçede görebilirsin."), "small");
+      if (id === "baba" && !away) inner += p(_t("Babanla baş başa görüşmek için çağrılman gerekir. Onu divanda, akşam sofrasında ve bahçede görebilirsin."), "small");
       const fs = factsAbout(id), total = FACTS.filter(f => f.about === id).length;
       if (fs.length) inner += _t`<div class="facts"><b>Bildiklerin</b><ul>${fs.map(f => `<li>${esc(f.short)} <em>${esc(srcName(f))}</em></li>`).join("")}</ul></div>`;
       if (total > fs.length) inner += p(fs.length ? _t("Onu tanıdıkça ve çevresindekilerle konuştukça daha çok şey öğrenirsin.") : _t("Onu henüz pek tanımıyorsun. Yakınındakilerle konuşarak ne sevdiğini öğrenebilirsin."), "small");

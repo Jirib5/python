@@ -359,7 +359,8 @@ function hideTitle() {
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
-  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; const fresh = dayIndex() === 0 && mod() < 600;   // ilk sabah: bölüm girişi, annenin notu ve divan varken bekle
+    if (!fresh && $("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (fresh || tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === true); };
