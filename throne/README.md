@@ -23,14 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 0.61.0 güncellemesi: vasiyet ve son söz
+## 0.62.0 güncellemesi: vasiyet, son söz ve saltanatın süresi
+- Saltanat gerçek oyun aylarıyla sayılır: üst çubukta "Padişah Mehmed · 3. yıl" görünür, son sözde "16 yıl 3 ay" gibi gerçek süre yazar.
+- Padişah ölmeden Aralık 1622'ye ulaşırsa saltanat orada biter: yaşlılıkla gelen ölüm sahnesi, vasiyet ve son söz.
 - Kullanılmayan Cihan devlet seçimi ekranı ve 'Yeni devlet seç' düğmesi kaldırıldı. Devlet yıkılınca ya da çökünce "Yeniden başla" Cihan kaydını siler ve ana menüye döndürür.
 - Padişah hastalıkla ölürken artık son bir söz söyler: veliahta öğüt mektubu yazdırır, veliaht seçmemişse en büyük oğlunu veliaht ilan eder, "kardeş kanı dökülmesin" der, hazinenin dörtte birini sadaka olarak dağıtır ya da sessizce gözlerini kapar. Zehirle gelen ölümde vasiyete vakit yoktur.
 - Saltanatın son sözü padişahlık yıllarını da anar: Selimiye ve Hassa Mimarları'nın yapıları, kazanılan ve kaybedilen seferler (alınan şehirlerle), deniz zaferleri, kıtlık yılları ve ambar, veba ve Darüşşifa, ardında kalan şehzade ve sultanlar, seçilen vasiyet.
 - Yapılar, seferler ve deniz zaferleri saltanatın iyi ya da kötü anılmasına katkı yapar.
 - Veliaht seçmeden ölen padişahın oğulları varken son söz yanlışlıkla "oğul bırakmadın" diyordu; artık en büyük oğul tahta çıkar ve kardeşler arasındaki kavga anılır.
 
-## 0.60.0 güncellemesi: ordu, inşaat, donanma, sefer
+## 0.61.0 güncellemesi: ordu, inşaat, donanma, sefer
 - Ordu sınıfları: yeniçeri, tımarlı sipahi, topçu ve cebeci, azap. Her birinin gücü, bedeli ve şartı ayrı; ordunun terkibi savaş gücünü belirler. Kışın sipahi tımarına döner; çok yeniçeri yazmak ocağın disiplinini bozar; topçu kuşatmayı hızlandırır.
 - Hassa Mimarları: Selimiye, Kırkçeşme su yolları, Darüşşifa, Tophane, Kasımpaşa tersane gözleri, Yeni Odalar, Harem genişletmesi, Rasathane. Aylarca süren, taksitle ödenen yapılar; para biterse iş durur. Mimar Sinan 1588'de ölür.
 - Tersane: kadırga, baştarda, mavna ve kalyon kızakta sırayla yapılır; gemi türü donanmanın gücünü belirler.
@@ -48,6 +50,11 @@
 - Elçiler: kendi elçini yabancı saraya gönder (altı ayda bir, ilişki ısınır; düşman saray soğuk karşılayabilir). Yeni unvanlar: "İmar sahibi" (dört büyük yapı), "Akdeniz'in hâkimi" (üç deniz zaferi).
 - İstihbarat: sefer hedefinin sarayında 2. seviye casus ağın varsa kale planları elindedir; kuşatma %15 hızlanır.
 - Saray sahnesi: halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık, veba varken kapının üstünde kara bayrak.
+## 0.60.0 güncellemesi: sakal, bıyık ve oturuş
+- Sakallar artık yüzün kendi kenarından çıkıyor: dış kenar yüzü izliyor, yanakta tene yumuşak geçiyor, çenenin altında boyna gölge düşüyor. Sonradan takılmış gibi durmuyor.
+- Bıyık üst dudağı tamamen örtüyor; bıyıklı yüzlerde ağız dar ve bıyığın altında kalıyor, dudak bıyıktan taşmıyor.
+- Sahnedeki küçük figürlerde de sakal ve bıyık aynı biçimde düzeltildi.
+- Minderde oturan karakterler tek parça: omuz, bel, kalça ve dizler kesintisiz bir kaftan çizgisiyle bağlanıyor; daha ince, daha doğal oranlar, bele oturan kuşak.
 
 ## 0.59.0 güncellemesi: yeni sarık ve karakter tasarımı
 - Bütün sarıklar yeniden çizildi: başı saran yuvarlak kavuk, alt kenarı alnı ve şakakları izliyor; alında hafif gölge, tepede renkli külah, eğri sargı çizgileri, sağda gölge, solda ışık.
