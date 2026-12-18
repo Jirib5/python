@@ -21,6 +21,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.45.0 güncellemesi: hamam, selamlık ve gece
+
+- **Hamam:** soğuklukta halkın sohbetine kulak verebilirsin (çinici ustaları, kervancılar, sipahiler; padişahlık bölümünde yeni dedikodular). Bir de soğuk suyla yıkanmak var: cesaret ve dayanıklılık.
+- **Babanın huzuru:** ilk günlerde akşamüstü (17.30–19.00) selamlıkta babanın dairesine çıkabilirsin. Her gün başka bir konu açar (dersler, ağabeyin Murad, bir köylünün dilekçesi, itaatin sebebi); verdiğin cevap babanla ilişkini etkiler. Üçüncü sohbette bir kese verir. Bugün sekmesinde de görünür.
+- **Gece meclisi:** 20.30–21.00 arası babanın şairli, neyli meclisine kulak verebilirsin.
+- **Boş selamlık:** baban gittikten sonra boş minderinin başında durabilirsin.
+- **Odada gece:** pencereden yıldızlara bakmak (mevsime göre Ülker, Yedi Kardeş, Hacılar Yolu; yağmurda gök kapalı), kandil ışığında günce yazmak (yedi gecede alışkanlık olur) ve gece seslerini dinlemek.
+
 ## 0.44.3 güncellemesi: ok talimi sadeleşti
 
 - Seçenek artık yalnız "Ok talimi (20 dk)". İlk talimde bir kez "nasıl oynanır" kartı çıkar (basılı tut, bırak, nefes, rüzgâr, 5 ok, altın halka); "Anladım" ile kapanır, bir daha çıkmaz.

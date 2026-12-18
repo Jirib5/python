@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.45.0: Parti G: hamamda sohbet ve soğuk su, babanın huzuru ve gece meclisi, boş selamlık, odada yıldız seyri, günce ve gece sesleri.
 - 0.44.3: ok talimi: ilk seferki nasıl oynanır kartı, küçük yazılar kalktı.
 - 0.44.2: ekran rehberi yeni oyunda açılıyor; atın arka bacakları düzeltildi.
 - 0.44.1: temizlik (kullanılmayan kod, eski çeviri dökümleri).

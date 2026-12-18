@@ -957,6 +957,8 @@ SCENES.baba = () => {
   const sc = placeScene("baba", {
     intro: () => {
       if (!fatherAway() && divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Sancağın beyleri babanın huzurunda toplanıyor; baban çavuşla haber yollamış: \"Oğlum da gelsin, yanımda otursun.\"");
+      if (!fatherAway() && isBetween(1050, 1140)) return _t("Babanın dairesinin kapısı aralık. Çavuş seni görünce eğiliyor: \"Babanız akşamüstü kimseyi beklemiyor, şehzadem. Size kapısı açıktır.\"");
+      if (!fatherAway() && isBetween(1230, 1260)) return _t("Selamlığın içinden ney sesi ve kahkahalar geliyor. Baban gece meclisinde, şairler ve musahipleriyle.");
       if (!fatherAway()) return mod() < 600
         ? _t("Divan kurulmuş; sancağın beyleri babanın huzurunda. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
         : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
