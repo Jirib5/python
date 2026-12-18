@@ -43,6 +43,17 @@
 - Satranç ve mangala bitince "Kazandın / Kaybettin / Berabere" yazıyor; mangalada taş sayılarıyla.
 - Yenilgide zekâdan biraz eksi var, ama sabır ve gözlem yine kazanılıyor.
 
+## 0.78.0 güncellemesi: saray, hanedan, ordu ve dış işler
+- Has oda ağaları: silahdar, çuhadar ve rikabdar ağalar seçilir; sadık ağa entrikayı azaltır, hırslı ağa rüşveti artırır, sert ağa sarayı huzursuz eder.
+- Darüssaade ağası: Haremeyn vakıfları için gelir; isteği kabul edilir, reddedilir ya da ağa Mısır'a sürülür.
+- Veraset usulü: şehzadeler sancakta yönetmeyi öğrenir ya da sarayda gözetim altında büyür.
+- Topkapı'ya köşkler (Sofa, İncili, Sepetçiler) ve nakkaşhane portresi.
+- Şairlerin himayesi (Bâkî, Nev'î, genç bir hicivci), lonca davaları, tütün kararı (1601'den sonra) ve damat paşalar.
+- Savaş meclisi: padişah sefere çıkınca düzen seçilir (hilal düzeni, önce kaleler, akıncılar önde).
+- Serhad kaleleri: sınır vilayetlerinden tamir ve ulufe istekleri; tahkim kalenin seviyesini artırır.
+- Kırım hanından atlı istemek (savaş sırasında, dört ay ordu gücü), baş tercüman (dragoman) seçimi.
+- Sığınmacı şehzadeler, madenler (darphaneye kalıcı gümüş) ve İstanbul'un iaşesi (ambar azalınca).
+
 ## 0.77.0 güncellemesi: saltanatın ayrıntıları
 - Cülus sikkesi ve tuğra: saltanatın ilk ayında sikkenin ayarı ve tuğranın biçimi seçilir.
 - Mısır irsaliyesi: Kahire Osmanlı'daysa her yıl Mısır hazinesi gelir; tam istenir, bir kısmı Haremeyn'e bırakılır ya da memlûk beyleri teftiş edilir.

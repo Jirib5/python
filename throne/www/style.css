@@ -2034,3 +2034,4 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-mc p { margin: 6px 0 0; font-size: 13px; }
 .rw-sl p { margin: 6px 0 0; font-size: 13px; }
 .rw-sl .sl-h { font-weight: 700; color: var(--gold, #d8b25a); }
+.rw-sr p { margin: 6px 0 0; font-size: 13px; }
