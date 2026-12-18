@@ -25,6 +25,7 @@ import { haremMonth, haremHtml, haremAct } from "./harem.js";
 import { ocakMonth, ocakHtml, ocakAct } from "./ocak.js";
 import { elciMonth, elciHtml, elciAct } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
+import { istMonth, istHtml, istAct } from "./istihbarat.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
 const U = {
@@ -268,7 +269,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: res.moves.length || res.battles.length ? 1500 : 500, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -385,7 +386,10 @@ function story(title, body, acts) {
 
 // ============================================================ panel ve üst çubuk
 const pct = v => Math.round(v * 100) + "%";
-function renderAll() { renderTop(); renderSide(); renderNews(); }
+function renderAll() { renderTop(); renderSide(); renderNews(); topVar(); }
+// telefonda üst çubuk iki satıra iner; haber ve ipucu şeridi onun hemen altından başlasın
+addEventListener("resize", () => topVar());
+function topVar() { const tp = el("rw-top"), rl = el("realm"); if (tp && rl && tp.offsetParent) rl.style.setProperty("--rwtop", Math.round(tp.getBoundingClientRect().bottom - rl.getBoundingClientRect().top + 6) + "px"); }
 function renderTop() {
   if (!G || U.mode !== "play") return;
   const c = G.c[G.player], k = COUNTRIES[G.player];
@@ -454,7 +458,7 @@ function renderSide() {
       ${me.allies.length ? _t`<p class="rw-ally">Müttefikler: ${chips(me.allies, "ally")}</p>` : ""}
       ${G.tributes.filter(t => t.to === pl || t.from === pl).map(t => `<p class="rw-tip">${t.to === pl ? esc(COUNTRIES[t.from].short) + _t(" sana yılda ") + t.amt + _t(" bin altın haraç ödüyor.") : esc(COUNTRIES[t.to].short) + _t("'a yılda ") + t.amt + _t(" bin altın ödüyorsun.")}</p>`).join("")}
       ${G.court ? courtSummary() : ""}
-      <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Halk ve adalet"), "halk") + (G.court.sehzade ? btn(_t("Harem ve hanedan"), "harem") : "") + btn(_t("Ocak ve ulema"), "ocak") + btn(_t("Mevsim ve ambar"), "mevsim") + btn(_t("Elçiler ve bayramlar"), "elci") + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
+      <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Halk ve adalet"), "halk") + (G.court.sehzade ? btn(_t("Harem ve hanedan"), "harem") : "") + btn(_t("Ocak ve ulema"), "ocak") + btn(_t("Mevsim ve ambar"), "mevsim") + btn(_t("Elçiler ve bayramlar"), "elci") + btn(_t("İstihbarat ve ticaret"), "ist") + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
       <p class="rw-tip">Bir orduya, donanmaya ya da şehre dokun. Başka bir devletle konuşmak için onun toprağına dokun.</p>`;
   }
   el("rw-side").innerHTML = html;
@@ -573,6 +577,7 @@ function courtSummary() {
 }
 function haremModal() { keepScroll(_t("Harem ve hanedan"), () => { modal(_t("Harem ve hanedan"), haremHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function elciModal() { keepScroll(_t("Elçiler ve bayramlar"), () => { modal(_t("Elçiler ve bayramlar"), elciHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
+function istModal() { keepScroll(_t("İstihbarat ve ticaret"), () => { modal(_t("İstihbarat ve ticaret"), istHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function mevsimModal() { keepScroll(_t("Mevsim ve ambar"), () => { modal(_t("Mevsim ve ambar"), mevsimHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function ocakModal() { keepScroll(_t("Ocak ve ulema"), () => { modal(_t("Ocak ve ulema"), ocakHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
 function halkModal() {
@@ -825,6 +830,7 @@ function act(name, arg) {
   if (name === "ocak") return G.court ? ocakModal() : null;
   if (name === "mevsim") return G.court ? mevsimModal() : null;
   if (name === "elci") return G.court ? elciModal() : null;
+  if (name === "ist") return G.court ? istModal() : null;
   if (name === "mezalim") { const sc = conveneNow(G); if (!sc) return; closeModal(); return showCourt(sc, G, () => { renderAll(); saveRealm(); }); }
   if (name === "finance") return G.court ? financeModal() : null;
   if (name === "tech") return techModal();
@@ -915,6 +921,7 @@ export function initRealmUI() {
     const cf = e.target.closest("[data-rwf]"); if (cf) { closeModal(); select({ f: +cf.dataset.rwf }); return; }
     const cp = e.target.closest("[data-rwp]"); if (cp) { const [k, id] = cp.dataset.rwp.split(":"); courtAct(k, id); return; }
     const el_ = e.target.closest("[data-elc]"); if (el_) { const r = elciAct(G, el_.dataset.elc); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); elciModal(); return; }
+    const is_ = e.target.closest("[data-ist]"); if (is_) { const r = istAct(G, is_.dataset.ist); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); istModal(); return; }
     const mv_ = e.target.closest("[data-mev]"); if (mv_) { const r = mevsimAct(G, mv_.dataset.mev); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); mevsimModal(); return; }
     const ok_ = e.target.closest("[data-ock]"); if (ok_) { const i = ok_.dataset.ock.indexOf(":"); const r = ocakAct(G, ok_.dataset.ock.slice(0, i), ok_.dataset.ock.slice(i + 1)); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); ocakModal(); return; }
     const hm = e.target.closest("[data-hrm]"); if (hm) { const [k, id] = hm.dataset.hrm.split(":"); const r = haremAct(G, k, id); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); haremModal(); return; }

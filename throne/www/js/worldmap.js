@@ -296,18 +296,34 @@ export function drawWorld(ctx, w, h, G, st) {
   // yazı çakışması: konan yazıların kutuları (dünya koordinatı)
   const boxes = [];
   const free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
-  // ülke adları
-  if (!st.noLabels) for (const L of labels(G)) {
-    const k = COUNTRIES[L.c];
-    ctx.save(); ctx.textAlign = "center";
-    const fs = L.s * (z < 0.6 ? 1.15 : 1);
-    ctx.font = "600 " + fs + _t("px Georgia, serif");
-    ctx.fillStyle = "rgba(255,248,230,.55)"; ctx.strokeStyle = "rgba(255,248,230,.55)"; ctx.lineWidth = 4;
-    const txt = k.short.toLocaleUpperCase(LOC).split("").join(" "), tw = ctx.measureText(txt).width;
-    if (!free(L.x - tw / 2, L.y - fs * .8, L.x + tw / 2, L.y + fs * .2)) { ctx.restore(); continue; }
-    boxes.push([L.x - tw / 2, L.y - fs * .8, L.x + tw / 2, L.y + fs * .2]);
-    ctx.strokeText(txt, L.x, L.y); ctx.fillStyle = dark(k.col, 0.4); ctx.fillText(txt, L.x, L.y);
-    ctx.restore();
+  // ülke adları: ordu rozetlerinin, şehirlerin ve denizin üstüne düşmesin diye birkaç yer denenir, en az çakışanı seçilir
+  if (!st.noLabels) {
+    const obs = [];
+    for (const a of G.armies) { if (a.ship) continue; const [x, y] = pxy(a.p); obs.push([x - 4 * S, y - 26 * S, x + 30 * S, y + 14 * S]); }
+    for (const f of G.fleets) { const [x, y] = f.path ? nodeXY(f.path.nodes[f.path.done]) : portOffset(f.p); obs.push([x - 16 * S, y - 14 * S, x + 16 * S, y + 20 * S]); }
+    for (const p of PIDS) { const pr = PROV[p]; obs.push([pr.x - 6 * S, pr.y - 6 * S, pr.x + 6 * S, pr.y + 6 * S]); }
+    const ov = (b, c) => Math.max(0, Math.min(b[2], c[2]) - Math.max(b[0], c[0])) * Math.max(0, Math.min(b[3], c[3]) - Math.max(b[1], c[1]));
+    for (const L of labels(G)) {
+      const k = COUNTRIES[L.c];
+      ctx.save(); ctx.textAlign = "center";
+      const fs = L.s * (z < 0.6 ? 1.15 : 1);
+      ctx.font = "600 " + fs + _t("px Georgia, serif");
+      const txt = k.short.toLocaleUpperCase(LOC).split("").join(" "), tw = ctx.measureText(txt).width;
+      let best = null;
+      for (const [dx, dy] of [[0, 0], [0, -0.9], [0, 0.9], [-0.25, 0], [0.25, 0], [0, -1.8], [0, 1.8], [-0.25, -0.9], [0.25, -0.9], [-0.25, 0.9], [0.25, 0.9]]) {
+        const x = L.x + dx * tw, y = L.y + dy * fs, bx = [x - tw / 2, y - fs * .8, x + tw / 2, y + fs * .2];
+        if (!free(...bx)) continue;
+        let sc = (Math.abs(dx) * 4 + Math.abs(dy)) * fs * 2;
+        for (const o of obs) sc += ov(bx, o);
+        if (GEO.ready) for (let i = 0; i <= 6; i++) if (!landAtSafe(bx[0] + (bx[2] - bx[0]) * i / 6, y - fs * .3)) sc += fs * fs * 0.8;
+        if (!best || sc < best[0]) best = [sc, x, y, bx];
+      }
+      if (!best) { ctx.restore(); continue; }
+      const [, x, y, bx] = best; boxes.push(bx);
+      ctx.fillStyle = "rgba(255,248,230,.55)"; ctx.strokeStyle = "rgba(255,248,230,.55)"; ctx.lineWidth = 4;
+      ctx.strokeText(txt, x, y); ctx.fillStyle = dark(k.col, 0.4); ctx.fillText(txt, x, y);
+      ctx.restore();
+    }
   }
   // şehirler
   const showNames = z > 0.95, names = [];
