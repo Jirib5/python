@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.59.0 güncellemesi: yeni sarık ve karakter tasarımı
+- Bütün sarıklar yeniden çizildi: başı saran yuvarlak kavuk, alt kenarı alnı ve şakakları izliyor; alında hafif gölge, tepede renkli külah, eğri sargı çizgileri, sağda gölge, solda ışık.
+- Şehzadenin ve Murad'ın sarığında ortada sorguç: tüy ve altın yuvada yakut.
+- Âlimlerin örfisi iri ve yüksek, halkın sarığı daha alçak ve külahsız.
+- Konuşan erkek karakterlerin gövdesi yeni: omuzlar boyundan eğimle iniyor, kollar dikişle belli, kaftanda ince altın desen, önde krem iç entari ve altın yaka şeritleri, altın düğmeler.
+- Yeniçeri ve muhafızlarda altın alınlıklı ak börk, arkaya sarkan yatırma.
+- Aynı sarık sahnelerdeki insanlarda, oturanlarda ve saray haritasındaki küçük figürlerde de kullanılıyor.
+
 ## 0.58.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
 - Ortam sesi her yere göre ayrı: bahçede havuz ve kuşlar, ahırda at solutması ve toynak, mutfakta ocak çıtırtısı ve kaynayan kazan, talimde uzaktan kılıç ve yay sesi.
 - Şehirde çarşıda bakırcı çekici ve kalabalık uğultusu, camide şadırvan ve kumrular, kervansarayda deve çanı.
