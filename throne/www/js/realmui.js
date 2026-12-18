@@ -27,6 +27,7 @@ import { elciMonth, elciHtml, elciAct } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
 import { istMonth, istHtml, istAct } from "./istihbarat.js";
 import { drawPalace, hallAt, HALLS, playerLook } from "./sarayview.js";
+import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, PROJ, PROJ_BY, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
@@ -127,6 +128,7 @@ function culusLine() {
 function startPlay(fresh) {
   U.mode = "play"; U.sel = null; U.target = null;
   el("realm").classList.add("rw-palace"); el("rw-side").classList.remove("open");
+  if (G.court) ensurePad(G);
   el("rw-pick").hidden = true; el("rw-ui").hidden = false;
   const cap = PROV[COUNTRIES[G.player].cap] || PROV[ownedBy(G, G.player)[0]];
   if (cap) cam.tx = [cap.x, cap.y, 1.0];
@@ -279,6 +281,8 @@ function palaceBadges() {
     if (canConvene(G)) B.adalet = { t: "!", c: "#b0802a" };
     if (C.disiplin < 35) B.ocak = { t: "!" };
     if (C.nizam < 25) B.hazine = { t: "!" };
+    if (C.pad && C.pad.work.some(w => w.stall)) B.hassa = { t: "!" };
+    if (C.pad && C.pad.yard.some(o => o.left <= 1)) B.tersane = { t: "⚓", c: "#2f6f8f" };
   }
   return B;
 }
@@ -289,16 +293,77 @@ function drawPalaceNow(ctx, w, h, t, now) {
   drawPalace(ctx, w, h, palaceTop(), {
     t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: seasonOf(G.m).id,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
-    col: L.col, cult: L.cult, nightText: dateStr(),
+    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(),
   });
   if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); }
+}
+// Sahneye: süren ve biten yapılar, kızaktaki gemiler, ordunun ve donanmanın terkibi
+function palaceExtras() {
+  const C = G.court, pl = G.player;
+  const P = C && C.pad, mx = { yen: 0, sip: 0, top: 0, aza: 0 }, fx = { kad: 0, bas: 0, mav: 0, kal: 0 };
+  let n = 0, fn = 0;
+  for (const a of G.armies) if (a.o === pl && a.mix) { n += a.n; for (const k in mx) mx[k] += (a.mix[k] || 0) * a.n; }
+  for (const f of G.fleets) if (f.o === pl && f.mix) { fn += f.n; for (const k in fx) fx[k] += (f.mix[k] || 0) * f.n; }
+  for (const k in mx) mx[k] = n ? mx[k] / n : 0; for (const k in fx) fx[k] = fn ? fx[k] / fn : 0;
+  return { done: P ? P.done : {}, work: P ? P.work.map(w => ({ id: w.id, prog: w.prog, stall: !!w.stall })) : [], yard: P ? P.yard.filter(o => o.p === "istanbul").map(o => ({ id: o.id, k: 1 - o.left / o.tot })) : [], mix: mx, fmix: fx, winter: G.m >= 10 || G.m <= 2 };
+}
+// ---------- ordu: birlik sınıfları
+const UCOL = { yen: "#e9e1cf", sip: "#c0392b", top: "#7a7f86", aza: "#a0784a" };
+function unitMixHtml(a) {
+  const m = a.mix, mul = armyMul(G, a), wint = G.m >= 10 || G.m <= 2;
+  const rows = UNITS.map(u => `<span><small><i class="rw-ud" style="background:${UCOL[u.id]}"></i>${esc(u.n())}</small><b>${fmtN(Math.round(a.n * (m[u.id] || 0) / 100) * 100)}</b></span>`).join("");
+  const bar = `<div class="rw-ubar">${UNITS.map(u => `<i style="width:${((m[u.id] || 0) * 100).toFixed(1)}%;background:${UCOL[u.id]}" title="${esc(u.n())}"></i>`).join("")}</div>`;
+  const d = G.court.disiplin, dw = d >= 70 ? _t("talimli") : d >= 45 ? _t("idare eder") : d >= 28 ? _t("gevşek") : _t("zorba");
+  return `<div class="rw-mix">${bar}${rows}<p class="rw-tip">${esc(_t("Savaş gücü"))}: <b>×${mul.toFixed(2)}</b> · ${esc(_t("Ocak disiplini"))}: <b>${esc(dw)}</b>${wint && m.sip > 0.15 ? "<br>" + esc(_t("Kış: tımarlı sipahilerin çoğu tımarına döndü, ordu zayıf.")) : ""}</p></div>`;
+}
+function recruitHtml(p) {
+  const pl = G.player, me = G.c[pl];
+  const rows = UNITS.map(u => {
+    const lock = canRecruit(G, p, u.id), c1 = unitCost(G, u.id, 1000), c5 = unitCost(G, u.id, 5000);
+    return `<div class="rw-urow" title="${esc(u.info())}"><span><i class="rw-ud" style="background:${UCOL[u.id]}"></i><b>${esc(u.n())}</b><small>${lock ? esc(lock) : esc(_t("güç")) + " " + u.w.toFixed(2) + " · " + c1 + esc(_t(" / bin kişi"))}</small></span>
+      <button type="button" class="b s" data-rw="urec" data-arg="${p}:${u.id}:1000"${lock || me.gold < c1 ? " disabled" : ""}>+1.000</button><button type="button" class="b s" data-rw="urec" data-arg="${p}:${u.id}:5000"${lock || me.gold < c5 ? " disabled" : ""}>+5.000</button></div>`;
+  }).join("");
+  return `<div class="rw-imar"><b>${esc(_t("Asker yaz"))}</b>${rows}</div>`;
+}
+// ---------- donanma: gemi türleri ve tersane
+const SCOL = { kad: "#8a5a32", bas: "#c8a24a", mav: "#6a4426", kal: "#3e5a74" };
+function fleetMixHtml(f) {
+  const m = f.mix || { kad: 1 };
+  const bar = `<div class="rw-ubar">${SHIPS.map(s => `<i style="width:${((m[s.id] || 0) * 100).toFixed(1)}%;background:${SCOL[s.id]}"></i>`).join("")}</div>`;
+  const rows = SHIPS.filter(s => (m[s.id] || 0) > 0.001).map(s => `<span><small><i class="rw-ud" style="background:${SCOL[s.id]}"></i>${esc(s.n())}</small><b>${Math.round(f.n * m[s.id])}</b></span>`).join("");
+  return `<div class="rw-mix">${bar}${rows}<p class="rw-tip">${esc(_t("Deniz gücü"))}: <b>×${fleetMul(G, f).toFixed(2)}</b>${isYard(G, f.p) && !f.path ? ` · <button type="button" class="b s" data-rw="yard" data-arg="${f.p}">${esc(_t("Tersane"))}</button>` : ""}</p></div>`;
+}
+function yardHtml(p) {
+  const P = ensurePad(G), q = P.yard.filter(o => o.p === p), cap = slipways(G, p), me = G.c[G.player];
+  const slots = Array.from({ length: cap }, (_, i) => { const o = q[i]; return o ? `<div class="rw-slip on"><b>${o.n} ${esc(SHIP[o.id].n())}</b><span class="rw-bar"><i style="width:${Math.round((1 - o.left / o.tot) * 100)}%;background:#c8a24a"></i></span><small>${o.left} ${esc(_t("ay kaldı"))}</small></div>` : `<div class="rw-slip"><small>${esc(_t("boş kızak"))}</small></div>`; }).join("");
+  const opts = SHIPS.map(s => {
+    const lock = shipLock(G, s.id) || (q.length >= cap ? _t("Bütün kızaklar dolu.") : null), cost = shipOrderCost(G, p, s.id);
+    return `<div class="rw-urow" title="${esc(s.info())}"><span><i class="rw-ud" style="background:${SCOL[s.id]}"></i><b>${s.batch} ${esc(s.n())}</b><small>${lock ? esc(lock) : esc(s.info())}</small></span><em>${shipMonths(G, s.id)} ${esc(_t("ay"))}</em><button type="button" class="b s${lock ? "" : " main"}" data-rw="yorder" data-arg="${p}:${s.id}"${lock || me.gold < cost ? " disabled" : ""}>${cost}</button></div>`;
+  }).join("");
+  return `<h4>${esc(PROV[p].name)} · ${esc(_t("kızaklar"))} ${q.length}/${cap}</h4><div class="rw-slips">${slots}</div><div class="rw-imar">${opts}</div>`;
+}
+function yardModal(p) {
+  if (!G.court || !isYard(G, p)) return;
+  modal(_t("Tersane"), `<p class="rw-tip">${esc(_t("Gemiler kızakta yapılır ve süresi dolunca limandaki donanmaya katılır. Fiyatlar bin altın, siparişte peşin ödenir."))}</p>${yardHtml(p)}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+}
+// ---------- Hassa Mimarları
+function hassaModal() {
+  const P = ensurePad(G), me = G.c[G.player];
+  const head = sinanAlive(G) ? _t("Mimarbaşı Koca Sinan Ağa. Yaşı seksenin üstünde; ama eli hâlâ cetvelde.") : _t("Mimarbaşı Davud Ağa. Sinan'ın çırağı; yapılar eskisinden uzun sürüyor.");
+  const work = P.work.map(w => { const X = PROJ_BY[w.id], left = Math.max(0, w.mo - Math.round(w.prog * w.mo)); return `<div class="rw-proj on"><b>${esc(X.n())}</b><span class="rw-bar"><i style="width:${Math.round(w.prog * 100)}%;background:${w.stall ? "#c0392b" : "#c8a24a"}"></i></span><small>${w.stall ? esc(_t("İş durdu: hazine gündeliği ödeyemiyor.")) : left + " " + esc(_t("ay kaldı")) + " · " + esc(_t("kalan taksit")) + " " + Math.round(w.rest)}</small></div>`; }).join("");
+  const rest = PROJ.filter(X => !P.work.some(w => w.id === X.id)).map(X => {
+    if (P.done[X.id] != null) return `<div class="rw-proj done"><b>✓ ${esc(X.n())}</b><small>${esc(monthName(P.done[X.id]))} ${Math.floor(P.done[X.id] / 12)}</small></div>`;
+    const lock = projLock(G, X.id), cost = projCost(G, X.id), first = Math.round(cost * 0.3);
+    return `<div class="rw-proj"><div><b>${esc(X.n())}</b><p>${esc(X.info())}</p><small>${cost} ${esc(_t("bin altın"))} · ${X.mo} ${esc(_t("ay"))} · ${esc(_t("temel"))} ${first}</small></div><button type="button" class="b s${lock ? "" : " main"}" data-rw="proj" data-arg="${X.id}"${lock || me.gold < first ? " disabled" : ""}>${esc(lock || _t("Temel at"))}</button></div>`;
+  }).join("");
+  modal(_t("Hassa Mimarları"), `<p class="rw-tip">${esc(head)} ${esc(_t("Aynı anda en çok iki büyük yapı yürür. Temelde bedelin üçte biri, kalanı her ay taksitle ödenir; hazine boşsa iş durur."))}</p>${work ? `<h4>${esc(_t("Yapılanlar"))} (${P.work.length}/${MAX_WORKS})</h4>${work}` : ""}<h4>${esc(_t("Büyük yapılar"))}</h4>${rest}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function clickPalace(sx, sy) {
   if (U.busy) return;
   const H = hallAt(sx, sy);
   if (!H) { if (el("rw-side").classList.contains("open")) closeSide(); return; }
   sound("click");
-  const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance"];
+  const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
   act(H.act);
@@ -313,7 +378,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -486,9 +551,9 @@ function renderSide() {
       <p>${mine ? _t("Senin şehrin") : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`} · gelir <b>${pr.inc}</b> bin altın/ay · kale ${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}${GEOport(p) ? _t(" · liman") : ""}</p>
       ${sg ? _t`<p>Kuşatma (${esc(COUNTRIES[sg.by].short)}): ${bar(sg.prog, COUNTRIES[sg.by].col)}</p>` : ""}
       ${here.length ? _t`<p>Burada: ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
-      ${mine ? _t`<div class="rw-acts">${btn(_t("1.000 asker (6)"), "rec", p + ":1000")}${btn(_t("5.000 asker (30)"), "rec", p + ":5000")}${btn(_t("10.000 asker (60)"), "rec", p + ":10000")}
-        ${GEOport(p) ? btn(_t("10 kadırga (") + Math.round(shipCost(G, pl, p) * 10) + ")", "ships", p + ":10") : ""}${btn(_t("Kaleyi güçlendir (") + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
-        <p class="rw-tip">Fiyatlar bin altın. Asker kaynağın: ${fmtN(me.mp)}.</p>${G.court ? imarHtml(p) : ""}` : ""}
+      ${mine ? _t`<div class="rw-acts">${G.court ? "" : btn(_t("1.000 asker (6)"), "rec", p + ":1000")}${G.court ? "" : btn(_t("5.000 asker (30)"), "rec", p + ":5000")}${G.court ? "" : btn(_t("10.000 asker (60)"), "rec", p + ":10000")}
+        ${GEOport(p) ? (G.court && isYard(G, p) ? btn(_t("Tersaneye gemi ısmarla"), "yard", p, { main: true }) : btn(_t("10 kadırga (") + Math.round(shipCost(G, pl, p) * 10) + ")", "ships", p + ":10")) : ""}${btn(_t("Kaleyi güçlendir (") + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
+        <p class="rw-tip">Fiyatlar bin altın. Asker kaynağın: ${fmtN(me.mp)}.</p>${G.court ? recruitHtml(p) + imarHtml(p) : ""}` : ""}
       ${!mine && G.court && sg && sg.by === pl ? _t`<div class="rw-acts">${btn(_t("Dizdara rüşvet teklif et (") + scaledCost(G, 4 + G.fort[p] * 3) + ")", "garrison", p, { disabled: !!sg.bribed })}</div><p class="rw-tip">Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor.</p>` : ""}`;
   } else if (s && s.c && s.c !== pl) {
     html = countryPanel(s.c);
@@ -505,6 +570,7 @@ function renderSide() {
       <div class="rw-acts">${G.court ? btn(_t("Divân-ı Hümâyun"), "court", "", { main: true }) + btn(_t("Halk ve adalet"), "halk") + (G.court.sehzade ? btn(_t("Harem ve hanedan"), "harem") : "") + btn(_t("Ocak ve ulema"), "ocak") + btn(_t("Mevsim ve ambar"), "mevsim") + btn(_t("Elçiler ve bayramlar"), "elci") + btn(_t("İstihbarat ve ticaret"), "ist") + btn(_t("Hazine ve vergiler"), "finance") + btn(_t("Ordu ve donanma"), "tech") : ""}${btn(_t("Dış ilişkiler"), "rels")}${btn(_t("Vakayiname"), "chron")}${btn(_t("Ordularım"), "myarmies")}${U.lastReport ? btn(_t("Son arz"), "report") : ""}</div>
       <p class="rw-tip">Saraydaki dairelere dokun. Başka bir devletle konuşmak için Arz Odası'na git.</p>`;
   }
+  if (G.court && s && s.f) { const f = G.fleets.find(x => x.id === s.f); if (f && f.o === pl) html += fleetMixHtml(f); }
   el("rw-side").innerHTML = `<button type="button" class="rw-x" data-rw="sideclose" aria-label="${esc(_t("Kapat"))}">×</button>` + html;
 }
 function countryPanel(c) {
@@ -603,6 +669,7 @@ const pname = id => id === "sultan" ? _t("Padişah (bizzat)") : PASHAS[id] ? PAS
 // Ordunun terkibi (gösterim): kapıkulu, tımarlı sipahi, topçu, azap. Ocak disiplini kapıkulunun hâlini söyler.
 function armyMix(a) {
   if (!G.court || G.player !== "osm") return "";
+  if (a.mix) return unitMixHtml(a);
   const C = G.court, sp = C.pol && C.pol.timar === "sipahi" ? 0.5 : 0.4, kk = 0.24 + (C.pol && C.pol.devsirme === "agir" ? 0.06 : C.pol && C.pol.devsirme === "az" ? -0.06 : 0), tp = 0.04 + ((C.tech && C.tech.top) || 1) * 0.01;
   const parts = [[_t("Yeniçeri ve kapıkulu"), kk], [_t("Tımarlı sipahi"), sp], [_t("Topçu ve cebeci"), tp], [_t("Azap ve levend"), Math.max(0.05, 1 - kk - sp - tp)]];
   const d = C.disiplin, dw = d >= 70 ? _t("talimli") : d >= 45 ? _t("idare eder") : d >= 28 ? _t("gevşek") : _t("zorba");
@@ -853,6 +920,11 @@ function act(name, arg) {
   if (name === "sideclose") return closeSide();
   if (name === "state") { if (el("rw-side").classList.contains("open") && !U.sel) return closeSide(); return select(null, true); }
   if (name === "fleet") return fleetModal();
+  if (name === "urec") { const [p, id, n] = arg.split(":"); err(recruitType(G, p, id, +n)); renderAll(); saveRealm(); return; }
+  if (name === "yard") return yardModal(arg);
+  if (name === "yorder") { const [p, id] = arg.split(":"); const e = orderShips(G, p, id); err(e); if (!e) toast(_t("Sipariş kızağa kondu.")); renderAll(); saveRealm(); return yardModal(p); }
+  if (name === "hassa") return G.court ? hassaModal() : null;
+  if (name === "proj") { const e = startProj(G, arg); err(e); if (!e) toast(_t("Temel atıldı: ") + PROJ_BY[arg].n()); renderAll(); saveRealm(); return hassaModal(); }
   if (name === "split") { splitArmy(G, +arg); renderSide(); return; }
   if (name === "merge") { mergeHere(G, +arg); renderSide(); return; }
   if (name === "stop") { const a = G.armies.find(x => x.id === +arg); if (a) a.path = []; renderSide(); return; }
@@ -969,7 +1041,8 @@ function fleetModal() {
   const pl = G.player;
   const fl = G.fleets.filter(f => f.o === pl).map(f => _t`<button type="button" class="rw-row" data-rwf="${f.id}" style="--c:${COUNTRIES[f.o].col}"><i></i><b>${esc(PROV[f.p].name)}</b><span>${f.n} kadırga</span><span>moral ${pct(f.mor)}</span><em>${f.path ? "denizde" : ""}</em></button>`).join("");
   const ports = ownedBy(G, pl).filter(p => GEO.isPort[p]).map(p => `<button type="button" class="rw-row" data-rwpv="${p}" style="--c:${COUNTRIES[pl].col}"><i></i><b>${esc(PROV[p].name)}</b><span>${esc(_t("liman"))}</span><span>${esc(_t("10 kadırga: ")) + Math.round(shipCost(G, pl, p) * 10)}</span><em></em></button>`).join("");
-  modal(_t("Tersâne-i Âmire"), `<h4>${esc(_t("Donanmaların"))}</h4><div class="rw-table">${fl || esc(_t("Denizde hiç gemin yok."))}</div><h4>${esc(_t("Limanların"))}</h4><p class="rw-tip">${esc(_t("Bir limana dokun: orada gemi yapabilir, kaleyi güçlendirebilirsin."))}</p><div class="rw-table">${ports || esc(_t("Hiç limanın yok."))}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  const yards = G.court ? ownedBy(G, pl).filter(p => isYard(G, p)).map(p => yardHtml(p)).join("") : "";
+  modal(_t("Tersâne-i Âmire"), `${yards}<h4>${esc(_t("Donanmaların"))}</h4><div class="rw-table">${fl || esc(_t("Denizde hiç gemin yok."))}</div><h4>${esc(_t("Limanların"))}</h4><p class="rw-tip">${esc(_t("Bir limana dokun: orada gemi yapabilir, kaleyi güçlendirebilirsin."))}</p><div class="rw-table">${ports || esc(_t("Hiç limanın yok."))}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 function nearestPort(wx, wy) { let best = null, bd = 60; for (const p of PIDS) if (GEO.isPort[p]) { const d = Math.hypot(PROV[p].x - wx, PROV[p].y - wy); if (d < bd) { bd = d; best = p; } } return best; }
 function hoverWorld(sx, sy) {

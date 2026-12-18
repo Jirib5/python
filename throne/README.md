@@ -27,6 +27,10 @@
 - Sefer ve yelken hedefleri listeden seçilir; düşman şehirleri önce gelir.
 - Sahne yaşar: mevsime göre kar, güz yaprağı, bahar çiçeği; ordu büyüklüğüne göre Alay Meydanı'nda asker, gemi sayısına göre kadırga; savaşta sancak ve çadır; nizam düşünce dumanlar. Ay geçerken gece iner.
 - İlgilenilmesi gereken dairede kırmızı işaret çıkar. "Devlet" düğmesi özet paneli açar.
+- Ordu sınıfları: yeniçeri, tımarlı sipahi, topçu ve cebeci, azap. Her birinin gücü, bedeli ve şartı ayrı; ordunun terkibi savaş gücünü belirler. Kışın sipahi tımarına döner; çok yeniçeri yazmak ocağın disiplinini bozar; topçu kuşatmayı hızlandırır.
+- Hassa Mimarları: Selimiye, Kırkçeşme su yolları, Darüşşifa, Tophane, Kasımpaşa tersane gözleri, Yeni Odalar, Harem genişletmesi, Rasathane. Aylarca süren, taksitle ödenen yapılar; para biterse iş durur. Mimar Sinan 1588'de ölür.
+- Tersane: kadırga, baştarda, mavna ve kalyon kızakta sırayla yapılır; gemi türü donanmanın gücünü belirler.
+- Sahnede iskeleler ve vinçler, biten yapılar, kızaktaki gemi kaburgaları, atlı sipahiler, toplar, kalyonlar ve martılar görünür. Enderun Kütüphanesi (1719) yerine Enderun Mektebi yazıldı.
 
 ## 0.57.0 güncellemesi: ortam sesi, nişan ilerlemesi, ilk giriş kartı
 - Ortam sesi her yere göre ayrı: bahçede havuz ve kuşlar, ahırda at solutması ve toynak, mutfakta ocak çıtırtısı ve kaynayan kazan, talimde uzaktan kılıç ve yay sesi.

@@ -1975,3 +1975,29 @@ body.mg-on #toasts { visibility: hidden; }
 @keyframes pintro-out { to { opacity: 0; transform: translate(-50%, 6px); } }
 @media (prefers-reduced-motion: reduce) { .pintro, .pintro.out { animation-duration: .01s; } }
 @media (max-height: 520px) { .pintro { bottom: 8px; padding: 8px 12px; } .pintro b { font-size: 18px; } .pintro p { font-size: 12.5px; } }
+/* Padişahlık: birlikler, tersane kızakları, Hassa Mimarları */
+.rw-ud { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.rw-ubar { grid-column: 1 / -1; display: flex; height: 9px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.08); margin-bottom: 4px; }
+.rw-ubar i { display: block; height: 100%; }
+.rw-mix .rw-tip { grid-column: 1 / -1; margin: 4px 0 0; }
+.rw-urow { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid rgba(232,194,122,.1); }
+.rw-urow > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.rw-urow b { color: var(--cream); font-size: 13.5px; }
+.rw-urow small { flex-basis: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+.rw-urow em { font-style: normal; color: var(--gold); font-size: 12px; white-space: nowrap; }
+.rw-urow .b.s { min-height: 32px; padding: 2px 9px; font-size: 12.5px; }
+.rw-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.rw-slip { padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(232,194,122,.14); font-size: 12.5px; }
+.rw-slip.on { box-shadow: inset 0 0 0 1px rgba(232,194,122,.5); }
+.rw-slip b { display: block; color: var(--cream); font-size: 13px; }
+.rw-slip small { color: var(--muted); }
+.rw-proj { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 9px 12px; margin: 6px 0; border-radius: 12px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(232,194,122,.16); }
+.rw-proj b { font: 600 16px var(--serif); color: var(--cream); }
+.rw-proj p { margin: 3px 0; font-size: 12.5px; color: var(--beige); }
+.rw-proj small { color: var(--gold); font-size: 12px; }
+.rw-proj.on { grid-template-columns: 1fr; }
+.rw-proj.on .rw-bar { width: 100%; margin: 4px 0 2px; }
+.rw-proj.done { grid-template-columns: 1fr auto; opacity: .8; }
+.rw-proj.done b { color: #b8d49a; }
+@media (max-width: 700px) { .rw-proj { grid-template-columns: 1fr; } }
+.rw-slip .rw-bar { display: block; width: 100%; margin: 5px 0 3px; }

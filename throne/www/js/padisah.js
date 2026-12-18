@@ -1,0 +1,198 @@
+// Padişahlık derinliği: ordunun sınıfları, Hassa Mimarları'nın büyük yapıları, tersane siparişleri ve gemi türleri.
+// Veri g.court.pad içinde durur; ordu ve donanmanın terkibi a.mix / f.mix (oranlar, toplamı 1).
+import { _t } from "./i18n.js";
+import { PROV, MONTHS_TR } from "./world.js";
+import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx } from "./realm.js";
+import { scaledCost } from "./court.js";
+import { clamp } from "./util.js";
+
+// ------------------------------------------------------------ birlikler
+// w: meydan gücü katsayısı, cost: 1.000 kişi için bin altın (ölçeksiz, eski toplama bedeliyle aynı birim)
+export const UNITS = [
+  { id: "yen", n: () => _t("Yeniçeri"), cost: 12, w: 1.4, need: "kapi", info: () => _t("Kapıkulu piyadesi, tüfekli ve talimli. Meydanın belkemiği. Yalnız İstanbul'da ya da kışlası olan şehirde yazılır; çok yazılırsa ocağa ecnebi karışır, disiplin düşer.") },
+  { id: "sip", n: () => _t("Tımarlı sipahi"), cost: 4, w: 1.1, winter: 0.6, info: () => _t("Dirliği karşılığı sefere gelen atlı. Ucuzdur; ama kışın tımarına döner. Kasım'dan Mart'a yazılmaz, kışın gücü azalır.") },
+  { id: "top", n: () => _t("Topçu ve cebeci"), cost: 10, w: 1.05, need: "tophane", info: () => _t("Top döker, top çeker. Meydanda az, kuşatmada çok iş görür. Tophanesi olan şehirde ya da İstanbul'da yazılır.") },
+  { id: "aza", n: () => _t("Azap ve levend"), cost: 3, w: 0.72, info: () => _t("Ücretli hafif piyade ve gönüllü. Ucuz ve çok; ama ilk saldırıda dağılabilir.") },
+];
+export const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u]));
+export const DEF_MIX = { yen: 0.24, sip: 0.42, top: 0.05, aza: 0.29 };
+const winterNow = g => g.m >= 10 || g.m <= 2;   // Kasım–Mart: tımarlılar kışlakta
+export function blend(m1, n1, m2, n2) {
+  const a = m1 || DEF_MIX, b = m2 || DEF_MIX, t = Math.max(1, n1 + n2), o = {};
+  for (const k of Object.keys(DEF_MIX)) o[k] = ((a[k] || 0) * n1 + (b[k] || 0) * n2) / t;
+  return o;
+}
+export function armyMul(g, a) {
+  if (!a.mix || !g.court || a.o !== g.player) return 1;
+  let m = 0;
+  for (const u of UNITS) m += (a.mix[u.id] || 0) * (u.id === "sip" && winterNow(g) ? u.w * u.winter : u.w);
+  // yeniçerinin hâli ocağın disiplinine bağlı
+  const d = g.court.disiplin == null ? 55 : g.court.disiplin;
+  m += (a.mix.yen || 0) * (d - 55) / 140;
+  return clamp(m, 0.6, 1.5);
+}
+export function siegeMul(g, list) {
+  const mine = list.filter(a => a.o === g.player && a.mix); if (!mine.length || !g.court) return 1;
+  const n = mine.reduce((t, a) => t + a.n, 0), tp = mine.reduce((t, a) => t + a.n * (a.mix.top || 0), 0) / Math.max(1, n);
+  return clamp(1 + (tp - 0.05) * 4 + (pDone(g, "tophane") ? 0.1 : 0), 0.85, 1.8);
+}
+const atCapital = p => p === "istanbul";
+export function canRecruit(g, p, id) {
+  const C = g.court, b = (C && C.bld[p]) || {};
+  if (id === "yen" && !atCapital(p) && !b.kisla) return _t("Yeniçeri yalnız İstanbul'da ya da kışlası olan şehirde yazılır.");
+  if (id === "top" && !atCapital(p) && !b.tophane) return _t("Topçu için bu şehirde tophane gerekir.");
+  if (id === "sip" && winterNow(g)) return _t("Tımarlılar kışlakta. Sipahi baharda, Hıdrellez'den önce yazılır.");
+  return null;
+}
+export const unitCost = (g, id, n) => Math.round(UNIT[id].cost * n / 1000 * (id === "top" && pDone(g, "tophane") ? 0.7 : 1) * 10) / 10;
+export function recruitType(g, p, id, n) {
+  const pl = g.player, k = g.c[pl], C = g.court;
+  if (g.owner[p] !== pl) return _t("Burası senin toprağın değil.");
+  if (g.siege[p]) return _t("Kuşatma altındaki şehirde asker toplanamaz.");
+  const lock = canRecruit(g, p, id); if (lock) return lock;
+  const cost = unitCost(g, id, n);
+  if (k.gold < cost) return _t("Hazine yetmiyor (") + Math.ceil(cost) + _t(" bin altın gerek).");
+  const mpNeed = id === "yen" ? n * 0.5 : n;   // devşirme: kaynağın yarısı kadar yer tutar
+  if (k.mp < mpNeed) return _t("Yeterli asker kaynağı yok.");
+  k.gold -= cost; k.mp -= mpNeed;
+  const mix = { yen: 0, sip: 0, top: 0, aza: 0, [id]: 1 }, mor = id === "yen" ? 0.75 : id === "aza" ? 0.5 : 0.62;
+  const here = g.armies.find(a => a.o === pl && a.p === p && !a.path.length && !a.ship);
+  if (here) { here.mix = blend(here.mix, here.n, mix, n); here.mor = (here.mor * here.n + mor * n) / (here.n + n); here.n += n; }
+  else addArmy(g, pl, p, n, { mor, mix });
+  if (id === "yen" && C) C.disiplin = clamp(C.disiplin - n / 1000 * (pDone(g, "yeniodalar") ? 0.3 : 0.6), 0, 100);
+  return null;
+}
+
+// ------------------------------------------------------------ gemiler ve tersane
+export const SHIPS = [
+  { id: "kad", n: () => _t("Kadırga"), cost: 2.5, mo: 2, batch: 10, w: 1, info: () => _t("Kürekli savaş gemisi; donanmanın çoğu budur.") },
+  { id: "bas", n: () => _t("Baştarda"), cost: 7, mo: 3, batch: 1, w: 2.4, info: () => _t("Kaptan-ı deryanın büyük kadırgası. Fenerli, kalabalık, ağır toplu.") },
+  { id: "mav", n: () => _t("Mavna"), cost: 5, mo: 3, batch: 3, w: 2, tech: 2, info: () => _t("Ağır kadırga: yandan da top atar. Gemi inşasının ikinci seviyesi gerekir.") },
+  { id: "kal", n: () => _t("Kalyon"), cost: 8, mo: 5, batch: 2, w: 3, tech: 3, info: () => _t("Yelkenli, yüksek bordalı. Açık denizde üstün. Gemi inşasının son seviyesi gerekir.") },
+];
+export const SHIP = Object.fromEntries(SHIPS.map(s => [s.id, s]));
+export const DEF_FMIX = { kad: 1, bas: 0, mav: 0, kal: 0 };
+export function fblend(m1, n1, m2, n2) {
+  const a = m1 || DEF_FMIX, b = m2 || DEF_FMIX, t = Math.max(1, n1 + n2), o = {};
+  for (const k of Object.keys(DEF_FMIX)) o[k] = ((a[k] || 0) * n1 + (b[k] || 0) * n2) / t;
+  return o;
+}
+export function fleetMul(g, f) {
+  if (!f.mix || f.o !== g.player) return 1;
+  let m = 0; for (const s of SHIPS) m += (f.mix[s.id] || 0) * s.w;
+  return clamp(m, 1, 2.6);
+}
+export const isYard = (g, p) => g.owner[p] === g.player && GEO.isPort[p] && (atCapital(p) || !!((g.court.bld[p] || {}).tersane));
+export const slipways = (g, p) => atCapital(p) ? 4 + (pDone(g, "kasimpasa") ? 4 : 0) : 2;
+export const shipOrderCost = (g, p, id) => { const S = SHIP[id]; return Math.round(S.cost * S.batch * ((g.court.bld[p] || {}).tersane || atCapital(p) ? 0.8 : 1) * (pDone(g, "kasimpasa") ? 0.85 : 1)); };
+export const shipMonths = (g, id) => Math.max(1, SHIP[id].mo - (pDone(g, "kasimpasa") ? 1 : 0));
+export function shipLock(g, id) { const S = SHIP[id]; if (S.tech && tech(g, g.player, "tersane") < S.tech) return _t("Gemi inşası seviyesi yetmiyor."); return null; }
+export function orderShips(g, p, id) {
+  const P = ensurePad(g), S = SHIP[id];
+  if (!isYard(g, p)) return _t("Burada tersane yok.");
+  const lock = shipLock(g, id); if (lock) return lock;
+  if (P.yard.filter(o => o.p === p).length >= slipways(g, p)) return _t("Bütün kızaklar dolu.");
+  const cost = shipOrderCost(g, p, id), k = g.c[g.player];
+  if (k.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın gerek).");
+  k.gold -= cost;
+  P.yard.push({ p, id, n: S.batch, left: shipMonths(g, id), tot: shipMonths(g, id) });
+  return null;
+}
+
+// ------------------------------------------------------------ Hassa Mimarları: büyük yapılar
+// cost: ölçekli (gelir katı), mo: ay, from: en erken yıl
+export const PROJ = [
+  { id: "selimiye", n: () => _t("Selimiye Camii (Edirne)"), cost: 70, mo: 9, from: 1569, info: () => _t("Mimar Sinan'ın 'ustalık eserim' dediği cami. Kubbesi Ayasofya'nınkini geçecek. Şan, huzur ve devlet nizamı getirir."), done: () => _t("Edirne'de Selimiye'nin kubbesi kapandı. Dört minaresi ovanın her yanından görünüyor.") },
+  { id: "kirkcesme", n: () => _t("Kırkçeşme su yolları"), cost: 16, mo: 4, from: 1566, info: () => _t("Belgrad ormanından şehre su getiren kemerlerin onarımı. Yazın susuzluk biter, halk rahatlar."), done: () => _t("Kırkçeşme sularına yeniden bol su aktı; çeşmelerin başında dualar okundu.") },
+  { id: "darussifa", n: () => _t("Darüşşifa"), cost: 18, mo: 5, from: 1566, info: () => _t("Hekimbaşının idaresinde hastane. Salgında ölümleri ve halkın huzursuzluğunu azaltır."), done: () => _t("Darüşşifa kapılarını açtı. İlk hastalara şerbet ve ilaç dağıtıldı.") },
+  { id: "tophane", n: () => _t("Tophane-i Âmire'nin genişletilmesi"), cost: 30, mo: 6, from: 1566, info: () => _t("Yeni ocaklar ve kalıplar. Topçu %30 ucuzlar, kuşatmalar hızlanır, topçuluk geliştirilebilir."), done: () => _t("Tophane'nin yeni ocaklarında ilk balyemez döküldü.") },
+  { id: "kasimpasa", n: () => _t("Kasımpaşa tersane gözleri"), cost: 34, mo: 6, from: 1566, info: () => _t("Haliç kıyısına yeni kızaklar. İstanbul'da 4 kızak daha açılır; gemiler bir ay erken ve daha ucuza yapılır."), done: () => _t("Kasımpaşa'da yeni gözler tamam. Haliç baştan başa kızak oldu.") },
+  { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, from: 1566, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
+  { id: "harem", n: () => _t("Harem-i Hümâyun'un genişletilmesi"), cost: 20, mo: 5, from: 1574, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
+  { id: "rasathane", n: () => _t("İstanbul Rasathanesi"), cost: 24, mo: 6, from: 1575, info: () => _t("Takiyüddin Efendi'nin gözlemevi, Tophane sırtlarında. Âlimlerin dünyada şanı yükselir; ama bazı ulema bunu uğursuz sayar."), done: () => _t("Rasathane tamam. Takiyüddin Efendi ilk gece kuyruklu yıldızı izledi.") },
+];
+export const PROJ_BY = Object.fromEntries(PROJ.map(x => [x.id, x]));
+export const pDone = (g, id) => !!(g.court && g.court.pad && g.court.pad.done[id]);
+const SINAN_DIES = 1588 * 12 + 3;   // Nisan 1588
+export const sinanAlive = g => monthIdx(g) < SINAN_DIES;
+export const MAX_WORKS = 2;
+export const projCost = (g, id) => scaledCost(g, PROJ_BY[id].cost);
+export function projLock(g, id) {
+  const P = ensurePad(g), X = PROJ_BY[id];
+  if (P.done[id]) return _t("Tamamlandı.");
+  if (P.work.some(w => w.id === id)) return _t("Yapılıyor.");
+  if (g.y < X.from) return X.from + _t(" yılından önce olmaz.");
+  if (P.work.length >= MAX_WORKS) return _t("Mimarbaşının elinde iki yapı var.");
+  if (g.owner.istanbul !== g.player) return _t("Başkent elinde değil.");
+  return null;
+}
+export function startProj(g, id) {
+  const lock = projLock(g, id); if (lock) return lock;
+  const P = ensurePad(g), X = PROJ_BY[id], cost = projCost(g, id), first = Math.round(cost * 0.3), k = g.c[g.player];
+  if (k.gold < first) return _t("Temel atmak için hazine yetmiyor (") + first + _t(" bin altın).");
+  k.gold -= first;
+  const mo = Math.round(X.mo * (sinanAlive(g) ? 1 : 1.25));
+  P.work.push({ id, prog: 0, mo, rest: cost - first, stall: 0 });
+  logEv(g, X.n() + _t(": temel atıldı"), (sinanAlive(g) ? _t("Mimar Sinan ") : _t("Mimarbaşı ")) + X.n() + _t(" için ilk taşı koydu."), "olay", [g.player]);
+  return null;
+}
+function applyDone(g, id) {
+  const C = g.court, k = g.c[g.player], bi = (C.bld.istanbul = C.bld.istanbul || {});
+  if (id === "selimiye") { k.pres += 20; C.nizam = clamp(C.nizam + 6, 0, 100); k.unrest = Math.max(0, k.unrest - 0.04); }
+  if (id === "kirkcesme") { C.nizam = clamp(C.nizam + 2, 0, 100); k.unrest = Math.max(0, k.unrest - 0.03); }
+  if (id === "darussifa") { C.nizam = clamp(C.nizam + 2, 0, 100); k.pres += 3; }
+  if (id === "tophane") bi.tophane = 1;
+  if (id === "kasimpasa") bi.tersane = 1;
+  if (id === "yeniodalar") { C.disiplin = clamp(C.disiplin + 8, 0, 100); bi.kisla = 1; }
+  if (id === "harem") { k.pres += 6; C.nizam = clamp(C.nizam + 1, 0, 100); }
+  if (id === "rasathane") { k.pres += 8; C.nizam = clamp(C.nizam - 1, 0, 100); }
+}
+
+// ------------------------------------------------------------ kurulum ve ay sonu
+export function ensurePad(g) {
+  const C = g.court; if (!C) return null;
+  if (!C.pad) C.pad = { work: [], done: {}, yard: [], sinanNote: 0 };
+  for (const a of g.armies) if (a.o === g.player && !a.mix) a.mix = { ...DEF_MIX };
+  for (const f of g.fleets) if (f.o === g.player && !f.mix) f.mix = { ...DEF_FMIX };
+  return C.pad;
+}
+export function padisahMonth(g, R) {
+  const P = ensurePad(g); if (!P) return;
+  const k = g.c[g.player];
+  // yapılar: her ay taksit ödenir; para yoksa iş durur
+  for (const w of P.work.slice()) {
+    const X = PROJ_BY[w.id], left = Math.max(1, w.mo - Math.round(w.prog * w.mo)), pay = Math.round(w.rest / left);
+    if (k.gold < pay) { w.stall = (w.stall || 0) + 1; if (w.stall === 1) logEv(g, X.n() + _t(": iş durdu"), _t("Hazine ustaların gündeliğini ödeyemedi; iskelede kimse yok."), "olay", [g.player]); continue; }
+    k.gold -= pay; w.rest -= pay; w.stall = 0;
+    w.prog = Math.min(1, w.prog + 1 / w.mo);
+    if (w.prog >= 0.999) {
+      P.work = P.work.filter(x => x !== w); P.done[w.id] = monthIdx(g);
+      applyDone(g, w.id);
+      logEv(g, X.n() + _t(" tamamlandı"), X.done(), "olay", [g.player]);
+      if (R && R.events) R.events.push({ t: X.n(), x: X.done() + _t("\n\nBu yapı artık sarayın görünümünde de duruyor."), quiet: false });
+    }
+  }
+  if (!sinanAlive(g) && !P.sinanNote) { P.sinanNote = 1; logEv(g, _t("Mimar Sinan vefat etti"), _t("Koca Mimar Sinan doksanını aşkın yaşında göçtü. Hassa Mimarları'nın başına Davud Ağa geçti; yapılar artık daha uzun sürecek."), "olay", [g.player]); }
+  // tersane: siparişler ilerler, biten gemiler limandaki donanmaya katılır
+  for (const o of P.yard.slice()) {
+    if (g.owner[o.p] !== g.player) { P.yard = P.yard.filter(x => x !== o); continue; }
+    o.left--;
+    if (o.left > 0) continue;
+    P.yard = P.yard.filter(x => x !== o);
+    const mix = { kad: 0, bas: 0, mav: 0, kal: 0, [o.id]: 1 };
+    const here = g.fleets.find(f => f.o === g.player && f.p === o.p && !f.path);
+    if (here) { here.mix = fblend(here.mix, here.n, mix, o.n); here.n += o.n; } else addFleet(g, g.player, o.p, o.n, { mor: 0.7, mix });
+    logEv(g, PROV[o.p].name + _t(" tersanesi"), o.n + " " + SHIP[o.id].n().toLowerCase() + _t(" kızaktan denize indi."), "olay", [g.player]);
+  }
+  // tamamlanan yapıların sürekli etkileri
+  if (P.done.darussifa) k.unrest = Math.max(0, k.unrest - 0.004);
+  if (P.done.kirkcesme && g.m >= 5 && g.m <= 7) k.unrest = Math.max(0, k.unrest - 0.004);
+  if (P.done.harem) k.gold -= 1;   // genişleyen sarayın masrafı
+}
+export const monthName = i => MONTHS_TR[((i % 12) + 12) % 12];
+
+// realm.js savaş hesabına kancalar
+hooksR.armyMul = armyMul;
+hooksR.siegeMul = siegeMul;
+hooksR.fleetMul = fleetMul;
+hooksR.blend = blend;
