@@ -1,4 +1,5 @@
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
+import { doorSound } from "./yerses.js";
 import { isSupporter } from "./premium.js";
 import { _t } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
@@ -391,7 +392,7 @@ function clickPalace(sx, sy) {
   if (U.busy) return;
   const H = hallAt(sx, sy);
   if (!H) { if (el("rw-side").classList.contains("open")) closeSide(); return; }
-  sound("click");
+  if (H.act === "court") doorSound("bigdoor"); else if (H.act === "harem" || H.act === "chron") doorSound("door"); else sound("click");
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
