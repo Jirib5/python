@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.63.0 güncellemesi: saltanat vazifeleri, divan makamları, Kütahya'dan gelenler
+- Saltanat vazifeleri: her yılın başında devletin hâline göre üç vazife çıkar (hazine, nizam, huzur, dava, elçi, sefer, fetih, deniz zaferi, yapı, ambar, yeniçeri disiplini, Enderun). Savaştaysan biri askerî olur. Yapılan vazife şan getirir; üçü birden yapılırsa hazineye bağış gelir; hiçbiri yapılmazsa divanda fısıltı başlar. Divan ekranında kart olarak görünür.
+- Divanın kalemiye ve ilmiye makamları: defterdar (hüneri geliri artırır, rüşvetçisi eksiltir), nişancı (nizamı her ay düzeltir), kazasker (adalet ününü yükseltir). Her birinin hüneri ve dürüstlüğü var; azledilebilir, ölür ya da çekilir; boşalan makama divan üç aday sunar.
+- Müsadere: rüşvetçi defterdarın konağı basılıp malına el konabilir. Kazasker kadılık satışına karşı müfettiş göndermeyi önerir.
+- Kütahya'dan gelenler: şehzadelikte yakın olduğun hocan Sinan Efendi kazasker, kayıp defterini bulduğun Kâtip Mehmed ya da satranç oynadığın Abdi Efendi nişancı, annenin kethüdasının oğlu defterdar adayı olur. İlki cülusta doğrudan makamına geçer.
+- Sekiz yeni saltanat nişanı: Vazifeşinas, Enderun'un hocası, Ustalık eseri, Gazi padişah, Denizlerin hâkimi, Adil padişah, Yeni asır, Döşeğinde ölen padişah. Saltanat bitince de nişanlar denetlenir.
+
 ## 0.62.0 güncellemesi: vasiyet, son söz ve saltanatın süresi
 - Saltanat gerçek oyun aylarıyla sayılır: üst çubukta "Padişah Mehmed · 3. yıl" görünür, son sözde "16 yıl 3 ay" gibi gerçek süre yazar.
 - Padişah ölmeden Aralık 1622'ye ulaşırsa saltanat orada biter: yaşlılıkla gelen ölüm sahnesi, vasiyet ve son söz.

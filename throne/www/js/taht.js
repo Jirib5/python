@@ -18,6 +18,8 @@ export function throneRels() {
   // Ablan İsmihan, Sokollu Paşa'nın eşi: onunla yakınlığın Paşa'ya da yansır
   o.sokollu = Math.round(avg("sokollu") + Math.max(0, avg("ismihan") - 60) * 0.8);
   o.itibar = Math.round(S.w.itibar ?? 10);
+  // Kütahya'dan gelenler (0.63): hocan, kütüphaneci Abdi Efendi ve kâtip padişahlıkta makam adayı olur
+  o.hoca = avg("hoca"); o.abdi = avg("abdi"); o.katip = cnt("katip_defter") >= 3 ? 1 : 0;
   o.yemin = cnt("ferhad_yemin") ? 1 : 0;
   o.husrev = cnt("husrev_sag") ? 1 : 0;   // Zigetvar'dan kurtarılan Deli Hüsrev
   o.casus = cnt("casus_cift") ? 1 : 0;

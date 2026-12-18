@@ -193,7 +193,9 @@ export const genSevk = (g, a) => { const P = pasha(g, a.gen); return P ? P.sevk 
 export function courtIncMul(g, c) {
   if (!g.court || c !== g.player) return 1;
   const S = pasha(g, g.court.sadr);
-  return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05);
+  const D = g.court.mk && g.court.mk.def;   // defterdar (makam.js): hüneri geliri artırır, rüşveti eksiltir
+  const dm = D ? (D.hb - 5) * 0.008 - (D.dur < 30 ? 0.03 : D.dur < 50 ? 0.01 : 0) : 0;
+  return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05) + dm;
 }
 // Oyuncu devletinin gelir dökümü: vergi kalemleri, imar yapıları, rüşvetin yediği pay.
 export function finance(g) {

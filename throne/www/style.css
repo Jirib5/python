@@ -2005,3 +2005,12 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-tr b { color: var(--gold, #e8c27a); margin-left: 3px; }
 .rw-tr em { font-style: normal; font-size: 11px; margin-left: 3px; }
 .rw-tr em.ok { color: #9db37a; } .rw-tr em.bad { color: #d9776a; }
+/* Saltanat vazifeleri (0.63.0) */
+.rw-vz ul { list-style: none; margin: 6px 0; padding: 0; font-size: 13.5px; }
+.rw-vz li { padding: 2px 0; }
+.rw-vz li.ok { color: #9db37a; }
+.rw-mk .mk-r { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(232,194,122,.14); }
+.rw-mk .mk-r b { font-size: 12px; color: var(--muted); font-weight: 400; grid-column: 1 / -1; }
+.rw-mk .mk-r span em { font-size: 11px; color: #d8b060; font-style: normal; }
+.rw-mk .mk-r small { grid-column: 1; }
+.rw-mk .mk-r button { grid-column: 2; grid-row: 2 / span 2; }
