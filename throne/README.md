@@ -31,6 +31,12 @@
 - Saltanatın son sözü padişahlık yıllarını da anar: Selimiye ve Hassa Mimarları'nın yapıları, kazanılan ve kaybedilen seferler (alınan şehirlerle), deniz zaferleri, kıtlık yılları ve ambar, veba ve Darüşşifa, ardında kalan şehzade ve sultanlar, seçilen vasiyet.
 - Yapılar, seferler ve deniz zaferleri saltanatın iyi ya da kötü anılmasına katkı yapar.
 - Veliaht seçmeden ölen padişahın oğulları varken son söz yanlışlıkla "oğul bırakmadın" diyordu; artık en büyük oğul tahta çıkar ve kardeşler arasındaki kavga anılır.
+- Enderun: devşirme oğlanları dört yıl kalem, kılıç ya da deniz üzerine okur; yetişen her biri yeni bir kubbe veziri olarak divana girer. Has Oda'ya alınanlar padişaha daha sadıktır; iki yılını dolduran erken çıkarılabilir; yılda bir Enderun'a ihsan edilebilir. Devşirme kanunu yıllık oğlan sayısını belirler. Böylece paşa havuzu tükenmez.
+- 1601-1622 tarihi: Kanije müdafaası, Celali fırtınası ve Kuyucu, Şah Abbas'la savaşlar (Tebriz, Revan, Sufiyan, Nasuh Paşa ve Serav barışları), Zitvatorok, Bocskai, Moskova'da Karışıklık Devri ve Romanovlar, Moriskolar, Prag penceresi ve Beyaz Dağ, Cecora ve Hotin. Avrupa'daki taht değişiklikleri 1621'e kadar sürer.
+- 1600 sonrası tarihî paşalar divana gelir: Tiryaki Hasan, Kuyucu Murad, Nasuh, Halil ve Öküz Mehmed.
+- Harem: Haseki doğumda ya da hastalıkla ölebilir; yas yılından sonra yeni bir Haseki seçilir (ya da kimse seçilmez). Yetişkin şehzade ve sultanlar da nadiren, vebada daha sık ölür. Sancaktaki oğlun siyaset yeteneği sancağı sakinleştirir ya da karıştırır. Valide ve Haseki nüfuzu artık işe yarar: güçlü Valide entrikayı azaltır, güçlü Haseki rüşvet ve masraf getirir, ikisi de güçlüyse huzur bozulur.
+- Padişahın özellikleri tahtta da değişir: adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir; yaşlandıkça kuvvet azalır. Divanda padişahın kartı bu değişimleri gösterir.
+- Kara savaşlarında ölen yeniçeriler ocağın mevcudundan düşer; ağır kayıplar morali bozar.
 
 ## 0.61.0 güncellemesi: ordu, inşaat, donanma, sefer
 - Ordu sınıfları: yeniçeri, tımarlı sipahi, topçu ve cebeci, azap. Her birinin gücü, bedeli ve şartı ayrı; ordunun terkibi savaş gücünü belirler. Kışın sipahi tımarına döner; çok yeniçeri yazmak ocağın disiplinini bozar; topçu kuşatmayı hızlandırır.

@@ -3,7 +3,7 @@
 // adalet puanı da halkın beş katmanının (reaya, esnaf, ulema, asker, saray) gönlünü belirler.
 import { _t } from "./i18n.js";
 import { monthIdx, incomeBase } from "./realm.js";
-import { courtFx as fx, T, alivePashas, WHO_NAME, EXTRA_LOOKS, scaledCost } from "./court.js";
+import { courtFx as fx, T, grow, alivePashas, WHO_NAME, EXTRA_LOOKS, scaledCost } from "./court.js";
 import { esc } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -327,7 +327,7 @@ export function adaletMonth(g, R) {
   // bulanık kalan hükümlerin gerçeği aylar sonra ortaya çıkar
   for (const P of (A.pend || []).filter(P => P.at <= now).slice(0, 1)) {
     A.pend = A.pend.filter(x => x !== P);
-    const d = P.right ? 2 : -3; A.v = clamp(A.v + d, 0, 100);
+    const d = P.right ? 2 : -3; A.v = clamp(A.v + d, 0, 100); if (P.right) { grow(g, "zeka", 0.8); grow(g, "gozlem", 0.5); } else grow(g, "sabir", 0.4);
     const e = A.log.find(e => e.i === P.i && e.t === P.t && !e.known); if (e) { e.known = true; e.d = d; }
     g.log.push({ y: g.y, m: g.m, t: _t("Gerçek ortaya çıktı: ") + P.t, x: P.x + "\n\n" + (P.right ? _t("Hükmün doğruymuş. Halk \"padişah gerçeği sezdi\" diyor.") : _t("Hükmün yanlışmış. Haksızlığa uğrayan taraf yeniden dilekçe yazdı; çarşıda söylenti dolaşıyor.")) });
   }
@@ -354,7 +354,7 @@ export function teftis(g) {
   const lock = teftisLock(g); if (lock) return { err: lock };
   const A = ensureAdl(g), C = g.court; g.c.osm.gold -= teftisCost(g); A.teftis = monthIdx(g);
   const n = 2 + Math.floor(rnd(0, 4)), cut = 6 + n * 2;
-  C.rusvet = clamp(C.rusvet - cut, 0, 100); A.v = clamp(A.v + 2, 0, 100);
+  C.rusvet = clamp(C.rusvet - cut, 0, 100); A.v = clamp(A.v + 2, 0, 100); grow(g, "gozlem", 0.6);
   A.mod.reaya = clamp(A.mod.reaya + 4, -30, 30); A.mod.esnaf = clamp(A.mod.esnaf + 2, -30, 30); A.mod.saray = clamp(A.mod.saray - 3, -30, 30);
   const t = _t`Müfettişler ${n} kadıyı rüşvetten azletti. Rüşvet ${cut} puan düştü; reaya sevindi, kadıları kayıran paşalar somurttu.`;
   g.log.push({ y: g.y, m: g.m, t: _t("Kadılar teftiş edildi"), x: t });

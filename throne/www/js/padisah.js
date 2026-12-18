@@ -4,7 +4,7 @@ import { _t } from "./i18n.js";
 import { PROV, MONTHS_TR } from "./world.js";
 import { COUNTRIES } from "./world.js";
 import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx, orderMove, atWar, pasha, landPath } from "./realm.js";
-import { scaledCost, assignGen, PASHAS } from "./court.js";
+import { scaledCost, assignGen, PASHAS, grow } from "./court.js";
 import { clamp } from "./util.js";
 
 // ------------------------------------------------------------ birlikler
@@ -246,7 +246,7 @@ function seferMonth(g, R) {
   const pl = g.player, k = g.c[pl], C = g.court;
   const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
   const end = (t, x, good, lost) => { P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; if (good) P.seferW = (P.seferW || 0) + 1; else if (lost) P.seferL = (P.seferL || 0) + 1; if (good) P.seferP = (P.seferP || []).concat(S.p).slice(-6); logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
-  if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
+  if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); if (S.sultan) { grow(g, "cesaret", 1.5); grow(g, "kuvvet", 0.5); } return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümâyun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
   if (!atWar(g, pl, S.foe) && g.owner[S.p] !== pl) { for (const a of alive) a.path = []; return end(_t("Sefer barışla bitti"), _t("Barış yapıldı; tuğlar indirildi. Ordular bulundukları yerde konakladı, kimse gazi olmadan döndü."), false); }
   if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false, true); }
   if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }

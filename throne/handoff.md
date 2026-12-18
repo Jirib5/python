@@ -14,7 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
-- 0.62.0 (lucid-dirac): saltanat süresi reignMonths/reignStr (court.js, C.culus), REIGN_END Aralık 1622 lastPage; vasiyet sahnesi (court.js vasiyetCh) ve padişahlık son sözü (padisah.js padEpilogue, realmui reignEnd içinde araya girer). Sayaçlar: pad.seferW/seferL/seferP, mev.kitN/vebaN.
+- 0.62.0 (lucid-dirac): saltanat süresi reignMonths/reignStr (court.js, C.culus), REIGN_END Aralık 1622 lastPage; vasiyet sahnesi (court.js vasiyetCh) ve padişahlık son sözü (padisah.js padEpilogue, realmui reignEnd içinde araya girer). Sayaçlar: pad.seferW/seferL/seferP, mev.kitN/vebaN. Enderun: enderun.js (C.end: pupils, grads; registerGrads court.js'de e_ paşalarını PASHAS'a yazar), enderunMonth realmui aylık döngüde, data-end işleyicisi. 1601-1622 olayları ve SUCCESSION world.js'de. Özellik gelişimi court.js grow(g,id,amt) ve C.tgain. harem.js: hasekiDies, ikbalScene (IKBAL), yetişkin ölümü, nüfuz etkileri. ocak.js: kara savaşı kaybı mevcuttan düşer.
 - 0.61.0 (lucid-dirac): padişahlık derinleşti (öbür dalın 0.60.0'ı sakal, 0.59.0'ı sarık tasarımı), kod `www/js/padisah.js` içinde.
   - Ordu sınıfları (UNITS) ve terkip (`a.mix`); savaş gücü `hooksR.armyMul/siegeMul/fleetMul` kancalarıyla `realm.js`'e bağlı.
   - Hassa Mimarları büyük yapıları (PROJ), tersane kızak siparişleri (`P.yard`), gemi türleri (`f.mix`).

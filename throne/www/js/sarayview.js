@@ -12,7 +12,7 @@ export const SW = 1000, SH = 640;
 export const HALLS = [
   { id: "tersane", x: 40, y: 34, w: 190, h: 92, act: "fleet", n: () => _t("Tersâne-i Âmire"), s: () => _t("Donanma") },
   { id: "arz", x: 455, y: 150, w: 120, h: 70, act: "rels", n: () => _t("Arz Odası"), s: () => _t("Dış ilişkiler") },
-  { id: "enderun", x: 640, y: 140, w: 120, h: 78, act: "chron", n: () => _t("Enderun Mektebi"), s: () => _t("Vakayiname") },
+  { id: "enderun", x: 640, y: 140, w: 120, h: 78, act: "enderun", n: () => _t("Enderun Mektebi"), s: () => _t("İç oğlanları ve vakayiname") },
   { id: "harem", x: 110, y: 170, w: 210, h: 160, act: "harem", n: () => _t("Harem"), s: () => _t("Harem ve hanedan") },
   { id: "saadet", x: 470, y: 236, w: 92, h: 62, act: "elci", n: () => _t("Bâbüssaâde"), s: () => _t("Elçiler ve bayramlar") },
   { id: "adalet", x: 338, y: 182, w: 56, h: 146, act: "halk", n: () => _t("Adalet Kulesi"), s: () => _t("Halk ve adalet") },
