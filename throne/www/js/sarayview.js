@@ -194,6 +194,11 @@ export function drawPalace(ctx, w, h, top, o) {
   c.fillStyle = "#b89a6a"; c.fillRect(102, 504, 76, 40); c.fillStyle = roof; c.beginPath(); c.moveTo(98, 504); c.lineTo(140, 488); c.lineTo(182, 504); c.fill();
   c.fillStyle = "#d8ccb0"; for (let i = 0; i < 6; i++) c.fillRect(104 + (i % 3) * 11, 548 - Math.floor(i / 3) * 7, 10, 6);
   if (PD.selimiye) { dome(c, 160, 492, 12, lead); for (const dx of [-16, -9, 9, 16]) { c.fillStyle = stone; c.fillRect(160 + dx - 1.5, 466, 3, 26); c.fillStyle = roof; c.beginPath(); c.moveTo(160 + dx - 2.5, 466); c.lineTo(160 + dx, 456); c.lineTo(160 + dx + 2.5, 466); c.fill(); } }
+  // uzakta selâtin camileri: Yeni Cami ve altı minareli Atmeydanı camii
+  const mosque = (x, y, r, mins) => { c.fillStyle = stone; c.fillRect(x - r * 1.6, y, r * 3.2, r * 0.9); dome(c, x, y, r, lead); for (const dx of [-r * 0.9, r * 0.9]) dome(c, x + dx, y + r * 0.15, r * 0.45, lead);
+    for (const dx of mins) { c.fillStyle = stone; c.fillRect(x + dx - 1.5, y - r * 2.1, 3, r * 2.1 + r * 0.9); c.fillStyle = roof; c.beginPath(); c.moveTo(x + dx - 2.5, y - r * 2.1); c.lineTo(x + dx, y - r * 2.1 - 9); c.lineTo(x + dx + 2.5, y - r * 2.1); c.fill(); } };
+  if (PD.selatin) mosque(1032, 560, 16, [-34, -27, -21, 21, 27, 34]); else if (wk("selatin")) scaffold(c, 1000, 536, 64, 46, wk("selatin").prog, t);
+  if (PD.yenicami) mosque(1032, 440, 11, [-20, 20]); else if (wk("yenicami")) scaffold(c, 1010, 420, 44, 36, wk("yenicami").prog, t);
   if (PW.length) crane(c, 130, 548, 70, t, PW.some(w => w.stall));
   // Bâb-ı Hümâyun
   c.fillStyle = wallD; c.fillRect(450, 590, 120, 46);
