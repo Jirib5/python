@@ -323,7 +323,7 @@ sceneExtras.push((sc, place) => {
 });
 (hooks.dailyMore = hooks.dailyMore || []).push(
   () => !fatherAway() && !counter("baba_oyun_bitti") && _mod() < 1050 ? { id: "babaoyun", title: _t("Babanla bahçede oyun"), place: "bahce", from: 960, to: 1050 } : null,
-  () => !flag("satranc_h") && _mod() < 1020 ? { id: "hocasatranc", title: _t("Hocanla satranç"), place: "kutuphane", from: 780, to: 1020 } : null);
+  () => !flag("satranc_h") && _mod() < 1080 ? { id: "hocasatranc", title: _t("Hocanla satranç"), place: "kutuphane", from: 930, to: 1080 } : null);
 function abdiExtra(sc, place, inMenu) {
   if (place === "kutuphane" && isBetween(780, 1050)) {
     if (hocaHere() && !inMenu) return null;   // hoca da buradaysa "♟ Satranç oyna" altında

@@ -1884,3 +1884,15 @@ body:has(#scene.hunting) #toasts { display: none; }
 .mv-warn { color: #f2b0a6; font-size: 13px; margin: 6px 0 0; }
 .mv-good { color: #cfe3ad; font-size: 13px; margin: 6px 0 0; }
 .hk-adl > .hk-log { display: block; margin-top: 8px; }
+
+/* ★ işaretli büyük olaylar ve divan: parlak, kendini belli eden seçenek */
+#sc-choices .b.star { position: relative; background: linear-gradient(115deg, #f6dc8e 0%, #e2b24e 45%, #b8812a 100%); color: #2a1206; border: 1.5px solid #fff0c0; font-weight: 700; text-shadow: 0 1px 0 rgba(255,245,210,.6); box-shadow: 0 0 0 2px rgba(227,178,78,.35), 0 0 18px rgba(246,200,90,.55); animation: starGlow 2.2s ease-in-out infinite; overflow: hidden; }
+#sc-choices .b.star .ch-why { color: #4a2a0a; opacity: .9; }
+#sc-choices .b.star::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: starShine 3.2s ease-in-out infinite; pointer-events: none; }
+#sc-choices .b.star:disabled { animation: none; filter: saturate(.4) brightness(.8); }
+#sc-choices .b.star:disabled::after { display: none; }
+.evc .evl li.star { border-color: #f3d27a; box-shadow: 0 0 0 1px rgba(243,210,122,.4), 0 0 16px rgba(246,200,90,.35); animation: starGlow 2.6s ease-in-out infinite; }
+.evc .evl li.star b { color: #ffe39a; text-shadow: 0 0 8px rgba(255,210,110,.55); }
+@keyframes starGlow { 0%, 100% { box-shadow: 0 0 0 2px rgba(227,178,78,.3), 0 0 10px rgba(246,200,90,.3); } 50% { box-shadow: 0 0 0 2px rgba(255,222,140,.7), 0 0 24px rgba(255,210,110,.75); } }
+@keyframes starShine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { #sc-choices .b.star, .evc .evl li.star { animation: none; } #sc-choices .b.star::after { display: none; } }

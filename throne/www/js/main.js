@@ -170,7 +170,7 @@ const ACTIONS = {
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Görevler, ipuçları ve haritada altın ok")) + `<div class="st-acts">`
+    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Günlük görevler ve ipuçları")) + `<div class="st-acts">`
       + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
@@ -187,7 +187,7 @@ const ACTIONS = {
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
   newgame() {
     modal(_t("Yeni oyun başlatılsın mı?"), _t("Şu anki kaydın silinir ve 16 Eylül 1566 sabahına dönersin."), [
-      { text: _t("Evet, yeni oyun"), fn: () => { $("title").hidden = false; flowNew(); } },
+      { text: _t("Evet, yeni oyun"), fn: () => { if (R.scene) closeScene(); deleteSlot(curSlot()); showTitle(); flowNew(); } },
       { text: _t("Vazgeç"), small: true },
     ]);
   },
@@ -362,7 +362,7 @@ function hideTitle() {
   if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
-const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => { if ($("title").hidden) showTitle(); }, skipLang === true); };
+const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === true); };
 // ---------- kayıt yerleri: üç ayrı oyun
 function slotHtml(i) {
   const d = slotData(i);
@@ -376,7 +376,7 @@ function slotHtml(i) {
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 function showSlots() {
-  modal(_t("Şehzade hikâyesi"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
+  modal(_t("Kayıtlar"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
 }
 function openSlot(i) {
   sound("click");

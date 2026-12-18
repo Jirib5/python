@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.42.1: oyuncu düzeltmeleri A partisi (kayıt akışı, Kayıtlar düğmesi, okçuluk puanı, düello bölgesi kuvvete bağlı, öğleden sonra dersi, parlayan ★ olaylar).
 - 0.42.0: padişahlık 5. parti: elçi kabulü (ahidname, barış, ittifak, haraç, Açe ve Babür), Ramazan ve Kurban bayramları, sur-i hümayun, padişah unvanları.
 - 0.41.0: padişahlık 4. parti: mevsimler, hasat ve devlet ambarı, iklim olayları (kuraklık, çekirge, sel, sert kış, bahar yağmurları), akçenin ayarı, fiyatlar, narh, tashih.
 - 0.40.0: padişahlık 3. parti: yeniçeri ulufesi ve morali, kazan kaldırma, tüfek talimi, Şeyhülislam ve fetva, 5 kanunluk kanunname, sultan külliyesi.

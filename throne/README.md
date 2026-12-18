@@ -21,6 +21,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.42.1 güncellemesi: oyuncu düzeltmeleri (A partisi)
+
+- Annenin ilk notundaki "altın ok" lafı kalktı; not artık yalnızca Bugün sekmesini gösteriyor. Ayarlardaki rehber açıklaması da "Günlük görevler ve ipuçları" oldu.
+- Ayarlar → Yeni oyun → Evet dendiği anda eski kayıt siliniyor; dil ekranında Geri'ye basınca eski oyun geri gelmiyor, başlık ekranına dönülüyor.
+- Başlık ekranındaki "Şehzade hikâyesi" düğmesi "Kayıtlar" oldu; kayıt penceresinin başlığı da "Kayıtlar".
+- Giriş anlatısı biterken başlık ekranı bir an görünmüyor: oyun, siyah ekran kararırken başlıyor.
+- Okçuluk taliminde değerlendirme 50 üzerinden: 45+ Mükemmel, 40+ Çok iyi, 35+ İyi, 20+ Fena değil.
+- Zırhlı sipahi düellosunda altın bölge artık rastgele büyümüyor: genişliği kuvvetine (ve kılıcına) göre, cesaretin biraz katkı yapıyor.
+- Hoca Sinan Efendi dershanede 07:30–12:00 ve 13:00–15:30 arası; 15:30–18:00 kütüphanede (satranç da bu saatlerde).
+- ★ işaretli olaylar (sancak divanı, arzuhal meclisi, büyük olaylar) seçeneklerde altın renkli ve parlayarak duruyor; Bugün sekmesinde de yıldızlı ve ışıltılı listeleniyor.
+
 ## 0.42.0 güncellemesi: elçiler, bayramlar ve unvanlar (padişahlık, 5. parti)
 - **Yeni pencere "Elçiler ve bayramlar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/elci.js`.
 - **Elçi kabulü:** yabancı elçiler birkaç ayda bir kendi istekleriyle gelir. Önce kabul şekli seçilir (büyük tören, olağan kabul ya da haftalarca bekletmek), sonra istek cevaplanır: ahidname (ticaret imtiyazı), barış (savaştaki devlet), ittifak (ortak düşman), Habsburg'un yıllık haracı, uzak diyarlardan Açe ve Babür elçileri. "Bekleyen elçileri divana çağır" ile elçi beklemeden çağrılabilir.
