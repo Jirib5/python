@@ -158,7 +158,7 @@ const SCREENS = {
       let acts = "";
       const sellable = canSell(it) === "ok", sellBtn = sellable ? btn(_t("Sat · ") + sellPrice(it), "sell", it.id, { s: 1 }) : "";
       if (it.special && !owned) {
-        acts += `<span class="tag">🔒 ${esc(it.special === "sup" ? _t("Yalnız kurucu destekçilere") : it.special === "prem" ? _t("Premium günlük ihsanıyla açılır") : _t("Yedi gün üst üste günlük ihsanını al"))}</span>`;
+        acts += `<span class="tag">🔒 ${esc(it.special === "sup" ? _t("Yalnız kurucu destekçilere") : it.special === "prem" ? _t("Premium günlük ihsanıyla açılır") : it.special === "kervan" ? _t("Yalnız Hacı Ömer'in kervanı getirir") : it.special === "sehir" ? _t("Yalnız Kütahya çarşısında") : _t("Yedi gün üst üste günlük ihsanını al"))}</span>`;
       } else if (it.kind === "horse") {
         if (owned) acts += horseState().cur === it.id ? _t`<span class="tag on">Bindiğin at</span>` : btn(_t("Bu ata geç"), "ride", it.id, { main: true }) + sellBtn;
         else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
@@ -395,7 +395,7 @@ function renderTop() {
   $("part").textContent = dayPart().name;
   $("date").textContent = fmtDate(dayIndex()) + ", " + weekday(dayIndex());
   { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
-  let place = LOCATIONS[S.p.loc];
+  let place = (R.scene && R.scene.city) || LOCATIONS[S.p.loc];
   if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];
   $("place").textContent = place;
   const pb = $("pause");
