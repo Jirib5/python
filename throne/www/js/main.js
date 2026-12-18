@@ -6,6 +6,7 @@ import { PLACES } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
+import { pickSound, tabSound } from "./yerses.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
 import "./places.js";
 import "./story.js";
@@ -97,7 +98,7 @@ function startNew(given) {
   if (R.scene) closeScene();
   newGame(given);
   showTab("bugun");
-  R.preview = true; setTimeout(showPreview, 700);
+  R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
 
 const ACTIONS = {
@@ -131,7 +132,7 @@ const ACTIONS = {
   go: id => goTo(id),
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
   backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
-  tab: id => { sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
+  tab: id => { tabSound(id) || sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
   cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
   buy(id) {
     const it = ITEM[id];
@@ -236,7 +237,7 @@ document.addEventListener("click", e => {
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
   if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
+  if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
   const v = e.target.closest("[data-vote]");
@@ -330,7 +331,7 @@ $("map").addEventListener("click", e => {
   const r = e.currentTarget.getBoundingClientRect();
   const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
   if (!id) return;
-  sound("click");
+  if (!pickSound(id)) sound("click");
   if (R.mapSel === id && !R.travelling) { goTo(id); return; }
   R.mapSel = id; R.html.saray = null; render();
 });

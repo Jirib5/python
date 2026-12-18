@@ -1,4 +1,5 @@
 // Sahneler: ortak iskelet, saray bahçesi, akşam sofrası; mekâna gitme.
+import { enterSound } from "./yerses.js";
 import { _t } from "./i18n.js";
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
 import { hurryRate, isPremium } from "./premium.js";
@@ -954,7 +955,7 @@ export function openScene(id) {
   document.querySelectorAll(".screen").forEach(s => s.hidden = true);
   $("app").classList.add("scene-open");
   const el = $("scene"); el.hidden = false; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
-  hooks.sound("page");
+  if (!enterSound(id)) hooks.sound("page");
   sc.enter();
   for (const f of sceneEnterHooks) try { f(id); } catch (e) { console.warn(e); }
   drawArt();
