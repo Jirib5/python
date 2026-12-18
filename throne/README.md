@@ -21,6 +21,33 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.46.0 güncellemesi: istihbarat, ticaret yolları, korsanlar
+
+Padişahlıkta yeni bir pencere: **İstihbarat ve ticaret**.
+
+- **Ticaret yolları:** İpek Yolu, Baharat Yolu, Akdeniz deniz yolu ve Karadeniz yolu her ay hazineye gelir getirir. Her yolun bir güvenliği var: savaş, isyan, Portekiz ve korsanlar düşürür; kervansaray ve liman onarımı yükseltir. Yolun ucundaki şehirleri kaybedersen yol kapanır.
+- **Korsanlar:** Akdeniz'de korsan tehdidi her ay büyür (İspanya ve Venedik'le savaşta daha hızlı, kışın yavaş). Kadırgaları altı aylık devriyeye çıkarabilirsin. Malta korsanlarının hacı gemisi baskını, Uskok akını ve Cezayir reislerinin levent izni isteği gibi seçimli olaylar var.
+- **İstihbarat:** Sekiz yabancı saraya casus gönderip ağı üç seviyeye kadar büyütebilirsin. Casuslar ordu, hazine, savaş ve ittifak raporları getirir. İkinci seviyeden sonra fesat çıkarabilirsin. Casus yakalanırsa inkâr, fidye ya da onu tanımamak arasında seçim yaparsın. İçerideki hafiyeler saraydaki tertiplerin büyümesini yavaşlatır.
+- **Harita yazıları:** Ülke adları artık ordu rozetlerinin, şehirlerin ve denizin üstüne düşmüyor; her ad birkaç yer arasından en boş olanına yazılıyor. Telefonda son haber etiketi üst çubuğun altına girmiyor.
+
+## 0.45.0 güncellemesi: hamam, selamlık ve gece
+
+- **Hamam:** soğuklukta halkın sohbetine kulak verebilirsin (çinici ustaları, kervancılar, sipahiler; padişahlık bölümünde yeni dedikodular). Bir de soğuk suyla yıkanmak var: cesaret ve dayanıklılık.
+- **Babanın huzuru:** ilk günlerde akşamüstü (17.30–19.00) selamlıkta babanın dairesine çıkabilirsin. Her gün başka bir konu açar (dersler, ağabeyin Murad, bir köylünün dilekçesi, itaatin sebebi); verdiğin cevap babanla ilişkini etkiler. Üçüncü sohbette bir kese verir. Bugün sekmesinde de görünür.
+- **Gece meclisi:** 20.30–21.00 arası babanın şairli, neyli meclisine kulak verebilirsin.
+- **Boş selamlık:** baban gittikten sonra boş minderinin başında durabilirsin.
+- **Odada gece:** pencereden yıldızlara bakmak (mevsime göre Ülker, Yedi Kardeş, Hacılar Yolu; yağmurda gök kapalı), kandil ışığında günce yazmak (yedi gecede alışkanlık olur) ve gece seslerini dinlemek.
+
+## 0.44.3 güncellemesi: ok talimi sadeleşti
+
+- Seçenek artık yalnız "Ok talimi (20 dk)". İlk talimde bir kez "nasıl oynanır" kartı çıkar (basılı tut, bırak, nefes, rüzgâr, 5 ok, altın halka); "Anladım" ile kapanır, bir daha çıkmaz.
+- Atış ekranındaki küçük yazılar kalktı (alttaki ipucu, nefes çubuğunun yazısı); üst şerit büyüdü; talim sırasında bildirimler şeridi örtmüyor.
+
+## 0.44.2 güncellemesi: ekran rehberi açıldı, at düzeltildi
+
+- Yeni oyunda ekran rehberi bir kez kendiliğinden açılır (karartma, altın halka, ok, zorunlu dokunma); Ayarlar → "Ekran rehberini yeniden aç".
+- Duran atın arka bacakları dik, kalçası gövdeyle bir; yanak çizgisi kalktı, çene altı sade.
+
 ## 0.44.1: temizlik
 
 - Hiçbir yerden çağrılmayan kod silindi: 26 kullanılmayan fonksiyon ve sabit (konuşan kişi portresi `drawSpeaker`, `motes`, `HARITA_TEST` dahil), 14 kullanılmayan içe aktarma, 5 boşta CSS kuralı. Oyun değişmedi.

@@ -6,11 +6,14 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **Padişahlık partileri (planlama belgesi B bölümü):** 6. istihbarat ağı, ticaret yolları ve korsanlar.
 - **Kütahya sarayının yeni çizimi:** bağlı kanatlar, üç avlu ve kapılar (taslak 3 onay bekliyor). Padişahlık sarayı (Topkapı) daha sonra.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.46.0: Parti H: istihbarat (casus ağları, fesat, hafiyeler), ticaret yolları, Akdeniz korsanları; harita yazıları çakışmıyor.
+- 0.45.0: Parti G: hamamda sohbet ve soğuk su, babanın huzuru ve gece meclisi, boş selamlık, odada yıldız seyri, günce ve gece sesleri.
+- 0.44.3: ok talimi: ilk seferki nasıl oynanır kartı, küçük yazılar kalktı.
+- 0.44.2: ekran rehberi yeni oyunda açılıyor; atın arka bacakları düzeltildi.
 - 0.44.1: temizlik (kullanılmayan kod, eski çeviri dökümleri).
 - 0.44.0: kısa düzeltmeler, yeni insan ve at çizimleri, hamam, şifahane, mutfak, selamlık sahneleri, odada yatak; öğretici rehber taslağı.
 - 0.43.0: kitaplar oyun bilgisi veriyor, telefonda tek sayfa okuma; yeni oturan insan çizimi, annenin dairesi eşyalı, dershane, savaş rüyası düzeltmeleri.

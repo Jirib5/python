@@ -21,7 +21,7 @@ import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
 import "./rehber.js";
-import { startTutorial } from "./ogretici.js";
+import { startTutorial, tutorialOn } from "./ogretici.js";
 import "./gorevler.js";
 import "./av.js";
 import "./diyarlar.js";
@@ -29,6 +29,7 @@ import "./kervan.js";
 import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
 import "./boards.js";
+import "./gece.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
@@ -172,6 +173,7 @@ const ACTIONS = {
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
     if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Günlük görevler ve ipuçları")) + `<div class="st-acts">`
+      + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
       + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
@@ -362,6 +364,9 @@ function hideTitle() {
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
   if (ihsanDue()) { let tries = 0; const t = () => { if (!S || !$("title").hidden) return; const fresh = dayIndex() === 0 && mod() < 600;   // ilk sabah: bölüm girişi, annenin notu ve divan varken bekle
     if (!fresh && $("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy)) showIhsan("sehzade"); else if (fresh || tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
+  // yeni oyunda ekran rehberi: giriş pencereleri kapanınca bir kez açılır
+  if (S && !S.w.ogretici && dayIndex() === 0) { let n = 0; const go = () => { if (!S || !$("title").hidden || S.w.ogretici) return;
+    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 1200); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === true); };
@@ -414,6 +419,7 @@ document.addEventListener("click", e => {
   if (k === "ihsan") return showIhsan("sehzade", true);
   if (k === "save") { closeModal(); return ACTIONS.save(); }
   if (k === "preview") { closeModal(); return showPreview(); }
+  if (k === "ogretici") { closeModal(); return startTutorial(); }
   if (k === "title") return showTitle();
   if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
   if (k === "new") return ACTIONS.newgame();

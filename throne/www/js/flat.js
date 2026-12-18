@@ -217,11 +217,12 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
     fill(col, [[h - 0.055, -0.52], [h - 0.042, -0.4], [h - 0.033, -0.31], [h - 0.027, -0.22], [h - 0.03, -0.105], [h - 0.012, -0.06], [h - 0.02, -0.01, 1], [h + 0.042, -0.01, 1], [h + 0.03, -0.05, 1], [h + 0.013, -0.085], [h + 0.018, -0.115], [h + 0.022, -0.22], [h + 0.03, -0.31], [h + 0.042, -0.41], [h + 0.05, -0.53]], dk(coat, k * 0.62));
     hoof([[h - 0.022, -0.035], [h + 0.034, -0.035], [h + 0.048, 0], [h - 0.024, 0]]);
   };
-  const hind = (h, k) => {
+  const hind = (h, k) => {   // dik duran arka bacak: kalça gövdenin içinden iner, aşık hafifçe geride
     const col = dk(coat, k);
-    fill(col, [[h + 0.1, -0.54], [h + 0.055, -0.41], [h + 0.026, -0.31], [h + 0.019, -0.2], [h + 0.024, -0.11], [h + 0.03, -0.07], [h + 0.044, -0.035, 1], [h - 0.012, -0.035, 1], [h - 0.006, -0.065], [h - 0.021, -0.1], [h - 0.02, -0.21], [h - 0.036, -0.3], [h - 0.032, -0.36], [h - 0.06, -0.47], [h - 0.09, -0.58]], dk(coat, k * 0.62));
-    hoof([[h - 0.012, -0.035], [h + 0.044, -0.035], [h + 0.058, 0], [h - 0.016, 0]]);
+    fill(col, [[h + 0.06, -0.56], [h + 0.05, -0.42], [h + 0.032, -0.31], [h + 0.022, -0.22], [h + 0.02, -0.115], [h + 0.026, -0.08], [h + 0.04, -0.035, 1], [h - 0.022, -0.035, 1], [h - 0.03, -0.1], [h - 0.03, -0.22], [h - 0.042, -0.29], [h - 0.05, -0.33], [h - 0.055, -0.42], [h - 0.07, -0.56]], dk(coat, k * 0.62));
+    hoof([[h - 0.022, -0.035], [h + 0.036, -0.035], [h + 0.05, 0], [h - 0.024, 0]]);
   };
+
   // uzaktaki iki bacak koyu, yakındakiler açık
   hind(-0.36, 0.8); front(0.3, 0.8);
   // kuyruk: sağrıdan kavisle çıkar, gür iner, ucu sallanır
@@ -234,14 +235,13 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   // gövde, boyun ve baş tek bir siluet: dikiş yok. Boyun noktaları başın sallanışıyla birlikte döner.
   const nod = Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.85 ? 0.18 : 0) + (o.eat || 0), cn = Math.cos(nod), sn = Math.sin(nod);
   const tf = ([a, b]) => [0.36 + a * cn - b * sn, -0.7 + a * sn + b * cn];
-  const NK = [[-0.14, -0.18], [0.0, -0.27], [0.12, -0.35], [0.2, -0.387], [0.27, -0.372], [0.35, -0.282], [0.42, -0.182], [0.465, -0.125], [0.478, -0.09], [0.46, -0.062], [0.42, -0.06], [0.37, -0.098], [0.31, -0.128], [0.255, -0.16], [0.2, -0.2], [0.15, -0.1], [0.13, 0.0]].map(tf);
-  fill(g, [[0.47, -0.62], [0.445, -0.53], [0.36, -0.47], [0.24, -0.435 - breathe], [0.05, -0.425 - breathe], [-0.13, -0.445], [-0.22, -0.5], [-0.3, -0.56], [-0.42, -0.6], [-0.5, -0.69], [-0.46, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81], ...NK]);
+  const NK = [[-0.14, -0.18], [0.0, -0.27], [0.12, -0.35], [0.2, -0.387], [0.27, -0.372], [0.35, -0.282], [0.42, -0.182], [0.465, -0.125], [0.478, -0.09], [0.46, -0.062], [0.42, -0.06], [0.36, -0.1], [0.29, -0.15], [0.225, -0.19], [0.17, -0.14], [0.14, -0.06], [0.13, 0.0]].map(tf);
+  fill(g, [[0.47, -0.62], [0.445, -0.53], [0.36, -0.47], [0.24, -0.435 - breathe], [0.05, -0.425 - breathe], [-0.13, -0.445], [-0.21, -0.465], [-0.29, -0.485], [-0.38, -0.51], [-0.46, -0.56], [-0.515, -0.67], [-0.47, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81], ...NK]);
   const tk = o.tack || (o.saddle ? { eyer: { col: "#7a1f2b", trim: "#E8C27A" } } : {});
   standTackBody(ctx, s, t, tk, breathe * s);
   // boyun ve baş: ara sıra başını sallar; yemlikte başını eğer
   ctx.save(); ctx.translate(s * 0.36, -s * 0.7); ctx.rotate(nod);
   // yanak, burun deliği, ağız
-  stroke(dk(coat, 0.8), [[0.22, -0.245], [0.27, -0.215], [0.31, -0.16]], 0.0035);
   E(ctx, dk(coat, 0.5), s * 0.455, -s * 0.105, s * 0.011, s * 0.007, -0.6);
   stroke(dk(coat, 0.55), [[0.462, -0.07], [0.44, -0.074], [0.42, -0.078]], 0.003);
   // kulaklar
@@ -569,9 +569,10 @@ SC.oda = c => {
   rug(ctx, 0, 722, VW, 120, "#6a1a24");
   // yatak: halının üstüne serilmiş döşek, yastık ve yorgan; gece içinde sen uyursun
   const lk = (hooks.playerLook && hooks.playerLook()) || {};
-  if (!c.awake && !c.o.empty) SC._lying(ctx, 760, 790, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: lk.robe || "#2f6b55" });
+  const asleep = c.o.asleep === undefined ? !c.awake : c.o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
+  if (asleep && !c.o.empty) SC._lying(ctx, 760, 790, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: lk.robe || "#2f6b55" });
   else { R(ctx, "rgba(0,0,0,.2)", 766, 774, 392, 18); R(ctx, "#efe6d2", 760, 750, 392, 34, "#b8a888"); R(ctx, "#2f4a6e", 860, 740, 290, 30, "#1a2a44"); ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 2; ctx.strokeRect(868, 746, 274, 18); E(ctx, "#f4efe4", 806, 748, 40, 14); }
-  if (c.awake && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
+  if (!asleep && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
 };
 // Duvardaki harita: babanın hediyesi. Kütahya'da yanıp sönen bir işaret, Zigetvar'a akan yol, Akdeniz'de bir kadırga.
 function wallMap(ctx, x, y, w, h, t) {
