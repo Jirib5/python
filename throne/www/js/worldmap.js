@@ -273,9 +273,9 @@ function badge(ctx, x, y, text, col, fs, sel) {
 }
 export const kfmt = n => n >= 1000 ? (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(".", ",")) + "B" : String(Math.round(n));
 
-// Ana çizim. st: { t, anim: {k (0..1), moves, battles, conquests}, sel, hover, preview, pickHi }
+// Ana çizim. st: { t, anim: {k (0..1), moves, battles, conquests}, sel, hover, preview }
 export function drawWorld(ctx, w, h, G, st) {
-  refreshTerr(G, st.pickHi || null);
+  refreshTerr(G);
   clampCam(w, h);
   const z = cam.z, t = st.t;
   ctx.fillStyle = "#8fa597"; ctx.fillRect(0, 0, w, h);
