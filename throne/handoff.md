@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.57.0 (lucid-dirac dalı).
+Son güncelleme: 2026-12-18, sürüm 0.82.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,12 +14,30 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.74.0 (lucid-dirac): realm.js guardTurn (aiTurn sonunda, g.court && player osm): seferde olmayan oyuncu ordularının savunması.
+- 0.73.0 (lucid-dirac): padisah.js ARCH/archOf (mimarbaşı ve süre çarpanı), PROJ'a yenicami ve selatin; sarayview surların dışında iki cami.
+- 0.72.0 (lucid-dirac): celali.js (C.cel={g,r:{nm,p,since,bought,took},used,killed,last}); celaliMonth döngüde seyirMonth'tan sonra; courtAct celsef/celsan.
+- 0.71.0 (lucid-dirac): seyir.js (C.sy: 3 ayda bir {i,y,m,gold,niz,adl,unr}, en çok 140); seyirHtml SVG grafikleri, gunHtml'den sonra.
+- 0.70.0 (lucid-dirac): realm.js kayıt yuvaları (throne_realm_slot_1..3; realmSlotInfo, saveRealmSlot, realmSlotRaw, putRealmRaw); realmui menu → slotMenu/loadSlot (closeRealm, REALM_KEY'e yaz, openRealm continue).
+- 0.69.0 (lucid-dirac): tabi.js (C.tb={v:{eflak,bogdan,erdel:{nm,sad,since,hil,paid,noHar}},hanSad,akin,hed,mihai}); tabiMonth döngüde gunMonth'tan sonra; courtAct thil/tazl/hhed/akin; world.js SUCCESSION'a Kırım hanları.
+- 0.68.0 (lucid-dirac): gun.js (C.gun={m,n,next,seen}); gunMonth realmui döngüsünün sonunda; gunHtml palaceCards'ın başında; courtAct "gun".
+- 0.67.0 (lucid-dirac): tebdil-i kıyafet ahval.js içinde (TEB dizisi, tebdilScene, C.ah.tebdil bekleme, tebN sayaç); courtui.js drawStreetBg (bg "sehir").
+- 0.66.0 (lucid-dirac): kaymakam padisah.js seferMonth içinde (S.kay: paşa id'si ya da "valide"; kaymakamScene, fesatScene; S.fired azledilenler).
+- 0.65.0 (lucid-dirac): ahval.js (C.ah: Surre her yıl recepMonth(y) ayında, Mekke osm ise; kahvehane söylentileri RUMORS öncelik listesi; kahvehane kapatma ahvalAct). Divan ekranındaki kartlar: vazife, makam, ahval, has oda, ocak.
+- 0.63.0 (lucid-dirac): vazife.js (C.vz: yıllık 3 vazife, POOL; vazifeMonth/vazifeHtml), makam.js (C.mk: def/nis/kaz; makamMonth, appointScene, müsadere ve kazasker sahneleri; defterdar etkisi realm.js courtIncMul içinde). Kütahya adayları taht.js throneRels'e eklenen hoca/abdi/katip ve anne yakınlığından gelir. Yeni nişanlar rewards.js g:"c".
+- 0.62.0 (lucid-dirac): saltanat süresi reignMonths/reignStr (court.js, C.culus), REIGN_END Aralık 1622 lastPage; vasiyet sahnesi (court.js vasiyetCh) ve padişahlık son sözü (padisah.js padEpilogue, realmui reignEnd içinde araya girer). Sayaçlar: pad.seferW/seferL/seferP, mev.kitN/vebaN. Enderun: enderun.js (C.end: pupils, grads; registerGrads court.js'de e_ paşalarını PASHAS'a yazar), enderunMonth realmui aylık döngüde, data-end işleyicisi. 1601-1622 olayları ve SUCCESSION world.js'de. Özellik gelişimi court.js grow(g,id,amt) ve C.tgain. harem.js: hasekiDies, ikbalScene (IKBAL), yetişkin ölümü, nüfuz etkileri. ocak.js: kara savaşı kaybı mevcuttan düşer.
+- 0.61.0 (lucid-dirac): padişahlık derinleşti (öbür dalın 0.60.0'ı sakal, 0.59.0'ı sarık tasarımı), kod `www/js/padisah.js` içinde.
+  - Ordu sınıfları (UNITS) ve terkip (`a.mix`); savaş gücü `hooksR.armyMul/siegeMul/fleetMul` kancalarıyla `realm.js`'e bağlı.
+  - Hassa Mimarları büyük yapıları (PROJ), tersane kızak siparişleri (`P.yard`), gemi türleri (`f.mix`).
+  - Sefer-i Hümâyun (`P.sefer`) ve Akdeniz donanma seferi (`P.cruise`; donanma seferdeyken `g.fleets`'ten çıkar).
+  - Durum `G.court.pad` içinde; aylık işler `padisahMonth` (realmui `nextMonth`).
+  - Sürüm üç yerde: config.js, sw.js ve index.html'deki "Sürüm" yazısı.
 - 0.57.0 (lucid-dirac): padişahlıkta harita kaldırıldı, saray görünümü geldi (`www/js/sarayview.js`). Öbür dalın 0.56.0'a kadarki işleri alındı. Çeviriler `tools/i18n/en_51.json` içinde (öbür dal en_50 kullanıyor, çakışmasın diye).
-  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında ve Cihan devlet seçiminde kaldı.
+  - Harita yalnızca şehzade yıllarındaki "bakma" ekranında kaldı (Cihan devlet seçimi ekranı kaldırıldı).
   - Hedef seçimi `targetModal`, tersane `fleetModal`, şehir listesi `myArmiesModal` içinde (`realmui.js`).
 
 - 0.44.1 temizliği bitti ve test edildi (aşağıda nasıl). İki dalda da aynı commit var.
-- Bekleyen karar: Cihan modundan kalan "devlet seçimi" (aşağıda 06). Kullanıcı onay vermeden silinmeyecek.
+- Cihan modundan kalan "devlet seçimi" ekranı ve "Yeni devlet seç" düğmesi kaldırıldı (`claude/cihan-sil` dalı). Devlet yıkılınca/çökünce çıkan düğme Cihan kaydını silip ana menüye döndürür (`realmui.js` içinde `endRealm`).
 - PR #1 bu temizlikle 182 dosya / 39.114 satırdan 164 dosya / 34.667 satıra indi.
 - Oyunun claude.ai sayfası (slug `19117146-cc0c-4fd3-afe5-552641d34184`) 0.44.1'e güncellendi.
 
@@ -63,12 +81,6 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 06 Sıradaki adım
 
-1. Kullanıcıya sor: Cihan devlet seçimi silinsin mi? Kalıntılar şunlar:
-   - `www/js/realmui.js` içinde `showPick`.
-   - Menüdeki "Yeni devlet seç" (satır ~844).
-   - Devlet yıkılınca/çökünce çıkan "Devlet seç / Yeniden başla" seçenekleri (satır ~309, ~317).
-   - `U.mode === "pick"` dalları.
-   Onay gelirse bu düğmeler ana ekrana dönmeye bağlanır.
-2. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
-3. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
-4. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").
+1. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
+2. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
+3. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").

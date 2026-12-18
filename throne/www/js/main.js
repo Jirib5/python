@@ -6,6 +6,7 @@ import { PLACES } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
+import { pickSound, tabSound } from "./yerses.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
 import "./places.js";
 import "./story.js";
@@ -13,7 +14,9 @@ import "./letters.js";
 import "./dream.js";
 import "./arcs.js";
 import "./events.js";
-import "./calendar.js";
+import { weatherOf } from "./calendar.js";
+import { ambience } from "./ambience.js";
+import "./placeintro.js";
 import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
@@ -39,13 +42,13 @@ import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
-import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
+import { settings, saveSettings, setSound, initAudio, sound } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
-import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
@@ -95,7 +98,7 @@ function startNew(given) {
   if (R.scene) closeScene();
   newGame(given);
   showTab("bugun");
-  R.preview = true; setTimeout(showPreview, 700);
+  R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
 
 const ACTIONS = {
@@ -129,7 +132,7 @@ const ACTIONS = {
   go: id => goTo(id),
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
   backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
-  tab: id => { sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
+  tab: id => { tabSound(id) || sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
   cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
   buy(id) {
     const it = ITEM[id];
@@ -186,7 +189,7 @@ const ACTIONS = {
     $("modal").classList.add("setm");
   },
   about() {
-    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder."));
+    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
   },
   save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -234,7 +237,7 @@ document.addEventListener("click", e => {
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
   if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
+  if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
   const v = e.target.closest("[data-vote]");
@@ -328,7 +331,7 @@ $("map").addEventListener("click", e => {
   const r = e.currentTarget.getBoundingClientRect();
   const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
   if (!id) return;
-  sound("click");
+  if (!pickSound(id)) sound("click");
   if (R.mapSel === id && !R.travelling) { goTo(id); return; }
   R.mapSel = id; R.html.saray = null; render();
 });
@@ -337,8 +340,10 @@ $("map").addEventListener("click", e => {
 document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
 function updateAmbient() {
   if (!S) return;
-  const loc = R.scene ? S.p.loc : null, m = mod(), day = m >= 330 && m < 1170;
-  ambient(loc === "bahce" || loc === "hamam" ? "water" : "none", loc === "bahce" && day);
+  // yolculuk, rüya ve kapalı başlık ekranında ortam sesi susar
+  const place = R.scene && !R.travelling ? (R.scene.amb || S.p.loc) : null;
+  let di = 0; try { di = dayIndex(); } catch (e) { return; }
+  ambience(place, mod(), dateFor(di).mo, weatherOf(di).id);
 }
 
 // ---------- başlık ekranı
@@ -356,7 +361,7 @@ function showTitle() {
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
-  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
+  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION + " · Şeref Ali Kalaycı · Kerem Kaya";
   $("title").hidden = false;
   drawTitle();
 }

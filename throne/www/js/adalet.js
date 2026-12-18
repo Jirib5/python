@@ -3,7 +3,7 @@
 // adalet puanı da halkın beş katmanının (reaya, esnaf, ulema, asker, saray) gönlünü belirler.
 import { _t } from "./i18n.js";
 import { monthIdx, incomeBase } from "./realm.js";
-import { courtFx as fx, T, alivePashas, WHO_NAME, EXTRA_LOOKS, scaledCost } from "./court.js";
+import { courtFx as fx, T, grow, alivePashas, WHO_NAME, EXTRA_LOOKS, scaledCost } from "./court.js";
 import { esc } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -197,6 +197,42 @@ const CASES = [
       { side: "b", t: _t("Kadıya güvenim tam; şikâyet reddedildi"), k: { reaya: -3, ulema: 3 }, rusvet: 0.6, r: _t("Köylüler eli boş döndü. Kadı efendi sarayın arkasında olduğunu artık biliyor.") },
       { side: "m", t: _t("Kadının yerini değiştir, soruşturma sürsün"), need: ["siyasi", 25], k: { reaya: 2, ulema: 1 }, rusvet: -0.5, r: _t("Kadı başka bir kazaya gönderildi. Müfettişler işini bitirince karar verilecek.") },
     ] }; },
+  () => { const a = _t`${pick(TOWN)} Aşağı Köyü kethüdası ${pick(MEN)}`, b = _t`Değirmenci ${pick(MEN)}`; return {
+    id: "su", t: _t("Su hakkı"), A: [a, L.koylu()], B: [b, L.esnaf()], ta: 0.55,
+    x: _t`${a} şikâyetçi: "${b} dereye bent çekti, değirmenine su topluyor. Aşağıdaki bostanlarımız kurudu." Değirmenci "Bent atamdan kalma; köylüler suyu israf ediyor" diyor.`,
+    kadi: _t("Su, eskiden nasıl paylaşılıyorsa öyle paylaşılır. Yeni bent eski hakkı bozamaz; ama eski bendi kimse yıkamaz."),
+    probe: _t("Köyün yaşlılarını ve eski hüccetleri getirt"),
+    pa: _t("Yaşlılar tek ağızdan söyledi: bent geçen yıl yükseltilmiş. Eski hüccette suyun yarısı aşağı köyün."),
+    pb: _t("Hüccet bulundu: bent yüz yıllık, değirmenin hakkı yazılı. Köylüler suyu kendi aralarında kavga edip harcamış."),
+    o: [
+      { side: "a", t: _t("Bent eski yüksekliğine indirilsin"), k: { reaya: 6, esnaf: -2 }, r: _t("Mimarlar gidip bendi ölçtü, fazlası söküldü. Su aşağı köye yeniden aktı.") },
+      { side: "b", t: _t("Bent eskidir; değirmencinin hakkı"), k: { reaya: -4, esnaf: 3 }, r: _t("Değirmenci hücceti göğsüne bastı. Köylüler başları önde döndü.") },
+      { side: "m", t: _t("Su günlere bölünsün, nöbetle kullanılsın"), need: ["zeka", 30], k: { reaya: 3, esnaf: 1 }, r: _t("Kadı bir su nöbeti defteri yazdı: üç gün değirmene, dört gün bostanlara.") },
+    ] }; },
+  () => { const a = _t`Tüccar ${pick(MEN)} Çelebi`, b = _t`Derbentçi ${pick(MEN)} Ağa`; return {
+    id: "derbent", t: _t("Geçitte haraç"), A: [a, L.sarraf()], B: [b, L.sipahi()], ta: 0.6,
+    x: _t`Halep'ten gelen ${a} anlatıyor: "Toroslardaki geçitte ${b} kanunda olmayan bir 'yol akçesi' istedi, vermeyince yükümü bir gece alıkoydu." Derbentçi "Eşkıya yolu kesiyor; muhafızların parasını kim verecek?" diyor.`,
+    kadi: _t("Derbentçi yolu korur, karşılığında vergiden muaf olur. Kervandan para almak ona yasaktır."),
+    probe: _t("Kervandaki öbür tüccarları ve sancakbeyinin mektubunu getirt"),
+    pa: _t("Öbür tüccarlar da aynı şeyi anlattı: derbentçi her kervandan para alıyor, eşkıyayla da iş birliği yapıyormuş."),
+    pb: _t("Sancakbeyi yazmış: o ay geçitte gerçekten eşkıya baskını olmuş, derbentçi iki adamını kaybetmiş. Tüccar korumanın bedelini vermek istememiş."),
+    o: [
+      { side: "a", t: _t("Derbentçi azledilsin, alınan geri verilsin"), k: { esnaf: 6, asker: -2 }, rusvet: -1, r: _t("Derbentçinin muafiyeti kaldırıldı. Kervancılar haberi Halep'ten Bursa'ya taşıdı.") },
+      { side: "b", t: _t("Derbentçi yolu korudu; tüccar ödesin"), k: { esnaf: -4, asker: 2 }, r: _t("Tüccar parayı saydı, yüzü kıpkırmızı. Derbentçi selam verip çıktı.") },
+      { side: "m", t: _t("Geçide hazineden muhafız ücreti bağlansın"), gold: -3, k: { esnaf: 3, asker: 2 }, r: _t("Derbentçilere hazineden ücret bağlandı; artık kervandan tek akçe alamayacaklar.") },
+    ] }; },
+  () => { const a = _t`Kalfa ${pick(MEN)}`, b = _t`Kazancı ${pick(MEN)} Usta`; return {
+    id: "gedik", t: _t("Ustalık hakkı"), A: [a, L.genc()], B: [b, L.esnaf()], ta: 0.5,
+    x: _t`Kazancılar çarşısından ${a} huzurda: "On iki yıldır ${b} yanında çalışırım. Ustalık icazetimi vermiyor, dükkân açmamı engelliyor." Usta "Eli daha olgun değil; lonca kanunu böyle" diyor.`,
+    kadi: _t("Ustalığı lonca ihtiyarları verir. Ama usta, kalfasını haksız yere tutarsa kethüda ona hesap sorar."),
+    probe: _t("Kalfanın yaptığı bir kazanı lonca ihtiyarlarına muayene ettir"),
+    pa: _t("İhtiyarlar kazanı evirip çevirdi: kusursuz. Ustanın, kalfayı ucuz işçi olarak elde tutmak istediği anlaşıldı."),
+    pb: _t("İhtiyarlar kazanın lehimini kırdı: içi çürük. Kalfa sabırsız; usta haklı."),
+    o: [
+      { side: "a", t: _t("Kalfaya icazet verilsin"), k: { esnaf: 3, reaya: 2 }, r: _t("Kalfanın beline peştamal bağlandı. Çarşıya yeni bir dükkân açıldı.") },
+      { side: "b", t: _t("Lonca kanunu sürer; kalfa beklesin"), k: { esnaf: 2, reaya: -2 }, r: _t("Kalfa başını eğdi. Usta onu yine örsün başına gönderdi.") },
+      { side: "m", t: _t("Bir yıl sonra ihtiyarlar yeniden sınasın"), need: ["zeka", 25], k: { esnaf: 2, reaya: 1 }, r: _t("Hüküm deftere geçti: bir yıl sonra kalfa yeniden sınanacak.") },
+    ] }; },
 ];
 
 // ---------- sahne
@@ -220,7 +256,7 @@ function verdict(g, cs, o, known) {
   let tail;
   if (o.side === "m") tail = _t("Orta yolu buldun. Adalet terazisi biraz doğruldu.");
   else if (known) tail = right ? _t("Gerçeği bilerek hükmettin. Adalet terazisi doğruldu.") : _t("Gerçeği bildiğin hâlde öbür tarafı tuttun. Bunu duyan herkes hükümlerine artık şüpheyle bakacak.");
-  else tail = _t("Hükmün doğru muydu? Bunu belki hiç öğrenemeyeceksin.");
+  else { tail = _t("Hükmün doğru muydu? Belki bir gün öğrenirsin."); (A.pend || (A.pend = [])).push({ at: now + 3 + Math.floor(rnd(0, 4)), i: now, t: cs.t, right, x: cs.truth === "a" ? cs.pa : cs.pb }); }
   return { text: o.r + "\n\n" + tail };
 }
 const optList = (g, cs, known) => cs.o.map(o => ({ t: o.t, need: o.need, cost: o.gold && o.gold < 0 ? -o.gold : 0, fx: g => verdict(g, cs, o, known) }));
@@ -288,6 +324,13 @@ export function adaletMonth(g, R) {
   A.v = clamp(A.v + (50 - A.v) * 0.004 - (C.rusvet > 60 ? 0.15 : 0), 0, 100);
   C.nizam = clamp(C.nizam + (A.v - 50) / 1500, 0, 100);
   if (A.v < 35) C.rusvet = clamp(C.rusvet + 0.08, 0, 100);
+  // bulanık kalan hükümlerin gerçeği aylar sonra ortaya çıkar
+  for (const P of (A.pend || []).filter(P => P.at <= now).slice(0, 1)) {
+    A.pend = A.pend.filter(x => x !== P);
+    const d = P.right ? 2 : -3; A.v = clamp(A.v + d, 0, 100); if (P.right) { grow(g, "zeka", 0.8); grow(g, "gozlem", 0.5); } else grow(g, "sabir", 0.4);
+    const e = A.log.find(e => e.i === P.i && e.t === P.t && !e.known); if (e) { e.known = true; e.d = d; }
+    g.log.push({ y: g.y, m: g.m, t: _t("Gerçek ortaya çıktı: ") + P.t, x: P.x + "\n\n" + (P.right ? _t("Hükmün doğruymuş. Halk \"padişah gerçeği sezdi\" diyor.") : _t("Hükmün yanlışmış. Haksızlığa uğrayan taraf yeniden dilekçe yazdı; çarşıda söylenti dolaşıyor.")) });
+  }
   // lakap
   const t = A.v >= 80 ? "adil" : A.v <= 20 ? "zalim" : A.title === "adil" && A.v >= 72 ? "adil" : A.title === "zalim" && A.v <= 28 ? "zalim" : null;
   if (t !== A.title) {
@@ -303,6 +346,19 @@ export function adaletMonth(g, R) {
     A.next = now + 2 + Math.floor(rnd(0, 2));
     if (sc) R.events.push({ court: sc });
   }
+}
+// kadı teftişi: yılda bir, rüşveti azaltır; kadılar ve saray çevresi hoşnut olmaz
+export const teftisCost = g => scaledCost(g, 8);
+export function teftisLock(g) { const A = ensureAdl(g); if (A.teftis != null && monthIdx(g) - A.teftis < 12) return _t`Son teftişten bu yana bir yıl geçmedi (${12 - (monthIdx(g) - A.teftis)} ay).`; if (g.c.osm.gold < teftisCost(g)) return _t("Hazine yetmiyor."); return null; }
+export function teftis(g) {
+  const lock = teftisLock(g); if (lock) return { err: lock };
+  const A = ensureAdl(g), C = g.court; g.c.osm.gold -= teftisCost(g); A.teftis = monthIdx(g);
+  const n = 2 + Math.floor(rnd(0, 4)), cut = 6 + n * 2;
+  C.rusvet = clamp(C.rusvet - cut, 0, 100); A.v = clamp(A.v + 2, 0, 100); grow(g, "gozlem", 0.6);
+  A.mod.reaya = clamp(A.mod.reaya + 4, -30, 30); A.mod.esnaf = clamp(A.mod.esnaf + 2, -30, 30); A.mod.saray = clamp(A.mod.saray - 3, -30, 30);
+  const t = _t`Müfettişler ${n} kadıyı rüşvetten azletti. Rüşvet ${cut} puan düştü; reaya sevindi, kadıları kayıran paşalar somurttu.`;
+  g.log.push({ y: g.y, m: g.m, t: _t("Kadılar teftiş edildi"), x: t });
+  return { text: t };
 }
 export const canConvene = g => { const A = ensureAdl(g); return !!A && monthIdx(g) - A.last >= 1; };
 export function conveneNow(g) { const A = ensureAdl(g); if (!canConvene(g)) return null; A.next = monthIdx(g) + 3; return mezalimScene(g); }
@@ -323,6 +379,8 @@ export function halkHtml(g) {
   }
   h += `</div><p class="rw-tip">${esc(_t("Öfkeli reaya isyanı büyütür, öfkeli esnaf hazineyi kurutur, küskün ulema nizamı aşındırır, huzursuz asker disiplini bozar, küskün saray tertip kurar. Memnun olanlar tersini yapar."))}</p>`;
   if (A.log.length) h += `<h3 class="hk-h">${esc(_t("Son hükümler"))}</h3><div class="hk-log">` + A.log.map(e => `<p><span>${MONTH3(e.i)}</span> <b>${esc(e.t)}</b> — ${esc(e.v)} ${e.known ? (e.d > 0 ? "<i class='ok'>⚖ +" + e.d + "</i>" : "<i class='bad'>⚖ " + e.d + "</i>") : "<i>⚖ ?</i>"}</p>`).join("") + `</div>`;
+  const pn = (A.pend || []).length; if (pn) h += `<p class="rw-tip">${esc(_t`Gerçeği bulanık kalan ${pn} hükmün aslı zamanla ortaya çıkacak.`)}</p>`;
+  h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><p class="rw-tip">${esc(_t("Müfettişler kazaları dolaşır, rüşvet alan kadıları azleder. Rüşvet düşer, reaya sevinir; kadıları kayıran saray çevresi hoşnut olmaz. Yılda bir yapılır."))} ${esc(_t("Rüşvet"))}: ${Math.round(g.court.rusvet)} · ${esc(_t("bedel"))} ${teftisCost(g)}</p>`;
   const wait = Math.max(0, A.next - monthIdx(g));
   h += `<p class="rw-tip">${esc(wait ? _t`Sıradaki Divân-ı Mezâlim ${wait} ay sonra kendiliğinden toplanacak.` : _t("Divân-ı Mezâlim bu ay toplanacak."))}</p>`;
   return h;

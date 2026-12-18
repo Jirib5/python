@@ -10,6 +10,44 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.83.0: kanunname, arz dilekçeleri, barış pazarlığı, Hint seferi, salgın
+- 0.82.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
+- 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)
+- 0.81.0: Has Oda (taht odası), İmar Dairesi (kendi toprakları haritası, kasaba, arsa, tarla, istimlak), mühürlü daireler
+- 0.80.0: hanedanla devam: padişah 1622'den önce ölürse veliahtla sürer (cülus, bahşiş, Kafes)
+- 0.79.0: iki dal yeniden birleşti (Kerem'in 0.75–0.78'i ve ordu savunması)
+- 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
+- 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
+- 0.79.0: büyük işler ve İstanbul (kanallar, Elizabeth mektupları, Kutsal İttifak dengesi, iskân, İstanbul paneli, zorluk, rehber)
+- 0.78.0: saray ve hanedan (has oda ağaları, Darüssaade, veraset, köşkler, şairler, loncalar, tütün, damatlar), ordu ve dış işler (savaş meclisi, serhad, Kırım atlıları, dragoman, sığınmacılar, madenler, iaşe)
+- 0.77.0: saltanatın ayrıntıları: cülus sikkesi, Mısır irsaliyesi, esirler, ordugâh, Cuma selamlığı, tahrir, şehzade mektupları, hekimbaşı, eşref saati, Neden değişti?
+- 0.76.0: - 0.76.0: divan işleri (kadı, mukataa, bezirgânbaşı, humbaracı/lağımcı, giden elçi, tımar, şenlik, tarikat, patrik, basma kitap), kaftan ve hamam çizimi
+- 0.75.0: - 0.75.0: hamam yeniden (peştemal, göbek taşı, kurnada yıkanma), şal başörtüsü, kol ve el düzeltmeleri
+- 0.74.0 (lucid-dirac): ordu savunması: seferde olmayan ordular kendi topraklarını savunur
+- 0.74.0: iki dal birleşti (padişahlık 0.73 + çizim 0.65–0.66)
+- 0.73.0: Sinan'ın çırakları (Davud, Dalgıç Ahmed, Sedefkâr Mehmed), Yeni Cami ve Atmeydanı Selâtin Camii (diğer oturum)
+- 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
+- 0.72.0: Celali zinciri: biriken güç, tarihî reisler, paşa seferi, sancak verme, Kuyucu yolu, şehir alma (diğer oturum)
+- 0.71.0: Saltanatın seyri: dört küçük grafik (diğer oturum)
+- 0.70.0: Padişahlıkta üç kayıt yuvası (diğer oturum)
+- 0.69.0: Bağlı beylikler: Eflak/Boğdan/Erdel beyleri, haraç, hil'at, azil ve üç aday, Mihal Voyvoda 1594, Kırım hanına hediye ve akıncı, Kırım hanlarının tahta geçişleri (diğer oturum)
+- 0.68.1: çizim dalının 0.63.0'ı birleşti (tek parça kollar, yeni başörtüsü biçimi)
+- 0.68.0: Padişahın bir günü: aylık uğraş seçimi (Divan, Harem, Av, İlim, Ocak) ve beş küçük sahne (diğer oturum)
+- 0.67.0: Tebdil-i kıyafet: beş İstanbul sahnesi, sokak arka planı (diğer oturum)
+- 0.66.0: Sefer ve kaymakam: padişahın yokluğunda İstanbul'u kaymakam ya da Valide yönetir, fesat sahnesi (diğer oturum)
+- 0.65.0: Surre alayı, kahvehane söylentileri ve kahvehane yasağı (diğer oturum)
+- 0.64.0: iki dal birleşti (padişahlık 0.61–0.63 ve çizim 0.61–0.62)
+- 0.63.0: Saltanat vazifeleri, defterdar/nişancı/kazasker makamları, müsadere, Kütahya'dan gelenler, sekiz yeni saltanat nişanı (diğer oturum)
+- 0.62.0: Padişahın vasiyeti, padişahlık yıllarını anan son söz, saltanatın gerçek süresi ve Aralık 1622 sonu; Enderun, 1601-1622 tarihi ve yeni paşalar, Haseki ölümü ve yeni Haseki, nüfuzun etkileri, özelliklerin tahtta gelişmesi, yeniçeri kayıpları (diğer oturum)
+- 0.61.0: Padişahlık: ordu sınıfları, Hassa Mimarları, tersane, Sefer-i Hümâyun, Akdeniz seferi, imar defteri (diğer oturum)
+- 0.64.0 (çizim dalı): yer sesleri ve kapılar, kare işaret, tek rehber
+- 0.63.0 (çizim dalı): tek parça kollar, yeni başörtüsü biçimi
+- 0.62.0 (çizim dalı): kürek eller, omuz örtüsü, göz renkleri
+- 0.61.0 (çizim dalı): başörtüleri, saç ve kulak örtülü
+- 0.60.0: sakal, bıyık ve oturuş düzeltmeleri
+- 0.59.0: Yeni sarık ve karakter tasarımı (bütün karakterler)
+- 0.58.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı
+- 0.57.0: Padişahlık saraydan yönetilir; dünya haritası kaldırıldı (diğer oturum)
 - 0.56.0: Test raporu R6b: arayüz, ihsan, mağaza, yapım süresi, kış devriyesi, elçiler, yüzler
 - 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
 - 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)

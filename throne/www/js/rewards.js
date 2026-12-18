@@ -152,6 +152,14 @@ export const NISAN = [
   { id: "c_on_yil", g: "c", name: _t("On yıllık saltanat"), desc: _t("On yıl hüküm sür."), test: () => G && G.turn >= 120 },
   { id: "c_nizam", g: "c", name: _t("Nizam-ı âlem"), desc: _t("Devlet nizamını 75'in üstüne çıkar."), test: () => G && G.court && G.court.nizam >= 75 },
   { id: "c_hazine", g: "c", secret: true, name: _t("Borçsuz hazine"), desc: _t("Hiç borcun yokken hazineyi 1.000 bin altının üstüne çıkar."), test: () => G && me() && me().gold >= 1000 && !(G.court && G.court.debt > 0) },
+  { id: "c_vazife", g: "c", name: _t("Vazifeşinas"), desc: _t("On saltanat vazifesini yerine getir."), test: () => G && G.court && G.court.vz && G.court.vz.ok >= 10 },
+  { id: "c_enderun", g: "c", name: _t("Enderun'un hocası"), desc: _t("Enderun'dan bir vezir yetiştir."), test: () => G && G.court && G.court.end && G.court.end.grads.length >= 1 },
+  { id: "c_selimiye", g: "c", name: _t("Ustalık eseri"), desc: _t("Selimiye Camii'ni tamamlat."), test: () => G && G.court && G.court.pad && !!G.court.pad.done.selimiye },
+  { id: "c_sefer3", g: "c", name: _t("Gazi padişah"), desc: _t("Üç seferden zaferle dön."), test: () => G && G.court && G.court.pad && (G.court.pad.seferW || 0) >= 3 },
+  { id: "c_deniz5", g: "c", name: _t("Denizlerin hâkimi"), desc: _t("Beş deniz savaşı kazan."), test: () => G && G.stats && G.stats.navWon >= 5 },
+  { id: "c_adil", g: "c", name: _t("Adil padişah"), desc: _t("Adalet ününü 80'in üstüne çıkar."), test: () => G && G.court && G.court.adl && G.court.adl.v >= 80 },
+  { id: "c_asir", g: "c", name: _t("Yeni asır"), desc: _t("Padişahken 1601 yılını gör."), test: () => G && G.court && G.y >= 1601 },
+  { id: "c_tam", g: "c", secret: true, name: _t("Döşeğinde ölen padişah"), desc: _t("Saltanatını Aralık 1622'ye kadar sürdür."), test: () => G && G.court && !!G.court.fullReign },
   { id: "ihsan7", g: "b", name: _t("Sadakat"), desc: _t("Yedi gün üst üste günlük ihsanını al."), test: () => ihsanInfo().best >= 7 },
   { id: "ihsan30", g: "b", secret: true, name: _t("Kadim dost"), desc: _t("Otuz gün günlük ihsan al."), test: () => ihsanInfo().total >= 30 },
 ];
@@ -181,15 +189,45 @@ export function checkNisan() {
 // her yarım oyun saatinde bir bak
 minuteListeners.push(m => { if (m % 30 === 0) checkNisan(); });
 
+// Sayılabilen nişanlarda ilerleme: [şimdiki, hedef]
+const okcuB = k => (((S.w.okcu || {}).best || {})[k] || 0);
+const PROG = {
+  kitap1: () => [booksDone(), 1], kitap3: () => [booksDone(), 3], gizli_kitap: () => [S.w.books.siyasetname || 0, 10],
+  kemankes: () => [S.w.best.archery || 0, 40], atli_okcu: () => [okcuB(5), 30], elma3: () => [okcuB(6), 30], mum3: () => [okcuB(7), 30],
+  rozet3: () => [Object.keys(S.w.rozet || {}).length, 3], divan5: () => [(S.w.divan || {}).wise || 0, 5],
+  hazine12: () => [((((S.w.vault || {}).hz) || {}).docs || []).length, 12], avci: () => [(S.w.av || {}).best || 0, 150],
+  muneccim: () => [(((S.w.vault || {}).gz) || {}).pages || 0, 10], kilic: () => [c().kilic_zafer || 0, 5],
+  yaris1: () => [racesWon(), 1], yaris3: () => [racesWon(), 3], ders7: () => [streakN("ders"), 7], talim7: () => [streakN("talim"), 7],
+  soz5: () => [c().soz_tuttu || 0, 5], ruya5: () => [Object.keys((S.w.dreams && S.w.dreams.seen) || {}).length, 5], hediye5: () => [gifts(), 5],
+  itibar30: () => [Math.floor(S.w.itibar || 0), 30], akce500: () => [Math.floor(S.w.akce), 500], bolum3: () => [S.w.chapter || 1, 3],
+  c_fetih: () => [(G.stats || {}).taken || 0, 1], c_fetih10: () => [(G.stats || {}).taken || 0, 10], c_on_yil: () => [Math.floor((G.turn || 0) / 12), 10],
+  c_nizam: () => [Math.round((G.court || {}).nizam || 0), 75], c_hazine: () => [Math.round(me().gold), 1000],
+  ihsan7: () => [ihsanInfo().best, 7], ihsan30: () => [ihsanInfo().total, 30],
+};
+export function nisanProg(id) {
+  const f = PROG[id]; if (!f) return null;
+  const NEED = { s: () => S, c: () => G && me() };
+  const g = (NISAN.find(n => n.id === id) || {}).g;
+  if (NEED[g] && !NEED[g]()) return null;
+  try { const [a, b] = f(); return Number.isFinite(a) ? [Math.max(0, Math.min(a, b)), b] : null; } catch (e) { return null; }
+}
+const bar = id => {
+  const p = nisanProg(id); if (!p) return "";
+  return `<span class="ni-bar" role="progressbar" aria-valuenow="${p[0]}" aria-valuemax="${p[1]}"><span style="width:${Math.round(p[0] / p[1] * 100)}%"></span></span><em class="ni-num">${p[0]} / ${p[1]}</em>`;
+};
+
 export function showNisan() {
+  checkNisan();
   const got = nisanGot(), n = nisanCount(), nx = nextUnvan(n);
+  const from = [...UNVAN].reverse().find(([k]) => k <= n)[0], pct = nx ? Math.round((n - from) / (n - from + nx.need) * 100) : 100;
   let html = _t`<p>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? " · " + nx.need + _t(" nişan sonra: ") + esc(nx.name) : ""}</p>`
+    + `<div class="ni-top"><span class="ni-bar big"><span style="width:${pct}%"></span></span><em class="ni-num">${nx ? esc(unvan(n)) + " → " + esc(nx.name) : esc(_t("En yüksek unvan"))}</em></div>`
     + _t`<p class="small">Nişanlar bu cihaza kaydedilir; yeni oyuna başlasan da seninle kalır.</p>`;
   for (const g of Object.keys(GROUPS)) {
     html += `<h4 class="ni-g">${GROUPS[g]}</h4><div class="ni-grid">`;
     html += NISAN.filter(x => x.g === g).map(x => {
       const ok = !!got[x.id], hide = x.secret && !ok;
-      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(got[x.id]) : ""}</small></div></div>`;
+      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(got[x.id]) : ""}</small>${ok || hide ? "" : bar(x.id)}</div></div>`;
     }).join("") + `</div>`;
   }
   modal(_t("Nişanlar"), html, [{ text: _t("Kapat"), main: true }], "", true);
