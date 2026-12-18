@@ -21,6 +21,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.42.0 güncellemesi: elçiler, bayramlar ve unvanlar (padişahlık, 5. parti)
+- **Yeni pencere "Elçiler ve bayramlar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/elci.js`.
+- **Elçi kabulü:** yabancı elçiler birkaç ayda bir kendi istekleriyle gelir. Önce kabul şekli seçilir (büyük tören, olağan kabul ya da haftalarca bekletmek), sonra istek cevaplanır: ahidname (ticaret imtiyazı), barış (savaştaki devlet), ittifak (ortak düşman), Habsburg'un yıllık haracı, uzak diyarlardan Açe ve Babür elçileri. "Bekleyen elçileri divana çağır" ile elçi beklemeden çağrılabilir.
+- **Bayramlar:** Ramazan ve Kurban bayramları hicri takvime göre her yıl kayar; pencerede sıradaki iki bayram yazar. Bayram sabahı sadaka, kapıkulu bahşişi ya da sade bayramlaşma seçilir.
+- **Sur-i Hümayun:** yedi yaşını geçmiş şehzadeler için sünnet düğünü; sade, on beş gün ya da elli iki gün. Büyük şenlik halkın her kesimini sevindirir ve elçileri etkiler.
+- **Unvanlar:** Gazi, Fâtih, Sâhib-kırân, Kanun koyucu, Adil, Hayrat sahibi, Eli açık, Elçilerin padişahı; kötü işlerden de Zalim ve Kalpazan padişah. Kazanılan unvanlar sahneyle duyurulur ve son sözde yazılır.
+
 ## 0.41.0 güncellemesi: mevsim, hasat ve fiyatlar (padişahlık, 4. parti)
 - **Yeni pencere "Mevsim ve ambar"** (Cihan ekranında sağ panel). Yeni dosya `www/js/mevsim.js`. Üst çubuktaki tarihin yanında artık mevsim de yazar.
 - **Mevsimler:** kışın düşman toprağında kışlayan ordu erir ve morali düşer, denizdeki donanma fırtınaya yakalanabilir, Mısır'dan buğday gelmez.
