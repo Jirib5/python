@@ -1186,16 +1186,31 @@ function lastBreath(g, R) {
   const poison = C.plot > 45 && roll(0.5);
   const x = poison ? _t("Akşam yemeğinden sonra midene bir ateş düştü. Hekimbaşı yüzünü buruşturdu, tası kokladı ve sustu. Gece boyunca has odada mumlar yandı.")
     : _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
-  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${g.y - 1574} yıl sürdü.`,
-    ch: [{ t: _t("Gözlerini kapa"), main: true, fx: () => ({ gameover: true, died: true, text: poison ? _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") : _t("Padişah, kısa bir hastalığın ardından vefat etti. Cenaze namazında Süleymaniye avlusu doldu taştı.") }) }] } });
+  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${g.y - 1574} yıl sürdü.` + (poison ? "" : _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.")),
+    ch: poison ? [{ t: _t("Gözlerini kapa"), main: true, fx: () => ({ gameover: true, died: true, text: _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") }) }] : vasiyetCh(g) } });
   return true;
+}
+// Vasiyet: hastalıkla gelen ölümde son bir söz. Seçim son söze yazılır.
+function vasiyetCh(g) {
+  const C = g.court, H = C.harem, sons = H && H.kids ? H.kids.filter(k => k.alive && k.g === "e") : [];
+  const v = C.flags.veliaht && C.flags.veliaht !== "?" ? C.flags.veliaht : null;
+  const die = (id, x) => () => { C.vasiyet = id; return { gameover: true, died: true, text: x + "\n\n" + _t("Padişah, kısa bir hastalığın ardından vefat etti. Cenaze namazında Süleymaniye avlusu doldu taştı.") }; };
+  const ch = [];
+  if (v) ch.push({ t: _t("Veliahta öğütlerini yazdır"), main: true, fx: die("ogut", _t`Kâtip titreyen ellerle yazdı: "Oğlum ${v}: adaleti elden bırakma, ulufeyi geciktirme, kimsenin malına el uzatma." Mektup mühürlendi, Manisa'ya ulak çıktı.`) });
+  else if (sons.length) { const k = sons.slice().sort((a, b) => a.born - b.born)[0];
+    ch.push({ t: _t`Veliaht ilan et: Şehzade ${k.name}`, main: true, fx: g => { H.veliaht = k.id; C.flags.veliaht = k.name; return die("veliaht", _t`Son nefesinde vezirleri çağırdın: "Tahtımın vârisi: Şehzade ${k.name}." Divan başını eğdi; kavga çıkmadan ulak yola düştü.`)(g); } }); }
+  if (sons.length > 1) ch.push({ t: _t("Kardeş kanı dökülmesin, de"), fx: die("kan", _t("\"Oğullarımdan hiçbirinin kanına girilmesin.\" Sözün kâğıda geçti. Kanun-ı kadîm bu kez susmak zorunda kaldı.")) });
+  ch.push({ t: _t("Hazinenin bir kısmını sadaka olarak dağıt"), fx: g => { g.c.osm.gold = Math.round(g.c.osm.gold * 0.75); return die("sadaka", _t("Hazinenin dörtte biri İstanbul'un fakirlerine, imaretlere ve medreselere dağıtıldı. O hafta şehirde kimse aç yatmadı."))(g); } });
+  ch.push({ t: _t("Sessizce gözlerini kapa"), main: !ch.some(c => c.main), fx: die("sessiz", _t("Son sözünü kimse duymadı. Belki bir dua, belki bir isim.")) });
+  return ch;
 }
 // Saltanatın hükmü: iyi ya da kötü bir son söz
 export function epilogue(g) {
   const C = g.court, s = g.stats || {}, k = g.c.osm, yrs = g.y - 1574;
   const land = (s.taken || 0) - (s.lostP || 0), wars = (s.won || 0) - (s.lost || 0), nz = C.nizam;
   const bld = Object.values(C.bld || {}).reduce((t, b) => t + Object.values(b).reduce((u, v) => u + v, 0), 0);
-  const score = (nz - 45) * 1.2 + land * 2.5 + wars * 1.5 + Math.min(20, (bld - 6) * 1.5) + (k.unrest < 0.08 ? 6 : -6) + Math.min(15, k.pres / 8);
+  const PD = C.pad || {}, padB = Object.keys(PD.done || {}).length * 2 + ((PD.seferW || 0) - (PD.seferL || 0)) * 2 + Math.min(6, PD.navWins || 0);
+  const score = (nz - 45) * 1.2 + land * 2.5 + wars * 1.5 + Math.min(20, (bld - 6) * 1.5) + (k.unrest < 0.08 ? 6 : -6) + Math.min(15, k.pres / 8) + padB;
   const good = score >= 15;
   const title = nz >= 65 && nz >= 40 + land * 2 ? _t("Âdil") : wars >= 6 || land >= 5 ? _t("Gazi") : bld >= 14 ? _t("Yapıcı") : good ? _t("Kanunşinas") : nz < 30 ? _t("Bedbaht") : _t("Sessiz");
   const P = [];
@@ -1207,8 +1222,14 @@ export function epilogue(g) {
   if (land > 0) P.push(_t`Sınırları genişlettin: ${land} şehir senin zamanında Osmanlı oldu.`); else if (land < 0) P.push(_t`Senin zamanında ${-land} şehir elden çıktı.`);
   if (bld >= 10) P.push(_t("Camilerin, medreselerin ve kervansarayların hâlâ ayakta; kitabelerinde adın okunuyor."));
   const v = C.flags.veliaht;
-  P.push(v && v !== "?" ? _t`Tahta oğlun Şehzade ${v} çıktı. Cülus günü senin kılıcını kuşandı.` : _t("Ardında bir oğul bırakmadın; taht hanedanın uzak bir koluna geçti ve saray yıllarca kaynadı."));
+  const liveSons = C.harem && C.harem.kids ? C.harem.kids.filter(k => k.alive && k.g === "e").sort((a, b) => a.born - b.born) : [];
+  P.push(v && v !== "?" ? _t`Tahta oğlun Şehzade ${v} çıktı. Cülus günü senin kılıcını kuşandı.`
+    : liveSons.length ? _t`Veliaht seçmeden gittin. Tahta en büyük oğlun Şehzade ${liveSons[0].name} çıktı; ama kardeşler arasındaki sancak kavgası yıllarca sürdü.`
+    : _t("Ardında bir oğul bırakmadın; taht hanedanın uzak bir koluna geçti ve saray yıllarca kaynadı."));
+  const VS = { ogut: _t("Veliahta yazdırdığın öğüt mektubu, sonraki padişahların hazine odasında saklandı."), veliaht: _t("Son nefesindeki tek cümle tahtı kavgasız devretti."),
+    kan: _t("\"Kardeş kanı dökülmesin\" vasiyetin hanedanın kaderini değiştirdi; şehzadeler sancaklarında yaşadı."), sadaka: _t("Ölüm döşeğinde dağıttığın sadaka, halkın dilinde bir dua olarak kaldı.") };
+  if (VS[C.vasiyet]) P.push(VS[C.vasiyet]);
   if (C.murad && C.murad.st === "olu" && C.flags.kardes) P.push(_t("Kardeşinin kanı, saltanatının üzerinde hep bir gölge olarak kaldı."));
   P.push(good ? _t("Bir şehzade olarak başladığın yol burada bitti. İyi bir yoldu.") : _t("Bir şehzade olarak başladığın yol burada bitti. Belki bir başka hayatta daha iyisi yazılır."));
-  return { good, title, text: P.join("\n\n") };
+  return { good, title, parts: P, text: P.join("\n\n") };
 }

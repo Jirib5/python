@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.61.0: Padişahın vasiyeti ve padişahlık yıllarını anan son söz (diğer oturum)
 - 0.60.0: Padişahlık: ordu sınıfları, Hassa Mimarları, tersane, Sefer-i Hümâyun, Akdeniz seferi, imar defteri (diğer oturum)
 - 0.59.0: Yeni sarık ve karakter tasarımı (bütün karakterler)
 - 0.58.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı

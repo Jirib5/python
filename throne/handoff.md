@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.60.0 (lucid-dirac dalı).
+Son güncelleme: 2026-12-18, sürüm 0.61.0 (lucid-dirac dalı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.61.0 (lucid-dirac): vasiyet sahnesi (court.js vasiyetCh) ve padişahlık son sözü (padisah.js padEpilogue, realmui reignEnd içinde araya girer). Sayaçlar: pad.seferW/seferL/seferP, mev.kitN/vebaN.
 - 0.60.0 (lucid-dirac): padişahlık derinleşti (öbür dalın 0.59.0'ı sarık tasarımı), kod `www/js/padisah.js` içinde.
   - Ordu sınıfları (UNITS) ve terkip (`a.mix`); savaş gücü `hooksR.armyMul/siegeMul/fleetMul` kancalarıyla `realm.js`'e bağlı.
   - Hassa Mimarları büyük yapıları (PROJ), tersane kızak siparişleri (`P.yard`), gemi türleri (`f.mix`).
