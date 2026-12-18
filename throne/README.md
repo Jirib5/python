@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.66.0 güncellemesi: iç bahçe baştan
+- Güller artık top değil: her gül taç yaprakları ve içe kıvrılan sarmalıyla çiziliyor; renk, boy ve açıklık her birinde farklı, aralarında goncalar var.
+- Sol tarhta gül fidanları; sağ tarhta Osmanlı laleleri (alevli olanlar da var), sümbüller ve karanfil kenarlığı.
+- Fıskiye yolun ortasında, sekizgen mermer havuzda; tarhlara taşmıyor.
+- Arkada yan yana ağaçlar; zemin taş döşeli, çimen yalnız ağaç diplerinde.
+- Arkadaki kötü görünen çalılar yerine nar ağaçları: çatallı gövde, öbek yapraklar, taçlı narlar; mevsime göre çiçek, meyve ya da çıplak dal.
+- Sağdaki bina artık cami: kasnaklı dilimli kubbe, köşe kubbecikleri, revak, şerefeli minare, alemler.
+- Soldaki saray kanadı işlemeli: çini kuşak, kafesli sivri kemerli pencereler, saçak payandaları, kitabeli taçkapı.
+- Duvarlarda kuş köşkleri; kuşlar uçup gelip tüneğe konuyor ve içeri giriyor.
+- Bahçede kuş sesleri: serçe, ispinoz, bülbül, kumru.
+- Osmanlı bahçe eşyaları: fenerler (gece yanar), çiçekli toprak küpler, minderli mermer sekiler.
+
 ## 0.65.0 güncellemesi: selamlık kâtibi, muhafızlar, kalkan kol, mangala sonucu
 - Selamlık: kâtip artık kapı önünde yerde değil; duvar dibindeki kendi sedirinde, yastıklara yaslanmış oturuyor. Önünde rahle, yanında divit ve dürülü kâğıtlar.
 - Muhafızlar: kollar gövdeye yakın sarkıyor, el teberin sapını kavrıyor; arada bir sağa sola bakıyorlar. Pabuçlar sade: yuvarlak topuk, ucu hafif kalkık.
