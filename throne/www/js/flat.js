@@ -342,40 +342,60 @@ export function seated(ctx, x, y, s, o = {}) {
   ctx.strokeStyle = dk(o.cushion || "#7a1f2b", 0.6); ctx.lineWidth = 2; ctx.stroke();
   ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.38, y - s * 0.045); ctx.lineTo(x + s * 0.38, y - s * 0.045); ctx.stroke();
   for (const k of [-1, 1]) E(ctx, "#c9a24a", x + k * s * 0.42, y - s * 0.03, s * 0.016, s * 0.022);
-  // bağdaş: dizler geniş, kaftanın eteği üstlerine yayılır
-  ctx.fillStyle = robe; ctx.strokeStyle = line; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x - s * 0.37, y - s * 0.08); ctx.quadraticCurveTo(x - s * 0.37, y - s * 0.25, x - s * 0.15, y - s * 0.27);
-  ctx.lineTo(x + s * 0.15, y - s * 0.27); ctx.quadraticCurveTo(x + s * 0.37, y - s * 0.25, x + s * 0.37, y - s * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = dk(robe, 0.75); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.2, y - s * 0.12); ctx.quadraticCurveTo(x, y - s * 0.17, x + s * 0.2, y - s * 0.12); ctx.stroke();
-  // gövde: omuzlar yuvarlak, bele doğru hafif genişler
-  const top = y - s * 0.62 - breathe;
-  ctx.fillStyle = robe; ctx.strokeStyle = line; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x - s * 0.2, y - s * 0.22); ctx.lineTo(x - s * 0.18, top + s * 0.1); ctx.quadraticCurveTo(x - s * 0.17, top + s * 0.01, x - s * 0.07, top);
-  ctx.lineTo(x + s * 0.07, top); ctx.quadraticCurveTo(x + s * 0.17, top + s * 0.01, x + s * 0.18, top + s * 0.1); ctx.lineTo(x + s * 0.2, y - s * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // gövde ve bağdaş tek parça: omuzlar boyundan eğimle iner, bel incelir, kalçadan dizlere doğal bir
+  // eğriyle açılır; kaftanın eteği dizlerin üstüne yayılır (üst ve alt ayrı parça gibi durmaz)
+  const top = y - s * 0.62 - breathe, wy = y - s * 0.33;
+  const sil = () => { ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y - s * 0.05);
+    ctx.bezierCurveTo(x - s * 0.32, y - s * 0.13, x - s * 0.26, y - s * 0.2, x - s * 0.17, y - s * 0.23);   // diz → kalça
+    ctx.bezierCurveTo(x - s * 0.15, y - s * 0.27, x - s * 0.145, wy + s * 0.02, x - s * 0.148, wy);           // bel
+    ctx.bezierCurveTo(x - s * 0.155, top + s * 0.2, x - s * 0.165, top + s * 0.09, x - s * 0.155, top + s * 0.05);   // göğüs
+    ctx.quadraticCurveTo(x - s * 0.12, top + s * 0.005, x - s * 0.055, top);                                     // eğimli omuz
+    ctx.lineTo(x + s * 0.055, top);
+    ctx.quadraticCurveTo(x + s * 0.12, top + s * 0.005, x + s * 0.155, top + s * 0.05);
+    ctx.bezierCurveTo(x + s * 0.165, top + s * 0.09, x + s * 0.155, top + s * 0.2, x + s * 0.148, wy);
+    ctx.bezierCurveTo(x + s * 0.145, wy + s * 0.02, x + s * 0.15, y - s * 0.27, x + s * 0.17, y - s * 0.23);
+    ctx.bezierCurveTo(x + s * 0.26, y - s * 0.2, x + s * 0.32, y - s * 0.13, x + s * 0.3, y - s * 0.05);
+    ctx.quadraticCurveTo(x, y - s * 0.02, x - s * 0.3, y - s * 0.05); ctx.closePath(); };
+  sil(); ctx.fillStyle = robe; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save(); sil(); ctx.clip();
+  ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.fillRect(x + s * 0.04, top, s * 0.4, s);                              // ışık soldan
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(x, wy + s * 0.03, s * 0.2, s * 0.03, 0, 0, TAU); ctx.fill();   // kuşak altı gölge
+  ctx.restore();
+  // dizlerdeki kumaş kıvrımı ve eteğin önü (kuşaktan aşağı inen kaftan açıklığı dizlerde ikiye ayrılır)
+  ctx.strokeStyle = dk(robe, 0.72); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x - s * 0.26, y - s * 0.1); ctx.quadraticCurveTo(x - s * 0.14, y - s * 0.16, x - s * 0.03, y - s * 0.12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + s * 0.26, y - s * 0.1); ctx.quadraticCurveTo(x + s * 0.14, y - s * 0.16, x + s * 0.03, y - s * 0.12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - s * 0.01, wy + s * 0.04); ctx.quadraticCurveTo(x - s * 0.02, y - s * 0.16, x - s * 0.05, y - s * 0.04); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + s * 0.01, wy + s * 0.04); ctx.quadraticCurveTo(x + s * 0.02, y - s * 0.16, x + s * 0.05, y - s * 0.04); ctx.stroke();
   // iç entari (V yaka), kaftanın önü, kuşak
   poly(ctx, inner, [[x - s * 0.06, top + s * 0.005], [x + s * 0.06, top + s * 0.005], [x, top + s * 0.17]]);
   ctx.strokeStyle = sash; ctx.lineWidth = Math.max(1.5, s * 0.012);
-  ctx.beginPath(); ctx.moveTo(x - s * 0.06, top + s * 0.005); ctx.lineTo(x, top + s * 0.17); ctx.lineTo(x + s * 0.06, top + s * 0.005); ctx.moveTo(x, top + s * 0.17); ctx.lineTo(x, y - s * 0.25); ctx.stroke();
-  R(ctx, sash, x - s * 0.19, y - s * 0.35, s * 0.38, s * 0.04); R(ctx, dk(sash, 0.75), x - s * 0.19, y - s * 0.315, s * 0.38, s * 0.006);
+  ctx.beginPath(); ctx.moveTo(x - s * 0.06, top + s * 0.005); ctx.lineTo(x, top + s * 0.17); ctx.lineTo(x + s * 0.06, top + s * 0.005); ctx.moveTo(x, top + s * 0.17); ctx.lineTo(x, wy); ctx.stroke();
+  // kuşak: bele sarılı, kenarları gövdenin eğrisini izler
+  ctx.fillStyle = sash; ctx.beginPath(); ctx.moveTo(x - s * 0.152, wy - s * 0.035); ctx.quadraticCurveTo(x, wy - s * 0.02, x + s * 0.152, wy - s * 0.035);
+  ctx.lineTo(x + s * 0.148, wy + s * 0.005); ctx.quadraticCurveTo(x, wy + s * 0.02, x - s * 0.148, wy + s * 0.005); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = dk(sash, 0.72); ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - s * 0.15, wy - s * 0.012); ctx.quadraticCurveTo(x, wy + s * 0.002, x + s * 0.15, wy - s * 0.012); ctx.stroke();
   // kollar: omuzdan dirseğe, dirsekten ele; yen geniş
   const arm = (sx, sy, ex, ey, hx, hy) => {
-    for (const [w, c] of [[s * 0.085, line], [s * 0.07, robe]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); }
+    for (const [w, c] of [[s * 0.068, line], [s * 0.055, robe]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); }
     ctx.strokeStyle = dk(robe, 0.7); ctx.lineWidth = s * 0.012; ctx.beginPath(); ctx.moveTo(hx + (sx < x ? s * 0.03 : -s * 0.03), hy - s * 0.025); ctx.lineTo(hx + (sx < x ? s * 0.035 : -s * 0.035), hy + s * 0.02); ctx.stroke();
     E(ctx, skin, hx, hy, s * 0.03, s * 0.026); ctx.strokeStyle = dk(skin, 0.75); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, s * 0.03, s * 0.026, 0, 0, TAU); ctx.stroke();
   };
-  const sL = [x - s * 0.15, top + s * 0.05], sR = [x + s * 0.15, top + s * 0.05];
+  const sL = [x - s * 0.13, top + s * 0.045], sR = [x + s * 0.13, top + s * 0.045];
   if (pose === "read" || pose === "sew") {
     const f = dir || 1, k = Math.sin(t * 1.1 + sd) * s * 0.006;
-    arm(...sL, x - s * 0.2, y - s * 0.36, x + f * s * 0.05 - s * 0.04, y - s * 0.31 + k);
-    arm(...sR, x + s * 0.2, y - s * 0.36, x + f * s * 0.05 + s * 0.06, y - s * 0.31 - k);
+    arm(...sL, x - s * 0.18, y - s * 0.36, x + f * s * 0.05 - s * 0.04, y - s * 0.31 + k);
+    arm(...sR, x + s * 0.18, y - s * 0.36, x + f * s * 0.05 + s * 0.06, y - s * 0.31 - k);
     if (pose === "sew") { ctx.strokeStyle = "#a8763a"; ctx.lineWidth = s * 0.014; ctx.beginPath(); ctx.ellipse(x + f * s * 0.06, y - s * 0.33, s * 0.075, s * 0.05, 0, 0, TAU); ctx.stroke(); E(ctx, "#f4ecd8", x + f * s * 0.06, y - s * 0.33, s * 0.065, s * 0.042); E(ctx, "#b8323a", x + f * s * 0.05, y - s * 0.335, s * 0.02, s * 0.014); }
   } else {
     // sol el dizde; sağ el konuşurken göğüs hizasına kalkar, ağır ağır iner
-    arm(...sL, x - s * 0.22, y - s * 0.38, x - s * 0.19, y - s * 0.25);
+    arm(...sL, x - s * 0.19, y - s * 0.38, x - s * 0.2, y - s * 0.19);
     const g = pose !== "talk" || o.say === false ? 0 : o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g);
     const beat = talking ? Math.sin(t * 6 + sd) * s * 0.012 * gg : 0;
-    const hx = x + s * (0.19 - gg * 0.05) + dir * gg * s * 0.04, hy = y - s * (0.25 + gg * 0.2) + beat;
-    arm(...sR, x + s * (0.22 + gg * 0.03), y - s * (0.38 + gg * 0.02), hx, hy);
+    const hx = x + s * (0.2 - gg * 0.06) + dir * gg * s * 0.04, hy = y - s * (0.19 + gg * 0.26) + beat;
+    arm(...sR, x + s * (0.19 + gg * 0.03), y - s * (0.38 + gg * 0.02), hx, hy);
   }
   // boyun, yüz
   const hy0 = top - s * 0.1, fx = x + dir * s * 0.012;
