@@ -15,6 +15,30 @@ function book(ctx, w, h, id) {
   bookEmblem(ctx, w * .49, h * .47, Math.min(w, h) * .14, id);
 }
 
+// Askıda kaftan: omuzlar, yen, önü açık yaka, sırma şeritler, düğmeler ve kuşak
+function kaftan(ctx, w, h, lk) {
+  const robe = lk.robe || "#2f6b55", trim = lk.trim || "#e3c06a", cx = w / 2, top = h * .2, bot = h * .92, sh = w * .24;
+  ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = Math.max(1.5, w * .02); ctx.lineCap = "round";   // askı
+  ctx.beginPath(); ctx.moveTo(cx - sh * .9, top + h * .03); ctx.lineTo(cx, top - h * .06); ctx.lineTo(cx + sh * .9, top + h * .03); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, top - h * .1, w * .035, Math.PI * .9, Math.PI * 2.2); ctx.stroke();
+  const shade = (c, k) => { const n = parseInt(c.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  // yenler
+  ctx.fillStyle = shade(robe, .8);
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + d * sh * .8, top + h * .02); ctx.lineTo(cx + d * sh * 1.45, top + h * .4); ctx.lineTo(cx + d * sh * 1.12, top + h * .44); ctx.lineTo(cx + d * sh * .78, top + h * .18); ctx.fill(); }
+  // gövde
+  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(cx - sh, top + h * .03); ctx.quadraticCurveTo(cx, top - h * .02, cx + sh, top + h * .03);
+  ctx.lineTo(cx + sh * 1.25, bot); ctx.lineTo(cx - sh * 1.25, bot); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.moveTo(cx + sh * .35, top + h * .05); ctx.lineTo(cx + sh * 1.25, bot); ctx.lineTo(cx + sh * .55, bot); ctx.fill();
+  // iç entari (V yaka)
+  ctx.fillStyle = "#efe4c8"; ctx.beginPath(); ctx.moveTo(cx - sh * .3, top); ctx.lineTo(cx, top + h * .2); ctx.lineTo(cx + sh * .3, top); ctx.fill();
+  // ön şeritler
+  ctx.strokeStyle = trim; ctx.lineWidth = Math.max(1.5, w * .025);
+  ctx.beginPath(); ctx.moveTo(cx - sh * .3, top); ctx.lineTo(cx - sh * .06, bot); ctx.moveTo(cx + sh * .3, top); ctx.lineTo(cx + sh * .06, bot); ctx.stroke();
+  // kuşak ve düğmeler
+  ctx.fillStyle = trim; ctx.fillRect(cx - sh * 1.08, top + h * .34, sh * 2.16, h * .045);
+  for (let i = 0; i < 3; i++) E(ctx, trim, cx, top + h * (.24 + i * .17 + (i ? .03 : 0)), w * .018, w * .018);
+}
+
 export function drawItem(ctx, w, h, it) {
   // zemin: altın çerçeveli bordo
   const g = ctx.createRadialGradient(w / 2, h * .4, 2, w / 2, h / 2, w * .7);
@@ -22,7 +46,7 @@ export function drawItem(ctx, w, h, it) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   const id = it.id;
   if (it.kind === "book") { book(ctx, w, h, id); return; }
-  if (it.kind === "outfit") { drawFigure(ctx, w / 2, h * .96, h * .5, { ...it.look, head: "kavuk" }, false); return; }
+  if (it.kind === "outfit") { kaftan(ctx, w, h, it.look || {}); return; }
   if (id === "sorguc") { drawFigure(ctx, w / 2, h * 1.88, h * .7, { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk", plume: "#f4efe4" }, false); return; }
   if (it.kind === "tack") {
     const aim = { yular: [0.84, -0.66, 1.15], alin: [0.68, -0.86, 1.1], gogus: [0.5, -0.38, 0.95], eyer: [-0.02, -0.5, 0.95], cul: [-0.04, -0.38, 0.85] }[it.slot];

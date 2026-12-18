@@ -1061,5 +1061,8 @@
 "e2859a31530f": "If the treasury runs dry, wages are late; a corps whose wages are late overturns its cauldrons.",
 "f0303d624640": "The harvest comes in August. If the granary isn't full, bread grows dear in a year of dearth and the people grow restless.",
 "7a3d22aa46ac": "Today's chapter deepened yesterday's subject. Nothing new, but what you learned has settled firmly in your mind.",
-"11b3ef6f0855": "Today's chapter"
+"11b3ef6f0855": "Today's chapter",
+"ff7b20fce68e": "<div class=\"shophead\"><div><h1>Market</h1><p class=\"sub\">The palace merchant Hacı Ömer opens his stall in the courtyard at 08:00 and closes it after the afternoon prayer, at 18:00. Your allowance comes every Friday: {} akçe a week. You only learn what people like from those who know them.</p>{}</div><div class=\"purse\"><i></i><b>{}</b><span>akçe</span></div></div>",
+"43db2389894b": "They only tell you what they love and what they fear once you are very close; until then, ask the people around them.",
+"5f3472ef38ad": "You must be summoned to see your father alone. You can see him at the divan, at the evening table and in the garden."
 }
