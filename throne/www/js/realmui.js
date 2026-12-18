@@ -21,6 +21,7 @@ import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
 import { seyirMonth, seyirHtml } from "./seyir.js";
 import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
+import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
@@ -517,9 +518,13 @@ function reignEnd() {
   const E = epilogue(G), pe = padEpilogue(G);
   if (pe.length) E.text = E.parts.slice(0, 1).concat(pe, E.parts.slice(1)).join("\n\n");
   // Oyun sonu: destekçiler listesi (mağaza sürümünde sunucudan gelir; burada bu cihazın destekçisi)
+  const heir = canContinue(G), dl = dynLine(G);
+  if (dl && !heir) E.text += "\n\n" + dl;
+  if (heir) E.text += "\n\n" + _t`Tarihin bu sayfası Aralık 1622'de kapanacak. Taht şimdi Şehzade ${heir.name} için bekliyor.`;
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text + sup, [
-    { text: _t("Ana menüye dön"), main: true, fn: () => { closeModal(); closeRealm(); } },
+    ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
+    { text: _t("Ana menüye dön"), main: !heir, fn: () => { closeModal(); closeRealm(); } },
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
 }
 function story(title, body, acts) {
