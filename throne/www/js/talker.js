@@ -106,7 +106,12 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (g > 0.01) {
     const a = Math.sin(t * 2.6 + (o.seed || 0)) * 0.5 + 0.5, hx = sh * (0.55 + 0.15 * a), hy2 = -s * (0.1 + 0.16 * g * (0.6 + 0.4 * a));
     // kol omuzdan iner, dirsek aşağıda, ön kol göğüs önünde kalkar; tek parça yen, el yenden çıkar
-    const w = sleeve(ctx, [sh * 0.9, top + s * 0.1, sh * 1.0, -s * 0.02, hx, hy2], s * 0.1, s * 0.105, { robe: L.robe, line, trim: L.trim, lw });
+    // üst kol gövdenin yanıdır (dirsek kadrajın altında kalır): yan tarafa kolun çizgisi ve gölgesi, ön kol aşağıdan kalkar
+    ctx.save(); ctx.beginPath(); ctx.rect(-sh * 2, top - s * 0.1, sh * 4, s * 0.6 - top); ctx.clip();
+    ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.beginPath(); ctx.moveTo(sh * 0.86, top + s * 0.1); ctx.quadraticCurveTo(sh * 0.8, top + s * 0.3, sh * 0.78, 0); ctx.lineTo(sh * 1.2, 0); ctx.lineTo(sh * 1.06, top + s * 0.1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(sh * 0.9, top + s * 0.12); ctx.quadraticCurveTo(sh * 0.84, top + s * 0.3, sh * 0.82, -s * 0.03); ctx.stroke();
+    const w = sleeve(ctx, [sh * 0.98, s * 0.03, sh * 0.96, -s * 0.07, hx, hy2], s * 0.13, s * 0.092, { robe: L.robe, line, trim: L.trim, lw });
+    ctx.restore();
     drawHand(ctx, hx - Math.cos(w.a) * s * 0.014, hy2 - Math.sin(w.a) * s * 0.014, w.a - 0.15 + a * 0.2, s * 0.115, "open", { skin: L.skin, side: -1 });
   }
   ctx.restore();

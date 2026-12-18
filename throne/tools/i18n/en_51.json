@@ -44,5 +44,10 @@
 "2f9507d6c0ec": "reserve",
 "89fc896f0ead": "ships",
 "0b6c8af77a5d": "stages",
-"ff8108f80176": "Study with your tutor. Shoot arrows and drill swordplay with Ferhad Ağa. Take Kırat for a run. Count your akçe in the bazaar. Write to your elder brother."
+"ff8108f80176": "Study with your tutor. Shoot arrows and drill swordplay with Ferhad Ağa. Take Kırat for a run. Count your akçe in the bazaar. Write to your elder brother.",
+"908c2b2209f8": "Your turn: tap one of the pits on the bottom row; its stones are sown one by one to the right. If your last stone lands in your store, you play again. If your last stone makes an opponent's pit even, the stones in that pit are yours.",
+"f5ae369434de": "You resigned: you lost.",
+"0087ae24b136": "You won!",
+"97b528555b9f": "A draw.",
+"db2ae97459ae": "You lost."
 }

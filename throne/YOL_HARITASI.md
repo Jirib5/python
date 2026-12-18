@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.65.0: kâtip, muhafızlar, kalkan kol, mangala sonucu
 - 0.64.0: yer sesleri ve kapılar, kare işaret, tek rehber
 - 0.63.0: 0.63.0: tek parça kollar, yeni başörtüsü biçimi
 - 0.62.0: 0.62.0: kürek eller, omuz örtüsü, göz renkleri
