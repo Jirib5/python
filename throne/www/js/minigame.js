@@ -105,10 +105,8 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           for (let i = 0; i < 9; i++) { const x = (w - ((now / 2.2 + i * 137) % (w + 80))); const y = h * (0.78 + (i % 3) * 0.06); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40, y); ctx.stroke(); }
         }
         if (L.kind) special(ctx, w, h, tx, ty, r, u, now); else {
-        // nişan tahtasının ayakları ve gölgesi
-        ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(tx, ty + r * 1.55, r * 0.9, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#4a2e18"; ctx.lineWidth = Math.max(3, r * 0.07); ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(tx - r * 0.45, ty + r * 0.6); ctx.lineTo(tx - r * 0.7, ty + r * 1.55); ctx.moveTo(tx + r * 0.45, ty + r * 0.6); ctx.lineTo(tx + r * 0.7, ty + r * 1.55); ctx.moveTo(tx, ty + r * 0.8); ctx.lineTo(tx + r * 0.15, ty + r * 1.5); ctx.stroke();
+        // putanın gölgesi (toprak yığınını target() çizer)
+        ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(tx, ty + r * 1.22, r * 1.35, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
         }
         // rüzgârda dalgalanan sancak: yönü gösterir
         const fx = w * 0.12, fy = h * 0.22, wd = wind * windMul, tt = now / 1000;

@@ -101,7 +101,7 @@ sceneExtras.push((sc, place) => {
     return { text: _t("🗺 Kırım'dan gelen ulağı dinle (30 dk)"), disabled: !!why, reason: why || _t("Kırım ulakları kuzeyin haberlerini getirir."),
       fn: async () => {
         const r = await RUN(sc, _t("Kırım ulağını dinliyorsun"), { siyasi: .4, sosyal: .1 });
-        sc.after(learn("sibir", _t("Tozlu çizmeli bir Kırım ulağı kahvesini içerken anlatıyor: \"Kazan'ı da Astarhan'ı da Moskof aldı, şehzadem. İdil artık onların. Yayık'ın ötesinde Başkurtlar, ormanların içinde Sibir Hanı Küçüm. Kürk oradan gelir: samur, kakum.\"\n\nOdana dönünce İdil'in ötesine bu adları yazacaksın.")), r);
+        sc.after(learn("sibir", _t("Tozlu çizmeli bir Kırım ulağı şerbetini içerken anlatıyor: \"Kazan'ı da Astarhan'ı da Moskof aldı, şehzadem. İdil artık onların. Yayık'ın ötesinde Başkurtlar, ormanların içinde Sibir Hanı Küçüm. Kürk oradan gelir: samur, kakum.\"\n\nOdana dönünce İdil'in ötesine bu adları yazacaksın.")), r);
       } };
   }
   return null;

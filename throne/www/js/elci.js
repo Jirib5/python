@@ -16,8 +16,8 @@ EXTRA_LOOKS.cavus = { full: true, age: 40, skin: "#d2a07a", robe: "#7a1f2b", tri
 WHO_NAME.elcidogu = _t("Elçi");
 WHO_NAME.cavus = _t("Çavuşbaşı");
 
-// ---------- hicri bayramlar: 2024 Ramazan Bayramı 10 Nisan; hicri yıl 354,367 gün
-const HY = 354.36707 * 864e5, T0 = Date.UTC(2024, 3, 10);
+// ---------- hicri bayramlar: 1 Şevval 982 = 12 Ocak 1575 (Kurban 10 Zilhicce 982 = 22 Mart 1575); hicri yıl 354,367 gün
+const HY = 354.36707 * 864e5, T0 = Date.UTC(1575, 0, 12);
 export function bayramlar(y) {
   const out = [], a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1);
   for (let k = Math.floor((a - T0) / HY) - 1; ; k++) {

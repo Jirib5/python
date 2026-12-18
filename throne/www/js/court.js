@@ -29,7 +29,7 @@ export const PASHAS = {
     bio: _t("Yemen'i ve Tunus'u alan sert, hırslı Arnavut. Kendinden başka kimseyi beğenmez.") },
   ozdemir: { name: _t("Özdemiroğlu Osman Paşa"), short: _t("Özdemiroğlu"), born: 1526, from: 1576, die: [1585, 10, _t("hastalık")], sevk: 9, siyaset: 6, deniz: 2, sad: 85,
     look: { robe: "#4a5a2a", beard: "#3a2414", beardLen: 0.6, hat: "kallavi", fur: "#4a3420", mustache: true },
-    bio: _t("Kafkasya'da 'Meşaleler Savaşı'nı kazanan, Derbent'te yıllarca dayanan asker. Askerin sevdiği paşa.") },
+    bio: _t("Özdemir Paşa'nın oğlu; Yemen'de ve Habeş'te kılıcıyla sivrilmiş bir asker. Askerin sevdiği paşa.") },
   ferhad: { name: _t("Ferhad Paşa"), short: _t("Ferhad"), born: 1535, from: 1578, die: [1595, 10, "idam"], sevk: 6, siyaset: 5, deniz: 2, sad: 60,
     look: { robe: "#7a1f2b", beard: "#2a1a10", beardLen: 0.5, hat: "kallavi", mustache: true, fur: "#5a3a22" },
     bio: _t("Revan'ı tahkim eden, Safevî barışını imzalatan paşa. Koca Sinan onu hiç sevmez.") },
@@ -569,7 +569,7 @@ const AG = [
     x: _t("Müneccimbaşı Takiyüddin Efendi Galata sırtlarına bir rasathane kurmak istiyor: Uluğ Bey'inkinden büyük, göklerin hesabını yeniden tutacak bir yapı."),
     adv: [["sokollu", _t("İlim devletin süsüdür, padişahım. Ben desteklerim.")], ["lala", _t("Şeyhülislam bundan hoşlanmaz. Gökleri kurcalamak uğursuzluk getirir diyorlar.")]],
     ch: [
-      { t: _t("Rasathaneyi kur"), cost: 40, fx: g => { g.court.flags.rasathane = 1; fx.pres(g, 6); return _t("Galata'da teleskoplar, usturlaplar, dev duvar kadranları… 1577 güzünde gökte bir kuyruklu yıldız göründü; Takiyüddin her gece onu ölçüyor."); } },
+      { t: _t("Rasathaneyi kur"), cost: 40, fx: g => { g.court.flags.rasathane = 1; fx.pres(g, 6); return _t("Galata'da usturlaplar, zatü'l-halak halkaları, dev duvar kadranları… 1577 güzünde gökte bir kuyruklu yıldız göründü; Takiyüddin her gece onu ölçüyor."); } },
       { t: _t("Zeki adamdır; küçük bir oda ve maaş ver"), need: ["zeka", 25], cost: 10, fx: g => { fx.pres(g, 2); return _t("Takiyüddin sarayda bir odada hesaplarına devam ediyor. Büyük yapı olmadı ama ilim sürüyor."); } },
       { t: _t("Reddet"), fx: () => _t("Takiyüddin aletlerini sandıklara koydu.") },
     ] },

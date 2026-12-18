@@ -10,7 +10,7 @@ import { earn } from "./shop.js";
 import { addItibar } from "./horse.js";
 import { esc } from "./util.js";
 
-const VAULT_NAMES = { hazine: _t("Hazine Dairesi"), mahzen: _t("Mahzen"), gozlemevi: _t("Gözlemevi") };
+const VAULT_NAMES = { hazine: _t("Hazine Dairesi"), mahzen: _t("Mahzen"), gozlemevi: _t("Müneccim kulesi") };
 const G = () => S.w.gorev ||= { seen: { [S.p.loc]: dayIndex() + 1 }, kesif: 0, acc: {} };
 const OPEN = () => Object.keys(PLACES);
 const ALL = () => OPEN().concat(Object.keys(VAULT_NAMES));
@@ -21,7 +21,7 @@ function checkKesif() {
   if (open && g.kesif < 1) {
     g.kesif = 1; earn(40, _t("Keşif ödülü:"));
     hooks.sound && hooks.sound("chime");
-    note(_t("Görev tamam: Sarayın kâşifi"), _t("Sarayın açık bütün binalarına girdin. +40 akçe · Nişan: Sarayın kâşifi. Sırada kilitli üç kapı var: Hazine, Mahzen ve Gözlemevi."), "gold");
+    note(_t("Görev tamam: Sarayın kâşifi"), _t("Sarayın açık bütün binalarına girdin. +40 akçe · Nişan: Sarayın kâşifi. Sırada kilitli üç kapı var: Hazine, Mahzen ve Müneccim kulesi."), "gold");
     journal(_t("Sarayın açık bütün binalarını gezdin."), "olay", ["kesif"]);
   }
   if (all && g.kesif < 2) {

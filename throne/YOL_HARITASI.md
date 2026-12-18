@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
 - 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)
 - 0.53.0: Test raporu R4: denge (düello, okçuluk, eşik payı, boş vakit, rövanş, mangala)
 - 0.52.0: Test raporu R3: saat, süre ve hava (divan süresi, yürüme, hava tutarlılığı, güneşin doğuşu, rüya kartı).

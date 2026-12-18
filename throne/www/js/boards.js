@@ -31,7 +31,8 @@ function overlay(kind, opp, oppName, title) {
 }
 
 // ============================================================ satranç
-// Taşlar: büyük harf senin (fildişi), küçük harf rakibin (abanoz). Rok var; geçerken alma yok, piyon vezir olur.
+// Şatranç (1566 Osmanlısı): büyük harf senin (fildişi), küçük harf rakibin (abanoz). Vezir (ferz) bir kare çapraz,
+// fil iki kare çapraz atlar; rok yok, piyon tek adım yürür ve sona varınca vezir olur. Rakibi taşsız bırakan da kazanır.
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 // Osmanlı işi taşlar: şah sorguçlu sarıkla, vezir kavukla, fil gerçekten fil, kale burçlu, at başı, piyon börklü yaya.
 const BASE = '<path d="M9 37h22v-3.5c0-1.4-1.2-2.5-2.6-2.5H11.6C10.2 31 9 32.1 9 33.5z"/>';
@@ -44,7 +45,7 @@ const PIECE = {
   k: BASE + '<path d="M12.4 31c.6-6.4 2.6-10.4 4.4-13h6.4c1.8 2.6 3.8 6.6 4.4 13z"/><circle cx="20" cy="16.4" r="3.6"/><path d="M12 13.4c0-4.4 3.6-7.4 8-7.4s8 3 8 7.4c-2.4 1-5.2 1.4-8 1.4s-5.6-.4-8-1.4z"/><path class="ln" d="M12.6 11.6c4.6 1.4 10.2 1.4 14.8 0M14.4 8.6c3.6 1.2 7.6 1.2 11.2 0"/><path class="gd" d="M20 6.4c-.4-1.8.2-3.4 1.6-4.4.4 1.4.2 3-.8 4.4z"/><circle class="gd" cx="20" cy="7" r="1.1"/>',
 };
 const pieceSvg = c => `<svg class="pc ${isW(c) ? "w" : "k"}" viewBox="0 0 40 40" aria-hidden="true">${PIECE[c.toLowerCase()]}</svg>`;
-const VAL = { p: 1, n: 3, b: 3.2, r: 5, q: 9, k: 0 };
+const VAL = { p: 1, n: 3, b: 1.4, r: 5, q: 1.8, k: 0 };
 const START = "rnbqkbnrpppppppp" + ".".repeat(32) + "PPPPPPPPRNBQKBNR";
 const isW = c => c !== "." && c === c.toUpperCase();
 const side = c => c === "." ? 0 : isW(c) ? 1 : -1;
@@ -66,13 +67,13 @@ function pseudo(b, who) {
     if (t === "p") {
       const dir = who === 1 ? -1 : 1, rr = r + dir;
       if (rr >= 0 && rr < 8) {
-        if (b[rr * 8 + f] === ".") { add(rr * 8 + f, false, true); const home = who === 1 ? 6 : 1; if (r === home && b[(r + 2 * dir) * 8 + f] === ".") add((r + 2 * dir) * 8 + f, false, true); }
+        if (b[rr * 8 + f] === ".") add(rr * 8 + f, false, true);
         for (const df of [-1, 1]) { const ff = f + df; if (ff >= 0 && ff < 8) add(rr * 8 + ff, true); }
       }
     } else if (t === "n") step([[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]);
-    else if (t === "b") ray([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+    else if (t === "b") step([[2, 2], [2, -2], [-2, 2], [-2, -2]]);   // fil: iki kare çapraz, arada taş olsa da atlar
     else if (t === "r") ray([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-    else if (t === "q") ray([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
+    else if (t === "q") step([[1, 1], [1, -1], [-1, 1], [-1, -1]]);   // vezir (ferz): bir kare çapraz
     else if (t === "k") step([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
   }
   return out;
@@ -88,17 +89,10 @@ function apply(b, [from, to]) {
   for (const [sq, k] of [[60, "KQ"], [4, "kq"], [63, "K"], [56, "Q"], [7, "k"], [0, "q"]]) if (from === sq || to === sq) cr = cr.replace(new RegExp("[" + k + "]", "g"), "");
   n[64] = cr; return n;
 }
-function castles(b, who) {
-  const out = [], cr = b[64] || "", k = who === 1 ? 60 : 4, K = who === 1 ? "K" : "k", Q = who === 1 ? "Q" : "q";
-  if (b[k] !== (who === 1 ? "K" : "k") || (!cr.includes(K) && !cr.includes(Q)) || attacked(b, k, -who)) return out;
-  if (cr.includes(K) && b[k + 1] === "." && b[k + 2] === "." && !attacked(b, k + 1, -who) && !attacked(b, k + 2, -who)) out.push([k, k + 2]);
-  if (cr.includes(Q) && b[k - 1] === "." && b[k - 2] === "." && b[k - 3] === "." && !attacked(b, k - 1, -who) && !attacked(b, k - 2, -who)) out.push([k, k - 2]);
-  return out;
-}
 function attacked(b, sq, by) { return pseudo(b, by).some(m => m[1] === sq); }
 const kingSq = (b, who) => b.indexOf(who === 1 ? "K" : "k");
 const inCheck = (b, who) => attacked(b, kingSq(b, who), -who);
-const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who)).concat(castles(b, who));
+const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));   // şatrançta rok yok
 function material(b) { let s = 0; for (let i = 0; i < 64; i++) { const c = b[i]; if (c === ".") continue; const v = VAL[c.toLowerCase()] + (c.toLowerCase() === "p" ? (isW(c) ? (6 - (i >> 3)) : ((i >> 3) - 1)) * 0.05 : 0) + ((i & 7) > 1 && (i & 7) < 6 && (i >> 3) > 1 && (i >> 3) < 6 ? 0.08 : 0); s += isW(c) ? -v : v; } return s; }   // rakip açısından
 function bestMove(b, level) {
   const moves = legal(b, -1);
@@ -138,7 +132,10 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
     function after(who) {
       const ms = legal(b, -who);
       if (!ms.length) return end(inCheck(b, -who) ? { win: who === 1 } : { draw: true });
-      if (moves >= 80) return end({ draw: true });
+      // çıplak şah: rakibin şahından başka taşı kalmadıysa oyun biter
+      const men = w => b.slice(0, 64).filter(c => side(c) === w && c.toLowerCase() !== "k").length;
+      if (!men(-who) && men(who)) return end({ win: who === 1 });
+      if (moves >= 120) return end({ draw: true });
       if (inCheck(b, -who)) { ui.say(who === 1 ? L.check.replace(/^/, "") : L.check, who === 1 ? "endiseli" : "gururlu"); hooks.sound("clang"); }
     }
     function oppMove() {
@@ -167,7 +164,7 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       }
       sel = side(b[i]) === 1 ? i : -1; hooks.sound("wood"); render();
     });
-    ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Rok için şahını iki kare yana kaydır; piyon sona varınca vezir olur."));
+    ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Eski usul şatranç: vezir bir kare çapraz, fil iki kare çapraz atlar; piyon tek adım yürür. Şahı mat eden ya da rakibi taşsız bırakan kazanır."));
     render();
     if (typeof window !== "undefined") window.__chess = { get b() { return b; }, legal: () => legal(b, 1), move: (f, t) => { sel = f; ui.board.querySelector(`[data-sq="${t}"]`).click(); }, end };
   }).then(r => { if (typeof window !== "undefined") window.__chess = null; return r; });
