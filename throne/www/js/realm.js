@@ -894,4 +894,14 @@ export function saveRealm() { if (!G) return; try { localStorage.setItem(REALM_K
 export function loadRealm() {
   try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; if (!g.court && hooksR.migrate) hooksR.migrate(g); buildGeo(); G = g; return g; } catch (e) { return null; }
 }
+// kayıt yuvaları (0.70.0): canlı kayıt REALM_KEY'de; üç yuvaya kopyası alınır ve oradan geri yüklenir
+const slotKeyR = i => "throne_realm_slot_" + i;
+export function realmSlotInfo(i) {
+  try { const raw = localStorage.getItem(slotKeyR(i)); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null;
+    return { y: g.y, m: g.m, ruler: g.c && g.c[g.player] ? g.c[g.player].ruler[0] : "", player: g.player, at: g.savedAt || 0, mode: g.mode }; } catch (e) { return null; }
+}
+export function saveRealmSlot(i) { if (!G) return false; try { G.savedAt = Date.now(); localStorage.setItem(slotKeyR(i), JSON.stringify(G)); return true; } catch (e) { return false; } }
+export function realmSlotRaw(i) { try { return localStorage.getItem(slotKeyR(i)); } catch (e) { return null; } }
+export function putRealmRaw(raw) { try { localStorage.setItem(REALM_KEY, raw); return true; } catch (e) { return false; } }
+export function delRealmSlot(i) { try { localStorage.removeItem(slotKeyR(i)); } catch (e) {} }
 export const hasRealmSave = () => { try { return !!localStorage.getItem(REALM_KEY); } catch (e) { return false; } };

@@ -8,6 +8,7 @@ import {
   REALM_KEY, income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
   tradeWith, spied, neighbors, intentOf,
 } from "./realm.js";
+import { realmSlotInfo, saveRealmSlot, realmSlotRaw, putRealmRaw } from "./realm.js";
 import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
@@ -1004,7 +1005,30 @@ function menu() {
     { text: _t("Aylık arz: ") + (reportOn() ? _t("Açık") : _t("Kapalı")), fn: () => { setReportOn(!reportOn()); menu(); } },
     { text: _t("Günlük ihsan"), fn: () => showIhsan("cihan", true) },
     { text: _t("Nişanlar"), fn: showNisan },
+    { text: _t("Kayıt yuvaları"), fn: slotMenu },
     { text: _t("Ana menüye çık"), fn: () => closeRealm() },
+  ]);
+}
+// üç kayıt yuvası: oyunun bir anını sakla, sonra oradan devam et
+function slotDesc(i) {
+  const s = realmSlotInfo(i); if (!s) return _t("boş");
+  const d = s.at ? new Date(s.at) : null;
+  return `${s.ruler} · ${MONTHS_TR[s.m]} ${s.y}${d ? ` · ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}` : ""}`;
+}
+function slotMenu() {
+  const acts = [];
+  for (const i of [1, 2, 3]) {
+    acts.push({ text: _t`${i}. yuvaya kaydet` + " (" + slotDesc(i) + ")", fn: () => { if (U.mode !== "play") { toast(_t("Şimdi kaydedilemez.")); return; } toast(saveRealmSlot(i) ? _t`${i}. yuvaya kaydedildi.` : _t("Kayıt yapılamadı.")); sound("page"); slotMenu(); } });
+    if (realmSlotInfo(i)) acts.push({ text: _t`${i}. yuvadan yükle`, fn: () => loadSlot(i) });
+  }
+  acts.push({ text: _t("Geri"), main: true, fn: menu });
+  modal(_t("Kayıt yuvaları"), _t("Oyun her ay kendini kaydeder. Yuvalar o anın ayrı bir kopyasıdır: yüklersen şimdiki oyun o yuvadaki ana döner."), acts);
+}
+function loadSlot(i) {
+  const raw = realmSlotRaw(i); if (!raw) return;
+  modal(_t("Yuvadan yükle"), _t`Oyun ${i}. yuvadaki ana döner. Şimdiki oyunu bir yuvaya kaydetmediysen ondan geriye bir şey kalmaz.`, [
+    { text: _t("Yükle"), main: true, fn: () => { const oc = U.onClose; U.onClose = null; closeModal(); closeRealm(); putRealmRaw(raw); openRealm({ mode: "continue", onClose: oc }); } },
+    { text: _t("Vazgeç"), fn: slotMenu },
   ]);
 }
 function select(s, open) {

@@ -791,5 +791,14 @@
 "c7e96005ade7": "Selamet I Giray",
 "463491532f7d": "After Gazi Giray's death, a brief turmoil; Selamet Giray became khan.",
 "3e6d5a01329b": "Canbek Giray",
-"d67ec396eabc": "Selamet Giray has died. Canbek Giray took the Crimean throne."
+"d67ec396eabc": "Selamet Giray has died. Canbek Giray took the Crimean throne.",
+"ea56aa5c987a": "Save slots",
+"a43f0ff66744": "Save to slot {}",
+"696989195b03": "Cannot save right now.",
+"23c6817e6594": "Saved to slot {}.",
+"7ef02cdb0b5d": "Load slot {}",
+"a746603f62c5": "The game saves itself every month. Slots are separate copies of a moment: if you load one, the current game goes back to that moment.",
+"8d8fb955b2a7": "Load from slot",
+"e70a56286cb6": "The game goes back to the moment in slot {}. If you have not saved the current game to a slot, nothing of it will remain.",
+"7dbb9e331e55": "Load"
 }
