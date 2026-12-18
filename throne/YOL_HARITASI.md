@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.65.0: Surre alayı, kahvehane söylentileri ve kahvehane yasağı (diğer oturum)
 - 0.64.0: iki dal birleşti (padişahlık 0.61–0.63 ve çizim 0.61–0.62)
 - 0.63.0: Saltanat vazifeleri, defterdar/nişancı/kazasker makamları, müsadere, Kütahya'dan gelenler, sekiz yeni saltanat nişanı (diğer oturum)
 - 0.62.0: Padişahın vasiyeti, padişahlık yıllarını anan son söz, saltanatın gerçek süresi ve Aralık 1622 sonu; Enderun, 1601-1622 tarihi ve yeni paşalar, Haseki ölümü ve yeni Haseki, nüfuzun etkileri, özelliklerin tahtta gelişmesi, yeniçeri kayıpları (diğer oturum)

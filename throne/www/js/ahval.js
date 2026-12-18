@@ -1,0 +1,86 @@
+// İstanbul'un ahvali (0.65.0): Surre alayı ve kahvehane söylentileri.
+//  Surre-i Hümayun: Mekke elindeyse her yıl Recep ayında (hicri takvim her yıl ~11 gün öne kayar)
+//   Haremeyn'e altın ve hediye yollanır; cömert, olağan ya da kısılmış surre.
+//  Kahvehane söylentileri: devletin hâlinden doğan iki söz; neyin neden değiştiğini halkın dilinden söyler.
+//   Huzursuzluk yüksekken kahvehaneler kapattırılabilir.
+import { _t } from "./i18n.js";
+import { monthIdx, logEv } from "./realm.js";
+import { courtFx as fx, scaledCost } from "./court.js";
+import { esc, clamp } from "./util.js";
+
+const roll = p => Math.random() < p;
+
+export function ensureAh(g) {
+  const C = g.court; if (!C) return null;
+  if (!C.ah) C.ah = { surreY: 0, surre: 0, comert: 0, kis: 0, kapat: -99 };
+  return C.ah;
+}
+// Recep ayının miladî karşılığı: 1566'da Şubat, her yıl yaklaşık 11 gün öne kayar
+export const recepMonth = y => ((1 - Math.floor((y - 1566) * 11 / 30.4)) % 12 + 12) % 12;
+const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
+
+function surreScene(g) {
+  const A = ensureAh(g);
+  return {
+    bg: "divan", t: _t("Surre-i Hümayun"), who: [],
+    x: _t("Recep geldi. Surre emini kapıda bekliyor. Keseler Mekke ve Medine'nin fakirlerine, Kâbe'nin örtüsüne ve hac yolundaki bedevî şeyhlerine gidecek. Alay Üsküdar'dan törenle yola çıkacak; bütün İstanbul seyre gelir."),
+    ch: [
+      { t: _t("Cömert bir surre yolla"), cost: 30, main: true, fx: g => { A.surre++; A.comert++; fx.pres(g, 4); fx.unrest(g, -0.01); adlMod(g, "ulema", 4); logEv(g, _t("Surre alayı yola çıktı"), _t("Cömert bir surre Haremeyn'e yollandı."), "olay", ["osm"]); return _t("Develer yüklendi; alayın başında Kâbe'nin yeni örtüsü. Üsküdar sahilinde halk tekbir getirdi. Mekke şerifi padişahın adını hutbede bir kez daha uzatarak okuttu."); } },
+      { t: _t("Olağan surreyi yolla"), cost: 15, fx: g => { A.surre++; fx.pres(g, 1); logEv(g, _t("Surre alayı yola çıktı"), _t("Surre her yılki gibi yollandı."), "olay", ["osm"]); return _t("Surre her yılki gibi yola çıktı. Kimse bir şey demedi; demeleri için bir sebep yoktu."); } },
+      { t: _t("Surreyi kıs, hazine dar"), cost: 5, fx: g => { A.surre++; A.kis++; fx.pres(g, -2); adlMod(g, "ulema", -6); logEv(g, _t("Surre kısıldı"), _t("Haremeyn'e giden surre yarıya indirildi."), "olay", ["osm"]); if (roll(0.4)) fx.unrest(g, 0.02, 6); return _t("Surre yarı yarıya kısıldı. Ulema camilerde söyleniyor: \"Haremeyn'in hakkı hazineden önce gelir.\" Hac yolundaki bedevî şeyhleri de keselerinin hafiflediğini fark edecek."); } },
+    ],
+  };
+}
+
+export function ahvalMonth(g, R) {
+  const A = ensureAh(g); if (!A) return;
+  const C = g.court;
+  if (g.owner.mekke === "osm" && A.surreY !== g.y && g.m === recepMonth(g.y) && R && R.events) {
+    A.surreY = g.y; R.events.push({ court: surreScene(g) }); return;
+  }
+  // kısılmış surre ya da kargaşa: hac yolunda bedevîler alayı vurabilir
+  if (A.surreY === g.y && g.m === (recepMonth(g.y) + 2) % 12 && (C.nizam < 35 || (A.kis && roll(0.15))) && roll(0.35)) {
+    fx.pres(g, -3); logEv(g, _t("Surre alayı vuruldu"), _t("Hac yolunda bedevîler surre alayını bastı. Keseler yağmalandı, hacılar Şam'a geri döndü. Halk bunu padişahın gücünün zayıfladığına yoruyor."), "olay", ["osm"]);
+  }
+}
+
+// ---------- kahvehane söylentileri: devletin hâlinden doğan sözler, öncelik sırasıyla
+const RUMORS = [
+  [g => g.c.osm.unrest > 0.15, () => _t("\"Vergi tahsildarı köyü üç kez dolaştı. Bu böyle gitmez.\"")],
+  [g => { const M = g.court.mev; return M && M.iklim && M.iklim.id === "veba" && monthIdx(g) - M.iklim.at < 4; }, () => _t("\"Galata'da bir evin kapısına daha kara bez asılmış. Kimse kimseye yaklaşmıyor.\"")],
+  [g => { const M = g.court.mev; return M && M.ambar < 3; }, () => _t("\"Ekmek bir haftada iki kez pahalandı. Ambarlar boşmuş, öyle diyorlar.\"")],
+  [g => { const P = g.court.pad; return P && P.last && !P.last.ok && monthIdx(g) - P.last.at < 6; }, () => _t("\"Ordu bozgunla dönmüş. Kimin yüzünden, onu da söylerler bir gün.\"")],
+  [g => { const P = g.court.pad; return P && P.last && P.last.ok && monthIdx(g) - P.last.at < 6; }, () => _t("\"Sefer zaferle bitti! Ganimet develeri Edirnekapı'dan girerken gördüm.\"")],
+  [g => g.court.rusvet > 55, () => _t("\"Kadıya gitmeden kesene bak, derler. Artık bir kese yetmiyor.\"")],
+  [g => g.court.disiplin < 30, () => _t("\"Yeniçeriler dün yine çarşıda dükkân yağmaladı. Ağaları ses etmedi.\"")],
+  [g => { const H = g.court.harem; return H && H.haseki && H.haseki.alive && H.haseki.nufuz >= 70; }, () => _t("\"Sarayda işler Haseki'nin odasında görülüyormuş; vezirler bile önce oraya uğruyor.\"")],
+  [g => { const M = g.court.mk; return M && M.def && M.def.dur < 35; }, () => _t("\"Defterdarın Eyüp'teki konağı bir yılda iki kat büyüdü. Maaşıyla mı?\"")],
+  [g => g.c.osm.wars.length > 0, () => _t("\"Sınırda yine savaş var. Mahallenin gençlerinden üçü yazıldı.\"")],
+  [g => { const P = g.court.pad; return P && P.work && P.work.length; }, () => _t("\"Mimarlar yine taş taşıtıyor. Padişah ne yaptırıyorsa büyük bir şey olacak.\"")],
+  [g => g.court.nizam >= 70, () => _t("\"Yollar güvenli, narh yerinde. Allah padişahımıza uzun ömür versin.\"")],
+  [g => { const V = g.court.vz; return V && V.list.length && V.list.every(x => x.st); }, () => _t("\"Divan bu yıl ne dediyse yaptı. Böylesini babam bile görmedi.\"")],
+  [g => g.y >= 1601, () => _t("\"Yeni asır geldi; kimi kıyamet diyor, kimi yeni bir devir.\"")],
+  [g => true, () => _t("\"Kahve bugün de iyi kavrulmuş. Başka bir haber yok; şükür.\"")],
+];
+export function rumors(g) {
+  const out = [];
+  for (const [t, s] of RUMORS) { let ok = false; try { ok = t(g); } catch (e) { ok = false; } if (ok) out.push(s()); if (out.length >= 2) break; }
+  return out;
+}
+export function ahvalAct(g, kind) {
+  const A = ensureAh(g), now = monthIdx(g);
+  if (kind === "kapat") {
+    if (now - A.kapat < 24) return { err: _t("Kahvehaneler daha yeni açıldı; bir daha kapatmak halkı kızdırır.") };
+    if (g.c.osm.unrest < 0.12) return { err: _t("Kahvehanelerde kimse fitne konuşmuyor; kapatmaya sebep yok.") };
+    A.kapat = now; fx.unrest(g, -0.03); fx.pres(g, -1); adlMod(g, "esnaf", -5);
+    logEv(g, _t("Kahvehaneler kapatıldı"), _t("Fitne yuvası diye İstanbul'un kahvehaneleri mühürlendi."), "olay", ["osm"]);
+    return { text: _t("Subaşılar kahvehaneleri mühürledi. Fısıltılar azaldı; ama kahveciler esnafı ve müdavimleri kırgın.") };
+  }
+  return { err: "?" };
+}
+export function ahvalHtml(g) {
+  const A = ensureAh(g); if (!A) return "";
+  const r = rumors(g), now = monthIdx(g), can = now - A.kapat >= 24 && g.c.osm.unrest >= 0.12;
+  const surre = g.owner.mekke === "osm" ? `<small>${esc(_t`Surre: ${A.surre} kez yollandı`)}${A.comert ? " · " + esc(_t`${A.comert} cömert`) : ""}</small>` : "";
+  return `<div class="rw-pal rw-ah"><b>${esc(_t("Kahvehanelerde konuşulanlar"))}</b>${surre}${r.map(x => `<p class="ah-r">${esc(x)}</p>`).join("")}<button type="button" class="b s" data-rwp="kapat:x"${can ? "" : " disabled"}>${esc(_t("Kahvehaneleri kapattır"))}</button></div>`;
+}

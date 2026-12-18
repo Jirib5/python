@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.65.0 güncellemesi: Surre alayı ve kahvehane söylentileri
+- Surre-i Hümayun: Mekke senin elindeyse her yıl Recep ayında (hicri takvim her yıl öne kaydığı için ay değişir) Haremeyn'e surre yollanır: cömert, olağan ya da kısılmış. Kısılmış surre ulemayı kızdırır; kargaşa yıllarında hac yolunda bedevîler alayı basabilir.
+- Kahvehane söylentileri: divan ekranında halkın dilinden iki söz. Vergi, veba, kıtlık, bozgun ya da zafer, rüşvet, yeniçeri zorbalığı, Haseki'nin nüfuzu, rüşvetçi defterdar, savaş, inşaat, iyi nizam: neyin neden değiştiğini halk söyler.
+- Huzursuzluk yüksekken kahvehaneler iki yılda bir kapattırılabilir: fısıltı azalır, ama esnaf kırılır ve şan biraz düşer.
+
 ## 0.64.0: iki dalın birleşmesi
 - Padişahlık dalındaki 0.61–0.63 ile çizim dalındaki 0.61–0.62 (başörtüleri, kürek eller, göz renkleri) tek sürümde birleşti. İki dal aynı numaraları kullandığı için çizim dalının notları "(çizim dalı)" diye ayrıldı.
 
