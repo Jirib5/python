@@ -2,6 +2,7 @@
 // flat.js'in sade çizim diliyle, aynı 1200×800'lük sanal sahnede çizilir.
 import { _t } from "./i18n.js";
 import { addFlat, H } from "./flat.js";
+import { speaker } from "./face.js";
 
 const { R, E, poly, archPath, person, seated, dk, sky, hills, wrap, ping, pdir, TAU, smoke, castle, castleHill, cypress, birdsV, ROOF, WOOD } = H;
 
@@ -97,8 +98,9 @@ addFlat("sehir_carsi", c => {
     const cx = wrap(1300 - t * 90, -200, 1500);
     person(ctx, cx, 690, 92, { act: "carry", t: t * 1.6, dir: -1, robe: "#9a6a3a", hat: "takke", hatColor: "#7a2a2a", item: "#d8a050" });
     // pazarlık edenler
-    person(ctx, 420, 700, 150, { act: "talk", t, dir: 1, robe: "#2f4a3a", hat: "sarik", beard: "#4a3020", seed: 2 });
-    person(ctx, 492, 700, 150, { act: "talk", t: t + 1.3, dir: -1, robe: "#7a5a2a", hat: "sarik", seed: 3 });
+    const sp = speaker(t, 0);
+    person(ctx, 420, 700, 150, { act: "talk", t, dir: 1, robe: "#2f4a3a", hat: "sarik", beard: "#4a3020", seed: 2, say: sp === 0 });
+    person(ctx, 492, 700, 150, { act: "talk", t: t + 1.3, dir: -1, robe: "#7a5a2a", hat: "sarik", seed: 3, say: sp === 1 });
     c.talk.push([CARSI_TALK, [420, 700 - 168], [492, 700 - 168], 0]);
   } else for (const lx of [295, 895]) { R(ctx, "#3a2a1e", lx - 1, 330, 2, 22); R(ctx, "#5a4430", lx - 9, 350, 18, 4); E(ctx, "#ffcf6a", lx, 364, 8, 11); R(ctx, "#5a4430", lx - 8, 374, 16, 4); c.lamps.push([lx, 364, 120]); }
 }, 0.7);
@@ -157,8 +159,9 @@ addFlat("sehir_cami", c => {
   if (c.awake) {
     person(ctx, 340, 760, 130, { act: "bend", t, dir: 1, robe: "#3c5a6e", hat: "sarik", beard: "#4a3020" });
     person(ctx, wrap(980 - t * 22, 200, 1100), 690, 120, { act: "walk", t, dir: -1, robe: "#e8e0cc", hat: "sarik", beard: "#8a7a6a" });
-    person(ctx, 860, 740, 136, { act: "talk", t, dir: -1, robe: "#2f4a3a", hat: "sarik", seed: 5 });
-    person(ctx, 790, 740, 136, { act: "talk", t: t + 1.1, dir: 1, robe: "#6a4a2a", hat: "takke", seed: 6 });
+    const sp = speaker(t, 1);
+    person(ctx, 860, 740, 136, { act: "talk", t, dir: -1, robe: "#2f4a3a", hat: "sarik", seed: 5, say: sp === 1 });
+    person(ctx, 790, 740, 136, { act: "talk", t: t + 1.1, dir: 1, robe: "#6a4a2a", hat: "takke", seed: 6, say: sp === 0 });
     c.talk.push([CAMI_TALK, [790, 740 - 152], [860, 740 - 152], 1]);
   }
   if (c.day < 0.5) c.lamps.push([580, 560, 120], [992, 258, 60]);
@@ -219,8 +222,9 @@ addFlat("sehir_han", c => {
   kneelCamel(ctx, 380, 680, 170, t + 1, "#2f6b55", 1);
   if (c.awake) {
     // kervancılar ateşin başında, bir derviş köşede
-    seated(ctx, 270, 770, 150, { robe: "#6a4a2a", t, talk: true, hat: "sarik", beard: "#3a2414", seed: 1 });
-    seated(ctx, 90, 770, 150, { robe: "#3c5a6e", t: t + 0.8, talk: true, hat: "sarik", seed: 2 });
+    const sp = speaker(t, 2);
+    seated(ctx, 270, 770, 150, { robe: "#6a4a2a", t, talk: true, hat: "sarik", beard: "#3a2414", seed: 1, say: sp === 1 });
+    seated(ctx, 90, 770, 150, { robe: "#3c5a6e", t: t + 0.8, talk: true, hat: "sarik", seed: 2, say: sp === 0 });
     c.talk.push([HAN_TALK, [90, 770 - 112], [270, 770 - 112], 2]);
     seated(ctx, 1110, 780, 140, { robe: "#8a7a5a", t, hat: "kavuk", cap: "#e8dcc4", beard: "#cfc6b4", cushion: "#5a4a3a", seed: 3 });
     person(ctx, wrap(200 + t * 30, -80, 1280), 660, 118, { act: "carry", t, dir: 1, robe: "#7a5a3a", hat: "takke", item: "#8a6a3a" });

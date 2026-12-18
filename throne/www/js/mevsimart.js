@@ -21,7 +21,8 @@ export function seasonFor(di) {
   return { fall, bloom, bare, snowy, over, wx: w.id };
 }
 let last = -1;
-hooks.flatSeason = () => { const di = dayIndex(); if (di === last) return; last = di; Object.assign(SEAS, seasonFor(di)); };
+// oyun yüklenmeden (başlık ekranı) S yoktur: o zaman mevsim değişmez
+hooks.flatSeason = () => { let di; try { di = dayIndex(); } catch { return; } if (!Number.isFinite(di) || di === last) return; last = di; Object.assign(SEAS, seasonFor(di)); };
 
 function leaf(ctx, x, y, s, a, col) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;

@@ -21,6 +21,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.49.0 güncellemesi: canlı yüzler ve doğal sakallar
+
+- **Konuşma balonuyla eşzamanlı ağız:** sahnelerde iki kişi sohbet ederken balon kimin üstündeyse onun ağzı hece hece açılıp kapanır, kaşları vurguda kalkar, başı hafifçe sallanır ve eliyle sözünü vurgular. Dinleyen susar, elini indirir, arada bir başını onaylar gibi eğer.
+- **Göz kırpma:** ayakta ve oturan herkes ara ara gözünü kırpar.
+- **Sakallar yeniden çizildi:** artık yüze yapıştırılmış bir önlük gibi değil; şakaklardan inen favoriler, çene boyunca dolgun ve ucu yuvarlak sakal, yanaklar açıkta, ayrı bir bıyık ve tel tel doku. Konuşurken ağız açıldıkça çene ve sakalın ucu biraz aşağı iner. Bu hem sahnelerdeki küçük insanlarda hem konuşma ekranındaki büyük portrelerde (Sokollu, Ferhad Ağa, hoca, babanın adamları…) geçerli.
+- Düzeltme: oyun yüklenmeden sahne çizilirse mevsim kodu hata veriyordu.
+
 ## 0.48.0 güncellemesi: mevsimler
 
 Şehzade tarafındaki dış mekânlar artık takvimle birlikte değişiyor.

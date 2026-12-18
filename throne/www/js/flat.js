@@ -3,6 +3,7 @@
 // Arka planda hayat hep akar: insanlar yürür, konuşur, çalışır; su halkalanır, kuşlar uçar.
 import { addScenes } from "./flat2.js";
 import { daylight, lampGlow } from "./art.js";
+import { drawFace, speaker } from "./face.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
@@ -332,6 +333,7 @@ export function seated(ctx, x, y, s, o = {}) {
   const robe = o.robe || "#5a3a2a", t = o.t || 0, skin = o.skin || "#dcaa84", dir = o.dir || 0, line = dk(robe, 0.55);
   const inner = o.inner || "#efe3c8", sash = o.trim || "#c9a24a", pose = o.pose || (o.talk ? "talk" : "lap"), sd = o.seed || 0;
   const breathe = Math.sin(t * 1.4 + sd) * s * 0.004;
+  const talking = o.say ?? (pose === "talk" && Math.sin(t * 0.9 + sd) > 0);
   ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
   // minder: köşelerinde püskül
   E(ctx, "rgba(0,0,0,.2)", x, y + s * 0.015, s * 0.46, s * 0.05);
@@ -369,8 +371,9 @@ export function seated(ctx, x, y, s, o = {}) {
   } else {
     // sol el dizde; sağ el konuşurken göğüs hizasına kalkar, ağır ağır iner
     arm(...sL, x - s * 0.22, y - s * 0.38, x - s * 0.19, y - s * 0.25);
-    const g = pose === "talk" ? Math.max(0, Math.sin(t * 0.9 + sd)) : 0, gg = g * g * (3 - 2 * g);
-    const hx = x + s * (0.19 - gg * 0.05) + dir * gg * s * 0.04, hy = y - s * (0.25 + gg * 0.2);
+    const g = pose !== "talk" || o.say === false ? 0 : o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g);
+    const beat = talking ? Math.sin(t * 6 + sd) * s * 0.012 * gg : 0;
+    const hx = x + s * (0.19 - gg * 0.05) + dir * gg * s * 0.04, hy = y - s * (0.25 + gg * 0.2) + beat;
     arm(...sR, x + s * (0.22 + gg * 0.03), y - s * (0.38 + gg * 0.02), hx, hy);
   }
   // boyun, yüz
@@ -383,21 +386,10 @@ export function seated(ctx, x, y, s, o = {}) {
     ctx.lineTo(x + s * 0.19, top + s * 0.12); ctx.quadraticCurveTo(x + s * 0.13, top + s * 0.02, x + s * 0.1, hy0 - s * 0.02);
     ctx.quadraticCurveTo(x, hy0 - s * 0.16, x - s * 0.1, hy0 - s * 0.02); ctx.fill(); ctx.stroke();
   }
+  const nod = talking ? Math.sin(t * 2.1 + sd) * s * 0.003 : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * s * 0.012 : 0;
+  ctx.save(); ctx.translate(0, nod);
   E(ctx, skin, fx, hy0, s * 0.072, s * 0.085);
-  // göz, kaş, burun, ağız
-  const ex = dir * s * 0.018;
-  for (const k of [-1, 1]) { E(ctx, "#2a1a12", fx + ex + k * s * 0.027, hy0 - s * 0.008, s * 0.008, s * 0.01); ctx.strokeStyle = o.brow || "#4a2e1e"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex + k * s * 0.014, hy0 - s * 0.028); ctx.lineTo(fx + ex + k * s * 0.042, hy0 - s * 0.024); ctx.stroke(); }
-  ctx.strokeStyle = dk(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hy0); ctx.lineTo(fx + ex * 1.6 + (dir || 0.4) * s * 0.008, hy0 + s * 0.022); ctx.stroke();
-  E(ctx, "rgba(200,110,90,.22)", fx + ex - s * 0.04, hy0 + s * 0.02, s * 0.014, s * 0.009); E(ctx, "rgba(200,110,90,.22)", fx + ex + s * 0.04, hy0 + s * 0.02, s * 0.014, s * 0.009);
-  if (o.beard) {
-    ctx.fillStyle = o.beard; ctx.beginPath(); ctx.moveTo(fx - s * 0.068, hy0 + s * 0.005);
-    ctx.quadraticCurveTo(fx - s * 0.06, hy0 + s * (o.big ? 0.13 : 0.1), fx + ex, hy0 + s * (o.big ? 0.15 : 0.11));
-    ctx.quadraticCurveTo(fx + s * 0.06, hy0 + s * (o.big ? 0.13 : 0.1), fx + s * 0.068, hy0 + s * 0.005);
-    ctx.quadraticCurveTo(fx + s * 0.04, hy0 + s * 0.05, fx + ex, hy0 + s * 0.045); ctx.quadraticCurveTo(fx - s * 0.04, hy0 + s * 0.05, fx - s * 0.068, hy0 + s * 0.005); ctx.fill();
-    ctx.strokeStyle = o.beard; ctx.lineWidth = s * 0.012; ctx.beginPath(); ctx.moveTo(fx + ex - s * 0.03, hy0 + s * 0.034); ctx.quadraticCurveTo(fx + ex, hy0 + s * 0.026, fx + ex + s * 0.03, hy0 + s * 0.034); ctx.stroke();
-  }
-  const talkM = pose === "talk" ? Math.abs(Math.sin(t * 7 + sd)) * (Math.sin(t * 0.9 + sd) > 0 ? 1 : 0.2) : 0;
-  E(ctx, "#8a3a30", fx + ex * 1.2, hy0 + s * 0.045, s * 0.016, s * (0.003 + 0.007 * talkM));
+  drawFace(ctx, { fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.big ? 1.6 : 1, brow: o.brow, t, sd, talking, female: o.hat === "yasmak" });
   // başlık
   if (o.hat === "yasmak") {
     ctx.fillStyle = o.veil || "#f3ece0"; ctx.beginPath(); ctx.moveTo(fx - s * 0.078, hy0 + s * 0.01); ctx.quadraticCurveTo(fx - s * 0.085, hy0 - s * 0.1, fx, hy0 - s * 0.105); ctx.quadraticCurveTo(fx + s * 0.085, hy0 - s * 0.1, fx + s * 0.078, hy0 + s * 0.01); ctx.lineTo(fx + s * 0.07, hy0 - s * 0.05); ctx.quadraticCurveTo(fx, hy0 - s * 0.085, fx - s * 0.07, hy0 - s * 0.05); ctx.closePath(); ctx.fill();
@@ -412,6 +404,7 @@ export function seated(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.ellipse(fx, cy, W, H, 0, 0, TAU); ctx.stroke();
   }
   if (o.plume) { E(ctx, o.plume, fx + s * 0.04, hy0 - s * 0.19, s * 0.02, s * 0.07); E(ctx, "#E8C27A", fx + s * 0.04, hy0 - s * 0.13, s * 0.014, s * 0.014); }
+  ctx.restore();   // baş
   ctx.restore();
 }
 // Şehzadenin kendisi: giydiği kaftanla oturur (sofrada, rahlede, kütüphanede)
@@ -475,8 +468,9 @@ SC.bahce = c => {
   }
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[470, 450], [730, 450]].forEach(([x, y]) => { R(ctx, "#3a2a1a", x - 4, y - 80, 8, 80); E(ctx, "#ffcf6a", x, y - 86, 10, 12); c.lamps.push([x, y - 86, 90]); }); return; }
   const u = t * 0.028, ax = ping(u, 300, 900), d = pdir(u);
-  person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf" });
-  person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak" });
+  const sp = speaker(t, 0);
+  person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
+  person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
   c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
   person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
   if (Math.sin(t * 4) > 0.7) for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
@@ -513,8 +507,9 @@ SC.talim = c => {
   if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
   const v = t * 0.05;
   person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
-  person(ctx, 800, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414" });
-  person(ctx, 858, 590, 140, { act: "stand", t, dir: -1, robe: "#2a4a3a", hat: "sarik", beard: "#6a5a4a" });
+  const sp = speaker(t, 1.7);
+  person(ctx, 800, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 });
+  person(ctx, 858, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [800, 590 - 160], [858, 590 - 160], 1.7]);
 };
 // kapıdan dışarısı: kemerin ardında kasaba, tepede tek kale, meydanda hayat
@@ -539,8 +534,9 @@ SC.avlu = c => {
     const rx = wrap(1300 - t * 130, -300, 1600);
     gallopHorse(ctx, rx, 612, 110, t, { dir: -1, coat: "#6a3a22", rider: { robe: "#7a1424", head: "sipahi", lance: true } });
     for (let i = 0; i < 8; i++) E(ctx, `rgba(225,205,165,${(1 - i / 8) * 0.3})`, rx + 60 + i * 16, 616 - Math.sin(t * 3 + i) * 4, 10 + i * 3, 7 + i * 2);
-    person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a" });
-    person(ctx, 672, 672, 150, { act: "stand", t, dir: -1, robe: "#3c5a6e", hat: "sarik", beard: "#4a3020" });
+    const sp = speaker(t, 0);
+    person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a", say: sp === 0 });
+    person(ctx, 672, 672, 150, { act: "talk", t, dir: -1, robe: "#3c5a6e", hat: "sarik", seed: 6, beard: "#4a3020", say: sp === 1 });
     c.talk.push([GATE_TALK, [600, 672 - 168], [672, 672 - 168], 0]);
     ctx.restore();
   }
