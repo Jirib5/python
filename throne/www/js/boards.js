@@ -245,7 +245,7 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
 
 // ============================================================ sahnelere bağla
 import { S as _S, flag, setFlag, addCounter, counter, isBetween, journal, mod as _mod } from "./state.js";
-import { changeRel, placeNow, availableNow, fatherAway } from "./sim.js";
+import { changeRel, placeNow, availableNow, fatherAway, meet } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
 import { addItibar } from "./horse.js";
 
@@ -298,7 +298,7 @@ const babaGame = (sc, kind) => async () => {
   const chess = kind === "satranc";
   const res = chess
     ? await playChess({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Gel bakalım, aslanım. Beyazlar senin; ama baban kolay yenilmez."), took: _t("Ha! Babanın atını aldın demek."), check: _t("Şah! Kaç bakalım, oğlum.") } })
-    : await playMangala({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Manisa'da senin yaşındayken dedemle oynardım. O hep yenerdi. Haydi bakalım."), took: [_t("Aferin! Gözün açık."), _t("Vay, babanı soydun!")], mine: _t("Bunlar babanın."), again: _t("Bir daha bana, oğlum!") } });
+    : await playMangala({ opp: "baba", oppName: _t("Şehzade Selim"), level: 2, lines: { start: _t("Senin yaşındayken lalamla oynardım. O hep yenerdi. Haydi bakalım."), took: [_t("Aferin! Gözün açık."), _t("Vay, babanı soydun!")], mine: _t("Bunlar babanın."), again: _t("Bir daha bana, oğlum!") } });
   await afterGame(sc, res, { flag: "baba_oyun", busy: chess ? _t("Babanla satranç oynuyorsun") : _t("Babanla mangala oynuyorsun"), who: "baba",
     win: { zeka: .6, cesaret: .3 }, draw: { zeka: .4, sosyal: .2 }, lose: { zeka: -0.1, sabir: .5, sosyal: .2 },
     extra: r => {
@@ -311,7 +311,8 @@ const babaGame = (sc, kind) => async () => {
     fame: "", firstWin: _t("Babanı ilk kez yendin."),
     winText: _t("Baban taşlara bakıp uzun uzun gülüyor, sonra omzuna vuruyor: \"Murad beni hiç yenemedi, biliyor musun?\" Bir an susuyor; gözü uzaklara, İstanbul yoluna gidiyor. \"Aklını sakla, oğlum. Bir gün lazım olacak.\""),
     drawText: _t("Baban taşları karıştırıyor: \"Berabere. Ne sen bana boyun eğdin, ne ben sana. Kardeşler de böyle olmalı.\""),
-    loseText: _t("Baban son taşı koyup arkasına yaslanıyor; yüzü gülüyor: \"Yenildin ama iyi direndin. Bir gün bu bahçede beni yeneceksin.\" Musahipleri alkışlıyor."),
+    loseText: chess ? _t("Baban şahını köşeye sıkıştırıp arkasına yaslanıyor; yüzü gülüyor: \"Mat, aslanım! Acele ettin. Acele etmeyi bırakınca beni yeneceksin.\" Musahipleri alkışlıyor.")
+      : _t("Baban son taşı koyup arkasına yaslanıyor; yüzü gülüyor: \"Yenildin ama iyi direndin. Bir gün bu bahçede beni yeneceksin.\" Musahipleri alkışlıyor."),
     resign: _t("Taşları bırakıyorsun. Babanın yüzü soğuyor: \"Selim'in oğlu pes etmez. Bir daha oynarsan sonuna kadar oyna.\"") });
 };
 sceneExtras.push((sc, place) => {
@@ -342,8 +343,10 @@ function abdiExtra(sc, place, inMenu) {
     } };
   }
   if (place === "bahce" && isBetween(600, 1080)) {
+    if (!availableNow("bostanci")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Bahçıvanlar şu an ortada yok.") };
     if (flag("mangala_i")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Yusuf Usta işine döndü: \"Bir oyun yeter, şehzadem; güller beni bekler.\"") };
     return { text: _t("Yusuf Usta ile mangala oyna"), fn: async () => {
+      meet("bostanci");
       const res = await playMangala({ opp: "bostanci", oppName: _t("Yusuf Usta"), level: counter("mangala_i_galip") >= 2 ? 2 : 1 });
       await afterGame(sc, res, { flag: "mangala_i", busy: _t("Mangala taşlarını sayıyorsun"), who: "bostanci",
         win: { zeka: .5, gozlem: .3 }, draw: { zeka: .3, gozlem: .2 }, lose: { zeka: -0.1, sabir: .4, gozlem: .1 },

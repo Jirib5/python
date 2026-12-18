@@ -221,7 +221,7 @@ export function informantChoice(sc, src, done, gossip) {
     };
   }
   return {
-    text: inf.name + _t(" ile konuş (10 dk)"), disabled: used, reason: used ? _t("Bugün ") + inf.name + _t(" ile zaten konuştun.") : inf.role ? inf.name + ", " + inf.role + "." : "",
+    text: _t`${inf.name} ile konuş (10 dk)`, disabled: used, reason: used ? _t("Bugün ") + inf.name + _t(" ile zaten konuştun.") : inf.role ? inf.name + ", " + inf.role + "." : "",
     fn: async () => {
       const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .2 }, rep: "bilgi" });
       setFlag(k);
