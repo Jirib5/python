@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.06.0: Devlet hafızası
+- **Söz defteri:** Padişahın verdiği sözler (muafiyet, ödeme vadesi, ahidname) deftere yazılır; vadesinde tutulan söz itibar, bozulan söz itibar kaybı ve küskünlük getirir. Divan > Padişah sekmesinde görünür.
+- **Endülüs muhacirleri (1609–1614):** İspanya'dan sürülen Moriskolar kapıda: on yıl muafiyetle yerleştir, vergiyle yerleştir ya da geri çevir. Hazine sıkışınca defterdar muafiyeti erken kaldırmayı önerir; kabul etmek sözü bozmaktır.
+- **Ahidname yenilemesi:** Ticaret ahidnamesinin süresi dolmadan elçi gelir; aynı şartla, gümrüğü artırarak yenile ya da bırak. Yeni padişahın cülusunda bütün ahidnameler yenilenmek ister.
+- **Galata sarrafları:** Borç gelirin altı katını geçince sarraflar kapıya dayanır: iltizam, tuz-sabun tekeli, beşte bir ödeyip yeni vade ya da müsadere (beş yıl kimse borç vermez).
+- **Mezalim içtihadı:** Aynı türden davada önceki hükmüne uyarsan adalet güçlenir; çelişirsen kadılar şaşırır.
+
 ## 1.05.0: Şehzade karnesi
 - **Sancak karnesi:** Sancaktaki her yetişkin şehzadenin yılda bir (Ekim–Aralık) karnesi gelir: adalet, vergi, asayiş ve hanesi. Karne şehzadenin ilim, kılıç ve siyasetinden çıkar; Konya zor sancaktır. Karşılığında tebrik ve hil'at, sert bir öğüt mektubu ya da lala gönderme.
 - **Lala:** İki yıl boyunca şehzadenin yanında kalır; siyaseti hızlı artar, karnesi düzelir, hanesi yavaş büyür. Şehzade biraz kırılır.

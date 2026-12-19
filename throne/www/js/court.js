@@ -1058,6 +1058,7 @@ export function inspect(g) {
 }
 export function borrow(g) {
   const C = g.court, chunk = Math.round(incomeBase(g, "osm") * 3), max = incomeBase(g, "osm") * 18;
+  if (C.hz && C.hz.sarBan && monthIdx(g) < C.hz.sarBan) return _t("Galata sarrafları müsadereden beri padişaha borç vermiyor.");   // 1.06
   if (C.debt + chunk > max) return _t("Galata sarrafları daha fazla borç vermiyor.");
   C.debt += chunk; g.c.osm.gold += chunk; C.nizam -= 0.5;
   return null;
