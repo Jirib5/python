@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.87.0: Google ile giriş ve bulut kaydı (claude.ai sayfasında Claude hesabına otomatik kayıt)
 - 0.86.0: kaos ikinci parti: altı minare, büyük kaçgun, Şah'ın barış teklifi, Kazak akınları ve Hotin, haremde iki güç, Cibali yangını
 - 0.85.0: dallar yeniden birleşti (Kerem'in 0.83.0'ı ve 0.84.0)
 - 0.84.0: mühürlü daireler açıldı: Darphâne (tağşiş, ayar, bozuk akçe divanı), Defterhâne (tahrir, iltizam, gizli tımarlar), Yalı Köşkü (bostancılar, kayık gezisi)
