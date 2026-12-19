@@ -582,6 +582,7 @@ const NAV_ICO = {
   finance: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>',
   myarmies: '<path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4-4M11 17l-4-4"/><path d="M5 20l3-3M19 20l-3-3"/>',
   fleet: '<path d="M3 16h18l-3 4H6z"/><path d="M12 3v13"/><path d="M12 4l7 9h-7"/>',
+  harem: '<path d="M15 4a8 8 0 1 0 5.5 12.5A6.5 6.5 0 0 1 15 4z"/><path d="M18.5 6.5l.6 1.4 1.4.2-1 1 .3 1.4-1.3-.7-1.3.7.3-1.4-1-1 1.4-.2z"/>',
   court: '<path d="M4 20h16M6 20v-7M18 20v-7M10 20v-4h4v4"/><path d="M5 13h14"/><path d="M6 13a6 6 0 0 1 12 0"/><path d="M12 7V4"/>',
   chron: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -598,6 +599,7 @@ function renderNav() {
     + b("myarmies", _t("Ordu"), kfmt(armyTotal(G, G.player)))
     + b("fleet", _t("Donanma"), fleetTotal(G, G.player) + "")
     + b("court", _t("Divan"))
+    + (C && C.harem ? b("harem", _t("Harem"), C.harem.huzur != null ? `${esc(_t("Huzur"))} <em class="${C.harem.huzur < 30 ? "bad" : C.harem.huzur < 50 ? "warn" : ""}">${Math.round(C.harem.huzur)}</em>` : null) : "")
     + b("chron", _t("Günlük"))
     + b("menu", _t("Menü"))
     + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
