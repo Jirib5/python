@@ -72,6 +72,9 @@ export function placeBlock(id) {
   return "";
 }
 
+// Yalnızca saat yüzünden kapalı mı? (O zaman oyuncu kapısına kadar yürür, orada öğrenir.)
+export const placeClosedOnly = id => { const pl = PLACES[id]; return !!(pl && pl.hours && S.p.state === "uyanik" && !isBetween(pl.hours[0], pl.hours[1])); };
+
 // ============================================================ beden
 // Dayanıklılık bedensel, sabır zihinsel yorgunluğun birikmesini yavaşlatır.
 export const enduranceMul = () => 1 - Math.min(0.35, Math.max(0, (S.p.traits.dayaniklilik || 10) - 10) / 200);

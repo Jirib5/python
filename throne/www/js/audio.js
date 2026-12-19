@@ -27,6 +27,23 @@ export function tone(freq, dur, type = "sine", vol = 0.2, when = 0, slide = 0) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 
+// Gürültüden vuruş: bant geçiren süzgeçten geçmiş kısa bir hışırtı. Tahta ve taş sesleri "bip" gibi değil, tok çıksın.
+let noiseBuf = null;
+function noiseHit(fc, q = 5, vol = 0.2, dur = 0.06, when = 0, type = "bandpass") {
+  if (!ac || !settings.sound) return;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime + when, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = type; f.frequency.value = fc; f.Q.value = q;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random() * 0.4); src.stop(t + dur + 0.02);
+}
+// Ceviz tahtaya konan taş: kuru bir "tok" ve altında tahtanın gövde sesi
+function woodKnock(vol = 1, when = 0) {
+  noiseHit(jit(1900, 0.1), 7, 0.32 * vol, 0.045, when);
+  noiseHit(jit(700, 0.1), 2.5, 0.16 * vol, 0.09, when);
+  tone(jit(170, 0.05), 0.08, "sine", 0.16 * vol, when, 0.7);
+}
+
 // ortam sesi modülü (ambience.js) aynı ses bağlamını kullanır
 export const audioCore = () => ac ? { ac, master } : null;
 const jit = (v, k = 0.07) => v * (1 + (Math.random() * 2 - 1) * k);
@@ -61,9 +78,13 @@ export function sound(kind, arg) {
   else if (kind === "alkis") { for (let i = 0; i < 14; i++) tone(900 + Math.random() * 1600, 0.04, "square", 0.025, i * 0.07 + Math.random() * 0.04, 0.5); }
   else if (kind === "step") tone(95, 0.07, "sine", 0.1, 0, 0.7);
   else if (kind === "pour") tone(500, 0.6, "sine", 0.04, 0, 1.8);
-  else if (kind === "wood2") { tone(jit(240), 0.12, "triangle", 0.16, 0, 0.7); tone(jit(480), 0.06, "triangle", 0.06, 0.01); tone(jit(180), 0.1, "sine", 0.08, 0.06, 0.8); }   // taş alındı
-  else if (kind === "wood") { tone(jit(320), 0.08, "triangle", 0.12, 0, 0.8); tone(jit(640), 0.05, "triangle", 0.04, 0.01); }
-  else if (kind === "stone") { tone(jit(210, 0.12), 0.09, "triangle", 0.1, 0, 0.9); tone(1300, 0.03, "square", 0.02); }
+  // Satranç: "wood" taş kondu, "wood2" taş alındı (önce iki taşın çarpışması, rakip taş tahtadan kayar, sonra yerine oturur), "pick" taşı kaldırma
+  else if (kind === "wood2") { noiseHit(jit(3200, 0.1), 9, 0.22, 0.03); noiseHit(jit(1200), 1.2, 0.07, 0.16, 0.03, "lowpass"); woodKnock(1.25, 0.09); }
+  else if (kind === "wood") woodKnock(1);
+  else if (kind === "pick") noiseHit(jit(2600, 0.1), 6, 0.08, 0.025);
+  // Mangala: tahta çukura düşen çakıl (tıkırtı) ve hazineye dolan taşlar
+  else if (kind === "stone") { noiseHit(jit(4200, 0.2), 12, 0.14, 0.025); noiseHit(jit(1500, 0.15), 4, 0.06, 0.05, 0.01); tone(jit(260, 0.1), 0.05, "sine", 0.05, 0.005, 0.8); }
+  else if (kind === "hazine") { for (let i = 0; i < 6; i++) noiseHit(jit(3600, 0.3), 10, 0.1, 0.03, i * 0.035 + Math.random() * 0.02); tone(jit(140), 0.14, "sine", 0.12, 0, 0.7); }
   else if (kind === "story") { tone(392, 1.2, "sine", 0.1); tone(523, 1.2, "sine", 0.07, 0.15); tone(659, 1.4, "sine", 0.06, 0.3); }
 }
 

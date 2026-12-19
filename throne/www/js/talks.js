@@ -138,6 +138,13 @@ export const TALKS = {
       text: _t`Annen rafındaki mavi beyaz kâseyi gösteriyor. "Kütahya'nın çinisi İznik'inki kadar ünlü değil, ama bana daha sıcak gelir. Usta Ermeni çinicilerin elinden çıkar; her birinde bir dua saklıdır."`, j: _t("Annen Kütahya çinilerini anlattı.") },
   ],
   hoca: [
+    // ---------- gerçek beyitler (yalnızca kaynağı bilinen dizeler)
+    { id: "h_fuzuli", p: 2, when: () => day() >= 2,
+      text: _t`Hoca kitabını kapatıp bir beyit okuyor: "Aşk derdiyle hoşem, el çek ilâcımdan tabîb / Kılma dermân kim helâkim zehr-i dermânındadır." Sonra açıklıyor: "Fuzûlî'nin sözü. Yani 'Aşk derdinden memnunum, hekim, ilacını bırak; senin ilacın beni öldürür.' Bağdat'ta yaşadı, geçen yıllarda vefat etti. Şiir böyle olur: az sözle çok şey söyler."`,
+      j: _t("Hoca Fuzûlî'nin 'Aşk derdiyle hoşem' beytini okuyup anlattı.") },
+    { id: "h_baki", p: 3, when: () => ch() >= 2,
+      text: _t`Hoca gözlerini siliyor: "Şair Bâkî, deden Süleyman Han için bir mersiye yazmış, İstanbul'da dilden dile dolaşıyor: 'Kadrini seng-i musallâda bilip ey Bâkî / Durup el bağlayalım karşına nevbet nevbet.' Yani 'Değerini musalla taşında anladık; sırayla önünde el bağlayıp duralım.' Büyük adamın kıymeti çoğu zaman gidince bilinir, oğlum."`,
+      j: _t("Hoca Bâkî'nin Kanunî için yazdığı mersiyeden bir beyit okudu.") },
     // ---------- öğütler
     { id: "h_uyku", p: 3, hint: 1, again: 3, when: () => S.p.mental >= 55,
       text: _t`Hoca gözlüğünün üstünden bakıyor: "Uykusuz göz harf tanımaz, şehzadem. Yorgunken okuduğun satır akılda durmaz. Kitabı kapatıp uyumak da ilimdendir."`,
@@ -221,6 +228,9 @@ export const TALKS = {
       text: _t`Hoca Fatih'in kanunnamesinden söz açıyor, sonra yarıda bırakıyor. "Bazı kanunlar mürekkeple değil, kanla yazılmıştır. Okuması da zordur, şehzadem." Kitabı kapatıyor.` },
   ],
   ferhad: [
+    { id: "f_yunus", p: 2, when: () => day() >= 3,
+      text: _t`Ferhad Ağa kılıcını kınına koyup Yunus Emre'den bir dize mırıldanıyor: "Gelin tanış olalım, işi kolay kılalım / Sevelim sevilelim, dünya kimseye kalmaz." Sana dönüyor: "Askerin gönlünü kazanan komutan savaşı yarı kazanmıştır, şehzadem."`,
+      j: _t("Ferhad Ağa Yunus Emre'nin 'dünya kimseye kalmaz' dizesini okudu.") },
     { id: "f_yorgun", p: 3, hint: 1, again: 3, when: () => S.p.physical >= 70,
       text: _t`Ferhad Ağa seni süzüyor: "Bugün olmaz, şehzadem. Bu hâlde kılıç tutarsan kendi bileğini kesersin. Git dinlen. Hamama gir, terini at; yarın gel."`,
       j: _t("Ferhad Ağa yorgunken talim etmemeni söyledi.") },

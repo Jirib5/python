@@ -1,7 +1,7 @@
 // Rüya sahneleri: uykunun karanlığından sonra gelen düşler. drawDream(ctx, w, h, id, d, look, ex): d = rüyanın başından beri saniye.
 import { _t } from "./i18n.js";
 import { gallopHorse } from "./anim.js";
-import { person, birds } from "./life.js";
+import { person, birds, ME } from "./life.js";
 import { cypress } from "./flat.js";
 
 const TAU = Math.PI * 2;
@@ -238,12 +238,20 @@ D.cinar = (ctx, w, h, d) => {
   for (const [bx, by, lw] of br) { ctx.lineWidth = u * lw; ctx.beginPath(); ctx.moveTo(cx, base - u * 0.4); ctx.quadraticCurveTo(cx + bx * u * 0.4, base + by * u * 0.6, cx + bx * u, base + by * u); ctx.stroke(); }
   // yaprak kümeleri: yeşilden altına döner, sonra seyrelir
   const leafA = 1 - clamp01((fall - 0.35) / 0.65);
+  // yapraklar opak kümeler halinde katman katman: önce gölge tonu, sonra asıl ton, en son ışık alan uçlar
+  // (yarı saydam üst üste binen yuvarlaklar değil; bir taç gibi tek gövde görünür)
+  const LV = [];
   for (let i = 0; i < 46; i++) {
     const a = rnd(i) * TAU, r = Math.sqrt(rnd(i + 50)) * u * 0.42;
-    const x = cx + Math.cos(a) * r * 1.1, y = base - u * 0.72 + Math.sin(a) * r * 0.55;
     if (rnd(i + 99) > leafA) continue;
-    const g0 = [62, 96, 52], g1 = [214, 156, 60], k = clamp01(gold * 1.2 - rnd(i + 7) * 0.3);
-    E(ctx, `rgba(${lerp(g0[0], g1[0], k)},${lerp(g0[1], g1[1], k)},${lerp(g0[2], g1[2], k)},.9)`, x + Math.sin(d + i) * u * 0.005, y, u * 0.07, u * 0.05);
+    LV.push({ i, x: cx + Math.cos(a) * r * 1.1 + Math.sin(d * 0.8 + i) * u * 0.003, y: base - u * 0.64 + Math.sin(a) * r * 0.5, k: clamp01(gold * 1.2 - rnd(i + 7) * 0.3) });
+  }
+  LV.sort((p, q) => p.y - q.y);
+  const g0 = [62, 96, 52], g1 = [214, 156, 60], col = (k, m) => `rgb(${Math.round(lerp(g0[0], g1[0], k) * m)},${Math.round(lerp(g0[1], g1[1], k) * m)},${Math.round(lerp(g0[2], g1[2], k) * m)})`;
+  for (const L of LV) E(ctx, col(L.k, 0.6), L.x + u * 0.008, L.y + u * 0.014, u * 0.1, u * 0.068);
+  for (const L of LV) E(ctx, col(L.k, 0.82), L.x, L.y, u * 0.08, u * 0.055);
+  for (const L of LV) { E(ctx, col(L.k, 1.05), L.x - u * 0.018, L.y - u * 0.016, u * 0.034, u * 0.022);
+    for (let j = 0; j < 3; j++) { const la = rnd(L.i * 3 + j) * TAU; ctx.save(); ctx.translate(L.x + Math.cos(la) * u * 0.06, L.y + Math.sin(la) * u * 0.042); ctx.rotate(la); ctx.fillStyle = col(L.k, 0.95); ctx.beginPath(); for (let q = 0; q < 5; q++) { const qa = q / 5 * TAU; ctx.lineTo(Math.cos(qa) * u * 0.014, Math.sin(qa) * u * 0.014); ctx.lineTo(Math.cos(qa + 0.63) * u * 0.006, Math.sin(qa + 0.63) * u * 0.006); } ctx.fill(); ctx.restore(); }
   }
   // düşen yapraklar
   for (let i = 0; i < 24; i++) { const k = (d * 0.09 + rnd(i + 400)) % 1; if (fall < 0.05) continue; const x = cx + (rnd(i + 410) - 0.5) * u * 0.9 + Math.sin(d * 1.5 + i) * u * 0.05, y = base - u * 0.75 + k * u * 0.8;
@@ -252,7 +260,7 @@ D.cinar = (ctx, w, h, d) => {
   const rise = clamp01((d - 12) / 22);
   if (rise > 0) { const ly = base - u * 0.86 - rise * h * 0.32; glow(ctx, cx, ly, u * 0.16, "255,240,200", 0.5 * (1 - rise * 0.4)); E(ctx, `rgba(255,250,230,${0.9 - rise * 0.4})`, cx, ly, u * 0.03, u * 0.03); }
   // sen: ağacın dibinde, yukarı bakıyorsun
-  person(ctx, w * 0.34, h * 0.97, u * 0.26, { t: d, dir: 1, robe: "#2f6b55", trim: "#e3c06a", hat: "sarik" });
+  person(ctx, w * 0.34, h * 0.97, u * 0.26, { ...ME, t: d, dir: 1, robe: "#2f6b55", trim: "#e3c06a" });
   vignette(ctx, w, h, 0.3, "rgba(14,6,16,.8)");
 };
 
@@ -308,7 +316,7 @@ D.deniz = (ctx, w, h, d) => {
   const bob = Math.sin(d * 1.2) * u * 0.01;
   ctx.fillStyle = "#3a2010"; ctx.beginPath(); ctx.moveTo(w * 0.05, h); ctx.lineTo(w * 0.05, h * 0.9 + bob); ctx.quadraticCurveTo(w * 0.3, h * 0.86 + bob, w * 0.42, h * 0.8 + bob); ctx.lineTo(w * 0.36, h); ctx.fill();
   ctx.fillStyle = "#c9a24a"; ctx.fillRect(w * 0.05, h * 0.9 + bob, w * 0.3, u * 0.008);
-  person(ctx, w * 0.27, h * 0.87 + bob, u * 0.3, { t: d, robe: "#2f6b55", trim: "#e3c06a", hat: "sarik", dir: 1, armTo: [0.3, -0.85] });
+  person(ctx, w * 0.27, h * 0.87 + bob, u * 0.3, { ...ME, t: d, robe: "#2f6b55", trim: "#e3c06a", dir: 1, armTo: [0.3, -0.85] });
   vignette(ctx, w, h, 0.4, "rgba(10,10,30,.6)");
 };
 
@@ -387,7 +395,7 @@ D.at = (ctx, w, h, d, look, ex = {}) => {
   gallopHorse(ctx, x, y, u * (dir > 0 ? 0.34 : 0.26), d * 1.1, { k: 1, dir, coat: hz.coat || "#c8c0b4", mane: hz.mane || "#4a3a30", tack: {} });
   for (let i = 0; i < 6; i++) { const q = (d * 0.5 + rnd(i + 700)) % 1; E(ctx, `rgba(230,200,140,${0.4 * (1 - q)})`, x - dir * u * (0.3 + q * 0.3), y - q * u * 0.05, u * (0.02 + q * 0.04), u * (0.01 + q * 0.02)); }
   birds(ctx, w * 0.7, h * 0.18, 3, u * 0.02, d, -1);
-  person(ctx, w * 0.12, h * 1.02, u * 0.32, { t: d, robe: (look && look.robe) || "#2f6b55", trim: "#e3c06a", hat: "sarik", dir: 1, armTo: [0.25, -1.05] });
+  person(ctx, w * 0.12, h * 1.02, u * 0.32, { ...ME, t: d, robe: (look && look.robe) || "#2f6b55", trim: "#e3c06a", dir: 1, armTo: [0.25, -1.05] });
   vignette(ctx, w, h, 0.45, "rgba(60,40,10,.45)");
 };
 

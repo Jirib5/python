@@ -187,7 +187,7 @@ export function groomHorse(cv, o = {}) {
       }
       // çamur lekeleri
       for (const p of spots) {
-        if (p.hp <= 0) continue;
+        if (p.hp <= 0 || st.step > 0) continue;   // kaşağı adımı bitince kalan izler de silinmiş sayılır
         const a = clamp(p.hp, 0, 1);
         for (let i = 0; i < 4; i++) E(ctx, `rgba(${92 + i * 6},${64 + i * 4},${34 + i * 3},${0.82 * a})`, p.x + Math.cos(p.seed + i * 1.7) * p.r * 0.45, p.y + Math.sin(p.seed + i * 2.3) * p.r * 0.3, p.r * (0.62 - i * 0.07), p.r * (0.42 - i * 0.05), p.seed + i);
       }
@@ -209,7 +209,7 @@ export function groomHorse(cv, o = {}) {
         }
       });
       // fırça yönü oku
-      if (cur() === "firca" && st.shine < 0.25) {
+      if (false && cur() === "firca" && st.shine < 0.25) {   // ok işaretleri kaldırıldı; adım adı ve ipucu yeterli
         const k = (st.t * 0.6) % 1, ax = BODY.x + BODY.rx * 0.5 - k * BODY.rx, ay = BODY.y - 6;
         ctx.globalAlpha = Math.sin(k * Math.PI) * 0.8; ctx.strokeStyle = "#fff3d0"; ctx.lineWidth = 7; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(ax + 60, ay); ctx.lineTo(ax, ay); ctx.moveTo(ax + 18, ay - 16); ctx.lineTo(ax, ay); ctx.lineTo(ax + 18, ay + 16); ctx.stroke(); ctx.globalAlpha = 1;

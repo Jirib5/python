@@ -1334,6 +1334,18 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .cb .pc .ln { fill: none !important; stroke-width: 1; }
 .cb .pc.w .ey { fill: #6a4418; stroke: none; } .cb .pc.k .ey { fill: #d9b26a; stroke: none; }
 .cb .pc .gd { fill: #d9a83a !important; stroke: #7a5010 !important; stroke-width: .6; }
+/* sürüklenen taş: parmağın biraz üstünde durur, görünsün diye */
+.cb { touch-action: none; }
+.cb .sq.lift .pc { opacity: .3; }
+svg.pc.drag { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -70%); filter: drop-shadow(0 8px 6px rgba(0,0,0,.5)); overflow: visible; }
+svg.pc.drag path, svg.pc.drag circle { stroke-width: 1.3; stroke-linejoin: round; }
+svg.pc.drag.w path, svg.pc.drag.w circle { fill: #f7ecd2; stroke: #6a4418; }
+svg.pc.drag.k path, svg.pc.drag.k circle { fill: #4a1a14; stroke: #d9b26a; }
+svg.pc.drag .ln { fill: none !important; stroke-width: 1; }
+svg.pc.drag .gd { fill: #d9a83a !important; stroke: #7a5010 !important; }
+/* şah biraz daha büyük: vezirle karışmasın */
+.cb .pc.p-k { width: 100%; height: 100%; }
+.cb .pc.p-q { width: 90%; height: 90%; }
 
 .mb { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; padding: 14px; border-radius: 40px;
   background: radial-gradient(circle at 30% 20%, #b9b0a0, #8a8274 60%, #6a6458); box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -6px 14px rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.5); }
@@ -2449,3 +2461,14 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .hz-box .hz-r.bad span{color:#e08a7a}
 .pmore { margin-top: 8px; }
 .pmore > summary { cursor: pointer; font-size: 14px; color: #c9a24a; padding: 4px 0; }
+
+/* ---------- okunurluk: altın renkli yazılar yormasın (1.09) ----------
+   İnce Cormorant + koyu altın uzun okumada gözü yoruyordu. Başlıklar daha açık altın ve kalın;
+   küçük altın etiketler serif başlık harfi yerine Spectral ile, harf aralığı daraltılmış. */
+:root { --gold-text: #F0D394; }
+h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font-weight: 600; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.45); }
+.brand, .tsub { letter-spacing: .1em; }
+.entry .k, .entry .meta, .rw-row em, .rw-ch span, .rw-tech small, .rw-relp, .rw-urow em, .rw-proj small, .pn-pjm em, .pn-tg em, .pn-sa em, #rw-news span, .pn-fort2, .pn-card .pn-fort {
+  color: var(--gold-text); font-family: var(--sans); font-weight: 500; letter-spacing: .01em; }
+.tr-g, .rw-fin h4, .rw-imar > b, .rw-urecs > b, .st h4, .pintro small { color: var(--gold-text); letter-spacing: .06em; opacity: 1; }
+.st h4, .pintro small { font-size: 12px; }

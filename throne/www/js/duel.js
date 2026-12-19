@@ -9,12 +9,14 @@ import { drawFlat } from "./flat.js";
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp = 3, lives = 3, onEvent } = {}) {
+export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 3, lives = 3, onEvent } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
     let raf = 0, done = false, phase = "intro", t0 = performance.now(), res = null, line = 0, dir = 1;
     const PASSES = 3;   // ok üç kez gider gelir; o sürede basamazsan sipahinin kılıcı iner
+    // Savuşturma bandı dayanıklılığa bağlı: yorulmayan kol kılıcı daha geniş bir aralıkta karşılar.
+    const PAD = Math.max(0.02, Math.min(0.12, 0.015 + Math.max(0, endurance) / 330));
     let zone = { c: 0.7, w: 0.12 }, passMs = 1500, shake = 0, flash = null, sparks = [], banner = null;
     const baseMs = Math.max(620, 1150 - skill * 6);
 
@@ -23,7 +25,8 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
       // kritik bölgenin yeri her turda değişir; boyu kuvvetine (ve kılıcına) bağlıdır: güçlendikçe genişler
       // cesaret de biraz genişletir: korkmayan göz açığı daha iyi görür
       const brave = 1 + Math.min(0.3, Math.max(0, courage - 10) / 200);
-      const zw = Math.min(0.26, 0.12 + Math.max(0, skill) / 400) * brave;   // en az %12: insan gözü ~100 ms yakalar
+      // Kuvvet azsa ortadaki altın çizgi kısa: zayıf kol ancak tam anında vurursa işler.
+      const zw = Math.max(0.06, Math.min(0.24, 0.04 + Math.max(0, skill) / 220)) * brave;
       zone = { c: 0.12 + zw / 2 + Math.random() * (0.76 - zw), w: zw };
       passMs = Math.max(480, baseMs - st.round * 30) * (0.85 + Math.random() * 0.3);
       phase = "windup"; t0 = performance.now(); line = 0; dir = 1; res = null;
@@ -32,7 +35,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
       if (phase !== "windup") return;
       const d = Math.abs(line - zone.c);
       if (d <= zone.w / 2) resolveRound("crit");
-      else if (d <= zone.w / 2 + 0.06) resolveRound("parry");
+      else if (d <= zone.w / 2 + PAD) resolveRound("parry");
       else resolveRound("miss");
     }
     function resolveRound(kind) {
@@ -114,7 +117,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
         g.addColorStop(0, "#3a1018"); g.addColorStop(1, "#5a1a26");
         ctx.fillStyle = g; rr(ctx, bx, by, bw, bh, 8); ctx.fill();
         // savuşturma bandı ve kritik bölge
-        const zx = bx + bw * (zone.c - zone.w / 2), zw = bw * zone.w, pad = bw * 0.06;
+        const zx = bx + bw * (zone.c - zone.w / 2), zw = bw * zone.w, pad = bw * PAD;
         ctx.fillStyle = "rgba(207,214,222,.28)"; ctx.fillRect(zx - pad, by, zw + pad * 2, bh);
         const zg = ctx.createLinearGradient(0, by, 0, by + bh); zg.addColorStop(0, "#fff0b8"); zg.addColorStop(1, "#c9a24a");
         ctx.fillStyle = zg; ctx.fillRect(zx, by, zw, bh);
@@ -129,8 +132,6 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
           ctx.fillStyle = tg; ctx.fillRect(Math.min(lx, lx - dir * bw * 0.12), by + 2, bw * 0.12, bh - 4);
           ctx.shadowColor = "#fff"; ctx.shadowBlur = 14;
           ctx.fillStyle = "#ffffff"; ctx.fillRect(lx - 2, by - 6, 4, bh + 12);
-          // ok başı: gittiği yöne bakar
-          ctx.beginPath(); ctx.moveTo(lx + dir * as, by - 10 - as * 0.5); ctx.lineTo(lx - dir * as * 0.2, by - 10 - as); ctx.lineTo(lx - dir * as * 0.2, by - 10); ctx.closePath(); ctx.fill();
           ctx.shadowBlur = 0;
           // kalan geçiş: küçük noktalar
           if (phase === "windup") {

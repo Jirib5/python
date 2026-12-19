@@ -6,7 +6,7 @@ import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN } f
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
-  availableNow, activityNow, placeNow, relWord, isKnown, mood, fatherAway, placeBlock, walkMinutes,
+  availableNow, activityNow, placeNow, relWord, isKnown, mood, fatherAway, placeBlock, placeClosedOnly, walkMinutes,
 } from "./sim.js";
 import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
@@ -178,7 +178,7 @@ const SCREENS = {
         acts += owned ? _t`<span class="tag on">Sende var</span>` + sellBtn : btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else {
         acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
-        if (it.use && n) acts += btn(_t("Kullan"), "use", it.id, { s: 1 });
+        if ((it.use || it.buff) && n) acts += btn(_t("Kullan"), "use", it.id, { s: 1 });
       }
       const status = !unique(it) && n ? _t`<span class="tag">Sende: ${n}</span>` : "";
       // Kimin sevip sevmediği: tanıyanlardan duydukların ve kendi denediklerin
@@ -202,9 +202,9 @@ const SCREENS = {
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
     if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in sandıklarında, avluda ya da Çarşı sekmesinde satılır.</p></div>`
-      + btn(_t("← Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
+      + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
-      + btn(_t("← Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
+      + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
     return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + (hooks.caravanInfo ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
@@ -269,7 +269,7 @@ const SCREENS = {
       + card(_t("Dinlenme · kalan ") + restRemaining() + MIN(), row(restBtns) + (restReason && restRemaining() > 0 ? p(restReason, "small") : ""))
       + (sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : "")))
       + card(_t("İhsan ve nişanlar"), p(ihsanLine()) + row(btn(ihsanDue() ? _t("İhsanı al") : _t("İhsan zinciri"), "ihsan", "", { main: ihsanDue() }) + btn(_t("Nişanlar · ") + nisanCount() + "/" + NISAN.length, "nisan", "", { s: 1 }))
-        + p(isPremium() ? _t("Premium: 2×, 3×, 5× hız, reklamsız iki kat ihsan, her ihsanda bir kozmetik.") : _t("Konuşurken, sahnede ve çarşıda saat kendiliğinden durur. Hız ve reklamsız ihsan Premium'da."), "small"));
+        + p(isPremium() ? _t("Premium: 2×, 3×, 5× hız, reklamsız iki kat ihsan, her ihsanda bir kozmetik.") : _t("Konuşurken ve sahnede saat kendiliğinden durur; çarşıda akmaya devam eder. Hız ve reklamsız ihsan Premium'da."), "small"));
   },
 
   saray() {
@@ -287,7 +287,8 @@ const SCREENS = {
     let inner = `<h2>${esc(pl.name)}</h2>` + p(pl.info, "muted") + p(hours + " · " + walk, "small");
     if (people.length) inner += p(_t("Burada: ") + people.join(", "));
     if (id === "baba" && fatherAway()) inner += p(_t("Baban sarayda değil."), "small");
-    inner += row(btn(label, "go", id, { main: !block, disabled: !!block || R.travelling }));
+    const closedOnly = !dinner && !atHere && placeClosedOnly(id);
+    inner += row(btn(label, "go", id, { main: !block, disabled: (!!block && !closedOnly) || R.travelling }));
     if (block && !R.travelling) inner += p(block, "warn");
     const chips = Object.keys(PLACES).map(k => `<button type="button" class="chip${k === id ? " on" : ""}${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("") + extraChips;
     return { panel: inner, chips };
@@ -344,7 +345,7 @@ const SCREENS = {
   },
 
   gunluk() {
-    const back = R.jBack ? `<div class="jback">${btn(_t("← Bugün'e dön"), "tab", "bugun", { main: 1 })}</div>` : "";
+    const back = R.jBack ? `<div class="jback">${btn(_t("Bugün'e dön"), "tab", "bugun", { main: 1 })}</div>` : "";
     const days = [...new Set(S.j.map(e => e.day))].sort((a, b) => b - a);
     const all = R.jAll;
     let out = back + _t`<div class="jhead"><div><h1>Günlük</h1><p class="sub">${all ? _t("Her şey, gün gün. Duyduğun bilgiler doğrulanmış sayılmaz; ayrı işaretlenir.") : _t("Yalnızca önemli olanlar: ipuçları, öğrendiklerin, mektuplar, büyük haberler.")}</p></div>`

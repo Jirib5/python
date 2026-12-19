@@ -31,26 +31,29 @@ function overlay(kind, opp, oppName, title) {
 }
 
 // ============================================================ satranç
-// Şatranç (1566 Osmanlısı): büyük harf senin (fildişi), küçük harf rakibin (abanoz). Vezir (ferz) bir kare çapraz,
-// fil iki kare çapraz atlar; rok yok, piyon tek adım yürür ve sona varınca vezir olur. Rakibi taşsız bırakan da kazanır.
-const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-// Osmanlı işi taşlar: şah sorguçlu sarıkla, vezir kavukla, fil gerçekten fil, kale burçlu, at başı, piyon börklü yaya.
+// Bugünkü kurallar: piyon ilk hamlede bir ya da iki kare yürür, geçerken alma var; vezir her yöne istediği kadar,
+// fil çaprazda istediği kadar gider; rok var; piyon sona varınca vezir olur. Büyük harf senin (fildişi), küçük harf rakibin (abanoz).
+// Osmanlı işi taşlar: şah sorguçlu kocaman kavukla, vezir (hatun) taçla; ikisi ilk bakışta ayrılsın diye şah daha uzun.
 const BASE = '<path d="M9 37h22v-3.5c0-1.4-1.2-2.5-2.6-2.5H11.6C10.2 31 9 32.1 9 33.5z"/>';
 const PIECE = {
   p: BASE + '<path d="M14 31c1-5 2.5-8 3.4-10h5.2c.9 2 2.4 5 3.4 10z"/><circle cx="20" cy="16.5" r="4.6"/><path d="M16.2 13.6c.4-3.6 1.8-6 3.8-7.6 2 1.6 3.4 4 3.8 7.6z"/>',
   r: BASE + '<path d="M13 31l1-15h12l1 15z"/><path d="M11.5 16.5V9.5h3.4v2.6h3.4V9.5h3.4v2.6h3.4V9.5h3.4v7z"/><path class="ln" d="M18 31v-5a2 2 0 0 1 4 0v5M14.5 19.5h11"/>',
   n: BASE + '<path d="M12 31c.6-4.8 3-7.4 5.6-9.4-2.6.4-4.8 1.6-6.6 2.6-1.4-1.6-1.2-3.6.4-5.4l6.4-7.2c.6-2.2 2-3.6 3.6-4.2l.6 2.6c4.4 1.6 7.4 6.6 7 12.6L28 31z"/><circle class="ey" cx="18.6" cy="13.6" r="1.1"/><path class="ln" d="M22.4 8.6c2.4 1.6 4 4.2 4.4 7.6"/>',
   b: BASE + '<path d="M11.5 31c.4-5.6 2.6-9.6 8.5-10.4 5.9.8 8.1 4.8 8.5 10.4z"/><circle cx="20" cy="15.5" r="6.4"/><path d="M13.6 12.6c-3.8-.4-5.6 2-5 5.4.4 2.4 2.6 3.2 5 2.2M26.4 12.6c3.8-.4 5.6 2 5 5.4-.4 2.4-2.6 3.2-5 2.2"/><path d="M18.4 19.6c-.4 3.4.4 6 3 7.4 1.2.6 2.4-.2 2-1.4-1.6-1-2.2-3.2-1.8-6z"/><path class="ln" d="M17 19.4l-2.6 2.8M23 19.4l2.6 2.8"/><circle class="ey" cx="17.6" cy="14.8" r=".9"/><circle class="ey" cx="22.4" cy="14.8" r=".9"/>',
-  q: BASE + '<path d="M13 31c.6-6 2.4-10 4-12.6h6c1.6 2.6 3.4 6.6 4 12.6z"/><circle cx="20" cy="16" r="3.6"/><path d="M13.2 12.8c0-5.2 3-8.6 6.8-8.6s6.8 3.4 6.8 8.6z"/><path class="ln" d="M13.4 10.8h13.2M15 7.6c1.6 1.4 3.2 2 5 2s3.4-.6 5-2"/>',
-  k: BASE + '<path d="M12.4 31c.6-6.4 2.6-10.4 4.4-13h6.4c1.8 2.6 3.8 6.6 4.4 13z"/><circle cx="20" cy="16.4" r="3.6"/><path d="M12 13.4c0-4.4 3.6-7.4 8-7.4s8 3 8 7.4c-2.4 1-5.2 1.4-8 1.4s-5.6-.4-8-1.4z"/><path class="ln" d="M12.6 11.6c4.6 1.4 10.2 1.4 14.8 0M14.4 8.6c3.6 1.2 7.6 1.2 11.2 0"/><path class="gd" d="M20 6.4c-.4-1.8.2-3.4 1.6-4.4.4 1.4.2 3-.8 4.4z"/><circle class="gd" cx="20" cy="7" r="1.1"/>',
+  // vezir: ince gövde, beş sivri uçlu taç, uçlarda inci
+  q: BASE + '<path d="M13.4 31c.8-5.6 2.4-9 4-11.4h5.2c1.6 2.4 3.2 5.8 4 11.4z"/><path d="M12 17.6l1.4-8.4 3.2 4.6 3.4-6.4 3.4 6.4 3.2-4.6 1.4 8.4c-2.4 1-5.2 1.6-8 1.6s-5.6-.6-8-1.6z"/><circle class="gd" cx="13.4" cy="8.4" r="1.3"/><circle class="gd" cx="20" cy="6.6" r="1.4"/><circle class="gd" cx="26.6" cy="8.4" r="1.3"/><path class="ln" d="M13 16.4c4.6 1.2 9.4 1.2 14 0"/>',
+  // şah: geniş gövde, kocaman yuvarlak kavuk, önde mücevher ve üstte uzun sorguç
+  k: BASE + '<path d="M11.6 31c.6-6.4 2.6-10.2 4.6-12.6h7.6c2 2.4 4 6.2 4.6 12.6z"/><path d="M10.4 15.6c0-5 4.4-8.6 9.6-8.6s9.6 3.6 9.6 8.6c-2.8 1.4-6.2 2-9.6 2s-6.8-.6-9.6-2z"/><path class="ln" d="M11.2 13.4c5.6 1.6 12 1.6 17.6 0M12.8 10.2c4.4 1.4 10 1.4 14.4 0M14 15.6c4 .8 8 .8 12 0"/><circle class="gd" cx="20" cy="10.4" r="1.6"/><path class="gd" d="M20 9.2c-.8-3-.2-5.8 2.4-8.2.8 2.6.2 5.6-1.6 8.2z"/>',
 };
-const pieceSvg = c => `<svg class="pc ${isW(c) ? "w" : "k"}" viewBox="0 0 40 40" aria-hidden="true">${PIECE[c.toLowerCase()]}</svg>`;
-const VAL = { p: 1, n: 3, b: 1.4, r: 5, q: 1.8, k: 0 };
+const pieceSvg = c => `<svg class="pc ${isW(c) ? "w" : "k"} p-${c.toLowerCase()}" viewBox="0 0 40 40" aria-hidden="true">${PIECE[c.toLowerCase()]}</svg>`;
+const PNAME = { k: _t("Şah"), q: _t("Vezir"), r: _t("Kale"), b: _t("Fil"), n: _t("At"), p: _t("Piyon") };
+const VAL = { p: 1, n: 3, b: 3.2, r: 5, q: 9, k: 0 };
 const START = "rnbqkbnrpppppppp" + ".".repeat(32) + "PPPPPPPPRNBQKBNR";
-const isW = c => c !== "." && c === c.toUpperCase();
-const side = c => c === "." ? 0 : isW(c) ? 1 : -1;
+const isW = c => !!c && c !== "." && c === c.toUpperCase();
+const side = c => !c || c === "." ? 0 : isW(c) ? 1 : -1;
+// b[64]: rok hakları ("KQkq"), b[65]: geçerken alınabilecek kare (yoksa "-")
 
-function pseudo(b, who) {
+function pseudo(b, who, noCastle) {
   const out = [];
   for (let i = 0; i < 64; i++) {
     const c = b[i]; if (side(c) !== who) continue;
@@ -65,34 +68,56 @@ function pseudo(b, who) {
     const ray = dirs => { for (const [dr, df] of dirs) { let rr = r + dr, ff = f + df; while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8) { if (!add(rr * 8 + ff)) break; rr += dr; ff += df; } } };
     const step = dirs => { for (const [dr, df] of dirs) { const rr = r + dr, ff = f + df; if (rr >= 0 && rr < 8 && ff >= 0 && ff < 8) add(rr * 8 + ff); } };
     if (t === "p") {
-      const dir = who === 1 ? -1 : 1, rr = r + dir;
+      const dir = who === 1 ? -1 : 1, rr = r + dir, home = who === 1 ? 6 : 1;
       if (rr >= 0 && rr < 8) {
-        if (b[rr * 8 + f] === ".") add(rr * 8 + f, false, true);
-        for (const df of [-1, 1]) { const ff = f + df; if (ff >= 0 && ff < 8) add(rr * 8 + ff, true); }
+        if (b[rr * 8 + f] === ".") {
+          add(rr * 8 + f, false, true);
+          if (r === home && b[(r + 2 * dir) * 8 + f] === ".") add((r + 2 * dir) * 8 + f, false, true);   // ilk hamlede iki kare
+        }
+        for (const df of [-1, 1]) {
+          const ff = f + df; if (ff < 0 || ff > 7) continue;
+          const to = rr * 8 + ff;
+          if (String(to) === String(b[65])) out.push([i, to]);   // geçerken alma
+          else add(to, true);
+        }
       }
     } else if (t === "n") step([[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]);
-    else if (t === "b") step([[2, 2], [2, -2], [-2, 2], [-2, -2]]);   // fil: iki kare çapraz, arada taş olsa da atlar
+    else if (t === "b") ray([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
     else if (t === "r") ray([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-    else if (t === "q") step([[1, 1], [1, -1], [-1, 1], [-1, -1]]);   // vezir (ferz): bir kare çapraz
-    else if (t === "k") step([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
+    else if (t === "q") ray([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
+    else if (t === "k") {
+      step([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
+      // rok: şah ve kale hiç oynamamış, arası boş, şah tehdit altında değil ve geçtiği kare saldırıda değil
+      if (!noCastle) {
+        const cr = b[64] || "", home = who === 1 ? 60 : 4, K = who === 1 ? "K" : "k", Q = who === 1 ? "Q" : "q";
+        if (i === home && !attacked(b, home, -who)) {
+          if (cr.includes(K) && b[home + 1] === "." && b[home + 2] === "." && !attacked(b, home + 1, -who)) out.push([i, home + 2]);
+          if (cr.includes(Q) && b[home - 1] === "." && b[home - 2] === "." && b[home - 3] === "." && !attacked(b, home - 1, -who)) out.push([i, home - 2]);
+        }
+      }
+    }
   }
   return out;
 }
 function apply(b, [from, to]) {
   const n = b.slice(); let c = n[from];
-  if (c.toLowerCase() === "p" && (to >> 3 === 0 || to >> 3 === 7)) c = isW(c) ? "Q" : "q";
+  const pawn = c.toLowerCase() === "p";
+  // geçerken alma: piyon çapraz boş kareye gidiyorsa yanındaki piyon alınır
+  if (pawn && (to & 7) !== (from & 7) && n[to] === ".") n[(from & ~7) | (to & 7)] = ".";
+  if (pawn && (to >> 3 === 0 || to >> 3 === 7)) c = isW(c) ? "Q" : "q";
   // rok: şah iki kare kayarsa kale de yanına atlar
   if (c.toLowerCase() === "k" && Math.abs(to - from) === 2) { const rf = to > from ? from + 3 : from - 4, rt = (from + to) >> 1; n[rt] = n[rf]; n[rf] = "."; }
   n[to] = c; n[from] = ".";
-  // rok hakları 64. hücrede durur ("KQkq"); şah ya da kale yerinden oynarsa (ya da kale alınırsa) hak düşer
   let cr = n[64] || "";
   for (const [sq, k] of [[60, "KQ"], [4, "kq"], [63, "K"], [56, "Q"], [7, "k"], [0, "q"]]) if (from === sq || to === sq) cr = cr.replace(new RegExp("[" + k + "]", "g"), "");
-  n[64] = cr; return n;
+  n[64] = cr;
+  n[65] = pawn && Math.abs(to - from) === 16 ? String((from + to) >> 1) : "-";
+  return n;
 }
-function attacked(b, sq, by) { return pseudo(b, by).some(m => m[1] === sq); }
+function attacked(b, sq, by) { return pseudo(b, by, true).some(m => m[1] === sq); }
 const kingSq = (b, who) => b.indexOf(who === 1 ? "K" : "k");
 const inCheck = (b, who) => attacked(b, kingSq(b, who), -who);
-const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));   // şatrançta rok yok
+const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));
 function material(b) { let s = 0; for (let i = 0; i < 64; i++) { const c = b[i]; if (c === ".") continue; const v = VAL[c.toLowerCase()] + (c.toLowerCase() === "p" ? (isW(c) ? (6 - (i >> 3)) : ((i >> 3) - 1)) * 0.05 : 0) + ((i & 7) > 1 && (i & 7) < 6 && (i >> 3) > 1 && (i >> 3) < 6 ? 0.08 : 0); s += isW(c) ? -v : v; } return s; }   // rakip açısından
 function bestMove(b, level) {
   const moves = legal(b, -1);
@@ -112,7 +137,7 @@ function bestMove(b, level) {
 
 export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2, lines = {} } = {}) {
   const ui = overlay("chess", opp, oppName, _t("Satranç"));
-  let b = START.split("").concat("KQkq"), sel = -1, turn = 1, moves = 0, last = null, over = false, think = false;
+  let b = START.split("").concat("KQkq", "-"), sel = -1, turn = 1, moves = 0, last = null, over = false, think = false;
   const L = { start: _t("Buyur, şehzadem. Beyazlar senin; ilk hamle sizden."), check: _t("Şah!"), took: _t("Hmm. Bu taşı vermemeliydim."), win: _t("Şah mat. Bugün akıl benden yanaydı."), lose: _t("Şah mat… Tebrik ederim, şehzadem."), ...lines };
   ui.say(L.start);
   return new Promise(resolve => {
@@ -132,10 +157,9 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
     function after(who) {
       const ms = legal(b, -who);
       if (!ms.length) return end(inCheck(b, -who) ? { win: who === 1 } : { draw: true });
-      // çıplak şah: rakibin şahından başka taşı kalmadıysa oyun biter
-      const men = w => b.slice(0, 64).filter(c => side(c) === w && c.toLowerCase() !== "k").length;
-      if (!men(-who) && men(who)) return end({ win: who === 1 });
-      if (moves >= 120) return end({ draw: true });
+      // yalnız iki şah kaldıysa kimse mat edemez: berabere
+      if (b.slice(0, 64).every(c => c === "." || c.toLowerCase() === "k")) return end({ draw: true });
+      if (moves >= 200) return end({ draw: true });
       if (inCheck(b, -who)) { ui.say(who === 1 ? L.check.replace(/^/, "") : L.check, who === 1 ? "endiseli" : "gururlu"); hooks.sound("clang"); }
     }
     function oppMove() {
@@ -150,23 +174,42 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
         think = false; ui.status(_t("Sıra sende.")); render(); after(-1);
       }, 550);
     }
-    ui.board.addEventListener("click", e => {
+    // Dokun-dokun ya da sürükle-bırak: taşı tut, parlayan kareye bırak. Yanlış kareye bırakırsan taş yerinde kalır, seçili durur.
+    function tryMove(i) {
+      const m = legal(b, 1).find(x => x[0] === sel && x[1] === i);
+      if (!m) return false;
+      const cap = b[i] !== "." || (b[sel].toLowerCase() === "p" && (i & 7) !== (sel & 7));
+      b = apply(b, m); last = m; sel = -1; moves++; hooks.sound(cap ? "wood2" : "wood");
+      if (cap) ui.say(L.took, "endiseli");
+      render(); after(1); if (!over) oppMove(); return true;
+    }
+    let dragFrom = -1, ghost = null;
+    const sqAt = (x, y) => { const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest("[data-sq]"); return t ? +t.dataset.sq : -1; };
+    ui.board.addEventListener("pointerdown", e => {
       const t = e.target.closest("[data-sq]"); if (!t || over || think) return;
       const i = +t.dataset.sq;
-      if (sel >= 0) {
-        const m = legal(b, 1).find(x => x[0] === sel && x[1] === i);
-        if (m) {
-          const cap = b[i] !== ".";
-          b = apply(b, m); last = m; sel = -1; moves++; hooks.sound(cap ? "wood2" : "wood");
-          if (cap) ui.say(L.took, "endiseli");
-          render(); after(1); if (!over) oppMove(); return;
-        }
-      }
-      sel = side(b[i]) === 1 ? i : -1; hooks.sound("wood"); render();
+      if (sel >= 0 && sel !== i && tryMove(i)) return;
+      if (side(b[i]) === 1) {
+        sel = i; dragFrom = i; hooks.sound("pick"); render();
+        const svg = ui.board.querySelector(`[data-sq="${i}"] svg`);
+        if (svg) { ghost = svg.cloneNode(true); ghost.classList.add("drag"); const r = svg.getBoundingClientRect(); ghost.style.width = r.width * 1.15 + "px"; ghost.style.height = r.height * 1.15 + "px"; ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; document.body.appendChild(ghost); ui.board.querySelector(`[data-sq="${i}"]`).classList.add("lift"); }
+        try { ui.board.setPointerCapture(e.pointerId); } catch (_) {}
+      } else { sel = -1; render(); }
     });
-    ui.status(_t("Bir taşına dokun, sonra gideceği kareye. Eski usul şatranç: vezir bir kare çapraz, fil iki kare çapraz atlar; piyon tek adım yürür. Şahı mat eden ya da rakibi taşsız bırakan kazanır."));
+    ui.board.addEventListener("pointermove", e => { if (ghost) { ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; } });
+    const drop = e => {
+      if (ghost) { ghost.remove(); ghost = null; }
+      if (dragFrom < 0) return;
+      const from = dragFrom; dragFrom = -1;
+      const i = sqAt(e.clientX, e.clientY);
+      if (i >= 0 && i !== from && sel === from && tryMove(i)) return;
+      if (!over) render();
+    };
+    ui.board.addEventListener("pointerup", drop);
+    ui.board.addEventListener("pointercancel", drop);
+    ui.status(_t("Taşına dokun ya da sürükle: gidebileceği kareler parlar. Piyon ilk hamlede iki kare gidebilir; rok ve geçerken alma var. Şahı mat eden kazanır."));
     render();
-    if (typeof window !== "undefined") window.__chess = { get b() { return b; }, legal: () => legal(b, 1), move: (f, t) => { sel = f; ui.board.querySelector(`[data-sq="${t}"]`).click(); }, end };
+    if (typeof window !== "undefined") window.__chess = { get b() { return b; }, legal: () => legal(b, 1), move: (f, t) => { sel = f; return tryMove(t); }, end };
   }).then(r => { if (typeof window !== "undefined") window.__chess = null; return r; });
 }
 
@@ -220,8 +263,10 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
     }
     function finish() { end(p[6] > p[13] ? { win: true } : p[6] === p[13] ? { draw: true } : { win: false }); }
     function play(i, who) {
-      const r = sow(p, i, who); p = r.p; moves++;
-      for (let k = 0; k < Math.min(6, p[i] + 3); k++) setTimeout(() => hooks.sound("stone"), k * 70);
+      const n0 = p[i], r = sow(p, i, who); p = r.p; moves++;
+      // her taş bir kuyuya düşer: taş sayısı kadar tıkırtı; kapma olursa taşlar hazineye dökülür
+      for (let k = 0; k < Math.min(12, n0); k++) setTimeout(() => hooks.sound("stone"), k * 95 + Math.random() * 25);
+      if (r.cap) setTimeout(() => hooks.sound("hazine"), Math.min(12, n0) * 95 + 120);
       flash = r.at; note = r.cap ? (who === 1 ? (r.how === "cift" ? _t("Son taşın rakip kuyuyu çift yaptı: {} taş hazinene!") : _t("Son taşın boş kuyuna düştü: karşıdakilerle birlikte {} taş hazinene!")) : (r.how === "cift" ? _t("Rakibin son taşı kuyunu çift yaptı: {} taş aldı.") : _t("Rakibin son taşı boş kuyusuna düştü: {} taş aldı."))).replace("{}", r.cap) : "";
       if (r.cap) setTimeout(() => { flash = -1; note = ""; if (!over) render(); }, 1600);
       if (r.cap) ui.say(who === 1 ? [].concat(L.took)[moves % [].concat(L.took).length] : L.mine, who === 1 ? "endiseli" : "gururlu");

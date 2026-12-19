@@ -19,7 +19,7 @@ const LINES = {
   ahir: _t("Saman ve at kokusu. Yemliklerin başında kişneyen atlar, nal çakan bir usta."),
   sifahane: _t("Raflarda sırlı kavanozlar, havanda dövülen kökler. Hekimin masasında açık bir tıp kitabı."),
   avlu: _t("Taş döşeli geniş avlu. Ana kapıdan girip çıkanlar, tezgâhını kuran tüccar, nöbet tutan muhafızlar."),
-  sehir_carsi: _t("Bakırcıların çekici, çinicilerin fırını, bağıran dellallar. Sarayın duvarlarının ardında başka bir dünya."),
+  sehir_carsi: _t("Attarın baharatı, fırının sıcak ekmeği, çinicinin firuzesi, bağıran dellallar. Sarayın duvarlarının ardında başka bir dünya."),
   sehir_cami: _t("Serin bir avlu, şadırvanın şırıltısı, kubbenin üstünde güvercinler."),
   sehir_han: _t("Develer çöküp yüklerini indiriyor. Kervancıların dilinde uzak şehirlerin adları."),
 };
