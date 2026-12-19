@@ -2432,3 +2432,5 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .il-box .il-r>span:first-child{grid-column:1/-1}
 .il-box .il-r .pn-mb{width:100%}
 .il-box .il-r em{font-style:normal;opacity:.85;font-size:.9em}
+/* 1.05 şehzade karnesi */
+.kr-l{display:block;font-size:.88em;opacity:.85;margin-top:3px}

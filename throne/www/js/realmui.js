@@ -18,6 +18,7 @@ import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { ikmalMonth, ikmalHtml } from "./ikmal.js";
+import { karneMonth } from "./karne.js";
 import { ilimMonth, ilimHtml, ilimAct } from "./ilim.js";
 import { yoklamaMonth, yoklamaHtml, ensureYk } from "./yoklama.js";
 import { donanmaMonth, donanmaHtml, govHtml, navMul } from "./donanma.js";
@@ -459,7 +460,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); yoklamaMonth(G, res); ilimMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); yoklamaMonth(G, res); ilimMonth(G, res); karneMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();

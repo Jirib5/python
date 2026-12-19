@@ -48,7 +48,7 @@ Her dalga bir sürümdür. Sıra, değer ve var olan sistemlere bağlanma kolayl
 | 5 ✓ | 1.02 | **Donanma bakımı**: gemi gövdesi, kürekçi, kereste ve zift darboğazı, fırtına rotası | 41, 42, 48, 49 |
 | 6 ✓ | 1.03 | **Ocak yoklaması ve yeni kanunlar**: esame defteri ve sahte nefer; şehit yetimleri, derbend teşkilatı, ebniye nizamı, gece bekçileri | 9, 37, 40, 65, 66, 69, 77 |
 | 7 ✓ | 1.04 | **İlim projeleri**: tercüme odası, Memalik atlası, has bahçede yeni tohum, tıp mecmuası | 50, 71, 73, 74, 76 |
-| 8 | 1.05 | **Şehzade karnesi**: sancaktaki şehzadelerin yıllık işleri, lala, veliaht sınavı | 81, 82, 83, 84 |
+| 8 ✓ | 1.05 | **Şehzade karnesi**: sancaktaki şehzadelerin yıllık işleri, lala, veliaht sınavı | 81, 82, 83, 84 |
 | 9 | 1.06 | **Devlet hafızası ve küçük işler**: söz defteri, Endülüs muhacirleri, ahdname yenilemesi, Galata sarrafları, mezalim içtihadı | 18, 28, 29, 56, 67, 89, 97 |
 
 ## 100 fikir tek tek

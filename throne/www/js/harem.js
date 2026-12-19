@@ -7,6 +7,7 @@ import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, alivePashas, PASHAS, WHO_NAME, EXTRA_LOOKS, scaledCost, sultanAge } from "./court.js";
 import { esc } from "./util.js";
+import { karneHtml } from "./karne.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -297,6 +298,7 @@ export function haremHtml(g, part) {
     return `<div class="hk-k${heir ? " heir" : ""}"><b>${esc(kidName(k))}${heir ? ` <em class="hk-lak ok">${esc(_t("Veliaht"))}</em>` : ""}</b><span>${esc(_t`${a} yaşında`)} · ${esc(where)}${hoca ? " · " + esc(hoca) : ""}</span>
       ${a >= 5 ? `<span>${esc(_t("İlim"))} ${bar(k.ilim, "#7fa6c9")}</span><span>${esc(_t("Kılıç"))} ${bar(k.kilic, "#c97a5a")}</span><span>${esc(_t("Siyaset"))} ${bar(k.siyaset, "#d8b060")}</span>` : ""}
       ${k.g === "e" && a >= 12 ? `<span>${esc(_t("Sana bağlılığı"))} ${bar(k.sad, k.sad < 30 ? "#c0392b" : "#9db37a")}</span>` : ""}
+      ${k.g === "e" ? karneHtml(g, k) : ""}
       ${k.g === "e" && a >= 7 && a < 16 ? `<span class="hm-hoca">${[["alim", _t("Müderris")], ["lala", _t("Lala")], ["talim", _t("Talim ağası")]].map(([h, n]) => `<button type="button" class="b s${k.hoca === h ? " main" : ""}" data-hrm="hoca:${k.id}:${h}">${esc(n)}</button>`).join("")}</span>` : ""}
       ${k.g === "e" && k.sancak && !["saray", "isyan"].includes(k.sancak) ? `<button type="button" class="b s" data-hrm="name:${k.id}"${k.nameAt != null && now - k.nameAt < 6 ? " disabled" : ""}>${esc(_t("Hediye ve name gönder"))} · ${scaledCost(g, 3)}</button>` : ""}
       ${k.g === "e" && a >= 12 && !heir && k.sancak !== "isyan" ? `<button type="button" class="b s" data-hrm="veliaht:${k.id}">${esc(_t("Veliaht ilan et"))}</button>` : ""}</div>`;
