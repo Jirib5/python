@@ -18,6 +18,7 @@ import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { ikmalMonth, ikmalHtml } from "./ikmal.js";
+import { ilimMonth, ilimHtml, ilimAct } from "./ilim.js";
 import { yoklamaMonth, yoklamaHtml, ensureYk } from "./yoklama.js";
 import { donanmaMonth, donanmaHtml, govHtml, navMul } from "./donanma.js";
 import { krizMonth, krizHtml } from "./kriz.js";
@@ -458,7 +459,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); yoklamaMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); yoklamaMonth(G, res); ilimMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -1008,7 +1009,7 @@ function palaceParts() {
   const can = C.done.drill == null || monthIdx(G) - C.done.drill >= 2;
   sar += `<div class="rw-pal"><b>🪖 ${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t("Kapıkulu askerinin hâli"))}</small><span class="rw-ps">${_t("Disiplin")} ${bar(d / 100, d < 35 ? "#c0392b" : "#d8b060")} <em>${esc(dw)}</em></span><p class="rw-tip">${esc(_t("Talim disiplini artırır, askerin moralini biraz yükseltir. İki ayda bir yapılabilir."))}</p><button type="button" class="b s" data-rwp="talim:x"${can ? "" : " disabled"}>⚔ ${esc(_t("Talim yaptır"))} (${drillCost(G)})</button></div>`;
   sar += harpHtml(G);
-  return { pad: box(ahdHtml(G) + krizHtml(G) + yoklamaHtml(G) + pad), makam: box(makamHtml(G)), tas: box(eyTasHtml() + tabiHtml(G) + celaliHtml(G) + ahvalHtml(G) + uzakHtml(G)), mec: box(meclisHtml(G) + saltHtml(G) + kanunHtml(G)), sar: box(sar) };
+  return { pad: box(ahdHtml(G) + krizHtml(G) + yoklamaHtml(G) + pad), makam: box(makamHtml(G)), tas: box(eyTasHtml() + tabiHtml(G) + celaliHtml(G) + ahvalHtml(G) + uzakHtml(G)), mec: box(meclisHtml(G) + saltHtml(G) + kanunHtml(G) + ilimHtml(G)), sar: box(sar) };
 }
 function genModal(aid) {
   const C = G.court, a = G.armies.find(x => x.id === aid); if (!a) return;
@@ -1040,6 +1041,7 @@ function courtAct(kind, id) {
   if (["aga", "ver", "kosk", "portre"].includes(kind)) { const r = sarayAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "kosk" ? "coin" : "page"); } }
   if (kind === "tatar" || kind === "drag") { const r = harpAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "tatar" ? "coin" : "page"); } }
   if (kind === "kanal" || kind === "zor") { const r = uzakAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "kanal" ? "coin" : "page"); } }
+  if (kind === "ilim") { const r = ilimAct(G, id); toast(r.err || r.text); sound(r.err ? "hit" : "chime"); }
   if (["kanun", "arz", "hint", "karantina"].includes(kind)) { const r = kanunAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "hint" ? "coin" : "page"); } }
   if (kind === "kapat") { const r = ahvalAct(G, kind); toast(r.err || r.text); sound(r.err ? "hit" : "page"); }
   if (kind === "mkazl") { const t = makamAct(G, kind, id); if (t) { toast(t); sound("page"); } }

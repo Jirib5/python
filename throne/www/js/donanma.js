@@ -95,7 +95,7 @@ export function donanmaMonth(g, R) {
   for (const f of L) {
     syncGov(f); ships += f.n;
     const atSea = !!f.path || (Q && f === Q.f);
-    let w = atSea ? 1.6 : 0.5;
+    let w = (atSea ? 1.6 : 0.5) * ((g.court.il && g.court.il.done && g.court.il.done.atlas != null) ? 0.85 : 1);
     if (winter && atSea) w *= 2;
     if (Q && f === Q.f && Q.rota === "kiyi") w *= 0.5;
     if (Q && f === Q.f && Q.rota === "acik") w *= 1.5;

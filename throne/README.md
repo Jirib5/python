@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.04.0: İlim projeleri
+- Divan'ın Meclis sekmesinde dört uzun soluklu ilim projesi. Aynı anda en çok ikisi yürür; her biri her ay biraz para yer. Yarı yolda bir karar sahnesi gelir, bitince kalıcı bir fayda kalır:
+  - *Tercüme odası* (24 ay): Arapça, Farsça, Latince eserler Türkçeye. Frenk hey'et kitabı ulemayı kızdırabilir. Bitince öteki projeler %25 hızlı ilerler.
+  - *Memalik atlası ve deniz haritaları* (18 ay): haritacılar eyaletleri, kaptanlar kıyıları çizer. Bitince seferde zahire daha yavaş tükenir, gemiler daha az yıpranır.
+  - *Has bahçede tohum denemesi* (30 ay): mısır mı pirinç mi? Bitince her yıl hasat artar.
+  - *Tıp mecmuası* (20 ay): darüşşifa hekimlerinin bilgisi tek ciltte. Bitince salgın daha yavaş yayılır, daha çabuk söner.
+
 ## 1.03.0: Ocak yoklaması ve yeni kanunlar
 - **Esame defteri:** Yeniçeri defterinde sahte neferler birikir: ölenlerin adı silinmez, esame kâğıtları çarşıda satılır. Rüşvet ve gevşek disiplinle oran büyür, defterdeki mevcut şişer ve ulufe boşa gider. Oran %10'u geçince Divan'a gelir: Atmeydanı'nda yoklama (sahteler silinir, ocak kızar), ağa ile pazarlık (yarısı sessizce silinir) ya da göz yumma. Oran Ocak penceresinde ve Divan'ın Padişah sekmesinde görünür.
 - **Dört yeni kanun** (kanunnamede aynı anda en çok 5 kanun):

@@ -137,7 +137,8 @@ function salMonth(g, R) {
   const kn = K(g), S = kn.sal, now = monthIdx(g);
   S.n++;
   // yayılma
-  const spread = S.kar ? 0.08 : 0.35;
+  const tip = (g.court.il && g.court.il.done && g.court.il.done.tip != null);   // tıp mecmuası (1.04)
+  const spread = (S.kar ? 0.08 : 0.35) * (tip ? 0.7 : 1);
   const add = [];
   for (const p of S.p) for (const q of GEO.adj[p] || []) if (g.owner[q] === "osm" && !S.p.includes(q) && !add.includes(q) && roll(spread)) add.push(q);
   S.p.push(...add.slice(0, 2));
@@ -146,7 +147,7 @@ function salMonth(g, R) {
   if (S.kar) fx.gold(g, -0.3);
   if (add.length && R) R.events.push({ t: _t("Salgın yayılıyor"), x: _t`Hastalık ${add.slice(0, 2).map(PN).join(", ")} vilayetine sıçradı.` });
   // sönme
-  const endCh = 0.06 + S.n * 0.025 + (S.tab ? 0.06 : 0) + (S.kar ? 0.04 : 0);
+  const endCh = 0.06 + (tip ? 0.04 : 0) + S.n * 0.025 + (S.tab ? 0.06 : 0) + (S.kar ? 0.04 : 0);
   if (S.n >= 4 && roll(endCh)) {
     const t = _t("Salgın söndü"), x = _t`Aylar süren salgın ${S.p.length} vilayeti dolaştıktan sonra kesildi. Mezarlıklar genişledi; çarşılar yavaş yavaş açılıyor.`;
     logEv(g, t, x, "olay", ["osm"]); kn.sal = null; kn.salAt = now + 30 + Math.floor(Math.random() * 30);
