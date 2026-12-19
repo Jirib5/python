@@ -323,7 +323,7 @@ function recruitHtml(p) {
     return `<div class="rw-urow" title="${esc(u.info())}"><span><i class="rw-ud" style="background:${UCOL[u.id]}"></i><b>${esc(u.n())}</b><small>${lock ? esc(lock) : esc(_t("güç")) + " " + u.w.toFixed(2) + " · " + c1 + esc(_t(" / bin kişi"))}</small></span>
       <button type="button" class="b s" data-rw="urec" data-arg="${p}:${u.id}:1000"${lock || me.gold < c1 ? " disabled" : ""}>+1.000</button><button type="button" class="b s" data-rw="urec" data-arg="${p}:${u.id}:5000"${lock || me.gold < c5 ? " disabled" : ""}>+5.000</button></div>`;
   }).join("");
-  return `<div class="rw-imar"><b>${esc(_t("Asker yaz"))}</b>${rows}</div>`;
+  return `<div class="rw-urecs"><b>${esc(_t("Asker yaz"))}</b>${rows}</div>`;
 }
 // ---------- Sefer-i Hümâyun
 function seferBox() {
@@ -399,12 +399,12 @@ function hassaModal() {
 // her şehirde hangi yapılar var: tek bakışta, şehre tıklayınca inşa paneli açılır
 function imarDefter() {
   const B = G.court.bld || {}, pl = G.player;
-  const head = `<div class="rw-imar h"><b></b>${BUILDINGS.map(x => `<span title="${esc(x.name)}">${esc(x.name.slice(0, 3))}</span>`).join("")}</div>`;
+  const head = `<div class="rw-imt h"><b></b>${BUILDINGS.map(x => `<span title="${esc(x.name)}">${esc(x.name.slice(0, 3))}</span>`).join("")}</div>`;
   const rows = ownedBy(G, pl).sort((a, b) => PROV[b].inc - PROV[a].inc).map(p => {
     const h = B[p] || {}, n = BUILDINGS.filter(x => h[x.id]).length;
-    return `<button type="button" class="rw-imar" data-rwpv="${p}"><b>${esc(PROV[p].name)} <small>${n}</small></b>${BUILDINGS.map(x => `<span class="${h[x.id] ? "y" : ""}">${h[x.id] ? "■" : (x.port && !GEO.isPort[p] ? "" : "·")}</span>`).join("")}</button>`;
+    return `<button type="button" class="rw-imt" data-rwpv="${p}"><b>${esc(PROV[p].name)} <small>${n}</small></b>${BUILDINGS.map(x => `<span class="${h[x.id] ? "y" : ""}">${h[x.id] ? "■" : (x.port && !GEO.isPort[p] ? "" : "·")}</span>`).join("")}</button>`;
   }).join("");
-  return `<p class="rw-tip">${esc(_t("Şehre dokun: inşa paneli açılır."))}</p><div class="rw-imars">${head}${rows}</div>`;
+  return `<p class="rw-tip">${esc(_t("Şehre dokun: inşa paneli açılır."))}</p><div class="rw-imts">${head}${rows}</div>`;
 }
 // paşanın ölüm sebebi kayıtta Türkçe kod olarak durur; ekranda çevrilir
 const causeWord = c => ({ "şehit": _t("şehit"), "yaşlılık": _t("yaşlılık"), "idam": _t("idam"), "firar": _t("firar"), "sürgün": _t("sürgün") })[c] || c || "";
@@ -634,36 +634,39 @@ function renderSide() {
   if (s && s.a) {
     const a = G.armies.find(x => x.id === s.a);
     if (!a) { U.sel = null; return renderSide(); }
-    const k = COUNTRIES[a.o], mine = a.o === pl;
+    const k = COUNTRIES[a.o], mine = a.o === pl, sg = G.siege[a.p];
     const fleetHere = mine && GEOport(a.p) && G.fleets.find(f => f.o === pl && f.p === a.p && !f.path);
-    html = _t`<h3 style="--c:${k.col}">${mine ? _t("Ordun") : esc(k.short) + " ordusu"}</h3>
-      <p class="rw-big">${fmtN(a.n)} asker</p>
-      <p>Moral ${bar(a.mor, "#d9b26a")}</p>
+    const st = a.path.length ? ["🚶", _t("yolda")] : a.ship ? ["⛵", _t("gemide")] : sg && sg.by === a.o ? ["🔥", _t("kuşatıyor")] : ["⛺", _t("ordugâhta")];
+    html = `<h3 style="--c:${k.col}">${mine ? esc(_t("Ordun")) : esc(k.short + _t(" ordusu"))}</h3>
+      <div class="pn-mini">${stat("⚔", kfmt(a.n), _t("Asker"), "gold")}${ring(a.mor * 100, goodCol(a.mor * 100), "💪", _t("Moral"), { cls: "sm" })}${stat(st[0], esc(st[1]), _t("Durum"))}</div>
+      <p class="pn-where">📍 <b>${esc(PROV[a.p].name)}</b>${a.path.length ? " → 🎯 <b>" + esc(PROV[a.path[a.path.length - 1]].name) + "</b>" : ""}</p>
+      ${sg && sg.by === a.o ? `<p class="pn-where">🔥 ${mbar(sg.prog * 100, k.col)} ${pct(sg.prog)}</p>` : ""}
       ${genLine(a, mine)}
       ${mine ? armyMix(a) : ""}
-      <p>Yer: <b>${esc(PROV[a.p].name)}</b>${a.path.length ? " → " + esc(PROV[a.path[a.path.length - 1]].name) : ""}</p>
-      ${G.siege[a.p] && G.siege[a.p].by === a.o ? _t`<p>Kuşatma: ${bar(G.siege[a.p].prog, k.col)}</p>` : ""}
-      ${mine ? _t`<div class="rw-acts">${btn(_t("Yürüt"), "move", a.id, { main: true })}${fleetHere ? btn(_t("Gemiyle taşı"), "ship", a.id) : ""}${btn(_t("Böl"), "split", a.id, { disabled: a.n < 2000 })}${btn(_t("Birleştir"), "merge", a.id)}${a.path.length ? btn(_t("Dur"), "stop", a.id) : ""}</div>
-      <p class="rw-tip">Yürüt'e bas ve listeden gideceği şehri seç. Düşman şehrine giren ordu kuşatma başlatır.</p>` : ""}`;
+      ${mine ? tiles(tile("🚶", _t("Yürüt"), `data-rw="move" data-arg="${a.id}"`, { main: true }) + (fleetHere ? tile("⛵", _t("Gemiyle taşı"), `data-rw="ship" data-arg="${a.id}"`) : "") + tile("✂", _t("Böl"), `data-rw="split" data-arg="${a.id}"`, { disabled: a.n < 2000 }) + tile("🔗", _t("Birleştir"), `data-rw="merge" data-arg="${a.id}"`) + (a.path.length ? tile("✋", _t("Dur"), `data-rw="stop" data-arg="${a.id}"`) : ""), "side")
+      + `<p class="rw-tip">${esc(_t("Yürüt'e bas ve listeden gideceği şehri seç. Düşman şehrine giren ordu kuşatma başlatır."))}</p>` : ""}`;
   } else if (s && s.f) {
     const f = G.fleets.find(x => x.id === s.f);
     if (!f) { U.sel = null; return renderSide(); }
     const k = COUNTRIES[f.o], mine = f.o === pl;
-    html = _t`<h3 style="--c:${k.col}">${mine ? _t("Donanman") : esc(k.short) + _t(" donanması")}</h3>
-      <p class="rw-big">${f.n} kadırga</p><p>Moral ${bar(f.mor, "#d9b26a")}</p>
-      <p>${f.path ? _t("Yolda → <b>") + esc(PROV[f.path.to].name) + "</b>" : _t("Limanda: <b>") + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? _t(" · gemide asker var") : ""}</p>
-      ${mine ? _t`<div class="rw-acts">${f.path ? btn(_t("Geri çağır"), "fstop", f.id) : btn(_t("Yelken aç"), "sail", f.id, { main: true })}${!f.path && f.n >= 10 ? btn(_t("Böl"), "fsplit", f.id) : ""}${G.court && !f.path ? btn(_t("Talim (") + scaledCost(G, f.n / 40) + ")", "ftrain", f.id, { disabled: (f.xp || 0) >= 1 }) : ""}</div>${G.court ? _t`<p>Talim ${bar(f.xp || 0, "#7fa6c9")}</p>` : ""}<p class="rw-tip">Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç.</p>` : ""}`;
+    html = `<h3 style="--c:${k.col}">${mine ? esc(_t("Donanman")) : esc(k.short + _t(" donanması"))}</h3>
+      <div class="pn-mini">${stat("⛵", f.n, _t("Gemi"), "gold")}${ring(f.mor * 100, goodCol(f.mor * 100), "💪", _t("Moral"), { cls: "sm" })}${G.court ? ring((f.xp || 0) * 100, "#7fa6c9", "🎯", _t("Talim"), { cls: "sm" }) : ""}</div>
+      <p class="pn-where">${f.path ? "🌊 → <b>" + esc(PROV[f.path.to].name) + "</b>" : "⚓ <b>" + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? " · 🪖 " + esc(_t("gemide asker var")) : ""}</p>
+      ${mine ? tiles((f.path ? tile("↩", _t("Geri çağır"), `data-rw="fstop" data-arg="${f.id}"`) : tile("⛵", _t("Yelken aç"), `data-rw="sail" data-arg="${f.id}"`, { main: true })) + (!f.path && f.n >= 10 ? tile("✂", _t("Böl"), `data-rw="fsplit" data-arg="${f.id}"`) : "") + (G.court && !f.path ? tile("🎯", _t("Talim"), `data-rw="ftrain" data-arg="${f.id}"`, { cost: scaledCost(G, f.n / 40), disabled: (f.xp || 0) >= 1 }) : ""), "side")
+      + `<p class="rw-tip">${esc(_t("Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç."))}</p>` : ""}`;
   } else if (s && s.p) {
     const p = s.p, pr = PROV[p], o = G.owner[p], k = COUNTRIES[o], mine = o === pl;
     const here = G.armies.filter(a => a.p === p && !a.ship), sg = G.siege[p];
-    html = _t`<h3 style="--c:${k.col}">${esc(pr.name)}</h3>
-      <p>${mine ? _t("Senin şehrin") : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`} · gelir <b>${pr.inc}</b> bin altın/ay · kale ${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}${GEOport(p) ? _t(" · liman") : ""}</p>
-      ${sg ? _t`<p>Kuşatma (${esc(COUNTRIES[sg.by].short)}): ${bar(sg.prog, COUNTRIES[sg.by].col)}</p>` : ""}
-      ${here.length ? _t`<p>Burada: ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
-      ${mine ? _t`<div class="rw-acts">${G.court ? "" : btn(_t("1.000 asker (6)"), "rec", p + ":1000")}${G.court ? "" : btn(_t("5.000 asker (30)"), "rec", p + ":5000")}${G.court ? "" : btn(_t("10.000 asker (60)"), "rec", p + ":10000")}
-        ${GEOport(p) ? (G.court && isYard(G, p) ? btn(_t("Tersaneye gemi ısmarla"), "yard", p, { main: true }) : btn(_t("10 kadırga (") + Math.round(shipCost(G, pl, p) * 10) + ")", "ships", p + ":10")) : ""}${btn(_t("Kaleyi güçlendir (") + 30 * (G.fort[p] + 1) + ")", "fort", p, { disabled: G.fort[p] >= 4 })}</div>
-        <p class="rw-tip">Fiyatlar bin altın. Asker kaynağın: ${fmtN(me.mp)}.</p>${G.court ? recruitHtml(p) + imarHtml(p) : ""}` : ""}
-      ${!mine && G.court && sg && sg.by === pl ? _t`<div class="rw-acts">${btn(_t("Dizdara rüşvet teklif et (") + scaledCost(G, 4 + G.fort[p] * 3) + ")", "garrison", p, { disabled: !!sg.bribed })}</div><p class="rw-tip">Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor.</p>` : ""}`;
+    const fort = `<span class="pn-fort2">${"■".repeat(G.fort[p])}${"□".repeat(Math.max(0, 4 - G.fort[p]))}</span>`;
+    html = `<h3 style="--c:${k.col}">${GEOport(p) ? "⚓ " : "🏰 "}${esc(pr.name)}</h3>
+      <div class="pn-mini">${stat("💰", pr.inc, _t("Gelir"), "gold")}${stat("🏰", fort, _t("Kale"))}${mine ? stat("👥", kfmt(me.mp), _t("Asker kaynağı")) : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`}</div>
+      ${sg ? `<p class="pn-where">🔥 ${esc(COUNTRIES[sg.by].short)} ${mbar(sg.prog * 100, COUNTRIES[sg.by].col)} ${pct(sg.prog)}</p>` : ""}
+      ${here.length ? `<p class="pn-where">⚔ ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
+      ${mine ? tiles((G.court ? "" : tile("🪖", "1.000", `data-rw="rec" data-arg="${p}:1000"`, { cost: 6 }) + tile("🪖", "5.000", `data-rw="rec" data-arg="${p}:5000"`, { cost: 30 }) + tile("🪖", "10.000", `data-rw="rec" data-arg="${p}:10000"`, { cost: 60 }))
+        + (GEOport(p) ? (G.court && isYard(G, p) ? tile("🏗", _t("Tersane"), `data-rw="yard" data-arg="${p}"`, { main: true, title: _t("Tersaneye gemi ısmarla") }) : tile("⛵", _t("10 kadırga"), `data-rw="ships" data-arg="${p}:10"`, { cost: Math.round(shipCost(G, pl, p) * 10) })) : "")
+        + tile("🏰", _t("Kale"), `data-rw="fort" data-arg="${p}"`, { cost: 30 * (G.fort[p] + 1), disabled: G.fort[p] >= 4, title: _t("Kaleyi güçlendir") }), "side")
+        + (G.court ? hub("city", [{ id: "ask", icon: "🪖", label: _t("Asker yaz"), html: recruitHtml(p) }, { id: "imar", icon: "🏗", label: _t("İmar"), html: imarHtml(p) }]) : "") : ""}
+      ${!mine && G.court && sg && sg.by === pl ? tiles(tile("🗝", _t("Dizdara rüşvet"), `data-rw="garrison" data-arg="${p}"`, { cost: scaledCost(G, 4 + G.fort[p] * 3), disabled: !!sg.bribed, title: _t("Dizdara rüşvet teklif et") }), "side") + `<p class="rw-tip">${esc(_t("Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor."))}</p>` : ""}`;
   } else if (s && s.c && s.c !== pl) {
     html = countryPanel(s.c);
   } else {
@@ -686,16 +689,18 @@ function countryPanel(c) {
   const pl = G.player, k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0);
   const war = atWar(G, pl, c), al = allied(G, pl, c);
   const ratio = power(G, c) / Math.max(1, power(G, pl));
-  const relW = rel > 50 ? "dost" : rel > 15 ? _t("sıcak") : rel > -15 ? "mesafeli" : rel > -50 ? _t("soğuk") : _t("düşmanca");
   const sc = war ? warScore(G, pl, c) : 0;
-  return _t`<h3 style="--c:${k.col}">${esc(k.name)}</h3>
-    <p>${esc(k.title)} <b>${esc(C.ruler[0])}</b> · ${G.y - C.ruler[1]} yaşında</p>
-    <p>${ownedBy(G, c).length} şehir · ${kfmt(armyTotal(G, c))} asker · ${fleetTotal(G, c)} gemi</p>
-    <p>Güç: senin ${ratio > 1.3 ? _t("üstünde") : ratio < 0.75 ? _t("altında") : "dengi"} · İlişki: <b>${relW}</b> (${rel})</p>
-    ${war ? _t`<p class="rw-war">Seninle savaşta · savaş durumu: ${sc > 2 ? _t("üstünsün") : sc < -2 ? _t("zor durumdasın") : "dengede"}</p>` : al ? _t`<p class="rw-ally">Müttefikin</p>` : ""}
+  const pw = ratio > 1.3 ? ["💪", _t("Senden güçlü"), "bad"] : ratio < 0.75 ? ["🪶", _t("Senden zayıf"), "ok"] : ["⚖", _t("Dengin"), ""];
+  const sb = (ic, label, title, k2, o = {}) => tile(ic, label, `data-rw="${k2}" data-arg="${c}"`, Object.assign({ title }, o));
+  return `<h3 style="--c:${k.col}">${esc(k.name)}</h3>
+    <p class="pn-ruler">👑 ${esc(k.title)} <b>${esc(C.ruler[0])}</b> · ${esc(_t`${G.y - C.ruler[1]} yaşında`)}</p>
+    <div class="pn-mini">${stat("🏰", ownedBy(G, c).length, _t("Şehir"))}${stat("⚔", kfmt(armyTotal(G, c)), _t("Asker"))}${stat("⛵", fleetTotal(G, c), _t("Gemi"))}${stat(pw[0], "", pw[1], pw[2])}${c === "reb" ? "" : ring((rel + 100) / 2, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#d0574a", rel > 15 ? "😊" : rel > -15 ? "😐" : "😠", relWordOf(rel), { cls: "sm", val: rel })}</div>
+    ${war ? `<p class="pn-where pn-warb">⚔ ${esc(_t("Seninle savaşta"))} · ${sc > 2 ? "📈 " + esc(_t("üstünsün")) : sc < -2 ? "📉 " + esc(_t("zor durumdasın")) : "⚖ " + esc(_t("dengede"))}</p>` : al ? `<p class="pn-where pn-allyb">🤝 ${esc(_t("Müttefikin"))}</p>` : ""}
     ${c === "reb" ? "" : intelHtml(c)}
-    ${C.wars.length ? _t`<p>Savaştığı: ${chips(C.wars, "war")}</p>` : ""}${C.allies.length ? _t`<p>Müttefikleri: ${chips(C.allies, "ally")}</p>` : ""}
-    ${c === "reb" ? "" : `<div class="rw-acts">${war ? btn(_t("Barış teklif et"), "peace", c, { main: true }) + btn(_t("Haraç iste"), "tribute", c) : btn(_t("Savaş ilan et"), "war", c) + (al ? "" : btn(_t("İttifak öner"), "ally", c)) + btn(_t("Elçi ve hediye (25)"), "gift", c) + (tradeWith(G, pl, c) ? "" : btn(_t("Ticaret antlaşması"), "trade", c))}${btn(_t("Casus gönder (10)"), "spy", c)}</div>`}`;
+    ${C.wars.length || C.allies.length ? `<div class="pn-dip">${C.wars.length ? `<span title="${esc(_t("Savaşta"))}">⚔ ${chips(C.wars, "war")}</span>` : ""}${C.allies.length ? `<span title="${esc(_t("Müttefikler"))}">🤝 ${chips(C.allies, "ally")}</span>` : ""}</div>` : ""}
+    ${c === "reb" ? "" : tiles((war ? sb("🕊", _t("Barış"), _t("Barış teklif et"), "peace", { main: true }) + sb("💰", _t("Haraç"), _t("Haraç iste"), "tribute")
+      : sb("🎁", _t("Hediye"), _t("Elçi ve hediye (25)"), "gift", { cost: 25 }) + (tradeWith(G, pl, c) ? "" : sb("⚓", _t("Ticaret"), _t("Ticaret antlaşması"), "trade")) + (al ? "" : sb("🤝", _t("İttifak"), _t("İttifak öner"), "ally")) + sb("⚔", _t("Savaş"), _t("Savaş ilan et"), "war", { cls: "exit" }))
+      + sb("🕵", _t("Casus"), _t("Casus gönder (10)"), "spy", { cost: 10 }), "side")}`;
 }
 const GEOport = p => !!GEO.isPort[p];
 // ---------- imar
@@ -806,7 +811,7 @@ function genLine(a, mine) {
   if (!G.court || (!mine && a.gen !== "murad")) return "";
   if (a.gen === "murad") return _t`<p class="rw-war">Başında: <b>Şehzade Murad</b></p>`;
   const P = a.gen && G.court.p[a.gen];
-  return _t`<p class="rw-gen">Serdar: ${P && P.alive ? `<b>${esc(pname(a.gen))}</b> <span class="rw-stars">${"★".repeat(Math.round(P.sevk / 2))}</span>` : "<i>yok</i>"} ${btn(P && P.alive ? _t("Değiştir") : _t("Serdar ata"), "gen", a.id)}</p>`;
+  return _t`<p class="rw-gen">Serdar: ${P && P.alive ? `<b>${esc(pname(a.gen))}</b> <span class="rw-stars">${"★".repeat(Math.round(P.sevk / 2))}</span>` : `<i>${esc(_t("yok"))}</i>`} ${btn(P && P.alive ? _t("Değiştir") : _t("Serdar ata"), "gen", a.id)}</p>`;
 }
 function courtSummary() {
   const C = G.court, sd = C.sadr && C.p[C.sadr] && C.p[C.sadr].alive ? PASHAS[C.sadr].short : _t("boş"), kp = C.kaptan && C.p[C.kaptan] && C.p[C.kaptan].alive ? PASHAS[C.kaptan].short : _t("boş");

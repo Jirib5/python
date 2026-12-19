@@ -2121,5 +2121,16 @@
 "f563a9761e78": "Alliance",
 "6223e44047ba": "Allies",
 "24f4fc95e2f3": "Neighbours",
-"d3ef71d29c1c": "Distant"
+"d3ef71d29c1c": "Distant",
+"27c7e48601e8": "Status",
+"b65d81f192d7": "Press March and pick the destination from the list. An army entering an enemy city lays siege.",
+"99bfbb171971": "troops aboard",
+"79ebee1e05c8": "A fleet that reaches the same place as an enemy fleet fights it. To carry an army, choose 'Carry by ship' in the army panel.",
+"33b34b03569d": "10 galleys",
+"1cf810ce61f4": "Strengthen the fortress",
+"9794486f79a1": "Building",
+"fbed2b16a1d8": "Bribe the warden",
+"be1682eed438": "Offer the warden a bribe",
+"c8aa0ed5257f": "A warden who takes the purse may leave the gate open one night. The stronger the fortress, the harder it is.",
+"93c6ac7f32c5": "Your ally"
 }

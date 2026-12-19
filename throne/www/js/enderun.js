@@ -106,9 +106,9 @@ export function enderunHtml(g) {
       <div class="en-row">${p.has ? "" : bt(esc(_t("Has Oda'ya al")) + ` <small>${scaledCost(g, 2)}</small>`, "has:" + p.id)}${bt(esc(_t("Erken çıkar")), "cikar:" + p.id, false, p.prog < EARLY)}</div></div>`;
   }).join("") + `</div>`;
   const gr = E.grads.filter(d => PASHAS[d.id]);
-  if (gr.length) h += `<h3 class="hk-h">${esc(_t("Enderun'dan yetişen vezirler"))}</h3><div class="rw-imars">` + gr.map(d => {
+  if (gr.length) h += `<h3 class="hk-h">${esc(_t("Enderun'dan yetişen vezirler"))}</h3><div class="rw-gvzs">` + gr.map(d => {
     const P = C.p[d.id], off = C.sadr === d.id ? _t("sadrazam") : C.kaptan === d.id ? _t("kaptan-ı derya") : P && P.alive ? _t("kubbe veziri") : _t("vefat etti");
-    return `<div class="rw-imar"><b>${esc(PASHAS[d.id].short)}</b><span>${esc(off)} · ${esc(_t`sevk ${d.sevk}, siyaset ${d.siyaset}, deniz ${d.deniz}`)}</span></div>`;
+    return `<div class="rw-gvz"><b>${esc(PASHAS[d.id].short)}</b><span>${esc(off)} · ${esc(_t`sevk ${d.sevk}, siyaset ${d.siyaset}, deniz ${d.deniz}`)}</span></div>`;
   }).join("") + `</div>`;
   return h;
 }
