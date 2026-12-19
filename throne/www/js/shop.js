@@ -52,10 +52,10 @@ export const ITEMS = [
   { id: "frenk_sapka", cat: "hediye", kind: "gift", name: _t("Frenk şapkası (Venedik işi)"), price: 18, taste: { bostanci: 1, anne: -1, hoca: -1, ferhad: -1 }, info: _t("Kenarı geniş, tüylü bir Frenk şapkası. Gülmek için alınır; ama herkes gülmez.") },
   { id: "ipek_kordon", cat: "hediye", kind: "gift", name: _t("İpek kordon"), price: 20, dark: true, taste: { anne: -2, hoca: -2, ferhad: -2, bostanci: -2, baba: -2 }, info: _t("Hacı Ömer bunu tezgâhın altından, sesini alçaltarak çıkarıyor. Sarayda bu kordonun ne anlama geldiğini herkes bilir. Hediye edilmez; edilirse unutulmaz.") },
   // Yalnız Kütahya çarşısında satılır (sehir.js): şehre inince alınır
-  { id: "cini_ibrik", cat: "hediye", kind: "gift", name: _t("Kütahya çinisi ibrik"), price: 45, special: "sehir", taste: { anne: 2, hoca: 1, bostanci: 1 }, info: _t("Çiniciler sokağından, firuze ve lacivert lalelerle bezeli bir ibrik. Saraya gelen tüccarlar bunu taşımaz; kırılır diye.") },
-  { id: "od_agaci", cat: "hediye", kind: "gift", name: _t("Bir parça öd ağacı"), price: 40, special: "sehir", taste: { hoca: 2, anne: 1, ferhad: -1 }, info: _t("Hind'den gelen, yakılınca odayı tatlı bir dumanla dolduran buhur ağacı. Attar Musa tartıyla değil, parmak ucuyla satar.") },
-  { id: "cevizli_sucuk", cat: "hediye", kind: "gift", name: _t("Pekmezli cevizli sucuk"), price: 8, special: "sehir", taste: { bostanci: 2, ferhad: 1, anne: 1, hoca: 1 }, info: _t("Bağ bozumundan sonra üzüm pekmezine batırılıp kurutulan ceviz dizisi. Köylü işi; herkes sever.") },
-  { id: "kiris", cat: "hediye", kind: "gift", name: _t("Kemankeş kirişi"), price: 30, special: "sehir", taste: { ferhad: 2, baba: 1, anne: -1 }, info: _t("Yaycılar çarşısından, ipekten bükülmüş sağlam bir yay kirişi. Ferhad Ağa'nın yayı her mevsim bir kiriş eskitir.") },
+  { id: "cini_ibrik", cat: "hediye", kind: "gift", shop: "cini", name: _t("Kütahya çinisi ibrik"), price: 45, special: "sehir", taste: { anne: 2, hoca: 1, bostanci: 1 }, info: _t("Çiniciler sokağından, firuze ve lacivert lalelerle bezeli bir ibrik. Saraya gelen tüccarlar bunu taşımaz; kırılır diye.") },
+  { id: "od_agaci", cat: "hediye", kind: "gift", shop: "attar", name: _t("Bir parça öd ağacı"), price: 40, special: "sehir", taste: { hoca: 2, anne: 1, ferhad: -1 }, info: _t("Hind'den gelen, yakılınca odayı tatlı bir dumanla dolduran buhur ağacı. Attar Musa tartıyla değil, parmak ucuyla satar.") },
+  { id: "cevizli_sucuk", cat: "hediye", kind: "gift", shop: "kuru", name: _t("Pekmezli cevizli sucuk"), price: 8, special: "sehir", taste: { bostanci: 2, ferhad: 1, anne: 1, hoca: 1 }, info: _t("Bağ bozumundan sonra üzüm pekmezine batırılıp kurutulan ceviz dizisi. Köylü işi; herkes sever.") },
+  { id: "kiris", cat: "hediye", kind: "gift", shop: "yayci", name: _t("Kemankeş kirişi"), price: 30, special: "sehir", taste: { ferhad: 2, baba: 1, anne: -1 }, info: _t("Yaycılar çarşısından, ipekten bükülmüş sağlam bir yay kirişi. Ferhad Ağa'nın yayı her mevsim bir kiriş eskitir.") },
   // Hacı Ömer'in kervanının getirdiği nadir mallar: çarşıda satılmaz, yalnız kervan avludayken alınır (kervan.js)
   { id: "misk", cat: "hediye", kind: "gift", name: _t("Hoten miski"), price: 90, special: "kervan", taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Orta Asya'dan, ipek yoluyla gelen ağır kokulu misk. Bir damlası bir odayı doldurur.") },
   { id: "venedik_ayna", cat: "hediye", kind: "gift", name: _t("Venedik aynası"), price: 120, special: "kervan", taste: { anne: 2, bostanci: -1, hoca: -1 }, info: _t("Murano camından, gümüş sırlı bir el aynası. Bakır aynaya alışmış göz kendini ilk kez böyle net görür.") },
@@ -75,6 +75,9 @@ export const ITEMS = [
   { id: "y_tandir", cat: "yemek", kind: "gift", dish: true, name: _t("Kuzu tandır"), price: 0, taste: { baba: 2, ferhad: 2, hoca: 0, anne: 1 }, info: _t("Kendi yağında pişmiş, kemikten ayrılan kuzu.") },
   { id: "y_baklava", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tepsi baklava"), price: 0, taste: { ferhad: 2, anne: 1, baba: 1, hoca: 1, bostanci: 1 }, info: _t("Kendi elinle açtığın yufkalardan fıstıklı baklava.") },
   { id: "y_zerde", cat: "yemek", kind: "gift", dish: true, name: _t("Bir kâse zerde"), price: 0, taste: { anne: 2, hoca: 1, bostanci: 1 }, info: _t("Safranlı, nar taneli zerde. Düğünlerin ve mevlitlerin tatlısı.") },
+  { id: "y_pilav", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tabak etli pilav"), price: 0, taste: { ferhad: 2, baba: 1, bostanci: 2, hoca: 1 }, info: _t("Tane tane, kuzu etli saray pilavı.") },
+  { id: "y_keskek", cat: "yemek", kind: "gift", dish: true, name: _t("Bir kazan keşkek"), price: 0, taste: { bostanci: 2, hoca: 2, ferhad: 1, anne: 1 }, info: _t("Dövülmüş buğday ve kuzu; düğün sofralarının yemeği.") },
+  { id: "y_sarma", cat: "yemek", kind: "gift", dish: true, name: _t("Bir tabak yaprak sarması"), price: 0, taste: { anne: 2, hoca: 1, baba: 1 }, info: _t("Zeytinyağlı, kuş üzümlü, parmak inceliğinde sarma.") },
   // kitaplar
   { id: "kitap_fuzuli", cat: "kitap", kind: "book", name: _t("Fuzûlî Dîvânı"), price: 90, book: { days: 3, traits: { sosyal: 1.5, sabir: 1 }, info: _t("Bağdatlı Fuzûlî'nin gazelleri: aşk, ayrılık, hasret."), done: _t("Fuzûlî'yi bitirdin. Bazı beyitleri dilinden düşmüyor.") }, info: _t("Okumak için kütüphanene eklenir.") },
   { id: "kitap_bahriye", cat: "kitap", kind: "book", name: _t("Kitâb-ı Bahriye"), price: 120, book: { days: 5, traits: { zeka: 1.2, gozlem: .8, siyasi: .5 }, info: _t("Pîrî Reis'in denizcilik kitabı: Akdeniz'in limanları, adaları, haritaları."), done: _t("Kitâb-ı Bahriye'yi bitirdin. Hiç görmediğin denizleri artık ezbere biliyorsun.") }, info: _t("Okumak için kütüphanene eklenir.") },
@@ -131,6 +134,42 @@ export const ITEMS = [
   { id: "muzisyen", cat: "hizmet", kind: "service", name: _t("Odana musikişinas çağır"), price: 80, info: _t("Bir neyzen ile bir udi odanda çalar. Zihin yorgunluğu −20, beden −5. Günde bir kez.") },
   { id: "hekimbasi", cat: "hizmet", kind: "service", name: _t("Hekimbaşını özel çağır"), price: 50, info: _t("Şifahanede olmayan ilaçlarla özel tedavi: sağlık +15. Günde bir kez.") },
   { id: "hamam_kese", cat: "hizmet", kind: "service", name: _t("Hamamcıya bahşiş: kese ve masaj"), price: 20, info: _t("Yorgun bedenini usta bir tellak ovar: beden yorgunluğun hemen azalır.") },
+  // ---------- Kütahya çarşısının dükkânları (yalnız şehirde satılır; shop: dükkân, art: küçük resim)
+  // attar: baharat yemeğe katılır, kısa süre bir işe kazanç verir
+  { id: "b_karabiber", cat: "sifa", kind: "food", special: "sehir", shop: "attar", name: _t("Hint karabiberi"), price: 12, buff: { kind: "bedensel", mul: 1.1, h: 4 }, info: _t("Yemeğe kat: 4 saat talimde +%10.") },
+  { id: "b_tarcin", cat: "sifa", kind: "food", special: "sehir", shop: "attar", name: _t("Seylan tarçını"), price: 14, buff: { kind: "zihinsel", mul: 1.1, h: 4 }, info: _t("Yemeğe kat: 4 saat derste ve okumada +%10.") },
+  { id: "b_karanfil", cat: "sifa", kind: "food", special: "sehir", shop: "attar", name: _t("Karanfil"), price: 12, buff: { kind: "sosyal", mul: 1.1, h: 3 }, info: _t("Yemeğe kat: 3 saat sohbette +%10.") },
+  { id: "b_zencefil", cat: "sifa", kind: "food", special: "sehir", shop: "attar", name: _t("Zencefil kökü"), price: 10, buff: { kind: "bedensel", mul: 1.05, h: 6 }, use: { physical: -6 }, info: _t("Yorgunluk −6, 6 saat talimde +%5.") },
+  { id: "b_mastika", cat: "sifa", kind: "food", special: "sehir", shop: "attar", name: _t("Sakız adası mastiği"), price: 18, buff: { kind: "hepsi", mul: 1.05, h: 3 }, info: _t("Yemeğe kat: 3 saat her işte +%5.") },
+  // kuruyemişçi: mutfakta yemeğe girer (iki kap çıkar), bazısı yenir
+  { id: "i_fistik", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", ing: "baklava", name: _t("Antep fıstığı"), price: 16, info: _t("Baklavaya girer: iki tepsi çıkar.") },
+  { id: "i_pirinc", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", ing: "pilav", name: _t("Mısır pirinci"), price: 10, info: _t("Pilava girer: iki tabak çıkar.") },
+  { id: "i_uzum", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", ing: "sarma", name: _t("Kuş üzümü"), price: 6, info: _t("Sarmaya girer: iki tabak çıkar.") },
+  { id: "i_bugday", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", ing: "keskek", name: _t("Aşurelik buğday"), price: 5, info: _t("Keşkeğe girer: iki kazan çıkar.") },
+  { id: "i_kayisi", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", name: _t("Malatya kayısısı"), price: 6, use: { physical: -5, mental: -2 }, info: _t("Bir avuç: yorgunluk −5.") },
+  { id: "i_bal", cat: "sifa", kind: "food", special: "sehir", shop: "kuru", name: _t("Yayla balı"), price: 9, use: { mental: -6 }, info: _t("Bir kaşık: zihin yorgunluğu −6.") },
+  // bezzaz: başka diyarların kumaşından kaftanlar
+  { id: "k_hint", cat: "kiyafet", kind: "outfit", special: "sehir", shop: "bezzaz", name: _t("Hint muslini kaftan"), price: 110, look: { robe: "#ece6d4", trim: "#b8892e", pat: "cizgi" }, info: _t("Hind'den, tüy gibi hafif.") },
+  { id: "k_tebriz", cat: "kiyafet", kind: "outfit", special: "sehir", shop: "bezzaz", name: _t("Tebriz atlası kaftan"), price: 150, look: { robe: "#1f5a8a", trim: "#f0d79a", pat: "nokta" }, info: _t("Acem atlası, parıl parıl.") },
+  { id: "k_venedik", cat: "kiyafet", kind: "outfit", special: "sehir", shop: "bezzaz", name: _t("Venedik kadifesi kaftan"), price: 190, need: { itibar: 15 }, look: { robe: "#6a1020", trim: "#d8b860", pat: "nar" }, info: _t("Frenk kadifesi, nar desenli.") },
+  { id: "k_sam", cat: "kiyafet", kind: "outfit", special: "sehir", shop: "bezzaz", name: _t("Şam kutnusu kaftan"), price: 95, look: { robe: "#c8a030", trim: "#5a2a14", pat: "serit" }, info: _t("Şam işi, ipek ve pamuk.") },
+  { id: "k_bursa", cat: "kiyafet", kind: "outfit", special: "sehir", shop: "bezzaz", name: _t("Bursa çatması kaftan"), price: 170, look: { robe: "#2a5a3a", trim: "#f0d79a", pat: "lale" }, info: _t("Lale desenli Bursa çatması.") },
+  // çinici: Kütahya çinisi
+  { id: "c_kase", cat: "hediye", kind: "gift", special: "sehir", shop: "cini", name: _t("Firuze çini kâse"), price: 22, taste: { anne: 2, hoca: 1 }, info: _t("Firuze sırlı, lale bezekli.") },
+  { id: "c_tabak", cat: "hediye", kind: "gift", special: "sehir", shop: "cini", name: _t("Rûmî desenli tabak"), price: 30, taste: { baba: 2, anne: 1 }, info: _t("Duvara asılacak büyük tabak.") },
+  { id: "c_kandil", cat: "hediye", kind: "gift", special: "sehir", shop: "cini", name: _t("Çini cami kandili"), price: 55, taste: { hoca: 2, anne: 1 }, info: _t("Ulu Cami'ye bağışlanır gibi.") },
+  { id: "c_karo", cat: "hediye", kind: "gift", special: "sehir", shop: "cini", name: _t("Karanfilli çini karo"), price: 15, taste: { anne: 1, bostanci: 1 }, info: _t("Tek karo; odana süs.") },
+  // yaycı: okçunun takımı
+  { id: "y_zihgir", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Boynuz zihgir"), price: 20, taste: { ferhad: 2, baba: 1 }, info: _t("Başparmağa takılan okçu yüzüğü.") },
+  { id: "y_tirkes", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Deri tirkeş"), price: 35, taste: { ferhad: 2 }, info: _t("İşlemeli ok kılıfı.") },
+  { id: "y_yelek", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Kartal tüyü ok yeleği"), price: 18, taste: { ferhad: 1, baba: 1 }, info: _t("Okun kuyruğuna takılır.") },
+  { id: "y_puta", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Nişan putası"), price: 12, taste: { ferhad: 1, bostanci: 1 }, info: _t("Talim için deri hedef.") },
+  // fırıncı: sıcak ekmek ve çörek
+  { id: "f_simit", cat: "sifa", kind: "food", special: "sehir", shop: "firin", name: _t("Susamlı simit"), price: 1, use: { physical: -3, mental: -2 }, info: _t("Sıcak, susamlı.") },
+  { id: "f_pide", cat: "sifa", kind: "food", special: "sehir", shop: "firin", name: _t("Ramazan pidesi"), price: 2, use: { physical: -5 }, info: _t("Çörekotlu, yumuşacık.") },
+  { id: "f_corek", cat: "sifa", kind: "food", special: "sehir", shop: "firin", name: _t("Haşhaşlı çörek"), price: 3, use: { mental: -4 }, info: _t("Kat kat, haşhaşlı.") },
+  { id: "f_gevrek", cat: "sifa", kind: "food", special: "sehir", shop: "firin", name: _t("Kandil gevreği"), price: 2, use: { mental: -2, physical: -2 }, info: _t("Kandil gecelerinin tatlısı.") },
+  { id: "f_tepsi", cat: "hediye", kind: "gift", special: "sehir", shop: "firin", name: _t("Bir tepsi kurabiye"), price: 10, taste: { anne: 1, bostanci: 2, hoca: 1 }, info: _t("Hediye için tepsiyle.") },
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 export const BOOK_ITEMS = ITEMS.filter(i => i.kind === "book").map(i => ({ id: i.id, name: i.name, ...i.book }));
@@ -237,9 +276,14 @@ export function wear(id) {
 
 // ---------- yiyecek ve şifa
 export function useItem(id) {
-  const it = ITEM[id]; if (!it || !it.use || !take(id)) return "";
-  addFatigue(it.use.mental || 0, it.use.physical || 0);
-  if (it.use.health) S.p.health = Math.min(100, S.p.health + it.use.health);
+  const it = ITEM[id]; if (!it || !(it.use || it.buff) || !take(id)) return "";
+  const u = it.use || {};
+  addFatigue(u.mental || 0, u.physical || 0);
+  if (it.buff) {
+    S.w.buff = { kind: it.buff.kind, mul: it.buff.mul, until: S.t + it.buff.h * 60, name: it.name };
+    return _t("Yemeğine ") + it.name + _t(" kattın. Bir süre işler daha verimli: ") + it.info;
+  }
+  if (u.health) S.p.health = Math.min(100, S.p.health + u.health);
   if (id === "dinclik_macunu") {
     const d = dayIndex(), last = S.w.dinclik ?? -9;
     S.w.dinclik = d;   // ertesi sabah zihin daha yorgun başlar

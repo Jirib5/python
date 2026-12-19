@@ -79,7 +79,7 @@ sceneExtras.push((sc, place) => {
     return { text: _t("🗺 Hocaya Arabistan'ın içini sor (30 dk)"), disabled: !!why, reason: why || _t("Hoca Sinan Efendi gençliğinde hacca gitmiş."),
       fn: async () => {
         const r = await RUN(sc, _t("Hocanı dinliyorsun"), { zeka: .3, siyasi: .1, gozlem: .1 });
-        sc.after(learn("rub", _t("Hoca Sinan Efendi gözlerini kısıyor: \"Şam'dan çıkan hac kervanı kırk gün çöl yürür. Ben Medine'den öteye geçmedim; ama bedeviler anlattı. Necd'in kuyuları, sonra güneye doğru Rub'ü'l-Hâlî: Boş Çeyrek. Kumdan dağlar yürür orada; kuş bile uçmaz.\"\n\nGülümsüyor: \"Haritada boş bırakmışlar, doğru yapmışlar. Ama bilerek boş bırakmak başka, bilmeden boş bırakmak başka.\"")), r);
+        sc.after(learn("rub", _t("Hoca Sinan Efendi haritayı önüne açıyor: \"Gençken hacca gittim, oğlum. Şam'dan yola çıkan kervan kırk gün çölde yürür, sonra Medine'ye varır. Ben oradan öteye geçmedim ama çölde yaşayan bedeviler bana anlattı.\"\n\nParmağıyla gösteriyor: \"Medine'nin doğusu Necd: kuyuların başında yaşayan aşiretler. Daha güneyi ise Rub'ü'l-Hâlî, yani Boş Çeyrek. Orada kum tepeleri rüzgârla yer değiştirir; su yoktur, kuş bile uçmaz.\"\n\nGülümsüyor: \"Haritacılar orayı boş bırakmış. Bilerek boş bırakmak ayıp değil; bilmeden boş bırakmak ayıp.\"")), r);
       } };
   }
   if (place === "kutuphane" && open("hind")) {
@@ -101,7 +101,7 @@ sceneExtras.push((sc, place) => {
     return { text: _t("🗺 Kırım'dan gelen ulağı dinle (30 dk)"), disabled: !!why, reason: why || _t("Kırım ulakları kuzeyin haberlerini getirir."),
       fn: async () => {
         const r = await RUN(sc, _t("Kırım ulağını dinliyorsun"), { siyasi: .4, sosyal: .1 });
-        sc.after(learn("sibir", _t("Tozlu çizmeli bir Kırım ulağı şerbetini içerken anlatıyor: \"Kazan'ı da Astarhan'ı da Moskof aldı, şehzadem. İdil artık onların. Yayık'ın ötesinde Başkurtlar, ormanların içinde Sibir Hanı Küçüm. Kürk oradan gelir: samur, kakum.\"\n\nOdana dönünce İdil'in ötesine bu adları yazacaksın.")), r);
+        sc.after(learn("sibir", _t("Tozlu çizmeli bir Kırım ulağı şerbetini bir dikişte içip anlatmaya başlıyor: \"Şehzadem, kuzeyde işler kötü. Ruslar Kazan'ı da Astarhan'ı da aldı. Volga (biz İdil deriz) artık onların elinde.\"\n\n\"Ural ırmağının ötesinde Başkurtlar yaşar. Daha doğuda, uçsuz bucaksız ormanlarda Sibir Hanı Küçüm hüküm sürer. Samur, kakum gibi en değerli kürkler oradan gelir.\"\n\nOdana dönünce haritada İdil'in ötesine bu adları yazacaksın.")), r);
       } };
   }
   return null;

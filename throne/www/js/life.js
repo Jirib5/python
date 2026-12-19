@@ -12,9 +12,19 @@ const wrap = (v, a, b) => a + (((v - a) % (b - a)) + (b - a)) % (b - a);
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const pingpong = (t, a, b) => { const k = (t % 2 < 1 ? t % 2 : 2 - t % 2); return a + (b - a) * k; };
 
+// Rütbeye göre başlık ölçüsü (drawSarik w/h) ve sorguç
+export const RANK = {
+  padisah: { w: 1.28, h: 1.55, plume: "#fbf7ee", cap: "#b8202a" },
+  sehzade: { w: 1.16, h: 1.28, plume: "#fbf7ee", cap: "#a8202a" },
+  vezir: { w: 1.22, h: 1.45, cap: "#7a1424" },
+  alim: { w: 1.2, h: 1.08, cap: "#2a5a3a" },
+  aga: { w: 1.05, h: 1.0, cap: "#7a2a1e" },
+};
+// Oyuncunun kendisi: hep aynı yüz, aynı kısa sakal, şehzade sarığı. Bütün sahnelerde bu kullanılır.
+export const ME = { rank: "sehzade", hat: "kavuk", beard: "#6a3a1e", beardLen: 0.5, brow: "#5a3018", eye: "#4a3020", seed: 4.2 };
 // Ayakta bir insan: omuzlu kaftan, iç entari, kuşak, dirsekli iki kol, eller, pabuçlar, yüz ve başlık.
 // o.act: stand | walk | talk | carry | bend · o.dir: 1 sağa, -1 sola · o.hat: sarik | bork | yasmak | takke | kavuk | none
-// o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
+// o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
 export function person(ctx, x, y, s, o = {}) {
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
   const inner = o.inner || "#efe3c8", detail = s >= 46;
@@ -55,9 +65,20 @@ export function person(ctx, x, y, s, o = {}) {
     drawHand(ctx, hx - Math.cos(w.a) * L * 0.14, hy - Math.sin(w.a) * L * 0.14, w.a, L, p, { skin: sk, side: back ? -1 : 1 });
   };
 
-  // arka kol (gövdenin arkasında)
-  const swing = moving ? -walk * 0.5 : Math.sin(t * 0.8 + sd) * 0.03;
-  arm(-s * 0.12, sh + s * 0.04, -s * 0.15 + swing * s * 0.12, sh + s * 0.2, -s * 0.13 + swing * s * 0.22, sh + s * 0.36, true);
+  // Kol iki kemikli: omuzdan sarkaç gibi döner, dirsek yalnız öne bükülür (asla geriye ya da 180°).
+  // a: üst kolun dikeyle açısı (+ öne), b: dirseğin bükümü (0 düz, + ön kol öne/yukarı kalkar)
+  const LU = s * 0.165, LF = s * 0.155;
+  const pose = (sx, sy, a, b) => { const ex = sx + Math.sin(a) * LU, ey = sy + Math.cos(a) * LU, f = a + Math.max(0, b); return [ex, ey, ex + Math.sin(f) * LF, ey + Math.cos(f) * LF]; };
+  // hedefe uzanan kol (ters kinematik): dirsek aşağıda kalır, ön kol öne bükülür
+  const reach = (sx, sy, hx, hy) => {
+    let dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy); const max = (LU + LF) * 0.995;
+    if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+    const phi = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (LU * LU + d * d - LF * LF) / (2 * LU * d || 1))));
+    const a = phi - al, ex = sx + Math.sin(a) * LU, ey = sy + Math.cos(a) * LU; return [ex, ey, sx + dx, sy + dy];
+  };
+  // arka kol (gövdenin arkasında): yürürken öndeki kolun tersine sallanır
+  { const a = moving ? -walk * 0.38 * amp : 0.04 + Math.sin(t * 0.8 + sd) * 0.03, b = moving ? 0.22 + Math.max(0, -walk) * 0.3 : 0.18;
+    const [ex, ey, hx, hy] = o.backTo ? reach(-s * 0.12, sh + s * 0.04, o.backTo[0] * s, o.backTo[1] * s) : pose(-s * 0.12, sh + s * 0.04, a, b); arm(-s * 0.12, sh + s * 0.04, ex, ey, hx, hy, true, o.backPose || "rest"); }
   // kaftan: omuzlar yuvarlak, etek genişler
   ctx.fillStyle = robe; ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, s * 0.012);
   // kaftan: boyundan omza eğim, yuvarlak omuz, bele hafif daralır, kuşaktan eteğe açılır
@@ -92,15 +113,14 @@ export function person(ctx, x, y, s, o = {}) {
   }
   // ön kol: duruma göre
   let hx, hy, ex, ey;
-  if (o.armTo) { hx = o.armTo[0] * s; hy = o.armTo[1] * s; if (o.elbowTo) { ex = o.elbowTo[0] * s; ey = o.elbowTo[1] * s; }
-    else if (hy < sh + s * 0.08) { ex = Math.max(hx, s * 0.14) + s * 0.07; ey = sh + s * 0.13; }   // kol yukarı kalkınca: dirsek yana ve aşağı, ön kol dirsekten yukarı
-    else { ex = (s * 0.14 + hx) / 2 + s * 0.05; ey = (sh + hy) / 2 + s * 0.06; } }
+  const SX = s * 0.12, SY = sh + s * 0.04;
+  if (o.armTo) { if (o.elbowTo) { ex = o.elbowTo[0] * s; ey = o.elbowTo[1] * s; hx = o.armTo[0] * s; hy = o.armTo[1] * s; } else [ex, ey, hx, hy] = reach(SX, SY, o.armTo[0] * s, o.armTo[1] * s); }
   else if (o.act === "talk" && (talking || o.say === undefined)) {   // el göğüs hizasına kalkar; konuşurken sözü vurgular, sonra iner
-    const g = o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g), beat = talking ? Math.sin(t * 6 + sd) * 0.025 * gg : 0;
-    ex = s * (0.17 + gg * 0.02); ey = sh + s * (0.22 - gg * 0.04); hx = s * (0.14 + gg * 0.09); hy = sh + s * (0.38 - gg * 0.2 + beat);
-  } else if (o.act === "carry") { ex = s * 0.18; ey = sh + s * 0.2; hx = s * 0.2; hy = sh + s * 0.32; }
-  else if (o.act === "bend") { const k = Math.sin(t * 4) * 0.5; ex = s * 0.16; ey = sh + s * 0.22; hx = s * (0.12 + k * 0.06); hy = sh + s * 0.42; }
-  else { ex = s * 0.155 + walk * s * 0.03; ey = sh + s * 0.2; hx = s * 0.14 + walk * s * 0.1; hy = sh + s * 0.36; }
+    const g = o.say ? 0.55 + 0.45 * Math.sin(t * 1.7 + sd) : Math.max(0, Math.sin(t * 0.9 + sd)), gg = g * g * (3 - 2 * g), beat = talking ? Math.sin(t * 6 + sd) * 0.12 * gg : 0;
+    [ex, ey, hx, hy] = pose(SX, SY, 0.1 + gg * 0.16, 0.3 + gg * 1.55 + beat);
+  } else if (o.act === "carry") [ex, ey, hx, hy] = pose(SX, SY, 0.1, 1.05);
+  else if (o.act === "bend") { const k = Math.sin(t * 4) * 0.5; [ex, ey, hx, hy] = pose(SX, SY, 0.45 + k * 0.2, 0.25); }
+  else [ex, ey, hx, hy] = pose(SX, SY, moving ? walk * 0.38 * amp : 0.05 + Math.sin(t * 0.8 + sd + 1) * 0.03, moving ? 0.22 + Math.max(0, walk) * 0.3 : 0.16);
   if (o.act === "carry") { // testi ya da sepet, elin altında
     ctx.fillStyle = o.item || "#9a6a3a"; ctx.beginPath(); ctx.ellipse(hx + s * 0.03, hy + s * 0.07, s * 0.07, s * 0.085, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = shadeHex(o.item || "#9a6a3a", 0.6); ctx.lineWidth = Math.max(1, s * 0.01); ctx.stroke();
@@ -114,14 +134,14 @@ export function person(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.09); ctx.quadraticCurveTo(px + s * 0.11, top - s * 0.01, px + s * 0.09, top + s * 0.11); ctx.quadraticCurveTo(px + s * 0.04, top + s * 0.05, px, top + s * 0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  const frontArm = () => arm(s * 0.12, sh + s * 0.04, ex, ey, hx, hy, false, o.act === "carry" || o.sword || o.teber ? "fist" : o.act === "talk" && hy < sh + s * 0.3 ? "open" : "rest");
-  if (o.hat !== "yasmak") frontArm();   // başörtülüde kol şalın üstünden gelir (aşağıda)
+  const frontArm = () => arm(SX, SY, ex, ey, hx, hy, false, o.act === "carry" || o.sword || o.teber ? "fist" : o.act === "talk" && hy < sh + s * 0.3 ? "open" : "rest");
+  frontArm();   // başörtülüde de kol önce çizilir: tülbent omzu ve üst kolu örter, el altından çıkar
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   // boyun ve baş
   const hc = -s * 0.905, hr = s * 0.072, fx = s * 0.01;
   ctx.fillStyle = shadeHex(skin, 0.88); ctx.fillRect(-s * 0.025, sh - s * 0.05, s * 0.05, s * 0.05);
   const hat = o.hat || "sarik";
-  if (hat === "yasmak") { basortuBack(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.19, shY: sh + s * 0.005, drop: s * 0.12, lw: detail ? undefined : 0.6 }); frontArm(); }   // başörtüsü omuzlardan göğse iner, kol üstünden
+  if (hat === "yasmak") { basortuBack(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.19, shY: sh + s * 0.005, drop: s * 0.12, lw: detail ? undefined : 0.6 }); if (hy < sh + s * 0.26) frontArm(); }   // tülbent omuzlardan göğse iner; el göğse kalkınca önde görünür
   // baş: konuşan hafifçe sallanır, dinleyen arada bir başını onaylar gibi eğer
   const nod = talking ? Math.sin(t * 2.1 + sd) * 0.035 : listening ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * 0.09 : 0;
   ctx.save(); if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
@@ -131,7 +151,9 @@ export function person(ctx, x, y, s, o = {}) {
   drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
   // başlık
   if (hat === "sarik" || hat === "kavuk") {
-    drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || "#a8452f"), h: hat === "kavuk" ? 1 : 0.85, plume: o.plume, t, ry: hr * 1.13 });
+    // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
+    const RK = RANK[o.rank] || { w: 1, h: hat === "kavuk" ? 1 : 0.85 };
+    drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || RK.cap || "#a8452f"), w: RK.w, h: RK.h, plume: o.plume || RK.plume, t, ry: hr * 1.13 });
   } else if (hat === "bork") {   // yeniçeri börkü: ak keçe, altın alınlık ve kaşıklık, arkaya sarkan yatırma
     drawBork(ctx, fx, hc, hr, { plume: o.plume });
   } else if (hat === "yasmak") {
@@ -157,10 +179,13 @@ export function bubble(ctx, x, y, text, a, fs) {
   ctx.fillStyle = "#3a2414"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, bx + fs * 0.55, by + ph / 2);
   ctx.restore();
 }
-// İki kişi sırayla konuşur: her cümle ~3,5 sn
+// Şehzadenin adı duyuldukça arka plandaki insanlar onu konuşur (soylenti.js doldurur).
+export const fame = { pairs: [] };
+// İki kişi sırayla konuşur: her cümle ~3,5 sn. Söylenti varsa her ikinci konuşma şehzade hakkındadır.
 export function chat(ctx, t, pairs, a, b, fs, seed = 0) {
   const n = Math.floor((t + seed) / 3.6), k = ((t + seed) % 3.6) / 3.6, al = k < 0.1 ? k / 0.1 : k > 0.88 ? (1 - k) / 0.12 : 1;
-  const pair = pairs[Math.floor(n / 2) % pairs.length], who = n % 2 ? b : a;
+  const ci = Math.floor(n / 2), F = fame.pairs;
+  const pair = F.length && ci % 2 ? F[Math.floor(ci / 2 + seed) % F.length] : pairs[ci % pairs.length], who = n % 2 ? b : a;
   bubble(ctx, who[0], who[1], pair[n % 2], al, fs);
 }
 export function birds(ctx, x0, y0, n, s, t, dir = 1) {

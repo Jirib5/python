@@ -568,6 +568,7 @@ hooks.todayEvents = () => {
 function canInvite() {
   if (!S || R.hold || R.spend || R.travelling || S.p.state !== "uyanik") return false;
   if (R.scene && (R.scene.busy || R.scene.life === "sofra")) return false;
+  if (document.querySelector(".bov, #shelf, #og")) return false;   // mini oyun, tahta ya da kitaplık açıkken bekle; bitince haber verilir
   const md = document.getElementById("modal"), tl = document.getElementById("title");
   return md && md.hidden && (!tl || tl.hidden);
 }
@@ -582,7 +583,7 @@ minuteListeners.push(() => {
 minuteListeners.push(() => {
   if (!canInvite()) return;
   const d = dayIndex(), m = mod();
-  const ev = EVENTS.find(e => open(e) && st(e.id).inv !== d && e.to - m >= 25);
+  const ev = EVENTS.find(e => open(e) && st(e.id).inv !== d && e.to - m >= 10);
   if (!ev) return;
   st(ev.id).inv = d;
   const here = S.p.loc === ev.place && R.scene;
@@ -599,6 +600,23 @@ minuteListeners.push(() => {
   ], "", true);
   document.getElementById("modal").classList.add("invm");
   const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: "endiseli" });
+});
+
+// Bir işle meşgulken (okçuluk, ders, kitap, mini oyun…) başlayan olay: iş bitince haber verilir.
+// Olay hâlâ sürüyorsa yukarıdaki davet zaten gelir; biterse "meşgulken oldu" notu düşer.
+minuteListeners.push(() => {
+  if (!S) return;
+  const d = dayIndex(), m = mod();
+  if (!canInvite()) {
+    if (S.p.state !== "uyanik") return;
+    for (const e of EVENTS) if (open(e) && st(e.id).inv !== d) st(e.id).pend = d;
+    return;
+  }
+  const gone = EVENTS.filter(e => st(e.id).pend === d && st(e.id).inv !== d && !(open(e) && e.to - m >= 10));
+  for (const e of gone) {
+    st(e.id).inv = d; st(e.id).pend = -1;
+    hooks.notice("★ " + e.title, _t("Sen bir işle meşgulken başladı. Yer: ") + PLACES[e.place].name + ". " + (open(e) ? _t("Son dakikalar; koşarsan yetişebilirsin.") : _t("Bu kez kaçırdın.")), "gold");
+  }
 });
 
 // Kaçırılan olaylar: sen gelmeden de bir şeyler olur; ertesi sabah kısa bir haber gelir (yalnız olmuş olanı söyler).

@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.09.0: Görsel ve oynanış düzeltmeleri (uzun liste)
+
+- Odalar yeniden çizildi: anne odası (kafesli pencere, ocak, sedirler, nişler, çeyiz sandığı, sini), şehzade odası (pencereden şehir, kılıç-kalkan, yay, kavukluk, rahle), mektep (hoca postta, ortak rahle, hat levhası), yatak odası (yüklük, kilimli sedir döşek, şamdan), hamam (taş kurna), şifahane (ilaç kavanozları, karıştıran hekim, ziyaretçiler), mutfak (raflar, çuvallar), divan (meclis üyeleri, konuşana balon).
+- Oyuncu her yerde aynı: sakal, kavuk, rütbe sarığı (şehzade/padişah/âlim). Baba portreyle uyumlu (kızıl sakal, beyaz sarık).
+- Hareketli sahneler: konuşmada iki kişi ve balon, "eşya taşı"da oyuncu sırtında çuval taşıyor, şehirde yürüme, uykuda yorgan elle çekiliyor, rüyada dolu çınar.
+- Çarşı: altı dükkân (attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı), 28 mal, çarşıda saat akar; kervansaray (taş zemin, dükkânlar, mescit, ocak, at arabası).
+- Mutfak: 8 tarif, adım adım seçim, bir ipucu, çarşı baharatı yemeğe katılır.
+- Satranç tam kurallı ve sürüklemeli; mangala sesli; kılıç düellosu kuvvet/dayanıklılığa göre.
+- Karagöz: 7 oyun, 30 dk. Sedirde dinlenme seçimi, günde en çok 2 ders, at koşusu/cirit bildirimleri, kapalı kapı uyarısı, itibar söylentileri.
+- Şiirler gerçek beyitler (Fuzûlî, Bâkî, Yunus Emre). Kırat'ın çamuru temizlenince kalmıyor.
+- 532 yeni İngilizce çeviri (eksik 0).
+
 ## 1.08.0: İlk 10 dakika hafifledi
 
 - Dil ekranı: Türkçe ve İngilizce iki büyük kart; öteki diller "Mektuplar için başka dil ve alfabe" altında.

@@ -4,7 +4,7 @@ import { C, CHAR, PLACES, BOOKS, TRAITS, WEEKDAYS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
-  rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
+  rest, restBlock, restRemaining, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen, minuteListeners,
 } from "./sim.js";
 import { fmtTime, num1, pick, weekday, weekdayNo, dateFor, esc, meets, needWord } from "./util.js";
 import { modal } from "./ui.js";
@@ -126,15 +126,15 @@ SCENES.oda = () => {
       return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya kalesi görünüyor.") + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
     },
     choices: () => {
-      const s = sleepBlock(), r = restBlock(10);
+      const s = sleepBlock(), r = restBlock(5);
       const sentToday = flag("mektup_yazildi");
       return [
         { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
         ch() === 2 && !c().tahmin_dogru && clues() >= 3 ? { text: _t("İpuçlarını birleştir (20 dk)"), fn: deduce, main: !flag("tahmin_dene"), disabled: flag("tahmin_dene"), reason: flag("tahmin_dene") ? _t("Bugün yeterince düşündün. Yarın kafan dinçken yeniden dene.") : _t("Bildiklerini alt alta yaz ve düşün.") } : null,
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
-        idleChoice("pencere", _t("Pencereden kaleyi seyret (10 dk)"), windowLook),
-        { text: _t("Sedire uzan (10 dk)"), fn: () => restNow(), disabled: !!r, reason: r },
+        mod() >= 1080 || mod() < 300 ? idleChoice("pencere", _t("Pencereden yıldızlara bak (10 dk)"), windowLook) : null,
+        { text: _t("Sedire uzan"), fn: restMenu, disabled: !!r, reason: r || _t("Ne kadar uzanacağını seç (en çok ") + restRemaining() + _t(" dk)") },
         { text: _t("Yatağa yat"), fn: bed, disabled: !!s, reason: s },
       ];
     },
@@ -142,9 +142,10 @@ SCENES.oda = () => {
   async function windowLook() {
     const r = await sc.run({ title: _t("Pencereden bakıyorsun"), minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .05, sabir: .03 }, rep: "pencere", anim: "pencere", real: 9 });
     const m = mod();
-    let t = m < 420 ? _t("Şafak kalenin burçlarını pembeye boyuyor. Aşağıda çarşının ilk dumanları yükseliyor.")
-      : m < 1080 ? _t("Kale tepesinin eteklerinde çömlekçilerin fırınları tütüyor. Kütahya'nın çinileri bütün memlekete gider.")
-      : _t("Gün batıyor. Kalenin üstünde ilk yıldızlar beliriyor; şehrin ezan sesleri birbirine karışıyor.");
+    let t = m < 1200 && m >= 1080 ? _t("Gün batıyor. Kalenin üstünde ilk yıldızlar beliriyor; şehrin ezan sesleri birbirine karışıyor.")
+      : pick([_t("Gökyüzü yıldızla dolu. Hocanın anlattığı Ülker kümesini buluyorsun; altı yıldız mı yedi mi, yine sayamıyorsun."),
+        _t("Samanyolu kalenin üstünden geçiyor. Hacılar ona \"Hacılar Yolu\" der; Mekke'ye giden yolu gösterdiğine inanılır."),
+        _t("Kutup Yıldızı kıpırdamadan duruyor. Ferhad Ağa, gece yolunu şaşıran askerin ona baktığını söylemişti.")]);
     if (ch() === 2) t += _t(" Batıya giden yola bakıyorsun. Baban o yoldan mı gitti?");
     sc.after(t, r);
   }
@@ -170,7 +171,13 @@ SCENES.oda = () => {
       sc.after(_t("Kalemi bırakıp haritayı yeniden duvara asıyorsun. Mürekkep daha kurumadı; ama harita artık bugünün dünyasını gösteriyor."), r);
     }, { mark: ids });
   }
-  async function restNow() { await rest(10); sc.after(_t("Sedire uzanıp gözlerini kapadın. Biraz toparlandın.")); }
+  async function restNow(m = 10) { await rest(m); sc.after(m >= 30 ? _t("Sedirde uzun uzun uzandın; yorgunluğun epey geçti.") : m >= 20 ? _t("Sedire uzanıp bir süre gözlerini kapadın. İyice toparlandın.") : _t("Sedire uzanıp gözlerini kapadın. Biraz toparlandın.")); }
+  function restMenu() {
+    const left = restRemaining();
+    sc.setText(_t("Sedire uzanıyorsun. Ne kadar dinleneceksin?\n\nGündüz en çok 30 dakika dinlenebilirsin; bugün ") + left + _t(" dakikan kaldı."));
+    sc.setChoices([5, 10, 15, 20, 25, 30].filter(m => m <= left).map(m => ({ text: m + _t(" dakika"), fn: () => restNow(m) }))
+      .concat([{ text: _t("Vazgeç"), small: true, exit: true, fn: () => sc.menu() }]));
+  }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)
   const knownClues = () => Object.keys(CLUE_TEXT).filter(k => c()[k]).map(k => "• " + CLUE_TEXT[k]).join("\n");
   async function deduce() {
@@ -264,7 +271,7 @@ SCENES.anne = () => {
       const ok = here("anne", "anne");
       const talked = flag("anne_sohbet");
       const list = [{ text: _t("Annenle sohbet et (20 dk)"), fn: talk, disabled: !ok || talked, reason: !ok ? _t("Annen şu an görüşemiyor.") : talked ? _t("Bugün annenle zaten uzun uzun konuştun.") : "" }];
-      if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: _t("Babamı sor (10 dk)"), fn: askFather, disabled: flag("anne_babasor"), reason: flag("anne_babasor") ? _t("Annen bugün bu konuyu kapattı. Yarın yeniden sorabilirsin.") : "" });
+      if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: _t("Babamı sor (10 dk)"), fn: askFather, disabled: flag("anne_babasor"), reason: flag("anne_babasor") ? _t("Annen bugün bu konuyu kapattı. Yarın yeniden sorabilirsin.") : _t`Gereken güven: 60 · şu anki: ${Math.floor((S.w.rels.anne || {}).guven || 0)}` });
       if (ok && ch() === 3 && !c().anne_haber) list.push({ text: _t("Annenin yanına otur, onu dinle (30 dk)"), fn: listen, main: true });
       if (isBetween(480, 1140)) list.push(informantChoice(sc, "kethuda", sc.after, KETHUDA));
       // Sofra burada kurulur: buradayken doğrudan katıl
@@ -318,7 +325,7 @@ SCENES.hamam = () => {
     choices: () => {
       const done = flag("hamam");
       return [
-        { text: _t("Tellakla yıkan ve dinlen (45 dk)"), fn: bathe, disabled: done, reason: done ? _t("Bugün zaten hamama girdin.") : "" },
+        { text: _t("Tellak seni yıkasın, sonra dinlen (45 dk)"), fn: bathe, disabled: done, reason: done ? _t("Bugün zaten hamama girdin.") : "" },
         { text: _t("Göbek taşında terle (15 dk)"), fn: sweat, disabled: flag("terle"), reason: flag("terle") ? _t("Bugün yeterince terledin. Fazlası başını döndürür.") : "" },
       ];
     },
@@ -352,10 +359,12 @@ SCENES.ders = () => {
     },
     choices: () => {
       const ok = here("hoca", "ders"), friday = weekdayNo(dayIndex()) === 4;
+      // Günde en çok iki ders: üçüncüsü için hoca "yarın gel" der.
+      const doneN = LESSONS.filter(l => flag("ders_" + l.id)).length, full = doneN >= 2;
       const list = LESSONS.map(l => {
         const done = flag("ders_" + l.id);
-        const reason = !ok ? _t("Hoca şu an burada değil.") : friday ? _t("Cuma günleri ders yapılmaz.") : done ? _t("Bu dersi bugün yaptın.") : "";
-        return { text: l.name + _t(" dersi (60 dk)"), fn: () => lesson(l), disabled: !!reason, reason: reason && (l === LESSONS[0] || done) ? reason : "" };
+        const reason = !ok ? _t("Hoca şu an burada değil.") : friday ? _t("Cuma günleri ders yapılmaz.") : done ? _t("Bu dersi bugün yaptın.") : full ? _t("Bugün iki ders yaptın; hoca \"Yeter, gerisi yarına\" diyor.") : "";
+        return { text: l.name + _t(" dersi (60 dk)"), fn: () => lesson(l), disabled: !!reason, reason: reason && (l === LESSONS[0] || done || full) ? reason : "" };
       });
       if (ok && ch() === 3 && !c().hoca_haber) list.push({ text: _t("Hocana yeni düzeni sor (20 dk)"), fn: askNew });
       if (ok && !flag("hoca_soru")) list.push({ text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc) });
@@ -594,10 +603,10 @@ SCENES.talim = () => {
   // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
   async function sword() {
     mini = true; sc.busy = true;
-    sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki ok ileri geri gider. Tam altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Ok üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner. Altın bölge kuvvetin arttıkça genişler."));
+    sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki beyaz çizgi ileri geri gider. Altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Gri kenarda basarsan savuşturursun. Çizgi üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner.\n\nAltın bölge kuvvetinle, gri savuşturma payı dayanıklılığınla genişler."));
     sc.setChoices([]);
     const res = await swordDuel(document.getElementById("art"), {
-      skill: S.p.traits.kuvvet + swordPower(), courage: S.p.traits.cesaret, m: mod(), look: playerLook(), lives: (has("kalkan") ? 4 : 3) + (has("zirh_zincir") ? 1 : 0),
+      skill: S.p.traits.kuvvet + swordPower(), courage: S.p.traits.cesaret, endurance: S.p.traits.dayaniklilik, m: mod(), look: playerLook(), lives: (has("kalkan") ? 4 : 3) + (has("zirh_zincir") ? 1 : 0),
       onEvent: k => hooks.sound(k === "miss" ? "hit" : "clang"),
     });
     mini = false; sc.busy = false;
@@ -646,7 +655,7 @@ SCENES.ahir = () => {
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (10 dk)"), fn: hireGroom, small: true, reason: _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
-        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Cirit günleri: Pazartesi ve Çarşamba sabahı") },
+        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Cirit günleri: Pazartesi ve Çarşamba öğleden sonra") },
         { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: _t("Seyis Hasan'a babanın atlarını sor (10 dk)"), fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? _t("Hasan bugün ağzını açmayacak. Yarın yeniden dene.") : "" });
@@ -1172,5 +1181,21 @@ sceneEnterHooks.push(id => {
   if (id === "talim" && c.kaftan_camur !== d) {
     c.kaftan_camur = d; const fee = Math.min(20, S.w.akce); S.w.akce -= fee;
     hooks.toast(_t("Talim meydanına tören kaftanıyla geldin; etekler çamura bulandı. Temizletmek ") + fee + _t(" akçe. (Talime sade kaftanla gel.)"));
+  }
+});
+
+// At koşusu ve cirit: Bugün listesinde görünür; başlamadan yarım saat önce ve başlarken haber gelir.
+(hooks.dailyMore = hooks.dailyMore || []).push(() => racesToday().length && mod() < 1050 ? { id: "kosu", title: _t("At koşusu: ") + racesToday().map(r => r.name).join(", "), place: "ahir", from: RACE_FROM, to: 1050 } : null);
+(hooks.dailyMore = hooks.dailyMore || []).push(() => ciritDay() && mod() < 1020 ? { id: "cirit", title: _t("Cirit oyunu"), place: "ahir", from: 840, to: 1020 } : null);
+minuteListeners.push(() => {
+  if (!S || S.p.state === "uyuyor") return;
+  const m = mod(), say = (t, x) => hooks.notice ? hooks.notice(t, x, "gold") : hooks.toast(t + ": " + x);
+  if (racesToday().length) {
+    if (m === RACE_FROM - 30) say(_t("Yarım saat sonra at koşusu"), _t("Porsuk çayırında 14:30'da başlıyor. Ahırdan katılabilirsin."));
+    else if (m === RACE_FROM) say(_t("At koşusu başladı"), _t("Ahıra gidip koşuya katılabilirsin; 17:30'a kadar sürer."));
+  }
+  if (ciritDay()) {
+    if (m === 810) say(_t("Yarım saat sonra cirit"), _t("Cirit oyunu 14:00'te başlıyor. Ahırdan katılabilirsin."));
+    else if (m === 840) say(_t("Cirit başladı"), _t("Ahıra gidip cirite katılabilirsin; 17:00'ye kadar sürer."));
   }
 });

@@ -179,6 +179,8 @@ export function lyingBather(ctx, x, y, L, t, o = {}) {
 export function kurnaCycle(t, period, off, k) {
   // k: { tap:[x,y], water:[x,y], rest:[x,y] (tasın kurna kenarındaki yeri), head:[x,y], idleF, idleB }
   const p = (((t + off) / period) % 1 + 1) % 1;
+  const fw = Math.sign(k.tap[0] - k.head[0]) || 1;   // kurnaya dönük yön: tas başın önünde, alın hizasının biraz üstünde tutulur
+  const PF = [k.head[0] + fw * 30, k.head[1] - 6], PB = [k.head[0] - fw * 4, k.head[1] + 4];
   const keys = [
     [0.00, k.idleF, k.idleB, 0, 0],
     [0.06, k.tap, k.idleB, 0, 0],
@@ -186,8 +188,8 @@ export function kurnaCycle(t, period, off, k) {
     [0.40, [k.water[0] + 6, k.water[1] - 18], [k.water[0] - 10, k.water[1] - 14], 0, 0],
     [0.46, k.rest, k.idleB, 1, 0],
     [0.52, [k.tap[0], k.tap[1] + 26], k.idleB, 1, 0],
-    [0.60, [k.head[0] + 4, k.head[1] - 30], [k.head[0] - 6, k.head[1] + 6], 1, 0],
-    [0.74, [k.head[0] + 4, k.head[1] - 30], [k.head[0] - 6, k.head[1] + 6], 1, 1],
+    [0.60, PF, PB, 1, 0],
+    [0.74, PF, PB, 1, 1],
     [0.82, k.rest, k.idleB, 1, 0],
     [0.86, k.tap, k.idleB, 0, 0],
     [0.92, k.idleF, k.idleB, 0, 0],

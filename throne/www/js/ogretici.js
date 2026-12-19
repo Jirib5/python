@@ -52,7 +52,7 @@ const CSS = `
 #og .og-ring.shake{animation:ogs .35s linear}
 @keyframes ogp{50%{transform:scale(1.06);box-shadow:0 0 30px rgba(232,194,122,.95),inset 0 0 12px rgba(232,194,122,.35)}}
 @keyframes ogs{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#og svg.og-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#og svg.og-arrow{display:none!important;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #og .og-tip{position:absolute;max-width:min(380px,calc(100vw - 24px));background:linear-gradient(180deg,#4a0f1e,#2a0710);border:1px solid #E8C27A;border-radius:14px;padding:14px 16px 12px;color:#F4E7CC;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:left .35s ease,top .35s ease}
 #og .og-tip.card{max-width:min(620px,calc(100vw - 24px))}
 #og .og-tip{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}

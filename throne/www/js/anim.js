@@ -5,6 +5,8 @@ import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } 
 import { drawTalker, nameTag } from "./talker.js";
 import { drawFlat, MEWALK, frame, sky, hills, castle, castleHill, cypress, flatHorse, smoothPath, VW, VH } from "./flat.js";
 import { letterScript } from "./lang.js";
+import { person, ME } from "./life.js";
+import { bather } from "./hamamart.js";
 import { drawDream } from "./dreamart.js";
 
 const TAU = Math.PI * 2;
@@ -464,10 +466,30 @@ function life(ctx, w, h, m, t, look, ex = {}) {
       E(ctx, "rgba(250,236,190,.9)", x - f * 0.6, y, f, s * 0.008); E(ctx, "rgba(250,236,190,.9)", x + f * 0.6, y, f, s * 0.008);
     }
   }
+  if (mode === "tasi") {
+    // sen: sırtında denk, bir uçtan öbür uca taşırsın; boş dönüşte yığından yenisini alırsın; yanında bir hamal
+    const ps = Math.min(h * 0.6, w * 0.3), fy = h * 1.0, per = 4, k = (t % per) / per, loaded = k < 0.5, q = loaded ? k * 2 : (1 - k) * 2;
+    const x0 = w * 0.18, x1 = w * 0.78, x = x0 + (x1 - x0) * q;
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = ["#8a6a3a", "#7a5a2a", "#a08050"][i % 3]; ctx.fillRect(w * 0.04 + (i % 2) * ps * 0.2, fy - ps * 0.14 * (1 + Math.floor(i / 2)), ps * 0.19, ps * 0.13); }
+    const done = Math.floor(t / per); for (let i = 0; i < Math.min(5, done); i++) { ctx.fillStyle = ["#8a6a3a", "#a08050"][i % 2]; ctx.fillRect(w * 0.84 + (i % 2) * ps * 0.2, fy - ps * 0.14 * (1 + Math.floor(i / 2)), ps * 0.19, ps * 0.13); }
+    // yüklüyken denk sırtta, omzun arkasında (gövdenin arkasında çizilir), kollar öne eğik tutar
+    if (loaded) { ctx.fillStyle = "#c8b080"; ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x - ps * 0.13, fy - ps * 0.72, ps * 0.13, ps * 0.16, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - ps * 0.2, fy - ps * 0.86); ctx.lineTo(x - ps * 0.06, fy - ps * 0.6); ctx.stroke(); }
+    person(ctx, x, fy, ps, { ...ME, act: "walk", t: t * 1.4, dir: loaded ? 1 : -1, robe: (look && look.robe) || "#2f6b55", trim: (look && look.trim) || "#E8C27A", armTo: loaded ? [0.02, -0.86] : undefined });
+    const hx = w * 0.5 + Math.sin(t * 0.8) * w * 0.25;
+    person(ctx, hx, fy + ps * 0.02, ps * 0.92, { act: "carry", t: t * 1.3 + 2, dir: Math.cos(t * 0.8) > 0 ? 1 : -1, robe: "#6a5a3a", hat: "takke", beard: "#3a2a1a", item: "#a08050", seed: 6 });
+  }
   if (mode === "konus") {
     const i = Math.floor(t / 1.7), k = (t % 1.7) / 1.7, a = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;
     const left = i % 2 === 0, word = TALK_WORDS[Math.floor(rnd(i + (ex.seed || 0)) * TALK_WORDS.length)];
-    bubble(ctx, left ? w * 0.32 : w * 0.68, h * (left ? 0.5 : 0.44), word, a, Math.max(13, s * 0.042));
+    // konuşanlar ön planda görünür: hamamda peştemallı iki kişi, başka yerde kaftanlı iki kişi; balon konuşanın başında
+    const ps = Math.min(h * 0.66, w * 0.34), fy = h * 1.02, xs = [w * 0.3, w * 0.7], sd = ex.seed || 0;
+    const ROBES = ["#5a2a2a", "#2a4a3a", "#3a4a6a", "#6a4a2a", "#4a2a4a"], BEARDS = ["#3a2414", "#6a5a4a", "#2a1a10", "#8a7a6a"];
+    xs.forEach((x, j) => {
+      const dir = j ? -1 : 1, talking = (j === 0) === left, sw = talking ? Math.sin(t * 6) * 0.03 : 0;
+      if (ex.place === "hamam") bather(ctx, x, fy, ps, { t, dir, pest: j ? "#2f6a8a" : "#b8353a", beard: BEARDS[(sd + j) % 4], seed: sd + j * 3, towel: true, front: [0.2, -0.62 + sw - (talking ? 0.06 : 0)], frontPose: talking ? "open" : "rest" });
+      else person(ctx, x, fy, ps, { act: talking ? "talk" : "stand", t: t + j, dir, robe: ROBES[(sd + j) % 5], hat: j ? "sarik" : "kavuk", beard: BEARDS[(sd + j * 2) % 4], seed: sd + j * 3 });
+    });
+    bubble(ctx, xs[left ? 0 : 1], fy - ps * 1.08, word, a, Math.max(13, s * 0.042));
   }
   if (mode === "buhar") {
     for (let i = 0; i < 14; i++) {
@@ -640,6 +662,7 @@ function sleeper(ctx, hx, hy, ang, lie, q, e) {
   E(ctx, SK, H, 2, 33, 30);                                          // baş
   ctx.fillStyle = HAIR; ctx.beginPath(); ctx.ellipse(H + 4, -8, 34, 26, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();   // saç, ensede
   E(ctx, SKD, H - 6, -30, 7, 10);                                    // kulak
+  ctx.fillStyle = ME.beard; ctx.beginPath(); ctx.moveTo(H - 4, -6); ctx.quadraticCurveTo(H - 30, 4, H - 26, 26); ctx.quadraticCurveTo(H - 14, 38, H + 2, 30); ctx.quadraticCurveTo(H - 10, 22, H - 8, 4); ctx.closePath(); ctx.fill();   // kısa sakal: kulaktan çeneye
   ctx.strokeStyle = "#4a2a18"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
   ctx.beginPath(); ctx.arc(H + 6, 14, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();          // kapalı göz
   ctx.beginPath(); ctx.moveTo(H + 1, 6); ctx.lineTo(H + 13, 5); ctx.stroke();                      // kaş
@@ -647,8 +670,8 @@ function sleeper(ctx, hx, hy, ang, lie, q, e) {
   ctx.strokeStyle = "#8a4a3a"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(H + 26, 20); ctx.quadraticCurveTo(H + 30, 24, H + 28, 28); ctx.stroke();   // dudak
   ctx.restore();
   // yorgan: ayak ucundan göğse doğru çekilir; çintemani benekli, sırmalı kenar
-  if (q > 0) {
-    const x0 = hx + 286, x1 = lerp(x0, hx - TL * 0.72, q), top = hy - 50;
+  if (lie > 0.5) {
+    const x0 = hx + 286, x1 = lerp(hx - 10, hx - TL * 0.72, q), top = hy - 50;   // yorgan bacakların üstünde durur; elinle kenarından tutup göğsüne çekersin
     ctx.fillStyle = "#8a1f2a"; ctx.beginPath(); ctx.moveTo(x0, hy + 40); ctx.lineTo(x0, top + 22);
     ctx.quadraticCurveTo(hx + 262, top - 6, hx + 230, top + 14); ctx.quadraticCurveTo(hx + 120, top - 2, Math.max(x1, hx) , top + 8);
     if (x1 < hx) ctx.quadraticCurveTo(lerp(hx, x1, 0.5), top - 8, x1, top + 6);
@@ -661,10 +684,14 @@ function sleeper(ctx, hx, hy, ang, lie, q, e) {
   }
   // kol: omuzdan yorganın üstüne uzanır, el göğüste; nefesle hafifçe iner kalkar
   if (lie > 0.6) {
+    // el yorganın kenarını kavrar ve çeker; bitince göğüste durur
     const br = Math.sin(e * 1.6) * 2, sx = hx - TL + 20, sy = hy - 36 + br;
-    ctx.strokeStyle = GOWN; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + 50, sy - 14, sx + 96, sy - 6); ctx.stroke();
+    const x1 = lerp(hx - 10, hx - TL * 0.72, q), tx = q < 1 ? x1 + 4 : sx + 104, ty = q < 1 ? hy - 44 : sy - 6;
+    const mx = (sx + tx) / 2, my = Math.min(sy, ty) - 22;
+    ctx.strokeStyle = GOWN; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, tx - 8, ty); ctx.stroke();
     ctx.strokeStyle = GL; ctx.lineWidth = 1.5; ctx.stroke();
-    E(ctx, SK, sx + 104, sy - 6, 13, 10);
+    E(ctx, SK, tx, ty, 13, 10);
+    if (q < 1) { ctx.strokeStyle = SKD; ctx.lineWidth = 2; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(tx - 4 + i * 5, ty - 6); ctx.lineTo(tx - 2 + i * 5, ty + 8); ctx.stroke(); } }
   }
 }
 

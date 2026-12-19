@@ -20,6 +20,7 @@ import "./placeintro.js";
 import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
+import "./soylenti.js";
 import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
@@ -249,7 +250,8 @@ document.addEventListener("click", e => {
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
-hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi"
+// Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && ((!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
 const speedClick = () => {

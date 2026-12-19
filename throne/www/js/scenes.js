@@ -6,7 +6,7 @@ import { hurryRate, isPremium } from "./premium.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
-  joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, travel, fatherAway,
+  joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord } from "./util.js";
 import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
@@ -76,7 +76,7 @@ export function makeScene(def) {
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
     const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + (exit ? `<span class="ex-i" aria-hidden="true">←</span>` : "") + `<span class="ch-t">${formatChoice(c.text)}</span>`
+      + `<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
     const acts = [], exits = [];
     list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
@@ -99,10 +99,10 @@ export function makeScene(def) {
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
-      const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
+      const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : /taşı|indir|yük|carry|unload|load/i.test(a.title) ? "tasi" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
         : /yıkan|terli|bath|wash|sweat/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
       a.real = a.real ? Math.min(a.real, 6) : Math.min(5, 2.5 + a.minutes / 20);   // gerçek bekleme kısa kalsın
-      a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50) };
+      a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50), place: sc.life };
     }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
@@ -939,6 +939,13 @@ export async function goTo(id) {
   if (R.scene || R.travelling || !PLACES[id]) return;
   const sceneId = id === "anne" && dinnerOpen() ? "yemek" : id;
   const reason = sceneId === "yemek" ? dinnerJoinReason() : placeBlock(id);
+  if (reason && sceneId !== "yemek" && placeClosedOnly(id) && S.p.loc !== id) {   // kapısına kadar yürü, kapalı olduğunu orada gör
+    R.travelling = true;
+    if (R.tab !== "saray") showTab("saray");
+    try { await travel(id); } finally { R.travelling = false; }
+    modal(_t("Kapı kapalı"), PLACES[id].name + _t(" kapısına geldin ama içerisi kapalı. ") + reason);
+    return;
+  }
   if (reason) { modal(_t("Şimdi olmaz"), reason); return; }
   if (S.p.loc !== id) {
     R.travelling = true;

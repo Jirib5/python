@@ -553,7 +553,7 @@ function ensureDom() {
   const d = document.createElement("div"); d.id = "hm"; d.hidden = true;
   d.innerHTML = `<canvas id="hm-cv"></canvas>
   <div id="hm-cart"><small>${esc(_t("Babanın hediyesi"))}</small><b>${esc(_t("Memâlik-i Mahrûse ve Etrâfı"))}</b><span>${esc(_t("Eylül 1566 · Sultan Süleyman Han devri"))}</span></div>
-  <button type="button" id="hm-back" class="b">← ${esc(_t("Geri dön"))}</button>
+  <button type="button" id="hm-back" class="b">${esc(_t("Geri dön"))}</button>
   <div id="hm-zoom"><button type="button" data-hm="in" aria-label="+">+</button><button type="button" data-hm="out" aria-label="−">−</button><button type="button" data-hm="home" title="${esc(_t("Kütahya"))}">⌖</button></div>
   <button type="button" id="hm-legbtn" data-hm="leg">${esc(_t("İşaretler"))}</button>
   <div id="hm-leg" hidden>

@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.09.0: Odalar, oyuncu figürü, çarşı/kervansaray, mutfak tarifleri, satranç kuralları, Karagöz, divan meclisi, eşya taşıma/yürüme sahneleri, 532 çeviri
 - 1.08.0: İlk 10 dakika: dil/devlet ekranı sade, öğretici 6 adım, Bugün/Aile özet, sofra notu, tam sayı kazanç, Abdi defter ipucu
 - 1.07.0: Oyun testi raporları (rapor/) ve ilk düzeltmeler: seyrek defterdar arzı, bayram tekrarı, tek satır haraç, seferde mezalim yok, uzak müttefik fethi, kilit değerleri, kitap hedefi
 - 1.06.0: Söz defteri, Endülüs muhacirleri, ahidname yenilemesi, Galata sarrafları, mezalim içtihadı (FIKIR_PLANI.md dalga 9)

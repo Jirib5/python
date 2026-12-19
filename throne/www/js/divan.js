@@ -266,10 +266,13 @@ async function divan(sc) {
   const d = D(), di = dayIndex(), it = todayIssue(), pres = presider();
   if (d.went === di) return sc.menu();
   d.went = di;
-  const r = await sc.run({ title: _t("Divan toplanıyor"), minutes: 30, kind: "zihinsel", mental: 5, physical: 0, traits: { siyasi: .4, sabir: .2, gozlem: .1 }, rep: "divan", who: pres });
+  // divan sahnesi: meclis odası çizilir (baban ya da kethüda başta, üyeler sedirde, sen yanında); menüye dönünce kapanır
+  hooks.divan = { pres, talk: null };
+  const back = sc.menu; sc.menu = () => { hooks.divan = null; sc.menu = back; return back(); };
+  const r = await sc.run({ title: _t("Divan toplanıyor"), minutes: 30, kind: "zihinsel", mental: 5, physical: 0, traits: { siyasi: .4, sabir: .2, gozlem: .1 }, rep: "divan", mode: "toz" });
   const knows = d.heardId === it.id && it.bias;
   let exposed = false;
-  sc.speaker = pres; drawArt();
+  sc.speaker = null; hooks.divan.talk = it.adv[0] && it.adv[0].who; drawArt();
   const head = (pres === "baba"
     ? _t("Selamlıkta baban minderinde. Sağında kethüda Bayram Ağa ile kadı, solunda alaybeyi ile subaşı; kâtip rahlesinin başında. Sana babanın yanında bir yer açılıyor.\n\n")
     : S.w.chapter >= 3 ? _t("Babanın minderi boş. Divana kethüda Bayram Ağa başkanlık ediyor; seni babanın yerinin yanına oturtuyor: \"Sancakbeyimiz artık padişahımız. Yeni bey gelene dek son söz şehzademizindir.\"\n\n")
@@ -297,7 +300,7 @@ async function divan(sc) {
     growTrait("siyasi", .4); growTrait("gozlem", .3);
     addItibar(1); addCounter("divan_ifsa");
     if (pres === "baba") { changeRel("baba", "saygi", 2); changeRel("baba", "guven", 2); }
-    sc.speaker = it.bias.who in LOOK_OK ? it.bias.who : pres; drawArt();
+    hooks.divan.talk = it.bias.who; drawArt();
     show(_t("Sesin divanhanede yankılanıyor: \"") + it.bias.t + _t("\"\n\nBir sessizlik oluyor. ") + nm(it.bias.who) + _t(" bembeyaz; gözlerini senden kaçırıyor. Kâtip kalemini bırakmış. Diğer üyeler sana başka bir gözle bakıyor (itibar +1).\n\n"));
   }
   async function decide(a) {
@@ -336,7 +339,8 @@ async function divan(sc) {
     schedule(it, final);
     addCounter("divan_katil");
     journal(_t("Sancak divanının gündemi: ") + it.t + _t(". Karar: ") + (final.who === "sen" ? _t("senin görüşün.") : gen(final.who) + _t(" görüşü.")), "olay", ["siyaset"]);
-    const r2 = await sc.run({ title: _t("Divan dağılıyor"), minutes: 30, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .2, sosyal: .1 }, who: pres });
+    if (hooks.divan) hooks.divan.talk = final.who === "sen" ? "sen" : final.who;
+    const r2 = await sc.run({ title: _t("Divan dağılıyor"), minutes: 30, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .2, sosyal: .1 }, mode: "toz" });
     sc.speaker = null;
     const itb = Math.round(itibar() - it0);
     sc.after(say + _t("\n\nKararın sonucu iki gün içinde haber olarak gelecek."), { ...r2, gains: { ...gains, ...(r2.gains || {}) }, itb });
