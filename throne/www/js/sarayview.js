@@ -38,11 +38,11 @@ export const HALLS = [
 
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
 let V = { s: 1, ox: 0, oy: 0 };
-export function layout(w, h, top) {
-  const avail = Math.max(120, h - top - 6);
+export function layout(w, h, top, left = 0) {
+  const avail = Math.max(120, h - top - 6), aw = Math.max(200, w - left);
   // telefonda boy kısadır: üstteki açık denizin bir kısmı kırpılır, saray büyür
-  const crop = avail < 420 ? 30 : 0, s = Math.min(w / SW, avail / (SH - crop));
-  V = { s, ox: (w - SW * s) / 2, oy: top + (avail - (SH - crop) * s) / 2 - crop * s };
+  const crop = avail < 420 ? 30 : 0, s = Math.min(aw / SW, avail / (SH - crop));
+  V = { s, ox: left + (aw - SW * s) / 2, oy: top + (avail - (SH - crop) * s) / 2 - crop * s };
   return V;
 }
 export function hallAt(sx, sy) {
@@ -87,7 +87,7 @@ function smoke(c, x, y, s, t, col) {
 // ------------------------------------------------------------ sahne
 // o: { t, k (ay geçişi 0..1 veya null), hover, badges:{id:{t,c}}, season:"kis|bahar|yaz|guz", war, men, ships, gold, net, nizam, col, cult, cap }
 export function drawPalace(ctx, w, h, top, o) {
-  layout(w, h, top);
+  layout(w, h, top, o.left || 0);
   const { t } = o, S = o.season || "yaz";
   const winter = S === "kis", autumn = S === "guz", spring = S === "bahar";
   // gök ve deniz bütün tuvali kaplar

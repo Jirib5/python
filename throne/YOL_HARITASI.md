@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.91.0: padişahlıkta üst çubuk yerine sol yan panel; "Ay geçir" kalktı, zaman akar (durdur ve hız)
 - 0.90.1: üç rasathane tek dairede birleşti; Darüşşifa yeni yerinde
 - 0.90.0: Nakkaşhâne: fetihnâme, surnâme, hünernâme, Şehinşâhnâme; portreler ve tasvir tartışması
 - 0.89.0: Rasathâne: zayiçe, ziç tabloları, kandilli saat; kuyruklu yıldız ve yıkım fetvası
