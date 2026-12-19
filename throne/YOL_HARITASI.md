@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.05.0: Şehzade karnesi, lala, şehzade hanesi, veliaht sınavı (FIKIR_PLANI.md dalga 8)
 - 1.04.0: İlim projeleri: tercüme odası, Memalik atlası, tohum denemesi, tıp mecmuası (FIKIR_PLANI.md dalga 7)
 - 1.03.0: Ocak yoklaması (esame), dört yeni kanun, su yolu bakımı (FIKIR_PLANI.md dalga 6)
 - 1.02.0: Donanma bakımı: gövde, kürek ehli, kereste ve zift, fırtına rotası (FIKIR_PLANI.md dalga 5)

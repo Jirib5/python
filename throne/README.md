@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.05.0: Şehzade karnesi
+- **Sancak karnesi:** Sancaktaki her yetişkin şehzadenin yılda bir (Ekim–Aralık) karnesi gelir: adalet, vergi, asayiş ve hanesi. Karne şehzadenin ilim, kılıç ve siyasetinden çıkar; Konya zor sancaktır. Karşılığında tebrik ve hil'at, sert bir öğüt mektubu ya da lala gönderme.
+- **Lala:** İki yıl boyunca şehzadenin yanında kalır; siyaseti hızlı artar, karnesi düzelir, hanesi yavaş büyür. Şehzade biraz kırılır.
+- **Şehzade hanesi:** Sancaktaki şehzadenin çevresinde adamları toplanır. Veliahtın güçlü hanesi sarayı sakinleştirir; veliaht olmayanın büyük hanesi fesadı besler.
+- **Veliaht sınavı:** Üç yılda bir sancaktaki şehzadeye zor bir iş düşer (eşkıya, kıtlık, büyük dava): kendi başına bırak (değerlerine göre başarı ihtimali), yanına paşa ver ya da saraydan hallet. Sonuç karnesine yazılır.
+- Harem penceresinin Hanedan sekmesinde her şehzadenin kartında son karne, hanesi, lala ve sınav sonuçları görünür.
+
 ## 1.04.0: İlim projeleri
 - Divan'ın Meclis sekmesinde dört uzun soluklu ilim projesi. Aynı anda en çok ikisi yürür; her biri her ay biraz para yer. Yarı yolda bir karar sahnesi gelir, bitince kalıcı bir fayda kalır:
   - *Tercüme odası* (24 ay): Arapça, Farsça, Latince eserler Türkçeye. Frenk hey'et kitabı ulemayı kızdırabilir. Bitince öteki projeler %25 hızlı ilerler.
