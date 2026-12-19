@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.92.0: Kızlarağası
+- Harem penceresinin altında "Harem kapısı": Kızlarağası (Darüssaade Ağası), nüfuzu ve sadakatiyle. Üç ayda bir haremden haber getirir (saraydaki fesadın ne durumda olduğunu, Valide ile Haseki arasındaki soğukluğu söyler; sadıksa fesadı biraz söndürür). Altı ayda bir samur kürk hediyesiyle gönlü alınır.
+- 1587'den sonra Haremeyn vakıfları olayı: vakıflar ağaya verilirse harem sakinleşir, ağanın nüfuzu ve saraydaki rüşvet her ay büyür; Bâbüssaade Ağası'nda bırakılabilir ya da artanı hazineye yazılabilir.
+- Nüfuzu çok artan ağa için olay: Mısır'a sürgün (yerine yenisi gelir), Valide Sultan'la dizginleme ya da göz yumma. Eski harem olaylarındaki "ağayı Mısır'a sür" seçenekleri de artık yeni ağayı getirir.
+- Yan paneldeki sekmelerde uyarı noktası: hazine eksideyse Hazine, divanda sorun varsa Divan, savaş ya da seferde Ordu, tersanede iş bitince Donanma, haremin huzuru 30'un altına düşünce Harem işaretlenir. Harem sekmesi artık her zaman görünür.
+
 ## 0.91.1: Yan panele Harem
 - Yan panele Harem sekmesi eklendi; altında haremin huzuru yazar (30'un altı kırmızı, 50'nin altı sarı).
 - Telefonda yatay ekranda haber şeridi iki satıra indi; sarayı örtmüyor.

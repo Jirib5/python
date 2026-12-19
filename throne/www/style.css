@@ -2146,3 +2146,5 @@ body.mg-on #toasts { visibility: hidden; }
   #realm.rw-palace #rw-news p { font-size: 11.5px; padding: 2px 8px; }
   #realm.rw-palace #rw-news p:nth-child(n+3) { display: none; }
 }
+.rn-b.dot::after { content: ""; position: absolute; top: 6px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px rgba(26, 6, 10, .9); }
+@media (max-height: 520px) { .rn-b.dot::after { top: 50%; right: 6px; margin-top: -4px; } }

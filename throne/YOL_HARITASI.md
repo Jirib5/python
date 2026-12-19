@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.92.0: Kızlarağası (haber, hediye, Haremeyn vakıfları, sürgün); yan panelde uyarı noktaları
 - 0.91.1: yan panele Harem sekmesi (huzur); telefonda kısa haber şeridi
 - 0.91.0: padişahlıkta üst çubuk yerine sol yan panel; "Ay geçir" kalktı, zaman akar (durdur ve hız)
 - 0.90.1: üç rasathane tek dairede birleşti; Darüşşifa yeni yerinde

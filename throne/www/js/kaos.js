@@ -3,6 +3,7 @@
 //  Kafes'te fısıltı, Yemen'de İmam Kasım, terhis edilen sekbanlar, Mısır'da sipahi isyanı, esnaflaşan yeniçeri.
 //  Her ay en çok bir olay; olaylar arasında 4–8 ay. Bazı seçimlerin sonucu aylar sonra döner (C.ks.pend).
 import { _t } from "./i18n.js";
+import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, atWar, declare, addArmy } from "./realm.js";
 import { courtFx as fx, PASHAS, dismiss, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { depose } from "./hanedan.js";
@@ -152,7 +153,7 @@ const EV = {
         adv: [["valide", _t`${nm} benim de evladım. Kafes yetmez mi?`]],
         ch: [
           { t: _t("Kafes'in kapısını sıkılaştır"), main: true, fx: g2 => { g2.court.plot = Math.max(0, (g2.court.plot || 0) - 10); return _t("Kafes'in kapısına dilsizler kondu. Şehzade artık bahçeye bile çıkamıyor."); } },
-          { t: _t("Halkayı dağıt: ağayı Mısır'a sür"), fx: g2 => { g2.court.plot = Math.max(0, (g2.court.plot || 0) - 18); fx.unrest(g2, 0.01, 4); return _t("Darüssaade ağası bir sabah Mısır yolundaydı. Vezirler bir hafta divana gelmedi."); } },
+          { t: _t("Halkayı dağıt: ağayı Mısır'a sür"), fx: g2 => { kizSurgun(g2); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 18); fx.unrest(g2, 0.01, 4); return _t("Darüssaade ağası bir sabah Mısır yolundaydı. Vezirler bir hafta divana gelmedi."); } },
           { t: _t`Fatih kanununu işlet: ${nm} için fetva iste`, need: ["cesaret", 35], fx: g2 => { g2.court.kafes = g2.court.kafes.filter(x => x !== nm); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 30); ulema(g2, -8); fx.unrest(g2, 0.03, 8); fx.pres(g2, -4); const H = g2.court.harem; if (H && H.valide && H.valide.sev != null) H.valide.sev = clamp(H.valide.sev - 25, 0, 100); return _t`Şeyhülislam fetvayı titreyen elle yazdı. ${nm} o gece Kafes'te boğuldu. Valide Sultan bir ay kimseyle konuşmadı.`; } },
           { t: _t("Aldırma, bir şehzade ne yapabilir"), fx: g2 => { g2.court.plot = (g2.court.plot || 0) + 15; return _t("Bostancıbaşı defterini kapattı. Kafes'in kapısı gece de açılıp kapanıyor."); } },
         ],
