@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.96.0: Hassa Mimarları ve Defterdar'ın arzı
+- Hassa Mimarları penceresi artık kartlı bir pano. Üstte mimarbaşı, süren iş sayısı, biten eserler ve hazine görünür.
+  - Sekmeler: Süren işler (ilerleme halkasıyla), Büyük yapılar, Biten eserler, İmar defteri.
+  - Her yapının kartında bedel, süre ve temel parası simgelerle yazılı. Temel atınca pencere kendiliğinden "Süren işler" sekmesine geçer.
+- Defterdar'ın arzı: hazine, nizam, ordu, donanma, şehir ve şan kutuları simgeli ve tek sırada. İyi gelişmeler ▲, kötüler ▼ ile işaretli.
+- Düzeltmeler: serdar seçme listesinde ve "Devletler" listesinde bazı sözler İngilizcede Türkçe kalıyordu; meydan savaşı sayımı ("zafer, yenilgi") çevrildi.
+
 ## 0.95.0: Sağ panel de görsel
 - Haritada ya da sarayda bir ordu, donanma, şehir ya da yabancı devlet seçince açılan sağ panel artık simgeli bir pano.
   - Ordu: asker sayısı, moral halkası ve durum kutuları; bulunduğu yer; Yürüt, Gemiyle taşı, Böl, Birleştir ve Dur düğmeleri.

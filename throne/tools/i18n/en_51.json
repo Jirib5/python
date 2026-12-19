@@ -2132,5 +2132,13 @@
 "fbed2b16a1d8": "Bribe the warden",
 "be1682eed438": "Offer the warden a bribe",
 "c8aa0ed5257f": "A warden who takes the purse may leave the gate open one night. The stronger the fortress, the harder it is.",
-"93c6ac7f32c5": "Your ally"
+"93c6ac7f32c5": "Your ally",
+"fe4b61456573": "Works under way",
+"89e3db063170": "Finished works",
+"4ed0c108eebe": "Under way",
+"0d6651a02f7a": "Nothing is being built right now. Lay a foundation from the Great works tab.",
+"7af191a8a496": "No great works are left to build.",
+"05112ee9ee43": "Finished",
+"a5b1349fc981": "No great work is finished yet.",
+"bc71ae5abf94": "Building register"
 }
