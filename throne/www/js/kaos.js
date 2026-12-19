@@ -221,7 +221,10 @@ const EV = {
     }),
   },
 };
-const OUR = Object.keys(EV);
+let OUR = Object.keys(EV);
+// başka dosyalardan olay eklemek için (kaos2.js)
+export function addKaos(o) { Object.assign(EV, o); OUR = Object.keys(EV); }
+export const KX = { ks, later, reignMo, ulema, adlK, disip, nizam, tr, revolt, halNext, roll };
 // ------------------------------------------------------------ ay sonu
 export function kaosMonth(g, R) {
   if (!g.court || g.player !== "osm" || !R || !R.events) return;
