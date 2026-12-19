@@ -77,6 +77,7 @@ export function ikmalMonth(g, R) {
     else if (S.men === "satin") { d *= 0.75; fx.gold(g, -0.6); }
     else if (S.men === "yagma") { d *= 1.25; adlMod(g, "reaya", -0.3); }
     if (g.m === 11 || g.m <= 1) d *= S.kis === "sur" ? 1.6 : 1.3;
+    if (g.court.il && g.court.il.done && g.court.il.done.atlas != null) d *= 0.85;   // Memalik atlası (1.04)
     S.ikm = clamp(S.ikm - d, 0, 100);
     // düşman akıncıları menzili vurur
     if (roll(0.07) && S.ikm > 15) { S.ikm = clamp(S.ikm - 18, 0, 100); logEv(g, _t("Menzil hattı vuruldu"), _t`Düşman akıncıları ${PROV[S.p].name} yolundaki zahire kafilesini bastı.`, "savas", ["osm", S.foe]); }

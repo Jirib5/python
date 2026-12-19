@@ -2427,3 +2427,8 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 /* 1.02 donanma bakımı */
 .dn-box{margin:6px 0 8px;padding:8px 10px;border:1px solid rgba(200,162,74,.25);border-radius:10px;background:rgba(0,0,0,.15)}
 .dn-box .ik-l{margin:2px 0}
+/* 1.04 ilim projeleri */
+.il-box .il-r{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin:7px 0}
+.il-box .il-r>span:first-child{grid-column:1/-1}
+.il-box .il-r .pn-mb{width:100%}
+.il-box .il-r em{font-style:normal;opacity:.85;font-size:.9em}
