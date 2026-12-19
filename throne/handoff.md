@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 0.95.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.96.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 0.96.0 (lucid-dirac): hassaModal hub hassa:is/yap/bit/def, kartlar .pn-pj (PJI simge haritası), proj eyleminden sonra hubSet("hassa","is") + keepScroll. showReport box(name, v, d, ic) simgeli; .rp-list ▲/▼. Test: scratchpad hassa_t.js, rep_t.js.
 - 0.95.0 (lucid-dirac): realmui renderSide ordu/donanma/şehir dalları ve countryPanel pano bileşenleriyle (stat, ring, tiles(...,"side"), hub city:ask/imar). Sınıf çakışması giderildi: imar tablosu artık .rw-imt/.rw-imts, asker listesi .rw-urecs, Enderun vezirleri .rw-gvz; .rw-imar yalnızca bölüm kutusu. Test: scratchpad side_t.js (dil, W, H, önek).
 - 0.94.0 (lucid-dirac): pano.js autoHub(key, html, icons): <h3 class="hk-h"> başlıklarından, ilk başlıktan önce her .hk-adl kutusundan sekme üretir (template ile ayrıştırır; simge [türkçe başlık | "#sıra", simge]). realmui subModal(title, head, body, key, icons, acts) + halkModal/ocakModal/mevsimModal/elciModal/istModal/enderunModal (üst şeritler modül durumundan: C.adl, C.ocak, C.ulema, C.mev, C.elc, C.ist, C.end). relationsModal0 hub rel:ali/war/kom/uz, kartlar .pn-rel; intelHtml etiketleri .pn-tags. Test: scratchpad sub_t.js (dil, W, H, önek).
 
