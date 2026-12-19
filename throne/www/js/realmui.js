@@ -128,8 +128,8 @@ function startPlay(fresh) {
     const k = COUNTRIES[G.player], c = G.c[G.player];
     story(G.mode === "sehzade" ? _t("Cülûs-ı Hümâyun") : k.name,
       G.mode === "sehzade"
-        ? culusLine() + _t("\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nDevlet artık saraydan yönetilir. Kubbealtı'nda divanı topla, Bâbüsselâm'dan ordularını sefere gönder, Tersane'de donanmayı donat, Dış Hazine'de vergileri düzenle. Kırmızı işaret, ilgilenmen gereken bir daireyi gösterir. Hazır olduğunda 'Ay geçir'e bas.")
-        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nDevlet saraydan yönetilir. Bir daireye dokun: ordularını sefere gönder, şehirlerinde asker topla, donanmanı donat. Diğer devletlerle savaş, barış ve ittifak için Arz Odası'na git. Hazır olduğunda 'Ay geçir'e bas; ordular yürür, donanmalar yelken açar, tarih akar."),
+        ? culusLine() + _t("\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nDevlet artık saraydan yönetilir. Kubbealtı'nda divanı topla, Bâbüsselâm'dan ordularını sefere gönder, Tersane'de donanmayı donat, Dış Hazine'de vergileri düzenle. Kırmızı işaret, ilgilenmen gereken bir daireyi gösterir. Zaman kendiliğinden akar; bir pencere açıkken bekler. Soldaki panelden durdurabilir ya da hızını seçebilirsin.")
+        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nDevlet saraydan yönetilir. Bir daireye dokun: ordularını sefere gönder, şehirlerinde asker topla, donanmanı donat. Diğer devletlerle savaş, barış ve ittifak için Arz Odası'na git. Zaman kendiliğinden akar: her ay ordular yürür, donanmalar yelken açar. Soldaki panelden zamanı durdurabilir ya da hızlandırabilirsin."),
         G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: _t("Devam"), main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
   }
   saveRealm();
@@ -262,7 +262,9 @@ function loop(now) {
 }
 
 // Padişahlık sahnesi: harita yerine saray. Ay geçişi gece-şafak olarak görünür.
-function palaceTop() { const tp = el("rw-top"), rl = el("realm"); return tp && rl && tp.offsetParent ? tp.getBoundingClientRect().bottom - rl.getBoundingClientRect().top + 4 : 60; }
+function palaceTop() { const tp = el("rw-top"), rl = el("realm"); return tp && rl && tp.offsetParent ? tp.getBoundingClientRect().bottom - rl.getBoundingClientRect().top + 4 : 6; }
+// 0.91: sol yan panel; saray onun sağına sığar (dar ekranda panel altta durur)
+function palaceLeft() { const nv = el("rw-nav"), rl = el("realm"); if (!nv || !rl || !nv.offsetParent) return 0; const r = nv.getBoundingClientRect(); return r.height > r.width ? r.right - rl.getBoundingClientRect().left + 4 : 0; }
 function palaceBadges() {
   const pl = G.player, me = G.c[pl], C = G.court, B = {};
   if (me.wars.length) B.selam = { t: "⚔", c: "#8a1c14" };
@@ -286,7 +288,7 @@ function drawPalaceNow(ctx, w, h, t, now) {
   drawPalace(ctx, w, h, palaceTop(), {
     t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: seasonOf(G.m).id,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
-    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {},
+    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, left: palaceLeft(),
   });
   if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); }
 }
@@ -566,6 +568,54 @@ function renderTop() {
   if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
   el("rw-next").disabled = U.busy;
   el("rw-auto").classList.toggle("on", U.auto);
+  renderNav();
+}
+// ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman
+// "Ay geçir" yok: ay kendiliğinden döner. Pencere, divan sahnesi ya da yan bilgi açıkken zaman durur.
+const FLOW_MS = [9000, 5000, 2200], FLOW_N = () => [_t("Yavaş"), _t("Orta"), _t("Hızlı")];
+const FLOW = (() => { try { return Object.assign({ on: true, spd: 1 }, JSON.parse(localStorage.getItem("throne_flow") || "{}")); } catch (e) { return { on: true, spd: 1 }; } })();
+const saveFlow = () => { try { localStorage.setItem("throne_flow", JSON.stringify(FLOW)); } catch (e) { /* kayıt yeri yok */ } };
+let flowT = 0, flowLast = 0;
+const NAV_ICO = {
+  home: '<path d="M3 20V9l3-2 3 2V5l3-2 3 2v4l3-2 3 2v11z"/><path d="M10 20v-4h4v4"/>',
+  state: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  finance: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>',
+  myarmies: '<path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4-4M11 17l-4-4"/><path d="M5 20l3-3M19 20l-3-3"/>',
+  fleet: '<path d="M3 16h18l-3 4H6z"/><path d="M12 3v13"/><path d="M12 4l7 9h-7"/>',
+  court: '<path d="M4 20h16M6 20v-7M18 20v-7M10 20v-4h4v4"/><path d="M5 13h14"/><path d="M6 13a6 6 0 0 1 12 0"/><path d="M12 7V4"/>',
+  chron: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+};
+function renderNav() {
+  const nv = el("rw-nav"); if (!nv) return;
+  if (!G || U.mode !== "play" || !el("realm").classList.contains("rw-palace")) { nv.innerHTML = ""; return; }
+  const c = G.c[G.player], inc = income(G, G.player), net = inc - upkeep(G, G.player), C = G.court;
+  const b = (id, label, sub, cls = "") => `<button type="button" class="rn-b ${cls}" data-rw="${id === "home" ? "sideclose" : id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICO[id]}</svg><span>${esc(label)}</span>${sub != null ? `<small>${sub}</small>` : ""}</button>`;
+  nv.innerHTML = `<div class="rn-who"><i style="background:${COUNTRIES[G.player].col}"></i><b>${esc(dateStr())}</b><small>${esc(C ? seasonLabel(G) : "")}${C && C.sehzade ? " · " + esc(_t`${reignYear(G)}. yıl`) : ""}</small></div>`
+    + b("home", _t("Saray"))
+    + b("state", _t("Devlet"), C ? `${esc(_t("Nizam"))} <em class="${C.nizam < 25 ? "bad" : C.nizam < 40 ? "warn" : ""}">${Math.round(C.nizam)}</em>` : null)
+    + b("finance", _t("Hazine"), `${fmtN(c.gold)} <em class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}</em>`)
+    + b("myarmies", _t("Ordu"), kfmt(armyTotal(G, G.player)))
+    + b("fleet", _t("Donanma"), fleetTotal(G, G.player) + "")
+    + b("court", _t("Divan"))
+    + b("chron", _t("Günlük"))
+    + b("menu", _t("Menü"))
+    + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
+  navTick(true);
+}
+function flowBlocked() {
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || !el("realm").classList.contains("rw-palace")
+    || !$("modal").hidden || courtActive() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
+}
+function navTick(only) {
+  const now = performance.now(), dt = flowLast ? Math.min(1000, now - flowLast) : 0; flowLast = now;
+  const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
+  const blocked = flowBlocked();
+  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= FLOW_MS[FLOW.spd]) { flowT = 0; nextMonth(); } }
+  const bar = nv.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / FLOW_MS[FLOW.spd]) * 100) + "%";
+  nv.classList.toggle("paused", !FLOW.on || blocked);
+  const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on = open ? U.navOn || "" : "home";
+  for (const x of nv.querySelectorAll(".rn-b")) x.classList.toggle("on", x.dataset.nav === on);
 }
 function chips(list, cls) { return list.map(x => `<button type="button" class="rw-chip ${cls}" data-rwc="${x}" style="--c:${COUNTRIES[x].col}">${esc(COUNTRIES[x].short)}</button>`).join(""); }
 function bar(v, col) { return `<span class="rw-bar"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${col}"></i></span>`; }
@@ -991,6 +1041,8 @@ function act(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
   if (name === "next") return nextMonth();
+  if (name === "flow") { FLOW.on = !FLOW.on; saveFlow(); renderNav(); sound("click"); return; }
+  if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
@@ -1160,8 +1212,9 @@ function hoverWorld(sx, sy) {
 // ============================================================ giriş olayları
 export function initRealmUI() {
   const root = el("realm");
+  setInterval(() => navTick(false), 200);
   root.addEventListener("click", e => {
-    const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } act(b.dataset.rw, b.dataset.arg); return; }
+    const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } if (b.dataset.nav) { U.navOn = b.dataset.nav; if (b.dataset.nav === "home") closeModal(); } act(b.dataset.rw, b.dataset.arg); navTick(true); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
     const ca = e.target.closest("[data-rwa]"); if (ca) { select({ a: +ca.dataset.rwa }); return; }
   });
@@ -1239,10 +1292,10 @@ export function initRealmUI() {
   el("rw-zout").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
   window.addEventListener("keydown", e => {
     if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive()) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextMonth(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); else nextMonth(); }
     if (e.key === "Escape") { if (U.target) act("cancel"); else select(null); }
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, nextMonth, select, clickWorld, clickPalace, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, select, clickWorld, clickPalace, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

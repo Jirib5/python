@@ -127,7 +127,7 @@ export function uzakHtml(g) {
     [_t("Padişahın sağlığı"), sl ? Math.round(sl.saglik) : "?"],
   ].map(([k, v]) => `<span class="uz-k">${esc(k)}: <b>${esc(String(v))}</b></span>`).join("");
   const reh = [
-    _t("Her ay 'Ay geçir'e bastığında ordular yürür, hazine dolar ya da boşalır ve saraydan olaylar gelir."),
+    _t("Zaman kendiliğinden akar; her ay ordular yürür, hazine dolar ya da boşalır ve saraydan olaylar gelir. Soldaki paneldeki düğmeyle zamanı durdurur, yanındakiyle hızını seçersin. Bir pencere açıkken zaman bekler."),
     _t("Nizam sıfıra inerse devlet çöker. Rüşvet ve huzursuzluk nizamı kemirir; adil hükümler, tahrir ve iyi kadılar onu güçlendirir."),
     _t("Halk katmanları (reaya, esnaf, ulema, asker, saray) her kararınla değişir. Birini sürekli kırarsan isyan çıkar."),
     _t("Saray kartları: Divan işleri, Saltanat, Saray ve hanedan, Ordu ve dış işler, Büyük işler. Her biri ayrı bir dairedir."),
