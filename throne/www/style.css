@@ -2079,3 +2079,11 @@ body.mg-on #toasts { visibility: hidden; }
 .rw-kn .kn-arz { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; flex-wrap: wrap; }
 .rw-kn .kn-arz span { flex: 1 1 180px; }
 .rw-kn .kn-sal { color: #e8a07a; }
+/* bulut kaydı (bulut.js) */
+.tcloud { margin: 12px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font-size: 13px; color: var(--muted); max-width: 520px; }
+.tcloud small { display: block; width: 100%; text-align: center; opacity: .8; }
+.tcloud .tc-ok::before { content: "☁ "; }
+.tcloud .tc-err { color: #e8a07a; }
+.tcloud .tc-g { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #3c4043; border-color: #dadce0; font-family: system-ui, sans-serif; font-weight: 500; }
+.tcloud .tc-g:hover { background: #f6f7f8; }
+.tcloud .tc-gl { width: 18px; height: 18px; }

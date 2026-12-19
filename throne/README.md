@@ -23,6 +23,29 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.87.0: Google ile giriş ve bulut kaydı
+- Başlık ekranında **Google ile giriş yap** düğmesi. Giriş yapınca bütün ilerleme (kayıt yerleri, saltanat, ayarlar, nişanlar) hesaba kaydedilir; başka cihazda giriş yapınca kaldığın yerden devam edilir.
+- Her kayıt değişikliği 20 saniye içinde, sekme kapanırken de hemen buluta gider. Kayıtlar gzip ile sıkıştırılıp parçalara bölünür.
+- İki cihazda farklı kayıt varsa oyun sorar: hesabındakini yükle, bu cihazdakini kullan ya da sonra karar ver. Kaydı olmayan yeni bir cihaz hesaptakini kendiliğinden yükler.
+- **claude.ai'daki oyun sayfası:** orada Google penceresi açılamadığı için ilerleme oyuncunun Claude hesabına kendiliğinden kaydedilir (giriş gerekmez).
+
+### Google ile giriş kurulumu (bir kez)
+1. https://console.firebase.google.com → **Proje ekle** (ör. `empeira`).
+2. **Authentication → Sign-in method → Google**'ı aç.
+3. **Firestore Database → Veritabanı oluştur** (production mode), kurallar sekmesine şunu yaz:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{db}/documents {
+       match /empeira/{uid}/kayit/{doc} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+4. **Proje ayarları → Uygulamalarınız → Web (</>)** ile uygulama ekle; çıkan `firebaseConfig`'teki `apiKey`, `authDomain`, `projectId`, `appId` değerlerini `www/js/bulut-ayar.js` dosyasına yaz. (Bu değerler gizli değildir; güvenliği yukarıdaki kurallar sağlar.)
+5. **Authentication → Settings → Authorized domains** listesine oyunun yayınlandığı alan adını ekle (ör. `kullanici.github.io`).
+
 ## 0.86.0: kaos ve seçimler, ikinci parti
 - Oyunun ilerisinde devletin karşısına çıkan altı yeni büyük olay (kaos sırasına katılır; her biri kendi koşulunda gelir):
   - **Altı minare:** Atmeydanı selâtin camii yapılırken ulema Kâbe ile yarışılmaz der. Mekke'ye yedinci minare, dörde indirmek ya da diretmek.
