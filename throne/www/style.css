@@ -2411,3 +2411,11 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .ah-k i { font-style: normal; font-size: 18px; }
 .ah-k b { font: 600 12px var(--serif); color: var(--cream); }
 .ah-k em { font-style: normal; font-size: 11px; color: var(--c); }
+
+/* 1.00 Yönetim üslubu */
+.us-bs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.us-b { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: rgba(0,0,0,.22); border: 1px solid rgba(232,194,122,.16); }
+.us-b.on { border-color: var(--gold-hi, #e8c27a); background: rgba(160,96,40,.3); }
+.us-b i { font-style: normal; font-size: 18px; } .us-b b { font: 600 12px var(--serif); color: var(--cream); }
+.us-b u { display: block; width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.us-b u s { display: block; height: 100%; background: #c8a24a; }
