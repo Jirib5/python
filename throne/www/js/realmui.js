@@ -17,6 +17,7 @@ import { meclisMonth, meclisHtml, meclisAct } from "./meclis.js";
 import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
+import { ikmalMonth, ikmalHtml } from "./ikmal.js";
 import { krizMonth, krizHtml } from "./kriz.js";
 import { ahdMonth, ahdHtml, ahdEpilogue } from "./ahd.js";
 import { ensureEy, eyaletMonth, eyaletAct, reported, eyName, eyIcon, KN as EYKN, FERMAN, eyInc, eySummary } from "./eyalet.js";
@@ -333,7 +334,7 @@ function seferBox() {
   const P = ensurePad(G), S = P.sefer, me = G.c[G.player];
   if (S) {
     const alive = S.ids.map(id => G.armies.find(a => a.id === id)).filter(Boolean), n = alive.reduce((t, a) => t + a.n, 0), sg = G.siege[S.p];
-    return `<div class="rw-sefer on"><b>⚑ ${esc(_t("Sefer-i Hümâyun"))}: ${esc(PROV[S.p].name)}</b><small>${esc(COUNTRIES[S.foe].short)} · ${monthIdx(G) - S.start} ${esc(_t("aydır seferde"))} · ${fmtN(n)} ${esc(_t("asker"))}${S.sultan ? " · " + esc(_t("Padişah ordunun başında")) : ""}</small>${sg && sg.by === G.player ? `<p>${esc(_t("Kuşatma"))} ${bar(sg.prog, "#c0392b")}</p>` : ""}</div>`;
+    return `<div class="rw-sefer on"><b>⚑ ${esc(_t("Sefer-i Hümâyun"))}: ${esc(PROV[S.p].name)}</b><small>${esc(COUNTRIES[S.foe].short)} · ${monthIdx(G) - S.start} ${esc(_t("aydır seferde"))} · ${fmtN(n)} ${esc(_t("asker"))}${S.sultan ? " · " + esc(_t("Padişah ordunun başında")) : ""}</small>${ikmalHtml(G)}${sg && sg.by === G.player ? `<p>${esc(_t("Kuşatma"))} ${bar(sg.prog, "#c0392b")}</p>` : ""}</div>`;
   }
   const last = P.last ? `<small>${esc(_t("Son sefer"))}: ${esc(PROV[P.last.p].name)} · ${esc(P.last.ok ? _t("zafer") : _t("sonuçsuz"))}</small>` : "";
   if (!me.wars.length) return `<div class="rw-sefer"><b>${esc(_t("Sefer-i Hümâyun"))}</b><small>${esc(_t("Kimseyle savaşta değilsin. Sefer için önce Arz Odası'ndan savaş ilan etmelisin."))}</small>${last}</div>`;
@@ -455,7 +456,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();

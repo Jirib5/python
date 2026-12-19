@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 1.00.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 1.01.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.01.0 (lucid-dirac): yeni js/ikmal.js; sefer kaydında (C.pad.sefer) ikm 0-100, men (ambar/satin/yagma), kis (kal/don/sur), ku (yuruyus/lagim/aman); menzilScene ilk ay, kusatmaScene oyuncu kuşatırken, kisScene Kasım'da; ikm<30 ordu erir; siegeMul sarmalayıcısı lağım ×1,3 (__ik bayrağı); ikmalHtml Sefer kutusunda. Test: scratchpad ik_t/ik2_t/ik3_t.js.
 - 1.00.0 (lucid-dirac): yeni js/kriz.js (C.kz {us{sert,uzlas,imar,sefer}, idam, last, lv, next, usNext}); krizMonth döngünün sonunda; KRIZ (ekmek, anadolu, sarraf, saray, eyaletler; ign seçeneği lv'yi artırır), USEV baskın üsluba göre; usAdd(g,k,v) eyalet.js'ten de çağrılır; krizHtml Divan Padişah sekmesinde. Test: scratchpad kz_t.js.
 - 0.99.0 (lucid-dirac): yeni js/ahd.js (C.ahd {culus, goals[{id,v,ok,at}], drop, all, offered, yr{y,m}, last, base}); ahdMonth döngünün sonunda: cülustan 2 ay sonra offerScene, ocak ayında bilancoScene; GOALS, KURUM, kurumlar(g), ahdHtml Divan Padişah sekmesinin başında, ahdEpilogue reignEnd'de. Sağ paneldeki Ocak düğmesi _t("Yeniçeri") (İngilizcede January çıkıyordu). Test: scratchpad ahd_t.js.
 - 0.98.0 (lucid-dirac): yeni js/eyalet.js (C.ey {e:{id:{v:{nm,hb,dur,sad,kind,since},k:{duz,gel,sik,bag},sal,sk,seen,bribed,fer,hilAt,azlAt,mufAt}},hist,next,sey,seyAt,mufGo}); eyaletMonth döngüde harpMonth'tan sonra; reported() valinin arzı (seen>=now ise gerçek); hooksR.eyIncMul realm.js courtIncMul'e eklenir. realmui eyaletModal (hub ey:ey/yol/sic), eyDetail(id), data-eyd / data-ey="eylem:id", eyTasHtml Divan Taşra sekmesinde. Plan: throne/FIKIR_PLANI.md (100 fikir, 9 dalga). Test: scratchpad ey_t.js.
