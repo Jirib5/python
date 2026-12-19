@@ -9,7 +9,7 @@ import { courtFx as fx, scaledCost, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { modal, toast } from "./ui.js";
 import { ensureMev, mevsimAct } from "./mevsim.js";
 import { clamp, esc } from "./util.js";
-import { COUNTRIES } from "./world.js";
+import { COUNTRIES, PROV } from "./world.js";
 const countryName = k => (COUNTRIES[k] && COUNTRIES[k].short) || k;
 const atWarO = (g, k) => atWar(g, "osm", k);
 
@@ -20,6 +20,8 @@ EXTRA_LOOKS.defteremin = { full: true, age: 48, skin: "#dcae8c", robe: "#2a4a3a"
 WHO_NAME.defteremin = _t("Defter emini");
 EXTRA_LOOKS.muneccim = { full: true, age: 52, skin: "#d8ab88", robe: "#2a3a6a", trim: "#c9a24a", inner: "#ece2cc", hat: "kavuk", beard: "#6a5a4a", beardLen: 0.9 };
 WHO_NAME.muneccim = _t("Müneccimbaşı Takiyüddin");
+EXTRA_LOOKS.nakkas = { full: true, age: 44, skin: "#dcae8c", robe: "#6a2a3a", trim: "#c9a24a", inner: "#ece2cc", hat: "takke", beard: "#2a1a10", beardLen: 0.5 };
+WHO_NAME.nakkas = _t("Nakkaş Osman");
 
 export const DAIRE = {
   darphane: { n: () => _t("Darphâne"), cost: 30, mo: 6, who: "darpemin",
@@ -31,12 +33,16 @@ export const DAIRE = {
   yali: { n: () => _t("Yalı Köşkü"), cost: 25, mo: 5, who: "bostanci",
     d: () => _t("Yalı Köşkü ve Bostancı Ocağı kurulursa saray kapıları sıkı tutulur; fesat azalır, ayaklanma günü padişahın yanında sadık bir ocak olur."),
     od: () => _t("Bostancıbaşı saray kapılarını, Boğaz kıyısını ve saltanat kayığını tutar. Fesat her ay biraz söner.") },
+  // 0.90: nakkaşhâne: şehnâmeler, surnâme, padişah portreleri
+  nakkas: { n: () => _t("Nakkaşhâne"), cost: 18, mo: 4, who: "nakkas",
+    d: () => _t("Şehnâmeci Seyyid Lokman ile Nakkaş Osman saltanatın resimli tarihini yazmak istiyor. Nakkaşhâne kurulursa seferler, düğünler ve padişahın hünerleri altın yaldızlı minyatürlerle kitaplaşır; bu kitaplar saltanatın sonunda da anılır."),
+    od: () => _t("Uzun tezgâhlarda nakkaşlar, cetvelkeşler ve müzehhipler çalışıyor; boya taşları dövülüyor, altın varak kesiliyor.") },
   // 0.89: Takiyüddin'in Tophane rasathânesi (1577–1580)
   rasat: { n: () => _t("Rasathâne"), cost: 35, mo: 8, who: "muneccim",
     d: () => _t("Müneccimbaşı Takiyüddin, Tophane sırtında yıldızları ölçecek bir rasathâne istiyor: dev usturlablar, duvar kadranları, kandilli saatler. Kurulursa topçunun, gemicinin ve kâtibin hesabı düzelir. Ulema ise göğün sırlarına bakılmasından hoşlanmaz."),
     od: () => _t("Kulenin tepesinde halkalı küre dönüyor, kâtipler gece boyu yıldızların yerini yazıyor. Cebehâne ve tersane geliştirmeleri daha ucuza çıkar. Ama medreselerde rasathâne lafı açılınca kaşlar çatılıyor.") },
 };
-export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; const D = C.dr; if (D.zay == null) { D.zay = -99; D.zic = null; D.zicOk = 0; D.saat = -99; D.yik = -999; D.med = 0; } return D; };
+export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; const D = C.dr; if (!D.eser) { D.eser = []; D.kitap = null; D.port = -99; D.portN = 0; } if (D.zay == null) { D.zay = -99; D.zic = null; D.zicOk = 0; D.saat = -99; D.yik = -999; D.med = 0; } return D; };
 // 1 açık, 0–1 arası yapım ilerleyişi, null kurulmamış
 export function daireState(g) {
   if (!g.court || !g.court.dr) return {};
@@ -59,6 +65,24 @@ function mulOf(g) {
   if (D.ilt > 0) m -= 0.03;
   return clamp(m, -0.15, 0.15);
 }
+// nakkaşhânenin kitapları: konu saltanattan seçilir
+export function eserName(e) {
+  if (e.k === "feth") return _t`${(PROV[e.a] && PROV[e.a].name) || e.a} Fetihnâmesi`;
+  if (e.k === "sur") return _t("Surnâme-i Hümâyun");
+  if (e.k === "huner") return _t("Hünernâme");
+  return _t`Şehinşâhnâme, ${e.a}. cilt`;
+}
+function nextEser(g) {
+  const D = dr(g), P = g.court.pad || {}, has = (k, a) => D.eser.some(e => e.k === k && (a == null || e.a === a));
+  const fp = (P.seferP || []).filter(p => !has("feth", p)); if (fp.length) return { k: "feth", a: fp[fp.length - 1] };
+  const H = g.court.harem; if (H && H.kids && H.kids.some(k => k.sunnet) && !has("sur")) return { k: "sur" };
+  if (!has("huner")) return { k: "huner" };
+  return { k: "sehinsah", a: D.eser.filter(e => e.k === "sehinsah").length + 1 };
+}
+export function nakEpilogue(g) {
+  const D = g.court && g.court.dr; if (!D || !D.eser || !D.eser.length) return null;
+  return _t("Nakkaşhâne saltanatı kitaplara geçirdi: ") + D.eser.map(eserName).join(", ") + "." + (D.portN ? " " + _t`Padişahın ${D.portN} portresi yapıldı.` : "");
+}
 // hal' günü bostancıların katkısı (kaos.js)
 export const yaliBonus = g => (g.court && isOpen(g, "yali") ? 0.12 : 0);
 
@@ -78,6 +102,7 @@ export function daireMonth(g, R) {
   const ay = ensureMev(g).ayar;
   if (ay < 70 && t - D.riot >= 24 && roll((70 - ay) * 0.006)) { D.riot = t; R && R.events.push({ court: beylerbeyi(g) }); }
   // rasathâne: ziç tabloları, ulemanın homurtusu, geliştirme indirimi (court.js techCost)
+  if (D.kitap && t >= D.kitap.e) { const k = D.kitap; D.kitap = null; D.eser.push({ k: k.k, a: k.a, y: g.y }); fx.pres(g, 5); logEv(g, eserName(k), _t`${eserName(k)} tamamlandı. Nakkaşhânenin minyatürleri Has Oda'da padişaha sunuldu.`, "olay", ["osm"]); }
   if (D.zic && t >= D.zic.e) { D.zic = null; D.zicOk = 1; fx.pres(g, 6); logEv(g, _t("Ziç-i Şehinşâhî"), _t("Rasathânenin yıldız tabloları tamamlandı. Takvim düzeldi; topçu ve gemici hesapları yeni cetvellerle yapılıyor."), "olay", ["osm"]); }
   if (isOpen(g, "rasat") && !D.med && roll(0.2)) { const U = C.ulema; if (U && U.rel != null) U.rel = clamp(U.rel - 1, 0, 100); }
   C.rasatMul = isOpen(g, "rasat") ? (D.zicOk ? 0.82 : 0.9) : 1;
@@ -141,6 +166,17 @@ function opts(g, id) {
       ])); } });
     A.push({ text: _t("Bostancıbaşı'na teftiş emri") + " (" + scaledCost(g, 8) + ")", disabled: tc || g.c.osm.gold < scaledCost(g, 8), reason: tc ? _t("Bostancılar yeni teftişten döndü.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 8)) return; D.tef = t; if (g.court.plot != null) g.court.plot = clamp(g.court.plot - 12, 0, 100); fx.unrest(g, 0.01, 3); again(g, id, _t("Bostancılar geceleyin kahvehaneleri ve yalıları bastı. Fısıldayanlar sustu; birkaç ağa Bursa'ya sürüldü.")); } });
+  } else if (id === "nakkas") {
+    const nx = nextEser(g), full = D.eser.length >= 6;
+    A.push({ text: _t`Kitap yazdır: ${eserName(nx)}` + " (" + scaledCost(g, 10) + ")", main: true, disabled: !!D.kitap || full || g.c.osm.gold < scaledCost(g, 10), reason: D.kitap ? _t("Nakkaşlar hâlâ öbür kitabın sayfalarında.") : full ? _t("Saltanatın kitapları yazıldı; nakkaşlar artık yalnızca tamir ediyor.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 10)) return; D.kitap = { ...nx, s: t, e: t + 18 }; again(g, id, _t`Seyyid Lokman metni yazmaya, Nakkaş Osman ilk sayfaların çizimine başladı: ${eserName(nx)}. On sekiz ay sürer.`); } });
+    const pc = t - D.port < 24;
+    A.push({ text: _t("Padişahın portresini yaptır") + " (" + scaledCost(g, 4) + ")", disabled: pc || g.c.osm.gold < scaledCost(g, 4), reason: pc ? _t("Son portrenin boyası daha kurumadı.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 4)) return; D.port = t; D.portN++; fx.pres(g, 2); again(g, id, pick([
+        _t("Nakkaş Osman padişahı Has Oda'da, elinde mendil ve kalem, sağa dönük çizdi. Portre silsilenâmede atalarının yanına kondu."),
+        _t("Padişah atının üstünde, ardında bostancılar, avda resmedildi. Venedik balyosu bir kopyasını istedi."),
+        _t("Nakkaşlar padişahı tahtında, vezirler sağında ve solunda çizdi. Sadrazam kendi yüzünün fazla yaşlı yapıldığından yakındı."),
+      ])); } });
   } else if (id === "rasat") {
     const zc = t - D.zay < 12;
     A.push({ text: _t("Sefer için zayiçe çıkar") + " (" + scaledCost(g, 3) + ")", main: true, disabled: D.med || zc || g.c.osm.gold < scaledCost(g, 3), reason: D.med ? _t("Rasathâne medreseyle paylaşıldı; zayiçe çıkarılmıyor.") : zc ? _t("Müneccimbaşı yıldızların yeniden dizilmesini bekliyor.") : _t("Hazine yetmiyor."),
@@ -176,6 +212,10 @@ function statusHtml(g, id) {
   } else if (id === "yali") {
     rows.push([_t("Fesat"), g.court.plot != null ? Math.round(g.court.plot) + "" : "-"]);
     rows.push([_t("Hal' gününde"), _t("bastırma şansı +12%")]);
+  } else if (id === "nakkas") {
+    rows.push([_t("Biten kitaplar"), D.eser.length ? D.eser.map(eserName).join(", ") : "-"]);
+    if (D.kitap) rows.push([_t("Süren kitap"), eserName(D.kitap) + " · " + _t`${D.kitap.e - t} ay kaldı`]);
+    rows.push([_t("Portreler"), D.portN + ""]);
   } else if (id === "rasat") {
     rows.push([_t("Geliştirme masrafı"), D.zicOk ? "-18%" : "-10%"]);
     rows.push([_t("Ziç"), D.zicOk ? _t("tamamlandı") : D.zic ? _t`${D.zic.e - t} ay kaldı` : _t("başlanmadı")]);
@@ -202,4 +242,4 @@ export function openDaire(g, id, o = {}) {
   if (st < 1) { modal(X.n(), X.d() + "\n\n" + _t`Yapım sürüyor: ${D.b[id].e - now(g)} ay kaldı.`, [{ text: _t("Tamam"), main: true }]); return; }
   modal(X.n(), statusHtml(g, id), opts(g, id), "", true);
 }
-export const DAIRE_TEST = { beylerbeyi, gizliTimar, mulOf };
+export const DAIRE_TEST = { beylerbeyi, gizliTimar, mulOf, nextEser };

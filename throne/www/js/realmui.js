@@ -18,7 +18,7 @@ import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { uzakMonth, uzakHtml, uzakAct } from "./uzak.js";
-import { daireMonth, openDaire, daireState } from "./daire.js";
+import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
@@ -527,7 +527,7 @@ function endSummary() {
 // Padişahın ölümü: saltanatın son sözü (iyi ya da kötü)
 function reignEnd() {
   G.over = 1; U.auto = false; U.busy = false; U.evQ = []; saveRealm(); renderAll(); checkNisan();
-  const E = epilogue(G), pe = padEpilogue(G);
+  const E = epilogue(G), pe = padEpilogue(G), ne = nakEpilogue(G); if (ne) pe.push(ne);
   if (pe.length) E.text = E.parts.slice(0, 1).concat(pe, E.parts.slice(1)).join("\n\n");
   // Oyun sonu: destekçiler listesi (mağaza sürümünde sunucudan gelir; burada bu cihazın destekçisi)
   const heir = canContinue(G), dl = dynLine(G);
