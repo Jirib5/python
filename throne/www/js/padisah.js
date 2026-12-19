@@ -223,7 +223,7 @@ export function padisahMonth(g, R) {
   }
   // tamamlanan yapıların sürekli etkileri
   if (P.done.darussifa) k.unrest = Math.max(0, k.unrest - 0.004);
-  if (P.done.kirkcesme && g.m >= 5 && g.m <= 7) k.unrest = Math.max(0, k.unrest - 0.004);
+  if (P.done.kirkcesme && !(g.court.yk && g.court.yk.suBoz) && g.m >= 5 && g.m <= 7) k.unrest = Math.max(0, k.unrest - 0.004);
   if (P.done.harem) k.gold -= 1;   // genişleyen sarayın masrafı
 }
 // ------------------------------------------------------------ Sefer-i Hümâyun: ordular tek hedefe yürür

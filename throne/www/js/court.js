@@ -1028,7 +1028,8 @@ export function maybeCrisis(g, R) {
   const now = monthIdx(g);
   if (C.crisisNext && now < C.crisisNext) return;
   if (!roll(0.13 + Math.max(0, 50 - C.nizam) / 400)) return;
-  const pool = CRISES.filter(id => C.done["cr_" + id] == null || now - C.done["cr_" + id] > 30);
+  const ebn = C.kn && C.kn.law && C.kn.law.ebniye != null;   // ebniye nizamı yangın ve depremi seyrekleştirir (1.03)
+  const pool = CRISES.filter(id => (C.done["cr_" + id] == null || now - C.done["cr_" + id] > 30) && !(ebn && (id === "yangin" || id === "deprem") && roll(0.6)));
   if (!pool.length) return;
   const id = pool[Math.floor(Math.random() * pool.length)];
   const sc = crisisScene(g, id); if (!sc) return;
