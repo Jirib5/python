@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.01.0: Sefer ikmali, kışlak ve kuşatma usulü
+- **Menzil hattı:** Padişah sefere çıkınca nüzul emini zahirenin nereden geleceğini sorar: menzilhaneler (devlet ambarından, yavaş tükenir), yol üstündeki köylerden satın alma (her ay hazineden para) ya da yağma (bedava ama hızlı tükenir, halk küser). Ordunun zahiresi 0-100 arası bir çubukla Sefer kutusunda görünür; kendi topraklarında dolar, düşman topraklarında (kışın daha hızlı) azalır. Zahire 30'un altına düşünce ordu açlıktan erir; düşman akıncıları menzil kafilesini basabilir.
+- **Kış kapıda:** Kasım'da ordu hâlâ düşman topraklarındaysa karar senin: düşmanda kışla, Edirne'ye çekil ya da kış seferine devam et.
+- **Kuşatma meclisi:** Ordu bir kaleyi kuşatınca üç yol: yürüyüş (hızlı ama kanlı), lağım ve top (yavaş ama kuşatma gücü ×1,3), aman (kale küçüldükçe ve ordu büyüdükçe kabul ihtimali artar).
+
 ## 1.00.0: Birleşik krizler ve yönetim üslubu
 - **Birleşik krizler:** Birkaç gösterge aynı anda eşiği aşınca, tek tek olaylardan büyük, kendine özgü bir devlet krizi doğar:
   - *Ekmek ve ulufe buhranı:* ambar boş, ulufe gecikmiş, rüşvet yüksek.
