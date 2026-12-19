@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.89.0: Rasathâne
+- Sarayın batı köşesinde mühürlü yeni bir daire: Takiyüddin'in Rasathânesi (35 bin altın, 8 ay). Açıkken Cebehâne ve tersane geliştirmeleri %10 ucuzlar; ziç tabloları tamamlanınca %18.
+- Rasathânede üç iş: sefer için zayiçe (uğurlu çıkarsa ordunun morali artar, kara çıkarsa düşer), iki yıl süren ziç tabloları (itibar ve kalıcı indirim), dost bir elçiye kandilli saat hediyesi (ilişki artar).
+- Ulema rasathâneden hoşlanmaz: gönülleri ara ara azalır. İki yeni olay: 1577 kuyruklu yıldızı (Takiyüddin Acem'e zafer okur) ve Şeyhülislam'ın yıkım fetvası (yık, medreseyle paylaştır ya da koru). Yıkılırsa on yıl yeniden kurulamaz.
+- Düzeltme: Cebehâne'de "… gerekir" uyarısı İngilizcede Türkçe kalıyordu.
+
 ## 0.88.0: İmar: şehirlerin kendi yapısı, harmana bağlı tarlalar
 - Büyük şehirlerin kasabasında Ulu Cami'nin yerinde kendi yapısı durur: İstanbul'da Ayasofya, Edirne'de Selimiye (1575 sonrası), Bursa'da yirmi kubbeli Ulu Cami, Konya'da Mevlânâ Dergâhı, Kudüs'te Kubbetüssahra, Mekke'de Kâbe ve Mescid-i Haram, Şam'da Emevî Camii, Kahire'de Ezher ve sur dışında piramitler.
 - Tarlalar artık yılın harmanına bağlı: bereketli yılda gelir ve tarım katkısı 1,33 kat, kötü yılda 0,67, kıtlıkta 0,4 kat. Bağ ve bostan kışın yarı verir. Tarla arsasının penceresinde son harman ve etkisi yazar.

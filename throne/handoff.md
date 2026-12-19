@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.88.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.89.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,8 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.89.0 (lucid-dirac): daire.js DAIRE.rasat (dr: zay, zic{s,e}, zicOk, saat, yik, med); C.rasatMul court.js techCost içinde; kaos2.js kuyruk ve rasatFetva; sarayview HALLS rasat (46,136,60,80).
 
 - 0.74.0 (lucid-dirac): realm.js guardTurn (aiTurn sonunda, g.court && player osm): seferde olmayan oyuncu ordularının savunması.
 - 0.73.0 (lucid-dirac): padisah.js ARCH/archOf (mimarbaşı ve süre çarpanı), PROJ'a yenicami ve selatin; sarayview surların dışında iki cami.
