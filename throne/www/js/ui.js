@@ -26,7 +26,7 @@ import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, knownHaters, srcName, FACTS, whoName } from "./facts.js";
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
-import { heybeHtml, rarity, RARITY } from "./heybe.js";
+import { heybeHtml, inBag, rarity, RARITY } from "./heybe.js";
 import { PROFILE } from "./chars.js";
 
 // ============================================================ modal ve bildirim
@@ -71,7 +71,7 @@ export function notice(title, text, kind = "news") {
   while (host.children.length > 3) host.firstChild.remove();
   const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
   el.addEventListener("click", () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); });
-  setTimeout(gone, Math.min(14000, 6000 + text.length * 30));
+  setTimeout(gone, Math.min(9000, 4500 + text.length * 25));
 }
 
 // ============================================================ küçük parçalar
@@ -226,6 +226,8 @@ const SCREENS = {
       const d = goalDone(g);
       return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
     }).join("");
+    // İlk iki gün sade: takvim, günün sözü, taht yolu, beden ayrıntısı ve boş heybe sonra açılır.
+    const early = !free && dayIndex() < 2, hr = Math.floor((S.t % 1440) / 60);
     const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
     const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(_t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
     const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
@@ -236,7 +238,7 @@ const SCREENS = {
     const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
       + (e.now && S.p.loc !== e.place ? btn(_t("Git"), "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
     const evCard = stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
-      + (daily.length ? _t`<details class="daily" open><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
+      + (daily.length ? _t`<details class="daily"${early ? "" : " open"}><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
@@ -259,13 +261,13 @@ const SCREENS = {
     ];
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
-    R.html.sideNext = evCard + calCard + recCard + sozCard;
-    return reign + (hooks.guideCard ? hooks.guideCard() : "") + (hooks.questCard ? hooks.questCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + taht
-      + card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide")
-      + heybeHtml()
+    R.html.sideNext = evCard + (early ? "" : calCard) + recCard + (early ? "" : sozCard);
+    return reign + (hooks.guideCard ? hooks.guideCard() : "") + (hooks.questCard && !early ? hooks.questCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + (early ? "" : taht)
+      + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
+      + (early && !ITEMS.some(inBag) ? "" : heybeHtml())
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))
       + card(_t("Dinlenme · kalan ") + restRemaining() + MIN(), row(restBtns) + (restReason && restRemaining() > 0 ? p(restReason, "small") : ""))
-      + card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""))
+      + (sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : "")))
       + card(_t("İhsan ve nişanlar"), p(ihsanLine()) + row(btn(ihsanDue() ? _t("İhsanı al") : _t("İhsan zinciri"), "ihsan", "", { main: ihsanDue() }) + btn(_t("Nişanlar · ") + nisanCount() + "/" + NISAN.length, "nisan", "", { s: 1 }))
         + p(isPremium() ? _t("Premium: 2×, 3×, 5× hız, reklamsız iki kat ihsan, her ihsanda bir kozmetik.") : _t("Konuşurken, sahnede ve çarşıda saat kendiliğinden durur. Hız ve reklamsız ihsan Premium'da."), "small"));
   },
@@ -313,6 +315,8 @@ const SCREENS = {
       if (!away) tags.push(availableNow(id) ? _t`<span class="tag on">Görüşmeye uygun</span>` : _t`<span class="tag off">Şu an uygun değil</span>`);
       if (!away && mood(id)) tags.push(_t`<span class="tag">Bugün ${esc(lower(moodName(mood(id))))} görünüyor</span>`);
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
+      inner += _t`<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
+      let head = inner; inner = "";
       const pf = PROFILE[id];
       if (pf) {
         const r = S.w.rels[id] || {}, close = Math.max(r.sevgi || 0, r.guven || 0) >= 40;
@@ -322,19 +326,19 @@ const SCREENS = {
                      : `<p class="small muted">${esc(_t("Neyi sevip neyden korktuğunu ancak çok yakın olunca kendisi söyler; o zamana kadar yakınındakilere sor."))}</p>`)
                    : `<p class="small muted">${esc(_t("Seni sevdikçe ya da sana güvendikçe huylarını tanırsın."))}</p>`) + `</div>`;
       }
-      inner += _t`<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
       if (CLOSE_IDS.includes(id) && isKnown(id)) inner += closeLine(id);
       if (id === "baba" && !away) inner += p(_t("Babanla baş başa görüşmek için çağrılman gerekir. Onu divanda, akşam sofrasında ve bahçede görebilirsin."), "small");
       const fs = factsAbout(id), total = FACTS.filter(f => f.about === id).length;
       if (fs.length) inner += _t`<div class="facts"><b>Bildiklerin</b><ul>${fs.map(f => `<li>${esc(f.short)} <em>${esc(srcName(f))}</em></li>`).join("")}</ul></div>`;
       if (total > fs.length) inner += p(fs.length ? _t("Onu tanıdıkça ve çevresindekilerle konuştukça daha çok şey öğrenirsin.") : _t("Onu henüz pek tanımıyorsun. Yakınındakilerle konuşarak ne sevdiğini öğrenebilirsin."), "small");
       if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p(_t("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin."), "small");
-      if (c.away && (id === "murad" || id === "ismihan")) inner += p(_t("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin."), "small");
-      else if (c.away) inner += p(_t("Kütahya'da değil."), "small");
+      if (c.away && (id === "murad" || id === "ismihan")) head += p(_t("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin."), "small");
+      else if (c.away) head += p(_t("Kütahya'da değil."), "small");
+      inner = head + (inner ? `<details class="pmore"><summary>${esc(_t("Ayrıntılar"))}</summary>${inner}</details>` : "");
       return card(S.w.chapter >= 3 && c.sultanName ? c.sultanName : c.name, inner);
     };
     const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
-    return _t`<h1>Aile ve tanıdıklar</h1><p class="sub">Selim ile Nurbanu'nun küçük oğlusun, ${S.p.age} yaşındasın; ağabeyin Murad'ın öz kardeşisin. Adın henüz seçilmedi. Başkalarının duygularını yalnızca davranışlarından okuyabilirsin.</p>`
+    return _t`<h1>Aile ve tanıdıklar</h1><p class="sub">Şehzade ${esc(S.p.given || "Korkud")}, ${S.p.age} yaşındasın: Selim ile Nurbanu'nun küçük oğlu, Murad'ın öz kardeşi.</p>`
       + `<div class="grid">${FAMILY.map(person).join("")}</div>`
       + (others.length ? _t`<h2 class="sec">Tanıdıkların</h2><div class="grid">${others.map(person).join("")}</div>` : "");
   },

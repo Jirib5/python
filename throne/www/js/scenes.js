@@ -155,8 +155,11 @@ export function gainsText(res) {
   const parts = [];
   for (const id in res.gains) {
     const g = res.gains[id], n = TRAITS.find(t => t.id === id)?.name || id;
-    if (g >= 0.05) parts.push(n + " +" + num1(g));
-    else if (g <= -0.05) parts.push(n + " −" + num1(-g));
+    // Tam sayı göster: seviye atlandıysa "Zekâ 12→13", atlanmadıysa bir seviyenin yüzdesi ("Zekâ +%30")
+    const cur = S.p.traits[id], pre = cur - g, a = Math.floor(pre), b = Math.floor(cur);
+    if (Math.abs(g) < 0.05) continue;
+    if (a !== b && typeof cur === "number") parts.push(n + " " + a + "→" + b);
+    else parts.push(n + (g > 0 ? " +%" : " −%") + Math.max(1, Math.round(Math.abs(g) * 100)));
   }
   if (res.itb) parts.push(_t("İtibar ") + (res.itb > 0 ? "+" : "−") + Math.abs(res.itb));
   if (!parts.length) return res.rep === 0 ? _t("Tekrar: Bugün bunu yeterince yaptın; kazanç yok.") : "";

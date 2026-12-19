@@ -14,7 +14,7 @@ export function rarity(it) {
   if (it.price >= 60) return 1;
   return 0;
 }
-const inBag = i => (i.use || i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id);
+export const inBag = i => (i.use || i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id);
 
 export function heybeHtml() {
   const items = ITEMS.filter(inBag).sort((a, b) => (b.use ? 1 : 0) - (a.use ? 1 : 0) || rarity(b) - rarity(a));

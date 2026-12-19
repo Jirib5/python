@@ -36,23 +36,12 @@ function summary() {
 }
 
 const STEPS = () => [
-  { card: true, t: _t("Saraya hoş geldin"), x: _t("Sana ekranı bir kez gezdireyim. Altın halkanın gösterdiği yere bak; \"Dokun\" diyorsam yalnız oraya dokunabilirsin."), extra: summary() },
-  { sel: "#clockbox", t: _t("Saat"), x: _t("Oyunda zaman akar. Her iş saat yer: ders bir saat, talim yarım saat kadar. Sabah uyanır, gece yatarsın.") },
-  { sel: "#where", t: _t("Tarih ve yer"), x: _t("Bugünün tarihi ve şu an nerede olduğun burada yazar.") },
-  { sel: "#stat", t: _t("Hâlin"), x: _t("Zihnin, bedenin ve sağlığın. Çok çalışınca yorulursun; yemek, uyku ve gezinti seni toparlar.") },
-  { sel: "#akce", t: _t("Akçe"), x: _t("Paran. Derslerden, görevlerden ve günlük ihsandan kazanır, çarşıda harcarsın.") },
+  { card: true, t: _t("Saraya hoş geldin"), x: _t("Ekran kısaca böyle. Dört adımda gezdireyim; \"Dokun\" diyorsam oraya dokun."), extra: summary() },
+  { sel: "#stat", t: _t("Hâlin"), x: _t("Üstte saat, yer, hâlin ve akçen durur. Her iş saat yer; yorulunca yemek ve uyku toparlar.") },
   { sel: '#nav [data-tab="saray"]', click: true, t: _t("Saray"), x: _t("Sarayın haritası burada. Dokun.") },
-  { sel: "#map", t: _t("Harita"), x: _t("Gitmek istediğin yere dokun, sonra Git'e bas. Her yerde başka işler ve başka insanlar var. İnsanların hangi saatte nerede olduğunu da burada görürsün.") },
-  { sel: '#nav [data-tab="carsi"]', click: true, t: _t("Çarşı"), x: _t("Alışveriş burada. Dokun.") },
-  { sel: "#s-carsi", t: _t("Çarşı"), x: _t("Hediye, kıyafet, kitap ve at takımı alırsın. Sevdiği hediyeyi verdiğin kişinin gönlü yumuşar.") },
-  { sel: '#nav [data-tab="aile"]', click: true, t: _t("Aile"), x: _t("Çevrendeki insanlar burada. Dokun.") },
-  { sel: "#s-aile", t: _t("Aile"), x: _t("Annen, baban, kardeşlerin ve hocaların. Gönüllerini kazanmak için onlarla konuş, yanlarında ol, hediye ver.") },
-  { sel: '#nav [data-tab="gunluk"]', click: true, t: _t("Günlük"), x: _t("Başına gelenler burada yazılır. Dokun.") },
-  { sel: "#s-gunluk", t: _t("Günlük"), x: _t("Her olay, her söz buraya yazılır. Neyi kaçırdığını merak edersen buraya bak.") },
-  { sel: '#nav [data-tab="ozellik"]', click: true, t: _t("Özellikler"), x: _t("Becerilerin burada. Dokun.") },
-  { sel: "#s-ozellik", t: _t("Özellikler"), x: _t("Akıl, kılıç, ok, binicilik, siyaset... Ders ve talimle artar. Tahta giden yol bunlardan geçer.") },
+  { sel: "#map", t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Her yerde başka işler ve insanlar var.") },
   { sel: '#nav [data-tab="bugun"]', click: true, t: _t("Bugün"), x: _t("Her gün buradan başlarsın. Dokun.") },
-  { card: true, t: _t("Hazırsın"), x: _t("Bugün sekmesindeki ilk görevle başla. Bu rehberi Ayarlar'dan yeniden açabilirsin."), last: true },
+  { card: true, t: _t("Hazırsın"), x: _t("İlk görevle başla. Çarşı, Aile, Günlük ve Özellikler'i istediğin zaman aç. Bu rehber Ayarlar'da."), last: true },
 ];
 
 const CSS = `
