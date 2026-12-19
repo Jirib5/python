@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.98.0: Eyaletler ve beylerbeyileri
+- Yeni **Eyaletler** penceresi (sağ panelde 🗺, Divan'ın Taşra sekmesinde de özet): Rumeli, Anadolu, Budin, Şam, Bağdat ve Mısır. Elden çıkan eyalet listeden düşer.
+- Her eyaletin bir valisi (beylerbeyi) var: hüneri, dürüstlüğü, bağlılık eğilimi ve kaç yıldır görevde olduğu. Her eyaletin dört ölçülü karnesi var: düzen, gelir, şikâyet, bağlılık.
+- **Valinin arzı ile gerçek ayrı:** Pencerede görülen rakamlar valinin kendi raporudur; dürüst olmayan vali eyaletini olduğundan iyi gösterir. Müfettiş gönderirsen ya da padişah Edirne'ye veya Bursa'ya seyahate çıkarsa bir yıl boyunca gerçek karne görünür. Rüşvet alan müfettiş temiz defter getirebilir.
+- **Şikâyet defteri:** Şikâyet her ay birikir; dolunca "toplu arzuhal" gelir: müfettiş gönder, imzaları soruştur (sahte çıkabilir), valiyi azlet ya da kadıya havale et.
+- **Görev süresi:** Vali ilk dört yılda eyaleti tanıdıkça düzen ve gelir artar; sonra bağlılığı yavaşça azalır. Beş yılı geçen ve bağlılığı düşen vali irsaliyeyi keser: hil'at gönder, azlet (isyan edebilir) ya da eyaleti salyaneli yap.
+- **Salyane:** Salyaneli eyaletin gelirinin bir kısmı eyalette kalır; düzen ve bağlılık artar, hazineye az gelir.
+- **Fermanlar:** Vergi affı, eşkıya takibi, asker yazımı. Ferman bir üç ayda varır; valinin bağlılığına göre uygulanır, yarım kalır ya da sürüncemede kalır.
+- **Valilerin sicili:** Görevden ayrılan her valinin kaydı tutulur; eski bir vali yeniden aday olarak gelebilir.
+- Eyaletlerin gelir karnesi devletin gelirine küçük bir çarpan olarak eklenir.
+- Kerem Kaya'nın 100 fikrinin oyundaki karşılıkları ve eklenme planı `FIKIR_PLANI.md` içinde.
+
 ## 0.97.0: Sefer-i Hümâyun kartlarla
 - Sefer hedefi seçme penceresi artık kartlı. Her düşman şehri bir kart: üstünde devletin rengi, yol uzunluğu (🐎 konak), kale gücü (🏰) ve varsa casus haritası (🗺) var.
   - Üstte hedef şehir sayısı, düşman sayısı ve sefer bahşişi görünür.

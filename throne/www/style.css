@@ -2384,3 +2384,19 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .pn-sa span { display: flex; gap: 4px; flex-wrap: wrap; }
 .sf-arm { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .pn-sa:has(input:checked) { box-shadow: inset 0 0 0 1px var(--gold-hi); background: linear-gradient(90deg, rgba(200,162,74,.16), rgba(0,0,0,.22)); }
+
+/* 0.98 Eyaletler */
+.pn-eys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.pn-ey { position: relative; display: grid; grid-template-columns: 44px 1fr auto; grid-template-areas: "i b u" "i s s" "e e e" "x x x"; gap: 2px 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(232,194,122,.16); color: inherit; font: inherit; cursor: pointer; }
+.pn-ey:hover { border-color: rgba(232,194,122,.5); background: rgba(60,30,10,.35); }
+.pn-ey.sal { border-style: dashed; }
+.pn-ey > i { grid-area: i; width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; font-style: normal; border-radius: 50%; background: radial-gradient(circle, rgba(200,162,74,.28), rgba(0,0,0,.2)); }
+.pn-ey > b { grid-area: b; color: var(--cream); font: 600 15px var(--serif); }
+.pn-ey > small { grid-area: s; color: var(--beige); font-size: 12px; }
+.pn-ey > u { grid-area: u; text-decoration: none; font-size: 15px; }
+.pn-ey4 { grid-area: e; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.pn-ey4 em { display: flex; align-items: center; gap: 4px; font-style: normal; font-size: 13px; }
+.pn-ey4 .pn-mb { flex: 1; }
+.pn-eyb { grid-area: x; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.pn-eyb span { font-size: 11.5px; padding: 1px 7px; border-radius: 9px; border: 1px solid rgba(232,194,122,.3); color: var(--beige); }
+.pn-eyb span.bad { color: #f2b0a6; border-color: rgba(208,87,74,.5); }
