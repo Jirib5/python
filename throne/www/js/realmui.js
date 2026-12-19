@@ -339,19 +339,28 @@ function seferBox() {
 function seferModal(p) {
   const me = G.c[G.player];
   if (!p) {
-    const rows = seferTargets(G).map(t => `<button type="button" class="rw-row" data-rw="sefer" data-arg="${t.p}" style="--c:${COUNTRIES[t.foe].col}"><i></i><b>${esc(PROV[t.p].name)}</b><span>${esc(COUNTRIES[t.foe].short)}</span><span>${t.d} ${esc(_t("konak"))}</span><em>${esc(_t("kale"))} ${G.fort[t.p]}${spyNet(G, t.foe) ? " · " + esc(_t("casus haritası")) : ""}</em></button>`).join("");
-    return modal(_t("Sefer: hedef"), `<p class="rw-tip">${esc(_t("Düşman şehirleri İstanbul'a yakınlığına göre sıralı. Kalesi güçlü şehir uzun kuşatma ister; topçu getir."))} ${esc(_t("O sarayda casus ağın güçlüyse (2. seviye) kale planları elindedir; kuşatma daha çabuk biter."))}</p><div class="rw-table">${rows || esc(_t("Karadan ulaşılabilecek düşman şehri yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true), $("modal").classList.add("rwm");
+    const T = seferTargets(G);
+    const rows = T.map(t => `<button type="button" class="pn-tg" data-rw="sefer" data-arg="${t.p}" style="--c:${COUNTRIES[t.foe].col}"><i></i><b>${esc(PROV[t.p].name)}</b><small>${esc(COUNTRIES[t.foe].short)}</small><span><em title="${esc(_t("konak"))}">🐎 ${t.d}</em><em title="${esc(_t("kale"))}">🏰 ${G.fort[t.p]}</em>${spyNet(G, t.foe) ? `<em class="spy" title="${esc(_t("casus haritası"))}">🗺</em>` : ""}</span></button>`).join("");
+    const foes = [...new Set(T.map(t => t.foe))];
+    const head = strip(stat("🎯", T.length, _t("Hedef şehir")) + stat("⚔", foes.length, _t("Düşman")) + stat("💰", seferCost(G), _t("Sefer bahşişi"))
+      + `<p class="rw-tip">${esc(_t("Düşman şehirleri İstanbul'a yakınlığına göre sıralı. Kalesi güçlü şehir uzun kuşatma ister; topçu getir."))} ${esc(_t("O sarayda casus ağın güçlüyse (2. seviye) kale planları elindedir; kuşatma daha çabuk biter."))}</p>`);
+    return modal(_t("Sefer: hedef"), `<div class="pn">${head}${rows ? `<div class="pn-tgs">${rows}</div>` : empty("🏰", _t("Karadan ulaşılabilecek düşman şehri yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true), $("modal").classList.add("rwm");
   }
   const arm = seferArmies(G).map(a => { const path = landPath(G, a.p, p, G.player); return { a, d: path ? path.length : 99 }; }).filter(x => x.d < 99).sort((x, y) => x.d - y.d);
-  const list = arm.map(({ a, d }) => `<label class="rw-chk"><input type="checkbox" data-sa="${a.id}"${d <= 10 ? " checked" : ""}><b>${esc(PROV[a.p].name)}</b><span>${fmtN(a.n)} ${esc(_t("asker"))} · ×${armyMul(G, a).toFixed(2)} · ${d} ${esc(_t("konak"))}</span></label>`).join("");
+  const list = arm.map(({ a, d }) => `<label class="rw-chk pn-sa"><input type="checkbox" data-sa="${a.id}" data-n="${a.n}"${d <= 10 ? " checked" : ""}><b>${esc(PROV[a.p].name)}</b><span><em>⚔ ${kfmt(a.n)}</em><em title="${esc(_t("güç"))}">💪 ×${armyMul(G, a).toFixed(2)}</em><em title="${esc(_t("konak"))}">🐎 ${d}</em></span></label>`).join("");
+  const tot0 = arm.filter(x => x.d <= 10).reduce((t, x) => t + x.a.n, 0), fort = G.fort[p], foe = G.owner[p];
   const can = me.gold >= seferCost(G);
-  modal(_t("Sefer-i Hümâyun: ") + PROV[p].name, `<p class="rw-tip">${esc(_t("Hangi ordular katılsın? Seçilenler hedefe yürür, moralleri yükselir; ocağa sefer bahşişi dağıtılır."))}</p><div class="rw-chks">${list || esc(_t("Sefere çıkacak (3.000'den büyük, kendi toprağında) ordun yok."))}</div>
+  const head = strip(`<div class="pn-stat"><i>⚔</i><b id="sf-tot">${kfmt(tot0)}</b><small>${esc(_t("Seçilen asker"))}</small></div>` + stat("🏰", fort, _t("Kale")) + (foe && COUNTRIES[foe] ? stat("🚩", esc(COUNTRIES[foe].short), _t("Düşman")) : "") + stat("💰", seferCost(G), _t("Sefer bahşişi"))
+    + `<p class="rw-tip">${esc(_t("Hangi ordular katılsın? Seçilenler hedefe yürür, moralleri yükselir; ocağa sefer bahşişi dağıtılır."))}</p>`);
+  modal(_t("Sefer-i Hümâyun: ") + PROV[p].name, `<div class="pn">${head}<div class="rw-chks sf-arm">${list || empty("⚔", _t("Sefere çıkacak (3.000'den büyük, kendi toprağında) ordun yok."))}</div></div>
     <label class="rw-chk sultan"><input type="checkbox" id="sf-sultan"><b>${esc(_t("Padişah bizzat sefere çıksın"))}</b><span>${esc(_t("Askerin morali yükselir; ama başkentte padişah yokken nizam her ay biraz düşer."))}</span></label>`,
     [{ text: _t("Tuğları dik") + " (" + seferCost(G) + ")", main: true, disabled: !can || !list, fn: () => {
       const ids = [...document.querySelectorAll("#m-body [data-sa]")].filter(x => x.checked).map(x => +x.dataset.sa), sul = !!($("sf-sultan") && $("sf-sultan").checked);
       const e = startSefer(G, p, ids, sul); closeModal(); if (e) { toast(e); sound("hit"); return; } sound("chime"); toast(_t("Tuğlar dikildi: sefer başladı.")); saveRealm(); renderAll(); } },
      { text: _t("Vazgeç"), small: true }], "", true);
   $("modal").classList.add("rwm");
+  const box = document.querySelector("#m-body .sf-arm");
+  if (box) box.addEventListener("change", () => { const n = [...box.querySelectorAll("[data-sa]")].filter(x => x.checked).reduce((t, x) => t + +x.dataset.n, 0); const o = $("sf-tot"); if (o) o.textContent = kfmt(n); });
 }
 // ---------- donanma: yaz seferi
 function cruiseBox() {

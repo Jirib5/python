@@ -10,6 +10,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.97.0: Sefer-i Hümâyun hedef ve ordu seçimi kartlarla, seçilen asker anında toplanıyor
 - 0.96.0: Hassa Mimarları kartlı panoya geçti, Defterdar'ın arzı simgeli
 - 0.95.0: sağ panel (ordu, donanma, şehir, yabancı devlet) simgeli panoya geçti
 - 0.94.0: alt pencereler (Halk, Ocak, Mevsim, Elçiler, İstihbarat, Enderun, Dış ilişkiler) panoya geçti

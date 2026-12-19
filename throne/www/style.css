@@ -2371,3 +2371,16 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .rpx h4 { margin: 12px 0 4px; }
 .rp-grid { grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); } .rp-box { padding: 7px 8px; column-gap: 6px; } .rp-box > i { font-size: 19px; } .rp-box small, .rp-box b, .rp-box em { text-align: left; }
 .rp-box small, .rp-box b, .rp-box em { justify-self: start; }
+/* 0.97 Sefer kartları */
+.pn-tgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pn-tg { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px 10px 16px; border-radius: 12px; border: 1px solid rgba(232,194,122,.2); background: rgba(0,0,0,.24); color: var(--cream); font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.pn-tg > i { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+.pn-tg:hover { border-color: var(--gold-hi); background: rgba(200,162,74,.16); }
+.pn-tg b { font: 600 15px var(--serif); }
+.pn-tg small { color: var(--beige); font-size: 12px; opacity: .85; }
+.pn-tg span { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.pn-tg em, .pn-sa em { font-style: normal; font-size: 12px; color: var(--gold); background: rgba(0,0,0,.3); border-radius: 8px; padding: 1px 7px; }
+.pn-tg em.spy { color: #9db37a; }
+.pn-sa span { display: flex; gap: 4px; flex-wrap: wrap; }
+.sf-arm { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pn-sa:has(input:checked) { box-shadow: inset 0 0 0 1px var(--gold-hi); background: linear-gradient(90deg, rgba(200,162,74,.16), rgba(0,0,0,.22)); }
