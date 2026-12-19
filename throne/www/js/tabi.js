@@ -69,7 +69,7 @@ function mihaiScene(g) {
 
 export function tabiMonth(g, R) {
   const T = ensureTb(g); if (!T) return;
-  const now = monthIdx(g), k0 = g.c.osm;
+  const now = monthIdx(g), k0 = g.c.osm, har = [];
   for (const k of Object.keys(TB)) {
     const V = T.v[k]; if (!mine(g, k)) continue;
     // sadakat yavaşça beyin doğasına döner; devletin şanı ve kargaşa onu iter
@@ -78,7 +78,7 @@ export function tabiMonth(g, R) {
     if (g.m === 0 && V.paid !== g.y) {   // Ocak: yıllık haraç
       V.paid = g.y;
       if (V.noHar && g.y < V.noHar) continue;
-      if (V.sad >= 25) { const h = Math.round(TB[k].har * (0.6 + V.sad / 125)); fx.gold(g, h); logEv(g, _t("Haraç geldi"), _t`${PROV[k].name} haracı İstanbul'a ulaştı: ${h} bin altın.`, "ekonomi"); }
+      if (V.sad >= 25) { const h = Math.round(TB[k].har * (0.6 + V.sad / 125)); fx.gold(g, h); har.push([PROV[k].name, h]); }
       else logEv(g, _t("Haraç gelmedi"), _t`${PROV[k].name} beyi bu yıl haracı göndermedi.`, "ekonomi");
     }
     // nadiren bey ölür ya da boyarlar onu devirir
@@ -93,6 +93,7 @@ export function tabiMonth(g, R) {
       V.sad = 30;
     }
   }
+  if (har.length) logEv(g, _t("Haraç geldi"), _t`Yıllık haraç İstanbul'a ulaştı: ${har.map(x => x[0] + " " + x[1]).join(", ")}; toplam ${har.reduce((a, x) => a + x[1], 0)} bin altın.`, "ekonomi");
   // Mihal Voyvoda: tarihin Kasım 1594'ü
   if (!T.mihai && (g.y > 1594 || (g.y === 1594 && g.m >= 10)) && mine(g, "eflak")) {
     T.mihai = 1;

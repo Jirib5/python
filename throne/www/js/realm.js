@@ -548,7 +548,7 @@ export function endMonth(g) {
       if (lead.o === g.player) g.stats.taken++;
       if (own === g.player) g.stats.lostP++;
       R.conquests.push({ p, from: own, to: lead.o, loot });
-      logEv(g, PROV[p].name + _t(" düştü"), PROV[p].name + " " + COUNTRIES[lead.o].short + _t(" eline geçti") + (own ? " (" + COUNTRIES[own].short + "'dan)" : "") + ".", "fetih", [lead.o, own]);
+      logEv(g, PROV[p].name + _t(" düştü"), PROV[p].name + " " + COUNTRIES[lead.o].short + _t(" eline geçti") + (own ? _t` (${COUNTRIES[own].short} elinden)` : "") + ".", "fetih", [lead.o, own]);
       // başkent düşerse: başkent başka yere taşınır, büyük moral kaybı
       if (lead.o === "reb") { g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = own; }
       setOwner(g, p, lead.o);
@@ -740,11 +740,14 @@ function frontCity(g, c) {
 }
 function pickTarget(g, a) {
   const c = a.o; let best = null, bs = Infinity;
+  // yalnız kendi toprağına yakın şehirler: Fransa Kafkasya'da kale almaz
+  const home = c === g.player ? null : PIDS.filter(q => g.owner[q] === c).map(pxy);
   for (const p of PIDS) {
     const o = g.owner[p];
     if (!atWar(g, c, o)) continue;
     const d = dist(pxy(a.p), pxy(p));
     if (d > 900) continue;
+    if (home && home.length) { const xy = pxy(p); if (!home.some(h => dist(h, xy) <= 500)) continue; }
     const def = g.armies.filter(b => b.p === p && (b.o === o || allied(g, b.o, o))).reduce((t, b) => t + b.n, 0);
     if (def > a.n * 1.15) continue;
     const s = d * (1 + g.fort[p] * 0.15) - PROV[p].inc * 8 - (PROV[p].cap ? 120 : 0) + def / 400;

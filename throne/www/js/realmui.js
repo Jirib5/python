@@ -509,7 +509,10 @@ function finishTurn() {
   if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story(_t("Bir devrin sonu"), _t("Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin."), [{ text: _t("Yeniden başla"), main: true, fn: endRealm }, { text: _t("Saraya dön"), fn: () => closeModal() }]); return; }
   if (G.y === 1600 && G.m === 11 && !G.endShown) { G.endShown = true; endSummary(); return; }
   checkNisan();
-  if (U.snap) { U.lastReport = { sn: U.snap, res: U.res }; if (!U.auto && reportOn()) showReport(U.snap, U.res); }
+  if (U.snap) {
+    U.lastReport = { sn: U.snap, res: U.res };
+    if (!U.auto && reportOn()) { if (reportWorth(U.snap)) showReport(U.snap, U.res); else toast(_t("📜 Defterdar: bu ay olağan; arzı Devlet panelinden okuyabilirsin.")); }
+  }
   if (U.auto) setTimeout(() => { if (U.auto && !U.busy && U.open && U.mode === "play") nextMonth(); }, 700);
 }
 function eventModal(e) {
@@ -1149,6 +1152,20 @@ function snapshot() {
     rel: Object.fromEntries(CID.filter(c => c !== pl && c !== "reb" && G.c[c].alive).map(c => [c, G.c[c].rel[pl] || 0])),
     wars: [...k.wars], allies: [...k.allies], lastLog: G.log[G.log.length - 1] || null, inc: income(G, pl), up: upkeep(G, pl) };
 }
+// Arz her ay zorla açılmaz: yalnız bir şey değiştiğinde, her Ocak'ta ve saltanatın ilk üç ayında.
+function reportWorth(sn) {
+  const pl = G.player, k = G.c[pl], C = G.court;
+  if (G.m === 0 || !U.reports || U.reports < 3) { U.reports = (U.reports || 0) + 1; return true; }
+  const net = income(G, pl) - upkeep(G, pl), base = incomeBase(G, pl);
+  if (net < 0 || k.gold < 0) return true;
+  const extra = (k.gold - sn.gold) - (sn.inc - sn.up);
+  if (Math.abs(extra) >= Math.max(5, base * 0.8)) return true;
+  if (C && sn.nizam != null && Math.abs(C.nizam - sn.nizam) >= 2) return true;
+  if (ownedBy(G, pl).length !== sn.cities) return true;
+  if (k.wars.length !== sn.wars.length || k.allies.length !== sn.allies.length) return true;
+  if (C && Object.keys(C.p).some(id => C.p[id].alive && sn.sad[id] != null && (C.p[id].sad < 30 || sn.sad[id] - C.p[id].sad >= 8))) return true;
+  return false;
+}
 function showReport(sn, res, again = false) {
   const pl = G.player, k = G.c[pl], C = G.court, now = snapshot();
   const dlt = (a, b, f = v => fmtN(v), good = 1) => { const x = b - a, cls = Math.abs(x) < 0.05 ? "" : (x * good > 0 ? "ok" : "bad"); return `<em class="${cls}">${x > 0.04 ? "+" : x < -0.04 ? "−" : "±"}${f(Math.abs(x))}</em>`; };
@@ -1217,7 +1234,9 @@ function showReport(sn, res, again = false) {
     advice = _t`"Hazine dolu. Bu bolluğu iyi kullanmak gerek; para durdukça rüşvetçinin iştahı kabarır."`;
     opts.push({ text: _t("Vakıf kur: medrese ve aşevi (") + vk + ")", fn: pay(vk, () => { C.nizam += 2; C.rusvet = clamp(C.rusvet - 1.5, 0, 100); k.pres += 3; }, _t("Yeni medresenin temeli atıldı. Ulema memnun.")) });
     opts.push({ text: _t("Kapıkuluna bahşiş dağıt (") + bh + ")", fn: pay(bh, () => { C.disiplin = clamp(C.disiplin + 6, 0, 100); for (const id in C.p) if (C.p[id].alive) C.p[id].sad = clamp(C.p[id].sad + 2, 0, 100); }, _t("Ocakta bahşiş dağıtıldı; kazanlar sevinçle çalındı.")) });
-  } else advice = net < 0 ? _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."` : _t`"Hesaplar dengede. Bu ay ayrıca bir tedbire gerek görmüyorum."`;
+  } else if (net < 0) advice = _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."`;
+  else if (!again && extra < 0 && -extra >= Math.max(5, base0 * 0.5)) advice = _t`"Düzenli gelir gideri karşılıyor; ama bu ay hazineden ${fmtN(-extra)} bin altın fazladan çıktı. Böyle birkaç ay daha giderse kese boşalır, padişahım."`;
+  else advice = _t`"Hesaplar dengede. Bu ay ayrıca bir tedbire gerek görmüyorum."`;
   h += _t`<h4>Defterdarın tavsiyesi</h4><p class="rp-adv">${esc(advice)}</p>`;
   if (opts.length) h += _t`<p class="rw-tip">İstersen bir tedbir seç; seçmezsen hiçbir şey değişmez.</p>`;
   modal(_t("Defterdar'ın arzı"), `<div class="rpx">${h}</div>`, [...opts, { text: opts.length ? _t("Bir şey yapma") : _t("Tamam"), main: !opts.length, small: !!opts.length }], "", true);

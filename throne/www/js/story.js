@@ -2,7 +2,6 @@
 import { _t } from "./i18n.js";
 import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
-import { BOOKS } from "./config.js";
 import { earn } from "./shop.js";
 import { mapLearn } from "./harita.js";
 
@@ -17,7 +16,6 @@ export const CLUE_TEXT = {
 };
 const arc = id => (((S.w.arcs || {})[id]) || {}).st || 0;
 const sentTo = (id, since = 0) => S.w.letters.out.some(l => l.to === id && l.day >= since);
-const booksDone = () => BOOKS.filter(b => (S.w.books[b.id] || 0) >= b.days).length;
 
 export const CHAPTERS = {
   1: {
@@ -38,7 +36,7 @@ export const CHAPTERS = {
       { id: "ipucu", text: _t("Babanın nereye gittiğini çöz: ipuçlarını topla (avlu, ahır, selamlık, annen), sonra odanda birleştir"), how: _t("İnsanlarla konuş; üç ipucu toplanınca odanda birleştir."), done: () => !!c().tahmin_dogru, progress: () => clues() < 3 ? clues() + _t("/3 ipucu") : c().tahmin ? _t("Neden bu acele? Odanda düşün") : _t("Odanda birleştir") },
       { id: "mektup", text: _t("Ağabeyin Murad'a mektup yaz"), how: _t("Odanda \"Mektup yaz\" seç, alıcı olarak Murad'ı işaretle."), done: () => sentTo("murad") },
       { id: "at", text: _t("Atın Kırat'a bin"), how: _t("Ahır'a git, \"Kırat'a bin\" seç (gündüz)."), done: () => counter("binis") > 0 },
-      { id: "kitap", text: _t("Kütüphaneden bir kitap bitir"), how: _t("Kütüphanede bir kitap seç; her gün bir oturum oku."), done: () => booksDone() > 0, progress: () => { const b = BOOKS.map(b => (S.w.books[b.id] || 0) / b.days); return Math.round(Math.min(1, Math.max(0, ...b)) * 100) + "%"; } },
+      { id: "kitap", text: _t("Kütüphaneden bir kitaba başla"), how: _t("Kütüphanede bir kitap seç ve bugünkü bölümü oku. Bitirmek birkaç gün sürer; acelesi yok."), done: () => Object.values(S.w.books || {}).some(v => v > 0) },
     ],
   },
   3: {
@@ -76,7 +74,7 @@ export function checkGoals() {
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal(_t("Bölümün bütün hedeflerini tamamladın: ") + ch.title + ".", "olay", ["bolum"]);
-        if (S.w.chapter === 3) hooks.story(_t("Bütün fırsatları değerlendirdin"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Taht için elinden geleni yaptın.\n\nKütahya'da yaşamaya devam edebilir ya da Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin."));
+        if (S.w.chapter === 3) hooks.story(_t("Bütün fırsatları değerlendirdin"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Taht için elinden geleni yaptın.\n\nKütahya'da yaşamaya devam edebilir ya da Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin."));
       }
     }
   }
@@ -92,17 +90,17 @@ minuteListeners.push(m => {
     hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));
   }
   // Beşinci gün: haber resmen gelir (oyunun kurgusunda tarih sabitlenmiştir)
-  if (S.w.chapter === 2 && dayIndex() >= 5 && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
+  if (S.w.chapter === 2 && (dayIndex() >= 5 || k.bolum_bitti_2) && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
     k.taht = 1; k.taht_gun = dayIndex();
     mapLearn("zig"); mapLearn("kanuni");
     S.w.chapter = 3;
     changeRel("anne", "guven", 3);
     journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
     const ch3 = () => hooks.story(_t("Üçüncü bölüm: Yeni padişahın oğlu"),
-      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"\n\nÖğrenme günlerin bitti. Bundan sonra yol senin: hedefler artık zorunlu değil, birer fırsat. İstediğin zaman Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin; ne kadar hazırlanırsan o gece şansın o kadar yüksek olur.") +
+      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"\n\nÖğrenme günlerin bitti. Bundan sonra yol senin: hedefler artık zorunlu değil, birer fırsat. İstediğin zaman Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin; ne kadar hazırlanırsan o gece şansın o kadar yüksek olur.") +
       (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
-    const dark = { kicker: _t("Beşinci gün"), title: _t("Sultan Süleyman Han vefat etti"),
+    const dark = { kicker: dayIndex() >= 5 ? _t("Beşinci gün") : _t("Haber erken geldi"), title: _t("Sultan Süleyman Han vefat etti"),
       lines: [_t("Kırk altı yıl hüküm süren Kanunî, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
         _t("Sadrazam Sokollu ölümü ordudan gizledi. Çadırda bir hekim, padişah sanki hastaymış gibi ilaç kaynattı."),
         _t("Baban Şehzade Selim gizli bir ulakla haberi aldı ve gece yarısı İstanbul'a at sürdü."),
