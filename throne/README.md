@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.91.1: Yan panele Harem
+- Yan panele Harem sekmesi eklendi; altında haremin huzuru yazar (30'un altı kırmızı, 50'nin altı sarı).
+- Telefonda yatay ekranda haber şeridi iki satıra indi; sarayı örtmüyor.
+
 ## 0.91.0: Sarayda yan panel ve akan zaman
 - Padişahlıkta üstteki çubuk kalktı. Solda şehzade bölümündeki gibi dar bir yan panel var: Saray, Devlet (nizam), Hazine (altın ve aylık fark), Ordu, Donanma, Divan, Günlük ve Menü. Saray paneli boşalan yeri kullanarak büyüdü.
 - "Ay geçir" düğmesi yok: zaman kendiliğinden akar. Panelin altındaki çubuk ayın ilerleyişini gösterir; düğmeyle durdurulur, yanındakiyle hız seçilir (yavaş, orta, hızlı). Bir pencere, divan sahnesi ya da savaş açıkken zaman bekler. Boşluk ya da Enter zamanı durdurur ve başlatır.

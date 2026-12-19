@@ -2127,7 +2127,7 @@ body.mg-on #toasts { visibility: hidden; }
   #realm.rw-palace #rw-nav { width: 112px; padding: 5px 4px; gap: 2px; }
   .rn-who { padding: 0 2px 4px; display: flex; align-items: center; gap: 6px; text-align: left; }
   .rn-who i { margin: 0; width: 12px; height: 16px; } .rn-who b { font-size: 13px; } .rn-who small, .rn-st { display: none; }
-  .rn-b { flex: 1 1 0; min-height: 30px; max-height: 44px; display: grid; grid-template-columns: 20px 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 6px; row-gap: 0; justify-items: start; text-align: left; padding: 2px 6px; font-size: 11.5px; }
+  .rn-b { flex: 1 1 0; min-height: 26px; max-height: 44px; display: grid; grid-template-columns: 20px 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 6px; row-gap: 0; justify-items: start; text-align: left; padding: 2px 6px; font-size: 11.5px; }
   .rn-b svg { width: 18px; height: 18px; grid-row: 1 / span 2; align-self: center; }
   .rn-b small { font-size: 9.5px; grid-column: 2; }
   .rn-b.on::before { left: -4px; }
@@ -2141,4 +2141,8 @@ body.mg-on #toasts { visibility: hidden; }
   #realm.rw-palace .rn-b { min-width: 58px; min-height: 52px; }
   #realm.rw-palace .rn-time { margin: 0 0 0 4px; padding: 0 0 0 6px; border-top: 0; border-left: 1px solid var(--line); min-width: 84px; }
   #realm.rw-palace #rw-news { left: calc(8px + var(--sl)); top: calc(8px + var(--st)); bottom: auto; }
+}
+@media (max-height: 520px) {
+  #realm.rw-palace #rw-news p { font-size: 11.5px; padding: 2px 8px; }
+  #realm.rw-palace #rw-news p:nth-child(n+3) { display: none; }
 }
