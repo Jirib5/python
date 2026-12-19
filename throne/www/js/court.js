@@ -1076,11 +1076,11 @@ export function build(g, p, id) {
   logEv(g, PROV[p].name + ": " + B.name, PROV[p].name + "'da " + B.name.toLowerCase() + _t(" yaptırıldı."), "olay", ["osm"]);
   return null;
 }
-export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : scaledCost(g, T0.cost[lv]); };
+export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : Math.round(scaledCost(g, T0.cost[lv]) * (g.court.rasatMul || 1)); };
 export function techLock(g, id) {
   const T0 = TECH[id], lv = g.court.tech[id] || 0;
   if (lv >= T0.max) return _t("En üst seviyede.");
-  if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + " gerekir.";
+  if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + _t(" gerekir.");
   if (g.y < TECH_YEAR[id][lv]) return TECH_YEAR[id][lv] + _t(" yılından önce bu bilgi yok.");
   return null;
 }

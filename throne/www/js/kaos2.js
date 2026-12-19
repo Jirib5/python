@@ -6,6 +6,8 @@ import { atWar, declare, makePeace, logEv } from "./realm.js";
 import { courtFx as fx } from "./court.js";
 import { addKaos, KX } from "./kaos.js";
 import { clamp } from "./util.js";
+import { dr, isOpen } from "./daire.js";
+import { monthIdx } from "./realm.js";
 
 const { ks, later, reignMo, ulema, adlK, disip, nizam, tr, roll } = KX;
 const pad = g => g.court.pad || { work: [], done: {} };
@@ -15,6 +17,34 @@ const tarim = (g, v) => { const S = g.court.sat; if (S && S.tarim != null) S.tar
 const ticaret = (g, v) => { const S = g.court.sat; if (S && S.ticaret != null) S.ticaret = clamp(S.ticaret + v, 0, 100); };
 
 addKaos({
+  // 1577'nin büyük kuyruklu yıldızı: Takiyüddin Acem'e zafer okudu
+  kuyruk: {
+    ok: g => g.y >= 1577 && isOpen(g, "rasat"), once: 1, w: 4,
+    sc: g => ({
+      bg: "divan", t: _t("Kuyruklu yıldız"), who: ["muneccim", "kazasker"],
+      x: _t("Bir aydır akşamları batı göğünde uzun kuyruklu bir yıldız görünüyor. Çarşıda kıyamet alameti diyenler var. Müneccimbaşı Takiyüddin rasathâneden indi: yıldızın kuyruğu doğuya bakıyor, bu Acem üzerine zafer demek."),
+      adv: [["muneccim", _t("Hünkârım, kuyruk Tebriz'i gösteriyor. Ordunuz doğuda galip gelecek.")], ["kazasker", _t("Gaybı Allah bilir. Yıldıza bakıp sefer açılmaz.")]],
+      ch: [
+        { t: _t("Zafer müjdesini ilan et"), main: true, fx: g2 => { fx.mor(g2, 0.08); fx.pres(g2, 3); ulema(g2, -3); ks(g2).kuyrukAt = monthIdx(g2); return _t("Müjde camilerde ve ocakta okundu. Askerin gözü doğuda; ulema ise müneccimin dilinden rahatsız."); } },
+        { t: _t("Halka sadaka dağıt, korkuyu dindir"), cost: 6, fx: g2 => { fx.unrest(g2, -0.02); ulema(g2, 2); return _t("Cami kapılarında ekmek ve akçe dağıtıldı. Yıldız birkaç hafta sonra söndü; korku da onunla gitti."); } },
+        { t: _t("Müneccim sussun"), fx: g2 => { ulema(g2, 3); fx.pres(g2, -1); return _t("Takiyüddin'e yorumlarını kendine saklaması söylendi. Rasathânede ölçüm sürüyor, ama sessizce."); } },
+      ],
+    }),
+  },
+  // Şeyhülislam fetvası: rasathâne yıkılsın mı? (Ocak 1580)
+  rasatFetva: {
+    ok: g => { const D = g.court.dr; if (!D || !isOpen(g, "rasat") || D.med) return false; const b = D.b.rasat; return monthIdx(g) - b.e >= 18 && (!g.court.ulema || g.court.ulema.rel < 65 || roll(0.3)); }, once: 1, w: 5,
+    sc: g => ({
+      bg: "divan", t: _t("Rasathâneye fetva"), who: ["kazasker", "muneccim"],
+      x: _t("Şehirde veba var, doğuda ordu bozgun haberleri getiriyor. Şeyhülislam fetvasını yazdı: göğün sırlarını gözetlemek uğursuzluk getirir, rasathâne yıkılmalı. Ulema ve vaizler aynı sözü kürsülerde tekrarlıyor.") + "\n\n" + _t("Takiyüddin ölçümlerinin yarım kalacağını söylüyor."),
+      adv: [["kazasker", _t("Fetva verilmiştir padişahım. Vebanın sebebi orada aranıyor.")], ["muneccim", _t("Hünkârım, yıldızlar kimseye kötülük etmez. Bu tablolar yüz yıl gemicinin yolunu gösterir.")]],
+      ch: [
+        { t: _t("Fetvaya uy, yıkılsın"), fx: g2 => { const D = dr(g2); delete D.b.rasat; D.yik = monthIdx(g2); D.zic = null; ulema(g2, 8); fx.pres(g2, -3); return _t("Kaptanıderya'nın topçuları bir gece Tophane sırtına çıktı; kule, kadranlar ve usturlablar yerle bir edildi. Takiyüddin'in defterleri sandıkta kaldı."); } },
+        { t: _t("Medreseyle paylaştır, zayiçe yasak"), cost: 10, main: true, fx: g2 => { const D = dr(g2); D.med = 1; ulema(g2, 2); return _t("Rasathânenin yarısı müderrislere verildi. Yıldız ölçümü sürüyor, ama artık kimse fal bakmıyor."); } },
+        { t: _t("Rasathâne yerinde kalacak"), fx: g2 => { ulema(g2, -10); fx.pres(g2, 3); nizam(g2, -2); fx.unrest(g2, 0.02, 6); return _t("Fetva divanda okunmadan geri gönderildi. Vaizler bu Cuma padişahın adını dualarda daha kısık söyledi."); } },
+      ],
+    }),
+  },
   // Atmeydanı camiine altı minare: Kâbe ile yarışılmaz (1609–1616)
   minare: {
     ok: g => { const P = pad(g); return !!(P.done.selatin || (P.work || []).some(w => w.id === "selatin")); }, once: 1, w: 3,

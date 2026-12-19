@@ -30,6 +30,8 @@ export const HALLS = [
   { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), s2: () => _t("Sikke, ayar, tağşiş"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
   { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), s2: () => _t("Tahrir ve iltizam"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
   { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), s2: () => _t("Bostancılar ve Boğaz"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
+  // 0.89: Takiyüddin'in rasathânesi, sur içinde batı köşesinde
+  { id: "rasat", x: 46, y: 136, w: 60, h: 80, lock: 1, n: () => _t("Rasathâne"), s: () => _t("Kilitli: yıldızlar"), s2: () => _t("Zayiçe ve ziç"), i: () => _t("Rasathâne: müneccimbaşının yıldız gözlemleri, takvim ve ziç tabloları. Cebehâne ve tersane hesapları buradan düzelir.") },
 ];
 
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
@@ -218,6 +220,7 @@ export function drawPalace(ctx, w, h, top, o) {
   const locked = (x, y, w2, h2, kind) => {
     c.save(); c.globalAlpha = 0.5;
     if (kind === "yali") { c.fillStyle = "#cdb994"; c.fillRect(x, y + h2 - 6, w2, 6); for (let i = 0; i < 4; i++) c.fillRect(x + 6 + i * (w2 - 12) / 3, y + h2, 3, 10); }
+    if (kind === "rasat") { c.fillStyle = "#d8d0c0"; c.fillRect(x + w2 / 2 - 12, y - 14, 24, h2 + 8); } else
     block(c, x, y, w2, h2 - 6, "#d8d0c0", "#9aa2a8"); if (kind === "darphane") { c.fillStyle = "#7a6a5a"; c.fillRect(x + w2 - 14, y - 22, 8, 22); }
     c.restore();
     c.fillStyle = "rgba(40,20,10,.85)"; c.beginPath(); c.arc(x + w2 / 2, y + h2 / 2 - 2, 9, 0, TAU); c.fill();
@@ -235,6 +238,13 @@ export function drawPalace(ctx, w, h, top, o) {
     } else if (kind === "defter") {   // defterhâne: kâgir, demir kepenkli pencereler
       block(c, x, y, w2, h2 - 6, stone, roof); c.fillStyle = "#3a3a3a"; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c.fillRect(x + 9 + i * 18, y + 10 + j * 16, 8, 9);
       dome(c, x + w2 / 2, y, 11, lead);
+    } else if (kind === "rasat") {   // rasathâne: kule, tepede halkalı küre, avluda duvar kadranı
+      block(c, x, y + 14, w2, h2 - 20, stone2, roof);
+      c.fillStyle = stone; c.fillRect(x + w2 / 2 - 11, y - 16, 22, h2 - 2); c.fillStyle = "#3a3040"; for (let j = 0; j < 3; j++) c.fillRect(x + w2 / 2 - 3, y - 8 + j * 14, 6, 8);
+      dome(c, x + w2 / 2, y - 16, 11, lead);
+      const ax = x + w2 / 2, ay = y - 38, r = 8, a = t * 0.5; c.strokeStyle = "#c8a24a"; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(ax, ay, r, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(ax, ay, r, r * Math.abs(Math.cos(a)), 0, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(ax, ay, r * Math.abs(Math.sin(a)) + 0.5, r, 0, 0, TAU); c.stroke();
+      c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; c.beginPath(); c.arc(x + 12, y + h2 - 4, 10, Math.PI, Math.PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(x + 2, y + h2 - 4); c.lineTo(x + 12, y + h2 - 4); c.lineTo(x + 12, y + h2 - 14); c.stroke();
     } else {   // yalı köşkü: denize uzanan iskele, saltanat kayığı
       c.fillStyle = "#b8935a"; c.fillRect(x - 6, y + h2 - 6, w2 + 12, 6); for (let i = 0; i < 5; i++) c.fillRect(x - 2 + i * (w2 + 4) / 4, y + h2, 3, 10);
       block(c, x + 6, y, w2 - 12, h2 - 8, "#e8dcc0", roof); c.fillStyle = "#2a8a7a"; for (let i = 0; i < 4; i++) c.fillRect(x + 14 + i * 14, y + 10, 8, 10);
@@ -242,7 +252,7 @@ export function drawPalace(ctx, w, h, top, o) {
       c.fillStyle = "#c8a24a"; c.fillRect(bx - 6, y + h2 - 4, 12, 8); c.fillStyle = "#c0392b"; c.fillRect(bx - 6, y + h2 - 6, 12, 3);
     }
   };
-  daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali");
+  daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali"); daire(54, 170, 46, 40, "rasat");
   // Bâb-ı Hümâyun
   c.fillStyle = wallD; c.fillRect(450, 590, 120, 46);
   c.fillStyle = stone; c.fillRect(456, 586, 108, 46);

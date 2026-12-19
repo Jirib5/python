@@ -4,17 +4,22 @@
 //  Yalı Köşkü ve Bostancı Ocağı: saray güvenliği, fesat azalır, hal' teşebbüsü daha kolay bastırılır; Boğaz'da kayık gezisi.
 // Durum G.court.dr; aylık işler daireMonth, panel openDaire. Gelir çarpanı C.drMul realm.js finance içinde kullanılır.
 import { _t } from "./i18n.js";
-import { monthIdx, logEv } from "./realm.js";
+import { monthIdx, logEv, atWar } from "./realm.js";
 import { courtFx as fx, scaledCost, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { modal, toast } from "./ui.js";
 import { ensureMev, mevsimAct } from "./mevsim.js";
 import { clamp, esc } from "./util.js";
+import { COUNTRIES } from "./world.js";
+const countryName = k => (COUNTRIES[k] && COUNTRIES[k].short) || k;
+const atWarO = (g, k) => atWar(g, "osm", k);
 
 const roll = p => Math.random() < p;
 EXTRA_LOOKS.darpemin = { full: true, age: 55, skin: "#d4a684", robe: "#5a4a2a", trim: "#c9a24a", inner: "#ece2cc", hat: "orfi", beard: "#8a8478", beardLen: 0.8 };
 WHO_NAME.darpemin = _t("Darphâne emini");
 EXTRA_LOOKS.defteremin = { full: true, age: 48, skin: "#dcae8c", robe: "#2a4a3a", trim: "#b8963a", inner: "#ece2cc", hat: "orfi", beard: "#3a2a1a", beardLen: 0.6 };
 WHO_NAME.defteremin = _t("Defter emini");
+EXTRA_LOOKS.muneccim = { full: true, age: 52, skin: "#d8ab88", robe: "#2a3a6a", trim: "#c9a24a", inner: "#ece2cc", hat: "kavuk", beard: "#6a5a4a", beardLen: 0.9 };
+WHO_NAME.muneccim = _t("Müneccimbaşı Takiyüddin");
 
 export const DAIRE = {
   darphane: { n: () => _t("Darphâne"), cost: 30, mo: 6, who: "darpemin",
@@ -26,8 +31,12 @@ export const DAIRE = {
   yali: { n: () => _t("Yalı Köşkü"), cost: 25, mo: 5, who: "bostanci",
     d: () => _t("Yalı Köşkü ve Bostancı Ocağı kurulursa saray kapıları sıkı tutulur; fesat azalır, ayaklanma günü padişahın yanında sadık bir ocak olur."),
     od: () => _t("Bostancıbaşı saray kapılarını, Boğaz kıyısını ve saltanat kayığını tutar. Fesat her ay biraz söner.") },
+  // 0.89: Takiyüddin'in Tophane rasathânesi (1577–1580)
+  rasat: { n: () => _t("Rasathâne"), cost: 35, mo: 8, who: "muneccim",
+    d: () => _t("Müneccimbaşı Takiyüddin, Tophane sırtında yıldızları ölçecek bir rasathâne istiyor: dev usturlablar, duvar kadranları, kandilli saatler. Kurulursa topçunun, gemicinin ve kâtibin hesabı düzelir. Ulema ise göğün sırlarına bakılmasından hoşlanmaz."),
+    od: () => _t("Kulenin tepesinde halkalı küre dönüyor, kâtipler gece boyu yıldızların yerini yazıyor. Cebehâne ve tersane geliştirmeleri daha ucuza çıkar. Ama medreselerde rasathâne lafı açılınca kaşlar çatılıyor.") },
 };
-export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; return C.dr; };
+export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; const D = C.dr; if (D.zay == null) { D.zay = -99; D.zic = null; D.zicOk = 0; D.saat = -99; D.yik = -999; D.med = 0; } return D; };
 // 1 açık, 0–1 arası yapım ilerleyişi, null kurulmamış
 export function daireState(g) {
   if (!g.court || !g.court.dr) return {};
@@ -68,6 +77,10 @@ export function daireMonth(g, R) {
   // bozuk akçeyle maaş: ocak ayaklanır
   const ay = ensureMev(g).ayar;
   if (ay < 70 && t - D.riot >= 24 && roll((70 - ay) * 0.006)) { D.riot = t; R && R.events.push({ court: beylerbeyi(g) }); }
+  // rasathâne: ziç tabloları, ulemanın homurtusu, geliştirme indirimi (court.js techCost)
+  if (D.zic && t >= D.zic.e) { D.zic = null; D.zicOk = 1; fx.pres(g, 6); logEv(g, _t("Ziç-i Şehinşâhî"), _t("Rasathânenin yıldız tabloları tamamlandı. Takvim düzeldi; topçu ve gemici hesapları yeni cetvellerle yapılıyor."), "olay", ["osm"]); }
+  if (isOpen(g, "rasat") && !D.med && roll(0.2)) { const U = C.ulema; if (U && U.rel != null) U.rel = clamp(U.rel - 1, 0, 100); }
+  C.rasatMul = isOpen(g, "rasat") ? (D.zicOk ? 0.82 : 0.9) : 1;
   C.drMul = mulOf(g);
 }
 
@@ -128,6 +141,18 @@ function opts(g, id) {
       ])); } });
     A.push({ text: _t("Bostancıbaşı'na teftiş emri") + " (" + scaledCost(g, 8) + ")", disabled: tc || g.c.osm.gold < scaledCost(g, 8), reason: tc ? _t("Bostancılar yeni teftişten döndü.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 8)) return; D.tef = t; if (g.court.plot != null) g.court.plot = clamp(g.court.plot - 12, 0, 100); fx.unrest(g, 0.01, 3); again(g, id, _t("Bostancılar geceleyin kahvehaneleri ve yalıları bastı. Fısıldayanlar sustu; birkaç ağa Bursa'ya sürüldü.")); } });
+  } else if (id === "rasat") {
+    const zc = t - D.zay < 12;
+    A.push({ text: _t("Sefer için zayiçe çıkar") + " (" + scaledCost(g, 3) + ")", main: true, disabled: D.med || zc || g.c.osm.gold < scaledCost(g, 3), reason: D.med ? _t("Rasathâne medreseyle paylaşıldı; zayiçe çıkarılmıyor.") : zc ? _t("Müneccimbaşı yıldızların yeniden dizilmesini bekliyor.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 3)) return; D.zay = t; const good = roll(0.6);
+        if (good) { fx.mor(g, 0.06); fx.pres(g, 1); } else fx.mor(g, -0.03);
+        again(g, id, good ? _t("Müneccimbaşı Merih'in Akrep burcuna girdiğini, sancağın uğurlu bir saatte açılacağını yazdı. Zayiçe ordugâhta okundu; askerin yüzü güldü.")
+          : _t("Zayiçe kara çıktı: Zühal ters yürüyor. Müneccimbaşı susmayı önerdi ama haber ocağa sızdı; kullar söyleniyor.")); } });
+    A.push({ text: _t("Ziç tablolarını yazdır") + " (" + scaledCost(g, 12) + ")", disabled: !!D.zic || D.zicOk || g.c.osm.gold < scaledCost(g, 12), reason: D.zicOk ? _t("Ziç tamamlandı.") : D.zic ? _t("Kâtipler hâlâ yıldız sayıyor.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 12)) return; D.zic = { s: t, e: t + 24 }; again(g, id, _t("Takiyüddin ve on altı yardımcısı Uluğ Bey'in eski tablolarını yeniden ölçmeye başladı. İki yıl sürer.")); } });
+    const sc = t - D.saat < 24, rivals = ["ven", "fra", "ing", "hab"].filter(k => g.c[k] && g.c[k].alive && !atWarO(g, k));
+    A.push({ text: _t("Elçiye kandilli saat hediye et") + " (" + scaledCost(g, 6) + ")", disabled: sc || !rivals.length || g.c.osm.gold < scaledCost(g, 6), reason: sc ? _t("Saatçiler yeni saati daha bitirmedi.") : !rivals.length ? _t("Hediye götürülecek dost bir elçi yok.") : _t("Hazine yetmiyor."),
+      fn: () => { if (!pay(g, 6)) return; D.saat = t; const k = pick(rivals); fx.rel(g, k, 10); fx.pres(g, 2); again(g, id, _t`Rasathânede yapılan kandilli saat ${countryName(k)} elçisine verildi. Elçi saatin her saat başı çaldığını efendisine uzun bir mektupla anlattı.`); } });
   }
   A.push({ text: _t("Kapat") });
   return A;
@@ -151,6 +176,11 @@ function statusHtml(g, id) {
   } else if (id === "yali") {
     rows.push([_t("Fesat"), g.court.plot != null ? Math.round(g.court.plot) + "" : "-"]);
     rows.push([_t("Hal' gününde"), _t("bastırma şansı +12%")]);
+  } else if (id === "rasat") {
+    rows.push([_t("Geliştirme masrafı"), D.zicOk ? "-18%" : "-10%"]);
+    rows.push([_t("Ziç"), D.zicOk ? _t("tamamlandı") : D.zic ? _t`${D.zic.e - t} ay kaldı` : _t("başlanmadı")]);
+    if (g.court.ulema && g.court.ulema.rel != null) rows.push([_t("Ulemanın gönlü"), Math.round(g.court.ulema.rel) + ""]);
+    if (D.med) rows.push([_t("Medrese"), _t("Rasathâne müderrislerle paylaşılıyor.")]);
   }
   return `<p>${esc(DAIRE[id].od())}</p><table class="rwd-t">${rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
 }
@@ -161,6 +191,7 @@ export function openDaire(g, id, o = {}) {
   const D = dr(g), st = daireState(g)[id];
   if (st == null) {
     const c = scaledCost(g, X.cost);
+    if (id === "rasat" && now(g) - D.yik < 120) { modal(X.n(), _t("Rasathâne fetvayla yıkıldı. Şeyhülislam yaşadıkça ve halk o geceyi unutmadıkça yeniden kurulamaz.") + "\n\n" + _t`${D.yik + 120 - now(g)} ay sonra yeniden konuşulabilir.`, [{ text: _t("Tamam"), main: true }]); return; }
     modal(X.n(), X.d() + "\n\n" + _t`Kuruluşu ${c} bin altın, ${X.mo} ay sürer.`, [
       { text: _t("Mührü sök, daireyi kur") + " (" + c + ")", main: true, disabled: g.c.osm.gold < c, reason: _t("Hazine yetmiyor."),
         fn: () => { if (!pay(g, X.cost)) return; const t = now(g); D.b[id] = { s: t, e: t + X.mo }; logEv(g, X.n(), _t`${X.n()} için temel atıldı.`, "olay", ["osm"]); toast(_t`${X.n()} için ustalar çağrıldı.`); onChg && onChg(); } },
