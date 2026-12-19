@@ -7,6 +7,7 @@ import { courtFx as fx } from "./court.js";
 import { addKaos, KX } from "./kaos.js";
 import { clamp } from "./util.js";
 import { dr, isOpen } from "./daire.js";
+import { kiz, vakifScene } from "./kizlar.js";
 import { monthIdx } from "./realm.js";
 
 const { ks, later, reignMo, ulema, adlK, disip, nizam, tr, roll } = KX;
@@ -17,6 +18,8 @@ const tarim = (g, v) => { const S = g.court.sat; if (S && S.tarim != null) S.tar
 const ticaret = (g, v) => { const S = g.court.sat; if (S && S.ticaret != null) S.ticaret = clamp(S.ticaret + v, 0, 100); };
 
 addKaos({
+  // 1587: Haremeyn evkafı Darüssaade Ağası'na (kizlar.js)
+  haremeyn: { ok: g => g.y >= 1587 && !!g.court.harem && !kiz(g).vakif, once: 1, w: 4, sc: g => vakifScene(g) },
   // 1577'nin büyük kuyruklu yıldızı: Takiyüddin Acem'e zafer okudu
   kuyruk: {
     ok: g => g.y >= 1577 && isOpen(g, "rasat"), once: 1, w: 4,

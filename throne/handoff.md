@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 0.91.1 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.92.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,8 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.92.0 (lucid-dirac): kizlar.js (C.kiz {n,nufuz,sad,vakif,haber,hed,guc}; kizlarMonth döngüde haremMonth sonrası; kizlarHtml Harem penceresinin altına; kizAct data-hrm kizhaber/kizhediye; kizSurgun harem.js agarusvet ve kaos.js hal olayında). kaos2 haremeyn (1587+). Konuşan: mevcut "kizlaragasi". realmui navTick DOT eşlemesi palaceBadges üzerinden.
 
 - 0.91.0 (lucid-dirac): index.html #rw-nav; realmui renderNav/navTick/flowBlocked, FLOW {on,spd} localStorage throne_flow, FLOW_MS [9000,5000,2200]; act flow/speed; palaceLeft() ile sarayview layout(w,h,top,left). #rw-top padişahlıkta gizli (style.css sonu). Testlerde zamanı durdurmak için THRONE.realm.FLOW.on=false.
 

@@ -2,6 +2,7 @@
 // Çocuklar doğar, büyür, hocalarını sen seçersin; şehzadeler sancağa çıkar, sultanlar paşalara verilir.
 // Haremin huzuru masrafa ve senin kararlarına bağlıdır; huzursuz harem entrika doğurur.
 import { _t } from "./i18n.js";
+import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, alivePashas, PASHAS, WHO_NAME, EXTRA_LOOKS, scaledCost, sultanAge } from "./court.js";
@@ -149,7 +150,7 @@ function plotScene(g, H) {
     x: _t("Kulağına geldi: Darüssaade ağası, haremden çıkan cariyelerin evlenmesini, hatta bazı sancak beyliklerini kesesine para koyanlara göre ayarlıyormuş. Haremin kapısı onun elinde; bir sözüyle kimin huzura çıkacağını o belirliyor."),
     adv: [["kizlaragasi", _t("Padişahım, ben yalnızca hediyeleri kabul ettim. Saray âdeti böyle.")]],
     ch: [
-      { t: _t("Azlet, Mısır'a sürgün et"), fx: g => { g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
+      { t: _t("Azlet, Mısır'a sürgün et"), fx: g => { kizSurgun(g); g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
       { t: _t("Malının yarısı hazineye, yerinde kalsın"), fx: g => { fx.gold(g, 18); g.court.rusvet = clamp(g.court.rusvet + 0.5, 0, 100); return _t("Ağa keselerini getirdi ve yeniden eğildi. Hazine doldu; ağa ise artık sana borçlu."); } },
       { t: _t("Görmezden gel"), fx: g => { g.court.rusvet = clamp(g.court.rusvet + 1.5, 0, 100); return _t("Harem kapısında keseler el değiştirmeye devam ediyor."); } },
     ] };
