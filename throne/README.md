@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.02.0: Donanma bakımı
+- **Gövde:** Her donanmanın bir gövde durumu var (0-100). Gemiler denizde, kışın daha hızlı yıpranır; tersaneli limanda (İstanbul ya da tersane yapılmış liman) kereste ve zift harcayarak kendiliğinden onarılır. Yeni gemiler tam gövdeyle katılır. Çürük gövde deniz gücünü düşürür; 30'un altında denizde gemi batabilir. "Gemiler çürüyor" sahnesi: baştan kalafatla, çürükleri sök ya da yamayla idare et.
+- **Kürek ehli:** Kadırgalar kürekle yürür. Kürekçi esirlerden (bedava, savaşla dolar), kürek cezasıyla mahkûmlardan (sürekli, adalet sertleşir) ya da ücretli azap ve leventlerden (her ay para) gelir. Boş kürek sıraları deniz gücünü düşürür.
+- **Kereste ve zift:** Tersane tedariki kızaktaki gemiler ve onarım için harcanır, her ay yavaş dolar (Sinop elindeyse daha hızlı). Çok azalınca kızaklar durur. Karadeniz ormanlarından kesim ya da Venedik'ten satın alma.
+- **Fırtına rotası:** Akdeniz seferine çıkan donanmaya kaptan-ı derya rota sorar: kıyı boyunca (gemiler az yıpranır), açık deniz (ek ganimet, ek fırtına) ya da Ağustos'tan önce dönüş.
+- Tersâne-i Âmire penceresinde üç çubuk: gövde, kürek ehli, kereste ve zift. Gemi kartında deniz gücü artık gövde ve kürekçiyi de hesaba katar.
+
 ## 1.01.0: Sefer ikmali, kışlak ve kuşatma usulü
 - **Menzil hattı:** Padişah sefere çıkınca nüzul emini zahirenin nereden geleceğini sorar: menzilhaneler (devlet ambarından, yavaş tükenir), yol üstündeki köylerden satın alma (her ay hazineden para) ya da yağma (bedava ama hızlı tükenir, halk küser). Ordunun zahiresi 0-100 arası bir çubukla Sefer kutusunda görünür; kendi topraklarında dolar, düşman topraklarında (kışın daha hızlı) azalır. Zahire 30'un altına düşünce ordu açlıktan erir; düşman akıncıları menzil kafilesini basabilir.
 - **Kış kapıda:** Kasım'da ordu hâlâ düşman topraklarındaysa karar senin: düşmanda kışla, Edirne'ye çekil ya da kış seferine devam et.

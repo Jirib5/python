@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 1.01.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 1.02.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.02.0 (lucid-dirac): yeni js/donanma.js; C.dn {kur, ted, us (esir/mahkum/ucretli), next, last}; oyuncu donanmalarında f.gov/f.gn (gemi sayısı artınca gövde ortalaması yükselir); navMul = gövde × kürek; hooksR.fleetMul sarmalayıcısı (__dn), padisah cruiseMonth da hooksR.fleetMul kullanır; seferdeki donanma Q.f, rota Q.rota (kiyi/acik/erken); sahneler kurScene, tedScene, bakimScene, rotaScene; ted<8 iken kızaklar durur; donanmaHtml Tersane penceresinde. Test: scratchpad dn_t.js.
 - 1.01.0 (lucid-dirac): yeni js/ikmal.js; sefer kaydında (C.pad.sefer) ikm 0-100, men (ambar/satin/yagma), kis (kal/don/sur), ku (yuruyus/lagim/aman); menzilScene ilk ay, kusatmaScene oyuncu kuşatırken, kisScene Kasım'da; ikm<30 ordu erir; siegeMul sarmalayıcısı lağım ×1,3 (__ik bayrağı); ikmalHtml Sefer kutusunda. Test: scratchpad ik_t/ik2_t/ik3_t.js.
 - 1.00.0 (lucid-dirac): yeni js/kriz.js (C.kz {us{sert,uzlas,imar,sefer}, idam, last, lv, next, usNext}); krizMonth döngünün sonunda; KRIZ (ekmek, anadolu, sarraf, saray, eyaletler; ign seçeneği lv'yi artırır), USEV baskın üsluba göre; usAdd(g,k,v) eyalet.js'ten de çağrılır; krizHtml Divan Padişah sekmesinde. Test: scratchpad kz_t.js.
 - 0.99.0 (lucid-dirac): yeni js/ahd.js (C.ahd {culus, goals[{id,v,ok,at}], drop, all, offered, yr{y,m}, last, base}); ahdMonth döngünün sonunda: cülustan 2 ay sonra offerScene, ocak ayında bilancoScene; GOALS, KURUM, kurumlar(g), ahdHtml Divan Padişah sekmesinin başında, ahdEpilogue reignEnd'de. Sağ paneldeki Ocak düğmesi _t("Yeniçeri") (İngilizcede January çıkıyordu). Test: scratchpad ahd_t.js.

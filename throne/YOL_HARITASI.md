@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.02.0: Donanma bakımı: gövde, kürek ehli, kereste ve zift, fırtına rotası (FIKIR_PLANI.md dalga 5)
 - 1.01.0: Sefer ikmali, kışlak kararı ve kuşatma usulü (FIKIR_PLANI.md dalga 4)
 - 1.00.0: Birleşik krizler ve yönetim üslubu (FIKIR_PLANI.md dalga 3)
 - 0.99.0: Saltanat ahdi, beş kurum, yıllık bilanço (FIKIR_PLANI.md dalga 2)
