@@ -256,7 +256,7 @@ function plotScene(g) {
   ] };
 }
 function save(g, id, a, b, txt) {
-  const P = g.court.p[id]; P.saved++; P.dieAt = monthIdx(g) + Math.round(rnd(a, b)); P.cause = _t("yaşlılık");
+  const P = g.court.p[id]; P.saved++; P.dieAt = monthIdx(g) + Math.round(rnd(a, b)); P.cause = "yaşlılık";
   logEv(g, PASHAS[id].short + " kurtuldu", PASHAS[id].name + _t(" tarihte olduğundan uzun yaşayacak."), "olay", ["osm"]);
   return txt;
 }
@@ -789,7 +789,7 @@ export function courtMonth(g, R) {
     const P = pasha(g, gid); if (!P || !PASHAS[gid] && gid !== "sultan") continue;
     const lost = b.win !== side;
     if (lost && gid === "sultan") { if (roll(0.08)) { fx.unrest(g, 0.06); R.events.push({ court: { bg: "sefer", t: _t("Padişah yaralandı!"), who: ["hekim"], x: _t("Bozgunda bir ok omzuna saplandı. Hekimler okun ucunu çıkardı; yaşıyorsun. Ama ordugâhta 'padişah öldü' dedikodusu bir gün boyunca dolaştı."), ch: [{ t: _t("Ayağa kalk"), main: true }] } }); } continue; }
-    if (lost && roll(0.1)) { killPasha(g, R, gid, _t("şehit"), PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
+    if (lost && roll(0.1)) { killPasha(g, R, gid, "şehit", PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
     if (!lost && roll(0.3) && P.sevk < 10) { P.sevk++; fx.sad(g, gid, 3); }
   }
   for (const b of R.battles) if (b.kind === "land" && b.gens) { const side = b.gens.A.includes("sultan") ? "A" : b.gens.B.includes("sultan") ? "B" : null; if (side) { fx.allBond(g, { say: b.win === side ? 3 : -2 }); grow(g, "cesaret", b.win === side ? 0.8 : 0.3); grow(g, "binicilik", 0.3); } }
@@ -1191,7 +1191,7 @@ function afterScene(g, sus) {
   return { bg: "divan", t: _t("Tertibin ardından"), who: ["bostanci", sus], x: _t`Yakalanan katil sorguda konuştu. Tertibin başında ${nm} var. Divan seni bekliyor.`,
     ch: [
       { t: _t`${nm} idam edilsin`, main: true, fx: g => { execute(g, sus); fx.pres(g, 3); return _t`${nm} Atmeydanı'nda idam edildi. Kimse bir daha kolay kolay has odanın kapısına yaklaşmayacak.`; } },
-      { t: _t`${nm} sürgüne gönderilsin`, fx: g => { const P = C.p[sus]; P.alive = false; P.cause = _t("sürgün"); if (C.sadr === sus) C.sadr = null; if (C.kaptan === sus) C.kaptan = null; for (const a of g.armies) if (a.gen === sus) a.gen = null; logEv(g, _t`${nm} sürgünde`, _t`${PASHAS[sus].name} Rodos'a sürüldü.`, "hukumdar", ["osm"]); return _t`${nm} bir kadırgayla Rodos'a gönderildi. Hayatını bağışladın; bu bazılarına merhamet, bazılarına zayıflık gibi geldi.`; } },
+      { t: _t`${nm} sürgüne gönderilsin`, fx: g => { const P = C.p[sus]; P.alive = false; P.cause = "sürgün"; if (C.sadr === sus) C.sadr = null; if (C.kaptan === sus) C.kaptan = null; for (const a of g.armies) if (a.gen === sus) a.gen = null; logEv(g, _t`${nm} sürgünde`, _t`${PASHAS[sus].name} Rodos'a sürüldü.`, "hukumdar", ["osm"]); return _t`${nm} bir kadırgayla Rodos'a gönderildi. Hayatını bağışladın; bu bazılarına merhamet, bazılarına zayıflık gibi geldi.`; } },
       { t: _t("Bağışla, kanıt zayıf"), need: ["sabir", 25], fx: g => { fx.sad(g, sus, 30); fx.bond(g, sus, { sev: 20, guv: 10 }); fx.allBond(g, { say: -4, sev: 4 }); return _t`${nm} ayaklarına kapandı. "Bu iyiliği unutmayacağım." Belki unutmaz. Belki de.`; } },
     ] };
 }

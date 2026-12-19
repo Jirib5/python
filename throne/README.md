@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.87.1: İngilizce sürüm düzeltmeleri
+- Cuma ve Perşembe'ye bağlı olaylar (Cuma kıyafeti, hocanın Cuma dersi, Cuma sohbeti, Regaib Kandili) İngilizcede hiç tetiklenmiyordu: gün adı çevrildiği için Türkçe adla karşılaştırılıyordu. Artık gün numarasıyla bakılıyor.
+- Bozgunda şehit düşen paşanın sahnesi İngilizcede yanlış açılıyordu; paşaların ölüm sebebi artık kayıtta tek dilde tutulup ekranda çevriliyor.
+
 ## 0.87.0: Google ile giriş ve bulut kaydı
 - Başlık ekranında **Google ile giriş yap** düğmesi. Giriş yapınca bütün ilerleme (kayıt yerleri, saltanat, ayarlar, nişanlar) hesaba kaydedilir; başka cihazda giriş yapınca kaldığın yerden devam edilir.
 - Her kayıt değişikliği 20 saniye içinde, sekme kapanırken de hemen buluta gider. Kayıtlar gzip ile sıkıştırılıp parçalara bölünür.
