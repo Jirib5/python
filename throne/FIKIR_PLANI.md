@@ -41,8 +41,8 @@ Her dalga bir sürümdür. Sıra, değer ve var olan sistemlere bağlanma kolayl
 
 | Dalga | Sürüm | İçerik | Kapsadığı fikirler |
 |---|---|---|---|
-| 1 | 0.98 | **Eyaletler ve beylerbeyileri**: altı büyük eyalet, her birinin valisi, dört ölçülü karnesi, şikâyet defteri, salyane, müfettiş, padişahın eyalet seyahati, ferman takibi | 1, 3, 5, 6, 7, 52, 55, 70, 87, 92 |
-| 2 | 0.99 | **Saltanat ahdi ve kurumlar**: cülusta üç hedeften ikisini seç; saltanat sonunda beş kurumun hâli; yıllık bilanço | 90, 95, 98, 100 |
+| 1 ✓ | 0.98 | **Eyaletler ve beylerbeyileri**: altı büyük eyalet, her birinin valisi, dört ölçülü karnesi, şikâyet defteri, salyane, müfettiş, padişahın eyalet seyahati, ferman takibi | 1, 3, 5, 6, 7, 52, 55, 70, 87, 92 |
+| 2 ✓ | 0.99 | **Saltanat ahdi ve kurumlar**: cülusta üç hedeften ikisini seç; saltanat sonunda beş kurumun hâli; yıllık bilanço | 90, 95, 98, 100 |
 | 3 | 1.00 | **Birleşik krizler ve yönetim üslubu**: eşikleri aşan göstergelerin birbirini büyüttüğü devlet krizleri; sertlik, uzlaşma, imar, sefer üslubuna göre gelen olaylar | 93, 99 |
 | 4 | 1.01 | **Sefer ikmali ve kuşatma usulü**: menzil hattı, zahire, kışlak kararı; kuşatmada yürüyüş, lağım, aman | 31, 32, 33 |
 | 5 | 1.02 | **Donanma bakımı**: gemi gövdesi, kürekçi, kereste ve zift darboğazı, fırtına rotası | 41, 42, 48, 49 |
