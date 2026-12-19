@@ -9,6 +9,7 @@ import { monthIdx, logEv, incomeBase, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { PROV } from "./world.js";
 import { clamp } from "./util.js";
+import { usAdd } from "./kriz.js";
 
 const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -132,7 +133,7 @@ function fermanArrives(g, id, x) {
   const half = !ok && roll(0.5);
   const nm = eyName(id), F = FERMAN[f.t].t();
   if (f.t === "af") {
-    if (ok) { x.k.sik = clamp(x.k.sik - 25, 0, 100); x.sk = Math.max(0, x.sk - 5); x.k.duz = clamp(x.k.duz + 4, 0, 100); adlMod(g, "reaya", 2); fx.gold(g, -3); }
+    usAdd(g, "uzlas", 1); if (ok) { x.k.sik = clamp(x.k.sik - 25, 0, 100); x.sk = Math.max(0, x.sk - 5); x.k.duz = clamp(x.k.duz + 4, 0, 100); adlMod(g, "reaya", 2); fx.gold(g, -3); }
     else { x.k.sik = clamp(x.k.sik - 4, 0, 100); g.court.rusvet = clamp((g.court.rusvet || 0) + 1, 0, 100); }
   } else if (f.t === "eskiya") {
     const k = ok ? 14 : half ? 5 : 0; x.k.duz = clamp(x.k.duz + k, 0, 100);
@@ -170,7 +171,7 @@ function mufettisScene(g, id) {
   return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, who: [],
     x: _t`Müfettiş ${nm}'den döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${x.v.nm} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${x.v.nm} eyaleti dürüstçe yönetiyor.`),
     ch: corrupt ? [
-      { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
+      { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); usAdd(g, "sert", 3); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
       { t: _t("Uyar, bir daha olmasın"), fx: g => { x.v.dur = clamp(x.v.dur + 15, 0, 100); x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Valiye sert bir name yazıldı. Bir süre eli ayağı titreyecek."); } },
       { t: _t("Defteri kapat, bir payı Hazine'ye girsin"), fx: g => { fx.gold(g, 3); g.court.rusvet = clamp((g.court.rusvet || 0) + 2, 0, 100); adlMod(g, "reaya", -3); return _t("Vali sessizce bir kese yolladı. Defter rafa kaldırıldı; reaya beklemeye devam ediyor."); } },
     ] : [{ t: _t("Defteri Defterhâne'ye kaldır"), main: true, fx: g => { if (!bribed) x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Bir yıl boyunca bu eyaletin gerçek hâlini biliyorsun."); } }] };
@@ -253,7 +254,7 @@ export function eyaletAct(g, kind, id) {
   if (kind === "hil") {
     if (now - x.hilAt < 12) return { err: _t("Bu valiye bu yıl hil'at gitti.") };
     const cost = scaledCost(g, 3); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
-    g.c.osm.gold -= cost; x.hilAt = now; x.k.bag = clamp(x.k.bag + 10, 0, 100); x.v.sad = clamp(x.v.sad + 3, 0, 100);
+    g.c.osm.gold -= cost; x.hilAt = now; usAdd(g, "uzlas", 1); x.k.bag = clamp(x.k.bag + 10, 0, 100); x.v.sad = clamp(x.v.sad + 3, 0, 100);
     return { text: _t`${x.v.nm} samur kürkü giydi, namenin önünde üç kez yer öptü.` };
   }
   if (kind === "muf") {
@@ -265,12 +266,12 @@ export function eyaletAct(g, kind, id) {
   }
   if (kind === "sal") {
     x.sal = x.sal ? 0 : 1;
-    if (x.sal) { x.k.bag = clamp(x.k.bag + 8, 0, 100); return { text: _t`${eyName(id)} salyaneli oldu: geliri eyaletin askerine ve yollarına harcanacak, İstanbul'a az gelecek.` }; }
+    if (x.sal) { x.k.bag = clamp(x.k.bag + 8, 0, 100); usAdd(g, "uzlas", 2); return { text: _t`${eyName(id)} salyaneli oldu: geliri eyaletin askerine ve yollarına harcanacak, İstanbul'a az gelecek.` }; }
     x.k.bag = clamp(x.k.bag - 10, 0, 100); return { text: _t`${eyName(id)} yeniden hazineye bağlandı. Vali kesesinin daraldığını biliyor.` };
   }
   if (kind === "azl") {
     if (now - x.azlAt < 6) return { err: _t("Vali daha yeni atandı.") };
-    leave(g, id, "azl");
+    leave(g, id, "azl"); usAdd(g, "sert", 2);
     return { scene: appointScene(g, id, _t`${x.v.nm} padişahın emriyle azledildi.`) };
   }
   if (FERMAN[kind]) return sendFerman(g, id, kind);

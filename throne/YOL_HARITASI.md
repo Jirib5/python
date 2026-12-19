@@ -6,11 +6,12 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 3 (birleşik krizler, yönetim üslubu).
+- **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
 - **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) daha sonra.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.00.0: Birleşik krizler ve yönetim üslubu (FIKIR_PLANI.md dalga 3)
 - 0.99.0: Saltanat ahdi, beş kurum, yıllık bilanço (FIKIR_PLANI.md dalga 2)
 - 0.98.0: Eyaletler ve beylerbeyileri: vali karnesi, arz ile gerçeğin farkı, müfettiş, seyahat, şikâyet defteri, salyane, fermanlar (FIKIR_PLANI.md dalga 1)
 - 0.97.0: Sefer-i Hümâyun hedef ve ordu seçimi kartlarla, seçilen asker anında toplanıyor

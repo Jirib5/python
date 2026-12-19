@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.00.0: Birleşik krizler ve yönetim üslubu
+- **Birleşik krizler:** Birkaç gösterge aynı anda eşiği aşınca, tek tek olaylardan büyük, kendine özgü bir devlet krizi doğar:
+  - *Ekmek ve ulufe buhranı:* ambar boş, ulufe gecikmiş, rüşvet yüksek.
+  - *Anadolu yangın yeri:* celali gücü yüksek, Anadolu eyaletinin düzeni düşük, ambar az.
+  - *Sarraflar kapıyı kapadı:* hazine eksi, savaş sürüyor, akçenin ayarı bozuk.
+  - *Saray buhranı:* fesat yüksek, harem huzursuz, en çok bir şehzade.
+  - *Valiler başını kaldırıyor:* iki ya da daha çok valinin bağlılığı düşük, merkezin nizamı zayıf.
+  Her krizin çözümü birkaç derde birden dokunur. Görmezden gelinen kriz bir yıl sonra daha ağır döner.
+- **Yönetim üslubu:** Kararların dört sayaçta birikir: sert (azil, müsadere, idam), uzlaşmacı (hil'at, af, salyane), mimar (büyük yapılar), gazi (seferler). Sayaçlar yıllar içinde yavaşça unutulur. Baskın üslup belirginleşince Divan seni öyle anar ve o üsluba özgü dertler ve fırsatlar gelir ("Korkuyla gelen itaat", "Yumuşak el", "Taş ve harç", "Sefer yorgunluğu"). Divan'ın Padişah sekmesinde görünür.
+
 ## 0.99.0: Saltanat ahdi, kurumlar, yıllık bilanço
 - **Saltanat ahdi:** Cülustan iki ay sonra Divan, devletin hâline bakıp üç dilek getirir (ör. "Adalet en az 70 olsun", "Devlete üç şehir kat", "Donanma en az 150 gemi olsun", "Anadolu'yu celalilerden temizle"). Birini bırakıp ikisine ahdedersin ya da üçüne birden. Tutulan her ahit şan getirir ve vakayinameye yazılır; bırakılan dilek kendiliğinden gerçekleşirse küçük bir şan daha.
 - **Beş kurum:** Adalet, hazine, taşra, yeniçeri ve veraset her an ölçülür: ayakta, sarsıldı ya da çöktü. Divan'ın Padişah sekmesinde ahitlerle birlikte görünür.
