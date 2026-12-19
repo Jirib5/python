@@ -44,24 +44,31 @@ function langStep(next, back) {
     const q = (ov.querySelector("#ng-q").value || "").toLocaleLowerCase(LOC).trim();
     return LANGS.filter(([c, n, t]) => !q || n.toLocaleLowerCase(LOC).includes(q) || t.toLocaleLowerCase(LOC).includes(q) || c.includes(q));
   };
+  const li = ([c, n, t]) => `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" || c === "en" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`;
   const list = () => {
-    const L = items();
-    ov.querySelector("#ng-list").innerHTML = L.length ? L.map(([c, n, t]) =>
-      `<button type="button" class="ng-li${c === sel ? " on" : ""}" data-lang="${c}"><b>${esc(n)}</b><span>${esc(t)}</span><em>${c === "tr" || c === "en" ? _t("Tam destek") : _t("Mektuplar bu dilde")}</em></button>`).join("")
-      : _t`<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
+    const L = items().filter(l => l[0] !== "tr" && l[0] !== "en");
+    ov.querySelector("#ng-main").innerHTML = LANGS.filter(l => l[0] === "tr" || l[0] === "en").map(li).join("");
+    ov.querySelector("#ng-list").innerHTML = L.length ? L.map(li).join("") : _t`<p class="ng-empty">Bu adla bir dil bulunamadı.</p>`;
   };
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
   ov.innerHTML = _t`<div class="ng-box"><p class="ng-kick">Yeni oyun · 1 / 4</p><h1>Dilini seç</h1>
-    <p class="ng-sub">Oyun Türkçe ve İngilizce oynanır. Öteki dillerde anlatım Türkçe kalır; seçtiğin dil ve alfabe, kalemin kâğıda yazdığı mektuplarda kullanılır.</p>
-    <label class="ng-search"><span aria-hidden="true">⌕</span><input id="ng-q" type="search" placeholder="Dil ara… (ör. English, Deutsch, العربية)" autocomplete="off" aria-label="Dil ara"></label>
-    <div id="ng-list" class="ng-list" role="listbox"></div>
+    <p class="ng-sub">Oyun Türkçe ve İngilizce oynanır.</p>
+    <div id="ng-main" class="ng-list ng-main" role="listbox"></div>
+    <details class="ng-more"${sel !== "tr" && sel !== "en" ? " open" : ""}><summary>Mektuplar için başka dil ve alfabe</summary>
+    <p class="ng-sub">Anlatım Türkçe kalır; seçtiğin dil yalnız kalemin yazdığı mektuplarda kullanılır.</p>
+    <label class="ng-search"><span aria-hidden="true">⌕</span><input id="ng-q" type="search" placeholder="Dil ara… (ör. Deutsch, العربية)" autocomplete="off" aria-label="Dil ara"></label>
+    <div id="ng-list" class="ng-list" role="listbox"></div></details>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button><button type="button" class="b main" id="ng-next">Devam</button></div></div>`;
   list();
   ov.querySelector("#ng-q").addEventListener("input", list);
-  ov.querySelector("#ng-list").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; sel = b.dataset.lang; sound("click"); list(); });
+  const pickL = e => { const b = e.target.closest("[data-lang]"); if (!b) return; sel = b.dataset.lang; sound("click"); list(); };
+  ov.querySelector("#ng-list").addEventListener("click", pickL);
+  ov.querySelector("#ng-main").addEventListener("click", pickL);
   // Arayüz dili değişirse (Türkçe ↔ İngilizce) sayfa yenilenir; akış devlet seçiminden sürer.
   const go = () => { setLang(sel); if ((sel === "en") !== isEN) { try { sessionStorage.setItem("throne_ng", "1"); } catch (e) {} location.reload(); return; } next(); };
-  ov.querySelector("#ng-list").addEventListener("dblclick", e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; go(); } });
+  const dbl = e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; go(); } };
+  ov.querySelector("#ng-list").addEventListener("dblclick", dbl);
+  ov.querySelector("#ng-main").addEventListener("dblclick", dbl);
   ov.querySelector("#ng-next").addEventListener("click", () => { sound("click"); go(); });
   ov.querySelector("#ng-back").addEventListener("click", () => { sound("click"); back(); });
 }
@@ -71,9 +78,10 @@ function eraStep(next, back) {
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
   ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 4</p><h1>Hangi devleti kurtaracaksın?</h1>
     <p class="ng-sub">Her devlet, kendi çöküş döneminde başlar. Tarih bildiğin gibi akar; ta ki senin kararların onu değiştirene dek.</p>
-    <div class="ng-eras">${ERAS.map(e => `<button type="button" class="ng-era-c${e.open ? "" : " lock"}" data-era="${e.id}" ${e.open ? "" : 'aria-disabled="true"'} style="--ec:${e.col}">
+    <div class="ng-eras">${ERAS.filter(e => e.open).map(e => `<button type="button" class="ng-era-c" data-era="${e.id}" style="--ec:${e.col}">
       <span class="ng-flag" aria-hidden="true"></span><b>${esc(e.name)}</b><span class="ng-when">${esc(e.era)}</span><span class="ng-pitch">${esc(e.pitch)}</span>
-      <em>${e.open ? _t("Oyna") : _t("🔒 Yakında")}</em></button>`).join("")}</div>
+      <em>${_t("Oyna")}</em></button>`).join("")}${(() => { const L = ERAS.filter(e => !e.open); return L.length ? `<button type="button" class="ng-era-c lock ng-locked" data-era="${L[0].id}" aria-disabled="true" style="--ec:#555">
+      <span class="ng-flag" aria-hidden="true"></span><b>${esc(_t`🔒 ${L.length} devlet daha yakında`)}</b><span class="ng-pitch">${L.map(e => esc(e.name)).join(" · ")}</span></button>` : ""; })()}</div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button></div></div>`;
   ov.querySelector(".ng-eras").addEventListener("click", e => {
     const b = e.target.closest("[data-era]"); if (!b) return;

@@ -1086,6 +1086,13 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .ng-search span { font-size: 20px; color: #c9a24a; }
 .ng-search input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: #f4e8cc; font: 16px var(--sans, system-ui, sans-serif); outline: none; }
 .ng-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; overflow: auto; max-height: min(46vh, 420px); padding: 2px; }
+.ng-main { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; margin-bottom: 10px; }
+.ng-main .ng-li { padding: 14px 12px; }
+.ng-more { margin: 4px 0 10px; }
+.ng-more > summary { cursor: pointer; color: var(--muted, #b9a98a); font-size: 14px; padding: 6px 2px; }
+.ng-locked { grid-column: 1 / -1; min-height: 0; opacity: .7; }
+.ng-locked .ng-pitch { font-size: 12px; }
+.ng-locked b { font-size: 18px; }
 .ng-li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232, 194, 122, .22); background: rgba(0, 0, 0, .25); color: #f4e8cc; text-align: start; cursor: pointer; font: inherit; }
 .ng-li b { font-weight: 600; font-size: 16px; }
 .ng-li span { font-size: 13px; color: #cdb894; }
@@ -2440,3 +2447,5 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .hz-box .hz-r{display:flex;justify-content:space-between;gap:10px;margin:4px 0;font-size:.92em}
 .hz-box .hz-r em{font-style:normal;opacity:.8;white-space:nowrap}
 .hz-box .hz-r.bad span{color:#e08a7a}
+.pmore { margin-top: 8px; }
+.pmore > summary { cursor: pointer; font-size: 14px; color: #c9a24a; padding: 4px 0; }

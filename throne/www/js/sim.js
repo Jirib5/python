@@ -221,7 +221,11 @@ export function startDay() {
 
 function worldMinute() {
   const m = mod(), w = S.w, c = w.counters;
-  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") hooks.toast(_t("Akşam sofrası 19:00'da annenin dairesinde kurulacak."));
+  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") {
+    const far = S.p.loc !== "anne" && PLACES[S.p.loc] ? _t(" Buradan yürüyerek ") + fmtDur(walkMinutes(S.p.loc, "anne")) + "." : "";
+    const msg = _t("Akşam sofrası 19:00'da annenin dairesinde kurulacak.") + far;
+    if (hooks.notice) hooks.notice(_t("Yarım saat sonra sofra"), msg, "gold"); else hooks.toast(msg);
+  }
   else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(fatherAway() ? _t("Sofra kuruldu. Annen seni bekliyor.") : _t("Sofra kuruldu. Annen ve baban seni bekliyor."));
   else if (m === C.DINNER_JOIN_UNTIL && w.dinner === "bekliyor") {
     w.dinner = "kacirildi";

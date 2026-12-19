@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 1.07.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 1.08.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.08.0 (lucid-dirac): ilk 10 dakika. intro.js langStep (#ng-main TR/EN + details.ng-more), eraStep kilitliler tek .ng-locked kart; ogretici.js STEPS 6; ui.js bugun() early=!free&&dayIndex()<2 (takvim/söz/taht/beden/boş heybe/questCard gizli, daily kapalı, uyku 18:00 öncesi yok), aile() details.pmore; heybe.js inBag export; sim.js 18:30 notice + yürüme süresi; scenes.js gainsText tam sayı; places.js askAbdi (c().abdi_defter); ui.js notice ≤9 sn. Test: scratchpad ng.js, ng2.js (yeni oyun → öğretici → Bugün/Aile ekran görüntüsü), gain.js.
 - 1.07.0 (lucid-dirac): oyun testi düzeltmeleri. realmui.js reportWorth() (arz yalnız gerektiğinde; U.reports ilk 3 ay), defterdar tavsiyesi extra<0 dalı; elci.js bayram E.bayN, yalnız ilk 2 / sünnet / disiplin<60 / y%3==0 sorulur; tabi.js haraç tek logEv; adalet.js man() (son 4 ad tekrar etmez) ve seferde mezalim yok; realm.js pickTarget AI hedefi kendi toprağına ≤500; util.js needWord "(sahip/gerekli)"; story.js kitap hedefi "başla", bölüm 3 bolum_bitti_2 ile erken; style.css html.realm-on #app gizli. Test: scratchpad e2e.js (montaj → taht gecesi → 47 ay, hata yok, arz 10/47).
 - 1.06.0 (lucid-dirac): yeni js/hafiza.js; C.hz {soz[], muh, culus, sarAt, ict, seen, tut, tsz, ask, sarBan, sarDebt, muhAsked}; sozAdd/sozBreak; muhacirScene (1609–1614), muafScene, ahdScene (vade ≤3 ay; cülusta osm ahidnameleri now+4), sarrafScene (borç > gelir×6, 24 ayda bir), ictihat() C.adl.log üzerinden; court.js borrow() sarBan varken reddeder; hafizaHtml Divan pad sekmesinde. Test: scratchpad hz_t.js.
 - 1.05.0 (lucid-dirac): yeni js/karne.js; şehzade kaydında k.kr (karneler), k.hane, k.lalaTo, k.sinavAt, k.sinav; karneMonth döngünün sonunda (ayda en çok 4 sahne varken çalışır); Ekim–Aralık karneScene, Nisan–Ağustos sinavScene; veliaht olmayanın hanesi ≥60 C.plot'u artırır; karneHtml harem.js çocuk kartında. Test: scratchpad kr_t.js.

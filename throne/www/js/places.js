@@ -346,7 +346,7 @@ const LESSONS = [
 SCENES.ders = () => {
   const sc = placeScene("ders", {
     intro: () => {
-      if (!here("hoca", "ders")) return _t("Dershane boş. Rahlelerin üstünde kitaplar duruyor. Hoca Sinan Efendi burada 07:30–12:00 ve 13:00–15:30 arası ders verir; öğle arasında namazda, ikindiden sonra kütüphanededir.");
+      if (!here("hoca", "ders")) return _t("Dershane boş. Hoca Sinan Efendi burada 07:30–12:00 ve 13:00–15:30 arası ders verir; ikindiden sonra kütüphanededir.");
       const m = mood("hoca");
       return _t("Hoca Sinan Efendi rahlesinin başında. ") + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
     },
@@ -392,6 +392,7 @@ SCENES.kutuphane = () => {
       { text: _t("📖 Kitap oku (60 dk)"), fn: shelf, main: true },
       informantChoice(sc, "abdi", sc.after, ABDI),
       here("hoca", "kutuphane") && !flag("hoca_soru") ? { text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc), small: true } : null,
+      ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red && !c().abdi_defter ? { text: _t("Abdi Efendi'ye kayıp defteri sor (10 dk)"), fn: askAbdi, small: true } : null,
       ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
     ],
   });
@@ -404,8 +405,13 @@ SCENES.kutuphane = () => {
     sc.setText(_t("Abdi Efendi rafları gösteriyor: \"Hangisini istersiniz, şehzadem?\""));
     openShelf({ books: shelfBooks(), onRead: b => read(b, true), onClose: () => sc.menu() });
   }
+  async function askAbdi() {
+    const r = await sc.run({ title: _t("Abdi Efendi'ye defteri soruyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { gozlem: .2 } });
+    c().abdi_defter = 1;
+    sc.after(_t("Abdi Efendi gözlüğünü düzeltiyor: \"Kâtipler defterlerini hep alt rafa unutur, şehzadem. Tarih kitaplarının arkasına bakın.\""), r);
+  }
   async function findLedger() {
-    const helped = flag("bilgi_abdi");
+    const helped = flag("bilgi_abdi") || !!c().abdi_defter;
     const r = await sc.run({ title: _t("Rafların arasında defter arıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 1, traits: { gozlem: .5, sabir: .3 }, rep: "defter" });
     setFlag("defter_ara");
     const chance = .45 + T("gozlem") * .02 + (helped ? .2 : 0);
@@ -960,7 +966,7 @@ SCENES.baba = () => {
       if (!fatherAway()) return mod() < 600
         ? _t("Divan kurulmuş; sancağın beyleri babanın huzurunda. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
         : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
-      if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda kethüda Bayram Ağa haftada iki kez, Pazartesi ve Perşembe sabahı divanı topluyor. Kâtipler minderleri diziyor; kapıda alaybeyi ile subaşının atları bekliyor.");
+      if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda divanı kethüda Bayram Ağa topluyor; kâtipler minderleri diziyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
       if (isBetween(540, 750)) return _t("Selamlığın önünde dilekçeli köylüler birikmiş. Babanın minderi boş; kâtip Mehmed Efendi arzuhalleri sıraya diziyor.");
       return _t("Selamlık bomboş. Babanın minderi yerinde ama divan kurulmuyor. Yalnızca yaşlı kâtip Mehmed Efendi defterlerin başında.");

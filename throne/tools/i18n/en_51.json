@@ -2693,5 +2693,21 @@
 "e7fdee2f41ed": "Your first days as the new sultan's son are behind you. You did all you could for the throne.\n\nYou can keep living in Kütahya, or march on the throne with the \"Take the throne\" button on the Today tab.",
 "d8c12e74c09a": "An agha calls you to your mother's rooms. Her eyes are red, but her voice is calm:\n\n\"Your grandfather Sultan Suleiman died before Szigetvár. His death was kept secret. Your father went to Istanbul; he is on the throne now.\"\n\nThen she adds: \"You are the sultan's son now. Every word you say will be weighed.\"\n\nYour learning days are over. From now on the road is yours: goals are no longer required, only opportunities. Whenever you like, you can march on the throne with the \"Take the throne\" button on the Today tab; the better prepared you are, the better your chances that night.",
 "51ade75350c9": "The news came early",
-"a63dc546e5e4": "The yearly tribute reached Istanbul: {}; {} thousand gold in all."
+"a63dc546e5e4": "The yearly tribute reached Istanbul: {}; {} thousand gold in all.",
+"f3f37dc2da70": "<div class=\"ng-box\"><p class=\"ng-kick\">New game · 1 / 4</p><h1>Choose your language</h1>\n    <p class=\"ng-sub\">The game is played in Turkish and English.</p>\n    <div id=\"ng-main\" class=\"ng-list ng-main\" role=\"listbox\"></div>\n    <details class=\"ng-more\"{}><summary>Another language and script for letters</summary>\n    <p class=\"ng-sub\">The story stays in English; the language you choose is used only in the letters your pen writes.</p>\n    <label class=\"ng-search\"><span aria-hidden=\"true\">⌕</span><input id=\"ng-q\" type=\"search\" placeholder=\"Search languages… (e.g. Deutsch, العربية)\" autocomplete=\"off\" aria-label=\"Search languages\"></label>\n    <div id=\"ng-list\" class=\"ng-list\" role=\"listbox\"></div></details>\n    <div class=\"ng-acts\"><button type=\"button\" class=\"b s\" id=\"ng-back\">Back</button><button type=\"button\" class=\"b main\" id=\"ng-next\">Continue</button></div></div>",
+"ce4f2ea8d86e": "<div class=\"ng-box wide\"><p class=\"ng-kick\">New game · 2 / 4</p><h1>Which state will you save?</h1>\n    <p class=\"ng-sub\">Each state begins in its own age of decline. History flows as you know it, until your decisions change it.</p>\n    <div class=\"ng-eras\">{}{}</div>\n    <div class=\"ng-acts\"><button type=\"button\" class=\"b s\" id=\"ng-back\">Back</button></div></div>",
+"6093c37363b5": "🔒 {} more states coming soon",
+"42c439d82082": "Here is the screen in brief. Let me show you around in four steps; when I say \"Tap\", tap there.",
+"eb90964e8eb0": "At the top are the clock, your location, your condition and your akçe. Every task takes time; food and sleep restore you when you are tired.",
+"8bd8c564472a": "Tap a place, then press Go. Every place has different tasks and people.",
+"d330932013f2": "Start with the first task. Open Bazaar, Family, Journal and Traits whenever you like. This guide is in Settings.",
+"759c784daf97": "The schoolroom is empty. Hoca Sinan Efendi teaches here 07:30–12:00 and 13:00–15:30; after the afternoon prayer he is in the library.",
+"efce7d95613f": "Ask Abdi Efendi about the lost ledger (10 min)",
+"e7145a3dc91f": "You ask Abdi Efendi about the ledger",
+"13c06c4ef8e0": "Abdi Efendi adjusts his spectacles: \"Scribes always forget their ledgers on the bottom shelf, my prince. Look behind the history books.\"",
+"d2ea67736441": "It is divan day. In your father's absence the steward Bayram Agha convenes the divan; scribes are laying out the cushions.",
+"3583057332f9": " On foot from here: ",
+"b619b1dcae9a": "Dinner in half an hour",
+"b158c62b6ef9": "<details class=\"daily\"{}><summary>Daily tasks · {}</summary><ul class=\"dl\">",
+"4a60cc194b13": "<h1>Family and acquaintances</h1><p class=\"sub\">Prince {}, you are {}: the younger son of Selim and Nurbanu, full brother of Murad.</p>"
 }

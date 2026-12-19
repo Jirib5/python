@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.08.0: İlk 10 dakika hafifledi
+
+- Dil ekranı: Türkçe ve İngilizce iki büyük kart; öteki diller "Mektuplar için başka dil ve alfabe" altında.
+- Devlet ekranı: 7 kilitli devlet tek kartta ("🔒 7 devlet daha yakında").
+- Öğretici 17 adımdan 6 adıma indi; sekmeler ilk karttaki şemada anlatılıyor.
+- Bugün ekranı ilk iki gün sade: takvim, günün sözü, taht yolu, beden kartı, boş heybe ve Görevler kartı gizli; günlük işler kapalı; uyku kartı 18:00'den önce yok. Telefonda boy 3711 → 2016 piksel.
+- Aile ekranı: kişi kartlarında huy, sırlar ve bildiklerin "Ayrıntılar" altında; başlıkta oyuncunun seçtiği ad yazıyor ("Adın henüz seçilmedi" hatası gitti).
+- 18:30 sofra hatırlatması belirgin bir not oldu ve yol süresini söylüyor.
+- Kazançlar tam sayı: "Zekâ +%30" ya da seviye atlanınca "Zekâ 12→13".
+- Kütüphane: "Abdi Efendi'ye kayıp defteri sor" seçeneği eklendi (ipucu artık çıkmaza girmiyor).
+- Notlar ekranda daha kısa kalıyor (en çok 9 sn); iki uzun mekân yazısı kısaldı.
+
 ## 1.07.0: Oyun testi düzeltmeleri (Rapor 1–2)
 - **Defterdar'ın arzı** artık her ay zorla açılmaz: saltanatın ilk üç ayında, her Ocak'ta ve bir şey değiştiğinde (açık, büyük harcama, nizam, şehir, savaş, küsen paşa) açılır. Olağan aylarda kısa bir bildirim çıkar; arz Devlet panelinden okunur. Büyük harcama olan ayda defterdar artık "Hesaplar dengede" demez.
 - **Bayramlar** her yıl karar sormaz: ilk iki bayram, sünnet çağında şehzade, huzursuz ocak ya da üç yılda bir sorulur; diğerlerinde bayramlaşma kayda geçer.
