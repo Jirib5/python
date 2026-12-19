@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.03.0: Ocak yoklaması ve yeni kanunlar
+- **Esame defteri:** Yeniçeri defterinde sahte neferler birikir: ölenlerin adı silinmez, esame kâğıtları çarşıda satılır. Rüşvet ve gevşek disiplinle oran büyür, defterdeki mevcut şişer ve ulufe boşa gider. Oran %10'u geçince Divan'a gelir: Atmeydanı'nda yoklama (sahteler silinir, ocak kızar), ağa ile pazarlık (yarısı sessizce silinir) ya da göz yumma. Oran Ocak penceresinde ve Divan'ın Padişah sekmesinde görünür.
+- **Dört yeni kanun** (kanunnamede aynı anda en çok 5 kanun):
+  - *Derbend teşkilatı:* geçit köyleri vergi muafiyeti karşılığı yolu korur; celali gücü yavaşça azalır.
+  - *Şehit yetimleri kanunu:* düşen askerin ailesine aylık; disiplin ve asker gönlü artar, hazine öder.
+  - *Ebniye nizamı:* kâgir yapı, geniş sokak, depreme karşı hatıl. Yangın ve deprem felaketleri seyrekleşir, Cibali yangını gelmez; esnaf söylenir.
+  - *Asesbaşı ve gece bekçileri:* nizam artar, rüşvet ve huzursuzluk azalır, esame daha yavaş büyür.
+- **Su yolu bakımı:** Kırkçeşme su yolları yapıldıysa birkaç yılda bir kemerler bakım ister. Ertelenirse yaz serinliği kaybolur, huzursuzluk artar ve "Çeşmeler kurudu" olayı gelebilir.
+
 ## 1.02.0: Donanma bakımı
 - **Gövde:** Her donanmanın bir gövde durumu var (0-100). Gemiler denizde, kışın daha hızlı yıpranır; tersaneli limanda (İstanbul ya da tersane yapılmış liman) kereste ve zift harcayarak kendiliğinden onarılır. Yeni gemiler tam gövdeyle katılır. Çürük gövde deniz gücünü düşürür; 30'un altında denizde gemi batabilir. "Gemiler çürüyor" sahnesi: baştan kalafatla, çürükleri sök ya da yamayla idare et.
 - **Kürek ehli:** Kadırgalar kürekle yürür. Kürekçi esirlerden (bedava, savaşla dolar), kürek cezasıyla mahkûmlardan (sürekli, adalet sertleşir) ya da ücretli azap ve leventlerden (her ay para) gelir. Boş kürek sıraları deniz gücünü düşürür.

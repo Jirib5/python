@@ -36,7 +36,7 @@ const LAW = {
   sikke: { n: _t("Sikke tashihi"), d: _t("Darphane ayarı düzeltir, kırpılmış akçe toplanır. Fiyatlar yavaş yavaş iner, hazine bunu öder."), cost: 10,
     mo: g => { const M = g.court.mev; if (M) { M.ayar = Math.min(1, (M.ayar ?? 1) + 0.003); if (M.fiyat > 1) M.fiyat = Math.max(1, M.fiyat - 0.003); } fx.gold(g, -0.3); } },
 };
-const LAW_MAX = 4;
+const LAW_MAX = 5;
 
 // ---------- arz kartları: her ay birkaç küçük dilekçe, tek tıkla kabul ya da ret
 const ARZ = [
