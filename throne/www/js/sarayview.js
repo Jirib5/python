@@ -158,12 +158,9 @@ export function drawPalace(ctx, w, h, top, o) {
   tower(c, 300, 230, 10, 50, stone2, roof);
   if (PD.harem) { dome(c, 245, 214, 30, lead); c.fillStyle = "#c8a24a"; c.fillRect(214, 226, 62, 4); }
   else if (wk("harem")) scaffold(c, 212, 176, 70, 56, wk("harem").prog, t);
-  // Darüşşifa: ikinci avlunun solunda
-  if (PD.darussifa) { block(c, 130, 380, 150, 40, stone, roof); for (let i = 0; i < 5; i++) dome(c, 145 + i * 30, 380, 10, lead); c.fillStyle = "#3a6a4a"; c.fillRect(196, 404, 18, 16); }
-  else if (wk("darussifa")) scaffold(c, 130, 350, 150, 72, wk("darussifa").prog, t);
-  // Rasathane: sağ sırtta
-  if (PD.rasathane) { c.fillStyle = stone; c.fillRect(890, 196, 46, 40); dome(c, 913, 196, 20, "#b9c3c9"); c.strokeStyle = "#5a4028"; c.lineWidth = 3; c.beginPath(); c.moveTo(913, 186); c.lineTo(938, 160); c.stroke(); c.fillStyle = "#c8a24a"; c.beginPath(); c.arc(939, 159, 3, 0, TAU); c.fill(); }
-  else if (wk("rasathane")) scaffold(c, 884, 164, 60, 74, wk("rasathane").prog, t);
+  // Darüşşifa: Harem'in altında, batı surunun dibinde
+  if (PD.darussifa) { block(c, 40, 392, 84, 38, stone, roof); for (let i = 0; i < 3; i++) dome(c, 56 + i * 26, 392, 9, lead); c.fillStyle = "#3a6a4a"; c.fillRect(74, 414, 16, 16); }
+  else if (wk("darussifa")) scaffold(c, 40, 362, 84, 70, wk("darussifa").prog, t);
   // Arz odası ve Enderun kütüphanesi
   block(c, 465, 178, 100, 40, stone, roof);
   c.fillStyle = "#c8a24a"; c.fillRect(465, 214, 100, 4);

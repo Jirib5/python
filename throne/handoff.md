@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 0.90.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.90.1 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,8 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.90.1 (lucid-dirac): padisah.js PROJ rasathane kaldırıldı (daire.js dr() eski P.done/work rasathane kaydını D.b.rasat yapar); court.js rasathane olayı daireyi kurar (cond flags.rasathane), rasathane2 rasatGone/rasatFetvaDone; kaos2 rasatFetva C.done.ag_rasathane2 ile tekil. dr() eksik alanları DR_DEF ile tamamlar.
 
 - 0.90.0 (lucid-dirac): daire.js DAIRE.nakkas (dr: eser[{k,a,y}], kitap{k,a,s,e}, port, portN); eserName, nextEser, nakEpilogue (realmui reignEnd); kaos2.js tasvir; sarayview HALLS nakkas (150,345,120,84).
 
