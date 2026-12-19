@@ -45,7 +45,7 @@ Her dalga bir sürümdür. Sıra, değer ve var olan sistemlere bağlanma kolayl
 | 2 ✓ | 0.99 | **Saltanat ahdi ve kurumlar**: cülusta üç hedeften ikisini seç; saltanat sonunda beş kurumun hâli; yıllık bilanço | 90, 95, 98, 100 |
 | 3 ✓ | 1.00 | **Birleşik krizler ve yönetim üslubu**: eşikleri aşan göstergelerin birbirini büyüttüğü devlet krizleri; sertlik, uzlaşma, imar, sefer üslubuna göre gelen olaylar | 93, 99 |
 | 4 ✓ | 1.01 | **Sefer ikmali ve kuşatma usulü**: menzil hattı, zahire, kışlak kararı; kuşatmada yürüyüş, lağım, aman | 31, 32, 33 |
-| 5 | 1.02 | **Donanma bakımı**: gemi gövdesi, kürekçi, kereste ve zift darboğazı, fırtına rotası | 41, 42, 48, 49 |
+| 5 ✓ | 1.02 | **Donanma bakımı**: gemi gövdesi, kürekçi, kereste ve zift darboğazı, fırtına rotası | 41, 42, 48, 49 |
 | 6 | 1.03 | **Ocak yoklaması ve yeni kanunlar**: esame defteri ve sahte nefer; şehit yetimleri, derbend teşkilatı, ebniye nizamı, gece bekçileri | 9, 37, 40, 65, 66, 69, 77 |
 | 7 | 1.04 | **İlim projeleri**: tercüme odası, Memalik atlası, has bahçede yeni tohum, tıp mecmuası | 50, 71, 73, 74, 76 |
 | 8 | 1.05 | **Şehzade karnesi**: sancaktaki şehzadelerin yıllık işleri, lala, veliaht sınavı | 81, 82, 83, 84 |

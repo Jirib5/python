@@ -2424,3 +2424,6 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .ik-l { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; margin: 4px 0; }
 .ik-l .pn-mb { flex: 0 0 90px; }
 .ik-l em { font-style: normal; color: var(--cream); }
+/* 1.02 donanma bakımı */
+.dn-box{margin:6px 0 8px;padding:8px 10px;border:1px solid rgba(200,162,74,.25);border-radius:10px;background:rgba(0,0,0,.15)}
+.dn-box .ik-l{margin:2px 0}

@@ -18,6 +18,7 @@ import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { ikmalMonth, ikmalHtml } from "./ikmal.js";
+import { donanmaMonth, donanmaHtml, govHtml, navMul } from "./donanma.js";
 import { krizMonth, krizHtml } from "./kriz.js";
 import { ahdMonth, ahdHtml, ahdEpilogue } from "./ahd.js";
 import { ensureEy, eyaletMonth, eyaletAct, reported, eyName, eyIcon, KN as EYKN, FERMAN, eyInc, eySummary } from "./eyalet.js";
@@ -381,7 +382,7 @@ function fleetMixHtml(f) {
   const m = f.mix || { kad: 1 };
   const bar = `<div class="rw-ubar">${SHIPS.map(s => `<i style="width:${((m[s.id] || 0) * 100).toFixed(1)}%;background:${SCOL[s.id]}"></i>`).join("")}</div>`;
   const rows = SHIPS.filter(s => (m[s.id] || 0) > 0.001).map(s => `<span><small><i class="rw-ud" style="background:${SCOL[s.id]}"></i>${esc(s.n())}</small><b>${Math.round(f.n * m[s.id])}</b></span>`).join("");
-  return `<div class="rw-mix">${bar}${rows}<p class="rw-tip">${esc(_t("Deniz gücü"))}: <b>×${fleetMul(G, f).toFixed(2)}</b>${isYard(G, f.p) && !f.path ? ` · <button type="button" class="b s" data-rw="yard" data-arg="${f.p}">${esc(_t("Tersane"))}</button>` : ""}</p></div>`;
+  return `<div class="rw-mix">${bar}${rows}<p class="rw-tip">${esc(_t("Deniz gücü"))}: <b>×${(fleetMul(G, f) * navMul(G, f)).toFixed(2)}</b>${govHtml(G, f)}${isYard(G, f.p) && !f.path ? ` · <button type="button" class="b s" data-rw="yard" data-arg="${f.p}">${esc(_t("Tersane"))}</button>` : ""}</p></div>`;
 }
 const SICON = { kad: "🚣", bas: "🛶", mav: "⛴", kal: "⛵" };
 function yardHtml(p) {
@@ -456,7 +457,7 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); }
+  if (G.court) { courtMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); }
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   renderTop();
@@ -1393,7 +1394,7 @@ function fleetModal() {
   const head = strip(stat("⛵", tot, _t("Gemi"), "gold") + stat("⚓", fls.length, _t("Donanma")) + stat("🏝", ports.length, _t("Liman"))
     + (G.court ? stat("🏗", used + "/" + cap, _t("Kızak")) + stat(sea ? "🌊" : "❄", sea ? _t("Açık") : _t("Kapalı"), _t("Deniz mevsimi"), sea ? "ok" : "", _t("Donanma Nisan ile Ağustos arasında denize çıkar; kışın limanda bekler.")) : ""));
   const portCards = ports.map(p => cityCard(p, G.court ? "" : `<small>10 ⛵ ${Math.round(shipCost(G, pl, p) * 10)}</small>`)).join("");
-  modal(_t("Tersâne-i Âmire"), `<div class="pn">${head}${G.court ? cruiseBox() : ""}${hub("fleet", [
+  modal(_t("Tersâne-i Âmire"), `<div class="pn">${head}${G.court ? donanmaHtml(G) + cruiseBox() : ""}${hub("fleet", [
     { id: "don", icon: "⚓", label: _t("Donanmalar"), badge: fls.length || "", html: fls.length ? `<div class="pn-cards">${fls.map(fleetCard).join("")}</div>` : empty("⚓", _t("Denizde hiç gemin yok.")) },
     yp.length ? { id: "ter", icon: "🏗", label: _t("Tersane"), badge: used ? used + "/" + cap : "", html: `<p class="rw-tip">${esc(_t("Gemiler kızakta yapılır ve süresi dolunca limandaki donanmaya katılır. Fiyatlar bin altın, siparişte peşin ödenir."))}</p>` + yp.map(p => yardHtml(p)).join("") } : null,
     { id: "lim", icon: "🏝", label: _t("Limanlar"), badge: ports.length, html: ports.length ? `<p class="rw-tip">${esc(_t("Bir limana dokun: orada gemi yapabilir, kaleyi güçlendirebilirsin."))}</p><div class="pn-cards">${portCards}</div>` : empty("🏝", _t("Hiç limanın yok.")) },

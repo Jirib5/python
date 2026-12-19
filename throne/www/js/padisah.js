@@ -329,7 +329,7 @@ function cruiseMonth(g, R) {
   const foes = g.fleets.filter(x => x.o !== pl && atWar(g, pl, x.o) && x.n >= 10);
   if (foes.length && r() < 0.3) {
     const e = foes[Math.floor(r() * foes.length)];
-    const sA = f.n * f.mor * fleetMul(g, f) * (1 + sk * 0.03) * (0.75 + r() * 0.5), sB = e.n * e.mor * (0.75 + r() * 0.5);
+    const sA = f.n * f.mor * (hooksR.fleetMul || fleetMul)(g, f) * (1 + sk * 0.03) * (0.75 + r() * 0.5), sB = e.n * e.mor * (0.75 + r() * 0.5);
     if (sA >= sB) { const sunk = Math.round(e.n * 0.3), lost = Math.round(f.n * 0.06); e.n -= sunk; f.n -= lost; Q.won++; P.navWins = (P.navWins || 0) + 1; if (g.court.ist) g.court.ist.kor = clamp(g.court.ist.kor - 10, 5, 100); Q.lost += lost; g.c[pl].pres += 4; Q.notes.push(COUNTRIES[e.o].short + _t(" donanması yenildi: ") + sunk + _t(" gemisi battı.")); }
     else { const lost = Math.round(f.n * 0.3); f.n -= lost; Q.lost += lost; f.mor = Math.max(0.2, f.mor - 0.3); g.c[pl].pres -= 3; Q.notes.push(COUNTRIES[e.o].short + _t(" donanmasına yenildik; ") + lost + _t(" gemi kaybettik.")); }
     g.fleets = g.fleets.filter(x => x.n > 0);
