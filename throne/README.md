@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.97.0: Sefer-i Hümâyun kartlarla
+- Sefer hedefi seçme penceresi artık kartlı. Her düşman şehri bir kart: üstünde devletin rengi, yol uzunluğu (🐎 konak), kale gücü (🏰) ve varsa casus haritası (🗺) var.
+  - Üstte hedef şehir sayısı, düşman sayısı ve sefer bahşişi görünür.
+- Ordu seçme penceresinde her ordu bir kart: asker, güç çarpanı ve yol uzunluğu. Seçilen kart altınla çerçevelenir.
+  - Üstteki "Seçilen asker" sayısı kutular işaretlendikçe hemen değişir. Hedefin kalesi ve hangi devlete ait olduğu da yazılı.
+
 ## 0.96.0: Hassa Mimarları ve Defterdar'ın arzı
 - Hassa Mimarları penceresi artık kartlı bir pano. Üstte mimarbaşı, süren iş sayısı, biten eserler ve hazine görünür.
   - Sekmeler: Süren işler (ilerleme halkasıyla), Büyük yapılar, Biten eserler, İmar defteri.
