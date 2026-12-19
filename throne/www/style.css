@@ -2434,3 +2434,7 @@ body.tips-on .pn-info { background: var(--gold-hi); color: #2a0710; }
 .il-box .il-r em{font-style:normal;opacity:.85;font-size:.9em}
 /* 1.05 şehzade karnesi */
 .kr-l{display:block;font-size:.88em;opacity:.85;margin-top:3px}
+/* 1.06 söz defteri */
+.hz-box .hz-r{display:flex;justify-content:space-between;gap:10px;margin:4px 0;font-size:.92em}
+.hz-box .hz-r em{font-style:normal;opacity:.8;white-space:nowrap}
+.hz-box .hz-r.bad span{color:#e08a7a}
