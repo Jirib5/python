@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.07.0: Oyun testi düzeltmeleri (Rapor 1–2)
+- **Defterdar'ın arzı** artık her ay zorla açılmaz: saltanatın ilk üç ayında, her Ocak'ta ve bir şey değiştiğinde (açık, büyük harcama, nizam, şehir, savaş, küsen paşa) açılır. Olağan aylarda kısa bir bildirim çıkar; arz Devlet panelinden okunur. Büyük harcama olan ayda defterdar artık "Hesaplar dengede" demez.
+- **Bayramlar** her yıl karar sormaz: ilk iki bayram, sünnet çağında şehzade, huzursuz ocak ya da üç yılda bir sorulur; diğerlerinde bayramlaşma kayda geçer.
+- **Haraç** tek satırda: "Eflak 6, Boğdan 4, Erdel 3; toplam 13 bin altın".
+- **Sefer:** padişah ordudayken İstanbul'da Divân-ı Mezâlim toplanmaz.
+- **Uzak müttefikler** kendi topraklarından uzak şehirleri kuşatmaz (Fransa Kafkasya'da kale almaz). Fetih kaydı "(Safevî elinden)" diye yazılır; İngilizcede "(from …)".
+- **Mezâlim davalarında** iki taraf aynı adı almaz.
+- **Kilitli seçenekler** gereken değeri gösterir: "Zekâ daha gelişmeli. (20/24)".
+- **Şehzadelik:** 2. bölüm hedefi "bir kitaba başla" oldu (kitap bitirmek 5 güne sığmıyordu). Bütün hedefleri erken bitiren oyuncuya haber 5. günü beklemeden gelir ("Haber erken geldi"). Metinler "Tahta çık" düğmesini doğru adıyla anar.
+- Padişahlık ekranının altında şehzade arayüzü artık görünmez.
+- Raporlar: `rapor/Empeira_Rapor1_Sehzadelik.pdf`, `rapor/Empeira_Rapor2_Padisahlik.pdf`.
+
 ## 1.06.0: Devlet hafızası
 - **Söz defteri:** Padişahın verdiği sözler (muafiyet, ödeme vadesi, ahidname) deftere yazılır; vadesinde tutulan söz itibar, bozulan söz itibar kaybı ve küskünlük getirir. Divan > Padişah sekmesinde görünür.
 - **Endülüs muhacirleri (1609–1614):** İspanya'dan sürülen Moriskolar kapıda: on yıl muafiyetle yerleştir, vergiyle yerleştir ya da geri çevir. Hazine sıkışınca defterdar muafiyeti erken kaldırmayı önerir; kabul etmek sözü bozmaktır.

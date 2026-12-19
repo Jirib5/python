@@ -199,7 +199,14 @@ export function elciMonth(g, R) {
     if (busy() < 3) R.events.push({ court: unvanScene(g, U) });
   }
   // bayramlar
-  for (const b of bayramlar(g.y)) if (b.m === g.m && !E.bay[g.y + b.id]) { E.bay[g.y + b.id] = 1; if (busy() < 3) R.events.push({ court: bayramScene(g, b.id) }); }
+  for (const b of bayramlar(g.y)) if (b.m === g.m && !E.bay[g.y + b.id]) {
+    E.bay[g.y + b.id] = 1;
+    // her bayram karar sorulmaz: ilk bayramlar, sünnet çağındaki şehzade, huzursuz ocak ya da üç yılda bir
+    const sc = bayramScene(g, b.id), n = (E.bayN = (E.bayN || 0) + 1);
+    const ask = n <= 2 || sc.ch.length > 3 || (g.court.disiplin != null && g.court.disiplin < 60) || g.y % 3 === 0;
+    if (ask && busy() < 3) R.events.push({ court: sc });
+    else elog(g, BAYRAM[b.id] + _t(": sarayda bayramlaşma yapıldı"));
+  }
   // elçiler
   if (now >= E.next && busy() < 2) { const sc = envoyScene(g); if (sc) { R.events.push({ court: sc }); E.next = now + 5 + Math.floor(Math.random() * 5); } }
 }
