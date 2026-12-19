@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.86.0: kaos ve seçimler, ikinci parti
+- Oyunun ilerisinde devletin karşısına çıkan altı yeni büyük olay (kaos sırasına katılır; her biri kendi koşulunda gelir):
+  - **Altı minare:** Atmeydanı selâtin camii yapılırken ulema Kâbe ile yarışılmaz der. Mekke'ye yedinci minare, dörde indirmek ya da diretmek.
+  - **Büyük kaçgun:** Celali gücü yüksekken köylüler İstanbul'a akar. Vergi muafiyeti, zorla geri gönderme ya da şehirde iskân (tarım, reaya, esnaf).
+  - **Şah'ın barış teklifi:** Safevî savaşı sürerken yıllık ipek karşılığı barış (1612 Nasuh Paşa barışı); daha fazlasını istemek şansa bağlı.
+  - **Kazak akınları ve Hotin:** Lehistan'a padişah başta sefer (cesaret ister), Kırım hanını salmak ya da sert bir name. Ocak disiplini düşükken padişahın sefere çıkması aylar sonra Haile'yi getirebilir.
+  - **Haremde iki güç:** Valide ile Haseki'nin çekişmesi; birinin yanında durmak ya da ikisini de idare etmek.
+  - **Cibali yangını:** hazineden yeniden inşa, vakıflara bırakmak ya da kâgir ev zorunluluğu (bu ferman sonraki büyük yangınları önler).
+
 ## 0.85.0: dallar yeniden birleşti
 - Kerem Kaya'nın 0.83.0 sürümü (kanun ve devlet işleri) ile bu taraftaki 0.84.0 (mühürlü daireler) birleşti.
 

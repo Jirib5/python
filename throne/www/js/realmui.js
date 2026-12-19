@@ -19,6 +19,7 @@ import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { uzakMonth, uzakHtml, uzakAct } from "./uzak.js";
 import { daireMonth, openDaire, daireState } from "./daire.js";
+import "./kaos2.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
 import { seyirMonth, seyirHtml } from "./seyir.js";
