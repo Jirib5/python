@@ -31,6 +31,20 @@ addKaos({
       ],
     }),
   },
+  // Ulema portrelere karşı: tasvir mekruh mu? (Nakkaşhâne, 0.90)
+  tasvir: {
+    ok: g => { const D = g.court.dr; return !!D && isOpen(g, "nakkas") && (D.portN || 0) >= 2; }, once: 1, w: 3,
+    sc: g => ({
+      bg: "divan", t: _t("Tasvir tartışması"), who: ["kazasker", "nakkas"],
+      x: _t("Bir vaiz Cuma hutbesinde padişahın portrelerinin Frenk elçilerine gösterildiğini söyledi: \"Canlı suretini çizen kıyamette ona can vermekle sınanır.\" Medreseliler nakkaşhânenin kapısında toplandı."),
+      adv: [["kazasker", _t("Hünkârım, suret çizmek ulemanın gözünde mekruhtur. Kitaplarda çiçek ve bahçe yeter.")], ["nakkas", _t("Efendim, atalarınızın yüzlerini biz yaşatıyoruz. Fatih Han'ın portresini Frenk ressamı yapmıştı.")]],
+      ch: [
+        { t: _t("Nakkaşlar çizmeye devam etsin"), main: true, fx: g2 => { ulema(g2, -4); fx.pres(g2, 2); return _t("Padişah vaizi divana çağırttı, uzun uzun dinledi, sonra nakkaşhâneye bir kese altın gönderdi. Portreler sürüyor."); } },
+        { t: _t("Portreler yalnız Has Oda'da kalsın"), fx: g2 => { ulema(g2, 3); return _t("Silsilenâme Has Oda'nın sandığına kilitlendi. Elçilere artık yalnızca çiçekli sayfalar gösteriliyor."); } },
+        { t: _t("Vaizi sürgüne gönder"), fx: g2 => { ulema(g2, -8); nizam(g2, 2); fx.unrest(g2, 0.01, 4); return _t("Vaiz Limni'ye sürüldü. Kürsüler bir süre sustu, ama medresede padişahın adı fısıltıyla anılıyor."); } },
+      ],
+    }),
+  },
   // Şeyhülislam fetvası: rasathâne yıkılsın mı? (Ocak 1580)
   rasatFetva: {
     ok: g => { const D = g.court.dr; if (!D || !isOpen(g, "rasat") || D.med) return false; const b = D.b.rasat; return monthIdx(g) - b.e >= 18 && (!g.court.ulema || g.court.ulema.rel < 65 || roll(0.3)); }, once: 1, w: 5,

@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.90.0: Nakkaşhâne
+- Harem'in güneyinde mühürlü yeni daire: Nakkaşhâne (18 bin altın, 4 ay). Seyyid Lokman ve Nakkaş Osman saltanatın resimli kitaplarını yazar.
+- Kitabın konusu saltanattan gelir: zaferle biten seferler için fetihnâme, şehzadelerin sünnet düğünü için surnâme, ilk olarak hünernâme, sonra Şehinşâhnâme ciltleri. Her kitap 18 ay sürer, bitince itibar getirir; en çok altı kitap.
+- İki yılda bir padişah portresi. Portreler çoğalınca ulema "tasvir" tartışması açar.
+- Saltanatın son sözünde nakkaşhânenin kitapları ve portre sayısı anılır.
+
 ## 0.89.0: Rasathâne
 - Sarayın batı köşesinde mühürlü yeni bir daire: Takiyüddin'in Rasathânesi (35 bin altın, 8 ay). Açıkken Cebehâne ve tersane geliştirmeleri %10 ucuzlar; ziç tabloları tamamlanınca %18.
 - Rasathânede üç iş: sefer için zayiçe (uğurlu çıkarsa ordunun morali artar, kara çıkarsa düşer), iki yıl süren ziç tabloları (itibar ve kalıcı indirim), dost bir elçiye kandilli saat hediyesi (ilişki artar).

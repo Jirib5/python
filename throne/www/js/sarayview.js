@@ -30,6 +30,8 @@ export const HALLS = [
   { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), s2: () => _t("Sikke, ayar, tağşiş"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
   { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), s2: () => _t("Tahrir ve iltizam"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
   { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), s2: () => _t("Bostancılar ve Boğaz"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
+  // 0.90: nakkaşhâne, Harem'in güneyinde
+  { id: "nakkas", x: 150, y: 345, w: 120, h: 84, lock: 1, n: () => _t("Nakkaşhâne"), s: () => _t("Kilitli: minyatür"), s2: () => _t("Şehnâme ve portre"), i: () => _t("Nakkaşhâne: saray ressamları ve şehnâmeciler. Seferler, düğünler ve padişahın portreleri minyatürlü kitaplara geçer.") },
   // 0.89: Takiyüddin'in rasathânesi, sur içinde batı köşesinde
   { id: "rasat", x: 46, y: 136, w: 60, h: 80, lock: 1, n: () => _t("Rasathâne"), s: () => _t("Kilitli: yıldızlar"), s2: () => _t("Zayiçe ve ziç"), i: () => _t("Rasathâne: müneccimbaşının yıldız gözlemleri, takvim ve ziç tabloları. Cebehâne ve tersane hesapları buradan düzelir.") },
 ];
@@ -238,6 +240,11 @@ export function drawPalace(ctx, w, h, top, o) {
     } else if (kind === "defter") {   // defterhâne: kâgir, demir kepenkli pencereler
       block(c, x, y, w2, h2 - 6, stone, roof); c.fillStyle = "#3a3a3a"; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c.fillRect(x + 9 + i * 18, y + 10 + j * 16, 8, 9);
       dome(c, x + w2 / 2, y, 11, lead);
+    } else if (kind === "nakkas") {   // nakkaşhâne: uzun atölye, açık pencerelerde renkli sayfalar
+      block(c, x, y, w2, h2 - 6, stone2, roof); dome(c, x + w2 / 2, y, 10, lead);
+      const pg = ["#c0392b", "#2a6aa8", "#c8a24a", "#3a8a4a", "#8a3a8a"];
+      for (let i = 0; i < 5; i++) { const px = x + 7 + i * (w2 - 14) / 5; c.fillStyle = "#f2e6c8"; c.fillRect(px, y + 10, 11, 14); c.fillStyle = pg[i]; c.fillRect(px + 2, y + 13, 7, 6 + Math.round(2 * Math.sin(t * 0.7 + i))); }
+      c.fillStyle = "#8a5a3a"; c.fillRect(x + 6, y + h2 - 4, w2 - 12, 4);
     } else if (kind === "rasat") {   // rasathâne: kule, tepede halkalı küre, avluda duvar kadranı
       block(c, x, y + 14, w2, h2 - 20, stone2, roof);
       c.fillStyle = stone; c.fillRect(x + w2 / 2 - 11, y - 16, 22, h2 - 2); c.fillStyle = "#3a3040"; for (let j = 0; j < 3; j++) c.fillRect(x + w2 / 2 - 3, y - 8 + j * 14, 6, 8);
@@ -252,7 +259,7 @@ export function drawPalace(ctx, w, h, top, o) {
       c.fillStyle = "#c8a24a"; c.fillRect(bx - 6, y + h2 - 4, 12, 8); c.fillStyle = "#c0392b"; c.fillRect(bx - 6, y + h2 - 6, 12, 3);
     }
   };
-  daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali"); daire(54, 170, 46, 40, "rasat");
+  daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali"); daire(54, 170, 46, 40, "rasat"); daire(160, 372, 100, 46, "nakkas");
   // Bâb-ı Hümâyun
   c.fillStyle = wallD; c.fillRect(450, 590, 120, 46);
   c.fillStyle = stone; c.fillRect(456, 586, 108, 46);
