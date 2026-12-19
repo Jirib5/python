@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-18, sürüm 0.82.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.96.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,22 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.96.0 (lucid-dirac): hassaModal hub hassa:is/yap/bit/def, kartlar .pn-pj (PJI simge haritası), proj eyleminden sonra hubSet("hassa","is") + keepScroll. showReport box(name, v, d, ic) simgeli; .rp-list ▲/▼. Test: scratchpad hassa_t.js, rep_t.js.
+- 0.95.0 (lucid-dirac): realmui renderSide ordu/donanma/şehir dalları ve countryPanel pano bileşenleriyle (stat, ring, tiles(...,"side"), hub city:ask/imar). Sınıf çakışması giderildi: imar tablosu artık .rw-imt/.rw-imts, asker listesi .rw-urecs, Enderun vezirleri .rw-gvz; .rw-imar yalnızca bölüm kutusu. Test: scratchpad side_t.js (dil, W, H, önek).
+- 0.94.0 (lucid-dirac): pano.js autoHub(key, html, icons): <h3 class="hk-h"> başlıklarından, ilk başlıktan önce her .hk-adl kutusundan sekme üretir (template ile ayrıştırır; simge [türkçe başlık | "#sıra", simge]). realmui subModal(title, head, body, key, icons, acts) + halkModal/ocakModal/mevsimModal/elciModal/istModal/enderunModal (üst şeritler modül durumundan: C.adl, C.ocak, C.ulema, C.mev, C.elc, C.ist, C.end). relationsModal0 hub rel:ali/war/kom/uz, kartlar .pn-rel; intelHtml etiketleri .pn-tags. Test: scratchpad sub_t.js (dil, W, H, önek).
+
+- 0.93.0 (lucid-dirac): yeni js/pano.js (ring, stat, tile, tiles, strip, hub/hubClick, mbar, empty, goodCol/badCol, tipsOn/toggleTips/applyTips). hub(key, panes) bütün bölümleri çizer, yalnız seçileni gösterir; sekme değişimi yeniden çizmez, seçim HUB[key]'de kalır. Açıklamalar: body.tips-on yoksa #modal.rwm .rw-tip ve #rw-side .rw-tip gizli (localStorage throne_tips). realmui: financeModal0, techHtml/techModal0, armyCard/fleetCard/cityCard, myArmiesModal (ordu:ord/kus/seh/tek), fleetModal (fleet:don/ter/lim), yardHtml (pn-slip, pn-ship), courtModal0 + pashaCard + palaceParts (divan:pad/vez/tas/mec/sar; palaceCards kaldırıldı), haremModal0 (harem:har/han/kap; haremHtml(g, "ust"|"kids")), chronModal (KIND simgeleri; chron:all + türler), menu + menuAct (data-mn), renderSide devlet dalı kutucuklu. Tıklama: pnClick (data-hub, data-tips) hem #realm hem #m-body'de. CSS style.css sonunda "0.93 Pano". worldmap kfmt _t("B")/_t(",") → en "k"/".". Test: scratchpad pn_t.js (her sekme ve eylem).
+
+- 0.92.0 (lucid-dirac): kizlar.js (C.kiz {n,nufuz,sad,vakif,haber,hed,guc}; kizlarMonth döngüde haremMonth sonrası; kizlarHtml Harem penceresinin altına; kizAct data-hrm kizhaber/kizhediye; kizSurgun harem.js agarusvet ve kaos.js hal olayında). kaos2 haremeyn (1587+). Konuşan: mevcut "kizlaragasi". realmui navTick DOT eşlemesi palaceBadges üzerinden.
+
+- 0.91.0 (lucid-dirac): index.html #rw-nav; realmui renderNav/navTick/flowBlocked, FLOW {on,spd} localStorage throne_flow, FLOW_MS [9000,5000,2200]; act flow/speed; palaceLeft() ile sarayview layout(w,h,top,left). #rw-top padişahlıkta gizli (style.css sonu). Testlerde zamanı durdurmak için THRONE.realm.FLOW.on=false.
+
+- 0.90.1 (lucid-dirac): padisah.js PROJ rasathane kaldırıldı (daire.js dr() eski P.done/work rasathane kaydını D.b.rasat yapar); court.js rasathane olayı daireyi kurar (cond flags.rasathane), rasathane2 rasatGone/rasatFetvaDone; kaos2 rasatFetva C.done.ag_rasathane2 ile tekil. dr() eksik alanları DR_DEF ile tamamlar.
+
+- 0.90.0 (lucid-dirac): daire.js DAIRE.nakkas (dr: eser[{k,a,y}], kitap{k,a,s,e}, port, portN); eserName, nextEser, nakEpilogue (realmui reignEnd); kaos2.js tasvir; sarayview HALLS nakkas (150,345,120,84).
+
+- 0.89.0 (lucid-dirac): daire.js DAIRE.rasat (dr: zay, zic{s,e}, zicOk, saat, yik, med); C.rasatMul court.js techCost içinde; kaos2.js kuyruk ve rasatFetva; sarayview HALLS rasat (46,136,60,80).
 
 - 0.74.0 (lucid-dirac): realm.js guardTurn (aiTurn sonunda, g.court && player osm): seferde olmayan oyuncu ordularının savunması.
 - 0.73.0 (lucid-dirac): padisah.js ARCH/archOf (mimarbaşı ve süre çarpanı), PROJ'a yenicami ve selatin; sarayview surların dışında iki cami.
@@ -83,4 +99,4 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 1. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
 2. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
-3. Geliştirme izni gelince önce şunlar: `sw.js` eksik dosyalar, ardından İngilizce sürümde Türkçe karşılaştırma hataları (`events.js:435`, `court.js:739`, `calendar.js:582/642`, `gardirop.js` ve `talks.js` "Cuma").
+3. (0.87.1'de bitti: sw.js tam; İngilizcede gün adı ve paşa ölüm sebebi karşılaştırmaları düzeltildi.)

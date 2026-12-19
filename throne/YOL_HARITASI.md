@@ -10,6 +10,21 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 0.96.0: Hassa Mimarları kartlı panoya geçti, Defterdar'ın arzı simgeli
+- 0.95.0: sağ panel (ordu, donanma, şehir, yabancı devlet) simgeli panoya geçti
+- 0.94.0: alt pencereler (Halk, Ocak, Mevsim, Elçiler, İstihbarat, Enderun, Dış ilişkiler) panoya geçti
+- 0.93.0: yan panel pencereleri görsel panoya geçti (halka göstergeler, kartlar, simgeli sekmeler; açıklamalar "i" ile)
+- 0.92.0: Kızlarağası (haber, hediye, Haremeyn vakıfları, sürgün); yan panelde uyarı noktaları
+- 0.91.1: yan panele Harem sekmesi (huzur); telefonda kısa haber şeridi
+- 0.91.0: padişahlıkta üst çubuk yerine sol yan panel; "Ay geçir" kalktı, zaman akar (durdur ve hız)
+- 0.90.1: üç rasathane tek dairede birleşti; Darüşşifa yeni yerinde
+- 0.90.0: Nakkaşhâne: fetihnâme, surnâme, hünernâme, Şehinşâhnâme; portreler ve tasvir tartışması
+- 0.89.0: Rasathâne: zayiçe, ziç tabloları, kandilli saat; kuyruklu yıldız ve yıkım fetvası
+- 0.88.0: İmar: şehirlerin kendi yapısı (Ayasofya, Selimiye, Kâbe…), harmana bağlı tarlalar, ambara katkı
+- 0.87.0: Google ile giriş ve bulut kaydı (claude.ai sayfasında Claude hesabına otomatik kayıt)
+- 0.86.0: kaos ikinci parti: altı minare, büyük kaçgun, Şah'ın barış teklifi, Kazak akınları ve Hotin, haremde iki güç, Cibali yangını
+- 0.85.0: dallar yeniden birleşti (Kerem'in 0.83.0'ı ve 0.84.0)
+- 0.84.0: mühürlü daireler açıldı: Darphâne (tağşiş, ayar, bozuk akçe divanı), Defterhâne (tahrir, iltizam, gizli tımarlar), Yalı Köşkü (bostancılar, kayık gezisi)
 - 0.83.0: kanunname, arz dilekçeleri, barış pazarlığı, Hint seferi, salgın
 - 0.82.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
 - 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)

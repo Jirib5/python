@@ -2,6 +2,7 @@
 // Çocuklar doğar, büyür, hocalarını sen seçersin; şehzadeler sancağa çıkar, sultanlar paşalara verilir.
 // Haremin huzuru masrafa ve senin kararlarına bağlıdır; huzursuz harem entrika doğurur.
 import { _t } from "./i18n.js";
+import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, alivePashas, PASHAS, WHO_NAME, EXTRA_LOOKS, scaledCost, sultanAge } from "./court.js";
@@ -149,7 +150,7 @@ function plotScene(g, H) {
     x: _t("Kulağına geldi: Darüssaade ağası, haremden çıkan cariyelerin evlenmesini, hatta bazı sancak beyliklerini kesesine para koyanlara göre ayarlıyormuş. Haremin kapısı onun elinde; bir sözüyle kimin huzura çıkacağını o belirliyor."),
     adv: [["kizlaragasi", _t("Padişahım, ben yalnızca hediyeleri kabul ettim. Saray âdeti böyle.")]],
     ch: [
-      { t: _t("Azlet, Mısır'a sürgün et"), fx: g => { g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
+      { t: _t("Azlet, Mısır'a sürgün et"), fx: g => { kizSurgun(g); g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
       { t: _t("Malının yarısı hazineye, yerinde kalsın"), fx: g => { fx.gold(g, 18); g.court.rusvet = clamp(g.court.rusvet + 0.5, 0, 100); return _t("Ağa keselerini getirdi ve yeniden eğildi. Hazine doldu; ağa ise artık sana borçlu."); } },
       { t: _t("Görmezden gel"), fx: g => { g.court.rusvet = clamp(g.court.rusvet + 1.5, 0, 100); return _t("Harem kapısında keseler el değiştirmeye devam ediyor."); } },
     ] };
@@ -273,7 +274,7 @@ export function haremAct(g, kind, arg) {
 }
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
 const sancakName = s => s === "saray" ? _t("sarayda") : s === "isyan" ? _t("isyanda!") : SNAME[s] || (PROV[s] ? PROV[s].name : "");
-export function haremHtml(g) {
+export function haremHtml(g, part) {
   const H = ensureHarem(g); if (!H) return "";
   const now = monthIdx(g), hz = Math.round(H.huzur);
   let h = `<div class="hk-adl"><div><b>${esc(_t("Haremin huzuru"))}</b> ${bar(hz, hz < 35 ? "#c0392b" : "#c97a8a")} <span>${hz}</span></div>
@@ -285,9 +286,10 @@ export function haremHtml(g) {
   const S = H.haseki;
   h += S ? `<div class="hk-k${S.alive ? "" : " dead"}"><b>${esc(_t`Haseki ${S.name}`)}</b><span>${esc(_t("Eşin"))}</span><span>${esc(_t("Nüfuz"))} ${bar(S.nufuz, "#b48ac9")}</span><span>${esc(_t("Gönlü"))} ${bar(S.sev, "#c97a8a")}</span><button type="button" class="b s" data-hrm="ziyaret:haseki">${esc(_t("Ziyaret et"))}</button></div>`
     : `<div class="hk-k"><b>${esc(_t("Haseki"))}</b><small>${esc(_t("Henüz evlenmedin. Valide Sultan bu konuyu açacaktır."))}</small></div>`;
-  h += `</div><h3 class="hk-h">${esc(_t("Hanedan"))}</h3>`;
+  h += `</div>`;
+  const top = h; h = "";
   const live = H.kids.filter(k => k.alive);
-  if (!live.length) h += `<p class="rw-tip">${esc(_t("Henüz bir çocuğun yok."))}</p>`;
+  if (!live.length) h += `<div class="pn-empty"><i>👶</i><span>${esc(_t("Henüz bir çocuğun yok."))}</span></div>`;
   else h += `<div class="hk-ks">` + live.map(k => {
     const a = ageOf(g, k), heir = H.veliaht === k.id;
     const where = k.g === "e" ? (k.sancak ? sancakName(k.sancak) : a >= 7 ? _t("mektepte okuyor") : _t("beşikte, haremde")) : k.wed ? (PASHAS[k.wed] ? _t`${PASHAS[k.wed].short} Paşa'nın eşi` : _t("Kırım'da gelin")) : _t("annesinin yanında");
@@ -300,5 +302,5 @@ export function haremHtml(g) {
       ${k.g === "e" && a >= 12 && !heir && k.sancak !== "isyan" ? `<button type="button" class="b s" data-hrm="veliaht:${k.id}">${esc(_t("Veliaht ilan et"))}</button>` : ""}</div>`;
   }).join("") + `</div>`;
   if (sons(H).length > 1) h += `<p class="rw-tip">${esc(_t("Birden çok şehzade taşrada güçlenirse taht kavgası çıkabilir. Veliahtı erken seçmek ötekileri kırar; geç seçmek de onları cesaretlendirir."))}</p>`;
-  return h;
+  return part === "ust" ? top : part === "kids" ? h : top + `<h3 class="hk-h">${esc(_t("Hanedan"))}</h3>` + h;
 }

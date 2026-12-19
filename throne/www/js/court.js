@@ -169,6 +169,9 @@ const fx = {
   allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
+// Rasathâne dairesi (daire.js) ile 1580 fetvası: daire.js'i içe aktarmadan durum değişir
+const rasatFetvaDone = g => { const K = g.court.ks; if (K && K.done) K.done.rasatFetva = 1; else g.court.ks = { done: { rasatFetva: 1 }, last: {}, next: monthIdx(g) + 8, pend: [] }; };
+const rasatGone = g => { const D = g.court.dr; if (D && D.b) { delete D.b.rasat; D.yik = monthIdx(g); D.zic = null; } rasatFetvaDone(g); };
 const pct = v => "%" + Math.round(clamp(v, 0.03, 0.97) * 100);
 const roll = p => Math.random() < p;
 
@@ -256,7 +259,7 @@ function plotScene(g) {
   ] };
 }
 function save(g, id, a, b, txt) {
-  const P = g.court.p[id]; P.saved++; P.dieAt = monthIdx(g) + Math.round(rnd(a, b)); P.cause = _t("yaşlılık");
+  const P = g.court.p[id]; P.saved++; P.dieAt = monthIdx(g) + Math.round(rnd(a, b)); P.cause = "yaşlılık";
   logEv(g, PASHAS[id].short + " kurtuldu", PASHAS[id].name + _t(" tarihte olduğundan uzun yaşayacak."), "olay", ["osm"]);
   return txt;
 }
@@ -603,21 +606,21 @@ const AG = [
       { t: _t("Küçük bir mescit ve çeşme yeter"), cost: 20, fx: g => { fx.pres(g, 3); return _t("Mütevazı ama zarif bir eser. Halk çeşmenin suyunu senin adınla içiyor."); } },
       { t: _t("Şimdi değil"), fx: () => _t("Mimar Sinan eğilip çıktı. Çizimleri koltuğunun altında.") },
     ] },
-  { id: "rasathane", at: [1577, 2], t: _t("Takiyüddin'in rasathanesi"), who: ["sokollu"],
+  { id: "rasathane", at: [1577, 2], cond: g => !g.court.flags.rasathane && !(g.court.dr && g.court.dr.b && g.court.dr.b.rasat), t: _t("Takiyüddin'in rasathanesi"), who: ["sokollu"],
     x: _t("Müneccimbaşı Takiyüddin Efendi Galata sırtlarına bir rasathane kurmak istiyor: Uluğ Bey'inkinden büyük, göklerin hesabını yeniden tutacak bir yapı."),
     adv: [["sokollu", _t("İlim devletin süsüdür, padişahım. Ben desteklerim.")], ["lala", _t("Şeyhülislam bundan hoşlanmaz. Gökleri kurcalamak uğursuzluk getirir diyorlar.")]],
     ch: [
-      { t: _t("Rasathaneyi kur"), cost: 40, fx: g => { g.court.flags.rasathane = 1; fx.pres(g, 6); return _t("Galata'da usturlaplar, zatü'l-halak halkaları, dev duvar kadranları… 1577 güzünde gökte bir kuyruklu yıldız göründü; Takiyüddin her gece onu ölçüyor."); } },
+      { t: _t("Rasathaneyi kur"), cost: 40, fx: g => { g.court.flags.rasathane = 1; fx.pres(g, 6); const t = monthIdx(g); ((g.court.dr || (g.court.dr = { b: {} })).b || (g.court.dr.b = {})).rasat = { s: t, e: t + 8 }; return _t("Galata'da usturlaplar, zatü'l-halak halkaları, dev duvar kadranları… 1577 güzünde gökte bir kuyruklu yıldız göründü; Takiyüddin her gece onu ölçüyor."); } },
       { t: _t("Zeki adamdır; küçük bir oda ve maaş ver"), need: ["zeka", 25], cost: 10, fx: g => { fx.pres(g, 2); return _t("Takiyüddin sarayda bir odada hesaplarına devam ediyor. Büyük yapı olmadı ama ilim sürüyor."); } },
       { t: _t("Reddet"), fx: () => _t("Takiyüddin aletlerini sandıklara koydu.") },
     ] },
-  { id: "rasathane2", at: [1580, 1], cond: g => g.court.flags.rasathane, t: _t("Şeyhülislam'ın fetvası"), who: ["sinan"],
+  { id: "rasathane2", at: [1580, 1], cond: g => !!(g.court.dr && g.court.dr.b && g.court.dr.b.rasat), t: _t("Şeyhülislam'ın fetvası"), who: ["sinan"],
     x: _t("Kuyruklu yıldızın ardından veba ve bozgun haberleri geldi. Şeyhülislam Kadızade fetva verdi: \"Rasathane uğursuzluk getirdi, yıkılmalıdır.\""),
     adv: [["sinan", _t("Ulemayla kavga etmeyin, padişahım. Bir yapı için değmez.")]],
     ch: [
-      { t: _t("Fetvaya uy, yıktır"), fx: g => { fx.unrest(g, -0.03); return _t("Kılıç Ali Paşa'nın adamları bir gecede rasathaneyi yerle bir etti. Takiyüddin'in aletleri denize atıldı."); } },
-      { t: _t("⚔ Rasathane yaşayacak"), need: ["cesaret", 35], fx: g => { fx.unrest(g, 0.04); fx.pres(g, 8); g.court.bonus += 1; return _t("\"Gökleri okumak günah değil, ilimdir.\" Ulema homurdanıyor; ama Avrupa'dan bilginler İstanbul'a mektup yazmaya başladı."); } },
-      { t: _t("Şeyhülislamı ikna et"), need: ["ikna", 30], fx: g => { fx.pres(g, 5); return _t("Saatlerce konuştunuz; sonunda Şeyhülislam bir şart koştu: müneccimlik yapılmayacak, yalnızca takvim hesabı. Rasathane kaldı."); } },
+      { t: _t("Fetvaya uy, yıktır"), fx: g => { fx.unrest(g, -0.03); rasatGone(g); return _t("Kılıç Ali Paşa'nın adamları bir gecede rasathaneyi yerle bir etti. Takiyüddin'in aletleri denize atıldı."); } },
+      { t: _t("⚔ Rasathane yaşayacak"), need: ["cesaret", 35], fx: g => { rasatFetvaDone(g); fx.unrest(g, 0.04); fx.pres(g, 8); g.court.bonus += 1; return _t("\"Gökleri okumak günah değil, ilimdir.\" Ulema homurdanıyor; ama Avrupa'dan bilginler İstanbul'a mektup yazmaya başladı."); } },
+      { t: _t("Şeyhülislamı ikna et"), need: ["ikna", 30], fx: g => { fx.pres(g, 5); rasatFetvaDone(g); if (g.court.dr) g.court.dr.med = 1; return _t("Saatlerce konuştunuz; sonunda Şeyhülislam bir şart koştu: müneccimlik yapılmayacak, yalnızca takvim hesabı. Rasathane kaldı."); } },
     ] },
   { id: "fas", at: [1576, 1], to: 1577, t: _t("Faslı şehzadenin ricası"), who: ["elci", "sinan"],
     x: _t("Faslı Şehzade Abdülmelik huzurda: \"Amcam tahtımı gasbetti. Bana Cezayir'den asker verin; Fas'ı Osmanlı'nın dostu yapayım, adınıza hutbe okutayım.\""),
@@ -789,7 +792,7 @@ export function courtMonth(g, R) {
     const P = pasha(g, gid); if (!P || !PASHAS[gid] && gid !== "sultan") continue;
     const lost = b.win !== side;
     if (lost && gid === "sultan") { if (roll(0.08)) { fx.unrest(g, 0.06); R.events.push({ court: { bg: "sefer", t: _t("Padişah yaralandı!"), who: ["hekim"], x: _t("Bozgunda bir ok omzuna saplandı. Hekimler okun ucunu çıkardı; yaşıyorsun. Ama ordugâhta 'padişah öldü' dedikodusu bir gün boyunca dolaştı."), ch: [{ t: _t("Ayağa kalk"), main: true }] } }); } continue; }
-    if (lost && roll(0.1)) { killPasha(g, R, gid, _t("şehit"), PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
+    if (lost && roll(0.1)) { killPasha(g, R, gid, "şehit", PASHAS[gid].name + _t(" bozgunda, ordusunun geri çekilişini korurken şehit düştü.")); continue; }
     if (!lost && roll(0.3) && P.sevk < 10) { P.sevk++; fx.sad(g, gid, 3); }
   }
   for (const b of R.battles) if (b.kind === "land" && b.gens) { const side = b.gens.A.includes("sultan") ? "A" : b.gens.B.includes("sultan") ? "B" : null; if (side) { fx.allBond(g, { say: b.win === side ? 3 : -2 }); grow(g, "cesaret", b.win === side ? 0.8 : 0.3); grow(g, "binicilik", 0.3); } }
@@ -1076,11 +1079,11 @@ export function build(g, p, id) {
   logEv(g, PROV[p].name + ": " + B.name, PROV[p].name + "'da " + B.name.toLowerCase() + _t(" yaptırıldı."), "olay", ["osm"]);
   return null;
 }
-export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : scaledCost(g, T0.cost[lv]); };
+export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : Math.round(scaledCost(g, T0.cost[lv]) * (g.court.rasatMul || 1)); };
 export function techLock(g, id) {
   const T0 = TECH[id], lv = g.court.tech[id] || 0;
   if (lv >= T0.max) return _t("En üst seviyede.");
-  if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + " gerekir.";
+  if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + _t(" gerekir.");
   if (g.y < TECH_YEAR[id][lv]) return TECH_YEAR[id][lv] + _t(" yılından önce bu bilgi yok.");
   return null;
 }
@@ -1191,7 +1194,7 @@ function afterScene(g, sus) {
   return { bg: "divan", t: _t("Tertibin ardından"), who: ["bostanci", sus], x: _t`Yakalanan katil sorguda konuştu. Tertibin başında ${nm} var. Divan seni bekliyor.`,
     ch: [
       { t: _t`${nm} idam edilsin`, main: true, fx: g => { execute(g, sus); fx.pres(g, 3); return _t`${nm} Atmeydanı'nda idam edildi. Kimse bir daha kolay kolay has odanın kapısına yaklaşmayacak.`; } },
-      { t: _t`${nm} sürgüne gönderilsin`, fx: g => { const P = C.p[sus]; P.alive = false; P.cause = _t("sürgün"); if (C.sadr === sus) C.sadr = null; if (C.kaptan === sus) C.kaptan = null; for (const a of g.armies) if (a.gen === sus) a.gen = null; logEv(g, _t`${nm} sürgünde`, _t`${PASHAS[sus].name} Rodos'a sürüldü.`, "hukumdar", ["osm"]); return _t`${nm} bir kadırgayla Rodos'a gönderildi. Hayatını bağışladın; bu bazılarına merhamet, bazılarına zayıflık gibi geldi.`; } },
+      { t: _t`${nm} sürgüne gönderilsin`, fx: g => { const P = C.p[sus]; P.alive = false; P.cause = "sürgün"; if (C.sadr === sus) C.sadr = null; if (C.kaptan === sus) C.kaptan = null; for (const a of g.armies) if (a.gen === sus) a.gen = null; logEv(g, _t`${nm} sürgünde`, _t`${PASHAS[sus].name} Rodos'a sürüldü.`, "hukumdar", ["osm"]); return _t`${nm} bir kadırgayla Rodos'a gönderildi. Hayatını bağışladın; bu bazılarına merhamet, bazılarına zayıflık gibi geldi.`; } },
       { t: _t("Bağışla, kanıt zayıf"), need: ["sabir", 25], fx: g => { fx.sad(g, sus, 30); fx.bond(g, sus, { sev: 20, guv: 10 }); fx.allBond(g, { say: -4, sev: 4 }); return _t`${nm} ayaklarına kapandı. "Bu iyiliği unutmayacağım." Belki unutmaz. Belki de.`; } },
     ] };
 }

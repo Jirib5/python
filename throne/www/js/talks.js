@@ -7,7 +7,7 @@ import { S, dayIndex, counter, addCounter, hasTagToday } from "./state.js";
 import { changeRel, fatherAway, growTrait } from "./sim.js";
 import { knows } from "./facts.js";
 import { BOOKS } from "./config.js";
-import { weekday } from "./util.js";
+import { weekday, weekdayNo } from "./util.js";
 
 const T = id => S.p.traits[id] || 0;
 const rel = (id, d) => ((S.w.rels[id] || {})[d] || 0);
@@ -151,7 +151,7 @@ export const TALKS = {
     { id: "h_divan", p: 2, hint: 1, when: () => !fatherAway(),
       text: _t`Hoca sesini alçaltıyor: "Babanın divanı sabahları kurulur. Kapı aralığından dinlemek de derstir, şehzadem. Benim derslerimden çok şey öğrenirsin orada: kim ne istiyor, nasıl istiyor, kim susuyor."`,
       j: _t("Hoca sabahları babanın divanını dinlemenin siyaset öğrettiğini ima etti.") },
-    { id: "h_cuma", p: 3, hint: 1, again: 6, when: () => tomorrow() === "Cuma",
+    { id: "h_cuma", p: 3, hint: 1, again: 6, when: () => weekdayNo(day() + 1) === 4,
       text: _t`"Yarın Cuma, ders yok," diyor hoca. "Ama ilim tatil bilmez. Kütüphaneye uğra; ben de öğleden sonra oradayım."`,
       j: _t("Hoca Cuma günleri ders olmadığını, kütüphanede olacağını söyledi.") },
     { id: "h_ruya", p: 2, hint: 1, when: () => ((S.w.dreams || {}).seen || []).length > 0,

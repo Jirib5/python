@@ -23,6 +23,128 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.96.0: Hassa Mimarları ve Defterdar'ın arzı
+- Hassa Mimarları penceresi artık kartlı bir pano. Üstte mimarbaşı, süren iş sayısı, biten eserler ve hazine görünür.
+  - Sekmeler: Süren işler (ilerleme halkasıyla), Büyük yapılar, Biten eserler, İmar defteri.
+  - Her yapının kartında bedel, süre ve temel parası simgelerle yazılı. Temel atınca pencere kendiliğinden "Süren işler" sekmesine geçer.
+- Defterdar'ın arzı: hazine, nizam, ordu, donanma, şehir ve şan kutuları simgeli ve tek sırada. İyi gelişmeler ▲, kötüler ▼ ile işaretli.
+- Düzeltmeler: serdar seçme listesinde ve "Devletler" listesinde bazı sözler İngilizcede Türkçe kalıyordu; meydan savaşı sayımı ("zafer, yenilgi") çevrildi.
+
+## 0.95.0: Sağ panel de görsel
+- Haritada ya da sarayda bir ordu, donanma, şehir ya da yabancı devlet seçince açılan sağ panel artık simgeli bir pano.
+  - Ordu: asker sayısı, moral halkası ve durum kutuları; bulunduğu yer; Yürüt, Gemiyle taşı, Böl, Birleştir ve Dur düğmeleri.
+  - Donanma: gemi sayısı, moral ve talim halkaları; Yelken aç, Böl ve Talim düğmeleri.
+  - Şehir: gelir, kale ve asker kaynağı; kuşatma çubuğu; şehirdeki ordular; Kaleyi güçlendir, tersane ve gemi düğmeleri. Padişahken "Asker yaz" ve "İmar" sekmeleri.
+  - Yabancı devlet: hükümdar, şehir, asker ve gemi sayısı; senden güçlü mü zayıf mı; ilişki halkası; Barış, Haraç, Hediye, Ticaret, İttifak, Savaş ve Casus düğmeleri.
+- Düzeltmeler: şehir panelindeki asker yazma listesi ve Enderun vezir listesi dar alanda üst üste biniyordu; İngilizcede "Commander: yok" görünüyordu.
+
+## 0.94.0: Alt pencereler de panoda
+- Devlet panelinden açılan alt pencereler de aynı düzene geçti: üstte halka göstergeler ve sayılar, altta simgeli sekmeler.
+  - Halk ve adalet: adalet ile reaya, esnaf, ulema, asker ve saray çevresinin gönlü halkalarda; sıradaki Divân-ı Mezâlim'e kalan ay. Sekmeler: Adalet, Halkın gönlü, Son hükümler, Kadı teftişi.
+  - Ocak ve ulema: nefer sayısı; moral, disiplin ve ulema halkaları; ulufeye kalan ay; tüfek talimi. Sekmeler: Yeniçeri Ocağı, Ulema, Kanunname, Sultan külliyesi.
+  - Mevsim ve ambar: mevsim, ambar doluluğu, akçenin ayarı, fiyatlar.
+  - Elçiler ve bayramlar: şan, unvanlar, müttefikler, savaşlar. Sekmeler: Bayramlar, Yabancı elçiler, Unvanlar.
+  - İstihbarat ve ticaret: korsan tehdidi halkası, casus ağları, hafiyeler, ticaret geliri.
+  - Enderun: iç oğlanları, yetişen vezirler, yeni oğlanların gelişi.
+  - Dış ilişkiler: Müttefik, Savaş, Komşu ve Uzak sekmeleri. Her devlet bir kart: bayrak harfi, güç karşılaştırması (💪 güçlü, ⚖ denk, 🪶 zayıf) ve ilişki halkası. Eylemler simgeli küçük düğmelerde. Ticaret antlaşması ve ateşkes artık gizlenmeyen etiketler.
+- İngilizcede ilişki sözcükleri ("dost", "mesafeli") çevrilmiyordu; düzeldi.
+
+## 0.93.0: Yan panel pencereleri yeni arayüzde
+- Devlet, Hazine, Ordu, Donanma, Divan, Harem, Günlük ve Menü pencereleri uzun yazı yerine görsel bir panoyla açılır. Üstte halka göstergeler (nizam, rüşvet, disiplin, huzur, sadakat) ve büyük sayılar (hazine, aylık net, asker, gemi) durur. Altta simgeli sekmeler vardır ve bir anda yalnızca bir bölüm görünür.
+- Hazine: gelir ve gider renkli şeritler hâlinde, her kalem kendi simgesiyle. Denetim, borç, Hassa Mimarları ve teknoloji büyük kutucuklarda; vergiler, düzen ve gidişat ayrı sekmelerde.
+- Ordu: her ordu kendi kartında (büyük asker sayısı, moral çubuğu, durum simgesi, serdar). Ordular, kuşatmalar, şehirler ve teknoloji sekmeleri var.
+- Donanma: donanma kartları, tersanede kızak kutuları ve gemi kartları, liman kartları. Deniz mevsimi açık mı kapalı mı tek bakışta görünür.
+- Divan: padişahın, sadrazamın ve kaptan-ı deryanın özeti; has oda, disiplin ve fesat halkaları. Padişah, Vezirler, Taşra, Meclis ve Saray sekmeleri. Vezirler yüz simgeli kartlarda; beceriler simgeyle, eylemler küçük simge düğmelerle.
+- Harem: huzur, Valide, Haseki ve Kızlarağası halkaları. Harem, Hanedan ve Harem kapısı sekmeleri.
+- Günlük (Vakayiname): yıllara bölünmüş zaman şeridi. Her olay simgeli bir satır; dokununca ayrıntısı açılır. Savaş, barış, hanedan gibi türlere göre süzülür.
+- Menü: büyük kutucuklar (kayıt yuvaları, aylık arz, açıklamalar, zamanı akıt ya da durdur, hız, ihsan, nişanlar, ana menü).
+- Devlet (sağ panel): gelir, gider, şehir, şan ve nizam küçük kutularda; savaş ve müttefikler simgeyle; bütün daireler kutucuk ızgarasında.
+- Açıklama metinleri artık varsayılan olarak gizli. Her panonun sağ üstündeki "i" düğmesi ya da Menü'deki "Açıklamalar" kutucuğu bunları açar; tercih saklanır.
+- İngilizcede bin kısaltması artık "k" (45k); önceden "B" yazdığı için milyar gibi okunuyordu.
+
+## 0.92.0: Kızlarağası
+- Harem penceresinin altında "Harem kapısı": Kızlarağası (Darüssaade Ağası), nüfuzu ve sadakatiyle. Üç ayda bir haremden haber getirir (saraydaki fesadın ne durumda olduğunu, Valide ile Haseki arasındaki soğukluğu söyler; sadıksa fesadı biraz söndürür). Altı ayda bir samur kürk hediyesiyle gönlü alınır.
+- 1587'den sonra Haremeyn vakıfları olayı: vakıflar ağaya verilirse harem sakinleşir, ağanın nüfuzu ve saraydaki rüşvet her ay büyür; Bâbüssaade Ağası'nda bırakılabilir ya da artanı hazineye yazılabilir.
+- Nüfuzu çok artan ağa için olay: Mısır'a sürgün (yerine yenisi gelir), Valide Sultan'la dizginleme ya da göz yumma. Eski harem olaylarındaki "ağayı Mısır'a sür" seçenekleri de artık yeni ağayı getirir.
+- Yan paneldeki sekmelerde uyarı noktası: hazine eksideyse Hazine, divanda sorun varsa Divan, savaş ya da seferde Ordu, tersanede iş bitince Donanma, haremin huzuru 30'un altına düşünce Harem işaretlenir. Harem sekmesi artık her zaman görünür.
+
+## 0.91.1: Yan panele Harem
+- Yan panele Harem sekmesi eklendi; altında haremin huzuru yazar (30'un altı kırmızı, 50'nin altı sarı).
+- Telefonda yatay ekranda haber şeridi iki satıra indi; sarayı örtmüyor.
+
+## 0.91.0: Sarayda yan panel ve akan zaman
+- Padişahlıkta üstteki çubuk kalktı. Solda şehzade bölümündeki gibi dar bir yan panel var: Saray, Devlet (nizam), Hazine (altın ve aylık fark), Ordu, Donanma, Divan, Günlük ve Menü. Saray paneli boşalan yeri kullanarak büyüdü.
+- "Ay geçir" düğmesi yok: zaman kendiliğinden akar. Panelin altındaki çubuk ayın ilerleyişini gösterir; düğmeyle durdurulur, yanındakiyle hız seçilir (yavaş, orta, hızlı). Bir pencere, divan sahnesi ya da savaş açıkken zaman bekler. Boşluk ya da Enter zamanı durdurur ve başlatır.
+- Telefonda yatay ekranda panel sıkı bir düzene geçer; dikey ekranda alta iner.
+
+## 0.90.1: Tek Rasathâne
+- Oyunda üç ayrı rasathane vardı: 1577 olayı, Hassa Mimarları'nın "İstanbul Rasathanesi" yapısı ve yeni Rasathâne dairesi. Hepsi tek dairede birleşti. 1577 olayında "Rasathaneyi kur" artık dairenin yapımını başlatır; 1580 fetvasında yıkım daireyi kaldırır, Şeyhülislam'ı ikna etmek zayiçeyi yasaklar. Eski kayıtlarda biten ya da süren Hassa rasathanesi daireye dönüşür.
+- Fetva iki kez gelmez: tarihî fetva ya da Rasathâne'nin kendi fetvası, hangisi önce gelirse.
+- Darüşşifa'nın saraydaki yeri Nakkaşhâne ile çakışıyordu; batı surunun dibine taşındı.
+
+## 0.90.0: Nakkaşhâne
+- Harem'in güneyinde mühürlü yeni daire: Nakkaşhâne (18 bin altın, 4 ay). Seyyid Lokman ve Nakkaş Osman saltanatın resimli kitaplarını yazar.
+- Kitabın konusu saltanattan gelir: zaferle biten seferler için fetihnâme, şehzadelerin sünnet düğünü için surnâme, ilk olarak hünernâme, sonra Şehinşâhnâme ciltleri. Her kitap 18 ay sürer, bitince itibar getirir; en çok altı kitap.
+- İki yılda bir padişah portresi. Portreler çoğalınca ulema "tasvir" tartışması açar.
+- Saltanatın son sözünde nakkaşhânenin kitapları ve portre sayısı anılır.
+
+## 0.89.0: Rasathâne
+- Sarayın batı köşesinde mühürlü yeni bir daire: Takiyüddin'in Rasathânesi (35 bin altın, 8 ay). Açıkken Cebehâne ve tersane geliştirmeleri %10 ucuzlar; ziç tabloları tamamlanınca %18.
+- Rasathânede üç iş: sefer için zayiçe (uğurlu çıkarsa ordunun morali artar, kara çıkarsa düşer), iki yıl süren ziç tabloları (itibar ve kalıcı indirim), dost bir elçiye kandilli saat hediyesi (ilişki artar).
+- Ulema rasathâneden hoşlanmaz: gönülleri ara ara azalır. İki yeni olay: 1577 kuyruklu yıldızı (Takiyüddin Acem'e zafer okur) ve Şeyhülislam'ın yıkım fetvası (yık, medreseyle paylaştır ya da koru). Yıkılırsa on yıl yeniden kurulamaz.
+- Düzeltme: Cebehâne'de "… gerekir" uyarısı İngilizcede Türkçe kalıyordu.
+
+## 0.88.0: İmar: şehirlerin kendi yapısı, harmana bağlı tarlalar
+- Büyük şehirlerin kasabasında Ulu Cami'nin yerinde kendi yapısı durur: İstanbul'da Ayasofya, Edirne'de Selimiye (1575 sonrası), Bursa'da yirmi kubbeli Ulu Cami, Konya'da Mevlânâ Dergâhı, Kudüs'te Kubbetüssahra, Mekke'de Kâbe ve Mescid-i Haram, Şam'da Emevî Camii, Kahire'de Ezher ve sur dışında piramitler.
+- Tarlalar artık yılın harmanına bağlı: bereketli yılda gelir ve tarım katkısı 1,33 kat, kötü yılda 0,67, kıtlıkta 0,4 kat. Bağ ve bostan kışın yarı verir. Tarla arsasının penceresinde son harman ve etkisi yazar.
+- İmar'ın tarla ve değirmenleri harman günü devlet ambarına giren zahireyi artırır (en çok %30).
+
+## 0.87.1: İngilizce sürüm düzeltmeleri
+- Cuma ve Perşembe'ye bağlı olaylar (Cuma kıyafeti, hocanın Cuma dersi, Cuma sohbeti, Regaib Kandili) İngilizcede hiç tetiklenmiyordu: gün adı çevrildiği için Türkçe adla karşılaştırılıyordu. Artık gün numarasıyla bakılıyor.
+- Bozgunda şehit düşen paşanın sahnesi İngilizcede yanlış açılıyordu; paşaların ölüm sebebi artık kayıtta tek dilde tutulup ekranda çevriliyor.
+
+## 0.87.0: Google ile giriş ve bulut kaydı
+- Başlık ekranında **Google ile giriş yap** düğmesi. Giriş yapınca bütün ilerleme (kayıt yerleri, saltanat, ayarlar, nişanlar) hesaba kaydedilir; başka cihazda giriş yapınca kaldığın yerden devam edilir.
+- Her kayıt değişikliği 20 saniye içinde, sekme kapanırken de hemen buluta gider. Kayıtlar gzip ile sıkıştırılıp parçalara bölünür.
+- İki cihazda farklı kayıt varsa oyun sorar: hesabındakini yükle, bu cihazdakini kullan ya da sonra karar ver. Kaydı olmayan yeni bir cihaz hesaptakini kendiliğinden yükler.
+- **claude.ai'daki oyun sayfası:** orada Google penceresi açılamadığı için ilerleme oyuncunun Claude hesabına kendiliğinden kaydedilir (giriş gerekmez).
+
+### Google ile giriş kurulumu (bir kez)
+1. https://console.firebase.google.com → **Proje ekle** (ör. `empeira`).
+2. **Authentication → Sign-in method → Google**'ı aç.
+3. **Firestore Database → Veritabanı oluştur** (production mode), kurallar sekmesine şunu yaz:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{db}/documents {
+       match /empeira/{uid}/kayit/{doc} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+4. **Proje ayarları → Uygulamalarınız → Web (</>)** ile uygulama ekle; çıkan `firebaseConfig`'teki `apiKey`, `authDomain`, `projectId`, `appId` değerlerini `www/js/bulut-ayar.js` dosyasına yaz. (Bu değerler gizli değildir; güvenliği yukarıdaki kurallar sağlar.)
+5. **Authentication → Settings → Authorized domains** listesine oyunun yayınlandığı alan adını ekle (ör. `kullanici.github.io`).
+
+## 0.86.0: kaos ve seçimler, ikinci parti
+- Oyunun ilerisinde devletin karşısına çıkan altı yeni büyük olay (kaos sırasına katılır; her biri kendi koşulunda gelir):
+  - **Altı minare:** Atmeydanı selâtin camii yapılırken ulema Kâbe ile yarışılmaz der. Mekke'ye yedinci minare, dörde indirmek ya da diretmek.
+  - **Büyük kaçgun:** Celali gücü yüksekken köylüler İstanbul'a akar. Vergi muafiyeti, zorla geri gönderme ya da şehirde iskân (tarım, reaya, esnaf).
+  - **Şah'ın barış teklifi:** Safevî savaşı sürerken yıllık ipek karşılığı barış (1612 Nasuh Paşa barışı); daha fazlasını istemek şansa bağlı.
+  - **Kazak akınları ve Hotin:** Lehistan'a padişah başta sefer (cesaret ister), Kırım hanını salmak ya da sert bir name. Ocak disiplini düşükken padişahın sefere çıkması aylar sonra Haile'yi getirebilir.
+  - **Haremde iki güç:** Valide ile Haseki'nin çekişmesi; birinin yanında durmak ya da ikisini de idare etmek.
+  - **Cibali yangını:** hazineden yeniden inşa, vakıflara bırakmak ya da kâgir ev zorunluluğu (bu ferman sonraki büyük yangınları önler).
+
+## 0.85.0: dallar yeniden birleşti
+- Kerem Kaya'nın 0.83.0 sürümü (kanun ve devlet işleri) ile bu taraftaki 0.84.0 (mühürlü daireler) birleşti.
+
+## 0.84.0: mühürlü daireler açıldı
+- Saraydaki üç mühürlü daire artık padişahın emriyle kurulur (bedel ve birkaç ay yapım; yapım sırasında iskele, açılınca kendi binası görünür):
+  - **Darphâne:** açık kaldıkça gelir +%2. Akçe ve fiyat göstergesi, **tağşiş** ve **tashih** (Hazine'deki akçe ayarıyla aynı), yeni **kalpazan avı**. Ayar %70'in altındaysa **bozuk akçe divanı** (1589 Beylerbeyi vakası) gelebilir: başları ver, ulufeyi sağlam akçeyle yeniden öde ya da bostancılarla kapıyı tut.
+  - **Defterhâne:** **yeni tahrir** bir yıl sürer; her biri geliri kalıcı %3 artırır (en çok 4). Tahrir bitince gizlenen tımarlar çıkabilir. **İltizam** peşin para getirir; iki yıl reaya ezilir, gelir %3 düşer.
+  - **Yalı Köşkü ve Bostancı Ocağı:** fesat her ay söner, hal' gününde bastırma şansı +%12. **Kayıkla Boğaz gezisi** ve **bostancıbaşına teftiş emri**.
+- Küçük düzeltme: nizam göstergesinin CSS sınıfı yanlışlıkla çeviriden geçiyordu.
+
 ## 0.83.0: kanun ve devlet işleri
 - Kerem Kaya'nın 0.82.0 sürümü (kaos ve seçimler) bu tarafla birleşti.
 - Yeni saray kartı **Kanun ve devlet işleri**:

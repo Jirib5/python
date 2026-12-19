@@ -25,6 +25,7 @@ import "./divan.js";
 import "./vaults.js";
 import "./rehber.js";
 import { startTutorial, tutorialOn } from "./ogretici.js";
+import { initCloud, onCloud, cloudState, googleSignIn, googleSignOut, googleReady, cloudSaveNow } from "./bulut.js";
 import "./gorevler.js";
 import "./av.js";
 import "./diyarlar.js";
@@ -363,8 +364,38 @@ function showTitle() {
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
   const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION + " · Şeref Ali Kalaycı · Kerem Kaya";
   $("title").hidden = false;
+  renderCloud();
   drawTitle();
 }
+// ---------- bulut kaydı: Claude hesabı ya da Google ile giriş (bulut.js)
+const escH = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const GSVG = '<svg class="tc-gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function renderCloud() {
+  const el = $("t-cloud"); if (!el) return;
+  const c = cloudState(); let h = "";
+  if (c.kind === "claude") h = `<span class="tc-ok">${escH(_t("İlerlemen Claude hesabına kaydediliyor"))}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button>`;
+  else if (c.kind === "google") h = `<span class="tc-ok">${escH(_t`Google ile giriş yapıldı: ${c.user}`)}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button> <button type="button" class="lnk" data-cloud="out">${escH(_t("Çıkış"))}</button>`;
+  else h = `<button type="button" class="b s tc-g" data-cloud="google">${GSVG}<span>${escH(_t("Google ile giriş yap"))}</span></button><small>${escH(_t("İlerlemen hesabına kaydedilsin, başka cihazda devam et."))}</small>`;
+  if (c.kind) h += `<small>${escH(c.busy ? _t("Kaydediliyor…") : c.last ? _t("Son kayıt: ") + new Date(c.last).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "")}</small>`;
+  if (c.err) h += `<small class="tc-err">${escH(_t("Bulut kaydı olmadı: ") + c.err)}</small>`;
+  el.innerHTML = h;
+}
+onCloud(() => { if (!$("title").hidden) renderCloud(); });
+$("t-cloud").addEventListener("click", e => {
+  const b = e.target.closest("[data-cloud]"); if (!b) return; sound("click");
+  const k = b.dataset.cloud;
+  if (k === "now") cloudSaveNow();
+  else if (k === "out") googleSignOut();
+  else if (k === "google") {
+    if (!googleReady()) { modal(_t("Google ile giriş"), _t("Google ile giriş bu sürümde henüz açılmadı: oyunun Google projesi kurulunca çalışacak. O zamana kadar ilerlemen bu cihazda kaydediliyor. claude.ai'daki oyun sayfasında ise ilerlemen Claude hesabına kendiliğinden kaydedilir."), [{ text: _t("Tamam"), main: true }]); return; }
+    googleSignIn().then(r => { if (r && r.err) toast(_t("Giriş olmadı: ") + r.err); });
+  }
+});
+const cloudAsk = text => new Promise(res => modal(_t("Kaydını eşitle"), text, [
+  { text: _t("Hesabındakini yükle"), main: true, fn: () => res(true) },
+  { text: _t("Bu cihazdakini kullan"), fn: () => res(false) },
+  { text: _t("Sonra karar ver"), fn: () => res(null) },
+]));
 function hideTitle() {
   $("title").hidden = true; R.hold = false; last = performance.now();
   grantSupporter();
@@ -488,6 +519,7 @@ if (hadSave) {
   showTitle();
 }
 requestAnimationFrame(frame);
+initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
 try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}
 

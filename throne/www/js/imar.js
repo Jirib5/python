@@ -9,6 +9,7 @@ import { terrFor, ownEdges } from "./worldmap.js";
 import { monthIdx, logEv, ownedBy, GEO } from "./realm.js";
 import { courtFx, scaledCost, build as stateBuild, buildCost, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { BUILDING } from "./devlet.js";
+import { HASAT } from "./mevsim.js";
 import { showCourt } from "./courtui.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
@@ -88,7 +89,9 @@ export const imarBusy = g => { const I = g.court && g.court.im; if (!I) return 0
 export function imarMonth(g, R) {
   if (!g.court || g.player !== "osm") return;
   const C = g.court, I = ensureIm(g), now = monthIdx(g);
-  let inc = 0, unrest = 0; const B = { tarim: 0, ticaret: 0, zanaat: 0 };
+  let inc = 0, unrest = 0, ekin = 0; const B = { tarim: 0, ticaret: 0, zanaat: 0 };
+  // tarlalar yılın harmanına bağlı: bereketli yılda 1,33 kat, kıtlıkta 0,4 kat; bağ ve bostan kışın yarı verir
+  const M = C.mev, hm = M && M.hasat && HASAT[M.hasat] ? HASAT[M.hasat].v / 12 : 1, winter = g.m === 11 || g.m <= 1;
   for (const p in I.p) {
     if (g.owner[p] !== "osm") continue;
     for (const i in I.p[p].pl) {
@@ -99,11 +102,13 @@ export function imarMonth(g, R) {
         logEv(g, PROV[p].name + ": " + kName(x.b), _t`${PROV[p].name} şehrinde ${kName(x.b)} tamamlandı.`, "olay", ["osm"]);
       }
       if (x.e > now || K[x.b].st) continue;
-      const f = K[x.b].fx; inc += (f.inc || 0) * Math.max(3, PROV[p].inc); unrest += f.unrest || 0;
-      for (const k in B) B[k] += f[k] || 0;
+      const f = K[x.b].fx, out = K[x.b].area === "out", m = out ? hm * (winter && (x.b === "bag" || x.b === "bostan") ? 0.5 : 1) : 1;
+      inc += (f.inc || 0) * Math.max(3, PROV[p].inc) * m; unrest += f.unrest || 0;
+      for (const k in B) B[k] += (f[k] || 0) * (k === "tarim" ? m : 1);
+      if (x.b === "tarla") ekin += 1; else if (x.b === "degirmen") ekin += 1.5;
     }
   }
-  C.imarInc = inc; for (const k in B) B[k] = Math.min(12, B[k]); C.imarB = B;
+  C.imarInc = inc; C.imarEkin = ekin; for (const k in B) B[k] = Math.min(12, B[k]); C.imarB = B;
   if (unrest) courtFx.unrest(g, Math.max(-0.012, unrest));
   // zorla alınan arsanın sahibi bir gün divana gelir
   if (R && I.zor.length && now - I.last >= 4 && Math.random() < 0.22) {
@@ -352,7 +357,8 @@ function plotModal(i) {
     const c = kCost(g, id), e = canBuild(g, p, i, id), f = K[id].st ? BUILDING[id].fx : K[id].fx;
     return `<button type="button" class="rwi-opt" data-imb="${id}"${e ? ` disabled title="${esc(e)}"` : ""}><b>${esc(kName(id))}</b><small>${c} ${esc(_t("bin altın"))} · ${K[id].mo} ${esc(_t("ay"))} · ${esc(fxText(f))}</small><span>${esc(kInfo(id))}</span></button>`;
   }).join("");
-  modal(_t("Arsa") + " · " + PROV[p].name, `<p class="rw-tip">${esc(kind)}${free ? "" : " " + esc(_t("Önce sahibinden alınmalı: bedel, kadı ya da ferman."))}</p><div class="rwi-opts">${rows || `<p class="rw-tip">${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>`, [{ text: _t("Vazgeç"), small: true }], "", true);
+  const Mv = g.court.mev, hk = Mv && Mv.hasat && HASAT[Mv.hasat], hasatLine = pl.area === "out" && hk ? `<p class="rw-tip">${esc(_t`Son harman ${hk.t} geçti: tarlalar bu yıl olağan gelirin %${Math.round(hk.v / 12 * 100)} kadarını veriyor. Tarla ve değirmenler harmanda devlet ambarına da katkı yapar.`)}</p>` : "";
+  modal(_t("Arsa") + " · " + PROV[p].name, `<p class="rw-tip">${esc(kind)}${free ? "" : " " + esc(_t("Önce sahibinden alınmalı: bedel, kadı ya da ferman."))}</p>${hasatLine}<div class="rwi-opts">${rows || `<p class="rw-tip">${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>`, [{ text: _t("Vazgeç"), small: true }], "", true);
   $("m-body").querySelectorAll("[data-imb]").forEach(b => b.addEventListener("click", () => order(g, p, i, b.dataset.imb, changed)));
 }
 function fxText(f) {
@@ -453,7 +459,7 @@ function drawTown(ctx, w, h, t) {
   if (T.kale) { const kx = 150, ky = T.port ? 150 : 110; x.fillStyle = "#b8a684"; x.fillRect(kx - 40, ky - 10, 80, 46); for (const dx of [-40, 30]) { x.fillStyle = "#a89470"; x.fillRect(kx + dx, ky - 26, 14, 62); } x.fillStyle = "#8a1c14"; x.fillRect(kx, ky - 40, 2, 30); x.fillStyle = "#c0392b"; x.fillRect(kx + 2, ky - 40, 16, 10); }
   // çarşı, ulu cami, kadı konağı
   x.fillStyle = "#e2d4b4"; x.fillRect(520, 262, 120, 64); for (let k = 0; k < 4; k++) dome(x, 535 + k * 30, 262, 10); lbl(x, _t("Çarşı"), 580, 300, c);
-  x.fillStyle = "#eee4cc"; x.fillRect(368, 262, 112, 62); dome(x, 424, 262, 22); minaret(x, 372, 324, 64); lbl(x, _t("Ulu Cami"), 424, 300, c);
+  if (!landmark(x, p, g, t, c)) { x.fillStyle = "#eee4cc"; x.fillRect(368, 262, 112, 62); dome(x, 424, 262, 22); minaret(x, 372, 324, 64); lbl(x, _t("Ulu Cami"), 424, 300, c); }
   house(x, 380, 362, 90, 56, "#7a5a3a"); lbl(x, _t("Kadı konağı"), 425, 410, c);
   // arsalar
   T.plots.forEach((pl, i) => {
@@ -483,6 +489,21 @@ function drawTown(ctx, w, h, t) {
   ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   const L = [["rgba(255,240,190,.9)", _t("Mîrî arsa")], ["rgba(230,140,110,.9)", _t("Özel mülk")], ["rgba(120,200,140,.9)", _t("Vakıf")]];
   L.forEach(([col, n], i) => { const y = h - 70 + i * 18; ctx.fillStyle = "rgba(20,8,6,.7)"; ctx.fillRect(10, y - 8, 118, 16); ctx.strokeStyle = col; ctx.setLineDash([4, 3]); ctx.strokeRect(16, y - 5, 16, 10); ctx.setLineDash([]); ctx.fillStyle = "#f3e3c0"; ctx.fillText(n, 38, y); });
+}
+// büyük şehirlerin kendi yapısı: Ulu Cami'nin yerinde durur (0.88)
+const LANDMARK = {
+  istanbul: { n: () => _t("Ayasofya"), d: x => { x.fillStyle = "#dba88c"; x.fillRect(362, 266, 124, 58); dome(x, 424, 266, 30, "#8a96a0"); dome(x, 384, 272, 12, "#8a96a0"); dome(x, 464, 272, 12, "#8a96a0"); for (const mx of [356, 492]) minaret(x, mx, 324, 70); for (const mx of [366, 482]) minaret(x, mx, 324, 58); } },
+  edirne: { from: 1575, n: () => _t("Selimiye Camii"), d: x => { x.fillStyle = "#eee4cc"; x.fillRect(366, 268, 116, 56); dome(x, 424, 268, 34); for (const mx of [358, 368, 480, 490]) minaret(x, mx, 324, 86); } },
+  bursa: { n: () => _t("Ulu Cami (yirmi kubbe)"), d: x => { x.fillStyle = "#eee4cc"; x.fillRect(362, 256, 124, 68); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) dome(x, 375 + k * 24.5, 262 + r * 15, 8.5); minaret(x, 356, 324, 66); minaret(x, 492, 324, 66); } },
+  konya: { n: () => _t("Mevlânâ Dergâhı"), d: (x, t) => { x.fillStyle = "#eee4cc"; x.fillRect(368, 278, 112, 46); x.fillStyle = "#3f9a7a"; x.fillRect(414, 246, 20, 32); x.beginPath(); x.moveTo(410, 246); x.lineTo(424, 214); x.lineTo(438, 246); x.closePath(); x.fill(); x.strokeStyle = "#2f7a5e"; x.lineWidth = 1.5; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(417 + k * 5, 278); x.lineTo(417 + k * 5, 246); x.stroke(); } dome(x, 388, 278, 10); dome(x, 460, 278, 10); minaret(x, 472, 324, 52); } },
+  kudus: { n: () => _t("Kubbetüssahra"), d: x => { x.fillStyle = "#d8cfbe"; x.fillRect(352, 300, 144, 24); x.fillStyle = "#2f6fa8"; x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; x.lineTo(424 + Math.cos(a) * 40, 290 + Math.sin(a) * 18); } x.closePath(); x.fill(); x.fillRect(392, 270, 64, 22); dome(x, 424, 270, 22, "#e0b33a"); } },
+  mekke: { n: () => _t("Kâbe ve Mescid-i Haram"), d: x => { x.fillStyle = "#e9e0cc"; x.fillRect(350, 250, 148, 76); x.fillStyle = "#cfc4ac"; for (let k = 0; k < 10; k++) { dome(x, 358 + k * 14.5, 256, 6); dome(x, 358 + k * 14.5, 322, 6); } x.fillStyle = "#1a1a1a"; x.fillRect(410, 276, 28, 28); x.fillStyle = "#c9a24a"; x.fillRect(410, 283, 28, 3); for (const [mx, my] of [[346, 326], [502, 326], [346, 252], [502, 252], [380, 252], [468, 252]]) minaret(x, mx, my, 50); } },
+  sam: { n: () => _t("Emevî Camii"), d: x => { x.fillStyle = "#e6dcc4"; x.fillRect(346, 276, 156, 48); x.fillStyle = "#d4c8ac"; x.fillRect(408, 258, 32, 20); dome(x, 424, 258, 16); for (const mx of [350, 424, 498]) minaret(x, mx, mx === 424 ? 258 : 324, 58); } },
+  kahire: { n: () => _t("Ezher Camii"), d: x => { x.fillStyle = "#e2d2b0"; x.fillRect(366, 266, 116, 58); dome(x, 424, 266, 18); for (const mx of [372, 400, 476]) minaret(x, mx, 324, 60); x.save(); x.globalAlpha = 0.9; x.fillStyle = "#d8bc7a"; for (const [px, ps] of [[930, 46], [978, 34]]) { x.beginPath(); x.moveTo(px - ps, 630); x.lineTo(px, 630 - ps * 1.1); x.lineTo(px + ps, 630); x.closePath(); x.fill(); } x.restore(); } },
+};
+function landmark(x, p, g, t, c) {
+  const L = LANDMARK[p]; if (!L || (L.from && g.y < L.from)) return false;
+  L.d(x, t); lbl(x, L.n(), 424, 300, c); return true;
 }
 function lbl(x, s, cx, cy, c, hi) {
   const fs = Math.max(10, 13 / Math.sqrt(c.z)) / c.z * 1.2;
