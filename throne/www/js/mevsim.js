@@ -126,7 +126,7 @@ export function mevsimMonth(g, R) {
     const w = [0.12 - sh * 0.04, 0.28 - sh * 0.05, 0.35 - sh * 0.02, 0.18 + sh * 0.06, 0.07 + sh * 0.05].map(x => Math.max(0.01, x));
     let r = Math.random() * w.reduce((a, b) => a + b), key = "orta";
     for (let i = 0; i < 5; i++) { r -= w[i]; if (r <= 0) { key = HKEYS[i]; break; } }
-    M.hasat = key; M.kot = 0; const gain = HASAT[key].v * (1 + M.lvl * 0.05);
+    M.hasat = key; M.kot = 0; const gain = HASAT[key].v * (1 + M.lvl * 0.05) * (1 + Math.min(0.3, (C.imarEkin || 0) * 0.02));   // İmar'ın tarla ve değirmenleri ambarı büyütür
     logEv(g, _t`Hasat: ${HASAT[key].t}`, _t`Bu yılın harmanı ${HASAT[key].t} geçti.`, "olay", ["osm"]); note(g, _t`Hasat ${HASAT[key].t}`);
     if (key === "kitlik") { mod(g, "reaya", -4); M.kitN = (M.kitN || 0) + 1; }
     if (busy() < 3) R.events.push({ court: harvestScene(g, key, gain) }); else M.ambar = Math.min(ambarCap(M), M.ambar + gain);

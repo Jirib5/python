@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.88.0: İmar: şehirlerin kendi yapısı, harmana bağlı tarlalar
+- Büyük şehirlerin kasabasında Ulu Cami'nin yerinde kendi yapısı durur: İstanbul'da Ayasofya, Edirne'de Selimiye (1575 sonrası), Bursa'da yirmi kubbeli Ulu Cami, Konya'da Mevlânâ Dergâhı, Kudüs'te Kubbetüssahra, Mekke'de Kâbe ve Mescid-i Haram, Şam'da Emevî Camii, Kahire'de Ezher ve sur dışında piramitler.
+- Tarlalar artık yılın harmanına bağlı: bereketli yılda gelir ve tarım katkısı 1,33 kat, kötü yılda 0,67, kıtlıkta 0,4 kat. Bağ ve bostan kışın yarı verir. Tarla arsasının penceresinde son harman ve etkisi yazar.
+- İmar'ın tarla ve değirmenleri harman günü devlet ambarına giren zahireyi artırır (en çok %30).
+
 ## 0.87.1: İngilizce sürüm düzeltmeleri
 - Cuma ve Perşembe'ye bağlı olaylar (Cuma kıyafeti, hocanın Cuma dersi, Cuma sohbeti, Regaib Kandili) İngilizcede hiç tetiklenmiyordu: gün adı çevrildiği için Türkçe adla karşılaştırılıyordu. Artık gün numarasıyla bakılıyor.
 - Bozgunda şehit düşen paşanın sahnesi İngilizcede yanlış açılıyordu; paşaların ölüm sebebi artık kayıtta tek dilde tutulup ekranda çevriliyor.
