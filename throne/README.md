@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.90.1: Tek Rasathâne
+- Oyunda üç ayrı rasathane vardı: 1577 olayı, Hassa Mimarları'nın "İstanbul Rasathanesi" yapısı ve yeni Rasathâne dairesi. Hepsi tek dairede birleşti. 1577 olayında "Rasathaneyi kur" artık dairenin yapımını başlatır; 1580 fetvasında yıkım daireyi kaldırır, Şeyhülislam'ı ikna etmek zayiçeyi yasaklar. Eski kayıtlarda biten ya da süren Hassa rasathanesi daireye dönüşür.
+- Fetva iki kez gelmez: tarihî fetva ya da Rasathâne'nin kendi fetvası, hangisi önce gelirse.
+- Darüşşifa'nın saraydaki yeri Nakkaşhâne ile çakışıyordu; batı surunun dibine taşındı.
+
 ## 0.90.0: Nakkaşhâne
 - Harem'in güneyinde mühürlü yeni daire: Nakkaşhâne (18 bin altın, 4 ay). Seyyid Lokman ve Nakkaş Osman saltanatın resimli kitaplarını yazar.
 - Kitabın konusu saltanattan gelir: zaferle biten seferler için fetihnâme, şehzadelerin sünnet düğünü için surnâme, ilk olarak hünernâme, sonra Şehinşâhnâme ciltleri. Her kitap 18 ay sürer, bitince itibar getirir; en çok altı kitap.

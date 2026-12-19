@@ -42,7 +42,19 @@ export const DAIRE = {
     d: () => _t("Müneccimbaşı Takiyüddin, Tophane sırtında yıldızları ölçecek bir rasathâne istiyor: dev usturlablar, duvar kadranları, kandilli saatler. Kurulursa topçunun, gemicinin ve kâtibin hesabı düzelir. Ulema ise göğün sırlarına bakılmasından hoşlanmaz."),
     od: () => _t("Kulenin tepesinde halkalı küre dönüyor, kâtipler gece boyu yıldızların yerini yazıyor. Cebehâne ve tersane geliştirmeleri daha ucuza çıkar. Ama medreselerde rasathâne lafı açılınca kaşlar çatılıyor.") },
 };
-export const dr = g => { const C = g.court; if (!C.dr) C.dr = { b: {}, kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99 }; const D = C.dr; if (!D.eser) { D.eser = []; D.kitap = null; D.port = -99; D.portN = 0; } if (D.zay == null) { D.zay = -99; D.zic = null; D.zicOk = 0; D.saat = -99; D.yik = -999; D.med = 0; } return D; };
+const DR_DEF = { kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99, zay: -99, zic: null, zicOk: 0, saat: -99, yik: -999, med: 0, kitap: null, port: -99, portN: 0 };
+export const dr = g => {
+  const C = g.court; if (!C.dr) C.dr = { b: {} }; const D = C.dr;
+  if (!D.b) D.b = {}; if (!D.eser) D.eser = [];
+  for (const k in DR_DEF) if (D[k] === undefined) D[k] = DR_DEF[k];
+  // 0.90.1: Hassa Mimarları'nın eski "İstanbul Rasathanesi" yapısı artık Rasathâne dairesidir
+  const P = C.pad; if (P && !D.b.rasat) {
+    const w = (P.work || []).find(x => x.id === "rasathane"), t = monthIdx(g);
+    if (P.done && P.done.rasathane != null) { D.b.rasat = { s: t, e: t, done: 1 }; delete P.done.rasathane; }
+    else if (w) { D.b.rasat = { s: t, e: t + Math.max(1, Math.round((1 - w.prog) * 8)) }; P.work = P.work.filter(x => x !== w); }
+  }
+  return D;
+};
 // 1 açık, 0–1 arası yapım ilerleyişi, null kurulmamış
 export function daireState(g) {
   if (!g.court || !g.court.dr) return {};
@@ -87,8 +99,8 @@ export function nakEpilogue(g) {
 export const yaliBonus = g => (g.court && isOpen(g, "yali") ? 0.12 : 0);
 
 export function daireMonth(g, R) {
-  const C = g.court; if (!C || !C.dr) return;
-  const D = C.dr, t = now(g);
+  const C = g.court; if (!C) return;
+  const D = dr(g), t = now(g);
   for (const id in D.b) { const b = D.b[id]; if (!b.done && t >= b.e) { b.done = 1; fx.pres(g, 3); logEv(g, DAIRE[id].n(), _t`${DAIRE[id].n()} kuruldu; mührü söküldü.`, "olay", ["osm"]); } }
   // tahrir biter
   if (D.tah && t >= D.tah.e) {
@@ -104,6 +116,7 @@ export function daireMonth(g, R) {
   // rasathâne: ziç tabloları, ulemanın homurtusu, geliştirme indirimi (court.js techCost)
   if (D.kitap && t >= D.kitap.e) { const k = D.kitap; D.kitap = null; D.eser.push({ k: k.k, a: k.a, y: g.y }); fx.pres(g, 5); logEv(g, eserName(k), _t`${eserName(k)} tamamlandı. Nakkaşhânenin minyatürleri Has Oda'da padişaha sunuldu.`, "olay", ["osm"]); }
   if (D.zic && t >= D.zic.e) { D.zic = null; D.zicOk = 1; fx.pres(g, 6); logEv(g, _t("Ziç-i Şehinşâhî"), _t("Rasathânenin yıldız tabloları tamamlandı. Takvim düzeldi; topçu ve gemici hesapları yeni cetvellerle yapılıyor."), "olay", ["osm"]); }
+  if (isOpen(g, "rasat") && C.flags) C.flags.rasathane = 1;
   if (isOpen(g, "rasat") && !D.med && roll(0.2)) { const U = C.ulema; if (U && U.rel != null) U.rel = clamp(U.rel - 1, 0, 100); }
   C.rasatMul = isOpen(g, "rasat") ? (D.zicOk ? 0.82 : 0.9) : 1;
   C.drMul = mulOf(g);

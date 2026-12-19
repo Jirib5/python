@@ -111,7 +111,6 @@ export const PROJ = [
   { id: "kasimpasa", n: () => _t("Kasımpaşa tersane gözleri"), cost: 34, mo: 6, from: 1566, info: () => _t("Haliç kıyısına yeni kızaklar. İstanbul'da 4 kızak daha açılır; gemiler bir ay erken ve daha ucuza yapılır."), done: () => _t("Kasımpaşa'da yeni gözler tamam. Haliç baştan başa kızak oldu.") },
   { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, from: 1566, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
   { id: "harem", n: () => _t("Harem-i Hümâyun'un genişletilmesi"), cost: 20, mo: 5, from: 1574, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
-  { id: "rasathane", n: () => _t("İstanbul Rasathanesi"), cost: 24, mo: 6, from: 1575, info: () => _t("Takiyüddin Efendi'nin gözlemevi, Tophane sırtlarında. Âlimlerin dünyada şanı yükselir; ama bazı ulema bunu uğursuz sayar."), done: () => _t("Rasathane tamam. Takiyüddin Efendi ilk gece kuyruklu yıldızı izledi.") },
   { id: "yenicami", n: () => _t("Yeni Cami (Eminönü)"), cost: 40, mo: 8, from: 1597, info: () => _t("Eminönü'nde, Haliç'in ağzında Valide Sultan'ın camii. Davud Ağa'nın planı; çarşı ve hünkâr kasrıyla. Şan getirir, Valide'nin nüfuzunu artırır."), done: () => _t("Eminönü'nde Yeni Cami'nin kubbesi kapandı. Haliç'ten bakan herkes onu görüyor.") },
   { id: "selatin", n: () => _t("Atmeydanı Selâtin Camii"), cost: 85, mo: 10, from: 1606, info: () => _t("Atmeydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("Atmeydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
 ];
@@ -177,7 +176,6 @@ function applyDone(g, id) {
   if (id === "kasimpasa") bi.tersane = 1;
   if (id === "yeniodalar") { C.disiplin = clamp(C.disiplin + 8, 0, 100); bi.kisla = 1; }
   if (id === "harem") { k.pres += 6; C.nizam = clamp(C.nizam + 1, 0, 100); }
-  if (id === "rasathane") { k.pres += 8; C.nizam = clamp(C.nizam - 1, 0, 100); }
   if (id === "yenicami") { k.pres += 8; k.unrest = Math.max(0, k.unrest - 0.02); const H = C.harem; if (H && H.valide && H.valide.alive) H.valide.nufuz = clamp(H.valide.nufuz + 5, 0, 100); }
   if (id === "selatin") { k.pres += 18; C.nizam = clamp(C.nizam + 4, 0, 100); k.unrest = Math.max(0, k.unrest - 0.03); if (C.adl) C.adl.k.ulema = clamp(C.adl.k.ulema + 6, 0, 100); }
 }

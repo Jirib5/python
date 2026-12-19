@@ -47,8 +47,8 @@ addKaos({
   },
   // Şeyhülislam fetvası: rasathâne yıkılsın mı? (Ocak 1580)
   rasatFetva: {
-    ok: g => { const D = g.court.dr; if (!D || !isOpen(g, "rasat") || D.med) return false; const b = D.b.rasat; return monthIdx(g) - b.e >= 18 && (!g.court.ulema || g.court.ulema.rel < 65 || roll(0.3)); }, once: 1, w: 5,
-    sc: g => ({
+    ok: g => { const D = g.court.dr; if (!D || !isOpen(g, "rasat") || D.med || (g.court.done && g.court.done.ag_rasathane2)) return false; const b = D.b.rasat; return monthIdx(g) - b.e >= 18 && (!g.court.ulema || g.court.ulema.rel < 65 || roll(0.3)); }, once: 1, w: 5,
+    sc: g => (g.court.done && (g.court.done.ag_rasathane2 = monthIdx(g)), {
       bg: "divan", t: _t("Rasathâneye fetva"), who: ["kazasker", "muneccim"],
       x: _t("Şehirde veba var, doğuda ordu bozgun haberleri getiriyor. Şeyhülislam fetvasını yazdı: göğün sırlarını gözetlemek uğursuzluk getirir, rasathâne yıkılmalı. Ulema ve vaizler aynı sözü kürsülerde tekrarlıyor.") + "\n\n" + _t("Takiyüddin ölçümlerinin yarım kalacağını söylüyor."),
       adv: [["kazasker", _t("Fetva verilmiştir padişahım. Vebanın sebebi orada aranıyor.")], ["muneccim", _t("Hünkârım, yıldızlar kimseye kötülük etmez. Bu tablolar yüz yıl gemicinin yolunu gösterir.")]],
