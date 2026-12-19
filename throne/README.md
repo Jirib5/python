@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.95.0: Sağ panel de görsel
+- Haritada ya da sarayda bir ordu, donanma, şehir ya da yabancı devlet seçince açılan sağ panel artık simgeli bir pano.
+  - Ordu: asker sayısı, moral halkası ve durum kutuları; bulunduğu yer; Yürüt, Gemiyle taşı, Böl, Birleştir ve Dur düğmeleri.
+  - Donanma: gemi sayısı, moral ve talim halkaları; Yelken aç, Böl ve Talim düğmeleri.
+  - Şehir: gelir, kale ve asker kaynağı; kuşatma çubuğu; şehirdeki ordular; Kaleyi güçlendir, tersane ve gemi düğmeleri. Padişahken "Asker yaz" ve "İmar" sekmeleri.
+  - Yabancı devlet: hükümdar, şehir, asker ve gemi sayısı; senden güçlü mü zayıf mı; ilişki halkası; Barış, Haraç, Hediye, Ticaret, İttifak, Savaş ve Casus düğmeleri.
+- Düzeltmeler: şehir panelindeki asker yazma listesi ve Enderun vezir listesi dar alanda üst üste biniyordu; İngilizcede "Commander: yok" görünüyordu.
+
 ## 0.94.0: Alt pencereler de panoda
 - Devlet panelinden açılan alt pencereler de aynı düzene geçti: üstte halka göstergeler ve sayılar, altta simgeli sekmeler.
   - Halk ve adalet: adalet ile reaya, esnaf, ulema, asker ve saray çevresinin gönlü halkalarda; sıradaki Divân-ı Mezâlim'e kalan ay. Sekmeler: Adalet, Halkın gönlü, Son hükümler, Kadı teftişi.
