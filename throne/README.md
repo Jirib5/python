@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.93.0: Yan panel pencereleri yeni arayüzde
+- Devlet, Hazine, Ordu, Donanma, Divan, Harem, Günlük ve Menü pencereleri uzun yazı yerine görsel bir panoyla açılır. Üstte halka göstergeler (nizam, rüşvet, disiplin, huzur, sadakat) ve büyük sayılar (hazine, aylık net, asker, gemi) durur. Altta simgeli sekmeler vardır ve bir anda yalnızca bir bölüm görünür.
+- Hazine: gelir ve gider renkli şeritler hâlinde, her kalem kendi simgesiyle. Denetim, borç, Hassa Mimarları ve teknoloji büyük kutucuklarda; vergiler, düzen ve gidişat ayrı sekmelerde.
+- Ordu: her ordu kendi kartında (büyük asker sayısı, moral çubuğu, durum simgesi, serdar). Ordular, kuşatmalar, şehirler ve teknoloji sekmeleri var.
+- Donanma: donanma kartları, tersanede kızak kutuları ve gemi kartları, liman kartları. Deniz mevsimi açık mı kapalı mı tek bakışta görünür.
+- Divan: padişahın, sadrazamın ve kaptan-ı deryanın özeti; has oda, disiplin ve fesat halkaları. Padişah, Vezirler, Taşra, Meclis ve Saray sekmeleri. Vezirler yüz simgeli kartlarda; beceriler simgeyle, eylemler küçük simge düğmelerle.
+- Harem: huzur, Valide, Haseki ve Kızlarağası halkaları. Harem, Hanedan ve Harem kapısı sekmeleri.
+- Günlük (Vakayiname): yıllara bölünmüş zaman şeridi. Her olay simgeli bir satır; dokununca ayrıntısı açılır. Savaş, barış, hanedan gibi türlere göre süzülür.
+- Menü: büyük kutucuklar (kayıt yuvaları, aylık arz, açıklamalar, zamanı akıt ya da durdur, hız, ihsan, nişanlar, ana menü).
+- Devlet (sağ panel): gelir, gider, şehir, şan ve nizam küçük kutularda; savaş ve müttefikler simgeyle; bütün daireler kutucuk ızgarasında.
+- Açıklama metinleri artık varsayılan olarak gizli. Her panonun sağ üstündeki "i" düğmesi ya da Menü'deki "Açıklamalar" kutucuğu bunları açar; tercih saklanır.
+- İngilizcede bin kısaltması artık "k" (45k); önceden "B" yazdığı için milyar gibi okunuyordu.
+
 ## 0.92.0: Kızlarağası
 - Harem penceresinin altında "Harem kapısı": Kızlarağası (Darüssaade Ağası), nüfuzu ve sadakatiyle. Üç ayda bir haremden haber getirir (saraydaki fesadın ne durumda olduğunu, Valide ile Haseki arasındaki soğukluğu söyler; sadıksa fesadı biraz söndürür). Altı ayda bir samur kürk hediyesiyle gönlü alınır.
 - 1587'den sonra Haremeyn vakıfları olayı: vakıflar ağaya verilirse harem sakinleşir, ağanın nüfuzu ve saraydaki rüşvet her ay büyür; Bâbüssaade Ağası'nda bırakılabilir ya da artanı hazineye yazılabilir.
