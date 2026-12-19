@@ -87,7 +87,7 @@ const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp
 export function kizlarHtml(g) {
   const K = kiz(g); if (!K || !g.court.harem) return "";
   const t = monthIdx(g), hc = t - K.haber < 3, dc = t - K.hed < 6;
-  return `<h3 class="hk-h">${esc(_t("Harem kapısı"))}</h3><div class="hk-ks"><div class="hk-k"><b>${esc(kizName(K))}</b><span>${esc(_t("Kızlarağası (Darüssaade Ağası)"))}${K.vakif ? " · " + esc(_t("Haremeyn vakıfları onda")) : ""}</span>
+  return `<div class="hk-ks"><div class="hk-k"><b>${esc(kizName(K))}</b><span>${esc(_t("Kızlarağası (Darüssaade Ağası)"))}${K.vakif ? " · " + esc(_t("Haremeyn vakıfları onda")) : ""}</span>
     <span>${esc(_t("Nüfuz"))} ${bar(K.nufuz, K.nufuz >= 70 ? "#c0392b" : "#b48ac9")}</span><span>${esc(_t("Sadakat"))} ${bar(K.sad, K.sad < 35 ? "#c0392b" : "#9db37a")}</span>
     <button type="button" class="b s" data-hrm="kizhaber:0"${hc ? " disabled" : ""}>${esc(_t("Haremden haber al"))}</button>
     <button type="button" class="b s" data-hrm="kizhediye:0"${dc ? " disabled" : ""}>${esc(_t("Samur kürk hediye et"))} · ${scaledCost(g, 4)}</button></div></div>

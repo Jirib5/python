@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 0.92.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.93.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,8 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.93.0 (lucid-dirac): yeni js/pano.js (ring, stat, tile, tiles, strip, hub/hubClick, mbar, empty, goodCol/badCol, tipsOn/toggleTips/applyTips). hub(key, panes) bütün bölümleri çizer, yalnız seçileni gösterir; sekme değişimi yeniden çizmez, seçim HUB[key]'de kalır. Açıklamalar: body.tips-on yoksa #modal.rwm .rw-tip ve #rw-side .rw-tip gizli (localStorage throne_tips). realmui: financeModal0, techHtml/techModal0, armyCard/fleetCard/cityCard, myArmiesModal (ordu:ord/kus/seh/tek), fleetModal (fleet:don/ter/lim), yardHtml (pn-slip, pn-ship), courtModal0 + pashaCard + palaceParts (divan:pad/vez/tas/mec/sar; palaceCards kaldırıldı), haremModal0 (harem:har/han/kap; haremHtml(g, "ust"|"kids")), chronModal (KIND simgeleri; chron:all + türler), menu + menuAct (data-mn), renderSide devlet dalı kutucuklu. Tıklama: pnClick (data-hub, data-tips) hem #realm hem #m-body'de. CSS style.css sonunda "0.93 Pano". worldmap kfmt _t("B")/_t(",") → en "k"/".". Test: scratchpad pn_t.js (her sekme ve eylem).
 
 - 0.92.0 (lucid-dirac): kizlar.js (C.kiz {n,nufuz,sad,vakif,haber,hed,guc}; kizlarMonth döngüde haremMonth sonrası; kizlarHtml Harem penceresinin altına; kizAct data-hrm kizhaber/kizhediye; kizSurgun harem.js agarusvet ve kaos.js hal olayında). kaos2 haremeyn (1587+). Konuşan: mevcut "kizlaragasi". realmui navTick DOT eşlemesi palaceBadges üzerinden.
 

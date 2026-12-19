@@ -272,7 +272,7 @@ function badge(ctx, x, y, text, col, fs, sel) {
   ctx.fillStyle = sel ? "#2a1408" : "#f4e7cc"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 0.5);
   ctx.textBaseline = "alphabetic";
 }
-export const kfmt = n => n >= 1000 ? (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(".", ",")) + "B" : String(Math.round(n));
+export const kfmt = n => n >= 1000 ? (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(".", _t(","))) + _t("B") : String(Math.round(n));   // B: bin (İngilizcede k)
 
 // Ana çizim. st: { t, anim: {k (0..1), moves, battles, conquests}, sel, hover, preview }
 export function drawWorld(ctx, w, h, G, st) {
