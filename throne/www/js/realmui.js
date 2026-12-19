@@ -400,6 +400,8 @@ function imarDefter() {
   }).join("");
   return `<p class="rw-tip">${esc(_t("Şehre dokun: inşa paneli açılır."))}</p><div class="rw-imars">${head}${rows}</div>`;
 }
+// paşanın ölüm sebebi kayıtta Türkçe kod olarak durur; ekranda çevrilir
+const causeWord = c => ({ "şehit": _t("şehit"), "yaşlılık": _t("yaşlılık"), "idam": _t("idam"), "firar": _t("firar"), "sürgün": _t("sürgün") })[c] || c || "";
 function clickPalace(sx, sy) {
   if (U.busy) return;
   const H = hallAt(sx, sy);
@@ -760,7 +762,7 @@ function courtModal0() {
       <span class="rw-ps">${A ? _t("Ordu: ") + esc(PROV[A.p].name) + " (" + kfmt(A.n) + ")" : _t("İstanbul'da")}</span></div>
       <div class="rw-pacts"><button type="button" class="b s" data-rwp="bahsis:${id}">Bahşiş ver (${scaledCost(G, 10)})</button>${C.sadr !== id ? _t`<button type="button" class="b s" data-rwp="sadr:${id}">Sadrazam yap</button>` : ""}${C.kaptan !== id ? _t`<button type="button" class="b s" data-rwp="kaptan:${id}">Kaptan-ı derya yap</button>` : ""}${C.sadr === id || C.kaptan === id ? _t`<button type="button" class="b s" data-rwp="azl:${id}">Azlet</button>` : ""}<button type="button" class="b s danger" data-rwp="katl:${id}">Siyaseten katl</button></div></div>`;
   }).join("");
-  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => esc(PASHAS[id].short) + " (" + esc(C.p[id].cause || "") + ")").join(", ");
+  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => esc(PASHAS[id].short) + " (" + esc(causeWord(C.p[id].cause)) + ")").join(", ");
   modal(_t("Divân-ı Hümâyun"), palaceCards() + _t`<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p><div class="rw-pashas">${rows}</div>${dead ? _t`<p class="rw-tip">Ölenler: ${dead}</p>` : ""}`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 // Güven, saygı, sevgi: sadakat bu üçünden beslenir

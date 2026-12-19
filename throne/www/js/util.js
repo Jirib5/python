@@ -41,5 +41,7 @@ export function dateFor(dayIndex) {
   return { y, mo, d };
 }
 export const fmtDate = di => { const x = dateFor(di); return x.d + " " + MONTHS[x.mo - 1] + " " + x.y; };
+// gün numarası: 0 Pazartesi … 4 Cuma … 6 Pazar. Gün adı çevrildiği için karşılaştırmada bunu kullan.
+export const weekdayNo = di => posmod(C.START_WEEKDAY + di, 7);
 export const weekday = di => WEEKDAYS[posmod(C.START_WEEKDAY + di, 7)];
 export const weekdayShort = di => WEEKDAYS_SHORT[posmod(C.START_WEEKDAY + di, 7)];

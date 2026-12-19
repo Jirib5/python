@@ -6,7 +6,7 @@ import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
   rest, restBlock, sleep, sleepBlock, sleepOptions, efficiency, dinnerOpen,
 } from "./sim.js";
-import { fmtTime, num1, pick, weekday, dateFor, esc, meets, needWord } from "./util.js";
+import { fmtTime, num1, pick, weekday, weekdayNo, dateFor, esc, meets, needWord } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
 import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, idleChoice, openScene } from "./scenes.js";
@@ -351,7 +351,7 @@ SCENES.ders = () => {
       return _t("Hoca Sinan Efendi rahlesinin başında. ") + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
     },
     choices: () => {
-      const ok = here("hoca", "ders"), friday = weekday(dayIndex()) === "Cuma";
+      const ok = here("hoca", "ders"), friday = weekdayNo(dayIndex()) === 4;
       const list = LESSONS.map(l => {
         const done = flag("ders_" + l.id);
         const reason = !ok ? _t("Hoca şu an burada değil.") : friday ? _t("Cuma günleri ders yapılmaz.") : done ? _t("Bu dersi bugün yaptın.") : "";

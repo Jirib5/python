@@ -11,7 +11,7 @@ import { drawTalker, LOOKS } from "./talker.js";
 import { esc } from "./util.js";
 import { holy } from "./calendar.js";
 import { divanDay, DIVAN_TO } from "./divan.js";
-import { weekday } from "./util.js";
+import { weekday, weekdayNo } from "./util.js";
 
 const G = () => S.w.gard ||= { auto: 1, prev: null, bay: -1, n: 0 };
 const PLAIN = "kaftan_yesil";
@@ -28,7 +28,7 @@ function advice() {
     return { want: "lux", text: _t("Bugün ") + h.name + _t(". Bayramda en güzel kaftan giyilir; annen seni öyle görmek ister.") + (b ? "" : _t(" Ne yazık ki tören kaftanın yok; çarşıda terzi var.")) };
   if (divanDay(d) && mod() < DIVAN_TO)
     return { want: "lux", text: _t("Bugün divan var. Selamlıkta ") + fine + _t(" giyersen kâtipler sana yer açar.") + (b ? "" : _t(" Tören kaftanın yok; çarşıda bordo kemha ya da seraser bulunur.")) };
-  if (weekday(d) === "Cuma")
+  if (weekdayNo(d) === 4)
     return { want: "any", text: _t("Cuma günü. Temiz ve sade bir kaftan yeter; namaza gösteriş için gidilmez.") };
   return { want: "plain", text: _t("Sıradan bir gün. Talime ya da ahıra gideceksen sade kaftan giy; tören kaftanı çamura bulanır.") };
 }
