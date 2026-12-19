@@ -36,20 +36,20 @@ import { drawTalker } from "./talker.js";
 import { person } from "./life.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
-import { ring, stat, tile, tiles, strip, hub, hubClick, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
+import { ring, stat, tile, tiles, strip, hub, autoHub, hubClick, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   ensureCourt, reignYear, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
-import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock } from "./adalet.js";
+import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
-import { ocakMonth, ocakHtml, ocakAct } from "./ocak.js";
-import { enderunMonth, enderunHtml, enderunAct } from "./enderun.js";
-import { elciMonth, elciHtml, elciAct } from "./elci.js";
-import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel } from "./mevsim.js";
-import { istMonth, istHtml, istAct } from "./istihbarat.js";
+import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
+import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
+import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
+import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
+import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { drawPalace, hallAt, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
@@ -828,14 +828,43 @@ function haremModal0() {
     { id: "kap", icon: "🗝", label: _t("Harem kapısı"), html: kizlarHtml(G) },
   ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
-function elciModal() { keepScroll(_t("Elçiler ve bayramlar"), () => { modal(_t("Elçiler ve bayramlar"), elciHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
-function istModal() { keepScroll(_t("İstihbarat ve ticaret"), () => { modal(_t("İstihbarat ve ticaret"), istHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
-function mevsimModal() { keepScroll(_t("Mevsim ve ambar"), () => { modal(_t("Mevsim ve ambar"), mevsimHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
-function enderunModal() { keepScroll(_t("Enderun Mektebi"), () => { modal(_t("Enderun Mektebi"), enderunHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
-function ocakModal() { keepScroll(_t("Ocak ve ulema"), () => { modal(_t("Ocak ve ulema"), ocakHtml(G), [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); }); }
+// Alt pencereler: üstte göstergeler, altta başlıklardan üretilen sekmeler (pano.js autoHub)
+function subModal(title, head, body, key, icons, acts) {
+  keepScroll(title, () => { modal(title, `<div class="pn">${head}${autoHub(key, body, icons)}</div>`, acts || [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); });
+}
+const LICON = { reaya: "🌾", esnaf: "🏪", ulema: "📿", asker: "🪖", saray: "🏰" };
 function halkModal() {
-  const can = canConvene(G);
-  modal(_t("Halk ve adalet"), halkHtml(G), [{ text: _t("Divân-ı Mezâlim'i şimdi topla"), main: true, disabled: !can, fn: () => act("mezalim") }, { text: _t("Kadıları teftiş ettir"), disabled: !!teftisLock(G), reason: teftisLock(G) || "", fn: () => { const r = teftis(G); toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); act("halk"); } }, { text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  const A = ensureAdl(G), can = canConvene(G), wait = Math.max(0, A.next - monthIdx(G));
+  const head = strip(ring(A.v, goodCol(A.v), "⚖", _t("Adalet")) + `<span class="pn-sep"></span>` + LAYERS.map(([k, n]) => ring(A.k[k], goodCol(A.k[k]), LICON[k], n)).join("") + `<span class="pn-sep"></span>` + stat("⏳", wait, _t("Divân-ı Mezâlim"), "", _t("ay sonra")));
+  subModal(_t("Halk ve adalet"), head, halkHtml(G), "halk", [["Adalet", "⚖"], ["Halkın gönlü", "🫂"], ["Son hükümler", "📜"], ["Kadı teftişi", "🔍"]],
+    [{ text: "⚖ " + _t("Divân-ı Mezâlim'i şimdi topla"), main: true, disabled: !can, fn: () => act("mezalim") }, { text: "🔍 " + _t("Kadıları teftiş ettir"), disabled: !!teftisLock(G), reason: teftisLock(G) || "", fn: () => { const r = teftis(G); toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); act("halk"); } }, { text: _t("Kapat") }]);
+}
+function ocakModal() {
+  const O = ensureOcak(G), C = G.court, U = C.ulema, nx = Math.max(0, O.next - monthIdx(G));
+  const head = strip(stat("🪖", kfmt(O.mevcud), _t("Nefer"), "gold") + ring(O.moral, goodCol(O.moral), "🔥", _t("Moral")) + ring(C.disiplin, goodCol(C.disiplin), "⚔", _t("Disiplin")) + ring(U.rel, goodCol(U.rel), "📿", _t("Ulema"))
+    + stat("💰", nx, _t("Ulufe"), O.gecik ? "bad" : "", _t("ay sonra")) + stat("🔫", O.tufek + "/3", _t("Tüfek talimi")));
+  subModal(_t("Ocak ve ulema"), head, ocakHtml(G), "ocak", [["Yeniçeri Ocağı", "🪖"], ["Ulema", "📿"], ["Kanunname", "📜"], ["Sultan külliyesi", "🕌"]]);
+}
+function mevsimModal() {
+  const M = ensureMev(G), S = seasonOf(G.m), cap = ambarCap(M), SI = { kis: "❄", bahar: "🌱", yaz: "☀", guz: "🍂" };
+  const head = strip(stat(SI[S.id] || "🌦", esc(S.t), _t("Mevsim"), "gold") + ring(M.ambar / cap * 100, goodCol(M.ambar / cap * 100), "🌾", _t("Devlet ambarı"), { val: Math.round(M.ambar * 10) })
+    + ring(M.ayar, M.ayar >= 90 ? "#9db37a" : M.ayar >= 75 ? "#d9a04a" : "#d0574a", "🪙", _t("Akçenin ayarı")) + stat("🏷", "×" + M.fiyat.toFixed(2), _t("Fiyatlar")));
+  subModal(_t("Mevsim ve ambar"), head, mevsimHtml(G), "mev", [["#0", SI[S.id] || "🌦"], ["Devlet ambarı", "🌾"], ["Akçe ve fiyatlar", "🪙"], ["Son olaylar", "📜"]]);
+}
+function elciModal() {
+  const E = ensureElc(G), me = G.c[G.player];
+  const head = strip(stat("⭐", Math.round(me.pres), _t("Şan"), "gold") + stat("🏅", Object.keys(E.unv).filter(k => E.unv[k]).length, _t("Unvanlar")) + stat("🤝", me.allies.length, _t("Müttefikler")) + stat("⚔", me.wars.length, _t("Savaşta"), me.wars.length ? "bad" : ""));
+  subModal(_t("Elçiler ve bayramlar"), head, elciHtml(G), "elci", [["Bayramlar", "🌙"], ["Yabancı elçiler", "🕊"], ["Unvanlar", "🏅"]]);
+}
+function istModal() {
+  const I = ensureIst(G), nets = Object.keys(I.net).filter(k => I.net[k]).length;
+  const head = strip(ring(I.kor, badCol(I.kor), "🏴‍☠️", _t("Korsan tehdidi")) + stat("🕵", nets, _t("Casus ağları")) + stat("👁", I.haf || 0, _t("Hafiyeler")) + (I.gelir ? stat("🐪", Math.round(I.gelir), _t("Ticaret"), "ok") : ""));
+  subModal(_t("İstihbarat ve ticaret"), head, istHtml(G), "ist", [["Ticaret yolları", "🐪"], ["Akdeniz'de korsanlar", "🏴‍☠️"], ["İstihbarat", "🕵"], ["Son raporlar", "📨"], ["Son işler", "📜"]]);
+}
+function enderunModal() {
+  const E = ensureEnd(G);
+  const head = strip(stat("🎓", E.pupils.length, _t("İç oğlanları"), "gold") + stat("🏛", E.grads.length, _t("Yetişen vezirler")) + stat("⏳", Math.max(0, E.next - monthIdx(G)), _t("Yeni oğlanlar"), "", _t("ay sonra")));
+  subModal(_t("Enderun Mektebi"), head, enderunHtml(G), "end", [["Enderun Mektebi", "🏫"], ["İç oğlanları", "🎓"], ["Enderun'dan yetişen vezirler", "🏛"]]);
 }
 function courtModal() { keepScroll(_t("Divân-ı Hümâyun"), courtModal0); }
 function pashaCard(id) {
@@ -980,40 +1009,42 @@ function myArmiesModal() {
   ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 // ============================================================ dış ilişkiler
-const relWordOf = rel => rel > 50 ? "dost" : rel > 15 ? _t("sıcak") : rel > -15 ? "mesafeli" : rel > -50 ? _t("soğuk") : _t("düşmanca");
+const relWordOf = rel => rel > 50 ? _t("dost") : rel > 15 ? _t("sıcak") : rel > -15 ? _t("mesafeli") : rel > -50 ? _t("soğuk") : _t("düşmanca");
 const yearOf = idx => Math.floor(idx / 12);
 // Elçinin bildiği (herkes görür) ve casusun öğrendiği (yalnızca casus varken)
 function intelHtml(c) {
   const pl = G.player, C = G.c[c], it = intentOf(G, c), spy = spied(G, c);
   const tr = tradeWith(G, pl, c), truce = (C.truce[pl] || 0) > monthIdx(G);
   const tags = [];
-  if (tr) tags.push(_t("Ticaret antlaşması: ayda +") + tr.amt + " (" + yearOf(tr.until) + _t("'e dek)"));
-  if (truce) tags.push(_t("Ateşkes ") + yearOf(C.truce[pl]) + _t("'e dek"));
-  let h = tags.length ? `<p class="rw-tip">${esc(tags.join(" · "))}</p>` : "";
+  if (tr) tags.push("⚓ " + _t("Ticaret antlaşması: ayda +") + tr.amt + " (" + yearOf(tr.until) + _t("'e dek)"));
+  if (truce) tags.push("🏳 " + _t("Ateşkes ") + yearOf(C.truce[pl]) + _t("'e dek"));
+  let h = tags.length ? `<p class="pn-tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
   if (spy) h += _t`<p class="rw-spy">Casusun diyor ki: <b>${esc(it.t)}</b>. Hazinesi ${fmtN(C.gold)} bin altın, asker kaynağı ${kfmt(C.mp)}.${C.wars.length ? _t(" Şu an ") + C.wars.map(w => COUNTRIES[w].short).join(", ") + _t(" ile savaşta.") : ""}</p>`;
   else if (it.k === "threat") h += _t`<p class="rw-warn">Sınırda bir hareketlilik var. Ne düşündüğünü öğrenmek için casus gönder.</p>`;
   return h;
 }
 function relationsModal() { keepScroll(_t("Dış ilişkiler"), relationsModal0); }
 function relationsModal0() {
-  const pl = G.player, nb = neighbors(G, pl);
+  const pl = G.player, nb = neighbors(G, pl), me = G.c[pl];
   const alive = CID.filter(c => c !== pl && c !== "reb" && G.c[c].alive).sort((a, b) => power(G, b) - power(G, a));
-  const grp = [[_t("Müttefiklerin"), []], [_t("Savaşta olduğun devletler"), []], [_t("Komşuların"), []], [_t("Uzak devletler"), []]];
-  for (const c of alive) grp[allied(G, pl, c) ? 0 : atWar(G, pl, c) ? 1 : nb.has(c) ? 2 : 3][1].push(c);
-  const b = (text, k, c, o = {}) => `<button type="button" class="b s${o.main ? " main" : ""}" data-rwd="${k}:${c}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
+  const grp = [["ali", "🤝", _t("Müttefiklerin"), []], ["war", "⚔", _t("Savaşta olduğun devletler"), []], ["kom", "🏘", _t("Komşuların"), []], ["uz", "🌍", _t("Uzak devletler"), []]];
+  for (const c of alive) grp[allied(G, pl, c) ? 0 : atWar(G, pl, c) ? 1 : nb.has(c) ? 2 : 3][3].push(c);
+  const b = (ic, short, title, k, c, o = {}) => `<button type="button" class="pn-ib${o.main ? " main" : ""}${o.danger ? " danger" : ""}" data-rwd="${k}:${c}"${o.disabled ? " disabled" : ""} title="${esc(title)}">${ic}<span>${esc(short)}</span></button>`;
   const row = c => {
     const k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0), ratio = power(G, c) / Math.max(1, power(G, pl));
     const war = atWar(G, pl, c), al = allied(G, pl, c), tr = tradeWith(G, pl, c);
-    const acts = war ? b(_t("Barış teklif et"), "peace", c, { main: true }) + b(_t("Haraç iste"), "tribute", c)
-      : b(_t("Elçi ve hediye (25)"), "gift", c) + (tr ? "" : b(_t("Ticaret antlaşması"), "trade", c, { disabled: rel < 20 })) + (al ? "" : b(_t("İttifak öner"), "ally", c)) + b(_t("Savaş ilan et"), "war", c);
-    return `<div class="rw-rel" style="--c:${k.col}"><div class="rw-relh"><button type="button" class="rw-chip" data-rwc="${c}" style="--c:${k.col}">${esc(k.short)}</button>`
-      + `<span>${esc(k.title)} ${esc(C.ruler[0])}</span><span class="rw-relp">${ratio > 1.3 ? _t("Senden güçlü") : ratio < 0.75 ? _t("Senden zayıf") : _t("Dengin")}</span></div>`
-      + _t`<div class="rw-relb"><span>İlişki</span>${bar((rel + 100) / 200, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#c0392b")}<b>${relWordOf(rel)} (${rel})</b></div>`
-      + intelHtml(c) + `<div class="rw-acts">${acts}${b(_t("Casus gönder (10)"), "spy", c)}</div></div>`;
+    const acts = war ? b("🕊", _t("Barış"), _t("Barış teklif et"), "peace", c, { main: true }) + b("💰", _t("Haraç"), _t("Haraç iste"), "tribute", c)
+      : b("🎁", _t("Hediye") + " 25", _t("Elçi ve hediye (25)"), "gift", c) + (tr ? "" : b("⚓", _t("Ticaret"), _t("Ticaret antlaşması"), "trade", c, { disabled: rel < 20 })) + (al ? "" : b("🤝", _t("İttifak"), _t("İttifak öner"), "ally", c)) + b("⚔", _t("Savaş"), _t("Savaş ilan et"), "war", c, { danger: true });
+    const pw = ratio > 1.3 ? ["💪", _t("Senden güçlü"), "bad"] : ratio < 0.75 ? ["🪶", _t("Senden zayıf"), "ok"] : ["⚖", _t("Dengin"), ""];
+    return `<div class="rw-rel pn-rel" style="--c:${k.col}"><div class="pn-relh"><button type="button" class="pn-flag" data-rwc="${c}" style="--c:${k.col}" title="${esc(k.name)}">${esc(k.short.charAt(0))}</button>`
+      + `<div><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(C.ruler[0])}</small></div><span class="pn-pw ${pw[2]}" title="${esc(pw[1])}">${pw[0]}</span>`
+      + ring((rel + 100) / 2, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#d0574a", rel > 15 ? "😊" : rel > -15 ? "😐" : "😠", relWordOf(rel), { cls: "sm", val: rel }) + `</div>`
+      + intelHtml(c) + `<div class="pn-pacts">${acts}${b("🕵", _t("Casus") + " 10", _t("Casus gönder (10)"), "spy", c)}</div></div>`;
   };
+  const head = strip(stat("🤝", grp[0][3].length, _t("Müttefik")) + stat("⚔", grp[1][3].length, _t("Savaş"), grp[1][3].length ? "bad" : "") + stat("🏘", grp[2][3].length, _t("Komşu")) + stat("🌍", grp[3][3].length, _t("Uzak")) + stat("⭐", Math.round(me.pres), _t("Şan"), "gold"));
   const html = _t`<p class="rw-tip">Elçi ve hediye ilişkiyi ısıtır. İlişki 20'yi geçince ticaret antlaşması yapılabilir: iki taraf da her ay kazanır, savaş çıkarsa bozulur. Casus bir yıl boyunca o devletin hazinesini, ordusunu ve sana karşı gerçek niyetini gösterir.</p>`
-    + grp.filter(g => g[1].length).map(([t, list]) => `<h4>${esc(t)} <small>${list.length}</small></h4>${list.map(row).join("")}`).join("");
-  modal(_t("Dış ilişkiler"), `<div class="rpx">${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
+    + hub("rel", grp.filter(g => g[3].length).map(([id, ic, t, list]) => ({ id, icon: ic, label: t, badge: list.length, html: `<div class="pn-rels">${list.map(row).join("")}</div>` })));
+  modal(_t("Dış ilişkiler"), `<div class="rpx pn">${head}${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
 }
 function relAct(k, c) {
   const run = () => { const r = diplo(G, k, G.player, c); toast(r.text); sound(r.ok ? "chime" : "hit"); checkNisan(); renderAll(); saveRealm(); relationsModal(); };

@@ -190,7 +190,7 @@ const num1 = v => (Math.round(v * 10) / 10).toString();
 export function mevsimHtml(g) {
   const C = g.court, M = ensureMev(g), now = monthIdx(g), S = seasonOf(g.m), cap = ambarCap(M), nd = need(g);
   const left = nd ? M.ambar / nd : 99, low = M.ambar < 4;
-  let h = `<div class="hk-adl"><div><b>${esc(S.t)}</b></div><p class="rw-tip">${esc(S.x)}</p>${g.m >= 3 && g.m <= 6 && M.kot > 0.5 ? `<p class="mv-warn">${esc(_t("Bu yılın harmanı kötü bekleniyor."))}</p>` : g.m >= 3 && g.m <= 6 && M.kot < -0.5 ? `<p class="mv-good">${esc(_t("Bu yıl bereketli bir harman bekleniyor."))}</p>` : ""}</div>`;
+  let h = `<div class="hk-adl"><div><b>${esc(S.t)}</b></div><p>${esc(S.x)}</p>${g.m >= 3 && g.m <= 6 && M.kot > 0.5 ? `<p class="mv-warn">${esc(_t("Bu yılın harmanı kötü bekleniyor."))}</p>` : g.m >= 3 && g.m <= 6 && M.kot < -0.5 ? `<p class="mv-good">${esc(_t("Bu yıl bereketli bir harman bekleniyor."))}</p>` : ""}</div>`;
   h += `<div class="hk-adl"><div><b>${esc(_t("Devlet ambarı"))}</b> ${bar(M.ambar / cap * 100, low ? "#c0392b" : "#c9a24a")} <span>${esc(_t`${Math.round(M.ambar * 10)} / ${cap * 10} bin kile`)}</span></div>
     <p class="rw-tip">${esc(_t`Şehirler ve ordu her ay ${Math.round(nd * 10)} bin kile yiyor (savaş ve sefer daha çok yer). Ambar aşağı yukarı ${Math.floor(left)} ay yeter.`)}${M.hasat ? " " + esc(_t`Son hasat: ${HASAT[M.hasat].t}.`) : ""}</p>
     ${low ? `<p class="mv-warn">${esc(_t("Ambar boşalmak üzere! Boşalırsa şehirlerde ekmek bulunmaz; halk ayaklanır, ordunun morali düşer."))}</p>` : ""}

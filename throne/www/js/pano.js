@@ -52,3 +52,21 @@ export const tipsOn = () => { try { return localStorage.getItem(TIPK) === "1"; }
 export function applyTips() { document.body.classList.toggle("tips-on", tipsOn()); }
 export function toggleTips() { try { localStorage.setItem(TIPK, tipsOn() ? "0" : "1"); } catch (e) { /* kayıt yeri yok */ } applyTips(); }
 export const tipBtn = () => `<button type="button" class="pn-info" data-tips="1" title="${esc(_t("Açıklamaları göster ya da gizle"))}" aria-label="${esc(_t("Açıklamaları göster ya da gizle"))}">i</button>`;
+
+// Eski düzenli bir pencereyi sekmelere böler: her <h3 class="hk-h"> yeni bir sekme açar;
+// ilk başlıktan önceki her .hk-adl kutusu da kendi sekmesi olur (adı içindeki ilk <b>).
+// icons: [[türkçe başlık, simge], ...]; başlık çevrilmiş hâliyle eşleşir.
+export function autoHub(key, html, icons = []) {
+  const ic = {}; for (const [t, i] of icons) ic[t[0] === "#" ? t : _t(t)] = i;   // "#0": sıradaki sekmeye simge
+  const tp = document.createElement("template"); tp.innerHTML = html;
+  const panes = []; let cur = null, seenH = false;
+  const open = label => { cur = { label, html: "" }; panes.push(cur); };
+  for (const n of [...tp.content.childNodes]) {
+    if (n.nodeType === 1 && n.matches("h3.hk-h")) { seenH = true; open(n.textContent.trim()); continue; }
+    if (!seenH && n.nodeType === 1 && n.matches(".hk-adl")) { const b = n.querySelector("b"); open(b ? b.textContent.trim() : _t("Genel")); }
+    if (!cur) { if (n.nodeType === 3 && !n.textContent.trim()) continue; open(_t("Genel")); }
+    cur.html += n.nodeType === 1 ? n.outerHTML : n.nodeType === 3 ? esc(n.textContent) : "";
+  }
+  if (panes.length < 2) return html;
+  return hub(key, panes.map((p, i) => ({ id: "p" + i, icon: ic[p.label] || ic["#" + i] || "📜", label: p.label, html: p.html || " " })));
+}

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 0.93.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 0.94.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -13,6 +13,8 @@ Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı 
 Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizlemek. Yeni özellik geliştirme şimdilik yok.
 
 ## 02 Son durum
+
+- 0.94.0 (lucid-dirac): pano.js autoHub(key, html, icons): <h3 class="hk-h"> başlıklarından, ilk başlıktan önce her .hk-adl kutusundan sekme üretir (template ile ayrıştırır; simge [türkçe başlık | "#sıra", simge]). realmui subModal(title, head, body, key, icons, acts) + halkModal/ocakModal/mevsimModal/elciModal/istModal/enderunModal (üst şeritler modül durumundan: C.adl, C.ocak, C.ulema, C.mev, C.elc, C.ist, C.end). relationsModal0 hub rel:ali/war/kom/uz, kartlar .pn-rel; intelHtml etiketleri .pn-tags. Test: scratchpad sub_t.js (dil, W, H, önek).
 
 - 0.93.0 (lucid-dirac): yeni js/pano.js (ring, stat, tile, tiles, strip, hub/hubClick, mbar, empty, goodCol/badCol, tipsOn/toggleTips/applyTips). hub(key, panes) bütün bölümleri çizer, yalnız seçileni gösterir; sekme değişimi yeniden çizmez, seçim HUB[key]'de kalır. Açıklamalar: body.tips-on yoksa #modal.rwm .rw-tip ve #rw-side .rw-tip gizli (localStorage throne_tips). realmui: financeModal0, techHtml/techModal0, armyCard/fleetCard/cityCard, myArmiesModal (ordu:ord/kus/seh/tek), fleetModal (fleet:don/ter/lim), yardHtml (pn-slip, pn-ship), courtModal0 + pashaCard + palaceParts (divan:pad/vez/tas/mec/sar; palaceCards kaldırıldı), haremModal0 (harem:har/han/kap; haremHtml(g, "ust"|"kids")), chronModal (KIND simgeleri; chron:all + türler), menu + menuAct (data-mn), renderSide devlet dalı kutucuklu. Tıklama: pnClick (data-hub, data-tips) hem #realm hem #m-body'de. CSS style.css sonunda "0.93 Pano". worldmap kfmt _t("B")/_t(",") → en "k"/".". Test: scratchpad pn_t.js (her sekme ve eylem).
 

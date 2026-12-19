@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.94.0: Alt pencereler de panoda
+- Devlet panelinden açılan alt pencereler de aynı düzene geçti: üstte halka göstergeler ve sayılar, altta simgeli sekmeler.
+  - Halk ve adalet: adalet ile reaya, esnaf, ulema, asker ve saray çevresinin gönlü halkalarda; sıradaki Divân-ı Mezâlim'e kalan ay. Sekmeler: Adalet, Halkın gönlü, Son hükümler, Kadı teftişi.
+  - Ocak ve ulema: nefer sayısı; moral, disiplin ve ulema halkaları; ulufeye kalan ay; tüfek talimi. Sekmeler: Yeniçeri Ocağı, Ulema, Kanunname, Sultan külliyesi.
+  - Mevsim ve ambar: mevsim, ambar doluluğu, akçenin ayarı, fiyatlar.
+  - Elçiler ve bayramlar: şan, unvanlar, müttefikler, savaşlar. Sekmeler: Bayramlar, Yabancı elçiler, Unvanlar.
+  - İstihbarat ve ticaret: korsan tehdidi halkası, casus ağları, hafiyeler, ticaret geliri.
+  - Enderun: iç oğlanları, yetişen vezirler, yeni oğlanların gelişi.
+  - Dış ilişkiler: Müttefik, Savaş, Komşu ve Uzak sekmeleri. Her devlet bir kart: bayrak harfi, güç karşılaştırması (💪 güçlü, ⚖ denk, 🪶 zayıf) ve ilişki halkası. Eylemler simgeli küçük düğmelerde. Ticaret antlaşması ve ateşkes artık gizlenmeyen etiketler.
+- İngilizcede ilişki sözcükleri ("dost", "mesafeli") çevrilmiyordu; düzeldi.
+
 ## 0.93.0: Yan panel pencereleri yeni arayüzde
 - Devlet, Hazine, Ordu, Donanma, Divan, Harem, Günlük ve Menü pencereleri uzun yazı yerine görsel bir panoyla açılır. Üstte halka göstergeler (nizam, rüşvet, disiplin, huzur, sadakat) ve büyük sayılar (hazine, aylık net, asker, gemi) durur. Altta simgeli sekmeler vardır ve bir anda yalnızca bir bölüm görünür.
 - Hazine: gelir ve gider renkli şeritler hâlinde, her kalem kendi simgesiyle. Denetim, borç, Hassa Mimarları ve teknoloji büyük kutucuklarda; vergiler, düzen ve gidişat ayrı sekmelerde.
