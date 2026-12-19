@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 0.99.0: Saltanat ahdi, kurumlar, yıllık bilanço
+- **Saltanat ahdi:** Cülustan iki ay sonra Divan, devletin hâline bakıp üç dilek getirir (ör. "Adalet en az 70 olsun", "Devlete üç şehir kat", "Donanma en az 150 gemi olsun", "Anadolu'yu celalilerden temizle"). Birini bırakıp ikisine ahdedersin ya da üçüne birden. Tutulan her ahit şan getirir ve vakayinameye yazılır; bırakılan dilek kendiliğinden gerçekleşirse küçük bir şan daha.
+- **Beş kurum:** Adalet, hazine, taşra, yeniçeri ve veraset her an ölçülür: ayakta, sarsıldı ya da çöktü. Divan'ın Padişah sekmesinde ahitlerle birlikte görünür.
+- **Saltanat sonu:** Son sözde ahitlerin tutulup tutulmadığı ve kurumların hâli anlatılır ("Ardında bıraktığı devlet: ...").
+- **Yıllık bilanço:** Her ocak ayında defterdar geçen yılın defterini kapatır: en çok değişen üç kalem (hazine, nizam, adalet, huzursuzluk, şehirler, ordu, donanma, disiplin, eyaletler, celali) ve kötüye gidenlerin muhtemel sebepleri.
+- Düzeltme: İngilizcede sağ paneldeki "Ocak" düğmesi "January" diye çıkıyordu; düğmenin adı artık "Yeniçeri".
+
 ## 0.98.0: Eyaletler ve beylerbeyileri
 - Yeni **Eyaletler** penceresi (sağ panelde 🗺, Divan'ın Taşra sekmesinde de özet): Rumeli, Anadolu, Budin, Şam, Bağdat ve Mısır. Elden çıkan eyalet listeden düşer.
 - Her eyaletin bir valisi (beylerbeyi) var: hüneri, dürüstlüğü, bağlılık eğilimi ve kaç yıldır görevde olduğu. Her eyaletin dört ölçülü karnesi var: düzen, gelir, şikâyet, bağlılık.
