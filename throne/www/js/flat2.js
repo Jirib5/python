@@ -5,6 +5,7 @@ import { _t } from "./i18n.js";
 
 import { bather, lyingBather, tas, kurnaCycle } from "./hamamart.js";
 import { ME } from "./life.js";
+import { S } from "./state.js";
 
 export function addScenes(SC, H) {
   const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, me } = H;
@@ -252,7 +253,7 @@ export function addScenes(SC, H) {
     kadi: { robe: "#2a3a5a", rank: "alim", beard: "#d8d0c0", name: _t("Kadı"), inner: "#efe8d8" },
     alaybey: { robe: "#7a2a1e", rank: "aga", beard: "#2a1a10", name: _t("Alaybeyi") },
     subasi: { robe: "#3a4a2a", rank: "aga", beard: "#4a3020", name: _t("Subaşı") },
-    katip: { robe: "#4a5a3a", rank: "alim", beard: "#5a4a3a", name: _t("Kâtip") },
+    katip: { robe: "#24325a", rank: "alim", beard: "#14100c", name: _t("Kâtip") },
   };
   function divanRoom(c, dv) {
     const { ctx, t } = c, s = 150;
@@ -285,7 +286,7 @@ export function addScenes(SC, H) {
       seated(ctx, x, 528, sz, { robe: L.robe, inner: L.inner, trim: "#c9a24a", rank: L.rank, beard: L.beard, t, talk: dv.talk === id, say: dv.talk === id ? undefined : false, seed: x * 0.01, dir: x < 600 ? 1 : -1, cushion: "#a8452f" });
     }
     // kâtip önde, sol köşede rahlesiyle; defter açık
-    seated(ctx, 210, 700, s * 1.05, { robe: DV.katip.robe, inner: "#efe3c8", trim: "#c9a24a", rank: "alim", beard: DV.katip.beard, t, pose: "read", dir: 1, seed: 3, cushion: "#2f5a4a", talk: dv.talk === "katip" });
+    seated(ctx, 210, 700, s * 1.05, { robe: DV.katip.robe, inner: "#efe3c8", trim: "#c9a24a", rank: "alim", beard: DV.katip.beard, brow: "#14100c", eye: "#1a1210", t, pose: "read", dir: 1, seed: 3, cushion: "#2f5a4a", talk: dv.talk === "katip" });
     pos.katip = [210, 700 - s * 1.1];
     const rx = 300, ry = 706; ctx.strokeStyle = "#6b3f22"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(rx - 26, ry); ctx.lineTo(rx + 24, ry - 40); ctx.moveTo(rx + 26, ry); ctx.lineTo(rx - 24, ry - 40); ctx.stroke();
     poly(ctx, "#f3e6c4", [[rx - 38, ry - 38], [rx, ry - 30], [rx + 38, ry - 38], [rx + 34, ry - 52], [rx, ry - 44], [rx - 34, ry - 52]], "#8a6a3a");
@@ -328,7 +329,7 @@ export function addScenes(SC, H) {
       R(ctx, "#4a2c18", 30, 612, 262, 36, "#2a160a"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(40, 620, 242, 20);
       R(ctx, "#7a1f2b", 34, 596, 254, 20, "#4a1018");
       for (let i = 0; i < 4; i++) { const bx = 38 + i * 62; R(ctx, "#a8402c", bx, 544, 58, 54, "#5a1a10"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(bx + 7, 551, 44, 40); E(ctx, "#c9a24a", bx + 29, 571, 5, 5); }
-      seated(ctx, 118, 612, 215, { robe: "#4a5a3a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#5a4a3a", cushion: "#2f5a4a" });
+      seated(ctx, 118, 612, 215, { robe: "#24325a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#14100c", brow: "#14100c", eye: "#1a1210", cushion: "#2f5a4a" });
       // sedirin üstünde alçak rahle, açık defter
       const rx = 212, ry = 604;
       ctx.strokeStyle = "#6b3f22"; ctx.lineWidth = 5; ctx.lineCap = "round";
@@ -338,6 +339,12 @@ export function addScenes(SC, H) {
       // divit ve dürülü kâğıtlar
       ctx.save(); ctx.translate(244, 596); ctx.rotate(-0.08); R(ctx, "#2a1a10", 0, -6, 36, 8, "#c9a24a"); E(ctx, "#1a1208", 6, -8, 5, 4); ctx.restore();
       for (let i = 0; i < 2; i++) { const kx = 244 + i * 12, ky = 604 - i * 3; R(ctx, "#efe6cf", kx, ky - 5, 34, 10, "#b8a47a"); E(ctx, "#e4d8b8", kx + 34, ky, 5, 5); }
+      // kâtibin çırağı Yahya: yerde minderinde, dizinde kâğıt; ustasından genç ve küçük
+      const ca = S.w && S.w.arcs && S.w.arcs.casus;
+      if (!(ca && ca.st >= 4 && (ca.son === "teslim" || ca.nasil === "kacti"))) {
+        E(ctx, "rgba(0,0,0,.22)", 318, 742, 62, 10);
+        seated(ctx, 318, 740, 165, { robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
+      }
     }
     // muhafızlar: börklü, sorguçlu, ellerinde teber; çavuş ara sıra eğilir
     const bow = Math.max(0, Math.sin(t * 0.5)) > 0.9;

@@ -10,7 +10,8 @@ import { changeRel, growTrait, minuteListeners, fatherAway, placeNow, availableN
 import { sceneExtras, withGains, drawArt } from "./scenes.js";
 import { modal } from "./ui.js";
 import { addItibar, itibar } from "./horse.js";
-import { dateFor, fmtTime } from "./util.js";
+import { dateFor, fmtTime, esc } from "./util.js";
+import { drawTalker } from "./talker.js";
 
 export const DIVAN_FROM = 480, DIVAN_TO = 600, KULAK_FROM = 450;
 const posmod = (a, b) => ((a % b) + b) % b;
@@ -197,11 +198,38 @@ sceneExtras.push((sc, place) => {
 (hooks.dailyMore = hooks.dailyMore || []).push(() => divanDay() && D().went !== dayIndex() && mod() < DIVAN_TO
   ? { id: "sdivan", title: _t("Sancak divanı"), place: "baba", from: DIVAN_FROM, to: DIVAN_TO, star: true } : null);
 
-function members() {
-  const lines = Object.keys(MEMBERS).map(id => "• " + nm(id) + ": " + MEMBERS[id].role + ".\n   " + _t("Sana karşı: ") + gonWord(gon(id)) + (D().ms[id] ? " ✦" : ""));
+// Her üyenin neye değer verdiği: oyuncu kimin görüşünü destekleyeceğini buradan seçer
+const LIKES = {
+  bayram: () => _t("Hazineyi korumayı, işlerin aksamamasını sever."),
+  kadi: () => _t("Kanuna ve adalete uyan görüşü destekle."),
+  alaybey: () => _t("Sipahinin ve tımarın yanında dur."),
+  subasi: () => _t("Şehrin düzeni ve güvenliği onun derdi."),
+  katip: () => _t("Deftere, hesaba ve usule dayanan görüşleri sever."),
+};
+const TK_ID = { bayram: "bayram", kadi: "kadi", alaybey: "alaybey", subasi: "subasi", katip: "katip" };
+export function members() {
   const d = D();
-  modal(_t("Sancak divanının üyeleri"), lines.join("\n\n") + _t("\n\nKatıldığın divan: ") + (d.log.length) + _t(" · isabetli görüşün: ") + d.wise
-    + _t("\n\nBirinin görüşünü desteklersen gönlünü kazanırsın; çıkarını ortaya dökersen kin besler. Gönlü 5'e çıkan üye sana bir kez yardım eder (✦)."));
+  const card = id => {
+    const v = gon(id), pct = Math.round((v + 10) * 5), col = v >= 2 ? "#6aa86a" : v <= -2 ? "#c0503a" : "#c9a24a";
+    const fill = v >= 0 ? `left:50%;width:${pct - 50}%` : `left:${pct}%;width:${50 - pct}%`;
+    return `<div class="dvm-c"><canvas class="dvm-pt" data-tk="${TK_ID[id]}"></canvas><div class="dvm-i">`
+      + `<b>${esc(nm(id))}${d.ms[id] ? ' <span class="dvm-star" title="' + esc(_t("Bir kez yardım etti")) + '">✦</span>' : ""}</b>`
+      + `<small>${esc(MEMBERS[id].role)}</small>`
+      + `<div class="dvm-bar" aria-label="${esc(gonWord(v))}"><i style="${fill};background:${col}"></i><u></u></div>`
+      + `<span class="dvm-w" style="color:${col}">${esc(gonWord(v))}</span><em>${esc(LIKES[id]())}</em></div></div>`;
+  };
+  const html = `<div class="dvm">${Object.keys(MEMBERS).map(card).join("")}</div>`
+    + `<p class="dvm-s">${esc(_t("Katıldığın divan: "))}<b>${d.log.length}</b> · ${esc(_t("isabetli görüşün: "))}<b>${d.wise}</b></p>`
+    + `<p class="dvm-s">${esc(_t("Birinin görüşünü desteklersen gönlünü kazanırsın; çıkarını ortaya dökersen kin besler. Gönlü 5'e çıkan üye sana bir kez yardım eder (✦)."))}</p>`;
+  modal(_t("Sancak divanının üyeleri"), html, null, "", true);
+  document.getElementById("modal").classList.add("wide");
+  // yüze yakın portre: gövdenin yalnızca omuzları görünür
+  requestAnimationFrame(() => document.querySelectorAll("#m-body .dvm-pt").forEach(cv => {
+    const id = cv.dataset.tk, v = gon(id), dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 64, h = cv.clientHeight || 80;
+    cv.width = w * dpr; cv.height = h * dpr; const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#4a1420"); g.addColorStop(1, "#1d0609"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    drawTalker(ctx, w / 2, h * 1.6, h * 1.7, id, { t: 1.7, expr: v >= 2 ? "mutlu" : v <= -2 ? "supheli" : "" });
+  }));
 }
 
 // ---------- perde arkası
