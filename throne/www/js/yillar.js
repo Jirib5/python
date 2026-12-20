@@ -153,26 +153,60 @@ function kutahya(ctx, w, h, se, t, snow) {
   ctx.quadraticCurveTo(hx + w * 0.1, hy + h * 0.035, hx + w * 0.28, h * 0.67); ctx.closePath(); ctx.fill();
   ctx.fillStyle = "rgba(0,0,0,.08)";   // kaya lekeleri
   for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(hx + w * (-0.12 + i * 0.05), hy + h * (0.065 + (i % 2) * 0.02), w * 0.018, h * 0.007, 0, 0, Math.PI * 2); ctx.fill(); }
-  // eteklerde evler
-  for (let i = 0; i < 18; i++) {
-    const x = w * (0.04 + i * 0.053), y = h * (0.6 + 0.025 * ((i * 7) % 3)), s = w * 0.028;
-    ctx.fillStyle = i % 3 ? "#efe3cc" : "#e2d2b4"; ctx.fillRect(x, y, s, s * 0.7);
-    ctx.fillStyle = snow ? "#f4f6f8" : "#a8442e"; ctx.beginPath(); ctx.moveTo(x - s * 0.12, y); ctx.lineTo(x + s * 0.5, y - s * 0.42); ctx.lineTo(x + s * 1.12, y); ctx.closePath(); ctx.fill();
+  // ova zemini: cami ve evler bunun üstüne oturur (havada durmasınlar)
+  ctx.fillStyle = snow ? "#e6ebef" : S[2]; ctx.fillRect(0, h * 0.635, w, h * 0.1);
+  // Ulu Cami külliyesi: avlu duvarı, harim, kubbe, minare; yanında kubbeli hücreleriyle medrese (okul)
+  const mx = w * 0.6, my = h * 0.645, lead = snow ? "#e8eef2" : "#7d8a96", stn = "#d8ccb4";
+  ctx.fillStyle = "#cfc2a6"; ctx.fillRect(mx - w * 0.07, my - h * 0.018, w * 0.2, h * 0.018);                       // avlu duvarı
+  ctx.fillStyle = stn; ctx.fillRect(mx - w * 0.045, my - h * 0.07, w * 0.09, h * 0.07);                              // harim
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = "#4a3a2a"; const wx = mx - w * 0.033 + i * w * 0.022; ctx.beginPath(); ctx.arc(wx, my - h * 0.045, w * 0.004, Math.PI, 0); ctx.lineTo(wx + w * 0.004, my - h * 0.03); ctx.lineTo(wx - w * 0.004, my - h * 0.03); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = lead; ctx.beginPath(); ctx.arc(mx, my - h * 0.07, w * 0.036, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#c9a24a"; ctx.fillRect(mx - 1, my - h * 0.07 - w * 0.036 - h * 0.02, 2, h * 0.02);
+  ctx.fillStyle = "#e6dcc6"; ctx.fillRect(mx + w * 0.052, my - h * 0.2, w * 0.011, h * 0.2);                         // minare
+  ctx.fillStyle = "#cfc4aa"; ctx.fillRect(mx + w * 0.049, my - h * 0.15, w * 0.017, h * 0.008);                      // şerefe
+  ctx.fillStyle = lead; ctx.beginPath(); ctx.moveTo(mx + w * 0.0505, my - h * 0.2); ctx.lineTo(mx + w * 0.0575, my - h * 0.25); ctx.lineTo(mx + w * 0.0645, my - h * 0.2); ctx.closePath(); ctx.fill();
+  // medrese: caminin yanında, avlunun içinde; sıra sıra küçük kubbeli talebe hücreleri
+  const mdx = mx + w * 0.075;
+  ctx.fillStyle = "#d2c5aa"; ctx.fillRect(mdx, my - h * 0.04, w * 0.06, h * 0.04);
+  for (let i = 0; i < 4; i++) { const dx = mdx + w * 0.0075 + i * w * 0.015; ctx.fillStyle = lead; ctx.beginPath(); ctx.arc(dx, my - h * 0.04, w * 0.0068, Math.PI, 0); ctx.fill(); ctx.fillStyle = "#4a3a2a"; ctx.fillRect(dx - w * 0.002, my - h * 0.028, w * 0.004, h * 0.012); }
+  // eteklerde Osmanlı evleri: taş zemin kat, üstte ahşap kat ve cumba, pencereler, kiremit dam; arkadakiler önce çizilir
+  const houses = [];
+  for (let i = 0; i < 19; i++) {
+    const row = (i * 7) % 3, x = w * (0.02 + i * 0.052) + (row === 1 ? w * 0.012 : 0);
+    if (x > mx - w * 0.08 && x < mx + w * 0.15 && row === 0) continue;   // caminin önünü kapatmasın
+    houses.push({ x, y: h * (0.655 + 0.022 * row), s: w * (0.026 + 0.004 * ((i * 5) % 3)), k: i });
   }
-  // Ulu Cami ve minare
-  const mx = w * 0.56, my = h * 0.6;
-  ctx.fillStyle = "#d8ccb4"; ctx.fillRect(mx - w * 0.04, my - h * 0.05, w * 0.08, h * 0.05);
-  ctx.fillStyle = "#7d8a96"; ctx.beginPath(); ctx.arc(mx, my - h * 0.05, w * 0.035, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = "#e6dcc6"; ctx.fillRect(mx + w * 0.055, my - h * 0.18, w * 0.012, h * 0.18);
-  ctx.fillStyle = "#7d8a96"; ctx.beginPath(); ctx.moveTo(mx + w * 0.051, my - h * 0.18); ctx.lineTo(mx + w * 0.061, my - h * 0.23); ctx.lineTo(mx + w * 0.071, my - h * 0.18); ctx.closePath(); ctx.fill();
-  // önde şehzade sarayı: taş kapı, iki katlı ahşap köşk, çıkmalar
+  houses.sort((p, q) => p.y - q.y);
+  for (const H of houses) {
+    const { x, y, s, k } = H, gh = s * 0.42, uh = s * 0.46;
+    ctx.fillStyle = "#cbbd9e"; ctx.fillRect(x, y - gh, s, gh);                                        // taş zemin kat
+    ctx.fillStyle = "#5a3e26"; ctx.fillRect(x + s * 0.4, y - gh * 0.75, s * 0.2, gh * 0.75);          // kapı
+    ctx.fillStyle = k % 2 ? "#efe3cc" : "#e6d6b8"; ctx.fillRect(x - s * 0.08, y - gh - uh, s * 1.16, uh);   // ahşap üst kat (taşkın)
+    ctx.fillStyle = "#7a5636"; ctx.fillRect(x - s * 0.08, y - gh - s * 0.03, s * 1.16, s * 0.03);    // kat kirişi
+    if (k % 3 === 0) { ctx.fillStyle = k % 2 ? "#e9dcc2" : "#dccaa8"; ctx.fillRect(x + s * 0.3, y - gh - uh - s * 0.02, s * 0.4, uh + s * 0.06); }   // cumba
+    for (const fx of [0.12, 0.62]) { ctx.fillStyle = "#3a2c20"; ctx.fillRect(x + s * fx, y - gh - uh * 0.75, s * 0.18, uh * 0.45); ctx.fillStyle = "#7a5636"; ctx.fillRect(x + s * fx + s * 0.08, y - gh - uh * 0.75, s * 0.02, uh * 0.45); }
+    ctx.fillStyle = snow ? "#f4f6f8" : "#a8442e"; ctx.beginPath(); ctx.moveTo(x - s * 0.2, y - gh - uh); ctx.lineTo(x + s * 0.5, y - gh - uh - s * 0.34); ctx.lineTo(x + s * 1.2, y - gh - uh); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(x - s * 0.08, y - gh - uh, s * 1.16, s * 0.025);   // saçak gölgesi
+  }
+  // önde şehzade sarayı: taş zemin kat ve kemerli kapı, üstte kafesli pencereli ahşap kat, iki cumba, geniş saçak
   const px = w * 0.05, py = h * 0.7, pw = w * 0.5, ph = h * 0.14;
   ctx.fillStyle = snow ? "#f2f4f6" : S[2]; ctx.fillRect(0, py + ph * 0.6, w, h);
-  ctx.fillStyle = "#cdbb98"; ctx.fillRect(px, py, pw, ph);
-  ctx.fillStyle = "#b9a37e"; ctx.fillRect(px, py + ph * 0.48, pw, ph * 0.04);
-  for (let i = 0; i < 9; i++) { ctx.fillStyle = "#4b3a2a"; ctx.fillRect(px + pw * (0.05 + i * 0.105), py + ph * 0.14, pw * 0.04, ph * 0.22); ctx.fillRect(px + pw * (0.05 + i * 0.105), py + ph * 0.62, pw * 0.04, ph * 0.22); }
-  ctx.fillStyle = snow ? "#f6f8fa" : "#8e3a26"; ctx.beginPath(); ctx.moveTo(px - pw * 0.04, py); ctx.lineTo(px + pw * 0.12, py - ph * 0.42); ctx.lineTo(px + pw * 0.88, py - ph * 0.42); ctx.lineTo(px + pw * 1.04, py); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#6a4a2e"; ctx.beginPath(); ctx.arc(px + pw * 0.5, py + ph, pw * 0.05, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#c9b994"; ctx.fillRect(px, py + ph * 0.5, pw, ph * 0.5);                       // taş zemin kat
+  ctx.strokeStyle = "rgba(120,100,70,.35)"; ctx.lineWidth = 1; for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(px, py + ph * (0.5 + k * 0.16)); ctx.lineTo(px + pw, py + ph * (0.5 + k * 0.16)); ctx.stroke(); }
+  for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; const wx = px + pw * (0.07 + i * 0.12); ctx.fillStyle = "#4b3a2a"; ctx.beginPath(); ctx.moveTo(wx, py + ph * 0.92); ctx.lineTo(wx, py + ph * 0.7); ctx.arc(wx + pw * 0.02, py + ph * 0.7, pw * 0.02, Math.PI, 0); ctx.lineTo(wx + pw * 0.04, py + ph * 0.92); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = "#efe3c8"; ctx.fillRect(px - pw * 0.02, py, pw * 1.04, ph * 0.5);                  // ahşap üst kat (taşkın)
+  ctx.fillStyle = "#7a5636"; ctx.fillRect(px - pw * 0.02, py + ph * 0.48, pw * 1.04, ph * 0.04);      // kat kirişi
+  for (let i = 0; i < 12; i++) { const wx = px + pw * (0.03 + i * 0.081); ctx.fillStyle = "#3a2c20"; ctx.fillRect(wx, py + ph * 0.12, pw * 0.035, ph * 0.26); ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(wx, py + ph * 0.12); ctx.lineTo(wx + pw * 0.035, py + ph * 0.38); ctx.moveTo(wx + pw * 0.035, py + ph * 0.12); ctx.lineTo(wx, py + ph * 0.38); ctx.stroke(); }
+  for (const cx of [0.22, 0.78]) {                                                                    // cumbalar
+    const bx = px + pw * cx - pw * 0.07; ctx.fillStyle = "#e6d6b6"; ctx.fillRect(bx, py - ph * 0.04, pw * 0.14, ph * 0.6);
+    ctx.fillStyle = "#7a5636"; ctx.beginPath(); ctx.moveTo(bx, py + ph * 0.56); ctx.lineTo(bx + pw * 0.03, py + ph * 0.7); ctx.lineTo(bx + pw * 0.03, py + ph * 0.56); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + pw * 0.14, py + ph * 0.56); ctx.lineTo(bx + pw * 0.11, py + ph * 0.7); ctx.lineTo(bx + pw * 0.11, py + ph * 0.56); ctx.fill();
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = "#3a2c20"; ctx.fillRect(bx + pw * (0.015 + k * 0.042), py + ph * 0.08, pw * 0.028, ph * 0.3); }
+  }
+  ctx.fillStyle = snow ? "#f6f8fa" : "#8e3a26"; ctx.beginPath(); ctx.moveTo(px - pw * 0.07, py - ph * 0.02); ctx.lineTo(px + pw * 0.12, py - ph * 0.44); ctx.lineTo(px + pw * 0.88, py - ph * 0.44); ctx.lineTo(px + pw * 1.07, py - ph * 0.02); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.14)"; ctx.fillRect(px - pw * 0.02, py, pw * 1.04, ph * 0.04);           // saçak gölgesi
+  // taç kapı
+  ctx.fillStyle = "#b8a682"; ctx.fillRect(px + pw * 0.43, py + ph * 0.5, pw * 0.14, ph * 0.5);
+  ctx.fillStyle = "#5a3e26"; ctx.beginPath(); ctx.moveTo(px + pw * 0.46, py + ph); ctx.lineTo(px + pw * 0.46, py + ph * 0.75); ctx.arc(px + pw * 0.5, py + ph * 0.75, pw * 0.04, Math.PI, 0); ctx.lineTo(px + pw * 0.54, py + ph); ctx.closePath(); ctx.fill();
   // parçacıklar: bahar çiçeği, güz yaprağı, kış karı
   const P = S[3];
   if (P) for (let i = 0; i < 46; i++) {
