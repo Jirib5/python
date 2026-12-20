@@ -123,7 +123,7 @@ export function birdsToHouses(ctx, t, holes, W = 1200) {
 export function mosque(ctx, cx, base, s, o = {}) {
   const st = "#e2d6bc", stL = "#a8987a", lead = o.snowy ? "#e8eef2" : "#8f98a2", leadD = o.snowy ? "#c8d0d6" : "#6a7078";
   // minare: ince gövde, şerefe, külah, alem
-  const mx = cx - s * 0.62, mtop = base - s * 1.45;
+  const mx = cx - s * 0.62, mtop = base - s * (o.mh || 1.45);
   R(ctx, st, mx - s * 0.035, mtop + s * 0.18, s * 0.07, base - mtop - s * 0.18, stL);
   for (let i = 1; i < 6; i++) { ctx.strokeStyle = "rgba(120,100,70,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx - s * 0.035, mtop + s * 0.18 + i * s * 0.17); ctx.lineTo(mx + s * 0.035, mtop + s * 0.18 + i * s * 0.17); ctx.stroke(); }
   R(ctx, "#d4c8ac", mx - s * 0.06, mtop + s * 0.36, s * 0.12, s * 0.035, stL);   // şerefe
@@ -136,6 +136,13 @@ export function mosque(ctx, cx, base, s, o = {}) {
   R(ctx, st, cx - hw, top, hw * 2, base - top, stL);
   R(ctx, "#cfc2a4", cx - hw, top, hw * 2, s * 0.03);
   for (let i = 0; i < 5; i++) { const wx = cx - hw + s * 0.1 + i * s * 0.2; ctx.fillStyle = "#3a2e22"; ctx.beginPath(); arch(ctx, wx - s * 0.035, wx + s * 0.035, top + s * 0.08, top + s * 0.12, top + s * 0.22); ctx.closePath(); ctx.fill(); ctx.strokeStyle = stL; ctx.lineWidth = 1.5; ctx.stroke(); }
+  // cephenin ortasında yuvarlak alınlık penceresi (üç gözlü), revak çatısının hemen üstünde
+  if (o.oculus !== false) {
+    const ox = cx, oy = top + s * 0.17;
+    E(ctx, "#cfc2a4", ox, oy, s * 0.075, s * 0.075); E(ctx, "#3a2e22", ox, oy, s * 0.06, s * 0.06);
+    ctx.strokeStyle = "#cfc2a4"; ctx.lineWidth = Math.max(1, s * 0.008);
+    ctx.beginPath(); ctx.moveTo(ox - s * 0.06, oy); ctx.lineTo(ox + s * 0.06, oy); ctx.moveTo(ox, oy - s * 0.06); ctx.lineTo(ox, oy + s * 0.06); ctx.stroke();
+  }
   // son cemaat yeri: revak, sütunlar, üstünde kubbecikler
   const pt = base - s * 0.25;
   R(ctx, "#d8ccb0", cx - hw - s * 0.05, pt, hw * 2 + s * 0.1, s * 0.25, stL);
