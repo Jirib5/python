@@ -1,0 +1,90 @@
+// Konuşma baloncuğu (1.11.1): sahne yazısında konuşma ağırlıktaysa anlatım satırları gizlenir,
+// sözler resmin üstünde baloncukla cümle cümle gösterilir; dokundukça ilerler.
+// Sağ tarafta konuşma sürerken yalnızca kazançlar ve çıkış düğmesi kalır. Son söz bir soruysa
+// seçenekler bulanık soru ekranında çıkar (askMode).
+import { _t } from "./i18n.js";
+import { esc } from "./util.js";
+
+const $ = id => document.getElementById(id);
+const NAME_RE = /([A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2})\s*:\s*$/u;
+const ME_RE = /^(Sen|Şehzade|You|Prince)$/;
+const SAY_AFTER = /^\s*(?:diye\s+)?(?:diyor|dedi|diyorsun|dedin|soruyor|sordu|soruyorsun|fısıldıyor|bağırıyor|gülüyor|says|said|asks|asked|whispers|you say|you ask)/i;
+
+// Bir cümleyi okunur parçalara böl: her parça bir dokunuş
+function sentences(q) {
+  const raw = q.replace(/\s+/g, " ").trim().split(/(?<=[.!?…])\s+(?=[^a-zçğıöşü])/u);
+  const out = [];
+  for (const s of raw) {
+    if (out.length && (out[out.length - 1].length + s.length < 70)) out[out.length - 1] += " " + s;
+    else out.push(s);
+  }
+  return out.filter(Boolean);
+}
+
+// text: sahnenin yazısı (kazanç satırları ayıklanmış). Konuşma değilse null döner.
+export function parseDialog(text, fallback = "", need = 0.35) {
+  const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+  const all = paras.join(" ");
+  const quoted = (all.match(/"[^"]+"/g) || []).join("").length;
+  if (!quoted || quoted < all.length * need || quoted < 24) return null;
+  const lines = [], notes = [];
+  let last = fallback;
+  for (const p of paras) {
+    const re = /"([^"]+)"/g; let m, prev = 0;
+    const narr = seg => {   // söz dışı kısım: kısa sahne tarifi atılır, uzun anlatım italik satır olur
+      seg = seg.replace(/\(([^()]{8,})\)/g, (m0, n) => { notes.push(n.trim()); return " "; });
+      const x = seg.replace(/[A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2}\s*:\s*$/u, "").replace(/^[\s,.;:—-]+|[\s,;:—-]+$/g, "");
+      if (x.length >= 70) for (const s of sentences(x)) lines.push({ who: "", narr: true, t: s });
+    };
+    while ((m = re.exec(p))) {
+      const before = p.slice(prev, m.index), after = p.slice(m.index + m[0].length);
+      narr(before);
+      let who = "";
+      const n = before.match(NAME_RE);
+      if (n) who = n[1];
+      else if (/\b(sen|you)\b[^.]*$/i.test(before) || /^\s*(diyorsun|dedin|soruyorsun|you say|you ask)/i.test(after)) who = _t("Sen");
+      else if (SAY_AFTER.test(after) || !before.trim()) who = last;
+      else who = last;
+      last = who && !ME_RE.test(who) ? who : last;
+      for (const s of sentences(m[1])) lines.push({ who: who || fallback, me: ME_RE.test(who), t: s });
+      prev = m.index + m[0].length;
+    }
+    narr(p.slice(prev));
+  }
+  if (!lines.some(l => !l.narr)) return null;
+  lines.notes = notes;
+  return lines;
+}
+
+// Baloncuğu gösteren denetçi: start(lines, onEnd), next(), active()
+export function makeBubble() {
+  let lines = [], i = 0, onEnd = null;
+  const host = () => {
+    let b = $("sc-bubble");
+    if (!b) {
+      b = document.createElement("div"); b.id = "sc-bubble"; b.hidden = true; b.setAttribute("aria-live", "polite");
+      const art = document.querySelector("#scene .art"); art && art.appendChild(b);
+      b.addEventListener("click", e => { e.stopPropagation(); ctl.next(); });
+    }
+    return b;
+  };
+  const show = () => {
+    const b = host(), l = lines[i]; if (!l) return;
+    b.className = l.me ? "me" : l.narr ? "narr" : "";
+    b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + `<span class="bb-t">${esc(l.t)}</span>`
+      + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
+    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  };
+  const ctl = {
+    start(ls, end) { lines = ls; i = 0; onEnd = end; show(); },
+    next() {
+      if (!lines.length) return false;
+      if (i < lines.length - 1) { i++; show(); return true; }
+      const f = onEnd; onEnd = null; f && f(); return false;
+    },
+    active: () => lines.length > 0 && !!onEnd,
+    hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
+    last: () => lines[lines.length - 1],
+  };
+  return ctl;
+}

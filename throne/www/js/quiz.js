@@ -3,7 +3,7 @@
 import { _t } from "./i18n.js";
 import { S, dayIndex, flag, setFlag, journal } from "./state.js";
 import { changeRel, growTrait } from "./sim.js";
-import { sceneExtras } from "./scenes.js";
+import { sceneExtras, sceneAsk } from "./scenes.js";
 import { modal } from "./ui.js";
 import { earn } from "./shop.js";
 import { allBooks, bookDone } from "./books.js";
@@ -114,7 +114,7 @@ function ask(sc, b) {
   const next = () => {
     if (i >= qs.length) return finish(sc, b, right, qs.length);
     const q = qs[i], opts = shuffle(q.a.map((t, k) => ({ t, ok: k === 0 })));
-    modal(b.name + " · " + (i + 1) + "/" + qs.length, _t("Hoca Sinan Efendi kitabı kapatıp soruyor:\n\n\"") + q.q + "\"",
+    sceneAsk(sc, _t("Hoca Sinan Efendi") + " · " + b.name + " " + (i + 1) + "/" + qs.length, q.q,
       opts.map(o => ({ text: o.t, fn: () => { if (o.ok) right++; i++; next(); } })));
   };
   next();

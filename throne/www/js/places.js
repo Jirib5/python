@@ -514,7 +514,7 @@ SCENES.talim = () => {
       <ol>${row("el", _t("Ekrana basılı tut: nefesini tutarsın, nişangâh durulur."))}${row("hedef", _t("Nişangâh hedefin ortasına gelince parmağını kaldır; ok yaydan çıkar."))}
       ${row("nefes", _t("Nefesini en çok iki buçuk saniye tutabilirsin; sonra kolun titrer. Alttaki yeşil çizgi nefesini gösterir."))}
       ${row("ruzgar", _t("Rüzgâr oku savurur. Üstteki ok rüzgârın yönünü gösterir."))}
-      ${row("yildiz", _t("Her talimde 5 ok atarsın. Arada beliren altın halkayı vurursan 5 puan daha."))}</ol>
+      ${row("yildiz", _t("Her talimde 5 ok atarsın. Merkeze ne kadar yakın vurursan o kadar çok puan."))}</ol>
       <p class="okh-not">${_t("Bir hedefte 35 puan alırsan sonraki hedef açılır.")}</p></div>`;
     modal(_t("Ok talimi"), body, [{ text: _t("Anladım"), main: true, fn: () => { arch().help = 1; then(); } }], "", true);
   }
@@ -524,7 +524,7 @@ SCENES.talim = () => {
     if (open === 1) return shoot(1);
     const acts = [1, 2, 3, 4, 5, 6, 7].map(lv => { const b = archNeed(lv); return { text: lv + ". " + ARCH_NAME[lv] + (arch().best[lv] ? " · " + _t("en iyi ") + arch().best[lv] : ""), main: lv === open && !b, disabled: !!b, reason: b || ARCH_INFO[lv], fn: () => shoot(lv) }; });
     acts.push({ text: _t("Kapat"), small: true });
-    modal(_t("Ok talimi: hangi hedef?"), _t("Bir seviyede 35 puan alırsan sonraki açılır. 35 iyi, 40 çok iyi, 45 ve üstü mükemmel sayılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır. Arada beliren altın halkayı vurursan +5."), acts);
+    modal(_t("Ok talimi: hangi hedef?"), _t("Bir seviyede 35 puan alırsan sonraki açılır. 35 iyi, 40 çok iyi, 45 ve üstü mükemmel sayılır. Zor hedef daha çok geliştirir.\n\nBasılı tutarsan nefesini tutarsın ve nişan durulur; ama 2,5 saniyeden sonra kolun titrer. Her oktan sonra yay yeniden gerilirken nişan bir an geniş salınır."), acts);
   }
   const archSkill = lv => (lv === 5 ? S.p.traits.kuvvet * .4 + S.p.traits.gozlem * .2 + S.p.traits.binicilik * .4 : S.p.traits.kuvvet * .7 + S.p.traits.gozlem * .3) + (has("yay_kemankes") ? 32 : has("yay") ? 20 : 0) + (bookDone("kitap_okculuk") ? 8 : 0);
   const archWind = () => (has("oklar") ? 0.45 : 1) * (bookDone("kitap_okculuk") ? 0.8 : 1);

@@ -5,7 +5,7 @@ import { settings } from "./audio.js";
 
 
 // Puanlar ve kazanımlar anlatımdan ayrı gösterilsin: sahnede yalnız hikâye, kazanımlar alttaki şeritte.
-const SIDE = /^(Gelişim|Tekrar|Kritik|Durum|Gains|Repeat|Critical|Status):/;
+export const SIDE = /^(Gelişim|Tekrar|Kritik|Durum|Gains|Repeat|Critical|Status):/;
 export function splitNarr(text) {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const side = paras.filter(p => SIDE.test(p));
