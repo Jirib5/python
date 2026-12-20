@@ -416,7 +416,7 @@ export function successionScene(traits, rels) {
   const asciDost = ((o.olay || {}).mutfak || 0) >= 3;
   const S0 = () => ({
     bg: "gece", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
-    x: _t("22 Aralık 1574. Baban Sultan Selim on gün önce öldü. Sokollu ölümü sakladı; Murad Manisa'dan gelip tahta oturana dek.\n\nO gece Topkapı'da beş kardeşin, Mustafa, Osman, Süleyman, Abdullah ve Cihangir, dilsizlerin kementiyle boğuldu. Tabutları babanın tabutunun ardından çıktı.\n\nTüm kardeşlerin boğdurularak öldürüldü. Tek sen hayattasın. Kütahya'ya bostancılar yola çıktı.\n\nNe yapacaksın?"),
+    x: _t("22 Aralık 1574. Murad Manisa'dan geldi ve tahta oturdu. Sokollu, babanın ölümünü o gelene dek sakladı.\n\nBeş kardeşin toprakta. Osmanlı hanedanında Murad'dan başka bir tek sen kaldın. Kütahya'ya bostancılar yola çıktı; ferman seni İstanbul'a istiyor.\n\nNe yapacaksın?"),
     adv: [
       ["valide", (o.anne ?? 30) >= 50 ? _t("(Annenden, gözyaşıyla yazılmış) İkisi de benim oğlum. Birini toprağa veremem. Bana gel; ya da bana yaz.") : _t("(Annenden kısa bir satır) Murad padişahtır artık. Ona boyun eğ, oğlum.")],
       ["sokollu", (o.sokollu ?? 30) >= 50 ? _t("(Ablan İsmihan aracılığıyla) Paşa devletin başı boş kalmasın istiyor. Kimin başı olacağını henüz söylemedi.") : _t("(Sokollu'dan tek satır) Kanun işledi. Devlet bekler.")],
@@ -567,7 +567,16 @@ export function successionScene(traits, rels) {
     ],
   });
 
-  return S0();
+  // Önce cenaze: ölümün ağırlığı, seçimlerden önce
+  const S_TABUT = () => ({
+    bg: "tabut", t: _t("Beş tabut"), who: [],
+    x: _t("Aralık 1574, Topkapı. Kar yağıyor.\n\nÖnde babanın tabutu çıkıyor, başında sorguçlu kavuğu. Ardından beş küçük tabut geliyor: Mustafa, Osman, Süleyman, Abdullah, Cihangir. En küçükleri daha çocuktu.\n\nOnları bir gecede, padişahın emriyle boğdular. Kimse ağlamaya cesaret edemedi.\n\nKardeşlerinden geriye bir tek sen kaldın. Haber sana Kütahya'da ulaştı."),
+    ch: [
+      { t: _t("Kardeşlerin için Fatiha oku"), main: true, fx: () => ({ text: _t("Dudakların kıpırdadı, ses çıkmadı. Odada yalnızdın. Sonra kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
+      { t: _t("Gözyaşını sil: yas sonra, şimdi vakit yok"), fx: () => ({ text: _t("Yumruğunu sıktın. Onların hesabı bir gün sorulacak. Ama önce hayatta kalmalısın."), next: S0() }) },
+    ],
+  });
+  return S_TABUT();
 }
 
 // ---------- cülus: 1566 güzü, Belgrad önleri. Yeniçeriler cülus bahşişi ister (tarihî).
