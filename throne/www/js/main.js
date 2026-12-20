@@ -90,7 +90,10 @@ hooks.story = (title, text) => {
 function showStory() {
   const it = storyQueue[0]; if (!it) return;
   sound("story");
-  modal(it[0], formatNarr(it[1]), [
+  // ilk iki paragraf görünür, gerisi "Ayrıntı" altında (1.15)
+  const ps = String(it[1] || "").split(/\n{2,}/);
+  const body = ps.length > 2 ? formatNarr(ps.slice(0, 2).join("\n\n")) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(2).join("\n\n"))}</details>` : formatNarr(it[1]);
+  modal(it[0], body, [
     { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
     ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
   ], "", true);
