@@ -23,6 +23,22 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.15.0: Daha az yazı, daha çok yüz ve ses
+
+- **Yazı azaldı:** Bugün sekmesinden Dinlenme, akşam sofrası sayacı, İhsan ve nişanlar, Son kayıtlar ve İlk günler rehberi kalktı. Günlük sekmesi tümüyle kaldırıldı; mektuplar Aile sekmesinde. Seçim düğmeleri kısa; bedel ve şans simgeyle (🪙, 🎲). Uzun anlatımlarda ilk paragraf görünür, gerisi "Ayrıntı"nın altında.
+- **Görevler birer birer:** başlangıç görevleri bulanık ekran duyurusuyla tek tek veriliyor; Görevler sekmesi yalnızca süren işleri gösteriyor, biten görev bir daha görünmüyor.
+- **Yüz ifadeleri:** paşaların ve kişilerin duygusu yazıyla değil yüzle: göz kapakları, kaş açısı, alın çizgileri, gülme kırışıkları, gözyaşı. Divan kartlarında paşaların yüzü gönüllerine göre değişiyor.
+- **Sesler:** hazineye para girince kese şıngırtısı, çıkınca para sesi, yükselişte ve düşüşte kısa sesler; sağ üstte sessiz oynayanlar için simgeli sayı. Görev, başarı, zafer (kös ve zurna) ve bozgun sesleri.
+- **Danışman tek cümleleri:** ay dönümünde ilgili paşanın yüzüyle tek satırlık uyarı (hazine, nizam, ocak, donanma). Saray haritasındaki rozetlerin yanında kısa etiketler.
+- **Cülus kısa sahnelerde:** "Artık padişahsın", ardından Batı, Doğu ve Kuzey küçük haritalarla, sonra "Kırmızı işaretli daireye dokun".
+- **Yılın niyeti:** her Ocak'ta yılın hedefini seçiyorsun (hazine, fetih, nizam, huzur); Aralık'ta tutulduysa şan.
+- **Savaşın ortasında karar:** kendi kara savaşında an donuyor: kaçanı kovala ya da mevziyi tut, düzenli geri çekil ya da son hücum.
+- **Rakip vezirler:** Lala Mustafa ile Koca Sinan'ın rekabeti iki perde daha sürüyor (Şark seferine serdar, mühürlü şikâyet).
+- **Kardeş sahneleri:** boş taht, kıl ucunda sallanan kılıç ve iki yandan duvara süzülen iki şehzade gölgesiyle animasyonlu arka plan.
+- **Zorluk ve meydan okumalar:** yeni "Çetin" zorluk; dört meydan okuma (Toprak kaybetme, Borçsuz hazine, Sarsılmaz nizam, Sadık ocak). Tutulan her yıl şan +2.
+- **Gerileme kararları:** Tımar mı iltizam mı (1592), şehzadeler sancakta mı sarayda mı (1600).
+- **Sadeleştirme:** Divân, Hümâyun, -hâne/-nâme/-zâde gibi eski yazımlar modern yazıma geçti.
+
 ## 1.14.0: Kardeşlerin cenazesi, mektuplar, yangın, konuşmada sen
 
 - **Beş tabut:** taht gecesinden önce yeni bir sahne. Karlı bir Aralık sabahı, Topkapı'nın Orta Kapısı'ndan babanın tabutu çıkıyor, ardından beş kardeşinin küçük tabutları. Seçenekler: kardeşlerin için Fatiha okumak ya da gözyaşını silip hayatta kalmaya bakmak. "Tek sen kaldın" sahnesinin yazısı sadeleşti.

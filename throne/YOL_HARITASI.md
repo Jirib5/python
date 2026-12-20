@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.15.0: Yazı azaltma (Günlük, rehber, Bugün kartları kalktı; katmanlı metin, kısa düğmeler), birer birer görevler, ayrıntılı yüz ifadeleri, kese ve olay sesleri, danışman tek cümleleri, kısa cülus, yılın niyeti, savaş içi karar, rakip vezirler, animasyonlu kardeş sahnesi, Çetin zorluk ve meydan okumalar, gerileme kararları, yazım sadeleştirme
 - 1.14.0: Beş tabut cenaze sahnesi, mahkemede başın üstünde adlar, saltanat sayacı, Sokollu'ya ve babana mektup, konuşmalarda oyuncu, çarşı yangını resmi, Yahya ve zar, divan üyeleri sayfası, at koşusu ve montaj çizimleri
 - 1.13.0: Padişahlık saray haritası: "?" bilgi pencereleri, ayrı ayrı çizilmiş yapılar, yollar, Adalet Kulesi, kürekli kadırgalar, Osmanlı bayrağı, karada tersane
 - 1.12.0: Konuşma baloncukları, bulanık soru ekranı, ayak/nefes/nal sesleri, hediye elden ele, ok halkaları kalktı, sipahi 5 can
