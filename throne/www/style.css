@@ -2619,3 +2619,10 @@ details.rw-tipd[open] > summary { margin-bottom: 4px; }
 details.rwc-more > summary { cursor: pointer; color: #e8c27a; font-size: .92em; margin: 2px 0 6px; }
 details.rwc-more[open] > summary { opacity: .7; }
 .rw-reign .rw-niyet { color: #e8c27a; font-weight: 700; }
+/* 1.15: savaşta anlık karar */
+#rw-bdec { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); z-index: 30; text-align: center; padding: 12px 16px; border-radius: 14px; background: rgba(24,6,8,.9); box-shadow: 0 0 0 1px rgba(232,194,122,.6), 0 10px 30px rgba(0,0,0,.6); animation: tkIn .3s ease-out; }
+#rw-bdec[hidden] { display: none; }
+#rw-bdec p { margin: 0 0 8px; color: #f3e2bd; font: 700 18px var(--serif, serif); }
+#rw-bdec div { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#rw-bdec .bd-res { margin: 0; }
+#rw-bdec .bd-res b { color: #e8c27a; margin-left: 6px; }

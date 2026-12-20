@@ -266,6 +266,11 @@ function loop(now) {
   }
   if (U.battle) {
     const [ctx, w, h] = fit(el("rw-battle")); const bt = (now - U.battle.t0) / 1000;
+    // savaşın ortasında anlık karar (1.15): oyuncunun meydan savaşında an donar, iki kısa seçenek
+    if (U.battle.b.kind === "land" && U.battle.dec !== "done" && bt > 2.6 && battleSide(U.battle.b)) {
+      if (!U.battle.dec) { U.battle.dec = "wait"; battleChoice(U.battle); }
+      U.battle.t0 = now - 2600;
+    }
     drawBattle(ctx, w, h, U.battle.b, Math.max(0, Math.min(bt, (BATTLE_LEN[U.battle.b.kind] || 6) + 3)));
     if (U.battle.b.kind === "siege" && bt > BATTLE_LEN.siege) nextBattle();
     return;
@@ -492,7 +497,33 @@ function afterAnim(a) {
   nextBattle();
   void a;
 }
+// Anlık karar: sonuç belli olmaya başlarken kumandan sorar. Seçim ordunun son hâlini değiştirir.
+const battleSide = b => !G ? null : b.A && b.A.o === G.player ? "A" : b.B && b.B.o === G.player ? "B" : null;
+function battleChoice(B) {
+  const b = B.b, me = battleSide(b), won = b.win === me, ids = b.ids || { A: [], B: [] };
+  const mine = (ids[me] || []).map(id => G.armies.find(a => a.id === id)).filter(Boolean);
+  const foe = (ids[me === "A" ? "B" : "A"] || []).map(id => G.armies.find(a => a.id === id)).filter(Boolean);
+  const k = G.c[G.player];
+  const opts = won ? [
+    { t: _t("🐎 Kaçanı kovala"), fn: () => { for (const a of foe) a.n = Math.round(a.n * 0.78); if (Math.random() < 0.2) { for (const a of mine) a.n = Math.round(a.n * 0.92); return [_t("Pusu!"), "−8%"]; } k.pres += 2; return [_t("Düşman dağıldı"), "👑 +2"]; } },
+    { t: _t("🛡 Mevziyi tut"), fn: () => { for (const a of mine) a.mor = Math.min(1, a.mor + 0.12); return [_t("Ordu dinlendi"), "💪 +12%"]; } },
+  ] : [
+    { t: _t("🚩 Düzenli geri çekil"), fn: () => { for (const a of mine) a.n = Math.round(a.n * 1.1); return [_t("Saflar bozulmadı"), "+10%"]; } },
+    { t: _t("⚔ Son hücum"), fn: () => { if (Math.random() < 0.35) { for (const a of foe) a.n = Math.round(a.n * 0.8); k.pres += 3; return [_t("Düşman sarsıldı"), "👑 +3"]; } for (const a of mine) a.n = Math.round(a.n * 0.85); return [_t("Hücum kırıldı"), "−15%"]; } },
+  ];
+  let d = document.getElementById("rw-bdec");
+  if (!d) { d = document.createElement("div"); d.id = "rw-bdec"; el("realm").appendChild(d); }
+  d.innerHTML = `<p>${esc(won ? _t("Düşman saflarında gedik açıldı!") : _t("Sağ kol çöküyor!"))}</p><div>${opts.map((o, i) => `<button type="button" class="b${i === 0 ? " main" : ""}" data-bd="${i}">${esc(o.t)}</button>`).join("")}</div>`;
+  d.hidden = false; sfx(won ? "yuksel" : "dus");
+  d.onclick = e => {
+    const x = e.target.closest("[data-bd]"); if (!x) return;
+    const [msg, num] = opts[+x.dataset.bd].fn();
+    d.innerHTML = `<p class="bd-res">${esc(msg)} <b>${esc(num)}</b></p>`;
+    B.dec = "done"; setTimeout(() => { d.hidden = true; }, 1600);
+  };
+}
 function nextBattle() {
+  { const d = document.getElementById("rw-bdec"); if (d) d.hidden = true; }
   if (U.battle && U.battle.b && G) {   // biten savaşın sonucu kulaktan: kös ve zurna ya da bozgun
     const b0 = U.battle.b, pl = G.player, mine = b0.A && b0.A.o === pl ? "A" : b0.B && b0.B.o === pl ? "B" : null;
     if (mine && b0.win) sfx(b0.win === mine ? "zafer" : "bozgun");
@@ -1528,7 +1559,7 @@ export function initRealmUI() {
       const nx = mt < YEARS_END ? (Math.floor(mt / YEAR_LEN) + 1) * YEAR_LEN : DATE_END;
       M.t0 -= (nx - mt) * 1000 + 30; return;
     }
-    if (!U.battle) return;
+    if (!U.battle || U.battle.dec === "wait") return;
     const L = BATTLE_LEN[U.battle.b.kind] || 6, bt = (performance.now() - U.battle.t0) / 1000;
     if (bt < L - 0.5) U.battle.t0 = performance.now() - (L - 0.4) * 1000; else nextBattle();
   });
@@ -1562,5 +1593,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;
