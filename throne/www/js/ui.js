@@ -35,6 +35,8 @@ export const getModalActs = () => modalActs;
 export function modal(title, body, acts, extraHtml = "", html = false) {
   modalActs = acts && acts.length ? acts : [{ text: _t("Tamam") }];
   $("m-title").textContent = title;
+  // Açıklama ipuçları katmanda (1.15): ilk bakışta görünmez, "ⓘ" ile açılır
+  if (html && body && body.includes('class="rw-tip"')) body = body.replace(/<p class="rw-tip">([\s\S]*?)<\/p>/g, (m, x) => `<details class="rw-tipd"><summary aria-label="${esc(_t("Bilgi"))}">ⓘ</summary><p class="rw-tip">${x}</p></details>`);
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");

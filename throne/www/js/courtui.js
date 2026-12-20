@@ -34,16 +34,18 @@ export function showCourt(scene, g, done) {
 }
 function speak(id) { CU.speaker = id || null; CU.talkT = performance.now(); }
 const paras = s => String(s || "").split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("");
+// İlk paragraf görünür, gerisi "Ayrıntı" altında (1.15)
+const layered = s => { const ps = String(s || "").split(/\n\n+/); return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`; };
 function renderPanel() {
   const s = CU.scene, g = CU.g; if (!s) return;
   $("rwc-t").textContent = s.t;
   if (CU.result) {
-    $("rwc-x").innerHTML = paras(CU.result.text || "…");
+    $("rwc-x").innerHTML = layered(CU.result.text || "…");
     $("rwc-adv").innerHTML = "";
     $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
     return;
   }
-  $("rwc-x").innerHTML = paras(s.x);
+  $("rwc-x").innerHTML = layered(s.x);
   $("rwc-adv").innerHTML = (s.adv || []).map(([id, txt]) => `<button type="button" class="rwc-say${CU.speaker === id ? " on" : ""}" data-adv="${esc(id)}"><b>${esc(whoName(g, id))}</b><span>${esc(txt)}</span></button>`).join("");
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);

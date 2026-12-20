@@ -592,7 +592,8 @@ function reignEnd() {
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
 }
 function story(title, body, acts) {
-  modal(title, body.split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), acts || [{ text: _t("Devam"), main: true }], "", true);
+  const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = body.split(/\n\n+/);
+  modal(title, P(all.slice(0, 2)) + (all.length > 2 ? `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${P(all.slice(2))}</details>` : ""), acts || [{ text: _t("Devam"), main: true }], "", true);
   $("modal").classList.add("story");
   sound("story");
 }
