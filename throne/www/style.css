@@ -2565,3 +2565,18 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 #sc-bubble.narr::after { display: none; }
 #sc-bubble.narr .bb-n { color: #c9a77a; }
 .dlg-note { margin: 0 0 8px; font-size: 13.5px; color: var(--beige); opacity: .85; }
+
+/* divan üyeleri: portre, gönül çubuğu, neye değer verdiği */
+.dvm { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.dvm-c { display: flex; gap: 10px; align-items: stretch; background: rgba(255,240,210,.05); border: 1px solid rgba(232,194,122,.25); border-radius: 12px; padding: 8px; }
+.dvm-pt { width: 64px; height: 80px; border-radius: 8px; flex: none; }
+.dvm-i { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.dvm-i b { color: #f3e3c0; font-size: 1.02em; }
+.dvm-i small { opacity: .8; line-height: 1.25; }
+.dvm-i em { font-size: .88em; opacity: .85; line-height: 1.25; }
+.dvm-star { color: #e8c27a; }
+.dvm-bar { position: relative; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); margin-top: 3px; }
+.dvm-bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.dvm-bar u { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(243,227,192,.5); }
+.dvm-w { font-size: .85em; font-weight: 600; }
+.dvm-s { margin: 10px 0 0; opacity: .9; }

@@ -33,7 +33,7 @@ export function drawArt() {
   if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
 }
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
-const SPEAKERS = [[/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
+const SPEAKERS = [[/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "dusunceli";
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 function speakerOn(cv, id) {
