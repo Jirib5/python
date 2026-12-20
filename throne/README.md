@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.15.3: Hikâye pencerelerinde de tek cümle
+
+- Şehzadelik hikâyeleri ve padişahlık anlatı pencereleri de artık ilk bakışta tek parça gösteriyor (ilk paragraf uzunsa ilk cümlesi); gerisi "Ayrıntı"nın altında. Ortak yardımcı: util.js firstSentence.
+
 ## 1.15.2: İlk bakışta tek cümle
 
 - **Sahneler:** uzun bir ilk paragrafın yalnızca ilk cümlesi görünüyor; gerisi "Ayrıntı"nın altında ("III. Murad" gibi kısaltmalarda bölmez).

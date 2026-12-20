@@ -2,6 +2,13 @@ import { LOC, _t } from "./i18n.js";
 // Bir yetenek eşiği: sayı yerine söz. Eşiğe bir puan kala geçilir (59,02 ile 60 aynı sayılır).
 export const NEED_SLACK = 1;
 export const meets = (have, need) => have + NEED_SLACK >= need;
+// İlk bakışta tek cümle: paragraf dizisinin ilki uzunsa ilk cümlesi ayrı bir parça olur.
+const SENT1 = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
+export function firstSentence(ps) {
+  ps = ps.slice();
+  if (ps.length && ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT1); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
+  return ps;
+}
 export function needWord(name, need, have) {
   const gap = need - NEED_SLACK - have;
   const w = gap <= 3 ? _t`${name} biraz daha gelişmeli.` : gap <= 10 ? _t`${name} daha gelişmeli.` : _t`${name} henüz bunun için çok zayıf.`;
