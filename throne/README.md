@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.10.0: Padişahlık raporu (Rapor 2) devamı
+
+- **Kayıp sahnesi:** bir şehir düşünce divanda "… düştü" sahnesi açılıyor. Seçenekler: serdarı azletmek, geri alma seferine hazırlanmak, halkı yatıştırmak ya da susmak. Her birinin şana, orduya ve halka etkisi farklı.
+- **Kilitli seçenekler:** gerekçe düğmenin içinde yazıyor, düğme soluk ve kesik çizgili. Basınca o yeteneğin nasıl gelişeceği söyleniyor (ör. "Padişahın bir günü"nde İlim meclisi).
+- **Kısa sonuçlar** (15 kelimeye kadar) ayrı bir "Tamam" penceresi açmıyor; bildirim olarak geçiyor.
+- **Birimler:** üst şeritte hazine "bin altın", ordu "142 bin" yazıyor. Ahit metni "… bin altın" diyor.
+- **Arka planlar:** donanma ve korsan olayları limanda (kadırgalar, Galata), hanedan olayları harem dairesinde geçiyor. Ordugâhın boş alt yarısı çadırlar, top, gülle yığını ve mızraklarla doldu.
+- **Hatalar:** "Ağabeyine sadık kal" yolunda Murad'ın ölüm zamanı cülus tarihiyle çelişmiyor. Ulufe yeni ödendiyse ordugâhta yeniçeriler "gecikmiş ulufe" değil "sefer bahşişi" istiyor.
+
 ## 1.09.0: Görsel ve oynanış düzeltmeleri (uzun liste)
 
 - Odalar yeniden çizildi: anne odası (kafesli pencere, ocak, sedirler, nişler, çeyiz sandığı, sini), şehzade odası (pencereden şehir, kılıç-kalkan, yay, kavukluk, rahle), mektep (hoca postta, ortak rahle, hat levhası), yatak odası (yüklük, kilimli sedir döşek, şamdan), hamam (taş kurna), şifahane (ilaç kavanozları, karıştıran hekim, ziyaretçiler), mutfak (raflar, çuvallar), divan (meclis üyeleri, konuşana balon).

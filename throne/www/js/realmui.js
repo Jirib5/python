@@ -14,7 +14,7 @@ import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
 import { meclisMonth, meclisHtml, meclisAct } from "./meclis.js";
-import { saltMonth, saltHtml, saltAct } from "./saltanat.js";
+import { saltMonth, saltHtml, saltAct, kayipScene } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { ikmalMonth, ikmalHtml } from "./ikmal.js";
@@ -491,6 +491,7 @@ function processEvents() {
   for (const e of res.events) if (!e.quiet) q.push({ ev: e });
   for (const a of res.asks) q.push({ ask: a });
   U.evQ = q;
+  if (G.court) for (const c of res.conquests || []) if (c.from === G.player && c.to !== G.player) q.unshift({ ev: { court: kayipScene(G, PROV[c.p].name, c.to) } });
   for (const f of res.falls) if (f.c === G.player) { q.unshift({ over: true }); }
   nextEvent();
 }
@@ -586,6 +587,7 @@ function story(title, body, acts) {
 
 // ============================================================ panel ve üst çubuk
 const pct = v => Math.round(v * 100) + "%";
+const binFmt = n => n >= 1000 ? Math.round(n / 1000) + " " + _t("bin") : String(Math.round(n));
 function renderAll() { renderTop(); renderSide(); renderNews(); topVar(); }
 // telefonda üst çubuk iki satıra iner; haber ve ipucu şeridi onun hemen altından başlasın
 addEventListener("resize", () => topVar());
@@ -598,8 +600,8 @@ function renderTop() {
   el("rw-cname").textContent = k.short;
   el("rw-ruler").textContent = k.title + " " + c.ruler[0] + (G.court && G.court.sehzade ? _t` · ${reignYear(G)}. yıl` : "");
   el("rw-date").textContent = dateStr() + (G.court ? " · " + seasonLabel(G) : "");
-  el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
-  el("rw-men").innerHTML = `<b>${kfmt(armyTotal(G, G.player))}</b><small>${_t("kaynak")} ${kfmt(c.mp)}</small>`;
+  el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small>${_t("bin altın")}</small><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
+  el("rw-men").innerHTML = `<b>${binFmt(armyTotal(G, G.player))}</b><small>${_t("kaynak")} ${kfmt(c.mp)}</small>`;
   el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>${_t("gemi")}</small>`;
   const nz = el("rw-niz"); nz.hidden = !G.court;
   if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
