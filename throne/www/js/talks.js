@@ -140,11 +140,11 @@ export const TALKS = {
   hoca: [
     // ---------- gerçek beyitler (yalnızca kaynağı bilinen dizeler)
     { id: "h_fuzuli", p: 2, when: () => day() >= 2,
-      text: _t`Hoca kitabını kapatıp bir beyit okuyor: "Aşk derdiyle hoşem, el çek ilâcımdan tabîb / Kılma dermân kim helâkim zehr-i dermânındadır." Sonra açıklıyor: "Fuzûlî'nin sözü. Yani 'Aşk derdinden memnunum, hekim, ilacını bırak; senin ilacın beni öldürür.' Bağdat'ta yaşadı, geçen yıllarda vefat etti. Şiir böyle olur: az sözle çok şey söyler."`,
-      j: _t("Hoca Fuzûlî'nin 'Aşk derdiyle hoşem' beytini okuyup anlattı.") },
+      text: _t`Hoca kitabını kapatıp bir beyit okuyor: "Aşk derdiyle hoşem, el çek ilâcımdan tabîb / Kılma dermân kim helâkim zehr-i dermânındadır." Sonra açıklıyor: "Fuzuli'nin sözü. Yani 'Aşk derdinden memnunum, hekim, ilacını bırak; senin ilacın beni öldürür.' Bağdat'ta yaşadı, geçen yıllarda vefat etti. Şiir böyle olur: az sözle çok şey söyler."`,
+      j: _t("Hoca Fuzuli'nin 'Aşk derdiyle hoşem' beytini okuyup anlattı.") },
     { id: "h_baki", p: 3, when: () => ch() >= 2,
       text: _t`Hoca gözlerini siliyor: "Şair Bâkî, deden Süleyman Han için bir mersiye yazmış, İstanbul'da dilden dile dolaşıyor: 'Kadrini seng-i musallâda bilip ey Bâkî / Durup el bağlayalım karşına nevbet nevbet.' Yani 'Değerini musalla taşında anladık; sırayla önünde el bağlayıp duralım.' Büyük adamın kıymeti çoğu zaman gidince bilinir, oğlum."`,
-      j: _t("Hoca Bâkî'nin Kanunî için yazdığı mersiyeden bir beyit okudu.") },
+      j: _t("Hoca Bâkî'nin Kanuni için yazdığı mersiyeden bir beyit okudu.") },
     // ---------- öğütler
     { id: "h_uyku", p: 3, hint: 1, again: 3, when: () => S.p.mental >= 55,
       text: _t`Hoca gözlüğünün üstünden bakıyor: "Uykusuz göz harf tanımaz, şehzadem. Yorgunken okuduğun satır akılda durmaz. Kitabı kapatıp uyumak da ilimdendir."`,
@@ -183,7 +183,7 @@ export const TALKS = {
       text: _t`"Komşuyla dost olmak, iki düşmanla birden savaşmaktan ucuzdur," diyor hoca. "Elçi göndermek de kılıç çekmek kadar cesaret ister. Hediye gönderen, mektup yazan devlet savaşı kazanmadan önce kazanır."`,
       j: _t("Hoca diplomasinin savaştan ucuz olduğunu söyledi.") },
     { id: "h_arzuhal", p: 2, hint: 1, need: 50, when: () => day() >= 1,
-      text: _t`"Siyaset kitapta yazılı değildir, şehzadem," diyor hoca. "İnsanın yüzünde yazılıdır. Selamlıkta arzuhaller dinlenirken git, bir köşeye otur. Bir köylünün derdini dinlemek, Siyasetnâme'nin on sayfasına bedeldir."`,
+      text: _t`"Siyaset kitapta yazılı değildir, şehzadem," diyor hoca. "İnsanın yüzünde yazılıdır. Selamlıkta arzuhaller dinlenirken git, bir köşeye otur. Bir köylünün derdini dinlemek, Siyasetname'nin on sayfasına bedeldir."`,
       j: _t("Hoca selamlıkta arzuhal dinlemenin siyaseti öğrettiğini söyledi.") },
     { id: "h_satranc", p: 2, hint: 1, need: 50,
       text: _t`Hoca parmağıyla masaya bir kare çiziyor: "Satranç bilir misin? Abdi Efendi kütüphanede öğleden sonra tahtayı kurar. Satranç savaşın kitabıdır: her hamlenin bir bedeli var, her taşın bir görevi. Zihnini açar."`,

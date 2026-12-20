@@ -17,7 +17,7 @@ const LIGA = ["hab", "ven", "isp", "pap"];
 
 const KANAL = {
   suveys: { n: _t("Süveyş kanalı"), d: _t("Akdeniz'i Kızıldeniz'e bağlar; donanma Hint Okyanusu'na çıkar, baharat yolu Osmanlı'ya döner."), cost: 60, mo: 48, risk: 0.55, need: "kahire" },
-  donvol: { n: _t("Don-Volga kanalı"), d: _t("Karadeniz'i Hazar'a bağlar; ordu Safevî'nin arkasına, Astrahan'a ulaşır."), cost: 45, mo: 36, risk: 0.5, need: "kefe" },
+  donvol: { n: _t("Don-Volga kanalı"), d: _t("Karadeniz'i Hazar'a bağlar; ordu Safevi'nin arkasına, Astrahan'a ulaşır."), cost: 45, mo: 36, risk: 0.5, need: "kefe" },
   sakarya: { n: _t("Sakarya-İzmit kanalı"), d: _t("Anadolu'nun keresteleri ve zahiresi gemilerle İstanbul'a iner."), cost: 25, mo: 24, risk: 0.3, need: null },
 };
 const ZOR = { kolay: [_t("Kolay"), 0.6, -0.004], olagan: [_t("Olağan"), 0, 0], zor: [_t("Zor"), -0.5, 0.004], cetin: [_t("Çetin"), -1, 0.008] };
@@ -155,7 +155,7 @@ export function uzakHtml(g) {
     _t("Nizam sıfıra inerse devlet çöker. Rüşvet ve huzursuzluk nizamı kemirir; adil hükümler, tahrir ve iyi kadılar onu güçlendirir."),
     _t("Halk katmanları (reaya, esnaf, ulema, asker, saray) her kararınla değişir. Birini sürekli kırarsan isyan çıkar."),
     _t("Saray kartları: Divan işleri, Saltanat, Saray ve hanedan, Ordu ve dış işler, Büyük işler. Her biri ayrı bir dairedir."),
-    _t("Sefer için önce Arz Odası'ndan savaş ilan et, sonra Bâbüsselâm'dan orduyu yola çıkar. Padişah ordunun başındaysa savaş meclisi toplanır."),
+    _t("Sefer için önce Arz Odası'ndan savaş ilan et, sonra Babüsselam'dan orduyu yola çıkar. Padişah ordunun başındaysa savaş meclisi toplanır."),
     _t("'Neden değişti?' satırı geçen aydan bu aya neyin değiştiğini gösterir; altındaki olaylar sebebini anlatır."),
   ].map(t => `<li>${esc(t)}</li>`).join("");
   return `<div class="rw-pal rw-uz"><b>${esc(_t("Büyük işler ve İstanbul"))}</b>`

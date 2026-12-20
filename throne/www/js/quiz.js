@@ -13,15 +13,15 @@ export const QUIZ = {
   kabusname: [
     Q(_t("Keykâvus bu öğütleri kime yazmıştı?"), _t("Oğluna"), _t("Vezirine"), _t("Halifeye")),
     Q(_t("Aynı kişiye aynı hediyeyi üç gün dolmadan yeniden verirsen ne olur?"), _t("Yarısı kadar bile sevindirmez"), _t("İki kat sevindirir"), _t("Hiçbir şey değişmez")),
-    Q(_t("Kâbusnâme'yi Türkçeye kim çevirdi?"), _t("Mercimek Ahmed"), _t("Âşıkpaşazâde"), _t("Ali Çelebi")),
+    Q(_t("Kâbusname'yi Türkçeye kim çevirdi?"), _t("Mercimek Ahmed"), _t("Aşıkpaşazade"), _t("Ali Çelebi")),
   ],
   sehname: [
-    Q(_t("Şehnâme'nin en büyük kahramanı kimdir?"), _t("Rüstem"), _t("Mecnûn"), _t("Hızır")),
+    Q(_t("Şehname'nin en büyük kahramanı kimdir?"), _t("Rüstem"), _t("Mecnun"), _t("Hızır")),
     Q(_t("Taht gecesinde kılıçla karşılamak için ne kadar cesaret gerekir?"), _t("18"), _t("8"), _t("30")),
-    Q(_t("Şehnâme hangi hükümdarları anlatır?"), _t("Eski İran şahlarını"), _t("Abbasi halifelerini"), _t("Bizans imparatorlarını")),
+    Q(_t("Şehname hangi hükümdarları anlatır?"), _t("Eski İran şahlarını"), _t("Abbasi halifelerini"), _t("Bizans imparatorlarını")),
   ],
   gulistan: [
-    Q(_t("Gülistan'ın yazarı Sâdî hangi şehirlidir?"), _t("Şirazlı"), _t("Bağdatlı"), _t("Konyalı")),
+    Q(_t("Gülistan'ın yazarı Sadi hangi şehirlidir?"), _t("Şirazlı"), _t("Bağdatlı"), _t("Konyalı")),
     Q(_t("Yorgunken okunan sayfa için kitap ne der?"), _t("Akılda kalmaz; önce dinlen"), _t("İki kat akılda kalır"), _t("Hiç fark etmez")),
     Q(_t("Bilgili bir adama bahşiş uzatırsan ne olabilir?"), _t("Gücenir"), _t("İki katını ister"), _t("Seni hocana şikâyet eder")),
   ],
@@ -31,45 +31,45 @@ export const QUIZ = {
     Q(_t("Aynı kitap aynı gün kaç kez okunabilir?"), _t("Bir kez"), _t("İki kez"), _t("İstediğin kadar")),
   ],
   tarih: [
-    Q(_t("Âşıkpaşazâde tarihi hangi hanedanı anlatır?"), _t("Osmanoğullarını"), _t("Selçukluları"), _t("Timurluları")),
+    Q(_t("Aşıkpaşazade tarihi hangi hanedanı anlatır?"), _t("Osmanoğullarını"), _t("Selçukluları"), _t("Timurluları")),
     Q(_t("Gurbette ölen kaçak şehzade kimdir?"), _t("Cem Sultan"), _t("Şehzade Mustafa"), _t("Şehzade Korkud")),
     Q(_t("Padişahın ölümünü kim saklar?"), _t("Vezir"), _t("Kadı"), _t("Aşçıbaşı")),
   ],
   siyasetname: [
-    Q(_t("Siyasetnâme'yi kim yazdı?"), _t("Nizâmülmülk"), _t("İbn Haldûn"), _t("Kınalızâde")),
+    Q(_t("Siyasetname'yi kim yazdı?"), _t("Nizâmülmülk"), _t("İbn Haldun"), _t("Kınalızade")),
     Q(_t("Nizâmülmülk'e göre devlet neyle yönetilmez?"), _t("Casussuz"), _t("Hazinesiz bir gün bile"), _t("Şairsiz")),
     Q(_t("Divanı kazanmak için kimin gönlünü kazanmalısın?"), _t("Sokollu'nun"), _t("Aşçıbaşının"), _t("Bostancının")),
   ],
   kitap_fuzuli: [
-    Q(_t("Fuzûlî hangi şehirde yaşadı?"), _t("Bağdat"), _t("Bursa"), _t("Edirne")),
+    Q(_t("Fuzuli hangi şehirde yaşadı?"), _t("Bağdat"), _t("Bursa"), _t("Edirne")),
     Q(_t("Kırdığın birinin gönlünü en iyi ne alır?"), _t("Söz"), _t("Akçe"), _t("Susmak")),
   ],
   kitap_bahriye: [
-    Q(_t("Kitâb-ı Bahriye'nin yazarı kimdir?"), _t("Pîrî Reis"), _t("Barbaros Hayreddin"), _t("Seydi Ali Reis")),
+    Q(_t("Kitâb-ı Bahriye'nin yazarı kimdir?"), _t("Piri Reis"), _t("Barbaros Hayreddin"), _t("Seydi Ali Reis")),
     Q(_t("Ölü taklidi yapıp kaçmak için ne kadar sabır gerekir?"), _t("14"), _t("4"), _t("24")),
     Q(_t("Kitap hangi denizin limanlarını ve adalarını anlatır?"), _t("Akdeniz'in"), _t("Hazar'ın"), _t("Hint Okyanusu'nun")),
   ],
   kitap_ahlak: [
-    Q(_t("Ahlâk-ı Alâî'nin yazarı kimdir?"), _t("Kınalızâde Ali Efendi"), _t("Nizâmülmülk"), _t("Keykâvus")),
-    Q(_t("Kınalızâde'ye göre mülkün temeli nedir?"), _t("Adalet"), _t("Hazine"), _t("Ordu")),
+    Q(_t("Ahlâk-ı Alâî'nin yazarı kimdir?"), _t("Kınalızade Ali Efendi"), _t("Nizâmülmülk"), _t("Keykâvus")),
+    Q(_t("Kınalızade'ye göre mülkün temeli nedir?"), _t("Adalet"), _t("Hazine"), _t("Ordu")),
     Q(_t("\"Adil şehzade\" diye anılmak için arzuhal meclisinde kaç adil hüküm vermelisin?"), _t("4"), _t("1"), _t("10")),
   ],
   kitap_humayun: [
-    Q(_t("Hümâyûnnâme hangi kitabın Türkçesidir?"), _t("Kelile ve Dimne"), _t("Gülistan"), _t("Şehnâme")),
+    Q(_t("Hümayunname hangi kitabın Türkçesidir?"), _t("Kelile ve Dimne"), _t("Gülistan"), _t("Şehname")),
     Q(_t("Saraydaki her haberi ilk kim duyar?"), _t("Mutfaktaki aşçılar"), _t("Kütüphaneci"), _t("Seyisler")),
     Q(_t("Sokollu'yu ikna etmeyi denemek için en az ne kadar ikna gerekir?"), _t("15"), _t("5"), _t("25")),
   ],
   kitap_mesnevi: [
-    Q(_t("Mesnevî hangi hikâyeyle başlar?"), _t("Ney'in hikâyesi"), _t("Leylâ ile Mecnûn"), _t("Rüstem ile Sührab")),
+    Q(_t("Mesnevî hangi hikâyeyle başlar?"), _t("Ney'in hikâyesi"), _t("Leylâ ile Mecnun"), _t("Rüstem ile Sührab")),
     Q(_t("Yorgunluğu ne alır?"), _t("Hamam ve bahçede oturmak"), _t("Gece yarısı okumak"), _t("Kılıç talimi")),
   ],
   kitap_leyla: [
-    Q(_t("Leylâ vü Mecnûn'u kim yazdı?"), _t("Fuzûlî"), _t("Sâdî"), _t("Mevlânâ")),
+    Q(_t("Leylâ vü Mecnun'u kim yazdı?"), _t("Fuzuli"), _t("Sadi"), _t("Mevlânâ")),
     Q(_t("Sevdiğin birini kırdıysan en kısa yol nedir?"), _t("Sevdiği bir hediye"), _t("Onu görmezden gelmek"), _t("Babana şikâyet etmek")),
   ],
   kitap_mukaddime: [
-    Q(_t("İbn Haldûn'un devleti kuran bağ için kullandığı söz nedir?"), _t("Asabiyet"), _t("Hilafet"), _t("Tımar")),
-    Q(_t("İbn Haldûn'a göre devletler neye benzer?"), _t("İnsana: doğar, büyür, yaşlanır"), _t("Dağa: hiç değişmez"), _t("Nehre: hep aynı yöne akar")),
+    Q(_t("İbn Haldun'un devleti kuran bağ için kullandığı söz nedir?"), _t("Asabiyet"), _t("Hilafet"), _t("Tımar")),
+    Q(_t("İbn Haldun'a göre devletler neye benzer?"), _t("İnsana: doğar, büyür, yaşlanır"), _t("Dağa: hiç değişmez"), _t("Nehre: hep aynı yöne akar")),
   ],
   kitap_kanunname: [
     Q(_t("Bu kanunnameyi hangi padişah koydu?"), _t("Fatih Sultan Mehmed"), _t("Yavuz Sultan Selim"), _t("Orhan Gazi")),

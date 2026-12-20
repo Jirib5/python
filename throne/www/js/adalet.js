@@ -1,4 +1,4 @@
-// Divân-ı Mezâlim ve halk (0.38): padişah iki üç ayda bir halkın şikâyetini bizzat dinler.
+// Divan-ı Mezalim ve halk (0.38): padişah iki üç ayda bir halkın şikâyetini bizzat dinler.
 // Her davanın gizli bir doğrusu vardır; şahit dinleyip defter getirtirsen öğrenebilirsin. Hükümlerin adalet puanını,
 // adalet puanı da halkın beş katmanının (reaya, esnaf, ulema, asker, saray) gönlünü belirler.
 import { _t } from "./i18n.js";
@@ -279,7 +279,7 @@ export function mezalimScene(g) {
   const known = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: cs.truth === "a" ? cs.pa : cs.pb, adv: [["kazasker", cs.kadi]], ch: optList(g, cs, true) };
   const fog = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: _t("Şahitler birbirini tutmadı, defterler eksik çıktı. Gerçek bulanık kaldı; hükmü yine de sen vereceksin."), adv: [["kazasker", cs.kadi]], ch: [...optList(g, cs, false), reject()] };
   return {
-    bg: "divan", t: _t("Divân-ı Mezâlim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1,
+    bg: "divan", t: _t("Divan-ı Mezalim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1,
     x: cs.x, adv: [[cs.ia, cs.la || _t("Hakkımı ancak padişahım verir!")], [cs.ib, cs.lb || _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
     ch: [
       { t: cs.probe, chance, main: true, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
@@ -375,7 +375,7 @@ export function halkHtml(g) {
   const v = Math.round(A.v);
   const lk = A.title === "adil" ? `<em class="hk-lak ok">${esc(_t("Lakabın: Adil"))}</em>` : A.title === "zalim" ? `<em class="hk-lak bad">${esc(_t("Lakabın: Zalim"))}</em>` : "";
   let h = `<div class="hk-adl"><div><b>${esc(_t("Adalet"))}</b> ${bar(v, v < 30 ? "#c0392b" : v >= 70 ? "#9db37a" : "#d8b060")} <span>${v} · ${esc(adlWord(v))}</span>${lk}</div>
-    <p class="rw-tip">${esc(_t("Divân-ı Mezâlim'de verdiğin hükümler adaleti belirler. Gerçeği bilerek doğru hüküm vermek en çok yükseltir; bile bile haksızlık en çok düşürür. 80'in üstü \"Adil\", 20'nin altı \"Zalim\" lakabı getirir."))}</p></div>`;
+    <p class="rw-tip">${esc(_t("Divan-ı Mezalim'de verdiğin hükümler adaleti belirler. Gerçeği bilerek doğru hüküm vermek en çok yükseltir; bile bile haksızlık en çok düşürür. 80'in üstü \"Adil\", 20'nin altı \"Zalim\" lakabı getirir."))}</p></div>`;
   h += `<h3 class="hk-h">${esc(_t("Halkın gönlü"))}</h3><div class="hk-ks">`;
   for (const [k, n, d, col] of LAYERS) {
     const x = Math.round(A.k[k]), w = x >= 75 ? _t("memnun") : x >= 50 ? _t("razı") : x >= 25 ? _t("huzursuz") : _t("öfkeli");
@@ -386,6 +386,6 @@ export function halkHtml(g) {
   const pn = (A.pend || []).length; if (pn) h += `<p class="rw-tip">${esc(_t`Gerçeği bulanık kalan ${pn} hükmün aslı zamanla ortaya çıkacak.`)}</p>`;
   h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><p class="rw-tip">${esc(_t("Müfettişler kazaları dolaşır, rüşvet alan kadıları azleder. Rüşvet düşer, reaya sevinir; kadıları kayıran saray çevresi hoşnut olmaz. Yılda bir yapılır."))} ${esc(_t("Rüşvet"))}: ${Math.round(g.court.rusvet)} · ${esc(_t("bedel"))} ${teftisCost(g)}</p>`;
   const wait = Math.max(0, A.next - monthIdx(g));
-  h += `<p class="rw-tip">${esc(wait ? _t`Sıradaki Divân-ı Mezâlim ${wait} ay sonra kendiliğinden toplanacak.` : _t("Divân-ı Mezâlim bu ay toplanacak."))}</p>`;
+  h += `<p class="rw-tip">${esc(wait ? _t`Sıradaki Divan-ı Mezalim ${wait} ay sonra kendiliğinden toplanacak.` : _t("Divan-ı Mezalim bu ay toplanacak."))}</p>`;
   return h;
 }

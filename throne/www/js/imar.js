@@ -181,10 +181,10 @@ function grievance(g, z) {
   return {
     bg: "divan", t: _t("Arsası alınanın şikâyeti"), who: [id, "sehremini"],
     x: (z.vak ? _t`${PROV[z.p].name} şehrinde ferman ile alınan vakıf arsasının mütevellisi divana geldi. Elinde vakfiye var.`
-      : _t`${PROV[z.p].name} şehrinde arsası zorla alınan ${z.nm} Divan-ı Hümâyun kapısında dilekçe uzatıyor.`) + "\n\n" + _t("Divanda herkes padişahın ne diyeceğini bekliyor."),
+      : _t`${PROV[z.p].name} şehrinde arsası zorla alınan ${z.nm} Divan-ı Hümayun kapısında dilekçe uzatıyor.`) + "\n\n" + _t("Divanda herkes padişahın ne diyeceğini bekliyor."),
     adv: [[id, z.vak ? _t("Vakfın hakkı Allah'ın hakkıdır, padişahım.") : _t("Padişahım, ekmeğim o topraktaydı. Adaletinize sığındım.")]],
     ch: [
-      { t: _t("Bedelini iki katıyla öde"), cost: 8, main: true, fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", 6); if (z.vak) ulemaRel(g2, 4); courtFx.unrest(g2, -0.006); return _t("Bedel iki katıyla ödendi. Divan kâtipleri bu kararı \"adl-i hümâyun\" diye deftere geçti."); } },
+      { t: _t("Bedelini iki katıyla öde"), cost: 8, main: true, fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", 6); if (z.vak) ulemaRel(g2, 4); courtFx.unrest(g2, -0.006); return _t("Bedel iki katıyla ödendi. Divan kâtipleri bu kararı \"adl-i hümayun\" diye deftere geçti."); } },
       { t: _t("Şehremininden hesap sor"), fx: g2 => { adlK(g2, "reaya", 3); adlK(g2, "saray", -3); return _t("Şehremini azarlandı, maaşından kesildi. Halk memnun; kalemiye tedirgin."); } },
       { t: _t("Devletin işi devletindir: reddet"), fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", -5); courtFx.unrest(g2, 0.008, 6); return _t("Dilekçe yırtıldı. Kapının önündeki kalabalık sessizce dağıldı; sessizlik daha kötüydü."); } },
     ],

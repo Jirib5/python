@@ -86,7 +86,7 @@ sceneExtras.push((sc, place) => {
     return { text: _t("🗺 Seydi Ali Reis'in kitabını oku (30 dk)"), reason: _t("Mir'âtü'l-Memâlik: Hint denizinden karadan dönen bir kaptanın yolculuğu."),
       fn: async () => {
         const r = await RUN(sc, _t("Mir'âtü'l-Memâlik'i okuyorsun"), { zeka: .3, siyasi: .2, cesaret: .1 });
-        sc.after(learn("hind", _t("Seydi Ali Reis, Hint denizindeki donanmanın kaptanıymış. Fırtına gemilerini Gucerat kıyısına atmış. Geri dönemeyince karadan yola çıkmış: Lahor, Delhi'de Hümâyun Şah'ın sarayı, Kâbil, Semerkand, Buhara, Meşhed, Kazvin, Bağdat... Üç yıl sonra İstanbul'a varmış.\n\nSind'in ırmaklarını, Hind'in fillerini anlatıyor. Sayfaların kenarına kendi notlarını düşüyorsun.")), r);
+        sc.after(learn("hind", _t("Seydi Ali Reis, Hint denizindeki donanmanın kaptanıymış. Fırtına gemilerini Gucerat kıyısına atmış. Geri dönemeyince karadan yola çıkmış: Lahor, Delhi'de Hümayun Şah'ın sarayı, Kâbil, Semerkand, Buhara, Meşhed, Kazvin, Bağdat... Üç yıl sonra İstanbul'a varmış.\n\nSind'in ırmaklarını, Hind'in fillerini anlatıyor. Sayfaların kenarına kendi notlarını düşüyorsun.")), r);
       } };
   }
   if (place === "gozlemevi" && open("turan")) {

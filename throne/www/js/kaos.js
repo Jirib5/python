@@ -49,7 +49,7 @@ const EV = {
         x: _t`Yeniçeriler Ortacami'de toplandı, kazanlar meydana çıktı. Yanlarında birkaç müderris ve bir kazasker var. İstekleri açık: ${nm} ile musahiplerin başları.` + "\n\n" + _t("Ağalar fısıldıyor: \"İstediğimiz olmazsa, Kafes'te başka şehzade de var.\""),
         adv: [["yeniceri", _t("Padişahım, ocak ekmeğini helal etmez. Başlar gelsin, kazanlar yerine dönsün.")], ["kazasker", _t("Bir fetva yazılmak üzere. Yazılırsa geri alınmaz.")]],
         ch: [
-          { t: _t`${nm} azledilsin, başları verilsin`, main: true, fx: g2 => { if (sadr) dismiss(g2, sadr); disip(g2, 6); fx.unrest(g2, -0.05); nizam(g2, -3); fx.pres(g2, -6); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 20); return _t("Başlar Bâb-ı Hümâyun'un önüne kondu. Kazanlar yerine döndü. Ocak bu yolu artık biliyor."); } },
+          { t: _t`${nm} azledilsin, başları verilsin`, main: true, fx: g2 => { if (sadr) dismiss(g2, sadr); disip(g2, 6); fx.unrest(g2, -0.05); nizam(g2, -3); fx.pres(g2, -6); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 20); return _t("Başlar Bâb-ı Hümayun'un önüne kondu. Kazanlar yerine döndü. Ocak bu yolu artık biliyor."); } },
           { t: _t("Bahşiş dağıt, ağaları satın al"), cost: 30, fx: g2 => { fx.unrest(g2, -0.04); disip(g2, -3); g2.court.rusvet = clamp((g2.court.rusvet || 0) + 3, 0, 100); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 12); return _t("Keseler ağaların koynuna girdi. Kalabalık dağıldı; ama gelecek sefer daha çok isteyecekler."); } },
           { t: _t("Bostancılar ve sipahilerle bastır"), chance: quell, fx: (g2, ok) => {
             if (ok) { disip(g2, 8); nizam(g2, 6); fx.pres(g2, 8); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 30); return _t("Sipahiler Atmeydanı'nı tuttu, bostancılar Ortacami'nin kapısını kırdı. Elebaşları Yedikule'ye gitti. Ocak sustu."); }
@@ -135,7 +135,7 @@ const EV = {
     ok: g => g.y >= 1610, once: 1, w: 1,
     sc: g => ({
       bg: "divan", t: _t("Felemenk ahdnamesi"), who: ["elci", "reisul"],
-      x: _t("İspanya'ya karşı ayaklanmış Felemenk eyaletlerinin elçisi Cornelis Haga Bâbüssaade'de. Bayraklarıyla ticaret ve konsolos istiyorlar; karşılığında İspanya'nın düşmanı bir dost ve kalay, kumaş, barut vaat ediyorlar.") + "\n\n" + _t("Venedik ve Fransa elçileri bu kapıyı kapatmak için kese açmış."),
+      x: _t("İspanya'ya karşı ayaklanmış Felemenk eyaletlerinin elçisi Cornelis Haga Babüssaade'de. Bayraklarıyla ticaret ve konsolos istiyorlar; karşılığında İspanya'nın düşmanı bir dost ve kalay, kumaş, barut vaat ediyorlar.") + "\n\n" + _t("Venedik ve Fransa elçileri bu kapıyı kapatmak için kese açmış."),
       ch: [
         { t: _t("Ahdnameyi ver"), main: true, fx: g2 => { fx.gold(g2, 12); fx.rel(g2, "ven", -8); fx.rel(g2, "fra", -6); fx.rel(g2, "isp", -10); g2.court.sat && (g2.court.sat.ticaret = clamp(g2.court.sat.ticaret + 5, 0, 100)); return _t("Ahdname mühürlendi. Felemenk gemileri Galata'ya bayrakla giriyor; gümrük doluyor."); } },
         { t: _t("Venedik ve Fransa'yı kırma, reddet"), fx: g2 => { fx.gold(g2, 6); fx.rel(g2, "ven", 6); fx.rel(g2, "fra", 6); return _t("Haga eli boş döndü. Venedik balyosu teşekkür kesesini divana gönderdi."); } },
@@ -160,12 +160,12 @@ const EV = {
       };
     },
   },
-  // Yemen'de Zeydî imam
+  // Yemen'de Zeydi imam
   yemen: {
     ok: g => g.y >= 1597 && g.owner.yemen === "osm", once: 1, w: 2,
     sc: g => ({
       bg: "sefer", t: _t("Yemen'de İmam Kasım"), who: ["reisul", "yeniceri"],
-      x: _t("Zeydî imam Kasım dağ kabilelerini topladı; Sana'nın kuzeyindeki kaleler bir bir düşüyor. Yemen beylerbeyi Mısır'dan asker ve akçe istiyor.") + "\n\n" + _t("Yemen uzak, sıcak ve pahalı; ama Hint ticaretinin kapısı."),
+      x: _t("Zeydi imam Kasım dağ kabilelerini topladı; Sana'nın kuzeyindeki kaleler bir bir düşüyor. Yemen beylerbeyi Mısır'dan asker ve akçe istiyor.") + "\n\n" + _t("Yemen uzak, sıcak ve pahalı; ama Hint ticaretinin kapısı."),
       ch: [
         { t: _t("Mısır'dan asker ve hazine yolla"), cost: 20, chance: 0.55, main: true, fx: (g2, ok) => { if (ok) { fx.pres(g2, 6); return _t("Mısır askeri dağ kalelerini geri aldı. İmam Şehare'ye çekildi; ama ölmedi."); } later(g2, "yemen2", 10); fx.pres(g2, -5); return _t("Asker sıtmaya ve pusulara yenildi. İmam güçleniyor."); } },
         { t: _t("İmamla anlaş: dağlar onun, sahil bizim"), fx: g2 => { fx.pres(g2, -6); fx.unrest(g2, -0.01); return _t("Anlaşma yazıldı. Muha ve Zebid gümrükleri işliyor; dağlarda hutbe imamın adına okunuyor."); } },
@@ -179,8 +179,8 @@ const EV = {
       bg: "sefer", t: _t("Sana kuşatmada"), who: ["reisul"],
       x: _t("İmam Kasım'ın kabileleri Sana'yı kuşattı. Beylerbeyi son ulağını yolladı: \"Yardım gelmezse kale düşer.\""),
       ch: [
-        { t: _t("Son bir yardım: Cidde'den kadırgalar"), cost: 25, chance: 0.5, main: true, fx: (g2, ok) => { if (ok) return _t("Kuşatma kalktı. Yemen bir süre daha devletin."); if (revolt(g2, "yemen", 9000)) logEv(g2, _t("Yemen elden çıktı"), _t("İmam Kasım Sana'ya girdi; Yemen'de hutbe artık Zeydî imam adına."), "savas", ["osm", "reb"]); return _t("Yardım geç kaldı. Sana düştü; Yemen artık imamın."); } },
-        { t: _t("Yemen'i bırak"), fx: g2 => { if (revolt(g2, "yemen", 9000)) logEv(g2, _t("Yemen elden çıktı"), _t("İmam Kasım Sana'ya girdi; Yemen'de hutbe artık Zeydî imam adına."), "savas", ["osm", "reb"]); fx.pres(g2, -10); return _t("Beylerbeyi Muha'dan gemiye bindi. Yemen elden çıktı."); } },
+        { t: _t("Son bir yardım: Cidde'den kadırgalar"), cost: 25, chance: 0.5, main: true, fx: (g2, ok) => { if (ok) return _t("Kuşatma kalktı. Yemen bir süre daha devletin."); if (revolt(g2, "yemen", 9000)) logEv(g2, _t("Yemen elden çıktı"), _t("İmam Kasım Sana'ya girdi; Yemen'de hutbe artık Zeydi imam adına."), "savas", ["osm", "reb"]); return _t("Yardım geç kaldı. Sana düştü; Yemen artık imamın."); } },
+        { t: _t("Yemen'i bırak"), fx: g2 => { if (revolt(g2, "yemen", 9000)) logEv(g2, _t("Yemen elden çıktı"), _t("İmam Kasım Sana'ya girdi; Yemen'de hutbe artık Zeydi imam adına."), "savas", ["osm", "reb"]); fx.pres(g2, -10); return _t("Beylerbeyi Muha'dan gemiye bindi. Yemen elden çıktı."); } },
       ],
     }),
   },

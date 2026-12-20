@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 // Her devletin kendi çöküş dönemi. Şimdilik yalnızca Osmanlı oynanır; ötekiler sırada.
 export const ERAS = [
-  { id: "osm", name: _t("Osmanlı Devleti"), era: _t("1566 · Kanunî'nin son seferi"), col: "#7a1f2b", open: true,
+  { id: "osm", name: _t("Osmanlı Devleti"), era: _t("1566 · Kanuni'nin son seferi"), col: "#7a1f2b", open: true,
     pitch: _t("Üç kıtaya yayılmış bir cihan devleti zirvede. Ama hazine boşalıyor, ocak huzursuz, taht kavgası kapıda. Çöküşü durdurabilir misin?") },
   { id: "biz", name: _t("Bizans"), era: _t("1449 · Konstantinopolis'in son günleri"), col: "#5a2a6e", pitch: _t("Surların ardında bin yıllık bir imparatorluğun son kıvılcımı.") },
   { id: "rom", name: _t("Batı Roma"), era: _t("455 · Vandallar kapıda"), col: "#8a1a1a", pitch: _t("Roma'yı yağmadan kurtar, lejyonları yeniden topla.") },
@@ -18,7 +18,7 @@ export const ERAS = [
   { id: "fra", name: _t("Fransa"), era: _t("1774 · Devrimden önce"), col: "#24406e", pitch: _t("Versay şatafatta, halk açlıkta. Devrimi önleyebilir misin?") },
   { id: "abb", name: _t("Abbâsî Halifeliği"), era: _t("1242 · Moğol fırtınası"), col: "#1f4a3a", pitch: _t("Bağdat ilimle parlıyor; doğudan bir kasırga geliyor.") },
   { id: "isp", name: _t("İspanya"), era: _t("1665 · Son Habsburg"), col: "#b0222e", pitch: _t("Gümüş filoları geliyor ama hazine iflasta, tahtın varisi hasta.") },
-  { id: "saf", name: _t("Safevî Devleti"), era: _t("1694 · İsfahan'ın son baharı"), col: "#2a6ab8", pitch: _t("Yarı dünya İsfahan; ama ordular paslı, Afgan sınırı kaynıyor.") },
+  { id: "saf", name: _t("Safevi Devleti"), era: _t("1694 · İsfahan'ın son baharı"), col: "#2a6ab8", pitch: _t("Yarı dünya İsfahan; ama ordular paslı, Afgan sınırı kaynıyor.") },
 ];
 
 function overlay() {
@@ -117,7 +117,7 @@ const CRAWL = [
   ["", _t("Devletler de insanlar gibidir: doğar, büyür, yükselir; sonra yaşlanır ve ölür.")],
   ["", _t("Osmanlı Devleti bugün, üç kıtaya yayılmış, gücünün doruğunda. Ama zirve, inişin başladığı yerdir.")],
   ["", _t("Yaşlılığın ilk izleri görünüyor: hazine her yıl biraz daha boşalıyor, yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
-  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanunî Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
+  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanuni Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
   ["gap", ""],
   ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
   ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],

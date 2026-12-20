@@ -25,40 +25,40 @@ addKaos({
     ok: g => g.y >= 1577 && isOpen(g, "rasat"), once: 1, w: 4,
     sc: g => ({
       bg: "divan", t: _t("Kuyruklu yıldız"), who: ["muneccim", "kazasker"],
-      x: _t("Bir aydır akşamları batı göğünde uzun kuyruklu bir yıldız görünüyor. Çarşıda kıyamet alameti diyenler var. Müneccimbaşı Takiyüddin rasathâneden indi: yıldızın kuyruğu doğuya bakıyor, bu Acem üzerine zafer demek."),
+      x: _t("Bir aydır akşamları batı göğünde uzun kuyruklu bir yıldız görünüyor. Çarşıda kıyamet alameti diyenler var. Müneccimbaşı Takiyüddin rasathaneden indi: yıldızın kuyruğu doğuya bakıyor, bu Acem üzerine zafer demek."),
       adv: [["muneccim", _t("Hünkârım, kuyruk Tebriz'i gösteriyor. Ordunuz doğuda galip gelecek.")], ["kazasker", _t("Gaybı Allah bilir. Yıldıza bakıp sefer açılmaz.")]],
       ch: [
         { t: _t("Zafer müjdesini ilan et"), main: true, fx: g2 => { fx.mor(g2, 0.08); fx.pres(g2, 3); ulema(g2, -3); ks(g2).kuyrukAt = monthIdx(g2); return _t("Müjde camilerde ve ocakta okundu. Askerin gözü doğuda; ulema ise müneccimin dilinden rahatsız."); } },
         { t: _t("Halka sadaka dağıt, korkuyu dindir"), cost: 6, fx: g2 => { fx.unrest(g2, -0.02); ulema(g2, 2); return _t("Cami kapılarında ekmek ve akçe dağıtıldı. Yıldız birkaç hafta sonra söndü; korku da onunla gitti."); } },
-        { t: _t("Müneccim sussun"), fx: g2 => { ulema(g2, 3); fx.pres(g2, -1); return _t("Takiyüddin'e yorumlarını kendine saklaması söylendi. Rasathânede ölçüm sürüyor, ama sessizce."); } },
+        { t: _t("Müneccim sussun"), fx: g2 => { ulema(g2, 3); fx.pres(g2, -1); return _t("Takiyüddin'e yorumlarını kendine saklaması söylendi. Rasathanede ölçüm sürüyor, ama sessizce."); } },
       ],
     }),
   },
-  // Ulema portrelere karşı: tasvir mekruh mu? (Nakkaşhâne, 0.90)
+  // Ulema portrelere karşı: tasvir mekruh mu? (Nakkaşhane, 0.90)
   tasvir: {
     ok: g => { const D = g.court.dr; return !!D && isOpen(g, "nakkas") && (D.portN || 0) >= 2; }, once: 1, w: 3,
     sc: g => ({
       bg: "divan", t: _t("Tasvir tartışması"), who: ["kazasker", "nakkas"],
-      x: _t("Bir vaiz Cuma hutbesinde padişahın portrelerinin Frenk elçilerine gösterildiğini söyledi: \"Canlı suretini çizen kıyamette ona can vermekle sınanır.\" Medreseliler nakkaşhânenin kapısında toplandı."),
+      x: _t("Bir vaiz Cuma hutbesinde padişahın portrelerinin Frenk elçilerine gösterildiğini söyledi: \"Canlı suretini çizen kıyamette ona can vermekle sınanır.\" Medreseliler nakkaşhanenin kapısında toplandı."),
       adv: [["kazasker", _t("Hünkârım, suret çizmek ulemanın gözünde mekruhtur. Kitaplarda çiçek ve bahçe yeter.")], ["nakkas", _t("Efendim, atalarınızın yüzlerini biz yaşatıyoruz. Fatih Han'ın portresini Frenk ressamı yapmıştı.")]],
       ch: [
-        { t: _t("Nakkaşlar çizmeye devam etsin"), main: true, fx: g2 => { ulema(g2, -4); fx.pres(g2, 2); return _t("Padişah vaizi divana çağırttı, uzun uzun dinledi, sonra nakkaşhâneye bir kese altın gönderdi. Portreler sürüyor."); } },
-        { t: _t("Portreler yalnız Has Oda'da kalsın"), fx: g2 => { ulema(g2, 3); return _t("Silsilenâme Has Oda'nın sandığına kilitlendi. Elçilere artık yalnızca çiçekli sayfalar gösteriliyor."); } },
+        { t: _t("Nakkaşlar çizmeye devam etsin"), main: true, fx: g2 => { ulema(g2, -4); fx.pres(g2, 2); return _t("Padişah vaizi divana çağırttı, uzun uzun dinledi, sonra nakkaşhaneye bir kese altın gönderdi. Portreler sürüyor."); } },
+        { t: _t("Portreler yalnız Has Oda'da kalsın"), fx: g2 => { ulema(g2, 3); return _t("Silsilename Has Oda'nın sandığına kilitlendi. Elçilere artık yalnızca çiçekli sayfalar gösteriliyor."); } },
         { t: _t("Vaizi sürgüne gönder"), fx: g2 => { ulema(g2, -8); nizam(g2, 2); fx.unrest(g2, 0.01, 4); return _t("Vaiz Limni'ye sürüldü. Kürsüler bir süre sustu, ama medresede padişahın adı fısıltıyla anılıyor."); } },
       ],
     }),
   },
-  // Şeyhülislam fetvası: rasathâne yıkılsın mı? (Ocak 1580)
+  // Şeyhülislam fetvası: rasathane yıkılsın mı? (Ocak 1580)
   rasatFetva: {
     ok: g => { const D = g.court.dr; if (!D || !isOpen(g, "rasat") || D.med || (g.court.done && g.court.done.ag_rasathane2)) return false; const b = D.b.rasat; return monthIdx(g) - b.e >= 18 && (!g.court.ulema || g.court.ulema.rel < 65 || roll(0.3)); }, once: 1, w: 5,
     sc: g => (g.court.done && (g.court.done.ag_rasathane2 = monthIdx(g)), {
-      bg: "divan", t: _t("Rasathâneye fetva"), who: ["kazasker", "muneccim"],
-      x: _t("Şehirde veba var, doğuda ordu bozgun haberleri getiriyor. Şeyhülislam fetvasını yazdı: göğün sırlarını gözetlemek uğursuzluk getirir, rasathâne yıkılmalı. Ulema ve vaizler aynı sözü kürsülerde tekrarlıyor.") + "\n\n" + _t("Takiyüddin ölçümlerinin yarım kalacağını söylüyor."),
+      bg: "divan", t: _t("Rasathaneye fetva"), who: ["kazasker", "muneccim"],
+      x: _t("Şehirde veba var, doğuda ordu bozgun haberleri getiriyor. Şeyhülislam fetvasını yazdı: göğün sırlarını gözetlemek uğursuzluk getirir, rasathane yıkılmalı. Ulema ve vaizler aynı sözü kürsülerde tekrarlıyor.") + "\n\n" + _t("Takiyüddin ölçümlerinin yarım kalacağını söylüyor."),
       adv: [["kazasker", _t("Fetva verilmiştir padişahım. Vebanın sebebi orada aranıyor.")], ["muneccim", _t("Hünkârım, yıldızlar kimseye kötülük etmez. Bu tablolar yüz yıl gemicinin yolunu gösterir.")]],
       ch: [
         { t: _t("Fetvaya uy, yıkılsın"), fx: g2 => { const D = dr(g2); delete D.b.rasat; D.yik = monthIdx(g2); D.zic = null; ulema(g2, 8); fx.pres(g2, -3); return _t("Kaptanıderya'nın topçuları bir gece Tophane sırtına çıktı; kule, kadranlar ve usturlablar yerle bir edildi. Takiyüddin'in defterleri sandıkta kaldı."); } },
-        { t: _t("Medreseyle paylaştır, zayiçe yasak"), cost: 10, main: true, fx: g2 => { const D = dr(g2); D.med = 1; ulema(g2, 2); return _t("Rasathânenin yarısı müderrislere verildi. Yıldız ölçümü sürüyor, ama artık kimse fal bakmıyor."); } },
-        { t: _t("Rasathâne yerinde kalacak"), fx: g2 => { ulema(g2, -10); fx.pres(g2, 3); nizam(g2, -2); fx.unrest(g2, 0.02, 6); return _t("Fetva divanda okunmadan geri gönderildi. Vaizler bu Cuma padişahın adını dualarda daha kısık söyledi."); } },
+        { t: _t("Medreseyle paylaştır, zayiçe yasak"), cost: 10, main: true, fx: g2 => { const D = dr(g2); D.med = 1; ulema(g2, 2); return _t("Rasathanenin yarısı müderrislere verildi. Yıldız ölçümü sürüyor, ama artık kimse fal bakmıyor."); } },
+        { t: _t("Rasathane yerinde kalacak"), fx: g2 => { ulema(g2, -10); fx.pres(g2, 3); nizam(g2, -2); fx.unrest(g2, 0.02, 6); return _t("Fetva divanda okunmadan geri gönderildi. Vaizler bu Cuma padişahın adını dualarda daha kısık söyledi."); } },
       ],
     }),
   },
@@ -90,12 +90,12 @@ addKaos({
       ],
     }),
   },
-  // Safevî barışı: yıllık ipek karşılığı (1612 Nasuh Paşa Antlaşması)
+  // Safevi barışı: yıllık ipek karşılığı (1612 Nasuh Paşa Antlaşması)
   nasuh: {
     ok: g => g.y >= 1600 && atWar(g, "osm", "saf"), cd: 48, w: 3,
     sc: g => ({
       bg: "divan", t: _t("Şah'ın barış teklifi"), who: ["elci", "reisul"],
-      x: _t("Şah Abbas'ın elçisi Bâbüssaade'de: Şah her yıl iki yüz yük ham ipek göndermeye razı, karşılığında eski sınır ve barış istiyor. Sınır boylarında ordular yıllardır yorgun.") + "\n\n" + _t("Divanda kimi paşa ipeği, kimi Tebriz'i istiyor."),
+      x: _t("Şah Abbas'ın elçisi Babüssaade'de: Şah her yıl iki yüz yük ham ipek göndermeye razı, karşılığında eski sınır ve barış istiyor. Sınır boylarında ordular yıllardır yorgun.") + "\n\n" + _t("Divanda kimi paşa ipeği, kimi Tebriz'i istiyor."),
       adv: [["reisul", _t("İpek Bursa tezgâhlarını doyurur, padişahım. Kılıç ise hazineyi kurutuyor.")]],
       ch: [
         { t: _t("Barışı imzala, ipeği al"), main: true, fx: g2 => { makePeace(g2, "osm", "saf"); fx.gold(g2, 20); ticaret(g2, 6); fx.unrest(g2, -0.02); return _t("Ahdname mühürlendi. İlk ipek kervanı Erzurum yolunda; Bursa'nın tezgâhları yeniden ötmeye başlayacak."); } },

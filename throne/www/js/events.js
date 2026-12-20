@@ -404,7 +404,7 @@ const EVENTS = [
           { t: _t`"Kanun; padişahın sözü."`, to: "kanun", tr: { cesaret: .2 } },
           { t: _t`"İkisi bir; Ebussuud Efendi'nin fetvaları kanunu şeriata bağlar."`, to: "ebussuud", tr: { siyasi: .6, zeka: .3 }, need: ["zeka", 13], main: true },
         ] },
-      seriat: { t: _t`Müderris memnun. Hocan hafifçe gülümsüyor. "Doğru, ama eksik," diyor müderris. "Dedeniz Kanunî hazretleri kanunlarını Şeyhülislam'a onaylatmadan çıkarmadı."` },
+      seriat: { t: _t`Müderris memnun. Hocan hafifçe gülümsüyor. "Doğru, ama eksik," diyor müderris. "Dedeniz Kanuni hazretleri kanunlarını Şeyhülislam'a onaylatmadan çıkarmadı."` },
       kanun: { t: _t`Müderrisin yüzü bir an kararıyor. "Padişahın sözü kılıçtır, şehzadem; ama kılıcın da kını var." Hocan araya giriyor, konuyu değiştiriyor. Çıkarken sana fısıldıyor: "Bu cevabı bir daha sarayda verme."`, fx: () => changeRel("hoca", "guven", -1) },
       ebussuud: { t: _t`Bir sessizlik. Sonra müderris gülüyor: "Bu çocuk on altı yaşında mı? Sinan Efendi, siz ne öğrettiniz!" Hocan ilk kez açıkça gülümsüyor.\n\n"Bursa'da medrese kapımız size açık, şehzadem. Gerçi sizi divanda görmeyi umarım."`,
         fx: () => { addItibar(1, _t("Münazarada parladın:")); changeRel("hoca", "sevgi", 3); changeRel("hoca", "saygi", 3); } },

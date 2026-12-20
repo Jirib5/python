@@ -308,8 +308,8 @@ async function ezher(sc) {
   set("ezher", 1); learn("hoca_misir");
   changeRel("hoca", "sevgi", 3); changeRel("hoca", "guven", 3);
   c().siyasetname = 1;
-  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetnâme'yi emanet etti."), "olay", ["hoca", "kitap"]);
-  sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetnâme'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
+  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetname'yi emanet etti."), "olay", ["hoca", "kitap"]);
+  sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetname'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
 }
 
 // ============================================================ saraydaki kulak
@@ -380,7 +380,7 @@ async function casus3(sc) {
           journal(_t("Kâtibin çırağı Yahya'yı kendi adamın yaptın: bundan sonra Manisa'ya senin istediğin haberler gidecek, oradan gelen her şey de önce sana."), "olay", ["casus", "sir"]);
           sc.after(_t("\"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman, ben söyleyeceğim. Manisa ne isterse önce bana gelirsin.\"\n\nYahya ağlayarak elini öpüyor. Artık Manisa'nın kulağı senin ağzın."));
         } }
-      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasî bilgin yetmiyor.") + " " + needWord(_t("Siyasî bilgi"), 12, T("siyasi")) },
+      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasi bilgin yetmiyor.") + " " + needWord(_t("Siyasi bilgi"), 12, T("siyasi")) },
     { text: _t("Affet; bir daha yapmasın"), fn: () => {
       set("casus", 4, { son: "af" }); c().casus_af = 1;
       growTrait("sosyal", .5); changeRel("anne", "guven", -1);

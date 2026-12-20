@@ -27,7 +27,7 @@ const active = (g, d) => { const h = g.court && g.court.hr; return h && h.duzen 
 function meclisScene(g, foe) {
   const hr = H(g), to = monthIdx(g) + 10;
   return { bg: "sefer", t: _t("Savaş meclisi"), who: [],
-    x: _t`Otağ-ı hümâyunda savaş meclisi toplandı. ${CN(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
+    x: _t`Otağ-ı hümayunda savaş meclisi toplandı. ${CN(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
     ch: [
       { t: _t("Hilal düzeni: meydan muharebesi ara"), main: true, fx: g => { hr.duzen = "hilal"; hr.duzenTo = to; grow(g, "cesaret", 0.4); return _t("Sağ ve sol kollar ileri, merkezde yeniçeriler ve toplar. Düşman ortaya çekilirse kanatlar kapanacak."); } },
       { t: _t("Önce kaleler: kuşatmaya ağırlık ver"), fx: g => { hr.duzen = "kale"; hr.duzenTo = to; grow(g, "sabir", 0.4); return _t("Toplar öne alındı, lağımcılar ve humbaracılar kalelerin önüne gönderildi. Yavaş ama sağlam."); } },
@@ -53,7 +53,7 @@ function serhadScene(g) {
 function sigScene(g) {
   const hr = H(g);
   const L = pick([
-    ["saf", _t("Safevî şehzadesi"), _t("Şah'ın kardeşi, Tebriz'den kaçıp Erzurum'a sığındı. Kızılbaş beylerinin bir kısmı onu destekliyor; Şah onun teslimini istiyor.")],
+    ["saf", _t("Safevi şehzadesi"), _t("Şah'ın kardeşi, Tebriz'den kaçıp Erzurum'a sığındı. Kızılbaş beylerinin bir kısmı onu destekliyor; Şah onun teslimini istiyor.")],
     ["mos", _t("Moskova'dan kaçan bir boyar"), _t("Çar'ın gazabından kaçan bir boyar, Kırım üzerinden İstanbul'a geldi. Moskova sarayının sırlarını bildiğini söylüyor.")],
     ["hab", _t("Erdel'den bir talip"), _t("Erdel tahtında hak iddia eden bir soylu, Habsburg'a karşı padişahın himayesini istiyor.")],
   ].filter(x => g.c[x[0]] && g.c[x[0]].alive));

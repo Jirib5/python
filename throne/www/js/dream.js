@@ -102,7 +102,7 @@ export const DREAMS = {
     w: () => ch() === 3 && !seen("dede") ? 3 : 0,
     tabir: {
       anne: [_t("Annen sessizce ağlamaya başlıyor. \"Rüyana gelmiş… Demek seni sevmiş.\" Gözlerini siliyor. \"Onun sözünü unutma.\""), () => { changeRel("anne", "sevgi", 2); changeRel("anne", "guven", 2); }],
-      hoca: [_t("Hoca gözlerini kapatıyor: \"'Adaletten ayrılma,' demiş. Kanunî kırk altı yıl bu sözle hükmetti. Ölüler rüyada doğruyu söyler, şehzadem.\""), () => growTrait("siyasi", 0.6)],
+      hoca: [_t("Hoca gözlerini kapatıyor: \"'Adaletten ayrılma,' demiş. Kanuni kırk altı yıl bu sözle hükmetti. Ölüler rüyada doğruyu söyler, şehzadem.\""), () => growTrait("siyasi", 0.6)],
     },
   },
 };

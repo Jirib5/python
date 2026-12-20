@@ -52,11 +52,11 @@ export function vakifScene(g) {
   const K = kiz(g), n = kizName(K);
   return {
     bg: "divan", t: _t("Haremeyn vakıfları"), who: ["kizlaragasi", "defteremin"],
-    x: _t("Mekke ve Medine'ye giden vakıfların hesabı karışık: köyler, hamamlar, dükkânlar, her yıl surre alayıyla giden altın. Şimdiye dek Bâbüssaade Ağası bakıyordu. Valide Sultan bu işin harem kapısındaki ağaya verilmesini istiyor.") + "\n\n" + _t`${n} bu yükü almaya hazır.`,
+    x: _t("Mekke ve Medine'ye giden vakıfların hesabı karışık: köyler, hamamlar, dükkânlar, her yıl surre alayıyla giden altın. Şimdiye dek Babüssaade Ağası bakıyordu. Valide Sultan bu işin harem kapısındaki ağaya verilmesini istiyor.") + "\n\n" + _t`${n} bu yükü almaya hazır.`,
     adv: [["kizlaragasi", _t("Haremeyn'in hizmeti en büyük şereftir, hünkârım. Kuşku duymayın.")], ["defteremin", _t("Bu vakıflar Mısır'dan Rumeli'ye yayılır. Kimin elindeyse, gücü de onun olur.")]],
     ch: [
       { t: _t("Vakıflar Kızlarağası'na verilsin"), main: true, fx: g2 => { K.vakif = 1; K.nufuz = clamp(K.nufuz + 15, 0, 100); K.sad = clamp(K.sad + 10, 0, 100); huzur(g2, 6); return _t("Ferman yazıldı: Haremeyn evkafının nezareti artık Darüssaade Ağası'nda. Harem bayram ediyor; ağanın kapısı hiç boş kalmayacak."); } },
-      { t: _t("Bâbüssaade Ağası'nda kalsın"), fx: g2 => { K.sad = clamp(K.sad - 10, 0, 100); huzur(g2, -3); return _t("Eski düzen sürdü. Kızlarağası eğilip çekildi; Valide'nin dudakları büzüldü."); } },
+      { t: _t("Babüssaade Ağası'nda kalsın"), fx: g2 => { K.sad = clamp(K.sad - 10, 0, 100); huzur(g2, -3); return _t("Eski düzen sürdü. Kızlarağası eğilip çekildi; Valide'nin dudakları büzüldü."); } },
       { t: _t("Defterdara bağla, artanı hazineye"), fx: g2 => { fx.gold(g2, 12); K.sad = clamp(K.sad - 14, 0, 100); huzur(g2, -5); return _t("Vakıfların fazlası Hazine'ye yazıldı. Defterdar memnun; haremde ise padişahın cimriliği konuşuluyor."); } },
     ],
   };
