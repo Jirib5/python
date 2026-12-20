@@ -62,7 +62,7 @@ import { throneRels, showThrone } from "./taht.js";
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
-const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
+const TABS = ["bugun", "gorev", "saray", "carsi", "aile", "gunluk", "ozellik"];
 hooks.render = render;
 // Mektup: parşömen açılır, mühür kırılır
 function openLetter(i) {
@@ -124,8 +124,8 @@ const ACTIONS = {
     openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
   reign() {
-    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Yıllar geçsin"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+    modal(_t("Tahta çıkmaya hazır mısın?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
+      { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
       { text: _t("Vazgeç"), small: true },
     ]);
   },
@@ -134,6 +134,8 @@ const ACTIONS = {
   go: id => goTo(id),
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
   backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
+  gsub: k => { sound("click"); R.gSub = k; R.html.gorev = null; render(); },
+  deduce: () => { sound("click"); R.autoDeduce = true; if (S.p.loc === "oda") openScene("oda"); else goTo("oda"); },
   tab: id => { tabSound(id) || sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
   cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
   buy(id) {
@@ -249,9 +251,13 @@ document.addEventListener("click", e => {
 });
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
+hooks.reign = () => ACTIONS.reign();
+hooks.openScene = id => openScene(id);
+hooks.closeScene = () => closeScene();
+hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
-hooks.frozen = () => !!S && $("title").hidden && !R.spend && ((!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
 const speedClick = () => {
@@ -283,7 +289,7 @@ document.addEventListener("keydown", e => {
     else if (R.scene) R.scene.leave();
     else if (R.tab !== "bugun") showTab("bugun");
   } else if (e.key === " " && isPremium()) { e.preventDefault(); speedClick(); }
-  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-6]$/.test(e.key)) showTab(TABS[+e.key - 1]);
+  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-7]$/.test(e.key)) showTab(TABS[+e.key - 1]);
 });
 
 // ---------- kayıt: sayfa gizlenirken

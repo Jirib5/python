@@ -9,24 +9,36 @@ import { sceneEnterHooks } from "./scenes.js";
 import { earn } from "./shop.js";
 import { addItibar } from "./horse.js";
 import { esc } from "./util.js";
+import { callout, pctGain, pct, pctSigned } from "./callout.js";
 
 const VAULT_NAMES = { hazine: _t("Hazine Dairesi"), mahzen: _t("Mahzen"), gozlemevi: _t("Müneccim kulesi") };
 const G = () => S.w.gorev ||= { seen: { [S.p.loc]: dayIndex() + 1 }, kesif: 0, acc: {} };
 const OPEN = () => Object.keys(PLACES);
 const ALL = () => OPEN().concat(Object.keys(VAULT_NAMES));
-const note = (title, text, kind = "good") => { if (hooks.notice) hooks.notice(title, text, kind); else hooks.toast(title); };
+// Ödül duyurusu: kesenin ve itibarın yüzde kaç arttığını gösteren bulanık ekran
+function doneCallout(title, text, akce = 0, itb = 0) {
+  const a0 = S.w.akce, i0 = S.w.itibar ?? 10, t0 = hooks.tahtPct ? hooks.tahtPct() : 0;
+  if (akce) earn(akce);
+  if (itb) addItibar(itb);
+  const t1 = hooks.tahtPct ? hooks.tahtPct() : 0;
+  const gains = [];
+  if (akce) gains.push([_t("Kese") + " · +" + akce + _t(" akçe"), pctGain(a0, S.w.akce)]);
+  if (itb) gains.push([_t("İtibar") + " · +" + itb, pctGain(i0, S.w.itibar)]);
+  if (t1 > t0) gains.push([_t("Taht hazırlığı"), pctSigned(t1 - t0)]);
+  hooks.sound && hooks.sound("chime");
+  callout({ kind: "done", title, text, gains });
+}
 
 function checkKesif() {
   const g = G(), open = OPEN().every(k => g.seen[k]), all = ALL().every(k => g.seen[k]);
   if (open && g.kesif < 1) {
-    g.kesif = 1; earn(40, _t("Keşif ödülü:"));
-    hooks.sound && hooks.sound("chime");
-    note(_t("Görev tamam: Sarayın kâşifi"), _t("Sarayın açık bütün binalarına girdin. +40 akçe · Nişan: Sarayın kâşifi. Sırada kilitli üç kapı var: Hazine, Mahzen ve Müneccim kulesi."), "gold");
+    g.kesif = 1;
+    doneCallout(_t("Sarayın kâşifi"), _t("Sarayın açık bütün binalarına girdin. Sırada kilitli üç kapı var: Hazine, Mahzen ve Müneccim kulesi."), 40);
     journal(_t("Sarayın açık bütün binalarını gezdin."), "olay", ["kesif"]);
   }
   if (all && g.kesif < 2) {
-    g.kesif = 2; earn(100, _t("Keşif ödülü:")); addItibar(2, _t("Sarayda girmediğin kapı kalmadı:"));
-    note(_t("Görev tamam: Her kapının ardı"), _t("Kilitli yapılar dahil sarayın her köşesini gördün. +100 akçe · +2 itibar · Nişan: Her kapının ardı"), "gold");
+    g.kesif = 2;
+    doneCallout(_t("Her kapının ardı"), _t("Kilitli yapılar dahil sarayın her köşesini gördün."), 100, 2);
     journal(_t("Kilitli yapılar dahil sarayın her binasına girdin."), "olay", ["kesif"]);
   }
   R.html.bugun = null;
@@ -45,8 +57,9 @@ export const questTaken = id => !!S && !!G().acc[id];
 export function takeQuest(id) {
   const q = QUESTS[id]; if (!q || !S) return;
   G().acc[id] = { day: dayIndex() + 1 };
-  hooks.toast(_t("Yeni görev: ") + q.t());
-  R.html.bugun = null;
+  hooks.sound && hooks.sound("page");
+  callout({ kind: "new", title: q.t(), text: (q.who ? q.who() + " · " : "") + q.how(), gains: [[_t("Görevler sekmesine yazıldı"), "✦"]] });
+  R.html.bugun = null; R.html.gorev = null;
 }
 // Sahnede iki seçenek: üstlen / üstlenme. Üstlenmezsen iş kapanmaz; aynı kişiye sonra yine sorabilirsin.
 export function offerQuest(sc, id, { yes, no, yesText, noText }) {
@@ -58,6 +71,7 @@ export function offerQuest(sc, id, { yes, no, yesText, noText }) {
 
 // ---------- Bugün kartı
 hooks.questCard = questCard;
+hooks.questCount = () => { if (!S) return 0; const g = G(); return Object.entries(g.acc).filter(([id, a]) => QUESTS[id] && !a.end).length + (g.kesif < 2 ? 1 : 0); };
 function questCard() {
   if (!S) return "";
   const g = G(), rows = [];
@@ -66,7 +80,7 @@ function questCard() {
     const st = q.state ? q.state() : "";
     if (st === "done" || st === "lost") {
       a.end = st;
-      if (st === "done") journal(_t("Görev bitti: ") + q.t() + ".", "olay", ["gorev"]);
+      if (st === "done") { journal(_t("Görev bitti: ") + q.t() + ".", "olay", ["gorev"]); doneCallout(q.t(), q.who ? q.who() : "", 0, 1); }
       continue;
     }
     rows.push(`<li class="cur"><i aria-hidden="true">✦</i><span>${esc(q.t())}${q.who ? ` <em>${esc(q.who())}</em>` : ""}<small class="g-how">${esc(q.how())}</small></span></li>`);

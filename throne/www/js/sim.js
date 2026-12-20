@@ -3,6 +3,7 @@ import { _t } from "./i18n.js";
 import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
+import { callout, ART } from "./callout.js";
 
 // ============================================================ zaman
 // spend: oyun saatini hızlıca ileri sarar, bitince söz (Promise) çözülür.
@@ -224,12 +225,24 @@ export function startDay() {
 
 function worldMinute() {
   const m = mod(), w = S.w, c = w.counters;
-  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") {
-    const far = S.p.loc !== "anne" && PLACES[S.p.loc] ? _t(" Buradan yürüyerek ") + fmtDur(walkMinutes(S.p.loc, "anne")) + "." : "";
-    const msg = _t("Akşam sofrası 19:00'da annenin dairesinde kurulacak.") + far;
-    if (hooks.notice) hooks.notice(_t("Yarım saat sonra sofra"), msg, "gold"); else hooks.toast(msg);
+  const awake = S.p.state === "uyanik";
+  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor" && awake) {
+    const here = S.p.loc === "anne";
+    const far = !here && PLACES[S.p.loc] ? _t("Buradan yürüyerek ") + fmtDur(walkMinutes(S.p.loc, "anne")) + "." : "";
+    callout({ kind: "call", kicker: _t("Yarım saat sonra"), title: _t("Akşam sofrası"), key: "sofra1",
+      text: (here ? _t("Annenin dairesinde sofra hazırlanıyor; burada kal, 19:00'da oturursun.") : _t("Sofra 19:00'da annenin dairesinde kurulacak. ") + far) + " " + (fatherAway() ? _t("Annen seni bekleyecek.") : _t("Annen ve baban seni bekleyecek.")),
+      gains: [[_t("Annenin sevgisi"), "+2"], [_t("Kaçırırsan"), "−1"]],
+      buttons: here ? [] : [{ text: _t("Annenin dairesine git"), main: true, fn: () => hooks.goPlace && hooks.goPlace("anne") }, { text: _t("Birazdan") }] });
   }
-  else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(fatherAway() ? _t("Sofra kuruldu. Annen seni bekliyor.") : _t("Sofra kuruldu. Annen ve baban seni bekliyor."));
+  else if (m === C.DINNER_START && w.dinner === "bekliyor" && awake) {
+    const here = S.p.loc === "anne";
+    callout({ kind: "call", kicker: _t("Saat 19:00"), title: _t("Sofra kuruldu"), art: ART.sofra, key: "sofra2",
+      text: (fatherAway() ? _t("Sini yere indi, tabaklar dizildi. Annen seni bekliyor.") : _t("Sini yere indi, tabaklar dizildi. Annen ve baban seni bekliyor.")) + " " + _t("19:30'a kadar katılabilirsin."),
+      buttons: [{ text: here ? _t("Sofraya otur") : _t("Sofraya git"), main: true, fn: () => {
+        if (S.p.loc === "anne") { if (R.scene) hooks.closeScene && hooks.closeScene(); hooks.openScene && hooks.openScene("yemek"); }
+        else hooks.goPlace && hooks.goPlace("anne");
+      } }, { text: _t("Şimdi değil") }] });
+  }
   else if (m === C.DINNER_JOIN_UNTIL && w.dinner === "bekliyor") {
     w.dinner = "kacirildi";
     changeRel("anne", "sevgi", -1);

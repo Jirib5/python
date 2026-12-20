@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "1.10.0";
+export const VERSION = "1.11.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -222,7 +222,7 @@ export const PLACES = {
   talim:     { name: _t("Talim meydanı"), short: _t("Talim"), x: 612, y: 300, w: 330, h: 125, door: [612, 362], node: "tv", hours: [420, 1080], info: _t("Ok, kılıç ve koşu. Ferhad Ağa'nın meydanı.") },
   mutfak:    { name: _t("Mutfak"), short: _t("Mutfak"), x: 232, y: 472, w: 150, h: 118, door: [307, 472], node: "mk", hours: [300, 1260], info: _t("Sarayın mutfağı: ocaklar, kazanlar, aşçılar. Bütün dedikodu önce buraya ulaşır.") },
   ahir:      { name: _t("Ahır"), short: _t("Ahır"), x: 776, y: 474, w: 160, h: 120, door: [856, 474], node: "ae", hours: [360, 1140], info: _t("Atın Kırat burada.") },
-  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 64, y: 486, w: 118, h: 84, door: [182, 528], node: "sf", hours: [420, 1200], info: _t("Ana kapıya yakın küçük şifahane. Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
+  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 64, y: 486, w: 118, h: 84, door: [182, 528], node: "sf", hours: null, info: _t("Gece gündüz açık küçük şifahane, ana kapıya yakın. Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
   avlu:      { name: _t("Dış avlu ve ana kapı"), short: _t("Avlu"), x: 220, y: 440, w: 720, h: 160, door: [560, 520], node: "out", hours: null, info: _t("Taş döşeli dış avlu: ulaklar, muhafızlar, gelen giden. Ana kapı şehre açılır.") },
 };
 // Yürüme ağı: duraklar ve aralarındaki yollar. Yürüme süresi bu yollardan hesaplanır, haritadaki yürüyüş de bu yolu izler.

@@ -1,7 +1,7 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
 import { _t, isEN } from "./i18n.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
-import { S, R, hooks, mod, dayIndex, dayPart } from "./state.js";
+import { S, R, hooks, mod, dayIndex, dayPart, flag } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
@@ -13,7 +13,7 @@ import { drawPlace } from "./placeart.js";
 import { portrait } from "./paint.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
-import { chapter, goalDone, isFree, LEARN_DAYS } from "./story.js";
+import { chapter, goalDone, isFree, LEARN_DAYS, clues, CLUE_TEXT, tahtPct } from "./story.js";
 import { unread } from "./letters.js";
 import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit, tastes, WEEKLY } from "./shop.js";
 import { ihsanLine, ihsanDue, nisanCount, unvan, nextUnvan, NISAN } from "./rewards.js";
@@ -152,6 +152,27 @@ function horseView() {
 
 // ============================================================ ekranlar
 const SCREENS = {
+  gorev() {
+    const sub = R.gSub || "gorev", ch = chapter(), free = isFree();
+    const tabs = `<div class="g-sub">${[["gorev", _t("Görevler")], ["ipucu", _t("İpuçları")]].map(([k, n]) => `<button type="button" class="chip${k === sub ? " on" : ""}" data-act="gsub" data-arg="${k}">${esc(n)}${k === "ipucu" && clues() ? ` <b>${clues()}</b>` : ""}</button>`).join("")}</div>`;
+    if (sub === "ipucu") {
+      const keys = Object.keys(CLUE_TEXT), c = S.w.counters, have = keys.filter(k => c[k]);
+      const WHO = { ipucu_avlu: _t("Avlu · Davud"), ipucu_ahir: _t("Ahır · Seyis Hasan"), ipucu_anne: _t("Annenin dairesi"), ipucu_katip: _t("Selamlık · Kâtip") };
+      const list = keys.map(k => c[k] ? `<li class="done"><i aria-hidden="true">✦</i><span><b>${esc(WHO[k])}</b>${esc(CLUE_TEXT[k])}</span></li>` : `<li><i aria-hidden="true">?</i><span><b>${esc(WHO[k])}</b><em>${esc(_t("Henüz bilmiyorsun."))}</em></span></li>`).join("");
+      const can = S.w.chapter === 2 && !c.tahmin_dogru && have.length >= 3 && !flag("tahmin_dene");
+      const done = !!c.tahmin_dogru;
+      const why = done ? _t("Çözdün: baban İstanbul'a gitti.") : S.w.chapter < 2 ? _t("İpuçları babanın gittiği gece toplanır (2. bölüm).") : have.length < 3 ? _t`Birleştirmek için en az 3 ipucu gerekir (sende ${have.length}).` : (flag("tahmin_dene") ? _t("Bugün denedin; yarın kafan dinçken yeniden düşün.") : "");
+      return tabs + card(_t("İpuçları · ") + have.length + "/" + keys.length, `<ul class="goals clues">${list}</ul>` + p(why, "small") + (can ? row(btn(_t("İpuçlarını birleştir (20 dk)"), "deduce", "", { main: 1 })) : ""), "wide");
+    }
+    const goals = ch.goals.map(g => {
+      const d = goalDone(g);
+      return `<li class="${d ? "done" : ""}"><i aria-hidden="true">${d ? "✓" : ""}</i><span>${esc(g.text)}${!d && g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!d && !free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`;
+    }).join("");
+    const pct = tahtPct();
+    return tabs + (hooks.questCard ? hooks.questCard() : "")
+      + card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap")
+      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), `<div class="ty-bar"><i style="width:${pct}%"></i></div>` + p(_t("Hedefler, ipuçları ve iyi kararlar bu yüzdeyi artırır. %100 olunca tahta çıkma zamanı gelir."), "small"), "wide");
+  },
   carsi() {
     const cat = R.shopCat || "kiyafet";
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
@@ -230,7 +251,7 @@ const SCREENS = {
     const early = !free && dayIndex() < 2, hr = Math.floor((S.t % 1440) / 60);
     const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
     const chapNote = free ? p(_t("Bunlar zorunlu değil. Her biri o gece tahta çıkma şansını artırır.")) : p(_t("Hedefler sana sarayı öğretir. Öğrenme günleri bitince serbestsin."));
-    const reign = free ? card(_t("Yıllar geçsin"), p(_t("Kütahya'daki çocukluğun bitti. Yılları geçir: büyü, tahta çık ve devleti yönet. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
+    const reign = free ? card(_t("Tahta çık"), p(_t("Kütahya'daki çocukluğun bitti. Tahta çıkmaya hazırsın: yıllar geçer, büyürsün ve devleti yönetirsin. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
     const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
@@ -262,7 +283,10 @@ const SCREENS = {
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
     R.html.sideNext = evCard + (early ? "" : calCard) + recCard + (early ? "" : sozCard);
-    return reign + (hooks.guideCard ? hooks.guideCard() : "") + (hooks.questCard && !early ? hooks.questCard() : "") + card(chapHead, chapNote + `<ul class="goals">${goals}</ul>`, "wide chap") + (early ? "" : taht)
+    // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
+    const openGoals = ch.goals.filter(g => !goalDone(g)), nQ = hooks.questCount ? hooks.questCount() : 0;
+    const gSum = card(chapHead, (openGoals.length ? p(_t("Sıradaki: ") + openGoals[0].text.split(/[:(]/)[0].trim()) : p(_t("Bu bölümün hedeflerini bitirdin."))) + p(_t`${openGoals.length} hedef · ${nQ} görev açık`, "small") + row(btn(_t("Görevlere bak"), "tab", "gorev", { s: 1, main: 1 })), "wide chap");
+    return reign + (hooks.guideCard ? hooks.guideCard() : "") + gSum + (early ? "" : taht)
       + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
       + (early && !ITEMS.some(inBag) ? "" : heybeHtml())
       + card(_t("Akşam sofrası"), p(dinnerStatus()) + (dReason ? "" : row(btn(_t("Sofraya git"), "go", "anne", { main: 1 }))))
@@ -418,6 +442,7 @@ function renderTop() {
   $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
+  { const tv = tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
   const ak = String(akce());
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;

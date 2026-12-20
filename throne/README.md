@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.11.0: Görevler sekmesi ve bulanık ekran duyuruları
+
+- **Görevler sekmesi:** görevler Bugün ekranından ayrı bir sekmeye taşındı. İçinde iki bölüm var: Görevler (üstlenilen işler, bölüm hedefleri, taht hazırlığı çubuğu) ve İpuçları (bilinen ipuçları ve "İpuçlarını birleştir" düğmesi). Bugün ekranında kısa bir özet kalıyor.
+- **Bulanık ekran duyurusu:** yeni görev, görev/hedef tamamlandı, akşam sofrası, at yarışı, okul vakti ve "tahta çıkabilirsin" anlarında ekranın geri kalanı bulanıklaşıyor; ortada başlık, kısa açıklama, kazançlar yüzdeyle (+%25 kese, +%10 itibar, +%4 taht hazırlığı) ve düğmeler çıkıyor. Duyuru açıkken saat bekliyor.
+- **Taht hazırlığı yüzdesi:** üst panelde taç simgeli bir yüzde. Hedefler, itibar, bitirilen görevler ve büyük işler (babanın sırrı, Ferhad Ağa, saraydaki kulak, at koşusu) artırıyor. %100 olunca "Tahta çıkabilirsin" duyurusu çıkıyor. "Yıllar geçsin" düğmesinin adı "Tahta çık" oldu.
+- **Akşam sofrası hatası düzeldi:** 19:00'dan önce annenin dairesinde bekleyen oyuncu artık sofrayı kaçırmıyor. 18:30'da hatırlatma, 19:00'da sofranın kurulduğu (sini iner, tabaklar birer birer gelir) bir duyuru çıkıyor; "Sofraya otur" doğrudan sofraya götürüyor.
+- **Okul her gün zorunlu (Cuma hariç):** 07:30'da "Okul vakti geldi" duyurusu. Okula gidebilir ya da okuldan kaçıp annene hasta olduğunu söyleyebilirsin; annen inanırsa gün senin, inanmazsa güveni ve hocanın saygısı düşer. Hiç derse gitmezsen hoca 15:30'da fark eder.
+- **At yarışı duyurusu:** koşu başlarken yarış çizimi ve "Yarışa katıl" düğmesi; düğme seni ahıra götürüp koşu listesini açıyor.
+- **Şifahane** artık gece gündüz açık.
+
 ## 1.10.0: Padişahlık raporu (Rapor 2) devamı
 
 - **Kayıp sahnesi:** bir şehir düşünce divanda "… düştü" sahnesi açılıyor. Seçenekler: serdarı azletmek, geri alma seferine hazırlanmak, halkı yatıştırmak ya da susmak. Her birinin şana, orduya ve halka etkisi farklı.
