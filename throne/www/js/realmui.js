@@ -59,7 +59,7 @@ import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
-import { drawPalace, hallAt, HALLS, playerLook } from "./sarayview.js";
+import { drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
@@ -440,8 +440,13 @@ function imarDefter() {
 const causeWord = c => ({ "şehit": _t("şehit"), "yaşlılık": _t("yaşlılık"), "idam": _t("idam"), "firar": _t("firar"), "sürgün": _t("sürgün") })[c] || c || "";
 function clickPalace(sx, sy) {
   if (U.busy) return;
+  const Q = helpAt(sx, sy);
+  if (Q) { sound("page"); modal(Q.n(), hallInfo(Q).replace(/^[^:]{2,40}:\s*(.)/, (m, a) => a.toLocaleUpperCase()) + (Q.s ? "\n\n" + (Q.lock ? Q.s() : (Q.s2 ? Q.s2() : Q.s())) : ""), [{ text: _t("Daireye gir"), main: true, fn: () => openHall(Q) }, { text: _t("Kapat"), small: true }]); return; }
   const H = hallAt(sx, sy);
   if (!H) { if (el("rw-side").classList.contains("open")) closeSide(); return; }
+  openHall(H);
+}
+function openHall(H) {
   if (H.act === "court") doorSound("bigdoor"); else if (H.act === "harem" || H.act === "chron") doorSound("door"); else sound("click");
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
@@ -1534,5 +1539,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, select, clickWorld, clickPalace, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

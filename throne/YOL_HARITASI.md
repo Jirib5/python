@@ -7,10 +7,11 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 
 ## Sırada
 - **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
-- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) daha sonra.
+- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) 1.13.0'da yeniden çizildi.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.13.0: Padişahlık saray haritası: "?" bilgi pencereleri, ayrı ayrı çizilmiş yapılar, yollar, Adalet Kulesi, kürekli kadırgalar, Osmanlı bayrağı, karada tersane
 - 1.12.0: Konuşma baloncukları, bulanık soru ekranı, ayak/nefes/nal sesleri, hediye elden ele, ok halkaları kalktı, sipahi 5 can
 - 1.11.0: Görevler sekmesi (Görevler + İpuçları), bulanık ekran duyuruları, taht hazırlığı yüzdesi, sofra hatası, zorunlu okul, yarış duyurusu, 24 saat şifahane
 - 1.10.0: Rapor 2: kayıp sahnesi, kilitli seçenek ipucu, kısa sonuç bildirimi, birimler, liman/harem arka planı, ordugâh, cülus ve ulufe hataları
