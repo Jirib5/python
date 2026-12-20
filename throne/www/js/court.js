@@ -271,7 +271,7 @@ function save(g, id, a, b, txt) {
 function muradFirst(g) {
   const love = g.court.rels ? g.court.rels.murad || 30 : 30;
   return {
-    bg: "divan", t: _t("Ağabeyin Murad"), who: ["sokollu", "valide", "murad"],
+    bg: "kardes", t: _t("Ağabeyin Murad"), who: ["sokollu", "valide", "murad"],
     x: _t("Ocak 1575. Cülus bahşişleri dağıtıldı, Divan sana biat etti. Ama Manisa'da bir şehzade var: ağabeyin Murad. Tahtın asıl varisi sayılan, senden büyük, Anadolu sipahisinin sevdiği şehzade.\n\nFatih Kanunnâmesi açık: \"Nizâm-ı âlem için kardeşini katletmek münasiptir.\"") + (love >= 50 ? _t("\n\nKütahya'da bir akşam sofrada \"Ağabeyimin yanında duracağım\" dediğini hatırlıyorsun.") : ""),
     adv: [["sokollu", _t("Padişahım, iki kılıç bir kına sığmaz. Ama Murad'ı öldürmek Anadolu'yu küstürür. Gözümüzün önünde tutmak da bir yoldur.")], ["valide", _t("Oğlum… İkiniz de benim evladımsınız. Kardeş kanı bu sarayı lanetler. Yalvarırım.")], ["murad", _t("(Manisa'dan gelen mektup) Kardeşim, tahtın mübarek olsun. Ben sana kılıç çekmem. Yeter ki bana da kılıç çekme.")]],
     ch: [
@@ -418,7 +418,7 @@ export function successionScene(traits, rels) {
   // ------------------------------------------------ açılış
   const asciDost = ((o.olay || {}).mutfak || 0) >= 3;
   const S0 = () => ({
-    bg: "gece", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
+    bg: "kardes", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
     x: _t("22 Aralık 1574. Murad Manisa'dan geldi ve tahta oturdu. Sokollu, babanın ölümünü o gelene dek sakladı.\n\nBeş kardeşin toprakta. Osmanlı hanedanında Murad'dan başka bir tek sen kaldın. Kütahya'ya bostancılar yola çıktı; ferman seni İstanbul'a istiyor.\n\nNe yapacaksın?"),
     adv: [
       ["valide", (o.anne ?? 30) >= 50 ? _t("(Annenden, gözyaşıyla yazılmış) İkisi de benim oğlum. Birini toprağa veremem. Bana gel; ya da bana yaz.") : _t("(Annenden kısa bir satır) Murad padişahtır artık. Ona boyun eğ, oğlum.")],
@@ -730,7 +730,7 @@ const AG = [
       { t: _t("Barış elçisi gönder"), fx: g => { makePeace(g, "osm", "saf"); fx.gold(g, 40); return _t("Kazvin'den gelen elçi barışı imzaladı. Kafkasya'da tüfekler sustu."); } },
       { t: _t("Savaş sürsün"), fx: g => { fx.sad(g, "sokollu", -5); fx.sad(g, "sinan", 5); return _t("Sokollu başını eğdi. Sinan gülümsedi."); } },
     ] },
-  { id: "kardes74", at: [1574, 12], cond: g => g.court.flags.kardesKatli, t: _t("Yeni padişahın kardeşleri"), who: ["sokollu", "valide"],
+  { id: "kardes74", at: [1574, 12], bg: "kardes", cond: g => g.court.flags.kardesKatli, t: _t("Yeni padişahın kardeşleri"), who: ["sokollu", "valide"],
     x: _t("Sultan III. Murad tahta çıktı. Sarayda beş küçük şehzade var: Mustafa, Osman, Süleyman, Abdullah, Cihangir. Fatih Kanunu açık. Gelenek, bu gece yerine getirilmesini istiyor."),
     adv: [["sokollu", _t("Devletin bekası için… Ama karar padişahımızındır.")], ["valide", _t("Onlar daha çocuk!")]],
     ch: [
@@ -747,7 +747,7 @@ const AG = [
 function agendaScene(g, A) {
   const adv = (A.adv || []).filter(([id]) => !PASHAS[id] || pasha(g, id));
   const who = ((typeof A.who === "function" ? A.who(g) : A.who) || []).filter(id => !PASHAS[id] || pasha(g, id));
-  return { bg: "divan", t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };
+  return { bg: A.bg || "divan", t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };
 }
 function pickAgenda(g) {
   const C = g.court, now = monthIdx(g);
