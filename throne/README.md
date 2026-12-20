@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.15.1: Çarşı, Özellikler ve Aile sade
+
+- **Ölçüm:** ilk gün telefon ekranında sekmelerde görünen kelime sayısı 1.14.0'da 1121'di, şimdi 553. Bugün 187 → 34, Görevler 110 → 19, Özellikler 239 → 79, Aile 194 → 138, Çarşı 319 → 252.
+- **Çarşı:** giriş paragrafı yerine "🕗 08:00–18:00 · 💰 Cuma: +140 akçe"; tam metin üzerine gelince. Kilitli mallarda yalnızca "İtibar 15 gerekir (sende 10)".
+- **Özellikler:** her özellikte "→ Acemi · 5"; etkiler "?" düğmesinin altında.
+- **Aile:** ilişki elmasları kelimesiz (adı üzerine gelince), "tarihî kişi" yerine 📜, uzaktakiler için tek satır "✉ Uzakta".
+
 ## 1.15.0: Daha az yazı, daha çok yüz ve ses
 
 - **Yazı azaldı:** Bugün sekmesinden Dinlenme, akşam sofrası sayacı, İhsan ve nişanlar, Son kayıtlar ve İlk günler rehberi kalktı. Günlük sekmesi tümüyle kaldırıldı; mektuplar Aile sekmesinde. Seçim düğmeleri kısa; bedel ve şans simgeyle (🪙, 🎲). Uzun anlatımlarda ilk paragraf görünür, gerisi "Ayrıntı"nın altında.
