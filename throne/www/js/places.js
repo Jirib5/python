@@ -24,7 +24,7 @@ import { weatherOf } from "./calendar.js";
 import { ciritGame, CIRIT } from "./cirit.js";
 import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
-import { writeLetter, RECIPIENTS, TONES } from "./letters.js";
+import { writeLetter, RECIPIENTS, TONES, recipients } from "./letters.js";
 import { useTalk } from "./talks.js";
 import { clues, CLUE_TEXT } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
@@ -232,7 +232,7 @@ SCENES.oda = () => {
   function letter() {
     sc.setText(_t("Kime yazacaksın? Mektup ulakla gider; cevabın gelmesi birkaç gün sürer."));
     sc.setChoices([
-      ...Object.keys(RECIPIENTS).map(to => ({ text: RECIPIENTS[to], fn: () => tone(to) })),
+      ...recipients().map(to => ({ text: RECIPIENTS[to], fn: () => tone(to) })),
       { text: _t("Vazgeç"), fn: () => sc.after(_t("Kalemi bıraktın.")), small: true },
     ]);
   }
@@ -249,7 +249,7 @@ SCENES.oda = () => {
     const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: 13, extra: { fast } });
     take("ulak");
     writeLetter(to, k, fast); setFlag("mektup_yazildi");
-    const name = to === "murad" ? _t("ağabeyin Murad'a") : _t("ablan İsmihan'a");
+    const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: _t("Sokollu Paşa'ya"), baba: _t("babana") }[to];
     sc.after(_t("Mektubunu ") + name + _t(" yazıp mühürledin. ") + (fast ? _t("Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir.") : _t("Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)")), r);
   }
   return sc;
