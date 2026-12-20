@@ -5,7 +5,7 @@ export const meets = (have, need) => have + NEED_SLACK >= need;
 export function needWord(name, need, have) {
   const gap = need - NEED_SLACK - have;
   const w = gap <= 3 ? _t`${name} biraz daha gelişmeli.` : gap <= 10 ? _t`${name} daha gelişmeli.` : _t`${name} henüz bunun için çok zayıf.`;
-  return have == null || isNaN(have) ? w : w + " (" + Math.floor(have) + "/" + Math.ceil(need - NEED_SLACK) + ")";
+  return have == null || isNaN(have) ? w : _t`${name} ${Math.ceil(need - NEED_SLACK)} gerekir (sende ${Math.floor(have)})`;
 }
 import { C, MONTHS, WEEKDAYS, WEEKDAYS_SHORT } from "./config.js";
 

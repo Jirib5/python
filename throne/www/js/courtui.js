@@ -35,7 +35,13 @@ export function showCourt(scene, g, done) {
 function speak(id) { CU.speaker = id || null; CU.talkT = performance.now(); }
 const paras = s => String(s || "").split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("");
 // İlk paragraf görünür, gerisi "Ayrıntı" altında (1.15)
-const layered = s => { const ps = String(s || "").split(/\n\n+/); return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`; };
+// İlk bakışta tek cümle: uzun ilk paragrafın ilk cümlesi görünür, gerisi "Ayrıntı"nın altında.
+const SENT = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
+const layered = s => {
+  const ps = String(s || "").split(/\n\n+/);
+  if (ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
+  return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`;
+};
 function renderPanel() {
   const s = CU.scene, g = CU.g; if (!s) return;
   $("rwc-t").textContent = s.t;

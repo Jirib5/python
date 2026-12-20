@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.15.2: İlk bakışta tek cümle
+
+- **Sahneler:** uzun bir ilk paragrafın yalnızca ilk cümlesi görünüyor; gerisi "Ayrıntı"nın altında ("III. Murad" gibi kısaltmalarda bölmez).
+- **Kilitli seçenekler:** "Cesaret henüz bunun için çok zayıf. (0/19)" yerine "Cesaret 19 gerekir (sende 0)".
+- **Çarşı:** mal açıklamaları ⓘ altında, düğmede yalnızca "Satın al" (fiyat başlıkta). İlk gün görünen kelime: Çarşı 319 → 147, toplam 1121 → 448.
+
 ## 1.15.1: Çarşı, Özellikler ve Aile sade
 
 - **Ölçüm:** ilk gün telefon ekranında sekmelerde görünen kelime sayısı 1.14.0'da 1121'di, şimdi 553. Bugün 187 → 34, Görevler 110 → 19, Özellikler 239 → 79, Aile 194 → 138, Çarşı 319 → 252.
