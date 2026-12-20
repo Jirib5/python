@@ -10,48 +10,48 @@ export const SW = 1000, SH = 640;
 
 // Daireler: x, y, w, h (tasarım koordinatı), act: realmui eylemi
 export const HALLS = [
-  { id: "tersane", x: 40, y: 34, w: 190, h: 106, act: "fleet", n: () => _t("Tersâne-i Âmire"), s: () => _t("Donanma") },
+  { id: "tersane", x: 40, y: 34, w: 190, h: 106, act: "fleet", n: () => _t("Tersâne-i Amire"), s: () => _t("Donanma") },
   { id: "arz", x: 455, y: 150, w: 120, h: 70, act: "rels", n: () => _t("Arz Odası"), s: () => _t("Dış ilişkiler") },
   { id: "enderun", x: 640, y: 140, w: 120, h: 78, act: "enderun", n: () => _t("Enderun Mektebi"), s: () => _t("İç oğlanları ve vakayiname") },
   { id: "harem", x: 110, y: 170, w: 210, h: 160, act: "harem", n: () => _t("Harem"), s: () => _t("Harem ve hanedan") },
-  { id: "saadet", x: 470, y: 236, w: 92, h: 62, act: "elci", n: () => _t("Bâbüssaâde"), s: () => _t("Elçiler ve bayramlar") },
+  { id: "saadet", x: 470, y: 236, w: 92, h: 62, act: "elci", n: () => _t("Babüssaâde"), s: () => _t("Elçiler ve bayramlar") },
   { id: "adalet", x: 338, y: 150, w: 56, h: 176, act: "halk", n: () => _t("Adalet Kulesi"), s: () => _t("Halk ve adalet") },
-  { id: "divan", x: 330, y: 330, w: 140, h: 76, act: "court", n: () => _t("Kubbealtı"), s: () => _t("Divân-ı Hümâyun") },
+  { id: "divan", x: 330, y: 330, w: 140, h: 76, act: "court", n: () => _t("Kubbealtı"), s: () => _t("Divan-ı Hümayun") },
   { id: "hazine", x: 478, y: 340, w: 92, h: 64, act: "finance", n: () => _t("Dış Hazine"), s: () => _t("Hazine ve vergiler") },
-  { id: "matbah", x: 640, y: 250, w: 220, h: 120, act: "mevsim", n: () => _t("Matbah-ı Âmire"), s: () => _t("Mevsim ve ambar") },
-  { id: "selam", x: 455, y: 420, w: 110, h: 64, act: "myarmies", n: () => _t("Bâbüsselâm"), s: () => _t("Ordularım") },
-  { id: "cebehane", x: 190, y: 452, w: 170, h: 100, act: "tech", n: () => _t("Cebehâne"), s: () => _t("Ordu ve donanma") },
+  { id: "matbah", x: 640, y: 250, w: 220, h: 120, act: "mevsim", n: () => _t("Matbah-ı Amire"), s: () => _t("Mevsim ve ambar") },
+  { id: "selam", x: 455, y: 420, w: 110, h: 64, act: "myarmies", n: () => _t("Babüsselam"), s: () => _t("Ordularım") },
+  { id: "cebehane", x: 190, y: 452, w: 170, h: 100, act: "tech", n: () => _t("Cebehane"), s: () => _t("Ordu ve donanma") },
   { id: "ocak", x: 680, y: 452, w: 170, h: 100, act: "ocak", n: () => _t("Yeniçeri Ocağı"), s: () => _t("Ocak ve ulema") },
   { id: "hassa", x: 92, y: 452, w: 96, h: 104, act: "hassa", n: () => _t("Hassa Mimarları"), s: () => _t("Büyük yapılar") },
-  { id: "humayun", x: 450, y: 566, w: 120, h: 70, act: "ist", n: () => _t("Bâb-ı Hümâyun"), s: () => _t("İstihbarat ve ticaret") },
+  { id: "humayun", x: 450, y: 566, w: 120, h: 70, act: "ist", n: () => _t("Bâb-ı Hümayun"), s: () => _t("İstihbarat ve ticaret") },
   // 0.81: padişahın selamlığı ve şehremaneti; kilitli daireler ileride kurulacak
   { id: "hasoda", x: 768, y: 144, w: 112, h: 98, act: "hasoda", n: () => _t("Has Oda"), s: () => _t("Selamlık ve taht") },
   { id: "imar", x: 862, y: 300, w: 96, h: 122, act: "imar", n: () => _t("İmar Dairesi"), s: () => _t("Şehirler, arsalar, tarlalar") },
-  { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphâne"), s: () => _t("Kilitli: sikke ve ayar"), s2: () => _t("Sikke, ayar, tağşiş"), i: () => _t("Darphâne-i Âmire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
-  { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhâne"), s: () => _t("Kilitli: tahrir defterleri"), s2: () => _t("Tahrir ve iltizam"), i: () => _t("Defterhâne: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
+  { id: "darphane", x: 586, y: 452, w: 96, h: 100, lock: 1, n: () => _t("Darphane"), s: () => _t("Kilitli: sikke ve ayar"), s2: () => _t("Sikke, ayar, tağşiş"), i: () => _t("Darphane-i Amire: akçe ve sultani burada basılır. Sikkenin ayarı, tağşiş ve kalpazanlar bu dairenin işi olacak.") },
+  { id: "defter", x: 584, y: 304, w: 58, h: 122, lock: 1, n: () => _t("Defterhane"), s: () => _t("Kilitli: tahrir defterleri"), s2: () => _t("Tahrir ve iltizam"), i: () => _t("Defterhane: tahrir defterleri, tımar beratları ve mülk kayıtları. Defterdar burada oturacak.") },
   { id: "yali", x: 858, y: 90, w: 100, h: 58, lock: 1, n: () => _t("Yalı Köşkü"), s: () => _t("Kilitli: Bostancı Ocağı"), s2: () => _t("Bostancılar ve Boğaz"), i: () => _t("Yalı Köşkü ve Bostancı Ocağı: padişahın kayığı, Boğaz'ın güvenliği ve saray bahçeleri.") },
-  // 0.90: nakkaşhâne, Harem'in güneyinde
-  { id: "nakkas", x: 150, y: 345, w: 120, h: 84, lock: 1, n: () => _t("Nakkaşhâne"), s: () => _t("Kilitli: minyatür"), s2: () => _t("Şehnâme ve portre"), i: () => _t("Nakkaşhâne: saray ressamları ve şehnâmeciler. Seferler, düğünler ve padişahın portreleri minyatürlü kitaplara geçer.") },
-  // 0.89: Takiyüddin'in rasathânesi, sur içinde batı köşesinde
-  { id: "rasat", x: 46, y: 136, w: 60, h: 80, lock: 1, n: () => _t("Rasathâne"), s: () => _t("Kilitli: yıldızlar"), s2: () => _t("Zayiçe ve ziç"), i: () => _t("Rasathâne: müneccimbaşının yıldız gözlemleri, takvim ve ziç tabloları. Cebehâne ve tersane hesapları buradan düzelir.") },
+  // 0.90: nakkaşhane, Harem'in güneyinde
+  { id: "nakkas", x: 150, y: 345, w: 120, h: 84, lock: 1, n: () => _t("Nakkaşhane"), s: () => _t("Kilitli: minyatür"), s2: () => _t("Şehname ve portre"), i: () => _t("Nakkaşhane: saray ressamları ve şehnameciler. Seferler, düğünler ve padişahın portreleri minyatürlü kitaplara geçer.") },
+  // 0.89: Takiyüddin'in rasathanesi, sur içinde batı köşesinde
+  { id: "rasat", x: 46, y: 136, w: 60, h: 80, lock: 1, n: () => _t("Rasathane"), s: () => _t("Kilitli: yıldızlar"), s2: () => _t("Zayiçe ve ziç"), i: () => _t("Rasathane: müneccimbaşının yıldız gözlemleri, takvim ve ziç tabloları. Cebehane ve tersane hesapları buradan düzelir.") },
 ];
 
 // Daire açıklamaları: haritada yazı yerine "?" simgesi; dokununca bu metin açılır
 export const HALL_INFO = {
-  tersane: () => _t("Tersâne-i Âmire: Haliç kıyısındaki kızaklarda kadırgalar yapılır, onarılır, kışlatılır. Donanmanın sayısı, kaptanları ve seferleri buradan yönetilir."),
-  arz: () => _t("Arz Odası: Bâbüssaâde'nin hemen ardındaki köşk. Vezirler ve elçiler padişaha burada arz olunur; dış ilişkiler buradan yürür."),
+  tersane: () => _t("Tersâne-i Amire: Haliç kıyısındaki kızaklarda kadırgalar yapılır, onarılır, kışlatılır. Donanmanın sayısı, kaptanları ve seferleri buradan yönetilir."),
+  arz: () => _t("Arz Odası: Babüssaâde'nin hemen ardındaki köşk. Vezirler ve elçiler padişaha burada arz olunur; dış ilişkiler buradan yürür."),
   enderun: () => _t("Enderun Mektebi: devşirme iç oğlanlarının okulu. Paşalar, kâtipler ve has odalılar burada yetişir; vakayiname de burada tutulur."),
   harem: () => _t("Harem: padişahın ailesinin yaşadığı, Darüssaade ağasının koruduğu kapalı daire. Valide sultan, haseki ve şehzadeler buradadır."),
-  saadet: () => _t("Bâbüssaâde (Mutluluk Kapısı): İkinci avludan Enderun'a geçilen kapı. Bayramlarda taht bu kapının önüne kurulur, elçiler buradan geçer."),
+  saadet: () => _t("Babüssaâde (Mutluluk Kapısı): İkinci avludan Enderun'a geçilen kapı. Bayramlarda taht bu kapının önüne kurulur, elçiler buradan geçer."),
   adalet: () => _t("Adalet Kulesi: Kubbealtı'nın üstünde yükselen kule; sarayın en yüksek yeri. Padişahın divanı kafesli pencereden dinlediği, adaletin her yerden görüldüğü simgedir."),
-  divan: () => _t("Kubbealtı (Divân-ı Hümâyun): vezirler haftada dört gün burada toplanır; davalar görülür, fermanlar yazılır."),
+  divan: () => _t("Kubbealtı (Divan-ı Hümayun): vezirler haftada dört gün burada toplanır; davalar görülür, fermanlar yazılır."),
   hazine: () => _t("Dış Hazine: Kubbealtı'nın yanındaki sekiz kubbeli taş yapı. Vergiler, ulufe akçesi ve devletin geliri burada saklanır."),
-  matbah: () => _t("Matbah-ı Âmire: on kubbeli, bacalı saray mutfakları. Binlerce kişiye yemek pişer; ambarlar ve mevsim hazırlığı buradan yönetilir."),
-  selam: () => _t("Bâbüsselâm (Orta Kapı): iki sivri kuleli kapı. Padişahtan başka kimse buradan atla geçemez; ordunun durumu buradan izlenir."),
-  cebehane: () => _t("Cebehâne: eski Aya İrini kilisesi; silah ve cephane deposu. Ordu ve donanmanın teçhizatı burada geliştirilir."),
+  matbah: () => _t("Matbah-ı Amire: on kubbeli, bacalı saray mutfakları. Binlerce kişiye yemek pişer; ambarlar ve mevsim hazırlığı buradan yönetilir."),
+  selam: () => _t("Babüsselam (Orta Kapı): iki sivri kuleli kapı. Padişahtan başka kimse buradan atla geçemez; ordunun durumu buradan izlenir."),
+  cebehane: () => _t("Cebehane: eski Aya İrini kilisesi; silah ve cephane deposu. Ordu ve donanmanın teçhizatı burada geliştirilir."),
   ocak: () => _t("Yeniçeri Ocağı: kapıkulu askerlerinin kışlası ve kazanı. Ocağın gönlü, ulufesi ve ulemanın sözü buradan izlenir."),
   hassa: () => _t("Hassa Mimarları: Mimar Sinan'ın ocağı. Cami, köprü, su yolu gibi büyük yapılar burada çizilir ve yürütülür."),
-  humayun: () => _t("Bâb-ı Hümâyun (Saltanat Kapısı): saraya giriş kapısı. Haberciler, tüccarlar ve casusların haberi önce buraya gelir."),
+  humayun: () => _t("Bâb-ı Hümayun (Saltanat Kapısı): saraya giriş kapısı. Haberciler, tüccarlar ve casusların haberi önce buraya gelir."),
   hasoda: () => _t("Has Oda: padişahın kendi dairesi; Hırka-i Saadet de buradadır. Selamlık işleri ve taht buradan yönetilir."),
   imar: () => _t("İmar Dairesi: şehirlerin, arsaların ve tarlaların düzeni. Yeni mahalleler ve kervansaraylar buradan planlanır."),
 };
@@ -154,7 +154,7 @@ function kadirga(c, x, y, s, col, t, d = 1, big = false) {
   osmFlag(c, -L * 0.7, hy - s * 0.62, s * 0.2, t);
   c.restore();
 }
-// Revaklı köşk: geniş saçak, önde sütunlar (Arz Odası, Kubbealtı, Bâbüssaâde gibi)
+// Revaklı köşk: geniş saçak, önde sütunlar (Arz Odası, Kubbealtı, Babüssaâde gibi)
 function revak(c, x, y, w, h, wall, roof, cols, eaveK = 0.14) {
   const e = w * eaveK;
   c.fillStyle = wall; c.fillRect(x, y, w, h);
@@ -164,7 +164,7 @@ function revak(c, x, y, w, h, wall, roof, cols, eaveK = 0.14) {
   c.fillStyle = roof; c.beginPath(); c.moveTo(x - e, y + h * 0.16); c.lineTo(x + e * 0.4, y - h * 0.22); c.lineTo(x + w - e * 0.4, y - h * 0.22); c.lineTo(x + w + e, y + h * 0.16); c.closePath(); c.fill();
   c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(x - e, y + h * 0.14, w + 2 * e, 2.5);
 }
-// Sekizgen sivri kule (Bâbüsselâm'ın kuleleri gibi)
+// Sekizgen sivri kule (Babüsselam'ın kuleleri gibi)
 function sivriKule(c, x, y, w, h, wall, roof) {
   c.fillStyle = wall; c.fillRect(x - w / 2, y - h, w, h);
   c.fillStyle = "rgba(0,0,0,.12)"; c.fillRect(x, y - h, w / 2, h);
@@ -244,9 +244,9 @@ export function drawPalace(ctx, w, h, top, o) {
     c.strokeStyle = winter ? "#f2f2ee" : "#e3d8b8"; c.lineWidth = wd; c.stroke();
     c.save(); c.setLineDash([2, 5]); c.strokeStyle = "rgba(140,120,90,.45)"; c.lineWidth = wd * 0.5; c.stroke(); c.restore(); c.lineCap = "butt";
   };
-  road([[510, 640], [510, 486]], 16);                       // Bâb-ı Hümâyun → Bâbüsselâm
-  road([[514, 430], [516, 300]], 14);                       // Bâbüsselâm → Bâbüssaâde
-  road([[516, 296], [515, 222]], 12);                       // Bâbüssaâde → Arz Odası
+  road([[510, 640], [510, 486]], 16);                       // Bâb-ı Hümayun → Babüsselam
+  road([[514, 430], [516, 300]], 14);                       // Babüsselam → Babüssaâde
+  road([[516, 296], [515, 222]], 12);                       // Babüssaâde → Arz Odası
   road([[510, 520], [300, 548]], 8); road([[510, 520], [760, 548]], 8); road([[510, 560], [634, 540]], 7); road([[510, 560], [150, 548]], 7);
   road([[514, 380], [420, 404]], 9); road([[514, 380], [524, 402]], 7); road([[516, 340], [700, 368]], 9); road([[516, 340], [366, 336]], 7);
   road([[515, 236], [700, 222]], 7); road([[700, 222], [826, 230]], 7); road([[515, 236], [330, 240]], 6);
@@ -295,7 +295,7 @@ export function drawPalace(ctx, w, h, top, o) {
   // Enderun Mektebi: uzun koğuş ve kubbeli dershaneler
   block(c, 648, 186, 100, 32, stone2, roof); dome(c, 674, 186, 11, lead); dome(c, 700, 184, 14, lead); dome(c, 726, 186, 11, lead);
   for (let i = 0; i < 5; i++) { c.fillStyle = "#3a5a6a"; c.fillRect(654 + i * 19, 198, 7, 9); }
-  // Bâbüssaâde: sütunlu, geniş saçaklı kapı; ortada kubbe
+  // Babüssaâde: sütunlu, geniş saçaklı kapı; ortada kubbe
   revak(c, 484, 266, 64, 30, stone, roof, 4, 0.3); dome(c, 516, 262, 10, lead);
   c.fillStyle = "#3a2a20"; c.beginPath(); c.moveTo(508, 296); c.lineTo(508, 283); c.arc(516, 283, 8, Math.PI, 0); c.lineTo(524, 296); c.fill();
   c.fillStyle = "#c8a24a"; c.fillRect(507, 276, 18, 3);
@@ -322,13 +322,13 @@ export function drawPalace(ctx, w, h, top, o) {
   for (let i = 0; i < 10; i++) { const x = 662 + i * 19; c.fillStyle = stone2; c.fillRect(x, 270, 10, 30); dome(c, x + 5, 270, 7, lead); }
   smoke(c, 700, 258, 6, t, winter ? "rgba(240,240,240,A)" : "rgba(220,220,220,A)");
   smoke(c, 795, 258, 6, t + 2, "rgba(220,220,220,A)");
-  // Bâbüsselâm: iki sekizgen kule ve sivri kurşun külahlar, aralarında mazgallı kapı
+  // Babüsselam: iki sekizgen kule ve sivri kurşun külahlar, aralarında mazgallı kapı
   c.fillStyle = stone; c.fillRect(474, 448, 72, 36);
   c.fillStyle = "#c8b48c"; for (let i = 0; i < 9; i++) c.fillRect(475 + i * 8, 444, 5, 5);
   sivriKule(c, 470, 484, 16, 46, stone, roof); sivriKule(c, 550, 484, 16, 46, stone, roof);
   c.fillStyle = "#3a2a20"; c.beginPath(); c.moveTo(500, 484); c.lineTo(500, 466); c.arc(510, 466, 10, Math.PI, 0); c.lineTo(520, 484); c.fill();
   c.fillStyle = "#c8a24a"; c.fillRect(497, 452, 26, 4);
-  // Cebehâne (Aya İrini): tuğla bazilika
+  // Cebehane (Aya İrini): tuğla bazilika
   c.fillStyle = "#b46a4a"; c.fillRect(200, 486, 150, 58);
   c.fillStyle = "#9c5638"; for (let i = 0; i < 8; i++) c.fillRect(204 + i * 18, 500, 10, 3);
   dome(c, 300, 486, 26, winter ? "#eef2f4" : "#7f8c94"); dome(c, 236, 488, 16, winter ? "#eef2f4" : "#7f8c94");
@@ -374,19 +374,19 @@ export function drawPalace(ctx, w, h, top, o) {
     const st = DR[kind];
     if (st == null) return locked(x, y, w2, h2, kind);
     if (st < 1) return scaffold(c, x, y - 6, w2, h2, st, t);
-    if (kind === "darphane") {   // darphâne: ocak bacası, duman, avluda sikke kasaları
+    if (kind === "darphane") {   // darphane: ocak bacası, duman, avluda sikke kasaları
       block(c, x, y, w2, h2 - 6, stone2, roof); dome(c, x + 22, y, 10, lead); dome(c, x + 46, y, 10, lead);
       c.fillStyle = "#6a5040"; c.fillRect(x + w2 - 14, y - 24, 9, 24); smoke(c, x + w2 - 10, y - 26, 6, t, "rgba(90,80,70,A)");
       c.fillStyle = "#c8a24a"; for (let i = 0; i < 3; i++) c.fillRect(x + 8 + i * 12, y + h2 - 2, 9, 6);
-    } else if (kind === "defter") {   // defterhâne: kâgir, demir kepenkli pencereler
+    } else if (kind === "defter") {   // defterhane: kâgir, demir kepenkli pencereler
       block(c, x, y, w2, h2 - 6, stone, roof); c.fillStyle = "#3a3a3a"; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c.fillRect(x + 9 + i * 18, y + 10 + j * 16, 8, 9);
       dome(c, x + w2 / 2, y, 11, lead);
-    } else if (kind === "nakkas") {   // nakkaşhâne: uzun atölye, açık pencerelerde renkli sayfalar
+    } else if (kind === "nakkas") {   // nakkaşhane: uzun atölye, açık pencerelerde renkli sayfalar
       block(c, x, y, w2, h2 - 6, stone2, roof); dome(c, x + w2 / 2, y, 10, lead);
       const pg = ["#c0392b", "#2a6aa8", "#c8a24a", "#3a8a4a", "#8a3a8a"];
       for (let i = 0; i < 5; i++) { const px = x + 7 + i * (w2 - 14) / 5; c.fillStyle = "#f2e6c8"; c.fillRect(px, y + 10, 11, 14); c.fillStyle = pg[i]; c.fillRect(px + 2, y + 13, 7, 6 + Math.round(2 * Math.sin(t * 0.7 + i))); }
       c.fillStyle = "#8a5a3a"; c.fillRect(x + 6, y + h2 - 4, w2 - 12, 4);
-    } else if (kind === "rasat") {   // rasathâne: kule, tepede halkalı küre, avluda duvar kadranı
+    } else if (kind === "rasat") {   // rasathane: kule, tepede halkalı küre, avluda duvar kadranı
       block(c, x, y + 14, w2, h2 - 20, stone2, roof);
       c.fillStyle = stone; c.fillRect(x + w2 / 2 - 11, y - 16, 22, h2 - 2); c.fillStyle = "#3a3040"; for (let j = 0; j < 3; j++) c.fillRect(x + w2 / 2 - 3, y - 8 + j * 14, 6, 8);
       dome(c, x + w2 / 2, y - 16, 11, lead);
@@ -401,7 +401,7 @@ export function drawPalace(ctx, w, h, top, o) {
     }
   };
   daire(598, 492, 72, 46, "darphane"); daire(590, 330, 46, 64, "defter"); daire(870, 100, 76, 40, "yali"); daire(54, 170, 46, 40, "rasat"); daire(160, 372, 100, 46, "nakkas");
-  // Bâb-ı Hümâyun: mermer cepheli anıtsal kapı, mazgallı üst, yazıtlı alınlık, iki yanda nöbetçi odaları
+  // Bâb-ı Hümayun: mermer cepheli anıtsal kapı, mazgallı üst, yazıtlı alınlık, iki yanda nöbetçi odaları
   c.fillStyle = wallD; c.fillRect(446, 588, 128, 50);
   c.fillStyle = "#efe8d8"; c.fillRect(454, 584, 112, 52);
   c.fillStyle = "#d8ccb0"; for (let i = 0; i < 14; i++) c.fillRect(455 + i * 8, 578, 5, 7);
@@ -414,7 +414,7 @@ export function drawPalace(ctx, w, h, top, o) {
   // Alay meydanında asker: ordunun büyüklüğüyle
   const nMen = Math.max(0, Math.min(16, Math.round((o.men || 0) / 8000))), AM = (o.pad && o.pad.mix) || null;
   const walk = o.war ? 0.6 : 0.15;
-  // askerler alay yolunun iki yanında düzgün saflarla durur (Cebehâne'nin önünü kapatmaz)
+  // askerler alay yolunun iki yanında düzgün saflarla durur (Cebehane'nin önünü kapatmaz)
   if (!AM) for (let i = 0; i < nMen; i++) { const sideR = i % 2, k = Math.floor(i / 2); const x = (sideR ? 566 : 384) + (k % 5) * 13, y = 566 + Math.floor(k / 5) * 9; soldier(c, x, y, 15, o.col, o.cult, t, walk); }
   else {
     const cnt = k => Math.round((AM[k] || 0) * nMen + ((AM[k] || 0) > 0.02 ? 0.4 : 0));
@@ -428,9 +428,9 @@ export function drawPalace(ctx, w, h, top, o) {
     banner(c, 420, 560, 22, o.col, t, o.cult); banner(c, 610, 560, 22, o.col, t, o.cult);
     for (let i = 0; i < 4; i++) { const x = 120 + i * 30, y = 600; c.fillStyle = "#e9dfc6"; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x, y - 18); c.lineTo(x + 12, y); c.fill(); c.strokeStyle = o.col; c.lineWidth = 2; c.stroke(); }
   }
-  // Sefer-i Hümâyun: Bâbüsselâm önüne tuğlar dikilir
+  // Sefer-i Hümayun: Babüsselam önüne tuğlar dikilir
   if (o.pad && o.pad.sefer) for (let i = 0; i < 3; i++) tug(c, 462 + i * 48, 556, 50, t + i);
-  // halk öfkeliyse Bâb-ı Hümâyun önünde dilekçeli kalabalık
+  // halk öfkeliyse Bâb-ı Hümayun önünde dilekçeli kalabalık
   if (o.pad && o.pad.crowd) for (let i = 0; i < 14; i++) { const x = (i < 7 ? 372 + i * 11 : 586 + (i - 7) * 11) + Math.sin(t * 2 + i) * 1.5, y = 624 + (i % 2) * 5; soldier(c, x, y, 15, ["#7a6a4a", "#5a4a3a", "#8a5a3a", "#4a5a6a"][i % 4], "reb", t, 0.05); if (i % 3 === 0) { c.fillStyle = "#efe6d0"; c.fillRect(x + 3, y - 20 - Math.abs(Math.sin(t * 3 + i)) * 4, 5, 6); } }
   // veba: kapının üstünde kara bayrak
   if (o.pad && o.pad.veba) { const x = 510, y = 548, w = Math.sin(t * 2.4) * 3; c.strokeStyle = "#3a2a1a"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x, y - 22); c.stroke(); c.fillStyle = "#121212"; c.beginPath(); c.moveTo(x, y - 22); c.quadraticCurveTo(x + 12, y - 20 + w, x + 24, y - 16 + w); c.lineTo(x, y - 8); c.fill(); }

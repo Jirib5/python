@@ -30,7 +30,7 @@ export const durWord = v => v >= 75 ? _t("eli temiz") : v >= 50 ? _t("dürüst")
 // Kütahya'dan gelenler: şehzadelik kaydından gelen yakınlık (rels) yeterliyse aday olurlar
 function kutahya(g, k) {
   const R = g.court.rels || {}, M = g.court.mk, used = M.kut || {};
-  if (k === "kaz" && !used.hoca && (R.hoca || 0) >= 35) return { nm: _t("Hoca Sinan Efendi"), hb: 7, dur: 88, kut: "hoca", x: _t("Kütahya'daki hocan. Sana Kâbusnâme'yi o okuttu.") };
+  if (k === "kaz" && !used.hoca && (R.hoca || 0) >= 35) return { nm: _t("Hoca Sinan Efendi"), hb: 7, dur: 88, kut: "hoca", x: _t("Kütahya'daki hocan. Sana Kâbusname'yi o okuttu.") };
   if (k === "nis" && !used.katip && R.katip) return { nm: _t("Kâtip Mehmed"), hb: 6, dur: 80, kut: "katip", x: _t("Kütahya sarayının kâtibi. Kayıp defterini sen bulmuştun; bunu unutmadı.") };
   if (k === "nis" && !used.abdi && (R.abdi || 0) >= 30) return { nm: _t("Abdi Efendi"), hb: 7, dur: 75, kut: "abdi", x: _t("Kütahya'daki kütüphaneci. Satranç tahtasının başında saatlerce oturmuştunuz.") };
   if (k === "def" && !used.kethuda && (R.anne || 0) >= 55) return { nm: _t("Kethüda Hatun'un oğlu Hüseyin Çelebi"), hb: 6, dur: 72, kut: "kethuda", x: _t("Annenin kethüdasının oğlu; Kütahya sarayının hesabını küçük yaşta tutardı.") };

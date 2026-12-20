@@ -1,11 +1,11 @@
 // Sefer ikmali ve kuşatma usulü (1.01.0). Kerem Kaya'nın 100 fikrinden 31, 32 ve 33.
-//  İkmal: Sefer-i Hümâyun'a çıkan ordunun zahiresi (0-100). Kendi topraklarında menzilhanelerden dolar;
+//  İkmal: Sefer-i Hümayun'a çıkan ordunun zahiresi (0-100). Kendi topraklarında menzilhanelerden dolar;
 //   düşman topraklarında her ay biraz daha hızlı tükenir. Az kalırsa asker açlık ve hastalıktan erir.
 //   Seferin başında menzil usulü seçilir: devlet ambarından menzilhaneler, yerli halktan satın alma ya da yağma.
 //   Düşman akıncıları menzil hattını vurabilir.
 //  Kışlak: Kasım gelince sefer bitmemişse karar: düşman topraklarında kışla, geri çekil ya da kış seferi.
 //  Kuşatma usulü: hedef kuşatılınca meclis toplanır: yürüyüş (hızlı, kanlı), lağım ve top (yavaş, sağlam), aman (teslim şartı).
-// Durum Sefer-i Hümâyun kaydının içinde (G.court.pad.sefer: ikm, men, kis, ku); aylık işler ikmalMonth, kart ikmalHtml.
+// Durum Sefer-i Hümayun kaydının içinde (G.court.pad.sefer: ikm, men, kis, ku); aylık işler ikmalMonth, kart ikmalHtml.
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -30,7 +30,7 @@ export const KU = {
 function menzilScene(g, S) {
   const M = g.court.mev, set = (k, t) => g => { S.men = k; return t; };
   return { bg: "sefer", t: _t("Menzil hattı"), who: [],
-    x: _t`Ordu-yı Hümâyun ${PROV[S.p].name} yolunda. Nüzul emini soruyor: yüz bin kişilik bir ordunun ekmeği, arpası, barutu nereden gelecek? Devlet ambarında ${Math.round((M ? M.ambar : 0) * 10)} günlük zahire var.`,
+    x: _t`Ordu-yı Hümayun ${PROV[S.p].name} yolunda. Nüzul emini soruyor: yüz bin kişilik bir ordunun ekmeği, arpası, barutu nereden gelecek? Devlet ambarında ${Math.round((M ? M.ambar : 0) * 10)} günlük zahire var.`,
     ch: [
       { t: _t("Menzilhaneler kur, zahire ambardan gelsin"), cost: 3, main: true, fx: set("ambar", _t("Yol boyunca menzilhaneler kuruldu. Kağnılar ve develer ambarlardan ordunun ardına zahire taşıyacak.")) },
       { t: _t("Yol üstündeki köylerden satın al"), fx: g => { S.men = "satin"; adlMod(g, "reaya", 2); return _t("Nüzul emini kesesini açtı. Köylüler arpayı, ekmeği ordunun önüne getiriyor; her ay hazineden para gidecek."); } },
@@ -66,7 +66,7 @@ export function ikmalMonth(g, R) {
   const S = S_(g); if (!S) return;
   const now = monthIdx(g), al = armies(g, S); if (!al.length) return;
   if (S.ikm == null) S.ikm = 100;
-  if (S.ret) { S.ret = 0; g.court.pad.sefer = null; g.court.pad.last = { p: S.p, ok: false, at: now }; logEv(g, _t("Ordu kışlağa döndü"), _t("Sefer-i Hümâyun kış yüzünden geri çekildi."), "savas", ["osm", S.foe]); return; }
+  if (S.ret) { S.ret = 0; g.court.pad.sefer = null; g.court.pad.last = { p: S.p, ok: false, at: now }; logEv(g, _t("Ordu kışlağa döndü"), _t("Sefer-i Hümayun kış yüzünden geri çekildi."), "savas", ["osm", S.foe]); return; }
   // ikmal: kendi topraklarında menzil, düşman topraklarında tükeniş
   const inFoe = al.filter(a => g.owner[a.p] && g.owner[a.p] !== g.player).length / al.length;
   const away = now - S.start;

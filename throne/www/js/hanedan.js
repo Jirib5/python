@@ -44,7 +44,7 @@ export function continueDynasty(g, o = {}) {
   if (o.hal) C.kafes.push(old);
   logEv(g, _t`Cülus: Sultan ${heir.name}`, o.hal ? _t`Sultan ${old} tahttan indirildi. Oğlu ${heir.name} tahta çıktı.` : _t`Sultan ${old} vefat etti. Oğlu ${heir.name} tahta çıktı.`, "saray", ["osm"]);
   const naib = age < 16;
-  const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Bâbüssaade önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Bâbüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
+  const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Babüssaade önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Babüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
     (naib ? _t`Yeni padişah ${heir.name} henüz ${age} yaşında. Valide Sultan perde arkasından devleti yönetecek; divan buna alışık değil.` : _t`Yeni padişah ${heir.name} ${age} yaşında; şehzadeliğinde aldığı terbiye artık devletin kaderi.`) +
     (brothers.length ? "\n\n" + _t`Kardeşleri boğdurulmadı: ${brothers.map(b => b.name).join(", ")} Kafes'e, harem dairesinin içindeki odalara alındı.` : "") +
     "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");

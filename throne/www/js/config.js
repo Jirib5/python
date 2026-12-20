@@ -89,7 +89,7 @@ export const TRAITS = [
     does: [_t("Konuşmalarda sevgi ve güven daha hızlı artar."), _t("Hediyeler daha çok etkiler."), _t("Tahtta paşaların sadakatini korumana yardım eder.")] },
   { id: "ikna", name: _t("İkna"), g: "devlet", start: 6, info: _t("Karşındakini sözle kendi yanına çekme becerin: pazarlık, rica, kılıç çekmeden kazanmak."),
     does: [_t("Pazarlıkta, aracılıkta ve tartışmada yeni cevaplar açar."), _t("Taht kavgasında ulemayı, paşaları, hatta ağabeyini sözle çevirmeyi mümkün kılar."), _t("Tahtta: inatçı bir paşayı ya da Şeyhülislamı kızdırmadan razı edersin.")] },
-  { id: "siyasi", name: _t("Siyasî bilgi"), g: "devlet", start: 6, info: _t("Devlet işlerini, saray dengelerini ve yönetimi anlama becerin."),
+  { id: "siyasi", name: _t("Siyasi bilgi"), g: "devlet", start: 6, info: _t("Devlet işlerini, saray dengelerini ve yönetimi anlama becerin."),
     does: [_t("Saraydaki dengeleri ve taht yarışını daha iyi okursun."), _t("Tahta çıkınca divanda daha çok seçenek görürsün."), _t("Vezirlerin tehlikede olduğunu önceden fark etmeni sağlar.")] },
 ];
 // Eski kayıtlardaki özellikleri yenilerine taşır
@@ -258,12 +258,12 @@ export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) 
 // ---------- kütüphanedeki kitaplar: days = bitirmek için kaç günlük okuma (günde bir oturum)
 export const BOOK_LEVEL = d => d >= 10 ? _t("Çok zor") : d >= 5 ? _t("Zor") : _t("Kolay");
 export const BOOKS = [
-  { id: "kabusname", name: _t("Kâbusnâme"), days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: _t("Keykâvus'un oğluna öğütleri (11. yy); Mercimek Ahmed'in Türkçesi, II. Murad için. Sofra adabından devlet yönetimine."), done: _t("Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi.") },
-  { id: "sehname", name: _t("Şehnâme"), days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: _t("Firdevsî'nin (öl. 1020) eski İran şahlarını ve Rüstem'i anlatan destanı. Saray nakkaşlarının en sevdiği kitap."), done: _t("Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor.") },
-  { id: "gulistan", name: _t("Gülistan"), days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: _t("Şirazlı Sâdî'nin (1258) hikâyeleri ve hikmetli sözleri. Her şehzade Farsçayı bununla söker."), done: _t("Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile.") },
+  { id: "kabusname", name: _t("Kâbusname"), days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: _t("Keykâvus'un oğluna öğütleri (11. yy); Mercimek Ahmed'in Türkçesi, II. Murad için. Sofra adabından devlet yönetimine."), done: _t("Kâbusname'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi.") },
+  { id: "sehname", name: _t("Şehname"), days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: _t("Firdevsî'nin (öl. 1020) eski İran şahlarını ve Rüstem'i anlatan destanı. Saray nakkaşlarının en sevdiği kitap."), done: _t("Şehname'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor.") },
+  { id: "gulistan", name: _t("Gülistan"), days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: _t("Şirazlı Sadi'nin (1258) hikâyeleri ve hikmetli sözleri. Her şehzade Farsçayı bununla söker."), done: _t("Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile.") },
   { id: "siyer", name: _t("Siyer-i Nebî"), days: 5, traits: { zeka: 2, sabir: .5 }, info: _t("Peygamberin hayatı; Kazerûnî'nin siyerinin Türkçesi. Hocanın en çok önerdiği kitap."), done: _t("Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek.") },
-  { id: "tarih", name: _t("Âşıkpaşazâde Tarihi"), days: 5, traits: { siyasi: 2, zeka: 1 }, info: _t("Tevârîh-i Âl-i Osman: Âşıkpaşazâde'nin (1484) hanedan tarihi, Osman Gazi'den Fatih'in oğullarına."), done: _t("Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü.") },
+  { id: "tarih", name: _t("Aşıkpaşazade Tarihi"), days: 5, traits: { siyasi: 2, zeka: 1 }, info: _t("Tevârîh-i Âl-i Osman: Aşıkpaşazade'nin (1484) hanedan tarihi, Osman Gazi'den Fatih'in oğullarına."), done: _t("Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü.") },
   // Gizli kitap: Hoca Sinan Efendi Kahire yıllarını anlatınca emanet eder.
-  { id: "siyasetname", name: _t("Siyasetnâme"), days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: _t("Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha."), done: _t("Siyasetnâme'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun.") },
+  { id: "siyasetname", name: _t("Siyasetname"), days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: _t("Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha."), done: _t("Siyasetname'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun.") },
 ];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };

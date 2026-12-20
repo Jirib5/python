@@ -73,7 +73,7 @@ export function showThrone() {
     [_t("Adil şehzade şöhreti"), R.adalet ? _t("var ✓") : Math.min(cnt("adalet"), ADALET_NEED) + "/" + ADALET_NEED + _t(" adil hüküm"), _t("Selamlıktaki arzuhal meclisinde hakkı gözeten kararlar ver.")],
     [_t("Mahzendeki kaçış yolu"), R.kacis ? _t("biliyorsun ✓") : _t("yok"), _t("Sarayın altında bir yerde surların dışına çıkan bir yol olduğu söylenir.")],
     [_t("Şehirdeki muhbirin"), R.muhbir ? _t("var ✓") : _t("yok"), _t("Şehirde her haberi duyan bir muhbirle gizlice buluş, güvenini kazan.")],
-    [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehnâme, Siyer, Siyasetnâme, Hümâyûnnâme gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
+    [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehname, Siyer, Siyasetname, Hümayunname gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
   ];
   const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`
     + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Tahta çık\" düğmesiyle istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t("Şu an öğrenme günlerindesin. Sarayın sırrını çözünce istediğin zaman tahta yürüyebilirsin.")}</p>`

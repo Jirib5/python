@@ -15,12 +15,12 @@ const readMuch = () => doneBooks().length >= 1 || Object.values(S.w.books || {})
 // Kişiye göre karşılık: { item?, akce?, text } — text, hediyeyi verirken söylediği söz
 const PICK = {
   anne: () => readMuch() && !own("kitap_leyla")
-    ? { item: "kitap_leyla", text: _t("Annen arkasından bir kitap çıkarıyor: \"Kitap sevdiğini biliyorum, oğlum. Bu benim rahlemden: Fuzûlî'nin Leylâ vü Mecnûn'u. Kenarlarındaki notları da oku, gülme ama.\"") }
+    ? { item: "kitap_leyla", text: _t("Annen arkasından bir kitap çıkarıyor: \"Kitap sevdiğini biliyorum, oğlum. Bu benim rahlemden: Fuzuli'nin Leylâ vü Mecnun'u. Kenarlarındaki notları da oku, gülme ama.\"") }
     : !own("gulyagi") && Math.random() < 0.5
       ? { item: "gulyagi", text: _t("Annen küçük bir şişe uzatıyor: \"Edirne gül yağı. Kokusu üstünde olsun; bir yere gittiğinde beni hatırla.\"") }
       : { akce: 40, text: _t("Annen avucuna bir kese bırakıyor: \"Kethüdam sana alacak bir şey bulamadı, ben de bulamadım. Al bunu, çarşıda gönlün neyi çekerse onu al.\"") },
   hoca: () => readMuch() && !own("kitap_mukaddime")
-    ? { item: "kitap_mukaddime", text: _t("Hoca Sinan Efendi bezden bir bohçayı açıyor: \"Kitapları bitirdiğini duydum, oğlum. Bunu Kahire'de bir sahaftan aldım, kimseye vermedim. İbn Haldûn'un Mukaddime'si. Arapçası ağırdır, sabırla oku.\"") }
+    ? { item: "kitap_mukaddime", text: _t("Hoca Sinan Efendi bezden bir bohçayı açıyor: \"Kitapları bitirdiğini duydum, oğlum. Bunu Kahire'de bir sahaftan aldım, kimseye vermedim. İbn Haldun'un Mukaddime'si. Arapçası ağırdır, sabırla oku.\"") }
     : { item: "ebru", text: _t("Hoca bir deste ebru kâğıdı uzatıyor: \"Talebemin güzel yazması için. Mürekkebi bol, sözü az olsun.\"") },
   baba: () => !own("kitap_kanunname")
     ? { item: "kitap_kanunname", text: fatherAway()

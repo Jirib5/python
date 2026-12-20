@@ -9,11 +9,11 @@ export const P = (lon, lat) => [(lon - LON0) * KX, (LAT0 - lat) * KY];
 // cult: ordunun görünüşü (osm, saf, eu, rus, tatar, fas)
 export const COUNTRIES = {
   osm: { name: _t("Osmanlı Devleti"), short: _t("Osmanlı"), col: "#b3312c", cult: "osm", cap: "istanbul", title: _t("Padişah"), ruler: [_t("II. Selim"), 1524], play: 1, diff: _t("Kolay"),
-    blurb: _t("Üç kıtaya yayılmış bir cihan devleti. Kanunî Sultan Süleyman Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var. Devletin dümeni Sadrazam Sokullu Mehmed Paşa'nın elinde. Akdeniz'de Venedik ve İspanya, doğuda Safevîler, kuzeyde Habsburglar ve Moskova seni bekliyor.") ,
-    dates: [_t("1568 Edirne Antlaşması (Habsburg)"), _t("1569 Astrahan seferi ve Don-Volga kanalı"), _t("1570–71 Kıbrıs'ın fethi"), _t("1571 İnebahtı deniz savaşı"), _t("1574 Tunus'un fethi"), _t("1578 Safevî seferi"), _t("1593 Uzun Savaş")] },
-  saf: { name: _t("Safevî Devleti"), short: _t("Safevî"), col: "#3f8a4a", cult: "saf", cap: "kazvin", title: _t("Şah"), ruler: [_t("I. Tahmasb"), 1514], play: 1, diff: _t("Orta"),
+    blurb: _t("Üç kıtaya yayılmış bir cihan devleti. Kanuni Sultan Süleyman Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var. Devletin dümeni Sadrazam Sokullu Mehmed Paşa'nın elinde. Akdeniz'de Venedik ve İspanya, doğuda Safeviler, kuzeyde Habsburglar ve Moskova seni bekliyor.") ,
+    dates: [_t("1568 Edirne Antlaşması (Habsburg)"), _t("1569 Astrahan seferi ve Don-Volga kanalı"), _t("1570–71 Kıbrıs'ın fethi"), _t("1571 İnebahtı deniz savaşı"), _t("1574 Tunus'un fethi"), _t("1578 Safevi seferi"), _t("1593 Uzun Savaş")] },
+  saf: { name: _t("Safevi Devleti"), short: _t("Safevi"), col: "#3f8a4a", cult: "saf", cap: "kazvin", title: _t("Şah"), ruler: [_t("I. Tahmasb"), 1514], play: 1, diff: _t("Orta"),
     blurb: _t("Kazvin'den hükmeden Şah Tahmasb uzun saltanatının son yıllarında. Amasya Barışı (1555) Osmanlı sınırını şimdilik sakin tutuyor; doğuda Özbekler, güneyde Portekizliler Hürmüz'de."),
-    dates: [_t("1576 Tahmasb'ın ölümü"), _t("1578 Osmanlı–Safevî savaşı"), _t("1587 Şah Abbas tahta çıkar"), _t("1590 Ferhad Paşa Antlaşması")] },
+    dates: [_t("1576 Tahmasb'ın ölümü"), _t("1578 Osmanlı–Safevi savaşı"), _t("1587 Şah Abbas tahta çıkar"), _t("1590 Ferhad Paşa Antlaşması")] },
   hab: { name: _t("Habsburg Monarşisi"), short: _t("Habsburg"), col: "#d9b84a", cult: "eu", cap: "viyana", title: _t("İmparator"), ruler: [_t("II. Maximilian"), 1527], play: 1, diff: _t("Orta"),
     blurb: _t("Viyana'dan Kutsal Roma İmparatoru II. Maximilian, Macar sınırında Osmanlı ile savaşta. Zigetvar düştü; Eğri, Kanije ve Yanıkkale sınırın kilidi."),
     dates: [_t("1568 Edirne Antlaşması"), _t("1576 II. Rudolf"), _t("1593 Uzun Savaş"), _t("1596 Haçova")] },
@@ -86,7 +86,7 @@ const PR = [
   ["cezayir", _t("Cezayir"), 3.06, 36.75, "osm", 7, 2, "ak"], ["tilimsan", _t("Tilimsan"), -1.31, 34.88, "osm", 3, 1], ["rodos", _t("Rodos"), 28.0, 36.2, "osm", 3, 3, "ak"],
   // Kırım
   ["bahcesaray", _t("Bahçesaray"), 33.86, 44.75, "kir", 5, 1, "kara"], ["orkapi", _t("Orkapı"), 33.7, 46.15, "kir", 2, 2], ["kuban", _t("Kuban"), 38.98, 45.04, "kir", 3, 0, "kara"],
-  // Safevî
+  // Safevi
   ["kazvin", _t("Kazvin"), 50.0, 36.27, "saf", 12, 2], ["tebriz", _t("Tebriz"), 46.29, 38.08, "saf", 12, 2], ["revan", _t("Revan"), 44.51, 40.18, "saf", 5, 2],
   ["tiflis", _t("Tiflis"), 44.79, 41.72, "saf", 4, 1], ["sirvan", _t("Şirvan"), 48.64, 40.63, "saf", 6, 1, "hazar"], ["gilan", _t("Gilan"), 49.58, 37.28, "saf", 6, 0, "hazar"],
   ["mazenderan", _t("Mazenderan"), 52.6, 36.5, "saf", 5, 0, "hazar"], ["hemedan", _t("Hemedan"), 48.5, 34.8, "saf", 6, 1], ["isfahan", _t("İsfahan"), 51.67, 32.65, "saf", 12, 1],
@@ -343,11 +343,11 @@ export const SUCCESSION = [
 // Oyuncu ilgili devletse 'ask' ile seçim sunulur.
 export const EVENTS = [
   { y: 1566, m: 10, who: ["osm"], t: _t("Zigetvar'dan dönüş"), x: _t("Sokollu Mehmed Paşa padişahın ölümünü ordu Belgrad'a varana dek gizledi. Ordu düzen içinde dönüyor; Habsburg sınırında savaş sürüyor ama iki taraf da yorgun.") },
-  { y: 1567, m: 8, who: ["osm"], t: _t("Yemen'de isyan"), x: _t("Zeydî imam Mutahhar Yemen'de ayaklandı; San'a elden çıkmak üzere. Bölgeye asker göndermek gerek."), fx: (G, a) => a.revolt("yemen", 8000) },
+  { y: 1567, m: 8, who: ["osm"], t: _t("Yemen'de isyan"), x: _t("Zeydi imam Mutahhar Yemen'de ayaklandı; San'a elden çıkmak üzere. Bölgeye asker göndermek gerek."), fx: (G, a) => a.revolt("yemen", 8000) },
   { y: 1568, m: 2, who: ["osm", "hab"], t: _t("Edirne Antlaşması"), x: _t("Osmanlı ile Habsburglar arasında sekiz yıllık barış imzalandı. İmparator her yıl 30.000 duka 'hediye' gönderecek."), peace: ["osm", "hab"], tribute: ["hab", "osm", 30] },
   { y: 1568, m: 5, who: ["isp"], t: _t("Felemenk'te isyan"), x: _t("Oranjeli Willem İspanyol yönetimine karşı ayaklandı. Seksen Yıl Savaşı başlıyor; Alba Dükü kuzeye yürüyor."), fx: (G, a) => a.unrest("isp", 0.08, 48) },
   { y: 1568, m: 12, who: ["isp", "osm"], t: _t("Alpujarras isyanı"), x: _t("Gırnata dağlarındaki Moriskolar İspanya'ya karşı ayaklandı ve Osmanlı'dan yardım istedi."), fx: (G, a) => a.revolt("girnata", 6000, "isp") },
-  { y: 1569, m: 6, who: ["osm", "mos", "kir"], t: _t("Astrahan seferi"), x: _t("Kasım Paşa ve Kırım hanı Astrahan'a yürüdü; Don ile Volga'yı birleştirecek bir kanal kazılması emredildi. Hedef: Hazar'a çıkmak ve Safevîleri kuzeyden kuşatmak."), war: ["osm", "mos"], ally: [["kir", "osm"]], spawn: [["azak", "osm", 18000], ["kuban", "kir", 30000]], end: [1570, 1] },
+  { y: 1569, m: 6, who: ["osm", "mos", "kir"], t: _t("Astrahan seferi"), x: _t("Kasım Paşa ve Kırım hanı Astrahan'a yürüdü; Don ile Volga'yı birleştirecek bir kanal kazılması emredildi. Hedef: Hazar'a çıkmak ve Safevileri kuzeyden kuşatmak."), war: ["osm", "mos"], ally: [["kir", "osm"]], spawn: [["azak", "osm", 18000], ["kuban", "kir", 30000]], end: [1570, 1] },
   { y: 1569, m: 7, who: ["leh"], t: _t("Lublin Birliği"), x: _t("Lehistan Krallığı ile Litvanya Büyük Dükalığı tek bir devlette birleşti: Rzeczpospolita. Ukrayna toprakları Lehistan tacına geçti."), fx: (G, a) => a.boost("leh", 400) },
   { y: 1570, m: 1, who: ["mos"], t: _t("Novgorod katliamı"), x: _t("Çar İvan'ın opriçnikleri ihanet şüphesiyle Novgorod'u yağmaladı. Binlerce kişi öldürüldü."), fx: (G, a) => a.unrest("mos", 0.1, 24) },
   { y: 1570, m: 7, who: ["osm", "ven"], t: _t("Kıbrıs seferi"), x: _t("Divan, Venedik'ten Kıbrıs'ı istedi; cevap ret oldu. Lala Mustafa Paşa komutasında büyük bir ordu ve Piyale Paşa'nın donanması adaya yelken açtı."), war: ["osm", "ven"], spawn: [["kibris", "osm", 60000]], fleet: [["kibris", "osm", 160]] },
@@ -363,13 +363,13 @@ export const EVENTS = [
   { y: 1575, m: 6, who: ["osm", "isp"], t: _t("Akdeniz'de sessizlik"), x: _t("Tunus'un düşüşünden sonra İspanya ve Osmanlı fiilen ateşkese vardı. İki imparatorluğun yüzü başka cephelere dönüyor."), peace: ["osm", "isp"] },
   { y: 1577, m: 1, who: ["osm", "ing"], t: _t("İngiliz tüccarlar"), x: _t("Levant'ta İngiliz tüccarlar görünmeye başladı. Kraliçe Elizabeth İstanbul'la ticaret yolu arıyor."), rel: ["osm", "ing", 25] },
   { y: 1578, m: 8, who: ["por", "fas"], t: _t("Kasr-ı Kebir"), x: _t("Portekiz kralı Sebastião büyük bir orduyla Fas'a çıktı. Vadi's-Seyl'de ordusu yok edildi; kral savaş meydanında kayboldu. Üç kralın savaşı: üçü de o gün öldü."), war: ["por", "fas"], spawn: [["tanca", "por", 20000]], fx: (G, a) => a.smash("por", 0.8), end: [1579, 1] },
-  { y: 1578, m: 8, who: ["osm", "saf"], t: _t("Doğu seferi"), x: _t("Safevî tahtındaki karışıklıktan yararlanmak isteyen Divan, Lala Mustafa Paşa'yı Kafkasya'ya gönderdi. Çıldır'da Safevî ordusu yenildi."), war: ["osm", "saf"], spawn: [["erzurum", "osm", 70000]] },
+  { y: 1578, m: 8, who: ["osm", "saf"], t: _t("Doğu seferi"), x: _t("Safevi tahtındaki karışıklıktan yararlanmak isteyen Divan, Lala Mustafa Paşa'yı Kafkasya'ya gönderdi. Çıldır'da Safevi ordusu yenildi."), war: ["osm", "saf"], spawn: [["erzurum", "osm", 70000]] },
   { y: 1580, m: 6, who: ["osm", "ing"], t: _t("İngiliz ahdnamesi"), x: _t("Sultan, İngiliz tüccarlarına ticaret ayrıcalıkları veren ahdnameyi imzaladı. İngiltere Akdeniz'e açılıyor."), rel: ["osm", "ing", 30], fx: (G, a) => a.boost("ing", 200) },
   { y: 1580, m: 8, who: ["isp", "por"], t: _t("İber Birliği"), x: _t("Kardinal-kral Henrique öldü. II. Felipe ordusunu Portekiz'e soktu; Alcântara'dan sonra Lizbon teslim oldu. İspanya ve Portekiz tek tacın altında."), annex: ["por", "isp"] },
   { y: 1581, m: 7, who: ["isp"], t: _t("Ret Yemini"), x: _t("Felemenk eyaletleri II. Felipe'ye bağlılıklarını resmen reddetti. Birleşik Eyaletler doğuyor."), fx: (G, a) => G.c.fel.alive ? a.boost("fel", 200) : a.secede("amsterdam", "fel", "isp", 18000) },
   { y: 1582, m: 1, who: ["leh", "mos"], t: _t("Yam Zapolski Barışı"), x: _t("Stefan Batory'nin seferlerinden sonra Moskova Livonya'dan çekildi. Livonya savaşı Moskova için kayıpla bitti."), peace: ["leh", "mos"], cede: [["dorpat", "leh"], ["polotsk", "leh"]] },
   { y: 1582, m: 10, who: ["pap"], t: _t("Gregoryen takvim"), x: _t("Papa XIII. Gregorius yeni takvimi ilan etti: 4 Ekim'in ertesi günü 15 Ekim oldu. Katolik ülkeler takvimi değiştiriyor.") },
-  { y: 1585, m: 9, who: ["osm", "saf"], t: _t("Tebriz'in fethi"), x: _t("Özdemiroğlu Osman Paşa Tebriz'i aldı. Safevî başkentinin eski merkezi Osmanlı elinde."), cede: [["tebriz", "osm"]] },
+  { y: 1585, m: 9, who: ["osm", "saf"], t: _t("Tebriz'in fethi"), x: _t("Özdemiroğlu Osman Paşa Tebriz'i aldı. Safevi başkentinin eski merkezi Osmanlı elinde."), cede: [["tebriz", "osm"]] },
   { y: 1588, m: 7, who: ["isp", "ing"], t: _t("Büyük Armada"), x: _t("II. Felipe 130 gemilik 'Yenilmez Armada'yı İngiltere'ye gönderdi. Manş'ta İngiliz ateş gemileri ve fırtınalar Armada'yı dağıttı."), war: ["isp", "ing"], fleet: [["galicya", "isp", 130]], armada: true },
   { y: 1590, m: 3, who: ["osm", "saf"], t: _t("Ferhad Paşa Antlaşması"), x: _t("Şah Abbas, doğuda Özbeklerle uğraşabilmek için barış istedi. Tebriz, Şirvan, Revan, Tiflis ve Gence Osmanlı'ya bırakıldı."), peace: ["osm", "saf"], cede: [["tebriz", "osm"], ["sirvan", "osm"], ["revan", "osm"], ["tiflis", "osm"]] },
   { y: 1593, m: 7, who: ["osm", "hab"], t: _t("Uzun Savaş"), x: _t("Sisak'ta Bosna beylerbeyi Hasan Paşa'nın ordusu yenildi. Koca Sinan Paşa Habsburglara sefer açtı; on üç yıl sürecek bir savaş başlıyor."), war: ["osm", "hab"], spawn: [["belgrad", "osm", 80000], ["viyana", "hab", 50000]] },
@@ -382,7 +382,7 @@ export const EVENTS = [
   { y: 1601, m: 11, who: ["hab", "osm"], t: _t("Kanije müdafaası"), x: _t("Habsburg ordusu Kanije'yi geri almak için kuşattı. Tiryaki Hasan Paşa bir avuç askerle kaleyi tuttu; kar ve açlık kuşatanları dağıttı."), fx: (G, a) => a.smash("hab", 0.12) },
   { y: 1602, m: 8, who: ["osm"], t: _t("Celali fırtınası"), x: _t("Karayazıcı'nın ölümünden sonra kardeşi Deli Hasan Anadolu'yu yakıp yıkıyor. Sekbanlar köyleri basıyor; köylüler şehirlere kaçıyor: 'büyük kaçgun' başladı."), fx: (G, a) => a.unrest("osm", 0.05, 24) },
   { y: 1603, m: 9, who: ["saf", "osm"], t: _t("Şah Abbas yürüdü"), x: _t("Yeniden düzenlediği ordusu ve tüfekçileriyle Şah Abbas sınırı geçti. Hedefi Tebriz ve 1590'da kaybettiği her şey."), war: ["saf", "osm"] },
-  { y: 1603, m: 10, who: ["saf", "osm"], t: _t("Tebriz düştü"), x: _t("Şah Abbas Tebriz'i aldı. Osmanlı muhafızları teslim oldu; Azerbaycan yeniden Safevî elinde."), cede: [["tebriz", "saf"]] },
+  { y: 1603, m: 10, who: ["saf", "osm"], t: _t("Tebriz düştü"), x: _t("Şah Abbas Tebriz'i aldı. Osmanlı muhafızları teslim oldu; Azerbaycan yeniden Safevi elinde."), cede: [["tebriz", "saf"]] },
   { y: 1604, m: 6, who: ["saf", "osm"], t: _t("Revan kuşatması"), x: _t("Revan kalesi aylar süren kuşatmadan sonra Şah Abbas'a teslim oldu."), cede: [["revan", "saf"]] },
   { y: 1604, m: 8, who: ["isp", "ing"], t: _t("Londra Barışı"), x: _t("İngiltere'nin yeni kralı I. James İspanya ile barış yaptı. Armada'dan beri süren deniz savaşı bitti."), peace: ["isp", "ing"] },
   { y: 1604, m: 10, who: ["hab", "osm"], t: _t("Bocskai ayaklanması"), x: _t("Erdel'de Bocskai István Habsburglara karşı ayaklandı ve Osmanlı'dan destek istedi. Habsburg ordusu iki cephede sıkışıyor."), fx: (G, a) => { a.unrest("hab", 0.06, 24); a.smash("hab", 0.08); } },

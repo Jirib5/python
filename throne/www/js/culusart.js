@@ -1,4 +1,4 @@
-// Cülûs-ı Hümâyun: tarihte biat töreni Topkapı'nın ikinci avlusunda, Bâbüssaâde'nin geniş saçağının
+// Cülûs-ı Hümayun: tarihte biat töreni Topkapı'nın ikinci avlusunda, Babüssaâde'nin geniş saçağının
 // altına konan altın Bayram tahtının önünde yapılırdı. Vezirler, şeyhülislam, kazaskerler sırayla gelip
 // padişahın eteğini öperdi; yeniçeriler avluda sessizce saf tutardı. u: törenin saniyesi.
 import { drawTalker, nameTag } from "./talker.js";
@@ -22,7 +22,7 @@ function janissary(ctx, x, y, s, col = "#2a4a7a") {
   ctx.beginPath(); ctx.moveTo(x - s * 0.05, y - s * 0.98); ctx.quadraticCurveTo(x - s * 0.22, y - s * 0.9, x - s * 0.2, y - s * 0.62); ctx.lineTo(x - s * 0.14, y - s * 0.64); ctx.quadraticCurveTo(x - s * 0.14, y - s * 0.86, x, y - s * 0.94); ctx.fill();   // yatırtma
   R(ctx, "#c9a24a", x - s * 0.035, y - s * 0.84, s * 0.07, s * 0.06);   // kaşıklık
 }
-// Bâbüssaâde: mermer cephe, ince sütunlar, geniş ahşap saçak (altı boyalı, yaldızlı), kubbeli giriş
+// Babüssaâde: mermer cephe, ince sütunlar, geniş ahşap saçak (altı boyalı, yaldızlı), kubbeli giriş
 function babussaade(ctx, w, h) {
   const top = h * 0.12, base = h * 0.62, cx = w / 2;
   // yan revaklar

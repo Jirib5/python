@@ -11,7 +11,7 @@ export const DATE_END = YEARS_END + 4.6;     // "15 Aralık 1574" kartı
 
 // Her yıl: tarihî olay (başlık, ayrıntı) ve Kütahya'dan bir satır
 export const YEARS = [
-  { y: 1567, h: _t("Yemen ayaklandı"), d: _t("Zeydî imam Mutahhar isyan etti; San'a elden çıktı. Mısır'dan asker yola çıktı."), k: _t("Kütahya'da: Lalan, divanda bir meseleyi ilk kez senin karara bağlamana izin verdi. Sesin titredi ama kimse gülmedi.") },
+  { y: 1567, h: _t("Yemen ayaklandı"), d: _t("Zeydi imam Mutahhar isyan etti; San'a elden çıktı. Mısır'dan asker yola çıktı."), k: _t("Kütahya'da: Lalan, divanda bir meseleyi ilk kez senin karara bağlamana izin verdi. Sesin titredi ama kimse gülmedi.") },
   { y: 1568, h: _t("Edirne Antlaşması"), d: _t("Habsburglarla sekiz yıllık barış. Avusturya her yıl otuz bin duka haraç ödeyecek."), k: _t("Kütahya'da: Annenin İstanbul'dan ilk mektubu geldi. Mührünü uzun uzun öptün.") },
   { y: 1569, h: _t("Astrahan seferi"), d: _t("Don ile İdil'i bir kanalla birleştirme denemesi başarısız oldu. İstanbul'da büyük bir yangın çıktı."), k: _t("Kütahya'da: Yörük obaları yaylaya çıkarken sen de onlarla at sürdün.") },
   { y: 1570, h: _t("Kıbrıs seferi"), d: _t("Lala Mustafa Paşa Lefkoşa'yı kuşattı ve aldı. Magosa direniyor."), k: _t("Kütahya'da: Sefere giden sipahiler şehrin içinden geçti. Avluda onları sen uğurladın.") },
@@ -24,8 +24,8 @@ export const YEARS = [
 // Odaklar: seçilen alan daha çok büyür; diğerleri de biraz büyür, hiçbiri düşmez.
 export const BASE_GAIN = 3;   // sekiz yıl uzun bir zaman: iki günlük oyundan çok daha fazla büyütür
 export const FOCUS = [
-  { id: "ders", t: _t("Kitaplar ve hocalar"), s: _t("Kanunnâmeler, tarih, Farsça divanlar, hesap…"), add: { zeka: 4, siyasi: 4, sabir: 2.5, gozlem: 2 },
-    r: _t("Sekiz yıl boyunca Kütahya'ya devrin en iyi hocaları geldi. Kanunnâmeleri, vakanüvislerin tarihlerini, Farsça divanları okudun. Sarayda \"ağabeyinden çok kitap okumuş şehzade\" diye anılıyorsun.") },
+  { id: "ders", t: _t("Kitaplar ve hocalar"), s: _t("Kanunnameler, tarih, Farsça divanlar, hesap…"), add: { zeka: 4, siyasi: 4, sabir: 2.5, gozlem: 2 },
+    r: _t("Sekiz yıl boyunca Kütahya'ya devrin en iyi hocaları geldi. Kanunnameleri, vakanüvislerin tarihlerini, Farsça divanları okudun. Sarayda \"ağabeyinden çok kitap okumuş şehzade\" diye anılıyorsun.") },
   { id: "talim", t: _t("Kılıç ve talim"), s: _t("Her sabah talimhane: kılıç, ok, güreş…"), add: { kuvvet: 4, dayaniklilik: 4, cesaret: 3 },
     r: _t("Her sabah talimhanedeydin. Ferhad Ağa'nın kılıcı artık seni zorlamıyor; ok atışında Kütahya'da sana denk kimse kalmadı.") },
   { id: "at", t: _t("At, av ve yollar"), s: _t("Yaylalar, av yolları, karlı geçitler…"), add: { binicilik: 4.5, dayaniklilik: 2.5, gozlem: 2.5, cesaret: 1.5 },

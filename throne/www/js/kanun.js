@@ -86,7 +86,7 @@ function sulhScene(g, foe) {
     return _t`Sulh yazıldı. ${PN(land)} artık Osmanlı toprağı; sancakbeyi yola çıktı.`; } });
   return {
     bg: "divan", t: _t`${CN(foe)} sulh istiyor`, who: ["elci", "reisul"],
-    x: _t`Savaş uzadı. ${CN(foe)} elçisi Bâbüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
+    x: _t`Savaş uzadı. ${CN(foe)} elçisi Babüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
     adv: [["reisul", edge > 0.15 ? _t("Padişahım, el bizde. Şimdi istenen verilir.") : edge < -0.15 ? _t("Padişahım, kış yaklaşıyor ve ordu yorgun. Az da olsa kârlı bir sulh, büyük bir bozgundan iyidir.") : _t("Terazi dengede. Çok istersek elçi kalkar, az istersek divan güler.")]],
     ch,
   };

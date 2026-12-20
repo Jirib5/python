@@ -36,7 +36,7 @@ export const UNVAN = [
   { id: "fatih", t: _t("Fâtih"), x: _t("Üç şehir fethet."), ok: (g, E) => E.st.feth >= 3, good: 1 },
   { id: "sahibkiran", t: _t("Sâhib-kırân"), x: _t("Sekiz zafer ve sekiz fetih."), ok: (g, E) => E.st.zafer >= 8 && E.st.feth >= 8, good: 1 },
   { id: "kanuni", t: _t("Kanun koyucu"), x: _t("Üç kanunu fetvayla yürürlüğe koy."), ok: g => g.court.ulema && Object.keys(g.court.ulema.laws).length >= 3, good: 1 },
-  { id: "adil", t: _t("Adil"), x: _t("Divân-ı Mezâlim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
+  { id: "adil", t: _t("Adil"), x: _t("Divan-ı Mezalim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
   { id: "bani", t: _t("Hayrat sahibi"), x: _t("Bir sultan külliyesini tamamla."), ok: g => g.court.kul && g.court.kul.done, good: 1 },
   { id: "comert", t: _t("Eli açık"), x: _t("Dört bayramda halka ve askere cömert davran."), ok: (g, E) => E.st.comert >= 4, good: 1 },
   { id: "dost", t: _t("Elçilerin padişahı"), x: _t("Beş elçiyi büyük törenle kabul et."), ok: (g, E) => E.st.toren >= 5, good: 1 },
@@ -152,7 +152,7 @@ function bayramScene(g, id) {
   const kur = id === "kurban";
   const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84 && (g.y * 12 + g.m - k.born) <= 156) : [];
   return { bg: "divan", t: BAYRAM[id], who: ["cavus", "yeniceri"],
-    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Bâbüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
+    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Babüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
     adv: [["cavus", _t("Bayram harçlığı ve bahşiş bekleniyor, padişahım. Ne buyurursunuz?")]],
     ch: [
       { t: kur ? _t("Kurban etini ve sadakayı yoksullara dağıt") : _t("Bayram sadakası ve yoksul doyurma"), cost: 6, fx: g => { const A = g.court.adl; if (A) { A.mod.reaya = clamp(A.mod.reaya + 6, -30, 30); A.mod.ulema = clamp(A.mod.ulema + 2, -30, 30); } g.court.elc.st.comert++; return _t("İmaretlerin kazanları bayram boyunca kaynadı. Mahallelerde padişaha dua ediliyor."); } },

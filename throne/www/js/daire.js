@@ -1,6 +1,6 @@
 // Saray daireleri (0.84): mühürlü üç daire padişahın emriyle kurulur.
-//  Darphâne: akçenin ayarı (mevsim.js'teki ayar ve fiyatlarla aynı). Ayar düşükse ocak bozuk akçeyle maaşa isyan eder (1589 Beylerbeyi vakası); kalpazan avı.
-//  Defterhâne: tahrir gelirleri sağlamlaştırır; iltizam bugün para getirir, reayayı yıllarca ezer.
+//  Darphane: akçenin ayarı (mevsim.js'teki ayar ve fiyatlarla aynı). Ayar düşükse ocak bozuk akçeyle maaşa isyan eder (1589 Beylerbeyi vakası); kalpazan avı.
+//  Defterhane: tahrir gelirleri sağlamlaştırır; iltizam bugün para getirir, reayayı yıllarca ezer.
 //  Yalı Köşkü ve Bostancı Ocağı: saray güvenliği, fesat azalır, hal' teşebbüsü daha kolay bastırılır; Boğaz'da kayık gezisi.
 // Durum G.court.dr; aylık işler daireMonth, panel openDaire. Gelir çarpanı C.drMul realm.js finance içinde kullanılır.
 import { _t } from "./i18n.js";
@@ -15,7 +15,7 @@ const atWarO = (g, k) => atWar(g, "osm", k);
 
 const roll = p => Math.random() < p;
 EXTRA_LOOKS.darpemin = { full: true, age: 55, skin: "#d4a684", robe: "#5a4a2a", trim: "#c9a24a", inner: "#ece2cc", hat: "orfi", beard: "#8a8478", beardLen: 0.8 };
-WHO_NAME.darpemin = _t("Darphâne emini");
+WHO_NAME.darpemin = _t("Darphane emini");
 EXTRA_LOOKS.defteremin = { full: true, age: 48, skin: "#dcae8c", robe: "#2a4a3a", trim: "#b8963a", inner: "#ece2cc", hat: "orfi", beard: "#3a2a1a", beardLen: 0.6 };
 WHO_NAME.defteremin = _t("Defter emini");
 EXTRA_LOOKS.muneccim = { full: true, age: 52, skin: "#d8ab88", robe: "#2a3a6a", trim: "#c9a24a", inner: "#ece2cc", hat: "kavuk", beard: "#6a5a4a", beardLen: 0.9 };
@@ -24,30 +24,30 @@ EXTRA_LOOKS.nakkas = { full: true, age: 44, skin: "#dcae8c", robe: "#6a2a3a", tr
 WHO_NAME.nakkas = _t("Nakkaş Osman");
 
 export const DAIRE = {
-  darphane: { n: () => _t("Darphâne"), cost: 30, mo: 6, who: "darpemin",
-    d: () => _t("Darphâne-i Âmire kurulursa akçe ve sultani sarayın gözü önünde basılır. Ayar sağlam kaldıkça hazine her ay biraz kazanır."),
+  darphane: { n: () => _t("Darphane"), cost: 30, mo: 6, who: "darpemin",
+    d: () => _t("Darphane-i Amire kurulursa akçe ve sultani sarayın gözü önünde basılır. Ayar sağlam kaldıkça hazine her ay biraz kazanır."),
     od: () => _t("Ocakta gümüş eriyor, çekiçler sikke basıyor. Tağşiş hazineyi bir anda doldurur ama fiyatları hızlandırır; ayar 70'in altına düşerse ocak bozuk akçeyle maaşa razı olmaz.") },
-  defter: { n: () => _t("Defterhâne"), cost: 20, mo: 4, who: "defteremin",
-    d: () => _t("Defterhâne kurulursa vilayetler yeniden yazılır, gizlenen tımarlar ve kaçan vergiler ortaya çıkar."),
+  defter: { n: () => _t("Defterhane"), cost: 20, mo: 4, who: "defteremin",
+    d: () => _t("Defterhane kurulursa vilayetler yeniden yazılır, gizlenen tımarlar ve kaçan vergiler ortaya çıkar."),
     od: () => _t("Raflarda vilayet vilayet tahrir defterleri. Yeni tahrir geliri kalıcı artırır; iltizam peşin para getirir ama köylüyü ezer.") },
   yali: { n: () => _t("Yalı Köşkü"), cost: 25, mo: 5, who: "bostanci",
     d: () => _t("Yalı Köşkü ve Bostancı Ocağı kurulursa saray kapıları sıkı tutulur; fesat azalır, ayaklanma günü padişahın yanında sadık bir ocak olur."),
     od: () => _t("Bostancıbaşı saray kapılarını, Boğaz kıyısını ve saltanat kayığını tutar. Fesat her ay biraz söner.") },
-  // 0.90: nakkaşhâne: şehnâmeler, surnâme, padişah portreleri
-  nakkas: { n: () => _t("Nakkaşhâne"), cost: 18, mo: 4, who: "nakkas",
-    d: () => _t("Şehnâmeci Seyyid Lokman ile Nakkaş Osman saltanatın resimli tarihini yazmak istiyor. Nakkaşhâne kurulursa seferler, düğünler ve padişahın hünerleri altın yaldızlı minyatürlerle kitaplaşır; bu kitaplar saltanatın sonunda da anılır."),
+  // 0.90: nakkaşhane: şehnameler, surname, padişah portreleri
+  nakkas: { n: () => _t("Nakkaşhane"), cost: 18, mo: 4, who: "nakkas",
+    d: () => _t("Şehnameci Seyyid Lokman ile Nakkaş Osman saltanatın resimli tarihini yazmak istiyor. Nakkaşhane kurulursa seferler, düğünler ve padişahın hünerleri altın yaldızlı minyatürlerle kitaplaşır; bu kitaplar saltanatın sonunda da anılır."),
     od: () => _t("Uzun tezgâhlarda nakkaşlar, cetvelkeşler ve müzehhipler çalışıyor; boya taşları dövülüyor, altın varak kesiliyor.") },
-  // 0.89: Takiyüddin'in Tophane rasathânesi (1577–1580)
-  rasat: { n: () => _t("Rasathâne"), cost: 35, mo: 8, who: "muneccim",
-    d: () => _t("Müneccimbaşı Takiyüddin, Tophane sırtında yıldızları ölçecek bir rasathâne istiyor: dev usturlablar, duvar kadranları, kandilli saatler. Kurulursa topçunun, gemicinin ve kâtibin hesabı düzelir. Ulema ise göğün sırlarına bakılmasından hoşlanmaz."),
-    od: () => _t("Kulenin tepesinde halkalı küre dönüyor, kâtipler gece boyu yıldızların yerini yazıyor. Cebehâne ve tersane geliştirmeleri daha ucuza çıkar. Ama medreselerde rasathâne lafı açılınca kaşlar çatılıyor.") },
+  // 0.89: Takiyüddin'in Tophane rasathanesi (1577–1580)
+  rasat: { n: () => _t("Rasathane"), cost: 35, mo: 8, who: "muneccim",
+    d: () => _t("Müneccimbaşı Takiyüddin, Tophane sırtında yıldızları ölçecek bir rasathane istiyor: dev usturlablar, duvar kadranları, kandilli saatler. Kurulursa topçunun, gemicinin ve kâtibin hesabı düzelir. Ulema ise göğün sırlarına bakılmasından hoşlanmaz."),
+    od: () => _t("Kulenin tepesinde halkalı küre dönüyor, kâtipler gece boyu yıldızların yerini yazıyor. Cebehane ve tersane geliştirmeleri daha ucuza çıkar. Ama medreselerde rasathane lafı açılınca kaşlar çatılıyor.") },
 };
 const DR_DEF = { kal: -99, tah: null, tahN: 0, ilt: 0, iltAt: -99, kay: -99, tef: -99, riot: -99, zay: -99, zic: null, zicOk: 0, saat: -99, yik: -999, med: 0, kitap: null, port: -99, portN: 0 };
 export const dr = g => {
   const C = g.court; if (!C.dr) C.dr = { b: {} }; const D = C.dr;
   if (!D.b) D.b = {}; if (!D.eser) D.eser = [];
   for (const k in DR_DEF) if (D[k] === undefined) D[k] = DR_DEF[k];
-  // 0.90.1: Hassa Mimarları'nın eski "İstanbul Rasathanesi" yapısı artık Rasathâne dairesidir
+  // 0.90.1: Hassa Mimarları'nın eski "İstanbul Rasathanesi" yapısı artık Rasathane dairesidir
   const P = C.pad; if (P && !D.b.rasat) {
     const w = (P.work || []).find(x => x.id === "rasathane"), t = monthIdx(g);
     if (P.done && P.done.rasathane != null) { D.b.rasat = { s: t, e: t, done: 1 }; delete P.done.rasathane; }
@@ -69,7 +69,7 @@ const nizam = (g, v) => { g.court.nizam = clamp((g.court.nizam ?? 50) + v, 0, 10
 const adlK = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
 const pay = (g, v) => { const c = scaledCost(g, v); if (g.c.osm.gold < c) return false; g.c.osm.gold -= c; return true; };
 
-// gelir çarpanı: darphânenin kazancı, tahrirler, bozuk ayar, iltizam
+// gelir çarpanı: darphanenin kazancı, tahrirler, bozuk ayar, iltizam
 function mulOf(g) {
   const D = dr(g); let m = 0;
   if (isOpen(g, "darphane")) m += 0.02;
@@ -77,12 +77,12 @@ function mulOf(g) {
   if (D.ilt > 0) m -= 0.03;
   return clamp(m, -0.15, 0.15);
 }
-// nakkaşhânenin kitapları: konu saltanattan seçilir
+// nakkaşhanenin kitapları: konu saltanattan seçilir
 export function eserName(e) {
-  if (e.k === "feth") return _t`${(PROV[e.a] && PROV[e.a].name) || e.a} Fetihnâmesi`;
-  if (e.k === "sur") return _t("Surnâme-i Hümâyun");
-  if (e.k === "huner") return _t("Hünernâme");
-  return _t`Şehinşâhnâme, ${e.a}. cilt`;
+  if (e.k === "feth") return _t`${(PROV[e.a] && PROV[e.a].name) || e.a} Fetihnamesi`;
+  if (e.k === "sur") return _t("Surname-i Hümayun");
+  if (e.k === "huner") return _t("Hünername");
+  return _t`Şehinşâhname, ${e.a}. cilt`;
 }
 function nextEser(g) {
   const D = dr(g), P = g.court.pad || {}, has = (k, a) => D.eser.some(e => e.k === k && (a == null || e.a === a));
@@ -93,7 +93,7 @@ function nextEser(g) {
 }
 export function nakEpilogue(g) {
   const D = g.court && g.court.dr; if (!D || !D.eser || !D.eser.length) return null;
-  return _t("Nakkaşhâne saltanatı kitaplara geçirdi: ") + D.eser.map(eserName).join(", ") + "." + (D.portN ? " " + _t`Padişahın ${D.portN} portresi yapıldı.` : "");
+  return _t("Nakkaşhane saltanatı kitaplara geçirdi: ") + D.eser.map(eserName).join(", ") + "." + (D.portN ? " " + _t`Padişahın ${D.portN} portresi yapıldı.` : "");
 }
 // hal' günü bostancıların katkısı (kaos.js)
 export const yaliBonus = g => (g.court && isOpen(g, "yali") ? 0.12 : 0);
@@ -105,7 +105,7 @@ export function daireMonth(g, R) {
   // tahrir biter
   if (D.tah && t >= D.tah.e) {
     D.tah = null; D.tahN++;
-    logEv(g, _t("Tahrir tamamlandı"), _t`Defterhâne yeni tahriri bitirdi (${D.tahN}. defter). Vergiler sağlam kayda geçti.`, "olay", ["osm"]);
+    logEv(g, _t("Tahrir tamamlandı"), _t`Defterhane yeni tahriri bitirdi (${D.tahN}. defter). Vergiler sağlam kayda geçti.`, "olay", ["osm"]);
     if (roll(0.45)) R && R.events.push({ court: gizliTimar(g) });
   }
   if (D.ilt > 0) { D.ilt--; adlK(g, "reaya", -0.25); if (roll(0.08)) fx.unrest(g, 0.01, 4); }
@@ -113,9 +113,9 @@ export function daireMonth(g, R) {
   // bozuk akçeyle maaş: ocak ayaklanır
   const ay = ensureMev(g).ayar;
   if (ay < 70 && t - D.riot >= 24 && roll((70 - ay) * 0.006)) { D.riot = t; R && R.events.push({ court: beylerbeyi(g) }); }
-  // rasathâne: ziç tabloları, ulemanın homurtusu, geliştirme indirimi (court.js techCost)
-  if (D.kitap && t >= D.kitap.e) { const k = D.kitap; D.kitap = null; D.eser.push({ k: k.k, a: k.a, y: g.y }); fx.pres(g, 5); logEv(g, eserName(k), _t`${eserName(k)} tamamlandı. Nakkaşhânenin minyatürleri Has Oda'da padişaha sunuldu.`, "olay", ["osm"]); }
-  if (D.zic && t >= D.zic.e) { D.zic = null; D.zicOk = 1; fx.pres(g, 6); logEv(g, _t("Ziç-i Şehinşâhî"), _t("Rasathânenin yıldız tabloları tamamlandı. Takvim düzeldi; topçu ve gemici hesapları yeni cetvellerle yapılıyor."), "olay", ["osm"]); }
+  // rasathane: ziç tabloları, ulemanın homurtusu, geliştirme indirimi (court.js techCost)
+  if (D.kitap && t >= D.kitap.e) { const k = D.kitap; D.kitap = null; D.eser.push({ k: k.k, a: k.a, y: g.y }); fx.pres(g, 5); logEv(g, eserName(k), _t`${eserName(k)} tamamlandı. Nakkaşhanenin minyatürleri Has Oda'da padişaha sunuldu.`, "olay", ["osm"]); }
+  if (D.zic && t >= D.zic.e) { D.zic = null; D.zicOk = 1; fx.pres(g, 6); logEv(g, _t("Ziç-i Şehinşâhî"), _t("Rasathanenin yıldız tabloları tamamlandı. Takvim düzeldi; topçu ve gemici hesapları yeni cetvellerle yapılıyor."), "olay", ["osm"]); }
   if (isOpen(g, "rasat") && C.flags) C.flags.rasathane = 1;
   if (isOpen(g, "rasat") && !D.med && roll(0.2)) { const U = C.ulema; if (U && U.rel != null) U.rel = clamp(U.rel - 1, 0, 100); }
   C.rasatMul = isOpen(g, "rasat") ? (D.zicOk ? 0.82 : 0.9) : 1;
@@ -144,7 +144,7 @@ function gizliTimar(g) {
     x: _t("Yeni tahrir defterinde sipahilerin yıllardır deftere yazdırmadığı köyler çıktı. Kimi bey bu köyleri kendi çiftliği gibi işletiyor."),
     adv: [["defteremin", _t("Defter yalan söylemez hünkârım. Ama sipahi de kılıcıyla yaşar.")]],
     ch: [
-      { t: _t("Köyleri hassaya geçir"), fx: g2 => { fx.gold(g2, 18); adlK(g2, "asker", -6); return _t("Köyler hass-ı hümâyuna yazıldı. Hazine doldu, sipahiler surat astı."); } },
+      { t: _t("Köyleri hassaya geçir"), fx: g2 => { fx.gold(g2, 18); adlK(g2, "asker", -6); return _t("Köyler hass-ı hümayuna yazıldı. Hazine doldu, sipahiler surat astı."); } },
       { t: _t("Yeni tımar olarak dağıt"), fx: g2 => { adlK(g2, "asker", 6); fx.mor(g2, 0.05); return _t("Köyler genç sipahilere berat edildi. Ordu bir alay atlı kazandı."); } },
       { t: _t("Göz yum"), fx: g2 => { adlK(g2, "asker", 2); adlK(g2, "reaya", -3); return _t("Defter kapandı. Köylüler eski beylerine vergi vermeye devam etti."); } },
     ],
@@ -161,7 +161,7 @@ function opts(g, id) {
     const kc = t - D.kal < 12;
     A.push({ text: _t("Kalpazan avı") + " (" + scaledCost(g, 6) + ")", disabled: kc || M.ayar >= 100 || g.c.osm.gold < scaledCost(g, 6), reason: kc ? _t("Kalpazanlar daha yeni dağıtıldı.") : M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 6)) return; D.kal = t; M.ayar = Math.min(100, M.ayar + 3); adlK(g, "esnaf", 2); again(g, id, roll(0.5)
-        ? _t("Darphâne emini Galata'da bir mahzen buldu: kalıplar, kırpılmış akçe, bakır külçe. Kalpazanlar kürek mahkûmu oldu.")
+        ? _t("Darphane emini Galata'da bir mahzen buldu: kalıplar, kırpılmış akçe, bakır külçe. Kalpazanlar kürek mahkûmu oldu.")
         : _t("Muhtesipler çarşıda kırpık akçe kesenleri yakaladı. Esnaf terazileri yeniden mühürlendi.")); } });
   } else if (id === "defter") {
     A.push({ text: _t("Yeni tahrir başlat") + " (" + scaledCost(g, 15) + ")", main: true, disabled: !!D.tah || D.tahN >= 4 || g.c.osm.gold < scaledCost(g, 15), reason: D.tah ? _t("Kâtipler hâlâ vilayetlerde.") : D.tahN >= 4 ? _t("Bütün vilayetler yeni yazıldı.") : _t("Hazine yetmiyor."),
@@ -171,7 +171,7 @@ function opts(g, id) {
       fn: () => { D.iltAt = t; D.ilt = 24; fx.gold(g, 40); adlK(g, "reaya", -6); adlK(g, "esnaf", 3); again(g, id, _t("Mukataalar peşin akçeyle mültezimlere satıldı. Hazine bir anda doldu; köylü iki yıl mültezimin insafına kaldı.")); } });
   } else if (id === "yali") {
     const kc = t - D.kay < 6, tc = t - D.tef < 12;
-    A.push({ text: _t("Kayıkla Boğaz gezisi") + " (" + scaledCost(g, 4) + ")", main: true, disabled: kc || g.c.osm.gold < scaledCost(g, 4), reason: kc ? _t("Kayıkhâne yeni gezi için hazırlanıyor.") : _t("Hazine yetmiyor."),
+    A.push({ text: _t("Kayıkla Boğaz gezisi") + " (" + scaledCost(g, 4) + ")", main: true, disabled: kc || g.c.osm.gold < scaledCost(g, 4), reason: kc ? _t("Kayıkhane yeni gezi için hazırlanıyor.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 4)) return; D.kay = t; fx.pres(g, 3); nizam(g, 1); again(g, id, pick([
         _t("Saltanat kayığı Kuruçeşme önünden geçerken kıyıdaki halk el salladı. Bostancıbaşı dümende, padişah köşkte."),
         _t("Rumelihisarı önünde bir balıkçı kayığına yaklaşıldı; padişah balıkçıya bir kese bağışladı. Hikâyesi bütün İstanbul'a yayıldı."),
@@ -186,13 +186,13 @@ function opts(g, id) {
     const pc = t - D.port < 24;
     A.push({ text: _t("Padişahın portresini yaptır") + " (" + scaledCost(g, 4) + ")", disabled: pc || g.c.osm.gold < scaledCost(g, 4), reason: pc ? _t("Son portrenin boyası daha kurumadı.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 4)) return; D.port = t; D.portN++; fx.pres(g, 2); again(g, id, pick([
-        _t("Nakkaş Osman padişahı Has Oda'da, elinde mendil ve kalem, sağa dönük çizdi. Portre silsilenâmede atalarının yanına kondu."),
+        _t("Nakkaş Osman padişahı Has Oda'da, elinde mendil ve kalem, sağa dönük çizdi. Portre silsilenamede atalarının yanına kondu."),
         _t("Padişah atının üstünde, ardında bostancılar, avda resmedildi. Venedik balyosu bir kopyasını istedi."),
         _t("Nakkaşlar padişahı tahtında, vezirler sağında ve solunda çizdi. Sadrazam kendi yüzünün fazla yaşlı yapıldığından yakındı."),
       ])); } });
   } else if (id === "rasat") {
     const zc = t - D.zay < 12;
-    A.push({ text: _t("Sefer için zayiçe çıkar") + " (" + scaledCost(g, 3) + ")", main: true, disabled: D.med || zc || g.c.osm.gold < scaledCost(g, 3), reason: D.med ? _t("Rasathâne medreseyle paylaşıldı; zayiçe çıkarılmıyor.") : zc ? _t("Müneccimbaşı yıldızların yeniden dizilmesini bekliyor.") : _t("Hazine yetmiyor."),
+    A.push({ text: _t("Sefer için zayiçe çıkar") + " (" + scaledCost(g, 3) + ")", main: true, disabled: D.med || zc || g.c.osm.gold < scaledCost(g, 3), reason: D.med ? _t("Rasathane medreseyle paylaşıldı; zayiçe çıkarılmıyor.") : zc ? _t("Müneccimbaşı yıldızların yeniden dizilmesini bekliyor.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 3)) return; D.zay = t; const good = roll(0.6);
         if (good) { fx.mor(g, 0.06); fx.pres(g, 1); } else fx.mor(g, -0.03);
         again(g, id, good ? _t("Müneccimbaşı Merih'in Akrep burcuna girdiğini, sancağın uğurlu bir saatte açılacağını yazdı. Zayiçe ordugâhta okundu; askerin yüzü güldü.")
@@ -201,7 +201,7 @@ function opts(g, id) {
       fn: () => { if (!pay(g, 12)) return; D.zic = { s: t, e: t + 24 }; again(g, id, _t("Takiyüddin ve on altı yardımcısı Uluğ Bey'in eski tablolarını yeniden ölçmeye başladı. İki yıl sürer.")); } });
     const sc = t - D.saat < 24, rivals = ["ven", "fra", "ing", "hab"].filter(k => g.c[k] && g.c[k].alive && !atWarO(g, k));
     A.push({ text: _t("Elçiye kandilli saat hediye et") + " (" + scaledCost(g, 6) + ")", disabled: sc || !rivals.length || g.c.osm.gold < scaledCost(g, 6), reason: sc ? _t("Saatçiler yeni saati daha bitirmedi.") : !rivals.length ? _t("Hediye götürülecek dost bir elçi yok.") : _t("Hazine yetmiyor."),
-      fn: () => { if (!pay(g, 6)) return; D.saat = t; const k = pick(rivals); fx.rel(g, k, 10); fx.pres(g, 2); again(g, id, _t`Rasathânede yapılan kandilli saat ${countryName(k)} elçisine verildi. Elçi saatin her saat başı çaldığını efendisine uzun bir mektupla anlattı.`); } });
+      fn: () => { if (!pay(g, 6)) return; D.saat = t; const k = pick(rivals); fx.rel(g, k, 10); fx.pres(g, 2); again(g, id, _t`Rasathanede yapılan kandilli saat ${countryName(k)} elçisine verildi. Elçi saatin her saat başı çaldığını efendisine uzun bir mektupla anlattı.`); } });
   }
   A.push({ text: _t("Kapat") });
   return A;
@@ -233,7 +233,7 @@ function statusHtml(g, id) {
     rows.push([_t("Geliştirme masrafı"), D.zicOk ? "-18%" : "-10%"]);
     rows.push([_t("Ziç"), D.zicOk ? _t("tamamlandı") : D.zic ? _t`${D.zic.e - t} ay kaldı` : _t("başlanmadı")]);
     if (g.court.ulema && g.court.ulema.rel != null) rows.push([_t("Ulemanın gönlü"), Math.round(g.court.ulema.rel) + ""]);
-    if (D.med) rows.push([_t("Medrese"), _t("Rasathâne müderrislerle paylaşılıyor.")]);
+    if (D.med) rows.push([_t("Medrese"), _t("Rasathane müderrislerle paylaşılıyor.")]);
   }
   return `<p>${esc(DAIRE[id].od())}</p><table class="rwd-t">${rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
 }
@@ -244,7 +244,7 @@ export function openDaire(g, id, o = {}) {
   const D = dr(g), st = daireState(g)[id];
   if (st == null) {
     const c = scaledCost(g, X.cost);
-    if (id === "rasat" && now(g) - D.yik < 120) { modal(X.n(), _t("Rasathâne fetvayla yıkıldı. Şeyhülislam yaşadıkça ve halk o geceyi unutmadıkça yeniden kurulamaz.") + "\n\n" + _t`${D.yik + 120 - now(g)} ay sonra yeniden konuşulabilir.`, [{ text: _t("Tamam"), main: true }]); return; }
+    if (id === "rasat" && now(g) - D.yik < 120) { modal(X.n(), _t("Rasathane fetvayla yıkıldı. Şeyhülislam yaşadıkça ve halk o geceyi unutmadıkça yeniden kurulamaz.") + "\n\n" + _t`${D.yik + 120 - now(g)} ay sonra yeniden konuşulabilir.`, [{ text: _t("Tamam"), main: true }]); return; }
     modal(X.n(), X.d() + "\n\n" + _t`Kuruluşu ${c} bin altın, ${X.mo} ay sürer.`, [
       { text: _t("Mührü sök, daireyi kur") + " (" + c + ")", main: true, disabled: g.c.osm.gold < c, reason: _t("Hazine yetmiyor."),
         fn: () => { if (!pay(g, X.cost)) return; const t = now(g); D.b[id] = { s: t, e: t + X.mo }; logEv(g, X.n(), _t`${X.n()} için temel atıldı.`, "olay", ["osm"]); toast(_t`${X.n()} için ustalar çağrıldı.`); onChg && onChg(); } },

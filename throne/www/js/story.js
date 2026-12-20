@@ -141,7 +141,7 @@ minuteListeners.push(m => {
       (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
     const dark = { kicker: dayIndex() >= 5 ? _t("Beşinci gün") : _t("Haber erken geldi"), title: _t("Sultan Süleyman Han vefat etti"),
-      lines: [_t("Kırk altı yıl hüküm süren Kanunî, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
+      lines: [_t("Kırk altı yıl hüküm süren Kanuni, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
         _t("Sadrazam Sokollu ölümü ordudan gizledi. Çadırda bir hekim, padişah sanki hastaymış gibi ilaç kaynattı."),
         _t("Baban Şehzade Selim gizli bir ulakla haberi aldı ve gece yarısı İstanbul'a at sürdü."),
         _t("Bir devrin sonu. Hanedanın yükü artık sizin omuzlarınızda; bir gün senin.")],

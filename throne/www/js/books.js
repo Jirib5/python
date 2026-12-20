@@ -20,8 +20,8 @@ export const BOOK_INFO = {
     _t("Boğmaya gelenleri kılıçla karşılamak yürek ister; korkak el kılıcı tutamaz."),
     _t("Yiğit tek başına savaşmaz: Yörük beyi Karaca Bey'i ağırlarsan dağdaki atlılar senin olur."),
   ] },
-  gulistan: { author: _t("Sâdî"), color: "#3f7a3a", perk: _t("Bahşişi reddeden azalır; gücenenin gönlünü tatlı sözle almak kolaylaşır."), tips: [
-    _t("Sâdî der ki: herkes akçe almaz. Kâhya ile sipahi bahşişi alır; ilim ehli akçeyi hakaret sayar, gücenir ve itibarın düşer."),
+  gulistan: { author: _t("Sadi"), color: "#3f7a3a", perk: _t("Bahşişi reddeden azalır; gücenenin gönlünü tatlı sözle almak kolaylaşır."), tips: [
+    _t("Sadi der ki: herkes akçe almaz. Kâhya ile sipahi bahşişi alır; ilim ehli akçeyi hakaret sayar, gücenir ve itibarın düşer."),
     _t("Bahşişi geri iten birinin gönlünü ertesi gün akçeyle değil, sözle alırsın: özür dile, rica et."),
     _t("Yorgunken okunan sayfa akılda kalmaz ve o gün sayılmaz. Önce dinlen, sonra oku."),
   ] },
@@ -32,7 +32,7 @@ export const BOOK_INFO = {
     _t("Bitirdiğin kitabı hocana anlatırsan rozetini alırsın."),
     _t("Siyer'i bitirdiğini duyan Hoca Sinan Efendi'nin sana sevgisi artar."),
   ] },
-  tarih: { author: _t("Âşıkpaşazâde"), color: "#7a5a1e", perk: _t("Taht kavgasında bütün yollar +%2."), tips: [
+  tarih: { author: _t("Aşıkpaşazade"), color: "#7a5a1e", perk: _t("Taht kavgasında bütün yollar +%2."), tips: [
     _t("Fatih'ten beri tahta çıkan, kardeşlerini boğdurur. Hazırlıksız şehzade ölür: \"Taht yolu\" penceresinde şanslarını izle."),
     _t("Tahta çıkmak bir gecede olur, hazırlığı yıllar sürer: her gün bir beceriyi biraz büyütmek, bir günde hepsini zorlamaktan iyidir."),
     _t("O gecenin şansları yalnız becerine bağlı değildir: annen, Ferhad Ağa ve hocan seni sevdikçe yeni yollar açılır."),
@@ -46,19 +46,19 @@ export const BOOK_INFO = {
     _t("Kafesli pencereden divanı izlersen söz söyleyemezsin; ama kimse seni görmeden herkesi görürsün."),
     _t("Arzuhal meclisi 09:00–12:00 arası selamlıkta toplanır. Adil hüküm halkı sana bağlar."),
   ] },
-  kitap_fuzuli: { author: _t("Fuzûlî"), color: "#b0476e", perk: _t("Taht kavgasında annenden yardım yolu +%5."), tips: [
+  kitap_fuzuli: { author: _t("Fuzuli"), color: "#b0476e", perk: _t("Taht kavgasında annenden yardım yolu +%5."), tips: [
     _t("Akşam sofrası 19:00'da annenin dairesinde kurulur. Geç kalırsan annen söylenir."),
     _t("Annenle yakınlaştıkça taht gecesinde ondan yardım istemek kolaylaşır."),
     _t("Kırdığın birinin gönlünü akçeyle değil, sözle alırsın."),
   ] },
-  kitap_bahriye: { author: _t("Pîrî Reis"), color: "#1f7fa0", perk: _t("Taht kavgasında kaçış ve ölü taklidi +%5."), tips: [
+  kitap_bahriye: { author: _t("Piri Reis"), color: "#1f7fa0", perk: _t("Taht kavgasında kaçış ve ölü taklidi +%5."), tips: [
     _t("Dünya haritasında ülkeleri ve denizleri görebilirsin. Limanları bilen, kaçış yolunu da bilir."),
     _t("Ölü taklidi yapıp kaçmak büyük sabır ister. Keskin göz de işe yarar."),
     _t("Şifahanedeki hekimin dostluğu ölü taklidi yolunda en büyük yardımdır: hastaları ziyaret et."),
     _t("Atına iyi bakarsan seni yarı yolda bırakmaz: Kırat'ı ahırda tımar et."),
     _t("Hacı Ömer'in kervanı on günde bir avluya gelir ve iki gün kalır; uzak diyarların malı ve haberi onunla gelir."),
   ] },
-  kitap_ahlak: { author: _t("Kınalızâde"), color: "#5e4632", perk: _t("Arzuhal meclisinde verdiğin her adil hüküm iki sayılır."), tips: [
+  kitap_ahlak: { author: _t("Kınalızade"), color: "#5e4632", perk: _t("Arzuhal meclisinde verdiğin her adil hüküm iki sayılır."), tips: [
     _t("Selamlıktaki arzuhal meclisinde dört adil hüküm verirsen Kütahya'da \"adil şehzade\" diye anılırsın."),
     _t("Adil şehzade şöhreti, taht gecesinde ulemayı ve yeniçeriyi senden yana çevirir."),
     _t("İtibar adaletle ve cömertlikle büyür; geri itilen bir bahşiş itibarını düşürür."),
@@ -80,14 +80,14 @@ export const BOOK_INFO = {
     _t("Rüyalar boşuna gelmez: sabah rüyanı annene ya da hocana anlatmak sana yol gösterir."),
   ] },
   // Çarşıda satılmayan, hediye gelen kitaplar
-  kitap_leyla: { author: _t("Fuzûlî"), color: "#c4602a", perk: _t("İnsanlar hediyelerine daha çabuk karşılık verir."), tips: [
+  kitap_leyla: { author: _t("Fuzuli"), color: "#c4602a", perk: _t("İnsanlar hediyelerine daha çabuk karşılık verir."), tips: [
     _t("Hediye veren hediye alır: insanlara gönüllerine göre hediye verirsen onlar da sana hediye verir."),
     _t("Herkes hediyesini kendi gözüyle seçer: ne yaptığını görürler. Okursan kitap, ok atarsan ok kitabı gelir."),
     _t("Herkesin gizli bir favorisi vardır. Onu ilk kez verirsen etkisi iki kat olur ve bağınız kalıcı güçlenir."),
     _t("Birine bir hediye verince tepkisi çarşıda o eşyanın üstüne işlenir; bir kez öğrendiğini unutmazsın."),
     _t("Sevdiğin birini kırdıysan, sevdiği bir hediye en kısa yoldur."),
   ] },
-  kitap_mukaddime: { author: _t("İbn Haldûn"), color: "#33336e", perk: _t("Taht kavgasında yeniçeri ve Anadolu'yu kaldırma yolları +%5."), tips: [
+  kitap_mukaddime: { author: _t("İbn Haldun"), color: "#33336e", perk: _t("Taht kavgasında yeniçeri ve Anadolu'yu kaldırma yolları +%5."), tips: [
     _t("Asabiyet: devleti kuran, birbirine bağlı insanlardır. Sipahiler, Yörükler ve ocak senin asabiyetin olabilir."),
     _t("Yeniçeriyi kışkırtmak itibar ve sosyal beceri ister: ocak, sevilen şehzadenin peşinden gider."),
     _t("Devletler de insan gibi doğar, büyür, yaşlanır. Tahta çıkınca hazineye ve halkın huzuruna dikkat et."),

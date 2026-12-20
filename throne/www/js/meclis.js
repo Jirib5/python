@@ -119,7 +119,7 @@ function elciScene(g, to) {
   const M = ensureMc(g), c = g.c[to];
   return { bg: "divan", t: _t`${CN(to)} için elçi heyeti`, who: [],
     x: _t`Heyetin başına kim geçecek? Elçinin rütbesi ve getirdiği hediye ${CN(to)} sarayında nasıl karşılanacağını belirler. Heyet yolda aylar geçirecek; döndüğünde bir sefaretname yazacak.`,
-    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CN(to)}`, _t`${e.n} başında bir heyet ${CN(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Bâbüsselâm'ından törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
+    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CN(to)}`, _t`${e.n} başında bir heyet ${CN(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Babüsselam'ından törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
   };
 }
 function sefaretname(g) {

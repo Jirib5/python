@@ -33,7 +33,7 @@ export const TECHS = [
   { id: "top", name: _t("Topçuluk"), max: 3, cost: [18, 30, 46], need: "tophane", levels: [_t("Şahi toplar"), _t("Balyemez kuşatma topları"), _t("Hafif sahra topları")], info: _t("Meydanda ve kuşatmada güç. Her seviye kuşatmayı %12, meydanı %5 hızlandırır.") },
   { id: "tufek", name: _t("Tüfek ve talim"), max: 3, cost: [14, 24, 38], levels: [_t("Fitilli tüfek"), _t("Yeniçeri atış talimi"), _t("Tüfekli sekban bölükleri")], info: _t("Her seviye kara ordusuna %4 güç katar.") },
   { id: "tersane", name: _t("Gemi inşası"), max: 3, cost: [16, 28, 44], need: "tersane", levels: [_t("Kadırga ustaları"), _t("Mavna (ağır kadırga)"), _t("Kalyon")], info: _t("Her seviye deniz savaşında %6 güç. Kalyon açık denizde üstünlük sağlar.") },
-  { id: "bahriye", name: _t("Bahriye eğitimi"), max: 3, cost: [10, 18, 28], need: "tersane", levels: [_t("Kürekçi talimi"), _t("Leventlerin nişancılığı"), _t("Pîrî Reis'in haritaları")], info: _t("Her seviye donanma moralini daha hızlı toparlar ve deniz gücüne %4 katar.") },
+  { id: "bahriye", name: _t("Bahriye eğitimi"), max: 3, cost: [10, 18, 28], need: "tersane", levels: [_t("Kürekçi talimi"), _t("Leventlerin nişancılığı"), _t("Piri Reis'in haritaları")], info: _t("Her seviye donanma moralini daha hızlı toparlar ve deniz gücüne %4 katar.") },
 ];
 export const TECH = Object.fromEntries(TECHS.map(t => [t.id, t]));
 // Bir yıl sonra açılan teknoloji: tarihe bağlı kal

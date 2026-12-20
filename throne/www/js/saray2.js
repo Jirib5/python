@@ -50,7 +50,7 @@ function dusScene(g) {
 
 // ---------- şairlerin himayesi
 const SAIR = [
-  { id: "baki", n: _t("Bâkî"), d: _t("Sultanü'ş-şuarâ; Kanunî'ye mersiye yazan büyük şair. Kadılık ve müderrislik istiyor."), to: 1600 },
+  { id: "baki", n: _t("Bâkî"), d: _t("Sultanü'ş-şuarâ; Kanuni'ye mersiye yazan büyük şair. Kadılık ve müderrislik istiyor."), to: 1600 },
   { id: "nevi", n: _t("Nev'î"), d: _t("Âlim bir şair; şehzadelere hocalık etmek istiyor."), to: 1599 },
   { id: "genc", n: _t("Genç bir şair"), d: _t("Kahvehanelerde okunan gazelleri dilden dile dolaşıyor; hicvi keskin."), to: 9999 },
 ];
@@ -141,8 +141,8 @@ export function sarayAct(g, kind, id) {
   if (kind === "kosk") { const K = KOSK[id]; if (!K) return { err: "?" }; if (sr.kosk[id]) return { err: _t("Bu köşk zaten yapıldı.") }; const cost = scaledCost(g, K.cost); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
     g.c.osm.gold -= cost; sr.kosk[id] = now; fx.pres(g, 2); logEv(g, _t`${K.n} yapıldı`, K.d, "olay", ["osm"]); return { text: _t`Hassa mimarları ${K.n} için temel attı. ${K.d}` }; }
   if (kind === "portre") { if (now - sr.port < 60) return { err: _t("Nakkaşhane son portreni daha yeni bitirdi.") }; const cost = scaledCost(g, 5); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
-    g.c.osm.gold -= cost; sr.port = now; fx.pres(g, 3); grow(g, "sabir", 0.4); logEv(g, _t("Nakkaşhane portresi"), _t("Padişahın portresi şemâilnâmeye eklendi."), "olay", ["osm"]);
-    return { text: _t("Nakkaşbaşı günlerce karşında oturdu. Portren, atalarının portrelerinin yanında şemâilnâmeye girdi; Frenk elçileri bir nüshasını istedi.") }; }
+    g.c.osm.gold -= cost; sr.port = now; fx.pres(g, 3); grow(g, "sabir", 0.4); logEv(g, _t("Nakkaşhane portresi"), _t("Padişahın portresi şemâilnameye eklendi."), "olay", ["osm"]);
+    return { text: _t("Nakkaşbaşı günlerce karşında oturdu. Portren, atalarının portrelerinin yanında şemâilnameye girdi; Frenk elçileri bir nüshasını istedi.") }; }
   return { err: "?" };
 }
 

@@ -256,13 +256,13 @@ const SCREENS = {
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
     // sol sütun: takvim ve günün sözü
     const SOZ = [
-      [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), "Kanunî Sultan Süleyman (Muhibbî)"],
+      [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), "Kanuni Sultan Süleyman (Muhibbî)"],
       [_t("Adalet mülkün temelidir."), _t("eski söz")],
       [_t("Bilgi sultanların süsüdür; cahil sultan, kör kılıçtır."), _t("Hoca Sinan Efendi'nin öğüdü")],
       [_t("Ağaç yaşken eğilir."), _t("atasözü")],
       [_t("Bir ülkeyi yıkmak bir günlük iş, kurmak bir ömürlük."), _t("Lala'nın sözü")],
       [_t("Söz ola kese savaşı, söz ola kestire başı."), "Yunus Emre"],
-      [_t("Padişah olan, önce kendi nefsine hükmeder."), _t("Kâbusnâme'den")],
+      [_t("Padişah olan, önce kendi nefsine hükmeder."), _t("Kâbusname'den")],
       [_t("Sabır acıdır, meyvesi tatlıdır."), _t("atasözü")],
       [_t("Kişi kendi ününü kılıçla değil, adaletle kazanır."), _t("Ferhad Ağa'nın sözü")],
     ];

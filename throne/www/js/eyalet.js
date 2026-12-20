@@ -174,7 +174,7 @@ function mufettisScene(g, id) {
       { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); usAdd(g, "sert", 3); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
       { t: _t("Uyar, bir daha olmasın"), fx: g => { x.v.dur = clamp(x.v.dur + 15, 0, 100); x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Valiye sert bir name yazıldı. Bir süre eli ayağı titreyecek."); } },
       { t: _t("Defteri kapat, bir payı Hazine'ye girsin"), fx: g => { fx.gold(g, 3); g.court.rusvet = clamp((g.court.rusvet || 0) + 2, 0, 100); adlMod(g, "reaya", -3); return _t("Vali sessizce bir kese yolladı. Defter rafa kaldırıldı; reaya beklemeye devam ediyor."); } },
-    ] : [{ t: _t("Defteri Defterhâne'ye kaldır"), main: true, fx: g => { if (!bribed) x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Bir yıl boyunca bu eyaletin gerçek hâlini biliyorsun."); } }] };
+    ] : [{ t: _t("Defteri Defterhane'ye kaldır"), main: true, fx: g => { if (!bribed) x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Bir yıl boyunca bu eyaletin gerçek hâlini biliyorsun."); } }] };
 }
 function ozerkScene(g, id) {
   const E = g.court.ey, x = E.e[id], nm = eyName(id), y = Math.floor(tenure(g, x) / 12);
