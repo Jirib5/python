@@ -48,7 +48,7 @@ import { modal, closeModal, toast } from "./ui.js";
 import { ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
-  ensureCourt, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  ensureCourt, whoName, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock, ensureAdl, LAYERS } from "./adalet.js";
@@ -62,6 +62,7 @@ import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
+import { drawCulus } from "./culusart.js";
 import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
 
 const U = {
@@ -199,28 +200,10 @@ function drawMontage(ctx, w, h, t) {
   // 0–DATE_END: sekiz yıl akar (yillar.js) · sonrası: cülus töreni
   if (t < DATE_END) { drawYears(ctx, w, h, t); return; }
   const u = t - DATE_END;
-  // taht odası: kırmızı halı, altın taht, eğilen vezirler
-  ctx.fillStyle = "#4a1a16"; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#6e2a22"; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(w * (0.08 + i * 0.14), h * 0.3, w * 0.06, Math.PI, 0); ctx.lineTo(w * (0.14 + i * 0.14), h * 0.62); ctx.lineTo(w * (0.02 + i * 0.14), h * 0.62); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = "#3a6a8a"; for (let i = 0; i < 7; i++) { ctx.fillRect(w * (0.05 + i * 0.14), h * 0.32, w * 0.06, h * 0.16); }
-  ctx.fillStyle = "#c9a24a"; ctx.fillRect(0, h * 0.62, w, h * 0.02);
-  ctx.fillStyle = "#8a1f22"; ctx.beginPath(); ctx.moveTo(w * 0.42, h * 0.64); ctx.lineTo(w * 0.58, h * 0.64); ctx.lineTo(w * 0.75, h); ctx.lineTo(w * 0.25, h); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#5a2a1a"; ctx.fillRect(0, h * 0.64, w * 0.25, h); ctx.fillRect(w * 0.75, h * 0.64, w * 0.25, h);
-  ctx.beginPath(); ctx.moveTo(0, h * 0.64); ctx.lineTo(w * 0.42, h * 0.64); ctx.lineTo(w * 0.25, h); ctx.lineTo(0, h); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(w, h * 0.64); ctx.lineTo(w * 0.58, h * 0.64); ctx.lineTo(w * 0.75, h); ctx.lineTo(w, h); ctx.fill();
-  // taht
-  const tx = w / 2, ty = h * 0.66, ts = h * 0.28;
-  ctx.fillStyle = "#d9b26a"; ctx.fillRect(tx - ts * 0.55, ty - ts * 0.9, ts * 1.1, ts * 0.9);
-  ctx.fillStyle = "#b8923a"; ctx.beginPath(); ctx.moveTo(tx - ts * 0.65, ty - ts * 0.9); ctx.lineTo(tx, ty - ts * 1.35); ctx.lineTo(tx + ts * 0.65, ty - ts * 0.9); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#8a1f22"; ctx.fillRect(tx - ts * 0.42, ty - ts * 0.7, ts * 0.84, ts * 0.55);
-  // padişah tahta oturur
-  const look = { full: true, age: 20, beard: "#4a2a16", beardLen: 0.45, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true };
-  drawTalker(ctx, tx, ty - ts * 0.05, ts * 1.25, "sen", { t: u, look, expr: u > 3 ? "gururlu" : "dusunceli" });
-  // vezirler eğilir
-  for (let i = 0; i < 4; i++) {
-    const side = i < 2 ? -1 : 1, x = tx + side * w * (0.22 + (i % 2) * 0.1), y = h * (0.86 + (i % 2) * 0.06);
-    person(ctx, x, y, h * 0.22, { t: u * (u > 1.5 ? 1 : 0), act: u > 1.5 ? "bend" : "stand", dir: -side, robe: ["#3d5a44", "#2c4f7c", "#6a3a22", "#4a2c5a"][i], hat: "sarik" });
-  }
+  // Bâbüssaâde önünde biat: altın Bayram tahtı, sırayla etek öpen vezirler, saf tutmuş yeniçeriler
+  drawCulus(ctx, w, h, u, G.c.osm.ruler[0], id => whoName(G, id));
+  const band = ctx.createLinearGradient(0, 0, 0, h * 0.34); band.addColorStop(0, "rgba(26,8,10,.78)"); band.addColorStop(1, "rgba(26,8,10,0)");
+  ctx.fillStyle = band; ctx.fillRect(0, 0, w, h * 0.34);
   ctx.textAlign = "center";
   const a = Math.min(1, u / 1.2);
   ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.max(26, h * 0.075) + _t("px Georgia, serif");
