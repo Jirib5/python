@@ -42,6 +42,7 @@ import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
+import { callout } from "./callout.js";
 import { person } from "./life.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
@@ -113,6 +114,31 @@ function endRealm() {
   closeRealm();
 }
 
+// Cülus (1.15): uzun metin yerine kısa duyurular; her biri tek cümle, haritada o yönü gösteren küçük bir çizim
+function culusIntro() {
+  const mini = (target, col) => (ctx, w, h, t) => {
+    ctx.fillStyle = "#e9d6ad"; ctx.fillRect(0, 0, w, h);
+    const I = PROV.istanbul, T = PROV[target]; if (!I || !T) return;
+    const cx = (I.x + T.x) / 2, cy = (I.y + T.y) / 2, sc = Math.min(w * 0.7 / Math.max(60, Math.abs(T.x - I.x)), h * 0.6 / Math.max(40, Math.abs(T.y - I.y)));
+    const X = p => w / 2 + (p.x - cx) * sc, Y = p => h / 2 + (p.y - cy) * sc;
+    // kara parçaları: bilinen bütün iller noktacık
+    ctx.fillStyle = "rgba(120,90,50,.28)";
+    for (const id in PROV) { const P = PROV[id], x = X(P), y = Y(P); if (x > -10 && x < w + 10 && y > -10 && y < h + 10) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); } }
+    const k = Math.min(1, t / 1.2), tx = X(I) + (X(T) - X(I)) * k, ty = Y(I) + (Y(T) - Y(I)) * k;
+    ctx.strokeStyle = "rgba(120,30,20,.7)"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(X(I), Y(I)); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#8a1c1c"; ctx.beginPath(); ctx.arc(X(I), Y(I), 7, 0, Math.PI * 2); ctx.fill();
+    const pr = 10 + (t * 18) % 26;
+    ctx.strokeStyle = col; ctx.globalAlpha = Math.max(0, 1 - (pr - 10) / 26); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(T), Y(T), pr, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(T), Y(T), 9, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "700 20px serif"; ctx.textAlign = "center"; ctx.fillStyle = "#3a1a0a"; ctx.fillText(PROV[target].name, X(T), Y(T) - 18); ctx.fillText(PROV.istanbul.name, X(I), Y(I) + 28);
+  };
+  sound("story");
+  callout({ kind: "gold", kicker: _t("Cülûs-ı Hümâyun"), title: _t("Artık padişahsın."), text: culusLine() });
+  callout({ kind: "call", kicker: _t("Batı"), title: _t("Venedik barışı yeni imzalandı."), art: mini("venedik", "#2a6a8a") });
+  callout({ kind: "call", kicker: _t("Doğu"), title: _t("Safevî tahtı sarsılıyor."), art: mini("tebriz", "#b03030") });
+  callout({ kind: "call", kicker: _t("Kuzey"), title: _t("Moskova güçleniyor."), art: mini("moskova", "#6a4aa0") });
+  callout({ kind: "new", kicker: _t("Saray"), title: _t("Devlet saraydan yönetilir."), text: _t("Kırmızı işaretli daireye dokun.") });
+}
 // Cülus metni: tahta hangi yoldan çıkıldığını söyler
 function culusLine() {
   const Y = {
@@ -138,11 +164,9 @@ function startPlay(fresh) {
   renderAll();
   if (fresh) {
     const k = COUNTRIES[G.player], c = G.c[G.player];
-    story(G.mode === "sehzade" ? _t("Cülûs-ı Hümâyun") : k.name,
-      G.mode === "sehzade"
-        ? culusLine() + _t("\n\nArtık padişahsın. Hazine, ordular ve donanma senin emrinde; Venedik barışı yeni imzalandı, Tunus yeni alındı. Doğuda Safevî tahtı sarsılıyor, kuzeyde Moskova güçleniyor.\n\nDevlet artık saraydan yönetilir. Kubbealtı'nda divanı topla, Bâbüsselâm'dan ordularını sefere gönder, Tersane'de donanmayı donat, Dış Hazine'de vergileri düzenle. Kırmızı işaret, ilgilenmen gereken bir daireyi gösterir. Zaman kendiliğinden akar; bir pencere açıkken bekler. Soldaki panelden durdurabilir ya da hızını seçebilirsin.")
-        : dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nDevlet saraydan yönetilir. Bir daireye dokun: ordularını sefere gönder, şehirlerinde asker topla, donanmanı donat. Diğer devletlerle savaş, barış ve ittifak için Arz Odası'na git. Zaman kendiliğinden akar: her ay ordular yürür, donanmalar yelken açar. Soldaki panelden zamanı durdurabilir ya da hızlandırabilirsin."),
-        G.mode !== "sehzade" && G.player === "osm" && G.court ? [{ text: _t("Devam"), main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
+    if (G.mode === "sehzade") culusIntro();
+    else story(k.name, dateStr() + ". " + k.title + " " + c.ruler[0] + " tahtta.\n\n" + (k.blurb || "") + _t("\n\nDevlet saraydan yönetilir. Bir daireye dokun: ordularını sefere gönder, şehirlerinde asker topla, donanmanı donat. Diğer devletlerle savaş, barış ve ittifak için Arz Odası'na git. Zaman kendiliğinden akar: her ay ordular yürür, donanmalar yelken açar. Soldaki panelden zamanı durdurabilir ya da hızlandırabilirsin."),
+        G.player === "osm" && G.court ? [{ text: _t("Devam"), main: true, fn: () => showCourt(culusScene(), G, () => { renderAll(); saveRealm(); }) }] : null);
   }
   saveRealm();
 }
@@ -261,18 +285,18 @@ function palaceTop() { const tp = el("rw-top"), rl = el("realm"); return tp && r
 function palaceLeft() { const nv = el("rw-nav"), rl = el("realm"); if (!nv || !rl || !nv.offsetParent) return 0; const r = nv.getBoundingClientRect(); return r.height > r.width ? r.right - rl.getBoundingClientRect().left + 4 : 0; }
 function palaceBadges() {
   const pl = G.player, me = G.c[pl], C = G.court, B = {};
-  if (me.wars.length) B.selam = { t: "⚔", c: "#8a1c14" };
-  if (income(G, pl) - upkeep(G, pl) < 0) B.hazine = { t: "!" };
+  if (me.wars.length) B.selam = { t: "⚔", c: "#8a1c14", l: _t("Savaş") };
+  if (income(G, pl) - upkeep(G, pl) < 0) B.hazine = { t: "!", l: _t("Hazine azalıyor") };
   if (C) {
-    if (C.plot >= 45 || alivePashas(G).some(id => C.p[id].sad < 30)) B.divan = { t: "!" };
-    if (canConvene(G)) B.adalet = { t: "!", c: "#b0802a" };
-    if (C.disiplin < 35) B.ocak = { t: "!" };
-    if (C.nizam < 25) B.hazine = { t: "!" };
-    if (C.pad && C.pad.work.some(w => w.stall)) B.hassa = { t: "!" };
-    if (C.pad && C.pad.yard.some(o => o.left <= 1)) B.tersane = { t: "⚓", c: "#2f6f8f" };
-    if (C.pad && C.pad.cruise) B.tersane = { t: "⛵", c: "#2f6f8f" };
-    if (C.pad && C.pad.sefer) B.selam = { t: "⚑", c: "#8a1c14" };
-    if (C.harem && C.harem.huzur != null && C.harem.huzur < 30) B.harem = { t: "!" };
+    if (C.plot >= 45 || alivePashas(G).some(id => C.p[id].sad < 30)) B.divan = { t: "!", l: _t("Divan bekliyor") };
+    if (canConvene(G)) B.adalet = { t: "!", c: "#b0802a", l: _t("Dava var") };
+    if (C.disiplin < 35) B.ocak = { t: "!", l: _t("Ocak kızgın") };
+    if (C.nizam < 25) B.hazine = { t: "!", l: _t("Nizam düşük") };
+    if (C.pad && C.pad.work.some(w => w.stall)) B.hassa = { t: "!", l: _t("İş durdu") };
+    if (C.pad && C.pad.yard.some(o => o.left <= 1)) B.tersane = { t: "⚓", c: "#2f6f8f", l: _t("Gemi hazır") };
+    if (C.pad && C.pad.cruise) B.tersane = { t: "⛵", c: "#2f6f8f", l: _t("Donanma denizde") };
+    if (C.pad && C.pad.sefer) B.selam = { t: "⚑", c: "#8a1c14", l: _t("Sefer") };
+    if (C.harem && C.harem.huzur != null && C.harem.huzur < 30) B.harem = { t: "!", l: _t("Harem huzursuz") };
   }
   return B;
 }
