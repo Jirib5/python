@@ -702,10 +702,26 @@ const AG = [
     x: _t("Lala Mustafa ile Koca Sinan divanda birbirine girdi. Lala, Gürcistan'daki aksaklıklar için Sinan'ı suçluyor; Sinan, Lala'yı 'bunak' diye aşağılıyor. Bütün divan sana bakıyor."),
     adv: [["lala", _t("Ben Kıbrıs'ı aldım. Bu adam Gürcistan'da kalelerimizi düşürdü.")], ["sinan", _t("Kıbrıs'ı alırken kaç bin şehit verdiğini söylesin bir de.")]],
     ch: [
-      { t: _t("Lala Mustafa'nın yanında dur"), fx: g => { fx.sad(g, "lala", 15); fx.sad(g, "sinan", -20); return _t("Sinan Paşa divandan çıkarken kapıyı çarptı."); } },
-      { t: _t("Koca Sinan'ın yanında dur"), fx: g => { fx.sad(g, "sinan", 15); fx.sad(g, "lala", -20); return _t("Lala Mustafa'nın gözleri öfkeyle yanıyor. 'Bu yaşımda bir Arnavut'a mı yenileceğim?'"); } },
-      { t: _t("⚔ İkisini de sustur: \"Bu divan benim!\""), need: ["cesaret", 35], fx: g => { fx.sad(g, "lala", 3); fx.sad(g, "sinan", 3); fx.pres(g, 3); return _t("Kubbealtı sustu. İki ihtiyar paşa önlerine baktı. O günden sonra divanda sesini yükselten olmadı."); } },
-      { t: _t("İkisini barıştır"), need: ["sosyal", 35], fx: g => { fx.sad(g, "lala", 6); fx.sad(g, "sinan", 6); return _t("İkisini akşam yemeğine davet ettin. Ertesi gün divanda birbirlerine 'kardeşim' dediler — dişlerinin arasından."); } },
+      { t: _t("Lala Mustafa'nın yanında dur"), fx: g => { g.court.rival = "lala"; fx.sad(g, "lala", 15); fx.sad(g, "sinan", -20); return _t("Sinan Paşa divandan çıkarken kapıyı çarptı."); } },
+      { t: _t("Koca Sinan'ın yanında dur"), fx: g => { g.court.rival = "sinan"; fx.sad(g, "sinan", 15); fx.sad(g, "lala", -20); return _t("Lala Mustafa'nın gözleri öfkeyle yanıyor. 'Bu yaşımda bir Arnavut'a mı yenileceğim?'"); } },
+      { t: _t("⚔ İkisini de sustur: \"Bu divan benim!\""), need: ["cesaret", 35], fx: g => { g.court.rival = "sustur"; fx.sad(g, "lala", 3); fx.sad(g, "sinan", 3); fx.pres(g, 3); return _t("Kubbealtı sustu. İki ihtiyar paşa önlerine baktı. O günden sonra divanda sesini yükselten olmadı."); } },
+      { t: _t("İkisini barıştır"), need: ["sosyal", 35], fx: g => { g.court.rival = "baris"; fx.sad(g, "lala", 6); fx.sad(g, "sinan", 6); return _t("İkisini akşam yemeğine davet ettin. Ertesi gün divanda birbirlerine 'kardeşim' dediler — dişlerinin arasından."); } },
+    ] },
+  // Rakip vezirler (1.15): "İki paşa, bir divan"da tuttuğun taraf sonraki yıllarda peşini bırakmaz
+  { id: "rakip2", at: [1580, 6], cond: g => ["lala", "sinan"].includes(g.court.rival) && pasha(g, g.court.rival) && pasha(g, "ferhad"), t: _t("Şark seferine serdar"),
+    who: g => [g.court.rival, "ferhad"], x: _t("Şark seferi için bir serdar gerek. Kayırdığın paşa bunu hakkı sayıyor; genç Ferhad da istekli."),
+    adv: [["ferhad", _t("Ben gencim, yolları bilirim, padişahım.")]],
+    ch: [
+      { t: _t("Kayırdığın paşa gitsin"), fx: g => { const r = g.court.rival; fx.sad(g, r, 8); fx.sad(g, "ferhad", -12); return _t("Eski dostun minnetle eğildi. Ferhad dişlerini sıktı."); } },
+      { t: _t("Ferhad gitsin"), fx: g => { const r = g.court.rival; fx.sad(g, "ferhad", 14); fx.sad(g, r, -14); fx.bond(g, "ferhad", { say: 6 }); return _t("Ferhad sancağı aldı. Kayırdığın paşa ilk kez sana sırtını dönerek çıktı."); } },
+      { t: _t("İkisi birlikte gitsin"), need: ["sosyal", 40], fx: g => { fx.sad(g, g.court.rival, 3); fx.sad(g, "ferhad", 3); fx.mor(g, 0.05); return _t("İki serdar, bir ordu. Ordugâhta herkes kimin sözünün geçeceğini merak ediyor."); } },
+    ] },
+  { id: "rakip3", at: [1581, 9], cond: g => ["lala", "sinan"].includes(g.court.rival) && pasha(g, g.court.rival) && pasha(g, g.court.rival === "lala" ? "sinan" : "lala"), t: _t("Mühürlü bir şikâyet"),
+    who: g => [g.court.rival === "lala" ? "sinan" : "lala", g.court.rival], x: _t("Küsen paşa bir mektup getirdi: kayırdığın paşa sefer hazinesinden pay almış."),
+    ch: [
+      { t: _t("Teftiş ettir"), cost: 8, fx: g => { const r = g.court.rival, o = r === "lala" ? "sinan" : "lala"; if (Math.random() < 0.5) { fx.gold(g, 30); fx.sad(g, r, -15); fx.sad(g, o, 8); return _t("Defterler açıldı: şikâyet doğru çıktı. Hazineye dönen altın sandıklarla geldi."); } fx.sad(g, o, -12); fx.sad(g, r, 6); return _t("Defterler temiz çıktı. Şikâyetçi paşa divanda başını kaldıramıyor."); } },
+      { t: _t("Mektubu yak"), fx: g => { const r = g.court.rival, o = r === "lala" ? "sinan" : "lala"; fx.sad(g, r, 5); fx.sad(g, o, -12); g.court.plot = clamp((g.court.plot || 0) + 5, 0, 100); return _t("Mektup mangalda yandı. Küsen paşanın konağında gece geç saatlere kadar ışık yanıyor."); } },
+      { t: _t("İkisini yüzleştir"), need: ["zeka", 35], fx: g => { fx.sad(g, "lala", 3); fx.sad(g, "sinan", 3); fx.pres(g, 2); return _t("İki paşa senin önünde hesap verdi. Kimse haklı çıkmadı; ama herkes kimin hakem olduğunu gördü."); } },
     ] },
   { id: "safbaris", cond: g => g.y >= 1581 && atWar(g, "osm", "saf") && (g.c.osm.ws && g.c.osm.ws.saf || 0) < 3 && pasha(g, "sokollu"), rep: 36, t: _t("Sokollu: şark savaşı bitmeli"), who: ["sokollu", "sinan"],
     x: _t("Sokollu Paşa (tarihte bu günleri göremeyen adam) söz istedi: \"Padişahım, İran savaşı hazineyi kuruttu. Kafkasya'nın dağlarında asker eriyor. Şah barışa hazır; Tiflis ve Şirvan'ı bırakırsa…\""),
@@ -730,7 +746,7 @@ const AG = [
 ];
 function agendaScene(g, A) {
   const adv = (A.adv || []).filter(([id]) => !PASHAS[id] || pasha(g, id));
-  const who = (A.who || []).filter(id => !PASHAS[id] || pasha(g, id));
+  const who = ((typeof A.who === "function" ? A.who(g) : A.who) || []).filter(id => !PASHAS[id] || pasha(g, id));
   return { bg: "divan", t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };
 }
 function pickAgenda(g) {
@@ -1342,3 +1358,4 @@ export function epilogue(g) {
   P.push(good ? _t("Bir şehzade olarak başladığın yol burada bitti. İyi bir yoldu.") : _t("Bir şehzade olarak başladığın yol burada bitti. Belki bir başka hayatta daha iyisi yazılır."));
   return { good, title, parts: P, text: P.join("\n\n") };
 }
+export const AGENDA_TEST = { get AG() { return AG; }, agendaScene };

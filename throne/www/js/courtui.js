@@ -79,7 +79,7 @@ function lockHelp(c) {
   $("rwc-ch").appendChild(box);
 }
 function choose(i) {
-  const s = CU.scene, c = s.ch[i];
+  const s = CU.scene, c = s && s.ch[i]; if (!c) return;
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const r = resolveChoice(CU.g, s, c);
   if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
