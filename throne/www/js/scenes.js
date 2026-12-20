@@ -14,7 +14,7 @@ import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
-import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
+import { drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
@@ -41,7 +41,15 @@ function speakerOn(cv, id) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || "";
   const sc = R.scene;
-  drawSpeakerFlat(ctx, cv.width / dpr, cv.height / dpr, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t: performance.now() / 1000, talk: sc && sc.anim ? 1 : 0, expr: exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
+  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && sc.anim);
+  // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
+  if (cur || (sc && sc.anim)) {
+    const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? "gururlu" : "mutlu", look: { robe: lk.robe, trim: lk.trim } });
+    const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
+  }
+  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".

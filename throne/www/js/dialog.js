@@ -85,6 +85,7 @@ export function makeBubble() {
     active: () => lines.length > 0 && !!onEnd,
     hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
     last: () => lines[lines.length - 1],
+    current: () => (lines.length ? lines[i] : null),
   };
   return ctl;
 }
