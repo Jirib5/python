@@ -2618,3 +2618,4 @@ details.rw-tipd[open] { display: block; }
 details.rw-tipd[open] > summary { margin-bottom: 4px; }
 details.rwc-more > summary { cursor: pointer; color: #e8c27a; font-size: .92em; margin: 2px 0 6px; }
 details.rwc-more[open] > summary { opacity: .7; }
+.rw-reign .rw-niyet { color: #e8c27a; font-weight: 700; }
