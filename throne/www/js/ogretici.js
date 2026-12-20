@@ -18,14 +18,13 @@ const IC = {
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
-// Ekranın özeti: üstte saat, yer, hâl ve akçe şeridi; solda altı sekme, her birinin ne işe yaradığı
+// Ekranın özeti: üstte saat, yer, hâl ve akçe şeridi; solda sekmeler, her birinin ne işe yaradığı
 function summary() {
   const tabs = [
-    ["bugun", _t("Bugün"), _t("Günün özeti, ilk günler görevleri, hedefler")],
+    ["bugun", _t("Bugün"), _t("Günün özeti ve sıradaki görev")],
     ["saray", _t("Saray"), _t("Harita: bir yere dokun, Git'e bas")],
     ["carsi", _t("Çarşı"), _t("Hediye, kıyafet, kitap, at takımı")],
-    ["aile", _t("Aile"), _t("Annen, baban, kardeşlerin, hocaların")],
-    ["gunluk", _t("Günlük"), _t("Olanların kaydı, görevler, mektuplar")],
+    ["aile", _t("Aile"), _t("Annen, baban, kardeşlerin, mektuplar")],
     ["ozellik", _t("Özellikler"), _t("Akıl, kılıç, ok, binicilik, siyaset")],
   ];
   return `<div class="og-map">
@@ -41,7 +40,7 @@ const STEPS = () => [
   { sel: '#nav [data-tab="saray"]', click: true, t: _t("Saray"), x: _t("Sarayın haritası burada. Dokun.") },
   { sel: "#map", t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Her yerde başka işler ve insanlar var.") },
   { sel: '#nav [data-tab="bugun"]', click: true, t: _t("Bugün"), x: _t("Her gün buradan başlarsın. Dokun.") },
-  { card: true, t: _t("Hazırsın"), x: _t("İlk görevle başla. Çarşı, Aile, Günlük ve Özellikler'i istediğin zaman aç. Bu rehber Ayarlar'da."), last: true },
+  { card: true, t: _t("Hazırsın"), x: _t("Görevler birer birer gelecek. Bu rehber Ayarlar'da."), last: true },
 ];
 
 const CSS = `

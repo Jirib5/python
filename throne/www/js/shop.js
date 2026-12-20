@@ -188,7 +188,7 @@ export const has = id => count(id) > 0;
 export function earn(n, why) {
   if (n <= 0) return;
   S.w.akce += n;
-  if (why) { hooks.toast(why + " +" + n + _t(" akçe")); hooks.sound("coin"); }
+  // kazanç yazıyla değil, köşedeki simge ve kese sesiyle duyurulur (ticker.js)
 }
 export function pay(n) { if (S.w.akce < n) return false; S.w.akce -= n; return true; }
 export const unique = it => it.kind !== "food" && it.kind !== "gift" && it.kind !== "service";

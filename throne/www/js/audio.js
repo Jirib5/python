@@ -166,3 +166,19 @@ export function animSound(id, mode, place = "") {
     if (kind === "pencere") scheduleBirds(false);
   };
 }
+
+// Değer değişim sesleri (1.15): ticker.js çalar. Miktar büyüdükçe şıngırtı uzar.
+let lastSfx = {};
+export function sfx(kind, amount = 1) {
+  if (!ac || settings.sound === false) return;
+  const now = performance.now();
+  if (now - (lastSfx[kind] || 0) < 450) return;   // peş peşe aynı ses kulak tırmalamasın
+  lastSfx[kind] = now;
+  if (kind === "kese") {   // sikkeler birbirine çarpar: 2–7 parlak madenî vuruş
+    const n = Math.min(7, 2 + Math.floor(Math.log10(Math.max(1, amount)) * 1.6));
+    for (let i = 0; i < n; i++) { const d = i * 0.055 + Math.random() * 0.025; tone(jit(2350 + (i % 3) * 420, 0.04), 0.14, "triangle", 0.05, d, 0.995); noiseHit(jit(6200, 0.15), 14, 0.05, 0.03, d); }
+  } else if (kind === "harca") {   // kese hafifler: tok, aşağı inen iki ses
+    tone(jit(880), 0.12, "triangle", 0.05, 0, 0.7); tone(jit(520), 0.18, "triangle", 0.045, 0.08, 0.6); noiseHit(1800, 4, 0.04, 0.05, 0.02);
+  } else if (kind === "yuksel") { tone(659, 0.18, "sine", 0.07); tone(988, 0.3, "sine", 0.06, 0.1); }
+  else if (kind === "dus") { tone(392, 0.22, "sine", 0.07, 0, 0.8); tone(294, 0.35, "sine", 0.06, 0.12, 0.85); }
+}

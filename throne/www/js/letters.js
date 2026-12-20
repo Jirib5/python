@@ -63,7 +63,7 @@ minuteListeners.push(m => {
     S.w.letters.inbox.push({ from: l.to, day: dayIndex(), text, read: false });
     changeRel(l.to, "sevgi", 2); changeRel(l.to, "guven", 1);
     journal(FROM[l.to] + _t(" mektup geldi."), "aile", ["mektup"]);
-    hooks.toast(FROM_LONG[l.to] + _t(" mühürlü bir mektup geldi. Günlük sekmesinde açabilirsin."));
+    hooks.toast("✉ " + FROM_LONG[l.to] + _t(" mektup"));
     hooks.sound("chime");
     if (hooks.letter) setTimeout(() => hooks.letter(S.w.letters.inbox.length - 1), 400);
   }
