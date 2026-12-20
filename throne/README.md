@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.14.0: Kardeşlerin cenazesi, mektuplar, yangın, konuşmada sen
+
+- **Beş tabut:** taht gecesinden önce yeni bir sahne. Karlı bir Aralık sabahı, Topkapı'nın Orta Kapısı'ndan babanın tabutu çıkıyor, ardından beş kardeşinin küçük tabutları. Seçenekler: kardeşlerin için Fatiha okumak ya da gözyaşını silip hayatta kalmaya bakmak. "Tek sen kaldın" sahnesinin yazısı sadeleşti.
+- **Mahkeme sahnesinde adlar** artık kişilerin başının üstünde; çakışan etiketler kendiliğinden yukarı kayıyor.
+- **Saltanat sayacı:** padişahlıkta sağ üstte saltanatın kaç yıl kaç ay sürdüğü ve Aralık 1622'ye ne kadar kaldığı yazıyor.
+- **Mektuplar:** artık Sokollu Paşa'ya da mektup yazılabiliyor. Paşa ağırbaşlı mektubu sever (güveni artar), laubaliliği ve soru sormayı sevmez. Baban tahta çıkıp İstanbul'a gidince ona da yazabiliyorsun; her mektuba kendi sesiyle cevap geliyor.
+- **Konuşmalarda sen de varsın:** konuşan kişi solda, sen sağ önde ona dönük duruyorsun; kendi sözünde ağzın oynuyor.
+- **Çarşı yangını:** 4. günün yangınına koşunca resim çarşıya geçiyor: yanan çinici fırını, sıçrayan alevler, kova zinciri, Agop Usta ve sen. Yangın sönünce is ve duman kalıyor.
+- **Selamlık:** kâtip siyah saçlı ve kara gözlü; çırağı Yahya ile konuşulabiliyor (casus işine göre farklı sözler), kâtiple günde bir kez zar atılabiliyor (yakalanırsan itibar düşer).
+- **Divan üyeleri sayfası:** her paşanın yakın plan resmi, gönül çubuğu, neyi sevdiği.
+- **Bahçe ve at koşusu:** bahçe camisinin minaresi tam görünüyor; koşuda kamera sarsılmıyor, uzakta Osmanlı kasabası ve kalesi, engellerin önünde uyarı bayrakları.
+- **8 yıl montajı:** Kütahya'da zemine oturan Ulu Cami külliyesi, medrese, cumbalı Osmanlı evleri, yeni saray cephesi.
+
 ## 1.13.0: Padişahlık saray haritası yeniden çizildi
 
 - **"?" simgeleri:** dairelerin üstündeki yazı tabelaları kalktı. Her dairenin köşesinde bir "?" var; dokununca dairenin ne olduğunu anlatan bir pencere açılıyor, "Daireye gir" ile içeri geçiliyor. Dairenin kendisine dokunmak eskisi gibi doğrudan açıyor. Ad, fare üstüne gelince görünüyor.
