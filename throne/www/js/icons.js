@@ -1,6 +1,7 @@
 // Çarşıdaki eşyaların küçük resimleri (kodla çizilir).
 import { drawFigure } from "./art.js";
 import { gallopHorse } from "./anim.js";
+import { flatHorse } from "./flat.js";
 import { BOOK_INFO, bookEmblem } from "./books.js";
 
 function E(ctx, c, x, y, rx, ry) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -52,6 +53,36 @@ function kaftan(ctx, w, h, lk) {
   for (let i = 0; i < 3; i++) E(ctx, trim, cx, top + h * (.24 + i * .17 + (i ? .03 : 0)), w * .018, w * .018);
 }
 
+// Çarşıda satılan atlar: ahır bölmesinde, ayakta, kendi çulu ve yularıyla
+const HORSE_PIC = {
+  at_turkmen:  { coat: "#7a4a2a", mane: "#2a1a10", cul: "#2c4f7c", trim: "#e3c06a", sock: true },
+  at_arap:     { coat: "#f0ebe0", mane: "#9a9284", cul: "#7a1f2b", trim: "#e3c06a", dapple: true },
+  at_kuheylan: { coat: "#2f241e", mane: "#100a06", cul: "#1e4a2e", trim: "#f0d79a", star: true, sock: true },
+};
+function horseStall(ctx, w, h, P) {
+  // tahta duvar, kirişler, pencereden ışık
+  ctx.fillStyle = "#6a4426"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#4a2c16"; ctx.lineWidth = Math.max(1, w * 0.006);
+  for (let k = 1; k < 9; k++) { ctx.beginPath(); ctx.moveTo(0, h * k / 9 * 0.8); ctx.lineTo(w, h * k / 9 * 0.8); ctx.stroke(); }
+  ctx.fillStyle = "#3a2210"; ctx.fillRect(0, 0, w, h * 0.06); ctx.fillRect(w * 0.08, 0, w * 0.04, h * 0.8); ctx.fillRect(w * 0.88, 0, w * 0.04, h * 0.8);
+  ctx.fillStyle = "#f4dc9a"; ctx.fillRect(w * 0.62, h * 0.12, w * 0.16, h * 0.16);
+  ctx.strokeStyle = "#3a2210"; ctx.lineWidth = Math.max(1, w * 0.01); ctx.strokeRect(w * 0.62, h * 0.12, w * 0.16, h * 0.16);
+  ctx.beginPath(); ctx.moveTo(w * 0.7, h * 0.12); ctx.lineTo(w * 0.7, h * 0.28); ctx.moveTo(w * 0.62, h * 0.2); ctx.lineTo(w * 0.78, h * 0.2); ctx.stroke();
+  const lg = ctx.createLinearGradient(w * 0.62, h * 0.2, w * 0.4, h); lg.addColorStop(0, "rgba(255,230,160,.28)"); lg.addColorStop(1, "rgba(255,230,160,0)");
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(w * 0.62, h * 0.28); ctx.lineTo(w * 0.78, h * 0.28); ctx.lineTo(w * 0.62, h); ctx.lineTo(w * 0.22, h); ctx.closePath(); ctx.fill();
+  // yemlik ve asılı eyer takımı
+  ctx.fillStyle = "#5a3418"; ctx.fillRect(w * 0.12, h * 0.5, w * 0.16, h * 0.1); ctx.fillStyle = "#d8b860"; ctx.fillRect(w * 0.13, h * 0.48, w * 0.14, h * 0.03);
+  ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = Math.max(1, w * 0.008); ctx.beginPath(); ctx.arc(w * 0.85, h * 0.18, w * 0.04, 0, Math.PI * 2); ctx.stroke();
+  // saman döşeli zemin
+  ctx.fillStyle = "#c8a85a"; ctx.fillRect(0, h * 0.8, w, h * 0.2);
+  ctx.strokeStyle = "#e0c478"; ctx.lineWidth = Math.max(1, w * 0.005);
+  for (let k = 0; k < 40; k++) { const x = ((k * 37) % 100) / 100 * w, y = h * 0.82 + ((k * 61) % 100) / 100 * h * 0.16; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.03 * (k % 2 ? 1 : -1), y - h * 0.01); ctx.stroke(); }
+  // at: ayakta, çullu
+  const sz = Math.min(w * 0.6, h * 0.76), hx = w * 0.44, hy = h * 0.9;
+  flatHorse(ctx, hx, hy, sz, 1.2, { coat: P.coat, mane: P.mane, tack: { cul: { col: P.cul, trim: P.trim } } });
+  // çerçeve gölgesi
+  const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+}
 export function drawItem(ctx, w, h, it) {
   // zemin: altın çerçeveli bordo
   const g = ctx.createRadialGradient(w / 2, h * .4, 2, w / 2, h / 2, w * .7);
@@ -67,6 +98,7 @@ export function drawItem(ctx, w, h, it) {
     gallopHorse(ctx, w / 2 - aim[0] * sz, h / 2 - aim[1] * sz, sz, 0.5, { coat: "#c9b89c", mane: "#6a5a4a", tack: { [it.slot]: it.tack }, speed: 0.01 });
     return;
   }
+  if (HORSE_PIC[id]) { horseStall(ctx, w, h, HORSE_PIC[id]); return; }
   if (id === "at_kuheylan") { gallopHorse(ctx, w * .42, h * .78, h * .5, 0.8, { coat: "#2f241e", mane: "#100a06" }); E(ctx, "#e3c06a", w * .72, h * .28, w * .03, w * .03); return; }
   if (id === "at_turkmen") { gallopHorse(ctx, w * .42, h * .78, h * .5, 0.4, { coat: "#7a4a2a", mane: "#2a1a10" }); return; }
   if (id === "at_arap") { gallopHorse(ctx, w * .42, h * .78, h * .5, 1.1, { coat: "#f0ebe0", mane: "#9a9284" }); E(ctx, "#7a1f2b", w * .4, h * .5, w * .1, h * .045); return; }
