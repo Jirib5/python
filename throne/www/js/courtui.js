@@ -4,7 +4,7 @@ import { _t } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
 import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chancePct, chanceOf, scaledCost } from "./court.js";
 import { $, esc } from "./util.js";
-import { sound } from "./audio.js";
+import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
@@ -82,7 +82,7 @@ function choose(i) {
   const s = CU.scene, c = s.ch[i];
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const r = resolveChoice(CU.g, s, c);
-  sound(r.ok === false || r.kill || r.gameover || r.revolt ? "hit" : "chime");
+  if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
   CU.result = r;
   if (r.dead) speak(null);
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }

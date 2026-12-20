@@ -179,6 +179,13 @@ export function sfx(kind, amount = 1) {
     for (let i = 0; i < n; i++) { const d = i * 0.055 + Math.random() * 0.025; tone(jit(2350 + (i % 3) * 420, 0.04), 0.14, "triangle", 0.05, d, 0.995); noiseHit(jit(6200, 0.15), 14, 0.05, 0.03, d); }
   } else if (kind === "harca") {   // kese hafifler: tok, aşağı inen iki ses
     tone(jit(880), 0.12, "triangle", 0.05, 0, 0.7); tone(jit(520), 0.18, "triangle", 0.045, 0.08, 0.6); noiseHit(1800, 4, 0.04, 0.05, 0.02);
-  } else if (kind === "yuksel") { tone(659, 0.18, "sine", 0.07); tone(988, 0.3, "sine", 0.06, 0.1); }
+  } else if (kind === "gorev") { tone(1047, 0.25, "sine", 0.06); tone(1568, 0.4, "sine", 0.05, 0.12); noiseHit(5200, 8, 0.02, 0.05, 0.02); }
+  else if (kind === "tamam") { tone(784, 0.2, "triangle", 0.06); tone(988, 0.2, "triangle", 0.06, 0.1); tone(1319, 0.5, "triangle", 0.06, 0.2); }
+  else if (kind === "altin") { for (const [f, d] of [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.38]]) tone(f, 0.45, "sawtooth", 0.025, d, 1); tone(1047, 0.9, "sine", 0.06, 0.38); }
+  else if (kind === "zafer") {   // kös ve zurna: davul vuruşları, üstünde yükselen bir nağme
+    for (const d of [0, 0.22, 0.44, 0.58]) noiseHit(110, 1.2, 0.22, 0.14, d, "lowpass");
+    for (const [f, d] of [[587, 0.1], [659, 0.3], [784, 0.5], [880, 0.7]]) tone(f, 0.3, "square", 0.02, d, 1);
+  } else if (kind === "bozgun") { noiseHit(90, 1, 0.2, 0.3, 0, "lowpass"); tone(330, 0.5, "sawtooth", 0.025, 0.1, 0.7); tone(247, 0.8, "sawtooth", 0.022, 0.45, 0.8); }
+  else if (kind === "yuksel") { tone(659, 0.18, "sine", 0.07); tone(988, 0.3, "sine", 0.06, 0.1); }
   else if (kind === "dus") { tone(392, 0.22, "sine", 0.07, 0, 0.8); tone(294, 0.35, "sine", 0.06, 0.12, 0.85); }
 }
