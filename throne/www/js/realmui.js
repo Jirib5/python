@@ -44,7 +44,7 @@ import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
 import { callout } from "./callout.js";
 import { person } from "./life.js";
-import { $, esc, clamp } from "./util.js";
+import { $, esc, clamp, firstSentence } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
 import { sound, sfx } from "./audio.js";
@@ -627,8 +627,8 @@ function reignEnd() {
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
 }
 function story(title, body, acts) {
-  const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = body.split(/\n\n+/);
-  modal(title, P(all.slice(0, 2)) + (all.length > 2 ? `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${P(all.slice(2))}</details>` : ""), acts || [{ text: _t("Devam"), main: true }], "", true);
+  const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = firstSentence(body.split(/\n\n+/));
+  modal(title, P(all.slice(0, 1)) + (all.length > 1 ? `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${P(all.slice(1))}</details>` : ""), acts || [{ text: _t("Devam"), main: true }], "", true);
   $("modal").classList.add("story");
   sound("story");
 }

@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.15.3: Hikâye pencerelerinde ilk bakışta tek cümle
 - 1.15.2: Sahnelerde ilk bakışta tek cümle, kısa kilit yazısı, Çarşı açıklamaları ⓘ altında; ilk gün görünen kelime 448
 - 1.15.1: Çarşı, Özellikler ve Aile sekmeleri sade; ilk gün görünen kelime 1121 → 553
 - 1.15.0: Yazı azaltma (Günlük, rehber, Bugün kartları kalktı; katmanlı metin, kısa düğmeler), birer birer görevler, ayrıntılı yüz ifadeleri, kese ve olay sesleri, danışman tek cümleleri, kısa cülus, yılın niyeti, savaş içi karar, rakip vezirler, animasyonlu kardeş sahnesi, Çetin zorluk ve meydan okumalar, gerileme kararları, yazım sadeleştirme

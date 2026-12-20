@@ -50,7 +50,7 @@ import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
-import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor } from "./util.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import "./ticker.js";
 import "./advisor.js";
@@ -90,9 +90,9 @@ hooks.story = (title, text) => {
 function showStory() {
   const it = storyQueue[0]; if (!it) return;
   sound("story");
-  // ilk iki paragraf görünür, gerisi "Ayrıntı" altında (1.15)
-  const ps = String(it[1] || "").split(/\n{2,}/);
-  const body = ps.length > 2 ? formatNarr(ps.slice(0, 2).join("\n\n")) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(2).join("\n\n"))}</details>` : formatNarr(it[1]);
+  // ilk bakışta tek parça (uzunsa ilk cümle), gerisi "Ayrıntı" altında
+  const ps = firstSentence(String(it[1] || "").split(/\n{2,}/));
+  const body = ps.length > 1 ? formatNarr(ps[0]) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(1).join("\n\n"))}</details>` : formatNarr(it[1]);
   modal(it[0], body, [
     { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
     ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
