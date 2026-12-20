@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-20, sürüm 1.15.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-20, sürüm 1.15.1 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.15.1 (lucid-dirac): ui.js çarşı/ozellik başlıkları title içinde tam metin, nextTierTxt kısa, tr-does yalnız açıkken; relLine kelimesiz; horse.js kilit kısa. Ölçüm: scratchpad olc.js (8081 eski, 8080 yeni).
 - 1.15.0 (lucid-dirac): yazı azaltma. ui.js bugun()/gorev() sade (activeGoals), gunluk ekranı ve nav kalktı (index.html, main.js TABS 1–6); rehber.js tek tek görev (g.cur, hooks.guideRow/Count/Title/Wait), story.js revealGoal; yeni ticker.js (kaynak değişimi çipi + audio.js sfx), yeni advisor.js (ay dönümü tek satır, yüzlü); talker.js face() EY tablosu (ayrıntılı ifadeler); court.js loyalExpr/exprOf, sahnelerde ex:{id:ifade}; courtui.js kısa düğme + 🪙/🎲, layered() Ayrıntı, drawKardesBg (bg "kardes"); realmui.js culusIntro kısa callout'lar, battleChoice (#rw-bdec), palaceBadges l etiketleri, pashaCard yüzleri; court.js NIYET/niyetMonth, rakip2/rakip3, timar/kafes gündemleri, AGENDA_TEST; uzak.js ZOR.cetin ve MEYDAN (data-rwp="mo:id"); sadeleştirme için tools/i18n/en_52.json eski çevirileri yeni anahtarlara taşır. Test: scratchpad gv_t, ex_t, tk_t, dvf_t, cin_t, adv_t, niy_t, bd_t, rk_t, kd_t, mo_t, dc_t.
 - 1.14.0 (lucid-dirac): court.js S_TABUT (bg "tabut") → S0; courtui.js drawTabutBg, arka sıra etiketleri başın üstünde + çakışma kaydırma; realmui.js renderTop #rw-reign (index.html, style.css .rw-reign); letters.js sokollu/baba alıcıları, recipients(), GAIN, letterTitle; scenes.js speakerOn oyuncuyu da çizer (dialog.js bubble.current()); yanginart.js drawYangin + events.js düğüm "art" (setArt, ARTS); arcs.js Yahya ve zar; divan.js members(); race.js kale/kamera; yillar.js kasaba.
 - 1.13.0 (lucid-dirac): sarayview.js: HALL_INFO + hallInfo(H), qPos(H) ve helpAt(sx,sy) ile "?" simgeleri (adlar yalnızca hover'da). Yardımcılar osmFlag, kadirga, revak, sivriKule, land0. realmui.js clickPalace: helpAt → modal ("Daireye gir" → openHall), yoksa hallAt → openHall. REALM_TEST.endMontage testler için açık.

@@ -98,7 +98,7 @@ const btn = (text, act, arg = "", o = {}) =>
   `<button type="button" class="b${o.s ? " s" : ""}${o.on ? " on" : ""}${o.main ? " main" : ""}" data-act="${act}" data-arg="${esc(arg)}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
 const relLine = (id, dim, name) => {
   const v = S.w.rels[id][dim], n = v >= 80 ? 5 : v >= 60 ? 4 : v >= 40 ? 3 : v >= 20 ? 2 : 1;
-  return `<div class="rel"><span>${name}</span><i aria-hidden="true">${"◆".repeat(n)}<u>${"◇".repeat(5 - n)}</u></i><em>${esc(relWord(id, dim))}</em></div>`;
+  return `<div class="rel" title="${esc(relWord(id, dim))}"><span>${name}</span><i aria-label="${esc(relWord(id, dim))}">${"◆".repeat(n)}<u>${"◇".repeat(5 - n)}</u></i></div>`;
 };
 const row = inner => `<div class="row">${inner}</div>`;
 const moodName = m => (MOODS[m] || [m])[0];
@@ -315,14 +315,14 @@ const SCREENS = {
     const person = id => {
       const c = CHAR[id];
       const away = c.away || (id === "baba" && fatherAway());
-      const role = (S.w.chapter >= 3 && c.sultanRole ? c.sultanRole : c.role) + " · " + (c.approx ? _t("yaklaşık ") : "") + c.age + _t(" yaşında") + (c.historical ? _t(" · tarihî kişi") : "");
+      const role = (S.w.chapter >= 3 && c.sultanRole ? c.sultanRole : c.role) + " · " + (c.approx ? _t("yaklaşık ") : "") + c.age + _t(" yaşında") + (c.historical ? " · 📜" : "");
       let inner = `<div class="person"><div class="pframe"><canvas data-portrait="${id}" aria-hidden="true"></canvas></div><div class="pinfo">`
         + p(role, "muted")
         + p(away ? _t("Bildiğin kadarıyla: ") + activityNow(id).replace(/\.$/, "") + "." : _t("Bu saatte: ") + lower(activityNow(id)) + ".");
       const tags = [];
       if (!away) tags.push(availableNow(id) ? _t`<span class="tag on">Görüşmeye uygun</span>` : _t`<span class="tag off">Şu an uygun değil</span>`);
       inner += `<div class="tagrow">${tags.join("")}</div></div></div>`;
-      inner += _t`<div class="rels"><b>Sana karşı</b>${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
+      inner += `<div class="rels">${relLine(id, "sevgi", _t("Sevgi"))}${relLine(id, "guven", _t("Güven"))}</div>`;
       let head = inner; inner = "";
       const pf = PROFILE[id];
       if (pf) {
@@ -339,7 +339,7 @@ const SCREENS = {
       if (fs.length) inner += _t`<div class="facts"><b>Bildiklerin</b><ul>${fs.map(f => `<li>${esc(f.short)} <em>${esc(srcName(f))}</em></li>`).join("")}</ul></div>`;
       if (total > fs.length) inner += p(fs.length ? _t("Onu tanıdıkça ve çevresindekilerle konuştukça daha çok şey öğrenirsin.") : _t("Onu henüz pek tanımıyorsun. Yakınındakilerle konuşarak ne sevdiğini öğrenebilirsin."), "small");
       if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p(_t("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin."), "small");
-      if (c.away && (id === "murad" || id === "ismihan")) head += p(_t("Kütahya'da değil. Odandaki yazı masasından ona mektup yazabilirsin."), "small");
+      if (c.away && (id === "murad" || id === "ismihan")) head += p("✉ " + _t("Uzakta: odandaki masadan mektup yaz."), "small");
       else if (c.away) head += p(_t("Kütahya'da değil."), "small");
       inner = head + (inner ? `<details class="pmore"><summary>${esc(_t("Ayrıntılar"))}</summary>${inner}</details>` : "");
       return card(S.w.chapter >= 3 && c.sultanName ? c.sultanName : c.name, inner);
