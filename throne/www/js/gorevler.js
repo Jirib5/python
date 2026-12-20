@@ -6,6 +6,7 @@ import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
 import { S, R, hooks, dayIndex, journal } from "./state.js";
 import { sceneEnterHooks } from "./scenes.js";
+import { minuteListeners } from "./sim.js";
 import { earn } from "./shop.js";
 import { addItibar } from "./horse.js";
 import { esc } from "./util.js";
@@ -71,7 +72,17 @@ export function offerQuest(sc, id, { yes, no, yesText, noText }) {
 
 // ---------- Bugün kartı
 hooks.questCard = questCard;
-hooks.questCount = () => { if (!S) return 0; const g = G(); return Object.entries(g.acc).filter(([id, a]) => QUESTS[id] && !a.end).length + (g.kesif < 2 ? 1 : 0); };
+hooks.questCount = () => { if (!S) return 0; const g = G(); return Object.entries(g.acc).filter(([id, a]) => QUESTS[id] && !a.end).length + (g.kesif < 2 && g.kShown ? 1 : 0) + (hooks.guideCount ? hooks.guideCount() : 0); };
+// Keşif görevi baştan değil, ilk başlangıç görevi bitince (ya da ikinci gün) bulanık ekranla gelir.
+minuteListeners.push(() => {
+  if (!S || R.scene || S.p.state !== "uyanik") return;
+  const g = G(); if (g.kShown || g.kesif >= 2) return;
+  const rb = S.w.rehber;
+  if (!(rb && rb.done && rb.done.gez) && dayIndex() < 1) return;
+  g.kShown = 1;
+  callout({ kind: "new", title: _t("Sarayın her binasına gir"), text: _t("Kilitli üç kapı da var."), gains: [[_t("Ödül"), "+40"]] });
+  R.html.gorev = null;
+});
 function questCard() {
   if (!S) return "";
   const g = G(), rows = [];
@@ -86,7 +97,9 @@ function questCard() {
     rows.push(`<li class="cur"><i aria-hidden="true">✦</i><span>${esc(q.t())}${q.who ? ` <em>${esc(q.who())}</em>` : ""}<small class="g-how">${esc(q.how())}</small></span></li>`);
   }
   const n = ALL().filter(k => g.seen[k]).length, nOpen = OPEN().filter(k => g.seen[k]).length;
-  if (g.kesif < 2) {
+  const gr = hooks.guideRow ? hooks.guideRow() : "";
+  if (gr) rows.unshift(gr);
+  if (g.kesif < 2 && g.kShown) {
     const tier = g.kesif < 1;
     const left = (tier ? OPEN() : ALL()).filter(k => !g.seen[k]).map(k => PLACES[k] ? PLACES[k].short : VAULT_NAMES[k]);
     rows.push(`<li${rows.length ? "" : ' class="cur"'}><i aria-hidden="true">${tier ? "⌂" : "🗝"}</i><span>${esc(tier ? _t("Sarayın her binasına gir") : _t("Kilitli yapılara da gir"))} <em>${tier ? nOpen + "/" + OPEN().length : n + "/" + ALL().length}</em>`

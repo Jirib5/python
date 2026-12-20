@@ -2591,3 +2591,15 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 .rw-reign b { font: 600 15px/1.1 var(--serif); }
 .rw-reign small { font: 11px/1.1 var(--serif); opacity: .8; }
 #realm.rw-palace .rw-reign { top: 4px; right: 6px; }
+/* 1.15: vezir kartında baş harf yerine yüz */
+.pn-pav { overflow: visible; width: 60px; height: 60px; }
+.pn-pav .pn-face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+/* 1.15: köşede simge-sayı bildirimi */
+#ticker { position: fixed; top: 64px; right: 14px; z-index: 9000; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+#ticker .tk { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 8px; border-radius: 999px; background: rgba(28,8,12,.88); box-shadow: 0 0 0 1px rgba(232,194,122,.45), 0 4px 14px rgba(0,0,0,.4); font: 700 15px var(--serif, serif); animation: tkIn .28s ease-out; transition: opacity .5s, transform .5s; }
+#ticker .tk i { font-style: normal; font-size: 16px; }
+#ticker .tk.up b { color: #b8e08a; }
+#ticker .tk.down b { color: #f08a7a; }
+#ticker .tk.out { opacity: 0; transform: translateY(-8px); }
+@keyframes tkIn { from { opacity: 0; transform: translateX(16px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #ticker .tk { animation: none; transition: none; } }

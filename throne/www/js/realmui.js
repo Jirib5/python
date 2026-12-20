@@ -48,7 +48,7 @@ import { modal, closeModal, toast } from "./ui.js";
 import { ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
 import { sound } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
-  ensureCourt, whoName, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  ensureCourt, whoName, PASHA_LOOK, exprOf, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, teftisLock, ensureAdl, LAYERS } from "./adalet.js";
@@ -630,7 +630,6 @@ function renderNav() {
     + b("fleet", _t("Donanma"), fleetTotal(G, G.player) + "")
     + b("court", _t("Divan"))
     + (C ? b("harem", _t("Harem"), C.harem && C.harem.huzur != null ? `${esc(_t("Huzur"))} <em class="${C.harem.huzur < 30 ? "bad" : C.harem.huzur < 50 ? "warn" : ""}">${Math.round(C.harem.huzur)}</em>` : null) : "")
-    + b("chron", _t("Günlük"))
     + b("menu", _t("Menü"))
     + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
   navTick(true);
@@ -955,7 +954,7 @@ function pashaCard(id) {
   const hue = [...id].reduce((t, ch) => t + ch.charCodeAt(0), 0) * 37 % 360;
   const pb = (k, t, act, o = {}) => `<button type="button" class="pn-ib${o.danger ? " danger" : ""}" data-rwp="${act}:${id}" title="${esc(t)}">${k}<span>${esc(o.l || t)}</span></button>`;
   return `<div class="pn-pasha${P.sad < 25 ? " bad" : ""}" title="${esc(d.bio)}">
-    <div class="pn-pav" style="--h:${hue}">${esc(ini)}<em title="${esc(off[1])}">${off[0]}</em></div>
+    <div class="pn-pav" style="--h:${hue}"><canvas class="pn-face" data-pface="${id}" aria-hidden="true"></canvas><em title="${esc(off[1])}">${off[0]}</em></div>
     <div class="pn-pai"><b>${esc(d.name)}</b><small>${esc(off[1])} · ${esc(_t`${pashaAge(G, id)} yaşında`)}${P.saved ? " · 🤝" : ""}${P.hoca ? " · 🎓" : ""}</small>
       <span class="pn-sk"><span title="${esc(_t("Sevk"))}">⚔ ${P.sevk}</span><span title="${esc(_t("Siyaset"))}">🏛 ${P.siyaset}</span><span title="${esc(_t("Deniz"))}">⚓ ${P.deniz}</span><span title="${esc(A ? _t("Ordu: ") + PROV[A.p].name : _t("İstanbul'da"))}">${A ? "🛡 " + esc(PROV[A.p].name) + " " + kfmt(A.n) : "🏛 " + esc(_t("İstanbul"))}</span></span>${bondRow(P)}</div>
     ${ring(P.sad, P.sad < 25 ? "#d0574a" : P.sad < 45 ? "#d9a04a" : "#9db37a", "❤", _t("Sadakat"), { cls: "sm" })}
@@ -979,6 +978,15 @@ function courtModal0() {
     { id: "mec", icon: "🕌", label: _t("Meclis"), html: P.mec },
     { id: "sar", icon: "🏰", label: _t("Saray"), html: P.sar },
   ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
+  paintFaces();
+}
+// Vezir kartlarında yüz: sadakat ifadeden okunur
+function paintFaces() {
+  document.querySelectorAll("#modal canvas[data-pface]").forEach(cv => {
+    const id = cv.dataset.pface, dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth || 48, h = cv.clientHeight || 48;
+    cv.width = w * dpr; cv.height = h * dpr; const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTalker(ctx, w / 2, h * 2.05, h * 2.6, "sen", { t: 1.2, look: PASHA_LOOK(id), expr: exprOf(G, id) || "dusunceli" });
+  });
 }
 // Güven, saygı, sevgi: sadakat bu üçünden beslenir
 function bondRow(P) {

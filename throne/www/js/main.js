@@ -52,6 +52,7 @@ import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
+import "./ticker.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
@@ -62,7 +63,7 @@ import { throneRels, showThrone } from "./taht.js";
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
-const TABS = ["bugun", "gorev", "saray", "carsi", "aile", "gunluk", "ozellik"];
+const TABS = ["bugun", "gorev", "saray", "carsi", "aile", "ozellik"];
 hooks.render = render;
 // Mektup: parşömen açılır, mühür kırılır
 function openLetter(i) {
@@ -70,7 +71,7 @@ function openLetter(i) {
   sound("page");
   modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : l.from === "ismihan" ? _t("Ablan İsmihan'dan mektup") : letterTitle(l.from), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
   $("modal").classList.add("letterm");
-  l.read = true; R.html.gunluk = null; render();
+  l.read = true; R.html.aile = null; render();
 }
 hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
@@ -159,10 +160,7 @@ const ACTIONS = {
   heybe(id) { sound("click"); heybeInfo(id, modal, ACTIONS.use); },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
-  guideoff: () => { settings.guide = false; saveSettings(); R.html = {}; render(); toast(_t("Rehber gizlendi. İstersen Ayarlar'dan yeniden açabilirsin.")); },
   preview: () => { closeModal(); showPreview(); },
-  jfrom: () => { sound("click"); R.jBack = 1; showTab("gunluk"); },
-  jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
   letter: i => openLetter(+i),
   settings() {
     // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
@@ -182,7 +180,7 @@ const ACTIONS = {
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Günlük görevler ve ipuçları")) + `<div class="st-acts">`
+    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("Başlangıç görevleri"), settings.guide !== false, _t("İlk günlerde birer birer verilen görevler")) + `<div class="st-acts">`
       + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
       + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
@@ -291,7 +289,7 @@ document.addEventListener("keydown", e => {
     else if (R.scene) R.scene.leave();
     else if (R.tab !== "bugun") showTab("bugun");
   } else if (e.key === " " && isPremium()) { e.preventDefault(); speedClick(); }
-  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-7]$/.test(e.key)) showTab(TABS[+e.key - 1]);
+  else if (!R.scene && $("modal").hidden && $("title").hidden && /^[1-6]$/.test(e.key)) showTab(TABS[+e.key - 1]);
 });
 
 // ---------- kayıt: sayfa gizlenirken

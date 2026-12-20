@@ -4,7 +4,7 @@ import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { earn } from "./shop.js";
 import { mapLearn } from "./harita.js";
-import { callout, pctGain, pct, pctSigned } from "./callout.js";
+import { callout, calloutOpen, pctGain, pct, pctSigned } from "./callout.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -86,6 +86,21 @@ export function checkGoals() {
   }
 }
 export const goalDone = g => S.w.goalsDone.includes(S.w.chapter + ":" + g.id);
+// Hedefler birer birer verilir (1.15): bulanık ekranla gelir, bitince listeden kalkar.
+const shownList = () => S.w.goalsShown ||= [];
+export const goalShown = g => shownList().includes(S.w.chapter + ":" + g.id);
+export const activeGoals = () => chapter().goals.filter(g => goalShown(g) && !goalDone(g));
+function revealGoal() {
+  if (activeGoals().length || R.scene || calloutOpen() || S.p.state !== "uyanik") return;
+  // ilk gün önce başlangıç görevi gelsin
+  if (hooks.guideWait && hooks.guideWait()) return;
+  const g = chapter().goals.find(x => !goalDone(x) && !goalShown(x));
+  if (!g) return;
+  shownList().push(S.w.chapter + ":" + g.id);
+  hooks.sound("page");
+  callout({ kind: "new", title: g.text.split(/[:(]/)[0].trim(), text: g.how || "" });
+  R.html.bugun = null; R.html.gorev = null;
+}
 // Taht hazırlığı yüzdesi (1.11.0): bütün bölümlerin hedefleri %60, itibar %20, bitirilen görevler ve büyük işler %20.
 export function tahtPct() {
   if (!S) return 0;
@@ -103,6 +118,7 @@ hooks.tahtPct = () => tahtPct();
 minuteListeners.push(m => {
   const k = c();
   checkGoals();
+  revealGoal();
   if (k.taht && !k.taht_hazir && tahtPct() >= 100 && S.p.state === "uyanik" && !R.scene) {
     k.taht_hazir = 1;
     callout({ kind: "gold", title: _t("Tahta çıkabilirsin"), text: _t("Hazırlığın tamam. Zamanı geldiğinde tahta yürüyebilirsin; aradan yıllar geçecek."),

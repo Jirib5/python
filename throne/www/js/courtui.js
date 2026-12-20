@@ -2,7 +2,7 @@
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
 import { _t } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
-import { PASHA_LOOK, whoName, resolveChoice, choiceLock, chancePct, chanceOf, scaledCost } from "./court.js";
+import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chancePct, chanceOf, scaledCost } from "./court.js";
 import { $, esc } from "./util.js";
 import { sound } from "./audio.js";
 import { toast } from "./ui.js";
@@ -329,6 +329,7 @@ function candle(ctx, x, y, h, t) {
   ctx.fillStyle = "#efe4cc"; ctx.fillRect(x - s * 0.12, y - s * 0.7, s * 0.24, s * 0.7);
   ctx.fillStyle = "#ffcc66"; ctx.beginPath(); ctx.ellipse(x, y - s * 0.85, s * 0.07, s * 0.16 * fl, 0, 0, TAU); ctx.fill();
 }
+const faceOf = id => (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] || exprOf(CU.g, id) || "dusunceli";
 function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
@@ -337,7 +338,7 @@ function drawPeople(ctx, w, h, t, bg, now) {
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
     const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);
-    drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, look: PASHA_LOOK(id), expr: EXPR[id] || "dusunceli", dir: x > w / 2 ? -1 : 1 });
+    drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, look: PASHA_LOOK(id), expr: CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf(id), dir: x > w / 2 ? -1 : 1 });
     const fs = Math.max(11, h * 0.026);
     tags.push([x, floor - h * 0.02 - sz * 1.0 - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
   });
@@ -346,7 +347,7 @@ function drawPeople(ctx, w, h, t, bg, now) {
   if (sp) {
     const talk = Math.max(0, 1 - (now - CU.talkT) / 3200);
     const x = w * 0.28, sz = h * 0.78;
-    drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: CU.result && CU.result.ok === false ? "endiseli" : EXPR[sp] || "dusunceli" });
+    drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: CU.result ? (CU.result.ok === false ? "endiseli" : CU.result.ok ? "mutlu" : faceOf(sp)) : faceOf(sp) });
     nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * 1.06), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
   // arkadakilerin adları en son: sedirin ve öndeki konuşanın üstünde kalır, yüzleri örtmez

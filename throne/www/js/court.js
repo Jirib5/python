@@ -169,6 +169,9 @@ const fx = {
   allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
+// Paşanın yüzü sadakatini söyler (1.15): yazı yerine ifade
+export const loyalExpr = sad => sad >= 75 ? "mutlu" : sad >= 55 ? "gururlu" : sad >= 40 ? "dusunceli" : sad >= 25 ? "supheli" : "ofkeli";
+export const exprOf = (g, id) => { const P = g && g.court && g.court.p[id]; return P && P.alive !== false && P.sad != null && !P.sultan ? loyalExpr(P.sad) : null; };
 // Rasathâne dairesi (daire.js) ile 1580 fetvası: daire.js'i içe aktarmadan durum değişir
 const rasatFetvaDone = g => { const K = g.court.ks; if (K && K.done) K.done.rasatFetva = 1; else g.court.ks = { done: { rasatFetva: 1 }, last: {}, next: monthIdx(g) + 8, pend: [] }; };
 const rasatGone = g => { const D = g.court.dr; if (D && D.b) { delete D.b.rasat; D.yik = monthIdx(g); D.zic = null; } rasatFetvaDone(g); };
