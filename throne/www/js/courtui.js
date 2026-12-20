@@ -121,6 +121,7 @@ export function drawCourtFrame(now) {
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   const bg = sceneBg(CU.scene);
   if (bg === "divan") drawDivanBg(ctx, W, H, t); else if (bg === "sefer") drawCampBg(ctx, W, H, t); else if (bg === "sehir") drawStreetBg(ctx, W, H, t);
+  else if (bg === "tabut") drawTabutBg(ctx, W, H, t);
   else if (bg === "liman") drawHarborBg(ctx, W, H, t); else if (bg === "harem") drawHaremBg(ctx, W, H, t); else drawNightBg(ctx, W, H, t);
   if (bg === "gece") candle(ctx, W * 0.5, H * 0.7, H, t);
   drawPeople(ctx, W, H, t, bg, now);
@@ -156,6 +157,52 @@ function drawDivanBg(ctx, w, h, t) {
   ctx.fillStyle = "#7a1c1c"; ctx.fillRect(0, h * 0.63, w, h);
   ctx.strokeStyle = "rgba(232,194,122,.35)"; ctx.lineWidth = 2; ctx.strokeRect(w * 0.04, h * 0.66, w * 0.92, h * 0.4);
   for (let i = 0; i < 6; i++) { ctx.fillStyle = "rgba(232,194,122,.18)"; ctx.beginPath(); ctx.ellipse(w * (0.12 + i * 0.152), h * 0.9, w * 0.035, h * 0.03, 0, 0, TAU); ctx.fill(); }
+}
+// Aralık 1574, Orta Kapı önü: babanın tabutunun ardından beş küçük tabut. Kar yağıyor.
+function drawTabutBg(ctx, w, h, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#3a4458"); g.addColorStop(0.6, "#7a7c86"); g.addColorStop(1, "#4a4a50"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const gy = h * 0.74;
+  // sur ve Orta Kapı (iki sivri kuleli)
+  ctx.fillStyle = "#5a5a62"; ctx.fillRect(0, h * 0.3, w, gy - h * 0.3);
+  ctx.fillStyle = "#4e4e56"; for (let x = 0; x < w; x += h * 0.05) ctx.fillRect(x, h * 0.27, h * 0.03, h * 0.035);
+  const gx = w * 0.78, tw = h * 0.11;
+  for (const k of [-1, 1]) {
+    const tx = gx + k * h * 0.13 - tw / 2;
+    ctx.fillStyle = "#62626a"; ctx.fillRect(tx, h * 0.2, tw, gy - h * 0.2);
+    ctx.fillStyle = "#2e3442"; ctx.beginPath(); ctx.moveTo(tx - tw * 0.08, h * 0.2); ctx.lineTo(tx + tw / 2, h * 0.02); ctx.lineTo(tx + tw * 1.08, h * 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c8c8cc"; ctx.beginPath(); ctx.moveTo(tx + tw * 0.2, h * 0.14); ctx.lineTo(tx + tw / 2, h * 0.02); ctx.lineTo(tx + tw * 0.8, h * 0.14); ctx.closePath(); ctx.fill();   // karlı uç
+  }
+  ctx.fillStyle = "#6a6a72"; ctx.fillRect(gx - h * 0.08, h * 0.3, h * 0.16, gy - h * 0.3);
+  ctx.fillStyle = "#1a1c24"; ctx.beginPath(); ctx.moveTo(gx - h * 0.05, gy); ctx.lineTo(gx - h * 0.05, h * 0.48); ctx.quadraticCurveTo(gx, h * 0.4, gx + h * 0.05, h * 0.48); ctx.lineTo(gx + h * 0.05, gy); ctx.closePath(); ctx.fill();
+  // servi ağaçları
+  for (const cx of [w * 0.08, w * 0.2, w * 0.52]) { ctx.fillStyle = "#1e2e26"; ctx.beginPath(); ctx.ellipse(cx, h * 0.42, h * 0.025, h * 0.2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(220,224,230,.5)"; ctx.beginPath(); ctx.ellipse(cx - h * 0.005, h * 0.3, h * 0.012, h * 0.05, 0, 0, TAU); ctx.fill(); }
+  // karlı zemin
+  ctx.fillStyle = "#c9cbd0"; ctx.fillRect(0, gy, w, h - gy);
+  ctx.fillStyle = "rgba(120,124,134,.35)"; ctx.fillRect(0, gy + h * 0.1, w, h * 0.04);
+  // alay: kapıdan sola doğru ağır ağır
+  const step = h * 0.16, drift = Math.min(t * h * 0.004, w * 0.05), base = w * 0.13 - drift;
+  const carrier = (x, y, s) => {
+    ctx.fillStyle = "#1c1e26"; ctx.beginPath(); ctx.moveTo(x - s * 0.07, y - s * 0.62); ctx.lineTo(x + s * 0.07, y - s * 0.62); ctx.lineTo(x + s * 0.1, y); ctx.lineTo(x - s * 0.1, y); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - s * 0.7, s * 0.09, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#e8e4dc"; ctx.beginPath(); ctx.ellipse(x, y - s * 0.79, s * 0.1, s * 0.07, 0, 0, TAU); ctx.fill();   // ak sarık
+  };
+  const coffin = (x, s, big) => {
+    const y = gy + h * 0.06, L = s * (big ? 1.25 : 0.85), top = y - s * 0.66;
+    carrier(x - L * 0.38, y, s); carrier(x + L * 0.38, y, s);
+    ctx.fillStyle = big ? "#1e4a2e" : "#2a5a3a";
+    ctx.beginPath(); ctx.moveTo(x - L / 2, top); ctx.lineTo(x - L / 2, top - s * 0.2); ctx.lineTo(x - L / 2 + s * 0.08, top - s * 0.3); ctx.lineTo(x + L / 2 - s * 0.08, top - s * 0.3); ctx.lineTo(x + L / 2, top - s * 0.2); ctx.lineTo(x + L / 2, top); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(220,190,110,.75)"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(x - L / 2, top - s * 0.04); ctx.lineTo(x + L / 2, top - s * 0.04); ctx.stroke();
+    // baş ucunda kavuk
+    const kx = x - L / 2 + s * 0.06, ky = top - s * 0.34;
+    ctx.fillStyle = "#f0ece4"; ctx.beginPath(); ctx.ellipse(kx, ky, s * (big ? 0.12 : 0.08), s * (big ? 0.09 : 0.06), 0, 0, TAU); ctx.fill();
+    if (big) { ctx.fillStyle = "#8a1a1a"; ctx.fillRect(kx - s * 0.04, ky - s * 0.16, s * 0.08, s * 0.08); }
+    carrier(x, y + h * 0.01, s * 0.96);
+  };
+  const s0 = h * 0.2;
+  for (let i = 5; i >= 0; i--) { const x = base + i * step + (i ? step * 0.3 : 0); if (x > -step && x < w + step) coffin(x, s0 * (i ? 0.9 : 1.05), !i); }
+  // kar
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  for (let i = 0; i < 70; i++) { const fx = ((i * 97.3 + t * 9 * (1 + (i % 3) * 0.3)) % w + w) % w, fy = ((i * 53.7 + t * h * 0.05 * (1 + (i % 4) * 0.2)) % h); ctx.beginPath(); ctx.arc(fx + Math.sin(t + i) * 4, fy, 1 + (i % 3) * 0.6, 0, TAU); ctx.fill(); }
 }
 function drawNightBg(ctx, w, h, t) {
   const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#12182a"); g.addColorStop(1, "#0a0c14"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -291,7 +338,8 @@ function drawPeople(ctx, w, h, t, bg, now) {
   back.forEach((id, i) => {
     const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);
     drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, look: PASHA_LOOK(id), expr: EXPR[id] || "dusunceli", dir: x > w / 2 ? -1 : 1 });
-    tags.push([x, floor + h * 0.075, whoName(CU.g, id), Math.max(11, h * 0.028)]);
+    const fs = Math.max(11, h * 0.026);
+    tags.push([x, floor - h * 0.02 - sz * 1.0 - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
   });
   if (bg === "harem") { ctx.fillStyle = "#6a1e3a"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
@@ -302,5 +350,13 @@ function drawPeople(ctx, w, h, t, bg, now) {
     nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * 1.06), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
   // arkadakilerin adları en son: sedirin ve öndeki konuşanın üstünde kalır, yüzleri örtmez
+  // çakışan etiketleri sırayla yukarı kaydır
+  const box = a => { ctx.font = `600 ${a[3]}px "Cormorant Garamond", Georgia, serif`; const tw = ctx.measureText(a[2]).width + a[3] * 1.4; return [a[0] - tw / 2, a[0] + tw / 2]; };
+  tags.forEach((a, i) => {
+    for (let k = 0; k < 4; k++) {
+      const [l, r] = box(a), hit = tags.slice(0, i).some(b => { const [bl, br] = box(b); return l < br + 4 && r > bl - 4 && Math.abs(a[1] - b[1]) < a[3] * 1.8; });
+      if (!hit) break; a[1] -= a[3] * 1.9;
+    }
+  });
   tags.forEach(a => nameTag(ctx, ...a));
 }
