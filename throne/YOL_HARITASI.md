@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.12.0: Konuşma baloncukları, bulanık soru ekranı, ayak/nefes/nal sesleri, hediye elden ele, ok halkaları kalktı, sipahi 5 can
 - 1.11.0: Görevler sekmesi (Görevler + İpuçları), bulanık ekran duyuruları, taht hazırlığı yüzdesi, sofra hatası, zorunlu okul, yarış duyurusu, 24 saat şifahane
 - 1.10.0: Rapor 2: kayıp sahnesi, kilitli seçenek ipucu, kısa sonuç bildirimi, birimler, liman/harem arka planı, ordugâh, cülus ve ulufe hataları
 - 1.09.0: Odalar, oyuncu figürü, çarşı/kervansaray, mutfak tarifleri, satranç kuralları, Karagöz, divan meclisi, eşya taşıma/yürüme sahneleri, 532 çeviri

@@ -7,7 +7,7 @@ import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from 
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
-import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import "./letters.js";
@@ -44,7 +44,7 @@ import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
-import { settings, saveSettings, setSound, initAudio, sound } from "./audio.js";
+import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
@@ -77,6 +77,7 @@ hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
 hooks.notice = (t, x, k) => { notice(t, x, k); };
 hooks.openWorld = (done, o = {}) => { R.hold = true; openHarita({ ...o, onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
 hooks.sound = sound;
+hooks.stepSound = place => sound("step", surfaceOf(place));
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 // Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
 const storyQueue = [];
@@ -239,6 +240,7 @@ const ACTIONS = {
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
+  if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) { $("story").classList.add("dlg-play"); bubble.start(R.scene.dlg, R.scene.dlgEnd); return; }
   if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
   if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
@@ -309,6 +311,7 @@ if (resizeObs) for (const el of [document.querySelector(".art"), document.queryS
 // ---------- animasyonlu işte resme dokunmak: Premium'da iş hızlanır; ücretsiz oyunda
 // küçük bir öneri çıkar (isteğe bağlı reklamla o işi hızlandır). Öneri kendiliğinden kaybolur.
 $("art").addEventListener("click", () => {
+  if (bubble.active()) { bubble.next(); sound("page"); return; }
   const r = hurryAction();
   if (r === "fast") toast(_t("İş hızlandı."));
   else if (r === "offer") hurryOffer();

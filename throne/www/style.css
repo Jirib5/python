@@ -2531,3 +2531,37 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
   #callout .co-btns .b { min-width: 130px; }
 }
 @media (max-height: 560px) { #callout .co-card:has(.co-art) .co-text, #callout .co-card:has(.co-art) .co-gains { margin-left: 0; margin-right: 0; } }
+/* 1.11.1 Konuşma baloncuğu ve bulanık soru ekranı */
+#sc-bubble { position: absolute; z-index: 3; top: 5%; left: 36%; right: 4%; max-width: 460px; padding: 12px 16px 10px; border-radius: 18px; background: #f7eedb; color: #2a170e; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 2px #c9a24a; cursor: pointer; font: 18px/1.45 var(--serif); }
+#sc-bubble[hidden] { display: none; }
+#sc-bubble::after { content: ""; position: absolute; left: 18px; bottom: -16px; border: 10px solid transparent; border-top: 16px solid #f7eedb; border-bottom: 0; filter: drop-shadow(0 2px 0 #c9a24a); }
+#sc-bubble.me { left: auto; right: 4%; background: #e3eef4; }
+#sc-bubble.me::after { left: auto; right: 22px; border-top-color: #e3eef4; }
+#sc-bubble .bb-who { display: block; font: 600 12px/1.2 var(--sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #8a2a22; margin-bottom: 3px; }
+#sc-bubble.me .bb-who { color: #2c5a7a; }
+#sc-bubble .bb-n { display: block; margin-top: 6px; font: 11px/1 var(--sans, sans-serif); color: #8a6a4a; text-align: right; }
+#sc-bubble.pop { animation: bbPop .28s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes bbPop { from { transform: translateY(6px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.story.dlg .narr { margin-bottom: 8px; }
+.dlg-hint { margin: 4px 0 10px; font-size: 14px; color: var(--beige); cursor: pointer; }
+.dlg-hint u { color: var(--gold-hi); text-underline-offset: 3px; }
+.story.dlg-play .choices > .b { display: none; }
+.story.dlg-play .choices .ch-exits { margin-top: 0; }
+#scene.asking { grid-template-columns: minmax(0, 62%) minmax(0, 1fr); transition: grid-template-columns .35s; }
+#scene.asking .story { filter: blur(7px) brightness(.6); pointer-events: none; user-select: none; }
+#sc-ask { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: 38%; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+#sc-ask[hidden] { display: none; }
+#sc-ask .ask-card { width: 100%; max-width: 420px; animation: coIn .35s both; }
+#sc-ask .ask-who { display: block; font: 600 12px/1.2 var(--sans, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); margin-bottom: 4px; }
+#sc-ask .ask-q { margin: 0 0 12px; font: 22px/1.35 var(--serif); color: #fff3d8; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+#sc-ask .ask-ch { display: flex; flex-direction: column; gap: 8px; }
+#sc-ask .ask-ch .b { width: 100%; text-align: left; }
+@media (orientation: portrait) and (max-width: 760px) {
+  #scene.asking { grid-template-columns: minmax(0, 1fr); }
+  #sc-ask { top: auto; width: 100%; height: 55%; }
+  #sc-bubble { left: 30%; font-size: 16px; }
+}
+#sc-bubble.narr { background: rgba(28, 10, 12, .88); color: #f0e2c6; font-style: italic; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(232,194,122,.5); }
+#sc-bubble.narr::after { display: none; }
+#sc-bubble.narr .bb-n { color: #c9a77a; }
+.dlg-note { margin: 0 0 8px; font-size: 13.5px; color: var(--beige); opacity: .85; }

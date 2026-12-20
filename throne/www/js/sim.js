@@ -58,7 +58,9 @@ export async function travel(to) {
   const from = S.p.loc;
   S.p.travel = { from, to, start: S.t, min };
   setState("yolda");
-  await spend(min);
+  let iv = null;
+  if (hooks.stepSound) { let k = 0; iv = setInterval(() => hooks.stepSound(k++ % 2 ? from : to), 420); }
+  try { await spend(min); } finally { if (iv) clearInterval(iv); }
   S.p.travel = null;
   setLoc(to);
   setState("uyanik");

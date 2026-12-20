@@ -406,10 +406,10 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
   // sen solda hediyeyi uzatırsın; karşındaki sağda, hediye açılınca yüzü değişir
   const ts = Math.min(h * 0.85, w * 0.42), fy = h - ts * 0.9;
   drawTalker(ctx, w * 0.2, h + ts * 0.03, ts, "sen", { t, look, expr: "mutlu", gesture: t < 1.2 ? 1 : 1 - fly, seed: 1 });
-  drawTalker(ctx, w * 0.8, h + ts * 0.03, ts, ex.to, { t, dir: -1, expr: joy > 0.5 ? ex.faceAfter || "mutlu" : ex.face || "dusunceli", talk: joy > 0.4 && t < 3.4 ? 1 : 0, seed: 3 });
+  drawTalker(ctx, w * 0.8, h + ts * 0.03, ts, ex.to, { t, dir: -1, expr: joy > 0.5 ? ex.faceAfter || "mutlu" : ex.face || "dusunceli", talk: joy > 0.4 && t < 3.4 ? 1 : 0, gesture: fly > 0.55 ? 1 : 0, seed: 3 });
   nameTag(ctx, w * 0.2, h - fs * 2.1, _t("Sen"), fs); nameTag(ctx, w * 0.8, h - fs * 2.1, ex.name || "", fs);
-  // kutu yay çizerek süzülür
-  const bx = w * 0.2 + (w * 0.6) * fly, by = h * 0.62 - Math.sin(fly * Math.PI) * h * 0.28 + Math.sin(t * 5) * (1 - fly) * 2;
+  // kutu elden ele geçer: senin elinden onun eline, el hizasında (atılmaz)
+  const bx = w * 0.32 + (w * 0.36) * fly, by = h - ts * 0.3 - Math.sin(fly * Math.PI) * ts * 0.04 + Math.sin(t * 5) * (1 - fly) * 1.5;
   const bs = s * 0.14;
   if (opened < 1 || !ex.fav) giftBox(ctx, bx, by, bs, opened, "#E8C27A");
   // ışıltı ve kalpler

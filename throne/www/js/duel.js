@@ -9,7 +9,7 @@ import { drawFlat } from "./flat.js";
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 3, lives = 3, onEvent } = {}) {
+export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };

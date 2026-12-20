@@ -89,8 +89,8 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       }
     }
     function frame(now) {
-      // bonus halka: ok yokken arada bir belirir
-      if (!L.kind && !done && !flying && !bonus && now - ready > 900 && Math.random() < 0.004) {
+      // bonus halka (kapalı)
+      if (false) {   // 1.12: hedefin üstünde beliren altın halkalar kaldırıldı (kafa karıştırıyordu)
         const an = Math.random() * Math.PI * 2, rr = 0.35 + Math.random() * 0.75;
         bonus = { x: Math.cos(an) * rr, y: Math.sin(an) * rr * 0.8, from: now, to: now + 1700 };
       }

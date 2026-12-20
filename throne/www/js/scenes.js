@@ -17,7 +17,8 @@ import { drawFlat } from "./flat.js";
 import { drawSpeakerFlat, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
-import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking } from "./text.js";
+import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
+import { parseDialog, makeBubble } from "./dialog.js";
 import { settings, animSound } from "./audio.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
@@ -60,21 +61,59 @@ export const sceneExtras = [];
 export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
+// Konuşma baloncuğu ve soru ekranı (1.11.1)
+export const bubble = makeBubble();
+function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
+function askOn(q, list, isExit) {
+  const acts = list.map((c, i) => [c, i]).filter(([c]) => !isExit(c));
+  if (!acts.length) return;
+  let a = $("sc-ask");
+  if (!a) { a = document.createElement("div"); a.id = "sc-ask"; $("scene").appendChild(a); }
+  const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
+  a.innerHTML = `<div class="ask-card">${q.who ? `<b class="ask-who">${esc(q.who)}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
+    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</button>`).join("")
+    + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
+  a.hidden = false; $("scene").classList.add("asking");
+}
+// Soru sahnesi: resim büyür, sağ taraf bulanıklaşır, soru ve cevaplar bulanık alanda çıkar
+export function sceneAsk(sc, who, q, list) {
+  sc.setChoices(list);
+  askOn({ who, t: q }, sc.choices, c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text)));
+}
+export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); if (st) st.classList.remove("dlg", "dlg-play"); }
 const EXIT_RE = /^(Ayrıl|Geri|Geri dön|Vazgeç|Cancel|Never mind)$|^(Leave|Back|Go back|Get up)\b|\s(çık|ayrıl|kalk)$/i;
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => {
     sc.text = t;
     const parts = splitNarr(t), g = $("sc-gains");
-    $("sc-narr").innerHTML = parts.story;
+    // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
+    dialogReset();
+    const raw = String(t || "").split(/\n{2,}/).filter(p => !SIDE.test(p.trim()) && !/^(İpucu|Kritik|Öğrendin|Clue|Critical|Learned):/.test(p.trim())).slice(-4).join("\n\n");
+    const spk = sc.speaker && CHAR[sc.speaker] ? CHAR[sc.speaker].name.replace(/^(Şehzade|Bahçıvan) /, "") : "";
+    const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, spk, sc.lastSocial ? 0.2 : 0.6);
+    if (dl) {
+      const st = $("story"); st.classList.add("dlg", "dlg-play");
+      $("sc-narr").innerHTML = `<p class="dlg-hint" data-replay="1">💬 ${esc(_t("Konuşma resimde: baloncuğa dokundukça ilerler."))} <u>${esc(_t("Baştan oku"))}</u></p>` + (dl.notes || []).map(n => `<p class="dlg-note">${esc(n)}</p>`).join("");
+      if (!sc.speaker) { const id = speakerOf(dl.find(l => !l.me) ? dl.find(l => !l.me).who : ""); if (id && hasTalker(id)) sc.speaker = id; }
+      sc.dlg = dl;
+      bubble.start(dl, sc.dlgEnd = () => {
+        st.classList.remove("dlg-play");
+        const last = bubble.last();
+        if (last && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
+      });
+    }
+    if (!dl) $("sc-narr").innerHTML = parts.story;
     if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">${/gain loss/.test(parts.side) ? _t("Değişim") : _t("Kazandıkların")}</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
     if (settings.voice && t) speak(t.split(/\n{2,}/).slice(-2).join("\n\n"));
   };
   sc.addText = t => sc.setText(sc.text + t);
+  const isExitC = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
   sc.setChoices = list => {
     sc.choices = list;
+    askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
-    const isExit = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
+    const isExit = isExitC;
     const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + `<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
@@ -94,8 +133,11 @@ export function makeScene(def) {
     if (R.idleTired) {   // bugün çok oyalandın: boş işin kazancı ve dinlendirmesi azalır
       R.idleTired = false; a = { ...a, traits: Object.fromEntries(Object.entries(a.traits || {}).map(([k, v]) => [k, v > 0 ? v * 0.3 : v])), mental: a.mental < 0 ? a.mental * 0.4 : a.mental };
     }
-    const who = a.who || (a.kind === "sosyal" ? speakerOf(a.title) : null);
+    const talky = a.kind === "sosyal" || /sohbet|konuş|soru|sorüyor|dinliyor|anlatıyor|chat|talk|ask|listen/i.test(a.title);
+    const who = a.who || (talky ? speakerOf(a.title) : null);
     sc.speaker = who && hasTalker(who) ? who : null;
+    sc.lastSocial = talky || !!who;
+    dialogReset();
     $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
@@ -106,7 +148,7 @@ export function makeScene(def) {
     }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
-    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode) : () => {};
+    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc) : () => {};
     let r; try { r = await perform(a); } finally { stopSnd(); }
     if (sc.anim) { sc.anim = null; drawArt(); }
     bl.hidden = true; sc.busy = false;
@@ -973,7 +1015,7 @@ export function openScene(id) {
 }
 
 export function closeScene() {
-  stopSpeaking();
+  stopSpeaking(); dialogReset();
   const sc = R.scene;
   R.scene = null;
   if (sc && sc.exit) sc.exit();

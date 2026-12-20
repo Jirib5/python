@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.12.0: Konuşma baloncukları, soru ekranı, sesler
+
+- **Konuşma baloncukları:** biriyle konuşunca anlatım satırları sağ panelden kalkıyor; sözler resmin üstünde baloncukla cümle cümle çıkıyor, resme ya da baloncuğa dokundukça ilerliyor. Konuşan kişi (ad etiketiyle) baloncuğun altında duruyor; senin sözlerin mavi baloncukta sağda. Uzun anlatım koyu, italik bir satır olarak aynı akışa giriyor; parantez içindeki oyun ipuçları sağda kısa not olarak kalıyor. Sağ tarafta konuşma sürerken yalnızca kazançlar ve "Ayrıl" görünüyor; "Baştan oku" ile konuşma yeniden oynatılabiliyor.
+- **Soru ekranı:** son söz bir soruysa ya da hoca kitap sorusu soruyorsa resim büyüyor, sağ taraf bulanıklaşıyor; soru ve cevaplar bulanık alanın üstünde çıkıyor.
+- **Sesler:** zemine göre ayak sesi (taş, tahta, çimen), koşarken nefes, at binerken nal sesi, yük taşırken soluk; haritada yürürken adım sesleri.
+- **Hediye** artık atılmıyor: el hizasında senin elinden karşındakinin eline geçiyor, o da elini uzatıyor.
+- **Ok talimi:** hedefin üstünde beliren altın halkalar kaldırıldı.
+- **Zırhlı sipahi** düelloda 5 canla başlıyor.
+
 ## 1.11.0: Görevler sekmesi ve bulanık ekran duyuruları
 
 - **Görevler sekmesi:** görevler Bugün ekranından ayrı bir sekmeye taşındı. İçinde iki bölüm var: Görevler (üstlenilen işler, bölüm hedefleri, taht hazırlığı çubuğu) ve İpuçları (bilinen ipuçları ve "İpuçlarını birleştir" düğmesi). Bugün ekranında kısa bir özet kalıyor.
