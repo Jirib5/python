@@ -3544,5 +3544,14 @@
 "1fff5b26358c": "Already running.",
 "3130e41a64e4": "You don't meet this condition right now.",
 "df71bc5c4efa": ": started. Each year kept gives glory +2.",
-"d8dc61bd507b": "Challenges:"
+"d8dc61bd507b": "Challenges:",
+"661c52e69ae4": "Needs {} renown (you have {})",
+"d37e7f29d95f": "<div class=\"shophead\"><div><h1>Courtyard · Hacı Ömer's chests</h1><p class=\"sub\">Kaftans, furs, aigrettes.</p></div><div class=\"purse\"><i></i><b>{}</b><span>akçe</span></div>",
+"dd2cc324996e": "<div class=\"shophead\"><div><h1>Bazaar</h1><p class=\"sub\" title=\"{}\">🕗 08:00–18:00 · 💰 {}</p>{}</div><div class=\"purse\"><i></i><b>{}</b><span>akçe</span></div></div>",
+"abc14427fef9": "Hacı Ömer, the palace merchant, opens his stall in the courtyard at 08:00 and closes it in the afternoon at 18:00. Your allowance comes every Friday: {} akçe a week. Only those who know people can tell you what they like.",
+"ae8b0e2f35c9": "Friday: +{} akçe",
+"362bd29e204c": "growth {} ({}%)",
+"00d0ddd26c68": "<div class=\"tr-head\"><div><h1>Traits</h1><p class=\"sub\" title=\"{}\">{}</p></div>",
+"abe6f84735e9": "Your traits grow slowly with what you do, depending on your fatigue. Each rank is harder than the last: the higher you go, the less the same work gives.",
+"8721f3571d6d": "You are {} years old."
 }
