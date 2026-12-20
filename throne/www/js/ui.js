@@ -189,17 +189,17 @@ const SCREENS = {
         acts += `<span class="tag">🔒 ${esc(it.special === "sup" ? _t("Yalnız kurucu destekçilere") : it.special === "prem" ? _t("Premium günlük ihsanıyla açılır") : it.special === "kervan" ? _t("Yalnız Hacı Ömer'in kervanı getirir") : it.special === "sehir" ? _t("Yalnız Kütahya çarşısında") : _t("Yedi gün üst üste günlük ihsanını al"))}</span>`;
       } else if (it.kind === "horse") {
         if (owned) acts += horseState().cur === it.id ? _t`<span class="tag on">Bindiğin at</span>` : btn(_t("Bu ata geç"), "ride", it.id, { main: true }) + sellBtn;
-        else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
+        else acts += btn(_t("Satın al"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else if (it.kind === "tack") {
         if (owned) { const on = horseState().wear[it.slot] === it.id; acts += btn(on ? _t("Çıkar") : _t("Tak"), "equip", it.id, { main: !on }) + sellBtn; }
-        else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
+        else acts += btn(_t("Satın al"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else if (it.kind === "outfit" || it.kind === "plume") {
         if (owned) acts += btn(worn ? (it.kind === "plume" ? _t("Çıkar") : _t("Giyiliyor")) : _t("Giy"), "wear", it.id, { main: !worn, disabled: worn && it.kind === "outfit" }) + (it.price ? sellBtn : "");
-        else acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
+        else acts += btn(_t("Satın al"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else if (unique(it)) {
-        acts += owned ? _t`<span class="tag on">Sende var</span>` + sellBtn : btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
+        acts += owned ? _t`<span class="tag on">Sende var</span>` + sellBtn : btn(_t("Satın al"), "buy", it.id, { main: !reason, disabled: !!reason });
       } else {
-        acts += btn(_t("Satın al · ") + it.price + _t(" akçe"), "buy", it.id, { main: !reason, disabled: !!reason });
+        acts += btn(_t("Satın al"), "buy", it.id, { main: !reason, disabled: !!reason });
         if ((it.use || it.buff) && n) acts += btn(_t("Kullan"), "use", it.id, { s: 1 });
       }
       const status = !unique(it) && n ? _t`<span class="tag">Sende: ${n}</span>` : "";
@@ -220,10 +220,10 @@ const SCREENS = {
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
       return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
-        + hs + p(it.info, "muted") + fanTxt + nb + row(acts) + `</div>`;
+        + hs + (it.info ? `<details class="rw-tipd"><summary aria-label="${esc(_t("Bilgi"))}">ⓘ</summary><p class="muted">${esc(it.info)}</p></details>` : "") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
-    if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in sandıklarında, avluda ya da Çarşı sekmesinde satılır.</p></div>`
+    if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak.</p></div>`
       + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Kaftan, kürk, sorguç.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
