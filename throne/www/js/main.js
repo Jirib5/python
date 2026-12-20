@@ -10,7 +10,7 @@ import { pickSound, tabSound } from "./yerses.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble } from "./scenes.js";
 import "./places.js";
 import "./story.js";
-import "./letters.js";
+import { letterTitle } from "./letters.js";
 import "./dream.js";
 import "./arcs.js";
 import "./events.js";
@@ -68,7 +68,7 @@ hooks.render = render;
 function openLetter(i) {
   const l = S.w.letters.inbox[i]; if (!l) return;
   sound("page");
-  modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : _t("Ablan İsmihan'dan mektup"), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
+  modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : l.from === "ismihan" ? _t("Ablan İsmihan'dan mektup") : letterTitle(l.from), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
   $("modal").classList.add("letterm");
   l.read = true; R.html.gunluk = null; render();
 }

@@ -110,7 +110,8 @@ function stateGrid() {
 
 
 // Mektup kartı: parşömen, mühür, imza
-const SENDER = { murad: [_t("Ağabeyin Murad'dan"), _t("Murad"), _t("Manisa")], ismihan: [_t("Ablan İsmihan'dan"), _t("İsmihan"), _t("İstanbul")] };
+const SENDER = { murad: [_t("Ağabeyin Murad'dan"), _t("Murad"), _t("Manisa")], ismihan: [_t("Ablan İsmihan'dan"), _t("İsmihan"), _t("İstanbul")],
+  sokollu: [_t("Sokollu Paşa'dan"), _t("Sokollu"), _t("İstanbul")], baba: [_t("Babandan"), _t("Selim"), _t("İstanbul")] };
 function letterCard(l, i) {
   const s = SENDER[l.from] || [l.from, l.from, ""];
   return `<button type="button" class="parch${l.read ? "" : " new"}" data-act="letter" data-arg="${i}"><span class="seal" aria-hidden="true">${esc(s[1][0])}</span>`
