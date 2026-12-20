@@ -48,9 +48,11 @@ function renderPanel() {
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
-    const meta = [cost ? cost + _t(" bin altın") : "", c.chance != null && !lock ? _t("şans ") + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join(" · ");
+    // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
+    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? "🎲 " + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
+    const full = c.t, cut = full.indexOf(": "), short = cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full;
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(c.t)}<small class="rwc-lk">${esc(lock)}</small></button>`;
-    return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}>${esc(c.t)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
+    return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${esc(short)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
   }).join("");
 }
 // Kilitli seçeneğe basınca: hangi yetenek, ne kadar, nasıl gelişir

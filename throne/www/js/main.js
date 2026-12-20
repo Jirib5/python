@@ -53,6 +53,7 @@ import { newGameFlow, darkAnnounce } from "./intro.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import "./ticker.js";
+import "./advisor.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";

@@ -462,6 +462,11 @@ export function drawPalace(ctx, w, h, top, o) {
       const bx = lx + tw - 2, by = ly - 2, r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
       c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill(); c.strokeStyle = "#f3e3c0"; c.lineWidth = 1.5 / V.s; c.stroke();
       c.fillStyle = "#fff"; c.font = `700 ${fs * 0.8}px system-ui, sans-serif`; c.fillText(B.t, bx, by + 0.5);
+      if (B.l) {   // tek kelimelik etiket: ne beklediğini söyler (1.15)
+        c.font = `700 ${fs * 0.72}px Georgia, serif`; const lw2 = c.measureText(B.l).width + 12, lx2 = bx + r + 3, ly2 = by - fs * 0.48;
+        c.fillStyle = B.c || "#c0392b"; roundRect(c, lx2, ly2, lw2, fs * 0.96, fs * 0.48); c.fill();
+        c.fillStyle = "#fff6e6"; c.textAlign = "left"; c.fillText(B.l, lx2 + 6, by + 0.5); c.textAlign = "center";
+      }
     }
   }
   c.restore();

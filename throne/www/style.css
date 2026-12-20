@@ -2603,3 +2603,10 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 #ticker .tk.out { opacity: 0; transform: translateY(-8px); }
 @keyframes tkIn { from { opacity: 0; transform: translateX(16px) scale(.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #ticker .tk { animation: none; transition: none; } }
+/* 1.15: danışmanın tek cümlesi */
+#advisor { position: fixed; left: 50%; bottom: 84px; z-index: 8500; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); padding: 6px 14px 6px 6px; border-radius: 40px;
+  background: rgba(28,8,12,.94); box-shadow: 0 0 0 1px rgba(232,194,122,.55), 0 8px 24px rgba(0,0,0,.5); color: #f3e2bd; transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .35s; cursor: pointer; }
+#advisor.in { transform: translate(-50%, 0); opacity: 1; }
+#advisor canvas { width: 56px; height: 56px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #d8b060; }
+#advisor b { display: block; font: 700 13px var(--serif, serif); color: #e8c27a; letter-spacing: .03em; }
+#advisor span { font: 16px var(--serif, serif); line-height: 1.25; }
