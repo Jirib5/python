@@ -2580,3 +2580,14 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 .dvm-bar u { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(243,227,192,.5); }
 .dvm-w { font-size: .85em; font-weight: 600; }
 .dvm-s { margin: 10px 0 0; opacity: .9; }
+
+/* 1.14: saltanat sayacı, sağ üst */
+.rw-reign { position: absolute; top: calc(var(--rwtop, 0px) + 8px); right: 10px; z-index: 6; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  background: rgba(26,8,10,.84); border: 1px solid rgba(232,194,122,.55); border-radius: 10px; padding: 5px 11px 6px; color: var(--cream); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.rw-reign[hidden] { display: none; }
+.rw-reign { flex-direction: row; align-items: center; gap: 8px; padding: 4px 10px; }
+.rw-reign em { font: italic 600 12px/1 var(--serif); color: #e8c27a; letter-spacing: .04em; }
+.rw-reign > span { display: flex; flex-direction: column; align-items: flex-end; }
+.rw-reign b { font: 600 15px/1.1 var(--serif); }
+.rw-reign small { font: 11px/1.1 var(--serif); opacity: .8; }
+#realm.rw-palace .rw-reign { top: 4px; right: 6px; }
