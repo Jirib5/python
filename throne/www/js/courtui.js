@@ -126,6 +126,7 @@ export function drawCourtFrame(now) {
   const bg = sceneBg(CU.scene);
   if (bg === "divan") drawDivanBg(ctx, W, H, t); else if (bg === "sefer") drawCampBg(ctx, W, H, t); else if (bg === "sehir") drawStreetBg(ctx, W, H, t);
   else if (bg === "tabut") drawTabutBg(ctx, W, H, t);
+  else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") drawHarborBg(ctx, W, H, t); else if (bg === "harem") drawHaremBg(ctx, W, H, t); else drawNightBg(ctx, W, H, t);
   if (bg === "gece") candle(ctx, W * 0.5, H * 0.7, H, t);
   drawPeople(ctx, W, H, t, bg, now);
@@ -208,6 +209,62 @@ function drawTabutBg(ctx, w, h, t) {
   ctx.fillStyle = "rgba(255,255,255,.85)";
   for (let i = 0; i < 70; i++) { const fx = ((i * 97.3 + t * 9 * (1 + (i % 3) * 0.3)) % w + w) % w, fy = ((i * 53.7 + t * h * 0.05 * (1 + (i % 4) * 0.2)) % h); ctx.beginPath(); ctx.arc(fx + Math.sin(t + i) * 4, fy, 1 + (i % 3) * 0.6, 0, TAU); ctx.fill(); }
 }
+// Kardeş sahnesi: boş taht, kıl ucunda sallanan kılıç, duvara iki yandan süzülen iki şehzade gölgesi.
+function drawKardesBg(ctx, w, h, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1c0e10"); g.addColorStop(1, "#0c0608"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const fy = h * 0.8, cx = w * 0.5, fl = 1 + Math.sin(t * 9) * 0.04 + Math.sin(t * 14) * 0.03;
+  // perdeler
+  for (const k of [0, 1]) {
+    const x0 = k ? w * 0.86 : 0, pw = w * 0.14;
+    ctx.fillStyle = "#4a1018"; ctx.fillRect(x0, 0, pw, fy);
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2;
+    for (let i = 1; i < 5; i++) { const xx = x0 + pw * i / 5 + Math.sin(t * 0.8 + i + k) * 1.5; ctx.beginPath(); ctx.moveTo(xx, 0); ctx.lineTo(xx, fy); ctx.stroke(); }
+    ctx.fillStyle = "#c8a050"; ctx.fillRect(x0, fy * 0.42, pw, h * 0.012);
+  }
+  // tahttan yayılan ışık
+  const pulse = 0.5 + 0.15 * Math.sin(t * 1.6);
+  const gl = ctx.createRadialGradient(cx, fy * 0.62, 2, cx, fy * 0.62, h * 0.55); gl.addColorStop(0, `rgba(240,190,90,${0.35 * pulse})`); gl.addColorStop(1, "rgba(240,190,90,0)");
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, w, h);
+  // duvara düşen iki gölge: iki yandan süzülür, mum ışığıyla titrer
+  const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3), e = ease(t / 1.8);
+  const shadow = (side) => {
+    const x = cx + side * (w * 0.5 - e * w * 0.27), s = h * 0.55 * fl, y = fy;
+    ctx.save(); ctx.globalAlpha = 0.5 * e; ctx.fillStyle = "#000";
+    ctx.translate(x, y); ctx.transform(1, 0, side * -0.12, 1, 0, 0);
+    ctx.beginPath(); ctx.moveTo(-s * 0.16, 0); ctx.lineTo(-s * 0.11, -s * 0.6); ctx.lineTo(s * 0.11, -s * 0.6); ctx.lineTo(s * 0.16, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -s * 0.68, s * 0.08, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -s * 0.8, s * 0.11, s * 0.09, 0, 0, TAU); ctx.fill();   // kavuk
+    ctx.fillRect(-s * 0.012, -s * 0.97, s * 0.024, s * 0.1);                               // sorguç
+    ctx.restore();
+  };
+  shadow(-1); shadow(1);
+  // basamaklar ve taht
+  ctx.fillStyle = "#3a1e14"; ctx.fillRect(cx - h * 0.3, fy - h * 0.04, h * 0.6, h * 0.04);
+  ctx.fillStyle = "#4a2a1a"; ctx.fillRect(cx - h * 0.22, fy - h * 0.08, h * 0.44, h * 0.04);
+  const tw = h * 0.22, th = h * 0.3, ty = fy - h * 0.08;
+  ctx.fillStyle = "#b8862e"; ctx.fillRect(cx - tw / 2, ty - th, tw, th);
+  ctx.fillStyle = "#7a1c22"; ctx.fillRect(cx - tw * 0.36, ty - th * 0.82, tw * 0.72, th * 0.5);   // kırmızı minder
+  ctx.fillStyle = "#e0b850"; ctx.beginPath(); ctx.moveTo(cx - tw * 0.6, ty - th); ctx.lineTo(cx, ty - th * 1.35); ctx.lineTo(cx + tw * 0.6, ty - th); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f6dc8a"; for (const k of [-0.42, 0, 0.42]) { ctx.beginPath(); ctx.arc(cx + tw * k, ty - th * 0.06, h * 0.012, 0, TAU); ctx.fill(); }
+  // kıl ucunda kılıç
+  const top = 0, len = ty - th * 1.4 - h * 0.08, a = Math.sin(t * 1.3) * 0.1;
+  ctx.save(); ctx.translate(cx, top); ctx.rotate(a);
+  ctx.strokeStyle = "rgba(230,220,200,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, len); ctx.stroke();
+  const bl = h * 0.16;
+  ctx.fillStyle = "#6a4a2a"; ctx.fillRect(-h * 0.008, len, h * 0.016, h * 0.035);   // kabza
+  ctx.fillStyle = "#c8a050"; ctx.fillRect(-h * 0.03, len + h * 0.035, h * 0.06, h * 0.008);
+  ctx.fillStyle = "#d8dce4"; ctx.beginPath(); ctx.moveTo(-h * 0.009, len + h * 0.043); ctx.quadraticCurveTo(h * 0.02, len + h * 0.043 + bl * 0.6, -h * 0.002, len + h * 0.043 + bl); ctx.lineTo(-h * 0.012, len + h * 0.043 + bl * 0.4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = `rgba(255,255,255,${0.3 + 0.3 * Math.sin(t * 3)})`; ctx.fillRect(-h * 0.004, len + h * 0.06, 1.5, bl * 0.4);   // parıltı
+  ctx.restore();
+  // iki mum
+  for (const k of [-1, 1]) candle(ctx, cx + k * h * 0.42, fy - h * 0.04, h * 0.8, t + k);
+  // ışıkta toz
+  for (let i = 0; i < 14; i++) { const px = cx + ((i * 47) % 100 - 50) / 100 * h * 0.5, py = ((i * 31 + t * 12 * (1 + i % 3)) % (fy)); ctx.fillStyle = `rgba(255,230,170,${0.25 + 0.2 * Math.sin(t + i)})`; ctx.fillRect(px, py, 1.5, 1.5); }
+  ctx.fillStyle = "#180a08"; ctx.fillRect(0, fy, w, h - fy);
+  // açılışta karanlıktan beliriş
+  if (t < 1.2) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 1.2})`; ctx.fillRect(0, 0, w, h); }
+}
+
 function drawNightBg(ctx, w, h, t) {
   const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#12182a"); g.addColorStop(1, "#0a0c14"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   // pencere ve ay
@@ -338,7 +395,7 @@ function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
   const back = list.filter(id => id !== sp);
-  const floor = bg === "divan" || bg === "harem" ? h * 0.8 : h * 0.86, tags = [];
+  const floor = bg === "divan" || bg === "harem" || bg === "kardes" ? h * 0.8 : h * 0.86, tags = [];
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
     const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);
