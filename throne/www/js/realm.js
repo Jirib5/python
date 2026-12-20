@@ -605,7 +605,7 @@ function landBattle(g, p, A, B) {
   addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
   g.c[wo].pres += 2; g.c[lo].pres -= 1;
   const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B",
-    gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) } };
+    gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) }, ids: { A: A.map(a => a.id), B: B.map(a => a.id) } };
   if (res.A.o === g.player || res.B.o === g.player || A.some(a => a.o === g.player) || B.some(a => a.o === g.player)) {
     const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else { g.stats.lost++; g.c[g.player].pres -= 4; }   // kaybedilen meydan savaşı şanı götürür
   }
