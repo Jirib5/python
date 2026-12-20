@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-20, sürüm 1.12.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-20, sürüm 1.13.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.13.0 (lucid-dirac): sarayview.js: HALL_INFO + hallInfo(H), qPos(H) ve helpAt(sx,sy) ile "?" simgeleri (adlar yalnızca hover'da). Yardımcılar osmFlag, kadirga, revak, sivriKule, land0. realmui.js clickPalace: helpAt → modal ("Daireye gir" → openHall), yoksa hallAt → openHall. REALM_TEST.endMontage testler için açık.
 - 1.12.0 (lucid-dirac): yeni dialog.js: parseDialog(text, fallback, need) sözleri {who, me, narr, t} satırlarına böler (notes: parantez içi ipuçları), makeBubble() → scenes.js bubble (#sc-bubble .art içinde). makeScene.setText: sc.lastSocial (run'da talky/who) ise eşik 0.2, değilse 0.6; sc.busy iken açılmaz. #story.dlg / .dlg-play sınıfları; son söz "?" ise askOn → #scene.asking + #sc-ask. sceneAsk(sc, who, q, list) dışa açık (quiz.js kullanır). main.js art tıklaması bubble.next(), [data-replay]. audio.js footstep/swell/surfaceOf, sound("step", yüzey), "nefes", "nal", "kapi", "kalabalik"; animSound(id, mode, place). sim.js travel sırasında hooks.stepSound. anim.js giving el hizasında; duel.js foeHp 5; minigame.js bonus halka kapalı.
 - 1.11.0 (lucid-dirac): yeni callout.js: callout({kind:"new"|"done"|"call"|"gold", kicker, title, text, gains:[[ad,"+%12"]], art:ART.x, buttons, key}), pctGain(önce, sonra), ART.sofra/race/ders/taht; açıkken R.callout ve hooks.frozen saati durdurur. ui.js SCREENS.gorev (R.gSub: gorev/ipucu), Bugün'de gSum özet; main.js TABS'a "gorev" (1–7), ACTIONS.gsub/deduce, hooks.reign/openScene/closeScene/goPlace. story.js tahtPct() (hedefler %60, itibar %20, görevler %10, büyük işler %10), checkGoals duyurusu, %100'de k.taht_hazir duyurusu. gorevler.js takeQuest/checkKesif/görev bitti → callout. sim.js 18:30/19:00 sofra duyurusu (annenin dairesindeyken de). places.js 07:30 okul duyurusu (okul_kac bayrağı), 15:30 devamsızlık, 14:30 yarış duyurusu (R.autoRace → ahır raceMenu), oda menüsünden "İpuçlarını birleştir" kalktı (R.autoDeduce). config.js şifahane hours:null. Üst panelde #taht çipi. Test: scratchpad co_t.js (tr/en).
 - 1.10.0 (lucid-dirac): Rapor 2 devamı. saltanat.js kayipScene(g, city, foe), realmui processEvents kaybedilen her şehir için kuyruğa koyar; courtui.js kilitli seçenek .b.locked data-lk + lockHelp (HOW tablosu, gun.js etkinliklerine göre), kısa sonuç ≤15 kelime → toast; sceneBg (BG_RE başlıktan liman/harem), drawHarborBg, drawHaremBg, drawCampBg ön plan; realmui binFmt + "bin altın"; ahd.js metni; court.js ulufeT, saltanat ORDU ulufe olayı paid ise "sefer bahşişi"; court.js sadakat yolu metni. Test: scratchpad crt.js (tr/en), e2e.js.

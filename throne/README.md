@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.13.0: Padişahlık saray haritası yeniden çizildi
+
+- **"?" simgeleri:** dairelerin üstündeki yazı tabelaları kalktı. Her dairenin köşesinde bir "?" var; dokununca dairenin ne olduğunu anlatan bir pencere açılıyor, "Daireye gir" ile içeri geçiliyor. Dairenin kendisine dokunmak eskisi gibi doğrudan açıyor. Ad, fare üstüne gelince görünüyor.
+- **Yapılar:** her yapı ayrı çizildi ve işlevine göre bölgelere yerleşti. Bâb-ı Hümâyun mermer cepheli, mazgallı, tuğralı. Bâbüsselâm iki sekizgen sivri kuleli. Bâbüssaâde ve Arz Odası revaklı. Kubbealtı üç kubbeli. Dış Hazine sekiz küçük kubbeli. Matbah bacalı.
+- **Adalet Kulesi:** kare gövdeli, üstte kafesli pencereli köşk ve kurşun kaplı sivri külah. Kubbealtı'nın hemen yanında yükseliyor. Tarihte de kule biçimindedir: Kubbealtı'nın üstünde yükselir, sarayın en yüksek yeridir; padişah divanı oradaki kafesli pencereden dinlerdi.
+- **Yollar:** Bâb-ı Hümâyun'dan Bâbüssaâde'ye taş döşeli tören yolu ve dairelere ayrılan yan yollar.
+- **Kadırgalar:** kürekler gövdedeki deliklerden çıkıyor; Latin yelkenleri, kıç köşkü ve Osmanlı bayrağı (kırmızı zemin, ay yıldız) var. Surlarda da bayraklar dalgalanıyor.
+- **Tersane** artık denizin üstünde değil, karadaki taş rıhtımda; kızaklar suya iniyor.
+- **Askerler** cephanenin önünden çekildi, yolun iki yanında sıralanıyor.
+
 ## 1.12.0: Konuşma baloncukları, soru ekranı, sesler
 
 - **Konuşma baloncukları:** biriyle konuşunca anlatım satırları sağ panelden kalkıyor; sözler resmin üstünde baloncukla cümle cümle çıkıyor, resme ya da baloncuğa dokundukça ilerliyor. Konuşan kişi (ad etiketiyle) baloncuğun altında duruyor; senin sözlerin mavi baloncukta sağda. Uzun anlatım koyu, italik bir satır olarak aynı akışa giriyor; parantez içindeki oyun ipuçları sağda kısa not olarak kalıyor. Sağ tarafta konuşma sürerken yalnızca kazançlar ve "Ayrıl" görünüyor; "Baştan oku" ile konuşma yeniden oynatılabiliyor.
