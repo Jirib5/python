@@ -47,7 +47,7 @@ import { person } from "./life.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn } from "./pano.js";
-import { sound } from "./audio.js";
+import { sound, sfx } from "./audio.js";
 import { newCourt, courtMonth, successionScene, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   ensureCourt, whoName, PASHA_LOOK, exprOf, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
@@ -493,6 +493,10 @@ function afterAnim(a) {
   void a;
 }
 function nextBattle() {
+  if (U.battle && U.battle.b && G) {   // biten savaşın sonucu kulaktan: kös ve zurna ya da bozgun
+    const b0 = U.battle.b, pl = G.player, mine = b0.A && b0.A.o === pl ? "A" : b0.B && b0.B.o === pl ? "B" : null;
+    if (mine && b0.win) sfx(b0.win === mine ? "zafer" : "bozgun");
+  }
   const b = U.battleQ.shift();
   if (b) { U.battle = { b, t0: performance.now() }; el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
   U.battle = null; el("rw-battle").hidden = true;

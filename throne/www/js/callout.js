@@ -4,6 +4,7 @@
 import { _t, isEN } from "./i18n.js";
 import { R } from "./state.js";
 import { esc } from "./util.js";
+import { sfx } from "./audio.js";
 
 const Q = [];
 let cur = null;
@@ -40,6 +41,8 @@ function next() {
   const gains = (cur.gains || []).filter(g => g && g[1]);
   const btns = cur.buttons || [];
   d.className = "co-" + k;
+  // her duyuru türünün kendi sesi var: kulak zamanla tanır (1.15)
+  if (cur.sound !== false) sfx({ new: "gorev", done: "tamam", gold: "altin" }[k] || "", 1);
   d.innerHTML = `<div class="co-card">`
     + (kicker ? `<p class="co-kick">${esc(kicker)}</p>` : "")
     + `<h2>${esc(cur.title || "")}</h2>`
