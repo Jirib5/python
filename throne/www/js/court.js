@@ -790,9 +790,38 @@ export function assignGen(g, aid, id) {
 }
 
 // ---------- aylık işleyiş: tarih + kararlarının sonuçları
+// ---------- Yılın niyeti (1.15): her ocak padişah bir yıllık hedef seçer, aralıkta hesap görülür
+const ownedN = g => Object.keys(PROV).filter(p => g.owner[p] === "osm").length;
+export const NIYET = {
+  hazine: { i: "🪙", t: () => _t("Hazineyi doldur"), ok: (g, s) => g.c.osm.gold >= s.gold + scaledCost(g, 60) },
+  fetih: { i: "⚔", t: () => _t("Bir şehir fethet"), ok: (g, s) => ownedN(g) > s.n },
+  nizam: { i: "⚖", t: () => _t("Nizamı yükselt"), ok: (g, s) => g.court.nizam >= Math.min(90, s.nizam + 6) },
+  huzur: { i: "🕊", t: () => _t("Halkı huzurlu tut"), ok: g => g.c.osm.unrest < 0.08 },
+};
+export const niyetLine = g => { const N = g && g.court && g.court.niyet; return N && NIYET[N.id] && N.y === g.y ? NIYET[N.id].i + " " + NIYET[N.id].t() : ""; };
+function niyetScene(g) {
+  const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
+  const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
+  return { bg: "divan", t: _t("Yılın niyeti"), x: _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")]] : [],
+    ch: Object.keys(NIYET).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
+}
+function niyetMonth(g, R) {
+  const C = g.court, N = C.niyet;
+  if (g.m === 11 && N && N.y === g.y && !N.done) {
+    N.done = 1;
+    const ok = NIYET[N.id].ok(g, N.s);
+    if (ok) { fx.pres(g, 6); C.nizam = clamp(C.nizam + 2, 0, 100); }
+    else fx.pres(g, -3);
+    const sd = C.sadr && pasha(g, C.sadr) ? C.sadr : null;
+    R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: sd ? [sd] : [], ex: sd ? { [sd]: ok ? "mutlu" : "endiseli" } : {},
+      ch: [{ t: ok ? _t("👑 +6 · ⚖ +2") : _t("👑 −3"), main: true }] } });
+  }
+  if (g.m === 0 && (!N || N.y !== g.y) && alivePashas(g).length) R.events.push({ court: niyetScene(g) });
+}
 export function courtMonth(g, R) {
   const C = g.court; if (!C || g.player !== "osm") return;
   const now = monthIdx(g);
+  niyetMonth(g, R);
   if (C.sehzade && !C.done.fic) { C.done.fic = 1; logEv(g, _t("Tarih senin elinde"), _t("Buraya kadar her şey gerçek tarihti. Bundan sonrası kurgu: savaşlar, barışlar, paşaların ve hükümdarların ömrü senin kararlarınla değişebilir."), "olay", ["osm"]); }
   // yeni yükselen paşalar
   for (const id in PASHAS) {

@@ -45,9 +45,10 @@ setInterval(() => {
   const m = G.y * 12 + G.m;
   if (lastM == null) { lastM = m; return; }
   if (m === lastM) return;
+  const realm = document.getElementById("realm"), court = document.getElementById("rw-court"), md = document.getElementById("modal"), co = document.getElementById("callout");
+  if (!realm || realm.hidden || !realm.classList.contains("rw-palace")) { lastM = m; return; }
+  if ((court && !court.hidden) || (md && !md.hidden) || (co && !co.hidden)) return;   // sahne bitince söyler
   lastM = m;
-  const realm = document.getElementById("realm");
-  if (!realm || realm.hidden || !realm.classList.contains("rw-palace")) return;
   const t = tips(G).find(x => said[x[0]] == null || m - said[x[0]] >= 3);
   if (t) show(G, t);
 }, 500);
