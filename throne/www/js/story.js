@@ -4,6 +4,7 @@ import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { earn } from "./shop.js";
 import { mapLearn } from "./harita.js";
+import { callout, pctGain, pct, pctSigned } from "./callout.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -66,11 +67,16 @@ export function checkGoals() {
   for (const g of ch.goals) {
     const key = S.w.chapter + ":" + g.id;
     if (!S.w.goalsDone.includes(key) && g.done()) {
+      const a0 = S.w.akce, i0 = S.w.itibar ?? 10, t0 = tahtPct();
       S.w.goalsDone.push(key);
-      hooks.toast(_t("Hedef tamamlandı: ") + g.text.split(/[:(]/)[0].trim());
       hooks.sound("chime");
-      earn(15, _t("Hedef ödülü:"));
+      earn(15);
       S.w.itibar = Math.min(100, (S.w.itibar ?? 10) + 1);
+      const t1 = tahtPct();
+      callout({ kind: "done", kicker: _t("Hedef tamamlandı"), title: g.text.split(/[:(]/)[0].trim(), gains: [
+        [_t("Kese") + " · +15" + _t(" akçe"), pctGain(a0, S.w.akce)],
+        [_t("İtibar") + " · +1", pctGain(i0, S.w.itibar)],
+        t1 > t0 ? [_t("Taht hazırlığı"), pctSigned(t1 - t0)] : null] });
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal(_t("Bölümün bütün hedeflerini tamamladın: ") + ch.title + ".", "olay", ["bolum"]);
@@ -80,11 +86,29 @@ export function checkGoals() {
   }
 }
 export const goalDone = g => S.w.goalsDone.includes(S.w.chapter + ":" + g.id);
+// Taht hazırlığı yüzdesi (1.11.0): bütün bölümlerin hedefleri %60, itibar %20, bitirilen görevler ve büyük işler %20.
+export function tahtPct() {
+  if (!S) return 0;
+  const all = Object.entries(CHAPTERS).reduce((n, [, ch]) => n + ch.goals.length, 0);
+  const done = S.w.goalsDone.length;
+  const acc = ((S.w.gorev || {}).acc) || {};
+  const qd = Object.values(acc).filter(a => a && a.end === "done").length;
+  const big = [!!c().tahmin_dogru, arc("ferhad") >= 3, arc("casus") >= 4, ((S.w.race || {}).bestPlace || 9) <= 3].filter(Boolean).length;
+  const p = 60 * Math.min(1, done / all) + 20 * Math.min(1, (S.w.itibar ?? 10) / 60) + 10 * Math.min(1, qd / 4) + 10 * (big / 4);
+  return Math.max(0, Math.min(100, Math.round(p)));
+}
 
 // Her dakika: bölüm geçişleri ve ipuçlarının birleşmesi
+hooks.tahtPct = () => tahtPct();
 minuteListeners.push(m => {
   const k = c();
   checkGoals();
+  if (k.taht && !k.taht_hazir && tahtPct() >= 100 && S.p.state === "uyanik" && !R.scene) {
+    k.taht_hazir = 1;
+    callout({ kind: "gold", title: _t("Tahta çıkabilirsin"), text: _t("Hazırlığın tamam. Zamanı geldiğinde tahta yürüyebilirsin; aradan yıllar geçecek."),
+      gains: [[_t("Taht hazırlığı"), pct(100)]],
+      buttons: [{ text: _t("Tahta çık"), main: true, fn: () => hooks.reign && hooks.reign() }, { text: _t("Biraz daha kal") }] });
+  }
   if (S.w.chapter === 1 && k.baba_yolda && S.p.state === "uyanik" && !R.scene) {
     S.w.chapter = 2;
     hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));

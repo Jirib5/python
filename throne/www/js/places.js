@@ -31,6 +31,7 @@ import { bookDone, bookTip, BOOK_INFO } from "./books.js";
 import { mapPending, mapNewsTitle } from "./harita.js";
 import { openShelf } from "./shelf.js";
 import { defineQuest, offerQuest, questTaken } from "./gorevler.js";
+import { callout, ART } from "./callout.js";
 
 const ch = () => S.w.chapter;
 defineQuest("katip_defter", {
@@ -130,7 +131,6 @@ SCENES.oda = () => {
       const sentToday = flag("mektup_yazildi");
       return [
         { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
-        ch() === 2 && !c().tahmin_dogru && clues() >= 3 ? { text: _t("İpuçlarını birleştir (20 dk)"), fn: deduce, main: !flag("tahmin_dene"), disabled: flag("tahmin_dene"), reason: flag("tahmin_dene") ? _t("Bugün yeterince düşündün. Yarın kafan dinçken yeniden dene.") : _t("Bildiklerini alt alta yaz ve düşün.") } : null,
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
         mod() >= 1080 || mod() < 300 ? idleChoice("pencere", _t("Pencereden yıldızlara bak (10 dk)"), windowLook) : null,
@@ -179,6 +179,7 @@ SCENES.oda = () => {
       .concat([{ text: _t("Vazgeç"), small: true, exit: true, fn: () => sc.menu() }]));
   }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)
+  { const en0 = sc.enter; sc.enter = () => { en0(); if (R.autoDeduce) { R.autoDeduce = false; if (ch() === 2 && !c().tahmin_dogru && clues() >= 3 && !flag("tahmin_dene")) deduce(); } }; }
   const knownClues = () => Object.keys(CLUE_TEXT).filter(k => c()[k]).map(k => "• " + CLUE_TEXT[k]).join("\n");
   async function deduce() {
     const r = await sc.run({ title: _t("İpuçlarını birleştiriyorsun"), minutes: 20, kind: "zihinsel", mental: 4, physical: 0, traits: { zeka: .3, siyasi: .2, gozlem: .1 } });
@@ -725,6 +726,7 @@ SCENES.ahir = () => {
     how: (t) => `<details class="gi-how"><summary>${esc(_t("Nasıl oynanır?"))}</summary><p>${esc(t)}</p></details>`,
     band: (on, t) => `<div class="gi-band${on ? " on" : ""}">${esc(t)}</div>`,
   };
+  { const en0 = sc.enter; sc.enter = () => { en0(); if (R.autoRace) { R.autoRace = false; if (racesToday().some(r => !raceBlock(r))) raceMenu(); } }; }
   function raceMenu() {
     const st = raceState(), hz = curHorse();
     const wd = posWeek(), wx = weatherOf(), fedToday = S.w.horse.fed === dayIndex();
@@ -1192,7 +1194,30 @@ minuteListeners.push(() => {
   const m = mod(), say = (t, x) => hooks.notice ? hooks.notice(t, x, "gold") : hooks.toast(t + ": " + x);
   if (racesToday().length) {
     if (m === RACE_FROM - 30) say(_t("Yarım saat sonra at koşusu"), _t("Porsuk çayırında 14:30'da başlıyor. Ahırdan katılabilirsin."));
-    else if (m === RACE_FROM) say(_t("At koşusu başladı"), _t("Ahıra gidip koşuya katılabilirsin; 17:30'a kadar sürer."));
+    else if (m === RACE_FROM && racesToday().some(r => !raceBlock(r))) callout({ kind: "call", kicker: _t("At koşusu başladı"), title: racesToday().map(r => r.name).join(" · "), art: ART.race, key: "kosu",
+      text: _t("Porsuk çayırında atlar sıraya giriyor. 17:30'a kadar katılabilirsin."),
+      gains: [[_t("Birincilik ödülü"), "+" + Math.max(...racesToday().map(r => (r.prize || [])[0] || 0)) + _t(" akçe")], [_t("Binicilik"), "↑"]].filter(g => !/^\+0 /.test(g[1])),
+      buttons: [{ text: _t("Yarışa katıl"), main: true, fn: () => { R.autoRace = true; hooks.goPlace && hooks.goPlace("ahir"); } }, { text: _t("Bu sefer değil") }] });
+  }
+  // Medrese her gün zorunlu (Cuma hariç): 07:30'da ders vakti duyurusu; kaçarsan annene hasta olduğunu söylersin.
+  if (m === 450 && dayIndex() > 0 && weekdayNo(dayIndex()) !== 4 && !flag("okul_kac") && S.p.loc !== "ders") {
+    callout({ kind: "call", kicker: _t("Saat 07:30"), title: _t("Okul vakti geldi"), art: ART.ders, key: "okul",
+      text: _t("Hoca Sinan Efendi dershanede bekliyor. Okula git ya da okuldan kaç ve annene hasta olduğunu söyle."),
+      gains: [[_t("Ders başına bilgi"), "↑"], [_t("Hocanın saygısı"), "+1"]],
+      buttons: [
+        { text: _t("Okula git"), main: true, fn: () => hooks.goPlace && hooks.goPlace("ders") },
+        { text: _t("Okuldan kaç: annene hasta olduğunu söyle"), fn: () => {
+          setFlag("okul_kac");
+          const g = (S.w.rels.anne || {}).guven || 0, ok = Math.random() < 0.35 + g / 200;
+          if (ok) { changeRel("anne", "sevgi", 1); changeRel("hoca", "saygi", -1); callout({ kind: "call", kicker: _t("Yalan tuttu"), title: _t("Annen inandı"), text: _t("Annen alnına dokunup ıhlamur kaynattırdı. Bugün okul yok; ama hoca yokluğunu not etti."), gains: [[_t("Hocanın saygısı"), "−1"], [_t("Annenin sevgisi"), "+1"]] }); }
+          else { changeRel("anne", "guven", -3); changeRel("hoca", "saygi", -2); addItibar(-1); callout({ kind: "call", kicker: _t("Yakalandın"), title: _t("Annen inanmadı"), text: _t("Annen ateşine baktı, yalan olduğunu anladı. \"Bir şehzade yalanla gün kazanmaz.\" Hocaya da haber gitti."), gains: [[_t("Annenin güveni"), "−3"], [_t("Hocanın saygısı"), "−2"], [_t("İtibar"), "−1"]] }); }
+          journal(ok ? _t("Okuldan kaçtın; annene hasta olduğunu söyledin, inandı.") : _t("Okuldan kaçmak için annene hasta olduğunu söyledin; yakalandın."), "aile");
+        } },
+      ] });
+  }
+  // Ders yapmadan öğleden sonra olursa hoca kırılır
+  if (m === 930 && weekdayNo(dayIndex()) !== 4 && !flag("okul_kac") && !LESSONS.some(l => flag("ders_" + l.id)) && dayIndex() > 0) {
+    changeRel("hoca", "saygi", -1); hooks.toast(_t("Bugün derse gitmedin. Hoca Sinan Efendi yokluğunu fark etti."));
   }
   if (ciritDay()) {
     if (m === 810) say(_t("Yarım saat sonra cirit"), _t("Cirit oyunu 14:00'te başlıyor. Ahırdan katılabilirsin."));

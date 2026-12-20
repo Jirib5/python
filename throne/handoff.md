@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 1.10.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-20, sürüm 1.11.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.11.0 (lucid-dirac): yeni callout.js: callout({kind:"new"|"done"|"call"|"gold", kicker, title, text, gains:[[ad,"+%12"]], art:ART.x, buttons, key}), pctGain(önce, sonra), ART.sofra/race/ders/taht; açıkken R.callout ve hooks.frozen saati durdurur. ui.js SCREENS.gorev (R.gSub: gorev/ipucu), Bugün'de gSum özet; main.js TABS'a "gorev" (1–7), ACTIONS.gsub/deduce, hooks.reign/openScene/closeScene/goPlace. story.js tahtPct() (hedefler %60, itibar %20, görevler %10, büyük işler %10), checkGoals duyurusu, %100'de k.taht_hazir duyurusu. gorevler.js takeQuest/checkKesif/görev bitti → callout. sim.js 18:30/19:00 sofra duyurusu (annenin dairesindeyken de). places.js 07:30 okul duyurusu (okul_kac bayrağı), 15:30 devamsızlık, 14:30 yarış duyurusu (R.autoRace → ahır raceMenu), oda menüsünden "İpuçlarını birleştir" kalktı (R.autoDeduce). config.js şifahane hours:null. Üst panelde #taht çipi. Test: scratchpad co_t.js (tr/en).
 - 1.10.0 (lucid-dirac): Rapor 2 devamı. saltanat.js kayipScene(g, city, foe), realmui processEvents kaybedilen her şehir için kuyruğa koyar; courtui.js kilitli seçenek .b.locked data-lk + lockHelp (HOW tablosu, gun.js etkinliklerine göre), kısa sonuç ≤15 kelime → toast; sceneBg (BG_RE başlıktan liman/harem), drawHarborBg, drawHaremBg, drawCampBg ön plan; realmui binFmt + "bin altın"; ahd.js metni; court.js ulufeT, saltanat ORDU ulufe olayı paid ise "sefer bahşişi"; court.js sadakat yolu metni. Test: scratchpad crt.js (tr/en), e2e.js.
 - 1.09.0 (lucid-dirac): görsel/oynanış listesi. life.js RANK+ME (oyuncu sakal/kavuk/rütbe), person o.backTo; flat.js anneRoom, otHouse/cityView, sedirSeat, SC.ders mektep, SC.yatak, WALKPATH sehir_*; flat2.js lying boyun, şifahane DEVA+hekim döngüsü, mutfak rafları, divanRoom (hooks.divan {pres,talk}); anim.js konus iki kişi, tasi modu, uyuyan yorgan; scenes.js tasi regex, extra.place; sehir.js DUKKAN + yuru; sehirart.js çarşı/kervansaray; kitchen.js 8 tarif; boards.js satranç kuralları+sürükle; karagoz.js 7 oyun; soylenti.js yeni. Test: scratchpad smoke.js (tüm modüller ok), gal.js, sleep_t.js, dream_t.js, dv_t.js, walk_t.js.
 - 1.08.0 (lucid-dirac): ilk 10 dakika. intro.js langStep (#ng-main TR/EN + details.ng-more), eraStep kilitliler tek .ng-locked kart; ogretici.js STEPS 6; ui.js bugun() early=!free&&dayIndex()<2 (takvim/söz/taht/beden/boş heybe/questCard gizli, daily kapalı, uyku 18:00 öncesi yok), aile() details.pmore; heybe.js inBag export; sim.js 18:30 notice + yürüme süresi; scenes.js gainsText tam sayı; places.js askAbdi (c().abdi_defter); ui.js notice ≤9 sn. Test: scratchpad ng.js, ng2.js (yeni oyun → öğretici → Bugün/Aile ekran görüntüsü), gain.js.

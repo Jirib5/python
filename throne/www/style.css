@@ -2475,3 +2475,59 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
   color: var(--gold-text); font-family: var(--sans); font-weight: 500; letter-spacing: .01em; }
 .tr-g, .rw-fin h4, .rw-imar > b, .rw-urecs > b, .st h4, .pintro small { color: var(--gold-text); letter-spacing: .06em; opacity: 1; }
 .st h4, .pintro small { font-size: 12px; }
+
+/* 1.11 Bulanık ekran duyurusu */
+#callout { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(14,6,4,.55); backdrop-filter: blur(9px) saturate(.8); -webkit-backdrop-filter: blur(9px) saturate(.8); cursor: pointer; }
+#callout[hidden] { display: none; }
+#callout .co-card { max-width: 560px; width: 100%; text-align: center; color: #f6ead2; cursor: default; }
+#callout.in .co-card { animation: coIn .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes coIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+#callout .co-kick { margin: 0 0 4px; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: #e8c27a; }
+#callout.co-done .co-kick, #callout.co-gold .co-kick { color: #ffd56a; }
+#callout h2 { margin: 0 0 10px; font-size: clamp(26px, 5vw, 40px); line-height: 1.15; color: #fff3d8; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+#callout.co-done h2::before { content: "✓ "; color: #9fd88a; }
+#callout .co-art { width: 100%; max-height: 34vh; aspect-ratio: 64/30; border-radius: 12px; display: block; margin: 4px auto 12px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+#callout .co-text { margin: 0 auto 14px; max-width: 46ch; font-size: 17px; line-height: 1.5; color: #f0e2c6; }
+#callout .co-gains { list-style: none; margin: 0 auto 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#callout .co-gains li { min-width: 92px; padding: 10px 14px; border-radius: 14px; background: rgba(120,200,110,.14); border: 1px solid rgba(150,220,130,.5); display: flex; flex-direction: column; align-items: center; animation: coIn .5s both; }
+#callout .co-gains li:nth-child(2) { animation-delay: .08s; } #callout .co-gains li:nth-child(3) { animation-delay: .16s; } #callout .co-gains li:nth-child(4) { animation-delay: .24s; }
+#callout .co-gains li.neg { background: rgba(220,110,90,.14); border-color: rgba(230,130,110,.5); }
+#callout .co-gains b { font-size: 24px; color: #b8f0a0; font-variant-numeric: tabular-nums; }
+#callout .co-gains li.neg b { color: #ffb39e; }
+#callout .co-gains span { font-size: 12.5px; color: #e8dcc2; letter-spacing: .03em; }
+#callout .co-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#callout .co-btns .b { min-width: 160px; }
+#callout .co-tap { font-size: 13px; color: rgba(240,226,198,.65); animation: coPulse 1.8s ease-in-out infinite; }
+@keyframes coPulse { 50% { opacity: .35; } }
+
+/* 1.11 Taht hazırlığı çipi ve Görevler sekmesi */
+#taht { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel-2); color: var(--gold-hi); cursor: pointer; flex: none; overflow: hidden; }
+#taht::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p, 0%); background: linear-gradient(90deg, #9a7428, #e8c27a); transition: width .6s; }
+#taht svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#taht b { font: 600 17px/1 var(--serif); font-variant-numeric: tabular-nums; }
+#taht.bump { animation: bump .5s ease-out; }
+#taht.full { box-shadow: 0 0 0 1px var(--gold-hi), 0 0 16px rgba(232, 194, 122, .45); }
+#taht:hover { box-shadow: inset 0 0 0 1px var(--gold-hi); }
+.g-sub { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.goals.clues li { align-items: flex-start; }
+.goals.clues li em { display: block; font-style: normal; color: var(--gold-hi); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+.goals.clues li.miss { opacity: .55; }
+.ty-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 4px; }
+.ty-bar i { display: block; height: 100%; background: linear-gradient(90deg, #9a7428, #e8c27a); border-radius: 6px; transition: width .6s; }
+#callout { overflow-y: auto; align-items: safe center; }
+@media (max-height: 560px) {
+  #callout { padding: 10px 16px; }
+  #callout .co-card { max-width: 860px; }
+  #callout .co-card:has(.co-art) { display: grid; grid-template-columns: 46% 1fr; column-gap: 22px; align-items: center; text-align: left; }
+  #callout .co-card:has(.co-art) > * { grid-column: 2; }
+  #callout .co-card:has(.co-art) > .co-art { grid-column: 1; grid-row: 1 / span 6; max-height: none; margin: 0; }
+  #callout .co-card:has(.co-art) .co-gains, #callout .co-card:has(.co-art) .co-btns { justify-content: flex-start; }
+  #callout h2 { font-size: 28px; margin-bottom: 6px; }
+  #callout .co-text { font-size: 15px; margin-bottom: 10px; }
+  #callout .co-gains { margin-bottom: 10px; gap: 8px; }
+  #callout .co-gains li { padding: 6px 10px; min-width: 80px; }
+  #callout .co-gains b { font-size: 20px; }
+  #callout .co-btns .b { min-width: 130px; }
+}
+@media (max-height: 560px) { #callout .co-card:has(.co-art) .co-text, #callout .co-card:has(.co-art) .co-gains { margin-left: 0; margin-right: 0; } }
