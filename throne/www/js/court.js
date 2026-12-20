@@ -723,6 +723,21 @@ const AG = [
       { t: _t("Mektubu yak"), fx: g => { const r = g.court.rival, o = r === "lala" ? "sinan" : "lala"; fx.sad(g, r, 5); fx.sad(g, o, -12); g.court.plot = clamp((g.court.plot || 0) + 5, 0, 100); return _t("Mektup mangalda yandı. Küsen paşanın konağında gece geç saatlere kadar ışık yanıyor."); } },
       { t: _t("İkisini yüzleştir"), need: ["zeka", 35], fx: g => { fx.sad(g, "lala", 3); fx.sad(g, "sinan", 3); fx.pres(g, 2); return _t("İki paşa senin önünde hesap verdi. Kimse haklı çıkmadı; ama herkes kimin hakem olduğunu gördü."); } },
     ] },
+  // ---- gerileme kararları: tımar çözülüyor, kafes usulü doğuyor
+  { id: "timar", at: [1592, 3], t: _t("Tımar mı, iltizam mı?"), who: g => [g.court.sadr].filter(Boolean),
+    x: _t("Sipahi tımarları boşalıyor. Defterdar bunların vergisini mültezime satmayı öneriyor."),
+    ch: [
+      { t: _t("İltizama ver"), fx: g => { fx.gold(g, 50); fx.mor(g, -0.05); g.court.nizam = clamp((g.court.nizam || 50) - 3, 0, 100); return _t("Hazineye peşin para girdi. Köylü artık mültezime vergi veriyor."); } },
+      { t: _t("Tımarı koru"), fx: g => { fx.gold(g, -15); fx.mor(g, 0.03); return _t("Sipahiler köylerinde kaldı. Hazine bu yıl biraz daha dar."); } },
+      { t: _t("Tüfekli asker yaz"), cost: 30, fx: g => { fx.mor(g, 0.05); g.court.disiplin = clamp((g.court.disiplin || 50) - 4, 0, 100); return _t("Sekban bölükleri yazıldı. Savaş bitince bu adamlar ne yapacak, kimse bilmiyor."); } },
+    ] },
+  { id: "kafes", at: [1600, 1], t: _t("Şehzadeler nerede büyüsün?"), who: g => [g.court.sadr, "valide"].filter(Boolean),
+    x: _t("Şehzadeler büyüyor. Sancağa çıkarlarsa devlet öğrenirler, ama taht da isteyebilirler."),
+    ch: [
+      { t: _t("Sancağa gönder"), fx: g => { g.court.flags.sancak = 1; fx.pres(g, 3); g.court.plot = clamp((g.court.plot || 0) + 6, 0, 100); return _t("Şehzadeler Manisa'ya ve Amasya'ya yola çıktı. Lalaları yanlarında."); } },
+      { t: _t("Sarayda tut"), fx: g => { g.court.flags.kafes = 1; g.court.nizam = clamp((g.court.nizam || 50) + 3, 0, 100); return _t("Şehzadeler sarayın köşklerinde kalacak. Taht güvende; ama gelecek padişah dünyayı pencereden tanıyacak."); } },
+      { t: _t("En büyüğü varis olsun"), need: ["siyasi", 35], fx: g => { g.court.flags.ekber = 1; g.court.nizam = clamp((g.court.nizam || 50) + 2, 0, 100); fx.pres(g, 2); return _t("Ferman yazıldı: taht hanedanın en büyüğüne geçecek. Kardeş kanı artık kanun değil."); } },
+    ] },
   { id: "safbaris", cond: g => g.y >= 1581 && atWar(g, "osm", "saf") && (g.c.osm.ws && g.c.osm.ws.saf || 0) < 3 && pasha(g, "sokollu"), rep: 36, t: _t("Sokollu: şark savaşı bitmeli"), who: ["sokollu", "sinan"],
     x: _t("Sokollu Paşa (tarihte bu günleri göremeyen adam) söz istedi: \"Padişahım, İran savaşı hazineyi kuruttu. Kafkasya'nın dağlarında asker eriyor. Şah barışa hazır; Tiflis ve Şirvan'ı bırakırsa…\""),
     adv: [["sokollu", _t("Kazanabileceğimiz kadarını alalım; gerisi hayal.")], ["sinan", _t("Barış zayıflıktır. Tebriz'i almadan dönmeyelim.")]],
@@ -747,7 +762,7 @@ const AG = [
 function agendaScene(g, A) {
   const adv = (A.adv || []).filter(([id]) => !PASHAS[id] || pasha(g, id));
   const who = ((typeof A.who === "function" ? A.who(g) : A.who) || []).filter(id => !PASHAS[id] || pasha(g, id));
-  return { bg: A.bg || "divan", t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };
+  return { bg: A.bg || "divan", ex: A.ex, t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };
 }
 function pickAgenda(g) {
   const C = g.court, now = monthIdx(g);

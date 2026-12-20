@@ -1106,7 +1106,7 @@ function courtAct(kind, id) {
   }
   if (["aga", "ver", "kosk", "portre"].includes(kind)) { const r = sarayAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "kosk" ? "coin" : "page"); } }
   if (kind === "tatar" || kind === "drag") { const r = harpAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "tatar" ? "coin" : "page"); } }
-  if (kind === "kanal" || kind === "zor") { const r = uzakAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "kanal" ? "coin" : "page"); } }
+  if (kind === "kanal" || kind === "zor" || kind === "mo") { const r = uzakAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "kanal" ? "coin" : "page"); } }
   if (kind === "ilim") { const r = ilimAct(G, id); toast(r.err || r.text); sound(r.err ? "hit" : "chime"); }
   if (["kanun", "arz", "hint", "karantina"].includes(kind)) { const r = kanunAct(G, kind, id); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : kind === "hint" ? "coin" : "page"); } }
   if (kind === "kapat") { const r = ahvalAct(G, kind); toast(r.err || r.text); sound(r.err ? "hit" : "page"); }
