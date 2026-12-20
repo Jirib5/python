@@ -27,7 +27,7 @@ function measure(g) {
 
 // ---------- ahit türleri: hedefi başlangıç ölçüsünden türetilir
 const GOALS = {
-  hazine: { ic: "💰", need: (b, g) => b.gold < income(g, "osm") * 6 ? 14 : 4, mk: (b, g) => Math.max(Math.round(b.gold * 1.8), b.gold + scaledCost(g, 60)), t: v => _t`Hazinede en az ${v} altın olsun`, ok: (m, v) => m.gold >= v, cur: m => m.gold },
+  hazine: { ic: "💰", need: (b, g) => b.gold < income(g, "osm") * 6 ? 14 : 4, mk: (b, g) => Math.max(Math.round(b.gold * 1.8), b.gold + scaledCost(g, 60)), t: v => _t`Hazinede en az ${v} bin altın olsun`, ok: (m, v) => m.gold >= v, cur: m => m.gold },
   fetih: { ic: "🏰", need: () => 9, mk: b => b.cities + 3, t: v => _t`Devlete üç şehir kat (${v} şehir)`, ok: (m, v) => m.cities >= v, cur: m => m.cities },
   adalet: { ic: "⚖", need: b => 70 - b.adl, mk: b => clamp(Math.max(70, b.adl + 12), 0, 90), t: v => _t`Adalet en az ${v} olsun`, ok: (m, v) => m.adl >= v, cur: m => m.adl },
   nizam: { ic: "📜", need: b => 70 - b.niz, mk: b => clamp(Math.max(70, b.niz + 10), 0, 90), t: v => _t`Devlet nizamı en az ${v} olsun`, ok: (m, v) => m.niz >= v, cur: m => m.niz },

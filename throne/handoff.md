@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-19, sürüm 1.09.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-19, sürüm 1.10.0 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.10.0 (lucid-dirac): Rapor 2 devamı. saltanat.js kayipScene(g, city, foe), realmui processEvents kaybedilen her şehir için kuyruğa koyar; courtui.js kilitli seçenek .b.locked data-lk + lockHelp (HOW tablosu, gun.js etkinliklerine göre), kısa sonuç ≤15 kelime → toast; sceneBg (BG_RE başlıktan liman/harem), drawHarborBg, drawHaremBg, drawCampBg ön plan; realmui binFmt + "bin altın"; ahd.js metni; court.js ulufeT, saltanat ORDU ulufe olayı paid ise "sefer bahşişi"; court.js sadakat yolu metni. Test: scratchpad crt.js (tr/en), e2e.js.
 - 1.09.0 (lucid-dirac): görsel/oynanış listesi. life.js RANK+ME (oyuncu sakal/kavuk/rütbe), person o.backTo; flat.js anneRoom, otHouse/cityView, sedirSeat, SC.ders mektep, SC.yatak, WALKPATH sehir_*; flat2.js lying boyun, şifahane DEVA+hekim döngüsü, mutfak rafları, divanRoom (hooks.divan {pres,talk}); anim.js konus iki kişi, tasi modu, uyuyan yorgan; scenes.js tasi regex, extra.place; sehir.js DUKKAN + yuru; sehirart.js çarşı/kervansaray; kitchen.js 8 tarif; boards.js satranç kuralları+sürükle; karagoz.js 7 oyun; soylenti.js yeni. Test: scratchpad smoke.js (tüm modüller ok), gal.js, sleep_t.js, dream_t.js, dv_t.js, walk_t.js.
 - 1.08.0 (lucid-dirac): ilk 10 dakika. intro.js langStep (#ng-main TR/EN + details.ng-more), eraStep kilitliler tek .ng-locked kart; ogretici.js STEPS 6; ui.js bugun() early=!free&&dayIndex()<2 (takvim/söz/taht/beden/boş heybe/questCard gizli, daily kapalı, uyku 18:00 öncesi yok), aile() details.pmore; heybe.js inBag export; sim.js 18:30 notice + yürüme süresi; scenes.js gainsText tam sayı; places.js askAbdi (c().abdi_defter); ui.js notice ≤9 sn. Test: scratchpad ng.js, ng2.js (yeni oyun → öğretici → Bugün/Aile ekran görüntüsü), gain.js.
 - 1.07.0 (lucid-dirac): oyun testi düzeltmeleri. realmui.js reportWorth() (arz yalnız gerektiğinde; U.reports ilk 3 ay), defterdar tavsiyesi extra<0 dalı; elci.js bayram E.bayN, yalnız ilk 2 / sünnet / disiplin<60 / y%3==0 sorulur; tabi.js haraç tek logEv; adalet.js man() (son 4 ad tekrar etmez) ve seferde mezalim yok; realm.js pickTarget AI hedefi kendi toprağına ≤500; util.js needWord "(sahip/gerekli)"; story.js kitap hedefi "başla", bölüm 3 bolum_bitti_2 ile erken; style.css html.realm-on #app gizli. Test: scratchpad e2e.js (montaj → taht gecesi → 47 ay, hata yok, arz 10/47).

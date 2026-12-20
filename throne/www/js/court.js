@@ -498,7 +498,7 @@ export function successionScene(traits, rels) {
     adv: [["valide", _t("Murad'ın kâtipleri her sözünü yazıyor. Ama ulemanın kulağı bende.")], ["hasoda", _t("(Has odabaşı, eğilerek) Ağabeyiniz geceleri uyuyamıyor, şehzadem. Müneccimlerini çağırıyor.")]],
     ch: [
       { t: _t("🤝 Ağabeyine sadık kal: köşkünde sabret, ona hizmet et"), chance: ch("sadakat"), minus: O.sadakat.minus,
-        fx: (g, ok) => ok ? win(g, _t("Bir kış boyunca köşkünden yalnız Murad çağırınca çıktın. Divanda yanında durdun, Sokollu'yla onun adına konuştun.\n\nŞubatın sonunda Murad ateşli bir hastalığa yakalandı. Hekimler çaresiz kaldı. Ölüm döşeğinde seni çağırdı, elini tuttu: \"Kardeşim, devleti sana emanet ediyorum.\"\n\nTahta kan dökmeden çıktın."), false, "sadakat")
+        fx: (g, ok) => ok ? win(g, _t("Köşkünden yalnız Murad çağırınca çıktın. İlk divanında yanında durdun, Sokollu'yla onun adına konuştun.\n\nAynı hafta Murad ateşli bir hastalığa yakalandı. Hekimler çaresiz kaldı. Ölüm döşeğinde seni çağırdı, elini tuttu: \"Kardeşim, devleti sana emanet ediyorum.\"\n\nTahta kan dökmeden çıktın."), false, "sadakat")
           : { gameover: true, spared: true, text: _t("Murad sana dokunmadı; sözünü tuttu. Ama vezirleri seni köşkünden hiç çıkarmadı. Yıllar geçti. Kapında hep aynı bostancılar, penceren hep aynı bahçeye bakıyor.\n\nKan dökmedin; tahta da çıkmadın.") } },
       { t: _t("🗣 Ulemaya fısılda: \"Beş masum çocuğun kanı\""), chance: ch("ulema"), minus: O.ulema.minus, fx: (g, ok) => ok ? ulemaWin(g) : { text: _t("Medresede bir talebe seni ele verdi."), next: S_IZ() } },
       { t: _t("🗣 Yeniçeri ağalarına fısılda: \"Bahşişiniz az verildi\""), chance: ch("yeniceri"), minus: O.yeniceri.minus, fx: (g, ok) => ok ? yeniceriWin(g) : { text: _t("Ağalardan biri sözlerini Murad'a taşıdı."), next: S_IZ() } },
@@ -594,8 +594,8 @@ const AG = [
     x: _t("Yeniçeri ağası divana geldi: \"Ulufeler geç kaldı, padişahım. Ocak huzursuz. Kazanlar bir kalkarsa…\""),
     adv: [["sokollu", _t("Ödeyelim, padişahım. Yeniçeriyle hazine kavgası olmaz.")], ["sinan", _t("Her istediklerini verirseniz yarın daha fazlasını isterler.")]],
     ch: [
-      { t: _t("Tamamını öde"), cost: 50, fx: g => { fx.mor(g, 0.15); fx.unrest(g, -0.04); return _t("Keseler dağıtıldı. Ocak'ta padişaha dualar ediliyor."); } },
-      { t: _t("Ağalarını tek tek kazan"), need: ["siyasi", 30], cost: 20, fx: g => { fx.mor(g, 0.08); fx.unrest(g, -0.02); return _t("Ağalar konaklarına davet edildi, birer kese aldılar. Ocak sakinleşti — yarı fiyatına."); } },
+      { t: _t("Tamamını öde"), cost: 50, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.15); fx.unrest(g, -0.04); return _t("Keseler dağıtıldı. Ocak'ta padişaha dualar ediliyor."); } },
+      { t: _t("Ağalarını tek tek kazan"), need: ["siyasi", 30], cost: 20, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.08); fx.unrest(g, -0.02); return _t("Ağalar konaklarına davet edildi, birer kese aldılar. Ocak sakinleşti — yarı fiyatına."); } },
       { t: _t("Reddet: hazine boş"), chance: 0.5, fx: (g, ok) => { if (ok) { fx.unrest(g, 0.03); return _t("Yeniçeriler söylendi ama kazan kaldırmadılar. Bu sefer."); } fx.unrest(g, 0.1, 12); fx.mor(g, -0.15); fx.gold(g, -30); return _t("Kazanlar kalktı! Atmeydanı'nda toplanan yeniçeriler iki vezirin konağını yağmaladı. Sonunda yine ödendi — fazlasıyla."); } },
     ] },
   { id: "selimiye", at: [1575, 3], to: 1576, cond: g => g.court.sehzade, t: _t("Mimar Sinan huzurda"), who: ["sokollu"],

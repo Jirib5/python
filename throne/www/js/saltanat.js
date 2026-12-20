@@ -80,12 +80,12 @@ const ORDU = [
       { t: _t("Sorguya çek"), main: true, chance: 0.6, fx: (g, ok) => { if (ok) { fx.mor(g, 0.03); grow(g, "gozlem", 0.5); return _t("Derviş sonunda konuştu: düşmanın ileri karakolunun yeri öğrenildi. Akıncılar gece baskınına çıktı."); } return _t("Derviş tek kelime etmedi. Sabah çadırında ölü bulundu."); } },
       { t: _t("Yanlış haberle geri yolla"), fx: g => { fx.mor(g, 0.02); grow(g, "siyasi", 0.4); return _t("Dervişe ordunun başka yoldan gideceği söylendi ve kaçmasına göz yumuldu. Bakalım düşman yutacak mı?"); } },
     ] }),
-  g => ({ bg: "sefer", t: _t("Yeniçeriler ulufe istiyor"), who: [],
-    x: _t("Konak yerinde yeniçeriler kazanlarını devirmekle tehdit ediyor: ulufeleri iki aydır gecikmiş. Ağa, ödenmezse yarınki yürüyüşe kimsenin çıkmayacağını söylüyor."),
+  g => { const paid = g.court.ulufeT != null && g.turn - g.court.ulufeT <= 4; return { bg: "sefer", t: paid ? _t("Yeniçeriler sefer bahşişi istiyor") : _t("Yeniçeriler ulufe istiyor"), who: [],
+    x: paid ? _t("Ulufeler daha yeni ödendi, ama konak yerinde yeniçeriler kazanlarını devirmekle tehdit ediyor: \"Yol uzun, çarık eskidi; sefer bahşişi isteriz.\" Ağa, verilmezse yarınki yürüyüşe kimsenin çıkmayacağını söylüyor.") : _t("Konak yerinde yeniçeriler kazanlarını devirmekle tehdit ediyor: ulufeleri iki aydır gecikmiş. Ağa, ödenmezse yarınki yürüyüşe kimsenin çıkmayacağını söylüyor."),
     ch: [
-      { t: _t("Hazine çadırından öde"), cost: 8, main: true, fx: g => { fx.mor(g, 0.04); g.court.disiplin = clamp(g.court.disiplin + 2, 0, 100); return _t("Keseler dağıtıldı; kazanlar yerinde kaldı. Sabah davullar zamanında çaldı."); } },
+      { t: _t("Hazine çadırından öde"), cost: 8, main: true, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.04); g.court.disiplin = clamp(g.court.disiplin + 2, 0, 100); return _t("Keseler dağıtıldı; kazanlar yerinde kaldı. Sabah davullar zamanında çaldı."); } },
       { t: _t("Elebaşlarını cezalandır"), fx: g => { fx.mor(g, -0.04); g.court.disiplin = clamp(g.court.disiplin + 4, 0, 100); adlMod(g, "asker", -4); return _t("Üç elebaşı ordunun önünde falakaya yatırıldı. Ses kesildi; ama bakışlar soğudu."); } },
-    ] }),
+    ] }; },
 ];
 
 // ---------- Cuma selamlığı: padişah halkın önüne çıkar
@@ -214,4 +214,18 @@ export function saltHtml(g) {
     + `<button type="button" class="b s" data-rwp="esref:x"${now - sl.esrefAt < 12 ? " disabled" : ""}>${esc(_t("Müneccimbaşı: eşref saati"))}</button></div></div>`;
 }
 // testler için: sahneleri tek tek denemek
+
+// Rapor 2 / S2: şehir düşünce yalnız bir satır değil, divanda bir sahne
+export function kayipScene(g, city, foe) {
+  const F = CN(foe);
+  return { bg: "divan", t: _t`${city} düştü`, who: ["sokollu", "sinan"],
+    x: _t`Tozlu bir ulak divanın kapısında diz çöktü: "${city} ${F} eline geçti, padişahım. Kale kırk gün dayandı; erzak bitince dizdar kapıları açtı." Divanda kimse konuşmuyor. Çarşıda şimdiden "padişah şehri koruyamadı" deniyor.`,
+    adv: [["sinan", _t("Serdarın başı gitsin, padişahım! Bir dahaki serdar kaleyi bırakmadan önce iki kez düşünür.")], ["sokollu", _t("Kılıç kayıp şehri geri getirmez. Baharda geri alma seferi hazırlayalım; şimdi halkı yatıştırmak gerek.")]],
+    ch: [
+      { t: _t("Serdarı azlet, dizdarı yargıla"), fx: g => { fx.pres(g, -2); g.court.disiplin = clamp((g.court.disiplin || 50) + 4, 0, 100); adlMod(g, "asker", -3); logEv(g, _t`${city} düştü; serdar azledildi`); return _t`Serdar azledildi, dizdar zincire vuruldu. Ordu sustu; kimse bir daha kale bırakmak istemiyor. Ama ${city} hâlâ ${F} elinde.`; } },
+      { t: _t("Geri alma seferi için hazırlık: cephane ve ulufe"), cost: 20, main: true, fx: g => { fx.pres(g, -1); fx.mor(g, 0.08); g.court.intikam = city; logEv(g, _t`${city} düştü; geri alma hazırlığı başladı`); return _t`Tophanede dökümhaneler gece gündüz çalışıyor; sancaklara "baharda sefer var" haberi gitti. Ordunun gözü yine o surlarda.`; } },
+      { t: _t("Halkı yatıştır: Cuma'da dua, sadaka dağıt"), cost: 8, fx: g => { fx.pres(g, -3); fx.unrest(g, -0.02); adlMod(g, "reaya", 2); logEv(g, _t`${city} düştü`); return _t`Camilerde ${city} şehitleri için dua edildi; imaretlerde fazladan aş pişti. Halk yas tuttu ama sokağa dökülmedi.`; } },
+      { t: _t("Sesini çıkarma"), fx: g => { fx.pres(g, -5); fx.unrest(g, 0.03); fx.mor(g, -0.05); logEv(g, _t`${city} düştü`); return _t`Saray sustu. Ama çarşıda susmadılar: kahvelerde "padişah o şehri unuttu" deniyor.`; } },
+    ] };
+}
 export const _slScenes = { culusSikke, irsaliye, esirScene, cumaScene, kandilScene, mektupScene, hastaScene, ORDU };

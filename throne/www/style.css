@@ -981,6 +981,9 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .rwc-ch .b { text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; }
 .rwc-ch .b small { font-size: 12px; opacity: .75; }
 .rwc-lock { margin: -4px 0 4px 4px; font-size: 12.5px; color: #e0a080; }
+.rwc-ch .b.locked { opacity: .62; border-style: dashed; cursor: help; }
+.rwc-ch .b.locked .rwc-lk, .rwc-ch .b .rwc-lk { color: #e0a080; opacity: 1; }
+.rwc-help { margin: 2px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(224,160,128,.12); border: 1px solid rgba(224,160,128,.4); font-size: 13px; line-height: 1.45; color: #f3d6c4; }
 @media (max-width: 760px), (orientation: portrait) {
   .rwc-panel { top: auto; left: 0; width: 100%; height: 60%; padding: 22px 18px 24px; background: linear-gradient(180deg, rgba(26,10,8,.0), #1e0c0a 6%); }
   .rwc-panel h2 { font-size: 24px; }
