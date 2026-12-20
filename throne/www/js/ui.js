@@ -225,9 +225,9 @@ const SCREENS = {
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
     if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak ya da çıkar. Yeni at ve takım Hacı Ömer'in sandıklarında, avluda ya da Çarşı sekmesinde satılır.</p></div>`
       + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
-    if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Hacı Ömer sandıklarından kaftanları, kürkleri ve sorguçları çıkarıp seriyor. Hediyeler, kitaplar ve yiyecekler için Çarşı sekmesine bak.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
+    if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Kaftan, kürk, sorguç.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
-    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub">Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub" title="${esc(_t`Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.`)}">🕗 08:00–18:00 · 💰 ${_t`Cuma: +${WEEKLY} akçe`}</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + (hooks.caravanInfo ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
@@ -361,12 +361,12 @@ const SCREENS = {
     const nextTierTxt = v => {
       const hi = STEPS.find(x => x > v), rate = Math.round(traitRate(v) * 100);
       const slow = rate >= 60 ? _t("hızlı") : rate >= 35 ? _t("yavaşlıyor") : rate >= 15 ? _t("zor") : _t("çok zor");
-      return hi && hi < 100 ? _t`Sonraki derece <b>${tier(hi)}</b>: ${Math.ceil(hi - v)} puan · gelişme ${slow} (%${rate})` : hi ? _t`Ustalığın son basamağı · gelişme ${slow} (%${rate})` : _t("Tam ustalık");
+      return hi && hi < 100 ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${tier(hi)}</b> · ${Math.ceil(hi - v)}</span>` : hi ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${_t("Usta")}</b> · ${Math.ceil(hi - v)}</span>` : _t("Tam ustalık");
     };
     const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
     const top = sorted[0], second = sorted[1];
     const NATURE = { zeka: _t("âlim ruhlu"), gozlem: _t("keskin gözlü"), sabir: _t("sabırlı"), kuvvet: _t("pehlivan yapılı"), dayaniklilik: _t("yorulmak bilmez"), binicilik: _t("iyi süvari"), cesaret: _t("yürekli"), sosyal: "sevilen", siyasi: _t("devlet adamı tabiatlı") };
-    let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub">${S.p.age} yaşındasın. Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır.</p></div>`
+    let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub" title="${esc(_t("Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır."))}">${_t`${S.p.age} yaşındasın.`}</p></div>`
       + _t`<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
     { const n = nisanCount(), nx = nextUnvan(n);
       out += _t`<div class="ni-strip"><span>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
@@ -378,7 +378,7 @@ const SCREENS = {
           + `<button type="button" class="b s q" data-act="info" data-arg="${t.id}" aria-expanded="${open}" aria-label="${esc(t.name)}: ${_t("hakkında")}">?</button></div>`
           + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div>`
           + `<p class="tr-next">${nextTierTxt(v)}</p>`
-          + `<ul class="tr-does">${(open ? t.does : t.does.slice(0, 1)).map(d => `<li>${esc(d)}</li>`).join("")}</ul>`
+          + (open ? `<ul class="tr-does">${t.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "")
           + (open ? p(t.info, "muted") : "") + `</div>`;
       }).join("") + `</div>`;
     }
