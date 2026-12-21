@@ -302,9 +302,7 @@ export function addScenes(SC, H) {
   SC.baba = c => {
     const { ctx, t } = c, open = !!c.o.open;
     if (H.hooks && H.hooks.divan) return divanRoom(c, H.hooks.divan);
-    R(ctx, "#5a1a24", 0, 0, 1200, 560);
-    R(ctx, "#c9a24a", 0, 40, 1200, 8);
-    tileBand(ctx, 90, 44);
+    c.o.bg ? c.o.bg(c) : R(ctx, "#5a1a24", 0, 0, 1200, 560);
     // yanlarda kafesli pencereler
     for (const x0 of [70, 930]) {
       ctx.fillStyle = "#2a1a14"; ctx.beginPath(); archPath(ctx, x0, x0 + 200, 180, 240, 420); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 4; ctx.stroke();
@@ -320,6 +318,7 @@ export function addScenes(SC, H) {
       for (const x of [480, 620]) for (let r = 0; r < 3; r++) { ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(x + 8, 290 + r * 88, 104, 72); }
       E(ctx, "#E8C27A", 584, 420, 8, 8); E(ctx, "#E8C27A", 616, 420, 8, 8);
     }
+    if (c.o.front) c.o.front(c);
     R(ctx, "#6a4026", 0, 560, 1200, 240); ctx.strokeStyle = "rgba(30,14,6,.3)"; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 600 + i * 46); ctx.lineTo(1200, 600 + i * 46); ctx.stroke(); }
     rug(ctx, 380, 600, 440, 200, "#7a1f2b");
     // kâtip: sol duvar dibinde kendi sedirinde, önünde rahlesi; divit, kâğıt tomarları yanında
