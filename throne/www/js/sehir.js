@@ -13,6 +13,7 @@ import { modal } from "./ui.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
 import { CARSI_SHOPS } from "./sehirart.js";
+import "./sehirart2.js";
 import "./sahne2.js";
 import "./hareket.js";
 import "./ruya2.js";
