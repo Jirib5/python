@@ -571,12 +571,14 @@ export function successionScene(traits, rels) {
   });
 
   // Önce cenaze: ölümün ağırlığı, seçimlerden önce
+  const mst = o.mustafaKilic ? _t("Mustafa'nın baş ucunda, senin yolladığın tahta kılıç duruyormuş. Onu da yanına koymuşlar.")
+    : o.mustafaSoz ? _t("Mustafa'ya bir söz vermiştin. Bekliyordu.") : o.mustafaOda ? _t("Kütahya'da, onlar için yaptırdığın iki küçük yatak hâlâ boş.") : _t("En küçükleri daha okuma öğreniyordu.");
   const S_TABUT = () => ({
-    bg: "tabut", t: _t("Beş tabut"), who: [],
-    x: _t("Aralık 1574, Topkapı. Kar yağıyor.\n\nÖnde babanın tabutu çıkıyor, başında sorguçlu kavuğu. Ardından beş küçük tabut geliyor: Mustafa, Osman, Süleyman, Abdullah, Cihangir. En küçükleri daha çocuktu.\n\nOnları bir gecede, padişahın emriyle boğdular. Kimse ağlamaya cesaret edemedi.\n\nKardeşlerinden geriye bir tek sen kaldın. Haber sana Kütahya'da ulaştı."),
+    bg: "tabut", t: _t("Beş tabut"), who: [], tam: true,
+    x: _t("Aralık 1574, Topkapı. Kar yağıyor. Önde babanın tabutu.\n\nArkasında beş tane daha var. Küçükler.\n\nMustafa. Osman. Süleyman. Abdullah. Cihangir.\n\nSultan Murad'ın emriyle, bir gecede.") + "\n\n" + mst,
     ch: [
-      { t: _t("Kardeşlerin için Fatiha oku"), main: true, fx: () => ({ text: _t("Dudakların kıpırdadı, ses çıkmadı. Odada yalnızdın. Sonra kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
-      { t: _t("Gözyaşını sil: yas sonra, şimdi vakit yok"), fx: () => ({ text: _t("Yumruğunu sıktın. Onların hesabı bir gün sorulacak. Ama önce hayatta kalmalısın."), next: S0() }) },
+      { t: _t("Adlarını tek tek söyle"), main: true, fx: () => ({ text: _t("Beş ad. Beşincide sesin çıkmadı. Osmanlı hanedanında Murad'dan başka bir tek sen kaldın. Sonra kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
+      { t: _t("Hiçbir şey söyleme"), fx: () => ({ text: _t("Odada yalnızdın. Kandil bitene kadar oturdun. Sıradaki tabut seninki. Kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
     ],
   });
   return S_TABUT();

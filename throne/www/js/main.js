@@ -131,9 +131,9 @@ const ACTIONS = {
     openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
   reign() {
-    modal(_t("Tahta çıkmaya hazır mısın?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Tahta çık"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
-      { text: _t("Vazgeç"), small: true },
+    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır; önünde sekiz yıl var. 1574 kışında taht kavgası başlar.\n\nŞehzade kaydın silinmez: istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
+      { text: _t("Yıllara geç"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+      { text: _t("Kütahya'da kal"), small: true },
     ]);
   },
   taht: () => showThrone(),

@@ -64,7 +64,8 @@ import { drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./saray
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
-import { drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
+import { drawYilBg, drawYears, YEARS_END, DATE_END, YEAR_LEN, FOCUS, applyFocus, focusHtml, focusResultHtml, awayHtml } from "./yillar.js";
+import { yilSahnesi, yilBasla, yilKayit, yilSil } from "./sekizyil.js";
 
 const U = {
   open: false, mode: "play", sel: null, target: null, hover: null, preview: null,
@@ -177,21 +178,33 @@ function startMontage(name, traits, rels) {
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
   G.court = newCourt(G, { traits: traits || null, rels: rels || null });
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
-  U.montage = { t0: performance.now(), name, traits, rels, crisis: 0 };
+  U.montage = { t0: performance.now(), name, traits, rels, crisis: 1, stage: "yol", before: { ...(traits || {}) }, odak: [] };
   el("rw-battle").hidden = false;
 }
-// Sekiz yıl bitti: önce "Bu sekiz yılda…" seçimi, sonra "Sen yokken olanlar", sonra taht kavgası
+// Sekiz yıl: önce nasıl geçeceği seçilir (yaşa / hızlı geç / kal). Sonunda özet, "Sen yokken olanlar", taht kavgası.
 function eightYears() {
-  const M = U.montage; M.crisis = 1; M.stage = "focus"; showStage();
+  const M = U.montage; M.crisis = 1; M.stage = M.odak.length < 2 ? "focus" : "result"; showStage();
+}
+function yilOyna() {
+  const M = U.montage, sc = yilSahnesi(M);
+  if (!sc) { M.stage = "result"; return showStage(); }
+  M.stage = null; showCourt(sc, G, yilOyna);
 }
 function showStage() {
   const M = U.montage; if (!M) return;
-  if (M.stage === "focus") {
-    modal(_t("Bu sekiz yılda…"), focusHtml(M.traits), [], "", true);
+  if (M.stage === "yol") {
+    const K = yilKayit(), dev = K && K.name === M.name && K.yil < 8;
+    modal(_t("Sekiz yıl"), _t("Kütahya'da sekiz yıl geçecek: 1567'den 1574'e. Nasıl geçsin?"), [
+      ...(dev ? [{ text: _t`Kaldığın yıldan devam et: ${1567 + K.yil}`, main: true, fn: () => { Object.assign(M, { traits: K.traits, rels: K.rels, yil: K.yil, adim: K.adim, odak: K.odak || [] }); G.court.traits = M.traits; G.court.rels = M.rels; M.stage = null; yilOyna(); } }] : []),
+      { text: _t("Yılları yaşa: sekiz kısa bölüm"), main: !dev, fn: () => { M.yil = 0; M.adim = 0; M.odak = []; M.stage = null; yilBasla(M); yilOyna(); } },
+      { text: _t("Hızlı geç: iki seçim"), fn: () => { M.stage = null; M.crisis = 0; M.t0 = performance.now(); } },
+      { text: _t("Kütahya'da kal"), small: true, fn: () => { U.montage = null; el("rw-battle").hidden = true; closeRealm(); } }], "", true);
+  } else if (M.stage === "focus") {
+    modal(M.odak.length ? "1571–1574" : "1567–1570", focusHtml(M.traits, M.odak.length), [], "", true);
     $("m-acts").innerHTML = ""; $("modal").classList.add("story", "wide");
   } else if (M.stage === "result") {
-    const f = FOCUS.find(x => x.id === M.focus);
-    modal(f.t, focusResultHtml(f, M.before, M.traits), [{ text: _t("Devam"), main: true, fn: () => { M.stage = "away"; showStage(); } }], "", true);
+    yilSil();
+    modal(_t("Yirmi dört yaşındasın"), focusResultHtml(M.odak, M.before, M.traits), [{ text: _t("Devam"), main: true, fn: () => { M.stage = "away"; showStage(); } }], "", true);
     $("modal").classList.add("story");
   } else if (M.stage === "away") {
     modal(_t("Sen yokken olanlar"), awayHtml(M.rels), [{ text: _t("Devam"), main: true, fn: () => { M.stage = null; M.focusDone = 1; closeModal(); succession(); } }], "", true);
@@ -201,8 +214,9 @@ function showStage() {
 }
 function pickFocus(id) {
   const M = U.montage, f = FOCUS.find(x => x.id === id); if (!M || !f || M.stage !== "focus") return;
-  M.before = { ...M.traits }; applyFocus(f, M.traits, M.rels); M.focus = id; M.stage = "result";
-  sound("chime"); showStage();
+  applyFocus(f, M.traits, M.rels, 0.5); M.odak.push(id); sound("chime");
+  if (M.odak.length < 2) { M.stage = null; M.crisis = 0; M.t0 = performance.now() - YEAR_LEN * 4 * 1000 - 30; closeModal(); return; }
+  M.crisis = 0; M.stage = null; M.t0 = performance.now() - YEARS_END * 1000 - 30; closeModal();
 }
 // Taht kavgası: yıllar akışının sonunda, cülustan önce
 function succession() {
@@ -259,8 +273,10 @@ function loop(now) {
   if (U.montage) {
     const mt = Math.max(0, (now - U.montage.t0) / 1000);
     const M = U.montage;
+    if (!M.crisis && ((mt >= YEAR_LEN * 4 && !M.odak.length) || (mt >= YEARS_END && M.odak.length === 1)) && $("modal").hidden) { eightYears(); return; }
     if (mt >= DATE_END && !M.crisis && $("modal").hidden) { if (M.focusDone) succession(); else eightYears(); return; }
     if (M.crisis === 1 && M.stage && $("modal").hidden) showStage();   // Esc ile kapatılırsa geri getir
+    if (M.crisis === 1 && M.stage) { const [ctx, w, h] = fit(el("rw-battle")); drawYilBg(ctx, w, h, mt, { se: M.stage === "yol" ? 0 : 3 }); return; }
     if (M.crisis === 1 || (mt >= DATE_END && M.crisis !== 2)) return;
     const [ctx, w, h] = fit(el("rw-battle")); drawMontage(ctx, w, h, mt); return;
   }
