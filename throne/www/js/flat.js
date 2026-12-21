@@ -204,6 +204,7 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   const tf = ([a, b]) => [0.36 + a * cn - b * sn, -0.7 + a * sn + b * cn];
   const NK = [[-0.14, -0.18], [0.0, -0.27], [0.12, -0.35], [0.2, -0.387], [0.27, -0.372], [0.35, -0.282], [0.42, -0.182], [0.465, -0.125], [0.478, -0.09], [0.46, -0.062], [0.42, -0.06], [0.36, -0.1], [0.29, -0.15], [0.225, -0.19], [0.17, -0.14], [0.14, -0.06], [0.13, 0.0]].map(tf);
   fill(g, [[0.47, -0.62], [0.445, -0.53], [0.36, -0.47], [0.24, -0.435 - breathe], [0.05, -0.425 - breathe], [-0.13, -0.445], [-0.21, -0.465], [-0.29, -0.485], [-0.38, -0.51], [-0.46, -0.56], [-0.515, -0.67], [-0.47, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81], ...NK]);
+  if (o.overlay) { ctx.save(); ctx.clip(); o.overlay(ctx, s); ctx.restore(); }   // tüyün üstündeki çamur ve toz: gövdenin dışına taşmaz
   const tk = o.tack || (o.saddle ? { eyer: { col: "#7a1f2b", trim: "#E8C27A" } } : {});
   standTackBody(ctx, s, t, tk, breathe * s);
   // boyun ve baş: ara sıra başını sallar; yemlikte başını eğer

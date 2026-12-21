@@ -8,9 +8,11 @@
 import { _t, isEN } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
-import { sky, hills, cypress } from "./flat.js";
+import { sky, hills } from "./flat.js";
+import { ufuk } from "./ufuk.js";
+import { ME } from "./life.js";
 import { gallopHorse } from "./anim.js";
-import { crowd, rail, weatherFx } from "./race.js";
+import { crowd, rail, weatherFx, BINICI } from "./race.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -134,9 +136,7 @@ export function ciritGame(cv, o) {
       const px = w / (narrow ? 70 : 95), cam = st.camX * px;
       sky(ctx, m, 0, 0, w, h * 0.6, t);
       hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, cam * 0.04);
-      hills(ctx, "#86a07c", 0, h * 0.53, w, h * 0.04, 2.4, cam * 0.2);
-      const gap = w * 0.3;
-      for (let i = 0; i < 6; i++) cypress(ctx, ((i * gap - cam * 0.35) % (w + gap) + w + gap) % (w + gap) - gap * 0.4, h * 0.575, s0 * 0.16, t);
+      ufuk(ctx, w, h, cam * 0.07 + w * 0.7, "cirit");
       ctx.fillStyle = "#a7b46a"; ctx.fillRect(0, h * 0.565, w, h * 0.44);
       ctx.fillStyle = "#c9b383"; ctx.fillRect(0, h * 0.6, w, h * 0.27);
       rail(ctx, w, h * 0.6, px, st.camX, 0.75);
@@ -152,7 +152,7 @@ export function ciritGame(cv, o) {
       else { meX = w * (narrow ? 0.24 : 0.26); foeX = meX + dist() * px * (narrow ? 0.9 : 0.75); }
       const ph = t * 1.6;
       const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { coat: you ? horse.coat : col.coat, mane: you ? horse.mane : col.mane, tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
-        rider: you ? { robe: me.robe, trim: me.trim, plume: me.plume } : { robe: col.robe, trim: "#e3c06a", head: "takke" } });
+        rider: you ? { ...ME, robe: me.robe, trim: me.trim, plume: me.plume } : { ...BINICI[(col.short || "a").length % 4], robe: col.robe, trim: "#e3c06a" } });
       E(ctx, "rgba(0,0,0,.18)", foeX, y + s * 0.18, s * 0.5, s * 0.05); E(ctx, "rgba(0,0,0,.18)", meX, y + s * 0.18, s * 0.5, s * 0.05);
       if (st.phase === "def") { drawRider(foeX, foe, false, 0.7); drawRider(meX, null, true, 0); }
       else { drawRider(meX, null, true, 0); drawRider(foeX, foe, false, 0.7); }

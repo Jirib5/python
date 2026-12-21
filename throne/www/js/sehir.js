@@ -15,6 +15,7 @@ import { growTrait } from "./sim.js";
 import { CARSI_SHOPS } from "./sehirart.js";
 import "./sahne2.js";
 import "./hareket.js";
+import "./ruya2.js";
 import { placeIntro } from "./placeintro.js";
 
 const ch = () => S.w.chapter;

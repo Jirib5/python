@@ -30,6 +30,17 @@ const STEPS = [
   { id: "toynak", name: _t("Toynak"), tip: _t("Parlayan toynağa basılı tut, taşı çıkar.") },
 ];
 
+const shade2 = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.round(v * k); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
+// Çamur sıçraması: girintili leke, aşağı süzülen damlalar, çevresinde serpinti; ovaladıkça küçülür
+function mud(ctx, x, y, r, sd, a) {
+  const q = 0.45 + 0.55 * a, n = 13, R0 = i => r * q * (0.72 + 0.36 * Math.abs(Math.sin(sd * 3.1 + i * 2.4)));
+  ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 0.8); ctx.globalAlpha = 0.35 + 0.6 * a;
+  const blob = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i <= n; i++) { const a0 = i / n * TAU, a1 = (i + 0.5) / n * TAU, p = R0(i % n) * k, c = R0(i % n) * k * 1.12; i ? ctx.quadraticCurveTo(Math.cos(a1 - TAU / n) * c, Math.sin(a1 - TAU / n) * c, Math.cos(a0) * p, Math.sin(a0) * p) : ctx.moveTo(p, 0); } ctx.fill(); };
+  for (const [dx, l] of [[-0.45, 0.9], [0.1, 1.35], [0.5, 0.7]]) { ctx.strokeStyle = "#5c4022"; ctx.lineCap = "round"; ctx.lineWidth = r * 0.2 * q; ctx.beginPath(); ctx.moveTo(dx * r, 0); ctx.lineTo(dx * r * 1.05, l * r * q * 1.3); ctx.stroke(); }
+  blob(1, "#5c4022"); blob(0.74, "#735230"); ctx.fillStyle = "rgba(170,136,88,.55)"; ctx.beginPath(); ctx.ellipse(-r * 0.22 * q, -r * 0.24 * q, r * 0.26 * q, r * 0.13 * q, -0.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#5c4022"; for (let i = 0; i < 8; i++) { const b = sd + i * 2.1, d = r * (1.25 + (i % 3) * 0.28); ctx.beginPath(); ctx.arc(Math.cos(b) * d, Math.sin(b) * d, r * (0.06 + (i % 3) * 0.04), 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
 export function groomHorse(cv, o = {}) {
   const { m = 600, horse = {}, name = _t("At"), bond = 30, onEvent = () => {} } = o;
   // çamur: gövdede 6, bacaklarda 2 leke
@@ -38,7 +49,7 @@ export function groomHorse(cv, o = {}) {
     const a = (i / 6) * TAU + Math.random() * 0.5, k = 0.35 + Math.random() * 0.45;
     spots.push({ x: BODY.x + Math.cos(a) * BODY.rx * k, y: BODY.y + Math.sin(a) * BODY.ry * k * 0.9, r: 17 + Math.random() * 9, hp: 1, seed: Math.random() * 9 });
   }
-  spots.push({ x: HX - HS * 0.36, y: HY - HS * 0.3, r: 15, hp: 1, seed: 3 }, { x: HX + HS * 0.39, y: HY - HS * 0.22, r: 15, hp: 1, seed: 7 });
+  spots.push({ x: HX - HS * 0.36, y: HY - HS * 0.3, r: 13, hp: 1, seed: 3, leg: 1 }, { x: HX + HS * 0.39, y: HY - HS * 0.22, r: 13, hp: 1, seed: 7, leg: 1 });
   // yele düğümleri (baş koordinatlarında)
   const knots = [0, 2, 4].map(i => ({ lx: HS * (0.125 - i * 0.035), ly: -HS * (0.3 - i * 0.065), hp: 1 }));
   const hooves = [-0.36, 0.3, -0.27, 0.39].map(lx => ({ x: HX + HS * lx, y: HY - HS * 0.03, done: false, hold: 0 }));
@@ -155,6 +166,12 @@ export function groomHorse(cv, o = {}) {
       if (st.idle > 9) { st.idle = 0; say(_t("İpucu: ") + STEPS[st.step].tip, "#CDB894"); }
     }
 
+    // tüyün üstünde kurumuş toz ve çamur (gövdenin siluetiyle kırpılır)
+    const coatDirt = (c, hs) => {
+      const dull = cur() === "kasagi" ? 1 : cur() === "firca" ? 1 - st.shine : 0;
+      if (dull > 0) for (let i = 0; i < 190; i++) { const u = ((i * 0.6180339) % 1), v = ((i * 0.7548776) % 1), x = (-0.5 + u) * hs, y = (-0.82 + v * 0.4) * hs; if (i % 9 === 0) { const g = c.createRadialGradient(x, y, 2, x, y, 46); g.addColorStop(0, `rgba(140,112,74,${0.3 * dull})`); g.addColorStop(1, "rgba(140,112,74,0)"); c.fillStyle = g; c.fillRect(x - 46, y - 46, 92, 92); } else { c.strokeStyle = `rgba(112,88,56,${0.4 * dull})`; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y + 3); c.stroke(); } }
+      if (st.step === 0) for (const p of spots) if (!p.leg && p.hp > 0) mud(c, p.x - HX, p.y - HY, p.r * 1.25, p.seed, clamp(p.hp, 0, 1));
+    };
     function draw(ctx, w, h) {
       W = w; H = h;
       // atı üst şeridin altındaki alana sığdır: at kutusu x 285–945, y 200–700
@@ -167,17 +184,9 @@ export function groomHorse(cv, o = {}) {
       ctx.fillStyle = "#8a5a34"; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#c9a65a"; ctx.fillRect(0, oy + 560 * s, w, h);
       const t = st.t0 + st.t;
-      M = drawFlat(ctx, w, h, m, "ahir", { zoom, fx, fy, t, quiet: true, noTalk: true, eat: -st.toss, horse });
+      M = drawFlat(ctx, w, h, m, "ahir", { zoom, fx, fy, t, quiet: true, noTalk: true, eat: -st.toss, horse: { ...horse, overlay: coatDirt } });
       if (!M) return;
       ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-      // toz ve donukluk: fırçalandıkça kalkar
-      const dull = cur() === "kasagi" ? 1 : cur() === "firca" ? 1 - st.shine : 0;
-      if (dull > 0) {
-        ctx.save(); ctx.beginPath(); ctx.ellipse(BODY.x, BODY.y, BODY.rx, BODY.ry, 0, 0, TAU); ctx.clip();
-        ctx.fillStyle = `rgba(150,128,96,${0.32 * dull})`; ctx.fillRect(BODY.x - BODY.rx, BODY.y - BODY.ry, BODY.rx * 2, BODY.ry * 2);
-        for (let i = 0; i < 60; i++) { const a = (i * 2.399) % TAU, r = ((i * 37) % 100) / 100; E(ctx, `rgba(110,90,60,${0.35 * dull})`, BODY.x + Math.cos(a) * BODY.rx * r, BODY.y + Math.sin(a) * BODY.ry * r, 3, 2); }
-        ctx.restore();
-      }
       // parlaklık: fırçanın bıraktığı ışıltı
       const gloss = cur() === "firca" ? st.shine : st.step > 1 ? 1 : 0;
       if (gloss > 0) {
@@ -185,18 +194,15 @@ export function groomHorse(cv, o = {}) {
         ctx.beginPath(); ctx.ellipse(BODY.x - 10, BODY.y - 8, BODY.rx * 0.78, BODY.ry * 0.6, 0, Math.PI * 1.15, Math.PI * 1.75); ctx.stroke();
         ctx.restore();
       }
-      // çamur lekeleri
-      for (const p of spots) {
-        if (p.hp <= 0 || st.step > 0) continue;   // kaşağı adımı bitince kalan izler de silinmiş sayılır
-        const a = clamp(p.hp, 0, 1);
-        for (let i = 0; i < 4; i++) E(ctx, `rgba(${92 + i * 6},${64 + i * 4},${34 + i * 3},${0.82 * a})`, p.x + Math.cos(p.seed + i * 1.7) * p.r * 0.45, p.y + Math.sin(p.seed + i * 2.3) * p.r * 0.3, p.r * (0.62 - i * 0.07), p.r * (0.42 - i * 0.05), p.seed + i);
-      }
+      if (st.step === 0) for (const p of spots) if (p.leg && p.hp > 0) mud(ctx, p.x, p.y, p.r, p.seed, clamp(p.hp, 0, 1));
       // yele düğümleri
       for (const k of knots) {
         if (k.hp <= 0) continue;
         const [kx, ky] = knotPos(k), a = clamp(k.hp, 0, 1);
-        ctx.strokeStyle = `rgba(60,44,30,${0.9 * a})`; ctx.lineWidth = 4;
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(kx + Math.cos(i * 2.1) * 6, ky + Math.sin(i * 2.1) * 5, 9 - i * 2, 0, TAU * 0.8); ctx.stroke(); }
+        // birbirine dolanmış yele tutamı: kıl burguları, arasında saman
+        const mc = horse.mane || "#8a8274"; ctx.save(); ctx.translate(kx, ky); ctx.rotate(0.9); ctx.globalAlpha = 0.35 + 0.65 * a; ctx.lineCap = "round";
+        for (let i = 0; i < 9; i++) { ctx.strokeStyle = i % 2 ? shade2(mc, 0.62) : shade2(mc, 0.85); ctx.lineWidth = 3.2; const q = i - 4; ctx.beginPath(); ctx.moveTo(q * 1.6, -17); ctx.bezierCurveTo(q * -3.2, -6, q * 3.6, 4, q * 2.2 * (1 + (1 - a)), 20 + (i % 3) * 5); ctx.stroke(); }
+        ctx.strokeStyle = "#d9b860"; ctx.lineWidth = 2; for (const [u, v, r] of [[-8, -3, 0.6], [5, 6, -0.7], [-2, 12, 0.2]]) { ctx.beginPath(); ctx.moveTo(u, v); ctx.lineTo(u + Math.cos(r) * 13, v + Math.sin(r) * 13); ctx.stroke(); } ctx.restore();
         if (cur() === "yele") { ctx.strokeStyle = `rgba(232,194,122,${0.5 + 0.4 * Math.sin(st.t * 5)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, TAU); ctx.stroke(); }
       }
       // toynaklar: çamurlu olanlar, parlayan sıradaki

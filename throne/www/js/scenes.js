@@ -70,7 +70,7 @@ export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
-export const bubble = makeBubble();
+export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow);
 function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
 function askOn(q, list, isExit) {
   const acts = list.map((c, i) => [c, i]).filter(([c]) => !isExit(c));

@@ -140,7 +140,7 @@ SCENES.karagoz = () => {
   const play = playOf(), st = { beat: 0, line: null, t0: performance.now() / 1000 };
   let ended = false;
   const sc = makeScene({ title: _t("Karagöz oyunu · ") + play.name, life: "karagoz", draw: (ctx, w, h, m) => perde(ctx, w, h, m, st) });
-  sc.canLeave = () => !sc.busy;
+  sc.canLeave = () => !sc.busy; sc.bubbleLow = true;   // baloncuk perdeyi değil seyircileri örter
   const who = k => k === "h" ? _t("Hacivat") : _t("Karagöz");
   const show = () => {
     const l = play.lines[st.beat];

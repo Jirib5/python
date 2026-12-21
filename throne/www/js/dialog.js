@@ -57,7 +57,7 @@ export function parseDialog(text, fallback = "", need = 0.35) {
 }
 
 // Baloncuğu gösteren denetçi: start(lines, onEnd), next(), active()
-export function makeBubble() {
+export function makeBubble(where = () => false) {
   let lines = [], i = 0, onEnd = null;
   const host = () => {
     let b = $("sc-bubble");
@@ -70,7 +70,7 @@ export function makeBubble() {
   };
   const show = () => {
     const b = host(), l = lines[i]; if (!l) return;
-    b.className = l.me ? "me" : l.narr ? "narr" : "";
+    b.className = (l.me ? "me" : l.narr ? "narr" : "") + (where() ? " low" : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + `<span class="bb-t">${esc(l.t)}</span>`
       + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
     b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
