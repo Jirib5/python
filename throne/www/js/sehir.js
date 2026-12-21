@@ -14,6 +14,7 @@ import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
 import { CARSI_SHOPS } from "./sehirart.js";
 import "./sahne2.js";
+import "./hareket.js";
 import { placeIntro } from "./placeintro.js";
 
 const ch = () => S.w.chapter;

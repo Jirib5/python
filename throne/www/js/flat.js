@@ -1009,7 +1009,7 @@ function meWalking(ctx, id, t, mw) {
   const P = WALKPATH[id]; if (!P) return false;
   const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];
-  person(ctx, x, P[2], s, { ...ME, act: "walk", t, dir: 1, robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume });
+  person(ctx, x, P[2], s, { ...ME, act: "walk", t: mw.run ? t * 1.75 : t, run: mw.run, dir: mw.dir || 1, robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume });
   return true;
 }
 export function drawFlat(ctx, w, h, m, id, o = {}) {

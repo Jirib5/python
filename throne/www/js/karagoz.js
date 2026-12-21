@@ -1,6 +1,7 @@
 // THRONE — Hayal perdesi: her akşam yemekten sonra avluda Karagöz ile Hacivat oynatılır.
 // Perde arkadan kandille aydınlanır; renkli deri tasvirler perdeye yapışık oynar.
 import { _t } from "./i18n.js";
+import { hacivat, karagoz, gostermelik } from "./tasvir.js";
 import { S, R, hooks, dayIndex, mod, isBetween, flag, setFlag, journal, addCounter, counter } from "./state.js";
 import { growTrait, changeRel } from "./sim.js";
 import { SCENES, makeScene, sceneExtras, openScene, withGains } from "./scenes.js";
@@ -98,15 +99,7 @@ function perde(ctx, w, h, m, st) {
   const g = ctx.createRadialGradient(w / 2, py + ph * 0.6, ph * 0.1, w / 2, py + ph * 0.5, pw * 0.7);
   g.addColorStop(0, `rgba(255,244,210,${flick})`); g.addColorStop(1, `rgba(205,165,95,${0.88 * flick})`);
   ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
-  // perdenin köşelerinde göstermelik (ağaç ve ev tasvirleri)
-  ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = "#4a6a3a"; ctx.strokeStyle = "#2a1408"; ctx.lineWidth = 1.5;
-  const tx = px + pw * 0.06, ty = py + ph * 0.88;
-  ctx.fillStyle = "#6a4a2a"; ctx.fillRect(tx - pw * 0.006, ty - ph * 0.35, pw * 0.012, ph * 0.35);
-  ctx.fillStyle = "#4a7a3a"; for (const [dx, dy, r] of [[0, -0.42, 0.07], [-0.03, -0.36, 0.05], [0.03, -0.35, 0.05]]) { ctx.beginPath(); ctx.arc(tx + pw * dx, ty + ph * dy, ph * r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-  const hx0 = px + pw * 0.9; ctx.fillStyle = "#a8643a"; ctx.fillRect(hx0 - pw * 0.04, ty - ph * 0.28, pw * 0.08, ph * 0.28); ctx.strokeRect(hx0 - pw * 0.04, ty - ph * 0.28, pw * 0.08, ph * 0.28);
-  ctx.fillStyle = "#7a2a2a"; ctx.beginPath(); ctx.moveTo(hx0 - pw * 0.05, ty - ph * 0.28); ctx.lineTo(hx0, ty - ph * 0.38); ctx.lineTo(hx0 + pw * 0.05, ty - ph * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#f4d890"; ctx.fillRect(hx0 - pw * 0.015, ty - ph * 0.2, pw * 0.03, ph * 0.06);
-  ctx.restore();
+  gostermelik(ctx, px + pw * 0.08, py + ph * 0.9, ph * 0.72, "agac"); gostermelik(ctx, px + pw * 0.88, py + ph * 0.9, ph * 0.72, "ev");
   // perdenin alt kenarı (peşte)
   ctx.fillStyle = "rgba(90,60,30,.35)"; ctx.fillRect(px, py + ph * 0.9, pw, ph * 0.1);
   // tasvirler
@@ -114,10 +107,11 @@ function perde(ctx, w, h, m, st) {
   const since = t - (st.t0 || t), spk = line[0], act = line[2];
   const hx = px + pw * (act === "gir" && spk === "h" ? Math.min(0.34, 0.02 + since * 0.4) : act === "cik" ? Math.max(-0.2, 0.34 - since * 0.25) : 0.34);
   const kx = px + pw * (beat === 0 ? Math.max(0.66, 1.1 - since * 0.5) : 0.66);
-  const base = py + ph * 0.93, s = ph * 0.66;
+  const base = py + ph * 0.93, s = ph * 0.82;
   const pose = who => {
     const me = spk === who, e = Math.max(0, 1 - since / 2.2);
-    return {
+    const mv = (act === "gir" && me && since < 1) || (who === "k" && beat === 0 && since < 1) || (act === "cik" && me);
+    return { t, step: mv ? Math.sin(t * 9) : 0,
       talk: me ? Math.max(0, Math.sin(t * 11)) : 0,
       bow: me && act === "egil" ? Math.sin(Math.min(1, since * 1.5) * Math.PI) * 0.45 : 0,
       laugh: me && act === "gul" ? Math.sin(t * 16) * 0.12 * e + 0.1 * e : (!me && act === "gul" && who === "h" ? 0 : 0),
@@ -127,104 +121,20 @@ function perde(ctx, w, h, m, st) {
     };
   };
   hacivat(ctx, hx, base, s, pose("h"), py);
-  karagoz(ctx, kx, base, s, pose("k"), py);
-  // seyirciler: başlar ve omuzlar, bazılarında sarık
-  for (let i = 0; i < 8; i++) {
-    const x = w * (0.06 + i * 0.125), y = h * 0.95 + (i % 2) * h * 0.02, r = h * 0.068;
-    ctx.fillStyle = "#0a0604"; ctx.beginPath(); ctx.arc(x, y - r * 1.2, r * 0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x, y + r * 0.3, r * 0.95, r * 1.1, 0, Math.PI, 0); ctx.fill();
-    if (i % 3 !== 1) { ctx.fillStyle = "#1a120c"; ctx.beginPath(); ctx.ellipse(x, y - r * 1.55, r * 0.6, r * 0.34, 0, Math.PI, 0); ctx.fill(); }
+  karagoz(ctx, kx, base, s * 0.9, pose("k"), py);
+  // seyirciler: arkadan görünen sarıklar, börkler, başörtüleri; perdenin ışığı omuzlarına vurur, arada gülüp sallanırlar
+  const lg = act === "gul" || act === "dus" ? 1 : 0.25;
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 9 - r; i++) {
+    const x = w * (0.055 + i * 0.112 + r * 0.055), q = h * (0.062 + r * 0.012), y = h * (0.9 + r * 0.075) - Math.abs(Math.sin(t * 7 + i * 1.7)) * h * 0.006 * lg, hat = (i * 5 + r * 3) % 4, rb = ["#4a2a22", "#24364a", "#2a4034", "#4a3a22", "#3a2440"][(i * 3 + r) % 5];
+    const g2 = ctx.createLinearGradient(0, y - q * 0.4, 0, y + q * 1.4); g2.addColorStop(0, rb); g2.addColorStop(1, "#0c0604");
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(x - q * 1.05, y + q * 2.2); ctx.quadraticCurveTo(x - q * 1.05, y + q * 0.1, x - q * 0.3, y); ctx.lineTo(x + q * 0.3, y); ctx.quadraticCurveTo(x + q * 1.05, y + q * 0.1, x + q * 1.05, y + q * 2.2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,214,140,.28)"; ctx.lineWidth = Math.max(1, h * 0.003); ctx.beginPath(); ctx.moveTo(x - q * 0.95, y + q * 0.7); ctx.quadraticCurveTo(x - q * 0.8, y + q * 0.1, x - q * 0.3, y); ctx.moveTo(x + q * 0.95, y + q * 0.7); ctx.quadraticCurveTo(x + q * 0.8, y + q * 0.1, x + q * 0.3, y); ctx.stroke();
+    ctx.fillStyle = "#6a4630"; ctx.beginPath(); ctx.ellipse(x, y - q * 0.36, q * 0.4, q * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+    if (hat === 3) { ctx.fillStyle = "#a89c88"; ctx.beginPath(); ctx.moveTo(x - q * 0.75, y + q * 0.55); ctx.quadraticCurveTo(x - q * 0.6, y - q * 0.95, x, y - q * 0.95); ctx.quadraticCurveTo(x + q * 0.6, y - q * 0.95, x + q * 0.75, y + q * 0.55); ctx.fill(); }
+    else if (hat === 1) { ctx.fillStyle = "#a89c88"; ctx.fillRect(x - q * 0.36, y - q * 1.5, q * 0.72, q); ctx.beginPath(); ctx.moveTo(x - q * 0.3, y - q * 1.45); ctx.lineTo(x + q * 0.3, y - q * 1.45); ctx.lineTo(x + q * 0.24, y - q * 0.1); ctx.lineTo(x - q * 0.24, y - q * 0.1); ctx.fillStyle = "#948874"; ctx.fill(); }
+    else { ctx.fillStyle = "#b0a48e"; ctx.beginPath(); ctx.ellipse(x, y - q * 0.72, q * 0.6, q * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "rgba(60,46,30,.6)"; ctx.lineWidth = Math.max(1, h * 0.0025); for (const u of [-0.2, 0.05]) { ctx.beginPath(); ctx.moveTo(x - q * 0.55, y + q * (u - 0.7)); ctx.quadraticCurveTo(x, y + q * (u - 0.95), x + q * 0.55, y + q * (u - 0.6)); ctx.stroke(); } ctx.fillStyle = ["#6a2a22", "#2a4a3a"][i % 2]; ctx.beginPath(); ctx.ellipse(x, y - q * 1.02, q * 0.26, q * 0.16, 0, Math.PI, 0); ctx.fill(); }
   }
 }
-// Değneğin gölgesi: tasvirin sırtından perdenin üstüne, hayalînin eline doğru
-function rod(ctx, x, y, top, lean = -1) {
-  ctx.save(); ctx.strokeStyle = "rgba(40,25,12,.22)"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean * (y - top) * 0.35, top + 4); ctx.stroke();
-  ctx.fillStyle = "rgba(30,18,8,.55)"; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-// deri tasvirlerdeki delik süsler
-function dots(ctx, pts, r) { ctx.save(); ctx.fillStyle = "rgba(255,240,200,.75)"; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
-function eye(ctx, x, y, r) {
-  ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.ellipse(x, y, r * 1.3, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#14100c"; ctx.beginPath(); ctx.arc(x + r * 0.35, y, r * 0.55, 0, Math.PI * 2); ctx.fill();
-}
-// Hacivat: uzun boylu, sivri sakallı, başında yüksek kavuk; sağa bakar
-function hacivat(ctx, x, y, s, P, top) {
-  ctx.save(); ctx.translate(x, y - P.hop); ctx.lineJoin = "round";
-  ctx.globalAlpha = 0.9; ctx.strokeStyle = "#2a1408"; ctx.lineWidth = 2;
-  // etek: geniş biniş, belden aşağı
-  ctx.fillStyle = "#2f5f7f";
-  ctx.beginPath(); ctx.moveTo(-s * 0.15, 0); ctx.lineTo(-s * 0.1, -s * 0.36); ctx.lineTo(s * 0.11, -s * 0.36); ctx.lineTo(s * 0.17, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#7a2a2a"; ctx.fillRect(-s * 0.08, -s * 0.02, s * 0.07, s * 0.02); ctx.fillRect(s * 0.03, -s * 0.02, s * 0.07, s * 0.02);   // çedikler
-  dots(ctx, [[-s * 0.05, -s * 0.2], [s * 0.05, -s * 0.2], [0, -s * 0.12]], s * 0.008);
-  // belden mafsal: üst gövde eğilir / güler
-  ctx.translate(0, -s * 0.36); ctx.rotate(P.bow + P.laugh * 0.6);
-  ctx.fillStyle = "#3a7090";
-  ctx.beginPath(); ctx.moveTo(-s * 0.1, 0); ctx.lineTo(-s * 0.09, -s * 0.24); ctx.quadraticCurveTo(0, -s * 0.28, s * 0.09, -s * 0.24); ctx.lineTo(s * 0.11, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#d8a840"; ctx.fillRect(-s * 0.1, -s * 0.02, s * 0.21, s * 0.035);   // kuşak
-  dots(ctx, [[-s * 0.03, -s * 0.15], [s * 0.04, -s * 0.15]], s * 0.008);
-  // sabit kol: el göğüste, tespih
-  ctx.fillStyle = "#3a7090"; ctx.beginPath(); ctx.moveTo(s * 0.03, -s * 0.22); ctx.quadraticCurveTo(s * 0.12, -s * 0.15, s * 0.1, -s * 0.07); ctx.lineTo(s * 0.06, -s * 0.07); ctx.quadraticCurveTo(s * 0.07, -s * 0.15, s * 0.0, -s * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#e8b890"; ctx.beginPath(); ctx.arc(s * 0.085, -s * 0.07, s * 0.022, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // boyun mafsalı
-  ctx.translate(s * 0.01, -s * 0.26); ctx.rotate(P.laugh * 0.8 - P.bow * 0.2); ctx.scale(1.35, 1.35); ctx.lineWidth = 1.5;
-  // yüz: uzun burun, sivri sakal
-  ctx.fillStyle = "#e8b890";
-  ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(-s * 0.06, -s * 0.12); ctx.quadraticCurveTo(0, -s * 0.16, s * 0.05, -s * 0.11);
-  ctx.lineTo(s * 0.09, -s * 0.07); ctx.lineTo(s * 0.05, -s * 0.06); ctx.lineTo(s * 0.05, -s * 0.02); ctx.closePath(); ctx.fill(); ctx.stroke();
-  eye(ctx, s * 0.02, -s * 0.09, s * 0.016);
-  ctx.strokeStyle = "#2a1408"; ctx.beginPath(); ctx.moveTo(-s * 0.005, -s * 0.115); ctx.lineTo(s * 0.045, -s * 0.11); ctx.stroke();   // kaş
-  ctx.fillStyle = "#3a2a1a"; ctx.beginPath(); ctx.moveTo(-s * 0.03, -s * 0.03); ctx.lineTo(s * 0.06, -s * 0.03 + P.talk * s * 0.012); ctx.lineTo(s * 0.02, s * 0.09); ctx.closePath(); ctx.fill(); ctx.stroke();   // sakal
-  // yüksek kavuk: beyaz sarık sargısı, üstte kırmızı tepelik
-  ctx.fillStyle = "#f4ecd8";
-  ctx.beginPath(); ctx.ellipse(0, -s * 0.16, s * 0.085, s * 0.045, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-s * 0.07, -s * 0.18); ctx.quadraticCurveTo(-s * 0.085, -s * 0.31, 0, -s * 0.32); ctx.quadraticCurveTo(s * 0.085, -s * 0.31, s * 0.07, -s * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = "rgba(122,42,42,.7)"; for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-s * 0.075, -s * (0.18 + i * 0.045)); ctx.quadraticCurveTo(0, -s * (0.16 + i * 0.045), s * 0.075, -s * (0.2 + i * 0.045)); ctx.stroke(); }
-  ctx.strokeStyle = "#2a1408"; ctx.fillStyle = "#9a2a2a"; ctx.beginPath(); ctx.ellipse(0, -s * 0.322, s * 0.03, s * 0.015, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  rod(ctx, x - s * 0.1 + Math.sin(P.bow) * s * 0.1, y - P.hop - s * 0.52, top, -1);
-}
-// Karagöz: kısa boylu, kara top sakallı, iri gözlü; başında kıvrık işlik; mafsallı uzun kolu sallanır; sola bakar
-function karagoz(ctx, x, y, s, P, top) {
-  ctx.save(); ctx.translate(x, y - P.hop); ctx.rotate(-P.fall * 1.25); ctx.scale(-1, 1); ctx.lineJoin = "round";
-  ctx.globalAlpha = 0.9; ctx.strokeStyle = "#2a1408"; ctx.lineWidth = 2;
-  // şalvar ve cepken eteği
-  ctx.fillStyle = "#b83a2a";
-  ctx.beginPath(); ctx.moveTo(-s * 0.16, 0); ctx.lineTo(-s * 0.12, -s * 0.3); ctx.lineTo(s * 0.12, -s * 0.3); ctx.lineTo(s * 0.15, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#2a1a10"; ctx.fillRect(-s * 0.09, -s * 0.02, s * 0.07, s * 0.022); ctx.fillRect(s * 0.02, -s * 0.02, s * 0.07, s * 0.022);
-  dots(ctx, [[-s * 0.06, -s * 0.16], [s * 0.06, -s * 0.16], [0, -s * 0.1]], s * 0.008);
-  ctx.translate(0, -s * 0.3); ctx.rotate(P.bow + P.laugh * 0.7);
-  // yeşil cepken, sarı kuşak
-  ctx.fillStyle = "#3f7a3a";
-  ctx.beginPath(); ctx.moveTo(-s * 0.11, 0); ctx.lineTo(-s * 0.1, -s * 0.2); ctx.quadraticCurveTo(0, -s * 0.25, s * 0.1, -s * 0.2); ctx.lineTo(s * 0.12, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#e0b040"; ctx.fillRect(-s * 0.11, -s * 0.03, s * 0.23, s * 0.035);
-  dots(ctx, [[-s * 0.04, -s * 0.12], [s * 0.04, -s * 0.12]], s * 0.008);
-  // mafsallı kol: omuzdan ve dirsekten döner (Karagöz'ün meşhur kolu)
-  ctx.save(); ctx.translate(s * 0.05, -s * 0.18); ctx.rotate(-0.3 - P.arm * 1.4);
-  ctx.fillStyle = "#3f7a3a"; ctx.beginPath(); ctx.roundRect(-s * 0.025, 0, s * 0.05, s * 0.12, s * 0.02); ctx.fill(); ctx.stroke();
-  ctx.translate(0, s * 0.11); ctx.rotate(-0.4 - P.arm * 0.6);
-  ctx.fillStyle = "#b83a2a"; ctx.beginPath(); ctx.roundRect(-s * 0.022, 0, s * 0.044, s * 0.11, s * 0.02); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#e8b890"; ctx.beginPath(); ctx.arc(0, s * 0.12, s * 0.024, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.translate(s * 0.01, -s * 0.22); ctx.rotate(P.laugh - P.bow * 0.2);
-  // yuvarlak yüz, kalkık burun, iri göz, kara top sakal
-  ctx.fillStyle = "#e8b890"; ctx.beginPath(); ctx.arc(s * 0.01, -s * 0.07, s * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(s * 0.075, -s * 0.09); ctx.quadraticCurveTo(s * 0.115, -s * 0.07, s * 0.08, -s * 0.05); ctx.fill(); ctx.stroke();
-  eye(ctx, s * 0.035, -s * 0.095, s * 0.022);
-  ctx.beginPath(); ctx.moveTo(s * 0.005, -s * 0.125); ctx.lineTo(s * 0.065, -s * 0.13); ctx.stroke();
-  ctx.fillStyle = "#14100c"; ctx.beginPath(); ctx.arc(s * 0.01, -s * 0.025 + P.talk * s * 0.012, s * 0.07, 0.05 * Math.PI, 0.95 * Math.PI); ctx.lineTo(s * 0.06, -s * 0.03); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#c04040"; ctx.beginPath(); ctx.ellipse(s * 0.055, -s * 0.03 + P.talk * s * 0.012, s * 0.015, s * 0.006 + P.talk * s * 0.006, 0, 0, Math.PI * 2); ctx.fill();   // ağız
-  // işlik: kıvrık, yüksek keçe başlık, kenarı kalkık
-  ctx.fillStyle = "#c9a040";
-  ctx.beginPath(); ctx.moveTo(-s * 0.07, -s * 0.12); ctx.quadraticCurveTo(-s * 0.06, -s * 0.3, s * 0.05, -s * 0.33); ctx.quadraticCurveTo(-s * 0.13, -s * 0.36, -s * 0.12, -s * 0.24);
-  ctx.quadraticCurveTo(-s * 0.1, -s * 0.18, -s * 0.07, -s * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#7a2a2a"; ctx.beginPath(); ctx.ellipse(0, -s * 0.13, s * 0.09, s * 0.03, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  dots(ctx, [[-s * 0.06, -s * 0.22], [-s * 0.03, -s * 0.27]], s * 0.007);
-  ctx.restore();
-  if (P.fall < 0.2) rod(ctx, x + s * 0.1, y - P.hop - s * 0.42, top, 1);
-}
-
 // ============================================================ sahne
 SCENES.karagoz = () => {
   const play = playOf(), st = { beat: 0, line: null, t0: performance.now() / 1000 };

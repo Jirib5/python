@@ -1,9 +1,12 @@
 // Cülûs-ı Hümayun: tarihte biat töreni Topkapı'nın ikinci avlusunda, Babüssaâde'nin geniş saçağının
 // altına konan altın Bayram tahtının önünde yapılırdı. Vezirler, şeyhülislam, kazaskerler sırayla gelip
 // padişahın eteğini öperdi; yeniçeriler avluda sessizce saf tutardı. u: törenin saniyesi.
-import { drawTalker, nameTag } from "./talker.js";
+import { nameTag } from "./talker.js";
 import { PASHA_LOOK } from "./court.js";
 import { _t } from "./i18n.js";
+import { person, ME } from "./life.js";
+import { seated } from "./flat.js";
+import { kisi } from "./hareket.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -12,15 +15,6 @@ const R = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
 function cypress(ctx, x, y, h) {
   ctx.fillStyle = "#1f3a2a"; ctx.beginPath(); ctx.moveTo(x, y - h); ctx.quadraticCurveTo(x + h * 0.14, y - h * 0.5, x + h * 0.08, y); ctx.lineTo(x - h * 0.08, y); ctx.quadraticCurveTo(x - h * 0.14, y - h * 0.5, x, y - h); ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.beginPath(); ctx.moveTo(x, y - h); ctx.quadraticCurveTo(x - h * 0.1, y - h * 0.5, x - h * 0.06, y); ctx.lineTo(x - h * 0.02, y); ctx.closePath(); ctx.fill();
-}
-// küçük yeniçeri: ak börk ve arkaya sarkan yatırtma, mavi dolama
-function janissary(ctx, x, y, s, col = "#2a4a7a") {
-  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - s * 0.13, y - s * 0.62); ctx.lineTo(x + s * 0.13, y - s * 0.62); ctx.lineTo(x + s * 0.17, y); ctx.lineTo(x - s * 0.17, y); ctx.closePath(); ctx.fill();
-  R(ctx, "#c9a24a", x - s * 0.14, y - s * 0.4, s * 0.28, s * 0.04);
-  E(ctx, "#c89a72", x, y - s * 0.71, s * 0.09, s * 0.1);
-  ctx.fillStyle = "#f2ede2"; ctx.beginPath(); ctx.moveTo(x - s * 0.09, y - s * 0.78); ctx.lineTo(x - s * 0.06, y - s * 1.0); ctx.lineTo(x + s * 0.06, y - s * 1.0); ctx.lineTo(x + s * 0.09, y - s * 0.78); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x - s * 0.05, y - s * 0.98); ctx.quadraticCurveTo(x - s * 0.22, y - s * 0.9, x - s * 0.2, y - s * 0.62); ctx.lineTo(x - s * 0.14, y - s * 0.64); ctx.quadraticCurveTo(x - s * 0.14, y - s * 0.86, x, y - s * 0.94); ctx.fill();   // yatırtma
-  R(ctx, "#c9a24a", x - s * 0.035, y - s * 0.84, s * 0.07, s * 0.06);   // kaşıklık
 }
 // Babüssaâde: mermer cephe, ince sütunlar, geniş ahşap saçak (altı boyalı, yaldızlı), kubbeli giriş
 function babussaade(ctx, w, h) {
@@ -89,8 +83,9 @@ export function drawCulus(ctx, w, h, u, ruler, nameOf) {
   for (let k = 0; k < 8; k++) { const y = h * (0.64 + k * 0.05); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   // yeniçeri safları: arka planda iki sıra, kımıldamadan
   for (let row = 0; row < 2; row++) {
-    const y = h * (0.66 + row * 0.035), s = h * (0.12 + row * 0.015);
-    for (let k = 0; k < 9; k++) { janissary(ctx, w * (0.02 + k * 0.032), y, s); janissary(ctx, w * (0.98 - k * 0.032), y, s); }
+    const y = h * (0.655 + row * 0.045), s = h * (0.13 + row * 0.02);
+    for (let k = 0; k < 8; k++) { for (const d of [1, -1]) { const n = k * 7 + row * 3 + (d > 0 ? 0 : 41), r = i => { const v = Math.sin((n + 1) * (i + 2) * 12.9898) * 43758.5; return v - Math.floor(v); };
+      person(ctx, w * (0.5 - d * (0.48 - k * 0.034)) + (row ? w * 0.014 * d : 0), y + h * 0.045, s * 1.25, { act: "stand", t: u + n, dir: d, robe: row ? "#2a4a7a" : ["#2a4a7a", "#7a2230"][k % 2], hat: "bork", sash: "#c9a24a", seed: n, skin: ["#d9a882", "#c98e68", "#e3b896", "#b98058"][Math.floor(r(1) * 4)], beard: ["#2a1a10", "#4a2e1a", "#6a4a2a", "#1a120c", "#8a7a6a"][Math.floor(r(2) * 5)], beardLen: 0.15 + r(3) * 0.8, look: r(4) - 0.4, scan: r(5) > 0.6 }); } }
   }
   // tahtın önünde halı
   ctx.fillStyle = "#8a1f22"; ctx.beginPath(); ctx.moveTo(w * 0.42, h * 0.62); ctx.lineTo(w * 0.58, h * 0.62); ctx.lineTo(w * 0.66, h); ctx.lineTo(w * 0.34, h); ctx.closePath(); ctx.fill();
@@ -98,22 +93,21 @@ export function drawCulus(ctx, w, h, u, ruler, nameOf) {
   // taht ve padişah
   const tx = w / 2, ty = h * 0.7, ts = h * 0.3;
   bayramTahti(ctx, tx, ty, ts);
-  const look = { full: true, age: 20, beard: "#4a2a16", beardLen: 0.35, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true, skin: "#ecc4a2", inner: "#f0e4c8" };
-  drawTalker(ctx, tx, ty - ts * 0.24, ts * 0.95, "sen", { t: u, look, expr: u > 3 ? "gururlu" : "sogukkanli" });
+  seated(ctx, tx, ty - ts * 0.27, ts * 0.98, { ...ME, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", big: true, dir: 0, t: u, pose: "lap", cushion: "#7a1f2b", skin: "#ecc4a2" });
   // sırayla etek öpme: sırası gelen öne çıkar, eğilir, geri çekilir
   const turn = Math.floor(u / 2.4) % LEFT.length, ph = (u % 2.4) / 2.4;
   const tags = [];
   LEFT.forEach((id, i) => {
-    const front = i === turn, base = w * (0.3 - i * 0.075), s = h * (front ? 0.36 : 0.32 - i * 0.012);
-    let x = base, y = h * (0.92 + i * 0.02), bow = 0;
-    if (front) { const k = Math.sin(Math.min(1, ph * 1.2) * Math.PI); x = base + (tx - ts * 0.75 - base) * k; bow = k * 0.2; }
-    ctx.save(); ctx.translate(x, y); ctx.rotate(bow); drawTalker(ctx, 0, 0, s, "sen", { t: u + i, look: PASHA_LOOK(id), dir: 1, expr: front ? "gururlu" : "dusunceli" }); ctx.restore();
-    tags.push([x, y - s * 1.05 - h * 0.035, nameOf(id)]);
+    const front = i === turn, s = h * (0.38 - i * 0.006), k = front ? Math.sin(Math.min(1, ph * 1.15) * Math.PI) : 0;
+    const base = w * 0.31 - i * w * 0.082, x = base + (tx - ts * 0.82 - base) * k, y = h * (0.95 + (i % 2) * 0.025);
+    const at = k > 0.92, go = front && !at;   // tahta yürür, etek öper, geri çekilir
+    person(ctx, x, y, s, { ...kisi(PASHA_LOOK(id), id), rank: "vezir", act: at ? "bend" : go && k > 0.02 ? "walk" : "stand", t: at ? 0.2 : u + i, dir: ph < 0.6 || !go ? 1 : 1, armTo: at ? [0.27, -0.52] : [0.02, -0.55], backTo: at ? undefined : [0.05, -0.53] });
+    tags.push([x, y - s * 1.14, nameOf(id)]);
   });
   Object.keys(RIGHT_LOOK).forEach((id, i) => {
-    const s = h * (0.33 - i * 0.015), x = w * (0.72 + i * 0.085), y = h * (0.93 + i * 0.02);
-    drawTalker(ctx, x, y, s, "sen", { t: u + 5 + i, look: RIGHT_LOOK[id], dir: -1, expr: "dusunceli" });
-    tags.push([x, y - s * 1.05 - h * 0.035, RIGHT_NAME[id]()]);
+    const s = h * (0.375 - i * 0.004), x = w * (0.7 + i * 0.095), y = h * (0.95 + (i % 2) * 0.025), k = kisi(RIGHT_LOOK[id], id);
+    person(ctx, x, y, s, { ...k, ...(id === "kazasker" ? { rank: "alim" } : {}), act: "stand", t: u + 5 + i, dir: -1, armTo: [0.02, -0.55], backTo: [0.05, -0.53] });
+    tags.push([x, y - s * 1.14, RIGHT_NAME[id]()]);
   });
   // adlar en son ve çakışmasız
   const fs = Math.max(11, h * 0.022);
