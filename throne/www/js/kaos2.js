@@ -3,7 +3,7 @@
 //  Valide ile Haseki'nin çekişmesi, Cibali yangını. Olaylar kaos.js'in sırasına ve aralığına katılır.
 import { _t } from "./i18n.js";
 import { atWar, declare, makePeace, logEv } from "./realm.js";
-import { courtFx as fx } from "./court.js";
+import { courtFx as fx, TIMED } from "./court.js";
 import { addKaos, KX } from "./kaos.js";
 import { clamp } from "./util.js";
 import { dr, isOpen } from "./daire.js";
@@ -22,10 +22,10 @@ addKaos({
   haremeyn: { ok: g => g.y >= 1587 && !!g.court.harem && !kiz(g).vakif, once: 1, w: 4, sc: g => vakifScene(g) },
   // 1577'nin büyük kuyruklu yıldızı: Takiyüddin Acem'e zafer okudu
   kuyruk: {
-    ok: g => g.y >= 1577 && isOpen(g, "rasat"), once: 1, w: 4,
+    ok: () => false, once: 1, w: 0,   // Kasım 1577'de kesin gelir: maybeCrisis TIMED listesinden
     sc: g => ({
-      bg: "divan", t: _t("Kuyruklu yıldız"), who: ["muneccim", "kazasker"],
-      x: _t("Bir aydır akşamları batı göğünde uzun kuyruklu bir yıldız görünüyor. Çarşıda kıyamet alameti diyenler var. Müneccimbaşı Takiyüddin rasathaneden indi: yıldızın kuyruğu doğuya bakıyor, bu Acem üzerine zafer demek."),
+      bg: "kuyruk", t: _t("Kuyruklu yıldız"), who: ["muneccim", "kazasker"],
+      x: _t("Kasım 1577. Bir haftadır akşamları batı göğünde uzun kuyruklu bir yıldız görünüyor. Çarşıda kıyamet alameti diyenler var. Müneccimbaşı Takiyüddin huzurda: yıldızın kuyruğu doğuya bakıyor, bu Acem üzerine zafer demek."),
       adv: [["muneccim", _t("Hünkârım, kuyruk Tebriz'i gösteriyor. Ordunuz doğuda galip gelecek.")], ["kazasker", _t("Gaybı Allah bilir. Yıldıza bakıp sefer açılmaz.")]],
       ch: [
         { t: _t("Zafer müjdesini ilan et"), main: true, fx: g2 => { fx.mor(g2, 0.08); fx.pres(g2, 3); ulema(g2, -3); ks(g2).kuyrukAt = monthIdx(g2); return _t("Müjde camilerde ve ocakta okundu. Askerin gözü doğuda; ulema ise müneccimin dilinden rahatsız."); } },
@@ -153,3 +153,5 @@ addKaos({
     }),
   },
 });
+
+TIMED.push({ id: "kuyruk77", y: 1577, m: 11, sc: g => KX.EV("kuyruk").sc(g) });

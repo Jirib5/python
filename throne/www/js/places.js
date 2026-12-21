@@ -314,7 +314,7 @@ SCENES.anne = () => {
     const r = await sc.run({ title: _t("Annenle oturuyorsun"), minutes: 30, kind: "sosyal", mental: 2, physical: 0, traits: { siyasi: .6, sosyal: .3 } });
     addCounter("anne_haber"); changeRel("anne", "sevgi", 3); changeRel("anne", "guven", 3);
     journal(_t("Annen yeni düzeni anlattı: yakında İstanbul'a, Yeni Saray'a geçeceksiniz. Ağabeyin Murad artık tahtın varisi. Ona sadık kalmanı ve dilini tutmanı istedi."), "aile", ["taht"]);
-    sc.after(_t("Annen elini tutuyor. \"Yakında İstanbul'a, Yeni Saray'a geçeceğiz. Baban artık padişah, ağabeyin Murad onun varisi.\"\n\nSesi titriyor: \"Hanedanın kanunları serttir, oğlum. Ağabeyine sadık ol. Ne olursa olsun önce bana gel.\""), r);
+    sc.after(_t("Annenin gözleri kızarmış ama sesi sakin: \"Deden Zigetvar önlerinde vefat etti, oğlum. Ölümünü ordudan bile sakladılar.\"\n\n") + (c().tahmin_dogru ? _t("Sonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Kimseye söylemedin. Aferin, oğlum. Sır tutan, devlet tutar.\"\n\n") : "") + _t("Elini tutuyor. \"Yakında İstanbul'a, Yeni Saray'a geçeceğiz. Baban artık padişah, ağabeyin Murad onun varisi.\"\n\nSesi titriyor: \"Hanedanın kanunları serttir, oğlum. Ağabeyine sadık ol. Ne olursa olsun önce bana gel.\""), r);
   }
   return sc;
 };
@@ -971,11 +971,14 @@ SCENES.avlu = () => {
 SCENES.baba = () => {
   const sc = placeScene("baba", {
     intro: () => {
+      if (!fatherAway() && dayIndex() === 0 && mod() < 600) return ((S.w.events || {}).babadivan || {}).done == null
+        ? _t("Selamlıkta babanın divanı kuruluyor. Çavuş seni görünce eğiliyor: \"Babanız sizi yanına istedi, şehzadem. Buyurun.\"")
+        : _t("Divan dağılıyor; beyler avluda atlarını istiyor. Çavuş gülümsüyor: \"Babanız sizden memnun kaldı, şehzadem.\"");
       if (!fatherAway() && divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Sancağın beyleri babanın huzurunda toplanıyor; baban çavuşla haber yollamış: \"Oğlum da gelsin, yanımda otursun.\"");
       if (!fatherAway() && isBetween(1050, 1140)) return _t("Babanın dairesinin kapısı aralık. Çavuş seni görünce eğiliyor: \"Babanız akşamüstü kimseyi beklemiyor, şehzadem. Size kapısı açıktır.\"");
       if (!fatherAway() && isBetween(1230, 1260)) return _t("Selamlığın içinden ney sesi ve kahkahalar geliyor. Baban gece meclisinde, şairler ve musahipleriyle.");
       if (!fatherAway()) return mod() < 600
-        ? _t("Divan kurulmuş; sancağın beyleri babanın huzurunda. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
+        ? _t("Bugün divan günü değil; baban sabah işlerini defterdarla görüyor. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
         : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
       if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda divanı kethüda Bayram Ağa topluyor; kâtipler minderleri diziyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
@@ -984,7 +987,7 @@ SCENES.baba = () => {
     },
     choices: () => {
       const list = [];
-      if (!fatherAway() && mod() < 600 && !divanDay()) list.push({ text: _t("Divanı kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
+      if (!fatherAway() && mod() < 600 && !divanDay() && dayIndex() > 0) list.push({ text: _t("Sabah işlerini kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
       const kd = c().katip_defter || 0;
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) {
         if (!kd) list.push({ text: _t("Kâtiple konuş (15 dk)"), fn: clerk });
@@ -1001,7 +1004,7 @@ SCENES.baba = () => {
     _t("Kâtip başını sallıyor: \"Kütahya'nın vergi defterleri bitmez. Her köy bir dert.\""),
   ];
   async function listen() {
-    const r = await sc.run({ title: _t("Divanı dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });
+    const r = await sc.run({ title: _t("Kapı aralığından dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });
     setFlag("divan");
     sc.after(pick([_t("Beyler bir köyün vergisini tartışıyor. Baban kısa kesiyor: \"Reaya ezilmesin.\""), _t("Bir tımar davası görülüyor. İki sipahi aynı köyü istiyor; baban defterleri getirtiyor."), _t("Kütahya kadısı çarşıdaki narh fiyatlarını okuyor. Baban dikkatle dinliyor.")]), r);
   }

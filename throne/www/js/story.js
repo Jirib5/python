@@ -135,17 +135,17 @@ minuteListeners.push(m => {
     mapLearn("zig"); mapLearn("kanuni");
     S.w.chapter = 3;
     changeRel("anne", "guven", 3);
-    journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
+    journal(_t("Haber açıklandı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
     const ch3 = () => hooks.story(_t("Üçüncü bölüm: Yeni padişahın oğlu"),
-      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"\n\nÖğrenme günlerin bitti. Bundan sonra yol senin: hedefler artık zorunlu değil, birer fırsat. İstediğin zaman Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin; ne kadar hazırlanırsan o gece şansın o kadar yüksek olur.") +
-      (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
+      _t("Kapında bir ağa bekliyor: \"Valideniz sizi dairesine çağırıyor, şehzadem.\"\n\nBu sabah herkes önünde biraz daha derin eğiliyor. Artık padişahın oğlusun; her sözün tartılacak.\n\nÖğrenme günlerin bitti. Bundan sonraki hedefler zorunlu değil, birer fırsat. Hazır olduğunda Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin."),
+      { text: _t("Annenin dairesine git"), fn: () => { const g = CHAPTERS[3].goals[0], key = "3:" + g.id; if (!shownList().includes(key)) shownList().push(key); hooks.goPlace && hooks.goPlace("anne"); } });
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
     const dark = { kicker: dayIndex() >= 5 ? _t("Beşinci gün") : _t("Haber erken geldi"), title: _t("Sultan Süleyman Han vefat etti"),
       lines: [_t("Kırk altı yıl hüküm süren Kanuni, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
         _t("Sadrazam Sokollu ölümü ordudan gizledi. Çadırda bir hekim, padişah sanki hastaymış gibi ilaç kaynattı."),
         _t("Baban Şehzade Selim gizli bir ulakla haberi aldı ve gece yarısı İstanbul'a at sürdü."),
         _t("Bir devrin sonu. Hanedanın yükü artık sizin omuzlarınızda; bir gün senin.")],
-      button: _t("Annenin dairesine koş") };
+      button: _t("Devam") };
     if (hooks.dark) hooks.dark(dark, ch3); else ch3();
   }
 });

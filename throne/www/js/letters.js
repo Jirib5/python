@@ -59,7 +59,7 @@ minuteListeners.push(m => {
     if (l.answered || l.due > dayIndex()) continue;
     l.answered = true;
     const key = (l.after || S.w.counters.taht) && l.to !== "baba" ? "taht" : l.tone;
-    const text = REPLIES[l.to][key];
+    const text = (l.to === "sokollu" && !S.w.counters.taht ? _t("Zigetvar ordugâhından.") + "\n\n" : "") + REPLIES[l.to][key];
     S.w.letters.inbox.push({ from: l.to, day: dayIndex(), text, read: false });
     changeRel(l.to, "sevgi", 2); changeRel(l.to, "guven", 1);
     journal(FROM[l.to] + _t(" mektup geldi."), "aile", ["mektup"]);

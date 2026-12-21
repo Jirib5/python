@@ -84,8 +84,8 @@ hooks.stepSound = place => sound("step", surfaceOf(place));
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 // Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
 const storyQueue = [];
-hooks.story = (title, text) => {
-  storyQueue.push([title, text]);
+hooks.story = (title, text, act) => {
+  storyQueue.push([title, text, act]);
   if (storyQueue.length === 1) showStory();
 };
 function showStory() {
@@ -96,6 +96,7 @@ function showStory() {
   const body = ps.length > 1 ? formatNarr(ps[0]) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(1).join("\n\n"))}</details>` : formatNarr(it[1]);
   modal(it[0], body, [
     { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
+    ...(it[2] ? [{ text: it[2].text, fn: () => { stopSpeaking(); storyQueue.shift(); it[2].fn(); } }] : []),
     ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
   ], "", true);
   $("modal").classList.add("story");
