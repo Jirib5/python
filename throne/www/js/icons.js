@@ -1,5 +1,6 @@
 // Çarşıdaki eşyaların küçük resimleri (kodla çizilir).
 import { drawFigure } from "./art.js";
+import { drawEsya } from "./esyaart.js";
 import { gallopHorse } from "./anim.js";
 import { flatHorse } from "./flat.js";
 import { BOOK_INFO, bookEmblem } from "./books.js";
@@ -103,7 +104,7 @@ export function drawItem(ctx, w, h, it) {
   if (id === "at_turkmen") { gallopHorse(ctx, w * .42, h * .78, h * .5, 0.4, { coat: "#7a4a2a", mane: "#2a1a10" }); return; }
   if (id === "at_arap") { gallopHorse(ctx, w * .42, h * .78, h * .5, 1.1, { coat: "#f0ebe0", mane: "#9a9284" }); E(ctx, "#7a1f2b", w * .4, h * .5, w * .1, h * .045); return; }
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (carsiItem(ctx, w, h, id)) return;
+  if (drawEsya(ctx, w, h, id) || carsiItem(ctx, w, h, id)) return;
   switch (id) {
     case "misk":   // ağzı bağlı küçük deri kese, yanında misk tanesi
       ctx.fillStyle = "#6a4426"; ctx.beginPath(); ctx.moveTo(w * .36, h * .34); ctx.quadraticCurveTo(w * .18, h * .86, w * .5, h * .86); ctx.quadraticCurveTo(w * .82, h * .86, w * .64, h * .34); ctx.closePath(); ctx.fill();

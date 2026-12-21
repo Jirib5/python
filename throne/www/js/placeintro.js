@@ -39,6 +39,8 @@ export function placeIntro(key, name) {
   const off = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
   el.addEventListener("click", off, { once: true });
   setTimeout(off, 6500);
+  // bir iş başlayınca kart sahneyi örtmesin
+  const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); if (!R.scene || R.scene.anim || R.scene.busy) { clearInterval(iv); off(); } }, 200);
 }
 
 sceneEnterHooks.push(id => { if (PLACES[id] && R.scene) placeIntro(id, PLACES[id].name); });

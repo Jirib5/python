@@ -14,6 +14,8 @@ import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
+import { SAHNE } from "./life.js";
+import { yuzOf } from "./duygu.js";
 import { drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
@@ -28,28 +30,31 @@ export function drawArt() {
   const sc = R.scene; if (!sc) return;
   paint($("art"), (ctx, w, h) => {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
-    sc.draw(ctx, w, h, mod());
+    SAHNE.bos = !!sc.speaker && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
+    try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = false; }
   });
   if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
 }
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
 const SPEAKERS = [[/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
-const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "dusunceli";
+const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
+// Karşındaki konuşurken senin yüzün: kötü haberde kaygılı, övgüde sevinçli, gerisinde sakin
+const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 function speakerOn(cv, id) {
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || "";
+  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "");
   const sc = R.scene;
   const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
   const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && sc.anim);
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
-    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? "gururlu" : "mutlu", look: { robe: lk.robe, trim: lk.trim } });
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
-  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, exprOf(id)) : exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".

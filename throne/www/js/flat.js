@@ -5,7 +5,7 @@ import { basortuBack, basortuFront } from "./basortu.js";
 import { addScenes } from "./flat2.js";
 import { daylight, lampGlow, sunWarp } from "./art.js";
 import { drawFace, speaker } from "./face.js";
-import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK } from "./life.js";
+import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
 import { drawSarik } from "./sarik.js";
@@ -273,6 +273,7 @@ function standTackHead(ctx, s, t, tk) {
 // o.dir: -1 sola, 1 sağa, 0 karşıya bakar · o.pose: "lap" (eller dizde), "talk" (bir el göğüs hizasında, ağır ağır),
 // "read" (eller önündeki rahleye/işe uzanır), "sew" (elinde kasnak) · o.hat: sarik | yasmak · o.big: kallavi kavuk
 export function seated(ctx, x, y, s, o = {}) {
+  if (SAHNE.bos && !o.kal) return;
   const robe = o.robe || "#5a3a2a", t = o.t || 0, skin = o.skin || "#dcaa84", dir = o.dir || 0, line = dk(robe, 0.55);
   const inner = o.inner || "#efe3c8", sash = o.trim || "#c9a24a", pose = o.pose || (o.talk ? "talk" : "lap"), sd = o.seed || 0;
   const breathe = Math.sin(t * 1.4 + sd) * s * 0.004;
@@ -1026,6 +1027,6 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   if (id !== "ruya" && id !== "masa") veil(ctx, day, indoor ? 0.62 : 0.55);
   c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));
   ctx.restore();
-  if (!o.noTalk) { const fs = Math.max(11, Math.min(15, Math.min(w, h) * 0.04)); c.talk.forEach(([pairs, a, b, seed]) => chat(ctx, t, pairs, M.P(...a), M.P(...b), fs, seed)); }
+  if (!o.noTalk && !SAHNE.bos) { const fs = Math.max(11, Math.min(15, Math.min(w, h) * 0.04)); c.talk.forEach(([pairs, a, b, seed]) => chat(ctx, t, pairs, M.P(...a), M.P(...b), fs, seed)); }
   return M;
 }

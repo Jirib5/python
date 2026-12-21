@@ -47,6 +47,8 @@ export function addScenes(SC, H) {
     ctx.fillStyle = dg; ctx.beginPath(); ctx.ellipse(600, 360, 640, 360, 0, Math.PI, TAU); ctx.fill();
     ctx.strokeStyle = "#bdb29c"; ctx.lineWidth = 3; ctx.stroke();
     for (let i = 0; i < 4; i++) { ctx.strokeStyle = "rgba(160,148,124,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(600, 360, 640 - i * 120, 360 - i * 70, 0, Math.PI, TAU); ctx.stroke(); }
+    // kubbe eteği: mukarnas sırası ve malakâri dilimler
+    for (let i = 0; i <= 16; i++) { const a = Math.PI + i / 16 * Math.PI; ctx.strokeStyle = "rgba(168,150,116,.32)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(600 + Math.cos(a) * 110, 360 + Math.sin(a) * 60); ctx.lineTo(600 + Math.cos(a) * 640, 360 + Math.sin(a) * 360); ctx.stroke(); }
     // fil gözleri: altıgen ışık delikleri, gündüz parlar
     const lit = Math.max(0.25, c.day);
     for (let r = 0; r < 3; r++) for (let i = 0; i < 5 + r * 2; i++) {
@@ -70,8 +72,15 @@ export function addScenes(SC, H) {
     });
     // duvar: mermer kemerler ve kurnalar
     R(ctx, "#ddd4c2", 0, 360, 1200, 220); R(ctx, "#c8bea8", 0, 356, 1200, 8);
+    H.tileBand(ctx, 300, 56); R(ctx, "#b8a884", 0, 296, 1200, 5);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 31; i++) { const x = i * 40 + (r ? 20 : 0) - 10, y = 262 + r * 17; ctx.fillStyle = r ? "#e9e1d0" : "#d9cdb4"; ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x + 20, y); ctx.quadraticCurveTo(x + 16, y + 15, x, y + 19); ctx.quadraticCurveTo(x - 16, y + 15, x - 20, y); ctx.fill(); ctx.strokeStyle = "rgba(150,132,98,.5)"; ctx.lineWidth = 1.4; ctx.stroke(); }
+    for (let i = 0; i < 26; i++) { const x = rnd(i + 40) * 1200, y = 370 + rnd(i + 80) * 200; ctx.strokeStyle = "rgba(150,146,140,.28)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + 26, y - 14, x + 34, y + 20, x + 66, y + 4); ctx.stroke(); }
+    // kemerler arasında mermer sütunlar, ortada tellak odasının kapısı
+    for (const x of [18, 262, 472, 728, 934, 1182]) { R(ctx, "#f4efe4", x - 9, 392, 18, 176, "#b8ae98"); R(ctx, "#cfc3a8", x - 14, 380, 28, 14, "#a89c82"); R(ctx, "#cfc3a8", x - 14, 566, 28, 14, "#a89c82"); for (const k of [-3, 2]) R(ctx, "rgba(150,146,140,.3)", x + k, 394, 1.5, 172); }
+    ctx.fillStyle = "#b8a884"; ctx.beginPath(); archPath(ctx, 540, 660, 392, 446, 580); ctx.fill(); ctx.fillStyle = "#5a4632"; ctx.beginPath(); archPath(ctx, 550, 650, 402, 452, 580); ctx.fill(); ctx.fillStyle = "#b23a3e"; ctx.beginPath(); ctx.moveTo(552, 442); ctx.lineTo(648, 442); ctx.lineTo(644, 572); ctx.quadraticCurveTo(610, 560, 600 + Math.sin(t) * 3, 574); ctx.quadraticCurveTo(580, 562, 556, 572); ctx.fill(); for (let i = 0; i < 8; i++) R(ctx, "rgba(240,216,144,.75)", 558 + i * 12, 444, 2.4, 122);
+    for (const x of [500, 700]) { R(ctx, "#8a5a30", x - 26, 430, 52, 7); for (let j = 0; j < 3; j++) R(ctx, ["#b8353a", "#f0e6d0", "#2f6a8a"][j], x - 22 + j * 15, 437, 13, 42 + j * 5); }
     KUR.forEach(([x0, x1], i) => {
-      ctx.fillStyle = "#cfc5b0"; ctx.beginPath(); archPath(ctx, x0, x1, 380, 440, 580); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#a89c82"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#cfc5b0"; ctx.beginPath(); archPath(ctx, x0, x1, 380, 440, 580); ctx.closePath(); ctx.fill(); for (let j = 0; j < 14; j++) { const a0 = Math.PI + j / 14 * Math.PI, rx = (x1 - x0) / 2, cx0 = (x0 + x1) / 2; ctx.strokeStyle = j % 2 ? "#f2ece0" : "#b0584a"; ctx.lineWidth = 11; ctx.beginPath(); ctx.ellipse(cx0, 440, rx, 60, 0, a0, a0 + Math.PI / 14); ctx.stroke(); }
       const cx = (x0 + x1) / 2, who = cyc.find(q => q.ki === i), on = who && who.st.open;
       // kurna: mermer tekne, pirinç musluk (açıkken kulp yan döner), akan su
       // kurnanın taş ayağı: oyma gövde, yere oturan geniş kaide
@@ -95,6 +104,7 @@ export function addScenes(SC, H) {
     for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 600 + i * 38); ctx.lineTo(1200, 600 + i * 38); ctx.stroke(); }
     for (let i = -6; i < 14; i++) { ctx.beginPath(); ctx.moveTo(600 + i * 90, 580); ctx.lineTo(600 + i * 160, 800); ctx.stroke(); }
     if (open) for (const [px, py, r] of [[150, 640, 50], [1080, 690, 60], [600, 720, 80]]) E(ctx, "rgba(170,205,215,.22)", px, py, r, r * 0.16);   // ıslak zemin
+    for (const [px, py] of [[352, 726], [884, 742], [70, 716]]) for (const k of [0, 22]) { R(ctx, "#8a5a30", px + k, py, 16, 6); R(ctx, "#5a3818", px + k + 2, py + 6, 3, 7); R(ctx, "#5a3818", px + k + 11, py + 6, 3, 7); ctx.strokeStyle = "#e3c27a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + k + 8, py, 6, Math.PI, 0); ctx.stroke(); }
     // oturan yıkananı zemin çizildikten sonra seki önüne koy
     for (const q of cyc) if (q.sit) { poly(ctx, "#ddd4c2", [[q.x - 44, q.y - q.s * 0.24], [q.x + 44, q.y - q.s * 0.24], [q.x + 44, q.y], [q.x - 44, q.y]], "#a89c82"); R(ctx, "#ece6da", q.x - 44, q.y - q.s * 0.24 - 6, 88, 8); }
     const drawBath = (q, opt) => {
@@ -110,7 +120,7 @@ export function addScenes(SC, H) {
     // göbek taşı: sekizgen, üstü açık mermer, yanları gölgeli
     const top = [[420, 632], [480, 606], [720, 606], [780, 632], [720, 658], [480, 658]];
     poly(ctx, "#d6ccb8", [[420, 632], [420, 676], [480, 704], [720, 704], [780, 676], [780, 632], [720, 658], [480, 658]], "#a89c82");
-    poly(ctx, "#f6f2ea", top, "#b8ae98");
+    poly(ctx, "#f6f2ea", top, "#b8ae98"); poly(ctx, "#b0584a", [[446, 632], [494, 612], [706, 612], [754, 632], [706, 652], [494, 652]]); poly(ctx, "#e4ddce", [[454, 632], [498, 614], [702, 614], [746, 632], [702, 650], [498, 650]]); for (let i = 0; i < 5; i++) R(ctx, "rgba(168,156,130,.6)", 492 + i * 48, 674, 26, 3);
     ctx.strokeStyle = "rgba(180,170,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(500, 632); ctx.lineTo(700, 632); ctx.stroke();
     if (busyH) {
       // göbek taşında yüzüstü uzanan biri; peştemalli tellak keseyle sırtını keseler

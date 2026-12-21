@@ -1,9 +1,8 @@
-// Boyalı resimler: mekân tabloları, portreler ve annenin yüz ifadeleri.
+// Boyalı resim: yalnızca açılış tablosu.
 // Resim yüklenmemişse çağıran kendi tuval çizimine döner (false döner).
-import { daylight, nightVeil, lampGlow, drawPortrait } from "./art.js";
+import { daylight, nightVeil, lampGlow } from "./art.js";
 
 const SCENES = ["acilis"];   // mekânlar artık flat.js'te sade çiziliyor; tablo yalnızca açılışta
-const PORTRAITS = ["baba", "anne", "sen", "murad", "ismihan", "sokollu", "bostanci", "hoca", "ferhad", "kethuda", "abdi", "bali", "ali", "katip", "omer"];
 
 const IMG = {};
 const ready = [];
@@ -21,7 +20,6 @@ function queue() {
 export function onPaintings(fn) { ready.push(fn); }
 export function preloadPaintings() {
   SCENES.forEach(k => load("s/" + k, "img/s/" + k + ".jpg"));
-  PORTRAITS.forEach(k => load("p/" + k, "img/p/" + k + ".jpg"));
 }
 
 // Resmi kutuya taşırmadan doldurur (cover). fy: dikey odak (0 üst, 1 alt).
@@ -55,19 +53,6 @@ export function drawOpening(ctx, w, h) {
   cover(ctx, im, 0, 0, w, h, 0.5);
   vignette(ctx, w, h, 0.7);
   return true;
-}
-
-// Portre: tablo varsa tablo, yoksa tuval figürü. face: annenin ifadesi.
-export function portrait(cv, id, look, m, face) {
-  const im = (face && IMG["e/" + face]) || IMG["p/" + id];
-  if (!im) return drawPortrait(cv, look, m);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = cv.clientWidth || 64, h = cv.clientHeight || 76;
-  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-  const ctx = cv.getContext("2d"); if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#2a0a10"; ctx.fillRect(0, 0, w, h);
-  cover(ctx, im, 0, 0, w, h, face ? 0.4 : 0.22);
 }
 
 // Animasyonların kullanması için: kutuya sığdırma

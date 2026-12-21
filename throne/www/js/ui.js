@@ -10,7 +10,6 @@ import {
 } from "./sim.js";
 import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
-import { portrait } from "./paint.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
 import { chapter, goalDone, activeGoals, isFree, LEARN_DAYS, clues, CLUE_TEXT, tahtPct } from "./story.js";

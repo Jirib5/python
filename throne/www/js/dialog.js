@@ -18,7 +18,7 @@ function sentences(q) {
     if (out.length && (out[out.length - 1].length + s.length < 70)) out[out.length - 1] += " " + s;
     else out.push(s);
   }
-  return out.filter(Boolean);
+  return out.filter(Boolean).map(x => x.replace(/[,;]\s*$/, "."));   // "…," dedi: baloncukta cümle noktayla biter
 }
 
 // text: sahnenin yazısı (kazanç satırları ayıklanmış). Konuşma değilse null döner.

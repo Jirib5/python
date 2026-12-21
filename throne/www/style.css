@@ -528,7 +528,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
   #app { grid-template-columns: 204px minmax(0, 1fr); }
   .today { grid-template-columns: minmax(0, 1fr); }
   .hero { position: relative; aspect-ratio: 16 / 7; max-height: none; }
-  #scene { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); gap: 24px; }
+  #scene { grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); gap: 24px; padding: 20px 24px; }
 }
 
 /* ---------- 0.9.2: öğrenilen bilgiler, önemli günlük, mektup parşömeni */
