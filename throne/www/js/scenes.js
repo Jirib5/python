@@ -16,7 +16,7 @@ import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { SAHNE } from "./life.js";
 import { yuzOf } from "./duygu.js";
-import { drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
+import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
@@ -36,7 +36,9 @@ export function drawArt() {
   if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
 }
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
-const SPEAKERS = [[/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
+const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a)\b|[Yy]our father/, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
+// adı geçmeyen söz o yerin sahibinindir
+const YER_KISI = { mutfak: "asci", sifahane: "hekim", ahir: "seyis", kutuphane: "abdi", avlu: "muhafiz", talim: "ferhad", ders: "hoca", anne: "anne", bahce: "bostanci" };
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
 // Karşındaki konuşurken senin yüzün: kötü haberde kaygılı, övgüde sevinçli, gerisinde sakin
 const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
@@ -44,7 +46,7 @@ const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)
 function speakerOn(cv, id) {
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "");
+  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || (LOOKS[id] && LOOKS[id].name) || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "");
   const sc = R.scene;
   const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
   const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && sc.anim);
@@ -103,12 +105,12 @@ export function makeScene(def) {
     // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
     dialogReset();
     const raw = String(t || "").split(/\n{2,}/).filter(p => !SIDE.test(p.trim()) && !/^(İpucu|Kritik|Öğrendin|Clue|Critical|Learned):/.test(p.trim())).slice(-4).join("\n\n");
-    const spk = sc.speaker && CHAR[sc.speaker] ? CHAR[sc.speaker].name.replace(/^(Şehzade|Bahçıvan) /, "") : "";
+    const spk = !sc.speaker ? "" : CHAR[sc.speaker] ? CHAR[sc.speaker].name.replace(/^(Şehzade|Bahçıvan) /, "") : INFORMANTS[sc.speaker] ? INFORMANTS[sc.speaker].name : (LOOKS[sc.speaker] || {}).name || "";
     const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, spk, sc.lastSocial ? 0.2 : 0.6);
     if (dl) {
       const st = $("story"); st.classList.add("dlg", "dlg-play");
       $("sc-narr").innerHTML = `<p class="dlg-hint" data-replay="1">💬 ${esc(_t("Konuşma resimde: baloncuğa dokundukça ilerler."))} <u>${esc(_t("Baştan oku"))}</u></p>` + (dl.notes || []).map(n => `<p class="dlg-note">${esc(n)}</p>`).join("");
-      if (!sc.speaker) { const id = speakerOf(dl.find(l => !l.me) ? dl.find(l => !l.me).who : ""); if (id && hasTalker(id)) sc.speaker = id; }
+      if (!sc.speaker) { const id = speakerOf(dl.find(l => !l.me) ? dl.find(l => !l.me).who : ""); if (id && hasTalker(id)) sc.speaker = id; else { const yer = YER_KISI[sc.life]; if (yer) { sc.speaker = yer; for (const l of dl) if (!l.me && !l.narr && !l.who) l.who = (LOOKS[yer] || {}).name || (INFORMANTS[yer] || {}).name || (CHAR[yer] || {}).name || ""; } } }
       sc.dlg = dl;
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");

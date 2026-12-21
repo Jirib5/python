@@ -133,22 +133,11 @@ SCENES.oda = () => {
         { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
-        mod() >= 1080 || mod() < 300 ? idleChoice("pencere", _t("Pencereden yıldızlara bak (10 dk)"), windowLook) : null,
         { text: _t("Sedire uzan"), fn: restMenu, disabled: !!r, reason: r || _t("Ne kadar uzanacağını seç (en çok ") + restRemaining() + _t(" dk)") },
         { text: _t("Yatağa yat"), fn: bed, disabled: !!s, reason: s },
       ];
     },
   });
-  async function windowLook() {
-    const r = await sc.run({ title: _t("Pencereden bakıyorsun"), minutes: 10, kind: "sakin", mental: -2, physical: 0, traits: { gozlem: .05, sabir: .03 }, rep: "pencere", anim: "pencere", real: 9 });
-    const m = mod();
-    let t = m < 1200 && m >= 1080 ? _t("Gün batıyor. Kalenin üstünde ilk yıldızlar beliriyor; şehrin ezan sesleri birbirine karışıyor.")
-      : pick([_t("Gökyüzü yıldızla dolu. Hocanın anlattığı Ülker kümesini buluyorsun; altı yıldız mı yedi mi, yine sayamıyorsun."),
-        _t("Samanyolu kalenin üstünden geçiyor. Hacılar ona \"Hacılar Yolu\" der; Mekke'ye giden yolu gösterdiğine inanılır."),
-        _t("Kutup Yıldızı kıpırdamadan duruyor. Ferhad Ağa, gece yolunu şaşıran askerin ona baktığını söylemişti.")]);
-    if (ch() === 2) t += _t(" Batıya giden yola bakıyorsun. Baban o yoldan mı gitti?");
-    sc.after(t, r);
-  }
   // Duvardaki harita: dünya haritasını bakmak için açar; kapatınca odaya dönülür.
   function lookMap() {
     if (!hooks.openWorld) return;

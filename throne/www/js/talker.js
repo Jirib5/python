@@ -42,6 +42,19 @@ export const LOOKS = {
   kerem:    { skin: "#c08458", robe: "#6a5a44", trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: "#8a3a2a", age: 13 },
   huseyin:  { skin: "#e0b090", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#2c4f7c", beard: "#3a2a1e", beardLen: 0.6, fur: "#5a3a22", age: 40 },
   hekim:    { skin: "#d8a884", robe: "#2f4a3a", trim: "#c9a24a", inner: "#eee4cc", hat: "sarik", beard: "#9a948a", beardLen: 0.8, age: 55 },
+  // adları CHAR ya da INFORMANTS'ta olmayanlar kendi adını burada taşır
+  muhafiz:  { name: _t("Muhafızbaşı"), skin: "#c08458", robe: "#24406e", trim: "#c9a24a", inner: "#e8dcc4", hat: "bork", beard: "#2a1a10", beardLen: 0.3, mustache: true, age: 42 },
+  davud:    { name: _t("Muhafız Davud"), skin: "#d8a47c", robe: "#2f5a7a", trim: "#c9a24a", inner: "#efe4cc", hat: "bork", mustache: true, beard: "#6a4422", beardLen: 0.08, age: 21 },
+  asci:     { name: _t("Hüseyin Usta"), skin: "#dca27c", robe: "#e6dcc6", trim: "#8a3a2a", inner: "#f6f0e2", hat: "sarik", beard: "#7a5236", beardLen: 0.5, mustache: true, age: 48 },
+  seyis:    { name: _t("Seyis Hasan"), skin: "#b87c52", robe: "#5a4a34", trim: "#8a6a3a", inner: "#d8c8a8", hat: "sarik", beard: "#4a3422", beardLen: 0.45, age: 44 },
+  mahmud:   { name: _t("Kara Mahmud"), skin: "#a86c46", robe: "#3a2a2a", trim: "#8a2a30", inner: "#b8a488", hat: "takke", cap: "#2a2226", beard: "#120c08", beardLen: 0.4, mustache: true, age: 36 },
+  hamdi:    { name: _t("Şeyh Hamdi"), skin: "#d8a888", robe: "#2f5a44", trim: "#d8cfa8", inner: "#efe8d8", hat: "orfi", beard: "#f0ece4", beardLen: 1.2, age: 70 },
+  talebe:   { name: _t("Talebe"), skin: "#e0b090", robe: "#6a5a3a", trim: "#b8a47a", inner: "#efe8d8", hat: "sarik", beard: "#3a2414", beardLen: 0.08, age: 19 },
+  musa:     { name: _t("Attar Musa"), skin: "#d6a07c", robe: "#7a5a1e", trim: "#2f5a3a", inner: "#efe4cc", hat: "sarik", beard: "#b8b0a4", beardLen: 0.8, age: 58 },
+  kervanci: { name: _t("Kervancı"), skin: "#a8704a", robe: "#8a5a2a", trim: "#c9a24a", inner: "#e0d0b0", hat: "sarik", beard: "#3a2414", beardLen: 0.7, mustache: true, age: 47 },
+  muhtesip: { name: _t("Muhtesip"), skin: "#d2a07a", robe: "#3a2f4a", trim: "#c9a24a", inner: "#efe4cc", hat: "kavuk", top: "#3a2f4a", beard: "#5a4a3a", beardLen: 0.7, age: 50 },
+  hasta:    { name: _t("Hasta"), skin: "#e2c4a8", robe: "#a89a80", trim: "#8a7a5a", inner: "#f0e8d8", hat: "takke", cap: "#d8ccb0", mustache: true, beard: "#6a4a2e", beardLen: 0.1, age: 26 },
+  arzuhalci:{ name: _t("Köylü"), skin: "#b87e56", robe: "#6a5236", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#b8a47c", beard: "#6a5a4a", beardLen: 0.6, age: 52 },
   sen:      { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4c8", hat: "kavuk", top: "#2f6b55", plume: true, fur: "#6a4a2e", age: 14 },
 };
 export const hasTalker = id => !!LOOKS[id];
@@ -310,6 +323,12 @@ function hat(ctx, x, y, r, L, t) {
     ctx.fillStyle = "#9a2424"; ctx.beginPath(); ctx.moveTo(x - r * 0.72, y - r * 0.9); ctx.bezierCurveTo(x - r * 0.74, y - r * 1.7, x - r * 0.35, y - r * 2.08, x, y - r * 2.12); ctx.bezierCurveTo(x + r * 0.35, y - r * 2.08, x + r * 0.74, y - r * 1.7, x + r * 0.72, y - r * 0.9); ctx.closePath(); ctx.fill(); stroke();
     ctx.strokeStyle = "rgba(60,8,8,.55)"; ctx.lineWidth = r * 0.04; for (const k of [-0.5, -0.17, 0.17, 0.5]) { ctx.beginPath(); ctx.moveTo(x + k * r * 1.1, y - r); ctx.quadraticCurveTo(x + k * r * 1.15, y - r * 1.7, x, y - r * 2.1); ctx.stroke(); }
     drawSarik(ctx, x, y, r, { cap: false, h: 0.62, w: 1.02, t, ry: r * 1.14 });
+  } else if (L.hat === "bork") { // yeniçeri börkü: ak keçe, alında sırma şerit, tepesi arkaya kıvrılıp omza iner
+    ctx.fillStyle = "#d8ccb2"; ctx.beginPath(); ctx.moveTo(x - r * 0.4, y - r * 1.9); ctx.quadraticCurveTo(x - r * 1.5, y - r * 1.7, x - r * 1.42, y - r * 0.2); ctx.lineTo(x - r * 1.1, y + r * 0.75); ctx.quadraticCurveTo(x - r * 0.8, y + r * 0.6, x - r * 0.85, y - r * 0.4); ctx.closePath(); ctx.fill(); stroke();
+    ctx.fillStyle = "#f4eddd"; ctx.beginPath(); ctx.moveTo(x - r * 0.98, y - r * 0.5); ctx.lineTo(x - r * 0.86, y - r * 1.75); ctx.quadraticCurveTo(x - r * 0.2, y - r * 2.25, x + r * 0.72, y - r * 1.95); ctx.lineTo(x + r * 0.98, y - r * 0.5); ctx.quadraticCurveTo(x, y - r * 0.85, x - r * 0.98, y - r * 0.5); ctx.fill(); stroke();
+    ctx.fillStyle = "rgba(120,96,60,.18)"; ctx.beginPath(); ctx.moveTo(x + r * 0.35, y - r * 2.05); ctx.lineTo(x + r * 0.72, y - r * 1.95); ctx.lineTo(x + r * 0.98, y - r * 0.5); ctx.lineTo(x + r * 0.5, y - r * 0.68); ctx.fill();
+    ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = r * 0.2; ctx.beginPath(); ctx.moveTo(x - r * 0.96, y - r * 0.58); ctx.quadraticCurveTo(x, y - r * 0.95, x + r * 0.96, y - r * 0.58); ctx.stroke(); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = r * 0.03; ctx.stroke();
+    ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.moveTo(x - r * 0.1, y - r * 0.8); ctx.lineTo(x + r * 0.1, y - r * 0.8); ctx.lineTo(x + r * 0.07, y - r * 1.5); ctx.lineTo(x - r * 0.07, y - r * 1.5); ctx.fill(); ctx.strokeStyle = "#8a6a2a"; ctx.stroke();
   } else if (L.hat === "migfer") { // sivri miğfer, burun siperi, zincir peçe
     ctx.fillStyle = "#b8bcc4"; ctx.beginPath(); ctx.moveTo(x - r * 1.05, y - r * 0.45); ctx.quadraticCurveTo(x - r * 1.0, y - r * 1.5, x, y - r * 2.25); ctx.quadraticCurveTo(x + r * 1.0, y - r * 1.5, x + r * 1.05, y - r * 0.45); ctx.closePath(); ctx.fill(); stroke();
     ctx.fillStyle = "#9aa0a8"; ctx.fillRect(x - r * 0.06, y - r * 0.6, r * 0.12, r * 0.75);

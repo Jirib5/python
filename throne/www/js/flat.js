@@ -622,6 +622,10 @@ SC.avlu = c => {
   for (const x0 of [60, 1040]) { R(ctx, "#f1ebe0", x0, 300, 100, 380, "#1f5f9a"); for (let j = 0; j < 7; j++) tileBand(ctx, 304 + j * 53.4, 52, x0 + 2, x0 + 98); }
   R(ctx, "#2f6b55", 480, 8, 240, 44, "#c9a24a"); R(ctx, "#c9a24a", 510, 28, 180, 4);
   if (c.day < 0.5) [[262, 330], [938, 330]].forEach(([x, y]) => { E(ctx, "#ffcf6a", x, y, 9, 13); c.lamps.push([x, y, 130]); });
+  if (!c.awake && !c.o.quiet) {   // gece: kapıda iki nöbetçi, ortada mangal ateşi
+    E(ctx, "#2a1a12", 600, 704, 46, 12); R(ctx, "#4a3626", 560, 690, 80, 14); for (let i = 0; i < 7; i++) E(ctx, i % 2 ? "#ff8a2a" : "#ffd060", 572 + i * 9.4, 684 - flicker(t + i) * 9, 6, 11 + Math.sin(t * 9 + i) * 3); c.lamps.push([600, 676, 190]);
+    for (const [x, d] of [[430, 1], [770, -1]]) { person(ctx, x, 728, 190, { act: "stand", t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62] }); const px = x + d * 46; R(ctx, "#5a3a20", px - 3, 520, 6, 210); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 522], [px + 8, 522]]); }
+  }
 };
 // pencereden kale: tek kale tepede, altta kasaba, nehir, duman, kuşlar
 SC.kale = c => {
