@@ -299,7 +299,7 @@ const FACT_LEFT = src => { if (!hasMoreFrom(src)) return null; const f = Object.
 export const withGains = (text, res) => { const g = gainsText(res); return g ? text + "\n\n" + g : text; };
 
 // ============================================================ boş vakit sınırı
-// Havuz başında oturmak, yürümek, pencereden kaleyi seyretmek gibi işler saati hızla
+// Havuz başında oturmak, yürümek, pencereden yıldızlara bakmak gibi işler saati hızla
 // ileri sarar. Oyuncu günü bunlarla geçirmesin diye: her biri günde bir kez yapılır,
 // günde en çok IDLE_MAX boş iş olur ve her birinin makul bir sebebi gerekir
 // (yorgunluk ya da vakit). Kapalı seçenek sebebini her zaman yazar.
@@ -308,7 +308,7 @@ const IDLE_AGAIN = {
   havuz: _t("Bugün havuz başında zaten oturdun. Aynı fıskiyeyi ikinci kez seyretmek içini daraltır."),
   yuru: _t("Bugün servilerin arasında zaten yürüdün."),
   kesif: _t("Bahçenin bugün görülecek köşelerini gezdin. Yarın başka şeyler çıkar."),
-  pencere: _t("Bugün pencereden yeterince baktın; kale yerinden kımıldamıyor."),
+  pencere: _t("Bu gece yıldızlara yeterince baktın."),
   avlu: _t("Bugün kapıdan dışarıyı zaten izledin. Muhafızlar seni merakla süzmeye başladı."),
 };
 const IDLE_FULL = [
@@ -323,8 +323,8 @@ const IDLE_NEED = {
   yuru: () => S.p.mental >= 18 ? "" : _t("Kafan zaten berrak. Amaçsızca dolaşmak için bir sebebin yok; ders ya da kitap seni yorunca kafanı dağıtmaya gel."),
   // keşfe çıkmak için bacakların taşıması gerekir
   kesif: () => S.p.physical < 60 ? "" : _t("Bacakların yorgun; duvar diplerinde dolaşacak hâlin yok. Önce dinlen."),
-  // kaleyi seyretmenin vakti şafak ya da gün batımıdır
-  pencere: () => { const m = mod(); return m < 450 || m >= 1050 || S.p.mental >= 40 ? "" : _t("Gün ortasında pencere başında oyalanırsan hizmetkârlar dedikodu eder. Kaleyi seyretmenin vakti şafak (07:30'a kadar) ya da gün batımı (17:30'dan sonra)."); },
+  // yıldızlar geceleyin seyredilir
+  pencere: () => mod() >= 1080 || mod() < 300 ? "" : _t("Yıldızlar ancak gece görünür."),
   // kapı ancak gündüz kalabalık olur
   avlu: () => isBetween(420, 1140) ? "" : _t("Kapı kapalı, yol boş. İzlenecek bir şey yok."),
 };
@@ -1027,6 +1027,7 @@ export function closeScene() {
   const sc = R.scene;
   R.scene = null;
   if (sc && sc.exit) sc.exit();
+  if (S) addCounter("ilk_sahne");
   $("scene").hidden = true;
   $("app").classList.remove("scene-open");
   R.html = {};

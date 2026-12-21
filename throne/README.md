@@ -1,4 +1,4 @@
-# Empeira (eski adı THRONE)
+# Empeira
 
 **Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
 

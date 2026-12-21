@@ -50,7 +50,8 @@ const L = {
   ko: ["자비로우신 하나님의 이름으로", "사랑하는 형님께", "인사와 기도를 올린 뒤 알려드립니다.", "이곳의 저희 모두는 건강합니다.", "아버님께서도 평안하십니다.", "형님이 몹시 그립고 편지를 기다립니다.", "전능하신 하나님께서 늘 형님을 지켜 주시길."],
 };
 
-export const lang = () => settings.lang || "tr";
+// Mektup dili ayrı bir ayardır (mlang); seçilmediyse arayüz diliyle yazılır
+export const lang = () => settings.mlang || settings.lang || "tr";
 export const langInfo = (c = lang()) => LANGS.find(l => l[0] === c) || LANGS[0];
 export function letterScript(c = lang()) {
   const t = L[c] || L.tr, info = langInfo(c), rtl = info[3] === "rtl";

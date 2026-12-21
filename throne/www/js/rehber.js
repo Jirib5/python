@@ -1,12 +1,11 @@
 // Başlangıç görevleri (1.15): eski "İlk günler rehberi" kartı yerine görevler birer birer, bulanık ekranla gelir.
-// Açık olan tek görev Görevler sekmesinde durur; bitince oradan kalkar. Haritada göreve giden yanıp sönen bir ok.
+// Açık olan tek görev Görevler sekmesinde durur; bitince oradan kalkar.
 // Ayarlar → Oyun → "Başlangıç görevleri" ile kapatılabilir.
 import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
 import { S, R, hooks, dayIndex } from "./state.js";
 import { changeRel, minuteListeners } from "./sim.js";
 import { earn } from "./shop.js";
-import { MAP_EXTRAS } from "./map.js";
 import { settings } from "./audio.js";
 import { esc } from "./util.js";
 import { callout } from "./callout.js";
@@ -60,6 +59,8 @@ function check() {
 function reveal() {
   const g = G();
   if (!guideOn() || g.cur || R.scene || S.p.state !== "uyanik") return;
+  // ilk görev, oyuncu ilk sahnesini bitirmeden gelmez: önce sarayı bir görsün
+  if (!S.w.counters.ilk_sahne && dayIndex() === 0 && S.t % 1440 < 600) return;
   const t = TASKS.find(x => !g.done[x.id] && dayIndex() >= x.day);
   if (!t) return;
   g.cur = t.id;
@@ -95,30 +96,4 @@ minuteListeners.push(() => {
   if (PLACES[S.p.loc] && !d.places.includes(S.p.loc)) { d.places.push(S.p.loc); if (guideOn()) check(); }
   if (!guideOn()) return;
   reveal();
-});
-
-// haritada bugünkü göreve giden ok
-function target() {
-  const g = G(), d = today(), di = dayIndex();
-  const t = TASKS.find(x => x.id === g.cur && !g.done[x.id]);
-  if (!t) return null;
-  if (t.id === "gez") return ["bahce", "kutuphane", "ders", "talim", "mutfak", "ahir", "anne", "avlu"].find(p => !d.places.includes(p) && p !== S.p.loc) || null;
-  if (t.id === "ders_talim") return d.ders ? "talim" : "ders";
-  if (t.id === "hediye") return "avlu";
-  if (t.id === "uc_is") return null;
-  if (t.id === "sir") return "avlu";
-  return null;
-}
-MAP_EXTRAS.push({
-  id: "_rehber", visible: () => guideOn(), hit: () => false,
-  draw(ctx) {
-    if (!guideOn() || dayIndex() > 9) return;
-    const id = target(); if (!id || !PLACES[id]) return;
-    const p = PLACES[id], x = p.x + p.w / 2, t = performance.now() / 1000, y = p.y - 8 - Math.abs(Math.sin(t * 3)) * 12;
-    ctx.save();
-    ctx.fillStyle = `rgba(255,214,110,${0.75 + 0.25 * Math.sin(t * 6)})`; ctx.strokeStyle = "#5a2a10"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x, y + 18); ctx.lineTo(x - 15, y); ctx.lineTo(x - 6, y); ctx.lineTo(x - 6, y - 18); ctx.lineTo(x + 6, y - 18); ctx.lineTo(x + 6, y); ctx.lineTo(x + 15, y); ctx.closePath();
-    ctx.stroke(); ctx.fill();
-    ctx.restore();
-  },
 });

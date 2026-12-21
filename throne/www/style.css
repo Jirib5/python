@@ -2626,3 +2626,4 @@ details.rwc-more[open] > summary { opacity: .7; }
 #rw-bdec div { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 #rw-bdec .bd-res { margin: 0; }
 #rw-bdec .bd-res b { color: #e8c27a; margin-left: 6px; }
+.st-sel{max-width:52%;min-height:40px;padding:6px 10px;border-radius:9px;border:1px solid rgba(232,194,122,.45);background:#2a0710;color:#F4E7CC;font:inherit;font-size:14px}

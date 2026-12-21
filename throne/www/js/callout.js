@@ -29,10 +29,19 @@ export function callout(o) {
   Q.push(o);
   if (!cur) next();
 }
-export const calloutOpen = () => !!cur;
+// Aynı anda tek pencere: ekran rehberi, açık bir pencere ya da ana ekran varken duyuru sırada bekler.
+// Yeni görev ayrıca süren sahnenin bitmesini bekler.
+const vis = id => { const d = document.getElementById(id); return !!d && !d.hidden; };
+let wait = 0;
+const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || (o.kind === "new" && !!R.scene);
+export const calloutOpen = () => !!cur || Q.length > 0;
 
 function next() {
-  cur = Q.shift();
+  clearTimeout(wait);
+  if (cur) return;
+  const i = Q.findIndex(o => !blocked(o));
+  if (Q.length && i < 0) { wait = setTimeout(next, 400); R.callout = false; el().hidden = true; return; }
+  cur = i < 0 ? undefined : Q.splice(i, 1)[0];
   const d = el();
   if (!cur) { d.hidden = true; R.callout = false; return; }
   R.callout = true;

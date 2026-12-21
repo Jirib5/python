@@ -247,7 +247,17 @@ const SCREENS = {
     const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
     const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
       + (e.now && S.p.loc !== e.place ? btn(_t("Git"), "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
-    const evCard = stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
+    const nextG = activeGoals()[0], gt = hooks.guideTitle ? hooks.guideTitle() : "";
+    const nextT = [gt, nextG ? nextG.text.split(/[:(]/)[0].trim() : ""].filter(Boolean);
+    // İlk gün en çok üç iş görünür; kalanı "Tümü"nün altında durur.
+    const first = !free && dayIndex() === 0;
+    const daily1 = e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`;
+    if (first) {
+      const room = Math.max(0, 3 - nextT.length), all = [...stars, ...daily], top = all.slice(0, room), rest = all.slice(room);
+      R.html.firstEv = all.length ? card(_t("Bugün sarayda"), `<ul class="evl">` + top.map(evRow).join("") + `</ul>`
+        + (rest.length ? `<details class="daily"><summary>${_t("Tümü")} · ${rest.length}</summary><ul class="dl">` + rest.map(daily1).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
+    }
+    const evCard = first ? R.html.firstEv : stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
       + (daily.length ? _t`<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
@@ -270,8 +280,6 @@ const SCREENS = {
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
     R.html.sideNext = evCard + (early ? "" : calCard) + (early ? "" : sozCard);
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
-    const nextG = activeGoals()[0], gt = hooks.guideTitle ? hooks.guideTitle() : "";
-    const nextT = [gt, nextG ? nextG.text.split(/[:(]/)[0].trim() : ""].filter(Boolean);
     const gSum = nextT.length ? card(chapHead, nextT.map(t => p("✦ " + t)).join("") + row(btn(_t("Görevlere bak"), "tab", "gorev", { s: 1, main: 1 })), "wide chap") : "";
     return reign + gSum + (early ? "" : taht)
       + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
