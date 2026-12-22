@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.71.0: Kale altı
+
+- **Kale altı (şehzade):** kütüphanede rafın ardındaki boşluktan kalenin altına inilir. Taş dehlizler gözünden bakılarak, üç boyutlu gezilir; her inişte yollar yeniden kurulur.
+- **Meşale ve bekçi:** meşale yandıkça tükenir, duvar meşaleleri tazeler ve güven verir. Karanlıkta dolaşan kukuletalı, ona baktığın sürece neredeyse kıpırdayamaz; yanına gelirse halka daralırken tam vaktinde dokunup meşaleyi savurursun. Tam ortası KRİTİK vuruştur.
+- **Üç kat, bir sır:** mühürler toplanınca kapı açılır. En altta Germiyan Beyi Yakup'un taşı ve onu kırk yıldır bekleyen derviş durur; ne olacağına sen karar verirsin.
+- **Kolay kumanda:** ortaya basılı tut: yürü; yanlara dokun: dön; aşağı kaydır: geri dön. Dönemeçte tek yol varsa kendiliğinden döner. Klavyede oklar.
+
 ## 1.70.0: Canlı kutular
 
 - **Canlı kutular:** padişahın Devlet ve Ordu sayfalarındaki hareketsiz simgelerin yerini 18 küçük canlı sahne aldı: hazine sandığına altın yağar, terazi salınır, yeniçeriler yürür, kâtip deftere yazar, donanma denizde kürek çeker.

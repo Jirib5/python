@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.71.0: Kale altı.
 - 1.70.0: Canlı kutular.
 - 1.69.0: Yaşayan gece.
 - 1.68.0: Gece takibi.
