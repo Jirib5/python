@@ -1,0 +1,14 @@
+// Yayın paketi (madde 27): www/ klasörünü dist/ içine küçültür; bütün modüller birkaç dosyada birleşir.
+// Kullanım: npm install && npm run build   (oyunun kendisi paketsiz de çalışır: npm run serve)
+import { build, transform } from "esbuild";
+import { cp, rm, readFile, writeFile, readdir } from "node:fs/promises";
+const W = new URL("../www/", import.meta.url).pathname, D = new URL("../dist/", import.meta.url).pathname;
+await rm(D, { recursive: true, force: true });
+await cp(W, D, { recursive: true, filter: s => !s.startsWith(W + "js") });
+await build({ entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", chunkNames: "p-[hash]", logLevel: "warning" });
+await writeFile(D + "style.css", (await transform(await readFile(W + "style.css", "utf8"), { loader: "css", minify: true })).code);
+const js = (await readdir(D + "js")).map(f => `"./js/${f}"`).join(", ");
+let sw = await readFile(D + "sw.js", "utf8");
+sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg", "./img/s/acilis.jpg", ${js}];`);
+await writeFile(D + "sw.js", sw);
+console.log("dist/ hazır:", js.split(",").length, "js dosyası");

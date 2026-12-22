@@ -2,7 +2,7 @@
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
 import { CHAPTERS } from "./story.js";
-import { PLACES } from "./config.js";
+import { PLACES, LOCATIONS } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
@@ -59,6 +59,7 @@ import "./ticker.js";
 import "./advisor.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
+import { olcumBaslat, olcumMetni, olcumSil } from "./olcum.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
 import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
@@ -184,7 +185,7 @@ const ACTIONS = {
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
         + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("2×·3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
       + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
@@ -192,6 +193,7 @@ const ACTIONS = {
     if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("Başlangıç görevleri"), settings.guide !== false, _t("İlk günlerde birer birer verilen görevler")) + `<div class="st-acts">`
       + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
       + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
+      + `<button type="button" class="b s" data-set="olcum">${_t("Oyun izi")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
       + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
@@ -199,6 +201,10 @@ const ACTIONS = {
     h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${VERSION}</p></div>`;
     modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
     $("modal").classList.add("setm");
+  },
+  olcum() {
+    modal(_t("Oyun izi"), olcumMetni() + "\n\n" + _t("Bu bilgiler yalnız bu cihazda durur, hiçbir yere gönderilmez."), [{ text: _t("Kapat"), main: true },
+      { text: _t("Kopyala"), small: true, keep: true, fn: () => { try { navigator.clipboard.writeText(olcumMetni()).then(() => toast(_t("Kopyalandı.")), () => {}); } catch (e) {} } }, { text: _t("Sil"), small: true, fn: () => { olcumSil(); toast(_t("Silindi.")); } }]);
   },
   about() {
     modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
@@ -222,7 +228,7 @@ const ACTIONS = {
       <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
         <h2>${on ? _t("Premium açık") : _t("Empeira Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
       <div class="pm-grid">
-        ${tile("»", _t("2× · 3× · 5× hız"), _t("Saatin üstündeki düğmeyle"))}
+        ${tile("»", _t("3× ve 5× hız"), _t("Saatin üstündeki düğmeyle"))}
         ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
         ${tile("♛", _t("Her ihsanda kozmetik"), _t("Yeni kaftan renkleri"))}
         ${tile("⚡", _t("Dokun, iş bitsin"), _t("Beklemeden geç"))}
@@ -260,6 +266,7 @@ document.addEventListener("click", e => {
 });
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
+olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
 hooks.yeniOyun = () => showSlots();
 hooks.reign = () => ACTIONS.reign();
 hooks.openScene = id => openScene(id);
@@ -269,10 +276,9 @@ hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
 hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
-// Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
+// Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
-  if (!isPremium()) { ACTIONS.premium(); return; }
-  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×"); render();
+  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×" + (v === 2 && !isPremium() ? " · " + _t("3× ve 5× Premium'da") : "")); render();
 };
 $("pause").addEventListener("click", speedClick);
 $("bo-wake").addEventListener("click", wakeEarly);

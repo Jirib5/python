@@ -1,6 +1,2 @@
-__pycache__/
-*.pyc
 node_modules/
 dist/
-# yanlış yönlendirmeyle oluşan çöp dosyalar (adı … ile biter)
-*…

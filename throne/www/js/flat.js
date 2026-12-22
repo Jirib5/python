@@ -991,7 +991,7 @@ SC.ulak = c => {
   ctx.restore();
   if (u.cx != null) person(ctx, u.cx, 812, 520, { act: u.cact || "stand", t, dir: u.cdir || -1, robe: "#3a5a6e", hat: "bork", sash: "#c9a24a", armTo: u.carm, beard: "#4a3020" });
   // sen
-  person(ctx, u.mx, 820, 500, { act: u.mact || "stand", t, dir: 1, robe: u.robe, trim: u.trim, sash: u.trim, armTo: u.marm, ...ME, act: u.mact || "stand" });
+  person(ctx, u.mx, 820, 500, { t, dir: 1, robe: u.robe, trim: u.trim, sash: u.trim, armTo: u.marm, ...ME, act: u.mact || "stand" });
 };
 export const H = { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp,
   castle, castleHill, cypress, tree, house, mosque, camel, birdsV, mixc, STONE, STONE_L, ROOF, WOOD, me, hooks };

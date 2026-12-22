@@ -15,7 +15,7 @@ Bu belge, 0.13.0 ile koda eklenen premium ve reklam iskeletini ve mağaza sürü
 | Konu | Ücretsiz | Premium (tek seferlik) |
 |---|---|---|
 | Hikâye, bölümler, saltanat | Tamamı | Tamamı |
-| Zaman | Duraklatma düğmesi yok. Konuşma, sahne, çarşı ya da bir pencere açıkken saat kendiliğinden durur; bir iş yaparken akar. Uygulamadan çıkınca durur, dönünce devam eder. | Aynısı, ayrıca 2×, 3×, 5× hız (saatin yanındaki düğme) |
+| Zaman | Duraklatma düğmesi yok. Konuşma, sahne, çarşı ya da bir pencere açıkken saat kendiliğinden durur; bir iş yaparken akar. Uygulamadan çıkınca durur, dönünce devam eder. | Aynısı, ayrıca 3× ve 5× hız (2× herkese açık; saatin yanındaki düğme) |
 | Kozmetik | Çarşıda akçeyle | Ayrıca her günlük ihsanda yeni bir kaftan rengi (Erguvan, Firuze, Nar çiçeği, Gümüş sırma) |
 | Dokununca hızlandırma | Yok: işler olağan süresinde (birkaç saniye) biter. İstenirse kısa bir reklamla o tek iş hızlandırılır. | Resme dokununca iş neredeyse anında biter |
 | Günlük ihsan | Her gün bedava; istersen kısa reklamla iki katı | Reklamsız, doğrudan iki katı |
@@ -70,7 +70,7 @@ Bunlar ücretsizdir ve premium'dan bağımsızdır (js/rewards.js):
   - `isPremium()`, `setPremium(v)`: premium bayrağı (şimdilik cihazda; mağazada satın alma doğrulaması buraya bağlanır)
   - `rewardedAd(placement)`: ödüllü reklam; premium'da reklamsız `true` döner
   - `adsLeftToday()`, `AD_DAILY_CAP`: günlük reklam sınırı
-  - `speedMult()`, `nextSpeed()`: Premium hızı (1×, 2×, 3×, 5×)
+  - `speedMult()`, `nextSpeed()`: hız: 1× ve 2× herkese, 3× ve 5× Premium
   - `premiumCos()`, `addPremiumCos(id)`: premium ihsanıyla açılan kaftanlar
   - `hurryRate(spend)`: dokununca hızlanma oranı (yalnızca Premium ya da reklam izlenmiş iş)
 - `js/rewards.js`: günlük ihsan, nişanlar, unvan

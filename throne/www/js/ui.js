@@ -408,7 +408,7 @@ function renderTop() {
   const sp = speedMult(), sl = sp + "×";
   if (pb.querySelector("span").textContent !== sl) pb.querySelector("span").textContent = sl;
   pb.classList.toggle("fast", sp > 1);
-  pb.title = isPremium() ? _t("Hız: dokunarak değiştir") : _t("Hız Premium'da");
+  pb.title = _t("Hız: dokunarak değiştir");
   $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
