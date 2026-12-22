@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.60.0: Harp planı: orduyu kare kare diz
+
+- Savaştan önce harp planı: meydan 10x5 kareye bölünür; topçu, yeniçeri, azap, sipahi ve akıncı tek tek dokunarak ya da sürükleyerek dizilir.
+- Düşmanın planı kırmızı oklarla görünür: üstten, alttan ya da iki yandan dolanır, merkeze yüklenir veya yerinde bekler.
+- Birliklerin yıldızı var (tüfek talimi, topçuluk, ocak disiplini ve moral belirler). Müttefik bayrakları ve Kırım atlıları kendi renkleriyle safa katılır.
+- Her savaşta bir paralı bölük tutulabilir: Sekban, Eflak atlısı ya da Frenk topçusu.
+- Hilal, Kama ve Siper düğmeleri orduyu tek dokunuşla dizer. Dizilmeyen birlikler ihtiyat olur, üçüncü turda yetişir.
+- Savaşta üç emir, her biri bir kez: Kös, Yaylım, Kanat. Tuğun yanındaki birlik daha güçlü vurur.
+- Çarpışmada kamera yaklaşır, top sarsar, barut dumanı çöker, meydanda iz kalır.
+- Düzeltme: bütün birliklerin düştüğünde yenilgi iki kez sayılabiliyordu; düşman artık nehirde takılmaz, köprüyü bulur.
+
 ## 1.59.0: İmar sekmesi ve yaşayan şehirler
 
 - **İmar sekmesi:** solda büyüyen bir maket şehir, sağda resimli kartlar. Evleri, sarayı, malzemeyi ve yolları üçer basamak yükseltirsin; üç mimardan birini seçersin (şan, hız ya da ucuzluk).

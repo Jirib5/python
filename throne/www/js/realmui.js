@@ -513,7 +513,7 @@ function nextMonth() {
   if (!mb) return ayDevam(res, mv0);
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
   const I = meydanBilgi(G, mb), g0 = G; G.court.meydan = monthIdx(G);
-  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); ayDevam(res, mv0); });
+  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
   if (G.court) ayIsle(G, res);
