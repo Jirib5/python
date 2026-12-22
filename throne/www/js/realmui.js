@@ -383,7 +383,7 @@ function seferBox() {
   }
   const last = P.last ? `<small>${esc(_t("Son sefer"))}: ${esc(PROV[P.last.p].name)} · ${esc(P.last.ok ? _t("zafer") : _t("sonuçsuz"))}</small>` : "";
   if (!me.wars.length) return `<div class="rw-sefer"><b>${esc(_t("Sefer-i Hümayun"))}</b><small>${esc(_t("Kimseyle savaşta değilsin. Sefer için önce Arz Odası'ndan savaş ilan etmelisin."))}</small>${last}<button type="button" class="b s" data-rw="rels">${esc(_t("Dış ilişkiler"))} ▸</button></div>`;
-  return `<div class="rw-sefer"><b>${esc(_t("Sefer-i Hümayun"))}</b><small class="rw-tip">${esc(_t("Ordularını tek bir hedefe topluca yürüt. Sefer bahşişi:"))} ${seferCost(G)}</small><small>💰 ${seferCost(G)}</small>${last}<button type="button" class="b s main" data-rw="sefer">${esc(_t("Sefer hazırla"))}</button></div>`;
+  return `<div class="rw-sefer"><b>${esc(_t("Sefer-i Hümayun"))}</b><small class="rw-tip">${esc(_t("Ordularını tek bir hedefe topluca yürüt. Sefer bahşişi:"))} ${seferCost(G)}</small>${last}<button type="button" class="b s main" data-rw="sefer">${esc(_t("Sefer hazırla"))}${bedel(seferCost(G))}</button></div>`;
 }
 // Haritadaki düşman şehrine sefer açılabilir mi (savaş sürüyor, başka sefer yok, karadan yol var)
 const seferAcilir = p => !ensurePad(G).sefer && atWar(G, G.player, G.owner[p]) && seferArmies(G).some(a => landPath(G, a.p, p, G.player));
@@ -1219,8 +1219,9 @@ function myArmiesModal() {
   const head = strip(stat("⚔", kfmt(tot), _t("Asker"), "gold") + stat("🛡", arms.length, _t("Ordu")) + stat("👥", kfmt(me.mp), _t("Asker kaynağı")) + stat("🏰", cities.length, _t("Şehir")) + stat("🔥", sieges.length, _t("Kuşatma"), sieges.length ? "bad" : "")
     + (G.court ? `<span class="pn-sep"></span>` + ring(G.court.disiplin, goodCol(G.court.disiplin), "🪖", _t("Disiplin")) : "") + (me.wars.length ? `<span class="pn-wars" title="${esc(_t("Savaşta"))}">⚔ ${chips(me.wars, "war")}</span>` : ""));
   const sg = sieges.map(p => cityCard(p, `<small>🔥 ${mbar(G.siege[p].prog * 100, "#c0392b")} ${pct(G.siege[p].prog)}</small>`)).join("");
-  modal(_t("Ordular"), `<div class="pn">${head}${G.court ? seferBox() : ""}${hub("ordu", [
+  modal(_t("Ordular"), `<div class="pn">${head}${hub("ordu", [
     { id: "ord", icon: "⚔", label: _t("Ordular"), badge: arms.length || "", html: arms.length ? `<div class="pn-cards">${arms.map(armyCard).join("")}</div>` : empty("⛺", _t("Hiç ordun yok. Bir şehrine dokunup asker topla.")) },
+    G.court ? { id: "sef", icon: "⚑", label: _t("Sefer"), badge: ensurePad(G).sefer || me.wars.length ? "!" : "", html: seferBox() } : null,
     { id: "kus", icon: "🔥", label: _t("Kuşatmalar"), badge: sieges.length, html: sg ? `<div class="pn-cards">${sg}</div>` : "" },
     { id: "seh", icon: "🏰", label: _t("Şehirler"), badge: cities.length, html: `<p class="rw-tip">${esc(_t("Bir şehre dokun: asker topla, gemi yap, kaleyi güçlendir."))}</p><div class="pn-cards">${cities.map(p => cityCard(p)).join("")}</div>` },
     G.court ? { id: "tek", icon: "⚙", label: _t("Teknoloji"), html: techHtml() } : null,
@@ -1234,7 +1235,7 @@ function intelHtml(c) {
   const pl = G.player, C = G.c[c], it = intentOf(G, c), spy = spied(G, c);
   const tr = tradeWith(G, pl, c), truce = (C.truce[pl] || 0) > monthIdx(G);
   const tags = [];
-  if (tr) tags.push("⚓ " + _t("Ticaret antlaşması: ayda +") + tr.amt + " (" + yearOf(tr.until) + _t("'e dek)"));
+  if (tr) tags.push("⚓ " + _t("Ticaret antlaşması: ayda +") + num1(tr.amt) + " (" + yearOf(tr.until) + _t("'e dek)"));
   if (truce) tags.push("🏳 " + _t("Ateşkes ") + yearOf(C.truce[pl]) + _t("'e dek"));
   let h = tags.length ? `<p class="pn-tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
   if (spy) h += _t`<p class="rw-spy">Casusun diyor ki: <b>${esc(it.t)}</b>. Hazinesi ${fmtN(C.gold)} bin altın, asker kaynağı ${kfmt(C.mp)}.${C.wars.length ? _t(" Şu an ") + C.wars.map(w => COUNTRIES[w].short).join(", ") + _t(" ile savaşta.") : ""}</p>`;
@@ -1245,19 +1246,19 @@ function relationsModal() { keepScroll(_t("Dış ilişkiler"), relationsModal0);
 function relationsModal0() {
   const pl = G.player, nb = neighbors(G, pl), me = G.c[pl];
   const alive = CID.filter(c => c !== pl && c !== "reb" && G.c[c].alive).sort((a, b) => power(G, b) - power(G, a));
-  const grp = [["ali", "🤝", _t("Müttefiklerin"), []], ["war", "⚔", _t("Savaşta olduğun devletler"), []], ["kom", "🏘", _t("Komşuların"), []], ["uz", "🌍", _t("Uzak devletler"), []]];
+  const grp = [["ali", "🤝", _t("Müttefikler"), []], ["war", "⚔", _t("Savaşta"), []], ["kom", "🏘", _t("Komşular"), []], ["uz", "🌍", _t("Uzak devletler"), []]];
   for (const c of alive) grp[allied(G, pl, c) ? 0 : atWar(G, pl, c) ? 1 : nb.has(c) ? 2 : 3][3].push(c);
-  const b = (ic, short, title, k, c, o = {}) => `<button type="button" class="pn-ib${o.main ? " main" : ""}${o.danger ? " danger" : ""}" data-rwd="${k}:${c}"${o.disabled ? " disabled" : ""} title="${esc(o.disabled && o.neden || title)}">${ic}<span>${esc(short)}</span></button>`;
+  const b = (ic, short, title, k, c, o = {}) => `<button type="button" class="pn-ib${o.main ? " main" : ""}${o.danger ? " danger" : ""}" data-rwd="${k}:${c}"${o.disabled ? " disabled" : ""} title="${esc(o.disabled && o.neden || title)}">${ic}<span>${esc(short)}${o.bd ? bedel(o.bd) : ""}</span></button>`;
   const row = c => {
     const k = COUNTRIES[c], C = G.c[c], rel = Math.round(C.rel[pl] || 0), ratio = power(G, c) / Math.max(1, power(G, pl));
     const war = atWar(G, pl, c), al = allied(G, pl, c), tr = tradeWith(G, pl, c);
     const acts = war ? b("🕊", _t("Barış"), _t("Barış teklif et"), "peace", c, { main: true }) + b("💰", _t("Haraç"), _t("Haraç iste"), "tribute", c)
-      : b("🎁", _t("Hediye") + " 25", _t("Elçi ve hediye (25)"), "gift", c) + (tr ? "" : b("⚓", _t("Ticaret"), _t("Ticaret antlaşması"), "trade", c, { disabled: rel < 20, neden: _t`Ticaret için ilişki en az 20 olmalı (şimdi ${rel}). Önce hediye gönder.` })) + (al ? "" : b("🤝", _t("İttifak"), _t("İttifak öner"), "ally", c)) + b("⚔", _t("Savaş"), _t("Savaş ilan et"), "war", c, { danger: true });
+      : b("🎁", _t("Hediye"), _t("Elçi ve hediye (25)"), "gift", c, { bd: 25 }) + (tr ? "" : b("⚓", _t("Ticaret"), _t("Ticaret antlaşması"), "trade", c, { disabled: rel < 20, neden: _t`Ticaret için ilişki en az 20 olmalı (şimdi ${rel}). Önce hediye gönder.` })) + (al ? "" : b("🤝", _t("İttifak"), _t("İttifak öner"), "ally", c)) + b("⚔", _t("Savaş"), _t("Savaş ilan et"), "war", c, { danger: true });
     const pw = ratio > 1.3 ? ["💪", _t("Senden güçlü"), "bad"] : ratio < 0.75 ? ["🪶", _t("Senden zayıf"), "ok"] : ["⚖", _t("Dengin"), ""];
     return `<div class="rw-rel pn-rel" style="--c:${k.col}"><div class="pn-relh"><button type="button" class="pn-flag" data-rwc="${c}" style="--c:${k.col}" title="${esc(k.name)}">${esc(k.short.charAt(0))}</button>`
       + `<div><b>${esc(k.short)}</b><small>${esc(k.title)} ${esc(C.ruler[0])}</small></div><span class="pn-pw ${pw[2]}"><i>${pw[0]}</i><small>${esc(pw[1])}</small></span>`
       + ring((rel + 100) / 2, rel > 15 ? "#9db37a" : rel > -15 ? "#d9b26a" : "#d0574a", rel > 15 ? "😊" : rel > -15 ? "😐" : "😠", relWordOf(rel), { cls: "sm", val: rel }) + `</div>`
-      + intelHtml(c) + `<div class="pn-pacts">${acts}${b("🕵", _t("Casus") + " 10", _t("Casus gönder (10)"), "spy", c)}</div></div>`;
+      + intelHtml(c) + `<div class="pn-pacts">${acts}${b("🕵", _t("Casus"), _t("Casus gönder (10)"), "spy", c, { bd: 10 })}</div></div>`;
   };
   const head = strip(stat("🤝", grp[0][3].length, _t("Müttefik")) + stat("⚔", grp[1][3].length, _t("Savaş"), grp[1][3].length ? "bad" : "") + stat("🏘", grp[2][3].length, _t("Komşu")) + stat("🌍", grp[3][3].length, _t("Uzak")) + stat("⭐", Math.round(me.pres), _t("Şan"), "gold"));
   const html = _t`<p class="rw-tip">Elçi ve hediye ilişkiyi ısıtır. İlişki 20'yi geçince ticaret antlaşması yapılabilir: iki taraf da her ay kazanır, savaş çıkarsa bozulur. Casus bir yıl boyunca o devletin hazinesini, ordusunu ve sana karşı gerçek niyetini gösterir.</p>`
@@ -1327,14 +1328,14 @@ function showReport(sn, res, again = false) {
   const box = (name, v, d, ic) => `<div class="rp-box"><i>${ic}</i><small>${name}</small><b>${v}</b>${d}</div>`;
   let h = _t`<p class="rp-lead">${pl === "osm" ? _t("Defterdar Efendi defterini açıyor") : _t("Hazinedarın defterini açıyor")}: "<b>${MONTHS_TR[sn.m]} ${sn.y}</b> ayının hesabı şöyledir."</p><div class="rp-grid">`
     + box(_t("Hazine"), fmtN(now.gold), dlt(sn.gold, now.gold), "💰")
-    + (C ? box(_t("Nizam"), Math.round(now.nizam), dlt(sn.nizam, now.nizam, v => v.toFixed(1)), "⚖") : "")
+    + (C ? box(_t("Nizam"), Math.round(now.nizam), dlt(sn.nizam, now.nizam, num1), "⚖") : "")
     + box(_t("Ordu"), kfmt(now.army), dlt(sn.army, now.army, v => kfmt(v)), "⚔")
     + box(_t("Donanma"), now.fleet, dlt(sn.fleet, now.fleet, v => Math.round(v)), "⛵")
     + box(_t("Şehir"), now.cities, dlt(sn.cities, now.cities, v => Math.round(v)), "🏰")
     + box(_t("Şan"), Math.round(k.pres), dlt(sn.pres, k.pres, v => v.toFixed(0)), "🌟") + `</div>`;
   // bu ay olanlar
   const li = [], base0 = incomeBase(G, pl);
-  li.push(["", _t("Gelir ") + now.inc.toFixed(1) + _t(" · gider ") + now.up.toFixed(1) + _t(" · net ") + (now.inc - now.up >= 0 ? "+" : "−") + Math.abs(now.inc - now.up).toFixed(1) + _t(" bin altın/ay")]);
+  li.push(["", _t("Gelir ") + num1(now.inc) + _t(" · gider ") + num1(now.up) + _t(" · net ") + (now.inc - now.up >= 0 ? "+" : "−") + num1(Math.abs(now.inc - now.up)) + _t(" bin altın/ay")]);
   const extra = (now.gold - sn.gold) - (sn.inc - sn.up);
   if (!again && Math.abs(extra) >= Math.max(5, base0 * 0.5)) li.push(extra < 0 ? ["bad", _t("Olağan dışı harcama: −") + fmtN(-extra) + _t(" bin altın (divan kararları, olaylar, bahşişler)")] : ["ok", _t("Olağan dışı gelir: +") + fmtN(extra) + _t(" bin altın (ganimet, tazminat, olaylar)")]);
   if (res) {
@@ -1375,7 +1376,7 @@ function showReport(sn, res, again = false) {
   const pay = (cost, f, msg) => () => { if (k.gold < cost) { toast(_t("Hazine yetmiyor (") + cost + _t(" bin altın).")); sound("hit"); return; } k.gold -= cost; f(); toast(msg); sound("chime"); renderAll(); saveRealm(); };
   if (again) advice = _t("Bu arz geçen ayın kaydıdır.");
   else if (C && (net < 0 || k.gold < 0)) {
-    advice = _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Böyle giderse ulufe gecikir; ulufesi geciken yeniçeri kazan kaldırır."`;
+    advice = _t`"Hazine ayda ${num1(Math.abs(net))} bin altın açık veriyor. Böyle giderse ulufe gecikir; ulufesi geciken yeniçeri kazan kaldırır."`;
     if (C.pol.saray !== "tasarruf") opts.push({ text: _t("Saray masrafını kıs"), fn: () => { setPolicy(G, "saray", "tasarruf"); toast(_t("Saray mutfağı ve ahırı yarıya indirildi.")); sound("click"); renderAll(); saveRealm(); } });
     opts.push({ text: _t("Galata sarraflarından borç al"), fn: () => { const e = borrow(G); toast(e || _t("Borç alındı; faizi her ay hazineden düşecek.")); sound(e ? "hit" : "coin"); renderAll(); saveRealm(); } });
     opts.push({ text: _t("Akçenin ayarını düşür (tağşiş)"), fn: () => { const gain = Math.round(base * 2.5); k.gold += gain; C.nizam -= 4; C.rusvet = clamp(C.rusvet + 2, 0, 100); for (const s of SECTORS) C.sat[s[0]] = clamp(C.sat[s[0]] - 5, 0, 100); k.unrest = Math.min(0.6, k.unrest + 0.03); C.flags.tagsis = monthIdx(G); toast(_t("Darphane daha hafif akçe basıyor: +") + gain + _t(" bin altın. Esnaf ve asker bunu unutmayacak.")); sound("coin"); renderAll(); saveRealm(); } });
@@ -1389,7 +1390,7 @@ function showReport(sn, res, again = false) {
     advice = _t`"Hazine dolu. Bu bolluğu iyi kullanmak gerek; para durdukça rüşvetçinin iştahı kabarır."`;
     opts.push({ text: _t("Vakıf kur: medrese ve aşevi (") + vk + ")", fn: pay(vk, () => { C.nizam += 2; C.rusvet = clamp(C.rusvet - 1.5, 0, 100); k.pres += 3; }, _t("Yeni medresenin temeli atıldı. Ulema memnun.")) });
     opts.push({ text: _t("Kapıkuluna bahşiş dağıt (") + bh + ")", fn: pay(bh, () => { C.disiplin = clamp(C.disiplin + 6, 0, 100); for (const id in C.p) if (C.p[id].alive) C.p[id].sad = clamp(C.p[id].sad + 2, 0, 100); }, _t("Ocakta bahşiş dağıtıldı; kazanlar sevinçle çalındı.")) });
-  } else if (net < 0) advice = _t`"Hazine ayda ${Math.abs(net).toFixed(1)} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."`;
+  } else if (net < 0) advice = _t`"Hazine ayda ${num1(Math.abs(net))} bin altın açık veriyor. Ordunu küçültmeli ya da yeni gelir bulmalısın."`;
   else if (!again && extra < 0 && -extra >= Math.max(5, base0 * 0.5)) advice = _t`"Düzenli gelir gideri karşılıyor; ama bu ay hazineden ${fmtN(-extra)} bin altın fazladan çıktı. Böyle birkaç ay daha giderse kese boşalır, padişahım."`;
   else advice = _t`"Hesaplar dengede. Bu ay ayrıca bir tedbire gerek görmüyorum."`;
   h += _t`<h4>Defterdarın tavsiyesi</h4><p class="rp-adv">${esc(advice)}</p>`;

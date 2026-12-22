@@ -1,5 +1,5 @@
 // Basit çevrimdışı önbellek: oyun bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = "throne-1.25.0";
+const CACHE = "throne-1.25.1";
 const FILES = [
   "./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg",
   "./js/main.js", "./js/config.js", "./js/util.js", "./js/state.js", "./js/sim.js", "./js/ui.js", "./js/heybe.js", "./js/adalet.js", "./js/harem.js", "./js/ocak.js", "./js/mevsim.js", "./js/elci.js", "./js/art.js", "./js/scenes.js",

@@ -2966,7 +2966,7 @@ body:has(#rw-side.open) #ticker { right: auto; left: 50%; transform: translateX(
 /* 1.25: yatayda sekmeler solda dikey sütun; içerik alanı büyür, sekme değişince pencere zıplamaz */
 @media (orientation: landscape) and (max-height: 520px) {
   #modal:is(.rwm, .wide) .box:has(.pn-hub) { height: 100%; }
-  #modal:is(.rwm, .wide) .pn-hub { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 0 12px; align-items: start; }
+  #modal:is(.rwm, .wide) .pn-hub { display: grid; grid-template-columns: 146px minmax(0, 1fr); gap: 0 12px; align-items: start; }
   #modal:is(.rwm, .wide) .pn-hub > .pn-tabs { grid-column: 1; grid-row: 1; flex-direction: column; top: 0; gap: 4px; margin: 0; padding: 0 0 8px; overflow: visible; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   #modal:is(.rwm, .wide) .pn-hub > .pn-tabs .pn-tab { width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 10px; justify-content: flex-start; text-align: left; line-height: 1.12; }
   #modal:is(.rwm, .wide) .pn-hub > .pn-tabs .pn-tab i { flex: 0 0 20px; text-align: center; }
@@ -2978,7 +2978,7 @@ body:has(#rw-side.open) #ticker { right: auto; left: 50%; transform: translateX(
   .pn-pjs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
-  #modal:is(.rwm, .wide) .pn-hub { grid-template-columns: 118px minmax(0, 1fr); gap: 0 9px; }
+  #modal:is(.rwm, .wide) .pn-hub { grid-template-columns: 126px minmax(0, 1fr); gap: 0 9px; }
   #modal:is(.rwm, .wide) .pn-hub > .pn-tabs .pn-tab { font-size: 12.5px; padding: 3px 6px; gap: 4px; }
   .pn-pashas, .pn .rw-palace { grid-template-columns: minmax(0, 1fr); }
 }

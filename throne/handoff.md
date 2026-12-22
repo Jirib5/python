@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.25.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.25.1 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.25.1 (lucid-dirac): myArmiesModal "sef" sekmesi; relationsModal0 b() o.bd.
 - 1.25.0 (lucid-dirac): pano.js satir, kapali, bedel, etiket; donanma.js donanmaAct (act "dn"); act "teftis"; main.js ACTIONS.vakit; yatayda .pn-hub ızgarası style.css sonunda.
 - 1.24.0 (lucid-dirac): yeni gecis.js ([data-yergit], [data-yer]); setChoices sc.leave varsa düğmeyi ekler, sc.noYer kapatır; map.js pe.ad; .ch-exits sticky.
 - 1.23.0 (lucid-dirac): sim.js spendNow() + perform a.hemen (scenes.js: talky işler); yeni ajanda.js, #rw-kisa; sarayview.js kilit etiketi ve o.adlar; advisor.js YER.
