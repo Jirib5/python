@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.30.0: Yaşayan salon, akan yıllar
+- Taht salonu durumunu anlatır: Hazine doldukça sandık taşar, Halk sevdikçe güller açar, Ordu güçlendikçe nöbetçi çoğalır, Şan arttıkça tuğlar dizilir. Boşalınca sandığı örümcek bağlar, güller solar.
+- Yıllar akarken gagasında hediye taşıyan bir güvercin geçer; yakalarsan en zayıf göstergen artar.
+- Zaman akışı yumuşadı: her geçişte tek bir gün batıp doğar. Boş yere dokununca akış hızlanır.
+- Her on yılda bir padişah yaşlanmış hâliyle görünür ve halkın ona taktığı ad okunur.
+
 ## 1.29.0: Sade saltanat ve öteki hayatlar
 - Padişahlık baştan yalınlaştı: huzura biri gelir, tek cümle söyler, iki resimden birine dokunursun. Yalnızca dört simge var: Hazine, Halk, Ordu, Şan. Karta uzanınca hangisinin artıp azalacağı üstte parlar.
 - Zaman şehzadelikteki gibi kendi akar; biri konuşurken durur, aynı hız düğmesiyle hızlanır. "Ay geçir" düğmesi kalktı. Üstteki ince çizgi ömrün neresinde olduğunu gösterir.
