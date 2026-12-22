@@ -117,7 +117,7 @@ function invest(sc) {
     sc.after(_t("Hacı Ömer akçeyi sayıp deftere yazıyor, altına senin adını koyuyor: \"Kervan on gün sonra döner, şehzadem. Bereket de olur, kayıp da; ticaret böyledir.\""));
   } }));
   acts.push({ text: _t("Vazgeç"), small: true });
-  modal(_t("Kervana ortak ol"), _t("Kervan bir sonraki gelişinde hesabı getirir: çoğu sefer kâr eder (yarısından fazlası), bazen ancak masrafını çıkarır, bazen de yolda yükün yarısı gider.\n\nSiyasî bilgin ve zekân ne kadar iyiyse Hacı Ömer'e o kadar doğru mal seçtirirsin. Kâr ihtimali şimdi: %") + Math.round(good * 100) + ".", acts);
+  modal(_t("Kervana ortak ol"), _t("Kervan bir sonraki gelişinde hesabı getirir: çoğu sefer kâr eder (yarısından fazlası), bazen ancak masrafını çıkarır, bazen de yolda yükün yarısı gider.\n\nSiyasi bilgin ve zekân ne kadar iyiyse Hacı Ömer'e o kadar doğru mal seçtirirsin. Kâr ihtimali şimdi: %") + Math.round(good * 100) + ".", acts);
 }
 
 // Bugün sekmesi ve çarşı için küçük bilgi

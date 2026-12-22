@@ -107,8 +107,16 @@ function kulliyeDone(g, K) {
 export function ocakMonth(g, R) {
   const C = g.court; if (!C || g.player !== "osm" || C.collapsed) return;
   const O = ensureOcak(g), U = C.ulema, now = monthIdx(g), k = g.c.osm;
-  // mevcud: devşirme ve kışla büyütür, savaş kayıpları azaltır (kaba bir kestirme)
+  // mevcud: devşirme ve kışla büyütür, savaş kayıpları azaltır (aşağıda)
   if (g.m === 3) O.mevcud = Math.round(O.mevcud * 1.015 + ({ az: 200, olagan: 500, agir: 900 }[C.pol.devsirme] || 500));
+  // kul kardeşi: ocağa dışarıdan kayıt; her ay asker kaynağı ve mevcud artar, disiplin ve rüşvet bozulur
+  // meydan muharebesinde düşen kapıkulu: kayıpların yaklaşık beşte biri yeniçeri sayılır (0.62.0)
+  for (const b of R.battles || []) if (b.kind === "land") for (const sd of ["A", "B"]) if (b[sd].o === "osm") {
+    const lost = Math.max(0, b[sd].n0 - b[sd].n1); if (!lost) continue;
+    const yen = Math.round(lost * 0.2); O.mevcud = Math.max(4000, O.mevcud - yen);
+    if (yen >= 1500) O.moral = clamp(O.moral - Math.min(6, yen / 1500), 0, 100);
+  }
+  if (O.ecnebi) { O.mevcud += 150; k.mp += 300; C.disiplin = clamp(C.disiplin - 0.18, 0, 100); C.rusvet = clamp(C.rusvet + 0.06, 0, 100); }
   // ulufe günü
   if (now >= O.next) {
     O.next = now + 3;
@@ -164,6 +172,7 @@ export function ocakAct(g, kind, arg) {
     if ((C.tech.tufek || 0) < 3 && O.tufek >= 2 && !O.tufekTech) { C.tech.tufek = Math.min(3, (C.tech.tufek || 0) + 1); O.tufekTech = 1; }
     return { text: _t("Ortalara yeni tüfekler dağıtıldı; atış talimi başladı. Eski usulcüler homurdanıyor.") };
   }
+  if (kind === "ecnebi") { O.ecnebi = !O.ecnebi; O.moral = clamp(O.moral + (O.ecnebi ? 4 : -6), 0, 100); return { text: O.ecnebi ? _t("Ocağın kapısı dışarıya açıldı: esnaf oğulları, Türk köylüler, kul kardeşleri deftere yazılıyor. Asker çoğalıyor; ama ocak eski ocak değil.") : _t("Dışarıdan kayıt yasaklandı. Ocağa yine yalnız devşirme girecek.") }; }
   if (kind === "evlilik") { O.evlilik = !O.evlilik; O.moral = clamp(O.moral + (O.evlilik ? 8 : -12), 0, 100); return { text: O.evlilik ? _t("Yeniçerilere evlenme izni verildi. Ocak sevindi; ama kışlalar boşalıyor.") : _t("Evlenme izni kaldırıldı. Ocakta homurtu var.") }; }
   if (kind === "ihsan") {
     if (U.ask.ihsan === now) return { err: _t("Bu ay medreselere zaten ihsan edildi.") };
@@ -191,7 +200,8 @@ export function ocakHtml(g) {
     <div><span>${esc(_t("Moral"))}</span> ${bar(m, m < 25 ? "#c0392b" : "#c97a5a")} <span>${m} · ${esc(mw)}</span></div>
     <p class="rw-tip">${esc(_t`Ulufe üç ayda bir dağıtılır. Sıradaki ulufe ${Math.max(0, O.next - now)} ay sonra, ${scaledCost(g, O.mevcud / 2000)} bin altın.`)}${O.gecik ? " " + esc(_t`${O.gecik} kez gecikti.`) : ""}</p>
     <div class="hm-mas">${Object.keys(ULUFE).map(k => b(esc(ULUFE[k][0]), "ulufe:" + k, O.pol === k)).join("")}</div><p class="rw-tip">${esc(ULUFE[O.pol][1])}</p>
-    <div class="hm-mas">${b(esc(_t("Tüfek talimi")) + ` <small>${O.tufek}/3 · ${scaledCost(g, 14 + O.tufek * 8)}</small>`, "tufek:x", false, O.tufek >= 3)}${b(esc(O.evlilik ? _t("Evlenme iznini kaldır") : _t("Evlenme izni ver")), "evlilik:x")}</div>
+    <div class="hm-mas">${b(esc(_t("Tüfek talimi")) + ` <small>${O.tufek}/3 · ${scaledCost(g, 14 + O.tufek * 8)}</small>`, "tufek:x", false, O.tufek >= 3)}${b(esc(O.evlilik ? _t("Evlenme iznini kaldır") : _t("Evlenme izni ver")), "evlilik:x")}${b(esc(O.ecnebi ? _t("Dışarıdan kaydı yasakla") : _t("Ocağa dışarıdan kayıt aç")), "ecnebi:x")}</div>
+    <p class="rw-tip">${esc(_t("Dışarıdan kayıt (kul kardeşi): her ay asker kaynağı ve ocak mevcudu artar; ama disiplin aşınır, kayıtlarda rüşvet döner. Evlenme izni moral getirir, kışlaları boşaltır."))}</p>
     <p class="rw-tip">${esc(_t("Moral ordunun cesaretine ve ocağın disiplinine yansır. 25'in altında ocak kazan kaldırabilir."))}</p></div>`;
   const r = Math.round(U.rel);
   h += `<div class="hk-adl"><div><b>${esc(_t("Ulema"))}</b> ${bar(r, r < 30 ? "#c0392b" : "#7fa6c9")} <span>${r}</span></div>

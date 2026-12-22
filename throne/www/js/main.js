@@ -2,26 +2,34 @@
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
 import { CHAPTERS } from "./story.js";
-import { PLACES } from "./config.js";
+import { PLACES, LOCATIONS } from "./config.js";
 import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
-import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry } from "./scenes.js";
+import { pickSound, tabSound } from "./yerses.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble } from "./scenes.js";
 import "./places.js";
 import "./story.js";
-import "./letters.js";
+import { letterTitle } from "./letters.js";
 import "./dream.js";
+import "./ulak.js";
+import { donus } from "./iz.js";
 import "./arcs.js";
+import "./sokollu.js";
 import "./events.js";
-import "./calendar.js";
+import { weatherOf } from "./calendar.js";
+import { ambience } from "./ambience.js";
+import "./placeintro.js";
 import "./karagoz.js";
 import "./karsilik.js";
 import "./kitchen.js";
+import "./soylenti.js";
 import "./quiz.js";
 import "./divan.js";
 import "./vaults.js";
 import "./rehber.js";
 import { startTutorial, tutorialOn } from "./ogretici.js";
+import { initCloud, onCloud, cloudState, googleSignIn, googleSignOut, googleReady, cloudSaveNow } from "./bulut.js";
 import "./gorevler.js";
 import "./av.js";
 import "./diyarlar.js";
@@ -39,16 +47,20 @@ import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
-import { settings, saveSettings, setSound, initAudio, sound, ambient } from "./audio.js";
+import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
-import { newGameFlow, darkAnnounce } from "./intro.js";
-import { $, clamp, fmtDate, fmtTime, fmtDur } from "./util.js";
+import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
+import { LANGS, lang } from "./lang.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
+import "./ticker.js";
+import "./advisor.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
+import { olcumBaslat, olcumMetni, olcumSil } from "./olcum.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
 import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
@@ -57,33 +69,38 @@ import { throneRels, showThrone } from "./taht.js";
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
-const TABS = ["bugun", "saray", "carsi", "aile", "gunluk", "ozellik"];
+const TABS = ["bugun", "gorev", "saray", "carsi", "aile", "ozellik"];
 hooks.render = render;
 // Mektup: parşömen açılır, mühür kırılır
 function openLetter(i) {
   const l = S.w.letters.inbox[i]; if (!l) return;
   sound("page");
-  modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : _t("Ablan İsmihan'dan mektup"), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
+  modal(l.from === "murad" ? _t("Ağabeyin Murad'dan mektup") : l.from === "ismihan" ? _t("Ablan İsmihan'dan mektup") : letterTitle(l.from), letterHtml(l), [{ text: _t("Mektubu katla"), main: true }], "", true);
   $("modal").classList.add("letterm");
-  l.read = true; R.html.gunluk = null; render();
+  l.read = true; R.html.aile = null; render();
 }
 hooks.letter = i => { if (!R.scene && !R.hold && $("modal").hidden) openLetter(i); };
 hooks.toast = (t, ms, cls) => { toast(t, ms, cls); };
 hooks.notice = (t, x, k) => { notice(t, x, k); };
 hooks.openWorld = (done, o = {}) => { R.hold = true; openHarita({ ...o, onClose: () => { R.hold = false; last = performance.now(); render(); done && done(); } }); };
 hooks.sound = sound;
+hooks.stepSound = place => sound("step", surfaceOf(place));
 hooks.sceneMinute = () => { if (R.scene) R.scene.minute(); };
 // Hikâyenin büyük anları: tam ekran bir anlatı kutusu.
 const storyQueue = [];
-hooks.story = (title, text) => {
-  storyQueue.push([title, text]);
+hooks.story = (title, text, act) => {
+  storyQueue.push([title, text, act]);
   if (storyQueue.length === 1) showStory();
 };
 function showStory() {
   const it = storyQueue[0]; if (!it) return;
   sound("story");
-  modal(it[0], formatNarr(it[1]), [
+  // ilk bakışta tek parça (uzunsa ilk cümle), gerisi "Ayrıntı" altında
+  const ps = firstSentence(String(it[1] || "").split(/\n{2,}/));
+  const body = ps.length > 1 ? formatNarr(ps[0]) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(1).join("\n\n"))}</details>` : formatNarr(it[1]);
+  modal(it[0], body, [
     { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
+    ...(it[2] ? [{ text: it[2].text, fn: () => { stopSpeaking(); storyQueue.shift(); it[2].fn(); } }] : []),
     ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
   ], "", true);
   $("modal").classList.add("story");
@@ -93,9 +110,9 @@ document.documentElement.classList.toggle("big", !!settings.bigText);
 
 function startNew(given) {
   if (R.scene) closeScene();
-  newGame(given);
+  newGame(given, secilenZorluk());
   showTab("bugun");
-  R.preview = true; setTimeout(showPreview, 700);
+  R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
 
 const ACTIONS = {
@@ -105,7 +122,7 @@ const ACTIONS = {
     if (r) { modal(_t("Henüz yatma vakti değil"), r); return; }
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => sleep(o.minutes) }));
     acts.push({ text: _t("Vazgeç"), small: true });
-    modal(_t("Ne kadar uyuyacaksın?"), _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
+    const mr = hooks.merakSoz ? hooks.merakSoz() : ""; modal(_t("Ne kadar uyuyacaksın?"), (mr ? mr + "\n\n" : "") + _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
   },
   body() {
     const p = S.p;
@@ -119,9 +136,9 @@ const ACTIONS = {
     openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
   reign() {
-    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır. Sekiz yıl geçer: yılları ve devletin başından geçenleri göreceksin, bu yıllarda neye ağırlık verdiğini sen seçeceksin. 1574 kışında baban vefat eder ve taht kavgası başlar.\n\nŞehzade kaydın silinmez; istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Yıllar geçsin"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
-      { text: _t("Vazgeç"), small: true },
+    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır; önünde sekiz yıl var. 1574 kışında taht kavgası başlar.\n\nŞehzade kaydın silinmez: istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
+      { text: _t("Yıllara geç"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
+      { text: _t("Kütahya'da kal"), small: true },
     ]);
   },
   taht: () => showThrone(),
@@ -129,7 +146,9 @@ const ACTIONS = {
   go: id => goTo(id),
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
   backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
-  tab: id => { sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
+  gsub: k => { sound("click"); R.gSub = k; R.html.gorev = null; render(); },
+  deduce: () => { sound("click"); R.autoDeduce = true; if (S.p.loc === "oda") openScene("oda"); else goTo("oda"); },
+  tab: id => { tabSound(id) || sound("click"); R.stableOnly = false; R.chestOnly = false; showTab(id); },
   cat: id => { R.shopCat = id; R.html.carsi = null; render(); },
   buy(id) {
     const it = ITEM[id];
@@ -151,10 +170,7 @@ const ACTIONS = {
   heybe(id) { sound("click"); heybeInfo(id, modal, ACTIONS.use); },
   wear(id) { wear(id); R.html = {}; drawWho(); render(); },
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
-  guideoff: () => { settings.guide = false; saveSettings(); R.html = {}; render(); toast(_t("Rehber gizlendi. İstersen Ayarlar'dan yeniden açabilirsin.")); },
   preview: () => { closeModal(); showPreview(); },
-  jfrom: () => { sound("click"); R.jBack = 1; showTab("gunluk"); },
-  jmode: v => { R.jAll = v === "1"; R.html.gunluk = null; render(); },
   letter: i => openLetter(+i),
   settings() {
     // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
@@ -168,15 +184,17 @@ const ACTIONS = {
       + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
       + `</section>`
-      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr") + `</section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("2×·3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
+        + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
       + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
       + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("İlk günler rehberi"), settings.guide !== false, _t("Günlük görevler ve ipuçları")) + `<div class="st-acts">`
+    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("Başlangıç görevleri"), settings.guide !== false, _t("İlk günlerde birer birer verilen görevler")) + `<div class="st-acts">`
       + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
       + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
+      + `<button type="button" class="b s" data-set="olcum">${_t("Oyun izi")}</button>`
       + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
       + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
@@ -185,8 +203,12 @@ const ACTIONS = {
     modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
     $("modal").classList.add("setm");
   },
+  olcum() {
+    modal(_t("Oyun izi"), olcumMetni() + "\n\n" + _t("Bu bilgiler yalnız bu cihazda durur, hiçbir yere gönderilmez."), [{ text: _t("Kapat"), main: true },
+      { text: _t("Kopyala"), small: true, keep: true, fn: () => { try { navigator.clipboard.writeText(olcumMetni()).then(() => toast(_t("Kopyalandı.")), () => {}); } catch (e) {} } }, { text: _t("Sil"), small: true, fn: () => { olcumSil(); toast(_t("Silindi.")); } }]);
+  },
   about() {
-    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder."));
+    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
   },
   save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -207,7 +229,7 @@ const ACTIONS = {
       <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
         <h2>${on ? _t("Premium açık") : _t("Empeira Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
       <div class="pm-grid">
-        ${tile("»", _t("2× · 3× · 5× hız"), _t("Saatin üstündeki düğmeyle"))}
+        ${tile("»", _t("3× ve 5× hız"), _t("Saatin üstündeki düğmeyle"))}
         ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
         ${tile("♛", _t("Her ihsanda kozmetik"), _t("Yeni kaftan renkleri"))}
         ${tile("⚡", _t("Dokun, iş bitsin"), _t("Beklemeden geç"))}
@@ -232,9 +254,10 @@ const ACTIONS = {
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
+  if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) { $("story").classList.add("dlg-play"); bubble.start(R.scene.dlg, R.scene.dlgEnd); return; }
   if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
+  if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
   const v = e.target.closest("[data-vote]");
@@ -244,13 +267,19 @@ document.addEventListener("click", e => {
 });
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
+olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
+hooks.yeniOyun = () => showSlots();
+hooks.reign = () => ACTIONS.reign();
+hooks.openScene = id => openScene(id);
+hooks.closeScene = () => closeScene();
+hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
-hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.scene || !$("modal").hidden || R.tab === "carsi"
+// Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
+hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
-// Hız düğmesi: Premium'da 1× → 2× → 3× → 5×. Ücretsizde Premium'u tanıtır.
+// Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
-  if (!isPremium()) { ACTIONS.premium(); return; }
-  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×"); render();
+  const v = nextSpeed(); sound("click"); toast(_t("Hız: ") + v + "×" + (v === 2 && !isPremium() ? " · " + _t("3× ve 5× Premium'da") : "")); render();
 };
 $("pause").addEventListener("click", speedClick);
 $("bo-wake").addEventListener("click", wakeEarly);
@@ -297,6 +326,7 @@ if (resizeObs) for (const el of [document.querySelector(".art"), document.queryS
 // ---------- animasyonlu işte resme dokunmak: Premium'da iş hızlanır; ücretsiz oyunda
 // küçük bir öneri çıkar (isteğe bağlı reklamla o işi hızlandır). Öneri kendiliğinden kaybolur.
 $("art").addEventListener("click", () => {
+  if (bubble.active()) { bubble.next(); sound("page"); return; }
   const r = hurryAction();
   if (r === "fast") toast(_t("İş hızlandı."));
   else if (r === "offer") hurryOffer();
@@ -328,7 +358,7 @@ $("map").addEventListener("click", e => {
   const r = e.currentTarget.getBoundingClientRect();
   const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
   if (!id) return;
-  sound("click");
+  if (!pickSound(id)) sound("click");
   if (R.mapSel === id && !R.travelling) { goTo(id); return; }
   R.mapSel = id; R.html.saray = null; render();
 });
@@ -337,8 +367,10 @@ $("map").addEventListener("click", e => {
 document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
 function updateAmbient() {
   if (!S) return;
-  const loc = R.scene ? S.p.loc : null, m = mod(), day = m >= 330 && m < 1170;
-  ambient(loc === "bahce" || loc === "hamam" ? "water" : "none", loc === "bahce" && day);
+  // yolculuk, rüya ve kapalı başlık ekranında ortam sesi susar
+  const place = R.scene && !R.travelling ? (R.scene.amb || S.p.loc) : null;
+  let di = 0; try { di = dayIndex(); } catch (e) { return; }
+  ambience(place, mod(), dateFor(di).mo, weatherOf(di).id);
 }
 
 // ---------- başlık ekranı
@@ -356,15 +388,46 @@ function showTitle() {
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
-  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION;
+  const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION + " · Şeref Ali Kalaycı · Kerem Kaya";
   $("title").hidden = false;
+  renderCloud();
   drawTitle();
 }
+// ---------- bulut kaydı: Claude hesabı ya da Google ile giriş (bulut.js)
+const escH = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const GSVG = '<svg class="tc-gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function renderCloud() {
+  const el = $("t-cloud"); if (!el) return;
+  const c = cloudState(); let h = "";
+  if (c.kind === "claude") h = `<span class="tc-ok">${escH(_t("İlerlemen Claude hesabına kaydediliyor"))}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button>`;
+  else if (c.kind === "google") h = `<span class="tc-ok">${escH(_t`Google ile giriş yapıldı: ${c.user}`)}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button> <button type="button" class="lnk" data-cloud="out">${escH(_t("Çıkış"))}</button>`;
+  else if (googleReady()) h = `<button type="button" class="b s tc-g" data-cloud="google">${GSVG}<span>${escH(_t("Google ile giriş yap"))}</span></button><small>${escH(_t("İlerlemen hesabına kaydedilsin, başka cihazda devam et."))}</small>`;
+  if (c.kind) h += `<small>${escH(c.busy ? _t("Kaydediliyor…") : c.last ? _t("Son kayıt: ") + new Date(c.last).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "")}</small>`;
+  if (c.err) h += `<small class="tc-err">${escH(_t("Bulut kaydı olmadı: ") + c.err)}</small>`;
+  el.innerHTML = h;
+}
+onCloud(() => { if (!$("title").hidden) renderCloud(); });
+$("t-cloud").addEventListener("click", e => {
+  const b = e.target.closest("[data-cloud]"); if (!b) return; sound("click");
+  const k = b.dataset.cloud;
+  if (k === "now") cloudSaveNow();
+  else if (k === "out") googleSignOut();
+  else if (k === "google") {
+    if (!googleReady()) { modal(_t("Google ile giriş"), _t("Google ile giriş bu sürümde henüz açılmadı: oyunun Google projesi kurulunca çalışacak. O zamana kadar ilerlemen bu cihazda kaydediliyor. claude.ai'daki oyun sayfasında ise ilerlemen Claude hesabına kendiliğinden kaydedilir."), [{ text: _t("Tamam"), main: true }]); return; }
+    googleSignIn().then(r => { if (r && r.err) toast(_t("Giriş olmadı: ") + r.err); });
+  }
+});
+const cloudAsk = text => new Promise(res => modal(_t("Kaydını eşitle"), text, [
+  { text: _t("Hesabındakini yükle"), main: true, fn: () => res(true) },
+  { text: _t("Bu cihazdakini kullan"), fn: () => res(false) },
+  { text: _t("Sonra karar ver"), fn: () => res(null) },
+]));
 function hideTitle() {
   $("title").hidden = true; R.hold = false; last = performance.now();
   grantSupporter();
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
+  if (S) donus(S.savedAt);
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
   // Günlük ihsan kendiliğinden yalnız odandayken ve boştayken açılır; ilk gün (rehber ve tur varken) hiç açılmaz.
   // Açılmazsa Bugün sekmesindeki ihsan satırı bekler: ders ya da sahne ortasında pencere çıkmaz.
@@ -412,6 +475,7 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-slot-del]"); if (d) { sound("click"); askDelete(+d.dataset.slotDel); }
 });
 $("t-new").addEventListener("click", () => { sound("click"); showSlots(); });
+document.addEventListener("change", e => { if (e.target.id === "st-mlang") { settings.mlang = e.target.value; saveSettings(); } });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
@@ -428,6 +492,7 @@ document.addEventListener("click", e => {
   if (k === "ogretici") { closeModal(); return startTutorial(); }
   if (k === "title") return showTitle();
   if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
+  if (k === "olcum") return ACTIONS.olcum();
   if (k === "new") return ACTIONS.newgame();
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
@@ -483,6 +548,7 @@ if (hadSave) {
   showTitle();
 }
 requestAnimationFrame(frame);
+initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
 try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}
 

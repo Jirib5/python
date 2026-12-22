@@ -7,7 +7,7 @@ import { S, dayIndex, counter, addCounter, hasTagToday } from "./state.js";
 import { changeRel, fatherAway, growTrait } from "./sim.js";
 import { knows } from "./facts.js";
 import { BOOKS } from "./config.js";
-import { weekday } from "./util.js";
+import { weekday, weekdayNo } from "./util.js";
 
 const T = id => S.p.traits[id] || 0;
 const rel = (id, d) => ((S.w.rels[id] || {})[d] || 0);
@@ -138,6 +138,13 @@ export const TALKS = {
       text: _t`Annen rafındaki mavi beyaz kâseyi gösteriyor. "Kütahya'nın çinisi İznik'inki kadar ünlü değil, ama bana daha sıcak gelir. Usta Ermeni çinicilerin elinden çıkar; her birinde bir dua saklıdır."`, j: _t("Annen Kütahya çinilerini anlattı.") },
   ],
   hoca: [
+    // ---------- gerçek beyitler (yalnızca kaynağı bilinen dizeler)
+    { id: "h_fuzuli", p: 2, when: () => day() >= 2,
+      text: _t`Hoca kitabını kapatıp bir beyit okuyor: "Aşk derdiyle hoşem, el çek ilâcımdan tabîb / Kılma dermân kim helâkim zehr-i dermânındadır." Sonra açıklıyor: "Fuzuli'nin sözü. Yani 'Aşk derdinden memnunum, hekim, ilacını bırak; senin ilacın beni öldürür.' Bağdat'ta yaşadı, geçen yıllarda vefat etti. Şiir böyle olur: az sözle çok şey söyler."`,
+      j: _t("Hoca Fuzuli'nin 'Aşk derdiyle hoşem' beytini okuyup anlattı.") },
+    { id: "h_baki", p: 3, when: () => ch() >= 2,
+      text: _t`Hoca gözlerini siliyor: "Şair Bâkî, deden Süleyman Han için bir mersiye yazmış, İstanbul'da dilden dile dolaşıyor: 'Kadrini seng-i musallâda bilip ey Bâkî / Durup el bağlayalım karşına nevbet nevbet.' Yani 'Değerini musalla taşında anladık; sırayla önünde el bağlayıp duralım.' Büyük adamın kıymeti çoğu zaman gidince bilinir, oğlum."`,
+      j: _t("Hoca Bâkî'nin Kanuni için yazdığı mersiyeden bir beyit okudu.") },
     // ---------- öğütler
     { id: "h_uyku", p: 3, hint: 1, again: 3, when: () => S.p.mental >= 55,
       text: _t`Hoca gözlüğünün üstünden bakıyor: "Uykusuz göz harf tanımaz, şehzadem. Yorgunken okuduğun satır akılda durmaz. Kitabı kapatıp uyumak da ilimdendir."`,
@@ -151,7 +158,7 @@ export const TALKS = {
     { id: "h_divan", p: 2, hint: 1, when: () => !fatherAway(),
       text: _t`Hoca sesini alçaltıyor: "Babanın divanı sabahları kurulur. Kapı aralığından dinlemek de derstir, şehzadem. Benim derslerimden çok şey öğrenirsin orada: kim ne istiyor, nasıl istiyor, kim susuyor."`,
       j: _t("Hoca sabahları babanın divanını dinlemenin siyaset öğrettiğini ima etti.") },
-    { id: "h_cuma", p: 3, hint: 1, again: 6, when: () => tomorrow() === "Cuma",
+    { id: "h_cuma", p: 3, hint: 1, again: 6, when: () => weekdayNo(day() + 1) === 4,
       text: _t`"Yarın Cuma, ders yok," diyor hoca. "Ama ilim tatil bilmez. Kütüphaneye uğra; ben de öğleden sonra oradayım."`,
       j: _t("Hoca Cuma günleri ders olmadığını, kütüphanede olacağını söyledi.") },
     { id: "h_ruya", p: 2, hint: 1, when: () => ((S.w.dreams || {}).seen || []).length > 0,
@@ -176,7 +183,7 @@ export const TALKS = {
       text: _t`"Komşuyla dost olmak, iki düşmanla birden savaşmaktan ucuzdur," diyor hoca. "Elçi göndermek de kılıç çekmek kadar cesaret ister. Hediye gönderen, mektup yazan devlet savaşı kazanmadan önce kazanır."`,
       j: _t("Hoca diplomasinin savaştan ucuz olduğunu söyledi.") },
     { id: "h_arzuhal", p: 2, hint: 1, need: 50, when: () => day() >= 1,
-      text: _t`"Siyaset kitapta yazılı değildir, şehzadem," diyor hoca. "İnsanın yüzünde yazılıdır. Selamlıkta arzuhaller dinlenirken git, bir köşeye otur. Bir köylünün derdini dinlemek, Siyasetnâme'nin on sayfasına bedeldir."`,
+      text: _t`"Siyaset kitapta yazılı değildir, şehzadem," diyor hoca. "İnsanın yüzünde yazılıdır. Selamlıkta arzuhaller dinlenirken git, bir köşeye otur. Bir köylünün derdini dinlemek, Siyasetname'nin on sayfasına bedeldir."`,
       j: _t("Hoca selamlıkta arzuhal dinlemenin siyaseti öğrettiğini söyledi.") },
     { id: "h_satranc", p: 2, hint: 1, need: 50,
       text: _t`Hoca parmağıyla masaya bir kare çiziyor: "Satranç bilir misin? Abdi Efendi kütüphanede öğleden sonra tahtayı kurar. Satranç savaşın kitabıdır: her hamlenin bir bedeli var, her taşın bir görevi. Zihnini açar."`,
@@ -221,6 +228,9 @@ export const TALKS = {
       text: _t`Hoca Fatih'in kanunnamesinden söz açıyor, sonra yarıda bırakıyor. "Bazı kanunlar mürekkeple değil, kanla yazılmıştır. Okuması da zordur, şehzadem." Kitabı kapatıyor.` },
   ],
   ferhad: [
+    { id: "f_yunus", p: 2, when: () => day() >= 3,
+      text: _t`Ferhad Ağa kılıcını kınına koyup Yunus Emre'den bir dize mırıldanıyor: "Gelin tanış olalım, işi kolay kılalım / Sevelim sevilelim, dünya kimseye kalmaz." Sana dönüyor: "Askerin gönlünü kazanan komutan savaşı yarı kazanmıştır, şehzadem."`,
+      j: _t("Ferhad Ağa Yunus Emre'nin 'dünya kimseye kalmaz' dizesini okudu.") },
     { id: "f_yorgun", p: 3, hint: 1, again: 3, when: () => S.p.physical >= 70,
       text: _t`Ferhad Ağa seni süzüyor: "Bugün olmaz, şehzadem. Bu hâlde kılıç tutarsan kendi bileğini kesersin. Git dinlen. Hamama gir, terini at; yarın gel."`,
       j: _t("Ferhad Ağa yorgunken talim etmemeni söyledi.") },

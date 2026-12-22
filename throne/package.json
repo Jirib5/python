@@ -1,14 +1,16 @@
 {
-  "name": "throne",
-  "version": "0.8.0",
+  "name": "empeira",
+  "version": "1.16.0",
   "private": true,
-  "description": "THRONE: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
+  "description": "Empeira: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
   "scripts": {
+    "build": "node tools/paket.mjs",
     "serve": "python3 -m http.server 8080 --directory www",
     "android": "npx cap sync android && npx cap open android",
     "ios": "npx cap sync ios && npx cap open ios"
   },
   "devDependencies": {
+    "esbuild": "^0.25.0",
     "@capacitor/cli": "^6.1.0"
   },
   "dependencies": {

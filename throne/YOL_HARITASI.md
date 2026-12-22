@@ -6,10 +6,87 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) daha sonra.
+- **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
+- **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) 1.13.0'da yeniden çizildi.
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.16.0: büyük düzeltme turu: yeniden çizilen mekânlar, yıl yıl sekiz yıl, Sokollu ve mektup yolları, saltanat kartı ve 12 son, 2× herkese, yayın paketi.
+- 1.15.3: Hikâye pencerelerinde ilk bakışta tek cümle
+- 1.15.2: Sahnelerde ilk bakışta tek cümle, kısa kilit yazısı, Çarşı açıklamaları ⓘ altında; ilk gün görünen kelime 448
+- 1.15.1: Çarşı, Özellikler ve Aile sekmeleri sade; ilk gün görünen kelime 1121 → 553
+- 1.15.0: Yazı azaltma (Günlük, rehber, Bugün kartları kalktı; katmanlı metin, kısa düğmeler), birer birer görevler, ayrıntılı yüz ifadeleri, kese ve olay sesleri, danışman tek cümleleri, kısa cülus, yılın niyeti, savaş içi karar, rakip vezirler, animasyonlu kardeş sahnesi, Çetin zorluk ve meydan okumalar, gerileme kararları, yazım sadeleştirme
+- 1.14.0: Beş tabut cenaze sahnesi, mahkemede başın üstünde adlar, saltanat sayacı, Sokollu'ya ve babana mektup, konuşmalarda oyuncu, çarşı yangını resmi, Yahya ve zar, divan üyeleri sayfası, at koşusu ve montaj çizimleri
+- 1.13.0: Padişahlık saray haritası: "?" bilgi pencereleri, ayrı ayrı çizilmiş yapılar, yollar, Adalet Kulesi, kürekli kadırgalar, Osmanlı bayrağı, karada tersane
+- 1.12.0: Konuşma baloncukları, bulanık soru ekranı, ayak/nefes/nal sesleri, hediye elden ele, ok halkaları kalktı, sipahi 5 can
+- 1.11.0: Görevler sekmesi (Görevler + İpuçları), bulanık ekran duyuruları, taht hazırlığı yüzdesi, sofra hatası, zorunlu okul, yarış duyurusu, 24 saat şifahane
+- 1.10.0: Rapor 2: kayıp sahnesi, kilitli seçenek ipucu, kısa sonuç bildirimi, birimler, liman/harem arka planı, ordugâh, cülus ve ulufe hataları
+- 1.09.0: Odalar, oyuncu figürü, çarşı/kervansaray, mutfak tarifleri, satranç kuralları, Karagöz, divan meclisi, eşya taşıma/yürüme sahneleri, 532 çeviri
+- 1.08.0: İlk 10 dakika: dil/devlet ekranı sade, öğretici 6 adım, Bugün/Aile özet, sofra notu, tam sayı kazanç, Abdi defter ipucu
+- 1.07.0: Oyun testi raporları (rapor/) ve ilk düzeltmeler: seyrek defterdar arzı, bayram tekrarı, tek satır haraç, seferde mezalim yok, uzak müttefik fethi, kilit değerleri, kitap hedefi
+- 1.06.0: Söz defteri, Endülüs muhacirleri, ahidname yenilemesi, Galata sarrafları, mezalim içtihadı (FIKIR_PLANI.md dalga 9)
+- 1.05.0: Şehzade karnesi, lala, şehzade hanesi, veliaht sınavı (FIKIR_PLANI.md dalga 8)
+- 1.04.0: İlim projeleri: tercüme odası, Memalik atlası, tohum denemesi, tıp mecmuası (FIKIR_PLANI.md dalga 7)
+- 1.03.0: Ocak yoklaması (esame), dört yeni kanun, su yolu bakımı (FIKIR_PLANI.md dalga 6)
+- 1.02.0: Donanma bakımı: gövde, kürek ehli, kereste ve zift, fırtına rotası (FIKIR_PLANI.md dalga 5)
+- 1.01.0: Sefer ikmali, kışlak kararı ve kuşatma usulü (FIKIR_PLANI.md dalga 4)
+- 1.00.0: Birleşik krizler ve yönetim üslubu (FIKIR_PLANI.md dalga 3)
+- 0.99.0: Saltanat ahdi, beş kurum, yıllık bilanço (FIKIR_PLANI.md dalga 2)
+- 0.98.0: Eyaletler ve beylerbeyileri: vali karnesi, arz ile gerçeğin farkı, müfettiş, seyahat, şikâyet defteri, salyane, fermanlar (FIKIR_PLANI.md dalga 1)
+- 0.97.0: Sefer-i Hümâyun hedef ve ordu seçimi kartlarla, seçilen asker anında toplanıyor
+- 0.96.0: Hassa Mimarları kartlı panoya geçti, Defterdar'ın arzı simgeli
+- 0.95.0: sağ panel (ordu, donanma, şehir, yabancı devlet) simgeli panoya geçti
+- 0.94.0: alt pencereler (Halk, Ocak, Mevsim, Elçiler, İstihbarat, Enderun, Dış ilişkiler) panoya geçti
+- 0.93.0: yan panel pencereleri görsel panoya geçti (halka göstergeler, kartlar, simgeli sekmeler; açıklamalar "i" ile)
+- 0.92.0: Kızlarağası (haber, hediye, Haremeyn vakıfları, sürgün); yan panelde uyarı noktaları
+- 0.91.1: yan panele Harem sekmesi (huzur); telefonda kısa haber şeridi
+- 0.91.0: padişahlıkta üst çubuk yerine sol yan panel; "Ay geçir" kalktı, zaman akar (durdur ve hız)
+- 0.90.1: üç rasathane tek dairede birleşti; Darüşşifa yeni yerinde
+- 0.90.0: Nakkaşhâne: fetihnâme, surnâme, hünernâme, Şehinşâhnâme; portreler ve tasvir tartışması
+- 0.89.0: Rasathâne: zayiçe, ziç tabloları, kandilli saat; kuyruklu yıldız ve yıkım fetvası
+- 0.88.0: İmar: şehirlerin kendi yapısı (Ayasofya, Selimiye, Kâbe…), harmana bağlı tarlalar, ambara katkı
+- 0.87.0: Google ile giriş ve bulut kaydı (claude.ai sayfasında Claude hesabına otomatik kayıt)
+- 0.86.0: kaos ikinci parti: altı minare, büyük kaçgun, Şah'ın barış teklifi, Kazak akınları ve Hotin, haremde iki güç, Cibali yangını
+- 0.85.0: dallar yeniden birleşti (Kerem'in 0.83.0'ı ve 0.84.0)
+- 0.84.0: mühürlü daireler açıldı: Darphâne (tağşiş, ayar, bozuk akçe divanı), Defterhâne (tahrir, iltizam, gizli tımarlar), Yalı Köşkü (bostancılar, kayık gezisi)
+- 0.83.0: kanunname, arz dilekçeleri, barış pazarlığı, Hint seferi, salgın
+- 0.82.0: kaos ve seçimler: ayak divanı ve hal', Haile, sahte şehzade, hac kervanı, Felemenk, Kafes, Yemen, sekbanlar, Mısır, esnaf yeniçeri
+- 0.82.0: iki dal yeniden birleşti (Kerem'in 0.80–0.81'i ile 0.77–0.79 saltanat partileri)
+- 0.81.0: Has Oda (taht odası), İmar Dairesi (kendi toprakları haritası, kasaba, arsa, tarla, istimlak), mühürlü daireler
+- 0.80.0: hanedanla devam: padişah 1622'den önce ölürse veliahtla sürer (cülus, bahşiş, Kafes)
+- 0.79.0: iki dal yeniden birleşti (Kerem'in 0.75–0.78'i ve ordu savunması)
+- 0.66.0 (çizim dalı): iç bahçe: güller, cami, kuş köşkleri, kuş sesleri
+- 0.65.0 (çizim dalı): kâtip, muhafızlar, kalkan kol, mangala sonucu
+- 0.79.0: büyük işler ve İstanbul (kanallar, Elizabeth mektupları, Kutsal İttifak dengesi, iskân, İstanbul paneli, zorluk, rehber)
+- 0.78.0: saray ve hanedan (has oda ağaları, Darüssaade, veraset, köşkler, şairler, loncalar, tütün, damatlar), ordu ve dış işler (savaş meclisi, serhad, Kırım atlıları, dragoman, sığınmacılar, madenler, iaşe)
+- 0.77.0: saltanatın ayrıntıları: cülus sikkesi, Mısır irsaliyesi, esirler, ordugâh, Cuma selamlığı, tahrir, şehzade mektupları, hekimbaşı, eşref saati, Neden değişti?
+- 0.76.0: - 0.76.0: divan işleri (kadı, mukataa, bezirgânbaşı, humbaracı/lağımcı, giden elçi, tımar, şenlik, tarikat, patrik, basma kitap), kaftan ve hamam çizimi
+- 0.75.0: - 0.75.0: hamam yeniden (peştemal, göbek taşı, kurnada yıkanma), şal başörtüsü, kol ve el düzeltmeleri
+- 0.74.0 (lucid-dirac): ordu savunması: seferde olmayan ordular kendi topraklarını savunur
+- 0.74.0: iki dal birleşti (padişahlık 0.73 + çizim 0.65–0.66)
+- 0.73.0: Sinan'ın çırakları (Davud, Dalgıç Ahmed, Sedefkâr Mehmed), Yeni Cami ve Atmeydanı Selâtin Camii (diğer oturum)
+- 0.72.1: çizim dalının 0.64.0'ı birleşti (yer sesleri, kapılar, kare işaret, tek rehber)
+- 0.72.0: Celali zinciri: biriken güç, tarihî reisler, paşa seferi, sancak verme, Kuyucu yolu, şehir alma (diğer oturum)
+- 0.71.0: Saltanatın seyri: dört küçük grafik (diğer oturum)
+- 0.70.0: Padişahlıkta üç kayıt yuvası (diğer oturum)
+- 0.69.0: Bağlı beylikler: Eflak/Boğdan/Erdel beyleri, haraç, hil'at, azil ve üç aday, Mihal Voyvoda 1594, Kırım hanına hediye ve akıncı, Kırım hanlarının tahta geçişleri (diğer oturum)
+- 0.68.1: çizim dalının 0.63.0'ı birleşti (tek parça kollar, yeni başörtüsü biçimi)
+- 0.68.0: Padişahın bir günü: aylık uğraş seçimi (Divan, Harem, Av, İlim, Ocak) ve beş küçük sahne (diğer oturum)
+- 0.67.0: Tebdil-i kıyafet: beş İstanbul sahnesi, sokak arka planı (diğer oturum)
+- 0.66.0: Sefer ve kaymakam: padişahın yokluğunda İstanbul'u kaymakam ya da Valide yönetir, fesat sahnesi (diğer oturum)
+- 0.65.0: Surre alayı, kahvehane söylentileri ve kahvehane yasağı (diğer oturum)
+- 0.64.0: iki dal birleşti (padişahlık 0.61–0.63 ve çizim 0.61–0.62)
+- 0.63.0: Saltanat vazifeleri, defterdar/nişancı/kazasker makamları, müsadere, Kütahya'dan gelenler, sekiz yeni saltanat nişanı (diğer oturum)
+- 0.62.0: Padişahın vasiyeti, padişahlık yıllarını anan son söz, saltanatın gerçek süresi ve Aralık 1622 sonu; Enderun, 1601-1622 tarihi ve yeni paşalar, Haseki ölümü ve yeni Haseki, nüfuzun etkileri, özelliklerin tahtta gelişmesi, yeniçeri kayıpları (diğer oturum)
+- 0.61.0: Padişahlık: ordu sınıfları, Hassa Mimarları, tersane, Sefer-i Hümâyun, Akdeniz seferi, imar defteri (diğer oturum)
+- 0.64.0 (çizim dalı): yer sesleri ve kapılar, kare işaret, tek rehber
+- 0.63.0 (çizim dalı): tek parça kollar, yeni başörtüsü biçimi
+- 0.62.0 (çizim dalı): kürek eller, omuz örtüsü, göz renkleri
+- 0.61.0 (çizim dalı): başörtüleri, saç ve kulak örtülü
+- 0.60.0: sakal, bıyık ve oturuş düzeltmeleri
+- 0.59.0: Yeni sarık ve karakter tasarımı (bütün karakterler)
+- 0.58.0: Parti L: ortam sesi, nişan ilerleme çubukları, ilk giriş kartı
+- 0.57.0: Padişahlık saraydan yönetilir; dünya haritası kaldırıldı (diğer oturum)
 - 0.56.0: Test raporu R6b: arayüz, ihsan, mağaza, yapım süresi, kış devriyesi, elçiler, yüzler
 - 0.55.0: Test raporu R6a: tarih (şatranç, puta, müneccim kulesi, Kurban 1575)
 - 0.54.0: Test raporu R5: sadık kardeş yolu, para hiyerarşisi (ihsan, ücretsiz saray hizmetleri)

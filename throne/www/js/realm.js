@@ -193,16 +193,19 @@ export const genSevk = (g, a) => { const P = pasha(g, a.gen); return P ? P.sevk 
 export function courtIncMul(g, c) {
   if (!g.court || c !== g.player) return 1;
   const S = pasha(g, g.court.sadr);
-  return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05);
+  const D = g.court.mk && g.court.mk.def;   // defterdar (makam.js): hüneri geliri artırır, rüşveti eksiltir
+  const dm = D ? (D.hb - 5) * 0.008 - (D.dur < 30 ? 0.03 : D.dur < 50 ? 0.01 : 0) : 0;
+  return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05) + dm + (hooksR.eyIncMul ? hooksR.eyIncMul(g) : 0);
 }
 // Oyuncu devletinin gelir dökümü: vergi kalemleri, imar yapıları, rüşvetin yediği pay.
 export function finance(g) {
   const C = g.court, k = g.c[g.player];
-  const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player);
+  const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player) * (1 + (C.drMul || 0));   // saray daireleri: darphane, tahrir, ayar, iltizam (daire.js)
   const leak = 1 - Math.min(0.35, (C.rusvet || 0) / 260);
   const rows = SECTORS.map(([id, , share, def]) => { const r = C.tax[id]; return { id, v: base * share * (r / def) * compliance(r, def) * leak }; });
   let bld = 0;
   for (const p in C.bld) if (g.owner[p] === g.player) for (const b in C.bld[p]) { const f = BUILDING[b] && BUILDING[b].fx; if (f && f.inc) bld += PROV[p].inc * f.inc * (1 - Math.min(0.5, k.unrest)); }
+  bld += (C.imarInc || 0) * (1 - Math.min(0.5, k.unrest));   // İmar Dairesi'nin mahalleleri, dükkânları, tarlaları (imar.js)
   const taxes = rows.reduce((t, r) => t + r.v, 0);
   const pol = C.pol || {};
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
@@ -342,11 +345,11 @@ export function fortify(g, c, p) {
 }
 export function splitArmy(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a || a.n < 2000) return null;
-  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, { mor: a.mor, gen: null });
+  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, a.mix ? { mor: a.mor, gen: null, mix: { ...a.mix } } : { mor: a.mor, gen: null });
 }
 export function mergeHere(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a) return;
-  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; }
+  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { if ((a.mix || b.mix) && hooksR.blend) a.mix = hooksR.blend(a.mix, a.n, b.mix, b.n); a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; }
   g.armies = g.armies.filter(x => x.n > 0);
 }
 // Diplomasi — dönüş: {ok, text}
@@ -535,7 +538,7 @@ export function endMonth(g) {
     if (n < 1000) continue;
     const cur = g.siege[p] && g.siege[p].by === lead.o ? g.siege[p] : (g.siege[p] = { by: lead.o, prog: 0, start: monthIdx(g) });
     const fort = g.fort[p] + (PROV[p].cap ? 1 : 0);
-    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead) + 0.12 * tech(g, lead.o, "top"));
+    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead) + 0.12 * tech(g, lead.o, "top")) * (hooksR.siegeMul ? hooksR.siegeMul(g, besiegers) : 1);
     for (const a of besiegers) a.n = Math.round(a.n * 0.98);   // kuşatma salgını ve kayıplar
     if (fort === 0) cur.prog += 0.25;
     if (cur.prog >= 1) {
@@ -545,7 +548,7 @@ export function endMonth(g) {
       if (lead.o === g.player) g.stats.taken++;
       if (own === g.player) g.stats.lostP++;
       R.conquests.push({ p, from: own, to: lead.o, loot });
-      logEv(g, PROV[p].name + _t(" düştü"), PROV[p].name + " " + COUNTRIES[lead.o].short + _t(" eline geçti") + (own ? " (" + COUNTRIES[own].short + "'dan)" : "") + ".", "fetih", [lead.o, own]);
+      logEv(g, PROV[p].name + _t(" düştü"), PROV[p].name + " " + COUNTRIES[lead.o].short + _t(" eline geçti") + (own ? _t` (${COUNTRIES[own].short} elinden)` : "") + ".", "fetih", [lead.o, own]);
       // başkent düşerse: başkent başka yere taşınır, büyük moral kaybı
       if (lead.o === "reb") { g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = own; }
       setOwner(g, p, lead.o);
@@ -583,7 +586,7 @@ const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.
 const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
 function landBattle(g, p, A, B) {
   const sum = L => L.reduce((t, a) => t + a.n, 0);
-  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * tech(g, a.o, "top") + 0.04 * tech(g, a.o, "tufek")), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * tech(g, a.o, "top") + 0.04 * tech(g, a.o, "tufek")) * (hooksR.armyMul ? hooksR.armyMul(g, a) : 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
@@ -602,7 +605,7 @@ function landBattle(g, p, A, B) {
   addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
   g.c[wo].pres += 2; g.c[lo].pres -= 1;
   const res = { kind: "land", p, A: { o: A[0].o, n0: nA0, n1: sum(A) }, B: { o: B[0].o, n0: nB0, n1: sum(B) }, win: aWin ? "A" : "B",
-    gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) } };
+    gens: { A: A.filter(a => a.gen).map(a => a.gen), B: B.filter(a => a.gen).map(a => a.gen) }, ids: { A: A.map(a => a.id), B: B.map(a => a.id) } };
   if (res.A.o === g.player || res.B.o === g.player || A.some(a => a.o === g.player) || B.some(a => a.o === g.player)) {
     const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else { g.stats.lost++; g.c[g.player].pres -= 4; }   // kaybedilen meydan savaşı şanı götürür
   }
@@ -612,7 +615,7 @@ function landBattle(g, p, A, B) {
 }
 function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;
-  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * tech(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * rnd(0.75, 1.25);
+  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * tech(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * (hooksR.fleetMul ? hooksR.fleetMul(g, f) : 1) * rnd(0.75, 1.25);
   const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
   const n0A = A.n, n0B = B.n;
   W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);
@@ -686,6 +689,47 @@ function aiTurn(g) {
     }
   }
   // isyancılar yerinde kalır
+  if (g.court && g.player === "osm") guardTurn(g);
+}
+// Padişahlıkta harita yok: oyuncunun seferde olmayan orduları kendi topraklarını kendileri savunur.
+//  Kuşatılan ya da düşman ordusu girmiş kendi şehrine en yakın, yeterince güçlü ordu yürür; başkente yakın
+//  düşman varsa bir ordu başkente çekilir; yabancı topraktaki boşta ordu (savaş yoksa) evine döner.
+function guardTurn(g) {
+  const c = g.player, k = g.c[c], P = g.court.pad, inSefer = new Set(P && P.sefer ? P.sefer.ids || [] : []);
+  const mine = g.armies.filter(a => a.o === c && !a.ship && !inSefer.has(a.id));
+  if (!k.wars.length) { for (const a of mine) if (!a.path.length && g.owner[a.p] !== c && !allied(g, c, g.owner[a.p])) sendHome(g, a); return; }
+  const foeAt = p => g.armies.filter(b => b.p === p && atWar(g, c, b.o)).reduce((t, b) => t + b.n, 0);
+  // tehdit altındaki kendi şehirleri: kuşatma ya da içinde düşman ordusu; ayrıca düşmanın aldığı eski şehirlerimiz
+  const threats = [];
+  for (const p of PIDS) {
+    const o = g.owner[p], f = foeAt(p);
+    if (o === c && (f > 0 || (g.siege[p] && atWar(g, c, g.siege[p].by)))) threats.push({ p, f, w: PROV[p].inc + (PROV[p].cap ? 40 : 0) + (p === "istanbul" ? 100 : 0) });
+    else if (atWar(g, c, o) && g.rebFrom && g.rebFrom[p] === c) threats.push({ p, f, w: PROV[p].inc * 0.6 });
+  }
+  threats.sort((a, b) => b.w - a.w);
+  const busy = new Set();
+  for (const T of threats) {
+    let best = null, bd = Infinity;
+    for (const a of mine) {
+      if (busy.has(a.id) || a.n < Math.max(3000, T.f * 0.9)) continue;
+      if (a.path.length && a.path[a.path.length - 1] === T.p) { best = a; bd = 0; break; }
+      if (g.siege[a.p] && g.siege[a.p].by === c) continue;
+      const d = dist(pxy(a.p), pxy(T.p)); if (d < 760 && d < bd) { bd = d; best = a; }
+    }
+    if (!best) continue;
+    busy.add(best.id);
+    if (best.p === T.p || (best.path.length && best.path[best.path.length - 1] === T.p)) continue;
+    const path = landPath(g, best.p, T.p, c); if (path) best.path = path.slice(1);
+  }
+  // başkent: yakında düşman varsa ve içinde ordu yoksa en yakın boştaki ordu gelsin
+  const cap = COUNTRIES[c].cap;
+  if (g.owner[cap] === c && !mine.some(a => a.p === cap || (a.path.length && a.path[a.path.length - 1] === cap))) {
+    const near = g.armies.some(b => atWar(g, c, b.o) && dist(pxy(b.p), pxy(cap)) < 420);
+    if (near) {
+      const a = mine.filter(x => !busy.has(x.id) && !x.path.length && x.n >= 5000).sort((x, y) => dist(pxy(x.p), pxy(cap)) - dist(pxy(y.p), pxy(cap)))[0];
+      if (a) { const path = landPath(g, a.p, cap, c); if (path) { a.path = path.slice(1); busy.add(a.id); } }
+    }
+  }
 }
 function frontCity(g, c) {
   let best = null, bd = Infinity;
@@ -696,11 +740,14 @@ function frontCity(g, c) {
 }
 function pickTarget(g, a) {
   const c = a.o; let best = null, bs = Infinity;
+  // yalnız kendi toprağına yakın şehirler: Fransa Kafkasya'da kale almaz
+  const home = c === g.player ? null : PIDS.filter(q => g.owner[q] === c).map(pxy);
   for (const p of PIDS) {
     const o = g.owner[p];
     if (!atWar(g, c, o)) continue;
     const d = dist(pxy(a.p), pxy(p));
     if (d > 900) continue;
+    if (home && home.length) { const xy = pxy(p); if (!home.some(h => dist(h, xy) <= 500)) continue; }
     const def = g.armies.filter(b => b.p === p && (b.o === o || allied(g, b.o, o))).reduce((t, b) => t + b.n, 0);
     if (def > a.n * 1.15) continue;
     const s = d * (1 + g.fort[p] * 0.15) - PROV[p].inc * 8 - (PROV[p].cap ? 120 : 0) + def / 400;
@@ -892,4 +939,14 @@ export function saveRealm() { if (!G) return; try { localStorage.setItem(REALM_K
 export function loadRealm() {
   try { const raw = localStorage.getItem(REALM_KEY); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null; if (!g.court && hooksR.migrate) hooksR.migrate(g); buildGeo(); G = g; return g; } catch (e) { return null; }
 }
+// kayıt yuvaları (0.70.0): canlı kayıt REALM_KEY'de; üç yuvaya kopyası alınır ve oradan geri yüklenir
+const slotKeyR = i => "throne_realm_slot_" + i;
+export function realmSlotInfo(i) {
+  try { const raw = localStorage.getItem(slotKeyR(i)); if (!raw) return null; const g = JSON.parse(raw); if (!g || g.v !== 1) return null;
+    return { y: g.y, m: g.m, ruler: g.c && g.c[g.player] ? g.c[g.player].ruler[0] : "", player: g.player, at: g.savedAt || 0, mode: g.mode }; } catch (e) { return null; }
+}
+export function saveRealmSlot(i) { if (!G) return false; try { G.savedAt = Date.now(); localStorage.setItem(slotKeyR(i), JSON.stringify(G)); return true; } catch (e) { return false; } }
+export function realmSlotRaw(i) { try { return localStorage.getItem(slotKeyR(i)); } catch (e) { return null; } }
+export function putRealmRaw(raw) { try { localStorage.setItem(REALM_KEY, raw); return true; } catch (e) { return false; } }
+export function delRealmSlot(i) { try { localStorage.removeItem(slotKeyR(i)); } catch (e) {} }
 export const hasRealmSave = () => { try { return !!localStorage.getItem(REALM_KEY); } catch (e) { return false; } };

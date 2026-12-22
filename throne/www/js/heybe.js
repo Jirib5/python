@@ -14,7 +14,7 @@ export function rarity(it) {
   if (it.price >= 60) return 1;
   return 0;
 }
-const inBag = i => (i.use || i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id);
+export const inBag = i => (i.use || i.buff || i.ing || i.kind === "gift" || i.id === "yulaf" || i.id === "ulak") && has(i.id);
 
 export function heybeHtml() {
   const items = ITEMS.filter(inBag).sort((a, b) => (b.use ? 1 : 0) - (a.use ? 1 : 0) || rarity(b) - rarity(a));
@@ -43,7 +43,7 @@ export function heybeInfo(id, modal, useFn) {
     t += "\n\n" + (lines.length ? lines.join("\n") : _t("Kimin sevdiğini henüz bilmiyorsun. Onları tanıyanlara sor."));
   }
   const acts = [];
-  if (it.use) acts.push({ text: _t("Kullan"), main: true, fn: () => useFn(id) });
-  acts.push({ text: _t("Kapat"), small: !!it.use });
+  if (it.use || it.buff) acts.push({ text: it.buff ? _t("Yemeğe kat") : _t("Kullan"), main: true, fn: () => useFn(id) });
+  acts.push({ text: _t("Kapat"), small: !!(it.use || it.buff) });
   modal(it.name, t, acts);
 }

@@ -18,10 +18,10 @@ const ST = [
     p: [[[36.5, 14.3], [37.4, 14.6], [38.6, 15.1], [39.3, 14.6], [40.1, 14.2], [40.6, 13.2], [40.2, 12.2], [40.6, 11.1], [41.2, 9.9], [40.4, 9.2], [39.4, 8.0], [38.2, 7.0], [36.2, 7.0], [35.4, 8.3], [35.1, 9.6], [35.4, 11.2], [36.0, 12.8]]] },
   { id: "funj", n: _t("Funj Sultanlığı"), r: _t("Funj sultanları (Sennar)"), x: _t("Mavi ve Beyaz Nil'in kavuştuğu yerde bir Sudan sultanlığı."), c: "#b9a27e", l: [32.8, 15.6, 12],
     p: [[[31.0, 21.8], [32.6, 21.0], [33.6, 19.6], [34.8, 18.9], [35.9, 18.0], [36.4, 16.4], [36.5, 14.3], [36.0, 12.8], [35.4, 11.2], [35.1, 9.6], [33.8, 9.9], [32.4, 10.6], [31.2, 12.0], [31.0, 13.8], [31.6, 15.6], [32.2, 17.6], [31.4, 19.6], [30.8, 20.8]]] },
-  { id: "saf", n: _t("Safevî Devleti"), r: _t("Şah Tahmasb"), x: _t("1555 Amasya Antlaşması'ndan beri Osmanlı'yla barışta. Payitaht Kazvin."), c: "#6f9a5c", l: [53.5, 33.2, 20],
+  { id: "saf", n: _t("Safevi Devleti"), r: _t("Şah Tahmasb"), x: _t("1555 Amasya Antlaşması'ndan beri Osmanlı'yla barışta. Payitaht Kazvin."), c: "#6f9a5c", l: [53.5, 33.2, 20],
     p: [[[43.0, 41.4], [45.0, 41.6], [46.5, 41.9], [48.4, 41.9], [49.5, 40.5], [49.0, 38.0], [51, 36.9], [54, 37.4], [56, 38.2], [60, 37.0], [61.5, 36.4], [62.2, 35.0], [63.2, 34], [62, 31], [61.5, 29], [62, 26.0], [61.5, 25.0], [57, 25.5], [54.5, 26.6], [51, 28], [49.8, 30.0], [48.4, 30.3],
       [47.4, 31.5], [46.3, 32.6], [45.5, 33.6], [45.6, 35.0], [45.0, 35.8], [44.6, 37.3], [44.0, 38.4], [43.8, 39.3], [43.6, 40.0], [43.2, 40.6]]] },
-  { id: "ozb", n: _t("Özbek Hanlıkları"), r: _t("Buhara'da İskender Han"), x: _t("Safevîlerin doğudaki düşmanı, Osmanlı'nın uzak dostu."), c: "#a9b07a", l: [61.5, 41.0, 13],
+  { id: "ozb", n: _t("Özbek Hanlıkları"), r: _t("Buhara'da İskender Han"), x: _t("Safevilerin doğudaki düşmanı, Osmanlı'nın uzak dostu."), c: "#a9b07a", l: [61.5, 41.0, 13],
     p: [[[56.4, 41.0], [57.6, 39.6], [59.4, 38.9], [61.2, 38.2], [62.6, 37.6], [64.6, 37.4], [66.6, 37.4], [68.4, 37.2], [68.4, 43.6], [66.4, 44.4], [64.2, 45.0], [61.6, 45.4], [59.4, 44.6], [57.6, 43.2]]] },
   { id: "mos", n: _t("Moskova Çarlığı"), r: _t("Çar IV. İvan"), x: _t("Kazan'ı 1552'de, Astarhan'ı 1556'da aldı. Livonya'da savaşıyor."), c: "#8c79aa", l: [41.5, 56.2, 22],
     p: [[[28.0, 59.6], [27.2, 58.9], [26.4, 58.4], [27.0, 57.6], [27.6, 56.4], [28.2, 55.7], [29.3, 55.1], [30.9, 54.4], [31.6, 53.2], [31.3, 52.2], [32.0, 51.5], [33.5, 51.4], [36.5, 51.0], [39.5, 51.4], [43.0, 52.4],
@@ -87,7 +87,7 @@ const ST = [
     p: [[[-1.6, 35.3], [-1.7, 33.3], [-1.0, 31.5], [-4, 29.5], [-9, 28], [-13.5, 27.6], [-13.5, 29], [-10, 31], [-10, 34], [-6, 36.2], [-2.0, 35.6]]] },
   { id: "tun", n: _t("Tunus (Hafsî)"), r: _t("Hafsî Sultan Ahmed"), x: _t("Zayıf Hafsî sultanlığı. Halkulvad kalesi İspanyolların elinde."), c: "#b8a46c", l: [9.4, 34.6, 10],
     p: [[[8.4, 37.3], [8.3, 35.0], [9.0, 33.5], [10.5, 32.5], [11.4, 33.1], [11.6, 37.5]]] },
-  { id: "gur", n: _t("Gürcü Melikleri"), r: _t("Kartli'de Simon, Kaheti'de Levan"), x: _t("Amasya Antlaşması'yla batısı Osmanlı'nın, doğusu Safevî'nin nüfuzuna bırakıldı."), c: "#8db189", l: [43.4, 42.2, 9],
+  { id: "gur", n: _t("Gürcü Melikleri"), r: _t("Kartli'de Simon, Kaheti'de Levan"), x: _t("Amasya Antlaşması'yla batısı Osmanlı'nın, doğusu Safevi'nin nüfuzuna bırakıldı."), c: "#8db189", l: [43.4, 42.2, 9],
     p: [[[39.8, 43.5], [42.5, 43.2], [44.5, 42.7], [46.2, 41.8], [45.5, 41.0], [44.0, 41.1], [43.3, 41.4], [42.6, 41.6], [41.6, 41.7], [41.0, 42.5], [39.8, 43.0]]] },
   // Osmanlı'ya bağlı olanlar (taranmış)
   { id: "kir", v: 1, n: _t("Kırım Hanlığı"), r: _t("Devlet Giray Han"), x: _t("1475'ten beri Osmanlı'ya bağlı. Atlı orduları padişahın seferlerine katılır."), c: "#d58f6c", l: [35.0, 46.6, 12],
@@ -129,7 +129,7 @@ const CT = [
   ["Bursa", 29.06, 40.19, "osm", 0, _t("İlk payitaht (1326). İpek ticaretinin merkezi.")],
   ["Kütahya", 29.98, 39.42, "osm", 0, _t("Babanın sancağı. Sen buradasın."), 1],
   ["Konya", 32.49, 37.87, "osm", 0, _t("Selçuklu payitahtı. Mevlânâ'nın türbesi burada.")],
-  ["Amasya", 35.83, 40.65, "osm", 0, _t("Şehzade sancağı. 1555'te Safevîlerle barış burada imzalandı.")],
+  ["Amasya", 35.83, 40.65, "osm", 0, _t("Şehzade sancağı. 1555'te Safevilerle barış burada imzalandı.")],
   ["Trabzon", 39.72, 41.0, "osm", 0, _t("1461'de Fatih aldı. Yavuz Sultan Selim'in şehzadelik sancağı.")],
   ["Erzurum", 41.27, 39.9, "osm", 0, _t("Doğu serhaddinin merkezi.")],
   ["Van", 43.38, 38.5, "osm", 2, _t("1548'de Kanuni'nin İran seferinde alındı.")],
@@ -187,7 +187,7 @@ const CT = [
   ["Kazan", 49.1, 55.8, "mos", 0, _t("1552'de Moskova aldı.")],
   ["Astarhan", 48.03, 46.35, "mos", 2, _t("İdil'in ağzında. 1556'da Moskova aldı.")],
   ["Novgorod", 31.27, 58.52, "mos", 0, _t("Kuzeyin eski tüccar şehri.")],
-  ["Tebriz", 46.29, 38.08, "saf", 0, _t("Şah İsmail'in payitahtı. Kanuni iki kez girdi; Safevîler merkezi Kazvin'e taşıdı.")],
+  ["Tebriz", 46.29, 38.08, "saf", 0, _t("Şah İsmail'in payitahtı. Kanuni iki kez girdi; Safeviler merkezi Kazvin'e taşıdı.")],
   ["Kazvin", 50.0, 36.27, "saf", 1, _t("Şah Tahmasb'ın payitahtı.")],
   ["İsfahan", 51.67, 32.65, "saf", 0, _t("İran'ın ortasında büyük bir şehir.")],
   ["Herat", 62.2, 34.35, "saf", 0, _t("Horasan'ın incisi.")],
@@ -253,7 +253,7 @@ const NEWS = {
     sigh: () => (GS && GS.w.arcs && GS.w.arcs.husrev && GS.w.arcs.husrev.st === 3)
       ? _t("Bir kale daha. Bu kez bir adamı oradan sağ çekip aldın; Deli Hüsrev avluda kılıç sallıyor. Yine de kaç kişi o bataklıkta kaldı, bilmiyorsun. İç çekiyorsun.")
       : _t("Bir kale daha. Ferhad Ağa'nın dostu gibi kaç kişi o bataklıkta kaldı, kimse yazmaz bunu haritaya. İç çekiyorsun.") },
-  kanuni: { at: [17.79, 46.05], z: 3.2, title: _t("Deden vefat etti"), ink: _t("Kanunî burada vefat etti"),
+  kanuni: { at: [17.79, 46.05], z: 3.2, title: _t("Deden vefat etti"), ink: _t("Kanuni burada vefat etti"),
     do: _t("Kalemin Zigetvar'ın yanında duruyor. Hilalin altına ince bir kara çizgi çekiyorsun. Sonra köşedeki yazıya gidiyorsun: \"Sultan Süleyman Han devri.\" Üstünü çiziyorsun ve altına yazıyorsun: Sultan Selim Han."),
     sigh: () => _t("Bu haritayı baban sana dedenin devrinde vermişti. Şimdi o devrin üstünü kendi elinle çizdin. Bir süre kalemi bırakamıyorsun; sonra derin bir iç çekiyorsun.") },
   edirne: { date: [1568, 2], at: [16.37, 48.21], z: 2.6, title: _t("Edirne barışı"), ink: _t("1568 Edirne barışı · haraç verir"),
@@ -290,8 +290,8 @@ function applyMarks() {
   if (marked("zig")) city("Zigetvar", "osm", 2, _t("Eylül 1566'da düştü. Nikola Zrinski son hücumda öldü."));
   if (marked("kanuni")) {
     const o = ST[OSM - 1]; o.r = _t("Sultan Selim Han");
-    o.x = _t("Üç kıtaya yayılan devlet. Kanunî Sultan Süleyman 1566'da Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var.");
-    const z = CID.get("Zigetvar"); if (z) z[5] = _t("Eylül 1566'da düştü. Dedin Kanunî Sultan Süleyman kalenin düştüğü sabaha çıkamadı.");
+    o.x = _t("Üç kıtaya yayılan devlet. Kanuni Sultan Süleyman 1566'da Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var.");
+    const z = CID.get("Zigetvar"); if (z) z[5] = _t("Eylül 1566'da düştü. Deden Kanuni Sultan Süleyman kalenin düştüğü sabaha çıkamadı.");
   }
   if (marked("edirne")) { const h = ST[SID.hab - 1]; h.x = h.x0 + " " + _t("1568 Edirne barışından beri padişaha haraç verir."); }
   if (marked("kibris")) city("Lefkoşa", "osm", 0, _t("Kıbrıs 1571'de Lala Mustafa Paşa'nın seferiyle Osmanlı'nın oldu."));
@@ -301,7 +301,7 @@ function applyMarks() {
 const REPAINT = [["kibris", "ven", 6], ["tunus", "tun", 0]];
 const baseKey = () => REPAINT.filter(r => marked(r[0])).map(r => r[0]).join(",");
 
-// 1566 Sefer-i Hümâyûn yolu
+// 1566 Sefer-i Hümayun yolu
 const ROUTE = [[28.98, 41.01], [26.56, 41.68], [24.75, 42.15], [23.32, 42.7], [21.9, 43.32], [20.46, 44.82], [19.6, 45.25], [18.68, 45.99], [17.79, 46.05]].map(([a, b]) => P(a, b));
 
 const SEAS = [
@@ -553,7 +553,7 @@ function ensureDom() {
   const d = document.createElement("div"); d.id = "hm"; d.hidden = true;
   d.innerHTML = `<canvas id="hm-cv"></canvas>
   <div id="hm-cart"><small>${esc(_t("Babanın hediyesi"))}</small><b>${esc(_t("Memâlik-i Mahrûse ve Etrâfı"))}</b><span>${esc(_t("Eylül 1566 · Sultan Süleyman Han devri"))}</span></div>
-  <button type="button" id="hm-back" class="b">← ${esc(_t("Geri dön"))}</button>
+  <button type="button" id="hm-back" class="b">${esc(_t("Geri dön"))}</button>
   <div id="hm-zoom"><button type="button" data-hm="in" aria-label="+">+</button><button type="button" data-hm="out" aria-label="−">−</button><button type="button" data-hm="home" title="${esc(_t("Kütahya"))}">⌖</button></div>
   <button type="button" id="hm-legbtn" data-hm="leg">${esc(_t("İşaretler"))}</button>
   <div id="hm-leg" hidden>
@@ -706,7 +706,7 @@ function draw(now) {
   c.strokeStyle = "rgba(255,240,210,.7)"; c.lineWidth = 5; c.stroke();
   c.setLineDash([9, 7]); c.lineDashOffset = 0; c.strokeStyle = "#9a2a1e"; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]);
   const zigDone = marked("zig");
-  { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Sefer-i Hümâyûn"), mx, my); }
+  { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Sefer-i Hümayun"), mx, my); }
   c.restore();
   // Zigetvar kuşatması: kalenin çevresinde otağlar (haritaya düşüşü işlenene dek)
   if (!zigDone) { const [x, y] = w2s(...P(17.79, 46.05)); const s = Math.min(1.6, z / fz) * .6;

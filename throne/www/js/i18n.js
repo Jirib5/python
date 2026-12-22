@@ -1,10 +1,10 @@
 // THRONE — arayüz dili. Ekrana yazılan her metin _t(...) ya da _t`...` ile geçer.
 // Türkçede metin olduğu gibi döner; İngilizcede i18n/en.js katalogundan karşılığı gelir.
 // Anahtar: Türkçe metnin (şablonlarda ${} yerine {} konmuş hâlinin) iki FNV-1a özeti.
-import EN from "./i18n/en.js";
 
 export const LANG = (() => { try { return JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || "tr"; } catch (e) { return "tr"; } })();
 export const isEN = LANG === "en";
+const EN = isEN ? (await import("./i18n/en.js")).default : {};   // sözlük yalnız İngilizcede iner
 // Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).
 export const LOC = isEN ? "en" : "tr";
 export const DATE_LOC = isEN ? "en-GB" : "tr-TR";

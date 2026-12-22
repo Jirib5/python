@@ -2,6 +2,7 @@
 // Ferhad Ağa'nın Zigetvar'daki dostu, hocanın soruları, saraydaki kulak, Çırak Ali'nin borcu.
 // Her aşama belli bir yerde, belli bir saatte ve öncekinden en az bir gün sonra açılır:
 // iki günde her şeyi görmek mümkün değil. Seçimler Cihan'daki saltanat kavgasına kadar uzanır.
+import { playZar } from "./zar.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { S, hooks, dayIndex, isBetween, journal, counter, addCounter } from "./state.js";
@@ -9,7 +10,7 @@ import { changeRel, growTrait, placeNow } from "./sim.js";
 import { sceneExtras, brave, withGains } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { mapLearn } from "./harita.js";
-import { pay, akce } from "./shop.js";
+import { pay, akce, earn } from "./shop.js";
 import { addItibar } from "./horse.js";
 import { defineQuest, takeQuest } from "./gorevler.js";
 
@@ -308,8 +309,8 @@ async function ezher(sc) {
   set("ezher", 1); learn("hoca_misir");
   changeRel("hoca", "sevgi", 3); changeRel("hoca", "guven", 3);
   c().siyasetname = 1;
-  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetnâme'yi emanet etti."), "olay", ["hoca", "kitap"]);
-  sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetnâme'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
+  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetname'yi emanet etti."), "olay", ["hoca", "kitap"]);
+  sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetname'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
 }
 
 // ============================================================ saraydaki kulak
@@ -380,7 +381,7 @@ async function casus3(sc) {
           journal(_t("Kâtibin çırağı Yahya'yı kendi adamın yaptın: bundan sonra Manisa'ya senin istediğin haberler gidecek, oradan gelen her şey de önce sana."), "olay", ["casus", "sir"]);
           sc.after(_t("\"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman, ben söyleyeceğim. Manisa ne isterse önce bana gelirsin.\"\n\nYahya ağlayarak elini öpüyor. Artık Manisa'nın kulağı senin ağzın."));
         } }
-      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasî bilgin yetmiyor.") + " " + needWord(_t("Siyasî bilgi"), 12, T("siyasi")) },
+      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasi bilgin yetmiyor.") + " " + needWord(_t("Siyasi bilgi"), 12, T("siyasi")) },
     { text: _t("Affet; bir daha yapmasın"), fn: () => {
       set("casus", 4, { son: "af" }); c().casus_af = 1;
       growTrait("sosyal", .5); changeRel("anne", "guven", -1);
@@ -445,4 +446,52 @@ async function ali2(sc) {
   }
   journal(_t("Çırak Ali'nin borç meselesinin sonunu gördün."), "olay", ["ali"]);
   sc.after(t, r);
+}
+
+// ============================================================ selamlık: kâtibin çırağı Yahya ve zar
+// Yahya selamlıkta kâtibin yanında defter yazar. Casus olduğu anlaşılmadan önce sözlerinde küçük ipuçları vardır.
+const yahyaHere = () => { const a = arc("casus"); return !(a.st >= 4 && (a.son === "teslim" || a.nasil === "kacti")); };
+sceneExtras.push((sc, place) => {
+  if (place !== "baba" || !isBetween(480, 1080) || !yahyaHere()) return null;
+  const dun = (S.w.flags || {}).yahya_gun === dayIndex();
+  return { text: _t("Kâtibin çırağı Yahya ile konuş (10 dk)"), fn: () => yahyaTalk(sc), small: true, disabled: dun, reason: dun ? _t("Yahya bugün defterine gömüldü. Yarın yine konuşursunuz.") : "" };
+});
+async function yahyaTalk(sc) {
+  const a = arc("casus");
+  const r = await sc.run({ title: _t("Kâtibin çırağı Yahya ile konuşuyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { gozlem: .2, sosyal: .1 } });
+  (S.w.flags = S.w.flags || {}).yahya_gun = dayIndex(); addCounter("yahya_konus");
+  let lines;
+  if (a.st >= 4 && a.son === "cift") lines = [_t("Yahya kalemini bırakmadan fısıldıyor: \"Manisa'dan yeni mektup gelmedi, şehzadem. Gelince ilk size getiririm.\""), _t("Yahya göz kırpıyor: \"Dün Manisa'ya sizin istediğiniz mektubu gönderdim. Ağa hiç şüphelenmedi.\"")];
+  else if (a.st >= 4 && a.son === "af") lines = [_t("Yahya önünde eğiliyor: \"Anam iyileşiyor, şehzadem. Her namazda size dua ediyor.\""), _t("Yahya hiç başını kaldırmadan yazıyor. \"Bir daha yanlış yapmayacağım, şehzadem. Söz verdim.\"")];
+  else if (a.st >= 2) lines = [_t("Yahya seni görünce kalemini düşürüyor. \"Şehzadem… bir emriniz mi var?\" Elleri titriyor."), _t("Yahya mürekkebi karıştırıyor, sana bakmıyor. \"Mehmed Efendi bugün çok iş verdi, şehzadem. Gece de yazacağım.\"")];
+  else lines = [
+    _t("Yahya sesini alçaltıyor: \"Mehmed Efendi'nin yeninde bir çift zar var, şehzadem. Öğleden sonra, kapı tenhalaşınca çıkarır. Benden duymadınız.\""),
+    _t("Yahya kalemini açıyor: \"Mehmed Efendi'nin yazısını taklit etmeyi öğreniyorum, şehzadem. Bir gün ben de divan kâtibi olacağım.\""),
+    _t("Yahya'nın gözleri kızarmış. \"Dün gece geç yattım, şehzadem. Mumlar bitmeden işi bitirmem gerekti.\""),
+    _t("Yahya'nın belinde yeni bir ipek kuşak var; pahalı görünüyor. \"Anamdan hediye,\" diyor, gözlerini kaçırarak."),
+    _t("Yahya iç çekiyor: \"Anam aşağı mahallede hasta yatıyor, şehzadem. Hekimin ilacı çok pahalı.\""),
+  ];
+  const n = counter("yahya_konus");
+  sc.after(lines[(n - 1) % lines.length], r);
+}
+
+sceneExtras.push((sc, place) => {
+  if (place !== "baba" || !isBetween(720, 1080)) return null;
+  const played = (S.w.flags || {}).zar_gun === dayIndex();
+  return { text: _t("Kâtiple zar at"), fn: () => zarOyunu(sc), small: true,
+    disabled: played || akce() < 5, reason: played ? _t("Bugün bir kez oynadın. Kâtip artık işine dönmek istiyor.") : akce() < 5 ? _t("Ortaya koyacak 5 akçen yok.") : _t("Kumar yasaktır. Biri görürse itibarın düşer.") };
+});
+async function zarOyunu(sc) {
+  (S.w.flags = S.w.flags || {}).zar_gun = dayIndex();
+  const g = await playZar({ purse: akce(), risk: 0.24 });
+  if (!g.hands && !g.caught) { S.w.flags.zar_gun = -1; return sc.after(_t("Zarlar yeniden yene giriyor. Kâtip omuz silkiyor: \"Belki başka gün, şehzadem.\"")); }
+  if (g.net > 0) earn(g.net, _t("Zarda kazandın:")); else if (g.net < 0) pay(-g.net);
+  let text = g.net > 0 ? _t("Kâtip akçeleri homurdanarak önüne itiyor: \"Talih sizden yana, şehzadem.\"") : g.net < 0 ? _t("Kâtip akçeleri kesesine atıyor, gülümsüyor: \"Bir dahakine, şehzadem.\"") : _t("Ne kazandın ne kaybettin. Kâtip zarları yenine sokuyor.");
+  if (g.caught) {
+    addItibar(-3, _t("Zar oynarken yakalandın:"));
+    journal(_t("Selamlıkta kâtiple zar oynarken kethüda Bayram Ağa sizi gördü. Kumar oynayan şehzadenin adı saraya yayıldı."), "olay", ["katip"]);
+    text = _t("Kapıda kethüda Bayram Ağa duruyor. Önce zarlara, sonra sana bakıyor: \"Kumar yasaktır, şehzadem. Bunu duyan ne der?\" Kâtip kıpkırmızı oluyor.") + "\n\n" + text;
+  }
+  const r = await sc.run({ title: _t("Zarları toplayıp kalkıyorsunuz"), minutes: 5 + g.hands * 3, kind: "sosyal", mental: 1, physical: 0, traits: { cesaret: .1 } });
+  sc.after(text, r);
 }

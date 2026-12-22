@@ -1,5 +1,6 @@
 // Tuval çizimleri: saate göre gökyüzü, oda penceresi, bahçe, sofra, portreler.
 import { posmod } from "./util.js";
+import { drawSarik } from "./sarik.js";
 
 // ---------- renk yardımcıları
 export const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -180,18 +181,7 @@ export function drawFigure(ctx, x, y, s, look, seated = true) {
   ctx.fillStyle = "#e2b98f";
   ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.fill();
   if (look.head === "kavuk") {
-    ctx.fillStyle = "#f4efe4";
-    ctx.beginPath(); ctx.ellipse(x, hy - hr * 0.95, hr * 1.15, hr * 0.85, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = look.robe;
-    ctx.beginPath(); ctx.ellipse(x, hy - hr * 1.55, hr * 0.38, hr * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = look.trim; ctx.fillRect(x - hr * 0.12, hy - hr * 1.6, hr * 0.24, hr * 0.5);
-    if (look.plume) {
-      // sorguç: tüy ve yakut
-      ctx.fillStyle = look.plume;
-      ctx.beginPath(); ctx.ellipse(x + hr * 0.35, hy - hr * 2.2, hr * 0.16, hr * 0.75, 0.35, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#b3122e"; ctx.beginPath(); ctx.arc(x + hr * 0.15, hy - hr * 1.45, hr * 0.17, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.stroke();
-    }
+    drawSarik(ctx, x, hy, hr, { cap: look.robe, plume: look.plume, ry: hr });
   } else if (look.head === "hotoz") {
     ctx.fillStyle = look.trim;
     ctx.beginPath(); ctx.moveTo(x - hr * 0.8, hy - hr * 0.5); ctx.lineTo(x - hr * 0.5, hy - hr * 2.1); ctx.lineTo(x + hr * 0.5, hy - hr * 2.1); ctx.lineTo(x + hr * 0.8, hy - hr * 0.5); ctx.fill();

@@ -3,14 +3,21 @@
 // kervansaray (kervancıların haberleri, dervişin fıkraları, yük indirmek).
 // Günde bir kez, 08:00–17:00 arası çıkılır; akşam ezanından (18:00) önce saraya dönülür.
 import { _t } from "./i18n.js";
-import { S, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
+import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import { SCENES, makeScene, withGains, sceneExtras, openScene, closeScene } from "./scenes.js";
-import { drawFlat } from "./flat.js";
+import { drawFlat, frame } from "./flat.js";
 import { pick, $ } from "./util.js";
-import { ITEM, akce, pay, count, FRIDAY } from "./shop.js";
+import { ITEM, ITEMS, akce, pay, count, FRIDAY } from "./shop.js";
+import { needBlock } from "./horse.js";
+import { modal } from "./ui.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
-import "./sehirart.js";
+import { CARSI_SHOPS } from "./sehirart.js";
+import "./sehirart2.js";
+import "./sahne2.js";
+import "./hareket.js";
+import "./ruya2.js";
+import { placeIntro } from "./placeintro.js";
 
 const ch = () => S.w.chapter;
 const W = () => (S.w.sehir ||= { n: 0, ali: 0, musa: 0, hamdi: 0, yakub: 0, vaaz: 0, fikra: 0, haber: 0, tef: 0, aliHaber: 0, sadaka: -1 });
@@ -32,7 +39,7 @@ sceneExtras.push((sc, place) => {
     reason: why || _t("Kütahya çarşısı, Ulu Cami ve kervansaray. Akşam ezanından önce dönmelisin."),
     fn: async () => {
       const first = !W().n;
-      const r = await sc.run({ title: _t("Şehre iniyorsun"), minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { dayaniklilik: .05 } });
+      const r = await sc.run({ title: _t("Şehre iniyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { dayaniklilik: .05 } });
       setFlag("sehir_gun"); W().n++; addCounter("sehir_cikis");
       if (first) journal(_t("İlk kez muhafızlarla Kütahya'ya indin. Sarayın kapısından çıkınca başka bir dünya başlıyor."), "olay", ["sehir", "kesif"]);
       void r; sc.leave(); setTimeout(() => openScene("sehir"), 60);
@@ -50,7 +57,7 @@ const SPOT = {
 
 // ---------- çarşı
 const CARSI = [
-  _t("Arastanın iki yanında dükkânlar dizili: attar, çinici, bezzaz, bakırcı. Bakırcıların çekiç sesi bütün çarşıyı dolduruyor; çiniciler fırından yeni çıkmış tabakları güneşe dizmiş."),
+  _t("Arastanın iki yanında dükkânlar dizili: attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı. Fırından taze ekmek kokusu bütün çarşıyı dolduruyor; çiniciler fırından yeni çıkmış tabakları güneşe dizmiş."),
   _t("Bir bezzaz Bursa ipeğini açıp kapatıyor, alıcı kadınlar kumaşı parmaklarıyla yokluyor. Seni görünce bir an susuyorlar, sonra fısıldaşmaya başlıyorlar."),
   _t("Çiniciler sokağında çamur, sır ve odun kokusu var. Bir usta fırçasını mavi boyaya batırıp tabağa tek hamlede bir lale çiziyor. Çırağı nefesini tutmuş seyrediyor."),
   _t("Bakırcılar çarşısında bir usta kazanın dibini döverken bir yandan şarkı söylüyor; çekiç şarkının usulüne uyuyor. Kalaycı çırakları tencereleri ateşte döndürüyor."),
@@ -65,8 +72,16 @@ const MUSA = [
   _t("Musa babasından kalan defteri gösteriyor: \"Kırk yıllık hesap. Dedem bu dükkânı Yavuz Sultan Selim'in Mısır seferinden dönen bir kervandan aldığı mallarla açmış.\""),
 ];
 // Yalnız şehirde satılan mallar (shop.js'te special: "sehir")
-const SEHIR_MALLAR = ["cini_ibrik", "od_agaci", "cevizli_sucuk", "kiris"];
-const SELLER = { cini_ibrik: _t("Çinici Usta"), od_agaci: _t("Attar Musa"), cevizli_sucuk: _t("Attar Musa"), kiris: _t("Yaycı Usta") };
+// Çarşının altı dükkânı: her birinde yalnız burada satılan mallar (shop.js'te shop: alanıyla).
+const DUKKAN = {
+  attar: { name: _t("Attar Musa'nın dükkânı"), who: _t("Attar Musa"), hi: _t("Musa kantarını siliyor: \"Hind'den, Seylan'dan, Sakız'dan… Yemeğe bir tutam katın, şehzadem; işiniz açılır.\"") },
+  kuru: { name: _t("Kuruyemişçi Halil"), who: _t("Halil"), hi: _t("Halil avucuna fıstık dolduruyor: \"Tadına bakın! Mutfağa götürün, Hüseyin Usta bununla iki tepsi çıkarır.\"") },
+  bezzaz: { name: _t("Bezzaz İsmail"), who: _t("Bezzaz İsmail"), hi: _t("İsmail bir topu açıp ışığa tutuyor: \"Hind muslini, Tebriz atlası, Venedik kadifesi… Hepsi kervanla geldi.\"") },
+  cini: { name: _t("Çinici Mehmed Usta"), who: _t("Mehmed Usta"), hi: _t("Usta fırından yeni çıkan bir kâseyi gösteriyor: \"Firuzesi Kütahya'nın, laleleri benim elimden.\"") },
+  yayci: { name: _t("Yaycı Ahmed Usta"), who: _t("Ahmed Usta"), hi: _t("Usta bir yayı kurup kirişini çekiyor: \"Okçunun ne lazımsa burada, şehzadem.\"") },
+  firin: { name: _t("Fırıncı Kara Hasan"), who: _t("Kara Hasan"), hi: _t("Hasan küreği fırından çekiyor; sıcak ekmek kokusu sokağa yayılıyor: \"Buyurun, yeni çıktı!\"") },
+};
+const shopItems = id => ITEMS.filter(i => i.special === "sehir" && i.shop === id);
 const priceOf = id => Math.max(1, Math.round(ITEM[id].price * (W().musa >= 3 ? 0.8 : 1)));
 
 // muhtesibin teftişi: üç vaka, sırayla
@@ -154,20 +169,21 @@ const YUK = [
 // ============================================================ sahne
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
-  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
-  const setSpot = id => { spot = id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
+  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; placeIntro("sehir_" + id, SPOT[id].name); sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   const T = id => S.p.traits[id] || 0;
   const goBack = async () => {
     if (sc.busy || back) return; back = true;
-    const r = await sc.run({ title: _t("Saraya dönüyorsun"), minutes: 20, kind: "bedensel", mental: -1, physical: 3, traits: {} });
+    const r = await sc.run({ title: _t("Saraya dönüyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -1, physical: 3, traits: {} });
     void r; closeScene();
   };
   sc.leave = goBack;
   sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };
 
   const walkTo = id => async () => {
-    const r = await sc.run({ title: _t("Şehirde yürüyorsun"), minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
-    setSpot(id); sc.setText(intro()); void r; sc.menu();
+    setSpot(id);   // gideceğin yerin sokağında yürürken görünürsün
+    const r = await sc.run({ title: _t("Şehirde yürüyorsun"), mode: "yuru", minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
+    sc.setText(intro()); void r; sc.menu();
   };
   const intro = () => {
     const m = mod();
@@ -192,14 +208,14 @@ SCENES.sehir = () => {
     if (sc.busy || back || warned || mod() < SEHIR_UNTIL) return;
     warned = true; sc.setText(WARN); sc.menu();
   };
-  sc.enter = () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); };
+  sc.enter = () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); setTimeout(firstIntro, 400); };
 
   // ---------------------------------------------------------- çarşı
   function carsiChoices() {
     const open = isBetween(480, 1080), w = W(), out = [];
     out.push(flag("sehir_gez") ? lock(_t("Dükkânları gez"), _t("Çarşıyı bugün baştan sona dolaştın."))
       : { text: _t("Dükkânları gez (20 dk)"), main: true, fn: gez });
-    if (open) out.push({ text: _t("Çarşıdan alışveriş et"), fn: alis, reason: _t("Kütahya çinisi, öd ağacı, cevizli sucuk, kemankeş kirişi: sarayda bulunmaz.") });
+    if (open) out.push({ text: _t("Bir dükkâna gir"), fn: alis, reason: _t("Altı dükkân; mallar yalnız burada satılır. Resimdeki dükkâna dokunarak da girebilirsin.") });
     out.push(flag("sehir_musa") ? lock(_t("Attar Musa'yla sohbet et"), _t("Musa'nın bugün müşterisi çok."))
       : { text: _t("Attar Musa'yla sohbet et (15 dk)"), fn: musa, disabled: !open, reason: open ? "" : _t("Dükkân kapalı.") });
     if (open && !flag("sehir_teftis") && dayIndex() - (w.tefDay ?? -9) >= 3)
@@ -248,17 +264,51 @@ SCENES.sehir = () => {
     if (w.musa === 1) journal(_t("Kütahya çarşısında Attar Musa'yla tanıştın. Baharatın yolunu Hind'den Halep'e bilir."), "olay", ["sehir"]);
     sc.after(nextOf(MUSA, "musaTalk") + (w.musa === 3 ? _t("\n\nMusa elini göğsüne koyuyor: \"Bundan sonra size dostluk fiyatı, şehzadem.\"") : ""), r);
   }
-  function alis() {
-    const list = SEHIR_MALLAR.map(id => {
-      const it = ITEM[id], p = priceOf(id), n = count(id);
-      return { text: it.name + " · " + p + _t(" akçe") + (n ? " (" + n + ")" : ""), disabled: akce() < p, reason: SELLER[id] + ": " + it.info,
-        fn: () => { pay(p); S.w.inv[id] = n + 1; S.w.counters.alisveris = (S.w.counters.alisveris || 0) + 1; hooks.sound && hooks.sound("coin");
-          journal(_t("Kütahya çarşısından ") + it.name + _t(" aldın (") + p + _t(" akçe)."), "olay", ["alisveris", "sehir"]);
-          sc.setText(_t("Heybene koydun: ") + it.name + "."); alis(); } };
+  // Dükkâna gir: dükkâncı selam verir, mallar kısa açıklamalarıyla sıralanır.
+  function dukkan(id) {
+    const D = DUKKAN[id];
+    if (!isBetween(480, 1080)) { sc.setText(_t("Bu dükkânın kepenkleri inik.")); return sc.menu(); }
+    const list = shopItems(id).map(it => {
+      const p = priceOf(it.id), n = count(it.id), nb = needBlock(it), own = it.kind === "outfit" && n > 0;
+      return { text: it.name + " · " + p + _t(" akçe") + (n && !own ? " (" + n + ")" : ""), disabled: akce() < p || !!nb || own,
+        reason: own ? _t("Sende var.") : nb || it.info,
+        fn: () => { pay(p); S.w.inv[it.id] = n + 1; S.w.counters.alisveris = (S.w.counters.alisveris || 0) + 1; hooks.sound && hooks.sound("coin");
+          journal(D.name + _t(": ") + it.name + _t(" aldın (") + p + _t(" akçe)."), "olay", ["alisveris", "sehir"]);
+          sc.setText(_t("Heybene koydun: ") + it.name + "."); setTimeout(() => R_ok() && dukkan(id), 0); } };
     });
-    sc.setText(_t("Kesende ") + akce() + _t(" akçe var.") + (W().musa >= 3 ? _t(" Musa'nın dostluk fiyatı: her şey beşte bir ucuz.") : ""));
-    list.push({ text: _t("Geri"), small: true, exit: true, fn: () => { sc.setText(intro()); sc.menu(); } });
+    sc.setText(D.hi + "\n\n" + _t("Kesende ") + akce() + _t(" akçe var.") + (W().musa >= 3 ? _t(" Musa'nın dostluk fiyatı: her şey beşte bir ucuz.") : ""));
+    sc.title = D.name; const el = $("sc-title"); if (el) el.textContent = D.name;
+    list.push({ text: _t("Çarşıya çık"), small: true, exit: true, fn: () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); } });
     sc.setChoices(list);
+  }
+  const R_ok = () => !back && spot === "carsi";
+  function alis() {
+    sc.setText(_t("Hangi dükkâna gireceksin? Resimdeki dükkânlara dokunarak da girebilirsin."));
+    sc.setChoices([...CARSI_SHOPS.map(x => ({ text: DUKKAN[x.id].name, reason: shopItems(x.id).map(i => i.name).slice(0, 3).join(", ") + "…", fn: () => dukkan(x.id) })),
+      { text: _t("Geri"), small: true, exit: true, fn: () => { sc.setText(intro()); sc.menu(); } }]);
+  }
+  // Resimde dükkâna dokun: o dükkâna girilir.
+  const art = $("art");
+  const onArt = e => {
+    if (R.scene !== sc) { art.removeEventListener("click", onArt, true); return; }
+    if (spot !== "carsi" || sc.busy || back || warned || !isBetween(480, 1080)) return;
+    const r = art.getBoundingClientRect(), M = frame(r.width, r.height, { fy: 0.7 });
+    const vx = (e.clientX - r.left - M.ox) / M.s, vy = (e.clientY - r.top - M.oy) / M.s;
+    if (vy < 170 || vy > 600) return;
+    const hit = CARSI_SHOPS.find(x => vx >= x.x && vx <= x.x + x.w);
+    if (hit) { e.stopPropagation(); dukkan(hit.id); }
+  };
+  art.addEventListener("click", onArt, true);
+  // ilk gelişte bir kez: çarşıda neler yapılır
+  function firstIntro() {
+    const w = W(); if (w.intro) return; w.intro = 1;
+    modal(_t("Çarşıda ne yapabilirsin?"), "<p>" + [
+      _t("Dükkânlara dokunarak gir: attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı."),
+      _t("Baharatı mutfakta yemeğe katarsan bir süre işlerin daha verimli olur."),
+      _t("Fıstık, pirinç, üzüm, buğday mutfakta yemeğe girer: iki kap çıkar."),
+      _t("Bezzazda başka diyarların kumaşından kaftanlar var."),
+      _t("Attar Musa'yla dost olursan her şey beşte bir ucuzlar. Saat akar; akşam ezanında saraya dönülür."),
+    ].join("</p><p>") + "</p>", [{ text: _t("Anladım"), main: true }], "", true);
   }
   async function teftis() {
     const w = W(), cs = TEFTIS[(w.tef || 0) % TEFTIS.length];

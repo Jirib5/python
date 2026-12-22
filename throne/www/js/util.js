@@ -2,9 +2,17 @@ import { LOC, _t } from "./i18n.js";
 // Bir yetenek eşiği: sayı yerine söz. Eşiğe bir puan kala geçilir (59,02 ile 60 aynı sayılır).
 export const NEED_SLACK = 1;
 export const meets = (have, need) => have + NEED_SLACK >= need;
+// İlk bakışta tek cümle: paragraf dizisinin ilki uzunsa ilk cümlesi ayrı bir parça olur.
+const SENT1 = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
+export function firstSentence(ps) {
+  ps = ps.slice();
+  if (ps.length && ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT1); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
+  return ps;
+}
 export function needWord(name, need, have) {
   const gap = need - NEED_SLACK - have;
-  return gap <= 3 ? _t`${name} biraz daha gelişmeli.` : gap <= 10 ? _t`${name} daha gelişmeli.` : _t`${name} henüz bunun için çok zayıf.`;
+  const w = gap <= 3 ? _t`${name} biraz daha gelişmeli.` : gap <= 10 ? _t`${name} daha gelişmeli.` : _t`${name} henüz bunun için çok zayıf.`;
+  return have == null || isNaN(have) ? w : w + " " + _t`(${Math.ceil(need - NEED_SLACK)} gerekir, sende ${Math.floor(have)})`;
 }
 import { C, MONTHS, WEEKDAYS, WEEKDAYS_SHORT } from "./config.js";
 
@@ -41,5 +49,7 @@ export function dateFor(dayIndex) {
   return { y, mo, d };
 }
 export const fmtDate = di => { const x = dateFor(di); return x.d + " " + MONTHS[x.mo - 1] + " " + x.y; };
+// gün numarası: 0 Pazartesi … 4 Cuma … 6 Pazar. Gün adı çevrildiği için karşılaştırmada bunu kullan.
+export const weekdayNo = di => posmod(C.START_WEEKDAY + di, 7);
 export const weekday = di => WEEKDAYS[posmod(C.START_WEEKDAY + di, 7)];
 export const weekdayShort = di => WEEKDAYS_SHORT[posmod(C.START_WEEKDAY + di, 7)];

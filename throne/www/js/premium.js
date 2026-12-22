@@ -55,10 +55,11 @@ export function rewardedAd(placement) {
 // Konuşma, sahne, çarşı ya da bir pencere açıkken saat kendiliğinden durur; bir iş yaparken akar.
 // Uygulamadan çıkınca da durur. Bu yüzden duraklatma düğmesi ve hakkı kalktı.
 
-// ---------- hız (Premium): saatin ve işlerin akışı 2×, 3× ya da 5×
+// ---------- hız (Premium): 2× herkese açık; 3× ve 5× Premium
 export const SPEEDS = [1, 2, 3, 5];
-export const speedMult = () => isPremium() ? (SPEEDS.includes(read().speed) ? read().speed : 1) : 1;
-export const nextSpeed = () => { const i = SPEEDS.indexOf(speedMult()); write({ speed: SPEEDS[(i + 1) % SPEEDS.length] }); return speedMult(); };
+const hizlar = () => isPremium() ? SPEEDS : SPEEDS.slice(0, 2);
+export const speedMult = () => { const v = read().speed; return hizlar().includes(v) ? v : 1; };
+export const nextSpeed = () => { const L = hizlar(), i = L.indexOf(speedMult()); write({ speed: L[(i + 1) % L.length] }); return speedMult(); };
 
 // ---------- destekçi paketi (tek seferlik; mağaza sürümünde ayrı ürün)
 // Bütün kozmetikler ve bütün atlar (hepsine hemen binilir). Güç ya da akçe vermez.

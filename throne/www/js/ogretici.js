@@ -18,14 +18,13 @@ const IC = {
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
-// Ekranın özeti: üstte saat, yer, hâl ve akçe şeridi; solda altı sekme, her birinin ne işe yaradığı
+// Ekranın özeti: üstte saat, yer, hâl ve akçe şeridi; solda sekmeler, her birinin ne işe yaradığı
 function summary() {
   const tabs = [
-    ["bugun", _t("Bugün"), _t("Günün özeti, ilk günler görevleri, hedefler")],
+    ["bugun", _t("Bugün"), _t("Günün özeti ve sıradaki görev")],
     ["saray", _t("Saray"), _t("Harita: bir yere dokun, Git'e bas")],
     ["carsi", _t("Çarşı"), _t("Hediye, kıyafet, kitap, at takımı")],
-    ["aile", _t("Aile"), _t("Annen, baban, kardeşlerin, hocaların")],
-    ["gunluk", _t("Günlük"), _t("Olanların kaydı, görevler, mektuplar")],
+    ["aile", _t("Aile"), _t("Annen, baban, kardeşlerin, mektuplar")],
     ["ozellik", _t("Özellikler"), _t("Akıl, kılıç, ok, binicilik, siyaset")],
   ];
   return `<div class="og-map">
@@ -36,23 +35,12 @@ function summary() {
 }
 
 const STEPS = () => [
-  { card: true, t: _t("Saraya hoş geldin"), x: _t("Sana ekranı bir kez gezdireyim. Altın halkanın gösterdiği yere bak; \"Dokun\" diyorsam yalnız oraya dokunabilirsin."), extra: summary() },
-  { sel: "#clockbox", t: _t("Saat"), x: _t("Oyunda zaman akar. Her iş saat yer: ders bir saat, talim yarım saat kadar. Sabah uyanır, gece yatarsın.") },
-  { sel: "#where", t: _t("Tarih ve yer"), x: _t("Bugünün tarihi ve şu an nerede olduğun burada yazar.") },
-  { sel: "#stat", t: _t("Hâlin"), x: _t("Zihnin, bedenin ve sağlığın. Çok çalışınca yorulursun; yemek, uyku ve gezinti seni toparlar.") },
-  { sel: "#akce", t: _t("Akçe"), x: _t("Paran. Derslerden, görevlerden ve günlük ihsandan kazanır, çarşıda harcarsın.") },
+  { card: true, t: _t("Saraya hoş geldin"), x: _t("Ekran kısaca böyle. Dört adımda gezdireyim; \"Dokun\" diyorsam oraya dokun."), extra: summary() },
+  { sel: "#stat", t: _t("Hâlin"), x: _t("Üstte saat, yer, hâlin ve akçen durur. Her iş saat yer; yorulunca yemek ve uyku toparlar.") },
   { sel: '#nav [data-tab="saray"]', click: true, t: _t("Saray"), x: _t("Sarayın haritası burada. Dokun.") },
-  { sel: "#map", t: _t("Harita"), x: _t("Gitmek istediğin yere dokun, sonra Git'e bas. Her yerde başka işler ve başka insanlar var. İnsanların hangi saatte nerede olduğunu da burada görürsün.") },
-  { sel: '#nav [data-tab="carsi"]', click: true, t: _t("Çarşı"), x: _t("Alışveriş burada. Dokun.") },
-  { sel: "#s-carsi", t: _t("Çarşı"), x: _t("Hediye, kıyafet, kitap ve at takımı alırsın. Sevdiği hediyeyi verdiğin kişinin gönlü yumuşar.") },
-  { sel: '#nav [data-tab="aile"]', click: true, t: _t("Aile"), x: _t("Çevrendeki insanlar burada. Dokun.") },
-  { sel: "#s-aile", t: _t("Aile"), x: _t("Annen, baban, kardeşlerin ve hocaların. Gönüllerini kazanmak için onlarla konuş, yanlarında ol, hediye ver.") },
-  { sel: '#nav [data-tab="gunluk"]', click: true, t: _t("Günlük"), x: _t("Başına gelenler burada yazılır. Dokun.") },
-  { sel: "#s-gunluk", t: _t("Günlük"), x: _t("Her olay, her söz buraya yazılır. Neyi kaçırdığını merak edersen buraya bak.") },
-  { sel: '#nav [data-tab="ozellik"]', click: true, t: _t("Özellikler"), x: _t("Becerilerin burada. Dokun.") },
-  { sel: "#s-ozellik", t: _t("Özellikler"), x: _t("Akıl, kılıç, ok, binicilik, siyaset... Ders ve talimle artar. Tahta giden yol bunlardan geçer.") },
+  { sel: "#map", t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Her yerde başka işler ve insanlar var.") },
   { sel: '#nav [data-tab="bugun"]', click: true, t: _t("Bugün"), x: _t("Her gün buradan başlarsın. Dokun.") },
-  { card: true, t: _t("Hazırsın"), x: _t("Bugün sekmesindeki ilk görevle başla. Bu rehberi Ayarlar'dan yeniden açabilirsin."), last: true },
+  { card: true, t: _t("Hazırsın"), x: _t("Görevler birer birer gelecek. Bu rehber Ayarlar'da."), last: true },
 ];
 
 const CSS = `
@@ -63,7 +51,7 @@ const CSS = `
 #og .og-ring.shake{animation:ogs .35s linear}
 @keyframes ogp{50%{transform:scale(1.06);box-shadow:0 0 30px rgba(232,194,122,.95),inset 0 0 12px rgba(232,194,122,.35)}}
 @keyframes ogs{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#og svg.og-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#og svg.og-arrow{display:none!important;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #og .og-tip{position:absolute;max-width:min(380px,calc(100vw - 24px));background:linear-gradient(180deg,#4a0f1e,#2a0710);border:1px solid #E8C27A;border-radius:14px;padding:14px 16px 12px;color:#F4E7CC;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:left .35s ease,top .35s ease}
 #og .og-tip.card{max-width:min(620px,calc(100vw - 24px))}
 #og .og-tip{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
@@ -146,10 +134,11 @@ function place() {
   const r = el.getBoundingClientRect(), pad = 8;
   const L = Math.max(2, r.left - pad), T = Math.max(2, r.top - pad), Rr = Math.min(W - 2, r.right + pad), B = Math.min(H - 2, r.bottom + pad);
   Object.assign(hole.style, { left: L + "px", top: T + "px", width: Rr - L + "px", height: B - T + "px" });
-  // halka: küçük düğmede tam yuvarlak, geniş alanda oval
-  const cx = (L + Rr) / 2, cy = (T + B) / 2, big = (Rr - L) * (B - T) > W * H * 0.2;
-  const rw = big ? (Rr - L) / 2 : Math.min((Rr - L) * 0.62 + 10, Math.min(cx, W - cx) - 3), rh = big ? (B - T) / 2 : Math.min((B - T) * 0.66 + 10, Math.min(cy, H - cy) - 3);
-  Object.assign(ring.style, { opacity: 1, left: cx - rw + "px", top: cy - rh + "px", width: rw * 2 + "px", height: rh * 2 + "px", borderRadius: big ? "18px" : "50%" });
+  // halka: kare gibi küçük düğmede yuvarlak; uzun, geniş ya da büyük yerde hedefi saran köşeleri yumuşak bir kare
+  // (ikisi de aynı biçimde nefes alır gibi büyüyüp küçülür)
+  const cx = (L + Rr) / 2, cy = (T + B) / 2, big = (Rr - L) * (B - T) > W * H * 0.2, ar = (Rr - L) / Math.max(1, B - T), box = big || ar > 1.7 || ar < 0.6;
+  const rw = box ? Math.min((Rr - L) / 2 + 4, Math.min(cx, W - cx) - 3) : Math.min((Rr - L) * 0.62 + 10, Math.min(cx, W - cx) - 3), rh = box ? Math.min((B - T) / 2 + 4, Math.min(cy, H - cy) - 3) : Math.min((B - T) * 0.66 + 10, Math.min(cy, H - cy) - 3);
+  Object.assign(ring.style, { opacity: 1, left: cx - rw + "px", top: cy - rh + "px", width: rw * 2 + "px", height: rh * 2 + "px", borderRadius: box ? (big ? "18px" : "12px") : "50%" });
   // ipucu kutusu: hedefin en geniş boş yanına
   const tw = tip.offsetWidth, th = tip.offsetHeight, m = 26;
   const cand = [

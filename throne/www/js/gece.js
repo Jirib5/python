@@ -57,7 +57,7 @@ const TALKS = [
       { text: _t("\"Arapça zor geliyor, baba. Ama bırakmıyorum.\""), rel: [["guven", 3], ["sevgi", 1]], tr: { sabir: .2 },
         res: _t("Baban başını sallıyor: \"Zor olduğunu söyleyen öğrenir. Kolay diyen yerinde sayar.\" Divitinden bir kalem çıkarıp sana veriyor. \"Bununla yaz.\"") },
       { text: _t("\"Hepsini biliyorum zaten.\""), rel: [["saygi", -2]], tr: { cesaret: .1 },
-        res: _t("Baban kaşını kaldırıyor: \"Öyle mi? Söyle bakalım, Kâbusnâme'yi kim yazdı?\" Cevabı ararken gülümsüyor. \"Bilmek iyidir; bildiğini sanmak tehlikeli.\"") },
+        res: _t("Baban kaşını kaldırıyor: \"Öyle mi? Söyle bakalım, Kâbusname'yi kim yazdı?\" Cevabı ararken gülümsüyor. \"Bilmek iyidir; bildiğini sanmak tehlikeli.\"") },
       { text: _t("\"Sen benim yaşımdayken ne okurdun, baba?\""), rel: [["sevgi", 3]], tr: { sosyal: .15 },
         res: _t("Babanın yüzü yumuşuyor. \"Ben mi? Ben şiir okurdum, gizli gizli. Hocam yakalardı, kulağımı çekerdi.\" Bir süre Manisa'daki çocukluğunu anlatıyor; sesi hiç bu kadar sakin olmamıştı.") },
     ] },

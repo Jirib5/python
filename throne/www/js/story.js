@@ -2,9 +2,9 @@
 import { _t } from "./i18n.js";
 import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
-import { BOOKS } from "./config.js";
 import { earn } from "./shop.js";
 import { mapLearn } from "./harita.js";
+import { callout, calloutOpen, pctGain, pct, pctSigned } from "./callout.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -17,7 +17,6 @@ export const CLUE_TEXT = {
 };
 const arc = id => (((S.w.arcs || {})[id]) || {}).st || 0;
 const sentTo = (id, since = 0) => S.w.letters.out.some(l => l.to === id && l.day >= since);
-const booksDone = () => BOOKS.filter(b => (S.w.books[b.id] || 0) >= b.days).length;
 
 export const CHAPTERS = {
   1: {
@@ -38,7 +37,7 @@ export const CHAPTERS = {
       { id: "ipucu", text: _t("Babanın nereye gittiğini çöz: ipuçlarını topla (avlu, ahır, selamlık, annen), sonra odanda birleştir"), how: _t("İnsanlarla konuş; üç ipucu toplanınca odanda birleştir."), done: () => !!c().tahmin_dogru, progress: () => clues() < 3 ? clues() + _t("/3 ipucu") : c().tahmin ? _t("Neden bu acele? Odanda düşün") : _t("Odanda birleştir") },
       { id: "mektup", text: _t("Ağabeyin Murad'a mektup yaz"), how: _t("Odanda \"Mektup yaz\" seç, alıcı olarak Murad'ı işaretle."), done: () => sentTo("murad") },
       { id: "at", text: _t("Atın Kırat'a bin"), how: _t("Ahır'a git, \"Kırat'a bin\" seç (gündüz)."), done: () => counter("binis") > 0 },
-      { id: "kitap", text: _t("Kütüphaneden bir kitap bitir"), how: _t("Kütüphanede bir kitap seç; her gün bir oturum oku."), done: () => booksDone() > 0, progress: () => { const b = BOOKS.map(b => (S.w.books[b.id] || 0) / b.days); return Math.round(Math.min(1, Math.max(0, ...b)) * 100) + "%"; } },
+      { id: "kitap", text: _t("Kütüphaneden bir kitaba başla"), how: _t("Kütüphanede bir kitap seç ve bugünkü bölümü oku. Bitirmek birkaç gün sürer; acelesi yok."), done: () => Object.values(S.w.books || {}).some(v => v > 0) },
     ],
   },
   3: {
@@ -68,46 +67,85 @@ export function checkGoals() {
   for (const g of ch.goals) {
     const key = S.w.chapter + ":" + g.id;
     if (!S.w.goalsDone.includes(key) && g.done()) {
+      const a0 = S.w.akce, i0 = S.w.itibar ?? 10, t0 = tahtPct();
       S.w.goalsDone.push(key);
-      hooks.toast(_t("Hedef tamamlandı: ") + g.text.split(/[:(]/)[0].trim());
       hooks.sound("chime");
-      earn(15, _t("Hedef ödülü:"));
+      earn(15);
       S.w.itibar = Math.min(100, (S.w.itibar ?? 10) + 1);
+      const t1 = tahtPct();
+      callout({ kind: "done", kicker: _t("Hedef tamamlandı"), title: g.text.split(/[:(]/)[0].trim(), gains: [
+        [_t("Kese") + " · +15" + _t(" akçe"), pctGain(a0, S.w.akce)],
+        [_t("İtibar") + " · +1", pctGain(i0, S.w.itibar)],
+        t1 > t0 ? [_t("Taht hazırlığı"), pctSigned(t1 - t0)] : null] });
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;
         journal(_t("Bölümün bütün hedeflerini tamamladın: ") + ch.title + ".", "olay", ["bolum"]);
-        if (S.w.chapter === 3) hooks.story(_t("Bütün fırsatları değerlendirdin"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Taht için elinden geleni yaptın.\n\nKütahya'da yaşamaya devam edebilir ya da Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin."));
+        if (S.w.chapter === 3) hooks.story(_t("Bütün fırsatları değerlendirdin"), _t("Yeni padişahın oğlu olarak ilk günlerin geride kaldı. Taht için elinden geleni yaptın.\n\nKütahya'da yaşamaya devam edebilir ya da Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin."));
       }
     }
   }
 }
 export const goalDone = g => S.w.goalsDone.includes(S.w.chapter + ":" + g.id);
+// Hedefler birer birer verilir (1.15): bulanık ekranla gelir, bitince listeden kalkar.
+const shownList = () => S.w.goalsShown ||= [];
+export const goalShown = g => shownList().includes(S.w.chapter + ":" + g.id);
+export const activeGoals = () => chapter().goals.filter(g => goalShown(g) && !goalDone(g));
+function revealGoal() {
+  if (activeGoals().length || R.scene || calloutOpen() || S.p.state !== "uyanik") return;
+  // ilk gün önce başlangıç görevi gelsin
+  if (hooks.guideWait && hooks.guideWait()) return;
+  const g = chapter().goals.find(x => !goalDone(x) && !goalShown(x));
+  if (!g) return;
+  shownList().push(S.w.chapter + ":" + g.id);
+  hooks.sound("page");
+  callout({ kind: "new", title: g.text.split(/[:(]/)[0].trim(), text: g.how || "" });
+  R.html.bugun = null; R.html.gorev = null;
+}
+// Taht hazırlığı yüzdesi (1.11.0): bütün bölümlerin hedefleri %60, itibar %20, bitirilen görevler ve büyük işler %20.
+export function tahtPct() {
+  if (!S) return 0;
+  const all = Object.entries(CHAPTERS).reduce((n, [, ch]) => n + ch.goals.length, 0);
+  const done = S.w.goalsDone.length;
+  const acc = ((S.w.gorev || {}).acc) || {};
+  const qd = Object.values(acc).filter(a => a && a.end === "done").length;
+  const big = [!!c().tahmin_dogru, arc("ferhad") >= 3, arc("casus") >= 4, ((S.w.race || {}).bestPlace || 9) <= 3].filter(Boolean).length;
+  const p = 60 * Math.min(1, done / all) + 20 * Math.min(1, (S.w.itibar ?? 10) / 60) + 10 * Math.min(1, qd / 4) + 10 * (big / 4);
+  return Math.max(0, Math.min(100, Math.round(p)));
+}
 
 // Her dakika: bölüm geçişleri ve ipuçlarının birleşmesi
+hooks.tahtPct = () => tahtPct();
 minuteListeners.push(m => {
   const k = c();
   checkGoals();
-  if (S.w.chapter === 1 && k.baba_yolda && S.p.state === "uyanik" && !R.scene) {
+  revealGoal();
+  if (k.taht && !k.taht_hazir && tahtPct() >= 100 && S.p.state === "uyanik" && !R.scene) {
+    k.taht_hazir = 1;
+    callout({ kind: "gold", title: _t("Tahta çıkabilirsin"), text: _t("Hazırlığın tamam. Zamanı geldiğinde tahta yürüyebilirsin; aradan yıllar geçecek."),
+      gains: [[_t("Taht hazırlığı"), pct(100)]],
+      buttons: [{ text: _t("Tahta çık"), main: true, fn: () => hooks.reign && hooks.reign() }, { text: _t("Biraz daha kal") }] });
+  }
+  if (S.w.chapter === 1 && k.baba_yolda && k.sabah !== 1 && !R.ulakAcik && S.p.state === "uyanik" && !R.scene) {
     S.w.chapter = 2;
     hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));
   }
   // Beşinci gün: haber resmen gelir (oyunun kurgusunda tarih sabitlenmiştir)
-  if (S.w.chapter === 2 && dayIndex() >= 5 && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
+  if (S.w.chapter === 2 && (dayIndex() >= 5 || k.bolum_bitti_2) && !k.taht && S.p.state === "uyanik" && m >= 480 && m < 1200 && !R.scene) {
     k.taht = 1; k.taht_gun = dayIndex();
     mapLearn("zig"); mapLearn("kanuni");
     S.w.chapter = 3;
     changeRel("anne", "guven", 3);
-    journal(_t("Annen seni dairesine çağırdı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
+    journal(_t("Haber açıklandı. Deden Sultan Süleyman, Zigetvar önlerinde vefat etmiş; ölümü ordu dönene kadar gizli tutulmuş. Baban İstanbul'a varmış ve tahta oturmuş. Artık padişahın oğlusun."), "dogrulanmis", ["taht"]);
     const ch3 = () => hooks.story(_t("Üçüncü bölüm: Yeni padişahın oğlu"),
-      _t("Bir ağa seni annenin dairesine çağırıyor. Annenin gözleri kızarmış ama sesi sakin:\n\n\"Deden Sultan Süleyman, Zigetvar önlerinde vefat etti. Ölümü gizli tutuldu. Baban İstanbul'a gitti; şimdi tahtta.\"\n\nSonra ekliyor: \"Artık padişahın oğlusun. Her sözün tartılacak.\"\n\nÖğrenme günlerin bitti. Bundan sonra yol senin: hedefler artık zorunlu değil, birer fırsat. İstediğin zaman Bugün sekmesindeki \"Yıllar geçsin\" kartından tahta yürüyebilirsin; ne kadar hazırlanırsan o gece şansın o kadar yüksek olur.") +
-      (k.tahmin_dogru ? _t("\n\nSonra sana dikkatle bakıyor: \"Sen bunu çoktan anlamıştın, değil mi? Yüzünden okudum. Kimseye söylemedin.\" Elini yanağına koyuyor. \"Aferin, oğlum. Sır tutan, devlet tutar.\"") : ""));
+      _t("Kapında bir ağa bekliyor: \"Valideniz sizi dairesine çağırıyor, şehzadem.\"\n\nBu sabah herkes önünde biraz daha derin eğiliyor. Artık padişahın oğlusun; her sözün tartılacak.\n\nÖğrenme günlerin bitti. Bundan sonraki hedefler zorunlu değil, birer fırsat. Hazır olduğunda Bugün sekmesindeki \"Tahta çık\" düğmesiyle tahta yürüyebilirsin."),
+      { text: _t("Annenin dairesine git"), fn: () => { const g = CHAPTERS[3].goals[0], key = "3:" + g.id; if (!shownList().includes(key)) shownList().push(key); hooks.goPlace && hooks.goPlace("anne"); } });
     if (k.tahmin_dogru) { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); }
-    const dark = { kicker: _t("Beşinci gün"), title: _t("Sultan Süleyman Han vefat etti"),
-      lines: [_t("Kırk altı yıl hüküm süren Kanunî, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
+    const dark = { kicker: dayIndex() >= 5 ? _t("Beşinci gün") : _t("Haber erken geldi"), title: _t("Sultan Süleyman Han vefat etti"),
+      lines: [_t("Kırk altı yıl hüküm süren Kanuni, Zigetvar önlerinde, kalenin düştüğü sabaha çıkamadı."),
         _t("Sadrazam Sokollu ölümü ordudan gizledi. Çadırda bir hekim, padişah sanki hastaymış gibi ilaç kaynattı."),
         _t("Baban Şehzade Selim gizli bir ulakla haberi aldı ve gece yarısı İstanbul'a at sürdü."),
         _t("Bir devrin sonu. Hanedanın yükü artık sizin omuzlarınızda; bir gün senin.")],
-      button: _t("Annenin dairesine koş") };
+      button: _t("Devam") };
     if (hooks.dark) hooks.dark(dark, ch3); else ch3();
   }
 });

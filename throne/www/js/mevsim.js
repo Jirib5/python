@@ -72,6 +72,14 @@ const IKLIM = {
       { t: _t("Narhı sıkı tut, vurgunculara ceza ver"), fx: g => { mod(g, "reaya", 3); mod(g, "esnaf", -3); return _t("Muhtesipler fırın fırın dolaştı. Ekmeği pahalı satan fırıncı dükkanının önünde teşhir edildi."); } },
       { t: _t("Kış biter, bekle"), fx: g => { mod(g, "reaya", -4); g.court.mev.ambar = Math.max(0, g.court.mev.ambar - 1.5); g.court.mev.sert = monthIdx(g) + 2; return _t("Kış uzun ve acımasız geçti. Mezarlıklar doldu."); } },
     ] }), fx: (M, g) => { M.sert = monthIdx(g) + 1; } },
+  veba: { mo: [5, 6, 7], scene: g => { const ds = !!(g.court.pad && g.court.pad.done && g.court.pad.done.darussifa != null); return { bg: "divan", t: _t("Veba"), who: ["hekim", adv(g)].filter(Boolean),
+    x: _t("Galata'ya yanaşan bir gemiyle gelen veba İstanbul'un mahallelerine yayıldı. Her sabah mezarlıklara yeni tabutlar taşınıyor; çarşıda dükkânların yarısı kapalı.") + (ds ? " " + _t("Darüşşifa'nın hekimleri gece gündüz çalışıyor; şehir öbür salgınlara göre daha dayanıklı.") : ""),
+    adv: [["hekim", ds ? _t("Darüşşifa hazır, padişahım. Hastaları ayırırsak salgını yavaşlatırız.") : _t("Hastaları ayıracak bir yerimiz yok, padişahım. Hiç değilse limanı kapatalım.")]],
+    ch: [
+      { t: _t("Limanı ve kapıları kapat, hastaları ayır"), fx: g => { fx.gold(g, -6); mod(g, "esnaf", -4); mod(g, "reaya", 2); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.99 : 0.97)); return _t("Gemiler açıkta bekletildi, hastalar Yedikule dışındaki çadırlara ayrıldı. Ticaret durdu; ama salgın yavaşladı."); } },
+      { t: ds ? _t("Darüşşifa'yı herkese aç, ilaç dağıt") : _t("Hekimleri mahallelere gönder"), cost: ds ? 6 : 10, fx: g => { mod(g, "reaya", 5); mod(g, "ulema", 1); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.985 : 0.96)); fx.pres(g, ds ? 2 : 0); return ds ? _t("Darüşşifa'nın kapıları gece gündüz açık kaldı. Halk \"padişahın hastanesi\" diye dua ediyor.") : _t("Hekimler mahalle mahalle dolaştı; elleri yetmedi ama halk yalnız bırakılmadığını gördü."); } },
+      { t: _t("Takdir-i İlahî; tevekkül et"), fx: g => { mod(g, "reaya", -3); fx.unrest(g, 0.02, 6); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.96 : 0.92)); return _t("Salgın yazın sonuna kadar sürdü. Binlerce kişi öldü; asker kaynağı da eridi."); } },
+    ] }; }, fx: (M, g) => { g.c.osm.unrest = clamp(g.c.osm.unrest + 0.01, 0, 0.6); } },
   bereket: { mo: [2, 3, 4], scene: g => ({ bg: "divan", t: _t("Bahar yağmurları"), who: ["koylu"],
     x: _t("Bu bahar yağmurlar tam vaktinde ve bol yağdı. Ekinler diz boyu; köylüler yılların en iyi harmanını bekliyor."),
     ch: [{ t: _t("Şükürler olsun"), main: true, fx: () => _t("Camilerde şükür duaları edildi.") }] }), fx: M => { M.kot -= 1.2; } },
@@ -118,16 +126,16 @@ export function mevsimMonth(g, R) {
     const w = [0.12 - sh * 0.04, 0.28 - sh * 0.05, 0.35 - sh * 0.02, 0.18 + sh * 0.06, 0.07 + sh * 0.05].map(x => Math.max(0.01, x));
     let r = Math.random() * w.reduce((a, b) => a + b), key = "orta";
     for (let i = 0; i < 5; i++) { r -= w[i]; if (r <= 0) { key = HKEYS[i]; break; } }
-    M.hasat = key; M.kot = 0; const gain = HASAT[key].v * (1 + M.lvl * 0.05);
+    M.hasat = key; M.kot = 0; const gain = HASAT[key].v * (1 + M.lvl * 0.05) * (1 + Math.min(0.3, (C.imarEkin || 0) * 0.02));   // İmar'ın tarla ve değirmenleri ambarı büyütür
     logEv(g, _t`Hasat: ${HASAT[key].t}`, _t`Bu yılın harmanı ${HASAT[key].t} geçti.`, "olay", ["osm"]); note(g, _t`Hasat ${HASAT[key].t}`);
-    if (key === "kitlik") mod(g, "reaya", -4);
+    if (key === "kitlik") { mod(g, "reaya", -4); M.kitN = (M.kitN || 0) + 1; }
     if (busy() < 3) R.events.push({ court: harvestScene(g, key, gain) }); else M.ambar = Math.min(ambarCap(M), M.ambar + gain);
     return;
   }
   // iklim olayları
   if (now >= M.nextIk && busy() < 2 && roll(0.08)) {
     const ids = Object.keys(IKLIM).filter(id => IKLIM[id].mo.includes(g.m));
-    if (ids.length) { const id = pick(ids), E = IKLIM[id]; E.fx(M, g); M.iklim = { id, at: now }; M.nextIk = now + 7 + Math.floor(Math.random() * 6); const sc = E.scene(g); note(g, sc.t); R.events.push({ court: sc }); }
+    if (ids.length) { const id = pick(ids), E = IKLIM[id]; E.fx(M, g); M.iklim = { id, at: now }; if (id === "veba") M.vebaN = (M.vebaN || 0) + 1; M.nextIk = now + 7 + Math.floor(Math.random() * 6); const sc = E.scene(g); note(g, sc.t); R.events.push({ court: sc }); }
   }
 }
 
@@ -182,7 +190,7 @@ const num1 = v => (Math.round(v * 10) / 10).toString();
 export function mevsimHtml(g) {
   const C = g.court, M = ensureMev(g), now = monthIdx(g), S = seasonOf(g.m), cap = ambarCap(M), nd = need(g);
   const left = nd ? M.ambar / nd : 99, low = M.ambar < 4;
-  let h = `<div class="hk-adl"><div><b>${esc(S.t)}</b></div><p class="rw-tip">${esc(S.x)}</p>${g.m >= 3 && g.m <= 6 && M.kot > 0.5 ? `<p class="mv-warn">${esc(_t("Bu yılın harmanı kötü bekleniyor."))}</p>` : g.m >= 3 && g.m <= 6 && M.kot < -0.5 ? `<p class="mv-good">${esc(_t("Bu yıl bereketli bir harman bekleniyor."))}</p>` : ""}</div>`;
+  let h = `<div class="hk-adl"><div><b>${esc(S.t)}</b></div><p>${esc(S.x)}</p>${g.m >= 3 && g.m <= 6 && M.kot > 0.5 ? `<p class="mv-warn">${esc(_t("Bu yılın harmanı kötü bekleniyor."))}</p>` : g.m >= 3 && g.m <= 6 && M.kot < -0.5 ? `<p class="mv-good">${esc(_t("Bu yıl bereketli bir harman bekleniyor."))}</p>` : ""}</div>`;
   h += `<div class="hk-adl"><div><b>${esc(_t("Devlet ambarı"))}</b> ${bar(M.ambar / cap * 100, low ? "#c0392b" : "#c9a24a")} <span>${esc(_t`${Math.round(M.ambar * 10)} / ${cap * 10} bin kile`)}</span></div>
     <p class="rw-tip">${esc(_t`Şehirler ve ordu her ay ${Math.round(nd * 10)} bin kile yiyor (savaş ve sefer daha çok yer). Ambar aşağı yukarı ${Math.floor(left)} ay yeter.`)}${M.hasat ? " " + esc(_t`Son hasat: ${HASAT[M.hasat].t}.`) : ""}</p>
     ${low ? `<p class="mv-warn">${esc(_t("Ambar boşalmak üzere! Boşalırsa şehirlerde ekmek bulunmaz; halk ayaklanır, ordunun morali düşer."))}</p>` : ""}

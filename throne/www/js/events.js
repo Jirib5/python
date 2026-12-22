@@ -16,6 +16,7 @@ import { addItibar, itibar } from "./horse.js";
 import { fmtTime, MIN, esc, meets, needWord } from "./util.js";
 import { talkerCanvas, hasTalker } from "./talker.js";
 import { playChess } from "./boards.js";
+import { drawYangin } from "./yanginart.js";
 
 const EV = () => (S.w.events = S.w.events || {});
 const st = id => EV()[id] || (EV()[id] = {});
@@ -291,7 +292,7 @@ const EVENTS = [
         ] },
       kimin: { t: _t`Hacı Ömer ellerini ovuşturuyor: "Ermeni çinici Agop Usta'nın fırını, şehzadem. Kütahya'nın en iyi ustası; Edirne'deki camiye çini yaptı. Yanında üç çırak çalışır."`, fx: () => { st("yangin").sordu = 1; }, c: "start" },
       kal: { t: _t`Muhafızlar koşarak iniyor. Akşama doğru duman inceliyor. Haber geliyor: üç dükkân yanmış, Agop Usta'nın fırını kül olmuş. Kimse ölmemiş.\n\nAkşam çarşıda konuşuyorlar: "Şehzade kapıdan seyretti."`, fx: () => journal(_t("Kütahya çarşısında yangın çıktı; muhafızları gönderdin, kendin gitmedin."), "olay") },
-      carsi: { t: _t`Çarşı cehennem gibi. Agop Usta'nın fırınından sıçrayan alevler bitişik dükkânların ahşap saçaklarını sarmış. Halk kova zinciri kurmuş ama kuyu uzak, su yetmiyor.\n\nAgop Usta, sakalı yanmış, bağırıyor: "Çırağım içeride! Garabet içeride!"`,
+      carsi: { art: "yangin", t: _t`Çarşı cehennem gibi. Agop Usta'nın fırınından sıçrayan alevler bitişik dükkânların ahşap saçaklarını sarmış. Halk kova zinciri kurmuş ama kuyu uzak, su yetmiyor.\n\nAgop Usta, sakalı yanmış, bağırıyor: "Çırağım içeride! Garabet içeride!"`,
         c: [
           { t: _t("⚔ Fırına dal, çırağı kurtar!"), to: "kurtar", min: 5, kind: "bedensel", physical: 10, tr: { cesaret: .8, kuvvet: .2 }, need: ["cesaret", 15], main: true },
           { t: _t("Muhafızlara emret: kapıyı kırsınlar, çırağı onlar alsın"), to: "emir", tr: { siyasi: .3, cesaret: .2 } },
@@ -311,7 +312,7 @@ const EVENTS = [
         ] },
       vakif: { t: _t`Kadı efendi ertesi gün hüccet yazıyor: yıkılan dükkânların zararı çarşı vakfından ödenecek. Dükkân sahipleri kapına gelip dua ediyor.`, next: "sonra" },
       kese: { t: _t`Kesenden otuz akçe sayıp dükkân sahiplerine veriyorsun. Biri, yaşlı bir semerci, akçeleri avucunda tutup ağlıyor: "Babanız da böyle yapardı."`, next: "sonra" },
-      sonra: { t: () => _t`Sonunda yangın sönüyor. Agop Usta, yüzü is içinde, önünde diz çöküyor.` + (st("yangin").kurtardi ? _t` "Garabet benim kardeşimin oğlu, şehzadem. Size bir borcum var; ömrüm yeter mi bilmem."` : ``)
+      sonra: { art: "yangin_son", t: () => _t`Sonunda yangın sönüyor. Agop Usta, yüzü is içinde, önünde diz çöküyor.` + (st("yangin").kurtardi ? _t` "Garabet benim kardeşimin oğlu, şehzadem. Size bir borcum var; ömrüm yeter mi bilmem."` : ``)
           + _t`\n\nCebinden yangından kurtardığı tek şeyi çıkarıyor: lacivert, mercan kırmızısı bir çini kâse.`,
         c: [
           { t: _t("Kâseyi kabul et"), to: "kabul", fx: () => grant("cini_kase") },
@@ -403,7 +404,7 @@ const EVENTS = [
           { t: _t`"Kanun; padişahın sözü."`, to: "kanun", tr: { cesaret: .2 } },
           { t: _t`"İkisi bir; Ebussuud Efendi'nin fetvaları kanunu şeriata bağlar."`, to: "ebussuud", tr: { siyasi: .6, zeka: .3 }, need: ["zeka", 13], main: true },
         ] },
-      seriat: { t: _t`Müderris memnun. Hocan hafifçe gülümsüyor. "Doğru, ama eksik," diyor müderris. "Dedeniz Kanunî hazretleri kanunlarını Şeyhülislam'a onaylatmadan çıkarmadı."` },
+      seriat: { t: _t`Müderris memnun. Hocan hafifçe gülümsüyor. "Doğru, ama eksik," diyor müderris. "Dedeniz Kanuni hazretleri kanunlarını Şeyhülislam'a onaylatmadan çıkarmadı."` },
       kanun: { t: _t`Müderrisin yüzü bir an kararıyor. "Padişahın sözü kılıçtır, şehzadem; ama kılıcın da kını var." Hocan araya giriyor, konuyu değiştiriyor. Çıkarken sana fısıldıyor: "Bu cevabı bir daha sarayda verme."`, fx: () => changeRel("hoca", "guven", -1) },
       ebussuud: { t: _t`Bir sessizlik. Sonra müderris gülüyor: "Bu çocuk on altı yaşında mı? Sinan Efendi, siz ne öğrettiniz!" Hocan ilk kez açıkça gülümsüyor.\n\n"Bursa'da medrese kapımız size açık, şehzadem. Gerçi sizi divanda görmeyi umarım."`,
         fx: () => { addItibar(1, _t("Münazarada parladın:")); changeRel("hoca", "sevgi", 3); changeRel("hoca", "saygi", 3); } },
@@ -506,12 +507,14 @@ function play(sc, ev, id, r) {
   if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = 0; }
   while (n && guard++ < 8) {
     if (n.nod) sc.nodAt = performance.now() + 700;
+    if (n.art) setArt(sc, n.art);
     const t = typeof n.t === "function" ? n.t() : (n.t || "");
     if (n.fx) n.fx();
     if (t) text += (text ? "\n\n" : "") + t;
     if (!n.next) break;
     n = ev.n[n.next];
   }
+  if (sc.artOn) sc.speaker = null;   // olay resmi kendi kişilerini çizer
   if (!n) { endEvent(ev); sc.speaker = null; sc.after(text || ev.title, r); return; }
   const list = nodeChoices(ev, n).filter(o => !o.if || o.if());
   if (!list.length) { endEvent(ev); sc.speaker = null; sc.after(text, r); return; }
@@ -536,6 +539,15 @@ function play(sc, ev, id, r) {
       play(sc, ev, typeof o.to === "function" ? o.to() : o.to, res);
     } };
   }));
+}
+// Olayın bir düğümü kendi resmini açabilir (ör. yangın): mekânın resmi o sahne boyunca yerini ona bırakır.
+const ARTS = { yangin: (ctx, w, h) => drawYangin(ctx, w, h, performance.now() / 1000, "yan"), yangin_son: (ctx, w, h) => drawYangin(ctx, w, h, performance.now() / 1000, "son") };
+function setArt(sc, id) {
+  if (!sc.draw0) sc.draw0 = sc.draw;
+  const f = ARTS[id]; if (!f) return;
+  sc.artOn = id; sc.draw = f;
+  const prevLeave = sc.after;
+  if (!sc.artHooked) { sc.artHooked = true; sc.after = (...a) => { sc.draw = sc.draw0; sc.artOn = null; sc.artHooked = false; sc.after = prevLeave; return prevLeave.apply(sc, a); }; }
 }
 function endEvent(ev) {
   const s = st(ev.id); if (s.done != null) return;
@@ -568,6 +580,7 @@ hooks.todayEvents = () => {
 function canInvite() {
   if (!S || R.hold || R.spend || R.travelling || S.p.state !== "uyanik") return false;
   if (R.scene && (R.scene.busy || R.scene.life === "sofra")) return false;
+  if (document.querySelector(".bov, #shelf, #og")) return false;   // mini oyun, tahta ya da kitaplık açıkken bekle; bitince haber verilir
   const md = document.getElementById("modal"), tl = document.getElementById("title");
   return md && md.hidden && (!tl || tl.hidden);
 }
@@ -582,7 +595,7 @@ minuteListeners.push(() => {
 minuteListeners.push(() => {
   if (!canInvite()) return;
   const d = dayIndex(), m = mod();
-  const ev = EVENTS.find(e => open(e) && st(e.id).inv !== d && e.to - m >= 25);
+  const ev = EVENTS.find(e => open(e) && st(e.id).inv !== d && e.to - m >= 10);
   if (!ev) return;
   st(ev.id).inv = d;
   const here = S.p.loc === ev.place && R.scene;
@@ -599,6 +612,23 @@ minuteListeners.push(() => {
   ], "", true);
   document.getElementById("modal").classList.add("invm");
   const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: "endiseli" });
+});
+
+// Bir işle meşgulken (okçuluk, ders, kitap, mini oyun…) başlayan olay: iş bitince haber verilir.
+// Olay hâlâ sürüyorsa yukarıdaki davet zaten gelir; biterse "meşgulken oldu" notu düşer.
+minuteListeners.push(() => {
+  if (!S) return;
+  const d = dayIndex(), m = mod();
+  if (!canInvite()) {
+    if (S.p.state !== "uyanik") return;
+    for (const e of EVENTS) if (open(e) && st(e.id).inv !== d) st(e.id).pend = d;
+    return;
+  }
+  const gone = EVENTS.filter(e => st(e.id).pend === d && st(e.id).inv !== d && !(open(e) && e.to - m >= 10));
+  for (const e of gone) {
+    st(e.id).inv = d; st(e.id).pend = -1;
+    hooks.notice("★ " + e.title, _t("Sen bir işle meşgulken başladı. Yer: ") + PLACES[e.place].name + ". " + (open(e) ? _t("Son dakikalar; koşarsan yetişebilirsin.") : _t("Bu kez kaçırdın.")), "gold");
+  }
 });
 
 // Kaçırılan olaylar: sen gelmeden de bir şeyler olur; ertesi sabah kısa bir haber gelir (yalnız olmuş olanı söyler).

@@ -7,7 +7,7 @@ import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
 import { earn, pay, akce } from "./shop.js";
 import { addItibar } from "./horse.js";
-import { weekday, dateFor } from "./util.js";
+import { weekday, weekdayNo, dateFor } from "./util.js";
 
 export const HMONTHS = [_t("Muharrem"), _t("Safer"), _t("Rebiülevvel"), _t("Rebiülahir"), _t("Cemaziyelevvel"), _t("Cemaziyelahir"), _t("Recep"), _t("Şaban"), _t("Ramazan"), _t("Şevval"), _t("Zilkade"), _t("Zilhicce")];
 const LEAP = [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29];
@@ -34,7 +34,7 @@ export function holy(di = dayIndex()) {
   if (m === 1 && d === 1) return { id: "yilbasi", name: _t("Hicrî yılbaşı"), kind: "gun", short: _t("Yeni Hicrî yıl başladı.") };
   if (m === 1 && d === 10) return { id: "asure", name: _t("Aşure Günü"), kind: "gun", short: _t("Kazanlarda aşure kaynıyor; komşuya dağıtılır.") };
   if (m === 3 && d === 12) return { id: "mevlid", name: _t("Mevlid Kandili"), kind: "kandil", short: _t("Peygamber Efendimizin doğduğu gece. Mevlid okunur.") };
-  if (m === 7 && d <= 6 && weekday(di) === "Perşembe") return { id: "regaib", name: _t("Regaib Kandili"), kind: "kandil", short: _t("Üç Ayların ilk kandili.") };
+  if (m === 7 && d <= 6 && weekdayNo(di) === 3) return { id: "regaib", name: _t("Regaib Kandili"), kind: "kandil", short: _t("Üç Ayların ilk kandili.") };
   if (m === 7 && d === 26) return { id: "mirac", name: _t("Miraç Kandili"), kind: "kandil", short: _t("Miraç gecesi; camiler kandillerle donanır.") };
   if (m === 8 && d === 14) return { id: "berat", name: _t("Berat Kandili"), kind: "kandil", short: _t("Berat gecesi; dualar edilir, helva dağıtılır.") };
   if (m === 9 && d === 1) return { id: "ramazan", name: _t("Ramazan'ın ilk günü"), kind: "ay", short: _t("Oruç başladı. Akşam sofrası iftar sofrasıdır.") };
@@ -137,7 +137,7 @@ sceneExtras.push((sc, place) => {
       const r = await sc.run({ title: h.name, minutes: 20, kind: "zihinsel", traits: { sabir: .4 }, who: place === "anne" ? "anne" : null });
       mark("kandil");
       if (place === "anne") changeRel("anne", "sevgi", 3);
-      const ilahi = h.id !== "mevlid" ? "" : place === "anne" ? _t` Annenin cariyesi Süleyman Çelebi'nin mevlidini okuyor: "Allah adın zikredelim evvela…" Annenin gözleri doluyor.` : _t` Uzaktan, camiden mevlid sesi geliyor: "Allah adın zikredelim evvela…"`;
+      const ilahi = h.id !== "mevlid" ? "" : place === "anne" ? _t` Annenin kalfası Süleyman Çelebi'nin mevlidini okuyor: "Allah adın zikredelim evvela…" Annenin gözleri doluyor.` : _t` Uzaktan, camiden mevlid sesi geliyor: "Allah adın zikredelim evvela…"`;
       sc.after(_t`Pencereden şehrin minarelerine bakıyorsun; şerefeler kandillerle donanmış.` + ilahi + _t` İçine tuhaf bir huzur doluyor.`, r);
     } });
   }

@@ -198,14 +198,14 @@ PLACE_ALIAS.hazine = {
   },
 };
 
-// Eski belgeler: her okuma birini ortaya çıkarır. Çoğu siyasî bilgi verir; demir anahtar ileride bir kapıyı açar.
+// Eski belgeler: her okuma birini ortaya çıkarır. Çoğu siyasi bilgi verir; demir anahtar ileride bir kapıyı açar.
 const DOCS = [
   { id: "ceyiz", t: _t("Germiyan çeyiz defteri (1381)"), x: _t("Sararmış bir defter. Germiyanoğlu Süleyman Şah, kızı Devlet Hatun'u Yıldırım Bayezid'e verirken Kütahya'yı da çeyiz olarak vermiş. Şehrin o günkü gelirleri tek tek yazılı: bağlar, değirmenler, hamamlar. Bu saray bir düğün hediyesiymiş.") },
   { id: "yakub", t: _t("II. Yakub Bey'in vasiyeti"), x: _t("Son Germiyan beyi II. Yakub Bey'in vasiyetinin bir sureti. Oğlu olmayan bey, beyliğini Sultan II. Murad'a bırakmış. Kan dökülmeden el değiştiren bir ülke; satırları iki kez okuyorsun.") },
   { id: "tahrir", t: _t("Kütahya sancağının tahrir defteri"), x: _t("Köy köy hane sayıları, tımarlar, vakıflar, bacların miktarı. Divanda avarızın neden hane sayısına göre bölündüğünü şimdi daha iyi anlıyorsun: her şey bu defterde yazılı.") },
   { id: "caldiran", t: _t("Çaldıran fetihnamesi (1514)"), x: _t("Yavuz Sultan Selim'in Çaldıran zaferini sancaklara bildiren fetihnamenin bir sureti. Toplar, arabalar, kaçan Şah İsmail… Altında Kütahya sancakbeyinin, 'okundu' notu ve mührü var.") },
   { id: "bayezid", t: _t("Amcan Şehzade Bayezid'in mektup müsveddesi"), x: _t("Amcan Bayezid de bir zamanlar bu sarayda sancakbeyiymiş. Babasına yazdığı bir mektubun müsveddesi: satırların arası kırgınlık dolu, bazı kelimelerin üstü çizilmiş. Sonunu biliyorsun. Kâğıdı yavaşça katlıyorsun.") },
-  { id: "piri", t: _t("Pîrî Reis'in bir harita sureti"), x: _t("Ceylan derisine çizilmiş bir kıyı haritası: Ege'nin adaları, limanlar, sığlıklar, rüzgâr gülleri. Köşesinde Pîrî Reis'in adı. Denizi hiç görmemiş biri için bile, kıyıların ne kadar değerli olduğu belli.") },
+  { id: "piri", t: _t("Piri Reis'in bir harita sureti"), x: _t("Ceylan derisine çizilmiş bir kıyı haritası: Ege'nin adaları, limanlar, sığlıklar, rüzgâr gülleri. Köşesinde Piri Reis'in adı. Denizi hiç görmemiş biri için bile, kıyıların ne kadar değerli olduğu belli.") },
   { id: "matrakci", t: _t("Matrakçı Nasuh'un menzil resimleri"), x: _t("Irakeyn seferinin menzillerini gösteren renkli resimlerin birkaç yaprağı: şehirler, köprüler, kervansaraylar, yollar. Ordu bir şehirden ötekine böyle yürüyormuş; her menzilde bir konak, her konakta bir hesap.") },
   { id: "venedik", t: _t("Venedik balyosunun mektubu"), x: _t("İtalyanca yazılmış, yanına Türkçesi eklenmiş bir mektup. Balyos, buğday fiyatlarını ve Akdeniz'deki korsanları soruyor; satır aralarında Venedik'in en çok neyden korktuğu belli: ticaret yollarının kapanmasından.") },
   { id: "darphane", t: _t("Darphane defteri"), x: _t("Akçenin kaç dirhem gümüşle basıldığını gösteren bir defter. Kenarda bir not: 'Ayar düşerse çarşı önce duyar, asker sonra.' Bir akçenin içinde bir devletin sağlığı saklıymış.") },
@@ -378,9 +378,9 @@ SCENES.mahzen = () => {
     if (Math.random() >= MZ_RISK) return null;
     const who = fatherAway() ? "anne" : "baba";
     changeRel(who, "korku", 10); changeRel(who, "guven", -5); MZ().yakal++;
-    journal(who === "baba" ? _t("Mahzene inerken babanın adamlarından biri seni gördü. Baban öğrendi.") : _t("Mahzene inerken bir cariye seni gördü. Annen öğrendi."), "olay", ["mahzen"]);
+    journal(who === "baba" ? _t("Mahzene inerken babanın adamlarından biri seni gördü. Baban öğrendi.") : _t("Mahzene inerken annenin kalfası seni gördü. Annen öğrendi."), "olay", ["mahzen"]);
     return who === "baba" ? _t("Tünelin ağzına vardığında arkandan bir ses: babanın çuhadarı! Seni selamlığa götürüyor. Baban uzun uzun bakıyor: \"Bu sarayın altında ne işin var, oğlum? Bilmediğim yolları bilen şehzade, bir gün bana da yol gösterir mi?\" Gözlerinde öfkeden çok şüphe var.\n\nBabanın sana güveni azaldı; senden çekinmeye başladı.")
-      : _t("Basamakları inerken yukarıdan bir fener: annenin cariyelerinden biri! Akşam annen seni yanına çağırıyor, sesi titriyor: \"Mahzende ne arıyorsun? O tüneller ölüme de gider, oğlum. Bir daha duymayayım.\"\n\nAnnenin sana güveni azaldı; senin için korkuyor.");
+      : _t("Basamakları inerken yukarıdan bir fener: annenin kalfası! Akşam annen seni yanına çağırıyor, sesi titriyor: \"Mahzende ne arıyorsun? O tüneller ölüme de gider, oğlum. Bir daha duymayayım.\"\n\nAnnenin sana güveni azaldı; senin için korkuyor.");
   }
   async function tunnel1() {
     MZ().used.t1 = dayIndex();
@@ -458,7 +458,7 @@ const PAGES = [
   { q: _t("İkinci sayfa: \"Güneş yılı üç yüz altmış beş gün; kamerî yıl üç yüz elli dört. Ramazan her yıl kaç gün öne gelir?\""), a: [_t("On bir gün"), _t("Beş gün"), _t("Otuz gün")] },
   { q: _t("Üçüncü sayfa: \"Yedi Kardeş'in (Büyükayı) kepçesinin ucundaki iki yıldızı çizgiyle uzat; seni kıpırdamayan yıldıza götürür.\" O yıldız hangisi?"), a: [_t("Kutup Yıldızı"), _t("Zühre"), _t("Ülker")] },
   { q: _t("Dördüncü sayfa: \"Uluğ Bey'in zîci benim kitabımdır; rasathanesi Timur'un başkentindeydi.\" Hangi şehir?"), a: [_t("Semerkant"), _t("Bağdat"), _t("Tebriz")] },
-  { q: _t("Beşinci sayfa: \"Uluğ Bey'in talebesi Ali Kuşçu, İstanbul'u alan padişahın davetiyle Ayasofya'da ders verdi.\" Hangi padişah?"), a: [_t("Fatih Sultan Mehmed"), _t("Yavuz Sultan Selim"), _t("Kanunî Sultan Süleyman")] },
+  { q: _t("Beşinci sayfa: \"Uluğ Bey'in talebesi Ali Kuşçu, İstanbul'u alan padişahın davetiyle Ayasofya'da ders verdi.\" Hangi padişah?"), a: [_t("Fatih Sultan Mehmed"), _t("Yavuz Sultan Selim"), _t("Kanuni Sultan Süleyman")] },
   { q: _t("Altıncı sayfa: \"Ay kendi ışığıyla değil, güneşin ışığıyla parlar. Yer, ikisinin arasına girince ne olur?\""), a: [_t("Ay tutulur"), _t("Güneş tutulur"), _t("Yeni ay doğar")] },
   { q: _t("Yedinci sayfa: \"Bu pirinç levhanın halkasından tutup asarsın; alidadla yıldızın yüksekliğini ölçer, gecenin saatini bulursun.\" Bu alet hangisi?"), a: [_t("Usturlab"), _t("Kum saati"), _t("Pusula")] },
   { q: _t("Sekizinci sayfa: \"Camilerin yanında bir oda vardır; orada oturan, güneşin gölgesinden namaz vakitlerini hesaplar.\" Ona ne denir?"), a: [_t("Muvakkit"), _t("Müezzin"), _t("Kadı")] },

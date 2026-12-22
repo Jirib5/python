@@ -6,13 +6,17 @@
 import { _t, isEN, ord } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
-import { sky, hills, castle, castleHill, cypress } from "./flat.js";
+import { sky, hills } from "./flat.js";
+import { ufuk } from "./ufuk.js";
+import { person, ME } from "./life.js";
 import { gallopHorse } from "./anim.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const topOf = hiz => 28 + hiz * 0.26;
+// rakip binicilerin yüzleri birbirinden ayrı
+export const BINICI = [{ beard: "#1a100a", beardLen: 0.5, skin: "#c4906c", rank: "aga", seed: 1 }, { beard: "#8a5a2a", beardLen: 0.8, skin: "#e0b48e", head: "bork", seed: 2 }, { beard: "#4a3018", beardLen: 1, skin: "#d0a07a", rank: "aga", seed: 3 }, { beard: "#9a948a", beardLen: 1.2, skin: "#c89a78", rank: "aga", seed: 5 }];
 const LEAP = 0.56;   // havada kalma süresi (sn)
 
 export function horseRace(cv, o) {
@@ -140,17 +144,17 @@ export function horseRace(cv, o) {
 
     // ---------- çizim
     function draw(ctx, w, h) {
-      const px = w / (w < 560 ? 130 : 170), camX = me.pos - (w * 0.34) / px, sx = x => (x - camX) * px;
+      // kamera yumuşak izler: atın ani hızlanması arka planı sarsmasın
+      const px = w / (w < 560 ? 130 : 170), camT = me.pos - (w * 0.34) / px;
+      st.cam = st.cam == null || Math.abs(camT - st.cam) > 60 ? camT : st.cam + (camT - st.cam) * 0.2;
+      const camX = st.cam, sx = x => (x - camX) * px;
       const t = (performance.now() - st.t0) / 1000;
       const laneY = i => h * (0.615 + i * 0.062), laneS = i => Math.min(h * 0.19, w * (w < 560 ? 0.19 : 0.14)) * (0.8 + i * 0.07);
       // gökyüzü, dağlar, kale
       sky(ctx, m, 0, 0, w, h * 0.6, t, wet ? 1 : 0);
       hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, camX * px * 0.04);
-      const kx = w * 0.85 - (camX * px) * 0.06, s0 = Math.min(w, h);
-      if (kx > -w * 0.5 && kx < w * 1.5) { castleHill(ctx, kx, h * 0.43, s0 * 0.26, h * 0.56, "#8aa07e"); castle(ctx, kx, h * 0.43, s0 * 0.26, t); }
-      hills(ctx, "#86a07c", 0, h * 0.53, w, h * 0.04, 2.4, camX * px * 0.2);
-      const gap = w * 0.3;
-      for (let i = 0; i < 6; i++) cypress(ctx, ((i * gap - camX * px * 0.35) % (w + gap) + w + gap) % (w + gap) - gap * 0.4, h * 0.575, s0 * 0.16, t);
+      const s0 = Math.min(w, h);
+      ufuk(ctx, w, h, camX * px * 0.07);
       // çayır ve koşu yolu
       ctx.fillStyle = "#a7b46a"; ctx.fillRect(0, h * 0.565, w, h * 0.44);
       ctx.fillStyle = "#cdb489"; ctx.fillRect(0, h * 0.59, w, h * 0.29);
@@ -195,7 +199,7 @@ export function horseRace(cv, o) {
           E(ctx, "#5a3a24", x - s * 0.5, y + s * 0.12, s * 0.22, s * 0.06); E(ctx, r.robe, x - s * 0.55, y + s * 0.08, s * 0.16, s * 0.07); E(ctx, "#d9b48f", x - s * 0.72, y + s * 0.06, s * 0.06, s * 0.06);
         } else {
           gallopHorse(ctx, x, y - air * s * 0.5, s, r.air > 0 ? 0.15 : r.ph, { coat: r.coat, mane: r.mane, tack, speed: 1,
-            rider: { robe: r.robe, trim: r.you ? rider.look.trim : "#e3c06a", plume: r.you ? rider.look.plume : null, head: r.you ? null : "takke" } });
+            rider: { ...(r.you ? ME : BINICI[r.lane % 4]), robe: r.robe, trim: r.you ? rider.look.trim : "#e3c06a", plume: r.you ? rider.look.plume : null } });
         }
         if (!r.you && st.phase !== "count") { tag(ctx, r.short || r.name.split(" ").pop(), x, y - s * 1.3, h); }
         if (r.you) { ctx.fillStyle = "#E8C27A"; ctx.beginPath(); ctx.moveTo(x, y - s * 1.32 - air * s * 0.5); ctx.lineTo(x - 7, y - s * 1.45 - air * s * 0.5); ctx.lineTo(x + 7, y - s * 1.45 - air * s * 0.5); ctx.fill(); }
@@ -374,26 +378,44 @@ function crowd(ctx, x, y, px, t, col) {
     ctx.strokeStyle = "#4a2e18"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, y - th); ctx.lineTo(tx, y - th - 16); ctx.stroke();
     ctx.fillStyle = "#c3263a"; ctx.beginPath(); ctx.moveTo(tx, y - th - 16); ctx.lineTo(tx + 12 + Math.sin(t * 5 + i) * 2, y - th - 12); ctx.lineTo(tx, y - th - 8); ctx.fill();
   }
-  const robes = ["#7a1f2b", "#2f4a6e", "#5a3a2a", "#2f6b55", "#8a6a2a", "#efe6d2"];
-  for (let i = 0; i < 16; i++) {
-    const hx = x - 110 + i * 15, b = Math.abs(Math.sin(t * 4 + i * 1.3)) * 4;
-    E(ctx, robes[i % robes.length], hx, y - 6 - b * 0.4, 6, 9); E(ctx, "#d9b48f", hx, y - 18 - b, 4, 4); E(ctx, "#f2ead8", hx, y - 22 - b, 5, 3.5);
-  }
+  // seyirciler: tek tek insanlar, sevinince elleri havaya kalkar
+  const robes = ["#7a1f2b", "#2f4a6e", "#5a3a2a", "#2f6b55", "#8a6a2a", "#4a3a5a"], hats = ["sarik", "bork", "sarik", "takke", "yasmak", "sarik"];
+  for (let i = 0; i < 13; i++) { const n = i * 7 % 11, up = Math.sin(t * 3 + i * 1.7) > 0.35, ps = 46 + (i % 3) * 3;
+    person(ctx, x - 115 + i * 19, y + (i % 2) * 5, ps, { t: t + i, act: "stand", dir: i % 2 ? 1 : -1, robe: robes[i % 6], hat: hats[(i * 5 + 1) % 6], beard: hats[(i * 5 + 1) % 6] === "yasmak" ? null : ["#2a1a10", "#6a4a2a", "#8a8078"][n % 3], beardLen: 0.3 + (n % 4) * 0.2, seed: n, armTo: up && hats[(i * 5 + 1) % 6] !== "yasmak" ? [0.2, -1.0] : undefined }); }
 }
+// Engeller açıkça görünsün: çit kırmızı-beyaz boyalı çift sırıklı, dibinde çalı; hendekte su ve iki yanında taş kenar.
+// Engelin önünde, yolun kenarında üçgen bir uyarı bayrağı durur.
 function obstacle(ctx, x, h, laneY, px, kind) {
   const top = laneY(0) - h * 0.03, bot = laneY(3) + h * 0.03, sk = h * 0.08;
   const X = y => x + (y - top) / (bot - top) * sk;
+  // uyarı bayrağı (yolun üst kenarında, engelin hemen önünde)
+  const fx = X(top) - h * 0.05, fy = top - h * 0.005;
+  ctx.strokeStyle = "#4a2e18"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - h * 0.085); ctx.stroke();
+  ctx.fillStyle = kind === "hendek" ? "#2f6aa0" : "#c3263a"; ctx.beginPath(); ctx.moveTo(fx, fy - h * 0.085); ctx.lineTo(fx + h * 0.04, fy - h * 0.07); ctx.lineTo(fx, fy - h * 0.055); ctx.fill();
   if (kind === "hendek") {
-    ctx.fillStyle = "#6a4a2a"; ctx.beginPath(); ctx.moveTo(X(top) - 14, top); ctx.lineTo(X(top) + 14, top); ctx.lineTo(X(bot) + 18, bot); ctx.lineTo(X(bot) - 18, bot); ctx.fill();
-    ctx.fillStyle = "#5a8ab0"; ctx.beginPath(); ctx.moveTo(X(top) - 10, top + 3); ctx.lineTo(X(top) + 10, top + 3); ctx.lineTo(X(bot) + 13, bot - 3); ctx.lineTo(X(bot) - 13, bot - 3); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(top + 20), top + 20); ctx.lineTo(X(bot - 20), bot - 20); ctx.stroke();
+    const wd = Math.max(16, h * 0.035);
+    ctx.fillStyle = "#5a3e22"; ctx.beginPath(); ctx.moveTo(X(top) - wd, top); ctx.lineTo(X(top) + wd, top); ctx.lineTo(X(bot) + wd * 1.3, bot); ctx.lineTo(X(bot) - wd * 1.3, bot); ctx.fill();
+    ctx.fillStyle = "#4f86b8"; ctx.beginPath(); ctx.moveTo(X(top) - wd * 0.72, top + 3); ctx.lineTo(X(top) + wd * 0.72, top + 3); ctx.lineTo(X(bot) + wd * 0.95, bot - 3); ctx.lineTo(X(bot) - wd * 0.95, bot - 3); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1.5; for (const k of [0.3, 0.65]) { const y = top + (bot - top) * k; ctx.beginPath(); ctx.moveTo(X(y) - wd * 0.4, y); ctx.lineTo(X(y) + wd * 0.3, y + 3); ctx.stroke(); }
+    // taş kenarlar
+    for (let i = 0; i <= 6; i++) { const y = top + (bot - top) * i / 6; for (const sgn of [-1, 1]) E(ctx, i % 2 ? "#b8ad98" : "#a09682", X(y) + sgn * wd * (1 + i * 0.05), y, h * 0.012, h * 0.008); }
   } else {
-    ctx.strokeStyle = "#6a4426"; ctx.lineCap = "round";
-    for (let i = 0; i <= 4; i++) { const y = top + (bot - top) * i / 4; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(y), y); ctx.lineTo(X(y), y - h * 0.05); ctx.stroke(); }
-    ctx.lineWidth = 5; ctx.strokeStyle = "#8a5a34";
-    for (const dy of [0.03, 0.045]) { ctx.beginPath(); ctx.moveTo(X(top), top - h * dy); ctx.lineTo(X(bot), bot - h * dy); ctx.stroke(); }
-    ctx.lineWidth = 2; ctx.strokeStyle = "#d8c8a0";
-    ctx.beginPath(); ctx.moveTo(X(top), top - h * 0.05); ctx.lineTo(X(bot), bot - h * 0.05); ctx.stroke();
+    const ph = h * 0.075;
+    // dipte yeşil çalı
+    for (let i = 0; i <= 8; i++) { const y = top + (bot - top) * i / 8; E(ctx, i % 2 ? "#4a7a36" : "#3f6a2e", X(y), y - h * 0.008, h * 0.022, h * 0.016); }
+    // dikmeler
+    ctx.strokeStyle = "#5a3a20"; ctx.lineCap = "round";
+    for (let i = 0; i <= 3; i++) { const y = top + (bot - top) * i / 3; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(y), y); ctx.lineTo(X(y), y - ph * 1.1); ctx.stroke(); }
+    // kırmızı-beyaz boyalı iki sırık
+    for (const dy of [0.55, 0.95]) {
+      const seg = 6;
+      for (let k = 0; k < seg; k++) {
+        const y0 = top + (bot - top) * k / seg, y1 = top + (bot - top) * (k + 1) / seg;
+        ctx.strokeStyle = k % 2 ? "#f4efe4" : "#c3263a"; ctx.lineWidth = 6; ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(X(y0), y0 - ph * dy); ctx.lineTo(X(y1), y1 - ph * dy); ctx.stroke();
+      }
+    }
+    ctx.lineCap = "round";
   }
 }
 function tag(ctx, text, x, y, h) {

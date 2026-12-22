@@ -3,6 +3,7 @@ import { _t } from "./i18n.js";
 import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
+import { callout, ART } from "./callout.js";
 
 // ============================================================ zaman
 // spend: oyun saatini hızlıca ileri sarar, bitince söz (Promise) çözülür.
@@ -57,7 +58,9 @@ export async function travel(to) {
   const from = S.p.loc;
   S.p.travel = { from, to, start: S.t, min };
   setState("yolda");
-  await spend(min);
+  let iv = null;
+  if (hooks.stepSound) { let k = 0; iv = setInterval(() => hooks.stepSound(k++ % 2 ? from : to), 420); }
+  try { await spend(min); } finally { if (iv) clearInterval(iv); }
   S.p.travel = null;
   setLoc(to);
   setState("uyanik");
@@ -71,6 +74,9 @@ export function placeBlock(id) {
   if (pl.hours && !isBetween(pl.hours[0], pl.hours[1])) return pl.name + " " + fmtTime(pl.hours[0]) + " ile " + fmtTime(pl.hours[1]) + _t(" arasında açık.");
   return "";
 }
+
+// Yalnızca saat yüzünden kapalı mı? (O zaman oyuncu kapısına kadar yürür, orada öğrenir.)
+export const placeClosedOnly = id => { const pl = PLACES[id]; return !!(pl && pl.hours && S.p.state === "uyanik" && !isBetween(pl.hours[0], pl.hours[1])); };
 
 // ============================================================ beden
 // Dayanıklılık bedensel, sabır zihinsel yorgunluğun birikmesini yavaşlatır.
@@ -147,7 +153,7 @@ export function growTrait(id, amount) {
   const before = S.p.traits[id];
   // Kayıp: kötü karar, rüşvet, korkaklık. Kazançtaki yavaşlama kayıpta yok.
   if (amount < 0) { S.p.traits[id] = Math.max(0, before + amount); return S.p.traits[id] - before; }
-  S.p.traits[id] = Math.min(100, before + amount * traitRate(before));
+  S.p.traits[id] = Math.min(100, before + amount * traitRate(before) * (hooks.zorKat ? hooks.zorKat() : 1));
   return S.p.traits[id] - before;
 }
 
@@ -201,8 +207,8 @@ export async function sleep(minutes) {
   let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
   if (slept < 360) text += _t(" Kısa bir uykuydu; tam dinlenemedin.");
   journal(text, "beden");
-  if (hooks.dreamWake) hooks.dreamWake(slept);
-  if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news"); }
+  if (hooks.dreamWake && !R.ulakUyku) hooks.dreamWake(slept);
+  if (S.w.counters.sabah === 1 && !R.scene && hooks.ulakAc) hooks.ulakAc();   // "Baban yok"
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
@@ -221,8 +227,24 @@ export function startDay() {
 
 function worldMinute() {
   const m = mod(), w = S.w, c = w.counters;
-  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor") hooks.toast(_t("Akşam sofrası 19:00'da annenin dairesinde kurulacak."));
-  else if (m === C.DINNER_START && w.dinner === "bekliyor") hooks.toast(fatherAway() ? _t("Sofra kuruldu. Annen seni bekliyor.") : _t("Sofra kuruldu. Annen ve baban seni bekliyor."));
+  const awake = S.p.state === "uyanik";
+  if (m === C.DINNER_REMINDER && w.dinner === "bekliyor" && awake) {
+    const here = S.p.loc === "anne";
+    const far = !here && PLACES[S.p.loc] ? _t("Buradan yürüyerek ") + fmtDur(walkMinutes(S.p.loc, "anne")) + "." : "";
+    callout({ kind: "call", kicker: _t("Yarım saat sonra"), title: _t("Akşam sofrası"), key: "sofra1",
+      text: (here ? _t("Annenin dairesinde sofra hazırlanıyor; burada kal, 19:00'da oturursun.") : _t("Sofra 19:00'da annenin dairesinde kurulacak. ") + far) + " " + (fatherAway() ? _t("Annen seni bekleyecek.") : _t("Annen ve baban seni bekleyecek.")),
+      gains: [[_t("Annenin sevgisi"), "+2"], [_t("Kaçırırsan"), "−1"]],
+      buttons: here ? [] : [{ text: _t("Annenin dairesine git"), main: true, fn: () => hooks.goPlace && hooks.goPlace("anne") }, { text: _t("Birazdan") }] });
+  }
+  else if (m === C.DINNER_START && w.dinner === "bekliyor" && awake) {
+    const here = S.p.loc === "anne";
+    callout({ kind: "call", kicker: _t("Saat 19:00"), title: _t("Sofra kuruldu"), art: ART.sofra, key: "sofra2",
+      text: (fatherAway() ? _t("Sini yere indi, tabaklar dizildi. Annen seni bekliyor.") : _t("Sini yere indi, tabaklar dizildi. Annen ve baban seni bekliyor.")) + " " + _t("19:30'a kadar katılabilirsin."),
+      buttons: [{ text: here ? _t("Sofraya otur") : _t("Sofraya git"), main: true, fn: () => {
+        if (S.p.loc === "anne") { if (R.scene) hooks.closeScene && hooks.closeScene(); hooks.openScene && hooks.openScene("yemek"); }
+        else hooks.goPlace && hooks.goPlace("anne");
+      } }, { text: _t("Şimdi değil") }] });
+  }
   else if (m === C.DINNER_JOIN_UNTIL && w.dinner === "bekliyor") {
     w.dinner = "kacirildi";
     changeRel("anne", "sevgi", -1);
@@ -232,20 +254,16 @@ function worldMinute() {
   // İlk gece saraya gizli bir ulak gelir. Oyuncu yalnızca gördüğünü bilir.
   if (m === C.NEWS_NIGHT && !c.haber) {
     c.haber = 1;
-    if (S.p.state === "uyanik") {
-      journal(_t("Gece avluya tozlu atlılar girdi. Babanın dairesinin önünde meşaleler yandı, kapı uzun süre kapalı kaldı. Ne olduğunu kimse söylemedi."), "gozlem", ["ulak"]);
-      hooks.toast(_t("Avludan nal sesleri geliyor. Babanın kapısında meşaleler yanıyor."));
-    }
+    if (hooks.ulakGel) hooks.ulakGel();   // ulak.js: gece sahnesi (uyuyorsan nal sesiyle uyanırsın)
   }
   if (m === C.NEWS_MORNING && c.baba_yolda && !c.yolda_haber) {
     c.yolda_haber = 1;
     journal(_t("Sabah, babanın gece birkaç adamıyla saraydan ayrıldığını öğrendin. Nereye gittiğini kimse söylemiyor; saray her zamankinden sessiz."), "olay", ["yolda"]);
-    if (S.p.state === "uyanik") (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Baban gece saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news");
-    else c.yolda_toast = 1;
+c.sabah = 1;   // ulak.js: "Baban yok" sahnesi, oyuncu boşa çıkınca
   }
 }
 
-export const changeRel = (id, dim, amt) => { const r = S.w.rels[id]; if (r) r[dim] = clamp((r[dim] || 0) + amt, 0, 100); };
+export const changeRel = (id, dim, amt) => { const r = S.w.rels[id]; if (hooks.zorRel) amt = hooks.zorRel(amt); if (r && hooks.iz) hooks.iz(id, dim, amt); if (r) r[dim] = clamp((r[dim] || 0) + amt, 0, 100); };
 export const relWord = (id, dim) => {
   const v = S.w.rels[id][dim];
   return v >= 80 ? _t("Çok güçlü") : v >= 60 ? _t("Sıcak") : v >= 40 ? _t("Ilımlı") : v >= 20 ? _t("Mesafeli") : _t("Soğuk");
@@ -313,9 +331,10 @@ export async function perform(a) {
 }
 
 // ============================================================ yeni oyun
-export function newGame(given) {
+export function newGame(given, zor) {
   finishSpend();
   setS(freshState());
+  S.w.zor = zor || "olagan";
   if (given) { S.p.given = given; S.p.name = princeName(given); }
   startDay();
   journal(_t("Kütahya sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim burada sancakbeyi; deden Sultan Süleyman Macaristan seferinde. Akşam yemeği 19:00'da annenin dairesinde."), "olay", ["baslangic"]);

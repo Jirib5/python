@@ -5,7 +5,7 @@ import { _t } from "./i18n.js";
 export const PROFILE = {
   baba: {
     mizac: _t("Şair ruhlu ama sabırsız. Sevdiğine cömert, kızdığına soğuk."),
-    huy: [_t("Divanda sıkılınca yüzüğünü parmağında çevirir."), _t("Akşamları Fuzûlî okur, kimseye göstermeden gazel yazar.")],
+    huy: [_t("Divanda sıkılınca yüzüğünü parmağında çevirir."), _t("Akşamları Fuzuli okur, kimseye göstermeden gazel yazar.")],
     sever: _t("Av, şiir, sadık adam"),
     korkar: _t("Murad'ın kendisinden önce tahta göz dikmesi"),
     soz: _t("Padişahın oğlu olmak kolaydır; padişah olmak başka iştir."),

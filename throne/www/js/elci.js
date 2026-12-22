@@ -4,7 +4,7 @@
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, incomeBase, atWar, makePeace, ally, tradeWith, power } from "./realm.js";
 import { COUNTRIES, MONTHS_TR } from "./world.js";
-import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T } from "./court.js";
+import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, grow } from "./court.js";
 import { esc } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,10 +36,12 @@ export const UNVAN = [
   { id: "fatih", t: _t("Fâtih"), x: _t("Üç şehir fethet."), ok: (g, E) => E.st.feth >= 3, good: 1 },
   { id: "sahibkiran", t: _t("Sâhib-kırân"), x: _t("Sekiz zafer ve sekiz fetih."), ok: (g, E) => E.st.zafer >= 8 && E.st.feth >= 8, good: 1 },
   { id: "kanuni", t: _t("Kanun koyucu"), x: _t("Üç kanunu fetvayla yürürlüğe koy."), ok: g => g.court.ulema && Object.keys(g.court.ulema.laws).length >= 3, good: 1 },
-  { id: "adil", t: _t("Adil"), x: _t("Divân-ı Mezâlim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
+  { id: "adil", t: _t("Adil"), x: _t("Divan-ı Mezalim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
   { id: "bani", t: _t("Hayrat sahibi"), x: _t("Bir sultan külliyesini tamamla."), ok: g => g.court.kul && g.court.kul.done, good: 1 },
   { id: "comert", t: _t("Eli açık"), x: _t("Dört bayramda halka ve askere cömert davran."), ok: (g, E) => E.st.comert >= 4, good: 1 },
   { id: "dost", t: _t("Elçilerin padişahı"), x: _t("Beş elçiyi büyük törenle kabul et."), ok: (g, E) => E.st.toren >= 5, good: 1 },
+  { id: "imar", t: _t("İmar sahibi"), x: _t("Hassa Mimarlarına dört büyük yapı tamamlat."), ok: g => g.court.pad && Object.keys(g.court.pad.done || {}).length >= 4, good: 1 },
+  { id: "bahr", t: _t("Akdeniz'in hâkimi"), x: _t("Donanmanın yaz seferlerinde üç deniz zaferi kazan."), ok: g => g.court.pad && (g.court.pad.navWins || 0) >= 3, good: 1 },
   { id: "zalim", t: _t("Zalim"), x: _t("Halkın gözünde zulmün adı ol."), ok: g => g.court.adl && g.court.adl.title === "zalim", good: 0 },
   { id: "kalpazan", t: _t("Kalpazan padişah"), x: _t("Akçenin ayarını 70'in altına düşür."), ok: g => g.court.mev && g.court.mev.ayar < 70, good: 0 },
 ];
@@ -150,7 +152,7 @@ function bayramScene(g, id) {
   const kur = id === "kurban";
   const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84 && (g.y * 12 + g.m - k.born) <= 156) : [];
   return { bg: "divan", t: BAYRAM[id], who: ["cavus", "yeniceri"],
-    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Bâbüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
+    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Babüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
     adv: [["cavus", _t("Bayram harçlığı ve bahşiş bekleniyor, padişahım. Ne buyurursunuz?")]],
     ch: [
       { t: kur ? _t("Kurban etini ve sadakayı yoksullara dağıt") : _t("Bayram sadakası ve yoksul doyurma"), cost: 6, fx: g => { const A = g.court.adl; if (A) { A.mod.reaya = clamp(A.mod.reaya + 6, -30, 30); A.mod.ulema = clamp(A.mod.ulema + 2, -30, 30); } g.court.elc.st.comert++; return _t("İmaretlerin kazanları bayram boyunca kaynadı. Mahallelerde padişaha dua ediliyor."); } },
@@ -197,7 +199,14 @@ export function elciMonth(g, R) {
     if (busy() < 3) R.events.push({ court: unvanScene(g, U) });
   }
   // bayramlar
-  for (const b of bayramlar(g.y)) if (b.m === g.m && !E.bay[g.y + b.id]) { E.bay[g.y + b.id] = 1; if (busy() < 3) R.events.push({ court: bayramScene(g, b.id) }); }
+  for (const b of bayramlar(g.y)) if (b.m === g.m && !E.bay[g.y + b.id]) {
+    E.bay[g.y + b.id] = 1;
+    // her bayram karar sorulmaz: ilk bayramlar, sünnet çağındaki şehzade, huzursuz ocak ya da üç yılda bir
+    const sc = bayramScene(g, b.id), n = (E.bayN = (E.bayN || 0) + 1);
+    const ask = n <= 2 || sc.ch.length > 3 || (g.court.disiplin != null && g.court.disiplin < 60) || g.y % 3 === 0;
+    if (ask && busy() < 3) R.events.push({ court: sc });
+    else elog(g, BAYRAM[b.id] + _t(": sarayda bayramlaşma yapıldı"));
+  }
   // elçiler
   if (now >= E.next && busy() < 2) { const sc = envoyScene(g); if (sc) { R.events.push({ court: sc }); E.next = now + 5 + Math.floor(Math.random() * 5); } }
 }
@@ -215,6 +224,17 @@ function envoyScene(g) {
 export function elciAct(g, kind) {
   const E = ensureElc(g), now = monthIdx(g);
   if (kind === "cagir") { if (now - E.cagir < 6) return { err: _t("Elçiler yakın zamanda divana çağrıldı. Biraz bekle.") }; const sc = envoyScene(g); if (!sc) return { err: _t("Şu an kapıda bekleyen elçi yok.") }; E.cagir = now; E.next = now + 6; return { scene: sc }; }
+  if (kind.startsWith("gonder:")) {   // kendi elçini yabancı saraya gönder
+    const c = kind.slice(7); if (!g.c[c] || !g.c[c].alive || c === "osm") return {};
+    if (atWar(g, "osm", c)) return { err: _t("Savaştığın bir saraya elçi gönderilmez; barış elçisi ancak onlardan gelir.") };
+    if (now - (E.gonder || -99) < 6) return { err: _t("Bir elçilik heyeti zaten yolda. Dönmesini bekle.") };
+    const cost = scaledCost(g, 5); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
+    g.c.osm.gold -= cost; E.gonder = now;
+    const r = g.c.osm.rel[c] || 0, cold = r < -20 && roll(0.35);
+    if (cold) { fx.rel(g, c, -3); elog(g, _t`${CN(c)} sarayı elçimizi soğuk karşıladı`); return { text: _t`${COUNTRIES[c].name} sarayı elçini kapıda bekletti, hediyeleri geri çevirdi. Aradaki buz erimedi.` }; }
+    fx.rel(g, c, 8); fx.pres(g, 1); elog(g, _t`${CN(c)} sarayına elçi gönderildi`); grow(g, "ikna", 0.6); grow(g, "sosyal", 0.6);
+    return { text: _t`Elçin ${COUNTRIES[c].name} sarayında törenle karşılandı; hilatler, atlar ve bir name sunuldu. İlişkiler ısındı.` };
+  }
   if (kind === "sur") {
     const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84) : [];
     if (!kids.length) return { err: _t("Sünnet çağına gelmiş şehzade yok.") };
@@ -235,6 +255,8 @@ export function elciHtml(g) {
     ${C.harem ? `<div class="hm-mas">${b(esc(_t("Sur-i Hümayun düzenle")), "sur", !kids.length || (E.sur && now - E.sur < 60))}</div><p class="rw-tip">${esc(kids.length ? _t("Sünnet çağına gelmiş şehzadelerin var. Büyük bir şenlik bütün halkın gönlünü kazanır ve yabancı elçileri etkiler.") : _t("Sur-i hümayun, şehzadeler yedi yaşını geçince yapılabilir."))}</p>` : ""}</div>`;
   h += `<div class="hk-adl"><div><b>${esc(_t("Yabancı elçiler"))}</b></div><p class="rw-tip">${esc(_t("Elçiler kendi istekleriyle gelir: ahidname, barış, ittifak, haraç. Kabul töreni de siyasettir: büyük tören ilişkiyi ısıtır, bekletmek kibri kırar."))}</p>
     <div class="hm-mas">${b(esc(_t("Bekleyen elçileri divana çağır")), "cagir", now - E.cagir < 6)}</div>
+    <p class="rw-tip">${esc(_t("Kendi elçini de gönderebilirsin: hediyeli bir heyet ilişkiyi ısıtır. Sana düşman saraylar heyeti soğuk karşılayabilir. Altı ayda bir heyet yola çıkar."))} ${esc(_t("bedel"))} ${scaledCost(g, 5)}</p>
+    <div class="hm-mas el-gon">${Object.keys(COUNTRIES).filter(c => c !== "osm" && g.c[c] && g.c[c].alive && !atWar(g, "osm", c)).sort((x, y) => (g.c.osm.rel[y] || 0) - (g.c.osm.rel[x] || 0)).slice(0, 14).map(c => b(esc(CN(c)) + ` <small>${Math.round(g.c.osm.rel[c] || 0)}</small>`, "gonder:" + c, now - (E.gonder || -99) < 6)).join("")}</div>
     ${E.log.length ? `<div class="hk-log">${E.log.map(l => `<p>${esc(l.t)}</p>`).join("")}</div>` : ""}</div>`;
   h += `<h3 class="hk-h">${esc(_t("Unvanlar"))}</h3><div class="hk-ks">` + UNVAN.filter(U => U.good || E.unv[U.id]).map(U => {
     const on = E.unv[U.id] != null;

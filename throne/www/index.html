@@ -26,6 +26,7 @@
     </div>
     <div id="where"><span id="date"></span><span id="place"></span></div>
     <div id="stat"></div>
+    <button id="taht" type="button" data-tab="gorev" title="Taht hazırlığı" aria-label="Taht hazırlığı, görevlere git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z"/></svg><b id="taht-n">%0</b></button>
     <button id="akce" type="button" data-tab="carsi" title="Çarşı" aria-label="Akçen, çarşıya git"><i aria-hidden="true"></i><b id="akce-n">0</b><span>akçe</span></button>
     <button id="gear" type="button" data-act="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
     <button id="pause" type="button" aria-label="Hız">
@@ -43,10 +44,10 @@
       <div><div id="who-name"></div><div id="who-sub"></div></div>
     </div>
     <button type="button" data-tab="bugun" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Bugün</span></button>
+    <button type="button" data-tab="gorev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12l2 2 4-4M9 17h6"/></svg><span>Görevler</span></button>
     <button type="button" data-tab="saray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Saray</span></button>
     <button type="button" data-tab="carsi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l2-5h12l2 5M4 9h16v11H4zM4 9c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3M10 20v-5h4v5"/></svg><span>Çarşı</span></button>
     <button type="button" data-tab="aile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1-5 3-5s4 2 4 5"/></svg><span>Aile</span></button>
-    <button type="button" data-tab="gunluk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Günlük</span></button>
     <button type="button" data-tab="ozellik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Özellikler</span></button>
     <p class="keys">1–6: sekmeler · Esc: geri</p>
   </nav>
@@ -75,8 +76,8 @@
       </div>
     </section>
     <section class="screen" id="s-carsi" hidden></section>
+    <section class="screen" id="s-gorev" hidden></section>
     <section class="screen" id="s-aile" hidden></section>
-    <section class="screen" id="s-gunluk" hidden></section>
     <section class="screen" id="s-ozellik" hidden></section>
 
     <section id="scene" hidden>
@@ -116,15 +117,12 @@
       <button type="button" class="rw-stat rw-niz" id="rw-niz" data-rw="finance" title="Devlet nizamı: sıfıra inerse devlet çöker" hidden><em>Nizam</em><span id="rw-nizv"></span></button>
       <span class="rw-go"><button type="button" class="b s" id="rw-state" data-rw="state" title="Devletin özeti">Devlet</button><button type="button" class="b main" id="rw-next" data-rw="next">Ay geçir ▸</button><button type="button" class="b s" id="rw-auto" data-rw="auto" title="Ayları kendiliğinden geçir">▸▸</button></span>
     </div>
+    <div class="rw-reign" id="rw-reign" title="Saltanat süresi; oyun Aralık 1622'de biter" hidden><em>Saltanat</em><span id="rw-reignv"></span></div>
+    <nav id="rw-nav" aria-label="Saray sekmeleri"></nav>
     <div id="rw-side"></div>
     <div id="rw-news" aria-live="polite"></div>
     <div id="rw-hint" hidden></div>
     <div id="rw-zoom"><button type="button" id="rw-zin" aria-label="Yakınlaştır">+</button><button type="button" id="rw-zout" aria-label="Uzaklaştır">−</button></div>
-  </div>
-  <div id="rw-pick" hidden>
-    <div class="rw-ptitle"><b>Dünya</b><span>Eylül 1566</span></div>
-    <div id="rw-plist"></div>
-    <div id="rw-pinfo"></div>
   </div>
   <canvas id="rw-battle" hidden></canvas>
 </div>
@@ -150,7 +148,8 @@
       <button type="button" class="b" id="t-rcont" hidden>Saltanata devam<small id="t-rwhen"></small></button>
     </div>
     <p class="tlinks"><button type="button" class="lnk" data-act="settings">Ayarlar</button><span aria-hidden="true">·</span><button type="button" class="lnk" data-act="nisan">Nişanlar</button><span aria-hidden="true">·</span><button type="button" class="lnk" data-act="premium">Premium</button><span aria-hidden="true">·</span><button type="button" class="lnk" data-act="about">Hakkında</button></p>
-    <p class="tver">Sürüm 0.56.0</p>
+    <div class="tcloud" id="t-cloud"></div>
+    <p class="tver">Sürüm 1.16.0 · Şeref Ali Kalaycı · Kerem Kaya</p>
   </div>
 </div>
 

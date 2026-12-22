@@ -115,10 +115,10 @@ function buildTerr(G, hi) {
     let c, a = 255;
     const border = (or && or !== o) || (od && od !== o) || (ol && ol !== o) || (ou && ou !== o);
     const pb = (kr >= 0 && kr !== k && or === o) || (kd >= 0 && kd !== k && od === o);
-    const dim = hi && o !== hi ? 0.25 : 0;
+    const dim = hi && o !== hi ? dimK : 0;
     const mine = G.player && o === G.player;
     if (border) c = mine ? [112, 28, 22] : mix(col, [46, 28, 16], 0.62);
-    else if (pb) c = mix(mix(col, PARCH, 0.5), [60, 40, 20], 0.14);
+    else if (pb) c = mix(mix(col, PARCH, 0.5), [60, 40, 20], dimK > 0.4 && o === hi ? 0.42 : 0.14);
     else c = mix(col, PARCH, (mine ? 0.4 : 0.5) + dim);
     if (hi && o === hi && !border) c = mix(col, [255, 240, 200], 0.18);
     if (!border && edgeA[i] < 255) c = mix(c, mix(col, [46, 28, 16], 0.5), 0.5 * (1 - edgeA[i] / 255));   // boyanın kenarı koyulaşır
@@ -156,10 +156,11 @@ function rose(c, x, y, r) {
   c.fillStyle = "#d9b26a"; c.beginPath(); c.arc(0, 0, r * 0.1, 0, TAU); c.fill();
   c.restore();
 }
-export function refreshTerr(G, hi = null) {
-  const sig = PIDS.map(p => G.owner[p]).join(",") + "|" + hi;
+let dimK = 0.25;   // vurgulanmayan devletlerin solukluğu; İmar Dairesi'nde daha soluk
+export function refreshTerr(G, hi = null, dk = 0.25) {
+  const sig = PIDS.map(p => G.owner[p]).join(",") + "|" + hi + "|" + dk;
   if (sig === terrSig && terr) return;
-  terrSig = sig; buildTerr(G, hi);
+  terrSig = sig; dimK = dk; buildTerr(G, hi);
   labelCache = null;
 }
 
@@ -271,11 +272,11 @@ function badge(ctx, x, y, text, col, fs, sel) {
   ctx.fillStyle = sel ? "#2a1408" : "#f4e7cc"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 0.5);
   ctx.textBaseline = "alphabetic";
 }
-export const kfmt = n => n >= 1000 ? (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(".", ",")) + "B" : String(Math.round(n));
+export const kfmt = n => n >= 1000 ? (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(".", _t(","))) + _t("B") : String(Math.round(n));   // B: bin (İngilizcede k)
 
-// Ana çizim. st: { t, anim: {k (0..1), moves, battles, conquests}, sel, hover, preview, pickHi }
+// Ana çizim. st: { t, anim: {k (0..1), moves, battles, conquests}, sel, hover, preview }
 export function drawWorld(ctx, w, h, G, st) {
-  refreshTerr(G, st.pickHi || null);
+  refreshTerr(G);
   clampCam(w, h);
   const z = cam.z, t = st.t;
   ctx.fillStyle = "#8fa597"; ctx.fillRect(0, 0, w, h);
@@ -481,3 +482,21 @@ export function hitTest(w, h, G, sx, sy) {
 }
 export function focusOn(x, y, z) { cam.x = x; cam.y = y; if (z) cam.z = z; }
 export { fmtN };
+// İmar Dairesi (imar.js): yalnız kendi toprağını vurgulayan harita katmanı
+export function terrFor(G, hi) { refreshTerr(G, hi, hi ? 0.62 : 0.25); return terr; }
+// İmar Dairesi: kendi şehirlerinin sınırları ayrı bir katmanda, kesik çizgi gibi koyu noktalarla
+let edgeC = null, edgeSig = "";
+export function ownEdges(G) {
+  const sig = PIDS.map(p => G.owner[p] === G.player ? 1 : 0).join("");
+  if (edgeC && sig === edgeSig) return edgeC;
+  if (!provGrid) buildGrid();
+  edgeSig = sig; edgeC = document.createElement("canvas"); edgeC.width = WW; edgeC.height = WH;
+  const c = edgeC.getContext("2d"), mine = PIDS.map(p => G.owner[p] === G.player);
+  c.fillStyle = "rgba(70,20,14,.8)";
+  for (let y = 0; y < gh - 1; y++) for (let x = 0; x < gw - 1; x++) {
+    const i = y * gw + x, k = provGrid[i]; if (k < 0 || !mine[k] || edgeA[i] < 140) continue;
+    const kr = provGrid[i + 1], kd = provGrid[i + gw];
+    if ((kr >= 0 && kr !== k && mine[kr]) || (kd >= 0 && kd !== k && mine[kd])) { if ((x + y) % 4 < 3) c.fillRect(x * TS - 0.5, y * TS - 0.5, TS + 1, TS + 1); }
+  }
+  return edgeC;
+}

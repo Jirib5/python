@@ -5,16 +5,21 @@ import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawTraining } from "./art2.js";
 import { drawFlat } from "./flat.js";
+import { sleeve, drawHand } from "./el.js";
+import { drawSarik } from "./sarik.js";
+import { shadeHex } from "./life.js";
 
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp = 3, lives = 3, onEvent } = {}) {
+export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
   return new Promise(resolve => {
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
     let raf = 0, done = false, phase = "intro", t0 = performance.now(), res = null, line = 0, dir = 1;
     const PASSES = 3;   // ok üç kez gider gelir; o sürede basamazsan sipahinin kılıcı iner
+    // Savuşturma bandı dayanıklılığa bağlı: yorulmayan kol kılıcı daha geniş bir aralıkta karşılar.
+    const PAD = Math.max(0.02, Math.min(0.12, 0.015 + Math.max(0, endurance) / 330));
     let zone = { c: 0.7, w: 0.12 }, passMs = 1500, shake = 0, flash = null, sparks = [], banner = null;
     const baseMs = Math.max(620, 1150 - skill * 6);
 
@@ -23,7 +28,8 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
       // kritik bölgenin yeri her turda değişir; boyu kuvvetine (ve kılıcına) bağlıdır: güçlendikçe genişler
       // cesaret de biraz genişletir: korkmayan göz açığı daha iyi görür
       const brave = 1 + Math.min(0.3, Math.max(0, courage - 10) / 200);
-      const zw = Math.min(0.26, 0.12 + Math.max(0, skill) / 400) * brave;   // en az %12: insan gözü ~100 ms yakalar
+      // Kuvvet azsa ortadaki altın çizgi kısa: zayıf kol ancak tam anında vurursa işler.
+      const zw = Math.max(0.06, Math.min(0.24, 0.04 + Math.max(0, skill) / 220)) * brave;
       zone = { c: 0.12 + zw / 2 + Math.random() * (0.76 - zw), w: zw };
       passMs = Math.max(480, baseMs - st.round * 30) * (0.85 + Math.random() * 0.3);
       phase = "windup"; t0 = performance.now(); line = 0; dir = 1; res = null;
@@ -32,7 +38,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
       if (phase !== "windup") return;
       const d = Math.abs(line - zone.c);
       if (d <= zone.w / 2) resolveRound("crit");
-      else if (d <= zone.w / 2 + 0.06) resolveRound("parry");
+      else if (d <= zone.w / 2 + PAD) resolveRound("parry");
       else resolveRound("miss");
     }
     function resolveRound(kind) {
@@ -114,7 +120,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
         g.addColorStop(0, "#3a1018"); g.addColorStop(1, "#5a1a26");
         ctx.fillStyle = g; rr(ctx, bx, by, bw, bh, 8); ctx.fill();
         // savuşturma bandı ve kritik bölge
-        const zx = bx + bw * (zone.c - zone.w / 2), zw = bw * zone.w, pad = bw * 0.06;
+        const zx = bx + bw * (zone.c - zone.w / 2), zw = bw * zone.w, pad = bw * PAD;
         ctx.fillStyle = "rgba(207,214,222,.28)"; ctx.fillRect(zx - pad, by, zw + pad * 2, bh);
         const zg = ctx.createLinearGradient(0, by, 0, by + bh); zg.addColorStop(0, "#fff0b8"); zg.addColorStop(1, "#c9a24a");
         ctx.fillStyle = zg; ctx.fillRect(zx, by, zw, bh);
@@ -129,8 +135,6 @@ export function swordDuel(cv, { skill = 10, courage = 10, m = 720, look, foeHp =
           ctx.fillStyle = tg; ctx.fillRect(Math.min(lx, lx - dir * bw * 0.12), by + 2, bw * 0.12, bh - 4);
           ctx.shadowColor = "#fff"; ctx.shadowBlur = 14;
           ctx.fillStyle = "#ffffff"; ctx.fillRect(lx - 2, by - 6, 4, bh + 12);
-          // ok başı: gittiği yöne bakar
-          ctx.beginPath(); ctx.moveTo(lx + dir * as, by - 10 - as * 0.5); ctx.lineTo(lx - dir * as * 0.2, by - 10 - as); ctx.lineTo(lx - dir * as * 0.2, by - 10); ctx.closePath(); ctx.fill();
           ctx.shadowBlur = 0;
           // kalan geçiş: küçük noktalar
           if (phase === "windup") {
@@ -249,30 +253,34 @@ function armoredSoldier(ctx, x, y, s, raise, swing, recoil) {
 
 // Oyuncu: ön planda, sırtı dönük; kaftan rengi oyuncunun kıyafetinden
 function player(ctx, x, y, s, look, lunge, slash) {
-  const robe = (look && look.robe) || "#2f6b55", trim = (look && look.trim) || "#e3c06a";
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-lunge * 0.06);
-  // gövde (arkadan)
-  ctx.fillStyle = robe; ctx.beginPath();
-  // ince, dik bir genç: dar omuzlar, belde kuşak, aşağı doğru hafif açılan kaftan
-  ctx.moveTo(-s * 0.24, -s * 1.12); ctx.quadraticCurveTo(-s * 0.27, -s * 1.02, -s * 0.24, -s * 0.85);
-  ctx.lineTo(-s * 0.17, -s * 0.58); ctx.lineTo(-s * 0.3, 0); ctx.lineTo(s * 0.3, 0); ctx.lineTo(s * 0.17, -s * 0.58);
-  ctx.lineTo(s * 0.24, -s * 0.85); ctx.quadraticCurveTo(s * 0.27, -s * 1.02, s * 0.24, -s * 1.12); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-s * 0.012, -s * 0.56, s * 0.024, s * 0.56);   // kaftan yırtmacı
-  ctx.strokeStyle = trim; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.moveTo(-s * 0.175, -s * 0.6); ctx.lineTo(s * 0.175, -s * 0.6); ctx.stroke();   // kuşak
-  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.09; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-s * 0.22, -s * 1.0); ctx.lineTo(-s * 0.27, -s * 0.62); ctx.stroke();   // sol kol
-  // baş (arkadan): kavuk
-  ctx.fillStyle = "#e2b98f"; ctx.fillRect(-s * 0.05, -s * 1.2, s * 0.1, s * 0.1);   // boyun
-  ctx.beginPath(); ctx.arc(0, -s * 1.27, s * 0.12, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.ellipse(0, -s * 1.37, s * 0.16, s * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = robe; ctx.beginPath(); ctx.ellipse(0, -s * 1.5, s * 0.07, s * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-  if (look && look.plume) { ctx.fillStyle = look.plume; ctx.beginPath(); ctx.ellipse(s * 0.06, -s * 1.62, s * 0.03, s * 0.13, 0.35, 0, Math.PI * 2); ctx.fill(); }
+  const robe = (look && look.robe) || "#2f6b55", trim = (look && look.trim) || "#e3c06a", dk = k => shadeHex(robe, k), line = dk(0.5), SK = "#dcae86";
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-lunge * 0.06); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const lw = Math.max(1.4, s * 0.012), P = (col, d, st = line) => { ctx.beginPath(); d(); ctx.fillStyle = col; ctx.fill(); if (st) { ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.stroke(); } };
+  // sol kol: denge için yana açık
+  const wl = sleeve(ctx, [-s * 0.19, -s * 1.0, -s * 0.36, -s * 0.82, -s * 0.33, -s * 0.6], s * 0.13, s * 0.1, { robe: dk(0.88), line, trim, lw });
+  drawHand(ctx, -s * 0.33, -s * 0.59, wl.a, s * 0.13, "relax", { skin: SK, side: -1 });
+  // kaftan: omuzdan bele daralır, etek kıvrımlı açılır
+  P(robe, () => { ctx.moveTo(-s * 0.1, -s * 1.13); ctx.quadraticCurveTo(-s * 0.24, -s * 1.12, -s * 0.255, -s * 1.0); ctx.quadraticCurveTo(-s * 0.22, -s * 0.78, -s * 0.175, -s * 0.6); ctx.quadraticCurveTo(-s * 0.25, -s * 0.3, -s * 0.36, s * 0.04); ctx.lineTo(s * 0.36, s * 0.04); ctx.quadraticCurveTo(s * 0.25, -s * 0.3, s * 0.175, -s * 0.6); ctx.quadraticCurveTo(s * 0.22, -s * 0.78, s * 0.255, -s * 1.0); ctx.quadraticCurveTo(s * 0.24, -s * 1.12, s * 0.1, -s * 1.13); ctx.closePath(); });
+  ctx.fillStyle = "rgba(0,0,0,.13)"; ctx.beginPath(); ctx.moveTo(s * 0.07, -s * 1.12); ctx.quadraticCurveTo(s * 0.24, -s * 1.1, s * 0.25, -s); ctx.quadraticCurveTo(s * 0.21, -s * 0.78, s * 0.17, -s * 0.6); ctx.quadraticCurveTo(s * 0.25, -s * 0.3, s * 0.35, s * 0.04); ctx.lineTo(s * 0.14, s * 0.04); ctx.quadraticCurveTo(s * 0.1, -s * 0.6, s * 0.07, -s * 1.12); ctx.fill();
+  ctx.strokeStyle = dk(0.68); ctx.lineWidth = lw * 0.9; for (const [a, b] of [[-0.12, -0.24], [-0.05, -0.1], [0.05, 0.11], [0.12, 0.25]]) { ctx.beginPath(); ctx.moveTo(a * s, -s * 0.55); ctx.quadraticCurveTo(a * s * 1.1, -s * 0.3, b * s, s * 0.02); ctx.stroke(); }
+  for (const [a, b] of [[-0.05, -0.08], [0.05, 0.08]]) { ctx.beginPath(); ctx.moveTo(a * s, -s * 0.62); ctx.quadraticCurveTo(b * s, -s * 0.78, b * s * 1.5, -s * 0.94); ctx.stroke(); }
+  // sırtta işlemeli şemse, etek yırtmacında şerit
+  ctx.strokeStyle = trim; ctx.lineWidth = lw * 1.2; ctx.beginPath(); ctx.ellipse(0, -s * 0.9, s * 0.07, s * 0.1, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = trim; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.52; ctx.beginPath(); ctx.ellipse(Math.cos(a) * s * 0.034, -s * 0.9 + Math.sin(a) * s * 0.05, s * 0.014, s * 0.02, a + 1.57, 0, Math.PI * 2); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(-s * 0.02, s * 0.04); ctx.lineTo(0, -s * 0.52); ctx.lineTo(s * 0.02, s * 0.04); ctx.stroke();
+  // ipek kuşak, düğümü ve sarkan ucu; belde kın
+  ctx.save(); ctx.translate(-s * 0.17, -s * 0.56); ctx.rotate(0.55); ctx.fillStyle = "#4a2414"; ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = lw; ctx.beginPath(); ctx.roundRect(-s * 0.03, 0, s * 0.06, s * 0.52, s * 0.03); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#e3c06a"; for (const v of [0.02, 0.22, 0.46]) ctx.fillRect(-s * 0.034, s * v, s * 0.068, s * 0.03); ctx.restore();
+  P("#8a1f2b", () => { ctx.moveTo(-s * 0.18, -s * 0.655); ctx.quadraticCurveTo(0, -s * 0.62, s * 0.18, -s * 0.655); ctx.lineTo(s * 0.18, -s * 0.55); ctx.quadraticCurveTo(0, -s * 0.515, -s * 0.18, -s * 0.55); ctx.closePath(); }, "#4a0a14");
+  ctx.strokeStyle = "#e3c06a"; ctx.lineWidth = lw * 0.8; for (const v of [-0.62, -0.585]) { ctx.beginPath(); ctx.moveTo(-s * 0.175, s * v); ctx.quadraticCurveTo(0, s * (v + 0.035), s * 0.175, s * v); ctx.stroke(); }
+  P("#8a1f2b", () => { ctx.moveTo(s * 0.04, -s * 0.56); ctx.lineTo(s * 0.12, -s * 0.56); ctx.lineTo(s * 0.13, -s * 0.3); ctx.lineTo(s * 0.05, -s * 0.3); ctx.closePath(); }, "#4a0a14"); ctx.strokeStyle = "#e3c06a"; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(s * (0.055 + i * 0.017), -s * 0.3); ctx.lineTo(s * (0.055 + i * 0.017), -s * 0.265); ctx.stroke(); }
+  // ense, kürk yaka, sarığın arkası
+  P(SK, () => { ctx.moveTo(-s * 0.055, -s * 1.22); ctx.lineTo(s * 0.055, -s * 1.22); ctx.lineTo(s * 0.065, -s * 1.1); ctx.lineTo(-s * 0.065, -s * 1.1); ctx.closePath(); }, null); P("#efe4cc", () => { ctx.moveTo(-s * 0.115, -s * 1.1); ctx.quadraticCurveTo(0, -s * 1.19, s * 0.115, -s * 1.1); ctx.quadraticCurveTo(0, -s * 1.06, -s * 0.115, -s * 1.1); }, "#b8a888");
+  P(SK, () => { ctx.ellipse(0, -s * 1.28, s * 0.098, s * 0.115, 0, 0, Math.PI * 2); }, shadeHex("#dcae86", 0.7)); P("#3a2414", () => { ctx.moveTo(-s * 0.092, -s * 1.27); ctx.quadraticCurveTo(0, -s * 1.17, s * 0.092, -s * 1.27); ctx.lineTo(s * 0.09, -s * 1.34); ctx.lineTo(-s * 0.09, -s * 1.34); ctx.closePath(); }, null);
+  for (const d of [-1, 1]) P(SK, () => ctx.ellipse(d * s * 0.1, -s * 1.27, s * 0.018, s * 0.03, 0, 0, Math.PI * 2), shadeHex("#dcae86", 0.7));
+  drawSarik(ctx, 0, -s * 1.3, s * 0.118, { cap: "#a8202e", w: 1.02, h: 1.05, ry: s * 0.125, plume: look && look.plume ? "#fbf7ee" : null, back: true });
   // kılıç kolu: sağ omuzdan sipahiye doğru; kritikte yukarıdan aşağı savurma
-  const sx = s * 0.22, sy = -s * 1.04;
-  const a = slash ? lerp(-1.9, 0.2, ease(slash)) : lerp(-0.5, -0.3, lunge);
-  const hx = sx + Math.cos(a) * s * 0.42, hy = sy + Math.sin(a) * s * 0.42;
-  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
-  ctx.fillStyle = "#e2b98f"; ctx.beginPath(); ctx.arc(hx, hy, s * 0.05, 0, Math.PI * 2); ctx.fill();
+  const sx = s * 0.19, sy = -s * 1.02, a = slash ? lerp(-1.9, 0.2, ease(slash)) : lerp(-0.5, -0.3, lunge), hx = sx + Math.cos(a) * s * 0.42, hy = sy + Math.sin(a) * s * 0.42;
   blade(ctx, hx, hy, a - 0.25, s * 0.95, trim);
+  const wr = sleeve(ctx, [sx, sy, sx + Math.cos(a + 0.35) * s * 0.23, sy + Math.sin(a + 0.35) * s * 0.23, hx, hy], s * 0.14, s * 0.1, { robe, line, trim, lw });
+  drawHand(ctx, hx, hy, wr.a, s * 0.14, "fist", { skin: SK, side: 1 });
   ctx.restore();
 }

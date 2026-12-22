@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "0.57.0";
+export const VERSION = "1.16.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -85,11 +85,11 @@ export const TRAITS = [
     does: [_t("At binişinde daha uzun ve güvenli sürersin."), _t("Avda ve törenlerde itibar kazandırır.")] },
   { id: "cesaret", name: _t("Cesaret"), g: "devlet", start: 10, info: _t("Korkuya rağmen doğru olanı yapabilme gücün. Riskli seçimler, düello ve dürüst cevaplarla gelişir."),
     does: [_t("Kılıç düellosunda kritik bölge genişler (her 10 puan için biraz daha)."), _t("Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü)."), _t("Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin.")] },
-  { id: "sosyal", name: _t("Sosyal beceri"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
+  { id: "sosyal", name: _t("Sohbet becerisi"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
     does: [_t("Konuşmalarda sevgi ve güven daha hızlı artar."), _t("Hediyeler daha çok etkiler."), _t("Tahtta paşaların sadakatini korumana yardım eder.")] },
   { id: "ikna", name: _t("İkna"), g: "devlet", start: 6, info: _t("Karşındakini sözle kendi yanına çekme becerin: pazarlık, rica, kılıç çekmeden kazanmak."),
     does: [_t("Pazarlıkta, aracılıkta ve tartışmada yeni cevaplar açar."), _t("Taht kavgasında ulemayı, paşaları, hatta ağabeyini sözle çevirmeyi mümkün kılar."), _t("Tahtta: inatçı bir paşayı ya da Şeyhülislamı kızdırmadan razı edersin.")] },
-  { id: "siyasi", name: _t("Siyasî bilgi"), g: "devlet", start: 6, info: _t("Devlet işlerini, saray dengelerini ve yönetimi anlama becerin."),
+  { id: "siyasi", name: _t("Siyasi bilgi"), g: "devlet", start: 6, info: _t("Devlet işlerini, saray dengelerini ve yönetimi anlama becerin."),
     does: [_t("Saraydaki dengeleri ve taht yarışını daha iyi okursun."), _t("Tahta çıkınca divanda daha çok seçenek görürsün."), _t("Vezirlerin tehlikede olduğunu önceden fark etmeni sağlar.")] },
 ];
 // Eski kayıtlardaki özellikleri yenilerine taşır
@@ -222,7 +222,7 @@ export const PLACES = {
   talim:     { name: _t("Talim meydanı"), short: _t("Talim"), x: 612, y: 300, w: 330, h: 125, door: [612, 362], node: "tv", hours: [420, 1080], info: _t("Ok, kılıç ve koşu. Ferhad Ağa'nın meydanı.") },
   mutfak:    { name: _t("Mutfak"), short: _t("Mutfak"), x: 232, y: 472, w: 150, h: 118, door: [307, 472], node: "mk", hours: [300, 1260], info: _t("Sarayın mutfağı: ocaklar, kazanlar, aşçılar. Bütün dedikodu önce buraya ulaşır.") },
   ahir:      { name: _t("Ahır"), short: _t("Ahır"), x: 776, y: 474, w: 160, h: 120, door: [856, 474], node: "ae", hours: [360, 1140], info: _t("Atın Kırat burada.") },
-  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 64, y: 486, w: 118, h: 84, door: [182, 528], node: "sf", hours: [420, 1200], info: _t("Ana kapıya yakın küçük şifahane. Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
+  sifahane:  { name: _t("Şifahane"), short: _t("Şifahane"), x: 64, y: 486, w: 118, h: 84, door: [182, 528], node: "sf", hours: null, info: _t("Gece gündüz açık küçük şifahane, ana kapıya yakın. Hekim Mahmud Efendi'nin odası: raflarda ot kavanozları, sedirlerde hastalar. Seni muayene eder, ilaç verir.") },
   avlu:      { name: _t("Dış avlu ve ana kapı"), short: _t("Avlu"), x: 220, y: 440, w: 720, h: 160, door: [560, 520], node: "out", hours: null, info: _t("Taş döşeli dış avlu: ulaklar, muhafızlar, gelen giden. Ana kapı şehre açılır.") },
 };
 // Yürüme ağı: duraklar ve aralarındaki yollar. Yürüme süresi bu yollardan hesaplanır, haritadaki yürüyüş de bu yolu izler.
@@ -258,12 +258,12 @@ export const LOCATIONS = Object.fromEntries(Object.entries(PLACES).map(([k, v]) 
 // ---------- kütüphanedeki kitaplar: days = bitirmek için kaç günlük okuma (günde bir oturum)
 export const BOOK_LEVEL = d => d >= 10 ? _t("Çok zor") : d >= 5 ? _t("Zor") : _t("Kolay");
 export const BOOKS = [
-  { id: "kabusname", name: _t("Kâbusnâme"), days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: _t("Keykâvus'un oğluna öğütleri (11. yy); Mercimek Ahmed'in Türkçesi, II. Murad için. Sofra adabından devlet yönetimine."), done: _t("Kâbusnâme'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi.") },
-  { id: "sehname", name: _t("Şehnâme"), days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: _t("Firdevsî'nin (öl. 1020) eski İran şahlarını ve Rüstem'i anlatan destanı. Saray nakkaşlarının en sevdiği kitap."), done: _t("Şehnâme'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor.") },
-  { id: "gulistan", name: _t("Gülistan"), days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: _t("Şirazlı Sâdî'nin (1258) hikâyeleri ve hikmetli sözleri. Her şehzade Farsçayı bununla söker."), done: _t("Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile.") },
+  { id: "kabusname", name: _t("Kâbusname"), days: 3, traits: { sosyal: 1.5, siyasi: 1 }, info: _t("Keykâvus'un oğluna öğütleri (11. yy); Mercimek Ahmed'in Türkçesi, II. Murad için. Sofra adabından devlet yönetimine."), done: _t("Kâbusname'yi bitirdin. Bir babanın oğluna öğütleri sana tanıdık geldi.") },
+  { id: "sehname", name: _t("Şehname"), days: 5, traits: { cesaret: 1.5, zeka: .6 }, info: _t("Firdevsî'nin (öl. 1020) eski İran şahlarını ve Rüstem'i anlatan destanı. Saray nakkaşlarının en sevdiği kitap."), done: _t("Şehname'nin sonuna geldin. Rüstem'in hikâyesi aklından çıkmıyor.") },
+  { id: "gulistan", name: _t("Gülistan"), days: 3, traits: { sabir: 1.5, sosyal: 1 }, info: _t("Şirazlı Sadi'nin (1258) hikâyeleri ve hikmetli sözleri. Her şehzade Farsçayı bununla söker."), done: _t("Gülistan'ı bitirdin. Bazı sözlerini ezberledin bile.") },
   { id: "siyer", name: _t("Siyer-i Nebî"), days: 5, traits: { zeka: 2, sabir: .5 }, info: _t("Peygamberin hayatı; Kazerûnî'nin siyerinin Türkçesi. Hocanın en çok önerdiği kitap."), done: _t("Siyer'i bitirdin. Hoca Sinan Efendi bunu duyunca çok sevinecek.") },
-  { id: "tarih", name: _t("Âşıkpaşazâde Tarihi"), days: 5, traits: { siyasi: 2, zeka: 1 }, info: _t("Tevârîh-i Âl-i Osman: Âşıkpaşazâde'nin (1484) hanedan tarihi, Osman Gazi'den Fatih'in oğullarına."), done: _t("Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü.") },
+  { id: "tarih", name: _t("Aşıkpaşazade Tarihi"), days: 5, traits: { siyasi: 2, zeka: 1 }, info: _t("Tevârîh-i Âl-i Osman: Aşıkpaşazade'nin (1484) hanedan tarihi, Osman Gazi'den Fatih'in oğullarına."), done: _t("Hanedanın tarihini bitirdin. Kardeş kavgalarının sayısı seni düşündürdü.") },
   // Gizli kitap: Hoca Sinan Efendi Kahire yıllarını anlatınca emanet eder.
-  { id: "siyasetname", name: _t("Siyasetnâme"), days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: _t("Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha."), done: _t("Siyasetnâme'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun.") },
+  { id: "siyasetname", name: _t("Siyasetname"), days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: _t("Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha."), done: _t("Siyasetname'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun.") },
 ];
 export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };
