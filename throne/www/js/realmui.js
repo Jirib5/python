@@ -47,6 +47,7 @@ import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
+import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
 import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
 import { casusAc, casusOn, casusKapat, casusVar } from "./casus.js";
@@ -76,7 +77,7 @@ import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, army
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
-import { sulhBagla, topBagla, zehirBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { sulhBagla, topBagla, zehirBagla, kacisBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -135,12 +136,16 @@ function topMasa(p, bit) {
   const g0 = G, mesgul = U.busy; U.busy = true;
   topAc(p, G.fort[p] || 0).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = topYaz(G, p, r); saveRealm(); renderAll(); setTimeout(() => U.open && toast(m, 4600), 150); if (bit) bit(r); });
 }
+kacisBagla(bit => {
+  if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
+  kacisAc().then(ok => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = kacisYaz(G, ok); saveRealm(); renderAll(); if (m) setTimeout(() => U.open && toast(m, 5200), 150); bit(); });
+});
 zehirBagla((sus, bit) => {
   if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); kacisKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -797,7 +802,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {

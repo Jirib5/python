@@ -45,7 +45,7 @@ export function sarnicKapat() { if (cur) { const c = cur; cur = null; c.kok.remo
 export function sarnicAc(g) {
   sarnicKapat(); if (!document.getElementById("yb-css")) { const s = document.createElement("style"); s.id = "yb-css"; s.textContent = CSS; document.head.appendChild(s); }
   const kok = document.createElement("div"), me = cur = { kok }; kok.id = "yb"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Yerebatan'ın altı"));
-  kok.innerHTML = `<canvas></canvas><div class="yb-u"><span></span><span></span></div><button type="button" class="yb-b">${_t("Geri dön")}</button>`; document.body.appendChild(kok); sound("water");
+  kok.innerHTML = `<canvas></canvas><div class="yb-u"><span></span><span></span></div><button type="button" class="yb-b">${_t("Geri dön")}</button>`; document.body.appendChild(kok); sound("pour");
   // sıralar: her sırada en az bir yol açık; açık yol öncekinden en çok bir adım uzakta
   const S = []; let a = 1; for (let i = 0; i < SIRA; i++) { a = clamp(a + Math.floor(Math.random() * 3) - 1, 0, 2); const dolu = i < 2 ? [] : [0, 1, 2].filter(k => k !== a && Math.random() < 0.72); S.push({ z: 12 + i * ARA, dolu, s: i > 0 && Math.random() < 0.75 ? a : null }); }
   const O = { S, x: 0, he: 0, z: 0, can: 3, para: 0, t0: performance.now(), son: 12 + SIRA * ARA + 6, evre: "yol", carp: 0, goz: 0 }; me.O = O;

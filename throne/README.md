@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.54.0: Damlardan kaçış
+
+- **Damlardan kaçış:** nizam bitince yeniçeri sarayı basar. Gece kubbelerin üstünde koşar, dokunup atlar, basılı tutup kaftanla süzülürsün. Sahildeki kayığa varırsan taht sende kalır, hazinenin yarısı gider. Yakalanırsan ya da ikinci baskında saltanat biter.
+
 ## 1.53.0: Sofrada ölüm
 
 - **Sofrada ölüm:** saraydaki tertip büyüyünce çeşnigir şerbetten yere yığılır. Mumu dört kişiye tutar, üç izi birden taşıyanı bulursun. İki kez yanılırsan ya da süre biterse padişah ölür; veliaht varsa oyun onunla sürer.

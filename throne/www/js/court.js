@@ -1,6 +1,7 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
 import { zehirSahne } from "./zehir.js";
+import { kacisSahne } from "./kacis.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -800,6 +801,8 @@ export function idareMonth(g, R) {
   if (C.hist.length > 48) C.hist.shift();
   // eşik olayları
   if (C.nizam <= 0 && !C.collapsed) {
+    // ilk baskında bir kaçış şansı vardır (kacis.js); ikincisi gerçek sondur
+    if (C.sehzade && !C.done.kacis) { C.done.kacis = 1; C.nizam = 3; R.events.push({ court: kacisSahne() }); return; }
     C.collapsed = 1;
     R.events.push({ court: { bg: "gece", t: _t("Devlet çöktü"), who: ["yeniceri"], over: true, x: _t("Hazine boş, ocak azgın, Anadolu celalilerin elinde. Yeniçeriler kazan kaldırdı ve sarayı bastı. Şeyhülislam'ın fetvasıyla tahttan indirildin.\n\nTarih bu kez devletin çöküşünü seninle yazdı."), ch: [{ t: _t("Kaderi kabul et"), main: true }] } });
     return;
