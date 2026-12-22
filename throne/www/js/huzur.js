@@ -119,7 +119,7 @@ function sirada() {
 }
 // her on yılda bir: padişah yaşlanır, halk ona bir ad takar
 function onYil() {
-  const h = H(), o = OLC.slice().sort((a, b) => h[b] - h[a])[0]; h.on = h.n; V.faz = "onyil"; V.sahne = "oda"; V.kart = null; V.efekt = null; V.look = senin(yil()); V.yuz = "gururlu"; V.ft = simdi(); $q(".hz-sec").innerHTML = ""; soz("", ""); sfx("yuksel"); saveRealm();
+  const h = H(), o = OLC.slice().sort((a, b) => h[b] - h[a])[0]; h.on = h.n; yazDf("muhur", LAKAP[o], 2); V.faz = "onyil"; V.sahne = "oda"; V.kart = null; V.efekt = null; V.look = senin(yil()); V.yuz = "gururlu"; V.ft = simdi(); $q(".hz-sec").innerHTML = ""; soz("", ""); sfx("yuksel"); saveRealm();
   orta(`<div class="hz-un on"><small>${esc(String(yil()))}</small><h2>${esc(_t`${h.n / 2} yıldır tahttasın`)}</h2><p>${esc(_t`Halk sana “${LAKAP[o]}” diyor.`)}</p></div>`); sonra(4.2, () => { V.look = null; sirada(); });
 }
 function bak(k) {
@@ -153,6 +153,7 @@ function sec(i) {
   SES[V.efekt.f] ? SES[V.efekt.f]() : sound("chime");
   if (HY()) { h.hayat.s = i; etkile(c.e); soz(KISI[k.w].ad, c.r); kaydet(1); return devamDugme(c.r); }
   if (V.kriz) h.kriz[V.kriz] = 1; else { h.bit[k.id] = h.n + 1; (h.sec || (h.sec = {}))[k.id] = i; }
+  yazDf(c.g || (V.kriz ? "ates" : enIyi(c)), c.t, V.kriz ? 1 : 0, k.w);
   h.b.tahta = 1; if (c.b) { h.b[c.b] = 1; h.by[c.b] = yil(); } if (c.yp && !h.yapi.includes(c.yp)) h.yapi.push(c.yp);
   etkile(c.e); soz(KISI[k.w].ad, c.r); kaydet(V.kriz ? 0 : 1);
   devamDugme(c.r);
@@ -201,7 +202,7 @@ function eserAc() {
 function cekic() {
   const N = V.yeni; if (N.hed >= 1) return; N.hed = Math.min(1, N.hed + 0.2); sound(N.hed < 1 ? "stone" : "zafer"); sfx(N.hed < 1 ? "tamam" : "zafer");
   for (let i = 0; i < 16; i++) V.par.push({ k: "toz", x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.62, vx: (Math.random() - 0.5) * 0.3, vy: -Math.random() * 0.3, t: simdi(), o: 1.1 });
-  if (N.hed >= 1) { const h = H(); V.faz = "cevap"; V.hazir = simdi() + 0.7; h.eser = yil(); etkile(YAPILAR[N.id].e, true); havai(); soz("", YAPILAR[N.id].ad + _t(" bitti. İstanbul güzelleşti!")); h.yapi.push(N.id); kaydet(1); h.yapi.pop(); V.bitince = () => h.yapi.push(N.id); devamDugme("................"); }
+  if (N.hed >= 1) { const h = H(); V.faz = "cevap"; V.hazir = simdi() + 0.7; h.eser = yil(); yazDf(N.id, YAPILAR[N.id].ad, 2); etkile(YAPILAR[N.id].e, true); havai(); soz("", YAPILAR[N.id].ad + _t(" bitti. İstanbul güzelleşti!")); h.yapi.push(N.id); kaydet(1); h.yapi.pop(); V.bitince = () => h.yapi.push(N.id); devamDugme("................"); }
 }
 
 // ============================================================ eliyle yaptığı işler (huzuris.js)
@@ -259,7 +260,7 @@ function savasBit(D, r) {
   if (!V.on || V.D !== D || D.bit) return; D.bit = r; D.bitT = simdi(); const h = H(), g = D.g; V.faz = "cevap"; V.hazir = simdi() + 0.9;
   if (D.oz) { const m = r === 1 ? D.oz.soz : D.oz.yen; if (r === 1) { sfx("zafer"); havai(); etkile({ p: 6, h: 6, o: 4, s: 12 }, true); } else { sfx("dus"); etkile({ p: -3, h: 2, o: -6, s: -3 }, true); } soz(D.oz.ad, m); kaydet(1); return devamDugme(m); }
   const ad = PROV[D.q].name; h.sefer = yil();
-  if (r === 1) { G.owner[D.q] = "osm"; h.fetih.push(D.q); h.zafer++; sfx("zafer"); havai(); etkile({ p: 3 + g * 2, h: 2, o: -4, s: 6 + g * 2 }, true); soz("", ad + _t(" artık senin!")); }
+  if (r === 1) { G.owner[D.q] = "osm"; h.fetih.push(D.q); h.zafer++; yazDf("kilic", ad + _t(" artık senin!"), 2); sfx("zafer"); havai(); etkile({ p: 3 + g * 2, h: 2, o: -4, s: 6 + g * 2 }, true); soz("", ad + _t(" artık senin!")); }
   else { sfx("bozgun"); etkile({ p: -4, h: -3, o: -8, s: -5 }, true); soz("", _t("Bu kez olmadı. Ordu geri dönüyor.")); }
   kaydet(1); devamDugme("....................");
 }
@@ -275,9 +276,10 @@ function sonEkran(bas, metin, iyi) {
   V.faz = "son"; V.sahne = hy ? "yurt" : iyi ? "sehir" : "oda"; V.kart = null; V.yeni = null; V.look = iyi || hy ? null : V.look; V.efekt = null; V.ft = simdi(); $q(".hz-sec").innerHTML = ""; soz("", ""); ustYaz(); V.gec = ilk;
   if (ilk) h.son = { ad: bas, m: metin, iyi: !!iyi }; else G.over = sira ? 0 : 1; saveRealm();   // yaşanacak hayat kaldıysa "Devam et" bu ekrana döner
   const g = gorulen(), y = hy ? hy.adim * hy.L.length : Math.min(48, Math.max(1, Math.ceil(h.n / 2)));
-  orta(`<div class="hz-son${hy ? " hy" : ""}"><h2>${esc(bas)}</h2><p>${esc(metin)}</p>${hy ? `<div class="hz-ny">${HAYAT_ID.map(i => `<figure><canvas width="150" height="150" data-n="${i}" data-a="${g.includes(i) ? 1 : ""}"></canvas><figcaption>${g.includes(i) ? esc(hAd(i)) : "…"}</figcaption></figure>`).join("")}</div>` : `<div class="hz-oz"><span><b>${y}</b>${esc(_t("yıl"))}</span><span><b>${h.fetih.length}</b>${esc(_t("şehir"))}</span><span><b>${h.yapi.length}</b>${esc(_t("büyük eser"))}</span></div>`}
+  orta(`<div class="hz-son${hy ? " hy" : ""}"><h2>${esc(bas)}</h2><p>${esc(metin)}</p>${hy ? `<div class="hz-ny">${HAYAT_ID.map(i => `<figure><canvas width="150" height="150" data-n="${i}" data-a="${g.includes(i) ? 1 : ""}"></canvas><figcaption>${g.includes(i) ? esc(hAd(i)) : "…"}</figcaption></figure>`).join("")}</div>` : `<div class="hz-oz"><span><b>${y}</b>${esc(_t("yıl"))}</span><span><b>${h.fetih.length}</b>${esc(_t("şehir"))}</span><span><b>${h.yapi.length}</b>${esc(_t("büyük eser"))}</span></div>${defterSatir().length ? `<button type="button" class="hz-dl">📖 ${esc(_t("Saltanat defteri"))}</button>` : ""}`}
     ${ilk ? `<div class="hz-say"><i></i></div><p class="hz-pk">${esc(_t("Ya öteki yolu seçseydin?"))}</p>` : `<div class="hz-dg">${sira ? `<button type="button" class="hz-dv" data-s="hayat">${esc(_t("Bir hayat daha"))}</button>` : ""}<button type="button" class="hz-dv${sira ? " ik" : ""}" data-s="yeni">${esc(_t("Yeni şehzadeyle başla"))}</button><button type="button" class="hz-dv ik" data-s="cik">${esc(_t("Ana menü"))}</button></div>`}</div>`);
   V.kok.querySelectorAll("[data-s]").forEach(b => { b.onclick = e => { e.stopPropagation(); if (b.dataset.s === "hayat") { G.over = 0; return donus(); } V.kapat(b.dataset.s); }; });
+  const dl = $q(".hz-dl"); if (dl) dl.onclick = e => { e.stopPropagation(); defterAc(1); };
   if (ilk) sonra(7, donus);
 }
 // ---------- geri dönüş: ömür başa sarılır, dönüm noktasında öteki seçenek kendiliğinden seçilir
@@ -307,10 +309,24 @@ function hayatSira() {
 const LAKAP = { p: _t("Hazinedar"), h: _t("Adil"), o: _t("Gazi"), s: _t("Muhteşem") };
 function bitis() { const h = H(), o = OLC.slice().sort((a, b) => h[b] - h[a])[0], ad = G.c.osm.ruler[0]; h.lakap = o; sfx("zafer"); sonEkran(ad + ", " + LAKAP[o], h.b.ogut_kilic ? _t("Aralık 1622. Tacı oğluna sen giydirdin. Kılıcı parlak, yolu açık.") : _t("Aralık 1622. Tacı oğluna sen giydirdin. Önce halkını dinleyecek."), true); havai(); havai(0.8); havai(1.6); }
 function dusus(o) { sfx("bozgun"); V.look = bak(KRIZ[o]); sonEkran(_t("Saltanatın sona erdi"), DUSUS[o] + " " + yil() + ".", false); }
+// ---------- saltanat defteri (1.34): yaşananlar yıl yıl, resimli şerit. tür: 0 karar, 1 kriz, 2 büyük olay
+function yazDf(g, m, k, w) { if (HY()) return; const h = H(); (h.df || (h.df = [])).push([yil(), g, m, k || 0, w || ""]); }
+function defterSatir() {
+  const h = H(); if (h.df && h.df.length) return h.df;   // eski kayıtta defter yoksa kararlardan kurulur
+  return KARTLAR.filter(k => h.bit[k.id] && h.sec && h.sec[k.id] != null).map(k => { const c = h.sec[k.id] ? k.b : k.a; return [yil2(h.bit[k.id] - 1), enIyi(c), c.t, 0, k.w]; }).sort((a, b) => a[0] - b[0]);
+}
+const yil2 = n => Math.min(SON, BAS + (n >> 1));
+function defterAc(don) {
+  const L = defterSatir(), m = document.createElement("div"); let y0 = 0; m.className = "hz-mn hz-dfk";
+  m.innerHTML = `<h2>${esc(_t("Saltanat defteri"))}</h2><div class="hz-df" tabindex="0">${L.map(([y, g, t, k, w]) => { const b = y !== y0; y0 = y; return `<figure class="k${k}"><small>${b ? y : ""}</small><canvas width="120" height="120" data-g="${g}"></canvas><figcaption>${w && KISI[w] ? `<i>${esc(KISI[w].ad)}</i>` : ""}${esc(t)}</figcaption></figure>`; }).join("") || `<p>${esc(_t("Defter daha boş."))}</p>`}</div><button type="button" class="hz-dv">${esc(_t("Kapat"))}</button>`;
+  V.kok.appendChild(m); const d = m.querySelector(".hz-df"); d.querySelectorAll("canvas").forEach(k => simge(k.getContext("2d"), k.dataset.g, 60, 62, 96, 1)); if (!don) { d.scrollLeft = d.scrollWidth; d.scrollTop = d.scrollHeight; }
+  d.addEventListener("wheel", e => { if (d.scrollWidth > d.clientWidth) { d.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  m.onclick = e => { e.stopPropagation(); if (e.target.closest(".hz-dv") || e.target === m) m.remove(); }; sound("page");
+}
 function menuAc() {
   if ((V.faz === "son" && G.over) || $q(".hz-mn")) return; const m = document.createElement("div"); m.className = "hz-mn"; const eski = (() => { try { return !!localStorage.getItem("throne_realm_detay"); } catch (e) { return false; } })();
-  m.innerHTML = `<div><button type="button" class="hz-dv" data-m="don">${esc(_t("Oyuna dön"))}</button><button type="button" class="hz-dv ik" data-m="ses">${esc(_t("Ses"))}</button>${eski ? `<button type="button" class="hz-dv ik" data-m="eski">${esc(_t("Eski ayrıntılı saltanatım"))}</button>` : ""}<button type="button" class="hz-dv ik" data-m="cik">${esc(_t("Kaydet, ana menüye çık"))}</button></div>`;
-  V.kok.appendChild(m); m.onclick = e => { e.stopPropagation(); const k = e.target.closest("[data-m]"); if (k && k.dataset.m === "ses") return V.kapat("ses"); m.remove(); if (k && k.dataset.m !== "don") V.kapat(k.dataset.m); };
+  m.innerHTML = `<div><button type="button" class="hz-dv" data-m="don">${esc(_t("Oyuna dön"))}</button>${HY() ? "" : `<button type="button" class="hz-dv ik" data-m="defter">${esc(_t("Saltanat defteri"))}</button>`}<button type="button" class="hz-dv ik" data-m="ses">${esc(_t("Ses"))}</button>${eski ? `<button type="button" class="hz-dv ik" data-m="eski">${esc(_t("Eski ayrıntılı saltanatım"))}</button>` : ""}<button type="button" class="hz-dv ik" data-m="cik">${esc(_t("Kaydet, ana menüye çık"))}</button></div>`;
+  V.kok.appendChild(m); m.onclick = e => { e.stopPropagation(); const k = e.target.closest("[data-m]"); if (k && k.dataset.m === "ses") return V.kapat("ses"); m.remove(); if (k && k.dataset.m === "defter") return defterAc(); if (k && k.dataset.m !== "don") V.kapat(k.dataset.m); };
 }
 
 // ============================================================ çizim döngüsü
