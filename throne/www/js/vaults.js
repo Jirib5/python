@@ -60,7 +60,7 @@ function lockIcon(ctx, x, y, s) {
   ctx.fillStyle = "#2a0810"; ctx.beginPath(); ctx.arc(x, y + 0.05 * s, s * 0.16, 0, Math.PI * 2); ctx.fill();
 }
 function tag(ctx, text, cx, cy, on) {
-  ctx.font = "600 20px Marcellus, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "600 20px Cormorant Garamond, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const tw = ctx.measureText(text).width + 18;
   ctx.fillStyle = on ? "rgba(236,208,140,.95)" : "rgba(28,6,10,.78)";
   const x = cx - tw / 2, y = cy - 14, w = tw, h = 28, r = 8;
@@ -343,7 +343,7 @@ function drawMahzen(ctx, w, h, m) {
     ctx.fillStyle = "#050404"; ctx.beginPath(); ctx.moveTo(cx - rw, h * 0.86); ctx.lineTo(cx - rw, top); ctx.arc(cx, top, rw, Math.PI, 0); ctx.lineTo(cx + rw, h * 0.86); ctx.fill();
     ctx.strokeStyle = "#4a3e34"; ctx.lineWidth = 6; ctx.stroke();
     if (i === 2 && !MZ().oda) { ctx.strokeStyle = "#5a4a3a"; ctx.lineWidth = 4; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * rw * 0.38, top - rw * 0.8); ctx.lineTo(cx + k * rw * 0.38, h * 0.86); ctx.stroke(); } }
-    ctx.fillStyle = "#c9b48a"; ctx.font = `600 ${Math.round(h * 0.05)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.fillText(n, cx, top - rw - 12);
+    ctx.fillStyle = "#c9b48a"; ctx.font = `600 ${Math.round(h * 0.05)}px Cormorant Garamond, Georgia, serif`; ctx.textAlign = "center"; ctx.fillText(n, cx, top - rw - 12);
   });
   ctx.fillStyle = "#1c1714"; ctx.fillRect(0, h * 0.86, w, h * 0.14);
   // meşale

@@ -147,11 +147,11 @@ export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 72
         if (banner && (phase === "strike" || phase === "end")) {
           const k = Math.min(1, dt / 160);
           ctx.save(); ctx.translate(w / 2, h * 0.3); ctx.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
-          ctx.font = _t`${Math.round(u * 0.09)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = _t`${Math.round(u * 0.09)}px Cormorant Garamond, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,4,8,.85)"; ctx.strokeText(banner.text, 0, 0);
           ctx.fillStyle = banner.col; ctx.fillText(banner.text, 0, 0); ctx.restore();
         } else if (phase === "intro") {
-          ctx.font = _t`${Math.round(u * 0.07)}px Marcellus, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = _t`${Math.round(u * 0.07)}px Cormorant Garamond, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,4,8,.85)"; ctx.strokeText(_t("Hazır ol!"), w / 2, h * 0.3);
           ctx.fillStyle = "#ecd08c"; ctx.fillText(_t("Hazır ol!"), w / 2, h * 0.3);
         }

@@ -140,9 +140,9 @@ function buildTerr(G, hi) {
   c.beginPath(); tracePoly(c, LAND[0]); for (const h of HOLES) tracePoly(c, h); c.stroke();
   c.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i]); c.stroke();
   // deniz adları
-  c.fillStyle = "rgba(40,70,70,.5)"; c.textAlign = "center"; c.font = "italic 22px Georgia, serif";
+  c.fillStyle = "rgba(40,70,70,.5)"; c.textAlign = "center"; c.font = "italic 22px Spectral, Georgia, serif";
   for (const [t, lo, la, s] of [[_t("Akdeniz"), 17.5, 35.2, 26], [_t("Karadeniz"), 34, 43.3, 22], [_t("Bahr-i Muhit"), -12, 41, 20], [_t("Hazar Denizi"), 51, 42.2, 16], [_t("Kızıldeniz"), 38, 21.5, 15], [_t("Basra Körfezi"), 51.5, 27.4, 14], [_t("Baltık"), 19, 57.3, 16], [_t("Adalar Denizi"), 25.2, 38.8, 13], [_t("Bahr-i Umman"), 60, 16, 18], [_t("Kuzey Denizi"), 3.5, 55.6, 15]]) {
-    const [x, y] = P(lo, la); c.font = "italic " + s + _t("px Georgia, serif"); c.fillText(t, x, y);
+    const [x, y] = P(lo, la); c.font = "italic " + s + _t("px Spectral, Georgia, serif"); c.fillText(t, x, y);
   }
   // pusula gülü
   rose(c, ...P(-9.5, 31.5), 46); rose(c, ...P(57, 17.5), 36);
@@ -211,7 +211,8 @@ export function banner(ctx, x, y, s, col, t, cult) {
   for (let i = 0; i <= 6; i++) { const u = i / 6; ctx.lineTo(x + u * s * 0.9, y - s * 1.6 + Math.sin(t * 5 + u * 4) * s * 0.06 * u); }
   for (let i = 6; i >= 0; i--) { const u = i / 6; ctx.lineTo(x + u * s * 0.9 - (i === 6 ? s * 0.15 : 0), y - s * 1.12 + Math.sin(t * 5 + u * 4) * s * 0.06 * u); }
   ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(30,15,10,.6)"; ctx.lineWidth = Math.max(0.6, s * 0.025); ctx.stroke();
-  if (cult === "osm" || cult === "kir" || cult === "fas" || cult === "saf" || cult === "tatar") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.beginPath(); ctx.arc(x + s * 0.4, y - s * 1.36, s * 0.13, 0.6, TAU - 0.6); ctx.arc(x + s * 0.44, y - s * 1.36, s * 0.1, TAU - 0.6, 0.6, true); ctx.fill(); }
+  if (cult === "osm" || cult === "kir" || cult === "fas" || cult === "tatar") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.beginPath(); ctx.arc(x + s * 0.4, y - s * 1.36, s * 0.13, 0.6, TAU - 0.6); ctx.arc(x + s * 0.44, y - s * 1.36, s * 0.1, TAU - 0.6, 0.6, true); ctx.fill(); }
+  else if (cult === "saf") { ctx.fillStyle = "rgba(255,226,140,.95)"; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = s * (i % 2 ? 0.085 : 0.14); ctx.lineTo(x + s * 0.42 + Math.cos(a) * r, y - s * 1.36 + Math.sin(a) * r); } ctx.fill(); }
   else if (cult === "eu" || cult === "rus") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.fillRect(x + s * 0.38, y - s * 1.52, s * 0.07, s * 0.32); ctx.fillRect(x + s * 0.28, y - s * 1.4, s * 0.27, s * 0.07); }
 }
 export function galley(ctx, x, y, s, col, t, dir = 1, o = {}) {
@@ -257,7 +258,7 @@ function fortIcon(ctx, x, y, s, col, cap) {
 }
 function star(ctx, x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
 function badge(ctx, x, y, text, col, fs, sel) {
-  ctx.font = "700 " + fs + _t("px Georgia, serif");
+  ctx.font = "700 " + fs + _t("px Spectral, Georgia, serif");
   const w = ctx.measureText(text).width + fs * 0.7, h = fs * 1.3;
   ctx.fillStyle = sel ? "#f4e0a8" : "rgba(30,14,10,.82)";
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill();
@@ -301,7 +302,7 @@ export function drawWorld(ctx, w, h, G, st) {
       const k = COUNTRIES[L.c];
       ctx.save(); ctx.textAlign = "center";
       const fs = L.s * (z < 0.6 ? 1.15 : 1);
-      ctx.font = "600 " + fs + _t("px Georgia, serif");
+      ctx.font = "600 " + fs + _t("px Spectral, Georgia, serif");
       const txt = k.short.toLocaleUpperCase(LOC).split("").join(" "), tw = ctx.measureText(txt).width;
       let best = null;
       for (const [dx, dy] of [[0, 0], [0, -0.9], [0, 0.9], [-0.25, 0], [0.25, 0], [0, -1.8], [0, 1.8], [-0.25, -0.9], [0.25, -0.9], [-0.25, 0.9], [0.25, 0.9]]) {
@@ -347,7 +348,7 @@ export function drawWorld(ctx, w, h, G, st) {
   ctx.textAlign = "center";
   for (const [pri, , p, isCap] of names) {
     const pr = PROV[p], fs = (isCap ? 12 : 10.5) * S;
-    ctx.font = (isCap ? "700 " : "600 ") + fs + _t("px Georgia, serif");
+    ctx.font = (isCap ? "700 " : "600 ") + fs + _t("px Spectral, Georgia, serif");
     const tw = ctx.measureText(pr.name).width, y = pr.y + 15 * S, bx = [pr.x - tw / 2 - 2 * S, y - fs, pr.x + tw / 2 + 2 * S, y + fs * .3];
     if (pri < 3 && !free(...bx)) continue;
     boxes.push(bx);

@@ -118,7 +118,7 @@ export function imarMonth(g, R) {
       if (x.b === "tarla") ekin += 1; else if (x.b === "degirmen") ekin += 1.5;
     }
   }
-  const D = I.duz; inc *= 1 + (D.malz - 1) * 0.15; inc += [0, 0.12, 0.34, 0.75][D.ev] * scaledCost(g, 10) / 10; unrest -= D.ev * 0.0008; B.ticaret += D.yol * 1.3;
+  const D = I.duz; inc *= 1 + (D.malz - 1) * 0.15; inc += [0, 0.3, 0.8, 1.7][D.ev] * scaledCost(g, 10) / 10; unrest -= D.ev * 0.0008; B.ticaret += D.yol * 1.3;
   for (const k in D.is) if (D.is[k].e <= now) { delete D.is[k]; D[k]++; if (k === "saray") { courtFx.pres(g, 6 * D.saray); C.nizam = clamp(C.nizam + 2, 0, 100); } logEv(g, DUZ[k].n(), _t`${DUZ[k].n()}: ${DUZ[k].l[D[k]]()} seviyesine çıktı.`, "olay", ["osm"]); }
   C.imarInc = inc; C.imarEkin = ekin; for (const k in B) B[k] = Math.min(12, B[k]); C.imarB = B;
   if (unrest) courtFx.unrest(g, Math.max(-0.012, unrest));
@@ -443,7 +443,7 @@ function drawMap(ctx, w, h, t) {
     if (c.z > 0.7 || P.inc >= 8 || sel || hov) ad.push({ P, r, on: sel || hov });
   }
   const fs = Math.max(9, 12 / Math.sqrt(c.z)) / c.z * 1.3, dolu = [];
-  ctx.font = `600 ${fs}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
   ad.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.P.inc - a.P.inc);
   for (const { P, r, on } of ad) {
     const y = P.y + r + 2 / c.z, en = ctx.measureText(P.name).width / 2, k = [P.x - en, y, P.x + en, y + fs];

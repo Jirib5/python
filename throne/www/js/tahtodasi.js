@@ -196,11 +196,11 @@ function drawRoom(ctx, w, h, t, vv) {
     const hov = T.hover === S.id;
     if (hov) { c.fillStyle = "rgba(255,230,160,.14)"; c.strokeStyle = "rgba(255,220,140,.9)"; c.lineWidth = 2 / s; c.fillRect(S.x, S.y, S.w, S.h); c.strokeRect(S.x, S.y, S.w, S.h); }
     if (!hov) continue;   // yazılar yalnız üstüne gelince; hepsi altta düğme olarak zaten var
-    c.font = `600 ${fs}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `600 ${fs}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
     const lb = S.n(), tw = c.measureText(lb).width + 14, lx = S.x + S.w / 2, ly = S.id === "taht" ? S.y - 60 : S.y + S.h - 6;
     c.fillStyle = hov ? "rgba(120,30,20,.92)" : "rgba(26,6,10,.7)"; c.fillRect(lx - tw / 2, ly - fs / 2 - 3, tw, fs + 6);
     c.fillStyle = "#f3e3c0"; c.fillText(lb, lx, ly);
-    if (hov) { const sub = S.s(); c.font = `italic ${fs * 0.9}px Georgia, serif`; const sw = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; c.fillRect(lx - sw / 2, ly + fs / 2 + 4, sw, fs + 4); c.fillStyle = "#e8d2a0"; c.fillText(sub, lx, ly + fs + 6); }
+    if (hov) { const sub = S.s(); c.font = `italic ${fs * 0.9}px Spectral, Georgia, serif`; const sw = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; c.fillRect(lx - sw / 2, ly + fs / 2 + 4, sw, fs + 4); c.fillStyle = "#e8d2a0"; c.fillText(sub, lx, ly + fs + 6); }
   }
   c.restore();
   // kenar karartma

@@ -1315,7 +1315,7 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .cbf { display: grid; grid-template-columns: 16px 1fr; grid-template-rows: 1fr 16px; gap: 2px; padding: 10px 12px 8px 6px; border-radius: 10px;
   background: repeating-linear-gradient(45deg, rgba(255,240,210,.08) 0 2px, transparent 2px 9px), linear-gradient(135deg, #5a3218, #2e160a 45%, #5e3618 70%, #2a1408);
   box-shadow: inset 0 0 0 2px #c9a24a, inset 0 0 0 5px #2a1408, inset 0 0 0 6px rgba(232,214,180,.55), 0 10px 26px rgba(0,0,0,.55); }
-.cbr, .cbl { display: grid; color: #e3c27a; font: 600 10px/1 Georgia, serif; text-align: center; place-items: center; opacity: .85; }
+.cbr, .cbl { display: grid; color: #e3c27a; font: 500 10px/1 var(--sans); text-align: center; place-items: center; opacity: .85; }
 .cbr { grid-template-rows: repeat(8, 1fr); }
 .cbl { grid-column: 2; grid-template-columns: repeat(8, 1fr); }
 .cbl i, .cbr i { font-style: normal; }
@@ -1480,7 +1480,7 @@ svg.pc.drag .gd { fill: #d9a83a !important; stroke: #7a5010 !important; }
 .shf { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 10px; padding: calc(14px + var(--st, 0px)) 14px calc(14px + var(--sb, 0px)); background: radial-gradient(ellipse at 50% 20%, rgba(58, 24, 12, .97), rgba(14, 4, 4, .98) 75%); color: #f4e8cc; opacity: 0; transition: opacity .3s; overflow: auto; perspective: 1400px; }
 .shf.in { opacity: 1; }
 .shf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; max-width: 1100px; width: 100%; margin: 0 auto; }
-.shf-top h3 { margin: 0; font: 600 26px Marcellus, Georgia, serif; color: #ecd08c; }
+.shf-top h3 { margin: 0; font: 600 28px var(--serif); color: #ecd08c; }
 .shf-top p { margin: 4px 0 0; font-size: 15px; opacity: .85; }
 .shf-x { flex: none; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--gold, #c9a24a); background: rgba(40, 10, 8, .8); color: #f4e8cc; font-size: 15px; cursor: pointer; }
 .shf-case { max-width: 1100px; width: 100%; margin: 0 auto; padding: 18px 18px 6px; border-radius: 14px; background: linear-gradient(90deg, #3a200e, #5a341a 8%, #4a2a14 50%, #5a341a 92%, #3a200e); box-shadow: inset 0 0 40px rgba(0, 0, 0, .7), 0 20px 50px rgba(0, 0, 0, .6); border: 10px solid #2a160a; transition: filter .4s; }
@@ -1490,7 +1490,7 @@ svg.pc.drag .gd { fill: #d9a83a !important; stroke: #7a5010 !important; }
 .shf-b:hover, .shf-b:focus-visible { transform: translateY(-10px); box-shadow: 0 10px 18px rgba(0, 0, 0, .6); filter: brightness(1.15); outline: none; }
 .shf-b.pull { transform: translateY(-26px) scale(1.06); box-shadow: 0 18px 24px rgba(0, 0, 0, .7); filter: brightness(1.25); z-index: 2; }
 .shf-b.gone { opacity: 0; transform: translateY(-26px); }
-.shf-t { position: absolute; inset: 22px 2px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font: 600 15px Marcellus, Georgia, serif; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); overflow: hidden; line-height: 1.05; text-align: center; }
+.shf-t { position: absolute; inset: 22px 2px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font: 600 16px var(--serif); letter-spacing: .03em; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); overflow: hidden; line-height: 1.05; text-align: center; }
 .shf-band { position: absolute; left: 0; right: 0; height: 5px; display: block; background: linear-gradient(180deg, #f2d27a, #a8802e); }
 .shf-bt { top: 12px; } .shf-bb { bottom: 12px; }
 .shf-ok { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #2f6b55; color: #fff; font: 700 13px/1 sans-serif; font-style: normal; box-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
@@ -1795,7 +1795,7 @@ body:has(#scene.hunting) #toasts { display: none; }
 .shf-book.solo .shf-pg.r { left: 0; right: 0; width: 100%; border-radius: 10px; padding: 22px 22px 18px; font-size: 16px; line-height: 1.6; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
 .shf-book.solo .shf-pg.r::before { margin: -10px -4px 12px; }
 .shf-solohead { text-align: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(166, 40, 30, .3); }
-.shf-solohead h4 { margin: 0; font: 700 25px/1.15 "Cormorant Garamond", Marcellus, Georgia, serif; color: #9a1f17; }
+.shf-solohead h4 { margin: 0; font: 700 25px/1.15 var(--serif); color: #9a1f17; }
 .shf-solohead .shf-au { margin: 2px 0 8px; }
 .shf-solohead .shf-au::after { display: none; }
 .shf-solohead .shf-bar { max-width: 240px; margin: 0 auto; }
@@ -3055,6 +3055,8 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 /* yaşayan taht odası (1.40) */
 .saltanat #rw-sayfa .hero figcaption { display: none; } .saltanat #sd-hero { touch-action: manipulation; }
 @media (orientation: landscape) { .saltanat #rw-sayfa .today { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); } }
+.saltanat #rw-sayfa .today .cards { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) and (min-height: 600px) { .saltanat #rw-sayfa .sd-iz { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; } .saltanat #rw-sayfa .sd-k { min-height: 96px; padding: 14px 18px; } .saltanat #rw-sayfa .evl li > div b { font-size: 17px; } }
 @media (orientation: portrait) and (max-width: 760px) { .saltanat #rw-sayfa .hero { height: 270px; } }
 
 /* ================= 1.57: küçük simgeli düğmeler ================= */
@@ -3086,7 +3088,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .kt-dug { display: flex; gap: 10px; pointer-events: auto; } .kt-dug button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 18px 4px 13px; border-radius: 24px; border: 1px solid #c9a24a; background: rgba(30, 8, 12, .72); color: #f6e2b2; font: 600 16px var(--serif); cursor: pointer; } .kt-dug .sm { width: 25px; height: 25px; } .kt-dug span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; } .kt-dug small { font: 11px var(--sans); opacity: .75; }
 .kt-dug .kt-oku { background: linear-gradient(180deg, #a83a2c, #5a120e); color: #fff0cc; box-shadow: 0 0 20px rgba(255, 150, 60, .35); }
 .kt-not { flex-basis: 100%; margin: 0; text-align: center; font: italic 13px/1.3 var(--sans); color: #d8c49a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (orientation: landscape) and (max-height: 520px) { .kt-not { flex-basis: auto; max-width: 34vw; } }
+@media (orientation: landscape) { .kt-not { flex-basis: auto; max-width: 34vw; white-space: normal; text-align: left; } }
 @media (orientation: portrait) { .kt-alt { flex-direction: column; padding-bottom: max(34px, env(safe-area-inset-bottom)); gap: 14px; } .kt-not { white-space: normal; max-width: 92vw; } }
 
 /* ---- İmar (1.59): sayfa ve arsa paneli ---- */

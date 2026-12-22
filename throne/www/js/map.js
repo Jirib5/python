@@ -120,7 +120,7 @@ function gate(ctx, x, y, vert, k) {
   ctx.fillStyle = shade("#e3b23c", k); ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
 }
 function zoneName(ctx, t, x, y, k) {
-  ctx.font = "italic 700 17px Georgia, serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.font = "italic 700 17px Spectral, Georgia, serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.fillStyle = `rgba(60,20,14,${0.45 + 0.3 * k})`; ctx.fillText(t, x, y);
 }
 
@@ -211,7 +211,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
   }
   // etiketler
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = _t`600 ${Math.round(22)}px Marcellus, Georgia, serif`;
+  ctx.font = _t`600 ${Math.round(22)}px Spectral, Georgia, serif`;
   for (const id in PLACES) {
     const p = PLACES[id], cx = id === "avlu" ? 470 : p.x + p.w / 2, cy = id === "bahce" ? p.y + 22 : id === "avlu" ? 505 : p.y + p.h - 18;
     const tw = ctx.measureText(p.short).width + 18;

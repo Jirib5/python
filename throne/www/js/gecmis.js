@@ -95,7 +95,7 @@ export function geriSar(g, x) {
         // geriye akan ışık çizgileri
         c.save(); c.globalCompositeOperation = "screen"; c.lineWidth = 2; for (let i = 0; i < 34; i++) { const r = Math.min(w, h) * (0.3 + (i * 0.618 % 1) * 0.75), a = i * 2.4 - t * (0.5 + hiz * 2.2); c.strokeStyle = `rgba(255,214,130,${0.1 + 0.4 * hiz})`; c.beginPath(); c.arc(w / 2, h * 0.42, r, a, a + 0.12 + hiz * 0.6); c.stroke(); } c.restore();
         const s = Math.min(w * 0.2, h * 0.27); c.save(); c.translate(w / 2 - s * 1.5, h * 0.42); c.rotate(Math.PI * yumusak(k01(t / 0.9))); c.rotate(-Math.PI * (t > 0.9 ? 1 : 0)); saat(c, s, t, t < 0.9 ? 0.06 : 0.06 + 0.9 * u); c.restore();
-        c.textAlign = "center"; c.textBaseline = "middle"; const yl = Math.floor(z + 1e-6), f = z - yl, fs = s * 0.95; c.save(); c.beginPath(); c.rect(w / 2 - s * 0.6, h * 0.42 - fs * 0.62, s * 3.2, fs * 1.24); c.clip(); c.font = `700 ${fs}px Georgia, serif`; const kay = hiz > 0.05 ? f : 0;
+        c.textAlign = "center"; c.textBaseline = "middle"; const yl = Math.floor(z + 1e-6), f = z - yl, fs = s * 0.95; c.save(); c.beginPath(); c.rect(w / 2 - s * 0.6, h * 0.42 - fs * 0.62, s * 3.2, fs * 1.24); c.clip(); c.font = `700 ${fs}px Cormorant Garamond, Georgia, serif`; const kay = hiz > 0.05 ? f : 0;
         for (const d of [0, 1]) { c.fillStyle = `rgba(255,230,170,${d ? kay : 1 - kay})`; c.shadowColor = "#000"; c.shadowBlur = 12; c.fillText(String(yl + d), w / 2 + s * 1.0, h * 0.42 + (d - kay) * fs * 1.1); } c.restore();
       } },
     { len: 4.2, yazi: [[0.4, _t("Bu kez öteki karar verildi."), String(x.y)]], ses: [[1.1, "kilitdon"]],
@@ -106,7 +106,7 @@ export function geriSar(g, x) {
           const ote = d > 0, par = ote ? k : 1 - k, X = w / 2 + d * W * 0.56, Y = h * 0.4 + (1 - k01(t / 0.6)) * h * 0.12 + (ote ? -k : k) * h * 0.025; c.save(); c.translate(X, Y); c.rotate(d * 0.025 + (ote ? 0 : k * -0.05)); c.scale(0.92 + par * 0.1, 0.92 + par * 0.1); c.globalAlpha = k01(t / 0.6);
           if (ote) { c.shadowColor = `rgba(255,200,90,${k})`; c.shadowBlur = 50 * k; }
           c.fillStyle = "#ead3a0"; c.fillRect(-W / 2, -H / 2, W, H); c.shadowBlur = 0; c.fillStyle = "#c79f5c"; c.fillRect(-W / 2 - 8, -H / 2 - 9, W + 16, 14); c.fillRect(-W / 2 - 8, H / 2 - 5, W + 16, 14); c.strokeStyle = "rgba(120,70,20,.5)"; c.strokeRect(-W / 2 + 9, -H / 2 + 14, W - 18, H - 28);
-          c.fillStyle = "#3a1a10"; c.textAlign = "center"; c.textBaseline = "middle"; const fs = Math.max(15, W * 0.082); c.font = `600 ${fs}px Georgia, serif`; sar(c, tx, 0, 0, W - 40, fs * 1.25);
+          c.fillStyle = "#3a1a10"; c.textAlign = "center"; c.textBaseline = "middle"; const fs = Math.max(15, W * 0.082); c.font = `600 ${fs}px Cormorant Garamond, Georgia, serif`; sar(c, tx, 0, 0, W - 40, fs * 1.25);
           c.fillStyle = `rgba(14,4,8,${0.72 * (1 - par)})`; c.fillRect(-W / 2 - 8, -H / 2 - 9, W + 16, H + 18);
           if (!ote && k > 0) { c.globalAlpha = 1; c.strokeStyle = "#c22a3a"; c.lineWidth = 5; c.lineCap = "round"; const q = W * 0.4; c.beginPath(); c.moveTo(-q, -H * 0.28); c.lineTo(-q + 2 * q * k, -H * 0.28 + H * 0.56 * k); c.stroke(); }
           c.restore();

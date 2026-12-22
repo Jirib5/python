@@ -127,7 +127,11 @@ export function bookEmblem(ctx, cx, cy, s, id, col = "#e3c06a") {
   ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * .09); ctx.lineCap = "round"; ctx.lineJoin = "round";
   const C = (x, y, r, fill = true) => { ctx.beginPath(); ctx.arc(cx + x * s, cy + y * s, r * s, 0, Math.PI * 2); fill ? ctx.fill() : ctx.stroke(); };
   switch (k) {
-    case "tac": L([[-.8, .5], [-.8, -.2], [-.4, .15], [0, -.6], [.4, .15], [.8, -.2], [.8, .5]], true); ctx.fill(); C(0, -.7, .12); break;
+    case "tac": { // padişah kavuğu: dilimli sarık, tepelik ve sorguç
+      ctx.beginPath(); ctx.ellipse(cx, cy - .34 * s, .34 * s, .4 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, cy + .16 * s, .76 * s, .44 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(60, 10, 10, .55)"; ctx.lineWidth = Math.max(1, s * .045); for (const x of [-.5, -.25, 0, .25, .5]) { ctx.beginPath(); ctx.moveTo(cx + x * .5 * s, cy - .24 * s); ctx.quadraticCurveTo(cx + x * 1.35 * s, cy + .12 * s, cx + x * s, cy + .52 * s); ctx.stroke(); }
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * .08); for (const a of [-.16, 0, .16]) { ctx.beginPath(); ctx.moveTo(cx + .02 * s, cy - .5 * s); ctx.quadraticCurveTo(cx + a * s, cy - .85 * s, cx + (a * 1.9 + .06) * s, cy - 1.02 * s); ctx.stroke(); }
+      ctx.fillStyle = "#c8322a"; C(0, -.06, .12); break; }
     case "kilic": L([[-.7, .7], [.6, -.6]]); ctx.stroke(); L([[-.45, .25], [-.15, .55]]); ctx.stroke(); C(-.75, .75, .12); break;
     case "gul": for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; C(Math.cos(a) * .38, Math.sin(a) * .38, .3); } ctx.fillStyle = "rgba(0,0,0,.25)"; C(0, 0, .22); break;
     case "kubbe": ctx.beginPath(); ctx.arc(cx, cy + .3 * s, .6 * s, Math.PI, 0); ctx.fill(); ctx.fillRect(cx - .7 * s, cy + .3 * s, 1.4 * s, .3 * s); L([[0, -.3], [0, -.6]]); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy - .75 * s, .15 * s, .5, Math.PI * 2 - .5); ctx.stroke(); break;

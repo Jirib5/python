@@ -89,7 +89,7 @@ export function topAc(p, fort, atis = 6) {
   });
 }
 function ciz(c, w, h, now, O) {
-  const t = now / 1000, M = O.M, dik = h > w, yer = h * (dik ? 0.62 : 0.8), D = dik ? w * 0.59 : Math.min(w * 0.56, h * 1.25), x0 = dik ? w * 0.13 : w * 0.5 - D * 0.62, P = (x, y) => [x0 + x * D, yer - y * D], ov = (r, x, y, a, b) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
+  const t = now / 1000, M = O.M, dik = h > w, yer = h * (dik ? 0.62 : 0.8), D = dik ? w * 0.57 : Math.min(w * 0.56, h * 1.12), x0 = dik ? w * 0.155 : w * 0.5 - D * 0.62, P = (x, y) => [x0 + x * D, yer - y * D], ov = (r, x, y, a, b) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
   const g = c.createLinearGradient(0, 0, 0, yer); g.addColorStop(0, "#5a7a9a"); g.addColorStop(0.6, "#e0b48a"); g.addColorStop(1, "#f4d8a4"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 4; i++) { const x = ((i * 0.31 + t * 0.006) % 1.3 - 0.15) * w, y = h * (0.12 + i * 0.07); ov("rgba(255,240,220,.6)", x, y, D * 0.13, D * 0.03); ov("rgba(255,240,220,.6)", x + D * 0.07, y - D * 0.02, D * 0.08, D * 0.03); }
   const s0 = O.sars && !azHareket() ? 1 - k01((now - O.sars) / 260) : 0; c.save(); c.translate(Math.sin(t * 90) * 5 * s0, Math.cos(t * 80) * 4 * s0);

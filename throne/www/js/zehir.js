@@ -77,5 +77,5 @@ function ciz(c, gol, q, w, h, now, O) {
   const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.62); v.addColorStop(0, "rgba(40,120,30,0)"); v.addColorStop(1, `rgba(50,140,40,${(0.1 + 0.5 * u) * (O.bitti === "ok" ? 0 : 1) * (az ? 1 : 0.85 + 0.15 * Math.sin(t * (3 + u * 5)))})`); c.fillStyle = v; c.fillRect(0, 0, w, h);
   if (O.bitti === "ol") { const z = k01((now - O.bt) / 1600); c.fillStyle = `rgba(4,0,2,${z * 0.9})`; c.fillRect(0, 0, w, h); }
   const yaz = (m, a, y) => { c.globalAlpha = a; c.textAlign = "center"; c.font = `700 ${Math.round(clamp(Math.min(w, h) * 0.07, 22, 34))}px "Cormorant Garamond", Georgia, serif`; c.lineWidth = 6; c.strokeStyle = "rgba(0,0,0,.9)"; c.strokeText(m, w / 2, y); c.fillStyle = "#ffe9a8"; c.fillText(m, w / 2, y); c.globalAlpha = 1; };
-  if (O.mesaj && !O.bitti && now - O.mesaj[1] < 1800) yaz(O.mesaj[0], k01((1800 - now + O.mesaj[1]) / 400), h * 0.5); else if (!O.dok && !O.bitti) yaz(_t("Üç izi de taşıyanı bul"), 1, h * 0.46);
+  if (O.mesaj && !O.bitti && now - O.mesaj[1] < 1800) yaz(O.mesaj[0], k01((1800 - now + O.mesaj[1]) / 400), h * (w > h ? 0.74 : 0.5)); else if (!O.dok && !O.bitti) yaz(_t("Üç izi de taşıyanı bul"), 1, h * (w > h ? 0.74 : 0.46));
 }

@@ -23,12 +23,32 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.59.0: İmar sekmesi ve yaşayan şehirler
+
+- **İmar sekmesi:** solda büyüyen bir maket şehir, sağda resimli kartlar. Evleri, sarayı, malzemeyi ve yolları üçer basamak yükseltirsin; üç mimardan birini seçersin (şan, hız ya da ucuzluk).
+- **İnşa et:** harita açılır; kendi şehirlerinde kırmızı noktalar atar. Çift dokununca bulutların arasından şehre inersin.
+- **Şehirler baştan çizildi:** evler, camiler, surlar, liman, kervanlar ve her büyük şehrin kendi anıtı; mevsime göre değişir, ev ve yol basamağına göre güzelleşir.
+- **Arsalar:** boş arsalar altın artıyla bellidir; küçük, orta ve büyük boyları vardır. Cami, kervansaray ve kışla büyük arsa ister.
+- **Yapı seçme:** resimli kartlardan seçince yapı arsanın üstünde belirir, sonra temel atarsın. İskeleye çekiç vurup ustalara yardım edersen bir ay kazanırsın.
+- Sahibi olan bazı arsalara dokununca pencerenin açılmaması düzeltildi.
+- funny-archimedes 1.58.0'daki düzeltmeler alındı (sancak, yazı tipi, saray etiketleri, geniş ekran).
+
 ## 1.58.0: Babanın huzuru ve ocak başı
 
 - Babanın huzuru baştan yapıldı: kapı açılır, sütunlu salonda yürürsün, asa vurunca selam verirsin; baban tahtgâhında seni karşılar, konuşur, akıl verir, seni sınar.
 - Selamlıkta kapı aralıkken baban artık içeride görünür.
 - Tarif öğrenmek artık elle: karıştır, dök, yoğur, aç, kes, serp, pişir. Sekiz yemeğin her adımının kendi hareketi, sesi ve müziği var.
 - Konuşmalar bir saate kadar olanlarda da beklemeden başlar.
+
+## 1.58.0 (funny-archimedes): Deneme turu düzeltmeleri
+
+- **Osmanlı görünüşü:** hücumda çağdaş ay yıldızlı bayrak yerine çatal ağızlı Zülfikarlı sancak dalgalanır; haritada Safevi bayrağında güneş vardır; Avrupa tacı simgesi yerine padişah kavuğu geldi (kitap kapağı, düğmeler, üst çubuk).
+- **Kitap:** geniş ekranda düğmeler sayfanın üstüne binmiyor, yatay telefonda kazanç yazısı kesilmiyor.
+- **Yazı tipi:** savaş başlığı, haritalar, saray etiketleri, kitaplık ve son sahnelerdeki yazılar artık oyunun kendi yazı tipiyle çizilir.
+- **Saray haritası:** daire adları ve uyarılar küçük ekranda birbirinin üstüne binmiyor.
+- **Geniş ekran:** "Bugün sarayda" kutusu ve Ordu ile Devlet kutucukları büyüdü, yazılar rahat okunuyor.
+- **Küçük oyunlar:** kuşatmada padişah ve kale kesilmiyor; zehirli lokmada yazı yüzleri örtmüyor.
+- **İngilizce:** kitap düğmesinde kalan "60 dk" çevrildi; çeviri aracı artık iki harfli metinleri de yakalıyor.
 
 ## 1.57.0: Gerçek kitap, simgeli düğmeler
 

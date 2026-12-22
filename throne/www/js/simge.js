@@ -37,7 +37,7 @@ const Y = {
   divan: '<path d="M4 20h16M6 20v-9h12v9M4 11l8-7 8 7z"/><path d="M12 11v9"/><circle cx="12" cy="8" r="1"/>',
   fener: '<path d="M9 6h6l2 4v7H7v-7zM10 3h4v3h-4zM7 20h10"/><path d="M12 15c-2-1-1-3 0-4 1 1 2 3 0 4z"/>',
   goz: '<path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/>',
-  tac: '<path d="M3 18h18l-2-10-4 4-3-7-3 7-4-4z"/><circle cx="12" cy="15" r="1"/>',
+  tac: '<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.300 1-4 3-4.500"/>',
   ney: '<path d="M4 20L18 4l2 2L6 21z"/><circle cx="9" cy="15.500" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="15" cy="8.700" r=".6"/>',
   sandik: '<path d="M3 10c0-4 2-5 4-5h10c2 0 4 1 4 5v9H3zM3 11h18M10 11v3h4v-3"/>',
   gemi: '<path d="M3 16h18l-3 4H6zM12 3v13M12 4l7 9h-7M12 7l-6 6h6"/>',

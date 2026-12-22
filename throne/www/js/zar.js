@@ -77,7 +77,7 @@ export function playZar({ purse = 0, risk = 0.3 } = {}) {
       // yeşil çuha minder, ortasında bakır sini gibi altın halka
       c.fillStyle = "#1f4a38"; c.beginPath(); c.roundRect(60, 40, 400, 190, 22); c.fill(); c.strokeStyle = "#c9a24a"; c.lineWidth = 3; c.stroke(); c.strokeStyle = "rgba(201,162,74,.4)"; c.lineWidth = 1; c.beginPath(); c.roundRect(70, 50, 380, 170, 16); c.stroke();
       c.beginPath(); c.moveTo(80, 135); c.lineTo(440, 135); c.stroke();
-      c.fillStyle = "#e8d2a0"; c.font = "600 13px Georgia, serif"; c.textAlign = "left"; c.fillText(_t("Kâtip"), 82, 70); c.fillText(_t("Sen"), 82, 212);
+      c.fillStyle = "#e8d2a0"; c.font = "600 13px Spectral, Georgia, serif"; c.textAlign = "left"; c.fillText(_t("Kâtip"), 82, 70); c.fillText(_t("Sen"), 82, 212);
       // ortadaki akçeler
       for (let i = 0; i < Math.min(12, G.stake / 5 * 3); i++) { const x = 398 + (i % 4) * 9, y = 142 - Math.floor(i / 4) * 5; c.fillStyle = "#c8ccd2"; c.beginPath(); c.ellipse(x, y, 8, 5, 0, 0, TAU); c.fill(); c.strokeStyle = "#7c828a"; c.lineWidth = 1; c.stroke(); }
       const throwDraw = (A, yy, from) => { if (!A) return; const u = Math.min(1, (now - A.t0) / 1000), k = 1 - Math.pow(1 - u, 3);
@@ -92,7 +92,7 @@ export function playZar({ purse = 0, risk = 0.3 } = {}) {
       }
       if (G.st === "alarm") { const u = Math.min(1, (now - G.alarm) / G.alMs); c.fillStyle = `rgba(160,20,20,${0.18 + 0.14 * Math.sin(now / 70)})`; c.fillRect(0, 0, 520, 270); c.fillStyle = "rgba(20,4,6,.8)"; c.fillRect(110, 124, 300, 14); c.fillStyle = "#e8533a"; c.fillRect(112, 126, 296 * (1 - u), 10); }
       if (G.st === "yakalandi") { c.fillStyle = "rgba(10,2,4,.45)"; c.fillRect(0, 0, 520, 270); }
-      c.textAlign = "right"; c.fillStyle = G.net < 0 ? "#f0a090" : "#ffe6a0"; c.font = "700 15px Georgia, serif"; c.fillText((G.net > 0 ? "+" : "") + G.net + " " + _t("akçe"), 440, 70);
+      c.textAlign = "right"; c.fillStyle = G.net < 0 ? "#f0a090" : "#ffe6a0"; c.font = "700 15px Spectral, Georgia, serif"; c.fillText((G.net > 0 ? "+" : "") + G.net + " " + _t("akçe"), 440, 70);
     };
     raf = requestAnimationFrame(draw);
     o.say(_t("Babanız duyarsa ikimizin de başı yanar, şehzadem. Kulağınız koridorda olsun."), "supheli");

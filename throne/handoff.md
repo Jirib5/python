@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.58.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.59.0 (lucid-dirac dalı; funny-archimedes 1.58.0 alındı).
 
 ## 01 Hedef
 
@@ -14,7 +14,9 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.59.0 (lucid-dirac): `kasaba.js` (izometrik şehir çizimi: `sehir` durağan katman, `sehirCanli` canlı katman, `yapi`, `maket`, `duzResmi`), `imarsayfa.js` (İmar sekmesi; işler `im-sec/im-yap/im-mimar`). Kurallar `imar.js`: `DUZ` (ev, saray, malz, yol; kayıt `court.im.duz`), arsa boyu `sz` 1–3, `BUYUK`/`MALZ` şartları, `plotModal` artık yan panel. `rng` eksi değer verebilir: yeni kullanımda `Math.abs` al.
 - 1.58.0 (lucid-dirac): `huzur.js` (babanın huzuru; sohbetler `gece.js` TALKS'tan `hooks.babaSohbet` ile gelir, sonucu `places.js` işler), `pisir.js` (ocak başı; `ADIM` tarif adımlarını harekete bağlar, `TUR` her hareketin kur/in/git/kalk/tik/ciz/el parçaları), `ezgi.js` (sahne müziği). `ocak.js` ayrı bir dosyadır (ulufe, ulema); karıştırma.
+- 1.58.0 (funny-archimedes): deneme turu düzeltmeleri. `film.js` `zulfikarCiz`, `books.js` "tac" süsü artık kavuk, `kusat.js` kadraj, `zehir.js` yazı yeri, `worldmap.js` Safevi güneşi, geniş ekran kutuları (`style.css`), `missing.py` iki harfli metinleri de sayar.
 - 1.57.0 (lucid-dirac): `kitapci.js` (`kitapAc`: tuvalde açılan kitap), `simge.js` (`simge(metin, kisi)`: düğme simgesi/yüzü), `#sc-cik` tek çıkış düğmesi. `realmui.js` içinde `FLOW` yalnızca testler için duruyor; hız ve durdurma kaldırıldı.
 - 1.56.0 (lucid-dirac): - `kanat.js`: `kanatVar/kanatBedel/kanatAc/kanatYaz`; kayıt `court.kanat = { at, ok }` (başarıdan sonra 72 ay, düşüşten sonra 10 ay bekler). Ajanda ve "Bugün" fırsatı `kanat`.
 - 1.55.0 (lucid-dirac): - `tutulma.js`: `tutulmaSahne()` (seçim `{ oyun: "tutulma" }`), puan `tutulmaPuan(fark)` (±0,4 sn tam, ±1 sn iyi). Genel kanca: `courtui.js` `oyunBagla`, `realmui.js` `OYUN` tablosu; karardan açılan yeni oyunlar buraya eklenir.

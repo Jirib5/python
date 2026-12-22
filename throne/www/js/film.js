@@ -36,11 +36,19 @@ function ordugah(c, w, h, t) {
     if (p > 0.05 && p < 0.3) { const u = (p - 0.05) / 0.25, bx = x + s * 0.7 + (K.x - K.s * (0.3 - i * 0.12) - x - s * 0.7) * u, by = y - s * 0.35 + (K.y - K.s * 0.16 - y + s * 0.35) * u - Math.sin(u * Math.PI) * h * 0.14; c.fillStyle = "#1c1410"; c.beginPath(); c.arc(bx, by, h * 0.012, 0, TAU); c.fill(); }
     if (p >= 0.3 && p < 0.65) duman(c, K.x - K.s * (0.3 - i * 0.12), K.y - K.s * 0.16, K.s * 0.05 * (1 + (p - 0.3) * 4), 1 - (p - 0.3) / 0.35, "205,184,146"); }
 }
+// sancak: çatal ağızlı Zülfikar ve üç hilal (o devrin yıldızsız sancağı)
+function zulfikarCiz(c, s, y) {
+  c.save(); c.translate(s * 0.09, y); c.fillStyle = "#f6e8c4"; c.strokeStyle = "#f6e8c4"; c.lineCap = "round";
+  c.fillRect(0, -s * 0.014, s * 0.09, s * 0.028); c.fillRect(s * 0.085, -s * 0.05, s * 0.022, s * 0.1);
+  c.beginPath(); c.moveTo(s * 0.107, -s * 0.026); c.lineTo(s * 0.32, -s * 0.034); c.quadraticCurveTo(s * 0.46, -s * 0.055, s * 0.56, -s * 0.12); c.quadraticCurveTo(s * 0.5, -s * 0.035, s * 0.39, 0); c.quadraticCurveTo(s * 0.5, s * 0.035, s * 0.56, s * 0.12); c.quadraticCurveTo(s * 0.46, s * 0.055, s * 0.32, s * 0.034); c.lineTo(s * 0.107, s * 0.026); c.fill();
+  for (const [x, yy] of [[0.24, -0.1], [0.24, 0.1], [0.53, 0]]) { c.beginPath(); c.arc(x * s, yy * s, s * 0.036, 0.6, TAU - 0.6); c.arc(x * s + s * 0.013, yy * s, s * 0.028, TAU - 0.72, 0.72, true); c.fill(); }
+  c.restore();
+}
 function hucumCiz(c, w, h, t) {
   gok(c, w, h, "#4a3a4e", "#c9664a", "#f0b070"); yer(c, w, h, h * 0.62, "#8a7a4a", "#4e4428"); const K = kale(c, w, h, t, 1); duman(c, K.gx, K.y - K.s * 0.1, K.s * 0.1, 0.35 + 0.1 * Math.sin(t * 2), "190,170,140"); isik(c, K.gx, K.y - K.s * 0.06, K.s * 0.28, "255,130,50", 0.45 + 0.15 * Math.sin(t * 9));
   for (let i = 0; i < 30; i++) { const der = rs(i + 2), v = 0.16 + rs(i) * 0.05, x = w * (-0.5 + rs(i + 8) * 0.85) + t * w * v, y = h * (0.75 + der * 0.22), s = h * (0.19 + der * 0.14), hedef = K.gx + (rs(i + 5) - 0.5) * K.s * 0.1, k = k01((x - w * 0.1) / Math.max(1, hedef - w * 0.1)); if (x > hedef) continue; yeniceri(c, x, y + (K.y - y) * k * k * 0.95, s * (1 - k * 0.45), t * 1.5, i, i % 4 === 0 ? { armTo: [0.2, -1.05] } : {}); }
   for (let i = 0; i < 9; i++) { const u = (t * 0.7 + rs(i)) % 1, x = K.x - K.s * 0.35 + rs(i + 3) * K.s * 0.3 - u * w * 0.4, y = K.y - K.s * 0.3 + u * h * 0.35 - Math.sin(u * Math.PI) * h * 0.12; c.strokeStyle = "#2a1a10"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + h * 0.045, y - h * 0.02 * (1 - u * 2)); c.stroke(); }
-  const s = Math.min(h * 0.5, w * 0.42); c.save(); c.translate(w * 0.05, h * 1.02); c.fillStyle = "#4a2a14"; c.fillRect(-3, -s, 6, s); c.fillStyle = "#b8202c"; c.beginPath(); c.moveTo(0, -s); for (let q = 0; q <= 10; q++) c.lineTo(q / 10 * s * 0.75, -s + Math.sin(t * 5 + q * 0.7) * s * 0.03); for (let q = 10; q >= 0; q--) c.lineTo(q / 10 * s * 0.75, -s * 0.6 + Math.sin(t * 5 + q * 0.7) * s * 0.03); c.fill(); c.fillStyle = "#f6e8c4"; c.beginPath(); c.arc(s * 0.3, -s * 0.79, s * 0.1, 0.5, TAU - 0.5); c.arc(s * 0.335, -s * 0.79, s * 0.078, TAU - 0.62, 0.62, true); c.fill(); c.beginPath(); for (let q = 0; q < 10; q++) { const a = q * Math.PI / 5 - Math.PI / 2, r = s * (q % 2 ? 0.018 : 0.042); c.lineTo(s * 0.44 + Math.cos(a) * r, -s * 0.79 + Math.sin(a) * r); } c.fill(); c.restore();
+  const s = Math.min(h * 0.5, w * 0.42); c.save(); c.translate(w * 0.05, h * 1.02); c.fillStyle = "#4a2a14"; c.fillRect(-3, -s, 6, s); c.fillStyle = "#b8202c"; c.beginPath(); c.moveTo(0, -s); for (let q = 0; q <= 10; q++) c.lineTo(q / 10 * s * 0.75, -s + Math.sin(t * 5 + q * 0.7) * s * 0.03); for (let q = 10; q >= 0; q--) c.lineTo(q / 10 * s * 0.75, -s * 0.6 + Math.sin(t * 5 + q * 0.7) * s * 0.03); c.fill(); zulfikarCiz(c, s, -s * 0.79 + Math.sin(t * 5 + 3) * s * 0.02); c.restore();
 }
 // yerin altı kesit: lağımcı, barut fıçıları, fitil; p: fitilin yanan oranı (-1 yanmıyor)
 function lagimCiz(c, w, h, t, p) {

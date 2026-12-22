@@ -136,7 +136,7 @@ async function yillarGecsin() {
     if (dustu) { t.son = "d_" + dustu; save(); await sonSahne(); return; }
     if (t.n >= DEVIR.length - 1) { t.son = sonBul(); save(); await sonSahne(); return; }
     const a = t.y, b = DEVIR[t.n + 1], uc = OLC.slice().sort((x, y) => Math.abs(t[y] - 50) - Math.abs(t[x] - 50))[0], v = t[uc], yp = t.yapi.slice();
-    const yaz = (x, w, h, s) => { x.save(); x.textAlign = "center"; x.fillStyle = "#fff3cf"; x.shadowColor = "rgba(40,10,0,.8)"; x.shadowBlur = 14; x.font = `700 ${Math.round(Math.min(h * 0.17, w * 0.16))}px Georgia, serif`; x.fillText(Math.min(b, Math.round(a + (b - a) * Math.min(1, s / 3.4))), w / 2, h * 0.27); x.restore(); };
+    const yaz = (x, w, h, s) => { x.save(); x.textAlign = "center"; x.fillStyle = "#fff3cf"; x.shadowColor = "rgba(40,10,0,.8)"; x.shadowBlur = 14; x.font = `700 ${Math.round(Math.min(h * 0.17, w * 0.16))}px Cormorant Garamond, Georgia, serif`; x.fillText(Math.min(b, Math.round(a + (b - a) * Math.min(1, s / 3.4))), w / 2, h * 0.27); x.restore(); };
     // önce geçiş oynar, sonra yeni dönem kurulur: yarıda kapatılırsa aynı yerden yeniden geçer
     await oynat([
       { len: 4.6, ciz: (x, w, h, s) => { sehirSahne(x, w, h, s * 3, yp, { kis: Math.floor(s / 1.15) % 2 }); yaz(x, w, h, s); }, yazi: [[0.4, _t("Yıllar geçiyor…")]], ses: [[0, "yel"], ...Array.from({ length: 6 }, (_, i) => [0.4 + i * 0.5, "tik"])] },
