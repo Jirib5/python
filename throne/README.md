@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.43.0: Yıl raporu, gizli baskılar, gece tebdili
+
+- Her ocak ayında tek ekranlık yıl raporu açılır: haritada kazanılan ve kaybedilen şehirler, dört gücün (ulema, ordu, halk, hazine) bir yıllık değişimi, tutumu değişen paşalar.
+- Yedi gizli baskı (hazine, akçe, tımar, ocak, Celali, saray, iki cephe) arka planda birikir. Sayısı gösterilmez; rapor en ağır olanı tek cümleyle sezdirir. Üçü birden taşarsa nizam çözülür, hepsi düşük kalırsa yeni "Devleti kurtaran" sonu açılır.
+- Tebdil-i kıyafet "Bugün" sayfasından açılır; önce kaftan değiştirme ve fenerli gece sokağı sahnesi oynar.
+- Düzeltme: Enderun'dan yeni bir paşa yetişince bazı kayıtlarda ay ilerlemiyordu.
+
 ## 1.42.0: Kareli savaş meydanı
 
 - Ordun büyük bir orduyla karşılaşınca meydana inebilirsin: 8x5 kare, en çok 8 tur. İstemezsen "Paşaya bırak" eski gibi çalışır.

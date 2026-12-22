@@ -1,10 +1,10 @@
 // Yapılacaklar (1.23): saltanatta ilgi bekleyen işler tek listede; satıra dokununca ilgili pencere açılır.
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
-import { income, upkeep } from "./realm.js";
+import { income, upkeep, monthIdx } from "./realm.js";
 import { TECH } from "./devlet.js";
 import { canConvene } from "./adalet.js";
-import { alivePashas, whoName, techLock, techCost } from "./court.js";
+import { alivePashas, whoName, techLock, techCost, reignMonths } from "./court.js";
 import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
 import { vazifeList } from "./vazife.js";
 
@@ -27,6 +27,7 @@ export function ajanda(g) {
   if (kus.length) acil.push({ i: "📜", t: _t`Sana küskün: ${kus.slice(0, 2).map(id => whoName(g, id)).join(", ")}`, act: "court" });
   if (C.mev && C.mev.ambar < 5) acil.push({ i: "🌾", t: _t`Ambarda ${Math.max(0, Math.round(C.mev.ambar))} aylık zahire kaldı`, act: "mevsim" });
   // fırsatlar: hazine rahatken yapılabilecekler
+  if (C.sehzade && reignMonths(g) >= 3 && monthIdx(g) - ((C.ah && C.ah.tebdil) ?? -99) >= 6) firsat.push({ i: "🏮", t: _t("Kılık değiştirip şehre in"), act: "tebdil" });
   const rahat = k.gold - Math.max(0, -net) * 6;
   const tek = Object.keys(TECH).find(id => !techLock(g, id) && techCost(g, id) > 0 && techCost(g, id) <= rahat * 0.5);
   if (tek) firsat.push({ i: "🔧", t: _t`Cebehanede geliştirme yapılabilir (${techCost(g, tek)} bin altın)`, act: "tech" });

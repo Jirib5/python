@@ -46,6 +46,7 @@ import { imarMonth, openImar } from "./imar.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
+import { baskiMonth, yilHazir, raporAc, raporOn, raporKapat } from "./rapor.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
@@ -115,7 +116,7 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() { meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -456,7 +457,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // ============================================================ tur akışı
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
-const ISLER = { court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth };
+const ISLER = { court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
   gelenekIsle(g, res);
@@ -585,6 +586,7 @@ function finishTurn() {
     if (!U.auto && reportWorth(U.snap)) { U.ozet = ozetSatiri(U.snap); }
     else U.ozet = "";
   }
+  const yr = G.court && yilHazir(G); if (yr && !U.auto) raporAc(G, yr);   // yıl başında tek ekranlık rapor
   if (G.court && yildizVar(G)) { U.auto = false; if (U.sek !== "bugun" && $("modal").hidden) sayfaAc("bugun"); }
   renderSayfa();
   if (U.auto) setTimeout(() => { if (U.auto && !U.busy && U.open && U.mode === "play") nextMonth(); }, 700);
@@ -764,7 +766,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1164,7 +1166,7 @@ function courtAct(kind, id) {
   if (kind === "talim") { const e = drill(G); toast(e || _t("Atmeydanı'nda talim yapıldı. Ocağın disiplini arttı.")); sound(e ? "hit" : "chime"); }
   if (kind === "sadr" || kind === "kaptan") { setOffice(G, kind, id); toast(PASHAS[id].short + (kind === "sadr" ? _t(" sadrazam oldu.") : _t(" kaptan-ı derya oldu."))); sound("chime"); }
   if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + _t(" keseyi aldı. Sadakati arttı; rüşvet de.")); sound("coin"); } }
-  if (kind === "tebdil") { const r = tebdilScene(G); if (r.err) { toast(r.err); sound("hit"); } else { closeModal(); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return; } }
+  if (kind === "tebdil") { const r = tebdilScene(G); if (r.err) { toast(r.err); sound("hit"); } else { closeModal(); U.busy = true; filmOynat("tebdil", G, r.scene).then(() => { U.busy = false; if (U.open) showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); }); return; } }
   if (kind === "gun") { const n = gunAct(G, id); if (n) { toast(_t("Günlerin artık şöyle geçecek: ") + n); sound("page"); } }
   if (kind === "thil" || kind === "tazl" || kind === "hhed" || kind === "akin") { const r = tabiAct(G, kind, id); if (r && r.scene) { closeModal(); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return; } if (r) { toast(r.err || r.text); sound(r.err ? "hit" : "page"); } }
   if (kind === "celsef" || kind === "celsan") { const r = celaliAct(G, kind); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : "page"); } }
@@ -1398,6 +1400,7 @@ function act(name, arg) {
   if (name === "menu") return menu();
   if (name.startsWith("s-")) { sound("click"); return sayfaAc(name.slice(2)); }
   if (name === "home") return sayfaAc("bugun");
+  if (name === "tebdil") { if (!U.busy && !courtActive()) courtAct("tebdil", "x"); return; }
   if (name === "birak") { const r = hepsiniBirak(G, false); sound("page"); if (r && r.died) return reignEnd(); toast(_t("Sadrazam işleri aldı.")); saveRealm(); return renderAll(); }
   if (name === "ajanda") return G.court ? ajandaModal() : null;
   if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: seferModal, seferVar: p => seferAcilir(p) });

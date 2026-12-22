@@ -47,6 +47,7 @@ export function masrafBekcisi(getG) {
 
 // ---------- 33: ayrı sonlar
 export const SONLAR = {
+  kurtulus: ["🌅", _t("Devleti kurtaran"), _t("Hazine, ocak, tımar, sınır: hepsi ayakta kaldı. Tarihin yazdığı çöküş senin devrinde hiç başlamadı."), "#1f5a4a"],
   cihan: ["🌍", _t("Cihan padişahı"), _t("Sancakların üç kıtada dalgalandı. Elçiler senin adını duyunca ayağa kalkardı."), "#7a1f2b"],
   adil: ["⚖", _t("Âdil sultan"), _t("Sınırlar az değişti, ama fakirin de bir kapısı vardı. Halk o kapıya senin adını verdi."), "#23594a"],
   mimar: ["🕌", _t("Taşa yazılan ad"), _t("Kubbelerin gölgesinde çocuklar büyüdü. Adın kitabelerde kaldı."), "#2a4a72"],
@@ -64,7 +65,7 @@ export function sonBul(g, r = {}) {
   if (r.exile) return "surgun"; if (r.spared) return "kafes"; if (r.lost) return "kanun";
   const C = g.court, s = g.stats || {}, land = (s.taken || 0) - (s.lostP || 0), wars = (s.won || 0) - (s.lost || 0), tr = C.traits || {}, eser = Object.keys((C.pad || {}).done || {}).length + (C.kul && C.kul.done ? 3 : 0);
   if (C.zehir && reignMonths(g) < 240) return "zehir"; if (C.nizam < 28) return "yikim"; if (land <= -4) return "toprak";
-  if (land >= 8 && C.nizam >= 45) return "cihan"; if (C.adl && C.adl.title === "adil") return "adil"; if (eser >= 6) return "mimar"; if (wars >= 5 || land >= 4) return "gazi"; if ((tr.zeka || 0) >= 70) return "alim"; if (C.nizam >= 65) return "adil";
+  if (C.kurtar && C.nizam >= 50) return "kurtulus"; if (land >= 8 && C.nizam >= 45) return "cihan"; if (C.adl && C.adl.title === "adil") return "adil"; if (eser >= 6) return "mimar"; if (wars >= 5 || land >= 4) return "gazi"; if ((tr.zeka || 0) >= 70) return "alim"; if (C.nizam >= 65) return "adil";
   return "sessiz";
 }
 const KEY = "empeira_sonlar";

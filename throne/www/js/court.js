@@ -661,7 +661,7 @@ export function courtMonth(g, R) {
   if (C.sehzade && !C.done.fic) { C.done.fic = 1; logEv(g, _t("Tarih senin elinde"), _t("Buraya kadar her şey gerçek tarihti. Bundan sonrası kurgu: savaşlar, barışlar, paşaların ve hükümdarların ömrü senin kararlarınla değişebilir."), "olay", ["osm"]); }
   // yeni yükselen paşalar
   for (const id in PASHAS) {
-    const P = C.p[id];
+    const P = C.p[id]; if (!P) continue;
     if (!P.up && now >= mi(PASHAS[id].from, 1)) { P.up = true; logEv(g, PASHAS[id].short + _t(" yükseliyor"), PASHAS[id].name + ": " + PASHAS[id].bio, "olay", ["osm"]); }
   }
   // savaş sonuçları: paşalar deneyim kazanır ya da şehit düşer
