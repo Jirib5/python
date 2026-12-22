@@ -1495,7 +1495,11 @@ function menuAct(k) {
   if (k === "tips") { toggleTips(); return menu(); }
   if (k === "ihsan") return showIhsan("cihan", true);
   if (k === "nisan") return showNisan();
-  if (k === "exit") { closeModal(); return closeRealm(); }
+  if (k === "exit") {
+    if (G && G.court && yildizVar(G)) return modal(_t("Karar bekliyor"), _t("★ iş bekliyor. Çıkarsan kararı sadrazam verir."), [
+      { text: _t("Kararımı vereyim"), main: true, fn: () => sayfaAc("bugun") }, { text: _t("Sadrazama bırak, çık"), fn: () => { closeModal(); closeRealm(); } }]);
+    closeModal(); return closeRealm();
+  }
 }
 // üç kayıt yuvası: oyunun bir anını sakla, sonra oradan devam et
 function slotDesc(i) {
@@ -1506,7 +1510,7 @@ function slotDesc(i) {
 function slotMenu() {
   const acts = [];
   for (const i of [1, 2, 3]) {
-    acts.push({ text: _t`${i}. yuvaya kaydet` + " (" + slotDesc(i) + ")", fn: () => { if (U.mode !== "play") { toast(_t("Şimdi kaydedilemez.")); return; } toast(saveRealmSlot(i) ? _t`${i}. yuvaya kaydedildi.` : _t("Kayıt yapılamadı.")); sound("page"); slotMenu(); } });
+    acts.push({ text: _t`${i}. yuvaya kaydet` + " (" + slotDesc(i) + ")", fn: () => { if (U.mode !== "play") { toast(_t("Şimdi kaydedilemez.")); return; } if (G.court && yildizVar(G)) { toast(_t("Önce ★ iş: kararını bekliyor.")); return sayfaAc("bugun"); } toast(saveRealmSlot(i) ? _t`${i}. yuvaya kaydedildi.` : _t("Kayıt yapılamadı.")); sound("page"); slotMenu(); } });
     if (realmSlotInfo(i)) acts.push({ text: _t`${i}. yuvadan yükle`, fn: () => loadSlot(i) });
   }
   acts.push({ text: _t("Geri"), main: true, fn: menu });
