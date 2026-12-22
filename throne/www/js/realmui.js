@@ -42,6 +42,7 @@ import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
+import { haritaAc, haritaKapat, haritaAcik } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
@@ -102,7 +103,7 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() {
+export function closeRealm() { haritaKapat();
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -699,6 +700,7 @@ const NAV_ICO = {
   finance: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>',
   myarmies: '<path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4-4M11 17l-4-4"/><path d="M5 20l3-3M19 20l-3-3"/>',
   fleet: '<path d="M3 16h18l-3 4H6z"/><path d="M12 3v13"/><path d="M12 4l7 9h-7"/>',
+  harita: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
   harem: '<path d="M15 4a8 8 0 1 0 5.5 12.5A6.5 6.5 0 0 1 15 4z"/><path d="M18.5 6.5l.6 1.4 1.4.2-1 1 .3 1.4-1.3-.7-1.3.7.3-1.4-1-1 1.4-.2z"/>',
   court: '<path d="M4 20h16M6 20v-7M18 20v-7M10 20v-4h4v4"/><path d="M5 13h14"/><path d="M6 13a6 6 0 0 1 12 0"/><path d="M12 7V4"/>',
   chron: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
@@ -715,6 +717,7 @@ function renderNav() {
     + b("finance", _t("Hazine"), `${fmtN(c.gold)} <em class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}</em>`)
     + b("myarmies", _t("Ordu"), kfmt(armyTotal(G, G.player)))
     + b("fleet", _t("Donanma"), fleetTotal(G, G.player) + "")
+    + b("harita", _t("Harita"))
     + b("court", _t("Divan"))
     + (C ? b("harem", _t("Harem"), C.harem && C.harem.huzur != null ? `${esc(_t("Huzur"))} <em class="${C.harem.huzur < 30 ? "bad" : C.harem.huzur < 50 ? "warn" : ""}">${Math.round(C.harem.huzur)}</em>` : null) : "")
     + b("menu", _t("Menü"))
@@ -723,7 +726,7 @@ function renderNav() {
 }
 function flowBlocked() {
   return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || !el("realm").classList.contains("rw-palace")
-    || !$("modal").hidden || courtActive() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
+    || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function navTick(only) {
   const now = performance.now(), dt = flowLast ? Math.min(1000, now - flowLast) : 0; flowLast = now;
@@ -1340,6 +1343,7 @@ function act(name, arg) {
   if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
+  if (name === "harita") return haritaAc(G);
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();
@@ -1614,7 +1618,7 @@ export function initRealmUI() {
   el("rw-zin").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z * 1.35]; });
   el("rw-zout").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
   window.addEventListener("keydown", e => {
-    if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive()) return;
+    if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive() || haritaAcik()) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); else nextMonth(); }
     if (e.key === "Escape") { if (U.target) act("cancel"); else select(null); }
   });

@@ -1,8 +1,9 @@
 // Faaliyet animasyonları: bir şey yaptığında gerçekten görürsün.
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
 import { _t } from "./i18n.js";
-import { drawSky, drawHills, daylight, shade, nightVeil, drawFigure, lampGlow } from "./art.js";
+import { drawSky, drawHills, daylight, shade, nightVeil, lampGlow } from "./art.js";
 import { drawTalker, nameTag } from "./talker.js";
+import { kapsul } from "./insan.js";
 import { drawFlat, MEWALK, frame, sky, hills, castle, castleHill, cypress, flatHorse, smoothPath, VW, VH } from "./flat.js";
 import { letterScript } from "./lang.js";
 import { person, ME, RANK } from "./life.js";
@@ -162,14 +163,6 @@ function birds(ctx, x0, y0, n, s, t, k, dir = 1) {
   }
 }
 
-// ---------- yürüyen ya da duran insan (ayakta)
-function walker(ctx, x, y, s, t, look, walking) {
-  const sw = walking ? Math.sin(t * 6) * s * 0.12 : 0;
-  ctx.strokeStyle = shade(look.robe, 0.6); ctx.lineWidth = s * 0.12; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(x, y - s * 0.4); ctx.lineTo(x - sw, y); ctx.moveTo(x, y - s * 0.4); ctx.lineTo(x + sw, y); ctx.stroke();
-  drawFigure(ctx, x, y - s * 0.15, s * 0.55, look, false);
-}
-
 function bubble(ctx, x, y, text, a, fs) {
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a;
@@ -317,7 +310,7 @@ function life(ctx, w, h, m, t, look, ex = {}) {
     const hx = w * 0.5 + Math.sin(t * 0.8) * w * 0.25;
     person(ctx, hx, fy + ps * 0.02, ps * 0.92, { act: "carry", t: t * 1.3 + 2, dir: Math.cos(t * 0.8) > 0 ? 1 : -1, robe: "#6a5a3a", hat: "takke", beard: "#3a2a1a", item: "#a08050", seed: 6 });
   }
-  if (mode === "konus") {
+  if (mode === "konus" && !ex.kisi) {
     const i = Math.floor(t / 1.7), k = (t % 1.7) / 1.7, a = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;
     const left = i % 2 === 0, word = TALK_WORDS[Math.floor(rnd(i + (ex.seed || 0)) * TALK_WORDS.length)];
     // konuşanlar ön planda görünür: hamamda peştemallı iki kişi, başka yerde kaftanlı iki kişi; balon konuşanın başında
@@ -378,16 +371,6 @@ function inkLine(ctx, xr, xl, y, amp, seed, p) {
   ctx.stroke();
   return [end, y];
 }
-function hand(ctx, x, y, s, robe, angle = -0.6, pen = true) {
-  ctx.save(); ctx.translate(x, y);
-  if (pen) { ctx.strokeStyle = "#6a4a2a"; ctx.lineWidth = s * 0.05; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * 0.9 * Math.cos(angle + 1.2), s * 0.9 * Math.sin(angle + 1.2) - s * 0.9); ctx.stroke(); }
-  ctx.rotate(angle);
-  E(ctx, "#d9a882", s * 0.2, s * 0.25, s * 0.28, s * 0.2);
-  E(ctx, "#c9946c", s * 0.02, s * 0.1, s * 0.09, s * 0.06);
-  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(s * 0.3, s * 0.15); ctx.lineTo(s * 1.6, s * 0.2); ctx.lineTo(s * 1.6, s * 0.9); ctx.lineTo(s * 0.35, s * 0.5); ctx.fill();
-  ctx.fillStyle = "#E8C27A"; ctx.fillRect(s * 0.33, s * 0.12, s * 0.08, s * 0.42);
-  ctx.restore();
-}
 function foldedLetter(ctx, x, y, s, rot = 0) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
   ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = s * 0.3;
@@ -410,9 +393,13 @@ function writingHand(ctx, x, y, s, robe) {
   ctx.beginPath(); ctx.ellipse(L * 0.13, -L * 0.1, L * 0.08, L * 0.04, -0.4, 0, TAU); ctx.fill();          // başparmak
   ctx.beginPath(); ctx.ellipse(L * 0.36, -L * 0.18, L * 0.17, L * 0.12, -0.5, 0, TAU); ctx.fill();         // el
   ctx.beginPath(); ctx.ellipse(L * 0.3, -L * 0.06, L * 0.09, L * 0.045, -0.2, 0, TAU); ctx.fill();         // kıvrık parmaklar
-  const sg = ctx.createLinearGradient(L * 0.5, 0, L * 1.4, 0); sg.addColorStop(0, shadeC(robe, 1.15)); sg.addColorStop(1, shadeC(robe, 0.6));
-  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(L * 0.44, -L * 0.34); ctx.lineTo(L * 1.6, -L * 0.1); ctx.lineTo(L * 1.6, L * 0.6); ctx.lineTo(L * 0.5, -L * 0.02); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = L * 0.05; ctx.beginPath(); ctx.moveTo(L * 0.46, -L * 0.33); ctx.lineTo(L * 0.52, -L * 0.03); ctx.stroke();
+  // kol: bilekten dirseğe, dirsekten resmin dışına kadar kesintisiz iner
+  const line = shadeC(robe, 0.45), yol = () => { ctx.beginPath(); kapsul(ctx, L * 5.2, L * 3.4, L * 0.42, L * 1.55, L * 0.42, L * 0.27); kapsul(ctx, L * 1.55, L * 0.42, L * 0.27, L * 0.5, -L * 0.17, L * 0.165, true); };
+  const sg = ctx.createLinearGradient(L * 0.5, -L * 0.2, L * 2.6, L * 1.4); sg.addColorStop(0, shadeC(robe, 1.12)); sg.addColorStop(1, shadeC(robe, 0.7));
+  yol(); ctx.strokeStyle = line; ctx.lineWidth = L * 0.03; ctx.lineJoin = "round"; ctx.stroke(); ctx.fillStyle = sg; ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = L * 0.02; for (const k of [0, 0.14]) { ctx.beginPath(); ctx.moveTo(L * (1.42 + k), L * (0.16 + k * 0.5)); ctx.quadraticCurveTo(L * (1.4 + k), L * (0.34 + k * 0.5), L * (1.5 + k), L * (0.46 + k * 0.5)); ctx.stroke(); }
+  const an = Math.atan2(-0.59, -1.05), nx = -Math.sin(an) * L * 0.165, ny = Math.cos(an) * L * 0.165;
+  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = L * 0.05; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(L * 0.5 + nx, -L * 0.17 + ny); ctx.lineTo(L * 0.5 - nx, -L * 0.17 - ny); ctx.stroke();
   ctx.restore();
 }
 function writing(ctx, w, h, m, t, look, ex = {}) {

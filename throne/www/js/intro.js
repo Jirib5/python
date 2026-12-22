@@ -1,4 +1,4 @@
-// Yeni oyun akışı: dil → şehzadenin adı → kararmış ekranda kayan giriş yazısı.
+// Yeni oyun akışı: dil → devlet → şehzadenin adı → kararmış ekranda kayan giriş yazısı.
 // Ayrıca 5. gün gelen karanlık ölüm duyurusu.
 import { _t } from "./i18n.js";
 import { setLang } from "./lang.js";
@@ -16,14 +16,15 @@ function overlay() {
 }
 const close = () => { const ov = document.getElementById("ng"); if (ov) { ov.hidden = true; ov.innerHTML = ""; } };
 
-// ---------- akış: dil → ad → giriş
+// ---------- akış: dil → devlet → ad → giriş
 import { ZORLUK } from "./iz.js";
 let zorSec = "olagan";
 export const secilenZorluk = () => zorSec;
 export function newGameFlow(done, cancel, skipLang) {
-  const named = () => nameStep(given => crawl(() => done(given)), () => newGameFlow(done, cancel));
-  if (skipLang) { named(); return; }
-  langStep(named, () => { close(); cancel && cancel(); });
+  const named = () => nameStep(given => crawl(() => done(given)), devlet);
+  const devlet = () => devletStep(named, () => newGameFlow(done, cancel));
+  if (skipLang) { devlet(); return; }
+  langStep(devlet, () => { close(); cancel && cancel(); });
 }
 
 function langStep(next, back) {
@@ -31,7 +32,7 @@ function langStep(next, back) {
   let sel = isEN ? "en" : "tr";
   const list = () => { ov.querySelector("#ng-main").innerHTML = [["tr", "Türkçe"], ["en", "English"]].map(([c, n]) => `<button type="button" class="ng-li${c === sel ? " on" : ""}" role="option" aria-selected="${c === sel}" data-lang="${c}"><b>${n}</b></button>`).join(""); };
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
-  ov.innerHTML = `<div class="ng-box"><p class="ng-kick">${_t("Yeni oyun")} · 1 / 3</p><h1>Dil · Language</h1>
+  ov.innerHTML = `<div class="ng-box"><p class="ng-kick">${_t("Yeni oyun")} · 1 / 4</p><h1>Dil · Language</h1>
     <div id="ng-main" class="ng-list ng-main" role="listbox" aria-label="Dil · Language"></div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">${_t("Geri")}</button><button type="button" class="b main" id="ng-next">${_t("Devam")}</button></div></div>`;
   list();
@@ -40,6 +41,29 @@ function langStep(next, back) {
   ov.querySelector("#ng-main").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; sel = b.dataset.lang; sound("click"); list(); });
   ov.querySelector("#ng-main").addEventListener("dblclick", e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; go(); } });
   ov.querySelector("#ng-next").addEventListener("click", () => { sound("click"); go(); });
+  ov.querySelector("#ng-back").addEventListener("click", () => { sound("click"); back(); });
+}
+
+// Her devlet kendi zor döneminde oynanır; şimdilik yalnız Osmanlı açık.
+const DEVLETLER = [
+  ["osm", _t("Osmanlı Devleti"), "1566", "#b3312c", _t("Üç kıtaya yayılmış devlet gücünün doruğunda. Ama inişin ilk izleri görünüyor; onu ayakta tutabilir misin?")],
+  ["fra", _t("Fransa Krallığı"), "1774", "#3c55a8", _t("Hazine borç içinde, ekmek pahalı, saray halktan uzak.")],
+  ["rom", _t("Roma İmparatorluğu"), "376", "#7b2f6a", _t("Sınırlar uzun, ordu yorgun; Tuna kıyısında binlerce Got geçmek için bekliyor.")],
+  ["mis", _t("Mısır · Memlük Sultanlığı"), "1501", "#b8862e", _t("Baharatın yolu değişti, gümrük boşaldı; asker ulufesini soruyor.")],
+];
+function devletStep(next, back) {
+  const ov = overlay(); ov.className = "ng-era"; ov.scrollTop = 0;
+  ov.innerHTML = `<div class="ng-box wide"><p class="ng-kick">${_t("Yeni oyun")} · 2 / 4</p><h1>${_t("Hangi devlet?")}</h1>
+    <p class="ng-sub">${_t("Her devlet, en zor döneminin eşiğinde oynanır.")}</p>
+    <div class="ng-eras">${DEVLETLER.map(([id, ad, yil, renk, yazi], i) => `<button type="button" class="ng-era-c${i ? " lock" : " on"}" data-era="${id}" ${i ? 'aria-disabled="true"' : 'aria-pressed="true"'} style="--ec:${renk}">
+      <span class="ng-flag" aria-hidden="true"></span><b>${esc(ad)}</b><span class="ng-yil">${yil}</span><span class="ng-pitch">${esc(yazi)}</span><em>${i ? "🔒 " + _t("Yakında") : _t("✓ Seçildi")}</em></button>`).join("")}</div>
+    <div class="ng-acts"><button type="button" class="b s" id="ng-back">${_t("Geri")}</button><button type="button" class="b main" id="ng-next">${_t("Devam")}</button></div></div>`;
+  ov.querySelector(".ng-eras").addEventListener("click", e => {
+    const b = e.target.closest("[data-era]"); if (!b) return;
+    if (!b.classList.contains("lock")) { sound("click"); return; }
+    sound("hit"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+  });
+  ov.querySelector("#ng-next").addEventListener("click", () => { sound("click"); next(); });
   ov.querySelector("#ng-back").addEventListener("click", () => { sound("click"); back(); });
 }
 
@@ -52,7 +76,7 @@ function nameStep(next, back) {
       <em>${n.id === sel ? _t("✓ Seçildi") : _t("Seç")}</em></button>`).join("");
   };
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
-  ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 3</p><h1>Adın ne olsun?</h1>
+  ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 3 / 4</p><h1>Adın ne olsun?</h1>
     <p class="ng-sub">Sen, Şehzade Selim'in küçük oğlusun. Doğduğunda kulağına bu adlardan biri okundu. Hangisi?</p>
     <div class="ng-eras"></div>
     <div class="ng-zor" role="group" aria-label="Zorluk"></div>

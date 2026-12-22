@@ -8,7 +8,7 @@ import {
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
   availableNow, activityNow, placeNow, relWord, isKnown, mood, fatherAway, placeBlock, placeClosedOnly, walkMinutes,
 } from "./sim.js";
-import { paint, drawPortrait } from "./art.js";
+import { paint } from "./art.js";
 import { drawPlace } from "./placeart.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";

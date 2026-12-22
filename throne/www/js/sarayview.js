@@ -259,10 +259,7 @@ function rider(c, x, y, s, col, t) {
   c.fillStyle = "#6a4a30"; c.beginPath(); c.ellipse(x, y - s * 0.55 + b, s * 0.5, s * 0.2, 0, 0, TAU); c.fill();
   c.fillRect(x + s * 0.34, y - s * 0.85 + b, s * 0.14, s * 0.32); c.beginPath(); c.ellipse(x + s * 0.5, y - s * 0.86 + b, s * 0.16, s * 0.08, -0.4, 0, TAU); c.fill();
   c.strokeStyle = "#4a3220"; c.lineWidth = s * 0.07; c.beginPath(); for (const dx of [-0.32, -0.2, 0.2, 0.32]) { c.moveTo(x + dx * s, y - s * 0.45 + b); c.lineTo(x + dx * s + Math.sin(t * 8 + dx * 9) * s * 0.06, y); } c.stroke();
-  c.fillStyle = col; c.fillRect(x - s * 0.1, y - s * 1.05 + b, s * 0.22, s * 0.36);
-  c.fillStyle = "#e0b48a"; c.beginPath(); c.arc(x, y - s * 1.12 + b, s * 0.08, 0, TAU); c.fill();
-  c.fillStyle = "#f2ece0"; c.beginPath(); c.ellipse(x, y - s * 1.2 + b, s * 0.1, s * 0.06, 0, 0, TAU); c.fill();
-  c.strokeStyle = "#5a4028"; c.lineWidth = s * 0.04; c.beginPath(); c.moveTo(x + s * 0.12, y - s * 0.8 + b); c.lineTo(x + s * 0.5, y - s * 1.6 + b); c.stroke();
+  soldier(c, x, y - s * 0.32 + b, s * 0.85, col, "osm", t, 0, { ata: true });
 }
 function cannon(c, x, y, s) {
   c.fillStyle = "#3a3a3e"; c.save(); c.translate(x, y - s * 0.45); c.rotate(-0.18); c.fillRect(-s * 0.2, -s * 0.12, s * 0.95, s * 0.24); c.restore();

@@ -9,7 +9,7 @@ import {
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord } from "./util.js";
-import { paint, drawGarden, drawDinner, drawPortrait } from "./art.js";
+import { paint, drawGarden, drawDinner } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
@@ -161,7 +161,9 @@ export function makeScene(def) {
       const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : /taşı|indir|yük|carry|unload|load/i.test(a.title) ? "tasi" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
         : /yıkan|terli|bath|wash|sweat/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");
       a.real = a.real ? Math.min(a.real, 6) : Math.min(5, 2.5 + a.minutes / 20);   // gerçek bekleme kısa kalsın
-      a.anim = "sahne"; a.extra = { mode, bg: sc.draw, dur: a.real, seed: Math.floor(Math.random() * 50), place: sc.life };
+      const dolu = !!sc.speaker;   // konuşan kişi önde çizilecekse sahnede ikinci kez ve yabancı iki kişi çizilmez
+      const bg = (...q) => { SAHNE.bos = dolu; try { return sc.draw(...q); } finally { SAHNE.bos = false; } };
+      a.anim = "sahne"; a.extra = { mode, bg, kisi: dolu, dur: a.real, seed: Math.floor(Math.random() * 50), place: sc.life };
     }
     if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;

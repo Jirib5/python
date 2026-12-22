@@ -1,0 +1,19 @@
+{
+"fe117e66a4f4": "Drag and zoom; tap a city to learn about it.",
+"303dcf7c7bf2": "Your land",
+"0cfd0b4b7729": "At war with you",
+"958e69760870": "At peace with you",
+"2ed8b785ec7b": "Walls",
+"c785e67c55ea": "{} cities are yours",
+"f1d75b3dbd5b": "{} wars under way",
+"8d96d58ebee0": "You are at peace",
+"d48e8fdb5729": "A state across three continents, at the height of its power. But the first signs of decline are showing; can you keep it standing?",
+"4ca48f04639a": "The treasury is deep in debt, bread is dear, and the court is far from its people.",
+"223a3b331b45": "Roman Empire",
+"c8dce5e37379": "The borders are long, the army is tired, and thousands of Goths wait on the Danube to cross.",
+"33535aff3b75": "Egypt · Mamluk Sultanate",
+"f967e1768030": "The spice route has shifted, customs run dry, and the soldiers are asking for their pay.",
+"59fd07f5d3a3": "Which state?",
+"c1f28858b01e": "Each state is played on the brink of its hardest age.",
+"f4dcaf02b7d0": "<div class=\"ng-box wide\"><p class=\"ng-kick\">New game · 3 / 4</p><h1>What shall your name be?</h1>\n    <p class=\"ng-sub\">You are the younger son of Prince Selim. When you were born, one of these names was whispered in your ear. Which one?</p>\n    <div class=\"ng-eras\"></div>\n    <div class=\"ng-zor\" role=\"group\" aria-label=\"Difficulty\"></div>\n    <div class=\"ng-acts\"><button type=\"button\" class=\"b s\" id=\"ng-back\">Back</button><button type=\"button\" class=\"b main\" id=\"ng-next\">Next</button></div></div>"
+}

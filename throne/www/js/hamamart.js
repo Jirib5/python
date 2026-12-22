@@ -1,7 +1,8 @@
 // Hamam insanları: peştemalli yıkananlar, göbek taşında uzanan, kese süren tellak, tas ve nalın.
-// Sade düz çizim; kollar omuzdan çıkan tek parça ten (el.js sleeve), eller el.js drawHand ile.
+// Sade düz çizim; kollar omuzdan çıkan tek parça ten (insan.js kol), eller el.js drawHand ile.
 import { drawFace } from "./face.js";
-import { drawHand, sleeve } from "./el.js";
+import { drawHand } from "./el.js";
+import { kol, kapsul, dirsek } from "./insan.js";
 
 const TAU = Math.PI * 2;
 const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -32,15 +33,6 @@ function pestemal(ctx, path, c1, c2, x0, x1, y0, y1) {
   path(); ctx.strokeStyle = dk(c1, 0.6); ctx.lineWidth = Math.max(1, (x1 - x0) * 0.02); ctx.stroke();
 }
 
-// dirsek: omuz ile el arasında, aşağı ve dışa doğru; el yetişmezse kol boyuna çekilir
-function armIK(sx, sy, tx, ty, La) {
-  let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
-  if (d > La * 0.98) { tx = sx + dx / d * La * 0.98; ty = sy + dy / d * La * 0.98; dx = tx - sx; dy = ty - sy; d = La * 0.98; }
-  const h = Math.sqrt(Math.max(0, (La / 2) ** 2 - (d / 2) ** 2));
-  let px = -dy / d, py = dx / d; if (py < 0 || (Math.abs(py) < 0.2 && px < 0)) { px = -px; py = -py; }   // dirsek aşağı ya da dışa
-  return [(sx + tx) / 2 + px * h, (sy + ty) / 2 + py * h, tx, ty];
-}
-
 // ayaktaki ya da oturan yıkanan. x,y ayak hizası, s boy. o.front / o.back: el hedefi [x, y] (eğilmeden önceki yerel ölçü, s katı)
 // o.frontPose / o.backPose: "rest" | "open" | "fist" · o.tasIn: tas öndeki elde, o.tasTilt · o.sit: alçak taşta oturur · o.bend: belden eğilme (radyan)
 export function bather(ctx, x, y, s, o = {}) {
@@ -57,15 +49,16 @@ export function bather(ctx, x, y, s, o = {}) {
     E(ctx, sk2, fx + s * 0.008, -s * 0.03, s * 0.04, s * 0.013);
     ctx.fillStyle = "#8a2a1e"; ctx.fillRect(fx - s * 0.01, -s * 0.038, s * 0.04, s * 0.012);   // kayış
   };
+  const bacak = (k, x0, y0, r0, x1, y1, r1, x2, y2, r2) => { ctx.beginPath(); kapsul(ctx, x0, y0, r0, x1, y1, r1); kapsul(ctx, x1, y1, r1, x2, y2, r2); ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.4, s * 0.01); ctx.stroke(); ctx.fillStyle = k < 0 ? sk2 : skin; ctx.fill();
+    ctx.strokeStyle = dk(skin, 0.8); ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(x1 - s * 0.018, y1 + s * 0.012); ctx.quadraticCurveTo(x1, y1 + s * 0.022, x1 + s * 0.018, y1 + s * 0.012); ctx.stroke(); };
   if (!sit) {
     for (const k of [-1, 1]) {
-      sleeve(ctx, [k * s * 0.05, -s * 0.44, k * s * 0.05, -s * 0.25, k * s * 0.05, -s * 0.035], s * 0.085, s * 0.05, { robe: k < 0 ? sk2 : skin, line, lw: Math.max(1, s * 0.006) });
+      bacak(k, k * s * 0.052, -s * 0.44, s * 0.05, k * s * 0.054, -s * 0.24, s * 0.035, k * s * 0.05, -s * 0.045, s * 0.022);
       nalin(k * s * 0.05);
     }
   } else {
     for (const k of [-1, 1]) {   // dizler öne, baldırlar aşağı
-      sleeve(ctx, [k * s * 0.085, -s * 0.25, k * s * 0.085, -s * 0.14, k * s * 0.08, -s * 0.035], s * 0.07, s * 0.05, { robe: k < 0 ? sk2 : skin, line, lw: Math.max(1, s * 0.006) });
-      E(ctx, k < 0 ? sk2 : skin, k * s * 0.085, -s * 0.25, s * 0.05, s * 0.04);
+      bacak(k, k * s * 0.09, -s * 0.24, s * 0.046, k * s * 0.09, -s * 0.15, s * 0.034, k * s * 0.08, -s * 0.045, s * 0.022);
       nalin(k * s * 0.08);
     }
   }
@@ -73,25 +66,18 @@ export function bather(ctx, x, y, s, o = {}) {
   ctx.save();
   if (o.bend) { ctx.translate(0, yW); ctx.rotate(o.bend); ctx.translate(0, -yW); }
   const toLocal = p => { if (!o.bend) return [p[0] * s, p[1] * s]; const X = p[0] * s, Y = p[1] * s - yW, c = Math.cos(-o.bend), n = Math.sin(-o.bend); return [X * c - Y * n, X * n + Y * c + yW]; };
-  const La = s * 0.37;
-  const limb = (side, tgt, pose, back) => {
-    const sx = side * s * 0.1, sy = sh + s * 0.045;
-    const [tx, ty] = tgt ? toLocal(tgt) : [side * s * 0.13, sh + s * 0.34];
-    const [ex, ey, wx, wy] = armIK(sx, sy, tx, ty, La);
-    const w = sleeve(ctx, [sx, sy, ex, ey, wx, wy], s * 0.072, s * 0.046, { robe: back ? sk2 : skin, line, lw: Math.max(1, s * 0.006) });
-    const L = s * 0.078;
-    drawHand(ctx, wx - Math.cos(w.a) * L * 0.1, wy - Math.sin(w.a) * L * 0.1, w.a, L, pose || "rest", { skin: back ? sk2 : skin, side: back ? -1 : 1 });
-    return [wx + Math.cos(w.a) * L * 0.4, wy + Math.sin(w.a) * L * 0.4];
+  const govde = () => { ctx.beginPath(); ctx.moveTo(-s * 0.105, yW + s * 0.06);
+    ctx.quadraticCurveTo(-s * 0.09, yW - s * 0.06, -s * 0.105, sh + s * 0.16); ctx.bezierCurveTo(-s * 0.118, sh + s * 0.1, -s * 0.13, sh + s * 0.03, -s * 0.108, sh + s * 0.004);
+    ctx.quadraticCurveTo(-s * 0.05, sh - s * 0.008, -s * 0.03, sh - s * 0.045); ctx.lineTo(s * 0.03, sh - s * 0.045); ctx.quadraticCurveTo(s * 0.05, sh - s * 0.008, s * 0.108, sh + s * 0.004);
+    ctx.bezierCurveTo(s * 0.13, sh + s * 0.03, s * 0.118, sh + s * 0.1, s * 0.105, sh + s * 0.16); ctx.quadraticCurveTo(s * 0.09, yW - s * 0.06, s * 0.105, yW + s * 0.06); ctx.closePath(); };
+  // kol: omuz başı ten rengiyle gövdeye kaynar; pazı, dirsek ve bilek kendi kalınlığında
+  const limb = (side, tgt, pose) => {
+    const sx = side * s * 0.106, sy = sh + s * 0.042, [tx, ty] = tgt ? toLocal(tgt) : [side * s * 0.128, sh + s * 0.36];
+    const e = dirsek(sx, sy, tx, ty, s * 0.165, s * 0.155, side), L = s * 0.088;
+    const w = kol(ctx, [sx, sy, ...e], [s * 0.038, s * 0.027, s * 0.02], { fill: skin, line, lw: Math.max(0.8, s * 0.005), fuse: govde, fuseR: 1.3, hand: { skin, len: L, pose: pose || "rest", side } });
+    return [w.x + Math.cos(w.a) * L * 0.4, w.y + Math.sin(w.a) * L * 0.4];
   };
-  limb(-1, o.back, o.backPose, true);
-  // gövde: omuzlar yuvarlak, bele doğru daralır
-  ctx.fillStyle = skin; ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, s * 0.006);
-  ctx.beginPath(); ctx.moveTo(-s * 0.105, yW + s * 0.06);
-  ctx.quadraticCurveTo(-s * 0.085, yW - s * 0.06, -s * 0.1, sh + s * 0.16); ctx.quadraticCurveTo(-s * 0.115, sh + s * 0.1, -s * 0.135, sh + s * 0.06);
-  ctx.quadraticCurveTo(-s * 0.14, sh + s * 0.005, -s * 0.09, sh - s * 0.003); ctx.quadraticCurveTo(-s * 0.05, sh - s * 0.012, -s * 0.03, sh - s * 0.04);
-  ctx.lineTo(s * 0.03, sh - s * 0.04); ctx.quadraticCurveTo(s * 0.05, sh - s * 0.012, s * 0.09, sh - s * 0.003); ctx.quadraticCurveTo(s * 0.14, sh + s * 0.005, s * 0.135, sh + s * 0.06);
-  ctx.quadraticCurveTo(s * 0.115, sh + s * 0.1, s * 0.1, sh + s * 0.16); ctx.quadraticCurveTo(s * 0.085, yW - s * 0.06, s * 0.105, yW + s * 0.06);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
+  govde(); ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.6, s * 0.01); ctx.stroke(); ctx.fillStyle = skin; ctx.fill();
   // göğüs, karın çizgisi, göbek
   ctx.strokeStyle = dk(skin, 0.8); ctx.lineWidth = Math.max(1, s * 0.005);
   ctx.beginPath(); ctx.moveTo(-s * 0.075, sh + s * 0.1); ctx.quadraticCurveTo(-s * 0.035, sh + s * 0.125, -s * 0.004, sh + s * 0.1);
@@ -125,9 +111,7 @@ export function bather(ctx, x, y, s, o = {}) {
   // ön kol en son (gövdenin önünde)
   ctx.save();
   if (o.bend) { ctx.translate(0, yW); ctx.rotate(o.bend); ctx.translate(0, -yW); }
-  const hand = limb(1, o.front, o.frontPose, false);
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(s * 0.108, sh + s * 0.055, s * 0.036, s * 0.055, -0.15, 0, TAU); ctx.fill();   // omuz başı kolu gövdeye bağlar
-  ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, s * 0.006); ctx.beginPath(); ctx.ellipse(s * 0.108, sh + s * 0.055, s * 0.036, s * 0.055, -0.15, -Math.PI * 0.62, Math.PI * 0.12); ctx.stroke();
+  limb(-1, o.back, o.backPose); const hand = limb(1, o.front, o.frontPose);
   if (o.tasIn) tas(ctx, hand[0], hand[1] - s * 0.01, s * 0.05, o.tasTilt || 0);
   if (o.kese) { ctx.fillStyle = "#5a3a2a"; ctx.beginPath(); ctx.ellipse(hand[0], hand[1], s * 0.03, s * 0.022, 0, 0, TAU); ctx.fill(); }
   ctx.restore();

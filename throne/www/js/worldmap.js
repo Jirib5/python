@@ -1,4 +1,5 @@
 // Cihan haritası: portolan üslubunda düz, sıcak renkli dünya; ordular, donanmalar, kuşatmalar ve hareket animasyonları.
+import { asker } from "./asker.js";
 import { _t, LOC } from "./i18n.js";
 import { WW, WH, P, COUNTRIES, CID, PROV, PIDS, LAND, HOLES, RIVERS, MTN, FORESTS, DESERT } from "./world.js";
 import { GEO, tracePoly, pxy, nodeXY, fmtN } from "./realm.js";
@@ -202,28 +203,8 @@ export function clampCam(w, h) {
   cam.x = Math.max(hw, Math.min(WW - hw, cam.x)); cam.y = Math.max(hh, Math.min(WH - hh, cam.y));
 }
 
-// Ordu figürü (düz, küçük): kültüre göre başlık
-export function soldier(ctx, x, y, s, col, cult, t = 0, walk = 0) {
-  const sw = Math.sin(t * 9) * walk;
-  ctx.save(); ctx.translate(x, y);
-  ctx.strokeStyle = "rgba(30,20,12,.9)"; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-s * 0.06, -s * 0.35); ctx.lineTo(-s * 0.08 + sw * s * 0.12, 0); ctx.moveTo(s * 0.06, -s * 0.35); ctx.lineTo(s * 0.08 - sw * s * 0.12, 0); ctx.stroke();
-  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s * 0.16, -s * 0.3); ctx.lineTo(-s * 0.12, -s * 0.78); ctx.lineTo(s * 0.12, -s * 0.78); ctx.lineTo(s * 0.16, -s * 0.3); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "rgba(30,20,12,.7)"; ctx.lineWidth = s * 0.03; ctx.stroke();
-  ctx.fillStyle = "#e0b48a"; ctx.beginPath(); ctx.arc(0, -s * 0.88, s * 0.1, 0, TAU); ctx.fill();
-  // başlık
-  if (cult === "osm") { ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 0.94); ctx.lineTo(s * 0.1, -s * 0.94); ctx.lineTo(s * 0.06, -s * 1.18); ctx.quadraticCurveTo(-s * 0.04, -s * 1.22, -s * 0.16, -s * 1.12); ctx.closePath(); ctx.fill(); }
-  else if (cult === "saf") { ctx.fillStyle = "#c0302a"; ctx.fillRect(-s * 0.04, -s * 1.2, s * 0.08, s * 0.24); ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.ellipse(0, -s * 0.97, s * 0.13, s * 0.06, 0, 0, TAU); ctx.fill(); }
-  else if (cult === "tatar") { ctx.fillStyle = "#6a4a2a"; ctx.beginPath(); ctx.moveTo(-s * 0.12, -s * 0.94); ctx.lineTo(0, -s * 1.15); ctx.lineTo(s * 0.12, -s * 0.94); ctx.closePath(); ctx.fill(); }
-  else if (cult === "rus") { ctx.fillStyle = "#9aa2aa"; ctx.beginPath(); ctx.moveTo(-s * 0.11, -s * 0.93); ctx.quadraticCurveTo(0, -s * 1.08, 0, -s * 1.2); ctx.quadraticCurveTo(0, -s * 1.08, s * 0.11, -s * 0.93); ctx.closePath(); ctx.fill(); }
-  else if (cult === "fas") { ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.ellipse(0, -s * 0.96, s * 0.12, s * 0.07, 0, 0, TAU); ctx.fill(); }
-  else if (cult === "reb") { ctx.fillStyle = "#5a4a3a"; ctx.beginPath(); ctx.ellipse(0, -s * 0.96, s * 0.11, s * 0.05, 0, 0, TAU); ctx.fill(); }
-  else { ctx.fillStyle = "#b9c0c6"; ctx.beginPath(); ctx.ellipse(0, -s * 0.97, s * 0.15, s * 0.05, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(0, -s * 0.98, s * 0.08, Math.PI, 0); ctx.fill(); }
-  // mızrak/tüfek
-  ctx.strokeStyle = "#5a4028"; ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.2); ctx.lineTo(s * 0.26, -s * 1.3); ctx.stroke();
-  if (cult === "eu" || cult === "rus") { ctx.fillStyle = "#d8dde2"; ctx.beginPath(); ctx.moveTo(s * 0.26, -s * 1.42); ctx.lineTo(s * 0.3, -s * 1.28); ctx.lineTo(s * 0.22, -s * 1.29); ctx.closePath(); ctx.fill(); }
-  ctx.restore();
-}
+// Ordu figürü: insan çizimi asker.js'te; haritada sırtında mızrakla yürür
+export function soldier(ctx, x, y, s, col, cult, t = 0, walk = 0, o = null) { asker(ctx, x, y, s, col, { cult, t, walk, ...(o || {}) }); }
 export function banner(ctx, x, y, s, col, t, cult) {
   ctx.strokeStyle = "#3a2614"; ctx.lineWidth = Math.max(1, s * 0.05); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - s * 1.6); ctx.stroke();
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - s * 1.6);

@@ -31,7 +31,7 @@ function horse(ctx, x, y, s, col, cult, t, run, dir) {
   ctx.fillStyle = "#7a4e2c"; ctx.beginPath(); ctx.ellipse(0, -s * 0.45, s * 0.42, s * 0.16, 0, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.moveTo(s * 0.32, -s * 0.5); ctx.lineTo(s * 0.55, -s * 0.78); ctx.lineTo(s * 0.66, -s * 0.72); ctx.lineTo(s * 0.44, -s * 0.42); ctx.closePath(); ctx.fill();
   ctx.restore();
-  soldier(ctx, x - dir * s * 0.05, y - s * 0.45, s * 0.8, col, cult, t, 0);
+  soldier(ctx, x - dir * s * 0.05, y - s * 0.2, s * 0.8, col, cult, t, 0, { ata: true });
 }
 
 // Kara muharebesi. b = { A:{o,n0,n1}, B:{o,n0,n1}, win:'A'|'B', p }

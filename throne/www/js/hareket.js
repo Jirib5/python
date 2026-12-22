@@ -5,7 +5,8 @@ import { ACTION_ANIMS, PARCA, gallopHorse } from "./anim.js";
 import { drawFlat, H, PARTS, SEAS } from "./flat.js";
 import { person, ME } from "./life.js";
 import { drawFace } from "./face.js";
-import { drawHand, sleeve } from "./el.js";
+import { drawHand } from "./el.js";
+import { kol, KOL } from "./insan.js";
 import { daylight } from "./art.js";
 import { CHAR } from "./config.js";
 import { LOOKS } from "./talker.js";
@@ -109,7 +110,7 @@ function grooming(ctx, w, h, m, t, look, ex = {}) {
   const a = [lerp(478, 560, k), lerp(408, 432, k)], b = [lerp(735, 772, k), lerp(372, 338, k)], bx = lerp(a[0], b[0], mv), by = lerp(a[1], b[1], mv);
   if (fed <= 0) for (let i = 0; i < 5; i++) E(ctx, `rgba(255,250,235,${0.2 * (1 - i / 5)})`, bx - i * 8 * Math.cos(t * 3.4), by, 26, 9);
   person(ctx, px, py, S, { ...ME, act: walking ? "walk" : "stand", t, dir: 1, robe: (look && look.robe) || "#2f6b55", trim: (look && look.trim) || "#E8C27A", armTo: fed > 0 ? [0.3, -0.5] : [(bx - px) / S, (by - py) / S], look: 0.8 });
-  const dx = bx - px - S * SHX, dy = by - py + S * 0.76, d = Math.hypot(dx, dy), mx = S * 0.318, hx = d > mx ? px + S * SHX + dx * mx / d : bx, hy = d > mx ? py - S * 0.76 + dy * mx / d : by;
+  const ox = walking ? 0.08 : KOL.x, dx = bx - px - S * ox, dy = by - py - S * KOL.y, d = Math.hypot(dx, dy), mx = S * (KOL.ust + KOL.on) * 0.985, hx = d > mx ? px + S * ox + dx * mx / d : bx, hy = d > mx ? py + S * KOL.y + dy * mx / d : by;
   if (fed <= 0) {
     ctx.save(); ctx.translate(hx + 12, hy - 4); ctx.rotate(-0.35 + (k - 0.5) * 0.35); ctx.fillStyle = "#7a4a26"; ctx.fillRect(-24, -8, 48, 15); ctx.fillStyle = "#5a3218"; ctx.fillRect(-24, 3, 48, 4); ctx.fillStyle = mv < 0.5 ? "#aeb4ba" : "#e8d8a8"; for (let i = 0; i < 9; i++) ctx.fillRect(-22 + i * 5.2, -17, 2.4, 9); ctx.restore(); drawHand(ctx, hx, hy, -0.7, S * 0.088, "fist", { skin: "#d9a882", side: 1 });
     for (let i = 0; i < 10; i++) { const q = (t * 1.2 + rnd(i)) % 1; E(ctx, `rgba(225,200,155,${0.65 * (1 - q)})`, hx + 12 + (rnd(i + 2) - 0.5) * 54, hy + q * 90, 2 + q * 3, 2 + q * 3); }
@@ -119,7 +120,6 @@ function grooming(ctx, w, h, m, t, look, ex = {}) {
   ctx.restore();
   if (t > 7.6) { const [x, y] = M.P(880, 230); bubble(ctx, x, y, ex.oats ? _t("♥ Kişner!") : _t("Hıhh…"), clamp01((t - 7.6) / 0.5), Math.max(13, Math.min(w, h) * 0.045)); }
 }
-const SHX = 0.12;
 
 // ---------- yatağa uzanma: gecelikle yatağın kenarında oturur, uzanır, yorganı elinle göğsüne çekersin
 hooks.uyku = (ctx, w, h, m, e, robe, trim) => {
@@ -147,8 +147,8 @@ hooks.uyku = (ctx, w, h, m, e, robe, trim) => {
     ctx.fillStyle = "#f7f2e6"; ctx.strokeStyle = GL; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -hr * 0.42, hr * 1.06, hr * 0.86, 0, Math.PI, TAU); ctx.quadraticCurveTo(0, -hr * 0.22, -hr * 1.06, -hr * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     const x0 = lerp(690, 452, pull); quilt(x0);
     // kol: omuzdan yorganın kenarına; çekerken kavrar, sonra göğüste durur
-    const sx = 418, sy = 522 - br, tx = lerp(560, x0 + 6, clamp01((e - 1.3) / 0.4)), ty = 512 - br, w2 = sleeve(ctx, [sx, sy, (sx + tx) / 2 + 4, Math.min(sy, ty) - (pull < 1 ? 18 : 8), tx, ty], 27, 24, { robe: GO, line: GL, trim: null, lw: 2 });
-    drawHand(ctx, tx, ty, w2.a, 32, pull > 0 && pull < 1 ? "fist" : "rest", { skin: SK, side: 1 });
+    const sx = 418, sy = 522 - br, tx = lerp(560, x0 + 6, clamp01((e - 1.3) / 0.4)), ty = 512 - br, ey = Math.min(sy, ty) - (pull < 1 ? 14 : 6);
+    kol(ctx, [sx, sy, (sx + tx) / 2 + 4, ey, tx, ty], [16, 14, 13], { fill: GO, line: GL, lw: 1.4, fuse: () => { ctx.beginPath(); ctx.rect(372, 494, 110, 74); }, hand: { skin: SK, len: 34, pose: pull > 0 && pull < 1 ? "fist" : "rest" } });
     ctx.globalAlpha = 1;
   }
   E(ctx, `rgba(255,214,130,${Math.max(0, 1 - e / 2)})`, 100, 556, 7, 12); lampGlow(ctx, 100, 556, 300, Math.max(0, 0.8 - e / 2));
