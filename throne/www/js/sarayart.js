@@ -107,15 +107,18 @@ const B = {
   rasat(c) { golge(c, 50, 212, 54); duvar(c, 50, 212, 54, 26, { col: K.stone2 }); pencere(c, 50, 206, 54, 4, { h: 11 }); cati(c, 50, 186, 54, 6, 3, K.lead, 0.08); kule(c, 78, 182, 22, 32, { col: K.stone }); pencere(c, 67, 176, 22, 2, { w: 5, h: 13 }); R(c, "#d8ab3c", 65, 149, 26, 2); c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; c.beginPath(); c.arc(62, 214, 14, Math.PI, Math.PI * 1.5); c.stroke(); c.lineWidth = 1; c.beginPath(); c.moveTo(48, 214); c.lineTo(62, 214); c.lineTo(62, 200); c.stroke(); },
 };
 export const BUILD = Object.keys(B);
-const cache = { key: "", cv: null };
+// iki netlik: genel görünüm ve yakın görünüm. Yakın olan yalnız gerekince çizilir, ikisi de saklanır
+const cache = [{ key: "", cv: null }, { key: "", cv: null }];
 // o: { S mevsim, PD bitenler, PW işler, dr özel daire hâli, kilit: Set }
 export function sarayZemin(ctx, s, o) {
-  const key = [o.S, s.toFixed(3), Object.keys(o.PD).join(), o.PW.map(w => w.id + (w.prog * 8 | 0)).join(), JSON.stringify(o.dr || {}), [...(o.kilit || [])].join()].join("|");
+  let C = cache[0];
+  const anahtar = [o.S, s.toFixed(3), Object.keys(o.PD).join(), o.PW.map(w => w.id + (w.prog * 8 | 0)).join(), JSON.stringify(o.dr || {}), [...(o.kilit || [])].join()].join("|"), key = anahtar;
+  if (o.yakin) { if (cache[1].key === key || !o.bekle) { C = cache[1]; s *= 3; } }
   const X0 = -300, Y0 = -30, W = 1600, Hh = 720;
-  if (cache.key !== key) {
-    K = pal(o.S); cache.key = key; const q = Math.min(3, s * Math.min(2, window.devicePixelRatio || 1)), cv = cache.cv = document.createElement("canvas"); cv.width = Math.ceil(W * q); cv.height = Math.ceil(Hh * q); const c = cv.getContext("2d"); c.scale(q, q); c.translate(-X0, -Y0); c.lineJoin = "round"; zemin(c, o); yapilar(c, o);
+  if (C.key !== key) {
+    K = pal(o.S); C.key = key; const q = Math.min(3, s * Math.min(2, window.devicePixelRatio || 1)), cv = C.cv = document.createElement("canvas"); cv.width = Math.ceil(W * q); cv.height = Math.ceil(Hh * q); const c = cv.getContext("2d"); c.scale(q, q); c.translate(-X0, -Y0); c.lineJoin = "round"; zemin(c, o); yapilar(c, o);
   }
-  ctx.drawImage(cache.cv, X0, Y0, W, Hh);
+  ctx.drawImage(C.cv, X0, Y0, W, Hh);
 }
 function yol(c, pts, w) { c.lineCap = "round"; c.lineJoin = "round"; const p = () => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }; p(); c.strokeStyle = K.yol2; c.lineWidth = w + 3; c.stroke(); c.strokeStyle = K.yol; c.lineWidth = w; c.stroke(); c.lineCap = "butt"; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay); for (let d = 4; d < L; d += 6) { const k = d / L, nx = -(by - ay) / L, ny = (bx - ax) / L, off = (rnd(d + i * 9) - 0.5) * w * 0.7; O(c, "rgba(130,104,62,.28)", ax + (bx - ax) * k + nx * off, ay + (by - ay) * k + ny * off, 2.2, 1.1); } } }
 function zemin(c, o) {

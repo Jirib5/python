@@ -3025,6 +3025,7 @@ body:not(.tips-on) .hk-adl.bos { display: none; }
 /* Saray: solda harita, sağda seçili daire */
 .saltanat #realm.rw-palace[data-sek="saray"] #rw-map { left: calc(var(--sn) + 10px); top: calc(var(--su) + 10px); width: calc(100% - var(--sn) - var(--syw) - 30px - var(--sr, 0px)); height: calc(100% - var(--su) - 20px - var(--sb, 0px)); inset: auto; left: calc(var(--sn) + 10px); top: calc(var(--su) + 10px); border-radius: 14px; box-shadow: 0 0 0 1px var(--line-strong), 0 10px 30px rgba(0, 0, 0, .35); }
 .saltanat { --syw: clamp(200px, 30vw, 300px); }
+.saltanat #realm.rw-palace[data-sek="saray"] #rw-zoom { display: flex !important; flex-direction: row; left: auto; top: auto; right: calc(var(--syw) + 28px + var(--sr, 0px)); bottom: calc(18px + var(--sb, 0px)); }
 .saltanat #rw-sayfa.sd-saray { left: auto; width: calc(var(--syw) + 10px + var(--sr, 0px)); padding: 10px calc(10px + var(--sr, 0px)) 10px 0; display: flex; flex-direction: column; gap: 10px; }
 .sd-dp { flex: none; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(58, 16, 24, .6), rgba(28, 7, 12, .9)); box-shadow: var(--ring); } .sd-dp h2 { margin: 0 0 6px; font: 600 23px/1.1 var(--serif); color: var(--gold-hi); } .sd-dp p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: var(--cream); } .sd-dp p.warn { color: #f0b48a; } .sd-dp .b { width: 100%; }
 .sd-saray .chips { flex: 1 1 auto; align-content: flex-start; overflow-y: auto; scrollbar-width: none; }
@@ -3064,6 +3065,7 @@ html.saltanat body:has(#rw-court:not([hidden])) #toasts { display: none; }
   .saltanat #rw-sayfa { bottom: var(--nb); } .saltanat #modal.rwm { bottom: var(--nb); }
   .saltanat #realm.rw-palace[data-sek="saray"] #rw-map { left: 8px; width: calc(100% - 16px); top: calc(var(--su) + 8px); height: calc(52% - var(--su)); }
   .saltanat #rw-sayfa.sd-saray { left: 8px; right: 8px; width: auto; top: calc(52% + 8px); padding: 0; }
+  .saltanat #realm.rw-palace[data-sek="saray"] #rw-zoom { right: 16px; bottom: calc(48% + 8px); }
   .saltanat #rw-sayfa .hero { height: 170px; aspect-ratio: auto; position: relative; }
 }
 

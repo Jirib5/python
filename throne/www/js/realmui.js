@@ -70,7 +70,7 @@ import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
-import { kaydir, gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
+import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
@@ -1568,7 +1568,7 @@ export function initRealmUI() {
   root.addEventListener("click", e => {
     if (pnClick(e)) return;
     const is = e.target.closest("[data-is]"); if (is) return huzuraAl(+is.dataset.is);
-    const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; sound("click"); return renderSayfa(); }
+    const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; yakOdak(U.daire); sound("click"); return renderSayfa(); }
     const da = e.target.closest("[data-daire]"); if (da) { const H = HALLS.find(h => h.id === da.dataset.daire); return H && !U.busy ? openHall(H) : null; }
     const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } if (b.dataset.nav) { U.navOn = b.dataset.nav; if (!$("modal").hidden) closeModal(); el("rw-side").classList.remove("open"); U.sel = null; } act(b.dataset.rw, b.dataset.arg); navTick(true); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
@@ -1623,27 +1623,49 @@ export function initRealmUI() {
   });
   // harita: sürükle, yakınlaştır, dokun
   const c = cv(); const ptrs = new Map(); let drag = null, pinch = null;
-  c.addEventListener("pointerdown", e => { if (U.mode === "play") { U.pdown = [e.offsetX, e.offsetY]; U.psur = e.offsetX; return; } c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); cam.tx = null;
+  // saray: sürükle gez, iki parmakla ya da çift dokunuşla yakınlaş
+  const orta = () => { const [a, b] = [...ptrs.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+  let sy = null, ciftT = 0;
+  const syBas = e => { c.setPointerCapture(e.pointerId); yakDur(); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); if (ptrs.size === 1) sy = { yol: 0, vx: 0, vy: 0, t: performance.now() }; else if (sy) { sy.yol = 99; sy.vx = sy.vy = 0; sy.o = orta(); } };
+  const syGit = e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p || !sy) { const H = hallAt(e.offsetX, e.offsetY); U.hoverHall = H && e.pointerType === "mouse" ? H.id : null; c.style.cursor = H ? "pointer" : yakOran() > 1.01 ? "grab" : "default"; return; }
+    const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (ptrs.size === 2) { const o = orta(); if (sy.o) { yakKaydir(o[0] - sy.o[0], o[1] - sy.o[1]); yakinlas(o[2] / sy.o[2], o[0], o[1]); } sy.o = o; return; }
+    if (ptrs.size > 2) return;
+    sy.yol += Math.hypot(dx, dy); if (sy.yol < 10) return;
+    const n = performance.now(), dt = Math.max(0.008, (n - sy.t) / 1000); sy.t = n; sy.vx = sy.vx * 0.6 + dx / dt * 0.4; sy.vy = sy.vy * 0.6 + dy / dt * 0.4;
+    yakKaydir(dx, dy); U.hoverHall = null; c.style.cursor = "grabbing";
+  };
+  const syBit = e => {
+    if (!ptrs.delete(e.pointerId) || !sy) return; sy.o = null; if (ptrs.size) return;
+    const s = sy, n = performance.now(); sy = null;
+    if (e.type !== "pointerup") return;
+    if (s.yol >= 10) { if (n - s.t < 60) yakSavur(s.vx, s.vy); return; }
+    if (!hallAt(e.offsetX, e.offsetY)) { if (n - ciftT < 350) { ciftT = 0; yakinlas(yakOran() > 1.5 ? 0.01 : 2.4, e.offsetX, e.offsetY, true); } else ciftT = n; return; }
+    clickPalace(e.offsetX, e.offsetY);
+  };
+  c.addEventListener("pointerdown", e => { if (U.mode === "play") return syBas(e); c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); cam.tx = null;
     if (ptrs.size === 1) drag = { x: e.offsetX, y: e.offsetY, cx: cam.x, cy: cam.y, moved: false };
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.z }; drag = null; } });
   c.addEventListener("pointermove", e => {
-    if (U.mode === "play") { if (U.pdown && e.buttons && kaydir(e.offsetX - U.psur)) U.psur = e.offsetX; const H = hallAt(e.offsetX, e.offsetY); U.hoverHall = H ? H.id : null; c.style.cursor = H ? "pointer" : "default"; return; }
+    if (U.mode === "play") return syGit(e);
     if (!ptrs.has(e.pointerId)) { hoverWorld(e.offsetX, e.offsetY); return; }
     ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.z = pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d; return; }
     if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } }
     hoverWorld(e.offsetX, e.offsetY);
   });
-  const up = e => { if (U.mode === "play") { const d = U.pdown; U.pdown = null; if (d && e.type === "pointerup" && Math.abs(d[0] - e.offsetX) + Math.abs(d[1] - e.offsetY) < 12) clickPalace(e.offsetX, e.offsetY); return; } ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (drag && !drag.moved && e.type === "pointerup") clickWorld(e.offsetX, e.offsetY); if (!ptrs.size) drag = null; };
+  const up = e => { if (U.mode === "play") return syBit(e); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (drag && !drag.moved && e.type === "pointerup") clickWorld(e.offsetX, e.offsetY); if (!ptrs.size) drag = null; };
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
   c.addEventListener("wheel", e => {
-    e.preventDefault(); if (U.mode === "play") return; cam.tx = null;
+    e.preventDefault(); if (U.mode === "play") return yakinlas(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.offsetX, e.offsetY); cam.tx = null;
     const r = c.getBoundingClientRect(), [wx, wy] = screenToWorld(r.width, r.height, e.offsetX, e.offsetY);
     cam.z *= Math.exp(-e.deltaY * 0.0015); clampCam(r.width, r.height);
     const [nx, ny] = screenToWorld(r.width, r.height, e.offsetX, e.offsetY); cam.x += wx - nx; cam.y += wy - ny;
   }, { passive: false });
-  el("rw-zin").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z * 1.35]; });
-  el("rw-zout").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
+  el("rw-zin").addEventListener("click", () => { if (U.mode === "play") return yakinlas(1.6, undefined, undefined, true); cam.tx = [cam.x, cam.y, cam.z * 1.35]; });
+  el("rw-zout").addEventListener("click", () => { if (U.mode === "play") return yakinlas(1 / 1.6, undefined, undefined, true); cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
   window.addEventListener("keydown", e => {
     if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive() || haritaAcik()) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); }

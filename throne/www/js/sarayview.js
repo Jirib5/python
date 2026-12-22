@@ -70,7 +70,44 @@ export function helpAt(sx, sy) {
 let V = { s: 1, ox: 0, oy: 0 };
 export const PAN = { k: 0.5 };
 export function kaydir(dx) { if (!V || !V.genis) return false; PAN.k = Math.max(0, Math.min(1, PAN.k - dx / V.genis)); return true; }
+// Yakınlaştırma: görünüm z kat büyür, x ve y ekran kayması. Sahne her zaman çerçeveyi doldurur.
+const YAK = { z: 1, x: 0, y: 0, w: 1, h: 1, git: null, hiz: null, el: 0, son: 0 }, YAK_EN = 4;
+const yakSinir = () => { YAK.z = Math.max(1, Math.min(YAK_EN, YAK.z)); YAK.x = Math.min(0, Math.max(YAK.w * (1 - YAK.z), YAK.x)); YAK.y = Math.min(0, Math.max(YAK.h * (1 - YAK.z), YAK.y)); };
+export const yakOran = () => YAK.git ? YAK.git.z : YAK.z;
+// (px, py) noktası parmağın altında kalır; yumusak: süzülerek gider
+export function yakinlas(kat, px = YAK.w / 2, py = YAK.h / 2, yumusak = false) {
+  const g = yumusak && YAK.git ? YAK.git : YAK, z = Math.max(1, Math.min(YAK_EN, g.z * kat)), k = z / g.z, H = { z, x: px - (px - g.x) * k, y: py - (py - g.y) * k };
+  YAK.hiz = null; YAK.el = performance.now();
+  if (yumusak) YAK.git = H; else { YAK.git = null; Object.assign(YAK, H); yakSinir(); }
+}
+export function yakKaydir(dx, dy) {
+  YAK.git = null; YAK.hiz = null; YAK.el = performance.now();
+  const x0 = YAK.x; YAK.x += dx; YAK.y += dy; yakSinir();
+  const kalan = dx - (YAK.x - x0); if (kalan) kaydir(kalan / YAK.z);   // dik telefonda sahnenin kenarına gelince alttaki kaydırma sürer
+}
+export function yakSavur(vx, vy) { if (YAK.z > 1.01 && Math.hypot(vx, vy) > 80) YAK.hiz = [vx, vy]; }
+export function yakDur() { YAK.git = null; YAK.hiz = null; }
+// yakınken seçilen daire ortaya gelir
+export function yakOdak(id) {
+  if (YAK.z < 1.05) return; const M = hallCenter(id); if (!M) return;
+  YAK.hiz = null; YAK.git = { z: YAK.z, x: YAK.x + YAK.w / 2 - M[0], y: YAK.y + YAK.h / 2 - M[1] };
+}
+function yakAdim() {
+  const now = performance.now(), dt = Math.min(0.05, (now - YAK.son) / 1000); YAK.son = now;
+  if (YAK.git) {
+    const G = YAK.git, k = 1 - Math.exp(-dt * 11); YAK.z += (G.z - YAK.z) * k; YAK.x += (G.x - YAK.x) * k; YAK.y += (G.y - YAK.y) * k; YAK.el = now;
+    if (Math.abs(G.z - YAK.z) < 0.004 && Math.abs(G.x - YAK.x) + Math.abs(G.y - YAK.y) < 1) { YAK.z = G.z; YAK.x = G.x; YAK.y = G.y; YAK.git = null; }
+  } else if (YAK.hiz) {
+    const v = YAK.hiz, f = Math.exp(-dt * 4.5); YAK.x += v[0] * dt; YAK.y += v[1] * dt; v[0] *= f; v[1] *= f; YAK.el = now; if (Math.hypot(v[0], v[1]) < 12) YAK.hiz = null;
+  }
+  yakSinir();
+}
 export function layout(w, h, top, left = 0) {
+  YAK.w = w; YAK.h = h; yakAdim(); yerles(w, h, top, left);
+  V.s0 = V.s; V.alt = (h - V.oy) / V.s; V.s *= YAK.z; V.ox = V.ox * YAK.z + YAK.x; V.oy = V.oy * YAK.z + YAK.y;
+  return V;
+}
+function yerles(w, h, top, left) {
   const avail = Math.max(120, h - top - 6), aw = Math.max(200, w - left);
   // telefonda boy kısadır: üstteki açık denizin bir kısmı kırpılır, saray büyür
   const crop = avail < 420 ? 30 : 0, s = Math.min(aw / SW, avail / (SH - crop));
@@ -159,9 +196,9 @@ export function drawPalace(ctx, w, h, top, o) {
   // Sarayburnu, surlar, avlular ve bütün yapılar: sarayart.js (durağan katman)
   const PD = (o.pad && o.pad.done) || {}, PW = (o.pad && o.pad.work) || [], DR = o.dr || {};
   const kilit = new Set(HALLS.filter(H => (H.lock && DR[H.id] !== 1) || (o.kilit && o.kilit.has(H.id))).map(H => H.id));
-  const alt = (h - V.oy) / V.s; if (alt > 690) mahalle(c, alt, S);
+  const alt = V.alt; if (alt > 690) mahalle(c, alt, S);
   V.kilit = kilit;
-  sarayZemin(c, V.s, { S, PD, PW, dr: DR, kilit });
+  sarayZemin(c, V.s0, { S, PD, PW, dr: DR, kilit, yakin: YAK.z > 1.15, bekle: performance.now() - YAK.el < 160 });
   osmFlag(c, 750, 82, 8, t + 0.5); osmFlag(c, 958, 96, 8, t + 1.2); osmFlag(c, 24, 46, 10, t); osmFlag(c, 456, 548, 11, t); osmFlag(c, 556, 548, 11, t + 1); osmFlag(c, 764, 452, 9, t + 0.4);
   // rıhtımda kızaktaki gemiler: kaburgalar yükselir
   const bays = PD.kasimpasa ? 9 : 6;
