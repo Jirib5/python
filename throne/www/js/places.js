@@ -171,6 +171,7 @@ SCENES.oda = () => {
   { const en0 = sc.enter; sc.enter = () => { en0(); if (R.autoDeduce) { R.autoDeduce = false; if (ch() === 2 && !c().tahmin_dogru && clues() >= 3 && !flag("tahmin_dene")) deduce(); } }; }
   const knownClues = () => Object.keys(CLUE_TEXT).filter(k => c()[k]).map(k => "• " + CLUE_TEXT[k]).join("\n");
   async function deduce() {
+    if (hooks.kavgaBitir) await hooks.kavgaBitir();   // son parça yerine oturmadan önce taht kavgası yaşanmış olur
     const r = await sc.run({ title: _t("İpuçlarını birleştiriyorsun"), minutes: 20, kind: "zihinsel", mental: 4, physical: 0, traits: { zeka: .3, siyasi: .2, gozlem: .1 } });
     if (c().tahmin) return whyStep(r);
     sc.setText(withGains(_t("Yazı masana oturup bildiklerini alt alta yazıyorsun:\n\n") + knownClues() + _t("\n\nBaban nereye gidiyor?"), r));
@@ -209,9 +210,7 @@ SCENES.oda = () => {
     growTrait("siyasi", 1); growTrait("zeka", .5);
     addItibar(2, _t("Sırrı çözdün:"));
     journal(_t("İpuçlarını birleştirdin: ordudan gelen mektubu okuyunca babanın Fatiha okuması, emri padişah yerine Sokollu Paşa'nın vermesi, sancaksız gece yolculuğu, Üsküdar'a kadar hazır atlar. Deden Sultan Süleyman vefat etmiş olmalı; Sokollu Paşa bunu saklıyor ve baban tahta oturmak için İstanbul'a gidiyor. Bunu kimseye söylemedin."), "gozlem", ["tahmin", "sir"]);
-    hooks.toast(_t("Sırrı çözdün: baban tahta oturmaya gidiyor."));
-    hooks.sound("chime");
-    sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan bir mektup ve ardından okunan bir Fatiha: ölünün ardından okunur. Ferman padişahtan değil, Sokollu Paşa'dan: çünkü padişah artık mühür basamıyor. Sancaksız, davulsuz bir gece yolculuğu ve Üsküdar'a kadar hazır atlar… Bu acele tek bir haber demek.\n\nDeden ölmüş olmalı. Sokollu Paşa bunu ordudan saklıyor; baban tahta oturmaya gidiyor.\n\nKâğıdı kandilde yakıyorsun. Bu sırrı kimseye söylemeyeceksin."));
+    hooks.atlama();   // soru yok: yıllar akar, taht gecesi gelir (gerilim.js)
   }
   function bed() {
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); if (hooks.ulakAc && (S.w.counters.ulak === 1 || S.w.counters.sabah === 1)) { hooks.closeScene && hooks.closeScene(); hooks.ulakAc(); return; } sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));

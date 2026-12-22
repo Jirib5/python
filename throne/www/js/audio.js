@@ -106,6 +106,15 @@ export function sound(kind, arg) {
   // Mangala: tahta çukura düşen çakıl (tıkırtı) ve hazineye dolan taşlar
   else if (kind === "stone") { noiseHit(jit(4200, 0.2), 12, 0.14, 0.025); noiseHit(jit(1500, 0.15), 4, 0.06, 0.05, 0.01); tone(jit(260, 0.1), 0.05, "sine", 0.05, 0.005, 0.8); }
   else if (kind === "hazine") { for (let i = 0; i < 6; i++) noiseHit(jit(3600, 0.3), 10, 0.1, 0.03, i * 0.035 + Math.random() * 0.02); tone(jit(140), 0.14, "sine", 0.12, 0, 0.7); }
+  // gerilim sahneleri (gerilim.js)
+  else if (kind === "kalp") { tone(62, 0.16, "sine", 0.42, 0, 0.6); tone(50, 0.2, "sine", 0.32, 0.2, 0.6); }
+  else if (kind === "davul") { tone(78, 0.7, "sine", 0.42, 0, 0.45); noiseHit(140, 1, 0.3, 0.22, 0, "lowpass"); }
+  else if (kind === "gok") { noiseHit(95, 0.8, 0.4, 0.5, 0, "lowpass"); swell(120, 0.7, 0.16, 0.15, 1.9, 0.1); }
+  else if (kind === "yel") { swell(420, 1.4, 0.05, 1.2, 3); swell(700, 3, 0.022, 1.6, 2.2, 1.4); }
+  else if (kind === "ates") { for (let i = 0; i < 16; i++) noiseHit(jit(2600, 0.5), 5, 0.05 + Math.random() * 0.07, 0.02, Math.random() * 1.4); swell(600, 0.6, 0.04, 0.3, 1.2); }
+  else if (kind === "dron") { const d = arg || 6; swell(90, 2, 0.2, d * 0.45, d * 0.55); tone(49, d, "sine", 0.12); tone(51.6, d, "sine", 0.09, 0.02); }
+  else if (kind === "tik") noiseHit(2100, 9, 0.12, 0.03);
+  else if (kind === "kilitdon") { noiseHit(1700, 8, 0.2, 0.04); noiseHit(900, 5, 0.16, 0.06, 0.12); }
   else if (kind === "story") { tone(392, 1.2, "sine", 0.1); tone(523, 1.2, "sine", 0.07, 0.15); tone(659, 1.4, "sine", 0.06, 0.3); }
 }
 

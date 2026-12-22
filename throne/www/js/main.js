@@ -67,6 +67,8 @@ import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, 
 import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
 import { throneRels, showThrone } from "./taht.js";
+import { realmSlotInfo } from "./realm.js";
+import { gerilimOn, kavgaUyum } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
@@ -160,12 +162,6 @@ const ACTIONS = {
   world() {
     R.hold = true;
     openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
-  },
-  reign() {
-    modal(_t("Yıllar geçsin mi?"), _t("Kütahya'daki günlerin geride kalır; önünde sekiz yıl var. 1574 kışında taht kavgası başlar.\n\nŞehzade kaydın silinmez: istediğin zaman ana menüden Kütahya'ya dönebilirsin."), [
-      { text: _t("Yıllara geç"), main: true, fn: () => { save(); $("title").hidden = true; R.hold = true; openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), onClose: showTitle }); } },
-      { text: _t("Kütahya'da kal"), small: true },
-    ]);
   },
   taht: () => showThrone(),
   scene: id => openScene(id),
@@ -295,7 +291,32 @@ document.addEventListener("click", e => {
 hooks.speedMult = speedMult;
 olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
 hooks.yeniOyun = () => showSlots();
-hooks.reign = () => ACTIONS.reign();
+// Şehzadelikten padişahlığa: sorulmaz. Kayıt "cag" ile işaretlenir; o kayda dönülünce kaldığı saltanat açılır.
+hooks.atlama = () => {
+  const c = S.w.counters; if (!c.cag) c.cag = Date.now(); c.bolum_bitti_3 = 1;
+  closeModal(); if (R.scene) closeScene(); save();
+  rafaKaldir(); $("title").hidden = true; R.hold = true;
+  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
+};
+hooks.devam = () => { last = performance.now(); render(); };
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn();
+// Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
+const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
+const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
+function rafaKaldir() {
+  const g = canli(); if (!g || g.over || g.cag === S.w.counters.cag) return;
+  try { const bos = g.cag ? 0 : [1, 2, 3].find(i => !realmSlotInfo(i)); localStorage.setItem(bos ? "throne_realm_slot_" + bos : rafAnahtari(g), JSON.stringify(g)); } catch (e) { hooks.toast(_t("Eski saltanat saklanamadı: cihazda yer kalmadı.")); }
+}
+function cagSaltanat() {
+  const cag = S.w.counters.cag, g = canli(); if (g && !g.over && g.cag === cag) return true;
+  const raf = localStorage.getItem(REALM_LS + "_c" + cag); if (!raf) return false;
+  rafaKaldir(); try { localStorage.setItem(REALM_LS, raf); localStorage.removeItem(REALM_LS + "_c" + cag); return true; } catch (e) { return false; }
+}
+// 1.28 öncesinden kalan kayıt: aynı şehzadenin süren saltanatı varsa ona bağlanır, baştan başlamaz
+function eskiSaltanat() {
+  const g = canli(), c = S && S.w.counters; if (!c || c.cag || S.w.chapter < 3 || !g || g.over || g.cag || g.mode !== "sehzade" || g.c.osm.ruler[0] !== _t("Sultan ") + (S.p.given || "Korkud")) return;
+  g.cag = c.cag = Date.now(); c.bolum_bitti_3 = 1; localStorage.setItem(REALM_LS, JSON.stringify(g)); save();
+}
 hooks.openScene = id => openScene(id);
 hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
@@ -406,10 +427,12 @@ function showTitle() {
   R.hold = true;
   $("t-cont").hidden = !S;
   if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
+  const ay = g => (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y, sg = canli();
+  if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
   $("t-new").classList.toggle("main", !S);
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
-  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over) { $("t-rcont").hidden = false; $("t-rwhen").textContent = (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y; } } catch (e) {} }
+  if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over && !(S && S.w.counters.cag && g.cag === S.w.counters.cag)) { $("t-rcont").hidden = false; $("t-rwhen").textContent = ay(g); } } catch (e) {} }
   const tv = document.querySelector(".tver"); if (tv) tv.textContent = _t("Sürüm ") + VERSION + " · Şeref Ali Kalaycı · Kerem Kaya";
   $("title").hidden = false;
   renderCloud();
@@ -445,6 +468,8 @@ const cloudAsk = text => new Promise(res => modal(_t("Kaydını eşitle"), text,
   { text: _t("Sonra karar ver"), fn: () => res(null) },
 ]));
 function hideTitle() {
+  eskiSaltanat();
+  if (S && S.w.counters.cag) { if (cagSaltanat()) { $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); } else hooks.atlama(); return; }
   $("title").hidden = true; R.hold = false; last = performance.now();
   grantSupporter();
   if (S && !DEV && S.speed > 1) S.speed = 1;

@@ -39,7 +39,7 @@ sceneExtras.push((sc, place, here) => {
   if (h.st === 3 && gap("husrev", 1)) return { text: _t("Talim meydanına tozlu bir atlı girdi"), fn: () => husrevGeldi(sc), main: true };
   if (h.st === 4 && !c()["husrev_talim_" + dayIndex()]) return { text: _t("Deli Hüsrev'le kılıç talimi (30 dk)"), fn: () => husrevTalim(sc) };
   if (a.st === 2 && gap("ferhad")) return { text: _t("Ferhad Ağa seninle konuşmak istiyor (10 dk)"), fn: () => ferhad3(sc), main: true };
-  if (a.st === 3 && ch() >= 3 && gap("ferhad")) return { text: _t("Ferhad Ağa'nın sözü (15 dk)"), fn: () => ferhad4(sc), main: true };
+  if (a.st === 3 && ch() >= 2 && gap("ferhad")) return { text: _t("Ferhad Ağa'nın sözü (15 dk)"), fn: () => ferhad4(sc), main: true };
   return null;
 });
 
@@ -217,11 +217,11 @@ async function ferhad4(sc) {
   const sad = rel("ferhad", "sadakat");
   if (sad < 60) {
     set("ferhad", 4, { yemin: 0 });
-    sc.after(_t("Ferhad Ağa İstanbul'a taşınacağınızı duymuş. \"Kışla burada kalıyor, şehzadem. Yolunuz açık olsun.\" Elini göğsüne koyup eğiliyor. Kibar ve saygılı; ama bir dostun vedası değil, bir ağanın vedası."), r);
+    sc.after(_t("Ferhad Ağa bir gün İstanbul'a gideceğini biliyor. \"Kışla burada kalıyor, şehzadem. Yolunuz açık olsun.\" Elini göğsüne koyup eğiliyor. Kibar ve saygılı; ama bir dostun vedası değil, bir ağanın vedası."), r);
     return;
   }
-  sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş. Kılıcını iki eliyle tutuyor:\n\n\"Yarın İstanbul'a gidiyorsunuz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben ve Kütahya sipahisi oluruz. Hüsrev'in anasına yazdığınız mektubu unutmam.\""), r));
-  if (arc("husrev").st >= 3) sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş, Deli Hüsrev en önde. Ferhad kılıcını iki eliyle tutuyor:\n\n\"Yarın İstanbul'a gidiyorsunuz. Hüsrev'i ölümün elinden siz çektiniz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben, Hüsrev ve Kütahya sipahisi oluruz.\""), r));
+  sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş. Kılıcını iki eliyle tutuyor:\n\n\"Taht büyükse kavgası da büyüktür. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben ve Kütahya sipahisi oluruz. Hüsrev'in anasına yazdığınız mektubu unutmam.\""), r));
+  if (arc("husrev").st >= 3) sc.setText(withGains(_t("Ferhad Ağa seni meydanın ortasına çağırıyor; sipahiler sıra olmuş, Deli Hüsrev en önde. Ferhad kılıcını iki eliyle tutuyor:\n\n\"Taht büyükse kavgası da büyüktür. Hüsrev'i ölümün elinden siz çektiniz. Bir gün bir meydanda yalnız kalırsanız, arkanızda ben, Hüsrev ve Kütahya sipahisi oluruz.\""), r));
   sc.setChoices([
     { text: _t("Yeminini kabul et"), main: true, fn: () => {
       set("ferhad", 4, { yemin: 1 }); c().ferhad_yemin = 1;
@@ -246,7 +246,7 @@ sceneExtras.push((sc, place, here) => {
   const out = [];
   if (a.st === 0 && dayIndex() >= 1 && counter("ders_toplam") >= 1) out.push({ text: _t("Hocanın zor sorusu (20 dk)"), fn: () => hoca1(sc) });
   if (a.st === 1 && ch() >= 2 && gap("hoca")) out.push({ text: _t("Hoca seni bir kenara çekiyor (15 dk)"), fn: () => hoca2(sc), main: true });
-  if (a.st === 2 && ch() >= 3 && gap("hoca")) out.push({ text: _t("Hocanın son sorusu (20 dk)"), fn: () => hoca3(sc), main: true });
+  if (a.st === 2 && ch() >= 2 && gap("hoca")) out.push({ text: _t("Hocanın son sorusu (20 dk)"), fn: () => hoca3(sc), main: true });
   if (e.st === 0 && a.st >= 1 && gap("hoca") && (knows("hoca_misir") || rel("hoca", "sevgi") >= 46)) out.push({ text: _t("Hocana Kahire'deki yıllarını sor (20 dk)"), fn: () => ezher(sc) });
   return out;
 });

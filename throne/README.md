@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.28.0: Tahta giden gece
+- "Tahta çık" düğmesi, onay penceresi ve "Kütahya'da kal" seçeneği kalktı. İpuçları birleşince oyun kendiliğinden padişahlığa geçer.
+- İpuçları toplanırken Murad'la üç karşılaşma yaşanır: Manisa'dan gelen atlı, avluda iki kardeş, zehirli şerbet. Sözlerin Murad'la aranı değiştirir; üçüncüsünde taht yolunu seçersin (kılıçla, sözle, kan dökmeden, onun silahıyla).
+- Zaman atlaması bir dakikalık sinemadır: yanan kâğıt, 1566'dan 1574'e akan yıllar, karda beş tabut, kapıya dayanan kement, seçtiğin yola göre kurtuluş ve cülus. Dokununca sıradaki kareye geçer.
+- "Taht yolu" dört yoldaki hazırlığını gösterir; %60 ve üstü bedelsiz geçer, altında tahtın bir bedeli olur.
+- Beşinci günden sonra eksik ipucunu her sabah Ferhad Ağa getirir.
+- Yeni bir şehzade tahta çıkınca öteki şehzadenin süren saltanatı silinmez. Eski kayıtlar kaldığı yerden bağlanır.
+
 ## 1.27.0: Yaptıran öğretici
 
 - Rehber artık anlatmıyor, yaptırıyor. Ferhad Ağa üç adımı gösterir: Gör, Git, Yap. Oyuncu Bugün'e bakar, haritadan annesinin dairesini seçer, yola çıkar ve ilk işini kendi eliyle bitirir.

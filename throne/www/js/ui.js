@@ -248,8 +248,7 @@ const SCREENS = {
     // İlk iki gün sade: takvim, günün sözü, taht yolu, beden ayrıntısı ve boş heybe sonra açılır.
     const early = !free && dayIndex() < 2, hr = Math.floor((S.t % 1440) / 60);
     const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
-    const reign = free ? card(_t("Tahta çık"), p(_t("Kütahya'daki çocukluğun bitti. Tahta çıkmaya hazırsın: yıllar geçer, büyürsün ve devleti yönetirsin. Haritada orduların, donanmaların ve fetihlerin seni bekliyor.") + (S.w.counters.bolum_bitti_3 ? "" : " " + _t("Fırsatları değerlendirdikçe o gece şansın artar."))) + row(btn(_t("Tahta çık"), "reign", "", { main: 1 })), _t("wide chap")) : "";
-    const taht = card(_t("Taht yolu"), p(free ? _t("Tahta çıkmaya hazırsın. O gecenin şanslarını gör.") : _t("Padişah olabilir misin? İki yol, o gecenin şansları ve neyi geliştirmen gerektiği.")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
+    const taht = card(_t("Taht yolu"), p(_t("Tahta hangi yolla çıkacaksın, ne kadar hazırsın?")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
     const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
@@ -294,7 +293,7 @@ const SCREENS = {
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
     const gSum = nextT.length ? card(chapHead, nextT.map(([t, id]) => `<div class="gs"><p>✦ ${esc(t)}</p>${gorevGit(id)}</div>`).join(""), "wide chap").replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${btn(_t("Görevlere bak"), "tab", "gorev", { s: 1 })}</div>`) : "";
     const gecCard = !evCard0 && gecBtn ? card(_t("Zaman"), row(gecBtn)) : "";
-    return reign + gSum + gecCard + (early ? "" : taht)
+    return gSum + gecCard + (early ? "" : taht)
       + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
       + (early && !ITEMS.some(inBag) ? "" : heybeHtml())
       + (sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : "")));

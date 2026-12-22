@@ -342,269 +342,34 @@ function muradCaught(g, was) {
   };
 }
 
-// ---------- taht kavgası (şehzade yolu, cülustan önce)
-// Aralık 1574: Murad tahtta, beş kardeş boğuldu, tek sen kaldın. Yedi yol; her birinin bir bedeli var,
-// her yoldan tahta varılabilir. Şanslar tek yerde: hem sahne hem şehzadenin "Taht yolu" penceresi bunu kullanır.
-export function successionOdds(traits, rels) {
-  const t = id => Math.floor((traits || {})[id] || 10);
-  const r = id => (rels || {})[id] ?? 30;
-  const o = rels || {}, ol = o.olay || {};
-  const itb = o.itibar ?? 10;        // şehzadelikte kazanılan itibar
-  const yemin = o.yemin ? 1 : 0;     // Ferhad Ağa'nın yemini: Kütahya sipahisi arkanda
-  const kulak = o.casus ? 1 : 0;     // Manisa'daki kulak: Murad'ın sarayından haber
-  const yol = o.yol || "";           // hocanın son sorusuna verdiğin cevap
-  const yoruk = o.yoruk ? 1 : 0;     // Karaca Bey'in dostluğu
-  const kardes = o.kardes ? 1 : 0;   // ilk gün "Ağabeyimin yanında" dedin: Murad bunu duymuştu
-  const adalet = o.adalet ? 1 : 0;   // "adil şehzade" şöhreti
-  const hekim = (ol.hasta || 0) >= 3 ? 1 : 0;   // şifahaneyi ziyaret eden şehzadeyi hekim sever
-  const asci = ((ol.mutfak || 0) >= 3 ? 0.08 : 0) + (ol.cesnigir ? 0.04 : 0);   // has mutfakta tanıdık, çeşnigirin bilinmeyen açığı
+// ---------- taht yolu (şehzade yolu, cülustan önce)
+// Yol, şehzadelikteki üçüncü karşılaşmada seçilir (gerilim.js). Taht kesindir; hazırlık bedeli belirler:
+// TAHT_HAZIR ve üstü bedelsiz geçer. Aynı sayı "Taht yolu" penceresinde görünür (taht.js).
+export const TAHT_HAZIR = 0.6;
+export function yolHazirlik(traits, rels, uyum = 0) {
+  const o = rels || {}, ol = o.olay || {}, t = id => Math.floor((traits || {})[id] || 10), r = id => o[id] ?? 30, itb = o.itibar ?? 10, v = x => x ? 1 : 0;
   const res = {
-    suikast: { chance: clamp(0.14 + t("gozlem") / 220 + t("siyasi") / 260 + kulak * 0.1 + itb / 700, 0.08, 0.7), minus: _t("Kardeş kanı: paşaların güveni düşer") },
-    zehir: { chance: clamp(0.16 + t("siyasi") / 200 + t("gozlem") / 300 + kulak * 0.06 + asci + (yol === "kanun" ? 0.04 : 0), 0.08, 0.7), minus: _t("Zehir sırrı: sarayda huzursuzluk") },
-    yalvar: { chance: clamp(0.25 + t("sosyal") / 200 + t("ikna") / 150 + r("murad") / 300 + r("anne") / 400 + (yol === "merhamet" ? 0.06 : 0) + kardes * 0.08, 0.15, 0.85), minus: _t("Diz çöken şehzade: şanın düşer") },
-    sadakat: { chance: clamp(0.2 + r("murad") / 250 + t("sabir") / 250 + r("anne") / 500 + kardes * 0.12 + (yol === "merhamet" ? 0.04 : 0), 0.1, 0.8), minus: _t("Taht gelirse kan dökülmeden gelir; gelmezse köşkte bir ömür") },
-    biat: { chance: clamp(0.4 + r("murad") / 220 + kardes * 0.18 + (yol === "merhamet" ? 0.05 : 0), 0.3, 0.92), minus: _t("Taht gelirse kan dökülmeden gelir; gelmezse köşkte bir ömür") },
-    ulema: { chance: clamp(0.15 + t("ikna") / 140 + t("siyasi") / 260 + adalet * 0.08 + itb / 500, 0.08, 0.75), minus: _t("Ulemaya borçlusun: hazineden vakıf") },
-    yeniceri: { chance: clamp(0.15 + t("sosyal") / 220 + t("ikna") / 200 + itb / 350 + adalet * 0.04, 0.08, 0.75), minus: _t("Ocağa borçlusun: bahşiş, gevşek disiplin") },
-    savas: { need: ["cesaret", 18], chance: clamp(0.2 + (t("kuvvet") + t("cesaret")) / 220 + yemin * 0.15, 0.1, 0.85), minus: _t("Kan döktün; artık dönüş yok") },
-    isyan: { chance: clamp(0.15 + (t("kuvvet") + t("cesaret")) / 300 + t("binicilik") / 400 + yemin * 0.1 + yoruk * 0.08 + itb / 600, 0.1, 0.8), minus: _t("Kardeş savaşı: ordu yorgun, ülke huzursuz") },
-    kement: { need: ["ikna", 18], chance: clamp(0.15 + t("ikna") / 120 + itb / 500, 0.1, 0.75), minus: "" },
-    sokollu: { need: ["ikna", 15], chance: clamp(0.12 + t("ikna") / 150 + t("siyasi") / 250 + r("sokollu") / 250, 0.08, 0.8), minus: _t("Paşanın padişahı: Sokollu'nun gölgesi") },
-    valide: { chance: clamp(0.15 + t("ikna") / 180 + r("anne") / 180, 0.1, 0.8), minus: _t("Annene söz: Murad'ın kanı dökülmeyecek") },
-    safevi: { chance: clamp(0.1 + t("siyasi") / 300 + t("ikna") / 300, 0.06, 0.4), minus: _t("Düşmanla dönen şehzade: şan ve huzur çöker") },
-    olu: { need: ["sabir", 14], chance: clamp(0.25 + t("sabir") / 150 + t("gozlem") / 300 + hekim * 0.15, 0.15, 0.8), minus: _t("Annen yasını tuttu: ona yalan söyledin") },
+    yeniceri: 0.08 + t("sosyal") / 260 + t("cesaret") / 200 + t("kuvvet") / 300 + itb / 350 + v(o.yemin) * 0.14 + v(o.yoruk) * 0.06 + v(o.husrev) * 0.05 + v(o.adalet) * 0.05,
+    sokollu: 0.1 + t("ikna") / 150 + t("siyasi") / 220 + r("sokollu") / 260 + r("anne") / 500 + v(o.adalet) * 0.05,
+    sadakat: 0.1 + r("murad") / 250 + t("sabir") / 220 + r("anne") / 400 + v(o.kardes) * 0.12 + v(o.yol === "merhamet") * 0.06 + v((ol.hasta || 0) >= 3) * 0.05,
+    zehir: 0.14 + t("siyasi") / 200 + t("gozlem") / 200 + v(o.casus) * 0.1 + v((ol.mutfak || 0) >= 3) * 0.08 + v(ol.cesnigir) * 0.04 + v(o.muhbir) * 0.05 + v(o.kacis) * 0.05 + v(o.yol === "kanun") * 0.04,
   };
-  // Okunan kitapların taht yollarına katkısı (books.js)
-  const kb = new Set(o.kitap || []);
-  const BB = { sehname: { savas: .05 }, siyer: { ulema: .05 }, siyasetname: { suikast: .05, zehir: .05 }, kitap_fuzuli: { valide: .05 },
-    kitap_bahriye: { olu: .05, safevi: .05 }, kitap_humayun: { sokollu: .05 }, kitap_mukaddime: { yeniceri: .05, isyan: .05 }, kitap_kanunname: { ulema: .04, yalvar: .04 } };
-  for (const id of kb) for (const k in BB[id] || {}) res[k].chance = clamp(res[k].chance + BB[id][k], 0.05, 0.92);
-  if (o.kacis) res.olu.chance = clamp(res.olu.chance + 0.1, 0.05, 0.92);          // mahzendeki gizli kaçış yolu
-  if (o.muhbir) res.suikast.chance = clamp(res.suikast.chance + 0.04, 0.05, 0.92);  // Kör Hasan'ın haberleri
-  if (o.husrev) { res.savas.chance = clamp(res.savas.chance + 0.06, 0.05, 0.92); res.yeniceri.chance = clamp(res.yeniceri.chance + 0.03, 0.05, 0.92); }   // Deli Hüsrev yanında
-  if (kb.has("tarih")) for (const k in res) res[k].chance = clamp(res[k].chance + 0.02, 0.05, 0.92);
+  // Okunan kitapların katkısı (books.js)
+  const kb = new Set(o.kitap || []), BB = { sehname: "yeniceri", kitap_mukaddime: "yeniceri", siyer: "sadakat", kitap_fuzuli: "sadakat", siyasetname: "zehir", kitap_bahriye: "zehir", kitap_humayun: "sokollu", kitap_kanunname: "sokollu" };
+  for (const id of kb) if (BB[id]) res[BB[id]] += 0.05;
+  for (const k in res) res[k] = clamp(res[k] + (kb.has("tarih") ? 0.02 : 0) + uyum * 0.08, 0.05, 0.95);
   return res;
 }
-
-export function successionScene(traits, rels) {
-  const O = successionOdds(traits, rels), o = rels || {}, ol = o.olay || {};
-  const yemin = o.yemin ? 1 : 0, kulak = o.casus ? 1 : 0, yoruk = o.yoruk ? 1 : 0, hekim = (ol.hasta || 0) >= 3, kardes = o.kardes ? 1 : 0;
-  // Yol boyunca biriken bedeller ve kazanılan avantajlar
-  const P = { pen: [], b: {}, yorukDone: 0, ist: 0 };   // ist: Topkapı'daki köşkte
-  const ch = k => clamp(O[k].chance + (P.b[k] || 0), 0.05, 0.92);
-  const bonus = (o2) => { for (const k in o2) P.b[k] = (P.b[k] || 0) + o2[k]; };
-  const PEN = {
-    suikast: g => { fx.allSad(g, -8); return _t("Kardeş kanı: paşalar sana güvenmiyor. \"Kardeşini öldüren vezirini de öldürür.\" (Paşaların gönlü −8)"); },
-    zehir: g => { fx.unrest(g, 0.03); fx.allSad(g, -4); g.court.flags.zehir = 1; return _t("Zehir sırrı: sarayda kimse yemeğini tattırmadan yemiyor. (Huzursuzluk artar)"); },
-    yalvar: g => { fx.pres(g, -4); return _t("Diz çöken şehzade: \"Abisinin ayağına kapandı\" diye anılıyorsun. (Şan −4)"); },
-    ulema: g => { fx.gold(g, -40); g.court.flags.ulema = 1; return _t("Ulemaya söz verdin: medreselere büyük bir vakıf. (Hazine −40 bin altın)"); },
-    yeniceri: g => { fx.gold(g, -50); g.court.disiplin = clamp((g.court.disiplin || 55) - 10, 0, 100); return _t("Ocağa borçlusun: kazan kaldırıp seni çağıranlar bunun bedelini ister. (Hazine −50 bin, disiplin −10)"); },
-    kac: g => { fx.pres(g, -5); return _t("Kaçan şehzade: \"Gece yarısı kaçtı\" diyorlar. (Şan −5)"); },
-    savas: g => { fx.unrest(g, 0.04); return _t("Kütahya'da kan döktün; Anadolu tedirgin. (Huzursuzluk artar)"); },
-    isyan: g => { fx.unrest(g, 0.05); fx.mor(g, -0.1); return _t("Kardeş savaşı: ordu yorgun, ülke huzursuz. (Moral düşer)"); },
-    sokollu: g => { fx.pres(g, -3); fx.sad(g, "sokollu", 15); g.court.flags.sokolluGolge = 1; return _t("Paşanın padişahı: herkes tahtı sana Sokollu'nun verdiğini biliyor. (Şan −3, Sokollu çok güçlü)"); },
-    valide: g => { g.court.flags.valideSoz = 1; return _t("Annene söz verdin: Murad'ın kanı dökülmeyecek."); },
-    sadakat: g => { fx.pres(g, 4); fx.allSad(g, 4); g.court.flags.sadikKardes = 1; return _t("Kan dökmeden gelen padişah: paşalar ve ulema sana güveniyor. (Şan +4, paşaların gönlü +4)"); },
-    safevi: g => { fx.pres(g, -10); fx.unrest(g, 0.06); fx.rel(g, "saf", 25); return _t("Şah'ın ordusuyla döndün: Anadolu sana \"Kızılbaş şehzade\" diyor. (Şan −10, huzursuzluk)"); },
-    olu: g => { g.court.flags.valideKirgin = 1; return _t("Annen senin için kırk gün yas tuttu. Yalanını affetmedi."); },
+// Cülusta uygulanır: { text, murad }
+export function yolBedeli(g, yol, hazir) {
+  const temiz = hazir >= TAHT_HAZIR;
+  const Y = {
+    yeniceri: () => { if (temiz) return _t("Hazırlıklıydın: ocak senden bahşişten fazlasını istemedi."); fx.gold(g, -50); g.court.disiplin = clamp((g.court.disiplin || 55) - 10, 0, 100); return _t("Ocağa borçlusun. Hazine −50 bin, disiplin −10."); },
+    sokollu: () => { fx.sad(g, "sokollu", 15); if (temiz) return _t("Hazırlıklıydın: Sokollu sana padişah gibi davranıyor."); fx.pres(g, -3); g.court.flags.sokolluGolge = 1; return _t("Tahtı Sokollu verdi, herkes biliyor. Şan −3."); },
+    sadakat: () => { g.court.flags.sadikKardes = 1; fx.pres(g, temiz ? 4 : 1); fx.allSad(g, temiz ? 4 : 1); return temiz ? _t("Kan dökmeden geldin. Şan +4, paşalar sana güveniyor.") : _t("Kan dökmeden geldin; ama paşalar seni daha tanımıyor."); },
+    zehir: () => { if (temiz) return _t("İz bırakmadın. Hekimler “Allah'ın takdiri” dedi."); fx.unrest(g, 0.03); fx.allSad(g, -4); g.court.flags.zehir = 1; return _t("Zehir fısıldanıyor. Huzursuzluk arttı, paşaların gönlü −4."); },
   };
-  const win = (g, text, alive, ...extra) => {
-    const keys = [...new Set([...P.pen, ...extra])];
-    const lines = keys.map(k => PEN[k](g));
-    if (keys.includes("valide") && alive === false && !keys.includes("sadakat")) { g.court.flags.valideKirgin = 1; lines.push(_t("Annene verdiğin sözü tutmadın. Annen artık yüzüne bakmıyor.")); }
-    return { crowned: true, muradAlive: alive, way: extra[extra.length - 1] || null, text: text + (lines.length ? "\n\n⚖ " + _t("Bedeli:") + "\n• " + lines.join("\n• ") : "") };
-  };
-  const lose = text => ({ gameover: true, text });
-
-  // ------------------------------------------------ açılış
-  const asciDost = ((o.olay || {}).mutfak || 0) >= 3;
-  const S0 = () => ({
-    bg: "kardes", t: _t("Tek sen kaldın"), who: ["valide", "sokollu", "sultanMurad", ...(yemin ? ["ferhad"] : kulak ? ["yahya"] : yoruk ? ["yoruk"] : [])],
-    x: _t("22 Aralık 1574. Murad Manisa'dan geldi ve tahta oturdu. Sokollu, babanın ölümünü o gelene dek sakladı.\n\nBeş kardeşin toprakta. Osmanlı hanedanında Murad'dan başka bir tek sen kaldın. Kütahya'ya bostancılar yola çıktı; ferman seni İstanbul'a istiyor.\n\nNe yapacaksın?"),
-    adv: [
-      ["valide", (o.anne ?? 30) >= 50 ? _t("(Annenden, gözyaşıyla yazılmış) İkisi de benim oğlum. Birini toprağa veremem. Bana gel; ya da bana yaz.") : _t("(Annenden kısa bir satır) Murad padişahtır artık. Ona boyun eğ, oğlum.")],
-      ["sokollu", (o.sokollu ?? 30) >= 50 ? _t("(Ablan İsmihan aracılığıyla) Paşa devletin başı boş kalmasın istiyor. Kimin başı olacağını henüz söylemedi.") : _t("(Sokollu'dan tek satır) Kanun işledi. Devlet bekler.")],
-      ["sultanMurad", _t("(Murad'ın fermanı) Kardeşim Kütahya'dan İstanbul'a getirile. Ne dirisi ne ölüsü yolda kala.")],
-      ...(yemin ? [["ferhad", _t("Yeminimi unutmadım, şehzadem. Kütahya sipahisi bir işaretinizi bekliyor.")]] : []),
-      ...(kulak ? [["yahya", _t("(Yahya'dan, gizlice) Murad'ın has odasında bir adamımız var. Yemeğini kim pişirir, kapısında kim durur, biliyorum.")]] : []),
-      ...(yoruk ? [["yoruk", _t("(Karaca Bey'den) Dağlar bizimdir, şehzadem. Bir gecede İznik'e, bir haftada Toroslar'a.")]] : []),
-    ],
-    ch: [
-      { t: _t("🤝 Fermana uy: İstanbul'a git, ağabeyine biat et"), chance: ch("biat"), minus: O.sadakat.minus,
-        fx: (g, ok) => ok ? { text: (kardes ? _t("Murad seni Arz Odası'nda karşıladı. \"Çocukken 'ağabeyimin yanındayım' demiştin,\" dedi. \"Sözünü tuttun. Ben de tutacağım.\"") : _t("Murad'ın önünde diz çöküp eteğini öptün. Uzun süre sustu, sonra elini omzuna koydu: \"Kalk. Beş tabut yeter.\"")), next: S_SARAY() }
-          : { text: _t("Yolda bir ulak yetişti: Murad'ın vezirleri onu ikna etmiş. Ferman değişti."), next: S_IZ() } },
-      { t: _t("🗡 Suikast: Murad'ın yanına hançerli bir adam sok"), chance: ch("suikast"), minus: O.suikast.minus,
-        fx: (g, ok) => ok ? win(g, _t("Adamın bir has oda hizmetkârıydı. Bir sabah padişahın abdest suyunu getirdi ve hançerini çekti. Murad tahtta bir hafta kaldı.\n\nDivan seni çağırdı: \"Osmanlı'nın tek şehzadesi sizsiniz.\""), false, "suikast")
-          : { text: _t("Adamın Bab-üs Saade'de yakalandı. İşkencede adını verdi."), next: S_IZ() } },
-      { t: asciDost ? _t("⚗ Zehir: Hüseyin Usta'nın has mutfaktaki hemşehrisi") : _t("⚗ Zehir: Has mutfağın aşçısını satın al"), chance: ch("zehir"), minus: O.zehir.minus,
-        fx: (g, ok) => ok ? win(g, _t("Aşçı kırk gün bekledi. Sonra bir akşam, padişahın sevdiği vişne şerbetine bir tutam toz karıştı. Sabah Murad uyanmadı; hekimler \"Allah'ın takdiri\" dedi.\n\nDivan Kütahya'ya ulak yolladı."), false, "zehir")
-          : { text: _t("Aşçı keseyi aldı ve doğruca Bostancıbaşı'na gitti. Keseyle birlikte."), next: S_IZ() } },
-      { t: _t("🙏 Abine yalvar: bağışlanmayı dile"), chance: ch("yalvar"), minus: O.yalvar.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("yalvar"); return { text: _t("Mektubunu Murad'ın ayaklarına kapanır gibi yazdın. \"Ben senin kulunum, abi. Bana bir köşe yeter.\"\n\nCevap çabuk geldi: \"Gel.\""), next: S_SARAY() }; }
-          return { text: _t("Mektubun cevapsız kaldı. Murad onu okumadı bile; ya da okudu ve güldü."), next: S_KEMENT() }; } },
-      { t: _t("🗣 Dedikodu yay: ulemayı ya da yeniçeriyi Murad'a çevir"), fx: () => ({ text: _t("Kalemi aldın. Kılıçtan hızlı yürüyen bir şey var: söz."), next: S_DED() }) },
-      { t: _t("🐎 Kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: _t("Bir gece, üç atla Kütahya'dan çıktın. Arkanda, sarayın pencerelerinde ışıklar yanıyordu."), next: S_KAC() }; } },
-      { t: _t("⚔ Boğmaya gelenleri bekle, kılıçla karşıla"), fx: () => ({ text: _t("Kılıcını kuşandın ve kapına iki muhafız koydun. Bekliyorsun."), next: S_KEMENT() }) },
-      { t: _t("🕊 İkna et: Sokollu'yu ya da anneni"), fx: () => ({ text: _t("Kılıçtan önce söz. Kâğıdı, mürekkebi önüne çektin."), next: S_IKNA() }) },
-    ],
-  });
-
-  // ------------------------------------------------ plan açığa çıktı
-  const S_IZ = () => ({
-    bg: "gece", t: _t("İz sürüldü"), who: ["bostanci", "sultanMurad"],
-    x: P.ist ? _t("Murad artık biliyor. Ferman değişti: \"Kardeşim köşkünden çıkmasın; işi orada bitirile.\"\n\nKöşkün kapısındaki bostancılar ikiye katlandı. Bir gecen var.")
-      : _t("Murad artık biliyor. Ferman değişti: \"Kardeşim getirilmesin; orada işi bitirile.\"\n\nBostancılar bu kez acele ediyor. Bir gecen var."),
-    adv: [["bostanci", P.ist ? _t("(Kapıdaki muhafızın) Bostancıbaşı bu akşam iki dilsizle geldi, şehzadem. Sabah fermanı okuyacaklar.") : _t("(Kapıdaki muhafızın) Yolda atlılar görülmüş, şehzadem. Yarın şafakta buradalar.")]],
-    ch: [
-      { t: _t("🐎 Kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: P.ist ? _t("Bir kayıkçıya kese verdin. Karanlıkta Üsküdar'a geçtin; Topkapı'nın ışıkları arkanda kaldı.") : _t("Atlar eyerlendi. Kütahya'nın ışıkları arkanda kaldı."), next: S_KAC() }; } },
-      { t: _t("⚔ Kapıda bekle ve savaş"), fx: () => ({ text: _t("Kaçmak yok. Kılıcını dizlerinin üstüne koyup bekledin."), next: S_KEMENT() }) },
-    ],
-  });
-
-  // ------------------------------------------------ kement kapıda
-  const S_KEMENT = () => ({
-    bg: "gece", t: _t("Kement kapıda"), who: ["bostanci", "kementci", ...(yemin ? ["ferhad"] : [])],
-    x: _t("Gece yarısı. Avluda meşaleler. Bostancıbaşı ve iki dilsiz; birinin elinde ipek bir kement.\n\nKapında iki muhafız var. Bir de sen."),
-    adv: [["bostanci", _t("Padişahın fermanı var, şehzadem. Zorluk çıkarmayın; acı çekmezsiniz.")], ...(yemin ? [["ferhad", _t("(Avlu duvarının ardından, fısıltıyla) Bir işaret, şehzadem. Kırk atlı hazır.")]] : [])],
-    ch: [
-      ...(yemin ? [{ t: _t("⚔ Ferhad Ağa'ya işaret ver"), chance: clamp(ch("savas") + 0.2, 0.05, 0.92), minus: O.savas.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("savas"); bonus({ isyan: 0.08 }); return { text: _t("Mumu pencereye koydun. Kırk atlı avluya daldı; dilsizlerin kementi yere düştü. Bostancıbaşı esir.\n\nArtık geri dönüş yok."), next: S_ISYAN() }; }
-          return lose(_t("Ferhad Ağa'nın atlıları geç kaldı. Avluya girdiklerinde iş bitmişti.")); } }] : []),
-      { t: _t("⚔ Kılıcını çek, savaş"), need: O.savas.need, chance: ch("savas"), minus: O.savas.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("savas"); return { text: (P.ist ? _t("İlk dilsiz köşkün eşiğinde düştü. Bostancıbaşı kaçtı. Sabah İstanbul senin adını konuşuyordu:") : _t("İlk dilsiz kapının eşiğinde düştü. Bostancıbaşı kaçtı. Sabah Kütahya senin adını konuşuyordu:")) + _t(" \"Şehzade kılıç çekti!\"\n\nArtık geri dönüş yok."), next: S_ISYAN() }; }
-          return lose(_t("Muhafızların ilk darbede düştü. İpek kement boynuna dolandı. Kanun işledi.")); } },
-      { t: _t("Kementçileri ikna et: \"Padişahınız yarın değişebilir.\""), need: O.kement.need, chance: ch("kement"),
-        fx: (g, ok) => { if (ok) { bonus({ isyan: 0.12 }); return { text: _t("\"Beni boğarsanız Murad sizi unutur. Beni yaşatırsanız ben sizi unutmam.\"\n\nBostancıbaşı uzun süre sustu. Sonra kementi ateşe attı: \"Biz sizi bulamadık, şehzadem.\" Adamlarıyla birlikte senin yanına geçti."), next: S_ISYAN() }; }
-          return lose(_t("Bostancıbaşı seni dinledi, başını salladı ve dilsizlere işaret etti. Kanun işledi.")); } },
-      { t: _t("🐎 Arka pencereden kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: _t("Hamamın penceresinden bahçeye, bahçeden dere boyuna. Arkanda meşaleler."), next: S_KAC() }; } },
-    ],
-  });
-
-  // ------------------------------------------------ Anadolu ayağa kalkıyor
-  const S_ISYAN = () => ({
-    bg: "sefer", t: _t("Anadolu ayağa kalkıyor"), who: ["ferhad", ...(yoruk ? ["yoruk"] : []), "yeniceri"],
-    x: _t("Kütahya sipahisi, Germiyan'ın levendleri, kapısı yüzüne kapanmış tımarlılar… Bir ordu oldu; küçük ama öfkeli.\n\nİstanbul'a yürürsen İznik önünde Murad'ın yeniçerileriyle karşılaşırsın."),
-    adv: [["ferhad", _t("Yeniçeri cepheden yenilmez, şehzadem. Ama kışın yürümeyi sevmez.")], ...(yoruk ? [["yoruk", _t("Obalarımız yol boyunca. Her konakta taze at.")]] : [])],
-    ch: [
-      { t: _t("⚔ İstanbul'a yürü"), chance: ch("isyan"), minus: O.isyan.minus,
-        fx: (g, ok) => ok ? win(g, _t("İznik önünde, karlı bir sabah. Yeniçerilerin yarısı savaşmadan saf değiştirdi: \"Kardeşlerini boğduran padişaha kılıç çekmeyiz!\"\n\nMurad Üsküdar'da yakalandı. İstanbul kapılarını sana açtı."), "esir", "isyan")
-          : lose(_t("Sakarya kıyısında ordun dağıldı. Seni zincirlere vurup İstanbul'a götürdüler. Kanun işledi.")) },
-      ...(!P.yorukDone ? [{ t: _t("Önce dağlardan atlı topla (bir ay bekle)"), fx: () => { P.yorukDone = 1; bonus({ isyan: yoruk ? 0.12 : ol.yorukKin ? 0.02 : 0.06 }); return { text: yoruk ? _t("Karaca Bey bıçağını gördü ve obalarına haber saldı. Bir ay sonra iki bin Yörük atlısı ordugâhına indi.") : ol.yorukKin ? _t("Yörük obaları kapılarını kapadı; Kerem'i unutmamışlar. Yine de birkaç yüz levend geldi.") : _t("Bir ayda dağlardan bin kadar atlı toplandı. Ama Murad da bekliyor değil."), next: S_ISYAN() }; } }] : []),
-      ...(P.vaz || P.oluT ? [] : [{ t: _t("🐎 Vazgeç ve kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.vaz = 1; P.pen.push("kac"); return { text: _t("Ordunu dağıttın. Geriye üç atlı kaldı."), next: S_KAC() }; } }]),
-    ],
-  });
-
-  // ------------------------------------------------ bağışlandın: Topkapı'da bir köşk (bekleme yok)
-  const S_SARAY = () => { P.ist = 1; bonus({ suikast: 0.1, zehir: 0.1, ulema: 0.12, yeniceri: 0.1 }); return {
-    bg: "divan", t: _t("Topkapı'da bir köşk"), who: ["sultanMurad", "valide", "hasoda"],
-    x: (P.pen.includes("valide")
-      ? _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAnnen elini tutuyor: \"Sözünü unutma, oğlum. Kardeş kanı dökülmeyecek. Sabret; Allah kimin alnına ne yazdıysa o olur.\"")
-      : _t("Murad seni bağışladı. Üç gün sonra İstanbul'dasın: Topkapı'nın dördüncü avlusunda, kapısında bostancı bekleyen bir köşk.\n\nAğabeyin sana gülümsüyor. Annen ise kulağına fısıldıyor: \"Sabret, oğlum. Ama gözünü açık tut; bu sarayda merhametin de bir süresi vardır.\""))
-      + (kardes ? _t("\n\nMurad seni kucaklarken bir şey söylüyor: \"Babama 'ağabeyimin yanındayım' demişsin. Duydum.\"") : "")
-      + _t("\n\nArtık sarayın içindesin. Ağabeyine sadık kalabilirsin; ya da içeriden bir yol arayabilirsin."),
-    adv: [["valide", _t("Murad'ın kâtipleri her sözünü yazıyor. Ama ulemanın kulağı bende.")], ["hasoda", _t("(Has odabaşı, eğilerek) Ağabeyiniz geceleri uyuyamıyor, şehzadem. Müneccimlerini çağırıyor.")]],
-    ch: [
-      { t: _t("🤝 Ağabeyine sadık kal: köşkünde sabret, ona hizmet et"), minus: O.sadakat.minus,
-        fx: () => ({ text: _t("Köşkünden yalnız Murad çağırınca çıktın. İlk divanında yanında durdun; elçiler gelince arkasında."), next: S_SADIK() }) },
-      { t: _t("🗣 Ulemaya fısılda: \"Beş masum çocuğun kanı\""), chance: ch("ulema"), minus: O.ulema.minus, fx: (g, ok) => ok ? ulemaWin(g) : { text: _t("Medresede bir talebe seni ele verdi."), next: S_IZ() } },
-      { t: _t("🗣 Yeniçeri ağalarına fısılda: \"Bahşişiniz az verildi\""), chance: ch("yeniceri"), minus: O.yeniceri.minus, fx: (g, ok) => ok ? yeniceriWin(g) : { text: _t("Ağalardan biri sözlerini Murad'a taşıdı."), next: S_IZ() } },
-      { t: _t("⚗ Zehir: içeriden, has mutfaktan"), chance: ch("zehir"), minus: P.pen.includes("valide") ? _t("Annene verdiğin sözü bozarsın") : O.zehir.minus,
-        fx: (g, ok) => ok ? win(g, _t("Has mutfak dört adım ötendeydi. Bir akşam padişahın şerbeti biraz acı geldi; kimse fark etmedi.\n\nSabah divan seni çağırdı."), false, "zehir") : { text: _t("Aşçı titredi, sonra koştu."), next: S_IZ() } },
-      { t: _t("🐎 Gece kaç"), minus: _t("Kaçan şehzade: şanın düşer"), fx: () => { P.pen.push("kac"); return { text: _t("Bir kayıkçıya kese verdin. Sabah Üsküdar'daydın."), next: S_KAC() }; } },
-    ],
-  }; };
-  // Sadık kardeş: iki sınav, sonra takdir. Sadakat tek zarla değil, davranışla ölçülür.
-  const S_SADIK = () => ({
-    bg: "kardes", t: _t("Birinci sınav"), who: ["sultanMurad", "sokollu"],
-    x: _t("Bahar 1575. Sokollu bir akşam köşküne uğradı, kapıyı kendi kapattı. \"Padişahımız geceleri uyumuyor, divana geç geliyor. Ocak sizi soruyor, şehzadem.\"\n\nBu bir teklif mi, bir tuzak mı, belli değil."),
-    ch: [
-      { t: _t("Aynı gece Murad'a git, sözü ona taşı"), fx: () => { bonus({ sadakat: 0.12 }); return { text: _t("Murad seni sonuna kadar dinledi. \"Biliyorum,\" dedi. \"Onu ben yolladım.\" İlk kez gülümsedi."), next: S_SADIK2() }; } },
-      { t: _t("\"Ağabeyim sağken bu söz söylenmez\" de, kapıyı göster"), fx: () => { bonus({ sadakat: 0.05 }); return { text: _t("Sokollu eğildi ve çıktı. Ertesi gün kapındaki bostancılardan biri çekildi."), next: S_SADIK2() }; } },
-      { t: _t("Dinle, cevap verme"), fx: () => { bonus({ sadakat: -0.1 }); return { text: _t("Susman saraya yayıldı. Sessizlik de bir cevaptır."), next: S_SADIK2() }; } },
-    ] });
-  const S_SADIK2 = () => ({
-    bg: "gece", t: _t("İkinci sınav"), who: ["hekim", "valide"],
-    x: _t("Güz 1575. Murad ateşler içinde yatıyor. Hekimler çaresiz, vezirler fısıldaşıyor. Has Oda'nın kapısında kimse yok; mühür başucunda duruyor."),
-    adv: [["valide", _t("Yanında kal, oğlum. Bu gece onun kardeşe ihtiyacı var.")]],
-    ch: [
-      { t: _t("Mühüre dokunma, sabaha kadar başında bekle"), chance: ch("sadakat"), minus: O.sadakat.minus,
-        fx: (g, ok) => ok ? win(g, _t("Şafakta gözünü açtı, seni başucunda buldu. Vezirleri çağırttı, elini tuttu: \"Kardeşim, devleti sana emanet ediyorum. Çocuklarıma babalık et.\"\n\nÖğleye varmadan Topkapı'da ikinci kez salâ okundu. Tahta kan dökmeden çıktın."), false, "sadakat")
-          : { gameover: true, spared: true, text: _t("Murad iyileşti. Seni başucunda bulunca ağladı; sözünü tuttu, sana hiç dokunmadı. Ama vezirleri seni köşkünden bir daha çıkarmadı. Yıllar geçti. Penceren hep aynı bahçeye bakıyor.\n\nKan dökmedin; tahta da çıkmadın.") } },
-      { t: _t("Mührü al, vezirleri sen topla"), chance: ch("sokollu"), minus: _t("Annene verdiğin sözü bozarsın"),
-        fx: (g, ok) => ok ? win(g, _t("Sabah divan toplandığında mühür senin elindeydi. Murad iyileşti ama bir köşkte. Gözleri seni affetmedi."), "esir", "sokollu") : { text: _t("Kapıda bostancıbaşı seni bekliyordu. Mühür avucundaydı."), next: S_IZ() } },
-    ] });
-  const ulemaWin = g => win(g, _t("Fısıltın medreselerden camilere yayıldı: \"Bir gecede beş masum!\" Cuma hutbelerinde padişahın adı kısık sesle okunur oldu.\n\nŞeyhülislam Hamid Efendi bir fetva yazdı ve Hekimbaşı'ya gösterdi. Bir hafta sonra Murad \"ani bir hastalıktan\" öldü."), false, "ulema");
-  const yeniceriWin = g => win(g, _t("Bir sabah Atmeydanı'nda kazanlar ters döndü: \"Kardeş katili padişah istemeyiz! Köşkteki şehzadeyi isteriz!\"\n\nDivan kalabalığa boyun eğdi. Murad'ı bir köşke kapattılar."), "esir", "yeniceri");
-
-  // ------------------------------------------------ dedikodu
-  const S_DED = () => ({
-    bg: "gece", t: _t("Dedikodu"), who: ["dervis", "yeniceri"],
-    x: _t("Söz kılıçtan hızlı yürür. Ama kime söyleyeceğin önemli.\n\nUlema kardeş katlinden rahatsız: beş masum çocuk bir gecede. Ebussuud Efendi bu yaz öldü; yeni Şeyhülislam Hamid Efendi daha kararsız.\n\nYeniçeriler cülus bahşişini az buldu; ocakta homurtu var."),
-    adv: [["dervis", _t("Medresede bir söz, camide bir hutbe olur, şehzadem.")], ["yeniceri", _t("(Bir odabaşı, gizlice) Kazan bir kalkarsa kimse indiremez.")]],
-    ch: [
-      { t: _t("🗣 Ulemaya: \"Beş masum çocuğun kanı\""), chance: ch("ulema"), minus: O.ulema.minus, fx: (g, ok) => ok ? ulemaWin(g) : { text: _t("Mektubun yanlış bir müderrisin eline geçti. O da saraya götürdü."), next: S_IZ() } },
-      { t: _t("🗣 Yeniçerilere: \"Bahşişiniz az verildi\""), chance: ch("yeniceri"), minus: O.yeniceri.minus, fx: (g, ok) => ok ? yeniceriWin(g) : { text: _t("Odabaşı keseyi aldı ve sustu. Sonra Ağa'sına anlattı."), next: S_IZ() } },
-      { t: _t("Geri dön, başka bir yol düşün"), fx: () => ({ text: _t("Kalemi bıraktın."), next: S0() }) },
-    ],
-  });
-
-  // ------------------------------------------------ kaçış
-  const S_KAC = () => ({
-    bg: "gece", t: _t("Kaçış"), who: ["yoruk", "hekim", "elci"],
-    x: P.dag || P.oluT ? _t("Yine gece, yine üç at. Bu kez kapılar azaldı.") : _t("Gece, üç atla. Ama nereye?"),
-    adv: [["hekim", hekim ? _t("(Şifahanenin hekimi) Hastalarımı ziyaret eden şehzadeyi unutmadım. Bir şurup var; insanı bir gün ölü gibi uyutur.") : (P.ist ? _t("(Sarayın bir hekimi, fısıltıyla) Ölüm taklidi mi? Zor iş, şehzadem. Sabır ister.") : _t("(Kütahya hekimi) Ölüm taklidi mi? Zor iş, şehzadem. Sabır ister."))], ["elci", _t("(Bir İran tüccarı) Şah, Osmanlı şehzadelerini misafir etmeyi sever. Bedelini de sonra ister.")]],
-    ch: [
-      ...(P.dag ? [] : [{ t: _t("Dağlara: Yörük obalarına"), fx: () => { P.dag = 1; bonus({ isyan: yoruk ? 0.1 : ol.yorukKin ? -0.06 : 0 }); return { text: yoruk ? _t("Karaca Bey seni çadırında ağırladı. \"Bir Yörük misafirini vermez.\"") : ol.yorukKin ? _t("Obalar seni soğuk karşıladı. Kerem'in hikâyesi senden önce gelmişti.") : _t("Toroslar'da bir obada sana yer verdiler. Kimin oğlu olduğunu sormadılar."), next: S_ISYAN() }; } }]),
-      ...(P.oluT ? [] : [{ t: P.ist ? _t("Ölü taklidi yap: Üsküdar'da cenazen kılınsın") : _t("Ölü taklidi yap: Kütahya'da cenazen kılınsın"), need: O.olu.need, chance: ch("olu"), minus: O.olu.minus,
-        fx: (g, ok) => { P.oluT = 1; if (ok) { P.pen.push("olu"); bonus({ suikast: 0.18, isyan: 0.15 }); return { text: (P.ist ? _t("Hekimin şurubu bir gün ve bir gece seni ölü gibi uyuttu. Üsküdar'da boş bir tabut toprağa verildi.") : _t("Hekimin şurubu bir gün ve bir gece seni ölü gibi uyuttu. Kütahya'da boş bir tabut toprağa verildi.")) + _t(" Murad'a haber gitti: \"Şehzade öldü.\""), next: S_GIZLI() }; }
-          return { text: _t("Hekim korktu ve konuştu. Sahte cenaze ortaya çıktı."), next: S_KEMENT() }; } }]),
-      { t: _t("Doğuya: Safevi Şahı'na sığın"), chance: ch("safevi"), minus: O.safevi.minus,
-        fx: (g, ok) => ok ? win(g, _t("Kazvin'de Şah'ın misafiri oldun. Bir yıl sonra kırk bin Kızılbaş atlısıyla Erzurum'dan girdin. Anadolu ikiye bölündü; Murad'ın ordusu Sivas önünde dağıldı."), "esir", "safevi")
-          : { gameover: true, exile: true, text: _t("Kazvin'de Şah'ın misafiri, Osmanlı tahtının sürgün şehzadesi oldun. Şah seni bir koz gibi sakladı ve hiç kullanmadı. Yıllar sonra adın bir kroniklerde geçecek: \"Kütahya'dan kaçan şehzade\".") } },
-    ],
-  });
-
-  // ------------------------------------------------ ölü bir şehzade
-  const S_GIZLI = () => ({
-    bg: "gece", t: _t("Ölü bir şehzade"), who: ["dervis", "hekim"],
-    x: _t("Bir derviş kılığındasın. Ölü bir adamı kimse aramaz.\n\nMurad rahat uyuyor. Cuma günleri Ayasofya'ya at üstünde gidiyor."),
-    adv: [["dervis", _t("Kalabalıkta bir derviş daha kimin dikkatini çeker, şehzadem?")]],
-    ch: [
-      { t: _t("🗡 Suikast: Murad cumaya giderken"), chance: ch("suikast"), minus: O.suikast.minus,
-        fx: (g, ok) => ok ? win(g, _t("Kalabalıkta bir derviş dilekçe uzattı. Padişah eğildi. Bir an."), false, "suikast")
-          : lose(_t("Solaklar dervişi yere yıktı. Sarığı düştü; yüzünü tanıdılar. Bu kez gerçekten öldün.")) },
-      { t: _t("⚔ Anadolu'yu gizlice topla"), fx: () => ({ text: _t("Ölü bir şehzadenin mektupları köyden köye dolaştı: \"Ben yaşıyorum.\""), next: S_ISYAN() }) },
-    ],
-  });
-
-  // ------------------------------------------------ ikna
-  const S_IKNA = () => ({
-    bg: "gece", t: _t("Söz"), who: ["sokollu", "valide"],
-    x: _t("Kılıçtan önce söz. Ama kimi?\n\nSokollu devleti yönetiyor; padişahı değil. Annen iki oğlunun annesi; birini daha kaybetmek istemiyor."),
-    adv: [["sokollu", _t("Devletin bir başı olur, şehzadem. İki başı olursa ikisi de düşer.")], ["valide", _t("Bana gelme, oğlum. Bana yaz.")]],
-    ch: [
-      { t: _t("Sokollu'ya, eniştene: \"Devlet beni ister\""), need: O.sokollu.need, chance: ch("sokollu"), minus: O.sokollu.minus,
-        fx: (g, ok) => ok ? win(g, _t("Sokollu mektubunu üç kez okudu. Sonra yeniçeri ağalarını konağına çağırdı.\n\nBir hafta sonra divanda tek bir cümle söyledi: \"Kardeş kanıyla başlayan saltanat uğursuzdur.\" Murad bir köşke kapatıldı; sen çağrıldın."), "esir", "sokollu")
-          : { text: _t("Sokollu mektubunu Murad'a gösterdi. \"Devlete sadakatim kimseye değil, tahta.\""), next: S_IZ() } },
-      { t: _t("Annene: \"İki oğlundan birini kurtar\""), chance: ch("valide"), minus: O.valide.minus,
-        fx: (g, ok) => { if (ok) { P.pen.push("valide"); return { text: _t("Annen Murad'ın ayaklarına kapandı. \"Bir oğlumu toprağa veremem.\" Murad annesine hayır diyemedi.\n\nAma annen senden bir söz aldı: Murad'ın kanı dökülmeyecek."), next: S_SARAY() }; }
-          return { text: _t("Annen ağladı. Ama Murad'ı seçti: \"O padişahtır, oğlum.\""), next: S_KEMENT() }; } },
-      { t: _t("Geri dön, başka bir yol düşün"), fx: () => ({ text: _t("Mürekkep kurudu."), next: S0() }) },
-    ],
-  });
-
-  // Önce cenaze: ölümün ağırlığı, seçimlerden önce
-  const mst = o.mustafaKilic ? _t("Mustafa'nın baş ucunda, senin yolladığın tahta kılıç duruyormuş. Onu da yanına koymuşlar.")
-    : o.mustafaSoz ? _t("Mustafa'ya bir söz vermiştin. Bekliyordu.") : o.mustafaOda ? _t("Kütahya'da, onlar için yaptırdığın iki küçük yatak hâlâ boş.") : _t("En küçükleri daha okuma öğreniyordu.");
-  const S_TABUT = () => ({
-    bg: "tabut", t: _t("Beş tabut"), who: [], tam: true,
-    x: _t("Aralık 1574, Topkapı. Kar yağıyor. Önde babanın tabutu.\n\nArkasında beş tane daha var. Küçükler.\n\nMustafa. Osman. Süleyman. Abdullah. Cihangir.\n\nSultan Murad'ın emriyle, bir gecede.") + "\n\n" + mst,
-    ch: [
-      { t: _t("Adlarını tek tek söyle"), main: true, fx: () => ({ text: _t("Beş ad. Beşincide sesin çıkmadı. Osmanlı hanedanında Murad'dan başka bir tek sen kaldın. Sonra kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
-      { t: _t("Hiçbir şey söyleme"), fx: () => ({ text: _t("Odada yalnızdın. Kandil bitene kadar oturdun. Sıradaki tabut seninki. Kapı çalındı: İstanbul'dan haber var."), next: S0() }) },
-    ],
-  });
-  return S_TABUT();
+  return { text: (Y[yol] || Y.sadakat)(), murad: yol === "yeniceri" || yol === "sokollu" ? { st: "esir", ten: 0 } : { st: "olu", ten: 0 } };
 }
 
 // ---------- cülus: 1566 güzü, Belgrad önleri. Yeniçeriler cülus bahşişi ister (tarihî).
