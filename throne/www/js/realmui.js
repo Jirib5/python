@@ -34,6 +34,7 @@ import { ensureEy, eyaletMonth, eyaletAct, reported, eyName, eyIcon, KN as EYKN,
 import { uzakMonth, uzakHtml, uzakAct } from "./uzak.js";
 import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
+import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
 import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
@@ -95,7 +96,7 @@ export function openRealm(o = {}) {
   document.documentElement.classList.add("realm-on");
   el("realm").classList.toggle("rw-viewing", o.mode === "view");
   if (o.mode === "view") { showView(); if (!U.loop) { U.loop = true; requestAnimationFrame(loop); } return; }
-  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
+  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); startPlay(); if (!o.sessiz) setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
   else if (o.mode === "sehzade") startMontage(o);
   else return closeRealm();
   if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
@@ -550,7 +551,7 @@ function nextEvent() {
 function huzuraAl(i) {
   if (U.busy || courtActive()) return; const it = isAl(G, i); if (!it) return renderSayfa();
   if (!$("modal").hidden) closeModal();
-  showCourt(it.s, G, r => { if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); });
+  showCourt(it.s, G, r => { if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); }, (s, c) => kararAni(G, it, s, c));
 }
 function finishTurn() {
   U.busy = false;
@@ -572,8 +573,8 @@ function eventModal(e) {
   if (e.ask === "war") {
     const foe = e.war[1];
     return story(e.t, e.x + _t("\n\nTarih bu yolu yazdı. Ama karar senin."), [
-      { text: _t("Savaşa gir (") + n[foe].short + ")", main: true, fn: () => { applyEvent(G, e, e.idx, "yes"); doneEv(); } },
-      { text: _t("Barışı koru"), fn: () => { applyEvent(G, e, e.idx, "no"); doneEv(); } }]);
+      { text: _t("Savaşa gir (") + n[foe].short + ")", main: true, fn: () => { tarihAni(G, { i: "⚔", t: e.t, a: _t("Savaşa gir"), b: _t("Barışı koru") }, () => applyEvent(G, e, e.idx, "no")); applyEvent(G, e, e.idx, "yes"); doneEv(); } },
+      { text: _t("Barışı koru"), fn: () => { tarihAni(G, { i: "⚔", t: e.t, a: _t("Barışı koru"), b: _t("Savaşa gir") }, () => applyEvent(G, e, e.idx, "yes")); applyEvent(G, e, e.idx, "no"); doneEv(); } }]);
   }
   if (e.ask === "peace") {
     const other = e.peace[0] === pl ? e.peace[1] : e.peace[0];
@@ -615,6 +616,13 @@ function endSummary() {
   const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Önünde zor yıllar var. Nizam: ") + Math.round(nz) + ".\n\n";
   story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Ölüm seni daha önce bulmazsa saltanatın Aralık 1622'de, tarihin bu sayfası kapanırken sona erecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
+// Geçmişe dön: seçilen anın öteki dünyası yüklenir, saltanat oradan sürer
+function gecmiseDon() {
+  clearTimeout(U.kartT); if (!anlar(G).length) return;
+  gecmisEkran(G, (raw, x) => { const oc = U.onClose; U.onClose = null; closeModal(); el("rw-battle").hidden = true; closeRealm(); putRealmRaw(raw); openRealm({ mode: "continue", onClose: oc, sessiz: true }); U.ozet = ""; sayfaAc("bugun"); toast(`${x.y} · ${x.b}`, 4200); }, () => { if ($("modal").hidden) reignEnd(); });
+}
+const sonIsleri = () => [...(gecmisVar() ? [["⏳ " + _t("Geçmişe dön"), gecmiseDon]] : []), [_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]];
+const gecmisVar = () => !!(G && G.court && anlar(G).length);
 function yeniSehzade() { closeModal(); U.montage = null; el("rw-battle").hidden = true; closeRealm(); if (hooks.yeniOyun) hooks.yeniOyun(); }
 // Padişahın ölümü: saltanatın son sözü (iyi ya da kötü)
 function reignEnd() {
@@ -628,11 +636,12 @@ function reignEnd() {
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text + sup, [
     ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
-    { text: _t("Ana menüye dön"), main: !heir, fn: () => { closeModal(); closeRealm(); } },
-    { text: _t("Saltanat kartım"), keep: true, fn: () => sonKarti(G, {}, [[_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]]) },
+    ...(gecmisVar() ? [{ text: "⏳ " + _t("Geçmişe dön"), main: !heir, fn: () => gecmiseDon() }] : []),
+    { text: _t("Ana menüye dön"), main: !heir && !gecmisVar(), fn: () => { closeModal(); closeRealm(); } },
+    { text: _t("Saltanat kartım"), keep: true, fn: () => sonKarti(G, {}, sonIsleri()) },
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
   // kart biraz sonra gelir; o arada oyuncu hanedanla devam ettiyse ya da menüye döndüyse yeni saltanatın üstüne açılmaz
-  clearTimeout(U.kartT); U.kartT = setTimeout(() => { if (G && G.over && U.open && !$("modal").hidden) sonKarti(G, {}, [[_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]]); }, 1400);
+  clearTimeout(U.kartT); U.kartT = setTimeout(() => { if (G && G.over && U.open && !$("modal").hidden) sonKarti(G, {}, sonIsleri()); }, 1400);
 }
 function story(title, body, acts) {
   const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = firstSentence(body.split(/\n\n+/));

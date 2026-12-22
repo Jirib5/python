@@ -68,7 +68,7 @@ export function sonBul(g, r = {}) {
   return "sessiz";
 }
 const KEY = "empeira_sonlar";
-const gorulen = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const gorulen = () => { try { return (JSON.parse(localStorage.getItem(KEY)) || []).filter(k => SONLAR[k]); } catch (e) { return []; } };
 function kaydet(id) { const L = gorulen(); if (!L.includes(id)) { L.push(id); try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} } return L.length; }
 
 // ---------- 41: saltanat kartı

@@ -40,7 +40,7 @@ export function yaslandir(t) {
 }
 
 // Görülen sonlar cihazda kalır: her yeni şehzade başka bir sona gidebilir
-const AK = "empeira_sonlar", HEPSI = 10;
+const AK = "empeira_sonlar_kisa", HEPSI = 10;
 const oku = () => { try { const v = JSON.parse(localStorage.getItem(AK)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 export function sonYaz(id) { const L = oku(); if (L.includes(id)) return false; try { localStorage.setItem(AK, JSON.stringify([...L, id])); } catch (e) { /* yer yoksa defter tutulmaz */ } return true; }
 export const sonSayi = () => Math.min(HEPSI, oku().length) + "/" + HEPSI;

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.38.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.39.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.39.0 (lucid-dirac): gecmis.js: ★ kararda (showCourt'un 4. parametresi secim) ve savaş sorusunda öteki cevap gerçek G üstünde denenir, JSON'u saklanır, notAl() her nesnenin içini yerinde geri koyar (nesne kimliği bozulmaz). Kayıt: localStorage throne_gecmis_<cag>, gzip, saltanat başına en çok 14 an, en yeni 3+1 saltanat. gecmiseDon() (realmui) seçilen anı putRealmRaw ile yükler. karar.js: etkiGoster mühür ve rozetler. miras.js son listesi artık empeira_sonlar_kisa.
 - 1.38.0 (lucid-dirac): sarayview.js YAK (yakinlas, yakKaydir, yakSavur, yakOdak): layout() önce yerles() ile temel yerleşimi kurar, sonra yakınlığı uygular; V.s0 temel ölçek. sarayZemin iki netlikte önbellek tutar. Dokunma: realmui.js syBas/syGit/syBit.
 - 1.37.0 (lucid-dirac): Kullanıcı isteğiyle asıl padişahlık yeniden realmui.js (1.26–1.28 düzeni). tahtta.js/miras.js yalnız `settings.kisa` ya da `?kisa=1` ile. main.js halSec(): kapalı hâlin durumu `S.w.kisaTaht`ta bekler, silinmez. `settings.detay` artık okunmaz.
 - 1.36.0 (funny-archimedes): yeni miras.js: miras() cülusta göstergelere puan ekler ve T().miras olarak saklanır (eski kayıtta yoktur), zorBas/zorYip zorluk, yaslandir(t) LOOKS yaşları, sonYaz/sonSayi (cihazda `empeira_sonlar`). tahtta.js: kabul() cevap yerini kart kimliğinden seçer (uygula dizini değişmez: 0=a, 1=b), geriSec → geriYil, defter().

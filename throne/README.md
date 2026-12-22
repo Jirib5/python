@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.39.0: Geçmişe dön
+- Saltanat bitince "Geçmişe dön" çıkar: önemli kararlarından biri seçilir, kum saati döner, yıllar geri sarar ve hayat bu kez öteki kararla oradan sürer.
+- Her karardan sonra ferman mühürlenir; hazine, nizam, halk, şan, ocak ve ordudaki değişim ekranda belirir.
+- Uzun ve kısa saltanatın görülen sonları ayrı sayılır.
+
 ## 1.38.0: Sarayı parmağınla gez
 - Saray sekmesindeki saray resmi iki parmakla dört kata kadar yakınlaşır, parmakla kaydırılır ve bırakınca süzülerek durur. Boş yere çift dokunmak, + ve − düğmeleri ve fare tekerleği de çalışır.
 - Yakınken sağdaki listeden bir daire seçilince görüntü ona gider.

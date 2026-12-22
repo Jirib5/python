@@ -9,6 +9,7 @@ import { toast } from "./ui.js";
 import { drawYilBg } from "./yillar.js";
 import { H as FH } from "./flat.js";
 import { person } from "./life.js";
+import { olc, etkiGoster } from "./karar.js";
 import { gelenekYaz } from "./gelenek.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
@@ -29,9 +30,10 @@ function ensureDom() {
     const n = e.target.closest("[data-next]"); if (n) { advance(); return; }
   });
 }
-export function showCourt(scene, g, done) {
+// secim: ilk sahnede oyuncunun seçtiği cevap uygulanmadan hemen önce çağrılır
+export function showCourt(scene, g, done, secim = null) {
   ensureDom();
-  CU.scene = scene; CU.g = g; CU.done = done; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
+  CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin
   CU.speaker = null; CU.yuz = {}; CU.yer = {}; yeniPanel();
   $("rw-court").hidden = false;
@@ -108,9 +110,11 @@ function lockHelp(c) {
 }
 function choose(i) {
   const s = CU.scene, c = s && s.ch[i]; if (!c) return;
+  if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const hep = s.gelSor && $("rwc-gel") && $("rwc-gel").checked;
-  const r = resolveChoice(CU.g, s, c);
+  const once = olc(CU.g), r = resolveChoice(CU.g, s, c);
+  if (!r.died && !r.gameover) etkiGoster(once, olc(CU.g));
   if (hep && gelenekYaz(CU.g, s, i, r)) toast(_t("Usul deftere yazıldı: dört yıl sorulmadan yürüyecek."), 3600);
   if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
   CU.result = r; yeniPanel();

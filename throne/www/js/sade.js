@@ -23,7 +23,7 @@ const YER = {
   yoklama: ["🪖", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
   hafiza: ["📜", () => _t("Arz Odası")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
-const yer = k => YER[k] || ["📜", () => _t("Divan")];
+export const yer = k => YER[k] || ["📜", () => _t("Divan")];
 const ONEMLI = new Set(["court", "celali", "kriz", "kaos", "makam", "kayip"]);
 
 export function bekleyen(g) { if (B.g !== g) { B.g = g; B.l = []; B.sira = []; B.halletti = []; } return B; }
@@ -37,7 +37,7 @@ const bos = c => !c.fx && !c.cost && c.chance == null;
 const haber = s => (s.ch || []).length <= 1 && !s.dead && !s.rescue;
 
 // Sadrazamın seçimi: önce asıl yol, hazineyi zorluyorsa bedelsiz ve zarsız olan
-function vezirSec(g, s) {
+export function vezirSec(g, s) {
   const L = (s.ch || []).filter(c => acik(g, c)); if (!L.length) return null;
   const ucuz = c => !c.cost || scaledCost(g, c.cost) <= g.c.osm.gold * 0.12;
   return L.find(c => c.main && ucuz(c)) || L.find(c => !c.cost && c.chance == null) || L.find(ucuz) || L[L.length - 1];
