@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t } from "./i18n.js";
 
-export const VERSION = "1.65.0";
+export const VERSION = "1.66.0";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -78,13 +78,13 @@ export const TRAITS = [
   { id: "sabir", name: _t("Sabır"), g: "zihin", start: 10, info: _t("Uzun ve dikkat isteyen işlere dayanma gücün."),
     does: [_t("Zihinsel yorgunluğun daha yavaş birikir."), _t("Uzun kitapları bitirmen kolaylaşır."), _t("Divanda aceleci kararların bedeli azalır.")] },
   { id: "kuvvet", name: _t("Kuvvet"), g: "beden", start: 8, info: _t("Kol ve beden gücün. Kılıç, ok ve koşu talimiyle gelişir."),
-    does: [_t("Kılıç düellosunda ok daha yavaş kayar: vurmak kolaylaşır."), _t("Okun daha düz ve uzağa gider."), _t("Sefere bizzat çıkarsan ordunun gücüne katılır.")] },
+    does: [_t("Kılıç düellosunda rakibin hamlesi yavaşlar: savuşturmak kolaylaşır."), _t("Okun daha düz ve uzağa gider."), _t("Sefere bizzat çıkarsan ordunun gücüne katılır.")] },
   { id: "dayaniklilik", name: _t("Dayanıklılık"), g: "beden", start: 10, info: _t("Yorgunluğa, soğuğa ve uzun yollara dayanma gücün. Koşu, binicilik ve talimle gelişir."),
     does: [_t("Bedensel yorgunluğun daha yavaş birikir (60'ta %25 daha az)."), _t("Hastalıktan daha çabuk iyileşirsin."), _t("Seferde ordunun aylık kaybını azaltır.")] },
   { id: "binicilik", name: _t("Binicilik"), g: "beden", start: 8, info: _t("Ata binme ve atı yönetme becerin. Doğuştan gelmez, çalışarak gelişir."),
     does: [_t("At binişinde daha uzun ve güvenli sürersin."), _t("Avda ve törenlerde itibar kazandırır.")] },
   { id: "cesaret", name: _t("Cesaret"), g: "devlet", start: 10, info: _t("Korkuya rağmen doğru olanı yapabilme gücün. Riskli seçimler, düello ve dürüst cevaplarla gelişir."),
-    does: [_t("Kılıç düellosunda kritik bölge genişler (her 10 puan için biraz daha)."), _t("Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü)."), _t("Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin.")] },
+    does: [_t("Kılıç düellosunda rakibin verdiği açık daha uzun sürer."), _t("Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü)."), _t("Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin.")] },
   { id: "sosyal", name: _t("Sohbet becerisi"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
     does: [_t("Konuşmalarda sevgi ve güven daha hızlı artar."), _t("Hediyeler daha çok etkiler."), _t("Tahtta paşaların sadakatini korumana yardım eder.")] },
   { id: "ikna", name: _t("İkna"), g: "devlet", start: 6, info: _t("Karşındakini sözle kendi yanına çekme becerin: pazarlık, rica, kılıç çekmeden kazanmak."),

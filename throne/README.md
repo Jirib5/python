@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.66.0: Göz göze düello
+
+- **Göz göze düello:** Kılıç talimi baştan yapıldı. Zırhlı sipahi tam karşında; soldan, tepeden ya da sağdan vurur. Halka daralınca okun gösterdiği yöne çek.
+- **Kritik hamleler:** Tam zamanında savuşturursan "Kusursuz!" olur ve rakip açık verir. Parlayan çizgiyi parmağınla kes. Son vuruşta üç noktalı bitirici hamle gelir.
+- **Aldatma:** Rakip ilerleyen turlarda yön değiştirir ya da üst üste vurur. Kuvvet onu yavaşlatır, dayanıklılık payını artırır, cesaret açığı uzatır.
+- Düzeltme: Gizli eşya rozeti küçük oyunların üst yazısını örtmüyor.
+
 ## 1.65.0: Dokun, keşfet: sarayın sırları
 
 - **Dokun, keşfet:** Şehzadenin on iki mekânında üçer gizli eşya var. Işıldayan yere dokun: kılıçlar çarpışır, haritada atlı koşar, raf açılır, balık sıçrar, kedi merdivene tırmanır.

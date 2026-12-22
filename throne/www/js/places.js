@@ -18,7 +18,7 @@ import { showTab } from "./ui.js";
 import { drawPlace } from "./placeart.js";
 import { archery, ARCH_LV } from "./minigame.js";
 import { divanDay } from "./divan.js";
-import { swordDuel } from "./duel.js";
+import { swordDuel } from "./duello.js";
 import { horseRace } from "./race.js";
 import { weatherOf } from "./calendar.js";
 import { ciritGame, CIRIT } from "./cirit.js";
@@ -594,25 +594,25 @@ SCENES.talim = () => {
   // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
   async function sword() {
     mini = true; sc.busy = true;
-    sc.setText(_t("Ferhad Ağa'nın sipahilerinden zırhlı Bali karşına geçiyor.\n\nAşağıdaki beyaz çizgi ileri geri gider. Altın bölgenin üstündeyken dokun ya da boşluğa bas: kılıcınla vurursun. Gri kenarda basarsan savuşturursun. Çizgi üç kez gidip gelir; geç kalırsan sipahinin kılıcı iner.\n\nAltın bölge kuvvetinle, gri savuşturma payı dayanıklılığınla genişler."));
+    sc.setText(_t("Zırhlı Bali kılıcını çekti. Gözünü gözünden ayırma."));
     sc.setChoices([]);
     const res = await swordDuel(document.getElementById("art"), {
       skill: S.p.traits.kuvvet + swordPower(), courage: S.p.traits.cesaret, endurance: S.p.traits.dayaniklilik, m: mod(), look: playerLook(), lives: (has("kalkan") ? 4 : 3) + (has("zirh_zincir") ? 1 : 0),
-      onEvent: k => hooks.sound(k === "miss" ? "hit" : "clang"),
     });
     mini = false; sc.busy = false;
     addCounter("kilic_toplam"); if (res.won) addCounter("kilic_zafer");
     const st = streak("talim"), sw = bestSword(), wasDull = swordDull();
     const swMul = sw ? 1 + ({ 1: .1, 2: .2, 3: .35 }[sw.tier] || 0) * (wasDull ? 0.5 : 1) : 1;
     swordUse();
-    const r = await sc.run({ title: _t("Kılıç talimi"), minutes: 30, kind: "bedensel", mental: 3, physical: 12 * armorFatigue(), traits: scaled({ kuvvet: (.5 + res.crits * .25 + (res.won ? .4 : 0)) * swMul, dayaniklilik: .25, cesaret: .3 + res.crits * .08 }, st.mul), rep: "kilic" });
+    const kr = Math.min(5, res.crits);
+    const r = await sc.run({ title: _t("Kılıç talimi"), minutes: 30, kind: "bedensel", mental: 3, physical: 12 * armorFatigue(), traits: scaled({ kuvvet: (.5 + kr * .25 + (res.won ? .4 : 0)) * swMul, dayaniklilik: .25, cesaret: .3 + kr * .08 }, st.mul), rep: "kilic" });
     const f = here("ferhad", "talim");
     let t = res.won ? _t("Bali kılıcını indirip eğiliyor: \"Teslim, şehzadem.\"") : _t("Bali bugün seni yendi. Kalkmana elini uzatıyor.");
     t += _t("\n\nKritik: ") + res.crits + _t(" · Savuşturma: ") + res.parries + _t(" · Aldığın darbe: ") + res.hits;
     if (f) {
       changeRel("ferhad", "saygi", res.won ? 2 : 0); changeRel("ferhad", "sevgi", 1);
       if (res.won && !flag("kilic_odul")) { setFlag("kilic_odul"); earn(15, _t("Babanın ihsanı:")); t += _t("\n\nFerhad Ağa: \"Aferin! Bunu babanıza anlatacağım.\" Akşam babandan 15 akçelik bir ihsan kesesi geliyor."); }
-      else if (!res.won) t += _t("\n\nFerhad Ağa: \"Gözünü kılıcına değil, çizgiye dik.\"");
+      else if (!res.won) t += _t("\n\nFerhad Ağa: \"Kılıca değil, omuza bak; nereden geleceğini söyler.\"");
     }
     if (sw && !wasDull && swordDull()) t += "\n\n" + sw.name + _t(" köreldi. Çarşıdaki demirciye bileylet (10 akçe); yoksa etkisi yarıya iner.");
     else if (sw && wasDull) t += "\n\n" + _t("Kılıcın kör; darbelerin kesmiyor. Demirciye bileylet.");

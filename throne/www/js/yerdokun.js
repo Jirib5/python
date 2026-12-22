@@ -92,6 +92,8 @@ export function yerCiz(c, id) {
   else L.forEach((o, i) => { if (m >> i & 1) return; const q = ((now / 1000 + i * 1.1) % 3.3) / 1.1; if (q > 1) return; const r = 9 + q * 20 / Math.max(0.35, M.s) * 0.5; c.strokeStyle = `rgba(255,238,180,${0.85 * (1 - q)})`; c.lineWidth = 3.4; c.beginPath(); c.arc(o[0], o[1], r, 0, TAU); c.stroke(); for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.78; oval(c, `rgba(255,248,214,${1 - q})`, o[0] + Math.cos(a) * r * 1.35, o[1] + Math.sin(a) * r * 1.35, 3, 3); } });
   c.restore();
 }
+// iş, konuşma ya da küçük oyun sürerken rozet ve söz çekilir (üst yazıyı örtmesin)
+export function yerSakla() { const sc = R.scene; if (!sc) return; const s = !!(R.hold || sc.busy || sc.anim); if (s === D.sak && D.sakSc === sc) return; D.sak = s; D.sakSc = sc; const e = document.querySelector("#scene .art"); if (e) e.classList.toggle("yd-yok", s); }
 function rozet(id) {
   const art = document.querySelector("#scene .art"); if (!art) return; let e = art.querySelector(".yd-r");
   if (!Y[id]) { if (e) e.remove(); return; }

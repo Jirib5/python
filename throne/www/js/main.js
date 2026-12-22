@@ -1,5 +1,5 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
-import { yerDokun, yerOyna } from "./yerdokun.js";
+import { yerDokun, yerOyna, yerSakla } from "./yerdokun.js";
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
@@ -597,6 +597,7 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.5);
   last = now;
   step(dt);
+  yerSakla();
   if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
   else if (R.scene && !R.hold && !R.scene.anim && (R.scene.life || R.scene.speaker) && now - artT > (yerOyna() ? 15 : 50)) { artT = now; drawArt(); }   // arka planda akan hayat
   sleepFrame(now);
