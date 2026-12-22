@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.65.0: Dokun, keşfet: sarayın sırları
+
+- **Dokun, keşfet:** Şehzadenin on iki mekânında üçer gizli eşya var. Işıldayan yere dokun: kılıçlar çarpışır, haritada atlı koşar, raf açılır, balık sıçrar, kedi merdivene tırmanır.
+- Her eşya kısa bir söz ya da bir sır fısıldar. Bir mekânın üçünü de bulunca o yerin özelliği artar; 36'sını da bulana "Sarayın Gözü".
+- **Geceler yenilendi:** Gri perde yerine kandil ışığı. Odalar sıcak ve loş, avlu ve bahçe ay mavisi. Mutfak, hamam ve şifahanede gece kandili yanıyor.
+- Düzeltme: selamlıkta muhafız birden yana yatmıyor; şifahane kavanozlarında uzun adlar etikete sığıyor.
+
 ## 1.63.0: Gölge: şehzadenin geceleri
 
 - **Gölge:** Şehzade döneminde geceleri sarayda biri dolaşıyor. Yatağa giderken kapının dışından ses gelir; mumunu alıp peşine düşersin.

@@ -161,8 +161,8 @@ export function addScenes(SC, H) {
       const y = 190 + r * 110; R(ctx, "#6a4026", x0, y, 380, 12, "#3a2414");
       for (let i = 0; i < 6; i++) { const x = x0 + 22 + i * 60, col = jars[(i + r * 2 + (x0 > 400 ? 3 : 0)) % 6], hgt = 50 + (i % 3) * 8;
         R(ctx, "rgba(240,236,226,.9)", x, y - hgt, 40, hgt, "#b8ae98"); R(ctx, col, x + 4, y - hgt * 0.7, 32, hgt * 0.66); R(ctx, "#8a5a36", x - 2, y - hgt - 8, 44, 10, "#4a2c18");
-        const nm = DEVA[(i + r * 6 + (x0 > 400 ? 18 : 0)) % DEVA.length];
-        R(ctx, "#f6efdc", x + 1, y - hgt * 0.52, 38, 14, "#8a6a3a"); ctx.fillStyle = "#3a2414"; ctx.font = "600 8.5px Spectral, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x + 20, y - hgt * 0.52 + 7.5); }
+        const nm = DEVA[(i + r * 6 + (x0 > 400 ? 18 : 0)) % DEVA.length];   // etikete sığmayan ad küçülür
+        R(ctx, "#f6efdc", x + 1, y - hgt * 0.52, 38, 14, "#8a6a3a"); ctx.fillStyle = "#3a2414"; ctx.font = "600 8.5px Spectral, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x + 20, y - hgt * 0.52 + 7.5, 35); }
     }
     // asılı ot demetleri
     R(ctx, "#5a3a20", 0, 70, 1200, 10);
@@ -374,10 +374,9 @@ export function addScenes(SC, H) {
         seated(ctx, 318, 740, 165, { robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
       }
     }
-    // muhafızlar: börklü, sorguçlu, ellerinde teber; çavuş ara sıra eğilir
-    const bow = Math.max(0, Math.sin(t * 0.5)) > 0.9;
-    for (const [x, d] of [[380, 1], [820, -1]]) {
-      person(ctx, x, 720, 320, { act: d < 0 && bow ? "bend" : "stand", t: d < 0 && bow ? 0.3 : t, dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.19, -0.53], elbowTo: [0.145, -0.63], teber: true, scan: true, shoe: "#5a2a18" });
+    // muhafızlar: börklü, sorguçlu, ellerinde teber
+        for (const [x, d] of [[380, 1], [820, -1]]) {
+      person(ctx, x, 720, 320, { act: "stand", t: t + (d < 0 ? 1.7 : 0), dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.19, -0.53], elbowTo: [0.145, -0.63], teber: true, scan: true, shoe: "#5a2a18" });
     }
   };
 }

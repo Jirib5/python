@@ -22,6 +22,7 @@ import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
 import { parseDialog, makeBubble } from "./dialog.js";
 import { settings, animSound } from "./audio.js";
+import { yerCiz } from "./yerdokun.js";
 import { simge } from "./simge.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
@@ -33,6 +34,7 @@ export function drawArt() {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
     SAHNE.bos = !!sc.speaker && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
     try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = false; }
+    if (!sc.anim) yerCiz(ctx, sc.life);
   });
   if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
 }

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.63.0 (lucid-dirac dalı; funny-archimedes 1.58.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.65.0 (lucid-dirac dalı; funny-archimedes 1.58.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.65.0 (lucid-dirac): 1.65.0: `yerdokun.js`. Tablo `Y[yer]` = üç eşya: [x, y, yarıçap, ses, çizim(c, u), söz], ölçü flat.js'in 1200×800 sahnesi. `yerCiz` drawArt sonunda çizer, `yerDokun` #art dokunuşunu karşılar; ölçek `flat.js` `SON.M`. Kayıt `S.w.kesif[yer]` bit. Gece: flat.js `gece` (çarpma) + `isikSer` (kandil çevresi) + `GECE_KANDIL`.
 - 1.63.0 (lucid-dirac): 1.63.0: `golge.js`. Kayıt `S.w.golge` (n gece, kim suçlu, son oynanan gece, bitti). `golgeAc(sec)` bir geceyi oynatır, `tahta` zanlıları gösterir, `golgeGece` sonucu işler, `golgeYatak` yatmadan önce sorar (main.js ve places.js `bed()`). Zanlı bitleri `ZANLI[].v`; dört ipucu beş kişiyi tek kişiye indirir. Karanlık `kr` tuvalinde dörtte bir çözünürlükte delinir. Bir gölge yakalanınca altı gün sonra yenisi çıkar. Test: `window.__gl`.
 - 1.62.0 (lucid-dirac): 1.62.0: `dokun.js` (O tablosu: oda → [x, y, yarıçap, ses, çizim, sır, sözler]). `daireCiz(..., g)` çizerken `dokBas/dokKisi/dokCiz` ile kişilerin yerini kaydeder. Tek ortak durum `S` var: aynı anda iki farklı oda çizilirse dokunuşlar sıfırlanır, bu yüzden `odaOn()` iken yan panel çizilmez. Bulunan sırlar `g.court.srr`.
 - 1.61.0 (lucid-dirac): Öngörü tahmin.js'de: `tahmin(g, c)` seçeneğin `fx`'ini structuredClone üstünde üç kez çalıştırır, hep aynı yöne giden etkileri döndürür, sonra `onar` ile asıl kaydı denetler. `fx` devleti parametre olarak almalı (`g => ...`); almazsa öngörü çıkmaz. Kart çizimi courtui.js `renderPanel`/`onGoru`, simge seçimi simge.js `kararSimge`.

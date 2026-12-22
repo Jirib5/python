@@ -1,4 +1,5 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
+import { yerDokun, yerOyna } from "./yerdokun.js";
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
@@ -383,8 +384,10 @@ if (resizeObs) for (const el of [document.querySelector(".art"), document.queryS
 
 // ---------- animasyonlu işte resme dokunmak: Premium'da iş hızlanır; ücretsiz oyunda
 // küçük bir öneri çıkar (isteğe bağlı reklamla o işi hızlandır). Öneri kendiliğinden kaybolur.
-$("art").addEventListener("click", () => {
+$("art").addEventListener("click", e => {
   if (bubble.active()) { bubble.next(); sound("page"); return; }
+  if (yerDokun(e)) return;
+  document.querySelectorAll("#scene .pintro").forEach(x => x.remove());
   const r = hurryAction();
   if (r === "fast") toast(_t("İş hızlandı."));
   else if (r === "offer") hurryOffer();
@@ -595,7 +598,7 @@ function frame(now) {
   last = now;
   step(dt);
   if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
-  else if (R.scene && !R.hold && !R.scene.anim && (R.scene.life || R.scene.speaker) && now - artT > 50) { artT = now; drawArt(); }   // arka planda akan hayat
+  else if (R.scene && !R.hold && !R.scene.anim && (R.scene.life || R.scene.speaker) && now - artT > (yerOyna() ? 15 : 50)) { artT = now; drawArt(); }   // arka planda akan hayat
   sleepFrame(now);
   if (R.tab === "saray" && !R.scene && now - mapT > 66) { mapT = now; drawMapNow(); }
   if (now - ambT > 1000) { ambT = now; updateAmbient(); }
