@@ -1,9 +1,9 @@
-// Yıllar akarken görülen yerler (1.33). Her manzara bir göstergenin durumunu canlandırır:
+// Yıllar akarken görülen yerler. Her manzara bir göstergenin durumunu canlandırır:
 // halk → çarşı, ordu → kışla meydanı, şan → saray bahçesi, hazine → liman (kendi eserlerinle İstanbul).
 import { _t } from "./i18n.js";
 import { person as kisi } from "./life.js";
 import { galley, banner } from "./worldmap.js";
-import { sehirSahne, rs, k01, YAPI, askerR } from "./huzurart.js";
+import { sehirSahne, rs, k01, YAPI, askerR } from "./istanbul.js";
 
 const TAU = Math.PI * 2;
 const lin = (c, y0, y1, ...st) => { const g = c.createLinearGradient(0, y0, 0, y1); st.forEach(([o, r]) => g.addColorStop(o, r)); return g; };

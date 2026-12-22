@@ -1,4 +1,3 @@
-import { huzurAc, huzurKapat, huzurKur, huzurCevir, HUZUR_TEST } from "./huzur.js";
 import { azHareket } from "./canli.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { hooks } from "./state.js";
@@ -96,7 +95,7 @@ export function openRealm(o = {}) {
   document.documentElement.classList.add("realm-on");
   el("realm").classList.toggle("rw-viewing", o.mode === "view");
   if (o.mode === "view") { showView(); if (!U.loop) { U.loop = true; requestAnimationFrame(loop); } return; }
-  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); if (sadeMi()) { if (!G.hz) { try { localStorage.setItem(DETAY_KEY, JSON.stringify(G)); } catch (e) {} huzurCevir(G); } return sadeBasla(true); } startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
+  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
   else if (o.mode === "sehzade") startMontage(o);
   else return closeRealm();
   if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
@@ -110,7 +109,7 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() { huzurKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -203,23 +202,8 @@ function drawMontage(ctx, w, h, u) {
 }
 function endMontage() {
   gerilimKapat(); U.montage = null; el("rw-battle").hidden = true;
-  if (sadeMi()) { huzurKur(G); return sadeBasla(); }
   startPlay(true);
 }
-// Sade saltanat (1.29): varsayılan oynanış huzur.js'te. Ayrıntılı eski oynanış ayarlardan açılır.
-const DETAY_KEY = "throne_realm_detay";
-const sadeMi = () => G.player === "osm" && !!(G.hz || (settings.detay !== true && !/[?&]detay=1/.test(location.search)));   // ?detay=1: sınamalar için
-function sadeBasla(dongu) {
-  U.mode = "huzur"; U.sel = null; U.target = null; el("rw-ui").hidden = true; saveRealm();
-  huzurAc(k => {
-    if (k === "ses") { setSound(!settings.sound); return toast(settings.sound ? _t("Ses açık") : _t("Ses kapalı")); }
-    if (k === "yeni") return yeniSehzade();
-    if (k === "eski") { try { const x = localStorage.getItem(DETAY_KEY); if (x) { localStorage.setItem(REALM_KEY, x); localStorage.removeItem(DETAY_KEY); } } catch (e) {} settings.detay = true; saveSettings(); huzurKapat(); loadRealm(); ensureCourt(G); return startPlay(); }
-    closeRealm();
-  });
-  if (dongu && !U.loop) { U.loop = true; requestAnimationFrame(loop); }
-}
-
 // ============================================================ döngü
 function fit(c) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
@@ -232,7 +216,6 @@ function loop(now) {
   if (!U.open) { U.loop = false; return; }
   requestAnimationFrame(loop);
   const t = (now - U.t0) / 1000;
-  if (U.mode === "huzur") return;   // huzur.js kendi tuvalinde çizer
   if (courtActive()) { drawCourtFrame(now); return; }
   if (U.montage) {
     if (!U.montage.tac) return;   // gerilim.js kendi tuvalinde oynuyor
@@ -1668,5 +1651,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, hz: HUZUR_TEST, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

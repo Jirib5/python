@@ -1,6 +1,7 @@
 // Oyun durumu, saat, kayıt. Kaydedilen her şey S'de; kaydedilmeyen çalışma durumu R'de.
 import { C, CHARS, TRAITS, TRAIT_MIGRATE, DAY_PARTS, SAVE_KEY, OLD_SAVE_KEYS, VERSION, PLAYER_NAME, princeName } from "./config.js";
 import { posmod } from "./util.js";
+import { _t } from "./i18n.js";
 
 export let S = null;
 export const R = {
@@ -40,6 +41,7 @@ export function freshState() {
 }
 
 // ---------- saat
+export const tahtta = () => !!(S && S.w.taht);   // şehzade tahta çıktı mı (tahtta.js)
 export const dayIndex = () => Math.floor(S.t / 1440);
 export const mod = () => posmod(S.t, 1440);
 export const dayPart = (m = mod()) => { let r = DAY_PARTS[0]; for (const p of DAY_PARTS) if (m >= p.from) r = p; return r; };
@@ -108,7 +110,7 @@ export function load(slot = curSlot()) {
     // Yarıda kalan dinlenme, uyku, faaliyet ya da sahne yeniden açılışta sürmez.
     // 0.23: şehzadenin bir adı var (eski kayıtlarda Korkud); ad dile göre yeniden kurulur.
     if (!S.p.given) S.p.given = "Korkud";
-    S.p.name = princeName(S.p.given);
+    S.p.name = S.w.taht ? _t("Sultan ") + S.p.given : princeName(S.p.given);
     S.p.state = "uyanik"; S.p.travel = null; S.v = VERSION;
     if (!["oda","anne","hamam","ders","kutuphane","bahce","baba","talim","ahir","avlu","sifahane","mutfak"].includes(S.p.loc)) S.p.loc = "oda";
     R.lastSaveT = S.t;

@@ -44,7 +44,7 @@ for f in sorted(os.listdir(DIR)):
         kid = g["key_id"](key)
         if kid in EN or kid in seen: continue
         seen.add(kid)
-        if not g["natural"](key.replace("{}", " ")): continue
+        if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3}", key.replace("{}", " ")): continue   # _t içindeki her söz çevrilir, tek kelime de olsa
         if re.search(r"px|serif", key) and len(key) < 60: continue
         rows.append((kid, f, key))
 for r in rows: print(r[0], r[1], repr(r[2])[:140])

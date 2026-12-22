@@ -1,4 +1,4 @@
-// Huzur destesi (1.29): padişahlığın bütün kararları. Her kart bir kişi, bir cümle, iki seçenek.
+// Padişahlık günlerinin sözleri: her biri bir kişi, bir cümle, iki cevap. Odalarda tahtta.js oynatır.
 // Etki yazımı: p hazine, h halk, o ordu, s şan. "p-8h6" = hazine 8 azalır, halk 6 artar.
 import { _t } from "./i18n.js";
 

@@ -1,6 +1,6 @@
 // Hikâye bölümleri, hedefler ve büyük olaylar.
 import { _t } from "./i18n.js";
-import { S, R, hooks, mod, dayIndex, journal, counter } from "./state.js";
+import { S, R, hooks, mod, dayIndex, journal, counter, tahtta } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { earn } from "./shop.js";
 import { kavga, KAVGA_SAYI } from "./gerilim.js";
@@ -54,6 +54,7 @@ export const LEARN_DAYS = 5;
 export const isFree = () => !!(S && S.w.counters.taht);
 
 export function checkGoals() {
+  if (tahtta()) return;
   if (!S) return;
   const ch = chapter();
   for (const g of ch.goals) {

@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.35.0: Tahttan sonra da aynı oyun
+- Ayrı bir oyun gibi duran kartlı saltanat kaldırıldı. Padişah olunca aynı ekranlar, aynı saat ve aynı saray sürer; yalnız odaların adı ve içindekiler değişir.
+- Her dönemde birkaç kişi odalarda bekler: yanına git, tek cümlesini dinle, iki cevaptan birini seç. Her cevabın altında neyi artırıp azalttığı ▲▼ ile yazar.
+- Devletin hâli dört göstergedir: Hazine, Halk, Ordu, Şan. Biri dibe vurursa sonraki dönem "Acil" işaretli biri gelir; ikinci kez vurursa tahttan indirilirsin.
+- Ay geçirme düğmesi yok: dönemin işleri bitince yıllar kendiliğinden akar (1575'ten 1622'ye on bir dönem).
+- Hayat bitince "Geçmişe dön" ile bir kararı seçersin; öteki cevap verilmiş olur ve oradan yeniden yaşarsın.
+- Eski saltanat kayıtları silinmez; yıl ve devletin durumu yeni düzene taşınır.
+- İngilizcede Türkçe kalmış 60'tan fazla kısa söz çevrildi; çeviri denetleyicisi artık tek kelimeleri de yakalıyor.
+
 ## 1.34.1
 - Odalardaki "Başka yere git" düğmesi ve listesi kaldırıldı; yer değiştirmek için "Ayrıl" deyip haritadan seçilir.
 

@@ -38,7 +38,7 @@ let cur = null;
 export const gerilimOn = () => !!cur;
 export function gerilimKapat() { if (!cur) return; const c = cur; cur = null; c.kok.remove(); removeEventListener("keydown", c.key, true); }
 // kareler: [{ len, ciz(ctx,w,h,t), yazi: [[sn, söz, kim]], ses: [[sn, tür, arg]], sec: () => [{t, alt, fn}] , kes }]
-function oynat(kareler) {
+export function oynat(kareler) {
   gerilimKapat();
   if (!document.getElementById("gr-css")) { const s = document.createElement("style"); s.id = "gr-css"; s.textContent = CSS; document.head.appendChild(s); }
   const kok = document.createElement("div"); kok.id = "gr"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Taht kavgası"));

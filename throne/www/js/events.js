@@ -6,7 +6,7 @@
 // ve kütüphanede Abdi Efendi'nin akıl oyunu (zekâ).
 import { _t } from "./i18n.js";
 import { PLACES, TRAITS } from "./config.js";
-import { S, R, hooks, dayIndex, mod, isBetween, journal, counter, addCounter, flag, setFlag } from "./state.js";
+import { S, R, hooks, dayIndex, mod, isBetween, journal, counter, addCounter, flag, setFlag, tahtta } from "./state.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
@@ -569,6 +569,7 @@ export function todayEvents() {
     .map(ev => ({ id: ev.id, title: ev.title, place: ev.place, from: ev.from, to: ev.to, now: isBetween(ev.from, ev.to) }));
 }
 hooks.todayEvents = () => {
+  if (tahtta()) return [];
   const list = todayEvents().map(e => ({ ...e, placeName: PLACES[e.place].name, when: fmtTime(e.from) + "–" + fmtTime(e.to) }));
   // tekrar eden işler
   const m = mod();

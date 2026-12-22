@@ -250,8 +250,11 @@ export function sell(id) {
 export function take(id) { if (!has(id)) return false; S.w.inv[id] -= 1; return true; }
 
 // ---------- giyim
+// padişahın kaftanı: çarşıdan giydiği varsa o, yoksa cülûs kaftanı
+export const kaftan = () => { const it = S && S.p.outfit !== "kaftan_yesil" && ITEM[S.p.outfit]; return it ? { robe: it.look.robe, trim: it.look.trim } : null; };
 export function playerLook() {
   const it = ITEM[S && S.p.outfit] || ITEM.kaftan_yesil;
+  if (S && S.w.taht) { const l = hooks.tahtLook(); return { ...it.look, robe: l.robe, trim: l.trim, head: "kavuk", plume: "#f4efe4" }; }
   return { ...it.look, head: "kavuk", plume: S && S.p.plume && has("sorguc") ? "#f4efe4" : null };
 }
 hooks.playerLook = playerLook;

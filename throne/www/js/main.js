@@ -1,6 +1,6 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
-import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
+import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
 import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
@@ -56,6 +56,7 @@ import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda 
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { LANGS, lang } from "./lang.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
+import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import "./ticker.js";
 import "./advisor.js";
@@ -114,7 +115,7 @@ document.documentElement.classList.toggle("big", !!settings.bigText);
 
 function startNew(given) {
   if (R.scene) closeScene();
-  newGame(given, secilenZorluk());
+  newGame(given, secilenZorluk()); hooks.tahtAdla();
   showTab("bugun");
   R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
@@ -293,9 +294,13 @@ hooks.speedMult = speedMult;
 olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
 hooks.yeniOyun = () => showSlots();
 // Şehzadelikten padişahlığa: sorulmaz. Kayıt "cag" ile işaretlenir; o kayda dönülünce kaldığı saltanat açılır.
+const detayli = () => settings.detay === true || /[?&]detay=1/.test(location.search);
+hooks.anaMenu = () => showTitle();
 hooks.atlama = () => {
+  if (tahtta()) return;
   const c = S.w.counters; if (!c.cag) c.cag = Date.now(); c.bolum_bitti_3 = 1;
   closeModal(); if (R.scene) closeScene(); save();
+  if (!detayli()) { $("title").hidden = true; R.hold = true; tahtaCik(c.taht_yol); return; }   // aynı saray, aynı saat (tahtta.js)
   rafaKaldir(); $("title").hidden = true; R.hold = true;
   openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
 };
@@ -319,6 +324,7 @@ function eskiSaltanat() {
   g.cag = c.cag = Date.now(); c.bolum_bitti_3 = 1; localStorage.setItem(REALM_LS, JSON.stringify(g)); save();
 }
 hooks.openScene = id => openScene(id);
+hooks.tahtAc = tahtAc;
 hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
@@ -429,7 +435,8 @@ function showTitle() {
   $("t-cont").hidden = !S;
   if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
   const ay = g => (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y, sg = canli();
-  if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
+  if (tahtta()) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + tahtOzet(S);
+  else if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
   $("t-new").classList.toggle("main", !S);
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
@@ -469,7 +476,10 @@ const cloudAsk = text => new Promise(res => modal(_t("Kaydını eşitle"), text,
   { text: _t("Sonra karar ver"), fn: () => res(null) },
 ]));
 function hideTitle() {
+  hooks.tahtAdla();   // yer adları oynanan döneme göre
   eskiSaltanat();
+  if (tahtta()) { $("title").hidden = true; last = performance.now(); tahtAc(); return; }
+  if (S && S.w.counters.cag && !detayli() && cagSaltanat()) { cevir(canli()); $("title").hidden = true; last = performance.now(); tahtAc(); return; }   // eski saltanat kaydı silinmez, durumu buraya taşınır
   if (S && S.w.counters.cag) { if (cagSaltanat()) { $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); } else hooks.atlama(); return; }
   $("title").hidden = true; R.hold = false; last = performance.now();
   grantSupporter();
@@ -491,11 +501,11 @@ const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(giv
 function slotHtml(i) {
   const d = slotData(i);
   if (!d || !d.w || !d.p) return _t`<div class="slot empty"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt</b><span>Boş · yeni bir şehzade hikâyesi başlat</span></button></div>`;
-  const day = Math.floor(d.t / 1440), m = ((d.t % 1440) + 1440) % 1440;
+  const padisah = !!d.w.taht, day = Math.floor(d.t / 1440), m = ((d.t % 1440) + 1440) % 1440;
   const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
   const pl = (PLACES[d.p.loc] || PLACES.oda).name;
   const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
-  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${day + 1}. gün</b>`
+  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${padisah ? tahtOzet(d) : day + 1 + _t(". gün")}</b>`
     + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
@@ -510,7 +520,7 @@ function openSlot(i) {
   setSlot(i);
   if (!load(i)) { modal(_t("Kayıt açılamadı"), _t("Bu kayıt bozulmuş görünüyor.")); return; }
   closeModal(); render(); hideTitle();
-  toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
+  if (tahtta() || !S.w.counters.cag) toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
 }
 function askDelete(i) {
   modal(_t("Kaydı sil?"), _t`<p>${i}. kayıt silinecek.</p><p class="danger">Emin misiniz? Bu kayda bir daha ulaşamayacaksınız.</p>`, [
@@ -591,7 +601,7 @@ if (hadSave) {
   render();
   R.running = true;
   showTitle();
-  toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
+  if (tahtta() || !S.w.counters.cag) toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
 } else {
   R.running = true;
   showTitle();
@@ -608,6 +618,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 // Deneme kancaları (oyuncu görmez)
 window.THRONE = {
+  taht: TAHT_TEST,
   ogretici: () => startTutorial(),
   state: () => S, rt: R, step, act: (n, a) => ACTIONS[n](a), openScene,
   closeScene: () => { if (R.scene) closeScene(); },

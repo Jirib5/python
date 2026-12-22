@@ -3,7 +3,7 @@
 // parıltı ve kilit sesiyle açılırlar. Her biri bir mekânın içinden girilir.
 import { _t } from "./i18n.js";
 import { PLACES, BOOKS } from "./config.js";
-import { S, R, hooks, mod, dayIndex, journal } from "./state.js";
+import { S, R, hooks, mod, dayIndex, journal, tahtta } from "./state.js";
 import { changeRel, minuteListeners, placeNow, availableNow, growTrait, fatherAway, isKnown } from "./sim.js";
 import { earn } from "./shop.js";
 import { SCENES, PLACE_ALIAS, openScene, makeScene, sceneExtras, withGains } from "./scenes.js";
@@ -114,7 +114,7 @@ const DRAW = {
 for (const id in VAULTS) {
   const b = VAULTS[id];
   MAP_EXTRAS.push({
-    id, visible: () => !!S,
+    id, visible: () => !!S && !tahtta(),
     hit: (x, y) => x >= b.x && x <= b.x + b.w && y >= b.y - 6 && y <= b.y + b.h,
     draw(ctx, k, o) {
       const open = isOpen(id), cx = b.x + b.w / 2, cy = b.y + b.h / 2 + 4;
@@ -129,7 +129,7 @@ for (const id in VAULTS) {
 }
 
 // ---------- harita paneli ve çipler
-hooks.extraChips = sel => Object.keys(VAULTS).map(id =>
+hooks.extraChips = sel => tahtta() ? "" : Object.keys(VAULTS).map(id =>
   `<button type="button" class="chip vchip${isOpen(id) ? "" : " locked"}${id === sel ? " on" : ""}" data-act="sel" data-arg="${id}">${isOpen(id) ? esc(VAULTS[id].short) : "🔒 ???"}</button>`).join("");
 hooks.extraPanel = id => {
   const b = VAULTS[id]; if (!b) return "";

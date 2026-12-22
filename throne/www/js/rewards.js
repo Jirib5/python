@@ -1,8 +1,6 @@
 // Düzenli oynayanı ödüllendiren şeyler: günlük ihsan (gerçek takvim), nişanlar ve unvan.
 // İlke: ihsan herkese bedavadır. Reklam ya da premium yalnızca akçesini iki katına çıkarır.
 // Nişanlar ve ihsan zinciri cihaza kaydedilir; yeni oyuna başlasan da kaybolmaz.
-import { HAYATLAR, HAYAT_ID } from "./hayatkart.js";
-import { nisan } from "./hayatart.js";
 import { _t, LOC, isEN } from "./i18n.js";
 const one = s => isEN ? s.replace(/(^|[^\d.])1 days/g, "$11 day") : s;   // "1 days" → "1 day"
 import { BOOKS } from "./config.js";
@@ -225,10 +223,6 @@ export function showNisan() {
   let html = _t`<p>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? " · " + nx.need + _t(" nişan sonra: ") + esc(nx.name) : ""}</p>`
     + `<div class="ni-top"><span class="ni-bar big"><span style="width:${pct}%"></span></span><em class="ni-num">${nx ? esc(unvan(n)) + " → " + esc(nx.name) : esc(_t("En yüksek unvan"))}</em></div>`
     + _t`<p class="small">Nişanlar bu cihaza kaydedilir; yeni oyuna başlasan da seninle kalır.</p>`;
-  // öteki hayatlar: saltanat bitince geri sarılıp yaşanan ömürler (1.32)
-  let ya = []; try { ya = JSON.parse(localStorage.getItem("throne_hayatlar")) || []; } catch (e) {}
-  const ka = (S && S.p.given) || "Korkud", ha = i => i === "korsan" ? _t`${ka} Reis` : i === "dervis" ? _t`Derviş ${ka}` : HAYATLAR[i].ad;
-  html += `<h4 class="ni-g">${esc(_t("Öteki hayatlar"))} · ${ya.length}/${HAYAT_ID.length}</h4><div class="ni-ht">${HAYAT_ID.map(i => `<figure><canvas width="180" height="180" data-n="${i}" data-a="${ya.includes(i) ? 1 : ""}"></canvas><figcaption>${ya.includes(i) ? esc(ha(i)) : "…"}</figcaption></figure>`).join("")}</div>`;
   for (const g of Object.keys(GROUPS)) {
     html += `<h4 class="ni-g">${GROUPS[g]}</h4><div class="ni-grid">`;
     html += NISAN.filter(x => x.g === g).map(x => {
@@ -238,7 +232,6 @@ export function showNisan() {
   }
   modal(_t("Nişanlar"), html, [{ text: _t("Kapat"), main: true }], "", true);
   document.getElementById("modal").classList.add("wide");
-  document.querySelectorAll(".ni-ht canvas").forEach(k => nisan(k.getContext("2d"), k.dataset.n, 180, 1, !!k.dataset.a));
 }
 
 // Bugün sekmesi için kısa özet

@@ -1,7 +1,7 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
 import { _t, isEN } from "./i18n.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
-import { S, R, hooks, mod, dayIndex, dayPart, flag } from "./state.js";
+import { S, R, hooks, mod, dayIndex, dayPart, flag, tahtta } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
@@ -99,23 +99,23 @@ function jText(t) {
   if (!out) for (let j = t.length - 1; j > 6 && !out; j--) if (/[ :(]/.test(t[j])) { const w = tr(t.slice(0, j + 1)); if (w) out = w + t.slice(j + 1); }
   out = out || t; JT.set(t, out); return out;
 }
-const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""}"><h3>${esc(title)}</h3>${inner}</div>`;
-const p = (t, cls = "") => `<p${cls ? _t` class="${cls}"` : ""}>${esc(t)}</p>`;
-const btn = (text, act, arg = "", o = {}) =>
+export const card = (title, inner, cls = "") => `<div class="card${cls ? " " + cls : ""}"><h3>${esc(title)}</h3>${inner}</div>`;
+export const p = (t, cls = "") => `<p${cls ? _t` class="${cls}"` : ""}>${esc(t)}</p>`;
+export const btn = (text, act, arg = "", o = {}) =>
   `<button type="button" class="b${o.s ? " s" : ""}${o.on ? " on" : ""}${o.main ? " main" : ""}" data-act="${act}" data-arg="${esc(arg)}"${o.disabled ? " disabled" : ""}>${esc(text)}</button>`;
 const relLine = (id, dim, name) => {
   const v = S.w.rels[id][dim], n = v >= 80 ? 5 : v >= 60 ? 4 : v >= 40 ? 3 : v >= 20 ? 2 : 1;
   return `<div class="rel" title="${esc(relWord(id, dim))}"><span>${name}</span><i aria-label="${esc(relWord(id, dim))}">${"◆".repeat(n)}<u>${"◇".repeat(5 - n)}</u></i></div>`;
 };
-const row = inner => `<div class="row">${inner}</div>`;
+export const row = inner => `<div class="row">${inner}</div>`;
 const gorevGit = id => hooks.gorevGit ? hooks.gorevGit(id) : "";
 const moodName = m => (MOODS[m] || [m])[0];
 
-function stateGrid() {
+export function stateGrid() {
   const pl = S.p;
   const cell = (label, word, tier) => `<div class="t${tier}"><span>${label}</span><b>${esc(word)}</b></div>`;
   const it = itibar();
-  return `<div class="state">${cell(_t("Zihin"), fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell(_t("Beden"), fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell(_t("Sağlık"), healthWord(), healthTier())}${cell(_t("İtibar"), itibarWord(it) + " · " + Math.floor(it), it >= 30 ? 1 : 2)}</div>`;
+  return `<div class="state">${cell(_t("Zihin"), fatigueWord(pl.mental), fatigueTier(pl.mental))}${cell(_t("Beden"), fatigueWord(pl.physical), fatigueTier(pl.physical))}${cell(_t("Sağlık"), healthWord(), healthTier())}${tahtta() ? "" : cell(_t("İtibar"), itibarWord(it) + " · " + Math.floor(it), it >= 30 ? 1 : 2)}</div>`;
 }
 
 
@@ -303,7 +303,7 @@ const SCREENS = {
     const id = R.mapSel || S.p.loc, pl = PLACES[id];
     const extraChips = hooks.extraChips ? hooks.extraChips(id) : "";
     if (!pl && hooks.extraPanel) return { panel: hooks.extraPanel(id), chips: Object.keys(PLACES).map(k => `<button type="button" class="chip${k === S.p.loc ? " here" : ""}" data-act="sel" data-arg="${k}">${esc(PLACES[k].short)}</button>`).join("") + extraChips };
-    const people = MAP_PEOPLE.filter(c => placeNow(c) === id && isKnown(c)).map(c => CHAR[c].name);
+    const people = tahtta() ? hooks.tahtKisi(id) : MAP_PEOPLE.filter(c => placeNow(c) === id && isKnown(c)).map(c => CHAR[c].name);
     const atHere = S.p.loc === id;
     const dinner = id === "anne" && dinnerOpen();
     const block = dinner ? dinnerJoinReason() : placeBlock(id);
@@ -406,6 +406,10 @@ const SCREENS = {
   },
 };
 
+// Padişahken Bugün, Görevler ve Aile sekmelerinin içeriği tahtta.js'ten gelir; ötekiler aynıdır.
+const ekran = id => (tahtta() && hooks.tahtEkran[id]) || SCREENS[id];
+const portreler = kok => document.querySelectorAll(kok + " [data-portrait^=th_]").forEach(cv => talkerCanvas(cv, cv.dataset.portrait, { t: 1.3, expr: "sakin" }));
+
 // ============================================================ çizim
 function renderTop() {
   $("clock").textContent = fmtTime(mod());
@@ -424,17 +428,17 @@ function renderTop() {
   $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
-  { const tv = tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
+  { const tv = tahtta() ? hooks.tahtYuzde() : tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
   const ak = String(akce());
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
-  { const sub = S.p.age + _t(" yaşında · ") + (S.w.alim ? _t("Âlim") + " · " : "") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
+  { const sub = tahtta() ? hooks.tahtAlt() : S.p.age + _t(" yaşında · ") + (S.w.alim ? _t("Âlim") + " · " : "") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
 }
 
 export function drawWho() {
   const cv = $("who-pic");
-  if (cv && cv.offsetWidth) talkerCanvas(cv, "sen", { t: 1.3, look: playerLook(), expr: "gururlu" });
+  if (cv && cv.offsetWidth) talkerCanvas(cv, "sen", { t: 1.3, look: tahtta() ? hooks.tahtLook() : playerLook(), expr: "gururlu" });
 }
 
 export function drawHero() {
@@ -446,7 +450,7 @@ export function drawHero() {
 export function drawMapNow() {
   if (R.scene || R.tab !== "saray" || !S) return;
   const tr = S.p.travel;
-  const people = MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
+  const people = tahtta() ? hooks.tahtNokta() : MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
     .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? CHAR[id].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, "").split(" ")[0] : "?" }));
   paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
     sel: R.mapSel, people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(),
@@ -463,8 +467,8 @@ function heroCaption() {
     dinleniyor: _t("Sedire uzanmış dinleniyorsun."),
     uyuyor: _t("Uyuyorsun."),
   };
-  let sub = _t("Kütahya sarayı");
-  if (unread()) sub += _t(" · Okunmamış mektubun var");
+  let sub = tahtta() ? _t("Topkapı sarayı") : _t("Kütahya sarayı");
+  if (unread() && !tahtta()) sub += _t(" · Okunmamış mektubun var");
   if (fatherAway()) sub += _t(" · Babanın dairesi boş");
   return esc(lines[pl.state]) + `<small>${sub}</small>`;
 }
@@ -474,8 +478,8 @@ export function render() {
   renderTop();
   if (!R.scene) {
     if (R.tab === "bugun") {
-      const html = SCREENS.bugun();
-      if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; document.querySelectorAll("#bugun-cards [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); }
+      const html = ekran("bugun")();
+      if (R.html.bugun !== html) { $("bugun-cards").innerHTML = html; R.html.bugun = html; portreler("#bugun-cards"); document.querySelectorAll("#bugun-cards [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon]))); }
       if (R.html.side !== R.html.sideNext) { $("hero-side").innerHTML = R.html.sideNext; R.html.side = R.html.sideNext; }
       const cap = heroCaption();
       if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
@@ -486,17 +490,19 @@ export function render() {
       if (R.html.chips !== v.chips) { $("map-chips").innerHTML = v.chips; R.html.chips = v.chips; }
       drawMapNow();
     } else {
-      const html = SCREENS[R.tab]();
+      const html = ekran(R.tab)();
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
-        if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); else portrait(cv, id, CHAR[id].look, mod()); });
+        if (tahtta()) portreler("#s-" + R.tab);
+        else if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); else portrait(cv, id, CHAR[id].look, mod()); });
         document.querySelectorAll("#s-" + R.tab + " [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
         if (R.tab === "carsi") horseView();
       }
     }
   }
   const nb = document.querySelector('#nav [data-tab="aile"]');
-  if (nb) nb.classList.toggle("dot", unread() > 0);
+  if (nb) nb.classList.toggle("dot", unread() > 0 && !tahtta());
+  if (tahtta() && !R.scene) hooks.tahtBitti();
   const st = S.p.state, ov = $("busyov");
   const show = st === "dinleniyor" || st === "uyuyor";
   ov.hidden = !show;

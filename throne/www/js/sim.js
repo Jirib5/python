@@ -1,7 +1,7 @@
 // Zamanın akışı, beden, dünya kuralları.
 import { _t } from "./i18n.js";
 import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
-import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState } from "./state.js";
+import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState, tahtta } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 import { callout, ART } from "./callout.js";
 
@@ -45,6 +45,12 @@ function advanceMinute() {
   const oldDay = dayIndex();
   S.t += 1;
   playerMinute();
+  if (tahtta()) {   // padişahken yalnız saat ve beden işler; şehzadelik olayları durur
+    if (dayIndex() !== oldDay) { S.p.restUsed = 0; S.w.flags = {}; }
+    hooks.sceneMinute();
+    if (S.t - R.lastSaveT >= C.AUTOSAVE_MIN && Date.now() - R.lastSaveReal >= C.AUTOSAVE_REAL_MS) save();
+    return;
+  }
   worldMinute();
   if (dayIndex() !== oldDay) { S.p.restUsed = 0; startDay(); }
   hooks.sceneMinute();
@@ -130,7 +136,7 @@ function playerMinute() {
 }
 async function collapse() {
   const p = S.p; R.fainting = true;
-  hooks.story(_t("Bayıldın"), _t("Bir an gözlerin karardı; dizlerin seni taşımadı, yere yığıldın.\n\nUyandığında odandasın. Muhafızlar seni kollarında taşımış, hekim gece boyu başında beklemiş. Annen kapının eşiğinde: \"Bir daha böyle yapma, oğlum.\"\n\nBeden kendi hakkını zorla alır."));
+  hooks.story(_t("Bayıldın"), tahtta() ? _t("Gözlerin karardı. Uyandığında has odandasın; hekimbaşı başucunda.\n\nBeden kendi hakkını zorla alır.") : _t("Bir an gözlerin karardı; dizlerin seni taşımadı, yere yığıldın.\n\nUyandığında odandasın. Muhafızlar seni kollarında taşımış, hekim gece boyu başında beklemiş. Annen kapının eşiğinde: \"Bir daha böyle yapma, oğlum.\"\n\nBeden kendi hakkını zorla alır."));
   setLoc("oda"); setState("uyuyor");
   await spend(720, 90);
   setState("uyanik");
@@ -192,7 +198,7 @@ export async function rest(minutes) {
 // Günü hızlı geç: hedef saate kadar zaman akar. Çağrı, mektup ya da sahne gelince kendiliğinden durur.
 export function gecOptions() {
   const m = mod(), o = [], ekle = (t, h) => { const d = h * 60 - m; if (d >= 45) o.push({ text: t + " (" + fmtTime(h * 60) + ")", minutes: d }); };
-  ekle(_t("Öğleye kadar"), 12); ekle(_t("İkindiye kadar"), 16); ekle(_t("Akşam sofrasına kadar"), 18.5); ekle(_t("Yatma vaktine kadar"), 20);
+  ekle(_t("Öğleye kadar"), 12); ekle(_t("İkindiye kadar"), 16); if (!tahtta()) ekle(_t("Akşam sofrasına kadar"), 18.5); ekle(_t("Yatma vaktine kadar"), 20);
   return o.slice(0, 3);
 }
 export const gecBlock = () => S.p.state !== "uyanik" || R.spend ? _t("Şu an başka bir şeyle meşgulsün.") : R.scene ? _t("Önce sahneden çık.") : gecOptions().length ? "" : _t("Akşam oldu; artık yatağa gidebilirsin.");
@@ -221,7 +227,7 @@ export async function sleep(minutes) {
   if (sleepBlock()) return;
   await travel("oda");
   const bedAt = S.t;
-  if (hooks.dreamPick) hooks.dreamPick(minutes);
+  if (hooks.dreamPick && !tahtta()) hooks.dreamPick(minutes);
   setState("uyuyor");
   // önce yatağa uzanırsın ve oda kararır (birkaç saniye), sonra uyku hızla akar, rüya görürsün
   R.sleepWoke = false;
@@ -233,8 +239,8 @@ export async function sleep(minutes) {
   let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
   if (slept < 360) text += _t(" Kısa bir uykuydu; tam dinlenemedin.");
   journal(text, "beden");
-  if (hooks.dreamWake && !R.ulakUyku) hooks.dreamWake(slept);
-  if (S.w.counters.sabah === 1 && !R.scene && hooks.ulakAc) hooks.ulakAc();   // "Baban yok"
+  if (hooks.dreamWake && !tahtta() && !R.ulakUyku) hooks.dreamWake(slept);
+  if (S.w.counters.sabah === 1 && !tahtta() && !R.scene && hooks.ulakAc) hooks.ulakAc();   // "Baban yok"
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
@@ -242,7 +248,7 @@ export function wakeEarly() { if (S.p.state === "uyuyor") { R.sleepWoke = true; 
 
 // ============================================================ dünya
 // Haberin geldiği gecenin ardından baban saraydan ayrılmış olur (oyunun kurgusu).
-export const fatherAway = () => !!S.w.counters.baba_yolda;
+export const fatherAway = () => !tahtta() && !!S.w.counters.baba_yolda;
 
 export function startDay() {
   S.w.flags = {};
@@ -331,7 +337,7 @@ export function dinnerStatus() {
   return { katildi: _t("Bu akşam sofradaydın."), kacirildi: _t("Bu akşamki sofrayı kaçırdın.") }[S.w.dinner] || "";
 }
 
-export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_START, C.DINNER_JOIN_UNTIL);
+export const dinnerOpen = () => !tahtta() && S.w.dinner === "bekliyor" && isBetween(C.DINNER_START, C.DINNER_JOIN_UNTIL);
 
 // ---------- faaliyet: süre geçer, yorgunluk eklenir, özellik verime göre gelişir
 export async function perform(a) {

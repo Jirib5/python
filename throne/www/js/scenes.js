@@ -3,7 +3,7 @@ import { enterSound } from "./yerses.js";
 import { _t } from "./i18n.js";
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
 import { hurryRate, isPremium } from "./premium.js";
-import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday } from "./state.js";
+import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday, tahtta } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
@@ -54,7 +54,7 @@ function speakerOn(cv, id) {
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
-    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: { robe: lk.robe, trim: lk.trim } });
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, yuz(id)) : yuz(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
@@ -116,7 +116,7 @@ export function makeScene(def) {
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");
         const last = bubble.last();
-        if (last && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
+        if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
       });
     }
     if (!dl) $("sc-narr").innerHTML = parts.story;
@@ -1024,7 +1024,7 @@ export function openScene(id) {
   if (R.scene || !SCENES[id]) return;
   const reason = id === "yemek" ? dinnerJoinReason() : PLACES[id] ? placeBlock(id) : "";
   if (reason) { modal(_t("Şimdi olmaz"), reason); return; }
-  const sc = SCENES[id]();
+  const sc = (tahtta() && hooks.tahtSahne(id)) || SCENES[id]();
   R.scene = sc;
   $("sc-title").textContent = sc.title; $("sc-hdr").innerHTML = ""; $("sc-busy").hidden = true;
   document.querySelectorAll(".screen").forEach(s => s.hidden = true);
@@ -1032,7 +1032,7 @@ export function openScene(id) {
   const el = $("scene"); el.hidden = false; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
   if (!enterSound(id)) hooks.sound("page");
   sc.enter();
-  for (const f of sceneEnterHooks) try { f(id); } catch (e) { console.warn(e); }
+  if (!tahtta()) for (const f of sceneEnterHooks) try { f(id); } catch (e) { console.warn(e); }
   drawArt();
   render();
 }
