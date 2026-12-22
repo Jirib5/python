@@ -61,7 +61,7 @@ export function showThrone() {
     [_t("Gözlem"), t("gozlem"), _t("Bahçeyi keşfet, avludan izle, ipuçlarını topla.")],
     [_t("Kuvvet · Cesaret"), t("kuvvet") + " · " + t("cesaret"), _t("Ferhad Ağa'yla talim, ⚔ işaretli cesur seçimler.")],
     [_t("İtibar"), R.itibar, _t("At yarışları, cesur ve adil kararlar.")],
-    [_t("Sokollu'nun gönlü"), R.sokollu, _t("Ablan İsmihan, Paşa'nın eşi: ona mektup yaz.")],
+    [_t("Sokollu'nun gönlü"), R.sokollu, _t("Selamlıkta kâtiple ona hediye, sancak hesabı ya da açık bir söz yolla. Ablan İsmihan onun eşi: ona da mektup yaz.")],
     [_t("Annenle yakınlık"), R.anne, _t("Onunla konuş, sevdiği hediyeleri ver.")],
     [_t("İkna"), t("ikna"), _t("Pazarlık, aracılık, mektuplar, sohbetler ve fısıldaşmalar.")],
     [_t("Murad'la yakınlık"), R.murad, _t("Manisa'ya, ağabeyine mektup yaz. Ona yalvarırsan işe yarar.")],

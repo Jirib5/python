@@ -248,7 +248,7 @@ SCENES.oda = () => {
 SCENES.anne = () => {
   const sc = placeScene("anne", {
     intro: () => {
-      if (!here("anne", "anne")) return _t("Annenin dairesi sessiz. Bir cariye annenin dinlendiğini, şimdi görüşemeyeceğini fısıldıyor.");
+      if (!here("anne", "anne")) return _t("Annenin dairesi sessiz. Kapıdaki kalfa, annenin dinlendiğini, şimdi görüşemeyeceğini fısıldıyor.");
       const m = mood("anne");
       let t = _t("Annen Nurbanu sedirinde oturmuş, önünde mektuplar ve hesap defterleri.");
       if (m === "neseli") t += _t(" Seni görünce yüzü aydınlanıyor.");

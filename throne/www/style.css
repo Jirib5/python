@@ -2668,3 +2668,6 @@ canvas.mrk { width: 96px; height: 96px; display: block; float: left; margin: 0 1
 .sonk-l { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; max-width: 320px; } .sonk-l span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: rgba(255,255,255,.06); color: #a08a74; font-size: 18px; } .sonk-l .on { background: rgba(232,194,122,.24); } .sonk-b { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 @media (orientation: portrait) and (max-width: 700px) { .sonk-in { flex-direction: column; gap: 12px; } .sonk img { max-width: 84vw; max-height: 56vh; } .sonk-l { max-width: none; } .sonk h2 { font-size: 22px; } }
 @media (max-height: 480px) { .sonk h2 { font-size: 20px; } .sonk-l { margin-bottom: 8px; } .sonk-l span { width: 26px; height: 26px; font-size: 14px; } .sonk-b { flex-direction: row; flex-wrap: wrap; } }
+
+/* dar telefon: tam ekran düğmesi alt satıra düşmesin, sahneye yer kalsın */
+@media (max-width: 480px) and (orientation: portrait) { #top { column-gap: 7px; } #taht, #akce, #gear, #pause, #fs { padding-left: 8px; padding-right: 8px; margin: 0; } #gear, #fs { width: 40px; } #akce span { display: none; } }

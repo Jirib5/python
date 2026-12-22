@@ -119,6 +119,35 @@ function zoneName(ctx, t, x, y, k) {
   ctx.fillStyle = `rgba(60,20,14,${0.45 + 0.3 * k})`; ctx.fillText(t, x, y);
 }
 
+// Surların dışı: Porsuk'a inen dere, köprü, bağlar, yollar ve Kütahya evleri (kuşbakışı)
+const rnd = n => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); };
+function cevre(ctx, k, x0, y0, W, H) {
+  const x1 = x0 + W, y1 = y0 + H, B = VH, dolu = (x, y, p = 24) => x > 14 - p && x < VW - 14 + p && y > 14 - p && y < B + 20 + p;
+  // yamaç lekeleri
+  for (let i = 0; i < 26; i++) { const x = x0 + rnd(i) * W, y = y0 + rnd(i + 40) * H; ctx.fillStyle = shade(i % 2 ? "#7d8a50" : "#5c6b3a", k); ctx.globalAlpha = .35; ctx.beginPath(); ctx.ellipse(x, y, 60 + rnd(i + 9) * 90, 26 + rnd(i + 5) * 30, rnd(i) * 3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  // ana kapıdan şehre inen taş yol
+  const yol = (pts, w1) => { for (const [c, w] of [["#8a7650", w1 + 5], ["#c9b383", w1]]) { ctx.strokeStyle = shade(c, k); ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(...pts[pts.length - 1]); ctx.stroke(); } };
+  if (y1 > B + 60) {
+    yol([[560, B - 6], [562, B + 60], [520, B + 130], [500, Math.max(B + 210, y1 + 20)]], 20);
+    yol([[548, B + 84], [380, B + 96], [200, B + 74], [x0 - 20, B + 100]], 12);
+    yol([[548, B + 84], [720, B + 104], [860, B + 80], [x1 + 20, B + 110]], 12);
+  }
+  // dere: üst yamaçta, taş köprüsüyle
+  if (y0 < -90) { const yy = y0 * .52; for (const [c, w] of [["#4f6f6a", 26], ["#6fa3b0", 20], ["#9cc7cf", 5]]) { ctx.strokeStyle = shade(c, k); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0 - 20, yy + 26); ctx.bezierCurveTo(x0 + W * .3, yy - 34, x0 + W * .55, yy + 44, x1 + 20, yy - 16); ctx.stroke(); }
+    ctx.fillStyle = shade("#b9a888", k); ctx.fillRect(610, yy - 20, 24, 54); ctx.fillStyle = shade("#8c7a58", k); ctx.fillRect(608, yy - 20, 4, 54); ctx.fillRect(632, yy - 20, 4, 54); yol([[622, yy + 34], [640, yy * .4], [600, 6]], 10); }
+  const ev = (x, y, s, i) => { const w = 34 * s, h = 26 * s; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x + 4, y + 5, w, h); const c = ["#b0543a", "#a34a34", "#bb6244"][i % 3]; ctx.fillStyle = shade(c, k); ctx.fillRect(x, y, w, h); ctx.fillStyle = shade("#8c3b2a", k); ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w * .28, y + h / 2); ctx.lineTo(x + w * .72, y + h / 2); ctx.lineTo(x + w, y + h); ctx.fill(); ctx.strokeStyle = shade("#6e2c20", k); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * .28, y + h / 2); ctx.lineTo(x + w * .72, y + h / 2); ctx.lineTo(x + w, y); ctx.stroke(); ctx.fillStyle = shade("#d9c9a4", k); ctx.fillRect(x + w * .6, y + h * .2, 5 * s, 5 * s); };
+  const agac = (x, y, r, i) => { ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.arc(x + 4, y + 5, r, 0, 7); ctx.fill(); ctx.fillStyle = shade(["#3f5a2c", "#4d6b34", "#35502c"][i % 3], k); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = shade("#6d8a44", k); ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .45, 0, 7); ctx.fill(); };
+  const bag = (x, y, w, h) => { ctx.fillStyle = shade("#8a7a48", k); ctx.fillRect(x, y, w, h); ctx.fillStyle = shade("#4f6b30", k); for (let j = 8; j < h; j += 13) for (let i = 8; i < w; i += 12) { ctx.beginPath(); ctx.arc(x + i, y + j, 4, 0, 7); ctx.fill(); } ctx.strokeStyle = shade("#a8946f", k); ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); };
+  // şehir: kapının altında, yol boyunca mahalle ve küçük cami
+  if (y1 > B + 130) {
+    for (let r = 0; r < 6; r++) for (let i = 0; i < 16; i++) { const x = x0 + 14 + i * (W / 16) + rnd(i * 7 + r) * 14, y = B + 128 + r * 48 + rnd(i + r * 11) * 14; if (y > y1 + 20 || Math.abs(x + 17 - 508) < 48) continue; if (r === 1 && i > 3 && i < 6) continue; rnd(i * 3 + r * 17) > .26 ? ev(x, y, .85 + rnd(i + r) * .35, i + r) : agac(x + 16, y + 14, 10 + rnd(i) * 5, i); }
+    const cx = x0 + 14 + 4.9 * (W / 16), cy = B + 196; ctx.fillStyle = shade("#d9ccab", k); ctx.fillRect(cx - 26, cy - 24, 52, 48); dome(ctx, cx, cy, 22, k); ctx.fillStyle = shade("#efe4c8", k); ctx.beginPath(); ctx.arc(cx + 34, cy + 16, 6, 0, 7); ctx.fill(); ctx.fillStyle = shade("#6d7683", k); ctx.beginPath(); ctx.arc(cx + 34, cy + 16, 3, 0, 7); ctx.fill();
+  }
+  if (y0 < -120) { bag(120, y0 * .3 - 20, 150, 56); bag(330, y0 * .84 - 20, 170, 56); bag(720, y0 * .82 - 24, 130, 60); ev(290, y0 * .3, 1, 1); ev(690, y0 * .3, 1, 2); ev(520, y0 * .86, 1, 0); }
+  // yan boşluklar geniş ekranda: bağ ve ağaç
+  for (let i = 0; i < 70; i++) { const x = x0 + rnd(i + 3) * W, y = y0 + rnd(i + 77) * H; if (dolu(x, y) || (y > B + 40 && y1 > B + 130)) continue; if (y0 < -90 && Math.abs(y - y0 * .52) < 46) continue; agac(x, y, 8 + rnd(i) * 8, i); }
+}
+
 export function drawMap(ctx, w, h, m, o = {}) {
   const dl = daylight(m), k = 0.42 + 0.58 * dl;
   // dış zemin: Kütahya'nın yamaçları
@@ -127,6 +156,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
   view.s = Math.min(w / VW, h / VH); view.ox = (w - VW * view.s) / 2; view.oy = (h - VH * view.s) / 2;
   ctx.save(); ctx.translate(view.ox, view.oy); ctx.scale(view.s, view.s);
+  cevre(ctx, k, -view.ox / view.s, -view.oy / view.s, w / view.s, h / view.s);
   // sur içi zemin
   ctx.fillStyle = shade("#cdb98e", k); ctx.fillRect(40, 40, VW - 80, VH - 50);
   // iç saray: tek bina, ortada revaklı bahçe

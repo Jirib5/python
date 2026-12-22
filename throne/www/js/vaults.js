@@ -378,9 +378,9 @@ SCENES.mahzen = () => {
     if (Math.random() >= MZ_RISK) return null;
     const who = fatherAway() ? "anne" : "baba";
     changeRel(who, "korku", 10); changeRel(who, "guven", -5); MZ().yakal++;
-    journal(who === "baba" ? _t("Mahzene inerken babanın adamlarından biri seni gördü. Baban öğrendi.") : _t("Mahzene inerken bir cariye seni gördü. Annen öğrendi."), "olay", ["mahzen"]);
+    journal(who === "baba" ? _t("Mahzene inerken babanın adamlarından biri seni gördü. Baban öğrendi.") : _t("Mahzene inerken annenin kalfası seni gördü. Annen öğrendi."), "olay", ["mahzen"]);
     return who === "baba" ? _t("Tünelin ağzına vardığında arkandan bir ses: babanın çuhadarı! Seni selamlığa götürüyor. Baban uzun uzun bakıyor: \"Bu sarayın altında ne işin var, oğlum? Bilmediğim yolları bilen şehzade, bir gün bana da yol gösterir mi?\" Gözlerinde öfkeden çok şüphe var.\n\nBabanın sana güveni azaldı; senden çekinmeye başladı.")
-      : _t("Basamakları inerken yukarıdan bir fener: annenin cariyelerinden biri! Akşam annen seni yanına çağırıyor, sesi titriyor: \"Mahzende ne arıyorsun? O tüneller ölüme de gider, oğlum. Bir daha duymayayım.\"\n\nAnnenin sana güveni azaldı; senin için korkuyor.");
+      : _t("Basamakları inerken yukarıdan bir fener: annenin kalfası! Akşam annen seni yanına çağırıyor, sesi titriyor: \"Mahzende ne arıyorsun? O tüneller ölüme de gider, oğlum. Bir daha duymayayım.\"\n\nAnnenin sana güveni azaldı; senin için korkuyor.");
   }
   async function tunnel1() {
     MZ().used.t1 = dayIndex();

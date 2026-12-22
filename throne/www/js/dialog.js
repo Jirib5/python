@@ -10,6 +10,18 @@ const NAME_RE = /([A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'�
 const ME_RE = /^(Sen|Şehzade|You|Prince)$/;
 const SAY_AFTER = /^\s*(?:diye\s+)?(?:diyor|dedi|diyorsun|dedin|soruyor|sordu|soruyorsun|fısıldıyor|bağırıyor|gülüyor|says|said|asks|asked|whispers|you say|you ask)/i;
 
+// Uzun söz baloncuğu şişirip konuşanları kapatmasın: ortasına en yakın durakta ikiye bölünür
+const EN_COK = 125;
+function bol(x) {
+  if (x.length <= EN_COK) return [x];
+  let en = -1;
+  for (const re of [/[.!?…;:]['’”]?\s|\s\/\s/g, /,\s/g]) {
+    for (const m of x.matchAll(re)) { const k = m.index + m[0].length; if (k > 25 && x.length - k > 25 && (en < 0 || Math.abs(k - x.length / 2) < Math.abs(en - x.length / 2))) en = k; }
+    if (en > 0) break;
+  }
+  return en < 0 ? [x] : [...bol(x.slice(0, en).trim()), ...bol(x.slice(en).trim())];
+}
+
 // Bir cümleyi okunur parçalara böl: her parça bir dokunuş
 function sentences(q) {
   const raw = q.replace(/\s+/g, " ").trim().split(/(?<=[.!?…])\s+(?=[^a-zçğıöşü])/u);
@@ -18,7 +30,7 @@ function sentences(q) {
     if (out.length && (out[out.length - 1].length + s.length < 70)) out[out.length - 1] += " " + s;
     else out.push(s);
   }
-  return out.filter(Boolean).map(x => x.replace(/[,;]\s*$/, "."));   // "…," dedi: baloncukta cümle noktayla biter
+  return out.filter(Boolean).map(x => x.replace(/[,;]\s*$/, ".")).flatMap(bol);   // "…," dedi: baloncukta cümle noktayla biter
 }
 
 // text: sahnenin yazısı (kazanç satırları ayıklanmış). Konuşma değilse null döner.

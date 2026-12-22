@@ -137,7 +137,7 @@ sceneExtras.push((sc, place) => {
       const r = await sc.run({ title: h.name, minutes: 20, kind: "zihinsel", traits: { sabir: .4 }, who: place === "anne" ? "anne" : null });
       mark("kandil");
       if (place === "anne") changeRel("anne", "sevgi", 3);
-      const ilahi = h.id !== "mevlid" ? "" : place === "anne" ? _t` Annenin cariyesi Süleyman Çelebi'nin mevlidini okuyor: "Allah adın zikredelim evvela…" Annenin gözleri doluyor.` : _t` Uzaktan, camiden mevlid sesi geliyor: "Allah adın zikredelim evvela…"`;
+      const ilahi = h.id !== "mevlid" ? "" : place === "anne" ? _t` Annenin kalfası Süleyman Çelebi'nin mevlidini okuyor: "Allah adın zikredelim evvela…" Annenin gözleri doluyor.` : _t` Uzaktan, camiden mevlid sesi geliyor: "Allah adın zikredelim evvela…"`;
       sc.after(_t`Pencereden şehrin minarelerine bakıyorsun; şerefeler kandillerle donanmış.` + ilahi + _t` İçine tuhaf bir huzur doluyor.`, r);
     } });
   }

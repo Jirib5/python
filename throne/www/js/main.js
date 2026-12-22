@@ -15,6 +15,7 @@ import "./dream.js";
 import "./ulak.js";
 import { donus } from "./iz.js";
 import "./arcs.js";
+import "./sokollu.js";
 import "./events.js";
 import { weatherOf } from "./calendar.js";
 import { ambience } from "./ambience.js";
@@ -491,6 +492,7 @@ document.addEventListener("click", e => {
   if (k === "ogretici") { closeModal(); return startTutorial(); }
   if (k === "title") return showTitle();
   if (k === "speed") { S.speed = S.speed === 1 ? 5 : S.speed === 5 ? 20 : 1; render(); return ACTIONS.settings(); }
+  if (k === "olcum") return ACTIONS.olcum();
   if (k === "new") return ACTIONS.newgame();
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };

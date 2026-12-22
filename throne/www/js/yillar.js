@@ -165,7 +165,7 @@ export function drawYilBg(ctx, w, h, t, o) {
     const cx = x + s * 0.5; ctx.fillStyle = "#c9a24a"; ctx.fillRect(cx - s * 0.07, y - s * 0.03, s * 0.14, s * 0.03); ctx.fillStyle = "#f4ead2"; ctx.fillRect(cx - s * 0.025, y - s * 0.26, s * 0.05, s * 0.23); const fl = 1 + 0.1 * Math.sin(t * 11), g = ctx.createRadialGradient(cx, y - s * 0.32, 2, cx, y - s * 0.32, s * 1.5); g.addColorStop(0, "rgba(255,206,120,.5)"); g.addColorStop(1, "rgba(255,206,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#ffdc8a"; ctx.beginPath(); ctx.ellipse(cx, y - s * 0.32, s * 0.02, s * 0.055 * fl, 0, 0, 7); ctx.fill(); }
   if (o.odak) { const sz = Math.min(h * 0.85, w * 0.7); drawTalker(ctx, w * 0.5, h * 1.02, sz, "sen", { t, look: princeLook(16 + (o.yil - 1567)), expr: "dusunceli" }); }
 }
-const princeLook = age => ({ full: true, age, beard: age > 20 ? "#4a2a16" : null, beardLen: Math.max(0, (age - 19) * 0.12), mustache: age > 18, hat: "kavuk",
+const princeLook = age => ({ full: true, age, beard: age > 20 ? "#5a3018" : "#6a3a1e", beardLen: age > 20 ? (age - 19) * 0.12 : 0.26, genc: age <= 20, hat: "kavuk",
   top: age > 20 ? "#7a1f2b" : "#2f6b55", robe: age > 20 ? "#7a1f2b" : "#2f6b55", fur: "#6a4a2e", plume: true });
 
 export function drawYears(ctx, w, h, t) {
