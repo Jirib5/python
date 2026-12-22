@@ -267,7 +267,7 @@ function sonrakiHayat() { const h = H(), Y = h.yas || [], L = HAYAT_ID.filter(i 
 function sonEkran(bas, metin, iyi) {
   const h = H(), hy = HY(), sira = sonrakiHayat(), ilk = !hy && !!sira; isSil(); V.ak = null;
   V.faz = "son"; V.sahne = hy ? "yurt" : iyi ? "sehir" : "oda"; V.kart = null; V.yeni = null; V.look = iyi || hy ? null : V.look; V.efekt = null; V.ft = simdi(); $q(".hz-sec").innerHTML = ""; soz("", ""); ustYaz(); V.gec = ilk;
-  if (ilk) h.son = { ad: bas, m: metin, iyi: !!iyi }; else G.over = 1; saveRealm();
+  if (ilk) h.son = { ad: bas, m: metin, iyi: !!iyi }; else G.over = sira ? 0 : 1; saveRealm();   // yaşanacak hayat kaldıysa "Devam et" bu ekrana döner
   const g = gorulen(), y = hy ? hy.adim * hy.L.length : Math.min(48, Math.max(1, Math.ceil(h.n / 2)));
   orta(`<div class="hz-son${hy ? " hy" : ""}"><h2>${esc(bas)}</h2><p>${esc(metin)}</p>${hy ? `<div class="hz-ny">${HAYAT_ID.map(i => `<figure><canvas width="150" height="150" data-n="${i}" data-a="${g.includes(i) ? 1 : ""}"></canvas><figcaption>${g.includes(i) ? esc(hAd(i)) : "…"}</figcaption></figure>`).join("")}</div>` : `<div class="hz-oz"><span><b>${y}</b>${esc(_t("yıl"))}</span><span><b>${h.fetih.length}</b>${esc(_t("şehir"))}</span><span><b>${h.yapi.length}</b>${esc(_t("büyük eser"))}</span></div>`}
     ${ilk ? `<div class="hz-say"><i></i></div><p class="hz-pk">${esc(_t("Ya öteki yolu seçseydin?"))}</p>` : `<div class="hz-dg">${sira ? `<button type="button" class="hz-dv" data-s="hayat">${esc(_t("Bir hayat daha"))}</button>` : ""}<button type="button" class="hz-dv${sira ? " ik" : ""}" data-s="yeni">${esc(_t("Yeni şehzadeyle başla"))}</button><button type="button" class="hz-dv ik" data-s="cik">${esc(_t("Ana menü"))}</button></div>`}</div>`);

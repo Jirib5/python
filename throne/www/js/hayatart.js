@@ -23,6 +23,12 @@ function kumSaati(c, x, y, s, t, kum, don) {
   cam(); c.strokeStyle = "rgba(235,250,255,.85)"; c.lineWidth = s * 0.028; c.stroke(); for (const d of [-1, 1]) { c.fillStyle = "#8a5a20"; c.fillRect(-s * 0.54, d * s * 0.79 - s * 0.075, s * 1.08, s * 0.15); c.fillStyle = "#e6b650"; c.fillRect(-s * 0.54, d * s * 0.79 - s * 0.075, s * 1.08, s * 0.05); c.fillStyle = "#c08a34"; c.fillRect(d * s * 0.47 - s * 0.03, -s * 0.72, s * 0.06, s * 1.44); }
   c.restore();
 }
+// dergâh yapısı bir kez çizilir; gecesi karartılmış resimdir (canvas filter yavaş, eski Safari'de yok)
+let dg = null, dgK = "";
+function dergah(c, x, y, s, gece) {
+  const o = Math.min(3, c.getTransform().a || 1), k = [Math.round(s), gece, o].join(); if (k !== dgK) { dgK = k; dg = document.createElement("canvas"); dg.width = Math.ceil(s * 1.6 * o); dg.height = Math.ceil(s * 1.2 * o); const g = dg.getContext("2d"); g.scale(o, o); g.translate(s * 0.8, s); YAPI.medrese(g, s, 0); P(g, "#2f8a80", [-s * 0.1, -s * 0.4], [s * 0.1, -s * 0.4], [s * 0.07, -s * 0.62], [0, -s * 0.76], [-s * 0.07, -s * 0.62]); if (gece) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(12,10,44,.34)"; g.fillRect(-s, -s, s * 2, s * 2); } }
+  c.drawImage(dg, x - s * 0.8, y - s, dg.width / o, dg.height / o);
+}
 // o: { y0, y1, yuzler: [{w, look, g}], yuz: yıl => görünüş, azalt }
 export function donusCiz(c, w, h, u, t, o) {
   const m = Math.min(w, h), x = w / 2, y = h * (w < h ? 0.46 : 0.5), R = Math.hypot(w, h) / 2, hiz = yum((u - 1.6) / 2.4), az = o.azalt;
@@ -79,7 +85,7 @@ const YURT = {
   dervis(c, w, h, t, n) {
     const sb = n > 0.66; c.fillStyle = sb ? lin(c, 0, h * 0.7, [0, "#7a9ad0"], [0.6, "#f8c8a8"], [1, "#fdebc8"]) : lin(c, 0, h * 0.7, [0, "#141a44"], [0.7, "#4a3f7a"], [1, "#a8708a"]); c.fillRect(0, 0, w, h);
     if (!sb) { for (let i = 0; i < 70; i++) O(c, `rgba(255,250,225,${0.2 + 0.7 * Math.abs(Math.sin(t * 0.8 + i))})`, rs(i) * w, rs(i + 9) * h * 0.5, h * 0.0035); c.save(); c.globalCompositeOperation = "screen"; isik(c, w * 0.76, h * 0.2, h * 0.4, "230,226,255", 0.5); c.restore(); O(c, "#fdf6dc", w * 0.76, h * 0.2, h * 0.07); } else bulut(c, w, h, t);
-    tepe(c, w, h * 0.55, h, sb ? "#9aa880" : "#2a2c54", h * 0.05, 0.24, 2); const s = Math.min(h * 0.72, w * 0.9), x = w * (w < h ? 0.5 : 0.3); c.save(); c.translate(x, h * 0.72); if (!sb) c.filter = "brightness(.72)"; YAPI.medrese(c, s, t); c.fillStyle = "#2f8a80"; P(c, "#2f8a80", [-s * 0.1, -s * 0.4], [s * 0.1, -s * 0.4], [s * 0.07, -s * 0.62], [0, -s * 0.76], [-s * 0.07, -s * 0.62]); c.restore(); if (!sb) { c.save(); c.globalCompositeOperation = "screen"; isik(c, x, h * 0.68, h * 0.24, "255,190,100", 0.75); c.restore(); }
+    tepe(c, w, h * 0.55, h, sb ? "#9aa880" : "#2a2c54", h * 0.05, 0.24, 2); const s = Math.min(h * 0.72, w * 0.9), x = w * (w < h ? 0.5 : 0.3); dergah(c, x, h * 0.72, s, !sb); if (!sb) { c.save(); c.globalCompositeOperation = "screen"; isik(c, x, h * 0.68, h * 0.24, "255,190,100", 0.75); c.restore(); }
     for (let i = 0; i < 5; i++) { const a = w * [0.03, 0.12, 0.62, 0.9, 0.98][i], b = h * [0.34, 0.24, 0.2, 0.3, 0.38][i]; c.fillStyle = sb ? "#3f6a48" : "#17243c"; c.beginPath(); c.moveTo(a, h * 0.74 - b); c.quadraticCurveTo(a + b * 0.16, h * 0.7, a + b * 0.09, h * 0.76); c.lineTo(a - b * 0.09, h * 0.76); c.quadraticCurveTo(a - b * 0.16, h * 0.7, a, h * 0.74 - b); c.fill(); }
     c.fillStyle = lin(c, h * 0.72, h, [0, sb ? "#7f9a58" : "#3a4a48"], [1, sb ? "#42602e" : "#16241e"]); c.fillRect(0, h * 0.73, w, h); const gs = Math.round(26 + n * 60); for (let i = 0; i < gs; i++) { const y = h * (0.77 + rs(i + 40) * 0.23); cicek(c, rs(i) * w + Math.sin(t + i) * 2, y, h * (0.03 + (y / h - 0.77) * 0.16), ["#d8344a", "#f2a0ac", "#f6e2c0", "#c22540"][i % 4]); }
     if (!sb) for (let i = 0; i < 22; i++) { const a = Math.abs(Math.sin(t * 1.3 + i * 2)); O(c, `rgba(255,240,140,${a})`, (rs(i) + Math.sin(t * 0.3 + i) * 0.03) * w, h * (0.55 + rs(i + 5) * 0.35) + Math.cos(t * 0.5 + i) * 9, h * 0.005); }

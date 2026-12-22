@@ -3169,3 +3169,4 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .hz-un.on { animation-delay: .15s; } #hz .hz-un.on h2 { font-size: clamp(30px, 6vw, 46px); }
 .hz-hiz span { font-size: 15px; font-weight: 700; }
 .hz-hat.is { height: 12px; bottom: 8px; width: min(320px, 60vw); pointer-events: none; } .hz-hat.is i { transition: none; }
+.ni-ht { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 4px 0 10px; } .ni-ht figure { margin: 0; width: 92px; text-align: center; } .ni-ht canvas { width: 76px; height: 76px; } .ni-ht figcaption { font-size: 14px; line-height: 1.15; }

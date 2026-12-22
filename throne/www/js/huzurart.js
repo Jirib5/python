@@ -190,12 +190,19 @@ export function denizSavasi(c, w, h, t, D) {
   if (D.atis) atisCiz(c, h, t - D.atis.t0, bx + S * 0.8, by - S * 0.12, D.atis.ok ? dx : w * 0.72, D.atis.ok ? dy - S * 0.12 : dy + S * 0.2, D.atis.ok, h * 0.2);
 }
 // meydan: hat 0 (bozgun) – 1 (zafer)
+// kalabalık ordu: her asker sekiz karelik hazır resimden yürür
+const AK = new Map();
+function askerR(c, s, renk, o) {
+  const d = Math.min(3, c.getTransform().d || 1), f = Math.floor(o.t * 9 / TAU * 8) & 7, k = [Math.round(s * 2), renk, o.cult, o.walk, o.silah, f, d].join(); let r = AK.get(k);
+  if (!r) { if (AK.size > 260) AK.clear(); r = document.createElement("canvas"); r.width = Math.ceil(s * 1.7 * d); r.height = Math.ceil(s * 2 * d); const g = r.getContext("2d"); g.scale(d, d); g.translate(s * 0.85, s * 1.7); asker(g, 0, 0, s, renk, { ...o, t: f / 8 * TAU / 9 }); AK.set(k, r); }
+  c.drawImage(r, -s * 0.85, -s * 1.7, r.width / d, r.height / d);
+}
 export function meydan(c, w, h, t, D) {
   const g = h * 0.5; c.fillStyle = lin(c, 0, g, [0, "#6aa4c8"], [1, "#f2e2b4"]); c.fillRect(0, 0, w, g); c.fillStyle = "#8ba06a"; c.beginPath(); c.moveTo(0, g + 4); for (let i = 0; i <= 30; i++) c.lineTo(i / 30 * w, g - h * 0.05 * (1 + Math.sin(i * 0.45))); c.lineTo(w, g + 4); c.fill(); c.fillStyle = lin(c, g, h, [0, "#a9ae62"], [1, "#5a6a34"]); c.fillRect(0, g, w, h - g);
   const X = w * (0.2 + D.hat * 0.6), L = [];
   for (let r = 0; r < 4; r++) for (let i = 0; i < 7; i++) { const y = h * (0.6 + r * 0.095), s = h * (0.15 + r * 0.022), a = w * 0.05; L.push([y, s, X - a * (i + 0.45) - r * 7, 1, r, i], [y, s, X + a * (i + 0.45) + r * 7, -1, r, i]); }
   L.sort((p, q) => p[0] - q[0]);
-  for (const [y, s, x, d, r, i] of L) { if (x < -s || x > w + s) continue; const k = i < 2 ? 1 : 0.4, kac = D.bit && (D.bit === 1) === (d < 0) ? (t - D.bitT) * w * 0.32 : 0; c.save(); c.translate(x + Math.sin(t * 7 + i * 2 + r) * s * 0.05 * k - d * kac, y); c.scale(kac ? -d : d, 1); asker(c, 0, 0, s, d > 0 ? D.biz || (r % 2 ? "#a8282e" : "#234a86") : D.col, { cult: d > 0 ? "osm" : D.cult, t: t + rs(i + r * 7), walk: D.bit ? 1 : 0.6, silah: i < 2 ? "kilic" : "mizrak" }); c.restore(); if (i === 4 && r % 2) banner(c, x, y - s * 0.8, s * 0.6, d > 0 ? D.biz || "#b3312c" : D.col, t, d > 0 ? "osm" : D.cult); }
+  for (const [y, s, x, d, r, i] of L) { if (x < -s || x > w + s) continue; const k = i < 2 ? 1 : 0.4, kac = D.bit && (D.bit === 1) === (d < 0) ? (t - D.bitT) * w * 0.32 : 0; c.save(); c.translate(x + Math.sin(t * 7 + i * 2 + r) * s * 0.05 * k - d * kac, y); c.scale(kac ? -d : d, 1); askerR(c, s, d > 0 ? D.biz || (r % 2 ? "#a8282e" : "#234a86") : D.col, { cult: d > 0 ? "osm" : D.cult, t: t + rs(i + r * 7), walk: D.bit ? 1 : 0.6, silah: i < 2 ? "kilic" : "mizrak" }); c.restore(); if (i === 4 && r % 2) banner(c, x, y - s * 0.8, s * 0.6, d > 0 ? D.biz || "#b3312c" : D.col, t, d > 0 ? "osm" : D.cult); }
   for (let i = 0; i < 26; i++) { const v = (t * 0.7 + rs(i)) % 1; O(c, `rgba(214,196,150,${0.3 * (1 - v)})`, X + (rs(i + 2) - 0.5) * w * 0.26, h * (0.64 + rs(i + 5) * 0.32) - v * h * 0.08, h * (0.02 + v * 0.045)); }
   if (!D.bit) for (let i = 0; i < 5; i++) { const q = (t * 3 + i * 0.37) % 1; if (q < 0.35) { c.strokeStyle = `rgba(255,245,200,${1 - q / 0.35})`; c.lineWidth = 2.5; const x = X + (rs(i + Math.floor(t * 3)) - 0.5) * w * 0.07, y = h * (0.55 + rs(i + 9) * 0.32), r = h * 0.03; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); } }
 }
