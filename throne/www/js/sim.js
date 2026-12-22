@@ -207,8 +207,8 @@ export async function sleep(minutes) {
   let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
   if (slept < 360) text += _t(" Kısa bir uykuydu; tam dinlenemedin.");
   journal(text, "beden");
-  if (hooks.dreamWake) hooks.dreamWake(slept);
-  if (S.w.counters.yolda_toast) { S.w.counters.yolda_toast = 0; (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Uyandığında baban saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news"); }
+  if (hooks.dreamWake && !R.ulakUyku) hooks.dreamWake(slept);
+  if (S.w.counters.sabah === 1 && !R.scene && hooks.ulakAc) hooks.ulakAc();   // "Baban yok"
   hooks.render();
 }
 // Uykudan erken kalkmak: hedefe varmadan sarmayı bitirir.
@@ -254,16 +254,12 @@ function worldMinute() {
   // İlk gece saraya gizli bir ulak gelir. Oyuncu yalnızca gördüğünü bilir.
   if (m === C.NEWS_NIGHT && !c.haber) {
     c.haber = 1;
-    if (S.p.state === "uyanik") {
-      journal(_t("Gece avluya tozlu atlılar girdi. Babanın dairesinin önünde meşaleler yandı, kapı uzun süre kapalı kaldı. Ne olduğunu kimse söylemedi."), "gozlem", ["ulak"]);
-      hooks.toast(_t("Avludan nal sesleri geliyor. Babanın kapısında meşaleler yanıyor."));
-    }
+    if (hooks.ulakGel) hooks.ulakGel();   // ulak.js: gece sahnesi (uyuyorsan nal sesiyle uyanırsın)
   }
   if (m === C.NEWS_MORNING && c.baba_yolda && !c.yolda_haber) {
     c.yolda_haber = 1;
     journal(_t("Sabah, babanın gece birkaç adamıyla saraydan ayrıldığını öğrendin. Nereye gittiğini kimse söylemiyor; saray her zamankinden sessiz."), "olay", ["yolda"]);
-    if (S.p.state === "uyanik") (hooks.notice || hooks.toast)(_t("Baban saraydan ayrıldı"), _t("Baban gece saraydan ayrılmış. Nereye gittiğini kimse söylemiyor."), "news");
-    else c.yolda_toast = 1;
+c.sabah = 1;   // ulak.js: "Baban yok" sahnesi, oyuncu boşa çıkınca
   }
 }
 

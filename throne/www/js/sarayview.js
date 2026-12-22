@@ -5,6 +5,7 @@ import { _t } from "./i18n.js";
 import { COUNTRIES } from "./world.js";
 import { person } from "./life.js";
 import { sarayZemin, kadirga2 } from "./sarayart.js";
+import { house, mosque, tree, cypress } from "./zengin.js";
 import { soldier, banner, galley } from "./worldmap.js";
 
 const TAU = Math.PI * 2;
@@ -71,7 +72,7 @@ export function layout(w, h, top, left = 0) {
   const avail = Math.max(120, h - top - 6), aw = Math.max(200, w - left);
   // telefonda boy kısadır: üstteki açık denizin bir kısmı kırpılır, saray büyür
   const crop = avail < 420 ? 30 : 0, s = Math.min(aw / SW, avail / (SH - crop));
-  V = { s, ox: left + (aw - SW * s) / 2, oy: top + (avail - (SH - crop) * s) / 2 - crop * s };
+  V = { s, ox: left + (aw - SW * s) / 2, oy: top + Math.min(h > w * 1.2 ? 70 : 1e4, (avail - (SH - crop) * s) / 2) - crop * s };
   return V;
 }
 export function hallAt(sx, sy) {
@@ -105,6 +106,22 @@ function smoke(c, x, y, s, t, col) {
 
 // ------------------------------------------------------------ sahne
 // o: { t, k (ay geçişi 0..1 veya null), hover, badges:{id:{t,c}}, season:"kis|bahar|yaz|guz", war, men, ships, gold, net, nizam, col, cult, cap }
+// Dik tutulan telefonda sarayın altı boş kalmasın: sur dışındaki İstanbul mahallesi, sokaklar, mescit ve bostanlar
+let MH = { key: "", cv: null, y1: 0 };
+function mahalle(c, alt, S) {
+  const y0 = 660, y1 = Math.min(3000, Math.ceil(alt / 200) * 200 + 60), X0 = -40, W = 1100, key = S + y1;
+  if (MH.key !== key) {
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = y1 - y0; const g = cv.getContext("2d"), kar = S === "kis"; g.translate(-X0, -y0);
+    g.fillStyle = kar ? "#e6ece8" : S === "guz" ? "#a89a5c" : "#8fa85e"; g.fillRect(X0, y0, W, y1 - y0);
+    for (let y = 806, r = 0; y < y1 + 150; y += 158, r++) {
+      g.fillStyle = kar ? "#d6d2c4" : "#d8c8a0"; g.fillRect(X0, y + 4, W, 24); g.strokeStyle = "rgba(120,100,60,.25)"; g.lineWidth = 1; for (let x = X0; x < X0 + W; x += 34) { g.beginPath(); g.moveTo(x + (r % 2) * 17, y + 4); g.lineTo(x + (r % 2) * 17, y + 28); g.stroke(); }
+      for (let i = 0; i < 9; i++) { const q = Math.abs(Math.sin(i * 12.9 + r * 78.2) * 43758.5) % 1, x = X0 + 14 + i * 122 + q * 14; if (r % 3 === 1 && i === 4) { mosque(g, x + 50, y, 92, 0); continue; } if (q < 0.16) { tree(g, x + 40, y, 26, 0); cypress(g, x + 78, y, 84, 0); continue; } house(g, x, y, 92 + q * 18, 78 + q * 22, ["#a8452f", "#b5523a", "#8e3a28"][(i + r) % 3], q > 0.7); }
+    }
+    if (kar) { g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(X0, y0, W, y1 - y0); }
+    MH = { key, cv, y1 };
+  }
+  c.drawImage(MH.cv, X0, y0);
+}
 export function drawPalace(ctx, w, h, top, o) {
   layout(w, h, top, o.left || 0);
   const { t } = o, S = o.season || "yaz";
@@ -138,6 +155,7 @@ export function drawPalace(ctx, w, h, top, o) {
   // Sarayburnu, surlar, avlular ve bütün yapılar: sarayart.js (durağan katman)
   const PD = (o.pad && o.pad.done) || {}, PW = (o.pad && o.pad.work) || [], DR = o.dr || {};
   const kilit = new Set(HALLS.filter(H => (H.lock && DR[H.id] !== 1) || (o.kilit && o.kilit.has(H.id))).map(H => H.id));
+  const alt = (h - V.oy) / V.s; if (alt > 690) mahalle(c, alt, S);
   sarayZemin(c, V.s, { S, PD, PW, dr: DR, kilit });
   osmFlag(c, 750, 82, 8, t + 0.5); osmFlag(c, 958, 96, 8, t + 1.2); osmFlag(c, 24, 46, 10, t); osmFlag(c, 456, 548, 11, t); osmFlag(c, 556, 548, 11, t + 1); osmFlag(c, 764, 452, 9, t + 0.4);
   // rıhtımda kızaktaki gemiler: kaburgalar yükselir
@@ -254,14 +272,35 @@ function tug(c, x, y, h, t) {
   const sw = Math.sin(t * 2) * 3;
   for (let j = 0; j < 3; j++) { c.fillStyle = j === 1 ? "#7a1c14" : "#2a1a12"; c.beginPath(); c.moveTo(x - 4, y - h + 2 + j * 7); c.quadraticCurveTo(x + sw, y - h + 14 + j * 7, x - 5 + sw, y - h + 20 + j * 7); c.quadraticCurveTo(x + 5 + sw, y - h + 14 + j * 7, x + 4, y - h + 2 + j * 7); c.fill(); }
 }
+// kalyon: yüksek kıçlı küreksiz gövde, top lombarları, rüzgârla şişmiş kare yelkenler, kırmızı sancak
 function galleon(c, x, y, s, col, t, dir) {
-  c.save(); c.translate(x, y + Math.sin(t * 1.6 + x) * s * 0.03); c.scale(dir, 1);
-  c.fillStyle = "#4a3020"; c.beginPath(); c.moveTo(-s * 0.7, -s * 0.12); c.lineTo(s * 0.7, -s * 0.12); c.lineTo(s * 0.55, s * 0.12); c.lineTo(-s * 0.6, s * 0.12); c.closePath(); c.fill();
-  c.fillRect(-s * 0.7, -s * 0.32, s * 0.28, s * 0.2);
-  c.strokeStyle = "#3a2614"; c.lineWidth = s * 0.04; c.beginPath(); for (const mx of [-0.3, 0.05, 0.4]) { c.moveTo(s * mx, -s * 0.12); c.lineTo(s * mx, -s * 1.05); } c.stroke();
-  c.fillStyle = "#f1e6cc"; for (const mx of [-0.3, 0.05, 0.4]) { c.fillRect(s * mx - s * 0.16, -s * 0.95, s * 0.32, s * 0.28); c.fillRect(s * mx - s * 0.13, -s * 0.6, s * 0.26, s * 0.28); }
-  c.fillStyle = col; c.beginPath(); c.moveTo(s * 0.05, -s * 1.05); c.lineTo(s * 0.25, -s * 1.0 + Math.sin(t * 5) * s * 0.03); c.lineTo(s * 0.05, -s * 0.95); c.fill();
+  c.save(); c.translate(x, y + Math.sin(t * 1.6 + x) * s * 0.03); c.scale(dir * s, s); c.lineJoin = "round"; const px = 1 / s;
+  c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(0, 0.15, 0.82, 0.05, 0, 0, TAU); c.fill();
+  // direkler ve yelkenler gövdenin arkasında
+  for (const [mx, mh, k] of [[-0.36, 0.95, 0.8], [0.04, 1.22, 1], [0.42, 1, 0.84]]) {
+    c.fillStyle = "#4a2c14"; c.fillRect(mx - 0.015, -mh, 0.03, mh - 0.1);
+    for (const [yy, ww, hh] of [[-mh + 0.08, 0.13 * k, 0.26 * k], [-mh + 0.4 * k + 0.02, 0.18 * k, 0.36 * k]]) { c.strokeStyle = "#5a3418"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(mx - ww - 0.03, yy); c.lineTo(mx + ww + 0.03, yy); c.stroke(); c.fillStyle = "#f4ead2"; c.strokeStyle = "#b8a47c"; c.lineWidth = Math.max(px * 0.7, 0.008); c.beginPath(); c.moveTo(mx - ww, yy); c.lineTo(mx + ww, yy); c.quadraticCurveTo(mx + ww + 0.1, yy + hh * 0.55, mx + ww + 0.02, yy + hh); c.quadraticCurveTo(mx + 0.06, yy + hh * 0.86, mx - ww + 0.02, yy + hh); c.quadraticCurveTo(mx - ww + 0.08, yy + hh * 0.5, mx - ww, yy); c.fill(); c.stroke(); }
+    c.fillStyle = "#c0212e"; c.beginPath(); c.moveTo(mx, -mh); c.lineTo(mx - 0.17, -mh + 0.035 + Math.sin(t * 5 + mx * 9) * 0.02); c.lineTo(mx, -mh + 0.08); c.fill();
+  }
+  c.fillStyle = "#6a3e20"; c.strokeStyle = "#2e180a"; c.lineWidth = Math.max(px * 0.8, 0.012); c.beginPath(); c.moveTo(-0.8, -0.46); c.lineTo(-0.5, -0.42); c.lineTo(-0.46, -0.26); c.quadraticCurveTo(0, -0.14, 0.46, -0.26); c.lineTo(0.5, -0.32); c.lineTo(0.72, -0.34); c.quadraticCurveTo(0.68, 0.06, 0.46, 0.14); c.lineTo(-0.56, 0.14); c.quadraticCurveTo(-0.72, 0.04, -0.8, -0.46); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = "#d8ab3c"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(-0.77, -0.3); c.lineTo(-0.48, -0.17); c.quadraticCurveTo(0, -0.06, 0.48, -0.17); c.lineTo(0.7, -0.24); c.stroke();
+  c.fillStyle = "#b0222e"; c.fillRect(-0.76, -0.44, 0.24, 0.05); for (let i = 0; i < 3; i++) { c.fillStyle = "#ffd98a"; c.fillRect(-0.735 + i * 0.075, -0.37, 0.045, 0.06); }
+  for (let i = 0; i < 7; i++) { c.fillStyle = "#1c0e06"; c.fillRect(-0.44 + i * 0.14, -0.065 + Math.abs(i - 3) * -0.008, 0.055, 0.055); }
+  c.strokeStyle = "#5a3418"; c.lineWidth = 0.028; c.beginPath(); c.moveTo(0.68, -0.32); c.lineTo(0.98, -0.52); c.stroke();
+  c.fillStyle = "#c0212e"; c.beginPath(); c.moveTo(-0.78, -0.46); c.lineTo(-0.8, -0.72); c.lineTo(-1.02, -0.66 + Math.sin(t * 4) * 0.02); c.lineTo(-0.8, -0.58); c.fill();
   c.restore();
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 export const playerLook = G => { const k = COUNTRIES[G.player] || {}; return { col: k.col || "#b3312c", cult: k.cult || "osm" }; };
+
+// Tersane düğmelerinde emoji yerine geminin kendisi
+const GI = {};
+export function gemiIkon(id, col = "#b0222e") {
+  if (!GI[id]) {
+    const cv = document.createElement("canvas"); cv.width = 168; cv.height = 112; const c = cv.getContext("2d");
+    c.fillStyle = "#3f7894"; c.beginPath(); c.ellipse(84, 96, 78, 11, 0, 0, TAU); c.fill();
+    if (id === "kal") galleon(c, 84, 88, 66, col, 1, 1); else kadirga2(c, 82, 82, id === "bas" ? 88 : id === "mav" ? 84 : 78, 1, 1, { n: id === "bas" ? 18 : id === "mav" ? 12 : 14, hull: id === "mav" ? "#5a3a22" : id === "bas" ? "#8a5a2a" : undefined });
+    GI[id] = cv.toDataURL();
+  }
+  return `<img src="${GI[id]}" alt="" width="66" height="44">`;
+}

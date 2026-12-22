@@ -922,9 +922,9 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 #rw-zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(26, 6, 10, .8); color: var(--gold-hi); font-size: 22px; cursor: pointer; }
 /* listeler */
 .rw-table { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow: auto; }
-.rw-row { display: grid; grid-template-columns: 14px 1.3fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--cream); font: 14px var(--sans); cursor: pointer; }
+.rw-row { display: grid; grid-template-columns: 14px 1.3fr 1fr 1fr 1fr 64px; gap: 8px; align-items: center; text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--cream); font: 14px var(--sans); cursor: pointer; }
 .rw-row i { width: 12px; height: 16px; border-radius: 2px 2px 6px 6px; background: var(--c); }
-.rw-row em { font-style: normal; font-size: 12px; color: var(--gold); }
+.rw-row em { font-style: normal; text-align: right; font-size: 12px; color: var(--gold); }
 .rw-row:hover { border-color: var(--gold); }
 .rw-chron { max-height: 60vh; overflow: auto; }
 .rw-ch { padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -2638,3 +2638,17 @@ details.rwc-more[open] > summary { opacity: .7; }
 @media (max-height: 480px) { .bov.zar .bpanel { width: min(470px, 100%); padding: 8px 10px; } .bov.zar .bopp { width: 40px; height: 46px; } .bov.zar .bhead { margin-bottom: 4px; } .bov.zar .bsay { min-height: 1.3em; font-size: 13px; } .bov.zar .zcv { aspect-ratio: 520/250; max-height: 52vh; } .bov.zar .zbtn { min-height: 36px; margin-top: 6px; } .bov.zar .bfoot { margin-top: 4px; } }
 
 @media (min-width: 900px) and (min-height: 600px) { .bov.zar .bpanel, .bov.mang .bpanel, .bov.mangala .bpanel { width: min(720px, 100%); } .bov .bopp { width: 92px; height: 104px; } }
+
+.pn-ship > i img { width: 74px; height: 50px; display: block; margin: 0 auto; }
+.pn-slip > i img { width: 42px; height: 28px; display: block; margin: 0 auto; }
+.pn-ship.lock > i img { filter: grayscale(.8) brightness(.7); }
+
+/* gece gelen ulak: tam ekran sahne */
+.ulak { position: fixed; inset: 0; z-index: 400; background: #0a0e20; animation: ulakin .5s ease-out; transition: opacity .45s; }
+.ulak.out { opacity: 0; }
+@keyframes ulakin { from { opacity: 0; } }
+.ulak canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ulk { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 24px)); padding: 16px 20px; border-radius: 14px; background: rgba(24,8,16,.88); border: 1px solid rgba(232,194,122,.45); color: var(--cream); }
+.ulk small { color: var(--gold); font-size: 13px; } .ulk h2 { margin: 2px 0 6px; color: var(--gold); font-size: 24px; } .ulk p { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
+.ulb { display: flex; flex-wrap: wrap; gap: 8px; } .ulb .b { min-height: 44px; }
+@media (max-height: 480px) { .ulk { left: auto; right: 10px; transform: none; padding: 12px 16px; width: 42%; bottom: 10px; } .ulk h2 { font-size: 18px; margin: 0 0 2px; } .ulk small { display: none; } .ulk p { font-size: 14px; line-height: 1.35; margin-bottom: 7px; } }

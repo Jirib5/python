@@ -138,7 +138,7 @@ export function donanmaHtml(g) {
   const D = g.court && g.court.dn; if (!D) return "";
   const av = avgGov(g);
   return `<div class="dn-box"><p class="ik-l">🪵 ${esc(_t("Gövde"))} ${bar(av)} <em>${Math.round(av)}</em></p>`
-    + `<p class="ik-l">🚣 ${esc(_t("Kürek ehli"))} ${bar(D.kur)} <em>${Math.round(D.kur)}</em> · ${esc(KUR[D.us].ic + " " + KUR[D.us].t())}</p>`
+    + `<p class="ik-l">⚓ ${esc(_t("Kürek ehli"))} ${bar(D.kur)} <em>${Math.round(D.kur)}</em> · ${esc(KUR[D.us].ic + " " + KUR[D.us].t())}</p>`
     + `<p class="ik-l">🛢 ${esc(_t("Kereste ve zift"))} ${bar(D.ted, 40, 15)} <em>${Math.round(D.ted)}</em>${D.ted < 8 ? " · " + esc(_t("kızaklar duruyor")) : ""}</p>`
     + `<p class="rw-tip">${esc(_t("Gemiler denizde yıpranır, tersaneli limanda kereste ve zift harcayarak onarılır. Çürük gövde ve boş kürek sıraları deniz gücünü düşürür."))}</p></div>`;
 }

@@ -214,7 +214,7 @@ SCENES.oda = () => {
     sc.after(_t("Kalem elinde donup kalıyorsun. Ordudan bir mektup ve ardından okunan bir Fatiha: ölünün ardından okunur. Ferman padişahtan değil, Sokollu Paşa'dan: çünkü padişah artık mühür basamıyor. Sancaksız, davulsuz bir gece yolculuğu ve Üsküdar'a kadar hazır atlar… Bu acele tek bir haber demek.\n\nDeden ölmüş olmalı. Sokollu Paşa bunu ordudan saklıyor; baban tahta oturmaya gidiyor.\n\nKâğıdı kandilde yakıyorsun. Bu sırrı kimseye söylemeyeceksin."));
   }
   function bed() {
-    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
+    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); if (hooks.ulakAc && (S.w.counters.ulak === 1 || S.w.counters.sabah === 1)) { hooks.closeScene && hooks.closeScene(); hooks.ulakAc(); return; } sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
     acts.push({ text: _t("Vazgeç"), small: true });
     modal(_t("Ne kadar uyuyacaksın?"), _t("Uyurken saat hızla akar. İstersen erken kalkabilirsin."), acts);
   }

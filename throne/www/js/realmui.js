@@ -60,7 +60,7 @@ import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
-import { drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
+import { gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
@@ -416,7 +416,7 @@ function fleetMixHtml(f) {
   const rows = SHIPS.filter(s => (m[s.id] || 0) > 0.001).map(s => `<span><small><i class="rw-ud" style="background:${SCOL[s.id]}"></i>${esc(s.n())}</small><b>${Math.round(f.n * m[s.id])}</b></span>`).join("");
   return `<div class="rw-mix">${bar}${rows}<p class="rw-tip">${esc(_t("Deniz gücü"))}: <b>×${(fleetMul(G, f) * navMul(G, f)).toFixed(2)}</b>${govHtml(G, f)}${isYard(G, f.p) && !f.path ? ` · <button type="button" class="b s" data-rw="yard" data-arg="${f.p}">${esc(_t("Tersane"))}</button>` : ""}</p></div>`;
 }
-const SICON = { kad: "🚣", bas: "🛶", mav: "⛴", kal: "⛵" };
+const SICON = { get kad() { return gemiIkon("kad"); }, get bas() { return gemiIkon("bas"); }, get mav() { return gemiIkon("mav"); }, get kal() { return gemiIkon("kal"); } };
 function yardHtml(p) {
   const P = ensurePad(G), q = P.yard.filter(o => o.p === p), cap = slipways(G, p), me = G.c[G.player];
   const slots = Array.from({ length: cap }, (_, i) => { const o = q[i]; return o ? `<div class="pn-slip on" title="${o.left} ${esc(_t("ay kaldı"))}"><i>${SICON[o.id] || "⛵"}</i><b>${o.n}</b>${mbar((1 - o.left / o.tot) * 100, "#c8a24a")}<small>⏳ ${o.left}</small></div>` : `<div class="pn-slip" title="${esc(_t("boş kızak"))}"><i>▭</i></div>`; }).join("");

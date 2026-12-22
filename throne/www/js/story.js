@@ -125,7 +125,7 @@ minuteListeners.push(m => {
       gains: [[_t("Taht hazırlığı"), pct(100)]],
       buttons: [{ text: _t("Tahta çık"), main: true, fn: () => hooks.reign && hooks.reign() }, { text: _t("Biraz daha kal") }] });
   }
-  if (S.w.chapter === 1 && k.baba_yolda && S.p.state === "uyanik" && !R.scene) {
+  if (S.w.chapter === 1 && k.baba_yolda && k.sabah !== 1 && !R.ulakAcik && S.p.state === "uyanik" && !R.scene) {
     S.w.chapter = 2;
     hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));
   }
