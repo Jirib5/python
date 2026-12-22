@@ -649,7 +649,7 @@ function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;
   const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * tech(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * (hooksR.fleetMul ? hooksR.fleetMul(g, f) : 1) * rnd(0.75, 1.25);
   const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
-  const n0A = A.n, n0B = B.n;
+  const n0A = A.n, n0B = B.n, eski = [A, B].map(f => ({ f, n: f.n, mor: f.mor, p: f.p, at: f.at, path: f.path && { ...f.path }, carry: [...(f.carry || [])], ord: (f.carry || []).map(id => g.armies.find(x => x.id === id)).filter(Boolean).map(a => ({ a, n: a.n, p: a.p, ship: a.ship })) }));
   W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);
   L.n = Math.round(L.n * (1 - rnd(0.35, 0.6) - (1 - r) * 0.3)); L.mor = 0.2;
   // gemideki askerler de kaybedilir
@@ -657,21 +657,41 @@ function navalBattle(g, A, B) {
     const lostFrac = 1 - f.n / (f === A ? n0A : n0B);
     for (const id of f.carry || []) { const a = g.armies.find(x => x.id === id); if (a) a.n = Math.round(a.n * (1 - lostFrac)); }
   }
-  if (L.n < 5) { for (const id of L.carry || []) { const a = g.armies.find(x => x.id === id); if (a) a.n = 0; } L.n = 0; }
-  else if (L.path) { // geri dön
-    let best = null, bd = Infinity;
-    for (const p of PIDS) if (GEO.isPort[p] && g.owner[p] === L.o) { const sp = seaPath(L.path ? L.path.to : L.p, p); if (sp && sp.len < bd) { bd = sp.len; best = p; } }
-    if (best) { const from = L.path.nodes[L.path.done]; L.path = null; L.p = best; for (const id of L.carry) { const a = g.armies.find(x => x.id === id); if (a) { a.p = best; a.ship = null; } } L.carry = []; void from; }
-  }
+  filoCek(g, L);
   addScore(g, W.o, L.o, 2);
+  const yerAd = nearestPortName(eski[0].path ? nodeXY(eski[0].path.nodes[eski[0].path.done]) : pxy(eski[0].p));
   if (W.o === g.player) g.stats.navWon++;
   g.c[W.o].pres += 3; g.c[L.o].pres -= L.o === g.player ? 4 : 1;   // batan donanma şanı götürür
-  const where = nearestPortName(fposNaval(A));
+  const where = yerAd;
   const res = { kind: "naval", p: where.id, A: { o: A.o, n0: n0A, n1: A.n }, B: { o: B.o, n0: n0B, n1: B.n }, win: aWin ? "A" : "B", league: !!(A.league || B.league), armada: !!(A.armada || B.armada) };
   logEv(g, where.name + _t(" deniz savaşı"), COUNTRIES[W.o].short + _t(" donanması ") + where.name + _t(" açıklarında ") + COUNTRIES[L.o].short + _t(" donanmasını yendi. Batan gemiler: ") + (n0A - A.n) + " / " + (n0B - B.n) + ".", "savas", [W.o, L.o]);
+  res.geri = { A, B, eski, oran: sA / sB, log: g.log && g.log.slice(-1).find(e => e.t === where.name + _t(" deniz savaşı")) };
   return res;
 }
-function fposNaval(f) { return f.path ? nodeXY(f.path.nodes[f.path.done]) : pxy(f.p); }
+// yenilen donanma: beş gemiden azsa dağılır, yoldaysa en yakın kendi limanına döner
+function filoCek(g, L) {
+  if (L.n < 5) { for (const id of L.carry || []) { const a = g.armies.find(x => x.id === id); if (a) a.n = 0; } L.n = 0; return; }
+  if (!L.path) return;
+  let best = null, bd = Infinity;
+  for (const p of PIDS) if (GEO.isPort[p] && g.owner[p] === L.o) { const sp = seaPath(L.path.to, p); if (sp && sp.len < bd) { bd = sp.len; best = p; } }
+  if (best) { L.path = null; L.p = best; for (const id of L.carry) { const a = g.armies.find(x => x.id === id); if (a) { a.p = best; a.ship = null; } } L.carry = []; }
+}
+// Kareli denizde (meydan.js) oynanan savaşın sonucunu donanmaya ve saltanata yazar; s oyuncunun tarafı
+export function denizYaz(g, b, s, r) {
+  const G0 = b.geri, d = s === "A" ? "B" : "A", ben = G0[s], dus = G0[d], kazandi = b.win === s, sik = v => Math.max(0.1, Math.min(1, v));
+  for (const e of G0.eski) {
+    const f = e.f, k = f === ben ? r.benK : r.dusK; f.p = e.p; f.at = e.at; f.path = e.path; f.carry = e.carry.slice(); f.n = Math.round(e.n * (1 - k)); f.mor = sik(e.mor + ((f === ben) === r.kaz ? 0.1 : -0.5)); if (!g.fleets.includes(f)) g.fleets.push(f);
+    for (const o of e.ord) { o.a.n = Math.round(o.n * (1 - k)); o.a.p = o.p; o.a.ship = o.ship; if (!g.armies.includes(o.a)) g.armies.push(o.a); }
+  }
+  filoCek(g, r.kaz ? dus : ben);
+  if (kazandi !== r.kaz) {
+    const w = r.kaz ? ben.o : dus.o, l = r.kaz ? dus.o : ben.o, q = r.kaz ? 1 : -1, ad = PROV[b.p].name;
+    addScore(g, w, l, 4); g.stats.navWon = Math.max(0, g.stats.navWon + q); g.c[ben.o].pres += 7 * q; g.c[dus.o].pres -= 4 * q; b.win = r.kaz ? s : d;
+    if (g.log && G0.log) g.log = g.log.filter(e => e !== G0.log);
+    logEv(g, ad + _t(" deniz savaşı"), _t`${ad} açıkları: ${COUNTRIES[w].short} donanması ${COUNTRIES[l].short} donanmasını yendi.`, "savas", [w, l]);
+  }
+  g.fleets = g.fleets.filter(f => f.n > 0); g.armies = g.armies.filter(a => a.n >= 200); b[s].n1 = ben.n; b[d].n1 = dus.n; b.oynandi = true;
+}
 function nearestPortName(xy) { let best = null, bd = Infinity; for (const p of PIDS) if (GEO.isPort[p]) { const d = dist(pxy(p), xy); if (d < bd) { bd = d; best = p; } } return PROV[best]; }
 export const fmtN = n => Math.round(n).toLocaleString(DATE_LOC);
 

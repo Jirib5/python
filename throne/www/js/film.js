@@ -7,7 +7,7 @@ import { person } from "./life.js";
 import { tahtCiz, TAHT_BOS } from "./tahtodasi.js";
 import { k01, yumusak, cik } from "./canli.js";
 import { rs } from "./istanbul.js";
-import { golge, halk } from "./toren.js";
+import { golge, halk } from "./acilis.js";
 
 const TAU = Math.PI * 2;
 const gok = (c, w, h, a, b, d) => { const g = c.createLinearGradient(0, 0, 0, h * 0.75); g.addColorStop(0, a); g.addColorStop(0.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fillRect(0, 0, w, h); };

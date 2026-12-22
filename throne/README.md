@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.45.0: Deniz meydanı ve açılış törenleri
+
+Donanmalar karşılaşınca savaş artık kareli denizde oynanabiliyor: rüzgârı arkasına alan daha uzağa gider, daha sert vurur; rüzgâr üç turda bir döner. Kadırga kalyatayı, kalyata yelkenliyi, yelkenli kadırgayı zorlar. Biten her büyük eser kendi açılış sahnesiyle geliyor: kilit taşını sen koyar, suyu sen açar, kadırgayı sen indirirsin; kitabeye ne yazılacağına sen karar verirsin.
+
 ## 1.44.0: Kuşatma, kazan ve çöküş sahneleri
 
 - Kuşatma meclisinin üç yolu da artık sahneyle oynar: hücumda işareti, lağımda fitili oyuncu verir; aman kabul edilirse anahtarlar gelir, edilmezse mektup surdan atılır.

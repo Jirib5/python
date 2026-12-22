@@ -6,6 +6,7 @@ import { COUNTRIES } from "./world.js";
 import { GEO, addArmy, addFleet, logEv, hooksR, tech, monthIdx, orderMove, atWar, pasha, landPath } from "./realm.js";
 import { scaledCost, assignGen, PASHAS, grow, alivePashas, courtFx } from "./court.js";
 import { clamp } from "./util.js";
+import { acilisScene } from "./acilis.js";
 
 // ------------------------------------------------------------ birlikler
 // w: meydan gücü katsayısı, cost: 1.000 kişi için bin altın (ölçeksiz, eski toplama bedeliyle aynı birim)
@@ -190,7 +191,7 @@ export function ensurePad(g) {
 }
 export function padisahMonth(g, R) {
   const P = ensurePad(g); if (!P) return;
-  const k = g.c[g.player];
+  const k = g.c[g.player], C = g.court;
   // yapılar: her ay taksit ödenir; para yoksa iş durur
   for (const w of P.work.slice()) {
     const X = PROJ_BY[w.id], left = Math.max(1, w.mo - Math.round(w.prog * w.mo)), pay = Math.round(w.rest / left);
@@ -203,7 +204,8 @@ export function padisahMonth(g, R) {
       P.work = P.work.filter(x => x !== w); P.done[w.id] = monthIdx(g);
       applyDone(g, w.id);
       logEv(g, X.n() + _t(" tamamlandı"), X.done(), "olay", [g.player]);
-      if (R && R.events) R.events.push({ t: X.n(), x: X.done() + _t("\n\nBu yapı artık sarayın görünümünde de duruyor."), quiet: false });
+      if (R && R.events && C.sehzade) R.events.push({ court: acilisScene(w.id, X.n(), X.done()) });
+      else if (R && R.events) R.events.push({ t: X.n(), x: X.done() + _t("\n\nBu yapı artık sarayın görünümünde de duruyor."), quiet: false });
     }
   }
   if (!sinanAlive(g) && !P.sinanNote) { P.sinanNote = 1; logEv(g, _t("Mimar Sinan vefat etti"), _t("Koca Mimar Sinan doksanını aşkın yaşında göçtü. Hassa Mimarları'nın başına Davud Ağa geçti; yapılar artık daha uzun sürecek."), "olay", [g.player]); }

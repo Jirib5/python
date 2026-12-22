@@ -48,7 +48,7 @@ import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
-import { savasYaz } from "./realm.js";
+import { savasYaz, denizYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
@@ -475,7 +475,7 @@ function nextMonth() {
   if (!mb) return ayDevam(res, mv0);
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
   const I = meydanBilgi(G, mb), g0 = G; G.court.meydan = monthIdx(G);
-  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) savasYaz(G, mb, I.s, r); ayDevam(res, mv0); });
+  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
   if (G.court) ayIsle(G, res);
