@@ -3168,3 +3168,4 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .hz-k { text-align: center; } .hz-k b { width: 100%; text-align: center; } .hz-sec:not([hidden]) .hz-k:not(.ct) { min-height: 168px; } @media (max-height: 400px) { .hz-sec:not([hidden]) .hz-k:not(.ct) { min-height: 150px; } } #hz.oteki .hz-sec .hz-k:not(.ct) { min-height: 140px; }
 .hz-un.on { animation-delay: .15s; } #hz .hz-un.on h2 { font-size: clamp(30px, 6vw, 46px); }
 .hz-hiz span { font-size: 15px; font-weight: 700; }
+.hz-hat.is { height: 12px; bottom: 8px; width: min(320px, 60vw); pointer-events: none; } .hz-hat.is i { transition: none; }

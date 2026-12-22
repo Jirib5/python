@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.31.0: Padişahın eli
+- Saltanatta araya dört kısa dokunma oyunu girer: yangında alevlere dokun, tuğranı parmağınla çek, sandığı sürükleyip altınları tut, yeniçerilerle testi vur.
+- Kaybetmek yoktur; ne kadar iyi oynarsan ilgili gösterge (Halk, Şan, Hazine, Ordu) o kadar artar. Her oyun iki kez gelir, ikincisi biraz hızlıdır.
+
 ## 1.30.0: Yaşayan salon, akan yıllar
 - Taht salonu durumunu anlatır: Hazine doldukça sandık taşar, Halk sevdikçe güller açar, Ordu güçlendikçe nöbetçi çoğalır, Şan arttıkça tuğlar dizilir. Boşalınca sandığı örümcek bağlar, güller solar.
 - Yıllar akarken gagasında hediye taşıyan bir güvercin geçer; yakalarsan en zayıf göstergen artar.
