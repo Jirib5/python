@@ -2,7 +2,7 @@
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
 import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
-import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost } from "./court.js";
+import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR } from "./court.js";
 import { $, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
@@ -57,19 +57,24 @@ function renderPanel() {
   if (CU.result) {
     $("rwc-x").innerHTML = layered(CU.result.text || "…");
     $("rwc-adv").innerHTML = "";
+    $("rwc-ch").classList.remove("cok");
     $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
     return;
   }
   $("rwc-x").innerHTML = s.tam ? paras(s.x) : layered(s.x);
-  $("rwc-adv").innerHTML = (s.adv || []).map(([id, txt]) => `<button type="button" class="rwc-say${CU.speaker === id ? " on" : ""}" data-adv="${esc(id)}"><b>${esc(whoName(g, id))}</b><span>${esc(txt)}</span></button>`).join("");
+  // Tek söz görünür; öteki danışmanlar adına dokununca konuşur
+  const adv = s.adv || [], on = adv.find(a => a[0] === CU.speaker) || adv[0];
+  $("rwc-adv").innerHTML = (adv.length > 1 ? `<div class="rwc-kis">${adv.map(([id]) => `<button type="button" class="chip${on && on[0] === id ? " on" : ""}" data-adv="${esc(id)}">${esc(whoName(g, id))}</button>`).join("")}</div>` : "")
+    + (on ? `<div class="rwc-say on">${adv.length > 1 ? "" : `<b>${esc(whoName(g, on[0]))}</b>`}<span>${esc(on[1])}</span></div>` : "");
   cikisYolu(s, g);
+  $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 3);
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
     const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
     const full = c.t, cut = full.indexOf(": "), short = cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full;
-    if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(c.t)}<small class="rwc-lk">${esc(lock)}</small></button>`;
+    if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(short)}<small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></button>`;
     return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${esc(short)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
   }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
 }
@@ -111,9 +116,9 @@ function choose(i) {
   CU.result = r; yeniPanel();
   if (r.dead) speak(null);
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }
-  // Kısa sonuç (≤15 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir
+  // Kısa sonuç (≤26 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir
   if (r.text && !r.next && !r.crowned && !r.gameover && !r.dead && !r.kill && !r.revolt && r.ok !== false
-    && String(r.text).trim().split(/\s+/).length <= 15) { toast(r.text, 4200); finish(); return; }
+    && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); finish(); return; }
   renderPanel();
 }
 function advance() {

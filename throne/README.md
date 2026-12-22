@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.26.0: Sade saltanat
+
+Padişahlık artık şehzade dönemiyle aynı düzende oynanır; yalnız özellikler farklıdır.
+
+- **Aynı ekran:** üstte ay, sayılar ve hazine; solda Bugün, Görevler, Saray, Harita, Ordu, Aile, Devlet.
+- **Olaylar ekranı kesmez:** "Bugün" sayfasında kart olur. ★ kartlar padişahın kararını bekler, ayda en çok bir yenisi gelir. Ötekiler "Sadrazama bırak" ile ya da iki ay beklerse sadrazama gider; ne karar verdiği "Sadrazam halletti" listesinde durur.
+- **Daha az yazı:** ay sonu raporu tek satır simge oldu (dokununca tamamı), sahnede tek söz görünür, kısa sonuçlar bildirimle geçer.
+- **Devlet ve Ordu:** simge, ad ve tek sayıdan oluşan kartlar. Daire pencereleri sayfa olarak açılır, sekmeleri üsttedir.
+- **Saray:** solda harita, sağda seçili daire. İlk dokunuş seçer, ikincisi içeri sokar.
+- Menüde "Huzura gelen iş: az / çok" ayarı.
+
 ## 1.25.1: Küçük düzeltmeler
 
 - **Ordular:** Sefer kutusu kendi sekmesine geçti; savaş ya da sefer varken sekmede "!" yanar. Ordu kartları yukarı çıktı.

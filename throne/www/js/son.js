@@ -3,12 +3,13 @@
 import { _t } from "./i18n.js";
 import { monthIdx } from "./realm.js";
 import { reignMonths } from "./court.js";
-import { HALLS, hallInfo } from "./sarayview.js";
+import { HALLS } from "./sarayview.js";
 import { tahtCiz } from "./tahtodasi.js";
 import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
+import { toast } from "./ui.js";
 
 // ---------- 30: daireler yıllara yayılır. Bir iş çıkarsa (dava, savaş, gemi) daire vaktinden önce açılır.
 const AY = { selam: 2, adalet: 4, arz: 6, matbah: 8, saadet: 10, enderun: 13, ocak: 16, cebehane: 20, tersane: 24, hassa: 28, imar: 32, humayun: 38 };
@@ -24,7 +25,7 @@ export function daireAy(g, id) { return Math.max(1, (AY[id] || 0) - reignMonths(
 export function daireDuyur(g) {   // açılan daire tek tek duyurulur
   const C = g.court; if (!C || !C.acSira || !C.acSira.length || calloutOpen() || !document.getElementById("modal").hidden) return;
   const H = HALLS.find(h => h.id === C.acSira[0]); C.acSira.shift(); if (!H) return;
-  callout({ kind: "new", kicker: _t("Sarayda yeni bir kapı"), title: H.n() + " " + _t("açıldı"), text: hallInfo(H) });
+  toast("🔓 " + H.n() + " " + _t("açıldı"), 3200);
 }
 
 // ---------- 31: hazinenin yarısından çoğunu isteyen düğme önce sorar

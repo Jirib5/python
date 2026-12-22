@@ -213,14 +213,15 @@ export function drawPalace(ctx, w, h, top, o) {
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
     // yazı tabelası yerine "?" simgesi; adı yalnızca üstüne gelince (ya da dokununca) görünür
     const [qx, qy] = qPos(H), qr = Math.max(7, 10 / V.s), pulse = 1 + 0.06 * Math.sin(t * 2.4 + H.x);
-    if (!LK) {
+    if (o.sec === H.id) { c.strokeStyle = "#ffe39a"; c.lineWidth = 3 / V.s; c.setLineDash([9, 6]); roundRect(c, H.x, H.y, H.w, H.h, 10); c.stroke(); c.setLineDash([]); }
+    if (!LK && !o.adlar) {
     c.fillStyle = LK ? "rgba(40,30,26,.75)" : "rgba(26,6,10,.82)"; c.beginPath(); c.arc(qx, qy, qr * pulse, 0, TAU); c.fill();
     c.strokeStyle = LK ? "#9a8a74" : "#e8c27a"; c.lineWidth = 1.4 / V.s; c.stroke();
     c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
     }
     const lx = qx - qr, ly = qy - qr, tw = qr * 2;
     if (LK) {   // kilit etiketi: ne kadar beklediği ya da kurulabileceği yazar
-      const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = vakit ? _t`${o.ay(H.id)} ay` : _t("Kur"), f2 = Math.max(10.5, 9 / V.s);
+      const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = vakit ? _t`${o.ay(H.id)} ay` : o.adlar ? "" : _t("Kur"), f2 = Math.max(10.5, 9 / V.s);
       c.font = `700 ${f2}px Georgia, serif`; c.textBaseline = "middle";
       const r = f2 * 0.78, w0 = r * 2.1 + c.measureText(yz).width + f2 * 0.6, kx = H.x + H.w / 2 - w0 / 2, ky = H.y + H.h * 0.62, col = vakit ? "#cdbb98" : "#f0cc74";
       c.fillStyle = "rgba(34,16,10,.88)"; roundRect(c, kx, ky - r, w0, r * 2, r); c.fill(); c.strokeStyle = col; c.lineWidth = 1.2 / V.s; c.stroke();
@@ -229,7 +230,7 @@ export function drawPalace(ctx, w, h, top, o) {
       else { c.fillStyle = col; c.fillRect(lx0 - r * 0.1, ky - r * 0.5, r * 0.2, r); c.fillRect(lx0 - r * 0.5, ky - r * 0.1, r, r * 0.2); }
       c.textAlign = "left"; c.fillText(yz, kx + r * 2, ky + 0.5); c.textAlign = "center";
     }
-    if (o.adlar && !hov) {   // "Adlar" açıkken her dairenin adı altında yazar
+    if (o.adlar && !hov && (!LK || o.sec === H.id)) {   // "Adlar" açıkken her dairenin adı altında yazar
       const f3 = Math.max(10, 8.5 / V.s), ad = H.n(); c.font = `600 ${f3}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
       const w3 = c.measureText(ad).width + 10, y3 = H.y + H.h - f3 * 0.3;
       c.fillStyle = "rgba(26,6,10,.8)"; roundRect(c, H.x + H.w / 2 - w3 / 2, y3 - f3 * 0.75, w3, f3 * 1.5, 5); c.fill(); c.fillStyle = LK ? "#cdbb98" : "#f3e3c0"; c.fillText(ad, H.x + H.w / 2, y3 + 0.5);
