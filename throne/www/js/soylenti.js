@@ -14,7 +14,7 @@ function build() {
   const cirit = won(S.w.cirit && S.w.cirit.won), arch = (S.w.okcu && S.w.okcu.wins) || 0;
   if (races) out.push([_t("Duydun mu? Şehzademiz at koşusunda birinci gelmiş!"), _t("Duydum duydum, duymaz olur muyum hiç!")]);
   if (cirit) out.push([_t("Şehzademiz cirit meydanında herkesi geçmiş, öyle mi?"), _t("Gözümle gördüm! Atın üstünde kuş gibiydi.")]);
-  if (arch) out.push([_t("Okmeydanında birinci şehzademizmiş!"), _t("Kemankeşler bile şapka çıkarmış, derler.")]);
+  if (arch) out.push([_t("Okmeydanında birinci şehzademizmiş!"), _t("Kemankeşler bile parmak ısırmış, derler.")]);
   if ((c.kilic_zafer || 0) >= 1) out.push([_t("Zırhlı Bali'yi kılıçta yenmiş, şehzademiz!"), _t("Bali hâlâ sırtını ovuyormuş.")]);
   if ((c.adalet || 0) >= 2) out.push([_t("Şehzade divanda adil karar vermiş."), _t("Allah razı olsun, garibin hakkını gözetmiş.")]);
   if ((c.tarif || 0) >= 2) out.push([_t("Şehzade mutfağa girip kendi eliyle yemek pişiriyormuş."), _t("Hüseyin Usta övüp duruyor, vallahi.")]);

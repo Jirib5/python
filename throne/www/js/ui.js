@@ -445,7 +445,7 @@ export function drawMapNow() {
 function heroCaption() {
   const pl = S.p;
   const lines = {
-    uyanik: dayPart().name + ". " + PLACES[pl.loc].name + ".",
+    uyanik: dayPart().name + ". " + ((PLACES[pl.loc] || {}).name || _t("Kütahya sarayı")) + ".",
     yolda: _t("Yürüyorsun."),
     faaliyette: _t("Bir işle meşgulsün."),
     dinleniyor: _t("Sedire uzanmış dinleniyorsun."),

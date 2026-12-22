@@ -60,7 +60,7 @@ const KRIZ = {
   sarraf: {
     cond: g => { const C = g.court; return g.c.osm.gold < 0 && g.c.osm.wars.length > 0 && C.mev && C.mev.ayar < 88; },
     scene: (g, lv) => ({ bg: "divan", t: _t("Sarraflar kapıyı kapadı"), who: [],
-      x: _t("Hazine eksiye düştü, savaş sürüyor, akçenin ayarı bozuk. Galata sarrafları artık devlete borç vermiyor: \"Hafif akçeyle ödenen borç, borç değildir\" diyorlar. Ordunun zahiresi, tersanenin keresti, ocağın ulufesi aynı keseden çıkacak; kese boş.") + (lv ? " " + _t("Bu ikinci kez oluyor; sarrafların kapısı bu sefer daha sıkı kapalı.") : ""),
+      x: _t("Hazine eksiye düştü, savaş sürüyor, akçenin ayarı bozuk. Galata sarrafları artık devlete borç vermiyor: \"Hafif akçeyle ödenen borç, borç değildir\" diyorlar. Ordunun zahiresi, tersanenin kerestesi, ocağın ulufesi aynı keseden çıkacak; kese boş.") + (lv ? " " + _t("Bu ikinci kez oluyor; sarrafların kapısı bu sefer daha sıkı kapalı.") : ""),
       ch: [
         { t: _t("Ayarı düzelt, sarraflara kefil ol"), main: true, fx: g => { const C = g.court; C.mev.ayar = clamp(C.mev.ayar + 10, 0, 100); C.mev.fiyat = Math.max(1, (C.mev.fiyat || 1) - 0.05); fx.gold(g, 18); C.debt = (C.debt || 0) + 18; adlMod(g, "esnaf", 4); usAdd(g, "uzlas", 2); return _t("Darphane tam ayar sikkeye döndü. Sarraflar kesesini açtı; faizi ağır ama ordu yemeğini yiyecek."); } },
         { t: _t("Zengin paşaların ve sarrafların malına el koy"), fx: g => { const C = g.court; fx.gold(g, 22); fx.allSad(g, -8); C.rusvet = clamp(C.rusvet - 5, 0, 100); adlMod(g, "esnaf", -8); usAdd(g, "sert", 5); return _t("Müsadere defterleri açıldı. Hazine doldu; Galata'da sarrafların yarısı Venedik'e kaçtı, paşalar geceleri uyumuyor."); } },

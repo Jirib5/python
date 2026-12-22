@@ -401,7 +401,7 @@ function renderCloud() {
   const c = cloudState(); let h = "";
   if (c.kind === "claude") h = `<span class="tc-ok">${escH(_t("İlerlemen Claude hesabına kaydediliyor"))}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button>`;
   else if (c.kind === "google") h = `<span class="tc-ok">${escH(_t`Google ile giriş yapıldı: ${c.user}`)}</span> <button type="button" class="lnk" data-cloud="now">${escH(_t("Şimdi kaydet"))}</button> <button type="button" class="lnk" data-cloud="out">${escH(_t("Çıkış"))}</button>`;
-  else h = `<button type="button" class="b s tc-g" data-cloud="google">${GSVG}<span>${escH(_t("Google ile giriş yap"))}</span></button><small>${escH(_t("İlerlemen hesabına kaydedilsin, başka cihazda devam et."))}</small>`;
+  else if (googleReady()) h = `<button type="button" class="b s tc-g" data-cloud="google">${GSVG}<span>${escH(_t("Google ile giriş yap"))}</span></button><small>${escH(_t("İlerlemen hesabına kaydedilsin, başka cihazda devam et."))}</small>`;
   if (c.kind) h += `<small>${escH(c.busy ? _t("Kaydediliyor…") : c.last ? _t("Son kayıt: ") + new Date(c.last).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "")}</small>`;
   if (c.err) h += `<small class="tc-err">${escH(_t("Bulut kaydı olmadı: ") + c.err)}</small>`;
   el.innerHTML = h;

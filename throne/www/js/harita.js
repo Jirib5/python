@@ -291,7 +291,7 @@ function applyMarks() {
   if (marked("kanuni")) {
     const o = ST[OSM - 1]; o.r = _t("Sultan Selim Han");
     o.x = _t("Üç kıtaya yayılan devlet. Kanuni Sultan Süleyman 1566'da Zigetvar önlerinde vefat etti; tahtta oğlu II. Selim var.");
-    const z = CID.get("Zigetvar"); if (z) z[5] = _t("Eylül 1566'da düştü. Dedin Kanuni Sultan Süleyman kalenin düştüğü sabaha çıkamadı.");
+    const z = CID.get("Zigetvar"); if (z) z[5] = _t("Eylül 1566'da düştü. Deden Kanuni Sultan Süleyman kalenin düştüğü sabaha çıkamadı.");
   }
   if (marked("edirne")) { const h = ST[SID.hab - 1]; h.x = h.x0 + " " + _t("1568 Edirne barışından beri padişaha haraç verir."); }
   if (marked("kibris")) city("Lefkoşa", "osm", 0, _t("Kıbrıs 1571'de Lala Mustafa Paşa'nın seferiyle Osmanlı'nın oldu."));
