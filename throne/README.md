@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.48.0: Canlı daireler, ihsan ve gazap
+
+- **Canlı daireler:** saray haritasında seçtiğin dairenin içi artık küçük, hareketli bir sahne. Yirmi dairenin her birinin kendi sahnesi var.
+- **İhsan ve gazap:** altı ayda bir daireye ihsan verir ya da gazap edersin; içeridekiler o an tepki verir. Bir yılda üç gazap sarayı senden korkutur.
+
 ## 1.47.0: Edirne'de sürek avı
 
 - **Edirne'de sürek avı:** güzün yılda bir ava çıkarsın. Yanına sadrazamı, oğlunu, yeniçeri ağasını ya da bir elçiyi al. Sonda ulu geyik çıkar: vurursan şanın, ona bırakırsan aranız artar.

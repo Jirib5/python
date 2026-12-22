@@ -48,6 +48,7 @@ import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
 import { surekAc, surekOn, surekKapat, surekVar } from "./surek.js";
+import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz, denizYaz } from "./realm.js";
@@ -249,7 +250,7 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
-    if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); return; }
+    if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); const dc = document.getElementById("sd-daire"); if (dc && $("modal").hidden) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now); } return; }
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
     ayBitti(now); return;
@@ -1623,6 +1624,10 @@ export function initRealmUI() {
     if (pnClick(e)) return;
     const is = e.target.closest("[data-is]"); if (is) return huzuraAl(+is.dataset.is);
     const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; yakOdak(U.daire); sound("click"); return renderSayfa(); }
+    const ig = e.target.closest("[data-ihs]"); if (ig) {
+      if (U.busy || courtActive()) return; const [tur, id] = ig.dataset.ihs.split(":"), a = olc(G), m = ihsanEt(G, id, tur); if (!m) return;
+      U.tepki = { id, tur, at: performance.now() }; sound(tur === "ihsan" ? "altin" : "hit"); if (tur === "gazap") sfx("dus"); etkiGoster(a, olc(G)); toast(m, 4200); saveRealm(); renderAll(); return;
+    }
     const da = e.target.closest("[data-daire]"); if (da) { const H = HALLS.find(h => h.id === da.dataset.daire); return H && !U.busy ? openHall(H) : null; }
     const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } if (b.dataset.nav) { U.navOn = b.dataset.nav; if (!$("modal").hidden) closeModal(); el("rw-side").classList.remove("open"); U.sel = null; } act(b.dataset.rw, b.dataset.arg); navTick(true); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }

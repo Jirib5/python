@@ -34,7 +34,7 @@ export function surekYaz(g, K, r) {
   const C = g.court, o = r.son === "o", E = []; C.surekY = g.y; g.c.osm.gold -= surekBedel(g);
   const sey = (i, ad, v) => v && E.push([i, ad, v]);
   if (K.k === "sadr") { const v = o ? 14 : 3; fx.sad(g, K.id, v); fx.bond(g, K.id, o ? { sev: 10, guv: 5 } : { say: 4 }); sey("🤝", K.ad, v); }
-  if (K.k === "aga") { const v = o ? 8 : 2; C.disiplin = clamp(C.disiplin + v, 0, 100); sey("🛡", _t("Ocak"), v); }
+  if (K.k === "aga") { const v = o ? 8 : 2; C.disiplin = clamp(C.disiplin + v, 0, 100); sey("🛡", _t("Yeniçeri"), v); }
   if (K.k === "elci") { const v = o ? 18 : 6; fx.rel(g, K.c, v); sey("🕊", COUNTRIES[K.c].short, v); }
   if (K.k === "ogul") { const k = C.harem.kids.find(x => x.id === K.oid), v = o ? 14 : 5; if (k) { k.sad = clamp((k.sad == null ? 50 : k.sad) + v, 0, 100); if (k.kilic != null) k.kilic = clamp(k.kilic + (o ? 5 : 2), 0, 100); } C.harem.huzur = clamp(C.harem.huzur + 3, 0, 100); sey("❤", K.ad, v); }
   const san = (o ? 1 : 5) + (r.score >= 120 ? 3 : r.score >= 60 ? 1 : 0); fx.pres(g, san); sey("⭐", _t("Şan"), san);
