@@ -615,7 +615,7 @@ function finishTurn() {
   checkNisan();
   if (U.snap) {
     U.lastReport = { sn: U.snap, res: U.res };
-    if (!U.auto && reportOn() && reportWorth(U.snap)) { U.ozet = ozetSatiri(U.snap); }
+    if (!U.auto && reportWorth(U.snap)) { U.ozet = ozetSatiri(U.snap); }
     else U.ozet = "";
   }
   if (G.court && yildizVar(G)) { U.auto = false; if (U.sek !== "bugun" && $("modal").hidden) sayfaAc("bugun"); }
@@ -1305,9 +1305,6 @@ function relAct(k, c) {
 }
 
 // ============================================================ defterdarın aylık arzı
-const REPORT_KEY = "throne-rapor";
-const reportOn = () => { try { return localStorage.getItem(REPORT_KEY) !== "0"; } catch (e) { return true; } };
-const setReportOn = v => { try { localStorage.setItem(REPORT_KEY, v ? "1" : "0"); } catch (e) {} };
 function snapshot() {
   const pl = G.player, k = G.c[pl], C = G.court;
   return { m: G.m, y: G.y, gold: k.gold, pres: k.pres, unrest: k.unrest, army: armyTotal(G, pl), fleet: fleetTotal(G, pl), cities: ownedBy(G, pl).length,
@@ -1482,28 +1479,22 @@ function act(name, arg) {
   if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
 }
 function menu() {
-  const rep = reportOn(), tp = tipsOn();
-  modal(_t("Cihan"), `<div class="pn">${tiles(tile("🏰", _t("Saraya dön"), `data-mn="back"`, { main: true })
-    + tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`) + tile("📨", rep ? _t("Aylık arz: açık") : _t("Aylık arz: kapalı"), `data-mn="report"`, { cls: rep ? "on" : "", title: _t("Aylık arz: ") + (rep ? _t("Açık") : _t("Kapalı")) })
+  const tp = tipsOn();
+  modal(_t("Cihan"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
+    + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
-    + tile(FLOW.on ? "⏸" : "▶", FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"), `data-mn="flow"`) + tile("⏩", _t`Hız: ${FLOW_N()[FLOW.spd]}`, `data-mn="speed"`, { title: _t("Zamanın hızı") })
-    + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" }) + tile("🎁", _t("Günlük ihsan"), `data-mn="ihsan"`) + tile("🏅", _t("Nişanlar"), `data-mn="nisan"`)
-    + (U.lastReport ? tile("📜", _t("Son arz"), `data-mn="last"`) : "") + (tamEkranVar() ? tile("⛶", tamEkranda() ? _t("Tam ekrandan çık") : _t("Tam ekran"), `data-mn="tam"`) : "") + tile("🚪", _t("Ana menüye çık"), `data-mn="exit"`, { cls: "exit" }), "big")}
+    + tile("🎁", _t("Günlük ihsan"), `data-mn="ihsan"`) + tile("🏅", _t("Nişanlar"), `data-mn="nisan"`)
+    + (tamEkranVar() ? tile("⛶", tamEkranda() ? _t("Tam ekrandan çık") : _t("Tam ekran"), `data-mn="tam"`) : "") + tile("🚪", _t("Ana menüye çık"), `data-mn="exit"`, { cls: "exit" }), "big")}
     <p class="pn-note">💾 ${esc(_t("Oyun her ayın sonunda kendini kaydeder."))}</p></div>`, [{ text: _t("Kapat"), small: true }], "", true);
   $("modal").classList.add("rwm");
 }
 function menuAct(k) {
-  if (k === "back") return closeModal();
   if (k === "slots") return slotMenu();
   if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (s === "yok") toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
-  if (k === "report") { setReportOn(!reportOn()); return menu(); }
   if (k === "isler") { cokIsYaz(!cokIs()); return menu(); }
   if (k === "tips") { toggleTips(); return menu(); }
-  if (k === "flow") { FLOW.on = !FLOW.on; saveFlow(); renderNav(); return menu(); }
-  if (k === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return menu(); }
   if (k === "ihsan") return showIhsan("cihan", true);
   if (k === "nisan") return showNisan();
-  if (k === "last") return act("report");
   if (k === "exit") { closeModal(); return closeRealm(); }
 }
 // üç kayıt yuvası: oyunun bir anını sakla, sonra oradan devam et

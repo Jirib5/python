@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.26.1: Sade pencereler: kısa üst şerit, ⓘ ile açılan açıklamalar, kısa menü.
 - 1.26.0: Sade saltanat: padişahlık şehzade ekranının düzeninde; olaylar kart, sıradan işler sadrazamda.
 - 1.25.1: Ordular'da Sefer sekmesi, dış ilişkilerde bedel simgesi ve kısa sekme adları.
 - 1.25.0: solda dikey sekmeler, adlı satırlar, tek tip bedel, kapalı düğmede sebep, tersane buyrukları, Bugün listesinde "Git" ve "Vaktinde git".

@@ -3106,3 +3106,18 @@ html.saltanat #toasts .toast { display: block; -webkit-line-clamp: unset; max-he
 .sd-or { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .saltanat #rw-side { z-index: 5; }
 @media (orientation: portrait) and (max-width: 640px) { html.saltanat #toasts { left: 10px !important; right: 10px !important; bottom: calc(var(--nb) + 8px) !important; max-width: none; } }
+/* 1.26.1: pencerenin üstü sadeleşti. Açıklamalar ⓘ ile açılır; kapatma sağ üstte yuvarlak × */
+body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
+.saltanat .pn-strip { padding: 0 0 2px; background: none; box-shadow: none; border-radius: 0; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .saltanat #modal.rwm .box { padding-top: 8px; }
+  .saltanat #modal.rwm.tek .box > h2 { min-height: 36px; margin: 0 100px 6px 0; line-height: 36px; }
+  .saltanat #modal.rwm.tek .acts .b { width: 38px; min-width: 38px; min-height: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; font-size: 0; }
+  .saltanat #modal.rwm.tek .acts .b::before { content: "×"; font: 400 26px/36px var(--serif); color: var(--gold-hi); }
+  .saltanat #modal.rwm.tek .pn-info { top: -41px; right: 50px; width: 36px; height: 36px; font-size: 18px; line-height: 34px; } .saltanat #modal.rwm.tek .pn-info::after { inset: -2px; }
+  .saltanat .pn-strip { overflow: visible; flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; }
+  .saltanat .pn-strip .pn-ring { grid-template-columns: auto auto; align-items: center; gap: 6px; min-width: 0; padding: 3px 9px 3px 3px; border-radius: 21px; background: rgba(0, 0, 0, .28); }
+  .saltanat .pn-strip .pn-rg { width: 36px; height: 36px; } .saltanat .pn-strip .pn-rg i { display: none; } .saltanat .pn-strip .pn-rg b { position: relative; bottom: auto; font-size: 13px; }
+  .saltanat .pn-strip .pn-stat { min-width: 0; padding: 3px 9px; } .saltanat .pn-strip .pn-stat i { font-size: 18px; }
+  .saltanat #modal.rwm .pn-hub > .pn-tabs { top: -8px; margin-bottom: 8px; padding: 4px 0; background: #3a0b18; }
+}
