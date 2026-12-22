@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.61.0: Kararlar kart oldu, sonucu önceden görünür
+
+- Saltanat kararları kart oldu: her seçenekte simge, kısa ad ve altında önceden görünen etki var (Halk ▲▲, Hazine ▼, Venedik ▲).
+- Etki tahmin değil: seçenek perde arkasında devletin bir kopyasında denenir. Rastgele olan gösterilmez.
+- Şanslı işlerde iki satır: ✓ tutarsa, ✗ tutmazsa ne olacağı.
+- Kavuk işareti sadrazamın önerdiği yolu gösterir; yalnız zarar getiren yolu önermez.
+- Adaylarda gizli kalan fark artık kartta yazar (fakir ama dürüst, kesesi geniş).
+- Yatay ekranda konuşma sahnenin önünde, konuşanın altında durur; bütün seçenekler ekrana sığar.
+
 ## 1.60.0: Harp planı: orduyu kare kare diz
 
 - Savaştan önce harp planı: meydan 10x5 kareye bölünür; topçu, yeniçeri, azap, sipahi ve akıncı tek tek dokunarak ya da sürükleyerek dizilir.

@@ -46,6 +46,11 @@ const Y = {
   geri: '<path d="M10 5l-7 7 7 7M3 12h13a5 5 0 0 1 0 8"/>',
   cik: '<path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/>',
   yildiz: '<path d="M12 2l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7L2 9.500 9 9z"/>',
+  cekic: '<path d="M4 8l5-5 5 5-3 3zM10 9l10 10-2 2L8 11z"/>',
+  terazi: '<path d="M12 3v17M7 20h10M4 7h16M4 7l-2.500 6h5zM20 7l-2.500 6h5z"/>',
+  kalkan: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 7v10M8 11h8"/>',
+  basak: '<path d="M12 21V8"/><path d="M12 8c-2-1-2-4 0-6 2 2 2 5 0 6zM12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 18c-3 0-4-2-4-4 3 0 4 2 4 4zM12 18c3 0 4-2 4-4-3 0-4 2-4 4z"/>',
+  kumsaati: '<path d="M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9"/><path d="M9 19h6"/>',
   baklava: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8l4 4-4 4-4-4z"/>',
 };
 export const simgeSvg = (ad, cls = "") => `<svg class="sm${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${Y[ad] || Y.baklava}</svg>`;
@@ -71,3 +76,13 @@ export function yuzUrl(id) {
   return YUZ[id];
 }
 export function simge(metin, kisi) { const u = kisi && yuzUrl(kisi); return u ? `<i class="sm-k yz"><img alt="" src="${u}"></i>` : `<i class="sm-k">${simgeSvg(simgeAd(metin))}</i>`; }
+
+// saltanat kararları: önce sözün kendisi, o da yetmezse en ağır etkisi simgeyi belirler
+const KARAR = [
+  [/kısas|kadı|adalet|hüküm|mahkeme|kanun|judge|law|justice/i, "terazi"], [/soruştur|sorgu|takip|araştır|teftiş|müfettiş|gözle|investigate|question|inspect|follow|watch/i, "goz"], [/azlet|sürgün|kov|görevden|yerine|dismiss|exile|banish|replace/i, "cik"],
+  [/tahkim|onar|yaptır|inşa|kur\b|\byap\b|repair|build|fortify/i, "cekic"], [/beklet|bekle\b|ertele|erteley|sonra|şimdilik|zamana|şimdi değil|not now|wait|delay|postpone|for now/i, "kumsaati"], [/ambar|zahire|buğday|ekmek|öşür|öşrün|tohum|grain|bread|seed|wheat/i, "basak"],
+  [/affet|bağışla|aman ver|merhamet|serbest|barış|sulh|uzlaş|forgive|pardon|free|peace|mercy/i, "lale"], [/hücum|saldır|savaş|sefer|asker|ordu|ocağ|yeniçeri|cezalandır|idam|attack|war|campaign|army|janissar|punish|execute/i, "kilic"], [/kale\b|kaley|\bsurlar|savun|koru|himaye|wall|defen|protect/i, "kalkan"],
+  [/gemi|donanma|kadırga|reis|levent|ship|fleet|galley/i, "gemi"], [/vakıf|medrese|ulema|şeyh|mevl|efendi|endowment|sheikh|scholar/i, "cami"], [/elçi|kabul|ahid|envoy|treaty|audience/i, "mektup"], [/öde|ver\b|hil'at|bahşiş|ihsan|altın|vergi|haraç|ulufe|pay\b|gold|tax|tribute|grant/i, "kese"], [/reddet|geri çevir|hayır|refuse|reject|\bno\b/i, "geri"], [/şenlik|düğün|tören|sikke|festival|ceremony|wedding|coin/i, "yildiz"],
+];
+const ETKI = { gold: "kese", nizam: "terazi", halk: "lale", pres: "yildiz", ocak: "kilic", ordu: "kilic", asker: "kilic", reaya: "basak", esnaf: "kese", ulema: "cami", saray: "kapi", savas: "kilic", baris: "lale" };
+export function kararSimge(m, etki) { for (const [re, ad] of KARAR) if (re.test(m)) return ad; const g = simgeAd(m); if (g !== "baklava") return g; return etki ? ETKI[etki] || (etki[0] === "u" ? "mektup" : "tac") : "divan"; }

@@ -11,6 +11,9 @@ import { H as FH } from "./flat.js";
 import { person } from "./life.js";
 import { olc, etkiGoster } from "./karar.js";
 import { gelenekYaz } from "./gelenek.js";
+import { tahmin, okSay, oyunMu } from "./tahmin.js";
+import { vezirSec } from "./sade.js";
+import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
 
@@ -63,13 +66,26 @@ const layered = s => {
   if (ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
   return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`;
 };
+// ":" sonrası: adayın farkı ya da ince ayrıntı
+const kalan = t => { const i = t.indexOf(": "); return i > 6 && i < t.length - 4 ? t.slice(i + 2) : ""; };
+// seçeneğin altındaki etkiler: yeşil yukarı, kırmızı aşağı ok
+const etki = L => L.map(e => `<span class="${e.v > 0 ? "ok" : "bad"}">${esc(e.ad)}${e.yalin ? "" : `<i>${(e.v > 0 ? "▲" : "▼").repeat(okSay(e.v))}</i>`}</span>`).join("");
+const tahminAl = (c, g) => { if (c.__ong === undefined) Object.defineProperty(c, "__ong", { value: tahmin(g, c), configurable: true }); return c.__ong; };
+function onGoru(c, g) {
+  if (oyunMu(c)) return `<div class="rwc-et"><span class="oy">${esc(_t("Kendin oynarsın"))}</span></div>`;
+  tahminAl(c, g);
+  const T = c.__ong && { ...c.__ong }; if (T && c.cost) for (const k of ["iyi", "kotu"]) if (T[k]) T[k] = T[k].filter(e => e.k !== "gold"); if (T) T.bos = !T.iyi.length && !(T.kotu && T.kotu.length); const ek = kalan(c.t); if (!T || (T.bos && ek)) return ek ? `<div class="rwc-et"><span class="oy">${esc(ek)}</span></div>` : "";
+  if (T.kotu && T.kotu.length) return `<div class="rwc-et"><b>✓</b>${etki(T.iyi) || "–"}</div><div class="rwc-et"><b class="k">✗</b>${etki(T.kotu)}</div>`;
+  return T.bos ? (c.chance != null ? "" : `<div class="rwc-et"><span class="oy">${esc(_t("Sonra belli olur"))}</span></div>`) : `<div class="rwc-et">${etki(T.iyi)}</div>`;
+}
+const emojiAyir = s => { const m = String(s).match(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u); return m ? [m[1], s.slice(m[0].length)] : ["", s]; };
 function renderPanel() {
   const s = CU.scene, g = CU.g; if (!s) return;
   $("rwc-t").textContent = s.t;
   if (CU.result) {
     $("rwc-x").innerHTML = layered(CU.result.text || "…");
     $("rwc-adv").innerHTML = "";
-    $("rwc-ch").classList.remove("cok");
+    $("rwc-ch").classList.remove("cok", "kart");
     $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
     return;
   }
@@ -79,15 +95,19 @@ function renderPanel() {
   $("rwc-adv").innerHTML = (adv.length > 1 ? `<div class="rwc-kis">${adv.map(([id]) => `<button type="button" class="chip${on && on[0] === id ? " on" : ""}" data-adv="${esc(id)}">${esc(whoName(g, id))}</button>`).join("")}</div>` : "")
     + (on ? `<div class="rwc-say on">${adv.length > 1 ? "" : `<b>${esc(whoName(g, on[0]))}</b>`}<span>${esc(on[1])}</span></div>` : "");
   cikisYolu(s, g);
-  $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 3);
+  $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 2); $("rwc-ch").classList.add("kart");
+  const kot = c => { const T = c && tahminAl(c, g); return T && !T.bos && [...T.iyi, ...(T.kotu || [])].every(e => e.v < 0); };
+  let vz = (s.ch || []).filter(c => !choiceLock(g, c)).length > 1 && g && g.court ? vezirSec(g, s) : null; if (kot(vz)) vz = null;   // yalnız zarar getiren yolu sadrazam da önermez
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
     const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
-    const full = c.t, cut = full.indexOf(": "), short = cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full;
-    if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(short)}<small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></button>`;
-    return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${esc(short)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
+    const full = c.t, cut = full.indexOf(": "), [em, short] = emojiAyir(cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full);
+    const ic = em ? `<i class="sm-k em">${em}</i>` : "";
+    if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true"><i class="sm-k">${simgeSvg("kilit")}</i><span class="rwc-g"><span class="rwc-tt">${esc(short)}</span><small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></span></button>`;
+    const on = poor ? "" : onGoru(c, g), en = c.__ong && !c.__ong.bos ? (c.__ong.iyi[0] || (c.__ong.kotu || [])[0] || {}).k : null;
+    return `<button type="button" class="b${c === vz && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
   }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
 }
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış

@@ -3128,3 +3128,32 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 @media (max-height: 460px) { .im-k img { max-width: 78px; } .im-r { gap: 6px; } .im-yk { padding: 3px 6px 3px 2px; grid-template-columns: 56px 14px 72px 1fr; } .im-m { min-height: 48px; padding: 3px 5px; } .im-m img { width: 36px; height: 36px; } #rw-imar .rwi-bar { padding: 4px 10px; top: 5px; } .rwi-sec { top: 56px; max-height: calc(100% - 61px); padding: 7px 8px; gap: 6px; } .rwi-opt img { max-width: 92px; } }
 @media (orientation: portrait) { .im { grid-template-columns: 1fr; } .im-l { position: relative; height: 270px; } .im-yk { grid-template-columns: 62px 14px 80px 1fr; padding-right: 8px; } .im-ms { grid-template-columns: 1fr; } .im-m small { font-size: 12px; }
   .rwi-sec { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(8px + var(--sb, 0px)); max-height: 52%; animation-name: rwialt; } @keyframes rwialt { from { transform: translateY(40px); opacity: 0; } } }
+
+/* 1.61: karar kartları. Simge, kısa ad, altında önceden görünen etkiler */
+.rwc-ch.kart .b { display: grid !important; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; text-align: left; }
+.rwc-ch.kart .sm-k { width: 34px; height: 34px; margin: 0; display: grid; place-items: center; }
+.rwc-ch.kart .sm-k.em { font-size: 21px; font-style: normal; border-radius: 50%; background: rgba(232,194,122,.12); box-shadow: inset 0 0 0 1px rgba(232,194,122,.35); }
+.rwc-g { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rwc-tt { line-height: 1.2; }
+.rwc-ch.kart .b small { white-space: normal; opacity: .9; }
+.rwc-et { display: flex; flex-wrap: wrap; gap: 2px 9px; font: 600 13px/1.3 var(--serif, Georgia, serif); }
+.rwc-et span { white-space: nowrap; } .rwc-et i { font-style: normal; font-size: 9px; letter-spacing: 0; margin-left: 3px; vertical-align: 1px; }
+.rwc-et .ok { color: #a9dc86; } .rwc-et .bad { color: #ff9f88; } .rwc-et .oy { white-space: normal; color: #d9c394; font-weight: 500; font-style: italic; }
+.rwc-et b { color: #a9dc86; } .rwc-et b.k { color: #ff9f88; }
+.rwc-ch.kart .b.main .rwc-et .ok { color: #c9f5a4; } .rwc-ch.kart .b.main .rwc-et .bad { color: #ffc4b2; }
+.rwc-vz { display: inline-flex; align-items: center; gap: 4px; font: 500 12.5px var(--serif, Georgia, serif); font-style: normal; color: #ffe2a0; }
+.rwc-vz svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.rwc-ch.kart.cok { grid-template-columns: 1fr 1fr; } .rwc-ch.kart.cok .b { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 7px 9px; } .rwc-ch.kart.cok .sm-k { width: 28px; height: 28px; } .rwc-ch.kart.cok .sm-k.em { font-size: 17px; }
+.rwc-ch.kart.cok .rwc-help, .rwc-ch.kart.cok .rwc-gel, .rwc-ch.kart.cok .b:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+.rwc-ch.kart .b { position: relative; }
+.rwc-ch.kart.cok .rwc-vz { position: absolute; right: 7px; top: 6px; } .rwc-ch.kart.cok .rwc-vz span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rwc-ch.kart.cok .rwc-vz svg { width: 17px; height: 17px; }
+.rwc-ch.kart.cok .b.main .rwc-tt { padding-right: 16px; }
+@media (max-height: 520px) and (orientation: landscape) { .rwc-ch.kart .b { min-height: 48px; padding: 6px 10px; } .rwc-ch.kart.cok .b { padding: 5px 8px; } }
+/* yatayda söz, sahnenin önünde konuşan kişinin altında durur; panel kararlara kalır */
+@media (orientation: landscape) and (min-width: 560px) {
+  #rwc-adv { position: fixed; left: calc(14px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(52%, 640px); margin: 0; z-index: 2; }
+  #rwc-adv .rwc-say.on { background: rgba(28,8,8,.88); box-shadow: inset 0 0 0 1px rgba(232,194,122,.6), 0 10px 30px rgba(0,0,0,.5); }
+  #rwc-adv .chip:not(.on) { background: rgba(28,8,8,.86); }
+  #rwc-adv .rwc-kis { flex-wrap: wrap; }
+}
+@media (min-width: 1000px) and (min-height: 640px) { .rwc-panel { display: flex; flex-direction: column; justify-content: center; } .rwc-ch.kart .rwc-tt { font-size: 19px; } .rwc-ch.kart .b, .rwc-ch.kart.cok .b { padding: 12px 14px; gap: 12px; min-height: 72px; } .rwc-et { font-size: 16px; } .rwc-et i { font-size: 11px; } .rwc-ch.kart .b small { font-size: 15px; } #rwc-adv .rwc-say { font-size: 19px; } #rwc-adv .rwc-say b { font-size: 18px; } }
