@@ -35,6 +35,8 @@ let sulhKanca = null;
 export const sulhBagla = f => { sulhKanca = f; };
 let topKanca = null;
 export const topBagla = f => { topKanca = f; };   // kuşatma topu: seçim { top: şehir }
+let zehirKanca = null;
+export const zehirBagla = f => { zehirKanca = f; };   // zehirli sofra: seçim { zehir: tertibin başı }; ölüm dönerse saltanat biter
 export function showCourt(scene, g, done, secim = null) {
   ensureDom();
   CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
@@ -140,6 +142,7 @@ function finish() {
   CU.scene = null; CU.result = null; $("rw-court").hidden = true;
   const son = CU.son, bit = () => done && done(r || {}); CU.son = null;
   if (son && son.sulh && sulhKanca && !(r && r.died)) return sulhKanca(son.sulh, bit);   // art arda sahnelerde son karar pazarlıksa önce terazi
+  if (son && "zehir" in son && zehirKanca && !(r && r.died)) return zehirKanca(son.zehir, z => done && done(z && z.died ? z : r || {}));
   if (son && son.top && topKanca && !(r && r.died)) return topKanca(son.top, bit);
   bit();
 }

@@ -1,5 +1,6 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
+import { zehirSahne } from "./zehir.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -704,6 +705,8 @@ export function courtMonth(g, R) {
   plotMonth(g, R);
   if (C.sehzade && C.traits) { grow(g, "siyasi", 0.04); if (sultanAge(g) >= 55) { grow(g, "kuvvet", -0.06); grow(g, "dayaniklilik", -0.04); } }
   if (lastBreath(g, R)) return;
+  // her saltanatta bir kez: üçüncü yıldan sonra, tertip küçükken de sofrada zehir çıkabilir (tertibin başı bilinmez)
+  if (C.sehzade && !C.done.zehir && reignMonths(g) > 30 && !R.events.length && roll(0.012)) { C.done.zehir = 1; R.events.push({ court: zehirSahne(null) }); }
   // boş makamlar
   if (C.nextKaptan && !pasha(g, C.kaptan) && pasha(g, C.nextKaptan)) { C.kaptan = C.nextKaptan; C.nextKaptan = null; }
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
@@ -1033,7 +1036,7 @@ function plotMonth(g, R) {
   C.done.plotT = monthIdx(g);
   const sus = plotSuspect(g); if (!sus) return;
   if (hasOK(C) && !C.warned && roll(C.has.sad / 110)) { C.warned = sus; R.events.push({ court: warnScene(g, sus) }); return; }
-  R.events.push({ court: attackScene(g, sus) });
+  R.events.push({ court: roll(0.5) ? zehirSahne(sus) : attackScene(g, sus) });
 }
 function warnScene(g, sus) {
   const C = g.court, H = C.has, nm = PASHAS[sus].short;
@@ -1066,7 +1069,7 @@ function attackScene(g, sus) {
     return hurt(_t`${H.name} geç kaldı; katillerden biri sana ulaştı.`); } });
   return { bg: "gece", t: _t("Suikast!"), who: hasOK(C) ? ["hasoda"] : ["bostanci"], x: _t("Gece, has odanın kapısı yavaşça açıldı. Kandilin ışığında üç gölge, ellerinde hançer. Saniyeler var."), ch };
 }
-function afterScene(g, sus) {
+export function afterScene(g, sus) {
   const C = g.court, nm = PASHAS[sus].short; C.plot = 0; C.warned = 0;
   return { bg: "divan", t: _t("Tertibin ardından"), who: ["bostanci", sus], x: _t`Yakalanan katil sorguda konuştu. Tertibin başında ${nm} var. Divan seni bekliyor.`,
     ch: [
@@ -1112,12 +1115,12 @@ function lastBreath(g, R) {
   const h = 0.002 * Math.pow(1.25, a - 60) * hurt * (C.plot > 45 ? 1.5 : 1);
   if (a === 64 && !C.done.ill && roll(0.08)) { C.done.ill = 1; R.events.push({ court: { bg: "gece", t: _t("Nikris"), who: ["hekim"], x: _t("Ayakların şişti, geceleri ağrıdan uyuyamıyorsun. Hekimbaşı başını sallıyor: \"Yaş, padişahım. Az et, çok su ve biraz dinlenme.\""), ch: [{ t: _t("Söz dinle, perhiz et"), main: true, fx: g => { g.court.perhiz = 1; return _t("Perhize başladın. Ağrılar biraz hafifledi."); } }, { t: _t("Boş ver, sofradan kalkmam"), fx: () => _t("Ziyafetler sürdü. Hekimbaşı bir şey demedi; ama yüzü her şeyi söylüyordu.") }] } }); return false; }
   if (!roll(h * (C.perhiz ? 0.8 : 1))) return false;
+  // tertip varken ölüm sofradan gelir: kurtulmak padişahın elinde (zehir.js)
+  if (C.plot > 45 && roll(0.5)) { C.done.plotT = monthIdx(g); R.events.push({ court: zehirSahne(plotSuspect(g)) }); return false; }
   C.dead = 1;
-  const poison = C.plot > 45 && roll(0.5);
-  const x = poison ? _t("Akşam yemeğinden sonra midene bir ateş düştü. Hekimbaşı yüzünü buruşturdu, tası kokladı ve sustu. Gece boyunca has odada mumlar yandı.")
-    : _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
-  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${reignStr(g)} sürdü.` + (poison ? "" : _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.")),
-    ch: poison ? [{ t: _t("Gözlerini kapa"), main: true, fx: g => (g.court.zehir = 1, { gameover: true, died: true, text: _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") }) }] : vasiyetCh(g) } });
+  const x = _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
+  R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${reignStr(g)} sürdü.` + _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var."),
+    ch: vasiyetCh(g) } });
   return true;
 }
 // Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
