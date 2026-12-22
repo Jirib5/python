@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.55.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.56.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.56.0 (lucid-dirac): - `kanat.js`: `kanatVar/kanatBedel/kanatAc/kanatYaz`; kayıt `court.kanat = { at, ok }` (başarıdan sonra 72 ay, düşüşten sonra 10 ay bekler). Ajanda ve "Bugün" fırsatı `kanat`.
 - 1.55.0 (lucid-dirac): - `tutulma.js`: `tutulmaSahne()` (seçim `{ oyun: "tutulma" }`), puan `tutulmaPuan(fark)` (±0,4 sn tam, ±1 sn iyi). Genel kanca: `courtui.js` `oyunBagla`, `realmui.js` `OYUN` tablosu; karardan açılan yeni oyunlar buraya eklenir.
 - 1.54.0 (lucid-dirac): - `kacis.js`: `kacisSahne()` (seçim `{ kacis: 1 }`, `courtui.js` `kacisBagla`), `damlar()` rastgele dam dizisi, `yuzey(d, x)` kubbe eğrisi, `kacisYaz(g, ok)`. `court.js` çöküşünde bir kez (`C.done.kacis`); ikincisi gerçek çöküş.
 - 1.53.0 (lucid-dirac): - `zehir.js`: `zehirSahne(sus)` (seçim `{ zehir: sus }`, `courtui.js` `zehirBagla`), `zehirAc`, `zehirYaz`. `court.js`: tertip baskınlarının yarısı buraya gelir; yaşlılıktaki "zehirlenerek öldü" artık bu oyundan geçer. Başarıda `afterScene` açılır.

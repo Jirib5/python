@@ -1,5 +1,6 @@
 // Yapılacaklar (1.23): saltanatta ilgi bekleyen işler tek listede; satıra dokununca ilgili pencere açılır.
 import { surekVar, surekBedel } from "./surek.js";
+import { kanatVar, kanatBedel } from "./kanat.js";
 import { sarnicVar, lanetVar } from "./yerebatan.js";
 import { casusVar, casusBedel } from "./casus.js";
 import { mahyaVar, mahyaBedel } from "./mahya.js";
@@ -34,6 +35,7 @@ export function ajanda(g) {
   // fırsatlar: hazine rahatken yapılabilecekler
   if (casusVar(g) && k.gold >= casusBedel(g)) firsat.push({ i: "🌘", t: _t("Düşman ordugâhına casus sal"), act: "casus" });
   if (mahyaVar(g) && k.gold >= mahyaBedel(g)) firsat.push({ i: "🕯", t: _t("Ramazan gecesi mahya yak"), act: "mahya" });
+  if (kanatVar(g) && k.gold >= kanatBedel(g)) firsat.push({ i: "🦅", t: _t`Kartal kanadıyla Galata'dan uç (${kanatBedel(g)})`, act: "kanat" });
   if (sarnicVar(g)) firsat.push({ i: "🛶", t: _t("Gece gizlice Yerebatan'a in"), act: "sarnic" });
   if (surekVar(g) && k.gold >= surekBedel(g)) firsat.push({ i: "🦌", t: _t("Edirne'de sürek avına çık"), act: "surek" });
   if (C.sehzade && reignMonths(g) >= 3 && monthIdx(g) - ((C.ah && C.ah.tebdil) ?? -99) >= 6) firsat.push({ i: "🏮", t: _t("Kılık değiştirip şehre in"), act: "tebdil" });
