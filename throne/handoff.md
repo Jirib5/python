@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.35.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.36.0 (funny-archimedes dalı; lucid-dirac 1.35.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.36.0 (funny-archimedes): yeni miras.js: miras() cülusta göstergelere puan ekler ve T().miras olarak saklanır (eski kayıtta yoktur), zorBas/zorYip zorluk, yaslandir(t) LOOKS yaşları, sonYaz/sonSayi (cihazda `empeira_sonlar`). tahtta.js: kabul() cevap yerini kart kimliğinden seçer (uygula dizini değişmez: 0=a, 1=b), geriSec → geriYil, defter().
 - 1.35.0 (lucid-dirac): Kartlı saltanat ("huzur*", "hayat*" dosyaları) kullanıcı isteğiyle kaldırıldı; geri ekleme. Tahttan sonrası `tahtta.js`: durum `S.w.taht`, `tahtta()` (state.js) doğruysa sim/scenes/ui aynı ekranları padişah içeriğiyle çizer. Kararlar `tahtkart.js`, geçiş sahneleri `manzara.js` + `istanbul.js`. Eski ayrıntılı saltanat yalnızca Ayarlar ya da `?detay=1` ile. `cevir(g)` eski realm kaydını taşır, kaydı silmez. missing.py artık tek kelimelik sözleri de sayar.
 - 1.34.1 (lucid-dirac): "Başka yere git" düğmesi kullanıcı isteğiyle kaldırıldı; geri ekleme. gecis.js'de yalnızca hooks.gorevGit kaldı.
 - 1.34.0 (lucid-dirac): huzur.js yazDf/defterSatir/defterAc; h.df = [yıl, simge, metin, tür, kişi]; metin kaydedildiği dilde kalır; h.df yoksa h.bit/h.sec ile kurulur.

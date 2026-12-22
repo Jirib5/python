@@ -235,8 +235,8 @@ const SCREENS = {
       + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Kaftan, kürk, sorguç.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
       + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
-    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub" title="${esc(_t`Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.`)}">🕗 08:00–18:00 · 💰 ${_t`Cuma: +${WEEKLY} akçe`}</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
-      + (hooks.caravanInfo ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
+    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub" title="${esc(_t`Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.`)}">🕗 08:00–18:00 · 💰 ${tahtta() ? _t("Has hazineden her dönem: +200 akçe") : _t`Cuma: +${WEEKLY} akçe`}</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+      + (hooks.caravanInfo && !tahtta() ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
       + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
   },
 
@@ -385,11 +385,11 @@ const SCREENS = {
     };
     const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
     const top = sorted[0], second = sorted[1];
-    const NATURE = { zeka: _t("âlim ruhlu"), gozlem: _t("keskin gözlü"), sabir: _t("sabırlı"), kuvvet: _t("pehlivan yapılı"), dayaniklilik: _t("yorulmak bilmez"), binicilik: _t("iyi süvari"), cesaret: _t("yürekli"), sosyal: "sevilen", siyasi: _t("devlet adamı tabiatlı") };
+    const NATURE = { zeka: _t("âlim ruhlu"), gozlem: _t("keskin gözlü"), sabir: _t("sabırlı"), kuvvet: _t("pehlivan yapılı"), dayaniklilik: _t("yorulmak bilmez"), binicilik: _t("iyi süvari"), cesaret: _t("yürekli"), sosyal: _t("sevilen"), ikna: _t("tatlı dilli"), siyasi: _t("devlet adamı tabiatlı") };
     let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub" title="${esc(_t("Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır."))}">${_t`${S.p.age} yaşındasın.`}</p></div>`
       + _t`<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
     { const n = nisanCount(), nx = nextUnvan(n);
-      out += _t`<div class="ni-strip"><span>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
+      out += _t`<div class="ni-strip"><span>${tahtta() ? "" : _t`Unvanın: <b>${esc(unvan(n))}</b> · `}${n}/${NISAN.length} nişan${nx && !tahtta() ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
     for (const [g, gname] of TRAIT_GROUPS) {
       out += `<h2 class="tr-g">${esc(gname)}</h2><div class="grid tr-grid">`;
       out += TRAITS.filter(t => t.g === g).map(t => {

@@ -20,6 +20,7 @@ import { drawCulus } from "./culusart.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
 import { sehirSahne } from "./istanbul.js";
 import { yolCiz, yolSoz } from "./manzara.js";
+import { miras, zorBas, zorYip, yaslandir, sonYaz, sonSayi } from "./miras.js";
 import { KARTLAR, KRIZ, DUSUS, YAPILAR, KISI, K, c } from "./tahtkart.js";
 
 const T = () => S.w.taht;
@@ -83,7 +84,7 @@ function donemKur() {
 }
 function yeniGun() {
   const t = T(); S.t = Math.max(S.t, gunSay(t.y, t.n % 2 ? 11 : 5, 10) * 1440 + 480);   // sekizde her kapı açık
-  S.p.age = C.START_AGE + t.y - C.START_YEAR; Object.assign(S.p, { state: "uyanik", travel: null, restUsed: 0, awake: 60, mental: 10, physical: 8 }); S.w.flags = {}; setLoc("oda");
+  S.p.age = C.START_AGE + t.y - C.START_YEAR; Object.assign(S.p, { state: "uyanik", travel: null, restUsed: 0, awake: 60, mental: 10, physical: 8 }); S.w.flags = {}; setLoc("oda"); yaslandir(t);
 }
 const kalan = () => T().is.filter(g => !g.ok);
 
@@ -91,7 +92,10 @@ const kalan = () => T().is.filter(g => !g.ok);
 export function kur(o = {}) {
   const yol = o.yol || S.w.counters.taht_yol || "sadakat", d = { p: 52, h: 52, o: 52, s: 48 };
   if (yol === "sadakat") d.h += 6; else if (yol === "yeniceri") { d.o += 8; d.h -= 4; } else if (yol === "sokollu") d.s += 6; else { d.s += 8; d.h -= 6; }
-  S.w.taht = { v: 1, n: o.n || 0, yol, ...d, ...(o.d || {}), esir: yol === "yeniceri" || yol === "sokollu", bit: {}, b: {}, by: {}, kriz: {}, yapi: o.yapi || [], toh: Math.floor(Math.random() * 997), iz: [], oda: {} };
+  // yeni padişah: Kütahya'da kazandıkların göstergelere eklenir (eski saltanat kaydından gelende eklenmez)
+  const mr = o.d ? [] : miras();
+  if (!o.d) { for (const [, g, n] of mr) d[g] += n; for (const k of OLC) d[k] = sinir(d[k] + zorBas()); S.w.akce += 500; }
+  S.w.taht = { v: 1, miras: mr, n: o.n || 0, yol, ...d, ...(o.d || {}), esir: yol === "yeniceri" || yol === "sokollu", bit: {}, b: {}, by: {}, kriz: {}, yapi: o.yapi || [], toh: Math.floor(Math.random() * 997), iz: [], oda: {} };
   if (o.n) KARTLAR.forEach(k => { if (k.y && k.y <= DEVIR[o.n - 1]) T().bit[k.id] = 1; });
   S.p.name = ad(); S.w.flags = {}; S.t = 0; donemKur(); yeniGun(); adla(); S.p.outfit = S.p.outfit || "kaftan_yesil"; save();
 }
@@ -102,11 +106,12 @@ export async function tahtaCik(yol) {
 }
 // saray ekranını padişah olarak açar
 export function ac(ilk) {
-  adla(); R.hold = false; R.html = {}; R.mapSel = null; showTab("bugun"); hooks.render();
+  adla(); yaslandir(T()); R.hold = false; R.html = {}; R.mapSel = null; showTab("bugun"); hooks.render();
   if (T().son) return sonGoster();
   if (!kalan().length) return yillarGecsin();
   if (!ilk) return;
   callout({ kind: "gold", kicker: _t("Cülûs-ı Hümayun"), title: _t("Artık padişahsın."), text: _t("Tahta çıkış yolun: ") + (YOLLAR[T().yol] || YOLLAR.sadakat).ad() });
+  const L = T().miras || []; if (L.length) callout({ kind: "done", kicker: _t("Şehzadeliğin boşa gitmedi"), title: _t("Kütahya'dan getirdiklerin"), gains: L.map(([n, g, v]) => [n, AD[g] + " +" + v]) });
   callout({ kind: "new", kicker: _t("Aynı saray, aynı saat"), title: _t("Seni bekleyenler var"), text: _t("Odalarına git, dinle, karar ver. Hepsi bitince yıllar kendiliğinden akar.") });
 }
 
@@ -116,8 +121,9 @@ let geciyor = false;
 // Dibe vuran gösterge dipte kalır: krizi yeni dönemin işi olur
 function ilerle() {
   const t = T(), dip = OLC.filter(o => t[o] <= 0);
-  const yip = { p: -5 - Math.round((t.h - 40) / 12), h: 7, o: 3, s: 6 };
-  OLC.forEach(o => { t[o] = sinir(t[o] - yip[o]); });
+  // son yıllarda yorgun ordu daha çabuk erir
+  const son = t.n > 6 ? 1 : 0, yip = { p: -6 - Math.round((t.h - 40) / 12), h: 7, o: 4 + son, s: 6 };
+  OLC.forEach(o => { t[o] = sinir(t[o] - zorYip(yip[o])); });
   t.yapi.forEach(i => { const o = YAPILAR[i].yil; t[o] = sinir(t[o] + 2); });
   dip.forEach(o => { t[o] = 0; });
   t.n++; donemKur();
@@ -178,7 +184,9 @@ function odaSahnesi(id) {
   const kabul = g => {
     const k = kartOf(g); bekleyen = g; $hdr(etkiHdr());
     konus(k.w, k.t, k.x);
-    sc.setChoices([k.a, k.b].map((s, i) => ({ text: s.t, reason: etkiOk(s.e), fn: () => { bekleyen = null; cevap(g, i); } })));
+    // cevapların yeri karta göre değişir: hep ilk düğmeye basmak bir yol olmasın
+    const sira = [...(g.id + T().y)].reduce((a, h) => a + h.charCodeAt(0), 0) % 2 ? [1, 0] : [0, 1];
+    sc.setChoices(sira.map(i => [i ? k.b : k.a, i]).map(([s, i]) => ({ text: s.t, reason: etkiOk(s.e), fn: () => { bekleyen = null; cevap(g, i); } })));
   };
   const cevap = async (g, i) => {
     const k = kartOf(g); sc.busy = true;
@@ -252,7 +260,7 @@ hooks.tahtEkran = {
   aile() {
     const t = T(), y = t.y, L = [["valide", y <= 1603, _t("Annen. Haremin büyüğü.")], ["haseki", true, _t("Eşin. Sözünü sakınmaz.")], ["sehzade", y >= 1576, _t("Tahtın vârisi.")],
       ["murad", t.b.murad_af ? y < 1612 : t.esir && y < 1595, t.b.murad_af ? _t("Affettin. Sarayda yaşıyor.") : _t("Köşkünde, gözetim altında.")],
-      ["sokollu", y < 1580 || (t.b.sokollu_sag && y < 1590), _t("Sadrazamın. Üç padişah gördü.")], ["ferhad", y <= 1602, _t("Kütahya'dan beri yanında.")]].filter(x => x[1]);
+      ["sokollu", y < 1580 || (t.b.sokollu_sag && y < 1590), _t("Sadrazamın. Üç padişah gördü.")], ["ferhad", y <= 1603, _t("Kütahya'dan beri yanında.")]].filter(x => x[1]);
     const say = g => { const x = kalan().find(q => q.w === g); return x ? `<div class="tagrow"><span class="tag on">${esc(_t("Seni bekliyor: ") + PLACES[x.yer].name)}</span></div>` : ""; };
     return `<h1>${esc(_t("Aile ve saray"))}</h1><p class="sub">${esc(S.p.name + ", " + S.p.age + _t(" yaşındasın."))}</p><div class="grid">`
       + L.map(([id, , soz]) => card(KISI[id].ad, `<div class="person"><div class="pframe"><canvas data-portrait="th_${id}" aria-hidden="true"></canvas></div><div class="pinfo">${p(soz, "muted")}${say(id)}</div></div>`)).join("") + `</div>`;
@@ -272,14 +280,24 @@ async function sonSahne() {
   sonGoster();
 }
 function sonGoster() {
-  const t = T(), [bas, soz] = sonAd(t.son);
-  modal(bas, `<p>${esc(soz)}</p>${etkiHdr()}<p class="small">${esc(t.iz.length + _t(" karar") + " · " + t.yapi.length + _t(" eser") + " · 1574–" + t.y)}</p>`, [
-    { text: _t("Geçmişe dön"), main: true, keep: true, fn: geriSec }, { text: _t("Yeni şehzade"), fn: () => hooks.yeniOyun() }, { text: _t("Ana menü"), small: true, fn: () => hooks.anaMenu() }], "", true);
+  const t = T(), [bas, soz] = sonAd(t.son), yeni = sonYaz(t.son);
+  modal(bas, `<p>${esc(soz)}</p>${etkiHdr()}<p class="small">${esc(t.iz.length + _t(" karar") + " · " + t.yapi.length + _t(" eser") + " · 1574–" + t.y)}</p><p class="small">${esc(_t("Gördüğün sonlar: ") + sonSayi() + (yeni ? " · " + _t("Yeni bir son!") : ""))}</p>`, [
+    { text: _t("Geçmişe dön"), main: true, keep: true, fn: geriSec }, { text: _t("Saltanatının defteri"), keep: true, fn: defter }, { text: _t("Yeni şehzade"), fn: () => hooks.yeniOyun() }, { text: _t("Ana menü"), small: true, fn: () => hooks.anaMenu() }], "", true);
 }
 // Geçmişe dön: büyük bir kararı seç; bu kez öteki cevap verilir ve hayat oradan sürer.
+// Önce yıl, sonra o yılın büyük kararları: saltanatın başına kadar gidilebilir
+const kararSatiri = x => { const k = kartOf(x), s = x.i ? k.b : k.a; return KISI[k.w].ad + ": " + s.t; };
 function geriSec() {
-  const t = T(), L = t.iz.map((x, i) => [x, i]).filter(([x]) => x.buyuk).slice(-8).reverse();
-  modal(_t("Geçmişe dön"), `<p>${esc(_t("Bir karar seç. Bu kez öteki cevabı vermiş olacaksın."))}</p>`, [...L.map(([x, i]) => { const k = kartOf(x), s = x.i ? k.a : k.b; return { text: x.y + " · " + KISI[k.w].ad + ": " + s.t, fn: () => geriDon(i) }; }), { text: _t("Geri"), small: true, fn: sonGoster }], "", true);
+  const L = T().iz.map((x, i) => [x, i]).filter(([x]) => x.buyuk && x.once), yil = [...new Set(L.map(([x]) => x.y))].reverse();
+  modal(_t("Geçmişe dön"), `<p>${esc(_t("Hangi yıla dönmek istersin?"))}</p>`, [...yil.map(y => ({ text: String(y), keep: true, fn: () => geriYil(y, L) })), { text: _t("Geri"), small: true, fn: sonGoster }], "", true);
+}
+function geriYil(y, L) {
+  modal(_t("Geçmişe dön") + " · " + y, `<p>${esc(_t("Bir karar seç. Bu kez öteki cevabı vermiş olacaksın."))}</p>`, [...L.filter(([x]) => x.y === y).map(([x, i]) => ({ text: kararSatiri(x), fn: () => geriDon(i) })), { text: _t("Geri"), small: true, keep: true, fn: geriSec }], "", true);
+}
+// Saltanatın defteri: verdiğin bütün kararlar yıl yıl
+function defter() {
+  const g = {}; for (const x of T().iz) (g[x.y] = g[x.y] || []).push(x);
+  modal(_t("Saltanatının defteri"), Object.keys(g).map(y => `<h3 class="hk-h">${y}</h3><ul class="th-k">${g[y].map(x => `<li><span>${esc(kararSatiri(x))}</span></li>`).join("")}</ul>`).join(""), [{ text: _t("Geri"), main: true, keep: true, fn: sonGoster }], "", true);
 }
 export async function geriDon(i) {
   const t = T(), x = t.iz[i], iz = t.iz.slice(0, i); S.w.taht = { ...JSON.parse(x.once), iz };

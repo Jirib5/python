@@ -227,7 +227,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
     const n = counts[pe.loc] = (counts[pe.loc] || 0) + 1;
     // renkli nokta ve ad: harfin kim olduğu tahmin edilmesin
     ctx.font = "700 20px Spectral, Georgia, serif"; ctx.textAlign = "left";
-    const w = ctx.measureText(pe.ad).width + 32, x = p.x + 5, y = p.y + 19 + (n - 1) * 30;
+    const w = ctx.measureText(pe.ad).width + 32, x = p.x + 5, y = p.y + (pe.loc === "bahce" ? 56 : pe.loc === "oda" ? 2 : 19) + (n - 1) * 30;   // yer adının ve "Sen" işaretinin üstüne binmesin
     ctx.fillStyle = "rgba(26,6,10,.84)"; roundRect(ctx, x, y - 14, w, 28, 14); ctx.fill(); ctx.strokeStyle = "#e8c27a"; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = pe.color; ctx.beginPath(); ctx.arc(x + 14, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#f4e8cc"; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.fillStyle = "#f4e8cc"; ctx.fillText(pe.ad, x + 25, y + 1); ctx.textAlign = "center";

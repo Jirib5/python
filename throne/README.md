@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.36.0: Şehzadeliğin mirası
+- Kütahya'da kazandıkların tahta seninle gelir: özelliklerin, itibarın, kesen ve seçtiğin yola sadakatin Hazine, Halk, Ordu ve Şan'a puan ekler. Cülusta liste hâlinde görünür.
+- Yeni oyunda seçilen zorluk artık saltanatta da geçerli.
+- "Geçmişe dön" saltanatın ilk yılına kadar gider: önce yıl, sonra karar seçilir.
+- Son ekranında iki yenilik: verdiğin bütün kararları yıl yıl gösteren "Saltanatının defteri" ve kaç ayrı son gördüğün (10 son var).
+- Haseki, oğlun ve yetim Ali yıllar geçtikçe yaşlanır.
+- Cevapların yeri karttan karta değişir; ordu artık ihmal edilince gerçekten düşebilir.
+- Düzeltmeler: haritada kişi adı oda adının üstüne binmiyor; padişaha cuma harçlığı ve "şehzade" unvanı görünmüyor; 1577'de olmayan "kuruş" yerine "akçe"; İngilizcede Türkçe kalan bir söz.
+
 ## 1.35.0: Tahttan sonra da aynı oyun
 - Ayrı bir oyun gibi duran kartlı saltanat kaldırıldı. Padişah olunca aynı ekranlar, aynı saat ve aynı saray sürer; yalnız odaların adı ve içindekiler değişir.
 - Her dönemde birkaç kişi odalarda bekler: yanına git, tek cümlesini dinle, iki cevaptan birini seç. Her cevabın altında neyi artırıp azalttığı ▲▼ ile yazar.
