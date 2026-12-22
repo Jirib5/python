@@ -2,6 +2,7 @@
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kapsul, dirsek, ayakOn, kumas, KOL } from "./insan.js";
+import { bakis, kumas as sarkma } from "./canli.js";
 import { drawFace } from "./face.js";
 import { _t } from "./i18n.js";
 import { drawSarik, drawBork } from "./sarik.js";
@@ -59,12 +60,16 @@ export function person(ctx, x, y, s, o = {}) {
   };
   if (moving) { foot(1, ph + Math.PI, true); foot(-1, ph, false); }
   else for (const k of [-1, 1]) ayakOn(ctx, k * s * 0.05, -s * 0.004, s, k, pabuc, salvar, detail);
-  ctx.translate(0, -bob); if (moving) ctx.rotate((o.run ? 0.1 : 0.03) * amp);
+  ctx.translate(0, -bob); if (moving) ctx.rotate((o.run ? 0.1 : 0.03) * amp + Math.sin(ph * 2 + 0.6) * 0.01 * amp);
+  // ayakta: ağırlık bir bacaktan ötekine geçer, gövde kalçadan hafifçe salınır (eli bir yere değenler kımıldamaz)
+  else if (!o.armTo && !o.backTo && o.act !== "bend") { const q = Math.sin(t * 0.42 + sd * 1.7), k = q * (1.5 - 0.5 * q * q); ctx.translate(k * s * 0.006, -s * 0.3); ctx.rotate(k * 0.011); ctx.translate(0, s * 0.3); }
   const sh = -s * 0.8, wy = -s * 0.48, wx = s * 0.122 * W, hem = moving ? -s * 0.115 : -s * 0.045, hw = s * 0.185 * W, st = Math.abs(walk) * s * 0.03, fill = kumas(ctx, robe, -s * 0.18, s * 0.2);
   const egil = o.act === "bend" ? 0.42 + Math.sin(t * 2.2) * 0.05 : 0;   // belden eğilir: etek yerinde kalır, gövde öne iner
   // etek ve göğüs ayrı yollar, aynı kumaş; dış çizgi ikisinin çevresini dolaşır
-  const etek = () => { ctx.beginPath(); ctx.moveTo(-wx, wy - s * 0.02); ctx.bezierCurveTo(-wx * 1.12, -s * 0.36, -hw * 0.92, -s * 0.22, -hw - st, hem);
-    ctx.quadraticCurveTo(0, hem + s * 0.03, hw + st, hem); ctx.bezierCurveTo(hw * 0.92, -s * 0.22, wx * 1.12, -s * 0.36, wx, wy - s * 0.02); ctx.closePath(); };
+  // etek gövdeyi geriden izler: yürürken arkaya savrulur, dururken hafif dalgalanır
+  const sav = moving ? (0.012 + 0.012 * Math.sin(ph * 2 - 1.1)) * s * amp * (o.run ? 1.9 : 1) : Math.sin(t * 0.9 + sd) * s * 0.002, dal = moving ? Math.sin(ph * 2 - 0.4) * s * 0.008 * amp : 0;
+  const etek = () => { ctx.beginPath(); ctx.moveTo(-wx, wy - s * 0.02); ctx.bezierCurveTo(-wx * 1.12, -s * 0.36, -hw * 0.92 - sav * 0.5, -s * 0.22, -hw - st - sav, hem - sav * 0.35);
+    ctx.quadraticCurveTo(-sav, hem + s * 0.03 + dal, hw + st - sav * 0.4, hem); ctx.bezierCurveTo(hw * 0.92, -s * 0.22, wx * 1.12, -s * 0.36, wx, wy - s * 0.02); ctx.closePath(); };
   const X = v => v * s * W, gogus = () => { ctx.beginPath(); ctx.moveTo(X(-0.04), sh - s * 0.03);
     ctx.bezierCurveTo(X(-0.06), sh - s * 0.012, X(-0.09), sh - s * 0.004, X(-0.116), sh + s * 0.003); ctx.bezierCurveTo(X(-0.142), sh + s * 0.02, X(-0.136), sh + s * 0.1, X(-0.132), sh + s * 0.15);
     ctx.quadraticCurveTo(X(-0.126), sh + s * 0.25, -wx, wy + s * 0.012); ctx.quadraticCurveTo(0, wy + s * 0.03, wx, wy + s * 0.012); ctx.quadraticCurveTo(X(0.126), sh + s * 0.25, X(0.132), sh + s * 0.15);
@@ -119,7 +124,8 @@ export function person(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.moveTo(-wx - s * 0.006, wy - s * 0.024); ctx.quadraticCurveTo(0, wy - s * 0.008, wx + s * 0.006, wy - s * 0.024);
     ctx.lineTo(wx + s * 0.007, wy + s * 0.02); ctx.quadraticCurveTo(0, wy + s * 0.038, -wx - s * 0.007, wy + s * 0.02); ctx.closePath(); ctx.fill(); if (detail) ctx.stroke();
     if (detail) { ctx.strokeStyle = shadeHex(sash, 0.72); ctx.beginPath(); ctx.moveTo(-wx, wy); ctx.quadraticCurveTo(0, wy + s * 0.016, wx, wy); ctx.stroke();
-      ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); }
+      ctx.save(); ctx.translate(-s * 0.058, wy + s * 0.02); ctx.rotate(sarkma(t, sd, moving ? ph * 2 : null, amp)); ctx.translate(s * 0.058, -wy - s * 0.02);
+      ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); ctx.restore(); }
     if (!moving) arm(bx, eb, pb, false, -1);
     const hx = ea[2], hy = ea[3];
   if (o.act === "carry") { // testi ya da sepet, elin altında
@@ -143,7 +149,7 @@ export function person(ctx, x, y, s, o = {}) {
   ctx.save(); if (egil) { ctx.translate(0, wy); ctx.rotate(egil); ctx.translate(0, -wy); }
   if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
   E(ctx, skin, fx, hc, hr, hr * 1.13);
-  let look = o.look ?? (moving ? 0.55 : 0);
+  let look = o.look ?? (moving ? 0.55 : listening || talking ? 0 : bakis(t, sd, 3.1) * 0.6);   // boş duran arada bir çevresine bakar
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
   drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
   // başlık

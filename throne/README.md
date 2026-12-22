@@ -23,6 +23,27 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.18.0: Yeni kollar, Osmanlı başörtüleri, devlet seçimi ve cihan haritası
+
+- **Bütün kişiler yeniden çizildi:** omuz, üst kol, dirsek, bilek ve el tek parça; kol gövdeyle aynı kumaştan çıkar ve hareket ederken kopmaz. Bacaklar kalçadan ayağa bütün, ayaklar yere basar. Saraydakiler, askerler, atlılar, rüyalar, düello, hamam ve şifahane dahil.
+- **Kadınların başörtüsü** Osmanlı usulü: alınlık, hotoz, çene altından geçen yaşmak ve omza dökülen örtü; saç ve kulak görünmez, kol örtünün altından doğru yerden çıkar.
+- **Şifahane:** yatan hastaların boynu, omzu, kolu ve yüzü düzgün; yorgan ve çarşaf kıvrımlı.
+- **Yeni oyunda devlet seçimi** geri geldi: Osmanlı açık; Fransa, Roma ve Mısır kilitli.
+- **Padişahlıkta "Harita" düğmesi:** sürüklenen, yakınlaşan tam ekran cihan haritası; şehre dokununca sahibi, suru ve askeri görünür. Harita açıkken zaman durur.
+- Konuşma sırasında arkadaki yabancılar çekilir, aynı kişi iki kez görünmez. Padişahlıkta yan bilgi başlığının üstüne binen saltanat kartı düzeldi.
+
+## 1.17.0: Canlı sahneler ve sonu olan saltanat
+
+- Konuşan kişiler doğal göz kırpar, bakışlarını oynatır, hecelere göre ağız açar, nefes alır. Ayakta duranlar ağırlık değiştirir; etek ve kuşak bedeni arkadan izler.
+- Divan sahnesi perdeyle açılır, vezirler sırayla gelir, dinleyenler konuşana bakar. Yazı ve düğmeler sırayla belirir.
+- Savaşlarda ok yağmuru, namlu alevi, sarsıntı, tekerlekli toplar, surda gedik ve gediğe hücum var; ordular gerçekten çarpışır. Kuşatma başlığı sonucu baştan söylemez.
+- Devlet çökünce saltanat biter; hanedan sürerse varis hazinenin açığını borç olarak devralır.
+- Seçeneklerin hepsi kilitliyse "Elimiz boş: işi ertele" çıkar (itibar −3): oyun artık kilitlenmez.
+- Defterdar'ın arzı süren dertte ilk ay ve sonra üç ayda bir açılır.
+- Son kartı, oyuncu hanedanla devam ettiyse yeni saltanatın üstüne açılmaz.
+- Alçak ekranda yeni oyun sayfalarının "Devam" düğmesi hep görünür. Tek cümlelik konuşmalarda da "dokun" ipucu çıkar; baloncuk klavyeyle ilerler.
+- "Hareketi azalt" ayarı yeni hareketlere de uyar.
+
 ## 1.16.2: Şehzadenin sakalı yaşına göre
 
 - On altısında yalnız bıyığı terlemiş; 18'de ince bıyık, 20'de seyrek sakal, 22'den sonra kısa sakal yavaş yavaş uzar. Portrede ve küçük figürde aynı; padişahken sakal eskisi gibi.

@@ -808,7 +808,7 @@ export function appointScene(g, office) {
   return {
     bg: "divan", t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
     x: office === "sadr" ? _t("Sadrazamlık boş. Mühür, devletin ikinci adamının elinde olmalı. Sadrazamın siyaset becerisi hazineyi ve divanı etkiler.") : _t("Donanmanın başı boş. Kaptan-ı deryanın deniz becerisi, deniz savaşlarında bütün donanmana güç katar."),
-    ch: [...list.slice(0, 5).map(id => { const P = g.court.p[id]; return { t: PASHAS[id].short + " (siyaset " + P.siyaset + _t(", deniz ") + P.deniz + _t(", sadakat ") + Math.round(P.sad) + ")", fx: g => { setOffice(g, office, id); return PASHAS[id].name + (office === "sadr" ? _t(" mührü öptü ve koynuna koydu.") : _t(" tersaneye indi; sancak direğe çekildi.")); } }; }),
+    ch: [...list.slice(0, 5).map(id => { const P = g.court.p[id]; return { t: PASHAS[id].short + _t(" (siyaset ") + P.siyaset + _t(", deniz ") + P.deniz + _t(", sadakat ") + Math.round(P.sad) + ")", fx: g => { setOffice(g, office, id); return PASHAS[id].name + (office === "sadr" ? _t(" mührü öptü ve koynuna koydu.") : _t(" tersaneye indi; sancak direğe çekildi.")); } }; }),
       { t: _t("Şimdilik boş kalsın"), fx: () => _t("Makam bir süre daha boş kalacak. Divan bekliyor.") }],
   };
 }
@@ -817,7 +817,7 @@ export function setOffice(g, office, id) {
   if (prev && prev !== id) { fx.sad(g, prev, -12); fx.bond(g, prev, { guv: -10, sev: -6 }); }
   if (office === "sadr") { if (C.kaptan === id) C.kaptan = null; C.sadr = id; } else { if (C.sadr === id) C.sadr = null; C.kaptan = id; }
   fx.sad(g, id, 10); fx.bond(g, id, { guv: 8, sev: 3 });
-  logEv(g, PASHAS[id].short + (office === "sadr" ? " sadrazam" : _t(" kaptan-ı derya")), PASHAS[id].name + (office === "sadr" ? _t(" sadrazamlığa getirildi.") : _t(" kaptan-ı deryalığa getirildi.")), "olay", ["osm"]);
+  logEv(g, PASHAS[id].short + (office === "sadr" ? _t(" sadrazam") : _t(" kaptan-ı derya")), PASHAS[id].name + (office === "sadr" ? _t(" sadrazamlığa getirildi.") : _t(" kaptan-ı deryalığa getirildi.")), "olay", ["osm"]);
 }
 export function dismiss(g, id) {
   const C = g.court;
@@ -1066,11 +1066,11 @@ function crisisScene(g, id) {
     const far = ["bagdat", "yemen", "basra", "habes", "lahsa", "cezayir", "trablusgarp"].filter(p => g.owner[p] === "osm");
     if (!far.length) return null;
     const p = far[Math.floor(Math.random() * far.length)];
-    return sc({ t: PROV[p].name + " beylerbeyi", who: ["sinan", "siyavus"], x: PROV[p].name + _t(" beylerbeyi iki yıldır İstanbul'a irsaliye göndermiyor. Kendi adına sikke kestirdiği, yerel beylerle evlilik ittifakları kurduğu söyleniyor."),
+    return sc({ t: PROV[p].name + _t(" beylerbeyi"), who: ["sinan", "siyavus"], x: PROV[p].name + _t(" beylerbeyi iki yıldır İstanbul'a irsaliye göndermiyor. Kendi adına sikke kestirdiği, yerel beylerle evlilik ittifakları kurduğu söyleniyor."),
       adv: [["sinan", _t("Bir ordu gönderin, başını getireyim.")], ["siyavus", _t("Uzak eyalet, pahalı sefer. Bir kese ve bir hil'at belki onu yola getirir.")]],
       ch: [
         { t: _t("Bahşiş ve hil'at gönder, gönlünü al"), cost: 10, chance: 0.75, fx: (g, ok) => { if (ok) { fx.gold(g, 6); C.rusvet += 1.5; return _t("Beylerbeyi hil'ati giydi, irsaliyeyi yolladı. Ama herkes, isyanın kârlı olduğunu öğrendi."); } revoltProv(g, p); return _t("Bahşişi aldı ama yine göndermedi. Ordusunu büyütüp isyan bayrağı açtı!"); } },
-        { t: _t("Azlet, yerine sadık bir bey ata"), need: ["siyasi", 25], chance: 0.6, fx: (g, ok) => { if (ok) { C.nizam += 1.5; return _t("Azil fermanı okundu; beylerbeyi boyun eğip İstanbul'a döndü."); } revoltProv(g, p); return _t("Ferman okununca kılıcını çekti. ") + PROV[p].name + " isyanda!"; } },
+        { t: _t("Azlet, yerine sadık bir bey ata"), need: ["siyasi", 25], chance: 0.6, fx: (g, ok) => { if (ok) { C.nizam += 1.5; return _t("Azil fermanı okundu; beylerbeyi boyun eğip İstanbul'a döndü."); } revoltProv(g, p); return _t("Ferman okununca kılıcını çekti. ") + PROV[p].name + _t(" isyanda!"); } },
         { t: _t("Görmezden gel"), fx: g => { C.nizam -= 2; C.rusvet += 2; return _t("Uzak eyaletlerdeki beylerbeyleri birbirine bakıyor: 'Ödemesek ne olur?'"); } },
       ] });
   }

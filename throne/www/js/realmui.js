@@ -572,14 +572,14 @@ function nextEvent() {
   if (!it) { finishTurn(); return; }
   if (U.auto && (it.ask || (it.ev && (it.ev.ask || it.ev.war || it.ev.ruler)))) U.auto = false;
   if (it.over) { story(_t("Devletin yıkıldı"), _t("Son şehrin de düştü. ") + COUNTRIES[G.player].name + _t(" tarih sahnesinden çekildi.\n\nAna menüden yeni bir oyuna başlayabilirsin."), [{ text: _t("Ana menüye dön"), main: true, fn: endRealm }]); return; }
-  if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, r => { if (r && r.died) return reignEnd(); renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
+  if (it.ev && it.ev.court) { if (U.auto) U.auto = false; return showCourt(it.ev.court, G, r => { if (r && r.died) return reignEnd(); if (G.court.collapsed) U.evQ = []; renderAll(); saveRealm(); setTimeout(nextEvent, 150); }); }
   if (it.ev) return eventModal(it.ev);
   return askModal(it.ask);
 }
 function finishTurn() {
   U.busy = false;
   saveRealm(); renderAll();
-  if (G.court && G.court.collapsed && !G.court.overShown) { G.court.overShown = 1; story(_t("Bir devrin sonu"), _t("Devlet senin elinde çöktü. Tarih kitapları bu yılları 'büyük karışıklık' diye yazacak.\n\nYeniden başlayıp bu kez devleti kurtarmayı deneyebilirsin."), [{ text: _t("Yeniden başla"), main: true, fn: endRealm }, { text: _t("Saraya dön"), fn: () => closeModal() }]); return; }
+  if (G.court && G.court.collapsed && !G.over) { U.auto = false; return reignEnd(); }   // 1.17: çöküş gerçek bir sondur; padişah hal' edilmiştir
   if (G.y === 1600 && G.m === 11 && !G.endShown) { G.endShown = true; endSummary(); return; }
   checkNisan();
   if (U.snap) {
@@ -648,11 +648,12 @@ function reignEnd() {
   if (heir) E.text += "\n\n" + _t`Tarihin bu sayfası Aralık 1622'de kapanacak. Taht şimdi Şehzade ${heir.name} için bekliyor.`;
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text + sup, [
-    ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
+    ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
     { text: _t("Ana menüye dön"), main: !heir, fn: () => { closeModal(); closeRealm(); } },
     { text: _t("Saltanat kartım"), keep: true, fn: () => sonKarti(G, {}, [[_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]]) },
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
-  setTimeout(() => sonKarti(G, {}, [[_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]]), 1400);
+  // kart biraz sonra gelir; o arada oyuncu hanedanla devam ettiyse ya da menüye döndüyse yeni saltanatın üstüne açılmaz
+  clearTimeout(U.kartT); U.kartT = setTimeout(() => { if (G && G.over && U.open && !$("modal").hidden) sonKarti(G, {}, [[_t("Başka bir şehzadeyle yeniden başla"), yeniSehzade]]); }, 1400);
 }
 function story(title, body, acts) {
   const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = firstSentence(body.split(/\n\n+/));
@@ -717,9 +718,9 @@ function renderNav() {
     + b("finance", _t("Hazine"), `${fmtN(c.gold)} <em class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}</em>`)
     + b("myarmies", _t("Ordu"), kfmt(armyTotal(G, G.player)))
     + b("fleet", _t("Donanma"), fleetTotal(G, G.player) + "")
-    + b("harita", _t("Harita"))
     + b("court", _t("Divan"))
     + (C ? b("harem", _t("Harem"), C.harem && C.harem.huzur != null ? `${esc(_t("Huzur"))} <em class="${C.harem.huzur < 30 ? "bad" : C.harem.huzur < 50 ? "warn" : ""}">${Math.round(C.harem.huzur)}</em>` : null) : "")
+    + b("harita", _t("Harita"))
     + b("menu", _t("Menü"))
     + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
   navTick(true);
@@ -1248,13 +1249,16 @@ function reportWorth(sn) {
   const pl = G.player, k = G.c[pl], C = G.court;
   if (G.m === 0 || !U.reports || U.reports < 3) { U.reports = (U.reports || 0) + 1; return true; }
   const net = income(G, pl) - upkeep(G, pl), base = incomeBase(G, pl);
-  if (net < 0 || k.gold < 0) return true;
+  // süren dertler (açık, küskün vezir) her ay pencere açmaz: ilk ayında, sonra üç ayda bir
+  const dert = (net < 0 || k.gold < 0 ? "h" : "") + (C ? Object.keys(C.p).filter(id => C.p[id].alive && sn.sad[id] != null && C.p[id].sad < 30).sort().join() : "");
+  const yeni = [...new Set(dert.split(","))].some(x => x && !(U.dert || "").split(",").includes(x)); U.dert = dert;
+  if (!dert) U.dertAy = null; else if (yeni || U.dertAy == null || monthIdx(G) - U.dertAy >= 3) { U.dertAy = monthIdx(G); return true; }
   const extra = (k.gold - sn.gold) - (sn.inc - sn.up);
   if (Math.abs(extra) >= Math.max(5, base * 0.8)) return true;
   if (C && sn.nizam != null && Math.abs(C.nizam - sn.nizam) >= 2) return true;
   if (ownedBy(G, pl).length !== sn.cities) return true;
   if (k.wars.length !== sn.wars.length || k.allies.length !== sn.allies.length) return true;
-  if (C && Object.keys(C.p).some(id => C.p[id].alive && sn.sad[id] != null && (C.p[id].sad < 30 || sn.sad[id] - C.p[id].sad >= 8))) return true;
+  if (C && Object.keys(C.p).some(id => C.p[id].alive && sn.sad[id] != null && sn.sad[id] - C.p[id].sad >= 8)) return true;
   return false;
 }
 function showReport(sn, res, again = false) {

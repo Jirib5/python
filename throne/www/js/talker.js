@@ -1,6 +1,7 @@
 // Konuşan kişiler: sahnede yağlı boya portre yerine, haritadaki gibi sade ama canlı bir yarım boy.
 // Nefes alır, göz kırpar, konuşurken ağzı oynar ve eli hareket eder; yüz ifadesi ruh hâline göre değişir.
 // Görkemli yağlı boya portreler yalnızca karakterler sayfasında kalır.
+import { goz, bakis, agiz } from "./canli.js";
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
@@ -73,8 +74,9 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (!L.eye) L.eye = eyeColor(id);
   const line = dk(L.robe, 0.5), lw = Math.max(1.2, s * 0.005);
   const t = o.t || 0, talk = o.talk || 0, expr = o.expr || "sakin", dir = o.dir || 1;
-  const breathe = Math.sin(t * 1.7) * s * 0.004;
+  const breathe = Math.sin(t * 1.7 + (o.seed || 0)) * s * 0.0055;
   ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+  ctx.rotate(Math.sin(t * 0.53 + (o.seed || 0)) * 0.006 + talk * (0.012 + Math.sin(t * 1.9) * 0.008));   // gövde yavaşça salınır, konuşan öne eğilir
     // gövde: geniş omuzlar, kaftan, önü açık yaka
   const sh = s * (L.woman ? 0.19 : 0.22), top = -s * 0.46 + breathe, HR = s * (L.age < 16 ? 0.118 : 0.125);
   const hyA = top + s * 0.02 - s * 0.165, kadin = L.hat === "yasmak", G = govdeOlcu(s, sh, top, L.woman), fill = kumas(ctx, L.robe, -sh * 1.3, sh * 1.5);
@@ -90,7 +92,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (kadin) ortuGerdan(ctx, 0, hyA, HR, HR * 1.14, { shY: top - s * 0.004, w: s * 0.078, d: s * 0.1, lw });
   if (L.pearls) { for (let i = 0; i < 11; i++) { const a = Math.PI * (0.15 + i * 0.07); E(ctx, "#f6efe2", Math.cos(a) * sh * 0.36, top + Math.sin(a) * s * 0.1, s * 0.009, s * 0.009); } E(ctx, "#b0222e", 0, top + s * 0.11, s * 0.016, s * 0.02); }
   // boyun ve baş: konuşurken hafif başını sallar
-  const nod = Math.sin(t * 0.7) * 0.025 + talk * Math.sin(t * 5.3) * 0.03;
+  const nod = Math.sin(t * 0.7 + (o.seed || 0)) * 0.02 + bakis(t, o.seed || 0, 2.7) * 0.018 + talk * (Math.sin(t * 2.9) * 0.022 + agiz(t, o.seed || 0) * 0.012) + (o.gaze || 0) * 0.03;
   // "başını sallıyor": iki kez aşağı yukarı (onaylar gibi), çene öne eğilir
   const nk = o.nodT != null && o.nodT >= 0 && o.nodT < 1.6 ? Math.max(0, Math.sin(o.nodT * Math.PI * 2.5)) * (1 - o.nodT / 1.6 * 0.4) : 0;
   ctx.save(); ctx.translate(0, top + s * 0.02 + nk * s * 0.028); ctx.rotate(nod); if (nk) ctx.scale(1, 1 - nk * 0.06);
@@ -100,7 +102,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (L.hat !== "yasmak") { E(ctx, dk(L.skin, 0.9), -hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26); E(ctx, dk(L.skin, 0.9), hr * 0.98, hy + hr * 0.05, hr * 0.16, hr * 0.26); }   // örtülü hanımlarda kulak görünmez
   E(ctx, L.skin, 0, hy, hr, hr * 1.14);
   ctx.strokeStyle = dk(L.skin, 0.7); ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(0, hy, hr, hr * 1.14, 0, 0, TAU); ctx.stroke();
-  face(ctx, 0, hy, hr, L, expr, t, talk, o.seed || 0);
+  face(ctx, 0, hy, hr, L, expr, t, talk, o.seed || 0, o);
   if (L.hat === "yasmak") basortuFront(ctx, 0, hy, hr, hr * 1.14, { color: L.scarf || "#efe4cc", cap: L.cap || false, jewel: L.jewel, lw });
   else hat(ctx, 0, hy, hr, L, t);
   ctx.restore();
@@ -120,21 +122,22 @@ function govdeOlcu(s, sh, top, kadin) {
   return { jx, jy, r, n, yt };
 }
 
-function face(ctx, x, y, r, L, expr, t, talk, seed) {
+function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   const ink = "#2a160c", lw = Math.max(1.2, r * 0.07);
   // göz kırpma: birkaç saniyede bir
-  const bt = (t + seed * 1.3) % 4.1, blink = bt < 0.13 ? 0.12 : 1;
+  // ifade değişirken göz kapanıp açılır: yüz birden değil, bir kırpışın ardından değişmiş görünür (F.exprT: değişimden beri geçen süre)
+  const blink = Math.min(goz(t, seed), F.exprT != null && F.exprT < 0.2 ? Math.max(0.1, F.exprT / 0.2) : 1);
   const ex = r * 0.38, ey = y - r * 0.08;
   // Göz biçimi ifadeye göre (1.15): o = açıklık, tilt = göz eğimi (öfkede iç uç iner, hüzünde dış uç), low = gülen gözün alt kapağı,
   // side = bakış yönü, up = yukarı bakış, asym = şüphede bir göz daha kısık
   const EY = { ofkeli: { o: 0.62, tilt: 0.22 }, saskin: { o: 1.35, iris: 0.8 }, uzgun: { o: 0.78, tilt: -0.24, up: -0.03 }, supheli: { o: 0.72, asym: 0.55, side: 0.06 },
     mutlu: { o: 0.78, low: 0.55 }, endiseli: { o: 1.12, tilt: -0.1 }, sogukkanli: { o: 0.7 }, gururlu: { o: 0.78, up: -0.015 }, dusunceli: { o: 0.92, side: 0.05, up: -0.035 } }[expr] || { o: 1 };
-  const look = Math.sin(t * 0.37 + seed) * r * 0.035 + (EY.side || 0) * r;
+  const look = (F.gaze ? F.gaze * 0.07 : bakis(t, seed) * 0.05) * r + (EY.side || 0) * r;
   for (const sgn of [-1, 1]) {
     const o = EY.o * (EY.asym && sgn > 0 ? EY.asym : 1), rw = r * 0.17, rh = r * 0.11 * o * blink, rot = -sgn * (EY.tilt || 0) * 0.6, cx = x + sgn * ex;
     const eye = () => { ctx.beginPath(); ctx.ellipse(cx, ey, rw, Math.max(0.6, rh), rot, 0, TAU); };
     eye(); ctx.fillStyle = "#fbf6ee"; ctx.fill();
-    if (blink > 0.5) {   // renkli iris, koyu kenar, ortada göz bebeği ve ışık; göz kısıldıkça kapak irisi keser
+    if (blink > 0.3) {   // renkli iris, koyu kenar, ortada göz bebeği ve ışık; göz kısıldıkça kapak irisi keser
       ctx.save(); eye(); ctx.clip();
       const ix = cx + look, iy = ey + r * 0.01 + (EY.up || 0) * r, ic = L.eye || "#4a3020", ir = r * 0.095 * (EY.iris || 1);
       E(ctx, ic, ix, iy, ir, ir * 1.05); ctx.strokeStyle = dk(ic, 0.55); ctx.lineWidth = Math.max(1, r * 0.02); ctx.beginPath(); ctx.ellipse(ix, iy, ir, ir * 1.05, 0, 0, TAU); ctx.stroke();
@@ -171,7 +174,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed) {
   // yanaklar
   if (expr === "mutlu" || expr === "ofkeli" || L.woman) { E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x - r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x + r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); }
   // ağız: konuşurken açılıp kapanır
-  const open = talk > 0 ? Math.max(0, Math.sin(t * 13 + seed) * 0.6 + Math.sin(t * 7.3) * 0.4) * talk : 0;
+  const open = talk > 0 ? agiz(t, seed) * Math.min(1, talk * 1.6) : 0;
   const smile = { mutlu: 0.16, gururlu: 0.07, ofkeli: -0.1, uzgun: -0.13, endiseli: -0.06, saskin: 0, supheli: -0.03, sogukkanli: 0, dusunceli: -0.01 }[expr] ?? 0.03;
   const my = y + r * 0.55, mw = r * (expr === "saskin" ? 0.16 : 0.3);
   // sakal: şakaktan inen favoriler, çene boyunca dolgun ve ucu yuvarlak; yanaklar ve dudak çevresi açık kalır.
