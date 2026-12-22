@@ -5,6 +5,7 @@
 //  sonra yeniden dağa çıkar. Güç 60'ı geçerse reis bir Anadolu şehrini alır. Kuyucu Murad Paşa yaşıyorsa
 //  "kuyular" yolu açılır: kesin ama adaletin üstünde bir leke.
 import { _t } from "./i18n.js";
+import { kapali, bedel } from "./pano.js";
 import { PROV } from "./world.js";
 import { monthIdx, logEv, addArmy, declare, atWar } from "./realm.js";
 import { courtFx as fx, scaledCost, PASHAS, alivePashas } from "./court.js";
@@ -109,7 +110,7 @@ export function celaliHtml(g) {
   const E = ensureCel(g); if (!E || (E.g < 12 && !E.r)) return "";
   const now = monthIdx(g), R = E.r;
   const who = R ? `<p>${esc(R.bought ? _t`${R.nm}: şimdilik sancakbeyi, ama sekbanları dağılmadı.` : _t`Reis: ${R.nm}`)}</p>` : `<p>${esc(_t("Bir reis henüz çıkmadı; ama dağlarda adam toplanıyor."))}</p>`;
-  const btn = R && !R.bought ? `<div class="hm-mas"><button type="button" class="b s" data-rwp="celsef:x"${now - E.last < 6 ? " disabled" : ""}>${esc(_t("Üzerine paşa gönder"))} (${scaledCost(g, 15)})</button><button type="button" class="b s" data-rwp="celsan:x">${esc(_t("Sancak ver"))}</button></div>` : "";
+  const btn = R && !R.bought ? `<div class="hm-mas"><button type="button" class="b s" data-rwp="celsef:x"${kapali(now - E.last < 6 && _t("Bir sefer daha yeni döndü; ordu dinlensin."))}>${esc(_t("Üzerine paşa gönder"))}${bedel(scaledCost(g, 15))}</button><button type="button" class="b s" data-rwp="celsan:x">${esc(_t("Sancak ver"))}</button></div>` : "";
   const col = E.g >= 60 ? "#c0392b" : E.g >= 35 ? "#d8b060" : "#9db37a";
   return `<div class="rw-pal rw-cel"><b>${esc(_t("Anadolu'da Celaliler"))}</b><small>${esc(celWord(E.g))}${E.killed ? " · " + esc(_t`${E.killed} reis yakalandı`) : ""}</small><span class="rw-ps">${esc(_t("Güç"))} <span class="rw-bar"><i style="width:${Math.round(E.g)}%;background:${col}"></i></span></span>${who}${btn}</div>`;
 }

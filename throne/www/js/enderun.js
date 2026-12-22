@@ -1,9 +1,10 @@
 // Enderun Mektebi (0.62.0): devşirme iç oğlanları yetişir, birkaç yılda kurgu paşa olarak divana girer.
 // Paşa havuzu böylece 1600'lerde tükenmez. Yetişenler court.js registerGrads ile PASHAS'a "e_" önekiyle eklenir.
 import { _t } from "./i18n.js";
+import { kapali, satir, bedel, mbar } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, registerGrads, ENDERUN_ETH, PASHAS } from "./court.js";
-import { esc, clamp } from "./util.js";
+import { esc, clamp, num1 } from "./util.js";
 
 const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -89,21 +90,20 @@ export function enderunAct(g, kind, arg) {
   }
   return {};
 }
-const star = v => "★".repeat(clamp(Math.round(v / 2), 0, 5)) + "☆".repeat(5 - clamp(Math.round(v / 2), 0, 5));
-const bt = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-end="${data}"${dis ? " disabled" : ""}>${t}</button>`;
+const bt = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-end="${data}"${kapali(dis)}>${t}</button>`;
 export function enderunHtml(g) {
   const E = ensureEnd(g), now = monthIdx(g), C = g.court;
   let h = `<div class="hk-adl"><div><b>${esc(_t("Enderun Mektebi"))}</b> <span>${esc(_t`${E.pupils.length} iç oğlanı`)}</span></div>
     <p class="rw-tip">${esc(_t("Devşirme oğlanları burada dört yıl okur: kalem, kılıç ya da deniz. Yetişen her biri kubbe veziri olarak divana girer. Has Oda'da yetişenler padişaha daha sadık olur. Her bahar yeni oğlanlar gelir; devşirme kanunu sayılarını belirler."))}</p>
-    <div class="hm-mas">${bt(esc(_t("Enderun'a ihsan")) + ` <small>${enderunIhsanCost(g)}</small>`, "ihsan:x", false, now - E.ihsan < 12)}<button type="button" class="b s" data-rw="chron">${esc(_t("Vakayiname"))}</button></div></div>`;
+    </div><div class="pn-satlar">${satir("🎁", _t("Enderun'a ihsan"), _t("Bütün oğlanlar üç ay ileri gider"), bt(esc(_t("İhsan gönder")) + bedel(enderunIhsanCost(g)), "ihsan:x", false, now - E.ihsan < 12 && _t("Enderun'a yılda bir ihsan verilir.")), _t("Kitap, kaftan ve hocalara kese. Yılda bir kez."))}</div>`;
   h += `<h3 class="hk-h">${esc(_t("İç oğlanları"))}</h3>`;
   if (!E.pupils.length) h += `<p class="rw-tip">${esc(_t`Şu an mektepte kimse yok. Yeni oğlanlar ${Math.max(0, E.next - now)} ay sonra gelecek.`)}</p>`;
   h += `<div class="hk-ks">` + E.pupils.map(p => {
-    const yrs = (p.prog / 12).toFixed(1), known = p.prog >= 12, eth = ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() : "";
-    const sts = known ? `<small>${esc(_t("Sevk"))} ${star(p.cur.sevk)} · ${esc(_t("Siyaset"))} ${star(p.cur.siyaset)} · ${esc(_t("Deniz"))} ${star(p.cur.deniz)}</small>` : `<small>${esc(_t("Hocalar henüz bir şey söyleyemiyor."))}</small>`;
-    return `<div class="hk-k en${p.has ? " heir" : ""}"><b>${esc(eth + " " + p.nm)}</b><small>${esc(_t`${yrs} / 4 yıl`)}${p.has ? " · " + esc(_t("Has Oda")) : ""}</small>${sts}
-      <div class="en-row">${FOC.map(f => bt(esc(FOC_T[f]()), "foc:" + p.id + ":" + f, p.foc === f)).join("")}</div>
-      <div class="en-row">${p.has ? "" : bt(esc(_t("Has Oda'ya al")) + ` <small>${scaledCost(g, 2)}</small>`, "has:" + p.id)}${bt(esc(_t("Erken çıkar")), "cikar:" + p.id, false, p.prog < EARLY)}</div></div>`;
+    const yrs = num1(p.prog / 12), known = p.prog >= 12, eth = ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() : "";
+    const sts = known ? `<div class="en-st">${[["sevk", _t("Sevk")], ["siyaset", _t("Siyaset")], ["deniz", _t("Deniz")]].map(([k, t]) => `<span>${esc(t)} ${mbar(p.cur[k] * 10, "#d9b26a")} <b>${Math.round(p.cur[k])}</b></span>`).join("")}</div>` : `<small>${esc(_t("Hocalar henüz bir şey söyleyemiyor."))}</small>`;
+    return `<div class="hk-k en${p.has ? " heir" : ""}"><b>${esc(eth + " " + p.nm)} <small>${esc(_t`${yrs} / 4 yıl`)}${p.has ? " · " + esc(_t("Has Oda")) : ""}</small></b>${sts}
+      <div class="en-row"><small>${esc(_t("Dersi"))}</small>${FOC.map(f => bt(esc(FOC_T[f]()), "foc:" + p.id + ":" + f, p.foc === f)).join("")}</div>
+      <div class="en-row">${p.has ? "" : bt(esc(_t("Has Oda'ya al")) + bedel(scaledCost(g, 2)), "has:" + p.id)}${bt(esc(_t("Erken çıkar")), "cikar:" + p.id, false, p.prog < EARLY && _t("Erken çıkmak için daha çok okuması gerek."))}</div></div>`;
   }).join("") + `</div>`;
   const gr = E.grads.filter(d => PASHAS[d.id]);
   if (gr.length) h += `<h3 class="hk-h">${esc(_t("Enderun'dan yetişen vezirler"))}</h3><div class="rw-gvzs">` + gr.map(d => {

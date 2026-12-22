@@ -94,7 +94,7 @@ function questCard() {
       if (st === "done") { journal(_t("Görev bitti: ") + q.t() + ".", "olay", ["gorev"]); doneCallout(q.t(), q.who ? q.who() : "", 0, 1); }
       continue;
     }
-    rows.push(`<li class="cur"><i aria-hidden="true">✦</i><span>${esc(q.t())}${q.who ? ` <em>${esc(q.who())}</em>` : ""}<small class="g-how">${esc(q.how())}</small></span></li>`);
+    rows.push(`<li class="cur"><i aria-hidden="true">✦</i><span>${esc(q.t())}${q.who ? ` <em>${esc(q.who())}</em>` : ""}<small class="g-how">${esc(q.how())}</small></span>${hooks.gorevGit ? hooks.gorevGit(id) : ""}</li>`);
   }
   const n = ALL().filter(k => g.seen[k]).length, nOpen = OPEN().filter(k => g.seen[k]).length;
   const gr = hooks.guideRow ? hooks.guideRow() : "";

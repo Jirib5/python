@@ -3,6 +3,7 @@
 //  Topkapı'ya köşkler, nakkaşhane portresi, şairlerin himayesi, loncalar, tütün yasağı, damatların divanda yeri.
 // Durum G.court.sr içinde; aylık işler sarayMonth, kart sarayHtml, düğmeler sarayAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, grow, alivePashas, PASHAS } from "./court.js";
 import { kidName } from "./harem.js";
@@ -149,14 +150,15 @@ export function sarayAct(g, kind, id) {
 export function sarayHtml(g) {
   const sr = ensureSr(g); if (!sr) return "";
   const now = monthIdx(g);
-  const aga = Object.keys(AGA).map(k => { const [n, h] = AGA[k].c[sr.aga[k]]; return `<button type="button" class="b s" data-rwp="aga:${k}" title="${esc(AGA[k].d)}"${now - sr.agaAt < 6 ? " disabled" : ""}>${esc(AGA[k].n)}: ${esc(n)} (${esc(HUY[h])})</button>`; }).join("");
-  const kosk = Object.keys(KOSK).map(k => `<button type="button" class="b s" data-rwp="kosk:${k}" title="${esc(KOSK[k].d)}"${sr.kosk[k] ? " disabled" : ""}>${esc(KOSK[k].n)}${sr.kosk[k] ? " ✓" : ` (${scaledCost(g, KOSK[k].cost)})`}</button>`).join("");
-  const dus = sr.dus >= 70 ? _t("çok güçlü") : sr.dus >= 45 ? _t("dengede") : _t("zayıf");
+  const b = (k, t, n) => `<button type="button" class="b s" data-rwp="${k}"${kapali(n)}>${etiket(t)}</button>`, az = c => g.c.osm.gold < c && _t("Hazine yetmiyor.");
+  const an = now - sr.agaAt < 6 && _t("Has odada bu kadar sık değişiklik olmaz; ağalar huzursuzlanır.");
+  const aga = Object.keys(AGA).map(k => { const [n, h] = AGA[k].c[sr.aga[k]]; return satir({ silahdar: "🗡", cuhadar: "🧥", rikabdar: "🐎" }[k], AGA[k].n, n + " · " + HUY[h], b("aga:" + k, _t("Değiştir"), an), AGA[k].d); }).join("");
+  const kosk = Object.keys(KOSK).map(k => { const c = scaledCost(g, KOSK[k].cost); return satir("🏡", KOSK[k].n, sr.kosk[k] ? "✓ " + _t("Yapıldı") : KOSK[k].d, sr.kosk[k] ? "" : b("kosk:" + k, _t("Yaptır") + " · " + c, az(c))); }).join("");
+  const dus = sr.dus >= 70 ? _t("çok güçlü") : sr.dus >= 45 ? _t("dengede") : _t("zayıf"), pc = scaledCost(g, 5);
   const sair = sr.sair ? (SAIR.find(s => s.id === sr.sair) || {}).n : _t("yok");
-  return `<div class="rw-pal rw-sr"><b>${esc(_t("Saray ve hanedan"))}</b><small>${esc(_t`Darüssaade ağası: ${dus} · Saray şairi: ${sair}`)}</small>`
-    + `<p>${esc(_t("Has oda ağaları (tıkla, değiştir):"))}</p><div class="hm-mas">${aga}</div>`
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="ver:x">${esc(sr.ver === "sancak" ? _t("Veraset: şehzadeler sancakta") : _t("Veraset: şehzadeler sarayda"))}</button>`
-    + `<button type="button" class="b s" data-rwp="portre:x"${now - sr.port < 60 ? " disabled" : ""}>${esc(_t`Nakkaşhane portresi (${scaledCost(g, 5)})`)}</button></div>`
-    + `<p>${esc(_t("Topkapı'ya köşk:"))}</p><div class="hm-mas">${kosk}</div></div>`;
+  return `<div class="rw-pal rw-sr"><b>${esc(_t("Saray ve hanedan"))}</b><small>${esc(_t`Darüssaade ağası: ${dus} · Saray şairi: ${sair}`)}</small><div class="pn-satlar">${aga}`
+    + satir("👑", _t("Veraset"), sr.ver === "sancak" ? _t("Şehzadeler sancakta yetişiyor") : _t("Şehzadeler sarayda tutuluyor"), b("ver:x", sr.ver === "sancak" ? _t("Saraya al") : _t("Sancağa gönder")))
+    + satir("🖼", _t("Nakkaşhane portresi"), _t("Yüzün minyatür olarak kalır."), b("portre:x", _t("Yaptır") + " · " + pc, now - sr.port < 60 ? _t("Nakkaşhane son portreni daha yeni bitirdi.") : az(pc)))
+    + kosk + `</div></div>`;
 }
 export const _srScenes = { dusScene, sairScene, loncaScene, tutunScene, damatScene };

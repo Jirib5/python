@@ -4,6 +4,7 @@
 //  Rum patriği ve hahambaşı seçimi, basma kitap fermanı.
 // Durum G.court.mc içinde; aylık işler meclisMonth, divan kartı meclisHtml, düğmeler meclisAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { COUNTRIES } from "./world.js";
@@ -191,14 +192,14 @@ export function meclisHtml(g) {
   const M = ensureMc(g); if (!M) return "";
   const now = monthIdx(g), P = g.court.pad, canSen = P && P.last && P.last.ok && now - P.last.at <= 6 && M.senlikAt < P.last.at;
   const kq = M.kadi >= 70 ? _t("dürüst") : M.kadi >= 50 ? _t("idare eder") : _t("rüşvetçi");
-  const muk = MUK.map(([k, n]) => `<button type="button" class="b s" data-rwp="muk:${k}" title="${esc(_t("Emanet: devlet memuru toplar. İltizam: peşin para, köylüye yük."))}">${esc(n)}: ${esc(M.muk[k] === "iltizam" ? _t("iltizam") : _t("emanet"))}</button>`).join("");
-  const bez = BEZ.find(b => b[0] === M.bez)[1];
-  const oc = [["hum", _t("Humbaracı ocağı")], ["lag", _t("Lağımcı ocağı")]].map(([k, n]) => `<button type="button" class="b s" data-rwp="ocak:${k}"${M.ocak[k] ? " disabled" : ""}>${esc(n)}${M.ocak[k] ? " ✓" : ` (${scaledCost(g, 18)})`}</button>`).join("");
+  const b = (k, t, n, ana) => `<button type="button" class="b s${ana ? " main" : ""}" data-rwp="${k}"${kapali(n)}>${etiket(t)}</button>`;
+  const muk = MUK.map(([k, n]) => { const il = M.muk[k] === "iltizam"; return satir({ gum: "🚢", dar: "🪙", tuz: "🧂" }[k], n, il ? _t("İltizamda: peşin para, köylüye yük") : _t("Emanette: devlet memuru toplar"), b("muk:" + k, il ? _t("Emanete al") : _t("İltizama ver"))); }).join("");
+  const bez = BEZ.find(b => b[0] === M.bez)[1], bc = scaledCost(g, 18), az = g.c.osm.gold < bc && _t("Hazine yetmiyor.");
+  const oc = [["hum", "💣", _t("Humbaracı ocağı"), _t("Kuşatmada havan topu: surun ardını vurur.")], ["lag", "⛏", _t("Lağımcı ocağı"), _t("Kuşatmada surun altına tünel kazar.")]].map(([k, ic, n, d]) => satir(ic, n, M.ocak[k] ? "✓ " + _t("Kurulu") : d, M.ocak[k] ? "" : b("ocak:" + k, _t("Kur") + " · " + bc, az))).join("");
   const to = ELCI_TO.filter(id => g.c[id] && g.c[id].alive).map(id => `<option value="${id}">${esc(CN(id))}</option>`).join("");
-  const el = M.elci ? `<p>${esc(_t`${CN(M.elci.to)} yolunda bir heyet var.`)}</p>` : `<div class="hm-mas"><select class="mc-to" aria-label="${esc(_t("Elçi gidecek devlet"))}">${to}</select><button type="button" class="b s" data-rwp="elci:sel">${esc(_t("Elçi gönder"))}</button></div>`;
+  const el = satir("🕊", _t("Elçilik heyeti"), M.elci ? _t`${CN(M.elci.to)} yolunda bir heyet var.` : _t("Bir saraya büyük heyet gönder."), M.elci ? "" : `<select class="mc-to" aria-label="${esc(_t("Elçi gidecek devlet"))}">${to}</select>` + b("elci:sel", _t("Elçi gönder")));
   const tar = [["halvet", _t("Halvetî")], ["bektas", _t("Bektaşî")], ["mevlev", _t("Mevlevî")]].map(([k, n]) => `${esc(n)} ${Math.round(M.tar[k])}`).join(" · ");
-  return `<div class="rw-pal rw-mc"><b>${esc(_t("Divan işleri"))}</b><small>${esc(_t`Kadılar: ${kq} · Tarikatlarla gönül: ${tar}`)}</small>`
-    + `<p>${esc(_t("Mukataalar: emanette mi, iltizamda mı? Tıkla, değiştir."))}</p><div class="hm-mas">${muk}</div>`
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="bez:x">${esc(_t`Bezirgânbaşı: ${bez}`)}</button>${canSen ? `<button type="button" class="b s" data-rwp="senlik:x">${esc(_t("Zafer şenliği"))}</button>` : ""}</div>`
-    + `<div class="hm-mas">${oc}</div>${el}</div>`;
+  return `<div class="rw-pal rw-mc"><b>${esc(_t("Divan işleri"))}</b><small>${esc(_t`Kadılar: ${kq} · Tarikatlarla gönül: ${tar}`)}</small><div class="pn-satlar">`
+    + (canSen ? satir("🎆", _t("Zafer şenliği"), _t("Son zaferi halkla kutla."), b("senlik:x", _t("Şenlik yap"), "", 1)) : "")
+    + muk + satir("🧵", _t("Bezirgânbaşı"), _t`Saray alımları: ${bez}`, b("bez:x", _t("Değiştir"))) + oc + el + `</div></div>`;
 }

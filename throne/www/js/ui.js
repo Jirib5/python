@@ -38,8 +38,11 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   // Açıklama ipuçları katmanda (1.15): ilk bakışta görünmez, "ⓘ" ile açılır
   if (html && body && body.includes('class="rw-tip"') && !body.includes("data-tips")) body = body.replace(/<p class="rw-tip">([\s\S]*?)<\/p>/g, (m, x) => `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Nasıl işler?"))}</span></summary><p class="rw-tip">${x}</p></details>`);
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";
+  const ki = modalActs.length > 1 || extraHtml ? modalActs.findIndex(a => a.text === _t("Kapat")) : -1;   // yanında başka düğme olan "Kapat"
+  let mx = $("m-x"); if (!mx) { mx = document.createElement("div"); mx.id = "m-x"; $("m-title").before(mx); }
+  mx.innerHTML = ki < 0 ? "" : `<button type="button" class="b s" data-modal="${ki}">${esc(_t("Kapat"))}</button>`;
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
-    `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
+    `<button type="button" class="b${i === ki ? " kp" : ""}${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
   $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm");
   $("modal").classList.toggle("htm", !!html);
   $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
@@ -105,6 +108,7 @@ const relLine = (id, dim, name) => {
   return `<div class="rel" title="${esc(relWord(id, dim))}"><span>${name}</span><i aria-label="${esc(relWord(id, dim))}">${"◆".repeat(n)}<u>${"◇".repeat(5 - n)}</u></i></div>`;
 };
 const row = inner => `<div class="row">${inner}</div>`;
+const gorevGit = id => hooks.gorevGit ? hooks.gorevGit(id) : "";
 const moodName = m => (MOODS[m] || [m])[0];
 
 function stateGrid() {
@@ -171,7 +175,7 @@ const SCREENS = {
       const why = done ? _t("Çözdün: baban İstanbul'a gitti.") : S.w.chapter < 2 ? _t("İpuçları babanın gittiği gece toplanır (2. bölüm).") : have.length < 3 ? _t`Birleştirmek için en az 3 ipucu gerekir (sende ${have.length}).` : (flag("tahmin_dene") ? _t("Bugün denedin; yarın kafan dinçken yeniden düşün.") : "");
       return tabs + card(_t("İpuçları · ") + have.length + "/" + keys.length, `<ul class="goals clues">${list}</ul>` + p(why, "small") + (can ? row(btn(_t("İpuçlarını birleştir (20 dk)"), "deduce", "", { main: 1 })) : ""), "wide");
     }
-    const goals = activeGoals().map(g => `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(g.text.split(/[:(]/)[0].trim())}${g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span></li>`).join("");
+    const goals = activeGoals().map(g => `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(g.text.split(/[:(]/)[0].trim())}${g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span>${gorevGit(g.id)}</li>`).join("");
     const pct = tahtPct();
     const qc = hooks.questCard ? hooks.questCard() : "";
     return tabs + qc
@@ -249,20 +253,23 @@ const SCREENS = {
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
     const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
+    // şimdi olana hemen gidilir; ileri saatli işte zaman hızla akar ve tam vaktinde yola çıkılır
+    const gitDugme = e => R.gec || R.travelling ? "" : e.now ? btn(S.p.loc !== e.place ? _t("Git") : _t("İçeri gir"), "go", e.place, { s: 1, main: 1 }) : e.from > mod() && e.from <= 1170 ? btn(_t("Vaktinde git"), "vakit", e.place + ":" + e.from, { s: 1 }) : "";
     const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
-      + (e.now && S.p.loc !== e.place ? btn(_t("Git"), "go", e.place, { s: 1, main: 1 }) : "") + `</li>`;
+      + gitDugme(e) + `</li>`;
     const nextG = activeGoals()[0], gt = hooks.guideTitle ? hooks.guideTitle() : "";
-    const nextT = [gt, nextG ? nextG.text.split(/[:(]/)[0].trim() : ""].filter(Boolean);
+    const nextT = [gt && [gt, hooks.guideId()], nextG && [nextG.text.split(/[:(]/)[0].trim(), nextG.id]].filter(Boolean);
     // İlk gün en çok üç iş görünür; kalanı "Tümü"nün altında durur.
     const first = !free && dayIndex() === 0;
-    const daily1 = e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`;
+    const daily1 = e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i>${gitDugme(e)}</li>`;
     if (first) {
       const room = Math.max(0, 3 - nextT.length), all = [...stars, ...daily], top = all.slice(0, room), rest = all.slice(room);
       R.html.firstEv = all.length ? card(_t("Bugün sarayda"), `<ul class="evl">` + top.map(evRow).join("") + `</ul>`
         + (rest.length ? `<details class="daily"><summary>${_t("Tümü")} · ${rest.length}</summary><ul class="dl">` + rest.map(daily1).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     }
-    const evCard = first ? R.html.firstEv : stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
-      + (daily.length ? _t`<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i></li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
+    const gecBtn = hr >= 5 && hr < 20 ? btn(R.gec ? _t("Durdur") : _t("⏩ Günü hızlı geç"), "gec", "", { s: 1, main: !!R.gec }) : "";
+    const evCard0 = first ? R.html.firstEv : stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
+      + (daily.length ? _t`<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i>${gitDugme(e)}</li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
@@ -282,10 +289,11 @@ const SCREENS = {
     ];
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
+    const evCard = evCard0 && gecBtn ? evCard0.replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${gecBtn}</div>`) : evCard0;
     R.html.sideNext = evCard + (early ? "" : calCard) + (early ? "" : sozCard);
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
-    const gSum = nextT.length ? card(chapHead, nextT.map(t => p("✦ " + t)).join("") + row(btn(_t("Görevlere bak"), "tab", "gorev", { s: 1, main: 1 })), "wide chap") : "";
-    const gecCard = hr >= 5 && hr < 20 ? card(_t("Zaman"), row(btn(R.gec ? _t("Durdur") : _t("⏩ Günü hızlı geç"), "gec", "", { main: !!R.gec }))) : "";
+    const gSum = nextT.length ? card(chapHead, nextT.map(([t, id]) => `<div class="gs"><p>✦ ${esc(t)}</p>${gorevGit(id)}</div>`).join(""), "wide chap").replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${btn(_t("Görevlere bak"), "tab", "gorev", { s: 1 })}</div>`) : "";
+    const gecCard = !evCard0 && gecBtn ? card(_t("Zaman"), row(gecBtn)) : "";
     return reign + gSum + gecCard + (early ? "" : taht)
       + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
       + (early && !ITEMS.some(inBag) ? "" : heybeHtml())

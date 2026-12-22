@@ -3,6 +3,7 @@
 //  tahrir defteri, şehzadelerin mektupları, hekimbaşı ve perhiz, müneccimbaşının eşref saati, "Neden değişti?" özeti.
 // Durum G.court.sl içinde; aylık işler saltMonth, kart saltHtml, düğmeler saltAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow, sultanAge, T } from "./court.js";
 import { kidName } from "./harem.js";
@@ -205,13 +206,15 @@ export function saltHtml(g) {
     diff = `<p><span class="sl-h">${esc(_t("Neden değişti?"))}</span> ${parts.length ? parts.join(" · ") : esc(_t("bu ay büyük bir değişiklik yok"))}</p>` + (ev.length ? `<p><small>${esc(_t("Bu ayın olayları: "))}${ev.join(" · ")}</small></p>` : "");
   }
   const hs = sl.saglik >= 70 ? _t("sağlam") : sl.saglik >= 45 ? _t("yorgun") : _t("hasta");
-  const cami = CAMI.map(([k, n]) => `<button type="button" class="b s" data-rwp="cuma:${k}"${now - sl.cumaAt < 2 ? " disabled" : ""}>${esc(n)}</button>`).join("");
-  const th = sl.tahrir ? esc(_t`Tahrir sürüyor (${sl.tahrir - now} ay)`) : esc(_t`Tahrir defteri yazdır (${scaledCost(g, 14)})`);
-  return `<div class="rw-pal rw-sl"><b>${esc(_t("Saltanat"))}</b><small>${esc(_t`Padişahın sağlığı: ${hs} · Tahrir: ${sl.tahrirN} defter`)}</small>${diff}`
-    + `<p>${esc(_t("Cuma selamlığına çık:"))}</p><div class="hm-mas">${cami}</div>`
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="tahrir:x"${sl.tahrir ? " disabled" : ""}>${th}</button>`
-    + `<button type="button" class="b s" data-rwp="perhiz:x">${esc(sl.perhiz ? _t("Perhizi bırak") : _t("Hekimbaşının perhizi"))}</button>`
-    + `<button type="button" class="b s" data-rwp="esref:x"${now - sl.esrefAt < 12 ? " disabled" : ""}>${esc(_t("Müneccimbaşı: eşref saati"))}</button></div></div>`;
+  const b = (k, t, n) => `<button type="button" class="b s" data-rwp="${k}"${kapali(n)}>${etiket(t)}</button>`, az = c => g.c.osm.gold < c && _t("Hazine yetmiyor.");
+  const cn = now - sl.cumaAt < 2 && _t("Bu ay selamlığa çıktın; halk her cuma alay beklemez."), tc = scaledCost(g, 14), ec = scaledCost(g, 3);
+  const tk = now - sl.tahrirAt < 120 && _t("Son tahrir daha yeni; defterler on yılda bir yenilenir.");
+  return `<div class="rw-pal rw-sl"><b>${esc(_t("Saltanat"))}</b>${diff}<div class="pn-satlar">`
+    + satir("🕌", _t("Cuma selamlığı"), _t("Alayla camiye git, halka görün."), CAMI.map(([k, n]) => b("cuma:" + k, n, cn)).join(""))
+    + satir("📚", _t("Tahrir defteri"), sl.tahrir ? _t`Tahrir sürüyor (${sl.tahrir - now} ay)` : _t`Toprak ve vergi sayımı · ${sl.tahrirN} defter`, sl.tahrir ? "" : b("tahrir:x", _t("Yazdır") + " · " + tc, tk || az(tc)))
+    + satir("🩺", _t("Hekimbaşının perhizi"), _t`Sağlığın: ${hs}`, b("perhiz:x", sl.perhiz ? _t("Perhizi bırak") : _t("Perhize başla")))
+    + satir("🔭", _t("Eşref saati"), _t("Müneccimbaşı uğurlu vakti söyler."), b("esref:x", _t("Sor") + " · " + ec, now - sl.esrefAt < 12 ? _t("Müneccimbaşı yıldızları bu yıl bir kez okudu.") : az(ec)))
+    + `</div></div>`;
 }
 // testler için: sahneleri tek tek denemek
 

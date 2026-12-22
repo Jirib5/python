@@ -5,6 +5,7 @@
 //  1594 kışında Eflak'ta Mihal Voyvoda kancası: voyvodanın sadakati düşükse tarih kendini tekrar eder.
 //  Kırım: hanın gönlü hediyeyle alınır; savaşta akıncı istenebilir (Han düşmana kendi de savaş açar).
 import { _t } from "./i18n.js";
+import { kapali, bedel } from "./pano.js";
 import { PROV, COUNTRIES } from "./world.js";
 import { monthIdx, logEv, addArmy, declare, atWar } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
@@ -144,9 +145,9 @@ export function tabiHtml(g) {
   const now = monthIdx(g);
   const rows = Object.keys(TB).filter(k => mine(g, k)).map(k => {
     const V = T.v[k], har = V.noHar && g.y < V.noHar ? _t("haraç bağışlandı") : _t`haraç ${Math.round(TB[k].har * (0.6 + V.sad / 125))} bin`;
-    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(V.nm)}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${now - V.hil < 12 ? " disabled" : ""}>${esc(_t("Hil'at"))} (${scaledCost(g, 5)})</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Azlet"))}</button></span></div>`;
+    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(V.nm)}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${kapali(now - V.hil < 12 && _t("Yılda bir hil'at yeter."))}>${esc(_t("Hil'at"))}${bedel(scaledCost(g, 5))}</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Azlet"))}</button></span></div>`;
   }).join("");
-  const kir = g.c.kir && g.c.kir.alive ? `<div class="mk-r"><b>${esc(_t("Kırım hanı"))}</b><span>${esc(g.c.kir.ruler[0])}</span><small>${esc(sadWord(T.hanSad))}${g.c.osm.allies.includes("kir") ? "" : " · " + esc(_t("ittifak yok"))}</small><span class="tb-b"><button type="button" class="b s" data-rwp="hhed:x"${now - T.hed < 12 ? " disabled" : ""}>${esc(_t("Hediye"))} (${scaledCost(g, 8)})</button><button type="button" class="b s" data-rwp="akin:x"${now - T.akin < 12 ? " disabled" : ""}>${esc(_t("Akıncı iste"))}</button></span></div>` : "";
+  const kir = g.c.kir && g.c.kir.alive ? `<div class="mk-r"><b>${esc(_t("Kırım hanı"))}</b><span>${esc(g.c.kir.ruler[0])}</span><small>${esc(sadWord(T.hanSad))}${g.c.osm.allies.includes("kir") ? "" : " · " + esc(_t("ittifak yok"))}</small><span class="tb-b"><button type="button" class="b s" data-rwp="hhed:x"${kapali(now - T.hed < 12 && _t("Han'a yılda bir hediye gider."))}>${esc(_t("Hediye"))}${bedel(scaledCost(g, 8))}</button><button type="button" class="b s" data-rwp="akin:x"${kapali(now - T.akin < 12 && _t("Han bu yıl atlılarını zaten yolladı."))}>${esc(_t("Akıncı iste"))}</button></span></div>` : "";
   if (!rows && !kir) return "";
   return `<div class="rw-pal rw-mk rw-tb"><b>${esc(_t("Bağlı beylikler"))}</b><small>${esc(_t("Eflak, Boğdan, Erdel ve Kırım"))}</small>${rows}${kir}</div>`;
 }

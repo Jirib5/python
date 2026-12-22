@@ -6,7 +6,7 @@
 //  Su yolu bakımı: Kırkçeşme yapıldıysa birkaç yılda bir kemerler bakım ister; bakılmazsa çeşmeler kurur.
 // Durum G.court.yk; aylık işler yoklamaMonth, kart yoklamaHtml.
 import { _t } from "./i18n.js";
-import { monthIdx, logEv } from "./realm.js";
+import { monthIdx, logEv, fmtN } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
 import { usAdd } from "./kriz.js";
@@ -43,12 +43,12 @@ export function ensureYk(g) {
 function yoklamaScene(g, Y) {
   const O = g.court.ocak, ghost = Math.round(O.mevcud * Y.esame / 100);
   return { bg: "divan", t: _t("Esame defteri"), who: ["yeniceri"],
-    x: _t`Defterdar ulufe defterini açtı: ocakta ${O.mevcud.toLocaleString()} nefer yazılı. Ama kâtipler fısıldıyor: ölenlerin adı silinmemiş, esame kâğıtları çarşıda alınıp satılıyor. Tahmine göre her yüz neferden ${Math.round(Y.esame)} tanesi yalnızca kâğıtta var; yaklaşık ${ghost.toLocaleString()} kişilik ulufe boşa gidiyor.`,
+    x: _t`Defterdar ulufe defterini açtı: ocakta ${fmtN(O.mevcud)} nefer yazılı. Ama kâtipler fısıldıyor: ölenlerin adı silinmemiş, esame kâğıtları çarşıda alınıp satılıyor. Tahmine göre her yüz neferden ${Math.round(Y.esame)} tanesi yalnızca kâğıtta var; yaklaşık ${fmtN(ghost)} kişilik ulufe boşa gidiyor.`,
     ch: [
       { t: _t("Atmeydanı'nda tek tek yoklama yap"), main: true, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 100); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = 2; O.moral = clamp(O.moral - 10, 0, 100); adlK(g, "asker", -3); disip(g, 4); usAdd(g, "sert", 2); grow(g, "cesaret", 0.4);
-        if (O.moral < 35 && roll(0.4)) { rusvet(g, -2); fx.unrest(g, 0.02, 6); return _t`Neferler sıraya dizildi, adları tek tek okundu. ${cut.toLocaleString()} isim defterden silindi. Ortalarda homurtu büyüdü; çorbacılar "padişah bize hırsız diyor" diye bağırıyor.`; }
-        return _t`Neferler sıraya dizildi, adları tek tek okundu. ${cut.toLocaleString()} isim defterden silindi; ulufe bundan sonra yalnızca gerçek askere gidecek.`; } },
-      { t: _t("Ağa ile pazarlık: yarısını sessizce sil"), cost: 4, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 200); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = Y.esame / 2; O.moral = clamp(O.moral - 2, 0, 100); usAdd(g, "uzlas", 1); return _t`Yeniçeri ağası bir kese aldı, kâtiplerine işaret verdi. ${cut.toLocaleString()} isim gürültüsüz silindi; gerisine kimse dokunmadı.`; } },
+        if (O.moral < 35 && roll(0.4)) { rusvet(g, -2); fx.unrest(g, 0.02, 6); return _t`Neferler sıraya dizildi, adları tek tek okundu. ${fmtN(cut)} isim defterden silindi. Ortalarda homurtu büyüdü; çorbacılar "padişah bize hırsız diyor" diye bağırıyor.`; }
+        return _t`Neferler sıraya dizildi, adları tek tek okundu. ${fmtN(cut)} isim defterden silindi; ulufe bundan sonra yalnızca gerçek askere gidecek.`; } },
+      { t: _t("Ağa ile pazarlık: yarısını sessizce sil"), cost: 4, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 200); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = Y.esame / 2; O.moral = clamp(O.moral - 2, 0, 100); usAdd(g, "uzlas", 1); return _t`Yeniçeri ağası bir kese aldı, kâtiplerine işaret verdi. ${fmtN(cut)} isim gürültüsüz silindi; gerisine kimse dokunmadı.`; } },
       { t: _t("Defteri karıştırma"), fx: g => { Y.esame = clamp(Y.esame + 3, 0, 40); rusvet(g, 2); O.moral = clamp(O.moral + 3, 0, 100); return _t("Defter kapandı. Ocak memnun; esame kâğıtları çarşıda daha da pahalı satılıyor."); } },
     ] };
 }

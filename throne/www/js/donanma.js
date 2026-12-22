@@ -6,6 +6,7 @@
 //  Fırtına rotası: Akdeniz seferine çıkarken kaptan-ı derya rota sorar: kıyı boyunca, açık deniz ya da erken dönüş.
 // Durum G.court.dn; aylık işler donanmaMonth, kart donanmaHtml, gemi kartına gövde satırı govHtml.
 import { _t } from "./i18n.js";
+import { kapali, satir, bedel } from "./pano.js";
 import { monthIdx, logEv, hooksR, atWar, GEO } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
@@ -133,14 +134,38 @@ export function donanmaMonth(g, R) {
 }
 
 // ------------------------------------------------------------ görünüm
-const bar = (v, good = 60, mid = 30) => `<span class="pn-mb"><i style="width:${Math.round(v)}%;background:${v >= good ? "#9db37a" : v >= mid ? "#d9a04a" : "#d0574a"}"></i></span>`;
 export function donanmaHtml(g) {
   const D = g.court && g.court.dn; if (!D) return "";
   const av = avgGov(g);
-  return `<div class="dn-box"><p class="ik-l">🪵 ${esc(_t("Gövde"))} ${bar(av)} <em>${Math.round(av)}</em></p>`
-    + `<p class="ik-l">⚓ ${esc(_t("Kürek ehli"))} ${bar(D.kur)} <em>${Math.round(D.kur)}</em> · ${esc(KUR[D.us].ic + " " + KUR[D.us].t())}</p>`
-    + `<p class="ik-l">🛢 ${esc(_t("Kereste ve zift"))} ${bar(D.ted, 40, 15)} <em>${Math.round(D.ted)}</em>${D.ted < 8 ? " · " + esc(_t("kızaklar duruyor")) : ""}</p>`
-    + `<p class="rw-tip">${esc(_t("Gemiler denizde yıpranır, tersaneli limanda kereste ve zift harcayarak onarılır. Çürük gövde ve boş kürek sıraları deniz gücünü düşürür."))}</p></div>`;
+  const now = monthIdx(g), hal = (v, a, b, c) => v >= 60 ? a : v >= 30 ? b : c;
+  const b = (k, t, n, on) => `<button type="button" class="b s${on ? " main" : ""}" data-rw="dn" data-arg="${k}"${kapali(n)}>${t}</button>`;
+  return `<div class="pn-satlar">`
+    + satir("🪵", _t("Gemi gövdeleri"), `${Math.round(av)}/100 · ${hal(av, _t("sağlam"), _t("yıpranmış"), _t("çürüyor"))}`, b("kalafat", esc(_t("Kalafatla")) + bedel(scaledCost(g, 6)), av >= 85 ? _t("Gövdeler zaten sağlam.") : now - (D.kalAt ?? -99) < 12 && _t("Gemiler bu yıl kızağa çekildi.")), _t("Denizde yıpranır, tersaneli limanda yavaşça onarılır. Çürük gemi fırtınada batar."))
+    + satir("🛢", _t("Kereste ve zift"), `${Math.round(D.ted)}/100 · ${D.ted < 8 ? _t("kızaklar duruyor") : hal(D.ted, _t("bol"), _t("azalıyor"), _t("yetmiyor"))}`, b("kereste", esc(_t("Satın al")) + bedel(scaledCost(g, 7)), D.ted >= 80 ? _t("Tersane ambarı zaten dolu.") : now - (D.kerAt ?? -99) < 6 && _t("Son sipariş daha yeni geldi.")), _t("Onarım ve yeni gemi bundan yer. Biterse kızaklar durur."))
+    + satir("⚓", _t("Kürekçiler"), `${Math.round(D.kur)}/100 · ${hal(D.kur, _t("sıralar dolu"), _t("sıralar seyrek"), _t("sıralar boş"))}`, Object.keys(KUR).map(k => b("kur:" + k, esc(KUR[k].t()), "", D.us === k)).join(""), KUR[D.us].d())
+    + `</div>`;
+}
+// Oyuncunun doğrudan buyruğu (1.25): sahne beklemeden kalafat, kereste ve kürekçi kaynağı
+export function donanmaAct(g, arg) {
+  const D = ensureDn(g), [k, v] = String(arg).split(":"), now = monthIdx(g), me = g.c[g.player]; if (!D) return {};
+  const ode = c => { const n = scaledCost(g, c); if (me.gold < n) return false; me.gold -= n; return true; };
+  if (k === "kur" && KUR[v]) { D.us = v; return { text: _t`Kürekçiler artık şuradan gelecek: ${KUR[v].t()}.` }; }
+  if (k === "kalafat") {
+    if (avgGov(g) >= 85) return { err: _t("Gövdeler zaten sağlam.") };
+    if (now - (D.kalAt ?? -99) < 12) return { err: _t("Gemiler bu yıl kızağa çekildi.") };
+    const L = mine(g).filter(f => yardAt(g, f.p) && !f.path); if (!L.length) return { err: _t("Tersaneli limanda onarılacak donanma yok.") };
+    if (!ode(6)) return { err: _t("Hazine yetmiyor.") };
+    for (const f of L) f.gov = clamp((f.gov == null ? 90 : f.gov) + 45, 0, 100); D.ted = clamp(D.ted - 20, 0, 100); D.kalAt = now;
+    return { text: _t("Gemiler kızaklara çekildi; marangozlar ve kalafatçılar işe koyuldu.") };
+  }
+  if (k === "kereste") {
+    if (D.ted >= 80) return { err: _t("Tersane ambarı zaten dolu.") };
+    if (now - (D.kerAt ?? -99) < 6) return { err: _t("Son sipariş daha yeni geldi.") };
+    if (!ode(7)) return { err: _t("Hazine yetmiyor.") };
+    D.ted = clamp(D.ted + 45, 0, 100); D.kerAt = now;
+    return { text: _t("Kereste, zift ve kendir yüklü gemiler Haliç'e girdi.") };
+  }
+  return {};
 }
 export const govHtml = (g, f) => g.court && g.court.dn && f.o === g.player ? ` · 🪵 ${Math.round(f.gov == null ? 90 : f.gov)}` : "";
 export const _dnScenes = { kurScene, tedScene, bakimScene, rotaScene };

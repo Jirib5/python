@@ -2,6 +2,7 @@
 // Çocuklar doğar, büyür, hocalarını sen seçersin; şehzadeler sancağa çıkar, sultanlar paşalara verilir.
 // Haremin huzuru masrafa ve senin kararlarına bağlıdır; huzursuz harem entrika doğurur.
 import { _t } from "./i18n.js";
+import { kapali, satir, bedel } from "./pano.js";
 import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
 import { PROV } from "./world.js";
@@ -279,8 +280,8 @@ export function haremHtml(g, part) {
   const H = ensureHarem(g); if (!H) return "";
   const now = monthIdx(g), hz = Math.round(H.huzur);
   let h = `<div class="hk-adl"><div><b>${esc(_t("Haremin huzuru"))}</b> ${bar(hz, hz < 35 ? "#c0392b" : "#c97a8a")} <span>${hz}</span></div>
-    <p class="rw-tip">${esc(_t("Masraf arttıkça harem sakinleşir ama hazine erir. Huzursuz harem entrika ve zehir fısıltısı doğurur; haremin huzuru saray çevresinin gönlüne de yansır."))}</p>
-    <div class="hm-mas">${Object.keys(MASRAF).map(k => `<button type="button" class="b s${H.masraf === k ? " main" : ""}" data-hrm="masraf:${k}">${esc(MASRAF[k][2])} <small>${esc(_t`${scaledCost(g, MASRAF[k][0])}/ay`)}</small></button>`).join("")}</div></div>`;
+    <p class="rw-tip">${esc(_t("Masraf arttıkça harem sakinleşir ama hazine erir. Huzursuz harem entrika ve zehir fısıltısı doğurur; haremin huzuru saray çevresinin gönlüne de yansır."))}</p></div>
+    <div class="pn-satlar">` + satir("🌹", _t("Haremin aylık masrafı"), _t`Şu an ayda ${scaledCost(g, (MASRAF[H.masraf] || MASRAF.olagan)[0])} bin altın`, Object.keys(MASRAF).map(k => `<button type="button" class="b s${H.masraf === k ? " main" : ""}" data-hrm="masraf:${k}">${esc(MASRAF[k][2])}${bedel(scaledCost(g, MASRAF[k][0]))}</button>`).join(""), _t("Masraf arttıkça harem huzurlu olur; kısarsan entrika büyür.")) + `</div>`;
   h += `<div class="hk-ks">`;
   const V = H.valide;
   h += `<div class="hk-k${V.alive ? "" : " dead"}"><b>${esc(_t("Valide Nurbanu Sultan"))}</b><span>${V.alive ? esc(_t`Annen · ${g.y - V.born} yaşında`) : esc(_t("Rahmetli"))}</span>${V.alive ? `<span>${esc(_t("Nüfuz"))} ${bar(V.nufuz, "#b48ac9")}</span><span>${esc(_t("Gönlü"))} ${bar(V.sev, "#c97a8a")}</span><button type="button" class="b s" data-hrm="ziyaret:valide">${esc(_t("Ziyaret et"))}</button>` : ""}</div>`;
@@ -300,7 +301,7 @@ export function haremHtml(g, part) {
       ${k.g === "e" && a >= 12 ? `<span>${esc(_t("Sana bağlılığı"))} ${bar(k.sad, k.sad < 30 ? "#c0392b" : "#9db37a")}</span>` : ""}
       ${k.g === "e" ? karneHtml(g, k) : ""}
       ${k.g === "e" && a >= 7 && a < 16 ? `<span class="hm-hoca">${[["alim", _t("Müderris")], ["lala", _t("Lala")], ["talim", _t("Talim ağası")]].map(([h, n]) => `<button type="button" class="b s${k.hoca === h ? " main" : ""}" data-hrm="hoca:${k.id}:${h}">${esc(n)}</button>`).join("")}</span>` : ""}
-      ${k.g === "e" && k.sancak && !["saray", "isyan"].includes(k.sancak) ? `<button type="button" class="b s" data-hrm="name:${k.id}"${k.nameAt != null && now - k.nameAt < 6 ? " disabled" : ""}>${esc(_t("Hediye ve name gönder"))} · ${scaledCost(g, 3)}</button>` : ""}
+      ${k.g === "e" && k.sancak && !["saray", "isyan"].includes(k.sancak) ? `<button type="button" class="b s" data-hrm="name:${k.id}"${kapali(k.nameAt != null && now - k.nameAt < 6 && _t("Son nameden bu yana altı ay geçmedi."))}>${esc(_t("Hediye ve name gönder"))}${bedel(scaledCost(g, 3))}</button>` : ""}
       ${k.g === "e" && a >= 12 && !heir && k.sancak !== "isyan" ? `<button type="button" class="b s" data-hrm="veliaht:${k.id}">${esc(_t("Veliaht ilan et"))}</button>` : ""}</div>`;
   }).join("") + `</div>`;
   if (sons(H).length > 1) h += `<p class="rw-tip">${esc(_t("Birden çok şehzade taşrada güçlenirse taht kavgası çıkabilir. Veliahtı erken seçmek ötekileri kırar; geç seçmek de onları cesaretlendirir."))}</p>`;

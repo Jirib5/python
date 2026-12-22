@@ -2,9 +2,10 @@
 // Ulufe üç ayda bir dağıtılır; geciken ya da bozuk akçeyle ödenen ulufe kazan kaldırtır.
 // Yeni kanunlar Şeyhülislam'ın fetvasını ister; ulemayla aran ne kadar iyiyse fetva o kadar kolay çıkar.
 import { _t } from "./i18n.js";
-import { monthIdx, logEv, incomeBase } from "./realm.js";
+import { monthIdx, logEv, incomeBase, fmtN } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, alivePashas, PASHAS } from "./court.js";
+import { kapali, satir, bedel } from "./pano.js";
 import { esc } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -192,29 +193,33 @@ export function ocakAct(g, kind, arg) {
 
 // ---------- pencere
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
-const b = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-ock="${data}"${dis ? " disabled" : ""}>${t}</button>`;
+const b = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-ock="${data}"${kapali(dis)}>${t}</button>`;
 export function ocakHtml(g) {
   const C = g.court, O = ensureOcak(g), U = C.ulema, now = monthIdx(g);
   const m = Math.round(O.moral), mw = m >= 70 ? _t("şevkli") : m >= 45 ? _t("idare eder") : m >= 25 ? _t("söylenip duruyor") : _t("kazan kaldırmak üzere");
-  let h = `<div class="hk-adl"><div><b>${esc(_t("Yeniçeri Ocağı"))}</b> <span>${esc(_t`Mevcut ${O.mevcud.toLocaleString()} nefer`)}</span></div>
+  let h = `<div class="hk-adl"><div><b>${esc(_t("Yeniçeri Ocağı"))}</b> <span>${esc(_t`Mevcut ${fmtN(O.mevcud)} nefer`)}</span></div>
     <div><span>${esc(_t("Moral"))}</span> ${bar(m, m < 25 ? "#c0392b" : "#c97a5a")} <span>${m} · ${esc(mw)}</span></div>
-    <p class="rw-tip">${esc(_t`Ulufe üç ayda bir dağıtılır. Sıradaki ulufe ${Math.max(0, O.next - now)} ay sonra, ${scaledCost(g, O.mevcud / 2000)} bin altın.`)}${O.gecik ? " " + esc(_t`${O.gecik} kez gecikti.`) : ""}</p>
-    <div class="hm-mas">${Object.keys(ULUFE).map(k => b(esc(ULUFE[k][0]), "ulufe:" + k, O.pol === k)).join("")}</div><p class="rw-tip">${esc(ULUFE[O.pol][1])}</p>
-    <div class="hm-mas">${b(esc(_t("Tüfek talimi")) + ` <small>${O.tufek}/3 · ${scaledCost(g, 14 + O.tufek * 8)}</small>`, "tufek:x", false, O.tufek >= 3)}${b(esc(O.evlilik ? _t("Evlenme iznini kaldır") : _t("Evlenme izni ver")), "evlilik:x")}${b(esc(O.ecnebi ? _t("Dışarıdan kaydı yasakla") : _t("Ocağa dışarıdan kayıt aç")), "ecnebi:x")}</div>
-    <p class="rw-tip">${esc(_t("Dışarıdan kayıt (kul kardeşi): her ay asker kaynağı ve ocak mevcudu artar; ama disiplin aşınır, kayıtlarda rüşvet döner. Evlenme izni moral getirir, kışlaları boşaltır."))}</p>
-    <p class="rw-tip">${esc(_t("Moral ordunun cesaretine ve ocağın disiplinine yansır. 25'in altında ocak kazan kaldırabilir."))}</p></div>`;
+    <p class="rw-tip">${esc(_t("Moral ordunun cesaretine ve ocağın disiplinine yansır. 25'in altında ocak kazan kaldırabilir."))}</p></div>
+    <div class="pn-satlar">`
+    + satir("💰", _t("Ulufe (asker maaşı)"), _t`${Math.max(0, O.next - now)} ay sonra ${scaledCost(g, O.mevcud / 2000)} bin altın ödenecek`, Object.keys(ULUFE).map(k => b(esc(ULUFE[k][0]), "ulufe:" + k, O.pol === k)).join(""), ULUFE[O.pol][1] + (O.gecik ? " " + _t`${O.gecik} kez gecikti.` : ""))
+    + satir("🔫", _t("Tüfek talimi"), _t`Seviye ${O.tufek}/3`, b(esc(_t("Talim yaptır")) + (O.tufek < 3 ? bedel(scaledCost(g, 14 + O.tufek * 8)) : ""), "tufek:x", false, O.tufek >= 3 && _t("Ocak tüfekte ustalaştı.")), _t("Disiplin artar. Eski usulcüler homurdanır, moral biraz düşer."))
+    + satir("💍", _t("Evlenme izni"), O.evlilik ? _t("Verildi") : _t("Yasak"), b(esc(O.evlilik ? _t("İzni kaldır") : _t("İzin ver")), "evlilik:x"), _t("Moral yükselir; ama kışlalar boşalır, disiplin yavaşça aşınır."))
+    + satir("📝", _t("Dışarıdan asker kaydı"), O.ecnebi ? _t("Açık") : _t("Kapalı"), b(esc(O.ecnebi ? _t("Kaydı kapat") : _t("Kaydı aç")), "ecnebi:x"), _t("Her ay asker artar; ama disiplin aşınır, kayıtlarda rüşvet döner."))
+    + `</div>`;
   const r = Math.round(U.rel);
-  h += `<div class="hk-adl"><div><b>${esc(_t("Ulema"))}</b> ${bar(r, r < 30 ? "#c0392b" : "#7fa6c9")} <span>${r}</span></div>
-    <p>${esc(_t`Şeyhülislam ${U.seyh.name} · ${TUTUM[U.seyh.tutum]} · ${U.seyh.age} yaşında`)}</p>
-    <div class="hm-mas">${b(esc(_t("Medreselere ihsan")) + ` <small>${scaledCost(g, 8)}</small>`, "ihsan:x", false, U.ask.ihsan === now)}${b(esc(_t("Şeyhülislam'ı azlet")), "azl:x")}</div>
-    <p class="rw-tip">${esc(_t("Ulemayla ilişkin fetvanın çıkmasını, nizamı ve ulemanın gönlünü belirler. Medreseler ve adil hükümler yükseltir; Şeyhülislam azli düşürür."))}</p></div>`;
+  h += `<div class="hk-adl"><div><b>${esc(_t("Ulema"))}</b> ${bar(r, r < 30 ? "#c0392b" : "#7fa6c9")} <span>${r} · ${esc(r >= 60 ? _t("yanında") : r >= 30 ? _t("mesafeli") : _t("küskün"))}</span></div>
+    <p class="rw-tip">${esc(_t("Ulemayla ilişkin fetvanın çıkmasını, nizamı ve ulemanın gönlünü belirler. Medreseler ve adil hükümler yükseltir; Şeyhülislam azli düşürür."))}</p></div>
+    <div class="pn-satlar">`
+    + satir("📚", _t("Medreselere ihsan"), _t("Ulemayla aranı düzeltir"), b(esc(_t("İhsan gönder")) + bedel(scaledCost(g, 8)), "ihsan:x", false, U.ask.ihsan === now && _t("Bu ay ihsan verildi.")), _t("Ayda bir kez."))
+    + satir("📿", _t`Şeyhülislam ${U.seyh.name}`, _t`${TUTUM[U.seyh.tutum]} · ${U.seyh.age} yaşında`, b(esc(_t("Azlet")), "azl:x"), _t("Fetvaları o verir. Azledersen ulema kırılır, yerine yenisi gelir."))
+    + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Kanunname"))}</h3><div class="hk-ks">` + LAWS.map(L => {
     const on = U.laws[L.id] != null;
     return `<div class="hk-k ok-law${on ? " heir" : ""}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} %${Math.round(fetvaChance(g, L) * 100)}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
   }).join("") + `</div>`;
   const K = C.kul;
   h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3>`;
-  if (!K) h += `<p class="rw-tip">${esc(_t("Bir padişahın adını taş yaşatır. Cami, medrese, imaret, darüşşifa ve hamamdan oluşan bir külliye yıllar sürer; her bölüm bitince parası ödenir."))}</p><div class="hm-mas">${KUL_CITY.filter(p => g.owner[p] === "osm" && PROV[p]).map(p => b(esc(_t`${KUL_IN[p]} temel at`), "kulliye:" + p)).join("")}</div>`;
+  if (!K) h += `<p class="pn-not">${esc(_t`Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam. Yaklaşık ${Math.ceil(KULLIYE.reduce((s, x) => s + x.mo, 0) / (g.y < 1588 ? 1.25 : 1))} ay sürer, toplam ${KULLIYE.reduce((s, x) => s + scaledCost(g, x.cost), 0)} bin altın tutar. Para her bölüm bitince ödenir; halk ve ulema her ay biraz daha memnun olur.`)}</p><div class="hm-mas">${KUL_CITY.filter(p => g.owner[p] === "osm" && PROV[p]).map(p => b(esc(_t`${KUL_IN[p]} temel at`), "kulliye:" + p)).join("")}</div>`;
   else {
     const city = PROV[K.p] ? PROV[K.p].name : K.p;
     h += `<div class="hk-adl"><b>${esc(city)}</b>${K.done ? ` <em class="hk-lak ok">${esc(_t("Tamamlandı"))}</em>` : ""}<div class="kl-parts">` + KULLIYE.map(x => {

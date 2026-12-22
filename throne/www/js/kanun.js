@@ -4,6 +4,7 @@
 //  vilayetten vilayete yayılan salgın ve karantina.
 // Durum G.court.kn içinde; aylık işler kanunMonth, kart kanunHtml, düğmeler kanunAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, GEO, makePeace } from "./realm.js";
 import { courtFx as fx, scaledCost, T } from "./court.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -228,18 +229,18 @@ export function kanunAct(g, kind, id) {
 export function kanunHtml(g) {
   const kn = ensureKn(g); if (!kn) return "";
   const now = monthIdx(g);
+  const b = (k, t, n, ana) => `<button type="button" class="b s${ana ? " main" : ""}" data-rwp="${k}"${kapali(n)}>${etiket(t)}</button>`, az = c => g.c.osm.gold < c && _t("Hazine yetmiyor.");
+  const nLaw = Object.keys(kn.law).length;
   const laws = Object.keys(LAW).filter(id => !LAW[id].need || LAW[id].need(g)).map(id => {
-    const L = LAW[id], on = kn.law[id] != null;
-    return `<button type="button" class="b s${on ? " on" : ""}" data-rwp="kanun:${id}" title="${esc(L.d)}">${esc(on ? "✓ " + L.n : L.n + (L.cost ? ` (${scaledCost(g, L.cost)})` : ""))}</button>`;
+    const L = LAW[id], on = kn.law[id] != null, c = L.cost ? scaledCost(g, L.cost) : 0;
+    return `<div class="${on ? "on" : ""}">` + satir(on ? "✓" : "📜", L.n, L.d, b("kanun:" + id, on ? _t("Kaldır") : _t("İlan et") + (c ? " · " + c : ""), on ? now - kn.law[id] < 6 && _t("Yeni çıkan kanun altı ay dolmadan kaldırılmaz.") : nLaw >= LAW_MAX ? _t`En çok ${LAW_MAX} kanun yürürlükte olabilir. Önce birini kaldır.` : az(c))) + `</div>`;
   }).join("");
-  const arz = kn.arz.map(i => `<div class="kn-arz"><span>${esc(ARZ[i].t)}</span><button type="button" class="b s" data-rwp="arz:${i}.y">${esc(_t("Kabul"))}</button><button type="button" class="b s" data-rwp="arz:${i}.n">${esc(_t("Ret"))}</button></div>`).join("");
-  const h = kn.hint ? _t`Hint seferi: ${kn.hint.end - now} ay` : now - kn.hintAt < 36 ? _t`Hint seferi: tersane hazırlanıyor (${36 - (now - kn.hintAt)} ay)` : _t`Hint Okyanusu seferi (${scaledCost(g, 30)})`;
-  const S = kn.sal;
-  const sal = S ? `<p class="kn-sal">${esc(_t`Salgın: ${S.p.map(PN).join(", ")}`)}${S.kar ? " · " + esc(_t("karantina")) : ""}</p>` + (S.kar ? "" : `<div class="hm-mas"><button type="button" class="b s" data-rwp="karantina:x">${esc(_t`Karantina ilan et (${scaledCost(g, 8)})`)}</button></div>`) : "";
-  return `<div class="rw-pal rw-kn"><b>${esc(_t("Kanun ve devlet işleri"))}</b>`
-    + `<p>${esc(_t`Kanunname (yürürlükte ${Object.keys(kn.law).length}/${LAW_MAX}):`)}</p><div class="hm-mas">${laws}</div>`
-    + (arz ? `<p>${esc(_t("Arz Odası'nda bekleyen dilekçeler:"))}</p>${arz}` : "")
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="hint:x"${kn.hint || now - kn.hintAt < 36 ? " disabled" : ""}>${esc(h)}</button></div>`
-    + sal + `</div>`;
+  const arz = kn.arz.map(i => satir("✉", ARZ[i].t, "", b(`arz:${i}.y`, _t("Kabul"), "", 1) + b(`arz:${i}.n`, _t("Ret")))).join("");
+  const hc = scaledCost(g, 30), hk = !kn.hint && now - kn.hintAt < 36, yok = g.owner.basra !== "osm" && g.owner.aden !== "osm";
+  const hint = satir("🌊", _t("Hint Okyanusu seferi"), kn.hint ? _t`Donanma yolda: ${kn.hint.end - now} ay.` : hk ? _t`Tersane hazırlanıyor: ${36 - (now - kn.hintAt)} ay.` : _t("Sekiz ay sürer; baharat yolunu açar."), kn.hint ? "" : b("hint:x", _t("Gönder") + " · " + hc, hk ? _t("Donanma yeni döndü; tersane hazırlanıyor.") : yok ? _t("Hint Okyanusu'na açılan bir limanın yok (Basra ya da Aden).") : az(hc)));
+  const S = kn.sal, kc = scaledCost(g, 8);
+  const sal = S ? satir("☣", _t`Salgın: ${S.p.map(PN).join(", ")}`, S.kar ? _t("karantina") : _t("Karantina yoksa yayılır."), S.kar ? "" : b("karantina:x", _t("Karantina") + " · " + kc, az(kc), 1)) : "";
+  return `<div class="rw-pal rw-kn"><b>${esc(_t("Kanun ve devlet işleri"))}</b><div class="pn-satlar">${sal}${arz}${hint}</div>`
+    + `<p>${esc(_t`Kanunname (yürürlükte ${nLaw}/${LAW_MAX}):`)}</p><div class="pn-satlar">${laws}</div></div>`;
 }
 export const _knScenes = { sulhScene, salStart, hintEnd, LAW, ARZ };

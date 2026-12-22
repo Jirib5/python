@@ -3,6 +3,7 @@
 //  fethedilen yerlere iskân, İstanbul paneli, padişahlık zorluğu ve padişahlık rehberi.
 // Durum G.court.uz içinde; aylık işler uzakMonth, kart uzakHtml, düğmeler uzakAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, grow, T } from "./court.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -141,9 +142,10 @@ export function uzakAct(g, kind, id) {
 export function uzakHtml(g) {
   const uz = ensureUz(g); if (!uz) return "";
   const now = monthIdx(g), c = g.c.osm, C = g.court, M = C.mev, sl = C.sl, mc = C.mc;
-  const kan = Object.keys(KANAL).map(k => { const K = KANAL[k], s = uz.kanal[k];
-    const lbl = !s ? `${K.n} (${scaledCost(g, K.cost)})` : s.done === 1 ? `${K.n} ✓` : s.done === -1 ? _t`${K.n}: yarım kaldı` : _t`${K.n}: ${s.end - now} ay`;
-    return `<button type="button" class="b s" data-rwp="kanal:${k}" title="${esc(K.d)}"${s ? " disabled" : ""}>${esc(lbl)}</button>`; }).join("");
+  const b = (act, t, n) => `<button type="button" class="b s" data-rwp="${act}"${kapali(n)}>${etiket(t)}</button>`;
+  const kan = Object.keys(KANAL).map(k => { const K = KANAL[k], s = uz.kanal[k], cost = scaledCost(g, K.cost);
+    const n = K.need && g.owner[K.need] !== "osm" ? _t`Önce ${PROV[K.need].name} senin olmalı.` : c.gold < cost && _t("Hazine yetmiyor.");
+    return satir("⛏", K.n, !s ? K.d : s.done === 1 ? "✓ " + _t("Bitti") : s.done === -1 ? _t("Yarım kaldı") : _t`Kazı sürüyor: ${s.end - now} ay`, s ? "" : b("kanal:" + k, _t("Kaz") + " · " + cost, n)); }).join("");
   const A = C.adl && C.adl.k;
   const ist = [
     [_t("Ambar"), M ? _t`${Math.round(M.ambar)} ay` : "?"],
@@ -164,11 +166,10 @@ export function uzakHtml(g) {
   ].map(t => `<li>${esc(t)}</li>`).join("");
   return `<div class="rw-pal rw-uz"><b>${esc(_t("Büyük işler ve İstanbul"))}</b>`
     + `<p>${esc(_t("İstanbul:"))}</p><div class="uz-ist">${ist}</div>`
-    + `<p>${esc(_t("Kanal projeleri:"))}</p><div class="hm-mas">${kan}</div>`
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="zor:x">${esc(_t`Zorluk: ${ZOR[uz.zor][0]}`)}</button></div>`
-    + `<p>${esc(_t("Meydan okumalar:"))}</p><div class="hm-mas">${Object.keys(MEYDAN).map(k => { const M = MEYDAN[k], m = (uz.mo || {})[k];
-      const st = !m ? "" : m.st === "fail" ? " ✗" : " ✓" + (m.yil ? " " + m.yil : "");
-      return `<button type="button" class="b s" data-rwp="mo:${k}" title="${esc(M.d)}"${m ? " disabled" : ""}>${esc(M.i + " " + M.n + st)}</button>`; }).join("")}</div>`
+    + `<p>${esc(_t("Kanal projeleri:"))}</p><div class="pn-satlar">${kan}</div>`
+    + `<p>${esc(_t("Meydan okumalar: başlayınca geri alınmaz; tuttuğun her yıl şan getirir."))}</p><div class="pn-satlar">${Object.keys(MEYDAN).map(k => { const M = MEYDAN[k], m = (uz.mo || {})[k];
+      return satir(M.i, M.n, !m ? M.d : m.st === "fail" ? "✗ " + _t("Bozuldu") : "✓ " + _t`Sürüyor: ${m.yil || 0} yıl`, m ? "" : b("mo:" + k, _t("Başla"), M.bad(g, { base: provCount(g) }) && _t("Şu an bu şartı zaten tutmuyorsun."))); }).join("")}`
+    + satir("🎚", _t("Zorluk"), ZOR[uz.zor][0], b("zor:x", _t("Değiştir"))) + `</div>`
     + `<details class="uz-reh"><summary>${esc(_t("Padişahlık rehberi"))}</summary><ul>${reh}</ul></details></div>`;
 }
 export const _uzScenes = { elizScene, ligaScene, iskanScene, kanalEnd };

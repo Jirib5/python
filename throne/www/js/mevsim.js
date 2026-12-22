@@ -4,8 +4,9 @@
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, incomeBase, ownedBy } from "./realm.js";
 import { PROV } from "./world.js";
-import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, alivePashas } from "./court.js";
-import { esc } from "./util.js";
+import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, goldScale, T, alivePashas } from "./court.js";
+import { kapali, satir, bedel } from "./pano.js";
+import { esc, num1 } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const roll = p => Math.random() < p;
@@ -185,23 +186,30 @@ export function mevsimAct(g, kind) {
 
 // ---------- pencere
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
-const b = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-mev="${data}"${dis ? " disabled" : ""}>${t}</button>`;
-const num1 = v => (Math.round(v * 10) / 10).toString();
+const b = (t, data, on, dis) => `<button type="button" class="b s${on ? " main" : ""}" data-mev="${data}"${kapali(dis)}>${t}</button>`;
 export function mevsimHtml(g) {
   const C = g.court, M = ensureMev(g), now = monthIdx(g), S = seasonOf(g.m), cap = ambarCap(M), nd = need(g);
   const left = nd ? M.ambar / nd : 99, low = M.ambar < 4;
   let h = `<div class="hk-adl"><div><b>${esc(S.t)}</b></div><p>${esc(S.x)}</p>${g.m >= 3 && g.m <= 6 && M.kot > 0.5 ? `<p class="mv-warn">${esc(_t("Bu yılın harmanı kötü bekleniyor."))}</p>` : g.m >= 3 && g.m <= 6 && M.kot < -0.5 ? `<p class="mv-good">${esc(_t("Bu yıl bereketli bir harman bekleniyor."))}</p>` : ""}</div>`;
   h += `<div class="hk-adl"><div><b>${esc(_t("Devlet ambarı"))}</b> ${bar(M.ambar / cap * 100, low ? "#c0392b" : "#c9a24a")} <span>${esc(_t`${Math.round(M.ambar * 10)} / ${cap * 10} bin kile`)}</span></div>
     <p class="rw-tip">${esc(_t`Şehirler ve ordu her ay ${Math.round(nd * 10)} bin kile yiyor (savaş ve sefer daha çok yer). Ambar aşağı yukarı ${Math.floor(left)} ay yeter.`)}${M.hasat ? " " + esc(_t`Son hasat: ${HASAT[M.hasat].t}.`) : ""}</p>
-    ${low ? `<p class="mv-warn">${esc(_t("Ambar boşalmak üzere! Boşalırsa şehirlerde ekmek bulunmaz; halk ayaklanır, ordunun morali düşer."))}</p>` : ""}
-    <div class="hm-mas">${b(esc(_t("Ambarı aç, yoksula dağıt")), "dagit", false, M.dag === now || M.ambar < 2)}${b(esc(_t("Fazlayı sat")), "sat", false, M.ambar < 8)}${b(esc(_t("Mısır'dan buğday getir")) + ` <small>${Math.round(scaledCost(g, 10) * M.fiyat)}</small>`, "misir", false, S.id === "kis")}${M.lvl < 2 ? b(esc(_t("Yeni ambarlar yaptır")) + ` <small>${scaledCost(g, 25 + M.lvl * 15)}</small>`, "insa") : ""}</div></div>`;
+    ${low ? `<p class="mv-warn">${esc(_t("Ambar boşalmak üzere! Boşalırsa şehirlerde ekmek bulunmaz; halk ayaklanır, ordunun morali düşer."))}</p>` : ""}</div>
+    <div class="pn-satlar">`
+    + satir("🍞", _t("Yoksula dağıt"), _t("20 bin kile gider"), b(esc(_t("Ambarı aç")), "dagit", false, M.dag === now ? _t("Bu ay dağıtım yapıldı.") : M.ambar < 2 ? _t("Ambarda dağıtacak buğday yok.") : ""), _t("Halk sevinir, huzursuzluk azalır. Ayda bir kez."))
+    + satir("🐪", _t("Fazlayı sat"), _t`40 bin kile gider, ${Math.round(5 * M.fiyat * goldScale(g))} bin altın gelir`, b(esc(_t("Tüccara sat")), "sat", false, M.ambar < 8 && _t("Satacak kadar fazla buğday yok.")))
+    + satir("🚢", _t("Mısır'dan buğday getir"), _t("50 bin kile gelir"), b(esc(_t("Gemi gönder")) + bedel(Math.round(scaledCost(g, 10) * M.fiyat)), "misir", false, S.id === "kis" && _t("Kışın deniz kapalı; Mısır'dan gemi gelmez.")), _t("Kışın deniz kapalıdır."))
+    + (M.lvl < 2 ? satir("🏗", _t("Yeni ambarlar"), _t`Ambarlar ${cap * 10} yerine ${(cap + 6) * 10} bin kile alır`, b(esc(_t("Yaptır")) + bedel(scaledCost(g, 25 + M.lvl * 15)), "insa")) : "")
+    + `</div>`;
   const f0 = M.f12[0] || M.fiyat, yr = (M.fiyat / f0 - 1) * 100;
   h += `<div class="hk-adl"><div><b>${esc(_t("Akçe ve fiyatlar"))}</b></div>
     <div><span>${esc(_t("Akçenin ayarı"))}</span> ${bar(M.ayar, M.ayar < 75 ? "#c0392b" : "#bfc6cc")} <span>%${Math.round(M.ayar)}</span></div>
     <p>${esc(_t`Fiyatlar (1566 = 100): ${Math.round(M.fiyat * 100)} · son bir yılda %${num1(Math.max(0, yr))} arttı`)}</p>
-    <p class="rw-tip">${esc(_t("Amerika'dan gelen gümüş akçenin değerini yavaşça eritiyor. Tağşiş hazineyi bir anda doldurur ama fiyatları hızlandırır; pahalılık halkı, esnafı ve ulufesi eriyen askeri kızdırır. Ulufe gideri de fiyatlarla birlikte artar."))}</p>
-    <div class="hm-mas">${b(esc(M.narh ? _t("Narhı kaldır") : _t("Narh koy")), "narh", M.narh)}${b(esc(_t("Akçenin ayarını düşür (tağşiş)")), "tagsis", false, now - M.ownTag < 24)}${b(esc(_t("Akçeyi tashih et")) + ` <small>${scaledCost(g, 30)}</small>`, "tashih", false, M.ayar >= 100 || now - M.tasT < 12)}</div>
-    <p class="rw-tip">${esc(_t("Narh fiyatları yavaşlatır ve halkı sevindirir; esnaf kızar, muhtesiplerin rüşveti artar."))}</p></div>`;
+    <p class="rw-tip">${esc(_t("Amerika'dan gelen gümüş akçenin değerini yavaşça eritiyor. Pahalılık halkı, esnafı ve ulufesi eriyen askeri kızdırır; ulufe gideri de fiyatlarla birlikte artar."))}</p></div>
+    <div class="pn-satlar">`
+    + satir("🏷", _t("Narh (fiyat sınırı)"), M.narh ? _t("Yürürlükte") : _t("Yok"), b(esc(M.narh ? _t("Narhı kaldır") : _t("Narh koy")), "narh", M.narh), _t("Fiyatlar yavaşlar, halk sevinir; esnaf kızar, muhtesiplerin rüşveti artar."))
+    + satir("⬇", _t("Tağşiş (akçeyi hafiflet)"), _t`Hazineye hemen ${Math.round(incomeBase(g, "osm") * 2.5)} bin altın girer`, b(esc(_t("Hafiflet")), "tagsis", false, now - M.ownTag < 24 && _t("Akçenin ayarı yakın zamanda düşürüldü. Bir daha denemek kıyamet koparır.")), _t("Ama fiyatlar hızlanır; esnaf ve asker kızar, nizam düşer."))
+    + satir("⬆", _t("Tashih (akçeyi düzelt)"), _t("Akçenin ayarı 10 artar"), b(esc(_t("Düzelt")) + bedel(scaledCost(g, 30)), "tashih", false, M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : now - M.tasT < 12 && _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle.")), _t("Esnaf ve asker rahatlar, nizam artar."))
+    + `</div>`;
   if (M.last.length) h += `<h3 class="hk-h">${esc(_t("Son olaylar"))}</h3><div class="hk-log">${M.last.map(l => `<p>${esc(l.t)}</p>`).join("")}</div>`;
   void T;
   return h;

@@ -197,12 +197,13 @@ export function gecOptions() {
 }
 export const gecBlock = () => S.p.state !== "uyanik" || R.spend ? _t("Şu an başka bir şeyle meşgulsün.") : R.scene ? _t("Önce sahneden çık.") : gecOptions().length ? "" : _t("Akşam oldu; artık yatağa gidebilirsin.");
 export async function gec(minutes) {
-  if (gecBlock()) return;
+  if (S.p.state !== "uyanik" || R.spend || R.scene) return;
   const t0 = S.t; R.gec = true;
   document.body.classList.add("gec");
-  await spend(minutes, Math.max(20, minutes / 7));
+  await spend(minutes, Math.max(30, minutes / 4));
   R.gec = false; document.body.classList.remove("gec");
-  journal(_t("Zamanı akışına bıraktın: ") + fmtDur(S.t - t0) + ".", "beden"); hooks.render();
+  if (S.t - t0 >= 30) journal(_t("Zamanı akışına bıraktın: ") + fmtDur(S.t - t0) + ".", "beden");
+  hooks.render();
 }
 export function gecDur() { if (R.gec) finishSpend(); }
 export function sleepBlock() {
@@ -306,6 +307,8 @@ const block = id => schedule(id).find(b => mod() >= b[0] && mod() < b[1]) || [0,
 export const availableNow = id => !!block(id)[4];
 export const activityNow = id => block(id)[3];
 export const placeNow = id => block(id)[2];
+// Kişi günün o dakikasında bu yerde ve konuşmaya uygun mu?
+export const freeAt = (id, m, yer) => schedule(id).some(b => m >= b[0] && m < b[1] && b[2] === yer && b[4]);
 
 // ---------- akşam sofrası
 export function dinnerJoinReason() {

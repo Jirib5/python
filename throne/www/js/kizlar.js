@@ -4,6 +4,7 @@
 //  Mısır'a sürülür; yerine yenisi gelir.
 // Durum G.court.kiz; aylık iş kizlarMonth, panel kizlarHtml (Harem penceresinin altı), eylemler kizAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, bedel } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
 import { clamp, esc } from "./util.js";
@@ -88,8 +89,7 @@ export function kizlarHtml(g) {
   const K = kiz(g); if (!K || !g.court.harem) return "";
   const t = monthIdx(g), hc = t - K.haber < 3, dc = t - K.hed < 6;
   return `<div class="hk-ks"><div class="hk-k"><b>${esc(kizName(K))}</b><span>${esc(_t("Kızlarağası (Darüssaade Ağası)"))}${K.vakif ? " · " + esc(_t("Haremeyn vakıfları onda")) : ""}</span>
-    <span>${esc(_t("Nüfuz"))} ${bar(K.nufuz, K.nufuz >= 70 ? "#c0392b" : "#b48ac9")}</span><span>${esc(_t("Sadakat"))} ${bar(K.sad, K.sad < 35 ? "#c0392b" : "#9db37a")}</span>
-    <button type="button" class="b s" data-hrm="kizhaber:0"${hc ? " disabled" : ""}>${esc(_t("Haremden haber al"))}</button>
-    <button type="button" class="b s" data-hrm="kizhediye:0"${dc ? " disabled" : ""}>${esc(_t("Samur kürk hediye et"))} · ${scaledCost(g, 4)}</button></div></div>
+    <span>${esc(_t("Nüfuz"))} ${bar(K.nufuz, K.nufuz >= 70 ? "#c0392b" : "#b48ac9")}</span><span>${esc(_t("Sadakat"))} ${bar(K.sad, K.sad < 35 ? "#c0392b" : "#9db37a")}</span></div></div>
+    <div class="pn-satlar">${satir("👂", _t("Haremden haber al"), _t("Sarayda ne konuşulduğunu öğrenirsin"), `<button type="button" class="b s" data-hrm="kizhaber:0"${kapali(hc && _t("Ağa daha yeni haber getirdi."))}>${esc(_t("Haber al"))}</button>`, _t("Sadık ağa fesadı da biraz söndürür. Üç ayda bir."))}${satir("🧥", _t("Samur kürk hediye et"), _t("Ağanın sadakati artar"), `<button type="button" class="b s" data-hrm="kizhediye:0"${kapali(dc && _t("Ağaya yakın zamanda hediye verildi."))}>${esc(_t("Hediye et"))}${bedel(scaledCost(g, 4))}</button>`, _t("Altı ayda bir."))}</div>
     <p class="rw-tip">${esc(_t("Sadık bir ağa saraydaki fesadı her ay biraz söndürür. Nüfuzu çok artan ağa vezirlerle yarışır."))}</p>`;
 }

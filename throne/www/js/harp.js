@@ -3,6 +3,7 @@
 //  madenler ve İstanbul'un iaşesi.
 // Durum G.court.hr içinde; aylık işler harpMonth, kart harpHtml, düğmeler harpAct.
 import { _t } from "./i18n.js";
+import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR, GEO } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { COUNTRIES, PROV, PIDS } from "./world.js";
@@ -128,9 +129,10 @@ export function harpHtml(g) {
   const DZ = { hilal: _t("hilal düzeni"), kale: _t("önce kaleler"), akin: _t("akıncılar önde") };
   const dz = hr.duzen && now <= hr.duzenTo ? DZ[hr.duzen] : _t("yok");
   const tat = now <= hr.tatar ? _t`yanında (${hr.tatar - now + 1} ay)` : _t("yok");
-  const k = g.c.kir, canT = k && k.alive && g.c.osm.wars.length && now - hr.tatarAt >= 12;
-  return `<div class="rw-pal rw-hr"><b>${esc(_t("Ordu ve dış işler"))}</b><small>${esc(_t`Sefer düzeni: ${dz} · Tatar atlıları: ${tat} · Maden ocakları: ${hr.maden}`)}</small>`
-    + `<div class="hm-mas"><button type="button" class="b s" data-rwp="tatar:x"${canT ? "" : " disabled"}>${esc(_t`Kırım hanından atlı iste (${scaledCost(g, 8)})`)}</button>`
-    + `<button type="button" class="b s" data-rwp="drag:x" title="${esc(DRAG[hr.drag][1])}"${now - hr.dragAt < 12 ? " disabled" : ""}>${esc(_t`Baş tercüman: ${DRAG[hr.drag][0]}`)}</button></div></div>`;
+  const k = g.c.kir, c = scaledCost(g, 8), b = (act, t, n) => `<button type="button" class="b s" data-rwp="${act}"${kapali(n)}>${etiket(t)}</button>`;
+  const tn = !k || !k.alive ? _t("Kırım Hanlığı ayakta değil.") : !g.c.osm.wars.length ? _t("Savaşta değilsin; han atlılarını boşuna yollamaz.") : now - hr.tatarAt < 12 ? _t("Han bu yıl atlılarını zaten yolladı.") : g.c.osm.gold < c && _t("Hazine yetmiyor.");
+  return `<div class="rw-pal rw-hr"><b>${esc(_t("Ordu ve dış işler"))}</b><small>${esc(_t`Sefer düzeni: ${dz} · Maden ocakları: ${hr.maden}`)}</small><div class="pn-satlar">`
+    + satir("🏇", _t("Tatar atlıları"), now <= hr.tatar ? tat : _t("Savaşta ordunun kanatlarını tutar."), b("tatar:x", _t("Kırım'dan iste") + " · " + c, tn))
+    + satir("🗣", _t("Baş tercüman"), DRAG[hr.drag][0], b("drag:x", _t("Değiştir"), now - hr.dragAt < 12 && _t("Baş tercüman yeni atandı.")), DRAG[hr.drag][1]) + `</div></div>`;
 }
 export const _hrScenes = { meclisScene, serhadScene, sigScene, madenScene, iaseScene };

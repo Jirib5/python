@@ -2,6 +2,7 @@
 // Her davanın gizli bir doğrusu vardır; şahit dinleyip defter getirtirsen öğrenebilirsin. Hükümlerin adalet puanını,
 // adalet puanı da halkın beş katmanının (reaya, esnaf, ulema, asker, saray) gönlünü belirler.
 import { _t } from "./i18n.js";
+import { kapali, satir, bedel } from "./pano.js";
 import { monthIdx, incomeBase } from "./realm.js";
 import { courtFx as fx, T, grow, alivePashas, WHO_NAME, EXTRA_LOOKS, scaledCost } from "./court.js";
 import { esc } from "./util.js";
@@ -376,6 +377,8 @@ export function halkHtml(g) {
   const lk = A.title === "adil" ? `<em class="hk-lak ok">${esc(_t("Lakabın: Adil"))}</em>` : A.title === "zalim" ? `<em class="hk-lak bad">${esc(_t("Lakabın: Zalim"))}</em>` : "";
   let h = `<div class="hk-adl"><div><b>${esc(_t("Adalet"))}</b> ${bar(v, v < 30 ? "#c0392b" : v >= 70 ? "#9db37a" : "#d8b060")} <span>${v} · ${esc(adlWord(v))}</span>${lk}</div>
     <p class="rw-tip">${esc(_t("Divan-ı Mezalim'de verdiğin hükümler adaleti belirler. Gerçeği bilerek doğru hüküm vermek en çok yükseltir; bile bile haksızlık en çok düşürür. 80'in üstü \"Adil\", 20'nin altı \"Zalim\" lakabı getirir."))}</p></div>`;
+  const wait = Math.max(0, A.next - monthIdx(g));
+  h += `<div class="pn-satlar">` + satir("⚖", _t("Divan-ı Mezalim"), wait ? _t`${wait} ay sonra kendiliğinden toplanacak` : _t("Bu ay toplanacak"), `<button type="button" class="b s main" data-rw="mezalim"${kapali(!canConvene(g) && _t("Divan bu ay toplandı. Gelecek ay yeniden toplayabilirsin."))}>${esc(_t("Şimdi topla"))}</button>`, _t("Halkın şikâyetini dinler, hükmü sen verirsin. Doğru hüküm adaleti yükseltir.")) + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Halkın gönlü"))}</h3><div class="hk-ks">`;
   for (const [k, n, d, col] of LAYERS) {
     const x = Math.round(A.k[k]), w = x >= 75 ? _t("memnun") : x >= 50 ? _t("razı") : x >= 25 ? _t("huzursuz") : _t("öfkeli");
@@ -384,8 +387,6 @@ export function halkHtml(g) {
   h += `</div><p class="rw-tip">${esc(_t("Öfkeli reaya isyanı büyütür, öfkeli esnaf hazineyi kurutur, küskün ulema nizamı aşındırır, huzursuz asker disiplini bozar, küskün saray tertip kurar. Memnun olanlar tersini yapar."))}</p>`;
   if (A.log.length) h += `<h3 class="hk-h">${esc(_t("Son hükümler"))}</h3><div class="hk-log">` + A.log.map(e => `<p><span>${MONTH3(e.i)}</span> <b>${esc(e.t)}</b> — ${esc(e.v)} ${e.known ? (e.d > 0 ? "<i class='ok'>⚖ +" + e.d + "</i>" : "<i class='bad'>⚖ " + e.d + "</i>") : "<i>⚖ ?</i>"}</p>`).join("") + `</div>`;
   const pn = (A.pend || []).length; if (pn) h += `<p class="rw-tip">${esc(_t`Gerçeği bulanık kalan ${pn} hükmün aslı zamanla ortaya çıkacak.`)}</p>`;
-  h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><p class="rw-tip">${esc(_t("Müfettişler kazaları dolaşır, rüşvet alan kadıları azleder. Rüşvet düşer, reaya sevinir; kadıları kayıran saray çevresi hoşnut olmaz. Yılda bir yapılır."))} ${esc(_t("Rüşvet"))}: ${Math.round(g.court.rusvet)} · ${esc(_t("bedel"))} ${teftisCost(g)}</p>`;
-  const wait = Math.max(0, A.next - monthIdx(g));
-  h += `<p class="rw-tip">${esc(wait ? _t`Sıradaki Divan-ı Mezalim ${wait} ay sonra kendiliğinden toplanacak.` : _t("Divan-ı Mezalim bu ay toplanacak."))}</p>`;
+  h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><div class="pn-satlar">` + satir("🔍", _t("Kadıları teftiş ettir"), _t`Rüşvet şu an ${Math.round(g.court.rusvet)}/100`, `<button type="button" class="b s main" data-rw="teftis"${kapali(teftisLock(g))}>${esc(_t("Müfettiş gönder"))}${bedel(teftisCost(g))}</button>`, _t("Rüşvet alan kadılar azledilir: rüşvet düşer, reaya sevinir; onları kayıran saray çevresi bozulur. Yılda bir kez.")) + `</div>`;
   return h;
 }

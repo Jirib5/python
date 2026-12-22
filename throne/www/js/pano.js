@@ -21,7 +21,30 @@ export function stat(icon, val, label, cls = "", tip = "") {
 }
 // Simge kutucuk (düğme): attrs eylemi taşır (data-rw, data-fin...)
 export function tile(icon, label, attrs, o = {}) {
-  return `<button type="button" class="pn-tile${o.main ? " main" : ""}${o.cls ? " " + o.cls : ""}" ${attrs}${o.disabled ? " disabled" : ""} title="${esc(o.title || label)}"><i>${icon}</i><span>${esc(label)}</span>${o.cost != null ? `<em>${o.cost}</em>` : ""}${o.dot ? "<u></u>" : ""}</button>`;
+  return `<button type="button" class="pn-tile${o.main ? " main" : ""}${o.cls ? " " + o.cls : ""}" ${attrs}${o.disabled ? " disabled" : ""} title="${esc(o.disabled && o.neden || o.title || label)}"><i>${icon}</i><span>${esc(label)}</span>${o.cost != null ? `<em>${o.cost}</em>` : ""}${o.dot ? "<u></u>" : ""}</button>`;
+}
+// Düğmenin kapalı hâli: neden verilirse dokununca söylenir (aşağıdaki dinleyici)
+export const kapali = n => n ? ` disabled${typeof n === "string" ? ` title="${esc(n)}"` : ""}` : "";
+// Bedel (1.25): düğmede küçük altın para ve sayı; bütün pencerelerde aynı (birim: bin altın)
+export const bedel = n => ` <small class="bd">${n}</small>`;
+// Düğme yazısı: sonundaki " · 14" bedel olarak altın parayla gösterilir
+export const etiket = t => esc(t).replace(/ · (\d+)$/, (m, n) => bedel(n));
+// Karar satırı (1.25): ne olduğu, şimdiki hâli ve yapılacak iş yan yana
+export const satir = (icon, ad, hal, dugme, info = "") => `<div class="pn-sat"><i>${icon}</i><div><b>${esc(ad)}</b>${hal ? `<span>${esc(hal)}</span>` : ""}${info ? `<small>${esc(info)}</small>` : ""}</div>${dugme ? `<div class="pn-satb">${dugme}</div>` : ""}</div>`;
+// Kapalı düğmeye dokununca nedenini söyler. Kapalı düğme olay göndermez; CSS dokunuşu altına geçirir, burada yerinden bulunur.
+if (typeof document !== "undefined") document.addEventListener("click", e => {
+  if (!e.clientX && !e.clientY) return;
+  if (!(e.target instanceof Element) || e.target.closest("button:not(:disabled)")) return;
+  for (const b of e.target.querySelectorAll("button:disabled[title]")) {
+    const r = b.getBoundingClientRect(); if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+    e.stopPropagation(); e.preventDefault(); neden(b.title); return;
+  }
+}, true);
+let nk = null, nkT = 0;
+function neden(t) {
+  if (!nk) { nk = document.createElement("div"); nk.id = "neden"; nk.setAttribute("role", "status"); document.body.appendChild(nk); }
+  nk.textContent = t; nk.classList.remove("in"); void nk.offsetWidth; nk.classList.add("in");
+  clearTimeout(nkT); nkT = setTimeout(() => nk.classList.remove("in"), 2600);
 }
 // İnce çubuk
 export function mbar(v, col) { return `<span class="pn-mb"><i style="width:${pc(v)}%;background:${col}"></i></span>`; }
@@ -68,5 +91,10 @@ export function autoHub(key, html, icons = []) {
     cur.html += n.nodeType === 1 ? n.outerHTML : n.nodeType === 3 ? esc(n.textContent) : "";
   }
   if (panes.length < 2) return html;
+  for (const q of panes) {
+    const t = document.createElement("template"); t.innerHTML = q.html;
+    for (const x of t.content.querySelectorAll(".rw-tip")) x.remove();
+    if (!t.content.textContent.trim() && !t.content.querySelector("button, canvas, img")) q.html = q.html.replace(/class="rw-tip"/g, 'class="pn-not"');
+  }
   return hub(key, panes.map((p, i) => ({ id: "p" + i, icon: ic[p.label] || ic["#" + i] || "📜", label: p.label, html: p.html || " " })));
 }

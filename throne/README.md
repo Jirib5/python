@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.25.0: Okunaklı pencereler
+
+- **Sekmeler solda:** yatay ekranda pencere sekmeleri dikey sütun oldu. İçerik alanı büyüdü, sekme değişince pencere zıplamaz.
+- **Adlı satırlar:** dağınık düğmeler, ne olduğunu, şu anki hâlini ve bedelini yazan satırlara dönüştü. Bütün bedeller altın simgesiyle gösterilir.
+- **Kapalı düğme sebebini söyler:** dokununca neden basılamadığı yazar.
+- **Tersane:** kalafat, kereste alımı ve kürekçi kaynağı artık doğrudan seçilir.
+- **Yeni düğmeler:** Divan-ı Mezalim'i şimdi topla, kadıları teftiş ettir, eyalet seyahatine çık.
+- **Hazine:** gelir ve gider çubukları aylık net rakamla tutar. Rüşvetin yediği vergi iki kez düşülmüş görünmez.
+- **Bugün listesi:** olayların yanında "Git" ve "Vaktinde git", görevlerin yanında ilgili yere götüren düğme var.
+
 ## 1.24.0: Odadan odaya geçiş
 
 - **Başka yere git:** her odada "Ayrıl"ın yanında. Yerleri yakından uzağa sıralar; yürüme süresini, orada kimin olduğunu ve o anki olayı gösterir. Haritaya dönmeden gidilir.

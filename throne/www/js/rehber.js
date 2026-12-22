@@ -73,9 +73,11 @@ hooks.guideRow = () => {
   if (!guideOn()) return "";
   const g = G(), t = TASKS.find(x => x.id === g.cur);
   if (!t || g.done[t.id]) return "";
-  return `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(t.t)} <em>${esc(t.prog(today()))}</em><small class="g-how">${esc(t.how)}</small></span></li>`;
+  return `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(t.t)} <em>${esc(t.prog(today()))}</em><small class="g-how">${esc(t.how)}</small></span>${hooks.gorevGit ? hooks.gorevGit(t.id) : ""}</li>`;
 };
 hooks.guideTitle = () => { if (!guideOn()) return ""; const g = G(), t = TASKS.find(x => x.id === g.cur && !g.done[x.id]); return t ? t.t : ""; };
+hooks.guideId = () => G().cur;
+hooks.guideDers = () => !!today().ders;
 hooks.guideWait = () => guideOn() && !Object.keys(G().done).length;
 hooks.guideCount = () => guideOn() && G().cur && !G().done[G().cur] ? 1 : 0;
 

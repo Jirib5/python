@@ -4,6 +4,7 @@ import { _t } from "./i18n.js";
 import { REALM_TEST } from "./realmui.js";
 import { income, upkeep, fleetTotal } from "./realm.js";
 import { drawTalker } from "./talker.js";
+import { cruiseSeason } from "./padisah.js";
 import { PASHA_LOOK, whoName } from "./court.js";
 
 const YER = { hazine: "finance", nizam: "halk", ocak: "ocak", isyan: "eyalet", donanma: "fleet", bolluk: "hassa" };   // dokununca açılan pencere
@@ -18,7 +19,7 @@ function tips(G) {
   if (C && C.nizam < 35) out.push(["nizam", C.sadr, null, _t("Nizam sarsılıyor, padişahım. Halk adalet bekliyor."), "endiseli"]);
   if (C && C.disiplin < 35) out.push(["ocak", "agha", _t("Yeniçeri ağası"), _t("Kışlada homurtu var, padişahım."), "supheli"]);
   if (k.unrest > 0.25) out.push(["isyan", C && C.sadr, null, _t("Taşrada huzursuzluk büyüyor."), "endiseli"]);
-  if (C && C.kaptan && fleetTotal(G, "osm") >= 60 && !(k.wars && k.wars.length)) out.push(["donanma", C.kaptan, null, _t("Donanma hazır, emrini bekliyoruz."), "gururlu"]);
+  if (C && C.kaptan && fleetTotal(G, "osm") >= 60 && cruiseSeason(G) && !(C.pad && C.pad.cruise) && !(k.wars && k.wars.length)) out.push(["donanma", C.kaptan, null, _t("Donanma hazır, emrini bekliyoruz."), "gururlu"]);
   if (net > 0 && k.gold > income(G, "osm") * 12) out.push(["bolluk", "defterdar", _t("Defterdar"), _t("Hazine dolu. Bir vakıf ya da sefer düşünebilirsin."), "mutlu"]);
   return out;
 }
