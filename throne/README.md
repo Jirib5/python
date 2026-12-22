@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.51.0: Gece casusu
+
+- **Gece casusu:** sefer sürerken "Bugün" sayfasından düşman ordugâhına casus salarsın. Parmağın casusun feneri: karanlıkta top, barut, plan ve zahireyi bul, nöbetçinin ışığına girme. Bulduğun her şey kuşatmayı kısaltır.
+
 ## 1.50.0: Mahya
 
 - **Mahya:** Ramazan ayında "Bugün" sayfasına gelir. İki minare arasına lale, kayık ya da hilal seçer, kandilleri parmağınla yakarsın. Rüzgâr arada söndürür. Seçtiğin şekil halkın, denizcilerin ya da ulemanın gönlünü alır.

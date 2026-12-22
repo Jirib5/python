@@ -83,6 +83,7 @@ export function ikmalMonth(g, R) {
     // düşman akıncıları menzili vurur
     if (roll(0.07) && S.ikm > 15) { S.ikm = clamp(S.ikm - 18, 0, 100); logEv(g, _t("Menzil hattı vuruldu"), _t`Düşman akıncıları ${PROV[S.p].name} yolundaki zahire kafilesini bastı.`, "savas", ["osm", S.foe]); }
   }
+  if (S.cas && !S.casOk) { const s = g.siege[S.p]; if (s && s.by === g.player) { s.prog = Math.min(0.98, s.prog + S.cas * 0.06); S.casOk = 1; } }   // gece casusunun getirdiği (casus.js)
   if (S.ku === "aclik") { const s = g.siege[S.p]; if (s && s.by === g.player) { s.prog = Math.min(0.99, s.prog + 0.1); S.ikm = clamp(S.ikm - 3, 0, 100); } }   // aç bırakma: kansız, ama kendi zahiren de erir
   if (S.ikm < 30) { const k = S.ikm < 10 ? 0.94 : 0.97; for (const a of al) { a.n = Math.round(a.n * k); a.mor = clamp(a.mor - 0.04, 0.1, 1); } if (!S.acW && S.ikm < 20) { S.acW = 1; logEv(g, _t("Orduda açlık"), _t("Ordugâhta ekmek kesildi; asker atlarını kesiyor, hastalık başladı."), "savas", ["osm"]); } }
   if (!R || !R.events) return;
