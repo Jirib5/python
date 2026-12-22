@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.40.0: Yaşayan taht odası
+- Bugün sayfasındaki oda canlandı: işi olan kapıdan girer, tahtın önünde bekler. Dokununca selam verir ve huzura alınır, işi bitince çıkar.
+- Oda devletin hâlini gösterir: sandık hazine kadar dolar, avizenin mumları nizam kadar yanar, halk dertliyse dilekçe yığılır, savaşta tuğlar dikilir, pencerede mevsim değişir. Ay geliri altın olarak sandığa uçar.
+- Kapılara, rahleye, sandığa, pencereye ve tahta dokununca o daire açılır.
+- Önemli kararların yankısı olur: birkaç ay sonra biri hediyeyle ya da dertle gelir.
+
 ## 1.39.0: Geçmişe dön
 - Saltanat bitince "Geçmişe dön" çıkar: önemli kararlarından biri seçilir, kum saati döner, yıllar geri sarar ve hayat bu kez öteki kararla oradan sürer.
 - Her karardan sonra ferman mühürlenir; hazine, nizam, halk, şan, ocak ve ordudaki değişim ekranda belirir.

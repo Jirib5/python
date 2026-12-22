@@ -12,6 +12,8 @@ const agir = { gold: 0.12, nizam: 3, halk: 2.5, pres: 2, ocak: 1.6, ordu: 0.0012
 export function fark(a, b) {
   return Object.keys(AD).map(k => [k, Math.round(b[k] - a[k])]).filter(x => Math.abs(x[1]) >= (x[0] === "ordu" ? 100 : 1)).sort((x, y) => Math.abs(y[1]) * agir[y[0]] - Math.abs(x[1]) * agir[x[0]]).slice(0, 4);
 }
+// halkın gözünden karar iyi mi kötü mü (hazine sayılmaz)
+export const kararPuan = (a, b) => ["nizam", "halk", "pres", "ocak"].reduce((t, k) => t + (b[k] - a[k]) * agir[k], 0);
 const rs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 // mumdan mühür: yukarıdan iner, basılır, çevresine mum sıçrar
 function muhur(c, x, y, r, t, iyi) {

@@ -3130,3 +3130,8 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .gcm-k:first-child { margin-left: auto; } .gcm-k:last-child { margin-right: auto; } .gcm-k:hover, .gcm-k:focus-visible { transform: translateY(-5px); border-color: var(--gold-hi); outline: none; }
 .gcm-k b { font: 700 29px/1 var(--serif); color: var(--gold-hi); } .gcm-k i { font: normal 23px/1 var(--sans); } .gcm-k strong, .gcm-k s, .gcm-k em { grid-column: 1 / -1; } .gcm-k strong { font: 600 17px/1.2 var(--serif); } .gcm-k s { color: #b9a08c; font-size: 14px; } .gcm-k em { align-self: end; padding: 8px 10px; border-radius: 9px; background: rgba(232, 194, 122, .16); color: #ffe2a0; font-style: normal; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .krr span, .gcm { animation: none; } .gcm-k { transition: none; } }
+
+/* yaşayan taht odası (1.40) */
+.saltanat #rw-sayfa .hero figcaption { display: none; } .saltanat #sd-hero { touch-action: manipulation; }
+@media (orientation: landscape) { .saltanat #rw-sayfa .today { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); } }
+@media (orientation: portrait) and (max-width: 760px) { .saltanat #rw-sayfa .hero { height: 270px; } }

@@ -45,7 +45,9 @@ import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
-import { openTaht, tahtCiz } from "./tahtodasi.js";
+import { openTaht } from "./tahtodasi.js";
+import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
+import { olc, kararPuan, etkiGoster } from "./karar.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { haritaTazele, haritaAc, haritaKapat, haritaAcik } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
@@ -237,7 +239,7 @@ function loop(now) {
   if (U.mode === "play") {
     if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); return; }
     palaceTick(now);
-    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); ctx.save(); ctx.translate(w / 2, h * 0.55); ctx.scale(1.4, 1.4); ctx.translate(-w / 2, -h * 0.55); tahtCiz(ctx, w, h, t, G); ctx.restore(); }
+    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
     ayBitti(now); return;
   }
   const [ctx, w, h] = fit(cv());
@@ -548,10 +550,18 @@ function nextEvent() {
   if (it.ev) return eventModal(it.ev);
   return askModal(it.ask);
 }
+// Taht odasındaki eşyaya ve bekleyene dokunma
+const odaAc = id => { if (U.busy) return; if (id === "taht") return act("hasoda"); if (id === "harem" && G.court.sehzade) return act("s-harem"); act(id); };
+function sahneIs(k, yanki) {
+  if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;
+  if (yanki) { const a = olc(G), m = yankiAl(G); if (m) { etkiGoster(a, olc(G)); toast(m, 4600); saveRealm(); renderAll(); } return; }
+  const i = bekleyen(G).l.indexOf(k); if (i >= 0) huzuraAl(i);
+}
 function huzuraAl(i) {
   if (U.busy || courtActive()) return; const it = isAl(G, i); if (!it) return renderSayfa();
   if (!$("modal").hidden) closeModal();
-  showCourt(it.s, G, r => { if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); }, (s, c) => kararAni(G, it, s, c));
+  let once = null;
+  showCourt(it.s, G, r => { if (once && it.y && !(r && r.died) && !it.s.dead && !it.s.rescue) yankiKur(G, it.s.t, kararPuan(once, olc(G))); if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); }, (s, c) => { kararAni(G, it, s, c); once = olc(G); });
 }
 function finishTurn() {
   U.busy = false;
