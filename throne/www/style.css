@@ -2716,3 +2716,7 @@ body.gec #clock { animation: gecNab .5s ease-in-out infinite alternate; } @keyfr
 @media (prefers-reduced-motion: reduce) { #rw-arz.gel, body.gec #clock { animation: none; } }
 #advisor { width: max-content; }
 @media (max-width: 760px) and (orientation: portrait) { #advisor { bottom: calc(204px + var(--sb, 0px)); } }
+/* 1.20: cihan haritasında geçen ay; dik ekranda başlık kendi satırında, paşanın balonu haritayı örtmez */
+#rwm-ay[hidden] { display: none; }
+body:has(#rw-cihan:not([hidden])) #advisor { visibility: hidden; }
+@media (max-width: 560px) { #rw-cihan .rwi-bar { flex-wrap: wrap; gap: 6px 8px; } #rw-cihan .rwi-bar > div:first-child { flex: 1 0 100%; } #rw-cihan .rwi-bar > .b { flex: 1; white-space: nowrap; } #rw-cihan .rwi-z { flex: 0 0 auto; } }

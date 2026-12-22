@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.20.0: Haritada yürüyen ordular
+
+- Cihan haritası açılınca geçen ay canlanır: ordular ve donanmalar yollarında ilerler, savaş yerleri ve el değiştiren şehirler görünür. Harita kendi birliklerine döner; "Geçen ay" düğmesi tekrar oynatır.
+- Çetin zorluk yumuşatıldı: aylık huzursuzluk 0,008 yerine 0,006, nizam kaybı 0,2 yerine 0,12. Eskiden hazinesi dolu tedbirli oyuncu da on yılda çöküyordu.
+- Dik ekranda harita başlığı kendi satırında, paşanın konuşma balonu haritayı örtmez.
+
 ## 1.19.0: Oturan denge, dik ekran, hızlı geçen gün
 
 - Ekonomi: vergiler artık fiyatların peşinden kısmen gider (artışın yaklaşık dörtte biri). Boş hazinenin nizam cezası açığın büyüklüğüne göre değişir. Tedbirli oyuncu 1622'ye varabilir, savurgan oyuncunun devleti çöker.

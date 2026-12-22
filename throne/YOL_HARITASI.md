@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı (yalnız bakmak için); haritadan emir verme sonraki adım.
 
 ## Bitenler (son partiler)
+- 1.20.0: cihan haritasında geçen ayın yürüyüşleri, savaşları ve fetihleri oynatılır.
 - 1.19.0: oturan ekonomi dengesi, çeşitlenen yıllık işler ve "Her yıl böyle olsun", vekil, tek satırlık Defterdar arzı, yeni gemiler, günü hızlı geçme, dik ekran, canlı ay geçişi.
 - 1.18.0: bütün kişilerin kol, bacak ve başörtüsü yeniden çizildi; devlet seçimi; padişahlıkta cihan haritası.
 - 1.17.0: konuşan ve yürüyen kişilerde doğal hareket, perdeli divan sahnesi, yenilenen savaşlar; çöküşte biten saltanat, kilitlenmeyen sahne, seyrelen Defterdar arzı.

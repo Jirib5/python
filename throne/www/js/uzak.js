@@ -20,7 +20,7 @@ const KANAL = {
   donvol: { n: _t("Don-Volga kanalı"), d: _t("Karadeniz'i Hazar'a bağlar; ordu Safevi'nin arkasına, Astrahan'a ulaşır."), cost: 45, mo: 36, risk: 0.5, need: "kefe" },
   sakarya: { n: _t("Sakarya-İzmit kanalı"), d: _t("Anadolu'nun keresteleri ve zahiresi gemilerle İstanbul'a iner."), cost: 25, mo: 24, risk: 0.3, need: null },
 };
-const ZOR = { kolay: [_t("Kolay"), 0.6, -0.004], olagan: [_t("Olağan"), 0, 0], zor: [_t("Zor"), -0.5, 0.004], cetin: [_t("Çetin"), -1, 0.008] };
+const ZOR = { kolay: [_t("Kolay"), 0.6, -0.004], olagan: [_t("Olağan"), 0, 0], zor: [_t("Zor"), -0.5, 0.004], cetin: [_t("Çetin"), -1, 0.006] };
 // Meydan okumalar: başlatılınca geri alınmaz; her tutulan yıl şan getirir, bozulursa biter.
 const MEYDAN = {
   toprak: { i: "🛡", n: _t("Toprak kaybetme"), d: _t("Tek bir eyalet bile elden çıkmasın."), bad: (g, m) => provCount(g) < m.base },
@@ -99,7 +99,7 @@ export function uzakMonth(g, R) {
   const C = g.court, now = monthIdx(g), P = C.pad;
   // zorluk: aylık küçük bir itki
   const Z = ZOR[uz.zor] || ZOR.olagan; if (Z[1]) fx.gold(g, Z[1]); if (Z[2]) fx.unrest(g, Z[2], 3);
-  if (uz.zor === "cetin") { if (C.disiplin != null) C.disiplin = Math.max(0, C.disiplin - 0.3); if (C.nizam != null) C.nizam = Math.max(0, C.nizam - 0.2); }
+  if (uz.zor === "cetin") { if (C.disiplin != null) C.disiplin = Math.max(0, C.disiplin - 0.3); if (C.nizam != null) C.nizam = Math.max(0, C.nizam - 0.12); }
   meydanMonth(g, uz, now);
   // biten kanallar gelir getirir
   for (const id in uz.kanal) { const k = uz.kanal[id]; if (k.done === 1) fx.gold(g, id === "suveys" ? 1.2 : id === "donvol" ? 0.5 : 0.6); }

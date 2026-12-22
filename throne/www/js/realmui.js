@@ -517,6 +517,7 @@ function nextMonth() {
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto || azHareket() ? 700 : seasonOf(G.m).id !== mv0.id ? 2300 : 1600, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   const benim = (tur, id) => (tur === "army" ? G.armies : G.fleets).some(x => x.id === id && x.o === G.player);
+  U.sonAy = { g: G, ad: `${MONTHS_TR[U.snap.m]} ${U.snap.y}`, moves: res.moves, battles: res.battles, conquests: res.conquests };   // cihan haritası geçen ayı buradan oynatır
   U.yuru = { ordu: res.moves.some(m => m.kind === "army" && benim("army", m.id)), donanma: res.moves.some(m => m.kind === "fleet" && benim("fleet", m.id)), fetih: res.conquests.some(c => c.to === G.player) };
   U.mv = seasonOf(G.m).id !== mv0.id ? { eski: mv0.id, at: performance.now() } : null;
   renderTop();
@@ -1384,7 +1385,7 @@ function act(name, arg) {
   if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
-  if (name === "harita") return haritaAc(G);
+  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null);
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();

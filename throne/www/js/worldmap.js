@@ -364,6 +364,7 @@ export function drawWorld(ctx, w, h, G, st) {
   };
   for (const a of G.armies) if (a.o === G.player && a.path.length && !st.anim) pathLine([pxy(a.p), ...a.path.map(pxy)], "rgba(120,30,20,.55)");
   for (const f of G.fleets) if (f.o === G.player && f.path && !st.anim) pathLine(f.path.nodes.slice(f.path.done).map(nodeXY), "rgba(20,50,90,.55)");
+  if (st.anim) for (const m of st.anim.moves) if (m.o === G.player) pathLine(m.pts, m.kind === "fleet" ? "rgba(20,50,90,.6)" : "rgba(120,30,20,.6)");   // oynatılan ayın yolları
   if (st.preview) pathLine(st.preview, "rgba(170,40,20,.9)");
   // donanmalar
   const A = st.anim;
