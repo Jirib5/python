@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.16.2 (lucid-dirac dalı; funny-archimedes 1.16.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.17.0 (lucid-dirac dalı; funny-archimedes 1.16.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.17.0 (lucid-dirac): canli.js ortak hareket yardımcıları (azHareket, goz, bakis, agiz, kumas); courtui.js cikisYolu ve perde; battle.js çizimleri; realmui.js çöküş → reignEnd, U.kartT, U.dert/U.dertAy; hanedan.js devral(g); dialog.js son cümlede de "dokun".
 - 1.16.2 (lucid-dirac): sakal rengi var ama beardLen 0 ise yalnız terlemiş bıyık çizilir (talker.js, face.js); life.js ME ve LOOKS.sen beardLen 0; yillar.js SAKAL(age); padişah çizimleri beardLen 0.5 verir.
 - 1.16.1 (lucid-dirac): sahne3.js sahne() genişlik ya da yükseklik 0 iken çizmeden döner.
 - 1.15.3 (lucid-dirac): util.js firstSentence(ps); main.js showStory ve realmui.js story() ilk parçayı gösterir.

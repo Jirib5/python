@@ -2671,3 +2671,21 @@ canvas.mrk { width: 96px; height: 96px; display: block; float: left; margin: 0 1
 
 /* dar telefon: tam ekran düğmesi alt satıra düşmesin, sahneye yer kalsın */
 @media (max-width: 480px) and (orientation: portrait) { #top { column-gap: 7px; } #taht, #akce, #gear, #pause, #fs { padding-left: 8px; padding-right: 8px; margin: 0; } #gear, #fs { width: 40px; } #akce span { display: none; } }
+
+/* 1.17: divan sahnesinde yazı ve düğmeler sırayla gelir; düğmeler basınca çöker */
+@keyframes rwcGel { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rwcBas { from { opacity: 0; letter-spacing: .1em; } to { opacity: 1; letter-spacing: normal; } }
+.rwc-panel.yeni h2 { animation: rwcBas .7s cubic-bezier(.2,.8,.3,1) both; }
+.rwc-panel.yeni .rwc-say { animation: rwcGel .45s cubic-bezier(.2,.8,.3,1) .22s both; }
+.rwc-panel.yeni .rwc-say:nth-child(2) { animation-delay: .3s; } .rwc-panel.yeni .rwc-say:nth-child(n+3) { animation-delay: .38s; }
+.rwc-panel.yeni .rwc-ch .b { animation: rwcGel .45s cubic-bezier(.2,.8,.3,1) .3s backwards; }
+.rwc-panel.yeni .rwc-ch .b:nth-child(2) { animation-delay: .37s; } .rwc-panel.yeni .rwc-ch .b:nth-child(3) { animation-delay: .44s; } .rwc-panel.yeni .rwc-ch .b:nth-child(n+4) { animation-delay: .51s; }
+.rwc-ch .b, .rwc-say { transition: transform .16s ease, background .2s ease, box-shadow .2s ease; }
+.rwc-ch .b:not(.locked):not(:disabled):active, .rwc-say:active { transform: scale(.975); }
+@media (prefers-reduced-motion: reduce) { .rwc-panel.yeni h2, .rwc-panel.yeni .rwc-say, .rwc-panel.yeni .rwc-ch .b, .rwc-x p { animation: none; } .rwc-ch .b, .rwc-say { transition: none; } }
+/* 1.17: alçak ekranda (yatay telefon) yeni oyun sayfaları sıkışır, "Devam" hep görünür */
+.ng-acts { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 2px; background: linear-gradient(180deg, rgba(26,6,10,0), rgba(26,6,10,.96) 34%); }
+@media (max-height: 480px) {
+  .ng-box { padding: 12px 18px 10px; gap: 6px; } .ng-box h1 { font-size: 26px; } .ng-kick { font-size: 11px; } .ng-sub { font-size: 14px; margin: 0; line-height: 1.35; }
+  .ng-box .ng-eras { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: none; overflow: visible; } .ng-era-c { padding: 8px 10px 8px 15px; gap: 2px; } .ng-era-c b { font-size: 19px; }
+}

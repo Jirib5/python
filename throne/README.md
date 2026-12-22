@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.17.0: Canlı sahneler ve sonu olan saltanat
+
+- Konuşan kişiler doğal göz kırpar, bakışlarını oynatır, hecelere göre ağız açar, nefes alır. Ayakta duranlar ağırlık değiştirir; etek ve kuşak bedeni arkadan izler.
+- Divan sahnesi perdeyle açılır, vezirler sırayla gelir, dinleyenler konuşana bakar. Yazı ve düğmeler sırayla belirir.
+- Savaşlarda ok yağmuru, namlu alevi, sarsıntı, tekerlekli toplar, surda gedik ve gediğe hücum var; ordular gerçekten çarpışır. Kuşatma başlığı sonucu baştan söylemez.
+- Devlet çökünce saltanat biter; hanedan sürerse varis hazinenin açığını borç olarak devralır.
+- Seçeneklerin hepsi kilitliyse "Elimiz boş: işi ertele" çıkar (itibar −3): oyun artık kilitlenmez.
+- Defterdar'ın arzı süren dertte ilk ay ve sonra üç ayda bir açılır.
+- Son kartı, oyuncu hanedanla devam ettiyse yeni saltanatın üstüne açılmaz.
+- Alçak ekranda yeni oyun sayfalarının "Devam" düğmesi hep görünür. Tek cümlelik konuşmalarda da "dokun" ipucu çıkar; baloncuk klavyeyle ilerler.
+- "Hareketi azalt" ayarı yeni hareketlere de uyar.
+
 ## 1.16.2: Şehzadenin sakalı yaşına göre
 
 - On altısında yalnız bıyığı terlemiş; 18'de ince bıyık, 20'de seyrek sakal, 22'den sonra kısa sakal yavaş yavaş uzar. Portrede ve küçük figürde aynı; padişahken sakal eskisi gibi.

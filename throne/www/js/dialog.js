@@ -74,7 +74,8 @@ export function makeBubble(where = () => false) {
   const host = () => {
     let b = $("sc-bubble");
     if (!b) {
-      b = document.createElement("div"); b.id = "sc-bubble"; b.hidden = true; b.setAttribute("aria-live", "polite");
+      b = document.createElement("div"); b.id = "sc-bubble"; b.hidden = true; b.setAttribute("aria-live", "polite"); b.setAttribute("role", "button"); b.tabIndex = 0;
+      b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ctl.next(); } });
       const art = document.querySelector("#scene .art"); art && art.appendChild(b);
       b.addEventListener("click", e => { e.stopPropagation(); ctl.next(); });
     }
@@ -84,7 +85,7 @@ export function makeBubble(where = () => false) {
     const b = host(), l = lines[i]; if (!l) return;
     b.className = (l.me ? "me" : l.narr ? "narr" : "") + (where() ? " low" : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + `<span class="bb-t">${esc(l.t)}</span>`
-      + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
+      + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 || onEnd ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
     b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
   };
   const ctl = {
@@ -92,7 +93,9 @@ export function makeBubble(where = () => false) {
     next() {
       if (!lines.length) return false;
       if (i < lines.length - 1) { i++; show(); return true; }
-      const f = onEnd; onEnd = null; f && f(); return false;
+      const f = onEnd; onEnd = null;
+      if (f) { const n = host().querySelector(".bb-n"); if (n) n.textContent = `${i + 1}/${lines.length}`; f(); }   // seçenekler açıldı: "dokun" ipucu kalkar
+      return false;
     },
     active: () => lines.length > 0 && !!onEnd,
     hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },

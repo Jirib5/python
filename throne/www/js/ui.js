@@ -496,7 +496,7 @@ export function render() {
 }
 
 export function showTab(id) {
-  if (R.scene || !SCREENS[id]) return;
+  if (!S || R.scene || !SCREENS[id]) return;   // kayıt yokken (başlık ekranında klavyeyle) sekme açılmaz
   R.tab = id;
   if (id !== "carsi") R.stableOnly = R.chestOnly = false;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && (R.stableOnly || R.chestOnly))));
