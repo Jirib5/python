@@ -7,6 +7,7 @@ import { clamp } from "./util.js";
 import { person } from "./life.js";
 import { H as H0 } from "./flat.js";
 import { has as rnd, k01, cik, azHareket } from "./canli.js";
+import { dokBas, dokKisi, dokCiz } from "./dokun.js";
 
 const TAU = Math.PI * 2;
 const adl = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
@@ -90,10 +91,12 @@ const SAHNE = {
 SAHNE.arz = SAHNE.saadet;
 export const daireSahne = id => !!SAHNE[id];
 // tepki: { tur, at } — ihsanda altın yağar ve herkes sıçrar; gazapta oda kararır, herkes eğilir
-export function daireCiz(c, w, h, t, id, tepki, now) {
+export function daireCiz(c, w, h, t, id, tepki, now, g = null) {
   const f = SAHNE[id]; if (!f) return; const s = Math.max(w / W, h / H), u = tepki ? (now - tepki.at) / 1000 : 9, ih = tepki && tepki.tur === "ihsan" && u < 2.4, gz = tepki && tepki.tur === "gazap" && u < 2.4; let n = 0;
   c.save(); c.translate((w - W * s) / 2, h - H * s); if (gz && u < 0.5 && !azHareket()) c.translate(Math.sin(u * 70) * 4 * (1 - u * 2), 0); c.scale(s, s);
-  f(c, t, (x, y, b, o = {}, dx = 0) => { const i = n++; person(c, x + dx, y - (ih ? Math.abs(Math.sin(u * 7 + i)) * 9 * k01(2.4 - u) : 0), b, { t: t + i * 1.3, seed: i * 2.1, ...o, ...(gz && u > 0.15 ? { act: "bend" } : {}) }); });
+  dokBas(id);
+  f(c, t, (x, y, b, o = {}, dx = 0) => { const i = n++, dk = dokKisi(x + dx, y, b); person(c, x + dx, y + (dk ? dk.dy || 0 : 0) - (ih ? Math.abs(Math.sin(u * 7 + i)) * 9 * k01(2.4 - u) : 0), b, { t: t + i * 1.3, seed: i * 2.1, ...o, ...((gz && u > 0.15) || (dk && dk.eg) ? { act: "bend" } : {}) }); });
+  dokCiz(c, s, id, g);
   if (ih) for (let i = 0; i < 40; i++) { const v = u * 1.1 - rnd(i) * 0.9; if (v > 0 && v < 1) oval(c, i % 3 ? "#f6cc4a" : "#fff2b8", rnd(i + 50) * W, v * v * 190, 5 * Math.abs(Math.cos(now / 90 + i)) + 1, 5); }
   if (gz) { c.fillStyle = `rgba(60,0,4,${0.5 * k01(2.4 - u)})`; c.fillRect(0, 0, W, H); if (u < 0.22 && !azHareket()) { c.fillStyle = "rgba(255,240,210,.55)"; c.fillRect(0, 0, W, H); ciz(c, "#fff8e0", 4, [[230, -4], [206, 44], [232, 56], [196, 120]]); } }
   c.restore();

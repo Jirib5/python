@@ -63,6 +63,7 @@ import { savasYaz, denizYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
+import { dokun, sahneYer, odaGez, odaOn, odaKapat } from "./dokun.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { haritaTazele, haritaAc, haritaKapat, haritaAcik } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
@@ -153,7 +154,7 @@ zehirBagla((sus, bit) => {
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); kacisKapat(); tutulmaKapat(); kanatKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); kacisKapat(); tutulmaKapat(); kanatKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -278,7 +279,7 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
-    if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); const dc = document.getElementById("sd-daire"); if (dc && $("modal").hidden) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now); } return; }
+    if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); const dc = document.getElementById("sd-daire"); if (dc && !odaOn() && $("modal").hidden) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now, G); } return; }
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
@@ -807,7 +808,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || kanatOn() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || kanatOn() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1664,6 +1665,9 @@ export function initRealmUI() {
     if (pnClick(e)) return;
     const is = e.target.closest("[data-is]"); if (is) return huzuraAl(+is.dataset.is);
     const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; yakOdak(U.daire); sound("click"); return renderSayfa(); }
+    const sir = r => { toast(r.hep ? _t("Sarayın bütün sırlarını buldun: şan +10") : _t("Bir sır buldun: şan +1"), 3600); saveRealm(); };
+    const od = e.target.closest("[data-odk]"); if (od) return odaGez(G, od.dataset.odk, sir, () => { if (U.open && G) renderAll(); });
+    if (e.target.id === "sd-daire") { const r = dokun(G, e.target.dataset.d, ...sahneYer(e.target, e)); if (r) { sir(r); setTimeout(() => toast("🗝 " + r.sir, 6000), 300); } return; }
     const ig = e.target.closest("[data-ihs]"); if (ig) {
       if (U.busy || courtActive()) return; const [tur, id] = ig.dataset.ihs.split(":"), a = olc(G), m = ihsanEt(G, id, tur); if (!m) return;
       U.tepki = { id, tur, at: performance.now() }; sound(tur === "ihsan" ? "altin" : "hit"); if (tur === "gazap") sfx("dus"); etkiGoster(a, olc(G)); toast(m, 4200); saveRealm(); renderAll(); return;

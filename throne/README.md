@@ -23,6 +23,21 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.63.0: Okunaklı uyarılar ve deneme düzeltmeleri
+
+- **Saray haritası:** Küçük kırmızı uyarı yazıları yerine binanın hemen üstünde duran koyu, okunaklı levhalar var. Kitaplardaki kırmızı satırlar da koyu mürekkep oldu.
+- **İmar:** Büyük caminin arkasındaki yapılar artık kubbenin üstüne binmiyor. Bildirimler arsa panelini örtmüyor.
+- **Mutfak:** Eller işe yukarıdan uzanıyor, dik ekranda usta tezgâhın arkasında duruyor. Acı biber karabiber oldu.
+- **Harp planı:** Yatay telefonda üst yazı düğmelerin altında kalmıyor, paralı asker fiyatları okunuyor.
+- **Divan:** Hızlı çift dokunuşta çıkan hata giderildi, bölünen sözlerin tırnağı kapanıyor.
+- **Sarayın sırları:** Oyunun başladığı yıldan sonrasını anlatan dört sır değişti.
+
+## 1.62.0: Dokunulan daireler ve sarayın sırları
+
+- **Dokunulan daireler:** Saray bölümündeki 21 küçük sahnenin hepsi artık canlı. Kişiye dokununca konuşur, sıçrar ya da eğilir. Parlayan eşyaya dokununca oda canlanır: top patlar, kuşlar havalanır, kedi yataktan kaçar, kuyruklu yıldız geçer.
+- **Sarayı gez:** Göz tuşu sahneyi tam ekran açar; oklarla odadan odaya geçilir.
+- **21 sır:** Aynı eşyaya üç kez dokununca o odanın gerçek tarihi bilgisi açılır (şan +1, hepsi bulununca +10 ve hazineye akçe).
+
 ## 1.61.0: Kararlar kart oldu, sonucu önceden görünür
 
 - Saltanat kararları kart oldu: her seçenekte simge, kısa ad ve altında önceden görünen etki var (Halk ▲▲, Hazine ▼, Venedik ▲).
