@@ -31,7 +31,7 @@ export function playZar({ purse = 0, risk = 0.3 } = {}) {
       G.st = "bahis";
       if (left() < 5 || G.hand >= MAXH) { o.say(G.hand >= MAXH ? _t("Bu kadar yeter, şehzadem. Mühür kurumadan işime döneyim.") : _t("Keseniz boşaldı, şehzadem. Burada bırakalım."), "sakin"); buttons([[_t("Kalk"), () => end(false)]]); return; }
       o.status(_t("Ortaya kaç akçe koyacaksın?") + ` ${G.hand + 1}/${MAXH}`);
-      buttons([5, 10, 20].filter(v => v <= left()).map(v => [v + " " + _t("akçe"), () => { G.stake = v; ready(); }]).concat([[_t("Kalk"), () => end(false)]]));
+      buttons([5, 10, 20].filter(v => v <= left()).map(v => [v + " " + _t("akçe"), () => { G.stake = v; ready(); }]));
     };
     const ready = () => { G.st = "hazir"; G.meA = G.himA = null; o.status(_t("Mindere basılı tut: zarlar avucunda döner. Bırakınca atarsın.")); buttons([]); };
     const roll = who => { const a = { t0: performance.now(), r: [d6(), d6()], sx: who === "me" ? 0.5 : 0.5, sp: [Math.random() * 6 + 9, Math.random() * 6 + 9], e: [[0.36 + Math.random() * 0.08, Math.random() * 0.06], [0.56 + Math.random() * 0.08, Math.random() * 0.06]] }; G[who + "A"] = a; for (let i = 0; i < 4; i++) setTimeout(() => sound("click"), 260 + i * 150); return a; };

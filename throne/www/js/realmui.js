@@ -193,7 +193,8 @@ function eightYears() {
   const M = U.montage; M.crisis = 1; M.stage = M.odak.length < 2 ? "focus" : "result"; showStage();
 }
 function yilOyna() {
-  const M = U.montage, sc = yilSahnesi(M);
+  const M = U.montage; if (!M) return;
+  const sc = yilSahnesi(M);
   if (!sc) { M.stage = "result"; return showStage(); }
   M.stage = null; showCourt(sc, G, yilOyna);
 }

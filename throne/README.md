@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.22.2: Yatay ekran, son rötuş
+
+- Önceki yerin "İlk kez buradasın" kartı yeni yerde kalmaz.
+- Bildirimler kitaplığın, satranç, mangala ve zar tahtasının üstüne binmez.
+- Padişahlıkta bildirim, sağ üstteki durum kartını örtmez.
+- Zar oyununun düğmeleri yatayda minderin yanında; ekran alttan kesilmez, tek "Kalk" düğmesi var.
+
 ## 1.22.1: Yatay ekran, daireler
 
 - Yatay telefonda pencerelerin "Kapat" düğmesi başlığın yanında durur; pencere kayınca da görünür.

@@ -1929,7 +1929,7 @@ body:has(#scene.hunting) #toasts { display: none; }
 }
 
 /* mini oyun sürerken bildirimler gizli (oyun bitince gelir) */
-body.mg-on #toasts { visibility: hidden; }
+body.mg-on #toasts, body:has(#shelf) #toasts, body:has(.bov) #toasts { visibility: hidden; }
 @keyframes mgyazi { 0% { opacity: 0; } 6%, 82% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 /* Yeni oyun ekranları alçak telefonda üstten kesilmesin: kutu ortalanır ama sığmazsa yukarıdan başlar ve kaydırılır */
 #ng { align-items: start; }
@@ -2646,6 +2646,14 @@ details.rwc-more[open] > summary { opacity: .7; }
 .zbtn .z-al { font-size: 17px; padding: 10px 26px; background: linear-gradient(#b8382a, #7a1a14); border-color: #ffb090; color: #fff3e0; }
 @media (max-height: 480px) { .bov.zar .bpanel { width: min(470px, 100%); padding: 8px 10px; } .bov.zar .bopp { width: 40px; height: 46px; } .bov.zar .bhead { margin-bottom: 4px; } .bov.zar .bsay { min-height: 1.3em; font-size: 13px; } .bov.zar .zcv { aspect-ratio: 520/250; max-height: 52vh; } .bov.zar .zbtn { min-height: 36px; margin-top: 6px; } .bov.zar .bfoot { margin-top: 4px; } }
 
+/* zar yatay telefonda: düğmeler minderin yanında */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bov.zar .bpanel { width: min(650px, 100%); }
+  .bov.zar .bboard { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; align-items: center; }
+  .bov.zar .zcv { width: min(100%, calc((100dvh - 118px) * 1.926)); justify-self: end; }
+  .bov.zar .zbtn { flex-direction: column; flex-wrap: nowrap; margin: 0; }
+  .bov.zar .zbtn .b { width: 100%; }
+}
 @media (min-width: 900px) and (min-height: 600px) { .bov.zar .bpanel, .bov.mang .bpanel, .bov.mangala .bpanel { width: min(720px, 100%); } .bov .bopp { width: 92px; height: 104px; } }
 
 .pn-ship > i img { width: 74px; height: 50px; display: block; margin: 0 auto; }
@@ -2799,6 +2807,9 @@ html.realm-on #toasts { top: calc(8px + var(--st, 0px)) !important; }
   #top { gap: 8px; padding: 4px 8px; } #clock { font-size: 26px; } #clockbox { gap: 7px; } #stat { gap: 8px; }
   #taht, #akce, #pause { padding-left: 9px; padding-right: 9px; } #gear, #fs { width: 40px; padding: 0; }
   #place { display: none; } #where { flex: 1 1 60px; } #part { font-size: 13px; }
+  /* padişahlıkta bildirim sol menü ile sağdaki durum kartı arasında durur */
+  html.realm-on body:not(:has(#rw-cihan:not([hidden]))) #toasts { left: calc(130px + var(--sl, 0px)) !important; right: calc(196px + var(--sr, 0px)) !important; width: auto !important; max-width: none !important; transform: none !important; }
+  html.realm-on .toast { font-size: 12.5px !important; padding: 6px 11px !important; }
   html:not(.realm-on) .toast { font-size: 12px !important; padding: 6px 11px !important; }
   .ng-sub { font-size: 13px; } .ng-pitch { font-size: 12px; line-height: 1.28; } .ng-era-c { padding: 7px 8px 7px 13px; } .ng-era-c b { font-size: 16px; }
   #sc-choices .b { font-size: 13.5px; } #sc-choices .dur { font-size: 11px; padding: 2px 6px; }
@@ -2814,6 +2825,7 @@ html.realm-on body:has(#rw-cihan:not([hidden])) #toasts { top: calc(74px + var(-
   #modal.tek:is(.rwm, .wide) .box > * { flex: none; }
   #modal.tek:is(.rwm, .wide) .acts { order: -1; top: 0; bottom: auto; height: 0; margin: 0; padding: 0; align-items: flex-start; justify-content: flex-end; background: none; pointer-events: none; }
   #modal.tek:is(.rwm, .wide) .acts .b { min-height: 34px; padding: 4px 14px; margin-top: -4px; pointer-events: auto; background: #2a0a12; }
+  #modal.tek:is(.rwm, .wide) .box > h2 { margin-bottom: 10px; }
   /* Has Oda düğmeleri tek satır */
   .rwt-acts { flex-wrap: nowrap; gap: 4px; bottom: calc(6px + var(--sb, 0px)); } .rwt-acts .b { min-height: 38px; padding: 4px clamp(5px, 1.1vw, 14px); font-size: clamp(11.5px, 1.75vw, 14px); white-space: nowrap; }
 }

@@ -43,4 +43,7 @@ export function placeIntro(key, name) {
   const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); if (!R.scene || R.scene.anim || R.scene.busy || document.querySelector("#story.dlg-play")) { clearInterval(iv); off(); } }, 200);
 }
 
-sceneEnterHooks.push(id => { if (PLACES[id] && R.scene) placeIntro(id, PLACES[id].name); });
+sceneEnterHooks.push(id => {
+  document.querySelectorAll("#scene .pintro").forEach(e => e.remove());   // önceki yerin kartı yeni yerde kalmasın
+  if (PLACES[id] && R.scene) placeIntro(id, PLACES[id].name);
+});
