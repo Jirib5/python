@@ -137,4 +137,9 @@ export function vazifeHtml(g) {
   const done = V.list.filter(x => x.st).length;
   return `<div class="rw-pal rw-vz"><b>${esc(_t`${g.y} yılının vazifeleri`)}</b><small>${esc(_t`${done} / ${V.list.length} tamam · toplam ${V.ok} vazife`)}</small><ul>${rows}</ul><p>${esc(_t("Her vazife şan getirir; üçü birden yapılırsa hazineye bağış da gelir. Yapılamayan vazife yıl sonunda düşer."))}</p></div>`;
 }
+export function vazifeList(g) {
+  const V = ensureVz(g); if (!V) return [];
+  if (V.y !== g.y || !V.list.length) deal(g);
+  return V.list.map(x => ({ k: x.k, t: POOL[x.k].t(x.v), ok: !!x.st }));
+}
 export const vazifeOk = g => (g && g.court && g.court.vz && g.court.vz.ok) || 0;

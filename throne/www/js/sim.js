@@ -17,6 +17,15 @@ export function spend(minutes, rate) {
 }
 export function finishSpend() { const sp = R.spend; R.spend = null; R.accum = 0; if (sp) sp.resolve(); }
 
+// Bekletmeden geçen süre: konuşmada saat ilerler ama söz hemen gelir
+export function spendNow(minutes) {
+  if (R.spend) finishSpend();
+  const target = S.t + minutes, sp = R.spend = { target, rate: 1, resolve() {} };
+  for (let i = 0; i < 600 && S.t < target && R.spend === sp; i++) advanceMinute();
+  if (R.spend === sp) R.spend = null;
+  R.accum = 0; hooks.render();
+}
+
 export function step(dt) {
   if (!R.running || R.paused || R.hold || !S) return;
   if (hooks.frozen && hooks.frozen()) return;          // konuşma, sahne, çarşı: saat bekler
@@ -325,7 +334,7 @@ export const dinnerOpen = () => S.w.dinner === "bekliyor" && isBetween(C.DINNER_
 export async function perform(a) {
   setState("faaliyette");
   // Animasyonlu işler yavaş akar (a.real saniye); Premium'da ekrana dokununca hızlanır.
-  await spend(a.minutes, a.real ? a.minutes / a.real : undefined);
+  if (a.hemen) spendNow(a.minutes); else await spend(a.minutes, a.real ? a.minutes / a.real : undefined);
   const eff = efficiency(a.kind), gains = {};
   // Aynı şeyi gün içinde tekrar tekrar yapmak özellik kazandırmaz.
   let rep = 1;

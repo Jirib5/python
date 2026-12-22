@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.23.0: Bekletmeyen konuşma ve yapılacaklar listesi
+
+- **Konuşma beklemez:** biriyle konuşunca söz baloncukta hemen çıkar; önceki 3-6 saniyelik canlandırma kalktı. Oyun saati yine ilerler. Divanda da yazı ve düğmeler gecikmeden gelir.
+- **Yapılacaklar:** padişahlıkta sağ alttaki düğme bekleyen işleri, şimdi yapılabilecekleri ve yılın vazifelerini tek listede gösterir. Satıra dokununca ilgili pencere açılır.
+- **Danışman:** öğüdüne dokununca ilgili pencere açılır.
+- **Saray haritası:** kapalı dairede kaç ay kaldığı, kurulabilecek dairede "Kur" yazar. "Adlar" düğmesi daire adlarını gösterir.
+- **Açıklamalar:** aynı işi yapan ikinci ⓘ düğmesi kalktı; kalanlarda "Nasıl işler?" yazar ve basınca açıklama gerçekten görünür.
+
 ## 1.22.2: Yatay ekran, son rötuş
 
 - Önceki yerin "İlk kez buradasın" kartı yeni yerde kalmaz.

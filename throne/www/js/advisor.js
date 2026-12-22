@@ -6,6 +6,7 @@ import { income, upkeep, fleetTotal } from "./realm.js";
 import { drawTalker } from "./talker.js";
 import { PASHA_LOOK, whoName } from "./court.js";
 
+const YER = { hazine: "finance", nizam: "halk", ocak: "ocak", isyan: "eyalet", donanma: "fleet", bolluk: "hassa" };   // dokununca açılan pencere
 const said = {};
 let lastM = null, box = null, hideT = 0;
 const LOOK = { defterdar: { full: true, age: 52, skin: "#e6bc98", robe: "#2e4a5a", trim: "#d8c080", inner: "#efe4cc", hat: "kavuk", top: "#f4ede0", beard: "#6a6058", beardLen: 0.45, fur: "#5a4a3a" } };
@@ -24,10 +25,11 @@ function tips(G) {
 function show(G, [key, who, label, line, expr]) {
   if (!box) {
     box = document.createElement("div"); box.id = "advisor"; box.setAttribute("role", "status");
-    box.innerHTML = `<canvas width="64" height="64"></canvas><div><b></b><span></span></div>`;
-    box.addEventListener("click", () => { box.classList.remove("in"); });
+    box.innerHTML = `<canvas width="64" height="64"></canvas><div><b></b><span></span></div><em aria-hidden="true">›</em>`;
+    box.addEventListener("click", () => { box.classList.remove("in"); const md = document.getElementById("modal"); if (box.dataset.act && md.hidden && REALM_TEST.G && !REALM_TEST.courtActive()) REALM_TEST.act(box.dataset.act); });
     document.body.appendChild(box);
   }
+  box.dataset.act = YER[key] || "";
   const name = label || (who && whoName(G, who)) || "";
   box.querySelector("b").textContent = name;
   box.querySelector("span").textContent = line;

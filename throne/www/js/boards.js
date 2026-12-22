@@ -322,6 +322,9 @@ sceneExtras.push((sc, place) => {
   const g = counter("satranc_h_galip"), lvl = g >= 2 ? 3 : 2;
   const hoca = flag("satranc_h") ? { text: _t("Hocanla"), disabled: true, reason: _t("Bugün hocanla oynadın. \"Bir ders günde bir kez iyi öğrenilir.\"") } : { text: _t("Hocanla (zor, ders gibi)"), fn: hocaGame, main: true };
   const abdi = abdiExtra(sc, place, true);
+  // kimseyle oynanamıyorsa boş bir menü açılmaz: düğme sebebiyle kapalı durur
+  const kim = [hoca, abdi].filter(Boolean);
+  if (kim.length && kim.every(x => x.disabled)) return { text: _t("♟ Satranç oyna"), disabled: true, reason: kim[0].reason };
   return { text: _t("♟ Satranç oyna"), fn: () => {
     sc.setText(_t("Kiminle oynayacaksın?"));
     sc.setChoices([hoca, abdi && { ...abdi, text: abdi.disabled ? _t("Abdi Efendi'yle") : _t("Abdi Efendi'yle (kolay)") }, { text: _t("Geri"), fn: () => sc.menu(), small: true }].filter(Boolean));

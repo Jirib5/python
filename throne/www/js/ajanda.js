@@ -1,0 +1,48 @@
+// Yapılacaklar (1.23): saltanatta ilgi bekleyen işler tek listede; satıra dokununca ilgili pencere açılır.
+import { _t } from "./i18n.js";
+import { esc } from "./util.js";
+import { income, upkeep } from "./realm.js";
+import { TECH } from "./devlet.js";
+import { canConvene } from "./adalet.js";
+import { alivePashas, whoName, techLock, techCost } from "./court.js";
+import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
+import { vazifeList } from "./vazife.js";
+
+const VAZIFE_YER = { hazine: "finance", nizam: "halk", huzur: "eyalet", dava: "halk", elci: "elci", sefer: "sefer", fetih: "harita", deniz: "fleet", yapi: "hassa", ambar: "mevsim", ocak: "ocak", enderun: "enderun" };
+
+// Dönen: { acil: [...], firsat: [...], vazife: [...] }; her iş { i, t, act }
+export function ajanda(g) {
+  const C = g.court, k = g.c[g.player], acil = [], firsat = [];
+  if (!C || !k) return { acil, firsat, vazife: [] };
+  const P = ensurePad(g), net = income(g, g.player) - upkeep(g, g.player);
+  if (net < 0) acil.push({ i: "💰", t: k.gold > 0 ? _t`Hazine her ay ${Math.round(-net)} bin altın eriyor` : _t("Hazine boş ve açık veriyor"), act: "finance" });
+  if (k.wars.length && !P.sefer && seferTargets(g).length && seferArmies(g).length) acil.push({ i: "⚔", t: _t("Savaş sürüyor ama sefer hedefi seçilmedi"), act: "sefer" });
+  if (canConvene(g)) acil.push({ i: "⚖", t: _t("Divanda görülmeyi bekleyen dava var"), act: "mezalim" });
+  if (C.nizam < 35) acil.push({ i: "📉", t: _t`Nizam düşük: ${Math.round(C.nizam)}`, act: "halk" });
+  if (C.disiplin < 35) acil.push({ i: "🪖", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });
+  if (k.unrest > 0.25) acil.push({ i: "🔥", t: _t("Taşrada huzursuzluk büyüyor"), act: "eyalet" });
+  if (P.work.some(w => w.stall)) acil.push({ i: "🧱", t: _t("Bir inşaat durdu"), act: "hassa" });
+  if (C.sehzade && C.harem && C.harem.huzur != null && C.harem.huzur < 30) acil.push({ i: "🌙", t: _t("Haremde huzur bozuldu"), act: "harem" });
+  const kus = alivePashas(g).filter(id => C.p[id].sad < 30);
+  if (kus.length) acil.push({ i: "📜", t: _t`Sana küskün: ${kus.slice(0, 2).map(id => whoName(g, id)).join(", ")}`, act: "court" });
+  if (C.mev && C.mev.ambar < 5) acil.push({ i: "🌾", t: _t`Ambarda ${Math.max(0, Math.round(C.mev.ambar))} aylık zahire kaldı`, act: "mevsim" });
+  // fırsatlar: hazine rahatken yapılabilecekler
+  const rahat = k.gold - Math.max(0, -net) * 6;
+  const tek = Object.keys(TECH).find(id => !techLock(g, id) && techCost(g, id) > 0 && techCost(g, id) <= rahat * 0.5);
+  if (tek) firsat.push({ i: "🔧", t: _t`Cebehanede geliştirme yapılabilir (${techCost(g, tek)} bin altın)`, act: "tech" });
+  if (P.work.length < MAX_WORKS) {
+    const X = PROJ.filter(x => P.done[x.id] == null && !P.work.some(w => w.id === x.id) && !projLock(g, x.id) && projCost(g, x.id) <= rahat * 0.6)[0];
+    if (X) firsat.push({ i: "🏗", t: _t`Mimarlar boşta: ${X.n()} başlatılabilir`, act: "hassa" });
+  }
+  if (!P.cruise && cruiseSeason(g) && cruiseFleets(g).length) firsat.push({ i: "⛵", t: _t("Deniz mevsimi: donanma sefere çıkabilir"), act: "fleet" });
+  const vazife = vazifeList(g).map(x => ({ i: x.ok ? "✓" : "○", t: x.t, ok: x.ok, act: VAZIFE_YER[x.k] || "finance" }));
+  return { acil, firsat, vazife };
+}
+
+export function ajandaHtml(g) {
+  const A = ajanda(g);
+  const satir = x => `<button type="button" class="aj-s${x.ok ? " ok" : ""}" data-aj="${x.act}"${x.ok ? " disabled" : ""}><i>${x.i}</i><span>${esc(x.t)}</span>${x.ok ? "" : "<em>›</em>"}</button>`;
+  const bolum = (ad, l, cls = "") => l.length ? `<section class="aj-b ${cls}"><h3>${esc(ad)}</h3>${l.map(satir).join("")}</section>` : "";
+  const sol = (A.acil.length ? bolum(_t("Bekleyen işler"), A.acil, "acil") : `<p class="aj-yok">✓ ${esc(_t("Bekleyen acil iş yok."))}</p>`) + bolum(_t("Şimdi yapılabilir"), A.firsat);
+  return `<div class="aj"><div>${sol}</div><div>${bolum(_t`${g.y} yılının vazifeleri`, A.vazife)}</div></div>`;
+}

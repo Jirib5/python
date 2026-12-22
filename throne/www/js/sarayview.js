@@ -219,7 +219,21 @@ export function drawPalace(ctx, w, h, top, o) {
     c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
     }
     const lx = qx - qr, ly = qy - qr, tw = qr * 2;
-    if (LK) { const kx = H.x + H.w / 2, ky = H.y + H.h * 0.62, r = Math.max(9, 11 / V.s); c.fillStyle = "rgba(34,16,10,.88)"; c.strokeStyle = "#e3c06a"; c.lineWidth = 1.4; c.beginPath(); c.arc(kx, ky, r, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.arc(kx, ky - r * 0.22, r * 0.32, Math.PI, 0); c.stroke(); c.fillStyle = "#e3c06a"; c.fillRect(kx - r * 0.44, ky - r * 0.2, r * 0.88, r * 0.66); c.fillStyle = "#2a1408"; c.beginPath(); c.arc(kx, ky + r * 0.1, r * 0.13, 0, TAU); c.fill(); }
+    if (LK) {   // kilit etiketi: ne kadar beklediği ya da kurulabileceği yazar
+      const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = vakit ? _t`${o.ay(H.id)} ay` : _t("Kur"), f2 = Math.max(10.5, 9 / V.s);
+      c.font = `700 ${f2}px Georgia, serif`; c.textBaseline = "middle";
+      const r = f2 * 0.78, w0 = r * 2.1 + c.measureText(yz).width + f2 * 0.6, kx = H.x + H.w / 2 - w0 / 2, ky = H.y + H.h * 0.62, col = vakit ? "#cdbb98" : "#f0cc74";
+      c.fillStyle = "rgba(34,16,10,.88)"; roundRect(c, kx, ky - r, w0, r * 2, r); c.fill(); c.strokeStyle = col; c.lineWidth = 1.2 / V.s; c.stroke();
+      const lx0 = kx + r * 1.15; c.lineWidth = 1.3;
+      if (vakit) { c.beginPath(); c.arc(lx0, ky - r * 0.2, r * 0.3, Math.PI, 0); c.stroke(); c.fillStyle = col; c.fillRect(lx0 - r * 0.42, ky - r * 0.18, r * 0.84, r * 0.62); }
+      else { c.fillStyle = col; c.fillRect(lx0 - r * 0.1, ky - r * 0.5, r * 0.2, r); c.fillRect(lx0 - r * 0.5, ky - r * 0.1, r, r * 0.2); }
+      c.textAlign = "left"; c.fillText(yz, kx + r * 2, ky + 0.5); c.textAlign = "center";
+    }
+    if (o.adlar && !hov) {   // "Adlar" açıkken her dairenin adı altında yazar
+      const f3 = Math.max(10, 8.5 / V.s), ad = H.n(); c.font = `600 ${f3}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      const w3 = c.measureText(ad).width + 10, y3 = H.y + H.h - f3 * 0.3;
+      c.fillStyle = "rgba(26,6,10,.8)"; roundRect(c, H.x + H.w / 2 - w3 / 2, y3 - f3 * 0.75, w3, f3 * 1.5, 5); c.fill(); c.fillStyle = LK ? "#cdbb98" : "#f3e3c0"; c.fillText(ad, H.x + H.w / 2, y3 + 0.5);
+    }
     if (hov) {
       c.font = `600 ${fs}px Georgia, serif`;
       const label = H.n(), lw = c.measureText(label).width + 14, bx0 = H.x + H.w / 2 - lw / 2, by0 = H.y + H.h - fs - 4;
