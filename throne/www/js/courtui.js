@@ -298,7 +298,7 @@ function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
   const back = list.filter(id => id !== sp);
-  const floor = bg === "divan" || bg === "harem" || bg === "kardes" ? h * 0.8 : h * 0.86, tags = [];
+  const floor = bg === "divan" || bg === "harem" ? h * 0.8 : h * 1.03, tags = [];   // sedir yoksa arkadakiler de resmin alt kenarından çıkar, belden kesik durmaz
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
     const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);

@@ -8,10 +8,11 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 ## Sırada
 - **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
 - **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) 1.13.0'da yeniden çizildi.
-- **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
+- **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı (yalnız bakmak için); haritadan emir verme sonraki adım.
 
 ## Bitenler (son partiler)
-- 1.18.0: oturan ekonomi dengesi, çeşitlenen yıllık işler ve "Her yıl böyle olsun", vekil, tek satırlık Defterdar arzı, yeni gemiler, günü hızlı geçme, dik ekran, canlı ay geçişi.
+- 1.19.0: oturan ekonomi dengesi, çeşitlenen yıllık işler ve "Her yıl böyle olsun", vekil, tek satırlık Defterdar arzı, yeni gemiler, günü hızlı geçme, dik ekran, canlı ay geçişi.
+- 1.18.0: bütün kişilerin kol, bacak ve başörtüsü yeniden çizildi; devlet seçimi; padişahlıkta cihan haritası.
 - 1.17.0: konuşan ve yürüyen kişilerde doğal hareket, perdeli divan sahnesi, yenilenen savaşlar; çöküşte biten saltanat, kilitlenmeyen sahne, seyrelen Defterdar arzı.
 - 1.16.2: şehzadenin sakalı yaşına göre çizilir.
 - 1.16.1: gizli padişahlık sahnesindeki 0 boyutlu tuval hatası düzeltildi.

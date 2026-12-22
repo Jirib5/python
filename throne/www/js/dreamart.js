@@ -3,6 +3,8 @@ import { _t } from "./i18n.js";
 import { gallopHorse } from "./anim.js";
 import { person, birds, ME } from "./life.js";
 import { cypress } from "./flat.js";
+import { asker } from "./asker.js";
+import { drawSarik } from "./sarik.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -47,27 +49,14 @@ function sancak(ctx, x, y, top, u, d, col = "#b0222e") {
   ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.arc(x + u * 0.42, top + u * 0.28 + Math.sin(d * 4 - 4.6) * u * 0.05, u * 0.12, 0.6, TAU - 0.6); ctx.arc(x + u * 0.46, top + u * 0.28 + Math.sin(d * 4 - 5.1) * u * 0.05, u * 0.1, TAU - 0.7, 0.7, true); ctx.fill();
 }
 function soldier(ctx, x, y, s, side, t, fight, look, opt = {}) {
-  const walk = Math.sin(t * 7), swing = fight ? Math.sin(t * 6 + x * 0.05) : 0.2;
+  const v = fight ? 0.5 + 0.5 * Math.sin(t * 6 + x * 0.05) : 0.1, S = s * 1.18;
   ctx.save(); ctx.translate(x, y); ctx.scale(side, 1);
-  const robe = look ? look.robe : side > 0 ? "#7a1f2b" : "#3a3f48", dark = side > 0 ? "#3a1016" : "#1e2228";
-  ctx.strokeStyle = dark; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(0, -s * 0.45); ctx.lineTo(walk * s * 0.14, 0); ctx.moveTo(0, -s * 0.45); ctx.lineTo(-walk * s * 0.14, 0); ctx.stroke();
-  ctx.fillStyle = robe; ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.95); ctx.lineTo(s * 0.13, -s * 0.95); ctx.lineTo(s * 0.18, -s * 0.38); ctx.lineTo(-s * 0.18, -s * 0.38); ctx.fill();
-  if (look) { ctx.fillStyle = look.trim || "#E8C27A"; ctx.fillRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.04); }
-  E(ctx, "#c99a74", 0, -s * 1.05, s * 0.09, s * 0.1);
-  if (look) {   // şehzade: başının arkasına sarkan börk değil, başına oturan sarık ve sorguç
-    E(ctx, "#a8452f", 0, -s * 1.2, s * 0.06, s * 0.05);
-    E(ctx, "#f4efe4", 0, -s * 1.15, s * 0.13, s * 0.075);
-    ctx.strokeStyle = "#cbbca0"; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.ellipse(0, -s * 1.14, s * 0.125, s * 0.035, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    if (look.plume) { E(ctx, look.plume, s * 0.05, -s * 1.27, s * 0.022, s * 0.08); E(ctx, "#E8C27A", s * 0.05, -s * 1.2, s * 0.018, s * 0.018); }
-  } else if (side > 0) {
-    ctx.fillStyle = "#f2ece0"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 1.1); ctx.lineTo(s * 0.1, -s * 1.1); ctx.quadraticCurveTo(s * 0.02, -s * 1.4, -s * 0.22, -s * 1.38); ctx.quadraticCurveTo(-s * 0.08, -s * 1.3, -s * 0.1, -s * 1.1); ctx.fill();
-  } else { ctx.fillStyle = "#9aa4b0"; ctx.beginPath(); ctx.arc(0, -s * 1.12, s * 0.11, Math.PI, 0); ctx.fill(); ctx.fillRect(-s * 0.16, -s * 1.13, s * 0.32, s * 0.025); }
-  const a = -0.4 - swing * 1.1, hx = s * 0.12 + Math.cos(a) * s * 0.3, hy = -s * 0.85 + Math.sin(a) * s * 0.3;
-  ctx.strokeStyle = robe; ctx.lineWidth = s * 0.08; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.88); ctx.lineTo(hx, hy); ctx.stroke();
+  const ayak = opt.bearer ? 0 : fight ? 0.35 : 1;
+  asker(ctx, 0, 0, S, look ? look.robe : side > 0 ? "#8a2a34" : "#4a5260", { cult: side > 0 ? "osm" : "eu", t, walk: look ? 0 : ayak, silah: opt.bearer ? "mizrak" : opt.zulf ? "zulfikar" : "kilic", vur: v, sakal: look ? false : undefined, trim: look ? look.trim : undefined,
+    bas: look ? (c, r) => drawSarik(c, 0, 0, r, { cap: "#a8452f", plume: look.plume || "#f4efe4" }) : undefined });
   if (opt.bearer) {   // sancaktar: kılıç yerine sancağı taşır
     ctx.restore();
-    const px = x + side * s * 0.2, top = y - s * 2.6;
+    const px = x + side * S * 0.23, top = y - s * 2.6;
     ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.moveTo(px, y - s * 0.1); ctx.lineTo(px, top); ctx.stroke();
     E(ctx, "#e3c06a", px, top, s * 0.05, s * 0.05);
     const fw = s * 1.1, fh = s * 0.62;
@@ -80,18 +69,6 @@ function soldier(ctx, x, y, s, side, t, fight, look, opt = {}) {
     ctx.fillStyle = "#b0222e"; ctx.beginPath(); ctx.arc(cx + side * fh * 0.1, cy, fh * 0.25, 0, TAU); ctx.fill();
     return;
   }
-  // düz kılıç: namlu, siper ve kabza; senin elinde ucu çatal Zülfikâr
-  const ba = a - 0.25, L = s * (opt.zulf ? 0.68 : 0.6), ex = hx + Math.cos(ba) * L, ey = hy + Math.sin(ba) * L, nx = -Math.sin(ba), ny = Math.cos(ba);
-  ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = s * (opt.zulf ? 0.05 : 0.035); ctx.lineCap = "butt";
-  if (opt.zulf) {
-    const sx = hx + Math.cos(ba) * L * 0.62, sy = hy + Math.sin(ba) * L * 0.62, w2 = s * 0.07;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(sx, sy); ctx.stroke();
-    ctx.lineWidth = s * 0.026; ctx.beginPath();
-    ctx.moveTo(sx + nx * w2 * 0.5, sy + ny * w2 * 0.5); ctx.lineTo(ex + nx * w2, ey + ny * w2);
-    ctx.moveTo(sx - nx * w2 * 0.5, sy - ny * w2 * 0.5); ctx.lineTo(ex - nx * w2, ey - ny * w2); ctx.stroke();
-  } else { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke(); }
-  ctx.strokeStyle = opt.zulf ? "#e3c06a" : "#8a7a5a"; ctx.lineWidth = s * 0.03; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(hx + nx * s * 0.08, hy + ny * s * 0.08); ctx.lineTo(hx - nx * s * 0.08, hy - ny * s * 0.08); ctx.stroke();
   ctx.restore();
 }
 // uzak saflar: mızrak ormanı ve sancaklar

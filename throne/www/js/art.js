@@ -1,6 +1,6 @@
 // Tuval çizimleri: saate göre gökyüzü, oda penceresi, bahçe, sofra, portreler.
 import { posmod } from "./util.js";
-import { drawSarik } from "./sarik.js";
+import { person } from "./life.js";
 
 // ---------- renk yardımcıları
 export const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -160,50 +160,9 @@ export function nightVeil(ctx, w, h, m, max = 0.62) {
 }
 
 // ---------- figürler
-export function drawFigure(ctx, x, y, s, look, seated = true) {
-  const bodyH = s * (seated ? 1.1 : 1.6), bodyW = s * 0.8;
-  // gövde (kaftan): dar omuz, ince bel, aşağı doğru hafifçe açılan etek
-  ctx.fillStyle = look.robe;
-  ctx.beginPath();
-  ctx.moveTo(x - bodyW * 0.3, y - bodyH);
-  ctx.lineTo(x + bodyW * 0.3, y - bodyH);
-  ctx.quadraticCurveTo(x + bodyW * 0.3, y - bodyH * 0.55, x + bodyW * 0.25, y - bodyH * 0.45);
-  ctx.lineTo(x + bodyW * 0.42, y);
-  ctx.lineTo(x - bodyW * 0.42, y);
-  ctx.lineTo(x - bodyW * 0.25, y - bodyH * 0.45);
-  ctx.quadraticCurveTo(x - bodyW * 0.3, y - bodyH * 0.55, x - bodyW * 0.3, y - bodyH);
-  ctx.fill();
-  ctx.strokeStyle = look.trim; ctx.lineWidth = Math.max(1, s * 0.05);
-  ctx.beginPath(); ctx.moveTo(x, y - bodyH); ctx.lineTo(x, y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - bodyW * 0.26, y - bodyH * 0.45); ctx.lineTo(x + bodyW * 0.26, y - bodyH * 0.45); ctx.stroke();
-  // baş
-  const hr = s * 0.2, hy = y - bodyH - hr * 0.85;
-  ctx.fillStyle = "#e2b98f";
-  ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.fill();
-  if (look.head === "kavuk") {
-    drawSarik(ctx, x, hy, hr, { cap: look.robe, plume: look.plume, ry: hr });
-  } else if (look.head === "hotoz") {
-    ctx.fillStyle = look.trim;
-    ctx.beginPath(); ctx.moveTo(x - hr * 0.8, hy - hr * 0.5); ctx.lineTo(x - hr * 0.5, hy - hr * 2.1); ctx.lineTo(x + hr * 0.5, hy - hr * 2.1); ctx.lineTo(x + hr * 0.8, hy - hr * 0.5); ctx.fill();
-    ctx.fillStyle = "rgba(250,245,235,.55)";
-    ctx.beginPath(); ctx.moveTo(x - hr * 0.5, hy - hr * 2); ctx.quadraticCurveTo(x - hr * 1.6, hy, x - hr * 1.2, y - bodyH * 0.5); ctx.lineTo(x - hr * 0.7, y - bodyH * 0.6); ctx.quadraticCurveTo(x - hr, hy, x - hr * 0.3, hy - hr * 1.9); ctx.fill();
-    ctx.fillStyle = "#b8324a"; ctx.beginPath(); ctx.arc(x, hy - hr * 1.3, hr * 0.18, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.fillStyle = look.trim;
-    ctx.beginPath(); ctx.ellipse(x, hy - hr * 0.65, hr * 0.95, hr * 0.5, 0, Math.PI, 0); ctx.fill();
-  }
-}
-
-export function drawPortrait(cv, look, m) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = cv.clientWidth || 64, h = cv.clientHeight || 76;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const ctx = cv.getContext("2d"); if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#4a1420"); g.addColorStop(1, "#1d0609");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  drawFigure(ctx, w / 2, h * 1.04, h * 0.5, look, true);
+export function drawFigure(ctx, x, y, s, look) {   // tek insan çizimi: life.js person
+  const kad = look.head === "hotoz";
+  person(ctx, x, y, s * 2.1, { act: "stand", t: performance.now() / 1000, robe: look.robe, trim: look.trim, hat: kad ? "yasmak" : look.head === "kavuk" || look.head === "sarik" ? "sarik" : "takke", plume: look.plume, beard: look.beard });
 }
 
 // ---------- oda (Bugün ekranı)

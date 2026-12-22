@@ -1,4 +1,4 @@
-// Gelenekler (1.18): her yıl tekrar eden işler.
+// Gelenekler (1.19): her yıl tekrar eden işler.
 //  Aynı sahne üst üste aynı sözle gelmez: her seferinde yeni bir durum ve o duruma özel bir seçenek eklenir.
 //  İkinci seferden sonra oyuncu "Her yıl böyle olsun" diyebilir; iş dört yıl boyunca sessizce yürür, sonra yeniden sorulur.
 import { _t } from "./i18n.js";

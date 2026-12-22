@@ -209,7 +209,7 @@ export function finance(g) {
   bld += (C.imarInc || 0) * (1 - Math.min(0.5, k.unrest));   // İmar Dairesi'nin mahalleleri, dükkânları, tarlaları (imar.js)
   // fiyat devrimi: Amerika gümüşü akçenin değerini eritir; maaşlar her yıl biraz daha pahalı
   const enf = C.mev ? C.mev.fiyat : 1 + Math.max(0, g.y - 1566) * 0.022;
-  // tahrir: vergiler de fiyatların peşinden gider ama hep geriden (1.18). Artışın yaklaşık dörtte biri hazineye döner; gerisini maaşlar yer.
+  // tahrir: vergiler de fiyatların peşinden gider ama hep geriden (1.19). Artışın yaklaşık dörtte biri hazineye döner; gerisini maaşlar yer.
   const tahrir = 1 + (enf - 1) * TAHRIR;
   for (const r of rows) r.v *= tahrir;
   const taxes = rows.reduce((t, r) => t + r.v, 0);
