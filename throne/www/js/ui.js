@@ -42,6 +42,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
     `<button type="button" class="b${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
   $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm");
   $("modal").classList.toggle("htm", !!html);
+  $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus({ preventScroll: true });   // alçak ekranda pencere en alta kaymasın: başlık görünsün

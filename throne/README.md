@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.22.1: Yatay ekran, daireler
+
+- Yatay telefonda pencerelerin "Kapat" düğmesi başlığın yanında durur; pencere kayınca da görünür.
+- İmar haritası küçük ekranda payitahtın çevresinden açılır; üst üste binen şehir adları yazılmaz.
+- Has Oda düğmeleri tek satır, sahneyi örtmez.
+- Mini oyunlar (ok, kılıç, koşu, cirit, tımar, av) yatay telefonda bütün genişliği kullanır; nasıl oynandığı üstte birkaç saniye görünüp söner. Dokunmatik ekranda koşu klavye ipucu göstermez.
+
 ## 1.22.0: Yatay ekran
 
 - Oyun yatay oynanır. Telefon dik tutulursa "Telefonu yan çevir" ekranı çıkar ve zaman durur; destekleyen tarayıcıda tek dokunuşla tam ekran açılıp yatayda kilitlenir. İsteyen "Dik devam et" diyebilir.

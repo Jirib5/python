@@ -318,7 +318,10 @@ function fitMine() {
   const ps = mine(); if (!ps.length) return;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const p of ps) { const P = PROV[p]; x0 = Math.min(x0, P.x); y0 = Math.min(y0, P.y); x1 = Math.max(x1, P.x); y1 = Math.max(y1, P.y); }
-  const [w, h] = dims(); V.cam.x = (x0 + x1) / 2; V.cam.y = (y0 + y1) / 2; V.cam.z = Math.min(w / (x1 - x0 + 160), h / (y1 - y0 + 160)); clampV();
+  const [w, h] = dims(); V.cam.x = (x0 + x1) / 2; V.cam.y = (y0 + y1) / 2; V.cam.z = Math.min(w / (x1 - x0 + 160), h / (y1 - y0 + 160));
+  // küçük ekranda bütün ülke sığınca şehirler seçilmiyor: payitahtın çevresinden başlanır
+  if (V.cam.z < 0.72) { const B = PROV[V.g.owner.istanbul === V.g.player ? "istanbul" : ps[0]]; V.cam.x = B.x; V.cam.y = B.y + 40; V.cam.z = 0.85; }
+  clampV();
 }
 export function openImar(g, o = {}) {
   ensureDom(); V.g = g; V.open = true; V.mode = "map"; V.sel = null; V.onClose = o.onClose || null; V.onChange = o.onChange || null; V.t0 = performance.now();
@@ -387,6 +390,7 @@ function drawMap(ctx, w, h, t) {
   ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(c.z, c.z); ctx.translate(-c.x, -c.y);
   ctx.drawImage(terr, 0, 0); ctx.drawImage(ownEdges(g), 0, 0);
   const now = monthIdx(g), I = ensureIm(g);
+  const ad = [];   // şehir adları en sonda, büyük şehirden küçüğe; üst üste binen yazılmaz
   for (const p of mine()) {
     const P = PROV[p], r = (3 + Math.sqrt(P.inc) * 1.6) / Math.sqrt(c.z) * 1.6, sel = V.sel === p, hov = V.hover === p;
     const S = I.p[p], work = S && Object.values(S.pl).some(x => x.b && x.e > now);
@@ -394,12 +398,15 @@ function drawMap(ctx, w, h, t) {
     ctx.fillStyle = P.cap ? "#c0392b" : "#7a1f1a"; ctx.strokeStyle = "#f3e3c0"; ctx.lineWidth = 1.5 / c.z;
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, TAU); ctx.fill(); ctx.stroke();
     if (work) { ctx.strokeStyle = "#e8b04a"; ctx.lineWidth = 2.2 / c.z; ctx.beginPath(); ctx.arc(P.x, P.y, r * 1.6, t * 2, t * 2 + 4); ctx.stroke(); }
-    if (c.z > 0.9 || P.inc >= 8 || sel || hov) {
-      const fs = Math.max(9, 12 / Math.sqrt(c.z)) / c.z * 1.3;
-      ctx.font = `600 ${fs}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.lineWidth = 3 / c.z; ctx.strokeStyle = "rgba(40,20,10,.75)"; ctx.strokeText(P.name, P.x, P.y + r + 2 / c.z);
-      ctx.fillStyle = "#fbf0d4"; ctx.fillText(P.name, P.x, P.y + r + 2 / c.z);
-    }
+    if (c.z > 0.7 || P.inc >= 8 || sel || hov) ad.push({ P, r, on: sel || hov });
+  }
+  const fs = Math.max(9, 12 / Math.sqrt(c.z)) / c.z * 1.3, dolu = [];
+  ctx.font = `600 ${fs}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ad.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.P.inc - a.P.inc);
+  for (const { P, r, on } of ad) {
+    const y = P.y + r + 2 / c.z, en = ctx.measureText(P.name).width / 2, k = [P.x - en, y, P.x + en, y + fs];
+    if (!on && dolu.some(d => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1])) continue;
+    dolu.push(k); ctx.lineWidth = 3 / c.z; ctx.strokeStyle = "rgba(40,20,10,.75)"; ctx.strokeText(P.name, P.x, y); ctx.fillStyle = "#fbf0d4"; ctx.fillText(P.name, P.x, y);
   }
   ctx.restore();
 }

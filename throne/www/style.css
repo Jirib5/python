@@ -1930,13 +1930,22 @@ body:has(#scene.hunting) #toasts { display: none; }
 
 /* mini oyun sürerken bildirimler gizli (oyun bitince gelir) */
 body.mg-on #toasts { visibility: hidden; }
+@keyframes mgyazi { 0% { opacity: 0; } 6%, 82% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 /* Yeni oyun ekranları alçak telefonda üstten kesilmesin: kutu ortalanır ama sığmazsa yukarıdan başlar ve kaydırılır */
 #ng { align-items: start; }
 #ng > * { margin-block: auto; }
 
 /* mini oyunlar (ok, cirit, tımar…) yatay telefonda ekranın yarısına sıkışmasın */
 @media (orientation: landscape) and (max-height: 520px) {
-  body.mg-on #scene:not(.hunting) { grid-template-columns: minmax(0, 70%) minmax(0, 1fr); }
+  /* oyun bütün genişliği alır; yazı (nasıl oynanır) altta birkaç saniye durup söner */
+  body.mg-on #scene { grid-template-columns: minmax(0, 1fr); }
+  body.mg-on #scene .art { border-right: 0; }
+  body.mg-on #scene .story { position: absolute; left: 50%; top: 46px; width: min(560px, 86%); max-height: 46%; padding: 0; background: none; transform: translateX(-50%); overflow: hidden; pointer-events: none; z-index: 3; animation: mgyazi 7s ease forwards; }
+  body.mg-on #scene .story > :not(.narr) { display: none; }
+  body.mg-on #scene .story .narr { font-size: 13.5px; line-height: 1.4; padding: 6px 12px; margin: 0; max-width: none; text-align: center; background: rgba(18, 4, 8, .82); }
+  body.mg-on.mg-yazisiz #scene .story, body.mg-on #scene.mg .story { display: none; }   /* tımar, koşu ve cirit ipucunu sahneye kendisi yazar */
+  body.mg-on .art::after { display: none; }
+  body.mg-on .pintro { display: none; }
 }
 
 /* Padişahlık: harita yerine saray */
@@ -2792,6 +2801,7 @@ html.realm-on #toasts { top: calc(8px + var(--st, 0px)) !important; }
   #place { display: none; } #where { flex: 1 1 60px; } #part { font-size: 13px; }
   html:not(.realm-on) .toast { font-size: 12px !important; padding: 6px 11px !important; }
   .ng-sub { font-size: 13px; } .ng-pitch { font-size: 12px; line-height: 1.28; } .ng-era-c { padding: 7px 8px 7px 13px; } .ng-era-c b { font-size: 16px; }
+  #sc-choices .b { font-size: 13.5px; } #sc-choices .dur { font-size: 11px; padding: 2px 6px; }
   .pn-ring small, .pn-stat small { font-size: 10.5px; } .pn-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .pn-strip > * { flex: none; }
 }
 
@@ -2799,8 +2809,13 @@ html.realm-on body:has(#rw-cihan:not([hidden])) #toasts { top: calc(74px + var(-
 @media (orientation: landscape) and (max-height: 520px) {   /* pencerenin düğmeleri hep elinin altında */
   #modal.rwm .box, #modal.wide .box { padding-bottom: 0; }
   #modal.rwm .acts, #modal.wide .acts { position: sticky; bottom: 0; z-index: 3; margin: 0 -16px; padding: 8px 16px; background: linear-gradient(180deg, rgba(20, 4, 8, 0), rgba(20, 4, 8, .96) 30%); }
-  #modal.rwm .acts:not(:has(.b + .b)), #modal.wide .acts:not(:has(.b + .b)) { justify-content: flex-end; background: none; pointer-events: none; }   /* tek "Kapat" sağ altta, sekmeleri örtmez */
-  #modal.rwm .acts:not(:has(.b + .b)) .b, #modal.wide .acts:not(:has(.b + .b)) .b { pointer-events: auto; background: #2a0a12; }
+/* tek "Kapat" başlığın sağında durur: pencere kayınca da görünür, içerideki düğmelere binmez */
+  #modal.tek:is(.rwm, .wide) .box { display: flex; flex-direction: column; padding-bottom: 12px; }
+  #modal.tek:is(.rwm, .wide) .box > * { flex: none; }
+  #modal.tek:is(.rwm, .wide) .acts { order: -1; top: 0; bottom: auto; height: 0; margin: 0; padding: 0; align-items: flex-start; justify-content: flex-end; background: none; pointer-events: none; }
+  #modal.tek:is(.rwm, .wide) .acts .b { min-height: 34px; padding: 4px 14px; margin-top: -4px; pointer-events: auto; background: #2a0a12; }
+  /* Has Oda düğmeleri tek satır */
+  .rwt-acts { flex-wrap: nowrap; gap: 4px; bottom: calc(6px + var(--sb, 0px)); } .rwt-acts .b { min-height: 38px; padding: 4px clamp(5px, 1.1vw, 14px); font-size: clamp(11.5px, 1.75vw, 14px); white-space: nowrap; }
 }
 
 /* yumuşak geçişler */

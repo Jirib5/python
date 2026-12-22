@@ -135,7 +135,7 @@ export function groomHorse(cv, o = {}) {
   }
 
   return new Promise(resolve => {
-    R.hold = true;
+    R.hold = true; document.body.classList.add("mg-yazisiz");
     st.t0 = performance.now() / 1000;
     say(STEPS[0].tip, "#E8C27A");
     const prevTouch = cv.style.touchAction; cv.style.touchAction = "none";
@@ -315,7 +315,7 @@ export function groomHorse(cv, o = {}) {
       cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointermove", onMove); cv.removeEventListener("pointerup", onUp);
       cv.removeEventListener("pointercancel", onUp); cv.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("keydown", onKey, true);
-      cv.style.touchAction = prevTouch; R.hold = false;
+      cv.style.touchAction = prevTouch; R.hold = false; document.body.classList.remove("mg-yazisiz");
       if (typeof window !== "undefined" && window.__groom && window.__groom.st === st) window.__groom = null;
     }
     cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove); cv.addEventListener("pointerup", onUp);
