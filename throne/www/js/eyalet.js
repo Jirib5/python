@@ -151,7 +151,7 @@ function fermanArrives(g, id, x) {
 function arzuhalScene(g, id) {
   const E = g.court.ey, x = E.e[id], n = ri(120, 480), nm = eyName(id);
   const fake = x.v.dur >= 60 && roll(0.35);   // rakip beylerin düzdüğü sahte imzalar
-  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, who: [],
+  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, who: [],
     x: _t`${nm} kazalarından ${n} imzalı bir arzuhal geldi. Reaya valinin adamlarının salgın üstüne salgın saldığını, kadıların sustuğunu yazıyor. Arzuhali getiren ihtiyarlar Kubbealtı'nın kapısında bekliyor.`,
     ch: [
       { t: _t("Müfettiş gönder"), cost: 3, main: true, fx: g => { E.mufGo = E.mufGo || {}; E.mufGo[id] = monthIdx(g) + 2; x.sk = Math.max(0, x.sk - 4); return _t("Hassa'dan güvenilir bir müfettiş, kâtipleriyle yola çıktı. İki ay sonra defterini getirecek."); } },

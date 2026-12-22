@@ -3,7 +3,7 @@ import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
-import { step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
+import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
@@ -117,6 +117,11 @@ function startNew(given) {
 
 const ACTIONS = {
   rest: m => rest(+m),
+  gec() {
+    if (R.gec) { gecDur(); return; }
+    const r = gecBlock(); if (r) { modal(_t("Günü hızlı geç"), r); return; }
+    modal(_t("Günü hızlı geç"), _t("Saat hızla akar. Bir çağrı, mektup ya da sofra vakti gelince kendiliğinden durur."), [...gecOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => gec(o.minutes) })), { text: _t("Vazgeç"), small: true }]);
+  },
   bed() {
     const r = sleepBlock();
     if (r) { modal(_t("Henüz yatma vakti değil"), r); return; }

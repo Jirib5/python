@@ -108,8 +108,8 @@ export function makamMonth(g, R) {
   // boş makam: bir ay sonra divan aday sunar
   for (const k of Object.keys(MK)) if (!M[k] && now - (M.vac[k] || 0) >= 1) { R.events.push({ court: appointScene(g, k) }); M.vac[k] = now + 99; return; }
   if (now < M.next) return;
-  if (D && D.dur < 45 && roll(0.06)) { M.next = now + 10; R.events.push({ court: mussadereScene(g) }); return; }
-  if (K && K.hb >= 6 && roll(0.04)) { M.next = now + 10; R.events.push({ court: kadiScene(g) }); return; }
+  if (M.def && D && D.dur < 45 && roll(0.06)) { M.next = now + 10; R.events.push({ court: mussadereScene(g) }); return; }
+  if (M.kaz && K && K.hb >= 6 && roll(0.04)) { M.next = now + 10; R.events.push({ court: kadiScene(g) }); return; }
 }
 export function makamAct(g, kind, k) {
   const M = ensureMk(g);

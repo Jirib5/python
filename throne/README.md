@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.18.0: Oturan denge, dik ekran, hızlı geçen gün
+
+- Ekonomi: vergiler artık fiyatların peşinden kısmen gider (artışın yaklaşık dörtte biri). Boş hazinenin nizam cezası açığın büyüklüğüne göre değişir. Tedbirli oyuncu 1622'ye varabilir, savurgan oyuncunun devleti çöker.
+- Tekrar eden işler (Surre, Mısır irsaliyesi, bayramlar, Nemçe haracı, toplu arzuhal) her seferinde yeni bir durum ve o duruma özel bir seçenekle gelir. İkinci seferden sonra "Her yıl böyle olsun" işaretlenirse iş dört yıl sorulmadan yürür (gelenek.js). Kraliçe Elizabeth'in dört yeni mektubu var.
+- Yılın niyeti her yıl dört seçenek sunar: önce devletin sıkışan dertleri, sonra değişen hedefler. Beş yeni niyet eklendi.
+- Boş makam: "Bir yıl vekil baksın" denince soru bir yıl boyunca gelmez.
+- Defterdar'ın arzı tek satırlık şerittir, dokununca açılır. Tam pencere yalnız ilk aylarda ve hazine açık verdiğinde (en çok yılda bir) çıkar.
+- Gemiler yeniden çizildi: kürekler dalga hâlinde çekilir, yelken rüzgârla dolar, pruvada köpük, arkada dümen suyu var.
+- Şehzadelik: Bugün sekmesinde "Günü hızlı geç". Çağrı, mektup ya da sofra vakti gelince kendiliğinden durur.
+- Dik ekran: saray büyür ve parmakla yana kaydırılır, bütün düğmeler iki sırada görünür, savaş ortada geniş bir şeritte oynar.
+- Ay geçişi: hilal göğü geçer, yola çıkan ordu kapıdan, donanma limandan ayrılır, fetihte havai fişek atılır; mevsim dönünce kar, yaprak ya da çiçek savrulur.
+- Düzeltme: kadı ya da defterdar makamı aynı ay boşalırsa oyun artık takılmaz.
+
 ## 1.17.0: Canlı sahneler ve sonu olan saltanat
 
 - Konuşan kişiler doğal göz kırpar, bakışlarını oynatır, hecelere göre ağız açar, nefes alır. Ayakta duranlar ağırlık değiştirir; etek ve kuşak bedeni arkadan izler.

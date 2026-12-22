@@ -1,3 +1,4 @@
+import { azHareket } from "./canli.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { hooks } from "./state.js";
 import { doorSound } from "./yerses.js";
@@ -20,6 +21,7 @@ import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
 import { ikmalMonth, ikmalHtml } from "./ikmal.js";
 import { karneMonth } from "./karne.js";
+import { gelenekIsle } from "./gelenek.js";
 import { hafizaMonth, hafizaHtml } from "./hafiza.js";
 import { ilimMonth, ilimHtml, ilimAct } from "./ilim.js";
 import { yoklamaMonth, yoklamaHtml, ensureYk } from "./yoklama.js";
@@ -63,7 +65,7 @@ import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
-import { gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
+import { kaydir, gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
@@ -330,7 +332,9 @@ function drawPalaceNow(ctx, w, h, t, now) {
   if (!U.bdg || now - U.bdgT > 600) { U.bdg = palaceBadges(); U.bdgT = now; U.kpl = kapaliDaire(G, U.bdg); if (!U.busy) daireDuyur(G); }
   const pl = G.player, me = G.c[pl], L = playerLook(G);
   drawPalace(ctx, w, h, palaceTop(), {
-    t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: seasonOf(G.m).id,
+    t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: U.mv && U.anim && U.anim.k < 0.5 ? U.mv.eski : seasonOf(G.m).id, yuru: U.yuru,
+    mevsimYeni: U.mv ? ({ kis: _t("Kış geldi"), bahar: _t("Bahar geldi"), yaz: _t("Yaz geldi"), guz: _t("Güz geldi") })[seasonOf(G.m).id] : "",
+    savrul: U.mv && !azHareket() ? Math.min(1, Math.max(0, (now - U.mv.at - 900) / 800)) * Math.max(0, 1 - Math.max(0, now - U.mv.at - 6500) / 2500) : 0,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
     col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, left: palaceLeft(), kilit: U.kpl,
   });
@@ -495,16 +499,25 @@ function openHall(H) {
 function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 
 // ============================================================ tur akışı
+// Sarayın aylık işleyişi: bütün alt sistemler sırayla
+function ayIsle(g, res) {
+  courtMonth(g, res); izMonth(g, res); adaletMonth(g, res); haremMonth(g, res); kizlarMonth(g, res); ocakMonth(g, res); mevsimMonth(g, res); elciMonth(g, res); istMonth(g, res); padisahMonth(g, res); enderunMonth(g, res); makamMonth(g, res); ahvalMonth(g, res); vazifeMonth(g, res); gunMonth(g, res); tabiMonth(g, res); seyirMonth(g); celaliMonth(g, res); imarMonth(g, res); kaosMonth(g, res); uzakMonth(g, res); daireMonth(g, res); kanunMonth(g, res); meclisMonth(g, res); saltMonth(g, res); sarayMonth(g, res); harpMonth(g, res); eyaletMonth(g, res); ahdMonth(g, res); krizMonth(g, res); ikmalMonth(g, res); donanmaMonth(g, res); yoklamaMonth(g, res); ilimMonth(g, res); karneMonth(g, res); hafizaMonth(g, res);
+  gelenekIsle(g, res);
+}
 function nextMonth() {
   if (U.busy || U.mode !== "play") return;
   if (G.over) return reignEnd();
   U.busy = true; U.target = null; U.preview = null; setHint("");
   sound("page");
   U.snap = snapshot();
+  const mv0 = seasonOf(G.m);
   const res = endMonth(G);
-  if (G.court) { courtMonth(G, res); izMonth(G, res); adaletMonth(G, res); haremMonth(G, res); kizlarMonth(G, res); ocakMonth(G, res); mevsimMonth(G, res); elciMonth(G, res); istMonth(G, res); padisahMonth(G, res); enderunMonth(G, res); makamMonth(G, res); ahvalMonth(G, res); vazifeMonth(G, res); gunMonth(G, res); tabiMonth(G, res); seyirMonth(G); celaliMonth(G, res); imarMonth(G, res); kaosMonth(G, res); uzakMonth(G, res); daireMonth(G, res); kanunMonth(G, res); meclisMonth(G, res); saltMonth(G, res); sarayMonth(G, res); harpMonth(G, res); eyaletMonth(G, res); ahdMonth(G, res); krizMonth(G, res); ikmalMonth(G, res); donanmaMonth(G, res); yoklamaMonth(G, res); ilimMonth(G, res); karneMonth(G, res); hafizaMonth(G, res); }
+  if (G.court) ayIsle(G, res);
   U.res = res;
-  U.anim = { t0: performance.now(), dur: U.auto ? 700 : 1100, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
+  U.anim = { t0: performance.now(), dur: U.auto || azHareket() ? 700 : seasonOf(G.m).id !== mv0.id ? 2300 : 1600, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
+  const benim = (tur, id) => (tur === "army" ? G.armies : G.fleets).some(x => x.id === id && x.o === G.player);
+  U.yuru = { ordu: res.moves.some(m => m.kind === "army" && benim("army", m.id)), donanma: res.moves.some(m => m.kind === "fleet" && benim("fleet", m.id)), fetih: res.conquests.some(c => c.to === G.player) };
+  U.mv = seasonOf(G.m).id !== mv0.id ? { eski: mv0.id, at: performance.now() } : null;
   renderTop();
 }
 function afterAnim(a) {
@@ -559,6 +572,7 @@ function nextBattle() {
 }
 function processEvents() {
   const res = U.res, q = [];
+  if (res.satir) for (const s of res.satir.slice(0, 3)) toast("📜 " + s, 4200);
   for (const e of res.events) if (!e.quiet) q.push({ ev: e });
   for (const a of res.asks) q.push({ ask: a });
   U.evQ = q;
@@ -583,7 +597,7 @@ function finishTurn() {
   checkNisan();
   if (U.snap) {
     U.lastReport = { sn: U.snap, res: U.res };
-    if (!U.auto && reportOn()) { if (reportWorth(U.snap)) showReport(U.snap, U.res); else toast(_t("📜 Defterdar: bu ay olağan; arzı Devlet panelinden okuyabilirsin.")); }
+    if (!U.auto && reportOn() && reportWorth(U.snap)) { if (arzTam()) showReport(U.snap, U.res); else arzSeridi(U.snap, U.res); }
   }
   if (U.auto) setTimeout(() => { if (U.auto && !U.busy && U.open && U.mode === "play") nextMonth(); }, 700);
 }
@@ -1258,6 +1272,29 @@ function reportWorth(sn) {
   if (C && Object.keys(C.p).some(id => C.p[id].alive && sn.sad[id] != null && sn.sad[id] - C.p[id].sad >= 8)) return true;
   return false;
 }
+// Tam pencere yalnız ilk üç ayda ve hazine yeni açık verdiğinde açılır (en çok yılda bir); gerisi tek satırlık şerittir
+function arzTam() {
+  const pl = G.player, k = G.c[pl], C = G.court;
+  if (!C || !U.reports || U.reports < 3) return true;
+  if (!(k.gold < 0 || (income(G, pl) < upkeep(G, pl) && k.gold < incomeBase(G, pl) * 3))) return false;
+  const now = monthIdx(G); if (C.done.arz != null && now - C.done.arz < 12) return false;
+  C.done.arz = now; return true;
+}
+let arzT = 0;
+function arzSeridi(sn, res) {
+  const pl = G.player, k = G.c[pl], C = G.court, net = income(G, pl) - upkeep(G, pl), dg = Math.round(k.gold - sn.gold);
+  let d = document.getElementById("rw-arz");
+  if (!d) { d = document.createElement("button"); d.type = "button"; d.id = "rw-arz"; el("realm").appendChild(d); }
+  const p = [`<b>📜 ${esc(MONTHS_TR[sn.m])}</b>`, `<span class="${dg < 0 ? "bad" : "ok"}">💰 ${dg < 0 ? "−" : "+"}${fmtN(Math.abs(dg))}</span>`];
+  if (C && sn.nizam != null && Math.abs(C.nizam - sn.nizam) >= 1) p.push(`<span class="${C.nizam < sn.nizam ? "bad" : "ok"}">⚖ ${C.nizam < sn.nizam ? "−" : "+"}${Math.abs(C.nizam - sn.nizam).toFixed(0)}</span>`);
+  const kus = C ? Object.keys(C.p).filter(id => PASHAS[id] && C.p[id].alive && C.p[id].up && C.p[id].sad < 30) : [];
+  if (kus.length) p.push(`<span class="bad">😠 ${esc(PASHAS[kus[0]].short)}${kus.length > 1 ? " +" + (kus.length - 1) : ""}</span>`);
+  else if (net < 0) p.push(`<span class="bad">📉 ${esc(_t("açık"))} ${Math.abs(net).toFixed(0)}</span>`);
+  d.innerHTML = p.join("") + `<em>${esc(_t("Aç"))}</em>`; d.title = _t("Defterdar'ın arzı");
+  d.hidden = false; d.classList.remove("gel"); void d.offsetWidth; d.classList.add("gel");
+  d.onclick = () => { d.hidden = true; showReport(sn, res); };
+  clearTimeout(arzT); arzT = setTimeout(() => { d.hidden = true; }, 7000);
+}
 function showReport(sn, res, again = false) {
   const pl = G.player, k = G.c[pl], C = G.court, now = snapshot();
   const dlt = (a, b, f = v => fmtN(v), good = 1) => { const x = b - a, cls = Math.abs(x) < 0.05 ? "" : (x * good > 0 ? "ok" : "bad"); return `<em class="${cls}">${x > 0.04 ? "+" : x < -0.04 ? "−" : "±"}${f(Math.abs(x))}</em>`; };
@@ -1596,11 +1633,11 @@ export function initRealmUI() {
   });
   // harita: sürükle, yakınlaştır, dokun
   const c = cv(); const ptrs = new Map(); let drag = null, pinch = null;
-  c.addEventListener("pointerdown", e => { if (U.mode === "play") { U.pdown = [e.offsetX, e.offsetY]; return; } c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); cam.tx = null;
+  c.addEventListener("pointerdown", e => { if (U.mode === "play") { U.pdown = [e.offsetX, e.offsetY]; U.psur = e.offsetX; return; } c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); cam.tx = null;
     if (ptrs.size === 1) drag = { x: e.offsetX, y: e.offsetY, cx: cam.x, cy: cam.y, moved: false };
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.z }; drag = null; } });
   c.addEventListener("pointermove", e => {
-    if (U.mode === "play") { const H = hallAt(e.offsetX, e.offsetY); U.hoverHall = H ? H.id : null; c.style.cursor = H ? "pointer" : "default"; return; }
+    if (U.mode === "play") { if (U.pdown && e.buttons && kaydir(e.offsetX - U.psur)) U.psur = e.offsetX; const H = hallAt(e.offsetX, e.offsetY); U.hoverHall = H ? H.id : null; c.style.cursor = H ? "pointer" : "default"; return; }
     if (!ptrs.has(e.pointerId)) { hoverWorld(e.offsetX, e.offsetY); return; }
     ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.z = pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d; return; }
@@ -1624,5 +1661,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, act, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

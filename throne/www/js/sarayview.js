@@ -68,10 +68,14 @@ export function helpAt(sx, sy) {
 }
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
 let V = { s: 1, ox: 0, oy: 0 };
+export const PAN = { k: 0.5 };
+export function kaydir(dx) { if (!V || !V.genis) return false; PAN.k = Math.max(0, Math.min(1, PAN.k - dx / V.genis)); return true; }
 export function layout(w, h, top, left = 0) {
   const avail = Math.max(120, h - top - 6), aw = Math.max(200, w - left);
   // telefonda boy kısadır: üstteki açık denizin bir kısmı kırpılır, saray büyür
   const crop = avail < 420 ? 30 : 0, s = Math.min(aw / SW, avail / (SH - crop));
+  // dik telefon: saray boya göre büyür, sağa sola parmakla kaydırılır
+  if (h > w * 1.2) { const S2 = Math.min(aw * 2.3 / SW, avail * 0.66 / SH); if (S2 > s) { V = { s: S2, ox: left + (aw - SW * S2) * PAN.k, oy: top + 40, genis: SW * S2 - aw }; return V; } }
   V = { s, ox: left + (aw - SW * s) / 2, oy: top + Math.min(h > w * 1.2 ? 70 : 1e4, (avail - (SH - crop) * s) / 2) - crop * s };
   return V;
 }
@@ -236,16 +240,39 @@ export function drawPalace(ctx, w, h, top, o) {
   }
   c.restore();
 
-  // ay geçişi: gece iner, pencerelerde kandil yanar, sonra şafak
+  mevsimSav(ctx, w, h, t, S, o.savrul || 0);
+  // ay geçişi: ay göğü boydan boya geçer, pencerelerde kandil yanar, hareket eden birlikler kapıdan çıkar, sonra şafak
   if (o.k != null) {
-    const a = Math.sin(Math.PI * Math.min(1, o.k));
+    const k = Math.min(1, o.k), a = Math.sin(Math.PI * k), saf = Math.max(0, (k - 0.62) / 0.38);
     ctx.fillStyle = `rgba(14,18,44,${0.62 * a})`; ctx.fillRect(0, 0, w, h);
+    if (saf > 0) { const g = ctx.createLinearGradient(0, 0, 0, h * 0.6); g.addColorStop(0, `rgba(255,170,90,${0.3 * Math.sin(Math.PI * saf)})`); g.addColorStop(1, "rgba(255,170,90,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * 0.6); }
+    // yıldızlar ve hilal
+    for (let i = 0; i < 26; i++) { ctx.fillStyle = `rgba(255,250,225,${a * (0.35 + 0.5 * Math.abs(Math.sin(t * 3 + i)))})`; ctx.fillRect(rnd(i + 7) * w, rnd(i + 90) * Math.max(24, V.oy + 40 * V.s), 1.6, 1.6); }
+    const mx = w * (0.08 + 0.84 * k), my = Math.max(20, V.oy + 10 * V.s) + 30 - Math.sin(Math.PI * k) * 26, mr = Math.max(9, 15 * V.s);
+    ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.4); ctx.shadowColor = "#ffe9a8"; ctx.shadowBlur = mr; ctx.fillStyle = "#fff2c4"; ctx.beginPath(); ctx.arc(mx, my, mr, 0.6, TAU - 0.6); ctx.arc(mx + mr * 0.42, my, mr * 0.78, TAU - 0.78, 0.78, true); ctx.fill(); ctx.restore();
     ctx.save(); ctx.translate(V.ox, V.oy); ctx.scale(V.s, V.s);
-    ctx.fillStyle = `rgba(255,200,90,${0.85 * a})`;
-    for (let i = 0; i < 40; i++) { const x = 120 + rnd(i) * 760, y = 180 + rnd(i + 30) * 380; ctx.fillRect(x, y, 3, 4); }
+    for (let i = 0; i < 46; i++) { const yan = Math.max(0, Math.min(1, a * 2.4 - rnd(i + 60) * 1.2)); ctx.fillStyle = `rgba(255,200,90,${0.85 * yan})`; ctx.fillRect(120 + rnd(i) * 760, 180 + rnd(i + 30) * 380, 3, 4); }
+    const y = o.yuru || {};
+    if (y.ordu) for (let i = 0; i < 9; i++) { const u = k * 1.5 - 0.1 - i * 0.055; if (u <= 0 || u >= 1) continue; const yy = 480 + u * 190; ctx.globalAlpha = Math.min(1, u * 8, (1 - u) * 6); if (i === 0) osmFlag(ctx, 510, yy - 52, 14, t); rider(ctx, 503 + (i % 2) * 15, yy, 26, i % 3 ? "#b0222e" : "#2f5a8a", t + i); ctx.fillStyle = `rgba(225,205,165,${0.35 * (1 - u)})`; ctx.beginPath(); ctx.arc(510 + Math.sin(i * 3 + t * 4) * 12, yy + 3, 7 + u * 6, 0, TAU); ctx.fill(); }
+    if (y.donanma) for (let i = 0; i < 5; i++) { const x = -80 + k * 1250 - i * 78; ctx.globalAlpha = 1; kadirga2(ctx, x, 112 + (i % 2) * 14, 58, t + i, 1); }
+    ctx.globalAlpha = 1;
+    if (y.fetih) for (let i = 0; i < 5; i++) { const u = (k * 1.7 - i * 0.16) % 1; if (u <= 0 || k * 1.7 < i * 0.16) continue; const X = 220 + rnd(i + 3) * 560, Y = 150 + rnd(i + 9) * 90, R = 12 + u * 52; for (let j = 0; j < 14; j++) { const A = j / 14 * TAU; ctx.fillStyle = `rgba(${i % 2 ? "255,205,90" : "255,120,90"},${1 - u})`; ctx.beginPath(); ctx.arc(X + Math.cos(A) * R, Y + Math.sin(A) * R + u * u * 18, 2.6 * (1 - u) + 0.6, 0, TAU); ctx.fill(); } }
     ctx.restore();
-    if (a > 0.3) { ctx.fillStyle = `rgba(243,227,192,${(a - 0.3) / 0.7})`; ctx.font = `600 ${Math.max(18, 28 * V.s)}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(o.nightText || "", w / 2, V.oy + SH * V.s * 0.5); }
+    if (a > 0.3) {
+      const q = (a - 0.3) / 0.7, fs = Math.max(20, Math.min(34, w * 0.035)), my2 = Math.min(h * 0.5, V.oy + SH * V.s * 0.5); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = q;
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(14,10,24,.7)"; ctx.fillStyle = "#f3e3c0"; ctx.font = `600 ${fs}px Georgia, serif`; ctx.strokeText(o.nightText || "", w / 2, my2); ctx.fillText(o.nightText || "", w / 2, my2);
+      if (o.mevsimYeni) { ctx.font = `italic ${fs * 0.72}px Georgia, serif`; ctx.fillStyle = "#e8c27a"; ctx.strokeText(o.mevsimYeni, w / 2, my2 + fs * 1.15); ctx.fillText(o.mevsimYeni, w / 2, my2 + fs * 1.15); }
+      ctx.globalAlpha = 1;
+    }
   }
+}
+// mevsim dönünce savrulan kar, yaprak ya da çiçek: birkaç saniyede diner
+function mevsimSav(ctx, w, h, t, S, g) {
+  if (g <= 0.01) return; const n = Math.round(Math.min(90, w * h / 7000)), rk = S === "kis" ? ["#ffffff"] : S === "guz" ? ["#c8742a", "#a8481e", "#d8a83a"] : S === "bahar" ? ["#f6c8d4", "#ffe6ee"] : ["#f8e6a0"];
+  ctx.save(); ctx.globalAlpha = Math.min(1, g);
+  for (let i = 0; i < n; i++) { const v = 0.05 + rnd(i) * 0.09, y = ((rnd(i + 200) + t * v * (S === "yaz" ? -0.4 : 1)) % 1 + 1) % 1 * h, x = ((rnd(i + 400) + t * 0.05 + Math.sin(t * 0.8 + i) * 0.02) % 1) * w, r = 1.6 + rnd(i + 600) * 2.6;
+    ctx.fillStyle = rk[i % rk.length]; ctx.beginPath(); if (S === "guz" || S === "bahar") ctx.ellipse(x, y, r * 1.7, r * (0.3 + 0.6 * Math.abs(Math.sin(t * 2 + i))), t * 1.4 + i, 0, TAU); else ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+  ctx.restore();
 }
 // iskele: ahşap çatkı, yapı ilerledikçe yükselir
 function crane(c, x, y, h, t, stall) {
@@ -282,7 +309,7 @@ function galleon(c, x, y, s, col, t, dir) {
   // direkler ve yelkenler gövdenin arkasında
   for (const [mx, mh, k] of [[-0.36, 0.95, 0.8], [0.04, 1.22, 1], [0.42, 1, 0.84]]) {
     c.fillStyle = "#4a2c14"; c.fillRect(mx - 0.015, -mh, 0.03, mh - 0.1);
-    for (const [yy, ww, hh] of [[-mh + 0.08, 0.13 * k, 0.26 * k], [-mh + 0.4 * k + 0.02, 0.18 * k, 0.36 * k]]) { c.strokeStyle = "#5a3418"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(mx - ww - 0.03, yy); c.lineTo(mx + ww + 0.03, yy); c.stroke(); c.fillStyle = "#f4ead2"; c.strokeStyle = "#b8a47c"; c.lineWidth = Math.max(px * 0.7, 0.008); c.beginPath(); c.moveTo(mx - ww, yy); c.lineTo(mx + ww, yy); c.quadraticCurveTo(mx + ww + 0.1, yy + hh * 0.55, mx + ww + 0.02, yy + hh); c.quadraticCurveTo(mx + 0.06, yy + hh * 0.86, mx - ww + 0.02, yy + hh); c.quadraticCurveTo(mx - ww + 0.08, yy + hh * 0.5, mx - ww, yy); c.fill(); c.stroke(); }
+    for (const [yy, ww, hh] of [[-mh + 0.08, 0.13 * k, 0.26 * k], [-mh + 0.4 * k + 0.02, 0.18 * k, 0.36 * k]]) { c.strokeStyle = "#5a3418"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(mx - ww - 0.03, yy); c.lineTo(mx + ww + 0.03, yy); c.stroke(); c.fillStyle = "#f4ead2"; c.strokeStyle = "#b8a47c"; c.lineWidth = Math.max(px * 0.7, 0.008); c.beginPath(); c.moveTo(mx - ww, yy); c.lineTo(mx + ww, yy); const rz = Math.sin(t * 1.5 + mx * 6 + yy * 3) * 0.035; c.quadraticCurveTo(mx + ww + 0.1 + rz, yy + hh * 0.55, mx + ww + 0.02, yy + hh); c.quadraticCurveTo(mx + 0.06 + rz, yy + hh * 0.86 - rz, mx - ww + 0.02, yy + hh); c.quadraticCurveTo(mx - ww + 0.08, yy + hh * 0.5, mx - ww, yy); c.fill(); c.stroke(); }
     c.fillStyle = "#c0212e"; c.beginPath(); c.moveTo(mx, -mh); c.lineTo(mx - 0.17, -mh + 0.035 + Math.sin(t * 5 + mx * 9) * 0.02); c.lineTo(mx, -mh + 0.08); c.fill();
   }
   c.fillStyle = "#6a3e20"; c.strokeStyle = "#2e180a"; c.lineWidth = Math.max(px * 0.8, 0.012); c.beginPath(); c.moveTo(-0.8, -0.46); c.lineTo(-0.5, -0.42); c.lineTo(-0.46, -0.26); c.quadraticCurveTo(0, -0.14, 0.46, -0.26); c.lineTo(0.5, -0.32); c.lineTo(0.72, -0.34); c.quadraticCurveTo(0.68, 0.06, 0.46, 0.14); c.lineTo(-0.56, 0.14); c.quadraticCurveTo(-0.72, 0.04, -0.8, -0.46); c.closePath(); c.fill(); c.stroke();

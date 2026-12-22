@@ -809,14 +809,14 @@ export function appointScene(g, office) {
     bg: "divan", t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
     x: office === "sadr" ? _t("Sadrazamlık boş. Mühür, devletin ikinci adamının elinde olmalı. Sadrazamın siyaset becerisi hazineyi ve divanı etkiler.") : _t("Donanmanın başı boş. Kaptan-ı deryanın deniz becerisi, deniz savaşlarında bütün donanmana güç katar."),
     ch: [...list.slice(0, 5).map(id => { const P = g.court.p[id]; return { t: PASHAS[id].short + _t(" (siyaset ") + P.siyaset + _t(", deniz ") + P.deniz + _t(", sadakat ") + Math.round(P.sad) + ")", fx: g => { setOffice(g, office, id); return PASHAS[id].name + (office === "sadr" ? _t(" mührü öptü ve koynuna koydu.") : _t(" tersaneye indi; sancak direğe çekildi.")); } }; }),
-      { t: _t("Şimdilik boş kalsın"), fx: () => _t("Makam bir süre daha boş kalacak. Divan bekliyor.") }],
+      { t: _t("Bir yıl vekil baksın"), fx: g => { g.court.done["vac_" + office] = monthIdx(g) + 9; return _t("Makama bir vekil oturdu. Divan gelecek yıl yeniden soracak."); } }],
   };
 }
 export function setOffice(g, office, id) {
   const C = g.court, prev = office === "sadr" ? C.sadr : C.kaptan;
   if (prev && prev !== id) { fx.sad(g, prev, -12); fx.bond(g, prev, { guv: -10, sev: -6 }); }
   if (office === "sadr") { if (C.kaptan === id) C.kaptan = null; C.sadr = id; } else { if (C.sadr === id) C.sadr = null; C.kaptan = id; }
-  fx.sad(g, id, 10); fx.bond(g, id, { guv: 8, sev: 3 });
+  fx.sad(g, id, 10); fx.bond(g, id, { guv: 8, sev: 3 }); delete C.done["vac_" + office];
   logEv(g, PASHAS[id].short + (office === "sadr" ? _t(" sadrazam") : _t(" kaptan-ı derya")), PASHAS[id].name + (office === "sadr" ? _t(" sadrazamlığa getirildi.") : _t(" kaptan-ı deryalığa getirildi.")), "olay", ["osm"]);
 }
 export function dismiss(g, id) {
@@ -853,13 +853,28 @@ export const NIYET = {
   fetih: { i: "⚔", t: () => _t("Bir şehir fethet"), ok: (g, s) => ownedN(g) > s.n },
   nizam: { i: "⚖", t: () => _t("Nizamı yükselt"), ok: (g, s) => g.court.nizam >= Math.min(90, s.nizam + 6) },
   huzur: { i: "🕊", t: () => _t("Halkı huzurlu tut"), ok: g => g.c.osm.unrest < 0.08 },
+  rusvet: { i: "🧾", t: () => _t("Rüşveti kır"), ok: (g, s) => g.court.rusvet <= Math.max(8, s.rusvet - 4) },
+  ocak: { i: "🪖", t: () => _t("Ocağı hizaya getir"), ok: (g, s) => g.court.disiplin >= Math.min(90, s.disiplin + 5) },
+  sulh: { i: "🤝", t: () => _t("Yılı savaşsız bitir"), ok: g => !g.c.osm.wars.length },
+  borc: { i: "🏦", t: () => _t("Borcu üçte bir azalt"), can: g => g.court.debt > 0, ok: (g, s) => g.court.debt <= s.debt * 0.67 },
+  san: { i: "👑", t: () => _t("Adını duyur: şan +10"), ok: (g, s) => g.c.osm.pres >= s.pres + 10 },
 };
 export const niyetLine = g => { const N = g && g.court && g.court.niyet; return N && NIYET[N.id] && N.y === g.y ? NIYET[N.id].i + " " + NIYET[N.id].t() : ""; };
+// her yıl dört niyet: devletin en çok sıkışan iki derdi, sonra sırayla değişen ikisi
+const niyetSec = g => {
+  const C = g.court, k = g.c.osm, dert = [];
+  if (C.debt > incomeBase(g, "osm") * 3) dert.push("borc"); if (k.gold < incomeBase(g, "osm") * 3) dert.push("hazine");
+  if (k.unrest > 0.12) dert.push("huzur"); if (C.nizam < 50) dert.push("nizam"); if (C.disiplin < 45) dert.push("ocak"); if (C.rusvet > 45) dert.push("rusvet");
+  const hep = Object.keys(NIYET).filter(id => !NIYET[id].can || NIYET[id].can(g)), son = C.niyet && C.niyet.id;
+  const out = dert.slice(0, 2), n = hep.length;
+  for (let i = 0; i < n && out.length < 4; i++) { const id = hep[(g.y * 3 + i) % n]; if (!out.includes(id) && id !== son) out.push(id); }
+  return out;
+};
 function niyetScene(g) {
   const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
-  const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
+  const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam, rusvet: g2.court.rusvet, disiplin: g2.court.disiplin, debt: g2.court.debt, pres: k.pres } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
   return { bg: "divan", t: _t("Yılın niyeti"), x: _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")]] : [],
-    ch: Object.keys(NIYET).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
+    ch: niyetSec(g).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
 }
 function niyetMonth(g, R) {
   const C = g.court, N = C.niyet;
@@ -1010,7 +1025,7 @@ export function idareMonth(g, R) {
   const debtHeavy = C.debt > incomeBase(g, "osm") * 12;
   const d = -0.12 - Math.max(0, g.y - 1566) * 0.004 + (50 - C.rusvet) / 650 + (C.disiplin - 50) / 650 - k.unrest * 0.7 + (sat - 60) / 900
     + bldCount(g, "osm", "cami") * 0.012 + bldCount(g, "osm", "medrese") * 0.006
-    - (debtHeavy ? 0.35 : 0) - (k.gold < 0 ? 0.6 : 0) - (C.pol.saray === "satafat" ? 0.08 : C.pol.saray === "tasarruf" ? -0.04 : 0);
+    - (debtHeavy ? 0.35 : 0) - (k.gold < 0 ? clamp(0.2 + -k.gold / (incomeBase(g, "osm") * 12), 0.2, 0.7) : 0) - (C.pol.saray === "satafat" ? 0.08 : C.pol.saray === "tasarruf" ? -0.04 : 0);
   C.nizam = clamp(C.nizam + d, 0, 100);
   // tarih: grafikler için
   C.hist.push({ i: now, gold: Math.round(k.gold), inc: Math.round(k.lastInc || income(g, "osm")), exp: Math.round(k.lastUp || upkeep(g, "osm")), nizam: Math.round(C.nizam), debt: Math.round(C.debt) });

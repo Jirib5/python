@@ -27,7 +27,7 @@ export function step(dt) {
   let moved = false, guard = 0;
   while (R.accum >= 1 && guard++ < 2000) {
     R.accum -= 1; advanceMinute(); moved = true;
-    if (R.spend && S.t >= R.spend.target) { finishSpend(); break; }
+    if (R.spend && (S.t >= R.spend.target || (R.gec && (R.callout || R.scene || S.p.state !== "uyanik" || !document.getElementById("modal").hidden)))) { finishSpend(); break; }
   }
   if (moved) hooks.render();
 }
@@ -180,6 +180,22 @@ export async function rest(minutes) {
 }
 
 // ---------- gece uykusu
+// Günü hızlı geç: hedef saate kadar zaman akar. Çağrı, mektup ya da sahne gelince kendiliğinden durur.
+export function gecOptions() {
+  const m = mod(), o = [], ekle = (t, h) => { const d = h * 60 - m; if (d >= 45) o.push({ text: t + " (" + fmtTime(h * 60) + ")", minutes: d }); };
+  ekle(_t("Öğleye kadar"), 12); ekle(_t("İkindiye kadar"), 16); ekle(_t("Akşam sofrasına kadar"), 18.5); ekle(_t("Yatma vaktine kadar"), 20);
+  return o.slice(0, 3);
+}
+export const gecBlock = () => S.p.state !== "uyanik" || R.spend ? _t("Şu an başka bir şeyle meşgulsün.") : R.scene ? _t("Önce sahneden çık.") : gecOptions().length ? "" : _t("Akşam oldu; artık yatağa gidebilirsin.");
+export async function gec(minutes) {
+  if (gecBlock()) return;
+  const t0 = S.t; R.gec = true;
+  document.body.classList.add("gec");
+  await spend(minutes, Math.max(20, minutes / 7));
+  R.gec = false; document.body.classList.remove("gec");
+  journal(_t("Zamanı akışına bıraktın: ") + fmtDur(S.t - t0) + ".", "beden"); hooks.render();
+}
+export function gecDur() { if (R.gec) finishSpend(); }
 export function sleepBlock() {
   if (S.p.state !== "uyanik") return _t("Şu an başka bir şeyle meşgulsün.");
   if (!isBetween(C.BED_FROM, C.BED_UNTIL)) return _t("Yatağa 20:00'den sonra gidebilirsin. Gündüz için kısa dinlenme var.");

@@ -23,7 +23,7 @@ const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != n
 function surreScene(g) {
   const A = ensureAh(g);
   return {
-    bg: "divan", t: _t("Surre-i Hümayun"), who: [],
+    bg: "divan", t: _t("Surre-i Hümayun"), gel: "surre", who: [],
     x: _t("Recep geldi. Surre emini kapıda bekliyor. Keseler Mekke ve Medine'nin fakirlerine, Kâbe'nin örtüsüne ve hac yolundaki bedevî şeyhlerine gidecek. Alay Üsküdar'dan törenle yola çıkacak; bütün İstanbul seyre gelir."),
     ch: [
       { t: _t("Cömert bir surre yolla"), cost: 30, main: true, fx: g => { A.surre++; A.comert++; fx.pres(g, 4); fx.unrest(g, -0.01); adlMod(g, "ulema", 4); logEv(g, _t("Surre alayı yola çıktı"), _t("Cömert bir surre Haremeyn'e yollandı."), "olay", ["osm"]); return _t("Develer yüklendi; alayın başında Kâbe'nin yeni örtüsü. Üsküdar sahilinde halk tekbir getirdi. Mekke şerifi padişahın adını hutbede bir kez daha uzatarak okuttu."); } },

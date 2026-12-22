@@ -198,6 +198,7 @@ export function courtIncMul(g, c) {
   return 1 + (S ? (S.siyaset - 5) * 0.012 : -0.05) + dm + (hooksR.eyIncMul ? hooksR.eyIncMul(g) : 0);
 }
 // Oyuncu devletinin gelir dökümü: vergi kalemleri, imar yapıları, rüşvetin yediği pay.
+const TAHRIR = 0.24;
 export function finance(g) {
   const C = g.court, k = g.c[g.player];
   const base = incomeBase(g, g.player) * (1 - Math.min(0.5, k.unrest)) * courtIncMul(g, g.player) * (1 + (C.drMul || 0));   // saray daireleri: darphane, tahrir, ayar, iltizam (daire.js)
@@ -206,15 +207,18 @@ export function finance(g) {
   let bld = 0;
   for (const p in C.bld) if (g.owner[p] === g.player) for (const b in C.bld[p]) { const f = BUILDING[b] && BUILDING[b].fx; if (f && f.inc) bld += PROV[p].inc * f.inc * (1 - Math.min(0.5, k.unrest)); }
   bld += (C.imarInc || 0) * (1 - Math.min(0.5, k.unrest));   // İmar Dairesi'nin mahalleleri, dükkânları, tarlaları (imar.js)
+  // fiyat devrimi: Amerika gümüşü akçenin değerini eritir; maaşlar her yıl biraz daha pahalı
+  const enf = C.mev ? C.mev.fiyat : 1 + Math.max(0, g.y - 1566) * 0.022;
+  // tahrir: vergiler de fiyatların peşinden gider ama hep geriden (1.18). Artışın yaklaşık dörtte biri hazineye döner; gerisini maaşlar yer.
+  const tahrir = 1 + (enf - 1) * TAHRIR;
+  for (const r of rows) r.v *= tahrir;
   const taxes = rows.reduce((t, r) => t + r.v, 0);
   const pol = C.pol || {};
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
-  // fiyat devrimi: Amerika gümüşü akçenin değerini eritir; maaşlar her yıl biraz daha pahalı
-  const enf = C.mev ? C.mev.fiyat : 1 + Math.max(0, g.y - 1566) * 0.022;
   const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1);
   const faiz = (C.debt || 0) * 0.015;
   const trade = tradeIncome(g, g.player);
-  return { rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, total: taxes + bld + (C.bonus || 0) + trade };
+  return { rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, tahrir, total: taxes + bld + (C.bonus || 0) + trade };
 }
 const playerCourt = (g, c) => g.court && c === g.player && g.court.tax;
 export function income(g, c) {

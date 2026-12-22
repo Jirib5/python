@@ -9,6 +9,7 @@ import { toast } from "./ui.js";
 import { drawYilBg } from "./yillar.js";
 import { H as FH } from "./flat.js";
 import { person } from "./life.js";
+import { gelenekYaz } from "./gelenek.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
 
@@ -70,7 +71,7 @@ function renderPanel() {
     const full = c.t, cut = full.indexOf(": "), short = cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full;
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(c.t)}<small class="rwc-lk">${esc(lock)}</small></button>`;
     return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${esc(short)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
-  }).join("");
+  }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
 }
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış
 function cikisYolu(s, g) {
@@ -103,7 +104,9 @@ function lockHelp(c) {
 function choose(i) {
   const s = CU.scene, c = s && s.ch[i]; if (!c) return;
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
+  const hep = s.gelSor && $("rwc-gel") && $("rwc-gel").checked;
   const r = resolveChoice(CU.g, s, c);
+  if (hep && gelenekYaz(CU.g, s, i, r)) toast(_t("Usul deftere yazıldı: dört yıl sorulmadan yürüyecek."), 3600);
   if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
   CU.result = r; yeniPanel();
   if (r.dead) speak(null);

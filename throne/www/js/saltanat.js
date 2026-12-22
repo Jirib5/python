@@ -39,7 +39,7 @@ function culusSikke(g) {
 // ---------- Mısır irsaliyesi: yılda bir hazine-i Mısriyye gelir
 function irsaliye(g) {
   const kurak = roll(0.3);
-  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), who: [],
+  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), gel: "irsaliye", who: [],
     x: (kurak ? _t("Nil bu yıl az taştı; Mısır beylerbeyi kıtlıktan yakınıyor. ") : _t("Nil bu yıl bereketle taştı. ")) + _t("Develer Üsküdar'dan girdi: Mısır hazinesi sandıklarla, mühürlü keselerle. Defterdar sandıkların bir kısmının Mısır'daki memlûk beylerinin elinde kaldığını fısıldıyor."),
     ch: [
       { t: _t("Hazineyi tam iste, eksik kalanı sordur"), main: true, fx: g => { fx.gold(g, kurak ? 10 : 18); adlMod(g, "reaya", kurak ? -3 : -1); niz(g, 1); logEv(g, _t("Mısır irsaliyesi"), _t("Mısır hazinesi tam olarak istendi."), "olay", ["osm"]); return kurak ? _t("Sandıklar tamamlandı; Kahire'de ise beylerbeyi köylüden iki kez vergi topladı.") : _t("Sandıklar Hazine-i Amire'ye indi. Defterdar bu yılın hesabını rahat kapattı."); } },

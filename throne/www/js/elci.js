@@ -124,7 +124,7 @@ const ENVOY = {
   // Habsburg yıllık haracı (Edirne antlaşması)
   harac: { can: (g, c) => c === "hab" && !atWar(g, "osm", c) && g.y >= 1568,
     scene: (g, c) => { const v = scaledCost(g, 8);
-      return { bg: "divan", t: _t("Nemçe haracı"), who: ["elci", "cavus"],
+      return { bg: "divan", t: _t("Nemçe haracı"), gel: "harac", who: ["elci", "cavus"],
         x: _t`Habsburg elçisi yıllık "hediye"yi getirdi: Edirne antlaşmasına göre her yıl ödenen ${v} bin altın. Elçi ödemeyi biraz azaltmak için de bir dilekçe sundu.`,
         ch: [
           { t: _t("Haracı al, dilekçeyi reddet"), main: true, fx: g => { g.c.osm.gold += v; fx.rel(g, c, -2); return _t`Hazineye ${v} bin altın girdi.`; } },
@@ -151,7 +151,7 @@ const ENVOY = {
 function bayramScene(g, id) {
   const kur = id === "kurban";
   const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84 && (g.y * 12 + g.m - k.born) <= 156) : [];
-  return { bg: "divan", t: BAYRAM[id], who: ["cavus", "yeniceri"],
+  return { bg: "divan", t: BAYRAM[id], gel: id, who: ["cavus", "yeniceri"],
     x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Babüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
     adv: [["cavus", _t("Bayram harçlığı ve bahşiş bekleniyor, padişahım. Ne buyurursunuz?")]],
     ch: [

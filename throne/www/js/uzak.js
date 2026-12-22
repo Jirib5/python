@@ -54,13 +54,17 @@ const ELIZ = [
   [_t("Kraliçe, İspanya'nın büyüyen donanmasına karşı padişahın Akdeniz'de bir donanma çıkarmasını rica ediyor. \"Ortak düşmanımız\" diye yazıyor."), "ispanya"],
   [_t("Kraliçe, İngiliz tüccarlarının Fransız bayrağı altında değil, kendi bayraklarıyla gelmesine izin verilmesini istiyor. Bir saat ve bir org hediye ediyor."), "ticaret"],
   [_t("Kraliçe, Cezayir korsanlarının İngiliz gemilerini bıraktırılmasını rica ediyor; tutsak tayfaların listesini yollamış."), "esir"],
+  [_t("Kraliçe, Halep'te bir konsolosluk açmak istiyor; tüccarları ipek ve mazı peşinde. Mektuba ince bir yün kumaş iliştirmiş."), "ticaret"],
+  [_t("Kraliçe, elçisinin öbür elçilerin gerisinde oturtulmasından yakınıyor. \"Küçük bir ada, büyük bir gönül\" diye bitirmiş."), "yer"],
+  [_t("Kraliçe bir portresini yollamış ve senin suretini istiyor. Nakkaşlar şimdiden fırçalarını hazırlıyor."), "suret"],
+  [_t("Kraliçe, Lehistan'la arandaki gerginlikte arabulucu olmayı öneriyor."), "leh"],
 ];
 function elizScene(g) {
   const uz = U(g), [x, k] = ELIZ[uz.eliz % ELIZ.length];
   return { bg: "divan", t: _t("Kraliçe Elizabeth'ten mektup"), who: [],
     x: _t`İngiliz elçisi mühürlü bir mektup sundu. ${x}`,
     ch: [
-      { t: _t("Sıcak bir cevap yaz, isteği kabul et"), main: true, fx: g => { uz.eliz++; fx.rel(g, "ing", 10); if (k === "ticaret") { fx.gold(g, 5); adlMod(g, "esnaf", -1); } if (k === "ispanya") fx.rel(g, "isp", -6); if (k === "esir") fx.rel(g, "cez", -2); grow(g, "ikna", 0.4); return _t("Cevabın altın yaldızlı tuğranla gitti. Londra'da mektubun okunduğu gün tüccarlar kadeh kaldırmış."); } },
+      { t: _t("Sıcak bir cevap yaz, isteği kabul et"), main: true, fx: g => { uz.eliz++; fx.rel(g, "ing", 10); if (k === "ticaret") { fx.gold(g, 5); adlMod(g, "esnaf", -1); } if (k === "ispanya") fx.rel(g, "isp", -6); if (k === "esir") fx.rel(g, "cez", -2); if (k === "yer") { fx.rel(g, "fra", -3); fx.pres(g, 1); } if (k === "suret") fx.pres(g, 2); if (k === "leh") fx.rel(g, "leh", 8); grow(g, "ikna", 0.4); return _t("Cevabın altın yaldızlı tuğranla gitti. Londra'da mektubun okunduğu gün tüccarlar kadeh kaldırmış."); } },
       { t: _t("Nazik ama vaatsiz bir cevap yaz"), fx: g => { uz.eliz++; fx.rel(g, "ing", 3); grow(g, "siyasi", 0.3); return _t("Kâtipler uzun, süslü ve hiçbir şey söylemeyen bir mektup yazdı. Diplomasinin sanatı budur."); } },
       { t: _t("Cevapsız bırak"), fx: g => { uz.eliz++; fx.rel(g, "ing", -6); return _t("Mektup bir sandığa kaldırıldı. İngiliz elçisi her cuma Divan'ın kapısında bekliyor."); } },
     ] };

@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.18.0: oturan ekonomi dengesi, çeşitlenen yıllık işler ve "Her yıl böyle olsun", vekil, tek satırlık Defterdar arzı, yeni gemiler, günü hızlı geçme, dik ekran, canlı ay geçişi.
 - 1.17.0: konuşan ve yürüyen kişilerde doğal hareket, perdeli divan sahnesi, yenilenen savaşlar; çöküşte biten saltanat, kilitlenmeyen sahne, seyrelen Defterdar arzı.
 - 1.16.2: şehzadenin sakalı yaşına göre çizilir.
 - 1.16.1: gizli padişahlık sahnesindeki 0 boyutlu tuval hatası düzeltildi.

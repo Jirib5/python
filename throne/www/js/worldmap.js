@@ -234,24 +234,36 @@ export function banner(ctx, x, y, s, col, t, cult) {
   else if (cult === "eu" || cult === "rus") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.fillRect(x + s * 0.38, y - s * 1.52, s * 0.07, s * 0.32); ctx.fillRect(x + s * 0.28, y - s * 1.4, s * 0.27, s * 0.07); }
 }
 export function galley(ctx, x, y, s, col, t, dir = 1, o = {}) {
-  ctx.save(); ctx.translate(x, y + Math.sin(t * 2 + x) * s * 0.03); ctx.scale(dir, 1);
-  if (o.sink) ctx.rotate(o.sink * 0.5);
-  ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
-  // dalga izi
-  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = s * 0.04;
-  ctx.beginPath(); ctx.moveTo(-s * 0.9, s * 0.12); ctx.quadraticCurveTo(-s * 0.5, s * 0.2, 0, s * 0.14); ctx.stroke();
-  // kürekler
-  ctx.strokeStyle = "#4a3420"; ctx.lineWidth = s * 0.03;
-  for (let i = 0; i < 6; i++) { const ox = -s * 0.45 + i * s * 0.16, a = Math.sin(t * 6 + i * 0.3) * 0.35; ctx.beginPath(); ctx.moveTo(ox, s * 0.02); ctx.lineTo(ox - Math.sin(a) * s * 0.18, s * 0.24); ctx.stroke(); }
-  // gövde
-  ctx.fillStyle = "#6a4426"; ctx.beginPath(); ctx.moveTo(-s * 0.7, -s * 0.06); ctx.lineTo(s * 0.62, -s * 0.06); ctx.lineTo(s * 0.85, -s * 0.16); ctx.lineTo(s * 0.55, s * 0.08); ctx.lineTo(-s * 0.6, s * 0.08); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = col; ctx.fillRect(-s * 0.62, -s * 0.1, s * 1.2, s * 0.05);
-  // direk ve latin yelken
-  ctx.strokeStyle = "#3a2614"; ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(0, -s * 0.06); ctx.lineTo(0, -s * 0.72); ctx.stroke();
-  ctx.fillStyle = "#f1e6cc"; ctx.beginPath(); ctx.moveTo(-s * 0.35, -s * 0.2); ctx.lineTo(s * 0.32, -s * 0.85); ctx.quadraticCurveTo(s * 0.18, -s * 0.4, s * 0.02, -s * 0.18); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "rgba(60,40,20,.6)"; ctx.lineWidth = s * 0.02; ctx.stroke();
-  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -s * 0.72); ctx.lineTo(s * 0.22, -s * 0.66 + Math.sin(t * 5) * s * 0.03); ctx.lineTo(0, -s * 0.6); ctx.closePath(); ctx.fill();
-  if (o.fire) { for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? "rgba(255,170,40,.85)" : "rgba(220,70,20,.8)"; ctx.beginPath(); ctx.ellipse(-s * 0.2 + i * s * 0.13, -s * 0.18 - Math.abs(Math.sin(t * 9 + i)) * s * 0.2, s * 0.06, s * 0.14, 0, 0, TAU); ctx.fill(); } }
+  const ince = s > 26, T = t * (o.tempo || 1), yat = Math.sin(t * 1.3 + x * 0.02) * 0.035;   // yakından ayrıntı artar
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 2 + x) * s * 0.03); ctx.scale(dir, 1); ctx.rotate(yat + (o.sink || 0) * 0.5);
+  ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const hiz = o.sink ? 0 : 1;
+  // dümen suyu: geriye doğru açılan iki köpük çizgisi
+  if (hiz) { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = s * 0.03; for (const k of [0, 1]) { const u = (t * 0.8 + k * 0.5) % 1; ctx.globalAlpha = (o.alpha ?? 1) * (1 - u) * 0.8; ctx.beginPath(); ctx.moveTo(-s * (0.66 + u * 0.5), s * (0.1 + u * 0.08)); ctx.quadraticCurveTo(-s * (0.9 + u * 0.5), s * (0.16 + u * 0.1), -s * (1.1 + u * 0.5), s * (0.1 + u * 0.14)); ctx.stroke(); } ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; }
+  // kürek: suya dalar, geri çeker, havadan öne döner; dalga hâlinde baştan kıça yayılır
+  const kurek = uzak => { const n = ince ? 11 : 6, P = T * 3.4; for (let i = 0; i < n; i++) { const f = P - i * 0.16, sx = Math.cos(f) * 0.1, kalk = Math.max(0, Math.sin(f)) * 0.09, ox = -s * 0.46 + i * s * 0.92 / (n - 1), ex = ox - s * 0.06 + sx * s, ey = s * ((uzak ? 0.15 : 0.23) - kalk);
+    ctx.strokeStyle = uzak ? "#6a5030" : "#c49a62"; ctx.lineWidth = s * (uzak ? 0.014 : 0.02); ctx.beginPath(); ctx.moveTo(ox, uzak ? -s * 0.02 : s * 0.02); ctx.lineTo(ex, ey); ctx.stroke();
+    if (!uzak && ince) { ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(ox + (ex - ox) * 0.8, s * 0.02 + (ey - s * 0.02) * 0.8); ctx.lineTo(ex, ey); ctx.stroke(); if (kalk < 0.01 && hiz) { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = s * 0.012; ctx.beginPath(); ctx.ellipse(ex, ey + s * 0.01, s * 0.045, s * 0.014, 0, 0, TAU); ctx.stroke(); } } } };
+  kurek(true);
+  // gövde: mahmuz, karina, renk kuşağı, kıç köşkü ve feneri
+  ctx.fillStyle = "#6a4426"; ctx.strokeStyle = "#2e180a"; ctx.lineWidth = s * 0.014; ctx.beginPath(); ctx.moveTo(-s * 0.7, -s * 0.16); ctx.quadraticCurveTo(-s * 0.62, -s * 0.05, -s * 0.44, -s * 0.05); ctx.lineTo(s * 0.6, -s * 0.07); ctx.lineTo(s * 0.92, -s * 0.12); ctx.quadraticCurveTo(s * 0.7, s * 0.07, s * 0.46, s * 0.1); ctx.lineTo(-s * 0.48, s * 0.1); ctx.quadraticCurveTo(-s * 0.66, s * 0.06, -s * 0.7, -s * 0.16); ctx.closePath(); ctx.fill(); if (ince) ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.moveTo(-s * 0.6, -s * 0.03); ctx.lineTo(s * 0.66, -s * 0.05); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s * 0.72, -s * 0.12); ctx.quadraticCurveTo(-s * 0.68, -s * 0.31, -s * 0.52, -s * 0.29); ctx.quadraticCurveTo(-s * 0.43, -s * 0.26, -s * 0.43, -s * 0.05); ctx.closePath(); ctx.fill();
+  if (ince) { ctx.strokeStyle = "#e3b84c"; ctx.lineWidth = s * 0.014; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * 0.62, s * 0.01); ctx.lineTo(s * 0.7, -s * 0.02); ctx.stroke(); ctx.fillStyle = "#f6d070"; ctx.beginPath(); ctx.arc(-s * 0.75, -s * 0.2, s * 0.028, 0, TAU); ctx.fill(); }
+  // direkler ve latin yelken: rüzgâr dolup boşalır, serenin ucu hafifçe oynar
+  const yelken = (mx, k, fz) => { const r = 0.5 + 0.5 * Math.sin(t * 1.5 + fz) * 0.6 + 0.18 * Math.sin(t * 3.7 + fz), q = s * k, m = mx * s;
+    ctx.strokeStyle = "#3a2614"; ctx.lineWidth = s * 0.032; ctx.beginPath(); ctx.moveTo(m, -s * 0.06); ctx.lineTo(m, -q * 0.78); ctx.stroke();
+    const ax = m - q * 0.36, ay = -q * 0.2, bx = m + q * 0.3, by = -q * 0.92;
+    ctx.fillStyle = "#f1e6cc"; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.quadraticCurveTo(m + q * (0.3 + r * 0.16), -q * 0.48, m + q * 0.22, -q * 0.15); ctx.quadraticCurveTo(m - q * 0.04, -q * (0.1 + r * 0.05), ax, ay); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(90,64,30,.55)"; ctx.lineWidth = s * 0.014; ctx.stroke();
+    if (ince) { ctx.strokeStyle = "rgba(150,120,70,.4)"; for (const u of [0.35, 0.65]) { ctx.beginPath(); ctx.moveTo(ax + (bx - ax) * u, ay + (by - ay) * u); ctx.quadraticCurveTo(m + q * (0.12 + r * 0.1), -q * 0.35, ax + (m + q * 0.22 - ax) * u, -q * 0.15); ctx.stroke(); } }
+    ctx.strokeStyle = "#4a3018"; ctx.lineWidth = s * 0.026; ctx.beginPath(); ctx.moveTo(ax - q * 0.04, ay + q * 0.05); ctx.lineTo(bx + q * 0.03, by - q * 0.05); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(m, -q * 0.8); for (let i = 1; i <= 4; i++) ctx.lineTo(m - i * q * 0.07, -q * 0.8 + i * q * 0.012 + Math.sin(t * 6 - i * 0.9 + fz) * q * 0.018); for (let i = 3; i >= 0; i--) ctx.lineTo(m - i * q * 0.07, -q * 0.7 - i * q * 0.012 + Math.sin(t * 6 - i * 0.9 + fz) * q * 0.018); ctx.closePath(); ctx.fill(); };
+  if (o.capa !== false) { yelken(0.04, 1, 0); if (ince) yelken(0.44, 0.62, 1.4); }
+  kurek(false);
+  // pruvada köpük
+  if (hiz) { const f = 0.5 + 0.5 * Math.sin(T * 3.4); ctx.fillStyle = `rgba(255,255,255,${0.45 + 0.3 * f})`; ctx.beginPath(); ctx.ellipse(s * 0.66, s * 0.09, s * (0.1 + f * 0.05), s * 0.026, -0.1, 0, TAU); ctx.fill(); }
+  if (o.fire) for (let i = 0; i < 5; i++) { const f = Math.abs(Math.sin(t * 9 + i * 1.7)); ctx.fillStyle = i % 2 ? "rgba(255,170,40,.85)" : "rgba(220,70,20,.8)"; ctx.beginPath(); ctx.ellipse(-s * 0.24 + i * s * 0.12, -s * 0.18 - f * s * 0.2, s * 0.06, s * (0.1 + f * 0.07), 0, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 function fortIcon(ctx, x, y, s, col, cap) {

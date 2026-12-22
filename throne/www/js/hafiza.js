@@ -83,7 +83,8 @@ function ictihat(g, Z, R) {
     const key = e.i + "|" + e.t; if (Z.seen[key]) continue; Z.seen[key] = 1;
     const prev = Z.ict[e.t];
     if (prev && prev !== e.v) { Z.tsz++; A.v = clamp(A.v - 2, 0, 100); adlK(g, "ulema", -1);
-      if (R && R.events) R.events.push({ t: _t("İçtihat sarsıldı"), x: _t`Kazasker hatırlattı: geçen sefer "${e.t}" davasında başka hükmetmiştin. Kadılar hangi hükme uyacaklarını bilemiyor.` }); }
+      if (Z.tsz > 2) { if (R) (R.satir = R.satir || []).push(_t`İçtihat sarsıldı: ${e.t}`); }   // ilk ikisi pencereyle anlatılır, sonrası tek satır
+      else if (R && R.events) R.events.push({ t: _t("İçtihat sarsıldı"), x: _t`Kazasker hatırlattı: geçen sefer "${e.t}" davasında başka hükmetmiştin. Kadılar hangi hükme uyacaklarını bilemiyor.` }); }
     else if (prev) { Z.tut++; A.v = clamp(A.v + 1.5, 0, 100); adlK(g, "ulema", 1); }
     Z.ict[e.t] = e.v;
   }

@@ -281,7 +281,8 @@ const SCREENS = {
     R.html.sideNext = evCard + (early ? "" : calCard) + (early ? "" : sozCard);
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
     const gSum = nextT.length ? card(chapHead, nextT.map(t => p("✦ " + t)).join("") + row(btn(_t("Görevlere bak"), "tab", "gorev", { s: 1, main: 1 })), "wide chap") : "";
-    return reign + gSum + (early ? "" : taht)
+    const gecCard = hr >= 5 && hr < 20 ? card(_t("Zaman"), row(btn(R.gec ? _t("Durdur") : _t("⏩ Günü hızlı geç"), "gec", "", { main: !!R.gec }))) : "";
+    return reign + gSum + gecCard + (early ? "" : taht)
       + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
       + (early && !ITEMS.some(inBag) ? "" : heybeHtml())
       + (sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : "")));

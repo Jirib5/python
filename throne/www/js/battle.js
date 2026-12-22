@@ -149,7 +149,7 @@ function naval(ctx, w, h, b, t) {
       if (!S.win && t > 5) x -= S.dir * ez((t - 5) / 1.5) * w * 0.15;
       const fire = doomed && t > when - 0.6;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, y + sz * 0.1); ctx.clip();
-      galley(ctx, x, y + sink * sz * 0.9, sz, col, t + i, S.dir, { sink: sink * S.dir, fire, alpha: 1 - sink * 0.5 });
+      galley(ctx, x, y + sink * sz * 0.9, sz, col, t + i, S.dir, { sink: sink * S.dir, fire, alpha: 1 - sink * 0.5, tempo: t < 2.8 ? 1.5 : 0.9 });
       ctx.restore();
       // top ateşi
       if (t > 2.0 && t < 4.6 && !sink) { const ph = ((t - 2 + i * 0.23) * 1.7) % 1; if (ph < 0.3) puff(ctx, x + S.dir * sz * 0.9, y - sz * 0.1, sz * 0.2 * (1 + ph * 3), 0.8 * (1 - ph / 0.3)); }
@@ -203,6 +203,12 @@ function title(ctx, w, h, text, fs, t) {
   ctx.restore();
 }
 export function drawBattle(ctx, w, h, b, t) {
+  // dik ekran: sahne ortada geniş bir şerittir, üstü ve altı karanlıkta kalır
+  if (h > w * 1.25) {
+    const H = w * 1.1, y = Math.round((h - H) * 0.42); ctx.fillStyle = "#14060a"; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, y, w, H); ctx.clip(); ctx.translate(0, y); drawBattle(ctx, w, H, b, t); ctx.restore();
+    ctx.fillStyle = "#c9a24a"; ctx.fillRect(0, y - 2, w, 2); ctx.fillRect(0, y + H, w, 2); return;
+  }
   ctx.save();   // sarsıntı yalnız sahneye işler, sonuç kartına değil
   if (b.kind === "naval") naval(ctx, w, h, b, t);
   else if (b.kind === "siege") siege(ctx, w, h, b, t);

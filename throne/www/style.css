@@ -2689,3 +2689,24 @@ canvas.mrk { width: 96px; height: 96px; display: block; float: left; margin: 0 1
   .ng-box { padding: 12px 18px 10px; gap: 6px; } .ng-box h1 { font-size: 26px; } .ng-kick { font-size: 11px; } .ng-sub { font-size: 14px; margin: 0; line-height: 1.35; }
   .ng-box .ng-eras { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: none; overflow: visible; } .ng-era-c { padding: 8px 10px 8px 15px; gap: 2px; } .ng-era-c b { font-size: 19px; }
 }
+
+/* 1.18: Defterdar'ın tek satırlık arzı, "her yıl böyle olsun", hızlı akan gün */
+#rw-arz { position: absolute; left: 50%; bottom: calc(14px + var(--sb, 0px)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); padding: 9px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: rgba(26, 6, 10, .93); color: var(--cream); box-shadow: var(--shadow); font: 14px var(--sans); white-space: nowrap; overflow: hidden; cursor: pointer; }
+#rw-arz[hidden] { display: none; } #rw-arz .ok { color: var(--ok); } #rw-arz .bad { color: var(--bad); } #rw-arz em { font-style: normal; color: var(--gold-hi); border-left: 1px solid var(--line); padding-left: 12px; }
+#rw-arz.gel { animation: arzGel .35s cubic-bezier(.2,.8,.3,1); } @keyframes arzGel { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.rwc-gel { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 4px; color: var(--beige); font-size: 14px; cursor: pointer; } .rwc-gel input { width: 20px; height: 20px; accent-color: #c9a24a; }
+body.gec #clock { animation: gecNab .5s ease-in-out infinite alternate; } @keyframes gecNab { to { color: #fff3cf; text-shadow: 0 0 14px rgba(232,194,122,.8); } }
+/* 1.18: dik ekran */
+@media (max-width: 760px) and (orientation: portrait) {
+  #realm.rw-palace #rw-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; overflow: visible; }
+  #realm.rw-palace #rw-nav:empty { display: none; }
+  #realm.rw-palace .rn-b { min-width: 0; min-height: 50px; font-size: 12px; } #realm.rw-palace .rn-b small { max-width: 100%; overflow: hidden; text-overflow: clip; font-size: 10px; }
+  #realm.rw-palace .rn-b.on::before { left: 22%; right: 22%; top: -2px; bottom: auto; width: auto; height: 3px; }
+  #realm.rw-palace .rn-time { grid-column: span 2; margin: 0; padding: 4px 4px 0; border: 0; min-width: 0; } #realm.rw-palace .rn-st { display: none; } #realm.rw-palace .rn-play, #realm.rw-palace .rn-spd { min-height: 36px; }
+  #realm.rw-palace #rw-side { max-height: calc(100% - 136px - var(--st) - var(--sb)); } #realm:has(#rw-side.open) .rw-reign { display: none; }
+  #rw-arz { bottom: calc(152px + var(--sb, 0px)); gap: 9px; padding: 8px 11px; font-size: 13px; }
+  .rwc-panel { max-height: 62%; overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) { #rw-arz.gel, body.gec #clock { animation: none; } }
+#advisor { width: max-content; }
+@media (max-width: 760px) and (orientation: portrait) { #advisor { bottom: calc(204px + var(--sb, 0px)); } }
