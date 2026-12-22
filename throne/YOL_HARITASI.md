@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.37.0: Şehzade düzenindeki uzun padişahlık yeniden asıl hâl; iki cevaplı saltanat Ayarlar'da "Kısa saltanat".
 - 1.36.0: Şehzadeliğin mirası, saltanat defteri, son sayacı, ilk yıla kadar geçmişe dönüş, zorluğun saltanata etkisi.
 - 1.35.0: Kartlı saltanat kaldırıldı; tahttan sonra şehzade dönemindeki ekranlar, saat ve odalar sürer. On bir dönem, dört gösterge, geçmişe dönüş.
 - 1.34.1: "Başka yere git" düğmesi kaldırıldı.

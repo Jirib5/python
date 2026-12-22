@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.37.0: Şehzade düzenindeki padişahlık geri geldi
+- Padişahlık yeniden 1.26–1.28'deki hâliyle oynanır: şehzade ekranının düzeninde Bugün, Görevler, Saray, Harita, Ordu, Aile ve Devlet sekmeleri; ordu, donanma, hazine, sefer ve daireler senin elinde.
+- Zaman kendiliğinden akar, ay geçirme düğmesi yoktur.
+- 1.35–1.36'daki iki cevaplı saltanat silinmedi: Ayarlar'da "Kısa saltanat" ile açılır. İki hâlin kaydı birbirini bozmaz.
+
 ## 1.36.0: Şehzadeliğin mirası
 - Kütahya'da kazandıkların tahta seninle gelir: özelliklerin, itibarın, kesen ve seçtiğin yola sadakatin Hazine, Halk, Ordu ve Şan'a puan ekler. Cülusta liste hâlinde görünür.
 - Yeni oyunda seçilen zorluk artık saltanatta da geçerli.

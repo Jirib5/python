@@ -206,7 +206,7 @@ const ACTIONS = {
       + sw("sound", _t("Ses"), !!settings.sound, _t("Müzik ve sesler"))
       + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
-      + sw("detay", _t("Ayrıntılı saltanat"), settings.detay === true, _t("Padişahlık eski, uzun hâliyle oynanır"))
+      + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
         + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
@@ -294,7 +294,14 @@ hooks.speedMult = speedMult;
 olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
 hooks.yeniOyun = () => showSlots();
 // Şehzadelikten padişahlığa: sorulmaz. Kayıt "cag" ile işaretlenir; o kayda dönülünce kaldığı saltanat açılır.
-const detayli = () => settings.detay === true || /[?&]detay=1/.test(location.search);
+// Asıl padişahlık şehzade düzenindeki uzun saltanattır (realmui.js); iki cevaplı kısa hâli (tahtta.js) Ayarlar'dan açılır.
+const detayli = () => settings.kisa !== true && !/[?&]kisa=1/.test(location.search);
+// Hangi hâl açıksa o oynanır; öteki hâlin durumu silinmez, kenarda bekler
+function halSec() {
+  if (!S || !S.w.counters.cag) return;
+  if (detayli() && S.w.taht) { S.w.kisaTaht = S.w.taht; delete S.w.taht; save(); }
+  else if (!detayli() && !S.w.taht && S.w.kisaTaht) { S.w.taht = S.w.kisaTaht; delete S.w.kisaTaht; save(); }
+}
 hooks.anaMenu = () => showTitle();
 hooks.atlama = () => {
   if (tahtta()) return;
@@ -430,6 +437,7 @@ function drawTitle() {
   paint($("title-bg"), (ctx, w, h) => drawOpening(ctx, w, h) || drawCourtyard(ctx, w, h, 1110, { open: true }));
 }
 function showTitle() {
+  halSec();
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
@@ -476,8 +484,8 @@ const cloudAsk = text => new Promise(res => modal(_t("Kaydını eşitle"), text,
   { text: _t("Sonra karar ver"), fn: () => res(null) },
 ]));
 function hideTitle() {
+  eskiSaltanat(); halSec();
   hooks.tahtAdla();   // yer adları oynanan döneme göre
-  eskiSaltanat();
   if (tahtta()) { $("title").hidden = true; last = performance.now(); tahtAc(); return; }
   if (S && S.w.counters.cag && !detayli() && cagSaltanat()) { cevir(canli()); $("title").hidden = true; last = performance.now(); tahtAc(); return; }   // eski saltanat kaydı silinmez, durumu buraya taşınır
   if (S && S.w.counters.cag) { if (cagSaltanat()) { $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); } else hooks.atlama(); return; }
@@ -538,7 +546,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
-  if (k === "detay") { settings.detay = settings.detay !== true; saveSettings(); return ACTIONS.settings(); }
+  if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
