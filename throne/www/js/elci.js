@@ -29,6 +29,8 @@ export function bayramlar(y) {
   }
   return out;
 }
+// Ramazan ayının çoğunun düştüğü ay (bayramdan 15 gün öncesi); yoksa -1
+export function ramazanAyi(y) { for (let k = Math.floor((Date.UTC(y, 0, 1) - T0) / HY) - 1; k < 1e4; k++) { const d = new Date(T0 + k * HY - 15 * 864e5); if (d.getUTCFullYear() > y) return -1; if (d.getUTCFullYear() === y) return d.getUTCMonth(); } return -1; }
 export const BAYRAM = { ramazan: _t("Ramazan Bayramı"), kurban: _t("Kurban Bayramı") };
 
 // ---------- unvanlar

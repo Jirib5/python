@@ -47,6 +47,7 @@ import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
+import { mahyaAc, mahyaOn, mahyaKapat, mahyaVar } from "./mahya.js";
 import { surekAc, surekOn, surekKapat, surekVar } from "./surek.js";
 import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
@@ -132,7 +133,7 @@ function topMasa(p, bit) {
   topAc(p, G.fort[p] || 0).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = topYaz(G, p, r); saveRealm(); renderAll(); setTimeout(() => U.open && toast(m, 4600), 150); if (bit) bit(r); });
 }
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -789,7 +790,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1425,6 +1426,10 @@ function act(name, arg) {
   if (name.startsWith("s-")) { sound("click"); return sayfaAc(name.slice(2)); }
   if (name === "home") return sayfaAc("bugun");
   if (name === "tebdil") { if (!U.busy && !courtActive()) courtAct("tebdil", "x"); return; }
+  if (name === "mahya") {
+    if (U.busy || courtActive() || !mahyaVar(G)) return; const g0 = G; U.busy = true; closeModal();
+    mahyaAc(G).then(() => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); }); return;
+  }
   if (name === "surek") {
     if (U.busy || courtActive() || !surekVar(G)) return; const g0 = G; U.busy = true; closeModal();
     surekAc(G).then(() => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); }); return;

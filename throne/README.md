@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.50.0: Mahya
+
+- **Mahya:** Ramazan ayında "Bugün" sayfasına gelir. İki minare arasına lale, kayık ya da hilal seçer, kandilleri parmağınla yakarsın. Rüzgâr arada söndürür. Seçtiğin şekil halkın, denizcilerin ya da ulemanın gönlünü alır.
+
 ## 1.49.0: Kuşatma topu
 
 - **Kuşatma topu:** kuşatma meclisinde "Lağım ve top" dersen topun başına sen geçersin. Parmağını geri çek, nişan al, bırak. Sur taş taş yıkılır; gedik açılınca yeniçeriler hücuma kalkar ve kuşatma kısalır.
