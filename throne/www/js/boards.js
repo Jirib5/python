@@ -7,7 +7,7 @@ import { talkerCanvas } from "./talker.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function overlay(kind, opp, oppName, title) {
+export function overlay(kind, opp, oppName, title) {
   const ov = document.createElement("div");
   ov.className = "bov " + kind; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
   ov.innerHTML = _t`<div class="bpanel">

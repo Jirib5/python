@@ -42,6 +42,7 @@ const YER_KISI = { mutfak: "asci", sifahane: "hekim", ahir: "seyis", kutuphane: 
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
 // Karşındaki konuşurken senin yüzün: kötü haberde kaygılı, övgüde sevinçli, gerisinde sakin
 const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
+const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? y.e : exprOf(id); };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 function speakerOn(cv, id) {
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -56,7 +57,7 @@ function speakerOn(cv, id) {
     drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
-  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, exprOf(id)) : exprOf(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, yuz(id)) : yuz(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -148,6 +149,7 @@ export function makeScene(def) {
     if (R.idleTired) {   // bugün çok oyalandın: boş işin kazancı ve dinlendirmesi azalır
       R.idleTired = false; a = { ...a, traits: Object.fromEntries(Object.entries(a.traits || {}).map(([k, v]) => [k, v > 0 ? v * 0.3 : v])), mental: a.mental < 0 ? a.mental * 0.4 : a.mental };
     }
+    if (a.anim !== "hediye") sc.yuz = null;
     const talky = a.kind === "sosyal" || /sohbet|konuş|soru|sorüyor|dinliyor|anlatıyor|chat|talk|ask|listen/i.test(a.title);
     const who = a.who || (talky ? speakerOf(a.title) : null);
     sc.speaker = who && hasTalker(who) ? who : null;
@@ -194,10 +196,11 @@ export function giftChoice(sc, who, back) {
   };
   const give = async (g, p) => {
     const ts = tasteOf(g.id, p), fav = ts >= 2;
-    sc.setText(_t`Heybenden ${lower(g.name)} çıkarıp uzatıyorsun…`);
+    sc.setText(_t`Heybenden bir bohça çıkarıp uzatıyorsun: ${g.name}.`);
     await sc.run({ title: _t("Hediye veriyorsun"), minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
-      extra: { to: p, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, taste: ts, face: exprOf(p),
+      extra: { to: p, item: g.id, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, taste: ts, face: exprOf(p),
         faceAfter: ts >= 2 ? "mutlu" : ts === 1 ? "gururlu" : ts === 0 ? "dusunceli" : ts === -1 ? "supheli" : (ITEM[g.id].dark ? "saskin" : "ofkeli"), bg: sc.draw } });
+    sc.yuz = { id: p, e: ts >= 1 ? "mutlu" : ts === 0 ? "sakin" : ts === -1 ? "supheli" : ITEM[g.id].dark ? "saskin" : "ofkeli" };   // tepkisi yüzünde kalsın
     sc.setText(giveGift(g.id, p)); back();
   };
   const start = () => {

@@ -2,6 +2,7 @@
 // Ferhad Ağa'nın Zigetvar'daki dostu, hocanın soruları, saraydaki kulak, Çırak Ali'nin borcu.
 // Her aşama belli bir yerde, belli bir saatte ve öncekinden en az bir gün sonra açılır:
 // iki günde her şeyi görmek mümkün değil. Seçimler Cihan'daki saltanat kavgasına kadar uzanır.
+import { playZar } from "./zar.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { S, hooks, dayIndex, isBetween, journal, counter, addCounter } from "./state.js";
@@ -463,6 +464,7 @@ async function yahyaTalk(sc) {
   else if (a.st >= 4 && a.son === "af") lines = [_t("Yahya önünde eğiliyor: \"Anam iyileşiyor, şehzadem. Her namazda size dua ediyor.\""), _t("Yahya hiç başını kaldırmadan yazıyor. \"Bir daha yanlış yapmayacağım, şehzadem. Söz verdim.\"")];
   else if (a.st >= 2) lines = [_t("Yahya seni görünce kalemini düşürüyor. \"Şehzadem… bir emriniz mi var?\" Elleri titriyor."), _t("Yahya mürekkebi karıştırıyor, sana bakmıyor. \"Mehmed Efendi bugün çok iş verdi, şehzadem. Gece de yazacağım.\"")];
   else lines = [
+    _t("Yahya sesini alçaltıyor: \"Mehmed Efendi'nin yeninde bir çift zar var, şehzadem. Öğleden sonra, kapı tenhalaşınca çıkarır. Benden duymadınız.\""),
     _t("Yahya kalemini açıyor: \"Mehmed Efendi'nin yazısını taklit etmeyi öğreniyorum, şehzadem. Bir gün ben de divan kâtibi olacağım.\""),
     _t("Yahya'nın gözleri kızarmış. \"Dün gece geç yattım, şehzadem. Mumlar bitmeden işi bitirmem gerekti.\""),
     _t("Yahya'nın belinde yeni bir ipek kuşak var; pahalı görünüyor. \"Anamdan hediye,\" diyor, gözlerini kaçırarak."),
@@ -475,26 +477,20 @@ async function yahyaTalk(sc) {
 sceneExtras.push((sc, place) => {
   if (place !== "baba" || !isBetween(720, 1080)) return null;
   const played = (S.w.flags || {}).zar_gun === dayIndex();
-  return { text: _t("Kâtiple zar at (20 dk, 5 akçe)"), fn: () => zarOyunu(sc), small: true,
+  return { text: _t("Kâtiple zar at"), fn: () => zarOyunu(sc), small: true,
     disabled: played || akce() < 5, reason: played ? _t("Bugün bir kez oynadın. Kâtip artık işine dönmek istiyor.") : akce() < 5 ? _t("Ortaya koyacak 5 akçen yok.") : _t("Kumar yasaktır. Biri görürse itibarın düşer.") };
 });
-const DIE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 async function zarOyunu(sc) {
   (S.w.flags = S.w.flags || {}).zar_gun = dayIndex();
-  const r = await sc.run({ title: _t("Kâtiple zar atıyorsun"), minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: { cesaret: .1 } });
-  const d = () => 1 + Math.floor(Math.random() * 6);
-  const me = [d(), d()], him = [d(), d()];
-  const a = me[0] + me[1], b = him[0] + him[1];
-  let res;
-  if (a > b) { earn(5, _t("Zarda kazandın:")); res = _t("Kazandın. Kâtip 5 akçeyi homurdanarak önüne itiyor: \"Talih sizden yana, şehzadem.\""); }
-  else if (a < b) { pay(5); res = _t("Kaybettin. Kâtip 5 akçeni kesesine atıyor, gülümsüyor: \"Bir dahakine, şehzadem.\""); }
-  else res = _t("Berabere. Akçeler yerinde kaldı.");
-  let text = _t("Mehmed Efendi kapıya bir göz atıyor, sonra yenini sıvıyor: \"Babanız duyarsa ikimizin de başı yanar, şehzadem.\" Zarlar minderin üstünde yuvarlanıyor.") + "\n\n"
-    + _t("Senin zarların: ") + DIE[me[0] - 1] + " " + DIE[me[1] - 1] + " (" + a + ")\n" + _t("Kâtibin zarları: ") + DIE[him[0] - 1] + " " + DIE[him[1] - 1] + " (" + b + ")\n\n" + res;
-  if (Math.random() < 0.25) {
+  const g = await playZar({ purse: akce(), risk: 0.24 });
+  if (!g.hands && !g.caught) { S.w.flags.zar_gun = -1; return sc.after(_t("Zarlar yeniden yene giriyor. Kâtip omuz silkiyor: \"Belki başka gün, şehzadem.\"")); }
+  if (g.net > 0) earn(g.net, _t("Zarda kazandın:")); else if (g.net < 0) pay(-g.net);
+  let text = g.net > 0 ? _t("Kâtip akçeleri homurdanarak önüne itiyor: \"Talih sizden yana, şehzadem.\"") : g.net < 0 ? _t("Kâtip akçeleri kesesine atıyor, gülümsüyor: \"Bir dahakine, şehzadem.\"") : _t("Ne kazandın ne kaybettin. Kâtip zarları yenine sokuyor.");
+  if (g.caught) {
     addItibar(-3, _t("Zar oynarken yakalandın:"));
     journal(_t("Selamlıkta kâtiple zar oynarken kethüda Bayram Ağa sizi gördü. Kumar oynayan şehzadenin adı saraya yayıldı."), "olay", ["katip"]);
-    text += "\n\n" + _t("Tam o sırada kapıda kethüda Bayram Ağa beliriyor. Zarlara bakıyor, sonra sana: \"Kumar yasaktır, şehzadem. Bunu duyan herkes ne der?\" Kâtip kıpkırmızı oluyor. İtibarın düştü.");
+    text = _t("Kapıda kethüda Bayram Ağa duruyor. Önce zarlara, sonra sana bakıyor: \"Kumar yasaktır, şehzadem. Bunu duyan ne der?\" Kâtip kıpkırmızı oluyor.") + "\n\n" + text;
   }
+  const r = await sc.run({ title: _t("Zarları toplayıp kalkıyorsunuz"), minutes: 5 + g.hands * 3, kind: "sosyal", mental: 1, physical: 0, traits: { cesaret: .1 } });
   sc.after(text, r);
 }

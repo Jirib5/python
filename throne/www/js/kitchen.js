@@ -81,7 +81,7 @@ export const RECIPES = [
       st(_t("Buğdayı ve kuzuyu kazanda saatlerce kaynat"), _t("Kaynatmadın: buğday çiğ, et sert kaldı.")),
       st(_t("Kemikleri ayıklayıp eti didikle"), _t("Kemikleri ayıklamadın: misafirin dişi kemiğe dayandı.")),
       st(_t("Tokmakla uzun uzun döv"), _t("Dövmedin: keşkek değil, etli buğday çorbası oldu.")),
-      st(_t("Üstüne kızgın tereyağı ve pul biber gezdir"), _t("Yağı gezdirmedin: keşkek kuru ve soluk kaldı."))],
+      st(_t("Üstüne kızgın tereyağı ve kimyon gezdir"), _t("Yağı gezdirmedin: keşkek kuru ve soluk kaldı."))],
     wrong: [bad(_t("Yufka açıp araya diz"), _t("Keşkeğe yufka dizdin: ortaya ne börek ne keşkek çıktı.")),
       bad(_t("Buğdayı tandırda kavur"), _t("Buğdayı tandırda kavurdun: taneler taş gibi sertleşti."))] },
   { id: "sarma", dish: "y_sarma", name: _t("Yaprak sarması"), where: _t("tencere"), whereTo: _t("tencereye"), cost: 10,
@@ -195,9 +195,9 @@ async function learn(sc, r) {
     const ok = order.every((s, k) => r.steps[k].t === s);
     if (!ok) {
       // ne oldu? önce yanlış adım, sonra unutulan adım, en son sırası karışan adım
-      const w = r.wrong.find(x => order.includes(x.t)), miss = r.steps.find(x => !order.includes(x.t));
+      const w = r.wrong.filter(x => order.includes(x.t)).map(x => x.b), miss = r.steps.filter(x => !order.includes(x.t)).map(x => x.m);
       const k = order.findIndex((s, j) => r.steps[j].t !== s);
-      const why = w ? w.b : miss ? miss.m : _t("Sırayı karıştırdın: \"") + r.steps[k].t + _t("\" vaktinden önce ya da sonra yapıldı.");
+      const all = [...w, ...miss], why = all.length ? all.slice(0, 3).join(" ") : _t("Sırayı karıştırdın: \"") + r.steps[k].t + _t("\" vaktinden önce ya da sonra yapıldı.");
       const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });
       journal(r.name + _t(" tarifinde yanıldın: ") + why, "olay", ["mutfak"]);
       return sc.after(_t("Yarım saat sonra Hüseyin Usta ") + r.whereTo + _t(" bakıp başını sallıyor.\n\n") + why + _t("\n\nDoğrusu şöyleydi:\n") + r.steps.map((x, j) => (j + 1) + ". " + x.t).join("\n") + _t("\n\nUsta gülüyor: \"Aşçılık sabır işidir. Yarın yine deneriz.\""), res);

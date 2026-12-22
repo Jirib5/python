@@ -8,6 +8,8 @@ import { drawFace } from "./face.js";
 import { drawHand, sleeve } from "./el.js";
 import { daylight } from "./art.js";
 import { CHAR } from "./config.js";
+import { LOOKS } from "./talker.js";
+import { drawEsya } from "./esyaart.js";
 
 const { R, E, poly, seated, dk, sky, hills, TAU, rnd, wrap, castle, castleHill, cypress, tree, house, mosque, birdsV, hooks } = H;
 const { bubble, heart, lampGlow, clamp01, ease, lerp } = PARCA;
@@ -17,6 +19,7 @@ const gece = (ctx, w, h, m, k = 0.5) => { const d = daylight(m); if (d < 1) { ct
 // Portre görünümünü (CHAR/PAŞA look) ayakta duran insana çevirir
 export function kisi(L, id) {
   if (id === "sen" || !L) return { ...ME, robe: (L && L.robe) || "#2f6b55", trim: (L && L.trim) || "#E8C27A" };
+  if (LOOKS[id]) L = { ...LOOKS[id], robe: L.robe || LOOKS[id].robe, trim: L.trim || LOOKS[id].trim };   // CHAR yalnız renk taşır; başlık, sakal, yüz portredekinin aynı
   const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard, beardLen: L.beardLen, brow: L.brow, eye: L.eye, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
   if (L.woman || L.veil || L.hat === "yasmak" || L.hat === "hotoz") return { ...o, hat: "yasmak", beard: null, hotoz: L.cap || "#a8452f" };
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
@@ -89,6 +92,7 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
   person(ctx, cx + gap, fy, ps, { ...him, act: joy > 0.4 && t < 4 ? "talk" : "stand", say: joy > 0.4 && t < 4 ? true : undefined, t, dir: -1, look: 0.7, armTo: his, backTo: take > 0.2 ? [0.04, -0.53] : undefined });
   const bs = ps * 0.17, bx = take > 0 ? lerp(cx, cx + gap - ps * 0.13, take) : lerp(cx - gap + ps * 0.21, cx, give), by = fy - ps * lerp(lerp(0.55, hy + 0.03, give), 0.585, take);
   bohca(ctx, bx, by - bs * 0.32, bs, opened);
+  if (ex.item && opened > 0) { const is = ps * 0.24 * opened, iy = by - bs * (0.5 + opened * 0.75); ctx.save(); ctx.globalAlpha = opened; const g = ctx.createRadialGradient(bx, iy, 1, bx, iy, is * 0.8); g.addColorStop(0, "rgba(255,240,190,.75)"); g.addColorStop(1, "rgba(255,240,190,0)"); ctx.fillStyle = g; ctx.fillRect(bx - is, iy - is, is * 2, is * 2); ctx.translate(bx - is / 2, iy - is / 2); drawEsya(ctx, is, is, ex.item); ctx.restore(); }   // bohçadan çıkan hediyenin kendisi
   // önde kalan el: bohçayı alttan tutar
   const hand = (x, y, d, sk) => { ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); drawHand(ctx, 0, 0, -0.15, ps * 0.088, "open", { skin: sk, side: 1 }); ctx.restore(); };
   if (take < 1) hand(bx - bs * 0.42, by + bs * 0.1, 1, "#d9a882"); if (give > 0.9) hand(bx + bs * 0.42, by + bs * 0.1, -1, him.skin || "#d9a882");

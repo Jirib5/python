@@ -181,7 +181,7 @@ export function palaceWing(ctx, x0, x1, top, bot, o = {}) {
   const n = o.n || 6, step = (x1 - x0) / n, door = Math.floor(n / 2);
   for (let i = 0; i < n; i++) {
     const cx = x0 + step * (i + 0.5);
-    if (i === door && o.door) continue;
+    if ((i === door && o.door) || i === o.skip) continue;   // skip: o göz sağır duvar, kuş köşkü oraya gelir
     const w = step * 0.42, wt = top + 52, wb = bot - 18;
     ctx.fillStyle = "#cdbd98"; ctx.beginPath(); arch(ctx, cx - w / 2 - 5, cx + w / 2 + 5, wt - 6, wt + 12, wb + 4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); arch(ctx, cx - w / 2, cx + w / 2, wt, wt + 16, wb); ctx.closePath(); ctx.fill();

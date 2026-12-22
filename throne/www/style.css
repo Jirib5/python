@@ -2630,3 +2630,11 @@ details.rwc-more[open] > summary { opacity: .7; }
 
 #sc-bubble.low { top: auto; bottom: 3%; left: 8%; right: 8%; max-width: none; }
 #sc-bubble.low::after { bottom: auto; top: -15px; left: 28%; border-top: 0; border-bottom: 16px solid #f7eedb; }
+
+/* zar: kâtibin minderi */
+.zcv { display: block; width: 100%; aspect-ratio: 520/270; border-radius: 10px; touch-action: none; cursor: grab; box-shadow: 0 0 0 1px #c9a24a, 0 8px 22px rgba(0,0,0,.5); }
+.zbtn { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 44px; margin-top: 10px; }
+.zbtn .z-al { font-size: 17px; padding: 10px 26px; background: linear-gradient(#b8382a, #7a1a14); border-color: #ffb090; color: #fff3e0; }
+@media (max-height: 480px) { .bov.zar .bpanel { width: min(470px, 100%); padding: 8px 10px; } .bov.zar .bopp { width: 40px; height: 46px; } .bov.zar .bhead { margin-bottom: 4px; } .bov.zar .bsay { min-height: 1.3em; font-size: 13px; } .bov.zar .zcv { aspect-ratio: 520/250; max-height: 52vh; } .bov.zar .zbtn { min-height: 36px; margin-top: 6px; } .bov.zar .bfoot { margin-top: 4px; } }
+
+@media (min-width: 900px) and (min-height: 600px) { .bov.zar .bpanel, .bov.mang .bpanel, .bov.mangala .bpanel { width: min(720px, 100%); } .bov .bopp { width: 92px; height: 104px; } }

@@ -80,7 +80,7 @@ minuteListeners.push(() => {
   const rb = S.w.rehber;
   if (!(rb && rb.done && rb.done.gez) && dayIndex() < 1) return;
   g.kShown = 1;
-  callout({ kind: "new", title: _t("Sarayın her binasına gir"), text: _t("Kilitli üç kapı da var."), gains: [[_t("Ödül"), "+40"]] });
+  callout({ kind: "new", title: _t("Sarayın her binasına gir"), text: _t("Kilitli üç kapı da var."), gains: [[_t("Akçe"), "+40"]] });
   R.html.gorev = null;
 });
 function questCard() {

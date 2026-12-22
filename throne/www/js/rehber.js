@@ -65,7 +65,7 @@ function reveal() {
   if (!t) return;
   g.cur = t.id;
   hooks.sound && hooks.sound("page");
-  callout({ kind: "new", title: t.t, text: t.how, gains: [t.akce ? [_t("Ödül"), "+" + t.akce] : null, t.nisan ? [_t("Nişan"), "✪"] : null] });
+  callout({ kind: "new", title: t.t, text: t.how, gains: [t.akce ? [_t("Akçe"), "+" + t.akce] : null, t.nisan ? [_t("Nişan"), "✪"] : null] });
   R.html.gorev = null;
 }
 // Görevler sekmesine tek satır
