@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.16.0: Büyük düzeltme turu
+
+- **Hikâye:** baban yoldayken Ferhad Ağa'nın ricası kâtibe yazdırılan mektupla iletilir; Sokollu Paşa'yla arayı düzeltmenin dört yolu selamlıkta (çini divit, sancak hesabı, açık söz, ablanın selamı). Sekiz yıl artık yıl yıl yaşanır.
+- **Görsel:** bütün mekânlar, Topkapı sarayı, hamam, çarşı, kervansaray ve şifahane yeniden çizildi; saray haritasının çevresinde dere, köprü, bağlar, yol ve mahalle var; hediyeler elden ele geçer; şehzadenin seyrek sakalı portrede de aynı.
+- **Konuşma:** uzun sözler parçalara bölünür, baloncuk kimseyi kapatmaz.
+- **Padişahlık:** saray daireleri aylara yayılarak açılır, Defterdar büyük masraftan önce uyarır, 12 son ve paylaşılabilen saltanat kartı, şehzadelik kararlarının padişahlıkta karşılığı.
+- **Hız:** 2× herkese açık, 3× ve 5× Premium'da.
+- **Oyun izi:** Ayarlar'da, yalnız bu cihazda duran oynama özeti; hiçbir yere gönderilmez.
+- **Yayın:** `npm run build` oyunu tek pakete toplar (161 istek yerine 11).
+
 ## 1.15.3: Hikâye pencerelerinde de tek cümle
 
 - Şehzadelik hikâyeleri ve padişahlık anlatı pencereleri de artık ilk bakışta tek parça gösteriyor (ilk paragraf uzunsa ilk cümlesi); gerisi "Ayrıntı"nın altında. Ortak yardımcı: util.js firstSentence.

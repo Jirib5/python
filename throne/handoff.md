@@ -122,3 +122,10 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 1. İşe başlamadan önce öbür dalı kontrol et: `git fetch origin claude/funny-archimedes-x110pj`. Yeni commit varsa `git merge --no-edit FETCH_HEAD` ile al.
 2. Oyun koduna yapılan her değişiklikten sonra claude.ai sayfasını değişen dosyalarla güncelle (slug yukarıda).
 3. (0.87.1'de bitti: sw.js tam; İngilizcede gün adı ve paşa ölüm sebebi karşılaştırmaları düzeltildi.)
+
+## 07 1.16.0 modülleri
+
+- **Hikâye ve kural:** `sokollu.js` (kâtiple mektup ve Paşa'nın gönlü), `sekizyil.js` ve `yillar.js` (1567-1574), `ulak.js` (gece ulağı), `iz.js` (şehzadelik kararlarının padişahlıktaki karşılığı), `son.js` (daire kilitleri, Defterdar uyarısı, sonlar, saltanat kartı), `zar.js` (zar atışı), `olcum.js` (cihazda duran oynama özeti).
+- **Çizim:** `zengin.js` (ev, cami, kale, halı), `sahne2.js` ve `sahne3.js`, `sehirart2.js`, `sarayart.js`, `esyaart.js`, `ufuk.js`, `ruya2.js`, `tasvir.js`, `hareket.js` (hediye, tımar), `duygu.js` (yüz ifadesi).
+- **Dikkat:** `flat.js` içinden `sahne2.js` içe aktarılmaz (`hooks` kullan). `drawTalker` için kendi görünümü olmayan herkes `TABAN`'dan başlar; şehzadenin sakalını oraya ekleme.
+- **Yayın:** `npm run build` → `dist/` (git dışında). Yeni js dosyası `sw.js` FILES listesine de yazılır.

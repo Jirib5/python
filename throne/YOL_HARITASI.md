@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** şimdilik yalnızca bakmak için (Saray sekmesi). Padişahlık bölümüyle birlikte geliştirilecek.
 
 ## Bitenler (son partiler)
+- 1.16.0: büyük düzeltme turu: yeniden çizilen mekânlar, yıl yıl sekiz yıl, Sokollu ve mektup yolları, saltanat kartı ve 12 son, 2× herkese, yayın paketi.
 - 1.15.3: Hikâye pencerelerinde ilk bakışta tek cümle
 - 1.15.2: Sahnelerde ilk bakışta tek cümle, kısa kilit yazısı, Çarşı açıklamaları ⓘ altında; ilk gün görünen kelime 448
 - 1.15.1: Çarşı, Özellikler ve Aile sekmeleri sade; ilk gün görünen kelime 1121 → 553
