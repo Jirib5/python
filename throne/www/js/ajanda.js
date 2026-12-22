@@ -1,5 +1,6 @@
 // Yapılacaklar (1.23): saltanatta ilgi bekleyen işler tek listede; satıra dokununca ilgili pencere açılır.
 import { surekVar, surekBedel } from "./surek.js";
+import { sarnicVar, lanetVar } from "./yerebatan.js";
 import { casusVar, casusBedel } from "./casus.js";
 import { mahyaVar, mahyaBedel } from "./mahya.js";
 import { _t } from "./i18n.js";
@@ -29,9 +30,11 @@ export function ajanda(g) {
   const kus = alivePashas(g).filter(id => C.p[id].sad < 30);
   if (kus.length) acil.push({ i: "📜", t: _t`Sana küskün: ${kus.slice(0, 2).map(id => whoName(g, id)).join(", ")}`, act: "court" });
   if (C.mev && C.mev.ambar < 5) acil.push({ i: "🌾", t: _t`Ambarda ${Math.max(0, Math.round(C.mev.ambar))} aylık zahire kaldı`, act: "mevsim" });
+  if (lanetVar(g) && k.gold >= C.yb.lanet.bed) acil.push({ i: "🐍", t: _t`Medusa'nın laneti sürüyor. Altını geri ver (${C.yb.lanet.bed})`, act: "lanet" });
   // fırsatlar: hazine rahatken yapılabilecekler
   if (casusVar(g) && k.gold >= casusBedel(g)) firsat.push({ i: "🌘", t: _t("Düşman ordugâhına casus sal"), act: "casus" });
   if (mahyaVar(g) && k.gold >= mahyaBedel(g)) firsat.push({ i: "🕯", t: _t("Ramazan gecesi mahya yak"), act: "mahya" });
+  if (sarnicVar(g)) firsat.push({ i: "🛶", t: _t("Gece gizlice Yerebatan'a in"), act: "sarnic" });
   if (surekVar(g) && k.gold >= surekBedel(g)) firsat.push({ i: "🦌", t: _t("Edirne'de sürek avına çık"), act: "surek" });
   if (C.sehzade && reignMonths(g) >= 3 && monthIdx(g) - ((C.ah && C.ah.tebdil) ?? -99) >= 6) firsat.push({ i: "🏮", t: _t("Kılık değiştirip şehre in"), act: "tebdil" });
   const rahat = k.gold - Math.max(0, -net) * 6;

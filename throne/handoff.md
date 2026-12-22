@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.51.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.52.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.52.0 (lucid-dirac): - `yerebatan.js`: `sarnicVar/sarnicAc/sarnicYaz`, aylık lanet `sarnicMonth` (`ISLER.sarnic`), iade `lanetIade` (ajanda `lanet`). Kayıt `court.yb = { at, lanet: { bed, at } }`; beş yılda bir. Yalancı üç boyut: `P(x, y, z)`.
 - 1.51.0 (lucid-dirac): - `casus.js`: `casusVar/casusAc/casusYaz`. Sefer kaydında `cas` (bulunan sayısı), `casOk` (kuşatmaya eklendi mi). Karanlık, yarım boy ayrı tuvalde `destination-out` ile delinir. Dikey ekranda yerler yan çevrilir.
 - 1.50.0 (lucid-dirac): - `mahya.js`: `mahyaVar/mahyaAc/mahyaYaz`, şekiller `SEKIL` (13×8 ızgara). Ramazan ayı `elci.js` `ramazanAyi(y)`; yılda bir (`court.mahyaY`). Yatayda cami küçülür ki kandiller parmağa sığsın.
 - 1.49.0 (lucid-dirac): - `kusat.js`: `topAc(p, fort)` → `{ p, gedik, oto }`; çizimsiz çekirdek `topKur/carp/vurdu` (denge denemesi için). Seçimde `top: şehir` varsa `courtui.finish` → `topBagla`. Sonucu `ikmal.js` `topYaz` yazar. `S.ku === "aclik"` ayda +0,10 ilerleme, −3 zahire. Sadrazam seçerse top oyunu açılmaz.
