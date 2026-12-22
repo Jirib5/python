@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.49.0: Kuşatma topu
+
+- **Kuşatma topu:** kuşatma meclisinde "Lağım ve top" dersen topun başına sen geçersin. Parmağını geri çek, nişan al, bırak. Sur taş taş yıkılır; gedik açılınca yeniçeriler hücuma kalkar ve kuşatma kısalır.
+- **Aç bırak:** kuşatmada dördüncü yol. Kan dökülmez, ama senin zahiren de erir.
+
 ## 1.48.0: Canlı daireler, ihsan ve gazap
 
 - **Canlı daireler:** saray haritasında seçtiğin dairenin içi artık küçük, hareketli bir sahne. Yirmi dairenin her birinin kendi sahnesi var.

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.48.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.49.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.49.0 (lucid-dirac): - `kusat.js`: `topAc(p, fort)` → `{ p, gedik, oto }`; çizimsiz çekirdek `topKur/carp/vurdu` (denge denemesi için). Seçimde `top: şehir` varsa `courtui.finish` → `topBagla`. Sonucu `ikmal.js` `topYaz` yazar. `S.ku === "aclik"` ayda +0,10 ilerleme, −3 zahire. Sadrazam seçerse top oyunu açılmaz.
 - 1.48.0 (lucid-dirac): - `canlidaire.js`: `daireCiz` (400×200 sahneler, `SAHNE`), `ihsanEt(g, id, "ihsan"|"gazap")` ve etkileri `ISI`. Bekleme `court.ihs[id]`, sayaç `court.ihsN`. Panel `sade.js` `sarayYan`, çizim `realmui.js` saray döngüsünde.
 - 1.47.0 (lucid-dirac): - `surek.js`: sürek avı ekranı (`surekAc`, `surekVar`, `surekYaz`); oyun kısmı `av.js` `hunt()`. Oraya `zemin`, `ust`, `yoldas` seçenekleri ve sonda çıkan `geyik` eklendi; şehzadelikteki av aynı kaldı. Teklif `ajanda.js` fırsatlarından gelir (`act: "surek"`).
 - 1.46.0 (lucid-dirac): - `sulh.js`: barış terazisi. `sulhAc(g, c, teklif)` söz döndürür; gizli sınır `sulhSinir` (savaş puanı, güç, süre, ikna; ilk altı ay cezalı), dört ay aynı kalır (`court.sulh[c]`). Sonucu `realm.js` `sulhYaz` yazar.

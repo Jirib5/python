@@ -21,7 +21,7 @@ import { meclisMonth, meclisHtml, meclisAct } from "./meclis.js";
 import { saltMonth, saltHtml, saltAct, kayipScene } from "./saltanat.js";
 import { sarayMonth, sarayHtml, sarayAct } from "./saray2.js";
 import { harpMonth, harpHtml, harpAct } from "./harp.js";
-import { ikmalMonth, ikmalHtml } from "./ikmal.js";
+import { ikmalMonth, ikmalHtml, topYaz } from "./ikmal.js";
 import { karneMonth } from "./karne.js";
 import { gelenekIsle } from "./gelenek.js";
 import { hafizaMonth, hafizaHtml } from "./hafiza.js";
@@ -71,7 +71,8 @@ import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
-import { sulhBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { topAc, topOn, topKapat } from "./kusat.js";
+import { sulhBagla, topBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -121,11 +122,17 @@ function showView() {
 }
 // barış terazisi: zaman durur, sonuç aynı yerden yazılır
 function sulhMasa(c, teklif, bit) {
-  const g0 = G, mesgul = U.busy; U.busy = true;   // ay işlenirken gelindiyse ay işlenmeye devam eder closeModal();
+  const g0 = G, mesgul = U.busy; U.busy = true;   // ay işlenirken gelindiyse ay işlenmeye devam eder
+  closeModal();
   sulhAc(G, c, teklif).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; if (r) checkNisan(); saveRealm(); renderAll(); if (r) { sound(r.ok ? "chime" : "hit"); setTimeout(() => U.open && toast(r.text, 5200), 150); } if (bit) bit(r); });
 }
 sulhBagla((c, bit) => U.open ? sulhMasa(c, true, bit) : bit());
-export function closeRealm() { sulhKapat(); surekKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+function topMasa(p, bit) {
+  const g0 = G, mesgul = U.busy; U.busy = true;
+  topAc(p, G.fort[p] || 0).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = topYaz(G, p, r); saveRealm(); renderAll(); setTimeout(() => U.open && toast(m, 4600), 150); if (bit) bit(r); });
+}
+topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
+export function closeRealm() { sulhKapat(); topKapat(); surekKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -782,7 +789,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || topOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
