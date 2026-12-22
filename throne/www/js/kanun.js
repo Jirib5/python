@@ -68,38 +68,19 @@ const menOf = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.n : 0), 0);
 function sulhScene(g, foe) {
   const us = menOf(g, "osm") + 1, them = menOf(g, foe) + 1, edge = (us - them) / (us + them);
   const base = clamp(0.35 + edge * 0.5 + (g.c.osm.pres || 0) / 1200 + T(g, "ikna") / 400, 0.1, 0.85);
-  const tz = Math.max(scaledCost(g, 6), Math.round(Math.min(scaledCost(g, 40), (g.c[foe].gold || 0) * 0.4)));
-  const land = PIDSnear(g, foe);
   const ch = [
-    { t: _t`Tazminat iste (${tz} bin altın)`, chance: base, main: true, fx: (g2, ok) => {
-      if (!ok) { fx.pres(g2, -3); return _t("Elçi şartı duyunca kalktı. Savaş sürecek."); }
-      makePeace(g2, "osm", foe); g2.c[foe].gold = Math.max(0, (g2.c[foe].gold || 0) - tz); g2.c.osm.gold += tz; fx.pres(g2, 6);
-      return _t`Sulh yazıldı. ${CN(foe)} hazinesinden ${tz} bin altın Divan'a geldi.`; } },
-    { t: _t("Beyaz barış: herkes elindekiyle kalsın"), chance: clamp(base + 0.3, 0.3, 0.95), fx: (g2, ok) => {
+    { t: "⚖ " + _t("Pazarlığa otur"), main: true, sulh: foe, fx: () => _t("Terazi masaya kondu. Elçi karşına oturdu.") },
+    { t: _t("Beyaz barış: herkes elindekiyle kalsın"), vezir: true, chance: clamp(base + 0.3, 0.3, 0.95), fx: (g2, ok) => {
       if (!ok) return _t("Elçi \"Efendim bunu kabul etmez\" dedi. Savaş sürecek.");
       makePeace(g2, "osm", foe); fx.unrest(g2, -0.01); return _t`${CN(foe)} ile sulh yazıldı. Askerler evlerine dönüyor.`; } },
     { t: _t("Savaşa devam"), fx: () => _t("Elçi eli boş gönderildi. Ordu sefere devam edecek.") },
   ];
-  if (land) ch.splice(1, 0, { t: _t`${PN(land)} bize bırakılsın`, chance: clamp(base - 0.2, 0.05, 0.7), fx: (g2, ok) => {
-    if (!ok) { fx.pres(g2, -4); return _t`Elçi ${PN(land)} adını duyunca yüzünü buruşturdu: "Bunu kılıçla alırsınız." Savaş sürecek.`; }
-    makePeace(g2, "osm", foe); if (g2.owner[land] === foe) g2.owner[land] = "osm"; fx.pres(g2, 10);
-    logEv(g2, _t`Sulhla gelen toprak: ${PN(land)}`, _t`${CN(foe)} ile yapılan sulhta ${PN(land)} Osmanlı'ya bırakıldı.`, "baris", ["osm", foe]);
-    return _t`Sulh yazıldı. ${PN(land)} artık Osmanlı toprağı; sancakbeyi yola çıktı.`; } });
   return {
     bg: "divan", t: _t`${CN(foe)} sulh istiyor`, who: ["elci", "reisul"],
     x: _t`Savaş uzadı. ${CN(foe)} elçisi Babüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
     adv: [["reisul", edge > 0.15 ? _t("Padişahım, el bizde. Şimdi istenen verilir.") : edge < -0.15 ? _t("Padişahım, kış yaklaşıyor ve ordu yorgun. Az da olsa kârlı bir sulh, büyük bir bozgundan iyidir.") : _t("Terazi dengede. Çok istersek elçi kalkar, az istersek divan güler.")]],
     ch,
   };
-}
-// düşmanın bizim toprağımıza komşu bir vilayeti (başkent değil)
-function PIDSnear(g, foe) {
-  const c = [];
-  for (const p in g.owner) {
-    if (g.owner[p] !== foe || (PROV[p] && PROV[p].cap)) continue;
-    if ((GEO.adj[p] || []).some(q => g.owner[q] === "osm")) c.push(p);
-  }
-  return c.length ? pick(c) : null;
 }
 
 // ---------- Hint Okyanusu seferi
@@ -244,3 +225,5 @@ export function kanunHtml(g) {
     + `<p>${esc(_t`Kanunname (yürürlükte ${nLaw}/${LAW_MAX}):`)}</p><div class="pn-satlar">${laws}</div></div>`;
 }
 export const _knScenes = { sulhScene, salStart, hintEnd, LAW, ARZ };
+
+export const _sulh = sulhScene;   // deneme kancası

@@ -47,6 +47,7 @@ import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
+import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz, denizYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
@@ -68,7 +69,7 @@ import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
-import { showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { sulhBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -116,7 +117,13 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() { raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+// barış terazisi: zaman durur, sonuç aynı yerden yazılır
+function sulhMasa(c, teklif, bit) {
+  const g0 = G, mesgul = U.busy; U.busy = true;   // ay işlenirken gelindiyse ay işlenmeye devam eder closeModal();
+  sulhAc(G, c, teklif).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; if (r) checkNisan(); saveRealm(); renderAll(); if (r) { sound(r.ok ? "chime" : "hit"); setTimeout(() => U.open && toast(r.text, 5200), 150); } if (bit) bit(r); });
+}
+sulhBagla((c, bit) => U.open ? sulhMasa(c, true, bit) : bit());
+export function closeRealm() { sulhKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -626,6 +633,9 @@ function askModal(a) {
   }
   if (a.kind === "peaceOffer") {
     if (!atWar(G, G.player, a.from)) return doneEv();
+    if (G.court && G.court.sehzade) return story(n[a.from].short + _t(" barış istiyor"), _t`${n[a.from].name} elçisi kapıda. Savaş onları yordu.`, [
+      { text: "⚖ " + _t("Pazarlığa otur"), main: true, fn: () => sulhMasa(a.from, true, doneEv) },
+      { text: _t("Savaş sürsün"), fn: () => doneEv() }]);
     const tr = a.tribute && G.c[a.from].gold > 30 ? Math.round(G.c[a.from].gold * 0.3) : 0;
     return story(n[a.from].short + _t(" barış istiyor"), n[a.from].name + _t(" elçisi huzurunda. Savaş onlar için kötü gidiyor; barış istiyorlar.") + (tr ? _t(" Barış için ") + tr + _t(" bin altın tazminat öneriyorlar.") : "") + _t("\n\nBarışta ele geçirdiğin şehirler sende kalır."), [
       { text: _t("Barışı kabul et"), main: true, fn: () => { makePeace(G, G.player, a.from); if (tr) { G.c[a.from].gold -= tr; G.c[G.player].gold += tr; } doneEv(); } },
@@ -770,7 +780,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || raporOn() || sulhOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1281,6 +1291,7 @@ function relationsModal0() {
 function relAct(k, c) {
   const run = () => { const r = diplo(G, k, G.player, c); toast(r.text); sound(r.ok ? "chime" : "hit"); checkNisan(); renderAll(); saveRealm(); relationsModal(); };
   if (k === "war") return modal(COUNTRIES[c].short + _t(" ile savaş?"), _t("Savaş ilan edersen müttefikleri de sana karşı girebilir.") + (allied(G, G.player, c) ? _t(" Müttefikine ihanet şanını lekeler.") : "") + (tradeWith(G, G.player, c) ? _t(" Ticaret antlaşman bozulur.") : ""), [{ text: _t("Savaş ilan et"), main: true, fn: run }, { text: _t("Vazgeç"), small: true, fn: relationsModal }]);
+  if (k === "peace" && G.court && G.court.sehzade) return sulhMasa(c, false, r => r && r.ok ? 0 : relationsModal());
   run();
 }
 
@@ -1433,6 +1444,7 @@ function act(name, arg) {
   if (["war", "peace", "ally", "gift", "tribute", "trade", "spy"].includes(name)) {
     const go = () => { const r = diplo(G, name, pl, arg); toast(r.text); sound(r.ok ? "chime" : "hit"); renderAll(); saveRealm(); };
     if (name === "war") return modal(COUNTRIES[arg].short + _t(" ile savaş?"), _t("Savaş ilan edersen müttefikleri de sana karşı girebilir.") + (allied(G, pl, arg) ? _t(" Müttefikine ihanet şanını lekeler.") : ""), [{ text: _t("Savaş ilan et"), main: true, fn: go }, { text: _t("Vazgeç"), small: true }]);
+    if (name === "peace" && G.court && G.court.sehzade) return sulhMasa(arg, false);
     return go();
   }
   if (name === "states") return statesModal();
@@ -1710,5 +1722,5 @@ export function initRealmUI() {
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, nextEvent, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

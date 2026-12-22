@@ -38,9 +38,9 @@ const haber = s => (s.ch || []).length <= 1 && !s.dead && !s.rescue;
 
 // Sadrazamın seçimi: önce asıl yol, hazineyi zorluyorsa bedelsiz ve zarsız olan
 export function vezirSec(g, s) {
-  const L = (s.ch || []).filter(c => acik(g, c)); if (!L.length) return null;
+  const A = (s.ch || []).filter(c => acik(g, c)), L = A.some(c => !c.sulh) ? A.filter(c => !c.sulh) : A; if (!L.length) return null;   // pazarlık masası yalnız padişahındır
   const ucuz = c => !c.cost || scaledCost(g, c.cost) <= g.c.osm.gold * 0.12;
-  return L.find(c => c.main && ucuz(c)) || L.find(c => !c.cost && c.chance == null) || L.find(ucuz) || L[L.length - 1];
+  return L.find(c => c.vezir) || L.find(c => c.main && ucuz(c)) || L.find(c => !c.cost && c.chance == null) || L.find(ucuz) || L[L.length - 1];
 }
 // Dönen: ölüm ya da oyun sonu gibi çağıranın bilmesi gereken sonuç (yoksa null)
 export function sadrazama(g, it) {

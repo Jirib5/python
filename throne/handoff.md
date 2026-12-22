@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.45.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.46.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,8 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.46.0 (lucid-dirac): - `sulh.js`: barış terazisi. `sulhAc(g, c, teklif)` söz döndürür; gizli sınır `sulhSinir` (savaş puanı, güç, süre, ikna; ilk altı ay cezalı), dört ay aynı kalır (`court.sulh[c]`). Sonucu `realm.js` `sulhYaz` yazar.
+- Bir sahne seçeneğinde `sulh: ülke` varsa `courtui.js` bitişte `sulhBagla` ile bağlanan masayı açar. Vezire bırakılan işlerde (`sade.js`) bu seçenek atlanır.
 - 1.45.0 (lucid-dirac): `meydan.js` deniz kipi (`o.deniz`): `FILO`, `TIP` gemileri, `ruzgar()`, `don()`, ada/sığlık, `deniz()` zemini, `gemi()`/`kalyon()` çizimi. `realm.js`: `navalBattle` artık `geri` tutar, `filoCek`, `denizYaz(g,b,s,r)`. `acilis.js` (yeni): `FILM3.acilis` (kubbe, su, kızak, döküm, kapı), `acilisScene`; ortak `golge` ve `halk` buraya taşındı (toren.js ve film.js buradan alır, döngüsel çağrı olmasın diye). `padisah.js` eser bitince şehzade saltanatında bu sahneyi gönderir.
 - 1.44.0 (lucid-dirac): film.js FILM2 (kus, hucum, lagim, amanok, amanyok, kazan, coktu) toren.js FILM'e eklenir; ikmal.js kusatmaScene seçeneklerinde film alanı. rapor.js cokusSebep/cokusAc; reignEnd çöküşte önce filmOynat("coktu") sonra cokusAc (court.cokAt aynı ayda tekrarı önler). tahtodasi TAHT_BOS boş taht çizer; zengin castle son parametre cami.
 - 1.43.0 (lucid-dirac): rapor.js: baskiMonth (ISLER'in sonunda, court.baski), yilHazir (finishTurn, ocak ayı, court.yil), raporAc/raporKapat; akış raporOn iken durur. son.js "kurtulus" sonu (court.kurtar). toren.js FILM.tebdil; ajanda.js firsat "tebdil", realmui data-rw "tebdil". court.js courtMonth: C.p[id] yoksa atlanır.

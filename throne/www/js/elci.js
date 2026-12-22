@@ -101,14 +101,14 @@ const ENVOY = {
         ] })) }) },
   // savaştığımız devlet barış ister
   baris: { can: (g, c) => atWar(g, "osm", c) && monthIdx(g) - ((g.c.osm.warStart || {})[c] || 0) >= 10,
-    scene: (g, c) => { const strong = power(g, "osm") > power(g, c) * 1.3; const pay = scaledCost(g, strong ? 30 : 12);
+    scene: (g, c) => { const pay = scaledCost(g, power(g, "osm") > power(g, c) * 1.3 ? 24 : 12);
       return { bg: "divan", t: _t`${CN(c)} elçisi: barış`, who: [whoFor(c), "cavus"],
         x: _t`${COUNTRIES[c].name} savaştan yoruldu. Elçileri sulh istemeye geldi; yanlarında ${pay} bin altınlık bir barış hediyesi getiriyorlar.`,
         ch: ceremony(g, c, (g) => ({ bg: "divan", t: _t`Sulh: ${CN(c)}`, who: [whoFor(c)],
           x: _t("Elçi diz çöktü: \"Efendim savaşın sona ermesini, iki devlet arasında sulh olmasını diliyor.\""),
           ch: [
             { t: _t("Barışı kabul et"), main: true, fx: g => { makePeace(g, "osm", c); g.c.osm.gold += pay; fx.pres(g, 3); return _t`Sulhname imzalandı. Hazineye ${pay} bin altın girdi.`; } },
-            { t: _t("Daha fazlasını iste"), chance: clamp(0.35 + (strong ? 0.25 : 0) + T(g, "ikna") / 300, 0.2, 0.8), fx: (g, ok) => { if (ok) { makePeace(g, "osm", c); g.c.osm.gold += pay * 2; fx.pres(g, 5); return _t`Elçi pazarlıkta yenildi: iki katı ödeyecekler. Hazineye ${pay * 2} bin altın girdi.`; } fx.rel(g, c, -8); return _t("Elçi \"Bu kadarını efendim kabul etmez\" deyip çekildi. Savaş sürüyor."); } },
+            { t: "⚖ " + _t("Pazarlığa otur"), sulh: c, fx: () => _t("Terazi masaya kondu. Elçi karşına oturdu.") },
             { t: _t("Savaşa devam"), fx: g => { fx.rel(g, c, -5); return _t("Elçi geri gönderildi. Kılıç konuşmaya devam edecek."); } },
           ] })) }; } },
   // ortak düşmanı olan devlet ittifak ister
@@ -267,3 +267,5 @@ export function elciHtml(g) {
   return h;
 }
 export { bayramScene, surScene, ENVOY };
+
+export const _baris = (g, c) => ENVOY.baris.scene(g, c);   // deneme kancası

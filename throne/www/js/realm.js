@@ -363,6 +363,22 @@ export function mergeHere(g, aid) {
   for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { if ((a.mix || b.mix) && hooksR.blend) a.mix = hooksR.blend(a.mix, a.n, b.mix, b.n); a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; }
   g.armies = g.armies.filter(x => x.n > 0);
 }
+// Barış terazisi (sulh.js): istenebilecek sınır şehri ve imzalanan sulhun yazılması
+export function sulhSehir(g, c) {
+  const pl = g.player, L = PIDS.filter(p => g.owner[p] === c); if (L.length < 3) return null;
+  return L.filter(p => !PROV[p].cap && GEO.adj[p].some(q => g.owner[q] === pl)).sort((a, b) => ((g.siege[b] || {}).by === pl) - ((g.siege[a] || {}).by === pl) || (g.fort[a] || 0) - (g.fort[b] || 0))[0] || null;
+}
+export function sulhYaz(g, c, r) {
+  const pl = g.player, A = g.c[pl], B = g.c[c], ad = COUNTRIES[c].short, L = [];
+  if (r.sehir && g.owner[r.sehir] === c) { setOwner(g, r.sehir, pl); g.stats.taken = (g.stats.taken || 0) + 1; L.push(PROV[r.sehir].name); logEv(g, PROV[r.sehir].name + _t(" sulhla alındı"), _t`${PROV[r.sehir].name} barış masasında devletin oldu.`, "fetih", [pl, c]); }
+  makePeace(g, pl, c);
+  if (r.altin) { A.gold += r.altin; B.gold = Math.max(0, B.gold - r.altin); L.push("+" + fmtN(r.altin) + _t(" bin altın")); }
+  if (r.hediye) { A.gold -= r.hediye; B.gold += r.hediye; L.push("−" + fmtN(r.hediye) + _t(" bin altın")); }
+  if (r.harac) { g.tributes.push({ from: c, to: pl, amt: r.harac, until: monthIdx(g) + 120 }); L.push(_t`yılda ${fmtN(r.harac)} bin haraç`); }
+  if (r.esir) { A.unrest = Math.max(0, A.unrest - 0.02); L.push(_t("esirler döndü")); }
+  A.pres += 2 + (r.esir ? 2 : 0) + (r.sehir ? 4 : 0) + (r.harac ? 3 : 0) - (r.hediye ? 4 : 0);
+  return _t`${ad} ile sulh imzalandı.` + (L.length ? " " + L.join(" · ") : "");
+}
 // Diplomasi — dönüş: {ok, text}
 export function diplo(g, kind, a, b) {
   const A = g.c[a], B = g.c[b], NB = COUNTRIES[b].short;

@@ -31,6 +31,8 @@ function ensureDom() {
   });
 }
 // secim: ilk sahnede oyuncunun seçtiği cevap uygulanmadan hemen önce çağrılır
+let sulhKanca = null;
+export const sulhBagla = f => { sulhKanca = f; };
 export function showCourt(scene, g, done, secim = null) {
   ensureDom();
   CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
@@ -110,6 +112,7 @@ function lockHelp(c) {
 }
 function choose(i) {
   const s = CU.scene, c = s && s.ch[i]; if (!c) return;
+  CU.son = c;
   if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const hep = s.gelSor && $("rwc-gel") && $("rwc-gel").checked;
@@ -133,7 +136,9 @@ function advance() {
 function finish() {
   const r = CU.result, done = CU.done;
   CU.scene = null; CU.result = null; $("rw-court").hidden = true;
-  if (done) done(r || {});
+  const son = CU.son, bit = () => done && done(r || {}); CU.son = null;
+  if (son && son.sulh && sulhKanca && !(r && r.died)) return sulhKanca(son.sulh, bit);   // art arda sahnelerde son karar pazarlıksa önce terazi
+  bit();
 }
 
 // ============================================================ çizim
