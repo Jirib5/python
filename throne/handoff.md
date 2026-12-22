@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.67.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.68.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.68.0 (lucid-dirac): Yeni `takip.js`: `takipVar()`, `takipAc(n)` (tek gece, `{ok, temiz}` ya da null döner), `takipOn()`; kayıt `S.w.takip = {n, son, bitti}`. Giriş: 20.30 sonrası `minuteListeners` duyurusu (`R.takip` → avlu) ve avludaki ★ seçenek. Sınama kancası `window.__tk`.
 - 1.67.0 (lucid-dirac): 1.67.0: `ogut.js` `ogutKoy(G, başlık)`: ekranın durumuna göre ilk uygun öğüt, düğmesi ekrandaki asıl düğmeyi tıklar. Tablo `O[id]`: [koşul, söz, seçici, ad?]. `keepScroll` ve iki `modal` sonrasında çağrılır, `ui.js` `modal` eskisini siler.
 - 1.66.0 (lucid-dirac): 1.66.0: `duello.js` (`swordDuel` aynı imzayla; `duel.js` artık kullanılmıyor, istersen silinebilir). Evreler: gir → kalk → carp → acik → kesik / yara → dur → son. Yön 0 sol, 1 tepe, 2 sağ. `kilic()` dışarı açık. Test: `window.__dl`. `yerdokun.js` `yerSakla` iş ve küçük oyunda rozeti gizler.
 - 1.65.0 (lucid-dirac): 1.65.0: `yerdokun.js`. Tablo `Y[yer]` = üç eşya: [x, y, yarıçap, ses, çizim(c, u), söz], ölçü flat.js'in 1200×800 sahnesi. `yerCiz` drawArt sonunda çizer, `yerDokun` #art dokunuşunu karşılar; ölçek `flat.js` `SON.M`. Kayıt `S.w.kesif[yer]` bit. Gece: flat.js `gece` (çarpma) + `isikSer` (kandil çevresi) + `GECE_KANDIL`.
