@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.55.0: Kararan güneş
+
+- **Kararan güneş:** her saltanatta bir kez güneş tutulur ve halk korkuyla meydana dolar. Kum saatinin son tanesi düşerken elini kaldırırsan güneş tam o anda döner. Erken ya da geç kalırsan meydanda gülenler olur.
+
 ## 1.54.0: Damlardan kaçış
 
 - **Damlardan kaçış:** nizam bitince yeniçeri sarayı basar. Gece kubbelerin üstünde koşar, dokunup atlar, basılı tutup kaftanla süzülürsün. Sahildeki kayığa varırsan taht sende kalır, hazinenin yarısı gider. Yakalanırsan ya da ikinci baskında saltanat biter.

@@ -2,6 +2,7 @@
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
 import { zehirSahne } from "./zehir.js";
 import { kacisSahne } from "./kacis.js";
+import { tutulmaSahne } from "./tutulma.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -708,6 +709,8 @@ export function courtMonth(g, R) {
   if (lastBreath(g, R)) return;
   // her saltanatta bir kez: üçüncü yıldan sonra, tertip küçükken de sofrada zehir çıkabilir (tertibin başı bilinmez)
   if (C.sehzade && !C.done.zehir && reignMonths(g) > 30 && !R.events.length && roll(0.012)) { C.done.zehir = 1; R.events.push({ court: zehirSahne(null) }); }
+  // her saltanatta bir kez güneş tutulur (yaz ayında; tutulma.js)
+  if (C.sehzade && !C.done.tutulma && reignMonths(g) > 14 && g.m >= 3 && g.m <= 8 && !R.events.length && roll(0.03)) { C.done.tutulma = 1; R.events.push({ court: tutulmaSahne() }); }
   // boş makamlar
   if (C.nextKaptan && !pasha(g, C.kaptan) && pasha(g, C.nextKaptan)) { C.kaptan = C.nextKaptan; C.nextKaptan = null; }
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
