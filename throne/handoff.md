@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.57.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.58.0 (funny-archimedes dalı; lucid-dirac 1.57.0 üstüne).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.58.0 (funny-archimedes): deneme turu düzeltmeleri. `film.js` `zulfikarCiz`, `books.js` "tac" süsü artık kavuk, `kusat.js` kadraj, `zehir.js` yazı yeri, `worldmap.js` Safevi güneşi, geniş ekran kutuları (`style.css`), `missing.py` iki harfli metinleri de sayar.
 - 1.57.0 (lucid-dirac): `kitapci.js` (`kitapAc`: tuvalde açılan kitap), `simge.js` (`simge(metin, kisi)`: düğme simgesi/yüzü), `#sc-cik` tek çıkış düğmesi. `realmui.js` içinde `FLOW` yalnızca testler için duruyor; hız ve durdurma kaldırıldı.
 - 1.56.0 (lucid-dirac): - `kanat.js`: `kanatVar/kanatBedel/kanatAc/kanatYaz`; kayıt `court.kanat = { at, ok }` (başarıdan sonra 72 ay, düşüşten sonra 10 ay bekler). Ajanda ve "Bugün" fırsatı `kanat`.
 - 1.55.0 (lucid-dirac): - `tutulma.js`: `tutulmaSahne()` (seçim `{ oyun: "tutulma" }`), puan `tutulmaPuan(fark)` (±0,4 sn tam, ±1 sn iyi). Genel kanca: `courtui.js` `oyunBagla`, `realmui.js` `OYUN` tablosu; karardan açılan yeni oyunlar buraya eklenir.

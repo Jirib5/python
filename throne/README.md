@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.58.0: Deneme turu düzeltmeleri
+
+- **Osmanlı görünüşü:** hücumda çağdaş ay yıldızlı bayrak yerine çatal ağızlı Zülfikarlı sancak dalgalanır; haritada Safevi bayrağında güneş vardır; Avrupa tacı simgesi yerine padişah kavuğu geldi (kitap kapağı, düğmeler, üst çubuk).
+- **Kitap:** geniş ekranda düğmeler sayfanın üstüne binmiyor, yatay telefonda kazanç yazısı kesilmiyor.
+- **Yazı tipi:** savaş başlığı, haritalar, saray etiketleri, kitaplık ve son sahnelerdeki yazılar artık oyunun kendi yazı tipiyle çizilir.
+- **Saray haritası:** daire adları ve uyarılar küçük ekranda birbirinin üstüne binmiyor.
+- **Geniş ekran:** "Bugün sarayda" kutusu ve Ordu ile Devlet kutucukları büyüdü, yazılar rahat okunuyor.
+- **Küçük oyunlar:** kuşatmada padişah ve kale kesilmiyor; zehirli lokmada yazı yüzleri örtmüyor.
+- **İngilizce:** kitap düğmesinde kalan "60 dk" çevrildi; çeviri aracı artık iki harfli metinleri de yakalıyor.
+
 ## 1.57.0: Gerçek kitap, simgeli düğmeler
 
 - **Gerçek kitap:** kütüphanede seçtiğin kitap raftan süzülüp önünde açılır; sayfaları parmağınla çevirirsin, okudukça mürekkep belirir. Çevre bulanıktır, "Oku" düğmesi kitabın altında, bulanık alandadır.

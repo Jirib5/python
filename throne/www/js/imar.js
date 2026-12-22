@@ -401,7 +401,7 @@ function drawMap(ctx, w, h, t) {
     if (c.z > 0.7 || P.inc >= 8 || sel || hov) ad.push({ P, r, on: sel || hov });
   }
   const fs = Math.max(9, 12 / Math.sqrt(c.z)) / c.z * 1.3, dolu = [];
-  ctx.font = `600 ${fs}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
   ad.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.P.inc - a.P.inc);
   for (const { P, r, on } of ad) {
     const y = P.y + r + 2 / c.z, en = ctx.measureText(P.name).width / 2, k = [P.x - en, y, P.x + en, y + fs];
@@ -514,7 +514,7 @@ function landmark(x, p, g, t, c) {
 }
 function lbl(x, s, cx, cy, c, hi) {
   const fs = Math.max(10, 13 / Math.sqrt(c.z)) / c.z * 1.2;
-  x.font = `600 ${fs}px Georgia, serif`; x.textAlign = "center"; x.textBaseline = "bottom";
+  x.font = `600 ${fs}px Spectral, Georgia, serif`; x.textAlign = "center"; x.textBaseline = "bottom";
   const tw = x.measureText(s).width + 10 / c.z;
   x.fillStyle = hi ? "rgba(120,30,20,.92)" : "rgba(26,6,10,.66)"; x.fillRect(cx - tw / 2, cy - fs - 4 / c.z, tw, fs + 4 / c.z);
   x.fillStyle = "#f3e3c0"; x.fillText(s, cx, cy - 1 / c.z);

@@ -221,14 +221,14 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40, zemin = null, ust
           const f = fx[i], d = (now - f.at) / 1000;
           if (f.kind === "arrow") { if (d > 0.5) { fx.splice(i, 1); continue; } const k = Math.min(1, d / 0.11), sx = w * 0.5, sy = h * 1.02, x = sx + (f.x - sx) * k, y = sy + (f.y - sy) * k; ctx.strokeStyle = "#3a2414"; ctx.lineWidth = Math.max(2, Z * 0.006); ctx.beginPath(); ctx.moveTo(x - (f.x - sx) * 0.08, y - (f.y - sy) * 0.08); ctx.lineTo(x, y); ctx.stroke(); }
           else if (f.kind === "dust") { if (d > 0.5) { fx.splice(i, 1); continue; } for (let j = 0; j < 5; j++) E(ctx, `rgba(200,180,130,${0.6 * (1 - d * 2)})`, f.x + Math.cos(j) * d * Z * 0.08, f.y - d * Z * 0.04 * (j % 2 + 1), Z * 0.01, Z * 0.008); }
-          else if (f.kind === "txt") { if (d > 1.1) { fx.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - d / 1.1; ctx.font = `700 ${Math.round(Z * 0.05)}px Georgia, serif`; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(f.t, f.x, f.y - d * Z * 0.08); ctx.fillStyle = f.bad ? "#ff8a7a" : "#ffe9a8"; ctx.fillText(f.t, f.x, f.y - d * Z * 0.08); ctx.restore(); }
+          else if (f.kind === "txt") { if (d > 1.1) { fx.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - d / 1.1; ctx.font = `700 ${Math.round(Z * 0.05)}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(f.t, f.x, f.y - d * Z * 0.08); ctx.fillStyle = f.bad ? "#ff8a7a" : "#ffe9a8"; ctx.fillText(f.t, f.x, f.y - d * Z * 0.08); ctx.restore(); }
         }
         // üst şerit: kalan süre, ok, puan
         ctx.fillStyle = "rgba(20,6,10,.55)"; ctx.fillRect(0, 0, w, Z * 0.085);
-        ctx.font = `600 ${Math.round(Z * 0.045)}px Georgia, serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2dfb0";
+        ctx.font = `600 ${Math.round(Z * 0.045)}px Spectral, Georgia, serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2dfb0";
         ctx.textAlign = "left"; ctx.fillText("⏳ " + Math.ceil(tl) + "   ➶ " + left, Z * 0.03, Z * 0.043);
         ctx.textAlign = "right"; ctx.fillText(score + _t(" puan") + (combo > 1 ? "  ×" + Math.min(1.5, 1 + (combo - 1) * 0.1).toFixed(1) : ""), w - Z * 0.03, Z * 0.043);
-        if (done && !yoldas) { ctx.fillStyle = `rgba(20,6,10,${Math.min(0.6, (now - endAt) / 800)})`; ctx.fillRect(0, 0, w, h); ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = `700 ${Math.round(Z * 0.08)}px Georgia, serif`; ctx.fillText(_t("Av bitti"), w / 2, h * 0.45); ctx.font = `500 ${Math.round(Z * 0.05)}px Georgia, serif`; ctx.fillText(score + _t(" puan"), w / 2, h * 0.56); }
+        if (done && !yoldas) { ctx.fillStyle = `rgba(20,6,10,${Math.min(0.6, (now - endAt) / 800)})`; ctx.fillRect(0, 0, w, h); ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = `700 ${Math.round(Z * 0.08)}px Spectral, Georgia, serif`; ctx.fillText(_t("Av bitti"), w / 2, h * 0.45); ctx.font = `500 ${Math.round(Z * 0.05)}px Spectral, Georgia, serif`; ctx.fillText(score + _t(" puan"), w / 2, h * 0.56); }
       });
       if (!done || now - endAt < 1800) raf = requestAnimationFrame(frame);
     }

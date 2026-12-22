@@ -244,7 +244,12 @@ export function drawPalace(ctx, w, h, top, o) {
   if (autumn) { for (let i = 0; i < 18; i++) { const x = (rnd(i) * SW + t * 30 * (0.5 + rnd(i + 2))) % SW, y = ((rnd(i + 7) * SH + t * 22) % SH); c.fillStyle = i % 2 ? "#c9822e" : "#a8501e"; c.beginPath(); c.ellipse(x, y, 3, 1.6, t + i, 0, TAU); c.fill(); } }
 
   // daire tabelaları
-  const fs = Math.max(12.5, 9.5 / V.s);
+  const fs = Math.max(12.5, 9.5 / V.s), adY = {}, isY = {}, yalin = {}, dolu = [];
+  // etiketler birbirine binmesin: önce adlar, sonra uyarılar yer tutar; dolu yere gelen yukarı ya da aşağı kayar
+  const yerBul = (x, y, w, h) => { for (const k of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) { const y1 = y + k * h; if (!dolu.some(d => x < d[0] + d[2] && d[0] < x + w && y1 < d[1] + d[3] && d[1] < y1 + h)) { dolu.push([x, y1, w, h]); return k * h; } } return null; };
+  const f3 = Math.max(10, 8.5 / V.s);
+  if (o.adlar) { c.font = `600 ${f3}px Spectral, Georgia, serif`; for (const H of HALLS) if (!kilit.has(H.id) || o.sec === H.id) { const w = c.measureText(H.n()).width + 10; adY[H.id] = yerBul(H.x + H.w / 2 - w / 2, H.y + H.h - f3 * 1.05, w, f3 * 1.5); } }
+  if (o.badges) { c.font = `700 ${fs * 0.72}px Spectral, Georgia, serif`; for (const H of HALLS) { const B = o.badges[H.id]; if (B) { const [qx, qy] = qPos(H), qr = Math.max(7, 10 / V.s), R = fs * 0.67, w = B.l ? c.measureText(B.l).width + 15 : 0; const k = yerBul(qx + qr - 2 - R, qy - qr - 2 - R, R * 2 + w, R * 2); isY[H.id] = k || 0; if (k == null) yalin[H.id] = 1; } } }
   for (const H of HALLS) {
     const hov = o.hover === H.id, B = o.badges && o.badges[H.id], LK = kilit.has(H.id);
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
@@ -254,12 +259,12 @@ export function drawPalace(ctx, w, h, top, o) {
     if (!LK && !o.adlar) {
     c.fillStyle = LK ? "rgba(40,30,26,.75)" : "rgba(26,6,10,.82)"; c.beginPath(); c.arc(qx, qy, qr * pulse, 0, TAU); c.fill();
     c.strokeStyle = LK ? "#9a8a74" : "#e8c27a"; c.lineWidth = 1.4 / V.s; c.stroke();
-    c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
+    c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
     }
     const lx = qx - qr, ly = qy - qr, tw = qr * 2;
     if (LK) {   // kilit etiketi: ne kadar beklediği ya da kurulabileceği yazar
       const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = vakit ? _t`${o.ay(H.id)} ay` : o.adlar ? "" : _t("Kur"), f2 = Math.max(10.5, 9 / V.s);
-      c.font = `700 ${f2}px Georgia, serif`; c.textBaseline = "middle";
+      c.font = `700 ${f2}px Spectral, Georgia, serif`; c.textBaseline = "middle";
       const r = f2 * 0.78, w0 = r * 2.1 + c.measureText(yz).width + f2 * 0.6, kx = H.x + H.w / 2 - w0 / 2, ky = H.y + H.h * 0.62, col = vakit ? "#cdbb98" : "#f0cc74";
       c.fillStyle = "rgba(34,16,10,.88)"; roundRect(c, kx, ky - r, w0, r * 2, r); c.fill(); c.strokeStyle = col; c.lineWidth = 1.2 / V.s; c.stroke();
       const lx0 = kx + r * 1.15; c.lineWidth = 1.3;
@@ -268,23 +273,23 @@ export function drawPalace(ctx, w, h, top, o) {
       c.textAlign = "left"; c.fillText(yz, kx + r * 2, ky + 0.5); c.textAlign = "center";
     }
     if (o.adlar && !hov && (!LK || o.sec === H.id)) {   // "Adlar" açıkken her dairenin adı altında yazar
-      const f3 = Math.max(10, 8.5 / V.s), ad = H.n(); c.font = `600 ${f3}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
-      const w3 = c.measureText(ad).width + 10, y3 = H.y + H.h - f3 * 0.3;
+      const ad = H.n(); c.font = `600 ${f3}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      const w3 = c.measureText(ad).width + 10, y3 = H.y + H.h - f3 * 0.3 + (adY[H.id] || 0);
       c.fillStyle = "rgba(26,6,10,.8)"; roundRect(c, H.x + H.w / 2 - w3 / 2, y3 - f3 * 0.75, w3, f3 * 1.5, 5); c.fill(); c.fillStyle = LK ? "#cdbb98" : "#f3e3c0"; c.fillText(ad, H.x + H.w / 2, y3 + 0.5);
     }
     if (hov) {
-      c.font = `600 ${fs}px Georgia, serif`;
+      c.font = `600 ${fs}px Spectral, Georgia, serif`;
       const label = H.n(), lw = c.measureText(label).width + 14, bx0 = H.x + H.w / 2 - lw / 2, by0 = H.y + H.h - fs - 4;
       c.fillStyle = "rgba(120,30,20,.92)"; roundRect(c, bx0, by0, lw, fs + 6, 6); c.fill(); c.strokeStyle = "rgba(232,194,122,.6)"; c.lineWidth = 1 / V.s; c.stroke();
       c.fillStyle = "#f3e3c0"; c.fillText(label, H.x + H.w / 2, by0 + (fs + 6) / 2 + 0.5);
-      if (H.s) { const sub = LK || !H.s2 ? H.s() : H.s2(); c.font = `italic ${fs * 0.9}px Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, by0 + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, by0 + fs + 8 + (fs + 4) / 2); }
+      if (H.s) { const sub = LK || !H.s2 ? H.s() : H.s2(); c.font = `italic ${fs * 0.9}px Spectral, Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, by0 + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, by0 + fs + 8 + (fs + 4) / 2); }
     }
     if (B) {
-      const bx = lx + tw - 2, by = ly - 2, r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
+      const bx = lx + tw - 2, by = ly - 2 + (isY[H.id] || 0), r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
       c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill(); c.strokeStyle = "#f3e3c0"; c.lineWidth = 1.5 / V.s; c.stroke();
       c.fillStyle = "#fff"; c.font = `700 ${fs * 0.8}px system-ui, sans-serif`; c.fillText(B.t, bx, by + 0.5);
-      if (B.l) {   // tek kelimelik etiket: ne beklediğini söyler (1.15)
-        c.font = `700 ${fs * 0.72}px Georgia, serif`; const lw2 = c.measureText(B.l).width + 12, lx2 = bx + r + 3, ly2 = by - fs * 0.48;
+      if (B.l && !yalin[H.id]) {   // tek kelimelik etiket: ne beklediğini söyler (1.15)
+        c.font = `700 ${fs * 0.72}px Spectral, Georgia, serif`; const lw2 = c.measureText(B.l).width + 12, lx2 = bx + r + 3, ly2 = by - fs * 0.48;
         c.fillStyle = B.c || "#c0392b"; roundRect(c, lx2, ly2, lw2, fs * 0.96, fs * 0.48); c.fill();
         c.fillStyle = "#fff6e6"; c.textAlign = "left"; c.fillText(B.l, lx2 + 6, by + 0.5); c.textAlign = "center";
       }
@@ -312,8 +317,8 @@ export function drawPalace(ctx, w, h, top, o) {
     ctx.restore();
     if (a > 0.3) {
       const q = (a - 0.3) / 0.7, fs = Math.max(20, Math.min(34, w * 0.035)), my2 = Math.min(h * 0.5, V.oy + SH * V.s * 0.5); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = q;
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(14,10,24,.7)"; ctx.fillStyle = "#f3e3c0"; ctx.font = `600 ${fs}px Georgia, serif`; ctx.strokeText(o.nightText || "", w / 2, my2); ctx.fillText(o.nightText || "", w / 2, my2);
-      if (o.mevsimYeni) { ctx.font = `italic ${fs * 0.72}px Georgia, serif`; ctx.fillStyle = "#e8c27a"; ctx.strokeText(o.mevsimYeni, w / 2, my2 + fs * 1.15); ctx.fillText(o.mevsimYeni, w / 2, my2 + fs * 1.15); }
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(14,10,24,.7)"; ctx.fillStyle = "#f3e3c0"; ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.strokeText(o.nightText || "", w / 2, my2); ctx.fillText(o.nightText || "", w / 2, my2);
+      if (o.mevsimYeni) { ctx.font = `italic ${fs * 0.72}px Spectral, Georgia, serif`; ctx.fillStyle = "#e8c27a"; ctx.strokeText(o.mevsimYeni, w / 2, my2 + fs * 1.15); ctx.fillText(o.mevsimYeni, w / 2, my2 + fs * 1.15); }
       ctx.globalAlpha = 1;
     }
   }

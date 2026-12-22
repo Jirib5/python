@@ -234,12 +234,12 @@ function drawMontage(ctx, w, h, u) {
   ctx.fillStyle = band; ctx.fillRect(0, 0, w, h * 0.34);
   ctx.textAlign = "center";
   const a = Math.min(1, u / 1.2);
-  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.min(w * 0.1, Math.max(26, h * 0.075)) + _t("px Georgia, serif");
+  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.min(w * 0.1, Math.max(26, h * 0.075)) + _t("px Cormorant Garamond, Georgia, serif");
   ctx.fillText(_t("Cülûs-ı Hümayun"), w / 2, h * 0.13);
-  ctx.font = "italic " + Math.min(w * 0.05, Math.max(15, h * 0.035)) + _t("px Georgia, serif"); ctx.fillStyle = "#e8d2a0";
+  ctx.font = "italic " + Math.min(w * 0.05, Math.max(15, h * 0.035)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#e8d2a0";
   ctx.fillText(G.c.osm.ruler[0] + _t(" · Aralık 1574"), w / 2, h * 0.13 + Math.max(26, h * 0.055));
-  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.min(w * 0.045, Math.max(15, h * 0.032)) + _t("px Georgia, serif"); ctx.fillStyle = "#f4e7cc"; ctx.fillText(_t("\"Padişahım, devletinle bin yaşa!\""), w / 2, h * 0.27); }
-  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + _t("px Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, h * 0.96); }
+  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.min(w * 0.045, Math.max(15, h * 0.032)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#f4e7cc"; ctx.fillText(_t("\"Padişahım, devletinle bin yaşa!\""), w / 2, h * 0.27); }
+  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + _t("px Spectral, Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, h * 0.96); }
   ctx.globalAlpha = 1;
   if (u < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - u / 0.8})`; ctx.fillRect(0, 0, w, h); }
 }
@@ -786,7 +786,7 @@ function renderUst() {
   const st = (ad, v, cls = "") => `<div class="${cls}">${esc(ad)}<b>${v}</b></div>`, br = yildizVar(G);
   const h = `<div class="su-ay">${esc(MONTHS_TR[G.m])}</div><div class="su-y"><b>${G.y}</b><span>${br ? "★ " + esc(_t("Karar bekliyor")) : esc(seasonLabel(G)) + (C.sehzade ? " · " + esc(_t`${reignYear(G)}. yıl`) : "")}</span></div>
     <div class="su-st">${st(_t("Nizam"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}${st(_t("Şan"), Math.round(c.pres))}${st(_t("Ordu"), kfmt(armyTotal(G, G.player)), "su-o")}</div>
-    <button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
+    <button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.300 1-4 3-4.500"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
     <div class="rn-bar"><i></i></div>`;

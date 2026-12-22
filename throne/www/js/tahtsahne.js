@@ -45,9 +45,9 @@ function balon(c, a, t) {
   c.save(); c.translate(a.x, y);
   if (a.y) { const g = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 2.3); g.addColorStop(0, `rgba(255,214,110,${0.5 + 0.2 * Math.sin(t * 3)})`); g.addColorStop(1, "rgba(255,214,110,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 2.3, 0, TAU); c.fill(); }
   c.fillStyle = a.y ? "#ffe39a" : "#f6ead0"; c.strokeStyle = "#6a3a14"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, Math.PI * 0.62, Math.PI * 2.38); c.lineTo(0, r + 13); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = "#8a1f22"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${r * 1.15}px Georgia, serif`; c.fillText(a.i, 0, 2); c.restore();
+  c.fillStyle = "#8a1f22"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${r * 1.15}px Spectral, Georgia, serif`; c.fillText(a.i, 0, 2); c.restore();
 }
-function yazi(c, tx, x, y, fs, renk) { c.font = `600 ${fs}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = fs * 0.28; c.lineJoin = "round"; c.strokeStyle = "rgba(20,4,8,.85)"; c.strokeText(tx, x, y); c.fillStyle = renk; c.fillText(tx, x, y); }
+function yazi(c, tx, x, y, fs, renk) { c.font = `600 ${fs}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = fs * 0.28; c.lineJoin = "round"; c.strokeStyle = "rgba(20,4,8,.85)"; c.strokeText(tx, x, y); c.fillStyle = renk; c.fillText(tx, x, y); }
 // gelir: ay dönünce keseler Divan kapısından sandığa uçar
 function gelir(c, t, fs) {
   const u = t - S.para.t0; if (u > 2.2) { S.para = null; return; }

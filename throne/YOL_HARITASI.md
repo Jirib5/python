@@ -12,6 +12,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 
 ## Bitenler (son partiler)
 - 1.57.0: Gerçek kitap, simgeli düğmeler.
+- 1.58.0: Deneme turu düzeltmeleri (sancak, kavuk, kitap, geniş ekran).
 - 1.56.0: Galata'dan uçuş.
 - 1.55.0: Kararan güneş.
 - 1.54.0: Damlardan kaçış.

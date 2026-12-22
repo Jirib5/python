@@ -199,7 +199,7 @@ function title(ctx, w, h, text, fs, t) {
   const a = cik(t * 1.6);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(0, -(1 - a) * h * 0.05); ctx.textAlign = "center";
   ctx.fillStyle = "rgba(30,10,8,.55)"; ctx.fillRect(0, h * 0.06, w, fs * 2.2);
-  ctx.font = "600 " + fs * 1.2 + _t("px Georgia, serif"); ctx.fillStyle = "#f4e2b0"; ctx.fillText(text, w / 2, h * 0.06 + fs * 1.5);
+  ctx.font = "600 " + fs * 1.2 + _t("px Cormorant Garamond, Georgia, serif"); ctx.fillStyle = "#f4e2b0"; ctx.fillText(text, w / 2, h * 0.06 + fs * 1.5);
   ctx.restore();
 }
 export function drawBattle(ctx, w, h, b, t) {
@@ -224,13 +224,13 @@ export function drawBattle(ctx, w, h, b, t) {
     ctx.fillStyle = "rgba(26,6,10,.86)"; ctx.strokeStyle = "#d9b26a"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, ch, 14) : ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
     const W = b.win === "A" ? b.A : b.B;
-    ctx.textAlign = "center"; ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + fs * 1.5 + _t("px Georgia, serif");
+    ctx.textAlign = "center"; ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + fs * 1.5 + _t("px Cormorant Garamond, Georgia, serif");
     ctx.fillText(COUNTRIES[W.o].short + _t(" kazandı"), w / 2, y + fs * 1.9);
-    ctx.font = fs + _t("px Georgia, serif"); ctx.fillStyle = "#f4e7cc";
+    ctx.font = fs + _t("px Cormorant Garamond, Georgia, serif"); ctx.fillStyle = "#f4e7cc";
     const unit = b.kind === "naval" ? _t(" gemi") : _t(" asker");
     const line = s => COUNTRIES[s.o].short + ": " + fmtN(s.n0) + unit + _t(" → kayıp ") + fmtN(s.n0 - s.n1);
     ctx.fillText(line(b.A), w / 2, y + fs * 3.6); ctx.fillText(line(b.B), w / 2, y + fs * 5.0);
-    ctx.fillStyle = "#b09c7c"; ctx.font = "italic " + fs * 0.85 + _t("px Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, y + fs * 6.6);
+    ctx.fillStyle = "#b09c7c"; ctx.font = "italic " + fs * 0.85 + _t("px Cormorant Garamond, Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, y + fs * 6.6);
     ctx.restore();
   }
 }

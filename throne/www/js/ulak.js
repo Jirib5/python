@@ -85,7 +85,7 @@ function koridor(c, t, st) {
   const yer = [120, 330, 540, 742];
   for (const x of [120, 330, 540]) { B(c, "#8a7c62", x + 34, 40, 62, 620); B(c, "#b0a284", x + 40, 40, 16, 620); B(c, "#6a5c44", x + 22, 640, 86, 26); B(c, "#6a5c44", x + 22, 40, 86, 22); }
   const nx = st.adim >= 3 ? 1130 : 830; person(c, nx, 716, 262, { act: st.adim >= 3 ? "walk" : "stand", amp: st.adim >= 3 ? 0.3 : 1, t, dir: st.bak ? -1 : 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 7 });
-  if (st.don) { c.fillStyle = "#ffd060"; c.font = "700 44px Georgia"; c.textAlign = "center"; c.fillText(st.bak ? "!" : "…", nx, 420); }
+  if (st.don) { c.fillStyle = "#ffd060"; c.font = "700 44px Cormorant Garamond, Georgia"; c.textAlign = "center"; c.fillText(st.bak ? "!" : "…", nx, 420); }
   const x = st.px = (st.px ?? yer[0]) + (yer[st.adim] - (st.px ?? yer[0])) * 0.08, yur = Math.abs(yer[st.adim] - x) > 6;
   person(c, x, 752, 250, { act: yur ? "walk" : "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0, seed: 4.2 });
 }
