@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.69.0: Yaşayan gece
+
+- **Yaşayan gece:** Hava kararınca şehrin, kalenin ve caminin pencereleri tek tek yanar. Yeni hilal, kayan yıldızlar, yarasalar, yerde ince sis ve karanlıkta kırpılan gözler var.
+- Odanın penceresinden bakınca da şehrin ışıkları görünür.
+- Ahırdaki atın gövdesi ve şöminedeki ateş yeniden çizildi.
+
 ## 1.68.0: Gece takibi
 
 - **Gece takibi:** Üçüncü günden sonra geceleri dış avludan kukuletalı bir adam süzülür. Peşine düş: basılı tut yürü, bırak dur, "!" çıkınca kapı aralığına, ağaca ya da arabaya saklan.

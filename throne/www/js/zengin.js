@@ -4,6 +4,10 @@
 import { SEAS, mixc } from "./flat.js";
 
 const TAU = Math.PI * 2;
+// Gece yanan pencereler: evler çizilirken yerleri (ekran pikseli) buraya yazılır, karanlık indikten sonra flat.js yakar. Öne gelen ev arkasındakini örter.
+export const CAMLAR = { q: null };
+const camOrt = (c, x, y, w, h) => { const q = CAMLAR.q; if (!q || !q.length) return; const T = c.getTransform(), a = T.a * x + T.e, b = T.a * (x + w) + T.e, u = T.d * y + T.f, v = T.d * (y + h) + T.f, x0 = Math.min(a, b), x1 = Math.max(a, b); CAMLAR.q = q.filter(p => p[0] + p[2] < x0 || p[0] > x1 || p[1] + p[3] < u || p[1] > v); };
+const camYak = (c, x, y, w, h, k) => { const T = c.getTransform(); CAMLAR.q.push([Math.min(T.a * x + T.e, T.a * (x + w) + T.e), T.d * y + T.f, Math.abs(T.a) * w, T.d * h, k]); };
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const E = (c, col, x, y, rx, ry, a = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), a, 0, TAU); c.fill(); };
 const R = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
@@ -118,7 +122,7 @@ export function castle(ctx, x, y, s, t = 0, flagOn = true, flag, cami = true) {
     if (s > 50) { ctx.strokeStyle = L; ctx.lineWidth = Math.max(0.7, s * 0.004); ctx.stroke(); }
     ctx.strokeStyle = hat; ctx.lineWidth = Math.max(1, s * 0.01); for (const k of [0.28, 0.55, 0.8]) { ctx.beginPath(); ctx.moveTo(bx - bw * 0.52, top + bh * k); ctx.quadraticCurveTo(bx, top + bh * k + bw * 0.13, bx + bw * 0.52, top + bh * k); ctx.stroke(); }
     if (s > 110) { ctx.fillStyle = "rgba(80,62,36,.28)"; for (let q = 0; q < 12; q++) ctx.fillRect(bx - bw * 0.42 + rnd(q + i * 9) * bw * 0.78, top + bh * (0.08 + rnd(q + i * 5 + 40) * 0.86), bw * 0.13, Math.max(1, s * 0.007)); }
-    R(ctx, "#2e2116", bx - s * 0.006, top + bh * 0.15, s * 0.012, s * 0.04);
+    R(ctx, "#2e2116", bx - s * 0.006, top + bh * 0.15, s * 0.012, s * 0.04); if (CAMLAR.q && rnd(i * 7 + 3) > 0.4) camYak(ctx, bx - s * 0.007, top + bh * 0.15, s * 0.014, s * 0.04, i);
     cren(bx - bw * 0.54, bx + bw * 0.56, top, s * 0.024);
   }
   // kapı
@@ -130,6 +134,7 @@ const SIVA = ["#f3ead6", "#ead2a8", "#e6c4a0", "#dfe0cc", "#efdcc0", "#d9b890", 
 export function house(ctx, x, y, w, h, roof = "#a8452f", lit = false) {
   const id = Math.round(x * 7 + y * 3 + w), v = Math.floor(rnd(id) * 4), wall = SIVA[Math.floor(rnd(id + 5) * SIVA.length)], wd = ["#5a3a22", "#6a4426", "#4a3020"][Math.floor(rnd(id + 7) * 3)];
   const big = w > 34, top = y - h, mid = y - h * 0.44, jet = w * (v === 3 ? 0.02 : 0.07), x0 = x - jet, W2 = w + jet * 2;
+  camOrt(ctx, x0 - w * 0.08, top - w * 0.3, W2 + w * 0.16, h + w * 0.3);
   R(ctx, "#b5a485", x, mid, w, h * 0.44);
   if (big) { ctx.fillStyle = "rgba(80,64,44,.25)"; for (let i = 0; i < 9; i++) ctx.fillRect(x + rnd(id + i) * w * 0.86, mid + rnd(id + i + 30) * h * 0.4, w * 0.12, 1.4); }
   const dx = x + w * (v % 2 ? 0.14 : 0.62); ctx.fillStyle = wd; arch(ctx, dx, dx + w * 0.2, y - h * 0.33, y); ctx.fill(); if (big) { ctx.strokeStyle = dk(wd, 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(dx + w * 0.1, y - h * 0.3); ctx.lineTo(dx + w * 0.1, y); ctx.stroke(); }
@@ -141,6 +146,7 @@ export function house(ctx, x, y, w, h, roof = "#a8452f", lit = false) {
   const n = v === 2 ? 4 : 3, ph = (mid - top) * (v === 0 ? 0.6 : 0.52), py = top + (mid - top) * 0.24, pw = W2 * (v === 2 ? 0.13 : 0.16);
   for (let i = 0; i < n; i++) {
     const px = x0 + W2 * ((i + 0.5) / n) - pw / 2, on = lit && rnd(id + i * 3) > 0.35;
+    if (CAMLAR.q && rnd(id + i * 5 + 2) > (id % 3 ? 0.72 : 0.42)) camYak(ctx, px, py, pw, ph, id + i);
     if (big) R(ctx, wd, px - 1.4, py - 1.4, pw + 2.8, ph + 2.8);
     ctx.fillStyle = on ? "#ffcf6a" : "#4a4038"; if (v === 0) { arch(ctx, px, px + pw, py, py + ph); ctx.fill(); } else ctx.fillRect(px, py, pw, ph);
     if (big) { ctx.strokeStyle = on ? "rgba(120,70,20,.7)" : "rgba(214,184,132,.6)"; ctx.lineWidth = 0.8; ctx.beginPath(); for (let q = 1; q < 4; q++) { ctx.moveTo(px, py + ph * q / 4); ctx.lineTo(px + pw, py + ph * q / 4); } ctx.moveTo(px + pw / 2, py); ctx.lineTo(px + pw / 2, py + ph); ctx.stroke(); if (v === 3) { R(ctx, "#5a7a58", px - pw * 0.42, py, pw * 0.36, ph); R(ctx, "#5a7a58", px + pw * 1.06, py, pw * 0.36, ph); } }
@@ -160,6 +166,7 @@ export function mosque(ctx, x, y, s, t) {
   const dome = (cx, cy, r, h2) => { const g = ctx.createLinearGradient(cx - r, 0, cx + r, 0); g.addColorStop(0, lt(lead, 0.3)); g.addColorStop(0.5, lead); g.addColorStop(1, dk(lead, 0.68)); ctx.fillStyle = SEAS.snowy ? "#e9eef2" : g; ctx.beginPath(); ctx.ellipse(cx, cy, r, h2, 0, Math.PI, 0); ctx.fill();
     if (r > 16) { ctx.strokeStyle = "rgba(50,60,72,.35)"; ctx.lineWidth = 1; for (const k of [-0.6, -0.2, 0.2, 0.6]) { ctx.beginPath(); ctx.moveTo(cx + r * k, cy); ctx.quadraticCurveTo(cx + r * k * 0.8, cy - h2 * 0.8, cx, cy - h2); ctx.stroke(); } } };
   const alem = (cx, cy, k) => { ctx.strokeStyle = "#d2a93e"; ctx.lineWidth = Math.max(1, k * 0.12); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - k); ctx.stroke(); E(ctx, "#d2a93e", cx, cy - k * 0.4, k * 0.13, k * 0.15); ctx.beginPath(); ctx.arc(cx, cy - k * 1.12, k * 0.2, -0.9, Math.PI + 0.9); ctx.stroke(); };
+  camOrt(ctx, x - s * 0.44, y - s * 0.62, s * 0.88, s * 0.62);
   // minare
   const mx = x + s * 0.5, mw = s * 0.075, mh = s * 1.42;
   const gm = ctx.createLinearGradient(mx - mw / 2, 0, mx + mw / 2, 0); gm.addColorStop(0, lt(st, 0.3)); gm.addColorStop(1, dk(st, 0.74));
@@ -171,6 +178,7 @@ export function mosque(ctx, x, y, s, t) {
   R(ctx, st, x - s * 0.27, y - s * 0.45, s * 0.54, s * 0.12); dome(x, y - s * 0.45, s * 0.27, s * 0.25); alem(x, y - s * 0.7, s * 0.1);
   for (let i = 0; i < 7; i++) { ctx.fillStyle = "#4a4a50"; const px = x - s * 0.24 + i * s * 0.074; arch(ctx, px, px + s * 0.034, y - s * 0.43, y - s * 0.36); ctx.fill(); }
   R(ctx, st, x - s * 0.42, y - s * 0.35, s * 0.84, s * 0.35); R(ctx, dk(st, 0.85), x - s * 0.44, y - s * 0.355, s * 0.88, Math.max(1.5, s * 0.016));
+  if (CAMLAR.q) { for (const k of [-0.24, 0, 0.24]) camYak(ctx, x + k * s - s * 0.018, y - s * 0.31, s * 0.036, s * 0.055, x + k * 9); for (const i of [1, 3, 5]) camYak(ctx, x - s * 0.24 + i * s * 0.074, y - s * 0.42, s * 0.034, s * 0.055, x + i); camYak(ctx, mx - mw * 0.8, y - mh * 0.655, mw * 1.6, mh * 0.016, x + 4); }
   // son cemaat yeri
   for (let i = 0; i < 5; i++) { const a = x - s * 0.36 + i * s * 0.144; if (big) dome(a + s * 0.072, y - s * 0.205, s * 0.06, s * 0.045); ctx.fillStyle = "#5a4a3a"; arch(ctx, a + s * 0.014, a + s * 0.13, y - s * 0.18, y); ctx.fill(); if (big) { ctx.strokeStyle = "#a8554a"; ctx.lineWidth = Math.max(1, s * 0.01); ctx.setLineDash([s * 0.02, s * 0.02]); ctx.stroke(); ctx.setLineDash([]); } }
   if (big) { for (const k of [-0.24, 0, 0.24]) { ctx.fillStyle = "#3f5a72"; arch(ctx, x + k * s - s * 0.022, x + k * s + s * 0.022, y - s * 0.32, y - s * 0.255); ctx.fill(); } ctx.fillStyle = "#6a4426"; arch(ctx, x - s * 0.03, x + s * 0.03, y - s * 0.12, y); ctx.fill(); ctx.strokeStyle = ln; ctx.lineWidth = 1; ctx.strokeRect(x - s * 0.42, y - s * 0.35, s * 0.84, s * 0.35); }
