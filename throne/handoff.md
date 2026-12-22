@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.20.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.21.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.21.0 (lucid-dirac): cihanharita.js haritaAc(g, ay, em), H.T hedef seçimi, hedef, kacAy (endMonth yürüyüş payıyla aynı: ordu 210, donanma 520), emirVer; realm.js recallFleet.
 - 1.20.0 (lucid-dirac): realmui.js U.sonAy (kayda girmez); cihanharita.js haritaAc(g, ay), oynat, ozet; worldmap.js drawWorld anim yolları.
 - 1.19.0 (lucid-dirac): gelenek.js (gelenekIsle, gelenekYaz; sahnede `gel` kimliği); realm.js TAHRIR; court.js niyetSec; realmui.js ayIsle, arzTam, arzSeridi, U.yuru, U.mv; sarayview.js PAN, kaydir, mevsimSav; sim.js gec; worldmap.js galley.
 - 1.18.0 (funny-archimedes): insan.js bütün kol ve bacakların ortak çizimi (kapsul, dirsek, kol, ayakOn, KOL ölçüleri; yeni figürde bunları kullan); basortu.js Osmanlı başörtüsü; asker.js yandan asker ve atlı (worldmap.js soldier buna gider); el.js'te artık sleeve yok; art.js drawFigure person'a gider; scenes.js gerçek konuşan varken SAHNE.bos ile arka plandakileri çizmez; intro.js devletStep; cihanharita.js padişah haritası (haritaAc, haritaKapat, haritaAcik).

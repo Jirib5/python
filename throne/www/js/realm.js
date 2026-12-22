@@ -321,6 +321,13 @@ export function orderSail(g, fid, to, carryIds = []) {
   for (const id of f.carry) { const a = g.armies.find(x => x.id === id); a.path = []; a.ship = f.id; }
   return null;
 }
+// Donanmayı geri çağırır: çıktığı limana döner, içindeki ordu da karaya iner
+export function recallFleet(g, fid) {
+  const f = g.fleets.find(x => x.id === fid); if (!f || !f.path) return;
+  f.path = null; f.at = null;
+  for (const id of f.carry || []) { const a = g.armies.find(x => x.id === id); if (a) { a.p = f.p; a.ship = null; a.path = []; } }
+  f.carry = [];
+}
 export function recruit(g, c, p, n) {
   const k = g.c[c], cost = n / 1000 * 6;
   if (k.gold < cost) return _t("Hazine yetmiyor (") + Math.ceil(cost) + _t(" bin altın gerek).");

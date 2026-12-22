@@ -2720,3 +2720,7 @@ body.gec #clock { animation: gecNab .5s ease-in-out infinite alternate; } @keyfr
 #rwm-ay[hidden] { display: none; }
 body:has(#rw-cihan:not([hidden])) #advisor { visibility: hidden; }
 @media (max-width: 560px) { #rw-cihan .rwi-bar { flex-wrap: wrap; gap: 6px 8px; } #rw-cihan .rwi-bar > div:first-child { flex: 1 0 100%; } #rw-cihan .rwi-bar > .b { flex: 1; white-space: nowrap; } #rw-cihan .rwi-z { flex: 0 0 auto; } }
+/* 1.21: haritadan emir */
+.rwm-u { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .rwm-u > span { flex: 1 1 100%; font-size: 14px; color: var(--cream, #f4e7cc); } .rwm-u > span b { font-size: 15px; } .rwm-u .b { min-height: 40px; }
+#rwm-info { max-height: calc(100% - 130px); overflow-y: auto; }
+@media (orientation: landscape) { .rwm-u > span { flex: 0 1 auto; } }

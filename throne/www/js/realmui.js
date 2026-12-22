@@ -7,7 +7,7 @@ import { _t } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
-  orderMove, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
+  orderMove, recallFleet, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
   REALM_KEY, income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
   tradeWith, spied, neighbors, intentOf,
 } from "./realm.js";
@@ -1385,7 +1385,7 @@ function act(name, arg) {
   if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
-  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null);
+  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); } });
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();
@@ -1401,7 +1401,7 @@ function act(name, arg) {
   if (name === "split") { splitArmy(G, +arg); renderSide(); return; }
   if (name === "merge") { mergeHere(G, +arg); renderSide(); return; }
   if (name === "stop") { const a = G.armies.find(x => x.id === +arg); if (a) a.path = []; renderSide(); return; }
-  if (name === "fstop") { const f = G.fleets.find(x => x.id === +arg); if (f && f.path) { f.path = null; if (f.at != null) { /* en yakın kendi limanına */ } } renderSide(); return; }
+  if (name === "fstop") { recallFleet(G, +arg); saveRealm(); renderSide(); return; }
   if (name === "fsplit") { const f = G.fleets.find(x => x.id === +arg); if (f) { const h = Math.floor(f.n / 2); f.n -= h; G.fleets.push({ ...f, id: G.seq++, n: h, carry: [], path: null }); } renderSide(); return; }
   if (name === "rec") { const [p, n] = arg.split(":"); err(recruit(G, pl, p, +n)); renderAll(); return; }
   if (name === "ships") { const [p, n] = arg.split(":"); err(buildShips(G, pl, p, +n)); renderAll(); return; }

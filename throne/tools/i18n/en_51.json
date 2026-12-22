@@ -3674,5 +3674,13 @@
 "746d51a17ce3": "armies marched: {}",
 "579c5989aa0f": "fleets sailed: {}",
 "8ece039a4dc8": "battles: {}",
-"a95df55940bf": "cities changed hands: {}"
+"a95df55940bf": "cities changed hands: {}",
+"672b6d49d14b": "Where should the army march? Tap a city.",
+"78c782979b21": "Which port should the ships sail to? Tap a coastal city.",
+"35bd76dacda4": "Drag and zoom. To give an order, tap your own army or fleet.",
+"af09da5083ca": "You are already here.",
+"0f41eb526458": "Ships cannot go there; pick a port.",
+"35d51673408d": "Enemy city: a siege begins when the army arrives.",
+"5568f20166d7": "You are not at war with this state; the army will only camp there.",
+"fc2322ff5971": "Months to arrive: about {}"
 }

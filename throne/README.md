@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.21.0: Haritadan emir
+
+- Cihan haritasında kendi orduna ya da donanmana dokun: Yürüt, Gemiyle taşı, Yelken aç, Dur, Geri çağır. Hedef şehre dokununca yol, varış süresi ve şehrin sahibi görünür; emir onaydan sonra verilir.
+- Düzeltme: içinde asker olan donanma geri çağrılınca ordu gemide mahsur kalıyordu; artık limanda karaya iner.
+
 ## 1.20.0: Haritada yürüyen ordular
 
 - Cihan haritası açılınca geçen ay canlanır: ordular ve donanmalar yollarında ilerler, savaş yerleri ve el değiştiren şehirler görünür. Harita kendi birliklerine döner; "Geçen ay" düğmesi tekrar oynatır.
