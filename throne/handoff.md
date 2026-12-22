@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.26.2 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.27.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.27.0 (lucid-dirac): ogretici.js yeniden yazıldı. startTutorial({adimlar, kisi, ad}); `dur` alanı olan adım, koşul sağlanana dek rehberi gizleyip saati bırakır. map.js mapRect(id, canvas) yapının ekran kutusunu verir. realmui culusIntro SALTANAT() adımlarını açar; flowBlocked tutorialOn() da bakar.
 - 1.26.2 (lucid-dirac): menuAct exit ve slotMenu yildizVar denetimi. Sekme kapanırsa (pagehide) ★ işi hâlâ sadrazam karara bağlar.
 - 1.26.1 (lucid-dirac): .pn-sat small yalnız body.tips-on; menü kısaldı; "throne-rapor" ayarı kalktı.
 - 1.26.0 (lucid-dirac): js/sade.js iş kuyruğu (B.l bekleyen, B.sira ikinci ★), sayfa HTML'leri; realmui ISLER e.src, sayfaAc/renderSayfa/renderUst, huzuraAl; html.saltanat CSS'i style.css sonunda. Bekleyen işler kayda yazılmaz: pagehide/closeRealm hepsiniBirak.

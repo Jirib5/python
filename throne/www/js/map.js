@@ -10,6 +10,11 @@ export const MAP_EXTRAS = [];
 
 // Ekran noktası → harita birimi
 export function toMap(px, py) { return [(px - view.ox) / view.s, (py - view.oy) / view.s]; }
+// Bir yapının ekrandaki kutusu (öğretici gösterir)
+export function mapRect(id, cv) {
+  const p = PLACES[id]; if (!p || !cv) return null; const r = cv.getBoundingClientRect(), left = r.left + view.ox + p.x * view.s, top = r.top + view.oy + p.y * view.s;
+  return { left, top, width: p.w * view.s, height: p.h * view.s, right: left + p.w * view.s, bottom: top + p.h * view.s };
+}
 export function hitPlace(px, py) {
   const [x, y] = toMap(px, py);
   for (const e of MAP_EXTRAS) if (e.visible() && e.hit(x, y)) return e.id;

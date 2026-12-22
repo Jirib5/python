@@ -1,112 +1,120 @@
-// Öğretici: oyunun ekranını adım adım gösterir. Ekranın geri kalanı kararır, gösterilen yer altın bir
-// halkayla çevrilir ve bir ok onu gösterir. "Dokun" adımlarında oyuncu yalnızca o düğmeye basabilir;
-// başka yere dokunmak işe yaramaz, halka bir kez sallanır. İlk kartta ekranı özetleyen bir şema durur.
-// Saat rehber boyunca durur. Yeni oyunda bir kez kendiliğinden açılır; Ayarlar'dan yeniden açılabilir.
+// Öğretici (1.27): anlatmaz, yaptırır. Rehber kişi konuşur; oyuncu ilk işini baştan sona kendi eliyle bitirir:
+//   Gör (Bugün) → Git (Saray haritası) → Yap (bir iş seç). Ekranın geri kalanı kararır, dokunulacak yerde parmak durur.
+// "Dokun" adımlarında yalnız gösterilen yer çalışır. Yol ve sohbet sürerken rehber çekilir, saat akar; sonra geri gelir.
+// Yeni oyunda bir kez açılır; Ayarlar'dan yeniden açılabilir. Saltanatın ilk günü aynı düzenle kendi adımlarını gösterir.
 import { _t } from "./i18n.js";
-import { R } from "./state.js";
+import { S, R } from "./state.js";
+import { CHAR } from "./config.js";
+import { esc } from "./util.js";
+import { placeBlock } from "./sim.js";
+import { mapRect } from "./map.js";
+import { talkerCanvas } from "./talker.js";
 
 const $ = id => document.getElementById(id);
-const IC = {
-  saat: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  bugun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
-  saray: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
-  carsi: '<path d="M4 9l2-5h12l2 5M4 9h16v11H4zM4 9c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3M10 20v-5h4v5"/>',
-  aile: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1-5 3-5s4 2 4 5"/>',
-  gunluk: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
-  ozellik: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
-  akce: '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/>',
+const ADIM = () => [["👁", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
+const buyuk = a => `<div class="og-uc">${a.map(([i, n, x]) => `<div><i>${i}</i><b>${n}</b><small>${x}</small></div>`).join("")}</div>`;
+const acik = q => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 0; };
+const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
+
+// ph: üstteki Gör–Git–Yap şeridinde hangi adımda olduğu; dur: bu olana dek rehber çekilip bekler
+const SEHZADE = () => {
+  const ad = (S && S.p && S.p.name) || "", yap = !R.scene && S && S.p.loc !== "anne" && S.p.state === "uyanik" && !placeBlock("anne");
+  const uc = buyuk([["👁", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
+  const son = { card: true, last: true, ph: 3, t: _t("İşte bu kadar!"), x: _t("Gör, git, yap. Gerisi senin elinde, şehzadem."), extra: buyuk([["✦", _t("Görevler"), _t("Ne yapacağını bilemezsen")], ["☀", _t("Bugün"), _t("Kaçırılmayacak işler")], ["⚙", _t("Ayarlar"), _t("Bu rehber orada")]]) };
+  const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Sarayda her gün üç adımdır. İlkini birlikte yapalım."), extra: uc };
+  const gor = [{ sel: "#s-bugun .evl", hazir: () => { if (!acik("#s-bugun .evl")) document.querySelector('#nav [data-tab="bugun"]').click(); }, ph: 0, t: _t("Bugün sarayda"), x: _t("Güne hep buradan başla. ★ olanları kaçırma.") }];
+  const harita = { sel: '#nav [data-tab="saray"]', click: true, ph: 1, t: _t("Git"), x: yap ? _t("Annen seni görmek istiyor. Haritayı aç.") : _t("Bir yere gitmek için haritayı aç.") };
+  if (!yap) return [bas, ...(R.scene ? [] : [...gor, harita, { sel: "#map", ph: 1, t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Orada yapabileceğin işler çıkar.") }]), son];
+  return [bas, ...gor, harita,
+    { sel: "#map", rect: () => mapRect("anne", $("map")), tap: () => { const c = document.querySelector('[data-act="sel"][data-arg="anne"]'); if (c) c.click(); }, click: true, ph: 1, t: _t("Annenin dairesi"), x: _t("Gideceğin yere dokun.") },
+    { sel: '#map-panel [data-act="go"]', click: true, ph: 1, t: _t("Yola çık"), x: _t("Yol da zaman alır: üç dakika.") },
+    { dur: () => S.p.loc === "anne" && bosta() && acik('#sc-choices [data-choice="0"]'), sel: '#sc-choices [data-choice="0"]', click: true, ph: 2, t: _t("Yap"), x: _t("Bir iş seç. Ne kadar süreceği yanında yazar.") },
+    { dur: () => bosta() && acik("#stat"), sel: "#stat", ph: 2, t: _t("Hâlin"), x: _t("İş yaptıkça yorulursun. Yemek ve uyku seni toparlar.") },
+    son];
 };
-const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-
-// Ekranın özeti: üstte saat, yer, hâl ve akçe şeridi; solda sekmeler, her birinin ne işe yaradığı
-function summary() {
-  const tabs = [
-    ["bugun", _t("Bugün"), _t("Günün özeti ve sıradaki görev")],
-    ["saray", _t("Saray"), _t("Harita: bir yere dokun, Git'e bas")],
-    ["carsi", _t("Çarşı"), _t("Hediye, kıyafet, kitap, at takımı")],
-    ["aile", _t("Aile"), _t("Annen, baban, kardeşlerin, mektuplar")],
-    ["ozellik", _t("Özellikler"), _t("Akıl, kılıç, ok, binicilik, siyaset")],
-  ];
-  return `<div class="og-map">
-    <div class="og-top"><span>${icon("saat")}${_t("Saat")}</span><span>${_t("Tarih ve yer")}</span><span>${_t("Zihin · Beden · Sağlık")}</span><span>${icon("akce")}${_t("Akçe")}</span></div>
-    <div class="og-body"><div class="og-tabs">${tabs.map(([k, n, d]) => `<div class="og-tab">${icon(k)}<div><b>${n}</b><small>${d}</small></div></div>`).join("")}</div>
-    <div class="og-main"><b>${_t("Ana alan")}</b><small>${_t("Seçtiğin sekme burada açılır. Bir yere gidince orada yapabileceğin işler çıkar.")}</small></div></div>
-  </div>`;
-}
-
-const STEPS = () => [
-  { card: true, t: _t("Saraya hoş geldin"), x: _t("Ekran kısaca böyle. Dört adımda gezdireyim; \"Dokun\" diyorsam oraya dokun."), extra: summary() },
-  { sel: "#stat", t: _t("Hâlin"), x: _t("Üstte saat, yer, hâlin ve akçen durur. Her iş saat yer; yorulunca yemek ve uyku toparlar.") },
-  { sel: '#nav [data-tab="saray"]', click: true, t: _t("Saray"), x: _t("Sarayın haritası burada. Dokun.") },
-  { sel: "#map", t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Her yerde başka işler ve insanlar var.") },
-  { sel: '#nav [data-tab="bugun"]', click: true, t: _t("Bugün"), x: _t("Her gün buradan başlarsın. Dokun.") },
-  { card: true, t: _t("Hazırsın"), x: _t("Görevler birer birer gelecek. Bu rehber Ayarlar'da."), last: true },
+export const SALTANAT = () => [
+  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
+  { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Ötekileri sadrazama bırakabilirsin.") },
+  { sel: '#rw-nav [data-nav="devlet"]', t: _t("Devlet"), x: _t("Hazine, divan, halk ve yeniçeri burada. Kızaran kart ilgi ister.") },
+  { sel: '#rw-ust [data-rw="next"]', t: _t("Zaman"), x: _t("Aylar akar; beklemek istemezsen buna bas.") , last: true },
 ];
 
 const CSS = `
 #og{position:fixed;inset:0;z-index:2147483000;font-family:inherit}
+#og.bekle{pointer-events:none}#og.bekle>*{opacity:0;pointer-events:none}
 #og .og-catch{position:absolute;inset:0;cursor:default}
-#og .og-hole{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(8,2,4,.78);pointer-events:none;transition:all .35s ease}
-#og .og-ring{position:absolute;border:3px solid #E8C27A;border-radius:50%;pointer-events:none;box-shadow:0 0 18px rgba(232,194,122,.7),inset 0 0 12px rgba(232,194,122,.35);animation:ogp 1.4s ease-in-out infinite;transition:all .35s ease}
+#og .og-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,2,4,.72);pointer-events:none;transition:all .35s ease}
+#og .og-ring{position:absolute;border:3px solid #E8C27A;border-radius:14px;pointer-events:none;box-shadow:0 0 18px rgba(232,194,122,.7);animation:ogp 1.4s ease-in-out infinite;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease}
 #og .og-ring.shake{animation:ogs .35s linear}
-@keyframes ogp{50%{transform:scale(1.06);box-shadow:0 0 30px rgba(232,194,122,.95),inset 0 0 12px rgba(232,194,122,.35)}}
+@keyframes ogp{50%{box-shadow:0 0 34px rgba(232,194,122,1)}}
 @keyframes ogs{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#og svg.og-arrow{display:none!important;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#og .og-tip{position:absolute;max-width:min(380px,calc(100vw - 24px));background:linear-gradient(180deg,#4a0f1e,#2a0710);border:1px solid #E8C27A;border-radius:14px;padding:14px 16px 12px;color:#F4E7CC;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:left .35s ease,top .35s ease}
-#og .og-tip.card{max-width:min(620px,calc(100vw - 24px))}
-#og .og-tip{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
-#og .og-tip .og-row{position:sticky;bottom:-12px;margin:0 -16px -12px;padding:8px 16px 10px;background:#2a0710;border-top:1px solid rgba(232,194,122,.25)}
-@media (max-height:500px){#og .og-tabs{display:grid;grid-template-columns:1fr 1fr}#og .og-tab small{display:none}#og .og-tip p{font-size:14px;margin-bottom:6px}#og .og-map{margin:2px 0 8px}#og .og-tip h3{font-size:20px;margin-bottom:2px}}
-#og .og-tip h3{margin:0 0 6px;font-family:"Cormorant Garamond",serif;font-size:24px;color:#E8C27A;font-weight:600}
-#og .og-tip p{margin:0 0 10px;line-height:1.45;font-size:15px}
-#og .og-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
-#og .og-n{font-size:12px;color:#B09C7C}
-#og .og-go{background:linear-gradient(180deg,#a8452f,#7a2a1e);color:#F4E7CC;border:1px solid #E8C27A;border-radius:10px;padding:8px 18px;font:inherit;font-size:15px;cursor:pointer;min-height:40px}
-#og .og-tap{color:#E8C27A;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
-#og .og-tap i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#E8C27A;animation:ogp 1s infinite}
-#og .og-skip{background:none;border:0;color:#B09C7C;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px}
-#og .og-map{border:1px solid rgba(232,194,122,.4);border-radius:10px;overflow:hidden;margin:4px 0 12px;font-size:12px;background:rgba(0,0,0,.25)}
-#og .og-top{display:flex;gap:6px;padding:7px 8px;background:rgba(232,194,122,.12);border-bottom:1px solid rgba(232,194,122,.3);flex-wrap:wrap}
-#og .og-top span{display:flex;align-items:center;gap:4px;padding:3px 8px;border:1px dashed rgba(232,194,122,.5);border-radius:7px;color:#E8C27A}
-#og .og-body{display:flex}
-#og .og-tabs{display:flex;flex-direction:column;gap:4px;padding:6px;border-right:1px solid rgba(232,194,122,.3);flex:0 0 58%}
-#og .og-tab{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:7px;background:rgba(232,194,122,.06)}
-#og .og-tab b,#og .og-main b{display:block;color:#E8C27A;font-size:13px}
-#og .og-tab small,#og .og-main small{color:#CDB894;line-height:1.3}
-#og svg{width:18px;height:18px;flex:none;fill:none;stroke:#E8C27A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#og .og-main{flex:1;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center}
-body.og-on #toasts{visibility:hidden}
-@media (max-width:520px){#og .og-body{flex-direction:column}#og .og-tabs{flex:none;border-right:0;border-bottom:1px solid rgba(232,194,122,.3)}#og .og-tip p{font-size:14px}}
+#og .og-el{position:absolute;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));animation:oge 1s ease-in-out infinite;transition:left .35s ease,top .35s ease}
+@keyframes oge{50%{transform:translateY(9px)}}
+#og .og-tip{position:absolute;box-sizing:border-box;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow-y:auto;background:linear-gradient(180deg,#4a0f1e,#2a0710);border:1px solid #E8C27A;border-radius:16px;padding:12px 14px;color:#F4E7CC;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:left .35s ease,top .35s ease}
+#og .og-tip.card{width:min(600px,calc(100vw - 24px));padding:16px 18px}
+#og .og-ust{display:flex;gap:12px;align-items:center}
+#og .og-kisi{flex:none;width:66px;height:78px;border-radius:12px;box-shadow:0 0 0 1.5px #d8b060}
+#og .card .og-kisi{width:88px;height:104px}
+#og .og-soz{flex:1;min-width:0}
+#og .og-ad{display:block;font-size:12px;color:#CDB894;letter-spacing:.03em}
+#og h3{margin:0 0 2px;font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.1;color:#E8C27A;font-weight:600}
+#og .card h3{font-size:27px}
+#og p{margin:0;line-height:1.35;font-size:16px}
+#og .og-yol{display:flex;align-items:center;gap:6px;flex:1}
+#og .og-yol span{font-size:12.5px;padding:2px 9px;border-radius:11px;background:rgba(0,0,0,.3);color:#B09C7C;white-space:nowrap}
+#og .og-yol span.on{background:#E8C27A;color:#2a0710;font-weight:700}#og .og-yol span.ok{color:#9fd88a}
+#og .og-row{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px}
+#og .og-go{background:linear-gradient(180deg,#a8452f,#7a2a1e);color:#F4E7CC;border:1px solid #E8C27A;border-radius:12px;padding:8px 22px;font:inherit;font-size:16px;cursor:pointer;min-height:44px}
+#og .og-tap{color:#E8C27A;font-weight:600;font-size:15px;white-space:nowrap}
+#og .og-skip{background:none;border:0;color:#B09C7C;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:40px;padding:6px}
+#og .card .og-skip{margin-right:auto}
+#og .og-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#og .og-uc div{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(232,194,122,.3)}
+#og .og-uc i{font-style:normal;font-size:30px;line-height:1.1}#og .og-uc b{font-family:"Cormorant Garamond",serif;font-size:20px;color:#E8C27A}#og .og-uc small{font-size:13px;line-height:1.25;color:#CDB894}
+body.og-on #toasts,body.og-on #advisor{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#og *{animation:none!important;transition:none!important}}
 `;
 
 let st = null;
+// o: { adimlar, kisi, ad, done }
 export function startTutorial(o = {}) {
   if (st) return;
   if (!$("og-css")) { const s = document.createElement("style"); s.id = "og-css"; s.textContent = CSS; document.head.appendChild(s); }
   const root = document.createElement("div"); root.id = "og"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
-  root.innerHTML = `<div class="og-catch"></div><div class="og-hole"></div><div class="og-ring"></div><svg class="og-arrow"><defs><marker id="og-ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E8C27A"/></marker></defs><path d="" stroke="#E8C27A" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#og-ah)" stroke-dasharray="10 8"/></svg><div class="og-tip"></div>`;
+  root.innerHTML = `<div class="og-catch"></div><div class="og-hole"></div><div class="og-ring"></div><div class="og-el" aria-hidden="true">👆</div><div class="og-tip"></div>`;
   document.body.appendChild(root);
   const wasPaused = R.paused; R.paused = true; document.body.classList.add("og-on");
-  st = { i: 0, steps: STEPS(), root, wasPaused, done: o.done };
+  st = { i: 0, steps: o.adimlar || SEHZADE(), kisi: o.kisi || "ferhad", ad: o.ad || (CHAR.ferhad && CHAR.ferhad.name) || "", yol: !o.adimlar, root, wasPaused, done: o.done };
   root.querySelector(".og-catch").addEventListener("click", ev => {
-    const s = st.steps[st.i], el = s.sel && document.querySelector(s.sel);
-    if (s.click && el) {
-      const r = el.getBoundingClientRect();
-      if (ev.clientX >= r.left - 6 && ev.clientX <= r.right + 6 && ev.clientY >= r.top - 6 && ev.clientY <= r.bottom + 6) { el.click(); return next(); }
-    }
+    const s = st.steps[st.i], r = s.click && hedef(s);
+    if (r && ev.clientX >= r.left - 8 && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8 && ev.clientY <= r.bottom + 8) return bas(s);
     const ring = root.querySelector(".og-ring"); ring.classList.remove("shake"); void ring.offsetWidth; ring.classList.add("shake");
   });
   addEventListener("resize", place); addEventListener("keydown", key, true);
   show();
 }
+const hedef = s => { const e = s.sel && document.querySelector(s.sel); if (!e) return null; const r = (s.rect && s.rect()) || e.getBoundingClientRect(); return r.width > 0 ? r : null; };
+function bas(s) { if (s.tap) s.tap(); else { const e = document.querySelector(s.sel); if (e) e.click(); } next(); }
 function key(e) {
-  if (!st) return;
+  if (!st || st.root.classList.contains("bekle")) return;
   const s = st.steps[st.i];
-  if ((e.key === "Enter" || e.key === " ") && !s.click) { e.preventDefault(); e.stopPropagation(); next(); }
-  else if (e.key === "Enter" && s.click) { e.preventDefault(); e.stopPropagation(); const el = document.querySelector(s.sel); if (el) el.click(); next(); }
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); if (s.click) bas(s); else next(); }
   else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); }
 }
-function next() { if (!st) return; st.i++; if (st.i >= st.steps.length) return end(); setTimeout(show, 60); }
+function next() {
+  if (!st) return; st.i++; if (st.i >= st.steps.length) return end();
+  const s = st.steps[st.i], me = st;
+  if (!s.dur) return void setTimeout(() => st === me && show(), 120);
+  // yol ya da sohbet sürüyor: rehber çekilir, saat akar
+  me.root.classList.add("bekle"); R.paused = false; let n = 0;
+  const iv = setInterval(() => {
+    if (st !== me) return clearInterval(iv);
+    n++; if (!s.dur() && n < 200) return;
+    clearInterval(iv); R.paused = true; me.root.classList.remove("bekle");
+    if (n >= 200) st.i = st.steps.length - 1;   // beklenen olmadı: takılmadan son karta geç
+    show();
+  }, 150);
+}
 function end() {
   if (!st) return;
   const { root, wasPaused, done } = st; st = null;
@@ -115,50 +123,34 @@ function end() {
   if (done) done();
 }
 function show() {
-  const s = st.steps[st.i], tip = st.root.querySelector(".og-tip"), real = st.steps.filter(x => !x.card).length, n = st.steps.slice(0, st.i + 1).filter(x => !x.card).length;
+  if (!st) return;
+  const s = st.steps[st.i], tip = st.root.querySelector(".og-tip");
+  if (s.hazir) s.hazir();
+  if (!s.card && !hedef(s)) return next();   // gösterilecek yer ekranda yoksa adım atlanır
   tip.className = "og-tip" + (s.card ? " card" : "");
-  tip.innerHTML = `<h3>${s.t}</h3><p>${s.x}</p>${s.extra || ""}<div class="og-row">${s.card && !s.last ? `<button class="og-skip" type="button">${_t("Rehberi atla")}</button>` : `<span class="og-n">${s.card ? "" : n + " / " + real}</span>`}
-    ${s.click ? `<span class="og-tap"><i></i>${_t("Dokun")}</span>` : `<button class="og-go" type="button">${s.last ? _t("Başla") : s.card ? _t("Gezdir") : _t("İleri")}</button>`}</div>`;
+  const yol = st.yol && s.ph != null && !s.card ? `<div class="og-yol">${ADIM().map(([i, n], k) => `<span class="${k === s.ph ? "on" : k < s.ph ? "ok" : ""}">${k < s.ph ? "✓" : i} ${n}</span>`).join("")}</div>` : "";
+  tip.innerHTML = `<div class="og-ust"><canvas class="og-kisi" aria-hidden="true"></canvas><div class="og-soz"><span class="og-ad">${esc(st.ad)}</span><h3>${s.t}</h3><p>${s.x}</p></div></div>${s.extra || ""}
+    <div class="og-row">${s.card && !s.last ? `<button class="og-skip" type="button">${_t("Rehberi atla")}</button>` : yol}${s.click ? `<span class="og-tap">👆 ${_t("Dokun")}</span>` : `<button class="og-go" type="button">${s.last ? _t("Başla") : s.card ? _t("Başlayalım") : _t("Anladım")}</button>`}</div>`;
+  try { talkerCanvas(tip.querySelector(".og-kisi"), st.kisi, { expr: "mutlu" }); } catch (e) { /* yüz çizilemezse yazı yeter */ }
   const go = tip.querySelector(".og-go"); if (go) { go.onclick = next; setTimeout(() => go.focus({ preventScroll: true }), 50); }
   const sk = tip.querySelector(".og-skip"); if (sk) sk.onclick = end;
   place();
 }
 function place() {
-  if (!st) return;
-  const s = st.steps[st.i], root = st.root, hole = root.querySelector(".og-hole"), ring = root.querySelector(".og-ring"), tip = root.querySelector(".og-tip"), arrow = root.querySelector("svg.og-arrow path");
-  const W = innerWidth, H = innerHeight, el = s.sel && document.querySelector(s.sel);
-  if (!el) {   // ortada kart, her yer karanlık
-    Object.assign(hole.style, { left: W / 2 + "px", top: H / 2 + "px", width: "0px", height: "0px" }); ring.style.opacity = 0; arrow.setAttribute("d", "");
-    tip.style.left = Math.max(12, (W - tip.offsetWidth) / 2) + "px"; tip.style.top = Math.max(12, (H - tip.offsetHeight) / 2) + "px"; return;
-  }
-  const r = el.getBoundingClientRect(), pad = 8;
-  const L = Math.max(2, r.left - pad), T = Math.max(2, r.top - pad), Rr = Math.min(W - 2, r.right + pad), B = Math.min(H - 2, r.bottom + pad);
-  Object.assign(hole.style, { left: L + "px", top: T + "px", width: Rr - L + "px", height: B - T + "px" });
-  // halka: kare gibi küçük düğmede yuvarlak; uzun, geniş ya da büyük yerde hedefi saran köşeleri yumuşak bir kare
-  // (ikisi de aynı biçimde nefes alır gibi büyüyüp küçülür)
-  const cx = (L + Rr) / 2, cy = (T + B) / 2, big = (Rr - L) * (B - T) > W * H * 0.2, ar = (Rr - L) / Math.max(1, B - T), box = big || ar > 1.7 || ar < 0.6;
-  const rw = box ? Math.min((Rr - L) / 2 + 4, Math.min(cx, W - cx) - 3) : Math.min((Rr - L) * 0.62 + 10, Math.min(cx, W - cx) - 3), rh = box ? Math.min((B - T) / 2 + 4, Math.min(cy, H - cy) - 3) : Math.min((B - T) * 0.66 + 10, Math.min(cy, H - cy) - 3);
-  Object.assign(ring.style, { opacity: 1, left: cx - rw + "px", top: cy - rh + "px", width: rw * 2 + "px", height: rh * 2 + "px", borderRadius: box ? (big ? "18px" : "12px") : "50%" });
-  // ipucu kutusu: hedefin en geniş boş yanına
-  const tw = tip.offsetWidth, th = tip.offsetHeight, m = 26;
-  const cand = [
-    { x: cx - tw / 2, y: cy + rh + m, room: H - (cy + rh) },        // alt
-    { x: cx - tw / 2, y: cy - rh - m - th, room: cy - rh },         // üst
-    { x: cx + rw + m, y: cy - th / 2, room: W - (cx + rw) },        // sağ
-    { x: cx - rw - m - tw, y: cy - th / 2, room: cx - rw },         // sol
-  ];
-  const fits = c => c.x >= 8 && c.y >= 8 && c.x + tw <= W - 8 && c.y + th <= H - 8;
-  let pick = cand.find(c => fits(c)) || cand.map(c => ({ ...c, x: Math.min(W - tw - 8, Math.max(8, c.x)), y: Math.min(H - th - 8, Math.max(8, c.y)) })).find(c => fits(c) && !(c.x < cx + rw && c.x + tw > cx - rw && c.y < cy + rh && c.y + th > cy - rh));
-  if (!pick) pick = { x: Math.min(W - tw - 8, Math.max(8, cx - tw / 2)), y: H - th - 8 };
-  if (big && !fits(cand[0]) && !fits(cand[1])) pick = { x: Math.min(W - tw - 8, Math.max(8, cx - tw / 2)), y: H - th - 12 };
-  tip.style.left = pick.x + "px"; tip.style.top = pick.y + "px";
-  // ok: kutunun kenarından halkaya, kavisli
-  const bx = Math.max(pick.x + 14, Math.min(pick.x + tw - 14, cx)), by = pick.y > cy ? pick.y : pick.y + th;
-  const sx = pick.x > cx + rw - 1 ? pick.x : pick.x + tw < cx - rw + 1 ? pick.x + tw : bx, sy = pick.x > cx + rw - 1 || pick.x + tw < cx - rw + 1 ? pick.y + th / 2 : by;
-  const ang = Math.atan2(sy - cy, sx - cx), ex = cx + Math.cos(ang) * (rw + 6), ey = cy + Math.sin(ang) * (rh + 6);
-  const d = Math.hypot(ex - sx, ey - sy);
-  if (big && pick.y + th > cy - rh && pick.y < cy + rh && pick.x < cx + rw && pick.x + tw > cx - rw) { arrow.setAttribute("d", ""); return; }
-  const mx = (sx + ex) / 2 + (ey - sy) * 0.18, my = (sy + ey) / 2 - (ex - sx) * 0.18;
-  arrow.setAttribute("d", d > 20 ? `M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}` : "");
+  if (!st || st.root.classList.contains("bekle")) return;
+  const s = st.steps[st.i], root = st.root, hole = root.querySelector(".og-hole"), ring = root.querySelector(".og-ring"), el = root.querySelector(".og-el"), tip = root.querySelector(".og-tip");
+  const W = innerWidth, H = innerHeight, r = s.card ? null : hedef(s); tip.style.width = ""; let tw = tip.offsetWidth, th = tip.offsetHeight;
+  el.style.opacity = r && s.click ? 1 : 0; ring.style.opacity = r ? 1 : 0;
+  const koy = (x, y) => { tip.style.left = Math.min(W - tw - 8, Math.max(8, x)) + "px"; tip.style.top = Math.min(H - th - 8, Math.max(8, y)) + "px"; };
+  if (!r) { Object.assign(hole.style, { left: W / 2 + "px", top: H / 2 + "px", width: "0px", height: "0px" }); return koy((W - tw) / 2, (H - th) / 2); }
+  const L = Math.max(3, r.left - 6), T = Math.max(3, r.top - 6), Q = Math.min(W - 3, r.right + 6), B = Math.min(H - 3, r.bottom + 6), k = { left: L + "px", top: T + "px", width: Q - L + "px", height: B - T + "px" };
+  Object.assign(hole.style, k); Object.assign(ring.style, k, { boxSizing: "border-box" });
+  Object.assign(el.style, { left: Math.min(W - 40, (L + Q) / 2 + 2) + "px", top: Math.min(H - 48, (T + B) / 2 + 12) + "px" });
+  // kutu, hedefi örtmeyen yanlardan en genişine
+  const m = 14, cx = (L + Q) / 2, cy = (T + B) / 2;
+  const sec = () => [[W - Q, tw, Q + m, cy - th / 2], [L, tw, L - m - tw, cy - th / 2], [H - B, th, cx - tw / 2, B + m], [T, th, cx - tw / 2, T - m - th]].filter(([bos, en]) => bos >= en + m + 8).sort((a, b) => (b[0] - b[1]) - (a[0] - a[1]))[0];
+  let yan = sec(); if (!yan) { tip.style.width = Math.max(230, Math.min(400, Math.max(L, W - Q) - m - 10)) + "px"; tw = tip.offsetWidth; th = tip.offsetHeight; yan = sec(); }   // sığmadıysa daralt
+  if (yan) return koy(yan[2], yan[3]);
+  koy(W - Q > L ? W : 0, cy < H / 2 ? H : 0);   // yer yoksa hedeften uzak köşe
 }
 export const tutorialOn = () => !!st;

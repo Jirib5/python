@@ -51,6 +51,7 @@ import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt
 import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
+import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
 import { person } from "./life.js";
 import { $, esc, clamp, firstSentence, num1 } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
@@ -131,7 +132,8 @@ function endRealm() {
 function culusIntro() {
   sound("story");
   callout({ kind: "gold", kicker: _t("Cülûs-ı Hümayun"), title: _t("Artık padişahsın."), text: culusLine() });
-  callout({ kind: "new", kicker: _t("Bugün"), title: _t("İşler burada bekler."), text: _t("★ kartlar senin kararını ister; ötekileri sadrazama bırakabilirsin.") });
+  const reh = () => { if (!U.open || U.mode !== "play") return; if (calloutOpen() || !$("modal").hidden || courtActive()) return setTimeout(reh, 400); if (U.sek !== "bugun") sayfaAc("bugun"); startTutorial({ adimlar: SALTANAT(), kisi: "sokollu", ad: whoName(G, "sokollu") }); };
+  setTimeout(reh, 500);   // cülus duyurusu kapanınca sadrazam üç yeri gösterir
 }
 // Cülus metni: tahta hangi yoldan çıkıldığını söyler
 function culusLine() {
@@ -791,7 +793,7 @@ function renderNav() {
 }
 function flowBlocked() {
   return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || !el("realm").classList.contains("rw-palace")
-    || yildizVar(G) || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
+    || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
   modal(_t("Yapılacaklar"), ajandaHtml(G), [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm");

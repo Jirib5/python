@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.27.0: Yaptıran öğretici
+
+- Rehber artık anlatmıyor, yaptırıyor. Ferhad Ağa üç adımı gösterir: Gör, Git, Yap. Oyuncu Bugün'e bakar, haritadan annesinin dairesini seçer, yola çıkar ve ilk işini kendi eliyle bitirir.
+- Her adımda tek cümle, parlayan tek yer ve dokunulacak noktada bir el var. Yol ve sohbet sürerken rehber çekilir, saat akar.
+- Padişahlığın ilk günü Sokollu aynı düzenle üç yeri gösterir: Bugün, Devlet ve zaman düğmesi.
+
 ## 1.26.2: Bekleyen karar
 
 - ★ iş beklerken oyundan çıkınca önce sorulur; yuvaya kaydetmek için önce karar verilir.
