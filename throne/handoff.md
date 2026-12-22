@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-20, sürüm 1.15.3 (lucid-dirac dalı; Kerem'in 0.78'i birleşti).
+Son güncelleme: 2026-12-22, sürüm 1.16.1 (lucid-dirac dalı; funny-archimedes 1.16.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.16.1 (lucid-dirac): sahne3.js sahne() genişlik ya da yükseklik 0 iken çizmeden döner.
 - 1.15.3 (lucid-dirac): util.js firstSentence(ps); main.js showStory ve realmui.js story() ilk parçayı gösterir.
 - 1.15.2 (lucid-dirac): courtui.js layered() SENT ile ilk cümleyi ayırır (ilk paragraf >22 kelimeyse); util.js needWord "{ad} {n} gerekir (sende {x})"; ui.js mal kartı it.info details.rw-tipd içinde.
 - 1.15.1 (lucid-dirac): ui.js çarşı/ozellik başlıkları title içinde tam metin, nextTierTxt kısa, tr-does yalnız açıkken; relLine kelimesiz; horse.js kilit kısa. Ölçüm: scratchpad olc.js (8081 eski, 8080 yeni).
