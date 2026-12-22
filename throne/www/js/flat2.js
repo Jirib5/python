@@ -124,7 +124,7 @@ export function addScenes(SC, H) {
     ctx.strokeStyle = "rgba(180,170,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(500, 632); ctx.lineTo(700, 632); ctx.stroke();
     if (busyH) {
       // göbek taşında yüzüstü uzanan biri; peştemalli tellak keseyle sırtını keseler
-      lyingBather(ctx, 764, 640, 330, t, { flip: true, pest: "#2f6a8a", beard: ME.beard });
+      lyingBather(ctx, 764, 640, 330, t, { flip: true, pest: "#2f6a8a", beard: ME.beard, beardLen: ME.beardLen });
       const sc = Math.sin(t * 3.2), kx = 640 + sc * 36, ky = 594 + Math.abs(sc) * 3;
       const tx = 840, ty = 716, ts = 240, td = -1;
       bather(ctx, tx, ty, ts, { t, dir: td, bend: 0.62, front: [(kx - tx) * td / ts, (ky - ty) / ts], back: [(kx + 40 - tx) * td / ts, (ky + 6 - ty) / ts], frontPose: "fist", backPose: "open", kese: true, pest: "#7a2a5a", pest2: "#f0d890", beard: "#2a1a10", seed: 1, towel: true, skin: "#c8946a" });

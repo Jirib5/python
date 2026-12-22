@@ -348,7 +348,7 @@ export function seated(ctx, x, y, s, o = {}) {
   const nod = talking ? Math.sin(t * 2.1 + sd) * s * 0.003 : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * s * 0.012 : 0;
   ctx.save(); ctx.translate(0, nod);
   E(ctx, skin, fx, hy0, s * 0.072, s * 0.085);
-  drawFace(ctx, { eye: o.eye, fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.beardLen || (o.big ? 1.6 : 1), brow: o.brow, t, sd, talking, female: o.hat === "yasmak" });
+  drawFace(ctx, { eye: o.eye, fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.beardLen ?? (o.big ? 1.6 : 1), brow: o.brow, t, sd, talking, female: o.hat === "yasmak" });
   // başlık
   if (o.hat === "yasmak") {
     basortuFront(ctx, fx, hy0, s * 0.072, s * 0.085, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || "#a8452f") });

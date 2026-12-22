@@ -55,7 +55,7 @@ export const LOOKS = {
   muhtesip: { name: _t("Muhtesip"), skin: "#d2a07a", robe: "#3a2f4a", trim: "#c9a24a", inner: "#efe4cc", hat: "kavuk", top: "#3a2f4a", beard: "#5a4a3a", beardLen: 0.7, age: 50 },
   hasta:    { name: _t("Hasta"), skin: "#e2c4a8", robe: "#a89a80", trim: "#8a7a5a", inner: "#f0e8d8", hat: "takke", cap: "#d8ccb0", mustache: true, beard: "#6a4a2e", beardLen: 0.1, age: 26 },
   arzuhalci:{ name: _t("Köylü"), skin: "#b87e56", robe: "#6a5236", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#b8a47c", beard: "#6a5a4a", beardLen: 0.6, age: 52 },
-  sen:      { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4c8", hat: "kavuk", top: "#2f6b55", plume: true, fur: "#6a4a2e", age: 16, beard: "#6a3a1e", beardLen: 0.26, genc: true, brow: "#5a3018", eye: "#4a3020" },
+  sen:      { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4c8", hat: "kavuk", top: "#2f6b55", plume: true, fur: "#6a4a2e", age: 16, beard: "#6a3a1e", beardLen: 0, brow: "#5a3018", eye: "#4a3020" },
 };
 export const hasTalker = id => !!LOOKS[id];
 // Ruh hâli → yüz ifadesi
@@ -190,9 +190,15 @@ function face(ctx, x, y, r, L, expr, t, talk, seed) {
   const my = y + r * 0.55, mw = r * (expr === "saskin" ? 0.16 : 0.3);
   // sakal: şakaktan inen favoriler, çene boyunca dolgun ve ucu yuvarlak; yanaklar ve dudak çevresi açık kalır.
   // Ağız açıldıkça çene ve sakalın ucu biraz aşağı iner (takma gibi durmasın)
-  if (L.genc) ctx.save(), ctx.globalAlpha *= 0.6;   // on altısında: yeni terlemiş, seyrek sakal
+  if (L.genc) ctx.save(), ctx.globalAlpha *= 0.6;   // yirmisinde: seyrek sakal
   if (L.beard && L.beardLen > 0.2) beard(ctx, x, y, r, L.beard, L.beardLen, open * r * 0.09 + (expr === "saskin" ? r * 0.06 : 0), my);
   if (L.genc) ctx.restore();
+  // Sakal rengi var, uzunluğu 0: on altısında, bıyığı yeni terlemiş
+  if (L.beard && L.beardLen === 0 && !L.woman) {
+    ctx.save(); ctx.globalAlpha *= 0.42; ctx.fillStyle = L.beard; ctx.beginPath(); ctx.moveTo(x, my - r * 0.15);
+    for (const k of [1, -1]) { if (k < 0) ctx.moveTo(x, my - r * 0.15); ctx.quadraticCurveTo(x + k * r * 0.18, my - r * 0.2, x + k * r * 0.31, my - r * 0.05); ctx.quadraticCurveTo(x + k * r * 0.17, my - r * 0.12, x, my - r * 0.1); }
+    ctx.fill(); ctx.restore();
+  }
   const hasM = L.mustache || (L.beard && L.beardLen > 0.2);
   if (hasM) {
     // bıyıklıda üst dudak bıyığın altında kalır: yalnız dar bir ağız yarığı ve alt dudak görünür

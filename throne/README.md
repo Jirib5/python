@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.16.2: Şehzadenin sakalı yaşına göre
+
+- On altısında yalnız bıyığı terlemiş; 18'de ince bıyık, 20'de seyrek sakal, 22'den sonra kısa sakal yavaş yavaş uzar. Portrede ve küçük figürde aynı; padişahken sakal eskisi gibi.
+
+## 1.16.1: Gizli sahne çizimi düzeltmesi
+
+- Padişahlık sahnesi gizliyken arka plan 0 boyutlu tuval çizmeye çalışıp hata veriyordu; artık çizimi atlıyor.
+
 ## 1.16.0: Büyük düzeltme turu
 
 - **Hikâye:** baban yoldayken Ferhad Ağa'nın ricası kâtibe yazdırılan mektupla iletilir; Sokollu Paşa'yla arayı düzeltmenin dört yolu selamlıkta (çini divit, sancak hesabı, açık söz, ablanın selamı). Sekiz yıl artık yıl yıl yaşanır.

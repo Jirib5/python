@@ -161,7 +161,7 @@ function drawRoom(ctx, w, h, t) {
   for (const x of [398, 602]) { c.fillStyle = gold; c.fillRect(x - 6, 440, 12, 60); c.fillStyle = "#f0d58a"; c.beginPath(); c.arc(x, 436, 9, 0, TAU); c.fill(); c.fillStyle = "#c2303a"; c.beginPath(); c.arc(x, 436, 4, 0, TAU); c.fill(); }
   // padişah: tahtta bağdaş kurmuş, bütün gövdesiyle
   const look = sultanLook(g);
-  seated(c, 500, 496, 176, { ...ME, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", dir: 0, t, pose: "lap", cushion: "#4a1420", skin: "#ecc4a2", beard: look.beard || ME.beard, kal: true });
+  seated(c, 500, 496, 176, { ...ME, beardLen: look.beardLen || 0.5, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", dir: 0, t, pose: "lap", cushion: "#4a1420", skin: "#ecc4a2", beard: look.beard || ME.beard, kal: true });
   // ayak taburesi
   c.fillStyle = gold; c.fillRect(462, 552, 76, 14); c.fillStyle = "#7a1a22"; c.fillRect(466, 548, 68, 7);
   // solaklar: börklü, kargılı

@@ -143,7 +143,7 @@ hooks.uyku = (ctx, w, h, m, e, robe, trim) => {
     ctx.strokeStyle = "#e0d4bc"; ctx.beginPath(); ctx.moveTo(388, 536); ctx.quadraticCurveTo(420, 540, 452, 536); ctx.moveTo(470, 512); ctx.quadraticCurveTo(476, 534, 470, 556); ctx.stroke();
     // baş: yastıkta yana dönük, yüz bize bakar; takke ve kısa sakal
     ctx.fillStyle = dk(SK, 0.9); ctx.beginPath(); ctx.moveTo(350, 514); ctx.lineTo(394, 516); ctx.lineTo(394, 552); ctx.lineTo(346, 548); ctx.closePath(); ctx.fill();
-    ctx.save(); ctx.translate(330, 528); ctx.rotate(-Math.PI / 2 + 0.28); const hs = 460, hr = hs * 0.072; E(ctx, SK, 0, 0, hr, hr * 1.13); drawFace(ctx, { fx: 0, hc: 0, s: hs, hr, ry: hr * 1.13, ex: hs * 0.006, skin: SK, beard: ME.beard, beardLen: 0.5, brow: ME.brow, t: 0, sd: 0, detail: true });
+    ctx.save(); ctx.translate(330, 528); ctx.rotate(-Math.PI / 2 + 0.28); const hs = 460, hr = hs * 0.072; E(ctx, SK, 0, 0, hr, hr * 1.13); drawFace(ctx, { fx: 0, hc: 0, s: hs, hr, ry: hr * 1.13, ex: hs * 0.006, skin: SK, beard: ME.beard, beardLen: ME.beardLen, brow: ME.brow, t: 0, sd: 0, detail: true });
     ctx.fillStyle = "#f7f2e6"; ctx.strokeStyle = GL; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -hr * 0.42, hr * 1.06, hr * 0.86, 0, Math.PI, TAU); ctx.quadraticCurveTo(0, -hr * 0.22, -hr * 1.06, -hr * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     const x0 = lerp(690, 452, pull); quilt(x0);
     // kol: omuzdan yorganın kenarına; çekerken kavrar, sonra göğüste durur

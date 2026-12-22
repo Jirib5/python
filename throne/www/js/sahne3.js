@@ -15,6 +15,7 @@ const bulut = c => { for (const [x, y, q] of [[330, 120, 1], [640, 190, 0.7], [9
 const alev = (c, x, y, s, t) => { glow(c, x, y - s, s * 9, "rgba(255,190,90,A)", 0.32 + 0.05 * Math.sin(t * 9 + x)); for (const [k, col] of [[1, "#ff9a3a"], [0.6, "#ffe08a"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - s * 0.4 * k, y); c.quadraticCurveTo(x - s * 0.5 * k, y - s * 0.8 * k, x + Math.sin(t * 11 + x) * s * 0.18, y - s * 1.7 * k); c.quadraticCurveTo(x + s * 0.5 * k, y - s * 0.8 * k, x + s * 0.4 * k, y); c.fill(); } };
 
 function sahne(ctx, w, h, key, still, live, t) {
+  if (!(w > 0 && h > 0)) return;   // ekran gizliyken tuval 0 boyutlu olur
   const k = Math.max(w / 1200, h / 800), ox = (w - 1200 * k) / 2, oy = h - 800 * k, q = Math.min(2, window.devicePixelRatio || 1), id = key + Math.round(k * 200) + "|" + q;
   let cv = KEEP.get(id);
   if (!cv) { if (KEEP.size > 8) KEEP.clear(); cv = document.createElement("canvas"); cv.width = Math.ceil(1200 * k * q); cv.height = Math.ceil(800 * k * q); const c = cv.getContext("2d"); c.scale(k * q, k * q); c.lineJoin = c.lineCap = "round"; still(c); KEEP.set(id, cv); }
