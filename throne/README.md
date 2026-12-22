@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.47.0: Edirne'de sürek avı
+
+- **Edirne'de sürek avı:** güzün yılda bir ava çıkarsın. Yanına sadrazamı, oğlunu, yeniçeri ağasını ya da bir elçiyi al. Sonda ulu geyik çıkar: vurursan şanın, ona bırakırsan aranız artar.
+
 ## 1.46.0: Barış terazisi
 
 - **Barış terazisi:** barış artık şansa bağlı bir seçenek değil. Elçi karşına oturur; altın, haraç, sınır şehri ve esirleri kefeye koyarsın. Yüzü ne kadar zorladığını sezdirir, üç mum sabrıdır. Yeniliyorsan sen altın verip savaşı bitirebilirsin.

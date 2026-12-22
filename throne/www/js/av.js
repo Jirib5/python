@@ -21,21 +21,23 @@ export const GAME = {
   turna:  { name: _t("Turna"), pts: 25, size: 0.06, life: 3.4, from: "sky", w: 1.4 },
   domuz:  { name: _t("Yaban domuzu"), pts: 40, size: 0.11, life: 2.0, from: "charge", w: 1, hp: 2 },
   keci:   { name: _t("Çobanın keçisi"), pts: -15, size: 0.075, life: 1.4, from: "bush", w: 1.2, bad: true },
+  geyik:  { name: _t("Ulu geyik"), pts: 60, size: 0.15, life: 5, from: "dur", w: 0 },   // yalnız sürek avında, en sonda
   koylu:  { name: _t("Köylü kadın"), pts: -30, size: 0.16, life: 3.6, from: "path", w: 0.8, bad: true },
 };
 
-export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
+export function hunt(cv, { skill = 10, arrows = 14, secs = 40, zemin = null, ust = null, yoldas = null } = {}) {
+  // zemin/ust: başka bir av yeri çizdirir. yoldas: { ad, ciz } yanındaki kişi; sonda çıkan geyiğe o da nişan alır
   return new Promise(resolve => {
     R.hold = true;
     const lifeMul = 1 + Math.min(0.6, skill / 90);          // gözü keskin olana av biraz daha uzun görünür
     const t0 = performance.now();
     const live = [], fx = [], bag = {};
     let left = arrows, score = 0, combo = 0, bad = 0, shots = 0, hits = 0, done = false, raf = 0, nextAt = t0 + 900, endAt = 0;
-    let W = 1, H = 1, Z = 1;
+    let W = 1, H = 1, Z = 1, son = null, geyik = null, yA = 0;
     const BUSH = [[0.13, 0.84], [0.42, 0.9], [0.64, 0.82], [0.9, 0.9]];
 
     function spawn(now) {
-      const pool = Object.entries(GAME).filter(([id]) => !(id === "koylu" && live.some(a => a.id === "koylu")));
+      const pool = Object.entries(GAME).filter(([id, g]) => g.w > 0 && !(id === "koylu" && live.some(a => a.id === "koylu")));
       let sum = pool.reduce((s, [, g]) => s + g.w, 0), r = Math.random() * sum, id = pool[0][0];
       for (const [k, g] of pool) { r -= g.w; if (r <= 0) { id = k; break; } }
       const g = GAME[id], a = { id, g, at: now, life: g.life * lifeMul * 1000, hp: g.hp || 1, dir: Math.random() < 0.5 ? 1 : -1, dead: 0 };
@@ -57,6 +59,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
       else if (g.from === "sky") { x = (a.dir > 0 ? -0.08 + k * 1.16 : 1.08 - k * 1.16) * W; y = a.y0 * H + Math.sin(k * 6) * s * 0.2; a.face = a.dir; }
       else if (g.from === "run") { x = (a.dir > 0 ? -0.08 + k * 1.16 : 1.08 - k * 1.16) * W; y = a.y0 * H - Math.abs(Math.sin(k * Math.PI * 7)) * s * 0.5; a.face = a.dir; }
       else if (g.from === "charge") { sc = 0.5 + k * 1.1; x = (a.x0 + Math.sin(k * 7) * 0.03) * W; y = (0.52 + k * 0.4) * H; a.face = a.x0 > 0.5 ? -1 : 1; }
+      else if (g.from === "dur") { const q = Math.min(1, k * 5); x = (0.95 - 0.4 * q) * W; y = 0.64 * H - (q < 1 ? Math.abs(Math.sin(q * 9)) * s * 0.15 : 0); a.face = -1; }
       else if (g.from === "path") { x = (a.dir > 0 ? -0.06 + k * 1.12 : 1.06 - k * 1.12) * W; y = 0.6 * H; a.face = a.dir; sc = 0.75; }
       return { x, y, s: s * sc, k, hide };
     }
@@ -68,7 +71,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
       fx.push({ kind: "arrow", x: px, y: py, at: now });
       // önde olan (sonra çizilen) önce vurulur
       for (let i = live.length - 1; i >= 0; i--) {
-        const a = live[i]; if (a.dead) continue;
+        const a = live[i]; if (a.dead || (a.id === "geyik" && now - a.at < 700)) continue;   // geyik çıkarken basılan ok sayılmaz
         const p = pos(a, now), r = p.s * (a.g.from === "path" ? 0.5 : 0.75) + Z * 0.012;
         const cy = a.g.from === "path" ? p.y - p.s * 0.5 : p.y;
         if (Math.hypot(px - p.x, py - cy) > r) continue;
@@ -80,6 +83,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
           return;
         }
         if (--a.hp > 0) { fx.push({ kind: "txt", x: p.x, y: cy - p.s, at: now, t: _t("Bir ok daha!") }); hooks.sound("hit"); a.life += 500; return; }
+        if (a.id === "geyik") son = "sen";
         a.dead = now; hits++; combo++;
         const mul = Math.min(1.5, 1 + (combo - 1) * 0.1), pts = Math.round(a.g.pts * mul);
         score += pts; bag[a.id] = (bag[a.id] || 0) + 1;
@@ -96,6 +100,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
     let still = null;
     function base() {
       const c = document.createElement("canvas"); c.width = Math.max(1, W * 2); c.height = Math.max(1, H * 2); const x = c.getContext("2d"); x.scale(2, 2); c.w = W; c.h = H;
+      if (zemin) { zemin(x, W, H, Z); return c; }
       const { hills, castle, castleHill, cypress, tree, house, mosque, poly, rnd } = H0;
       const g0 = x.createLinearGradient(0, 0, 0, H * 0.5); g0.addColorStop(0, "#7fb2d8"); g0.addColorStop(1, "#efe6cc"); x.fillStyle = g0; x.fillRect(0, 0, W, H);
       E(x, "rgba(255,240,190,.5)", W * 0.8, H * 0.13, Z * 0.09, Z * 0.09); E(x, "#fff4cf", W * 0.8, H * 0.13, Z * 0.055, Z * 0.055);
@@ -119,6 +124,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
     function scenery(ctx, now) {
       if (!still || still.w !== W || still.h !== H) still = base();
       ctx.drawImage(still, 0, 0, W, H);
+      if (ust) return ust(ctx, now, W, H, Z);
       for (let i = 0; i < 3; i++) { const cx = ((i * 0.37 + (now - t0) / 90000) % 1.2 - 0.1) * W, cy = H * (0.09 + i * 0.045); for (const [a, b, r] of [[0, 0, 0.036], [0.045, -0.012, 0.044], [0.09, 0, 0.034]]) E(ctx, "rgba(255,255,255,.86)", cx + a * Z, cy + b * Z, r * Z * 1.3, r * Z * 0.72); }
       ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.4; for (let i = 0; i < 4; i++) { const u = (now / 2600 + i / 4) % 1; ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.ellipse(W * (0.8 + i * 0.035), H * (0.69 + (i % 2) * 0.012), W * 0.028 * u, H * 0.007 * u, 0, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1;
       ctx.lineWidth = Math.max(1.5, Z * 0.006); for (let i = 0; i < 20; i++) { const x = W * (0.75 + i * 0.012), sw = Math.sin(now / 700 + i) * Z * 0.006; ctx.strokeStyle = i % 2 ? "#5f7a2e" : "#7a9440"; ctx.beginPath(); ctx.moveTo(x, H * 0.73); ctx.quadraticCurveTo(x + sw, H * 0.67, x + sw * 2, H * (0.6 + (i % 3) * 0.02)); ctx.stroke(); if (i % 3 === 0) E(ctx, "#6a4426", x + sw * 2, H * (0.6 + (i % 3) * 0.02), Z * 0.007, Z * 0.019); }
@@ -150,6 +156,14 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
         ctx.strokeStyle = "#2a2a2a"; ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(-s * 0.5, 0); ctx.lineTo(-s * 1.1, s * 0.05); ctx.stroke();
         ctx.fillStyle = "#9aa0aa"; ctx.beginPath(); ctx.moveTo(-s * 0.2, 0); ctx.lineTo(-s * 0.1, -s * 0.9 * Math.sin(now / 260)); ctx.lineTo(s * 0.35, 0); ctx.fill();
         ctx.fillStyle = "#2a2a2a"; ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 0.9 * Math.sin(now / 260)); ctx.lineTo(-s * 0.25, -s * 0.75 * Math.sin(now / 260)); ctx.lineTo(-s * 0.05, -s * 0.7 * Math.sin(now / 260)); ctx.fill();
+      }
+      else if (id === "geyik") {
+        const yur = p.k < 0.2 ? Math.sin(now / 60) : 0; ctx.strokeStyle = "#6a4022"; ctx.lineCap = "round"; ctx.lineWidth = s * 0.075;
+        for (const [lx, ph] of [[-0.36, 0], [-0.24, 2], [0.28, 2], [0.4, 0]]) { ctx.beginPath(); ctx.moveTo(lx * s, s * 0.05); ctx.lineTo(lx * s + yur * Math.cos(ph) * s * 0.14, s * 0.4); ctx.lineTo(lx * s + yur * Math.cos(ph) * s * 0.2, s * 0.72); ctx.stroke(); }
+        E(ctx, "#9a6234", 0, 0, s * 0.58, s * 0.27); E(ctx, "#c08a52", -s * 0.02, s * 0.12, s * 0.44, s * 0.12); E(ctx, "#efe2c8", -s * 0.58, -s * 0.04, s * 0.1, s * 0.12);
+        ctx.strokeStyle = "#8a562c"; ctx.lineWidth = s * 0.22; ctx.beginPath(); ctx.moveTo(s * 0.4, -s * 0.08); ctx.lineTo(s * 0.62, -s * 0.52); ctx.stroke(); E(ctx, "#6a4022", s * 0.52, -s * 0.18, s * 0.12, s * 0.2, 0.4);
+        E(ctx, "#9a6234", s * 0.76, -s * 0.62, s * 0.19, s * 0.11, 0.3); E(ctx, "#2a1a10", s * 0.93, -s * 0.56, s * 0.04, s * 0.035); E(ctx, "#1a0f08", s * 0.74, -s * 0.66, s * 0.025, s * 0.03); E(ctx, "#8a562c", s * 0.54, -s * 0.72, s * 0.12, s * 0.05, 0.5);
+        ctx.strokeStyle = "#e2cfa4"; ctx.lineWidth = s * 0.05; for (const d of [-1, 1]) { const ox = s * 0.64, oy = -s * 0.72; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(ox + d * s * 0.42, oy - s * 0.2, ox + d * s * 0.3, oy - s * 0.74); ctx.stroke(); for (const [a, b, e, f] of [[0.24, -0.22, 0.46, -0.42], [0.34, -0.42, 0.52, -0.66], [0.16, -0.12, 0.3, -0.1]]) { ctx.beginPath(); ctx.moveTo(ox + d * a * s, oy + b * s); ctx.lineTo(ox + d * e * s, oy + f * s); ctx.stroke(); } }
       }
       else if (id === "ceylan" || id === "tilki") {
         const fur = id === "ceylan" ? "#c89a5a" : "#c8602a", leg = Math.sin(now / 55);
@@ -187,14 +201,21 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
       paint(cv, (ctx, w, h) => {
         W = w; H = h; Z = Math.min(w, h);
         const tl = Math.max(0, secs - (now - t0) / 1000);
-        if (!done && (tl <= 0 || (left <= 0 && !fx.some(f => f.kind === "arrow" && now - f.at < 200)))) { done = true; endAt = now; finish(); }
-        if (!done && now >= nextAt && live.filter(a => !a.dead).length < 3) { spawn(now); nextAt = now + rnd(550, 1050) * (tl < 12 ? 0.8 : 1); }
+        if (!done && !(yoldas && (!geyik || !geyik.dead || now - geyik.dead < 1300)) && (tl <= 0 || (left <= 0 && !fx.some(f => f.kind === "arrow" && now - f.at < 200)))) { done = true; endAt = now; finish(); }
+        // ulu geyik: yoldaşın da nişan alır; vurursan senin, beklersen onun
+        if (yoldas && !geyik && !done && (tl < 10 || left <= 1)) { live.length = 0; left = Math.max(left, 2); geyik = { id: "geyik", g: GAME.geyik, at: now, life: GAME.geyik.life * 1000, hp: 1, dir: -1, dead: 0 }; live.push(geyik); hooks.sound("horn"); }
+        if (geyik && !geyik.dead && now - geyik.at > geyik.life * 0.92) { geyik.dead = now; son = "o"; yA = now; hooks.sound("bow"); const q = pos(geyik, now); fx.push({ kind: "txt", x: q.x, y: q.y - q.s, at: now, t: yoldas.ad }); }
+        if (geyik && geyik.dead && !done && now - geyik.dead > 1300) { done = true; endAt = now; finish(); }
+        if (!done && !geyik && now >= nextAt && live.filter(a => !a.dead).length < 3) { spawn(now); nextAt = now + rnd(550, 1050) * (tl < 12 ? 0.8 : 1); }
         for (let i = live.length - 1; i >= 0; i--) { const a = live[i]; if ((a.dead && now - a.dead > 700) || now - a.at > a.life) live.splice(i, 1); }
         scenery(ctx, now);
         // çalı arkasından çıkanlar önce, sonra çalılar, sonra öbürleri
         for (const a of live) if (a.g.from === "bush") animal(ctx, a, pos(a, now), now);
         for (const [bx, by] of BUSH) bush(ctx, bx * w, by * h);
         for (const a of live) if (a.g.from !== "bush") animal(ctx, a, pos(a, now), now);
+        if (geyik && !geyik.dead) { const q = pos(geyik, now), k = q.k / 0.92, r = q.s * (1.9 - 1.1 * k); ctx.strokeStyle = `rgba(255,${Math.round(214 - 120 * k)},90,.95)`; ctx.lineWidth = Math.max(2.5, Z * 0.009); ctx.beginPath(); ctx.arc(q.x, q.y - q.s * 0.2, r, 0, TAU); ctx.stroke(); ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.moveTo(q.x + Math.cos(a) * r, q.y - q.s * 0.2 + Math.sin(a) * r); ctx.lineTo(q.x + Math.cos(a) * r * 0.78, q.y - q.s * 0.2 + Math.sin(a) * r * 0.78); } ctx.stroke(); ctx.font = `700 ${Math.round(Z * 0.055)}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(30,10,4,.75)"; const yz = _t("Vur ya da ona bırak"), yy = Z * 0.16; ctx.strokeText(yz, w / 2, yy); ctx.fillStyle = "#ffe9a8"; ctx.fillText(yz, w / 2, yy); }
+        if (yoldas) yoldas.ciz(ctx, w, h, Z, now, geyik ? (geyik.dead ? (son === "o" ? "mutlu" : "saskin") : "nisan") : "sakin");
+        if (yA && now - yA < 220) { const q = pos(geyik, yA), k = (now - yA) / 220, x0 = w * 0.12, y0 = h * 0.8, x = x0 + (q.x - x0) * k, y = y0 + (q.y - y0) * k; ctx.strokeStyle = "#3a2414"; ctx.lineWidth = Math.max(2.5, Z * 0.008); ctx.beginPath(); ctx.moveTo(x - (q.x - x0) * 0.1, y - (q.y - y0) * 0.1); ctx.lineTo(x, y); ctx.stroke(); }
         // oklar, toz, puan yazıları
         for (let i = fx.length - 1; i >= 0; i--) {
           const f = fx[i], d = (now - f.at) / 1000;
@@ -207,7 +228,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
         ctx.font = `600 ${Math.round(Z * 0.045)}px Georgia, serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2dfb0";
         ctx.textAlign = "left"; ctx.fillText("⏳ " + Math.ceil(tl) + "   ➶ " + left, Z * 0.03, Z * 0.043);
         ctx.textAlign = "right"; ctx.fillText(score + _t(" puan") + (combo > 1 ? "  ×" + Math.min(1.5, 1 + (combo - 1) * 0.1).toFixed(1) : ""), w - Z * 0.03, Z * 0.043);
-        if (done) { ctx.fillStyle = `rgba(20,6,10,${Math.min(0.6, (now - endAt) / 800)})`; ctx.fillRect(0, 0, w, h); ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = `700 ${Math.round(Z * 0.08)}px Georgia, serif`; ctx.fillText(_t("Av bitti"), w / 2, h * 0.45); ctx.font = `500 ${Math.round(Z * 0.05)}px Georgia, serif`; ctx.fillText(score + _t(" puan"), w / 2, h * 0.56); }
+        if (done && !yoldas) { ctx.fillStyle = `rgba(20,6,10,${Math.min(0.6, (now - endAt) / 800)})`; ctx.fillRect(0, 0, w, h); ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = `700 ${Math.round(Z * 0.08)}px Georgia, serif`; ctx.fillText(_t("Av bitti"), w / 2, h * 0.45); ctx.font = `500 ${Math.round(Z * 0.05)}px Georgia, serif`; ctx.fillText(score + _t(" puan"), w / 2, h * 0.56); }
       });
       if (!done || now - endAt < 1800) raf = requestAnimationFrame(frame);
     }
@@ -218,7 +239,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40 } = {}) {
     };
     function finish() {
       cv.removeEventListener("pointerdown", onDown);
-      setTimeout(() => { cancelAnimationFrame(raf); R.hold = false; resolve({ score, bag, bad, shots, hits }); }, 1900);
+      setTimeout(() => { cancelAnimationFrame(raf); R.hold = false; resolve({ score, bag, bad, shots, hits, son }); }, 1900);
     }
     cv.addEventListener("pointerdown", onDown);
     if (typeof window !== "undefined") window.__hunt = { get live() { return live.map(a => ({ id: a.id, dead: !!a.dead, ...pos(a, performance.now()) })); }, shootAt: (x, y) => shoot(x, y, performance.now()), get score() { return score; } };
