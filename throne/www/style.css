@@ -3023,6 +3023,19 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
   .saltanat #modal.rwm .pn-hub > .pn-tabs { top: -8px; margin-bottom: 8px; padding: 4px 0; background: #3a0b18; }
 }
 
+/* paşanın öğüdü (1.67) */
+#m-og { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; padding: 5px 6px 5px 5px; border-radius: 24px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(232, 194, 122, .35); }
+#m-og img { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); }
+#m-og q { flex: 1; min-width: 0; font-style: italic; font-size: 16px; line-height: 1.2; quotes: "“" "”"; }
+#m-og .b { flex: none; margin: 0; max-width: 46%; min-height: 40px; border-radius: 20px; white-space: nowrap; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .saltanat #modal.ogt #m-og { margin: -43px 100px 7px auto; padding: 2px 4px 2px 3px; width: fit-content; max-width: calc(100% - 318px); }
+  .saltanat #modal.ogt #m-og img { width: 34px; height: 34px; } .saltanat #modal.ogt #m-og q { font-size: 15px; line-height: 1.1; } .saltanat #modal.ogt #m-og .b { min-height: 34px; padding: 3px 12px; font-size: 14px; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  .saltanat #modal.ogt #m-og { margin: 0 0 6px; width: auto; max-width: none; } .saltanat #modal.rwm.ogt.tek .pn-info { top: -87px; }
+}
+
 /* ---------- tahttan sonrası (1.35): aynı ekranlar, dört gösterge ---------- */
 .th-ol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 4px 0; }
 .th-o { display: grid; grid-template-columns: 4.3em minmax(30px, 1fr) auto; align-items: center; gap: 8px; font-size: 15px; }

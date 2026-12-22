@@ -35,6 +35,7 @@ export const getModalActs = () => modalActs;
 export function modal(title, body, acts, extraHtml = "", html = false) {
   modalActs = acts && acts.length ? acts : [{ text: _t("Tamam") }];
   $("m-title").textContent = title;
+  { const o = $("m-og"); if (o) o.remove(); $("modal").classList.remove("ogt"); }
   // Açıklama ipuçları katmanda (1.15): ilk bakışta görünmez, "ⓘ" ile açılır
   if (html && body && body.includes('class="rw-tip"') && !body.includes("data-tips")) body = body.replace(/<p class="rw-tip">([\s\S]*?)<\/p>/g, (m, x) => `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Nasıl işler?"))}</span></summary><p class="rw-tip">${x}</p></details>`);
   if (html) $("m-body").innerHTML = body; else $("m-body").textContent = body || "";

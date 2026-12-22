@@ -1,3 +1,4 @@
+import { ogutKoy } from "./ogut.js";
 import { azHareket } from "./canli.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { hooks } from "./state.js";
@@ -453,7 +454,7 @@ function hassaModal() {
     { id: "is", icon: "🏗", label: _t("Süren işler"), badge: P.work.length || "", html: work || empty("🏗", _t("Şu an yürüyen bir yapı yok. Büyük yapılar sekmesinden temel at.")) },
     { id: "yap", icon: "🏛", label: _t("Büyük yapılar"), html: rest ? `<div class="pn-pjs">${rest}</div>` : empty("🏛", _t("Yapılacak büyük eser kalmadı.")) },
     { id: "bit", icon: "✓", label: _t("Biten eserler"), badge: Object.keys(P.done).length || "", html: done ? `<div class="pn-pjs">${done}</div>` : empty("✓", _t("Henüz bitmiş bir büyük eser yok.")) },
-    { id: "def", icon: "📒", label: _t("İmar defteri"), html: imarDefter() }])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+    { id: "def", icon: "📒", label: _t("İmar defteri"), html: imarDefter() }])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); ogutKoy(G, _t("Hassa Mimarları"));
 }
 const IMAD = { cami: () => _t("Cami"), imaret: () => _t("İmaret"), kervansaray: () => _t("Han"), bedesten: () => _t("Bedesten"), kopru: () => _t("Köprü") };
 // her şehirde hangi yapılar var: tek bakışta, şehre tıklayınca inşa paneli açılır
@@ -927,7 +928,7 @@ function sparkSvg(hist, key, col, w = 520, h = 90) {
 function keepScroll(title, fn) {
   const box = $("modal").querySelector(".box");
   const y = !$("modal").hidden && $("m-title").textContent === title ? box.scrollTop : 0;
-  fn(); box.scrollTop = y;
+  fn(); ogutKoy(G, title); box.scrollTop = y;
 }
 function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
 function financeModal0() {
@@ -1640,7 +1641,7 @@ function fleetModal() {
     { id: "don", icon: "⚓", label: _t("Donanmalar"), badge: fls.length || "", html: fls.length ? `<div class="pn-cards">${fls.map(fleetCard).join("")}</div>` : empty("⚓", _t("Denizde hiç gemin yok.")) },
     yp.length ? { id: "ter", icon: "🏗", label: _t("Tersane"), badge: used ? used + "/" + cap : "", html: `<p class="rw-tip">${esc(_t("Gemiler kızakta yapılır ve süresi dolunca limandaki donanmaya katılır. Fiyatlar bin altın, siparişte peşin ödenir."))}</p>` + yp.map(p => yardHtml(p)).join("") } : null,
     { id: "lim", icon: "🏝", label: _t("Limanlar"), badge: ports.length, html: ports.length ? `<p class="rw-tip">${esc(_t("Bir limana dokun: orada gemi yapabilir, kaleyi güçlendirebilirsin."))}</p><div class="pn-cards">${portCards}</div>` : empty("🏝", _t("Hiç limanın yok.")) },
-  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); ogutKoy(G, _t("Tersâne-i Amire"));
 }
 function nearestPort(wx, wy) { let best = null, bd = 60; for (const p of PIDS) if (GEO.isPort[p]) { const d = Math.hypot(PROV[p].x - wx, PROV[p].y - wy); if (d < bd) { bd = d; best = p; } } return best; }
 function hoverWorld(sx, sy) {

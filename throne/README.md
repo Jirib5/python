@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.67.0: Paşanın öğüdü
+
+- **Paşanın öğüdü:** Padişahlıktaki karışık ekranların başında artık bir devlet adamı tek cümleyle ne yapman gerektiğini söyler. Yanındaki düğmeye dokunman yeter.
+- Hazine, halk, ocak, cebehane, dış ilişkiler, harem, tersane, mimarlar ve eyaletler ekranlarında var. Bedel düğmenin üstünde yazar.
+- Kese yetmiyorsa öğüt de değişir: önce biriktirmeni söyler.
+
 ## 1.66.0: Göz göze düello
 
 - **Göz göze düello:** Kılıç talimi baştan yapıldı. Zırhlı sipahi tam karşında; soldan, tepeden ya da sağdan vurur. Halka daralınca okun gösterdiği yöne çek.
