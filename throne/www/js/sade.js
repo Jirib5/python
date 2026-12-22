@@ -17,14 +17,14 @@ import { daireAy } from "./son.js";
 const B = { g: null, l: [], sira: [], halletti: [] };
 const EN = 2;   // aynı anda bekleyen sıradan iş
 const YER = {
-  court: ["👑", () => _t("Divan")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
+  court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
   harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🪖", () => _t("Yeniçeri Ocağı")],
   yoklama: ["🪖", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
   hafiza: ["📜", () => _t("Arz Odası")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
-const ONEMLI = new Set(["court", "celali", "kriz", "kaos", "makam", "kayip"]);
+const ONEMLI = new Set(["toren", "court", "celali", "kriz", "kaos", "makam", "kayip"]);
 
 export function bekleyen(g) { if (B.g !== g) { B.g = g; B.l = []; B.sira = []; B.halletti = []; } return B; }
 export const yildizVar = g => bekleyen(g).l.some(x => x.y);

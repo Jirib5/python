@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.40.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.41.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.41.0 (lucid-dirac): toren.js: torenMonth (ISLER son sırada; durum court.toren) kılıç kuşanma, Cuma selamlığı, sefer çıkışı, bayramlaşma, sünnet düğünü, kafes sahnelerini üretir. Sahnede film:"id" varsa realmui huzuraAl önce filmOynat ile ara sahneyi oynatır (U.busy açık kalır), seçenekte film varsa sahne kapanınca oynar. Çizimler FILM tablosunda, oynatıcı gerilim.js oynat.
 - 1.40.0 (lucid-dirac): tahtsahne.js: sahneCiz() #sd-hero tuvalini çizer; S.A bekleyen(g).l'den gelen kişiler (YER yuvaları), dokunma realmui sahneIs()/odaAc() ile. tahtCiz'e isteğe bağlı görünüm {s,ox,oy} eklendi; drawRoom hazine, nizam, huzursuzluk, savaş ve mevsimi okur. Yankı: court.yanki {ay,t,iyi}, yankiKur/yankiVar/yankiAl.
 - 1.39.0 (lucid-dirac): gecmis.js: ★ kararda (showCourt'un 4. parametresi secim) ve savaş sorusunda öteki cevap gerçek G üstünde denenir, JSON'u saklanır, notAl() her nesnenin içini yerinde geri koyar (nesne kimliği bozulmaz). Kayıt: localStorage throne_gecmis_<cag>, gzip, saltanat başına en çok 14 an, en yeni 3+1 saltanat. gecmiseDon() (realmui) seçilen anı putRealmRaw ile yükler. karar.js: etkiGoster mühür ve rozetler. miras.js son listesi artık empeira_sonlar_kisa.
 - 1.38.0 (lucid-dirac): sarayview.js YAK (yakinlas, yakKaydir, yakSavur, yakOdak): layout() önce yerles() ile temel yerleşimi kurar, sonra yakınlığı uygular; V.s0 temel ölçek. sarayZemin iki netlikte önbellek tutar. Dokunma: realmui.js syBas/syGit/syBit.

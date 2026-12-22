@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.41.0: Törenler ve kafes
+
+- Saltanatın büyük günleri kısa bir ara sahneyle açılıyor, içinde tek karar var: kılıç kuşanma, Cuma selamlığı, sefer çıkışı, bayramlaşma, sünnet düğünü.
+- Kafesin ardında: iki paşa sen yokken konuşuyor. Kafesi aç, gizli emir yaz ya da sus.
+- Törenler taht odasına gelen ziyaretçiler gibi sırada bekler; on yılda 11-13 kez gelir.
+
 ## 1.40.0: Yaşayan taht odası
 - Bugün sayfasındaki oda canlandı: işi olan kapıdan girer, tahtın önünde bekler. Dokununca selam verir ve huzura alınır, işi bitince çıkar.
 - Oda devletin hâlini gösterir: sandık hazine kadar dolar, avizenin mumları nizam kadar yanar, halk dertliyse dilekçe yığılır, savaşta tuğlar dikilir, pencerede mevsim değişir. Ay geliri altın olarak sandığa uçar.

@@ -46,6 +46,7 @@ import { imarMonth, openImar } from "./imar.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
+import { torenMonth, filmOynat } from "./toren.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
@@ -453,7 +454,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // ============================================================ tur akışı
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
-const ISLER = { court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth };
+const ISLER = { court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth };
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
   gelenekIsle(g, res);
@@ -560,8 +561,10 @@ function sahneIs(k, yanki) {
 function huzuraAl(i) {
   if (U.busy || courtActive()) return; const it = isAl(G, i); if (!it) return renderSayfa();
   if (!$("modal").hidden) closeModal();
-  let once = null;
-  showCourt(it.s, G, r => { if (once && it.y && !(r && r.died) && !it.s.dead && !it.s.rescue) yankiKur(G, it.s.t, kararPuan(once, olc(G))); if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); }, (s, c) => { kararAni(G, it, s, c); once = olc(G); });
+  let once = null, sec = null;
+  if (it.s.film) U.busy = true;   // ara sahne oynarken zaman ve öteki düğmeler bekler
+  filmOynat(it.s.film, G, it.s).then(() => { if (it.s.film) U.busy = false; if (!U.open) return;
+  showCourt(it.s, G, r => { if (sec && sec.film) filmOynat(sec.film, G, it.s); if (once && it.y && !(r && r.died) && !it.s.dead && !it.s.rescue) yankiKur(G, it.s.t, kararPuan(once, olc(G))); if ((r && r.died) || (G.court.collapsed && !G.over)) return reignEnd(); saveRealm(); renderAll(); }, (s, c) => { kararAni(G, it, s, c); once = olc(G); sec = c; }); });
 }
 function finishTurn() {
   U.busy = false;
