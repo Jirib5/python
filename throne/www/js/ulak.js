@@ -68,7 +68,7 @@ function odaKaranlik(c, t) {
   // tavanda ve yerde oynayan ışık parmakları
   for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(255,150,60,${0.05 + 0.05 * flicker(t, i)})`; c.beginPath(); c.moveTo(450 + i * 80, 450); c.lineTo(500 + i * 80, 450); c.lineTo(420 + i * 130 + Math.sin(t * 2 + i) * 20, 800); c.lineTo(300 + i * 130 + Math.sin(t * 2 + i) * 20, 800); c.fill(); }
   isik(c, 600, 380, 320, 0.22 * f);
-  person(c, 600, 770, 300, { act: "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0.5, seed: 4.2 }); gece(c, 0.12);
+  person(c, 600, 770, 300, { act: "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0, seed: 4.2 }); gece(c, 0.12);
 }
 // babanın kapısının önü. st: { adim 0..3, bak: nöbetçi sana mı bakıyor, bitti }
 function koridor(c, t, st) {
@@ -87,13 +87,13 @@ function koridor(c, t, st) {
   const nx = st.adim >= 3 ? 1130 : 830; person(c, nx, 716, 262, { act: st.adim >= 3 ? "walk" : "stand", amp: st.adim >= 3 ? 0.3 : 1, t, dir: st.bak ? -1 : 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 7 });
   if (st.don) { c.fillStyle = "#ffd060"; c.font = "700 44px Georgia"; c.textAlign = "center"; c.fillText(st.bak ? "!" : "…", nx, 420); }
   const x = st.px = (st.px ?? yer[0]) + (yer[st.adim] - (st.px ?? yer[0])) * 0.08, yur = Math.abs(yer[st.adim] - x) > 6;
-  person(c, x, 752, 250, { act: yur ? "walk" : "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0.5, seed: 4.2 });
+  person(c, x, 752, 250, { act: yur ? "walk" : "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0, seed: 4.2 });
 }
 function sabah(c, t) {
   avluArka(c, t, true);
   for (let i = 0; i < 26; i++) { const k = i / 26, x = 600 + Math.sin(i * 2.1) * (20 + k * 70), y = 580 + k * k * 200; c.strokeStyle = "rgba(90,66,34,.55)"; c.lineWidth = 1.5 + k * 3; c.beginPath(); c.arc(x, y, 3 + k * 9, 0.3, Math.PI - 0.3, true); c.stroke(); }   // nal izleri kapıya gider
   person(c, 440, 640, 130, { act: "stand", t, dir: 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 3 }); person(c, 770, 640, 130, { act: "stand", t, dir: -1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#5a3a20", seed: 9 });
-  person(c, 600, 778, 250, { act: "stand", t, dir: 1, robe: "#2f6b55", trim: "#E8C27A", hat: "kavuk", rank: "sehzade", beard: "#6a3a1e", beardLen: 0.5, seed: 4.2 });
+  person(c, 600, 778, 250, { act: "stand", t, dir: 1, robe: "#2f6b55", trim: "#E8C27A", hat: "kavuk", rank: "sehzade", beard: "#6a3a1e", beardLen: 0, seed: 4.2 });
   c.fillStyle = "rgba(255,214,150,.1)"; c.fillRect(-900, -600, W + 1800, H + 1200);
 }
 

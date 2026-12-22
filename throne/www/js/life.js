@@ -21,7 +21,7 @@ export const RANK = {
   aga: { w: 1.05, h: 1.0, cap: "#7a2a1e" },
 };
 // Oyuncunun kendisi: hep aynı yüz, aynı kısa sakal, şehzade sarığı. Bütün sahnelerde bu kullanılır.
-export const ME = { rank: "sehzade", hat: "kavuk", beard: "#6a3a1e", beardLen: 0.5, brow: "#5a3018", eye: "#4a3020", seed: 4.2 };
+export const ME = { rank: "sehzade", hat: "kavuk", beard: "#6a3a1e", beardLen: 0, brow: "#5a3018", eye: "#4a3020", seed: 4.2 };
 // Ayakta bir insan: omuzlu kaftan, iç entari, kuşak, dirsekli iki kol, eller, pabuçlar, yüz ve başlık.
 // o.act: stand | walk | talk | carry | bend · o.dir: 1 sağa, -1 sola · o.hat: sarik | bork | yasmak | takke | kavuk | none
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)

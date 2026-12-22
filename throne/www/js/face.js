@@ -32,7 +32,7 @@ export function mouthOpen(t, sd = 0) {
 export function drawFace(ctx, o) {
   const { fx, hc, s, ex = 0, skin = "#d9a882", t = 0, sd = 0 } = o, hr = o.hr ?? s * 0.072, ry = o.ry ?? hr * 1.13;
   const m = o.talking ? mouthOpen(t, sd) : 0, mx = fx + ex * 0.9, my = hc + s * 0.045;
-  if (o.detail === false) { E(ctx, "#2a1a12", fx + s * 0.03, hc - s * 0.005, Math.max(0.8, s * 0.008), Math.max(0.8, s * 0.008)); if (o.beard) beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, 0, o.beardLen); return; }
+  if (o.detail === false) { E(ctx, "#2a1a12", fx + s * 0.03, hc - s * 0.005, Math.max(0.8, s * 0.008), Math.max(0.8, s * 0.008)); if (o.beard && o.beardLen !== 0) beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, 0, o.beardLen); return; }
   // gözler: arada bir kırpar; kaşlar konuşurken vurguda kalkar
   const blink = ((t * 0.9 + sd * 2.3) % 3.7 + 3.7) % 3.7 < 0.1;
   const lift = o.talking && Math.sin(t * 1.3 + sd) > 0.55 ? s * 0.005 : 0;
@@ -48,7 +48,11 @@ export function drawFace(ctx, o) {
   // burun ve yanaklar
   ctx.strokeStyle = shade(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hc); ctx.quadraticCurveTo(fx + ex * 1.6 + s * 0.011, hc + s * 0.018, fx + ex * 1.6 + s * 0.002, hc + s * 0.023); ctx.stroke();
   E(ctx, "rgba(200,110,90,.2)", fx + ex - s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008); E(ctx, "rgba(200,110,90,.2)", fx + ex + s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008);
-  if (o.beard) {
+  if (o.beard && o.beardLen === 0) {   // on altısında: yalnız yeni terlemiş bıyık
+    mouth(ctx, mx, my, s, m, "#8a3a30", true);
+    ctx.save(); ctx.globalAlpha *= 0.42; ctx.strokeStyle = o.beard; ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.8, s * 0.006);
+    ctx.beginPath(); ctx.moveTo(mx - s * 0.02, hc + s * 0.039); ctx.quadraticCurveTo(mx - s * 0.01, hc + s * 0.032, mx, hc + s * 0.034); ctx.quadraticCurveTo(mx + s * 0.01, hc + s * 0.032, mx + s * 0.02, hc + s * 0.039); ctx.stroke(); ctx.restore();
+  } else if (o.beard) {
     beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, m * s * 0.007, o.beardLen);
     mouth(ctx, mx, my + s * 0.002, s, m, "#5a2018", false, 0.75);
     // bıyık: burnun altından iki yana kıvrılır, ağzın üst kenarını tamamen örter, uçları sakala karışır
