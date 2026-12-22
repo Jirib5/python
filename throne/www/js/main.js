@@ -38,6 +38,7 @@ import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
 import "./boards.js";
 import "./gece.js";
+import { golgeOn, golgeYatak } from "./golge.js";
 import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
@@ -149,7 +150,7 @@ const ACTIONS = {
   bed() {
     const r = sleepBlock();
     if (r) { modal(_t("Henüz yatma vakti değil"), r); return; }
-    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => sleep(o.minutes) }));
+    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await golgeYatak(); return sleep(o.minutes); } }));
     acts.push({ text: _t("Vazgeç"), small: true });
     const mr = hooks.merakSoz ? hooks.merakSoz() : ""; modal(_t("Ne kadar uyuyacaksın?"), (mr ? mr + "\n\n" : "") + _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
   },
@@ -312,7 +313,7 @@ hooks.atlama = () => {
   openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
-hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn();
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn();
 // Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
 const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
 const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
@@ -336,7 +337,7 @@ hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
-hooks.frozen = () => yonAcik() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => yonAcik() || golgeOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {

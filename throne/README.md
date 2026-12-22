@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.63.0: Gölge: şehzadenin geceleri
+
+- **Gölge:** Şehzade döneminde geceleri sarayda biri dolaşıyor. Yatağa giderken kapının dışından ses gelir; mumunu alıp peşine düşersin.
+- **Beş gece, beş yer:** Sessiz koridor, hamamın külhanı, sisli hazire, mahzen ve fırtınada kule. Karanlıkta yalnızca mumunun aydınlattığı yeri görürsün.
+- **Kritik anlar:** Halka daralınca hançeri savuştur, karanlıkta parlayan gözlere dokun, gölge geçerken nefesini tut. Tam zamanında yaparsan "Kritik!" olur.
+- **Gölge kim?** Dört ipucu (el, ayak, boy, is) beş zanlıdan birini gösterir. Suçlu her oyunda değişir. Doğru kişiyi seçersen maskesi düşer ve dedenin kayıp mührünü bulursun.
+- Odadaki yıldızlı büyük olaylar artık listenin en üstünde.
+
 ## 1.62.0: Dokunulan daireler ve sarayın sırları
 
 - **Dokunulan daireler:** Saray bölümündeki 21 küçük sahnenin hepsi artık canlı. Kişiye dokununca konuşur, sıçrar ya da eğilir. Parlayan eşyaya dokununca oda canlanır: top patlar, kuşlar havalanır, kedi yataktan kaçar, kuyruklu yıldız geçer.
