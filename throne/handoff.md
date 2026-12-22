@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.61.0 (lucid-dirac dalı; funny-archimedes 1.58.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.62.0 (lucid-dirac dalı; funny-archimedes 1.58.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.62.0 (lucid-dirac): 1.62.0: `dokun.js` (O tablosu: oda → [x, y, yarıçap, ses, çizim, sır, sözler]). `daireCiz(..., g)` çizerken `dokBas/dokKisi/dokCiz` ile kişilerin yerini kaydeder. Tek ortak durum `S` var: aynı anda iki farklı oda çizilirse dokunuşlar sıfırlanır, bu yüzden `odaOn()` iken yan panel çizilmez. Bulunan sırlar `g.court.srr`.
 - 1.61.0 (lucid-dirac): Öngörü tahmin.js'de: `tahmin(g, c)` seçeneğin `fx`'ini structuredClone üstünde üç kez çalıştırır, hep aynı yöne giden etkileri döndürür, sonra `onar` ile asıl kaydı denetler. `fx` devleti parametre olarak almalı (`g => ...`); almazsa öngörü çıkmaz. Kart çizimi courtui.js `renderPanel`/`onGoru`, simge seçimi simge.js `kararSimge`.
 - 1.60.0 (lucid-dirac): Harp planı meydan.js'de. `meydanKur` düşmanı planına göre dizer (`M.plan`, birlik yolu `u.wp`), oyuncunun birlikleri `M.el`'de bekler; `plana()` dizme ekranı, `basla()` savaş, `ihtiyat()` üçüncü tur takviyesi. Paralı asker `PARA`, masraf sonuçta `r.para` ile realmui'de hazineden düşer. Seviyeler `meydanBilgi`'de. Karada W=10, denizde 8.
 - 1.59.0 (lucid-dirac): `kasaba.js` (izometrik şehir çizimi: `sehir` durağan katman, `sehirCanli` canlı katman, `yapi`, `maket`, `duzResmi`), `imarsayfa.js` (İmar sekmesi; işler `im-sec/im-yap/im-mimar`). Kurallar `imar.js`: `DUZ` (ev, saray, malz, yol; kayıt `court.im.duz`), arsa boyu `sz` 1–3, `BUYUK`/`MALZ` şartları, `plotModal` artık yan panel. `rng` eksi değer verebilir: yeni kullanımda `Math.abs` al.

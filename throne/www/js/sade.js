@@ -1,5 +1,7 @@
 // Sade saltanat (1.26): padişahlık da şehzadelikle aynı düzende oynanır.
 //  Olaylar ekranı kesmez: "Bugün" sayfasında kart olur. ★ kartlar kararını bekler; ötekiler gecikirse sadrazam karar verir.
+import { simgeSvg } from "./simge.js";
+import { sirSay, sirTop } from "./dokun.js";
 import { ihsanVar, ihsanKalan, ihsanBedel, daireSahne } from "./canlidaire.js";
 import { _t } from "./i18n.js";
 import { esc, num1 } from "./util.js";
@@ -145,7 +147,7 @@ export function orduHtml(g) {
 export function sarayYan(g, id, kapaliSet, uyar = {}) {
   const H = HALLS.find(h => h.id === id) || HALLS[0], kp = kapaliSet && kapaliSet.has(H.id), a = hallInfo(H).replace(/^[^:]{2,60}:\s*(.)/, (m, h) => h.toLocaleUpperCase()).split(/(?<=\.)\s/)[0];
   const ih = !kp && ihsanVar(H.id), kal = ih ? ihsanKalan(g, H.id) : 0, b = ih ? ihsanBedel(g) : 0;
-  return `<div class="sd-dp"><h2>${esc(H.n())}</h2>${daireSahne(H.id) ? `<canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas>` : `<p>${esc(a)}</p>`}${kp ? `<p class="small">🔒 ${esc(_t`${daireAy(g, H.id)} ay`)}</p>` : uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
+  return `<div class="sd-dp"><h2>${esc(H.n())}</h2>${daireSahne(H.id) ? `<div class="sd-dk"><canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas>${kp ? "" : `<button type="button" data-odk="${H.id}" aria-label="${esc(_t("Büyüt ve dokun"))}">${simgeSvg("goz")}<span>${sirSay(g)}/${sirTop()}</span></button>`}</div>` : `<p>${esc(a)}</p>`}${kp ? `<p class="small">🔒 ${esc(_t`${daireAy(g, H.id)} ay`)}</p>` : uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
     <button type="button" class="b main" data-daire="${H.id}">${esc(kp ? _t("Kapıyı aç") : _t("İçeri gir"))}</button>
     ${ih ? `<div class="sd-ig"><button type="button" class="b" data-ihs="ihsan:${H.id}"${kal || g.c[g.player].gold < b ? " disabled" : ""}><i>🎁</i><span>${esc(_t("İhsan"))}<small>−${fmtN(b)}</small></span></button><button type="button" class="b" data-ihs="gazap:${H.id}"${kal ? " disabled" : ""}><i>⚡</i><span>${esc(_t("Gazap"))}</span></button></div>${kal ? `<p class="small">${esc(_t`${kal} ay sonra yine`)}</p>` : ""}` : ""}</div>
     <div class="chips">${HALLS.map(h => `<button type="button" class="chip${h.id === H.id ? " on" : ""}" data-sec="${h.id}">${kapaliSet && kapaliSet.has(h.id) ? "🔒 " : uyar[h.id] ? "❗ " : ""}${esc(h.n())}</button>`).join("")}</div>`;
