@@ -192,7 +192,7 @@ export function denizSavasi(c, w, h, t, D) {
 // meydan: hat 0 (bozgun) – 1 (zafer)
 // kalabalık ordu: her asker sekiz karelik hazır resimden yürür
 const AK = new Map();
-function askerR(c, s, renk, o) {
+export function askerR(c, s, renk, o) {
   const d = Math.min(3, c.getTransform().d || 1), f = Math.floor(o.t * 9 / TAU * 8) & 7, k = [Math.round(s * 2), renk, o.cult, o.walk, o.silah, f, d].join(); let r = AK.get(k);
   if (!r) { if (AK.size > 260) AK.clear(); r = document.createElement("canvas"); r.width = Math.ceil(s * 1.7 * d); r.height = Math.ceil(s * 2 * d); const g = r.getContext("2d"); g.scale(d, d); g.translate(s * 0.85, s * 1.7); asker(g, 0, 0, s, renk, { ...o, t: f / 8 * TAU / 9 }); AK.set(k, r); }
   c.drawImage(r, -s * 0.85, -s * 1.7, r.width / d, r.height / d);

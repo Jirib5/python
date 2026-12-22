@@ -3170,3 +3170,5 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .hz-hiz span { font-size: 15px; font-weight: 700; }
 .hz-hat.is { height: 12px; bottom: 8px; width: min(320px, 60vw); pointer-events: none; } .hz-hat.is i { transition: none; }
 .ni-ht { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 4px 0 10px; } .ni-ht figure { margin: 0; width: 92px; text-align: center; } .ni-ht canvas { width: 76px; height: 76px; } .ni-ht figcaption { font-size: 14px; line-height: 1.15; }
+.hz-ogr.yol { bottom: 10px; max-width: 80vw; white-space: nowrap; animation: hzcik .5s both; display: flex; align-items: center; gap: 8px; } .hz-ogr.yol .hz-i { width: 22px; height: 22px; fill: var(--r); } @keyframes hzcik { from { opacity: 0; } to { opacity: 1; } }
+@media (orientation: portrait) { .hz-ogr.yol { top: auto; bottom: 34px; white-space: normal; width: max-content; } }

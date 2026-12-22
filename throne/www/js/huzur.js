@@ -13,6 +13,7 @@ import { KISI, KARTLAR, KRIZ, DUSUS, YAPILAR } from "./huzurkart.js";
 import { HAYATLAR, HAYAT_ID } from "./hayatkart.js";
 import { donusCiz, DONUS, yurtSahne, nisan, sema, gunGecer } from "./hayatart.js";
 import { ISLER, IS_ID, isKur, isIle, isBas, isSur, isCiz, isOran } from "./huzuris.js";
+import { yolCiz, yolSoz, yolPerde, yolda } from "./huzuryol.js";
 import { princeLook } from "./yillar.js";
 import { speedMult, nextSpeed } from "./premium.js";
 import { MONTHS } from "./config.js";
@@ -165,7 +166,12 @@ function ileri() {
   if (V.faz === "son" || V.faz === "akis") return; const h = H(), kr = V.kriz; isSil(); if (V.bitince) { V.bitince(); V.bitince = null; V.yeni = null; } V.kriz = null; $q(".hz-sec").innerHTML = ""; soz("", ""); orta("");
   if (kr) { ustYaz(); return sirada(); }
   const a = HY() ? Date.UTC(yil(), 4, 10) : gunu(h.n), y0 = yil(); if (HY()) h.hayat.i++; else { h.n++; if (yil() !== y0 && h.n < 96) yilDon(); }
-  V.ak = { u: 0, a, b: HY() ? Date.UTC(yil(), 4, 10) : gunu(h.n) }; if (h.n === 3 || (h.n > 3 && Math.random() < 0.45)) kusSal(); V.faz = "akis"; V.sahne = HY() ? "yurt" : "oda"; V.kart = null; V.look = null; V.efekt = null; V.ft = simdi(); kaydet(0); sound("yel");
+  V.ak = { u: 0, a, b: HY() ? Date.UTC(yil(), 4, 10) : gunu(h.n) }; if (h.n === 3 || (h.n > 3 && Math.random() < 0.4)) kusSal(); if (!V.ak.kus && !HY() && h.n > 1) yolSec(); V.faz = "akis"; V.sahne = HY() ? "yurt" : "oda"; V.kart = null; V.look = null; V.efekt = null; V.ft = simdi(); kaydet(0); sound("yel");
+}
+// yıl akarken görülen yer (huzuryol.js): önce düşük gösterge, yoksa en uzun süredir görülmeyen
+function yolSec() {
+  const h = H(), G0 = h.yol || (h.yol = {}), S = OLC.slice().sort((a, b) => (G0[a] || 0) - (G0[b] || 0)), o = S.find(q => h[q] < 32 && h.n - (G0[q] || -9) > 3) || S[0];
+  G0[o] = h.n; V.ak.yer = o; V.ak.v = h[o]; orta(`<div class="hz-ogr yol">${svg(o)} ${esc(yolSoz(o, h[o]))}</div>`);
 }
 // yıllar akarken geçen güvercin: yakalarsan en zayıf göstergene küçük bir hediye bırakır
 function kusSal() { if (HY() || azh() || V.ak.kus) return; const o = OLC.slice().sort((a, b) => H()[a] - H()[b])[Math.random() < 0.7 ? 0 : 1]; V.ak.kus = { o, u: 0, sure: Math.max(1.9, 3.3 / speedMult()), y: 0.3 + Math.random() * 0.14 }; sound("chime"); if (!H().ogr3) orta(`<div class="hz-ogr">${esc(_t("Güvercine dokun!"))}</div>`); }
@@ -175,9 +181,9 @@ function kusTut(e) {
   K.al = simdi(); K.nx = x / r.width; K.ny = y / r.height; H().ogr3 = 1; H().kus = (H().kus || 0) + 1; orta(""); sfx("altin"); etkile({ [K.o]: 4 }, true); ucur(K.o, 9, [K.nx, K.ny]); return true;
 }
 function akisIle(dt) {
-  const A = V.ak, K = A.kus; let hiz = speedMult() * (A.ivme || 1) / AKIS; if (K && !K.al) { hiz = Math.min(hiz, 1 / K.sure); K.u += dt / K.sure; }
+  const A = V.ak, K = A.kus; let hiz = speedMult() * (A.ivme || 1) / AKIS; if (K && !K.al) { hiz = Math.min(hiz, 1 / K.sure); K.u += dt / K.sure; } if (A.yer && !A.ivme) hiz = Math.min(hiz * 0.8, 1 / 2.2);
   A.u = Math.min(1, A.u + dt * hiz); tarihYaz(A.a + (A.b - A.a) * A.u); const m = new Date(A.a + (A.b - A.a) * A.u).getUTCMonth(); A.kis = m >= 10 || m <= 1;
-  if (A.u >= 1) { V.ak = null; ustYaz(); sirada(); }
+  if (A.u >= 1) { V.ak = null; orta(""); ustYaz(); sirada(); }
 }
 // yıl dönümü: eserler gelir getirir, aşırı dolu gösterge biraz iner
 function yilDon() {
@@ -346,8 +352,9 @@ function cevrim() {
   else if (V.sahne === "sema") { const D = V.D, dt = Math.min(0.05, t - (D.so || t)); D.so = t; if (!D.bit && t - D.bas > 0.9) { D.hat -= dt * 0.07; if (D.hat >= 0.97) savasBit(D, 1); else if (D.hat <= 0.04) savasBit(D, 2); } sema(c, w, h, t, D); const i = $q(".hz-hat i"); if (i) i.style.width = k01(D.hat) * 100 + "%"; }
   else if (V.sahne === "meydan") { const D = V.D, dt = Math.min(0.05, t - (D.so || t)); D.so = t; if (!D.bit && V.faz === "savas" && t - D.bas > 0.9) { D.hat -= dt * (0.075 + D.g * 0.02); if (D.hat >= 0.97) savasBit(D, 1); else if (D.hat <= 0.04) savasBit(D, 2); } serit(c, w, h, "#6aa4c8", "#5a6a34", H => meydan(c, w, H, t, D)); const i = $q(".hz-hat i"); if (i) i.style.width = k01(D.hat) * 100 + "%"; }
   else {
-    const yu = V.sahne === "yurt", hid = V.faz === "catal" ? V.catal.id : H().hayat && H().hayat.id; if (yu) yurtSahne(c, w, h, t, hid, V.faz === "catal" ? 0.1 : k01((H().hayat.i - (V.ak ? 1 - V.ak.u : 0)) / HY().L.length)); else { odaSahne(c, w, h, t, V.ak ? (V.ak.kis ? 1 : 0) : kisMi(), dpr); if (V.faz !== "catal") { const a = V.hal || (V.hal = { ...H() }); for (const o of OLC) a[o] += (H()[o] - a[o]) * 0.05; salonHal(c, w, h, t, a); } }
-    if (V.ak && !azh()) { gunGecer(c, w, dik && yu ? h * 0.68 : h, V.ak.u, yu ? null : kapiYeri(w, h)); yaprak(c, w, h, V.ak); }
+    const yo = V.ak && V.ak.yer && yolda(V.ak.u), yu = V.sahne === "yurt", hid = V.faz === "catal" ? V.catal.id : H().hayat && H().hayat.id; if (yu) yurtSahne(c, w, h, t, hid, V.faz === "catal" ? 0.1 : k01((H().hayat.i - (V.ak ? 1 - V.ak.u : 0)) / HY().L.length)); else if (yo) yolCiz(c, w, h, t, V.ak, yil(), H().yapi); else { odaSahne(c, w, h, t, V.ak ? (V.ak.kis ? 1 : 0) : kisMi(), dpr); if (V.faz !== "catal") { const a = V.hal || (V.hal = { ...H() }); for (const o of OLC) a[o] += (H()[o] - a[o]) * 0.05; salonHal(c, w, h, t, a); } }
+    if (V.ak && !azh()) { gunGecer(c, w, dik && yu ? h * 0.68 : h, yo ? 0.72 + V.ak.u * 0.56 : V.ak.u, yu || yo ? null : kapiYeri(w, h)); if (!yo || !V.ak.kis) yaprak(c, w, h, V.ak); }
+    if (V.ak && V.ak.yer) { const q = yolPerde(V.ak.u); if (q) { c.fillStyle = `rgba(20,4,8,${q})`; c.fillRect(0, 0, w, h); } }
     if (V.ak && V.ak.kus) { const K = V.ak.kus; if (!K.al) { const [x, y, s] = kusYeri(K, w, h); guvercin(c, x, y, s, t, GOR[K.o]); } else { const q = t - K.al; if (q < 1.2) { c.save(); c.globalAlpha = k01(1.2 - q); guvercin(c, (K.nx + q * 0.25) * w, (K.ny - q * 0.45) * h, Math.min(w, h) * 0.2 * (1 - q * 0.3), t, "bos"); c.restore(); } } }
     if (V.look && (V.kart || V.faz === "son" || (V.faz === "unvan" || V.faz === "onyil"))) {
       const g = azh() ? 1 : k01(u / 0.55), e = V.faz === "soz" ? 1 - (1 - g) ** 3 : 1, s = (dik ? Math.min(h * 0.44, w * 0.86) : h * 0.66) * ((V.faz === "unvan" || V.faz === "onyil") && !dik ? 0.84 : 1), by = dik ? h * 0.66 : h + s * 0.02, K = V.sahne === "yurt" ? { fy: h * 0.72 } : kapiYeri(w, h), kk = 0.35 + 0.65 * e, x = w / 2 + V.surukle * 0.35, y = K.fy + (by - K.fy) * e + (e < 1 ? -Math.abs(Math.sin(u * 13)) * s * 0.025 : 0);
@@ -380,4 +387,4 @@ function haritaCiz(c, w, h, t) {
   const K = [];   // etiketler üst üste binmesin
   V.kok.querySelectorAll(".hz-hd").forEach(b => { const p = PROV[b.dataset.q], [x, y] = E(p.x, p.y), X = Math.max(64, Math.min(w - 64, x)); let Y = Math.max(196, Math.min(h - 40, y)); for (let q = 0; q < 3; q++) for (const [a, e] of K) if (Math.abs(a - X) < 124 && Math.abs(e - Y) < 58) Y = e + 60; K.push([X, Y]); for (const q of [0, 0.5]) { const v = (t * 0.7 + q) % 1; c.strokeStyle = `rgba(255,225,130,${1 - v})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + v * 24, 0, TAU); c.stroke(); } b.style.transform = `translate(${X}px,${Y}px) translate(-50%,-100%)`; });
 }
-export const HUZUR_TEST = { V, akis: akisIle, donus, catal, unvan, sonrakiHayat, HAYATLAR, sirada, H, KARTLAR, kusSal, onYil, isAc, isBit, kartAc: id => kartAc(KARTLAR.find(k => k.id === id) || KRIZ[id]), sec, ileri, seferAc, eserAc, savasAc, vur, bit: savasBit, cekic, bitis, dusus, ibre };
+export const HUZUR_TEST = { V, akis: akisIle, donus, catal, unvan, sonrakiHayat, HAYATLAR, sirada, H, KARTLAR, kusSal, onYil, isAc, isBit, yolSec, kartAc: id => kartAc(KARTLAR.find(k => k.id === id) || KRIZ[id]), sec, ileri, seferAc, eserAc, savasAc, vur, bit: savasBit, cekic, bitis, dusus, ibre };

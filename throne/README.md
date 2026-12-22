@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.33.0: Yıllar akarken imparatorluk
+- Saltanatta zaman geçerken artık çarşı, kışla, saray bahçesi ve liman görünür; dördü de bir göstergenin durumunu canlandırır (halk mutluysa çarşıda şenlik, ordu küskünse devrilmiş kazan).
+- Düşen gösterge önce gösterilir. Limanda diktiğin eserler, bahçede yıllarla büyüyen şehzade görünür.
+
 ## 1.32.0: Akıcılık ve öteki hayatlar koleksiyonu
 - Derviş bahçesinin gecesi yaklaşık 25 kat daha hızlı çizilir; meydan savaşı hafifledi.
 - Nişanlar ekranında yaşadığın öteki hayatların madalyonları görünür.

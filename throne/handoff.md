@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.32.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.33.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.33.0 (lucid-dirac): huzuryol.js (carsi/kisla/bahce/liman, yolCiz, yolSoz, hal); huzur.js yolSec, V.ak.yer; h.yol = son gösterildiği adım; güvercinli geçişte manzara yok.
 - 1.32.0 (lucid-dirac): hayatart.js dergah() ve huzurart.js askerR() hazır resim önbelleği (canvas filter kullanma: yavaş, eski Safari desteklemez); rewards.js showNisan öteki hayatlar; G.over yalnızca yaşanacak hayat kalmayınca 1.
 - 1.31.0 (lucid-dirac): huzuris.js (ISLER, isKur/isIle/isBas/isSur/isCiz); huzur.js isAc/isBit, faz "is", n%12==5 adımlarında; h.isl oynananlar, h.isn son adım.
 - 1.30.0 (lucid-dirac): huzurart.js salonHal() (göstergeye göre eşya), guvercin(); huzur.js kusSal/kusTut (V.ak.kus), onYil() (faz onyil, h.on), akışta dokunma V.ak.ivme ile hızlandırır.
