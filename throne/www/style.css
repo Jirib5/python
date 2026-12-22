@@ -3195,3 +3195,9 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 @media (orientation: portrait) { html.saltanat body:has(#rw-imar.sec:not([hidden])) #toasts { bottom: auto !important; top: calc(76px + var(--st, 0px)) !important; } }
 /* 1.64: dik ekranda oda okları sahnenin altında durur, kişileri ve sözleri örtmez */
 @media (orientation: portrait) { #odk .od-g { top: calc(50% + 25vw + 16px); left: calc(50% - 64px); transform: none; } #odk .od-g.r { left: auto; right: calc(50% - 64px); } }
+
+/* 1.70: Devlet ve Ordu sayfasının canlı kutuları */
+.saltanat #rw-sayfa .sd-c { display: flex; align-items: flex-end; overflow: hidden; padding: 0; min-height: 0; aspect-ratio: 1.78; isolation: isolate; border-radius: 14px; }
+.sd-c .kr { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; transition: transform .35s; } .sd-c:hover .kr, .sd-c:focus-visible .kr { transform: scale(1.05); }
+.sd-c > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; padding: 20px 11px 8px; background: linear-gradient(transparent, rgba(20, 5, 8, .72) 48%, rgba(20, 5, 8, .92)); text-align: left; } .sd-c > span b { font-size: 18px !important; text-shadow: 0 1px 3px #000; } .sd-c > span em { flex: none; }
+.sd-c .pip { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; height: 4px; border-radius: 0; }

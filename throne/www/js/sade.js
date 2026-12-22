@@ -13,6 +13,7 @@ import { gidisat } from "./iz.js";
 import { seasonLabel } from "./mevsim.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
+import { karoVar, karoHtml } from "./karo.js";
 
 // ------------------------------------------------------------ bekleyen işler
 // Sahneler kapalı işlev taşır, kayda yazılamaz: oyun kapanırken kalanları sadrazam karara bağlar (hepsiniBirak).
@@ -118,30 +119,30 @@ export function gorevHtml(g) {
       <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`);
 }
 // Büyük simge, bir sayı, bir çubuk: ayrıntı dokununca açılan sayfada
-const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${o.uyar ? " uyar" : ""}" data-rw="${act}"><i>${i}</i><span><b>${esc(ad)}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;
+const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;
 export function devletHtml(g) {
   const C = g.court, k = g.c[g.player], net = income(g, g.player) - upkeep(g, g.player), P = alivePashas(g), E = Object.values((C.eya && C.eya.e) || {}).length;
   const kus = P.filter(id => C.p[id].sad < 30).length, ort = P.length ? P.reduce((a, id) => a + C.p[id].sad, 0) / P.length : 50;
   const A = C.adl && C.adl.k ? Object.values(C.adl.k) : [], halk = A.length ? A.reduce((a, b) => a + b, 0) / A.length : 50, amb = C.mev ? C.mev.ambar : null;
-  return `<div class="sd-iz">${kutu("🪙", _t("Hazine"), "finance", `${fmtN(k.gold)} <small class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</small>`, { uyar: net < 0 })}
+  return `<div class="sd-iz">${kutu("🪙", _t("Hazine"), "finance", `${fmtN(k.gold)} <small class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</small>`, { uyar: net < 0, v: k.gold / 3000 })}
     ${kutu("🏛", _t("Divan"), "court", kus ? "😠 " + kus : P.length, { p: ort, uyar: kus })}
     ${kutu("⚖", _t("Halk"), "halk", Math.round(halk), { p: halk, uyar: halk < 35 })}
     ${kutu("🛡", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), { p: C.disiplin, uyar: C.disiplin < 35 })}
     ${kutu("🌍", _t("Dış ilişkiler"), "rels", k.wars.length ? "⚔ " + k.wars.length : "🕊", { uyar: k.wars.length })}
     ${kutu("🏞", _t("Eyaletler"), "eyalet", E || ownedBy(g, g.player).length, { uyar: k.unrest > 0.25 })}
-    ${kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : num1(amb), { uyar: amb != null && amb < 5 })}
+    ${kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : num1(amb), { uyar: amb != null && amb < 5, v: amb == null ? 0.5 : amb / 12 })}
     ${kutu("🕊", _t("Elçiler"), "elci", "")}${kutu("🕵", _t("Casuslar"), "ist", "")}${kutu("🏗", _t("Yapılar"), "hassa", C.pad && C.pad.work.length ? C.pad.work.length : "")}
     ${kutu("🎓", _t("Enderun"), "enderun", "")}${kutu("📖", _t("Vakayiname"), "chron", "")}</div>`;
 }
 // Ordu ya da donanma: yeri, sayısı, moral çubuğu; yoldaysa varacağı şehir
-const birlik = (i, a, d, to) => `<button type="button" class="card sd-k" ${d}><i>${i}</i><span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
+const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
 export function orduHtml(g) {
   const k = g.c[g.player], C = g.court, P = C.pad || {};
   return `<div class="sd-iz">${kutu("⚔", _t("Ordular"), "myarmies", fmtN(armyTotal(g, g.player)), { uyar: k.wars.length && !P.sefer })}
     ${kutu("⚓", _t("Donanma"), "fleet", fleetTotal(g, g.player))}
     ${kutu("⚑", _t("Sefer"), "sefer", P.sefer ? "🚶" : "", { uyar: k.wars.length && !P.sefer })}
     ${kutu("🔧", _t("Cebehane"), "tech", "")}</div>
-    <div class="sd-iz sd-or">${g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("⚔", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)).join("")}${g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("⚓", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null)).join("")}</div>`;
+    <div class="sd-iz sd-or">${g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("ordugah", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)).join("")}${g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("liman", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null)).join("")}</div>`;
 }
 // Saray haritasının sağ paneli: seçili dairenin adı, bir cümlesi, düğmesi; altında bütün daireler
 export function sarayYan(g, id, kapaliSet, uyar = {}) {

@@ -15,6 +15,7 @@ import {
 import { realmSlotInfo, saveRealmSlot, realmSlotRaw, putRealmRaw } from "./realm.js";
 import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { ajanda, ajandaHtml } from "./ajanda.js";
+import { karoBasla } from "./karo.js";
 import { bekleyen, yildizVar, isAl, aylikIsler, bekleyenYaslan, hepsiniBirak, cokIs, cokIsYaz, bugunHtml, gorevHtml, devletHtml, orduHtml, sarayYan } from "./sade.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
@@ -784,7 +785,7 @@ function renderSayfa() {
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
-  const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs;
+  const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; karoBasla(y);
 }
 function renderUst() {
   const u = el("rw-ust"); if (!u) return; const C = G.court, c = G.c[G.player], net = income(G, G.player) - upkeep(G, G.player), A = ajanda(G).vazife;

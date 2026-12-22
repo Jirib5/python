@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.70.0: Canlı kutular
+
+- **Canlı kutular:** padişahın Devlet ve Ordu sayfalarındaki hareketsiz simgelerin yerini 18 küçük canlı sahne aldı: hazine sandığına altın yağar, terazi salınır, yeniçeriler yürür, kâtip deftere yazar, donanma denizde kürek çeker.
+- **Resim devletin hâlini söyler:** hazine zarardaysa altınlar kaçar, ambar boşalınca fare gezer, halk küskünse terazi eğilir, yeniçeri kazanı devrilir, eyaletten duman çıkar, savaşta kılıçlar çarpışır.
+- **Ordugâh ve liman:** her ordunun çadır sayısı askerine, her donanmanın gemi sayısı mevcuduna göre değişir; yoldaysa yürür.
+
 ## 1.69.0: Yaşayan gece
 
 - **Yaşayan gece:** Hava kararınca şehrin, kalenin ve caminin pencereleri tek tek yanar. Yeni hilal, kayan yıldızlar, yarasalar, yerde ince sis ve karanlıkta kırpılan gözler var.
