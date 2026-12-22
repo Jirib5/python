@@ -2,6 +2,7 @@
 import { hasTalker, drawTalker } from "./talker.js";
 
 const Y = {
+  kilit: '<path d="M5 11h14v10H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v3"/>',
   konus: '<path d="M4 5h16v10h-9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   kitap: '<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v13"/><path d="M6 9h3M6 12h3M15 9h3M15 12h3"/>',
   raf: '<path d="M3 20h18M3 4v16M21 4v16"/><path d="M6 8v12M9 6v14M12 8v12M15 7l3 12"/>',

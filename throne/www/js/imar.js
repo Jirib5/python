@@ -14,9 +14,12 @@ import { showCourt } from "./courtui.js";
 import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
+import { simgeSvg } from "./simge.js";
+import { KW, KH, iz, ters, sehir, sehirCanli, isaret, yapi, yapiResmi } from "./kasaba.js";
+import { k01, cik, yay, has as rnd } from "./canli.js";
 
 const TAU = Math.PI * 2;
-const TW = 1000, TH = 640;   // kasaba tasarım ölçüsü
+const TW = KW, TH = KH;   // kasaba resminin ölçüsü (kasaba.js)
 
 // ------------------------------------------------------------ yapı listesi
 // area: in (sur içi), out (tarla), sea (rıhtım) · st: devletin imar listesindeki yapı
@@ -36,7 +39,9 @@ const K = {
 };
 const kName = id => K[id].st ? BUILDING[id].name : K[id].n();
 const kInfo = id => K[id].st ? BUILDING[id].info : K[id].i();
-const kCost = (g, id) => K[id].st ? buildCost(g, id) : scaledCost(g, K[id].cost);
+const mimar = g => ((g.court.im || {}).duz || {}).mimar;
+const kCost = (g, id) => Math.max(1, Math.round((K[id].st ? buildCost(g, id) : scaledCost(g, K[id].cost)) * (mimar(g) === "tutum" ? 0.8 : 1)));
+const kMo = (g, id) => Math.max(1, Math.round(K[id].mo * (mimar(g) === "hiz" ? 0.65 : 1)));
 const ORDER = { in: ["ev", "dukkan", "mescid", "cesme", "hamam", "cami", "medrese", "imaret", "kervansaray", "bedesten", "kisla", "tophane"], out: ["tarla", "bag", "bostan", "degirmen"], sea: ["tersane"] };
 
 // ------------------------------------------------------------ kasabanın arsaları (şehrin adından türetilir, kayda girmez)
@@ -47,6 +52,7 @@ const VAKIF = [() => _t("Mihrimah Sultan Vakfı"), () => _t("Rüstem Paşa Vakf�
 const seedOf = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const rng = s => () => (s = (Math.imul(s, 48271) + 11) % 2147483647) / 2147483647;
 const isPort = p => !!GEO.isPort[p];
+const BUYUK = { hamam: 2, medrese: 2, imaret: 2, bedesten: 2, tophane: 2, cami: 3, kervansaray: 3, kisla: 3 }, MALZ = { cami: 2, bedesten: 2 };   // yapının istediği arsa boyu ve malzeme
 const TOWN = {};
 export function town(p) {
   if (TOWN[p]) return TOWN[p];
@@ -56,18 +62,21 @@ export function town(p) {
   let dev = 0;
   for (const i of order) {
     const v = r(), kind = v < 0.42 ? "miri" : v < 0.84 ? "mulk" : "vakif"; if (kind === "miri") dev++;
-    plots.push({ x: IN_SLOTS[i][0], y: IN_SLOTS[i][1], w: 84, h: 58, area: "in", kind, own: Math.floor(r() * 99) });
+    plots.push({ x: IN_SLOTS[i][0], y: IN_SLOTS[i][1], w: 84, h: 58, sz: 2, area: "in", kind, own: Math.floor(r() * 99) });
   }
   for (let k = 0; dev < 2 && k < plots.length; k++) if (plots[k].kind !== "miri") { plots[k].kind = "miri"; dev++; }
-  for (let i = 0; i < nOut; i++) { const s = OUT_SLOTS[i]; plots.push({ x: s[0], y: s[1], w: s[2], h: s[3], area: "out", kind: r() < 0.5 ? "miri" : "mulk", own: Math.floor(r() * 99) }); }
-  if (isPort(p)) plots.push({ x: 600, y: 52, w: 150, h: 52, area: "sea", kind: "miri", own: 0 });
+  // boylar: 1 küçük, 2 orta, 3 büyük; her şehirde devletin en az bir büyük arsası olur
+  const rb0 = rng(seedOf(p + "boy") % 2147483646 + 1), rb = () => Math.abs(rb0()), M = [0, [62, 44], [80, 56], [92, 66]]; let mi = Math.floor(rb() * 3); for (const q of plots) { const v = rb(); q.sz = q.kind === "miri" ? [3, 1, 2][mi++ % 3] : v < 0.4 ? 1 : v < 0.8 ? 2 : 3; } if (!plots.some(q => q.kind === "miri" && q.sz === 3)) (plots.find(q => q.kind === "miri") || plots[0]).sz = 3;
+  for (const q of plots) { const [a, b] = M[q.sz]; q.x += (84 - a) / 2; q.y += (58 - b) / 2; q.w = a; q.h = b; }
+  for (let i = 0; i < nOut; i++) { const s = OUT_SLOTS[i]; plots.push({ x: s[0], y: s[1], w: s[2], h: s[3], sz: 2, area: "out", kind: r() < 0.5 ? "miri" : "mulk", own: Math.floor(r() * 99) }); }
+  if (isPort(p)) plots.push({ x: 600, y: 52, w: 150, h: 52, sz: 3, area: "sea", kind: "miri", own: 0 });
   return (TOWN[p] = { p, plots, port: isPort(p), walls: P.fort >= 2, kale: P.fort >= 1, river: !isPort(p) && seedOf(p) % 3 === 0 });
 }
-const ownerName = pl => pl.kind === "vakif" ? VAKIF[pl.own % VAKIF.length]() : OWNERS[pl.own % OWNERS.length]();
+const ownerName = pl => pl.kind === "vakif" ? VAKIF[Math.abs(pl.own) % VAKIF.length]() : OWNERS[Math.abs(pl.own) % OWNERS.length]();
 
 // ------------------------------------------------------------ durum
 export function ensureIm(g) {
-  const C = g.court; if (!C.im) C.im = { p: {}, zor: [], last: -99, n: 0 };
+  const C = g.court; if (!C.im) C.im = { p: {}, zor: [], last: -99, n: 0 }; if (!C.im.duz) C.im.duz = { ev: 0, saray: 0, malz: 1, yol: 0, mimar: null, is: {} };
   return C.im;
 }
 const tst = (g, p) => { const I = ensureIm(g); return (I.p[p] = I.p[p] || { pl: {} }); };
@@ -77,7 +86,7 @@ function settle(g, p) {
   for (const id in have) {
     if (!K[id] || Object.values(S.pl).some(x => x.b === id)) continue;
     const area = K[id].area;
-    let i = T.plots.findIndex((pl, j) => pl.area === area && !S.pl[j] && pl.kind === "miri");
+    let i = T.plots.findIndex((pl, j) => pl.area === area && !S.pl[j] && pl.kind === "miri" && pl.sz >= (BUYUK[id] || 1)); if (i < 0) i = T.plots.findIndex((pl, j) => pl.area === area && !S.pl[j] && pl.kind === "miri");
     if (i < 0) i = T.plots.findIndex((pl, j) => pl.area === area && !S.pl[j]);
     if (i >= 0) S.pl[i] = { b: id, e: 0, got: 1 };
   }
@@ -99,6 +108,7 @@ export function imarMonth(g, R) {
       if (x.e && x.e <= now && !x.done) {
         x.done = 1;
         if (K[x.b].st) { (C.bld[p] = C.bld[p] || {})[x.b] = 1; if (BUILDING[x.b].fx.pres) courtFx.pres(g, BUILDING[x.b].fx.pres * 20); }
+        if (I.duz.mimar === "usta") courtFx.pres(g, K[x.b].st ? 3 : 1);
         logEv(g, PROV[p].name + ": " + kName(x.b), _t`${PROV[p].name} şehrinde ${kName(x.b)} tamamlandı.`, "olay", ["osm"]);
       }
       if (x.e > now || K[x.b].st) continue;
@@ -108,6 +118,8 @@ export function imarMonth(g, R) {
       if (x.b === "tarla") ekin += 1; else if (x.b === "degirmen") ekin += 1.5;
     }
   }
+  const D = I.duz; inc *= 1 + (D.malz - 1) * 0.15; inc += [0, 0.12, 0.34, 0.75][D.ev] * scaledCost(g, 10) / 10; unrest -= D.ev * 0.0008; B.ticaret += D.yol * 1.3;
+  for (const k in D.is) if (D.is[k].e <= now) { delete D.is[k]; D[k]++; if (k === "saray") { courtFx.pres(g, 6 * D.saray); C.nizam = clamp(C.nizam + 2, 0, 100); } logEv(g, DUZ[k].n(), _t`${DUZ[k].n()}: ${DUZ[k].l[D[k]]()} seviyesine çıktı.`, "olay", ["osm"]); }
   C.imarInc = inc; C.imarEkin = ekin; for (const k in B) B[k] = Math.min(12, B[k]); C.imarB = B;
   if (unrest) courtFx.unrest(g, Math.max(-0.012, unrest));
   // zorla alınan arsanın sahibi bir gün divana gelir
@@ -117,6 +129,16 @@ export function imarMonth(g, R) {
   }
 }
 
+// ------------------------------------------------------------ ülke çapında imar: evler, saray, malzeme, yollar (imarsayfa.js gösterir)
+export const DUZ = {
+  ev: { n: () => _t("Evler"), l: [() => _t("Ahşap"), () => _t("Kerpiç"), () => _t("Taş"), () => _t("Konak")], c: [8, 16, 30], mo: [3, 5, 7], fx: { inc: 1, unrest: -1 } },
+  saray: { n: () => _t("Saray"), l: [() => _t("Eski saray"), () => _t("Yeni köşkler"), () => _t("Altın kubbe"), () => _t("Cihan sarayı")], c: [12, 24, 45], mo: [4, 6, 9], fx: { pres: 1, nizam: 1 } },
+  malz: { n: () => _t("Malzeme"), l: [() => _t("Ahşap"), () => _t("Tuğla"), () => _t("Kesme taş"), () => _t("Mermer")], c: [0, 14, 32], mo: [1, 4, 7], fx: { inc: 1 } },
+  yol: { n: () => _t("Yollar"), l: [() => _t("Toprak"), () => _t("Çakıl"), () => _t("Kaldırım"), () => _t("Taş köprülü")], c: [6, 12, 22], mo: [2, 4, 6], fx: { ticaret: 1 } },
+};
+export const duzCost = (g, k) => { const D = ensureIm(g).duz; return D[k] >= 3 ? 0 : Math.max(1, Math.round(scaledCost(g, DUZ[k].c[D[k]]) * (D.mimar === "tutum" ? 0.8 : 1))); };
+export const duzMo = (g, k) => { const D = ensureIm(g).duz; return Math.max(1, Math.round(DUZ[k].mo[D[k]] * (D.mimar === "hiz" ? 0.65 : 1))); };
+export function duzBasla(g, k) { const D = ensureIm(g).duz, c = duzCost(g, k); if (D[k] >= 3 || D.is[k] || g.c.osm.gold < c) return false; g.c.osm.gold -= c; const n = monthIdx(g); D.is[k] = { s: n, e: n + duzMo(g, k) }; return true; }
 // ------------------------------------------------------------ istimlak
 const LOOK = {
   sehremini: { full: true, age: 52, skin: "#d6a684", robe: "#5a3a22", trim: "#c9a24a", inner: "#efe4cc", hat: "orfi", beard: "#6a5a4a", beardLen: 0.8 },
@@ -194,7 +216,7 @@ function grievance(g, z) {
 function start(g, p, i, id, extra = 0) {
   const cost = kCost(g, id) + Math.round(kCost(g, id) * extra), k = g.c.osm;
   k.gold -= cost;
-  const mo = Math.max(1, K[id].mo);
+  const mo = kMo(g, id);
   tst(g, p).pl[i] = { b: id, s: monthIdx(g), e: monthIdx(g) + mo, got: 1 };
   ensureIm(g).n++;
   logEv(g, PROV[p].name + ": " + kName(id), _t`${PROV[p].name} şehrinde ${kName(id)} için temel atıldı.`, "olay", ["osm"]);
@@ -204,8 +226,10 @@ function canBuild(g, p, i, id) {
   if (g.owner[p] !== "osm") return _t("Burası senin toprağın değil.");
   if (g.siege[p]) return _t("Kuşatma altında imar olmaz.");
   if (K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(x => x.b === id))) return _t("Bu şehirde zaten var.");
-  if (busy(g, p) >= 2) return _t("Bu şehirde aynı anda en çok iki yapı yürür.");
-  if (g.c.osm.gold < cost * (pl.kind === "miri" || (S.pl[i] && S.pl[i].got) ? 1 : 1.4)) return _t("Hazine yetmiyor.");
+  if (pl.sz < (BUYUK[id] || 1)) return BUYUK[id] === 3 ? _t("Büyük arsa ister") : _t("Orta arsa ister");
+  if (ensureIm(g).duz.malz < (MALZ[id] || 0)) return _t("Taş ustalığı ister");
+  if (busy(g, p) >= 2) return _t("İki inşaat sürüyor");
+  if (g.c.osm.gold < cost * (pl.kind === "miri" || (S.pl[i] && S.pl[i].got) ? 1 : 1.4)) return _t("Hazine yetmiyor");
   return null;
 }
 function order(g, p, i, id, cb) {
@@ -225,7 +249,7 @@ function ensureDom() {
   const d = document.createElement("div"); d.id = "rw-imar"; d.hidden = true;
   d.innerHTML = `<canvas id="rwi-cv"></canvas>
   <div class="rwi-bar"><div><b id="rwi-t"></b><small id="rwi-s"></small></div><span class="rwi-z"><button type="button" class="b s" data-rwi="zo" aria-label="−">−</button><button type="button" class="b s" data-rwi="zi" aria-label="+">+</button></span><button type="button" class="b s" id="rwi-back" data-rwi="back"></button></div>
-  <div class="rwi-info" id="rwi-info" hidden></div>
+  <div class="rwi-info" id="rwi-info" hidden></div><div class="rwi-sec" id="rwi-sec" hidden></div>
   <p class="rwi-hint" id="rwi-hint"></p>`;
   $("realm").appendChild(d);
   d.addEventListener("click", e => {
@@ -233,7 +257,7 @@ function ensureDom() {
     const a = b.dataset.rwi;
     if (a === "back") { if (V.mode === "town") toMap(); else closeImar(); }
     else if (a === "zi" || a === "zo") { const [w, h] = dims(); zoomAt(w / 2, h / 2, a === "zi" ? 1.3 : 1 / 1.3); }
-    else if (a === "enter") enterTown(b.dataset.p);
+    else if (a === "enter") girSehir(b.dataset.p); else if (a === "seckapa") { sound("click"); kapatSec(); } else if (a === "cekic") cekicVur(V.sec);
   });
   const cv = $("rwi-cv");
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); V.ptr.set(e.pointerId, [e.offsetX, e.offsetY]); if (V.ptr.size === 1) V.drag = { x: e.offsetX, y: e.offsetY, moved: 0 }; else if (V.ptr.size === 2) { const [a, b] = [...V.ptr.values()]; V.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; V.drag = null; } });
@@ -242,7 +266,7 @@ function ensureDom() {
     if (!prev) { hoverAt(e.offsetX, e.offsetY); return; }
     V.ptr.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (V.pinch && V.ptr.size === 2) { const [a, b] = [...V.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / (V.pinch.d || d)); V.pinch.d = d; return; }
-    if (V.drag) { const c = vcam(), dx = e.offsetX - prev[0], dy = e.offsetY - prev[1]; V.drag.moved += Math.abs(dx) + Math.abs(dy); c.x -= dx / c.z; c.y -= dy / c.z; clampV(); }
+    if (V.drag) { const c = vcam(), dx = e.offsetX - prev[0], dy = e.offsetY - prev[1]; V.drag.moved += Math.abs(dx) + Math.abs(dy); c.x -= dx / c.z; c.y -= dy / c.z; V.hed = null; clampV(); }
   });
   const up = e => {
     const had = V.ptr.has(e.pointerId); V.ptr.delete(e.pointerId);
@@ -257,10 +281,10 @@ function ensureDom() {
 const s2w = (sx, sy) => { const [w, h] = dims(), c = vcam(); return [(sx - w / 2) / c.z + c.x, (sy - h / 2) / c.z + c.y]; };
 function zoomAt(sx, sy, k) {
   const c = vcam(), [wx, wy] = s2w(sx, sy), [w, h] = dims();
-  c.z = clamp(c.z * k, minZ(), V.mode === "map" ? 6 : 4);
+  c.z = clamp(c.z * k, minZ(), V.mode === "map" ? 6 : 3); V.hed = null;
   c.x = wx - (sx - w / 2) / c.z; c.y = wy - (sy - h / 2) / c.z; clampV();
 }
-function minZ() { const [w, h] = dims(); return V.mode === "map" ? Math.max(w / WW, h / WH) : Math.min(w / TW, h / TH) * 0.9; }
+function minZ() { const [w, h] = dims(); return V.mode === "map" ? Math.max(w / WW, h / WH) : Math.max(Math.min(w / TW, h / TH), 0.42); }
 function clampV() {
   const c = vcam(), [w, h] = dims(), W0 = V.mode === "map" ? WW : TW, H0 = V.mode === "map" ? WH : TH;
   c.z = Math.max(minZ(), c.z);
@@ -273,9 +297,9 @@ function cityAt(sx, sy) {
   for (const p of mine()) { const P = PROV[p], x = (P.x - c.x) * c.z + w / 2, y = (P.y - c.y) * c.z + h / 2, d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; best = p; } }
   return best;
 }
+// yapılar yukarı doğru yükselir: önce dokunulan nokta, sonra biraz altındaki zemin denenir
 function plotAt(sx, sy) {
-  const [x, y] = s2w(sx, sy), T = town(V.p);
-  return T.plots.findIndex(pl => x >= pl.x && x <= pl.x + pl.w && y >= pl.y && y <= pl.y + pl.h);
+  const [X, Y] = s2w(sx, sy), T = town(V.p); for (const dy of [0, 12, 24, 36]) { const [x, y] = ters(X, Y + dy), i = T.plots.findIndex(pl => x >= pl.x - 3 && x <= pl.x + pl.w + 3 && y >= pl.y - 3 && y <= pl.y + pl.h + 3); if (i >= 0) return i; } return -1;
 }
 function hoverAt(sx, sy) {
   const cv = $("rwi-cv");
@@ -289,10 +313,12 @@ function tapAt(sx, sy) {
     if (!p) { V.sel = null; info(); return; }
     const dbl = V.tap && V.tap.p === p && now - V.tap.t < 420;
     V.tap = { p, t: now };
-    if (dbl) { enterTown(p); return; }
+    if (dbl) { girSehir(p); return; }
     V.sel = p; sound("click"); info();
   } else {
-    const i = plotAt(sx, sy); if (i >= 0) plotModal(i);
+    const i = plotAt(sx, sy), s = i >= 0 && tst(V.g, V.p).pl[i]; if (s && s.b && s.e > monthIdx(V.g) && V.sec === i) return cekicVur(i); if (i >= 0) return plotModal(i);
+    const [X, Y] = s2w(sx, sy); for (const [x, y, w, h, ad, ses] of MERKEZ) for (const dy of [0, 20, 40]) { const [a, b] = ters(X, Y + dy); if (a > x && a < x + w && b > y && b < y + h) { sound(ses); toast(ad(V.p)); return; } }
+    if (V.sec >= 0) kapatSec();
   }
 }
 function info() {
@@ -306,12 +332,12 @@ function info() {
 function setHead() {
   const g = V.g;
   if (V.mode === "map") {
-    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Şehremini · ${mine().length} şehir · hazine ${Math.round(g.c.osm.gold)}`;
-    $("rwi-back").textContent = _t("Saraya dön"); $("rwi-hint").textContent = _t("Haritayı sürükle, iki parmakla ya da tekerlekle büyüt. Bir şehre çift dokun: kasaba açılır.");
+    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${Math.round(g.c.osm.gold)} · ${mine().length} şehir`;
+    $("rwi-back").textContent = _t("Saraya dön"); $("rwi-hint").textContent = _t("Bir kırmızı noktaya çift dokun: şehre in");
   } else {
     const S = tst(g, V.p), T = town(V.p), built = Object.values(S.pl).filter(x => x.b).length;
     $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${Math.round(g.c.osm.gold)}`;
-    $("rwi-back").textContent = _t("Haritaya dön"); $("rwi-hint").textContent = _t("Bir arsaya dokun. Boş mîrî arsa devletindir; mülk ve vakıf arsası önce istimlak edilir.");
+    $("rwi-back").textContent = _t("Haritaya dön"); $("rwi-hint").textContent = _t("Altın artıya dokun: orası boş arsa");
   }
 }
 function fitMine() {
@@ -324,8 +350,8 @@ function fitMine() {
   clampV();
 }
 export function openImar(g, o = {}) {
-  ensureDom(); V.g = g; V.open = true; V.mode = "map"; V.sel = null; V.onClose = o.onClose || null; V.onChange = o.onChange || null; V.t0 = performance.now();
-  $("rw-imar").hidden = false; $("rwi-info").hidden = true; setHead();
+  ensureDom(); V.g = g; V.open = true; V.mode = "map"; V.sel = null; V.gec = null; V.sec = -1; V.hay = null; katA = ""; V.onClose = o.onClose || null; V.onChange = o.onChange || null; V.t0 = performance.now();
+  $("rw-imar").hidden = false; $("rwi-info").hidden = true; kapatSec(); setHead();
   requestAnimationFrame(() => { fitMine(); if (!V.loop) { V.loop = true; requestAnimationFrame(loop); } });
   sound("page");
 }
@@ -334,35 +360,50 @@ export function closeImar() {
   V.open = false; $("rw-imar").hidden = true; terrFor(V.g, null);
   const cb = V.onClose; V.onClose = null; if (cb) cb();
 }
+// çift dokunuş: harita şehre dalar, bulutlar kapanır, açılınca kasabadasın
+function girSehir(p) { if (!p || V.gec) return; V.sel = null; info(); V.gec = { p, t: performance.now(), x: V.cam.x, y: V.cam.y, z: V.cam.z }; sound("yel"); }
 function enterTown(p) {
   if (!p) return;
-  V.mode = "town"; V.p = p; V.hp = -1; settle(V.g, p); $("rwi-info").hidden = true; setHead();
-  const [w, h] = dims(); V.tcam.z = Math.min(w / TW, h / TH) * 0.98; V.tcam.x = TW / 2; V.tcam.y = TH / 2; clampV();
+  V.mode = "town"; V.p = p; V.hp = -1; V.cek = null; V.hed = null; settle(V.g, p); $("rwi-info").hidden = true; kapatSec(); setHead(); V.acT = performance.now();
+  const [w, h] = dims(); V.tcam.z = Math.max(minZ(), Math.min(h / 400, w / 430)); V.tcam.x = 545; V.tcam.y = 285; clampV();
   sound("page");
 }
-function toMap() { V.mode = "map"; setHead(); info(); }
+function toMap() { kapatSec(); V.mode = "map"; setHead(); info(); }
 function changed() { setHead(); if (V.onChange) V.onChange(); }
 
-// ---------- arsa penceresi
+// ---------- arsa paneli: önce arsa anlatılır, sonra yapı seçilir; seçilen yapı arsanın üstünde hayal gibi belirir
+const BOY = [null, () => _t("Küçük arsa"), () => _t("Orta arsa"), () => _t("Büyük arsa")];
+const FXI = { inc: ["kese", () => _t("gelir")], tarim: ["yem", () => _t("tarım")], ticaret: ["gemi", () => _t("ticaret")], zanaat: ["kazan", () => _t("zanaat")], nizam: ["divan", () => _t("nizam")], pres: ["yildiz", () => _t("şan")], rusvet: ["kalem", () => _t("adalet")], mp: ["kilic", () => _t("asker")], ship: ["gemi", () => _t("gemi")], top: ["mum", () => _t("top")], disiplin: ["kalem", () => _t("disiplin")] };
+export const FXC = f => Object.keys(f).map(k => k === "unrest" ? (f[k] < 0 ? ["lale", _t("huzur")] : null) : FXI[k] ? [FXI[k][0], FXI[k][1]()] : null).filter(Boolean).map(([ic, ad]) => `<i>${simgeSvg(ic)}${esc(ad)}</i>`).join("");
+const pul = n => `<em class="rwi-pul">${"<u class='on'></u>".repeat(n)}${"<u></u>".repeat(3 - n)}</em>`;
+function kapatSec() { V.sec = -1; V.hay = null; const b = $("rwi-sec"); if (b) b.hidden = true; $("rw-imar").classList.remove("sec"); }
 function plotModal(i) {
-  const g = V.g, p = V.p, T = town(p), pl = T.plots[i], S = tst(g, p), x = S.pl[i], now = monthIdx(g);
-  sound("click");
+  const g = V.g, p = V.p, T = town(p), pl = T.plots[i]; if (!pl) return; const S = tst(g, p), x = S.pl[i], now = monthIdx(g), b = $("rwi-sec"), ayni = V.sec === i && !b.hidden;
+  V.sec = i; if (!ayni) { V.hay = null; sound("pick"); odakla(pl); } b.hidden = false; $("rw-imar").classList.add("sec");
+  const kapa = `<button type="button" class="rwi-x" data-rwi="seckapa" aria-label="${esc(_t("Kapat"))}">${simgeSvg("cik")}</button>`, bos = pl.kind === "miri" || (x && x.got);
   if (x && x.b) {
-    const left = x.e - now;
-    modal(kName(x.b), kInfo(x.b) + "\n\n" + (left > 0 ? _t`İnşaat sürüyor: ${left} ay kaldı.` : _t("Yapı tamam; şehre hizmet ediyor.")), [{ text: _t("Tamam"), main: true }]);
+    const left = x.e - now, f = K[x.b].st ? BUILDING[x.b].fx : K[x.b].fx;
+    b.innerHTML = `${kapa}<div class="rwi-bas"><img src="${yapiResmi(x.b, evSev(g))}" alt=""><div><b>${esc(kName(x.b))}</b><small>${esc(kInfo(x.b))}</small><p class="rwi-fx">${FXC(f)}</p></div></div>${left > 0 ? `<div class="rwi-is"><span>${simgeSvg("fener")} ${esc(_t`${left} ay kaldı`)}</span><i style="--k:${Math.round((1 - left / Math.max(1, x.e - x.s)) * 100)}%"></i></div>${x.yar ? `<small class="rwi-not">${esc(_t("Ustalar elinden geleni yapıyor."))}</small>` : `<button type="button" class="b main rwi-cek" data-rwi="cekic">${simgeSvg("firca")}<span>${esc(_t("Ustalara yardım et"))}</span><em>${V.cek && V.cek.i === i ? V.cek.n : 0}/8</em></button>`}` : ""}`;
     return;
   }
-  if (x && x.no > now) { modal(_t("Arsa"), _t`Bu arsa ${ownerName(pl)} malı; kadı hükmüyle bir süre el değmeyecek (${x.no - now} ay).`, [{ text: _t("Tamam"), main: true }]); return; }
-  const kind = x && x.got ? _t("Devletin arsası (istimlak edildi)") : pl.kind === "miri" ? (pl.area === "out" ? _t("Mîrî arazi: devletin toprağı") : _t("Mîrî arsa: devletin malı, boş")) : pl.kind === "vakif" ? _t`Vakıf arsası: ${ownerName(pl)}` : _t`Özel mülk: ${ownerName(pl)}`;
-  const opts = ORDER[pl.area].filter(id => !(K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(y => y.b === id))));
-  const free = pl.kind === "miri" || (x && x.got);
-  const rows = opts.map(id => {
-    const c = kCost(g, id), e = canBuild(g, p, i, id), f = K[id].st ? BUILDING[id].fx : K[id].fx;
-    return `<button type="button" class="rwi-opt" data-imb="${id}"${e ? ` disabled title="${esc(e)}"` : ""}><b>${esc(kName(id))}</b><small>${c} ${esc(_t("bin altın"))} · ${K[id].mo} ${esc(_t("ay"))} · ${esc(fxText(f))}</small><span>${esc(kInfo(id))}</span></button>`;
-  }).join("");
-  const Mv = g.court.mev, hk = Mv && Mv.hasat && HASAT[Mv.hasat], hasatLine = pl.area === "out" && hk ? `<p class="rw-tip">${esc(_t`Son harman ${hk.t} geçti: tarlalar bu yıl olağan gelirin %${Math.round(hk.v / 12 * 100)} kadarını veriyor. Tarla ve değirmenler harmanda devlet ambarına da katkı yapar.`)}</p>` : "";
-  modal(_t("Arsa") + " · " + PROV[p].name, `<p class="rw-tip">${esc(kind)}${free ? "" : " " + esc(_t("Önce sahibinden alınmalı: bedel, kadı ya da ferman."))}</p>${hasatLine}<div class="rwi-opts">${rows || `<p class="rw-tip">${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>`, [{ text: _t("Vazgeç"), small: true }], "", true);
-  $("m-body").querySelectorAll("[data-imb]").forEach(b => b.addEventListener("click", () => order(g, p, i, b.dataset.imb, changed)));
+  const ad = bos ? _t("Devletin toprağı") : ownerName(pl), acik = x && x.no > now ? _t`Kadı hükmü var: ${x.no - now} ay dokunulmaz.` : bos ? (pl.area === "out" ? _t("Boş tarla. Ekip biçebilirsin.") : pl.area === "sea" ? _t("Boş rıhtım. Tersane kurulur.") : _t("Boş. Hemen temel atabilirsin.")) : pl.kind === "vakif" ? _t("Vakıf malı. Önce takas ya da fetva gerekir.") : _t("Sahibi var. Önce arsayı almalısın.");
+  const opts = ORDER[pl.area].filter(id => !(K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(y => y.b === id)))), kilit = x && x.no > now;
+  const L = opts.map(id => ({ id, e: kilit ? _t("Dokunulmaz") : canBuild(g, p, i, id) })).sort((a, c) => (a.e ? 1 : 0) - (c.e ? 1 : 0)); if (V.hay && !opts.includes(V.hay)) V.hay = null;
+  const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${kCost(g, id)}</u>${simgeSvg("fener")}${kMo(g, id)} ${esc(_t("ay"))}`}</small></button>`).join("");
+  const h = V.hay && K[V.hay], he = V.hay && L.find(q => q.id === V.hay).e, alt = h ? `<div class="rwi-alt"><p class="rwi-fx">${FXC(h.st ? BUILDING[V.hay].fx : h.fx)}</p><button type="button" class="b main" data-imk="${V.hay}"${he ? " disabled" : ""}>${esc(he || (bos ? _t("Temel at") : _t("Arsayı iste")))}</button></div>` : "";
+  const kay = b.querySelector(".rwi-opts"), st = kay ? kay.scrollLeft + kay.scrollTop : 0;
+  b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b><small>${esc(acik)}</small></div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;
+  const y2 = b.querySelector(".rwi-opts"); if (ayni && y2) { y2.scrollTop = st; y2.scrollLeft = st; }
+  b.querySelectorAll("[data-imb]").forEach(q => q.addEventListener("click", () => { V.hay = V.hay === q.dataset.imb ? null : q.dataset.imb; V.hayT = performance.now(); sound("wood"); plotModal(i); }));
+  const k = b.querySelector("[data-imk]"); if (k) k.addEventListener("click", () => { const id = k.dataset.imk; order(g, p, i, id, () => { changed(); if (V.open && V.mode === "town" && V.p === p && S.pl[i] && S.pl[i].b) { V.hay = null; V.toz = { i, t: performance.now() }; for (let q = 0; q < 4; q++) setTimeout(() => sound(q % 2 ? "wood" : "pick"), q * 170); plotModal(i); } }); });
+}
+// seçilen arsa panelin örtmediği yere kayar
+function odakla(pl) { const [w, h] = dims(), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2), z = V.tcam.z, dik = h > w; V.hed = { x: X + (dik ? 0 : w * 0.24 / z), y: Y + (dik ? h * 0.2 / z : -10) }; }
+function cekicVur(i) {
+  const g = V.g, x = tst(g, V.p).pl[i], now = monthIdx(g); if (!x || !x.b || x.e <= now) return; V.vur = { i, t: performance.now() }; sound(Math.random() < 0.5 ? "pick" : "wood"); if (x.yar) return;
+  if (!V.cek || V.cek.i !== i || V.cek.p !== V.p) V.cek = { i, p: V.p, n: 0 }; V.cek.n++;
+  if (V.cek.n >= 8) { x.yar = 1; x.e = Math.max(now, x.e - 1); V.cek = null; if (x.e <= now) { x.e = now; } sound("alkis"); toast(_t("Ustalar coştu: bir ay kazandın.")); changed(); }
+  plotModal(i);
 }
 function fxText(f) {
   const o = [];
@@ -382,7 +423,7 @@ function loop(now) {
   if (!V.open) { V.loop = false; return; }
   requestAnimationFrame(loop);
   const [ctx, w, h] = fit($("rwi-cv")), t = (now - V.t0) / 1000;
-  if (V.mode === "map") drawMap(ctx, w, h, t); else drawTown(ctx, w, h, t);
+  if (V.mode === "map") { const G2 = V.gec; if (G2) { const k = k01((now - G2.t) / 850), e = k * k * (3 - 2 * k), P = PROV[G2.p]; V.cam.z = G2.z + (7 - G2.z) * e * e; V.cam.x = G2.x + (P.x - G2.x) * cik(k); V.cam.y = G2.y + (P.y - G2.y) * cik(k); drawMap(ctx, w, h, t); bulut(ctx, w, h, k01((k - 0.35) / 0.6)); if (k >= 1) { V.cam.z = G2.z; V.cam.x = P.x; V.cam.y = P.y; V.gec = null; clampV(); enterTown(G2.p); } return; } drawMap(ctx, w, h, t); } else drawTown(ctx, w, h, t);
 }
 function drawMap(ctx, w, h, t) {
   const g = V.g, c = V.cam, terr = terrFor(g, g.player);
@@ -392,10 +433,11 @@ function drawMap(ctx, w, h, t) {
   const now = monthIdx(g), I = ensureIm(g);
   const ad = [];   // şehir adları en sonda, büyük şehirden küçüğe; üst üste binen yazılmaz
   for (const p of mine()) {
-    const P = PROV[p], r = (3 + Math.sqrt(P.inc) * 1.6) / Math.sqrt(c.z) * 1.6, sel = V.sel === p, hov = V.hover === p;
+    const P = PROV[p], r = (3 + Math.sqrt(P.inc) * 1.1) / Math.sqrt(c.z) * 1.5, sel = V.sel === p, hov = V.hover === p;
     const S = I.p[p], work = S && Object.values(S.pl).some(x => x.b && x.e > now);
     if (sel || hov) { ctx.fillStyle = `rgba(255,220,140,${0.35 + 0.15 * Math.sin(t * 4)})`; ctx.beginPath(); ctx.arc(P.x, P.y, r * 2.2, 0, TAU); ctx.fill(); }
-    ctx.fillStyle = P.cap ? "#c0392b" : "#7a1f1a"; ctx.strokeStyle = "#f3e3c0"; ctx.lineWidth = 1.5 / c.z;
+    { const n = (t * 0.5 + P.x * 0.013) % 1; ctx.strokeStyle = `rgba(230,40,30,${0.7 * (1 - n)})`; ctx.lineWidth = 2 / c.z; ctx.beginPath(); ctx.arc(P.x, P.y, r * (1 + n * 1.3), 0, TAU); ctx.stroke(); }
+    const kr = ctx.createRadialGradient(P.x - r * 0.35, P.y - r * 0.4, 0, P.x, P.y, r); kr.addColorStop(0, "#ff9a80"); kr.addColorStop(0.35, "#e8281e"); kr.addColorStop(1, "#8a0c0c"); ctx.fillStyle = kr; ctx.strokeStyle = P.cap ? "#ffd860" : "#f3e3c0"; ctx.lineWidth = (P.cap ? 2.4 : 1.4) / c.z;
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, TAU); ctx.fill(); ctx.stroke();
     if (work) { ctx.strokeStyle = "#e8b04a"; ctx.lineWidth = 2.2 / c.z; ctx.beginPath(); ctx.arc(P.x, P.y, r * 1.6, t * 2, t * 2 + 4); ctx.stroke(); }
     if (c.z > 0.7 || P.inc >= 8 || sel || hov) ad.push({ P, r, on: sel || hov });
@@ -410,113 +452,25 @@ function drawMap(ctx, w, h, t) {
   }
   ctx.restore();
 }
-// ---------- kasaba
-const roofC = ["#a8452e", "#b3532e", "#8f3a26", "#9c4a30"];
-function house(c, x, y, w, h, col) { c.fillStyle = "#e9dcc0"; c.fillRect(x, y + h * 0.35, w, h * 0.65); c.fillStyle = col; c.beginPath(); c.moveTo(x - 2, y + h * 0.38); c.lineTo(x + w / 2, y); c.lineTo(x + w + 2, y + h * 0.38); c.closePath(); c.fill(); c.fillStyle = "#5a3a22"; c.fillRect(x + w * 0.4, y + h * 0.65, w * 0.2, h * 0.35); }
-function dome(c, x, y, r, col = "#8796a2") { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, Math.PI, 0); c.closePath(); c.fill(); c.fillStyle = "#c8a24a"; c.fillRect(x - 0.8, y - r - 5, 1.6, 5); }
-function minaret(c, x, y, h) { c.fillStyle = "#eee4cc"; c.fillRect(x - 2.5, y - h, 5, h); c.fillStyle = "#7c8a96"; c.beginPath(); c.moveTo(x - 3.5, y - h); c.lineTo(x, y - h - 12); c.lineTo(x + 3.5, y - h); c.fill(); c.fillStyle = "#d8ccb0"; c.fillRect(x - 4, y - h * 0.7, 8, 2); }
-function drawBld(c, id, pl, t) {
-  const { x, y, w, h } = pl, cx = x + w / 2, by = y + h - 4;
-  if (id === "ev") { for (let k = 0; k < 4; k++) house(c, x + 6 + (k % 2) * 38, y + 4 + Math.floor(k / 2) * 26, 30, 24, roofC[k]); return; }
-  if (id === "dukkan") { c.fillStyle = "#e2d4b4"; c.fillRect(x + 4, y + 18, w - 8, h - 24); for (let k = 0; k < 5; k++) { c.fillStyle = k % 2 ? "#b8322a" : "#e8c27a"; c.beginPath(); c.moveTo(x + 6 + k * 15, y + 18); c.lineTo(x + 19 + k * 15, y + 18); c.lineTo(x + 21 + k * 15, y + 28); c.lineTo(x + 4 + k * 15, y + 28); c.fill(); c.fillStyle = "#5a3a22"; c.fillRect(x + 8 + k * 15, y + 32, 9, h - 38); } return; }
-  if (id === "mescid") { c.fillStyle = "#eee4cc"; c.fillRect(cx - 20, y + 24, 40, h - 28); dome(c, cx, y + 24, 16); minaret(c, cx + 28, by, 46); return; }
-  if (id === "cesme") { c.fillStyle = "#d8ccb0"; c.fillRect(cx - 18, y + 16, 36, 30); c.fillStyle = "#7c8a96"; c.beginPath(); c.moveTo(cx - 22, y + 16); c.lineTo(cx, y + 6); c.lineTo(cx + 22, y + 16); c.fill(); c.fillStyle = "#4a7a9a"; c.fillRect(cx - 10, y + 38, 20, 6); c.strokeStyle = `rgba(160,210,230,${0.6 + 0.3 * Math.sin(t * 6)})`; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, y + 30); c.lineTo(cx, y + 38); c.stroke(); return; }
-  if (id === "hamam") { c.fillStyle = "#e6dcc4"; c.fillRect(x + 6, y + 22, w - 12, h - 26); dome(c, x + 26, y + 22, 14, "#b9c3c9"); dome(c, x + 56, y + 24, 11, "#b9c3c9"); c.fillStyle = "#fff8d0"; for (let k = 0; k < 6; k++) c.fillRect(x + 18 + (k % 3) * 6, y + 12 + Math.floor(k / 3) * 5, 2, 2); return; }
-  if (id === "cami") { c.fillStyle = "#eee4cc"; c.fillRect(x + 10, y + 24, w - 20, h - 28); dome(c, cx, y + 24, 22); dome(c, cx - 26, y + 30, 9); dome(c, cx + 26, y + 30, 9); minaret(c, x + 6, by, 62); minaret(c, x + w - 6, by, 62); return; }
-  if (id === "medrese") { c.fillStyle = "#e6dcc4"; c.fillRect(x + 6, y + 14, w - 12, h - 18); c.fillStyle = "#94ab58"; c.fillRect(x + 22, y + 26, w - 44, h - 38); for (let k = 0; k < 6; k++) dome(c, x + 12 + k * 12, y + 14, 5); return; }
-  if (id === "imaret") { c.fillStyle = "#e6dcc4"; c.fillRect(x + 8, y + 20, w - 16, h - 24); for (let k = 0; k < 3; k++) dome(c, x + 22 + k * 20, y + 20, 8); c.fillStyle = "#b8a684"; c.fillRect(x + w - 18, y + 4, 6, 18); c.fillStyle = `rgba(220,220,220,${0.5 + 0.2 * Math.sin(t * 2)})`; c.beginPath(); c.arc(x + w - 15, y + 2 - (t * 6 % 10), 4, 0, TAU); c.fill(); return; }
-  if (id === "kervansaray") { c.fillStyle = "#d8c49a"; c.fillRect(x + 4, y + 6, w - 8, h - 10); c.fillStyle = "#c7b48a"; c.fillRect(x + 18, y + 18, w - 36, h - 34); c.fillStyle = "#5a3a22"; c.fillRect(cx - 6, by - 14, 12, 14); return; }
-  if (id === "bedesten") { c.fillStyle = "#e2d4b4"; c.fillRect(x + 6, y + 18, w - 12, h - 22); for (let k = 0; k < 6; k++) dome(c, x + 16 + (k % 3) * 25, y + 18 + Math.floor(k / 3) * 16, 9); return; }
-  if (id === "kisla") { c.fillStyle = "#d8c8a4"; c.fillRect(x + 4, y + 14, w - 8, h - 18); c.fillStyle = "#7c8a96"; c.fillRect(x + 2, y + 10, w - 4, 6); c.fillStyle = "#8a1c14"; c.fillRect(cx, y - 8, 2, 20); c.fillStyle = "#c0392b"; c.fillRect(cx + 2, y - 8, 14, 8); return; }
-  if (id === "tophane") { c.fillStyle = "#8a5a44"; c.fillRect(x + 8, y + 20, w - 16, h - 24); c.fillStyle = "#5a3a2c"; c.fillRect(x + w - 22, y, 9, 24); c.fillStyle = `rgba(70,60,55,${0.4 + 0.2 * Math.sin(t * 2)})`; c.beginPath(); c.arc(x + w - 18, y - 4 - (t * 8 % 12), 5, 0, TAU); c.fill(); return; }
-  if (id === "tersane") { for (let k = 0; k < 4; k++) { c.fillStyle = "#8a6a44"; c.beginPath(); c.moveTo(x + 6 + k * 35, y + 20); c.lineTo(x + 22 + k * 35, y + 4); c.lineTo(x + 38 + k * 35, y + 20); c.fill(); c.fillStyle = "#2e3a44"; c.fillRect(x + 12 + k * 35, y + 22, 20, h - 26); } return; }
-  // tarla türleri
-  if (id === "tarla") { for (let k = 0; k < 9; k++) { c.fillStyle = k % 2 ? "#d8b24a" : "#c99a36"; c.fillRect(x + 4, y + 4 + k * (h - 8) / 9, w - 8, (h - 8) / 9); } return; }
-  if (id === "bag") { c.fillStyle = "#9aa858"; c.fillRect(x + 4, y + 4, w - 8, h - 8); for (let r = 0; r < 5; r++) for (let k = 0; k < 10; k++) { c.fillStyle = "#5a2a4a"; c.beginPath(); c.arc(x + 12 + k * (w - 24) / 9, y + 12 + r * (h - 24) / 4, 2.4, 0, TAU); c.fill(); } return; }
-  if (id === "bostan") { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { c.fillStyle = (r + k) % 2 ? "#5f8d3e" : "#7cae54"; c.fillRect(x + 6 + k * (w - 12) / 4, y + 6 + r * (h - 12) / 3, (w - 12) / 4 - 3, (h - 12) / 3 - 3); } return; }
-  if (id === "degirmen") { c.fillStyle = "#4a7a9a"; c.fillRect(x, y + h * 0.6, w, h * 0.18); house(c, cx - 24, y + 10, 40, 34, "#7a5a3a"); c.save(); c.translate(cx + 26, y + h * 0.6); c.rotate(t * 1.2); c.strokeStyle = "#5a3a22"; c.lineWidth = 2.5; for (let k = 0; k < 6; k++) { c.rotate(TAU / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(14, 0); c.stroke(); } c.restore(); }
-}
-function scaffold(c, pl, k, t) {
-  const { x, y, w, h } = pl, hh = (h - 10) * Math.max(0.2, k);
-  c.fillStyle = "#cdb994"; c.fillRect(x + 8, y + h - 6 - hh, w - 16, hh);
-  c.strokeStyle = "#7a5a32"; c.lineWidth = 1.4;
-  for (let i = 0; i <= 4; i++) { const xx = x + 8 + i * (w - 16) / 4; c.beginPath(); c.moveTo(xx, y + h - 4); c.lineTo(xx, y + 6); c.stroke(); }
-  for (let j = 0; j < 4; j++) { const yy = y + h - 6 - j * (h - 12) / 3; c.beginPath(); c.moveTo(x + 8, yy); c.lineTo(x + w - 8, yy); c.stroke(); }
-  c.fillStyle = "#e8b04a"; c.fillRect(x + 6, y + h - 4, (w - 12) * k, 3);
-  const bob = Math.sin(t * 3 + x) * 2; c.fillStyle = "#6a4a2a"; c.beginPath(); c.arc(x + w * 0.3, y + 8 + bob, 3, 0, TAU); c.fill();
-}
+// ---------- kasaba: durağan resim (kasaba.js) bir kez çizilir, üstüne canlı katman gelir
+const evSev = g => (ensureIm(g).duz || {}).ev || 0;
+function durum(g, p) { const S = tst(g, p), now = monthIdx(g), P = {}; for (const i in S.pl) { const x = S.pl[i]; P[i] = { b: x.b, got: x.got, bit: x.b && x.e <= now, k: x.b ? k01(1 - (x.e - now) / Math.max(1, x.e - (x.s == null ? x.e - 1 : x.s))) : 0, vur: V.vur && V.vur.i === +i ? k01(1 - (performance.now() - V.vur.t) / 420) : 0 }; } return P; }
+let kat = null, katA = "";
 function drawTown(ctx, w, h, t) {
-  const g = V.g, p = V.p, T = town(p), S = tst(g, p), now = monthIdx(g), c = V.tcam;
-  const winter = g.m === 11 || g.m <= 1, grass = winter ? "#e6e9e4" : g.m >= 8 && g.m <= 10 ? "#b6a35c" : "#9fb46a";
-  ctx.fillStyle = winter ? "#d4d8d0" : g.m >= 8 && g.m <= 10 ? "#a8955a" : "#8da25c"; ctx.fillRect(0, 0, w, h);
-  ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(c.z, c.z); ctx.translate(-c.x, -c.y);
-  const x = ctx;
-  x.fillStyle = grass; x.fillRect(0, 0, TW, TH);
-  // deniz ve rıhtım
-  if (T.port) { const sg = x.createLinearGradient(0, 0, 0, 110); sg.addColorStop(0, "#3f7894"); sg.addColorStop(1, "#4f8fa6"); x.fillStyle = sg; x.fillRect(0, 0, TW, 108); x.fillStyle = "#cdb994"; x.fillRect(0, 104, TW, 8); x.strokeStyle = "rgba(255,255,255,.3)"; x.lineWidth = 1.5; for (let i = 0; i < 10; i++) { const xx = (i * 113 + t * 12) % TW, yy = 16 + (i % 4) * 22; x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 26, yy); x.stroke(); } }
-  if (T.river) { x.strokeStyle = "#5a8aa6"; x.lineWidth = 18; x.lineCap = "round"; x.beginPath(); x.moveTo(-10, 120); x.quadraticCurveTo(260, 180, 170, 330); x.quadraticCurveTo(80, 520, 220, 650); x.stroke(); }
-  // ağaçlar ve servi
-  { const r = rng(seedOf(p + "a") % 2147483646 + 1); for (let i = 0; i < 46; i++) { const tx = r() * TW, ty = (T.port ? 120 : 10) + r() * (TH - (T.port ? 130 : 20)); if (T.plots.some(pl => tx > pl.x - 8 && tx < pl.x + pl.w + 8 && ty > pl.y - 8 && ty < pl.y + pl.h + 12) || (Math.abs(tx - 500) < 150 && Math.abs(ty - 340) < 90) || Math.abs(tx - 500) < 14 || Math.abs(ty - 340) < 14) continue; if (i % 3) { x.fillStyle = winter ? "#7a8a80" : "#5f8d3e"; x.beginPath(); x.arc(tx, ty, 7 + r() * 4, 0, TAU); x.fill(); } else { x.fillStyle = winter ? "#4f6555" : "#2f5236"; x.beginPath(); x.ellipse(tx, ty, 3.5, 11, 0, 0, TAU); x.fill(); } } }
-  // yollar
-  x.strokeStyle = winter ? "#cfc9bc" : "#cdb48a"; x.lineWidth = 16; x.lineCap = "butt";
-  x.beginPath(); x.moveTo(60, 340); x.lineTo(940, 340); x.moveTo(500, T.port ? 112 : 40); x.lineTo(500, 640); x.stroke();
-  // sur ya da çit
-  if (T.walls) { x.strokeStyle = "#a89470"; x.lineWidth = 12; x.beginPath(); x.ellipse(500, 340, 372, 236, 0, 0, TAU); x.stroke(); x.strokeStyle = "#cdb994"; x.lineWidth = 7; x.stroke(); for (let k = 0; k < 14; k++) { const a = k * TAU / 14, tx = 500 + Math.cos(a) * 372, ty = 340 + Math.sin(a) * 236; x.fillStyle = "#a89470"; x.fillRect(tx - 9, ty - 12, 18, 18); x.fillStyle = "#7c8a96"; x.beginPath(); x.moveTo(tx - 11, ty - 12); x.lineTo(tx, ty - 22); x.lineTo(tx + 11, ty - 12); x.fill(); } }
-  else { x.strokeStyle = "rgba(110,80,40,.45)"; x.lineWidth = 3; x.setLineDash([8, 6]); x.beginPath(); x.ellipse(500, 340, 372, 236, 0, 0, TAU); x.stroke(); x.setLineDash([]); }
-  if (T.kale) { const kx = 150, ky = T.port ? 150 : 110; x.fillStyle = "#b8a684"; x.fillRect(kx - 40, ky - 10, 80, 46); for (const dx of [-40, 30]) { x.fillStyle = "#a89470"; x.fillRect(kx + dx, ky - 26, 14, 62); } x.fillStyle = "#8a1c14"; x.fillRect(kx, ky - 40, 2, 30); x.fillStyle = "#c0392b"; x.fillRect(kx + 2, ky - 40, 16, 10); }
-  // çarşı, ulu cami, kadı konağı
-  x.fillStyle = "#e2d4b4"; x.fillRect(520, 262, 120, 64); for (let k = 0; k < 4; k++) dome(x, 535 + k * 30, 262, 10); lbl(x, _t("Çarşı"), 580, 300, c);
-  if (!landmark(x, p, g, t, c)) { x.fillStyle = "#eee4cc"; x.fillRect(368, 262, 112, 62); dome(x, 424, 262, 22); minaret(x, 372, 324, 64); lbl(x, _t("Ulu Cami"), 424, 300, c); }
-  house(x, 380, 362, 90, 56, "#7a5a3a"); lbl(x, _t("Kadı konağı"), 425, 410, c);
-  // arsalar
-  T.plots.forEach((pl, i) => {
-    const s = S.pl[i], hov = V.hp === i;
-    if (pl.area === "out" && !(s && s.b)) { x.fillStyle = winter ? "#dcdcd2" : "#b8b070"; x.fillRect(pl.x, pl.y, pl.w, pl.h); }
-    if (s && s.b) {
-      if (s.e > now) scaffold(x, pl, 1 - (s.e - now) / Math.max(1, s.e - (s.s || s.e - 1)), t);
-      else drawBld(x, s.b, pl, t);
-    } else if (pl.kind === "mulk" && !(s && s.got)) {
-      if (pl.area === "in") { house(x, pl.x + 8, pl.y + 10, 32, 30, "#8a6a4a"); house(x, pl.x + 46, pl.y + 18, 28, 26, "#8a6a4a"); }
-      else { for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? "#a89a50" : "#98904a"; x.fillRect(pl.x + 4, pl.y + 4 + k * (pl.h - 8) / 6, pl.w - 8, (pl.h - 8) / 6); } }
-    } else if (pl.kind === "vakif" && !(s && s.got)) {
-      x.fillStyle = "#7cae54"; x.fillRect(pl.x + 6, pl.y + 6, pl.w - 12, pl.h - 12); x.fillStyle = "#e6dcc4"; x.fillRect(pl.x + pl.w / 2 - 10, pl.y + 18, 20, 20); dome(x, pl.x + pl.w / 2, pl.y + 18, 9, "#5f8d3e");
-    } else {
-      x.fillStyle = "rgba(150,110,60,.35)"; x.fillRect(pl.x + 4, pl.y + 4, pl.w - 8, pl.h - 8);
-      for (const [dx, dy] of [[4, 4], [pl.w - 4, 4], [4, pl.h - 4], [pl.w - 4, pl.h - 4]]) { x.fillStyle = "#6a4a2a"; x.fillRect(pl.x + dx - 1.5, pl.y + dy - 6, 3, 8); x.fillStyle = "#c0392b"; x.fillRect(pl.x + dx + 1.5, pl.y + dy - 6, 5, 3); }
-    }
-    const col = s && s.b ? "rgba(232,194,122,.0)" : pl.kind === "miri" || (s && s.got) ? "rgba(255,240,190,.9)" : pl.kind === "vakif" ? "rgba(120,200,140,.9)" : "rgba(230,140,110,.9)";
-    x.strokeStyle = hov ? "#ffe08a" : col; x.lineWidth = hov ? 3 : 1.6; x.setLineDash(s && s.b ? [] : [6, 4]); x.strokeRect(pl.x, pl.y, pl.w, pl.h); x.setLineDash([]);
-    if (s && s.no > now) { x.fillStyle = "rgba(40,20,10,.45)"; x.fillRect(pl.x, pl.y, pl.w, pl.h); }
-    if (hov) { const tx = s && s.b ? kName(s.b) : pl.kind === "miri" || (s && s.got) ? _t("Boş arsa") : ownerName(pl); lbl(x, tx, pl.x + pl.w / 2, pl.y - 4, c, true); }
-  });
-  // halk
-  for (let i = 0; i < 10; i++) { const k = (t * 0.04 + i * 0.1) % 1, along = i % 2, px = along ? 70 + k * 860 : 500 + Math.sin(i) * 4, py = along ? 334 + (i % 3) * 4 : (T.port ? 120 : 50) + k * 580; x.fillStyle = ["#7a6a4a", "#2a4a7a", "#8a3a2a", "#4a5a3a"][i % 4]; x.fillRect(px - 2, py - 7, 4, 7); x.fillStyle = "#efe6d0"; x.beginPath(); x.arc(px, py - 9, 2.4, 0, TAU); x.fill(); }
+  const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from) };
+  const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6) V.hed = null; }
+  const z = c.z * (0.72 + 0.28 * cik(ac)), q = 2, PAY = 260, a = p + JSON.stringify([o, Object.entries(P).map(([i, x]) => [i, x.b, x.bit, x.got])]);
+  if (a !== katA) { kat = kat || document.createElement("canvas"); kat.width = (KW + PAY * 2) * q; kat.height = (KH + PAY * 2) * q; const k = kat.getContext("2d"); k.setTransform(q, 0, 0, q, PAY * q, PAY * q); sehir(k, T, P, o); katA = a; }
+  ctx.fillStyle = g.m === 11 || g.m <= 1 ? "#dfe5e8" : g.m >= 8 && g.m <= 10 ? "#b0954e" : "#7f9f4c"; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); ctx.drawImage(kat, -PAY, -PAY, KW + PAY * 2, KH + PAY * 2); sehirCanli(ctx, T, P, o, t);
+  T.plots.forEach((pl, i) => { const s = P[i]; if (s && s.b) { if (V.sec === i) isaret(ctx, pl, "yok", t, 1); return; } if (V.sec === i && V.hay) { const k = yay(k01((now - V.hayT) / 380)), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2); ctx.save(); ctx.globalAlpha = 0.86; ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); yapi(ctx, V.hay, pl.x, pl.y, pl.w, pl.h, o.ev, g.m); ctx.restore(); return; } isaret(ctx, pl, pl.kind === "miri" || (s && s.got) ? "bos" : pl.kind, t, V.sec === i || V.hp === i); });
+  if (V.toz) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } }
   ctx.restore();
-  // açıklama
-  ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  const L = [["rgba(255,240,190,.9)", _t("Mîrî arsa")], ["rgba(230,140,110,.9)", _t("Özel mülk")], ["rgba(120,200,140,.9)", _t("Vakıf")]];
-  L.forEach(([col, n], i) => { const y = h - 70 + i * 18; ctx.fillStyle = "rgba(20,8,6,.7)"; ctx.fillRect(10, y - 8, 118, 16); ctx.strokeStyle = col; ctx.setLineDash([4, 3]); ctx.strokeRect(16, y - 5, 16, 10); ctx.setLineDash([]); ctx.fillStyle = "#f3e3c0"; ctx.fillText(n, 38, y); });
+  const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.72); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,10,16,.5)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+  if (ac < 1) bulut(ctx, w, h, 1 - cik(ac));
 }
-// büyük şehirlerin kendi yapısı: Ulu Cami'nin yerinde durur (0.88)
-const LANDMARK = {
-  istanbul: { n: () => _t("Ayasofya"), d: x => { x.fillStyle = "#dba88c"; x.fillRect(362, 266, 124, 58); dome(x, 424, 266, 30, "#8a96a0"); dome(x, 384, 272, 12, "#8a96a0"); dome(x, 464, 272, 12, "#8a96a0"); for (const mx of [356, 492]) minaret(x, mx, 324, 70); for (const mx of [366, 482]) minaret(x, mx, 324, 58); } },
-  edirne: { from: 1575, n: () => _t("Selimiye Camii"), d: x => { x.fillStyle = "#eee4cc"; x.fillRect(366, 268, 116, 56); dome(x, 424, 268, 34); for (const mx of [358, 368, 480, 490]) minaret(x, mx, 324, 86); } },
-  bursa: { n: () => _t("Ulu Cami (yirmi kubbe)"), d: x => { x.fillStyle = "#eee4cc"; x.fillRect(362, 256, 124, 68); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) dome(x, 375 + k * 24.5, 262 + r * 15, 8.5); minaret(x, 356, 324, 66); minaret(x, 492, 324, 66); } },
-  konya: { n: () => _t("Mevlânâ Dergâhı"), d: (x, t) => { x.fillStyle = "#eee4cc"; x.fillRect(368, 278, 112, 46); x.fillStyle = "#3f9a7a"; x.fillRect(414, 246, 20, 32); x.beginPath(); x.moveTo(410, 246); x.lineTo(424, 214); x.lineTo(438, 246); x.closePath(); x.fill(); x.strokeStyle = "#2f7a5e"; x.lineWidth = 1.5; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(417 + k * 5, 278); x.lineTo(417 + k * 5, 246); x.stroke(); } dome(x, 388, 278, 10); dome(x, 460, 278, 10); minaret(x, 472, 324, 52); } },
-  kudus: { n: () => _t("Kubbetüssahra"), d: x => { x.fillStyle = "#d8cfbe"; x.fillRect(352, 300, 144, 24); x.fillStyle = "#2f6fa8"; x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; x.lineTo(424 + Math.cos(a) * 40, 290 + Math.sin(a) * 18); } x.closePath(); x.fill(); x.fillRect(392, 270, 64, 22); dome(x, 424, 270, 22, "#e0b33a"); } },
-  mekke: { n: () => _t("Kâbe ve Mescid-i Haram"), d: x => { x.fillStyle = "#e9e0cc"; x.fillRect(350, 250, 148, 76); x.fillStyle = "#cfc4ac"; for (let k = 0; k < 10; k++) { dome(x, 358 + k * 14.5, 256, 6); dome(x, 358 + k * 14.5, 322, 6); } x.fillStyle = "#1a1a1a"; x.fillRect(410, 276, 28, 28); x.fillStyle = "#c9a24a"; x.fillRect(410, 283, 28, 3); for (const [mx, my] of [[346, 326], [502, 326], [346, 252], [502, 252], [380, 252], [468, 252]]) minaret(x, mx, my, 50); } },
-  sam: { n: () => _t("Emevî Camii"), d: x => { x.fillStyle = "#e6dcc4"; x.fillRect(346, 276, 156, 48); x.fillStyle = "#d4c8ac"; x.fillRect(408, 258, 32, 20); dome(x, 424, 258, 16); for (const mx of [350, 424, 498]) minaret(x, mx, mx === 424 ? 258 : 324, 58); } },
-  kahire: { n: () => _t("Ezher Camii"), d: x => { x.fillStyle = "#e2d2b0"; x.fillRect(366, 266, 116, 58); dome(x, 424, 266, 18); for (const mx of [372, 400, 476]) minaret(x, mx, 324, 60); x.save(); x.globalAlpha = 0.9; x.fillStyle = "#d8bc7a"; for (const [px, ps] of [[930, 46], [978, 34]]) { x.beginPath(); x.moveTo(px - ps, 630); x.lineTo(px, 630 - ps * 1.1); x.lineTo(px + ps, 630); x.closePath(); x.fill(); } x.restore(); } },
-};
-function landmark(x, p, g, t, c) {
-  const L = LANDMARK[p]; if (!L || (L.from && g.y < L.from)) return false;
-  L.d(x, t); lbl(x, L.n(), 424, 300, c); return true;
-}
-function lbl(x, s, cx, cy, c, hi) {
-  const fs = Math.max(10, 13 / Math.sqrt(c.z)) / c.z * 1.2;
-  x.font = `600 ${fs}px Georgia, serif`; x.textAlign = "center"; x.textBaseline = "bottom";
-  const tw = x.measureText(s).width + 10 / c.z;
-  x.fillStyle = hi ? "rgba(120,30,20,.92)" : "rgba(26,6,10,.66)"; x.fillRect(cx - tw / 2, cy - fs - 4 / c.z, tw, fs + 4 / c.z);
-  x.fillStyle = "#f3e3c0"; x.fillText(s, cx, cy - 1 / c.z);
-}
-export const IMAR_TEST = { V, town, settle, enterTown, plotModal, order, start, K };
+// şehre inerken önü bulut kaplar (k 1: her yer bulut)
+function bulut(c, w, h, k) { for (let i = 0; i < 26; i++) { const yon = i % 2 ? 1 : -1, r = Math.max(w, h) * (0.16 + rnd(i) * 0.12), x = w / 2 + yon * (rnd(i + 5) * w * 0.5 + (1 - k) * w * 0.75), y = rnd(i + 11) * h; c.fillStyle = `rgba(${250 - i % 5 * 6},${240 - i % 5 * 8},${224 - i % 5 * 10},${Math.min(1, k * 1.6) * 0.8})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } }
+const LANDMARK = { istanbul: { n: () => _t("Ayasofya") }, edirne: { from: 1575, n: () => _t("Selimiye Camii") }, bursa: { n: () => _t("Ulu Cami (yirmi kubbe)") }, konya: { n: () => _t("Mevlânâ Dergâhı") }, kudus: { n: () => _t("Kubbetüssahra") }, mekke: { n: () => _t("Kâbe ve Mescid-i Haram") }, sam: { n: () => _t("Emevî Camii") }, kahire: { n: () => _t("Ezher Camii") } };
+const MERKEZ = [[352, 250, 144, 78, p => { const L = LANDMARK[p]; return L && !(L.from && V.g.y < L.from) ? L.n() : _t("Ulu Cami"); }, "chime"], [520, 262, 120, 64, () => _t("Çarşı"), "kalabalik"], [374, 358, 104, 62, () => _t("Kadı konağı"), "page"]];
+export const IMAR_TEST = { PROV, V, town, settle, enterTown, plotModal, order, start, K };

@@ -43,6 +43,7 @@ import { seyirMonth, seyirHtml } from "./seyir.js";
 import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
+import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
@@ -280,6 +281,7 @@ function loop(now) {
     if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); const dc = document.getElementById("sd-daire"); if (dc && $("modal").hidden) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now); } return; }
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
+    const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
     ayBitti(now); return;
   }
   const [ctx, w, h] = fit(cv());
@@ -758,9 +760,10 @@ const NAV_ICO = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 // Şehzade ekranıyla aynı düzen: üst çubuk, solda sekmeler, ortada sayfa
-const SEK = { bugun: 1, gorev: 1, saray: 1, ordu: 1, devlet: 1 };
+const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, ordu: 1, devlet: 1 };
 Object.assign(NAV_ICO, {
   bugun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  imar: '<path d="M3 21h11M5 21V11l4-3 4 3v10M8 21v-5h2v5"/><path d="M19 21V4M19 5h-9M12 5v3M16 21h5M19 8l-3-3"/>',
   gorev: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12l2 2 4-4M9 17h6"/>',
   aile: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1-5 3-5s4 2 4 5"/>',
 });
@@ -775,7 +778,7 @@ function sayfaAc(s) {
 function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
   const s = U.sek || "bugun"; el("realm").dataset.sek = s; y.className = "sd-" + s;
-  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
+  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
@@ -798,7 +801,7 @@ function renderNav() {
   const nv = el("rw-nav"); if (!nv) return;
   if (!G || U.mode !== "play" || !G.court || !el("realm").classList.contains("rw-palace")) { nv.innerHTML = ""; return; }
   const b = (id, label) => `<button type="button" class="rn-b" data-rw="${SEK[id] ? "s-" + id : id}" data-nav="${id}">${ico(NAV_ICO[id === "ordu" ? "myarmies" : id === "devlet" ? "court" : id === "saray" ? "home" : id === "harem" ? "aile" : id])}<span>${esc(label)}</span></button>`;
-  const h = b("bugun", _t("Bugün")) + b("gorev", _t("Görevler")) + b("saray", _t("Saray")) + b("harita", _t("Harita")) + b("ordu", _t("Ordu")) + (G.court.sehzade ? b("harem", _t("Aile")) : "") + b("devlet", _t("Devlet"));
+  const h = b("bugun", _t("Bugün")) + b("gorev", _t("Görevler")) + b("saray", _t("Saray")) + b("imar", _t("İmar")) + b("harita", _t("Harita")) + b("ordu", _t("Ordu")) + (G.court.sehzade ? b("harem", _t("Aile")) : "") + b("devlet", _t("Devlet"));
   if (nv.dataset.h !== h) { nv.dataset.h = h; nv.innerHTML = h; }
   renderUst(); renderSayfa();
   navTick(true);
@@ -1510,7 +1513,8 @@ function act(name, arg) {
   if (name === "ftrain") { const f = G.fleets.find(x => x.id === +arg); err(trainFleet(G, f)); renderAll(); saveRealm(); return; }
   if (name === "garrison") { const r = bribeGarrison(G, arg); toast(r.err || r.text); sound(r.err ? "hit" : "coin"); renderAll(); saveRealm(); return; }
   if (name === "gen") return genModal(+arg);
-  if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
+  if (name.startsWith("im-")) { if (G.court && imarIs(G, name, arg)) { renderTop(); renderNav(); saveRealm(); } return; }
+  if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); renderNav(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
   if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
 }
 function menu() {
