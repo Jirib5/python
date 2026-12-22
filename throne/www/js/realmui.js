@@ -46,6 +46,8 @@ import { imarMonth, openImar } from "./imar.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
+import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
+import { savasYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
@@ -113,7 +115,7 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() { haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -468,7 +470,13 @@ function nextMonth() {
   sound("page");
   U.snap = snapshot();
   const mv0 = seasonOf(G.m);
-  const res = endMonth(G);
+  const res = endMonth(G), mb = meydanUygun(G, res, monthIdx(G));
+  if (!mb) return ayDevam(res, mv0);
+  // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
+  const I = meydanBilgi(G, mb), g0 = G; G.court.meydan = monthIdx(G);
+  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) savasYaz(G, mb, I.s, r); ayDevam(res, mv0); });
+}
+function ayDevam(res, mv0) {
   if (G.court) ayIsle(G, res);
   U.res = res;
   U.anim = { t0: performance.now(), dur: U.auto || azHareket() || U.sek !== "saray" ? 600 : seasonOf(G.m).id !== mv0.id ? 2300 : 1600, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
@@ -483,7 +491,7 @@ function afterAnim(a) {
   // oyuncunun savaşları ve büyük tarihî savaşlar sahnelenir
   const me = G.player;
   U.battleQ = [];
-  for (const b of res.battles) if (b.A.o === me || b.B.o === me || b.league || b.armada) U.battleQ.push(b);
+  for (const b of res.battles) if (!b.oynandi && (b.A.o === me || b.B.o === me || b.league || b.armada)) U.battleQ.push(b);
   for (const c of res.conquests) if (c.to === me || c.from === me) {
     U.battleQ.push({ kind: "siege", p: c.p, from: c.from, to: c.to, lost: c.from === me });
     toast((c.to === me ? _t("Fetih: ") : _t("Kayıp: ")) + PROV[c.p].name + (c.to === me && c.loot ? " (+" + c.loot + _t(" bin altın ganimet)") : ""));

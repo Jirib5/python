@@ -601,17 +601,10 @@ function landBattle(g, p, A, B) {
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
-  const nA0 = sum(A), nB0 = sum(B);
+  const nA0 = sum(A), nB0 = sum(B), eski = [...A, ...B].map(a => ({ a, n: a.n, mor: a.mor, p: a.p, path: a.path }));
   for (const a of W) { a.n = Math.round(a.n * (1 - rnd(0.06, 0.14) * (0.4 + r))); a.mor = Math.min(1, a.mor + 0.1); }
   for (const a of L) { a.n = Math.round(a.n * (1 - rnd(0.25, 0.4) - (1 - r) * 0.25)); a.mor = Math.max(0.1, a.mor - 0.35); }
-  // yenilen geri çekilir
-  for (const a of L) {
-    if (a.n < 1500) { a.n = 0; continue; }
-    const opts = GEO.adj[p].filter(q => !atWar(g, a.o, g.owner[q]) && !g.armies.some(b => b.p === q && b.n > 0 && atWar(g, a.o, b.o)));
-    if (!opts.length) { a.n = Math.round(a.n * 0.4); continue; }
-    opts.sort((x, y) => (g.owner[y] === a.o) - (g.owner[x] === a.o));
-    a.p = opts[0]; a.path = [];
-  }
+  geriCek(g, p, L);
   const wo = W[0].o, lo = L[0].o;
   addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
   g.c[wo].pres += 2; g.c[lo].pres -= 1;
@@ -621,8 +614,36 @@ function landBattle(g, p, A, B) {
     const pw = (aWin ? A : B).some(a => a.o === g.player); if (pw) g.stats.won++; else { g.stats.lost++; g.c[g.player].pres -= 4; }   // kaybedilen meydan savaşı şanı götürür
   }
   const big = Math.max(nA0, nB0) >= 30000;
-  if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + _t(" meydan savaşı"), COUNTRIES[wo].short + " " + PROV[p].name + _t(" önünde ") + COUNTRIES[lo].short + _t(" ordusunu yendi. Kayıplar: ") + fmtN(nA0 - res.A.n1) + " / " + fmtN(nB0 - res.B.n1) + ".", "savas", [wo, lo]);
+  if (big || res.A.o === g.player || res.B.o === g.player) logEv(g, PROV[p].name + _t(" meydan savaşı"), _t`${PROV[p].name}: ${COUNTRIES[wo].short} ordusu ${COUNTRIES[lo].short} ordusunu yendi. Kayıplar: ${fmtN(nA0 - res.A.n1)} / ${fmtN(nB0 - res.B.n1)}.`, "savas", [wo, lo]);
+  res.geri = { A, B, eski, oran: sA / sB, log: g.log && g.log.slice(-1).find(e => e.t === PROV[p].name + _t(" meydan savaşı")) };
   return res;
+}
+// yenilen geri çekilir
+function geriCek(g, p, L) {
+  for (const a of L) {
+    if (a.n < 1500) { a.n = 0; continue; }
+    const opts = GEO.adj[p].filter(q => !atWar(g, a.o, g.owner[q]) && !g.armies.some(b => b.p === q && b.n > 0 && atWar(g, a.o, b.o)));
+    if (!opts.length) { a.n = Math.round(a.n * 0.4); continue; }
+    opts.sort((x, y) => (g.owner[y] === a.o) - (g.owner[x] === a.o));
+    a.p = opts[0]; a.path = [];
+  }
+}
+// Kareli meydanda (meydan.js) oynanan savaşın sonucunu orduya ve saltanata yazar; s oyuncunun tarafı
+export function savasYaz(g, b, s, r) {
+  const G0 = b.geri, d = s === "A" ? "B" : "A", ben = G0[s], dus = G0[d], pl = g.player, kazandi = b.win === s, sum = L => L.reduce((t, a) => t + a.n, 0), sik = v => Math.max(0.1, Math.min(1, v));
+  for (const e of G0.eski) { const a = e.a; a.n = e.n; a.mor = e.mor; a.p = e.p; a.path = e.path; if (!g.armies.includes(a)) g.armies.push(a); }
+  for (const a of ben) { a.n = Math.round(a.n * (1 - r.benK)); a.mor = sik(a.mor + (r.kaz ? 0.12 : -0.3)); }
+  for (const a of dus) { a.n = Math.round(a.n * (1 - r.dusK)); a.mor = sik(a.mor + (r.kaz ? -0.35 : 0.1)); }
+  geriCek(g, b.p, r.kaz ? dus : ben);
+  const S = g.siege && g.siege[b.p]; if (S && (r.kaz ? dus : ben).some(a => a.o === S.by)) delete g.siege[b.p];
+  if (kazandi !== r.kaz) {
+    const w = r.kaz ? b[s].o : b[d].o, l = r.kaz ? b[d].o : b[s].o;
+    addScore(g, w, l, 2 + 2 * (Math.max(b.A.n0, b.B.n0) > 40000 ? 1 : 0)); g.c[w].pres += 3; g.c[l].pres -= 3;
+    const q = r.kaz ? 1 : -1; g.stats.won += q; g.stats.lost -= q; g.c[pl].pres += 4 * q; b.win = r.kaz ? s : d;
+    if (g.log && G0.log) g.log = g.log.filter(e => e !== G0.log);
+    logEv(g, PROV[b.p].name + _t(" meydan savaşı"), _t`${PROV[b.p].name}: ${COUNTRIES[w].short} ordusu ${COUNTRIES[l].short} ordusunu yendi.`, "savas", [w, l]);
+  }
+  g.armies = g.armies.filter(a => a.n >= 200); b.A.n1 = sum(G0.A); b.B.n1 = sum(G0.B); b.oynandi = true;
 }
 function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;

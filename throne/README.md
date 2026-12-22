@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.42.0: Kareli savaş meydanı
+
+- Ordun büyük bir orduyla karşılaşınca meydana inebilirsin: 8x5 kare, en çok 8 tur. İstemezsen "Paşaya bırak" eski gibi çalışır.
+- Saf, ordunun gerçek karışımından kurulur: yeniçeri, sipahi, akıncı, azap, topçu. Düşmanın kendi birlikleri var.
+- Tepe, orman, nehir ve köprü önemli; yağmur barutu ıslatır, sancağı düşen ordu zayıflar.
+- Kayıplar gerçek orduya yazılır.
+
 ## 1.41.0: Törenler ve kafes
 
 - Saltanatın büyük günleri kısa bir ara sahneyle açılıyor, içinde tek karar var: kılıç kuşanma, Cuma selamlığı, sefer çıkışı, bayramlaşma, sünnet düğünü.
