@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.29.0: Sade saltanat ve öteki hayatlar
+- Padişahlık baştan yalınlaştı: huzura biri gelir, tek cümle söyler, iki resimden birine dokunursun. Yalnızca dört simge var: Hazine, Halk, Ordu, Şan. Karta uzanınca hangisinin artıp azalacağı üstte parlar.
+- Zaman şehzadelikteki gibi kendi akar; biri konuşurken durur, aynı hız düğmesiyle hızlanır. "Ay geçir" düğmesi kalktı. Üstteki ince çizgi ömrün neresinde olduğunu gösterir.
+- Seferler dokunmalı oyundur: kuşatma, deniz savaşı, meydan. Eserleri kendi elinle çekiçle dikersin, İstanbul büyür.
+- Ömür ya da saltanat bitince kum saati ters döner, yıllar geri sarar ve seçmediğin karar kendiliğinden seçilir. Beş öteki hayat: Kütahya Sultanlığı (kendi ülken), İki Denizin Padişahı, Korkud Reis, Derviş Korkud, Viyana Fatihi. İlk hayatta görünmezler.
+- Eski ayrıntılı saltanat Ayarlar'da "Ayrıntılı saltanat" ile açılır.
+
 ## 1.28.0: Tahta giden gece
 - "Tahta çık" düğmesi, onay penceresi ve "Kütahya'da kal" seçeneği kalktı. İpuçları birleşince oyun kendiliğinden padişahlığa geçer.
 - İpuçları toplanırken Murad'la üç karşılaşma yaşanır: Manisa'dan gelen atlı, avluda iki kardeş, zehirli şerbet. Sözlerin Murad'la aranı değiştirir; üçüncüsünde taht yolunu seçersin (kılıçla, sözle, kan dökmeden, onun silahıyla).

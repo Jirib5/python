@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.28.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.29.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.29.0 (lucid-dirac): huzur.js (sade saltanat motoru: faz soz/cevap/akis/sefer/savas/eser/son/donus/catal/unvan), huzurkart.js (kartlar), huzurart.js (sahneler), hayatkart.js (5 öteki hayat, HAYATLAR), hayatart.js (geri sarma, yurt sahneleri, sema). realmui.js sadeMi() ile seçer; ayrıntılı saltanat settings.detay ya da ?detay=1 (testler bununla). Kararlar h.sec, yaşanan hayatlar localStorage throne_hayatlar. Test kapısı: THRONE.realm.hz.
 - 1.28.0 (lucid-dirac): gerilim.js (yeni) tam ekran sahneleri oynatır: kavga(n) üç karşılaşma, atlama({yol}) zaman atlaması. Sayaçlar: kavga 0–3, taht_yol, cag (saltanat kimliği; realm G.cag ile eşleşir). places.js solved() → hooks.atlama() (main.js). court.js successionScene yerine yolHazirlik ve yolBedeli. sekizyil.js silindi. Başka şehzadenin canlı saltanatı throne_realm_v1_c<cag> anahtarında bekler.
 - 1.27.0 (lucid-dirac): ogretici.js yeniden yazıldı. startTutorial({adimlar, kisi, ad}); `dur` alanı olan adım, koşul sağlanana dek rehberi gizleyip saati bırakır. map.js mapRect(id, canvas) yapının ekran kutusunu verir. realmui culusIntro SALTANAT() adımlarını açar; flowBlocked tutorialOn() da bakar.
 - 1.26.2 (lucid-dirac): menuAct exit ve slotMenu yildizVar denetimi. Sekme kapanırsa (pagehide) ★ işi hâlâ sadrazam karara bağlar.

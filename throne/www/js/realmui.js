@@ -1,3 +1,4 @@
+import { huzurAc, huzurKapat, huzurKur, huzurCevir, HUZUR_TEST } from "./huzur.js";
 import { azHareket } from "./canli.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { hooks } from "./state.js";
@@ -57,7 +58,7 @@ import { $, esc, clamp, firstSentence, num1 } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
-import { sound, sfx } from "./audio.js";
+import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, build, buildCost, techCost, techLock, upgradeTech, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
@@ -95,7 +96,7 @@ export function openRealm(o = {}) {
   document.documentElement.classList.add("realm-on");
   el("realm").classList.toggle("rw-viewing", o.mode === "view");
   if (o.mode === "view") { showView(); if (!U.loop) { U.loop = true; requestAnimationFrame(loop); } return; }
-  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
+  if (o.mode === "continue") { if (!loadRealm()) { toast(_t("Kayıt bulunamadı.")); return closeRealm(); } ensureCourt(G); if (sadeMi()) { if (!G.hz) { try { localStorage.setItem(DETAY_KEY, JSON.stringify(G)); } catch (e) {} huzurCevir(G); } return sadeBasla(true); } startPlay(); setTimeout(() => { if (U.open && $("modal").hidden) showIhsan("cihan"); }, 1200); }
   else if (o.mode === "sehzade") startMontage(o);
   else return closeRealm();
   if (!U.loop) { U.loop = true; requestAnimationFrame(loop); }
@@ -109,7 +110,7 @@ function showView() {
   const P = PROV.istanbul; cam.tx = [P.x, P.y, 0.8];
   el("rw-vinfo").textContent = _t("Bir şehre dokun: adı ve kimin elinde olduğu görünür.");
 }
-export function closeRealm() { haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { huzurKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -202,7 +203,21 @@ function drawMontage(ctx, w, h, u) {
 }
 function endMontage() {
   gerilimKapat(); U.montage = null; el("rw-battle").hidden = true;
+  if (sadeMi()) { huzurKur(G); return sadeBasla(); }
   startPlay(true);
+}
+// Sade saltanat (1.29): varsayılan oynanış huzur.js'te. Ayrıntılı eski oynanış ayarlardan açılır.
+const DETAY_KEY = "throne_realm_detay";
+const sadeMi = () => G.player === "osm" && !!(G.hz || (settings.detay !== true && !/[?&]detay=1/.test(location.search)));   // ?detay=1: sınamalar için
+function sadeBasla(dongu) {
+  U.mode = "huzur"; U.sel = null; U.target = null; el("rw-ui").hidden = true; saveRealm();
+  huzurAc(k => {
+    if (k === "ses") { setSound(!settings.sound); return toast(settings.sound ? _t("Ses açık") : _t("Ses kapalı")); }
+    if (k === "yeni") return yeniSehzade();
+    if (k === "eski") { try { const x = localStorage.getItem(DETAY_KEY); if (x) { localStorage.setItem(REALM_KEY, x); localStorage.removeItem(DETAY_KEY); } } catch (e) {} settings.detay = true; saveSettings(); huzurKapat(); loadRealm(); ensureCourt(G); return startPlay(); }
+    closeRealm();
+  });
+  if (dongu && !U.loop) { U.loop = true; requestAnimationFrame(loop); }
 }
 
 // ============================================================ döngü
@@ -217,6 +232,7 @@ function loop(now) {
   if (!U.open) { U.loop = false; return; }
   requestAnimationFrame(loop);
   const t = (now - U.t0) / 1000;
+  if (U.mode === "huzur") return;   // huzur.js kendi tuvalinde çizer
   if (courtActive()) { drawCourtFrame(now); return; }
   if (U.montage) {
     if (!U.montage.tac) return;   // gerilim.js kendi tuvalinde oynuyor
@@ -665,7 +681,6 @@ function renderTop() {
   const rg = el("rw-reign"), on = !!(G.court && G.court.sehzade); rg.hidden = !on;
   if (on) { const m = reignMonths(G), y = Math.floor(m / 12), left = Math.max(0, 1622 * 12 + 11 - monthIdx(G));
     el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`1622 sonuna ${Math.floor(left / 12)} yıl ${left % 12} ay`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
-  el("rw-next").disabled = U.busy;
   el("rw-auto").classList.toggle("on", U.auto);
   renderNav();
 }
@@ -721,7 +736,7 @@ function renderUst() {
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
     <button type="button" class="su-b rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}">${ico(FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>')}</button>
     <button type="button" class="su-b su-h" data-rw="speed" aria-label="${esc(_t("Zamanın hızı"))}">${FLOW.spd + 1}×</button>
-    <button type="button" class="su-b" data-rw="next" aria-label="${esc(_t("Sonraki aya geç"))}">${ico('<path d="M6 5l9 7-9 7zM18 5v14"/>')}</button><div class="rn-bar"><i></i></div>`;
+    <div class="rn-bar"><i></i></div>`;
   if (u.dataset.h === h) return;
   const es = U.ustAltin; u.dataset.h = h; u.innerHTML = h; U.ustAltin = Math.round(c.gold);
   if (es != null && es !== U.ustAltin) u.querySelector(".su-p").classList.add("su-deg");
@@ -1648,10 +1663,10 @@ export function initRealmUI() {
   el("rw-zout").addEventListener("click", () => { cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
   window.addEventListener("keydown", e => {
     if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive() || haritaAcik()) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); else nextMonth(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); }
     if (e.key === "Escape") { if (U.target) act("cancel"); else select(null); }
   });
 }
 // Deneme kancaları
-export const REALM_TEST = { U, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
+export const REALM_TEST = { U, hz: HUZUR_TEST, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

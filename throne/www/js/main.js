@@ -205,6 +205,7 @@ const ACTIONS = {
       + sw("sound", _t("Ses"), !!settings.sound, _t("Müzik ve sesler"))
       + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
+      + sw("detay", _t("Ayrıntılı saltanat"), settings.detay === true, _t("Padişahlık eski, uzun hâliyle oynanır"))
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
         + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
@@ -527,6 +528,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "detay") { settings.detay = settings.detay !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }

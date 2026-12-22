@@ -36,7 +36,7 @@ export const SALTANAT = () => [
   { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Ötekileri sadrazama bırakabilirsin.") },
   { sel: '#rw-nav [data-nav="devlet"]', t: _t("Devlet"), x: _t("Hazine, divan, halk ve yeniçeri burada. Kızaran kart ilgi ister.") },
-  { sel: '#rw-ust [data-rw="next"]', t: _t("Zaman"), x: _t("Aylar akar; beklemek istemezsen buna bas.") , last: true },
+  { sel: "#rw-ust .rn-play", t: _t("Zaman"), x: _t("Aylar kendi akar. Durdurmak için buna bas.") , last: true },
 ];
 
 const CSS = `
