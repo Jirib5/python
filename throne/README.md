@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.72.0: Canlı sahneler
+
+- **Canlı sahneler her yerde:** padişahın Hazine, Halk, Harem, Ocak, Ulak, Ambar gibi ayrıntı sayfalarının arkasında o yerin sahnesi soluk ve canlı durur; boş duran alanlar doldu.
+- **Resimli görevler:** Görevler ve Bugün listelerindeki işlerin yanında küçük canlı resim var; nereye gideceğin okumadan anlaşılır.
+- **Yeni sahneler:** Harem (fıskiye ve oynayan çocuk), Mahya (minareler arasında ışıklar), Sarnıç (kayık ve fener).
+
 ## 1.71.0: Kale altı
 
 - **Kale altı (şehzade):** kütüphanede rafın ardındaki boşluktan kalenin altına inilir. Taş dehlizler gözünden bakılarak, üç boyutlu gezilir; her inişte yollar yeniden kurulur.

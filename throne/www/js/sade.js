@@ -13,7 +13,7 @@ import { gidisat } from "./iz.js";
 import { seasonLabel } from "./mevsim.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
-import { karoVar, karoHtml } from "./karo.js";
+import { karoVar, karoHtml, karoMini } from "./karo.js";
 
 // ------------------------------------------------------------ bekleyen işler
 // Sahneler kapalı işlev taşır, kayda yazılamaz: oyun kapanırken kalanları sadrazam karara bağlar (hepsiniBirak).
@@ -102,8 +102,8 @@ export function bugunHtml(g, ozet) {
   const S = bekleyen(g), A = ajanda(g), sira = S.l.filter(x => !x.y).length;
   const is = S.l.map((it, i) => { const [ik, ad] = yer(it.k), kim = (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0];
     return `<li class="${it.y ? "star" : ""}"><i class="sd-i">${ik}</i><div><b>${it.y ? "★ " : ""}${esc(it.s.t)}</b><span>${esc(ad())}${kim ? " · " + esc(whoName(g, kim)) : ""}</span></div><button type="button" class="b s${it.y ? " main" : ""}" data-is="${i}">${esc(_t("Huzura al"))}</button></li>`; }).join("");
-  const acil = A.acil.slice(0, S.l.length > 1 ? 1 : 3 - S.l.length).map(x => `<li><i class="sd-i">${x.i}</i><div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("");
-  const oneri = A.firsat[0] && ((!S.l.length && !acil) || (["tebdil", "surek", "mahya", "casus", "sarnic", "kanat"].includes(A.firsat[0].act) && S.l.length < 2)) ? `<li><i class="sd-i">${A.firsat[0].i}</i><div><b>${esc(A.firsat[0].t)}</b></div>${git(A.firsat[0].act, _t("Git"))}</li>` : "";
+  const acil = A.acil.slice(0, S.l.length > 1 ? 1 : 3 - S.l.length).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("");
+  const oneri = A.firsat[0] && ((!S.l.length && !acil) || (["tebdil", "surek", "mahya", "casus", "sarnic", "kanat"].includes(A.firsat[0].act) && S.l.length < 2)) ? `<li>${karoMini(A.firsat[0].act) || `<i class="sd-i">${A.firsat[0].i}</i>`}<div><b>${esc(A.firsat[0].t)}</b></div>${git(A.firsat[0].act, _t("Git"))}</li>` : "";
   return (ozet ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "")
     + `<div class="card evc"><div class="sd-bas"><h3>${esc(_t("Bugün sarayda"))}</h3>${sira ? `<button type="button" class="b s" data-rw="birak">📜 ${esc(_t("Sadrazama bırak"))}</button>` : ""}</div>
       ${is || acil || oneri ? `<ul class="evl">${is}</ul><ul class="evl sd-ac">${acil}${oneri}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}
@@ -111,10 +111,10 @@ export function bugunHtml(g, ozet) {
 }
 export function gorevHtml(g) {
   const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), top = Math.max(1, m + Math.max(0, 1622 * 12 + 11 - (g.y * 12 + g.m))), k = m / top;
-  const li = (x, ok) => `<li class="${ok ? "done" : ""}"><i>${ok ? "✓" : ""}</i><span>${esc(x.t)}</span>${ok ? "" : git(x.act, _t("Git"))}</li>`;
+  const li = (x, ok) => `<li class="${ok ? "done" : ""}">${karoMini(x.act)}<i>${ok ? "✓" : ""}</i><span>${esc(x.t)}</span>${ok ? "" : git(x.act, _t("Git"))}</li>`;
   const yap = [...A.acil, ...A.firsat];
   return kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap")
-    + (yap.length ? kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li><i class="sd-i">${x.i}</i><div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`) : "")
+    + (yap.length ? kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`) : "")
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
       <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`);
 }

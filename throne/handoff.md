@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.71.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.72.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.72.0 (lucid-dirac): 1.72.0: karo.js'e karoMini (liste resmi), karoZemin (ayrıntı penceresi zemini, .kr-z) ve ES (resmi paylaşan işler) eklendi. realmui act() artık act0'ı sarar: rwm penceresi açılınca zemini koyar, keepScroll yeniden çiziminde U.karo ile sürer. Tek çizim döngüsü bütün belgeye bakar; pencere açıkken yalnız penceredeki tuvaller oynar.
 - 1.71.0 (lucid-dirac): 1.71.0: www/js/dehliz.js yeni (ızgarada ışın izleme, dokular tuvalde üretilir, dışarıdan resim yok). dehlizVar/On/Ac/Kapat; S.w.dehliz={n,son,bitti}; 5. günden sonra günde bir, kütüphane sahnesinde ★ seçenek + 16.00-18.30 arası duyuru. harita(kat, tohum) tohumla aynı yolu kurar. Test: window.__dz.
 - 1.70.0 (lucid-dirac): 1.70.0: www/js/karo.js yeni. sade.js kutu()/birlik() emoji yerine karoHtml(ad, v, n, uyarı) tuvali koyar; renderSayfa sonunda karoBasla(sayfa) döngüyü kurar (görünenler, karede yarısı; pencere açıkken durur; az hareket ayarında tek kare). Yeni kutu için K tablosuna aynı data-rw adıyla çizim eklemek yeter.
 - 1.69.0 (lucid-dirac): `zengin.js` `CAMLAR.q`: evler çizilirken pencere yerleri buraya yazılır (`camYak`), öne gelen bina arkadakini siler (`camOrt`), karanlık indikten sonra `flat.js` `geceCani` yakar. Kapalı yerlerde ve avluda kemere göre kırpılır. `ates()` ocak ateşi, `hilal()` ay. Sınama: scratchpad `sc.js` bütün düz sahneleri çeker.

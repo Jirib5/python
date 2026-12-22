@@ -15,7 +15,7 @@ import {
 import { realmSlotInfo, saveRealmSlot, realmSlotRaw, putRealmRaw } from "./realm.js";
 import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { ajanda, ajandaHtml } from "./ajanda.js";
-import { karoBasla } from "./karo.js";
+import { karoBasla, karoZemin, karoVar } from "./karo.js";
 import { bekleyen, yildizVar, isAl, aylikIsler, bekleyenYaslan, hepsiniBirak, cokIs, cokIsYaz, bugunHtml, gorevHtml, devletHtml, orduHtml, sarayYan } from "./sade.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
@@ -929,7 +929,7 @@ function sparkSvg(hist, key, col, w = 520, h = 90) {
 function keepScroll(title, fn) {
   const box = $("modal").querySelector(".box");
   const y = !$("modal").hidden && $("m-title").textContent === title ? box.scrollTop : 0;
-  fn(); ogutKoy(G, title); box.scrollTop = y;
+  fn(); ogutKoy(G, title); karoZemin($("m-body"), U.karo && U.karo[0] === title ? U.karo[1] : ""); box.scrollTop = y;
 }
 function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
 function financeModal0() {
@@ -1436,6 +1436,10 @@ function showReport(sn, res, again = false) {
 
 // ============================================================ eylemler
 function act(name, arg) {
+  const r = act0(name, arg), m = $("modal"); if (!m.hidden && m.classList.contains("rwm") && karoVar(name) && !m.querySelector(".kr-z")) { U.karo = [$("m-title").textContent, name]; karoZemin($("m-body"), name); }
+  return r;
+}
+function act0(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
   if (name === "next") { if (courtActive()) return; flowT = 0; return nextMonth(); }

@@ -21,6 +21,7 @@ const duman = (c, x, y, t, r = "60,40,40") => { for (let i = 0; i < 6; i++) { co
 const cadir = (c, x, y, s, r1, r2) => { P(c, r1, [[x - s, y], [x - s * 0.8, y - s * 0.6], [x, y - s * 1.25], [x + s * 0.8, y - s * 0.6], [x + s, y]]); P(c, r2, [[x - s * 0.4, y], [x - s * 0.33, y - s * 0.6], [x, y - s * 1.25], [x + s * 0.33, y - s * 0.6], [x + s * 0.4, y]]); P(c, "#2a120e", [[x - s * 0.15, y], [x, y - s * 0.6], [x + s * 0.15, y]]); R(c, "#e3b84c", x - s * 0.82, y - s * 0.62, s * 1.64, 2); };
 const kagit = "#f0e2c0";
 
+const ES = { casus: "ist", tebdil: "ist", mezalim: "halk", lanet: "ist", report: "finance", hub: "court", yard: "fleet" };   // resmi paylaşan işler
 const K = {
   finance(c, t, v, n, u) {
     R(c, gd(c, 0, 130, "#3a1a10", "#6a3418", "#2a1008"), 0, 0, 240, 130); for (let i = 0; i < 4; i++) kemer(c, "rgba(20,8,4,.45)", 30 + i * 60, 96, 22, 78); isik(c, 128, 62, 100, 0.42 + 0.05 * Math.sin(t * 3));
@@ -97,6 +98,17 @@ const K = {
     c.save(); c.translate(186, 92); c.rotate(-0.24 + Math.sin(t * 0.8) * 0.03); P(c, "#7a5a1e", [[-42, -12], [40, -8.5], [40, 8.5], [-42, 12]]); P(c, "#d2a042", [[-42, -11], [40, -7.5], [40, 1], [-42, 2]]); for (const x of [-36, -14, 12, 37]) R(c, "#8a6420", x, -13, 4, 26); O(c, "#7a5a1e", -44, 0, 6, 6); c.restore(); for (const x of [170, 206]) { c.save(); c.translate(x, 110); c.rotate(t * 0.2); c.strokeStyle = "#5a3418"; c.lineWidth = 3.4; c.beginPath(); c.arc(0, 0, 11, 0, TAU); c.stroke(); for (let i = 0; i < 4; i++) C(c, "#5a3418", 2, [[Math.cos(i * 0.785) * -11, Math.sin(i * 0.785) * -11], [Math.cos(i * 0.785) * 11, Math.sin(i * 0.785) * 11]]); c.restore(); }
     P(c, "#4a4e56", [[90, 92], [134, 92], [126, 101], [118, 103], [120, 114], [128, 120], [96, 120], [104, 114], [106, 103], [96, 101]]); C(c, "#8a929e", 2, [[90, 92], [134, 92]]); const u = (t * 1.1) % 1, a = u < 0.7 ? -1.15 * yumusak(u / 0.7) : -1.15 * (1 - k01((u - 0.7) / 0.1)), vu = u > 0.8 ? 1 - (u - 0.8) / 0.2 : 0; person(c, 78, 121, 76, { act: "stand", robe: "#5a4630", hat: "takke", beard: "#2a1a12", dir: 1, t, armTo: [0.24, -0.52] }); R(c, `rgb(255,${120 + vu * 110 | 0},50)`, 104, 88, 26, 4); c.save(); c.translate(94, 78); c.rotate(a); C(c, "#8a5a2a", 3.4, [[0, 0], [22, 5]]); P(c, "#8a929e", [[18, -4], [28, -2], [26, 14], [16, 12]]); c.restore(); if (vu) { isik(c, 116, 88, 26 * vu + 8, vu, "255,220,130"); for (let i = 0; i < 11; i++) { const q = 1 - vu, g = -2.8 + i * 0.25; O(c, `rgba(255,${200 - q * 90 | 0},90,${vu})`, 116 + Math.cos(g) * q * 46, 88 + Math.sin(g) * q * 40 + q * q * 20, 1.5); } }
   },
+  harem(c, t) {
+    R(c, gd(c, 0, 130, "#2a5a66", "#4a8a8a", "#7a2434"), 0, 0, 240, 130); for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) { O(c, "rgba(240,230,200,.5)", 14 + i * 27, 12 + k * 20, 5.4); O(c, k % 2 ? "#b0322e" : "#28527e", 14 + i * 27, 12 + k * 20, 3); } for (const x of [42, 198]) { kemer(c, "#e3b84c", x, 90, 25, 76); kemer(c, "#141a34", x, 90, 21, 70); O(c, "#f4ecd0", x + 5, 40, 5); } R(c, gd(c, 86, 130, "#9a2c3a", "#5a1622"), 0, 88, 240, 44); R(c, "#e3b84c", 0, 87, 240, 2);
+    P(c, "#d8ccb4", [[92, 118], [148, 118], [142, 106], [98, 106]]); O(c, "#7ac8dc", 120, 106, 23, 5); C(c, "#d8ccb4", 5, [[120, 106], [120, 86]]); O(c, "#e8dcc4", 120, 85, 12, 3.6); for (let i = 0; i < 14; i++) { const q = (t * 0.9 + i / 14) % 1, d = i % 2 ? 1 : -1; O(c, `rgba(210,244,255,${1 - q * 0.5})`, 120 + d * q * 20, 82 - Math.sin(q * Math.PI) * 17 + q * q * 24, 1.5, 2.1); }
+    person(c, 58, 121, 68, { act: "talk", robe: "#7c3a8a", trim: "#e3b84c", hat: "yasmak", dir: 1, t, seed: 2 }); person(c, 186, 121, 66, { act: "stand", robe: "#2f6b4a", trim: "#e3b84c", hat: "yasmak", dir: -1, t, seed: 6 }); person(c, 84 + Math.sin(t * 0.7) * 5, 124, 36, { act: "walk", robe: "#c8862a", hat: "takke", dir: Math.cos(t * 0.7) > 0 ? 1 : -1, t, seed: 4 }); O(c, "#e8443a", 154 + Math.sin(t * 0.7) * 5, 121 - Math.abs(Math.sin(t * 3)) * 13, 5);
+  },
+  mahya(c, t) {
+    R(c, gd(c, 0, 130, "#060a20", "#1c2454", "#3a2c4a"), 0, 0, 240, 130); for (let i = 0; i < 30; i++) O(c, `rgba(255,246,214,${0.35 + 0.35 * Math.sin(t * 2 + i * 1.7)})`, rnd(i) * 240, rnd(i + 40) * 70, 0.9); mosque(c, 120, 118, 78, t); for (const x of [36, 204]) { R(c, "#12142e", x - 4, 26, 8, 94); P(c, "#12142e", [[x - 5, 27], [x, 8], [x + 5, 27]]); R(c, "#12142e", x - 7, 48, 14, 4); } for (let i = 0; i <= 22; i++) { const k = i / 22, x = 40 + k * 160, y = 40 + Math.sin(k * Math.PI) * 15, a = 0.65 + 0.35 * Math.sin(t * 5 + i * 2); O(c, `rgba(255,208,110,${a})`, x, y, 1.9); if (i % 2 === 0) { O(c, `rgba(255,226,150,${a})`, x, y + 8 + (i % 4) * 2, 1.7); isik(c, x, y + 5, 10, 0.18); } } R(c, "#0a0c1c", 0, 116, 240, 14);
+  },
+  sarnic(c, t) {
+    R(c, gd(c, 0, 130, "#0a1210", "#20302a", "#0c2a30"), 0, 0, 240, 130); for (const [x, w, r] of [[62, 9, "#33443c"], [120, 9, "#33443c"], [178, 9, "#33443c"], [22, 15, "#57675a"], [218, 15, "#57675a"]]) { R(c, r, x - w / 2, 22, w, 76); R(c, r, x - w * 0.8, 18, w * 1.6, 7); } for (const x of [42, 91, 149, 198]) { c.strokeStyle = "#33443c"; c.lineWidth = 5; c.beginPath(); c.arc(x, 24, 25, Math.PI, 0); c.stroke(); } R(c, gd(c, 88, 130, "#164a54", "#06181e"), 0, 90, 240, 40); for (let i = 0; i < 6; i++) { const q = (t * 0.35 + i / 6) % 1; c.strokeStyle = `rgba(160,230,230,${0.45 * (1 - q)})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(24 + i * 40, 104 + (i % 3) * 7, q * 20, q * 4, 0, 0, TAU); c.stroke(); } const x = 120 + Math.sin(t * 0.4) * 28; P(c, "#4a2a16", [[x - 32, 102], [x + 32, 102], [x + 23, 113], [x - 23, 113]]); person(c, x - 6, 104, 48, { act: "stand", robe: "#7a1f2b", hat: "sarik", beard: "#4a2a18", dir: 1, t }); O(c, "#ffd070", x + 24, 82, 4, 5); isik(c, x + 24, 82, 60, 0.6 * flicker(t));
+  },
   // tek birlik: çadır ve asker sayısı mevcuda göre (v), n: 1 yolda
   ordugah(c, t, v, n) {
     R(c, gd(c, 0, 96, "#7a9cc8", "#f2cf98"), 0, 0, 240, 130); O(c, "rgba(255,240,196,.85)", 196, 30, 12); P(c, "#7a8a70", [[0, 84], [44, 58], [96, 78], [150, 54], [240, 80], [240, 130], [0, 130]]); R(c, gd(c, 78, 130, "#a49a58", "#6a6232"), 0, 82, 240, 48); const N = Math.max(1, Math.round(1 + v * 6)), Y = [[120, 100, 27], [58, 98, 20], [186, 98, 20], [92, 88, 13], [152, 88, 13], [22, 92, 13], [222, 92, 13]].slice(0, N).sort((a, b) => a[1] - b[1]);
@@ -107,16 +119,20 @@ const K = {
     R(c, gd(c, 0, 80, "#8ac4de", "#f4e4c0"), 0, 0, 240, 130); if (!n) { P(c, "#8a9a88", [[0, 78], [40, 56], [90, 72], [130, 78]]); castle(c, 34, 74, 34, t, false); } R(c, gd(c, 74, 130, "#3a94b2", "#15506e"), 0, 76, 240, 54); const N = Math.max(1, Math.round(1 + v * 4)); [[196, 84, 38], [66, 88, 44], [150, 88, 46], [212, 98, 56], [112, 98, 72]].slice(5 - N).forEach(([x, y, s], i) => kadirga2(c, x + (n ? Math.sin(t * 0.4 + i) * 8 : 0), y, s, t + i * 2, 1)); for (let r = 0; r < 3; r++) { c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 1.3; c.beginPath(); for (let x = -10; x <= 250; x += 6) c.lineTo(x, 106 + r * 8 + Math.sin(x / 11 + t * 1.8 + r) * 1.6); c.stroke(); }
   },
 };
-export const karoVar = k => !!K[k];
-export const karoHtml = (k, v = 0.5, n = 0, u = 0) => `<canvas class="kr" data-karo="${k}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
+export const karoVar = k => !!(K[k] || ES[k]);
+export const karoMini = k => karoVar(k) ? `<i class="sd-i kr-m">${karoHtml(k)}</i>` : "";
+export const karoHtml = (k, v = 0.5, n = 0, u = 0) => `<canvas class="kr" data-karo="${K[k] ? k : ES[k]}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
 function ciz(cv, t) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const q = Math.min(2, devicePixelRatio || 1), W = Math.round(w * q), H = Math.round(h * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const c = cv.getContext("2d"), s = Math.max(W / 240, H / 130); c.setTransform(s, 0, 0, s, (W - 240 * s) / 2, (H - 130 * s) * 0.5); c.save(); try { K[cv.dataset.karo](c, t, +cv.dataset.v, +cv.dataset.n, +cv.dataset.u); } finally { c.restore(); }
 }
 let raf = 0, son = 0, sira = 0;
-// Sayfa kurulunca çağrılır: önce hepsi bir kez, sonra görünenler sırayla (karede yarısı) çizilir. Kutular ekrandan kalkınca döngü durur.
+// Sayfa ya da pencere kurulunca çağrılır: yeni tuvaller bir kez, sonra görünenler sırayla (karede yarısı) çizilir. Pencere açıkken yalnız penceredekiler oynar; hiç kalmayınca döngü durur.
+const hepsi = () => [...document.querySelectorAll("canvas[data-karo]")];
 export function karoBasla(kok) {
-  const L = () => [...kok.querySelectorAll("canvas[data-karo]")]; if (!L().length) return; const t0 = performance.now() / 1000; L().forEach((x, i) => ciz(x, t0 + i * 1.7)); if (raf || azHareket()) return;
-  const don = z => { const l = L(); if (!l.length) { raf = 0; return; } raf = requestAnimationFrame(don); if (document.hidden || z - son < 30 || !kok.offsetParent && getComputedStyle(kok).position !== "fixed") return; const m = document.getElementById("modal"); if (m && !m.hidden) return; son = z; sira ^= 1; const kb = kok.getBoundingClientRect(); l.forEach((x, i) => { if (i % 2 !== sira) return; const b = x.getBoundingClientRect(); if (b.bottom > kb.top - 4 && b.top < kb.bottom + 4) ciz(x, z / 1000 + i * 1.7); }); };
+  const t0 = performance.now() / 1000; kok.querySelectorAll("canvas[data-karo]").forEach((x, i) => ciz(x, t0 + i * 1.7)); if (raf || azHareket() || !hepsi().length) return;
+  const don = z => { const L = hepsi(); if (!L.length) { raf = 0; return; } raf = requestAnimationFrame(don); if (document.hidden || z - son < 30) return; son = z; sira ^= 1; const m = document.getElementById("modal"), ac = m && !m.hidden, H = innerHeight; let i = 0; for (const x of L) { if (ac !== !!x.closest("#modal")) continue; const q = i++; if (!x.dataset.tam && q % 2 !== sira) continue; const b = x.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) ciz(x, z / 1000 + q * 1.7); } };
   raf = requestAnimationFrame(don);
 }
+// Ayrıntı sayfasının arkasında aynı sahne büyük ve soluk durur
+export function karoZemin(ev, k) { if (!ev || !karoVar(k)) return; const d = document.createElement("div"); d.className = "kr-z"; d.setAttribute("aria-hidden", "true"); d.innerHTML = karoHtml(k); d.firstChild.dataset.tam = 1; ev.prepend(d); karoBasla(d); }
