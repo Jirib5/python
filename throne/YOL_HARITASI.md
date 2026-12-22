@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.34.1: "Başka yere git" düğmesi kaldırıldı.
 - 1.34.0: saltanat defteri (yaşananların resimli şeridi).
 - 1.33.0: yıl geçişlerinde dört canlı manzara (göstergelerin aynası).
 - 1.32.0: çizim hızı, öteki hayatlar koleksiyonu, kalan hayatlara menüden dönüş.
