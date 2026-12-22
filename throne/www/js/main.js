@@ -52,6 +52,7 @@ import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
+import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { LANGS, lang } from "./lang.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
@@ -280,7 +281,7 @@ hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
-hooks.frozen = () => !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => yonAcik() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
@@ -291,16 +292,12 @@ $("bo-wake").addEventListener("click", wakeEarly);
 
 // ---------- tam ekran (destekleyen tarayıcılarda)
 {
-  const fs = $("fs"), root = document.documentElement;
-  if (root.requestFullscreen && document.fullscreenEnabled) fs.hidden = false;
-  fs.addEventListener("click", () => {
-    try {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else root.requestFullscreen()
-        .then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} })
-        .catch(() => { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); });
-    } catch (e) { fs.hidden = true; }
+  const fs = $("fs"); fs.hidden = !tamEkranVar();
+  fs.addEventListener("click", async () => {
+    if (tamEkranda()) return tamEkranKapat();
+    if (await tamEkranAc() === "yok") { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); }
   });
+  yonBaslat();
 }
 
 // ---------- klavye

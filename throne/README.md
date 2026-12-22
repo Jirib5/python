@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.22.0: Yatay ekran
+
+- Oyun yatay oynanır. Telefon dik tutulursa "Telefonu yan çevir" ekranı çıkar ve zaman durur; destekleyen tarayıcıda tek dokunuşla tam ekran açılıp yatayda kilitlenir. İsteyen "Dik devam et" diyebilir.
+- Yatay telefonda bütün ekranlar yeniden dizildi: Bugün'de resim solda, işler sağda; pencereler yana yayılır ve düğmeleri hep görünür; kayıtlar yan yana; divan sahnesi küçük telefonda da resim solda, söz sağda.
+- Cihan haritasında savaştığın bir şehre dokun, "Sefer aç" de: Sefer-i Hümayun haritadan başlar. Harita savrulunca kayar, yakınlaşma yumuşaktır, çift dokunuş yaklaştırır.
+- Sekmeler, pencereler ve paneller yumuşak geçer; hareket azaltma ayarına uyar.
+- Düzeltme: saltanat boyunca hiçbir bildirim görünmüyordu. Saray ekranının altında 12 piksellik boş şerit kalıyordu.
+
 ## 1.21.0: Haritadan emir
 
 - Cihan haritasında kendi orduna ya da donanmana dokun: Yürüt, Gemiyle taşı, Yelken aç, Dur, Geri çağır. Hedef şehre dokununca yol, varış süresi ve şehrin sahibi görünür; emir onaydan sonra verilir.

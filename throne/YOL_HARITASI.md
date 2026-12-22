@@ -8,9 +8,10 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 ## Sırada
 - **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
 - **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) 1.13.0'da yeniden çizildi.
-- **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. Sefer-i Hümayun'u haritadan başlatmak sonraki adım.
+- **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.22.0: yatay ekran düzeni ve "yan çevir" ekranı, haritadan sefer, yumuşak harita ve geçişler; saltanatta görünmeyen bildirimler düzeltildi.
 - 1.21.0: cihan haritasından ordu ve donanma emri; geri çağrılan donanmadaki ordu karaya iner.
 - 1.20.0: cihan haritasında geçen ayın yürüyüşleri, savaşları ve fetihleri oynatılır.
 - 1.19.0: oturan ekonomi dengesi, çeşitlenen yıllık işler ve "Her yıl böyle olsun", vekil, tek satırlık Defterdar arzı, yeni gemiler, günü hızlı geçme, dik ekran, canlı ay geçişi.

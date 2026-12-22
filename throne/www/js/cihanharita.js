@@ -7,10 +7,11 @@ import { sound } from "./audio.js";
 import { azHareket } from "./canli.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { GEO, pxy, nodeXY, landPath, seaPath, atWar, allied, recallFleet } from "./realm.js";
+import { yonAcik } from "./yon.js";
 import { drawWorld, cam, clampCam, focusOn, screenToWorld, hitTest, kfmt } from "./worldmap.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const H = { g: null, open: false, sel: null, t0: 0, ay: null, A: null, em: null, T: null, yol: null };
+const H = { g: null, open: false, sel: null, t0: 0, ay: null, A: null, em: null, T: null, yol: null, hiz: null, yak: null, git: null };
 let kok = null, cv = null;
 export const haritaAcik = () => H.open;
 
@@ -30,35 +31,60 @@ function kur() {
     if (k === "ay") return oynat();
     if (k === "i") { if (H.T) return vazgec(); H.sel = null; return bilgi(); }
     if (k === "ver") return emirVer();
+    if (k === "sefer") return H.em.sefer(b.dataset.id);
     if (k === "dur") { const a = H.g.armies.find(q => q.id === +b.dataset.id); if (a) a.path = []; H.em.kaydet(); return bilgi(); }
     if (k === "geri") { recallFleet(H.g, +b.dataset.id); H.em.kaydet(); return bilgi(); }
     if (k === "move" || k === "ship" || k === "sail") { H.A = null; H.T = { kind: k, id: +b.dataset.id, p: null }; H.yol = null; return bilgi(); }
     yakin(k === "+" ? 1.35 : 1 / 1.35, cv.clientWidth / 2, cv.clientHeight / 2);
   });
-  const ptr = new Map(); let bas = null, cim = null;
+  const ptr = new Map(); let bas = null, cim = null, iz = [], sonDok = null;
   const yer = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", e => {
-    cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, yer(e)); cam.tx = null; const p = yer(e);
+    cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, yer(e)); cam.tx = null; dur(); const p = yer(e); iz = [[e.timeStamp, ...p]];
     if (ptr.size === 1) bas = { p, x: cam.x, y: cam.y, git: false };
     if (ptr.size === 2) { const [a, b] = [...ptr.values()]; cim = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: cam.z }; bas = null; }
   });
   cv.addEventListener("pointermove", e => {
     if (!ptr.has(e.pointerId)) return; const p = yer(e); ptr.set(e.pointerId, p);
-    if (cim && ptr.size === 2) { const [a, b] = [...ptr.values()]; cam.z = cim.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / cim.d; return; }
-    if (bas) { const dx = p[0] - bas.p[0], dy = p[1] - bas.p[1]; if (Math.abs(dx) + Math.abs(dy) > 6) bas.git = true; if (bas.git) { cam.x = bas.x - dx / cam.z; cam.y = bas.y - dy / cam.z; } }
+    if (cim && ptr.size === 2) { const [a, b] = [...ptr.values()]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; olcek(cim.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / cim.d, mx, my); if (cim.m) { cam.x -= (mx - cim.m[0]) / cam.z; cam.y -= (my - cim.m[1]) / cam.z; } cim.m = [mx, my]; return; }
+    if (bas) { const dx = p[0] - bas.p[0], dy = p[1] - bas.p[1]; if (Math.abs(dx) + Math.abs(dy) > 6) bas.git = true; if (bas.git) { cam.x = bas.x - dx / cam.z; cam.y = bas.y - dy / cam.z; iz.push([e.timeStamp, ...p]); if (iz.length > 6) iz.shift(); } }
   });
   const kalk = e => {
     ptr.delete(e.pointerId); if (ptr.size < 2) cim = null;
+    if (bas && bas.git && e.type === "pointerup") savur(iz, e.timeStamp);
+    if (bas && !bas.git && e.type === "pointerup" && !H.T) {   // iki kez dokununca oraya yaklaşır
+      const s = e.timeStamp, cift = sonDok && s - sonDok.s < 320 && Math.hypot(bas.p[0] - sonDok.p[0], bas.p[1] - sonDok.p[1]) < 26; sonDok = cift ? null : { s, p: bas.p };
+      if (cift) { yakin(1.7, ...bas.p); if (!ptr.size) bas = null; return; }
+    }
     if (bas && !bas.git && e.type === "pointerup") { const h = hitTest(cv.clientWidth, cv.clientHeight, H.g, ...bas.p), a = h && h.a ? H.g.armies.find(q => q.id === h.a) : null; const p = h && (h.p || (a && a.p)); sound("click"); if (H.T) return hedef(p || (h && h.f && H.g.fleets.find(q => q.id === h.f).p)); H.sel = p ? { p } : h && h.f ? denizde(h.f) : null; bilgi(); }
     if (!ptr.size) bas = null;
   };
   cv.addEventListener("pointerup", kalk); cv.addEventListener("pointercancel", kalk);
   cv.addEventListener("wheel", e => { e.preventDefault(); yakin(Math.exp(-e.deltaY * 0.0015), ...yer(e)); }, { passive: false });
-  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape") { e.stopImmediatePropagation(); if (H.T) vazgec(); else haritaKapat(); } }, true);
+  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape" && document.getElementById("modal").hidden) { e.stopImmediatePropagation(); if (H.T) vazgec(); else haritaKapat(); } }, true);
 }
 function yakin(k, x, y) {   // imlecin altındaki yer yerinde kalır
+  cam.tx = null; H.hiz = null; H.git = null;
+  if (azHareket()) return olcek(cam.z * k, x, y);
+  H.yak = { z: Math.max(0.3, Math.min(3.2, (H.yak ? H.yak.z : cam.z) * k)), x, y };
+}
+function olcek(z, x, y) {
   const w = cv.clientWidth, h = cv.clientHeight, a = screenToWorld(w, h, x, y);
-  cam.tx = null; cam.z *= k; clampCam(w, h); const b = screenToWorld(w, h, x, y); cam.x += a[0] - b[0]; cam.y += a[1] - b[1]; clampCam(w, h);
+  cam.z = z; clampCam(w, h); const b = screenToWorld(w, h, x, y); cam.x += a[0] - b[0]; cam.y += a[1] - b[1]; clampCam(w, h);
+}
+const dur = () => { H.hiz = null; H.yak = null; H.git = null; };
+// Parmak kalkınca harita bıraktığın hızla biraz daha kayar
+function savur(iz, son) {
+  if (azHareket() || iz.length < 2) return; const a = iz[0], b = iz[iz.length - 1], dt = b[0] - a[0];
+  if (dt < 8 || son - b[0] > 90) return; const s = v => Math.max(-2.4, Math.min(2.4, v / dt));
+  H.hiz = [s(b[1] - a[1]), s(b[2] - a[2])];
+}
+// Kamera istenen yere süzülür
+function suzul(x, y, z) { cam.tx = null; dur(); if (azHareket()) { focusOn(x, y, z); clampCam(cv.clientWidth, cv.clientHeight); } else H.git = [x, y, z || cam.z]; }
+function kamera(dt, w, h) {
+  if (H.hiz) { cam.x -= H.hiz[0] * dt / cam.z; cam.y -= H.hiz[1] * dt / cam.z; const s = Math.exp(-dt / 260); H.hiz = [H.hiz[0] * s, H.hiz[1] * s]; clampCam(w, h); if (Math.hypot(...H.hiz) < 0.012) H.hiz = null; }
+  if (H.yak) { const o = cam.z; olcek(o + (H.yak.z - o) * (1 - Math.exp(-dt / 90)), H.yak.x, H.yak.y); if (Math.abs(H.yak.z - cam.z) < 0.004 || Math.abs(cam.z - o) < 1e-5) H.yak = null; }
+  if (H.git) { const k = 1 - Math.exp(-dt / 220), [x, y, z] = H.git, ox = cam.x, oy = cam.y, oz = cam.z; cam.x += (x - ox) * k; cam.y += (y - oy) * k; cam.z += (z - oz) * k; clampCam(w, h); if (Math.abs(cam.x - ox) + Math.abs(cam.y - oy) < 0.05 && Math.abs(cam.z - oz) < 0.0005) H.git = null; }
 }
 function bilgi() {
   const k = document.getElementById("rwm-info"), g = H.g;
@@ -71,7 +97,8 @@ function bilgi() {
   const hal = benim ? _t("Senin toprağın") : me.wars.includes(o) ? _t("Savaştasın") : (me.allies || []).includes(o) ? _t("Müttefikin") : _t("Barıştasın");
   k.innerHTML = `<b>${esc(PROV[p].name)}</b><p><i class="rwm-r" style="background:${c.col}"></i>${esc(c.name)} · ${esc(hal)}</p>`
     + `<small>${esc(_t("Sur"))}: ${"◆".repeat(Math.max(0, g.fort[p] || 0)) || "–"}${n ? ` · ${esc(_t("Asker"))}: ${kfmt(n)}` : ""}</small>${sg ? `<small>🔥 ${esc(_t("Kuşatma altında"))}</small>` : ""}`
-    + birlikler(g.armies.filter(a => a.p === p && !a.ship && a.o === g.player), g.fleets.filter(f => f.p === p && !f.path && f.o === g.player)) + dugme("i", _t("Kapat"));
+    + birlikler(g.armies.filter(a => a.p === p && !a.ship && a.o === g.player), g.fleets.filter(f => f.p === p && !f.path && f.o === g.player))
+    + (H.em && H.em.seferVar && H.em.seferVar(p) ? dugme("sefer", _t("Sefer aç"), p, true) : "") + dugme("i", _t("Kapat"));
   k.hidden = false;
 }
 const dugme = (k, t, id = "", ana = false) => `<button type="button" class="b s${ana ? " main" : ""}" data-rwm="${k}" data-id="${id}">${esc(t)}</button>`;
@@ -119,6 +146,8 @@ function dongu() {
   if (w && h) {
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
+    const su = performance.now(); kamera(Math.min(60, su - (H.son || su)), w, h); H.son = su;
+    if (H.A && yonAcik()) H.A.t0 = performance.now() - H.A.k * SURE;   // telefon dikken canlandırma bekler
     if (H.A) { const gecti = performance.now() - H.A.t0; H.A.k = Math.min(1, gecti / SURE); if (gecti > SURE + 900) { H.A = null; ozet(); } }
     drawWorld(ctx, w, h, H.g, { t: (performance.now() - H.t0) / 1000, sel: H.T ? (H.T.p ? { p: H.T.p } : null) : H.sel, anim: H.A, preview: H.yol });
   }
@@ -142,7 +171,7 @@ function oynat() {
   const pts = a.moves.filter(m => m.o === H.g.player).flatMap(m => m.pts), w = cv.clientWidth, h = cv.clientHeight;
   if (pts.length) {
     const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    cam.tx = null; focusOn((x0 + x1) / 2, (y0 + y1) / 2, Math.max(0.7, Math.min(1.5, w / (x1 - x0 + 260), h / (y1 - y0 + 260)))); clampCam(w, h);
+    suzul((x0 + x1) / 2, (y0 + y1) / 2, Math.max(0.7, Math.min(1.5, w / (x1 - x0 + 260), h / (y1 - y0 + 260))));
   }
   H.A = { t0: performance.now(), k: 0, moves: a.moves, battles: a.battles, conquests: a.conquests };
 }
@@ -153,8 +182,9 @@ export function haritaAc(g, ay = null, em = null) {
   H.g = g; H.em = em; H.sel = null; H.A = null; H.T = null; H.yol = null; H.open = true; H.t0 = performance.now(); kok.hidden = false; bilgi(); ozet();
   H.ay = ay && ay.moves.length + ay.battles.length + ay.conquests.length ? ay : null;
   document.getElementById("rwm-ay").hidden = !H.ay;
-  const b = PROV[COUNTRIES[g.player].cap]; cam.tx = null; focusOn(b.x, b.y, Math.max(0.85, Math.min(1.3, cv.clientWidth / 1100)));
+  const b = PROV[COUNTRIES[g.player].cap]; cam.tx = null; dur(); H.son = 0; { const z = Math.max(0.85, Math.min(1.3, cv.clientWidth / 1100)); focusOn(b.x, b.y, azHareket() ? z : z * 0.86); if (!azHareket()) H.git = [b.x, b.y, z]; }
   if (H.ay && !H.ay.izlendi && !azHareket()) { H.ay.izlendi = true; oynat(); }
   sound("story"); requestAnimationFrame(dongu);
 }
+export function haritaTazele() { if (H.open) bilgi(); }   // dışarıda bir emir verildi: açık kart yenilensin
 export function haritaKapat() { H.open = false; H.A = null; if (kok) kok.hidden = true; }

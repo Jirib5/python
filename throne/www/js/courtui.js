@@ -143,7 +143,7 @@ export function drawCourtFrame(now) {
   const [ctx, w, h] = fit(c);
   const t = (now - CU.t0) / 1000;
   // sahne alanı: geniş ekranda sol %58, dar ekranda üst
-  const wide = w > h * 1.05 && w > 760;
+  const wide = w > h * 1.05 && (w > 760 || h < 520);
   const W = wide ? w * 0.58 : w, H = wide ? h : Math.min(h * 0.42, w * 0.8);
   ctx.save();
   ctx.fillStyle = "#1a0a08"; ctx.fillRect(0, 0, w, h);

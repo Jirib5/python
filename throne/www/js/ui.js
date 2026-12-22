@@ -50,10 +50,13 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
 export const closeModal = () => { $("modal").hidden = true; };
 
 // Mini oyun sürerken (R.hold) bildirimler oyunu örtmesin: kutu gizlenir, yeni bildirimler oyun bitince gösterilir
-setInterval(() => document.body.classList.toggle("mg-on", !!R.hold), 250);
-const busyOverlay = () => !!document.querySelector(".bov, #shelf");
+setInterval(() => document.body.classList.toggle("mg-on", !!R.hold && !saltanatta()), 250);
+// Saltanatta R.hold hep açıktır (şehzade saati durur) ama bildirimler orada da görünmeli; savaş ve divan sahnesinde bekler
+const saltanatta = () => document.documentElement.classList.contains("realm-on");
+const acikMi = id => { const e = $(id); return !!e && !e.hidden; };
+const busyOverlay = () => !!document.querySelector(".bov, #shelf") || (saltanatta() ? acikMi("rw-battle") || acikMi("rw-court") : R.hold);
 export function toast(text, ms, cls) {
-  if (R.hold || busyOverlay()) return void setTimeout(() => toast(text, ms, cls), 600);   // mini oyun, satranç/mangala tahtası ya da kitaplık açıkken bekler
+  if (busyOverlay()) return void setTimeout(() => toast(text, ms, cls), 600);   // mini oyun, satranç/mangala tahtası ya da kitaplık açıkken bekler
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
@@ -64,7 +67,7 @@ export function toast(text, ms, cls) {
 
 // Renkli olay bildirimi: başlık + metin; good (yeşil) · bad (kırmızı) · news (mavi) · gold
 export function notice(title, text, kind = "news") {
-  if (R.hold || busyOverlay()) return void setTimeout(() => notice(title, text, kind), 600);
+  if (busyOverlay()) return void setTimeout(() => notice(title, text, kind), 600);
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast notice k-" + kind;
   const ic = { good: "✓", bad: "!", news: "✉", gold: "★" }[kind] || "✉";
@@ -498,11 +501,11 @@ export function render() {
 
 export function showTab(id) {
   if (!S || R.scene || !SCREENS[id]) return;   // kayıt yokken (başlık ekranında klavyeyle) sekme açılmaz
-  R.tab = id;
+  const sira = Object.keys(SCREENS), yon = sira.indexOf(id) - sira.indexOf(R.tab); R.tab = id;
   if (id !== "carsi") R.stableOnly = R.chestOnly = false;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === id && !(id === "carsi" && (R.stableOnly || R.chestOnly))));
   document.querySelectorAll(".screen").forEach(s => { s.hidden = s.id !== "s-" + id; s.classList.remove("fade"); });
-  const scr = $("s-" + id); void scr.offsetWidth; scr.classList.add("fade");
+  const scr = $("s-" + id); scr.style.setProperty("--gel", yon > 0 ? "14px" : yon < 0 ? "-14px" : "0px"); void scr.offsetWidth; scr.classList.add("fade");
   R.html[id] = null; R.html.chips = null;
   if (id === "saray") R.mapSel = R.mapSel || S.p.loc;
   render();

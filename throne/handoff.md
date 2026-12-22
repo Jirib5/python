@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.21.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.22.0 (lucid-dirac dalı; funny-archimedes 1.18.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.22.0 (lucid-dirac): js/yon.js (yonAcik zamanı durdurur: hooks.frozen ve flowBlocked; tamEkranAc), style.css sonundaki "1.22" bölümü yatay telefon düzeni (max-height 520px), cihanharita.js kamera/savur/suzul ve em.sefer/em.seferVar, haritaTazele. ui.js busyOverlay: saltanatta R.hold hep açık olduğu için bildirimler rw-battle ve rw-court ile bekletilir.
 - 1.21.0 (lucid-dirac): cihanharita.js haritaAc(g, ay, em), H.T hedef seçimi, hedef, kacAy (endMonth yürüyüş payıyla aynı: ordu 210, donanma 520), emirVer; realm.js recallFleet.
 - 1.20.0 (lucid-dirac): realmui.js U.sonAy (kayda girmez); cihanharita.js haritaAc(g, ay), oynat, ozet; worldmap.js drawWorld anim yolları.
 - 1.19.0 (lucid-dirac): gelenek.js (gelenekIsle, gelenekYaz; sahnede `gel` kimliği); realm.js TAHRIR; court.js niyetSec; realmui.js ayIsle, arzTam, arzSeridi, U.yuru, U.mv; sarayview.js PAN, kaydir, mevsimSav; sim.js gec; worldmap.js galley.
