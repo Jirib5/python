@@ -63,7 +63,7 @@ export const hallInfo = H => (HALL_INFO[H.id] || H.i || (() => ""))();
 const qPos = H => [H.x + H.w - 9, H.y + 9];
 export function helpAt(sx, sy) {
   const x = (sx - V.ox) / V.s, y = (sy - V.oy) / V.s, r = Math.max(11, 16 / V.s);
-  for (const H of HALLS) { const [qx, qy] = qPos(H); if (Math.hypot(x - qx, y - qy) <= r) return H; }
+  for (const H of HALLS) { if (V.kilit && V.kilit.has(H.id)) continue; const [qx, qy] = qPos(H); if (Math.hypot(x - qx, y - qy) <= r) return H; }
   return null;
 }
 // Ekran ile tasarım koordinatı arası dönüşüm; üst çubuğun altına sığdırılır
@@ -156,6 +156,7 @@ export function drawPalace(ctx, w, h, top, o) {
   const PD = (o.pad && o.pad.done) || {}, PW = (o.pad && o.pad.work) || [], DR = o.dr || {};
   const kilit = new Set(HALLS.filter(H => (H.lock && DR[H.id] !== 1) || (o.kilit && o.kilit.has(H.id))).map(H => H.id));
   const alt = (h - V.oy) / V.s; if (alt > 690) mahalle(c, alt, S);
+  V.kilit = kilit;
   sarayZemin(c, V.s, { S, PD, PW, dr: DR, kilit });
   osmFlag(c, 750, 82, 8, t + 0.5); osmFlag(c, 958, 96, 8, t + 1.2); osmFlag(c, 24, 46, 10, t); osmFlag(c, 456, 548, 11, t); osmFlag(c, 556, 548, 11, t + 1); osmFlag(c, 764, 452, 9, t + 0.4);
   // rıhtımda kızaktaki gemiler: kaburgalar yükselir
@@ -208,9 +209,11 @@ export function drawPalace(ctx, w, h, top, o) {
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
     // yazı tabelası yerine "?" simgesi; adı yalnızca üstüne gelince (ya da dokununca) görünür
     const [qx, qy] = qPos(H), qr = Math.max(7, 10 / V.s), pulse = 1 + 0.06 * Math.sin(t * 2.4 + H.x);
+    if (!LK) {
     c.fillStyle = LK ? "rgba(40,30,26,.75)" : "rgba(26,6,10,.82)"; c.beginPath(); c.arc(qx, qy, qr * pulse, 0, TAU); c.fill();
     c.strokeStyle = LK ? "#9a8a74" : "#e8c27a"; c.lineWidth = 1.4 / V.s; c.stroke();
     c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
+    }
     const lx = qx - qr, ly = qy - qr, tw = qr * 2;
     if (LK) { const kx = H.x + H.w / 2, ky = H.y + H.h * 0.62, r = Math.max(9, 11 / V.s); c.fillStyle = "rgba(34,16,10,.88)"; c.strokeStyle = "#e3c06a"; c.lineWidth = 1.4; c.beginPath(); c.arc(kx, ky, r, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.arc(kx, ky - r * 0.22, r * 0.32, Math.PI, 0); c.stroke(); c.fillStyle = "#e3c06a"; c.fillRect(kx - r * 0.44, ky - r * 0.2, r * 0.88, r * 0.66); c.fillStyle = "#2a1408"; c.beginPath(); c.arc(kx, ky + r * 0.1, r * 0.13, 0, TAU); c.fill(); }
     if (hov) {

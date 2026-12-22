@@ -216,7 +216,7 @@ SCENES.oda = () => {
   function bed() {
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); if (hooks.ulakAc && (S.w.counters.ulak === 1 || S.w.counters.sabah === 1)) { hooks.closeScene && hooks.closeScene(); hooks.ulakAc(); return; } sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
     acts.push({ text: _t("Vazgeç"), small: true });
-    modal(_t("Ne kadar uyuyacaksın?"), _t("Uyurken saat hızla akar. İstersen erken kalkabilirsin."), acts);
+    const mr = hooks.merakSoz ? hooks.merakSoz() : ""; modal(_t("Ne kadar uyuyacaksın?"), (mr ? mr + "\n\n" : "") + _t("Uyurken saat hızla akar. İstersen erken kalkabilirsin."), acts);
   }
   function letter() {
     sc.setText(_t("Kime yazacaksın? Mektup ulakla gider; cevabın gelmesi birkaç gün sürer."));

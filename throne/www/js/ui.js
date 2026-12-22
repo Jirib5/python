@@ -12,6 +12,7 @@ import { paint, drawPortrait } from "./art.js";
 import { drawPlace } from "./placeart.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
+import { basamakHtml } from "./iz.js";
 import { chapter, goalDone, activeGoals, isFree, LEARN_DAYS, clues, CLUE_TEXT, tahtPct } from "./story.js";
 import { unread } from "./letters.js";
 import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique, shopOpen, canSell, sellPrice, ownsOutfit, tastes, WEEKLY } from "./shop.js";
@@ -171,7 +172,7 @@ const SCREENS = {
     const qc = hooks.questCard ? hooks.questCard() : "";
     return tabs + qc
       + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Yeni görev gelince burada görünür."), "muted"), "wide chap"))
-      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), `<div class="ty-bar"><i style="width:${pct}%"></i></div>`, "wide");
+      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide");
   },
   carsi() {
     const cat = R.shopCat || "kiyafet";

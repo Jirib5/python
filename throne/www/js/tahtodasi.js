@@ -68,6 +68,7 @@ export function openTaht(g, o = {}) {
   if (!T.loop) { T.loop = true; requestAnimationFrame(loop); }
   sound("story");
 }
+export function tahtCiz(ctx, w, h, t, g) { const G0 = T.g, V0 = VW; T.g = g; drawRoom(ctx, w, h, t); T.g = G0; VW = V0; }
 export const tahtOpen = () => T.open;
 export function closeTaht() { T.open = false; $("rw-taht").hidden = true; const cb = T.onClose; T.onClose = null; if (cb) cb(); }
 function fit(c) {

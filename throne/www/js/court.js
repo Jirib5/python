@@ -1337,7 +1337,7 @@ function lastBreath(g, R) {
   const x = poison ? _t("Akşam yemeğinden sonra midene bir ateş düştü. Hekimbaşı yüzünü buruşturdu, tası kokladı ve sustu. Gece boyunca has odada mumlar yandı.")
     : _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
   R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${reignStr(g)} sürdü.` + (poison ? "" : _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.")),
-    ch: poison ? [{ t: _t("Gözlerini kapa"), main: true, fx: () => ({ gameover: true, died: true, text: _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") }) }] : vasiyetCh(g) } });
+    ch: poison ? [{ t: _t("Gözlerini kapa"), main: true, fx: g => (g.court.zehir = 1, { gameover: true, died: true, text: _t("Padişah zehirlenerek öldü. Kimin yaptığı hiçbir zaman bilinmedi.") }) }] : vasiyetCh(g) } });
   return true;
 }
 // Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)

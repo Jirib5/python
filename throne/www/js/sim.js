@@ -153,7 +153,7 @@ export function growTrait(id, amount) {
   const before = S.p.traits[id];
   // Kayıp: kötü karar, rüşvet, korkaklık. Kazançtaki yavaşlama kayıpta yok.
   if (amount < 0) { S.p.traits[id] = Math.max(0, before + amount); return S.p.traits[id] - before; }
-  S.p.traits[id] = Math.min(100, before + amount * traitRate(before));
+  S.p.traits[id] = Math.min(100, before + amount * traitRate(before) * (hooks.zorKat ? hooks.zorKat() : 1));
   return S.p.traits[id] - before;
 }
 
@@ -263,7 +263,7 @@ c.sabah = 1;   // ulak.js: "Baban yok" sahnesi, oyuncu boşa çıkınca
   }
 }
 
-export const changeRel = (id, dim, amt) => { const r = S.w.rels[id]; if (r) r[dim] = clamp((r[dim] || 0) + amt, 0, 100); };
+export const changeRel = (id, dim, amt) => { const r = S.w.rels[id]; if (hooks.zorRel) amt = hooks.zorRel(amt); if (r && hooks.iz) hooks.iz(id, dim, amt); if (r) r[dim] = clamp((r[dim] || 0) + amt, 0, 100); };
 export const relWord = (id, dim) => {
   const v = S.w.rels[id][dim];
   return v >= 80 ? _t("Çok güçlü") : v >= 60 ? _t("Sıcak") : v >= 40 ? _t("Ilımlı") : v >= 20 ? _t("Mesafeli") : _t("Soğuk");
@@ -331,9 +331,10 @@ export async function perform(a) {
 }
 
 // ============================================================ yeni oyun
-export function newGame(given) {
+export function newGame(given, zor) {
   finishSpend();
   setS(freshState());
+  S.w.zor = zor || "olagan";
   if (given) { S.p.given = given; S.p.name = princeName(given); }
   startDay();
   journal(_t("Kütahya sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim burada sancakbeyi; deden Sultan Süleyman Macaristan seferinde. Akşam yemeği 19:00'da annenin dairesinde."), "olay", ["baslangic"]);

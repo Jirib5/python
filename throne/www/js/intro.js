@@ -17,6 +17,9 @@ function overlay() {
 const close = () => { const ov = document.getElementById("ng"); if (ov) { ov.hidden = true; ov.innerHTML = ""; } };
 
 // ---------- akış: dil → ad → giriş
+import { ZORLUK } from "./iz.js";
+let zorSec = "olagan";
+export const secilenZorluk = () => zorSec;
 export function newGameFlow(done, cancel, skipLang) {
   const named = () => nameStep(given => crawl(() => done(given)), () => newGameFlow(done, cancel));
   if (skipLang) { named(); return; }
@@ -52,7 +55,10 @@ function nameStep(next, back) {
   ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 2 / 3</p><h1>Adın ne olsun?</h1>
     <p class="ng-sub">Sen, Şehzade Selim'in küçük oğlusun. Doğduğunda kulağına bu adlardan biri okundu. Hangisi?</p>
     <div class="ng-eras"></div>
+    <div class="ng-zor" role="group" aria-label="Zorluk"></div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button><button type="button" class="b main" id="ng-next">Devam</button></div></div>`;
+  const zc = () => { ov.querySelector(".ng-zor").innerHTML = `<b>${_t("Zorluk")}</b>` + ZORLUK.map(([k, n]) => `<button type="button" class="b s${k === zorSec ? " on" : ""}" data-z="${k}" aria-pressed="${k === zorSec}">${esc(n)}</button>`).join("") + `<small>${esc(ZORLUK.find(z => z[0] === zorSec)[2])}</small>`; };
+  zc(); ov.querySelector(".ng-zor").addEventListener("click", e => { const b = e.target.closest("[data-z]"); if (b) { zorSec = b.dataset.z; sound("click"); zc(); } });
   draw();
   ov.querySelector(".ng-eras").addEventListener("click", e => { const b = e.target.closest("[data-name]"); if (!b) return; sel = b.dataset.name; sound("click"); draw(); });
   ov.querySelector(".ng-eras").addEventListener("dblclick", e => { const b = e.target.closest("[data-name]"); if (b) { sel = b.dataset.name; sound("story"); next(sel); } });

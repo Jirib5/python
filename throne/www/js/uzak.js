@@ -33,7 +33,7 @@ const provCount = g => Object.values(g.owner).filter(o => o === "osm").length;
 export function ensureUz(g) {
   const C = g.court; if (!C) return null;
   const now = monthIdx(g);
-  if (!C.uz) C.uz = { kanal: {}, kanalAt: -99, eliz: 0, elizAt: now + 10, liga: -99, iskanAt: -99, zor: "olagan" };
+  if (!C.uz) C.uz = { kanal: {}, kanalAt: -99, eliz: 0, elizAt: now + 10, liga: -99, iskanAt: -99, zor: (C.rels && C.rels.zor) || "olagan" };
   return C.uz;
 }
 const U = g => g.court.uz;

@@ -13,6 +13,7 @@ import "./story.js";
 import { letterTitle } from "./letters.js";
 import "./dream.js";
 import "./ulak.js";
+import { donus } from "./iz.js";
 import "./arcs.js";
 import "./events.js";
 import { weatherOf } from "./calendar.js";
@@ -50,7 +51,7 @@ import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
-import { newGameFlow, darkAnnounce } from "./intro.js";
+import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { LANGS, lang } from "./lang.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
@@ -107,7 +108,7 @@ document.documentElement.classList.toggle("big", !!settings.bigText);
 
 function startNew(given) {
   if (R.scene) closeScene();
-  newGame(given);
+  newGame(given, secilenZorluk());
   showTab("bugun");
   R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
@@ -119,7 +120,7 @@ const ACTIONS = {
     if (r) { modal(_t("Henüz yatma vakti değil"), r); return; }
     const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => sleep(o.minutes) }));
     acts.push({ text: _t("Vazgeç"), small: true });
-    modal(_t("Ne kadar uyuyacaksın?"), _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
+    const mr = hooks.merakSoz ? hooks.merakSoz() : ""; modal(_t("Ne kadar uyuyacaksın?"), (mr ? mr + "\n\n" : "") + _t("Uyurken saat hızla akar. Uzun uyku yorgunluğunu ve uykusuzluğun etkisini giderir. İstersen erken kalkabilirsin."), acts);
   },
   body() {
     const p = S.p;
@@ -259,6 +260,7 @@ document.addEventListener("click", e => {
 });
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
+hooks.yeniOyun = () => showSlots();
 hooks.reign = () => ACTIONS.reign();
 hooks.openScene = id => openScene(id);
 hooks.closeScene = () => closeScene();
@@ -418,6 +420,7 @@ function hideTitle() {
   grantSupporter();
   if (S && !DEV && S.speed > 1) S.speed = 1;
   render();
+  if (S) donus(S.savedAt);
   // günün ihsanı: açık bir pencere yoksa biraz sonra göster
   // Günlük ihsan kendiliğinden yalnız odandayken ve boştayken açılır; ilk gün (rehber ve tur varken) hiç açılmaz.
   // Açılmazsa Bugün sekmesindeki ihsan satırı bekler: ders ya da sahne ortasında pencere çıkmaz.
