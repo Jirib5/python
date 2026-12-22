@@ -70,6 +70,7 @@ export function openTaht(g, o = {}) {
   sound("story");
 }
 // v: { s, ox, oy } verilirse oda o yakınlıkla çizilir
+export const TAHT_BOS = { v: false };   // çöküş sahnesinde taht boş çizilir
 export function tahtCiz(ctx, w, h, t, g, v) { const G0 = T.g, V0 = VW; T.g = g; drawRoom(ctx, w, h, t, v); T.g = G0; VW = V0; }
 export const tahtOpen = () => T.open;
 export function closeTaht() { T.open = false; $("rw-taht").hidden = true; const cb = T.onClose; T.onClose = null; if (cb) cb(); }
@@ -166,13 +167,13 @@ function drawRoom(ctx, w, h, t, vv) {
   for (const x of [398, 602]) { c.fillStyle = gold; c.fillRect(x - 6, 440, 12, 60); c.fillStyle = "#f0d58a"; c.beginPath(); c.arc(x, 436, 9, 0, TAU); c.fill(); c.fillStyle = "#c2303a"; c.beginPath(); c.arc(x, 436, 4, 0, TAU); c.fill(); }
   // padişah: tahtta bağdaş kurmuş, bütün gövdesiyle
   const look = sultanLook(g);
-  seated(c, 500, 496, 176, { ...ME, beardLen: look.beardLen || 0.5, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", dir: 0, t, pose: "lap", cushion: "#4a1420", skin: "#ecc4a2", beard: look.beard || ME.beard, kal: true });
+  if (!TAHT_BOS.v) seated(c, 500, 496, 176, { ...ME, beardLen: look.beardLen || 0.5, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", dir: 0, t, pose: "lap", cushion: "#4a1420", skin: "#ecc4a2", beard: look.beard || ME.beard, kal: true });
   // savaşta tahtın iki yanına at kuyruğu tuğ dikilir
   if (K.wars.length) for (const x of [284, 716]) { c.fillStyle = "#5a3218"; c.fillRect(x - 3, 262, 6, 290); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, 256, 11, 0, TAU); c.fill(); c.fillRect(x - 9, 272, 18, 7); c.fillStyle = "#8a1c1c"; for (let q = -3; q <= 3; q++) { const e = Math.sin(t * 1.4 + q + x) * 5; c.beginPath(); c.moveTo(x + q * 2.4 - 2, 279); c.quadraticCurveTo(x + q * 6 + e, 320, x + q * 5 + e * 1.6, 372 - Math.abs(q) * 8); c.quadraticCurveTo(x + q * 3, 320, x + q * 2.4 + 2, 279); c.fill(); } }
   // ayak taburesi
   c.fillStyle = gold; c.fillRect(462, 552, 76, 14); c.fillStyle = "#7a1a22"; c.fillRect(466, 548, 68, 7);
   // solaklar: börklü, kargılı
-  for (const [x, dir] of [[338, 1], [662, -1]]) { person(c, x, 606, 172, { t: t * 0.2, act: "stand", dir, robe: "#7a1f2b", hat: "bork", sash: "#c9a24a", seed: x, armTo: [0.24, -0.6] }); const px = x + dir * 41; c.fillStyle = "#5a3a20"; c.fillRect(px - 2.5, 424, 5, 184); c.fillStyle = "#dfe4ea"; c.beginPath(); c.moveTo(px, 394); c.lineTo(px - 7, 426); c.lineTo(px + 7, 426); c.closePath(); c.fill(); c.fillStyle = "#a8202e"; c.beginPath(); c.ellipse(px, 430, 6, 8, 0, 0, TAU); c.fill(); }
+  if (!TAHT_BOS.v) for (const [x, dir] of [[338, 1], [662, -1]]) { person(c, x, 606, 172, { t: t * 0.2, act: "stand", dir, robe: "#7a1f2b", hat: "bork", sash: "#c9a24a", seed: x, armTo: [0.24, -0.6] }); const px = x + dir * 41; c.fillStyle = "#5a3a20"; c.fillRect(px - 2.5, 424, 5, 184); c.fillStyle = "#dfe4ea"; c.beginPath(); c.moveTo(px, 394); c.lineTo(px - 7, 426); c.lineTo(px + 7, 426); c.closePath(); c.fill(); c.fillStyle = "#a8202e"; c.beginPath(); c.ellipse(px, 430, 6, 8, 0, 0, TAU); c.fill(); }
   // buhurdan dumanı
   for (const x of [170, 836]) {
     c.fillStyle = "#c9a24a"; c.beginPath(); c.moveTo(x - 12, 580); c.lineTo(x + 12, 580); c.lineTo(x + 7, 560); c.lineTo(x - 7, 560); c.fill(); c.beginPath(); c.arc(x, 556, 9, Math.PI, 0); c.fill();

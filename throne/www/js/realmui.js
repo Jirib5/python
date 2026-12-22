@@ -46,7 +46,7 @@ import { imarMonth, openImar } from "./imar.js";
 import { kaosMonth } from "./kaos.js";
 import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
-import { baskiMonth, yilHazir, raporAc, raporOn, raporKapat } from "./rapor.js";
+import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz } from "./realm.js";
 import { torenMonth, filmOynat } from "./toren.js";
@@ -649,6 +649,10 @@ const gecmisVar = () => !!(G && G.court && anlar(G).length);
 function yeniSehzade() { closeModal(); U.montage = null; el("rw-battle").hidden = true; closeRealm(); if (hooks.yeniOyun) hooks.yeniOyun(); }
 // Padişahın ölümü: saltanatın son sözü (iyi ya da kötü)
 function reignEnd() {
+  if (G.court && G.court.collapsed && G.court.cokAt !== monthIdx(G)) {   // önce çöküş sahnesi ve sebepleri, sonra sonsöz
+    G.court.cokAt = monthIdx(G); G.over = 1; U.auto = false; U.busy = true; const g = G;
+    filmOynat("coktu", G).then(() => U.open && G === g ? cokusAc(G) : 0).then(() => { if (U.open && G === g) reignEnd(); }); return;
+  }
   G.over = 1; U.auto = false; U.busy = false; U.evQ = []; saveRealm(); renderAll(); checkNisan();
   const E = epilogue(G), pe = padEpilogue(G), ne = nakEpilogue(G); if (ne) pe.push(ne); pe.push(...ahdEpilogue(G));
   if (pe.length) E.text = E.parts.slice(0, 1).concat(pe, E.parts.slice(1)).join("\n\n");
@@ -810,7 +814,7 @@ function renderSide() {
     const k = COUNTRIES[f.o], mine = f.o === pl;
     html = `<h3 style="--c:${k.col}">${mine ? esc(_t("Donanman")) : esc(k.short + _t(" donanması"))}</h3>
       <div class="pn-mini">${stat("⛵", f.n, _t("Gemi"), "gold")}${ring(f.mor * 100, goodCol(f.mor * 100), "💪", _t("Moral"), { cls: "sm" })}${G.court ? ring((f.xp || 0) * 100, "#7fa6c9", "🎯", _t("Talim"), { cls: "sm" }) : ""}</div>
-      <p class="pn-where">${f.path ? "🌊 → <b>" + esc(PROV[f.path.to].name) + "</b>" : "⚓ <b>" + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? " · 🪖 " + esc(_t("gemide asker var")) : ""}</p>
+      <p class="pn-where">${f.path ? "🌊 → <b>" + esc(PROV[f.path.to].name) + "</b>" : "⚓ <b>" + esc(PROV[f.p].name) + "</b>"}${f.carry.length ? " · 🛡 " + esc(_t("gemide asker var")) : ""}</p>
       ${mine ? tiles((f.path ? tile("↩", _t("Geri çağır"), `data-rw="fstop" data-arg="${f.id}"`) : tile("⛵", _t("Yelken aç"), `data-rw="sail" data-arg="${f.id}"`, { main: true })) + (!f.path && f.n >= 10 ? tile("✂", _t("Böl"), `data-rw="fsplit" data-arg="${f.id}"`) : "") + (G.court && !f.path ? tile("🎯", _t("Talim"), `data-rw="ftrain" data-arg="${f.id}"`, { cost: scaledCost(G, f.n / 40), disabled: (f.xp || 0) >= 1, neden: _t("Mürettebat en iyi hâlinde.") }) : ""), "side")
       + `<p class="rw-tip">${esc(_t("Düşman donanmasıyla aynı yere varan donanma savaşır. Orduyu taşımak için ordunun panelinden 'Gemiyle taşı'yı seç."))}</p>` : ""}`;
   } else if (s && s.p) {
@@ -821,10 +825,10 @@ function renderSide() {
       <div class="pn-mini">${stat("💰", pr.inc, _t("Gelir"), "gold")}${stat("🏰", fort, _t("Kale"))}${mine ? stat("👥", kfmt(me.mp), _t("Asker kaynağı")) : `<button type="button" class="rw-chip" data-rwc="${o}" style="--c:${k.col}">${esc(k.short)}</button>`}</div>
       ${sg ? `<p class="pn-where">🔥 ${esc(COUNTRIES[sg.by].short)} ${mbar(sg.prog * 100, COUNTRIES[sg.by].col)} ${pct(sg.prog)}</p>` : ""}
       ${here.length ? `<p class="pn-where">⚔ ${here.map(a => `<button type="button" class="rw-chip" data-rwa="${a.id}" style="--c:${COUNTRIES[a.o].col}">${esc(COUNTRIES[a.o].short)} ${kfmt(a.n)}</button>`).join(" ")}</p>` : ""}
-      ${mine ? tiles((G.court ? "" : tile("🪖", "1.000", `data-rw="rec" data-arg="${p}:1000"`, { cost: 6 }) + tile("🪖", "5.000", `data-rw="rec" data-arg="${p}:5000"`, { cost: 30 }) + tile("🪖", "10.000", `data-rw="rec" data-arg="${p}:10000"`, { cost: 60 }))
+      ${mine ? tiles((G.court ? "" : tile("🛡", "1.000", `data-rw="rec" data-arg="${p}:1000"`, { cost: 6 }) + tile("🛡", "5.000", `data-rw="rec" data-arg="${p}:5000"`, { cost: 30 }) + tile("🛡", "10.000", `data-rw="rec" data-arg="${p}:10000"`, { cost: 60 }))
         + (GEOport(p) ? (G.court && isYard(G, p) ? tile("🏗", _t("Tersane"), `data-rw="yard" data-arg="${p}"`, { main: true, title: _t("Tersaneye gemi ısmarla") }) : tile("⛵", _t("10 kadırga"), `data-rw="ships" data-arg="${p}:10"`, { cost: Math.round(shipCost(G, pl, p) * 10) })) : "")
         + tile("🏰", _t("Kale"), `data-rw="fort" data-arg="${p}"`, { cost: 30 * (G.fort[p] + 1), disabled: G.fort[p] >= 4, neden: _t("Kale en güçlü hâlinde."), title: _t("Kaleyi güçlendir") }), "side")
-        + (G.court ? hub("city", [{ id: "ask", icon: "🪖", label: _t("Asker yaz"), html: recruitHtml(p) }, { id: "imar", icon: "🏗", label: _t("İmar"), html: imarHtml(p) }]) : "") : ""}
+        + (G.court ? hub("city", [{ id: "ask", icon: "🛡", label: _t("Asker yaz"), html: recruitHtml(p) }, { id: "imar", icon: "🏗", label: _t("İmar"), html: imarHtml(p) }]) : "") : ""}
       ${!mine && G.court && sg && sg.by === pl ? tiles(tile("🗝", _t("Dizdara rüşvet"), `data-rw="garrison" data-arg="${p}"`, { cost: scaledCost(G, 4 + G.fort[p] * 3), disabled: !!sg.bribed, neden: _t("Dizdar bu kuşatmada bir kez denendi."), title: _t("Dizdara rüşvet teklif et") }), "side") + `<p class="rw-tip">${esc(_t("Kesesini alan dizdar bir gece kapıyı açık bırakabilir. Kale ne kadar güçlüyse o kadar zor."))}</p>` : ""}`;
   } else if (s && s.c && s.c !== pl) {
     html = countryPanel(s.c);
@@ -837,7 +841,7 @@ function renderSide() {
       <div class="pn-mini">${stat("⬆", Math.round(inc), _t("Gelir"), "ok")}${stat("⬇", Math.round(up), _t("Gider"), "bad")}${stat("🏰", ownedBy(G, pl).length, _t("Şehir"))}${stat("⭐", Math.round(me.pres), _t("Şan"), "gold")}${me.unrest > 0.02 ? stat("🔥", pct(me.unrest), _t("Huzursuzluk"), "bad") : ""}${C ? stat("⚖", Math.round(C.nizam), _t("Nizam")) : ""}</div>
       <div class="pn-dip">${me.wars.length ? `<span title="${esc(_t("Savaşta"))}">⚔ ${chips(me.wars, "war")}</span>` : `<span class="pn-peace">🕊 ${esc(_t("Barış içindesin."))}</span>`}${me.allies.length ? `<span title="${esc(_t("Müttefikler"))}">🤝 ${chips(me.allies, "ally")}</span>` : ""}${trib}</div>
       ${C ? `<div class="pn-mini two">${stat("📜", esc(sd), _t("Sadrazam"))}${stat("⚓", esc(kp), _t("Kaptan-ı derya"))}</div>` : ""}
-      ${tiles((C ? tile("🏛", _t("Divan"), `data-rw="court"`, { main: true, title: _t("Divan-ı Hümayun") }) + tile("⚖", _t("Halk"), `data-rw="halk"`, { title: _t("Halk ve adalet") }) + (C.sehzade ? tile("🌹", _t("Harem"), `data-rw="harem"`, { title: _t("Harem ve hanedan") }) : "") + tile("🪖", _t("Yeniçeri"), `data-rw="ocak"`, { title: _t("Ocak ve ulema") }) + tile("🌾", _t("Ambar"), `data-rw="mevsim"`, { title: _t("Mevsim ve ambar") }) + tile("🕊", _t("Elçiler"), `data-rw="elci"`, { title: _t("Elçiler ve bayramlar") }) + tile("🗝", _t("İstihbarat"), `data-rw="ist"`, { title: _t("İstihbarat ve ticaret") }) + tile("🗺", _t("Eyaletler"), `data-rw="eyalet"`, { title: _t("Eyaletler ve beylerbeyileri") }) + tile("💰", _t("Hazine"), `data-rw="finance"`, { title: _t("Hazine ve vergiler") }) + tile("⚙", _t("Teknoloji"), `data-rw="tech"`, { title: _t("Ordu ve donanma") }) : "")
+      ${tiles((C ? tile("🏛", _t("Divan"), `data-rw="court"`, { main: true, title: _t("Divan-ı Hümayun") }) + tile("⚖", _t("Halk"), `data-rw="halk"`, { title: _t("Halk ve adalet") }) + (C.sehzade ? tile("🌹", _t("Harem"), `data-rw="harem"`, { title: _t("Harem ve hanedan") }) : "") + tile("🛡", _t("Yeniçeri"), `data-rw="ocak"`, { title: _t("Ocak ve ulema") }) + tile("🌾", _t("Ambar"), `data-rw="mevsim"`, { title: _t("Mevsim ve ambar") }) + tile("🕊", _t("Elçiler"), `data-rw="elci"`, { title: _t("Elçiler ve bayramlar") }) + tile("🗝", _t("İstihbarat"), `data-rw="ist"`, { title: _t("İstihbarat ve ticaret") }) + tile("🗺", _t("Eyaletler"), `data-rw="eyalet"`, { title: _t("Eyaletler ve beylerbeyileri") }) + tile("💰", _t("Hazine"), `data-rw="finance"`, { title: _t("Hazine ve vergiler") }) + tile("⚙", _t("Teknoloji"), `data-rw="tech"`, { title: _t("Ordu ve donanma") }) : "")
         + tile("🌍", _t("Dış ilişkiler"), `data-rw="rels"`) + tile("📖", _t("Vakayiname"), `data-rw="chron"`) + tile("⚔", _t("Ordularım"), `data-rw="myarmies"`) + (U.lastReport ? tile("📨", _t("Son arz"), `data-rw="report"`) : ""), "side")}
       <p class="rw-tip">${esc(_t("Saraydaki dairelere dokun. Başka bir devletle konuşmak için Arz Odası'na git."))}</p>`;
   }
@@ -894,13 +898,13 @@ function financeModal0() {
   const sg = v => (v >= 0 ? "+" : "−") + num1(Math.abs(v));
   const head = strip(ring(C.nizam, goodCol(C.nizam), "⚖", _t("Nizam"), { tip: _t("Devletin düzeni. Sıfıra inerse devlet çöker.") })
     + ring(C.rusvet, badCol(C.rusvet), "🤝", _t("Rüşvet"), { tip: _t("Rüşvet vergilerin bir kısmını yer, nizamı bozar. Medrese ve denetim azaltır.") })
-    + ring(C.disiplin, goodCol(C.disiplin), "🪖", _t("Disiplin"), { tip: _t("Yeniçerinin disiplini. Düşerse zorbalık başlar.") })
+    + ring(C.disiplin, goodCol(C.disiplin), "🛡", _t("Disiplin"), { tip: _t("Yeniçerinin disiplini. Düşerse zorbalık başlar.") })
     + ring(unr, badCol(unr), "🔥", _t("Huzursuzluk"), { tip: _t("Halkın huzursuzluğu geliri azaltır.") })
     + `<span class="pn-sep"></span>`
     + stat("💰", fmtN(k.gold), _t("Hazine"), "gold") + stat(net >= 0 ? "📈" : "📉", sg(net), _t("Aylık net"), net >= 0 ? "ok" : "bad")
     + stat("🏦", fmtN(C.debt), _t("Borç"), C.debt ? "bad" : "") + stat("🏷", "%" + Math.round((F.enf - 1) * 100), _t("Pahalılık"), "", _t("Fiyatlar 1566'ya göre bu kadar pahalı.")));
   const inc = [["🌾", _t("Vergiler"), F.taxes + F.leakLoss, "#d8b060"], ["🐪", _t("Kervansaray, bedesten, köprü"), F.bld || 0, "#b48a52"], ["⚓", _t("Ticaret anlaşmaları"), (F.bonus || 0) + (F.trade || 0), "#7fa6c9"]];
-  const out = [["🫳", _t("Rüşvetin yediği"), F.leakLoss, "#c0392b"], ["⚔", _t("Ordu ve donanma"), army, "#a05a3a"], ["🪖", _t("Kapıkulu ulufesi ve maaşlar"), F.ulufe, "#c97a5a"], ["👑", _t("Saray masrafı"), F.saray, "#b48ac9"], ["🏦", _t("Borç faizi"), F.faiz || 0, "#8a6a9a"]];
+  const out = [["🫳", _t("Rüşvetin yediği"), F.leakLoss, "#c0392b"], ["⚔", _t("Ordu ve donanma"), army, "#a05a3a"], ["🛡", _t("Kapıkulu ulufesi ve maaşlar"), F.ulufe, "#c97a5a"], ["👑", _t("Saray masrafı"), F.saray, "#b48ac9"], ["🏦", _t("Borç faizi"), F.faiz || 0, "#8a6a9a"]];
   const tin = inc.reduce((t, r) => t + r[2], 0), tout = out.reduce((t, r) => t + r[2], 0), mx = Math.max(tin, tout, 1);
   const flow = (rows, tot, cls, ic, lab) => `<div class="pn-flow ${cls}"><span class="pn-fl" title="${esc(lab)}">${ic}<b>${tot.toFixed(0)}</b></span><div class="pn-fbar" style="width:${(tot / mx * 100).toFixed(1)}%">${rows.filter(r => r[2] > 0.05).map(r => `<i style="flex:${r[2].toFixed(2)};background:${r[3]}" title="${esc(r[1])}: ${r[2].toFixed(1)}"><span>${r[0]}</span></i>`).join("")}</div></div>`;
   const legend = rows => rows.filter(r => r[2] > 0.05).map(r => `<span title="${esc(r[1])}"><i style="background:${r[3]}"></i>${r[0]} ${esc(r[1])} <b>${num1(r[2])}</b></span>`).join("");
@@ -997,7 +1001,7 @@ function haremModal0() {
 function subModal(title, head, body, key, icons, acts) {
   keepScroll(title, () => { modal(title, `<div class="pn">${head}${autoHub(key, body, icons)}</div>`, acts || [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); });
 }
-const LICON = { reaya: "🌾", esnaf: "🏪", ulema: "📿", asker: "🪖", saray: "🏰" };
+const LICON = { reaya: "🌾", esnaf: "🏪", ulema: "📿", asker: "🛡", saray: "🏰" };
 function halkModal() {
   const A = ensureAdl(G), wait = Math.max(0, A.next - monthIdx(G));
   const head = strip(ring(A.v, goodCol(A.v), "⚖", _t("Adalet")) + `<span class="pn-sep"></span>` + LAYERS.map(([k, n]) => ring(A.k[k], goodCol(A.k[k]), LICON[k], n)).join("") + `<span class="pn-sep"></span>` + stat("⏳", wait ? _t`${wait} ay` : _t("bu ay"), _t("Divan-ı Mezalim"), "", _t("Halkın şikâyetlerinin dinleneceği sıradaki divan")));
@@ -1005,9 +1009,9 @@ function halkModal() {
 }
 function ocakModal() {
   const O = ensureOcak(G), C = G.court, U = C.ulema, nx = Math.max(0, O.next - monthIdx(G));
-  const head = strip(stat("🪖", kfmt(O.mevcud), _t("Nefer"), "gold") + ring(O.moral, goodCol(O.moral), "🔥", _t("Moral")) + ring(C.disiplin, goodCol(C.disiplin), "⚔", _t("Disiplin")) + ring(U.rel, goodCol(U.rel), "📿", _t("Ulema"))
+  const head = strip(stat("🛡", kfmt(O.mevcud), _t("Nefer"), "gold") + ring(O.moral, goodCol(O.moral), "🔥", _t("Moral")) + ring(C.disiplin, goodCol(C.disiplin), "⚔", _t("Disiplin")) + ring(U.rel, goodCol(U.rel), "📿", _t("Ulema"))
     + stat("💰", nx ? _t`${nx} ay` : _t("bu ay"), _t("Ulufeye kalan"), O.gecik ? "bad" : "", _t("Sıradaki asker maaşı")) + stat("🔫", O.tufek + "/3", _t("Tüfek talimi")) + (() => { const Y = ensureYk(G); return stat("📜", "%" + Math.round(Y.esame), _t("Sahte kayıt"), Y.esame >= 16 ? "bad" : "", _t("Tahmini sahte nefer: defterde yazılı ama gerçekte olmayan asker. Rüşvet ve gevşek disiplinle büyür, ulufeyi boşa harcatır.")); })());
-  subModal(_t("Ocak ve ulema"), head, ocakHtml(G), "ocak", [["Yeniçeri Ocağı", "🪖"], ["Ulema", "📿"], ["Kanunname", "📜"], ["Sultan külliyesi", "🕌"]]);
+  subModal(_t("Ocak ve ulema"), head, ocakHtml(G), "ocak", [["Yeniçeri Ocağı", "🛡"], ["Ulema", "📿"], ["Kanunname", "📜"], ["Sultan külliyesi", "🕌"]]);
 }
 function mevsimModal() {
   const M = ensureMev(G), S = seasonOf(G.m), cap = ambarCap(M), SI = { kis: "❄", bahar: "🌱", yaz: "☀", guz: "🍂" };
@@ -1104,7 +1108,7 @@ function courtModal0() {
   const head = strip(stat("👑", esc(G.c.osm.ruler[0]), _t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`, "gold")
     + stat("📜", esc(sd), _t("Sadrazam")) + stat("⚓", esc(kp), _t("Kaptan-ı derya")) + (vz ? stat("📋", vz, _t("Vazifeler")) : "") + `<span class="pn-sep"></span>`
     + (H && H.alive ? ring(H.sad, goodCol(H.sad), "🛡", _t("Has oda")) : ring(0, "#d0574a", "🛡", _t("Has oda boş")))
-    + ring(d, goodCol(d), "🪖", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
+    + ring(d, goodCol(d), "🛡", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
   const rows = alivePashas(G).map(pashaCard).join("");
   const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">✝ ${esc(PASHAS[id].short)}</span>`).join("");
   const P = palaceParts();
@@ -1150,7 +1154,7 @@ function palaceParts() {
   } else sar += `<div class="rw-pal bad"><b>🛡 ${esc(_t("Has oda boş"))}</b><p>${esc(_t("Kapında seni koruyacak güvendiğin bir adam yok."))}</p><button type="button" class="b s" data-rwp="hasyeni:x">${esc(_t("Yeni has odabaşı seç"))}</button></div>`;
   const d = Math.round(C.disiplin), dw = d >= 70 ? _t("talimli ve itaatkâr") : d >= 45 ? _t("idare eder") : d >= 28 ? _t("gevşek") : _t("zorbalık kapıda");
   const can = C.done.drill == null || monthIdx(G) - C.done.drill >= 2;
-  sar += `<div class="rw-pal"><b>🪖 ${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t("Kapıkulu askerinin hâli"))}</small><span class="rw-ps">${_t("Disiplin")} ${bar(d / 100, d < 35 ? "#c0392b" : "#d8b060")} <em>${esc(dw)}</em></span><p class="rw-tip">${esc(_t("Talim disiplini artırır, askerin moralini biraz yükseltir. İki ayda bir yapılabilir."))}</p><button type="button" class="b s" data-rwp="talim:x"${kapali(can ? "" : _t("Talim iki ayda bir yapılır."))}>⚔ ${esc(_t("Talim yaptır"))} (${drillCost(G)})</button></div>`;
+  sar += `<div class="rw-pal"><b>🛡 ${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t("Kapıkulu askerinin hâli"))}</small><span class="rw-ps">${_t("Disiplin")} ${bar(d / 100, d < 35 ? "#c0392b" : "#d8b060")} <em>${esc(dw)}</em></span><p class="rw-tip">${esc(_t("Talim disiplini artırır, askerin moralini biraz yükseltir. İki ayda bir yapılabilir."))}</p><button type="button" class="b s" data-rwp="talim:x"${kapali(can ? "" : _t("Talim iki ayda bir yapılır."))}>⚔ ${esc(_t("Talim yaptır"))} (${drillCost(G)})</button></div>`;
   sar += harpHtml(G);
   return { pad: box(ahdHtml(G) + krizHtml(G) + yoklamaHtml(G) + hafizaHtml(G) + pad), makam: box(makamHtml(G)), tas: box(eyTasHtml() + tabiHtml(G) + celaliHtml(G) + ahvalHtml(G) + uzakHtml(G)), mec: box(meclisHtml(G) + saltHtml(G) + kanunHtml(G) + ilimHtml(G)), sar: box(sar) };
 }
@@ -1226,7 +1230,7 @@ function myArmiesModal() {
   const cities = ownedBy(G, pl).sort((a, b) => PROV[b].inc - PROV[a].inc);
   const sieges = Object.keys(G.siege).filter(p => G.siege[p] && G.siege[p].by === pl);
   const head = strip(stat("⚔", kfmt(tot), _t("Asker"), "gold") + stat("🛡", arms.length, _t("Ordu")) + stat("👥", kfmt(me.mp), _t("Asker kaynağı")) + stat("🏰", cities.length, _t("Şehir")) + stat("🔥", sieges.length, _t("Kuşatma"), sieges.length ? "bad" : "")
-    + (G.court ? `<span class="pn-sep"></span>` + ring(G.court.disiplin, goodCol(G.court.disiplin), "🪖", _t("Disiplin")) : "") + (me.wars.length ? `<span class="pn-wars" title="${esc(_t("Savaşta"))}">⚔ ${chips(me.wars, "war")}</span>` : ""));
+    + (G.court ? `<span class="pn-sep"></span>` + ring(G.court.disiplin, goodCol(G.court.disiplin), "🛡", _t("Disiplin")) : "") + (me.wars.length ? `<span class="pn-wars" title="${esc(_t("Savaşta"))}">⚔ ${chips(me.wars, "war")}</span>` : ""));
   const sg = sieges.map(p => cityCard(p, `<small>🔥 ${mbar(G.siege[p].prog * 100, "#c0392b")} ${pct(G.siege[p].prog)}</small>`)).join("");
   modal(_t("Ordular"), `<div class="pn">${head}${hub("ordu", [
     { id: "ord", icon: "⚔", label: _t("Ordular"), badge: arms.length || "", html: arms.length ? `<div class="pn-cards">${arms.map(armyCard).join("")}</div>` : empty("⛺", _t("Hiç ordun yok. Bir şehrine dokunup asker topla.")) },

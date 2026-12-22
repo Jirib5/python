@@ -619,7 +619,7 @@ export const NIYET = {
   nizam: { i: "⚖", t: () => _t("Nizamı yükselt"), ok: (g, s) => g.court.nizam >= Math.min(90, s.nizam + 6) },
   huzur: { i: "🕊", t: () => _t("Halkı huzurlu tut"), ok: g => g.c.osm.unrest < 0.08 },
   rusvet: { i: "🧾", t: () => _t("Rüşveti kır"), ok: (g, s) => g.court.rusvet <= Math.max(8, s.rusvet - 4) },
-  ocak: { i: "🪖", t: () => _t("Ocağı hizaya getir"), ok: (g, s) => g.court.disiplin >= Math.min(90, s.disiplin + 5) },
+  ocak: { i: "🛡", t: () => _t("Ocağı hizaya getir"), ok: (g, s) => g.court.disiplin >= Math.min(90, s.disiplin + 5) },
   sulh: { i: "🤝", t: () => _t("Yılı savaşsız bitir"), ok: g => !g.c.osm.wars.length },
   borc: { i: "🏦", t: () => _t("Borcu üçte bir azalt"), can: g => g.court.debt > 0, ok: (g, s) => g.court.debt <= s.debt * 0.67 },
   san: { i: "👑", t: () => _t("Adını duyur: şan +10"), ok: (g, s) => g.c.osm.pres >= s.pres + 10 },

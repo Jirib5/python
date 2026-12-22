@@ -31,7 +31,7 @@ const GOALS = {
   fetih: { ic: "🏰", need: () => 9, mk: b => b.cities + 3, t: v => _t`Devlete üç şehir kat (${v} şehir)`, ok: (m, v) => m.cities >= v, cur: m => m.cities },
   adalet: { ic: "⚖", need: b => 70 - b.adl, mk: b => clamp(Math.max(70, b.adl + 12), 0, 90), t: v => _t`Adalet en az ${v} olsun`, ok: (m, v) => m.adl >= v, cur: m => m.adl },
   nizam: { ic: "📜", need: b => 70 - b.niz, mk: b => clamp(Math.max(70, b.niz + 10), 0, 90), t: v => _t`Devlet nizamı en az ${v} olsun`, ok: (m, v) => m.niz >= v, cur: m => m.niz },
-  ocak: { ic: "🪖", need: b => 72 - b.dis, mk: b => clamp(Math.max(72, b.dis + 10), 0, 92), t: v => _t`Ocağın disiplini en az ${v} olsun`, ok: (m, v) => m.dis >= v, cur: m => m.dis },
+  ocak: { ic: "🛡", need: b => 72 - b.dis, mk: b => clamp(Math.max(72, b.dis + 10), 0, 92), t: v => _t`Ocağın disiplini en az ${v} olsun`, ok: (m, v) => m.dis >= v, cur: m => m.dis },
   celali: { ic: "🔥", need: b => b.cel >= 15 ? b.cel : -99, mk: () => 3, t: () => _t("Anadolu'yu celalilerden temizle"), ok: (m, v) => m.cel <= v, cur: m => m.cel },
   imar: { ic: "🕌", need: () => 7, mk: b => b.proj + 2, t: () => _t("Hassa Mimarları'na iki büyük eser yaptır"), ok: (m, v) => m.proj >= v, cur: m => m.proj },
   donanma: { ic: "⚓", need: b => b.fleet < 120 ? 9 : 3, mk: b => Math.round(b.fleet * 1.4 + 10), t: v => _t`Donanma en az ${v} gemi olsun`, ok: (m, v) => m.fleet >= v, cur: m => m.fleet },
@@ -65,7 +65,7 @@ export const KURUM = {
   adalet: { ic: "⚖", t: () => _t("Adalet"), v: m => m.adl },
   hazine: { ic: "💰", t: () => _t("Hazine"), v: (m, g) => clamp(50 + (m.gold > 0 ? Math.min(40, m.gold / Math.max(1, income(g, "osm")) * 5) : -40) - Math.min(40, m.debt / Math.max(1, income(g, "osm")) * 8), 0, 100) },
   tasra: { ic: "🗺", t: () => _t("Taşra"), v: m => clamp(m.duz - m.cel * 0.6, 0, 100) },
-  ocak: { ic: "🪖", t: () => _t("Yeniçeri"), v: m => Math.round((m.dis + m.moral) / 2) },
+  ocak: { ic: "🛡", t: () => _t("Yeniçeri"), v: m => Math.round((m.dis + m.moral) / 2) },
   veraset: { ic: "👑", t: () => _t("Veraset"), v: m => m.sons >= 3 ? 80 : m.sons === 2 ? 65 : m.sons === 1 ? 42 : m.age < 32 ? 38 : 12 },
 };
 export const kurumState = v => v >= 55 ? 2 : v >= 30 ? 1 : 0;

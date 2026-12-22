@@ -27,7 +27,7 @@ const CSS = `
 #gr .gr-y.on{opacity:1;transform:none}
 #gr .gr-y b{display:block;font:600 13px/1.4 inherit;font-size:13px;letter-spacing:.08em;color:#E8C27A}
 #gr .gr-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;width:min(860px,100%);pointer-events:auto}
-#gr .gr-s:empty{display:none}
+#gr .gr-s:empty{display:none}#gr .gr-s button:only-child{width:min(280px,100%);justify-self:center;background:#8c2430;font-weight:700;font-size:19px}
 #gr .gr-s button{font:inherit;font-size:16px;line-height:1.25;color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;padding:9px 12px;min-height:48px;cursor:pointer;text-align:center}
 #gr .gr-s button small{display:block;font-size:13px;color:#CDB894}
 #gr .gr-s button:hover,#gr .gr-s button:focus-visible{background:#7a1f2b;border-color:#E8C27A;outline:none}

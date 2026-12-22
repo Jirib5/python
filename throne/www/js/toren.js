@@ -11,6 +11,7 @@ import { person, ME } from "./life.js";
 import { drawTalker } from "./talker.js";
 import { divanBg } from "./sahne3.js";
 import { tahtCiz } from "./tahtodasi.js";
+import { FILM2 } from "./film.js";
 import { k01, yumusak, cik } from "./canli.js";
 
 const TAU = Math.PI * 2;
@@ -31,7 +32,7 @@ const kilic = () => ({
 });
 const DILEK = [
   ["🌾", _t("Köylünün vergisi ağır"), g => { fx.gold(g, -14); fx.unrest(g, -0.04); adl(g, "reaya", 7); return _t("Köyün bir yıllık vergisi silindi."); }],
-  ["🪖", _t("Yaşlı asker aç kalmış"), g => { fx.gold(g, -8); ocak(g, 6); return _t("İhtiyara maaş bağlandı. Ocak bunu duydu."); }],
+  ["🛡", _t("Yaşlı asker aç kalmış"), g => { fx.gold(g, -8); ocak(g, 6); return _t("İhtiyara maaş bağlandı. Ocak bunu duydu."); }],
   ["⚖", _t("Kadı rüşvet istemiş"), g => { nizam(g, 3); adl(g, "reaya", 4); adl(g, "ulema", -3); return _t("Kadı azledildi."); }],
   ["🧵", _t("Çarşıya mal gelmiyor"), g => { fx.gold(g, 10); adl(g, "esnaf", 6); return _t("Yol açıldı, çarşı canlandı."); }],
   ["📚", _t("Medrese yıkılıyor"), g => { fx.gold(g, -10); fx.pres(g, 3); adl(g, "ulema", 5); return _t("Medresenin kubbesi onarıldı."); }],
@@ -97,10 +98,10 @@ export function torenMonth(g, R) {
 
 // ============================================================ ara sahneler
 const PAD = { ...ME, rank: "padisah", robe: "#a8202e", trim: "#e8c27a", inner: "#f0e4c8", plume: true, beard: "#4a2a16", beardLen: 0.5 };
-const golge = (c, w, h) => { const v = c.createRadialGradient(w / 2, h * 0.5, h * 0.3, w / 2, h * 0.5, Math.max(w, h) * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(12,4,2,.6)"); c.fillStyle = v; c.fillRect(0, 0, w, h); };
+export const golge = (c, w, h) => { const v = c.createRadialGradient(w / 2, h * 0.5, h * 0.3, w / 2, h * 0.5, Math.max(w, h) * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(12,4,2,.6)"); c.fillStyle = v; c.fillRect(0, 0, w, h); };
 const yol = (c, w, h, y, a = "#c9ab7c", b = "#8d6a44") => { const g = c.createLinearGradient(0, y, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, y, w, h - y); c.fillStyle = "rgba(70,40,20,.18)"; for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse(rs(i) * w, y + (h - y) * rs(i + 50), 8 + rs(i + 9) * 12, 2.5, 0, 0, TAU); c.fill(); } };
 const HALK = ["#5a6a4a", "#7a5232", "#3f5a72", "#84603a", "#6a3f4a", "#4a5a5e", "#8a6a3a"];
-function halk(c, x, y, s, i, t, o = {}) { person(c, x, y, s, { t: t + i * 1.7, seed: i * 2.3, act: "stand", robe: HALK[i % 7], sash: "#d8c08a", hat: i % 5 === 3 ? "yasmak" : i % 2 ? "sarik" : "takke", beard: i % 5 === 3 ? null : ["#2a1a10", "#8a8078", "#4a3018"][i % 3], dir: 1, ...o }); }
+export function halk(c, x, y, s, i, t, o = {}) { person(c, x, y, s, { t: t + i * 1.7, seed: i * 2.3, act: "stand", robe: HALK[i % 7], sash: "#d8c08a", hat: i % 5 === 3 ? "yasmak" : i % 2 ? "sarik" : "takke", beard: i % 5 === 3 ? null : ["#2a1a10", "#8a8078", "#4a3018"][i % 3], dir: 1, ...o }); }
 function yaprak(c, w, h, t, renk = ["#d8354a", "#f07a8a", "#ffd9a0"]) { for (let i = 0; i < 34; i++) { const u = (t * (0.09 + rs(i) * 0.08) + rs(i + 40)) % 1; c.save(); c.translate(((rs(i + 7) + u * 0.18) % 1) * w, u * h); c.rotate(t * 1.6 + i); c.fillStyle = renk[i % renk.length]; c.beginPath(); c.ellipse(0, 0, h * 0.011, h * 0.006, 0, 0, TAU); c.fill(); c.restore(); } }
 function tug(c, x, y, s, t) { c.fillStyle = "#5a3218"; c.fillRect(x - s * 0.012, y - s, s * 0.024, s); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, y - s * 1.03, s * 0.045, 0, TAU); c.fill(); c.fillRect(x - s * 0.04, y - s * 0.97, s * 0.08, s * 0.03); c.strokeStyle = "#8a1c1c"; c.lineWidth = s * 0.02; c.lineCap = "round"; for (let q = -4; q <= 4; q++) { const e = Math.sin(t * 2 + q + x) * s * 0.03; c.beginPath(); c.moveTo(x + q * s * 0.008, y - s * 0.94); c.quadraticCurveTo(x + q * s * 0.03 + e, y - s * 0.75, x + q * s * 0.022 + e * 1.8, y - s * 0.55 - Math.abs(q) * s * 0.02); c.stroke(); } }
 const alay = (c, w, h, t, x) => { const s = Math.min(h * 0.44, w * 0.42); for (const [d, r] of [[1.05, "#7a1f2b"], [1.42, "#2a4a7a"]]) person(c, x + s * d, h * 0.9, s * 0.74, { t, act: "walk", amp: 0.55, dir: 1, robe: r, hat: "bork", sash: "#c9a24a", seed: d, mustache: true, beard: "#2a1a10", beardLen: 0.1 }); gallopHorse(c, x, h * 0.9, s, t * 0.62, { k: 1, speed: 6, coat: "#ece6da", mane: "#a39a8a", tack: { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, rider: PAD }); };
@@ -174,6 +175,7 @@ const FILM = {
         person(c, x - s * 0.5, y, s * 0.96, { t: t + 1, act: "walk", amp: 0.6, dir: 1, robe: "#3a3a2c", hat: "takke", mustache: true, beard: "#2a1a10", beardLen: 0.1, seed: 5 }); person(c, x, y, s, { t, act: "walk", amp: 0.6, dir: 1, robe: "#5d5140", inner: "#b8a988", hat: "sarik", beard: "#4a2a16", beardLen: 0.4, mustache: true, seed: 2, armTo: [0.3, -0.52] });
         const fx0 = x + s * 0.275, fy = y - s * 0.4 + Math.sin(t * 5) * s * 0.012; c.save(); c.globalCompositeOperation = "screen"; const g = c.createRadialGradient(fx0, fy, 0, fx0, fy, s * 1.5); g.addColorStop(0, "rgba(255,196,96,.95)"); g.addColorStop(0.25, "rgba(255,150,60,.42)"); g.addColorStop(1, "rgba(255,120,40,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore(); c.fillStyle = "#3a2414"; c.fillRect(fx0 - s * 0.035, fy - s * 0.075, s * 0.07, s * 0.02); c.fillStyle = "#ffe6a4"; c.fillRect(fx0 - s * 0.028, fy - s * 0.055, s * 0.056, s * 0.09); c.fillStyle = "#3a2414"; c.fillRect(fx0 - s * 0.035, fy + s * 0.035, s * 0.07, s * 0.018); golge(c, w, h); } }],
 };
+Object.assign(FILM, FILM2);
 export const filmVar = id => !!FILM[id];
 export const filmOynat = (id, g, s) => FILM[id] ? oynat(FILM[id](g, s)) : Promise.resolve();
 export const TOREN_TEST = { kilic, cuma, seferCikis, bayram, sunnet, kafes, FILM };

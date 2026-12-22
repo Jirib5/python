@@ -19,7 +19,7 @@ export function ajanda(g) {
   if (k.wars.length && !P.sefer && seferTargets(g).length && seferArmies(g).length) acil.push({ i: "⚔", t: _t("Savaş sürüyor ama sefer hedefi seçilmedi"), act: "sefer" });
   if (canConvene(g)) acil.push({ i: "⚖", t: _t("Divanda görülmeyi bekleyen dava var"), act: "mezalim" });
   if (C.nizam < 35) acil.push({ i: "📉", t: _t`Nizam düşük: ${Math.round(C.nizam)}`, act: "halk" });
-  if (C.disiplin < 35) acil.push({ i: "🪖", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });
+  if (C.disiplin < 35) acil.push({ i: "🛡", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });
   if (k.unrest > 0.25) acil.push({ i: "🔥", t: _t("Taşrada huzursuzluk büyüyor"), act: "eyalet" });
   if (P.work.some(w => w.stall)) acil.push({ i: "🧱", t: _t("Bir inşaat durdu"), act: "hassa" });
   if (C.sehzade && C.harem && C.harem.huzur != null && C.harem.huzur < 30) acil.push({ i: "🌙", t: _t("Haremde huzur bozuldu"), act: "harem" });

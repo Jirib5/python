@@ -56,7 +56,7 @@ const mod = (g, k, v) => { const A = A_(g); if (A) A.mod[k] = clamp(A.mod[k] + v
 function kazanScene(g) {
   const C = g.court, O = C.ocak;
   const victim = C.sadr && PASHAS[C.sadr] ? C.sadr : null;
-  return { bg: "gece", t: _t("Kazan kaldırdılar!"), who: ["orta", "yeniceri", "bostanci"],
+  return { bg: "gece", film: "kazan", t: _t("Kazan kaldırdılar!"), who: ["orta", "yeniceri", "bostanci"],
     x: _t("Atmeydanı'nda ortaların kazanları ters çevrildi: yeniçeri padişahın çorbasını içmeyecek. Binlerce asker saray kapısına yürüyor; ellerinde bozuk akçeler, ağızlarında tek söz: \"Bu akçeyi verenin başını isteriz!\""),
     adv: [["orta", _t("Ulufemiz ya tam ya hiç! Bizi kalaycı akçesiyle mi kandıracaksınız?")], ["bostanci", _t("Saray kapıları sağlam, padişahım. Ama içeride kaç kişinin onlardan yana olduğunu bilmiyorum.")]],
     ch: [

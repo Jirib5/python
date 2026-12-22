@@ -19,8 +19,8 @@ const EN = 2;   // aynı anda bekleyen sıradan iş
 const YER = {
   court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
-  harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🪖", () => _t("Yeniçeri Ocağı")],
-  yoklama: ["🪖", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
+  harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🛡", () => _t("Yeniçeri Ocağı")],
+  yoklama: ["🛡", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
   hafiza: ["📜", () => _t("Arz Odası")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
@@ -123,7 +123,7 @@ export function devletHtml(g) {
   return `<div class="sd-iz">${kutu("🪙", _t("Hazine"), "finance", `${fmtN(k.gold)} <small class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</small>`, { uyar: net < 0 })}
     ${kutu("🏛", _t("Divan"), "court", kus ? "😠 " + kus : P.length, { p: ort, uyar: kus })}
     ${kutu("⚖", _t("Halk"), "halk", Math.round(halk), { p: halk, uyar: halk < 35 })}
-    ${kutu("🪖", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), { p: C.disiplin, uyar: C.disiplin < 35 })}
+    ${kutu("🛡", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), { p: C.disiplin, uyar: C.disiplin < 35 })}
     ${kutu("🌍", _t("Dış ilişkiler"), "rels", k.wars.length ? "⚔ " + k.wars.length : "🕊", { uyar: k.wars.length })}
     ${kutu("🏞", _t("Eyaletler"), "eyalet", E || ownedBy(g, g.player).length, { uyar: k.unrest > 0.25 })}
     ${kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : num1(amb), { uyar: amb != null && amb < 5 })}

@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.44.0: Kuşatma, kazan ve çöküş sahneleri
+
+- Kuşatma meclisinin üç yolu da artık sahneyle oynar: hücumda işareti, lağımda fitili oyuncu verir; aman kabul edilirse anahtarlar gelir, edilmezse mektup surdan atılır.
+- Kazan kaldırma ve çöküş için ara sahneler eklendi.
+- Saltanat çökünce "Neden çöktü?" ekranı üç asıl sebebi ve bir dahaki sefere çaresini gösterir.
+- Yeniçeri simgesi modern miğfer yerine kalkan oldu.
+
 ## 1.43.0: Yıl raporu, gizli baskılar, gece tebdili
 
 - Her ocak ayında tek ekranlık yıl raporu açılır: haritada kazanılan ve kaybedilen şehirler, dört gücün (ulema, ordu, halk, hazine) bir yıllık değişimi, tutumu değişen paşalar.

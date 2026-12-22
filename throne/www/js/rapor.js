@@ -17,7 +17,7 @@ export const BASKI = {
   hazine: ["🪙", () => _t("Sandığın dibi görünüyor."), g => { const i = Math.max(1, incomeBase(g, "osm")); return 52 - g.c.osm.gold / i * 5 + (g.court.debt || 0) / i * 14; }],
   akce: ["⚖", () => _t("Çarşı akçeyi dişiyle yokluyor."), g => (g.court.flags && g.court.flags.tagsis ? 85 : 12) + cag(g) * 18],
   timar: ["🌾", () => _t("Sipahi toprağını bırakıyor."), g => 14 + cag(g) * 34 + (g.court.pol && g.court.pol.timar === "iltizam" ? 34 : 0) - (g.court.pol && g.court.pol.timar === "kul" ? 8 : 0)],
-  ocak: ["🪖", () => _t("Ocakta kazanlar homurdanıyor."), g => 100 - (g.court.disiplin || 55)],
+  ocak: ["🛡", () => _t("Ocakta kazanlar homurdanıyor."), g => 100 - (g.court.disiplin || 55)],
   celali: ["🔥", () => _t("Anadolu yollarında ateşler yanıyor."), g => Math.max(g.court.cel ? g.court.cel.g || 0 : 0, (g.c.osm.unrest || 0) * 160)],
   saray: ["🕯", () => _t("Sarayda kapılar gece açılıyor."), g => (g.court.plot || 0) * 0.9 + (g.court.harem && !g.court.harem.veliaht && reignMonths(g) > 60 ? 22 : 6)],
   cephe: ["⚔", () => _t("İki sınırdan aynı anda haber geliyor."), g => { const n = g.c.osm.wars.filter(x => x !== "reb").length; return n ? 12 + n * 26 : 0; }],
@@ -29,6 +29,10 @@ export function baskiMonth(g) {
   if (agir >= 3) C.nizam = clamp(C.nizam - 1.2, 0, 100);   // üç baskı birden taşarsa nizam çözülür, çöküş eski yoldan gelir
   C.kurtar = hafif && reignMonths(g) >= 180 ? 1 : 0;
 }
+// neyin çare olacağı: çöküş ekranında
+const CARE = { hazine: () => _t("Masrafı gelirin altında tut."), akce: () => _t("Akçenin ayarıyla oynama."), timar: () => _t("Toprağı sipahide bırak."), ocak: () => _t("Ulufeyi vaktinde öde."), celali: () => _t("Vergiyi hafiflet, yolları tut."), saray: () => _t("Veliahtı erken seç."), cephe: () => _t("İki cephede birden savaşma.") };
+const SEBEP = { hazine: () => _t("Hazine boşaldı"), akce: () => _t("Akçe değerini yitirdi"), timar: () => _t("Tımar düzeni çözüldü"), ocak: () => _t("Ocak baş kaldırdı"), celali: () => _t("Anadolu isyana kalktı"), saray: () => _t("Saray içten çürüdü"), cephe: () => _t("Çok cephede savaşıldı") };
+export const cokusSebep = g => { const B = (g.court && g.court.baski) || {}; return Object.keys(BASKI).map(k => [k, Math.max(B[k] || 0, clamp(BASKI[k][2](g), 0, 100))]).sort((a, b) => b[1] - a[1]).slice(0, 3); };
 const enAgir = g => { const B = g.court.baski || {}; const k = Object.keys(B).sort((a, b) => B[b] - B[a])[0]; return k && B[k] >= 42 ? k : null; };
 
 // ============================================================ yıllık ölçüm
@@ -66,14 +70,34 @@ const CSS = `
 #yr .yr-w{margin:0;font-size:19px;font-style:italic;line-height:1.25;color:#f2d6a0}
 #yr button{font:inherit;font-size:18px;font-weight:700;color:#F4E7CC;background:#8c2430;border:1px solid #E8C27A;border-radius:12px;min-height:46px;cursor:pointer;flex:none}
 #yr button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
-@media (orientation:portrait){#yr .yr-g{height:150px}#yr{grid-template-columns:1fr;grid-template-rows:44% 1fr}#yr .yr-s{gap:18px;padding-left:max(16px,env(safe-area-inset-left))}}
+#yr.cok{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 110%,#7a2414,#2a0c10 55%,#120508)}
+#yr .yr-c{width:min(94vw,820px);max-height:100%;overflow:auto;padding:14px 4px;text-align:center}
+#yr .yr-c h2{margin:0 0 12px;font-size:32px;color:#ffdba0}
+#yr .yr-q{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+#yr .yr-q>div{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 10px;border-radius:14px;background:#2c0f12;box-shadow:inset 0 0 0 1px #a4532e;animation:yrs .5s var(--g) both}
+#yr .yr-q i{font-size:44px;line-height:1;font-style:normal}#yr .yr-q b{font-size:20px;line-height:1.1}
+#yr .yr-q u{width:100%;height:9px;border-radius:9px;background:#120508;overflow:hidden;text-decoration:none}#yr .yr-q s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e0913a,#e0402a)}
+#yr .yr-q small{font-size:16px;line-height:1.2;color:#e8d2a4}
+#yr .yr-c button{width:min(100%,340px)}
+@keyframes yrs{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){#yr,#yr .yr-q>div{animation:none}}
+@media (orientation:portrait){#yr .yr-q{grid-template-columns:1fr}#yr .yr-g{height:150px}#yr{grid-template-columns:1fr;grid-template-rows:44% 1fr}#yr .yr-s{gap:18px;padding-left:max(16px,env(safe-area-inset-left))}}
 `;
 let cur = null;
 export const raporOn = () => !!cur;
 export function raporKapat() { if (!cur) return; const c = cur; cur = null; c.kok.remove(); removeEventListener("keydown", c.key, true); if (c.bitti) c.bitti(); }
+// saltanat çökünce: üç asıl sebep ve bir dahaki sefere çaresi
+export function cokusAc(g) {
+  if (cur) raporKapat(); stil();
+  const L = cokusSebep(g), kok = document.createElement("div"); kok.id = "yr"; kok.className = "cok"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Neden çöktü?"));
+  kok.innerHTML = `<div class="yr-c"><h2>${_t("Neden çöktü?")}</h2><div class="yr-q">${L.map(([k, v], i) => `<div style="--g:${0.3 + i * 0.35}s"><i>${BASKI[k][0]}</i><b>${esc(SEBEP[k]())}</b><u><s style="width:${Math.max(8, Math.round(v))}%"></s></u><small>${esc(CARE[k]())}</small></div>`).join("")}</div><button type="button">${_t("Devam")}</button></div>`;
+  document.body.appendChild(kok); sound("story");
+  return new Promise(bitti => { const key = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); raporKapat(); } }; cur = { kok, bitti, key }; addEventListener("keydown", key, true); const b = kok.querySelector("button"); b.onclick = () => { sound("click"); raporKapat(); }; b.focus({ preventScroll: true }); });
+}
+const stil = () => { if (document.getElementById("yr-css")) return; const s = document.createElement("style"); s.id = "yr-css"; s.textContent = CSS; document.head.appendChild(s); };
 export function raporAc(g, r) {
   if (cur) raporKapat();
-  if (!document.getElementById("yr-css")) { const s = document.createElement("style"); s.id = "yr-css"; s.textContent = CSS; document.head.appendChild(s); }
+  stil();
   const kok = document.createElement("div"); kok.id = "yr"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t`${r.y} yılı`);
   kok.innerHTML = `<div class="yr-h"><canvas aria-hidden="true"></canvas><div class="yr-t">${r.y}</div><div class="yr-n">${r.kaz.slice(0, 5).map(p => `<span>+ ${esc(PROV[p].name)}</span>`).join("")}${r.kay.slice(0, 5).map(p => `<span class="k">− ${esc(PROV[p].name)}</span>`).join("")}</div></div>
   <div class="yr-s"><canvas class="yr-g" role="img" aria-label="${esc(Object.keys(GUC).map(k => GUC[k][1] + " " + r.a[k] + " → " + r.b[k]).join(", "))}"></canvas>${r.kis.length ? `<div class="yr-k">${r.kis.map(k => `<div class="${k.v < 0 ? "k" : ""}"><canvas width="112" height="112" aria-hidden="true"></canvas><span>${esc(whoName(g, k.id))}<small>${k.v < 0 ? _t("kırgın") : _t("minnettar")}</small></span></div>`).join("")}</div>` : ""}${r.teh ? `<p class="yr-w">${BASKI[r.teh][0]} ${esc(BASKI[r.teh][1]())}</p>` : ""}<button type="button">${_t("Yeni yıla geç")}</button></div>`;

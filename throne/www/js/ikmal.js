@@ -50,12 +50,12 @@ function kisScene(g, S) {
 function kusatmaScene(g, S) {
   const p = S.p, fort = g.fort[p] || 0, sg = g.siege[p];
   const amanP = clamp(0.25 + (3 - fort) * 0.12 + (S.ikm - 50) / 300 + (sg ? sg.prog * 0.4 : 0) + (g.c.osm.pres > 80 ? 0.08 : 0), 0.08, 0.85);
-  return { bg: "sefer", t: _t`${PROV[p].name} önünde kuşatma meclisi`, who: [],
+  const am = {}; return { bg: "sefer", film: "kus", t: _t`${PROV[p].name} önünde kuşatma meclisi`, who: [],
     x: _t`Toplar ${PROV[p].name} surlarının karşısına çekildi. Kalenin ${fort} kat suru var. Serdarlar üç yol söylüyor: yeniçeriler gedikten yürüsün; lağımcılar surun altını oysun, toplar dövsün; ya da kale halkına aman verilsin, can ve mal güvencesiyle kapıyı açsınlar.`,
     ch: [
-      { t: _t("Yürüyüş: gedikten hücum"), main: true, fx: g => { S.ku = "yuruyus"; const s = g.siege[p]; if (s) s.prog = Math.min(0.98, s.prog + 0.3); for (const a of armies(g, S)) a.n = Math.round(a.n * 0.9); grow(g, "cesaret", 0.4); usAdd(g, "sert", 1); return _t("Mehter vurdu, yeniçeriler surlara atıldı. Gedik açıldı ama hendekler şehitle doldu."); } },
-      { t: _t("Lağım ve top: sabırla döv"), cost: 4, fx: g => { S.ku = "lagim"; grow(g, "sabir", 0.4); return _t("Lağımcılar toprağın altına girdi, humbaracılar havanlarını kurdu. Kale gün gün çökecek; acele eden yok."); } },
-      { t: _t`Aman ver (kabul ihtimali %${Math.round(amanP * 100)})`, fx: g => { S.ku = "aman"; if (roll(amanP)) { const s = g.siege[p] || (g.siege[p] = { by: g.player, prog: 0, start: monthIdx(g) }); s.prog = 0.99; S.amanOk = 1; adlMod(g, "ulema", 3); fx.pres(g, 2); usAdd(g, "uzlas", 2); return _t("Kale halkı amannameyi okudu; ihtiyarlar anahtarları bir gümüş tepside getirdi. Şehir yağmalanmadan teslim olacak."); } fx.mor(g, -0.04); return _t("Kale komutanı amannameyi yırttı: \"Gelin de alın.\" Surlardaki askerin morali yükseldi; kuşatma uzayacak."); } },
+      { t: _t("Yürüyüş: gedikten hücum"), main: true, film: "hucum", fx: g => { S.ku = "yuruyus"; const s = g.siege[p]; if (s) s.prog = Math.min(0.98, s.prog + 0.3); for (const a of armies(g, S)) a.n = Math.round(a.n * 0.9); grow(g, "cesaret", 0.4); usAdd(g, "sert", 1); return _t("Mehter vurdu, yeniçeriler surlara atıldı. Gedik açıldı ama hendekler şehitle doldu."); } },
+      { t: _t("Lağım ve top: sabırla döv"), cost: 4, film: "lagim", fx: g => { S.ku = "lagim"; grow(g, "sabir", 0.4); return _t("Lağımcılar toprağın altına girdi, humbaracılar havanlarını kurdu. Kale gün gün çökecek; acele eden yok."); } },
+      Object.assign(am, { t: _t`Aman ver (kabul ihtimali %${Math.round(amanP * 100)})`, fx: g => { S.ku = "aman"; am.film = "amanyok"; if (roll(amanP)) { am.film = "amanok"; const s = g.siege[p] || (g.siege[p] = { by: g.player, prog: 0, start: monthIdx(g) }); s.prog = 0.99; S.amanOk = 1; adlMod(g, "ulema", 3); fx.pres(g, 2); usAdd(g, "uzlas", 2); return _t("Kale halkı amannameyi okudu; ihtiyarlar anahtarları bir gümüş tepside getirdi. Şehir yağmalanmadan teslim olacak."); } fx.mor(g, -0.04); return _t("Kale komutanı amannameyi yırttı: \"Gelin de alın.\" Surlardaki askerin morali yükseldi; kuşatma uzayacak."); } }),
     ] };
 }
 

@@ -98,13 +98,13 @@ export function tree(ctx, x, y, r, t = 0, fruit) {
   if (fruit) for (let i = 0; i < 9; i++) { const px = x + sw + (rnd(i + x) - 0.5) * r * 1.7, py = y - r * 1.3 + (rnd(i + 9 + x) - 0.5) * r; E(ctx, fruit, px, py, r * 0.075, r * 0.075); E(ctx, "rgba(255,255,255,.45)", px - r * 0.02, py - r * 0.025, r * 0.022, r * 0.022); }
 }
 // ---------- Kütahya Kalesi: sık dizilmiş yuvarlak burçlar, moloz taş arasında tuğla hatıllar, mazgallar; sivri külah yok
-export function castle(ctx, x, y, s, t = 0, flagOn = true, flag) {
+export function castle(ctx, x, y, s, t = 0, flagOn = true, flag, cami = true) {
   const W = "#cbb488", L = "#7d6846", hat = "#a8654a";
   const cren = (a, b, yy, z) => { for (let q = a; q < b - z * 0.5; q += z * 1.7) { R(ctx, W, q, yy - z, z, z + 1); if (SEAS.snowy) R(ctx, "#f2f5f7", q, yy - z, z, z * 0.3); } };
   // iç kale: arkada daha yüksek sur, küçük mescit
   const iy = y - s * 0.3;
   R(ctx, dk(W, 0.86), x - s * 0.24, iy - s * 0.16, s * 0.5, s * 0.2); cren(x - s * 0.24, x + s * 0.26, iy - s * 0.16, s * 0.026);
-  if (s > 60) { E(ctx, "#8f98a2", x + s * 0.13, iy - s * 0.17, s * 0.06, s * 0.055); R(ctx, "#ece2cc", x + s * 0.205, iy - s * 0.34, s * 0.018, s * 0.2); P(ctx, "#8f98a2", [[x + s * 0.198, iy - s * 0.34], [x + s * 0.23, iy - s * 0.34], [x + s * 0.214, iy - s * 0.4]]); }
+  if (s > 60 && cami) { E(ctx, "#8f98a2", x + s * 0.13, iy - s * 0.17, s * 0.06, s * 0.055); R(ctx, "#ece2cc", x + s * 0.205, iy - s * 0.34, s * 0.018, s * 0.2); P(ctx, "#8f98a2", [[x + s * 0.198, iy - s * 0.34], [x + s * 0.23, iy - s * 0.34], [x + s * 0.214, iy - s * 0.4]]); }
   // sur duvarı
   const wt = y - s * 0.27;
   R(ctx, dk(W, 0.94), x - s * 0.5, wt, s, y - wt); cren(x - s * 0.5, x + s * 0.5, wt, s * 0.028);

@@ -115,7 +115,7 @@ export function appointScene(g, id, why) {
 export const FERMAN = {
   af: { t: () => _t("Vergi affı"), d: () => _t("Ağır yük altındaki reayanın bir yıllık avarız vergisi affedilir. Şikâyet azalır; hazine biraz kaybeder."), ic: "📜", cost: 3 },
   eskiya: { t: () => _t("Eşkıya takibi"), d: () => _t("Valiye yollarda eşkıyayı temizleme emri. Düzen artar; Anadolu'da celali gücü azalır."), ic: "⚔", cost: 2 },
-  asker: { t: () => _t("Asker yazımı"), d: () => _t("Eyaletten sefer için yiğit yazılır. Kaynak asker artar; reaya hoşnutsuz olur."), ic: "🪖", cost: 1 },
+  asker: { t: () => _t("Asker yazımı"), d: () => _t("Eyaletten sefer için yiğit yazılır. Kaynak asker artar; reaya hoşnutsuz olur."), ic: "🛡", cost: 1 },
 };
 export function sendFerman(g, id, t) {
   const E = ensureEy(g), x = E.e[id], now = monthIdx(g);

@@ -7,7 +7,7 @@ import { sound } from "./audio.js";
 
 const TAU = Math.PI * 2;
 export const olc = g => ({ gold: g.c.osm.gold, nizam: g.court.nizam, halk: (1 - g.c.osm.unrest) * 100, pres: g.c.osm.pres, ocak: g.court.disiplin || 0, ordu: armyTotal(g, "osm") });
-const AD = { gold: ["🪙", _t("Hazine"), "altin"], nizam: ["⚖", _t("Nizam"), "yildiz"], halk: ["🌷", _t("Halk"), "gul"], pres: ["👑", _t("Şan"), "yildiz"], ocak: ["🪖", _t("Ocak"), "kilic"], ordu: ["⚔", _t("Ordu"), "kilic"] };
+const AD = { gold: ["🪙", _t("Hazine"), "altin"], nizam: ["⚖", _t("Nizam"), "yildiz"], halk: ["🌷", _t("Halk"), "gul"], pres: ["👑", _t("Şan"), "yildiz"], ocak: ["🛡", _t("Ocak"), "kilic"], ordu: ["⚔", _t("Ordu"), "kilic"] };
 const agir = { gold: 0.12, nizam: 3, halk: 2.5, pres: 2, ocak: 1.6, ordu: 0.0012 };
 export function fark(a, b) {
   return Object.keys(AD).map(k => [k, Math.round(b[k] - a[k])]).filter(x => Math.abs(x[1]) >= (x[0] === "ordu" ? 100 : 1)).sort((x, y) => Math.abs(y[1]) * agir[y[0]] - Math.abs(x[1]) * agir[x[0]]).slice(0, 4);

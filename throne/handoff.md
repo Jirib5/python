@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.43.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.44.0 (lucid-dirac dalı; funny-archimedes 1.36.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.44.0 (lucid-dirac): film.js FILM2 (kus, hucum, lagim, amanok, amanyok, kazan, coktu) toren.js FILM'e eklenir; ikmal.js kusatmaScene seçeneklerinde film alanı. rapor.js cokusSebep/cokusAc; reignEnd çöküşte önce filmOynat("coktu") sonra cokusAc (court.cokAt aynı ayda tekrarı önler). tahtodasi TAHT_BOS boş taht çizer; zengin castle son parametre cami.
 - 1.43.0 (lucid-dirac): rapor.js: baskiMonth (ISLER'in sonunda, court.baski), yilHazir (finishTurn, ocak ayı, court.yil), raporAc/raporKapat; akış raporOn iken durur. son.js "kurtulus" sonu (court.kurtar). toren.js FILM.tebdil; ajanda.js firsat "tebdil", realmui data-rw "tebdil". court.js courtMonth: C.p[id] yoksa atlanır.
 - 1.42.0 (lucid-dirac): meydan.js: 8x5 kareli, sıra tabanlı savaş. realmui nextMonth endMonth sonrası meydanUygun bulursa meydanAc açar; sonuç ayDevam (ayIsle) çalışmadan önce realm.js savasYaz ile orduya yazılır, "Paşaya bırak" null döner ve eski sonuç kalır. landBattle res.geri savaş öncesi orduları taşır (kayda girmez). court.meydan son ay; iki meydan arası en az 4 ay.
 - 1.41.0 (lucid-dirac): toren.js: torenMonth (ISLER son sırada; durum court.toren) kılıç kuşanma, Cuma selamlığı, sefer çıkışı, bayramlaşma, sünnet düğünü, kafes sahnelerini üretir. Sahnede film:"id" varsa realmui huzuraAl önce filmOynat ile ara sahneyi oynatır (U.busy açık kalır), seçenekte film varsa sahne kapanınca oynar. Çizimler FILM tablosunda, oynatıcı gerilim.js oynat.
