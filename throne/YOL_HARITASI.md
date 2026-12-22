@@ -12,6 +12,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 
 ## Bitenler (son partiler)
 - 1.65.0: Dokun, keşfet: sarayın sırları.
+- 1.64.0: Okunaklı uyarılar ve deneme düzeltmeleri.
 - 1.63.0: Gölge: şehzadenin geceleri.
 - 1.62.0: Dokunulan daireler ve sarayın sırları.
 - 1.61.0: Kararlar kart oldu, sonucu önceden görünür.

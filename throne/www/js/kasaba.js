@@ -114,6 +114,8 @@ const ANIT = {
 // ---------- bütün şehir: durağan katman (tuvale bir kez çizilir)
 // T: imar.js town(); P: arsaların durumu [{b, bit, got}]; o: { ay, ev, yol, anit }
 const CX = 500, CY = 340, RX = 372, RY = 236;
+// anıtın (büyük caminin) arkasında kalan arsa: iskele ve seçilen yapı durağan katmana girer, kubbenin üstüne binmez (1.64)
+export const arkada = p => { const x = p.x + p.w / 2, y = p.y + p.h / 2, [X, Q] = iz(x, y); return x + 1.2 * y < 772 && Math.abs(X - 548) < 100 && Q > 130; };
 export function sehir(c, T, P, o) {
   KIS = o.ay === 11 || o.ay <= 1; const guz = o.ay >= 8 && o.ay <= 10, tohum = [...T.p].reduce((a, k) => a * 31 + k.charCodeAt(0) | 0, 7) % 9973, R = i => rnd(i + tohum);
   const ot = KIS ? ["#e4e8ea", "#f4f6f6", "#d0d8dc"] : guz ? ["#b89c54", "#c8ac60", "#a08444"] : ["#86a852", "#98ba5e", "#729444"]; const g = c.createLinearGradient(0, -200, KW * 0.3, KH + 200); g.addColorStop(0, ot[1]); g.addColorStop(1, ot[2]); c.fillStyle = g; c.fillRect(-1200, -900, KW + 2400, KH + 1800);
@@ -135,7 +137,8 @@ export function sehir(c, T, P, o) {
   for (let y = 116; y < 566; y += 31) for (let x = 142; x < 860; x += 37) { const i = ++n, w = 21 + R(i) * 7, d = 17 + R(i + 3) * 6, X = x + R(i + 7) * 8, Z = y + R(i + 11) * 6, ic = ((X + w / 2 - CX) / (RX - 22)) ** 2 + ((Z + d / 2 - CY) / (RY - 20)) ** 2; if (ic > 1 || dolu(X, Z, w, d)) continue; if (R(i + 77) < sik) ekle(X + w / 2, Z + d / 2, () => ev(c, X, Z, w, d, R(i + 21) < 0.2 ? Math.max(0, o.ev - 1) : o.ev, i)); else if (R(i + 5) < 0.5) ekle(X + 10, Z + 8, () => agac(c, X + 10, Z + 8, 5 + R(i + 2) * 3, i)); }
   for (let i = 0; i < 60; i++) { const x = 20 + R(i + 400) * 960, y = 112 + R(i + 500) * 520; if (((x - CX) / (RX + 30)) ** 2 + ((y - CY) / (RY + 26)) ** 2 < 1 || dolu(x - 6, y - 6, 12, 12)) continue; ekle(x, y, () => agac(c, x, y, 6 + R(i) * 5, i)); }
   T.plots.forEach((p, i) => { const s = P[i] || {}; ekle(p.x + p.w / 2, p.y + p.h / 2, () => {
-    if (s.b) { if (s.bit) yapi(c, s.b, p.x, p.y, p.w, p.h, o.ev, o.ay); else yer(c, "#b89464", p.x, p.y, p.w, p.h); return; }
+    if (s.b) { if (s.bit) yapi(c, s.b, p.x, p.y, p.w, p.h, o.ev, o.ay); else if (arkada(p)) iskele(c, p.x, p.y, p.w, p.h, s.k, 0); else yer(c, "#b89464", p.x, p.y, p.w, p.h); return; }
+    if (o.hay && o.hay[0] === i) { c.save(); c.globalAlpha = 0.86; yapi(c, o.hay[1], p.x, p.y, p.w, p.h, o.ev, o.ay); c.restore(); return; }
     if (p.kind === "mulk" && !s.got) { yer(c, "#b8a468", p.x, p.y, p.w, p.h); if (p.area === "in") { ev(c, p.x + 6, p.y + 6, 26, 22, 1, i + 40); if (p.sz > 1) ev(c, p.x + p.w - 34, p.y + p.h - 28, 24, 20, 1, i + 41); agac(c, p.x + p.w - 12, p.y + 12, 6, 4); } else { Y.tarla(c, p.x, p.y, p.w, p.h, 1, 3); ev(c, p.x + p.w - 32, p.y + 6, 22, 20, 0, i); } return cit(c, p, "#8a5c34"); }
     if (p.kind === "vakif" && !s.got) { yer(c, KIS ? "#dfe6de" : "#7fa858", p.x, p.y, p.w, p.h); const X = p.x + p.w / 2, Z = p.y + p.h / 2; kutu(c, X - 10, Z - 10, 20, 20, 0, 12, "#f4ead0", "#bcab86"); kubbe(c, X, Z, 9, 12, "#4a9a7a", 2); for (let k = 0; k < 4; k++) agac(c, p.x + 9 + (k % 2) * (p.w - 18), p.y + 9 + Math.floor(k / 2) * (p.h - 18), 5.5, 3); return cit(c, p, "#3a7a5a"); }
     bos(c, p); }); });
@@ -153,7 +156,7 @@ function bos(c, p) {
 export function sehirCanli(c, T, P, o, t) {
   const az = azHareket(); if (az) t = 0;
   if (T.port) { c.strokeStyle = "rgba(220,244,248,.4)"; c.lineWidth = 1.3; for (let i = 0; i < 26; i++) { const x = -200 + rnd(i) * 1500 + Math.sin(t * 0.5 + i) * 14, y = 74 - rnd(i + 40) * 420, [X, Q] = iz(x, y); c.beginPath(); c.moveTo(X - 9, Q); c.quadraticCurveTo(X, Q - 3, X + 9, Q); c.stroke(); } for (let i = 0; i < 4; i++) { const [X, Q] = iz(((i * 330 + t * (6 + i * 2)) % 1300) - 100, -10 - i * 62); tekne(c, X, Q + Math.sin(t * 1.3 + i) * 1.4, 0.9 + (i % 2) * 0.35); } }
-  T.plots.forEach((p, i) => { const s = P[i] || {}; if (s.b && s.bit) yapiCanli(c, s.b, p.x, p.y, p.w, p.h, t); else if (s.b) iskele(c, p.x, p.y, p.w, p.h, s.k, t, s.vur); });
+  T.plots.forEach((p, i) => { const s = P[i] || {}; if (s.b && s.bit) yapiCanli(c, s.b, p.x, p.y, p.w, p.h, t); else if (s.b && (!arkada(p) || s.vur)) iskele(c, p.x, p.y, p.w, p.h, s.k, t, s.vur); });
   if (T.kale) bayrak(c, ...iz(142, T.port ? 149 : 115, 55), 20, t);
   const R = ["#b8402e", "#2f5f8a", "#4a7a4a", "#c89a3a", "#7a4a8a", "#e8dcc0"]; for (let i = 0; i < 26; i++) { const d = i % 2 ? 1 : -1, k = ((t * 0.012 * (1 + rnd(i)) + rnd(i + 8)) % 1), u = d > 0 ? k : 1 - k, a = i % 3 ? [130 + u * 740, 337 + (i % 4) * 3] : [497 + (i % 4) * 3, (T.port ? 120 : 110) + u * 460], [X, Q] = iz(...a), z = Math.abs(Math.sin(t * 5 + i)) * 0.9; el(c, "rgba(30,16,20,.25)", X + 1, Q, 2.6, 1.1); el(c, R[i % 6], X, Q - 4 - z, 2, 3.8); el(c, "#e6b890", X, Q - 8.8 - z, 1.5); el(c, i % 4 ? "#fbf4e2" : "#8a2a2a", X, Q - 10.2 - z, 1.7, 1.2); }
   for (let i = 0; i < 4; i++) deve(c, ...iz(-60 + (t * 9 + i * -22 + 2000) % 1160, 346), 0.95);

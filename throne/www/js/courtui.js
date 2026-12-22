@@ -28,8 +28,8 @@ function ensureDom() {
   $("realm").appendChild(d);
   d.addEventListener("click", e => {
     const a = e.target.closest("[data-adv]"); if (a) { speak(a.dataset.adv); document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel(); return; }
-    const c = e.target.closest("[data-ch]"); if (c && !c.disabled) { choose(+c.dataset.ch); return; }
-    const l = e.target.closest("[data-lk]"); if (l) { lockHelp(CU.scene.ch[+l.dataset.lk]); return; }
+    const c = e.target.closest("[data-ch]"); if (c && !c.disabled) { if (CU.scene) choose(+c.dataset.ch); return; }
+    const l = e.target.closest("[data-lk]"); if (l) { if (CU.scene) lockHelp(CU.scene.ch[+l.dataset.lk]); return; }
     const n = e.target.closest("[data-next]"); if (n) { advance(); return; }
   });
 }
@@ -63,7 +63,7 @@ const paras = s => String(s || "").split(/\n\n+/).map(p => "<p>" + esc(p).replac
 const SENT = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
 const layered = s => {
   const ps = String(s || "").split(/\n\n+/);
-  if (ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
+  if (ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT); if (m) { const acik = m[1].split('"').length % 2 === 0; ps.splice(0, 1, m[1] + (acik ? '"' : ""), (acik ? '"' : "") + ps[0].slice(m[0].length)); } }   // söz ortadan bölünürse iki parçanın da tırnağı kapanır
   return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`;
 };
 // ":" sonrası: adayın farkı ya da ince ayrıntı

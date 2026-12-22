@@ -244,14 +244,20 @@ export function drawPalace(ctx, w, h, top, o) {
   if (autumn) { for (let i = 0; i < 18; i++) { const x = (rnd(i) * SW + t * 30 * (0.5 + rnd(i + 2))) % SW, y = ((rnd(i + 7) * SH + t * 22) % SH); c.fillStyle = i % 2 ? "#c9822e" : "#a8501e"; c.beginPath(); c.ellipse(x, y, 3, 1.6, t + i, 0, TAU); c.fill(); } }
 
   // daire tabelaları
-  const fs = Math.max(12.5, 9.5 / V.s), adY = {}, isY = {}, yalin = {}, dolu = [];
+  const fs = Math.max(12.5, 9.5 / V.s), adY = {}, dolu = [];
   // etiketler birbirine binmesin: önce adlar, sonra uyarılar yer tutar; dolu yere gelen yukarı ya da aşağı kayar
-  const yerBul = (x, y, w, h) => { for (const k of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) { const y1 = y + k * h; if (!dolu.some(d => x < d[0] + d[2] && d[0] < x + w && y1 < d[1] + d[3] && d[1] < y1 + h)) { dolu.push([x, y1, w, h]); return k * h; } } return null; };
+  const yerBul = (x, y, w, h, K = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) => { for (const k of K) { const y1 = y + k * h; if (!dolu.some(d => x < d[0] + d[2] && d[0] < x + w && y1 < d[1] + d[3] && d[1] < y1 + h)) { dolu.push([x, y1, w, h]); return k * h; } } return null; };
   const f3 = Math.max(10, 8.5 / V.s);
   if (o.adlar) { c.font = `600 ${f3}px Spectral, Georgia, serif`; for (const H of HALLS) if (!kilit.has(H.id) || o.sec === H.id) { const w = c.measureText(H.n()).width + 10; adY[H.id] = yerBul(H.x + H.w / 2 - w / 2, H.y + H.h - f3 * 1.05, w, f3 * 1.5); } }
-  if (o.badges) { c.font = `700 ${fs * 0.72}px Spectral, Georgia, serif`; for (const H of HALLS) { const B = o.badges[H.id]; if (B) { const [qx, qy] = qPos(H), qr = Math.max(7, 10 / V.s), R = fs * 0.67, w = B.l ? c.measureText(B.l).width + 15 : 0; const k = yerBul(qx + qr - 2 - R, qy - qr - 2 - R, R * 2 + w, R * 2); isY[H.id] = k || 0; if (k == null) yalin[H.id] = 1; } } }
+  // "+ Kur" ve kilit hapları da yer tutar; uyarı levhası kendi dairesinin adının hemen üstüne oturur (1.62)
+  const f2 = Math.max(10.5, 9 / V.s), kilitYz = H => o.kilit && o.kilit.has(H.id) && o.ay ? _t`${o.ay(H.id)} ay` : o.adlar ? "" : _t("Kur");
+  c.font = `700 ${f2}px Spectral, Georgia, serif`; for (const H of HALLS) if (kilit.has(H.id)) { const w = f2 * 2.24 + c.measureText(kilitYz(H)).width; dolu.push([H.x + H.w / 2 - w / 2, H.y + H.h * 0.62 - f2 * 0.78, w, f2 * 1.56]); }
+  const uf = Math.max(11, 9.5 / V.s), uh = uf * 1.55, uyari = [];
+  if (o.badges) { c.font = `700 ${uf}px Spectral, Georgia, serif`; for (const H of HALLS) { const B = o.badges[H.id]; if (!B) continue;
+    const w = uf * 1.75 + (B.l ? c.measureText(B.l).width + uf * 0.35 : 0), x = H.x + H.w / 2, adVar = o.adlar && (!kilit.has(H.id) || o.sec === H.id), y = kilit.has(H.id) && !adVar ? H.y + H.h * 0.62 - f2 * 0.78 - uh : adVar ? H.y + H.h - f3 * 1.05 + (adY[H.id] || 0) - uh : qPos(H)[1] - Math.max(7, 10 / V.s) - uh, k = yerBul(x - w / 2, y - 1, w, uh, [0, -0.5, -1, -1.5]);
+    uyari.push([B, x, y - 1 + (k || 0) + uh / 2, k == null ? uf * 1.55 : w, k == null ? "" : B.l]); } }
   for (const H of HALLS) {
-    const hov = o.hover === H.id, B = o.badges && o.badges[H.id], LK = kilit.has(H.id);
+    const hov = o.hover === H.id, LK = kilit.has(H.id);
     if (hov) { c.fillStyle = "rgba(255,230,160,.22)"; c.strokeStyle = "rgba(255,220,140,.95)"; c.lineWidth = 2.5 / V.s; roundRect(c, H.x, H.y, H.w, H.h, 10); c.fill(); c.stroke(); }
     // yazı tabelası yerine "?" simgesi; adı yalnızca üstüne gelince (ya da dokununca) görünür
     const [qx, qy] = qPos(H), qr = Math.max(7, 10 / V.s), pulse = 1 + 0.06 * Math.sin(t * 2.4 + H.x);
@@ -261,9 +267,8 @@ export function drawPalace(ctx, w, h, top, o) {
     c.strokeStyle = LK ? "#9a8a74" : "#e8c27a"; c.lineWidth = 1.4 / V.s; c.stroke();
     c.fillStyle = LK ? "#b8ab94" : "#f3e3c0"; c.font = `700 ${qr * 1.25}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", qx, qy + 0.5);
     }
-    const lx = qx - qr, ly = qy - qr, tw = qr * 2;
     if (LK) {   // kilit etiketi: ne kadar beklediği ya da kurulabileceği yazar
-      const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = vakit ? _t`${o.ay(H.id)} ay` : o.adlar ? "" : _t("Kur"), f2 = Math.max(10.5, 9 / V.s);
+      const vakit = o.kilit && o.kilit.has(H.id) && o.ay, yz = kilitYz(H);
       c.font = `700 ${f2}px Spectral, Georgia, serif`; c.textBaseline = "middle";
       const r = f2 * 0.78, w0 = r * 2.1 + c.measureText(yz).width + f2 * 0.6, kx = H.x + H.w / 2 - w0 / 2, ky = H.y + H.h * 0.62, col = vakit ? "#cdbb98" : "#f0cc74";
       c.fillStyle = "rgba(34,16,10,.88)"; roundRect(c, kx, ky - r, w0, r * 2, r); c.fill(); c.strokeStyle = col; c.lineWidth = 1.2 / V.s; c.stroke();
@@ -284,16 +289,12 @@ export function drawPalace(ctx, w, h, top, o) {
       c.fillStyle = "#f3e3c0"; c.fillText(label, H.x + H.w / 2, by0 + (fs + 6) / 2 + 0.5);
       if (H.s) { const sub = LK || !H.s2 ? H.s() : H.s2(); c.font = `italic ${fs * 0.9}px Spectral, Georgia, serif`; const sw2 = c.measureText(sub).width + 12; c.fillStyle = "rgba(26,6,10,.88)"; roundRect(c, H.x + H.w / 2 - sw2 / 2, by0 + fs + 8, sw2, fs + 4, 6); c.fill(); c.fillStyle = "#e8c27a"; c.fillText(sub, H.x + H.w / 2, by0 + fs + 8 + (fs + 4) / 2); }
     }
-    if (B) {
-      const bx = lx + tw - 2, by = ly - 2 + (isY[H.id] || 0), r = fs * 0.62 * (1 + 0.08 * Math.sin(t * 4));
-      c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill(); c.strokeStyle = "#f3e3c0"; c.lineWidth = 1.5 / V.s; c.stroke();
-      c.fillStyle = "#fff"; c.font = `700 ${fs * 0.8}px system-ui, sans-serif`; c.fillText(B.t, bx, by + 0.5);
-      if (B.l && !yalin[H.id]) {   // tek kelimelik etiket: ne beklediğini söyler (1.15)
-        c.font = `700 ${fs * 0.72}px Spectral, Georgia, serif`; const lw2 = c.measureText(B.l).width + 12, lx2 = bx + r + 3, ly2 = by - fs * 0.48;
-        c.fillStyle = B.c || "#c0392b"; roundRect(c, lx2, ly2, lw2, fs * 0.96, fs * 0.48); c.fill();
-        c.fillStyle = "#fff6e6"; c.textAlign = "left"; c.fillText(B.l, lx2 + 6, by + 0.5); c.textAlign = "center";
-      }
-    }
+  }
+  // uyarılar en son çizilir: hiçbir adın, hapın ya da binanın arkasında kalmaz
+  for (const [B, x, y, w, l] of uyari) {
+    const x0 = x - w / 2, r = uh / 2; c.fillStyle = "rgba(26,6,10,.93)"; roundRect(c, x0, y - r, w, uh, r); c.fill(); c.strokeStyle = B.c || "#e0a040"; c.lineWidth = 1.4 / V.s; c.stroke();
+    c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(x0 + r, y, r * 0.72 * (1 + 0.06 * Math.sin(t * 4)), 0, TAU); c.fill(); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.font = `700 ${uf * 0.95}px Spectral, Georgia, serif`; c.fillText(B.t, x0 + r, y + 0.5);
+    if (l) { c.font = `700 ${uf}px Spectral, Georgia, serif`; c.fillStyle = "#ffe9bc"; c.textAlign = "left"; c.fillText(l, x0 + uf * 1.65, y + 0.5); c.textAlign = "center"; }
   }
   c.restore();
 

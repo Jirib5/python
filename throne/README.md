@@ -30,6 +30,16 @@
 - **Geceler yenilendi:** Gri perde yerine kandil ışığı. Odalar sıcak ve loş, avlu ve bahçe ay mavisi. Mutfak, hamam ve şifahanede gece kandili yanıyor.
 - Düzeltme: selamlıkta muhafız birden yana yatmıyor; şifahane kavanozlarında uzun adlar etikete sığıyor.
 
+## 1.64.0: Okunaklı uyarılar ve deneme düzeltmeleri
+
+- **Saray haritası:** Küçük kırmızı uyarı yazıları yerine binanın hemen üstünde duran koyu, okunaklı levhalar var. Kitaplardaki kırmızı satırlar da koyu mürekkep oldu.
+- **İmar:** Büyük caminin arkasındaki yapılar artık kubbenin üstüne binmiyor. Bildirimler arsa panelini örtmüyor.
+- **Mutfak:** Eller işe yukarıdan uzanıyor, dik ekranda usta tezgâhın arkasında duruyor. Acı biber karabiber oldu.
+- **Harp planı:** Yatay telefonda üst yazı düğmelerin altında kalmıyor, paralı asker fiyatları okunuyor.
+- **Divan:** Hızlı çift dokunuşta çıkan hata giderildi, bölünen sözlerin tırnağı kapanıyor.
+- **Gölge:** Mum artık her an elde duruyor, dik ekranda maskesi düşen kişi ekranın altına oturuyor.
+- **Sarayın sırları:** Oyunun başladığı yıldan sonrasını anlatan dört sır değişti. Dik telefonda oda okları kişileri örtmüyor.
+
 ## 1.63.0: Gölge: şehzadenin geceleri
 
 - **Gölge:** Şehzade döneminde geceleri sarayda biri dolaşıyor. Yatağa giderken kapının dışından ses gelir; mumunu alıp peşine düşersin.

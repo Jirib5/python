@@ -208,13 +208,13 @@ const CSS = `
 #my .my-t button canvas{position:static;width:48px;height:48px}
 #my .my-t button.on{border-color:#ffe2a0;box-shadow:0 0 0 2px #ffe2a0}
 #my .my-t button.pr{border-style:dashed}
-#my .my-t button.pr i{letter-spacing:0}
+#my .my-t button.pr i{letter-spacing:0;bottom:0;font-size:13px;font-weight:700;background:rgba(24,6,8,.82);color:#ffe9bc}
 #my .my-t button[disabled]{opacity:.4}
 #my .my-t button canvas{margin-left:50%;transform:translateX(-50%)}
 #my .my-t button i{position:absolute;left:0;right:0;text-align:center;bottom:-1px;text-shadow:0 0 3px #1a0606,0 0 3px #1a0606;font-size:12px;font-style:normal;color:#ffd36a;letter-spacing:-1px}
 #my .my-t p{margin:0;align-self:center;font-size:17px;padding:6px 12px;border-radius:10px;background:rgba(24,6,8,.78)}
 #my .my-e{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px}
-@media (max-width:900px) and (orientation:landscape){#my .my-u{font-size:16px;padding:4px 10px}#my .my-b{max-width:27%}}
+@media (max-width:900px) and (orientation:landscape){#my .my-u{font-size:16px;padding:4px 10px}#my .my-u:has(~ .my-h:not([hidden])){left:max(10px,env(safe-area-inset-left));transform:none;font-size:15px;gap:8px}#my .my-b{max-width:27%}}
 @media (orientation:portrait){#my .my-h{top:calc(max(6px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%)}#my .my-h.r{top:calc(max(6px,env(safe-area-inset-top)) + 92px);left:50%;right:auto}#my .my-t{right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 60px);flex-wrap:wrap}#my .my-e{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px)}}
 #my [hidden]{display:none!important}
 `;

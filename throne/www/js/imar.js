@@ -15,7 +15,7 @@ import { $, esc, clamp } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { simgeSvg } from "./simge.js";
-import { KW, KH, iz, ters, sehir, sehirCanli, isaret, yapi, yapiResmi } from "./kasaba.js";
+import { KW, KH, iz, ters, sehir, sehirCanli, isaret, yapi, yapiResmi, arkada } from "./kasaba.js";
 import { k01, cik, yay, has as rnd } from "./canli.js";
 
 const TAU = Math.PI * 2;
@@ -137,6 +137,7 @@ export const DUZ = {
   yol: { n: () => _t("Yollar"), l: [() => _t("Toprak"), () => _t("Çakıl"), () => _t("Kaldırım"), () => _t("Taş köprülü")], c: [6, 12, 22], mo: [2, 4, 6], fx: { ticaret: 1 } },
 };
 export const duzCost = (g, k) => { const D = ensureIm(g).duz; return D[k] >= 3 ? 0 : Math.max(1, Math.round(scaledCost(g, DUZ[k].c[D[k]]) * (D.mimar === "tutum" ? 0.8 : 1))); };
+export const ayYaz = n => n === 1 ? _t("1 ay") : n + " " + _t("ay");
 export const duzMo = (g, k) => { const D = ensureIm(g).duz; return Math.max(1, Math.round(DUZ[k].mo[D[k]] * (D.mimar === "hiz" ? 0.65 : 1))); };
 export function duzBasla(g, k) { const D = ensureIm(g).duz, c = duzCost(g, k); if (D[k] >= 3 || D.is[k] || g.c.osm.gold < c) return false; g.c.osm.gold -= c; const n = monthIdx(g); D.is[k] = { s: n, e: n + duzMo(g, k) }; return true; }
 // ------------------------------------------------------------ istimlak
@@ -383,13 +384,13 @@ function plotModal(i) {
   const kapa = `<button type="button" class="rwi-x" data-rwi="seckapa" aria-label="${esc(_t("Kapat"))}">${simgeSvg("cik")}</button>`, bos = pl.kind === "miri" || (x && x.got);
   if (x && x.b) {
     const left = x.e - now, f = K[x.b].st ? BUILDING[x.b].fx : K[x.b].fx;
-    b.innerHTML = `${kapa}<div class="rwi-bas"><img src="${yapiResmi(x.b, evSev(g))}" alt=""><div><b>${esc(kName(x.b))}</b><small>${esc(kInfo(x.b))}</small><p class="rwi-fx">${FXC(f)}</p></div></div>${left > 0 ? `<div class="rwi-is"><span>${simgeSvg("fener")} ${esc(_t`${left} ay kaldı`)}</span><i style="--k:${Math.round((1 - left / Math.max(1, x.e - x.s)) * 100)}%"></i></div>${x.yar ? `<small class="rwi-not">${esc(_t("Ustalar elinden geleni yapıyor."))}</small>` : `<button type="button" class="b main rwi-cek" data-rwi="cekic">${simgeSvg("firca")}<span>${esc(_t("Ustalara yardım et"))}</span><em>${V.cek && V.cek.i === i ? V.cek.n : 0}/8</em></button>`}` : ""}`;
+    b.innerHTML = `${kapa}<div class="rwi-bas"><img src="${yapiResmi(x.b, evSev(g))}" alt=""><div><b>${esc(kName(x.b))}</b><small>${esc(kInfo(x.b))}</small><p class="rwi-fx">${FXC(f)}</p></div></div>${left > 0 ? `<div class="rwi-is"><span>${simgeSvg("fener")} ${esc(left === 1 ? _t("1 ay kaldı") : _t`${left} ay kaldı`)}</span><i style="--k:${Math.round((1 - left / Math.max(1, x.e - x.s)) * 100)}%"></i></div>${x.yar ? `<small class="rwi-not">${esc(_t("Ustalar elinden geleni yapıyor."))}</small>` : `<button type="button" class="b main rwi-cek" data-rwi="cekic">${simgeSvg("firca")}<span>${esc(_t("Ustalara yardım et"))}</span><em>${V.cek && V.cek.i === i ? V.cek.n : 0}/8</em></button>`}` : ""}`;
     return;
   }
   const ad = bos ? _t("Devletin toprağı") : ownerName(pl), acik = x && x.no > now ? _t`Kadı hükmü var: ${x.no - now} ay dokunulmaz.` : bos ? (pl.area === "out" ? _t("Boş tarla. Ekip biçebilirsin.") : pl.area === "sea" ? _t("Boş rıhtım. Tersane kurulur.") : _t("Boş. Hemen temel atabilirsin.")) : pl.kind === "vakif" ? _t("Vakıf malı. Önce takas ya da fetva gerekir.") : _t("Sahibi var. Önce arsayı almalısın.");
   const opts = ORDER[pl.area].filter(id => !(K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(y => y.b === id)))), kilit = x && x.no > now;
   const L = opts.map(id => ({ id, e: kilit ? _t("Dokunulmaz") : canBuild(g, p, i, id) })).sort((a, c) => (a.e ? 1 : 0) - (c.e ? 1 : 0)); if (V.hay && !opts.includes(V.hay)) V.hay = null;
-  const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${kCost(g, id)}</u>${simgeSvg("fener")}${kMo(g, id)} ${esc(_t("ay"))}`}</small></button>`).join("");
+  const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${kCost(g, id)}</u>${simgeSvg("fener")}${esc(ayYaz(kMo(g, id)))}`}</small></button>`).join("");
   const h = V.hay && K[V.hay], he = V.hay && L.find(q => q.id === V.hay).e, alt = h ? `<div class="rwi-alt"><p class="rwi-fx">${FXC(h.st ? BUILDING[V.hay].fx : h.fx)}</p><button type="button" class="b main" data-imk="${V.hay}"${he ? " disabled" : ""}>${esc(he || (bos ? _t("Temel at") : _t("Arsayı iste")))}</button></div>` : "";
   const kay = b.querySelector(".rwi-opts"), st = kay ? kay.scrollLeft + kay.scrollTop : 0;
   b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b><small>${esc(acik)}</small></div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;
@@ -457,13 +458,13 @@ const evSev = g => (ensureIm(g).duz || {}).ev || 0;
 function durum(g, p) { const S = tst(g, p), now = monthIdx(g), P = {}; for (const i in S.pl) { const x = S.pl[i]; P[i] = { b: x.b, got: x.got, bit: x.b && x.e <= now, k: x.b ? k01(1 - (x.e - now) / Math.max(1, x.e - (x.s == null ? x.e - 1 : x.s))) : 0, vur: V.vur && V.vur.i === +i ? k01(1 - (performance.now() - V.vur.t) / 420) : 0 }; } return P; }
 let kat = null, katA = "";
 function drawTown(ctx, w, h, t) {
-  const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from) };
+  const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from), hay: V.sec >= 0 && V.hay && T.plots[V.sec] && !(P[V.sec] || {}).b && arkada(T.plots[V.sec]) ? [V.sec, V.hay] : null };
   const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6) V.hed = null; }
-  const z = c.z * (0.72 + 0.28 * cik(ac)), q = 2, PAY = 260, a = p + JSON.stringify([o, Object.entries(P).map(([i, x]) => [i, x.b, x.bit, x.got])]);
+  const z = c.z * (0.72 + 0.28 * cik(ac)), q = 2, PAY = 260, a = p + JSON.stringify([o, Object.entries(P).map(([i, x]) => [i, x.b, x.bit, x.got, x.b && !x.bit ? Math.round(x.k * 20) : 0])]);
   if (a !== katA) { kat = kat || document.createElement("canvas"); kat.width = (KW + PAY * 2) * q; kat.height = (KH + PAY * 2) * q; const k = kat.getContext("2d"); k.setTransform(q, 0, 0, q, PAY * q, PAY * q); sehir(k, T, P, o); katA = a; }
   ctx.fillStyle = g.m === 11 || g.m <= 1 ? "#dfe5e8" : g.m >= 8 && g.m <= 10 ? "#b0954e" : "#7f9f4c"; ctx.fillRect(0, 0, w, h);
   ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); ctx.drawImage(kat, -PAY, -PAY, KW + PAY * 2, KH + PAY * 2); sehirCanli(ctx, T, P, o, t);
-  T.plots.forEach((pl, i) => { const s = P[i]; if (s && s.b) { if (V.sec === i) isaret(ctx, pl, "yok", t, 1); return; } if (V.sec === i && V.hay) { const k = yay(k01((now - V.hayT) / 380)), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2); ctx.save(); ctx.globalAlpha = 0.86; ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); yapi(ctx, V.hay, pl.x, pl.y, pl.w, pl.h, o.ev, g.m); ctx.restore(); return; } isaret(ctx, pl, pl.kind === "miri" || (s && s.got) ? "bos" : pl.kind, t, V.sec === i || V.hp === i); });
+  T.plots.forEach((pl, i) => { const s = P[i]; if (s && s.b) { if (V.sec === i) isaret(ctx, pl, "yok", t, 1); return; } if (V.sec === i && V.hay) { if (o.hay) return isaret(ctx, pl, "yok", t, 1); const k = yay(k01((now - V.hayT) / 380)), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2); ctx.save(); ctx.globalAlpha = 0.86; ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); yapi(ctx, V.hay, pl.x, pl.y, pl.w, pl.h, o.ev, g.m); ctx.restore(); return; } isaret(ctx, pl, pl.kind === "miri" || (s && s.got) ? "bos" : pl.kind, t, V.sec === i || V.hp === i); });
   if (V.toz) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } }
   ctx.restore();
   const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.72); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,10,16,.5)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
