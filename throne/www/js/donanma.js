@@ -48,7 +48,7 @@ export const navMul = (g, f) => { const D = g.court && g.court.dn; if (!D || f.o
 function kurScene(g, D) {
   const set = (k, t, extra) => g => { D.us = k; if (extra) extra(g); return t; };
   return { bg: "divan", t: _t("Kürek ehli eksik"), who: [g.court.kaptan],
-    x: _t`Kaptan-ı derya Divan'a geldi: kadırgaların kürek sıraları yarı boş. Kürek ehli ${Math.round(D.kur)}/100. "Kürekçi olmadan kadırga tahta yığınıdır" diyor. Nereden bulalım?`,
+    x: _t`Kaptan-ı derya Divan'a geldi: kadırgaların kürek sıraları yarı boş. Kürek ehli yüzde ${Math.round(D.kur)}. "Kürekçi olmadan kadırga tahta yığınıdır" diyor. Nereden bulalım?`,
     ch: [
       { t: _t("Esirleri küreğe zincirle"), main: true, fx: set("esir", _t("Esir pazarlarından ve kale zindanlarından kürekçi toplandı. Kölelerin iniltisi kadırgalardan eksik olmayacak."), g => { D.kur = clamp(D.kur + 8, 0, 100); usAdd(g, "sert", 1); }) },
       { t: _t("Kadılara yaz: suçlular küreğe"), fx: set("mahkum", _t("Ferman kadılara gitti: hırsız, kalpazan, eşkıya artık küreğe mahkûm. Kadırgalar dolacak; ama kadılar adaletin ağırlaştığını söylüyor."), g => { D.kur = clamp(D.kur + 12, 0, 100); adlMod(g, "reaya", -3); usAdd(g, "sert", 2); }) },
@@ -57,7 +57,7 @@ function kurScene(g, D) {
 }
 function tedScene(g, D) {
   return { bg: "divan", t: _t("Tersanede kereste ve zift bitti"), who: [],
-    x: _t`Tersane emini haber gönderdi: kızaklarda gemiler yarım kaldı, kalafat için zift yok, kereste ambarı boş. Tedarik ${Math.round(D.ted)}/100. Karadeniz ormanları uzak, Venedik tüccarları pahalı.`,
+    x: _t`Tersane emini haber gönderdi: kızaklarda gemiler yarım kaldı, kalafat için zift yok, kereste ambarı boş. Tedarik yüzde ${Math.round(D.ted)}. Karadeniz ormanları uzak, Venedik tüccarları pahalı.`,
     ch: [
       { t: _t("Karadeniz ormanlarına kesim fermanı"), cost: 3, main: true, fx: g => { D.ted = clamp(D.ted + 35, 0, 100); fx.unrest(g, 0.01, 6); return _t("Sinop ve Kastamonu'nun köylüleri baltaya çağrıldı. Tomruklar sallarla İstanbul'a inecek; köylü angaryadan şikâyetçi."); } },
       { t: _t("Venedik'ten zift ve kendir satın al"), cost: 7, fx: g => { D.ted = clamp(D.ted + 45, 0, 100); fx.rel(g, "ven", 5); return _t("Venedik balyosu sevindi; gemiler zift ve kendir dolu geldi. Hazine biraz daha hafifledi ama kızaklar yeniden işliyor."); } },
@@ -67,7 +67,7 @@ function tedScene(g, D) {
 function bakimScene(g, D) {
   const av = Math.round(avgGov(g));
   return { bg: "divan", t: _t("Gemiler çürüyor"), who: [g.court.kaptan],
-    x: _t`Tersane emini kalafat raporunu okudu: donanmanın gövdeleri ortalama ${av}/100. Kurtlar tahtayı yemiş, bazı kadırgalar limanda bile su alıyor. Yamamak mı, yenisini yapmak mı?`,
+    x: _t`Tersane emini kalafat raporunu okudu: donanmanın gövdeleri ortalama yüzde ${av} sağlam. Kurtlar tahtayı yemiş, bazı kadırgalar limanda bile su alıyor. Yamamak mı, yenisini yapmak mı?`,
     ch: [
       { t: _t("Hepsini kızağa çek, baştan kalafatla"), cost: 6, main: true, fx: g => { let n = 0; for (const f of mine(g)) if (yardAt(g, f.p) && !f.path) { f.gov = clamp(f.gov + 45, 0, 100); n++; } D.ted = clamp(D.ted - 20, 0, 100); return n ? _t("Gemiler kızaklara çekildi; marangozlar ve kalafatçılar bütün kış çalışacak. Bahara donanma yeni gibi olacak.") : _t("Tersanede onarılacak donanma yoktu; para kalafatçıların cebinde kaldı."); } },
       { t: _t("Çürükleri sök, yenisini yap"), fx: g => { let lost = 0; for (const f of mine(g)) { const k = Math.round(f.n * clamp((60 - f.gov) / 100, 0, 0.4)); if (k > 0) { f.n -= k; f.gn = f.n; lost += k; f.gov = clamp(f.gov + 20, 0, 100); } } g.fleets = g.fleets.filter(f => f.n > 0); grow(g, "sabir", 0.4); if (!lost) return _t("Sökülecek kadar çürük gemi çıkmadı; tersane emini gövdeleri bir kez daha gözden geçirdi."); return _t`${lost} çürük gemi söküldü; tahtası yenilerine kalacak. Donanma küçüldü ama kalanı sağlam. Yeni gemi siparişini Tersane'den ver.`; } },

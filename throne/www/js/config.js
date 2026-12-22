@@ -85,7 +85,7 @@ export const TRAITS = [
     does: [_t("At binişinde daha uzun ve güvenli sürersin."), _t("Avda ve törenlerde itibar kazandırır.")] },
   { id: "cesaret", name: _t("Cesaret"), g: "devlet", start: 10, info: _t("Korkuya rağmen doğru olanı yapabilme gücün. Riskli seçimler, düello ve dürüst cevaplarla gelişir."),
     does: [_t("Kılıç düellosunda kritik bölge genişler (her 10 puan için biraz daha)."), _t("Büyüklere karşı dik duran cevap seçeneklerini açar (35 ve üstü)."), _t("Tahtta: sefere bizzat çıkarsan askerin morali yükselir; suikast ve kardeş meselesinde sert kararlar alabilirsin.")] },
-  { id: "sosyal", name: _t("Sosyal beceri"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
+  { id: "sosyal", name: _t("Sohbet becerisi"), g: "devlet", start: 10, info: _t("İnsanlarla konuşma, onları anlama ve ilişki kurma becerin."),
     does: [_t("Konuşmalarda sevgi ve güven daha hızlı artar."), _t("Hediyeler daha çok etkiler."), _t("Tahtta paşaların sadakatini korumana yardım eder.")] },
   { id: "ikna", name: _t("İkna"), g: "devlet", start: 6, info: _t("Karşındakini sözle kendi yanına çekme becerin: pazarlık, rica, kılıç çekmeden kazanmak."),
     does: [_t("Pazarlıkta, aracılıkta ve tartışmada yeni cevaplar açar."), _t("Taht kavgasında ulemayı, paşaları, hatta ağabeyini sözle çevirmeyi mümkün kılar."), _t("Tahtta: inatçı bir paşayı ya da Şeyhülislamı kızdırmadan razı edersin.")] },

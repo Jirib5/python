@@ -974,7 +974,7 @@ export const choiceLock = (g, ch, traitsOverride) => {
   const [tr, v] = ch.need, have = traitsOverride ? Math.floor(traitsOverride[tr] || 0) : T(g, tr);
   return meets(have, v) ? null : needWord(TRAIT_TR[tr], v, have);
 };
-export const TRAIT_TR = { zeka: _t("Zekâ"), gozlem: _t("Gözlem"), sabir: _t("Sabır"), kuvvet: _t("Kuvvet"), dayaniklilik: _t("Dayanıklılık"), binicilik: _t("Binicilik"), cesaret: _t("Cesaret"), sosyal: _t("Sosyal beceri"), ikna: _t("İkna"), siyasi: _t("Siyasi bilgi") };
+export const TRAIT_TR = { zeka: _t("Zekâ"), gozlem: _t("Gözlem"), sabir: _t("Sabır"), kuvvet: _t("Kuvvet"), dayaniklilik: _t("Dayanıklılık"), binicilik: _t("Binicilik"), cesaret: _t("Cesaret"), sosyal: _t("Sohbet becerisi"), ikna: _t("İkna"), siyasi: _t("Siyasi bilgi") };
 export { pct as chancePct };
 void COUNTRIES;
 

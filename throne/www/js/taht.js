@@ -38,7 +38,7 @@ export function throneRels() {
   return o;
 }
 
-const TR = { binicilik: _t("Binicilik"), siyasi: _t("Siyaset"), sosyal: _t("Sosyal"), cesaret: _t("Cesaret"), ikna: _t("İkna"), sabir: _t("Sabır") };
+const TR = { binicilik: _t("Binicilik"), siyasi: _t("Siyaset"), sosyal: _t("Sohbet becerisi"), cesaret: _t("Cesaret"), ikna: _t("İkna"), sabir: _t("Sabır") };
 const word = c => c >= 0.7 ? _t("güçlü") : c >= 0.5 ? (isEN ? "good" : "iyi") : c >= 0.35 ? (isEN ? "fair" : "orta") : _t("zayıf");
 function optRow(name, o, what) {
   const T = S.p.traits, need = o.need, have = need ? Math.floor(T[need[0]] || 0) : 0, ok = !need || have >= need[1];
@@ -57,7 +57,7 @@ export function showThrone() {
     [_t("Binicilik"), t("binicilik"), _t("Ahırda at sür, at yarışlarına katıl.")],
     [_t("Dayanıklılık"), t("dayaniklilik"), _t("Talim, uzun binişler, okçuluk.")],
     [_t("Siyaset"), t("siyasi"), _t("Tarih dersi, divanı dinlemek, selamlıktaki arzuhal meclisi, büyük olaylardaki kararların.")],
-    [_t("Sohbet becerin (sosyal)"), t("sosyal"), _t("İnsanlarla iyi konuşma ve geçinme. Sohbetler, sevilen hediyeler, sofrada konuşmak geliştirir.")],
+    [_t("Sohbet becerin"), t("sosyal"), _t("İnsanlarla iyi konuşma ve geçinme. Sohbetler, sevilen hediyeler, sofrada konuşmak geliştirir.")],
     [_t("Gözlem"), t("gozlem"), _t("Bahçeyi keşfet, avludan izle, ipuçlarını topla.")],
     [_t("Kuvvet · Cesaret"), t("kuvvet") + " · " + t("cesaret"), _t("Ferhad Ağa'yla talim, ⚔ işaretli cesur seçimler.")],
     [_t("İtibar"), R.itibar, _t("At yarışları, cesur ve adil kararlar.")],
@@ -76,12 +76,13 @@ export function showThrone() {
     [_t("Şehirdeki muhbirin"), R.muhbir ? _t("var ✓") : _t("yok"), _t("Şehirde her haberi duyan bir muhbirle gizlice buluş, güvenini kazan.")],
     [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehname, Siyer, Siyasetname, Hümayunname gibi kitaplar bitince bazı yolları kolaylaştırır. Kütüphanede kitabın üstünde yazar.")],
   ];
-  const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın yedi yolu var, her birinin bir bedeli.</span></div></div>`
+  const html = _t`<div class="ty-ways"><div><b>Şehzade yolu</b><span>Kütahya'da büyü. 1574 kışında baban ölür; Murad tahta çıkar ve kardeşlerini boğdurur. Tek sen kalırsın: tahtı ondan almanın birçok yolu var, her birinin bir bedeli.</span></div></div>`
     + `<p class="ty-now">${ready ? _t("✓ Öğrenme günlerin bitti: Bugün sekmesindeki \"Tahta çık\" düğmesiyle istediğin zaman tahta yürüyebilirsin. Ne kadar hazırlanırsan şansın o kadar yüksek.") : _t("Şu an öğrenme günlerindesin. Sarayın sırrını çözünce istediğin zaman tahta yürüyebilirsin.")}</p>`
     + _t`<h4 class="ni-g">O gece önüne çıkacak yollar</h4><div class="ty-opts">`
     + optRow(_t("🗡 Suikast"), O.suikast, _t("gözlem, siyaset, Murad'ın sarayındaki casusun, itibar"))
     + optRow(_t("⚗ Zehir"), O.zehir, _t("siyaset, gözlem, Murad'ın sarayındaki casusun, mutfaktaki dostların"))
     + optRow(_t("🙏 Abine yalvar"), O.yalvar, _t("sohbet becerin, ikna, Murad ve annenle yakınlık"))
+    + optRow(_t("🤝 Fermana uy, ağabeyine biat et"), O.biat, _t("Murad'la yakınlık, sofrada verdiğin söz, \"Merhamet ederim\" cevabı"))
     + optRow(_t("🤝 Sadık kal (bağışlanırsan)"), O.sadakat, _t("Murad'la yakınlık, sabır, ağabeyine verdiğin söz"))
     + optRow(_t("🗣 Din âlimlerini (ulema) Murad'a karşı çevir"), O.ulema, _t("ikna, siyaset, adil şehzade şöhreti, itibar"))
     + optRow(_t("🗣 Yeniçeriyi kışkırt"), O.yeniceri, _t("sohbet becerin, ikna, itibar"))

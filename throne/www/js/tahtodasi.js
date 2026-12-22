@@ -59,7 +59,7 @@ function showInfo() {
   <p>${esc(_t("Öne çıkan yönleri"))}: ${top || "—"}</p><p>${esc(_t("Şan"))} ${Math.round(k.pres || 0)} · ${esc(_t("Nizam"))} ${Math.round(C.nizam || 0)} · ${esc(_t("Huzursuzluk"))} ${Math.round((k.unrest || 0) * 100)}</p>
   <button type="button" class="b s" data-rwt="x">${esc(_t("Kapat"))}</button>`;
 }
-const TRN = { zeka: () => _t("Zekâ"), gozlem: () => _t("Gözlem"), sabir: () => _t("Sabır"), kuvvet: () => _t("Kuvvet"), dayaniklilik: () => _t("Dayanıklılık"), binicilik: () => _t("Binicilik"), cesaret: () => _t("Cesaret"), sosyal: () => _t("Sosyallik"), ikna: () => _t("İkna"), siyasi: () => _t("Siyaset") };
+const TRN = { zeka: () => _t("Zekâ"), gozlem: () => _t("Gözlem"), sabir: () => _t("Sabır"), kuvvet: () => _t("Kuvvet"), dayaniklilik: () => _t("Dayanıklılık"), binicilik: () => _t("Binicilik"), cesaret: () => _t("Cesaret"), sosyal: () => _t("Sohbet becerisi"), ikna: () => _t("İkna"), siyasi: () => _t("Siyaset") };
 export function openTaht(g, o = {}) {
   ensureDom(); T.g = g; T.go = o.go || null; T.onClose = o.onClose || null; T.open = true; T.t0 = performance.now(); T.info = false;
   $("rw-taht").hidden = false; $("rwt-info").hidden = true;

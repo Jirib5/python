@@ -8,7 +8,7 @@ import { $ } from "./util.js";
 const CARDS = () => [
   { i: "🕰", t: _t("Saat akar"), x: _t("Gün sabah başlar. Saat haritada akar; bir yere girince, biriyle konuşunca ya da bir pencere açıkken bekler.") },
   { i: "🗺", t: _t("Sarayda gez"), x: _t("Saray sekmesinde haritada bir yere dokun, \"Git\"e bas. Yürümek de vakit alır; uzak yerler daha uzun sürer.") },
-  { i: "📜", t: _t("Her iş seni büyütür"), x: _t("Ders zekânı, talim kuvvetini, sohbet sosyal becerini geliştirir. Hepsini Özellikler sekmesinde görürsün.") },
+  { i: "📜", t: _t("Her iş seni büyütür"), x: _t("Ders zekânı, talim kuvvetini, sohbet de insanlarla konuşma becerini geliştirir. Hepsini Özellikler sekmesinde görürsün.") },
   { i: "🌙", t: _t("Yorgunluk ve uyku"), x: _t("Zihnin ve bedenin yorulur; yorgunken işler az verir. Gece uyu. Akşam 19:00'da annenin sofrasına yetiş.") },
   { i: "🪙", t: _t("Akçe ve hediye"), x: _t("Harçlık, ödül ve görevlerle akçe kazanırsın. Çarşıdan alıp sevdiklerine hediye ver; gönüllerini kazan.") },
   { i: "☀", t: _t("Bugün sekmesi"), x: _t("Günün olayları, hedeflerin ve ilk günler rehberi burada. Rehber ilk gün sana yol gösterir; istemezsen kartındaki \"Gizle\"ye bas.") },

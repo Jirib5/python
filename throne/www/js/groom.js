@@ -86,7 +86,7 @@ export function groomHorse(cv, o = {}) {
   function nextStep(skipped) {
     if (skipped) { st.skipped++; gonul(-3); }
     st.done[st.step] = !skipped;
-    if (!skipped) { onEvent("step"); gonul(4); say(STEPS[st.step].name + " tamam!", "#BFE3A0"); }
+    if (!skipped) { onEvent("step"); gonul(4); say(_t`${STEPS[st.step].name} tamam!`, "#BFE3A0"); }
     st.step++; st.idle = 0;
     if (st.step >= STEPS.length) finish();
     else say(STEPS[st.step].tip, "#E8C27A");

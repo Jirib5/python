@@ -453,12 +453,13 @@ async function ali2(sc) {
 const yahyaHere = () => { const a = arc("casus"); return !(a.st >= 4 && (a.son === "teslim" || a.nasil === "kacti")); };
 sceneExtras.push((sc, place) => {
   if (place !== "baba" || !isBetween(480, 1080) || !yahyaHere()) return null;
-  return { text: _t("Kâtibin çırağı Yahya ile konuş (10 dk)"), fn: () => yahyaTalk(sc), small: true };
+  const dun = (S.w.flags || {}).yahya_gun === dayIndex();
+  return { text: _t("Kâtibin çırağı Yahya ile konuş (10 dk)"), fn: () => yahyaTalk(sc), small: true, disabled: dun, reason: dun ? _t("Yahya bugün defterine gömüldü. Yarın yine konuşursunuz.") : "" };
 });
 async function yahyaTalk(sc) {
   const a = arc("casus");
   const r = await sc.run({ title: _t("Kâtibin çırağı Yahya ile konuşuyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { gozlem: .2, sosyal: .1 } });
-  addCounter("yahya_konus");
+  (S.w.flags = S.w.flags || {}).yahya_gun = dayIndex(); addCounter("yahya_konus");
   let lines;
   if (a.st >= 4 && a.son === "cift") lines = [_t("Yahya kalemini bırakmadan fısıldıyor: \"Manisa'dan yeni mektup gelmedi, şehzadem. Gelince ilk size getiririm.\""), _t("Yahya göz kırpıyor: \"Dün Manisa'ya sizin istediğiniz mektubu gönderdim. Ağa hiç şüphelenmedi.\"")];
   else if (a.st >= 4 && a.son === "af") lines = [_t("Yahya önünde eğiliyor: \"Anam iyileşiyor, şehzadem. Her namazda size dua ediyor.\""), _t("Yahya hiç başını kaldırmadan yazıyor. \"Bir daha yanlış yapmayacağım, şehzadem. Söz verdim.\"")];

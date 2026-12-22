@@ -215,11 +215,12 @@ export function gainsText(res) {
   const parts = [];
   for (const id in res.gains) {
     const g = res.gains[id], n = TRAITS.find(t => t.id === id)?.name || id;
-    // Tam sayı göster: seviye atlandıysa "Zekâ 12→13", atlanmadıysa bir seviyenin yüzdesi ("Zekâ +%30")
+    // Eski ve yeni değer: "Zekâ 12,0 → 12,4"; tam puan atlandıysa yıldızla "★ Zekâ 12 → 13"
     const cur = S.p.traits[id], pre = cur - g, a = Math.floor(pre), b = Math.floor(cur);
     if (Math.abs(g) < 0.05) continue;
-    if (a !== b && typeof cur === "number") parts.push(n + " " + a + "→" + b);
-    else parts.push(n + (g > 0 ? " +%" : " −%") + Math.max(1, Math.round(Math.abs(g) * 100)));
+    if (a !== b && typeof cur === "number") parts.push("★ " + n + " " + a + " → " + b);
+    else if (typeof cur === "number" && num1(pre) !== num1(cur)) parts.push(n + " " + num1(pre) + " → " + num1(cur));
+    else parts.push(n + (g > 0 ? " +" : " −"));
   }
   if (res.itb) parts.push(_t("İtibar ") + (res.itb > 0 ? "+" : "−") + Math.abs(res.itb));
   if (!parts.length) return res.rep === 0 ? _t("Tekrar: Bugün bunu yeterince yaptın; kazanç yok.") : "";

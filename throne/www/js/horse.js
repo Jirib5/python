@@ -74,7 +74,7 @@ export function needBlock(it) {
   if (!it.need) return "";
   const n = it.need, tr = S.p.traits;
   if (n.kuvvet && !meets(tr.kuvvet || 0, n.kuvvet)) return _t("Bunu kaldıracak kolun yok.") + " " + needWord(_t("Kuvvet"), n.kuvvet, tr.kuvvet || 0) + _t(" Kılıç ve ok talimiyle gelişir.");
-  if (n.sosyal && !meets(tr.sosyal || 0, n.sosyal)) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\"") + " " + needWord(_t("Sosyal beceri"), n.sosyal, tr.sosyal || 0);
+  if (n.sosyal && !meets(tr.sosyal || 0, n.sosyal)) return _t("Terzi: \"Bu kaftanı taşımak için insan içinde rahat olmak gerekir, şehzadem.\"") + " " + needWord(_t("Sohbet becerisi"), n.sosyal, tr.sosyal || 0);
   if (n.binicilik && !meets(tr.binicilik || 0, n.binicilik)) return _t("Seyis Hasan bu atı sana vermez.") + " " + needWord(_t("Binicilik"), n.binicilik, tr.binicilik || 0);
   if (n.itibar && itibar() < n.itibar) return _t`İtibar ${n.itibar} gerekir (sende ${Math.floor(itibar())})`;
   return "";

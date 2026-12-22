@@ -1,8 +1,8 @@
 // Divan sahnesi: Kubbealtı'nda paşalar konuşur, sen karar verirsin.
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
-import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chancePct, chanceOf, scaledCost } from "./court.js";
+import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost } from "./court.js";
 import { $, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
@@ -61,7 +61,7 @@ function renderPanel() {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
-    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? "🎲 " + chancePct(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
+    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
     const full = c.t, cut = full.indexOf(": "), short = cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full;
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true">🔒 ${esc(c.t)}<small class="rwc-lk">${esc(lock)}</small></button>`;
     return `<button type="button" class="b${(c.main || i === 0) && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${esc(short)}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : ""}</button>`;
@@ -74,12 +74,14 @@ const HOW = {
   ikna: () => _t("İkna, İlim meclisinde tartışarak ve elçi gönderip kabul ederek gelişir."),
   siyasi: () => _t("Siyasi bilgi, \"Padişahın bir günü\"nde Divan'ı seçince ve divan kararlarıyla gelişir."),
   sabir: () => _t("Sabır, Divan'da uzun davaları dinledikçe ve kuşatmalarda gelişir."),
-  sosyal: () => _t("Sosyal beceri, \"Padişahın bir günü\"nde Harem'i seçince, elçilerle ve tebdil-i kıyafetle gelişir."),
+  sosyal: () => _t("Sohbet becerisi, \"Padişahın bir günü\"nde Harem'i seçince, elçilerle ve tebdil-i kıyafetle gelişir."),
   kuvvet: () => _t("Kuvvet, \"Padişahın bir günü\"nde Av ya da Ocak teftişiyle gelişir."),
   dayaniklilik: () => _t("Dayanıklılık, \"Padişahın bir günü\"nde Av'la gelişir."),
   binicilik: () => _t("Binicilik, \"Padişahın bir günü\"nde Av'la gelişir."),
   cesaret: () => _t("Cesaret, Av, Ocak teftişi ve seferde ordunun başında olmakla gelişir."),
 };
+// Şans: "🎲 10'da 3"
+const zarWord = p => { const n = Math.max(1, Math.min(9, Math.round(p * 10))); return isEN ? `🎲 ${n} in 10` : `🎲 10'da ${n}`; };
 function lockHelp(c) {
   const lock = c && choiceLock(CU.g, c); if (!lock) return;
   const k = c.need[0];
