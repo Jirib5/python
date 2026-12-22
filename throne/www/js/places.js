@@ -32,6 +32,7 @@ import { mapPending, mapNewsTitle } from "./harita.js";
 import { openShelf } from "./shelf.js";
 import { defineQuest, offerQuest, questTaken } from "./gorevler.js";
 import { callout, ART } from "./callout.js";
+import { huzurAc } from "./huzur.js";
 
 const ch = () => S.w.chapter;
 defineQuest("katip_defter", {
@@ -956,6 +957,9 @@ SCENES.avlu = () => {
 };
 
 // ============================================================ selamlık
+// baban dairesinde, uyanık ve divan kurulu değil: huzura çıkılabilir
+export const babaIceride = () => !fatherAway() && placeNow("baba") === "baba" && !(divanDay() && isBetween(420, 600)) && (isBetween(600, 780) || isBetween(1050, 1140));
+hooks.babaIceride = () => { try { return !!S && babaIceride(); } catch (e) { return false; } };
 SCENES.baba = () => {
   const sc = placeScene("baba", {
     intro: () => {
@@ -967,7 +971,7 @@ SCENES.baba = () => {
       if (!fatherAway() && isBetween(1230, 1260)) return _t("Selamlığın içinden ney sesi ve kahkahalar geliyor. Baban gece meclisinde, şairler ve musahipleriyle.");
       if (!fatherAway()) return mod() < 600
         ? _t("Bugün divan günü değil; baban sabah işlerini defterdarla görüyor. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
-        : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
+        : babaIceride() ? _t("Baban içeride. Çavuş eğiliyor: \"Haber vereyim mi, şehzadem?\"") : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
       if (divanDay() && mod() >= 420 && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda divanı kethüda Bayram Ağa topluyor; kâtipler minderleri diziyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
       if (isBetween(540, 750)) return _t("Selamlığın önünde dilekçeli köylüler birikmiş. Babanın minderi boş; kâtip Mehmed Efendi arzuhalleri sıraya diziyor.");
@@ -975,6 +979,7 @@ SCENES.baba = () => {
     },
     choices: () => {
       const list = [];
+      if (babaIceride()) list.push({ text: _t("Babanın huzuruna çık (20 dk)"), fn: huzur, main: !flag("huzur"), disabled: flag("huzur"), reason: flag("huzur") ? _t("Yarın yine gel.") : _t("Seni bekliyor.") });
       if (!fatherAway() && mod() < 600 && !divanDay() && dayIndex() > 0) list.push({ text: _t("Sabah işlerini kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
       const kd = c().katip_defter || 0;
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) {
@@ -991,6 +996,17 @@ SCENES.baba = () => {
     _t("Kâtip Mehmed Efendi divitini siliyor: \"Bugün yazacak çok ferman var, şehzadem. Elim kurudu.\""),
     _t("Kâtip başını sallıyor: \"Kütahya'nın vergi defterleri bitmez. Her köy bir dert.\""),
   ];
+  // Kapı açılır: babanla yüz yüze (huzur.js). Kapıdan dönersen gün yanmaz.
+  async function huzur() {
+    const soh = hooks.babaSohbet && hooks.babaSohbet(), o = await huzurAc({ gece: mod() > 1110, sohbet: soh }); if (!o.girdi) return sc.menu();
+    setFlag("huzur"); setFlag("baba_huzur"); addCounter("baba_huzur"); const kac = counter("baba_huzur"), sz = o.sohbet == null ? null : soh.a[o.sohbet], tr = { sosyal: .15 + o.selam * .05 }; if (o.akil) tr[o.akil] = (tr[o.akil] || 0) + .3; if (o.sinav != null) tr.siyasi = (tr.siyasi || 0) + [.1, .25, .5][o.sinav];
+    if (sz) for (const [k, n] of Object.entries(sz.tr)) tr[k] = (tr[k] || 0) + n;
+    const r = await sc.run({ title: _t("Babanın huzurundasın"), minutes: 20, kind: "sosyal", mental: 1, physical: 0, traits: tr, hemen: true, live: false });
+    if (sz) sz.rel.forEach(([d, n]) => changeRel("baba", d, n)); changeRel("baba", "sevgi", o.hal ? 2 : .5); changeRel("baba", "saygi", o.puan - 2); if (o.sinav === 2) changeRel("baba", "guven", 2);
+    const kese = kac === 3 || (o.bitti && o.puan >= 5); if (kese) earn(kac === 3 ? 20 : 12, _t("Babanın ihsanı:"));
+    journal(o.puan >= 4 ? _t("Babanın huzuruna çıktın; alnından öptü.") : _t("Babanın huzuruna çıktın."), "olay", ["baba"]);
+    sc.after(kese ? _t("Kapı ardından kapanıyor. Avucunda babanın verdiği küçük kese var.") : o.puan >= 3 ? _t("Kapı ardından kapanıyor. Babanın sesi hâlâ kulağında.") : _t("Kapı ardından kapanıyor. Babanın kaşları çatık kaldı."), r);
+  }
   async function listen() {
     const r = await sc.run({ title: _t("Kapı aralığından dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });
     setFlag("divan");

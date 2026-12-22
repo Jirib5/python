@@ -1,11 +1,12 @@
-// Saray mutfağı: öğünler (kısa süreli güç verir), Hüseyin Usta'dan tarif öğrenme (sıralama bulmacası),
+// Saray mutfağı: öğünler (kısa süreli güç verir), Hüseyin Usta'dan elinle yaparak tarif öğrenme,
 // bildiğin yemeği pişirip hediye etme, Ramazan'da iftar sofrası.
-import { _t, isEN } from "./i18n.js";
+import { _t } from "./i18n.js";
 import { S, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, addCounter } from "./state.js";
 import { growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
 import { has, take, ITEMS } from "./shop.js";
 import { holy } from "./calendar.js";
+import { ocakAc } from "./pisir.js";
 
 const fasting = () => { const h = holy(); return !!h && h.id === "ramazan" && isBetween(330, 1110); };
 
@@ -21,82 +22,62 @@ export const MEALS = [
     fx: () => { S.w.buff = { kind: "zihinsel", mul: 1.1, until: S.t + 180, name: _t("Şerbet") }; return { zeka: .1 }; }, note: _t("3 saat okuma ve derste kazanç +%10") },
 ];
 
-// ---------- tarifler: Hüseyin Usta öğretir.
-// Her adımın "unutulursa ne olur" cümlesi (m) vardır; her yemeğin kendine has, akla yatkın ama yanlış iki adımı (wrong) tezgâhta durur.
-// Şehzade sırayı sonuna kadar kendisi seçer; usta her seçime yüzüyle tepki verir; sonunda yemek ya olur ya da neden olmadığı söylenir.
-const st = (t, m) => ({ t, m });
-const bad = (t, b) => ({ t, b });
+// ---------- tarifler: Hüseyin Usta öğretir; adımların hareketleri pisir.js içinde (ADIM)
+const st = t => ({ t });
 export const RECIPES = [
   { id: "mercimek", dish: "y_corba", name: _t("Mercimek çorbası"), where: _t("tencere"), whereTo: _t("tencereye"), cost: 6,
-    steps: [st(_t("Soğanı tereyağında kavur"), _t("Soğanı kavurmadın: çorba kokusuz ve yavan oldu.")),
-      st(_t("Yıkanmış mercimeği ekle"), _t("Mercimeği koymadın: tencerede soğanlı su kaldı.")),
-      st(_t("Suyu koy, kısık ateşte kaynat"), _t("Su koymadın: mercimek tencerenin dibine yapışıp kömür oldu.")),
-      st(_t("Pişen mercimeği ezip süzgeçten geçir"), _t("Ezmedin: çorba taneli kaldı; saray çorbası böyle olmaz.")),
-      st(_t("Kimyon, nane serp; üstüne kızgın yağ gezdir"), _t("Son yağı ve naneyi unuttun: çorba soluk ve tatsız kaldı."))],
-    wrong: [bad(_t("Mercimeği şerbete yatır"), _t("Mercimeği şerbete yatırdın: çorba şekerli bir bulamaç oldu.")),
-      bad(_t("Tencereyi kapatıp fırına sür"), _t("Çorbayı fırına sürdün: kaynayacağına üstü kabuk bağladı."))] },
+    steps: [st(_t("Soğanı tereyağında kavur")),
+      st(_t("Yıkanmış mercimeği ekle")),
+      st(_t("Suyu koy, kısık ateşte kaynat")),
+      st(_t("Pişen mercimeği ezip süzgeçten geçir")),
+      st(_t("Kimyon, nane serp; üstüne kızgın yağ gezdir"))] },
   { id: "borek", dish: "y_borek", name: _t("Su böreği"), where: _t("fırın"), whereTo: _t("fırına"), cost: 10,
-    steps: [st(_t("Hamuru yumurtayla yoğurup dinlendir"), _t("Hamuru dinlendirmedin: yufkalar açılırken yırtıldı.")),
-      st(_t("Yufkaları oklavayla ince aç"), _t("Yufka açmadın: kalın hamur parçalarıyla börek olmaz.")),
-      st(_t("Yufkaları kaynar suda haşla, soğuk suya al"), _t("Yufkaları haşlamadın: su böreği değil, kuru bir börek çıktı.")),
-      st(_t("Tepsiye yağlı yufka ve peyniri kat kat diz"), _t("Peyniri koymadın: içi bomboş, kat kat hamur oldu.")),
-      st(_t("Fırında üstü kızarana dek pişir"), _t("Fırına vermedin: yufkalar çiğ kaldı."))],
-    wrong: [bad(_t("Yufkaları şerbete batır"), _t("Yufkaları şerbete batırdın: tuzlu peynirle şekerli hamur birbirine küstü.")),
-      bad(_t("Peyniri kızgın yağda erit"), _t("Peyniri kızgın yağda eritip yaktın: börek acı bir koku saldı."))] },
+    steps: [st(_t("Hamuru yumurtayla yoğurup dinlendir")),
+      st(_t("Yufkaları oklavayla ince aç")),
+      st(_t("Yufkaları kaynar suda haşla, soğuk suya al")),
+      st(_t("Tepsiye yağlı yufka ve peyniri kat kat diz")),
+      st(_t("Fırında üstü kızarana dek pişir"))] },
   { id: "tandir", dish: "y_tandir", name: _t("Kuzu tandır"), where: _t("tandır"), whereTo: _t("tandıra"), cost: 18,
-    steps: [st(_t("Kuzuyu tuz ve kekikle ov"), _t("Eti tuzlamadın: kuzu yavan kaldı.")),
-      st(_t("Tandırı odunla iyice kızdır"), _t("Tandırı kızdırmadın: et pişmedi, içi kanlı kaldı.")),
-      st(_t("Dibe yağ tavası koy, közü kenara çek"), _t("Yağ tavası koymadın: damlayan yağ közü alevlendirdi, etin dışı yandı.")),
-      st(_t("Eti çengele asıp tandırın ağzını hamurla kapat"), _t("Tandırın ağzını kapatmadın: buhar kaçtı, et kurudu.")),
-      st(_t("Sabaha kadar kendi yağında pişir"), _t("Sabırsızlanıp erken çıkardın: et kemikten ayrılmadı."))],
-    wrong: [bad(_t("Eti tokmakla dövüp incelt"), _t("Eti dövüp incelttin: tandır değil, kurumuş bir et yaprağı çıktı.")),
-      bad(_t("Eti kaynar suda haşla"), _t("Eti haşladın: bütün lezzet suya geçti, yavan bir haşlama oldu."))] },
+    steps: [st(_t("Kuzuyu tuz ve kekikle ov")),
+      st(_t("Tandırı odunla iyice kızdır")),
+      st(_t("Dibe yağ tavası koy, közü kenara çek")),
+      st(_t("Eti çengele asıp tandırın ağzını hamurla kapat")),
+      st(_t("Sabaha kadar kendi yağında pişir"))] },
   { id: "baklava", dish: "y_baklava", name: _t("Baklava"), where: _t("fırın"), whereTo: _t("fırına"), cost: 14,
-    steps: [st(_t("Hamuru yoğurup yufkaları incecik aç"), _t("Yufka açmadın: kalın bir hamur tabakası oldu.")),
-      st(_t("Tepsiye her katı tereyağıyla yağlayıp diz"), _t("Katları yağlamadın: yufkalar birbirine yapıştı, kıtır olmadı.")),
-      st(_t("Ortasına bol Antep fıstığı serp"), _t("Fıstığı unuttun: şerbetli hamur oldu, baklava değil!")),
-      st(_t("Üst katları dizip baklava diliminde kes"), _t("Baklava diliminde kesmedin: dümdüz bir hamur çıktı, dilim dilim olmadı.")),
-      st(_t("Fırında altın rengi olana dek pişir"), _t("Fırına vermedin: çiğ hamurun üstüne şerbet döküldü.")),
-      st(_t("Sıcak baklavaya soğuk şerbeti dök"), _t("Şerbeti dökmedin: kuru, kırılgan bir yufka yığını oldu."))],
-    wrong: [bad(_t("Baklavayı tencerede kaynat"), _t("Baklavayı tencerede kaynattın: yufkalar lapa oldu. Baklava fırında pişer!")),
-      bad(_t("Kaynar şerbeti sıcak baklavaya dök"), _t("Sıcak şerbeti sıcak baklavaya döktün: yufkalar sırılsıklam oldu. Biri sıcaksa öbürü soğuk olmalı."))] },
+    steps: [st(_t("Hamuru yoğurup yufkaları incecik aç")),
+      st(_t("Tepsiye her katı tereyağıyla yağlayıp diz")),
+      st(_t("Ortasına bol Antep fıstığı serp")),
+      st(_t("Üst katları dizip baklava diliminde kes")),
+      st(_t("Fırında altın rengi olana dek pişir")),
+      st(_t("Sıcak baklavaya soğuk şerbeti dök"))] },
   { id: "zerde", dish: "y_zerde", name: _t("Zerde"), where: _t("kazan"), whereTo: _t("kazana"), cost: 10, need: "safran",
-    steps: [st(_t("Pirinci yıkayıp bol suda haşla"), _t("Pirinci haşlamadın: kâsede çiğ taneler kaldı.")),
-      st(_t("Safranı ılık suda bekletip ekle"), _t("Safransız zerde olmaz: bembeyaz, sulu bir sütlaç gibi kaldı.")),
-      st(_t("Balı ve şekeri katıp kaynat"), _t("Şeker koymadın: tatsız, sarı bir lapa oldu.")),
-      st(_t("Nişastayla koyulaştır"), _t("Koyulaştırmadın: zerde kâsede su gibi aktı.")),
-      st(_t("Kâselere dök, nar ve fıstıkla süsle"), _t("Süslemeyi unuttun: tadı yerinde ama sofraya çıkacak gibi değil."))],
-    wrong: [bad(_t("Pirinci tereyağında kavurup kekik serp"), _t("Pirinci kekikle kavurdun: tatlı yerine pilav kokulu bir şey oldu.")),
-      bad(_t("Kâseleri tandıra sür"), _t("Kâseleri tandıra sürdün: zerde kaynayıp taştı, kâseler çatladı."))] },
+    steps: [st(_t("Pirinci yıkayıp bol suda haşla")),
+      st(_t("Safranı ılık suda bekletip ekle")),
+      st(_t("Balı ve şekeri katıp kaynat")),
+      st(_t("Nişastayla koyulaştır")),
+      st(_t("Kâselere dök, nar ve fıstıkla süsle"))] },
   { id: "pilav", dish: "y_pilav", name: _t("Etli pilav"), where: _t("tencere"), whereTo: _t("tencereye"), cost: 12,
-    steps: [st(_t("Pirinci ılık tuzlu suda bekletip süz"), _t("Pirinci bekletmedin: nişastası atılmadı, pilav lapa oldu.")),
-      st(_t("Kuşbaşı kuzuyu tereyağında kavur"), _t("Eti kavurmadın: pilavda çiğ et parçaları kaldı.")),
-      st(_t("Pirinci ekleyip şeffaflaşana dek çevir"), _t("Pirinci kavurmadın: taneler birbirine yapıştı.")),
-      st(_t("Sıcak et suyunu koy, suyunu çekene dek pişir"), _t("Et suyu koymadın: pirinç dibe tuttu, yandı.")),
-      st(_t("Ocaktan alıp üstüne bez örterek demlendir"), _t("Demlendirmedin: pilav tane tane olmadı, ortası diri kaldı."))],
-    wrong: [bad(_t("Pirinci şerbetle kaynat"), _t("Pirinci şerbetle kaynattın: tuzlu kuzuyla şekerli pirinç olmadı.")),
-      bad(_t("Pirinci tandırda çengele as"), _t("Pirinci çengele asmaya kalktın: taneler tandırın dibine döküldü."))] },
+    steps: [st(_t("Pirinci ılık tuzlu suda bekletip süz")),
+      st(_t("Kuşbaşı kuzuyu tereyağında kavur")),
+      st(_t("Pirinci ekleyip şeffaflaşana dek çevir")),
+      st(_t("Sıcak et suyunu koy, suyunu çekene dek pişir")),
+      st(_t("Ocaktan alıp üstüne bez örterek demlendir"))] },
   { id: "keskek", dish: "y_keskek", name: _t("Keşkek"), where: _t("kazan"), whereTo: _t("kazana"), cost: 12,
-    steps: [st(_t("Aşurelik buğdayı bir gece suda beklet"), _t("Buğdayı bekletmedin: taneler sabaha kadar pişmedi.")),
-      st(_t("Buğdayı ve kuzuyu kazanda saatlerce kaynat"), _t("Kaynatmadın: buğday çiğ, et sert kaldı.")),
-      st(_t("Kemikleri ayıklayıp eti didikle"), _t("Kemikleri ayıklamadın: misafirin dişi kemiğe dayandı.")),
-      st(_t("Tokmakla uzun uzun döv"), _t("Dövmedin: keşkek değil, etli buğday çorbası oldu.")),
-      st(_t("Üstüne kızgın tereyağı ve kimyon gezdir"), _t("Yağı gezdirmedin: keşkek kuru ve soluk kaldı."))],
-    wrong: [bad(_t("Yufka açıp araya diz"), _t("Keşkeğe yufka dizdin: ortaya ne börek ne keşkek çıktı.")),
-      bad(_t("Buğdayı tandırda kavur"), _t("Buğdayı tandırda kavurdun: taneler taş gibi sertleşti."))] },
+    steps: [st(_t("Aşurelik buğdayı bir gece suda beklet")),
+      st(_t("Buğdayı ve kuzuyu kazanda saatlerce kaynat")),
+      st(_t("Kemikleri ayıklayıp eti didikle")),
+      st(_t("Tokmakla uzun uzun döv")),
+      st(_t("Üstüne kızgın tereyağı ve kimyon gezdir"))] },
   { id: "sarma", dish: "y_sarma", name: _t("Yaprak sarması"), where: _t("tencere"), whereTo: _t("tencereye"), cost: 10,
-    steps: [st(_t("Asma yapraklarını haşlayıp saplarını ayıkla"), _t("Yaprakları haşlamadın: sararken çatır çatır yırtıldılar.")),
-      st(_t("Pirinci soğan, kuş üzümü ve fıstıkla zeytinyağında kavur"), _t("İç harcı hazırlamadın: yapraklar bomboş sarıldı.")),
-      st(_t("Harcı yaprağa koyup parmak inceliğinde sar"), _t("Sarmadın: tencerede yaprak ve pirinç ayrı ayrı yüzüyor.")),
-      st(_t("Tencereye sıkı diz, üstüne bir tabak kapat"), _t("Üstüne tabak koymadın: sarmalar kaynarken açıldı.")),
-      st(_t("Az suyla kısık ateşte pişir, soğuk sun"), _t("Pişirmedin: pirinç çiğ, yaprak sert kaldı."))],
-    wrong: [bad(_t("Sarmaları tokmakla döv"), _t("Sarmaları dövdün: ezilip yeşil bir lapaya döndüler.")),
-      bad(_t("Yaprakları şerbete batır"), _t("Yaprakları şerbete batırdın: ekşi yaprakla şeker birbirini tutmadı."))] },
+    steps: [st(_t("Asma yapraklarını haşlayıp saplarını ayıkla")),
+      st(_t("Pirinci soğan, kuş üzümü ve fıstıkla zeytinyağında kavur")),
+      st(_t("Harcı yaprağa koyup parmak inceliğinde sar")),
+      st(_t("Tencereye sıkı diz, üstüne bir tabak kapat")),
+      st(_t("Az suyla kısık ateşte pişir, soğuk sun"))] },
 ];
 const recipes = () => (S.w.recipes ||= {});
 export const knowsRecipe = id => !!recipes()[id];
 
-function shuffled(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } if (b.every((x, i) => x === a[i])) b.push(b.shift()); return b; }
 
 sceneExtras.push((sc, place) => {
   if (place !== "mutfak" || !isBetween(300, 1260)) return null;
@@ -112,7 +93,7 @@ sceneExtras.push((sc, place) => {
   const left = RECIPES.filter(r => !knowsRecipe(r.id));
   if (left.length) out.push({
     text: _t("Hüseyin Usta'dan bir tarif öğren (45 dk)"), disabled: flag("mutfak_tarif"),
-    reason: flag("mutfak_tarif") ? _t("Hüseyin Usta bugün bir tarif öğretti; ikincisine kazanlar müsait değil.") : _t("Adımları sonuna kadar sen seçersin; usta her seçimine tepki verir. Bir kez ipucu isteyebilirsin."),
+    reason: flag("mutfak_tarif") ? _t("Hüseyin Usta bugün bir tarif öğretti; ikincisine kazanlar müsait değil.") : _t("Ocağın başına sen geçersin."),
     fn: () => learnMenu(sc, left),
   });
   // pişir
@@ -162,52 +143,15 @@ function learnMenu(sc, left) {
       fn: () => learn(sc, r) };
   }), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
 }
+// Öğrenmek okumak değil yapmaktır: her adımı ocak başında kendi elinle yaparsın (pisir.js). Yarıda bırakırsan gün yanmaz.
 async function learn(sc, r) {
+  const o = await ocakAc(r); if (!o) return sc.menu();
   if (r.need) take(r.need);
-  setFlag("mutfak_tarif");
-  const N = r.steps.length, pool = shuffled([...r.steps.map(x => x.t), ...r.wrong.map(x => x.t)]);
-  const order = [], said = [];
-  let hint = 1;
-  // Usta her seçime yüzüyle tepki verir: doğruysa başını sallar, vakitsizse kaşını kaldırır, yanlışsa yüzünü buruşturur.
-  const NOD = [_t("Usta başını sallıyor: \"Hah, şöyle.\""), _t("Usta gülümsüyor: \"Aferin, el yatkın.\""), _t("Usta kepçeyi uzatıyor: \"Doğru, devam.\"")];
-  const EARLY = [_t("Usta kaşını kaldırıyor: \"Şimdi mi? Peki, siz bilirsiniz…\""), _t("Usta bir şey diyecek oluyor, sonra susuyor.")];
-  const WRONG = [_t("Usta yüzünü buruşturuyor: \"Bunu hiç görmedim, şehzadem…\""), _t("Usta elini alnına koyuyor: \"Ah, ah…\"")];
-  const ask = () => {
-    const i = order.length;
-    let t = _t("Tezgâhta ") + r.name + _t(" için malzemeler hazır. Hüseyin Usta kollarını kavuşturmuş, izliyor.\n\n");
-    if (order.length) t += order.map((s, k) => (k + 1) + ". " + s).join("\n") + "\n\n";
-    if (said.length) t += said[said.length - 1] + "\n\n";
-    t += isEN ? "Step " + (i + 1) + " of " + N + ": what comes next?" : (i + 1) + "/" + N + _t(". adım: şimdi ne yapılır?");
-    sc.setText(t);
-    const ch = pool.filter(s => !order.includes(s)).map(s => ({ text: s, fn: () => stepPick(s) }));
-    if (hint) ch.push({ text: _t("Ustaya sor (1 hakkın var)"), small: true, fn: () => { hint = 0; said.push(_t("Usta fısıldıyor: \"Şimdi sırada şu var: ") + r.steps[i].t + _t(".\"")); ask(); } });
-    sc.setChoices(ch);
-  };
-  const stepPick = s => {
-    const i = order.length;
-    order.push(s);
-    const good = r.steps[i] && r.steps[i].t === s, isStep = r.steps.some(x => x.t === s);
-    said.push(good ? NOD[i % NOD.length] : isStep ? EARLY[i % EARLY.length] : WRONG[i % WRONG.length]);
-    if (order.length < N) return ask();
-    finish();
-  };
-  const finish = async () => {
-    const ok = order.every((s, k) => r.steps[k].t === s);
-    if (!ok) {
-      // ne oldu? önce yanlış adım, sonra unutulan adım, en son sırası karışan adım
-      const w = r.wrong.filter(x => order.includes(x.t)).map(x => x.b), miss = r.steps.filter(x => !order.includes(x.t)).map(x => x.m);
-      const k = order.findIndex((s, j) => r.steps[j].t !== s);
-      const all = [...w, ...miss], why = all.length ? all.slice(0, 3).join(" ") : _t("Sırayı karıştırdın: \"") + r.steps[k].t + _t("\" vaktinden önce ya da sonra yapıldı.");
-      const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });
-      journal(r.name + _t(" tarifinde yanıldın: ") + why, "olay", ["mutfak"]);
-      return sc.after(_t("Yarım saat sonra Hüseyin Usta ") + r.whereTo + _t(" bakıp başını sallıyor.\n\n") + why + _t("\n\nDoğrusu şöyleydi:\n") + r.steps.map((x, j) => (j + 1) + ". " + x.t).join("\n") + _t("\n\nUsta gülüyor: \"Aşçılık sabır işidir. Yarın yine deneriz.\""), res);
-    }
-    const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 45, kind: "zihinsel", mental: 2, physical: 3, traits: { sabir: .35, gozlem: .25 }, rep: "mutfak" });
-    recipes()[r.id] = 1; S.w.inv[r.dish] = (S.w.inv[r.dish] || 0) + 1; addCounter("tarif");
-    journal(_t("Hüseyin Usta'dan tarif öğrendin: ") + r.name + ".", "bilgi", ["mutfak"]);
-    sc.after(_t("Hüseyin Usta kaşığı daldırıp tadına bakıyor, gözlerini kapatıyor: \"Maşallah! Sarayın aşçıbaşısı olacakmışsınız, şehzadem.\"\n\nTarifi öğrendin: ") + r.name + _t(". Bir kap heybene girdi; birine hediye edebilirsin. Artık her gün mutfakta pişirebilirsin."), res);
-  };
-  ask();
+  setFlag("mutfak_tarif"); const n = o.yildiz === 3 ? 2 : 1;
+  const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 45, kind: "zihinsel", mental: 2, physical: 3, traits: { sabir: .2 + o.yildiz * .08, gozlem: .1 + o.yildiz * .07 }, rep: "mutfak", hemen: true, live: false });
+  recipes()[r.id] = 1; S.w.inv[r.dish] = (S.w.inv[r.dish] || 0) + n; addCounter("tarif");
+  journal(_t("Hüseyin Usta'dan tarif öğrendin: ") + r.name + ".", "bilgi", ["mutfak"]);
+  sc.after([_t("Hüseyin Usta: \"Ocağa alışırsınız, şehzadem. Yine de yenir.\""), _t("Hüseyin Usta kaşığı yalıyor: \"Eliniz yatkın, şehzadem.\""), _t("Hüseyin Usta gözlerini kapatıyor: \"Maşallah! Bunu ben bile böyle yapamam.\"")][o.yildiz - 1] + "\n\n" + r.name + (n > 1 ? _t(": iki kap heybende.") : _t(": bir kap heybende.")), res);
 }
 function cookMenu(sc, known) {
   sc.setText(_t("Hangi yemeği pişireceksin? Kilerci istediğin malzemeyi çıkarıyor."));
@@ -217,11 +161,12 @@ function cookMenu(sc, known) {
   }), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
 }
 async function cook(sc, r) {
+  const o = await ocakAc(r, { kisa: true }); if (!o) return sc.menu();
   if (r.need) take(r.need);
   setFlag("mutfak_pisir");
   const ing = ITEMS.find(i => i.ing === r.id && has(i.id));
   if (ing) take(ing.id);
-  const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 40, kind: "zihinsel", mental: 2, physical: 2, traits: { sabir: .2 }, rep: "mutfak" });
+  const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 40, kind: "zihinsel", mental: 2, physical: 2, traits: { sabir: .1 + o.yildiz * .05 }, rep: "mutfak", hemen: true, live: false });
   const n = ing ? 2 : 1;
   S.w.inv[r.dish] = (S.w.inv[r.dish] || 0) + n;
   journal(_t("Mutfakta pişirdin: ") + r.name + ".", "olay", ["mutfak"]);

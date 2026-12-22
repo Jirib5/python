@@ -164,7 +164,7 @@ export function makeScene(def) {
     document.querySelectorAll("#sc-choices button, #sc-cik button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     // Konuşma bekletmez: "konuşuyorsunuz" sahnesi oynamaz, söz baloncukta hemen çıkar
-    if (talky && !a.anim && !a.mode && a.minutes <= 30) a = { ...a, hemen: true, live: false };
+    if (talky && !a.anim && !a.mode && a.minutes <= 60) a = { ...a, hemen: true, live: false };
     if (!a.anim && a.live !== false) { // her işin canlı bir sahnesi olur
       const mode = a.mode || (sc.speaker ? "konus" : /havuz|pool/i.test(a.title) ? "havuz" : /taşı|indir|yük|carry|unload|load/i.test(a.title) ? "tasi" : a.kind === "sosyal" ? "konus" : /yürü|keşf|koş|topluyor|walk|explor|run|gather|pick/i.test(a.title) ? "yuru"
         : /yıkan|terli|bath|wash|sweat/i.test(a.title) ? "buhar" : a.kind === "zihinsel" ? "kalem" : "toz");

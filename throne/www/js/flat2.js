@@ -319,8 +319,17 @@ export function addScenes(SC, H) {
     if (tk) { const [bx, by] = tk, k = 0.5 + 0.5 * Math.sin(t * 3); ctx.fillStyle = "rgba(250,244,230,.95)"; ctx.beginPath(); ctx.ellipse(bx, by - 26, 26, 16, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx - 4, by - 12); ctx.lineTo(bx + 4, by - 12); ctx.lineTo(bx, by - 2); ctx.fill();
       for (let i = 0; i < 3; i++) E(ctx, `rgba(60,40,30,${0.4 + 0.5 * ((Math.floor(t * 3) + i) % 3 === 0 ? 1 : 0)})`, bx - 10 + i * 10, by - 26, 3.4, 3.4); }
   }
+  // aralık kapıdan görünen divanhane: halı yolu, sütunlar, dipte baban
+  const babaUzakta = (ctx, t) => {
+    ctx.fillStyle = "#3a1218"; ctx.fillRect(456, 176, 288, 384); ctx.fillStyle = "#5a1f26"; ctx.fillRect(520, 230, 160, 250); ctx.fillStyle = "#1f567c"; ctx.fillRect(520, 390, 160, 90);
+    ctx.fillStyle = "#33190f"; ctx.beginPath(); ctx.moveTo(520, 480); ctx.lineTo(680, 480); ctx.lineTo(756, 562); ctx.lineTo(444, 562); ctx.fill(); ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.moveTo(570, 480); ctx.lineTo(630, 480); ctx.lineTo(664, 562); ctx.lineTo(536, 562); ctx.fill(); ctx.fillStyle = "#8a1f2b"; ctx.beginPath(); ctx.moveTo(574, 480); ctx.lineTo(626, 480); ctx.lineTo(657, 562); ctx.lineTo(543, 562); ctx.fill();
+    const g = ctx.createRadialGradient(600, 400, 4, 600, 400, 130); g.addColorStop(0, "rgba(255,190,100,.75)"); g.addColorStop(1, "rgba(255,150,60,0)"); ctx.fillStyle = g; ctx.fillRect(456, 270, 288, 260);
+    ctx.fillStyle = "#e3bd5c"; ctx.beginPath(); ctx.moveTo(538, 322); ctx.quadraticCurveTo(560, 284, 600, 270); ctx.quadraticCurveTo(640, 284, 662, 322); ctx.fill(); for (const x of [540, 656]) ctx.fillRect(x, 320, 5, 160);
+    seated(ctx, 600, 478, 128, { robe: "#7a1f2b", trim: "#E8C27A", rank: "padisah", beard: "#a8562e", beardLen: 1.2, t, seed: 2.6, dir: 0, cushion: "#a8402c" });
+    for (const x of [488, 712]) { ctx.fillStyle = "#6a2c2c"; ctx.fillRect(x - 13, 200, 26, 340); ctx.fillStyle = "#b8893a"; ctx.fillRect(x - 18, 526, 36, 14); ctx.fillRect(x - 17, 226, 34, 9); const f = Math.sin(t * 9 + x) * 2; ctx.fillStyle = "#ffb43a"; ctx.beginPath(); ctx.ellipse(x + (x < 600 ? 30 : -30) + f * 0.4, 400, 4, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = "#b8893a"; ctx.fillRect(x + (x < 600 ? 28 : -32), 410, 4, 130); }
+  };
   SC.baba = c => {
-    const { ctx, t } = c, open = !!c.o.open;
+    const { ctx, t } = c, ic = !!(H.hooks && H.hooks.babaIceride && H.hooks.babaIceride()), open = ic || !!c.o.open;
     if (H.hooks && H.hooks.divan) return divanRoom(c, H.hooks.divan);
     c.o.bg ? c.o.bg(c) : R(ctx, "#5a1a24", 0, 0, 1200, 560);
     // yanlarda kafesli pencereler
@@ -332,7 +341,7 @@ export function addScenes(SC, H) {
     // büyük çift kanatlı kapı
     ctx.fillStyle = "#c9a24a"; ctx.beginPath(); archPath(ctx, 440, 760, 160, 250, 560); ctx.closePath(); ctx.fill();
     ctx.fillStyle = open ? "#2a120c" : "#4a2a18"; ctx.beginPath(); archPath(ctx, 456, 744, 176, 258, 560); ctx.closePath(); ctx.fill();
-    if (open) { ctx.save(); ctx.beginPath(); archPath(ctx, 456, 744, 176, 258, 560); ctx.clip(); const g = ctx.createRadialGradient(600, 420, 20, 600, 420, 260); g.addColorStop(0, "rgba(255,210,140,.35)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(456, 176, 288, 384); ctx.restore(); }
+    if (open) { ctx.save(); ctx.beginPath(); archPath(ctx, 456, 744, 176, 258, 560); ctx.clip(); const g = ctx.createRadialGradient(600, 420, 20, 600, 420, 260); g.addColorStop(0, "rgba(255,210,140,.35)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(456, 176, 288, 384); if (ic) babaUzakta(ctx, t); ctx.restore(); }
     else {
       ctx.strokeStyle = "#2a160c"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(600, 186); ctx.lineTo(600, 560); ctx.stroke();
       for (const x of [480, 620]) for (let r = 0; r < 3; r++) { ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(x + 8, 290 + r * 88, 104, 72); }

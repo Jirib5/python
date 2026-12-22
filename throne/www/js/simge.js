@@ -50,7 +50,7 @@ const Y = {
 export const simgeSvg = (ad, cls = "") => `<svg class="sm${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${Y[ad] || Y.baklava}</svg>`;
 // yazıdan simge: ilk uyan kazanır (Türkçe ve İngilizce)
 const KURAL = [
-  [/^\s*★/, "yildiz"], [/Vazgeç|^Geri|Never ?mind|^Back/i, "geri"], [/^Ayrıl|çık$|^Leave/i, "cik"],
+  [/huzuruna çık|before your father/i, "tac"], [/^baklava$/i, "baklava"], [/böreği|börek|tandır|zerde|pilav|keşkek|sarma|çorbası|soup|pilaf|vine leaves/i, "tabak"], [/^\s*★/, "yildiz"], [/Vazgeç|^Geri|Never ?mind|^Back/i, "geri"], [/^Ayrıl|çık$|^Leave/i, "cik"],
   [/\bzar\b|mangala|dice/i, "zar"], [/düello|kılıç|cirit|duel|sword|javelin/i, "kilic"], [/\bok\b|okmeydan|okçu|archery|arrow|\bbow\b/i, "ok"], [/🏹|\bava\b|\bavı?\b|avlan|hunt/i, "av"],
   [/tımar|kaşağı|groom/i, "firca"], [/yulaf|arpa|yemle|oats|barley/i, "yem"], [/koşu|\bat\b|atlar|kırat|\bbin\b|horse|\bride\b|race/i, "at"], [/koş|\brun\b/i, "kos"],
   [/defter|kitap|\boku\b|okuma|siyâset|book|read|ledger/i, "kitap"], [/mektup|yolla|letter|send/i, "mektup"], [/harita|\bmap\b/i, "harita"], [/yatağ|uyu|\bbed\b|sleep/i, "yatak"], [/sedir|uzan|dinlen|\brest\b|lie down/i, "sedir"], [/gardırop|gardırob|kaftan|giyin|wardrobe/i, "kaftan"],

@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.58.0: Babanın huzuru ve ocak başı
+
+- Babanın huzuru baştan yapıldı: kapı açılır, sütunlu salonda yürürsün, asa vurunca selam verirsin; baban tahtgâhında seni karşılar, konuşur, akıl verir, seni sınar.
+- Selamlıkta kapı aralıkken baban artık içeride görünür.
+- Tarif öğrenmek artık elle: karıştır, dök, yoğur, aç, kes, serp, pişir. Sekiz yemeğin her adımının kendi hareketi, sesi ve müziği var.
+- Konuşmalar bir saate kadar olanlarda da beklemeden başlar.
+
 ## 1.57.0: Gerçek kitap, simgeli düğmeler
 
 - **Gerçek kitap:** kütüphanede seçtiğin kitap raftan süzülüp önünde açılır; sayfaları parmağınla çevirirsin, okudukça mürekkep belirir. Çevre bulanıktır, "Oku" düğmesi kitabın altında, bulanık alandadır.

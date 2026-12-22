@@ -89,18 +89,8 @@ const TALKS = [
         res: _t("Baban başını iki yana sallıyor: \"Bu kapıyı açar, içeride tutmaz. Soy bir kez işe yarar; sonrası senin elinde.\"") },
     ] },
 ];
-function fatherTalk(sc) {
-  const i = counter("baba_huzur") % TALKS.length, tk = TALKS[i];
-  sc.setText(tk.q);
-  sc.setChoices(tk.a.map(a => ({ text: a.text, fn: async () => {
-    const r = await sc.run({ title: _t("Babanla konuşuyorsun"), minutes: 20, kind: "sosyal", mental: 2, physical: 0, traits: a.tr, who: "baba" });
-    setFlag("baba_huzur"); addCounter("baba_huzur");
-    a.rel.forEach(([d, n]) => changeRel("baba", d, n));
-    if (counter("baba_huzur") === 1) journal(_t("Akşamüstü babanın dairesinde oturup konuştunuz. Seni bir çocuk gibi değil, bir bey gibi dinledi."), "aile", ["baba"]);
-    if (counter("baba_huzur") === 3) { earn(20, _t("Babanın verdiği kese:")); journal(_t("Baban üçüncü sohbetinizin sonunda eline bir kese tutuşturdu: \"Harca ama say.\""), "aile", ["baba"]); }
-    sc.after(a.res + (counter("baba_huzur") === 3 ? _t("\n\nKalkarken eline bir kese tutuşturuyor: \"Harca ama say.\"") : ""), r);
-  } })));
-}
+// Huzur sahnesi (huzur.js) bu sohbetlerden sıradakini açar; sonucu places.js işler
+hooks.babaSohbet = () => TALKS[counter("baba_huzur") % TALKS.length];
 (hooks.dailyMore = hooks.dailyMore || []).push(
   () => !fatherAway() && !flag("baba_huzur") && mod() < 1140 ? { id: "babahuzur", title: _t("Akşamüstü babanın huzuruna çık"), place: "baba", from: 1050, to: 1140 } : null);
 // Gece meclisi: şairler ve sazendeler. Baban şiire düşkün.
@@ -112,10 +102,6 @@ const MECLIS = [
 sceneExtras.push((sc, place) => {
   if (place !== "baba") return null;
   const out = [];
-  if (!fatherAway() && isBetween(1050, 1140)) {
-    out.push(flag("baba_huzur") ? lock(_t("Babanın huzuruna çık"), _t("Bugün babanla konuştun. \"Yarın yine gel, aslanım.\""))
-      : { text: _t("★ Babanın huzuruna çık"), main: true, reason: _t("Akşamüstü dairesinde; seni kabul eder."), fn: () => fatherTalk(sc) });
-  }
   if (!fatherAway() && isBetween(1230, 1260)) {
     out.push(flag("meclis") ? lock(_t("Babanın meclisini dinle"), _t("Bu gece yeterince dinledin."))
       : { text: _t("Babanın gece meclisini dinle (20 dk)"), fn: async () => {
