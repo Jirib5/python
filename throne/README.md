@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.57.0: Gerçek kitap, simgeli düğmeler
+
+- **Gerçek kitap:** kütüphanede seçtiğin kitap raftan süzülüp önünde açılır; sayfaları parmağınla çevirirsin, okudukça mürekkep belirir. Çevre bulanıktır, "Oku" düğmesi kitabın altında, bulanık alandadır.
+- **Simgeli düğmeler:** her seçeneğin yanında işini gösteren küçük bir simge ya da konuşacağın kişinin yüzü var. "Ayrıl" başlığın yanına alındı, seçenekler ekrana daha çok sığıyor.
+- **Padişahlık zamanı:** hız ve durdurma düğmeleri kalktı; zaman şehzadelikteki gibi kendiliğinden akar.
+
 ## 1.56.0: Galata'dan uçuş
 
 - **Galata'dan uçuş:** baharda ve yazın kartal kanadıyla Galata Kulesi'nden atlarsın. Parmağını yukarı aşağı çeker, sıcak rüzgâr halkalarıyla yükselir, leyleklerden kaçar, Boğaz'ı geçip Üsküdar'a inersin. Düşersen balıkçılar seni ağla toplar.

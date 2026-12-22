@@ -22,6 +22,7 @@ import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
 import { parseDialog, makeBubble } from "./dialog.js";
 import { settings, animSound } from "./audio.js";
+import { simge } from "./simge.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -44,6 +45,8 @@ const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) |
 const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
 const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? y.e : exprOf(id); };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
+// düğmedeki yüz: yalnızca biriyle konuşma işlerinde
+const yuzlu = m => (/konuş|sohbet|\bsor\b|\btalk|chat|\bask\b|speak/i.test(m) && !/^["“]/.test(String(m).trim()) ? speakerOf(m) || (/Annen/.test(m) ? "anne" : /Hocan/.test(m) ? "hoca" : null) : null);
 function speakerOn(cv, id) {
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -87,7 +90,7 @@ function askOn(q, list, isExit) {
   if (!a) { a = document.createElement("div"); a.id = "sc-ask"; $("scene").appendChild(a); }
   const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
   a.innerHTML = `<div class="ask-card">${q.who ? `<b class="ask-who">${esc(q.who)}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
-    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</button>`).join("")
+    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}>${simge(c.text)}<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
     + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
   a.hidden = false; $("scene").classList.add("asking");
 }
@@ -131,11 +134,14 @@ export function makeScene(def) {
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
     const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + `<span class="ch-t">${formatChoice(c.text)}</span>`
-      + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
+      + simge(c.text, exit ? null : yuzlu(c.text)) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
+      + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     const acts = [], exits = [];
     list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
-    $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}</div>` : "");
+    // tek çıkış başlığın yanında durur, işlere yer kalır
+    const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
+    $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
+    const nr = $("sc-narr"); nr.classList.remove("kis"); if (acts.length > 2 && innerHeight < 520 && nr.offsetHeight > 72) { nr.classList.add("kis"); nr.onclick = () => nr.classList.toggle("kis"); } else nr.onclick = null;
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
@@ -155,7 +161,7 @@ export function makeScene(def) {
     sc.speaker = who && hasTalker(who) ? who : null;
     sc.lastSocial = talky || !!who;
     dialogReset();
-    $("sc-choices").querySelectorAll("button").forEach(b => b.disabled = true);
+    document.querySelectorAll("#sc-choices button, #sc-cik button").forEach(b => b.disabled = true);
     const bl = $("sc-busy");
     // Konuşma bekletmez: "konuşuyorsunuz" sahnesi oynamaz, söz baloncukta hemen çıkar
     if (talky && !a.anim && !a.mode && a.minutes <= 30) a = { ...a, hemen: true, live: false };

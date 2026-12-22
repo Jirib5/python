@@ -387,7 +387,7 @@ SCENES.kutuphane = () => {
   const sc = placeScene("kutuphane", {
     intro: () => _t("Deri ciltli yazmalar, mürekkep ve eski kâğıt kokusu.") + (here("hoca", "kutuphane") ? _t(" Hoca Sinan Efendi köşede okuyor.") : ""),
     choices: () => [
-      { text: _t("📖 Kitap oku (60 dk)"), fn: shelf, main: true },
+      { text: _t("Kitap oku (60 dk)"), fn: shelf, main: true },
       informantChoice(sc, "abdi", sc.after, ABDI),
       here("hoca", "kutuphane") && !flag("hoca_soru") ? { text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc), small: true } : null,
       ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red && !c().abdi_defter ? { text: _t("Abdi Efendi'ye kayıp defteri sor (10 dk)"), fn: askAbdi, small: true } : null,
@@ -427,7 +427,7 @@ SCENES.kutuphane = () => {
   async function read(b, fromShelf) {
     const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: b.name + _t(" okuyorsun"), minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: 6 });
+    const r = await sc.run({ title: b.name + _t(" okuyorsun"), minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: fromShelf ? 5 : 6 });
     setFlag("oku_" + b.id);
     // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
     const counted = r.efficiency >= .5;

@@ -739,14 +739,11 @@ function renderTop() {
   const rg = el("rw-reign"), on = !!(G.court && G.court.sehzade); rg.hidden = !on;
   if (on) { const m = reignMonths(G), y = Math.floor(m / 12), left = Math.max(0, 1622 * 12 + 11 - monthIdx(G));
     el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`1622 sonuna ${Math.floor(left / 12)} yıl ${left % 12} ay`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
-  el("rw-auto").classList.toggle("on", U.auto);
   renderNav();
 }
 // ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman
 // "Ay geçir" yok: ay kendiliğinden döner. Pencere, divan sahnesi ya da yan bilgi açıkken zaman durur.
-const FLOW_MS = [9000, 5000, 2200], FLOW_N = () => [_t("Yavaş"), _t("Orta"), _t("Hızlı")];
-const FLOW = (() => { try { return Object.assign({ on: true, spd: 1 }, JSON.parse(localStorage.getItem("throne_flow") || "{}")); } catch (e) { return { on: true, spd: 1 }; } })();
-const saveFlow = () => { try { localStorage.setItem("throne_flow", JSON.stringify(FLOW)); } catch (e) { /* kayıt yeri yok */ } };
+const AY_MS = 5500, FLOW = { on: true };   // 1.57: durdurma ve hız düğmesi yok; zaman şehzadelikteki gibi kendiliğinden akar
 let flowT = 0, flowLast = 0;
 const NAV_ICO = {
   home: '<path d="M3 20V9l3-2 3 2V5l3-2 3 2v4l3-2 3 2v11z"/><path d="M10 20v-4h4v4"/>',
@@ -792,8 +789,6 @@ function renderUst() {
     <button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
-    <button type="button" class="su-b rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}">${ico(FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>')}</button>
-    <button type="button" class="su-b su-h" data-rw="speed" aria-label="${esc(_t("Zamanın hızı"))}">${FLOW.spd + 1}×</button>
     <div class="rn-bar"><i></i></div>`;
   if (u.dataset.h === h) return;
   const es = U.ustAltin; u.dataset.h = h; u.innerHTML = h; U.ustAltin = Math.round(c.gold);
@@ -819,8 +814,8 @@ function navTick(only) {
   const now = performance.now(), dt = flowLast ? Math.min(1000, now - flowLast) : 0; flowLast = now;
   const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
   const blocked = flowBlocked();
-  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= FLOW_MS[FLOW.spd]) { flowT = 0; nextMonth(); } }
-  const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / FLOW_MS[FLOW.spd]) * 100) + "%";
+  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= AY_MS) { flowT = 0; nextMonth(); } }
+  const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / AY_MS) * 100) + "%";
   if (ub) ub.classList.toggle("paused", !FLOW.on || blocked);
   const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on = open ? U.navOn || U.sek : U.sek;
   const B = U.bdg || {}, DOT = { bugun: U.sek !== "bugun" && G && bekleyen(G).l.length, devlet: B.hazine || B.divan || B.ocak, ordu: B.selam && B.selam.t === "⚔", harem: B.harem };
@@ -1438,9 +1433,6 @@ function act(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
   if (name === "next") { if (courtActive()) return; flowT = 0; return nextMonth(); }
-  if (name === "flow") { FLOW.on = !FLOW.on; saveFlow(); renderNav(); sound("click"); return; }
-  if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
-  if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }
   if (name === "menu") return menu();
   if (name.startsWith("s-")) { sound("click"); return sayfaAc(name.slice(2)); }
   if (name === "home") return sayfaAc("bugun");
@@ -1771,7 +1763,6 @@ export function initRealmUI() {
   el("rw-zout").addEventListener("click", () => { if (U.mode === "play") return yakinlas(1 / 1.6, undefined, undefined, true); cam.tx = [cam.x, cam.y, cam.z / 1.35]; });
   window.addEventListener("keydown", e => {
     if (!U.open || U.mode !== "play" || !$("modal").hidden || courtActive() || haritaAcik()) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (el("realm").classList.contains("rw-palace")) act("flow"); }
     if (e.key === "Escape") { if (U.target) act("cancel"); else select(null); }
   });
 }
