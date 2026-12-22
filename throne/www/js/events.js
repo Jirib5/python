@@ -589,7 +589,7 @@ minuteListeners.push(() => {
   if (!canInvite() || S.w.notedDay === dayIndex()) return;
   S.w.notedDay = dayIndex();
   const stars = hooks.todayEvents().filter(e => !e.daily || e.star);
-  if (!stars.length) return;
+  if (!stars.length || (R.tab === "bugun" && !R.scene)) return;   // liste zaten ekranda
   hooks.toast(_t("Bugün sarayda: ") + stars.map(e => "★ " + e.title + " (" + e.placeName + ", " + e.when + ")").join(" · "), 7000, "note");
 });
 minuteListeners.push(() => {

@@ -742,7 +742,7 @@ function renderNav() {
     + (C ? b("harem", _t("Harem"), C.harem && C.harem.huzur != null ? `${esc(_t("Huzur"))} <em class="${C.harem.huzur < 30 ? "bad" : C.harem.huzur < 50 ? "warn" : ""}">${Math.round(C.harem.huzur)}</em>` : null) : "")
     + b("harita", _t("Harita"))
     + b("menu", _t("Menü"))
-    + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
+    + `<div class="rn-time"><div class="rn-bar"><i></i></div><div class="rn-tb"><button type="button" class="rn-play" data-rw="flow" aria-label="${esc(FLOW.on ? _t("Zamanı durdur") : _t("Zamanı akıt"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${FLOW.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z"/>'}</svg></button><button type="button" class="rn-spd" data-rw="speed">${esc(FLOW_N()[FLOW.spd])}</button><button type="button" class="rn-play" data-rw="next" title="${esc(_t("Sonraki aya geç"))}" aria-label="${esc(_t("Sonraki aya geç"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button></div><small class="rn-st">${esc(FLOW.on ? _t("Zaman akıyor") : _t("Zaman durdu"))}</small></div>`;
   renderKisa();
   navTick(true);
 }
@@ -1398,7 +1398,7 @@ function showReport(sn, res, again = false) {
 function act(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
-  if (name === "next") return nextMonth();
+  if (name === "next") { if (courtActive()) return; flowT = 0; return nextMonth(); }
   if (name === "flow") { FLOW.on = !FLOW.on; saveFlow(); renderNav(); sound("click"); return; }
   if (name === "speed") { FLOW.spd = (FLOW.spd + 1) % FLOW_MS.length; saveFlow(); renderNav(); return; }
   if (name === "auto") { U.auto = !U.auto; renderTop(); if (U.auto) nextMonth(); return; }

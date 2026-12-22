@@ -135,7 +135,7 @@ export function makeScene(def) {
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</button>`;
     const acts = [], exits = [];
     list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
-    $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}</div>` : "");
+    $("sc-choices").innerHTML = acts.join("") + (exits.length ? `<div class="ch-exits">${exits.join("")}${PLACES[S.p.loc] && !sc.busy && !sc.noYer && list.some(c => c.fn === sc.leave) ? `<button type="button" class="b exit yg-ac" data-yergit="1">${esc(_t("Başka yere git"))} ▸</button>` : ""}</div>` : "");
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;

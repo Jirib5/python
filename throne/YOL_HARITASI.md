@@ -11,6 +11,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Bitenler (son partiler)
+- 1.24.0: odadan odaya doğrudan geçiş, haritada kişi adları, sabit çıkış düğmeleri, sonraki aya geç.
 - 1.23.0: konuşma balonu beklemeden çıkar, Yapılacaklar listesi, sarayda kilit süreleri ve daire adları.
 - 1.22.2: yatayda zar düzeni, eski yer kartı ve bildirim düzeltmeleri.
 - 1.22.1: yatay telefonda daire pencereleri, Has Oda ve İmar haritası düzeni.

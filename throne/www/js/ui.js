@@ -224,7 +224,7 @@ const SCREENS = {
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
       return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
-        + hs + (it.info ? `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Nasıl işler?"))}</span></summary><p class="muted">${esc(it.info)}</p></details>` : "") + fanTxt + nb + row(acts) + `</div>`;
+        + hs + (it.info ? `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Bilgi"))}</span></summary><p class="muted">${esc(it.info)}</p></details>` : "") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
     if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak.</p></div>`
@@ -440,7 +440,7 @@ export function drawMapNow() {
   if (R.scene || R.tab !== "saray" || !S) return;
   const tr = S.p.travel;
   const people = MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
-    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, letter: isKnown(id) ? CHAR[id].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, "")[0] : "?" }));
+    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? CHAR[id].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, "").split(" ")[0] : "?" }));
   paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
     sel: R.mapSel, people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(),
     travel: tr && S.p.state === "yolda" ? { from: tr.from, to: tr.to, t: Math.min(1, Math.max(0, (S.t + R.accum - tr.start) / tr.min)) } : null,

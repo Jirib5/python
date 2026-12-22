@@ -177,7 +177,7 @@ SCENES.sehir = () => {
     const r = await sc.run({ title: _t("Saraya dönüyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -1, physical: 3, traits: {} });
     void r; closeScene();
   };
-  sc.leave = goBack;
+  sc.leave = goBack; sc.noYer = true;   // şehirden saraya kendi yolundan dönülür
   sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };
 
   const walkTo = id => async () => {

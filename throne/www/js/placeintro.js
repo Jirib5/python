@@ -34,7 +34,7 @@ export function placeIntro(key, name) {
   art.querySelectorAll(".pintro").forEach(e => e.remove());
   const el = document.createElement("div");
   el.className = "pintro"; el.setAttribute("role", "status");
-  el.innerHTML = `<small>${esc(_t("İlk kez buradasın"))}</small><b>${esc(name)}</b><p>${esc(LINES[key])}</p>`;
+  el.innerHTML = `<p>${esc(LINES[key])}</p>`;
   art.appendChild(el);
   const off = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
   el.addEventListener("click", off, { once: true });

@@ -2867,3 +2867,15 @@ body:has(#story.dlg-play) .pintro { display: none; }
 @media (max-height: 520px) and (orientation: landscape) {
   html:not(.realm-on) body:has(#story.dlg-play) #toasts { top: auto !important; bottom: calc(8px + var(--sb, 0px)) !important; }
 }
+/* 1.24: oda değiştirme ve kısa yer kartı */
+.ygs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.yg { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-content: center; min-height: 48px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(232,194,122,.3); background: rgba(0,0,0,.25); color: var(--cream); text-align: left; cursor: pointer; }
+.yg b { font: 600 16px/1.2 var(--serif); } .yg em { font: 13px/1.2 var(--serif); color: var(--gold-hi); } .yg small { grid-column: 1 / -1; font-size: 12px; color: var(--beige); }
+.yg.ev { border-color: var(--gold); } .yg:disabled { opacity: .5; cursor: default; }
+.ch-exits .b { flex: 1; }
+.pintro p { font-style: italic; }
+@media (max-height: 520px) { .pintro { padding: 6px 14px; width: calc(100% - 16px); } }
+/* çıkışlar uzun listede de elinin altında kalır */
+#scene:not(.asking) .story .ch-exits { position: sticky; bottom: 0; z-index: 2; margin: 4px -4px 0; padding: 10px 4px calc(10px + var(--sb, 0px)); background: linear-gradient(rgba(30,4,11,0), #1e040b 9px); border-top: 0; }
+#scene:not(.asking) .story:has(.ch-exits) { padding-bottom: 0; }
+@media (max-height: 520px) { .ch-exits .b { min-height: 40px; } }

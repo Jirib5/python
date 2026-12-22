@@ -220,11 +220,12 @@ export function drawMap(ctx, w, h, m, o = {}) {
   for (const pe of o.people || []) {
     const p = PLACES[pe.loc]; if (!p) continue;
     const n = counts[pe.loc] = (counts[pe.loc] || 0) + 1;
-    const x = p.x + 26 + (n - 1) * 34, y = p.y + 26;
-    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.arc(x + 2, y + 3, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = pe.color; ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#f4e8cc"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#f4e8cc"; ctx.font = "700 16px Spectral, Georgia, serif"; ctx.fillText(pe.letter, x, y + 1);
+    // renkli nokta ve ad: harfin kim olduğu tahmin edilmesin
+    ctx.font = "700 20px Spectral, Georgia, serif"; ctx.textAlign = "left";
+    const w = ctx.measureText(pe.ad).width + 32, x = p.x + 5, y = p.y + 19 + (n - 1) * 30;
+    ctx.fillStyle = "rgba(26,6,10,.84)"; roundRect(ctx, x, y - 14, w, 28, 14); ctx.fill(); ctx.strokeStyle = "#e8c27a"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = pe.color; ctx.beginPath(); ctx.arc(x + 14, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#f4e8cc"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#f4e8cc"; ctx.fillText(pe.ad, x + 25, y + 1); ctx.textAlign = "center";
   }
   // oyuncu
   let pp = null;

@@ -59,6 +59,7 @@ import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./ut
 import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
 import "./ticker.js";
 import "./advisor.js";
+import "./gecis.js";
 import { openHarita } from "./harita.js";
 import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
 import { olcumBaslat, olcumMetni, olcumSil } from "./olcum.js";
