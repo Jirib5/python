@@ -23,14 +23,23 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 1.63.0: Okunaklı uyarılar ve deneme düzeltmeleri
+## 1.64.0: Okunaklı uyarılar ve deneme düzeltmeleri
 
 - **Saray haritası:** Küçük kırmızı uyarı yazıları yerine binanın hemen üstünde duran koyu, okunaklı levhalar var. Kitaplardaki kırmızı satırlar da koyu mürekkep oldu.
 - **İmar:** Büyük caminin arkasındaki yapılar artık kubbenin üstüne binmiyor. Bildirimler arsa panelini örtmüyor.
 - **Mutfak:** Eller işe yukarıdan uzanıyor, dik ekranda usta tezgâhın arkasında duruyor. Acı biber karabiber oldu.
 - **Harp planı:** Yatay telefonda üst yazı düğmelerin altında kalmıyor, paralı asker fiyatları okunuyor.
 - **Divan:** Hızlı çift dokunuşta çıkan hata giderildi, bölünen sözlerin tırnağı kapanıyor.
-- **Sarayın sırları:** Oyunun başladığı yıldan sonrasını anlatan dört sır değişti.
+- **Gölge:** Mum artık her an elde duruyor, dik ekranda maskesi düşen kişi ekranın altına oturuyor.
+- **Sarayın sırları:** Oyunun başladığı yıldan sonrasını anlatan dört sır değişti. Dik telefonda oda okları kişileri örtmüyor.
+
+## 1.63.0: Gölge: şehzadenin geceleri
+
+- **Gölge:** Şehzade döneminde geceleri sarayda biri dolaşıyor. Yatağa giderken kapının dışından ses gelir; mumunu alıp peşine düşersin.
+- **Beş gece, beş yer:** Sessiz koridor, hamamın külhanı, sisli hazire, mahzen ve fırtınada kule. Karanlıkta yalnızca mumunun aydınlattığı yeri görürsün.
+- **Kritik anlar:** Halka daralınca hançeri savuştur, karanlıkta parlayan gözlere dokun, gölge geçerken nefesini tut. Tam zamanında yaparsan "Kritik!" olur.
+- **Gölge kim?** Dört ipucu (el, ayak, boy, is) beş zanlıdan birini gösterir. Suçlu her oyunda değişir. Doğru kişiyi seçersen maskesi düşer ve dedenin kayıp mührünü bulursun.
+- Odadaki yıldızlı büyük olaylar artık listenin en üstünde.
 
 ## 1.62.0: Dokunulan daireler ve sarayın sırları
 

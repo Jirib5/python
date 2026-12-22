@@ -114,7 +114,7 @@ const ANIT = {
 // ---------- bütün şehir: durağan katman (tuvale bir kez çizilir)
 // T: imar.js town(); P: arsaların durumu [{b, bit, got}]; o: { ay, ev, yol, anit }
 const CX = 500, CY = 340, RX = 372, RY = 236;
-// anıtın (büyük caminin) arkasında kalan arsa: iskele ve seçilen yapı durağan katmana girer, kubbenin üstüne binmez (1.63)
+// anıtın (büyük caminin) arkasında kalan arsa: iskele ve seçilen yapı durağan katmana girer, kubbenin üstüne binmez (1.64)
 export const arkada = p => { const x = p.x + p.w / 2, y = p.y + p.h / 2, [X, Q] = iz(x, y); return x + 1.2 * y < 772 && Math.abs(X - 548) < 100 && Q > 130; };
 export function sehir(c, T, P, o) {
   KIS = o.ay === 11 || o.ay <= 1; const guz = o.ay >= 8 && o.ay <= 10, tohum = [...T.p].reduce((a, k) => a * 31 + k.charCodeAt(0) | 0, 7) % 9973, R = i => rnd(i + tohum);

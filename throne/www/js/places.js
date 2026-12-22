@@ -101,6 +101,7 @@ function placeScene(id, def) {
     if (closing) return;
     const list = def.choices().filter(Boolean);
     for (const f of sceneExtras) { const x = f(sc, id, here); if (Array.isArray(x)) list.push(...x.filter(Boolean)); else if (x) list.push(x); }
+    list.sort((a, b) => (/^\s*★/.test(b.text) && !b.disabled) - (/^\s*★/.test(a.text) && !a.disabled));   // büyük olaylar en üstte
     const g = giftChoice(sc, MAP_PEOPLE.filter(p => here(p, id) && p !== "baba"), sc.menu);
     if (g) list.push(g);
     list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true });
@@ -214,7 +215,7 @@ SCENES.oda = () => {
     hooks.atlama();   // soru yok: yıllar akar, taht gecesi gelir (gerilim.js)
   }
   function bed() {
-    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { await sleep(o.minutes); if (hooks.ulakAc && (S.w.counters.ulak === 1 || S.w.counters.sabah === 1)) { hooks.closeScene && hooks.closeScene(); hooks.ulakAc(); return; } sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
+    const acts = sleepOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: async () => { if (hooks.golgeYatak) await hooks.golgeYatak(); await sleep(o.minutes); if (hooks.ulakAc && (S.w.counters.ulak === 1 || S.w.counters.sabah === 1)) { hooks.closeScene && hooks.closeScene(); hooks.ulakAc(); return; } sc.after(_t("Uyandın. Odana sabahın ışığı doluyor.")); } }));
     acts.push({ text: _t("Vazgeç"), small: true });
     const mr = hooks.merakSoz ? hooks.merakSoz() : ""; modal(_t("Ne kadar uyuyacaksın?"), (mr ? mr + "\n\n" : "") + _t("Uyurken saat hızla akar. İstersen erken kalkabilirsin."), acts);
   }
