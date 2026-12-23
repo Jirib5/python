@@ -51,7 +51,7 @@ const EVENTS = [
     } },
 
   // ---------------------------------------------------------- 1. gün: gezgin derviş (zekâ)
-  { id: "dervis", day: 0, place: "bahce", from: 840, to: 1080, who: "dervis", title: _t("Bahçede bir derviş"),
+  { id: "dervis", day: 0, place: "bahce", from: 840, to: 1080, who: "dervis", goz: "kapali", title: _t("Bahçede bir derviş"),
     invite: _t`Bahçıvan Yusuf Usta haber yolladı: bahçe kapısının dibine keçe külahlı, yaşlı bir derviş oturmuş. Gelene geçene bilmece soruyor; bilene bir sır vereceğini söylüyor.`,
     star: _t("Keçe külahlı derviş bilmece soruyor"),
     n: {
@@ -88,9 +88,9 @@ const EVENTS = [
         { t: _t("Taht"), to: "b3t" },
         { t: _t("Dünya"), to: "b3d", tr: { zeka: .5, siyasi: .2 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
       ] },
-      b3t: { t: _t`Derviş uzun uzun yüzüne bakıyor. "Taht da dünyadandır, şehzade. Ama ben dünyayı sordum. Sen tahtı düşünüyorsun." Bu sözden sonra ikiniz de susuyorsunuz.`, c: "son" },
+      b3t: { t: _t`Derviş yüzünü sana dönüyor; gözleri hâlâ kapalı. "Taht da dünyadandır, şehzade. Ama ben dünyayı sordum. Sen tahtı düşünüyorsun." Bu sözden sonra ikiniz de susuyorsunuz.`, c: "son" },
       b3y: { t: _t`"Altını bulan tutar da, şehzade; götüremez ama. Cevap dünyaydı."`, c: "son" },
-      b3d: { t: _t`"Dünya!" Derviş ilk kez gözlerini açıyor; gözleri bulutlu, kör. "Bunu bilen, onu tutmaya da kalkmaz belki."`, nod: 1, c: "son" },
+      b3d: { t: _t`"Dünya!" Derviş ilk kez gözlerini açıyor; gözleri bulutlu, kör. "Bunu bilen, onu tutmaya da kalkmaz belki."`, nod: 1, goz: "kor", c: "son" },
       sonc: { c: [
         { t: _t("Vaat ettiği sırrı iste"), to: "sir", if: () => (st("dervis").dogru || 0) >= 1, main: true },
         { t: _t("Duasını al"), to: "dua" },
@@ -504,9 +504,10 @@ function play(sc, ev, id, r) {
   // Düğüm ve "next" ile ardından gelenler tek metinde birleşir
   let n = ev.n[id], text = "", guard = 0;
   // olayın kişisi sahnede durur; "başını sallar" dendiğinde gerçekten sallar
-  if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = 0; }
+  if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = 0; if (id === "start") sc.goz = ev.goz ? { id: ev.who, e: ev.goz } : null; }   // goz: gözü kapalı ya da görmeyen kişi
   while (n && guard++ < 8) {
     if (n.nod) sc.nodAt = performance.now() + 700;
+    if (n.goz) sc.goz = { id: ev.who, e: n.goz };
     if (n.art) setArt(sc, n.art);
     const t = typeof n.t === "function" ? n.t() : (n.t || "");
     if (n.fx) n.fx();
@@ -587,6 +588,8 @@ function canInvite() {
   const md = document.getElementById("modal"), tl = document.getElementById("title");
   return md && md.hidden && (!tl || tl.hidden);
 }
+// Davet resmindeki yüz haberin kendisine uyar: yangında telaş, hediyede gülümseme, sataşmada öfke
+const DAVET_YUZ = { babadivan: "gururlu", hirsiz: "ofkeli", satranc: "mutlu", ulak: "endiseli", yangin: "endiseli", hakaret: "ofkeli", yoruk: "gururlu", munazara: "dusunceli", defter: "endiseli", manisa: "mutlu" };
 // Sabah bildirimi: o günün büyük olayları ana ekranda liste olarak değil, bir kez bildirim olarak gelir.
 minuteListeners.push(() => {
   if (!canInvite() || S.w.notedDay === dayIndex()) return;
@@ -614,7 +617,7 @@ minuteListeners.push(() => {
     { text: _t("Sonra"), small: true },
   ], "", true);
   document.getElementById("modal").classList.add("invm");
-  const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: "endiseli" });
+  const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: DAVET_YUZ[ev.id] || "sakin", goz: ev.goz });
 });
 
 // Bir işle meşgulken (okçuluk, ders, kitap, mini oyun…) başlayan olay: iş bitince haber verilir.

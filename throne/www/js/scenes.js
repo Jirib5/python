@@ -80,7 +80,7 @@ function speakerOn(cv, kim) {
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".

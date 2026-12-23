@@ -25,7 +25,7 @@
 
 ## 2.5.2: Konuşan yüzler ve çabuk açılış
 
-- **Konuşan kişi önde durur:** sözü kim söylüyorsa resimde o görünür, yüzü de söze uyar: güler, şaşırır, kaşını çatar, sevinince gözü dolar. Öne geçen kişi arkada küçük hâliyle bir daha oturmaz. Hoca Sinan Efendi'nin ve Abdi Efendi'nin gözlükleri de artık takılı.
+- **Konuşan kişi önde durur:** sözü kim söylüyorsa resimde o görünür, yüzü de söze uyar: güler, şaşırır, kaşını çatar, sevinince gözü dolar. Öne geçen kişi arkada küçük hâliyle bir daha oturmaz. Hoca Sinan Efendi'nin ve Abdi Efendi'nin gözlükleri de artık takılı. Bahçedeki dervişin gözleri anlatıldığı gibi kapalıdır; davet resimlerinde yüz haberin kendisine uyar.
 - **Oyun daha çabuk açılır:** yaklaşık 250 dosya tek pakette toplandı. Beklerken ilerleyen bir yükleme ekranı var.
 - **Bilmece, sınav ve bulmaca:** şıklar A, B, C diye durur, sorunun bütünü cevap verene kadar üstte kalır. "Baştan oku" sorudan önceki sözleri yeniden gösterir.
 - **Cirit ilk günden oynanır.**
@@ -34,7 +34,7 @@
 - **Dar ve küçük telefonlar:** uzun cevaplar, imar haritasının yazısı, soru paneli ve sofra konuşmaları ekrana sığar; kazanç rozetleri soruyu örtmez.
 - **Karagöz:** ipucu yazısı perdenin çerçevesine binmez, soru gelince çekilir.
 - **İlk akşam:** sofrada boş bekleme kalktı; gece nöbetçisi kapıya dönük durur.
-- **İngilizce:** aynı şey her yerde aynı adla geçer (Renown, Insight, Statecraft, dinner…); iki anlamlı sözler yerine göre ayrıldı.
+- **İngilizce:** aynı şey her yerde aynı adla geçer (Renown, Insight, Statecraft, dinner…); iki anlamlı sözler yerine göre ayrıldı. Düğme simgeleri iki dilde aynı.
 
 ## 2.5.1: Sesler, akşam ışığı ve düzgün İngilizce
 

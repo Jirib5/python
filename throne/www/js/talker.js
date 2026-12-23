@@ -133,16 +133,22 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   // side = bakış yönü, up = yukarı bakış, asym = şüphede bir göz daha kısık
   const EY = { ofkeli: { o: 0.62, tilt: 0.22 }, saskin: { o: 1.35, iris: 0.8 }, uzgun: { o: 0.78, tilt: -0.24, up: -0.03 }, supheli: { o: 0.72, asym: 0.55, side: 0.06 },
     mutlu: { o: 0.78, low: 0.55 }, endiseli: { o: 1.12, tilt: -0.1 }, duygulu: { o: 0.92, low: 0.4, tilt: -0.12 }, sogukkanli: { o: 0.7 }, gururlu: { o: 0.78, up: -0.015 }, dusunceli: { o: 0.92, side: 0.05, up: -0.035 } }[expr] || { o: 1 };
-  const look = (F.gaze ? F.gaze * 0.07 : bakis(t, seed) * 0.05) * r + (EY.side || 0) * r;
-  for (const sgn of [-1, 1]) {
+  const kor = F.goz === "kor", look = kor ? 0 : (F.gaze ? F.gaze * 0.07 : bakis(t, seed) * 0.05) * r + (EY.side || 0) * r;   // görmeyen göz kimseyi izlemez, irisi bulutludur
+  if (F.goz === "kapali") for (const sgn of [-1, 1]) {   // kapalı göz: kapak iner, kirpik çizgisi aşağı kavis yapar
+    const cx = x + sgn * ex, rw = r * 0.17;
+    E(ctx, dk(L.skin, 0.94), cx, ey, rw, r * 0.1);
+    ctx.lineCap = "round"; ctx.strokeStyle = dk(L.skin, 0.4); ctx.lineWidth = lw * 1.05; ctx.beginPath(); ctx.ellipse(cx, ey + r * 0.005, rw, r * 0.085, 0, Math.PI * 0.06, Math.PI * 0.94); ctx.stroke();
+    ctx.strokeStyle = dk(L.skin, 0.74); ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.ellipse(cx, ey - r * 0.01, rw * 0.96, r * 0.1, 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  }
+  else for (const sgn of [-1, 1]) {
     const o = EY.o * (EY.asym && sgn > 0 ? EY.asym : 1), rw = r * 0.17, rh = r * 0.11 * o * blink, rot = -sgn * (EY.tilt || 0) * 0.6, cx = x + sgn * ex;
     const eye = () => { ctx.beginPath(); ctx.ellipse(cx, ey, rw, Math.max(0.6, rh), rot, 0, TAU); };
     eye(); ctx.fillStyle = "#fbf6ee"; ctx.fill();
     if (blink > 0.3) {   // renkli iris, koyu kenar, ortada göz bebeği ve ışık; göz kısıldıkça kapak irisi keser
       ctx.save(); eye(); ctx.clip();
-      const ix = cx + look, iy = ey + r * 0.01 + (EY.up || 0) * r, ic = L.eye || "#4a3020", ir = r * 0.095 * (EY.iris || 1);
+      const ix = cx + look, iy = ey + r * 0.01 + (EY.up || 0) * r, ic = kor ? "#bfc9c8" : L.eye || "#4a3020", ir = r * 0.095 * (EY.iris || 1);
       E(ctx, ic, ix, iy, ir, ir * 1.05); ctx.strokeStyle = dk(ic, 0.55); ctx.lineWidth = Math.max(1, r * 0.02); ctx.beginPath(); ctx.ellipse(ix, iy, ir, ir * 1.05, 0, 0, TAU); ctx.stroke();
-      E(ctx, "#140c08", ix, iy + r * 0.005, ir * 0.47, ir * 0.52); E(ctx, "#fff", ix + r * 0.03, iy - r * 0.04, r * 0.025, r * 0.025);
+      E(ctx, kor ? "rgba(236,240,238,.85)" : "#140c08", ix, iy + r * 0.005, ir * (kor ? 0.62 : 0.47), ir * (kor ? 0.66 : 0.52)); if (!kor) E(ctx, "#fff", ix + r * 0.03, iy - r * 0.04, r * 0.025, r * 0.025);
       if (EY.low) E(ctx, L.skin, cx, ey + rh * 1.25, rw * 1.15, rh * EY.low * 1.4);   // gülen göz: alt kapak yukarı kalkar
       ctx.restore();
     }
