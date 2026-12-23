@@ -1088,6 +1088,6 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   SON.id = id; SON.M = M;
   c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));
   ctx.restore();
-  if (!o.noTalk && !SAHNE.bos) { const fs = Math.max(11, Math.min(15, Math.min(w, h) * 0.04)); c.talk.forEach(([pairs, a, b, seed]) => chat(ctx, t, pairs, M.P(...a), M.P(...b), fs, seed)); }
+  if (!o.noTalk && !SAHNE.bos && !SAHNE.sus) { const fs = Math.max(11, Math.min(15, Math.min(w, h) * 0.04)); c.talk.forEach(([pairs, a, b, seed]) => chat(ctx, t, pairs, M.P(...a), M.P(...b), fs, seed)); }
   return M;
 }

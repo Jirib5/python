@@ -3028,6 +3028,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 :where(svg).sm { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .sm-k { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #f3d48c; background: radial-gradient(circle at 38% 30%, #6d1a28, #2a070f 72%); box-shadow: 0 0 0 1px #c9a24a, 0 0 0 3px rgba(20, 4, 8, .7), 0 0 0 4px rgba(232, 194, 122, .28), 0 4px 10px rgba(0, 0, 0, .5); overflow: hidden; transition: transform .18s, box-shadow .18s; }
 .sm-k.yz img { width: 100%; height: 100%; display: block; }
+.sm-k.sm-h { font: 700 21px/1 "Cormorant Garamond", Georgia, serif; }   /* bilmece şıkkının harfi */
 .choices .b, .ask-ch .b { display: flex; align-items: center; flex-wrap: nowrap; justify-content: flex-start; gap: 13px; padding: 7px 10px 7px 11px; min-height: 54px; text-align: left; border-radius: 28px 14px 14px 28px; }
 .choices .b:active:not(:disabled) .sm-k { transform: scale(1.08) rotate(-3deg); box-shadow: 0 0 0 1px #ffe39a, 0 0 0 3px rgba(20, 4, 8, .7), 0 0 14px 3px rgba(255, 200, 100, .5); } @media (hover: hover) { .choices .b:hover:not(:disabled) .sm-k { transform: scale(1.08) rotate(-3deg); box-shadow: 0 0 0 1px #ffe39a, 0 0 0 3px rgba(20, 4, 8, .7), 0 0 14px 3px rgba(255, 200, 100, .5); } }
 .choices .b:disabled .sm-k { filter: grayscale(.85) brightness(.7); }

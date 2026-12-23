@@ -27,7 +27,7 @@ export const ME = { rank: "sehzade", hat: "kavuk", beard: "#6a3a1e", beardLen: 0
 // o.act: stand | walk | talk | carry | bend · o.dir: 1 sağa, -1 sola · o.hat: sarik | bork | yasmak | takke | kavuk | none
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
 // Büyük konuşma sahnesinde arka plandaki küçük kişiler çizilmez (konuşanlar önde duruyor)
-export const SAHNE = { bos: false };
+export const SAHNE = { bos: false, sus: false, kenar: 0 };   // sus: arka plan balonu çıkmaz; kenar: önde duran kişinin sağ kenarı; gelip geçenin balonu onun arkasına girmez
 export function person(ctx, x, y, s, o = {}) {
   if (SAHNE.bos && !o.kal) return;
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
@@ -169,13 +169,13 @@ export function person(ctx, x, y, s, o = {}) {
   ctx.restore();
 }
 
-export function bubble(ctx, x, y, text, a, fs) {
+export function bubble(ctx, x, y, text, a, fs, sol = 0) {
   if (a <= 0 || !text) return;
   ctx.save(); ctx.globalAlpha = a;
   ctx.font = _t`italic 500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const M = ctx.getTransform(), x0 = (0 - M.e) / M.a, x1 = (ctx.canvas.width - M.e) / M.a, pad = fs * 0.4;
-  const bx = Math.max(x0 + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = y - ph - fs * 0.5;
+  const bx = Math.max(x0 + pad, sol && sol + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = y - ph - fs * 0.5;
   ctx.fillStyle = "rgba(251,246,234,.95)"; ctx.strokeStyle = "rgba(90,60,30,.5)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, pw, ph, fs * 0.5) : ctx.rect(bx, by, pw, ph); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + ph); ctx.lineTo(x, by + ph + fs * 0.5); ctx.lineTo(x + fs * 0.3, by + ph); ctx.fill();
@@ -189,7 +189,8 @@ export function chat(ctx, t, pairs, a, b, fs, seed = 0) {
   const n = Math.floor((t + seed) / 3.6), k = ((t + seed) % 3.6) / 3.6, al = k < 0.1 ? k / 0.1 : k > 0.88 ? (1 - k) / 0.12 : 1;
   const ci = Math.floor(n / 2), F = fame.pairs;
   const pair = F.length && ci % 2 ? F[Math.floor(ci / 2 + seed) % F.length] : pairs[ci % pairs.length], who = n % 2 ? b : a;
-  bubble(ctx, who[0], who[1], pair[n % 2], al, fs);
+  if (SAHNE.kenar && who[0] < SAHNE.kenar) return;   // önde duranın arkasında kaldı
+  bubble(ctx, who[0], who[1], pair[n % 2], al, fs, SAHNE.kenar);
 }
 export function birds(ctx, x0, y0, n, s, t, dir = 1) {
   ctx.strokeStyle = "rgba(30,24,20,.6)"; ctx.lineWidth = Math.max(1, s * 0.12); ctx.lineCap = "round";

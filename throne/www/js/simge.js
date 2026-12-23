@@ -70,3 +70,5 @@ export function simge(metin, kisi) { const u = kisi && yuzUrl(kisi); return u ? 
 // saltanat kararları: önce sözün kendisi, o da yetmezse en ağır etkisi simgeyi belirler
 const ETKI = { gold: "kese", nizam: "terazi", halk: "lale", pres: "yildiz", ocak: "kilic", ordu: "kilic", asker: "kilic", reaya: "basak", esnaf: "kese", ulema: "cami", saray: "kapi", savas: "kilic", baris: "lale" };
 export function kararSimge(m, etki) { const g = kararSoz(m) || sozSimge(m); if (g) return g; return etki ? ETKI[etki] || (etki[0] === "u" ? "mektup" : "tac") : "divan"; }
+// Bilmece ve sınav şıkları: hepsi aynı görünür (A, B, C…); simge doğru cevabı ele vermesin. list: bütün seçenekler, c: çizilen
+export const sikSimge = (list, c) => `<i class="sm-k sm-h">${"ABCDEFGH"[list.filter(x => x.sik).indexOf(c)] || "•"}</i>`;

@@ -115,7 +115,7 @@ function ask(sc, b) {
     if (i >= qs.length) return finish(sc, b, right, qs.length);
     const q = qs[i], opts = shuffle(q.a.map((t, k) => ({ t, ok: k === 0 })));
     sceneAsk(sc, _t("Hoca Sinan Efendi") + " · " + b.name + " " + (i + 1) + "/" + qs.length, q.q,
-      opts.map(o => ({ text: o.t, fn: () => { if (o.ok) right++; i++; next(); } })));
+      opts.map(o => ({ text: o.t, sik: 1, fn: () => { if (o.ok) right++; i++; next(); } })));
   };
   next();
 }

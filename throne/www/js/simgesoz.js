@@ -5,7 +5,7 @@ import { isEN } from "./i18n.js";
 
 // ---------------------------------------------------------------- şehzade: ne iş yapılacak
 const TR = [
-  ["tac", "huzuruna çık*"], ["onay", "kabul et*|^evet|^tamam|^anladım"], ["kumsaati", "şimdi değil*|şimdilik bırak*|sonra karar*"],
+  ["tac", "huzuruna çık*"], ["onay", "kabul et*|^evet|^tamam|^anladım"], ["kumsaati", "şimdi değil*|şimdilik bırak*|sonra karar*|^biraz düşün*"],
   ["geri", "^vazgeç*|^geri dön*|geri$|ana menüye dön*|başa dön*"],
   ["cik", "^ayrıl*|ayrıl$|dışarı çık*|şehre çık*|çarşıya çık*|odadan çık*|al çık$|sofradan kalk*|sofradan erken*"],
   ["zar", "zar|zarı|zarları|mangala*"], ["satranc", "satranç*|akıl oyunu*|bilmece*"],
@@ -26,7 +26,7 @@ const TR = [
   ["ayak", "git|gidip"],
 ];
 const EN = [
-  ["tac", "before your father*|father's presence"], ["onay", "^accept|^accept his*|^accept the*|^yes|^ok|^got it*"], ["kumsaati", "^not now*|leave it for now*|decide later*"],
+  ["tac", "before your father*|father's presence"], ["onay", "^accept|^accept his*|^accept the*|^yes|^ok|^got it*"], ["kumsaati", "^not now*|leave it for now*|decide later*|^think a little*"],
   ["geri", "^back$|^back to*|^never mind*|^go back*|^cancel*|^give up*|^turn back*"],
   ["cik", "^leave$|^leave the*|^leave now*|^leave quietly*|^go out*|^get out*|^step outside*|^slip out*|candle and go"],
   ["zar", "dice|mangala*"], ["satranc", "chess*|mind game*|brain teaser*|riddle*"],

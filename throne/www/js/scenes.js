@@ -28,7 +28,7 @@ import { yabYuz } from "./yabanci.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
 import { konus, sus, konusuyor } from "./konus.js";
-import { simge } from "./simge.js";
+import { simge, sikSimge } from "./simge.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -39,8 +39,10 @@ export function drawArt() {
   const sc = R.scene; if (!sc) return; const kim = onde(sc);
   paint($("art"), (ctx, w, h) => {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
+    SAHNE.sus = !!bubble.current();   // baloncuk ekrandayken gelip geçenler susar, balonları üst üste binmesin
     SAHNE.bos = !!kim && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
-    try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = false; }
+    if (kim) { const s = Math.min(h * 0.95, w * 0.7); SAHNE.kenar = Math.max(s * 0.33, w * 0.2) + s * 0.24; }   // drawSpeakerFlat ile aynı ölçü
+    try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = SAHNE.sus = false; SAHNE.kenar = 0; }
     if (!sc.anim) yerCiz(ctx, sc.life);
   });
   if (kim && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), kim);
@@ -108,7 +110,7 @@ function askOn(q, list, isExit) {
   const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
   const bas = R.scene && R.scene.dlg && R.scene.dlg.length > 1 ? `<u class="ask-bas" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>` : "";   // sorudan önce anlatılanlar (bulmacadaki sayılar) yeniden okunabilsin
   a.innerHTML = `<div class="ask-card">${q.who || bas ? `<b class="ask-who">${esc(q.who || "")}${bas}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
-    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}>${simge(c.text)}<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
+    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}>${c.sik ? sikSimge(list, c) : simge(c.text)}<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
     + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
   a.hidden = false; $("scene").classList.add("asking");
 }
@@ -146,7 +148,10 @@ export function makeScene(def) {
         const nr = $("sc-narr"), h = nr.querySelector(".dlg-hint");   // konuşma bitti: ipucu kalkar, "Baştan oku" kazançların yanına geçer; cevaplara yer açılır
         if (h && g && !g.hidden) { h.remove(); if (!nr.children.length) nr.innerHTML = ""; if (!g.querySelector("[data-replay]")) g.insertAdjacentHTML("beforeend", `<u class="sg-tekrar" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>`); }
         const last = bubble.last(); if (sc.speaker && last && last.sahne && !last.sahne.ad) sc.speaker = last.sahne;
-        if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
+        if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) {   // son baloncukta yalnız "Nedir?" kaldıysa sorunun kendisi de panelde dursun
+          const on = dl[dl.indexOf(last) - 1], kisa = on && !on.narr && !on.me && on.who === last.who && last.t.length < 20 && (on.t + last.t).length < 140;
+          askOn(kisa ? { ...last, t: on.t + " " + last.t } : last, sc.choices, isExitC);
+        }
       });
     }
     if (!dl) $("sc-narr").innerHTML = parts.story; $("sc-narr").classList.remove("kis");
@@ -160,7 +165,7 @@ export function makeScene(def) {
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
     const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + simge(c.text, exit ? null : yuzlu(c.text)) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
+      + (c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;

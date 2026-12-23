@@ -61,14 +61,14 @@ const EVENTS = [
           { t: _t`"Bilmece çocuk işidir."`, to: "kibir", small: true, tr: { sosyal: -0.2 } },
         ] },
       kibir: { t: _t`Derviş gülüyor: "Taht da çocuk işidir, şehzade. Büyükler oynar, çocuklar ölür." Asasını alıp kalkıyor; bir daha dönüp bakmıyor.` },
-      b1: { t: _t`"Ak tarlaya kara tohum ekerler; elle ekilir, dille biçilir. Nedir?"`,
+      b1: { t: _t`"Ak tarlaya kara tohum ekerler; elle ekilir, dille biçilir. Nedir?"`, sik: 1,
         c: [
           { t: _t("Ekin"), to: "b1y", fx: () => { st("dervis").yanlis = 1; } },
           { t: _t("Yazı"), to: "b1d", tr: { zeka: .4 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
           { t: _t("Bahar"), to: "b1y", fx: () => { st("dervis").yanlis = 1; } },
           { t: _t("Biraz düşün"), to: "b1x", min: 10, tr: { zeka: .2, sabir: .1 }, busy: _t("Bilmeceyi düşünüyorsun"), if: () => !st("dervis").b1x },
         ] },
-      b1x: { t: () => { st("dervis").b1x = 1; return T("zeka") >= 11 ? _t`Ak tarla… bembeyaz bir şey. Kara tohum… küçük, kara, dizi dizi. Hocanın kâğıdı geliyor gözünün önüne, mürekkep, kalem…` : _t`Ak tarla… kar mı? Kara tohum… Bir türlü oturtamıyorsun. Derviş sabırla bekliyor.`; },
+      b1x: { t: () => { st("dervis").b1x = 1; return T("zeka") >= 11 ? _t`Ak tarla… bembeyaz bir şey. Kara tohum… küçük, kara, dizi dizi. Hocanın kâğıdı geliyor gözünün önüne, mürekkep, kalem…` : _t`Ak tarla… kar mı? Kara tohum… Bir türlü oturtamıyorsun. Derviş sabırla bekliyor.`; }, sik: 1,
         c: [
           { t: _t("Ekin"), to: "b1y", fx: () => { st("dervis").yanlis = 1; } },
           { t: _t("Yazı"), to: "b1d", tr: { zeka: .3 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
@@ -76,14 +76,14 @@ const EVENTS = [
         ] },
       b1d: { t: _t`"Yazı! Kâğıt tarla, mürekkep tohum. Okuyan biçer." Derviş başını sallıyor: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, nod: 1, c: "b2" },
       b1y: { t: _t`Derviş başını iki yana sallıyor: "Ekini orakla biçerler, dille değil. Cevap yazıydı: kâğıt tarla, mürekkep tohum." Sonra: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, c: "b2" },
-      b2c: { c: [
+      b2c: { sik: 1, c: [
         { t: _t("Gece ile gündüz"), to: "b2d", tr: { zeka: .4 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
         { t: _t("Ak at ile kara at"), to: "b2y" },
         { t: _t("Ak koyun ile kara koyun"), to: "b2y" },
       ] },
       b2d: { t: _t`"Gece ile gündüz. Felek döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
       b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
-      b3c: { c: [
+      b3c: { sik: 1, c: [
         { t: _t("Altın"), to: "b3y" },
         { t: _t("Taht"), to: "b3t" },
         { t: _t("Dünya"), to: "b3d", tr: { zeka: .5, siyasi: .2 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
@@ -520,9 +520,10 @@ function play(sc, ev, id, r) {
   const list = nodeChoices(ev, n).filter(o => !o.if || o.if());
   if (!list.length) return bitir();
   sc.setText(r ? withGains(text, r) : text);
+  const sik = n.sik || typeof n.c === "string" && (ev.n[n.c + "c"] || {}).sik;   // bilmece: şıklar A, B, C
   sc.setChoices(list.map(o => {
     const why = blockOf(o);
-    return { text: label(o), small: o.small, disabled: !!why, reason: why, fn: async () => {
+    return { text: label(o), small: o.small, sik: sik && !o.min, disabled: !!why, reason: why, fn: async () => {
       if (blockOf(o)) return;
       if (o.cost && !pay(o.cost)) return;
       let res = null;
@@ -801,7 +802,7 @@ async function akil(sc) {
   };
   const HINT = [_t("Bazen elinde olmayan bir şeyi ödünç alırsın."), _t("Son gün geceyi bekleme."), _t("Kim kimi yer, onu düşün."), _t("İkiye katlanan her şey, sandığından hızlı büyür."), _t("İki ayrı alışveriş say."), _t("Babamın oğlu kimdir, kardeşi olmayana?"), _t("Kervanın kaçıncı günde nerede olduğunu say."), _t("Altın ile gümüşü karıştırma.")];
   const show = () => sc.setChoices([
-    ...k.a.map((t, j) => j).sort((a, b) => ((a + i) % k.a.length) - ((b + i) % k.a.length)).map(j => ({ text: k.a[j], fn: ans(j) })),
+    ...k.a.map((t, j) => j).sort((a, b) => ((a + i) % k.a.length) - ((b + i) % k.a.length)).map(j => ({ text: k.a[j], sik: 1, fn: ans(j) })),
     hinted ? null : { text: _t("İpucu iste (kazancın azalır)"), small: true, fn: () => { hinted = true; sc.addText(_t("\n\nAbdi Efendi fısıldıyor: \"") + HINT[i] + "\""); show(); } },
   ].filter(Boolean));
   show();

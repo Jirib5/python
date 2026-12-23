@@ -1,5 +1,5 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 
 export const VERSION = "2.5.1";
 export const SAVE_KEY = "throne_save_v09";
@@ -52,6 +52,7 @@ export const DAY_PARTS = [
   { id: "gece", name: _t("Gece"), from: 0 },
   { id: "sabah", name: _t("Sabah"), from: 300 },
   { id: "ogle", name: _t("Öğle"), from: 660 },
+  { id: "ogle", name: isEN ? "Afternoon" : _t("Öğle"), from: 780 },   // İngilizcede 13.00'ten sonra "Noon" denmez; Türkçede ikindiye kadar öğle
   { id: "ikindi", name: _t("İkindi"), from: 930 },
   { id: "aksam", name: _t("Akşam"), from: 1080 },
   { id: "gece", name: _t("Gece"), from: 1260 },

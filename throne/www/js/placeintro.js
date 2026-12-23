@@ -39,8 +39,9 @@ export function placeIntro(key, name) {
   const off = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
   el.addEventListener("click", off, { once: true });
   setTimeout(off, 6500);
-  // bir iş başlayınca kart sahneyi örtmesin
-  const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); if (!R.scene || R.scene.anim || R.scene.busy || document.querySelector("#story.dlg-play")) { clearInterval(iv); off(); } }, 200);
+  // bir iş başlayınca ya da karşına biri çıkınca (adının üstüne binmesin) kart çekilir
+  const ilk = R.scene && R.scene.speaker;
+  const iv = setInterval(() => { const sc = R.scene; if (!el.isConnected) return clearInterval(iv); if (!sc || sc.anim || sc.busy || sc.speaker && sc.speaker !== ilk || document.querySelector("#story.dlg-play")) { clearInterval(iv); off(); } }, 200);
 }
 
 sceneEnterHooks.push(id => {

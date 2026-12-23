@@ -189,8 +189,9 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 /* bedeli olan küçük düğmede sayı kutudan taşmasın */
 .pn-ib .bd { margin-left: 2px; } .pn-ib > span { min-width: 0; overflow-wrap: anywhere; }
 .pn-tiles.side:has(> .pn-ib) { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
-/* yatay telefonda kazanç balonu "Ayrıl" ve ses düğmesinin üstüne gelmesin: resmin sağ üst köşesinde durur */
-@media (orientation: landscape) and (max-height: 520px) { body:has(#scene:not([hidden]):not(.asking)) #ticker { right: calc(54% + 12px); } }
+/* sahnede kazanç rozetleri resmin sol kenarında: soruyu, baloncuğu ve düğmeleri örtmez */
+@media (orientation: landscape) and (max-height: 520px) { body:has(#scene:not([hidden])) #ticker { top: 88px; left: 10px; right: auto; align-items: flex-start; } }
+@media (orientation: portrait) and (max-width: 700px) { body:has(#scene:not([hidden])) #ticker { top: 182px; left: 10px; right: auto; align-items: flex-start; } }
 /* dünya haritası açıkken açılan pencere ekranı bütün kaplar (üst çubuk ve yan sekmeler o sırada haritanın altındadır) */
 .saltanat body:has(#rw-cihan:not([hidden])) #modal.rwm { inset: 0; }
 .saltanat body:has(#rw-cihan:not([hidden])) #modal.rwm .box { padding-top: calc(14px + var(--st, 0px)); padding-left: calc(16px + var(--sl, 0px)); }
@@ -256,3 +257,5 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: landscape) and (max-height: 520px) { html:not(.realm-on) body:not(:has(#app.scene-open)) #toasts { max-width: max(240px, 36vw) !important; } }   /* bildirim soldaki resmin üstünde kalsın, sağdaki listeyi örtmesin */
 /* Yer menüsünde o an önemli olan iş: listenin başında, altın halkalı */
 #sc-choices .b.cs-one:not(:disabled) { border-color: rgba(240,205,130,.85); background: linear-gradient(100deg, rgba(112,30,38,.72), rgba(58,14,24,.72)); box-shadow: 0 0 0 1px rgba(240,205,130,.28), 0 4px 16px rgba(0,0,0,.35); }
+/* dik telefonda konuşma ve soru sürerken bildirim resmin alt yarısında durur: baloncuğu ve cevapları örtmez */
+@media (orientation: portrait) and (max-width: 700px) { html:not(.realm-on) body:has(#scene:not([hidden]):is(.asking, :has(#story.dlg-play))) #toasts { top: 38% !important; } }

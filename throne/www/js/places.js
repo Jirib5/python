@@ -830,7 +830,7 @@ SCENES.ahir = () => {
     let money = 0, rep = res.win ? g.itibar[0] : res.draw ? g.itibar[1] : 0;
     if (res.win) { cs.won[g.id] = (cs.won[g.id] || 0) + 1; money = g.prize[0]; if (first) rep += 3; }
     else if (res.draw) money = g.prize[1];
-    rep += res.catches; rep -= res.fouls * 2;
+    rep += res.catches; rep -= res.fouls * 2; if (g.tier === 1) rep = Math.max(-1, rep);   // talim maçı: acemi şehzade ilk denemesinde adını yitirmesin
     if (money) earn(money, _t("Cirit ödülü:"));
     if (rep) addItibar(rep);
     const rr = await sc.run({ title: _t("Ciritten dönüyorsun"), minutes: 75, kind: "bedensel", mental: -2, physical: 16,
@@ -839,7 +839,7 @@ SCENES.ahir = () => {
     let t = res.win ? _t("Takımın kazandı! Seyirciler \"Maşallah!\" diye bağırıyor; sipahiler seni omuzlarında taşımaya yelteniyor.")
       : res.draw ? _t("Oyun berabere bitti. İki takım da atlarından inip birbirini kutluyor.")
       : _t("Takımın yenildi. Rakipler kibarca selam veriyor; ama bir dahaki sefere daha çok çalışman gerektiğini biliyorsun.");
-    t += "\n\n" + _t("Skor ") + res.us + " – " + res.them + _t(" · isabet ") + res.hits + _t(" · yakalama ") + res.catches + _t(" · vurulma ") + res.hitBy + (money ? _t(" · ödül ") + money + _t(" akçe") : "") + (rep ? _t(" · itibar ") + (rep > 0 ? "+" : "") + rep : "");
+    t += "\n\n" + _t("Skor ") + res.us + " – " + res.them + _t(" · isabet ") + res.hits + _t(" · yakalama ") + res.catches + _t(" · vurulma ") + res.hitBy + (money ? _t(" · ödül ") + money + _t(" akçe") : "") + (rep ? _t(" · itibar ") + (rep > 0 ? "+" + rep : "−" + -rep) : "");
     if (res.catches) t += _t("\n\nHavada cirit yakalamak az görülür; seyirciler adını birbirine soruyor.");
     if (res.fouls) { t += _t("\n\nAta cirit değdirdin. Yaşlı sipahiler başlarını sallıyor: \"Ata vurmak, yiğide yakışmaz.\""); changeRel("ferhad", "saygi", -1); }
     if (res.hitBy >= 3) { S.p.health = Math.max(0, S.p.health - 3); t += _t("\n\nÇok cirit yedin; omzun ve sırtın mosmor."); }
