@@ -102,6 +102,10 @@ export function orderShips(g, p, id) {
   return null;
 }
 
+// Çekiç (2.1): padişah kızağa inip çekiç vurursa o gemi bir ay erken biter; dört ayda bir
+export function cekicVar(g) { const P = ensurePad(g), now = g.y * 12 + g.m; if (now - (P.cekic ?? -99) < 4) return null; return P.yard.filter(o => o.left >= 2 && isYard(g, o.p)).sort((a, b) => b.left - a.left)[0] || null; }
+export function cekicVur(g, o) { if (!o || cekicVar(g) !== o) return false; ensurePad(g).cekic = g.y * 12 + g.m; o.left--; return true; }
+
 // ------------------------------------------------------------ Hassa Mimarları: büyük yapılar
 // cost: ölçekli (gelir katı), mo: ay, from: en erken yıl
 export const PROJ = [

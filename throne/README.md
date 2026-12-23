@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.1.0: Tersâne-i Amire
+
+- **Tersâne-i Amire (padişahlık):** tersane artık yaşayan bir Haliç kıyısı. Tezgâhtaki gemi modelini boş kızağa bırak, yapımı başlasın. Omurga, kaburga ve kaplama ay ay büyür; biten gemi kızaktan suya iner.
+- **Zincir:** Haliç'in ağzı kışın zincirle kapalıdır. Nisan'da açılınca donanmayı oraya sürükle, Akdeniz seferi başlasın.
+- Yeni: **çekiç.** Dört ayda bir, parlayan kızağa dokunup çekiç vur; o gemi bir ay erken bitsin.
+- Kereste yığınına ve zift kazanına dokunarak ambar dolar, gövdeler onarılır. Eski ayrıntılı pencere "Defter" düğmesinde.
+
 ## 2.0.0: Yazıyla konuşan saray, Enderun Mektebi
 
 - **Sesli konuşma kaldırıldı:** hiçbir karakter yazıları sesli okumaz. Sözler yalnız yazıyla görünür. Çarşıdaki satıcı bağırışları, "Sesli dinle", "Sesli anlatım" ve hoparlör düğmesi de kalktı. Müzik, kuş, rüzgâr ve kılıç gibi sesler duruyor.

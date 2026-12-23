@@ -127,4 +127,5 @@ export function mektepOldu(k, p, d) {   // p: oğlanın işlemden önceki hâli
   if (k === "cikar") { U.sec = null; U.git = { t: performance.now(), x: U.at["k" + p.id] ? U.at["k" + p.id].x : Y[0], y: U.at["k" + p.id] ? U.at["k" + p.id].y : Y[1], g: giysi(p) }; return; }
   const s = k === "aferin" ? _t("Sağ olun, hünkârım!") : k === "has" ? _t("Hünkârım… Bu şerefi unutmam!") : { kalem: _t("Mürekkebi hazırlıyorum!"), kilic: _t("Nihayet kılıç!"), deniz: _t("Kaptan olacağım!") }[d]; de(clamp(k === "foc" ? YER[d][0] : Y[0], 90, 310), (k === "foc" ? YER[d][1] : Y[1]) - 80, s, ses(p), "mutlu");
 }
+export { kut, oval, ciz, cokgen, kutu, dusey, isik, yildiz };   // tersanesayfa.js de kullanır
 window.__nd = { U, YER, KAPI, HOCA, SANDIK };
