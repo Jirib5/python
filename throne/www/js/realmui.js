@@ -508,7 +508,7 @@ function ayIsle(g, res) {
 function nextMonth() {
   if (U.busy || U.mode !== "play") return;
   if (G.over) return reignEnd();
-  if (G.court && yildizVar(G)) { toast(_t("Önce ★ iş: kararını bekliyor.")); return sayfaAc("bugun"); }
+  if (G.court && yildizVar(G)) return yildizGoster();
   if (G.court) { const r = bekleyenYaslan(G); if (r && r.died) return reignEnd(); }
   U.busy = true; U.target = null; U.preview = null; setHint("");
   sound("page");
@@ -773,6 +773,8 @@ Object.assign(NAV_ICO, {
   aile: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1-5 3-5s4 2 4 5"/>',
 });
 const ico = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` class="${c}"` : ""}>${d}</svg>`;
+// ★ iş varken: yazı yerine kartın kendisi parlar
+function yildizGoster() { sayfaAc("bugun"); sound("tik"); const l = document.querySelector("#rw-sayfa li.star"); if (l) { l.classList.remove("sd-parla"); void l.offsetWidth; l.classList.add("sd-parla"); l.scrollIntoView({ block: "nearest" }); } }
 function sayfaAc(s) {
   if (!$("modal").hidden) closeModal();
   el("rw-side").classList.remove("open"); U.sel = null; U.sek = s; U.navOn = s;
@@ -1118,7 +1120,7 @@ function eyDetail(id) {
     + pb("🏦", x.sal ? _t("Hazineye bağla") : _t("Salyaneli yap"), "sal", { tip: _t("Salyaneli eyaletin gelirinin bir kısmı eyalette kalır: düzen ve bağlılık artar, hazineye az gelir.") })
     + pb("✖", _t("Azlet"), "azl", { danger: 1, dis: now - x.azlAt < 6 && _t("Vali daha yeni atandı.") }), "side");
   const fer = `<h3 class="hk-h">📜 ${esc(_t("Ferman gönder"))}</h3>` + (x.fer ? `<p>${esc(_t`${FERMAN[x.fer.t].t()} fermanı yolda: ${Math.max(0, x.fer.due - now)} ay.`)}</p>` : tiles(Object.keys(FERMAN).map(k => pb(FERMAN[k].ic, FERMAN[k].t(), k, { c: scaledCost(G, FERMAN[k].cost), tip: FERMAN[k].d() })).join(""), "side") + `<p class="rw-tip">${esc(_t("Ferman bir iki ayda varır. Valinin bağlılığı ne kadar azsa sürüncemede kalma ihtimali o kadar çok."))}</p>`);
-  keepScroll(_t`${eyName(id)} eyaleti`, () => { modal(_t`${eyName(id)} eyaleti`, `<div class="pn">${head}${info}${acts}${fer}</div>`, [{ text: "↩ " + _t("Eyaletler"), fn: () => eyaletModal() }, { text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); });
+  keepScroll(_t`${eyName(id)} eyaleti`, () => { modal(_t`${eyName(id)} eyaleti`, `<div class="pn">${head}${info}${acts}${fer}</div>`, [{ text: "↩ " + _t("Eyaletler"), fn: () => eyaletModal() }, { text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "eyt"); });
 }
 function eyTasHtml() {
   const S = eySummary(G); if (!S) return "";
@@ -1566,7 +1568,7 @@ function slotDesc(i) {
 function slotMenu() {
   const acts = [];
   for (const i of [1, 2, 3]) {
-    acts.push({ text: _t`${i}. yuvaya kaydet` + " (" + slotDesc(i) + ")", fn: () => { if (U.mode !== "play") { toast(_t("Şimdi kaydedilemez.")); return; } if (G.court && yildizVar(G)) { toast(_t("Önce ★ iş: kararını bekliyor.")); return sayfaAc("bugun"); } toast(saveRealmSlot(i) ? _t`${i}. yuvaya kaydedildi.` : _t("Kayıt yapılamadı.")); sound("page"); slotMenu(); } });
+    acts.push({ text: _t`${i}. yuvaya kaydet` + " (" + slotDesc(i) + ")", fn: () => { if (U.mode !== "play") { toast(_t("Şimdi kaydedilemez.")); return; } if (G.court && yildizVar(G)) return yildizGoster(); toast(saveRealmSlot(i) ? _t`${i}. yuvaya kaydedildi.` : _t("Kayıt yapılamadı.")); sound("page"); slotMenu(); } });
     if (realmSlotInfo(i)) acts.push({ text: _t`${i}. yuvadan yükle`, fn: () => loadSlot(i) });
   }
   acts.push({ text: _t("Geri"), main: true, fn: menu });

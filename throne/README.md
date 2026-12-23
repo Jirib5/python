@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.83.0: Kurt Boğazı
+
+- **Kurt Boğazı:** şehzadenin yeni gece macerası. Atın sırtından, kendi gözünden karanlık ormanda dörtnala gidersin. Kaydır: yön. Yukarı çek: atla. Aşağı çek: eğil.
+- **Kurtlar ve Maskeli Süvari:** yanından yetişip saldırırlar. Halka yeşile girince dokun: kılıç, kritik. Tam vaktinde atlamak ve eğilmek de kritik sayılır, atını hızlandırır.
+- **Üç gece, bir sır:** yarısı yırtık mektup, gümüş maske ve en sonda Ak Kurt. Onun önünde kıpırdamadan durman gerekir. Üç farklı son var; sonrasında her gece serbest koşabilirsin.
+- Padişahlıkta karar bekleyen ★ iş artık yazıyla değil, kartın kendisi parlayarak gösterilir. Tek eyalet ekranında "Eyaletler" düğmesi satırların üstüne binmez.
+
 ## 1.82.0: Surun altına lağım
 
 - **Surun altına lağım:** kuşatma sürerken "Bugün"de yeni bir iş çıkar. Lağımcılarla toprağın altına inersin; parmağını izleyerek kazarsın, kayadan ve su ceplerinden kaçarsın.

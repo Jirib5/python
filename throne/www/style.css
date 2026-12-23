@@ -3221,3 +3221,8 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 /* ayrıntı sayfasının arkasındaki sahne */
 .saltanat #modal.rwm .box { isolation: isolate; } .kr-z { display: none; } .saltanat #modal.rwm .kr-z { display: block; position: fixed; right: 0; bottom: 0; width: min(74%, 1100px); aspect-ratio: 1.85; z-index: -1; opacity: .36; pointer-events: none; -webkit-mask: radial-gradient(74% 100% at 74% 100%, #000 40%, transparent 98%); mask: radial-gradient(74% 100% at 74% 100%, #000 40%, transparent 98%); } .kr-z .kr { width: 100%; height: 100%; display: block; }
 @media (orientation: portrait) { .saltanat #modal.rwm .kr-z { width: 100%; opacity: .42; } }
+/* 1.83: ★ iş kartı kendini gösterir; tek eyalet ekranının iki düğmesi satırların üstünde yüzmez */
+@keyframes sdparla { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 110, 0); } 25%, 75% { box-shadow: 0 0 0 4px rgba(255, 214, 110, .85), 0 0 26px rgba(255, 196, 80, .6); } }
+li.star.sd-parla { animation: sdparla .7s ease 2; border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { li.star.sd-parla { animation: none; outline: 3px solid #ffd66e; } }
+#modal.rwm.eyt .acts { position: static; background: none; }

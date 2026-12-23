@@ -44,7 +44,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   mx.innerHTML = ki < 0 ? "" : `<button type="button" class="b s" data-modal="${ki}">${esc(_t("Kapat"))}</button>`;
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${i === ki ? " kp" : ""}${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt");
   $("modal").classList.toggle("htm", !!html);
   $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
   $("modal").hidden = false;
