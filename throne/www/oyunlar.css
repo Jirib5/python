@@ -221,17 +221,13 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: portrait) and (max-width: 640px) { .su-kir { display: block; flex: 0 0 100%; height: 0; margin-top: -4px; } .saltanat #rw-ust .su-y { flex: 1 1 0; } }
 /* dik telefonda konuşma sürerken bildirimler altta durur, baloncuğun üstüne binmez */
 @media (orientation: portrait) { html:not(.realm-on) body:has(#story.dlg-play) #toasts { top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; } body:has(#story.dlg-play) .iz { bottom: calc(12px + var(--sb, 0px)); } html:not(.realm-on) body:has(#story.dlg-play):has(.iz:not(.resimde)) #toasts { bottom: calc(76px + var(--sb, 0px)) !important; } }
-/* yeni oyun adımları telefonda kaydırmadan sığar: adlar dikte ikişer yan yana; zorluk seçimi ve açıklaması düğmelerin altında kalmaz */
-@media (orientation: portrait) and (max-width: 480px) {
-  .ng-box .ng-eras:has(.ng-name) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: none; overflow: visible; }
-  .ng-era-c.ng-name { padding: 10px 8px 10px 14px; } .ng-era-c.ng-name b { font-size: 20px; } .ng-name .ng-pitch { font-size: 13.5px; line-height: 1.3; } .ng-name em { margin-top: auto; }
-}
+/* yeni oyun adımları telefonda kaydırmadan sığar */
 @media (orientation: portrait) and (max-height: 740px) {
   .ng-box { padding-top: 14px; gap: 8px; } .ng-box .ng-eras { max-height: none; overflow: visible; gap: 8px; }
   .ng-era-c.lock { display: grid; grid-template-columns: 1fr auto; padding-block: 9px; } .ng-era-c.lock :is(.ng-yil, .ng-pitch) { display: none; } .ng-era-c.lock em { margin: 0; }
 }
-@media (orientation: landscape) and (max-height: 345px) { #ng { padding-block: 6px; } .ng-box { padding: 8px 12px 6px; gap: 5px; } .ng-box h1 { font-size: 22px; } .ng-box .ng-sub { margin: 0; font-size: 12.5px; line-height: 1.25; } .ng-era-c:is(.lock, .ng-name:not(.on)) em, .ng-era-c.lock .ng-pitch { display: none; } .ng-zor { margin: 2px 0 0; } .ng-acts { padding: 2px 0 0; margin-top: 0; } }
-@media (orientation: portrait) and (max-height: 690px) { #ng { padding-block: 8px; } .ng-box { padding: 12px 14px 10px; gap: 6px; } .ng-box .ng-kick { display: none; } .ng-box h1 { font-size: 26px; } .ng-box .ng-sub { margin: 0; font-size: 13.5px; line-height: 1.35; } .ng-name:not(.on) em { display: none; } .ng-name em { padding: 2px 9px; } .ng-box .ng-pitch { font-size: 12.5px; line-height: 1.28; } .ng-zor { margin-top: 4px; } }
+@media (orientation: landscape) and (max-height: 345px) { #ng { padding-block: 6px; } .ng-box { padding: 8px 12px 6px; gap: 5px; } .ng-box h1 { font-size: 22px; } .ng-box .ng-sub { margin: 0; font-size: 12.5px; line-height: 1.25; } .ng-era-c.lock em, .ng-era-c.lock .ng-pitch { display: none; } .ng-zor { margin: 2px 0 0; } .ng-acts { padding: 2px 0 0; margin-top: 0; } }
+@media (orientation: portrait) and (max-height: 690px) { #ng { padding-block: 8px; } .ng-box { padding: 12px 14px 10px; gap: 6px; } .ng-box .ng-kick { display: none; } .ng-box h1 { font-size: 26px; } .ng-box .ng-sub { margin: 0; font-size: 13.5px; line-height: 1.35; } .ng-box .ng-pitch { font-size: 12.5px; line-height: 1.28; } .ng-zor { margin-top: 4px; } }
 /* küçük dik telefonda konuşma baloncuğu resme sığar: yazı biraz küçülür, baloncuk genişler */
 @media (orientation: portrait) and (max-height: 700px) { #sc-bubble { top: 3%; left: 22%; right: 3%; padding: 8px 12px 6px; font-size: 14.5px; line-height: 1.32; border-radius: 14px; } #sc-bubble .bb-who { font-size: 11px; margin-bottom: 1px; } #sc-bubble .bb-n { margin-top: 3px; font-size: 10px; } #sc-bubble .bb-not { font-size: 12px; line-height: 1.22; margin-bottom: 1px; } #sc-bubble .bb-t + .bb-not { margin-top: 2px; } }
 /* konuşma bitince: boşalan yazı kutusu kalkar, "Baştan oku" kazançların sonunda durur */

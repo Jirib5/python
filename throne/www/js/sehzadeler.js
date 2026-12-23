@@ -54,7 +54,7 @@ export const ben = () => SEHZADE[kim];
 // Üstündeki: shop.js doldurur ({ robe, trim, des, yaka?, fur?, sorguc?, taht? }); yoksa kendi günlük kaftanı.
 //   des null: düz kumaş · yaka/fur: samur kürk gibi kendi biçimi olan giysi · sorguc: mücevherli sorguç takılı · taht: padişah oldu
 export const giyim = { sor: null };
-const gunluk = b => ({ robe: b.robe, trim: b.trim, des: b.des });
+export const gunluk = b => ({ robe: b.robe, trim: b.trim, des: b.des });
 const ustunde = () => { try { const g = giyim.sor && giyim.sor(); if (g) return g; } catch (e) { /* oyun daha açılmadı */ } return gunluk(ben()); };
 // Kaftanın biçimi: her şehzadenin terzisi kendi kesimini diker (yaka, kol, kemer); giysi kendi biçimini taşıyorsa o
 const KESIM = ["yaka", "fur", "yen", "kemer", "inner", "sash"];

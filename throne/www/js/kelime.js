@@ -241,13 +241,19 @@ function ac(e) {
   const x = bul(e.dataset.kl); if (!x) return;
   kagitKoy(e, x.ad, x.a); e.classList.add("bakildi"); oku()[x.ad] = YETER; G._ip = 9; yaz();
 }
+// ipucu okunan yazının üstünü örtmez: kutunun üst kenarının dışına, yer yoksa altına konur (ikisi de dar ise kelimenin üstünde kalır)
+function kenaraKoy(kap) {
+  const k = (kap.closest("[role=dialog]") || kap).getBoundingClientRect(), y = kagit.offsetHeight, g = kagit.offsetWidth;
+  const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= 8 ? ust : alt + y <= innerHeight - 8 ? alt : null; if (kon === null) return;
+  kagit.style.top = kon + "px"; kagit.style.left = Math.max(10, Math.min(innerWidth - g - 10, k.left + k.width / 2 - g / 2)) + "px"; kagit.classList.add("ucsuz");
+}
 // ilk işaretli kelimelerde bir kerelik ipucu: noktalı kelimeye dokunulabildiği söylenir
 function ipucu(kap) {
   const g = oku(); if (g._ip >= 2 || ipSaat || kap.closest("[hidden]")) return;
   ipSaat = setTimeout(() => {
     ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon")) return;
     const r = e.getClientRects()[0]; if (!r || !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return;
-    g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
+    g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); kenaraKoy(kap); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
   }, 1100);
 }
 const kapat = () => { if (!kagit || kagit.hidden) return false; clearInterval(bekci); kagit.hidden = true; if (acan && acan.isConnected && document.activeElement === acan) acan.blur(); acan = null; return true; };

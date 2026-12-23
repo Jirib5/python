@@ -4,7 +4,11 @@ import { _t } from "./i18n.js";
 import { setLang } from "./lang.js";
 import { isEN } from "./i18n.js";
 import { sound } from "./audio.js";
-import { PRINCE_NAMES } from "./config.js";
+import { PRINCE_NAMES, TRAITS } from "./config.js";
+import { SEHZADE } from "./sehzadeler.js";
+import { HUY, huy } from "./huy.js";
+import { nisler } from "./sehzadesec.js";
+import { ek } from "./ek.js";
 import { akit } from "./akanyazi.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -26,7 +30,7 @@ const kick = n => `<p class="ng-kick">${_t("Yeni oyun")} · ${n - atla} / ${3 - 
 export function newGameFlow(done, cancel, skipLang) {
   atla = skipLang === true ? 1 : 0;   // "dil": dil az önce bu akışta seçildi, sayfa yenilendi
   const vazgec = () => { close(); cancel && cancel(); };
-  const named = () => nameStep(given => crawl(() => done(given)), devlet);
+  const named = () => nameStep(given => crawl(() => done(given), given), devlet);
   const devlet = () => devletStep(named, skipLang === true ? vazgec : () => langStep(devlet, vazgec));
   if (skipLang) { devlet(); return; }
   langStep(devlet, vazgec);
@@ -73,24 +77,28 @@ function devletStep(next, back) {
 }
 
 function nameStep(next, back) {
-  const ov = overlay(); ov.className = "ng-era";
-  let sel = "Korkud";
-  const draw = () => {
-    ov.querySelector(".ng-eras").innerHTML = PRINCE_NAMES.map(n => `<button type="button" class="ng-era-c ng-name${n.id === sel ? " on" : ""}" data-name="${n.id}" aria-pressed="${n.id === sel}" style="--ec:#7a1f2b">
-      <span class="ng-flag" aria-hidden="true"></span><b>${esc(_t("Şehzade"))} ${esc(n.id)}</b><span class="ng-pitch">${esc(n.note)}</span>
-      <em>${n.id === sel ? _t("✓ Seçildi") : _t("Seç")}</em></button>`).join("");
-  };
+  const ov = overlay(); ov.className = "ng-era ng-secim";
+  let sel = "Korkud", nis = null;
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
-  ov.innerHTML = _t`<div class="ng-box wide">${kick(3)}<h1>Adın ne olsun?</h1>
-    <p class="ng-sub">Sen, Şehzade Selim'in küçük oğlusun. Doğduğunda kulağına bu adlardan biri okundu. Hangisi?</p>
-    <div class="ng-eras"></div>
-    <div class="ng-zor" role="group" aria-label="Zorluk"></div>
-    <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button><button type="button" class="b main" id="ng-next">Devam</button></div></div>`;
+  ov.innerHTML = _t`<div class="ng-box wide">${kick(3)}<h1>Hangi şehzadesin?</h1>
+    <p class="ng-sub">Şehzade Selim'in küçük oğlusun. Yüzün, huyun ve sözlerin seçtiğin ada göre değişir.</p>
+    <div class="sz-yer">${PRINCE_NAMES.map(n => `<button type="button" class="sz-k" data-name="${n.id}" style="--ec:${SEHZADE[n.id].robe}"><canvas data-sz="${n.id}" aria-hidden="true"></canvas><b>${esc(n.id)}</b><span>${HUY[n.id].im} ${esc(HUY[n.id].ad)}</span></button>`).join("")}</div>
+    <div class="sz-kim" aria-live="polite"></div>
+    <div class="ng-acts"><button type="button" class="b s" id="ng-back">Geri</button><div class="ng-zor" role="group" aria-label="Zorluk"></div><button type="button" class="b main" id="ng-next"></button></div></div>`;
   const zc = () => { ov.querySelector(".ng-zor").innerHTML = `<b>${_t("Zorluk")}</b>` + ZORLUK.map(([k, n]) => `<button type="button" class="b s${k === zorSec ? " on" : ""}" data-z="${k}" aria-pressed="${k === zorSec}">${esc(n)}</button>`).join("") + `<small>${esc(ZORLUK.find(z => z[0] === zorSec)[2])}</small>`; };
   zc(); ov.querySelector(".ng-zor").addEventListener("click", e => { const b = e.target.closest("[data-z]"); if (b) { zorSec = b.dataset.z; sound("click"); zc(); } });
-  draw();
-  ov.querySelector(".ng-eras").addEventListener("click", e => { const b = e.target.closest("[data-name]"); if (!b) return; sel = b.dataset.name; sound("click"); draw(); });
-  ov.querySelector(".ng-eras").addEventListener("dblclick", e => { const b = e.target.closest("[data-name]"); if (b) { sel = b.dataset.name; sound("story"); next(sel); } });
+  const yer = ov.querySelector(".sz-yer");
+  const draw = () => {
+    const H = HUY[sel], [iz, art] = Object.entries(H.ilk)[0];
+    yer.querySelectorAll(".sz-k").forEach(b => { const on = b.dataset.name === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    ov.querySelector(".sz-kim").innerHTML = `<p class="sz-soz">“${esc(H.soz)}”</p><p class="sz-huy">${esc(H.huy)}</p><p class="sz-ilk"><b>${esc(TRAITS.find(x => x.id === iz).name)} +${art}</b><span>${esc(PRINCE_NAMES.find(n => n.id === sel).note)}</span></p>`;
+    ov.querySelector("#ng-next").textContent = _t`${ek(sel, "le")} başla`;
+  };
+  const sec = (ad, odak) => { if (ad !== sel) { sel = ad; draw(); } sound(HUY[ad].ses); nis.konus(ad); if (odak) yer.querySelector(`[data-name="${ad}"]`).focus(); };
+  draw(); nis = nisler(yer, () => sel);
+  yer.addEventListener("click", e => { const b = e.target.closest("[data-name]"); if (b) sec(b.dataset.name); });
+  yer.addEventListener("dblclick", e => { const b = e.target.closest("[data-name]"); if (b) { sel = b.dataset.name; sound("story"); next(sel); } });
+  yer.addEventListener("keydown", e => { const y = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!y) return; e.preventDefault(); const L = PRINCE_NAMES.map(n => n.id); sec(L[(L.indexOf(sel) + y + L.length) % L.length], true); });
   ov.querySelector("#ng-next").addEventListener("click", () => { sound("story"); next(sel); });
   ov.querySelector("#ng-back").addEventListener("click", () => { sound("click"); back(); });
 }
@@ -103,6 +111,7 @@ const CRAWL = [
   ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanuni Sultan Süleyman, yetmiş bir yaşında, son seferinde: Zigetvar önlerinde.")],
   ["gap", ""],
   ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
+  ["ben", ""],
   ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],
   ["", _t("Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç talimi yap. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz.")],
   ["", _t("Her şeyi dene. Hata yapmaktan korkma.")],
@@ -111,9 +120,9 @@ const CRAWL = [
   ["", _t("Ve bir gün, çökmekte olan bu devleti ayakta tutup tutamayacağın, senin kararlarına kalacak.")],
   ["gold", _t("Çöküşü durdurabilir misin?")],
 ];
-function crawl(done) {
+function crawl(done, ad) {
   const ov = overlay(); ov.className = "ng-crawl";
-  ov.innerHTML = _t`<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div></div>
+  ov.innerHTML = _t`<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k === "ben" ? "" : k}">${esc(k === "ben" ? huy(ad).acilis : t)}</p>`).join("")}</div></div>
     <button type="button" class="b s ng-skip" id="ng-skip">Geç ▸</button>`;
   const gec = ov.querySelector("#ng-skip"); let ended = false, durdur = null;
   sound("story");
