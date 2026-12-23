@@ -993,7 +993,7 @@ SCENES.baba = () => {
         if (!kd) list.push({ text: _t("Kâtiple konuş (15 dk)"), fn: clerk });
         else if (kd === 2) list.push({ text: _t("Defteri kâtibe ver (10 dk)"), fn: giveLedger, main: true });
         if (kd === 1) list.push({ text: _t("Kâtibi sıkıştır: menzilleri sor (10 dk)"), fn: bluff, disabled: !meets(T("siyasi"), 10) || flag("katip_kapali"), reason: flag("katip_kapali") ? _t("Kâtip bugün tetikte; ağzını açmaz.") : !meets(T("siyasi"), 10) ? needWord(_t("Siyasi bilgin"), 10, T("siyasi")) + _t(" Yoksa defterini bul.") : _t("Ferman yazdığını bildiğini sezdir.") });
-        if (kd === 1 && !questTaken("katip_defter")) list.push({ text: _t("Kâtibe defterini aramayı öner"), fn: () => { sc.setText(_t("Kâtip umutla bakıyor: \"Defteri mi diyorsunuz, şehzadem?\"")); ledgerOffer(); }, small: true });
+        if (kd === 1 && !questTaken("katip_defter")) list.push({ text: _t("Kâtibe defterini aramayı öner"), fn: () => { sc.speaker = "katip"; sc.lastSocial = true; sc.setText(_t("Kâtip umutla bakıyor: \"Defteri mi diyorsunuz, şehzadem?\"")); ledgerOffer(); }, small: true });
         if (kd) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       } else if (mod() >= 600 || fatherAway()) list.push(informantChoice(sc, "katip", sc.after, KATIP));
       return list;

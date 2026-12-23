@@ -106,15 +106,18 @@ sceneExtras.push((sc, place) => {
   return out;
 });
 
+// Usta konuşurken önde o durur (oyunun her yerinde sözü söyleyen resimde görünür); Vazgeç deyince geri çekilir.
+const ustaKonus = (sc, soz) => { sc.speaker = "asci"; sc.lastSocial = true; sc.setText(soz); };
+const geri = sc => () => { sc.speaker = null; sc.menu(); };
 function mealMenu(sc, menu) {
-  sc.setText(_t("Hüseyin Usta önlüğünü siliyor: \"Ne arzu edersiniz, şehzadem? Şu vakit ocakta bunlar var.\""));
-  sc.setChoices([...menu.map(x => ({ text: x.name, reason: x.note, fn: () => spiceMenu(sc, x) })), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
+  ustaKonus(sc, _t("Hüseyin Usta önlüğünü siliyor: \"Ne arzu edersiniz, şehzadem? Şu vakit ocakta bunlar var.\""));
+  sc.setChoices([...menu.map(x => ({ text: x.name, reason: x.note, fn: () => spiceMenu(sc, x) })), { text: _t("Vazgeç"), small: true, fn: geri(sc) }]);
 }
 // Çarşıdan aldığın baharat heybedeyse yemeğe katabilirsin: yemeğin gücüne baharatın gücü eklenir.
 function spiceMenu(sc, x) {
   const sp = ITEMS.filter(i => i.buff && has(i.id));
   if (!sp.length) return eat(sc, x);
-  sc.setText(_t("Usta tabağı önüne koyuyor: \"Heybenizde çarşıdan baharat var, şehzadem. Katalım mı?\""));
+  ustaKonus(sc, _t("Usta tabağı önüne koyuyor: \"Heybenizde çarşıdan baharat var, şehzadem. Katalım mı?\""));
   sc.setChoices([...sp.map(i => ({ text: _t("Kat: ") + i.name, reason: i.info, fn: () => eat(sc, x, i) })), { text: _t("Baharatsız ye"), small: true, fn: () => eat(sc, x) }]);
 }
 function eat(sc, x, spice) {
@@ -135,17 +138,17 @@ function eat(sc, x, spice) {
 }
 
 function learnMenu(sc, left) {
-  sc.setText(_t("Hüseyin Usta kepçesini bırakıyor: \"Hangi yemeği öğrenmek istersiniz? Malzemesini kilerden çıkarırız, şehzadem.\""));
+  ustaKonus(sc, _t("Hüseyin Usta kepçesini bırakıyor: \"Hangi yemeği öğrenmek istersiniz? Malzemesini kilerden çıkarırız, şehzadem.\""));
   sc.setChoices([...left.map(r => {
     const needIt = r.need && !has(r.need);
     return { text: r.name, disabled: needIt,
       reason: needIt ? _t("Safran gerekir: Hacı Ömer'in sandıklarında bulunur.") : r.steps.length + _t(" adım") + " · " + r.where,
       fn: () => learn(sc, r) };
-  }), { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]);
+  }), { text: _t("Vazgeç"), small: true, fn: geri(sc) }]);
 }
 // Öğrenmek okumak değil yapmaktır: her adımı ocak başında kendi elinle yaparsın (pisir.js). Yarıda bırakırsan gün yanmaz.
 async function learn(sc, r) {
-  const o = await ocakAc(r); if (!o) return sc.menu();
+  const o = await ocakAc(r); if (!o) return geri(sc)();
   if (r.need) take(r.need);
   setFlag("mutfak_tarif"); const n = o.yildiz === 3 ? 2 : 1;
   const res = await sc.run({ title: _t`${r.name} pişiriyorsun`, minutes: 45, kind: "zihinsel", mental: 2, physical: 3, traits: { sabir: .2 + o.yildiz * .08, gozlem: .1 + o.yildiz * .07 }, rep: "mutfak", hemen: true, live: false });

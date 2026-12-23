@@ -89,8 +89,9 @@ sceneExtras.push((sc, place) => {
   if (place !== "bahce" || !babaHere() || counter("baba_oyun_bitti") >= 2) return null;
   const again = counter("baba_oyun_bitti") === 1;   // yenildiysen bir el daha: baban rövanşı sever
   return { text: again ? _t("★ Babanla bir el daha oyna") : _t("★ Babanla oyna"), main: true, reason: _t("Babanın böyle boş bir ikindisi pek olmaz."), fn: () => {
-    sc.setText(again ? _t("Baban taşları yeniden diziyor: \"Rövanş mı istiyorsun? Bir el daha; ama bu son, aslanım. Bu ikindi bir daha kolay bulunmaz.\"") : _t("Baban musahiplerinin arasından sana el ediyor: \"Gel, aslanım. Satranç mı, mangala mı?\" Babanın böyle boş bir ikindisi pek olmaz.")); 
-    sc.setChoices([{ text: _t("Satranç"), fn: babaGame(sc, "satranc"), main: true }, { text: _t("Mangala"), fn: babaGame(sc, "mangala") }, { text: _t("Geri"), fn: () => sc.menu(), small: true }]);
+    sc.speaker = "baba"; sc.lastSocial = true;   // çağıran babandır: resimde önde o durur, sözü baloncukta çıkar
+    sc.setText(again ? _t("Baban taşları yeniden diziyor: \"Rövanş mı istiyorsun? Bir el daha; ama bu son, aslanım. Bu ikindi bir daha kolay bulunmaz.\"") : _t("Baban musahiplerinin arasından sana el ediyor: \"Gel, aslanım. Satranç mı, mangala mı?\"")); 
+    sc.setChoices([{ text: _t("Satranç"), fn: babaGame(sc, "satranc"), main: true }, { text: _t("Mangala"), fn: babaGame(sc, "mangala") }, { text: _t("Geri"), fn: () => { sc.speaker = null; sc.menu(); }, small: true }]);
   } };
 });
 (hooks.dailyMore = hooks.dailyMore || []).push(

@@ -51,7 +51,8 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
   let last = { id: (ilk && ilk.id) || null, who: (ilk && ilk.ad) || "", yab: false }, onceki = "";
   let on = "";   // sıradaki söze yazılacak kısa anlatım
   const ekle = (a, b) => (a ? a + " " + b : b);
-  for (const p of paras) {
+  let par = -1;   // sözün kaçıncı parçada geçtiği: soru panelinde bilmecenin bütünü birlikte dursun
+  for (const p of paras) { par++;
     const re = /"([^"]+)"/g; let m, prev = 0;
     const narr = (seg, ard, sona) => {   // söz dışı kısım: uzun anlatım italik satır olur, kısası sözün yanında durur
       seg = seg.replace(/\(([^()]{8,})\)/g, (m0, n) => { notes.push(n.trim()); return " "; });
@@ -68,7 +69,7 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
       if (k && k.ben) l = { me: true, who: _t("Sen"), id: null };
       else if (k && k.yazi) l = { yazi: true, who: "", id: null };
       else if (k) { l = k.id ? { id: k.id, who: adi(k.id) || "", yab: false } : { id: null, who: k.ad, yab: true }; if (l.id || l.who) last = l; }
-      sentences(m[1]).forEach((s, j) => { const y = { ...l, me: !!l.me, t: j ? s : buyuk(s) }; if (!j && on) { y.on = on; on = ""; } lines.push(y); });
+      sentences(m[1]).forEach((s, j) => { const y = { ...l, me: !!l.me, t: j ? s : buyuk(s), par }; if (!j && on) { y.on = on; on = ""; } lines.push(y); });
       prev = m.index + m[0].length;
     }
     narr(p.slice(prev), prev > 0, true); onceki = p.slice(prev);

@@ -155,6 +155,8 @@ export function makeScene(def) {
         if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) {   // son baloncukta yalnız "Nedir?" kaldıysa sorunun kendisi de panelde dursun
           const on = dl[dl.indexOf(last) - 1], kisa = on && !on.narr && !on.me && on.who === last.who && last.t.length < 20 && (on.t + last.t).length < 140;
           askOn(kisa ? { ...last, t: on.t + " " + last.t } : last, sc.choices, isExitC);
+        } else if (last && !sc.noAsk && !last.me && !last.narr && sc.choices.some(c => c.sik)) {   // şıklı bilmece soru işaretiyle bitmese de sorudur: bütünü şıkların üstünde durur
+          askOn({ ...last, t: dl.filter(l => l.par === last.par && !l.narr && !l.me).map(l => l.t).join(" ") }, sc.choices, isExitC);
         }
         if (!$("scene").classList.contains("asking")) { katla(st, nr, sc.secenek, sc.sonuc, sc.cikis); st.scrollTop = 0; }   // cevaplar şimdi göründü: sığmıyorsa sıkılaşır
       });
