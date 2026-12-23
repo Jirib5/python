@@ -5,7 +5,7 @@ import { titre as telTitre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { changeRel, fatherAway, growTrait, addFatigue } from "./sim.js";
-import { earn, kaftan } from "./shop.js";
+import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
 import { esc } from "./util.js";
@@ -225,7 +225,7 @@ export function golgeAc(sec) {
     for (const e of A.esya) esyaCiz(c, e, t, n);
     // uzakta geçen gölge: her an öncesinde bir belirti
     const sonraki = an.find(z => !z.ok); if (sonraki && !K && A.mod === "yuru") { const f = sonraki.x - A.x; if (f > 40 && f < 230) { const u = k01((230 - f) / 190); golgeCiz(c, sonraki.x + 120 + Math.sin(t) * 6, YER - 16, 84, { t, dir: -1, a: 0.85 * Math.sin(u * Math.PI), hancer: 0 }); } }
-    const yuru = A.hiz > 10; person(c, A.x, YER, 88, { ...ME, robe: "#2f5a4a", ...(kaftan() || {}), t: yuru ? t * (A.hiz > 110 ? 1.5 : 1) : t, act: yuru ? "walk" : A.mod === "an" && K && K.tur === "nefes" && K.tut ? "bend" : "stand", run: A.hiz > 110, dir: A.dir, armTo: K && K.tur === "nefes" && K.tut ? undefined : [0.2, -0.56] }); const mx = A.x + A.dir * 18, my = YER - 52;
+    const yuru = A.hiz > 10; person(c, A.x, YER, 88, { ...ME, t: yuru ? t * (A.hiz > 110 ? 1.5 : 1) : t, act: yuru ? "walk" : A.mod === "an" && K && K.tur === "nefes" && K.tut ? "bend" : "stand", run: A.hiz > 110, dir: A.dir, armTo: K && K.tur === "nefes" && K.tut ? undefined : [0.2, -0.56] }); const mx = A.x + A.dir * 18, my = YER - 52;
     if (A.korku) { const u = (now - A.korku.at) / 1000; if (u > 2.4) A.korku = null; else for (let i = 0; i < 12; i++) yarasa(c, A.korku.x + (rnd(i) - 0.5) * 300 * u, 130 - u * (60 + rnd(i + 3) * 120) + Math.sin(u * 9 + i) * 8, 7 + rnd(i + 6) * 9 + u * 6, t + i); }
     c.restore();
     // karanlık: küçük tuvalde delinir, sonra üstüne serilir

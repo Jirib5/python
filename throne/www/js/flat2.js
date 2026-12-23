@@ -6,6 +6,7 @@ import { hat } from "./hat.js";
 
 import { bather, lyingBather, tas, kurnaCycle } from "./hamamart.js";
 import { ME, SAHNE } from "./life.js";
+import { zulf } from "./sehzadeciz.js";
 import { kol } from "./insan.js";
 import { S } from "./state.js";
 
@@ -39,10 +40,11 @@ export function addScenes(SC, H) {
     ctx.fillStyle = "#f4eee0"; ctx.beginPath(); ctx.moveTo(X(0.3), Y(0.04)); ctx.quadraticCurveTo(X(0.29), Y(0.14), X(0.312), Y(0.23)); ctx.lineTo(X(0.352), Y(0.23)); ctx.quadraticCurveTo(X(0.33), Y(0.14), X(0.342), Y(0.04)); ctx.closePath(); ctx.fill(); ctx.restore();   // katlı çarşaf
     kol(ctx, [X(0.232), Y(0.135), X(0.335), Y(0.098), X(0.44), Y(0.16) - br], [s * 0.034, s * 0.03, s * 0.029], { fill: gom, line: gl, lw: 1.3, fuse: omuz, hand: { skin, len: s * 0.068, pose: "rest", side: -1 } });
     // baş
+    if (o.ben) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(-1.15); zulf(ctx, 0, 0, r, { ...ME, yuz: null }, 1.2); ctx.restore(); }   // yatan şehzadenin saçı takkenin altından görünür
     E(ctx, skin, hx, hy, r, r * 1.1); ctx.strokeStyle = dk(skin, 0.66); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 1.1, 0, 0, TAU); ctx.stroke();
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(-1.15);
-    if (o.beard) { ctx.fillStyle = o.beard; ctx.beginPath(); ctx.moveTo(-r * 0.96, r * 0.05); ctx.bezierCurveTo(-r * 0.95, r * 1.0, -r * 0.5, r * 1.5, 0, r * 1.5); ctx.bezierCurveTo(r * 0.5, r * 1.5, r * 0.95, r * 1.0, r * 0.96, r * 0.05); ctx.bezierCurveTo(r * 0.7, r * 0.5, r * 0.45, r * 0.42, 0, r * 0.42); ctx.bezierCurveTo(-r * 0.45, r * 0.42, -r * 0.7, r * 0.5, -r * 0.96, r * 0.05); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle = "#4a2a1a"; ctx.lineWidth = Math.max(1.2, s * 0.005);
+    if (o.beard && !o.ben) { ctx.fillStyle = o.beard; ctx.beginPath(); ctx.moveTo(-r * 0.96, r * 0.05); ctx.bezierCurveTo(-r * 0.95, r * 1.0, -r * 0.5, r * 1.5, 0, r * 1.5); ctx.bezierCurveTo(r * 0.5, r * 1.5, r * 0.95, r * 1.0, r * 0.96, r * 0.05); ctx.bezierCurveTo(r * 0.7, r * 0.5, r * 0.45, r * 0.42, 0, r * 0.42); ctx.bezierCurveTo(-r * 0.45, r * 0.42, -r * 0.7, r * 0.5, -r * 0.96, r * 0.05); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = o.ben ? o.brow : "#4a2a1a"; ctx.lineWidth = Math.max(1.2, s * 0.005);
     for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * r * 0.4 - r * 0.2, -r * 0.05); ctx.quadraticCurveTo(k * r * 0.4, r * 0.12, k * r * 0.4 + r * 0.2, -r * 0.05); ctx.moveTo(k * r * 0.4 - r * 0.2, -r * 0.34); ctx.quadraticCurveTo(k * r * 0.4, -r * 0.44, k * r * 0.4 + r * 0.2, -r * 0.32); ctx.stroke(); }
     ctx.strokeStyle = dk(skin, 0.66); ctx.beginPath(); ctx.moveTo(0, -r * 0.05); ctx.quadraticCurveTo(r * 0.16, r * 0.22, -r * 0.04, r * 0.28); ctx.stroke(); ctx.strokeStyle = "#8a4038"; ctx.beginPath(); ctx.moveTo(-r * 0.2, r * 0.58); ctx.quadraticCurveTo(0, r * 0.64, r * 0.2, r * 0.58); ctx.stroke();
     ctx.fillStyle = o.cap || "#f4efe4"; ctx.beginPath(); ctx.moveTo(-r * 1.03, -r * 0.42); ctx.bezierCurveTo(-r * 1.05, -r * 1.35, r * 1.05, -r * 1.35, r * 1.03, -r * 0.42); ctx.quadraticCurveTo(0, -r * 0.72, -r * 1.03, -r * 0.42); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dk(o.cap || "#f4efe4", 0.65); ctx.lineWidth = 1.4; ctx.stroke();
@@ -135,7 +137,7 @@ export function addScenes(SC, H) {
     ctx.strokeStyle = "rgba(180,170,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(500, 632); ctx.lineTo(700, 632); ctx.stroke();
     if (busyH) {
       // göbek taşında yüzüstü uzanan biri; peştemalli tellak keseyle sırtını keseler
-      lyingBather(ctx, 764, 640, 330, t, { flip: true, pest: "#2f6a8a", beard: ME.beard, beardLen: ME.beardLen });
+      lyingBather(ctx, 764, 640, 330, t, { flip: true, pest: "#2f6a8a", skin: ME.skin, sac: ME.sac });
       const sc = Math.sin(t * 3.2), kx = 640 + sc * 36, ky = 594 + Math.abs(sc) * 3;
       const tx = 840, ty = 716, ts = 240, td = -1;
       bather(ctx, tx, ty, ts, { t, dir: td, bend: 0.62, front: [(kx - tx) * td / ts, (ky - ty) / ts], back: [(kx + 40 - tx) * td / ts, (ky + 6 - ty) / ts], frontPose: "fist", backPose: "open", kese: true, pest: "#7a2a5a", pest2: "#f0d890", beard: "#2a1a10", seed: 1, towel: true, skin: "#c8946a" });

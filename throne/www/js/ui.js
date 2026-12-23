@@ -2,7 +2,7 @@
 import { kisaAd } from "./kimdir.js";
 import { _t, isEN } from "./i18n.js";
 import { kalipCevir } from "./ek.js";
-import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
+import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, flag, tahtta } from "./state.js";
 import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN, sayi } from "./util.js";
 import {

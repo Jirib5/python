@@ -7,6 +7,7 @@ import { kapali, satir, bedel } from "./pano.js";
 import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
 import { PROV } from "./world.js";
+import { ogulYuzu } from "./sehzadeler.js";
 import { courtFx as fx, alivePashas, PASHAS, WHO_NAME, EXTRA_LOOKS, scaledCost, sultanAge } from "./court.js";
 import { esc } from "./util.js";
 import { karneHtml } from "./karne.js";
@@ -29,8 +30,9 @@ export const MASRAF = { az: [0.6, 35, _t("Tutumlu")], olagan: [1.4, 60, _t("Ola�
 
 export const ageOf = (g, k) => Math.floor((monthIdx(g) - k.born) / 12);
 const sons = H => H.kids.filter(k => k.alive && k.g === "e");
+const cek = a => { const y = ogulYuzu(); return y && { ...y, beard: a >= 17 ? y.beard : undefined }; };   // oğulları babalarına benzer
 export const kidLook = (k, a) => k.g === "e"
-  ? { full: true, age: Math.max(8, a), skin: "#ecc4a2", robe: "#7a2a4a", trim: "#e8c27a", inner: "#f0e4c8", hat: "kavuk", top: "#f4ede0", plume: a >= 12, beard: a >= 17 ? "#5a3018" : undefined, beardLen: a >= 17 ? 0.3 : 0, mustache: a >= 16 }
+  ? { full: true, age: Math.max(8, a), skin: "#ecc4a2", robe: "#7a2a4a", trim: "#e8c27a", inner: "#f0e4c8", hat: "kavuk", top: "#f4ede0", plume: a >= 12, beard: a >= 17 ? "#5a3018" : undefined, beardLen: a >= 17 ? 0.3 : 0, mustache: a >= 16, ...cek(a) }
   : { full: true, age: Math.max(8, a), woman: true, skin: "#f0d2b8", hair: "#4a2216", robe: "#6a3a7a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#2a5a5a", veil: a >= 12, pearls: true };
 function showKid(g, k) { const id = "kid" + k.id; EXTRA_LOOKS[id] = kidLook(k, ageOf(g, k)); WHO_NAME[id] = kidName(k); return id; }
 export const kidName = k => k.g === "e" ? _t`Şehzade ${k.name}` : _t`${k.name} Sultan`;

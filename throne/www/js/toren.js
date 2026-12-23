@@ -7,7 +7,8 @@ import { clamp } from "./util.js";
 import { oynat } from "./gerilim.js";
 import { sehirSahne, YAPI, rs } from "./istanbul.js";
 import { gallopHorse } from "./anim.js";
-import { person, ME } from "./life.js";
+import { person } from "./life.js";
+import { padisahFigur, SADE } from "./sehzadeler.js";
 import { drawTalker } from "./talker.js";
 import { divanBg } from "./sahne3.js";
 import { tahtCiz } from "./tahtodasi.js";
@@ -98,11 +99,10 @@ export function torenMonth(g, R) {
 }
 
 // ============================================================ ara sahneler
-const PAD = { ...ME, rank: "padisah", robe: "#a8202e", trim: "#e8c27a", inner: "#f0e4c8", plume: true, beard: "#4a2a16", beardLen: 0.5 };
 const yol = (c, w, h, y, a = "#c9ab7c", b = "#8d6a44") => { const g = c.createLinearGradient(0, y, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, y, w, h - y); c.fillStyle = "rgba(70,40,20,.18)"; for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse(rs(i) * w, y + (h - y) * rs(i + 50), 8 + rs(i + 9) * 12, 2.5, 0, 0, TAU); c.fill(); } };
 function yaprak(c, w, h, t, renk = ["#d8354a", "#f07a8a", "#ffd9a0"]) { for (let i = 0; i < 34; i++) { const u = (t * (0.09 + rs(i) * 0.08) + rs(i + 40)) % 1; c.save(); c.translate(((rs(i + 7) + u * 0.18) % 1) * w, u * h); c.rotate(t * 1.6 + i); c.fillStyle = renk[i % renk.length]; c.beginPath(); c.ellipse(0, 0, h * 0.011, h * 0.006, 0, 0, TAU); c.fill(); c.restore(); } }
 function tug(c, x, y, s, t) { c.fillStyle = "#5a3218"; c.fillRect(x - s * 0.012, y - s, s * 0.024, s); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, y - s * 1.03, s * 0.045, 0, TAU); c.fill(); c.fillRect(x - s * 0.04, y - s * 0.97, s * 0.08, s * 0.03); c.strokeStyle = "#8a1c1c"; c.lineWidth = s * 0.02; c.lineCap = "round"; for (let q = -4; q <= 4; q++) { const e = Math.sin(t * 2 + q + x) * s * 0.03; c.beginPath(); c.moveTo(x + q * s * 0.008, y - s * 0.94); c.quadraticCurveTo(x + q * s * 0.03 + e, y - s * 0.75, x + q * s * 0.022 + e * 1.8, y - s * 0.55 - Math.abs(q) * s * 0.02); c.stroke(); } }
-const alay = (c, w, h, t, x) => { const s = Math.min(h * 0.44, w * 0.42); for (const [d, r] of [[1.05, "#7a1f2b"], [1.42, "#2a4a7a"]]) person(c, x + s * d, h * 0.9, s * 0.74, { t, act: "walk", amp: 0.55, dir: 1, robe: r, hat: "bork", sash: "#c9a24a", seed: d, mustache: true, beard: "#2a1a10", beardLen: 0.1 }); gallopHorse(c, x, h * 0.9, s, t * 0.62, { k: 1, speed: 6, coat: "#ece6da", mane: "#a39a8a", tack: { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, rider: PAD }); };
+const alay = (c, w, h, t, x) => { const s = Math.min(h * 0.44, w * 0.42); for (const [d, r] of [[1.05, "#7a1f2b"], [1.42, "#2a4a7a"]]) person(c, x + s * d, h * 0.9, s * 0.74, { t, act: "walk", amp: 0.55, dir: 1, robe: r, hat: "bork", sash: "#c9a24a", seed: d, mustache: true, beard: "#2a1a10", beardLen: 0.1 }); gallopHorse(c, x, h * 0.9, s, t * 0.62, { k: 1, speed: 6, coat: "#ece6da", mane: "#a39a8a", tack: { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, rider: padisahFigur() }); };
 function kilicCiz(c, x, y, s, a) { c.save(); c.translate(x, y); c.rotate(a); c.lineCap = "round"; c.strokeStyle = "#e9eef3"; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 0.55, -s * 0.04, s, -s * 0.24); c.stroke(); c.strokeStyle = "#8fa0ae"; c.lineWidth = s * 0.014; c.beginPath(); c.moveTo(0, s * 0.012); c.quadraticCurveTo(s * 0.55, -s * 0.025, s * 0.98, -s * 0.225); c.stroke(); c.strokeStyle = "#e3b54a"; c.lineWidth = s * 0.045; c.beginPath(); c.moveTo(0, -s * 0.09); c.lineTo(0, s * 0.09); c.stroke(); c.strokeStyle = "#5a2a18"; c.lineWidth = s * 0.055; c.beginPath(); c.moveTo(-s * 0.03, 0); c.lineTo(-s * 0.2, s * 0.03); c.stroke(); c.restore(); }
 // ahşap kafes: ac 0..1 iki yana açılır
 function kafesCiz(c, w, h, t, ac) {
@@ -161,7 +161,7 @@ const FILM = {
   // tebdil-i kıyafet: mum ışığında kaftan değişir, sonra fenerle gece sokağı
   tebdil: () => [
     { len: 3.4, yazi: [[0.3, _t("Bu gece padişah değilsin.")]], ses: [[0.2, "nefes"], [1.3, "page"]],
-      ciz(c, w, h, t) { const z = Math.min(h * 0.92, w * 0.8), k = yumusak(k01((t - 1.1) / 0.9)), L = PASHA_LOOK("sultan"), S = { ...L, fur: null, plume: false, hat: "sarik", top: "#cbb891", robe: "#5d5140", trim: "#7a6a4e", inner: "#b8a988" };
+      ciz(c, w, h, t) { const z = Math.min(h * 0.92, w * 0.8), k = yumusak(k01((t - 1.1) / 0.9)), L = PASHA_LOOK("sultan"), S = { ...L, ...SADE, fur: null, plume: false, hat: "sarik", top: "#cbb891", robe: "#5d5140", trim: "#7a6a4e", inner: "#b8a988" };
         c.fillStyle = "#150a08"; c.fillRect(0, 0, w, h); const f = 0.5 + 0.06 * Math.sin(t * 11) * Math.sin(t * 7), g = c.createRadialGradient(w * 0.26, h * 0.6, 0, w * 0.4, h * 0.6, w * 0.7); g.addColorStop(0, `rgba(255,176,84,${f})`); g.addColorStop(1, "rgba(60,20,10,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
         const X = w / 2 - z * 0.6 + z * 1.2 * k; for (const [q, l] of [[0, L], [1, S]]) { c.save(); c.beginPath(); if (q) c.rect(0, 0, X, h); else c.rect(X, 0, w - X, h); c.clip(); drawTalker(c, w / 2, h, z, "sen", { t, look: l, expr: "sakin" }); c.restore(); }
         if (k > 0 && k < 1) { c.fillStyle = "#4b4032"; c.beginPath(); c.moveTo(X - z * 0.13, 0); for (let i = 0; i <= 10; i++) c.lineTo(X + Math.sin(i * 1.1 + t * 9) * z * 0.05, h * i / 10); c.lineTo(X - z * 0.2, h); c.fill(); }

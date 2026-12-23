@@ -2,10 +2,14 @@
 import { D, RT } from "./dreamart.js";
 import { H } from "./flat.js";
 import { person, ME } from "./life.js";
+import { SADE, ben } from "./sehzadeler.js";
 import { gallopHorse } from "./anim.js";
 const { E, R, poly, rnd, wrap, seated, castle, castleHill, house, mosque, cypress, tree, birdsV, dk, sprite } = H;
 const { grad, vignette, glow, stars, ridge, tug, lerp, clamp01, ease } = RT, TAU = Math.PI * 2;
 const at = (ctx, x, f) => { ctx.save(); ctx.translate(x, 0); f(); ctx.restore(); };
+
+// çocukluğun: aynı yüz, evde giyilen sade entari ve takke
+const COCUK = () => ({ ...ME, ...SADE, robe: ben().robe, trim: ben().trim, hat: "takke", hatColor: ben().sr.cap });
 
 // ---- çınar: kabuğu çizgili kalın gövde, yere yayılan kökler, damarlı yapraklardan örülü opak taç
 const YAPRAK = new Path2D("M0 -10 L2.4 -4.6 L7.4 -6 L5.4 -1.4 L10 2 L4.6 3 L3 7 L0.6 4.4 L0.5 10 L-0.5 10 L-0.6 4.4 L-3 7 L-4.6 3 L-10 2 L-5.4 -1.4 L-7.4 -6 L-2.4 -4.6 Z");
@@ -37,7 +41,7 @@ D.cinar = (ctx, w, h, d) => {
   for (let i = 0; i < 60; i++) if (rnd(i + 200) < fall * 1.1) yaprak(ctx, rnd(i + 300) * w, h * (0.875 + rnd(i + 310) * 0.11), u * 0.0024, i, i % 3 ? "#c9902e" : "#a8642a", "#7a4a1c");
   if (fall > 0.03) for (let i = 0; i < 22; i++) { const k = (d * 0.09 + rnd(i + 400)) % 1; yaprak(ctx, cx + (rnd(i + 410) - 0.5) * u * 0.95 + Math.sin(d * 1.5 + i) * u * 0.05, base - u * 0.7 + k * u * 0.74, u * 0.0028, d * 1.6 + i, i % 2 ? "#dba040" : "#c47e2c", "#8a5420"); }
   const rise = clamp01((d - 12) / 22); if (rise > 0) { const ly = base - u * 0.86 - rise * h * 0.32; glow(ctx, cx, ly, u * 0.16, "255,240,200", 0.5 * (1 - rise * 0.4)); E(ctx, `rgba(255,250,230,${0.9 - rise * 0.4})`, cx, ly, u * 0.03, u * 0.03); }
-  person(ctx, cx - u * 0.36, h * 0.97, u * 0.28, { ...ME, t: d, dir: 1, robe: "#2f6b55", trim: "#e3c06a", look: 0.6 }); vignette(ctx, w, h, 0.36, "rgba(14,6,16,.75)");
+  person(ctx, cx - u * 0.36, h * 0.97, u * 0.28, { ...ME, t: d, dir: 1, look: 0.6 }); vignette(ctx, w, h, 0.36, "rgba(14,6,16,.75)");
 };
 
 // ---- otağın içi: şilteler, sırma direk, şamdanlar; ak sakallı dede (Kanuni) sana bakar, mum söner
@@ -59,7 +63,7 @@ D.dede = (ctx, w, h, d) => {
   // şamdan ve sen
   const mx = cx + u * 0.5; ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.moveTo(mx - u * 0.05, h * 0.92); ctx.lineTo(mx + u * 0.05, h * 0.92); ctx.lineTo(mx + u * 0.012, h * 0.86); ctx.lineTo(mx + u * 0.012, h * 0.74); ctx.lineTo(mx - u * 0.012, h * 0.74); ctx.lineTo(mx - u * 0.012, h * 0.86); ctx.fill(); R(ctx, "#f4ead2", mx - u * 0.012, h * 0.74 - u * 0.1, u * 0.024, u * 0.1);
   if (lit > 0.02) { E(ctx, `rgba(255,214,130,${lit})`, mx + Math.sin(d * 4) * u * 0.004 * (1 + d / 5), h * 0.74 - u * 0.12, u * 0.012, u * 0.026 * fl); } else for (let i = 0; i < 5; i++) E(ctx, "rgba(210,205,200,.2)", mx + Math.sin(d * 2 + i) * u * 0.02, h * 0.74 - u * (0.13 + i * 0.04), u * 0.014, u * 0.02);
-  person(ctx, cx - u * 0.52, h * 1.0, u * 0.5, { ...ME, t: d, dir: 1, robe: "#2f6b55", trim: "#e3c06a", look: 0.7, armTo: [0.02, -0.55], backTo: [0.05, -0.53] });
+  person(ctx, cx - u * 0.52, h * 1.0, u * 0.5, { ...ME, t: d, dir: 1, look: 0.7, armTo: [0.02, -0.55], backTo: [0.05, -0.53] });
   ctx.fillStyle = `rgba(6,3,14,${0.2 + 0.62 * out})`; ctx.fillRect(0, 0, w, h); if (lit > 0) { ctx.globalCompositeOperation = "soft-light"; glow(ctx, mx, h * 0.62, u * 1.0, "255,205,130", 0.75 * lit * fl); ctx.globalCompositeOperation = "source-over"; } vignette(ctx, w, h, 0.34, "rgba(4,1,8,.85)");
 };
 
@@ -101,7 +105,7 @@ D.manisa = (ctx, w, h, d) => {
   ctx.save(); ctx.translate(kx, ky); ctx.rotate(Math.sin(d * 1.3) * 0.2); for (const [c, p] of [["#b0222e", [[0, -0.06], [0.042, 0], [0, 0]]], ["#e3c06a", [[0, -0.06], [-0.042, 0], [0, 0]]], ["#2c4f7c", [[0, 0.07], [0.042, 0], [0, 0]]], ["#2f6b55", [[0, 0.07], [-0.042, 0], [0, 0]]]]) poly(ctx, c, p.map(([a, b]) => [a * u, b * u])); ctx.strokeStyle = "#f0d79a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, u * 0.07); ctx.bezierCurveTo(u * 0.04, u * 0.11, -u * 0.04, u * 0.15, Math.sin(d * 3) * u * 0.02, u * 0.21); ctx.stroke(); for (let i = 1; i < 4; i++) E(ctx, "#b0222e", Math.sin(i * 2) * u * 0.012, u * (0.07 + i * 0.035), u * 0.01, u * 0.005); ctx.restore();
   const play = go < 0.02, mx = lerp(w * 0.42, px, ease(go)), my = lerp(h * 0.96, py, ease(go));
   if (d < 16.5) person(ctx, mx, my, u * 0.3 * (1 - go * 0.45), { t: d * 1.4, act: play ? "talk" : "walk", sword: play, dir: play ? -1 : 1, robe: "#2c4f7c", trim: "#e3c06a", hat: "takke", hatColor: "#1e2e4a", beard: null, seed: 3 });
-  person(ctx, kidX, kidY, u * 0.26, { t: d * 1.4, act: play ? "talk" : "stand", sword: play, dir: 1, robe: "#2f6b55", trim: "#e3c06a", hat: "takke", hatColor: "#2f4a3a", beard: null, seed: 1, look: 0.6, armTo: play ? undefined : [0.24, -0.86] });
+  person(ctx, kidX, kidY, u * 0.26, { t: d * 1.4, act: play ? "talk" : "stand", sword: play, dir: 1, ...COCUK(), seed: 1, look: 0.6, armTo: play ? undefined : [0.24, -0.86] });
   birdsV(ctx, w * 0.6, h * 0.25, 4, u * 0.014, d); if (fade > 0) { ctx.fillStyle = `rgba(40,36,50,${0.55 * fade})`; ctx.fillRect(0, 0, w, h); } vignette(ctx, w, h, 0.42, "rgba(30,14,10,.6)");
 };
 
@@ -133,5 +137,5 @@ D.at = (ctx, w, h, d, look, ex = {}) => {
   const N = 190, ord = D._ord || (D._ord = [...Array(N).keys()].sort((a, b) => rnd(a + 610) - rnd(b + 610))), k = (d * 0.09 + 0.12) % 1, dir = k < 0.5 ? 1 : -1, x = dir > 0 ? lerp(-u * 0.4, w + u * 0.4, k * 2) : lerp(w + u * 0.4, -u * 0.4, (k - 0.5) * 2), y = h * (dir > 0 ? 0.8 : 0.7), cut = dir > 0 ? 0.6 : 0.33;
   ord.forEach((i, n) => n < N * cut && ear(i));
   gallopHorse(ctx, x, y, u * (dir > 0 ? 0.36 : 0.28), d * 1.1, { k: 1, dir, coat: hz.coat || "#e6e0d4", mane: hz.mane || "#8a8274", tack: {} }); for (let i = 0; i < 6; i++) { const q = (d * 0.5 + rnd(i + 700)) % 1; E(ctx, `rgba(240,214,150,${0.4 * (1 - q)})`, x - dir * u * (0.3 + q * 0.3), y - q * u * 0.05, u * (0.02 + q * 0.04), u * (0.01 + q * 0.02)); }
-  person(ctx, w * 0.12, h * 0.99, u * 0.42, { ...ME, t: d, robe: (look && look.robe) || "#2f6b55", trim: "#e3c06a", dir: 1, look: 0.7, armTo: [0.22, -0.96] }); ord.forEach((i, n) => n >= N * cut && ear(i)); birdsV(ctx, w * 0.6, h * 0.2, 4, u * 0.014, d); vignette(ctx, w, h, 0.5, "rgba(60,40,10,.4)");
+  person(ctx, w * 0.12, h * 0.99, u * 0.42, { ...ME, t: d, dir: 1, look: 0.7, armTo: [0.22, -0.96] }); ord.forEach((i, n) => n >= N * cut && ear(i)); birdsV(ctx, w * 0.6, h * 0.2, 4, u * 0.014, d); vignette(ctx, w, h, 0.5, "rgba(60,40,10,.4)");
 };

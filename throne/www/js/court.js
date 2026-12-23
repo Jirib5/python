@@ -1,6 +1,7 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
 import { zehirSahne } from "./zehir.js";
+import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
 import { yanginSec } from "./cibali.js";
@@ -65,6 +66,7 @@ export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davac
 export const PASHA_LOOK = id => {
   if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];
+  if (id === "sultan") { const k = kendiPadisah(); if (k) return tahtGorunus(k.yas, k.ad); }
   if (id === "sultan") return { full: true, age: 30, beard: "#4a2a16", beardLen: 0.55, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true, skin: "#ecc4a2", inner: "#f0e4c8" };
   if (id === "murad") return { full: true, age: 28, skin: "#ebc2a0", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#7a1f2b", plume: true, beard: "#8a4a22", beardLen: 0.5, fur: "#5a3a22" };
   if (id === "sultanMurad") return { full: true, age: 28, skin: "#ebc2a0", robe: "#7a1f2b", trim: "#e8c27a", inner: "#efe4cc", hat: "kavuk", top: "#f4ede0", plume: true, beard: "#8a4a22", beardLen: 0.55, fur: "#e8e0d0" };

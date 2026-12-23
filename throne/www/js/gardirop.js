@@ -4,10 +4,11 @@
 import { _t } from "./i18n.js";
 import { S, R, hooks, dayIndex, mod } from "./state.js";
 import { changeRel } from "./sim.js";
-import { ITEMS, ITEM, ownsOutfit, wear, has } from "./shop.js";
+import { ITEMS, ITEM, ownsOutfit, wear, has, kumas } from "./shop.js";
 import { sceneExtras, sceneEnterHooks } from "./scenes.js";
 import { modal, drawWho } from "./ui.js";
-import { drawTalker, LOOKS } from "./talker.js";
+import { drawTalker } from "./talker.js";
+import { benGorunus, tahtGorunus } from "./sehzadeler.js";
 import { esc } from "./util.js";
 import { holy } from "./calendar.js";
 import { divanDay, DIVAN_TO } from "./divan.js";
@@ -53,7 +54,7 @@ function drawMe() {
   cv.width = w * dpr; cv.height = h * dpr; const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const g = ctx.createRadialGradient(w / 2, h * 0.35, 10, w / 2, h * 0.5, h * 0.75); g.addColorStop(0, "#5a1a26"); g.addColorStop(1, "#1d0609");
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  drawTalker(ctx, w / 2, h * 1.0, Math.min(h * 0.98, w * 1.25), "sen", { t: 1.2, expr: "gururlu", look: { ...LOOKS.sen, robe: lk.robe, trim: lk.trim, top: lk.robe, plume, full: true } });
+  drawTalker(ctx, w / 2, h * 1.0, Math.min(h * 0.98, w * 1.25), "sen", { t: 1.2, expr: "gururlu", look: S.w.taht ? tahtGorunus(S.p.age, undefined, it.id === "kaftan_yesil" ? null : kumas(lk)) : benGorunus(S.p.age, undefined, { ...kumas(lk), sorguc: plume }) });
 }
 function paintDolap() {
   const el = document.getElementById("gw-dolap"); if (!el) return;

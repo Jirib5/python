@@ -150,7 +150,7 @@ export function lyingBather(ctx, x, y, L, t, o = {}) {
   ctx.beginPath(); ctx.moveTo(hx2 + r * 0.2, hy2 - r * 0.75); ctx.quadraticCurveTo(L * 0.15, -L * 0.15 * Y, L * 0.21, -L * 0.1 * Y); ctx.stroke();
   E(ctx, skin, hx2, hy2, r, r * 1.05);
   ctx.strokeStyle = line; ctx.beginPath(); ctx.ellipse(hx2, hy2, r, r * 1.05, 0, 0, TAU); ctx.stroke();
-  ctx.fillStyle = "rgba(70,50,35,.28)"; ctx.beginPath(); ctx.ellipse(hx2 + r * 0.1, hy2 - r * 0.25, r * 0.9, r * 0.75, 0, Math.PI * 0.95, Math.PI * 1.95); ctx.fill();
+  ctx.fillStyle = o.sac || "rgba(70,50,35,.28)"; ctx.beginPath(); ctx.ellipse(hx2 + r * 0.1, hy2 - r * 0.25, r * 0.9, r * 0.75, 0, Math.PI * 0.95, Math.PI * 1.95); ctx.fill();
   if (o.beard) { ctx.fillStyle = o.beard; ctx.beginPath(); ctx.moveTo(hx2 - r * 0.85, hy2 + r * 0.2); ctx.quadraticCurveTo(hx2 - r * 0.9, hy2 + r * 1.25, hx2 - r * 0.1, hy2 + r * 1.15); ctx.quadraticCurveTo(hx2 + r * 0.6, hy2 + r * 1.05, hx2 + r * 0.85, hy2 + r * 0.3); ctx.quadraticCurveTo(hx2 + r * 0.3, hy2 + r * 0.55, hx2 - r * 0.2, hy2 + r * 0.5); ctx.quadraticCurveTo(hx2 - r * 0.6, hy2 + r * 0.5, hx2 - r * 0.85, hy2 + r * 0.2); ctx.fill(); }
   ctx.strokeStyle = "#3a2414"; ctx.lineWidth = Math.max(1, L * 0.005);
   for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx2 + k * r * 0.38 - r * 0.16, hy2 - r * 0.02); ctx.quadraticCurveTo(hx2 + k * r * 0.38, hy2 + r * 0.1, hx2 + k * r * 0.38 + r * 0.16, hy2 - r * 0.02); ctx.stroke(); }

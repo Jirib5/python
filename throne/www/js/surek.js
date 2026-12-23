@@ -6,6 +6,7 @@ import { COUNTRIES } from "./world.js";
 import { monthIdx, atWar, logEv } from "./realm.js";
 import { scaledCost, T as huy, courtFx as fx, whoName, PASHA_LOOK, reignMonths, grow } from "./court.js";
 import { kidName } from "./harem.js";
+import { ogulYuzu } from "./sehzadeler.js";
 import { clamp, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { hooks, R } from "./state.js";
@@ -25,7 +26,7 @@ export function surekKim(g) {
   const C = g.court, L = [];
   if (C.sadr && C.p[C.sadr]) L.push({ k: "sadr", id: C.sadr, ad: whoName(g, C.sadr), i: "🤝", look: PASHA_LOOK(C.sadr) });
   const H = C.harem, O = H ? H.kids.filter(k => k.alive && k.g === "e" && yasi(g, k) >= 8 && k.sancak !== "isyan") : [], o = O.find(k => k.id === H.veliaht) || O[0];
-  if (o) L.push({ k: "ogul", id: "sen", oid: o.id, ad: kidName(o), i: "❤", look: { ...GENC, age: yasi(g, o), ...(yasi(g, o) >= 20 ? { beard: "#3a2414", beardLen: 0.25, mustache: true } : {}) } });
+  if (o) L.push({ k: "ogul", id: "sen", oid: o.id, ad: kidName(o), i: "❤", look: { ...GENC, ...ogulYuzu(), beard: undefined, age: yasi(g, o), ...(yasi(g, o) >= 20 ? { beard: (ogulYuzu() || {}).beard || "#3a2414", beardLen: 0.25, mustache: true } : {}) } });
   L.push({ k: "aga", id: "yeniceri", ad: _t("Yeniçeri ağası"), i: "🛡", look: PASHA_LOOK("yeniceri") });
   const E = Object.keys(COUNTRIES).filter(c => c !== "osm" && g.c[c] && !g.c[c].dead && Object.values(g.owner).includes(c) && !atWar(g, "osm", c)).map(c => [c, g.c.osm.rel[c] || 0]).filter(e => e[1] > -60 && e[1] < 70).sort((a, b) => b[1] - a[1]);
   if (E.length) { const c = E[(g.y * 7) % Math.min(4, E.length)][0], id = DOGU.includes(c) ? "elcidogu" : "elci"; L.push({ k: "elci", id, c, ad: _t`${sifat(COUNTRIES[c].short)} elçisi`, i: "🕊", look: PASHA_LOOK(id) }); }

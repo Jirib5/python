@@ -1,6 +1,7 @@
 // Zamanın akışı, beden, dünya kuralları.
 import { _t } from "./i18n.js";
 import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
+import { sehzadeOl } from "./sehzadeler.js";
 import { S, R, hooks, isteMi, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState, tahtta } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 import { callout, ART } from "./callout.js";
@@ -371,6 +372,7 @@ export function newGame(given, zor) {
   setS(freshState());
   S.w.zor = zor || "olagan";
   if (given) { S.p.given = given; S.p.name = princeName(given); }
+  sehzadeOl(S.p.given || given);
   startDay();
   journal(_t("Kütahya sarayında, odanda uyandın. Bugün 16 Eylül 1566, pazartesi. Baban Şehzade Selim burada sancakbeyi; deden Sultan Süleyman Macaristan seferinde. Akşam yemeği 19:00'da annenin dairesinde."), "olay", ["baslangic"]);
   R.paused = false; R.lastSaveT = S.t; R.html = {};

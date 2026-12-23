@@ -52,8 +52,8 @@ function soldier(ctx, x, y, s, side, t, fight, look, opt = {}) {
   const v = fight ? 0.5 + 0.5 * Math.sin(t * 6 + x * 0.05) : 0.1, S = s * 1.18;
   ctx.save(); ctx.translate(x, y); ctx.scale(side, 1);
   const ayak = opt.bearer ? 0 : fight ? 0.35 : 1;
-  asker(ctx, 0, 0, S, look ? look.robe : side > 0 ? "#8a2a34" : "#4a5260", { cult: side > 0 ? "osm" : "eu", t, walk: look ? 0 : ayak, silah: opt.bearer ? "mizrak" : opt.zulf ? "zulfikar" : "kilic", vur: v, sakal: look ? false : undefined, trim: look ? look.trim : undefined,
-    bas: look ? (c, r) => drawSarik(c, 0, 0, r, { cap: "#a8452f", plume: look.plume || "#f4efe4" }) : undefined });
+  asker(ctx, 0, 0, S, look ? look.robe : side > 0 ? "#8a2a34" : "#4a5260", { cult: side > 0 ? "osm" : "eu", t, walk: look ? 0 : ayak, silah: opt.bearer ? "mizrak" : opt.zulf ? "zulfikar" : "kilic", vur: v, sakal: look ? false : undefined, trim: look ? look.trim : undefined, ten: look ? look.skin : undefined, kusak: look ? look.sash : undefined,
+    bas: look ? (c, r) => drawSarik(c, 0, 0, r, { ...look.sr, plume: "#f4efe4", t }) : undefined });
   if (opt.bearer) {   // sancaktar: kılıç yerine sancağı taşır
     ctx.restore();
     const px = x + side * S * 0.23, top = y - s * 2.6;
@@ -156,7 +156,7 @@ D.savas = (ctx, w, h, d, look) => {
   E(ctx, "#3a160e", w * 0.36, h * 1.04, u * 0.45, u * 0.12);
   // arkanda Osmanlı sancağını taşıyan sancaktar
   soldier(ctx, w * 0.17, h * 0.98, s0 * 1.15, 1, d * 0.5, false, null, { bearer: true });
-  soldier(ctx, w * 0.36 + Math.sin(d * 0.8) * s0 * 0.05, h * 1.0, s0 * 1.35, 1, d, true, look || { robe: "#2f6b55", trim: "#E8C27A" }, { zulf: true });
+  soldier(ctx, w * 0.36 + Math.sin(d * 0.8) * s0 * 0.05, h * 1.0, s0 * 1.35, 1, d, true, ME, { zulf: true });
   ctx.restore();
   vignette(ctx, w, h, 0.3);
 };
@@ -181,7 +181,7 @@ D.deniz = (ctx, w, h, d) => {
   const bob = Math.sin(d * 1.2) * u * 0.01;
   ctx.fillStyle = "#3a2010"; ctx.beginPath(); ctx.moveTo(w * 0.05, h); ctx.lineTo(w * 0.05, h * 0.9 + bob); ctx.quadraticCurveTo(w * 0.3, h * 0.86 + bob, w * 0.42, h * 0.8 + bob); ctx.lineTo(w * 0.36, h); ctx.fill();
   ctx.fillStyle = "#c9a24a"; ctx.fillRect(w * 0.05, h * 0.9 + bob, w * 0.3, u * 0.008);
-  person(ctx, w * 0.27, h * 0.87 + bob, u * 0.3, { ...ME, t: d, robe: "#2f6b55", trim: "#e3c06a", dir: 1, armTo: [0.3, -0.85] });
+  person(ctx, w * 0.27, h * 0.87 + bob, u * 0.3, { ...ME, t: d, dir: 1, armTo: [0.3, -0.85] });
   vignette(ctx, w, h, 0.4, "rgba(10,10,30,.6)");
 };
 

@@ -16,7 +16,7 @@ import { earn, kaftan } from "./shop.js";
 import { archery } from "./minigame.js";
 import { LOOKS } from "./talker.js";
 import { PASHA_LOOK } from "./court.js";
-import { princeLook } from "./yillar.js";
+import { tahtGorunus } from "./sehzadeler.js";
 import { drawCulus } from "./culusart.js";
 import { kisaAd } from "./kimdir.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
@@ -35,7 +35,7 @@ const ad = () => _t("Sultan ") + (S.p.given || "Korkud");
 
 // ============================================================ kişiler: şehzadelikteki konuşma sahnesi onları da çizsin
 for (const id in KISI) LOOKS["th_" + id] = { ...(KISI[id].look || PASHA_LOOK(id)), name: KISI[id].ad };
-export const sultanLook = () => { const y = S.p.age, k = y > 60 ? "#e6e2d8" : y > 46 ? "#a89c8c" : y > 36 ? "#6a4a30" : "#5a3018"; return { ...princeLook(y), beard: k, beardLen: Math.min(1, 0.45 + (y - 24) * 0.012), top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", ...kaftan() }; };
+export const sultanLook = () => tahtGorunus(S.p.age, undefined, kaftan());
 
 // ============================================================ yer adları: bina aynı, sahibi değişti
 const YENI = {

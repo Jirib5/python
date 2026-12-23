@@ -267,4 +267,3 @@ export const BOOKS = [
   // Gizli kitap: Hoca Sinan Efendi Kahire yıllarını anlatınca emanet eder.
   { id: "siyasetname", name: _t("Siyasetname"), days: 10, secret: "siyasetname", traits: { siyasi: 3, zeka: 1.5, sabir: .6 }, info: _t("Selçuklu veziri Nizâmülmülk'ün sultanına yazdığı devlet kitabı. Hocanın Kahire'de kendi eliyle istinsah ettiği nüsha."), done: _t("Siyasetname'yi bitirdin. Bir vezirin gözünden devlet: adalet, divan, casuslar, hazine. Hocanın emanetini hakkıyla okudun.") },
 ];
-export const PLAYER_LOOK = { robe: "#2f6b55", trim: "#e3c06a", head: "kavuk" };

@@ -5,7 +5,7 @@ import { R } from "./state.js";
 import { drawFlat } from "./flat.js";
 import { drawTalker } from "./talker.js";
 import { sound, sfx } from "./audio.js";
-import { bubble } from "./life.js";
+import { bubble, shadeHex, ME } from "./life.js";
 import { azHareket, k01, cik, yumusak } from "./canli.js";
 
 const TAU = Math.PI * 2, F = "Cormorant Garamond, Georgia, serif", ara = (a, b, k) => a + (b - a) * k;
@@ -117,8 +117,8 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
     function benCiz(dt) {
       let h = BL[0]; if (blok && (faz === "kalk" || faz === "carp") && now - blok.at < 520) h = BL[blok.y + 1]; else if (faz === "acik" && bas) h = [0.7, 1.12, bas.x / W, bas.y / H]; else if (faz === "son" && st.foe <= 0) h = [0.74, 1.08, 0.55, 0.6]; else if (faz === "yara" || (faz === "son" && st.me <= 0)) h = [0.92, 1.2, 0.9, 0.78];
       const k = 1 - Math.pow(0.000001, dt * (faz === "acik" ? 2.4 : 1.5)); pk = pk.map((a, i) => ara(a, h[i], k)); const sal = Math.sin(now / 520) * 0.008, u = Math.min(W, H), [bx, by, tx, ty] = [pk[0] * W, (pk[1] + sal) * H, pk[2] * W, (pk[3] + sal) * H], L = Math.hypot(tx - bx, ty - by) || 1;
-      const r = (look && look.robe) || "#2f6b55", kx = bx - (tx - bx) / L * u * 0.07, ky = by - (ty - by) / L * u * 0.07; hat(c, "rgba(10,6,4,.55)", u * 0.2, [[W * 0.98, H * 1.25], [kx, ky]]); hat(c, r, u * 0.175, [[W * 0.98, H * 1.25], [kx, ky]]); hat(c, (look && look.trim) || "#e8c27a", u * 0.035, [[kx - u * 0.05, ky + u * 0.045], [kx + u * 0.07, ky - u * 0.02]]);
-      kilic(c, bx, by, tx, ty, u * 0.038, 0.09 * (tx < bx ? 1 : -1), blok && blok.tam ? 0.9 : 0.15); oval(c, "#ecc4a2", bx, by, u * 0.06, u * 0.05, 0.3); for (let i = 0; i < 4; i++) hat(c, "#b8825e", u * 0.006, [[bx - u * 0.035 + i * u * 0.02, by - u * 0.035], [bx - u * 0.04 + i * u * 0.02, by + u * 0.02]]);
+      const r = ME.yaka === "kol" ? ME.yen : ME.robe, kx = bx - (tx - bx) / L * u * 0.07, ky = by - (ty - by) / L * u * 0.07; hat(c, "rgba(10,6,4,.55)", u * 0.2, [[W * 0.98, H * 1.25], [kx, ky]]); hat(c, r, u * 0.175, [[W * 0.98, H * 1.25], [kx, ky]]); hat(c, ME.trim, u * 0.035, [[kx - u * 0.05, ky + u * 0.045], [kx + u * 0.07, ky - u * 0.02]]);
+      kilic(c, bx, by, tx, ty, u * 0.038, 0.09 * (tx < bx ? 1 : -1), blok && blok.tam ? 0.9 : 0.15); oval(c, ME.skin, bx, by, u * 0.06, u * 0.05, 0.3); for (let i = 0; i < 4; i++) hat(c, shadeHex(ME.skin, 0.74), u * 0.006, [[bx - u * 0.035 + i * u * 0.02, by - u * 0.035], [bx - u * 0.04 + i * u * 0.02, by + u * 0.02]]);
     }
     function isaret() {
       const d = now - t0, u = Math.min(W, H);

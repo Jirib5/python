@@ -1,6 +1,7 @@
 // Yüz: göz (kırpar), kaş, burun, yanak, sakal ve bıyık, konuşurken açılıp kapanan ağız.
 // Hem ayaktaki (life.js person) hem oturan (flat.js seated) insanlar bunu kullanır.
 import { gozluk } from "./gozluk.js";
+import { yuzEn } from "./sehzadeciz.js";
 const TAU = Math.PI * 2;
 const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const shade = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",") + ")" : h;
@@ -30,21 +31,27 @@ export function mouthOpen(t, sd = 0) {
 }
 
 // o: { fx, hc, s, ex (yüzün baktığı yana kayma), ry (yüz yarı yüksekliği), skin, beard, beardLen, brow, t, sd, talking, female, detail }
+// Şehzadelerin kendi yüzleri (sehzadeler.js): ks kaş, gz göz, yuz yüz biçimi, dd ağız, cil çil, al yanak, yara kaştaki iz
 export function drawFace(ctx, o) {
   const { fx, hc, s, ex = 0, skin = "#d9a882", t = 0, sd = 0 } = o, hr = o.hr ?? s * 0.072, ry = o.ry ?? hr * 1.13;
   const m = o.talking ? mouthOpen(t, sd) : 0, mx = fx + ex * 0.9, my = hc + s * 0.045;
   if (o.detail === false) { E(ctx, "#2a1a12", fx + s * 0.03, hc - s * 0.005, Math.max(0.8, s * 0.008), Math.max(0.8, s * 0.008)); if (o.beard && o.beardLen !== 0) beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, 0, o.beardLen); return; }
   // gözler: arada bir kırpar; kaşlar konuşurken vurguda kalkar
   const blink = ((t * 0.9 + sd * 2.3) % 3.7 + 3.7) % 3.7 < 0.1;
-  const lift = o.talking && Math.sin(t * 1.3 + sd) > 0.55 ? s * 0.005 : 0;
+  const lift = o.talking && Math.sin(t * 1.3 + sd) > 0.55 ? s * 0.005 : 0, K = o.ks, G = o.gz || { w: 1, h: 1, eg: 0 };
+  if (o.al) for (const k of [-1, 1]) E(ctx, `rgba(226,104,88,${o.al})`, fx + ex + k * s * 0.04, hc + s * 0.021, s * 0.014, s * 0.009);
+  if (o.cil && s >= 90) for (const [a, b] of [[-0.031, 0.011], [-0.022, 0.016], [-0.038, 0.017], [0.031, 0.011], [0.022, 0.016], [0.038, 0.017], [-0.012, 0.008], [0.014, 0.008]]) E(ctx, "rgba(176,104,52,.55)", fx + ex + a * s, hc + b * s, s * 0.0017, s * 0.0017);
   for (const k of [-1, 1]) {
     const exx = fx + ex + k * s * 0.026, ey = hc - s * 0.006;
     if (blink) { ctx.strokeStyle = "#2a1a12"; ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(exx - s * 0.008, ey); ctx.lineTo(exx + s * 0.008, ey); ctx.stroke(); }
     else if (s >= 90) {   // yakın görünen figürde renkli iris ve göz bebeği
-      E(ctx, o.eye || eyeColor(sd), exx, ey, s * 0.0078, s * 0.0098); E(ctx, "#140c08", exx, ey + s * 0.0005, s * 0.0038, s * 0.0048); E(ctx, "rgba(255,255,255,.7)", exx + s * 0.002, ey - s * 0.003, s * 0.0022, s * 0.0022); }
+      if (o.gz) { E(ctx, "#fbf6ee", exx, ey, s * 0.0125 * G.w, s * 0.0092 * G.h); }
+      E(ctx, o.eye || eyeColor(sd), exx, ey, s * 0.0078, s * (o.gz ? 0.0086 * Math.min(1.1, G.h) : 0.0098)); E(ctx, "#140c08", exx, ey + s * 0.0005, s * 0.0038, s * 0.0048); E(ctx, "rgba(255,255,255,.7)", exx + s * 0.002, ey - s * 0.003, s * 0.0022, s * 0.0022); }
     else { E(ctx, "#2a1a12", exx, ey, s * 0.0075, s * 0.0095); E(ctx, "rgba(255,255,255,.55)", exx + s * 0.002, ey - s * 0.003, s * 0.0022, s * 0.0022); }
-    ctx.strokeStyle = o.brow || (o.beard && !o.female ? shade(o.beard, 0.9) : "#4a2e1e"); ctx.lineWidth = Math.max(1, s * 0.0075);
-    ctx.beginPath(); ctx.moveTo(fx + ex + k * s * 0.013, hc - s * 0.026 - lift); ctx.quadraticCurveTo(fx + ex + k * s * 0.027, hc - s * 0.031 - lift, fx + ex + k * s * 0.041, hc - s * 0.022 - lift * 0.6); ctx.stroke();
+    ctx.strokeStyle = o.brow || (o.beard && !o.female ? shade(o.beard, 0.9) : "#4a2e1e"); ctx.lineWidth = Math.max(1, s * 0.0075 * (K ? K.w * 13 : 1));
+    const eg = K ? K.eg * s * 0.022 : 0, yy = K ? (K.y - 0.03) * s * 0.07 : 0, dy = K && K.al ? K.al * s * 0.08 : 0;
+    ctx.beginPath(); ctx.moveTo(fx + ex + k * s * 0.013, hc - s * 0.026 - lift + eg + dy); ctx.quadraticCurveTo(fx + ex + k * s * 0.027, hc - s * 0.031 - lift - yy + dy, fx + ex + k * s * 0.041 * (K ? 0.6 + K.u * 0.4 : 1), hc - s * 0.022 - lift * 0.6 - eg + dy); ctx.stroke();
+    if (o.yara && k < 0 && s >= 90) { ctx.strokeStyle = shade(skin, 1.14); ctx.lineWidth = Math.max(1, s * 0.0045); ctx.beginPath(); ctx.moveTo(exx + s * 0.002, hc - s * 0.037); ctx.lineTo(exx - s * 0.005, hc - s * 0.015); ctx.stroke(); }
   }
   // burun ve yanaklar
   ctx.strokeStyle = shade(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hc); ctx.quadraticCurveTo(fx + ex * 1.6 + s * 0.011, hc + s * 0.018, fx + ex * 1.6 + s * 0.002, hc + s * 0.023); ctx.stroke();

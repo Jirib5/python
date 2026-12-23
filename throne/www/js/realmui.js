@@ -84,6 +84,7 @@ import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz, denizYaz } from "./realm.js";
+import { padisahKim, SEHZADE } from "./sehzadeler.js";
 import { torenMonth, filmOynat } from "./toren.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
@@ -235,6 +236,8 @@ function startPlay(fresh) {
   saveRealm();
 }
 
+// Tahtta kendi şehzaden mi oturuyor? Resimlerde onun yüzü çizilir; tahta oğlun ya da tarihteki bir padişah geçmişse genel padişah yüzü (sehzadeler.js)
+padisahKim.sor = () => { if (!G || G.mode !== "sehzade") return null; const r = G.c.osm.ruler, ad = String(r[0]).split(" ").pop(); return r[1] === 1550 && SEHZADE[ad] ? { ad, yas: sultanAge(G) } : null; };
 // ============================================================ cülus (şehzade yolu)
 // Soru sorulmaz: sekiz yıl ve taht gecesi sinema gibi akar (gerilim.js), sonunda biat töreni, sonra saltanat.
 function startMontage(o) {

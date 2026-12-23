@@ -223,7 +223,7 @@ export function isaretle(kap) {
 }
 
 // — açıklama kâğıdı
-let kagit = null, acan = null, ipSaat = 0;
+let kagit = null, acan = null, ipSaat = 0, bekci = 0;
 const bul = ad => S.find(x => x.ad === ad);
 function kagitKoy(e, ad, soz) {
   if (!kagit) { kagit = document.createElement("div"); kagit.id = "kl-kagit"; kagit.setAttribute("role", "status"); document.body.appendChild(kagit); }
@@ -234,6 +234,8 @@ function kagitKoy(e, ad, soz) {
   kagit.style.left = sol + "px"; kagit.style.top = (alta ? Math.min(innerHeight - y - 8, r.bottom + 12) : ust) + "px";
   kagit.classList.toggle("alta", alta); kagit.querySelector("i").style.left = Math.max(16, Math.min(g - 16, or - sol)) + "px";
   void kagit.offsetWidth; kagit.classList.add("ac");
+  // kelime ekrandan gider ya da yerinden kayarsa (sahne değişti, yazı kaydırıldı) kâğıt boşta kalmasın
+  clearInterval(bekci); bekci = setInterval(() => { const q = acan && acan.isConnected && acan.getClientRects()[0]; if (!q || Math.abs(q.left - r.left) + Math.abs(q.top - r.top) > 14) kapat(); }, 160);
 }
 function ac(e) {
   const x = bul(e.dataset.kl); if (!x) return;
@@ -248,7 +250,7 @@ function ipucu(kap) {
     g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
   }, 1100);
 }
-const kapat = () => { if (!kagit || kagit.hidden) return false; kagit.hidden = true; if (acan && acan.isConnected && document.activeElement === acan) acan.blur(); acan = null; return true; };
+const kapat = () => { if (!kagit || kagit.hidden) return false; clearInterval(bekci); kagit.hidden = true; if (acan && acan.isConnected && document.activeElement === acan) acan.blur(); acan = null; return true; };
 export const kelimeAcik = () => !!kagit && !kagit.hidden;
 
 export function kelimeKur() {

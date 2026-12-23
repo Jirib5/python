@@ -4,7 +4,8 @@
 import { nameTag } from "./talker.js";
 import { PASHA_LOOK } from "./court.js";
 import { _t } from "./i18n.js";
-import { person, ME } from "./life.js";
+import { person } from "./life.js";
+import { tahtFigur, kendiPadisah } from "./sehzadeler.js";
 import { seated } from "./flat.js";
 import { kisi } from "./hareket.js";
 
@@ -93,7 +94,7 @@ export function drawCulus(ctx, w, h, u, ruler, nameOf) {
   // taht ve padişah
   const tx = w / 2, ty = h * 0.7, ts = h * 0.3;
   bayramTahti(ctx, tx, ty, ts);
-  seated(ctx, tx, ty - ts * 0.27, ts * 0.98, { ...ME, beardLen: 0.5, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", big: true, dir: 0, t: u, pose: "lap", cushion: "#7a1f2b", skin: "#ecc4a2" });
+  seated(ctx, tx, ty - ts * 0.27, ts * 0.98, { ...tahtFigur(24, (kendiPadisah() || {}).ad), big: true, dir: 0, t: u, pose: "lap", cushion: "#7a1f2b" });
   // sırayla etek öpme: sırası gelen öne çıkar, eğilir, geri çekilir
   const turn = Math.floor(u / 2.4) % LEFT.length, ph = (u % 2.4) / 2.4;
   const tags = [];

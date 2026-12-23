@@ -2,6 +2,7 @@
 // Kural: kol gövdeye yapıştırılmaz. Omuz başı yuvarlaktır, kol gövdeyle aynı kumaş dolgusunu kullanır ve
 // omuz çevresindeki dış çizgi gövdenin içinde silinir (fuse); böylece omuz ile gövde tek parça olur.
 import { drawHand } from "./el.js";
+import { motif } from "./kumasdesen.js";
 
 const TAU = Math.PI * 2;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,7 +27,7 @@ export function kapsul(ctx, x0, y0, r0, x1, y1, r1, flat = false) {
   ctx.closePath();
 }
 // Kol: p = [omuz x,y, dirsek x,y, bilek x,y] · r = [omuz, dirsek, bilek yarıçapı]
-// o: { fill, line, lw, trim, fuse (gövde yolu), shade, hand: { skin, len, pose, side, simple } }
+// o: { fill, line, lw, trim, fuse (gövde yolu), shade, hand: { skin, len, pose, side, simple }, yen: kısa kolun altından çıkan iç kolun rengi, kolcak: bilekteki deri siper }
 export function kol(ctx, p, r, o = {}) {
   const [sx, sy, ex, ey, wx, wy] = p, [rs, re, rw] = r, lw = o.lw || 1, a = Math.atan2(wy - ey, wx - ex);
   const path = () => { ctx.beginPath(); kapsul(ctx, sx, sy, rs, ex, ey, re); kapsul(ctx, ex, ey, re, wx, wy, rw, true); };
@@ -41,6 +42,7 @@ export function kol(ctx, p, r, o = {}) {
   };
   if (H) el();   // el yenin içinden çıkar: önce el, üstüne yen
   path(); ctx.strokeStyle = o.line; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = o.fill; ctx.fill();
+  if (o.yen) icKol(ctx, p, r, o, lw);
   if (o.fuse) {   // omuz başı gövdeye kaynar: gövdenin içinde kalan dış çizgi silinir
     ctx.save(); o.fuse(); ctx.clip(); ctx.beginPath(); ctx.arc(sx, sy, rs * (o.fuseR || 1.42), 0, TAU); ctx.fillStyle = o.fill; ctx.fill(); ctx.restore();
   }
@@ -57,10 +59,14 @@ export function kol(ctx, p, r, o = {}) {
       for (const v of [-0.35, 0.3]) { ctx.beginPath(); ctx.moveTo(ex + Math.cos(m + v) * re * 1.05, ey + Math.sin(m + v) * re * 1.05); ctx.quadraticCurveTo(ex + Math.cos(m) * re * 0.5, ey + Math.sin(m) * re * 0.5, ex + Math.cos(m + v * 3.4) * re * 0.3, ey + Math.sin(m + v * 3.4) * re * 0.3); ctx.stroke(); } }
     ctx.restore();
   }
+  if (o.des && o.des !== "cizgi" && o.des !== "serit") {   // desenli kaftanın kolu: üst kolda iki, ön kolda bir motif
+    ctx.save(); path(); ctx.clip(); const b = rs * 0.72, yer = (x0, y0, x1, y1, k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+    motif(ctx, o.des, ...yer(sx, sy, ex, ey, o.yen ? 0.16 : 0.3), b, o.desR, 0); if (!o.yen) { motif(ctx, o.des, ...yer(sx, sy, ex, ey, 0.82), b, o.desR, 1); motif(ctx, o.des, ...yer(ex, ey, wx, wy, 0.42), b, o.desR, 0); } ctx.restore();
+  }
   if (H && !H.simple) {   // dirsek bükülü, el üst kolun önünde kalmışsa üst kol onu örtmüştür: eli ve bilekteki yeni öne yeniden çiz
     const ux = ex - sx, uy = ey - sy, k = cl(((wx - sx) * ux + (wy - sy) * uy) / (ux * ux + uy * uy || 1), 0, 1);
     if (Math.hypot(wx - sx - ux * k, wy - sy - uy * k) < rs + H.len * 0.9 && Math.abs(Math.atan2(Math.sin(a - Math.atan2(uy, ux)), Math.cos(a - Math.atan2(uy, ux)))) > 1.2) {
-      el(); ctx.save(); ctx.beginPath(); ctx.arc(wx - Math.cos(a) * rw * 0.6, wy - Math.sin(a) * rw * 0.6, rw * 1.5, 0, TAU); ctx.clip(); ctx.beginPath(); kapsul(ctx, ex, ey, re, wx, wy, rw, true); ctx.strokeStyle = o.line; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = o.fill; ctx.fill(); ctx.restore();
+      el(); ctx.save(); ctx.beginPath(); ctx.arc(wx - Math.cos(a) * rw * 0.6, wy - Math.sin(a) * rw * 0.6, rw * 1.5, 0, TAU); ctx.clip(); ctx.beginPath(); kapsul(ctx, ex, ey, re, wx, wy, rw, true); ctx.strokeStyle = o.line; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = o.yen ? o.kolcak || o.yen : o.fill; ctx.fill(); ctx.restore();
     }
   }
   if (o.trim) {   // yen ağzında şerit
@@ -68,6 +74,17 @@ export function kol(ctx, p, r, o = {}) {
     ctx.beginPath(); ctx.moveTo(wx - n * R, wy + c * R); ctx.lineTo(wx + n * R, wy - c * R); ctx.lineTo(wx + n * R - c * w, wy - c * R - n * w); ctx.lineTo(wx - n * R - c * w, wy + c * R - n * w); ctx.closePath(); ctx.fillStyle = o.trim; ctx.fill();
   }
   return { a, x: wx, y: wy };
+}
+function icKol(ctx, [sx, sy, ex, ey, wx, wy], [rs, re, rw], o, lw) {
+  const ux = ex - sx, uy = ey - sy, U = Math.hypot(ux, uy) || 1, nx = -uy / U, ny = ux / U, K = 0.56, kx = sx + ux * K, ky = sy + uy * K, W = rs * 1.7, koyu = ton(o.yen, 0.62);
+  ctx.save(); ctx.beginPath(); kapsul(ctx, sx, sy, rs, ex, ey, re); ctx.clip(); ctx.fillStyle = o.yen; ctx.beginPath(); ctx.moveTo(kx + nx * W, ky + ny * W); ctx.lineTo(kx - nx * W, ky - ny * W); ctx.lineTo(ex - nx * W + ux / U * re * 1.4, ey - ny * W + uy / U * re * 1.4); ctx.lineTo(ex + nx * W + ux / U * re * 1.4, ey + ny * W + uy / U * re * 1.4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.24)"; ctx.lineWidth = rs * 0.34; ctx.beginPath(); ctx.moveTo(kx + nx * W + ux / U * rs * 0.2, ky + ny * W + uy / U * rs * 0.2); ctx.lineTo(kx - nx * W + ux / U * rs * 0.2, ky - ny * W + uy / U * rs * 0.2); ctx.stroke();
+  ctx.strokeStyle = o.trim || o.line; ctx.lineWidth = rs * 0.24; ctx.beginPath(); ctx.moveTo(kx + nx * W, ky + ny * W); ctx.lineTo(kx - nx * W, ky - ny * W); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.beginPath(); kapsul(ctx, ex, ey, re, wx, wy, rw, true); ctx.fillStyle = o.yen; ctx.fill(); ctx.clip();
+  const fx = wx - ex, fy = wy - ey, F = Math.hypot(fx, fy) || 1, px = -fy / F, py = fx / F, at = (k, q) => [ex + fx * k + px * q, ey + fy * k + py * q];
+  ctx.strokeStyle = koyu; ctx.globalAlpha *= 0.5; ctx.lineWidth = lw * 0.8; for (const k of [0.12, 0.26]) { ctx.beginPath(); ctx.moveTo(...at(k, re)); ctx.quadraticCurveTo(...at(k + 0.08, 0), ...at(k, -re)); ctx.stroke(); } ctx.globalAlpha /= 0.5;
+  if (o.kolcak) { ctx.fillStyle = o.kolcak; ctx.beginPath(); ctx.moveTo(...at(0.42, re * 1.3)); ctx.lineTo(...at(0.97, re * 1.3)); ctx.lineTo(...at(0.97, -re * 1.3)); ctx.lineTo(...at(0.42, -re * 1.3)); ctx.closePath(); ctx.fill(); ctx.strokeStyle = o.trim || "#c9a24a"; ctx.lineWidth = Math.max(0.8, re * 0.14); for (const k of [0.45, 0.94]) { ctx.beginPath(); ctx.moveTo(...at(k, re * 1.3)); ctx.lineTo(...at(k, -re * 1.3)); ctx.stroke(); } for (const k of [0.58, 0.7, 0.82]) { ctx.beginPath(); ctx.moveTo(...at(k - 0.03, re * 0.5)); ctx.lineTo(...at(k + 0.03, -re * 0.5)); ctx.stroke(); } }
+  ctx.restore(); const buk = Math.abs(Math.atan2(ux * fy - uy * fx, ux * fx + uy * fy)); if (buk > 0.7) { ctx.beginPath(); kapsul(ctx, ex, ey, re, wx, wy, rw, true); ctx.strokeStyle = o.line; ctx.globalAlpha *= 0.55; ctx.lineWidth = lw * 0.7; ctx.stroke(); ctx.globalAlpha /= 0.55; }   // yalnız bükülü kolda, üst kolun önüne gelince
 }
 // Dirseğin yeri (ters kinematik). side: 1 sağ kol, -1 sol kol, 0 yandan görünüş (dirsek hep geride).
 // Karşıdan bakışta: el öne/ortaya gelince dirsek dışa açılır, el yana açılınca dirsek gövdenin yanında kalır.

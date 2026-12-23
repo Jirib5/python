@@ -18,7 +18,7 @@ BAS.kir = BAS.tatar;
 // s: boy (başlık hariç) · o: { cult, t, walk 0..1, silah: "mizrak"|"kilic"|"zulfikar"|"yok", vur: 0..1 kılıcın inişi, trim, bas(ctx, r), ata: at üstünde }
 export function asker(ctx, x, y, s, robe, o = {}) {
   const t = o.t || 0, W = o.walk || 0, ph = Math.sin(t * 9), cult = BAS[o.cult] ? o.cult : "eu", sil = o.silah || "mizrak";
-  const line = ton(robe, 0.42), skin = "#d6a47e", dk = ton(robe, 0.72), lw = Math.max(0.5, s * 0.016), salvar = o.salvar || (cult === "eu" ? ton(robe, 0.6) : "#d8ccb0");
+  const line = ton(robe, 0.42), skin = o.ten || "#d6a47e", dk = ton(robe, 0.72), lw = Math.max(0.5, s * 0.016), salvar = o.salvar || (cult === "eu" ? ton(robe, 0.6) : "#d8ccb0");
   ctx.save(); ctx.translate(x, y - Math.abs(ph) * W * s * 0.015); ctx.lineJoin = ctx.lineCap = "round";
   const parca = (fn, fill, ln = line) => { ctx.beginPath(); fn(); ctx.strokeStyle = ln; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
   // bacaklar: uzak olan koyu; ayak yere düz

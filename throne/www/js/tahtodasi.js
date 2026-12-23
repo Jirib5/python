@@ -2,7 +2,8 @@
 // İznik çinileri, sorguç, sırma yastıklar; tahtın iki yanında solaklar. Odadaki her şey bir daireye açılır:
 // taht (padişahın hâli), Divan kapısı, Harem kapısı, arzuhal rahlesi, hazine sandığı, pencere (İmar Dairesi), vakayiname.
 import { _t } from "./i18n.js";
-import { person, ME } from "./life.js";
+import { person } from "./life.js";
+import { kendiPadisah, padisahFigur, tahtGorunus } from "./sehzadeler.js";
 import { seated } from "./flat.js";
 import { k01 } from "./canli.js";
 import { aksamKat } from "./aksam.js";
@@ -90,6 +91,7 @@ function loop(now) {
 }
 // sultanın görünüşü: yaş ilerledikçe sakal ağarır
 function sultanLook(g) {
+  const k = kendiPadisah(); if (k) return tahtGorunus(k.yas, k.ad);   // kendi şehzaden tahttaysa onun yüzü
   const L = { ...PASHA_LOOK("sultan") }, age = sultanAge(g);
   L.age = age; if (age >= 55) L.beard = "#cfcac0"; else if (age >= 42) L.beard = "#6a5a4a"; else if (age < 20) { L.beardLen = 0.1; }
   return L;
@@ -172,7 +174,7 @@ function drawRoom(ctx, w, h, t, vv) {
   for (const x of [398, 602]) { c.fillStyle = gold; c.fillRect(x - 6, 440, 12, 60); c.fillStyle = "#f0d58a"; c.beginPath(); c.arc(x, 436, 9, 0, TAU); c.fill(); c.fillStyle = "#c2303a"; c.beginPath(); c.arc(x, 436, 4, 0, TAU); c.fill(); }
   // padişah: tahtta bağdaş kurmuş, bütün gövdesiyle
   const look = sultanLook(g);
-  if (!TAHT_BOS.v) seated(c, 500, 496, 176, { ...ME, beardLen: look.beardLen || 0.5, rank: "padisah", robe: "#a8202e", inner: "#f0e4c8", trim: "#e8c27a", dir: 0, t, pose: "lap", cushion: "#4a1420", skin: "#ecc4a2", beard: look.beard || ME.beard, kal: true });
+  if (!TAHT_BOS.v) seated(c, 500, 496, 176, { ...padisahFigur(), ...(look.sr ? null : { beardLen: look.beardLen || 0.5, beard: look.beard || "#6a3a1e" }), dir: 0, t, pose: "lap", cushion: "#4a1420", kal: true });
   // savaşta tahtın iki yanına at kuyruğu tuğ dikilir
   if (K.wars.length) for (const x of [284, 716]) { c.fillStyle = "#5a3218"; c.fillRect(x - 3, 262, 6, 290); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, 256, 11, 0, TAU); c.fill(); c.fillRect(x - 9, 272, 18, 7); c.fillStyle = "#8a1c1c"; for (let q = -3; q <= 3; q++) { const e = Math.sin(t * 1.4 + q + x) * 5; c.beginPath(); c.moveTo(x + q * 2.4 - 2, 279); c.quadraticCurveTo(x + q * 6 + e, 320, x + q * 5 + e * 1.6, 372 - Math.abs(q) * 8); c.quadraticCurveTo(x + q * 3, 320, x + q * 2.4 + 2, 279); c.fill(); } }
   // ayak taburesi

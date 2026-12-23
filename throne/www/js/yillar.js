@@ -3,6 +3,7 @@
 import { _t } from "./i18n.js";
 import { TRAITS } from "./config.js";
 import { drawTalker } from "./talker.js";
+import { benGorunus } from "./sehzadeler.js";
 import { H, flatHorse } from "./flat.js";
 import { person } from "./life.js";
 import { gallopHorse } from "./anim.js";
@@ -102,7 +103,5 @@ export function drawYilBg(ctx, w, h, t, o) {
     const cx = x + s * 0.5; ctx.fillStyle = "#c9a24a"; ctx.fillRect(cx - s * 0.07, y - s * 0.03, s * 0.14, s * 0.03); ctx.fillStyle = "#f4ead2"; ctx.fillRect(cx - s * 0.025, y - s * 0.26, s * 0.05, s * 0.23); const fl = 1 + 0.1 * Math.sin(t * 11), g = ctx.createRadialGradient(cx, y - s * 0.32, 2, cx, y - s * 0.32, s * 1.5); g.addColorStop(0, "rgba(255,206,120,.5)"); g.addColorStop(1, "rgba(255,206,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#ffdc8a"; ctx.beginPath(); ctx.ellipse(cx, y - s * 0.32, s * 0.02, s * 0.055 * fl, 0, 0, 7); ctx.fill(); }
   if (o.odak) { const sz = Math.min(h * 0.85, w * 0.7); drawTalker(ctx, w * 0.5, h * 1.02, sz, "sen", { t, look: princeLook(16 + (o.yil - 1567)), expr: "dusunceli" }); }
 }
-// Sakal yaşa göre: 16–17 bıyık terler, 18–19 ince bıyık, 20–21 seyrek sakal, 22'den sonra yavaş yavaş uzar
-const SAKAL = age => age < 18 ? { beardLen: 0 } : age < 20 ? { beardLen: 0.1, mustache: true } : age < 22 ? { beardLen: 0.24, genc: true } : { beardLen: Math.min(0.55, 0.3 + (age - 22) * 0.12) };
-export const princeLook = age => ({ full: true, age, beard: age > 20 ? "#5a3018" : "#6a3a1e", ...SAKAL(age), hat: "kavuk",
-  top: age > 20 ? "#7a1f2b" : "#2f6b55", robe: age > 20 ? "#7a1f2b" : "#2f6b55", fur: "#6a4a2e", plume: true });
+// O yaştaki hâli: sakalı ve kaftanı (sehzadeler.js)
+export const princeLook = age => benGorunus(age);

@@ -2,6 +2,7 @@
 import { _t, LOC, isEN } from "./i18n.js";
 import { ek } from "./ek.js";
 import { S, hooks, mod, dayIndex, journal } from "./state.js";
+import { ben, giyim, tahtKumas } from "./sehzadeler.js";
 import { minuteListeners, changeRel, addFatigue } from "./sim.js";
 import { C, CHAR } from "./config.js";
 import { needBlock, stableUpkeep, horseState, switchHorse, equip, addItibar, weekdayIdx } from "./horse.js";
@@ -16,18 +17,19 @@ export const CATEGORIES = [
 ];
 export const ITEMS = [
   // kıyafet
-  { id: "kaftan_yesil", cat: "kiyafet", kind: "outfit", name: _t("Yeşil kutnu kaftan"), price: 0, look: { robe: "#2f6b55", trim: "#e3c06a" }, info: _t("Her gün giydiğin sade, temiz kaftan.") },
-  { id: "kaftan_lacivert", cat: "kiyafet", kind: "outfit", name: _t("Lacivert serenk kaftan"), price: 80, look: { robe: "#24406e", trim: "#e3c06a" }, info: _t("Bursa işi ipekli. Divanda göze batmadan şık durur.") },
-  { id: "kaftan_bordo", cat: "kiyafet", kind: "outfit", name: _t("Bordo kemha kaftan"), price: 140, look: { robe: "#7a1424", trim: "#f0d79a" }, info: _t("Altın sırmalı kemha. Bayramlarda ve kabullerde giyilir.") },
-  { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: _t("Altın işli seraser kaftan"), price: 320, need: { itibar: 15 }, look: { robe: "#b8892e", trim: "#7a1f2b" }, info: _t("Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır.") },
-  { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: _t("Samur kürk"), price: 650, need: { itibar: 25 }, look: { robe: "#4a3326", trim: "#e9dcc0" }, info: _t("Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez.") },
-  { id: "hilat", cat: "kiyafet", kind: "outfit", name: _t("Sadakat hil'ati"), price: 0, special: "ihsan", look: { robe: "#4a2a6e", trim: "#f0cf6a" }, info: _t("Yedi gün üst üste günlük ihsanını alana verilen mor hil'at. Çarşıda satılmaz; görenler senin saraya ne kadar bağlı olduğunu anlar.") },
+  { id: "kaftan_yesil", cat: "kiyafet", kind: "outfit", price: 0, info: _t("Her gün giydiğin sade, temiz kaftan."),   // her şehzadenin kendi günlük kaftanı (sehzadeler.js)
+    get name() { return ben().kaftan; }, get look() { const b = ben(); return { robe: b.robe, trim: b.trim, pat: b.des }; } },
+  { id: "kaftan_lacivert", cat: "kiyafet", kind: "outfit", name: _t("Lacivert serenk kaftan"), price: 80, look: { robe: "#24406e", trim: "#e3c06a", pat: "cintemani" }, info: _t("Bursa işi ipekli. Divanda göze batmadan şık durur.") },
+  { id: "kaftan_bordo", cat: "kiyafet", kind: "outfit", name: _t("Bordo kemha kaftan"), price: 140, look: { robe: "#7a1424", trim: "#f0d79a", pat: "nar" }, info: _t("Altın sırmalı kemha. Bayramlarda ve kabullerde giyilir.") },
+  { id: "kaftan_seraser", cat: "kiyafet", kind: "outfit", name: _t("Altın işli seraser kaftan"), price: 320, need: { itibar: 15 }, look: { robe: "#b8892e", trim: "#7a1f2b", pat: "bulut" }, info: _t("Altın telle dokunmuş en pahalı kumaş. Bir padişah oğluna yakışır.") },
+  { id: "kurk_samur", cat: "kiyafet", kind: "outfit", name: _t("Samur kürk"), price: 650, need: { itibar: 25 }, look: { robe: "#4a3326", trim: "#e9dcc0", yaka: "kurk", fur: "#2a1a12" }, info: _t("Kışın divanda giyilen samur kürk. Ancak adı duyulmuş birine yakışır; terzi başka türlü dikmez.") },
+  { id: "hilat", cat: "kiyafet", kind: "outfit", name: _t("Sadakat hil'ati"), price: 0, special: "ihsan", look: { robe: "#4a2a6e", trim: "#f0cf6a", pat: "cintemani" }, info: _t("Yedi gün üst üste günlük ihsanını alana verilen mor hil'at. Çarşıda satılmaz; görenler senin saraya ne kadar bağlı olduğunu anlar.") },
   // yalnız destekçilere (kurucu) ve premium ihsanla açılan kaftanlar: çarşıda satılmaz
-  { id: "kaftan_kurucu", cat: "kiyafet", kind: "outfit", name: _t("Kurucu kaftanı"), price: 0, special: "sup", look: { robe: "#16324a", trim: "#f6d77a" }, info: _t("Gece mavisi kemha, yakası altın mühürlü. Yalnız oyunun kurucu destekçileri giyer.") },
-  { id: "kaftan_mor", cat: "kiyafet", kind: "outfit", name: _t("Erguvan kaftan"), price: 0, special: "prem", look: { robe: "#5a2a5e", trim: "#e9c46a" }, info: _t("Premium günlük ihsanıyla açılır.") },
-  { id: "kaftan_turkuaz", cat: "kiyafet", kind: "outfit", name: _t("Firuze kaftan"), price: 0, special: "prem", look: { robe: "#1f7a7a", trim: "#f0e0a8" }, info: _t("Premium günlük ihsanıyla açılır.") },
-  { id: "kaftan_nar", cat: "kiyafet", kind: "outfit", name: _t("Nar çiçeği kaftan"), price: 0, special: "prem", look: { robe: "#b8402e", trim: "#f6e2a0" }, info: _t("Premium günlük ihsanıyla açılır.") },
-  { id: "kaftan_gumus", cat: "kiyafet", kind: "outfit", name: _t("Gümüş sırma kaftan"), price: 0, special: "prem", look: { robe: "#5c6470", trim: "#e8ecf0" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_kurucu", cat: "kiyafet", kind: "outfit", name: _t("Kurucu kaftanı"), price: 0, special: "sup", look: { robe: "#16324a", trim: "#f6d77a", pat: "hilal" }, info: _t("Gece mavisi kemha, yakası altın mühürlü. Yalnız oyunun kurucu destekçileri giyer.") },
+  { id: "kaftan_mor", cat: "kiyafet", kind: "outfit", name: _t("Erguvan kaftan"), price: 0, special: "prem", look: { robe: "#5a2a5e", trim: "#e9c46a", pat: "lale" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_turkuaz", cat: "kiyafet", kind: "outfit", name: _t("Firuze kaftan"), price: 0, special: "prem", look: { robe: "#1f7a7a", trim: "#f0e0a8", pat: "yaprak" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_nar", cat: "kiyafet", kind: "outfit", name: _t("Nar çiçeği kaftan"), price: 0, special: "prem", look: { robe: "#b8402e", trim: "#f6e2a0", pat: "nar" }, info: _t("Premium günlük ihsanıyla açılır.") },
+  { id: "kaftan_gumus", cat: "kiyafet", kind: "outfit", name: _t("Gümüş sırma kaftan"), price: 0, special: "prem", look: { robe: "#5c6470", trim: "#e8ecf0", pat: "serit" }, info: _t("Premium günlük ihsanıyla açılır.") },
   { id: "sorguc", cat: "kiyafet", kind: "plume", name: _t("Mücevherli sorguç"), price: 180, info: _t("Kavuğa takılan balıkçıl tüyü ve yakut. Herkes uzaktan tanır.") },
   // hediyeler. taste: kişiye göre tepki (2 bayılır, 1 sever, 0 nazikçe alır, -1 sevmez, -2 kırılır/korkar).
   // Kimin neyi sevip sevmediğini ancak onları tanıyanlardan ya da deneyerek öğrenirsin.
@@ -252,11 +254,15 @@ export function take(id) { if (!has(id)) return false; S.w.inv[id] -= 1; return 
 
 // ---------- giyim
 // padişahın kaftanı: çarşıdan giydiği varsa o, yoksa cülûs kaftanı
-export const kaftan = () => { const it = S && S.p.outfit !== "kaftan_yesil" && ITEM[S.p.outfit]; return it ? { robe: it.look.robe, trim: it.look.trim } : null; };
+export const kaftan = () => { const it = S && S.p.outfit !== "kaftan_yesil" && ITEM[S.p.outfit]; return it ? kumas(it.look) : null; };
+// Bir kıyafetin figürde görünüşü: renkleri, deseni; samur kürk gibi kendi biçimi varsa yakası
+export const kumas = l => ({ robe: l.robe, trim: l.trim, des: l.pat || null, ...(l.yaka ? { yaka: l.yaka, fur: l.fur, yen: undefined, kemer: undefined } : null) });
+const sorguclu = () => !!(S && S.p.plume && has("sorguc"));
+giyim.sor = () => S && S.w.taht ? { taht: true, ...tahtKumas(), ...kaftan() } : S ? { ...kumas((ITEM[S.p.outfit] || ITEM.kaftan_yesil).look), sorguc: sorguclu() } : null;
 export function playerLook() {
   const it = ITEM[S && S.p.outfit] || ITEM.kaftan_yesil;
-  if (S && S.w.taht) { const l = hooks.tahtLook(); return { ...it.look, robe: l.robe, trim: l.trim, head: "kavuk", plume: "#f4efe4" }; }
-  return { ...it.look, head: "kavuk", plume: S && S.p.plume && has("sorguc") ? "#f4efe4" : null };
+  if (S && S.w.taht) { const l = hooks.tahtLook(); return { ...it.look, robe: l.robe, trim: l.trim, des: l.des, head: "kavuk", plume: "#f4efe4" }; }
+  return { ...it.look, ...kumas(it.look), head: "kavuk", plume: sorguclu() ? "#f4efe4" : null };
 }
 hooks.playerLook = playerLook;
 // Özel kıyafetler (ihsan hil'ati) çarşıda satılmaz; kazanılınca bu cihazdaki her oyunda giyilebilir.
