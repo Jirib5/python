@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.98.0: Adalet Meydanı
+
+- **Adalet Meydanı (padişahlık, Devlet > Halk):** halkın beş katmanı artık meydanda karşında duruyor. Mutluysa zıplar, kızgınsa meşale yakar; dokununca derdini söyler.
+- Ortadaki büyük terazi adaletini gösterir: adilsen yürek ağır basar, gök açılır, güvercinler uçar; zalimsen kılıç ağır basar, gök kararır.
+- Kulenin ipini aşağı çek, adalet çanı çalsın, divan toplansın.
+- Yeni: **kese ihsanı.** Üç ayda bir keseyi bir topluluğa sürüklersin; o sevinir, ötekiler biraz kıskanır.
+- Kadının arkasındaki altın yığını rüşveti gösterir. Müfettişin fenerini kadıya sürükle, altınlar saçılsın.
+
 ## 1.97.0: Elçiler Yokuşu
 
 - **Elçiler Yokuşu (padişahlık, Devlet > Elçiler):** Galata sırtında her yabancı elçinin kendi memleketine benzeyen bir konağı var. Atlı elçini tutup bir konağa sürüklersin; yokuşu çıkar, kapıda ya karşılanır ya geri çevrilir.

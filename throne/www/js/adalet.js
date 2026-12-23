@@ -365,6 +365,14 @@ export function teftis(g) {
   g.log.push({ y: g.y, m: g.m, t: _t("Kadılar teftiş edildi"), x: t });
   return { text: t };
 }
+// kese ihsanı: üç ayda bir, halkın tek bir katmanına. O sevinir, ötekiler biraz kıskanır.
+export const ihsanCost = g => scaledCost(g, 5);
+export function ihsanLock(g) { const A = ensureAdl(g), n = A.ihsan == null ? 0 : 3 - (monthIdx(g) - A.ihsan); return n > 0 ? _t`Yeni kese ${n} ay sonra` : g.c.osm.gold < ihsanCost(g) ? _t("Hazine yetmiyor.") : null; }
+export function ihsan(g, k) {
+  const lock = ihsanLock(g), A = ensureAdl(g); if (lock) return { err: lock }; if (A.k[k] == null) return {};
+  g.c.osm.gold -= ihsanCost(g); A.ihsan = monthIdx(g); A.k[k] = clamp(A.k[k] + 5, 0, 100); for (const [q] of LAYERS) A.mod[q] = clamp(A.mod[q] + (q === k ? 6 : -1), -30, 30); grow(g, "sosyal", 0.4);
+  return { text: _t`Kese dağıtıldı: ${LAYERS.find(q => q[0] === k)[1]} sevindi, ötekiler biraz kıskandı.` };
+}
 export const canConvene = g => { const A = ensureAdl(g); return !!A && monthIdx(g) - A.last >= 1; };
 export function conveneNow(g) { const A = ensureAdl(g); if (!canConvene(g)) return null; A.next = monthIdx(g) + 3; return mezalimScene(g); }
 
