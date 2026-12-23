@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.75.0: Tazıyla av
+
+- **Tazı:** ava artık sadık tazınla çıkarsın; vurduğun avı koşup getirir. Üstüne dokunursan sevinir, ok harcamaz.
+- **Yeni hayvanlar:** tavşan, keklik, ördek, tilki, ceylan, turna, yaban domuzu ve keçi baştan çizildi; bacakları, kanatları, kulakları ayrı oynar.
+- **Elinde yay:** ok dokunduğun yöne döner, bırakınca kiriş titrer. Vuruşta tüy ve yaprak saçılır; tam ortadan vuruş KRİTİK olur ve bir buçuk kat puan verir.
+- **Çalı kıpırtısı:** av çıkmadan önce çalı sallanır, dikkatli göz önceden görür.
+
 ## 1.74.0: Son düzlük
 
 - **At koşusu son metreye kadar:** geride kalan rakip toparlanır, yarışta iki kez biri atağa kalkar; başa baş bitişte zaman ağırlaşır, kalp sesi duyulur.

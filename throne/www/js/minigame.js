@@ -244,14 +244,14 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
 }
 
 // uçan ok: ucu sağda, tüyleri döner
-function okCiz(c, b, d) {
+export function okCiz(c, b, d) {
   c.lineCap = "round"; c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = b * 0.05; c.beginPath(); c.moveTo(-b, b * 0.05); c.lineTo(0, b * 0.05); c.stroke();
   c.strokeStyle = "#5a3418"; c.lineWidth = b * 0.045; c.beginPath(); c.moveTo(-b, 0); c.lineTo(-b * 0.08, 0); c.stroke(); c.strokeStyle = "#c08a50"; c.lineWidth = b * 0.016; c.beginPath(); c.moveTo(-b, -b * 0.008); c.lineTo(-b * 0.08, -b * 0.008); c.stroke();
   c.fillStyle = "#dfe6ee"; c.beginPath(); c.moveTo(b * 0.05, 0); c.lineTo(-b * 0.11, -b * 0.045); c.lineTo(-b * 0.08, 0); c.lineTo(-b * 0.11, b * 0.045); c.fill();
   for (let i = 0; i < 3; i++) { const k = Math.sin(d + i * 2.094) * b * 0.085; c.fillStyle = i ? "#f4ead2" : "#c0212e"; c.beginPath(); c.moveTo(-b * 0.76, 0); c.lineTo(-b * 0.84, k); c.lineTo(-b * 1.02, k); c.lineTo(-b * 0.97, 0); c.fill(); }
 }
 // Kendi elindeki kavisli Türk yayı. g: gerilme 0..1 · nis: nişan noktası · tit: bırakalı kaç sn · ok: kirişte ok var mı
-function yay(c, w, h, g, nis, tit, ok, now) {
+export function yay(c, w, h, g, nis, tit, ok, now) {
   const H = c.canvas.clientHeight || h, b = Math.min(w * 0.75, H), x = w * 0.385 + (nis[0] - w * 0.6) * 0.12, y = H * 0.8 + (h - H) * 1.1 + (nis[1] - H * 0.55) * 0.12 + Math.sin(now / 900) * b * 0.006, bk = g * b * 0.045; c.save(); c.translate(x, y); c.rotate(-0.2); c.lineCap = "round"; c.lineJoin = "round";
   const U = [[-b * 0.115 - bk, -b * 0.5 + bk * 0.9], [-b * 0.115 - bk, b * 0.5 - bk * 0.9]], ti = tit < 0.4 ? Math.sin(tit * 95) * b * 0.03 * (1 - tit / 0.4) : 0, el = [-b * 0.12 - g * b * 0.2 + ti, b * 0.03 + g * b * 0.02];
   // kiriş

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.74.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.75.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.75.0 (lucid-dirac): 1.75.0: yaban.js yeni: hayvan(ctx,a,p,now), tazi(...). av.js: kop (tazı durumu), elYay(), vur (vuruş anı), krit. minigame.js artık yay ve okCiz dışa verir. Sürek avında (yoldas) tazı yoktur.
 - 1.74.0 (lucid-dirac): 1.74.0: race.js: st.kam (kamera), st.agir/st.foto (ağır çekim), st.ruz (rüzgâr altı, nefes x0,62), st.atak (0,5 ve 0,86'da rakip atağı), geriden gelen rakip en çok %9 hızlanır. cirit.js: jav.kritik (+2), parla(), yazılar sn() ile gerçek saate bağlı.
 - 1.73.0 (lucid-dirac): 1.73.0: minigame.js archery() içinde kam (yakınlaşma), ucus() (ok uçuş süresi), yay(), okCiz(). İsabet hesabı ve puanlar değişmedi. Az hareket ayarında kamera durur. onShot, kritik ve seri sesleri dışında eskisi gibi.
 - 1.72.0 (lucid-dirac): 1.72.0: karo.js'e karoMini (liste resmi), karoZemin (ayrıntı penceresi zemini, .kr-z) ve ES (resmi paylaşan işler) eklendi. realmui act() artık act0'ı sarar: rwm penceresi açılınca zemini koyar, keepScroll yeniden çiziminde U.karo ile sürer. Tek çizim döngüsü bütün belgeye bakar; pencere açıkken yalnız penceredeki tuvaller oynar.
