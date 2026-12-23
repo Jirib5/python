@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.80.0: Kadırganın dümeni
+
+- **Kadırganın dümeni:** Korsan tehdidi büyüyünce "Bugün" sayfasında yeni iş çıkar: sisin içinde Kara Kadırgayı kovala.
+- Kaydırınca dümen kırarsın, basılı tutunca topun nişanı uzağa açılır. Nişan geminin üstüne gelince bırak. Tam ortası **kritik**.
+- Düşmanın güllesi nereye düşecekse deniz orada parlar; yana kaç. Üç yara alırsan kaçar.
+- Kara Kadırga yavaşlayınca mahmuzla ve batır. Korsan tehdidi düşer, hazineye ganimet girer.
+
 ## 1.79.0: Şahinin gözü
 
 - **Şahinin gözü:** İç bahçeye yaralı bir şahin konar. Koluna alırsan onun ardından uçarsın: parmağınla yönel, basılı tut, kanat kapayıp dal, halka yeşerince bırak.
