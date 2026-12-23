@@ -7,7 +7,7 @@
 //   Has bahçede tohum denemesi: yeni ekinler denenir. Bitince her yıl hasat artar.
 //   Tıp mecmuası: darüşşifa hekimleri bildiklerini yazar. Salgın daha yavaş yayılır, daha çabuk söner.
 // Durum G.court.il; aylık işler ilimMonth, kart ilimHtml, düğmeler ilimAct; faydalar ilimDone(g, id).
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { bedel } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -116,7 +116,7 @@ export function ilimHtml(g) {
   const rows = ILIM_IDS.map(id => {
     const L = ILIM[id], P = I.p[id], done = I.done[id] != null;
     const pc = done ? 100 : P ? Math.min(100, Math.round(P.prog / L.mo * 100)) : 0;
-    const right = done ? `<em>✓ ${esc(_t("tamamlandı"))}</em>` : P ? `<em>${pc}%</em>` : `<button type="button" class="b s" data-rwp="ilim:${id}" title="${esc(L.d())}">${esc(_t("Başlat"))}${bedel(scaledCost(g, L.cost))}</button>`;
+    const right = done ? `<em>✓ ${esc(_t("tamamlandı"))}</em>` : P ? `<em>${yuzde(pc)}</em>` : `<button type="button" class="b s" data-rwp="ilim:${id}" title="${esc(L.d())}">${esc(_t("Başlat"))}${bedel(scaledCost(g, L.cost))}</button>`;
     return `<div class="il-r"><span>${L.ic} ${esc(L.t())}</span><span class="pn-mb"><i style="width:${pc}%;background:${done ? "#9db37a" : "#c8a24a"}"></i></span>${right}</div>`;
   }).join("");
   return `<div class="rw-pal il-box"><b>${esc(_t("İlim projeleri"))}</b><p class="rw-tip">${esc(_t`Aynı anda en çok ${MAX_ON} proje yürür; her biri her ay biraz para yer. Yarı yolda bir karar, bitince kalıcı bir fayda.`)}</p>${rows}</div>`;

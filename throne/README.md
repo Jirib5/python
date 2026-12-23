@@ -30,6 +30,13 @@
 - Bütün ipler tek adama varır: Mühürdar. O gece odana gelir. Karanlıkta yüzüğünün parıltısını yakala, sonra kılıcını çek.
 - Son karar senin: babana teslim et, siyah yüzüğü tak ya da onu affet. Yüzüğü takarsan kuzgunlar sana mektup getirir.
 - Sır çözülünce dervişin, Hoca'nın, Hürrem'in ve Mühürdar'ın sözleri kendi sesleriyle okunuyor.
+## 1.93.1: Dava ekranı ve uzun pencereler
+
+- **Dava ekranı:** 1.92.0'dan beri telefonda karar düğmeleri davanın yazısını örtüyordu; düzeldi.
+- **Uzun pencereler:** köşede hep görünen bir ✕ var, kapatmak için en alta inmek gerekmez.
+- **Yüzdeler:** Türkçede %18, İngilizcede 18% diye yazılır.
+- Hazine penceresindeki öğüt düğmesinde fiyat çerçeveye taşmıyor. Premium yazısı ortada.
+- Avluda kale topu artık topçu talimi: öğle topu 1566'da yoktu.
 
 ## 1.93.0: Kör Kuyu
 

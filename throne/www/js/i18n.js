@@ -8,6 +8,8 @@ const EN = isEN ? (await import("./i18n/en.js")).default : {};   // sözlük yal
 // Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).
 export const LOC = isEN ? "en" : "tr";
 export const DATE_LOC = isEN ? "en-GB" : "tr-TR";
+// Yüzde işareti Türkçede sayının önünde, İngilizcede arkasında durur: %18 · 18%, +%12 · +12%
+export const yuzde = n => { const s = String(n), i = /^[+\-−]/.test(s) ? 1 : 0; return isEN ? s + "%" : s.slice(0, i) + "%" + s.slice(i); };
 
 function fnv(s, h) {
   const b = new TextEncoder().encode(s);

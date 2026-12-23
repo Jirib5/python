@@ -3,7 +3,7 @@
 //  Defterhane: tahrir gelirleri sağlamlaştırır; iltizam bugün para getirir, reayayı yıllarca ezer.
 //  Yalı Köşkü ve Bostancı Ocağı: saray güvenliği, fesat azalır, hal' teşebbüsü daha kolay bastırılır; Boğaz'da kayık gezisi.
 // Durum G.court.dr; aylık işler daireMonth, panel openDaire. Gelir çarpanı C.drMul realm.js finance içinde kullanılır.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv, atWar } from "./realm.js";
 import { courtFx as fx, scaledCost, EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { modal, toast } from "./ui.js";
@@ -214,23 +214,23 @@ function statusHtml(g, id) {
   const D = dr(g), t = now(g), rows = [];
   if (id === "darphane") {
     const M = ensureMev(g);
-    rows.push([_t("Akçenin ayarı"), "%" + Math.round(M.ayar)]);
+    rows.push([_t("Akçenin ayarı"), yuzde(Math.round(M.ayar))]);
     rows.push([_t("Fiyatlar (1566 = 100)"), Math.round(M.fiyat * 100) + ""]);
-    rows.push([_t("Hazineye etkisi"), "+2%"]);
+    rows.push([_t("Hazineye etkisi"), yuzde("+2")]);
     if (M.ayar < 70) rows.push([_t("Uyarı"), _t("Ocak bozuk akçeyle maaş almaktan bıktı.")]);
   } else if (id === "defter") {
-    rows.push([_t("Biten tahrir"), D.tahN + " / 4" + "  (+" + Math.min(4, D.tahN) * 3 + "%)"]);
+    rows.push([_t("Biten tahrir"), D.tahN + " / 4" + "  (" + yuzde("+" + Math.min(4, D.tahN) * 3) + ")"]);
     if (D.tah) rows.push([_t("Süren tahrir"), _t`${D.tah.e - t} ay kaldı`]);
-    if (D.ilt > 0) rows.push([_t("İltizam"), _t`${D.ilt} ay daha mültezimlerde (gelir -3%, reaya kırgın)`]);
+    if (D.ilt > 0) rows.push([_t("İltizam"), _t`${D.ilt} ay daha mültezimlerde (gelir −%3, reaya kırgın)`]);
   } else if (id === "yali") {
     rows.push([_t("Fesat"), g.court.plot != null ? Math.round(g.court.plot) + "" : "-"]);
-    rows.push([_t("Hal' gününde"), _t("bastırma şansı +12%")]);
+    rows.push([_t("Hal' gününde"), _t("bastırma şansı +%12")]);
   } else if (id === "nakkas") {
     rows.push([_t("Biten kitaplar"), D.eser.length ? D.eser.map(eserName).join(", ") : "-"]);
     if (D.kitap) rows.push([_t("Süren kitap"), eserName(D.kitap) + " · " + _t`${D.kitap.e - t} ay kaldı`]);
     rows.push([_t("Portreler"), D.portN + ""]);
   } else if (id === "rasat") {
-    rows.push([_t("Geliştirme masrafı"), D.zicOk ? "-18%" : "-10%"]);
+    rows.push([_t("Geliştirme masrafı"), yuzde(D.zicOk ? "−18" : "−10")]);
     rows.push([_t("Ziç"), D.zicOk ? _t("tamamlandı") : D.zic ? _t`${D.zic.e - t} ay kaldı` : _t("başlanmadı")]);
     if (g.court.ulema && g.court.ulema.rel != null) rows.push([_t("Ulemanın gönlü"), Math.round(g.court.ulema.rel) + ""]);
     if (D.med) rows.push([_t("Medrese"), _t("Rasathane müderrislerle paylaşılıyor.")]);

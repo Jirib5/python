@@ -4,7 +4,7 @@ import { zehirSahne } from "./zehir.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
 import { yanginSec } from "./cibali.js";
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { logEv, addArmy, declare, makePeace, monthIdx, atWar, pasha, hooksR, ally, incomeBase, income, upkeep, bldCount } from "./realm.js";
@@ -179,7 +179,7 @@ export const exprOf = (g, id) => { const P = g && g.court && g.court.p[id]; retu
 // Rasathane dairesi (daire.js) ile 1580 fetvası: daire.js'i içe aktarmadan durum değişir
 const rasatFetvaDone = g => { const K = g.court.ks; if (K && K.done) K.done.rasatFetva = 1; else g.court.ks = { done: { rasatFetva: 1 }, last: {}, next: monthIdx(g) + 8, pend: [] }; };
 const rasatGone = g => { const D = g.court.dr; if (D && D.b) { delete D.b.rasat; D.yik = monthIdx(g); D.zic = null; } rasatFetvaDone(g); };
-const pct = v => "%" + Math.round(clamp(v, 0.03, 0.97) * 100);
+const pct = v => yuzde(Math.round(clamp(v, 0.03, 0.97) * 100));
 const roll = p => Math.random() < p;
 
 // ---------- ölüm

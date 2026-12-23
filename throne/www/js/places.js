@@ -1,5 +1,5 @@
 // Saraydaki mekânların sahneleri: odan, annenin dairesi, hamam, ders, kütüphane, talim, ahır, avlu, selamlık.
-import { _t, LOC, isEN } from "./i18n.js";
+import { _t, LOC, isEN, yuzde } from "./i18n.js";
 import { C, CHAR, PLACES, BOOKS, TRAITS, WEEKDAYS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
@@ -56,7 +56,7 @@ function streak(kind) {
 const scaled = (traits, mul) => { const o = {}; for (const k in traits) o[k] = traits[k] * mul; return o; };
 const streakNote = (st, who) => {
   if (st.n < 2) return "";
-  let t = _t("\n\nDevamlılık: ") + st.n + _t(" gündür aksatmadın (kazanç +%") + Math.round((st.mul - 1) * 100) + ").";
+  let t = _t("\n\nDevamlılık: ") + st.n + _t(" gündür aksatmadın (kazanç ") + yuzde("+" + Math.round((st.mul - 1) * 100)) + ").";
   if (st.fresh && [3, 5, 7, 10, 14].includes(st.n)) t += who === "hoca"
     ? _t(" Hoca bunu fark etmiş: \"") + st.n + _t(" gündür bir gün bile aksatmadın. İlmin anahtarı budur, şehzadem.\"")
     : _t(" Ferhad Ağa sırtına vuruyor: \"") + st.n + _t(" gündür meydandasın. Asker böyle yetişir!\"");

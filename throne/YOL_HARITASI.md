@@ -12,6 +12,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 
 ## Bitenler (son partiler)
 - 1.94.0: Sır Duvarı.
+- 1.93.1: Dava ekranı ve uzun pencereler.
 - 1.93.0: Kör Kuyu.
 - 1.92.0: Ses, satranç ve perde.
 - 1.91.0: Gizli oda.
