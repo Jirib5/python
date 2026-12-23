@@ -76,7 +76,7 @@ for (const o of [ME, SEN]) {
 Object.defineProperty(ME, "shoe", { enumerable: true, configurable: true, get: () => ben().shoe });
 Object.defineProperty(SEN, "top", { enumerable: true, configurable: true, get: () => ben().sr.cap });
 // Kaftanı çıkarmışken (gecelik, peştemal, kılık değiştirme) { ...ME, ...SADE, robe: … }: yüz onun, giysi sade
-export const SADE = { des: undefined, yaka: undefined, fur: undefined, yen: undefined, kemer: undefined, inner: undefined, sash: undefined, sr: undefined, rank: null, plume: null };
+export const SADE = { des: "yok", yaka: undefined, fur: undefined, yen: undefined, kemer: undefined, inner: undefined, sash: undefined, sr: undefined, rank: null, plume: null };
 
 export function sehzadeOl(ad) { kim = SEHZADE[ad] ? ad : "Korkud"; }
 

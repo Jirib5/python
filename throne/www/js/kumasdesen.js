@@ -38,10 +38,17 @@ export function motif(c, ad, x, y, b, trim = "#e8c27a", i = 0, guc = 1) {
 const BOY = { yaprak: 1.5, bulut: 1.25, kaplan: 1.3, hilal: 1.05, nar: 1.25, lale: 1.25, nokta: 0.9 };
 // alan [x0, y0, x1, y1] · adim: motiflerin arası · b: çintemaninin boyu · gec(px): çizilmeyecek yer (kaftanın açık önü)
 export function kumasDeseni(c, ad, [x0, y0, x1, y1], adim, b, trim, gec) {
+  if (ad === "yok") return;   // düz kumaş (samur kürk)
   if (ad === "cizgi" || ad === "serit") {
     const kalin = ad === "serit", u = adim * (kalin ? 0.62 : 0.3); c.fillStyle = saydam(trim, kalin ? 0.4 : 0.42);
     for (let x = x0; x < x1; x += u) if (!gec || !gec(x)) c.fillRect(x, y0, kalin ? u * 0.38 : Math.max(0.8, u * 0.12), y1 - y0); return;
   }
   const k = BOY[ad] || 1, sx = ad === "nokta" ? adim * 0.55 : adim, sy = sx;
   for (let y = y0 + sy * 0.6, r = 0; y < y1 + b; y += sy, r++) for (let x = x0, i = 0; x < x1; x += sx, i++) { const p = x + (r % 2 ? sx / 2 : 0); if (!gec || !gec(p)) motif(c, ad, p, y, b * k, trim, r + i); }
+}
+// yarım boyda üst kolun çizgileri: omuzdan dirseğe, kolun yönünde (gövdedeki aralıkla aynı)
+export function kolSerit(c, ad, [x0, y0, x1, y1], r, adim, trim) {
+  const kalin = ad === "serit", u = adim * (kalin ? 0.62 : 0.3), n = Math.floor(r * 0.86 / u); c.save(); c.strokeStyle = saydam(trim, kalin ? 0.4 : 0.42); c.lineWidth = kalin ? u * 0.38 : Math.max(0.8, u * 0.12); c.lineCap = "butt";
+  for (let i = -n; i <= n; i++) { const q = i * u; c.beginPath(); c.moveTo(x0 + q, y0 - Math.sqrt(Math.max(0, r * r - q * q)) * 0.86); c.lineTo(x1 + q * 0.92, y1); c.stroke(); }
+  c.restore();
 }

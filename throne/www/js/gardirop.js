@@ -8,6 +8,7 @@ import { ITEMS, ITEM, ownsOutfit, wear, has, kumas } from "./shop.js";
 import { sceneExtras, sceneEnterHooks } from "./scenes.js";
 import { modal, drawWho } from "./ui.js";
 import { drawTalker } from "./talker.js";
+import { askiCiz } from "./icons.js";
 import { benGorunus, tahtGorunus } from "./sehzadeler.js";
 import { esc } from "./util.js";
 import { holy } from "./calendar.js";
@@ -36,15 +37,6 @@ function advice() {
 
 // Görsel gardırop: bir yanda sen (yüzün, üstündeki kaftan), öbür yanda ceviz dolap.
 // Dolaptan bir kaftana dokununca hemen üstünde görünür; bekleme ya da giyinme animasyonu yok.
-const kaftanSvg = (lk, on) => `<svg viewBox="0 0 60 78" aria-hidden="true"><path class="hg" d="M30 3v5M21 10q9-6 18 0"/>`
-  + `<path d="M22 11l-14 8-6 22 8 3 4-12v44h32V32l4 12 8-3-6-22-14-8-8 7z" fill="${lk.robe}" stroke="rgba(0,0,0,.45)" stroke-width="1.4" stroke-linejoin="round"/>`
-  + `<path d="M22 11l8 9 8-9M30 20v56" fill="none" stroke="${lk.trim}" stroke-width="2.2"/>`
-  + `<path d="M14 40h32" stroke="${lk.trim}" stroke-width="1.6" opacity=".8"/>`
-  + (on ? `<circle cx="50" cy="12" r="7" fill="#e3c06a" stroke="#5a3a10"/><path d="M46.5 12l2.5 2.5 4.5-5" fill="none" stroke="#3a1a08" stroke-width="1.8"/>` : "") + `</svg>`;
-const plumeSvg = on => `<svg viewBox="0 0 60 78" aria-hidden="true"><path class="hg" d="M30 3v5M21 10q9-6 18 0"/><ellipse cx="30" cy="54" rx="16" ry="13" fill="#f3ecdc" stroke="rgba(0,0,0,.4)"/>`
-  + `<path d="M30 42c-3-10 0-22 8-30-1 10-2 20-6 30z" fill="#f8f4ea" stroke="#b8a888"/><circle cx="30" cy="42" r="4" fill="#c9302c" stroke="#7a1010"/>`
-  + (on ? `<circle cx="50" cy="12" r="7" fill="#e3c06a" stroke="#5a3a10"/><path d="M46.5 12l2.5 2.5 4.5-5" fill="none" stroke="#3a1a08" stroke-width="1.8"/>` : "") + `</svg>`;
-
 function drawMe() {
   const cv = document.getElementById("gw-cv"); if (!cv) return;
   const it = cur(), lk = it.look || {};
@@ -61,8 +53,11 @@ function paintDolap() {
   const c = cur(), adv = advice();
   el.innerHTML = owned().map(it => {
     const on = it.id === c.id, tip = adv.want === "lux" ? lux(it) : adv.want === "plain" ? !lux(it) : false;
-    return `<button type="button" class="gw-k${on ? " on" : ""}${tip ? " tip" : ""}" data-k="${it.id}" aria-pressed="${on}">${kaftanSvg(it.look || {}, on)}<span>${esc(it.name)}</span></button>`;
-  }).join("") + (has("sorguc") ? `<button type="button" class="gw-k${S.p.plume ? " on" : ""}" data-k="_plume" aria-pressed="${!!S.p.plume}">${plumeSvg(!!S.p.plume)}<span>${esc(_t("Sorguç"))}</span></button>` : "");
+    return `<button type="button" class="gw-k${on ? " on" : ""}${tip ? " tip" : ""}" data-k="${it.id}" aria-pressed="${on}"><canvas data-ak="${it.id}" aria-hidden="true"></canvas><span>${esc(it.name)}</span></button>`;
+  }).join("") + (has("sorguc") ? `<button type="button" class="gw-k${S.p.plume ? " on" : ""}" data-k="_plume" aria-pressed="${!!S.p.plume}"><canvas data-ak="sorguc" aria-hidden="true"></canvas><span>${esc(_t("Sorguç"))}</span></button>` : "");
+  // askıdaki kaftanlar üstündekiyle aynı desende (icons.js)
+  el.querySelectorAll("canvas[data-ak]").forEach(cv => { const r = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 72, h = cv.clientHeight || 82, it = ITEM[cv.dataset.ak]; cv.width = w * r; cv.height = h * r;
+    const x = cv.getContext("2d"); x.scale(r, r); askiCiz(x, w, h, it, it.id === "sorguc" ? !!S.p.plume : it.id === c.id); });
   const now = document.getElementById("gw-now");
   if (now) now.textContent = _t("Üstünde: ") + c.name + (S.p.plume && has("sorguc") ? _t(", kavuğunda sorguç") : "");
 }

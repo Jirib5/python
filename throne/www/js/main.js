@@ -1,7 +1,7 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
 import { yerDokun, yerOyna, yerSakla } from "./yerdokun.js";
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
-import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, slotData, deleteSlot, tahtta } from "./state.js";
+import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
 import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
@@ -63,11 +63,12 @@ import { drawCourtyard } from "./art2.js";
 import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
-import { playerLook } from "./shop.js";
+import { playerLook, kumas } from "./shop.js";
+import { kayitYuzu } from "./sehzadesec.js";
 import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
-import { VERSION } from "./config.js";
+import { VERSION, princeName } from "./config.js";
 import { kelimeKur, kelimeListe } from "./kelime.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
@@ -477,10 +478,10 @@ function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
-  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + sayi(S.w.akce) + _t(" akçe");
+  if (S) $("t-when").textContent = S.p.name + " · " + _t`${dayIndex() + 1}. gün` + " · " + fmtTime(mod()) + " · " + sayi(S.w.akce) + _t(" akçe");
   const ay = g => (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y, sg = canli();
-  if (tahtta()) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + tahtOzet(S);
-  else if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
+  if (tahtta()) $("t-when").textContent = tahtOzet(S);
+  else if (S && S.w.counters.cag) $("t-when").textContent = sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud");   // bu şehzade artık padişah
   $("t-new").classList.toggle("main", !S);
   $("t-new").innerHTML = kayitYok() ? `${_t("Yeni oyun")}<small>${_t("Bir şehzade olarak başla")}</small>` : `${_t("Yeni oyun · Kayıtlar")}<small>${_t("Üç kayıt yeri · yeni oyun başlat ya da kayıtlı oyunu aç")}</small>`;
   if (isEN) Object.assign($("t-dil"), { textContent: "Türkçe", lang: "tr" }).dataset.set = "lang:tr";   // dil iki ekran sonra soruluyordu; başlıktan tek dokunuşla değişir
@@ -552,13 +553,15 @@ function slotHtml(i) {
   const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
   const pl = (PLACES[d.p.loc] || PLACES.oda).name;
   const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
-  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${padisah ? tahtOzet(d) : _t`${day + 1}. gün`}</b>`
-    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${sayi(d.w.akce)} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
+  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><canvas class="slot-yuz" data-yuz="${i}" aria-hidden="true"></canvas><div class="slot-yazi"><i>${i}. kayıt</i><b>${padisah ? _t("Sultan ") + (d.p.given || "Korkud") : princeName(d.p.given || "Korkud")}</b>`
+    + _t`<span>${padisah ? fmtDate(day) : _t`${day + 1}. gün · ${fmtDate(day)} · ${fmtTime(m)}`}</span><span>${pl} · ${sayi(d.w.akce)} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</div></button>`
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 const kayitYok = () => !SLOTS.some(i => slotData(i));   // ilk oyun: seçecek kayıt yok, yer sorulmadan başlar
 function showSlots() {
   modal(_t("Kayıtlar"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
+  // her kaydın yanında o şehzadenin yüzü: yaşı, kaftanı ve tahttaysa padişah hâliyle
+  document.querySelectorAll("canvas[data-yuz]").forEach(cv => { const p = slotData(+cv.dataset.yuz), it = p.p.outfit !== "kaftan_yesil" && ITEM[p.p.outfit]; kayitYuzu(cv, p.p.given || "Korkud", p.p.age || 16, !!p.w.taht, it ? kumas(it.look) : null); });
 }
 function openSlot(i) {
   sound("click");
@@ -566,8 +569,10 @@ function openSlot(i) {
   if (!slotData(i)) { setSlot(i); closeModal(); flowNew(); return; }
   if (R.scene) closeScene();
   setSlot(i);
-  if (!load(i)) { modal(_t("Kayıt açılamadı"), _t("Bu kayıt bozulmuş görünüyor.")); return; }
-  closeModal(); render(); hideTitle();
+  const bozuk = () => { setS(null); modal(_t("Kayıt açılamadı"), _t("Bu kayıt bozulmuş görünüyor.")); };
+  if (!load(i)) return bozuk();
+  try { render(); } catch (e) { console.error(e); return bozuk(); }
+  closeModal(); hideTitle();
 }
 function askDelete(i) {
   modal(_t("Kaydı sil?"), _t`<p>${i}. kayıt silinecek.</p><p class="danger">Emin misiniz? Bu kayda bir daha ulaşamayacaksınız.</p>`, [
@@ -647,15 +652,10 @@ function frame(now) {
 applyStatic();
 preloadPaintings();
 onPaintings(() => { drawTitle(); if (!S) return; R.html.aile = null; render(); drawWho(); if (R.scene) { drawArt(); if (R.scene.refreshPortraits) R.scene.refreshPortraits(); } });
-const hadSave = load();
-if (hadSave) {
-  render();
-  R.running = true;
-  showTitle();
-} else {
-  R.running = true;
-  showTitle();
-}
+// bozuk bir kayıt oyunun açılmasını engellemesin: o kayıt yüklenmez (yerinde durur), başlık yine gelir
+if (load()) try { render(); } catch (e) { console.error(e); setS(null); }
+R.running = true;
+showTitle();
 requestAnimationFrame(frame);
 { const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
 kelimeKur();

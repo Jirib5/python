@@ -45,6 +45,11 @@ function kaftan(ctx, w, h, lk) {
     kumasDeseni(ctx, lk.pat, [cx - sh * 1.3, top + h * .02, cx + sh * 1.3, bot], w * .125, w * .06, trim, x => Math.abs(x - cx) < sh * .2);
     ctx.restore();
   }
+  // kürk yaka: önü boydan boya kürkle çevrili (samur)
+  if (lk.yaka === "kurk") for (const d of [-1, 1]) {
+    ctx.fillStyle = lk.fur || "#2a1a12"; ctx.beginPath(); ctx.moveTo(cx + d * sh * .5, top - h * .005); ctx.quadraticCurveTo(cx + d * sh * .62, top + h * .22, cx + d * sh * .42, bot); ctx.lineTo(cx + d * sh * .07, bot); ctx.lineTo(cx + d * sh * .12, top + h * .2); ctx.quadraticCurveTo(cx + d * sh * .2, top + h * .06, cx + d * sh * .28, top - h * .01); ctx.fill();
+    ctx.strokeStyle = "rgba(200,160,120,.4)"; ctx.lineWidth = Math.max(.7, w * .008); ctx.beginPath(); for (let i = 0; i < 11; i++) { const y = top + h * (.03 + i * .063), x = cx + d * sh * (.24 + (i % 2) * .13); ctx.moveTo(x, y); ctx.lineTo(x + d * w * .012, y + h * .035); } ctx.stroke();
+  }
   // kuşak ve düğmeler
   ctx.fillStyle = trim; ctx.fillRect(cx - sh * 1.08, top + h * .34, sh * 2.16, h * .045);
   for (let i = 0; i < 3; i++) E(ctx, trim, cx, top + h * (.24 + i * .17 + (i ? .03 : 0)), w * .018, w * .018);
@@ -80,6 +85,14 @@ function horseStall(ctx, w, h, P) {
   // çerçeve gölgesi
   const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
 }
+const sorgucCiz = (ctx, w, h) => drawSarik(ctx, w / 2, h * .98, h * .232, { ...ben().sr, buyuk: true, plume: true, kalem: false, cicek: null, uc: false });
+// gardırop askısı: zeminsiz; giyilenin köşesinde altın tik
+export function askiCiz(ctx, w, h, it, secili) {
+  if (it.kind === "outfit") kaftan(ctx, w, h, it.look || {}); else sorgucCiz(ctx, w, h);
+  if (!secili) return;
+  const r = w * .115, x = w - r - 2, y = r + 2; E(ctx, "#5a3a10", x, y, r + 1, r + 1); E(ctx, "#e3c06a", x, y, r, r);
+  ctx.strokeStyle = "#3a1a08"; ctx.lineWidth = r * .28; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - r * .46, y + r * .02); ctx.lineTo(x - r * .1, y + r * .38); ctx.lineTo(x + r * .5, y - r * .36); ctx.stroke();
+}
 export function drawItem(ctx, w, h, it) {
   // zemin: altın çerçeveli bordo
   const g = ctx.createRadialGradient(w / 2, h * .4, 2, w / 2, h / 2, w * .7);
@@ -88,7 +101,7 @@ export function drawItem(ctx, w, h, it) {
   const id = it.id;
   if (it.kind === "book") { book(ctx, w, h, id); return; }
   if (it.kind === "outfit") { kaftan(ctx, w, h, it.look || {}); return; }
-  if (id === "sorguc") { drawSarik(ctx, w / 2, h * 1.12, h * .3, { ...ben().sr, buyuk: true, plume: true, kalem: false, cicek: null, uc: false }); return; }
+  if (id === "sorguc") { sorgucCiz(ctx, w, h); return; }
   if (it.kind === "tack") {
     const aim = { yular: [0.84, -0.66, 1.15], alin: [0.68, -0.86, 1.1], gogus: [0.5, -0.38, 0.95], eyer: [-0.02, -0.5, 0.95], cul: [-0.04, -0.38, 0.85] }[it.slot];
     const sz = h * aim[2];

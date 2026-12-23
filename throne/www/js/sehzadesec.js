@@ -2,7 +2,7 @@
 // Korkud kitaplığın, Ahmed gül bahçesinin, Orhan silah duvarının, Yakub gece penceresinin önünde.
 // Kart kurulunca kendi kendine çizilir; ekrandan kalkınca durur.
 import { drawTalker } from "./talker.js";
-import { benGorunus, gunluk, sehzade } from "./sehzadeler.js";
+import { benGorunus, gunluk, sehzade, tahtGorunus } from "./sehzadeler.js";
 import { huy } from "./huy.js";
 import { azHareket } from "./canli.js";
 
@@ -85,4 +85,12 @@ export function nisler(kap, sec) {
   };
   requestAnimationFrame(don);
   return { konus: ad => { const K = L.find(x => x.ad === ad); if (K && !azHareket()) K.soz = 1.5; } };
+}
+
+// kayıt listesindeki yuvarlak yüz (bir kez çizilir): o kayıttaki şehzade ya da padişah
+export function kayitYuzu(cv, ad, yas, taht, giy) {
+  const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth || 58, h = cv.clientHeight || 58; cv.width = w * r; cv.height = h * r;
+  const c = cv.getContext("2d"), s = h * 1.98, g = c.createRadialGradient(w / 2, h * 0.42, 2, w / 2, h / 2, h * 0.72); c.scale(r, r);
+  g.addColorStop(0, "#8a4a2e"); g.addColorStop(1, "#2a0f14"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  drawTalker(c, w / 2, h + s * 0.375, s, "sen", { t: 1.2, seed: 0, expr: "sakin", look: taht ? tahtGorunus(yas, ad, giy) : benGorunus(yas, ad, giy || gunluk(sehzade(ad))) });
 }

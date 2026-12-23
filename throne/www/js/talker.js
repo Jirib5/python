@@ -10,7 +10,7 @@ import { eyeColor } from "./face.js";
 import { gozluk } from "./gozluk.js";
 import { SEN } from "./sehzadeler.js";
 import { kafa, yuzEn, zulf, kas, burun, izler, caprast } from "./sehzadeciz.js";
-import { kumasDeseni, motif } from "./kumasdesen.js";
+import { kumasDeseni, kolSerit, motif } from "./kumasdesen.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -119,7 +119,8 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   const el = (k, wx, wy, pose) => kol(ctx, [k * G.jx, G.jy, k * (G.jx + s * 0.026), -s * 0.012, wx, wy], [G.r, s * 0.056, s * 0.056], { fill, line, lw: lw * 0.8, trim: L.trim, fuse: G.yol, fuseR: 1.12, alt: false, yen: L.yaka === "kol" ? L.yen : null, kolcak: L.yaka === "kol" ? "#5a3420" : null, hand: { skin: L.skin, len: s * 0.175, pose, side: -k } });
   el(-1, -G.jx * 0.9, s * 0.26, "rest");
   el(1, G.jx * 0.95 + (sh * (0.62 + 0.16 * a) - G.jx * 0.95) * gg, s * 0.26 - s * (0.26 + 0.15 + 0.08 * a) * gg, gg > 0.3 ? "open" : "rest");
-  if (L.robe && !L.mail) for (const k of [-1, 1]) for (let i = 0; i < (L.yaka === "kol" ? 2 : 4); i++) { const x = k * (G.jx + s * 0.022 + (i % 2 ? s * 0.016 : -s * 0.012)), y = G.jy + s * (0.03 + i * 0.085); if (!L.des) cintemani(ctx, x, y, s); else if (L.des !== "cizgi" && L.des !== "serit") motif(ctx, L.des, x, y, s * DES_B, L.trim, i + (k > 0 ? 1 : 0)); }
+  if (L.des === "cizgi" || L.des === "serit") for (const k of [-1, 1]) kolSerit(ctx, L.des, [k * G.jx, G.jy, k * (G.jx + s * 0.026), L.yaka === "kol" ? -s * 0.1 : 0], G.r, s * 0.095, L.trim);
+  else if (L.robe && !L.mail) for (const k of [-1, 1]) for (let i = 0; i < (L.yaka === "kol" ? 2 : 4); i++) { const x = k * (G.jx + s * 0.022 + (i % 2 ? s * 0.016 : -s * 0.012)), y = G.jy + s * (0.03 + i * 0.085); if (!L.des) cintemani(ctx, x, y, s); else if (L.des !== "yok") motif(ctx, L.des, x, y, s * DES_B, L.trim, i + (k > 0 ? 1 : 0)); }
   ctx.restore();   // çerçeve
   ctx.restore();
 }

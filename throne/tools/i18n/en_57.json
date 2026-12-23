@@ -891,5 +891,8 @@
 "3bae4cdd5e3b": "Man of the pen",
 "51cccfea80a0": "Man of heart",
 "b9e930bcfc56": "Man of the sword",
-"beb64a7d36fb": "Man of secrets"
+"beb64a7d36fb": "Man of secrets",
+"7d56293e50d8": "<span>{}</span><span>{} · {} akçe</span>{}</div></button>",
+"2413be851243": "<div class=\"slot{}\"><button type=\"button\" class=\"slot-open\" data-slot-open=\"{}\"><canvas class=\"slot-yuz\" data-yuz=\"{}\" aria-hidden=\"true\"></canvas><div class=\"slot-yazi\"><i>Save {}</i><b>{}</b>",
+"f4b7198fe11d": "Day {} · {} · {}"
 }

@@ -1,7 +1,6 @@
 // Yüz: göz (kırpar), kaş, burun, yanak, sakal ve bıyık, konuşurken açılıp kapanan ağız.
 // Hem ayaktaki (life.js person) hem oturan (flat.js seated) insanlar bunu kullanır.
 import { gozluk } from "./gozluk.js";
-import { yuzEn } from "./sehzadeciz.js";
 const TAU = Math.PI * 2;
 const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const shade = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",") + ")" : h;
