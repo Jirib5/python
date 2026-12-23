@@ -66,7 +66,6 @@ import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
 import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
-import { konus, sus } from "./konus.js";
 import { titre, titrerMi } from "./titresim.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
@@ -226,7 +225,6 @@ const ACTIONS = {
       + `<section><h4>${_t("Ses ve görünüm")}</h4>`
       + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
       + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
-        + sw("kisiSes", _t("Karakter sesleri"), settings.kisiSes !== false, _t("Herkes kendi sesiyle konuşur"))
         + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
       + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
@@ -582,9 +580,8 @@ document.addEventListener("change", e => { if (e.target.id === "st-mlang") { set
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
-  if (k === "sound") { setSound(!settings.sound); if (!settings.sound) sus(); return ACTIONS.settings(); }
+  if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
-  if (k === "kisiSes") { settings.kisiSes = settings.kisiSes === false; saveSettings(); if (settings.kisiSes) konus(_t("Buyurun şehzadem."), "ferhad"); else sus(); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }

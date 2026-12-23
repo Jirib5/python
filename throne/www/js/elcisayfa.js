@@ -14,7 +14,6 @@ import { flatHorse } from "./flat.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
-import { konus, sus } from "./konus.js";
 import { azHareket, k01, cik, has, yumusak } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300;
@@ -93,7 +92,7 @@ function atli(c, x, y, s, t, dir, kos) {
   c.fillStyle = "#24427a"; c.beginPath(); c.moveTo(-6, -36); c.lineTo(-6, -54); c.quadraticCurveTo(0, -59, 6, -54); c.lineTo(7, -36); c.fill(); ciz(c, "#24427a", 5, [[1, -36], [6, -28], [4, -19]]); oval(c, "#4a2414", 5, -17, 4, 2); ciz(c, "#e8c27a", 1.4, [[0, -57], [0, -37]]); ciz(c, "#e8c27a", 2, [[-6, -39], [7, -39]]); ciz(c, "#1c3464", 4, [[3, -52], [10, -45], [15, -46]]); oval(c, "#d8a880", 15.5, -46, 2); kutu(c, "#fff4d8", 13, -52, 4.4, 11, 2); oval(c, "#c8283a", 15.2, -46, 1.7); oval(c, "#d8a880", 1.4, -61, 5, 5.6); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(-2, -60); c.quadraticCurveTo(1, -51, 6, -58); c.quadraticCurveTo(3, -59, -2, -60); c.fill(); oval(c, "#1c0e08", 4, -62, 0.8); oval(c, "#fbf4e4", 0.6, -68, 7.4, 4.8); oval(c, "#e4d8c0", 0.6, -66.4, 6.4, 1.5); oval(c, "#b8323a", 0.6, -72, 3.4, 2.6); c.restore();
 }
 function sandik(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(40,16,8,.3)", 0, 1, 15, 3); kutu(c, "#7a4a26", -13, -12, 26, 12, 1.5); c.fillStyle = "#9a6234"; c.beginPath(); c.moveTo(-14, -12); c.quadraticCurveTo(-13, -20, 0, -20); c.quadraticCurveTo(13, -20, 14, -12); c.fill(); for (const q of [-9, 9]) kut(c, "#e8b850", q - 1.2, -18, 2.4, 18); kutu(c, "#ffd86a", -2.6, -13, 5.2, 6, 1); c.restore(); }
-const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const yolu = i => { const [x, y] = YER[i], a = YER[i % 3 + 3]; return i > 2 ? [[ATLI[0], ATLI[1]], [150, 258], [(x + 200) / 2, 232], [x, y + 8]] : [[ATLI[0], ATLI[1]], [150, 258], [(a[0] + 200) / 2, 232], [a[0], a[1] + 8], [x + (i === 1 ? 44 : i ? -48 : 48), y + 38], [x, y + 8]]; };
 const nokta = (L, k) => { const D = L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])), T = D.reduce((a, b) => a + b, 0); let r = clamp(k, 0, 1) * T; for (let i = 0; i < D.length; i++) { if (r <= D[i] || i === D.length - 1) { const u = D[i] ? Math.min(1, r / D[i]) : 1; return [L[i][0] + (L[i + 1][0] - L[i][0]) * u, L[i][1] + (L[i + 1][1] - L[i][1]) * u, Math.sign(L[i + 1][0] - L[i][0]) || 1]; } r -= D[i]; } };
 
@@ -105,7 +104,7 @@ export function elciCiz(cv, c, w, h, t, g, ac) {
   for (const [x, d, k] of [[150, 1, 0], [238, -1, 1]]) { const X = x + Math.sin(t * 0.2 + k * 2) * 24, y = 90 + k * 4; cokgen(c, "#6a3c22", [[X - 9, y], [X + 9, y], [X + 6, y + 3.6], [X - 6, y + 3.6]]); cokgen(c, "#fff4dc", [[X, y - 1], [X, y - 14], [X + d * 9, y - 2]]); }
   L.forEach((k, i) => { const [x, y] = YER[i], sv = atWar(g, "osm", k), v = REL(g, k), yk = sur === "atli" && !sv && Math.hypot(E.x - x, E.y - y + 22) < 46 ? 1 : 0; if (sur === "atli" && !sv) isik(c, x, y - 22, 48, "255,226,140", 0.25 + yk * 0.45); konak(c, k, x, y, { sav: sv, v, s, t: t + i, az, yk }); });
   // giden heyet: yokuşu çıkar, kapıda karşılanır, sonucu konağın üstünde belirir
-  if (Y && Y.g === g) { const k = (now - Y.t) / 1000, i = L.indexOf(Y.c); if (k > 8.5 || i < 0) U.yol = null; else { const [x, y] = YER[i], G2 = nokta(yolu(i), yumusak(k01(k / 3))); if (k < 6.5) { c.globalAlpha = k > 5.8 ? (6.5 - k) / 0.7 : 1; atli(c, G2[0], G2[1], 0.5 + 0.42 * k01((G2[1] - 130) / 150), t, k < 3 ? G2[2] : -1, k < 3); c.globalAlpha = 1; } if (k > 3 && !Y.ses) { Y.ses = 1; sound(Y.ok ? "davul" : "kapi"); de(clamp(x, 86, 314), y - 74, Y.ok ? _t("Hoş geldiniz! Padişahın dostluğu başımız üstüne.") : _t("Efendim bugün kimseyi kabul etmiyor."), sesi(Y.c), Y.ok ? "mutlu" : "ofkeli", (x - 200) / 260); } if (k > 3 && k < 6) { const u = k - 3; c.globalAlpha = Math.min(1, 3 - u); c.font = "800 20px Mulish, system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 4; c.lineJoin = "round"; c.strokeStyle = "rgba(40,8,16,.9)"; const f = (Y.f > 0 ? "+" : "−") + Math.abs(Y.f); c.strokeText(f, x, y - 30 - u * 9); c.fillStyle = Y.ok ? "#c4f0a0" : "#ff9a86"; c.fillText(f, x, y - 30 - u * 9); c.globalAlpha = 1; } if (k > 3) for (let j = 0; j < 12; j++) { const u = k01((k - 3 - j * 0.12) / 2.4); if (u > 0 && u < 1) Y.ok ? oval(c, `rgba(255,${200 + j * 4},110,${1 - u})`, x + (has(j) - 0.5) * 80, y - 14 - u * 62, 2.4) : oval(c, `rgba(226,240,255,${1 - u})`, x + (has(j) - 0.5) * 70, y - 66 + u * 56, 2); } } }
+  if (Y && Y.g === g) { const k = (now - Y.t) / 1000, i = L.indexOf(Y.c); if (k > 8.5 || i < 0) U.yol = null; else { const [x, y] = YER[i], G2 = nokta(yolu(i), yumusak(k01(k / 3))); if (k < 6.5) { c.globalAlpha = k > 5.8 ? (6.5 - k) / 0.7 : 1; atli(c, G2[0], G2[1], 0.5 + 0.42 * k01((G2[1] - 130) / 150), t, k < 3 ? G2[2] : -1, k < 3); c.globalAlpha = 1; } if (k > 3 && !Y.ses) { Y.ses = 1; sound(Y.ok ? "davul" : "kapi"); de(clamp(x, 86, 314), y - 74, Y.ok ? _t("Hoş geldiniz! Padişahın dostluğu başımız üstüne.") : _t("Efendim bugün kimseyi kabul etmiyor.")); } if (k > 3 && k < 6) { const u = k - 3; c.globalAlpha = Math.min(1, 3 - u); c.font = "800 20px Mulish, system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 4; c.lineJoin = "round"; c.strokeStyle = "rgba(40,8,16,.9)"; const f = (Y.f > 0 ? "+" : "−") + Math.abs(Y.f); c.strokeText(f, x, y - 30 - u * 9); c.fillStyle = Y.ok ? "#c4f0a0" : "#ff9a86"; c.fillText(f, x, y - 30 - u * 9); c.globalAlpha = 1; } if (k > 3) for (let j = 0; j < 12; j++) { const u = k01((k - 3 - j * 0.12) / 2.4); if (u > 0 && u < 1) Y.ok ? oval(c, `rgba(255,${200 + j * 4},110,${1 - u})`, x + (has(j) - 0.5) * 80, y - 14 - u * 62, 2.4) : oval(c, `rgba(226,240,255,${1 - u})`, x + (has(j) - 0.5) * 70, y - 66 + u * 56, 2); } } }
   L.forEach((k, i) => yazi(c, k, YER[i][0], YER[i][1] + 9, REL(g, k), atWar(g, "osm", k), sur === "atli" && Math.hypot(E.x - YER[i][0], E.y - YER[i][1] + 22) < 46));
   // sayfa okları
   if (sayfalar(g) > 1) for (const d of [-1, 1]) { const x = 200 + d * (Math.min(200, w / o / 2) - 17), y = 156; oval(c, "rgba(232,194,122,.9)", x, y, 13); oval(c, "rgba(60,12,22,.95)", x, y, 11.6); ciz(c, "#ffe6a8", 2.4, [[x - d * 2.6, y - 5], [x + d * 2.8, y], [x - d * 2.6, y + 5]]); }
@@ -126,7 +125,6 @@ export function elciCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: A } = U.m; if (!E.mov) { if (Math.abs(x - E.x0) > 40) { U.sayfa += x < E.x0 ? 1 : -1; return sound("page"); } return dokun(x, y); } if (E.k === "atli") { const L = goster(G), i = YER.findIndex((p, i) => L[i] && Math.hypot(x - p[0], y - p[1] + 22) < 46); return i < 0 ? sound("nal") : A("el-ver", "gonder:" + L[i]); } if (Math.hypot(x - KAPI[0], y - KAPI[1] + 30) < 56) { U.cag = performance.now(); sound("kapi"); return A("el-ver", "cagir"); } sound("step"); }); }
 }
-const sesi = c => ({ id: "elci_" + c, bak: { age: 34 + Math.floor(has(c.charCodeAt(0) * 7 + c.charCodeAt(2)) * 24) } });
 const LAF = {
   ven: () => _t("Venedik ticaret ister, hünkârım. Savaş kötü alışveriştir."), fra: () => _t("Kralım, padişahın eski dostudur."), hab: () => _t("Viyana barışı sever… şimdilik."), saf: () => _t("Şahım selam eder. Dağlar aramızda, söz ortada."), ing: g => /Elizabeth|Mary/.test(g.c.ing.ruler[0]) ? _t("Kraliçem size bir org göndermek istiyor!") : _t("Kralım ticareti savaştan çok sever, hünkârım."), leh: () => _t("Bozkırda komşuyuz, sofrada dost olalım."),
   isp: () => _t("Akdeniz ikimize dar geliyor, hünkârım."), mos: () => _t("Çarım size samur kürk yolladı."), por: () => _t("Hint yolu uzun, hünkârım. Paylaşmak zor."), kir: () => _t("Atlarımız hazır, hünkârım. Bir haber yeter."), fas: () => _t("Fas'tan hurma ve altın getirdim."), pap: () => _t("Papa hazretleri… şey, selam söylemedi."),
@@ -134,11 +132,11 @@ const LAF = {
 const SOGUK = [() => _t("Efendim size güvenmiyor, hünkârım."), () => _t("Kapımız açık, hünkârım; gönlümüz henüz değil."), () => _t("Önce sınırlar sussun, sonra biz konuşalım."), () => _t("Güzel söz çok, hünkârım. Efendim iş görmek ister."), () => _t("Hoş geldiniz demem beklenir. Dedim sayın.")];
 function dokun(x, y) {
   const { g, ac, w, s: o } = U.m, L = goster(g); if (sayfalar(g) > 1 && Math.abs(y - 156) < 20 && Math.abs(Math.abs(x - 200) - (Math.min(200, w / o / 2) - 17)) < 20) { U.sayfa += x > 200 ? 1 : -1; return sound("page"); }
-  if (bekler(g) && Math.hypot(x - ELCI[0], y - ELCI[1] + 30) < 34) return de(ELCI[0] - 26, 196, _t("Efendimin mektubunu sunmak isterim. Kapı açılır mı?"), sesi("elci"), "sakin", 0.6);
-  if (!kalan(g) && Math.hypot(x - ATLI[0], y - ATLI[1] + 28) < 36) return de(104, 204, _t("Hangi konağa gideyim, hünkârım?"), { id: "cavus", bak: { age: 40 } }, "sakin", -0.6);
+  if (bekler(g) && Math.hypot(x - ELCI[0], y - ELCI[1] + 30) < 34) return de(ELCI[0] - 26, 196, _t("Efendimin mektubunu sunmak isterim. Kapı açılır mı?"));
+  if (!kalan(g) && Math.hypot(x - ATLI[0], y - ATLI[1] + 28) < 36) return de(104, 204, _t("Hangi konağa gideyim, hünkârım?"));
   if (Math.hypot(x - KAPI[0], y - KAPI[1] + 30) < 50) { U.cag = performance.now(); return sound("kapi"); }
-  const i = YER.findIndex((p, i) => L[i] && Math.abs(x - p[0]) < 46 && y > p[1] - 62 && y < p[1] + 18); if (i >= 0) { const k = L[i], v = REL(g, k), sv = atWar(g, "osm", k); return de(clamp(YER[i][0], 86, 314), YER[i][1] - 74, sv ? _t("Savaştayız! Kapı kapalı.") : v < -15 ? SOGUK[(i + (U.tk = (U.tk || 0) + 1)) % SOGUK.length]() : !tekKisi(g.c[k].ruler[0]) ? _t("Tahtımız boş, hünkârım. Yeni efendimi ben de bekliyorum.") : (LAF[k] || (() => _t("Efendim size selam söyler, hünkârım.")))(g), sesi(k), sv || v < -15 ? "ofkeli" : v > 15 ? "mutlu" : "sakin", (YER[i][0] - 200) / 260); }
-  if (y < 60 && x > 150 && x < 204) { const B = bay(g); if (B) return de(200, 60, B[2] ? _t`${BAYRAM[B[0].id]}: ${B[2]} ay kaldı.` : _t("Bayramımız mübarek olsun!"), { id: "cavus", bak: { age: 40 } }, "mutlu", 0); }
+  const i = YER.findIndex((p, i) => L[i] && Math.abs(x - p[0]) < 46 && y > p[1] - 62 && y < p[1] + 18); if (i >= 0) { const k = L[i], v = REL(g, k), sv = atWar(g, "osm", k); return de(clamp(YER[i][0], 86, 314), YER[i][1] - 74, sv ? _t("Savaştayız! Kapı kapalı.") : v < -15 ? SOGUK[(i + (U.tk = (U.tk || 0) + 1)) % SOGUK.length]() : !tekKisi(g.c[k].ruler[0]) ? _t("Tahtımız boş, hünkârım. Yeni efendimi ben de bekliyorum.") : (LAF[k] || (() => _t("Efendim size selam söyler, hünkârım.")))(g)); }
+  if (y < 60 && x > 150 && x < 204) { const B = bay(g); if (B) return de(200, 60, B[2] ? _t`${BAYRAM[B[0].id]}: ${B[2]} ay kaldı.` : _t("Bayramımız mübarek olsun!")); }
   if (x > 270 && x < 314 && y < 90) return sound("can"); if (y > 236) sound("step");
 }
 
@@ -161,7 +159,7 @@ export function elciSayfa(g) {
   </div></div>`;
 }
 export const elciTut = () => !!(U.el && U.el.mov);
-export const elciBirak = () => { U.el = null; if (U.soz) { U.soz = null; sus(); } };
+export const elciBirak = () => { U.el = null; U.soz = null; };
 // düğme ya da sürükleme sonucu sahnede görünsün
 export function elciOldu(g, k, f) { if (k.startsWith("gonder:")) { const c = k.slice(7), i = hepsi(g).indexOf(c); if (i >= 0) U.sayfa = Math.floor(i / 6); U.yol = { g, c, f, ok: f >= 0, t: performance.now() }; } }
 window.__ey = { U, YER, ATLI, ELCI, KAPI, goster };

@@ -8,7 +8,6 @@ import { person, bubble } from "./life.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
-import { konus } from "./konus.js";
 import { azHareket, k01, cik, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, KX = 200, KY = 208, TUR = 5;
@@ -78,7 +77,7 @@ export const kislaBirak = () => { U.tut = 0; U.don = 0; };
 export function kislaTepki(k) { if (k === "tufek") atesle(); else if (k === "ulufe") U.davul = performance.now(); }
 // çorba içmek: ayda bir moral verir
 export function kislaIs(g, name) {
-  if (name !== "kl-corba") return null; const O = ensureOcak(g), now = monthIdx(g); U.afiyet = performance.now(); konus(_t("Padişahım çok yaşa!"), "muhafiz", { duygu: "mutlu", yan: .3 }); if (O.corAt === now) return ""; O.corAt = now; O.moral = clamp(O.moral + 4, 0, 100); return _t("Askerle aynı kazandan çorba içtin. Ocağın morali yükseldi.");
+  if (name !== "kl-corba") return null; const O = ensureOcak(g), now = monthIdx(g); U.afiyet = performance.now(); if (O.corAt === now) return ""; O.corAt = now; O.moral = clamp(O.moral + 4, 0, 100); return _t("Askerle aynı kazandan çorba içtin. Ocağın morali yükseldi.");
 }
 export function kislaSayfa(g) {
   const C = g.court, O = ensureOcak(g), now = monthIdx(g), az = n => g.c.osm.gold < n, ay = Math.max(0, O.next - now), tc = scaledCost(g, 14 + O.tufek * 8);

@@ -8,12 +8,11 @@ import { courtFx as fx } from "./court.js";
 import { ensureMev, ambarCap } from "./mevsim.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
-import { konus, sus } from "./konus.js";
 import { person, bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
 import { has, k01, yumusak, azHareket } from "./canli.js";
 
-const TAU = Math.PI * 2, ARA = 0.82, SIRA = 52, KISI = { id: "koylu", bak: { age: 48 } }, KADIN = { id: "kadin", bak: { age: 34, woman: true } };
+const TAU = Math.PI * 2, ARA = 0.82, SIRA = 52;
 export const harmanPuan = o => o >= 0.78 ? 3 : o >= 0.5 ? 2 : o >= 0.2 ? 1 : 0;
 export function harmanYaz(g, p) {
   const M = ensureMev(g), gain = (M.hb || 12) * [0.85, 1, 1.15, 1.35][p], once = M.ambar, halk = [0, 3, 6, 10][p], san = [0, 1, 2, 4][p]; M.ambar = Math.min(ambarCap(M), M.ambar + gain); M.hb = 0;
@@ -31,7 +30,7 @@ const CSS = `
 `;
 let cur = null;
 export const harmanOn = () => !!cur;
-export function harmanKapat() { if (cur) { const c = cur; cur = null; sus(); c.kok.remove(); } }
+export function harmanKapat() { if (cur) { const c = cur; cur = null; c.kok.remove(); } }
 
 // ---------- resimler: her başak öbeği bir kez çizilir
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -58,7 +57,7 @@ export function harmanAc(g) {
   const acik = (r, i) => [1, 2, 3].some(d => { const y = YOL[r + d]; return y && [y.b, y.t].some(q => q != null && Math.abs(q - i) <= (d < 3 ? 1 : 0)); });   // engelin önü seyrek: uzaktan görünsün
   for (let r = 0; r < SIRA; r++) { const { b: bos, t: ts } = YOL[r]; for (let i = -10; i <= 10; i++) { const k = i === bos ? "tavsan" : i === ts ? "tas" : "basak", ic = Math.abs(i) <= (innerWidth < innerHeight * 0.9 ? 4 : 6); if (k === "basak" && acik(r, i)) continue; if (k === "basak" && ic) top++; E.push({ x: i * 0.43 + (has(r * 41 + i) - 0.5) * 0.18, z: 3.4 + r * ARA + (has(r * 7 + i * 3) - 0.5) * 0.3, k, ic, n: has(r * 3 + i * 5) > 0.93 ? 3 : Math.floor(has(r * 11 + i) * 3), r: has(r + i * 13), kes: 0 }); } }
   const O = { z: 0, t: 0, v: 0, E, top, kes: 0, seri: 0, en: 0, iz: [], u: [], yazi: [], kor: 0, sars: 0, bit: 0, soz: null, sim: 0, bas: 0, ilk: 0 }; me.O = O; let ver, V = null;
-  const de = (s, kim, d, sol) => { O.soz = { s, sol, t: performance.now(), n: sozSure(s, konus(s, kim, { duygu: d, yan: sol ? -0.6 : 0.6 })) }; }; me.de = de;
+  const de = (s, sol) => { O.soz = { s, sol, t: performance.now(), n: sozSure(s) }; }; me.de = de;
   // ---------- biçme: parmağın çizgisi öbeğin gövdesinden geçerse keser
   const kes = (ax, ay, bx, by) => {
     if (!V || O.bit || O.t < O.kor) return; const L = Math.hypot(bx - ax, by - ay); if (L < 2) return; let n = 0; for (const e of E) {
@@ -75,9 +74,9 @@ export function harmanAc(g) {
   kok.addEventListener("pointerdown", e => { if (e.target.closest("button") || O.bit) return; son = yer(e); O.el = son; O.ilk = 1; O.bas = 1; O.iz = [[...son, O.t]]; }); kok.addEventListener("pointermove", e => { if (!son || O.bit) return; const b = yer(e); if (O.yo && ((b[0] - son[0]) * O.yo < -3)) { if (O.sim > 2) bitirVurus(); O.yo = 0; } if (Math.abs(b[0] - son[0]) > 3) O.yo = Math.sign(b[0] - son[0]); O.ac = Math.atan2(b[1] - son[1], b[0] - son[0]); kes(...son, ...b); son = b; O.el = b; O.iz.push([...b, O.t]); if (O.iz.length > 40) O.iz.shift(); });
   const birak = () => { son = null; O.bas = 0; O.yo = 0; bitirVurus(); }; kok.addEventListener("pointerup", birak); kok.addEventListener("pointercancel", birak);
   let yo = 1; const kd = e => { if (cur !== me) return removeEventListener("keydown", kd); if (O.bit) return; if ([" ", "Enter", "ArrowLeft", "ArrowRight"].includes(e.key) && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); O.ilk = 1; yo = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : -yo; O.vur(yo); } if (e.key === "Escape") { e.preventDefault(); bitir(); } }; addEventListener("keydown", kd);
-  const bitir = () => { if (O.bit) return; O.bit = 1; O.bitT = O.t; O.oran = O.kes / O.top; O.p = harmanPuan(O.oran); const L = harmanYaz(g, O.p); kok.querySelector(".ob-x").remove(); sound(O.p > 1 ? "alkis" : "gok"); const d = document.createElement("div"); d.className = "ob-a"; d.innerHTML = `<b>${[_t("Yağmur erken bastırdı."), _t("Demetler ambara yetişti."), _t("Harman kurtuldu!"), _t("Bütün tarla senin orağınla kalktı!")][O.p]}</b><span>${simgeSvg("basak")}${_t`${O.kes} başak`}</span>${L.filter(e => e[2]).map(e => `<span>${simgeSvg(e[0])}${e[1]} <em>+${e[2]}</em></span>`).join("")}<button type="button">${_t("Devam")}</button>`; kok.appendChild(d); const b = d.querySelector("button"); b.onclick = () => { if (cur !== me) return; harmanKapat(); ver(O.p); }; b.focus({ preventScroll: true }); de(O.p > 1 ? _t("Ömrümde böyle orak görmedim, padişahım!") : _t("Olsun padişahım. Yanımızda durdun ya."), KISI, O.p > 1 ? "mutlu" : "sakin", true); };
+  const bitir = () => { if (O.bit) return; O.bit = 1; O.bitT = O.t; O.oran = O.kes / O.top; O.p = harmanPuan(O.oran); const L = harmanYaz(g, O.p); kok.querySelector(".ob-x").remove(); sound(O.p > 1 ? "alkis" : "gok"); const d = document.createElement("div"); d.className = "ob-a"; d.innerHTML = `<b>${[_t("Yağmur erken bastırdı."), _t("Demetler ambara yetişti."), _t("Harman kurtuldu!"), _t("Bütün tarla senin orağınla kalktı!")][O.p]}</b><span>${simgeSvg("basak")}${_t`${O.kes} başak`}</span>${L.filter(e => e[2]).map(e => `<span>${simgeSvg(e[0])}${e[1]} <em>+${e[2]}</em></span>`).join("")}<button type="button">${_t("Devam")}</button>`; kok.appendChild(d); const b = d.querySelector("button"); b.onclick = () => { if (cur !== me) return; harmanKapat(); ver(O.p); }; b.focus({ preventScroll: true }); de(O.p > 1 ? _t("Ömrümde böyle orak görmedim, padişahım!") : _t("Olsun padişahım. Yanımızda durdun ya."), true); };
   kok.querySelector(".ob-x").onclick = bitir;
-  const cv = kok.querySelector("canvas"), SON = 3.4 + (SIRA - 1) * ARA - 1.6, LAF = [[0.02, () => de(_t("Hoş geldin padişahım! Al bu orağı."), KISI, "mutlu", true)], [0.34, () => de(_t("Bak hele, padişah orak sallıyor!"), KADIN, "mutlu", false)], [0.62, () => { sound("gok"); de(_t("Bulutlar geliyor! Çabuk!"), KISI, "endiseli", true); }], [0.86, () => { sound("gok"); de(_t("Yağmur başladı! Son sıralar!"), KADIN, "endiseli", false); }]]; let on = performance.now(), li = 0; const don = now => {
+  const cv = kok.querySelector("canvas"), SON = 3.4 + (SIRA - 1) * ARA - 1.6, LAF = [[0.02, () => de(_t("Hoş geldin padişahım! Al bu orağı."), true)], [0.34, () => de(_t("Bak hele, padişah orak sallıyor!"), false)], [0.62, () => { sound("gok"); de(_t("Bulutlar geliyor! Çabuk!"), true); }], [0.86, () => { sound("gok"); de(_t("Yağmur başladı! Son sıralar!"), false); }]]; let on = performance.now(), li = 0; const don = now => {
     if (cur !== me) return; requestAnimationFrame(don); const dt = Math.min(0.05, (now - on) / 1000); on = now; O.t += dt; const u = O.u1 = clamp(O.z / SON, 0, 1); if (!O.bit) { const hed = O.ilk ? 0.95 + u * 0.75 : O.t > 4 ? 0.35 : 0; O.v += (hed - O.v) * dt * 2; O.z += O.v * dt; if (li < LAF.length && u >= LAF[li][0]) LAF[li++][1](); if (O.z >= SON) bitir(); }
     O.sars = Math.max(0, O.sars - dt * 3); const q = Math.min(2, devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); } const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); const dik = w < h * 0.9; V = me.V = { w, h, dik, hor: h * (dik ? 0.36 : 0.35), F: Math.min(h * 0.9, w * 0.85), ch: 1.5, bo: dik ? 1.25 : 1.02 }; V.ch = 1.5 * (h * (dik ? 0.72 : 0.9)) / V.F; ciz3(c, V, O, now);
   };

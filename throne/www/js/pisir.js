@@ -4,7 +4,7 @@ import { esc } from "./util.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
 import { nota } from "./calgi.js";
-import { konus, sus as sesSus } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { ezgi } from "./ezgi.js";
@@ -37,7 +37,7 @@ const CSS = `
 `;
 let cur = null;
 export const ocakOn = () => !!cur;
-export function ocakKapat() { if (cur) { const c = cur; cur = null; c.sus(); sesSus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
+export function ocakKapat() { if (cur) { const c = cur; cur = null; c.sus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
 
 // her doğru hareket kanunda bir perde yükselir: hicaz dizisi
 const TIN = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16], tin = n => nota("kanun", 392 * Math.pow(2, TIN[Math.max(0, Math.min(9, Math.round(n)))] / 12), 0.6, 0.3, 0, "efekt");
@@ -50,7 +50,7 @@ export function ocakAc(r, o = {}) {
   const cv = kok.querySelector("canvas"), O = me.O = { n: 0, puan: [], A: null, yuz: "sakin", ses: 0, bas: performance.now(), par: [] }; let ver; const bit = v => { if (cur !== me) return; ocakKapat(); ver(v); }; kok.querySelector(".oc-x").onclick = () => bit(null);
   me.tus = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); bit(null); } else if ((e.key === "Enter" || e.key === " ") && O.A && !O.A.bitti && document.activeElement === cv) { e.preventDefault(); klavye(); } }; window.addEventListener("keydown", me.tus, true);
   const G = () => { const w = kok.clientWidth, h = kok.clientHeight, dik = w < h, R = dik ? Math.min(w * 0.28, h * 0.2) : Math.min(w * 0.2, h * 0.31); return { w, h, dik, R, x: dik ? w / 2 : w * 0.56, y: dik ? h * 0.6 : h * 0.62 }; };
-  const basla = () => { const i = sira[O.n], [tur, a] = T[i]; O.A = { tur, a, i, p: 0, q: 1, t0: performance.now(), dok: 0, ...TUR[tur].kur(a, G()) }; const N = kok.querySelectorAll(".oc-n i"); N.forEach((x, j) => { x.className = j < O.n ? "on" : j === O.n ? "sim" : ""; }); kok.querySelector(".oc-t").innerHTML = `<b>${esc(r.steps[i].t)}</b><span>${esc(YON[tur]())}</span>`; O.yuz = "sakin"; O.ses = performance.now() + (konus(YON[tur](), "asci", { duygu: "mutlu" }) * 1000 || 1100); };
+  const basla = () => { const i = sira[O.n], [tur, a] = T[i]; O.A = { tur, a, i, p: 0, q: 1, t0: performance.now(), dok: 0, ...TUR[tur].kur(a, G()) }; const N = kok.querySelectorAll(".oc-n i"); N.forEach((x, j) => { x.className = j < O.n ? "on" : j === O.n ? "sim" : ""; }); kok.querySelector(".oc-t").innerHTML = `<b>${esc(r.steps[i].t)}</b><span>${esc(YON[tur]())}</span>`; O.yuz = "sakin"; O.ses = performance.now() + agizSure(YON[tur]()); };
   const pat = m => { const d = document.createElement("div"); d.className = "oc-p"; d.textContent = m; kok.appendChild(d); setTimeout(() => d.remove(), 1000); };
   const tamam = () => { const A = O.A; if (A.bitti) return; A.bitti = performance.now(); const q = k01(A.q); O.puan.push(q); O.yuz = q > 0.7 ? "mutlu" : q > 0.35 ? "gururlu" : "endiseli"; sound(q > 0.7 ? "chime" : q > 0.35 ? "wood" : "hit"); pat(q > 0.7 ? _t("Nefis!") : q > 0.35 ? _t("Oldu") : _t("Eh işte")); if (q > 0.7) kivil(26); setTimeout(() => { if (cur !== me) return; O.n++; if (O.n < sira.length) basla(); else son(); }, 1000); };
   const kivil = n => { const g = G(); for (let i = 0; i < n; i++) O.par.push({ x: g.x + (Math.random() - 0.5) * g.R, y: g.y - g.R * 0.3, vx: (Math.random() - 0.5) * 220, vy: -120 - Math.random() * 200, t: 0, r: ["#ffe08a", "#ffb43a", "#fff6d8"][i % 3] }); };

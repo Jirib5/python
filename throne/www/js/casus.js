@@ -6,8 +6,7 @@ import { logEv } from "./realm.js";
 import { scaledCost, courtFx as fx, grow } from "./court.js";
 import { clamp } from "./util.js";
 import { sound } from "./audio.js";
-import { konus, sus } from "./konus.js";
-import { person } from "./life.js";
+import { person, bubble } from "./life.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
 
 const TAU = Math.PI * 2;
@@ -37,7 +36,7 @@ const CSS = `
 `;
 let cur = null;
 export const casusOn = () => !!cur;
-export function casusKapat() { if (cur) { const c = cur; cur = null; sus(); c.kok.remove(); } }
+export function casusKapat() { if (cur) { const c = cur; cur = null; c.kok.remove(); } }
 const yeri = (N, t) => { const u = Math.sin(t * N.hiz + N.faz); return [N.x + N.dx * u, N.y + N.dy * Math.sin(t * N.hiz * (N.dy && N.dx ? 2 : 1) + N.faz), Math.cos(t * N.hiz + N.faz) >= 0 ? 1 : -1]; };
 export function casusAc(g) {
   casusKapat(); if (!document.getElementById("cs-css")) { const s = document.createElement("style"); s.id = "cs-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -60,8 +59,8 @@ export function casusAc(g) {
       if (cur !== me) return; requestAnimationFrame(don); const dt = Math.min(0.05, (now - on) / 1000); on = now; const q = Math.min(2, devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight, Z = Math.min(w, h); if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
       const t = (now - O.t0) / 1000; if (!O.bit) {
         const hx = (O.he[0] - O.ca[0]) * w, hy = (O.he[1] - O.ca[1]) * h, u = Math.hypot(hx, hy), ad = Math.min(u, Z * 0.62 * dt); if (u > 1) { O.ca[0] += hx / u * ad / w; O.ca[1] += hy / u * ad / h; O.yon = hx > 2 ? 1 : hx < -2 ? -1 : O.yon; } O.yur = u > 4;
-        const X = O.ca[0] * w, Y = O.ca[1] * h; let gor = 0; for (const n of O.nob) { const [a, b, d] = yeri(n, t); if (Math.hypot(a * w + d * Z * 0.09 - X, b * h - Y) < Z * 0.115) gor = 1; }
-        O.tehlike = clamp(O.tehlike + (gor ? dt / 0.7 : -dt / 0.6), 0, 1); if (gor && !O.gor) konus(_t("Kim var orada?"), "muhafiz", { duygu: "supheli", yan: O.ca[0] < 0.5 ? 0.4 : -0.4 }); O.gor = gor; if (O.tehlike >= 1) son(true);
+        const X = O.ca[0] * w, Y = O.ca[1] * h; let gor = 0; O.nob.forEach((n, i) => { const [a, b, d] = yeri(n, t); if (Math.hypot(a * w + d * Z * 0.09 - X, b * h - Y) < Z * 0.115) { gor = 1; if (!O.gor || O.kimo == null) O.kimo = i; O.kimT = now; } });
+        O.tehlike = clamp(O.tehlike + (gor ? dt / 0.7 : -dt / 0.6), 0, 1); O.gor = gor; if (O.tehlike >= 1) son(true);
         for (const n of O.nes) if (!n.on) { const yak = Math.hypot(n.x * w - X, n.y * h - Y) < Z * 0.12; n.v = clamp(n.v + (yak ? dt / 0.7 : -dt), 0, 1); if (n.v >= 1) { n.on = now; sound("tamam"); kok.querySelector(`[data-k=${n.k}]`).classList.add("on"); if (O.nes.every(q => q.on)) setTimeout(() => cur === me && son(false), 500); } }
       }
       const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); ciz(c, w, h, t, now, O);
@@ -93,4 +92,6 @@ function ciz(c, w, h, t, now, O) {
   for (const [x, y, d] of NB) { const X = x * w + d * Z * 0.09, Y = y * h, k = c.createRadialGradient(X, Y, 0, X, Y, Z * 0.17); k.addColorStop(0, "rgba(255,170,70,.34)"); k.addColorStop(1, "rgba(255,120,40,0)"); c.fillStyle = k; c.fillRect(X - Z * 0.2, Y - Z * 0.2, Z * 0.4, Z * 0.4); ov("#ffd27a", x * w + d * Z * 0.045, Y - Z * 0.035, Z * 0.008, Z * 0.012); }
   for (const n of O.nes) { const x = n.x * w, y = n.y * h; if (n.v > 0 && !n.on) { c.strokeStyle = "#ffe08a"; c.lineWidth = 4; c.beginPath(); c.arc(x, y, Z * 0.1, -Math.PI / 2, -Math.PI / 2 + TAU * n.v); c.stroke(); } if (n.on) { const u = k01((now - n.on) / 500); c.strokeStyle = `rgba(255,224,138,${1 - u * 0.6})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, Z * (0.1 + 0.03 * (1 - u)), 0, TAU); c.stroke(); c.font = `${Math.round(Z * 0.06)}px serif`; c.textAlign = "center"; c.fillText("✅", x + Z * 0.08, y - Z * 0.06); } }
   if (O.tehlike > 0 || (O.bit && O.r.yakalandi)) { const u = O.bit ? 1 : O.tehlike, k = c.createRadialGradient(w / 2, h / 2, Z * 0.35, w / 2, h / 2, Math.max(w, h) * 0.7); k.addColorStop(0, "rgba(200,20,10,0)"); k.addColorStop(1, `rgba(200,20,10,${0.6 * u})`); c.fillStyle = k; c.fillRect(0, 0, w, h); c.font = `700 ${Math.round(Z * (0.07 + 0.03 * u))}px Spectral, Georgia, serif`; c.textAlign = "center"; c.fillStyle = "#ffd25a"; c.fillText("!", cx, cy - Z * 0.13); }
+  // ışığında biri görünen nöbetçi seslenir
+  if (O.kimT && !O.bit && now - O.kimT < 900) bubble(c, NB[O.kimo][0] * w, NB[O.kimo][1] * h - Z * 0.15, _t("Kim var orada?"), k01((900 - now + O.kimT) / 250), Math.max(13, Z * 0.042));
 }

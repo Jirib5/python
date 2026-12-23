@@ -23,11 +23,11 @@ import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
 import { katla } from "./katla.js";
 import { parseDialog, makeBubble } from "./dialog.js";
-import { KISI_AD, sesAd } from "./kimdir.js";
+import { KISI_AD } from "./kimdir.js";
 import { yabYuz } from "./yabanci.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
-import { konus, sus, konusuyor } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 import { simge, sikSimge } from "./simge.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
@@ -72,11 +72,12 @@ function speakerOn(cv, kim) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const sc = R.scene;
   const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
-  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr && !(cur.yab && !cur.who) && !cur.yazi : !!(sc && (sc.anim || sc.sorar && konusuyor()));
+  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), now = performance.now(), sure = cur && now - cur.at < agizSure(cur.t);   // ağız sözün uzunluğu kadar oynar, yazı ekranda kalır
+  const npcTalk = cur ? sure && !cur.me && !cur.narr && !(cur.yab && !cur.who) && !cur.yazi : !!(sc && (sc.anim || sc.sorSon > now));
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
-    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk && sure ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
@@ -101,10 +102,7 @@ export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
-export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow, l => {
-  if (!l || l.narr) return sus(); const sc = R.scene, id = l.me || l.yazi ? "sen" : l.yab ? sesAd(l.who) : l.id || (sc && sc.speaker) || l.who;
-  konus(l.t, id, { yan: l.me ? .3 : -.2 });
-});
+export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow);
 function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
 function askOn(q, list, isExit) {
   const acts = list.map((c, i) => [c, i]).filter(([c]) => !isExit(c));
@@ -120,7 +118,7 @@ function askOn(q, list, isExit) {
 }
 // Soru sahnesi: resim büyür, sağ taraf bulanıklaşır, soru ve cevaplar bulanık alanda çıkar
 export function sceneAsk(sc, who, q, list) {
-  sc.setChoices(list); const kim = speakerOf(String(who).split("·")[0].trim()) || sc.speaker; sc.sorar = !!kim && konus(q, kim, { yan: -.2 }) > 0;
+  sc.setChoices(list); const kim = speakerOf(String(who).split("·")[0].trim()) || sc.speaker; sc.sorSon = kim ? performance.now() + agizSure(q) : 0;
   askOn({ who, t: q }, sc.choices, c => cikisMi(c) || c.fn === sc.leave);
 }
 export function bastanOku() { const sc = R.scene; if (!sc || !sc.dlg) return; askOff(); $("story").classList.add("dlg-play"); bubble.start(sc.dlg, sc.dlgEnd); }

@@ -10,13 +10,11 @@ import { person, bubble } from "./life.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
-import { konus, sus } from "./konus.js";
 import { azHareket, k01, cik, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300;
 const U = { m: null, el: null, at: {}, soz: null, kus: -9e9, ogr: 0 };
 const KOY = { full: true, age: 48, skin: "#b9805a", robe: "#6a5038", trim: "#8a7050", inner: "#d8c8a8", hat: "takke", cap: "#5a4030", mustache: true, beard: "#4a3a2a", beardLen: 0.5, plume: null };
-const SES_KOY = { id: "koylu", bak: { age: 48 } }, SES_TUC = { id: "tuccar", bak: { age: 40 } }, SES_KADIN = { id: "kadin", bak: { age: 34, woman: true } };
 
 // ---------- küçük çizim araçları
 const kut = (c, r, x, y, w, h) => { c.fillStyle = r; c.fillRect(x, y, w, h); };
@@ -83,7 +81,7 @@ function hava(c, s, kot, t) {
 const DURAK = { fakir: [44, 238, 56], tuccar: [346, 250, 54], gemi: [332, 160, 52] };
 const YER = { cuval: [184, 284], kese: [246, 286] };
 const ada = (g, k) => { const M = ensureMev(g); return k === "cuval" ? M.ambar >= 2 : seasonOf(g.m).id !== "kis"; };
-const de = (x, y, s, who, d, yan) => { const n = konus(s, who, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 
 export function ambarCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), M = ensureMev(g), s = seasonOf(g.m).id, kot = g.m >= 2 && g.m <= 7 ? M.kot : 0, R = RENK[s]; if (azHareket()) t = 1.7;
@@ -123,11 +121,11 @@ export function ambarCiz(cv, c, w, h, t, g, ac) {
 function dokun(x, y) {
   const { g, ac, kus } = U.m, M = ensureMev(g), now = performance.now();
   if (kus.some(([a, b]) => Math.hypot(a - x, b - y) < 20)) { U.kx = x; U.kus = now; sound("page"); return ac("am-kus"); }
-  if (x < 104 && y > 176) return de(92, 178, M.ambar < 4 ? _t("İki gündür ekmek yok…") : now - (U.at.dagit || -9e9) < 9000 ? _t("Allah padişahımıza ömür versin!") : _t("Bir çuval buğday, bir mahalle doyurur."), SES_KADIN, M.ambar < 4 ? "uzgun" : "mutlu", -0.6);
-  if (x > 280 && y > 206) return de(306, 190, M.fiyat > 1.4 ? _t("Buğday altın oldu, hünkârım. Satacaksan şimdi sat.") : _t("Fazlan varsa ben alırım, hünkârım."), SES_TUC, "sakin", 0.6);
-  if (x > 262 && y > 104 && y < 206) { sound("yel"); return seasonOf(g.m).id === "kis" ? de(300, 140, _t("Deniz buz tuttu. Baharı bekle."), SES_TUC, "sakin", 0.6) : de(300, 120, _t("Kesemi doldur, Mısır'ı getireyim!"), SES_TUC, "mutlu", 0.6); }
+  if (x < 104 && y > 176) return de(92, 178, M.ambar < 4 ? _t("İki gündür ekmek yok…") : now - (U.at.dagit || -9e9) < 9000 ? _t("Allah padişahımıza ömür versin!") : _t("Bir çuval buğday, bir mahalle doyurur."));
+  if (x > 280 && y > 206) return de(306, 190, M.fiyat > 1.4 ? _t("Buğday altın oldu, hünkârım. Satacaksan şimdi sat.") : _t("Fazlan varsa ben alırım, hünkârım."));
+  if (x > 262 && y > 104 && y < 206) { sound("yel"); return seasonOf(g.m).id === "kis" ? de(300, 140, _t("Deniz buz tuttu. Baharı bekle.")) : de(300, 120, _t("Kesemi doldur, Mısır'ı getireyim!")); }
   if (x > 104 && x < 264 && y > 84 && y < 214) { U.at.harman = now - 3600; return sound("page"); }
-  if (x < 104 && y > 120) return de(110, 130, tahmin(g), SES_KOY, "sakin", -0.4);
+  if (x < 104 && y > 120) return de(110, 130, tahmin(g));
   if (y > 214) sound(seasonOf(g.m).id === "kis" ? "page" : "step");
 }
 
@@ -151,7 +149,7 @@ export function ambarSayfa(g) {
   </div></div>`;
 }
 export const ambarTut = () => !!(U.el && U.el.mov);
-export const ambarBirak = () => { U.el = null; if (U.soz) { U.soz = null; sus(); } };
+export const ambarBirak = () => { U.el = null; U.soz = null; };
 export const ambarOldu = k => { U.at[k] = performance.now(); };
 // serçeleri kovmak: ayda bir kez biraz tane kurtarır
 export function ambarKus(g) { const M = ensureMev(g), now = monthIdx(g); if (M.kusAt === now || M.ambar >= ambarCap(M)) return null; M.kusAt = now; M.ambar = Math.min(ambarCap(M), M.ambar + 0.2); return _t("Serçeler kaçtı: 2 bin kile buğday kurtuldu."); }

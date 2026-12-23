@@ -1,5 +1,5 @@
-// Ses masası (1.79): her ses kendi kanalından geçer (efekt, ortam, söz, müzik). Bulunulan yerin yankısı eklenir,
-// en sonda sınırlayıcı taşmayı önler. Açma kapama ve "biri konuşurken arka plan kısılsın" işi de buradadır.
+// Ses masası (1.79): her ses kendi kanalından geçer (efekt, ortam, müzik). Bulunulan yerin yankısı eklenir,
+// en sonda sınırlayıcı taşmayı önler. Açma kapama da buradadır.
 let M = null;
 // yankı: sn = sönme süresi, tiz = yankının parlaklığı (Hz), pay = ne kadar duyulur, ilk = duvarlardan ilk dönüşler [sn, güç]
 const MEKAN = {
@@ -27,7 +27,7 @@ function iz(ac, m) {
   return b;
 }
 const IZ = new Map();   // yankı bir kez hesaplanır; sayfadan sayfaya geçince yeniden üretilmez
-const DUZEY = { efekt: .62, ortam: .62, ses: .9, muzik: .62 }, GONDER = { efekt: .8, ortam: .35, ses: .75, muzik: 1 };
+const DUZEY = { efekt: .62, ortam: .62, muzik: .62 }, GONDER = { efekt: .8, ortam: .35, muzik: 1 };
 export function miksKur(ac, acik) {
   const ana = ac.createGain(), sinir = ac.createDynamicsCompressor(), yanki = ac.createGain();
   ana.gain.value = acik ? 1 : 0; sinir.threshold.value = -9; sinir.knee.value = 8; sinir.ratio.value = 12; sinir.attack.value = .002; sinir.release.value = .17;
@@ -39,8 +39,6 @@ export function miksKur(ac, acik) {
 export const miks = () => M;
 export function miksSes(on) { if (M) M.ana.gain.setTargetAtTime(on ? 1 : 0, M.ac.currentTime, .05); }
 export function kanalAc(ad, on) { if (M && M[ad]) M[ad].gain.setTargetAtTime(on ? DUZEY[ad] : 0, M.ac.currentTime, .12); }
-// biri konuşurken ortam ve müzik biraz geri çekilir, söz anlaşılsın
-export function kis(on, k = .5) { if (!M) return; const t = M.ac.currentTime; for (const ad of ["ortam", "muzik"]) if (M[ad + "_"] !== false) M[ad].gain.setTargetAtTime(DUZEY[ad] * (on ? k : 1), t, on ? .12 : .5); }
 export function kanalKapali(ad, kapali) { if (!M) return; M[ad + "_"] = !kapali; kanalAc(ad, !kapali); }
 // bulunulan yer değişince yankı yumuşakça değişir
 export function miksYer(yer) {

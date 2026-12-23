@@ -1,6 +1,6 @@
 // Ortam sesi (1.79): bulunulan yere, saate, mevsime ve havaya göre katmanlı arka plan. Sürekli dokular (su, rüzgâr, yağmur,
-// ocak, kalabalık) ve ara sıra duyulan olaylar (kuş, martı, at, çekiç, damla, satıcı…) doku.js'ten gelir; içeride dışarının
-// sesi boğuk duyulur. Biri konuşurken arka plan kendiliğinden kısılır (miks.js).
+// ocak, kalabalık) ve ara sıra duyulan olaylar (kuş, martı, at, çekiç, damla…) doku.js'ten gelir; içeride dışarının
+// sesi boğuk duyulur.
 import { audioCore, settings } from "./audio.js";
 import { cal, dongu } from "./seslendir.js";
 import { miksYer } from "./miks.js";

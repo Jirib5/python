@@ -2,7 +2,6 @@
 // Duman eşkıyayı, kalabalık şikâyeti, altın geliri, sancak valinin sadakatini gösterir. Kapıdaki köylüye dokununca gerçeği söyler. Kurallar eyalet.js'te.
 import { _t } from "./i18n.js";
 import { unvan } from "./ek.js";
-import { konus, sus } from "./konus.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
@@ -52,8 +51,8 @@ function ad(c, yz, x, y, o = {}) { let f = o.f || 11; const yaz = () => { c.font
 function muhur(c, k, x, y, r, sol) { c.globalAlpha = sol ? 0.4 : 1; oval(c, "rgba(0,0,0,.4)", x, y + 2.5, r, r); oval(c, "#e0ae48", x, y, r, r); oval(c, RENK[k], x, y, r - 2.2, r - 2.2); oval(c, "rgba(255,255,255,.16)", x - r * 0.25, y - r * 0.35, r * 0.5, r * 0.3); simge(c, T[k][0], x, y, r * 1.25); c.globalAlpha = 1; }
 export function atli(c, x, y, s, t, d, k, at = "#7a4626", kf = "#2f5a86") { c.save(); c.translate(x, y - Math.abs(Math.sin(t * 9)) * 2); c.scale(s * d, s); const a = Math.sin(t * 9) * 5; oval(c, "rgba(50,24,8,.3)", 0, 3, 13, 2.6); for (const [q, z] of [[-7, a], [-5, -a], [6, -a], [8, a]]) ciz(c, "#4a2814", 1.8, [[q, -5], [q + z * 0.7, 2]]); oval(c, at, 0, -8, 11, 4.6); ciz(c, at, 4.6, [[8, -9], [13, -17]]); oval(c, at, 15.5, -18, 4.4, 2.3, 0.4); ciz(c, "#2e170a", 2, [[-10, -9], [-16, -5 + a * 0.4]]); ciz(c, "#2e170a", 2, [[8, -14], [12, -20]]); kutu(c, "#b8323a", -4, -13, 8, 5, 1); ciz(c, kf, 6, [[0, -13], [1, -20]]); oval(c, "#e2b48e", 1.5, -25, 3, 3.3); oval(c, "#f4ecd8", 1, -28, 4.2, 2.8); c.restore(); if (k) muhur(c, k, x, y - 46 * s, 8.5); }
 const egri = (id, u) => { const [x, y] = YER[id], mx = (x + IST[0]) / 2, my = (y + IST[1]) / 2 - 14, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u; return [IST[0] * a + mx * b + x * d, IST[1] * a + my * b + y * d]; };
-const KOY = { id: "koylu_dert", bak: { age: 63 } };   // kapıdaki köylü kendi sesiyle konuşur; açıklama yazıları sessizdir
-const de = (x, y, s, kim, d = "sakin") => { if (!kim && U.soz && U.soz.kim) sus(); const sn = kim ? konus(s, kim, { duygu: d, yan: (x - 200) / 260 }) : 0; U.soz = { x, y, s, kim, t: performance.now(), n: sozSure(s, sn) }; };
+// koylu: sözü kapıdaki köylü söylüyor; balonu durdukça yerinde kalır
+const de = (x, y, s, koylu) => { U.soz = { x, y, s, koylu, t: performance.now(), n: sozSure(s) }; };
 const eyAt = (g, x, y) => eyaletler(g).map(id => [id, Math.hypot(x - YER[id][0], (y - YER[id][1] + 8) * 1.15)]).filter(q => q[1] < 42).sort((a, b) => a[1] - b[1]).map(q => q[0])[0] || null;
 const yasak = (g, k, id) => { const E = ensureEy(g), x = E.e[id], now = monthIdx(g); if (!x) return true; return k === "muf" ? !!(E.mufGo && E.mufGo[id]) || now - x.mufAt < 12 : k === "hil" ? now - x.hilAt < 12 : !!x.fer; };
 const paha = (g, k) => scaledCost(g, T[k][1]);
@@ -83,7 +82,7 @@ export function valiCiz(cv, c, w, h, t, g, ac) {
   const TY_ = TEPSI.map(k => `${T[k][2]()} · ${sayi(paha(g, k))}`); let tf = 9; const olc = () => { c.font = `700 ${tf}px Mulish, system-ui, sans-serif`; return Math.max(...TY_.map(q => c.measureText(q).width)) + 13; }; while (tf > 6.5 && olc() > 65) tf -= 0.5;   // beş yazı da aynı boyda
   for (const [i, k] of TEPSI.entries()) { const yok = altin < paha(g, k); if (sur !== k) muhur(c, k, TX[k], TY - 3, 14.5, yok); ad(c, TY_[i], TX[k], TY + 19, { f: tf, en: 65, bg: "rgba(20,6,8,.75)", r: yok ? "#ff9a8a" : "#ffe6a8" }); }
   // kapıdaki köylü
-  const dv = dertVar(g), kd = dv || (U.soz && U.soz.kim === KOY); { const [x, y] = KOYLU, z = 50; kutu(c, "#5a3018", 350, 284, 50, 16, 3); if (dv) isik(c, x, 258, 34, "255,232,140", 0.5 + 0.2 * Math.sin(t * 5)); if (kd) { person(c, x, 290, z, { act: "talk", t, seed: 21, dir: -1, robe: "#7a5a34", trim: "#c8a878", sash: "#8a3a2a", hat: "takke", hatColor: "#e8dcc0", beard: "#9a8a78", beardLen: 1, kal: 1 }); const n = Math.sin(t * 3) * 2; if (dv) { yildiz(c, x, 228 + n, 9.6, t * 0.8, "#8a4a10"); yildiz(c, x, 228 + n, 8, t * 0.8, "#ffdf5a"); } } else { oval(c, "#4a2412", x, 283, 15, 4); oval(c, "#a8683a", x, 280, 15, 5); } }
+  const dv = dertVar(g), kd = dv || (U.soz && U.soz.koylu); { const [x, y] = KOYLU, z = 50; kutu(c, "#5a3018", 350, 284, 50, 16, 3); if (dv) isik(c, x, 258, 34, "255,232,140", 0.5 + 0.2 * Math.sin(t * 5)); if (kd) { person(c, x, 290, z, { act: "talk", t, seed: 21, dir: -1, robe: "#7a5a34", trim: "#c8a878", sash: "#8a3a2a", hat: "takke", hatColor: "#e8dcc0", beard: "#9a8a78", beardLen: 1, kal: 1 }); const n = Math.sin(t * 3) * 2; if (dv) { yildiz(c, x, 228 + n, 9.6, t * 0.8, "#8a4a10"); yildiz(c, x, 228 + n, 8, t * 0.8, "#ffdf5a"); } } else { oval(c, "#4a2412", x, 283, 15, 4); oval(c, "#a8683a", x, 280, 15, 5); } }
   if (!U.ogr && !D && L.length) { const k = "muf", id = L.find(q => !yasak(g, k, q)); if (id && altin >= paha(g, k)) { const [bx, by] = YER[id], u = (t * 0.32) % 1, q = k01(u * 1.3), x = TX[k] + (bx - TX[k]) * q, y = TY + (by - TY) * q; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
   if (sur) { muhur(c, sur, D.x, D.y - 14, 18); if (hd) ad(c, eyName(hd), D.x, D.y - 42, { f: 12, on: 1 }); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, U.m.sol + 16, U.m.sag - 16), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
@@ -115,7 +114,7 @@ export function valiSayfa(g) {
   </div></div>`;
 }
 export const valiTut = () => !!(U.el && U.el.mov);
-export const valiBirak = () => { U.el = null; if (U.soz && U.soz.kim) sus(); U.soz = null; };
+export const valiBirak = () => { U.el = null; U.soz = null; };
 export const valiSec = id => { U.sec = id; };
-export function valiOldu(k, id, soz) { const n = performance.now(); if (YER[id]) U.sec = id; if (k === "dinle") { U.at["v" + id] = n; return de(KOYLU[0] - 2, 238, soz, KOY, "endiseli"); } if (k === "hil") { U.at["h" + id] = n; U.at["v" + id] = n + 2000; } else if (T[k]) U.at["y" + id + k] = n; else if (k === "sal") U.at["v" + id] = n; }
+export function valiOldu(k, id, soz) { const n = performance.now(); if (YER[id]) U.sec = id; if (k === "dinle") { U.at["v" + id] = n; return de(KOYLU[0] - 2, 238, soz, true); } if (k === "hil") { U.at["h" + id] = n; U.at["v" + id] = n + 2000; } else if (T[k]) U.at["y" + id + k] = n; else if (k === "sal") U.at["v" + id] = n; }
 window.__vl = { U, YER, TX, TY, IST, KOYLU };

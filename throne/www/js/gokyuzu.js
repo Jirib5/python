@@ -166,7 +166,7 @@ async function in1() {
 }
 function sonu(k) {
   k.bitti = bugun() + 1; addCounter("yildizname_bitti"); growTrait("gozlem", 2); journal(_t("Kuyruklu yıldızı ilk ben gördüm. Hoca Sinan, bir tahtın boşalacağını okudu."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "gok_son", ses: "hoca", kind: "gold", kicker: _t("Yıldızname tamam"), title: _t("Kuyruklu yıldız"), text: _t("\"Kırk yıldır bunu beklerdim. Bir taht boşalacak, şehzadem. Kimin tahtı, onu yazmıyor.\""), art: sonArt, buttons: [
+  return new Promise(ver => callout({ key: "gok_son", kind: "gold", kicker: _t("Yıldızname tamam"), title: _t("Kuyruklu yıldız"), text: _t("\"Kırk yıldır bunu beklerdim. Bir taht boşalacak, şehzadem. Kimin tahtı, onu yazmıyor.\""), art: sonArt, buttons: [
     { text: _t("Babama söylerim"), main: true, fn: () => { changeRel("baba", "guven", 8); growTrait("siyasi", 2); ver(_t("Baban uzun uzun göğe baktı.\n\n\"Bunu ikimiz bilelim,\" dedi.")); } },
     { text: _t("Halka müjde de"), fn: () => { growTrait("sosyal", 4); changeRel("hoca", "guven", -3); ver(_t("Sabah bütün şehir göğe bakıyordu. Kimse korkmadı.\n\nHoca başını salladı: \"Akıllıca. Tehlikeli de.\"")); } },
     { text: _t("Sus, defteri sakla"), fn: () => { growTrait("gozlem", 3); growTrait("cesaret", 2); changeRel("hoca", "guven", 8); ver(_t("Defter artık senin yastığının altında.\n\nO gece kapının önünden iki ayak sesi geçti.")); } },

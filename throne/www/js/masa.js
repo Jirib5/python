@@ -3,7 +3,7 @@ import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { esc } from "./util.js";
 import { talkerCanvas } from "./talker.js";
-import { konus, sus } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 
 export function overlay(kind, opp, oppName, title) {
   const ov = document.createElement("div");
@@ -21,10 +21,10 @@ export function overlay(kind, opp, oppName, title) {
   R.hold = true;
   return {
     ov, board: ov.querySelector(".bboard"), foot: ov.querySelector(".bfoot"), head: ov.querySelector(".bhead"),
-    // rakip konuşur: sözü yazılır, sesi duyulur, ağzı sesi bitene kadar oynar
-    say(t, expr) { ov.querySelector(".bsay").textContent = t; const sn = konus(t, opp); talkT = performance.now() + (sn ? sn * 1000 : Math.min(2500, 400 + t.length * 40)); if (expr) ov.dataset.expr = expr; },
-    // sen oynayınca rakip susar: taşın sesi sözün altında kalmasın
-    kes() { sus(.2); talkT = 0; },
+    // rakip konuşur: sözü yazılır, ağzı söz kadar oynar
+    say(t, expr) { ov.querySelector(".bsay").textContent = t; talkT = performance.now() + agizSure(t); if (expr) ov.dataset.expr = expr; },
+    // sen oynayınca rakibin ağzı kapanır
+    kes() { talkT = 0; },
     // durum satırı; uyar: "neden olmadı" gibi göze çarpması gereken söz
     status(t, uyar) { st.textContent = t; st.classList.toggle("uyar", !!uyar); if (uyar) { st.classList.remove("hop"); void st.offsetWidth; st.classList.add("hop"); } },
     // sor: yanlışlıkla dokunup oyunu kaybetmesin diye önce "Emin misin?" yazar, ikinci dokunuşta biter
@@ -32,7 +32,7 @@ export function overlay(kind, opp, oppName, title) {
       const b = ov.querySelector(".bquit"); let t = 0; if (!sor) { b.onclick = fn; return; }
       b.onclick = () => { if (t) { clearTimeout(t); return fn(); } const ad = b.textContent; b.textContent = _t("Emin misin?"); b.classList.add("emin"); t = setTimeout(() => { t = 0; b.textContent = ad; b.classList.remove("emin"); }, 3200); };
     },
-    close() { alive = false; cancelAnimationFrame(raf); sus(); ov.remove(); R.hold = false; },
+    close() { alive = false; cancelAnimationFrame(raf); ov.remove(); R.hold = false; },
   };
 }
 // tahtanın üstünde bir an parlayan yazı ("Vezir düştü!"); el: hangi karenin ya da kuyunun üstünde

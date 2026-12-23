@@ -9,7 +9,6 @@ import { earn, playerLook, swordPower } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
 import { sound, sfx } from "./audio.js";
-import { konus, sus } from "./konus.js";
 import { drawTalker } from "./talker.js";
 import { EXTRA_LOOKS } from "./court.js";
 import { swordDuel } from "./duello.js";
@@ -23,7 +22,6 @@ const cizgi = (c, r, w, L) => { c.strokeStyle = r; c.lineWidth = w; c.lineCap = 
 const yol = (c, r, L) => { c.fillStyle = r; c.beginPath(); L.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); };
 const isik = (c, x, y, r, a, k = "255,180,90") => { if (!(r > 0) || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${k},${a})`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
 EXTRA_LOOKS.muhurdar = { full: true, skin: "#d8b090", robe: "#1c1a26", trim: "#8a7030", inner: "#8a8490", hat: "kavuk", beard: "#1a1418", plume: null, gem: null, beardLen: 0.35, mustache: true, age: 46, brow: "#120c10" };
-const SESI = { f0: 84, boy: 0.93, nefes: 0.6, cizi: 0.45, hiz: 0.78, titrek: 0.08, oynak: 0.7, parlak: 0.3 };
 
 // ---- eşyalar: y = yatay ekrandaki yer, d = dik ekrandaki yer, i = taşıdığı gizli işaretler
 const ESYA = [
@@ -55,7 +53,7 @@ export const baskinVar = () => duvarVar() && tamam() && !(K() && (K().bitti != n
 
 let cur = null;
 export const duvarOn = () => !!cur;
-export function duvarKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); m.zil.forEach(clearTimeout); removeEventListener("keydown", m.kd, true); m.kok.remove(); sus(); }
+export function duvarKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); m.zil.forEach(clearTimeout); removeEventListener("keydown", m.kd, true); m.kok.remove(); }
 
 const CSS = `#sd{position:fixed;inset:0;z-index:2147480440;background:#070406;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #sd canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#sd .sd-y{position:absolute;left:12px;right:12px;bottom:max(3%,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:clamp(20px,5.2vw,25px);font-weight:700;line-height:1.15;color:#ffe2a6;text-shadow:0 2px 6px #000,0 0 14px #000;pointer-events:none;text-wrap:balance}#sd .sd-y b{display:block;color:#ff9a7a;font-size:.86em}
@@ -103,19 +101,19 @@ export function duvarAc(kip = "duvar") {
   kok.innerHTML = `<style>${CSS}</style><canvas></canvas><p class="sd-y" role="status"></p><button type="button" class="sd-k" aria-label="${esc(_t("Kapat"))}">✕</button>`; document.body.appendChild(kok);
   const cv = kok.querySelector("canvas"), yz = kok.querySelector(".sd-y"), E = ESYA.map(e => ({ ...e, a: acik(e), x: 0, y_: 0, bas: 0 })), al = id => E.find(e => e.id === id);
   const O = me.O = { kip, t: 0, E, bag: [...bagli()], yeni: 0, mum: [0.5, 0.6], hedef: null, ip: null, kop: null, sar: {}, son: kip === "baskin" ? 1 : 0, evre: kip === "baskin" ? "son" : "duvar", sonuk: 0, par: null, yara: 0, tut: 0, simsek: 0, sec: -1, yan: 1 };
-  const soz = (b, a) => { yz.innerHTML = (a ? `<b>${esc(a)}</b>` : "") + esc(b); }, sonra = (sn, f) => me.zil.push(setTimeout(() => cur === me && f(), sn * 1000)), oku = m => konus(m, "sen", { duygu: "dusunceli" });
+  const soz = (b, a) => { yz.innerHTML = (a ? `<b>${esc(a)}</b>` : "") + esc(b); }, sonra = (sn, f) => me.zil.push(setTimeout(() => cur === me && f(), sn * 1000));
   const kapa = r => { if (cur !== me) return; duvarKapat(); ver(r); }; kok.querySelector(".sd-k").onclick = () => kapa(kip === "duvar" ? { bag: O.yeni } : null);
   const say = E.filter(e => e.a).length; let W = 1, H = 1, B = 60, zemin = null, golge = null;
   const olc = (w, h, q) => { W = w; H = h; const yat = w > h; B = yat ? Math.min(w * 0.058, h * 0.125) : Math.min(w * 0.115, h * 0.062); E.forEach(e => { const p = yat ? e.y : e.d; e.x = p[0] * w; e.y_ = p[1] * h; }); zemin = duvarZemin(w, h, q); golge = document.createElement("canvas"); golge.width = Math.ceil(w / 2); golge.height = Math.ceil(h / 2); };
   const yakin = (x, y, r = 1.35) => { let b = null, m = B * r; for (const e of E) { const d = Math.hypot(e.x - x, e.y_ + B * 0.2 - y); if (d < m) { m = d; b = e; } } return b; };
-  const bilgi = e => { e.bas = O.t; if (!e.a) { sound("tap"); soz(e.yer(), _t("Çözülmemiş sır")); return; } sound("page"); soz(e.ne(), e.ad()); oku(e.ne()); };
+  const bilgi = e => { e.bas = O.t; if (!e.a) { sound("tap"); soz(e.yer(), _t("Çözülmemiş sır")); return; } sound("page"); soz(e.ne(), e.ad()); };
   // iki eşya arasına ip
   function bagla(a, b) {
     if (a === b) return; const i = BAG.findIndex(q => q[0] === a.id && q[1] === b.id || q[0] === b.id && q[1] === a.id); if (!b.a) { bilgi(b); return; }
     if (i < 0) { O.kop = { a: [a.x, a.y_], b: [b.x, b.y_], t: O.t }; sound("tek"); sound("bow"); titre(25); soz(_t("İp koptu. Aynı işareti taşıyan iki eşyayı bul.")); return; }
     if (O.bag.includes(i)) { soz(BAG[i][2]()); return; }
-    O.bag.push(i); O.yeni++; O.sar[i] = O.t; const k = S.w.sirduvar ||= { bag: [], son: -1 }; if (!k.bag.includes(i)) k.bag.push(i); addCounter("sir_bagi"); growTrait("gozlem", 0.6); growTrait("zeka", 0.3); sfx("altin"); titre([20, 40, 60]); soz(BAG[i][2]()); oku(BAG[i][2]()); save();
-    if (tamam() && k.bitti == null) sonra(4.6, () => { O.evre = "ad"; O.adT = O.t; sound("dron"); sound("kalp"); soz(_t("Bütün ipler ona varıyor: Mühürdar.")); konus(_t("Mühürdar."), SESI, { yan: 0.4 }); titre([60, 80, 160]); });
+    O.bag.push(i); O.yeni++; O.sar[i] = O.t; const k = S.w.sirduvar ||= { bag: [], son: -1 }; if (!k.bag.includes(i)) k.bag.push(i); addCounter("sir_bagi"); growTrait("gozlem", 0.6); growTrait("zeka", 0.3); sfx("altin"); titre([20, 40, 60]); soz(BAG[i][2]()); save();
+    if (tamam() && k.bitti == null) sonra(4.6, () => { O.evre = "ad"; O.adT = O.t; sound("dron"); sound("kalp"); soz(_t("Bütün ipler ona varıyor: Mühürdar.")); titre([60, 80, 160]); });
     else if (!olur().some(q => !O.bag.includes(q))) sonra(4.6, () => soz(_t("Bu eşyalar bu kadarını söylüyor. Yeni bir sır gerek.")));
   }
   // --- baskın: mum söner, karanlıkta yüzük parlar
@@ -182,14 +180,14 @@ export function duvarAc(kip = "duvar") {
 async function hesap(sc) {   // baskın → kılıç → son söz
   const r = await duvarAc("baskin"); if (!r) return sc.menu(); const k = S.w.sirduvar; k.son = dayIndex();
   const T = S.p.traits, d = await swordDuel(null, { skill: T.kuvvet + swordPower(), courage: T.cesaret, endurance: T.dayaniklilik, m: 1400, look: playerLook(), foeHp: 9, lives: Math.max(2, 5 - Math.min(3, r.yara)), rakip: "muhurdar", rakipLook: EXTRA_LOOKS.muhurdar, ad: _t("Mühürdar"), oda: true,
-    laf: { 1: _t("Kılıcın baban kadar ağır mı?"), 3: _t("Mührü ver, adın çizilmesin."), 6: _t("Yeter artık!") }, sesi: SESI });
+    laf: { 1: _t("Kılıcın baban kadar ağır mı?"), 3: _t("Mührü ver, adın çizilmesin."), 6: _t("Yeter artık!") } });
   let s; if (d.won) s = await sonu(k); else { addFatigue(2, 10); s = _t("Kılıcın düştü. Kapı kırıldı, Lala içeri daldı!\n\nMühürdar pencereden atladı. Yine gelecek."); } save();
   const o = await sc.run({ title: _t("Sır duvarı"), minutes: 20, kind: "bedensel", mental: 1, physical: 4, traits: d.won ? { cesaret: 1.5, kuvvet: 1 } : { cesaret: 0.5 } }); sc.after(s, o);
 }
 function sonu(k) {
   const yok = fatherAway();
   k.bitti = dayIndex(); addCounter("muhurdar_bitti"); earn(120, _t("Mühürdar'ın kesesi")); growTrait("cesaret", 3); growTrait("gozlem", 2); journal(_t("Mühürdar'ı kendi odamda yendim. Listedeki altıncı isim hâlâ yaşıyor."), "dogrulanmis", ["sir", "gece"]);
-  return new Promise(ver => callout({ key: "duvar_son", kind: "gold", kicker: _t("Büyük sır çözüldü"), title: _t("Altıncı isim yaşıyor"), text: _t("\"Beni bir çift göz gönderdi, şehzadem. O gözler tahtın hemen yanında oturuyor.\""), ses: SESI, art: sonArt, buttons: [
+  return new Promise(ver => callout({ key: "duvar_son", kind: "gold", kicker: _t("Büyük sır çözüldü"), title: _t("Altıncı isim yaşıyor"), text: _t("\"Beni bir çift göz gönderdi, şehzadem. O gözler tahtın hemen yanında oturuyor.\""), art: sonArt, buttons: [
     { text: yok ? _t("Annene teslim et") : _t("Babana teslim et"), main: true, fn: () => { const kim = yok ? "anne" : "baba"; changeRel(kim, "guven", 12); changeRel(kim, "saygi", 10); growTrait("sosyal", 2); ver(yok ? _t("Annen yüzüğü mumun alevine tuttu. Taş çatladı.\n\nO gece kapındaki nöbetçi sayısı üçe çıktı.") : _t("Baban yüzüğü avucuna aldı ve uzun süre sustu.\n\nO gece kapındaki nöbetçi sayısı üçe çıktı.")); } },
     { text: _t("Siyah yüzüğü tak"), fn: () => { growTrait("siyasi", 5); addCounter("siyah_yuzuk"); ver(_t("Yüzük parmağına tam oturdu.\n\nArtık kuzgunlar mektuplarını sana getiriyor.")); } },
     { text: _t("Listeyi yak, onu affet"), fn: () => { growTrait("sosyal", 3); growTrait("sabir", 4); changeRel("hoca", "saygi", 8); ver(_t("Altı isim birden kül oldu. Mühürdar dizinin dibinde ağladı.\n\nBir can borcu, bir ordudan sadıktır.")); } },
@@ -215,7 +213,7 @@ const KUZGUN = [
   [() => _t("\"Ağabeyin Murad bu gece de uyumadı. Senden korkuyor.\""), () => growTrait("siyasi", 1.2)], [() => _t("\"Hocan sana yarın zor soracak. Cevabı: sabır.\""), () => growTrait("sabir", 1.2)]];
 minuteListeners.push(m => {
   const k = K(); if (m < 500 || m > 1080 || !k || !counter("siyah_yuzuk") || S.w.taht || dayIndex() < (k.kuz || k.bitti) + 5 || S.p.state !== "uyanik" || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; k.kuz = dayIndex(); const n = k.kn || 0, [s, f] = KUZGUN[n % KUZGUN.length]; k.kn = n + 1; f(); save();
-  callout({ key: "kuzgun", kind: "gold", kicker: _t("Siyah yüzük"), title: _t("Kuzgun bir mektup getirdi"), text: s(), ses: SESI, art: kuzgunArt });
+  callout({ key: "kuzgun", kind: "gold", kicker: _t("Siyah yüzük"), title: _t("Kuzgun bir mektup getirdi"), text: s(), art: kuzgunArt });
 });
 function kuzgunArt(c, w, h, t) {   // pencere pervazında kuzgun, gagasında mektup
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#4a5a86"); g.addColorStop(1, "#d8a888"); c.fillStyle = g; c.fillRect(0, 0, w, h); isik(c, w * 0.72, h * 0.62, h * 0.7, 0.7, "255,214,150"); for (let i = 0; i < 9; i++) { const x = w * (i / 8), y = h * (0.62 + has(i) * 0.14); c.fillStyle = "#4a3a56"; c.fillRect(x - w * 0.07, y, w * 0.14, h); if (i % 3 === 1) { c.fillRect(x - 4, y - h * 0.3, 8, h * 0.3); yol(c, "#4a3a56", [[x - 7, y - h * 0.3], [x, y - h * 0.44], [x + 7, y - h * 0.3]]); } }

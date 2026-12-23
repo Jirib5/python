@@ -7,7 +7,6 @@ import { S, R, hooks, journal } from "./state.js";
 import { changeRel } from "./sim.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
-import { konus, sus } from "./konus.js";
 import { drawTalker } from "./talker.js";
 import { gallopHorse } from "./anim.js";
 import { drawYilBg, princeLook } from "./yillar.js";
@@ -37,8 +36,8 @@ const CSS = `
 `;
 let cur = null;
 export const gerilimOn = () => !!cur;
-export function gerilimKapat() { if (!cur) return; const c = cur; cur = null; sus(); c.kok.remove(); removeEventListener("keydown", c.key, true); }
-// kareler: [{ len, ciz(ctx,w,h,t), yazi: [[sn, söz, kim (yazı), kimin sesi (kimlik)]], ses: [[sn, tür, arg]], sec: () => [{t, alt, fn}] , kes }]
+export function gerilimKapat() { if (!cur) return; const c = cur; cur = null; c.kok.remove(); removeEventListener("keydown", c.key, true); }
+// kareler: [{ len, ciz(ctx,w,h,t), yazi: [[sn, söz, kim]], ses: [[sn, tür, arg]], sec: () => [{t, alt, fn}] , kes }]
 export function oynat(kareler) {
   gerilimKapat();
   if (!document.getElementById("gr-css")) { const s = document.createElement("style"); s.id = "gr-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -48,15 +47,15 @@ export function oynat(kareler) {
   return new Promise(bitti => {
     const cv = kok.querySelector("canvas"), y = kok.querySelector(".gr-y"), sb = kok.querySelector(".gr-s"), ip = kok.querySelector(".gr-i");
     const K = kareler.slice(); let i = 0, t = 0, son = performance.now(), yi = -1, si = 0, secildi = false;
-    const yeni = () => { sus(); t = 0; yi = -1; si = 0; secildi = false; sb.innerHTML = ""; y.classList.remove("on"); ip.hidden = !!(K[i] && K[i].sec); };
+    const yeni = () => { t = 0; yi = -1; si = 0; secildi = false; sb.innerHTML = ""; y.classList.remove("on"); ip.hidden = !!(K[i] && K[i].sec); };
     const ileri = () => { i++; if (i >= K.length) { gerilimKapat(); bitti(); return; } yeni(); };
     const secenek = () => {
       const L = K[i].sec();
       sb.innerHTML = L.map((o, k) => `<button type="button" data-k="${k}">${esc(o.t)}${o.alt ? `<small>${esc(o.alt)}</small>` : ""}</button>`).join("");
       sb.onclick = e => { const b = e.target.closest("[data-k]"); if (!b || secildi) return; e.stopPropagation(); secildi = true; sound("click"); const ek = L[+b.dataset.k].fn(); if (ek) K.splice(i + 1, 0, ...[].concat(ek)); ileri(); };
     };
-    // söz bitmeden sıradaki yazı ya da kare gelmesin
-    const soyle = (k, n, soz, ses) => { const m = [...soz.matchAll(/[“"]([^”"]+)[”"]/g)].map(x => x[1]).join(" ") || soz, sn = konus(m, ses); if (!sn) return; const Y = k.yazi, bit = t + sn + 0.3; for (let z = n + 1; z < Y.length; z++) if (Y[z][0] < bit) { const f = bit - Y[z][0]; for (let q = z; q < Y.length; q++) Y[q][0] += f; k.len += f; break; } if (n === Y.length - 1) k.len = Math.max(k.len, bit + 0.1); };
+    // uzun söz okunmadan geçmesin: karenin saati biraz yavaşlar, resim ve sesler yazıdan kopmaz
+    const hiz = (k, n) => { const Y = k.yazi || []; if (!Y[n]) return 1; const pay = (n + 1 < Y.length ? Y[n + 1][0] : k.sec ? 0 : k.len) - Y[n][0] - 0.2; return pay > 0 ? Math.min(1, pay / (0.7 + Y[n][1].length * 0.055)) : 1; };
     const atla = () => {
       const k = K[i]; if (t < 0.5) return;
       if (k.sec) { if (!sb.innerHTML) t = Math.max(t, k.len); return; }   // seçim beklenir: dokunuş yalnız düğmeleri çabuk getirir
@@ -69,8 +68,8 @@ export function oynat(kareler) {
     const dongu = now => {
       if (cur !== me) return;
       requestAnimationFrame(dongu);
-      const dt = Math.min(0.1, (now - son) / 1000); son = now; t += dt;
-      const k = K[i], q = Math.min(2, window.devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight;
+      const dt = Math.min(0.1, (now - son) / 1000), k = K[i]; son = now; t += dt * hiz(k, yi);
+      const q = Math.min(2, window.devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight;
       if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
       const ctx = cv.getContext("2d"); ctx.setTransform(q, 0, 0, q, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
       // dik ekranda sahne üstte, söz ve seçenekler altındaki siyah alanda
@@ -79,7 +78,7 @@ export function oynat(kareler) {
       const kar = k.kes ? 0 : 1 - kis(t / 0.5), sonKar = k.sec ? 0 : kis((t - k.len + 0.4) / 0.4);
       if (kar + sonKar > 0) { ctx.fillStyle = `rgba(0,0,0,${kis(kar + sonKar)})`; ctx.fillRect(0, 0, w, h); }
       const Y = k.yazi || []; let n = -1; for (let z = 0; z < Y.length; z++) if (t >= Y[z][0]) n = z;
-      if (n !== yi) { yi = n; y.classList.remove("on"); if (n >= 0) { const [, soz, kim, ses] = Y[n]; setTimeout(() => { if (cur !== me || yi !== n) return; y.innerHTML = (kim ? `<b>${esc(kim)}</b>` : "") + esc(soz); y.classList.add("on"); if (ses) soyle(k, n, soz, ses); }, n ? 220 : 0); } }
+      if (n !== yi) { yi = n; y.classList.remove("on"); if (n >= 0) { const [, soz, kim] = Y[n]; setTimeout(() => { if (cur !== me || yi !== n) return; y.innerHTML = (kim ? `<b>${esc(kim)}</b>` : "") + esc(soz); y.classList.add("on"); }, n ? 220 : 0); } }
       while (k.ses && si < k.ses.length && t >= k.ses[si][0]) { sound(k.ses[si][1], k.ses[si][2]); si++; }
       if (k.sec) { if (t >= k.len && !sb.innerHTML) secenek(); } else if (t >= k.len) ileri();
     };
@@ -315,22 +314,22 @@ export const YOLLAR = {
 const KAVGA = [
   () => [
     { len: 4, ciz: cizAtli, yazi: [[0.5, _t("Manisa'dan bir atlı geldi.")], [2.3, _t("Ağabeyin Murad'ın adamı.")]], ses: [[0, "yel"], [0.3, "nal"], [0.9, "nal"], [1.5, "gok"], [1.6, "nal"], [2.3, "nal"], [3, "nal"]] },
-    { len: 3.6, ciz: cizMektup(0), yazi: [[0.4, _t("“Babam nereye gitti? Öğrendiğini yalnız bana yaz. Başkasına söylersen bilirim.”"), _t("Murad'ın mektubu"), "murad"]], ses: [[0, "page"], [0.4, "dron", 6]],
+    { len: 3.6, ciz: cizMektup(0), yazi: [[0.4, _t("“Babam nereye gitti? Öğrendiğini yalnız bana yaz. Başkasına söylersen bilirim.”"), _t("Murad'ın mektubu")]], ses: [[0, "page"], [0.4, "dron", 6]],
       sec: () => [
         { t: _t("Bildiğini ona yaz"), fn: () => { say("kv_sadik"); changeRel("murad", "guven", 8); return cevap(cizKardes({ tek: "murad", mx: "gururlu" }), _t("Murad artık senin bildiğini biliyor.")); } },
         { t: _t("“Ben de bilmiyorum” de"), fn: () => { say("kv_golge"); buyu("siyasi", 0.6); return cevap(cizKardes({ tek: "murad", mx: "supheli" }), _t("Yalanını yuttu mu? Belli değil.")); } },
         { t: _t("Mektubu atlının önünde yak"), fn: () => { say("kv_kilic"); buyu("cesaret", 0.6); changeRel("murad", "guven", -8); return cevap(cizMektup(1), _t("Atlı külleri gördü. Manisa bunu duyacak."), [[0, "ates"], [1.4, "davul"]]); } }] },
   ],
   () => [
-    { len: 4.2, ciz: cizKardes({ tek: "murad", mx: "sogukkanli" }), yazi: [[0.5, _t("Murad on atlıyla avluya girdi.")], [2.4, _t("“Taht bir tanedir. Biz iki kardeşiz.”"), _t("Ağabeyin Murad"), "murad"]], ses: [[0, "yel"], [0.2, "nal"], [0.8, "kapi"], [2.2, "gok"], [2.4, "davul"]] },
-    { len: 2.6, kes: true, ciz: cizKardes({ sx: "ofkeli" }), yazi: [[0.3, _t("“Babam ölürse kimin yanındasın?”"), _t("Ağabeyin Murad"), "murad"]], ses: [[0, "davul"], [0.5, "kalp"], [1.4, "kalp"], [2.2, "kalp"], [3, "kalp"]],
+    { len: 4.2, ciz: cizKardes({ tek: "murad", mx: "sogukkanli" }), yazi: [[0.5, _t("Murad on atlıyla avluya girdi.")], [2.4, _t("“Taht bir tanedir. Biz iki kardeşiz.”"), _t("Ağabeyin Murad")]], ses: [[0, "yel"], [0.2, "nal"], [0.8, "kapi"], [2.2, "gok"], [2.4, "davul"]] },
+    { len: 2.6, kes: true, ciz: cizKardes({ sx: "ofkeli" }), yazi: [[0.3, _t("“Babam ölürse kimin yanındasın?”"), _t("Ağabeyin Murad")]], ses: [[0, "davul"], [0.5, "kalp"], [1.4, "kalp"], [2.2, "kalp"], [3, "kalp"]],
       sec: () => [
         { t: _t("Elini kılıcına götür"), fn: () => { say("kv_kilic"); buyu("cesaret", 0.8); changeRel("murad", "saygi", 4); return cevap(cizKardes({ kilic: 1 }), _t("İki kılıç da yarı çekildi. Önce Murad geri adım attı."), [[0, "clang"], [0.05, "davul"]]); } },
         { t: _t("“Babam yaşarken taht konuşulmaz”"), fn: () => { say("kv_soz"); buyu("ikna", 0.8); return cevap(cizKardes({ sx: "gururlu", mx: "saskin" }), _t("Atlılar başını eğdi. Murad sustu.")); } },
         { t: _t("“Senin yanındayım, ağabey”"), fn: () => { say("kv_sadik"); say("kardes_sozu"); changeRel("murad", "sevgi", 8); return cevap(cizKardes({ sicak: 1, mx: "gururlu", sx: "sakin" }), _t("Murad elini omzuna koydu. Ama gözleri gülmüyordu.")); } }] },
   ],
   () => [
-    { len: 6.4, ciz: cizSerbet, yazi: [[0.4, _t("Başucunda bir bardak şerbet. Sen istememiştin.")], [2.4, _t("Gümüş kaşık karardı.")], [4, _t("“İçseydiniz sabaha çıkmazdınız, şehzadem.”"), _t("Ferhad Ağa"), "ferhad"]], ses: [[0, "dron", 7], [1.2, "kalp"], [2.4, "davul"], [2.5, "kalp"], [3.4, "kalp"], [4.2, "kalp"], [5, "kalp"]] },
+    { len: 6.4, ciz: cizSerbet, yazi: [[0.4, _t("Başucunda bir bardak şerbet. Sen istememiştin.")], [2.4, _t("Gümüş kaşık karardı.")], [4, _t("“İçseydiniz sabaha çıkmazdınız, şehzadem.”"), _t("Ferhad Ağa")]], ses: [[0, "dron", 7], [1.2, "kalp"], [2.4, "davul"], [2.5, "kalp"], [3.4, "kalp"], [4.2, "kalp"], [5, "kalp"]] },
     { len: 2.4, ciz: cizYemin, yazi: [[0.4, _t("Bir gün o gece gelecek. Tahta nasıl çıkacaksın?")]], ses: [[0, "dron", 8], [0.6, "kalp"], [1.6, "kalp"], [2.6, "kalp"]],
       sec: () => Object.entries(YOLLAR).map(([id, Y]) => ({ t: Y.ad(), alt: Y.alt(), fn: () => { S.w.counters.taht_yol = id; return { len: 3, kes: true, ciz: cizGoz, yazi: [[0.2, _t("Kararını verdin. Bunu yalnız sen biliyorsun.")]], ses: [[0, "davul"], [0.8, "kalp"], [1.7, "kalp"]] }; } })) },
   ],
@@ -351,8 +350,8 @@ export const kavgaUyum = () => { const Y = YOLLAR[S.w.counters.taht_yol]; return
 // ============================================================ zaman atlaması
 const SON = {
   yeniceri: () => ({ len: 6.4, kes: true, ciz: cizKazan, yazi: [[0.3, _t("Cellat bir adım attı. Arkasında kazanlar devrildi.")], [3.4, _t("Yeniçeri Murad'ı indirdi. Senin adını bağırıyor.")]], ses: [[0, "clang"], [0.7, "gok"], [1.2, "kalabalik"], [2, "davul"], [2.6, "davul"], [3.2, "davul"], [3.4, "kalabalik"], [4.6, "kalabalik"]] }),
-  sokollu: () => ({ len: 6.4, kes: true, ciz: cizPasa, yazi: [[0.3, _t("“Durun.” Kapıda Sokollu vardı, elinde mühür."), "", "sokollu"], [3.4, _t("Divan bir gecede karar değiştirdi. Taht senin.")]], ses: [[0, "davul"], [0.7, "chime"], [3.4, "davul"]] }),
-  sadakat: () => ({ len: 6.8, kes: true, ciz: cizKardes({ sicak: 1, yas: 24, mx: "uzgun", sx: "uzgun" }), yazi: [[0.3, _t("Murad celladı durdurdu: “Beş tabut yeter.”"), "", "murad"], [3.4, _t("O kış hastalandı. Son nefesinde tahtı sana bıraktı.")]], ses: [[0, "davul"], [0.8, "nefes"], [3.4, "toll"]] }),
+  sokollu: () => ({ len: 6.4, kes: true, ciz: cizPasa, yazi: [[0.3, _t("“Durun.” Kapıda Sokollu vardı, elinde mühür.")], [3.4, _t("Divan bir gecede karar değiştirdi. Taht senin.")]], ses: [[0, "davul"], [0.7, "chime"], [3.4, "davul"]] }),
+  sadakat: () => ({ len: 6.8, kes: true, ciz: cizKardes({ sicak: 1, yas: 24, mx: "uzgun", sx: "uzgun" }), yazi: [[0.3, _t("Murad celladı durdurdu: “Beş tabut yeter.”")], [3.4, _t("O kış hastalandı. Son nefesinde tahtı sana bıraktı.")]], ses: [[0, "davul"], [0.8, "nefes"], [3.4, "toll"]] }),
   zehir: () => ({ len: 6.2, kes: true, ciz: cizKadeh, yazi: [[0.3, _t("Aynı anda, İstanbul'da bir kadeh yere düştü.")], [3.2, _t("Murad son yudumunu içmişti. Cellat önünde diz çöktü.")]], ses: [[0, "dron", 5], [1.9, "clang"], [2, "davul"], [3.2, "toll"]] }),
 };
 export function atlama({ yol } = {}) {

@@ -6,7 +6,7 @@ import { monthIdx, atWar, power, warScore, incomeBase, sulhYaz, sulhSehir, fmtN 
 import { scaledCost, T as huy, PASHA_LOOK } from "./court.js";
 import { clamp, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
-import { konus as soyle, konusuyor, sus } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 import { drawTalker } from "./talker.js";
 import { divanBg } from "./sahne3.js";
 import { k01, yumusak, cik, azHareket } from "./canli.js";
@@ -48,7 +48,7 @@ const CSS = `
 `;
 let cur = null;
 export const sulhOn = () => !!cur;
-export function sulhKapat() { if (!cur) return; const c = cur; cur = null; sus(); c.kok.remove(); }
+export function sulhKapat() { if (!cur) return; const c = cur; cur = null; c.kok.remove(); }
 // Sonuç: { ok, text } ya da null (masadan kalkıldı)
 export function sulhAc(g, c, teklif) {
   sulhKapat(); if (!atWar(g, g.player, c)) return Promise.resolve(null);
@@ -60,9 +60,9 @@ export function sulhAc(g, c, teklif) {
   document.body.appendChild(kok); sound("page");
   const cv = kok.querySelector("canvas"), soz = kok.querySelector(".sl-s");
   return new Promise(ver => {
-    const me = cur = { kok, K }; let kilit = false, mt = 0, st = 0, aci = 0, yuz = "sakin", sozT = performance.now(); const koy = {};
-    // elçi sözünü kendi sesiyle söyler; aynı söz üst üste tekrarlanmaz
-    const kimdir = DOGU.includes(K.c) ? "elcidogu" : "elci", de = m => { if (soz.textContent === m) return; soz.textContent = m; sozT = performance.now(); soyle(m, kimdir, { duygu: yuz }); };
+    const me = cur = { kok, K }; let kilit = false, mt = 0, st = 0, aci = 0, yuz = "sakin", sozSon = 0; const koy = {};
+    // elçinin sözü: ağzı söz kadar oynar; aynı söz üst üste tekrarlanmaz
+    const de = m => { if (soz.textContent === m) return; soz.textContent = m; sozSon = performance.now() + agizSure(m); };
     const kapan = r => { if (cur !== me) return; sulhKapat(); ver(r); };
     const yaz = s => {
       if (!st) yuz = sulhYuz(K); de(s || (sulhTop(K.S) === 0 && !Object.values(K.S).some(Boolean) ? _t("Efendim sulh diliyor. Şartın nedir?") : SOZ[yuz]));
@@ -87,7 +87,7 @@ export function sulhAc(g, c, teklif) {
     });
     const dongu = now => {
       if (cur !== me) return; requestAnimationFrame(dongu); const q = Math.min(2, devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
-      const x = cv.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); aci += (clamp(sulhTop(K.S) * 0.032, -0.26, 0.3) - aci) * 0.09; ciz(x, w, h, now / 1000, { K, aci, yuz, konus: konusuyor() ? 1 : now - sozT < 1100 ? 0.5 + 0.5 * Math.sin(now / 60) : 0, koy, now, mt });
+      const x = cv.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); aci += (clamp(sulhTop(K.S) * 0.032, -0.26, 0.3) - aci) * 0.09; ciz(x, w, h, now / 1000, { K, aci, yuz, konus: now < sozSon ? 1 : 0, koy, now, mt });
     };
     requestAnimationFrame(dongu); yaz(); kok.querySelector("button").focus({ preventScroll: true });
   });

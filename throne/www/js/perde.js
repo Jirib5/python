@@ -1,11 +1,10 @@
-// Hayal perdesi (1.79): Karagöz ile Hacivat tam ekranda oynar. Sözleri (perdesoz.js) kendi sesleriyle söylerler; ağız ve hareket
-// sese uyar, eşyalar perdeye girer, seyirci güler, bir yerde Karagöz sana da laf atar. Dokununca sıradaki söze geçilir.
-import { _t, isEN } from "./i18n.js";
+// Hayal perdesi (1.79): Karagöz ile Hacivat tam ekranda oynar. Sözleri (perdesoz.js) perdenin altında yazıyla okunur; ağız ve hareket
+// sözün uzunluğuna uyar, eşyalar perdeye girer, seyirci güler, bir yerde Karagöz sana da laf atar. Dokununca sıradaki söze geçilir.
+import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
 import { cal, caldir, dilimle } from "./seslendir.js";
 import { nota } from "./calgi.js";
-import { konus, sus } from "./konus.js";
 import { SR, rnd, gulus, duzey } from "./tini.js";
 import { hacivat, karagoz } from "./tasvir.js";
 import { esyaCiz, gostermelikCiz, yanCiz } from "./perdeesya.js";
@@ -96,17 +95,12 @@ function* kahkaha() {
 }
 // def usulü: düm teke düm tek
 const usul = (n, v = .5, sn = .27) => { for (let i = 0; i < n; i++) { const b = i * sn * 4; cal("dum", { v: v * .9, when: b }); cal("tek", { v: v * .7, when: b + sn }); cal("tek", { v: v * .5, when: b + sn * 1.5 }); cal("dum", { v: v * .7, when: b + sn * 2 }); cal("def", { v: v * .55, when: b + sn * 3 }); } };
-// perde gazeli: hicaz ezgisi hece sayısına göre uzar, kısalır
-const EZGI = [[7, .5], [8, .95], [7, .26], [5, .26], [4, .3], [5, .24], [7, .4], [5, .24], [4, .26], [1, .3], [4, .26], [1, .34], [0, 1.15]];
-function ezgi(n) { if (n <= 4) return EZGI.slice(-n); const orta = EZGI.slice(2, -2), L = [EZGI[0], EZGI[1]]; for (let i = 0; i < n - 4; i++) L.push(orta[Math.round(i / Math.max(1, n - 5) * (orta.length - 1))]); return L.concat(EZGI.slice(-2)); }
-const HECE = /[aıoueiöüâîû]/gi, hece = m => isEN ? (m.toLowerCase().match(/[aeiouy]+/g) || []).length : (m.match(HECE) || []).length;
 
 let cur = null;
 export const perdeOn = () => !!cur;
-export function perdeKapat() { if (!cur) return; const c = cur; cur = null; c.zil.forEach(clearTimeout); sus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); }
+export function perdeKapat() { if (!cur) return; const c = cur; cur = null; c.zil.forEach(clearTimeout); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); }
 export const oyunAdi = i => OYUNLAR[i % OYUNLAR.length].ad, OYUN_SAYI = OYUNLAR.length;
 
-const DUY = { gul: "mutlu", kiz: "ofkeli", kork: "endiseli", dus: "uzgun", yerde: "uzgun", zipla: "saskin", atla: "mutlu", uc: "mutlu", bagir: "saskin", seslen: "mutlu", titre: "endiseli" };
 // o: { no: kaçıncı oyun, yagis } → { bitti, soz: Karagöz'ün akılda kalan sözü }
 export function perdeAc(o = {}) {
   perdeKapat(); if (!document.getElementById("kg-css")) { const s = document.createElement("style"); s.id = "kg-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -126,12 +120,11 @@ export function perdeAc(o = {}) {
   const de = (kim, m) => { yazi.className = "kg-y " + kim; yazi.innerHTML = (kim === "h" ? `<b>${esc(_t("Hacivat"))}</b>` : kim === "k" ? `<b>${esc(_t("Karagöz"))}</b>` : `<b>${esc(_t("Karagöz oyunu"))}</b>`) + esc(m); yer(); };
   const hal = x => { if (O.esya.hal !== x) O.esya = { ad: O.esya.ad, hal: x, once: O.esya.hal, t0: performance.now() }; };
 
-  // bir söz: yazı, ses, hareket ve eşya aynı anda başlar
+  // bir söz: yazı, hareket, eşya ve onların sesi aynı anda başlar; yazı okunacak kadar kalır
   function satir(i, yeniL) {
-    temiz(); if (yeniL) L[i] = yeniL; const l = L[i], [kim, soz, act, es, sarki, sor] = l; O.i = i; O.l = l; O.t0 = performance.now(); O.sus = O.bit = 0; O.faz = "oyun"; if (i >= son + (oyun.sor ? 1 : 0)) hal("git"); else if (es !== undefined && es !== 0) hal(es);
+    temiz(); if (yeniL) L[i] = yeniL; const l = L[i], [kim, soz, act, es, , sor] = l; O.i = i; O.l = l; O.t0 = performance.now(); O.sus = O.bit = 0; O.faz = "oyun"; if (i >= son + (oyun.sor ? 1 : 0)) hal("git"); else if (es !== undefined && es !== 0) hal(es);
     if (sec) { sec.remove(); sec = null; } de(kim, soz);
-    const tahmin = .9 + soz.length * .062, sn = konus(soz, kim === "h" ? "hacivat" : "karagoz", { duygu: sarki ? "sakin" : DUY[act] || (soz.endsWith("!") ? "mutlu" : "sakin"), yan: kim === "h" ? -.28 : .28, ezgi: sarki ? ezgi(hece(soz)) : null, bitince: () => canli() && O.i === i && sozBitti(i) });
-    O.sure = sarki && sn ? ezgi(hece(soz)).reduce((q, e) => q + e[1] + .07, 0) : sn || tahmin; if (!sn) olay(O.sure, () => sozBitti(i)); olay(O.sure * 1.7 + 3, () => sozBitti(i)); sesler(act, O.sure); if (sor) secenek(sor);
+    O.sure = .9 + soz.length * .062; olay(O.sure, () => sozBitti(i)); sesler(act, O.sure); if (sor) secenek(sor);
   }
   function sozBitti(i) {
     if (O.i !== i || O.sus) return; O.sus = performance.now(); const l = L[i], k = l[0] === "k"; if (l[5]) return; if (k) gul(["dus", "yerde", "uc", "gul", "dov"].includes(l[2]), .8 + Math.random() * .3); else if (["kork", "zipla"].includes(l[2])) gul(false, .7);
@@ -152,7 +145,7 @@ export function perdeAc(o = {}) {
     if (e.ad === "salincak" && e.hal === "hizli") dongu(.4, .95, () => cal("gicirti", { v: .32, hiz: 1.6 + Math.random() * .2 }));
   }
   function kapanis() { if (O.faz === "son") return; O.faz = "son"; O.sonT = performance.now(); temiz(); O.alkis = 1; O.gul = .7; sound("alkis"); sonra(.7, () => cal("alkis", { v: .7 })); de("ad", _t("Perde kapandı.")); sonra(3, () => bit(true)); }
-  const dokun = () => { const n = performance.now(); if (n - kilit < 260) return; kilit = n; if (O.faz === "acilis") { if (O.goster < 1 && n - O.t0 > 500) basla(); return; } if (O.faz === "son") { if (n - O.sonT > 900) bit(true); return; } if (O.l[5]) return; if (!O.sus) { O.sus = n; sus(); } ileri(); };
+  const dokun = () => { const n = performance.now(); if (n - kilit < 260) return; kilit = n; if (O.faz === "acilis") { if (O.goster < 1 && n - O.t0 > 500) basla(); return; } if (O.faz === "son") { if (n - O.sonT > 900) bit(true); return; } if (O.l[5]) return; if (!O.sus) O.sus = n; ileri(); };
   kok.addEventListener("click", e => { if (!e.target.closest("button")) dokun(); });
   me.tus = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); bit(false); } else if ((e.key === "Enter" || e.key === " " || e.key === "ArrowRight") && !(document.activeElement && document.activeElement.closest("#kg button"))) { e.preventDefault(); dokun(); } }; window.addEventListener("keydown", me.tus, true);
   // açılış: göstermelik, nareke, def; sonra Hacivat

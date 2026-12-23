@@ -15,7 +15,7 @@ import { tahmin, okSay, oyunMu } from "./tahmin.js";
 import { vezirSec } from "./sade.js";
 import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
-import { konus, sus, konusuyor } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
@@ -55,10 +55,10 @@ export function showCourt(scene, g, done, secim = null) {
   renderPanel();
   sound("story");
 }
-// söz sahibinin sesi: danışman kendi öğüdünü, yalnız kalmış kişi sahnedeki tırnak içi sözünü söyler
+// söz sahibi: danışman kendi öğüdünü, yalnız kalmış kişi sahnedeki tırnak içi sözünü söyler; ağzı söz kadar oynar
 function speak(id) {
-  CU.speaker = id || null; CU.talkT = performance.now(); CU.sure = 3.2; const s = CU.scene, a = s && id && (s.adv || []).find(x => x[0] === id), t = a ? a[1] : id && s && !(s.adv || []).length ? tirnak(s.x) : "";
-  if (t) { const sn = konus(t, id, { yan: -.1 }); if (sn) CU.sure = sn; } else sus();
+  CU.speaker = id || null; CU.talkT = performance.now(); const s = CU.scene, a = s && id && (s.adv || []).find(x => x[0] === id), t = a ? a[1] : id && s && !(s.adv || []).length ? tirnak(s.x) : "";
+  CU.sure = t ? agizSure(t) / 1000 : 3.2;
 }
 const tirnak = s => { const L = [...String(s || "").split(/\n\n+/)[0].matchAll(/["“]([^"”]{4,})["”]/g)].map(m => m[1]); return L.join(" ").slice(0, 220); };
 // yazı ve düğmeler sırayla belirir: yalnız yeni sahnede ve sonuçta, danışmana her dokunuşta değil
@@ -144,7 +144,7 @@ function lockHelp(c) {
 }
 function choose(i) {
   const s = CU.scene, c = s && s.ch[i]; if (!c) return;
-  CU.son = c; sus();
+  CU.son = c;
   if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const hep = s.gelSor && $("rwc-gel") && $("rwc-gel").checked;
@@ -167,7 +167,7 @@ function advance() {
 }
 function finish() {
   const r = CU.result, done = CU.done;
-  CU.scene = null; CU.result = null; $("rw-court").hidden = true; sus();
+  CU.scene = null; CU.result = null; $("rw-court").hidden = true;
   const son = CU.son, bit = () => done && done(r || {}); CU.son = null;
   if (son && son.sulh && sulhKanca && !(r && r.died)) return sulhKanca(son.sulh, bit);   // art arda sahnelerde son karar pazarlıksa önce terazi
   if (son && son.oyun && oyunKanca && !(r && r.died)) return oyunKanca(son.oyun, bit);
@@ -364,7 +364,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
   if (bg === "harem") { ctx.fillStyle = "#6a1e3a"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (sp) {
-    const talk = konusuyor() ? 1 : Math.max(0, Math.min(1, (CU.sure * 1000 - now + CU.talkT) / 300));
+    const talk = Math.max(0, Math.min(1, (CU.sure * 1000 - now + CU.talkT) / 300));
     const x = w * 0.28, sz = h * 0.78;
     const ex = CU.result ? (CU.result.ok === false ? "endiseli" : CU.result.ok ? "mutlu" : faceOf(sp)) : faceOf(sp), gt = yerT(sp, "on", now), g = yay(gt / 0.6);
     ctx.save(); ctx.globalAlpha *= k01(gt / 0.22); ctx.translate((g - 1) * w * 0.1, (1 - g) * h * 0.07);   // öne çıkan yandan gelir, yerine oturur

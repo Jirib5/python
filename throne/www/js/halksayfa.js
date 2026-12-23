@@ -12,7 +12,6 @@ import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
-import { konus, sus } from "./konus.js";
 import { azHareket, k01, cik, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300;
@@ -26,7 +25,6 @@ const L = {
   reaya: [{ robe: "#7a5a3a", hat: "takke", beard: "#5a4430", s: 70 }, { robe: "#7a4a5a", hat: "yasmak", s: 66 }, { robe: "#5a6a44", hat: "takke", beard: "#2a1a10", s: 66 }],
   esnaf: [{ robe: "#3f6a4a", hat: "sarik", beard: "#8a7a6a", sash: "#c8963c", s: 70 }, { robe: "#8a5a2a", hat: "takke", beard: "#3a2414", s: 66 }, { robe: "#4a4a6a", hat: "sarik", beard: "#4a3420", s: 66 }],
 };
-const SES = { reaya: { id: "koylu", bak: { age: 48 } }, esnaf: { id: "tuccar", bak: { age: 44 } }, ulema: { id: "ulema", bak: { age: 66 } }, asker: { id: "nefer", bak: { age: 27 } }, saray: { id: "aga", bak: { age: 52 } } };
 const HAL = v => v >= 75 ? 3 : v >= 50 ? 2 : v >= 25 ? 1 : 0;
 const REN = ["#ff8a74", "#f2b060", "#f0dc9a", "#a8e08a"];
 const LAF = {
@@ -74,8 +72,7 @@ function terazi(c, x, y, v, t) {
   ciz(c, "#8a5a14", 5.6, [[x - bx, y - 82 + by], [x + bx, y - 82 - by]]); ciz(c, "#ffd86a", 3.6, [[x - bx, y - 82 + by], [x + bx, y - 82 - by]]); oval(c, "#ffe9a8", x, y - 83, 6); oval(c, "#b8323a", x, y - 83, 3);
   for (const [d, r] of [[-1, 0], [1, 1]]) { const X = x + d * bx, Y = y - 82 - d * by, Q = Y + 36; ciz(c, "#c89a3c", 1, [[X, Y], [X - 14, Q]]); ciz(c, "#c89a3c", 1, [[X, Y], [X + 14, Q]]); if (!r) { c.fillStyle = "#fff6e4"; c.beginPath(); c.moveTo(X, Q); c.bezierCurveTo(X - 13, Q - 9, X - 7, Q - 19, X, Q - 12); c.bezierCurveTo(X + 7, Q - 19, X + 13, Q - 9, X, Q); c.fill(); if (v > 55) isik(c, X, Q - 8, 20, "255,246,200", (v - 50) / 70); } else { ciz(c, "#dfe6ee", 3.4, [[X - 8, Q - 3], [X + 6, Q - 19]]); ciz(c, "#8a5a24", 3, [[X - 10, Q - 9], [X - 4, Q - 2]]); if (v < 45) isik(c, X, Q - 8, 20, "255,80,50", (50 - v) / 60); } c.fillStyle = "#e0ac40"; c.beginPath(); c.moveTo(X - 17, Q - 1); c.quadraticCurveTo(X, Q + 14, X + 17, Q - 1); c.closePath(); c.fill(); ciz(c, "#fff0b0", 1.6, [[X - 17, Q - 1], [X + 17, Q - 1]]); }
 }
-const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
-const DR = ["ofkeli", "uzgun", "sakin", "mutlu"];
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const kullan = (g, k) => k === "kese" ? !ihsanLock(g) : !teftisLock(g);
 const hedef = (k, x, y) => k === "kese" ? Object.keys(YER).find(q => Math.hypot(x - YER[q][0], y - YER[q][1] + 26) < 46) : Math.hypot(x - KADI[0], y - KADI[1] + 26) < 46 ? "kadi" : null;
 
@@ -110,11 +107,11 @@ export function halkCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (E.k === "ip" && (!E.mov || E.y - E.y0 > 8)) return can(G, B); if (!E.mov) return dokun(x, y); if (!ESYA[E.k]) return; const d = hedef(E.k, x, y); if (!d) return sound("wood"); B("hk-ver", d); }); }
 }
-function can(g, ac) { if (!canConvene(g)) { sound("wood"); return de(200, 60, _t("Divan bu ay toplandı, hünkârım."), { id: "cavus", bak: { age: 40 } }, "sakin", 0); } if ((performance.now() - (U.at.can || -9e9)) < 1200) return; U.at.can = performance.now(); U.cal = 1; sound("can"); titre(30); setTimeout(() => { U.cal = 0; if (document.getElementById("hs-cv")) ac("mezalim"); }, azHareket() ? 60 : 900); }   // çan çalarken ay dönmesin (halkTut)
+function can(g, ac) { if (!canConvene(g)) { sound("wood"); return de(200, 60, _t("Divan bu ay toplandı, hünkârım.")); } if ((performance.now() - (U.at.can || -9e9)) < 1200) return; U.at.can = performance.now(); U.cal = 1; sound("can"); titre(30); setTimeout(() => { U.cal = 0; if (document.getElementById("hs-cv")) ac("mezalim"); }, azHareket() ? 60 : 900); }   // çan çalarken ay dönmesin (halkTut)
 function dokun(x, y) {
-  const { g } = U.m, A = ensureAdl(g); if (Math.hypot(x - KADI[0], y - KADI[1] + 26) < 28) return de(KADI[0] - 20, 128, g.court.rusvet > 50 ? _t("Bu altınlar mı? Şey… halamdan kaldı.") : g.court.rusvet > 20 ? _t("Hediyeyi geri çevirmek ayıp olur, hünkârım.") : _t("Defterim açık, vicdanım rahat."), { id: "kadi", bak: { age: 62 } }, g.court.rusvet > 20 ? "endiseli" : "sakin", 0.3);
-  const k = Object.keys(YER).find(k => Math.abs(x - YER[k][0]) < 44 && y > YER[k][1] - 72 && y < YER[k][1] + 24); if (k) { const h = HAL(A.k[k]); return de(clamp(YER[k][0], 88, 312), YER[k][1] - (YER[k][1] < 240 ? 92 : 78), LAF[k][h](), SES[k], DR[h], (YER[k][0] - 200) / 260); }
-  if (Math.abs(x - 200) < 54 && y > 150 && y < 276) { U.at.terazi = performance.now(); sound("coin"); return de(200, 150, adlWord(A.v) + ".", { id: "cavus", bak: { age: 40 } }, DR[HAL(A.v)], 0); }
+  const { g } = U.m, A = ensureAdl(g); if (Math.hypot(x - KADI[0], y - KADI[1] + 26) < 28) return de(KADI[0] - 20, 128, g.court.rusvet > 50 ? _t("Bu altınlar mı? Şey… halamdan kaldı.") : g.court.rusvet > 20 ? _t("Hediyeyi geri çevirmek ayıp olur, hünkârım.") : _t("Defterim açık, vicdanım rahat."));
+  const k = Object.keys(YER).find(k => Math.abs(x - YER[k][0]) < 44 && y > YER[k][1] - 72 && y < YER[k][1] + 24); if (k) { const h = HAL(A.k[k]); return de(clamp(YER[k][0], 88, 312), YER[k][1] - (YER[k][1] < 240 ? 92 : 78), LAF[k][h]()); }
+  if (Math.abs(x - 200) < 54 && y > 150 && y < 276) { U.at.terazi = performance.now(); sound("coin"); return de(200, 150, adlWord(A.v) + "."); }
   if (Math.hypot(x - 200, y - 62) < 26) return can(g, U.m.ac); if (y > 170) sound("step");
 }
 
@@ -131,6 +128,6 @@ export function halkSayfa(g) {
   </div></div>`;
 }
 export const halkTut = () => !!(U.el && U.el.mov) || !!U.cal;
-export const halkBirak = () => { U.el = null; if (U.soz) { U.soz = null; sus(); } };
-export const halkOldu = k => { U.at[k === "kadi" ? "fener" : k] = performance.now(); const [x, y] = k === "kadi" ? KADI : YER[k]; if (document.getElementById("hs-cv")) k === "kadi" ? de(x - 20, 128, _t("Aman hünkârım! Sayalım, eksiksiz verelim!"), { id: "kadi", bak: { age: 62 } }, "endiseli", 0.3) : de(clamp(x, 88, 312), y - (y < 240 ? 92 : 78), _t("Padişahım çok yaşa!"), SES[k], "mutlu", (x - 200) / 260); };
+export const halkBirak = () => { U.el = null; U.soz = null; };
+export const halkOldu = k => { U.at[k === "kadi" ? "fener" : k] = performance.now(); const [x, y] = k === "kadi" ? KADI : YER[k]; if (document.getElementById("hs-cv")) k === "kadi" ? de(x - 20, 128, _t("Aman hünkârım! Sayalım, eksiksiz verelim!")) : de(clamp(x, 88, 312), y - (y < 240 ? 92 : 78), _t("Padişahım çok yaşa!")); };
 window.__hs = { U, YER, KADI, IP, ESYA };

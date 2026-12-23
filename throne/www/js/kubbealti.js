@@ -9,7 +9,6 @@ import { drawTalker } from "./talker.js";
 import { bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
-import { konus as soyle, sus } from "./konus.js";
 import { azHareket, k01, cik, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, U = { m: null, sec: null, soz: null, el: null, geri: null, P: [], n: 0, bas: {}, ogr: 0 };
@@ -32,7 +31,7 @@ const SOZ = [[() => _t("Ferman padişahımındır."), () => _t("Devlet sağ olsu
 const KENDI = { sokollu: () => _t("Dedenize de hizmet ettim, hünkârım. Masa aynı masa."), lala: () => _t("Ordu yürür, hünkârım. Yeter ki yol olsun."), piyale: () => _t("Rüzgâr poyraza döndü. Donanma hazır, hünkârım."), kilicali: () => _t("Karada başım döner, hünkârım. Bana deniz verin."), sinan: () => _t("Kısa keseyim: iş çok, para az."), ferhad: () => _t("Atım kapıda, kılıcım belimde. Nereye, hünkârım?") };
 function konus(g, id) {
   const s = g.court.p[id].sad, k = s >= 62 ? 0 : s >= 38 ? 1 : 2, L = k < 2 && KENDI[id] ? [KENDI[id], ...SOZ[k]] : SOZ[k], y = U.soyledi ||= {}, n = y[id] = (y[id] ?? -1) + 1, i = Math.max(0, U.P.findIndex(q => q.id === id)); U.sec = id;
-  U.soz = { id, x: L[n === 0 && L.length > 3 ? 0 : (n + i) % L.length](), t0: performance.now() }; const p = U.P.find(q => q.id === id); U.soz.n = sozSure(U.soz.x, soyle(U.soz.x, id, { duygu: duygu(s), yan: p ? (p.x - W / 2) / W : 0 })); }
+  U.soz = { id, x: L[n === 0 && L.length > 3 ? 0 : (n + i) % L.length](), t0: performance.now() }; U.soz.n = sozSure(U.soz.x); }
 
 // ---------- eşyalar: masada ya da makam sahibinin göğsünde durur
 const ESYA = { sadr: { x: 128, ad: () => _t("Mühür") }, kaptan: { x: 176, ad: () => _t("Çapa") }, bahsis: { x: 224, ad: () => _t("Kese") }, katl: { x: 272, ad: () => _t("Kement") } }, MY = 268;
@@ -97,7 +96,7 @@ export function kubbeCiz(cv, c, w, h, t, g, ac) {
 }
 function kim(x, y) { let en = null, m = 1e9; for (const p of U.P) { const d = Math.hypot(p.x - x, (p.y - p.s * 0.5 - y) * 0.8); if (d < p.s * 0.46 && d < m) { m = d; en = p.id; } } return en; }
 export const kubbeTut = () => !!(U.el && U.el.mov);
-export const kubbeBirak = () => { U.el = null; if (U.soz) sus(); U.soz = null; };
+export const kubbeBirak = () => { U.el = null; U.soz = null; };
 export function kubbeIs(g, name, arg) {   // sayfanın kendi işleri; dönüş: söylenecek söz
   if (name === "kb-sec") { if (arg && g.court.p[arg]) { if (U.sec !== arg) konus(g, arg); U.sec = arg; } return ""; }
   if (name === "kb-kulak") { const C = g.court, s = plotSuspect(g); if (!fisilti(g) || !s) return ""; C.kulakAt = monthIdx(g); C.plot = clamp((C.plot || 0) - 5, 0, 100); U.sec = s; return _t`Kulak kabarttın: ${PASHAS[s].short} arkandan konuşuyor. Fısıltı kesildi.`; }

@@ -1,7 +1,6 @@
 // Tersâne-i Amire (2.1): Haliç kıyısı. Tezgâhtaki gemi modelini boş kızağa bırakınca yapımı başlar; suda bekleyen donanmayı zincire çekince
 // Akdeniz'e açılır. Kereste yığınına ve zift kazanına dokunulur, parlayan kızağa çekiç vurulur. Kurallar padisah.js ve donanma.js'te.
 import { _t } from "./i18n.js";
-import { konus, sus } from "./konus.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, ownedBy, fleetTotal } from "./realm.js";
@@ -59,9 +58,7 @@ function arka(s, n) {
   ARKA = { K, cv }; return cv;
 }
 function ad(c, yz, x, y, o = {}) { let f = o.f || 11; const yaz = () => { c.font = `700 ${f}px Mulish, system-ui, sans-serif`; }; yaz(); if (o.en) while (f > 7 && c.measureText(yz).width + 13 > o.en) { f -= 0.5; yaz(); } const w = c.measureText(yz).width + 13; x = clamp(x, w / 2 + U.m.sol + 3, U.m.sag - w / 2 - 3); if (o.on) kutu(c, "#ffe08a", x - w / 2 - 1.5, y - 9, w + 3, 18, 9); kutu(c, o.bg || "rgba(44,8,18,.88)", x - w / 2, y - 7.4, w, 14.8, 7.4); c.fillStyle = o.r || "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y + 0.8); }
-// kim: sözü söyleyen (kaptan, reis) kendi sesiyle konuşur; açıklama yazıları sessizdir
-const de = (x, y, s, kim, d = "sakin") => { if (!kim && U.soz && U.soz.kim) sus(); const sn = kim ? konus(s, kim, { duygu: d, yan: (x - 200) / 260 }) : 0; U.soz = { x, y, s, kim, t: performance.now(), n: sozSure(s, sn) }; };
-const kaptan = g => g.court.kaptan || "kaptan", REIS = { id: "reis", bak: { age: 44 } };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const zincirde = (x, y) => x > 306 && y > 62 && y < 178;
 const kizakAt = (g, x, y) => { const p = liman(g), n = slipways(g, p), q = ensurePad(g).yard.filter(o => o.p === p).length; if (y < 168 || y > 246) return null; const Y = yerler(n); let b = null, m = 60; Y.forEach(([a, d], i) => { const r = Math.hypot(x - a, (y - d + 8) * 1.2); if (r < m) { m = r; b = i; } }); return b == null ? null : { i: b, dolu: q >= n, x: Y[Math.min(q, n - 1)][0], y: Y[Math.min(q, n - 1)][1] }; };
 
@@ -99,14 +96,14 @@ export function tersaneCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointerdown", e => { const [x, y] = q(e), model = y > 250 ? Object.keys(TEZ).find(k => Math.abs(x - TEZ[k][0]) < 38) : null, fl = !model && Object.entries(U.fil).find(([, [X, Y, S]]) => Math.abs(x - X) < S * 0.6 && y > Y - S * 0.7 && y < Y + 32); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } U.el = { x, y, x0: x, y0: y, model, filo: fl ? +fl[0] : null }; });
     cv.addEventListener("pointermove", e => { const E = U.el; if (!E) return; [E.x, E.y] = q(e); if ((E.model || E.filo != null) && !E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { if (E.model && shipLock(U.m.g, E.model)) { U.el = null; return dokun(E.x0, E.y0, E.model); } E.mov = 1; U.ogr = 1; sound(E.model ? "wood" : "pour"); } });
     cv.addEventListener("pointercancel", () => { U.el = null; });
-    cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (!E.mov) return dokun(x, y, E.model, E.filo); if (E.model) { const k = kizakAt(G, x, y); if (k) return B("tn-ver", "yap:" + E.model); return sound("wood"); } if (zincirde(x, y)) { if (!cruiseSeason(G)) { sound("clang"); return de(300, 90, _t("Zincir Nisan'da açılır, hünkârım."), kaptan(G)); } return B("tn-ver", "sefer:" + E.filo); } sound("pour"); }); }
+    cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (!E.mov) return dokun(x, y, E.model, E.filo); if (E.model) { const k = kizakAt(G, x, y); if (k) return B("tn-ver", "yap:" + E.model); return sound("wood"); } if (zincirde(x, y)) { if (!cruiseSeason(G)) { sound("clang"); return de(300, 90, _t("Zincir Nisan'da açılır, hünkârım.")); } return B("tn-ver", "sefer:" + E.filo); } sound("pour"); }); }
 }
 function dokun(x, y, model, filo) {
   const { g, ac } = U.m, p = liman(g), P = ensurePad(g), D = ensureDn(g), now = performance.now(); if (model) { const l = shipLock(g, model); sound(l ? "wood" : "tap"); return de(TEZ[model][0], 226, l ? _t("Bunu yapmayı henüz bilmiyoruz.") : _t`${SHIP[model].batch} gemi, ${shipMonths(g, model)} ay sürer`); }
   if (Math.hypot(x - KERESTE[0], y - KERESTE[1] + 4) < 30) return ac("tn-ver", "kereste"); if (Math.hypot(x - KAZAN[0], y - KAZAN[1] + 4) < 26) return ac("tn-ver", "kalafat");
-  if (Math.hypot(x - KAPTAN[0], (y - KAPTAN[1] + 28) * 0.7) < 24) return de(KAPTAN[0] + 2, 228, avgGov(g) < 55 ? _t("Gemiler su alıyor, hünkârım. Kazana bir emir!") : D.ted < 25 ? _t("Kereste bitiyor. Yığına bir bakın.") : D.kur < 45 ? _t("Kürek sıraları boş, hünkârım.") : cruiseSeason(g) && !P.cruise && demirli(g, p).some(f => f.n >= 20) ? _t("Rüzgâr uygun! Donanmayı zincire doğru çekin.") : P.yard.filter(o => o.p === p).length < slipways(g, p) ? _t("Boş kızak yas tutar, hünkârım.") : _t("Tersane arı kovanı gibi, hünkârım!"), kaptan(g), avgGov(g) < 55 || D.ted < 25 || D.kur < 45 ? "endiseli" : "sakin");
+  if (Math.hypot(x - KAPTAN[0], (y - KAPTAN[1] + 28) * 0.7) < 24) return de(KAPTAN[0] + 2, 228, avgGov(g) < 55 ? _t("Gemiler su alıyor, hünkârım. Kazana bir emir!") : D.ted < 25 ? _t("Kereste bitiyor. Yığına bir bakın.") : D.kur < 45 ? _t("Kürek sıraları boş, hünkârım.") : cruiseSeason(g) && !P.cruise && demirli(g, p).some(f => f.n >= 20) ? _t("Rüzgâr uygun! Donanmayı zincire doğru çekin.") : P.yard.filter(o => o.p === p).length < slipways(g, p) ? _t("Boş kızak yas tutar, hünkârım.") : _t("Tersane arı kovanı gibi, hünkârım!"));
   if (y > 168 && y < 246) { const Y = yerler(slipways(g, p)), i = Y.findIndex(([a, b]) => Math.abs(x - a) < 33 && y > b - 28 && y < b + 22), q = P.yard.filter(o => o.p === p)[i]; if (q) { U.cek = Y[i]; U.at.cekic = now; sound("wood2"); titre(18); if (cekicVar(g) === q) return ac("tn-ver", "cekic:" + P.yard.indexOf(q)); return; } }
-  if (filo != null) { const f = g.fleets.find(q => q.id === filo); if (f) { sound("pour"); const X = U.fil[filo]; return de(X[0], X[1] - 40, f.n < 20 ? _t("Sefere en az yirmi gemi ister.") : cruiseSeason(g) ? _t("Zinciri aç, denizi göreyim!") : _t("Kışı limanda geçiriyoruz."), REIS, cruiseSeason(g) && f.n >= 20 ? "mutlu" : "sakin"); } } if (zincirde(x, y)) { sound("clang"); return de(300, 88, cruiseSeason(g) ? _t("Donanmayı buraya çek: Akdeniz seferi üç ay sürer.") : _t("Zincir Nisan'da açılır, hünkârım."), cruiseSeason(g) ? null : kaptan(g)); } if (y > 88 && y < 170) sound("pour");
+  if (filo != null) { const f = g.fleets.find(q => q.id === filo); if (f) { sound("pour"); const X = U.fil[filo]; return de(X[0], X[1] - 40, f.n < 20 ? _t("Sefere en az yirmi gemi ister.") : cruiseSeason(g) ? _t("Zinciri aç, denizi göreyim!") : _t("Kışı limanda geçiriyoruz.")); } } if (zincirde(x, y)) { sound("clang"); return de(300, 88, cruiseSeason(g) ? _t("Donanmayı buraya çek: Akdeniz seferi üç ay sürer.") : _t("Zincir Nisan'da açılır, hünkârım.")); } if (y > 88 && y < 170) sound("pour");
 }
 
 // ============================================================ sağ taraf
@@ -125,7 +122,7 @@ export function tersaneSayfa(g) {
   </div></div>`;
 }
 export const tersaneTut = () => !!(U.el && U.el.mov);
-export const tersaneBirak = () => { U.el = null; if (U.soz && U.soz.kim) sus(); U.soz = null; };
+export const tersaneBirak = () => { U.el = null; U.soz = null; };
 export const tersaneGit = p => { U.p = p; U.son = null; U.in = []; };
 export const tersaneLiman = g => liman(g);
 export function tersaneOldu(k, id) { U.at[k] = performance.now(); if (k === "sefer") { const X = U.fil[id] || [200, 140]; U.git = { t: performance.now(), x: U.el ? U.el.x : X[0], y: X[1] }; } }

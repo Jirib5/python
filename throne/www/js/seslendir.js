@@ -26,7 +26,7 @@ export function cal(ad, { v = 1, hiz = 1, arg, oyn = .035, ...o } = {}) {
   const M = miks(), L = bul(ad); if (!M || !L) return false; if (!hazirMi(M)) return true;
   let b; try { b = cesit(M.ac, ad, arg); } catch (e) { return true; } gonder(M, b, L[1] * v, { ...o, hiz: hiz * (1 + (Math.random() * 2 - 1) * oyn) }); return true;
 }
-// hazır bir dalgayı (örneğin çarşıdaki satıcının sesi) çal
+// hazır bir dalgayı (örneğin Karagöz seyircisinin gülüşü) çal
 export function caldir(d, sr, { v = 1, ...o } = {}) { const M = miks(); if (!M || !hazirMi(M)) return; const b = M.ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); gonder(M, b, v, o); }
 
 // ---------- ağır üretimler küçük dilimlere bölünür; oyun takılmaz

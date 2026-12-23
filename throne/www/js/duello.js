@@ -5,7 +5,7 @@ import { R } from "./state.js";
 import { drawFlat } from "./flat.js";
 import { drawTalker } from "./talker.js";
 import { sound, sfx } from "./audio.js";
-import { konus, sus } from "./konus.js";
+import { bubble } from "./life.js";
 import { azHareket, k01, cik, yumusak } from "./canli.js";
 
 const TAU = Math.PI * 2, F = "Cormorant Garamond, Georgia, serif", ara = (a, b, k) => a + (b - a) * k;
@@ -38,7 +38,7 @@ const CSS = `#dl{position:fixed;inset:0;z-index:400;background:#0a0508;touch-act
 #dl button{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,4,8,.6);color:#fff;font-size:18px}#dl button:focus-visible{outline:2px solid #ffe2a0}
 #dl p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`;
 
-export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 8, lives = 3, rakip = "bali", ad, oda = false, laf = {}, sesi, rakipLook } = {}) {
+export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 8, lives = 3, rakip = "bali", ad, oda = false, laf = {}, rakipLook } = {}) {
   return new Promise(resolve => {
     R.hold = true; const az = azHareket(), el = kok = document.createElement("div"); el.id = "dl"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", _t("Kılıç düellosu"));
     el.innerHTML = `<style>${CSS}</style><canvas></canvas><p role="status"></p><button type="button" aria-label="${_t("Düellodan çekil")}">✕</button>`; document.body.appendChild(el);
@@ -46,7 +46,7 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
     // özellikler hissedilir: kuvvet hamleyi yavaşlatır, dayanıklılık payı genişletir, cesaret açığı uzun tutar
     const TAM = 95 + Math.min(70, courage * 0.8), PAY = 230 + Math.min(130, endurance * 1.5), HIZ = Math.min(320, skill * 4.5), ACIK = 1500 + Math.min(900, courage * 11);
-    let W = 1, H = 1, arka = null, raf = 0, bitti = false, faz = "gir", t0 = performance.now(), son = t0, now = t0, yon = 1, hile = -1, sure = 1400, seri = 0, blok = null, sars = 0, kan = 0, ak = 0, kiv = [], yazi = null, iz = [], nok = null, gec = 0, cift = false, yuz = "ofkeli", yuzT = 0, geri = 0, bas = null, kapT = 0;
+    let W = 1, H = 1, arka = null, raf = 0, bitti = false, faz = "gir", t0 = performance.now(), son = t0, now = t0, yon = 1, hile = -1, sure = 1400, seri = 0, blok = null, sars = 0, kan = 0, ak = 0, kiv = [], yazi = null, iz = [], nok = null, gec = 0, cift = false, yuz = "ofkeli", yuzT = 0, geri = 0, bas = null, kapT = 0, atis = null;   // atis: rakibin attığı laf, başının yanında yazar
     const olcu = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
       arka = document.createElement("canvas"); arka.width = Math.max(2, W / 2.6); arka.height = Math.max(2, H / 2.6); const a = arka.getContext("2d"); if (oda) return geceOda(a, arka.width, arka.height); a.save(); try { drawFlat(a, arka.width, arka.height, m, "talim", { quiet: true, noTalk: true, zoom: 1.5, fx: 0.35, fy: 0.62 }); } finally { a.restore(); } };
     olcu(); window.addEventListener("resize", olcu);
@@ -57,7 +57,7 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
     const kivilcim = (x, y, n, L, g = 900) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 140 + Math.random() * 520; kiv.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g, o: 1, r: 1.5 + Math.random() * 3, k: L[i % L.length] }); } };
     function hamle(kisa) {
       st.round++; const n = st.round; yon = (yon + 1 + Math.floor(Math.random() * 2)) % 3; hile = n > 3 && !kisa && Math.random() < 0.32 ? (yon + 1 + Math.floor(Math.random() * 2)) % 3 : -1;
-      sure = (kisa ? 640 : Math.max(760, 1420 - n * 55)) + HIZ * (kisa ? 0.4 : 1); cift = n > 4 && !kisa && Math.random() < 0.3; blok = null; if (laf[n]) konus(laf[n], sesi || rakip, { duygu: "ofkeli" }); yuz = hile >= 0 ? "supheli" : "ofkeli"; yuzT = now; gecis("kalk"); sound("yel");
+      sure = (kisa ? 640 : Math.max(760, 1420 - n * 55)) + HIZ * (kisa ? 0.4 : 1); cift = n > 4 && !kisa && Math.random() < 0.3; blok = null; if (laf[n]) { atis = { t: laf[n], at: now }; okur.textContent = laf[n]; } yuz = hile >= 0 ? "supheli" : "ofkeli"; yuzT = now; gecis("kalk"); sound("yel");
     }
     function acil(bit) {   // rakip açıldı: kesilecek çizgi
       const s = S_(), X = CX(), Y = BY() - s * 0.32, q = Math.random() < 0.5 ? 1 : -1, g = Math.min(s * 0.3, W * 0.36);
@@ -97,7 +97,7 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
       c.save(); c.translate(X, Y); c.scale(b, b); if (g) c.rotate(g * 0.05 * (yon - 1 || 1)); if (sonu) c.rotate(sonu * 0.1);
       // etek ve kuşak: dik ekranda gövde havada kalmasın
       const alt = (H - Y) / b + s * 0.2; if (alt > 0) { const et = c.createLinearGradient(-s * 0.3, 0, s * 0.3, 0); const [k0, k1] = rakipLook ? ["#0c0a12", rakipLook.robe] : ["#4a2614", "#74422a"]; et.addColorStop(0, k0); et.addColorStop(0.5, k1); et.addColorStop(1, k0); c.fillStyle = et; c.beginPath(); c.moveTo(-s * 0.255, -s * 0.05); c.lineTo(s * 0.255, -s * 0.05); c.lineTo(s * 0.255 + alt * 0.22, alt); c.lineTo(-s * 0.255 - alt * 0.22, alt); c.closePath(); c.fill(); for (const q of [-0.6, -0.25, 0.25, 0.6]) hat(c, "rgba(30,12,6,.4)", s * 0.007, [[q * s * 0.25, s * 0.03], [q * (s * 0.25 + alt * 0.2), alt]]); }
-      drawTalker(c, 0, 0, s, rakip, { look: rakipLook, expr: yuz, exprT: (now - yuzT) / 1000, t, seed: 2, talk: 0, dir: 1 });
+      drawTalker(c, 0, 0, s, rakip, { look: rakipLook, expr: yuz, exprT: (now - yuzT) / 1000, t, seed: 2, talk: atis && now - atis.at < 1500 ? 1 : 0, dir: 1 });
       if (alt > 0) { c.fillStyle = "#7a1f2b"; c.fillRect(-s * 0.262, -s * 0.045, s * 0.524, s * 0.06); c.fillStyle = "#c9a24a"; c.fillRect(-s * 0.262, -s * 0.045, s * 0.524, s * 0.007); c.fillRect(-s * 0.262, s * 0.008, s * 0.524, s * 0.007); c.fillRect(-s * 0.04, -s * 0.05, s * 0.08, s * 0.07); }
       // kılıç kolu: dinlenme, kalkış, iniş
       const L = [[-0.33, -0.5, -0.56, -0.98], [0.1, -0.86, -0.02, -1.36], [0.33, -0.5, 0.56, -0.98]], IN = [[-0.2, -0.3, -0.42, 0.02], [0.02, -0.42, -0.06, 0.06], [0.2, -0.3, 0.42, 0.02]], D = [0.27, -0.16, 0.02, -0.66];
@@ -137,9 +137,10 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
       if (iz.length > 1) { c.save(); c.lineCap = "round"; for (let i = 1; i < iz.length; i++) { const o = k01(1 - (now - iz[i][2]) / 320); if (!o) continue; c.strokeStyle = `rgba(255,250,226,${o})`; c.lineWidth = 3 + 12 * o * i / iz.length; c.beginPath(); c.moveTo(iz[i - 1][0], iz[i - 1][1]); c.lineTo(iz[i][0], iz[i][1]); c.stroke(); } c.restore(); }
     }
     function ust() {
+      if (atis && now - atis.at < 2800 && faz !== "son") { const p = Math.max(14, Math.min(19, Math.min(W, H) * 0.045)), yan = W > H; c.font = `italic 500 ${p}px Spectral, Georgia, serif`; const e = c.measureText(atis.t).width / 2 + p * 0.55; bubble(c, yan ? CX() + S_() * 0.19 + e : W / 2, yan ? BY() - S_() * 0.72 : Math.max(17, Math.min(24, W * 0.052)) * 2.1 + p * 2.8, atis.t, k01((2800 - now + atis.at) / 300), p); }
       const f = Math.max(17, Math.min(24, Math.min(W, H) * 0.052)); c.fillStyle = "rgba(6,2,4,.55)"; c.fillRect(0, 0, W, f * 2.1); c.textBaseline = "middle"; const sol = Math.max(14, W * 0.02);
       for (let i = 0; i < lives; i++) kalp(c, sol + f * 0.6 + i * f * 1.35, f * 1.05, f * 0.44 * (st.me === 1 && i === 0 ? 1 + Math.sin(now / 130) * 0.16 : 1), i < st.me);
-      const sag = W - 66, bw = Math.min(W * 0.24, 190); c.font = `600 ${f}px ${F}`; c.textAlign = "right"; c.fillStyle = "#f4e8cc"; c.fillText(ad || _t("Zırhlı sipahi"), sag - bw - 10, f * 1.05); for (let i = 0; i < foeHp; i++) { c.fillStyle = i < st.foe ? "#d8483c" : "rgba(255,255,255,.16)"; c.fillRect(sag - bw + i * bw / foeHp, f * 0.72, bw / foeHp - 3, f * 0.66); }
+      const sag = W - 66, bw = Math.min(W * 0.24, 190); c.font = `600 ${f}px ${F}`; c.textAlign = "right"; c.fillStyle = "#f4e8cc"; const isim = ad || _t("Zırhlı sipahi"), en = c.measureText(isim).width, bos = sag - bw - 18 - sol - lives * f * 1.35; if (en > bos) c.font = `600 ${f * bos / en}px ${F}`; c.fillText(isim, sag - bw - 10, f * 1.05); for (let i = 0; i < foeHp; i++) { c.fillStyle = i < st.foe ? "#d8483c" : "rgba(255,255,255,.16)"; c.fillRect(sag - bw + i * bw / foeHp, f * 0.72, bw / foeHp - 3, f * 0.66); }
       const g = faz === "gir" ? { t: now - t0 < 800 ? _t("Hazır ol!") : _t("Okun gösterdiği yöne çek!"), r: "#ffe9b0", b: 1, at: t0 } : yazi; if (g) { const d = (now - g.at) / 1000, o = faz === "son" || faz === "gir" ? 1 : k01((faz === "acik" ? 9 : 1.05) - d) ; if (o > 0) { const q = az ? 1 : ara(1.5, 1, cik(k01(d / 0.18))), z = Math.min(W * 0.092, H * 0.125) * g.b; c.save(); c.globalAlpha = Math.min(1, o * 3); c.translate(W / 2, faz === "acik" || (faz === "son" && st.foe <= 0) ? f * 3.9 : H * (W > H ? 0.85 : 0.8)); c.scale(q, q); c.font = `700 ${z}px ${F}`; c.textAlign = "center"; const w = c.measureText(g.t).width; if (w > W * 0.94) c.scale(W * 0.94 / w, W * 0.94 / w); c.lineWidth = z * 0.16; c.lineJoin = "round"; c.strokeStyle = "rgba(20,4,8,.85)"; c.strokeText(g.t, 0, 0); c.fillStyle = g.r; c.fillText(g.t, 0, 0); c.restore(); } }
     }
     function kare(z) {
@@ -166,7 +167,7 @@ export function swordDuel(_cv, { skill = 10, courage = 10, endurance = 10, m = 7
     const up = e => { if (!bas || e.pointerId !== bas.id) return; const b = bas, uz = Math.hypot(b.x - b.x0, b.y - b.y0); bas = null; if (faz === "kalk" && !b.v && uz < 24) savun(b.x0 < W * 0.36 ? 0 : b.x0 > W * 0.64 ? 2 : 1); else if (faz === "acik" && nok && uz > 70) { if (nok.i > 0) kes(false); } if (faz === "acik" && nok) nok.i = 0; };
     const key = e => { const y = { ArrowLeft: 0, a: 0, ArrowUp: 1, w: 1, ArrowRight: 2, d: 2 }[e.key]; if (y == null && ![" ", "Enter", "Escape"].includes(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.key === "Escape") return cekil(); if (faz === "acik") return kes(true); if (y != null) savun(y); };
     const cekil = () => { if (faz === "son") return; st.me = 0; son_(); };
-    function son_() { if (bitti) return; bitti = true; clearTimeout(kapT); cancelAnimationFrame(raf); window.removeEventListener("keydown", key, true); window.removeEventListener("resize", olcu); el.remove(); sus(); kok = null; R.hold = false; resolve({ won: st.foe <= 0, ...st }); }
+    function son_() { if (bitti) return; bitti = true; clearTimeout(kapT); cancelAnimationFrame(raf); window.removeEventListener("keydown", key, true); window.removeEventListener("resize", olcu); el.remove(); kok = null; R.hold = false; resolve({ won: st.foe <= 0, ...st }); }
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.querySelector("button").addEventListener("click", cekil); window.addEventListener("keydown", key, true);
     window.__dl = { get d() { return { faz, yon, hile, kal: sure - (now - t0), nok, st, W, H }; }, savun, kes }; sound("davul"); raf = requestAnimationFrame(z => { son = z; kare(z); });
   });

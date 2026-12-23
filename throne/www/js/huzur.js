@@ -3,7 +3,7 @@
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
-import { konus, sus as sesSus } from "./konus.js";
+import { agizSure } from "./sozsure.js";
 import { drawTalker } from "./talker.js";
 import { person } from "./life.js";
 import { simgeSvg } from "./simge.js";
@@ -41,7 +41,7 @@ const CSS = `
 `;
 let cur = null;
 export const huzurOn = () => !!cur;
-export function huzurKapat() { if (cur) { const c = cur; cur = null; c.sus(); sesSus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
+export function huzurKapat() { if (cur) { const c = cur; cur = null; c.sus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
 
 // o: { gece, sevgi } → { selam 0–2, puan 0–5, hal, akil: yetenek|null, sinav: 0–2|null, bitti }
 export function huzurAc(o = {}) {
@@ -55,7 +55,7 @@ export function huzurAc(o = {}) {
   const nur = () => kok.querySelectorAll(".hz-n i").forEach((x, i) => x.classList.toggle("on", i < R.puan));
   const puan = n => { R.puan = Math.max(0, Math.min(5, R.puan + n)); nur(); };
   const yuz = e => { O.ifade = e; O.ifT = performance.now(); };
-  const de = (m, e) => { if (soz) soz.remove(); soz = document.createElement("div"); soz.className = "hz-b"; soz.setAttribute("role", "status"); soz.textContent = m; kok.appendChild(soz); const sn = konus(m, "baba", { duygu: e }); O.ses = performance.now() + (sn ? sn * 1000 : 700 + m.length * 45); if (e) yuz(e); yerles(); };
+  const de = (m, e) => { if (soz) soz.remove(); soz = document.createElement("div"); soz.className = "hz-b"; soz.setAttribute("role", "status"); soz.textContent = m; kok.appendChild(soz); O.ses = performance.now() + agizSure(m); if (e) yuz(e); yerles(); };
   const dug = L => { if (sec) sec.remove(); sec = document.createElement("div"); sec.className = "hz-s"; for (const [ic, m, f] of L) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i>${simgeSvg(ic)}</i><span>${esc(m)}</span>`; b.onclick = () => { sound("click"); f(); }; sec.appendChild(b); } kok.appendChild(sec); yerles(); };
   const yerles = () => { if (!soz) return; const h = kok.clientHeight, a = sec ? h - sec.offsetTop : 20; soz.style.bottom = Math.round(Math.max(a + 14, kok.clientWidth < h ? h * 0.36 : 0)) + "px"; };
   const al = d => d[Math.floor(Math.random() * d.length)]; let kalan = ["hal", "akil", "sinav"]; if (o.sohbet) kalan.push("sohbet");

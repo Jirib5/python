@@ -141,10 +141,6 @@ export function sozNotu(x, en) {
   const y = C.join(" ").replace(/^[\s,;:—-]+/, ""); return /\p{L}{2}/u.test(y) && y.split(/\s+/).length > 1 ? (/[.!?…"”)]$/.test(y) ? y : y + ".") : "";
 }
 const ALT_BAS = R(`^(?:${ALT})\\s`, "u");
-
-// Adsız kişinin sesi işine göre: kadın, çocuk, ihtiyar (konus.js'in "bak" bilgisi)
-export const sesAd = ad => ({ id: "ad_" + (ad || "biri"), bak: { woman: KAD_AD.test(ad || ""), age: /çocuk|oğlan|\bkız\b|\bboy\b|\bgirl\b|\bchild\b|\blad\b/i.test(ad || "") ? 11 : /yaşlı|ihtiyar|nine|dede|\bold\b|elder/i.test(ad || "") ? 68 : /genç|çıra[kğ]|young|apprentice/i.test(ad || "") ? 21 : 42 } });
-
 // Haritada kişinin üstündeki kısa ad: unvan değil ad (Prince Selim → Selim, Dul Ayşe Hatun → Ayşe). Adı bilinmeyenin unvanı bütün kalır (Grand Vizier).
 const UNVAN_ON = /^(Şehzade|Hoca|Bahçıvan|Dul|Köylü|Yetim|Şair|Müneccim|Mimar|Bezirgân|Ağabeyin|Oğlun|Prince|Your brother|Your son|The) /;
 const UZUN = { "Agha of the janissaries": "Janissary agha", "Head of the palace guard": "Palace guard", "Chief of the Privy Chamber": "Privy Chamber" };

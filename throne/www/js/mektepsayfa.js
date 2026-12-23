@@ -13,7 +13,6 @@ import { kadirga2 } from "./sarayart.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
-import { konus, sus } from "./konus.js";
 import { azHareket, k01, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300;
@@ -65,8 +64,7 @@ function sandik(c, x, y, ac, t) { oval(c, "rgba(40,18,8,.3)", x, y + 1, 19, 4); 
 function ad(c, yz, x, y, o = {}) { c.font = `700 ${o.f || 11}px Mulish, system-ui, sans-serif`; const w = c.measureText(yz).width + 14; x = clamp(x, w / 2 + U.m.sol + 3, U.m.sag - w / 2 - 3); if (o.on) kutu(c, "#ffe08a", x - w / 2 - 1.5, y - 9, w + 3, 18, 9); kutu(c, o.bg || "rgba(44,8,18,.9)", x - w / 2, y - 7.6, w, 15.2, 7.6); c.fillStyle = o.r || "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y + 0.8); }
 const boyu = p => 52 + 13 * k01(p.prog / 48), yasi = p => 14 + Math.floor(p.prog / 12);
 const giysi = p => ({ robe: KAFTAN[p.id % 6], trim: p.has ? "#ffd86a" : "#d8c49a", sash: p.has ? "#ffd86a" : "#b8323a", hat: "takke", hatColor: p.has ? "#d8a83c" : "#8a2a2a", skin: TEN[p.id % 4], beard: null, kal: 1 });
-const de = (x, y, s, kim, d = "sakin") => { const n = konus(s, kim, { duygu: d, yan: (x - 200) / 260 }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
-const ses = p => ({ id: "ic" + p.id, bak: { age: yasi(p) } }), KOCA = { id: "hoca2", bak: { age: 66 } };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const kapida = (x, y) => Object.keys(KAPI).find(k => Math.abs(x - KAPI[k][0]) < 34 && y < 182);
 const derste = (x, y) => y > 150 ? DERS.slice().sort((a, b) => Math.hypot(x - YER[a][0], y - YER[a][1]) - Math.hypot(x - YER[b][0], y - YER[b][1]))[0] : null;
 
@@ -98,11 +96,11 @@ export function mektepCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m, P = ensureEnd(G).pupils.find(p => p.id === E.p); if (!E.mov || !P) return dokun(x, y, P); U.at["k" + P.id] = { t: performance.now(), x, y: y + 30 }; const k = kapida(x, y), d = derste(x, y); if (k) return B("mk-ver", k + ":" + P.id); if (d && d !== P.foc) return B("mk-ver", "foc:" + P.id + ":" + d); sound("wood"); B("mk-ver", "sec:" + P.id); }); }
 }
 function dokun(x, y, P) {
-  const { g, ac } = U.m, E = ensureEnd(g); if (P) { if (aferinVar(g) === P.id) return ac("mk-ver", "aferin:" + P.id); const [X, Y, z] = U.yer[P.id], h = P.prog < 6 ? LAF.acemi() : P.prog >= 40 ? LAF.buyuk() : P.has && Math.random() < 0.5 ? LAF.has() : LAF[P.foc][Math.floor(Math.random() * 2)](); de(clamp(X, 90, 310), Y - z - 10, h, ses(P), P.prog < 6 ? "uzgun" : "mutlu"); U.sec = P.id; return ac("mk-ver", "sec:" + P.id); }
+  const { g, ac } = U.m, E = ensureEnd(g); if (P) { if (aferinVar(g) === P.id) return ac("mk-ver", "aferin:" + P.id); const [X, Y, z] = U.yer[P.id], h = P.prog < 6 ? LAF.acemi() : P.prog >= 40 ? LAF.buyuk() : P.has && Math.random() < 0.5 ? LAF.has() : LAF[P.foc][Math.floor(Math.random() * 2)](); de(clamp(X, 90, 310), Y - z - 10, h); U.sec = P.id; return ac("mk-ver", "sec:" + P.id); }
   if (Math.hypot(x - SANDIK[0], y - SANDIK[1] + 10) < 26) return ac("mk-ver", "ihsan:x");
-  if (Math.hypot(x - HOCA[0], (y - HOCA[1] + 28) * 0.7) < 22) { const b = E.pupils.filter(p => p.prog >= 12).map(p => { const k = Object.keys(p.pot).sort((a, b) => p.pot[b] - p.pot[a])[0]; return [p, k]; }).filter(([p, k]) => STAT[p.foc] !== k)[0]; return de(HOCA[0], 116, b ? _t`${b[0].nm} asıl ${AD[DERS.find(d => STAT[d] === b[1])]().toLocaleLowerCase()} için doğmuş, hünkârım.` : _t("Sabır, hünkârım. Fidan bir günde çınar olmaz."), KOCA); }
+  if (Math.hypot(x - HOCA[0], (y - HOCA[1] + 28) * 0.7) < 22) { const b = E.pupils.filter(p => p.prog >= 12).map(p => { const k = Object.keys(p.pot).sort((a, b) => p.pot[b] - p.pot[a])[0]; return [p, k]; }).filter(([p, k]) => STAT[p.foc] !== k)[0]; return de(HOCA[0], 116, b ? _t`${b[0].nm} asıl ${AD[DERS.find(d => STAT[d] === b[1])]().toLocaleLowerCase()} için doğmuş, hünkârım.` : _t("Sabır, hünkârım. Fidan bir günde çınar olmaz.")); }
   if (Math.hypot(x - YER.kilic[0], y - YER.kilic[1] + 26) < 26) { U.at.direk = performance.now(); sound("wood2"); return titre(18); }
-  if (Math.hypot(x - YER.deniz[0], (y - YER.deniz[1] + 28) * 1.8) < 56) return sound("pour"); const k = kapida(x, y); if (k) { sound("kapi"); return de(clamp(KAPI[k][0], 96, 304), 92, k === "has" ? _t("Has Oda'ya iki oğlan girer. Sana en sadık onlar olur.") : _t("İki yılını dolduran bu kapıdan vezir çıkar."), KOCA); } if (y > 170) sound("step");
+  if (Math.hypot(x - YER.deniz[0], (y - YER.deniz[1] + 28) * 1.8) < 56) return sound("pour"); const k = kapida(x, y); if (k) { sound("kapi"); return de(clamp(KAPI[k][0], 96, 304), 92, k === "has" ? _t("Has Oda'ya iki oğlan girer. Sana en sadık onlar olur.") : _t("İki yılını dolduran bu kapıdan vezir çıkar.")); } if (y > 170) sound("step");
 }
 
 // ============================================================ sağ taraf
@@ -121,12 +119,12 @@ export function mektepSayfa(g) {
   </div></div>`;
 }
 export const mektepTut = () => !!(U.el && U.el.mov);
-export const mektepBirak = () => { U.el = null; if (U.soz) { U.soz = null; sus(); } };
+export const mektepBirak = () => { U.el = null; U.soz = null; };
 export const mektepSec = id => { U.sec = id; };
 export function mektepOldu(k, p, d) {   // p: oğlanın işlemden önceki hâli
   if (k === "ihsan") { U.at.ihsan = performance.now(); return; } const Y = U.yer[p.id] || [200, 230, 60]; U.sec = p.id; if (k === "aferin") U.at["a" + p.id] = performance.now(); if (!document.getElementById("nd-cv")) return;
   if (k === "cikar") { U.sec = null; U.git = { t: performance.now(), x: U.at["k" + p.id] ? U.at["k" + p.id].x : Y[0], y: U.at["k" + p.id] ? U.at["k" + p.id].y : Y[1], g: giysi(p) }; return; }
-  const s = k === "aferin" ? _t("Sağ olun, hünkârım!") : k === "has" ? _t("Hünkârım… Bu şerefi unutmam!") : { kalem: _t("Mürekkebi hazırlıyorum!"), kilic: _t("Nihayet kılıç!"), deniz: _t("Kaptan olacağım!") }[d]; de(clamp(k === "foc" ? YER[d][0] : Y[0], 90, 310), (k === "foc" ? YER[d][1] : Y[1]) - 80, s, ses(p), "mutlu");
+  const s = k === "aferin" ? _t("Sağ olun, hünkârım!") : k === "has" ? _t("Hünkârım… Bu şerefi unutmam!") : { kalem: _t("Mürekkebi hazırlıyorum!"), kilic: _t("Nihayet kılıç!"), deniz: _t("Kaptan olacağım!") }[d]; de(clamp(k === "foc" ? YER[d][0] : Y[0], 90, 310), (k === "foc" ? YER[d][1] : Y[1]) - 80, s);
 }
 export { kut, oval, ciz, cokgen, kutu, dusey, isik, yildiz };   // tersanesayfa.js de kullanır
 window.__nd = { U, YER, KAPI, HOCA, SANDIK };

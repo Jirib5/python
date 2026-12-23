@@ -81,8 +81,7 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
 }
 
 // Baloncuğu gösteren denetçi: start(lines, onEnd), next(), active()
-// soyle(satır): satırı kişinin kendi sesiyle söyler; satır yoksa susturur
-export function makeBubble(where = () => false, soyle = () => {}) {
+export function makeBubble(where = () => false) {
   let lines = [], i = 0, onEnd = null;
   const host = () => {
     let b = $("sc-bubble");
@@ -100,7 +99,7 @@ export function makeBubble(where = () => false, soyle = () => {}) {
     const not = x => (x ? `<i class="bb-not">${esc(x)}</i>` : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + not(l.on) + `<span class="bb-t">${esc(l.t)}</span>` + not(l.son)
       + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 || onEnd ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
-    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); soyle(l);
+    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); l.at = performance.now();   // ağız bu andan sayarak oynar
   };
   const ctl = {
     start(ls, end) { lines = ls; i = 0; onEnd = end; show(); },
@@ -112,7 +111,7 @@ export function makeBubble(where = () => false, soyle = () => {}) {
       return false;
     },
     active: () => lines.length > 0 && !!onEnd,
-    hide() { if (lines.length) soyle(null); lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
+    hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
     last: () => lines[lines.length - 1],
     current: () => (lines.length ? lines[i] : null),
   };

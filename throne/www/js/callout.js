@@ -5,7 +5,6 @@ import { _t, isEN } from "./i18n.js";
 import { R } from "./state.js";
 import { esc } from "./util.js";
 import { sfx } from "./audio.js";
-import { konus, sus } from "./konus.js";
 
 const Q = [];
 let cur = null;
@@ -55,8 +54,6 @@ function next() {
   d.className = "co-" + k;
   // her duyuru türünün kendi sesi var: kulak zamanla tanır (1.15)
   if (cur.sound !== false) sfx({ new: "gorev", done: "tamam", gold: "altin" }[k] || "", 1);
-  // tırnak içindeki sözü sahibi kendi sesiyle söyler (ses: kişi kimliği ya da hazır ses)
-  if (cur.ses) { const m = [...String(cur.text || cur.title).matchAll(/["“]([^"”]+)["”]/g)].map(x => x[1]).join(" "), me = cur; if (m) setTimeout(() => cur === me && konus(m, me.ses), 700); }
   d.innerHTML = `<div class="co-card">`
     + (kicker ? `<p class="co-kick">${esc(kicker)}</p>` : "")
     + `<h2>${esc(cur.title || "")}</h2>`
@@ -80,7 +77,6 @@ function next() {
   if (f) setTimeout(() => f.focus(), 60);
 }
 function close() {
-  if (cur && cur.ses) sus();
   const d = el(); d.hidden = true; cur = null;
   setTimeout(next, 120);
 }

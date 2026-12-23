@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.5: Karakter sesleri kalktı
+
+- **Karakter sesleri kalktı:** artık kimse sesli konuşmuyor; Karagöz ile Hacivat da. Sözler balonda ve yazıda okunur, konuşanın ağzı söz kadar oynar. Ayarlardaki düğmesi ve ses kodu tamamen silindi.
+- **Kalan sesler:** arka plan sesleri, müzik, satranç ve mangala taşları, Karagöz'ün çalgısı ve gülen seyircisi eskisi gibi. Şah çekilince telefon yine titrer.
+- **Yalnız sesle söylenen sözler yazıya geçti:** gece casusunda nöbetçinin "Kim var orada?" diye seslenişi ve kılıç düellosunda rakibin lafı artık balonda.
+- **Filmler:** uzun sözler okunacak kadar ekranda kalıyor.
+- **Düello:** dik ekranda rakibin uzun adı kalplerin üstüne binmiyor.
+
 ## 2.5.4: Yüzler, simgeler ve sonuç kutuları iki dilde aynı
 
 - **Sonuç kutusu doğru başlıkla:** kaybettiğin puan kırmızı ve "Değişim" başlığıyla, sağlık durumun "Durumun" başlığıyla yazılır; yalnız kazandıkların "Kazandıkların"da durur.
@@ -59,7 +67,7 @@
 
 ## 2.5.1: Sesler, akşam ışığı ve düzgün İngilizce
 
-- **Karakter sesleri:** herkes balonundaki söz kadar, kendi sesiyle konuşur: paşa, anne, çırak, elçi, Karagöz… Tersane, eyalet, mektep, tophane ve otağdaki kişiler de konuşuyor. İstemeyen kapatır: Ayarlar → Karakter sesleri.
+- **Karakter sesleri:** herkes balonundaki söz kadar, kendi sesiyle konuşur: paşa, anne, çırak, elçi, Karagöz… Tersane, eyalet, mektep, tophane ve otağdaki kişiler de konuşuyor. (2.5.5 ile kalktı.)
 - **Padişahlıkta her sayfanın kendi arka planı:** imarda çekiç, tersanede deniz ve martı, tophanede ateş, haremde ut, gizli odada gece, vakayinamede kalem. Mevsime ve saate göre değişir; akşam çekiç susar, gece cırcır böceği başlar. Saat kulesinin de kendi sesi var.
 - **Akşam her sayfada akşam:** saat ilerleyince resimler kızarır, gece kararır; taht odasının penceresinde yıldız çıkar.
 - **Satranç:** boş kareye kıl payı kaçan dokunuş artık en yakın taşını seçer (şah çekilince tahta sarsılırken dokunuş boşa gidiyordu).
@@ -178,10 +186,10 @@
 - **Şah ile vezir ayrıldı:** vezir uzun altın taçlı ve turkuaz kuşaklı, şah kısa, hilalli ve kırmızı kuşaklı. "Taşları tanı" düğmesi hepsini gösterir.
 - **Taşlar takılmıyor:** dokunarak da sürükleyerek de oynanır. Oynayamayan taş nedenini söyler, oynayabilenler parlar.
 - **Mangala:** taşlar kuyulara tek tek düşer, her taşın kendi sesi ve sayısı aynı anda gelir. "Pes et" artık önce "Emin misin?" diye sorar (satrançta da).
-- **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, kendi sesleriyle konuşan iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
-- **Karakter sesleri:** sözler balonda ve metinde görünür, konuşan kişi de kendi sesiyle o yazının heceleri kadar konuşur. Metni okutan düğme, sesli anlatım ve satıcı bağırışları 2.0.0 ile kalktı. Ayarlar → Karakter sesleri ile kapanır.
+- **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
+- **Karakter sesleri:** sözler balonda ve metinde görünür, konuşan kişi de kendi sesiyle o yazının heceleri kadar konuşur. Metni okutan düğme, sesli anlatım ve satıcı bağırışları 2.0.0 ile, karakter sesleri 2.5.5 ile kalktı.
 - **Arka plan sesleri:** her yerin kendi sesi ve yankısı var (bahçede kuş ve havuz, hamamda damla, dehlizde yankı, kışın ocak ateşi). Saate, mevsime ve havaya göre değişir.
-- **Ayarlar:** arka plan sesleri, müzik, karakter sesleri ve titreşim ayrı ayrı kapanır.
+- **Ayarlar:** arka plan sesleri, müzik ve titreşim ayrı ayrı kapanır.
 
 ## 1.91.0: Gizli oda
 

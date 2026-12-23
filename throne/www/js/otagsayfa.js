@@ -1,7 +1,6 @@
 // Otağ-ı Hümayun (2.3): sefer sayfası. Barışta boş harita masası; savaşta tuğu düşman kalesine sürükleyince sefer başlar.
 // Sefer sürerken ordunun yürüyüşü ve kuşatma canlı görünür; çuvalı orduya sürükle (zahire), ateşe dokun (moral). Kurallar padisah.js'te.
 import { _t } from "./i18n.js";
-import { konus, sus } from "./konus.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, landPath } from "./realm.js";
@@ -46,8 +45,7 @@ function kale(c, x, y, f, renk, t, z, yik = 0) { const n = clamp(f || 1, 1, 6), 
 function tug(c, x, y, s, t) { c.save(); c.translate(x, y); c.scale(s, s); ciz(c, "#8a1e24", 4, [[0, 22], [0, -34]]); for (let i = 0; i < 3; i++) kut(c, "#e8c05a", -3, 12 - i * 14, 6, 3); oval(c, "#ffd860", 0, -39, 5.4, 6); oval(c, "#fff4c0", -1.6, -41, 1.6, 2); const w = Math.sin(t * 2.4) * 3; for (const [q, r] of [[-6, "#2a1a14"], [0, "#5a2a18"], [6, "#2a1a14"]]) { c.fillStyle = r; c.beginPath(); c.moveTo(q - 3, -32); c.quadraticCurveTo(q - 7 + w, -16, q + w, 2 - Math.abs(q)); c.quadraticCurveTo(q + 6 + w * 0.6, -16, q + 3, -32); c.fill(); } kutu(c, "#e8c05a", -10, -35, 20, 5, 2); c.restore(); }
 function ad(c, yz, x, y, o = {}) { let f = o.f || 11; const yaz = () => { c.font = `700 ${f}px Mulish, system-ui, sans-serif`; }; yaz(); const w = c.measureText(yz).width + 13; x = clamp(x, w / 2 + U.m.sol + 3, U.m.sag - w / 2 - 3); if (o.on) kutu(c, "#ffe08a", x - w / 2 - 1.5, y - 9, w + 3, 18, 9); kutu(c, o.bg || "rgba(44,8,18,.9)", x - w / 2, y - 7.4, w, 14.8, 7.4); c.fillStyle = o.r || "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y + 0.8); }
 function cuval(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(30,12,4,.3)", 0, 10, 13, 3); cokgen(c, "#d8b684", [[-11, 10], [-12, -4], [-6, -10], [6, -10], [12, -4], [11, 10]]); oval(c, "#d8b684", 0, 2, 12.6, 9); cokgen(c, "#c09a64", [[-5, -9], [-8, -16], [0, -13], [8, -16], [5, -9]]); ciz(c, "#8a3a2a", 2, [[-6, -9.6], [6, -9.6]]); ciz(c, "#a87a3c", 1.6, [[0, 7], [0, -3]]); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) ciz(c, "#a87a3c", 1.5, [[0, 4 - i * 3], [q * 4, 1 - i * 3]]); c.restore(); }
-const SERDAR = { id: "serdar", bak: { age: 47 } }, NEFER = { id: "ot_nefer", bak: { age: 27 } };   // serdar ve asker kendi sesiyle konuşur; açıklama yazıları sessizdir
-const de = (x, y, s, kim, d = "sakin") => { if (!kim && U.soz && U.soz.kim) sus(); const sn = kim ? konus(s, kim, { duygu: d, yan: (x - 200) / 260 }) : 0; U.soz = { x, y, s, kim, t: performance.now(), n: sozSure(s, sn) }; };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const hedefAt = (g, x, y) => y > 212 ? null : masa(g).T.map(n => [n, Math.hypot(x - n.x, (y - n.y + 8) * 1.1)]).filter(q => q[1] < 36).sort((a, b) => a[1] - b[1]).map(q => q[0])[0] || null;
 const ilerle = (g, S) => { const sg = g.siege[S.p]; if (sg && sg.by === g.player) return 1; const r = Math.max(0, ...seferOrdu(g).map(a => (a.path || []).length)); return r ? clamp(1 - r / Math.max(S.yol || r + monthIdx(g) - S.start, r), 0, 0.9) : 0.9; };
 
@@ -97,9 +95,9 @@ function yolCiz(c, t, g, S, az, now) {
 function dokun(x, y) {
   const { g, ac } = U.m, S = ensurePad(g).sefer; if (S) {
     if (Math.hypot(x - ATES[0], y - ATES[1] - 20) < 28) return ac("ot-ver", "ates"); if (Math.hypot(x - CUVAL[0], y - CUVAL[1]) < 34) { sound("wood"); return de(110, 214, _t("Çuvalı orduya götür, asker doysun.")); }
-    if (x > 286 && y > 120 && y < 230) { sound("davul"); const f = g.fort[S.p] || 0, q = g.siege[S.p]; const ku = q && q.by === g.player; return de(300, 118, ku ? _t("Surlar çatlıyor, hünkârım!") : f > 3 ? _t("Bu kalenin suru kalın.") : _t("Az kaldı, kale göründü."), SERDAR, ku ? "mutlu" : "sakin"); }
-    if (y > 160) { sound("alkis"); titre(14); const m = seferOrdu(g).reduce((a, b) => a + b.mor, 0) / Math.max(1, seferOrdu(g).length); const ac0 = (S.ikm ?? 100) < 30; return de(150, 172, ac0 ? _t("Ekmek yok, padişahım!") : m < 0.5 ? _t("Yorulduk, padişahım.") : _t("Padişahım çok yaşa!"), NEFER, ac0 || m < 0.5 ? "endiseli" : "mutlu"); } return; }
-  const M = masa(g), n = hedefAt(g, x, y); if (n) { sound("tap"); return ac("ot-ver", "hedef:" + n.p); } if (y > 214) { if (Math.abs(x - TUG[0]) < 26) { sound("davul"); return de(110, 200, M.T.length ? _t("Tuğu bir kaleye götür: sefer başlar.") : _t("Tuğlar savaş bekler.")); } if (x > 336) return ac("ot-ver", "sultan"); const i = M.O.findIndex((_, j) => Math.abs(x - orduX(j)) < 20); if (i >= 0) return ac("ot-ver", "ordu:" + M.O[i].id); } else { sound("page"); if (!M.T.length) de(200, 90, _t("Savaş yoksa sefer de yok, hünkârım."), SERDAR); }
+    if (x > 286 && y > 120 && y < 230) { sound("davul"); const f = g.fort[S.p] || 0, q = g.siege[S.p]; const ku = q && q.by === g.player; return de(300, 118, ku ? _t("Surlar çatlıyor, hünkârım!") : f > 3 ? _t("Bu kalenin suru kalın.") : _t("Az kaldı, kale göründü.")); }
+    if (y > 160) { sound("alkis"); titre(14); const m = seferOrdu(g).reduce((a, b) => a + b.mor, 0) / Math.max(1, seferOrdu(g).length); const ac0 = (S.ikm ?? 100) < 30; return de(150, 172, ac0 ? _t("Ekmek yok, padişahım!") : m < 0.5 ? _t("Yorulduk, padişahım.") : _t("Padişahım çok yaşa!")); } return; }
+  const M = masa(g), n = hedefAt(g, x, y); if (n) { sound("tap"); return ac("ot-ver", "hedef:" + n.p); } if (y > 214) { if (Math.abs(x - TUG[0]) < 26) { sound("davul"); return de(110, 200, M.T.length ? _t("Tuğu bir kaleye götür: sefer başlar.") : _t("Tuğlar savaş bekler.")); } if (x > 336) return ac("ot-ver", "sultan"); const i = M.O.findIndex((_, j) => Math.abs(x - orduX(j)) < 20); if (i >= 0) return ac("ot-ver", "ordu:" + M.O[i].id); } else { sound("page"); if (!M.T.length) de(200, 90, _t("Savaş yoksa sefer de yok, hünkârım.")); }
 }
 
 export function otagSayfa(g) {
@@ -115,7 +113,7 @@ export function otagSayfa(g) {
   return `<div class="im al ot"><div class="im-l"><canvas id="ot-cv" aria-label="${esc(_t("Otağ-ı Hümayun"))}"></canvas></div><div class="im-r">${ic}${S ? "" : `<div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="sefer-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>`}</div></div>`;
 }
 export const otagTut = () => !!(U.el && U.el.mov);
-export const otagBirak = () => { U.el = null; if (U.soz && U.soz.kim) sus(); U.soz = null; };
+export const otagBirak = () => { U.el = null; U.soz = null; };
 export const otagHedef = (g, p) => { const M = masa(g); if (M.T.some(q => q.p === p)) { U.hd = p; return true; } return false; };
 export const otagSecim = g => ({ ids: secili(g), sul: !!U.sul });
 export const otagSultan = () => { U.sul = U.sul ? 0 : 1; };
