@@ -967,7 +967,10 @@ export function build(g, p, id) {
   logEv(g, PROV[p].name + ": " + B.name, PROV[p].name + "'da " + B.name.toLowerCase() + _t(" yaptırıldı."), "olay", ["osm"]);
   return null;
 }
-export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : Math.round(scaledCost(g, T0.cost[lv]) * (g.court.rasatMul || 1)); };
+export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : Math.round(scaledCost(g, T0.cost[lv]) * (g.court.rasatMul || 1) * (g.court.koruk ? 0.85 : 1)); };
+// Körük (2.3): yarım yılda bir ocağı kızdırırsan sıradaki geliştirme %15 ucuzlar
+export const korukVar = g => !g.court.koruk && monthIdx(g) - (g.court.korukAt ?? -99) >= 6;
+export function korukBas(g) { if (!korukVar(g)) return false; g.court.koruk = 1; g.court.korukAt = monthIdx(g); return true; }
 export function techLock(g, id) {
   const T0 = TECH[id], lv = g.court.tech[id] || 0;
   if (lv >= T0.max) return _t("En üst seviyede.");
@@ -978,7 +981,7 @@ export function techLock(g, id) {
 export function upgradeTech(g, id) {
   const lock = techLock(g, id); if (lock) return lock;
   const cost = techCost(g, id); if (g.c.osm.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın).");
-  g.c.osm.gold -= cost; g.court.tech[id] = (g.court.tech[id] || 0) + 1;
+  g.c.osm.gold -= cost; g.court.koruk = 0; g.court.tech[id] = (g.court.tech[id] || 0) + 1;
   logEv(g, TECH[id].levels[g.court.tech[id] - 1], TECH[id].name + _t(" geliştirildi: ") + TECH[id].levels[g.court.tech[id] - 1] + ".", "olay", ["osm"]);
   return null;
 }

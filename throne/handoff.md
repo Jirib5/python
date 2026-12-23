@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.2.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.3.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.3.0 (lucid-dirac): **Tophane ve otağ**: `tophanesayfa.js` (`SEK.tophane`, `#tf-cv`, `act("tech")`, eski pencere `tech-tam`, `tf-ver`), `otagsayfa.js` (`SEK.otag`, `#ot-cv`, `act("sefer", p?)`, eski pencere `sefer-tam`, `ot-ver`). `court.js` `korukVar/korukBas` (`C.koruk`, `C.korukAt`), `padisah.js` `seferEl(g,"kafile"|"ates")` (`S.kafAt`, `S.atesAt`, `S.yol`). Test kancaları `window.__tf`, `window.__ot`.
 - 2.2.0 (lucid-dirac): **Eyalet haritası (`valisayfa.js`)**: `SEK.eyalet`, kanvas `#vl-cv`, `act("eyalet")` sayfayı, `act("eyalet-tam")` eski pencereyi açar; `act("vl-ver", "muf|hil|af|eskiya|asker|sal|azl|dinle:eyalet" | "sey:edirne|bursa" | "sec:eyalet")`. `eyalet.js` `dertVar(g)` üç ayda bir (`E.dertAt`). Test kancası `window.__vl`.
 - 2.1.0 (lucid-dirac): **Tersâne-i Amire (`tersanesayfa.js`)**: `SEK.tersane`, kanvas `#ts-cv`, `act("fleet")` sayfayı, `act("fleet-tam")` eski pencereyi açar; `act("tn-ver", "yap:gemi" | "sefer:id" | "cekic:sıra" | "kalafat" | "kereste" | "kur:kaynak" | "git:liman")`. `padisah.js` `cekicVar/cekicVur` dört ayda bir (`P.cekic`). Çizim yardımcıları `mektepsayfa.js`'ten gelir. Test kancası `window.__tn`.
 - 2.0.0 (lucid-dirac): **Oyuncu isteği: sesli konuşma YOK.** `konus.js` üç boş addır (`konus` 0 döner, `sus`, `konusuyor`); `sesuret.js` silindi, `text.js` sesli okuma ve `kisiSes`/`voice` ayarları kalktı, `kalabalik` dokusu hecesiz uğultudur. Yeni işte insan sesi üretme; `funny-archimedes` birleştirilirken geri getirme. **Enderun Mektebi (`mektepsayfa.js`)**: `SEK.enderun`, kanvas `#nd-cv`, `act("mk-ver", "foc:id:ders" | "has:id" | "cikar:id" | "aferin:id" | "ihsan:x" | "sec:id")`; `enderun.js` `aferinVar(g)` ayda bir (`E.af`). Test kancası `window.__nd`.

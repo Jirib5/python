@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.3.0: Tophane ve Otağ
+
+- **Tophane (padişahlık):** teknoloji penceresi artık yaşayan bir dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemiye ya da haritaya bırak; o sanat ilerlesin.
+- Körüğe altı kez basınca ocak kızar, sıradaki iş %15 ucuzlar (yarım yılda bir). Topa dokun, karşı sırta ateş etsin.
+- **Otağ (padişahlık):** sefer penceresi artık harita masası. Tuğu düşman kalesine sürükle, sefer başlasın; askerlere ve atına dokunarak kimin gideceğini seç.
+- Sefer sürerken ordunun yürüyüşü, kuşatma ve kış canlı görünür. Yeni: çuvalı orduya sürükle (zahire), ateşe dokun (moral); ikisi de üç ayda bir.
+
 ## 2.2.0: Eyalet haritası
 
 - **Eyalet haritası (padişahlık):** altı eyalet parşömen haritada yaşıyor. Duman eşkıyayı, kalabalık şikâyeti, altın geliri, sancak valinin sadakatini gösterir.

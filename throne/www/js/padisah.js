@@ -255,9 +255,18 @@ export function startSefer(g, p, ids, sultan) {
   g.c[pl].gold -= cost;
   if (g.court) g.court.disiplin = clamp(g.court.disiplin + 3, 0, 100);
   if (sultan) { const big = go.slice().sort((a, b) => b.n - a.n)[0]; assignGen(g, big.id, "sultan"); }
-  P.sefer = { p, foe, start: monthIdx(g), ids: go.map(a => a.id), sultan: !!sultan };
+  P.sefer = { p, foe, start: monthIdx(g), ids: go.map(a => a.id), sultan: !!sultan, yol: Math.max(1, ...go.map(a => (a.path || []).length)) };
   logEv(g, _t("Sefer-i Hümayun"), _t("Tuğlar Üsküdar'a dikildi. Ordu-yı Hümayun ") + PROV[p].name + _t(" üzerine yürüyor."), "savas", [pl, foe]);
   return null;
+}
+// Seferde el uzatma (2.3): üç ayda bir zahire kafilesi, üç ayda bir ateş başı
+export const seferOrdu = g => { const S = ensurePad(g).sefer; return S ? S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean) : []; };
+export const kafileVar = g => { const S = ensurePad(g).sefer; return !!S && (S.ikm ?? 100) < 90 && monthIdx(g) - (S.kafAt ?? -99) >= 3; };
+export const atesVar = g => { const S = ensurePad(g).sefer; return !!S && monthIdx(g) - (S.atesAt ?? -99) >= 3 && seferOrdu(g).some(a => a.mor < 0.98); };
+export function seferEl(g, k) {
+  const S = ensurePad(g).sefer; if (!S) return _t("Ordu seferde değil.");
+  if (k === "kafile") { if (!kafileVar(g)) return (S.ikm ?? 100) >= 90 ? _t("Çuvallar zaten dolu.") : _t("Kafile daha yeni gitti."); const b = scaledCost(g, 2); if (g.c[g.player].gold < b) return _t("Hazine yetmiyor."); g.c[g.player].gold -= b; S.ikm = clamp((S.ikm ?? 100) + 25, 0, 100); S.kafAt = monthIdx(g); return null; }
+  if (!atesVar(g)) return _t("Asker zaten coşkulu."); for (const a of seferOrdu(g)) a.mor = Math.min(1, a.mor + 0.07); S.atesAt = monthIdx(g); return null;
 }
 function seferMonth(g, R) {
   const P = g.court.pad, S = P.sefer; if (!S) return;
