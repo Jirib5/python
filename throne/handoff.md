@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.5.3 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.5.4 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.5.4 (funny-archimedes): **Yüzler, simgeler ve sonuç kutuları iki dilde aynı.**
+  - `duygu.js` KURAL (söz) ve ANLATIM (anlatım) listelerinde her satırın Türkçesi ve İngilizcesi yan yana durur. Birine kelime eklersen ötekine de ekle, yoksa aynı cümle iki dilde farklı yüz verir.
+  - Düğme simgesi (`simge.js`): önce güçlü kelimeler (`simgesoz.js` TR/EN), sonra yazıda adı geçen kişinin yüzü (`kimdir.js` `adiGecen`), en son zayıf kelimeler (ZTR/ZEN). Bilmece ve soru şıklarına `sik: 1` ver: A, B, C görünür, simge cevabı ele vermez.
+  - Sonuç kutusunun başlığını `scenes.js` `kutuBas` seçer: kayıp varsa "Değişim", kazanç varsa "Kazandıkların", yalnız sağlık varsa "Durumun".
+  - İngilizcede herkesin tek adı var: Hüseyin Usta, Hasan the groom, Scribe Mehmed Efendi, Physician Mahmud Efendi, Bali the sipahi, Kethüda Hatun, Khwaja Farrukh, captain of the guard. Yeni metinde de böyle yaz.
+  - Bugün sayfasındaki resim artık düğme (`#hero-gir`, `ui.js` `heroGir`): bulunduğun yere girer; kapalıysa, yoldaysan ya da işin varsa gizlenir.
+  - "Baban nereye gidiyor?" ekranındaki kısa ipuçları `story.js` `CLUE_KISA`; görev sayfasındaki uzunlar `CLUE_TEXT`.
 - 2.5.3 (funny-archimedes): **Kim neredeyse resimde de orada (`kimvar.js`).**
   - `hooks.kimVar(yer, dk)` bir yerde o saatte kimin olduğunu söyler: resim, menü ve metin hep buna bakar. Kural `config.js`'teki günlük program (`sch`) ile yerin saatleridir. Yeni kişi ya da yeni saat eklerken önce burayı değiştir; resme elle kişi koyma. Padişahlıkta `null` döner, odalar eski düzeniyle çizilir.
   - Olay için bekleyen kişi: `hooks.bekleyen.push((yer, dk) => ["kimlik"])` (olaylarınki `events.js`'te). Yeri `YER`de durur, kıyafeti portreden gelir (`hareket.js` `kisi`).

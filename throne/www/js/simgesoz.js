@@ -13,10 +13,10 @@ const TR = [
   ["kilic", "düello*|kılıç*|kılıcı*|kılıcını*|cirit*|dövüş*|savaşa gir*"], ["ok", "ok|okla*|okçu*|okmeydan*|yayı*|yayını"], ["av", "av|ava|avı|avda|avlan*|avcı*"],
   ["at", "at *|rüzgâr'a*|yıldırım'a*|ata|atı|atın|atını|atına|atlar*|atlı*|kırat*|karayel*|yarış*|dörtnala*|eyer*|tayı|ahır*"], ["kos", "koş|koşu|koşarak|koşup|koşmaya"],
   ["harita", "harita*|diyar*|atlas*|kervanın yük*"], ["mektup", "mektup*|mektub*|ulak*|ulağ*|ferman*|ulağa"], ["kitap", "defter*|kitap*|kitab*|oku|okuma*|okut*|siyâset*|ders|dersi*|derse|tarif*|cetvel*|kütüphane*|zîc*|ziç*|belge*|sayfa*|mevlid*"],
-  ["yatak", "yatağ*|yatak*|uyu|uyumaya|uykuya*|yat"], ["sedir", "sedir*|uzan|dinlen|dinlenmek|dinlenmeye|minder*"], ["goz", "ağlı*"],
+  ["hamam", "hamam*|terle*|yıkan*|tellak*|tellağ*|göbek taş*|soğuk su*"], ["yatak", "yatağ*|yatak*|uyu|uyumaya|uykuya*|yat"], ["sedir", "sedir*|uzan|dinlen|dinlenmek|dinlenmeye|minder*"], ["goz", "ağlı*"],
   ["kazan", "pişir*|yemeğin sırrı*|aşçı*|mutfa*"], ["tabak", "böre*|tandır*|zerde*|pilav*|keşkek*|sarma*|çorba*|kurban et*|pide*|kebap*|kebab*|şerbet*|öğün*|yemek|yemeğe|yemeği*|ye|ekmek*|ekmeğ*|somun*|aşevi*|imaret*|helva*|aşure*"],
   ["sofra", "sofra*|ziyafet*|iftar*"], ["hediye", "hediye*|armağan*|ihsan*"], ["kese", "akçe*|altın*|rüşvet*|satın*|bahşiş*|kese|keseyi|kesesi*|para|parayı|parası*|öde*|borç*|borc*|vergi*|harçlı*|ödül*"],
-  ["sifa", "hekim*|şurup*|şurub*|muayene*|otlar*|hasta|hastayı|hastalar*|hastalık*|ilaç*|şifa*|yara|yarayı|yarası*"], ["hamam", "hamam*|terle*|yıkan*|göbek taş*|soğuk su*"],
+  ["sifa", "hekim*|şurup*|şurub*|muayene*|otlar*|hasta|hastayı|hastalar*|hastalık*|ilaç*|şifa*|yara|yarayı|yarası*"],
   ["cami", "namaz*|cami*|dua|dua et*|duası*|kandil gecesi*|vakıf*|medrese*"], ["divan", "divan*|arzuhal*|dilekçe*|meclis*"],
   ["sandik", "sandık*|sandığ*|heybe*|dolab*|dolap*|kervan*"], ["kulak", "dinle*|kulak*"], ["fener", "gece*|fener*|karanlı*|kandil*|meşale*|karagöz*"], ["goz", "keşfet*|ara|araştır*|gözle|gözlet*|gözlemle*|görmezden gel*|izle*|seyret*|bak|bakın*|incele*|teftiş*|ayna*"],
   ["lale", "affet*|elini öp*|bahçe|bahçeye|bahçede*|bahçeyi*|çiçek*|lale|laleler*|gül|gülü|güller*"], ["ayak", "yürü*|dolaş*|gez|gezin*|gezisi*|şehre in*|peşine düş*|takip*|uzaklaş*"],
@@ -34,10 +34,10 @@ const EN = [
   ["kilic", "duel*|sword*|jereed*|javelin*|fight|go to war*"], ["ok", "archery*|arrow|arrows|archer*|bow and*|okmeydanı*"], ["av", "hunt*|falcon*"],
   ["at", "horse*|ride|rides|riding|rider*|race|races|racing|saddle|gallop*|stables|foal|kırat*|karayel*"], ["kos", "run|running"],
   ["harita", "map|maps|atlas*|southern lands|distant lands|caravan's goods*"], ["mektup", "letter|letters|courier*|decree*"], ["kitap", "book*|notebook*|chronicle*|document*|read|reread|reading|ledger*|register*|lesson*|study|studying|recipe*|library*|city table|star tables"],
-  ["yatak", "bed|to sleep|sleep"], ["sedir", "lie on*|lie down*|rest|recline*|nap|cushion*"], ["goz", "crying|weeping"],
+  ["hamam", "bath|baths|bathhouse*|bathe|sweat*|wash|cold water*|marble slab*"], ["yatak", "bed|to sleep|sleep"], ["sedir", "lie on*|lie down*|rest|recline*|nap|cushion*"], ["goz", "crying|weeping"],
   ["kazan", "cook|cooks|cooking|secret of a dish*|the kitchen*|the kitchens*"], ["tabak", "böre*|tandır*|zerde*|pilaf*|keşkek*|stuffed*|soup*|pudding*|vine leaves*|meal*|eat|food|bread|flatbread*|sacrificial meat*|loaf|kebab*|sherbet*|halva*"],
   ["sofra", "dinner*|supper*|table"], ["hediye", "gift|gifts|present|give an envoy*"], ["kese", "akçe|gold|bribe*|buy|money|pay|pays|purse*|coin|coins|coinage|debt*|tax|taxes|bonus|^reward*|borrow*|banker*"],
-  ["sifa", "physician*|syrup*|herb|herbs|patients|the patient|medicine*|sick|ill|illness|wound|wounds|healing"], ["hamam", "bath|baths|bathhouse*|bathe|sweat*|wash|cold water*|marble slab*"],
+  ["sifa", "physician*|syrup*|herb|herbs|patients|the patient|medicine*|sick|ill|illness|wound|wounds|healing"],
   ["cami", "pray*|mosque*|holy night*|charity*|madrasa*"], ["divan", "evening gathering*|council*|petition*|the divan|to the divan"],
   ["sandik", "chest|chests|saddlebag*|the box|trunk|caravan*"], ["ayak", "walk on$"], ["kulak", "listen*|eavesdrop*|overhear*|hear"], ["fener", "night|tonight*|torch|karagöz*|lantern*|the dark|in the dark|lamplight*"], ["goz", "look|explore*|find out*|search*|watch*|investigat*|examine*|inspect*|peek*|gaze*|mirror*"],
   ["lale", "forgive*|kiss|garden|gardens|flower*|tulip*|rose|roses"], ["ayak", "walk*|stroll*|follow*|wander*|trip|browse*"],
@@ -89,6 +89,20 @@ const KEN = [
   ["kese", "pay|pays|paid|repay*|gold|goldsmith*|tax|taxes|tribute|purse*|coin|coins|coinage|money|treasury*|bribe*|bounty*|bonus*|debt*|buy|sell*|price*|trade|ransom*|robe*|akçe|silver|banker*|bargain*|blood money*"],
 ];
 
+// ---------------------------------------------------------------- hiçbiri uymayınca: önce yazıda adı geçen kişinin yüzü (simge.js), o da yoksa bu sözler
+const ZTR = [
+  ["kumsaati", "dakika$|takvim*"], ["kos", "fırına dal*|kurtar*"], ["kapi", "tünel*|saraya gel*|saraya dön*"], ["goz", "gölge|gün ışığına*|ortaya dök*"], ["sir", "sakla*"], ["sifa", "zehir*"], ["tabak", "hurma*|orucunu*"],
+  ["lale", "fidan*|^bırak gitsin|yalnız bırak*"], ["kalkan", "muhafızları*|^destekle*|^barışı koru*|uzak dur*|direnece*"], ["kilic", "^savaş ilan*|savaş sürsün*"], ["cekic", "yıktır*|kuralım*|^tuğları dik*|bekçisi yap*|mimar*"], ["yildiz", "zayiçe*|yüzüğ*|yüzük*"],
+  ["terazi", "kanun*"], ["mum", "^yak*|dedeni an*"], ["kitap", "ebced*|tahrir*"], ["kese", "^sat*|masrafını*|iltizam*"], ["hediye", "birine ver*"], ["konus", "birlikte ulu*"], ["zar", "^oyna*|sen oyna$"], ["kazan", "^kat*"],
+  ["onay", "sözü ben tut*"], ["el", "babama götür*|yanına al*|yardım et*|teslim et*|okşa*|elini uzat*|koluna al*|tasmasını*|adamın yap*|sen de dene$"], ["ayak", "yol|yola|yolu|yolunu|kuleye*|^kalk"],
+];
+const ZEN = [
+  ["kumsaati", "minutes$|minute$|calendar*"], ["kos", "dash into*|save the apprentice*"], ["kapi", "tunnel*|come to the palace*|return to the palace*"], ["goz", "shadow|into the light|expose*"], ["sir", "keep it for yourself|keep it to yourself|hide*"], ["sifa", "poison*"], ["tabak", "break your fast*"],
+  ["lale", "sapling*|^let him go*|^let her go*|leave him alone*|leave her alone*"], ["kalkan", "the guards|^support*|^keep the peace*|stay out of*|we will resist*"], ["kilic", "^declare war*|let the war go*"], ["cekic", "torn down*|rebuild*|^plant the banners*|hall's keeper*|mimar*"], ["yildiz", "horoscope*|ring"],
+  ["terazi", "the law*"], ["mum", "^burn*|remember your grandfather*"], ["kitap", "abjad*|survey*"], ["kese", "^sell*|spending*|farm out*"], ["hediye", "give to someone*"], ["konus", "howl together*"], ["zar", "^play*|now you play$"], ["kazan", "^add*"],
+  ["onay", "keep the word*"], ["el", "to my father|take him in*|take her in*|help*|hand him*|hand her*|hand the*|stroke*|reach out*|on your arm*|untie*|your man*|try the ropes*"], ["ayak", "way|route|tower*|^get up"],
+];
+
 // ---------------------------------------------------------------- arama
 const temiz = (s, dil) => " " + String(s).toLocaleLowerCase(dil).replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']+/gu, " ").trim() + " ";
 const kur = L => L.map(([ad, s]) => [ad, s.split("|").map(k => {
@@ -99,7 +113,7 @@ const kur = L => L.map(([ad, s]) => [ad, s.split("|").map(k => {
   return bas && son ? x => x === p : bas ? x => x.startsWith(p) : son ? x => x.endsWith(p) : x => x.includes(p);
 })]);
 const bul = (L, x) => { for (const [ad, T] of L) if (T.some(t => t(x))) return ad; return ""; };
-const S = {}, tablo = (en, karar) => S[(en ? "e" : "t") + (karar ? 1 : 0)] ||= kur(en ? karar ? KEN : EN : karar ? KTR : TR);
+const S = {}, tablo = (en, k) => S[(en ? "e" : "t") + k] ||= kur((en ? [EN, KEN, ZEN] : [TR, KTR, ZTR])[k]);
 export function sozSimge(m, en = isEN) {
   const s = String(m); if (/^\s*★/.test(s)) return "yildiz"; if (/🏹/.test(s)) return "av";
   const x = temiz(s, en ? "en" : "tr"); if (x === " baklava ") return "baklava";
@@ -108,3 +122,4 @@ export function sozSimge(m, en = isEN) {
   return bul(tablo(en, 0), x);
 }
 export const kararSoz = (m, en = isEN) => bul(tablo(en, 1), temiz(m, en ? "en" : "tr"));
+export const zayifSimge = (m, en = isEN) => bul(tablo(en, 2), temiz(m, en ? "en" : "tr")) || (/\?\s*$/.test(m) ? "konus" : "");

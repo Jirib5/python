@@ -27,7 +27,7 @@ import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
 import { writeLetter, RECIPIENTS, TONES, recipients } from "./letters.js";
 import { useTalk } from "./talks.js";
-import { clues, CLUE_TEXT } from "./story.js";
+import { clues, CLUE_KISA } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
 import { mapPending, mapNewsTitle } from "./harita.js";
 import { openShelf } from "./shelf.js";
@@ -172,36 +172,36 @@ SCENES.oda = () => {
   }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)
   { const en0 = sc.enter; sc.enter = () => { en0(); if (R.autoDeduce) { R.autoDeduce = false; if (ch() === 2 && !c().tahmin_dogru && clues() >= 3 && !flag("tahmin_dene")) deduce(); } }; }
-  const knownClues = () => Object.keys(CLUE_TEXT).filter(k => c()[k]).map(k => "• " + CLUE_TEXT[k]).join("\n");
+  const knownClues = () => Object.keys(CLUE_KISA).filter(k => c()[k]).map(k => "• " + CLUE_KISA[k]).join("\n");
   async function deduce() {
     if (hooks.kavgaBitir) await hooks.kavgaBitir();   // son parça yerine oturmadan önce taht kavgası yaşanmış olur
     const r = await sc.run({ title: _t("İpuçlarını birleştiriyorsun"), minutes: 20, kind: "zihinsel", mental: 4, physical: 0, traits: { zeka: .3, siyasi: .2, gozlem: .1 } });
     if (c().tahmin) return whyStep(r);
-    sc.setText(withGains(_t("Yazı masana oturup bildiklerini alt alta yazıyorsun:\n\n") + knownClues() + _t("\n\nBaban nereye gidiyor?"), r));
+    sc.setText(_t("Yazı masana oturup bildiklerini alt alta yazıyorsun:\n\n") + knownClues() + _t("\n\nBaban nereye gidiyor?"));   // kazanç, cevaptan sonra yazılır: şıklar ekrana sığsın
     sc.setChoices([
-      { text: _t("Zigetvar'a, dedenin ordusuna"), fn: () => wrong(_t("Ordu Tuna'nın ötesinde, kuzeyde. Baban orduya gidecek olsaydı bu kadar gizli gitmez, yanına asker alırdı.")) },
-      { text: _t("İstanbul'a"), fn: rightPlace },
-      { text: _t("Manisa'ya, ağabeyin Murad'ın yanına"), fn: () => wrong(_t("Ağabeyini görmeye giden adam gece yarısı gizlice çıkıp menzil menzil at değiştirmez.")) },
-      { text: _t("Bursa'ya"), fn: () => wrong(_t("Bursa yolun üstünde, evet. Ama Seyis Hasan'a \"Bursa'da bile durmayacağım\" demiş. Yol daha ileri gidiyor olmalı.")) },
+      { text: _t("Zigetvar'a, dedenin ordusuna"), sik: 1, fn: () => wrong(_t("Ordu Tuna'nın ötesinde, kuzeyde. Baban orduya gidecek olsaydı bu kadar gizli gitmez, yanına asker alırdı."), r) },
+      { text: _t("İstanbul'a"), sik: 1, fn: () => rightPlace(r) },
+      { text: _t("Manisa'ya, ağabeyin Murad'ın yanına"), sik: 1, fn: () => wrong(_t("Ağabeyini görmeye giden adam gece yarısı gizlice çıkıp menzil menzil at değiştirmez."), r) },
+      { text: _t("Bursa'ya"), sik: 1, fn: () => wrong(_t("Bursa yolun üstünde, evet. Ama Seyis Hasan'a \"Bursa'da bile durmayacağım\" demiş. Yol daha ileri gidiyor olmalı."), r) },
     ]);
   }
-  function wrong(why) {
+  function wrong(why, r) {
     setFlag("tahmin_dene");
     journal(_t("İpuçlarını birleştirmeye çalıştın ama bir şey yerine oturmadı."), "gozlem", ["tahmin"]);
-    sc.after(_t("Kâğıda yazdığına bakıyorsun. Bir şey tutmuyor: ") + why + _t("\n\nYarın kafan dinçken yeniden düşün. Belki bir ipucu daha işine yarar."));
+    sc.after(_t("Kâğıda yazdığına bakıyorsun. Bir şey tutmuyor: ") + why + _t("\n\nYarın kafan dinçken yeniden düşün. Belki bir ipucu daha işine yarar."), r);
   }
-  function rightPlace() {
+  function rightPlace(r) {
     c().tahmin = 1;
     journal(_t("İpuçlarını birleştirdin: baban İstanbul'a gidiyor olmalı."), "gozlem", ["tahmin"]);
-    whyStep(null);
+    whyStep(r);
   }
   function whyStep(r) {
     const t = _t("İstanbul. Her şey oraya çıkıyor. Peki bu acele, bu gizlilik neden?");
     sc.setText(r ? withGains(t, r) : t);
     sc.setChoices([
-      { text: _t("Ordu yenildi; baban yardım toplamaya gidiyor"), fn: () => wrongWhy(_t("Ordu yenilseydi haber saklanmazdı. Saray yasa bürünür, camilerde dua okunurdu.")) },
-      { text: _t("Padişah babanı hesap sormaya çağırdı"), fn: () => wrongWhy(_t("Hesap verecek adam gece yarısı menzil menzil at değiştirerek koşmaz; ağır ağır gider, yolu uzatır.")) },
-      { text: _t("Deden vefat etti; baban tahta oturmaya gidiyor"), fn: solved },
+      { text: _t("Ordu yenildi; baban yardım toplamaya gidiyor"), sik: 1, fn: () => wrongWhy(_t("Ordu yenilseydi haber saklanmazdı. Saray yasa bürünür, camilerde dua okunurdu.")) },
+      { text: _t("Padişah babanı hesap sormaya çağırdı"), sik: 1, fn: () => wrongWhy(_t("Hesap verecek adam gece yarısı menzil menzil at değiştirerek koşmaz; ağır ağır gider, yolu uzatır.")) },
+      { text: _t("Deden vefat etti; baban tahta oturmaya gidiyor"), sik: 1, fn: solved },
     ]);
   }
   function wrongWhy(why) {

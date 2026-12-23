@@ -162,7 +162,7 @@ export function makeScene(def) {
       });
     }
     if (!dl) $("sc-narr").innerHTML = parts.story; $("sc-narr").classList.remove("kis");
-    if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">${/gain loss/.test(parts.side) ? _t("Değişim") : _t("Kazandıkların")}</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
+    if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? kutuBas(parts.side) + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
   };
   sc.addText = t => sc.setText(sc.text + t);
   const isExitC = c => cikisMi(c) || c.fn === sc.leave;
@@ -264,14 +264,16 @@ export function giftChoice(sc, who, back) {
   return { text: _t("Hediye ver"), fn: start };
 }
 
+// Kazanç kutusunun başlığı: kayıp da varsa "Değişim", yalnız sağlık ve yorgunluk yazıyorsa "Durumun", "kazanç yok" sözü başlıksız durur
+const kutuBas = side => { const b = /gain loss/.test(side) ? _t("Değişim") : /class="gain"/.test(side) ? _t("Kazandıkların") : /gain stat/.test(side) ? _t("Durumun") : ""; return b && `<span class="sg-l">${b}</span>`; };
 export function gainsText(res) {
   const parts = [];
   for (const id in res.gains) {
     const g = res.gains[id], n = TRAITS.find(t => t.id === id)?.name || id;
-    // Eski ve yeni değer: "Zekâ 12,0 → 12,4"; tam puan atlandıysa yıldızla "★ Zekâ 12 → 13"
+    // Eski ve yeni değer: "Zekâ 12,0 → 12,4"; tam puan atlandıysa yıldızla "★ Zekâ 12 → 13". Düşüş yıldız almaz: "Zekâ 15,0 → 14,9"
     const cur = S.p.traits[id], pre = cur - g, a = Math.floor(pre), b = Math.floor(cur);
     if (Math.abs(g) < 0.05) continue;
-    if (a !== b && typeof cur === "number") parts.push("★ " + n + " " + a + " → " + b);
+    if (g > 0 && a !== b && typeof cur === "number") parts.push("★ " + n + " " + a + " → " + b);
     else if (typeof cur === "number" && num1(pre) !== num1(cur)) parts.push(n + " " + num1(pre) + " → " + num1(cur));
     else parts.push(n + (g > 0 ? " +" : " −"));
   }

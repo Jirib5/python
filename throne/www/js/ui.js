@@ -28,6 +28,7 @@ import { drawFlat } from "./flat.js";
 import { factsAbout, knownFans, knownHaters, srcName, FACTS, whoName } from "./facts.js";
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
+import { simgeSvg } from "./simge.js";
 import { heybeHtml, inBag, rarity, RARITY } from "./heybe.js";
 import { PROFILE } from "./chars.js";
 
@@ -470,6 +471,12 @@ export function drawMapNow() {
   }));
 }
 
+// Bugün'deki resim bulunduğun yerdir: dokununca içeri girilir (kapalıysa, yoldaysan ya da işin varsa düğme yok)
+function heroGir() {
+  const id = S.p.loc, var1 = S.p.state === "uyanik" && !R.travelling && !R.gec && PLACES[id] && !(id === "anne" && dinnerOpen() ? dinnerJoinReason() : placeBlock(id)), yer = var1 ? id : "";
+  if (R.html.gir === yer) return; const g = $("hero-gir"); R.html.gir = yer; g.hidden = !yer; if (!yer) return;
+  g.dataset.arg = yer; g.setAttribute("aria-label", _t("İçeri gir") + ": " + PLACES[yer].name); g.innerHTML = `<span>${simgeSvg("kapi")}${esc(_t("İçeri gir"))}</span>`;
+}
 function heroCaption() {
   const pl = S.p;
   const lines = {
@@ -495,6 +502,7 @@ export function render() {
       if (R.html.side !== R.html.sideNext) { $("hero-side").innerHTML = R.html.sideNext; R.html.side = R.html.sideNext; }
       const cap = heroCaption();
       if (R.html.cap !== cap) { $("hero-cap").innerHTML = cap; R.html.cap = cap; }
+      heroGir();
       drawHero();
     } else if (R.tab === "saray") {
       const v = SCREENS.saray();

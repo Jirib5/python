@@ -1,6 +1,7 @@
 // Küçük simgeler (1.57): her düğmenin yanında ne iş olduğunu gösteren altın çizgili bir simge; kişiyse o kişinin yüzü.
 import { hasTalker, drawTalker } from "./talker.js";
-import { sozSimge, kararSoz } from "./simgesoz.js";
+import { sozSimge, kararSoz, zayifSimge } from "./simgesoz.js";
+import { adiGecen } from "./kimdir.js";
 
 const Y = {
   onay: '<path d="M4 13l5 6L20 5"/>',
@@ -53,6 +54,7 @@ const Y = {
   kalkan: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 7v10M8 11h8"/>',
   basak: '<path d="M12 21V8"/><path d="M12 8c-2-1-2-4 0-6 2 2 2 5 0 6zM12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 18c-3 0-4-2-4-4 3 0 4 2 4 4zM12 18c3 0 4-2 4-4-3 0-4 2-4 4z"/>',
   kumsaati: '<path d="M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9"/><path d="M9 19h6"/>',
+  el: '<path d="M8 21c-1-3-3-5-4.500-7.500-.8-1.500 1.200-2.700 2.300-1.300L8 14V5.500a1.300 1.300 0 0 1 2.600 0V11V4a1.300 1.300 0 0 1 2.600 0v7V5a1.300 1.300 0 0 1 2.600 0v6.500V7.500a1.300 1.300 0 0 1 2.600 0V15c0 3-1 4.500-2 6z"/>',
   baklava: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8l4 4-4 4-4-4z"/>',
 };
 export const simgeSvg = (ad, cls = "") => `<svg class="sm${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${Y[ad] || Y.baklava}</svg>`;
@@ -65,7 +67,8 @@ export function yuzUrl(id) {
   try { const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d"), g = x.createRadialGradient(48, 40, 4, 48, 48, 60); g.addColorStop(0, "#7a2a34"); g.addColorStop(1, "#22060c"); x.fillStyle = g; x.fillRect(0, 0, 96, 96); const s = 172; drawTalker(x, 48, 52 + s * 0.605, s, id, { t: 0.4, expr: "sakin", talk: 0 }); YUZ[id] = c.toDataURL("image/png"); } catch (e) { YUZ[id] = ""; }
   return YUZ[id];
 }
-export function simge(metin, kisi) { const u = kisi && yuzUrl(kisi); return u ? `<i class="sm-k yz"><img alt="" src="${u}"></i>` : `<i class="sm-k">${simgeSvg(simgeAd(metin))}</i>`; }
+// iş belli değilse yazıda adı geçen kişinin yüzü: "Ağabeyin Murad (Manisa)", "Annene ver"
+export function simge(metin, kisi) { const ad = sozSimge(metin), k = kisi || (ad ? null : adiGecen(metin)), u = k && yuzUrl(k); return u ? `<i class="sm-k yz"><img alt="" src="${u}"></i>` : `<i class="sm-k">${simgeSvg(ad || zayifSimge(metin) || "baklava")}</i>`; }
 
 // saltanat kararları: önce sözün kendisi, o da yetmezse en ağır etkisi simgeyi belirler
 const ETKI = { gold: "kese", nizam: "terazi", halk: "lale", pres: "yildiz", ocak: "kilic", ordu: "kilic", asker: "kilic", reaya: "basak", esnaf: "kese", ulema: "cami", saray: "kapi", savas: "kilic", baris: "lale" };

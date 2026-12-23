@@ -15,6 +15,9 @@ export function splitNarr(text) {
   return { story: formatNarr(paras.filter(p => !SIDE.test(p)).join("\n\n")), side: formatNarr((fresh.length ? fresh : side.slice(-1)).join("\n\n")), has: side.length > 0 };
 }
 
+// "Zekâ 15,0 → 14,9" ya da "Zekâ −": kazanç değil, kayıp rozeti
+const deger = s => parseFloat(s.replace(",", "."));
+const dustu = g => { const d = g.match(/([\d.,]+) → ([\d.,]+)$/); return d ? deger(d[2]) < deger(d[1]) : / −$/.test(g); };
 export function formatNarr(text) {
   const paras0 = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   // Bir söz birkaç paragrafa yayılıyorsa her paragrafta ayrı tırnağa al (yoksa ikinci paragraf anlatım gibi küçük görünür)
@@ -31,7 +34,7 @@ export function formatNarr(text) {
   return paras.map(p => {
     let m;
     if ((m = p.match(/^(?:Gelişim|Gains): (.*?)(?: \((.*)\))?$/))) {
-      const chips = m[1].split(", ").map(g => { const k = g.match(/^(.*) ([+−])([\d.,]+)$/); return k ? `<span class="gain${k[2] === "−" ? " loss" : ""}"><b>${k[2]}${esc(k[3])}</b> ${esc(k[1])}</span>` : `<span class="gain">${esc(g)}</span>`; }).join("");
+      const chips = m[1].split(", ").map(g => { const k = g.match(/^(.*) ([+−])([\d.,]+)$/); return k ? `<span class="gain${k[2] === "−" ? " loss" : ""}"><b>${k[2]}${esc(k[3])}</b> ${esc(k[1])}</span>` : `<span class="gain${dustu(g) ? " loss" : ""}">${esc(g)}</span>`; }).join("");
       return `<div class="gains">${chips}${m[2] ? `<span class="gain low">${esc(m[2])}</span>` : ""}</div>`;
     }
     if ((m = p.match(/^(?:Öğrendin|Learned): (.*)$/))) return _t`<div class="clue fact"><b>Öğrendin</b><span>${esc(m[1])}</span></div>`;

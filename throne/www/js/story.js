@@ -15,6 +15,13 @@ export const CLUE_TEXT = {
   ipucu_ahir: _t("Seyis Hasan: yüksüz, çadırsız, en hızlı atlarla gitti; \"Bursa'da bile durmayacağım\" dedi."),
   ipucu_katip: _t("Kâtip: Üsküdar'a kadar bütün menzillere at hazırlansın diye ferman yazıldı; emir padişahtan değil, Sokollu Paşa'nın mektubundan geliyordu."),
 };
+// masa başındaki liste: şıklarla birlikte ekrana sığsın diye kısa
+export const CLUE_KISA = {
+  ipucu_anne: _t("Annen: ordudan mektup geldi; baban okuyunca kıbleye dönüp Fatiha okudu."),
+  ipucu_avlu: _t("Davud: gece, sancak açmadan, üç adamla Bursa yoluna saptı."),
+  ipucu_ahir: _t("Seyis Hasan: yüksüz gitti; ‘Bursa'da bile durmayacağım’ dedi."),
+  ipucu_katip: _t("Kâtip: Üsküdar'a kadar bütün menzillerde at hazırlandı; emir Sokollu Paşa'dandı."),
+};
 const arc = id => (((S.w.arcs || {})[id]) || {}).st || 0;
 const sentTo = (id, since = 0) => S.w.letters.out.some(l => l.to === id && l.day >= since);
 

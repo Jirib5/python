@@ -2,7 +2,7 @@
 // Dönen: { ben: 1 } oyuncu · { id } tanıdık kişi · { ad } yazıda işi ya da adı geçen biri ("" = belirsiz biri) · { yazi: 1 } okunan mektup, defter · null: belli değil, önceki konuşan sürer.
 // Eskiden İngilizcede cümlede "you" geçince ("Yahya bows before you:") söz oyuncunun ağzından ve sesinden çıkıyordu; "turns to Bayram Agha:" da onu konuşan sanıyordu;
 // Türkçede "Gülümsüyor:" kişi adı gibi baloncuğun başına yazılıyordu.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 
 // kimlik: [Türkçe yazılışları, İngilizce yazılışları]; uzun olan önce yazılır
 const KISI = {
@@ -10,23 +10,23 @@ const KISI = {
   hoca: ["Hoca Sinan Efendi|Sinan Efendi|[Hh]ocan|[Hh]oca(?! Sinan| \\p{Lu}\\p{Ll}+(?![\\p{L}'’]| \\p{Lu}))", "(?:[Yy]our|[Tt]he) (?:tutor|teacher)(?: Sinan Efendi)?|Hoca Sinan Efendi|Sinan Efendi"], ferhad: ["(?:[Tt]alim hocan )?Ferhad Ağa|Ferhad(?! Paşa)", "Ferhad Agha|Ferhad(?! Pasha)|[Yy]our drill master"],
   bostanci: ["(?:Bahçıvan )?Yusuf Usta|Bahçıvan Yusuf|[Bb]ahçıvan", "(?:Gardener )?Yusuf Usta|(?:[Tt]he|[Aa]n) (?:old |elderly )?gardener"], abdi: ["Abdi Efendi|[Kk]ütüphaneci", "Abdi Efendi|[Tt]he librarian"], yahya: ["Yahya", "Yahya"],
   bayram: ["[Kk]ethüda(?: Bayram)? Ağa|Bayram Ağa|[Kk]ethüda(?! Hatun)", "(?:[Tt]he )?[Ss]teward Bayram Agha|Bayram Agha|[Tt]he steward(?!ess)"], kethuda: ["[Kk]ethüda Hatun", "[Tt]he (?:harem )?stewardess|(?:The )?Kethüda Hatun"],
-  katip: ["(?:[Kk]âtip )?Mehmed Efendi|[Kk]âti[pb]", "(?:[Tt]he )?(?:[Ss]cribe|[Cc]lerk) Mehmed Efendi|Mehmed Efendi|(?:[Tt]he|[Aa]) (?:scribe|clerk)"], kadi: ["Kadı(?: Abdülkerim)? Efendi|[Kk]adı", "(?:[Tt]he )?Kadi(?: Abdülkerim)? Efendi|[Tt]he (?:kadi|judge)"],
+  katip: ["(?:[Kk]âtip )?Mehmed Efendi|[Kk]âti[pb]", "(?:[Tt]he )?(?:[Ss]cribe|[Cc]lerk) Mehmed Efendi|Mehmed Efendi|(?:[Tt]he|[Aa]) (?:scribe|clerk)"], kadi: ["Kadı(?: Abdülkerim)? Efendi|[Kk]adı", "(?:[Tt]he )?Kad[ıi](?: Abdülkerim)? Efendi|[Tt]he (?:kad[ıi]|judge)"],
   alaybey: ["(?:Alaybeyi )?Turgut Bey|[Aa]laybeyi", "(?:Alaybeyi )?Turgut Bey|[Tt]he alaybeyi"], subasi: ["(?:Subaşı )?Mahmud Ağa|[Ss]ubaşı", "(?:Subaşı )?Mahmud Agha|[Tt]he subaşı"], hizir: ["(?:Sipahi )?Hızır Bey", "(?:Sipahi )?Hızır Bey"],
-  agop: ["Agop Usta|Agop", "Agop Usta|Agop"], asci: ["Hüseyin Usta|[Aa]şçıbaşı", "(?:Head cook )?Master Hüseyin|Hüseyin Usta|[Tt]he (?:head )?cook"], davud: ["Muhafız Davud|Davud(?! (?:Paşa|Ağa))", "Davud the guard|Guard Davud|Davud(?! (?:Pasha|Agha))"], muhafiz: ["[Mm]uhafızbaşı|[Mm]uhafızların büyüğü", "[Tt]he captain of the guards?|[Tt]he guard captain|[Tt]he head guard|[Tt]he chief guard"],
+  agop: ["Agop Usta|Agop", "Agop Usta|Agop"], asci: ["Hüseyin Usta|[Aa]şçıbaşı", "(?:Head cook )?Hüseyin Usta|[Tt]he (?:head )?cook"], davud: ["Muhafız Davud|Davud(?! (?:Paşa|Ağa))", "Davud the guard|Guard Davud|Davud(?! (?:Pasha|Agha))"], muhafiz: ["[Mm]uhafızbaşı|[Mm]uhafızların büyüğü", "[Tt]he captain of the guards?|[Tt]he guard captain|[Tt]he head guard|[Tt]he chief guard"],
   seyis: ["Seyis Hasan|[Ss]eyis", "Hasan the groom|Groom Hasan|[Tt]he groom"], mahmud: ["Kara Mahmud", "Kara Mahmud"], hamdi: ["Şeyh Hamdi(?: Efendi)?", "(?:[Tt]he preacher )?(?:Şeyh|Sheikh) Hamdi(?: Efendi)?"], musa: ["Attar Musa|[Aa]ttar|Musa(?! \\p{Lu})", "Musa the (?:herbalist|attar|spice seller)|Attar Musa|[Tt]he herbalist|Musa(?! (?:\\p{Lu}|the))"],
   muhtesip: ["[Mm]uhtesip(?: Hüseyin Ağa)?", "[Tt]he (?:muhtesib|muhtesip|(?:market )?inspector)|(?:Muhtesib|Market inspector) Hüseyin Agha"], omer: ["Hacı Ömer|Ömer", "Hajji Ömer|Ömer"], ali: ["Çırak Ali|Ali(?! \\p{Lu})", "Ali the apprentice|Apprentice Ali|Ali(?! (?:\\p{Lu}|the))"], bali: ["Sipahi Bali|Bali", "Sipahi Bali|Bali"],
   dervis: ["[Dd]erviş(?! \\p{Lu})", "[Tt]he (?:old )?dervish"], muderris: ["Müderris(?: Lütfullah Efendi)?|müderris|Lütfullah Efendi", "(?:Professor )?Lütfullah Efendi|(?:[Tt]he|[Aa]) (?:young )?professor"], tuccar: ["Hâce Ferruh|Ferruh", "(?:Hâce |Khwaja )?(?:Farrukh|Ferruh)"],
-  hekim: ["[Hh]ekim Mahmud Efendi|[Hh]ekimbaşı|[Hh]ekim", "(?:Hekim|Physician) Mahmud Efendi|[Tt]he (?:chief )?physician"], sokollu: ["Sokollu Mehmed Paşa|Sokollu Paşa|Sokollu(?! \\p{Lu})", "Sokollu Mehmed Pasha|Sokollu Pasha|Sokollu(?! \\p{Lu})"], murad: ["[Aa]ğabeyin Murad|[Aa]ğabeyin(?! Murad)|Şehzade Murad", "[Yy]our (?:elder |older |big )?brother(?: Murad)?|Prince Murad"], ismihan: ["[Aa]blan|İsmihan(?: Sultan)?", "[Yy]our (?:elder |older |big )?sister|İsmihan(?: Sultan)?"],
+  hekim: ["[Hh]ekim Mahmud Efendi|[Hh]ekimbaşı|[Hh]ekim", "(?:Hekim|Physician) Mahmud Efendi|[Tt]he (?:chief )?physician"], sokollu: ["Sokollu Mehmed Paşa|Sokollu Paşa|Sokollu(?! \\p{Lu})", "Sokollu Mehmed Pasha|Sokollu Pasha|Sokollu(?! \\p{Lu})"], murad: ["[Aa]ğabeyin Murad|[Aa]ğabeyin(?! Murad)|Şehzade Murad", "[Yy]our (?:elder |older |big )?brother(?!-in-law)(?: Murad)?|Prince Murad"], ismihan: ["[Aa]blan|İsmihan(?: Sultan)?", "[Yy]our (?:elder |older |big )?sister|İsmihan(?: Sultan)?"],
   yoruk: ["Karaca Bey|Yörük beyi", "Karaca Bey|(?:[Tt]he|[Aa]) (?:\\p{Ll}+ )?Yörük chief"], kerem: ["Kerem", "Kerem"], huseyin: ["Hüseyin Ağa", "Hüseyin Agha"], ulak: ["[Uu]lak", "[Tt]he courier"], talebe: ["[Tt]alebe", "(?:[Tt]he|[Aa]) (?:young |madrasa )?student"], kervanci: ["[Kk]ervancı(?:başı)?|[Kk]ervanbaşı(?: Yakub)?", "(?:[Tt]he )?[Cc]aravan (?:master|leader)(?: Yakub)?|(?:[Tt]he|[Aa]) caravan(?:n?er|eer)"], arzuhalci: ["(?<!(?:kadın|dul) )[Kk]öylü(?! (?:kadın|kız|çocuk))", "(?:[Tt]he|[Aa]n?) (?:villager|peasant)"],
 };
 const KADIN = new Set(["anne", "ismihan", "kethuda"]);
 // adları başka yerde (CHAR, INFORMANTS, LOOKS) yazılı olmayanlar
-export const KISI_AD = { omer: _t("Hacı Ömer"), dervis: _t("Derviş"), kadi: _t("Kadı"), alaybey: _t("Alaybeyi"), subasi: _t("Subaşı"), bayram: _t("Bayram Ağa"), tuccar: _t("Hâce Ferruh"), yoruk: _t("Karaca Bey"), muderris: _t("Müderris"), agop: _t("Agop Usta"), hizir: _t("Hızır Bey"), ulak: _t("Ulak"), kerem: _t("Kerem"), huseyin: _t("Hüseyin Ağa") };
+export const KISI_AD = { yahya: _t("Yahya"), omer: _t("Hacı Ömer"), dervis: _t("Derviş"), kadi: _t("Kadı"), alaybey: _t("Alaybeyi"), subasi: _t("Subaşı"), bayram: _t("Bayram Ağa"), tuccar: _t("Hâce Ferruh"), yoruk: _t("Karaca Bey"), muderris: _t("Müderris"), agop: _t("Agop Usta"), hizir: _t("Hızır Bey"), ulak: _t("Ulak"), kerem: _t("Kerem"), huseyin: _t("Hüseyin Ağa") };
 // adsız kişiler: işi baloncuğun başına yazılır; son satırdakiler belirsizdir, ad yazılmaz
 const IS_TR = "kasap çırağı|fırıncı çırağı|demirci çırağı|berber çırağı|bakkal çırağı|çavuş|muhafız|nöbetçi|sipahi|ihtiyar|ihtiyarı|adam|kadın|çocuk|oğlan|kız|tüccar|imam|vaiz|usta|çırak|cariye|kalfa|kalfası|hizmetkâr|asker|yeniçeri|elçi|şair|meddah|dilenci|balıkçı|gemici|kaptan|falcı|berber|tellak|hamamcı|bakkal|kaftancı|terzi|demirci|kuyumcu|çoban|haberci|davacı|sahibi|ağa|dul|mimar|bezzaz|ekmekçi|hayalî|semerci|deveci|mütevelli|papazı|manav|kahveci|sarraf|gözcü|papaz|hademe|ebe|dadı|bekçi|değirmenci|fırıncı|kasap|hamal";
 const BOS_TR = "kalabalık|herkes|biri|birisi|öteki|öbürü|halk|bir ses|sesler";
 const IS_EN = "usher|çavuş|guard|sentry|sipahi|old man|man|elder|woman|boy|lad|girl|child|merchant|trader|imam|preacher|master|apprentice|maid|servant|soldier|janissary|envoy|poet|storyteller|beggar|fisherman|sailor|captain|fortune-teller|barber|bath attendant|attendant|grocer|kaftan maker|tailor|blacksmith|smith|jeweller|shepherd|messenger|plaintiff|owner|agha|widow|architect|draper|puppet master|saddler|camel driver|cameleer|trustee|greengrocer|coffee seller|moneychanger|lookout|priest|midwife|nurse|watchman|miller|baker|butcher|porter";
-const BOS_EN = "crowd|people|someone|somebody|another|the other|voices?|one of them|everyone";
+const BOS_EN = "crowd|people|someone|somebody|another|the other|voices?(?! lowered)|one of (?:them|the \\p{L}+|your \\p{L}+)|one(?= (?:says|asks|laughs|whispers|shouts|calls))|everyone";
 const KAD_AD = /kadın|kız|cariye|kalfa|dul|ebe|dadı|woman|girl|maid|widow|midwife|nurse/i;
 const UNVAN = "Paşa|Ağa|Bey|Efendi|Usta|Hatun|Sultan|Çelebi|Reis|Kalfa|Dede|Nine|Çavuş", UNVEN = "Pasha|Agha|Bey|Efendi|Usta|Hatun|Sultan|Çelebi|Reis|Kalfa|Dede|Çavuş", ON = "Hacı|Hajji|Kör|Blind|Deli|Kara|Şeyh|Sheikh|Koca|Topal|Aşçı|Kervanbaşı|Sipahi|Çavuş|Şehzade|Prince|Kasap|Berber|Reis|Rum|Yörük|Tatar";
 const SOYLE = "diyor|dedi|soruyor|sordu|fısıldıyor|bağırıyor|sesleniyor|mırıldanıyor|ekliyor|söylüyor|cevap veriyor|haykırıyor|söyleniyor", SAY = "say|ask|answer|reply|whisper|call(?: out)?|shout|murmur|add|repeat|tell|cry|mutter|explain|order|warn|promise|swear|declare|announce";
@@ -45,6 +45,12 @@ const EN = Object.entries(KISI).map(([id, [, e]]) => [id, R(`(${BAS})(?:${e})${E
 const EN_EY = Object.entries(KISI).map(([id, [, e]]) => [id, R(`(?<![\\p{L}'’])(?:${e})(?= (?:\\w+ly )?\\p{Ll}+(?:s|ed)(?!\\p{L}))`)]);
 const EN_IS = R(`(${BAS})((?:[Tt]he|[Aa]n?|[Oo]ne) (?:[\\p{L}'’-]+ ){0,3}?(?:${IS_EN}))${EN_S}`), EN_BOS = R(`(${BAS})(?:[Tt]he |[Aa]n? )?(${BOS_EN})(?!\\p{L})|()the (whole (?:market|city|palace|town|street))(?= \\p{Ll}+)`, "giu"), EN_AD = R(`(${BAS})((?:(?:${ON}) )?\\p{Lu}\\p{Ll}+ (?:${UNVEN})|(?:${ON}) \\p{Lu}\\p{Ll}+(?: al-\\p{Lu}\\p{Ll}+)?|Hüsrev|(?!(?:As|When|While|After|Before|Until|Once|If|And|But|Then|So) )\\p{Lu}\\p{Ll}+ the (?:${IS_EN}|cook))${EN_S}`), EN_ZAMIR = R(`(${BAS})(he|she|they|you)\\b|(?<=\\s)()(he|she|they)(?= (?:\\w+ly )?(?:says|asks|answers|replies|whispers|calls|shouts|adds|murmurs)\\b)`, "giu");
 const ALT_RE = R(`^(?:${ALT}),?\\s+$`, "u");
+// Yazıda adı geçen tanıdık kişi (düğmeye yüzü konur): ilk geçen; "Kâtiple Sokollu Paşa'ya" → Sokollu (birlikte gidilen değil, gidilen kişi)
+export function adiGecen(m, en = isEN) {
+  let ilk = null; const s = String(m);
+  for (const [id, , r] of en ? EN : TR) { r.lastIndex = 0; const x = r.exec(s); if (!x) continue; const ara = en ? /(?:through|with) (?:the )?$/.test(s.slice(0, x.index)) : /l[ae]$/.test(x[0]), k = x.index + (ara ? 1000 : 0); if (!ilk || k < ilk[0] || k === ilk[0] && x[0].length > ilk[2]) ilk = [k, id, x[0].length]; }
+  return ilk && ilk[1];
+}
 
 const buyut = s => s.charAt(0).toLocaleUpperCase(/^[iı]/.test(s) && /[çğışöü]|^i[hm]/.test(s) ? "tr" : undefined) + s.slice(1);
 const kisalt = s => { while (s.length > 22 && s.includes(" ")) s = s.replace(/^\S+\s+/, ""); return s; };   // "Lower village's white-bearded elder" baloncuğa ve isim levhasına sığmaz
@@ -81,7 +87,9 @@ const cumleler = s => s.replace(/\s+/g, " ").trim().split(/(?<=[.!?…])\s+/).fi
 const BEN_ON_TR = R(`(?:(?:${SOYLE})sun(?: ki)?|(?<!\\p{L})(?:dedin|sordun|dersin|[Ss]en))\\s*[:,]\\s*$`, "u"), BEN_ARKA_TR = R(`^\\s*,?\\s*(?:diye\\s+)?(?:(?:${SOYLE})sun|dedin|sordun)`, "u");
 const BEN_ON_EN = R(`(?:^|[.!?…,;]\\s+|\\b(?:and|then|but) )[Yy]ou (?:\\w+ly |just |only |then )?(?:${SAY})\\b(?![^.!?]*,\\s+(?:and |then |but )?(?:he|she|they|your|the|\\p{Lu}\\p{Ll}+)\\s)[^.!?]*[:,]\\s*$|(?:^|\\s)You\\s*:\\s*$`, "u"), BEN_ARKA_EN = R(`^\\s*,?\\s*you (?:${SAY})\\b`, "iu");
 const ARKA_TR = R(`^\\s*,?\\s*(?:diye\\s+)?(?:${SOYLE})\\s+(?=\\p{L})`, "u"), ARKA_EN = R(`^\\s*,?\\s*(?:${SAY.replace(/\(\?: out\)\?/, "").replace(/cry/, "crie").replace(/reply/, "replie").replace(/\|/g, "s|")}s|said|told|asked|answered|replied|cried)(?: out)?\\s+(?=\\p{L})`, "u");
-const YAZI = { tr: /(?<!\p{L})(?:mektu[pb]|defter|yazı|kâğı[td]|not(?!\p{L})|not[au]n?|sayfa|kita[pb]|satır|kitabe|pusula|levha|ferman|beyit|beyt|şiir|dörtlük)\p{L}*/iu, en: /\b(?:handwriting|letters?|notes?|pages?|books?|(?<!'s )lines?|inscription|paper|register|ledger|message|verse|poem|couplet|decree|sign|reads|written|wrote)\b/i };
+// "…," your father says. · "…?" a guard asks. (küçük harfle başlar: büyük harfle yeni cümle başlıyor olabilir)
+const ARKA_EN2 = R(`^\\s*,?\\s*((?:your|the|an?|one)\\s[^.,;:"“!?]{2,40}?)\\s+(?:${SAY.replace(/\(\?: out\)\?/, "").replace(/cry/, "crie").replace(/reply/, "replie").replace(/\|/g, "s|")}s|said|asked|answered|replied|cried)(?!\\p{L})`, "u");
+const YAZI = { tr: /(?<!\p{L})(?:mektu[pb]|defter|yazı|kâğı[td]|not(?!\p{L})|not[au]n?|sayfa|kita[pb]|satır|kitabe|pusula|levha|ferman|beyit|beyt|şiir|dörtlük)\p{L}*|yazdı(?=\s*:)/iu, en: /\b(?:handwriting|letters?|notes?|pages?|books?|(?<!'s )lines?|inscription|paper|register|ledger|message|verse|poem|couplet|decree|sign|reads|written|wrote|notebook|writing|on the back)\b/i };
 const ETIKET = /^((?:\p{Lu}[\p{L}'’.]*)(?:\s+(?:\p{Lu}[\p{L}'’.]*|messenger|guard|sipahi|man|woman|boy|girl)){0,2})\s*:$/u, DEGIL = /^(?:Sonra|Ardından|Sonunda|Derken|Fısıltıyla|Usulca|Yavaşça|Then|Finally|Softly|Quietly|Later|Next|And|But|He|She|They|It|You|Sen)$|(?:yor|yorlar|erek|arak|[dt][ıiuü]|tada|terde|tede|tupta)$/u;
 
 // yok: bu yazıda kişi sayılmayacak kimlik (Nasreddin Hoca fıkrasında "Hoca", şehzadenin hocası değildir)
@@ -89,7 +97,8 @@ export function kimdir(once, sonra, en, yok = "") {
   if (yok) { const f = x => (yok === "hoca" ? String(x || "").replace(/(?:Nasreddin )?(?:Hoca|Hodja)(?!\p{Ll})/gu, "Fıkradaki") : x); once = f(once); sonra = f(sonra); }
   const a = String(sonra || ""), b = String(once || "");
   if ((en ? BEN_ARKA_EN : BEN_ARKA_TR).test(a)) return { ben: 1 };
-  const m = a.match(en ? ARKA_EN : ARKA_TR); if (m) { const k = ozne(a.slice(m[0].length).split(/[.,;:"“!?]/)[0], en); if (k && k.r) return unvanli(k.r, b, en); }
+  const m = a.match(en ? ARKA_EN : ARKA_TR), m2 = en && !m && a.match(ARKA_EN2); if (m2) { const k = ozne(m2[1], en); if (k && k.r) return unvanli(k.r, b, en); }
+  if (m) { const k = ozne(a.slice(m[0].length).split(/[.,;:"“!?]/)[0], en); if (k && k.r) return unvanli(k.r, b, en); }
   if ((en ? BEN_ON_EN : BEN_ON_TR).test(b)) return { ben: 1 };
   const C = cumleler(b), zm = en ? ((a.match(/^\s*,?\s*(he|she|they) (?:\w+ly )?(?:says?|said|asks?|asked|answers?|answered|repl(?:y|ies|ied)|whispers?|whispered|adds?|added|calls?|called)\b/i) || [])[1] || "").toLowerCase() : ""; if (!C.length) return null;
   const son = C[C.length - 1], acik = /[:,]$/.test(son), o = ozne(son, en); if (o && o.r) return unvanli(o.r, b, en);

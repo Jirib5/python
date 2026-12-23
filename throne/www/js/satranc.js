@@ -132,7 +132,7 @@ function alinan(b, beyaz) {
 export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2, lines = {}, konum = null } = {}) {
   const ui = overlay("chess", opp, oppName, _t("Satranç"));
   let b = (konum || START).split("").concat(konum ? "" : "KQkq", "-"), sel = -1, moves = 0, last = null, over = false, think = false, tut = null, vurT = 0, yatan = -1;
-  const L = { start: _t("Buyur, şehzadem. Beyazlar senin; ilk hamle sizden."), check: _t("Şah!"), took: _t("Hmm. Bu taşı vermemeliydim."), win: _t("Şah mat. Bugün akıl benden yanaydı."), lose: _t("Şah mat… Tebrik ederim, şehzadem."), ...lines };
+  const L = { start: _t("Buyurun, şehzadem. Beyazlar sizin; ilk hamle de sizden."), check: _t("Şah!"), took: _t("Hmm. Bu taşı vermemeliydim."), win: _t("Şah mat. Bugün akıl benden yanaydı."), lose: _t("Şah mat… Tebrik ederim, şehzadem."), ...lines };
   // Kareler bir kez kurulur, sonra yalnız değişen kare yenilenir: parmağın altındaki kare silinirse bazı telefonlar dokunuşu düşürüyordu
   const fl = "abcdefgh".split("").map(x => `<i>${x}</i>`).join(""), rk = [8, 7, 6, 5, 4, 3, 2, 1].map(x => `<i>${x}</i>`).join("");
   let h = ""; for (let i = 0; i < 64; i++) h += `<button type="button" data-sq="${i}"></button>`;

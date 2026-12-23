@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.4: Yüzler, simgeler ve sonuç kutuları iki dilde aynı
+
+- **Sonuç kutusu doğru başlıkla:** kaybettiğin puan kırmızı ve "Değişim" başlığıyla, sağlık durumun "Durumun" başlığıyla yazılır; yalnız kazandıkların "Kazandıkların"da durur.
+- **Yüzler iki dilde aynı:** konuşan kişinin yüzü söylediği söze göre değişir; Türkçede gülen, İngilizcede de güler.
+- **Düğmelerde anlamlı simge:** kişiyle ilgili düğmede o kişinin yüzü, işle ilgili olanda işin simgesi var; boş baklava simgesi azaldı. Hamam düğmelerinde hamam tası.
+- **"Baban nereye gidiyor?" sorusu:** simge artık doğru cevabı ele vermiyor (A, B, C, D), ipuçları kısaldı, şıklar telefonda ekrana sığıyor.
+- **Bugün sayfasındaki resme dokun, içeri gir:** resim bulunduğun yerdir; köşesinde "İçeri gir" yazar. Kapalı yerde ve yoldayken çıkmaz.
+- **Yahya'nın adı** konuşurken baloncukta ve altında yazıyor.
+- **İngilizce:** herkes tek adla geçiyor (Hüseyin Usta, Hasan the groom, Mehmed Efendi the scribe…); sözü söyleyen kişi daha doğru bulunuyor.
+
 ## 2.5.3: Kim neredeyse resimde de orada
 
 - **Resimde kim varsa menüde de o var:** konuşabileceğin kişi resimde durur, durmayanla konuşulmaz. Baban ikindide bahçedeki gölgelikte musahipleriyle oturur, Hoca Sinan Efendi ikindiden sonra kütüphanededir, Ferhad Ağa ve Sipahi Bali talim meydanında, Hacı Ömer sandıklarıyla avludadır. Herkes kendi saatinde gelir, saati dolunca gider.

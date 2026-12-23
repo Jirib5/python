@@ -224,7 +224,7 @@ const EVENTS = [
           const s = st("satranc"), p = s.puan || 0;
           if (s.resigned) { return _t`Taşlarını topluyorsun. Ferruh gülümsüyor: "Akıllı adam bilmediği savaşı uzatmaz. Yine gelin, şehzadem."`; }
           if (s.beraber) { return _t`Ferruh elini uzatıyor: "Kabul. Akıllı adam bilmediği savaşı uzatmaz." Muhafızlar alkışlıyor.`; }
-          if (p >= 2) { s.kazandi = 1; grant("ipek_mendil"); addItibar(1, _t("Satrançta Tebrizli tüccarı yendin:")); return _t`"Şah mat." Avluda bir an sessizlik, sonra muhafızlar bağırıyor! Ferruh şahını eğip çekiyor, sonra koynundan ince bir Tebriz ipeği mendil çıkarıyor: "Söz sözdür, şehzadem. Tebriz'de anlatacağım: Kütahya'da bir çocuk beni yendi."`; }
+          if (p >= 2) { s.kazandi = 1; grant("ipek_mendil"); addItibar(1, _t("Satrançta Tebrizli tüccarı yendin:")); return _t`"Şah mat." Avluda bir an sessizlik, sonra muhafızlar sevinçle bağırıyor! Ferruh şahını eğip çekiyor, sonra koynundan ince bir Tebriz ipeği mendil çıkarıyor: "Söz sözdür, şehzadem. Tebriz'de anlatacağım: Kütahya'da bir çocuk beni yendi."`; }
           return p >= 1 ? _t`Son hamlede şahın kaçıyor; oyun berabere bitiyor. Ferruh başını eğiyor: "İyi oynadınız. Bir dahaki sefere tuzağıma da düşmezsiniz."` : _t`Ferruh'un şahı ellerinin arasından kayıp gidiyor; üç hamle sonra mat oluyorsun. "Kaybetmek de öğretir, şehzadem. Ben otuz yıl kaybettim."`;
         },
         c: [
