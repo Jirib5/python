@@ -46,6 +46,7 @@ import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
 import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
+import { kubbeSayfa, kubbeCiz, kubbeTut, kubbeBirak, kubbeIs } from "./kubbealti.js";
 import { kislaSayfa, kislaCiz, kislaTut, kislaBirak, kislaTepki, kislaIs } from "./kisla.js";
 import { kasaSayfa, kasaCiz, kasaKaydir, kasaTut, kasaIs } from "./kasa.js";
 import { aileSayfa, aileCiz, aileIs, aileOyun, aileSevin, aileBirak } from "./aile.js";
@@ -291,6 +292,7 @@ function loop(now) {
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
+    const kb = document.getElementById("kb-cv"); if (kb && U.sek === "divan" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(kb); kubbeCiz(kb, ctx, w, h, t, G, act); }
     const kl = document.getElementById("kl-cv"); if (kl && U.sek === "ocak" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(kl); kislaCiz(kl, ctx, w, h, t, G, act); }
     const ks = document.getElementById("ks-cv"); if (ks && U.sek === "hazine" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ks); kasaCiz(ks, ctx, w, h, t, G, act); }
     const al = document.getElementById("al-cv"); if (al && U.sek === "harem" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(al); aileCiz(al, ctx, w, h, t, G, act); }
@@ -772,7 +774,7 @@ const NAV_ICO = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 // Şehzade ekranıyla aynı düzen: üst çubuk, solda sekmeler, ortada sayfa
-const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, ordu: 1, devlet: 1 };
+const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, divan: 1, ordu: 1, devlet: 1 };
 Object.assign(NAV_ICO, {
   bugun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   imar: '<path d="M3 21h11M5 21V11l4-3 4 3v10M8 21v-5h2v5"/><path d="M19 21V4M19 5h-9M12 5v3M16 21h5M19 8l-3-3"/>',
@@ -783,7 +785,7 @@ const ico = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` c
 // ★ iş varken: yazı yerine kartın kendisi parlar
 function yildizGoster() { sayfaAc("bugun"); sound("tik"); const l = document.querySelector("#rw-sayfa li.star"); if (l) { l.classList.remove("sd-parla"); void l.offsetWidth; l.classList.add("sd-parla"); l.scrollIntoView({ block: "nearest" }); } }
 function sayfaAc(s) {
-  if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak();
+  if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak(); kubbeBirak();
   el("rw-side").classList.remove("open"); U.sel = null; U.sek = s; U.navOn = s;
   if (s === "saray" && !U.daire) U.daire = "divan";
   const y = el("rw-sayfa"); if (y) { y.dataset.h = ""; y.scrollTop = 0; }
@@ -791,9 +793,9 @@ function sayfaAc(s) {
 }
 function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
-  const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
+  const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
   el("realm").dataset.sek = s; y.className = "sd-" + s;
-  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
+  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
@@ -822,7 +824,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || kanatOn() || dumenOn() || lagimOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || kanatOn() || dumenOn() || lagimOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -835,7 +837,7 @@ function navTick(only) {
   if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= AY_MS) { flowT = 0; nextMonth(); } }
   const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / AY_MS) * 100) + "%";
   if (ub) ub.classList.toggle("paused", !FLOW.on || blocked);
-  const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = on0 === "hazine" || on0 === "ocak" ? "devlet" : on0;
+  const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = ["hazine", "ocak", "divan"].includes(on0) ? "devlet" : on0;
   const B = U.bdg || {}, DOT = { bugun: U.sek !== "bugun" && G && bekleyen(G).l.length, devlet: B.hazine || B.divan || B.ocak, ordu: B.selam && B.selam.t === "⚔", harem: B.harem };
   for (const x of nv.querySelectorAll(".rn-b")) { x.classList.toggle("on", x.dataset.nav === on); x.classList.toggle("dot", !!DOT[x.dataset.nav]); }
 }
@@ -1232,6 +1234,7 @@ function genModal(aid) {
   modal(_t("Serdar seç"), _t`<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="rw-table">${rows}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
 }
 function courtAct(kind, id) {
+  const eski = !$("modal").hidden, don = () => { if (eski) courtModal(); };   // sayfadan basıldıysa eski pencere açılmaz
   if (kind === "hasihsan") { const e = hasIhsan(G); toast(e || _t("Has odabaşı ihsanı aldı; sadakati arttı.")); sound(e ? "hit" : "coin"); }
   if (kind === "hasyeni") { newHas(G); toast(_t`${G.court.has.name} has odabaşı oldu.`); sound("chime"); }
   if (kind === "talim") { const e = drill(G); toast(e || _t("Atmeydanı'nda talim yapıldı. Ocağın disiplini arttı.")); sound(e ? "hit" : "chime"); }
@@ -1262,10 +1265,10 @@ function courtAct(kind, id) {
   if (kind === "azl") { dismiss(G, id); toast(PASHAS[id].short + _t(" azledildi.")); sound("page"); }
   if (kind === "katl") {
     return modal(_t("Siyaseten katl?"), PASHAS[id].name + _t(" idam edilecek ve malına el konulacak. Diğer paşalar korkuya kapılır; sadakatleri düşer."), [
-      { text: _t("Emri ver"), main: true, fn: () => { const loot = execute(G, id); toast(PASHAS[id].short + _t(" idam edildi. Hazineye ") + loot + _t(" bin altın.")); sound("hit"); saveRealm(); renderAll(); courtModal(); } },
-      { text: _t("Vazgeç"), small: true, fn: () => courtModal() }]);
+      { text: _t("Emri ver"), main: true, fn: () => { const loot = execute(G, id); toast(PASHAS[id].short + _t(" idam edildi. Hazineye ") + loot + _t(" bin altın.")); sound("hit"); saveRealm(); renderAll(); don(); } },
+      { text: _t("Vazgeç"), small: true, fn: don }]);
   }
-  saveRealm(); renderAll(); courtModal();
+  saveRealm(); renderAll(); don();
 }
 function renderNews() {
   if (!G) return;
@@ -1537,7 +1540,10 @@ function act0(name, arg) {
   if (name === "states") return statesModal();
   if (name === "chron") return chronModal();
   if (name === "myarmies") return myArmiesModal();
-  if (name === "court") return courtModal();
+  if (name === "court") { if (!el("realm").classList.contains("rw-palace") || !alivePashas(G).length) return courtModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("divan"); }
+  if (name === "court-tam") { if (arg) hubSet("divan", arg); return courtModal(); }
+  if (name === "kb-ver") { const i = arg.indexOf(":"); return courtAct(arg.slice(0, i), arg.slice(i + 1)); }
+  if (name.startsWith("kb-")) { const m = kubbeIs(G, name, arg); if (m) { toast(m); sound("nefes"); saveRealm(); } return renderAll(); }
   if (name === "halk") return G.court ? halkModal() : null;
   if (name === "harem") { if (!G.court) return null; if (!G.court.sehzade || !el("realm").classList.contains("rw-palace")) return haremModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("harem"); }
   if (name === "al-bitti") { toast(arg); sfx("altin"); saveRealm(); renderAll(); return; }
@@ -1710,6 +1716,7 @@ export function initRealmUI() {
   const pnClick = e => { const hb = e.target.closest("[data-hub]"); if (hb) { e.stopPropagation(); hubClick(hb); sound("click"); return true; } const tp = e.target.closest("[data-tips]"); if (tp) { e.stopPropagation(); toggleTips(); return true; } return false; };
   root.addEventListener("click", e => {
     const hm = e.target.closest("[data-hrm]"); if (hm) return haremBas(hm); if (maliBas(e) || ocakBas(e)) return;
+    const rp = e.target.closest("[data-rwp]"); if (rp) { const [k, id] = rp.dataset.rwp.split(":"); return courtAct(k, id); }
     if (pnClick(e)) return;
     const is = e.target.closest("[data-is]"); if (is) return huzuraAl(+is.dataset.is);
     const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; yakOdak(U.daire); sound("click"); return renderSayfa(); }
