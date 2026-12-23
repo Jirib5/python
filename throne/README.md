@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.74.0: Son düzlük
+
+- **At koşusu son metreye kadar:** geride kalan rakip toparlanır, yarışta iki kez biri atağa kalkar; başa baş bitişte zaman ağırlaşır, kalp sesi duyulur.
+- **Rüzgâr altı:** öndeki atın hemen arkasında kalırsan atın daha az yorulur. Art arda iki kusursuz atlayış bir kamçı kazandırır.
+- **Cirit kritik:** yeşilin ortasındaki altın çizgide atarsan tam göğsünden vurursun: +2, savuşturulamaz.
+- **Kamera:** iki oyunda da kamera hızla sokulur, vuruşta sarsılır, hız çizgileri akar. "Az hareket" ayarında kamera durur.
+- **Düzeltme:** ciritte önceki turun yazısı sonraki turlarda ekranda kalmıyor.
+
 ## 1.73.0: Okun peşinde
 
 - **Okçuluk yeniden:** yay artık kendi elinde; basılı tuttukça kiriş gerilir, kamera hedefe sokulur, nefesin azalınca kalbin duyulur.

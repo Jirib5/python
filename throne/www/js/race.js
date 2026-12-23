@@ -10,6 +10,8 @@ import { sky, hills } from "./flat.js";
 import { ufuk } from "./ufuk.js";
 import { person, ME } from "./life.js";
 import { gallopHorse } from "./anim.js";
+import { azHareket, has } from "./canli.js";
+import { sound } from "./audio.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -39,12 +41,14 @@ export function horseRace(cv, o) {
   const me = mk({ name: _t("Sen"), horse: horse.name, coat: horse.coat, mane: horse.mane, robe: rider.look.robe }, 2, true);
   const rivals = race.rivals.map((r, i) => mk(r, [0, 1, 3][i], false));
   const all = [...rivals, me].sort((a, b) => a.lane - b.lane);
-  const st = { whips: 3, whipped: 0, drops: [], phase: "count", t: 0, t0: performance.now(), hold: false, msgs: [], dust: [], finAt: 0, done: false, falls: 0, clean: 0, perfect: 0, stumbles: 0, endAt: 0 };
+  const st = { whips: 3, whipped: 0, drops: [], phase: "count", t: 0, t0: performance.now(), hold: false, msgs: [], dust: [], finAt: 0, done: false, falls: 0, clean: 0, perfect: 0, stumbles: 0, endAt: 0, seri: 0, atak: 0, kam: 1, agir: 0, yel: 0, nal: 0, par: 0, foto: false };
+  const az = azHareket();
   let raf = 0, last = performance.now();
 
   return new Promise(resolve => {
     R.hold = true;
     const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(st.t - q.at) < 1)) return; st.msgs.push({ text, col, big, at: st.t }); };
+    const yakin = () => rivals.filter(r => r.fin == null && r.down <= 0).sort((a, b) => Math.abs(a.pos - me.pos) - Math.abs(b.pos - me.pos))[0];
     const nextObs = r => obs.find(q => !r.cleared.has(q.x) && q.x > r.pos - 4);
     const winW = v => v * (0.14 + B / 500) * (fx.jump || 1) * (0.8 + horse.uysal / 250) * (0.9 + bond / 500) / slip;
     // ---------- kamçı: üç hak, iki saniyelik ani hız
@@ -67,11 +71,12 @@ export function horseRace(cv, o) {
       const d = q.x - me.pos, err = d - ideal;
       if (Math.abs(err) <= w) {
         me.cleared.add(q.x); st.clean++;
-        if (Math.abs(err) <= w * 0.35) { st.perfect++; me.v *= 1.06; me.nefes = Math.min(100, me.nefes + 4); say(_t("Kusursuz!"), "#E8C27A", 1.2); onEvent("perfect"); }
-        else { say(_t("Temiz atlayış"), "#BFE3A0"); onEvent("jump"); }
+        if (Math.abs(err) <= w * 0.35) { st.perfect++; me.v *= 1.06; me.nefes = Math.min(100, me.nefes + 4); st.agir = 0.55; st.par = performance.now(); st.seri++; say(_t("Kusursuz!"), "#ffe06a", 1.5); if (st.seri % 2 === 0) { st.whips++; say(_t("Art arda kusursuz: kamçı +1"), "#E8C27A", 0.9); } onEvent("perfect"); }
+        else { st.seri = 0; say(_t("Temiz atlayış"), "#BFE3A0"); onEvent("jump"); }
       } else { me.pendingHit = err > 0 ? _t("Erken!") : _t("Geç!"); me.pendingObs = q.x; }
     }
     function stumble(r, kind) {
+      if (r.you) { st.seri = 0; st.sars = performance.now(); }
       const nal = r.you && o.nal;
       r.v *= nal ? 0.55 : 0.38; r.nefes = Math.max(0, r.nefes - 8);
       const pFall = (r.you ? 0.42 * (1 - B / 130) * (fx.fall || 1) * (nal ? 0.7 : 1) : 0.15) * slip;
@@ -86,6 +91,11 @@ export function horseRace(cv, o) {
       st.t += dt;
       if (st.phase === "count") { if (st.t >= 3) { st.phase = "run"; st.t = 0; say(_t("Haydi!"), "#E8C27A", 1.6); onEvent("start"); } return; }
       if (st.phase === "run") st.raceT = st.t;
+      // rüzgâr altı (1.74): öndeki atın hemen arkasında at daha az yorulur
+      st.ruz = me.fin == null && me.down <= 0 && me.v > 10 && rivals.some(r => r.fin == null && r.down <= 0 && r.pos - me.pos > 2.5 && r.pos - me.pos < 13);
+      st.yel += ((st.ruz ? 1 : 0) - st.yel) * Math.min(1, dt * 4);
+      if (st.ruz && !st.ruzde) { st.ruzde = true; say(_t("Rüzgârına girdin: atın az yoruluyor"), "#bfe0f4", 0.85); }
+      if (me.fin == null && me.down <= 0 && me.air <= 0 && me.v > 6 && (st.nal += dt * me.v / 9) > 1) { st.nal = 0; sound("nal"); }
       for (const r of all) {
         if (r.fin != null) { r.v = Math.max(r.top * 0.35, r.v - 10 * dt); r.pos += r.v * dt; r.ph += dt * r.v / 4.5; continue; }
         if (r.down > 0) { r.down -= dt; r.v = 0; r.nefes = Math.min(100, r.nefes + 10 * dt); if (r.down <= 0 && r.you) say(_t("Yeniden eyerde!"), "#CDB894"); continue; }
@@ -100,6 +110,8 @@ export function horseRace(cv, o) {
         if (r.winded && r.nefes >= 30) r.winded = false;
         let target = r.top * 0.8;
         if (r.push && !r.winded) target = r.top * (r.you && prog > 0.75 ? 1 + C / 900 : 1);
+        // geride kalan rakip toparlanır; koşunun iki yerinde yarışın en yakın rakibi atağa kalkar
+        if (!r.you && me.fin == null && me.pos - r.pos > 9) target = r.top * (1 + clamp((me.pos - r.pos - 9) / 160, 0, 0.09));
         if (r.winded) target = Math.min(target, r.top * 0.62);
         if (r.boost > 0) { r.boost -= dt; target = Math.max(target, r.top * 1.2); }
         if (r.you && horse.uysal < 50) { r.wob += dt; target *= 1 + Math.sin(r.wob * 1.7) * (50 - horse.uysal) / 900; }
@@ -107,7 +119,7 @@ export function horseRace(cv, o) {
         r.v += clamp(target - r.v, -acc * dt, acc * dt);
         // nefes
         if (r.push && !r.winded) {
-          r.nefes -= 15 * (1.5 - r.dayan / 100) * (r.you ? (fx.drain || 1) * (1 - D / 600) : 1) * dt;
+          r.nefes -= 15 * (1.5 - r.dayan / 100) * (r.you ? (fx.drain || 1) * (1 - D / 600) * (st.ruz ? 0.62 : 1) : 1) * dt;
           if (r.nefes <= 0) { r.nefes = 0; r.winded = true; if (r.you) { say(_t("Atın soluksuz kaldı!"), "#D9695A"); onEvent("winded"); } }
         } else r.nefes = Math.min(100, r.nefes + (6 + r.dayan / 12) * dt);
         // hareket ve havada kalma
@@ -132,6 +144,7 @@ export function horseRace(cv, o) {
           r.fin = st.t;
           if (r.you) { st.finAt = st.t; st.phase = "end"; onEvent("finish"); }
         }
+        if (!r.you && me.fin == null && st.atak < 2 && prog > [0.5, 0.86][st.atak] && r === yakin()) { st.atak++; r.boost = 1.4; r.winded = false; r.nefes = Math.max(r.nefes, 45); r.atakAt = st.t; say((r.short || r.name.split(" ").pop()) + _t(" atağa kalktı!"), "#ffb08a", 1.1); sound("def"); }
         // toz
         if (r.v > 12 && r.air <= 0 && Math.random() < dt * 30) st.dust.push({ x: r.pos - 4, lane: r.lane, at: st.t, s: 0.6 + Math.random() * 0.6 });
       }
@@ -150,6 +163,12 @@ export function horseRace(cv, o) {
       const camX = st.cam, sx = x => (x - camX) * px;
       const t = (performance.now() - st.t0) / 1000;
       const laneY = i => h * (0.615 + i * 0.062), laneS = i => Math.min(h * 0.19, w * (w < 560 ? 0.19 : 0.14)) * (0.8 + i * 0.07);
+      // kamera (1.74): hızlandıkça sokulur, kusursuz atlayışta ve bitişte yaklaşır, tökezleyince sarsılır
+      const sN = performance.now(), sarsK = st.sars && !az ? Math.max(0, 1 - (sN - st.sars) / 380) : 0;
+      const hK = st.done || st.phase === "count" || az ? 1 : st.foto ? 1.32 : st.agir > 0 ? 1.28 : me.boost > 0 ? 1.13 : 1 + 0.05 * clamp(me.v / me.top, 0, 1);
+      st.kam += (hK - st.kam) * 0.09;
+      const kx = clamp(sx(me.pos), w * 0.1, w * 0.9), ky = laneY(2);
+      ctx.save(); ctx.translate(kx * (1 - st.kam) + Math.sin(sN / 11) * sarsK * h * 0.014, ky * (1 - st.kam) + Math.cos(sN / 14) * sarsK * h * 0.01); ctx.scale(st.kam, st.kam);
       // gökyüzü, dağlar, kale
       sky(ctx, m, 0, 0, w, h * 0.6, t, wet ? 1 : 0);
       hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, camX * px * 0.04);
@@ -201,10 +220,21 @@ export function horseRace(cv, o) {
           gallopHorse(ctx, x, y - air * s * 0.5, s, r.air > 0 ? 0.15 : r.ph, { coat: r.coat, mane: r.mane, tack, speed: 1,
             rider: { ...(r.you ? ME : BINICI[r.lane % 4]), robe: r.robe, trim: r.you ? rider.look.trim : "#e3c06a", plume: r.you ? rider.look.plume : null } });
         }
+        if (!r.you && r.boost > 0) for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; E(ctx, `rgba(255,150,70,${0.5 * (1 - q)})`, x - s * (0.4 + q * 0.6), y - s * (0.1 + 0.12 * i) + Math.sin(i * 9) * s * 0.05, s * 0.07 * (1 - q), s * 0.035 * (1 - q)); }
         if (!r.you && st.phase !== "count") { tag(ctx, r.short || r.name.split(" ").pop(), x, y - s * 1.3, h); }
         if (r.you) { ctx.fillStyle = "#E8C27A"; ctx.beginPath(); ctx.moveTo(x, y - s * 1.32 - air * s * 0.5); ctx.lineTo(x - 7, y - s * 1.45 - air * s * 0.5); ctx.lineTo(x + 7, y - s * 1.45 - air * s * 0.5); ctx.fill(); }
       }
+      // kusursuz atlayışın altın serpintisi
+      { const q = (sN - st.par) / 700; if (st.par && q < 1) { const x = sx(me.pos), y = laneY(2) - laneS(2) * 0.3, R0 = laneS(2); ctx.strokeStyle = `rgba(255,224,120,${0.85 * (1 - q)})`; ctx.lineWidth = R0 * 0.05 * (1 - q); ctx.beginPath(); ctx.ellipse(x, y, R0 * (0.3 + q), R0 * (0.2 + q * 0.6), 0, 0, TAU); ctx.stroke(); for (let i = 0; i < 18; i++) { const g = has(i) * TAU, d = R0 * (0.2 + has(i + 30)) * q; E(ctx, `rgba(255,${205 + i % 3 * 18},100,${1 - q})`, x + Math.cos(g) * d, y + Math.sin(g) * d * 0.7 + q * q * R0 * 0.3, R0 * 0.022, R0 * 0.022); } } }
       rail(ctx, w, h * 0.885, px, camX, 1);
+      ctx.restore();
+      // hız çizgileri ve rüzgâr altı esintisi
+      if (!az && !st.done) {
+        const g = clamp((me.v / me.top - 0.86) * 3, 0, 1) * 0.5 + (me.boost > 0 ? 0.5 : 0), n = Math.round(g * 22); ctx.lineCap = "round";
+        for (let i = 0; i < n; i++) { const q = (has(i * 5) + t * (1.6 + has(i))) % 1, y = h * (0.2 + 0.72 * has(i * 9)), L = w * (0.05 + 0.13 * has(i + 3)); ctx.strokeStyle = `rgba(255,250,232,${0.38 * g * Math.sin(q * Math.PI)})`; ctx.lineWidth = 1 + 1.6 * has(i + 7); ctx.beginPath(); ctx.moveTo(w * 1.15 - q * w * 1.4, y); ctx.lineTo(w * 1.15 - q * w * 1.4 + L, y); ctx.stroke(); }
+        if (st.yel > 0.03) { const x = sx(me.pos), y0 = laneY(2) - laneS(2) * 0.45; for (let i = 0; i < 6; i++) { const q = (i / 6 + t * 1.5) % 1, s = laneS(2), Y = y0 + (i - 2.5) * s * 0.17; ctx.strokeStyle = `rgba(200,232,250,${0.75 * st.yel * Math.sin(q * Math.PI)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + s * (1.3 - q * 1.6), Y); ctx.quadraticCurveTo(x + s * (1 - q * 1.6), Y - s * 0.09, x + s * (0.65 - q * 1.6), Y); ctx.stroke(); } }
+        if (st.foto || st.agir > 0) { const G = ctx.createRadialGradient(w / 2, h * 0.6, h * 0.3, w / 2, h * 0.6, w * 0.7); G.addColorStop(0, "rgba(10,3,6,0)"); G.addColorStop(1, "rgba(10,3,6,.62)"); ctx.fillStyle = G; ctx.fillRect(0, 0, w, h); }
+      }
       if (wet) weatherFx(ctx, w, h, t, weather.id === "kar");
       hud(ctx, w, h);
     }
@@ -280,7 +310,7 @@ export function horseRace(cv, o) {
       st.msgs.slice(-3).forEach((mm, i) => {
         const a = clamp((st.t - mm.at) / 1.4, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = _t`700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
+        ctx.font = _t`700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; { const tw = ctx.measureText(mm.text).width; if (tw > w * 0.92) ctx.font = `700 ${Math.floor(big * mm.big * w * 0.92 / tw)}px "Cormorant Garamond", Georgia, serif`; } ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2.5, big * mm.big * 0.17); ctx.strokeStyle = "rgba(18,4,7,.85)";
         const y = fs * 4.4 + big * 0.9 + h * 0.04 - a * h * 0.04 + off; off += big * mm.big * 1.3; void i;
         ctx.strokeText(mm.text, w / 2, y); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, y); ctx.restore();
       });
@@ -306,7 +336,10 @@ export function horseRace(cv, o) {
 
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!st.done) step(dt);
+      // başa baş bitiş: son 30 arşında yanında rakip varsa zaman ağırlaşır
+      const f = !az && st.phase === "run" && len - me.pos < 30 && rivals.some(r => Math.abs(r.pos - me.pos) < 14); if (f && !st.foto) { say(_t("Başa baş!"), "#ffe06a", 1.5); sound("kalp"); } if (f && now - (st.kalpA || 0) > 600) { st.kalpA = now; sound("kalp"); } if (st.foto && st.phase === "end" && !st.fotoS) { st.fotoS = now; } st.foto = f || !!(st.fotoS && now - st.fotoS < 900);
+      if (st.agir > 0) st.agir -= dt;
+      if (!st.done) step(dt * (az ? 1 : st.foto ? 0.36 : st.agir > 0 ? 0.42 : 1));
       paint(cv, draw);
       if (!st.done || performance.now() - st.endAt < 2600) raf = requestAnimationFrame(frame);
     }

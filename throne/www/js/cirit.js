@@ -13,6 +13,8 @@ import { ufuk } from "./ufuk.js";
 import { ME } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { crowd, rail, weatherFx, BINICI } from "./race.js";
+import { azHareket, has } from "./canli.js";
+import { sound } from "./audio.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -27,12 +29,15 @@ export function ciritGame(cv, o) {
     round: 1, phase: "intro", t: 0, t0: performance.now(), us: 0, them: 0, msgs: [], done: false, endAt: 0,
     hits: 0, fouls: 0, misses: 0, catches: 0, dodges: 0, hitBy: 0, log: [],
     foe: foes[0], jav: null, thrown: false, pressed: false, throwAt: 0, arrive: 0, side: "atk", camX: 0,
+    kam: 1, ox: 0.5, par: 0, parT: "", nal: 0, kalp: 0,   // 1.74: kamera, vuruş parlaması
   };
+  const az = azHareket(), parla = tur => { st.par = performance.now(); st.parT = tur; };
   let raf = 0, last = performance.now();
 
   return new Promise(resolve => {
     R.hold = true;
-    const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(st.t - q.at) < 1)) return; st.msgs.push({ text, col, big, at: st.t }); };
+    const sn = () => performance.now() / 1000;   // yazılar gerçek saatle söner: tur değişince st.t sıfırlanıyordu
+    const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(sn() - q.at) < 1)) return; st.msgs.push({ text, col, big, at: sn() }); };
     // nişan: -1 (baş üstü) .. +1 (yere); bölgeler
     const greenW = () => clamp((0.26 + B / 220 + K / 400) * (0.6 + 0.9 * closeness()) * (rider.javelin ? 1.1 : 1) / slip, 0.16, 0.66);
     const closeness = () => clamp(1 - (dist() - NEAR) / (FAR - NEAR), 0, 1);
@@ -62,7 +67,7 @@ export function ciritGame(cv, o) {
       if (st.phase === "atk" && !st.thrown) {
         st.thrown = true;
         const u = aim(), z = zone(u), d = dist();
-        st.jav = { from: 0, t: 0, z, u, d };
+        st.jav = { from: 0, t: 0, z, u, d, kritik: z === "binici" && Math.abs(u - (-0.62 + greenW() / 2)) < greenW() * 0.17 };
         onEvent("throw");
         return;
       }
@@ -80,20 +85,21 @@ export function ciritGame(cv, o) {
       const j = st.jav, f = st.foe;
       // rakip savuşturabilir: uzaktan atış daha kolay savuşturulur
       const dodgeP = f.dodge * (0.25 + 0.75 * (j.d - NEAR) / (FAR - NEAR));
-      if (j.z === "binici") {
+      if (j.kritik) { st.hits++; st.us += 2; parla("kritik"); say(_t("KRİTİK! Tam göğsünden +2"), "#ffe06a", 1.6); onEvent("catch"); }
+      else if (j.z === "binici") {
         if (Math.random() < dodgeP) { st.misses++; say(f.short + _t(" eğilip savuşturdu!"), "#CDB894", 1.1); onEvent("miss"); }
-        else { st.hits++; st.us++; say(_t("İsabet! +1"), "#E8C27A", 1.3); onEvent("hit"); }
+        else { st.hits++; st.us++; parla("isabet"); say(_t("İsabet! +1"), "#E8C27A", 1.3); onEvent("hit"); }
       } else if (j.z === "at") { st.fouls++; st.us = Math.max(0, st.us - 1); say(_t("Atı vurdun! Ayıp, hakem puan sildi"), "#D9695A", 1.1); onEvent("foul"); }
       else { st.misses++; say(j.z === "ust" ? _t("Başının üstünden geçti") : _t("Cirit yere saplandı"), "#CDB894"); onEvent("miss"); }
     }
     function resolveDef() {
       const r = st.early ? "early" : st.pressed ? st.catchRes : "none";
-      if (r === "catch") { st.catches++; st.us += 2; say(_t("Havada yakaladın! +2"), "#E8C27A", 1.4); onEvent("catch"); }
+      if (r === "catch") { st.catches++; st.us += 2; parla("kritik"); say(_t("Havada yakaladın! +2"), "#E8C27A", 1.4); onEvent("catch"); }
       else if (r === "dodge") { st.dodges++; say(_t("Eğilip savuşturdun"), "#BFE3A0", 1.1); onEvent("dodge"); }
       else {
         // bazen rakip ıskalar
         if (Math.random() > st.foe.skill * 0.9) { st.dodges++; say(st.foe.short + _t(" ıskaladı"), "#BFE3A0"); onEvent("dodge"); }
-        else { st.hitBy++; st.them++; say(r === "early" ? _t("Erken eğildin, cirit sırtına çarptı") : r === "late" ? _t("Geç kaldın, cirit omzuna çarptı") : _t("Vuruldun!"), "#D9695A", 1.1); onEvent("struck"); }
+        else { st.hitBy++; st.them++; parla("vurul"); say(r === "early" ? _t("Erken eğildin, cirit sırtına çarptı") : r === "late" ? _t("Geç kaldın, cirit omzuna çarptı") : _t("Vuruldun!"), "#D9695A", 1.1); onEvent("struck"); }
       }
     }
 
@@ -134,6 +140,12 @@ export function ciritGame(cv, o) {
     function draw(ctx, w, h) {
       const t = (performance.now() - st.t0) / 1000, s0 = Math.min(w, h), narrow = w < 560;
       const px = w / (narrow ? 70 : 95), cam = st.camX * px;
+      // kamera (1.74): cirit uçarken peşinden gider, sana gelirken üstüne kapanır
+      const sN = performance.now(), pq = (sN - st.par) / 800, sarsK = st.par && !az ? Math.max(0, 1 - pq * 2) * (st.parT === "isabet" ? 0.5 : 1) : 0;
+      const yak = st.phase === "atk" && !st.jav ? closeness() : 0, ucu = st.phase === "atk" && st.jav && st.jav.t < 1, gel = st.phase === "def" && st.jav && st.t < st.arrive + 0.5;
+      { const hk = az || st.done ? 1 : ucu ? 1.42 : gel ? 1.36 : 1 + 0.16 * yak; st.kam += (hk - st.kam) * 0.1;
+        const ox = ucu ? (st.fX || 0.6) : st.phase === "def" ? 0.62 : 0.45; st.ox += (ox - st.ox) * 0.12; }
+      ctx.save(); ctx.translate(w * clamp(st.ox, 0.05, 0.95) * (1 - st.kam) + Math.sin(sN / 11) * sarsK * h * 0.013, h * 0.72 * (1 - st.kam) + Math.cos(sN / 14) * sarsK * h * 0.01); ctx.scale(st.kam, st.kam);
       sky(ctx, m, 0, 0, w, h * 0.6, t);
       hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, cam * 0.04);
       ufuk(ctx, w, h, cam * 0.07 + w * 0.7, "cirit");
@@ -150,6 +162,7 @@ export function ciritGame(cv, o) {
       let meX, foeX;
       if (st.phase === "def") { meX = w * 0.66; foeX = w * 0.66 - (FAR * 0.55) * px; }
       else { meX = w * (narrow ? 0.24 : 0.26); foeX = meX + dist() * px * (narrow ? 0.9 : 0.75); }
+      st.fX = foeX / w;
       const ph = t * 1.6;
       const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { coat: you ? horse.coat : col.coat, mane: you ? horse.mane : col.mane, tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
         rider: you ? { ...ME, robe: me.robe, trim: me.trim, plume: me.plume } : { ...BINICI[(col.short || "a").length % 4], robe: col.robe, trim: "#e3c06a" } });
@@ -170,6 +183,7 @@ export function ciritGame(cv, o) {
         ctx.fillStyle = "rgba(18,4,7,.55)"; ctx.fillRect(bx - 3, top - 3, bw + 6, H + 6);
         ctx.fillStyle = "rgba(205,184,148,.5)"; ctx.fillRect(bx, map(-1), bw, map(-0.62) - map(-1));
         ctx.fillStyle = "rgba(110,200,100,.9)"; ctx.fillRect(bx, map(-0.62), bw, map(-0.62 + g) - map(-0.62));
+        ctx.fillStyle = "#ffe06a"; ctx.fillRect(bx - 2, map(-0.62 + g * 0.33), bw + 4, map(-0.62 + g * 0.67) - map(-0.62 + g * 0.33));   // altın orta: kritik
         ctx.fillStyle = "rgba(210,80,70,.9)"; ctx.fillRect(bx, map(-0.62 + g), bw, map(-0.2 + g) - map(-0.62 + g));
         ctx.fillStyle = "rgba(205,184,148,.5)"; ctx.fillRect(bx, map(-0.2 + g), bw, map(1) - map(-0.2 + g));
         const ay = map(aim());
@@ -186,6 +200,7 @@ export function ciritGame(cv, o) {
         const top = y - s * 1.25, bot = y + s * 0.12, ty = top + (j.u + 1) / 2 * (bot - top) + (j.z === "alt" ? s * 0.2 : 0);
         const x0 = meX + s * 0.2, y0 = y - s * 1.15, x1 = foeX + (j.z === "ust" ? s * 0.6 : 0), y1 = j.z === "ust" ? top - s * 0.25 : ty;
         const x = x0 + (x1 - x0) * k, yy = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * s * 0.35;
+        if (k < 1 && !az) { ctx.strokeStyle = j.kritik ? "rgba(255,214,100,.75)" : "rgba(255,250,230,.45)"; ctx.lineWidth = s * 0.03; ctx.lineCap = "round"; ctx.beginPath(); for (let i = 0; i <= 6; i++) { const q = Math.max(0, k - 0.3 + i * 0.05), X = x0 + (x1 - x0) * q, Y = y0 + (y1 - y0) * q - Math.sin(q * Math.PI) * s * 0.35; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); }
         javelin(ctx, x, yy, Math.atan2(y1 - y0, x1 - x0) + (0.5 - k) * 0.6, s);
       }
       // savunma: gelen cirit ve daralan halka
@@ -204,6 +219,13 @@ export function ciritGame(cv, o) {
           ctx.strokeStyle = "rgba(232,194,122,.9)"; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
           ctx.beginPath(); ctx.arc(cx2, cy2, s * 0.22, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         }
+      }
+      if (st.par && pq < 1) { const X = st.phase === "atk" ? foeX : meX, Y = y - s * 0.85, kr = st.parT === "kritik", vu = st.parT === "vurul"; ctx.strokeStyle = vu ? `rgba(230,70,50,${0.9 * (1 - pq)})` : `rgba(255,222,120,${0.9 * (1 - pq)})`; ctx.lineWidth = s * 0.06 * (1 - pq); ctx.beginPath(); ctx.arc(X, Y, s * (0.15 + pq * (kr ? 1 : 0.6)), 0, TAU); ctx.stroke(); for (let i = 0; i < (kr ? 26 : 12); i++) { const g = has(i) * TAU, d = s * (0.15 + has(i + 40) * 0.9) * (1 - (1 - pq) * (1 - pq)); E(ctx, vu ? `rgba(214,90,60,${1 - pq})` : `rgba(255,${200 + i % 3 * 20},100,${1 - pq})`, X + Math.cos(g) * d, Y + Math.sin(g) * d * 0.8 + pq * pq * s * 0.4, s * 0.026, s * 0.026); } }
+      ctx.restore();
+      if (!az && !st.done) {
+        const g = ucu ? 0.9 : gel ? 0.6 : 0.25 + 0.4 * yak; ctx.lineCap = "round";
+        for (let i = 0; i < Math.round(g * 20); i++) { const q = (has(i * 5) + t * (1.4 + has(i))) % 1, Y = h * (0.2 + 0.68 * has(i * 9)), L = w * (0.05 + 0.12 * has(i + 3)); ctx.strokeStyle = `rgba(255,250,232,${0.34 * g * Math.sin(q * Math.PI)})`; ctx.lineWidth = 1 + 1.5 * has(i + 7); ctx.beginPath(); ctx.moveTo(w * 1.15 - q * w * 1.4, Y); ctx.lineTo(w * 1.15 - q * w * 1.4 + L, Y); ctx.stroke(); }
+        const kr = gel || ucu ? clamp((st.kam - 1) * 2.4, 0, 1) : 0; if (kr > 0.02) { const G = ctx.createRadialGradient(w / 2, h * 0.55, h * 0.3, w / 2, h * 0.55, w * 0.68); G.addColorStop(0, "rgba(10,3,6,0)"); G.addColorStop(1, `rgba(10,3,6,${0.6 * kr})`); ctx.fillStyle = G; ctx.fillRect(0, 0, w, h); }
       }
       if (wet) weatherFx(ctx, w, h, t, weather.id === "kar");
       hud(ctx, w, h);
@@ -234,7 +256,7 @@ export function ciritGame(cv, o) {
         ctx.fillStyle = "rgba(18,4,7,.78)"; ctx.strokeStyle = "rgba(232,194,122,.8)"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, yb, bw, hb, 10) : ctx.rect(bx, yb, bw, hb); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(fs * 1.15)}px Spectral, Georgia, serif`; ctx.fillText(lbl, w / 2, yb + hb / 2);
-        const tip = st.phase === "atk" ? _t("Beyaz çizgi yeşildeyken at. Kırmızı = atı vurursun. Yaklaştıkça yeşil büyür ama süre azalır.")
+        const tip = st.phase === "atk" ? _t("Beyaz çizgi yeşildeyken at, altında ise kritik. Kırmızı = atı vurursun.")
           : _t("Halka kesik çizgiye oturduğu an bas: altın = yakala, yeşil = eğil.");
         ctx.font = `italic ${fs - 1}px Spectral, Georgia, serif`;
         const lines = narrow ? wrap(ctx, tip, w - 24) : [tip];
@@ -254,12 +276,12 @@ export function ciritGame(cv, o) {
       }
       // uçan yazılar: panelin hemen altında
       const big = Math.max(18, Math.min(w, h) * 0.05);
-      st.msgs = st.msgs.filter(mm => st.t - mm.at < 1.5 || mm.at > st.t);
+      st.msgs = st.msgs.filter(mm => sn() - mm.at < 1.5);
       let off = 0;
       st.msgs.slice(-2).forEach((mm, i) => {
-        const a = clamp((st.t - mm.at) / 1.5, 0, 1);
+        const a = clamp((sn() - mm.at) / 1.5, 0, 1);
         ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = `700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)";
+        ctx.font = `700 ${Math.round(big * mm.big)}px "Cormorant Garamond", Georgia, serif`; { const tw = ctx.measureText(mm.text).width; if (tw > w * 0.92) ctx.font = `700 ${Math.floor(big * mm.big * w * 0.92 / tw)}px "Cormorant Garamond", Georgia, serif`; } ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2.5, big * mm.big * 0.17); ctx.strokeStyle = "rgba(18,4,7,.85)";
         const yy = ph + big * 1.1 + off - a * h * 0.02; off += big * mm.big * 1.2; void i;
         ctx.strokeText(mm.text, w / 2, yy); ctx.fillStyle = mm.col; ctx.fillText(mm.text, w / 2, yy); ctx.restore();
       });
@@ -279,7 +301,11 @@ export function ciritGame(cv, o) {
 
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!st.done) step(dt);
+      // cirit havadayken zaman ağırlaşır; isabet anı da
+      const hv = !az && st.phase === "atk" && st.jav && st.jav.t < 0.42, hp = !az && st.par && now - st.par < 420;
+      if (!st.done && st.phase !== "end" && st.phase !== "intro" && now - st.nal > 430) { st.nal = now; sound("nal"); }
+      if (st.phase === "def" && st.jav && !st.jav.done && now - st.kalp > 480) { st.kalp = now; sound("kalp"); }
+      if (!st.done) step(dt * (hv ? 0.55 : hp ? 0.5 : 1));
       paint(cv, draw);
       if (!st.done || performance.now() - st.endAt < 2600) raf = requestAnimationFrame(frame);
     }
