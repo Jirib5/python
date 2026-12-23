@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.96.0: Harman
+
+- **Harman (padişahlık, her ağustos):** harman sahnesinde "Harmana in, orağı sen salla" seçeneği var. Parmağın orak olur: başakların üstünden kaydır, biç.
+- Yel değirmeni döner, köylüler yanında biçer; ama ufuktan fırtına yaklaşır. Güneşli tarla yavaş yavaş kararır, şimşek çakar, yağmur iner.
+- Taşa vurma, orağın körelir. Tavşanı bırak, kaçsın. Tek sallayışta yirmi altı başak biçersen köy ayağa kalkar.
+- Kağnı doldukça kazanç büyür: ambara giren buğday yüzde 35'e kadar artar, halk ve şan da kazanırsın.
+
 ## 1.95.0: Yaşayan Ambar
 
 - **Yaşayan ambar (padişahlık):** Ambar sayfası artık iskeledeki devlet ambarı. Buğday yığını ambar boşaldıkça gözünün önünde iner.

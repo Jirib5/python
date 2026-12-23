@@ -88,13 +88,14 @@ const IKLIM = {
 };
 
 function harvestScene(g, key, gain) {
-  const M = g.court.mev, H = HASAT[key];
+  const M = g.court.mev, H = HASAT[key]; M.hb = gain;
   const good = key === "bereket" || key === "iyi", bad = key === "kotu" || key === "kitlik";
   return { bg: "divan", t: _t`Harman: ${H.t}`, who: ["koylu", adv(g)].filter(Boolean),
-    x: _t`Ağustos harmanı kalktı. Bu yılın hasadı ${H.t}. Öşür ambarlara akıyor: devlet ambarına ${Math.round(gain * 10)} bin kile zahire girecek.` + (bad ? " " + _t("Köylerde şimdiden kıtlık korkusu var.") : ""),
-    adv: [["koylu", good ? _t("Ambarlar dolu, padişahım. Bu kış kimse aç kalmaz.") : bad ? _t("Ambarlar yarı boş. Öşrü tam alırsanız köylü tohumluğunu yer.") : _t("Ne bolluk ne kıtlık; şükür.")]],
+    x: _t`Ağustos geldi, ekin biçiliyor. Bu yılın hasadı ${H.t}. Öşür ambarlara akıyor: devlet ambarına ${Math.round(gain * 10)} bin kile zahire girecek.` + (bad ? " " + _t("Köylerde şimdiden kıtlık korkusu var.") : ""),
+    adv: [["koylu", good ? _t("Ekin bol, padişahım. Bu kış kimse aç kalmaz.") : bad ? _t("Başaklar cılız, padişahım. Öşrü tam alırsanız köylü tohumluğunu yer.") : _t("Ne bolluk ne kıtlık; şükür.")]],
     ch: [
-      { t: _t("Öşrün tamamını ambara koy"), main: true, fx: g => { M.ambar = Math.min(ambarCap(M), M.ambar + gain); if (bad) mod(g, "reaya", -3); return _t("Zahire devlet ambarlarına kaldırıldı."); } },
+      { t: _t("Harmana in, orağı sen salla"), main: true, oyun: "harman" },
+      { t: _t("Öşrün tamamını ambara koy"), fx: g => { M.ambar = Math.min(ambarCap(M), M.ambar + gain); if (bad) mod(g, "reaya", -3); return _t("Zahire devlet ambarlarına kaldırıldı."); } },
       ...(bad ? [{ t: _t("Öşrü yarıya indir, köylü tohumluğunu korusun"), fx: g => { M.ambar = Math.min(ambarCap(M), M.ambar + gain * 0.5); mod(g, "reaya", 7); M.kot -= 0.5; return _t("Fermanla öşür yarıya indi. Köylü bu yıl aç kalmayacak; ambar ise zayıf."); } }] : []),
       ...(good ? [{ t: _t("Fazlasını tüccara sat"), fx: g => { const keep = Math.min(ambarCap(M), M.ambar + gain * 0.6); M.ambar = keep; fx.gold(g, gain * 0.9); mod(g, "esnaf", 3); return _t("Buğdayın bir kısmı Galata tüccarına satıldı. Hazine kazandı."); } }] : []),
     ] };
