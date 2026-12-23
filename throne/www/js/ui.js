@@ -42,6 +42,9 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   const ki = modalActs.length > 1 || extraHtml ? modalActs.findIndex(a => a.text === _t("Kapat")) : -1;   // yanında başka düğme olan "Kapat"
   let mx = $("m-x"); if (!mx) { mx = document.createElement("div"); mx.id = "m-x"; $("m-title").before(mx); }
   mx.innerHTML = ki < 0 ? "" : `<button type="button" class="b s" data-modal="${ki}">${esc(_t("Kapat"))}</button>`;
+  // Uzun pencere: kapatma düğmesi en alttadır, onun için köşede hep görünen bir ✕ durur
+  { const kp = modalActs.length === 1 && !modalActs[0].fn ? 0 : modalActs.findIndex(a => a.text === _t("Kapat")); let k = $("m-k"); if (!k) { k = document.createElement("div"); k.id = "m-k"; mx.before(k); uzunBak(); }
+    k.innerHTML = kp < 0 ? "" : `<button type="button" data-modal="${kp}" aria-label="${esc(_t("Kapat"))}" title="${esc(_t("Kapat"))}">✕</button>`; requestAnimationFrame(uzunMu); }
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${i === ki ? " kp" : ""}${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
   $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt");
@@ -53,6 +56,9 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   const box = $("modal").querySelector(".box"); if (box) box.scrollTop = 0;
 }
 export const closeModal = () => { $("modal").hidden = true; };
+// pencere ekrana sığmıyorsa ".uzun" olur (içerik sonradan büyürse de)
+function uzunMu() { const m = $("modal"), b = m && m.querySelector(".box"); if (!b || m.hidden) return; const a = $("m-acts").getBoundingClientRect(), r = b.getBoundingClientRect(); m.classList.toggle("uzun", b.scrollHeight > b.clientHeight + 30 && (a.top > r.bottom - 12 || b.scrollTop > 0)); }
+function uzunBak() { const b = $("modal").querySelector(".box"); if (typeof ResizeObserver === "function") { const o = new ResizeObserver(() => uzunMu()); o.observe($("m-body")); o.observe(b); } addEventListener("resize", uzunMu); }
 
 // Mini oyun sürerken (R.hold) bildirimler oyunu örtmesin: kutu gizlenir, yeni bildirimler oyun bitince gösterilir
 setInterval(() => document.body.classList.toggle("mg-on", !!R.hold && !saltanatta()), 250);

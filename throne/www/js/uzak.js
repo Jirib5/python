@@ -2,7 +2,7 @@
 //  kanal projeleri (Süveyş, Don-Volga, Sakarya), Kraliçe Elizabeth ile mektuplaşma, Kutsal İttifak'a karşı denge,
 //  fethedilen yerlere iskân, İstanbul paneli, padişahlık zorluğu ve padişahlık rehberi.
 // Durum G.court.uz içinde; aylık işler uzakMonth, kart uzakHtml, düğmeler uzakAct.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, grow, T } from "./court.js";
@@ -150,7 +150,7 @@ export function uzakHtml(g) {
   const ist = [
     [_t("Ambar"), M ? _t`${Math.round(M.ambar)} ay` : "?"],
     [_t("Fiyatlar"), M ? "×" + (M.fiyat || 1).toFixed(2) : "?"],
-    [_t("Huzursuzluk"), Math.round(c.unrest * 100) + "%"],
+    [_t("Huzursuzluk"), yuzde(Math.round(c.unrest * 100))],
     [_t("Halk"), A ? Math.round(A.reaya) : "?"],
     [_t("Esnaf"), A ? Math.round(A.esnaf) : "?"],
     [_t("Kadılar"), mc ? (mc.kadi >= 70 ? _t("dürüst") : mc.kadi >= 50 ? _t("idare eder") : _t("rüşvetçi")) : "?"],

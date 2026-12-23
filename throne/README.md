@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.93.1: Dava ekranı ve uzun pencereler
+
+- **Dava ekranı:** 1.92.0'dan beri telefonda karar düğmeleri davanın yazısını örtüyordu; düzeldi.
+- **Uzun pencereler:** köşede hep görünen bir ✕ var, kapatmak için en alta inmek gerekmez.
+- **Yüzdeler:** Türkçede %18, İngilizcede 18% diye yazılır.
+- Hazine penceresindeki öğüt düğmesinde fiyat çerçeveye taşmıyor. Premium yazısı ortada.
+- Avluda kale topu artık topçu talimi: öğle topu 1566'da yoktu.
+
 ## 1.93.0: Kör Kuyu
 
 - **Kör Kuyu (şehzade dönemi):** gece avludaki kuyu adını fısıldıyor. Fenerle iple aşağı in; kirişlerin, ızgaraların, yarasaların, duvardan uzanan ellerin arasından süzül.

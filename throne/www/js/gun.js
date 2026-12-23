@@ -1,7 +1,7 @@
 // Padişahın bir günü (0.68.0): padişah ayın ağırlığını kendi seçer.
 //  Divan, harem, av, ilim meclisi ya da Ocak teftişi: her biri küçük ama süreklidir, her ay birikir.
 //  Seferdeyken gün ordugâhta geçer; seçim bekler. Arada bir, günün içinden küçük bir sahne çıkar.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
@@ -68,7 +68,7 @@ export function gunHtml(g) {
   const G = ensureGun(g); if (!G) return "";
   const k = GUN[G.m] ? G.m : "divan";
   const tot = KEYS.reduce((s, x) => s + (G.n[x] || 0), 0) || 1;
-  const sp = KEYS.filter(x => G.n[x]).map(x => `${GUN[x].n()} ${Math.round(100 * G.n[x] / tot)}%`).join(" · ");
+  const sp = KEYS.filter(x => G.n[x]).map(x => `${GUN[x].n()} ${yuzde(Math.round(100 * G.n[x] / tot))}`).join(" · ");
   const btn = KEYS.map(x => `<button type="button" class="b s${x === k ? " on" : ""}" data-rwp="gun:${x}"${x === k ? " disabled" : ""}>${esc(GUN[x].n())}</button>`).join("");
   return `<div class="rw-pal rw-gun"><b>${esc(_t("Padişahın bir günü"))}</b><small>${esc(away(g) ? _t("Seferdesin: günler ordugâhta geçiyor.") : sp)}</small><p>${esc(GUN[k].d())}</p><div class="hm-mas">${btn}</div></div>`;
 }

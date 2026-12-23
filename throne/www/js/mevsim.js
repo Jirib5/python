@@ -1,7 +1,7 @@
 // Mevsim, hasat ve ambar, iklim olayları, akçe ve fiyatlar (0.41).
 // Devletin ambarı aylarca yetecek zahireyi tutar; her ağustos hasat ambarı doldurur, her ay şehirler ve ordu yer.
 // Kuraklık, çekirge, sel ve sert kış hasadı ve halkı vurur. Amerika gümüşü ve tağşiş fiyatları yükseltir.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv, incomeBase, ownedBy } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, goldScale, T, alivePashas } from "./court.js";
@@ -202,7 +202,7 @@ export function mevsimHtml(g) {
     + `</div>`;
   const f0 = M.f12[0] || M.fiyat, yr = (M.fiyat / f0 - 1) * 100;
   h += `<div class="hk-adl"><div><b>${esc(_t("Akçe ve fiyatlar"))}</b></div>
-    <div><span>${esc(_t("Akçenin ayarı"))}</span> ${bar(M.ayar, M.ayar < 75 ? "#c0392b" : "#bfc6cc")} <span>%${Math.round(M.ayar)}</span></div>
+    <div><span>${esc(_t("Akçenin ayarı"))}</span> ${bar(M.ayar, M.ayar < 75 ? "#c0392b" : "#bfc6cc")} <span>${yuzde(Math.round(M.ayar))}</span></div>
     <p>${esc(_t`Fiyatlar (1566 = 100): ${Math.round(M.fiyat * 100)} · son bir yılda %${num1(Math.max(0, yr))} arttı`)}</p>
     <p class="rw-tip">${esc(_t("Amerika'dan gelen gümüş akçenin değerini yavaşça eritiyor. Pahalılık halkı, esnafı ve ulufesi eriyen askeri kızdırır; ulufe gideri de fiyatlarla birlikte artar."))}</p></div>
     <div class="pn-satlar">`

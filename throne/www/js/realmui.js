@@ -4,7 +4,7 @@ import { azHareket } from "./canli.js";
 import { hooks } from "./state.js";
 import { doorSound } from "./yerses.js";
 import { isSupporter } from "./premium.js";
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
 import {
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
@@ -454,7 +454,7 @@ function hassaModal() {
     const X = PROJ_BY[w.id], left = Math.max(0, w.mo - Math.round(w.prog * w.mo)), pct = Math.round(w.prog * 100);
     const st = w.stall ? `<small class="pn-bad">⛔ ${esc(w.why === "foe" ? _t("İş durdu: şehir düşman elinde.") : _t("İş durdu: hazine gündeliği ödeyemiyor."))}</small>`
       : `<small>⏳ ${left} ${esc(_t("ay kaldı"))} · ${esc(_t("kalan bedel"))}${bedel(Math.round(w.rest))}</small>`;
-    return `<div class="pn-pj on">${ring(pct, w.stall ? "#d0574a" : "#c8a24a", PJI[X.id] || "🏛", "", { val: pct + "%" })}<div><b>${esc(X.n())}</b>${st}<small class="rw-tip">${esc(X.info())}</small></div></div>`;
+    return `<div class="pn-pj on">${ring(pct, w.stall ? "#d0574a" : "#c8a24a", PJI[X.id] || "🏛", "", { val: yuzde(pct) })}<div><b>${esc(X.n())}</b>${st}<small class="rw-tip">${esc(X.info())}</small></div></div>`;
   }).join("");
   const done = PROJ.filter(X => P.done[X.id] != null).map(X => `<div class="pn-pj done"><i>${PJI[X.id] || "🏛"}</i><div><b>${esc(X.n())}</b><small>✓ ${esc(monthName(P.done[X.id]))} ${Math.floor(P.done[X.id] / 12)}</small><small class="rw-tip">${esc(X.info())}</small></div></div>`).join("");
   const free = P.work.length < MAX_WORKS;
@@ -563,11 +563,11 @@ function battleChoice(B) {
   const foe = (ids[me === "A" ? "B" : "A"] || []).map(id => G.armies.find(a => a.id === id)).filter(Boolean);
   const k = G.c[G.player];
   const opts = won ? [
-    { t: _t("🐎 Kaçanı kovala"), fn: () => { for (const a of foe) a.n = Math.round(a.n * 0.78); if (Math.random() < 0.2) { for (const a of mine) a.n = Math.round(a.n * 0.92); return [_t("Pusu!"), "−8%"]; } k.pres += 2; return [_t("Düşman dağıldı"), "👑 +2"]; } },
-    { t: _t("🛡 Mevziyi tut"), fn: () => { for (const a of mine) a.mor = Math.min(1, a.mor + 0.12); return [_t("Ordu dinlendi"), "💪 +12%"]; } },
+    { t: _t("🐎 Kaçanı kovala"), fn: () => { for (const a of foe) a.n = Math.round(a.n * 0.78); if (Math.random() < 0.2) { for (const a of mine) a.n = Math.round(a.n * 0.92); return [_t("Pusu!"), yuzde("−8")]; } k.pres += 2; return [_t("Düşman dağıldı"), "👑 +2"]; } },
+    { t: _t("🛡 Mevziyi tut"), fn: () => { for (const a of mine) a.mor = Math.min(1, a.mor + 0.12); return [_t("Ordu dinlendi"), "💪 " + yuzde("+12")]; } },
   ] : [
-    { t: _t("🚩 Düzenli geri çekil"), fn: () => { for (const a of mine) a.n = Math.round(a.n * 1.1); return [_t("Saflar bozulmadı"), "+10%"]; } },
-    { t: _t("⚔ Son hücum"), fn: () => { if (Math.random() < 0.35) { for (const a of foe) a.n = Math.round(a.n * 0.8); k.pres += 3; return [_t("Düşman sarsıldı"), "👑 +3"]; } for (const a of mine) a.n = Math.round(a.n * 0.85); return [_t("Hücum kırıldı"), "−15%"]; } },
+    { t: _t("🚩 Düzenli geri çekil"), fn: () => { for (const a of mine) a.n = Math.round(a.n * 1.1); return [_t("Saflar bozulmadı"), yuzde("+10")]; } },
+    { t: _t("⚔ Son hücum"), fn: () => { if (Math.random() < 0.35) { for (const a of foe) a.n = Math.round(a.n * 0.8); k.pres += 3; return [_t("Düşman sarsıldı"), "👑 +3"]; } for (const a of mine) a.n = Math.round(a.n * 0.85); return [_t("Hücum kırıldı"), yuzde("−15")]; } },
   ];
   let d = document.getElementById("rw-bdec");
   if (!d) { d = document.createElement("div"); d.id = "rw-bdec"; el("realm").appendChild(d); }
@@ -735,7 +735,7 @@ function story(title, body, acts) {
 }
 
 // ============================================================ panel ve üst çubuk
-const pct = v => Math.round(v * 100) + "%";
+const pct = v => yuzde(Math.round(v * 100));
 const binFmt = n => n >= 1000 ? Math.round(n / 1000) + " " + _t("bin") : String(Math.round(n));
 function renderAll() { renderTop(); renderSide(); renderNews(); topVar(); }
 // telefonda üst çubuk iki satıra iner; haber ve ipucu şeridi onun hemen altından başlasın
@@ -959,7 +959,7 @@ function maliBas(e) {   // hazine düğmeleri: hem sayfada hem defter penceresin
 }
 function vergiKay(e) {
   const r = e.target.closest("[data-tax]"); if (!r || !U.open || !G || !G.court) return; G.court.tax[r.dataset.tax] = +r.value; const F = finance(G);
-  for (const row of F.rows) { const y = $("ty-" + row.id); if (y) y.textContent = num1(row.v); } const v = $("tv-" + r.dataset.tax); if (v) v.textContent = "%" + r.value; kasaKaydir(G, r.dataset.tax); renderTop();
+  for (const row of F.rows) { const y = $("ty-" + row.id); if (y) y.textContent = num1(row.v); } const v = $("tv-" + r.dataset.tax); if (v) v.textContent = yuzde(r.value); kasaKaydir(G, r.dataset.tax); renderTop();
 }
 function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
 function financeModal0() {
@@ -972,7 +972,7 @@ function financeModal0() {
     + ring(unr, badCol(unr), "🔥", _t("Huzursuzluk"), { tip: _t("Halkın huzursuzluğu geliri azaltır.") })
     + `<span class="pn-sep"></span>`
     + stat("💰", fmtN(k.gold), _t("Hazine"), "gold") + stat(net >= 0 ? "📈" : "📉", sg(net), _t("Aylık net"), net >= 0 ? "ok" : "bad")
-    + stat("🏦", fmtN(C.debt), _t("Borç"), C.debt ? "bad" : "") + stat("🏷", "%" + Math.round((F.enf - 1) * 100), _t("Pahalılık"), "", _t("Fiyatlar 1566'ya göre bu kadar pahalı.")));
+    + stat("🏦", fmtN(C.debt), _t("Borç"), C.debt ? "bad" : "") + stat("🏷", yuzde(Math.round((F.enf - 1) * 100)), _t("Pahalılık"), "", _t("Fiyatlar 1566'ya göre bu kadar pahalı.")));
   const inc = [["🌾", _t("Vergiler"), F.taxes + F.leakLoss, "#d8b060"], ["🐪", _t("Kervansaray, bedesten, köprü"), F.bld || 0, "#b48a52"], ["⚓", _t("Ticaret anlaşmaları"), (F.bonus || 0) + (F.trade || 0), "#7fa6c9"]];
   const out = [["🫳", _t("Rüşvetin yediği"), F.leakLoss, "#c0392b"], ["⚔", _t("Ordu ve donanma"), army, "#a05a3a"], ["🛡", _t("Kapıkulu ulufesi ve maaşlar"), F.ulufe, "#c97a5a"], ["👑", _t("Saray masrafı"), F.saray, "#b48ac9"], ["🏦", _t("Borç faizi"), F.faiz || 0, "#8a6a9a"]];
   const tin = inc.reduce((t, r) => t + r[2], 0), tout = out.reduce((t, r) => t + r[2], 0), mx = Math.max(tin, tout, 1);
@@ -985,7 +985,7 @@ function financeModal0() {
     + tile("🏗", _t("Hassa Mimarları"), `data-rw="hassa"`) + tile("⚙", _t("Teknoloji"), `data-rw="tech"`));
   const taxes = SECTORS.map(([id, name, share, def, info]) => {
     const r = C.tax[id], sat = C.sat[id], row = F.rows.find(x => x.id === id);
-    return `<div class="rw-tax" title="${esc(info)}"><div class="rw-taxh"><b>${esc(name)}</b><span class="rw-taxv" id="tv-${id}">%${r}</span></div>
+    return `<div class="rw-tax" title="${esc(info)}"><div class="rw-taxh"><b>${esc(name)}</b><span class="rw-taxv" id="tv-${id}">${yuzde(r)}</span></div>
       <input type="range" min="0" max="${def * 3}" step="1" value="${r}" data-tax="${id}" aria-label="${esc(name)}" style="--def:${(def / (def * 3) * 100).toFixed(1)}%">
       <div class="rw-taxs"><span>${esc(_t("Getiri"))} <b id="ty-${id}">${num1(row.v)}</b></span><span>${esc(_t("Memnuniyet"))} ${mbar(sat, sat >= 55 ? "#9db37a" : sat >= 30 ? "#d9a04a" : "#c0392b")} <b>${Math.round(sat)}</b></span><span class="pn-def">${esc(_t("olağan"))} %${def}</span></div></div>`;
   }).join("");

@@ -1,7 +1,7 @@
 // Ocak, ulema ve külliye (0.40): yeniçerinin ulufesi ve morali, Şeyhülislam ve fetva, kanunname, sultan külliyesi.
 // Ulufe üç ayda bir dağıtılır; geciken ya da bozuk akçeyle ödenen ulufe kazan kaldırtır.
 // Yeni kanunlar Şeyhülislam'ın fetvasını ister; ulemayla aran ne kadar iyiyse fetva o kadar kolay çıkar.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv, incomeBase, fmtN } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, alivePashas, PASHAS } from "./court.js";
@@ -215,7 +215,7 @@ export function ocakHtml(g) {
     + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Kanunname"))}</h3><div class="hk-ks">` + LAWS.map(L => {
     const on = U.laws[L.id] != null;
-    return `<div class="hk-k ok-law${on ? " heir" : ""}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} %${Math.round(fetvaChance(g, L) * 100)}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
+    return `<div class="hk-k ok-law${on ? " heir" : ""}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} ${yuzde(Math.round(fetvaChance(g, L) * 100))}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
   }).join("") + `</div>`;
   const K = C.kul;
   h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3>`;
