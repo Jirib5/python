@@ -433,7 +433,7 @@ const EVENTS = [
         ] },
       yuzles: { t: _t`Kasım önce inkâr ediyor; makbuzları görünce çöküyor. Bayram Ağa kıpkırmızı: "Benim burnumun dibinde!" Kasım muhafızlara veriliyor.\n\nBayram Ağa sana dönüyor: "Şehzadem, bu iş babanızın kulağına benden önce gitmesin…"`,
         c: [
-          { t: _t`"Babama sen anlatırsın, Ağa. Senin hatan değildi."`, to: _t("cömert"), tr: { siyasi: .3, sosyal: .2, ikna: .3 }, fx: () => { addCounter("bayram_dost"); } },
+          { t: _t`"Babama sen anlatırsın, Ağa. Senin hatan değildi."`, to: "cömert", tr: { siyasi: .3, sosyal: .2, ikna: .3 }, fx: () => { addCounter("bayram_dost"); } },
           { t: _t`"Babama ben yazacağım; olduğu gibi."`, to: "dogru", tr: { cesaret: .3 }, fx: () => adil() },
         ] },
       cömert: { t: _t`Bayram Ağa elini göğsüne koyuyor. "Bu iyiliği ölene kadar unutmam." Kâtip Mehmed Efendi arkada derin bir nefes alıyor. Bir dost kazandın; ve bir sır.`, fx: () => journal(_t("Hazine defterindeki açığı buldun; suçlu yazıcı Kasım yakalandı. Kethüda Bayram Ağa'yı babanın önünde mahcup etmedin."), "olay", ["siyaset"]) },
@@ -462,7 +462,8 @@ const EVENTS = [
         fx: () => { changeRel("murad", "sevgi", -6); changeRel("murad", "guven", -4); changeRel("anne", "korku", 3); addItibar(1); journal(_t("Murad'ın elçisinin hediyesini yüzüne geri verdin."), "olay", ["murad"]); } },
     } },
 ];
-const EVT = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+export const EVT = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+export { st as olayDurum, adil };   // huyolay.js: şehzadelerin kendi cevapları
 
 // ============================================================ oynatıcı
 // Ortak dallar: düğümün c'si bir dize ise o düğümün seçenekleri gelir; "b2" → b2c gibi "<ad>c" düğümleri yalnız seçenek taşır.
@@ -524,7 +525,7 @@ function play(sc, ev, id, r) {
   const sik = n.sik || typeof n.c === "string" && (ev.n[n.c + "c"] || {}).sik;   // bilmece: şıklar A, B, C
   sc.setChoices(list.map(o => {
     const why = blockOf(o);
-    return { text: label(o), small: o.small, sik: sik && !o.min, disabled: !!why, reason: why, fn: async () => {
+    return { text: label(o), small: o.small, kendi: o.kendi, sik: sik && !o.min && !o.kendi, disabled: !!why, reason: why, fn: async () => {
       if (blockOf(o)) return;
       if (o.cost && !pay(o.cost)) return;
       let res = null;

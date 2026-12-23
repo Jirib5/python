@@ -29,6 +29,7 @@ import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
 import { agizSure } from "./sozsure.js";
 import { simge, sikSimge } from "./simge.js";
+import { kendiSimge, kendiEtiket, kendiStil } from "./kendi.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -51,7 +52,7 @@ export function drawArt() {
 // Kişinin ekrandaki adı (baloncuğun başında ve resmin altında)
 const kisiAdi = id => (CHAR[id] ? CHAR[id].name : INFORMANTS[id] ? INFORMANTS[id].name : (LOOKS[id] || {}).name || KISI_AD[id] || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "")).replace(/^(Şehzade|Bahçıvan|Prince|Gardener) /, "");
 // Adın altında yakınlığı ya da işi: "Selim — baban", "Abdi Efendi — kütüphaneci". Adın kendisi zaten söylüyorsa ("Annen") yazılmaz.
-const kimin = id => { const r = tahtta() ? "" : ((CHAR[id] || INFORMANTS[id] || {}).role || KISI_IS[id] || "").split(",")[0].trim(), k = x => x.toLocaleLowerCase(isEN ? "en" : "tr"); return r && !k(kisiAdi(id)).includes(k(r)) ? k(r[0]) + r.slice(1) : ""; };
+const kimin = id => { const o = (CHAR[id] || {}).role, r = tahtta() ? "" : (o || (INFORMANTS[id] || {}).role || KISI_IS[id] || "").split(",")[0].trim(), k = x => x.toLocaleLowerCase(isEN ? "en" : "tr"); return r && !k(kisiAdi(id)).includes(k(r)) ? (o ? k(r[0]) : r[0]) + r.slice(1) : ""; };   // CHAR'ın "Baban"ı küçülür, ötekiler yazıldığı gibi kalır: "Yörük beyi", "Yusuf Usta'nın çırağı"
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
 const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a|dan)(?!\p{L})|[Yy]our father/u, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor|[Yy]our teacher/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâti[pb]|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 // adı geçmeyen söz o yerin sahibinindir
@@ -100,6 +101,7 @@ export function adHurry() {
 
 // Mekân sahnelerine başka modüllerin eklediği seçenekler: (sc, mekân, here) => seçenek | [seçenekler] | null
 export const sceneExtras = [];
+export const choiceHooks = [];   // seçenekler çizilmeden önce: (sc, liste) => liste (şehzadenin kendi sözleri, huysoz.js)
 export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
@@ -114,7 +116,7 @@ function askOn(q, list, isExit) {
   const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
   const bas = R.scene && R.scene.dlg && R.scene.dlg.length > 1 ? `<u class="ask-bas" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>` : "";   // sorudan önce anlatılanlar (bulmacadaki sayılar) yeniden okunabilsin
   a.innerHTML = `<div class="ask-card">${q.who || bas ? `<b class="ask-who">${esc(q.who || "")}${bas}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
-    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}>${c.sik ? sikSimge(list, c) : simge(c.text)}<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
+    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled ? " disabled" : ""}>${c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text)}<span class="ch-m">${c.kendi ? kendiEtiket() : ""}<span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
     + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
   a.hidden = false; $("scene").classList.add("asking");
 }
@@ -167,14 +169,15 @@ export function makeScene(def) {
   sc.addText = t => sc.setText(sc.text + t);
   const isExitC = c => cikisMi(c) || c.fn === sc.leave;
   sc.setChoices = list => {
+    for (const f of choiceHooks) list = f(sc, list) || list;
     sc.choices = list;
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
-    const genis = c => String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
+    const genis = c => c.kendi || String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
     const h = R.hedef, hedef = c => !!(h && h.gun && c.gun === h.gun && !c.disabled);   // "Bugün" sayfasından bu iş için gelindi
-    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + (c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
+    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+      + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket() : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;

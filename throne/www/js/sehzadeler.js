@@ -90,7 +90,7 @@ export const benGorunus = (yas = 16, ad = kim, giy = null) => {
 };
 export const tahtKumas = (ad = kim) => { const t = sehzade(ad).taht; return { robe: t.robe, trim: t.trim, des: t.des }; };
 // Kırlaşan sakal: kendi renginden ağara doğru
-const kat = (a, b, k) => { const n = v => parseInt(v.slice(1), 16), x = n(a), y = n(b), f = s => Math.round(((x >> s) & 255) + (((y >> s) & 255) - ((x >> s) & 255)) * k); return "#" + ((f(16) << 16) | (f(8) << 8) | f(0)).toString(16).padStart(6, "0"); };
+export const kat = (a, b, k) => { const n = v => parseInt(v.slice(1), 16), x = n(a), y = n(b), f = s => Math.round(((x >> s) & 255) + (((y >> s) & 255) - ((x >> s) & 255)) * k); return "#" + ((f(16) << 16) | (f(8) << 8) | f(0)).toString(16).padStart(6, "0"); };
 export const kir = (renk, yas) => yas > 60 ? "#e6e2d8" : yas > 46 ? kat(renk, "#b4aa9c", 0.78) : yas > 38 ? kat(renk, "#a89c8c", 0.3) : renk;
 // Padişahlığı: figür (tahtta oturan, törende yürüyen) ve yarım boy yüz. giy: üstüne aldığı başka kaftan ({ robe, trim, des })
 export const tahtFigur = (yas = 24, ad = kim) => { const b = sehzade(ad), g = { taht: true, robe: b.taht.robe, trim: b.taht.trim, des: b.taht.des }, o = { rank: "padisah", hat: "kavuk", seed: 4.2, plume: true, shoe: b.shoe }; for (const k of YUZ) o[k] = b[k]; for (const k of KESIM) o[k] = kesim(b, g, k); return Object.assign(o, { robe: g.robe, trim: g.trim, des: g.des, sr: sarigi(b, ad, g), beard: kir(b.beard, yas), sac: kir(b.sac, yas), beardLen: Math.min(1, 0.45 + Math.max(0, yas - 24) * 0.012) }, yas > 60 ? { brow: "#cfc9bc" } : null); };
