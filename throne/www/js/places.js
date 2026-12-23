@@ -754,13 +754,14 @@ SCENES.ahir = () => {
     const scEl = document.getElementById("scene"); scEl.classList.add("mg");
     sc.setText(r.name + _t(" başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş.") + (nal ? _t(" Nalbant sabah ") + hz.name + _t("'ı yeni nallarla nalladı.") : "") + _t("\n\nSol: basılı tut, atı zorla. Orta: kamçı (3 hak). Sağ: atla."));
     sc.setChoices([]);
+    sc.amb = "cayir";
     const res = await horseRace(document.getElementById("art"), {
       race: r, m: Math.max(mod(), RACE_FROM), fx, nal, weather: wx,
       horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, dayaniklilik: S.p.traits.dayaniklilik, bond: S.w.horse.bond, look: playerLook() },
       onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" || k === "whip" ? "click" : "chime"),
     });
-    mini = false; sc.busy = false; scEl.classList.remove("mg");
+    mini = false; sc.busy = false; sc.amb = ""; scEl.classList.remove("mg");
     const firstWin = res.place === 1 && !raceState().won[r.id];
     const rw = raceReward(r, res.place, fx);
     addCounter("kosu_toplam");
@@ -815,13 +816,14 @@ SCENES.ahir = () => {
     const scEl = document.getElementById("scene"); scEl.classList.add("mg");
     sc.setText(g.name + _t(" başlıyor. Takımlar çayırın iki ucuna dizildi; davul vuruldu.") + (husrev ? _t(" Deli Hüsrev senin takımında: \"Korkma şehzadem, arkanı ben kollarım!\"") : ""));
     sc.setChoices([]);
+    sc.amb = "cayir";
     const res = await ciritGame(document.getElementById("art"), {
       m: Math.max(mod(), 540), weather: wx, mates, foes: g.foes,
       horse: { coat: hd.coat, mane: hd.mane, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook(), javelin: has("cirit_takimi") },
       onEvent: k => hooks.sound(k === "struck" || k === "foul" ? "hit" : k === "catch" || k === "hit" ? "coin" : k === "throw" ? "click" : "chime"),
     });
-    mini = false; sc.busy = false; scEl.classList.remove("mg");
+    mini = false; sc.busy = false; sc.amb = ""; scEl.classList.remove("mg");
     cs.last = dayIndex(); cs.played[g.id] = (cs.played[g.id] || 0) + 1; addCounter("cirit");
     const first = res.win && !cs.won[g.id];
     let money = 0, rep = res.win ? g.itibar[0] : res.draw ? g.itibar[1] : 0;

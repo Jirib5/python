@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.92.0: Ses, satranç ve perde
+
+- **Satranç:** sana şah çekilince telefon titrer, tahta sarsılır, kırmızı "ŞAH!" yazısı çıkar ve tehdit eden taş çizgiyle gösterilir. Matta uzun titrer. iPhone tarayıcıda titreşime izin vermez; orada sarsıntı ve ses uyarır.
+- **Şah ile vezir ayrıldı:** vezir uzun altın taçlı ve turkuaz kuşaklı, şah kısa, hilalli ve kırmızı kuşaklı. "Taşları tanı" düğmesi hepsini gösterir.
+- **Taşlar takılmıyor:** dokunarak da sürükleyerek de oynanır. Oynayamayan taş nedenini söyler, oynayabilenler parlar.
+- **Mangala:** taşlar kuyulara tek tek düşer, her taşın kendi sesi ve sayısı aynı anda gelir. "Pes et" artık önce "Emin misin?" diye sorar (satrançta da).
+- **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, kendi sesleriyle konuşan iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
+- **Karakter sesleri:** herkes yazdığını kendi sesiyle söyler: yaşa, kadına, erkeğe, çocuğa göre değişir; ağız sesle birlikte oynar. Paşalar, ailen ve yeniçeriler de konuşur.
+- **Arka plan sesleri:** her yerin kendi sesi ve yankısı var (bahçede kuş ve havuz, hamamda damla, dehlizde yankı, kışın ocak ateşi). Saate, mevsime ve havaya göre değişir.
+- **Ayarlar:** arka plan sesleri, karakter sesleri, müzik ve titreşim ayrı ayrı kapanır.
+
 ## 1.91.0: Gizli oda
 
 - **Gizli oda:** mum ışığında bir dünya haritası. Pelerinli casusu istediğin saraya, meşaleyi ağına, kadırganı korsanların üstüne sürükle.

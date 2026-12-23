@@ -1,6 +1,6 @@
 // Aile sayfası (1.86): solda yaşayan harem odası, sağda dokunduğun kişi. Kurallar harem.js ve kizlar.js'te.
 import { _t } from "./i18n.js";
-import { esc } from "./util.js";
+import { esc, clamp } from "./util.js";
 import { ensureHarem, kidName, kidLook, ageOf, sancakName, MASRAF, oyunBitti } from "./harem.js";
 import { kiz, kizName } from "./kizlar.js";
 import { scaledCost, PASHAS, PASHA_LOOK, EXTRA_LOOKS } from "./court.js";
@@ -10,6 +10,7 @@ import { drawTalker } from "./talker.js";
 import { bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
+import { konus as soyle, sus } from "./konus.js";
 import { azHareket, k01, cik, yay, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, U = { sec: "valide", soz: null, kalp: [], bas: {}, m: null, oyun: null, kedi: 0, ates: 0, lamba: 0, n: 0 };
@@ -47,7 +48,8 @@ const SOZ = {
 };
 function konus(p) {
   const L = SOZ[p.k ? p.a < 3 ? "b" : p.a < 12 ? p.k.g : p.k.g === "e" ? "y" : "s" : p.id], A = L[p.sev >= 42 ? 0 : 1];
-  U.soz = { id: p.id, x: A[U.n++ % A.length](), t0: performance.now() }; U.bas[p.id] = performance.now();
+  U.soz = { id: p.id, x: A[U.n++ % A.length](), t0: performance.now() }; U.bas[p.id] = performance.now(); const b = U.m && U.m.L && U.m.L.find(q => q[4] === p.id);
+  soyle(U.soz.x, p.k ? { id: p.id, bak: { age: p.a, woman: p.k.g !== "e" } } : p.id === "aga" ? "kizlaragasi" : p.id, { duygu: duygu(p.sev), yan: b ? clamp((b[0] - W / 2) / W, -.5, .5) : 0 });
 }
 
 // ============================================================ sahne
@@ -215,5 +217,5 @@ export function aileIs(g, name, arg) {
 }
 // ziyaret, hediye ve mektup sonrası sahnede sevinç
 export function aileSevin(id) { const b = U.m && U.m.L.find(q => q[4] === id); U.bas[id] = performance.now(); if (b) kalpler(b[0], b[1], 9); }
-export const aileBirak = () => { U.oyun = null; U.soz = null; };
+export const aileBirak = () => { U.oyun = null; if (U.soz) sus(); U.soz = null; };
 window.__al = { U };

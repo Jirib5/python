@@ -6,6 +6,7 @@ import { logEv } from "./realm.js";
 import { scaledCost, courtFx as fx, grow } from "./court.js";
 import { clamp } from "./util.js";
 import { sound } from "./audio.js";
+import { konus, sus } from "./konus.js";
 import { person } from "./life.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
 
@@ -36,7 +37,7 @@ const CSS = `
 `;
 let cur = null;
 export const casusOn = () => !!cur;
-export function casusKapat() { if (cur) { const c = cur; cur = null; c.kok.remove(); } }
+export function casusKapat() { if (cur) { const c = cur; cur = null; sus(); c.kok.remove(); } }
 const yeri = (N, t) => { const u = Math.sin(t * N.hiz + N.faz); return [N.x + N.dx * u, N.y + N.dy * Math.sin(t * N.hiz * (N.dy && N.dx ? 2 : 1) + N.faz), Math.cos(t * N.hiz + N.faz) >= 0 ? 1 : -1]; };
 export function casusAc(g) {
   casusKapat(); if (!document.getElementById("cs-css")) { const s = document.createElement("style"); s.id = "cs-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -60,7 +61,7 @@ export function casusAc(g) {
       const t = (now - O.t0) / 1000; if (!O.bit) {
         const hx = (O.he[0] - O.ca[0]) * w, hy = (O.he[1] - O.ca[1]) * h, u = Math.hypot(hx, hy), ad = Math.min(u, Z * 0.62 * dt); if (u > 1) { O.ca[0] += hx / u * ad / w; O.ca[1] += hy / u * ad / h; O.yon = hx > 2 ? 1 : hx < -2 ? -1 : O.yon; } O.yur = u > 4;
         const X = O.ca[0] * w, Y = O.ca[1] * h; let gor = 0; for (const n of O.nob) { const [a, b, d] = yeri(n, t); if (Math.hypot(a * w + d * Z * 0.09 - X, b * h - Y) < Z * 0.115) gor = 1; }
-        O.tehlike = clamp(O.tehlike + (gor ? dt / 0.7 : -dt / 0.6), 0, 1); if (gor && !O.gor) sound("konus"); O.gor = gor; if (O.tehlike >= 1) son(true);
+        O.tehlike = clamp(O.tehlike + (gor ? dt / 0.7 : -dt / 0.6), 0, 1); if (gor && !O.gor) konus(_t("Kim var orada?"), "muhafiz", { duygu: "supheli", yan: O.ca[0] < 0.5 ? 0.4 : -0.4 }); O.gor = gor; if (O.tehlike >= 1) son(true);
         for (const n of O.nes) if (!n.on) { const yak = Math.hypot(n.x * w - X, n.y * h - Y) < Z * 0.12; n.v = clamp(n.v + (yak ? dt / 0.7 : -dt), 0, 1); if (n.v >= 1) { n.on = now; sound("tamam"); kok.querySelector(`[data-k=${n.k}]`).classList.add("on"); if (O.nes.every(q => q.on)) setTimeout(() => cur === me && son(false), 500); } }
       }
       const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); ciz(c, w, h, t, now, O);

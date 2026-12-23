@@ -26,7 +26,7 @@ const nextOf = (arr, key) => { const w = W(), i = (w[key] || 0) % arr.length; w[
 export const SEHIR_FROM = 480, SEHIR_LAST = 1020, SEHIR_UNTIL = 1080;
 export const sehirBlock = () => {
   if (flag("sehir_gun")) return _t("Bugün şehre bir kez indin. Muhafızlar ikinci kez çıkmana razı olmaz.");
-  if (!isBetween(SEHIR_FROM, SEHIR_LAST)) return mod() < SEHIR_FROM ? _t("Şehir kapıları 08:00'de açılır; muhafızlar o zamana kadar bekletir.") : _t("Akşama az kaldı. Muhafızlar seni şehre çıkarmaz; akşam ezanından önce dönmek gerek.");
+  if (!isBetween(SEHIR_FROM, SEHIR_LAST)) return mod() < SEHIR_FROM ? _t("Şehir kapıları 08:00'de açılır; muhafızlar o zamana kadar bekletir.") : mod() < SEHIR_UNTIL ? _t("Akşama az kaldı. Muhafızlar seni şehre çıkarmaz; akşam ezanından önce dönmek gerek.") : _t("Akşam oldu, şehir kapıları kapandı. Şehre sabah inebilirsin.");
   if (S.p.health < 35) return _t("Hastasın. Hekim Mahmud Efendi saraydan çıkmana izin vermez.");
   return "";
 };

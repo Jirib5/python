@@ -147,10 +147,10 @@ const FILM = {
         yol(c, w, h, h * 0.78, "#6a4a36", "#2e1c16"); const ip = h * 0.52; c.strokeStyle = "#d8c08a"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, ip); c.quadraticCurveTo(w / 2, ip + h * 0.05, w, ip); c.stroke(); const cx = w * (0.15 + t * 0.1), k = cx / w, cy = ip + h * 0.1 * k * (1 - k); person(c, cx, cy, h * 0.24, { t, act: "walk", amp: 0.5, dir: 1, robe: "#c2303a", sash: "#ffd36a", hat: "takke", beard: null, seed: 2 }); c.strokeStyle = "#e8d2a0"; c.lineWidth = 3; c.beginPath(); c.moveTo(cx - h * 0.2, cy - h * 0.13 + Math.sin(t * 3) * 5); c.lineTo(cx + h * 0.2, cy - h * 0.13 - Math.sin(t * 3) * 5); c.stroke();
         for (let i = 0; i < 8; i++) halk(c, w * (0.05 + i * 0.13), h * 0.98, h * 0.32, i, t, { dir: i % 2 ? 1 : -1, armTo: Math.sin(t * 3 + i * 2) > 0 ? [0.1, -1.02] : undefined }); golge(c, w, h); } }],
   kafes: (g, s) => [
-    { len: 6.4, yazi: [[0.5, s.soz[0], whoName(g, s.who[0])], [3.2, s.soz[1], whoName(g, s.who[1])]], ses: [[0.1, "nefes"], [2.8, "kalp"], [4.6, "kalp"]],
+    { len: 6.4, yazi: [[0.5, s.soz[0], whoName(g, s.who[0]), s.who[0]], [3.2, s.soz[1], whoName(g, s.who[1]), s.who[1]]], ses: [[0.1, "nefes"], [2.8, "kalp"], [4.6, "kalp"]],
       ciz(c, w, h, t) { c.save(); const z = 1.05 + t * 0.012; c.translate(w / 2, h / 2); c.scale(z, z); c.translate(-w / 2, -h / 2); divanBg(c, w, h, t); pasalar(c, w, h, t, s, s.who, t < 3 ? 0 : 1); c.restore(); c.fillStyle = "rgba(20,8,4,.16)"; c.fillRect(0, 0, w, h); c.globalAlpha = 0.62; kafesCiz(c, w, h, t, 0); c.globalAlpha = 1; const v = c.createRadialGradient(w / 2, h * 0.45, h * 0.12, w / 2, h * 0.45, w * 0.6); v.addColorStop(0, "rgba(255,210,130,.12)"); v.addColorStop(1, "rgba(6,2,2,.72)"); c.fillStyle = v; c.fillRect(0, 0, w, h); } }],
   kafesac: (g, s) => [
-    { len: 3, yazi: [[0.9, _t("Hepsini duydum.")]], ses: [[0.2, "kapi"], [0.5, "stone"]],
+    { len: 3, yazi: [[0.9, _t("Hepsini duydum."), "", "sen"]], ses: [[0.2, "kapi"], [0.5, "stone"]],
       ciz(c, w, h, t) { const k = yumusak(k01((t - 0.2) / 0.7)); divanBg(c, w, h, k > 0.4 ? 0.4 : t); pasalar(c, w, h, k > 0.4 ? 0.6 : t, s, s.who, -1, k > 0.4); c.fillStyle = `rgba(255,226,160,${0.45 * Math.sin(Math.PI * k01((t - 0.3) / 1.2))})`; c.fillRect(0, 0, w, h); kafesCiz(c, w, h, t, k); golge(c, w, h); } }],
   hat: () => [
     { len: 4.2, yazi: [[0.4, _t("Kimse bilmeyecek.")]], ses: [[0.3, "kalem"], [1.6, "kalem"], [3, "stone"]],

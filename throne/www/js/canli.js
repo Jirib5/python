@@ -21,8 +21,10 @@ export function bakis(t, seed = 0, per = 1.9) {
   const T = t / per + seed * 0.37 + 40, n = Math.floor(T), f = T - n, h = i => { const v = has(i * 1.7 + seed); return v < 0.45 ? 0 : (v - 0.725) * 3.4; };
   const a = h(n - 1), b = h(n); return a + (b - a) * yumusak(f / 0.09);
 }
-// Ağız (0…1): heceler, kısa duraklar ve cümle sonu susuşu
+// Ağız (0…1): heceler, kısa duraklar ve cümle sonu susuşu. Kişi gerçekten sesli konuşuyorsa ağız sesi izler (konus.js bağlar)
+export const AGIZ = { f: null };
 export function agiz(t, seed = 0) {
+  const v = AGIZ.f ? AGIZ.f() : null; if (v != null) return v;
   const T = t * 6.4 + seed * 3, n = Math.floor(T), f = T - n, cumle = Math.sin(t * 0.83 + seed) < -0.82, h = has(n + seed * 11);
   if (cumle || h < 0.14) return 0;
   return Math.sin(f * Math.PI) * (0.35 + h * 0.65);

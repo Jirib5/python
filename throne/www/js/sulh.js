@@ -6,6 +6,7 @@ import { monthIdx, atWar, power, warScore, incomeBase, sulhYaz, sulhSehir, fmtN 
 import { scaledCost, T as huy, PASHA_LOOK } from "./court.js";
 import { clamp, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
+import { konus as soyle, konusuyor, sus } from "./konus.js";
 import { drawTalker } from "./talker.js";
 import { divanBg } from "./sahne3.js";
 import { k01, yumusak, cik, azHareket } from "./canli.js";
@@ -47,7 +48,7 @@ const CSS = `
 `;
 let cur = null;
 export const sulhOn = () => !!cur;
-export function sulhKapat() { if (!cur) return; const c = cur; cur = null; c.kok.remove(); }
+export function sulhKapat() { if (!cur) return; const c = cur; cur = null; sus(); c.kok.remove(); }
 // Sonuç: { ok, text } ya da null (masadan kalkıldı)
 export function sulhAc(g, c, teklif) {
   sulhKapat(); if (!atWar(g, g.player, c)) return Promise.resolve(null);
@@ -60,9 +61,11 @@ export function sulhAc(g, c, teklif) {
   const cv = kok.querySelector("canvas"), soz = kok.querySelector(".sl-s");
   return new Promise(ver => {
     const me = cur = { kok, K }; let kilit = false, mt = 0, st = 0, aci = 0, yuz = "sakin", sozT = performance.now(); const koy = {};
+    // elçi sözünü kendi sesiyle söyler; aynı söz üst üste tekrarlanmaz
+    const kimdir = DOGU.includes(K.c) ? "elcidogu" : "elci", de = m => { if (soz.textContent === m) return; soz.textContent = m; sozT = performance.now(); soyle(m, kimdir, { duygu: yuz }); };
     const kapan = r => { if (cur !== me) return; sulhKapat(); ver(r); };
     const yaz = s => {
-      if (!st) yuz = sulhYuz(K); soz.textContent = s || (sulhTop(K.S) === 0 && !Object.values(K.S).some(Boolean) ? _t("Efendim sulh diliyor. Şartın nedir?") : SOZ[yuz]); sozT = performance.now();
+      if (!st) yuz = sulhYuz(K); de(s || (sulhTop(K.S) === 0 && !Object.values(K.S).some(Boolean) ? _t("Efendim sulh diliyor. Şartın nedir?") : SOZ[yuz]));
       for (const d of D) { const b = kok.querySelector(`[data-k="${d[0]}"]`), n = K.S[d[0]] || 0; b.classList.toggle("on", n > 0); b.setAttribute("aria-pressed", n > 0); b.querySelector("small").textContent = d[3]() + (EN[d[0]] > 1 && n ? " ·" + "●".repeat(n) : ""); }
       const h = kok.querySelector('[data-k="hediye"]'), a = kok.querySelector('[data-k="altin"]'); h.disabled = !!K.S.altin || g.c[g.player].gold < K.ver; a.disabled = !!K.S.hediye;
     };
@@ -72,11 +75,11 @@ export function sulhAc(g, c, teklif) {
       if (k === "muhur") {
         kilit = true; kok.querySelector(".sl-b").style.visibility = kok.querySelector(".sl-x").style.visibility = "hidden";
         if (sulhTop(K.S) <= K.D.lim) {
-          mt = performance.now(); yuz = "mutlu"; st = 1; soz.textContent = _t("Sulh olsun."); sound("stone"); setTimeout(() => sfx("zafer"), 350);
+          mt = performance.now(); yuz = "mutlu"; st = 1; de(_t("Sulh olsun.")); sound("stone"); setTimeout(() => sfx("zafer"), 350);
           setTimeout(() => { if (cur !== me) return; delete g.court.sulh[c]; kapan({ ok: true, text: sulhYaz(g, c, { altin: (K.S.altin || 0) * K.kese, hediye: (K.S.hediye || 0) * K.ver, harac: K.S.harac ? K.harac : 0, sehir: K.S.sehir ? K.sehir : null, esir: !!K.S.esir }) }); }, azHareket() ? 1200 : 2300);
         } else {
-          K.D.mum--; sound("hit"); yuz = "ofkeli"; st = 1; soz.textContent = K.D.mum > 0 ? _t("Hayır! Bunu imzalayamam.") : _t("Görüşme bitti!"); sozT = performance.now();
-          setTimeout(() => { if (cur !== me) return; if (K.D.mum <= 0) return kapan({ ok: false, text: _t`${ad} elçisi masadan kalktı. Savaş sürüyor.` }); st = 0; kilit = false; kok.querySelector(".sl-b").style.visibility = kok.querySelector(".sl-x").style.visibility = ""; yuz = sulhYuz(K); yaz(); }, 1500);
+          K.D.mum--; sound("hit"); yuz = "ofkeli"; st = 1; de(K.D.mum > 0 ? _t("Hayır! Bunu imzalayamam.") : _t("Görüşme bitti!"));
+          setTimeout(() => { if (cur !== me) return; if (K.D.mum <= 0) return kapan({ ok: false, text: _t`${ad} elçisi masadan kalktı. Savaş sürüyor.` }); st = 0; kilit = false; kok.querySelector(".sl-b").style.visibility = kok.querySelector(".sl-x").style.visibility = ""; yuz = sulhYuz(K); yaz(); }, 1900);
         }
         return;
       }
@@ -84,7 +87,7 @@ export function sulhAc(g, c, teklif) {
     });
     const dongu = now => {
       if (cur !== me) return; requestAnimationFrame(dongu); const q = Math.min(2, devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
-      const x = cv.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); aci += (clamp(sulhTop(K.S) * 0.032, -0.26, 0.3) - aci) * 0.09; ciz(x, w, h, now / 1000, { K, aci, yuz, konus: now - sozT < 1100 ? 0.5 + 0.5 * Math.sin(now / 60) : 0, koy, now, mt });
+      const x = cv.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); aci += (clamp(sulhTop(K.S) * 0.032, -0.26, 0.3) - aci) * 0.09; ciz(x, w, h, now / 1000, { K, aci, yuz, konus: konusuyor() ? 1 : now - sozT < 1100 ? 0.5 + 0.5 * Math.sin(now / 60) : 0, koy, now, mt });
     };
     requestAnimationFrame(dongu); yaz(); kok.querySelector("button").focus({ preventScroll: true });
   });

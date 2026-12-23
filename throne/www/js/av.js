@@ -277,8 +277,9 @@ async function go(sc) {
   sc.setText(_t("Dokun: ok oraya gider. Kırk saniye, bir sadak ok."));
   sc.setChoices([]);
   const scn = document.getElementById("scene"); scn && scn.classList.add("hunting");
+  sc.amb = "koru";
   const res = await hunt(document.getElementById("art"), { skill, arrows: 14 + (has("oklar") ? 4 : 0) });
-  sc.busy = false; scn && scn.classList.remove("hunting");
+  sc.busy = false; sc.amb = ""; scn && scn.classList.remove("hunting");
   const A = AV(), first = !A.n, best0 = A.best;
   A.n++; if (res.score > A.best) A.best = res.score;
   for (const [id, n] of Object.entries(res.bag)) A.tot[id] = (A.tot[id] || 0) + n;

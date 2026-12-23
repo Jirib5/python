@@ -3,6 +3,7 @@
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
+import { konus } from "./konus.js";
 import { azHareket, k01, cik, has as rnd } from "./canli.js";
 import { scaledCost } from "./court.js";
 import { daireCiz } from "./canlidaire.js";
@@ -85,6 +86,8 @@ export function dokCiz(c, s, id, g) {
     c.fillStyle = "#fbf1d8"; c.strokeStyle = "#8a5a22"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(x - w / 2, y - h, w, h, f * 0.6); c.fill(); c.stroke(); yol(c, "#fbf1d8", [[k[0] - 5, y - 1], [k[0] + 5, y - 1], [k[0], y + 8]]); c.fillStyle = "#3a1c10"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(z.t, x, y - h / 2, w - f * 0.8); c.restore();
   }
 }
+// saray odasındaki kişinin sesi: haremde kadın, Enderun'da genç, gerisinde yetişkin erkek
+const sesKim = (id, i) => id === "harem" ? { f0: 196 + (i * 37) % 40, boy: 1.15, nefes: .16, cizi: .06, hiz: 1, oynak: 1.15 } : id === "enderun" ? { f0: 150 + (i * 23) % 26, boy: 1.06, cizi: .06, hiz: 1.04, oynak: 1.1 } : "oda_" + id + i;
 // Dokunuş: sahne koordinatı. Dönen: { sir } yeni açılan sır, ya da null
 export function dokun(g, id, x, y) {
   const o = O[id]; if (!o) return null; temiz(id); const now = performance.now();
@@ -95,7 +98,7 @@ export function dokun(g, id, x, y) {
     if (n >= 3 && !sirAcik(g, id)) { (g.court.srr || (g.court.srr = {}))[id] = 1; const hep = sirSay(g) >= sirTop(); g.c.osm.pres += hep ? 10 : 1; if (hep) g.c.osm.gold += scaledCost(g, 100); sfx("yuksel"); return { sir: o[5](), hep }; }
     return null;
   }
-  if (kisi) { const L = o[6](), i = kisi[0]; S.ks = (S.ks || 0) + 1; S.soz = { i, t: L[(i + S.ks) % L.length], at: now, eg: S.ks % 3 === 0 }; sound("click"); return null; }
+  if (kisi) { const L = o[6](), i = kisi[0]; S.ks = (S.ks || 0) + 1; S.soz = { i, t: L[(i + S.ks) % L.length], at: now, eg: S.ks % 3 === 0 }; konus(S.soz.t, sesKim(id, i), { yan: (kisi[2][0] - W / 2) / W }) || sound("click"); return null; }
   return null;
 }
 export const sahneYer = (cv, e) => { const r = cv.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H); return [(e.clientX - r.left - (r.width - W * s) / 2) / s, (e.clientY - r.top - (r.height - H * s)) / s]; };

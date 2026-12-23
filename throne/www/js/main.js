@@ -58,6 +58,9 @@ import { paint } from "./art.js";
 import { drawSleep } from "./anim.js";
 import { playerLook } from "./shop.js";
 import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
+import { kanalKapali } from "./miks.js";
+import { konus, sus } from "./konus.js";
+import { titre, titrerMi } from "./titresim.js";
 import { VERSION } from "./config.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
@@ -82,6 +85,7 @@ import { realmSlotInfo } from "./realm.js";
 import { gerilimOn, kavgaUyum } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
 const TABS = ["bugun", "gorev", "saray", "carsi", "aile", "ozellik"];
@@ -213,7 +217,11 @@ const ACTIONS = {
     const prem = isPremium();
     let h = `<div class="st">`
       + `<section><h4>${_t("Ses ve görünüm")}</h4>`
-      + sw("sound", _t("Ses"), !!settings.sound, _t("Müzik ve sesler"))
+      + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
+      + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
+        + sw("kisiSes", _t("Karakter sesleri"), settings.kisiSes !== false, _t("Herkes kendi sesiyle konuşur"))
+        + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
+      + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
       + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
       + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
@@ -433,13 +441,24 @@ $("map").addEventListener("click", e => {
 });
 
 // ---------- ses: ilk dokunuşta açılır; ortam sesi bulunulan yere göre
-document.addEventListener("pointerdown", () => initAudio(), { once: false, passive: true });
+// iPhone sesi yalnız dokunuş bitince açmaya izin verir: bu yüzden basış da bırakış da dinlenir
+for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(e, () => initAudio(), { capture: true, passive: true });
+// tam ekran sahnenin kimliği → arka planı ve (varsa) sahnenin kendi saati
+const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"], ["gr", ""], ["gl", "golge", 1380], ["gk", "avlu", 1320], ["hz", "huzur"],
+  ["yb", "sarnic", 1380], ["tt", "meydan", 720], ["sv", "koru", 600], ["mh", "mahya", 1290], ["kt", "kusatma", 720], ["my", "ordugah", 600], ["cs", "ordugah", 1380], ["kn", "gokte", 700], ["kc", "damlar", 1380], ["zh", "golge", 1290],
+  ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["yg", "yangin", 1380]];
 function updateAmbient() {
-  if (!S) return;
-  // yolculuk, rüya ve kapalı başlık ekranında ortam sesi susar
-  const place = R.scene && !R.travelling ? (R.scene.amb || S.p.loc) : null;
+  // ana menü ve saltanat ekranlarının da kendi arka planı var; yolda ve uykuda susar
+  if (!$("title").hidden) return ambience("baslik", 1080, 5, "acik");
+  // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
+  const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
+  if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);
+  const rl = $("realm"); if (taht) return ambience(rl.classList.contains("rw-palace") ? "taht" : "taht_harita", 720, 5, "acik", .8);
+  if (!S) return ambience("");
   let di = 0; try { di = dayIndex(); } catch (e) { return; }
-  ambience(place, mod(), dateFor(di).mo, weatherOf(di).id);
+  if (ust) return ambience(ust[1], ust[2] || mod(), dateFor(di).mo, weatherOf(di).id, 1);
+  const uyan = S.p.state === "uyanik" && !R.travelling, sahne = !!R.scene, yer = !uyan ? "" : sahne ? (R.scene.amb || S.p.loc) : R.tab === "saray" ? "harita" : S.p.loc;
+  ambience(yer, mod(), dateFor(di).mo, weatherOf(di).id, sahne ? 1 : .6);
 }
 
 // ---------- başlık ekranı
@@ -557,7 +576,10 @@ document.addEventListener("change", e => { if (e.target.id === "st-mlang") { set
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
-  if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "sound") { setSound(!settings.sound); if (!settings.sound) sus(); return ACTIONS.settings(); }
+  if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
+  if (k === "kisiSes") { settings.kisiSes = settings.kisiSes === false; saveSettings(); if (settings.kisiSes) konus(_t("Buyurun şehzadem."), "ferhad"); else sus(); return ACTIONS.settings(); }
+  if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }

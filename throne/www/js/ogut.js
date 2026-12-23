@@ -3,6 +3,7 @@ import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { yuzUrl } from "./simge.js";
 import { sound } from "./audio.js";
+import { konus } from "./konus.js";
 import { COUNTRIES as WORLD } from "./world.js";
 import { monthIdx } from "./realm.js";
 import { eyName } from "./eyalet.js";
@@ -47,6 +48,7 @@ const O = {
 };
 const KIM = { finance: ["katip"], halk: ["kadi"], ocak: ["ferhad"], tech: ["bali"], rels: ["ulak"], harem: ["bostanci"], fleet: ["hizir"], hassa: ["omer"], eyalet: ["alaybey"] };
 
+let son = "";
 export function ogutKoy(g, baslik) {
   const eski = document.getElementById("m-og"); if (eski) eski.remove(); document.getElementById("modal").classList.remove("ogt");
   const id = Object.keys(AD).find(k => AD[k]() === baslik); if (!id || !g || !g.court) return;
@@ -59,4 +61,5 @@ export function ogutKoy(g, baslik) {
   e.innerHTML = `${y ? `<img alt="" src="${y}">` : ""}<q>${esc(sec[1])}</q>${dug ? `<button type="button" class="b s main">${esc(ad)}${bd ? ` <small class="bd">${esc(bd)}</small>` : ""}</button>` : ""}`;
   if (dug) e.querySelector("button").addEventListener("click", ev => { ev.stopPropagation(); if (dug.isConnected && !dug.disabled) { dug.click(); if (dug.dataset.hub) ev.currentTarget.remove(); } else sound("hit"); });
   document.getElementById("m-title").after(e); document.getElementById("modal").classList.add("ogt");
+  if (son !== id + sec[1]) { son = id + sec[1]; konus(sec[1], KIM[id][0]); }   // aynı öğüt ekran yenilenince tekrar söylenmez
 }

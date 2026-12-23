@@ -6,9 +6,9 @@ const W = new URL("../www/", import.meta.url).pathname, D = new URL("../dist/", 
 await rm(D, { recursive: true, force: true });
 await cp(W, D, { recursive: true, filter: s => !s.startsWith(W + "js") });
 await build({ entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", chunkNames: "p-[hash]", logLevel: "warning" });
-await writeFile(D + "style.css", (await transform(await readFile(W + "style.css", "utf8"), { loader: "css", minify: true })).code);
+for (const c of ["style.css", "oyunlar.css"]) await writeFile(D + c, (await transform(await readFile(W + c, "utf8"), { loader: "css", minify: true })).code);
 const js = (await readdir(D + "js")).map(f => `"./js/${f}"`).join(", ");
 let sw = await readFile(D + "sw.js", "utf8");
-sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg", "./img/s/acilis.jpg", ${js}];`);
+sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./style.css", "./oyunlar.css", "./manifest.json", "./icons/icon.svg", "./img/s/acilis.jpg", ${js}];`);
 await writeFile(D + "sw.js", sw);
 console.log("dist/ hazır:", js.split(",").length, "js dosyası");

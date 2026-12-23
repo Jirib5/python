@@ -86,7 +86,7 @@ export const YER_TEST = Y;
 
 // drawArt'tan sonra: dokunulan eşya canlanır, bulunmamış olanlar usulca parlar
 export function yerCiz(c, id) {
-  const L = Y[id], M = SON.M; if (!L || !M || SON.id !== id) return;
+  const L = Y[id], M = SON.M; if (!L) { if (D.yer) { D.yer = null; rozet(id); } return; } if (!M || SON.id !== id) return;   // gizli eşyası olmayan sahnede önceki yerin rozeti kalmasın
   const now = performance.now(), m = kayit()[id] || 0; if (D.yer !== id) { D.yer = id; D.i = -1; rozet(id); }
   c.save(); c.translate(M.ox, M.oy); c.scale(M.s, M.s);
   if (yerOyna()) { c.save(); L[D.i][4](c, (now - D.at) / 1000); c.restore(); }

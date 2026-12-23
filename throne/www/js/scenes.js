@@ -23,6 +23,7 @@ import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "
 import { parseDialog, makeBubble } from "./dialog.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
+import { konus, sus, konusuyor } from "./konus.js";
 import { simge } from "./simge.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
@@ -55,7 +56,7 @@ function speakerOn(cv, id) {
   const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || (LOOKS[id] && LOOKS[id].name) || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "");
   const sc = R.scene;
   const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
-  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && sc.anim);
+  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && (sc.anim || sc.sorar && konusuyor()));
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
@@ -83,7 +84,10 @@ export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
-export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow);
+export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow, l => {
+  if (!l || l.narr) return sus(); const sc = R.scene, id = l.me ? "sen" : speakerOf(l.who || "") || (sc && sc.speaker) || l.who;
+  konus(l.t, id, { yan: l.me ? .3 : -.2 });
+});
 function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
 function askOn(q, list, isExit) {
   const acts = list.map((c, i) => [c, i]).filter(([c]) => !isExit(c));
@@ -98,7 +102,7 @@ function askOn(q, list, isExit) {
 }
 // Soru sahnesi: resim büyür, sağ taraf bulanıklaşır, soru ve cevaplar bulanık alanda çıkar
 export function sceneAsk(sc, who, q, list) {
-  sc.setChoices(list);
+  sc.setChoices(list); const kim = speakerOf(String(who).split("·")[0].trim()) || sc.speaker; sc.sorar = !!kim && konus(q, kim, { yan: -.2 }) > 0;
   askOn({ who, t: q }, sc.choices, c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text)));
 }
 export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); if (st) st.classList.remove("dlg", "dlg-play"); }

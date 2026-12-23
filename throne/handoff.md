@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.91.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-23, sürüm 1.92.0 (funny-archimedes dalı; lucid-dirac 1.91.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.92.0 (funny-archimedes): **Ses sistemi, tahta oyunları ve Karagöz perdesi yeniden yazıldı.** Dosya yok, hepsi kodla üretilir.
+  - `miks.js` dört kanal (efekt, ortam, ses, muzik), yerin yankısı (`YERI`), konuşurken arka planı kısma (`kis`). `tini.js` tek vuruşluk sesler, `doku.js` sürekli dokular, `seslendir.js` çalar (`cal`, `dongu`), `calgi.js` ney/ut/kanun.
+  - `sesuret.js` + `konus.js`: `konus(yazı, kim, { duygu, yan })` yazıyı kişinin sesiyle okur. **Konuşma balonu ekleyen her yer bunu çağırsın**; sahneden çıkarken `sus()`. `kim` bir kimlik, `{ id, bak: { age, woman } }` ya da hazır ses olabilir. Ağız `canli.js`'teki `AGIZ` ile sesi izler.
+  - `ambience.js` her yerin sesi. **Tam ekran sahne ekleyen `main.js`'teki `USTTE` listesine kökünün kimliğini ve arka planını yazsın.** Denemek için `ortamYeri()`.
+  - `satranc.js`, `mangala.js`, ortak pencere `masa.js`, görünüş `oyunlar.css` (`boards.js` artık yalnız kapı). `titresim.js`: `titre(desen)`. Kancalar `window.__chess`, `window.__mangala`.
+  - `perde.js` (sahne), `perdeesya.js` (eşya), `perdesoz.js` (yedi oyunun sözleri); kanca `window.__kg`.
+  - Yeni js dosyası ekleyen `sw.js` listesine de yazsın.
 - 1.91.0 (lucid-dirac): **Gizli oda (`gizlioda.js`).** `SEK.ist`; `act("ist")` sarayda bu sayfayı, `ist-tam` eski pencereyi açar. Bütün işler `istBas(k)` → `istAct`. Rapor kaydında `ok` yoksa ve ilk üçteyse kuzgun getirir; mumla okununca `ok = 1` ve gözlem artar. Harita dönüşümü `don()`: yatay ve dikey ölçek ayrıdır. Test kancası `window.__gz`.
 - 1.90.0 (lucid-dirac): **Kubbealtı sayfası (`kubbealti.js`).** `SEK.divan`; `act("court")` sarayda bu sayfayı açar, `court-tam` (arg: pad, tas, mec, sar) eski pencereyi o sekmede açar. Sürükleme `act("kb-ver", "sadr:ID")` ile `courtAct`'e gider; `courtAct` yalnız eski pencereden çağrılınca pencereyi yeniden açar. Fısıltı ayda bir (`C.kulakAt`, fesat 22 ve üstü). Test kancası `window.__kb`.
 - 1.89.0 (lucid-dirac): **Buğulu Ayna (`ayna.js`).** Kök `#ay`; `aynaAc(n)` söz verir, `aynaVar()` 15:30-19:25 arası, 4. günden sonra, günde bir. Kayıt `S.w.ayna = { n, son, bitti }`. Buğu ayrı tuvalde (`destination-out` ile silinir, yavaşça geri kapanır). `maskeli()` başka sahnelerde de kullanılabilir. Test kancası `window.__ay`.

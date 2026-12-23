@@ -1,7 +1,10 @@
 // Ocak başı (1.58): tarif okunmaz, elle yapılır. Her adımın kendi hareketi vardır: karıştır, kat, dök, yoğur, aç, kes, serp, pişir…
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
-import { sound, tone } from "./audio.js";
+import { sound } from "./audio.js";
+import { cal } from "./seslendir.js";
+import { nota } from "./calgi.js";
+import { konus, sus as sesSus } from "./konus.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { ezgi } from "./ezgi.js";
@@ -34,8 +37,10 @@ const CSS = `
 `;
 let cur = null;
 export const ocakOn = () => !!cur;
-export function ocakKapat() { if (cur) { const c = cur; cur = null; c.sus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
+export function ocakKapat() { if (cur) { const c = cur; cur = null; c.sus(); sesSus(); c.kok.remove(); window.removeEventListener("keydown", c.tus, true); } }
 
+// her doğru hareket kanunda bir perde yükselir: hicaz dizisi
+const TIN = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16], tin = n => nota("kanun", 392 * Math.pow(2, TIN[Math.max(0, Math.min(9, Math.round(n)))] / 12), 0.6, 0.3, 0, "efekt");
 // r: tarif; o.kisa: bildiğin yemekte iki adım. → null (bırakıldı) ya da { yildiz: 1–3, puan: 0–1 }
 export function ocakAc(r, o = {}) {
   ocakKapat(); if (!document.getElementById("oc-css")) { const s = document.createElement("style"); s.id = "oc-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -45,7 +50,7 @@ export function ocakAc(r, o = {}) {
   const cv = kok.querySelector("canvas"), O = me.O = { n: 0, puan: [], A: null, yuz: "sakin", ses: 0, bas: performance.now(), par: [] }; let ver; const bit = v => { if (cur !== me) return; ocakKapat(); ver(v); }; kok.querySelector(".oc-x").onclick = () => bit(null);
   me.tus = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); bit(null); } else if ((e.key === "Enter" || e.key === " ") && O.A && !O.A.bitti && document.activeElement === cv) { e.preventDefault(); klavye(); } }; window.addEventListener("keydown", me.tus, true);
   const G = () => { const w = kok.clientWidth, h = kok.clientHeight, dik = w < h, R = dik ? Math.min(w * 0.28, h * 0.2) : Math.min(w * 0.2, h * 0.31); return { w, h, dik, R, x: dik ? w / 2 : w * 0.56, y: dik ? h * 0.6 : h * 0.62 }; };
-  const basla = () => { const i = sira[O.n], [tur, a] = T[i]; O.A = { tur, a, i, p: 0, q: 1, t0: performance.now(), dok: 0, ...TUR[tur].kur(a, G()) }; const N = kok.querySelectorAll(".oc-n i"); N.forEach((x, j) => { x.className = j < O.n ? "on" : j === O.n ? "sim" : ""; }); kok.querySelector(".oc-t").innerHTML = `<b>${esc(r.steps[i].t)}</b><span>${esc(YON[tur]())}</span>`; O.yuz = "sakin"; O.ses = performance.now() + 1100; };
+  const basla = () => { const i = sira[O.n], [tur, a] = T[i]; O.A = { tur, a, i, p: 0, q: 1, t0: performance.now(), dok: 0, ...TUR[tur].kur(a, G()) }; const N = kok.querySelectorAll(".oc-n i"); N.forEach((x, j) => { x.className = j < O.n ? "on" : j === O.n ? "sim" : ""; }); kok.querySelector(".oc-t").innerHTML = `<b>${esc(r.steps[i].t)}</b><span>${esc(YON[tur]())}</span>`; O.yuz = "sakin"; O.ses = performance.now() + (konus(YON[tur](), "asci", { duygu: "mutlu" }) * 1000 || 1100); };
   const pat = m => { const d = document.createElement("div"); d.className = "oc-p"; d.textContent = m; kok.appendChild(d); setTimeout(() => d.remove(), 1000); };
   const tamam = () => { const A = O.A; if (A.bitti) return; A.bitti = performance.now(); const q = k01(A.q); O.puan.push(q); O.yuz = q > 0.7 ? "mutlu" : q > 0.35 ? "gururlu" : "endiseli"; sound(q > 0.7 ? "chime" : q > 0.35 ? "wood" : "hit"); pat(q > 0.7 ? _t("Nefis!") : q > 0.35 ? _t("Oldu") : _t("Eh işte")); if (q > 0.7) kivil(26); setTimeout(() => { if (cur !== me) return; O.n++; if (O.n < sira.length) basla(); else son(); }, 1000); };
   const kivil = n => { const g = G(); for (let i = 0; i < n; i++) O.par.push({ x: g.x + (Math.random() - 0.5) * g.R, y: g.y - g.R * 0.3, vx: (Math.random() - 0.5) * 220, vy: -120 - Math.random() * 200, t: 0, r: ["#ffe08a", "#ffb43a", "#fff6d8"][i % 3] }); };
@@ -105,12 +110,12 @@ const TUR = {
     el: t => [0.7, -0.5 + Math.sin(t * 4) * 0.05],
   },
   ritim: {
-    kur: () => ({ v: 0, iyi: 0, baz: performance.now(), son: 0, ez: 0 }), in: A => { const now = performance.now(), f = ((now - A.baz) / 800) % 1, d = Math.min(f, 1 - f); if (now - A.son < 260) return; A.son = now; A.v++; const ok = d < 0.17; if (ok) A.iyi++; A.ok = ok; A.p = A.v / 8; A.q = 0.15 + A.iyi / 8 * 0.95; sound(A.a.a === "dov" ? "wood" : "hit"); if (ok) tone(660 + A.iyi * 40, 0.18, "triangle", 0.06); },
+    kur: () => ({ v: 0, iyi: 0, baz: performance.now(), son: 0, ez: 0 }), in: A => { const now = performance.now(), f = ((now - A.baz) / 800) % 1, d = Math.min(f, 1 - f); if (now - A.son < 260) return; A.son = now; A.v++; const ok = d < 0.17; if (ok) A.iyi++; A.ok = ok; A.p = A.v / 8; A.q = 0.15 + A.iyi / 8 * 0.95; sound(A.a.a === "dov" ? "wood" : "hit"); if (ok) tin(A.iyi); },
     ciz: (c, A, t, now) => { const d = (now - A.son) / 1000, v = d < 0.24 ? Math.sin(d / 0.24 * Math.PI) : 0, f = ((now - A.baz) / 800) % 1; if (A.a.a === "dov") { tencere(c, "#dcbc80", t); for (let i = 0; i < 24; i++) el(c, i % 3 ? "#efd9a4" : "#a86a44", (rnd(i) - 0.5) * 1.5, 0.02 + (rnd(i + 9) - 0.5) * 0.44, 0.05 * (1 - A.p * 0.6), 0.03); c.fillStyle = "#7a4a20"; const y = lerp(-0.95, -0.35, v); c.fillRect(-0.05, y - 0.9, 0.1, 1); c.fillStyle = "#9a6430"; c.beginPath(); c.roundRect(-0.17, y, 0.34, 0.42, 0.09); c.fill(); el_(c, 0, y - 0.9, 0.9); } else { masa(c); const g = c.createRadialGradient(-0.2, -0.05, 0.05, 0, 0.15, 0.85); g.addColorStop(0, "#fff4d6"); g.addColorStop(1, "#dcc08a"); c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 40; i++) { const b = i / 40 * TAU, q = 0.62 + 0.05 * (1 - A.p) * Math.sin(b * 5 + A.v) + v * 0.1; c[i ? "lineTo" : "moveTo"](Math.cos(b) * q, 0.12 + Math.sin(b) * (q * 0.62 - v * 0.12)); } c.fill(); el(c, "rgba(150,110,50,.3)", A.v % 2 ? 0.18 : -0.18, 0.05 + v * 0.05, 0.22, 0.1); for (const k of [-1, 1]) el_(c, k * 0.26, -0.3 + (A.v % 2 === (k > 0 ? 1 : 0) ? v * 0.24 : 0), 1.05, k); } const R = 0.34 + (1 - f) * 0.62; hal(c, d < 0.3 ? (A.ok ? "#9aff8a" : "#ff7a5a") : "#ffe9a8", 0.035, 0, 0.1, 0.36, 0.36); hal(c, `rgba(255,214,110,${0.3 + f * 0.7})`, 0.045, 0, 0.1, R); },
     el: t => [0, 0.1 - Math.abs(Math.sin(t * 3.9)) * 0.16],
   },
   ac: {
-    kur: () => ({ x: 0, yol: 0, yon: 0, don: 0 }), git: (A, x, y, d) => { A.x = Math.max(-0.9, Math.min(0.9, A.x + d[0])); A.yol += Math.abs(d[0]); A.p = Math.min(1, A.yol / 11); const s = Math.sign(d[0]); if (s && s !== A.yon && Math.abs(d[0]) > 0.006) { A.yon = s; A.don++; sound("tap"); if (A.don % 2) tone(150, 0.12, "triangle", 0.06, 0, 0.8); } },
+    kur: () => ({ x: 0, yol: 0, yon: 0, don: 0 }), git: (A, x, y, d) => { A.x = Math.max(-0.9, Math.min(0.9, A.x + d[0])); A.yol += Math.abs(d[0]); A.p = Math.min(1, A.yol / 11); const s = Math.sign(d[0]); if (s && s !== A.yon && Math.abs(d[0]) > 0.006) { A.yon = s; A.don++; sound("tap"); if (A.don % 2) cal("wood2", { v: 0.4, hiz: 0.72 }); } },
     ciz: (c, A, t) => { masa(c); const k = yum(A.p), a = lerp(0.42, 1.18, k), b = lerp(0.24, 0.5, k), kal = lerp(0.2, 0.02, k); el(c, "rgba(60,30,10,.35)", 0, 0.26 + kal, a, b); el(c, "#c8a868", 0, 0.18 + kal * 0.5, a, b); el(c, "#f8e8c4", 0, 0.18 - kal * 0.5, a, b); c.globalAlpha = k * 0.45; for (let i = 0; i < 8; i++) { c.strokeStyle = "#b88a4a"; c.lineWidth = 0.01; c.beginPath(); c.ellipse(0, 0.18, a * (1 - i * 0.12), b * (1 - i * 0.12), 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; c.save(); c.translate(A.x, 0.1); c.rotate(0.06); const g = c.createLinearGradient(-0.09, 0, 0.09, 0); g.addColorStop(0, "#6a3a18"); g.addColorStop(0.4, "#d89a5a"); g.addColorStop(1, "#6a3a18"); c.fillStyle = g; c.beginPath(); c.roundRect(-0.075, -0.75, 0.15, 1.6, 0.07); c.fill(); c.restore(); el_(c, A.x - 0.04, -0.72, 0.9); },
     el: t => [Math.sin(t * 3) * 0.7, 0.15],
   },
@@ -131,7 +136,7 @@ const TUR = {
     el: () => null,
   },
   diz: {
-    kur: a => ({ Y: YUVA(a).map(k => ({ k, t: 0 })) }), in: (A, x, y) => { let en = null, m = 0.34; for (const z of A.Y) if (!z.t) { const d = Math.hypot(x - z.k[0], (y - z.k[1]) * 1.3); if (d < m) { m = d; en = z; } } if (en) { en.t = performance.now(); const n = A.Y.filter(z => z.t).length; A.p = n / A.Y.length; tone(392 * Math.pow(2, n / 12), 0.2, "triangle", 0.08); sound("tap"); } else { A.q -= 0.12; sound("hit"); } },
+    kur: a => ({ Y: YUVA(a).map(k => ({ k, t: 0 })) }), in: (A, x, y) => { let en = null, m = 0.34; for (const z of A.Y) if (!z.t) { const d = Math.hypot(x - z.k[0], (y - z.k[1]) * 1.3); if (d < m) { m = d; en = z; } } if (en) { en.t = performance.now(); const n = A.Y.filter(z => z.t).length; A.p = n / A.Y.length; tin(n); sound("tap"); } else { A.q -= 0.12; sound("hit"); } },
     ciz: (c, A, t, now) => { masa(c); if (A.a.halka) { tepsi(c, "#1a0a06"); ates(c, t, 0.35); el(c, "#2a120a", 0, 0.16, 0.72, 0.3); el(c, "#ff7a2a", 0, 0.2, 0.5 + Math.sin(t * 5) * 0.03, 0.18); } else tepsi(c, A.a.r); for (const { k: [x, y], t: z } of A.Y) { if (!z) { const s = 0.5 + 0.5 * Math.sin(t * 4 + x * 3); hal(c, `rgba(255,240,190,${0.45 + s * 0.5})`, 0.02, x, y, 0.2, 0.11); continue; } const q = k01((now - z) / 260), yy = y - (1 - yum(q)) * 0.6; if (A.a.sarma) { c.fillStyle = "#3f7a34"; for (const d of [-0.09, 0.02, 0.13]) { c.beginPath(); c.roundRect(x - 0.24, yy + d - 0.05, 0.48, 0.1, 0.05); c.fill(); } } else if (A.a.halka) el(c, "#efdcb0", x, yy, 0.26, 0.13); else { c.fillStyle = "#fbeecb"; c.beginPath(); c.roundRect(x - 0.29, yy - 0.14, 0.58, 0.28, 0.05); c.fill(); c.strokeStyle = "rgba(170,120,50,.5)"; c.lineWidth = 0.012; c.stroke(); for (let i = 0; i < 5; i++) el(c, A.a.n, x + (rnd(i + x) - 0.5) * 0.46, yy + (rnd(i + 4 + y) - 0.5) * 0.18, 0.03, 0.02); } } },
     el: (t, A) => { const z = A.Y.find(k => !k.t); return z ? [z.k[0], z.k[1] + Math.abs(Math.sin(t * 4)) * 0.06] : null; },
   },
@@ -142,12 +147,12 @@ const TUR = {
   },
   ayikla: {
     kur: () => ({ L: Array.from({ length: 11 }, (_, i) => ({ d: 0.22 + rnd(i * 3 + 1) * 0.6, a: i / 11 * TAU, kemik: i % 2 === 0, git: 0 })), don: 0 }), tik: (A, dt) => { A.don += dt * 0.35; },
-    in: (A, x, y) => { let en = null, m = 0.24; for (const k of A.L) if (!k.git) { const X = Math.cos(k.a + A.don) * k.d, Y = 0.02 + Math.sin(k.a + A.don) * k.d * 0.38, d = Math.hypot(x - X, (y - Y) * 1.4); if (d < m) { m = d; en = k; } } if (!en) return; if (en.kemik) { en.git = performance.now(); A.p = A.L.filter(k => k.git).length / 6; sound("pick"); tone(520 + A.p * 300, 0.18, "triangle", 0.07); } else { A.q -= 0.22; A.hata = performance.now(); sound("hit"); } },
+    in: (A, x, y) => { let en = null, m = 0.24; for (const k of A.L) if (!k.git) { const X = Math.cos(k.a + A.don) * k.d, Y = 0.02 + Math.sin(k.a + A.don) * k.d * 0.38, d = Math.hypot(x - X, (y - Y) * 1.4); if (d < m) { m = d; en = k; } } if (!en) return; if (en.kemik) { en.git = performance.now(); A.p = A.L.filter(k => k.git).length / 6; sound("pick"); tin(2 + A.p * 6); } else { A.q -= 0.22; A.hata = performance.now(); sound("hit"); } },
     ciz: (c, A, t, now) => { ates(c, t); tencere(c, A.a.r, t); for (const k of A.L) { const X = Math.cos(k.a + A.don) * k.d, d = k.git ? (now - k.git) / 1000 : 0, Y = 0.02 + Math.sin(k.a + A.don) * k.d * 0.38 - Math.sin(Math.min(1, d) * Math.PI * 0.6) * 1.2; if (d > 0.9) continue; if (k.kemik) { c.save(); c.translate(X + d * 0.8, Y); c.rotate(k.a + d * 6); c.fillStyle = "#fbf4e2"; c.strokeStyle = "#a89068"; c.lineWidth = 0.014; c.fillRect(-0.13, -0.03, 0.26, 0.06); for (const [a, b] of [[-0.14, -0.03], [-0.14, 0.03], [0.14, -0.03], [0.14, 0.03]]) el(c, "#fbf4e2", a, b, 0.045); c.restore(); } else el(c, "#8a4a34", X, Y, 0.12, 0.07, k.a); } buhar(c, t); },
     el: (t, A) => { const k = A.L.find(z => z.kemik && !z.git); return k ? [Math.cos(k.a + A.don) * k.d, 0.06 + Math.sin(k.a + A.don) * k.d * 0.38] : null; },
   },
   sar: {
-    kur: () => ({ L: [-0.96, -0.32, 0.32, 0.96].map(x => ({ x, k: 0, ok: 0 })), el: null }), in: (A, x) => { A.el = A.L.find(k => !k.ok && Math.abs(x - k.x) < 0.32) || null; }, git: (A, x, y, d) => { const k = A.el; if (!k) return; k.k = k01(k.k - d[1] * 0.85); if (k.k >= 1 && !k.ok) { k.ok = 1; A.el = null; A.p = A.L.filter(z => z.ok).length / 4; sound("tap"); tone(440 + A.p * 300, 0.2, "triangle", 0.08); } }, kalk: A => { const k = A.el; A.el = null; if (k && !k.ok && k.k > 0.05) { A.q -= 0.12; } },
+    kur: () => ({ L: [-0.96, -0.32, 0.32, 0.96].map(x => ({ x, k: 0, ok: 0 })), el: null }), in: (A, x) => { A.el = A.L.find(k => !k.ok && Math.abs(x - k.x) < 0.32) || null; }, git: (A, x, y, d) => { const k = A.el; if (!k) return; k.k = k01(k.k - d[1] * 0.85); if (k.k >= 1 && !k.ok) { k.ok = 1; A.el = null; A.p = A.L.filter(z => z.ok).length / 4; sound("tap"); tin(1 + A.p * 4); } }, kalk: A => { const k = A.el; A.el = null; if (k && !k.ok && k.k > 0.05) { A.q -= 0.12; } },
     ciz: (c, A, t) => { masa(c); for (const { x, k, ok } of A.L) { const b = 1 - k; if (!ok) { c.fillStyle = "#4a8a3a"; c.beginPath(); c.moveTo(x, -0.3); c.bezierCurveTo(x + 0.42, -0.24, x + 0.3, 0.6 * b, x, 0.72 * b); c.bezierCurveTo(x - 0.3, 0.6 * b, x - 0.42, -0.24, x, -0.3); c.fill(); c.strokeStyle = "#a8c878"; c.lineWidth = 0.014; for (const d of [-0.2, 0, 0.2]) { c.beginPath(); c.moveTo(x, -0.26); c.lineTo(x + d, 0.5 * b); c.stroke(); } if (k < 0.5) el(c, "#f0e2bc", x, 0.42 * b, 0.13, 0.05); } const y = lerp(0.62, -0.06, k); if (k > 0.04) { c.fillStyle = "#3a7230"; c.beginPath(); c.roundRect(x - 0.23, y - 0.08, 0.46, 0.13 + k * 0.05, 0.08); c.fill(); c.strokeStyle = "#7aa854"; c.lineWidth = 0.014; c.beginPath(); c.moveTo(x - 0.18, y - 0.03); c.lineTo(x + 0.18, y - 0.01); c.stroke(); } } if (A.el) el_(c, A.el.x, lerp(0.62, -0.06, A.el.k), 0.9, 1, 1); },
     el: (t, A) => { const k = A.L.find(z => !z.ok); return k ? [k.x, lerp(0.6, -0.1, yum((t * 0.8) % 1))] : null; },
   },

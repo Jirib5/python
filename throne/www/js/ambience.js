@@ -1,137 +1,103 @@
-// Ortam sesi: bulunulan yere, saate, mevsime ve havaya göre katmanlı arka plan.
-// Sürekli "yatak" sesleri (su, rüzgâr, yağmur, ocak, kalabalık uğultusu) ve ara ara çalan
-// küçük olaylar (kuş, cırcır böceği, baykuş, at, bakırcı çekici, deve çanı, güvercin…).
-// Hepsi kodla üretilir; ses kapalıysa ana kazanç sıfır olduğundan hiçbiri duyulmaz.
-import { audioCore, tone, settings } from "./audio.js";
+// Ortam sesi (1.79): bulunulan yere, saate, mevsime ve havaya göre katmanlı arka plan. Sürekli dokular (su, rüzgâr, yağmur,
+// ocak, kalabalık) ve ara sıra duyulan olaylar (kuş, martı, at, çekiç, damla, satıcı…) doku.js'ten gelir; içeride dışarının
+// sesi boğuk duyulur. Biri konuşurken arka plan kendiliğinden kısılır (miks.js).
+import { audioCore, settings } from "./audio.js";
+import { cal, dongu, caldir } from "./seslendir.js";
+import { miksYer } from "./miks.js";
+import { sesUret } from "./sesuret.js";
+import { taksim } from "./calgi.js";
+import { isEN } from "./i18n.js";
 
-let key = "", beds = [], timers = [], white = null, brown = null;
+let key = "", yer_ = "", D_ = new Map(), T_ = [], M_ = null;
+const r_ = (a, b) => a + Math.random() * (b - a);
+const AC = ["bahce", "avlu", "talim", "okmeydani", "harita", "baslik", "taht", "taht_harita", "koru", "cayir", "meydan", "mahya", "kusatma", "ordugah", "gokte", "damlar", "bogaz", "gemi", "kir", "yangin"];
 
-function buf(kind) {
-  const { ac } = audioCore();
-  if (kind === "white" && white) return white;
-  if (kind === "brown" && brown) return brown;
-  const len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < len; i++) {
-    const r = Math.random() * 2 - 1;
-    if (kind === "white") d[i] = r * 0.5; else { last = (last + 0.02 * r) / 1.02; d[i] = last * 3.5; }
+// çarşıdaki satıcılar kendi sesleriyle bağırır; [söz, ezgi: yarım ses ve süre]
+const SATICI = [
+  ["Taze ekmek! Sıcak ekmek!", "Fresh bread! Hot bread!"], ["Şerbet, buz gibi şerbet!", "Sherbet! Ice cold sherbet!"], ["İpek var, kadife var!", "Silk here! Fine velvet!"],
+  ["Yol verin! Yol verin!", "Make way! Make way!"], ["Tatlı kavun, bal kavun!", "Sweet melons! Honey melons!"], ["Baharat geldi, Mısır'dan geldi!", "Spices! Straight from Egypt!"],
+];
+function satici() {
+  const [t, e] = SATICI[Math.floor(Math.random() * SATICI.length)], kadin = Math.random() < .12; let r = null;
+  try { r = sesUret(isEN ? e : t, { f0: kadin ? 235 : r_(135, 185), boy: kadin ? 1.13 : r_(.94, 1.03), cizi: .25, hiz: .82, oynak: 1.9, parlak: .95 }, { en: isEN, duygu: "neseli", enCok: 4 }); } catch (_) { r = null; }
+  if (r) caldir(r.d, r.sr, { v: 1.6, yan: r_(-.9, .9), uzak: r_(.35, .62), kanal: "ortam" });
+}
+
+// yere göre ne çalar: don = dönen dokular, ol = ara sıra gelenler [ses, en az sn, en çok sn, seçenek]
+export function plan(y, m, mo, wx) {
+  const gun = m >= 330 && m < 1170, gece = m < 300 || m >= 1230, safak = m >= 285 && m < 440, sicak = mo >= 5 && mo <= 9, soguk = mo >= 11 || mo <= 3, bahar = mo >= 4 && mo <= 6;
+  const yag = wx === "yagmur", kar = wx === "kar", ruz = wx === "ruzgar", acik = AC.includes(y) || y.startsWith("sehir_"), don = [], ol = [];
+  const D = (ad, v, o = {}) => don.push([ad, v, o]), O = (ad, a, b, o = {}) => ol.push([ad, a, b, o]);
+  if (acik) {
+    if (yag) { D("yagmur", .8); D("yel", .14); O("gok", 26, 80, { uzak: .55, v: .9 }); } else if (ruz) { D("yel", .6); D("yaprak", .42); } else if (kar) D("yel", .38, { alcak: 900 }); else D("yel", .2);
+    if (gun && !yag) { O("serce", 3, 9, { uzak: .22 }); O("marti", 12, 36, { uzak: .55 }); if (soguk) O("karga", 11, 32, { uzak: .4 }); else O("kumru", 10, 26, { uzak: .3 }); }
+    if (safak && !yag) { O("horoz", 12, 32, { uzak: .62 }); O("ispinoz", 4, 10, { uzak: .3 }); }
+    if (gece) { if (sicak && !yag) D("circir", .24); O("baykus", 16, 44, { uzak: .4 }); O("kopek", 20, 60, { uzak: .78 }); }
+  } else if (!["mahzen", "hazine", "dehliz", "sarnic", "lagim"].includes(y)) {   // yerin altına dışarının sesi inmez
+    if (yag) D("yagmur", .42, { alcak: 900 }); else if (ruz || kar) D("yel", .34, { alcak: 520 });
+    if (gun && !yag) O("serce", 8, 22, { uzak: .62 }); if (safak && !yag) O("horoz", 22, 60, { uzak: .85 });
+    if (gece) { if (sicak) D("circir", .06, { alcak: 5200 }); O("kopek", 36, 90, { uzak: .92 }); O("baykus", 36, 90, { uzak: .78 }); }
+    D("sessiz", .055);   // odanın kendi sessizliği
+    if (soguk && ["oda", "anne", "ders", "kutuphane", "baba", "sifahane", "yemek"].includes(y)) D("ates", .34);
   }
-  return kind === "white" ? (white = b) : (brown = b);
-}
-
-// sürekli ses: gürültü → süzgeç → (yavaş dalgalanan) kazanç
-function bed(noise, ftype, freq, q, vol, wobble = 0) {
-  const { ac, master } = audioCore();
-  const src = ac.createBufferSource(); src.buffer = buf(noise); src.loop = true;
-  src.playbackRate.value = 0.9 + Math.random() * 0.2;
-  const f = ac.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = q;
-  const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, 0.8);
-  src.connect(f); f.connect(g); g.connect(master); src.start();
-  let lfo = null;
-  if (wobble) {   // rüzgâr gibi kabarıp sönen sesler
-    lfo = ac.createOscillator(); lfo.frequency.value = 0.07 + Math.random() * 0.06;
-    const lg = ac.createGain(); lg.gain.value = vol * wobble; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+  switch (y) {
+    case "bahce": D("su", .45); if (gun && !yag) { D("yaprak", .16); O("serce", 2, 6); O("ispinoz", 6, 15); O("bulbul", bahar ? 8 : 24, bahar ? 20 : 60, { uzak: .1 }); } else if (gece && bahar && !yag) O("bulbul", 9, 24, { uzak: .3 }); break;
+    case "avlu": O("guvercin", 6, 16, { uzak: .2 }); if (gun) { D("kalabalik", .26, { alcak: 1100 }); O("toynak", 14, 32, { uzak: .45 }); O("cekic", 18, 45, { uzak: .74 }); } break;
+    case "talim": case "okmeydani": if (gun) { O("clang", 5, 13, { uzak: .6 }); O("bow", 7, 18, { uzak: .4 }); O("kisneme", 30, 70, { uzak: .6 }); } break;
+    case "ahir": O("soluma", 3, 9, { v: 1.5 }); O("toynak", 2.5, 7, { v: 1.5 }); O("saman", 4, 10, { v: 1.5 }); O("kisneme", 16, 44, { uzak: .15 }); break;
+    case "hamam": D("kurna", .5); O("damla", .8, 2.8); O("tabak", 9, 24, { uzak: .3, hiz: .62 }); break;
+    case "mutfak": if (m >= 300 && m < 1260) { D("ates", .5); D("kaynar", .3); D("kalabalik", .13, { alcak: 1200 }); O("bicak", 6, 15); O("tabak", 4, 12); O("havan", 16, 36, { uzak: .3 }); } else D("ates", .22); break;
+    case "sifahane": D("su", .22); O("havan", 16, 38, { uzak: .35 }); break;
+    case "kutuphane": O("page", 8, 20, { v: 1.2 }); O("kalem", 9, 22, { v: 1.2 }); break;
+    case "ders": O("kalem", 4, 11, { v: 1.3 }); O("page", 10, 24, { v: 1.2 }); break;
+    case "oda": O("gicirti", 50, 130, { uzak: .5, v: .6 }); break;
+    case "anne": O("kedi", 36, 110, { uzak: .15, v: .7 }); break;
+    case "yemek": D("kalabalik", .26, { alcak: 1600 }); O("tabak", 2, 7); break;
+    case "karagoz": D("kalabalik", .22, { alcak: 2200 }); break;
+    case "dehliz": D("yel", .14, { yuksek: 420, alcak: 1800 }); D("su", .13, { yuksek: 500 }); O("damla", .8, 3, { uzak: .2, v: 1.4 }); O("damla", 4, 11, { uzak: .7, v: 1.6 }); O("gicirti", 24, 70, { uzak: .85 }); break;   // kale altı: su damlar, taşların arasından hava eser
+    case "gozlemevi": D("yel", .3); break;
+    case "mahzen": case "hazine": D("sessiz", .14); O("damla", 3, 9, { uzak: .25 }); break;
+    case "sehir_carsi": if (m >= 420 && m < 1110) { D("kalabalik", .85); O("satici", 6, 15); O("cekic", 4, 11, { uzak: .42 }); O("tabak", 8, 20, { uzak: .3 }); O("toynak", 9, 22, { uzak: .3 }); } break;
+    case "sehir_cami": D("su", .4); O("guvercin", 4, 11); O("kumru", 8, 18); if (gun) D("kalabalik", .18, { alcak: 1100 }); break;
+    case "sehir_han": D("kalabalik", .4, { alcak: 2600 }); O("can", 8, 20, { uzak: .3 }); O("soluma", 9, 20); O("kisneme", 24, 60, { uzak: .3 }); O("tabak", 9, 20, { uzak: .3 }); break;
+    case "sehir_sokak": D("yel", .36, { alcak: 1500 }); O("kopek", 9, 26, { uzak: .5 }); O("baykus", 8, 22, { uzak: .3 }); O("kapikapan", 20, 50, { uzak: .8 }); break;   // gece vakti Kütahya sokakları
+    // tam ekran sahneler
+    case "koru": D("yaprak", .3); D("su", .14, { alcak: 2400 }); O("ispinoz", 4, 12, { uzak: .2 }); O("karga", 12, 30, { uzak: .5 }); O("kopek", 9, 24, { uzak: .55 }); O("kisneme", 26, 60, { uzak: .6 }); break;   // av: orman eteği, dere kenarı
+    case "cayir": D("kalabalik", .42, { alcak: 2200 }); O("kisneme", 7, 18, { uzak: .35 }); O("toynak", 6, 15, { uzak: .4 }); break;   // koşu ve cirit: çayırın kenarında seyirciler
+    case "golge": O("gicirti", 10, 28, { uzak: .5 }); O("baykus", 14, 36, { uzak: .6 }); break;   // herkes uykuda, saray karanlık
+    case "huzur": D("su", .13, { alcak: 1500 }); O("guvercin", 12, 30, { uzak: .5 }); O("gicirti", 36, 80, { uzak: .6 }); break;   // padişahın önü: çeşme fısıltısı, sessiz divanhane
+    case "sarnic": D("su", .24, { yuksek: 300, alcak: 4200 }); O("damla", .7, 2.4, { uzak: .25, v: 1.4 }); O("damla", 3, 8, { uzak: .75, v: 1.5 }); break;   // Yerebatan
+    case "meydan": D("kalabalik", .46, { alcak: 2600 }); O("kopek", 9, 24, { uzak: .6 }); O("karga", 8, 20, { uzak: .4 }); break;
+    case "mahya": D("kalabalik", .3, { alcak: 1700 }); D("deniz", .16); O("satici", 14, 30); break;   // Ramazan gecesi, Süleymaniye önü
+    case "kusatma": D("kalabalik", .34, { alcak: 1100 }); D("ates", .2); O("clang", 4, 11, { uzak: .7 }); O("kisneme", 10, 28, { uzak: .6 }); O("top", 10, 26, { uzak: .92, v: .6 }); break;
+    case "ordugah": D("kalabalik", .2, { alcak: 1000 }); D("ates", .26); O("kisneme", 12, 34, { uzak: .5 }); O("soluma", 8, 20, { uzak: .4 }); if (gun) O("cekic", 8, 22, { uzak: .6 }); break;
+    case "gokte": D("yel", .4); D("deniz", .2); O("marti", 4, 12, { uzak: .3 }); break;   // Galata'dan uçuş
+    case "damlar": D("yel", .16); D("kalabalik", .3, { alcak: 1000 }); O("kopek", 5, 14, { uzak: .5 }); O("clang", 6, 16, { uzak: .7 }); break;   // aşağıda isyan, sen kubbelerin üstünde
+    case "bogaz": D("yel", .3, { alcak: 1500 }); O("uluma", 7, 19, { uzak: .5 }); break;   // dağ geçidi, peşinde kurtlar
+    case "kir": O("ispinoz", 5, 13, { uzak: .3 }); O("karga", 10, 26, { uzak: .5 }); break;   // şahin uçan ova
+    case "gemi": D("deniz", .4); O("gicirti", 3, 9, { uzak: .15 }); O("marti", 5, 14, { uzak: .3 }); break;   // kadırganın güvertesi
+    case "lagim": D("sessiz", .14); O("damla", 4, 11, { uzak: .3 }); O("cekic", 6, 15, { uzak: .75 }); O("top", 11, 28, { uzak: .9 }); break;   // surun altı
+    case "yangin": D("ates", .5); D("kalabalik", .4, { alcak: 2200 }); O("kopek", 7, 18, { uzak: .5 }); break;
+    case "baslik": D("deniz", .19); break;
+    case "taht": O("guvercin", 7, 18, { uzak: .2 }); if (gun) D("kalabalik", .1, { alcak: 900 }); break;
+    case "taht_harita": D("deniz", .34); break;
   }
-  beds.push({ src, g, lfo });
+  // şifahanede hastalara ney dinletilir; ana menüde ut, saltanat sarayında kanun uzaktan gelir
+  const mz = { sifahane: ["ney", "ussak", .34], baslik: ["ut", "hicaz", .36], taht: ["kanun", "rast", .3], anne: gun ? 0 : ["ut", "ussak", .28] }[y];
+  return { don, ol, mz: mz || null };
 }
 
-// kısa gürültü patlaması: çıtırtı, damla, toynak, kesme sesi
-function burst(dur, ftype, freq, vol, when = 0, noise = "white") {
-  const core = audioCore(); if (!core || !settings.sound) return;
-  const { ac, master } = core, t = ac.currentTime + when;
-  const src = ac.createBufferSource(); src.buffer = buf(noise);
-  const f = ac.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = 1.2;
-  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.05);
-}
-
-// ara ara çalan olay: min–max ms aralıkla tekrar eder
-function every(min, max, fn) {
-  const go = () => { if (!document.hidden) fn(); timers.push(setTimeout(go, min + Math.random() * (max - min))); };
-  timers.push(setTimeout(go, 400 + Math.random() * min));
-}
-
-const R_ = (a, b) => a + Math.random() * (b - a);
-const EV = {
-  kus: () => { const b = R_(2200, 3600); for (let i = 0, n = 2 + (Math.random() * 3 | 0); i < n; i++) tone(b, 0.08, "sine", 0.03, i * 0.12, 1.35); },
-  kumru: () => { const b = R_(380, 430); tone(b, 0.32, "sine", 0.045, 0, 0.85); tone(b * 1.05, 0.5, "sine", 0.05, 0.42, 0.8); tone(b, 0.3, "sine", 0.035, 1.0, 0.85); },
-  circir: () => { const b = R_(4200, 4900); for (let i = 0; i < 6; i++) tone(b, 0.025, "triangle", 0.012, i * 0.045); },
-  // bahçe kuşları: serçe cıvıltısı, ispinoz ıslığı, bülbül trili, kumru; her seferinde biri
-  kusB: () => {
-    const k = Math.random();
-    if (k < 0.3) { const b = R_(3800, 4800); for (let i = 0, n = 3 + (Math.random() * 4 | 0); i < n; i++) tone(b * (1 + (Math.random() - 0.5) * 0.12), 0.05, "sine", 0.022, i * 0.075, 0.8); }   // serçe
-    else if (k < 0.55) { const b = R_(2600, 3200); tone(b, 0.16, "sine", 0.028, 0, 1.25); tone(b * 1.3, 0.12, "sine", 0.024, 0.2, 0.85); tone(b * 0.95, 0.22, "sine", 0.02, 0.36, 1.4); }   // ispinoz
-    else if (k < 0.8) { const b = R_(2000, 2600); for (let i = 0; i < 9; i++) tone(b + (i % 2) * 600, 0.045, "sine", 0.018, i * 0.05); tone(b * 1.6, 0.35, "sine", 0.02, 0.5, 0.7); }   // bülbül
-    else { tone(R_(520, 600), 0.3, "sine", 0.03, 0, 0.92); tone(R_(480, 540), 0.5, "sine", 0.03, 0.38, 0.95); }   // kumru
-  },
-  baykus: () => { tone(330, 0.35, "sine", 0.05, 0, 0.92); tone(310, 0.7, "sine", 0.05, 0.55, 0.9); },
-  at: () => Math.random() < 0.6
-    ? (burst(0.35, "lowpass", 600, 0.05, 0, "brown"), burst(0.2, "lowpass", 500, 0.04, 0.3, "brown"))   // burun solutması
-    : (tone(R_(110, 140), 0.05, "sine", 0.08, 0, 0.6), tone(R_(90, 120), 0.05, "sine", 0.07, 0.15, 0.6)),   // toynak vuruşu
-  saman: () => { for (let i = 0; i < 4; i++) burst(0.05, "highpass", 3000, 0.012, i * 0.06); },
-  citir: () => burst(R_(0.01, 0.03), "highpass", R_(1500, 4000), R_(0.02, 0.05)),
-  fokur: () => { for (let i = 0; i < 3; i++) tone(R_(140, 220), 0.06, "sine", 0.03, i * R_(0.08, 0.16), 1.6); },
-  bicak: () => { for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) burst(0.03, "bandpass", 2500, 0.03, i * 0.22); },
-  kilic: () => { tone(R_(1200, 1500), 0.3, "square", 0.012, 0, 0.75); tone(R_(1900, 2100), 0.4, "triangle", 0.012, 0.01, 0.8); },
-  yay: () => tone(R_(160, 200), 0.25, "triangle", 0.03, 0, 0.6),
-  cekic: () => { const b = R_(1250, 1450); for (let i = 0; i < 3 + (Math.random() * 4 | 0); i++) { tone(b, 0.12, "triangle", 0.018, i * 0.38); tone(b * 2.7, 0.06, "sine", 0.006, i * 0.38); } },
-  ugultu: () => { const b = R_(160, 230); tone(b, 0.18, "triangle", 0.012, 0, 1.1); tone(b * 1.12, 0.15, "triangle", 0.01, 0.2, 0.9); },
-  can: () => { const b = R_(520, 600); tone(b, 1.2, "triangle", 0.025); tone(b * 2.4, 0.8, "sine", 0.01, 0.01); },
-  damla: () => tone(R_(1300, 1900), 0.12, "sine", 0.03, 0, 0.45),
-  sayfa: () => tone(2400, 0.08, "triangle", 0.015, 0, 0.6),
-  havan: () => { for (let i = 0; i < 3; i++) burst(0.06, "bandpass", 900, 0.04, i * 0.4, "brown"); },
-};
-
-// yere göre ne çalar
-function plan(place, m, mo, wx) {
-  const day = m >= 330 && m < 1170, night = m < 300 || m >= 1230, warm = mo >= 5 && mo <= 9, cold = mo >= 11 || mo <= 3;
-  const out = ["bahce", "avlu", "talim", "ahir"].includes(place) || place.startsWith("sehir_");
-  const p = { beds: [], ev: [] };
-  if (out) {
-    if (wx === "yagmur") p.beds.push(["white", "highpass", 1400, 0.4, 0.09]);
-    else if (wx === "ruzgar" || wx === "kar") p.beds.push(["brown", "lowpass", 380, 0.6, wx === "kar" ? 0.07 : 0.12, 0.7]);
-    else p.beds.push(["brown", "lowpass", 300, 0.5, 0.035, 0.5]);   // hafif esinti
-    if (day && wx !== "yagmur") p.ev.push(["kus", 3500, 9000]);
-    if (night && warm) p.ev.push(["circir", 500, 1800]);
-    if (night && !warm) p.ev.push(["baykus", 14000, 30000]);
-  } else if (wx === "yagmur") p.beds.push(["white", "lowpass", 700, 0.5, 0.045]);   // içeriden yağmur boğuk duyulur
-  switch (place) {
-    case "bahce": p.beds.push(["brown", "bandpass", 900, 0.7, 0.07]); if (day && wx !== "yagmur") p.ev.push(["kusB", 1400, 4200]); break;   // fıskiye ve kuşlar
-    case "hamam": p.beds.push(["brown", "bandpass", 900, 0.7, 0.16]); p.ev.push(["damla", 1200, 3500]); break;
-    case "ahir": p.ev.push(["at", 3000, 8000], ["saman", 5000, 12000]); break;
-    case "mutfak": if (m >= 300 && m < 1260) { p.beds.push(["brown", "lowpass", 250, 0.6, 0.06]); p.ev.push(["citir", 120, 700], ["fokur", 2500, 6000], ["bicak", 6000, 14000]); } break;
-    case "talim": if (m >= 420 && m < 1080) p.ev.push(["kilic", 3000, 9000], ["yay", 5000, 11000]); break;
-    case "avlu": if (day) p.ev.push(["at", 12000, 25000], ["ugultu", 4000, 10000]); break;
-    case "kutuphane": case "ders": p.ev.push(["sayfa", 6000, 15000]); break;
-    case "sifahane": p.ev.push(["havan", 9000, 20000]); break;
-    case "sehir_carsi": if (m >= 480 && m < 1080) { p.beds.push(["brown", "bandpass", 500, 0.5, 0.07]); p.ev.push(["cekic", 3000, 7000], ["ugultu", 800, 2200]); } break;
-    case "sehir_cami": p.beds.push(["brown", "bandpass", 900, 0.7, 0.06]); p.ev.push(["kumru", 5000, 12000]); break;
-    case "sehir_han": p.beds.push(["brown", "bandpass", 450, 0.5, 0.05]); p.ev.push(["can", 5000, 12000], ["ugultu", 1500, 4000], ["at", 8000, 16000]); break;
-  }
-  // kışın kapalı odalarda mangal çıtırdar
-  if (!out && cold && ["oda", "anne", "ders", "kutuphane", "baba"].includes(place)) p.ev.push(["citir", 400, 2400]);
-  return p;
-}
-
-function stopAll() {
-  const core = audioCore();
-  for (const t of timers) clearTimeout(t);
-  timers = [];
-  if (core) for (const b of beds) {
-    b.g.gain.setTargetAtTime(0, core.ac.currentTime, 0.4);
-    setTimeout(() => { try { b.src.stop(); b.lfo && b.lfo.stop(); } catch (e) {} }, 2000);
-  }
-  beds = [];
-}
-
-// place: yerin kimliği (oda, bahce, sehir_carsi…) ya da boş; m: günün dakikası; mo: ay; wx: hava kimliği
-export function ambience(place, m, mo, wx) {
+const every = (a, b, fn) => { const k = {}; const go = () => { if (!document.hidden) fn(); k.t = setTimeout(go, r_(a, b) * 1000); }; k.t = setTimeout(go, r_(.15, 1) * a * 1000 + 300); T_.push(k); };
+// place: yerin kimliği (oda, bahce, sehir_carsi, baslik, taht…) ya da boş; m: günün dakikası; mo: ay; wx: hava kimliği; kisik: 0–1
+export function ambience(place, m, mo, wx, kisik = 1) {
   if (!audioCore()) return;
-  const k = place ? [place, m >= 330 && m < 1170, m < 300 || m >= 1230, mo >= 5 && mo <= 9, mo >= 11 || mo <= 3, place === "mutfak" ? m >= 300 && m < 1260 : 0, place === "talim" ? m >= 420 && m < 1080 : 0, place === "sehir_carsi" ? m >= 480 && m < 1080 : 0, wx].join("|") : "";
-  if (k === key) return;
-  key = k; stopAll();
-  if (!place) return;
-  const p = plan(place, m, mo, wx);
-  for (const b of p.beds) bed(...b);
-  for (const [id, a, z] of p.ev) every(a, z, EV[id]);
+  const p = place && settings.sound ? plan(place, m, mo, wx) : { don: [], ol: [], mz: null }, k = JSON.stringify([place, p, kisik]); if (k === key) return; key = k;
+  if (place && place !== yer_) miksYer(place); yer_ = place || "";
+  for (const z of T_) clearTimeout(z.t); T_ = [];
+  // değişmeyen doku kesilmeden sürer, gürlüğü kayar
+  const yeni = new Map(); for (const [ad, v, o] of p.don) { const a = ad + "|" + (o.alcak || 0), e = D_.get(a) || yeni.get(a); if (e) { e.kis(v * kisik); yeni.set(a, e); D_.delete(a); } else yeni.set(a, dongu(ad, { v: v * kisik, ...o })); }
+  for (const e of D_.values()) e.dur(1.6); D_ = yeni;
+  for (const [ad, a, b, o] of p.ol) every(a, b, ad === "satici" ? satici : () => cal(ad, { v: kisik, ...o, uzak: Math.min(1, (o.uzak || 0) * r_(.8, 1.25)), yan: r_(-.85, .85), kanal: "ortam", oyn: .06 }));
+  const mk = p.mz ? p.mz.join() + kisik : ""; if (M_ && M_.k !== mk) { M_.dur(); M_ = null; } if (mk && !M_) { M_ = taksim(p.mz[0], p.mz[1], p.mz[2] * kisik); M_.k = mk; }
 }
+export const ortamYeri = () => yer_;   // şu an hangi yerin arka planı çalıyor (sınamalar bakar)

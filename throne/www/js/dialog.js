@@ -69,7 +69,8 @@ export function parseDialog(text, fallback = "", need = 0.35) {
 }
 
 // Baloncuğu gösteren denetçi: start(lines, onEnd), next(), active()
-export function makeBubble(where = () => false) {
+// soyle(satır): satırı kişinin kendi sesiyle söyler; satır yoksa susturur
+export function makeBubble(where = () => false, soyle = () => {}) {
   let lines = [], i = 0, onEnd = null;
   const host = () => {
     let b = $("sc-bubble");
@@ -86,7 +87,7 @@ export function makeBubble(where = () => false) {
     b.className = (l.me ? "me" : l.narr ? "narr" : "") + (where() ? " low" : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + `<span class="bb-t">${esc(l.t)}</span>`
       + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 || onEnd ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
-    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); soyle(l);
   };
   const ctl = {
     start(ls, end) { lines = ls; i = 0; onEnd = end; show(); },
@@ -98,7 +99,7 @@ export function makeBubble(where = () => false) {
       return false;
     },
     active: () => lines.length > 0 && !!onEnd,
-    hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
+    hide() { if (lines.length) soyle(null); lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
     last: () => lines[lines.length - 1],
     current: () => (lines.length ? lines[i] : null),
   };

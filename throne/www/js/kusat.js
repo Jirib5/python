@@ -42,6 +42,7 @@ const CSS = `
 #kt canvas{position:absolute;inset:0;width:100%;height:100%}
 #kt .kt-u{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;pointer-events:none}
 #kt .kt-u span{padding:5px 14px;border-radius:99px;background:rgba(36,12,8,.8)}
+@media (max-width:430px){#kt .kt-u{left:10px;font-size:15px}#kt .kt-u span{padding:5px 10px}#kt button.kt-b{right:10px;padding:6px 11px;font-size:14px}}
 #kt button{font:700 17px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer}
 #kt .kt-b{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
 #kt .kt-s{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(24,8,4,.55);animation:ktg .4s}
