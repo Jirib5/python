@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.88.0: Kazan başında
+
+- **Yeniçeri Ocağı canlandı:** kışla avlusunda büyük kazanı parmağınla karıştır, askerle çorba iç; moral yükselir (ayda bir).
+- Yeniçerilere dokun, sırayla ateş etsinler; davula vur. Moral çok düşünce hava kararır, kazan sallanmaya başlar.
+- Asker maaşı, tüfek talimi, evlenme izni ve dışarıdan asker tek ekranda; ulema ve kanunlar yanındaki düğmede.
+
 ## 1.87.0: Yaşayan hazine
 
 - **Hazine yaşayan bir oda oldu:** altın yığını paran kadar büyür, soldan gelir sağdan gider taşınır, defterdarın terazisi farkı gösterir. Rüşvet arttıkça fareler çoğalır ve altın kaçırır; dokunup kovala.
