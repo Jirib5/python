@@ -143,11 +143,12 @@ const YER = {
   avlu: [[480, 762, 200, 1], [748, 762, 200, -1]], avlu_gece: [[520, 768, 190, 1], [686, 768, 190, -1]],
   kutuphane: [[268, 704, 262, 1]], anne: [[186, 660, 290, 1]], baba: [[968, 748, 310, -1]],
 };
-hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet || SAHNE.bos) return; agacAlti(c, k); if (k.baba) { c.ben(); meclis(c); } };
+// SAHNE.bos: önde biri konuşurken arkadaki insanlar çizilmez ama gölgelik, sandıklar, rahle yerinde kalır
+hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet) return; if (!SAHNE.bos) agacAlti(c, k); if (k.baba) { c.ben(); meclis(c); } };
 hooks.kisiCiz = (c, yer) => {
-  const k = c.kv; if (!k || !k.bekleyen || c.o.quiet || SAHNE.bos) return;
+  const k = c.kv; if (!k || !k.bekleyen || c.o.quiet) return;
   if (CIZ[yer]) CIZ[yer](c, k);
-  beklet(c, k, yer, yer === "bahce" ? 1 : 0, 9);
+  if (!SAHNE.bos) beklet(c, k, yer, yer === "bahce" ? 1 : 0, 9);
 };
 function beklet(c, k, yer, a = 0, b = a + 1) {
   const L = YER[yer === "avlu" && !c.awake ? "avlu_gece" : yer]; if (!L) return;
