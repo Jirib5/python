@@ -4,6 +4,8 @@ import { R } from "./state.js";
 import { paint, shade } from "./art.js";
 import { drawTraining, target } from "./art2.js";
 import { drawFlat } from "./flat.js";
+import { k01, yumusak, azHareket, has } from "./canli.js";
+import { sound, sfx } from "./audio.js";
 
 // Seviyeler: 1 yakın hedef · 2 uzak · 3 küçük · 4 hareketli · 5 atlı okçuluk · 6 elma · 7 mum
 export const ARCH_LV = [
@@ -31,6 +33,9 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     let ready = performance.now(), holdAt = 0, bonusHits = 0;
     let bonus = null; // { x, y, from, to }: kısa süre beliren altın halka
     let geo = { tx: 0, ty: 0, r: 1, cx: 0, u: 1 };
+    // kamera (1.73): nefes tutunca hedefe sokulur, ok uçarken peşinden gider, isabette sarsılır
+    const az = azHareket(); let kam = 1, inik = 0, son = performance.now(), kalp = 0, seri = 0, vur = null;
+    const ucus = f => az ? 260 : f.score >= 10 ? 760 : f.score >= 8 ? 520 : 400;
 
     // nefes: basılı tutunca nişan durulur (2,5 sn), sonra kol titrer
     const breath = now => {
@@ -96,6 +101,12 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
       }
       if (bonus && now > bonus.to && !flying) bonus = null;
       paint(cv, (ctx, w, h) => {
+        const dt = Math.min(0.1, (now - son) / 1000); son = now;
+        const tutma = holdAt && !flying && !done ? yumusak((now - holdAt) / 700) : 0, hk = vur && now - vur.at < 620 ? 1 : 0, uk = flying ? k01((now - flying.at) / ucus(flying)) : 0;
+        if (tutma && now - kalp > 620) { kalp = now; if (breath(now).left < 0.55) sound("kalp"); }
+        const hedef = az || done ? 1 : flying ? 1.18 + 0.95 * yumusak(uk) : hk ? 2.05 : 1 + 0.2 * tutma; kam += (hedef - kam) * Math.min(1, dt * (flying || hk ? 9 : 5));
+        ctx.save();
+        { const u0 = Math.min(w, h), F = [w * 0.62 + targetX(now) * w * 0.3, h * 0.55], sr = hk && !az ? Math.max(0, 1 - (now - vur.at) / 260) * u0 * (vur.s ? 0.016 : 0.005) : 0; ctx.translate(F[0] * (1 - kam) + (w / 2 - F[0]) * k01((kam - 1.25) / 0.8) + Math.sin(now / 13) * sr, F[1] * (1 - kam) + Math.cos(now / 17) * sr); ctx.scale(kam, kam); }
         const bg = drawFlat(ctx, w, h, m, "okmeydani", { fy: 0.7, noTalk: true });
         if (!bg) drawTraining(ctx, w, h, m, { noTargets: true });
         const u = Math.min(w, h) * 0.26, r = Math.min(w, h) * L.r, cx = w * 0.62, tx = cx + targetX(now) * w * 0.3, ty = h * 0.55;
@@ -125,20 +136,21 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           ctx.fillStyle = "rgba(232,194,122,.35)"; ctx.fill(); ctx.restore();
         }
         // vurulan oklar (hedefle birlikte kayar)
-        for (const s of shots) if (!L.kind || !s.score) arrowAt(ctx, tx + s.x * r, ty + s.y * r, L.kind ? u * 0.2 : r);
+        for (const s of shots) if (!L.kind && s.score) arrowAt(ctx, tx + s.x * r, ty + s.y * r, L.kind ? u * 0.2 : r);
         if (flying) {
-          const k = Math.min(1, (now - flying.at) / 260);
-          const sx = w * 0.05, sy = h * 0.9, ex = tx + flying.x * r, ey = ty + flying.y * r;
-          const x = sx + (ex - sx) * k, y = sy + (ey - sy) * k - Math.sin(k * Math.PI) * h * 0.12;
-          ctx.strokeStyle = "#3a2414"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 18, y + 6); ctx.lineTo(x, y); ctx.stroke();
+          const k = Math.min(1, (now - flying.at) / ucus(flying)), kk = 1 - Math.pow(1 - k, 1.7);
+          const sx = w * 0.4, sy = h * 0.8, ex = tx + flying.x * r, ey = ty + flying.y * r, L0 = q => [sx + (ex - sx) * q, sy + (ey - sy) * q - Math.sin(q * Math.PI) * h * 0.1];
+          const [x, y] = L0(kk), [x1, y1] = L0(Math.max(0, kk - 0.05)), a = Math.atan2(y - y1, x - x1) || 0, b = Math.min(w, h) * (0.34 - 0.24 * kk);
+          if (!az) for (let i = 0; i < 14; i++) { const g = has(i * 3) * Math.PI * 2, q = (has(i) + now / 260) % 1, d = u * (0.7 + q * 1.8); ctx.strokeStyle = `rgba(255,250,230,${0.34 * Math.sin(q * Math.PI)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ex + Math.cos(g) * d, ey + Math.sin(g) * d); ctx.lineTo(ex + Math.cos(g) * (d + u * 0.35), ey + Math.sin(g) * (d + u * 0.35)); ctx.stroke(); }   // hız çizgileri
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a); okCiz(ctx, b, now / 60); ctx.restore();
           if (k >= 1) {
             if (bonus && Math.hypot(flying.x - bonus.x, flying.y - bonus.y) < 0.2) { flying.bonus = 5; bonusHits++; }
             bonus = null;
-            flying.hitAt = now; shots.push(flying); onShot && onShot(flying); if (flying.score) lastHit = now; flying = null; ready = now;
+            flying.hitAt = now; vur = { at: now, s: flying.score }; seri = flying.score >= 8 ? seri + 1 : 0; flying.seri = seri; if (flying.score >= 10) sfx("zafer"); shots.push(flying); onShot && onShot(flying); if (flying.score) lastHit = now; flying = null; ready = now;
             if (shots.length >= arrows) finish();
             else if (pend) { const p = pend; pend = 0; holdAt = now; if (p === 2) shoot(); }
           }
-        } else if (!done) {
+        } else if (!done && !hk) {
           const [ax, ay] = aim(now);
           const x = cx + (ax + wind * 0.25 * windMul) * u, y = ty + ay * u;
           const steady = holdAt && breath(now).left > 0;
@@ -147,6 +159,14 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
           ctx.beginPath(); ctx.arc(x, y, rr * 0.12, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(x - rr * 0.2, y); ctx.lineTo(x + rr * 0.2, y); ctx.moveTo(x, y - rr * 0.2); ctx.lineTo(x, y + rr * 0.2); ctx.stroke();
         }
+        // isabet kıymıkları ve altın halka
+        if (vur && now - vur.at < 700 && shots.length) { const q = (now - vur.at) / 700, sh = shots[shots.length - 1], x = tx + sh.x * r, y = ty + sh.y * r, n = sh.score >= 10 ? 22 : sh.score ? 11 : 6; for (let i = 0; i < n; i++) { const g = has(i + shots.length * 7) * Math.PI * 2, d = u * (0.1 + has(i + 40) * 0.55) * (1 - (1 - q) * (1 - q)); ctx.fillStyle = sh.score >= 10 ? `rgba(255,${200 + (i % 3) * 20},90,${1 - q})` : sh.score ? `rgba(226,196,140,${1 - q})` : `rgba(150,120,80,${0.8 * (1 - q)})`; ctx.beginPath(); ctx.arc(x + Math.cos(g) * d, y + Math.sin(g) * d + q * q * u * 0.2, u * 0.016 * (1.2 - q), 0, Math.PI * 2); ctx.fill(); } if (sh.score >= 8) { ctx.strokeStyle = `rgba(255,220,120,${0.9 * (1 - q)})`; ctx.lineWidth = u * 0.03 * (1 - q); ctx.beginPath(); ctx.arc(x, y, u * (0.08 + q * 0.75), 0, Math.PI * 2); ctx.stroke(); } }
+        const [nx, ny] = aim(now), nis = [(cx + (nx + wind * 0.25 * windMul) * u) , ty + ny * u]; ctx.restore();
+        // elindeki yay: tuttukça gerilir, bırakınca kiriş titrer
+        inik += ((flying && now - flying.at > 90 || hk ? 1 : 0) - inik) * Math.min(1, dt * 9);
+        if (!done) yay(ctx, w, h + inik * h * 0.62, tutma, nis, flying ? (now - flying.at) / 1000 : 9, !flying && !hk, now);
+        if (tutma || flying) { const g = ctx.createRadialGradient(w * 0.6, h * 0.55, Math.min(w, h) * 0.35, w * 0.6, h * 0.55, Math.max(w, h) * 0.75), a = flying ? 0.62 : 0.55 * tutma; g.addColorStop(0, "rgba(10,3,6,0)"); g.addColorStop(1, `rgba(10,3,6,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+        if (vur && shots.length && !done) { const sh = shots[shots.length - 1], q = (now - vur.at) / 1000; if (q < 1.1 && (sh.score >= 10 && !L.kind || sh.seri > 1)) { const b = Math.min(w, h) * (0.13 + 0.07 * Math.max(0, 1 - q * 5)); ctx.save(); ctx.globalAlpha = Math.min(1, (1.1 - q) * 3); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 ${Math.round(b)}px "Cormorant Garamond", Georgia, serif`; ctx.lineWidth = b * 0.16; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(40,8,6,.92)"; const T = sh.score >= 10 && !L.kind ? _t("KRİTİK!") : _t("Seri ×{}").replace("{}", sh.seri); ctx.strokeText(T, w / 2, h * 0.24); ctx.fillStyle = "#ffe06a"; ctx.fillText(T, w / 2, h * 0.24); if (sh.score >= 10 && !L.kind && sh.seri > 1) { ctx.font = `700 ${Math.round(b * 0.5)}px "Cormorant Garamond", Georgia, serif`; const T2 = _t("Seri ×{}").replace("{}", sh.seri); ctx.strokeText(T2, w / 2, h * 0.24 + b * 0.75); ctx.fillText(T2, w / 2, h * 0.24 + b * 0.75); } ctx.restore(); } }
         // bilgi şeridi
         ctx.fillStyle = "rgba(18,4,7,.8)"; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, 40, w, 1);
         const fsz = w < 520 ? 15 : 17;
@@ -167,7 +187,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
         const big = Math.max(26, Math.min(w, h) * 0.11);
         for (const sh of shots) {
           const a = (now - sh.hitAt) / 1100; if (a > 1) continue;
-          const px = tx + sh.x * r, py = ty + sh.y * r - r * 0.25 - a * r * 0.5;
+          const px0 = tx + sh.x * r, py0 = ty + sh.y * r - r * 0.25 - a * r * 0.5, px = px0 * kam + tx * (1 - kam) + (w / 2 - tx) * k01((kam - 1.25) / 0.8), py = py0 * kam + ty * (1 - kam);
           ctx.save(); ctx.globalAlpha = 1 - a * a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.font = _t`600 ${Math.round(big * (1 + 0.25 * (1 - a)))}px "Cormorant Garamond", Georgia, serif`;
           ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,4,7,.85)"; const txt = L.kind && sh.score ? (L.kind === "elma" ? _t("Elma!") : _t("Söndü!")) : sh.score || sh.bonus ? "+" + (sh.score + (sh.bonus || 0)) + (sh.bonus ? " ★" : "") : _t("Iska");
@@ -195,7 +215,7 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     function shoot() {
       if (flying || done) return;
       const now = performance.now(), [ax, ay] = aim(now), g = geo;
-      holdAt = 0;
+      holdAt = 0; sound("bow");
       // nişan sahada salınır; hedef küçükse ya da kayıyorsa isabet zorlaşır
       const x = ((g.cx + (ax + wind * 0.25 * windMul + (Math.random() - 0.5) * 0.06) * g.u) - g.tx) / g.r, y = (ay + (Math.random() - 0.5) * 0.06) * g.u / g.r;
       const d = Math.hypot(x, y);
@@ -221,6 +241,30 @@ export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1
     window.addEventListener("keyup", onKeyUp, true);
     raf = requestAnimationFrame(frame);
   });
+}
+
+// uçan ok: ucu sağda, tüyleri döner
+function okCiz(c, b, d) {
+  c.lineCap = "round"; c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = b * 0.05; c.beginPath(); c.moveTo(-b, b * 0.05); c.lineTo(0, b * 0.05); c.stroke();
+  c.strokeStyle = "#5a3418"; c.lineWidth = b * 0.045; c.beginPath(); c.moveTo(-b, 0); c.lineTo(-b * 0.08, 0); c.stroke(); c.strokeStyle = "#c08a50"; c.lineWidth = b * 0.016; c.beginPath(); c.moveTo(-b, -b * 0.008); c.lineTo(-b * 0.08, -b * 0.008); c.stroke();
+  c.fillStyle = "#dfe6ee"; c.beginPath(); c.moveTo(b * 0.05, 0); c.lineTo(-b * 0.11, -b * 0.045); c.lineTo(-b * 0.08, 0); c.lineTo(-b * 0.11, b * 0.045); c.fill();
+  for (let i = 0; i < 3; i++) { const k = Math.sin(d + i * 2.094) * b * 0.085; c.fillStyle = i ? "#f4ead2" : "#c0212e"; c.beginPath(); c.moveTo(-b * 0.76, 0); c.lineTo(-b * 0.84, k); c.lineTo(-b * 1.02, k); c.lineTo(-b * 0.97, 0); c.fill(); }
+}
+// Kendi elindeki kavisli Türk yayı. g: gerilme 0..1 · nis: nişan noktası · tit: bırakalı kaç sn · ok: kirişte ok var mı
+function yay(c, w, h, g, nis, tit, ok, now) {
+  const H = c.canvas.clientHeight || h, b = Math.min(w * 0.75, H), x = w * 0.385 + (nis[0] - w * 0.6) * 0.12, y = H * 0.8 + (h - H) * 1.1 + (nis[1] - H * 0.55) * 0.12 + Math.sin(now / 900) * b * 0.006, bk = g * b * 0.045; c.save(); c.translate(x, y); c.rotate(-0.2); c.lineCap = "round"; c.lineJoin = "round";
+  const U = [[-b * 0.115 - bk, -b * 0.5 + bk * 0.9], [-b * 0.115 - bk, b * 0.5 - bk * 0.9]], ti = tit < 0.4 ? Math.sin(tit * 95) * b * 0.03 * (1 - tit / 0.4) : 0, el = [-b * 0.12 - g * b * 0.2 + ti, b * 0.03 + g * b * 0.02];
+  // kiriş
+  c.strokeStyle = "#f2e6c8"; c.lineWidth = Math.max(1.4, b * 0.005); c.beginPath(); c.moveTo(...U[0]); c.lineTo(...el); c.lineTo(...U[1]); c.stroke();
+  for (const s of [-1, 1]) for (const [r, k] of [["#2a120a", 0.042], ["#7a2418", 0.031], ["#d9a53c", 0.007]]) { c.strokeStyle = r; c.lineWidth = b * k; c.beginPath(); c.moveTo(0, s * b * 0.06); c.bezierCurveTo(b * 0.075, s * b * 0.2, b * 0.05 - bk, s * b * 0.36, -b * 0.05 - bk, s * (b * 0.43 - bk * 0.6)); c.quadraticCurveTo(-b * 0.1 - bk, s * (b * 0.455 - bk * 0.7), -b * 0.115 - bk, s * (b * 0.5 - bk * 0.9)); c.stroke(); }
+  // ok
+  if (ok) { const a = Math.atan2(-b * 0.02 - el[1], b * 0.1 - el[0]); c.save(); c.translate(el[0] + Math.cos(a) * b * 0.43, el[1] + Math.sin(a) * b * 0.43); c.rotate(a); okCiz(c, b * 0.42, 0.6); c.restore(); }
+  // yayı tutan el ve kol
+  c.strokeStyle = "#1f4a3b"; c.lineWidth = b * 0.12; c.beginPath(); c.moveTo(b * 0.02, b * 0.14); c.lineTo(b * 0.0, b * 0.5); c.stroke(); c.strokeStyle = "#e3b84c"; c.lineWidth = b * 0.022; c.beginPath(); c.moveTo(-b * 0.045, b * 0.095); c.lineTo(b * 0.085, b * 0.105); c.stroke();
+  c.strokeStyle = "#2a120a"; c.lineWidth = b * 0.046; c.beginPath(); c.moveTo(0, -b * 0.075); c.lineTo(0, b * 0.075); c.stroke(); for (let i = 0; i < 4; i++) { const yy = -b * 0.045 + i * b * 0.032; c.fillStyle = "#93603f"; c.beginPath(); c.roundRect(-b * 0.036, yy - b * 0.016, b * 0.08, b * 0.034, b * 0.016); c.fill(); c.fillStyle = "#dca87f"; c.beginPath(); c.roundRect(-b * 0.034, yy - b * 0.016, b * 0.075, b * 0.027, b * 0.013); c.fill(); }
+  // kirişi çeken el
+  if (ok) { c.save(); c.translate(...el); c.strokeStyle = "#1f4a3b"; c.lineWidth = b * 0.11; c.beginPath(); c.moveTo(-b * 0.1, b * 0.07); c.lineTo(-b * 0.28, b * 0.3); c.stroke(); c.strokeStyle = "#e3b84c"; c.lineWidth = b * 0.02; c.beginPath(); c.moveTo(-b * 0.115, b * 0.015); c.lineTo(-b * 0.045, b * 0.1); c.stroke(); c.fillStyle = "#dca87f"; c.beginPath(); c.ellipse(-b * 0.045, b * 0.03, b * 0.052, b * 0.04, 0.5, 0, 7); c.fill(); for (let i = 0; i < 3; i++) { c.fillStyle = i % 2 ? "#cf9a72" : "#dca87f"; c.beginPath(); c.ellipse(-b * 0.008, b * (0.002 + i * 0.022), b * 0.03, b * 0.012, 0.15, 0, 7); c.fill(); } c.strokeStyle = "#e8dcc0"; c.lineWidth = b * 0.013; c.beginPath(); c.ellipse(-b * 0.03, -b * 0.006, b * 0.017, b * 0.012, 0.3, 0, 7); c.stroke(); c.restore(); }
+  c.restore();
 }
 
 function arrowAt(ctx, x, y, r) {

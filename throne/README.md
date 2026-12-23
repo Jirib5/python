@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.73.0: Okun peşinde
+
+- **Okçuluk yeniden:** yay artık kendi elinde; basılı tuttukça kiriş gerilir, kamera hedefe sokulur, nefesin azalınca kalbin duyulur.
+- **Okun peşinden giden kamera:** bırakınca ok hedefe doğru uçar, hız çizgileri akar; tam ortaya gidecek ok ağır çekimde izlenir.
+- **Kritik ve seri:** tam ortadan vuruş KRİTİK olur, üst üste iyi atışlar seri sayar. İsabette kıymık ve altın halka saçılır. Puanlar aynıdır.
+- **Düzeltme:** ıskalanan oklar havada siyah nokta gibi asılı kalmıyor.
+
 ## 1.72.0: Canlı sahneler
 
 - **Canlı sahneler her yerde:** padişahın Hazine, Halk, Harem, Ocak, Ulak, Ambar gibi ayrıntı sayfalarının arkasında o yerin sahnesi soluk ve canlı durur; boş duran alanlar doldu.
