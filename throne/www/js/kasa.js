@@ -1,5 +1,5 @@
 // Hazine sayfası (1.87): solda yaşayan hazine odası, sağda yüzü değişen vergiler. Hesap realm.js finance'ta, kurallar court.js'te.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { esc, clamp } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
 import { SECTORS, satTarget } from "./devlet.js";
@@ -10,6 +10,7 @@ import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { azHareket, k01, cik, has } from "./canli.js";
 
+const yuzde = v => isEN ? v + "%" : "%" + v;
 const TAU = Math.PI * 2, W = 400, H = 300, U = { m: null, sik: [], kac: -9e9, basili: 0, tart: 0 };
 const KISA = { tarim: [() => _t("Tarım"), "basak"], ticaret: [() => _t("Çarşı"), "kese"], zanaat: [() => _t("Esnaf"), "cekic"], gumruk: [() => _t("Gümrük"), "gemi"], cizye: [() => _t("Cizye"), "ev"], maden: [() => _t("Maden"), "kazan"] };
 const LOOK = {
@@ -97,7 +98,7 @@ function dokun(x, y, ac) {
 
 // ============================================================ sağ taraf
 const kart = (g, F, [id, ad, , def, bilgi]) => { const C = g.court, r = C.tax[id], K = KISA[id], sat = C.sat[id], v = F.rows.find(q => q.id === id).v;
-  return `<div class="ks-v" title="${esc(ad + ". " + bilgi)}"><img id="kf-${id}" src="${kasaYuz(id, r, def)}" alt=""><div><b>${esc(K[0]())}<u id="ky-${id}">${Math.round(v)}</u></b><input type="range" min="0" max="${def * 3}" step="1" value="${r}" data-tax="${id}" aria-label="${esc(ad)}" style="--def:33.300%"><i class="${sat < 30 ? "kirik" : ""}" style="--k:${Math.round(sat)}%" title="${esc(_t("Memnuniyet"))}"></i></div><em id="kv-${id}">${esc(_t`%${r}`)}</em></div>`; };
+  return `<div class="ks-v" title="${esc(ad + ". " + bilgi)}"><img id="kf-${id}" src="${kasaYuz(id, r, def)}" alt=""><div><b>${esc(K[0]())}<u id="ky-${id}">${Math.round(v)}</u></b><input type="range" min="0" max="${def * 3}" step="1" value="${r}" data-tax="${id}" aria-label="${esc(ad)}" style="--def:33.300%"><i class="${sat < 30 ? "kirik" : ""}" style="--k:${Math.round(sat)}%" title="${esc(_t("Memnuniyet"))}"></i></div><em id="kv-${id}">${yuzde(r)}</em></div>`; };
 const POLIC = { devsirme: ["kalkan", ["ayak", "terazi", "kilic"]], timar: ["basak", ["at", "kese", "divan"]], saray: ["cami", ["mum", "fener", "yildiz"]] };
 export function kasaSayfa(g) {
   const C = g.court, { F } = hesap(g), d = (fin, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}" data-fin="${fin}"${o.k ? ` disabled title="${esc(o.k)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${o.c}</u>` : ""}</button>`;
@@ -112,7 +113,7 @@ export function kasaSayfa(g) {
 // kaydırırken yalnız ilgili kart değişir
 export function kasaKaydir(g, id) {
   const S = SECTORS.find(q => q[0] === id), r = g.court.tax[id], F = finance(g), $ = q => document.getElementById(q), f = $("kf-" + id); if (!S || !f) return;
-  $("kv-" + id).textContent = _t`%${r}`; const u = kasaYuz(id, r, S[3]); if (f.getAttribute("src") !== u) { f.src = u; sound("tap"); } for (const x of F.rows) { const y = $("ky-" + x.id); if (y) y.textContent = Math.round(x.v); }
+  $("kv-" + id).textContent = yuzde(r); const u = kasaYuz(id, r, S[3]); if (f.getAttribute("src") !== u) { f.src = u; sound("tap"); } for (const x of F.rows) { const y = $("ky-" + x.id); if (y) y.textContent = Math.round(x.v); }
 }
 export const kasaTut = v => v === undefined ? U.basili : (U.basili = v);
 // fare kovmak: ayda bir kez işe yarar
