@@ -3238,3 +3238,9 @@ html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek
 .vk-y { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .vk-y b { font: 700 27px var(--serif); color: var(--gold-hi); } .vk-y button { width: 52px; height: 46px; border: 0; border-radius: 13px; background: rgba(255, 236, 200, .1); color: var(--gold-hi); font: 700 28px/1 var(--serif); cursor: pointer; } .vk-y button:disabled { opacity: .3; }
 .vk-x { margin: 0; font-size: 15px; line-height: 1.45; color: var(--cream); white-space: pre-line; }
 .vk-l { gap: 3px; } .vk-l button { display: grid; grid-template-columns: 20px 34px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 8px; border: 0; border-radius: 11px; background: none; color: var(--cream); font: 600 15px var(--serif); text-align: left; cursor: pointer; } .vk-l svg { width: 19px; height: 19px; stroke: var(--gold); } .vk-l small { color: var(--gold); font-size: 12.5px; } .vk-l .on { background: rgba(232, 194, 122, .2); } .vk-l .yl { color: #ffe27a; font-weight: 700; }
+
+/* ---- Padişahlık saati (2.4): sağ üstte, şehzadelikteki gibi ---- */
+.su-saat { flex: none; min-width: 78px; text-align: right; line-height: 1.1; white-space: nowrap; } .su-saat b { display: block; font: 600 28px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--gold-hi); text-shadow: 0 0 18px rgba(236, 208, 140, .3); } .su-saat span { display: block; font: 600 12px/1.2 var(--serif); color: var(--gold); } .su-saat.bek b { opacity: .65; } .su-saat.bek span { color: var(--warn); }
+@media (max-height: 520px) { .su-saat b { font-size: 25px; } }
+@media (max-width: 760px) { .su-saat { min-width: 70px; } }
+@media (orientation: portrait) and (max-width: 640px) { .su-saat { margin-left: auto; } }

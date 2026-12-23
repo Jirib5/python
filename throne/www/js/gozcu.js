@@ -69,7 +69,7 @@ export function gozcuAc(n) {
     else if (O.hal === "bak") { O.b = 1; if (O.v > 0.35 && u > 0.12) return geri(true); if (u > 0.3 && O.hs - u > 0.4) soz(_t("Kıpırdama")); if (u > O.hs) { O.hal = "geri"; O.ht = t; sound("wood"); } }
     else if (O.hal === "geri") { O.b = lerp(1, -1, k01(u / 0.4)); if (u > 0.4) { O.hal = "arka"; O.ht = t; O.hs = 1.5 + Math.random() * (2.2 - n * 0.35); O.ttk = 0; soz(O.d < 2 ? _t("Basılı tut: yürü") : ""); } }
     const he = O.bas ? (az ? 2.6 : 3) : 0; O.v += (he - O.v) * Math.min(1, dt * (O.bas ? 5 : 13)); O.d += O.v * dt; O.adim += O.v * dt; if (Math.floor(O.adim / 1.15) !== Math.floor((O.adim - O.v * dt) / 1.15)) sound("step");
-    for (const s of SK) { const y = s.d - O.d, a = aci(s); if (t - O.sar > 1 && y > -0.35 && y < 0.6 && Math.abs(a) < 0.3) { geri(false); break; } if (y > -0.35 && y < 3 && Math.sign(a) !== s.g) { s.g = Math.sign(a); cal("nefes", { yan: s.g * 0.8, v: 0.5 }); } }
+    for (const s of SK) { const y = s.d - O.d, a = aci(s); if (t - O.sar > 1 && O.v > 0.8 && y > -0.3 && y < 0.5 && Math.abs(a) < 0.3) { geri(false); break; } if (y > -0.35 && y < 3 && Math.sign(a) !== s.g) { s.g = Math.sign(a); cal("nefes", { yan: s.g * 0.8, v: 0.5 }); } }
     const k = Math.min(KAND - 1, Math.floor(O.d / L * KAND)); if (k > O.kan) { O.kan = k; O.kp = t; sound("chime"); sound("ates"); titre(16); }
     if (O.d >= L) { O.d = L; O.v = 0; O.bas = false; sound("davul"); if (n === 2) { O.evre = "kalp"; O.kt = -9; yz.classList.add("alt"); soz(_t("Halka kalbe değince dokun")); } else bitir(); }
   }

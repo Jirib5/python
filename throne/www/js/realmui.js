@@ -1,7 +1,7 @@
 import { ogutKoy } from "./ogut.js";
 import { azHareket } from "./canli.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
-import { hooks } from "./state.js";
+import { hooks, dayPart } from "./state.js";
 import { doorSound } from "./yerses.js";
 import { isSupporter } from "./premium.js";
 import { _t, yuzde } from "./i18n.js";
@@ -92,7 +92,7 @@ import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
 import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
 import { person } from "./life.js";
-import { $, esc, clamp, firstSentence, num1 } from "./util.js";
+import { $, esc, clamp, firstSentence, num1, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
@@ -361,6 +361,7 @@ function drawPalaceNow(ctx, w, h, t, now) {
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
     col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, left: palaceLeft(), kilit: U.kpl, adlar: true, sec: U.daire, ay: id => daireAy(G, id),
   });
+  aksamIsigi(ctx, w, h);
   ayBitti(now);
 }
 // Sahneye: süren ve biten yapılar, kızaktaki gemiler, ordunun ve donanmanın terkibi
@@ -778,8 +779,20 @@ function renderTop() {
 }
 // ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman
 // "Ay geçir" yok: ay kendiliğinden döner. Pencere, divan sahnesi ya da yan bilgi açıkken zaman durur.
-const AY_MS = 5500, FLOW = { on: true };   // 1.57: durdurma ve hız düğmesi yok; zaman şehzadelikteki gibi kendiliğinden akar
-let flowT = 0, flowLast = 0;
+// 2.4: her ay bir gün gibi yaşanır. Sağ üstteki saat 07:00'den 22:00'ye yürür, gece olunca ay döner. Bir ayın gerçek süresi: FLOW.ay (ms).
+const FLOW = { on: true, ay: 48000 }, GUN0 = 420, GUN1 = 1320;   // 1.57: durdurma ve hız düğmesi yok; zaman şehzadelikteki gibi kendiliğinden akar
+let flowT = 0, flowLast = 0, flowG = null;
+const saatDk = () => GUN0 + Math.floor(Math.min(1, flowT / FLOW.ay) * (GUN1 - GUN0) / 5) * 5;
+function saatYaz(bekler) {
+  const b = document.querySelector("#rw-ust .su-saat"); if (!b) return; const m = U.anim ? 0 : saatDk(), s = U.anim ? "🌙" : fmtTime(m), p = U.anim ? _t("Gece") : bekler ? _t("Saat bekliyor") : dayPart(m).name;
+  if (b.firstChild.textContent !== s) b.firstChild.textContent = s; if (b.lastChild.textContent !== p) b.lastChild.textContent = p; b.classList.toggle("bek", !!bekler && !U.anim);
+}
+// akşam olunca saray turuncuya, sonra laciverde döner
+function aksamIsigi(ctx, w, h) {
+  if (!G.court) return; const m = U.anim ? GUN1 : saatDk(), son = U.anim ? Math.max(0, 1 - U.anim.k * 3) : 1, a = clamp((m - 1020) / 120, 0, 1) * clamp((1290 - m) / 90, 0, 1), g = clamp((m - 1140) / 180, 0, 1) * son;
+  if (a > 0) { const q = ctx.createLinearGradient(0, 0, 0, h); q.addColorStop(0, `rgba(255,130,50,${0.3 * a})`); q.addColorStop(1, `rgba(190,60,60,${0.12 * a})`); ctx.fillStyle = q; ctx.fillRect(0, 0, w, h); }
+  if (g > 0) { ctx.fillStyle = `rgba(14,18,54,${0.42 * g})`; ctx.fillRect(0, 0, w, h); }
+}
 const NAV_ICO = {
   home: '<path d="M3 20V9l3-2 3 2V5l3-2 3 2v4l3-2 3 2v11z"/><path d="M10 20v-4h4v4"/>',
   state: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
@@ -827,10 +840,11 @@ function renderUst() {
     <div class="su-st">${st(_t("Nizam"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}${st(_t("Şan"), Math.round(c.pres))}${st(_t("Ordu"), kfmt(armyTotal(G, G.player)), "su-o")}</div>
     <button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.300 1-4 3-4.500"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
+    <div class="su-saat" role="timer" aria-label="${esc(_t("Saat"))}"><b></b><span></span></div>
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
     <div class="rn-bar"><i></i></div>`;
   if (u.dataset.h === h) return;
-  const es = U.ustAltin; u.dataset.h = h; u.innerHTML = h; U.ustAltin = Math.round(c.gold);
+  const es = U.ustAltin; u.dataset.h = h; u.innerHTML = h; saatYaz(flowBlocked()); U.ustAltin = Math.round(c.gold);
   if (es != null && es !== U.ustAltin) u.querySelector(".su-p").classList.add("su-deg");
 }
 function renderNav() {
@@ -852,9 +866,11 @@ function ajandaModal() {
 function navTick(only) {
   const now = performance.now(), dt = flowLast ? Math.min(1000, now - flowLast) : 0; flowLast = now;
   const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
+  if (flowG !== G) { flowG = G; flowT = clamp(G && G.saat || 0, 0, 0.98) * FLOW.ay; }   // kayıttan dönünce saat kaldığı yerden yürür
   const blocked = flowBlocked();
-  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= AY_MS) { flowT = 0; nextMonth(); } }
-  const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / AY_MS) * 100) + "%";
+  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= FLOW.ay) { flowT = 0; nextMonth(); } }
+  if (G) G.saat = Math.round(flowT / FLOW.ay * 1000) / 1000; saatYaz(!FLOW.on || blocked);
+  const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = (Math.min(1, flowT / FLOW.ay) * 100).toFixed(1) + "%";
   if (ub) ub.classList.toggle("paused", !FLOW.on || blocked);
   const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = ["hazine", "ocak", "divan", "ist", "ambar", "elci", "halk", "enderun", "tersane", "eyalet", "tophane", "otag", "vaka"].includes(on0) ? "devlet" : on0;
   const B = U.bdg || {}, DOT = { bugun: U.sek !== "bugun" && G && bekleyen(G).l.length, devlet: B.hazine || B.divan || B.ocak, ordu: B.selam && B.selam.t === "⚔", harem: B.harem };

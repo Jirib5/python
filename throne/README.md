@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.0: Padişahlık saati
+
+- **Padişahlıkta saat ve yavaş zaman:** sağ üstte şehzadelikteki gibi saat var, zaman ona bağlı akıyor. Bir ay eskiden 5,5 saniyeydi, artık 48 saniye.
+- Her ay bir gün gibi yaşanır: saat 07:00'de başlar, akşam olunca saray turuncuya, gece laciverde döner; gece olunca ay değişir.
+- Pencere, sahne ya da bekleyen karar varken "Saat bekliyor" yazar. Oyunu kapatıp açınca saat kaldığı yerden sürer.
+- Demir Gözcü: baykuş bakarken donup beklersen sarkaç artık sana çarpmaz.
+
 ## 2.4.0: Vakayiname ve Demir Gözcü
 
 - **Vakayiname (padişahlık):** saltanatın kaydı artık resimli bir kitap. Her yaprak bir yıl; sayfayı parmağınla çevir, minyatüre dokun, olayı oku.
