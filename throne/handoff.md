@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 1.94.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
+Son güncelleme: 2026-12-23, sürüm 1.95.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.95.0 (lucid-dirac): **Ambar sayfası (`ambarsayfa.js`).** Yaşayan sayfa modeli: `sek = "ambar"`, `act("mevsim")` sayfayı, `act("mevsim-tam")` eski pencereyi açar. Kurallar `mevsim.js`'te; bütün düğmeler ve sürüklemeler `realmui.js` `mevsimBas(k)` üzerinden `mevsimAct`'e gider. Serçe kovmak ayda bir kez 0,2 zahire kurtarır (`M.kusAt`). Test kancası `window.__am`.
 - 1.94.0 (lucid-dirac): **Sır Duvarı (`sirduvar.js`).** Odada, 3. günden sonra; kayıt `S.w.sirduvar = { bag, son, bitti, kuz, kn }`. `ESYA` dokuz sırrı `<ad>_bitti` sayaçlarından okur, `BAG` hangi eşyaların bağlandığını tutar. En az dört bağ, `kuyu_bitti` ve bağlanabilen bütün iplerle `baskinVar()` 20.30–23.20 arasında açılır: `duvarAc("baskin")` → `swordDuel({ oda, rakipLook, laf, sesi })` → `sonu()`. `siyah_yuzuk` sayacı beş günde bir kuzgun mektubu getirir. Test kancası `window.__sd`.
 **Duyuruda ses.** `callout({ ses })`: tırnak içindeki sözü verilen kişi ya da hazır ses okur.
 - 1.93.1 (funny-archimedes): **Dava ekranı düzeldi.** `oyunlar.css`'te yalın `.cok` ve `.mk` kuralları başka ekranlara bulaşıyordu; artık `.cb > .cok` ve `.mb .mk`. **Ortak CSS'e kök seçicisi olmayan kısa sınıf adı yazma.**

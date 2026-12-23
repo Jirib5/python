@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.95.0: Yaşayan Ambar
+
+- **Yaşayan ambar (padişahlık):** Ambar sayfası artık iskeledeki devlet ambarı. Buğday yığını ambar boşaldıkça gözünün önünde iner.
+- Çuvalı ekmek sırasındaki halka ya da tüccara sürükle; keseyi gemiye götür, Mısır'dan buğday gelsin.
+- Dört mevsim: kışın kar yağar, deniz buz tutar; yazın başaklar sararır, yağmur az düşerse tarla çatlar.
+- Köylüye, halka, tüccara dokun: kendi sesleriyle konuşurlar. Serçeleri kovmayı unutma.
+- Akçenin ayarı düştükçe elindeki para bakıra döner. Eski ayrıntılı pencere "Defter" düğmesinde.
+
 ## 1.94.0: Sır Duvarı
 
 - **Sır Duvarı (şehzade dönemi):** odandaki perdenin ardında gizli bir duvar var. Çözdüğün dokuz sırrın eşyaları buraya asılıyor; çözülmeyenlere dokununca nereye, ne zaman gideceğini söylüyor.

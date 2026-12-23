@@ -33,6 +33,7 @@ export function ensureMev(g) {
   return C.mev;
 }
 export const ambarCap = M => 18 + M.lvl * 6;
+export const ihtiyac = g => need(g);
 const need = g => 1 + (g.c.osm.wars.length ? 0.3 : 0) + (g.armies.some(a => a.o === "osm" && g.owner[a.p] !== "osm") ? 0.2 : 0);
 const A_ = g => g.court.adl;
 const mod = (g, k, v) => { const A = A_(g); if (A) A.mod[k] = clamp(A.mod[k] + v, -30, 30); };

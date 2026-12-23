@@ -3189,11 +3189,17 @@ li.star.sd-parla { animation: sdparla .7s ease 2; border-radius: 14px; }
 #kb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .kb-b { display: flex; gap: 6px; } .kb-b span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; border-radius: 10px; background: rgba(20, 4, 8, .4); } .kb-b .sm { width: 17px; height: 17px; stroke: var(--gold); } .kb-b b { font: 700 16px var(--sans); color: var(--gold-hi); } .kb-b small { font-size: 12px; color: var(--beige); }
 .kb .al-d { flex: 1 1 104px; } .al-d.kb-kan { background: rgba(150, 16, 24, .35); box-shadow: inset 0 0 0 1px rgba(255, 110, 90, .55); }
-@media (orientation: landscape) { html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts { bottom: auto !important; top: calc(82px + var(--st, 0px)) !important; } }   /* alttaki eşyaların üstünü örtmesin */
-html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts .toast { pointer-events: none; }
+@media (orientation: landscape) { html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts { bottom: auto !important; top: calc(82px + var(--st, 0px)) !important; } }   /* alttaki eşyaların üstünü örtmesin */
+html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts .toast { pointer-events: none; }
 
 /* ---- Gizli oda (1.91) ---- */
 #cz-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .cz-b > i { width: 34px; height: 34px; border-radius: 50%; flex: none; box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .4), 0 0 0 2px var(--gold); } .cz-p { margin-left: auto; display: flex; gap: 5px; } .cz-p i { width: 11px; height: 17px; border-radius: 6px 6px 2px 2px; background: rgba(255, 236, 200, .13); } .cz-p i.on { background: #ffd860; }
 .cz-r { margin: 0; font: italic 500 15.5px/1.3 var(--serif); color: var(--cream); }
 .cz-yl { display: grid; gap: 4px; } .cz-y { display: grid; grid-template-columns: 20px minmax(84px, 1fr) 1fr 76px; align-items: center; gap: 8px; font-size: 13.5px; color: var(--cream); min-height: 38px; } .cz-y > .sm { width: 19px; height: 19px; stroke: var(--gold); } .cz-y > i { height: 9px; border-radius: 5px; background: linear-gradient(90deg, #7fbf8a, #a8dca0) 0 / var(--k) 100% no-repeat rgba(255, 236, 200, .13); } .cz-y.kirik > i { background-image: linear-gradient(90deg, #c0392b, #ff7a5a); } .cz-y > em { font-style: normal; text-align: center; color: var(--beige); } .cz-y .al-d { min-height: 36px; padding: 2px 8px; }
+
+/* ---- Ambar (1.95) ---- */
+#am-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.am-k { display: flex; align-items: center; gap: 10px; } .am-k > img { width: 52px; height: 52px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(232, 194, 122, .6); } .am-k > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.am .al-o:has(em) { grid-template-columns: 20px auto 1fr auto; } .am .al-o em { flex: none; font: 700 12.5px var(--sans); color: var(--gold-hi); }
+.am .ks-ay { left: auto; right: 8px; transform: none; }
