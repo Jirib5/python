@@ -19,7 +19,7 @@ export const zehirSahne = sus => ({ bg: "gece", t: _t("Sofrada ölüm"), who: ["
 // r = { ok, yanlis }
 export function zehirYaz(g, r) {
   const C = g.court;
-  if (!r.ok) { C.zehir = 1; C.dead = 1; logEv(g, _t("Padişah zehirlendi"), _t("Zehirleyen kalabalığa karıştı. Hekimler sabahı göremeden sustu."), "hukumdar", ["osm"]); return { died: true, gameover: true }; }
+  if (!r.ok) { C.zehir = 1; C.dead = 1; C.olAt = monthIdx(g); logEv(g, _t("Padişah zehirlendi"), _t("Zehirleyen kalabalığa karıştı. Hekimler sabahı göremeden sustu."), "hukumdar", ["osm"]); return { died: true, gameover: true }; }
   C.plot = 0; C.done.plotT = monthIdx(g); fx.pres(g, r.yanlis ? 2 : 5); if (r.yanlis) C.nizam = clamp(C.nizam - 3, 0, 100); logEv(g, _t("Zehirleyen yakalandı"), r.yanlis ? _t("Önce bir masum suçlandı; sonra asıl el bulundu.") : _t("Padişah zehirleyeni mum ışığında, yüzünden tanıdı."), "hukumdar", ["osm"]); return { ok: true };
 }
 const CSS = `

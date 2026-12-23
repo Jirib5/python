@@ -235,6 +235,8 @@ export function eyaletMonth(g, R) {
 }
 
 // ---------- oyuncu eylemleri
+// Kapıya gelen köylü (2.2): üç ayda bir, en çok şikâyeti olan eyaletten; dinleyince o ay gerçek karne görünür ve vali hakkında doğruyu söyler
+export function dertVar(g) { const E = ensureEy(g), now = monthIdx(g); if (!E || now - (E.dertAt ?? -99) < 3) return null; return Object.keys(E.e).filter(id => E.e[id].sk >= 3).sort((a, b) => E.e[b].sk - E.e[a].sk)[0] || null; }
 export function eyaletAct(g, kind, id) {
   const E = ensureEy(g), x = E.e[id], now = monthIdx(g);
   if (kind === "sey") {
@@ -251,6 +253,11 @@ export function eyaletAct(g, kind, id) {
     return { text: id === "edirne" ? _t("Alay Edirne yoluna çıktı. Üç ay sonra Rumeli ve Budin'in gerçek hâlini kendi gözünle görmüş olacaksın.") : _t("Alay Bursa yoluna çıktı. Üç ay sonra Anadolu ve Şam'ın gerçek hâlini kendi gözünle görmüş olacaksın.") };
   }
   if (!x) return { err: _t("Bu eyalet elinde değil.") };
+  if (kind === "dinle") {
+    if (dertVar(g) !== id) return {};
+    E.dertAt = now; x.sk = Math.max(0, x.sk - 3); x.k.sik = clamp(x.k.sik - 5, 0, 100); if (x.seen < now + 1) { x.seen = now + 1; x.bribed = 0; } adlMod(g, "reaya", 1);
+    return { text: x.v.dur < 45 ? _t("Vali rüşvet yiyor, hünkârım!") : x.k.duz < 42 ? _t("Yolda eşkıya var, vali yetişemiyor.") : x.k.gel < 45 ? _t("Vali iyi adam ama tarla kurudu.") : _t("Vali dürüsttür. Vergi ağır, o kadar.") };
+  }
   if (kind === "hil") {
     if (now - x.hilAt < 12) return { err: _t("Bu valiye bu yıl hil'at gitti.") };
     const cost = scaledCost(g, 3); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };

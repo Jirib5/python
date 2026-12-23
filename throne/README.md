@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.2.0: Eyalet haritası
+
+- **Eyalet haritası (padişahlık):** altı eyalet parşömen haritada yaşıyor. Duman eşkıyayı, kalabalık şikâyeti, altın geliri, sancak valinin sadakatini gösterir.
+- Tepsideki mührü (müfettiş, kaftan, vergi affı, eşkıya takibi, asker) eyalete bırak; atlı İstanbul'dan yola çıkar.
+- Valinin sözü doğru olmayabilir. Gerçek hâl görününce yazı yeşile döner.
+- Düzeltme: padişah ölürken oyun kapanırsa saltanat sonsuza dek sürüyordu; ölüm sahnesi artık yeniden gelir.
+- Yeni: **kapıdaki köylü.** Üç ayda bir en dertli eyaletten bir köylü gelir; dokun, vali hakkındaki gerçeği söylesin.
+
 ## 2.1.0: Tersâne-i Amire
 
 - **Tersâne-i Amire (padişahlık):** tersane artık yaşayan bir Haliç kıyısı. Tezgâhtaki gemi modelini boş kızağa bırak, yapımı başlasın. Omurga, kaburga ve kaplama ay ay büyür; biten gemi kızaktan suya iner.

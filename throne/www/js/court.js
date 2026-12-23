@@ -1116,7 +1116,9 @@ export function reignStr(g) {
 }
 export const reignYear = g => Math.floor(reignMonths(g) / 12) + 1;
 function lastBreath(g, R) {
-  const C = g.court; if (!C.sehzade || C.dead) return false;
+  const C = g.court; if (!C.sehzade) return false;
+  // ölüm sahnesi oynanmadan oyun kapandıysa saltanat sonsuza dek sürmesin: iki ay sonra yeniden sorulur
+  if (C.dead) { if (monthIdx(g) - (C.olAt ?? -99) < 2) return false; C.olAt = monthIdx(g); return C.fullReign || monthIdx(g) >= REIGN_END ? lastPage(g, R) : sonNefes(g, R); }
   const a = sultanAge(g), hurt = C.hurt != null && monthIdx(g) - C.hurt < 24 ? 1.6 : 1;
   if (monthIdx(g) >= REIGN_END) return lastPage(g, R);
   if (a < 56) return false;
@@ -1125,7 +1127,10 @@ function lastBreath(g, R) {
   if (!roll(h * (C.perhiz ? 0.8 : 1))) return false;
   // tertip varken ölüm sofradan gelir: kurtulmak padişahın elinde (zehir.js)
   if (C.plot > 45 && roll(0.5)) { C.done.plotT = monthIdx(g); R.events.push({ court: zehirSahne(plotSuspect(g)) }); return false; }
-  C.dead = 1;
+  return sonNefes(g, R);
+}
+function sonNefes(g, R) {
+  const C = g.court, a = sultanAge(g); C.dead = 1; C.olAt = monthIdx(g);
   const x = _t("Bir sabah yataktan kalkamadın. Göğsünde bir ağırlık, nefesin kısa. Hekimler günlerce başında bekledi; şerbetler, macunlar, dualar…");
   R.events.push({ court: { bg: "gece", t: _t("Son nefes"), who: ["hekim", "valide"].slice(0, 1), x: x + _t`\n\n${a} yaşındasın. Saltanatın ${reignStr(g)} sürdü.` + _t("\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var."),
     ch: vasiyetCh(g) } });
@@ -1133,7 +1138,7 @@ function lastBreath(g, R) {
 }
 // Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
 function lastPage(g, R) {
-  const C = g.court; C.dead = 1; C.fullReign = 1;
+  const C = g.court; C.dead = 1; C.fullReign = 1; C.olAt = monthIdx(g);
   R.events.push({ court: { bg: "gece", t: _t("Uzun bir saltanatın sonu"), who: ["hekim"],
     x: _t`Kış geldi. ${sultanAge(g)} yaşındasın; ${reignStr(g)} boyunca tahtta oturdun. Saraydakilerin çoğu senden önceki padişahı hiç görmedi. Bir akşam yemekten sonra yorgun düştün; hekimbaşı bu kez ilaç önermedi, yalnızca yanında oturdu.\n\nKâtip yatağın başında, kalemi mürekkepte. Son bir söz söyleyecek gücün var.`,
     ch: vasiyetCh(g) } });
