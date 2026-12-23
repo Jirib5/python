@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.79.0: Şahinin gözü
+
+- **Şahinin gözü:** İç bahçeye yaralı bir şahin konar. Koluna alırsan onun ardından uçarsın: parmağınla yönel, basılı tut, kanat kapayıp dal, halka yeşerince bırak.
+- Tam dibinde bırakırsan **kritik pençe**. Zaman yavaşlar, tüyler savrulur.
+- Göğe kartalın gölgesi düşerse yana kaç: şahin takla atıp sıyrılır.
+- Üç uçuş, bir sır: her akşam geçen kara kuzgun kime mektup taşıyor? Sonunda üç yol var. Sonrası serbest uçuş.
+
 ## 1.78.0: Taşların sesi
 
 - **Mangala:** Taşlar tek tek uçup kuyulara düşer. Kuyuya basılı tutunca son taşın nereye düşeceği parlar. Kaptığın taşlar hazinene akar.
