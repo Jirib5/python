@@ -67,6 +67,8 @@ export function enderunMonth(g, R) {
     else if (p.prog > 6 && roll(0.0015)) { E.pupils = E.pupils.filter(x => x !== p); logEv(g, _t("Enderun'da bir kayıp"), p.nm + _t(" ağır bir hastalıktan sonra Enderun'dan çıkarıldı."), "olay", ["osm"]); }
   }
 }
+// aferin: ayda bir kez, o ay göze giren oğlana. Kendi dersinde bir adım atar.
+export function aferinVar(g) { const E = ensureEnd(g), now = monthIdx(g); if (!E || E.af === now || !E.pupils.length) return null; return E.pupils[now % E.pupils.length].id; }
 export const enderunIhsanCost = g => scaledCost(g, 5);
 export function enderunAct(g, kind, arg) {
   const E = ensureEnd(g), now = monthIdx(g); if (!E) return {};
@@ -82,6 +84,7 @@ export function enderunAct(g, kind, arg) {
     if (p.prog < EARLY) return { err: _t("İki yılını doldurmadan Enderun'dan çıkamaz.") };
     const P = graduate(g, E, p, null); return { text: P.name + _t(" erken çıkarıldı ve vezir oldu. Eğitimi yarım kaldı; ama divan bekleyemezdi.") };
   }
+  if (kind === "aferin" && p) { if (aferinVar(g) !== p.id) return {}; E.af = now; const k = STAT[p.foc]; p.cur[k] += (p.pot[k] - p.cur[k]) * 0.1; return { text: p.nm + _t(" aferini kaptı: dersinde bir adım öne geçti.") }; }
   if (kind === "ihsan") {
     if (now - E.ihsan < 12) return { err: _t("Bu yıl Enderun'a zaten ihsan edildi.") };
     const c = enderunIhsanCost(g); if (g.c.osm.gold < c) return { err: _t("Hazine yetmiyor.") };

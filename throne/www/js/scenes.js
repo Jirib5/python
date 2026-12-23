@@ -19,7 +19,7 @@ import { yuzOf } from "./duygu.js";
 import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
-import { formatNarr, splitNarr, formatChoice, speak, stopSpeaking, SIDE } from "./text.js";
+import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
 import { parseDialog, makeBubble } from "./dialog.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
@@ -130,7 +130,6 @@ export function makeScene(def) {
     }
     if (!dl) $("sc-narr").innerHTML = parts.story;
     if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">${/gain loss/.test(parts.side) ? _t("Değişim") : _t("Kazandıkların")}</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
-    if (settings.voice && t) speak(t.split(/\n{2,}/).slice(-2).join("\n\n"));
   };
   sc.addText = t => sc.setText(sc.text + t);
   const isExitC = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
@@ -1050,7 +1049,7 @@ export function openScene(id) {
 }
 
 export function closeScene() {
-  stopSpeaking(); dialogReset();
+  dialogReset();
   const sc = R.scene;
   R.scene = null;
   if (sc && sc.exit) sc.exit();

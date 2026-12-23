@@ -9,7 +9,7 @@ import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
 import { sound, sfx } from "./audio.js";
-import { konus, sus } from "./konus.js";
+import { cal } from "./seslendir.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
@@ -21,8 +21,8 @@ const K = () => S && S.w.kuyu;
 export function kuyuVar() { if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 6 || S.w.chapter >= 3) return false; const m = mod(); if (m < 1200 || m > 1395) return false; const k = K(); return !k || k.bitti == null && k.son !== dayIndex(); }
 let cur = null;
 export const kuyuOn = () => !!cur;
-export function kuyuKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); removeEventListener("keydown", m.kd, true); m.kok.remove(); sus(); }
-const FISILTI = { f0: 74, boy: 0.9, nefes: 0.95, cizi: 0.55, hiz: 0.55, titrek: 0.3, oynak: 0.6, parlak: 0.3 }, fisilda = (yan = 0, guc = 1) => konus((S && S.p.given) || "Korkud", FISILTI, { duygu: "sakin", yan, guc });
+export function kuyuKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); removeEventListener("keydown", m.kd, true); m.kok.remove(); }
+const fisilda = (yan = 0, guc = 1) => cal("nefes", { yan, v: guc });
 
 const CSS = `#ky{position:fixed;inset:0;z-index:2147480440;background:#04060a;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #ky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#ky .ky-y{position:absolute;left:12px;right:12px;bottom:max(6%,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:clamp(21px,5.6vw,27px);font-weight:700;line-height:1.2;color:#ffe2a6;text-shadow:0 2px 6px #000,0 0 14px #000;pointer-events:none}

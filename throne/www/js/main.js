@@ -78,7 +78,7 @@ import "./ticker.js";
 import "./advisor.js";
 import "./gecis.js";
 import { openHarita } from "./harita.js";
-import { formatNarr, speak, stopSpeaking, speaking, canSpeak } from "./text.js";
+import { formatNarr } from "./text.js";
 import { olcumBaslat, olcumMetni, olcumSil } from "./olcum.js";
 import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, isSupporter, setSupporter, VOTE_OPTS, myVote, castVote } from "./premium.js";
 import { grantSupporter } from "./shop.js";
@@ -121,12 +121,10 @@ function showStory() {
   const ps = firstSentence(String(it[1] || "").split(/\n{2,}/));
   const body = ps.length > 1 ? formatNarr(ps[0]) + `<details class="rwc-more"><summary>${_t("Ayrıntı")}</summary>${formatNarr(ps.slice(1).join("\n\n"))}</details>` : formatNarr(it[1]);
   modal(it[0], body, [
-    { text: _t("Devam"), main: true, fn: () => { stopSpeaking(); storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
-    ...(it[2] ? [{ text: it[2].text, fn: () => { stopSpeaking(); storyQueue.shift(); it[2].fn(); } }] : []),
-    ...(canSpeak() ? [{ text: _t("Sesli dinle"), small: true, keep: true, fn: () => speak(it[1]) }] : []),
+    { text: _t("Devam"), main: true, fn: () => { storyQueue.shift(); if (storyQueue.length) setTimeout(showStory, 200); } },
+    ...(it[2] ? [{ text: it[2].text, fn: () => { storyQueue.shift(); it[2].fn(); } }] : []),
   ], "", true);
   $("modal").classList.add("story");
-  if (settings.voice) speak(it[1]);
 }
 document.documentElement.classList.toggle("big", !!settings.bigText);
 
@@ -222,10 +220,8 @@ const ACTIONS = {
       + `<section><h4>${_t("Ses ve görünüm")}</h4>`
       + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
       + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
-        + sw("kisiSes", _t("Karakter sesleri"), settings.kisiSes !== false, _t("Herkes kendi sesiyle konuşur"))
         + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
       + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
-      + (canSpeak() ? sw("voice", _t("Sesli anlatım"), !!settings.voice, _t("Anlatımı kendiliğinden okur")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
       + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
       + `</section>`
@@ -300,7 +296,6 @@ document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
   if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) { $("story").classList.add("dlg-play"); bubble.start(R.scene.dlg, R.scene.dlgEnd); return; }
-  if (e.target.closest("#sc-say")) { if (speaking()) stopSpeaking(); else if (R.scene) speak(R.scene.text); return; }
   const t = e.target.closest("[data-tab]");
   if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
@@ -581,10 +576,8 @@ document.addEventListener("click", e => {
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); if (!settings.sound) sus(); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
-  if (k === "kisiSes") { settings.kisiSes = settings.kisiSes === false; saveSettings(); if (settings.kisiSes) konus(_t("Buyurun şehzadem."), "ferhad"); else sus(); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
-  if (k === "voice") { settings.voice = !settings.voice; saveSettings(); if (!settings.voice) stopSpeaking(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
   if (k === "guide") { settings.guide = settings.guide === false; saveSettings(); R.html = {}; render(); return ACTIONS.settings(); }

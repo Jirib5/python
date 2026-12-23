@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.0.0: Yazıyla konuşan saray, Enderun Mektebi
+
+- **Sesli konuşma kaldırıldı:** hiçbir karakter yazıları sesli okumaz. Sözler yalnız yazıyla görünür. Çarşıdaki satıcı bağırışları, "Sesli dinle", "Sesli anlatım" ve hoparlör düğmesi de kalktı. Müzik, kuş, rüzgâr ve kılıç gibi sesler duruyor.
+- **Enderun Mektebi (padişahlık):** iç oğlanları artık avluda ders görüyor. Oğlanı tut; rahleye, talim direğine ya da gemi havuzuna bırak, dersi değişsin.
+- Altın kapıya bırakırsan Has Oda'ya girer, tuğlu kapıya bırakırsan vezir çıkar.
+- Yeni: **aferin.** Ayda bir, başında yıldız parlayan oğlana dokun; dersinde bir adım öne geçsin.
+
 ## 1.99.0: Yürüyen Zırhlar
 
 - **Yürüyen Zırhlar (şehzadelik, yeni gece gizemi):** silah salonundan demir sesi geliyor. Feneri al, avludan içeri gir.
@@ -90,9 +97,9 @@
 - **Taşlar takılmıyor:** dokunarak da sürükleyerek de oynanır. Oynayamayan taş nedenini söyler, oynayabilenler parlar.
 - **Mangala:** taşlar kuyulara tek tek düşer, her taşın kendi sesi ve sayısı aynı anda gelir. "Pes et" artık önce "Emin misin?" diye sorar (satrançta da).
 - **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, kendi sesleriyle konuşan iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
-- **Karakter sesleri:** herkes yazdığını kendi sesiyle söyler: yaşa, kadına, erkeğe, çocuğa göre değişir; ağız sesle birlikte oynar. Paşalar, ailen ve yeniçeriler de konuşur.
+- **Konuşma yalnız yazıyla:** kimse sesli konuşmaz; sözler balonda ve metinde görünür (2.0.0 ile karakter sesleri kaldırıldı).
 - **Arka plan sesleri:** her yerin kendi sesi ve yankısı var (bahçede kuş ve havuz, hamamda damla, dehlizde yankı, kışın ocak ateşi). Saate, mevsime ve havaya göre değişir.
-- **Ayarlar:** arka plan sesleri, karakter sesleri, müzik ve titreşim ayrı ayrı kapanır.
+- **Ayarlar:** arka plan sesleri, müzik ve titreşim ayrı ayrı kapanır.
 
 ## 1.91.0: Gizli oda
 

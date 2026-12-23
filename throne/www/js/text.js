@@ -76,26 +76,3 @@ export function formatChoice(text) {
   if (!m) return esc(text);
   return `<span>${esc(m[1])}</span><span class="dur">${esc(m[2])}</span>`;
 }
-
-// ---------- sesli anlatım (tarayıcının Türkçe sesi varsa)
-export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
-let voice = null;
-function pickVoice() {
-  if (!canSpeak()) return null;
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v => (isEN ? /^en/i : /^tr/i).test(v.lang)) || null;
-}
-if (canSpeak()) { voice = pickVoice(); speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); }; }
-export const speaking = () => canSpeak() && speechSynthesis.speaking;
-export function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
-export function speak(text, onEnd) {
-  if (!canSpeak()) return false;
-  stopSpeaking();
-  const clean = String(text || "").split(/\n{2,}/).filter(p => !/^(Gelişim|Kritik|Durum|Tekrar):/.test(p)).join(". ").replace(/["“”]/g, "").replace(/\n/g, " ");
-  if (!clean.trim()) return false;
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = isEN ? "en-GB" : "tr-TR"; if (voice) u.voice = voice; u.rate = settings.voiceRate || 1; u.pitch = 1;
-  u.onend = u.onerror = () => onEnd && onEnd();
-  speechSynthesis.speak(u);
-  return true;
-}

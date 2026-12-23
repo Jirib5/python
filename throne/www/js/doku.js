@@ -1,7 +1,6 @@
 // Doku (1.79): arka plan sesleri. Su, yağmur, rüzgâr, ateş, deniz ve kalabalık uzun ve dikişsiz döner; kuşlar, at, köpek,
 // çekiç, damla ara sıra duyulur. Hepsi hesapla üretilir, dosya yoktur. Çalan yer seslendir.js'tir.
 import { SR, rnd, ara, yeni, kip, his, govde, islik, girtlak } from "./tini.js";
-import { sesUret } from "./sesuret.js";
 const TAU = Math.PI * 2, o = (v, k = .06) => v * (1 + (rnd() * 2 - 1) * k);
 
 // ---------- dönen dokular. Diziler halka gibi yazılır, bu yüzden baş ile son arasında ek yeri duyulmaz.
@@ -46,10 +45,8 @@ export const DOKU = {
   dem: [4, function* (d) { const n = d.length; for (const [tur, g] of [[587, 1], [588, .8]]) for (const [k, a] of [[1, 1], [2, .9], [3, .5], [4, .22], [5, .1]]) { const f0 = rnd() * TAU, w = nefes([[3, .1], [7, .05]]); for (let i = 0; i < n; i++) { const u = i / n; d[i] += Math.sin(TAU * tur * k * u + f0 + Math.sin(TAU * 17 * u) * .05 * k) * a * g * (1 + w(u)) * .1; } yield; } yield* hisD(d, { kes: 640, q: .9, a: .05 }); }],
   // cırcır böcekleri: üç böcek, üç uzaklık
   circir: [6, function* (d) { const n = d.length; for (const [f, a, ar, dk] of [[5093, .0365, .942, 3], [5682, .0315, .867, 6], [5212, .043, .489, 2]]) { const kac = Math.round(n / SR / ar); for (let k = 0; k < kac; k++) { const b = Math.floor((k / kac + rnd() * .00615) * n); for (let p = 0; p < dk; p++) { const m = N_(.00959), b2 = b + N_(.0391 * p); for (let j = 0; j < m; j++) d[(b2 + j) % n] += (Math.sin(TAU * f * j / SR) + .171 * Math.sin(TAU * f * 2 * j / SR)) * a * Math.pow(Math.sin(Math.PI * j / m), 1.38) * (.569 + .172 * p); } } yield; } }],
-  // kalabalık: aynı anda konuşan on dört kişi; sözler seçilmez ama insan sesidir. en: İngilizce hece
-  kalabalik: [9, function* (d, en) {
-    const T = ["ka", "le", "mi", "do", "ne", "ba", "şu", "al", "ver", "gel", "o", "bir", "yok", "var", "pa", "ra", "say", "de", "ki", "san", "tu", "bu", "ol", "ma", "ya", "in", "ce", "ar"], E = ["the", "and", "well", "not", "more", "take", "one", "good", "for", "my", "so", "yes", "bread", "at", "that", "price", "look", "here", "two", "sir", "no", "come"], n = d.length, L = en ? E : T;
-    for (let i = 0; i < 26; i++) { let s = ""; const h = 5 + rnd() * 8 | 0; for (let k = 0; k < h; k++) s += L[rnd() * L.length | 0] + (en || rnd() < .34 ? " " : ""); let r = null; try { r = sesUret(s.trim() + (rnd() < .3 ? "?" : "."), { f0: rnd() < .8 ? ara(98, 165) : ara(190, 235), boy: ara(.9, 1.08), hiz: ara(.95, 1.25) }, { en, enCok: 3 }); } catch (e) { r = null; } if (r) { const b = Math.floor(rnd() * n), a = ara(.1, .42), kes = ara(.16, .5), or = r.sr / SR, m = Math.floor(r.d.length / or); let y = 0; for (let j = 0; j < m; j++) { const x = r.d[Math.floor(j * or)]; y += (x - y) * kes; d[(b + j) % n] += y * a; } } yield; } }],
+  // kalabalık: uzaktan gelen boğuk uğultu; söz ve hece yoktur
+  kalabalik: [9, function* (d) { for (const [kes, q, a, L] of [[260, .8, .2, [[5, .3], [13, .2], [29, .12]]], [520, .9, .15, [[7, .3], [17, .25], [41, .15]]], [980, .8, .05, [[11, .35], [23, .25], [53, .2]]]]) { const w = nefes(L); yield* hisD(d, { kes, q, a, gur: u => Math.max(.15, 1 + w(u)) }); yield; } }],
 };
 
 // ---------- hayvan sesleri

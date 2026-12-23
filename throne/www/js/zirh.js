@@ -9,7 +9,7 @@ import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
 import { sound, sfx } from "./audio.js";
-import { konus, sus } from "./konus.js";
+import { cal } from "./seslendir.js";
 import { drawTalker } from "./talker.js";
 import { ates } from "./flat.js";
 import { clamp } from "./util.js";
@@ -26,7 +26,7 @@ const K = () => S && S.w.zirh, ZN = [3, 4, 5], MN = [3, 4, 4], HIZ = [0.12, 0.13
 export function zirhVar() { if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 7 || S.w.chapter >= 3) return false; const m = mod(); if (m < 1200 || m > 1395) return false; if (kuyuVar() && dayIndex() % 2 === 0) return false; const k = K(); return !k || k.bitti == null && k.son !== dayIndex(); }
 let cur = null;
 export const zirhOn = () => !!cur;
-export function zirhKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); removeEventListener("keydown", m.kd, true); m.kok.remove(); sus(); }
+export function zirhKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); removeEventListener("keydown", m.kd, true); m.kok.remove(); }
 
 // ---- zırh: x orta, y ayak, s boy
 const TON = [["#c4ccd6", "#6c7888", "#8a1e2a"], ["#d6c49a", "#86683a", "#1e4a5a"], ["#aab8c4", "#566476", "#3a2a5a"], ["#ccc6be", "#746c68", "#24503a"], ["#dcc488", "#80602c", "#6a1a34"]];
@@ -59,13 +59,13 @@ export function zirhAc(n) {
   function vur(z) { O.atl = O.t; O.atk = z.i; O.hata++; O.sars = 1; sound("hit"); sound("clang"); titre(140); for (const q of O.Z) { q.z = 1; q.yur = 0; q.is = 0; q.don = O.t; q.dz = 1; } O.gt = O.t + 3; const f = O.evre === "oyna" && O.M.filter(m => m.yan).pop(); if (f) { f.yan = 0; f.k = 0; } soz(f ? _t("Kılıcın rüzgârı bir meşaleyi söndürdü!") : O.evre === "ara" ? _t("Yanlış zırh! Nefes alanı ara") : _t("Yakaladı! Işığı karanlıkta kalana tut")); }
   function yak(m) { m.yan = O.t || 0.01; sound("ates"); titre(16); if (!O.M.every(q => q.yan)) return; if (n === 2) { O.evre = "ara"; O.ta = O.t; O.gt = O.t + 5; for (const q of O.Z) { if (q.z < 1) q.dz = q.z; q.yur = 0; q.z = 1; q.don = O.t; } setTimeout(() => { if (cur !== me) return; for (const q of O.M) { q.yan = 0; q.k = 0; } sound("yel"); soz(_t("Biri nefes alıyor. Bul ve miğferine dokun")); O.fis = O.t + 0.8; }, 1500); } else bitir(); }
   function bitir() { O.evre = "bitti"; O.tb = O.t; for (const q of O.Z) { if (q.z < 1) q.dz = q.z; q.yur = 0; q.z = 1; q.don = O.t; } soz(""); kok.querySelector(".zr-k").remove(); sfx("altin"); setTimeout(() => { if (cur !== me) return; const a = document.createElement("div"); a.className = "zr-a"; a.innerHTML = `<b>${SON[n]()}</b><button type="button">${_t("Devam")}</button>`; kok.appendChild(a); const d = a.querySelector("button"); d.onclick = () => { zirhKapat(); ver({ ok: true, hata: O.hata }); }; d.focus({ preventScroll: true }); }, az ? 900 : 2400); }
-  function sec(x, y) { if (O.evre !== "ara" || O.t < O.ta + 1.6 || O.t - O.atl < 0.9) return; const z = O.Z.find(z => { const p = kon(z); return Math.abs(x - p.x) < p.s * 0.2 && y > p.y - p.s * 1.12 && y < p.y; }); if (!z) return; if (z.i === can) { O.f = [kon(z).x / kok.clientWidth, (kon(z).y - kon(z).s * 0.8) / kok.clientHeight]; O.hf = [...O.f]; for (const q of O.M) q.yan = O.t; sound("clang"); konus(_t("Dur, vurma! Benim!"), COCUK, { duygu: "endiseli", yan: z.l * 0.7 }); bitir(); } else vur(z); }
+  function sec(x, y) { if (O.evre !== "ara" || O.t < O.ta + 1.6 || O.t - O.atl < 0.9) return; const z = O.Z.find(z => { const p = kon(z); return Math.abs(x - p.x) < p.s * 0.2 && y > p.y - p.s * 1.12 && y < p.y; }); if (!z) return; if (z.i === can) { O.f = [kon(z).x / kok.clientWidth, (kon(z).y - kon(z).s * 0.8) / kok.clientHeight]; O.hf = [...O.f]; for (const q of O.M) q.yan = O.t; sound("clang"); bitir(); } else vur(z); }
   const kapa = () => { zirhKapat(); ver(null); }; kok.querySelector(".zr-k").onclick = kapa;
   function adim(dt) {
     O.t += dt; O.sars = Math.max(0, O.sars - dt * 2.2); const w = kok.clientWidth, h = kok.clientHeight, k = 1 - Math.exp(-dt * 13); O.f[0] = lerp(O.f[0], O.hf[0], k); O.f[1] = lerp(O.f[1], O.hf[1], k); if (O.evre === "bitti") return; if (O.t - O.atl < 0.9) return;
     if (n && O.evre === "oyna" && O.t > (O.sg || (O.sg = 9))) { O.sg = O.t + 8 + Math.random() * 5; O.sn = O.t + (az ? 0.4 : 0.9); sound("yel"); }
     if (O.evre === "oyna") for (const m of O.M) { if (m.yan) continue; const on = O.sn < O.t && Math.hypot(O.f[0] * w - m.x * w, O.f[1] * h - m.y * h) < isR() * 0.62; m.k = clamp(m.k + (on ? dt / 1.5 : -dt * 0.18), 0, 1); if (on && O.t - (m.s || 0) > 0.42) { m.s = O.t; sound("tik"); } if (m.k >= 1) yak(m); }
-    if (O.evre === "ara" && O.fis && O.t > O.fis) { O.fis = O.t + 5.5; konus([_t("Şşşt… Bir… iki… üç…"), _t("Hapşıracağım galiba…"), _t("Kıpırdama İlyas, kıpırdama…")][O.fi = ((O.fi ?? -1) + 1) % 3], COCUK, { duygu: "endiseli", yan: O.Z[can].l * 0.95, guc: 0.6 }); }
+    if (O.evre === "ara" && O.fis && O.t > O.fis) { O.fis = O.t + 2.4; cal("nefes", { yan: O.Z[can].l * 0.95, v: 0.8 }); }
     if (O.evre === "ara" && O.t < O.ta + 1.6) return; if (O.t > O.gt && O.Z.filter(z => z.yur).length < (n ? 2 : 1)) { O.gt = O.t + (n ? 3.6 : 4.2) + Math.random() * 2; uyan(); }
     for (const z of O.Z) { if (!z.yur) continue; if (isikta(z)) { z.is += dt; z.dn = 1; if (z.is > 0.7) geri(z); } else { z.dn = 0; z.is = Math.max(0, z.is - dt * 0.5); z.z -= dt * HIZ[n] * (az ? 0.75 : 1); const a = z.ad; z.ad += dt * 0.85; if (Math.floor(a * 2) !== Math.floor(z.ad * 2)) sound(z.z < 0.55 ? "clang" : "step"); if (z.z <= 0.04) return vur(z); } }
     const yk = O.Z.reduce((s, z) => z.yur ? Math.min(s, z.z) : s, 1); if (yk < 0.7) { O.kv = (O.kv || 0) + dt * lerp(3, 1.1, yk / 0.7); if (O.kv >= 1) { O.kv = 0; O.vr = O.t; O.vy = 1 - yk; sound("kalp"); } }
@@ -94,6 +94,8 @@ export function zirhAc(n) {
     const kw = Math.ceil(w / 2), kh = Math.ceil(h / 2); if (!KR || KR.width !== kw || KR.height !== kh) { KR = document.createElement("canvas"); KR.width = kw; KR.height = kh; } const d = KR.getContext("2d"), son = O.evre === "bitti" ? k01((t - O.tb) / 1.2) : 0; d.globalCompositeOperation = "source-over"; d.clearRect(0, 0, kw, kh); d.fillStyle = `rgba(6,4,14,${0.95 - son * 0.5})`; d.fillRect(0, 0, kw, kh); d.globalCompositeOperation = "destination-out"; const del = (x, y, R0, a) => { const g = d.createRadialGradient(x / 2, y / 2, 0, x / 2, y / 2, R0 / 2); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.62, `rgba(0,0,0,${a * 0.88})`); g.addColorStop(1, "rgba(0,0,0,0)"); d.fillStyle = g; d.fillRect(0, 0, kw, kh); }; const tit = az ? 1 : 1 + Math.sin(t * 13) * 0.02 + Math.sin(t * 7.3) * 0.02; if (!sn) del(fx, fy, r * 1.5 * tit, 1); for (const a of O.M) if (a.yan) del(a.x * w, a.y * h, m * 0.42 * tit * k01((t - a.yan) / 0.5), 0.62); c.drawImage(KR, 0, 0, w, h);
     if (!sn) { isik(c, fx, fy, r * 1.5, 0.2); }
     for (const a of O.M) { const x = a.x * w, y = a.y * h, z = m * 0.05; if (a.yan) { isik(c, x, y - z, m * 0.24, 0.4); ates(c, x, y + z * 0.3, z * 1.7, z * 3, t + a.x * 9); } else if (O.evre === "oyna") { oval(c, "rgba(255,190,110,.35)", x, y + z * 0.2, z * 0.4); c.lineWidth = z * 0.2; c.strokeStyle = "rgba(255,220,160,.28)"; c.beginPath(); c.arc(x, y + z * 0.3, z * 1.5, 0, TAU); c.stroke(); if (a.k > 0) { c.strokeStyle = "#ffcf5a"; c.lineWidth = z * 0.32; c.beginPath(); c.arc(x, y + z * 0.3, z * 1.5, -Math.PI / 2, -Math.PI / 2 + a.k * TAU); c.stroke(); if (!az) ates(c, x, y + z * 0.3, z * 1.2 * a.k, z * 2 * a.k, t * 1.4); } } }
+    // nefes alanın buğusu karanlıkta da hafifçe seçilir
+    if (O.evre === "ara" && O.fis) { const p = kon(O.Z[can]), u = 1 - k01((O.fis - t) / 2.4); if (u < 0.6) for (let i = 0; i < 3; i++) isik(c, p.x + p.s * (0.05 + u * 0.2 + i * 0.03), p.y - p.s * (0.83 + u * 0.1 + i * 0.012), p.s * (0.05 + u * 0.12), 0.4 * Math.sin(u / 0.6 * Math.PI), "215,230,245"); }
     // yürüyenin gözleri karanlıkta da görünür
     for (const z of O.Z) if (z.yur) { const p = poz(z), Y = p.y - p.s * 0.856, a = 0.55 + 0.45 * k01((1 - z.z) * 2.2); for (const e of [-1, 1]) { isik(c, p.x + e * p.s * 0.026, Y, p.s * 0.075, a, z.dn ? "255,230,120" : "255,44,28"); oval(c, z.dn ? "#fff2b0" : "#ff8a70", p.x + e * p.s * 0.026, Y, p.s * 0.011, p.s * 0.009); } if (z.is > 0) { c.strokeStyle = "#ffe9a0"; c.lineWidth = 4; c.beginPath(); c.arc(p.x, Y, p.s * 0.13, -Math.PI / 2, -Math.PI / 2 + k01(z.is / 0.7) * TAU); c.stroke(); } }
     if (t - (O.vr || -9) < 0.35) { const a = (1 - (t - O.vr) / 0.35) * 0.5 * (O.vy || 0), v = c.createRadialGradient(w / 2, h / 2, m * 0.3, w / 2, h / 2, Math.max(w, h) * 0.65); v.addColorStop(0, "rgba(160,0,10,0)"); v.addColorStop(1, `rgba(190,0,14,${a})`); c.fillStyle = v; c.fillRect(0, 0, w, h); }
@@ -114,7 +116,7 @@ export function zirhAc(n) {
 }
 
 // ---- hikâye
-const ILYAS = { full: true, skin: "#d9a47c", robe: "#6a4a34", trim: "#a87838", inner: "#d8c8a4", hat: "takke", cap: "#c8b48a", age: 13, hair: "#3a2416", plume: null }, COCUK = { id: "ilyas", bak: { age: 13 } };
+const ILYAS = { full: true, skin: "#d9a47c", robe: "#6a4a34", trim: "#a87838", inner: "#d8c8a4", hat: "takke", cap: "#c8b48a", age: 13, hair: "#3a2416", plume: null };
 async function kat() {
   const k0 = K() || { n: 0, son: -1 }, n = k0.n, r = await zirhAc(n); if (!r) return null; const k = S.w.zirh ||= k0; let s;
   k.n = n + 1; k.son = dayIndex(); addCounter("zirh"); growTrait("cesaret", 1.2); growTrait("gozlem", 0.9); if (r.hata) addFatigue(0, Math.min(8, r.hata * 2));

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 1.99.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.0.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.0.0 (lucid-dirac): **Oyuncu isteği: sesli konuşma YOK.** `konus.js` üç boş addır (`konus` 0 döner, `sus`, `konusuyor`); `sesuret.js` silindi, `text.js` sesli okuma ve `kisiSes`/`voice` ayarları kalktı, `kalabalik` dokusu hecesiz uğultudur. Yeni işte insan sesi üretme; `funny-archimedes` birleştirilirken geri getirme. **Enderun Mektebi (`mektepsayfa.js`)**: `SEK.enderun`, kanvas `#nd-cv`, `act("mk-ver", "foc:id:ders" | "has:id" | "cikar:id" | "aferin:id" | "ihsan:x" | "sec:id")`; `enderun.js` `aferinVar(g)` ayda bir (`E.af`). Test kancası `window.__nd`.
 - 1.99.0 (lucid-dirac): **Yürüyen Zırhlar (`zirh.js`).** Kök `#zr`, `S.w.zirh`, sayaç `zirh_bitti`. Gece 20:00–23:15, 7. günden sonra, `avlu`dan girilir; Kör Kuyu beklerken çift günleri kuyuya bırakır. Karanlık yarım çözünürlüklü ayrı kanvasta `destination-out` ile delinir. `zirhCiz(c, x, y, s, t, { i, adim, kalk, goz, nefes, bas })` başka sahnelerde de kullanılabilir. Test kancası `window.__zr`.
 - 1.98.0 (lucid-dirac): **Adalet Meydanı (`halksayfa.js`).** `SEK.halk` sayfası; kanvas `#hs-cv`, 400×300 düzlem. Arka plan mevsim ve adalet diliminden (0–4) önbelleğe alınır. Çan ipi `act("mezalim")`, sürükleme `act("hk-ver", katman | "kadi")`. Yeni kural `adalet.js` `ihsan(g, k)`: `A.ihsan` son ay, üç ay ara; seçilen katman +5 ve `mod` +6, ötekiler `mod` −1. Eski pencere `act("halk-tam")`. Test kancası `window.__hs`.
 - 1.97.0 (lucid-dirac): **Elçiler Yokuşu (`elcisayfa.js`).** `SEK.elci` sayfası; kanvas `#ey-cv`, 400×300 düzlem, `YER` altı konak, `SIRA` devlet sırası, `U.sayfa` sayfa. Sürükleme `act("el-ver", "gonder:ven" | "cagir")` → `elciBas(k)` (düğmeler de `data-elc` ile aynı yere gider). Başarılı gönderide bildirim çıkmaz, sonucu `elciOldu(g, k, fark)` sahnede oynatır. Eski pencere `act("elci-tam")`. Test kancası `window.__ey`.

@@ -120,10 +120,10 @@ export function duvarAc(kip = "duvar") {
   }
   // --- baskın: mum söner, karanlıkta yüzük parlar
   const LAF = [() => _t("Beş isim çizdim, şehzadem."), () => _t("Altıncısı çok direndi."), () => _t("Mumun söndü. Sıra sende.")];
-  function parla() { if (O.evre !== "karanlik") return; const x = 0.12 + Math.random() * 0.76, y = 0.3 + Math.random() * 0.48; O.par = { x, y, t: O.t, s: [2.6, 2.2, 1.9][Math.min(2, O.tut)] }; sound("gicirti"); if (!O.laf || O.laf <= O.tut) { konus(LAF[O.tut % 3](), SESI, { yan: x * 1.8 - 0.9, duygu: "sogukkanli" }); O.laf = O.tut + 1; } }
+  function parla() { if (O.evre !== "karanlik") return; const x = 0.12 + Math.random() * 0.76, y = 0.3 + Math.random() * 0.48; O.par = { x, y, t: O.t, s: [2.6, 2.2, 1.9][Math.min(2, O.tut)] }; sound("gicirti"); if (!O.laf || O.laf <= O.tut) { soz(LAF[O.tut % 3]()); O.laf = O.tut + 1; } }
   function yakala(x, y) {
     const p = O.par; if (!p) return; const d = Math.hypot(p.x * W - x, p.y * H - y); if (d > Math.max(54, B * 1.1)) return isk(); O.par = null; O.tut++; O.simsek = 1; sound("clang"); sfx("altin"); titre(40);
-    if (O.tut >= 3) { O.evre = "goz"; O.gozT = O.t; soz(""); sound("gok"); konus(_t("Demek gördün."), SESI, { duygu: "ofkeli" }); return sonra(2.4, () => kapa({ yara: O.yara })); }
+    if (O.tut >= 3) { O.evre = "goz"; O.gozT = O.t; soz(_t("Demek gördün.")); sound("gok"); return sonra(2.4, () => kapa({ yara: O.yara })); }
     soz(_t("Yakaladın! Yine karanlığa karıştı.")); sonra(1.3, parla);
   }
   const isk = () => { const p = O.par; O.par = null; O.yara++; O.kan = 1; sound("yel"); sound("hit"); titre([80, 50, 80]); soz(_t("Hançer kolunu sıyırdı! Yüzüğün parıltısına dokun")); sonra(1.2, parla); return p; };

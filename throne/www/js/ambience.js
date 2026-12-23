@@ -2,26 +2,14 @@
 // ocak, kalabalık) ve ara sıra duyulan olaylar (kuş, martı, at, çekiç, damla, satıcı…) doku.js'ten gelir; içeride dışarının
 // sesi boğuk duyulur. Biri konuşurken arka plan kendiliğinden kısılır (miks.js).
 import { audioCore, settings } from "./audio.js";
-import { cal, dongu, caldir } from "./seslendir.js";
+import { cal, dongu } from "./seslendir.js";
 import { miksYer } from "./miks.js";
-import { sesUret } from "./sesuret.js";
 import { taksim } from "./calgi.js";
 import { isEN } from "./i18n.js";
 
 let key = "", yer_ = "", D_ = new Map(), T_ = [], M_ = null;
 const r_ = (a, b) => a + Math.random() * (b - a);
 const AC = ["bahce", "avlu", "talim", "okmeydani", "harita", "baslik", "taht", "taht_harita", "koru", "cayir", "meydan", "mahya", "kusatma", "ordugah", "gokte", "damlar", "bogaz", "gemi", "kir", "yangin"];
-
-// çarşıdaki satıcılar kendi sesleriyle bağırır; [söz, ezgi: yarım ses ve süre]
-const SATICI = [
-  ["Taze ekmek! Sıcak ekmek!", "Fresh bread! Hot bread!"], ["Şerbet, buz gibi şerbet!", "Sherbet! Ice cold sherbet!"], ["İpek var, kadife var!", "Silk here! Fine velvet!"],
-  ["Yol verin! Yol verin!", "Make way! Make way!"], ["Tatlı kavun, bal kavun!", "Sweet melons! Honey melons!"], ["Baharat geldi, Mısır'dan geldi!", "Spices! Straight from Egypt!"],
-];
-function satici() {
-  const [t, e] = SATICI[Math.floor(Math.random() * SATICI.length)], kadin = Math.random() < .12; let r = null;
-  try { r = sesUret(isEN ? e : t, { f0: kadin ? 235 : r_(135, 185), boy: kadin ? 1.13 : r_(.94, 1.03), cizi: .25, hiz: .82, oynak: 1.9, parlak: .95 }, { en: isEN, duygu: "neseli", enCok: 4 }); } catch (_) { r = null; }
-  if (r) caldir(r.d, r.sr, { v: 1.6, yan: r_(-.9, .9), uzak: r_(.35, .62), kanal: "ortam" });
-}
 
 // yere göre ne çalar: don = dönen dokular, ol = ara sıra gelenler [ses, en az sn, en çok sn, seçenek]
 export function plan(y, m, mo, wx) {
@@ -57,7 +45,7 @@ export function plan(y, m, mo, wx) {
     case "dehliz": D("yel", .14, { yuksek: 420, alcak: 1800 }); D("su", .13, { yuksek: 500 }); O("damla", .8, 3, { uzak: .2, v: 1.4 }); O("damla", 4, 11, { uzak: .7, v: 1.6 }); O("gicirti", 24, 70, { uzak: .85 }); break;   // kale altı: su damlar, taşların arasından hava eser
     case "gozlemevi": D("yel", .3); break;
     case "mahzen": case "hazine": D("sessiz", .14); O("damla", 3, 9, { uzak: .25 }); break;
-    case "sehir_carsi": if (m >= 420 && m < 1110) { D("kalabalik", .85); O("satici", 6, 15); O("cekic", 4, 11, { uzak: .42 }); O("tabak", 8, 20, { uzak: .3 }); O("toynak", 9, 22, { uzak: .3 }); } break;
+    case "sehir_carsi": if (m >= 420 && m < 1110) { D("kalabalik", .85); O("cekic", 4, 11, { uzak: .42 }); O("tabak", 8, 20, { uzak: .3 }); O("toynak", 9, 22, { uzak: .3 }); } break;
     case "sehir_cami": D("su", .4); O("guvercin", 4, 11); O("kumru", 8, 18); if (gun) D("kalabalik", .18, { alcak: 1100 }); break;
     case "sehir_han": D("kalabalik", .4, { alcak: 2600 }); O("can", 8, 20, { uzak: .3 }); O("soluma", 9, 20); O("kisneme", 24, 60, { uzak: .3 }); O("tabak", 9, 20, { uzak: .3 }); break;
     case "sehir_sokak": D("yel", .36, { alcak: 1500 }); O("kopek", 9, 26, { uzak: .5 }); O("baykus", 8, 22, { uzak: .3 }); O("kapikapan", 20, 50, { uzak: .8 }); break;   // gece vakti Kütahya sokakları
@@ -68,7 +56,7 @@ export function plan(y, m, mo, wx) {
     case "huzur": D("su", .13, { alcak: 1500 }); O("guvercin", 12, 30, { uzak: .5 }); O("gicirti", 36, 80, { uzak: .6 }); break;   // padişahın önü: çeşme fısıltısı, sessiz divanhane
     case "sarnic": D("su", .24, { yuksek: 300, alcak: 4200 }); O("damla", .7, 2.4, { uzak: .25, v: 1.4 }); O("damla", 3, 8, { uzak: .75, v: 1.5 }); break;   // Yerebatan
     case "meydan": D("kalabalik", .46, { alcak: 2600 }); O("kopek", 9, 24, { uzak: .6 }); O("karga", 8, 20, { uzak: .4 }); break;
-    case "mahya": D("kalabalik", .3, { alcak: 1700 }); D("deniz", .16); O("satici", 14, 30); break;   // Ramazan gecesi, Süleymaniye önü
+    case "mahya": D("kalabalik", .3, { alcak: 1700 }); D("deniz", .16); break;   // Ramazan gecesi, Süleymaniye önü
     case "kusatma": D("kalabalik", .34, { alcak: 1100 }); D("ates", .2); O("clang", 4, 11, { uzak: .7 }); O("kisneme", 10, 28, { uzak: .6 }); O("top", 10, 26, { uzak: .92, v: .6 }); break;
     case "ordugah": D("kalabalik", .2, { alcak: 1000 }); D("ates", .26); O("kisneme", 12, 34, { uzak: .5 }); O("soluma", 8, 20, { uzak: .4 }); if (gun) O("cekic", 8, 22, { uzak: .6 }); break;
     case "gokte": D("yel", .4); D("deniz", .2); O("marti", 4, 12, { uzak: .3 }); break;   // Galata'dan uçuş
@@ -97,7 +85,7 @@ export function ambience(place, m, mo, wx, kisik = 1) {
   // değişmeyen doku kesilmeden sürer, gürlüğü kayar
   const yeni = new Map(); for (const [ad, v, o] of p.don) { const a = ad + "|" + (o.alcak || 0), e = D_.get(a) || yeni.get(a); if (e) { e.kis(v * kisik); yeni.set(a, e); D_.delete(a); } else yeni.set(a, dongu(ad, { v: v * kisik, ...o })); }
   for (const e of D_.values()) e.dur(1.6); D_ = yeni;
-  for (const [ad, a, b, o] of p.ol) every(a, b, ad === "satici" ? satici : () => cal(ad, { v: kisik, ...o, uzak: Math.min(1, (o.uzak || 0) * r_(.8, 1.25)), yan: r_(-.85, .85), kanal: "ortam", oyn: .06 }));
+  for (const [ad, a, b, o] of p.ol) every(a, b, () => cal(ad, { v: kisik, ...o, uzak: Math.min(1, (o.uzak || 0) * r_(.8, 1.25)), yan: r_(-.85, .85), kanal: "ortam", oyn: .06 }));
   const mk = p.mz ? p.mz.join() + kisik : ""; if (M_ && M_.k !== mk) { M_.dur(); M_ = null; } if (mk && !M_) { M_ = taksim(p.mz[0], p.mz[1], p.mz[2] * kisik); M_.k = mk; }
 }
 export const ortamYeri = () => yer_;   // şu an hangi yerin arka planı çalıyor (sınamalar bakar)
