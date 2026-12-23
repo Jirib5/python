@@ -7,8 +7,8 @@ export function katla(st, nr, secenek, sonuc, cikis) {   // cikis: yalnız "Avlu
   const ps = [...nr.children]; nr.classList.remove("kis"); nr.onclick = null;
   for (const p of ps) p.classList.remove("gz");
   const tasar = () => st.scrollHeight > st.clientHeight + 4, yan = innerHeight < 520;
-  const SIKI = ["siki", "siki2", "siki3"]; st.classList.remove(...SIKI);   // önce aralıklar daralır (yan telefonda başlık da kalkar), yetmezse yazı küçülür, o da yetmezse sofradaki yüz kartları kalkar
-  if ((secenek || cikis) && (yan || innerWidth <= 600)) for (const k of SIKI) { if (!tasar()) break; st.classList.add(k); }
+  const SIKI = ["siki", "siki2", "siki3"]; st.classList.remove(...SIKI);   // önce aralıklar daralır (yan telefonda başlık da kalkar), yetmezse yazı küçülür, o da yetmezse sofradaki yüz kartları kalkar, uzun söz cevapları ikişer dizilir
+  if ((secenek || cikis) && (yan || innerWidth <= 600)) for (const k of SIKI) { if (!tasar()) break; const boy = st.scrollHeight; st.classList.add(k); if (st.scrollHeight > boy) st.classList.remove(k); }
   if (!secenek || innerHeight >= 520 || ps.length < 2) return;
   const sinir = st.clientHeight - (nr.getBoundingClientRect().top - st.getBoundingClientRect().top + st.scrollTop) - PAY;
   if (nr.offsetHeight <= sinir) return;

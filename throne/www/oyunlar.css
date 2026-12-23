@@ -279,7 +279,8 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 .story.siki .port { flex: 1 1 0; padding: 3px 8px; gap: 8px; } .story.siki .port canvas { width: 34px; height: 42px; } .story.siki .port .small { font-size: 0; line-height: 1.15; } .story.siki .port .small .nw { font-size: 13px; } .story.siki .port .gold { font-size: 15px; line-height: 1.2; }
 .story.siki .scgains .sg-l { display: none; }   /* sıkışıkken "Kazandıkların" sözü kalkar, "Baştan oku" kazancın yanında kalır */
 @media (orientation: portrait) and (max-width: 600px) { .story.siki2 .narr > * { font-size: 14px; line-height: 1.34; } .story.siki2 .choices { gap: 5px; } .story.siki2 #sc-choices .b:not(.exit) { padding-block: 4px; min-height: 44px; } .story.siki2 #sc-choices .b .ch-t { font-size: 13px; line-height: 1.18; } }
-.story.siki3 .ports { display: none; }
+.story.siki3 .ports { display: none; } .story.siki3 #sc-choices:not(:has(> .b:not(.uz):not(.exit))) > .b.gn { grid-column: auto; }   /* hâlâ sığmıyorsa uzun söz cevapları da ikişer dizilir */
 /* dik telefonda üst çubuk: "Saat bekliyor" yazısı gidip gelince düğmeler satır değiştirmesin */
 @media (orientation: portrait) and (max-width: 600px) { #top { row-gap: 12px; } #top::before { content: ""; order: 1; flex: 0 0 100%; height: 0; margin-top: -12px; } #top > :is(#taht, #akce, #gear, #pause, #fs) { order: 2; } }
 @media (orientation: portrait) and (max-width: 350px) { #top #where { flex: 1 1 0; min-width: 88px; } }
+.toast { text-wrap: balance; }   /* tek kelime ikinci satırda yalnız kalmasın */

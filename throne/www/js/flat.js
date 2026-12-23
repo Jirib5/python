@@ -342,6 +342,7 @@ export function seated(ctx, x, y, s, o = {}) {
   }
   ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.38, y - s * 0.045); ctx.lineTo(x + s * 0.38, y - s * 0.045); ctx.stroke();
   for (const k of [-1, 1]) E(ctx, "#c9a24a", x + k * s * 0.42, y - s * 0.03, s * 0.016, s * 0.022);
+  if (o.yalnizMinder) { ctx.restore(); return; }   // yeri hazır, kendisi henüz gelmemiş (duyuru resimleri)
   // gövde ve bağdaş tek parça: omuzlar boyundan eğimle iner, bel incelir, kalçadan dizlere doğal bir
   // eğriyle açılır; kaftanın eteği dizlerin üstüne yayılır (üst ve alt ayrı parça gibi durmaz)
   const top = y - s * 0.62 - breathe, wy = y - s * 0.33;
@@ -414,7 +415,9 @@ export function seated(ctx, x, y, s, o = {}) {
   ctx.restore();
 }
 // Şehzadenin kendisi: giydiği kaftanla oturur (sofrada, rahlede, kütüphanede)
+export const YERIN = { bos: false };   // true: yalnız minderi çizilir, seni bekliyor (cagriresim.js)
 function me(ctx, x, y, s, t, extra = {}) {
+  if (YERIN.bos) return void seated(ctx, x, y, s, { cushion: extra.cushion, yalnizMinder: true });
   const lk = (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   seated(ctx, x, y, s, { robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume, t, rank: ME.rank, beard: ME.beard, beardLen: ME.beardLen, brow: ME.brow, eye: ME.eye, seed: 4.2, ...extra });
 }

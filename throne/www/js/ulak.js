@@ -30,7 +30,7 @@ function avluArka(c, t, safak) {
   if (safak) { g.addColorStop(0, "#5a7a9c"); g.addColorStop(0.6, "#d8a890"); g.addColorStop(1, "#f6d8a4"); } else { g.addColorStop(0, "#0a1230"); g.addColorStop(1, "#2a3a66"); }
   B(c, g, -900, -600, W + 1800, 1100);
   if (!safak) { for (let i = 0; i < 90; i++) O(c, `rgba(255,250,225,${0.35 + 0.5 * Math.abs(Math.sin(t * 0.7 + i))})`, (i * 173.3) % W, (i * 71.7) % 300, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5); O(c, "#f4ecd0", 1010, 96, 34, 34); O(c, "#0f1838", 1024, 88, 31, 31); isik(c, 1000, 98, 130, 0.18, "240,235,200"); }
-  castle(c, 250, 372, 180, t); for (let i = 0; i < 13; i++) house(c, -140 + i * 118, 470 - (i % 2) * 10, 92 + (i % 3) * 10, 74, ["#a8452f", "#9a3b2e", "#b0553a"][i % 3], !safak && i % 4 === 0); mosque(c, 870, 466, 130, t);
+  castle(c, 250, 372, 180, t); for (let i = 0; i < 17; i++) house(c, -140 + i * 118, 470 - (i % 2) * 10, 92 + (i % 3) * 10, 74, ["#a8452f", "#9a3b2e", "#b0553a"][i % 3], !safak && i % 4 === 0); mosque(c, 870, 466, 130, t);
   // avlu duvarı ve büyük kapı
   B(c, "#c9b68e", -900, 440, W + 1800, 130); for (let y = 0; y < 5; y++) for (let i = -8; i < 26; i++) { c.strokeStyle = "rgba(110,90,54,.4)"; c.lineWidth = 1.2; c.strokeRect(i * 62 + (y % 2) * 31, 440 + y * 26, 62, 26); }
   for (let i = -8; i < 26; i++) B(c, "#d8c8a0", i * 62, 424, 36, 18);

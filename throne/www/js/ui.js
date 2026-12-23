@@ -68,10 +68,11 @@ setInterval(() => document.body.classList.toggle("mg-on", !!R.hold && !saltanatt
 const saltanatta = () => document.documentElement.classList.contains("realm-on");
 const acikMi = id => { const e = $(id); return !!e && !e.hidden; };
 const busyOverlay = () => !!document.querySelector(".bov, #shelf") || (saltanatta() ? acikMi("rw-battle") || acikMi("rw-court") : R.hold);
+const saatBagla = t => String(t).replace(/(\d\d:\d\d)–(\d\d:\d\d)/g, "$1\u2060–\u2060$2");   // "09:30–12:30" satır sonunda ortadan bölünmesin
 export function toast(text, ms, cls) {
   if (busyOverlay()) return void setTimeout(() => toast(text, ms, cls), 600);   // mini oyun, satranç/mangala tahtası ya da kitaplık açıkken bekler
   const host = $("toasts"), el = document.createElement("div");
-  el.className = "toast" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
+  el.className = "toast" + (cls ? " " + cls : ""); el.textContent = saatBagla(text); host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
   const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };   // pencere açıkken bekler
   el.addEventListener("click", () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 400); });   // dokununca kapanır
@@ -84,7 +85,7 @@ export function notice(title, text, kind = "news") {
   const host = $("toasts"), el = document.createElement("div");
   el.className = "toast notice k-" + kind;
   const ic = { good: "✓", bad: "!", news: "✉", gold: "★" }[kind] || "✉";
-  el.innerHTML = `<i class="nt-i" aria-hidden="true">${ic}</i><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+  el.innerHTML = `<i class="nt-i" aria-hidden="true">${ic}</i><div><b>${esc(title)}</b><span>${esc(saatBagla(text))}</span></div>`;
   host.appendChild(el);
   while (host.children.length > 3) host.firstChild.remove();
   const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };
