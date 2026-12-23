@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.91.0: Gizli oda
+
+- **Gizli oda:** mum ışığında bir dünya haritası. Pelerinli casusu istediğin saraya, meşaleyi ağına, kadırganı korsanların üstüne sürükle.
+- **Kuzgunun mektubu:** casus haberleri görünmez mürekkeple gelir. Mumu mektubun altında gezdir, yazı ısındıkça ortaya çıkar.
+- Kervanlar ve gemiler haritada yürür; yolun rengi güvenliğini gösterir.
+
 ## 1.90.0: Kubbealtı
 
 - **Kubbealtı canlandı:** paşalar sedirde oturuyor. Mührü kimin üstüne sürüklersen sadrazam o olur, çapayı verdiğin kaptan olur; masaya geri koyarsan azledilir. Kese gönül alır, kement ise son sözdür.

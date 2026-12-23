@@ -27,7 +27,7 @@ export const YOLLAR = [
   { id: "karadeniz", t: _t("Karadeniz yolu"), x: _t("Kefe'den İstanbul'a tuz, kürk, bal ve esir gemileri."), need: ["kefe", "istanbul"], base: 1, foe: "mos" },
 ];
 // casus gönderilebilecek saraylar
-const SPY = ["ven", "hab", "isp", "saf", "fra", "leh", "mos", "por"];
+export const SPY = ["ven", "hab", "isp", "saf", "fra", "leh", "mos", "por"];
 
 export function ensureIst(g) {
   const C = g.court; if (!C) return null;
