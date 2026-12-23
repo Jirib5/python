@@ -19,6 +19,7 @@ import { vazifeMonth, vazifeHtml } from "./vazife.js";
 import { ajanda, ajandaHtml } from "./ajanda.js";
 import { karoBasla, karoZemin, karoVar } from "./karo.js";
 import { elCekilince } from "./elde.js";
+import { yavasKademe } from "./akici.js";
 import { bekleyen, yildizVar, isAl, aylikIsler, bekleyenYaslan, hepsiniBirak, cokIs, cokIsYaz, bugunHtml, gorevHtml, devletHtml, orduHtml, sarayYan } from "./sade.js";
 import { makamMonth, makamHtml, makamAct } from "./makam.js";
 import { ahvalMonth, ahvalHtml, ahvalAct, tebdilScene } from "./ahval.js";
@@ -302,7 +303,8 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
-    if (U.sek === "saray") { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); const dc = document.getElementById("sd-daire"); if (dc && !odaOn() && $("modal").hidden) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now, G); } return; }
+    if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && $("modal").hidden, sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
+      if (sira !== true) { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); } if (oda && sira !== false) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now, G); } return; }
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, dk: U.anim ? GUN1 : saatDk() }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }

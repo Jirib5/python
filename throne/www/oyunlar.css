@@ -160,8 +160,8 @@ svg.pc.drag { position: fixed; z-index: 9999; pointer-events: none; transform: t
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { #top #place { display: none; } }
 #where.iki #date { white-space: normal; line-height: 1.1; }
 #where.iki #place { -webkit-line-clamp: 1; }
-/* "Hafif yorgun" gibi uzun hal sözü iki satıra bölünür, tarihe yer kalır */
-@media (orientation: landscape) and (max-height: 520px) { #top #stat { line-height: 1.1; } #top #stat b { white-space: normal; width: min-content; line-height: .92; } }
+/* "Hafif yorgun" gibi uzun hal sözü yer varsa tek satırda kalır; yer yoksa önce o ikiye bölünür (shrink 1000), tarih en son daralır */
+@media (orientation: landscape) and (max-height: 520px) { #top #stat { line-height: 1.1; flex: 0 1000 auto; min-width: min-content; } #top #stat > * { flex: 0 1 auto; min-width: min-content; } #top #stat b { white-space: normal; line-height: .92; } #top #where { flex: 1 1 auto; } }
 @media (max-width: 385px) and (orientation: portrait) { #top #stat { gap: 6px; font-size: 11.5px; } #top #stat b { font-size: 14px; margin-left: 3px; } }
 /* bildirim kutusunun simgesi padişahlıkta yayılmasın */
 html.saltanat #toasts .toast.notice { display: flex; }
@@ -216,3 +216,5 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 /* dar telefonda üst çubuk: uzun ay adı ("September") sayıları alt satıra, menüyü çubuğun dışına itiyordu */
 .su-kir { display: none; }
 @media (orientation: portrait) and (max-width: 640px) { .su-kir { display: block; flex: 0 0 100%; height: 0; margin-top: -4px; } .saltanat #rw-ust .su-y { flex: 1 1 0; } }
+/* dik telefonda konuşma sürerken bildirimler altta durur, baloncuğun üstüne binmez */
+@media (orientation: portrait) { html:not(.realm-on) body:has(#story.dlg-play) #toasts { top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; } body:has(#story.dlg-play) .iz { bottom: calc(100px + var(--sb, 0px)); } }

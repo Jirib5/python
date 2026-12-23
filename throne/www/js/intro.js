@@ -5,6 +5,7 @@ import { setLang } from "./lang.js";
 import { isEN } from "./i18n.js";
 import { sound } from "./audio.js";
 import { PRINCE_NAMES } from "./config.js";
+import { akit } from "./akanyazi.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -110,14 +111,13 @@ function crawl(done) {
   const ov = overlay(); ov.className = "ng-crawl";
   ov.innerHTML = _t`<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div></div>
     <button type="button" class="b s ng-skip" id="ng-skip">Geç ▸</button>`;
-  const txt = ov.querySelector(".ng-txt"), dur = 34;
-  txt.style.animationDuration = dur + "s";
+  const gec = ov.querySelector("#ng-skip"); let ended = false, durdur = null;
   sound("story");
-  let ended = false;
-  const end = () => { if (ended) return; ended = true; clearTimeout(tm); done(); ov.classList.add("out"); setTimeout(close, 700); };
-  const tm = setTimeout(end, dur * 1000);
-  ov.querySelector("#ng-skip").addEventListener("click", end);
-  const key = e => { if (e.key === "Escape" || e.key === "Enter") { document.removeEventListener("keydown", key, true); e.preventDefault(); end(); } };
+  const key = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); end(); } };
+  const end = () => { if (ended) return; ended = true; durdur && durdur(); document.removeEventListener("keydown", key, true); done(); ov.classList.add("out"); setTimeout(close, 700); };
+  end.geldi = () => { gec.textContent = _t("Devam") + " ▸"; };
+  durdur = akit(ov.querySelector(".ng-roll"), ov.querySelector(".ng-txt"), end);
+  gec.addEventListener("click", end);
   document.addEventListener("keydown", key, true);
 }
 

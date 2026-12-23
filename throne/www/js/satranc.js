@@ -237,7 +237,7 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       if (inCheck(b, 1)) return _t("Şahın tehdit altında: bu hamle onu kurtarmıyor.");
       if (to < 0 ? aday.length : aday.some(m => m[1] === to)) return t === "k" ? _t("Şah tehdit altındaki kareye basamaz.") : _t("Bu taş şahını koruyor: oynarsa şahın açıkta kalır.");
       if (to < 0) return _t`${AD[t]} şimdi oynayamaz: yolu kapalı.`;
-      return YOL[t];
+      return AD[t] + ": " + YOL[t];
     }
     function anlat(i) {
       const t = b[i].toLowerCase(); if (think) return ui.status(_t("Rakip düşünüyor…"));

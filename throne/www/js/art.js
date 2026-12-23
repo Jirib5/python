@@ -350,7 +350,7 @@ export function paint(cv, fn) {
   const w = Math.max(1, Math.round(box.width)), h = Math.max(1, Math.round(box.height));
   if (w < 4 || h < 4) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const W = Math.round(w * dpr), H = Math.round(h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;

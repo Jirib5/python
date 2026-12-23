@@ -515,9 +515,10 @@ function play(sc, ev, id, r) {
     n = ev.n[n.next];
   }
   if (sc.artOn) sc.speaker = null;   // olay resmi kendi kişilerini çizer
-  if (!n) { endEvent(ev); sc.speaker = null; sc.after(text || ev.title, r); return; }
+  const bitir = () => { endEvent(ev); sc.olayKim = sc.artOn || !hasTalker(ev.who) ? null : ev.who; sc.speaker = null; sc.after(text || ev.title, r); };   // son sayfada da söz olayın kişisinindir
+  if (!n) return bitir();
   const list = nodeChoices(ev, n).filter(o => !o.if || o.if());
-  if (!list.length) { endEvent(ev); sc.speaker = null; sc.after(text, r); return; }
+  if (!list.length) return bitir();
   sc.setText(r ? withGains(text, r) : text);
   sc.setChoices(list.map(o => {
     const why = blockOf(o);

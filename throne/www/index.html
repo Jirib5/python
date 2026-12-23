@@ -13,11 +13,26 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Spectral:ital,wght@0,400;0,500;1,400&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="oyunlar.css">
+<style>
+#yukle{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;background:radial-gradient(90% 70% at 50% 42%,#3d0d18,#120407 72%);color:#EAD7B5;font-family:"Cormorant Garamond",Georgia,serif;transition:opacity .45s}
+#yukle.yu-git{opacity:0;pointer-events:none}
+#yukle>*{transition:opacity .15s}
+#yukle.yu-git>*{opacity:0}
+#yukle b{font-size:clamp(40px,11vw,84px);line-height:1;font-weight:600;letter-spacing:.3em;margin-right:-.3em;color:#E8C27A;text-shadow:0 0 36px rgba(232,194,122,.35)}
+#yukle div{width:min(240px,60vw);height:4px;border-radius:4px;overflow:hidden;background:rgba(232,194,122,.2)}
+#yukle i{display:block;height:100%;border-radius:4px;background:#E8C27A;transform:scaleX(.02);transform-origin:0 50%;transition:transform .3s linear}
+#yukle p{margin:0;min-height:1.4em;max-width:30ch;font-size:19px;line-height:1.4}
+#yukle button{min-height:46px;padding:0 24px;border:1px solid #E8C27A;border-radius:12px;background:#8c2430;color:#FFF3D6;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#yukle.yu-dur div{display:none}
+</style>
+<link rel="preload" as="image" href="img/s/acilis.jpg">
 </head>
 <body>
+<!-- Yükleme ekranı: js/yukle.js çubuğu yürütür, main.js oyun açılınca kaldırır -->
+<div id="yukle" data-kb="5480" data-en="1265"><b>EMPEIRA</b><div><i></i></div><p role="status"></p></div>
+<script src="js/yukle.js" async></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="oyunlar.css">
 <div id="app">
   <header id="top">
     <div class="brand" aria-hidden="true">EMPEIRA</div>

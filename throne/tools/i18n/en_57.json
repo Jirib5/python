@@ -228,7 +228,7 @@
 "52470b784992": "The gate is shut and the road empty.",
 "68a52cda9664": "Monday and Wednesday afternoons",
 "138576be9688": "You hunted today. Your horse is tired; go tomorrow.",
-"80475a16726c": "You don't know enough politics yet.",
+"80475a16726c": "Your statecraft isn't strong enough yet.",
 "9241927c1fd2": "Battle of {}",
 "b8b4c431fcd7": "Naval Battle off {}",
 "4f7ca0e129eb": "The post of {} is now vacant.",
@@ -559,5 +559,11 @@
 "57f5be330609": "On the rolls, but not in the barracks. The treasury still pays them.",
 "1f72cee9b44b": "Plant the banners",
 "c89e0f30e0a6": "The banners are planted: the campaign has begun.",
-"907d42528d90": "Check the light in the clock tower"
+"907d42528d90": "Check the light in the clock tower",
+"a3b8f6215763": "Agop Usta",
+"0be1affd8817": "Hızır Bey",
+"7cc63c4ca702": "Courier",
+"90725e9fa67d": "Kerem",
+"dfffd0615b3f": "Hüseyin Agha",
+"14768e62072c": "The matter was left hanging. Eyes that saw it will not forget: prestige −3."
 }

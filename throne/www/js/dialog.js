@@ -2,14 +2,11 @@
 // sözler resmin üstünde baloncukla cümle cümle gösterilir; dokundukça ilerler.
 // Sağ tarafta konuşma sürerken yalnızca kazançlar ve çıkış düğmesi kalır. Son söz bir soruysa
 // seçenekler bulanık soru ekranında çıkar (askMode).
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { esc } from "./util.js";
+import { kimdir, gelen, sozEki } from "./kimdir.js";
 
 const $ = id => document.getElementById(id);
-const NAME_RE = /([A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2})\s*:\s*$/u;
-const ME_RE = /^(Sen|Şehzade|You|Prince)$/;
-const SAY_AFTER = /^\s*(?:diye\s+)?(?:diyor|dedi|diyorsun|dedin|soruyor|sordu|soruyorsun|fısıldıyor|bağırıyor|gülüyor|says|said|asks|asked|whispers|you say|you ask)/i;
-
 // Uzun söz baloncuğu şişirip konuşanları kapatmasın: ortasına en yakın durakta ikiye bölünür
 const EN_COK = 125;
 function bol(x) {
@@ -33,35 +30,40 @@ function sentences(q) {
   return out.filter(Boolean).map(x => x.replace(/[,;]\s*$/, ".")).flatMap(bol);   // "…," dedi: baloncukta cümle noktayla biter
 }
 
-// text: sahnenin yazısı (kazanç satırları ayıklanmış). Konuşma değilse null döner.
-export function parseDialog(text, fallback = "", need = 0.35) {
+// Anlatım satırı kendi başına okunur: baştaki "diyor ve…", "says your father." düşer, sondaki iki nokta yerine nokta gelir
+function anlatim(x) {
+  const y = sozEki(x, isEN); const z = y.charAt(0).toLocaleUpperCase(isEN ? "en" : "tr") + y.slice(1);
+  return /[.!?…"”)]$/.test(z) ? z : z + ".";
+}
+
+// text: sahnenin yazısı (kazanç satırları ayıklanmış). Konuşma değilse null döner. ilk: yazı söylemiyorsa konuşan { id, ad }; adi(id): kişinin ekrandaki adı.
+// Satır: { t, who: baloncuğun başındaki ad, id: tanıdık kişi, me: oyuncu, narr: anlatım, yab: resmi olmayan biri, yazi: okunan mektup }
+export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const all = paras.join(" ");
   const quoted = (all.match(/"[^"]+"/g) || []).join("").length;
   if (!quoted || quoted < all.length * need || quoted < 24) return null;
-  const lines = [], notes = [];
-  let last = fallback;
+  const lines = [], notes = [], yok = /Nasreddin/.test(all) ? "hoca" : "";
+  let last = { id: (ilk && ilk.id) || null, who: (ilk && ilk.ad) || "", yab: false }, onceki = "";
   for (const p of paras) {
     const re = /"([^"]+)"/g; let m, prev = 0;
     const narr = seg => {   // söz dışı kısım: kısa sahne tarifi atılır, uzun anlatım italik satır olur
       seg = seg.replace(/\(([^()]{8,})\)/g, (m0, n) => { notes.push(n.trim()); return " "; });
       const x = seg.replace(/[A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2}\s*:\s*$/u, "").replace(/^[\s,.;:—-]+|[\s,;:—-]+$/g, "");
-      if (x.length >= 70) for (const s of sentences(x)) lines.push({ who: "", narr: true, t: s });
+      if (x.length >= 70) for (const s of sentences(anlatim(x))) lines.push({ who: "", narr: true, t: s });
     };
     while ((m = re.exec(p))) {
       const before = p.slice(prev, m.index), after = p.slice(m.index + m[0].length);
       narr(before);
-      let who = "";
-      const n = before.match(NAME_RE);
-      if (n) who = n[1];
-      else if (/\b(sen|you)\b[^.]*$/i.test(before) || /^\s*(diyorsun|dedin|soruyorsun|you say|you ask)/i.test(after)) who = _t("Sen");
-      else if (SAY_AFTER.test(after) || !before.trim()) who = last;
-      else who = last;
-      last = who && !ME_RE.test(who) ? who : last;
-      for (const s of sentences(m[1])) lines.push({ who: who || fallback, me: ME_RE.test(who), t: s });
+      const k = kimdir(before, after, isEN, yok) || (before.trim() ? null : !last.id && !last.who ? kimdir(onceki, "", isEN, yok) : gelen(onceki, isEN, yok));   // söz satır başındaysa bir önceki anlatıma bakılır: "Bir tüccar yanına sokuluyor."
+      let l = last;   // belli değilse önceki konuşan sürer ("Gülümsüyor: …")
+      if (k && k.ben) l = { me: true, who: _t("Sen"), id: null };
+      else if (k && k.yazi) l = { yazi: true, who: "", id: null };
+      else if (k) { l = k.id ? { id: k.id, who: adi(k.id) || "", yab: false } : { id: null, who: k.ad, yab: true }; if (l.id || l.who) last = l; }
+      for (const s of sentences(m[1])) lines.push({ ...l, me: !!l.me, t: s });
       prev = m.index + m[0].length;
     }
-    narr(p.slice(prev));
+    narr(p.slice(prev)); onceki = p.slice(prev);
   }
   if (!lines.some(l => !l.narr)) return null;
   lines.notes = notes;
@@ -84,7 +86,7 @@ export function makeBubble(where = () => false, soyle = () => {}) {
   };
   const show = () => {
     const b = host(), l = lines[i]; if (!l) return;
-    b.className = (l.me ? "me" : l.narr ? "narr" : "") + (where() ? " low" : "");
+    b.className = (l.me ? "me" : l.narr ? "narr" : l.yazi ? "bb-yazi" : l.yab && !l.who ? "bb-ses" : "") + (where() ? " low" : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + `<span class="bb-t">${esc(l.t)}</span>`
       + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 || onEnd ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
     b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); soyle(l);

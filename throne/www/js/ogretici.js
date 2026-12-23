@@ -11,7 +11,7 @@ import { mapRect } from "./map.js";
 import { talkerCanvas } from "./talker.js";
 
 const $ = id => document.getElementById(id);
-const ADIM = () => [["👁", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
+const ADIM = () => [["👁️", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
 const buyuk = a => `<div class="og-uc">${a.map(([i, n, x]) => `<div><i>${i}</i><b>${n}</b><small>${x}</small></div>`).join("")}</div>`;
 const acik = q => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 0; };
 const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
@@ -19,7 +19,7 @@ const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
 // ph: üstteki Gör–Git–Yap şeridinde hangi adımda olduğu; dur: bu olana dek rehber çekilip bekler
 const SEHZADE = () => {
   const ad = (S && S.p && S.p.name) || "", yap = !R.scene && S && S.p.loc !== "anne" && S.p.state === "uyanik" && !placeBlock("anne");
-  const uc = buyuk([["👁", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
+  const uc = buyuk([["👁️", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
   const son = { card: true, last: true, ph: 3, t: _t("İşte bu kadar!"), x: _t("Gör, git, yap. Gerisi senin elinde, şehzadem."), extra: buyuk([["✦", _t("Görevler"), _t("Ne yapacağını bilemezsen")], ["☀", _t("Bugün"), _t("Kaçırılmayacak işler")], ["⚙", _t("Ayarlar"), _t("Bu rehber orada")]]) };
   const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Sarayda her gün üç adımdır. İlkini birlikte yapalım."), extra: uc };
   const gor = [{ sel: "#s-bugun .evl", hazir: () => { if (!acik("#s-bugun .evl")) document.querySelector('#nav [data-tab="bugun"]').click(); }, ph: 0, t: _t("Bugün sarayda"), x: _t("Güne hep buradan başla. ★ olanları kaçırma.") }];
@@ -33,7 +33,7 @@ const SEHZADE = () => {
     son];
 };
 export const SALTANAT = () => [
-  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
+  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁️", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Ötekileri sadrazama bırakabilirsin.") },
   { sel: '#rw-nav [data-nav="devlet"]', t: _t("Devlet"), x: _t("Hazine, divan, halk ve yeniçeri burada. Kızaran kart ilgi ister.") },
   { sel: "#rw-ust .rn-play", t: _t("Zaman"), x: _t("Aylar kendi akar. Durdurmak için buna bas.") , last: true },

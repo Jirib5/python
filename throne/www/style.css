@@ -1125,8 +1125,8 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 #ng.ng-crawl { background: #000; place-items: stretch; padding: 0; overflow: hidden; }
 .ng-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 22%, #fff8, transparent), radial-gradient(1px 1px at 72% 12%, #fff6, transparent), radial-gradient(1.5px 1.5px at 42% 64%, #fff5, transparent), radial-gradient(1px 1px at 88% 78%, #fff6, transparent), radial-gradient(1px 1px at 24% 86%, #fff4, transparent); opacity: .7; }
 .ng-roll { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 72%, transparent 100%); }
-.ng-txt { position: absolute; left: 50%; width: min(680px, 88vw); transform: translate(-50%, 100vh); animation: ngroll 34s linear forwards; text-align: center; }
-@keyframes ngroll { to { transform: translate(-50%, -110%); } }
+.ng-roll { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ng-txt { position: absolute; left: 50%; width: min(680px, 88vw); transform: translate(-50%, 100vh); will-change: transform; text-align: center; }   /* akanyazi.js yürütür */
 .ng-txt p { margin: 0 0 26px; font: 400 clamp(19px, 2.6vw, 27px)/1.55 var(--serif, Georgia, serif); color: #e9dcc0; }
 .ng-txt p.big { font-size: clamp(34px, 5vw, 56px); color: #f0d79a; letter-spacing: .04em; }
 .ng-txt p.gold { color: #f0d79a; }
@@ -1493,9 +1493,9 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 #hm-card b { display: block; font-size: 1.25rem; color: #6e1a12; }
 #hm-card small { display: block; font-style: italic; color: #7a4a2a; font-size: .92rem; }
 #hm-card p { margin: 6px 0 0; font-size: 1.02rem; line-height: 1.35; }
-#hm-card button { position: absolute; right: 8px; top: 6px; border: 0; background: none; font: 700 1.4rem var(--serif); color: #7a4a2a; cursor: pointer; }
+#hm-card button { position: absolute; right: 0; top: 0; min-width: 46px; min-height: 46px; border: 0; background: none; font: 700 1.6rem var(--serif); color: #7a4a2a; cursor: pointer; }
 #hm-card .hm-sigh { font-style: italic; color: #5a2a1a; border-top: 1px solid rgba(122,74,42,.35); padding-top: 6px; }
-#hm-card button.hm-next { position: static; display: block; margin: 10px 0 0 auto; font: 600 1rem var(--serif); padding: .45em 1.2em; color: #f4e7cc; background: #6e1a12; border: 1.5px solid #c9a35a; border-radius: 4px; }
+#hm-card button.hm-next { position: static; min-width: 0; min-height: 0; display: block; margin: 10px 0 0 auto; font: 600 1rem var(--serif); padding: .45em 1.2em; color: #f4e7cc; background: #6e1a12; border: 1.5px solid #c9a35a; border-radius: 4px; }
 #hm-cart s { text-decoration-color: #2e1a0c; text-decoration-thickness: 1.5px; opacity: .75; }
 #hm-cart .hm-hand { display: block; font-weight: 600; color: #2e1a0c; transform: rotate(-2deg); font-size: 1.02rem; }
 @keyframes hmIn { from { opacity: 0; transform: translate(-50%, 10px); } }
@@ -2415,6 +2415,9 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 #sc-bubble.narr { background: rgba(28, 10, 12, .88); color: #f0e2c6; font-style: italic; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(232,194,122,.5); }
 #sc-bubble.narr::after { display: none; }
 #sc-bubble.narr .bb-n { color: #c9a77a; }
+/* okunan mektup kâğıt gibi durur; kalabalıktan gelen söz kimsenin yüzünü göstermez */
+#sc-bubble.bb-yazi { background: #f1dfb6; font-style: italic; border-radius: 6px; }
+#sc-bubble:is(.bb-yazi, .bb-ses)::after { display: none; }
 .dlg-note { margin: 0 0 8px; font-size: 13.5px; color: var(--beige); opacity: .85; }
 
 /* divan üyeleri: portre, gönül çubuğu, neye değer verdiği */
@@ -2650,7 +2653,7 @@ html.realm-on #toasts { top: calc(8px + var(--st, 0px)) !important; }
   html.realm-on .toast { font-size: 12.5px !important; padding: 6px 11px !important; }
   html:not(.realm-on) .toast { font-size: 12px !important; padding: 6px 11px !important; }
   .ng-sub { font-size: 13px; } .ng-pitch { font-size: 12px; line-height: 1.28; } .ng-era-c { padding: 7px 8px 7px 13px; } .ng-era-c b { font-size: 16px; }
-  #sc-choices .b { font-size: 13.5px; } #sc-choices .dur { font-size: 11px; padding: 2px 6px; }
+  #sc-choices .b { font-size: 13.5px; } #sc-choices .dur { font-size: 11px; }
   .pn-ring small, .pn-stat small { font-size: 10.5px; } .pn-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .pn-strip > * { flex: none; }
 }
 
@@ -3036,9 +3039,14 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 #sc-choices .b.star .sm-k { color: #fff2c0; }
 #sc-cik { margin-left: auto; } #sc-cik:empty { display: none; }
 #sc-cik .b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 14px 4px 10px; border-radius: 22px; border: 1px solid #c9a24a; background: rgba(232, 194, 122, .1); color: #f6e2b2; font-size: 13.5px; } #sc-cik .sm-k { width: auto; height: auto; background: none; box-shadow: none; overflow: visible; } #sc-cik .sm { width: 19px; height: 19px; } #sc-cik .ch-why { display: none; } #sc-cik .ch-t { display: block; }
-.narr.kis { max-height: 58px; overflow: hidden; cursor: pointer; position: relative; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.narr.kis { cursor: pointer; } .narr.kis .gz { display: none; } .narr.kis::before { content: "⋯"; display: block; height: 14px; margin-top: -4px; font: 700 20px/10px var(--sans); color: var(--gold); text-align: center; }   /* katla.js: başı katlı, dokununca açılır */
 @media (orientation: landscape) and (max-height: 520px) { .narr { padding: 7px 12px; font-size: 14px; line-height: 1.4; margin-bottom: 8px; } .choices { gap: 7px; } .sctop { margin-bottom: 4px; } #sc-title { font-size: 21px; } }
 @media (orientation: portrait) and (max-width: 760px) { .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } .choices .b { padding: 7px 8px; gap: 11px; } .choices .b .ch-t { font-size: 13.5px; } .choices .b:nth-child(odd):last-of-type { grid-column: auto; } }
+/* Uzun söz seçenekleri (babanın divanı, dava, mektup cevabı): dört düğmede aynı balon simgesi yer kaplamasın, yazı genişlesin */
+#sc-choices .b.uz:has(.sm-k:not(.yz)) { border-radius: 14px; padding-left: 13px; } #sc-choices .b.uz .sm-k:not(.yz) { display: none; }
+@media (orientation: landscape) and (max-height: 520px) { #sc-choices .b:not(.exit) { gap: 10px; min-height: 46px; } #sc-choices .b:not(.exit) .sm-k { width: 30px; height: 30px; } #sc-choices .b:not(.exit) .sm { width: 18px; height: 18px; } }
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 660px) { .choices { grid-template-columns: minmax(0, 1fr); } #sc-choices .b:not(.exit) { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }   /* iki sütunda yazıya 58 px kalıyordu */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 600px) { #top { gap: 6px; } #taht, #akce, #pause { padding-left: 7px; padding-right: 7px; } #gear, #fs { width: 36px; } #stat { gap: 6px; } #date { font-size: 11.5px; line-height: 1.15; } }
 /* kitap: bulanık kitaplığın önünde */
 .shf.reading { overflow: hidden; } .shf.reading .shf-top, .shf.reading .shf-case { filter: blur(9px) brightness(.32) saturate(.8); transition: filter .7s; pointer-events: none; }
 .kt-tuval { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; touch-action: none; }

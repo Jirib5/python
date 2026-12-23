@@ -21,7 +21,10 @@ import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, M
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
+import { katla } from "./katla.js";
 import { parseDialog, makeBubble } from "./dialog.js";
+import { KISI_AD, sesAd } from "./kimdir.js";
+import { yabYuz } from "./yabanci.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
 import { konus, sus, konusuyor } from "./konus.js";
@@ -30,16 +33,20 @@ import { simge } from "./simge.js";
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
 
+// Resimde önde duran: söz kimdeyse o. Son baloncuk ekranda durdukça kişisi de durur. Adı olmayan kişi { ad } diye gelir (yabanci.js yüzünü verir)
+const onde = sc => { const l = bubble.current(); return (l && l.sahne) || sc.speaker || null; };
 export function drawArt() {
-  const sc = R.scene; if (!sc) return;
+  const sc = R.scene; if (!sc) return; const kim = onde(sc);
   paint($("art"), (ctx, w, h) => {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
-    SAHNE.bos = !!sc.speaker && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
+    SAHNE.bos = !!kim && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
     try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = false; }
     if (!sc.anim) yerCiz(ctx, sc.life);
   });
-  if (sc.speaker && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), sc.speaker);
+  if (kim && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), kim);
 }
+// Kişinin ekrandaki adı (baloncuğun başında ve resmin altında)
+const kisiAdi = id => (CHAR[id] ? CHAR[id].name : INFORMANTS[id] ? INFORMANTS[id].name : (LOOKS[id] || {}).name || KISI_AD[id] || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "")).replace(/^(Şehzade|Bahçıvan|Prince|Gardener) /, "");
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
 const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a)\b|[Yy]our father/, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 // adı geçmeyen söz o yerin sahibinindir
@@ -51,20 +58,20 @@ const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? 
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 // düğmedeki yüz: yalnızca biriyle konuşma işlerinde
 const yuzlu = m => (/konuş|sohbet|\bsor\b|\btalk|chat|\bask\b|speak/i.test(m) && !/^["“]/.test(String(m).trim()) ? speakerOf(m) || (/Annen/.test(m) ? "anne" : /Hocan/.test(m) ? "hoca" : null) : null);
-function speakerOn(cv, id) {
+function speakerOn(cv, kim) {
+  const yab = kim.ad ? yabYuz(kim.ad) : null, id = yab ? "yab" : kim, ad = kim.ad || kisiAdi(kim);
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const name = (CHAR[id] && CHAR[id].name) || (INFORMANTS[id] && INFORMANTS[id].name) || (LOOKS[id] && LOOKS[id].name) || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "");
   const sc = R.scene;
   const w = cv.width / dpr, h = cv.height / dpr, t = performance.now() / 1000;
-  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr : !!(sc && (sc.anim || sc.sorar && konusuyor()));
+  const cur = bubble.active() ? bubble.current() : null, meTalk = !!(cur && cur.me), npcTalk = cur ? !cur.me && !cur.narr && !(cur.yab && !cur.who) && !cur.yazi : !!(sc && (sc.anim || sc.sorar && konusuyor()));
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
     drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
-  drawSpeakerFlat(ctx, w, h, id, name.replace(/^(Şehzade|Bahçıvan) /, ""), { t, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, yuz(id)) : yuz(id), seed: id.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, yuz(id)) : yuz(id), seed: ad.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -86,7 +93,7 @@ export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
 export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow, l => {
-  if (!l || l.narr) return sus(); const sc = R.scene, id = l.me ? "sen" : speakerOf(l.who || "") || (sc && sc.speaker) || l.who;
+  if (!l || l.narr) return sus(); const sc = R.scene, id = l.me || l.yazi ? "sen" : l.yab ? sesAd(l.who) : l.id || (sc && sc.speaker) || l.who;
   konus(l.t, id, { yan: l.me ? .3 : -.2 });
 });
 function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
@@ -104,10 +111,11 @@ function askOn(q, list, isExit) {
 // Soru sahnesi: resim büyür, sağ taraf bulanıklaşır, soru ve cevaplar bulanık alanda çıkar
 export function sceneAsk(sc, who, q, list) {
   sc.setChoices(list); const kim = speakerOf(String(who).split("·")[0].trim()) || sc.speaker; sc.sorar = !!kim && konus(q, kim, { yan: -.2 }) > 0;
-  askOn({ who, t: q }, sc.choices, c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text)));
+  askOn({ who, t: q }, sc.choices, c => cikisMi(c) || c.fn === sc.leave);
 }
 export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); if (st) st.classList.remove("dlg", "dlg-play"); }
-const EXIT_RE = /^(Ayrıl|Geri|Geri dön|Vazgeç|Cancel|Never mind)$|^(Leave|Back|Go back|Get up)\b|\s(çık|ayrıl|kalk)$/i;
+// Çıkış sözleri. "Bayram Ağa'ya bırak" (Leave it to…), "Onu yalnız bırak" (Leave him alone) ve "Saat kulesine çık" birer cevaptır, çıkış değil; ★ iş de çıkış olmaz
+const EXIT_RE = /^(?:Ayrıl|Geri|Geri dön|Vazgeç|Kalk|Çık|Cancel|Never mind|Leave|Back|Go back|Get up)$|^Leave the \p{L}+(?: early)?$| and leave$|,\s(?:çık|ayrıl)$|[dt][ae]n(?: \p{L}+)?\s(?:çık|ayrıl|kalk)$/u, cikisMi = c => c.exit !== false && !!(c.exit || EXIT_RE.test(String(c.text)));
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => {
@@ -116,30 +124,35 @@ export function makeScene(def) {
     // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
     dialogReset();
     const raw = String(t || "").split(/\n{2,}/).filter(p => !SIDE.test(p.trim()) && !/^(İpucu|Kritik|Öğrendin|Clue|Critical|Learned):/.test(p.trim())).slice(-4).join("\n\n");
-    const spk = !sc.speaker ? "" : CHAR[sc.speaker] ? CHAR[sc.speaker].name.replace(/^(Şehzade|Bahçıvan) /, "") : INFORMANTS[sc.speaker] ? INFORMANTS[sc.speaker].name : (LOOKS[sc.speaker] || {}).name || "";
-    const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, spk, sc.lastSocial ? 0.2 : 0.6);
+    const kim = sc.speaker || sc.olayKim || null; sc.olayKim = null;   // olayKim: olayın son sayfasında da olayın kişisi konuşur
+    const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, kim && { id: kim, ad: kisiAdi(kim) }, sc.lastSocial ? 0.2 : 0.6, kisiAdi);
     if (dl) {
       const st = $("story"); st.classList.add("dlg", "dlg-play");
       $("sc-narr").innerHTML = `<p class="dlg-hint" data-replay="1">💬 ${esc(_t("Konuşma resimde: baloncuğa dokundukça ilerler."))} <u>${esc(_t("Baştan oku"))}</u></p>` + (dl.notes || []).map(n => `<p class="dlg-note">${esc(n)}</p>`).join("");
-      if (!sc.speaker) { const id = speakerOf(dl.find(l => !l.me) ? dl.find(l => !l.me).who : ""); if (id && hasTalker(id)) sc.speaker = id; else { const yer = YER_KISI[sc.life]; if (yer) { sc.speaker = yer; for (const l of dl) if (!l.me && !l.narr && !l.who) l.who = (LOOKS[yer] || {}).name || (INFORMANTS[yer] || {}).name || (CHAR[yer] || {}).name || ""; } } }
+      if (!sc.speaker && !sc.artOn) {   // resimde duracak kişi: ilk tanıdık konuşan; kimse belli değilse o yerin sahibi
+        const l = dl.find(l => l.id && hasTalker(l.id)), yer = YER_KISI[sc.life];
+        if (l) sc.speaker = l.id;
+        else if (yer && dl.some(l => !l.me && !l.narr && !l.yab && !l.yazi)) { sc.speaker = yer; for (const l of dl) if (!l.me && !l.narr && !l.yab && !l.yazi && !l.id) { l.id = yer; l.who = kisiAdi(yer); } }
+      }
+      if (sc.speaker || !sc.artOn) { let k = sc.speaker; for (const l of dl) { if (l.yab && l.who) k = { ad: l.who }; else if (l.id && hasTalker(l.id)) k = l.id; l.sahne = k; } }   // olayın kendi resmi varsa önüne kimse çizilmez
       sc.dlg = dl;
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");
-        const last = bubble.last();
+        const last = bubble.last(); if (sc.speaker && last && last.sahne && !last.sahne.ad) sc.speaker = last.sahne;
         if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
       });
     }
-    if (!dl) $("sc-narr").innerHTML = parts.story;
+    if (!dl) $("sc-narr").innerHTML = parts.story; $("sc-narr").classList.remove("kis");
     if (g) { g.hidden = !parts.has; g.innerHTML = parts.has ? `<span class="sg-l">${/gain loss/.test(parts.side) ? _t("Değişim") : _t("Kazandıkların")}</span>` + parts.side : ""; if (parts.has) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } }
   };
   sc.addText = t => sc.setText(sc.text + t);
-  const isExitC = c => c.exit || c.fn === sc.leave || EXIT_RE.test(String(c.text));
+  const isExitC = c => cikisMi(c) || c.fn === sc.leave;
   sc.setChoices = list => {
     sc.choices = list;
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
-    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + simge(c.text, exit ? null : yuzlu(c.text)) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     const acts = [], exits = [];
@@ -147,7 +160,7 @@ export function makeScene(def) {
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
     $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
-    const nr = $("sc-narr"); nr.classList.remove("kis"); if (acts.length > 2 && innerHeight < 520 && nr.offsetHeight > (sc.sonuc ? 150 : 72)) { nr.classList.add("kis"); nr.onclick = () => nr.classList.toggle("kis"); } else nr.onclick = null;
+    katla($("story"), $("sc-narr"), acts.length, sc.sonuc);
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;

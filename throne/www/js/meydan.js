@@ -183,7 +183,7 @@ export function denemeOyna(o, tur = "hilal", pk = []) { const M = meydanKur(o); 
 const CSS = `
 #my{position:fixed;inset:0;z-index:2147481000;background:#1a0a06;color:#F4E7CC;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;font-family:"Cormorant Garamond",Georgia,serif}
 #my canvas{position:absolute;inset:0;width:100%;height:100%}
-#my .my-u{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:4px 16px;border-radius:12px;background:rgba(24,6,8,.82);font-size:18px;font-weight:600;white-space:nowrap}
+#my .my-u{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;align-items:center;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;padding:4px 16px;border-radius:12px;background:rgba(24,6,8,.82);font-size:18px;font-weight:600;white-space:nowrap}
 #my .my-u b{color:#E8C27A}
 #my .my-a{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
 #my button{font:inherit;font-size:17px;font-weight:600;color:#F4E7CC;background:rgba(58,12,20,.94);border:1px solid #b8923a;border-radius:12px;min-height:46px;padding:6px 16px;cursor:pointer}
@@ -197,9 +197,9 @@ const CSS = `
 #my .my-k p{margin:0 0 14px;font-size:19px;line-height:1.3}
 #my .my-k .s{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (orientation:portrait){#my .my-b{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 58px);max-width:92%}}
-#my .my-h{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));display:flex;gap:6px}
+#my .my-h{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));display:flex;gap:6px;width:max-content}
 #my .my-h.r{left:auto;right:max(10px,env(safe-area-inset-right))}
-#my .my-h button,#my .my-e button{min-height:38px;padding:3px 10px;font-size:15px;display:inline-flex;align-items:center;gap:5px}
+#my .my-h button,#my .my-e button{min-height:38px;padding:3px 10px;font-size:15px;display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap}
 #my .my-h button[disabled],#my .my-e button[disabled]{opacity:.38;cursor:default}
 #my .my-h button.on{background:#8c2430;border-color:#ffe2a0}
 #my svg{width:18px;height:18px;flex:none}
@@ -214,8 +214,9 @@ const CSS = `
 #my .my-t button i{position:absolute;left:0;right:0;text-align:center;bottom:-1px;text-shadow:0 0 3px #1a0606,0 0 3px #1a0606;font-size:12px;font-style:normal;color:#ffd36a;letter-spacing:-1px}
 #my .my-t p{margin:0;align-self:center;font-size:17px;padding:6px 12px;border-radius:10px;background:rgba(24,6,8,.78)}
 #my .my-e{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px}
-@media (max-width:900px) and (orientation:landscape){#my .my-u{font-size:16px;padding:4px 10px}#my .my-u:has(~ .my-h:not([hidden])){left:max(10px,env(safe-area-inset-left));transform:none;font-size:15px;gap:8px}#my .my-b{max-width:27%}}
+@media (max-width:900px) and (orientation:landscape){#my .my-u{font-size:16px;padding:4px 10px}#my .my-u:has(~ .my-h:not([hidden])){left:max(10px,env(safe-area-inset-left));transform:none;justify-content:flex-start;max-width:calc(100% - 310px);font-size:15px;gap:0 8px}#my .my-b{max-width:27%}}
 @media (orientation:portrait){#my .my-h{top:calc(max(6px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%)}#my .my-h.r{top:calc(max(6px,env(safe-area-inset-top)) + 92px);left:50%;right:auto}#my .my-t{right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 60px);flex-wrap:wrap}#my .my-e{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px)}}
+@media (max-width:340px) and (orientation:portrait){#my .my-t button{flex-basis:38px;height:46px}}
 #my [hidden]{display:none!important}
 `;
 let cur = null;

@@ -37,6 +37,7 @@ import "./diyarlar.js";
 import "./kervan.js";
 import "./gardirop.js";
 import { showPreview } from "./onizleme.js";
+import { kareOlc } from "./akici.js";
 import "./boards.js";
 import "./gece.js";
 import { golgeOn, golgeYatak } from "./golge.js";
@@ -628,7 +629,7 @@ let last = performance.now();
 let mapT = 0, ambT = 0, artT = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.5);
-  last = now;
+  last = now; kareOlc(now);
   step(dt);
   yerSakla();
   if (R.scene && R.scene.anim && now - artT > 33) { artT = now; drawArt(); }
@@ -653,6 +654,7 @@ if (hadSave) {
   showTitle();
 }
 requestAnimationFrame(frame);
+{ const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
 initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
 try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}

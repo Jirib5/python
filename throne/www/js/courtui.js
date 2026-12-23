@@ -119,7 +119,7 @@ function renderPanel() {
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış
 function cikisYolu(s, g) {
   if (!s.ch || !s.ch.length || s.ch.some(c => !choiceLock(g, c) && !(c.cost && g.c.osm.gold < scaledCost(g, c.cost)))) return;
-  s.ch.push({ t: _t("Elimiz boş: işi ertele"), cikis: 1, fx: g => { if (g && g.c && g.c.osm) g.c.osm.pres -= 3; return _t("İş sürüncemede kaldı. Bunu gören gözler unutmaz: itibar −3."); } });
+  s.ch.push({ t: _t("Elimiz boş: işi ertele"), cikis: 1, fx: g => { if (g && g.c && g.c.osm) g.c.osm.pres -= 3; return _t("İş sürüncemede kaldı. Bunu gören gözler unutmaz: şan −3."); } });
 }
 // Kilitli seçeneğe basınca: hangi yetenek, ne kadar, nasıl gelişir
 const HOW = {
