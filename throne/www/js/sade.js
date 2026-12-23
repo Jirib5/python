@@ -41,8 +41,8 @@ const bos = c => !c.fx && !c.cost && c.chance == null;
 const haber = s => (s.ch || []).length <= 1 && !s.dead && !s.rescue;
 
 // Sadrazamın seçimi: önce asıl yol, hazineyi zorluyorsa bedelsiz ve zarsız olan
-export function vezirSec(g, s) {
-  const A = (s.ch || []).filter(c => acik(g, c)), L = A.some(c => !c.sulh) ? A.filter(c => !c.sulh) : A; if (!L.length) return null;   // pazarlık masası yalnız padişahındır
+export function vezirSec(g, s, kendi) {
+  const A = (s.ch || []).filter(c => acik(g, c) && !(kendi && c.oyun)), L = A.some(c => !c.sulh) ? A.filter(c => !c.sulh) : A; if (!L.length) return null;   // pazarlık masası yalnız padişahındır
   const ucuz = c => !c.cost || scaledCost(g, c.cost) <= g.c.osm.gold * 0.12;
   return L.find(c => c.vezir) || L.find(c => c.main && ucuz(c)) || L.find(c => !c.cost && c.chance == null) || L.find(ucuz) || L[L.length - 1];
 }
@@ -50,7 +50,7 @@ export function vezirSec(g, s) {
 export function sadrazama(g, it) {
   let s = it.s, ilk = "", son = null;
   for (let i = 0; s && i < 6; i++) {
-    const c = vezirSec(g, s); if (!c) break;
+    const c = vezirSec(g, s, 1); if (!c) break;
     if (!ilk) ilk = c.t; if (bos(c)) break;
     const r = resolveChoice(g, s, c); if (r.died || r.gameover) { son = r; break; } s = r.next;
   }

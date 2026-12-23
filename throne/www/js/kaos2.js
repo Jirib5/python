@@ -1,6 +1,7 @@
 // Kaos ve seçimler, ikinci parti (0.86): oyunun ilerisinde devletin karşısına çıkan yeni büyük işler.
 //  Altı minare tartışması, büyük kaçgun, Nasuh Paşa barışı, Hotin seferi,
 //  Valide ile Haseki'nin çekişmesi, Cibali yangını. Olaylar kaos.js'in sırasına ve aralığına katılır.
+import { yanginSec } from "./cibali.js";
 import { _t } from "./i18n.js";
 import { atWar, declare, makePeace, logEv } from "./realm.js";
 import { courtFx as fx, TIMED } from "./court.js";
@@ -146,7 +147,8 @@ addKaos({
       x: _t("Cibali'de bir mumhaneden çıkan ateş poyrazla Haliç kıyısını sardı. Yeniçeriler ve sakalar üç gün uğraştı; binlerce ahşap ev, iki cami, bir hamam yandı. Evsiz kalanlar cami avlularında.") + "\n\n" + _t("Divan ne yapılacağını soruyor."),
       adv: [["yeniceri", _t("Ahşap evin yanına ahşap ev olunca ateş yolunu bulur, padişahım.")]],
       ch: [
-        { t: _t("Hazineden yaptır, evsizlere kese dağıt"), cost: 25, main: true, fx: g2 => { fx.unrest(g2, -0.04); fx.pres(g2, 5); adlK(g2, "reaya", 5); return _t("Yanık mahallelerde kalfalar çalışıyor; padişahın kesesi her kapıya ulaştı."); } },
+        yanginSec(),
+        { t: _t("Hazineden yaptır, evsizlere kese dağıt"), cost: 25, fx: g2 => { fx.unrest(g2, -0.04); fx.pres(g2, 5); adlK(g2, "reaya", 5); return _t("Yanık mahallelerde kalfalar çalışıyor; padişahın kesesi her kapıya ulaştı."); } },
         { t: _t("Ahşap yapı yasağı: kâgir ev zorunlu"), cost: 8, fx: g2 => { adlK(g2, "esnaf", -4); nizam(g2, 3); g2.court.flags = g2.court.flags || {}; g2.court.flags.kagir = 1; return _t("Ferman çıktı: İstanbul'da yeni evler kâgir yapılacak. Esnaf pahalılıktan şikâyetçi; ama bir sonraki yangın daha küçük olacak."); } },
         { t: _t("Vakıflara bırak"), fx: g2 => { ulema(g2, 2); fx.unrest(g2, 0.03, 8); return _t("Vakıflar camileri onaracak; evleri kimin yapacağı belli değil."); } },
       ],

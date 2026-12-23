@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.83.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.84.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.84.0 (lucid-dirac): **Yangın gecesi (`cibali.js`).** Tam ekran oyun, tutulma.js modeli: `yanginAc(g)` söz döndürür, `OYUN.yangin` üzerinden açılır. Seçeneği `yanginSec()` verir (court.js `yangin` buhranı ve kaos2.js `yangin` olayı). Sonuç `yanginYaz(g, puan, kurtarılan)`. Test kancası `window.__yg`. `vezirSec(g, s, kendi)`: üçüncü değişken doluysa `oyun` seçenekleri dışarıda kalır (sadrazama bırakma ve geçmişin öteki yolu).
 - 1.83.0 (lucid-dirac): 1.83.0: `kurt.js` (yeni) gece atlı koşu; `kurtVar/kurtAc/kurtOn/kurtKapat`, kayıt `S.w.kurt = { n, son, bitti }`, giriş dış avludan (ahır gece kapalı). main.js mesgul/frozen, callout.js blocked, sw.js bağlandı. `kurtYuz`, `kurtKos` çizimleri dışa açık. realmui.js `yildizGoster()`; style.css `.sd-parla`, `#modal.eyt .acts`.
 - 1.82.0 (lucid-dirac): 1.82.0: `lagim.js` (yeni) kuşatmada lağım oyunu. `lagimVar/lagimYaz/lagimAc/lagimOn/lagimKapat`; kuşatma başına bir kez (`G.court.pad.sefer.lagK`). Bağlantı: ajanda.js, sade.js, realmui.js, sw.js. `sehirart2.js` caminin sabit zemininde pencere yerlerini saklar (CAMLAR). Kukla sallanması `SAHNE.kukla`.
 - 1.81.0 (lucid-dirac): 1.81.0: `ruyadokun.js` (yeni) rüyaya dokunma katmanı. `main.js` sleepFrame: `ruyaAdim(id, d)` → çizim → `ruyaCiz`. Kayıt `S.w.dreams.muh` / `.muhBitti`. `dream.js` uyanınca `ruyaUyan()` çağırır. `D.kabus` yakınlığı `ex.near` ile alır. dehliz/gokyuzu/takip/sahin duyuruları `S.p.state === "uyanik"` şartı aldı.

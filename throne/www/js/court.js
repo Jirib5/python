@@ -3,6 +3,7 @@
 import { zehirSahne } from "./zehir.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
+import { yanginSec } from "./cibali.js";
 import { _t } from "./i18n.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -823,6 +824,7 @@ function crisisScene(g, id) {
   if (id === "yangin") return sc({ bg: "gece", t: _t("İstanbul yanıyor"), who: ["yeniceri", "siyavus"], x: _t("Gece yarısı Cibali'de başlayan yangın poyrazla Unkapanı'na sıçradı. Binlerce ahşap ev, dükkanlar, bir cami… Yeniçeriler yangın söndürme işini yağmaya çevirdi diyorlar."),
     adv: [["siyavus", _t("Hazineden yardım edersek halk sizi unutmaz.")], ["yeniceri", _t("Askerim yangına girdi, padişahım! Bir iki çuval kayboldıysa…")]],
     ch: [
+      yanginSec(),
       { t: _t("Hazineden yeniden inşa et"), cost: 14, fx: g => { fx.unrest(g, -0.03); C.sat.ticaret = clamp(C.sat.ticaret + 8, 0, 100); C.nizam += 1.5; return _t("Kalfalar, kerestecilerin önünde kuyruk oldu. Bir yıl içinde mahalleler taş temellerle yeniden yükseldi."); } },
       { t: _t("Yağmacı yeniçerileri cezalandır"), need: ["cesaret", 25], fx: g => { C.disiplin = clamp(C.disiplin + 7, 0, 100); fx.mor(g, -0.05); return _t("Üç yeniçeri Atmeydanı'nda falakaya yatırıldı; ocak homurdandı ama düzen geldi."); } },
       { t: _t("Vakıflar ve esnaf halletsin"), fx: g => { fx.unrest(g, 0.04, 8); C.sat.ticaret = clamp(C.sat.ticaret - 10, 0, 100); return _t("Esnaf dükkanını kendi parasıyla kurmaya çalışıyor. Padişahı soran çok."); } },

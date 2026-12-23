@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.84.0: Yangın gecesi
+
+- **Yangın gecesi:** İstanbul yanınca "Yangının başına geç" seçilebilir. Basılı tuttuğun yere tulumbacılar su sıkar; sağlam eve dokunursan yıkılır ve ateşin yolu kesilir; uçan köze dokununca söner; pencereden el sallayan, su yetişirse kurtulur. Rüzgâr döner, su biter, yağmur gelene kadar dayanırsın.
+- Kendi oynadığın işler (tutulma, yangın) sadrazama bırakılınca artık bedelsiz geçmiyor: sadrazam öteki yollardan birini seçer.
+
 ## 1.83.0: Kurt Boğazı
 
 - **Kurt Boğazı:** şehzadenin yeni gece macerası. Atın sırtından, kendi gözünden karanlık ormanda dörtnala gidersin. Kaydır: yön. Yukarı çek: atla. Aşağı çek: eğil.

@@ -50,7 +50,7 @@ function sakla(g, o, dene) {
 export function kararAni(g, it, s, c) {
   if (!it.y || !g.court || g.court.dead || s.dead || s.over || s.rescue || s.t === _t("Yılın niyeti")) return; const d = oteki(g, s, c); if (!d) return;
   sakla(g, { i: yer(it.k)[0], t: s.t, a: kisa(c.t), b: kisa(d.t) }, () => {
-    let sah = s, x = d; for (let i = 0; sah && x && i < 6; i++) { if (bos(x)) return; const r = resolveChoice(g, sah, x); if (r.died || r.gameover) return false; sah = r.next; x = sah && vezirSec(g, sah); }
+    let sah = s, x = d; for (let i = 0; sah && x && i < 6; i++) { if (bos(x)) return; const r = resolveChoice(g, sah, x); if (r.died || r.gameover) return false; sah = r.next; x = sah && vezirSec(g, sah, 1); }
   });
 }
 // Tarihin sorduğu savaş ve barış
