@@ -162,7 +162,7 @@ const ACTIONS = {
     const p = S.p;
     modal(_t("Bedenin"),
       _t("Zihinsel yorgunluk: ") + Math.round(p.mental) + _t(" / 100\nBedensel yorgunluk: ") + Math.round(p.physical) + _t(" / 100\nSağlık: ") + Math.round(p.health) + " / 100"
-      + _t("\nSon uykudan beri: ") + fmtDur(p.awake) + _t("\nBugün kullanılan gündüz dinlenmesi: ") + p.restUsed + " dakika"
+      + _t("\nSon uykudan beri: ") + fmtDur(p.awake) + _t("\nBugün kullanılan gündüz dinlenmesi: ") + p.restUsed + _t(" dakika")
       + _t("\n\nYorgunluk arttıkça faaliyetlerden aldığın verim düşer. Uzun süre uyumamak sağlığını yavaşça etkiler."));
   },
   world() {

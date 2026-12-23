@@ -9,6 +9,8 @@ import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawFlat } from "./flat.js";
+import { sound, sfx } from "./audio.js";
+import { azHareket, k01, yumusak } from "./canli.js";
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,7 +59,7 @@ export function groomHorse(cv, o = {}) {
   const st = {
     step: 0, t: 0, shine: 0, gonul: clamp(45 + bond / 4, 40, 70), annoy: 0, annoyAcc: 0, toss: 0,
     msgs: [], dust: [], sparks: [], done: [false, false, false, false], skipped: 0, idle: 0,
-    ptr: null, down: false, hoofIdx: 0, finished: false, endAt: 0, result: null,
+    ptr: null, down: false, hoofIdx: 0, kam: { x: 615, y: 450, k: 1 }, vurus: 0, vurusAt: 0, krit: 0, kalp: [], okAt: -9, sinek: null, sinekT: 6 + Math.random() * 4, finished: false, endAt: 0, result: null,
   };
   let raf = 0, last = performance.now(), M = null, W = 0, H = 0;
   const say = (text, col = "#F4E7CC") => { st.msgs.push({ text, col, at: st.t }); if (st.msgs.length > 3) st.msgs.shift(); };
@@ -80,7 +82,7 @@ export function groomHorse(cv, o = {}) {
     st.finished = true; st.endAt = performance.now();
     const doneN = st.done.filter(Boolean).length;
     const quality = clamp(0.62 * (doneN / 4) + 0.38 * (st.gonul / 100) - st.annoy * 0.03, 0, 1);
-    st.result = { quality, annoy: st.annoy, done: [...st.done], skipped: st.skipped, gonul: Math.round(st.gonul) };
+    st.result = { quality, annoy: st.annoy, done: [...st.done], skipped: st.skipped, krit: st.krit, gonul: Math.round(st.gonul) };
     onEvent("done");
   }
   function nextStep(skipped) {
@@ -110,10 +112,13 @@ export function groomHorse(cv, o = {}) {
       if (dx < -1) {
         st.shine = Math.min(1, st.shine + -dx / 2400); st.idle = 0; st.annoyAcc = Math.max(0, st.annoyAcc - d * 0.5);
         gonul(-dx / 600);
+        // tek nefeste baştan kuyruğa: kritik fırça
+        if (!st.vurus) st.vurusAt = st.t;
+        if (st.vurus >= 0 && (st.vurus -= dx) > 300) { st.vurus = -1; if (st.t - st.vurusAt < 1.6) kritik(x1, y1, _t("Tek nefeste!"), () => { st.shine = Math.min(1, st.shine + 0.12); }); }
         if (Math.random() < 0.35) st.sparks.push({ x: x1, y: y1 + (Math.random() - 0.5) * 20, life: 0.8 });
         if (st.shine >= 1) nextStep(false);
       } else if (dx > 2 && Math.abs(dx) > Math.abs(dy)) {
-        st.annoyAcc += dx;
+        st.annoyAcc += dx; st.vurus = 0;
         if (st.annoyAcc > 300) { st.annoyAcc = 0; annoyed(_t("Kılın tersine fırçaladın! ") + name + _t(" huysuzca kişniyor.")); }
       }
     } else if (s === "yele") {
@@ -121,13 +126,24 @@ export function groomHorse(cv, o = {}) {
         if (k.hp <= 0) continue;
         const [kx, ky] = knotPos(k);
         if (Math.hypot(x1 - kx, y1 - ky) > 34) continue;
-        if (dy > 1) { k.hp -= dy / 110; st.idle = 0; if (k.hp <= 0) { gonul(4); onEvent("clean"); say(_t("Bir düğüm çözüldü."), "#BFE3A0"); } }
+        if (dy > 1) { k.hp -= dy / 110; st.idle = 0; if (k.hp >= 0.99 - dy / 110) k.t = st.t; if (k.hp <= 0) { if (st.t - (k.t || 0) < 0.55) kritik(kx, ky, _t("Bir çekişte!")); gonul(4); onEvent("clean"); say(_t("Bir düğüm çözüldü."), "#BFE3A0"); } }
         else if (dy < -2) { st.annoyAcc += -dy; if (st.annoyAcc > 110) { st.annoyAcc = 0; annoyed(_t("Yeleyi yukarı çektin; canı yandı!")); } }
       }
       if (knots.every(k => k.hp <= 0)) nextStep(false);
     }
   }
+  function kritik(x, y, yazi, f) {
+    st.krit++; st.kritAt = st.t; st.kritP = [x, y]; st.kritY = yazi; gonul(4); f && f(); sfx("altin"); if (navigator.vibrate) navigator.vibrate(25);
+    for (let i = 0; i < 16; i++) st.sparks.push({ x: x + (Math.random() - 0.5) * 190, y: y + (Math.random() - 0.5) * 70, life: 0.6 + Math.random() * 0.5 });
+  }
+  const basYeri = () => rot([HS * 0.2, -HS * 0.2], nodAt(st.t + st.t0, -st.toss));
   function press(x, y) {
+    st.vurus = 0;
+    // sinek: dokun, kaçsın
+    if (st.sinek && !st.sinek.kac && Math.hypot(x - st.sinek.x, y - st.sinek.y) < 48) { st.sinek.kac = st.t; gonul(4); sound("tap"); say(_t("Sinek kaçtı."), "#BFE3A0"); return; }
+    // alnını okşa
+    const [bx, by] = basYeri();
+    if (cur() !== "yele" && Math.hypot(x - bx, y - by) < 62 && st.t - st.okAt > 3) { st.okAt = st.t; gonul(5); sound("nefes"); say(_t`${name} başını sana yasladı.`, "#F4C6B4"); for (let i = 0; i < 5; i++) st.kalp.push({ x: bx + (Math.random() - 0.5) * 60, y: by - 30, g: i, t: st.t + i * 0.12 }); return; }
     if (cur() !== "toynak") return;
     const h = hooves[order[st.hoofIdx]];
     const near = hooves.find(q => Math.hypot(x - q.x, y - (q.y - 20)) < 46);
@@ -147,7 +163,11 @@ export function groomHorse(cv, o = {}) {
       st.dust = st.dust.filter(p => p.life > 0);
       for (const p of st.sparks) p.life -= dt;
       st.sparks = st.sparks.filter(p => p.life > 0);
+      st.kalp = st.kalp.filter(q => st.t - q.t < 1.5);
       if (st.finished) return;
+      // sinek konar; kovulmazsa at silkinir
+      if (st.sinek) { const q = st.sinek; if (q.kac ? st.t - q.kac > 0.7 : false) { st.sinek = null; st.sinekT = 9 + Math.random() * 6; } else if (!q.kac && st.t - q.at > 5.5) { q.kac = st.t; st.toss = 0.24; gonul(-5); sound("nefes"); say(_t("Sinek ısırdı!"), "#E39A8A"); } }
+      else if ((st.sinekT -= dt) < 0 && st.step < 3) { const a = Math.random() * 2 - 1; st.sinek = { x: BODY.x + a * BODY.rx * 0.62, y: BODY.y - BODY.ry * 0.35, at: st.t, kac: 0 }; sound("tik"); }
       // toynak: basılı tutunca dolar
       if (cur() === "toynak") {
         const h = hooves[order[st.hoofIdx]];
@@ -177,8 +197,11 @@ export function groomHorse(cv, o = {}) {
       // atı üst şeridin altındaki alana sığdır: at kutusu x 285–945, y 200–700
       const top = Math.max(12, Math.min(17, w * 0.032)) * 3.4;
       const base = Math.max(w / 1200, h / 800), want = Math.min(w * 0.94 / 660, (h - top) * 0.92 / 500);
-      const zoom = Math.max(0.7, want / base), s = base * zoom;
-      const ox = w / 2 - 615 * s, oy = top + (h - top) / 2 - 450 * s;
+      // kamera adımın yapıldığı yere yaklaşır
+      const az = azHareket(), hf0 = cur() === "toynak" ? hooves[order[st.hoofIdx]] : null, he = az || st.finished ? [615, 450, 1] : { kasagi: [590, 460, 1.06], firca: [570, 455, 1.12], yele: [PIVOT[0] + 10, PIVOT[1] - 10, 1.45], toynak: [hf0 ? 600 + (hf0.x - 600) * 0.6 : 600, 590, 1.35] }[cur()] || [615, 450, 1];
+      const kd = az ? 1 : 0.06; st.kam.x += (he[0] - st.kam.x) * kd; st.kam.y += (he[1] - st.kam.y) * kd; st.kam.k += (he[2] - st.kam.k) * kd;
+      const zoom = Math.max(0.7, want / base) * st.kam.k, s = base * zoom;
+      const ox = w / 2 - st.kam.x * s, oy = top + (h - top) / 2 - st.kam.y * s;
       const fx = Math.abs(w - 1200 * s) < 0.5 ? 0.5 : ox / (w - 1200 * s), fy = Math.abs(h - 800 * s) < 0.5 ? 0.5 : oy / (h - 800 * s);
       // sahnenin dışında kalan yer: duvar ve saman
       ctx.fillStyle = "#8a5a34"; ctx.fillRect(0, 0, w, h);
@@ -190,8 +213,8 @@ export function groomHorse(cv, o = {}) {
       // parlaklık: fırçanın bıraktığı ışıltı
       const gloss = cur() === "firca" ? st.shine : st.step > 1 ? 1 : 0;
       if (gloss > 0) {
-        ctx.save(); ctx.globalAlpha = 0.45 * gloss; ctx.strokeStyle = "#fff6dc"; ctx.lineWidth = 9; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.ellipse(BODY.x - 10, BODY.y - 8, BODY.rx * 0.78, BODY.ry * 0.6, 0, Math.PI * 1.15, Math.PI * 1.75); ctx.stroke();
+        ctx.save(); ctx.translate(BODY.x - 6, BODY.y - BODY.ry * 0.42); ctx.scale(1, 0.24);
+        for (const [dx, r, k] of [[-BODY.rx * 0.42, BODY.rx * 0.42, 0.34], [BODY.rx * 0.3, BODY.rx * 0.5, 0.26]]) { const g = ctx.createRadialGradient(dx, 0, 4, dx, 0, r); g.addColorStop(0, `rgba(255,244,214,${k * gloss})`); g.addColorStop(1, "rgba(255,244,214,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(dx, 0, r, 0, TAU); ctx.fill(); }
         ctx.restore();
       }
       if (st.step === 0) for (const p of spots) if (p.leg && p.hp > 0) mud(ctx, p.x, p.y, p.r, p.seed, clamp(p.hp, 0, 1));
@@ -222,6 +245,12 @@ export function groomHorse(cv, o = {}) {
       }
       for (const p of st.dust) E(ctx, p.col, p.x, p.y, 4, 3);
       for (const p of st.sparks) { ctx.globalAlpha = p.life; E(ctx, "#fff6dc", p.x, p.y, 3, 3); ctx.globalAlpha = 1; }
+      // bitince at pırıldar: ışık gövdeden geçer
+      if (st.finished && st.result.quality > 0.45) { const u = k01((performance.now() - st.endAt) / 1100); ctx.save(); ctx.beginPath(); ctx.ellipse(BODY.x, BODY.y, BODY.rx * 0.9, BODY.ry * 0.86, 0, 0, TAU); ctx.clip(); const lx = BODY.x - BODY.rx + BODY.rx * 2 * yumusak(u), g = ctx.createLinearGradient(lx - 70, 0, lx + 70, 0); g.addColorStop(0, "rgba(255,250,225,0)"); g.addColorStop(0.5, `rgba(255,250,225,${0.6 * (1 - u)})`); g.addColorStop(1, "rgba(255,250,225,0)"); ctx.fillStyle = g; ctx.fillRect(BODY.x - BODY.rx, BODY.y - BODY.ry, BODY.rx * 2, BODY.ry * 2); ctx.restore(); }
+      // okşanacak alın: kısa bir göz kırpma
+      if (st.step === 0 && st.okAt < 0 && st.t > 3 && st.t < 9) { const [bx, by] = basYeri(), k = (st.t * 0.8) % 1; ctx.strokeStyle = `rgba(255,214,190,${0.8 * (1 - k)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx, by, 20 + k * 34, 0, TAU); ctx.stroke(); }
+      if (st.sinek) { const q = st.sinek, u = q.kac ? (st.t - q.kac) / 0.7 : 0, gel = q.kac ? 0 : 1 - k01((st.t - q.at) / 0.8), X = q.x + u * 260 + gel * 220 + Math.sin(st.t * 23) * (gel + u) * 16, Y = q.y - u * 240 - gel * 160 + Math.cos(st.t * 19) * (gel + u) * 16, kn = Math.sin(st.t * 90) * 3; if (!q.kac && !gel) { ctx.strokeStyle = `rgba(255,120,90,${0.4 + 0.4 * Math.sin(st.t * 8)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X, Y, 26, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1 - u; E(ctx, "rgba(235,240,250,.8)", X - 5, Y - 7 + kn, 9, 4, -0.7); E(ctx, "rgba(235,240,250,.8)", X + 5, Y - 7 - kn, 9, 4, 0.7); E(ctx, "#1c1812", X, Y, 9, 6); E(ctx, "#8a2418", X + 8, Y - 1, 3.4, 3.4); ctx.globalAlpha = 1; }
+      for (const q of st.kalp) { const u = (st.t - q.t) / 1.5; if (u < 0) continue; ctx.save(); ctx.translate(q.x + Math.sin(u * 6 + q.g) * 12, q.y - u * 90); ctx.scale(0.7 + 0.5 * k01(u * 5), 0.7 + 0.5 * k01(u * 5)); ctx.globalAlpha = 1 - u; ctx.fillStyle = "#e0485a"; ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-20, -2, -11, -17, 0, -6); ctx.bezierCurveTo(11, -17, 20, -2, 0, 12); ctx.fill(); ctx.restore(); }
       // elindeki alet
       if (st.ptr && !st.finished) tool(ctx, cur(), st.ptr[0], st.ptr[1], st.down);
       ctx.restore();
@@ -256,9 +285,10 @@ export function groomHorse(cv, o = {}) {
       const gw = Math.min(w * 0.3, 180);
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(w - 12 - gw, py, gw, fs * 0.5);
       ctx.fillStyle = st.gonul >= 60 ? "#E8C27A" : st.gonul >= 35 ? "#CDB894" : "#D9695A"; ctx.fillRect(w - 12 - gw, py, gw * st.gonul / 100, fs * 0.5);
+      const ku = st.t - (st.kritAt ?? -9); if (ku < 1.1) { const b = Math.min(h * 0.13, w * 0.1) * (1 + 0.5 * (1 - k01(ku * 6))); ctx.save(); ctx.textAlign = "center"; ctx.globalAlpha = Math.min(1, (1.1 - ku) * 3); ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(20,8,4,.85)"; ctx.fillStyle = "#ffe06a"; for (const [q, y, f] of [[_t("KRİTİK!"), 0.44, b], [st.kritY, 0.44, b * 0.45]]) { ctx.font = `700 ${f}px "Cormorant Garamond",Georgia,serif`; ctx.lineWidth = f * 0.16; const yy = h * y + (f < b ? b * 0.75 : 0); ctx.strokeText(q, w / 2, yy); ctx.fillText(q, w / 2, yy); } ctx.restore(); }
       // mesajlar
       ctx.textAlign = "center"; ctx.font = _t`italic ${Math.round(fs)}px Spectral, Georgia, serif`;
-      st.msgs.filter(q => st.t - q.at < 4).forEach((q, i, arr) => {
+      st.msgs.filter(q => st.t - q.at < 4).slice(-1).forEach((q, i, arr) => {
         const a = clamp(4 - (st.t - q.at), 0, 1), y = fs * 4.6 + (arr.length - 1 - i) * fs * 1.5;
         ctx.globalAlpha = a; ctx.fillStyle = "rgba(20,12,8,.55)"; const tw = ctx.measureText(q.text).width;
         ctx.fillRect(w / 2 - tw / 2 - 10, y - fs * 0.75, tw + 20, fs * 1.5); ctx.fillStyle = q.col; ctx.fillText(q.text, w / 2, y);
@@ -275,7 +305,7 @@ export function groomHorse(cv, o = {}) {
         ctx.font = _t`600 ${Math.round(fs * 1.7)}px Spectral, Georgia, serif`; ctx.fillStyle = "#E8C27A";
         ctx.fillText("★".repeat(stars) + "☆".repeat(4 - stars), w / 2, h / 2 - fs * 0.7);
         ctx.font = _t`italic ${Math.round(fs)}px Spectral, Georgia, serif`; ctx.fillStyle = "#F4E7CC";
-        ctx.fillText(q >= 0.9 ? name + _t(" ayna gibi parlıyor!") : q >= 0.7 ? name + " tertemiz." : q >= 0.45 ? _t("Fena değil; biraz aceleye geldi.") : _t("Yarım kalan bir tımar."), w / 2, h / 2 + fs * 0.9);
+        ctx.fillText(q >= 0.9 ? name + _t(" ayna gibi parlıyor!") : q >= 0.7 ? name + _t(" tertemiz.") : q >= 0.45 ? _t("Fena değil; biraz aceleye geldi.") : _t("Yarım kalan bir tımar."), w / 2, h / 2 + fs * 0.9);
       }
       ctx.restore();
     }

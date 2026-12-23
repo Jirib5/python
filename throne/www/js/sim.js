@@ -86,7 +86,7 @@ export function placeBlock(id) {
   const pl = PLACES[id];
   if (!pl) return _t("Böyle bir yer yok.");
   if (S.p.state !== "uyanik") return _t("Şu an başka bir şeyle meşgulsün.");
-  if (pl.hours && !isBetween(pl.hours[0], pl.hours[1])) return pl.name + " " + fmtTime(pl.hours[0]) + " ile " + fmtTime(pl.hours[1]) + _t(" arasında açık.");
+  if (pl.hours && !isBetween(pl.hours[0], pl.hours[1])) return _t`${pl.name} ${fmtTime(pl.hours[0])} ile ${fmtTime(pl.hours[1])} arasında açık.`;
   return "";
 }
 
@@ -236,7 +236,7 @@ export async function sleep(minutes) {
   if (!R.sleepWoke && minutes > first) await spend(minutes - first, Math.max(30, (minutes - first) / 9));
   const slept = S.t - bedAt;
   setState("uyanik");
-  let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + " uyku.";
+  let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + _t(" uyku.");
   if (slept < 360) text += _t(" Kısa bir uykuydu; tam dinlenemedin.");
   journal(text, "beden");
   if (hooks.dreamWake && !tahtta() && !R.ulakUyku) hooks.dreamWake(slept);

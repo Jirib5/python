@@ -201,7 +201,7 @@ function killPasha(g, R, id, cause, text) {
   const name = PASHAS[id] ? PASHAS[id].name : whoName(g, id);
   const x = text || DEATH_TEXT[id] || (name + _t(" vefat etti."));
   logEv(g, name + _t(" öldü"), x, "hukumdar", ["osm"]);
-  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + offices.join(" ve ") + _t(" makamı boş kaldı.") : ""), who: [id], dead: id,
+  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + offices.join(_t(" ve ")) + _t(" makamı boş kaldı.") : ""), who: [id], dead: id,
     ch: [{ t: _t("Rahmet olsun"), main: true }] } });
 }
 
@@ -266,7 +266,7 @@ function plotScene(g) {
 }
 function save(g, id, a, b, txt) {
   const P = g.court.p[id]; P.saved++; P.dieAt = monthIdx(g) + Math.round(rnd(a, b)); P.cause = "yaşlılık";
-  logEv(g, PASHAS[id].short + " kurtuldu", PASHAS[id].name + _t(" tarihte olduğundan uzun yaşayacak."), "olay", ["osm"]);
+  logEv(g, _t`${PASHAS[id].short} kurtuldu`, PASHAS[id].name + _t(" tarihte olduğundan uzun yaşayacak."), "olay", ["osm"]);
   return txt;
 }
 
@@ -901,7 +901,7 @@ function revoltProv(g, p) {
   g.c.reb.alive = true; if (!atWar(g, "reb", "osm")) declare(g, "reb", "osm", true);
   g.owner[p] = "reb"; g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = "osm";
   addArmy(g, "reb", p, 9000, { mor: 0.8 });
-  logEv(g, PROV[p].name + " isyanda", PROV[p].name + _t(" beylerbeyi İstanbul'a baş kaldırdı."), "savas", ["osm", "reb"]);
+  logEv(g, _t`${PROV[p].name} isyanda`, PROV[p].name + _t(" beylerbeyi İstanbul'a baş kaldırdı."), "savas", ["osm", "reb"]);
 }
 // Tarihi belli olaylar: o ayda kesin gelir
 export const TIMED = [];

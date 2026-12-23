@@ -365,7 +365,7 @@ SCENES.ders = () => {
   async function lesson(l) {
     const sert = mood("hoca") === "sert", st = streak("ders");
     const traits = scaled(l.traits, (sert ? 1.25 : 1) * st.mul);
-    const r = await sc.run({ title: l.name + " dersi", minutes: 60, kind: "zihinsel", mental: sert ? 9 : 7, physical: 0, traits });
+    const r = await sc.run({ title: _t`${l.name} dersi`, minutes: 60, kind: "zihinsel", mental: sert ? 9 : 7, physical: 0, traits });
     setFlag("ders_" + l.id); addCounter("ders_toplam"); changeRel("hoca", "sevgi", 1);
     let t = pick(l.text);
     if (r.efficiency < 0.6) { t += _t("\n\nGözlerin kapanıyor; hoca sesini yükseltiyor: \"Uykusuz gelme derse!\""); changeRel("hoca", "saygi", -1); }
@@ -551,7 +551,7 @@ SCENES.talim = () => {
       earn(prize, _t("Babanın ihsanı:"));
       t += _t(" \"Bunu babanıza arz edeceğim.\" Akşamüstü babandan bir kese geliyor: ") + prize + _t(" akçe, okçuluğuna ihsan.");
     }
-    journal(_t("Talim meydanında ok attın: ") + score + " puan.", "olay", ["talim"]);
+    journal(_t`Talim meydanında ok attın: ${score} puan.`, "olay", ["talim"]);
     t += streakNote(st, "ferhad");
     sc.after(t, r);
   }
@@ -636,7 +636,7 @@ SCENES.ahir = () => {
       const b = S.w.horse.bond, hz = curHorse();
       let t = _t("Saman ve at kokusu. ") + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + hz.name + _t(" ile bağın: ") + bondWord(b) + ".";
       const today = racesToday();
-      if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? r.name : r.name.toLocaleLowerCase(LOC)).join(" ve ") + _t(". İkindi vakti başlar.\"");
+      if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? r.name : r.name.toLocaleLowerCase(LOC)).join(_t(" ve ")) + _t(". İkindi vakti başlar.\"");
       return t;
     },
     choices: () => {
@@ -682,7 +682,7 @@ SCENES.ahir = () => {
       const gain = Math.max(1, Math.round(2 + q * 6) + (oats ? 3 : 1) - Math.min(3, res.annoy));
       S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + gain);
       journal(hz.name + _t("'ı tımar ettin") + (q >= 0.85 ? _t("; ayna gibi parladı.") : "."), "olay", ["at"]);
-      sc.after(_t("Önüne ") + (oats ? _t("taze yulaf") : "arpa") + " koyuyorsun. " + (oats ? _t("Yulafı görünce sevinçle kişniyor.") : _t("Burnunu avucuna sürtüyor.")) + _t(" Bağın: ") + bondWord(S.w.horse.bond) + " (+" + gain + ").", r);
+      sc.after((oats ? _t("Önüne taze yulaf koyuyorsun. ") : _t("Önüne arpa koyuyorsun. ")) + (oats ? _t("Yulafı görünce sevinçle kişniyor.") : _t("Burnunu avucuna sürtüyor.")) + _t(" Bağın: ") + bondWord(S.w.horse.bond) + " (+" + gain + ").", r);
     };
     sc.setText(t + _t("\n\nŞimdi yemini ver."));
     sc.setChoices([

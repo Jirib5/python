@@ -162,7 +162,7 @@ export function newRealm(player, o = {}) {
 }
 function startText(g) {
   const k = COUNTRIES[g.player], c = g.c[g.player];
-  return dateStr(g) + ". " + k.name + " seninle. " + k.title + " " + c.ruler[0] + " tahtta.";
+  return _t`${dateStr(g)}. ${k.name} seninle. ${k.title} ${c.ruler[0]} tahtta.`;
 }
 // Şehzade yolu: 1566'dan seçilen tarihe kadar tarihî sonuçları sessizce uygula.
 function fastForward(g, y, m) {
@@ -284,7 +284,7 @@ export function makePeace(g, a, b, silent = false) {
   for (const p of PIDS) { const s = g.siege[p]; if (s && ((s.by === a && g.owner[p] === b) || (s.by === b && g.owner[p] === a))) delete g.siege[p]; }
   // yabancı topraktaki ordular evine döner
   for (const ar of g.armies) if ((ar.o === a && g.owner[ar.p] === b) || (ar.o === b && g.owner[ar.p] === a)) sendHome(g, ar);
-  if (!silent) logEv(g, _t("Barış: ") + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + _t(" barış yaptı. Ele geçirilen topraklar yeni sahiplerinde kaldı."), "baris", [a, b]);
+  if (!silent) logEv(g, _t("Barış: ") + COUNTRIES[a].short + " – " + COUNTRIES[b].short, COUNTRIES[a].name + _t(" ile ") + COUNTRIES[b].name + _t(" barış yaptı. Ele geçirilen topraklar yeni sahiplerinde kaldı."), "baris", [a, b]);
   return true;
 }
 export function ally(g, a, b) {
@@ -414,7 +414,7 @@ export function diplo(g, kind, a, b) {
     (g.trade = g.trade || []).push({ a, b, amt, until: monthIdx(g) + 120 });
     B.rel[a] = Math.min(100, B.rel[a] + 6); A.rel[b] = Math.min(100, A.rel[b] + 6);
     if (a === g.player) g.stats.trade = (g.stats.trade || 0) + 1;
-    logEv(g, _t("Ticaret: ") + COUNTRIES[a].short + " – " + NB, COUNTRIES[a].name + " ile " + COUNTRIES[b].name + _t(" on yıllık bir ticaret antlaşması imzaladı."), "olay", [a, b]);
+    logEv(g, _t("Ticaret: ") + COUNTRIES[a].short + " – " + NB, COUNTRIES[a].name + _t(" ile ") + COUNTRIES[b].name + _t(" on yıllık bir ticaret antlaşması imzaladı."), "olay", [a, b]);
     return { ok: true, text: NB + _t(" ile on yıllık ticaret antlaşması imzalandı: iki taraf da ayda ") + amt + _t(" bin altın kazanır.") };
   }
   if (kind === "spy") {
@@ -867,7 +867,7 @@ function aiPeace(g, R) {
     const back = (g.rebFrom || {})[p];
     if (g.rebT[p] > 16 && back && g.c[back].alive && Math.random() < 0.15) {
       g.owner[p] = back; delete g.rebT[p]; g.armies = g.armies.filter(a => !(a.o === "reb" && a.p === p));
-      logEv(g, PROV[p].name + _t(" yatıştı"), PROV[p].name + _t(" isyancıları af karşılığında silah bıraktı; şehir yeniden ") + COUNTRIES[back].short + " idaresinde.", "olay", [back]);
+      logEv(g, PROV[p].name + _t(" yatıştı"), PROV[p].name + _t(" isyancıları af karşılığında silah bıraktı; şehir yeniden ") + COUNTRIES[back].short + _t(" idaresinde."), "olay", [back]);
     }
   }
   // isyancılar: bir süre sonra dağılır

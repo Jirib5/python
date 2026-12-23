@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.77.0: Tek nefeste
+
+- **At tımarı canlandı:** Kamera çalıştığın yere yaklaşır. Baştan kuyruğa tek nefeste fırçalarsan ya da düğümü bir çekişte açarsan KRİTİK olur.
+- Atın alnına dokun, başını sana yaslasın. Sırtına konan sineği kov, yoksa ısırır.
+- İngilizcede yarısı Türkçe kalan on beş yer düzeltildi.
+
 ## 1.76.0: Yıldızname
 
 - **Yıldızname:** Geceleri hoca avluda göğe bakıyor. Göğü parmağınla kaydır, resimdeki şekli bul, yıldızdan yıldıza çizgi çek. Tamamlanan takımyıldız ışıktan bir bedenle canlanır.
