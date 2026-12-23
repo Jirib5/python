@@ -2,6 +2,7 @@
 import { addFlat, H } from "./flat.js";
 import { speaker } from "./face.js";
 import { CAMI_TALK } from "./sehirart.js";
+import { CAMLAR } from "./zengin.js";
 const { R, E, person, seated, sky, hills, wrap, TAU, cypress, tree, house, mosque, castle, castleHill, rnd } = H;
 const kemer = (c, x0, x1, top, bot) => { const m = (x0 + x1) / 2, sp = top + (x1 - x0) * 0.55; c.beginPath(); c.moveTo(x0, bot); c.lineTo(x0, sp); c.quadraticCurveTo(x0, top + (sp - top) * 0.25, m, top); c.quadraticCurveTo(x1, top + (sp - top) * 0.25, x1, sp); c.lineTo(x1, bot); c.closePath(); };
 const kubbe = (c, x, y, r) => { const g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "#b9c1ca"); g.addColorStop(0.5, "#8b95a1"); g.addColorStop(1, "#5e6873"); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * 0.8, 0, Math.PI, TAU); c.fill(); c.strokeStyle = "rgba(50,60,72,.35)"; c.lineWidth = 1.2; for (const k of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(x + r * k, y); c.quadraticCurveTo(x + r * k * 0.8, y - r * 0.5, x, y - r * 0.8); c.stroke(); } c.strokeStyle = "#d2a93e"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y - r * 0.8); c.lineTo(x, y - r * 0.8 - 14); c.stroke(); E(c, "#d2a93e", x, y - r * 0.8 - 16, 3.4, 3.4); };
@@ -24,8 +25,10 @@ function zemin(ctx) {
 addFlat("sehir_cami", c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, 1200, 600, t);
-  if (!still.cv) { still.cv = document.createElement("canvas"); still.cv.width = 2400; still.cv.height = 1600; const g = still.cv.getContext("2d"); g.scale(2, 2); g.lineJoin = g.lineCap = "round"; zemin(g); }
+  if (!still.cv) { still.cv = document.createElement("canvas"); still.cv.width = 2400; still.cv.height = 1600; const g = still.cv.getContext("2d"); g.scale(2, 2); g.lineJoin = g.lineCap = "round";
+    const q = CAMLAR.q; CAMLAR.q = []; zemin(g); still.cam = CAMLAR.q.map(k => [k[0] / 2, k[1] / 2, k[2] / 2, k[3] / 2, k[4]]).filter(([x, y]) => !((x < 245 || x > 880) && y > 440) && !(Math.abs(x - 560) < 105 && y > 440)); CAMLAR.q = q; }   // zemin bir kez çizilir; pencerelerin yeri saklanır ki gece yansın (medresenin ve şadırvanın ardında kalanlar atılır)
   ctx.drawImage(still.cv, 0, 0, 1200, 800);
+  if (CAMLAR.q) { const T = ctx.getTransform(); for (const [x, y, w, h, k] of still.cam) CAMLAR.q.push([T.a * x + T.e, T.d * y + T.f, T.a * w, T.d * h, k]); }
   // müezzin: ezan vakitlerinde şerefede
   if ([[300, 330], [740, 770], [930, 960], [1110, 1140], [1200, 1230]].some(([a, b]) => m >= a && m < b)) person(ctx, 773, 226, 40, { act: "talk", t, dir: -1, robe: "#e8e0cc", hat: "sarik" });
   // şadırvan: mermer çokgen hazne, musluklar, sütunlar, kurşun kubbe

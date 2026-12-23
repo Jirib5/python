@@ -122,7 +122,7 @@ export function castle(ctx, x, y, s, t = 0, flagOn = true, flag, cami = true) {
     if (s > 50) { ctx.strokeStyle = L; ctx.lineWidth = Math.max(0.7, s * 0.004); ctx.stroke(); }
     ctx.strokeStyle = hat; ctx.lineWidth = Math.max(1, s * 0.01); for (const k of [0.28, 0.55, 0.8]) { ctx.beginPath(); ctx.moveTo(bx - bw * 0.52, top + bh * k); ctx.quadraticCurveTo(bx, top + bh * k + bw * 0.13, bx + bw * 0.52, top + bh * k); ctx.stroke(); }
     if (s > 110) { ctx.fillStyle = "rgba(80,62,36,.28)"; for (let q = 0; q < 12; q++) ctx.fillRect(bx - bw * 0.42 + rnd(q + i * 9) * bw * 0.78, top + bh * (0.08 + rnd(q + i * 5 + 40) * 0.86), bw * 0.13, Math.max(1, s * 0.007)); }
-    R(ctx, "#2e2116", bx - s * 0.006, top + bh * 0.15, s * 0.012, s * 0.04); if (CAMLAR.q && rnd(i * 7 + 3) > 0.4) camYak(ctx, bx - s * 0.007, top + bh * 0.15, s * 0.014, s * 0.04, i);
+    { const cw = Math.max(s * 0.012, s > 90 ? 2.8 : 0), ch = Math.max(s * 0.04, s > 90 ? 7 : 0); R(ctx, "#2e2116", bx - cw / 2, top + bh * 0.15, cw, ch); if (CAMLAR.q && rnd(i * 7 + 3) > 0.4) camYak(ctx, bx - cw * 0.55, top + bh * 0.15, cw * 1.1, ch, i); }
     cren(bx - bw * 0.54, bx + bw * 0.56, top, s * 0.024);
   }
   // kapı

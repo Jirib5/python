@@ -3,7 +3,7 @@
 import { _t } from "./i18n.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
-import { ME, YARD_TALK } from "./life.js";
+import { ME, YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
 hooks.sini = (...a) => sini(...a);
@@ -97,8 +97,9 @@ addFlat("talim", c => {
   for (const x0 of [40, 170, 300, 770, 900, 1030]) { arch(ctx, "#4a3a2c", x0, x0 + 104, 288, 316, 372, "#a89268", 4); const k = x0 / 130 | 0; if (k % 3 === 0) for (let i = 0; i < 3; i++) { E(ctx, ["#7a1f2b", "#2f5a4a", "#24406e"][i], x0 + 24 + i * 28, 346, 13, 13); E(ctx, "#e8c27a", x0 + 24 + i * 28, 346, 4, 4); } else if (k % 3 === 1) for (let i = 0; i < 5; i++) line(ctx, "#cfd6dc", 3, [x0 + 20 + i * 15, 366], [x0 + 24 + i * 15, 318]); else for (let i = 0; i < 3; i++) { R(ctx, "#8a5a34", x0 + 14 + i * 28, 346, 25, 26, "#4a2a14"); } }
   R(ctx, PARTS.snowC("#dcc59a"), 0, 372, 1200, 428); for (let i = 0; i < 26; i++) E(ctx, "rgba(150,120,70,.16)", rnd(i) * 1200, 400 + rnd(i + 30) * 380, 34 + rnd(i + 9) * 50, 7); for (let i = 0; i < 60; i++) E(ctx, "rgba(110,84,46,.4)", rnd(i + 11) * 1200, 390 + rnd(i + 77) * 400, 2.4, 1.6);
   // talim kuklası: saman dolgulu, hasır zırhlı; yanında matrak
-  E(ctx, "rgba(0,0,0,.2)", 170, 632, 60, 9); R(ctx, "#6a4426", 162, 430, 16, 200); R(ctx, "#6a4426", 108, 482, 124, 12);
-  ctx.fillStyle = "#c9a85a"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(136, 474, 68, 104, 16) : ctx.rect(136, 474, 68, 104); ctx.fill(); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < 4; i++) line(ctx, "#8a4a2a", 4, [138, 492 + i * 22], [202, 492 + i * 22]); E(ctx, "#d8ba70", 170, 448, 22, 25); E(ctx, "#8a8f96", 170, 430, 24, 13); poly(ctx, "#8a8f96", [[148, 432], [192, 432], [170, 400]]); for (let i = 0; i < 7; i++) line(ctx, "#d9b860", 2, [110, 484 + i], [96 - i * 2, 474 + i * 5]);
+  E(ctx, "rgba(0,0,0,.2)", 170, 632, 60, 9); { const u = (performance.now() - (SAHNE.kukla || -9999)) / 1000; ctx.save(); ctx.translate(170, 630); if (u < 2) ctx.rotate(Math.sin(u * 11) * 0.085 * (2 - u)); ctx.translate(-170, -630); }   // dokununca (yerdokun.js) bütünüyle sallanır
+  R(ctx, "#6a4426", 162, 430, 16, 200); R(ctx, "#6a4426", 108, 482, 124, 12);
+  ctx.fillStyle = "#c9a85a"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(136, 474, 68, 104, 16) : ctx.rect(136, 474, 68, 104); ctx.fill(); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < 4; i++) line(ctx, "#8a4a2a", 4, [138, 492 + i * 22], [202, 492 + i * 22]); E(ctx, "#d8ba70", 170, 448, 22, 25); E(ctx, "#8a8f96", 170, 430, 24, 13); poly(ctx, "#8a8f96", [[148, 432], [192, 432], [170, 400]]); for (let i = 0; i < 7; i++) line(ctx, "#d9b860", 2, [110, 484 + i], [96 - i * 2, 474 + i * 5]); ctx.restore();
   // mızrak ve kalkan sehpası
   R(ctx, "#6a4426", 975, 420, 12, 132); R(ctx, "#6a4426", 1135, 420, 12, 132); R(ctx, "#6a4426", 965, 432, 192, 10); R(ctx, "#6a4426", 965, 524, 192, 8);
   for (let i = 0; i < 6; i++) { line(ctx, "#5a3a20", 4, [992 + i * 26, 552], [1000 + i * 26, 376]); poly(ctx, "#dfe4ea", [[1000 + i * 26, 352], [994 + i * 26, 378], [1006 + i * 26, 378]]); E(ctx, "#a8202a", 1000 + i * 26, 384, 4, 8); }

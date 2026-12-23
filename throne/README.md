@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.82.0: Surun altına lağım
+
+- **Surun altına lağım:** kuşatma sürerken "Bugün"de yeni bir iş çıkar. Lağımcılarla toprağın altına inersin; parmağını izleyerek kazarsın, kayadan ve su ceplerinden kaçarsın.
+- **Dur ve dinle:** kazdıkça ses çıkar, karşı lağımcılar o sese gelir. Durursan hem saklanırsın hem yerlerini duyarsın. Karşılaşırsan halka yeşile girince vur.
+- **Fitil:** barutu kulenin altına yerleştir, fitil bitmeden geri kaç. Kule taş taş göğe uçar, surda gedik açılır, kuşatma çok kısalır.
+- Şehir camisi, medrese ve kale artık geceleri ışıklı. Talim meydanındaki kukla dokununca bütünüyle sallanıyor, çift görünmüyor.
+
 ## 1.81.0: Rüyaya dokun
 
 - **Rüyaya dokun:** uyurken gördüğün dokuz rüyanın hepsi artık parmağına cevap verir: çınarın yaprakları savrulur, kitaptan harfler uçar, denizden su sıçrar. Dokununca gece yavaşlar.

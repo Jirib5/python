@@ -2,6 +2,7 @@
 import { surekVar, surekBedel } from "./surek.js";
 import { kanatVar, kanatBedel } from "./kanat.js";
 import { dumenVar } from "./dumen.js";
+import { lagimVar } from "./lagim.js";
 import { sarnicVar, lanetVar } from "./yerebatan.js";
 import { casusVar, casusBedel } from "./casus.js";
 import { mahyaVar, mahyaBedel } from "./mahya.js";
@@ -35,6 +36,7 @@ export function ajanda(g) {
   if (lanetVar(g) && k.gold >= C.yb.lanet.bed) acil.push({ i: "🐍", t: _t`Medusa'nın laneti sürüyor. Altını geri ver (${C.yb.lanet.bed})`, act: "lanet" });
   // fırsatlar: hazine rahatken yapılabilecekler
   if (casusVar(g) && k.gold >= casusBedel(g)) firsat.push({ i: "🌘", t: _t("Düşman ordugâhına casus sal"), act: "casus" });
+  if (lagimVar(g)) firsat.unshift({ i: "⛏", t: _t("Surun altına lağım kaz"), act: "lagim" });
   if (dumenVar(g)) firsat.push({ i: "🏴", t: _t("Sisin içinde Kara Kadırgayı kovala"), act: "dumen" });
   if (mahyaVar(g) && k.gold >= mahyaBedel(g)) firsat.push({ i: "🕯", t: _t("Ramazan gecesi mahya yak"), act: "mahya" });
   if (kanatVar(g) && k.gold >= kanatBedel(g)) firsat.push({ i: "🦅", t: _t`Kartal kanadıyla Galata'dan uç (${kanatBedel(g)})`, act: "kanat" });

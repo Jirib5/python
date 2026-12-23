@@ -12,6 +12,7 @@ import { TRAITS } from "./config.js";
 import { toast } from "./ui.js";
 import { callout } from "./callout.js";
 import { oval, cizgi, yol, kuslar, sacil, duman, isik, nota } from "./dokun.js";
+import { SAHNE } from "./life.js";
 
 const TAU = Math.PI * 2;
 const z = (c, x, y, k, f) => { c.save(); c.translate(x, y); c.scale(k, k); f(c); c.restore(); };
@@ -62,7 +63,7 @@ const Y = {
     [1045, 625, 86, "yel", (c, u) => { const v = cik(k01(u / 0.6)) * k01((2.4 - u) * 3); c.save(); c.beginPath(); c.rect(900, 400, 300, 196); c.clip(); kedi(c, 1000, 640 - 46 * v, 2, -1, "#3a3230"); c.restore(); sacil(c, 1000, 596, u, 18, 150, ["#e8c95a", "#c9a03a"], 160); }, () => _t("Samanın içinde kara kedi, yanında dört yavru.")],
     [860, 170, 58, "tik", (c, u) => { isik(c, 860, 172, u, 230); for (let i = 0; i < 3; i++) { const a = u * 5 + i * 2.1, x = 860 + Math.cos(a) * 46, y = 172 + Math.sin(a * 1.3) * 26, k = Math.abs(Math.sin(u * 22 + i)) * 9; oval(c, "#f4e6c0", x - 5, y, 6, 3 + k * 0.5, 0.5); oval(c, "#f4e6c0", x + 5, y, 6, 3 + k * 0.5, -0.5); } }, () => _t("Fenerin camında bir el izi. Dün gece burada biri vardı.")]],
   talim: [
-    [170, 500, 82, "hit", (c, u) => { sacil(c, 170, 470, u, 28, 190, ["#e8c95a", "#c9a03a", "#f2dc8a"], 170); c.save(); c.translate(170, 610); c.rotate(Math.sin(u * 11) * 0.24 * k01(2 - u)); oval(c, "#9aa6b0", 0, -178, 25, 13); yol(c, "#9aa6b0", [[-24, -180], [24, -180], [4, -204], [0, -214], [-4, -204]]); oval(c, "#e0c060", 0, -160, 22, 20); cizgi(c, "#5a3018", 3, [[-12, -164], [-5, -158]]); cizgi(c, "#5a3018", 3, [[12, -164], [5, -158]]); c.restore(); }, () => _t("Korkuluğun içine biri para saklamış!")],
+    [170, 500, 82, "hit", (c, u) => { sacil(c, 170, 470, u, 28, 190, ["#e8c95a", "#c9a03a", "#f2dc8a"], 170); }, () => _t("Korkuluğun içine biri para saklamış!")],
     [330, 475, 66, "bow", (c, u) => { const v = k01(u / 0.28), x = 760 - 424 * v, y = 400 + 72 * v - Math.sin(v * Math.PI) * 30, t = v < 1 ? 0 : Math.sin(u * 60) * 4 * k01(0.9 - u); c.save(); c.translate(x, y + t); c.rotate(-0.17); cizgi(c, "#6a4020", 4.5, [[0, 0], [74, 0]]); yol(c, "#c0342c", [[62, 0], [82, -10], [76, 0], [82, 10]]); c.restore(); if (v >= 1) sacil(c, 336, 472, u - 0.28, 10, 90, ["#e8c95a", "#fff"], 120); }, () => _t("Tam ortadan! Oku atan görünmüyor.")],
     [990, 480, 84, "clang", (c, u) => { for (let i = 0; i < 5; i++) { c.save(); c.translate(998 + i * 26, 548); c.rotate(Math.sin(u * 9 - i * 0.7) * 0.16 * k01(1.9 - u)); cizgi(c, "#6a4020", 5, [[0, 0], [0, -170]]); yol(c, "#eef4fa", [[-7, -168], [7, -168], [0, -198]]); c.restore(); } isik(c, 1050, 370, u, 120, "255,250,220"); }, () => _t("Mızraklar titredi. Uzaktan atlılar geliyor.")]],
   bahce: [
@@ -110,7 +111,7 @@ export function yerDokun(ev) {
   const sc = R.scene, id = sc && sc.life, L = Y[id], M = SON.M; if (!L || !M || SON.id !== id || sc.anim || sc.busy) return false;
   const b = $("art").getBoundingClientRect(), x = (ev.clientX - b.left - M.ox) / M.s, y = (ev.clientY - b.top - M.oy) / M.s;
   const i = L.map((o, i) => [i, Math.hypot(o[0] - x, o[1] - y) / o[2]]).filter(a => a[1] < 1).sort((a, b) => a[1] - b[1]).map(a => a[0])[0]; if (i == null) return false;
-  const K = kayit(), o = L[i], once = K[id] || 0, yeni = !(once >> i & 1); D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]);
+  const K = kayit(), o = L[i], once = K[id] || 0, yeni = !(once >> i & 1); D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at;
   if (yeni) { K[id] = once | 1 << i; if (say(K[id]) === 3) tamam(id); }
   soz(o[5](), yeni); rozet(id); return true;
 }
