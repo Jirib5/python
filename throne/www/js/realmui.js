@@ -98,6 +98,7 @@ import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
 import { person } from "./life.js";
 import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
+import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
@@ -1146,8 +1147,8 @@ function istBas(k) {   // düğme ya da haritaya bırakılan figür; pencere yal
 }
 function istModal() {
   const I = ensureIst(G), nets = Object.keys(I.net).filter(k => I.net[k]).length;
-  const head = strip(ring(I.kor, badCol(I.kor), "🏴‍☠️", _t("Korsan tehdidi")) + stat("🕵", nets, _t("Casus ağları")) + stat("👁", I.haf || 0, _t("Hafiyeler")) + (I.gelir ? stat("🐪", Math.round(I.gelir), _t("Ticaret"), "ok") : ""));
-  subModal(_t("İstihbarat ve ticaret"), head, istHtml(G), "ist", [["Ticaret yolları", "🐪"], ["Akdeniz'de korsanlar", "🏴‍☠️"], ["İstihbarat", "🕵"], ["Son raporlar", "📨"], ["Son işler", "📜"]]);
+  const head = strip(ring(I.kor, badCol(I.kor), "☠", _t("Korsan tehdidi")) + stat("🕵", nets, _t("Casus ağları")) + stat("👁", I.haf || 0, _t("Hafiyeler")) + (I.gelir ? stat("🐪", Math.round(I.gelir), _t("Ticaret"), "ok") : ""));
+  subModal(_t("İstihbarat ve ticaret"), head, istHtml(G), "ist", [["Ticaret yolları", "🐪"], ["Akdeniz'de korsanlar", "☠"], ["İstihbarat", "🕵"], ["Son raporlar", "📨"], ["Son işler", "📜"]]);
 }
 // ------------------------------------------------------------ 0.98: eyaletler ve beylerbeyileri
 const EYKI = { duz: "⚖", gel: "💰", sik: "📣", bag: "🤝" };
@@ -1677,6 +1678,7 @@ function menu() {
   modal(_t("Cihan"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
     + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
+    + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)
     + tile("🎁", _t("Günlük ihsan"), `data-mn="ihsan"`) + tile("🏅", _t("Nişanlar"), `data-mn="nisan"`)
     + (tamEkranVar() ? tile("⛶", tamEkranda() ? _t("Tam ekrandan çık") : _t("Tam ekran"), `data-mn="tam"`) : "") + tile("🚪", _t("Ana menüye çık"), `data-mn="exit"`, { cls: "exit" }), "big")}
     <p class="pn-note">💾 ${esc(_t("Oyun her ayın sonunda kendini kaydeder."))}</p></div>`, [{ text: _t("Kapat"), small: true }], "", true);
@@ -1687,6 +1689,7 @@ function menuAct(k) {
   if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (s === "yok") toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
   if (k === "isler") { cokIsYaz(!cokIs()); return menu(); }
   if (k === "tips") { toggleTips(); return menu(); }
+  if (k === "kelime") return kelimeListe();
   if (k === "ihsan") return showIhsan("cihan", true);
   if (k === "nisan") return showNisan();
   if (k === "exit") {

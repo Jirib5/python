@@ -12,7 +12,7 @@ import { talkerCanvas } from "./talker.js";
 import { bubble } from "./scenes.js";
 
 const $ = id => document.getElementById(id);
-const ADIM = () => [["👁️", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
+const ADIM = () => [["👁", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
 const buyuk = a => `<div class="og-uc">${a.map(([i, n, x]) => `<div><i>${i}</i><b>${n}</b><small>${x}</small></div>`).join("")}</div>`;
 const acik = q => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 0; };
 const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
@@ -20,7 +20,7 @@ const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
 // ph: üstteki Gör–Git–Yap şeridinde hangi adımda olduğu; dur: bu olana dek rehber çekilip bekler
 const SEHZADE = () => {
   const ad = (S && S.p && S.p.name) || "", yap = !R.scene && S && S.p.loc !== "anne" && S.p.state === "uyanik" && !placeBlock("anne");
-  const uc = buyuk([["👁️", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
+  const uc = buyuk([["👁", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
   const son = { card: true, last: true, ph: 3, t: _t("İşte bu kadar!"), x: _t("Gör, git, yap. Gerisi senin elinde, şehzadem."), extra: buyuk([["✦", _t("Görevler"), _t("Ne yapacağını bilemezsen")], ["☀", _t("Bugün"), _t("Kaçırılmayacak işler")], ["⚙", _t("Ayarlar"), _t("Bu rehber orada")]]) };
   const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Sarayda her gün üç adımdır. İlkini birlikte yapalım."), extra: uc };
   const gor = [{ sel: "#s-bugun .evl", hazir: () => { if (!acik("#s-bugun .evl")) document.querySelector('#nav [data-tab="bugun"]').click(); }, ph: 0, t: _t("Bugün sarayda"), x: _t("Güne hep buradan başla. ★ olanları kaçırma.") }];
@@ -34,7 +34,7 @@ const SEHZADE = () => {
     son];
 };
 export const SALTANAT = () => [
-  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁️", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
+  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Ötekileri sadrazama bırakabilirsin.") },
   { sel: '#rw-nav [data-nav="devlet"]', t: _t("Devlet"), x: _t("Hazine, divan, halk ve yeniçeri burada. Kızaran kart ilgi ister.") },
   { sel: "#rw-ust .rn-play", t: _t("Zaman"), x: _t("Aylar kendi akar. Durdurmak için buna bas.") , last: true },
@@ -58,7 +58,7 @@ const CSS = `
 #og .card .og-kisi{width:88px;height:104px}
 #og .og-soz{flex:1;min-width:0}
 #og .og-ad{display:block;font-size:12px;color:#CDB894;letter-spacing:.03em}
-#og h3{margin:0 0 2px;font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.1;color:#E8C27A;font-weight:600}
+#og h3{margin:0 0 2px;font-family:var(--serif);font-size:23px;line-height:1.1;color:#E8C27A;font-weight:600}
 #og .card h3{font-size:27px}
 #og p{margin:0;line-height:1.35;font-size:16px}
 #og .og-yol{display:flex;align-items:center;gap:6px;flex:1}
@@ -71,7 +71,7 @@ const CSS = `
 #og .card .og-skip{margin-right:auto}
 #og .og-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 #og .og-uc div{display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(232,194,122,.3)}
-#og .og-uc i{font-style:normal;font-size:30px;line-height:1.1}#og .og-uc b{font-family:"Cormorant Garamond",serif;font-size:20px;color:#E8C27A}#og .og-uc small{font-size:13px;line-height:1.25;color:#CDB894}
+#og .og-uc i{font-style:normal;font-size:30px;line-height:1.1}#og .og-uc b{font-family:var(--serif);font-size:20px;color:#E8C27A}#og .og-uc small{font-size:13px;line-height:1.25;color:#CDB894}
 body.og-on #toasts,body.og-on #advisor{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#og *{animation:none!important;transition:none!important}}
 `;

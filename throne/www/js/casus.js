@@ -14,7 +14,7 @@ const TAU = Math.PI * 2;
 const S_ = g => g.court && g.court.pad && g.court.pad.sefer;
 export const casusVar = g => { const S = S_(g); return !!(S && g.court.sehzade && S.cas == null && g.owner[S.p] && g.owner[S.p] !== g.player); };
 export const casusBedel = g => scaledCost(g, 2);
-export const NE = [{ k: "top", i: "💣", ad: () => _t("Toplar") }, { k: "barut", i: "🛢️", ad: () => _t("Barut") }, { k: "plan", i: "📜", ad: () => _t("Plan") }, { k: "zahire", i: "🌾", ad: () => _t("Zahire") }];
+export const NE = [{ k: "top", i: "💣", ad: () => _t("Toplar") }, { k: "barut", i: "🛢", ad: () => _t("Barut") }, { k: "plan", i: "📜", ad: () => _t("Plan") }, { k: "zahire", i: "🌾", ad: () => _t("Zahire") }];
 // r = { bul: [k...], yakalandi }
 export function casusYaz(g, r) {
   const S = S_(g), n = r.bul.length; g.c.osm.gold -= casusBedel(g); S.cas = n; const foe = g.owner[S.p];

@@ -68,6 +68,7 @@ import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from ".
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
 import { VERSION } from "./config.js";
+import { kelimeKur, kelimeListe } from "./kelime.js";
 import "./shop.js";
 import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
@@ -229,6 +230,7 @@ const ACTIONS = {
       + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
       + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
+      + `<button type="button" class="st-row" data-set="kelime"><span><b>${_t("Eski kelimeler")}</b><small>${_t("Oyunda geçen Osmanlı sözlerinin anlamı")}</small></span><i class="st-ok" aria-hidden="true">›</i></button>`
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
         + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
@@ -589,6 +591,7 @@ document.addEventListener("click", e => {
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }
   if (k === "guide") { settings.guide = settings.guide === false; saveSettings(); R.html = {}; render(); return ACTIONS.settings(); }
+  if (k === "kelime") return kelimeListe();
   if (k === "premium") return ACTIONS.premium();
   if (k === "nisan") return showNisan();
   if (k === "ihsan") return showIhsan("sehzade", true);
@@ -655,6 +658,7 @@ if (hadSave) {
 }
 requestAnimationFrame(frame);
 { const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
+kelimeKur();
 if (document.fonts) setTimeout(() => document.fonts.load('16px "Empeira Simge"', "\u{1F512}").catch(() => {}), 1200);   // simge yazı tipi (tools/simge) ilk simgeden önce insin
 initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
