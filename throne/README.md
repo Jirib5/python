@@ -187,7 +187,7 @@
 - **Taşlar takılmıyor:** dokunarak da sürükleyerek de oynanır. Oynayamayan taş nedenini söyler, oynayabilenler parlar.
 - **Mangala:** taşlar kuyulara tek tek düşer, her taşın kendi sesi ve sayısı aynı anda gelir. "Pes et" artık önce "Emin misin?" diye sorar (satrançta da).
 - **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
-- **Karakter sesleri:** sözler balonda ve metinde görünür, konuşan kişi de kendi sesiyle o yazının heceleri kadar konuşur. Metni okutan düğme, sesli anlatım ve satıcı bağırışları 2.0.0 ile, karakter sesleri 2.5.5 ile kalktı.
+- **Karakter sesleri:** sözler balonda ve metinde görünür. Metni okutan düğme, sesli anlatım ve satıcı bağırışları 2.0.0 ile, karakter sesleri 2.5.5 ile kalktı.
 - **Arka plan sesleri:** her yerin kendi sesi ve yankısı var (bahçede kuş ve havuz, hamamda damla, dehlizde yankı, kışın ocak ateşi). Saate, mevsime ve havaya göre değişir.
 - **Ayarlar:** arka plan sesleri, müzik ve titreşim ayrı ayrı kapanır.
 
