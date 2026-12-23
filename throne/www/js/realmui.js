@@ -46,6 +46,7 @@ import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
 import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
+import { elciSayfa, elciCiz, elciTut, elciBirak, elciOldu, unvanSoz } from "./elcisayfa.js";
 import { ambarSayfa, ambarCiz, ambarTut, ambarBirak, ambarOldu, ambarKus } from "./ambarsayfa.js";
 import { gizliSayfa, gizliCiz, gizliTut, gizliBirak, gizliSec, gizliKon } from "./gizlioda.js";
 import { kubbeSayfa, kubbeCiz, kubbeTut, kubbeBirak, kubbeIs } from "./kubbealti.js";
@@ -295,6 +296,7 @@ function loop(now) {
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
+    const ey = document.getElementById("ey-cv"); if (ey && U.sek === "elci" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ey); elciCiz(ey, ctx, w, h, t, G, act); }
     const am = document.getElementById("am-cv"); if (am && U.sek === "ambar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(am); ambarCiz(am, ctx, w, h, t, G, act); }
     const gz = document.getElementById("cz-cv"); if (gz && U.sek === "ist" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(gz); gizliCiz(gz, ctx, w, h, t, G, act); }
     const kb = document.getElementById("kb-cv"); if (kb && U.sek === "divan" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(kb); kubbeCiz(kb, ctx, w, h, t, G, act); }
@@ -779,7 +781,7 @@ const NAV_ICO = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 // Şehzade ekranıyla aynı düzen: üst çubuk, solda sekmeler, ortada sayfa
-const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, divan: 1, ist: 1, ambar: 1, ordu: 1, devlet: 1 };
+const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, divan: 1, ist: 1, ambar: 1, elci: 1, ordu: 1, devlet: 1 };
 Object.assign(NAV_ICO, {
   bugun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   imar: '<path d="M3 21h11M5 21V11l4-3 4 3v10M8 21v-5h2v5"/><path d="M19 21V4M19 5h-9M12 5v3M16 21h5M19 8l-3-3"/>',
@@ -790,7 +792,7 @@ const ico = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` c
 // ★ iş varken: yazı yerine kartın kendisi parlar
 function yildizGoster() { sayfaAc("bugun"); sound("tik"); const l = document.querySelector("#rw-sayfa li.star"); if (l) { l.classList.remove("sd-parla"); void l.offsetWidth; l.classList.add("sd-parla"); l.scrollIntoView({ block: "nearest" }); } }
 function sayfaAc(s) {
-  if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak(); kubbeBirak(); gizliBirak(); ambarBirak();
+  if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak(); kubbeBirak(); gizliBirak(); ambarBirak(); elciBirak();
   el("rw-side").classList.remove("open"); U.sel = null; U.sek = s; U.navOn = s;
   if (s === "saray" && !U.daire) U.daire = "divan";
   const y = el("rw-sayfa"); if (y) { y.dataset.h = ""; y.scrollTop = 0; }
@@ -798,9 +800,9 @@ function sayfaAc(s) {
 }
 function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
-  const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
+  const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut()) || (s === "elci" && elciTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
   el("realm").dataset.sek = s; y.className = "sd-" + s;
-  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
+  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
@@ -829,7 +831,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -842,7 +844,7 @@ function navTick(only) {
   if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= AY_MS) { flowT = 0; nextMonth(); } }
   const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = Math.round(Math.min(1, flowT / AY_MS) * 100) + "%";
   if (ub) ub.classList.toggle("paused", !FLOW.on || blocked);
-  const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = ["hazine", "ocak", "divan", "ist", "ambar"].includes(on0) ? "devlet" : on0;
+  const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = ["hazine", "ocak", "divan", "ist", "ambar", "elci"].includes(on0) ? "devlet" : on0;
   const B = U.bdg || {}, DOT = { bugun: U.sek !== "bugun" && G && bekleyen(G).l.length, devlet: B.hazine || B.divan || B.ocak, ordu: B.selam && B.selam.t === "⚔", harem: B.harem };
   for (const x of nv.querySelectorAll(".rn-b")) { x.classList.toggle("on", x.dataset.nav === on); x.classList.toggle("dot", !!DOT[x.dataset.nav]); }
 }
@@ -1095,6 +1097,11 @@ function mevsimModal() {
   const head = strip(stat(SI[S.id] || "🌦", esc(S.t), _t("Mevsim"), "gold") + ring(M.ambar / cap * 100, goodCol(M.ambar / cap * 100), "🌾", _t("Devlet ambarı"), { val: Math.round(M.ambar * 10) })
     + ring(M.ayar, M.ayar >= 90 ? "#9db37a" : M.ayar >= 75 ? "#d9a04a" : "#d0574a", "🪙", _t("Akçenin ayarı")) + stat("🏷", "×" + M.fiyat.toFixed(2), _t("Fiyatlar")));
   subModal(_t("Mevsim ve ambar"), head, mevsimHtml(G), "mev", [["#0", SI[S.id] || "🌦"], ["Devlet ambarı", "🌾"], ["Akçe ve fiyatlar", "🪙"], ["Son olaylar", "📜"]]);
+}
+function elciBas(k) {   // düğme ya da sürüklenen figür
+  const eski = !$("modal").hidden, c = k.startsWith("gonder:") ? k.slice(7) : "", v = c && G.c.osm.rel[c] || 0, r = elciAct(G, k);
+  if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); }
+  const f = Math.round((G.c.osm.rel[c] || 0) - v); if (!r.err && c) elciOldu(G, k, f); if (r.err || (r.text && (eski || U.sek !== "elci"))) toast(r.err || r.text); sound(r.err ? "hit" : c ? "nal" : "chime"); saveRealm(); renderAll(); if (eski) elciModal();
 }
 function elciModal() {
   const E = ensureElc(G), me = G.c[G.player];
@@ -1567,7 +1574,10 @@ function act0(name, arg) {
   if (name === "mevsim-tam") return G.court ? mevsimModal() : null;
   if (name === "am-ver") return mevsimBas(arg);
   if (name === "am-kus") { const s = ambarKus(G); if (s) { toast(s); saveRealm(); renderAll(); } return; }
-  if (name === "elci") return G.court ? elciModal() : null;
+  if (name === "elci") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return elciModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("elci"); }
+  if (name === "elci-tam") return elciModal();
+  if (name === "el-ver") return elciBas(arg);
+  if (name === "el-un") { sound("tap"); return toast(unvanSoz(G, arg)); }
   if (name === "ist") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return istModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("ist"); }
   if (name === "ist-tam") return istModal();
   if (name === "cz-sec") { gizliSec(arg); renderSayfa(); const k = document.querySelector(".cz .al-k"); if (k) k.scrollIntoView({ block: "nearest" }); return; }
@@ -1735,6 +1745,7 @@ export function initRealmUI() {
   root.addEventListener("click", e => {
     const hm = e.target.closest("[data-hrm]"); if (hm) return haremBas(hm); if (maliBas(e) || ocakBas(e)) return;
     const mq = e.target.closest("[data-mev]"); if (mq) return mevsimBas(mq.dataset.mev);
+    const eq = e.target.closest("[data-elc]"); if (eq) return elciBas(eq.dataset.elc);
     const iq = e.target.closest("[data-ist]"); if (iq) return istBas(iq.dataset.ist);
     const rp = e.target.closest("[data-rwp]"); if (rp) { const [k, id] = rp.dataset.rwp.split(":"); return courtAct(k, id); }
     if (pnClick(e)) return;
@@ -1767,7 +1778,7 @@ export function initRealmUI() {
     const eyd = e.target.closest("[data-eyd]"); if (eyd) { sound("page"); eyDetail(eyd.dataset.eyd); return; }
     const ey_ = e.target.closest("[data-ey]"); if (ey_) { const [k, id] = ey_.dataset.ey.split(":"); const r = eyaletAct(G, k, id); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); if (k === "sey") eyaletModal(); else eyDetail(id); return; }
     const cp = e.target.closest("[data-rwp]"); if (cp) { const [k, id] = cp.dataset.rwp.split(":"); courtAct(k, id); return; }
-    const el_ = e.target.closest("[data-elc]"); if (el_) { const r = elciAct(G, el_.dataset.elc); if (r.scene) { closeModal(); sound("chime"); return showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); } if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); elciModal(); return; }
+    const el_ = e.target.closest("[data-elc]"); if (el_) { elciBas(el_.dataset.elc); return; }
     const is_ = e.target.closest("[data-ist]"); if (is_) { istBas(is_.dataset.ist); return; }
     const mv_ = e.target.closest("[data-mev]"); if (mv_) { mevsimBas(mv_.dataset.mev); return; }
     const en_ = e.target.closest("[data-end]"); if (en_) { const d = en_.dataset.end, i = d.indexOf(":"); const r = enderunAct(G, d.slice(0, i), d.slice(i + 1)); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); enderunModal(); return; }

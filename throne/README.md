@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.97.0: Elçiler Yokuşu
+
+- **Elçiler Yokuşu (padişahlık, Devlet > Elçiler):** Galata sırtında her yabancı elçinin kendi memleketine benzeyen bir konağı var. Atlı elçini tutup bir konağa sürüklersin; yokuşu çıkar, kapıda ya karşılanır ya geri çevrilir.
+- İlişki konaktan okunur: dost konağın pencereleri ışıl ışıldır, sancağı dalgalanır. Savaştığın devletin konağı tahtayla çakılıdır. Dokununca elçisi kendi diliyle laf atar.
+- Kapıda mektupla bekleyen elçiyi divan kapısına sürükleyince huzura çıkar. Gökteki hilal bayram yaklaştıkça dolar.
+- Unvanlar artık madalya: dolan çember ne kadar kaldığını gösterir. Eski ayrıntılı pencere "Defter" düğmesinde.
+
 ## 1.96.0: Harman
 
 - **Harman (padişahlık, her ağustos):** harman sahnesinde "Harmana in, orağı sen salla" seçeneği var. Parmağın orak olur: başakların üstünden kaydır, biç.

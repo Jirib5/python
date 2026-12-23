@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 1.96.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
+Son güncelleme: 2026-12-23, sürüm 1.97.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.97.0 (lucid-dirac): **Elçiler Yokuşu (`elcisayfa.js`).** `SEK.elci` sayfası; kanvas `#ey-cv`, 400×300 düzlem, `YER` altı konak, `SIRA` devlet sırası, `U.sayfa` sayfa. Sürükleme `act("el-ver", "gonder:ven" | "cagir")` → `elciBas(k)` (düğmeler de `data-elc` ile aynı yere gider). Başarılı gönderide bildirim çıkmaz, sonucu `elciOldu(g, k, fark)` sahnede oynatır. Eski pencere `act("elci-tam")`. Test kancası `window.__ey`.
 - 1.96.0 (lucid-dirac): **Harman (`harman.js`).** `mevsim.js` `harvestScene` içindeki `{ oyun: "harman" }` seçimi açar; beklenen kazanç `M.hb`'de durur, `harmanYaz(g, p)` ambara yazar (p 0–3 → ×0,85 / 1 / 1,15 / 1,35). Kök `#ob`. Başaklar `tuval()` ile bir kez çizilir. `kes(ax, ay, bx, by)` parmağın çizgisini öbeklerin gövdesiyle karşılaştırır; klavyede boşluk ve oklar bir sıra biçer. Test kancası `window.__hm`.
 - 1.95.0 (lucid-dirac): **Ambar sayfası (`ambarsayfa.js`).** Yaşayan sayfa modeli: `sek = "ambar"`, `act("mevsim")` sayfayı, `act("mevsim-tam")` eski pencereyi açar. Kurallar `mevsim.js`'te; bütün düğmeler ve sürüklemeler `realmui.js` `mevsimBas(k)` üzerinden `mevsimAct`'e gider. Serçe kovmak ayda bir kez 0,2 zahire kurtarır (`M.kusAt`). Test kancası `window.__am`.
 - 1.94.0 (lucid-dirac): **Sır Duvarı (`sirduvar.js`).** Odada, 3. günden sonra; kayıt `S.w.sirduvar = { bag, son, bitti, kuz, kn }`. `ESYA` dokuz sırrı `<ad>_bitti` sayaçlarından okur, `BAG` hangi eşyaların bağlandığını tutar. En az dört bağ, `kuyu_bitti` ve bağlanabilen bütün iplerle `baskinVar()` 20.30–23.20 arasında açılır: `duvarAc("baskin")` → `swordDuel({ oda, rakipLook, laf, sesi })` → `sonu()`. `siyah_yuzuk` sayacı beş günde bir kuzgun mektubu getirir. Test kancası `window.__sd`.

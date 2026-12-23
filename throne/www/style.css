@@ -3189,8 +3189,8 @@ li.star.sd-parla { animation: sdparla .7s ease 2; border-radius: 14px; }
 #kb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .kb-b { display: flex; gap: 6px; } .kb-b span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; border-radius: 10px; background: rgba(20, 4, 8, .4); } .kb-b .sm { width: 17px; height: 17px; stroke: var(--gold); } .kb-b b { font: 700 16px var(--sans); color: var(--gold-hi); } .kb-b small { font-size: 12px; color: var(--beige); }
 .kb .al-d { flex: 1 1 104px; } .al-d.kb-kan { background: rgba(150, 16, 24, .35); box-shadow: inset 0 0 0 1px rgba(255, 110, 90, .55); }
-@media (orientation: landscape) { html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts { bottom: auto !important; top: calc(82px + var(--st, 0px)) !important; } }   /* alttaki eşyaların üstünü örtmesin */
-html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts .toast { pointer-events: none; }
+@media (orientation: landscape) { html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="elci"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts { bottom: auto !important; top: calc(82px + var(--st, 0px)) !important; } }   /* alttaki eşyaların üstünü örtmesin */
+html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek="ambar"], [data-sek="elci"], [data-sek="hazine"], [data-sek="ocak"], [data-sek="harem"])) #toasts .toast { pointer-events: none; }
 
 /* ---- Gizli oda (1.91) ---- */
 #cz-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -3203,3 +3203,10 @@ html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek
 .am-k { display: flex; align-items: center; gap: 10px; } .am-k > img { width: 52px; height: 52px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(232, 194, 122, .6); } .am-k > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .am .al-o:has(em) { grid-template-columns: 20px auto 1fr auto; } .am .al-o em { flex: none; font: 700 12.5px var(--sans); color: var(--gold-hi); }
 .am .ks-ay { left: auto; right: 8px; transform: none; }
+
+/* ---- Elçiler Yokuşu (1.97) ---- */
+#ey-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.ey-s { display: flex; align-items: center; gap: 9px; min-height: 30px; font-size: 15px; color: var(--cream); } .ey-s > .sm { width: 20px; height: 20px; flex: none; stroke: var(--gold); } .ey-s > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; } .ey-s > u { text-decoration: none; font: 700 14px var(--sans); color: var(--gold-hi); } .ey-s.sav > .sm { stroke: #ff9a86; }
+.ey-p { font: 700 12.5px var(--sans); color: var(--cream); padding: 3px 9px 3px 7px; border-radius: 99px; background: rgba(20, 4, 8, .45); border-left: 5px solid var(--r); }
+.ey-m { display: flex; flex-wrap: wrap; gap: 7px; } .ey-m button { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle, #2c0a14 62%, transparent 64%), conic-gradient(var(--gold) var(--k), rgba(255, 236, 200, .16) 0); } .ey-m .sm { width: 21px; height: 21px; stroke: rgba(255, 236, 200, .5); } .ey-m .on { background: radial-gradient(circle at 35% 30%, #ffe9a8, #d8a238 55%, #8a5a14); } .ey-m .on .sm { stroke: #4a1a10; } .ey-m .kot { background: radial-gradient(circle at 35% 30%, #c86a5a, #6a1a1a); } .ey-m .kot .sm { stroke: #ffd8c8; } .ey-m button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.ey .al-d.ey-df { flex: 0 1 110px; }
