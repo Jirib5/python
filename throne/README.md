@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.85.0: Sır sandığı
+
+- **Sır sandığı:** dördüncü günden sonra yatağının altında bir sandık belirir. Dört gün, dört kilit, hepsi parmakla: halkaları çevirip gözü tamamla, aynalarla mum ışığını aya taşı, kalp atışını dinleyip şifreyi bul (iğneye dikkat), kırık aynayı parça parça birleştir. Her kilitten bir ipucu çıkar; aynadaki yüz son sırrı söyler.
+- Bir işin sonucu yatay telefonda artık yarım satırda kesilmiyor.
+
 ## 1.84.0: Yangın gecesi
 
 - **Yangın gecesi:** İstanbul yanınca "Yangının başına geç" seçilebilir. Basılı tuttuğun yere tulumbacılar su sıkar; sağlam eve dokunursan yıkılır ve ateşin yolu kesilir; uçan köze dokununca söner; pencereden el sallayan, su yetişirse kurtulur. Rüzgâr döner, su biter, yağmur gelene kadar dayanırsın.

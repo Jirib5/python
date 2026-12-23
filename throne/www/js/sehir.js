@@ -178,7 +178,7 @@ SCENES.sehir = () => {
     void r; closeScene();
   };
   sc.leave = goBack;   // şehirden saraya kendi yolundan dönülür
-  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };
+  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.sonuc = 1; sc.menu(); };
 
   const walkTo = id => async () => {
     setSpot(id);   // gideceğin yerin sokağında yürürken görünürsün

@@ -106,7 +106,7 @@ const EXIT_RE = /^(Ayrıl|Geri|Geri dön|Vazgeç|Cancel|Never mind)$|^(Leave|Bac
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   sc.setText = t => {
-    sc.text = t;
+    sc.text = t; sc.sonuc = 0;
     const parts = splitNarr(t), g = $("sc-gains");
     // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
     dialogReset();
@@ -143,7 +143,7 @@ export function makeScene(def) {
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
     $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
-    const nr = $("sc-narr"); nr.classList.remove("kis"); if (acts.length > 2 && innerHeight < 520 && nr.offsetHeight > 72) { nr.classList.add("kis"); nr.onclick = () => nr.classList.toggle("kis"); } else nr.onclick = null;
+    const nr = $("sc-narr"); nr.classList.remove("kis"); if (acts.length > 2 && innerHeight < 520 && nr.offsetHeight > (sc.sonuc ? 150 : 72)) { nr.classList.add("kis"); nr.onclick = () => nr.classList.toggle("kis"); } else nr.onclick = null;
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
@@ -406,7 +406,7 @@ function gardenScene() {
     return out;
   };
   sc.menu = menu;
-  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); menu(); };
+  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.sonuc = 1; menu(); };   // bir işin sonucu: kısaysa kesilmeden görünür
   async function sit() {
     const r = await sc.run({ title: _t("Havuzun yanında oturuyorsun"), minutes: 20, kind: "sakin", mental: -3, physical: 0, traits: { sabir: .4, gozlem: .2 }, rep: "havuz" });
     let t = _t("Mermer kenara oturup fıskiyenin sesini dinliyorsun. Düşüncelerin yavaşlıyor.");

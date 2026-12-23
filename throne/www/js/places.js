@@ -107,7 +107,7 @@ function placeScene(id, def) {
     list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true });
     sc.setChoices(list);
   };
-  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.menu(); };
+  sc.after = (text, r) => { sc.setText(r ? withGains(text, r) : text); sc.sonuc = 1; sc.menu(); };
   sc.onMinute = () => {
     if (sc.busy || closing || !pl.hours) return;
     if (!isBetween(pl.hours[0], pl.hours[1])) {
