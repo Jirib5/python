@@ -197,6 +197,6 @@ sceneExtras.push((sc, yer) => yer !== "avlu" || !kurtVar() ? null : { text: K() 
 let soylendi = -1;
 minuteListeners.push(m => {   // gece bir kez haber ver; bittikten sonra susar
   if (m < 1215 || m > 1360 || !kurtVar() || K() && K().bitti || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
-  callout({ key: "kurt", kind: "call", kicker: _t("Gece"), title: [_t("Yaralı ulak: \"Mektup handa kaldı!\""), _t("Ormanda gümüş maskeli bir süvari var"), _t("Ormandan tek bir uluma geldi")][n], art: cagriArt, buttons: [{ text: _t("Atına bin"), main: true, fn: () => { R.kurt = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Bu gece değil"), fn: () => {} }] });
+  callout({ key: "kurt", kind: "call", ses: { f0: 122, boy: 1, nefes: .6, cizi: .3, hiz: 1.05, titrek: .3 }, kicker: _t("Gece"), title: [_t("Yaralı ulak: \"Mektup handa kaldı!\""), _t("Ormanda gümüş maskeli bir süvari var"), _t("Ormandan tek bir uluma geldi")][n], art: cagriArt, buttons: [{ text: _t("Atına bin"), main: true, fn: () => { R.kurt = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Bu gece değil"), fn: () => {} }] });
 });
 export const KURT_TEST = { GECE, gece, cagriArt, sonArt };

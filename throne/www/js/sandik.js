@@ -180,7 +180,7 @@ async function kat() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("sandik_bitti"); earn(30, _t("Sır sandığı")); growTrait("cesaret", 1.5); journal(_t("Sandığı büyükannem Hürrem yaptırmış. Aynada kendimi yaşlı ve kavuklu gördüm."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "sandik_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Aynadaki yüz"), text: _t("Yüz seninki, ama saçı ağarmış. Sen gülümsemeden o gülümsedi. Arkada bir yazı: \"Tahta oturacak torunuma. Büyükannen Hürrem.\""), art: sonArt, buttons: [
+  return new Promise(ver => callout({ key: "sandik_son", ses: { f0: 176, boy: 1.13, nefes: .6, cizi: .25, hiz: .72, titrek: .25 }, kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Aynadaki yüz"), text: _t("Yüz seninki, ama saçı ağarmış. Sen gülümsemeden o gülümsedi. Arkada bir yazı: \"Tahta oturacak torunuma. Büyükannen Hürrem.\""), art: sonArt, buttons: [
     { text: _t("Ona elini uzat"), main: true, fn: () => { growTrait("cesaret", 2.5); ver(_t("Cam buz gibiydi. Karşıdaki el, seninkinden bir an önce uzandı.\n\nMum sönerken kulağında bir ses: \"Geç kalma.\"")); } },
     { text: _t("\"Ne biliyorsun?\" diye sor"), fn: () => { growTrait("siyasi", 2.5); ver(_t("Dudakları kıpırdadı, ses çıkmadı. Buğulanan cama tek kelime yazdı: \"Mühür.\"\n\nOnu bir yerlerde arıyorlar.")); } },
     { text: _t("Aynanın üstünü ört"), fn: () => { growTrait("sabir", 2.5); ver(_t("Örtü indi. Ama gece boyunca kumaşın altında bir ışık yandı.\n\nBazı cevaplar vaktini bekler.")); } },

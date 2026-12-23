@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.94.0: Sır Duvarı
+
+- **Sır Duvarı (şehzade dönemi):** odandaki perdenin ardında gizli bir duvar var. Çözdüğün dokuz sırrın eşyaları buraya asılıyor; çözülmeyenlere dokununca nereye, ne zaman gideceğini söylüyor.
+- Mumu gezdir: eşyaların altındaki gizli işaretler kızarır. Aynı işareti taşıyan iki eşyanın arasına kırmızı ip ger.
+- Bütün ipler tek adama varır: Mühürdar. O gece odana gelir. Karanlıkta yüzüğünün parıltısını yakala, sonra kılıcını çek.
+- Son karar senin: babana teslim et, siyah yüzüğü tak ya da onu affet. Yüzüğü takarsan kuzgunlar sana mektup getirir.
+- Sır çözülünce dervişin, Hoca'nın, Hürrem'in ve Mühürdar'ın sözleri kendi sesleriyle okunuyor.
+
 ## 1.93.0: Kör Kuyu
 
 - **Kör Kuyu (şehzade dönemi):** gece avludaki kuyu adını fısıldıyor. Fenerle iple aşağı in; kirişlerin, ızgaraların, yarasaların, duvardan uzanan ellerin arasından süzül.

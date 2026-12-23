@@ -177,7 +177,7 @@ async function in1() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("dehliz_bitti"); growTrait("cesaret", 2); journal(_t("Kalenin altında Yakup Bey'in taşa yazdırdığı vasiyeti duruyor. Son bekçisi yaşlı bir derviş."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "dehliz_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Taşın bekçisi"), text: _t("\"Kırk yıldır beklerim. Bu taş, Yakup Bey'in sözüdür: bu şehirde kimse aç yatmayacak.\""), art: sonArt, buttons: [
+  return new Promise(ver => callout({ key: "dehliz_son", ses: "dervis", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Taşın bekçisi"), text: _t("\"Kırk yıldır beklerim. Bu taş, Yakup Bey'in sözüdür: bu şehirde kimse aç yatmayacak.\""), art: sonArt, buttons: [
     { text: _t("Sözü ben tutarım"), main: true, fn: () => { growTrait("sosyal", 4); growTrait("siyasi", 2); addCounter("yetim"); ver(_t("Elini taşa koydun. Derviş ilk kez gülümsedi.\n\nErtesi gün imaretin kazanı iki kat kaynadı.")); } },
     { text: _t("Taşı gün ışığına çıkar"), fn: () => { changeRel("baba", "saygi", 10); changeRel("hoca", "saygi", 6); earn(80, _t("Yakup Bey'in taşı")); ver(_t("Taş, medresenin duvarına kondu. Bütün Kütahya okumaya geldi.\n\nDerviş artık güneşte oturuyor.")); } },
     { text: _t("Sır olarak kalsın"), fn: () => { growTrait("gozlem", 3); growTrait("cesaret", 2); changeRel("hoca", "guven", 5); ver(_t("Kapıyı kendi elinle kapattın. Derviş sana meşalesini verdi.\n\n\"Artık bekçi sensin,\" dedi.")); } },

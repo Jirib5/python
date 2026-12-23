@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 1.93.0 (lucid-dirac dalı; funny-archimedes 1.92.0 alındı).
+Son güncelleme: 2026-12-23, sürüm 1.94.0 (lucid-dirac dalı; funny-archimedes 1.92.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,8 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.94.0 (lucid-dirac): **Sır Duvarı (`sirduvar.js`).** Odada, 3. günden sonra; kayıt `S.w.sirduvar = { bag, son, bitti, kuz, kn }`. `ESYA` dokuz sırrı `<ad>_bitti` sayaçlarından okur, `BAG` hangi eşyaların bağlandığını tutar. En az dört bağ, `kuyu_bitti` ve bağlanabilen bütün iplerle `baskinVar()` 20.30–23.20 arasında açılır: `duvarAc("baskin")` → `swordDuel({ oda, rakipLook, laf, sesi })` → `sonu()`. `siyah_yuzuk` sayacı beş günde bir kuzgun mektubu getirir. Test kancası `window.__sd`.
+**Duyuruda ses.** `callout({ ses })`: tırnak içindeki sözü verilen kişi ya da hazır ses okur.
 - 1.93.0 (lucid-dirac): **Kör Kuyu (`kuyu.js`).** Avlu, 20.00–23.15, 6. günden sonra, günde bir, üç gece; kayıt `S.w.kuyu = { n, son, bitti }`. Tünel yukarıdan çizilir: `P(x, y, d)`, şehzade d = 1'de. Engeller `dizi(n)` ile dizilir, `carpar(e, x, y)` çarpışmayı, `kac(e)` güvenli yerleri verir. Evreler: in, dip, kac, bitti. Test kancası `window.__ky`. Fısıltı `konus(ad, FISILTI)`. Titreşim her oyunda `titre()` ile (`navigator.vibrate` doğrudan çağrılmaz).
 - 1.92.0 (funny-archimedes): **Ses sistemi, tahta oyunları ve Karagöz perdesi yeniden yazıldı.** Dosya yok, hepsi kodla üretilir.
   - `miks.js` dört kanal (efekt, ortam, ses, muzik), yerin yankısı (`YERI`), konuşurken arka planı kısma (`kis`). `tini.js` tek vuruşluk sesler, `doku.js` sürekli dokular, `seslendir.js` çalar (`cal`, `dongu`), `calgi.js` ney/ut/kanun.

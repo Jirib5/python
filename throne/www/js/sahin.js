@@ -159,7 +159,7 @@ async function in1() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("sahin_bitti"); growTrait("gozlem", 2); journal(_t("Kuzgunun mektubunu şahinim yakaladı: sarayda biri her günümü yazıyor."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "sahin_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Kuzgunun mektubu"), text: _t("\"Şehzade bugün de okudu, ok attı, güldü. Korkulacak kadar iyi yetişiyor.\""), art: sonArt, buttons: [
+  return new Promise(ver => callout({ key: "sahin_son", ses: { f0: 84, boy: .93, nefes: .7, cizi: .45, hiz: .8 }, kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Kuzgunun mektubu"), text: _t("\"Şehzade bugün de okudu, ok attı, güldü. Korkulacak kadar iyi yetişiyor.\""), art: sonArt, buttons: [
     { text: _t("Mektubu değiştir"), main: true, fn: () => { growTrait("siyasi", 3); ver(_t("Yeni mektupta tek satır var: \"Şehzade bugün uyudu.\"\n\nKuzgun, yalanını İstanbul'a taşıdı.")); } },
     { text: _t("Babama götür"), fn: () => { changeRel("baba", "guven", 9); growTrait("sosyal", 1); ver(_t("Baban mührü tanıdı ve mumu söndürdü.\n\n\"Bunu gördüğünü kimse bilmesin.\"")); } },
     { text: _t("Yak gitsin"), fn: () => { growTrait("cesaret", 3); growTrait("gozlem", 1); ver(_t("Kâğıt yandı. Külünü rüzgâr aldı.\n\nO gece kalenin üstünden kuzgun geçmedi.")); } },

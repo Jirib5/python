@@ -5,6 +5,7 @@ import { _t, isEN } from "./i18n.js";
 import { R } from "./state.js";
 import { esc } from "./util.js";
 import { sfx } from "./audio.js";
+import { konus, sus } from "./konus.js";
 
 const Q = [];
 let cur = null;
@@ -33,7 +34,7 @@ export function callout(o) {
 // Yeni görev ayrıca süren sahnenin bitmesini bekler.
 const vis = id => { const d = document.getElementById(id); return !!d && !d.hidden; };
 let wait = 0;
-const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || !!document.getElementById("shelf") || !!document.getElementById("tk") || !!document.getElementById("dz") || !!document.getElementById("gk") || !!document.getElementById("sh") || !!document.getElementById("ku") || !!document.getElementById("sn") || !!document.getElementById("ay") || !!document.getElementById("ky") || !!document.getElementById("dl") || !!document.getElementById("ys") || !!document.getElementById("hz") || !!document.getElementById("oc") || !!document.getElementById("gl") || (o.kind === "new" && !!R.scene);
+const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || !!document.getElementById("shelf") || !!document.getElementById("tk") || !!document.getElementById("dz") || !!document.getElementById("gk") || !!document.getElementById("sh") || !!document.getElementById("ku") || !!document.getElementById("sn") || !!document.getElementById("ay") || !!document.getElementById("ky") || !!document.getElementById("sd") || !!document.getElementById("dl") || !!document.getElementById("ys") || !!document.getElementById("hz") || !!document.getElementById("oc") || !!document.getElementById("gl") || (o.kind === "new" && !!R.scene);
 export const calloutOpen = () => !!cur || Q.length > 0;
 
 function next() {
@@ -52,6 +53,8 @@ function next() {
   d.className = "co-" + k;
   // her duyuru türünün kendi sesi var: kulak zamanla tanır (1.15)
   if (cur.sound !== false) sfx({ new: "gorev", done: "tamam", gold: "altin" }[k] || "", 1);
+  // tırnak içindeki sözü sahibi kendi sesiyle söyler (ses: kişi kimliği ya da hazır ses)
+  if (cur.ses) { const m = [...String(cur.text || cur.title).matchAll(/["“]([^"”]+)["”]/g)].map(x => x[1]).join(" "), me = cur; if (m) setTimeout(() => cur === me && konus(m, me.ses), 700); }
   d.innerHTML = `<div class="co-card">`
     + (kicker ? `<p class="co-kick">${esc(kicker)}</p>` : "")
     + `<h2>${esc(cur.title || "")}</h2>`
@@ -72,6 +75,7 @@ function next() {
   if (f) setTimeout(() => f.focus(), 60);
 }
 function close() {
+  if (cur && cur.ses) sus();
   const d = el(); d.hidden = true; cur = null;
   setTimeout(next, 120);
 }
