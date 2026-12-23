@@ -1230,7 +1230,7 @@ function courtModal0() {
     + (H && H.alive ? ring(H.sad, goodCol(H.sad), "🛡", _t("Has oda")) : ring(0, "#d0574a", "🛡", _t("Has oda boş")))
     + ring(d, goodCol(d), "🛡", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
   const rows = alivePashas(G).map(pashaCard).join("");
-  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">✝ ${esc(PASHAS[id].short)}</span>`).join("");
+  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">🪦 ${esc(PASHAS[id].short)}</span>`).join("");
   const P = palaceParts();
   modal(_t("Divan-ı Hümayun"), `<div class="pn">${head}${hub("divan", [
     { id: "pad", icon: "👑", label: _t("Padişah"), html: P.pad },

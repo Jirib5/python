@@ -181,7 +181,7 @@ export function denemeOyna(o, tur = "hilal", pk = []) { const M = meydanKur(o); 
 
 // ============================================================ ekran
 const CSS = `
-#my{position:fixed;inset:0;z-index:2147481000;background:#1a0a06;color:#F4E7CC;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;font-family:"Cormorant Garamond",Georgia,serif}
+#my{position:fixed;inset:0;z-index:2147481000;background:#1a0a06;color:#F4E7CC;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;font-family:var(--serif)}
 #my canvas{position:absolute;inset:0;width:100%;height:100%}
 #my .my-u{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;align-items:center;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;padding:4px 16px;border-radius:12px;background:rgba(24,6,8,.82);font-size:18px;font-weight:600;white-space:nowrap}
 #my .my-u b{color:#E8C27A}

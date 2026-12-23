@@ -20,7 +20,7 @@ const Y = {
   at: '<path d="M7 21c0-6 1-8-1-9l-3 1-1-3 6-6 1-2 2 2c5 0 9 4 9 10v7"/><path d="M8 8h.5M12 5c2 2 3 5 2 8"/>',
   firca: '<path d="M4 9h16v5H4z"/><path d="M6 14v4M9 14v4M12 14v4M15 14v4M18 14v4M8 9c0-5 8-5 8 0"/>',
   yem: '<path d="M7 9h10l2 11H5z"/><path d="M9 9c0-4 6-4 6 0"/><path d="M12 12v5M10 14l2-1 2 1"/>',
-  av: '<path d="M8 21l4-10 4 10"/><path d="M12 11C9 11 8 9 8 6M12 11c3 0 4-2 4-5M8 8L5 7M8 6L6 3M16 8l3-1M16 6l2-3"/>',
+  av: '<path d="M12 21.500c-1.900 0-3-2-3-4.500s1.100-4 3-4 3 1.500 3 4-1.100 4.500-3 4.500z"/><path d="M10 13.500C7 12 5.500 8.500 6 3M6 8L2.800 6.500M7.200 11L3 11.500M14 13.500c3-1.500 4.500-5 4-10.500M18 8l3.200-1.500M16.800 11l4.200.5"/>',
   agac: '<path d="M12 21v-8"/><path d="M12 14c-5 1-8-2-7-5 0-3 3-3 3-3 1-4 7-4 8 0 0 0 3 0 3 3 1 3-2 6-7 5z"/>',
   lale: '<path d="M12 21v-9"/><path d="M7 4l2.5 2L12 3l2.5 3L17 4c1 5-1 8-5 8S6 9 7 4z"/><path d="M12 19c-4 0-5-3-5-5 3 0 5 2 5 5zM12 19c4 0 5-3 5-5-3 0-5 2-5 5z"/>',
   ayak: '<path d="M7 4c2 0 3 2 3 5s-1 4-3 4-3-1-3-4 1-5 3-5zM5 16h4c0 3-4 3-4 0z"/><path d="M17 8c2 0 3 2 3 5s-1 3-3 3-3 0-3-3 1-5 3-5zM15 19h4c0 3-4 3-4 0z"/>',
@@ -31,7 +31,7 @@ const Y = {
   sir: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L20 20M17 17l2-2M14.5 14.5l2-2"/>',
   kulak: '<path d="M7 9c0-4 3-6 6-6s5 3 5 6c0 4-4 5-4 8 0 2-1 4-3 4s-3-1-3-3"/><path d="M10 9c0-2 1-3 3-3s2 2 2 3c0 2-2 2-3 4"/>',
   hediye: '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7C9 7 7 6 7 4.500 7 2 11 3 12 7c1-4 5-5 5-2.500C17 6 15 7 12 7z"/>',
-  kese: '<path d="M9 7h6l3 7c1 4-2 7-6 7s-7-3-6-7z"/><path d="M8 3h8l-1 4H9zM12 11v6M10 13h4"/>',
+  kese: '<path d="M9 7h6l3 7c1 4-2 7-6 7s-7-3-6-7z"/><path d="M8 3h8l-1 4H9z"/><circle cx="12" cy="14" r="2.3"/>',
   sifa: '<path d="M8 3h8M9 3v5l-4 8c-1 3 1 5 3 5h8c2 0 4-2 3-5l-4-8V3"/><path d="M7 14h10"/>',
   hamam: '<path d="M4 14h16l-2 6H6z"/><path d="M8 11c-2-2 2-3 0-6M12 11c-2-2 2-3 0-6M16 11c-2-2 2-3 0-6"/>',
   sofra: '<path d="M3 11h18l-3 3H6zM8 14l-2 6M16 14l2 6"/><path d="M7 11c0-3 4-3 4 0M13 11V7h4v4"/>',
@@ -40,7 +40,7 @@ const Y = {
   divan: '<path d="M4 20h16M6 20v-9h12v9M4 11l8-7 8 7z"/><path d="M12 11v9"/><circle cx="12" cy="8" r="1"/>',
   fener: '<path d="M9 6h6l2 4v7H7v-7zM10 3h4v3h-4zM7 20h10"/><path d="M12 15c-2-1-1-3 0-4 1 1 2 3 0 4z"/>',
   goz: '<path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/>',
-  tac: '<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.300 1-4 3-4.500"/>',
+  tac: '<path d="M3.500 13.500c-.8-5 3.500-8 8.500-8s9.300 3 8.500 8c-.5 3-4 4.300-8.500 4.300s-8-1.300-8.500-4.300z"/><path d="M4.300 10.500c5 2.600 10.500 1 13.700-3.200M3.700 14.300c6 2.400 13.300.3 16.300-4.600"/><path d="M12 5.500c-1.600-2-.8-3.900 1.700-4.700 1.200 1.700.6 3.700-1.700 4.700z"/><path d="M7.500 17.300v3c2.700 1.300 6.300 1.300 9 0v-3"/>',
   ney: '<path d="M4 20L18 4l2 2L6 21z"/><circle cx="9" cy="15.500" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="15" cy="8.700" r=".6"/>',
   sandik: '<path d="M3 10c0-4 2-5 4-5h10c2 0 4 1 4 5v9H3zM3 11h18M10 11v3h4v-3"/>',
   gemi: '<path d="M3 16h18l-3 4H6zM12 3v13M12 4l7 9h-7M12 7l-6 6h6"/>',
@@ -51,13 +51,21 @@ const Y = {
   yildiz: '<path d="M12 2l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7L2 9.500 9 9z"/>',
   cekic: '<path d="M4 8l5-5 5 5-3 3zM10 9l10 10-2 2L8 11z"/>',
   terazi: '<path d="M12 3v17M7 20h10M4 7h16M4 7l-2.500 6h5zM20 7l-2.500 6h5z"/>',
-  kalkan: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 7v10M8 11h8"/>',
+  kalkan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.7"/><path d="M12.0 9.3Q12.4 5.6 17.5 4.9M13.9 10.1Q16.8 7.8 20.9 10.9M14.7 12.0Q18.4 12.4 19.1 17.5M13.9 13.9Q16.2 16.8 13.1 20.9M12.0 14.7Q11.6 18.4 6.5 19.1M10.1 13.9Q7.2 16.2 3.1 13.1M9.3 12.0Q5.6 11.6 4.9 6.5M10.1 10.1Q7.8 7.2 10.9 3.1"/>',
   basak: '<path d="M12 21V8"/><path d="M12 8c-2-1-2-4 0-6 2 2 2 5 0 6zM12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 18c-3 0-4-2-4-4 3 0 4 2 4 4zM12 18c3 0 4-2 4-4-3 0-4 2-4 4z"/>',
   kumsaati: '<path d="M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9"/><path d="M9 19h6"/>',
   el: '<path d="M8 21c-1-3-3-5-4.500-7.500-.8-1.500 1.200-2.700 2.300-1.300L8 14V5.500a1.300 1.300 0 0 1 2.600 0V11V4a1.300 1.300 0 0 1 2.600 0v7V5a1.300 1.300 0 0 1 2.600 0v6.500V7.500a1.300 1.300 0 0 1 2.600 0V15c0 3-1 4.500-2 6z"/>',
+  parmak: '<path d="M9.300 21.500c-1-3-3.300-4.700-4.800-7.200-.7-1.300 1-2.300 2-1.200l2.300 2.400V6a1.500 1.500 0 0 1 3 0v5.500l5.200 1.500c1.500.4 2 1.500 1.700 3l-1.200 5.500"/><path d="M5.300 6.500a5 5 0 1 1 10 0"/>',
   baklava: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8l4 4-4 4-4-4z"/>',
 };
 export const simgeSvg = (ad, cls = "") => `<svg class="sm${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${Y[ad] || Y.baklava}</svg>`;
+// tuvale simge: koyu kenarlı çizgi, her zeminde okunur ("buraya dokun" parmağı, onay işareti…). x, y: ortası
+const P2 = {};
+export function simgeCiz(c, ad, x, y, boy, renk = "#ffe9b0") {
+  let p = P2[ad];
+  if (!p) { p = P2[ad] = new Path2D(); for (const m of Y[ad].matchAll(/<path d="([^"]+)"|<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)) { if (m[1]) p.addPath(new Path2D(m[1])); else { p.moveTo(+m[2] + +m[4], +m[3]); p.arc(+m[2], +m[3], +m[4], 0, Math.PI * 2); } } }
+  c.save(); c.translate(x - boy / 2, y - boy / 2); c.scale(boy / 24, boy / 24); c.lineCap = c.lineJoin = "round"; c.strokeStyle = "rgba(20,8,6,.78)"; c.lineWidth = 4.6; c.stroke(p); c.strokeStyle = renk; c.lineWidth = 2; c.stroke(p); c.restore();
+}
 // yazıdan simge: söz listeleri simgesoz.js'te, her dil için ayrı
 export const simgeAd = m => sozSimge(m) || "baklava";
 // kişinin yüzü: bir kez çizilir, saklanır

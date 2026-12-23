@@ -19,10 +19,10 @@ export function tutulmaYaz(g, p) {
   return [["⭐", _t("Şan"), [-1, -3, 4, 10][p]], ["👥", _t("Halk"), [-1, -4, 5, 12][p]]];
 }
 const CSS = `
-#tt{position:fixed;inset:0;z-index:2147480440;background:#0a0a1c;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
+#tt{position:fixed;inset:0;z-index:2147480440;background:#0a0a1c;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
 #tt canvas{position:absolute;inset:0;width:100%;height:100%}
 #tt .tt-a{position:absolute;left:0;right:0;bottom:0;padding:46px 12px max(16px,env(safe-area-inset-bottom));background:linear-gradient(rgba(20,8,26,0),rgba(20,8,26,.82) 45%);display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;animation:ttg .6s}@keyframes ttg{from{opacity:0;transform:translateY(20px)}}#tt .tt-a b{flex-basis:100%;text-align:center;font-size:clamp(23px,6vw,32px);color:#fff0c4;text-shadow:0 2px 8px #000,0 0 14px #000}#tt .tt-a span{background:rgba(24,14,30,.88);border-radius:99px;padding:8px 14px;font-size:19px;font-weight:700}#tt .tt-a em{font-style:normal;color:#b8e08a}#tt .tt-a em.k{color:#ff9a84}
-#tt button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#tt button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
+#tt button{font:700 20px var(--serif);color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#tt button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 `;
 let cur = null;
 export const tutulmaOn = () => !!cur;

@@ -7,6 +7,7 @@ import { clamp } from "./util.js";
 import { sound } from "./audio.js";
 import { person } from "./life.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, SON = 150;
 export const kanatBedel = g => scaledCost(g, 3);
@@ -18,11 +19,11 @@ export function kanatYaz(g, r) {
   return [["⭐", _t("Şan"), p], ["👥", _t("Halk"), r.ok ? 6 : 2]];
 }
 const CSS = `
-#kn{position:fixed;inset:0;z-index:2147480440;background:#f0b070;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
+#kn{position:fixed;inset:0;z-index:2147480440;background:#f0b070;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
 #kn canvas{position:absolute;inset:0;width:100%;height:100%}
 #kn .kn-u{position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));width:min(56vw,380px);height:28px;pointer-events:none}#kn .kn-u i{position:absolute;left:0;right:0;top:12px;height:5px;border-radius:9px;background:rgba(60,26,30,.4)}#kn .kn-u span{position:absolute;top:0;font-size:20px;line-height:28px;transform:translateX(-50%)}
 #kn .kn-a{position:absolute;left:0;right:0;bottom:0;padding:46px 12px max(16px,env(safe-area-inset-bottom));background:linear-gradient(rgba(20,8,26,0),rgba(20,8,26,.82) 45%);display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;animation:kng .6s}@keyframes kng{from{opacity:0;transform:translateY(20px)}}#kn .kn-a b{flex-basis:100%;text-align:center;font-size:clamp(23px,6vw,32px);color:#fff0c4;text-shadow:0 2px 8px #000}#kn .kn-a span{background:rgba(24,14,30,.88);border-radius:99px;padding:8px 14px;font-size:19px;font-weight:700}#kn em{font-style:normal;color:#b8e08a}#kn em.k{color:#ff9a84}
-#kn button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#kn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#kn button{font:700 20px var(--serif);color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#kn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 `;
 let cur = null;
 export const kanatOn = () => !!cur;
@@ -85,5 +86,5 @@ function ciz(c, w, h, now, O) {
   else if (O.evre === "bekle") { const yy = Y(8.05); c.save(); c.translate(X(-0.35), yy); c.save(); c.translate(-U * 0.1, -U * 1.3); kanat(1, 0.6 + 0.12 * Math.sin(t * 3), 0); c.restore(); person(c, 0, 0, U * 2, { ...lp, act: "stand" }); c.save(); c.translate(-U * 0.12, -U * 1.25); kanat(0, 0.5 + 0.12 * Math.sin(t * 3), 0); c.restore(); c.restore(); }
   else { const f = az ? 0 : O.lift > 0 ? Math.sin(t * 16) * 0.7 : Math.sin(t * 2.6) * 0.16; c.save(); c.translate(px, py); c.rotate(clamp(-O.vy * 0.075, -0.45, 0.4)); if (now - O.vur < 600) c.rotate(Math.sin((now - O.vur) / 60) * 0.18); kanat(1, 0.75, f); c.save(); c.translate(-U * 0.95, U * 0.2); c.rotate(Math.PI * 0.44); person(c, 0, 0, U * 1.95, { ...lp, t: t * 0.6, act: "stand" }); c.restore(); kanat(0, 0.6, f); c.restore(); c.strokeStyle = `rgba(255,255,255,${k01((O.v - 6) / 4) * 0.6})`; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const y = py + (rnd(i) - 0.5) * U * 3, x = px - U * (1.6 + ((t * 5 + rnd(i + 3) * 4) % 3)); c.beginPath(); c.moveTo(x, y); c.lineTo(x - U * 1.2, y); c.stroke(); } }
   c.restore();
-  if (O.evre === "bekle" || (O.evre === "uc" && now - O.t0 < 2600)) { const m = O.evre === "bekle" ? _t("Basılı tut, atla") : _t("Yukarı aşağı çek · Rüzgâra gir"); let p = Math.round(clamp(Math.min(w, h) * 0.075, 22, 34)); c.textAlign = "center"; do c.font = `700 ${p}px "Cormorant Garamond", Georgia, serif`; while (c.measureText(m).width > w * 0.92 && p-- > 14); c.lineWidth = 6; c.strokeStyle = "rgba(50,16,30,.85)"; const y = h * (dik ? 0.16 : 0.24); c.strokeText(m, w / 2, y); c.fillStyle = "#fff0b8"; c.fillText(m, w / 2, y); if (O.evre === "bekle") { c.font = `${Math.round(U)}px serif`; c.fillText("👆", w * 0.6, h * 0.5 + (az ? 0 : Math.sin(t * 3) * U * 0.6)); } }
+  if (O.evre === "bekle" || (O.evre === "uc" && now - O.t0 < 2600)) { const m = O.evre === "bekle" ? _t("Basılı tut, atla") : _t("Yukarı aşağı çek · Rüzgâra gir"); let p = Math.round(clamp(Math.min(w, h) * 0.075, 22, 34)); c.textAlign = "center"; do c.font = `700 ${p}px "Cormorant Garamond", Georgia, serif`; while (c.measureText(m).width > w * 0.92 && p-- > 14); c.lineWidth = 6; c.strokeStyle = "rgba(50,16,30,.85)"; const y = h * (dik ? 0.16 : 0.24); c.strokeText(m, w / 2, y); c.fillStyle = "#fff0b8"; c.fillText(m, w / 2, y); if (O.evre === "bekle") { simgeCiz(c, "parmak", w * 0.6, h * 0.5 - U * 0.35 + (az ? 0 : Math.sin(t * 3) * U * 0.6), U * 1.15); } }
 }

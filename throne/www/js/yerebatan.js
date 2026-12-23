@@ -6,6 +6,7 @@ import { scaledCost, courtFx as fx, reignMonths, grow } from "./court.js";
 import { clamp } from "./util.js";
 import { sound } from "./audio.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, SIRA = 22, ARA = 6.5, YOL = [-1.25, 0, 1.25];
 const adl = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
@@ -31,10 +32,10 @@ export function sarnicMonth(g) {
 export function lanetIade(g) { const L = lanetVar(g) && g.court.yb.lanet; if (!L || g.c.osm.gold < L.bed) return null; g.c.osm.gold -= L.bed; g.court.yb.lanet = null; adl(g, "ulema", 3); logEv(g, _t("Altın suya döndü"), _t("Hazine geceleyin sarnıca geri bırakıldı."), "hukumdar", ["osm"]); return _t("Altın suya döndü. Fısıltılar sustu."); }
 
 const CSS = `
-#yb{position:fixed;inset:0;z-index:2147480440;background:#040a0c;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#yb{position:fixed;inset:0;z-index:2147480440;background:#040a0c;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none}
 #yb canvas{position:absolute;inset:0;width:100%;height:100%}
 #yb .yb-u{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;font-size:20px;font-weight:700;pointer-events:none}#yb .yb-u span{background:rgba(6,18,20,.82);border-radius:99px;padding:5px 14px}
-#yb button{font:700 19px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(10,40,42,.92);border:1px solid #b8923a;border-radius:14px;min-height:50px;padding:6px 20px;cursor:pointer}
+#yb button{font:700 19px var(--serif);color:#F4E7CC;background:rgba(10,40,42,.92);border:1px solid #b8923a;border-radius:14px;min-height:50px;padding:6px 20px;cursor:pointer}
 #yb .yb-b{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
 #yb .yb-a{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 12px;animation:ybg .6s}@keyframes ybg{from{opacity:0;transform:translateY(24px)}}#yb .yb-a b{flex-basis:100%;text-align:center;font-size:clamp(22px,6vw,30px);color:#ffe6ae;text-shadow:0 2px 8px #000}#yb .yb-a .al{background:#7a5a14;border-color:#ffe08a}#yb .yb-a span{background:rgba(6,18,20,.88);border-radius:99px;padding:8px 14px;font-size:19px;font-weight:700}#yb .yb-a em{font-style:normal;color:#b8e08a}
 #yb button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
@@ -98,5 +99,5 @@ function ciz(c, w, h, now, O) {
   const fx0 = bx, fy = by - B * 1.24 + dl, hl = c.createRadialGradient(fx0, fy, 0, fx0, fy, B * 0.95 * f); hl.addColorStop(0, "rgba(255,226,150,.85)"); hl.addColorStop(0.25, "rgba(255,180,80,.35)"); hl.addColorStop(1, "rgba(255,150,50,0)"); c.fillStyle = hl; c.fillRect(fx0 - B, fy - B, B * 2, B * 2); c.strokeStyle = "#c9973c"; c.lineWidth = 3; c.strokeRect(fx0 - B * 0.08, fy - B * 0.12, B * 0.16, B * 0.24); ov("#fff4c4", fx0, fy, B * 0.045, B * 0.08 * f);
   if (O.goz) { const u = k01((now - O.goz) / 900) * (0.75 + 0.25 * Math.sin(t * 4)); c.fillStyle = `rgba(20,160,80,${0.2 * u})`; c.fillRect(0, 0, w, h); }
   if (now - O.carp < 400) { c.fillStyle = `rgba(200,40,20,${0.35 * (1 - (now - O.carp) / 400)})`; c.fillRect(0, 0, w, h); }
-  if (O.evre === "yol" && now - O.t0 < 3800) { const a = k01((3800 - (now - O.t0)) / 500), x = cx + Math.sin(t * 2.4) * w * 0.12; c.globalAlpha = a; c.textAlign = "center"; c.font = `${Math.round(Math.min(w, h) * 0.1)}px serif`; c.fillText("👆", x, h * 0.62); c.font = `700 ${Math.round(clamp(Math.min(w, h) * 0.066, 20, 32))}px "Cormorant Garamond", Georgia, serif`; c.lineWidth = 5; c.strokeStyle = "rgba(4,12,14,.85)"; const s = _t("Sağa sola çek, sütunlardan kaç"); c.strokeText(s, cx, h * 0.26); c.fillStyle = "#ffe9a8"; c.fillText(s, cx, h * 0.26); c.globalAlpha = 1; }
+  if (O.evre === "yol" && now - O.t0 < 3800) { const a = k01((3800 - (now - O.t0)) / 500), x = cx + Math.sin(t * 2.4) * w * 0.12; c.globalAlpha = a; c.textAlign = "center"; simgeCiz(c, "parmak", x, h * 0.62 - Math.min(w, h) * 0.035, Math.min(w, h) * 0.12); c.font = `700 ${Math.round(clamp(Math.min(w, h) * 0.066, 20, 32))}px "Cormorant Garamond", Georgia, serif`; c.lineWidth = 5; c.strokeStyle = "rgba(4,12,14,.85)"; const s = _t("Sağa sola çek, sütunlardan kaç"); c.strokeText(s, cx, h * 0.26); c.fillStyle = "#ffe9a8"; c.fillText(s, cx, h * 0.26); c.globalAlpha = 1; }
 }

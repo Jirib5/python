@@ -8,6 +8,7 @@ import { clamp } from "./util.js";
 import { sound } from "./audio.js";
 import { person, bubble } from "./life.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2;
 const S_ = g => g.court && g.court.pad && g.court.pad.sefer;
@@ -26,10 +27,10 @@ export function casusYaz(g, r) {
 }
 
 const CSS = `
-#cs{position:fixed;inset:0;z-index:2147480440;background:#05070e;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;cursor:none}
+#cs{position:fixed;inset:0;z-index:2147480440;background:#05070e;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;cursor:none}
 #cs canvas{position:absolute;inset:0;width:100%;height:100%}
 #cs .cs-u{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;pointer-events:none}#cs .cs-u i{font-style:normal;font-size:24px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(20,14,26,.85);border:1px solid #5a4a3a;filter:grayscale(1) brightness(.55)}#cs .cs-u i.on{filter:none;border-color:#E8C27A;box-shadow:0 0 14px rgba(255,200,100,.5)}
-#cs button{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font:700 18px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer}
+#cs button{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font:700 18px var(--serif);color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer}
 #cs h2{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:clamp(20px,5.4vw,26px);color:#ffe6ae;text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none}
 #cs .cs-s{position:absolute;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:rgba(4,4,10,.62);cursor:default;animation:csg .4s}@keyframes csg{from{opacity:0}}#cs .cs-s b{font-size:clamp(24px,6.4vw,34px);color:#ffe6ae;text-align:center;padding:0 20px}#cs .cs-s button{position:static;background:#8c2430;border-color:#E8C27A;min-width:160px}
 #cs button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
@@ -90,7 +91,7 @@ function ciz(c, w, h, t, now, O) {
   const del = (x, y, r, a) => { const k = p.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(0,0,0,${a})`); k.addColorStop(0.6, `rgba(0,0,0,${a * 0.75})`); k.addColorStop(1, "rgba(0,0,0,0)"); p.fillStyle = k; p.fillRect(x - r, y - r, r * 2, r * 2); };
   const f = azHareket() ? 1 : 1 + 0.03 * Math.sin(t * 11); del(cx, cy, Z * 0.24 * f, 1); for (const [x, y, d] of NB) del(x * w + d * Z * 0.09, y * h, Z * 0.165 * f, 0.95); for (const [x, y] of [[0.3, 0.6], [0.72, 0.36]]) del(x * w, y * h - 6, Z * 0.09 * f, 0.7); for (const n of O.nes) if (n.on) del(n.x * w, n.y * h, Z * 0.14, 0.85); c.drawImage(perde, 0, 0, w, h);
   for (const [x, y, d] of NB) { const X = x * w + d * Z * 0.09, Y = y * h, k = c.createRadialGradient(X, Y, 0, X, Y, Z * 0.17); k.addColorStop(0, "rgba(255,170,70,.34)"); k.addColorStop(1, "rgba(255,120,40,0)"); c.fillStyle = k; c.fillRect(X - Z * 0.2, Y - Z * 0.2, Z * 0.4, Z * 0.4); ov("#ffd27a", x * w + d * Z * 0.045, Y - Z * 0.035, Z * 0.008, Z * 0.012); }
-  for (const n of O.nes) { const x = n.x * w, y = n.y * h; if (n.v > 0 && !n.on) { c.strokeStyle = "#ffe08a"; c.lineWidth = 4; c.beginPath(); c.arc(x, y, Z * 0.1, -Math.PI / 2, -Math.PI / 2 + TAU * n.v); c.stroke(); } if (n.on) { const u = k01((now - n.on) / 500); c.strokeStyle = `rgba(255,224,138,${1 - u * 0.6})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, Z * (0.1 + 0.03 * (1 - u)), 0, TAU); c.stroke(); c.font = `${Math.round(Z * 0.06)}px serif`; c.textAlign = "center"; c.fillText("✅", x + Z * 0.08, y - Z * 0.06); } }
+  for (const n of O.nes) { const x = n.x * w, y = n.y * h; if (n.v > 0 && !n.on) { c.strokeStyle = "#ffe08a"; c.lineWidth = 4; c.beginPath(); c.arc(x, y, Z * 0.1, -Math.PI / 2, -Math.PI / 2 + TAU * n.v); c.stroke(); } if (n.on) { const u = k01((now - n.on) / 500); c.strokeStyle = `rgba(255,224,138,${1 - u * 0.6})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, Z * (0.1 + 0.03 * (1 - u)), 0, TAU); c.stroke(); simgeCiz(c, "onay", x + Z * 0.08, y - Z * 0.08, Z * 0.08, "#b8f0a8"); } }
   if (O.tehlike > 0 || (O.bit && O.r.yakalandi)) { const u = O.bit ? 1 : O.tehlike, k = c.createRadialGradient(w / 2, h / 2, Z * 0.35, w / 2, h / 2, Math.max(w, h) * 0.7); k.addColorStop(0, "rgba(200,20,10,0)"); k.addColorStop(1, `rgba(200,20,10,${0.6 * u})`); c.fillStyle = k; c.fillRect(0, 0, w, h); c.font = `700 ${Math.round(Z * (0.07 + 0.03 * u))}px Spectral, Georgia, serif`; c.textAlign = "center"; c.fillStyle = "#ffd25a"; c.fillText("!", cx, cy - Z * 0.13); }
   // ışığında biri görünen nöbetçi seslenir
   if (O.kimT && !O.bit && now - O.kimT < 900) bubble(c, NB[O.kimo][0] * w, NB[O.kimo][1] * h - Z * 0.15, _t("Kim var orada?"), k01((900 - now + O.kimT) / 250), Math.max(13, Z * 0.042));

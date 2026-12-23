@@ -24,10 +24,10 @@ export function yanginYaz(g, p, can) {
   logEv(g, _t("Yangın gecesi"), [_t("Padişah yangına koştu ama mahalle kül oldu."), _t("Padişah tulumbacıların başında sabahladı; mahallenin yarısı kurtuldu."), _t("Padişah ateşin önünü kesti. O gece İstanbul onun adını haykırdı.")][p - 1], "hukumdar", ["osm"]);
   return [["⭐", _t("Şan"), S], ["👥", _t("Halk"), H]];
 }
-const CSS = `#yg{position:fixed;inset:0;z-index:2147480440;background:#120a10;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
+const CSS = `#yg{position:fixed;inset:0;z-index:2147480440;background:#120a10;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #yg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#yg .yg-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #yg .yg-a{position:absolute;left:0;right:0;bottom:0;padding:46px 12px max(16px,env(safe-area-inset-bottom));background:linear-gradient(rgba(12,6,10,0),rgba(12,6,10,.92) 45%);display:flex;gap:10px 16px;justify-content:center;align-items:center;flex-wrap:wrap}#yg .yg-a b{flex-basis:100%;text-align:center;font-size:clamp(24px,6vmin,34px);color:#fff0c4;text-shadow:0 2px 8px #000}#yg .yg-a span{font-size:20px}#yg .yg-a em{font-style:normal;font-weight:700;color:#a8e8a0}#yg .yg-a em.k{color:#ff9a80}
-#yg button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#2a0d08;background:linear-gradient(#e0b050,#a8701e);border:1px solid #ffe08a;border-radius:25px;min-height:50px;min-width:130px;cursor:pointer}#yg button:focus-visible{outline:3px solid #fff;outline-offset:2px}`;
+#yg button{font:700 20px var(--serif);color:#2a0d08;background:linear-gradient(#e0b050,#a8701e);border:1px solid #ffe08a;border-radius:25px;min-height:50px;min-width:130px;cursor:pointer}#yg button:focus-visible{outline:3px solid #fff;outline-offset:2px}`;
 
 let cur = null;
 export const yanginOn = () => !!cur;

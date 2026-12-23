@@ -23,11 +23,11 @@ export function lagimYaz(g, r) {
   logEv(g, r.ok ? _t("Kule havaya uçtu") : _t("Lağım bulundu"), r.ok ? _t`Padişah lağımcılarla toprağın altına indi; ${ad} kulesinin dibinde barut patladı.` : _t`${ad} önünde karşı lağımcılar tüneli buldu, göçerttiler.`, "savas", ["osm", g.owner[S.p]]);
   return [["🏰", _t("Kuşatma"), Math.round((s.prog - once) * 100)], ["⭐", _t("Şan"), p]];
 }
-const CSS = `#lg{position:fixed;inset:0;z-index:2147480440;background:#120a06;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;outline:none;overflow:hidden}
+const CSS = `#lg{position:fixed;inset:0;z-index:2147480440;background:#120a06;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;outline:none;overflow:hidden}
 #lg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#lg .lg-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lg .lg-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;min-width:0;min-height:0;border-radius:50%;border:1px solid #d6b878;background:rgba(14,12,20,.6);color:#ffe9b8;font:20px/1 sans-serif;cursor:pointer}#lg [hidden]{display:none}
 #lg .lg-a{position:absolute;left:0;right:0;bottom:0;padding:46px 12px max(16px,env(safe-area-inset-bottom));background:linear-gradient(rgba(12,6,4,0),rgba(12,6,4,.9) 45%);display:flex;gap:10px 16px;justify-content:center;align-items:center;flex-wrap:wrap}#lg .lg-a b{flex-basis:100%;text-align:center;font-size:clamp(24px,6vmin,34px);color:#fff0c4;text-shadow:0 2px 8px #000}#lg .lg-a span{font-size:20px}#lg .lg-a em{font-style:normal;font-weight:700;color:#a8e8a0}#lg .lg-a em.k{color:#ff9a80}
-#lg .lg-a button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#2a0d08;background:linear-gradient(#e0b050,#a8701e);border:1px solid #ffe08a;border-radius:25px;min-height:50px;min-width:130px;cursor:pointer}#lg button:focus-visible{outline:3px solid #fff;outline-offset:2px}`;
+#lg .lg-a button{font:700 20px var(--serif);color:#2a0d08;background:linear-gradient(#e0b050,#a8701e);border:1px solid #ffe08a;border-radius:25px;min-height:50px;min-width:130px;cursor:pointer}#lg button:focus-visible{outline:3px solid #fff;outline-offset:2px}`;
 
 // yer altı: kaya geçilmez, kil yavaşlatır, su cebi basar. Giriş, kule dibi ve aradaki boşluklar hep açık kalır.
 export function yerKur(rnd = Math.random) {

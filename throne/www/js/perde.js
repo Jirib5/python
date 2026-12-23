@@ -14,13 +14,13 @@ import { k01, azHareket, yumusak as yum, agiz, has } from "./canli.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k, sin = Math.sin;
 const CSS = `
-#kg{position:fixed;inset:0;z-index:2147480440;background:#0a0508;color:#F7EBCD;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden;cursor:pointer}
+#kg{position:fixed;inset:0;z-index:2147480440;background:#0a0508;color:#F7EBCD;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden;cursor:pointer}
 #kg canvas{position:absolute;inset:0;width:100%;height:100%}
 #kg .kg-x{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid #8a6a30;background:rgba(20,6,8,.7);color:#f0dcaa;display:grid;place-items:center;cursor:pointer;z-index:4}#kg .sm{width:22px;height:22px}
 #kg .kg-y{position:absolute;left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 24px));text-align:center;font-size:clamp(20px,2.7vw,30px);line-height:1.16;font-weight:600;color:#fff3d2;text-shadow:0 0 10px #000,0 0 4px #000,0 2px 3px #000;pointer-events:none;box-sizing:border-box;text-wrap:balance}
 #kg .kg-y b{display:block;font-size:.74em;font-weight:700;line-height:1.1;margin-bottom:1px}#kg .kg-y.h b{color:#7fd6cc}#kg .kg-y.k b{color:#ffb04a}#kg .kg-y.ad b{color:#e8c27a}
 #kg .kg-s{position:absolute;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 12px;z-index:3}
-#kg .kg-s button{min-height:46px;min-width:128px;padding:4px 22px;border-radius:26px;border:1px solid #c9a24a;background:rgba(52,12,20,.95);color:#fbeecb;font:700 20px/1.1 "Cormorant Garamond",Georgia,serif;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.55);transition:transform .15s}#kg .kg-s button:active{transform:scale(.96)}
+#kg .kg-s button{min-height:46px;min-width:128px;padding:4px 22px;border-radius:26px;border:1px solid #c9a24a;background:rgba(52,12,20,.95);color:#fbeecb;font:700 20px/1.1 var(--serif);cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.55);transition:transform .15s}#kg .kg-s button:active{transform:scale(.96)}
 #kg .kg-i{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));font-size:16px;font-weight:600;color:#e8d3a0;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .8s;line-height:1.15;text-wrap:balance}#kg .kg-i.gz{opacity:0!important}
 #kg button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 @media (max-height:460px){#kg .kg-y{font-size:clamp(18px,2.45vw,23px)}#kg .kg-s button{min-height:42px}#kg .kg-i{font-size:14.5px}}

@@ -31,7 +31,7 @@ export const sulhYuz = K => { const d = sulhTop(K.S) - K.D.lim + K.D.giz; return
 const SOZ = { mutlu: _t("Efendim buna sevinir."), sakin: _t("Konuşulabilir."), supheli: _t("Bu ağır olur…"), ofkeli: _t("Bizi soymak mı istiyorsun?") };
 
 const CSS = `
-#sl{position:fixed;inset:0;z-index:2147480500;background:#1a0a06;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;animation:slg .3s}
+#sl{position:fixed;inset:0;z-index:2147480500;background:#1a0a06;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:manipulation;animation:slg .3s}
 @keyframes slg{from{opacity:0}}
 #sl canvas{position:absolute;inset:0;width:100%;height:100%}
 #sl .sl-s{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));max-width:min(46vw,300px);padding:7px 15px;border-radius:14px 14px 4px 14px;background:#f6ecd6;color:#2a1610;font-size:19px;font-weight:600;line-height:1.15}

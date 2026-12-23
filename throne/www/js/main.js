@@ -566,7 +566,6 @@ function openSlot(i) {
   setSlot(i);
   if (!load(i)) { modal(_t("Kayıt açılamadı"), _t("Bu kayıt bozulmuş görünüyor.")); return; }
   closeModal(); render(); hideTitle();
-  if (tahtta() || !S.w.counters.cag) toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
 }
 function askDelete(i) {
   modal(_t("Kaydı sil?"), _t`<p>${i}. kayıt silinecek.</p><p class="danger">Emin misiniz? Bu kayda bir daha ulaşamayacaksınız.</p>`, [
@@ -650,13 +649,13 @@ if (hadSave) {
   render();
   R.running = true;
   showTitle();
-  if (tahtta() || !S.w.counters.cag) toast(_t("Kaldığın yer: ") + fmtDate(dayIndex()) + ", " + fmtTime(mod()) + ".");
 } else {
   R.running = true;
   showTitle();
 }
 requestAnimationFrame(frame);
 { const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
+if (document.fonts) setTimeout(() => document.fonts.load('16px "Empeira Simge"', "\u{1F512}").catch(() => {}), 1200);   // simge yazı tipi (tools/simge) ilk simgeden önce insin
 initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
 try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew("dil"); } } catch (e) {}

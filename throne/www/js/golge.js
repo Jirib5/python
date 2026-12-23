@@ -113,7 +113,7 @@ function ipucuCiz(c, n, v, t) {
 
 // ============================================================ oyun
 const CSS = `
-#gl{position:fixed;inset:0;z-index:2147480460;background:#05040a;color:#f0e6d0;font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#gl{position:fixed;inset:0;z-index:2147480460;background:#05040a;color:#f0e6d0;font-family:var(--serif);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 #gl canvas.gl-c{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 #gl .gl-u{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none}
 #gl .gl-k{display:flex;gap:3px}#gl .gl-k svg{width:25px;height:25px;fill:#d8323c;stroke:#ffb0a0;stroke-width:1.2;filter:drop-shadow(0 0 6px rgba(255,60,50,.7));transition:.3s}#gl .gl-k svg.yok{fill:#1c1622;stroke:#5a5064;filter:none;transform:scale(.8)}

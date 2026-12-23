@@ -42,11 +42,11 @@ let cur = null;
 export const gokOn = () => !!cur;
 export function gokKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); m.kok.remove(); removeEventListener("keydown", m.kd, true); }
 
-const CSS = `#gk{position:fixed;inset:0;z-index:9600;background:#050714;font-family:"Cormorant Garamond",Georgia,serif;color:#ffe9b8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+const CSS = `#gk{position:fixed;inset:0;z-index:9600;background:#050714;font-family:var(--serif);color:#ffe9b8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #gk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#gk .gk-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gk .gk-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid #8a8fd0;background:rgba(8,10,30,.7);color:#e6e4ff;font:20px/1 sans-serif;cursor:pointer}
 #gk .gk-s{position:absolute;left:0;right:0;bottom:max(6%,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 16px}#gk .gk-s p{flex:1 0 100%;margin:0;text-align:center;font-size:clamp(21px,5.4vmin,32px);font-weight:600;line-height:1.25;text-shadow:0 2px 8px #000,0 0 18px #000}
-#gk .gk-s button{min-height:50px;padding:0 28px;border-radius:25px;border:1px solid #d6a848;background:linear-gradient(#e0b050,#a8701e);color:#2a0d08;font:600 20px "Cormorant Garamond",Georgia,serif;cursor:pointer}#gk .gk-s button+button{background:#141838;color:#e6e4ff;border-color:#8a8fd0}#gk button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
+#gk .gk-s button{min-height:50px;padding:0 28px;border-radius:25px;border:1px solid #d6a848;background:linear-gradient(#e0b050,#a8701e);color:#2a0d08;font:600 20px var(--serif);cursor:pointer}#gk .gk-s button+button{background:#141838;color:#e6e4ff;border-color:#8a8fd0}#gk button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
 
 // takımyıldızının gövdesi: çizgiler boyunca incelip kalınlaşan ışıktan beden
 function govde(c, K, P, u, a, t, renk = "150,180,255") {

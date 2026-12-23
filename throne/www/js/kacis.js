@@ -7,6 +7,7 @@ import { clamp } from "./util.js";
 import { sound } from "./audio.js";
 import { person } from "./life.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, YER = 27, ATLA = 10.8, SUZ = 2.4, DAM = 12;
 export const kacisSahne = () => ({ bg: "gece", t: _t("Saray basıldı!"), who: ["bostanci"], x: _t("Yeniçeriler kapıyı kırdı, meşaleler avluda. Sahilde bir kayık bekliyor."), ch: [{ t: _t("Damlara çık, kaç!"), main: true, kacis: 1 }, { t: _t("Tahtımda beklerim"), fx: g => { g.court.collapsed = 1; return { text: _t("Kapı açıldı. Seni tahtından onlar kaldırdı."), revolt: true }; } }] });
@@ -16,10 +17,10 @@ export function kacisYaz(g, ok) {
   logEv(g, _t("Şafakta dönüş"), _t("Padişah geceyi Üsküdar'da geçirdi, sabah sadık sipahilerle saraya döndü. Hazinenin yarısı yağmalanmıştı."), "hukumdar", ["osm"]); return _t("Şafakta sadık sipahilerle döndün. Taht senin, hazinenin yarısı gitti.");
 }
 const CSS = `
-#kc{position:fixed;inset:0;z-index:2147480440;background:#0a0a1c;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
+#kc{position:fixed;inset:0;z-index:2147480440;background:#0a0a1c;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;outline:none}
 #kc canvas{position:absolute;inset:0;width:100%;height:100%}
 #kc .kc-u{position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));width:min(70vw,420px);height:26px;pointer-events:none}#kc .kc-u i{position:absolute;left:0;right:0;top:11px;height:5px;border-radius:9px;background:rgba(244,231,204,.28)}#kc .kc-u span{position:absolute;top:0;font-size:20px;line-height:26px;transform:translateX(-50%)}
-#kc .kc-a{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;animation:kcg .6s}@keyframes kcg{from{opacity:0;transform:translateY(20px)}}#kc .kc-a b{display:block;font-size:clamp(23px,6vw,32px);color:#ffe6ae;text-shadow:0 2px 8px #000,0 0 14px #000;margin-bottom:10px;padding:0 14px}#kc .kc-a button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:130px;cursor:pointer}
+#kc .kc-a{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;animation:kcg .6s}@keyframes kcg{from{opacity:0;transform:translateY(20px)}}#kc .kc-a b{display:block;font-size:clamp(23px,6vw,32px);color:#ffe6ae;text-shadow:0 2px 8px #000,0 0 14px #000;margin-bottom:10px;padding:0 14px}#kc .kc-a button{font:700 20px var(--serif);color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:130px;cursor:pointer}
 #kc button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 `;
 let cur = null;
@@ -96,5 +97,5 @@ function ciz(c, w, h, now, O) {
   if (O.ara < 45 && !O.bit) { const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.62); v.addColorStop(0, "rgba(255,90,20,0)"); v.addColorStop(1, `rgba(255,90,20,${(0.55 * (1 - O.ara / 45)) * (az ? 1 : 0.8 + 0.2 * Math.sin(t * 8))})`); c.fillStyle = v; c.fillRect(0, 0, w, h); }
   if (O.bit === "yok") { c.fillStyle = `rgba(10,2,2,${0.72 * k01((now - O.bt) / 900)})`; c.fillRect(0, 0, w, h); }
   const yaz = (m, y) => { c.textAlign = "center"; let p = Math.round(clamp(Math.min(w, h) * 0.075, 22, 34)); c.font = `700 ${p}px "Cormorant Garamond", Georgia, serif`; while (c.measureText(m).width > w * 0.92 && p > 14) c.font = `700 ${--p}px "Cormorant Garamond", Georgia, serif`; c.lineWidth = 6; c.strokeStyle = "rgba(8,6,20,.9)"; c.strokeText(m, w / 2, y); c.fillStyle = "#ffe9a8"; c.fillText(m, w / 2, y); };
-  if (O.evre === "bekle") { yaz(_t("Dokun: atla · Basılı tut: süzül"), h * 0.3); c.font = `${Math.round(U * 0.9)}px serif`; c.fillText("👆", w / 2, h * 0.3 + U * (1.15 + 0.12 * Math.sin(t * 5))); }
+  if (O.evre === "bekle") { yaz(_t("Dokun: atla · Basılı tut: süzül"), h * 0.3); simgeCiz(c, "parmak", w / 2, h * 0.3 + U * (0.9 + 0.12 * Math.sin(t * 5)), U * 1.05); }
 }

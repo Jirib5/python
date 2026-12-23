@@ -9,6 +9,7 @@ import { sound } from "./audio.js";
 import { person } from "./life.js";
 import { H as H0 } from "./flat.js";
 import { has as rnd, k01, cik, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, SURE = 26;
 const adl = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
@@ -53,9 +54,9 @@ export function mahyaYaz(g, s, p) {
 }
 
 const CSS = `
-#mh{position:fixed;inset:0;z-index:2147480440;background:#070b1e;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#mh{position:fixed;inset:0;z-index:2147480440;background:#070b1e;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none}
 #mh canvas{position:absolute;inset:0;width:100%;height:100%}
-#mh button{font:700 18px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(30,14,44,.9);border:1px solid #b8923a;border-radius:14px;min-height:48px;padding:6px 18px;cursor:pointer}
+#mh button{font:700 18px var(--serif);color:#F4E7CC;background:rgba(30,14,44,.9);border:1px solid #b8923a;border-radius:14px;min-height:48px;padding:6px 18px;cursor:pointer}
 #mh .mh-c{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));min-width:48px;padding:0}
 #mh .mh-s{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 10px}
 #mh .mh-s button{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 1 150px;line-height:1.1}#mh .mh-s i{font-style:normal;font-size:28px}#mh .mh-s small{font-size:14px;opacity:.85}
@@ -118,5 +119,5 @@ function ciz(c, w, h, now, O) {
   const z = c.createLinearGradient(0, yer, 0, h); z.addColorStop(0, "#3a2c4a"); z.addColorStop(1, "#150e22"); c.fillStyle = z; c.fillRect(0, yer - 1, w, h); if (dol > 0) { const k = c.createRadialGradient(mx, yer, 0, mx, yer, en); k.addColorStop(0, `rgba(255,180,80,${0.26 * dol})`); k.addColorStop(1, "rgba(255,160,60,0)"); c.fillStyle = k; c.fillRect(0, 0, w, h); }
   const b = Math.min(h * 0.15, w * 0.2), n = Math.max(7, Math.round(w / 74)); for (let i = 0; i < n; i++) { const x = (i + 0.5) / n * w + (rnd(i) - 0.5) * 14, y = yer + b * (0.62 + rnd(i + 8) * 0.28), hop = O.bit && O.p >= 0.6 ? Math.abs(Math.sin(t * 6 + i)) * 6 : 0; person(c, x, y - hop, b * (0.85 + rnd(i + 3) * 0.2), { t: t + i, seed: i * 1.7, robe: ["#5a3a6a", "#7a3a2a", "#2f5a5a", "#6a5a2a", "#3a4a7a"][i % 5], hat: ["sarik", "yasmak", "takke", "sarik"][i % 4], dir: x < mx ? 1 : -1, act: O.bit ? "talk" : "stand" }); if (i % 3 === 1) { const X = x + b * 0.2, Y = y - b * 0.32 - hop, k = c.createRadialGradient(X, Y, 0, X, Y, b * 0.4); k.addColorStop(0, "rgba(255,200,100,.6)"); k.addColorStop(1, "rgba(255,170,60,0)"); c.fillStyle = k; c.fillRect(X - b * 0.4, Y - b * 0.4, b * 0.8, b * 0.8); ov("#ffd980", X, Y, b * 0.05, b * 0.07); } }
   if (O.s && !O.bit) { const u = 1 - k01((now - O.t0) / 1000 / SURE), L = Math.min(w * 0.5, 300), y = h - 20; c.fillStyle = "rgba(10,6,20,.8)"; c.fillRect(mx - L / 2 - 2, y - 2, L + 4, 10); c.fillStyle = u < 0.25 ? "#e8602a" : "#ffd27a"; c.fillRect(mx - L / 2, y, L * u, 6); }
-  if (O.gost && O.L.length && !O.bit) { const sr = [...O.L].sort((a, q) => a.j - q.j || a.i - q.i), k = (t * 2.2) % Math.min(8, sr.length), a = sr[Math.floor(k)]; c.font = `${Math.round(ara * 1.5)}px serif`; c.textAlign = "center"; c.fillText("👆", a.x, a.y + ara * 1.5); }
+  if (O.gost && O.L.length && !O.bit) { const sr = [...O.L].sort((a, q) => a.j - q.j || a.i - q.i), k = (t * 2.2) % Math.min(8, sr.length), a = sr[Math.floor(k)]; simgeCiz(c, "parmak", a.x, a.y + ara, ara * 1.7); }
 }

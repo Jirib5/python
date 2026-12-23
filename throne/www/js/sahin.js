@@ -31,11 +31,11 @@ export const sahinVar = () => !!S && dayIndex() >= 3 && mod() >= 480 && mod() < 
 let cur = null;
 export const sahinOn = () => !!cur;
 export function sahinKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); m.kok.remove(); removeEventListener("keydown", m.kd, true); removeEventListener("keyup", m.ku, true); }
-const CSS = `#sh{position:fixed;inset:0;z-index:9600;background:#1a2438;font-family:"Cormorant Garamond",Georgia,serif;color:#ffe9b8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+const CSS = `#sh{position:fixed;inset:0;z-index:9600;background:#1a2438;font-family:var(--serif);color:#ffe9b8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #sh canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#sh .sh-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #sh .sh-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid #d6b878;background:rgba(20,14,10,.6);color:#ffe9b8;font:20px/1 sans-serif;cursor:pointer}
 #sh .sh-s{position:absolute;left:0;right:0;bottom:max(6%,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 16px}#sh .sh-s p{flex:1 0 100%;margin:0;text-align:center;font-size:clamp(21px,5.4vmin,32px);font-weight:600;line-height:1.25;text-shadow:0 2px 8px #000,0 0 18px #000}
-#sh .sh-s button{min-height:50px;padding:0 28px;border-radius:25px;border:1px solid #d6a848;background:linear-gradient(#e0b050,#a8701e);color:#2a0d08;font:600 20px "Cormorant Garamond",Georgia,serif;cursor:pointer}#sh .sh-s button+button{background:#2a1a14;color:#ffe9b8}#sh button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
+#sh .sh-s button{min-height:50px;padding:0 28px;border-radius:25px;border:1px solid #d6a848;background:linear-gradient(#e0b050,#a8701e);color:#2a0d08;font:600 20px var(--serif);cursor:pointer}#sh .sh-s button+button{background:#2a1a14;color:#ffe9b8}#sh button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
 
 // şahin, arkadan: f çırpış (-1..1), d dalış (0 açık, 1 kapalı), p pençe
 export function sahinCiz(c, x, y, s, f, d, yat, p = 0, golge = 0) {

@@ -8,7 +8,7 @@ import { sound } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { k01, azHareket } from "./canli.js";
 
-const TAU = Math.PI * 2, IZ = [["💧", () => _t("Terliyor")], ["🩸", () => _t("Yanağı çizik")], ["🟢", () => _t("Kolu lekeli")]];
+const TAU = Math.PI * 2, IZ = [["💧", () => _t("Terliyor"), "#9fd8f2"], ["🩸", () => _t("Yanağı çizik"), "#ff7a6a"], ["🟢", () => _t("Kolu lekeli"), "#8fd07a"]];
 const KIM = [
   [() => _t("Aşçıbaşı"), { age: 50, skin: "#d9a57c", robe: "#e6dcc4", trim: "#9c7a3a", inner: "#c9b48c", hat: "takke", beard: "#4a3a2c", beardLen: 0.35, mustache: true }],
   [() => _t("Şerbetçi"), { age: 26, skin: "#c98f62", robe: "#7a2a4a", trim: "#d8b45a", inner: "#efe4cc", hat: "kulah", beard: null, beardLen: 0, mustache: true }],
@@ -23,11 +23,11 @@ export function zehirYaz(g, r) {
   C.plot = 0; C.done.plotT = monthIdx(g); fx.pres(g, r.yanlis ? 2 : 5); if (r.yanlis) C.nizam = clamp(C.nizam - 3, 0, 100); logEv(g, _t("Zehirleyen yakalandı"), r.yanlis ? _t("Önce bir masum suçlandı; sonra asıl el bulundu.") : _t("Padişah zehirleyeni mum ışığında, yüzünden tanıdı."), "hukumdar", ["osm"]); return { ok: true };
 }
 const CSS = `
-#zh{position:fixed;inset:0;z-index:2147480440;background:#070404;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#zh{position:fixed;inset:0;z-index:2147480440;background:#070404;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none}
 #zh canvas{position:absolute;inset:0;width:100%;height:100%}
 #zh .zh-u{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none;font-size:18px;font-weight:700}#zh .zh-u span{background:rgba(30,14,10,.9);border:1px solid #6a4a20;border-radius:99px;padding:4px 12px}
 #zh .zh-c{flex-basis:100%;max-width:420px;height:9px;border-radius:9px;background:#2a1712;overflow:hidden}#zh .zh-c i{display:block;height:100%;background:linear-gradient(90deg,#4fae4a,#c8d45a);transform-origin:left}
-#zh button{position:absolute;transform:translateX(-50%);font:700 19px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(74,22,18,.95);border:1px solid #b8923a;border-radius:14px;min-height:48px;min-width:118px;white-space:nowrap;padding:4px 12px;cursor:pointer}#zh button[disabled]{opacity:.35}
+#zh button{position:absolute;transform:translateX(-50%);font:700 19px var(--serif);color:#F4E7CC;background:rgba(74,22,18,.95);border:1px solid #b8923a;border-radius:14px;min-height:48px;min-width:118px;white-space:nowrap;padding:4px 12px;cursor:pointer}#zh button[disabled]{opacity:.35}
 #zh .zh-a{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;animation:zhg .6s}@keyframes zhg{from{opacity:0;transform:translateY(20px)}}#zh .zh-a b{display:block;font-size:clamp(23px,6vw,32px);color:#ffe6ae;text-shadow:0 2px 8px #000,0 0 14px #000;margin-bottom:10px;padding:0 14px}#zh .zh-a button{position:static;transform:none;background:#7a5a14}
 #zh button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 `;
@@ -37,7 +37,7 @@ export function zehirKapat() { if (cur) { const c = cur; cur = null; c.kok.remov
 export function zehirAc(g) {
   zehirKapat(); if (!document.getElementById("zh-css")) { const s = document.createElement("style"); s.id = "zh-css"; s.textContent = CSS; document.head.appendChild(s); }
   const kok = document.createElement("div"), me = cur = { kok }; kok.id = "zh"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Sofrada ölüm"));
-  kok.innerHTML = `<canvas></canvas><div class="zh-u">${IZ.map(z => `<span>${z[0]} ${z[1]()}</span>`).join("")}<div class="zh-c"><i></i></div></div>`; document.body.appendChild(kok); sound("toll");
+  kok.innerHTML = `<canvas></canvas><div class="zh-u">${IZ.map(z => `<span><i style="font-style:normal;color:${z[2]}">${z[0]}</i> ${z[1]()}</span>`).join("")}<div class="zh-c"><i></i></div></div>`; document.body.appendChild(kok); sound("toll");
   const kar = [0, 1, 2, 3].sort(() => Math.random() - 0.5), eksik = [null, 0, 1, 2], K = kar.map(i => ({ ad: KIM[i][0](), look: { full: true, ...KIM[i][1] } })); [0, 1, 2, 3].sort(() => Math.random() - 0.5).forEach((k, j) => { K[k].iz = [0, 1, 2].filter(z => z !== eksik[j]); if (!j) K[k].suc = 1; });
   const SURE = 45 + T(g, "gozlem") * 0.2, O = { K, sure: SURE, kalan: SURE, yanlis: 0, x: -1, y: 0, t0: performance.now(), mesaj: null }; me.O = O;
   const dug = K.map((k, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "☝ " + k.ad; kok.appendChild(b); b.onclick = () => sec(i); return b; }), bar = kok.querySelector(".zh-c i"); let ver;

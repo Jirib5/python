@@ -74,15 +74,15 @@ function ust(c, now, W, H, Z) {
 
 // ============================================================ ekran
 const CSS = `
-#sv{position:fixed;inset:0;z-index:2147480400;background:#2a1408;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#sv{position:fixed;inset:0;z-index:2147480400;background:#2a1408;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none}
 #sv>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #sv .sv-k{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(28,12,4,.5)}
 #sv h2{margin:0;font-size:30px;line-height:1.1;text-align:center;color:#ffe6ae;text-shadow:0 2px 8px #000}
 #sv .sv-l{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-#sv .sv-l button{width:min(168px,42vw);padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:16px;font:700 18px/1.1 "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:#4a1a14;border:2px solid #b8923a;cursor:pointer}
+#sv .sv-l button{width:min(168px,42vw);padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:16px;font:700 18px/1.1 var(--serif);color:#F4E7CC;background:#4a1a14;border:2px solid #b8923a;cursor:pointer}
 #sv .sv-l canvas{width:100%;height:min(150px,34vh);display:block;background:linear-gradient(#e9a864,#a9743a)}
 #sv button:focus-visible{outline:3px solid #ffe2a0;outline-offset:2px}
-#sv .sv-x,#sv .sv-t{font:700 19px "Cormorant Garamond",Georgia,serif;min-height:46px;padding:0 22px;border-radius:12px;color:#F4E7CC;background:rgba(58,12,20,.95);border:1px solid #b8923a;cursor:pointer}
+#sv .sv-x,#sv .sv-t{font:700 19px var(--serif);min-height:46px;padding:0 22px;border-radius:12px;color:#F4E7CC;background:rgba(58,12,20,.95);border:1px solid #b8923a;cursor:pointer}
 #sv .sv-t{background:#8c2430;border-color:#E8C27A;min-width:170px}
 #sv .sv-e{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #sv .sv-e span{padding:6px 15px;border-radius:99px;font-size:19px;font-weight:700;background:#1f5a3a;color:#eafbe6}#sv .sv-e .k{background:#7a1c20;color:#ffe6e0}

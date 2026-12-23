@@ -21,12 +21,12 @@ export function harmanYaz(g, p) {
   return [["sandik", _t("Ambar"), Math.round((M.ambar - once) * 10)], ["lale", _t("Halk"), halk], ["yildiz", _t("Şan"), san]];
 }
 const CSS = `
-#ob{position:fixed;inset:0;z-index:2147480440;background:#c89a4a;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;outline:none;overflow:hidden;cursor:crosshair}
+#ob{position:fixed;inset:0;z-index:2147480440;background:#c89a4a;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;outline:none;overflow:hidden;cursor:crosshair}
 #ob canvas{position:absolute;inset:0;width:100%;height:100%}
 #ob .ob-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:46px;min-width:46px;min-height:46px;height:46px;padding:0;border-radius:50%;background:rgba(40,16,8,.7);font-size:20px}
 #ob .ob-a{position:absolute;left:0;right:0;bottom:0;padding:60px 12px max(18px,env(safe-area-inset-bottom));background:linear-gradient(rgba(40,16,8,0),rgba(40,16,8,.88) 42%);display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;animation:obg .6s}@keyframes obg{from{opacity:0;transform:translateY(20px)}}
 #ob .ob-a b{flex-basis:100%;text-align:center;font-size:clamp(24px,6vw,34px);color:#fff0c4;text-shadow:0 2px 8px #000}#ob .ob-a span{display:flex;align-items:center;gap:7px;background:rgba(40,16,8,.9);border-radius:99px;padding:8px 15px;font-size:19px;font-weight:700}#ob .ob-a .sm{width:20px;height:20px;stroke:#ffd878}#ob .ob-a em{font-style:normal;color:#b8e08a}
-#ob button{font:700 20px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#ob button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
+#ob button{font:700 20px var(--serif);color:#F4E7CC;background:#7a5a14;border:1px solid #ffe08a;border-radius:14px;min-height:50px;min-width:120px;cursor:pointer}#ob button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 `;
 let cur = null;
 export const harmanOn = () => !!cur;

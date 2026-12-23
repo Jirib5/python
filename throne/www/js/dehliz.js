@@ -67,11 +67,11 @@ function dokular() {
   };
 }
 
-const CSS = `#dz{position:fixed;inset:0;z-index:2147480450;background:#050306;color:#f0e6d0;font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+const CSS = `#dz{position:fixed;inset:0;z-index:2147480450;background:#050306;color:#f0e6d0;font-family:var(--serif);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #dz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#dz .dz-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #dz .dz-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid #a8803a;background:rgba(10,5,8,.7);color:#ffe2a0;font:20px/1 sans-serif;cursor:pointer}
 #dz .dz-s{position:absolute;left:0;right:0;bottom:max(7%,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:0 16px}#dz .dz-s p{flex:1 0 100%;margin:0;text-align:center;font-size:clamp(20px,5vmin,30px);font-weight:600;line-height:1.25;text-shadow:0 2px 8px #000}
-#dz .dz-s button{min-height:50px;padding:0 26px;border-radius:25px;border:1px solid #d6a848;background:#2a0d14;color:#ffe9b8;font:600 20px "Cormorant Garamond",Georgia,serif;cursor:pointer}#dz .dz-s button:first-of-type{background:linear-gradient(#e0b050,#a8701e);color:#2a0d08}#dz button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
+#dz .dz-s button{min-height:50px;padding:0 26px;border-radius:25px;border:1px solid #d6a848;background:#2a0d14;color:#ffe9b8;font:600 20px var(--serif);cursor:pointer}#dz .dz-s button:first-of-type{background:linear-gradient(#e0b050,#a8701e);color:#2a0d08}#dz button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}`;
 
 export function dehlizAc(n, tohum = Math.floor(Math.random() * 1e6) + 1) {
   dehlizKapat(); const K = KAT[n], az = azHareket(), DK = dokular(), kok = document.createElement("div"), me = cur = { kok }; kok.id = "dz"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Kale altı")); kok.innerHTML = `<style>${CSS}</style><canvas></canvas><p class="dz-o" role="status"></p><button type="button" class="dz-x" aria-label="${_t("Vazgeç")}">✕</button>`; document.body.appendChild(kok);

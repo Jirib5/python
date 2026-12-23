@@ -23,7 +23,7 @@ const CSS = `
 #gr .gr-b.a{top:0}#gr .gr-b.z{bottom:0}
 @keyframes grb{from{height:50%}}
 #gr .gr-alt{position:absolute;left:0;right:0;bottom:0;padding:46px max(18px,env(safe-area-inset-left)) calc(11% + 4px) max(18px,env(safe-area-inset-right));background:linear-gradient(transparent,rgba(0,0,0,.5) 40%,rgba(0,0,0,.8));display:grid;justify-items:center;gap:10px;pointer-events:none}
-#gr .gr-y{margin:0;max-width:34em;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,3.2vw + 8px,34px);line-height:1.2;font-weight:600;text-shadow:0 2px 10px #000,0 0 30px #000;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;text-wrap:balance}
+#gr .gr-y{margin:0;max-width:34em;text-align:center;font-family:var(--serif);font-size:clamp(20px,3.2vw + 8px,34px);line-height:1.2;font-weight:600;text-shadow:0 2px 10px #000,0 0 30px #000;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;text-wrap:balance}
 #gr .gr-y.on{opacity:1;transform:none}
 #gr .gr-y b{display:block;font:600 13px/1.4 inherit;font-size:13px;letter-spacing:.08em;color:#E8C27A}
 #gr .gr-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;width:min(860px,100%);pointer-events:auto}

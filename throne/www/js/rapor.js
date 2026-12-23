@@ -54,7 +54,7 @@ export function yilHazir(g) {
 
 // ============================================================ ekran
 const CSS = `
-#yr{position:fixed;inset:0;z-index:2147480000;display:grid;grid-template-columns:1.25fr 1fr;background:#1a0609;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;animation:yrg .35s}
+#yr{position:fixed;inset:0;z-index:2147480000;display:grid;grid-template-columns:1.25fr 1fr;background:#1a0609;color:#F4E7CC;font-family:var(--serif);animation:yrg .35s}
 @keyframes yrg{from{opacity:0}}
 #yr .yr-h{position:relative;overflow:hidden;min-height:0}
 #yr canvas{display:block;width:100%;height:100%}

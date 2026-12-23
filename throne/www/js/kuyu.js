@@ -24,9 +24,9 @@ export const kuyuOn = () => !!cur;
 export function kuyuKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); removeEventListener("keydown", m.kd, true); m.kok.remove(); }
 const fisilda = (yan = 0, guc = 1) => cal("nefes", { yan, v: guc });
 
-const CSS = `#ky{position:fixed;inset:0;z-index:2147480440;background:#04060a;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
+const CSS = `#ky{position:fixed;inset:0;z-index:2147480440;background:#04060a;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #ky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#ky .ky-y{position:absolute;left:12px;right:12px;bottom:max(6%,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:clamp(21px,5.6vw,27px);font-weight:700;line-height:1.2;color:#ffe2a6;text-shadow:0 2px 6px #000,0 0 14px #000;pointer-events:none}
-#ky button{font:700 20px "Cormorant Garamond",Georgia,serif;cursor:pointer}#ky button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ky button{font:700 20px var(--serif);cursor:pointer}#ky button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #ky .ky-k{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-width:48px;min-height:48px;border-radius:50%;padding:0;background:rgba(8,14,22,.75);color:#f0d8a0;border:1px solid rgba(230,190,110,.5)}
 #ky .ky-a{position:absolute;left:0;right:0;bottom:0;padding:60px 14px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center;background:linear-gradient(rgba(4,8,14,0),rgba(4,8,14,.95) 46%);animation:kyg .5s}#ky .ky-a b{font-size:clamp(23px,6vmin,32px);color:#fff0c4;text-align:center}#ky .ky-a button{min-height:50px;padding:6px 34px;border-radius:25px;border:1px solid #ffe08a;background:linear-gradient(#b8383a,#7a1a22);color:#fff4d8}@keyframes kyg{from{opacity:0;transform:translateY(24px)}}
 @media (orientation:landscape) and (max-height:560px){#ky .ky-y{left:max(16px,env(safe-area-inset-left));right:auto;bottom:auto;top:50%;transform:translateY(-50%);width:22vw;text-align:left;font-size:22px}}`;

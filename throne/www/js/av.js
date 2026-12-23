@@ -221,7 +221,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40, zemin = null, ust
         elYay(ctx, w, h, now);
         // üst şerit: kalan süre, ok, puan
         ctx.fillStyle = "rgba(20,6,10,.55)"; ctx.fillRect(0, 0, w, Z * 0.085);
-        ctx.font = `600 ${Math.round(Z * 0.045)}px Spectral, Georgia, serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2dfb0";
+        ctx.font = `600 ${Math.round(Z * 0.045)}px Spectral, "Empeira Simge", Georgia, serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#f2dfb0";
         ctx.textAlign = "left"; ctx.fillText("⏳ " + Math.ceil(tl) + "   ➶ " + left, Z * 0.03, Z * 0.043);
         ctx.textAlign = "right"; ctx.fillText(score + _t(" puan") + (combo > 1 ? "  ×" + Math.min(1.5, 1 + (combo - 1) * 0.1).toFixed(1) : ""), w - Z * 0.03, Z * 0.043);
         if (done && !yoldas) { ctx.fillStyle = `rgba(20,6,10,${Math.min(0.6, (now - endAt) / 800)})`; ctx.fillRect(0, 0, w, h); ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = `700 ${Math.round(Z * 0.08)}px Spectral, Georgia, serif`; ctx.fillText(_t("Av bitti"), w / 2, h * 0.45); ctx.font = `500 ${Math.round(Z * 0.05)}px Spectral, Georgia, serif`; ctx.fillText(score + _t(" puan"), w / 2, h * 0.56); }

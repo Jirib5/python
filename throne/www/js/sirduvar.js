@@ -55,9 +55,9 @@ let cur = null;
 export const duvarOn = () => !!cur;
 export function duvarKapat() { if (!cur) return; const m = cur; cur = null; cancelAnimationFrame(m.raf); m.zil.forEach(clearTimeout); removeEventListener("keydown", m.kd, true); m.kok.remove(); }
 
-const CSS = `#sd{position:fixed;inset:0;z-index:2147480440;background:#070406;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
+const CSS = `#sd{position:fixed;inset:0;z-index:2147480440;background:#070406;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #sd canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#sd .sd-y{position:absolute;left:12px;right:12px;bottom:max(3%,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:clamp(20px,5.2vw,25px);font-weight:700;line-height:1.15;color:#ffe2a6;text-shadow:0 2px 6px #000,0 0 14px #000;pointer-events:none;text-wrap:balance}#sd .sd-y b{display:block;color:#ff9a7a;font-size:.86em}
-#sd button{font:700 20px "Cormorant Garamond",Georgia,serif;cursor:pointer}#sd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#sd button{font:700 20px var(--serif);cursor:pointer}#sd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #sd .sd-k{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-width:48px;min-height:48px;border-radius:50%;padding:0;background:rgba(20,10,12,.75);color:#f0d8a0;border:1px solid rgba(230,190,110,.5)}
 @media (orientation:landscape) and (max-height:560px){#sd .sd-y{left:36%;right:24%;bottom:auto;top:max(8px,env(safe-area-inset-top));font-size:21px}}`;
 

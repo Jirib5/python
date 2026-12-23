@@ -53,7 +53,7 @@ svg.pc.drag { position: fixed; z-index: 9999; pointer-events: none; transform: t
 .cb .sq.mat { z-index: 5; } .cb .sq.mat::before { inset: 0; background: rgba(150,10,10,.5); }
 .cb .sq.mat .pc { transform: rotate(84deg) translateY(10%); transition: transform .65s cubic-bezier(.55,0,.9,.6) .25s; }
 /* tahtanın üstünde bir an parlayan yazı: Vezir düştü! */
-.bparla { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%); font: 700 clamp(24px, 7vmin, 40px)/1 "Cormorant Garamond", Georgia, serif; color: #ffe06a; white-space: nowrap; -webkit-text-stroke: 5px rgba(20,8,4,.9); paint-order: stroke fill; animation: bparla 1.3s ease-out forwards; }
+.bparla { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%); font: 700 clamp(24px, 7vmin, 40px)/1 var(--serif); color: #ffe06a; white-space: nowrap; -webkit-text-stroke: 5px rgba(20,8,4,.9); paint-order: stroke fill; animation: bparla 1.3s ease-out forwards; }
 .bparla.kotu { color: #ff9a80; }
 @keyframes bparla { 0% { opacity: 0; scale: 1.25; } 15% { opacity: 1; scale: 1; } 70% { opacity: 1; translate: 0 -14px; } 100% { opacity: 0; translate: 0 -40px; } }
 .cbf.sars { animation: tahtaSars .5s; }

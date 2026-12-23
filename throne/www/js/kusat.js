@@ -7,6 +7,7 @@ import { sound } from "./audio.js";
 import { person } from "./life.js";
 import { H as H0 } from "./flat.js";
 import { has as rnd, k01, cik, azHareket } from "./canli.js";
+import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, KOL = 6, SIR = 5, YER = 1.55;   // yerçekimi: birim = topla sur arası uzaklık
 // Oyunun kendisi (çizimsiz): denge denemesi de bunu kullanır
@@ -38,12 +39,12 @@ export function vurdu(M, c) {
 export const yikik = M => M.T.filter(b => b.can <= 0).length / M.T.length;
 
 const CSS = `
-#kt{position:fixed;inset:0;z-index:2147480450;background:#2a1a10;color:#F4E7CC;font-family:"Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none;cursor:grab}
+#kt{position:fixed;inset:0;z-index:2147480450;background:#2a1a10;color:#F4E7CC;font-family:var(--serif);-webkit-user-select:none;user-select:none;touch-action:none;cursor:grab}
 #kt canvas{position:absolute;inset:0;width:100%;height:100%}
 #kt .kt-u{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;pointer-events:none}
 #kt .kt-u span{padding:5px 14px;border-radius:99px;background:rgba(36,12,8,.8)}
 @media (max-width:430px){#kt .kt-u{left:10px;font-size:15px}#kt .kt-u span{padding:5px 10px}#kt button.kt-b{right:10px;padding:6px 11px;font-size:14px}}
-#kt button{font:700 17px "Cormorant Garamond",Georgia,serif;color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer}
+#kt button{font:700 17px var(--serif);color:#F4E7CC;background:rgba(58,12,20,.92);border:1px solid #b8923a;border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer}
 #kt .kt-b{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
 #kt .kt-s{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(24,8,4,.55);animation:ktg .4s}
 @keyframes ktg{from{opacity:0}}
@@ -118,5 +119,5 @@ function ciz(c, w, h, now, O) {
   O.moz = O.moz.filter(m => now - m.at < 1500); for (const m of O.moz) { const u = (now - m.at) / 1000, y = Math.max(0, m.y + m.vy * u - YER * u * u), [X, Y] = P(m.x + m.vx * u, y); c.save(); c.translate(X, Y); c.rotate(u * 5 * m.vx); c.fillStyle = "#c2ae84"; c.fillRect(-bw * m.s / 2, -bh * m.s / 2, bw * m.s, bh * m.s); c.restore(); }
   O.duman = O.duman.filter(d => now - d.at < 1700); for (const d of O.duman) { const u = (now - d.at) / 1700, [X, Y] = d.top ? [tx + Math.cos(a) * D * 0.17, ty - Math.sin(a) * D * 0.17] : P(d.x, d.y); if (u < 0.07) ov("rgba(255,220,130,.95)", X, Y, D * 0.07, D * 0.06); for (let i = 0; i < 8; i++) { const r = cik(u), b = d.b || 1; ov(`rgba(${d.top ? "225,215,200" : "190,170,135"},${0.6 * (1 - u)})`, X + Math.cos(i * 0.8) * r * D * 0.12 * b, Y + Math.sin(i * 0.8) * r * D * 0.07 * b - u * D * 0.09, D * (0.03 + 0.06 * r) * b, D * (0.025 + 0.05 * r) * b); } }
   c.restore();
-  if (O.ipucu && !O.nis) { const u = (t * 0.55) % 1, X = w * (dik ? 0.5 : 0.36) - cik(u) * D * 0.26, Y = h * (dik ? 0.86 : 0.55) + cik(u) * D * 0.16; c.globalAlpha = 1 - Math.max(0, u - 0.75) * 4; c.strokeStyle = "rgba(255,240,190,.8)"; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); c.moveTo(w * (dik ? 0.5 : 0.36), h * (dik ? 0.86 : 0.55)); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); c.font = `${Math.round(D * 0.1)}px serif`; c.textAlign = "center"; c.fillText("👆", X, Y + D * 0.1); c.globalAlpha = 1; c.font = `700 ${Math.max(18, Math.round(D * 0.055))}px "Cormorant Garamond", Georgia, serif`; c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = "rgba(30,10,4,.8)"; const s = _t("Geri çek, bırak, ateş!"); c.strokeText(s, w / 2, h * (dik ? 0.2 : 0.24)); c.fillStyle = "#ffe9a8"; c.fillText(s, w / 2, h * (dik ? 0.2 : 0.24)); }
+  if (O.ipucu && !O.nis) { const u = (t * 0.55) % 1, X = w * (dik ? 0.5 : 0.36) - cik(u) * D * 0.26, Y = h * (dik ? 0.86 : 0.55) + cik(u) * D * 0.16; c.globalAlpha = 1 - Math.max(0, u - 0.75) * 4; c.strokeStyle = "rgba(255,240,190,.8)"; c.lineWidth = 3; c.setLineDash([6, 7]); c.beginPath(); c.moveTo(w * (dik ? 0.5 : 0.36), h * (dik ? 0.86 : 0.55)); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); c.textAlign = "center"; simgeCiz(c, "parmak", X, Y + D * 0.065, D * 0.12); c.globalAlpha = 1; c.font = `700 ${Math.max(18, Math.round(D * 0.055))}px "Cormorant Garamond", Georgia, serif`; c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = "rgba(30,10,4,.8)"; const s = _t("Geri çek, bırak, ateş!"); c.strokeText(s, w / 2, h * (dik ? 0.2 : 0.24)); c.fillStyle = "#ffe9a8"; c.fillText(s, w / 2, h * (dik ? 0.2 : 0.24)); }
 }
