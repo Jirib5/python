@@ -44,6 +44,7 @@ import { takipOn } from "./takip.js";
 import { dehlizOn } from "./dehliz.js";
 import { gokOn } from "./gokyuzu.js";
 import { sahinOn } from "./sahin.js";
+import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
 import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
@@ -591,7 +592,8 @@ function sleepFrame(now) {
   if (!ov.classList.contains(ph)) { ov.classList.remove("p-yatis", "p-karanlik", "p-ruya"); ov.classList.add(ph); }
   const note = $("bo-note"), cap = dreamCaption(R.dream);
   if (note.dataset.dream !== cap) note.dataset.dream = cap;
-  paint($("bo-art"), (ctx, w, h) => drawSleep(ctx, w, h, mod(), e, playerLook(), R.dream, { horse: horseDraw() }));
+  const rd = ruyaAdim(e > 5.2 ? R.dream : null, e - 5.2);
+  paint($("bo-art"), (ctx, w, h) => { drawSleep(ctx, w, h, mod(), e, playerLook(), R.dream, { horse: horseDraw(), ...rd }); ruyaCiz(ctx, w, h); });
 }
 
 // ---------- başlat

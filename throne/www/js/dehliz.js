@@ -191,7 +191,7 @@ sceneExtras.push((sc, yer) => { if (yer === "kutuphane" && R.dehliz) { R.dehliz 
 sceneExtras.push((sc, yer) => yer !== "kutuphane" || !dehlizVar() ? null : { text: "★ " + (D() && D().n ? _t("Rafın ardından dehlizlere in") : _t("Rafın ardındaki karanlığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 minuteListeners.push(m => {   // ikindiden sonra bir kez haber ver
-  if (m < 960 || m > 1110 || !dehlizVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
+  if (m < 960 || m > 1110 || !dehlizVar() || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "dehliz", kind: "call", kicker: _t("Kütüphane"), title: D() && D().n ? _t("Dehlizler seni bekliyor") : _t("Rafın ardında bir boşluk var"), art: cagriArt, buttons: [{ text: _t("Meşaleni al"), main: true, fn: () => { R.dehliz = 1; hooks.goPlace && hooks.goPlace("kutuphane"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });
 export const DEHLIZ_TEST = { KAT, in1, cagriArt, sonArt };

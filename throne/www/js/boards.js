@@ -9,7 +9,7 @@ import { sfx } from "./audio.js";
 
 const bekle = ms => new Promise(r => setTimeout(r, ms)), orta = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
 // tahtanın üstünde bir an parlayan yazı
-function parla(el, yazi, kotu) { if (!el || !el.isConnected) return; const [x, y] = orta(el), d = document.createElement("b"); d.className = "bparla" + (kotu ? " kotu" : ""); d.textContent = yazi; d.style.top = y + "px"; document.body.appendChild(d); const g = d.offsetWidth / 2 + 12; d.style.left = Math.max(g, Math.min(innerWidth - g, x)) + "px"; setTimeout(() => d.remove(), 1300); }
+function parla(el, yazi, kotu) { if (!el || !el.isConnected) return; const [x, y] = orta(el), d = document.createElement("b"); d.className = "bparla" + (kotu ? " kotu" : ""); d.textContent = yazi; d.style.top = y + "px"; d.style.left = "0"; document.body.appendChild(d); const g = d.offsetWidth * 0.63 + 12; d.style.left = Math.max(g, Math.min(innerWidth - g, x)) + "px"; setTimeout(() => d.remove(), 1300); }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 

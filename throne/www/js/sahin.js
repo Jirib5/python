@@ -171,7 +171,7 @@ sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.sahin) { R.sahin = 0; i
 sceneExtras.push((sc, yer) => yer !== "bahce" || !sahinVar() ? null : { text: (K() && K().bitti ? "" : "★ ") + (K() && K().bitti ? _t("Şahinini uçur") : K() && K().n === 2 ? _t("Şahinle kuzgunu bekle") : K() && K().n ? _t("Şahini ava uçur") : _t("Ağaçtaki yaralı şahine yaklaş")), fn: () => oyna(sc) });
 let soylendi = -1;
 minuteListeners.push(m => {   // öğleden sonra bir kez haber ver; bittikten sonra susar
-  if (m < 780 || m > 930 || !sahinVar() || K() && K().bitti || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
+  if (m < 780 || m > 930 || !sahinVar() || K() && K().bitti || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "sahin", kind: "call", kicker: _t("İç bahçe"), title: [_t("Bahçeye yaralı bir şahin kondu"), _t("Şahin göğe bakıp duruyor"), _t("Kuzgun yine geçecek")][n], art: cagriArt, buttons: [{ text: _t("Koluna al"), main: true, fn: () => { R.sahin = 1; hooks.goPlace && hooks.goPlace("bahce"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });
 export const SAHIN_TEST = { UCUS, in1, cagriArt, sonArt };

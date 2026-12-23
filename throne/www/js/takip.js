@@ -166,7 +166,7 @@ sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.takip) { R.takip = 0; if
 sceneExtras.push((sc, yer) => yer !== "avlu" || !takipVar() ? null : { text: "★ " + (T() && T().n ? _t("Kukuletalı adam yine çıktı: izle") : _t("Kukuletalı adamın peşine düş")), fn: () => oyna(sc) });
 let soylendi = -1;
 minuteListeners.push(m => {   // akşam bir kez haber ver
-  if (m < 1230 || m > 1380 || !takipVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
+  if (m < 1230 || m > 1380 || !takipVar() || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "takip", kind: "call", kicker: _t("Gece"), title: T() && T().n ? _t("Kukuletalı adam yine çıktı") : _t("Avludan biri süzüldü"), art: cagriArt, buttons: [{ text: _t("Peşine düş"), main: true, fn: () => { R.takip = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Bırak gitsin"), fn: () => {} }] });
 });
 export const TAKIP_TEST = { GECE, takipGece, cagriArt, sonArt };

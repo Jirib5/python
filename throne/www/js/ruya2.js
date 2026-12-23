@@ -64,8 +64,8 @@ D.dede = (ctx, w, h, d) => {
 };
 
 // ---- kâbus: çinili uzun koridor, tek mum; dilsiz üç gölge ellerinde ipek kementle yaklaşır
-D.kabus = (ctx, w, h, d) => {
-  const u = Math.min(w, h), beat = Math.pow(Math.max(0, Math.sin(d * 3.2)), 8), near = clamp01(d / 28), vx = w * 0.5, vy = h * 0.42;
+D.kabus = (ctx, w, h, d, look, ex = {}) => {
+  const u = Math.min(w, h), beat = Math.pow(Math.max(0, Math.sin(d * 3.2)), 8), near = ex.near ?? clamp01(d / 28), vx = w * 0.5, vy = h * 0.42;
   ctx.fillStyle = "#0a0608"; ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 8; i++) { const k = Math.pow(0.72, i), k2 = k * 0.72, a = w * 0.62, b = h * 0.78, c = v => `rgb(${Math.round(v * 1.05 * (0.35 + k * 0.65))},${Math.round(v * 0.82 * (0.35 + k * 0.65))},${Math.round(v * 0.8 * (0.35 + k * 0.65))})`;
     for (const s of [-1, 1]) { poly(ctx, c(i % 2 ? 58 : 66), [[vx + s * a * k, vy - b * k], [vx + s * a * k2, vy - b * k2], [vx + s * a * k2, vy + b * k2 * 0.75], [vx + s * a * k, vy + b * k * 0.75]]); poly(ctx, i % 2 ? "#1c2e48" : "#22385a", [[vx + s * a * k, vy + b * k * 0.12], [vx + s * a * k2, vy + b * k2 * 0.12], [vx + s * a * k2, vy + b * k2 * 0.42], [vx + s * a * k, vy + b * k * 0.42]]); }

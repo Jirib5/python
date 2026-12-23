@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.81.0: Rüyaya dokun
+
+- **Rüyaya dokun:** uyurken gördüğün dokuz rüyanın hepsi artık parmağına cevap verir: çınarın yaprakları savrulur, kitaptan harfler uçar, denizden su sıçrar. Dokununca gece yavaşlar.
+- **Mühür parçaları:** her rüyanın bir köşesinde altın bir mühür parçası pırıldar. Beş ayrı rüyadan beşini topla, mühürde kimin adı yazdığını gör; sırrı annene anlat, içinde sakla ya da denize at.
+- **Kâbus:** parmağın mum olur. Işığı cellatların üstünde tutarsan geri çekilirler; tutmazsan yatağına varırlar.
+- Hikâye duyuruları artık sen uyurken açılmıyor. Rüyanın yazısı yukarı, "Erken kalk" düğmesi köşeye alındı. Mangalada "Bir daha!" yazısı dik ekranda taşmıyor.
+
 ## 1.80.0: Kadırganın dümeni
 
 - **Kadırganın dümeni:** Korsan tehdidi büyüyünce "Bugün" sayfasında yeni iş çıkar: sisin içinde Kara Kadırgayı kovala.

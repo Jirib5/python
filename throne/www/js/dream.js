@@ -1,5 +1,6 @@
 // Rüyalar: hangi gece ne görülür, uyanınca ne kalır, sabah kime anlatılır (rüya tabiri).
 // Bazı geceler rüyasız geçer: deliksiz uyku zihni daha iyi dinlendirir.
+import { ruyaUyan } from "./ruyadokun.js";
 import { _t, isEN } from "./i18n.js";
 import { S, R, hooks, dayIndex, journal, counter } from "./state.js";
 import { growTrait, changeRel } from "./sim.js";
@@ -147,7 +148,8 @@ export function dreamWake(id, slept) {
   d.fx();
   S.w.dream = { id, day: dayIndex(), told: {} };
   journal(d.wake, "ruya", ["ruya", id]);
-  if (hooks.notice) hooks.notice(_t("Rüya: ") + d.name, d.wake + "\n\n" + _t("Sabah annene ya da hocana anlatabilirsin."), "news");
+  const iz = ruyaUyan();
+  if (hooks.notice) hooks.notice(_t("Rüya: ") + d.name, d.wake + (iz ? "\n\n" + iz : "") + "\n\n" + _t("Sabah annene ya da hocana anlatabilirsin."), "news");
   else hooks.toast(_t("Rüya: ") + d.name + _t(". Sabah annene ya da hocana anlatabilirsin."));
 }
 hooks.dreamPick = minutes => { R.dream = pickDream(minutes); return R.dream; };

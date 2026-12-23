@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.80.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.81.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.81.0 (lucid-dirac): 1.81.0: `ruyadokun.js` (yeni) rüyaya dokunma katmanı. `main.js` sleepFrame: `ruyaAdim(id, d)` → çizim → `ruyaCiz`. Kayıt `S.w.dreams.muh` / `.muhBitti`. `dream.js` uyanınca `ruyaUyan()` çağırır. `D.kabus` yakınlığı `ex.near` ile alır. dehliz/gokyuzu/takip/sahin duyuruları `S.p.state === "uyanik"` şartı aldı.
 - 1.80.0 (lucid-dirac): 1.80.0 "Kadırganın dümeni": yeni `dumen.js` (`dumenVar/dumenYaz/dumenAc/dumenOn/dumenKapat`, `kicGemi` kıçtan kadırga). Şart: `C.ist.kor` ≥ 30, en az 8 gemi, mart-ekim. Kazanınca korsan tehdidi 32 düşer, 30 ay ara; kaybedince 8 ay ara.
 - 1.79.0 (lucid-dirac): 1.79.0 "Şahinin gözü": yeni `sahin.js` (`sahinAc(n, serbest)`, `sahinOn`, `sahinCiz`). Arkadan bakışlı sözde üç boyut: `P(X,Y,Z)`. Kayıt `S.w.sahin = {n, son, bitti}`; iç bahçede 08:00-18:30, yağmur ve karda yok, günde bir. Duyuru 13:00-15:30, bitince susar.
 - 1.78.0 (lucid-dirac): 1.78.0 "Taşların sesi": boards.js `dagit()` (mangala dağıtma), `kay()` (satranç kayma), `parla()` yazı, `alinan()` tepsi. Durum anında güncellenir, görüntü sonra gelir; `uc` açıkken dokunuş kapalı. "Az hareket" ayarında animasyon yok.
