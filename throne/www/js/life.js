@@ -110,20 +110,21 @@ export function person(ctx, x, y, s, o = {}) {
   const ox = moving ? s * 0.05 : 0, tr = o.trim || shadeHex(robe, 1.35);
   const onu = (y0, w0, y1, w1) => { ctx.fillStyle = inner; ctx.beginPath(); ctx.moveTo(ox - w0, y0); ctx.lineTo(ox + w0, y0); ctx.lineTo(ox + w1, y1); ctx.lineTo(ox - w1, y1); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = tr; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.moveTo(ox - w0, y0); ctx.lineTo(ox - w1, y1); ctx.moveTo(ox + w0, y0); ctx.lineTo(ox + w1, y1); ctx.stroke(); };
-  onu(wy, s * 0.026, hem + s * 0.016, s * 0.04);
+  const dikis = (y0, y1) => { ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(0, y1); ctx.stroke(); };   // o.arka: sırtı dönük; önü değil sırt dikişi görünür
+  if (o.arka) dikis(wy + s * 0.03, hem); else onu(wy, s * 0.026, hem + s * 0.016, s * 0.04);
   ust(() => {
     boya(gogus);
     // boyun, sonra yaka: kaftanın yakası boynu sarar
     ctx.fillStyle = shadeHex(skin, 0.88); ctx.beginPath(); ctx.moveTo(fx - s * 0.028, sh - s * 0.055); ctx.lineTo(fx + s * 0.028, sh - s * 0.055); ctx.lineTo(X(0.042), sh - s * 0.014); ctx.lineTo(X(-0.042), sh - s * 0.014); ctx.closePath(); if (!kadin) ctx.fill();
-    ctx.save(); gogus(); ctx.clip(); onu(sh - s * 0.03, s * 0.042, wy + s * 0.03, s * 0.026); ctx.restore();
-    if (detail) for (let i = 0; i < 4; i++) E(ctx, tr, ox, sh + s * (0.07 + i * 0.065), s * 0.009, s * 0.009);
+    if (o.arka) dikis(sh, wy); else { ctx.save(); gogus(); ctx.clip(); onu(sh - s * 0.03, s * 0.042, wy + s * 0.03, s * 0.026); ctx.restore(); }
+    if (detail && !o.arka) for (let i = 0; i < 4; i++) E(ctx, tr, ox, sh + s * (0.07 + i * 0.065), s * 0.009, s * 0.009);
     if (kadin) ortuGerdan(ctx, moving ? fx + s * 0.012 : fx, hc, hr, hr * 1.13, { shY: sh - s * 0.008, w: s * 0.05, d: s * 0.075, lw: Math.max(0.6, s * 0.004) });
     // kuşak, düğümü ve sarkan ucu
     const sash = o.sash || shadeHex(robe, 0.7);
     ctx.fillStyle = sash; ctx.strokeStyle = shadeHex(sash, 0.6); ctx.lineWidth = Math.max(1, s * 0.006);
     ctx.beginPath(); ctx.moveTo(-wx - s * 0.006, wy - s * 0.024); ctx.quadraticCurveTo(0, wy - s * 0.008, wx + s * 0.006, wy - s * 0.024);
     ctx.lineTo(wx + s * 0.007, wy + s * 0.02); ctx.quadraticCurveTo(0, wy + s * 0.038, -wx - s * 0.007, wy + s * 0.02); ctx.closePath(); ctx.fill(); if (detail) ctx.stroke();
-    if (detail) { ctx.strokeStyle = shadeHex(sash, 0.72); ctx.beginPath(); ctx.moveTo(-wx, wy); ctx.quadraticCurveTo(0, wy + s * 0.016, wx, wy); ctx.stroke();
+    if (detail && !o.arka) { ctx.strokeStyle = shadeHex(sash, 0.72); ctx.beginPath(); ctx.moveTo(-wx, wy); ctx.quadraticCurveTo(0, wy + s * 0.016, wx, wy); ctx.stroke();
       ctx.save(); ctx.translate(-s * 0.058, wy + s * 0.02); ctx.rotate(sarkma(t, sd, moving ? ph * 2 : null, amp)); ctx.translate(s * 0.058, -wy - s * 0.02);
       ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); ctx.restore(); }
     if (!moving) arm(bx, eb, pb, false, -1);
@@ -148,17 +149,18 @@ export function person(ctx, x, y, s, o = {}) {
   const nod = talking ? Math.sin(t * 2.1 + sd) * 0.035 : listening ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * 0.09 : 0;
   ctx.save(); if (egil) { ctx.translate(0, wy); ctx.rotate(egil); ctx.translate(0, -wy); }
   if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
-  E(ctx, skin, fx, hc, hr, hr * 1.13);
+  if (o.arka) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * 0.98, hc + hr * 0.12, hr * 0.17, hr * 0.27); E(ctx, skin, fx, hc, hr, hr * 1.13); E(ctx, o.beard || "#2a1a10", fx, hc - hr * 0.12, hr, hr * 0.95); }   // ense: saç, altında ten; yanlarda kulaklar
+  else E(ctx, skin, fx, hc, hr, hr * 1.13);
   let look = o.look ?? (moving ? 0.55 : listening || talking ? 0 : bakis(t, sd, 3.1) * 0.6);   // boş duran arada bir çevresine bakar
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
-  drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
+  if (!o.arka) drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
   // başlık
   if (hat === "sarik" || hat === "kavuk") {
     // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
     const RK = RANK[o.rank] || { w: 1, h: hat === "kavuk" ? 1 : 0.85 };
-    drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || RK.cap || "#a8452f"), w: RK.w, h: RK.h, plume: o.plume || RK.plume, t, ry: hr * 1.13 });
+    drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || RK.cap || "#a8452f"), w: RK.w, h: RK.h, plume: o.arka ? null : o.plume || RK.plume, t, ry: hr * 1.13 });
   } else if (hat === "bork") {   // yeniçeri börkü: ak keçe, altın alınlık ve kaşıklık, arkaya sarkan yatırma
-    drawBork(ctx, fx, hc, hr, { plume: o.plume });
+    drawBork(ctx, fx, hc, hr, { plume: o.plume, arka: o.arka });
   } else if (hat === "yasmak") {
     basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: o.hotoz === false ? false : (o.hotoz || shadeHex(robe, 0.85)), lw: detail ? undefined : 0.6 });
   } else if (hat === "takke") {

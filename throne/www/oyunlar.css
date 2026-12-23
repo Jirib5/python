@@ -218,7 +218,7 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 .su-kir { display: none; }
 @media (orientation: portrait) and (max-width: 640px) { .su-kir { display: block; flex: 0 0 100%; height: 0; margin-top: -4px; } .saltanat #rw-ust .su-y { flex: 1 1 0; } }
 /* dik telefonda konuşma sürerken bildirimler altta durur, baloncuğun üstüne binmez */
-@media (orientation: portrait) { html:not(.realm-on) body:has(#story.dlg-play) #toasts { top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; } body:has(#story.dlg-play) .iz { bottom: calc(100px + var(--sb, 0px)); } }
+@media (orientation: portrait) { html:not(.realm-on) body:has(#story.dlg-play) #toasts { top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; } body:has(#story.dlg-play) .iz { bottom: calc(12px + var(--sb, 0px)); } html:not(.realm-on) body:has(#story.dlg-play):has(.iz:not(.resimde)) #toasts { bottom: calc(76px + var(--sb, 0px)) !important; } }
 /* yeni oyun adımları telefonda kaydırmadan sığar: adlar dikte ikişer yan yana; zorluk seçimi ve açıklaması düğmelerin altında kalmaz */
 @media (orientation: portrait) and (max-width: 480px) {
   .ng-box .ng-eras:has(.ng-name) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: none; overflow: visible; }
@@ -236,10 +236,18 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 #sc-narr:empty { display: none; } .sg-tekrar { margin-inline-start: auto; padding: 4px 2px; font-size: 13.5px; font-style: italic; color: var(--gold-hi); text-underline-offset: 3px; cursor: pointer; }
 @media (orientation: landscape) and (max-height: 380px) { .scgains { padding: 5px 9px; gap: 4px 6px; margin: 0 0 8px; } .scgains .gains span { padding-block: 2px; font-size: 12.5px; } .sg-tekrar { padding: 1px 2px; font-size: 12.5px; } }
 @media (orientation: landscape) and (max-width: 600px) { .sg-tekrar { order: 1; } .scgains .gains > * { order: 2; } }
-/* katla.js: dik telefonda cevaplar sığmıyorsa sahne yazısı ve düğmeler sıkılaşır */
+/* katla.js: telefonda cevaplar sığmıyorsa sahne yazısı ve düğmeler sıkılaşır */
 .story.siki { padding-top: 6px; } .story.siki .sctop { margin-bottom: 0; } .story.siki .sctop h1 { font-size: 21px; margin: 2px 0; }
 .story.siki .narr { padding: 8px 13px; margin-bottom: 8px; font-size: 15px; line-height: 1.4; } .story.siki .narr > * { font-size: 15px; line-height: 1.4; margin-bottom: 5px; } .story.siki .narr .dlg-q { font-size: 15.5px; line-height: 1.4; } .story.siki .narr > :last-child { margin-bottom: 0; }
 .story.siki .choices { gap: 7px; } .story.siki .choices .b { font-size: 14px; line-height: 1.22; padding-block: 6px; } .story.siki .scgains { margin: 0 0 8px; padding: 6px 9px; gap: 5px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .story.siki { padding: 5px 16px 8px; } .story.siki .sctop:has(#sc-cik:empty) { display: none; }
+  .story.siki .narr { padding: 7px 12px; font-size: 14px; } .story.siki .narr > * { font-size: 14px; line-height: 1.36; } .story.siki .narr .dlg-q { font-size: 15.5px; line-height: 1.36; }
+  .story.siki .choices { gap: 6px; } .story.siki #sc-choices .b:not(.exit) { min-height: 42px; padding-block: 5px; } .story.siki .scgains { margin-bottom: 6px; padding: 3px 9px; }
+  .story.siki2 .narr { padding: 5px 11px; margin-bottom: 6px; } .story.siki2 .narr > * { font-size: 13px; line-height: 1.3; margin-bottom: 3px; } .story.siki2 .narr .dlg-q { font-size: 14.5px; line-height: 1.3; }
+  .story.siki2 .choices { gap: 5px; } .story.siki2 #sc-choices .b:not(.exit) { min-height: 40px; padding-block: 4px; } .story.siki2 #sc-choices .b .ch-t { font-size: 13px; line-height: 1.18; }
+  .story.siki2 #sc-choices:not(:has(> .b:not(.uz):not(.exit))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* simgesiz söz cevapları dar telefonda da ikişer dizilir */
+}
 /* Bugün sayfasının resmi: dikte yazı sağda durur, solda oturan şehzadenin üstüne binmez */
 @media (orientation: portrait) and (max-width: 760px) { #s-bugun .hero figcaption { text-align: end; } }
 /* Hızlandırma kutusu: ✕ köşede durur, tek başına alt satıra inmez */
@@ -258,4 +266,20 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 /* Yer menüsünde o an önemli olan iş: listenin başında, altın halkalı */
 #sc-choices .b.cs-one:not(:disabled) { border-color: rgba(240,205,130,.85); background: linear-gradient(100deg, rgba(112,30,38,.72), rgba(58,14,24,.72)); box-shadow: 0 0 0 1px rgba(240,205,130,.28), 0 4px 16px rgba(0,0,0,.35); }
 /* dik telefonda konuşma ve soru sürerken bildirim resmin alt yarısında durur: baloncuğu ve cevapları örtmez */
-@media (orientation: portrait) and (max-width: 700px) { html:not(.realm-on) body:has(#scene:not([hidden]):is(.asking, :has(#story.dlg-play))) #toasts { top: 38% !important; } }
+@media (orientation: portrait) and (max-width: 700px) { html:not(.realm-on) body:has(#scene:not([hidden]):is(.asking, :has(#story.dlg-play))) #toasts { top: 38% !important; } html:not(.realm-on) body:has(.iz.resimde):has(#scene:not([hidden]):is(.asking, :has(#story.dlg-play))) #toasts { top: calc(38% - 64px) !important; } }
+/* başlıklar iki satıra dengeli bölünsün; yazının son satırında tek kelime kalmasın */
+#callout h2, #callout .co-text, #m-title, #sc-ask .ask-q, .toast.notice b, .pintro p, .b .ch-t { text-wrap: balance; }
+.narr, #sc-bubble, .toast.notice span, #m-body { text-wrap: pretty; }
+/* akşam sofrası: dik telefonda anne ile babanın kartı yan yana durur, bütün sözler ekrana sığar */
+@media (orientation: portrait) and (max-width: 600px) { .ports { gap: 8px; } .port { flex: 1 1 0; padding: 6px 8px; gap: 8px; } .port canvas { width: 40px; height: 50px; } .port .small { line-height: 1.2; } }
+.story.siki #sc-hdr:not(:empty) { margin-top: 5px; }
+.nw { white-space: nowrap; }
+.choices { grid-auto-flow: row dense; } .choices .b.gn, #sc-choices > .b:only-of-type { grid-column: 1 / -1; }   /* uzun açıklamalı iş dar sütunda yedi satır olmasın; tek iş de satırı kaplar */
+/* sıkışık sofrada kartlar küçülür: "Yüz ifadesi:" sözü kalkar, yalnız ruh hâli yazılır */
+.story.siki .port { flex: 1 1 0; padding: 3px 8px; gap: 8px; } .story.siki .port canvas { width: 34px; height: 42px; } .story.siki .port .small { font-size: 0; line-height: 1.15; } .story.siki .port .small .nw { font-size: 13px; } .story.siki .port .gold { font-size: 15px; line-height: 1.2; }
+.story.siki .scgains .sg-l { display: none; }   /* sıkışıkken "Kazandıkların" sözü kalkar, "Baştan oku" kazancın yanında kalır */
+@media (orientation: portrait) and (max-width: 600px) { .story.siki2 .narr > * { font-size: 14px; line-height: 1.34; } .story.siki2 .choices { gap: 5px; } .story.siki2 #sc-choices .b:not(.exit) { padding-block: 4px; min-height: 44px; } .story.siki2 #sc-choices .b .ch-t { font-size: 13px; line-height: 1.18; } }
+.story.siki3 .ports { display: none; }
+/* dik telefonda üst çubuk: "Saat bekliyor" yazısı gidip gelince düğmeler satır değiştirmesin */
+@media (orientation: portrait) and (max-width: 600px) { #top { row-gap: 12px; } #top::before { content: ""; order: 1; flex: 0 0 100%; height: 0; margin-top: -12px; } #top > :is(#taht, #akce, #gear, #pause, #fs) { order: 2; } }
+@media (orientation: portrait) and (max-width: 350px) { #top #where { flex: 1 1 0; min-width: 88px; } }

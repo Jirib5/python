@@ -16,7 +16,7 @@ import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./s
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { SAHNE } from "./life.js";
-import { yuzOf } from "./duygu.js";
+import { yuzOf, anlatimYuz } from "./duygu.js";
 import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
@@ -58,6 +58,8 @@ const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) |
 const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
 const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? y.e : exprOf(id); };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
+// Konuşanın yüzü: yanındaki anlatım onu söylüyorsa o ("hafifçe gülümsüyor"), yoksa sözün kendisi; anlatım başka birini anlatıyorsa sayılmaz
+const sozYuz = (l, base) => { for (const n of [l.on, l.son]) { const k = n && speakerOf(n), y = n && (!k || !l.id || k === l.id) && anlatimYuz(n); if (y) return y; } return yuzOf(l.t, base); };
 // düğmedeki yüz: yalnızca biriyle konuşma işlerinde
 const yuzlu = m => {   // sorulan değil konuşulan kişi: "Ask about your father", "Babandan haber var mı diye sor" babanın yüzünü getirmez
   m = String(m).trim(); if (/^["“★]*["“]/.test(m) || !/konuş|sohbet|\bsor\b|danış|ricası var|arz et|\biste(?![\p{L}])|\btalk|chat|\bask\b|speak|request to your/iu.test(m) || /[Bb]abandan haber|^Babanın /.test(m)) return null;
@@ -76,7 +78,8 @@ function speakerOn(cv, kim) {
     drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: npcTalk && cur ? yuzOf(cur.t, yuz(id)) : yuz(id), seed: ad.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -152,6 +155,7 @@ export function makeScene(def) {
           const on = dl[dl.indexOf(last) - 1], kisa = on && !on.narr && !on.me && on.who === last.who && last.t.length < 20 && (on.t + last.t).length < 140;
           askOn(kisa ? { ...last, t: on.t + " " + last.t } : last, sc.choices, isExitC);
         }
+        if (!$("scene").classList.contains("asking")) { katla(st, nr, sc.secenek, sc.sonuc, sc.cikis); st.scrollTop = 0; }   // cevaplar şimdi göründü: sığmıyorsa sıkılaşır
       });
     }
     if (!dl) $("sc-narr").innerHTML = parts.story; $("sc-narr").classList.remove("kis");
@@ -164,7 +168,7 @@ export function makeScene(def) {
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
-    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && String(c.text).length + String(c.reason || "").length * 0.8 > 72 ? " gn" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + (c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
@@ -174,7 +178,7 @@ export function makeScene(def) {
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
     $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
-    katla($("story"), $("sc-narr"), acts.length, sc.sonuc);
+    katla($("story"), $("sc-narr"), sc.secenek = acts.length, sc.sonuc, sc.cikis = exits.length);
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
@@ -570,7 +574,7 @@ function dinnerScene() {
 
   const portraits = () => {
     $("sc-hdr").innerHTML = `<div class="ports">` + present.map(id =>
-      _t`<div class="port"><canvas data-p="${id}" aria-hidden="true"></canvas><div><div class="gold">${esc(CHAR[id].name)}</div><div class="small">Yüz ifadesi: ${esc(expression(mood(id)))}</div></div></div>`).join("") + `</div>`;
+      _t`<div class="port"><canvas data-p="${id}" aria-hidden="true"></canvas><div><div class="gold">${esc(CHAR[id].name)}</div><div class="small">Yüz ifadesi: ${`<span class="nw">${esc(expression(mood(id)))}</span>`}</div></div></div>`).join("") + `</div>`;
     $("sc-hdr").querySelectorAll("[data-p]").forEach(cv => talkerCanvas(cv, cv.dataset.p, { expr: exprOf(cv.dataset.p), t: 2 }));
   };
   sc.refreshPortraits = portraits;

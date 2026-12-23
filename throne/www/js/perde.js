@@ -120,7 +120,8 @@ export function perdeAc(o = {}) {
   const olay = (sn, f) => satirZ.push(sonra(sn, f)), temiz = () => { satirZ.forEach(clearTimeout); satirZ = []; };
   const bit = b => { if (!canli()) return; S.bitti = !!b; perdeKapat(); ver(S); }; $(".kg-x").onclick = e => { e.stopPropagation(); bit(O.i >= L.length - 1 && O.sus); };
   const gul = (buyuk, v = 1) => { O.gul = buyuk ? 1 : .6; if (GUL) caldir(GUL[(buyuk ? 2 : 0) + Math.floor(Math.random() * 2)], SR, { v: .34 * v, hiz: .95 + Math.random() * .1, kanal: "efekt" }); };
-  const yer = () => { if (!G) return; const y = G.alt + (G.dik ? 12 : G.kisa ? 5 : 12); yazi.style.top = Math.round(y) + "px"; if (sec) sec.style.top = Math.round(y + yazi.offsetHeight + (G.kisa ? 5 : 12)) + "px"; };
+  const yer = () => { if (!G) return; let y = G.alt + (G.dik ? 12 : G.kisa ? 5 : 12); if (sec) y -= Math.max(0, y + yazi.offsetHeight + (G.kisa ? 5 : 12) + sec.offsetHeight + 8 - kok.clientHeight);   // cevap düğmeleri ekranın alt kenarına yapışmasın
+    yazi.style.top = Math.round(y) + "px"; if (sec) sec.style.top = Math.round(y + yazi.offsetHeight + (G.kisa ? 5 : 12)) + "px"; };
   const de = (kim, m) => { yazi.className = "kg-y " + kim; yazi.innerHTML = (kim === "h" ? `<b>${esc(_t("Hacivat"))}</b>` : kim === "k" ? `<b>${esc(_t("Karagöz"))}</b>` : `<b>${esc(_t("Karagöz oyunu"))}</b>`) + esc(m); yer(); };
   const hal = x => { if (O.esya.hal !== x) O.esya = { ad: O.esya.ad, hal: x, once: O.esya.hal, t0: performance.now() }; };
 

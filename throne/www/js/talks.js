@@ -2,7 +2,7 @@
 // Konuların bir kısmı öğüttür: oyunun işleyişini (yorgunluk, hamam, hediyeler, at, itibar,
 // kitaplar, rüyalar, devlet işleri) kendi ağızlarından, üstü kapalı anlatırlar.
 // Bir konu bir kez anlatılır; bazı öğütler (again) birkaç gün sonra yeniden açılabilir.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { S, dayIndex, counter, addCounter, hasTagToday } from "./state.js";
 import { changeRel, fatherAway, growTrait } from "./sim.js";
 import { knows } from "./facts.js";
@@ -301,7 +301,8 @@ const SMALL = {
 // Öğütler "Yakın" (50), sırlar "Dost" (65) ve "Sırdaş" (80) olunca açılır. Kimse bildiğini
 // ilk gün söylemez; önce seni tanımak ister.
 export const closeness = id => { const r = S.w.rels[id] || {}; return ((r.sevgi || 0) + (r.guven || 0)) / 2; };
-export const TIERS = [[80, _t("Sırdaş")], [65, _t("Dost")], [50, _t("Yakın")], [35, _t("Tanıdık")], [0, _t("Mesafeli")]];
+// İngilizcede ayrı yazılır: "Close" sözü "Friend"den yakın durduğu için sıra ters okunuyordu
+export const TIERS = isEN ? [[80, "Trusted"], [65, "Close"], [50, "Friendly"], [35, "Familiar"], [0, "Distant"]] : [[80, _t("Sırdaş")], [65, _t("Dost")], [50, _t("Yakın")], [35, _t("Tanıdık")], [0, _t("Mesafeli")]];
 export const tierOf = v => TIERS.find(t => v >= t[0])[1];
 export const nextTier = v => { const up = TIERS.slice().reverse().find(t => t[0] > v); return up ? { at: up[0], name: up[1] } : null; };
 const needOf = t => t.need ?? (t.p >= 3 ? 0 : t.hint ? 50 : 0);

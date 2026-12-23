@@ -1,7 +1,7 @@
 // Zamanın akışı, beden, dünya kuralları.
 import { _t } from "./i18n.js";
 import { C, CHAR, CHARS, PLACES, WALK_UNITS_PER_MIN, walkPath, pathLength, princeName } from "./config.js";
-import { S, R, hooks, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState, tahtta } from "./state.js";
+import { S, R, hooks, isteMi, mod, dayIndex, isBetween, minutesUntil, journal, save, setS, freshState, tahtta } from "./state.js";
 import { clamp, fmtTime, fmtDur, lower, pick } from "./util.js";
 import { callout, ART } from "./callout.js";
 
@@ -36,7 +36,7 @@ export function step(dt) {
   let moved = false, guard = 0;
   while (R.accum >= 1 && guard++ < 2000) {
     R.accum -= 1; advanceMinute(); moved = true;
-    if (R.spend && (S.t >= R.spend.target || (R.gec && (R.callout || R.scene || S.p.state !== "uyanik" || !document.getElementById("modal").hidden)))) { finishSpend(); break; }
+    if (R.spend && (S.t >= R.spend.target || (R.gec && (R.callout || R.scene || R.ulakAcik || S.p.state !== "uyanik" || !document.getElementById("modal").hidden)))) { finishSpend(); break; }
   }
   if (moved) hooks.render();
 }
@@ -132,7 +132,7 @@ function playerMinute() {
   else if (p.health >= 50) w.health = false;
   if (mod() === C.LATE_NIGHT && p.state === "uyanik") hooks.toast(_t("Gece ilerledi. İstersen Bugün sekmesinden yatağa gidebilirsin."));
   // sağlık tükendi: şehzade bayılır, odasına taşınır ve zorla uyur
-  if (p.health <= 3 && p.state === "uyanik" && !R.spend && !R.scene && !R.travelling && !R.fainting) collapse();
+  if (p.health <= 3 && p.state === "uyanik" && !isteMi() && !R.scene && !R.travelling && !R.fainting) collapse();
 }
 async function collapse() {
   const p = S.p; R.fainting = true;

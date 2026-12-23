@@ -206,7 +206,7 @@
 "21cd049cb89e": "You sent a letter today. The courier returns tomorrow.",
 "c70eb4861530": "Yahya is buried in his ledger. You can talk tomorrow.",
 "dfe32d6614c0": "What you cook goes into your satchel; you can gift it.",
-"499cb42c980e": "You've eaten today. \"Don't spoil your supper, my prince.\"",
+"499cb42c980e": "You've eaten today. \"Don't spoil your dinner, my prince.\"",
 "c9f15fdfbc89": "Your father closed the matter. Try again tomorrow.",
 "a6951d4843c2": "Today's petitions are heard. Come tomorrow morning.",
 "d7b11bbd4bc7": "You saw tonight's play. There's a new one tomorrow.",
@@ -390,7 +390,7 @@
 "0c1f1f095287": "New moulds, new seals, new clerks. Fake akçe are easy to spot now.",
 "ff2b2c7ece94": "Süleyman's order: the land belongs to the cavalryman, the cavalryman goes to war. A sound source of soldiers.",
 "c9770c7faf8d": "A world empire spread over three continents. Süleyman the Magnificent died before Szigetvár; his son Selim II is on the throne. The state is steered by Grand Vizier Sokollu Mehmed Pasha. Venice and Spain in the Mediterranean, the Safavids in the east, the Habsburgs and Moscow in the north await you.",
-"2bd69db3436d": "You wake up in your room in the Kütahya palace. It is Monday, 16 September 1566. Your father, Prince Selim, governs here; your grandfather Sultan Süleyman is on campaign in Hungary. Supper is at 19:00 in your mother's rooms.",
+"2bd69db3436d": "You wake up in your room in the Kütahya palace. It is Monday, 16 September 1566. Your father, Prince Selim, governs here; your grandfather Sultan Süleyman is on campaign in Hungary. Dinner is at 19:00 in your mother's rooms.",
 "a9b7ec49a363": "An agha calls you to your mother's rooms. Her eyes are red, but her voice is calm:\n\n\"Your grandfather Sultan Süleyman died before Szigetvár. His death was kept secret. Your father went to Istanbul; he is on the throne now.\"\n\nThen she adds: \"You are the sultan's son now. Every word you say will be weighed.\"",
 "ffbe59112327": "An agha calls you to your mother's rooms. Her eyes are red, but her voice is calm:\n\n\"Your grandfather Sultan Süleyman died before Szigetvár. His death was kept secret. Your father went to Istanbul; he is on the throne now.\"\n\nThen she adds: \"You are the sultan's son now. Every word you say will be weighed.\"\n\nYour learning days are over. From now on the road is yours: goals are no longer required, only opportunities. Whenever you like, you can march on the throne from the \"Let the years pass\" card on the Today tab; the better prepared you are, the better your chances that night.",
 "b3c8af1db2ab": " Hajji Ömer has opened his chests.",
@@ -574,5 +574,7 @@
 "b73b56b098da": "An open medical book lies on the physician's desk. Prayers are said softly at the bedsides.",
 "c9a24c028de4": "The jereed game starts here at 14:00.",
 "1abecac03a32": "You can join from here; it lasts until 17:00.",
-"449436e15293": "Throw while the line is on green; dead centre is best. On red you hit the horse."
+"449436e15293": "Throw while the line is on green; dead centre is best. On red you hit the horse.",
+"d4dc03eff8f9": "Wait for dinner ({} min)",
+"79d42b7dd533": "You wait while the table is laid"
 }

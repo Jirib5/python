@@ -1,6 +1,6 @@
 {
 "ab7c1c4cc9a6": "Your bed, your writing desk, and the castle through the window. In the upper wing of the inner palace.",
-"684d0fa07842": "Your mother Nurbanu's apartments, in the left wing of the inner palace. Supper is laid here at 19:00.",
+"684d0fa07842": "Your mother Nurbanu's apartments, in the left wing of the inner palace. Dinner is laid here at 19:00.",
 "d43dae9df917": "Inner garden",
 "524398731221": "The garden at the heart of the inner palace: cypresses, a pool, pomegranate trees. A colonnade runs around it and every room opens onto it. Yusuf the gardener works here.",
 "b8c487ba8cd4": "Your father's apartments and the council hall of the province. A side gate leads to the inner palace, a colonnade to the outer court.",
@@ -40,7 +40,7 @@
 "faf7ada172d7": "Learn a dish's secret from the head cook (30 min)",
 "0acb5ec1ea9b": "Master Hüseyin has told you enough for today.",
 "0cf14d48f192": "Ask for a hot flatbread and ayran",
-"499cb42c980e": "You've already eaten today. \"Don't spoil your supper, my prince.\"",
+"499cb42c980e": "You've already eaten today. \"Don't spoil your dinner, my prince.\"",
 "a91c92648d9a": "Ask how the sultan's food is guarded (15 min)",
 "735c60b4ea8e": "Chatting with the cooks",
 "c7d8696f37c9": "The cooks tell everyone the prince came down to the kitchen to chat with them:",
@@ -52,5 +52,5 @@
 "5274adc8c29e": "Listening to the head cook",
 "3ef9c31be10d": "Master Hüseyin told you: the chief taster tries the sultan's food, the dishes are sealed, and the sherbet is kept in a separate pantry.",
 "0ecb19a10617": "Master Hüseyin glances around and lowers his voice: \"When the sultan's food leaves the cauldron, the lid is sealed. The chief taster takes a bite from every dish. But the sherbet comes from a separate pantry, and no one tastes that. Why do you ask, my prince?\"\n\nYou laugh it off. But it stays with you.",
-"9b94235e65b4": "politics, observation, informant, your friends in the kitchen"
+"9b94235e65b4": "statecraft, insight, informant, your friends in the kitchen"
 }

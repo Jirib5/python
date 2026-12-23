@@ -123,7 +123,9 @@ function grooming(ctx, w, h, m, t, look, ex = {}) {
 
 // ---------- yatağa uzanma: gecelikle yatağın kenarında oturur, uzanır, yorganı elinle göğsüne çekersin
 hooks.uyku = (ctx, w, h, m, e, robe, trim) => {
-  const M = drawFlat(ctx, w, h, m, "yatak", { t: e, zoom: 1 + e * 0.012, robe, trim });
+  // dik ekranda resmin yalnız ortası sığar: baş (x 330) ile yorganın kenarı görünsün diye bakış sola kayar
+  const z = 1 + e * 0.012, sc = Math.max(w / 1200, h / 800) * z, dar = w / sc, cx = Math.max(dar / 2, Math.min(600, 250 + dar / 2)), fx = 1200 * sc - w > 1 ? Math.max(0, Math.min(1, (cx * sc - w / 2) / (1200 * sc - w))) : 0.5;
+  const M = drawFlat(ctx, w, h, m, "yatak", { t: e, zoom: z, fx, robe, trim });
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   const sit = 1 - ease((e - 0.9) / 0.35), pull = ease((e - 1.5) / 0.9), SK = "#d9a882", GO = "#f4eee0", GL = "#c4b698", br = Math.sin(e * 1.7) * 2.4;
   const quilt = (x0) => {   // çintemani desenli yorgan: ayak ucundan x0'a kadar

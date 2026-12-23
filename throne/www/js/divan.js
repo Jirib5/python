@@ -6,7 +6,7 @@
 import { _t } from "./i18n.js";
 import { ek } from "./ek.js";
 import { C, TRAITS } from "./config.js";
-import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
+import { S, R, hooks, isteMi, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import { changeRel, growTrait, minuteListeners, fatherAway, placeNow, availableNow } from "./sim.js";
 import { sceneExtras, withGains, drawArt } from "./scenes.js";
 import { modal } from "./ui.js";
@@ -145,7 +145,7 @@ function schedule(it, opt, how) {
   D().pend.push({ at: dayIndex() + 2, title: _t("Divan kararının sonucu: ") + it.t, t: opt.out, k: KIND(opt.q), how });
 }
 minuteListeners.push(() => {
-  if (!S || !S.w.divan || R.hold || R.spend || R.travelling || S.p.state !== "uyanik") return;
+  if (!S || !S.w.divan || R.hold || isteMi() || R.travelling || S.p.state !== "uyanik") return;
   if (R.scene && R.scene.busy) return;
   const md = document.getElementById("modal"); if (md && !md.hidden) return;
   const d = D(), di = dayIndex(), m = mod();

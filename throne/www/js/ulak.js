@@ -2,7 +2,7 @@
 // Pencereden izle, babanın kapısına sokul (nöbetçi başını çevirince ilerle) ya da yatağa dön.
 // Sabah 06:00: "Baban yok" sahnesi; ikinci bölüm bundan sonra açılır.
 import { _t } from "./i18n.js";
-import { S, R, hooks, journal } from "./state.js";
+import { S, R, hooks, isteMi, journal } from "./state.js";
 import { minuteListeners, wakeEarly, growTrait, sleep, sleepOptions, sleepBlock } from "./sim.js";
 import { calloutOpen } from "./callout.js";
 import { esc } from "./util.js";
@@ -23,7 +23,7 @@ function mesale(c, x, y, s, t) {
   isik(c, x, y - s * 1.1, s * 3.2, 0.3 * flicker(t, x));
 }
 // gece çökmesi: çizimin üstüne lacivert perde, sonra ışıklar yeniden yakılır
-const gece = (c, a, k = "12,18,48") => { c.fillStyle = `rgba(${k},${a})`; c.fillRect(-900, -900, W + 1800, H + 1800); };
+const gece = (c, a, k = "12,18,48") => { c.fillStyle = `rgba(${k},${a})`; c.fillRect(-900, -1500, W + 1800, H + 3600); };
 
 function avluArka(c, t, safak) {
   const g = c.createLinearGradient(0, 0, 0, 470);
@@ -39,7 +39,7 @@ function avluArka(c, t, safak) {
   if (safak) { c.save(); kemer(c, 520, 570, 160, 186); c.clip(); B(c, "#94a45c", 500, 500, 200, 80); B(c, "#d8c49a", 560, 500, 80, 80); cypress(c, 545, 506, 40, t); cypress(c, 660, 506, 46, t); c.restore(); }
   B(c, "#5a3a20", 500, 398, 22, 172); B(c, "#5a3a20", 678, 398, 22, 172);
   // avlu taşları ve ortada fıskiyeli havuz
-  const y0 = c.createLinearGradient(0, 570, 0, 800); y0.addColorStop(0, "#c8b890"); y0.addColorStop(1, "#b0a074"); B(c, y0, -900, 570, W + 1800, 1000);
+  const y0 = c.createLinearGradient(0, 570, 0, 800); y0.addColorStop(0, "#c8b890"); y0.addColorStop(1, "#b0a074"); B(c, y0, -900, 570, W + 1800, 2400);
   c.strokeStyle = "rgba(90,74,44,.3)"; c.lineWidth = 1.5; for (let k = 0; k < 8; k++) { const y = 576 + k * k * 4.4; c.beginPath(); c.moveTo(-900, y); c.lineTo(W + 900, y); c.stroke(); } for (let k = -20; k < 21; k++) { c.beginPath(); c.moveTo(600 + k * 60, 570); c.lineTo(600 + k * 124, 800); c.stroke(); }
   for (const x of [-60, 60, 1130, 1260]) cypress(c, x, 592, 170, t);
 }
@@ -64,7 +64,7 @@ function odaKaranlik(c, t) {
   const f = flicker(t); B(c, "#6a4a2e", 420, 120, 360, 330); const g = c.createLinearGradient(0, 130, 0, 440); g.addColorStop(0, "#1a2450"); g.addColorStop(1, `rgb(${170 + f * 50 | 0},${88 + f * 40 | 0},44)`); B(c, g, 436, 136, 328, 298);
   c.strokeStyle = "#3a2614"; c.lineWidth = 7; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(436 + i * 41, 136); c.lineTo(436 + i * 41, 434); c.moveTo(436, 136 + i * 37.2); c.lineTo(764, 136 + i * 37.2); c.stroke(); }
   B(c, "#8a2430", 380, 96, 44, 370); B(c, "#8a2430", 776, 96, 44, 370); B(c, "#d8ab3c", 366, 88, 468, 12);
-  B(c, "#3a2430", -900, 544, W + 1800, 1000); rug(c, 200, 600, 800, 170); gece(c, 0.42);
+  B(c, "#3a2430", -900, 544, W + 1800, 2400); rug(c, 200, 600, 800, 170); gece(c, 0.42);
   // tavanda ve yerde oynayan ışık parmakları
   for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(255,150,60,${0.05 + 0.05 * flicker(t, i)})`; c.beginPath(); c.moveTo(450 + i * 80, 450); c.lineTo(500 + i * 80, 450); c.lineTo(420 + i * 130 + Math.sin(t * 2 + i) * 20, 800); c.lineTo(300 + i * 130 + Math.sin(t * 2 + i) * 20, 800); c.fill(); }
   isik(c, 600, 380, 320, 0.22 * f);
@@ -73,8 +73,12 @@ function odaKaranlik(c, t) {
 // babanın kapısının önü. st: { adim 0..3, bak: nöbetçi sana mı bakıyor, bitti }
 function koridor(c, t, st) {
   B(c, "#cdb88c", -900, -600, W + 1800, 2000); for (let i = -9; i < 21; i++) tileBand(c, 420, 140, i * 100, i * 100 + 98);
-  B(c, "#4a2e1a", -900, -900, W + 1800, 900); B(c, "#8a5a34", -900, 0, W + 1800, 46); for (let i = -9; i < 21; i++) B(c, "#6a4224", i * 100, 0, 12, 46);
-  B(c, "#7a2430", -900, 640, W + 1800, 900); for (let i = -9; i < 21; i++) { c.fillStyle = "#c9a24a"; c.beginPath(); c.moveTo(i * 100 + 50, 672); c.lineTo(i * 100 + 74, 696); c.lineTo(i * 100 + 50, 720); c.lineTo(i * 100 + 26, 696); c.fill(); }
+  B(c, "#4a2e1a", -900, -1500, W + 1800, 1500);
+  // tavan (dik ekranda bol, yatayda bir şerit görünür): kalem işi göbekli ahşap kasetler, yukarı doğru karanlığa karışır
+  { for (let r = 0; r < (st.dik ? 9 : 2); r++) for (let i = st.dik ? 0 : -3; i < (st.dik ? 10 : 18); i++) { const x = i * 120, y = -126 - r * 120; B(c, "#6e4526", x + 7, y + 7, 106, 106); B(c, "#3a2212", x + 14, y + 14, 92, 92); c.strokeStyle = "#a8783c"; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 60, y + 22); c.lineTo(x + 98, y + 60); c.lineTo(x + 60, y + 98); c.lineTo(x + 22, y + 60); c.closePath(); c.stroke(); O(c, (i + r) % 2 ? "#7a2430" : "#2f5a4a", x + 60, y + 60, 15, 15); O(c, "#c9a24a", x + 60, y + 60, 6, 6); }
+    const g = c.createLinearGradient(0, -80, 0, -760); g.addColorStop(0, "rgba(14,8,16,0)"); g.addColorStop(1, "rgba(14,8,16,.9)"); B(c, g, -900, -1500, W + 1800, 1500); }
+  B(c, "#8a5a34", -900, 0, W + 1800, 46); for (let i = -9; i < 21; i++) B(c, "#6a4224", i * 100, 0, 12, 46);
+  B(c, "#7a2430", -900, 640, W + 1800, 2400); for (let i = -9; i < 21; i++) { c.fillStyle = "#c9a24a"; c.beginPath(); c.moveTo(i * 100 + 50, 672); c.lineTo(i * 100 + 74, 696); c.lineTo(i * 100 + 50, 720); c.lineTo(i * 100 + 26, 696); c.fill(); }
   // kapı: kündekâri kanatlar, aralık; içeriden ışık sızar
   B(c, "#d8c8a0", 846, 150, 248, 492); c.fillStyle = "#ffcf7a"; kemer(c, 876, 640, 188, 440); c.fill();
   c.save(); kemer(c, 876, 640, 188, 440); c.clip();
@@ -84,8 +88,8 @@ function koridor(c, t, st) {
   // sütunlar: arkalarına saklanırsın
   const yer = [120, 330, 540, 742];
   for (const x of [120, 330, 540]) { B(c, "#8a7c62", x + 34, 40, 62, 620); B(c, "#b0a284", x + 40, 40, 16, 620); B(c, "#6a5c44", x + 22, 640, 86, 26); B(c, "#6a5c44", x + 22, 40, 86, 22); }
-  const nx = st.adim >= 3 ? 1130 : 830; person(c, nx, 716, 262, { act: st.adim >= 3 ? "walk" : "stand", amp: st.adim >= 3 ? 0.3 : 1, t, dir: st.bak ? -1 : 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 7 });
-  if (st.don) { c.fillStyle = "#ffd060"; c.font = "700 44px Cormorant Garamond, Georgia"; c.textAlign = "center"; c.fillText(st.bak ? "!" : "…", nx, 420); }
+  const nx = st.adim >= 3 ? 1130 : 830; person(c, nx, 716, 262, { act: st.adim >= 3 ? "walk" : "stand", amp: st.adim >= 3 ? 0.3 : 1, t, dir: st.bak ? -1 : 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 7, arka: st.adim < 3 && !st.bak });
+  if (st.don && (st.gordu || !st.bak)) { c.fillStyle = "#ffd060"; c.font = "700 60px Cormorant Garamond, Georgia"; c.textAlign = "center"; c.fillText(st.gordu ? "!" : "…", nx, 400); }   // "…" sana dönmek üzere, "!" seni gördü
   const x = st.px = (st.px ?? yer[0]) + (yer[st.adim] - (st.px ?? yer[0])) * 0.08, yur = Math.abs(yer[st.adim] - x) > 6;
   person(c, x, 752, 250, { act: yur ? "walk" : "stand", t, dir: 1, robe: "#e9e0cc", hat: "takke", hatColor: "#f4ecd8", beard: "#6a3a1e", beardLen: 0, seed: 4.2 });
 }
@@ -94,7 +98,7 @@ function sabah(c, t) {
   for (let i = 0; i < 26; i++) { const k = i / 26, x = 600 + Math.sin(i * 2.1) * (20 + k * 70), y = 580 + k * k * 200; c.strokeStyle = "rgba(90,66,34,.55)"; c.lineWidth = 1.5 + k * 3; c.beginPath(); c.arc(x, y, 3 + k * 9, 0.3, Math.PI - 0.3, true); c.stroke(); }   // nal izleri kapıya gider
   person(c, 440, 640, 130, { act: "stand", t, dir: 1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#2a1a10", seed: 3 }); person(c, 770, 640, 130, { act: "stand", t, dir: -1, robe: "#24406e", hat: "bork", sash: "#c9a24a", teber: true, beard: "#5a3a20", seed: 9 });
   person(c, 600, 778, 250, { act: "stand", t, dir: 1, robe: "#2f6b55", trim: "#E8C27A", hat: "kavuk", rank: "sehzade", beard: "#6a3a1e", beardLen: 0, seed: 4.2 });
-  c.fillStyle = "rgba(255,214,150,.1)"; c.fillRect(-900, -600, W + 1800, H + 1200);
+  c.fillStyle = "rgba(255,214,150,.1)"; c.fillRect(-900, -600, W + 1800, H + 2600);
 }
 
 // ---- tam ekran perde
@@ -102,9 +106,10 @@ function perde(ciz) {
   const ov = document.createElement("div"); ov.className = "ulak"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", _t("Gece gelen ulak"));
   ov.innerHTML = `<canvas aria-hidden="true"></canvas><div class="ulk"><small></small><h2></h2><p></p><div class="ulb"></div></div>`; document.body.appendChild(ov);
   const cv = ov.querySelector("canvas"); let alive = true, t0 = performance.now(), draw = ciz, last = 0; R.hold = true;
-  const loop = now => { if (!alive) return; requestAnimationFrame(loop); if (now - last < 30) return; last = now; const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d)) { cv.width = w * d; } if (cv.height !== Math.round(h * d)) cv.height = h * d; const c = cv.getContext("2d"), pn = ov.querySelector(".ulk").offsetHeight, dik = w < h, yan = !dik && h < 480, sc = yan ? P.en ? w * 0.56 / 960 : Math.max(w * 0.6 / 1000, h / 720) : dik ? w / (P.en || 760) : Math.max(w / W, (h - pn * 0.7) / 700); c.setTransform(d, 0, 0, d, 0, 0); c.translate((yan ? w * 0.28 : w / 2) - (yan ? P.fy || 600 : P.fx || 600) * sc, yan ? h - 6 - H * sc : dik ? Math.min(h - pn - 40 - H * sc, h * 0.3) : h - pn - 14 - H * sc); c.scale(sc, sc); draw(c, (now - t0) / 1000); };
+  const loop = now => { if (!alive) return; requestAnimationFrame(loop); if (now - last < 30) return; last = now; const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d)) { cv.width = w * d; } if (cv.height !== Math.round(h * d)) cv.height = h * d; const c = cv.getContext("2d"), pn = ov.querySelector(".ulk").offsetHeight, dik = w < h, yan = !dik && h < 480, sc = yan ? P.yen ? Math.min(h / 720, w * 0.56 / P.yen) : Math.max(w * 0.6 / 1000, h / 720) : dik ? w / (P.en || 760) : Math.max(w / W, (h - pn * 0.7) / 700); c.setTransform(d, 0, 0, d, 0, 0); c.translate((yan ? w * 0.28 : w / 2) - (yan ? P.fy || 600 : P.fx || 600) * sc, yan ? h - 6 - H * sc : dik ? Math.min(h - pn - 40 - H * sc, h * 0.3) : h - pn - 14 - H * sc); c.scale(sc, sc); draw(c, (now - t0) / 1000); };
   const P = { ov, fx: 600,
-    sahne(f, fx, en) { draw = f; P.en = en; P.fy = fx; t0 = performance.now(); P.fx = innerWidth < innerHeight ? fx || 600 : 600; },
+    // fx: bakılan yer; en: dik ekranda, yen: yatay telefonda yazının soluna sığması gereken genişlik
+    sahne(f, fx, en, yen) { draw = f; P.en = en; P.yen = yen; P.fy = fx; t0 = performance.now(); P.fx = innerWidth < innerHeight ? fx || 600 : 600; },
     yaz(k, h, p, btn) { ov.querySelector("small").textContent = k; ov.querySelector("h2").textContent = h; ov.querySelector("p").textContent = p; const b = ov.querySelector(".ulb"); b.innerHTML = ""; btn.forEach(([tx, fn], i) => { const e = document.createElement("button"); e.type = "button"; e.className = "b" + (i ? "" : " main"); e.textContent = tx; e.onclick = () => { sound("click"); fn(); }; b.appendChild(e); }); const f = b.querySelector("button"); if (f) f.focus({ preventScroll: true }); },
     kapat() { ov.classList.add("out"); setTimeout(() => { alive = false; ov.remove(); R.hold = false; hooks.render(); }, 450); } };
   requestAnimationFrame(loop); return P;
@@ -118,16 +123,16 @@ export function ulakGecesi(uyuyordu) {
   const bitir = yatak => { P.kapat(); R.ulakAcik = false; if (yatak) setTimeout(() => { if (sleepBlock()) return; const o = sleepOptions()[0]; if (o) sleep(o.minutes); }, 520); };
   const son = () => [[_t("Yatağına dön"), () => bitir(true)], ...(uyuyordu ? [] : [[_t("Ayakta kal"), () => bitir(false)]])];
   const izle = () => {
-    P.sahne(avluGece, 330); nallar(14); c.ulak_izledi = 1; const g = growTrait("gozlem", 0.6);
+    P.sahne(avluGece, innerWidth < innerHeight ? 385 : 410, 900, 790); nallar(14); c.ulak_izledi = 1; const g = growTrait("gozlem", 0.6);
     P.yaz(kic, _t("Avluya üç atlı girdi"), _t("Üstleri toz içinde; atların ağzı köpürmüş. En öndeki, göğsünden katlanmış bir kâğıt çıkarıp muhafıza gösterdi. Muhafız tek söz etmeden yol verdi."), [[_t("Babanın kapısına sokul"), kapi], [_t("Yatağına dön"), () => { journal(_t("Gece avluya üç tozlu atlı girdi. Birinin elinde mühürlü bir kâğıt vardı; muhafız sormadan yol verdi."), "gozlem", ["ulak"]); bitir(true); }]]); return g;
   };
   const kapi = () => {
-    const st = { adim: 0, bak: false, don: false }; let hak = S.p.traits.cesaret >= 12 ? 2 : 1, dur = false, tm = 0;
-    P.sahne((x, t) => koridor(x, t, st), innerWidth < innerHeight ? 610 : 570, 1200);
+    const st = { adim: 0, bak: false, don: false, dik: innerWidth < innerHeight }; let hak = S.p.traits.cesaret >= 12 ? 2 : 1, dur = false, tm = 0;
+    P.sahne((x, t) => koridor(x, t, st), innerWidth < innerHeight ? 610 : 575, 1200, 1010);
     const goz = Math.min(1, S.p.traits.gozlem / 40);
     const dongu = () => { if (dur) return; st.bak = !st.bak; st.don = false; const ms = st.bak ? 1300 : 1500 + goz * 1100 + Math.random() * 700; tm = setTimeout(() => { if (dur) return; st.don = true; tm = setTimeout(dongu, 420); }, ms); };
     st.bak = true; dongu();
-    const yakala = () => { dur = true; clearTimeout(tm); st.bak = true; st.don = true; growTrait("cesaret", 0.3); P.yaz(kic, _t("Muhafız seni gördü"), _t("\"Şehzadem, bu saatte ayakta kalmayın.\" Sesi yumuşaktı ama yolunu kesti. Seni odana kadar götürdü; arkanda kapı kapandı."), son()); journal(_t("Gece ulak gelince babanın kapısına sokuldun; muhafız seni görüp odana götürdü. Kapının ardında kimse yüksek sesle konuşmuyordu."), "gozlem", ["ulak"]); };
+    const yakala = () => { dur = true; clearTimeout(tm); st.bak = true; st.don = st.gordu = true; growTrait("cesaret", 0.3); P.yaz(kic, _t("Muhafız seni gördü"), _t("\"Şehzadem, bu saatte ayakta kalmayın.\" Sesi yumuşaktı ama yolunu kesti. Seni odana kadar götürdü; arkanda kapı kapandı."), son()); journal(_t("Gece ulak gelince babanın kapısına sokuldun; muhafız seni görüp odana götürdü. Kapının ardında kimse yüksek sesle konuşmuyordu."), "gozlem", ["ulak"]); };
     const adim = () => {
       if (dur) return;
       if (st.bak) { if (--hak <= 0) return yakala(); P.ov.querySelector("p").textContent = _t("Muhafız başını kaldırdı! Sütunun arkasında nefesini tuttun; bir daha olursa görülürsün."); return; }
@@ -150,4 +155,4 @@ export const ulakBekler = () => !!S && !R.ulakAcik && S.p.state === "uyanik" && 
 export function ulakAc() { if (!ulakBekler()) return false; const c = S.w.counters; if (c.sabah === 1) { if (c.ulak === 1) c.ulak = 2; babaYok(); } else ulakGecesi(!!R.ulakUyku); R.ulakUyku = false; return true; }
 hooks.ulakGel = () => { S.w.counters.ulak = 1; if (S.p.state === "uyuyor") { R.ulakUyku = true; wakeEarly(); } };
 hooks.ulakAc = ulakAc;
-minuteListeners.push(() => { if (ulakBekler() && !R.scene && !R.travelling && !R.spend && !R.hold && !calloutOpen()) ulakAc(); });
+minuteListeners.push(() => { if (ulakBekler() && !R.scene && !R.travelling && !isteMi() && !R.hold && !calloutOpen()) ulakAc(); });

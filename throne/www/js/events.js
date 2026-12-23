@@ -6,7 +6,7 @@
 // ve kütüphanede Abdi Efendi'nin akıl oyunu (zekâ).
 import { _t } from "./i18n.js";
 import { PLACES, TRAITS } from "./config.js";
-import { S, R, hooks, dayIndex, mod, isBetween, journal, counter, addCounter, flag, setFlag, tahtta } from "./state.js";
+import { S, R, hooks, isteMi, dayIndex, mod, isBetween, journal, counter, addCounter, flag, setFlag, tahtta } from "./state.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras, withGains, goTo } from "./scenes.js";
 import { modal } from "./ui.js";
@@ -581,7 +581,7 @@ hooks.todayEvents = () => {
   return list;
 };
 function canInvite() {
-  if (!S || R.hold || R.spend || R.travelling || S.p.state !== "uyanik") return false;
+  if (!S || R.hold || isteMi() || R.travelling || S.p.state !== "uyanik") return false;
   if (R.scene && (R.scene.busy || R.scene.life === "sofra")) return false;
   if (document.querySelector(".bov, #shelf, #og")) return false;   // mini oyun, tahta ya da kitaplık açıkken bekle; bitince haber verilir
   const md = document.getElementById("modal"), tl = document.getElementById("title");

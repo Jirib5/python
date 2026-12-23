@@ -2,7 +2,7 @@
 //  "Bunu hatırlayacak" işareti, yatarken yarına kalan merak ve sabah cevabı, uzun aradan sonra "Sen yokken",
 //  oyunun zorluğu, tahtın basamakları, devletin gidişatı ve çocuklukta tanıdıkların padişahlıkta geri dönmesi.
 import { _t } from "./i18n.js";
-import { S, R, hooks, journal, dayIndex, mod } from "./state.js";
+import { S, R, hooks, isteMi, journal, dayIndex, mod } from "./state.js";
 import { CHAR } from "./config.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { talkerCanvas, LOOKS } from "./talker.js";
@@ -26,6 +26,8 @@ function isaret(id, v) {
   e.innerHTML = `<canvas width="88" height="88" aria-hidden="true"></canvas><span></span>`;
   e.querySelector("span").textContent = v < 0 ? _t`${CHAR[id].name} bunu unutmayacak` : _t`${CHAR[id].name} bunu hatırlayacak`;
   document.body.appendChild(e); try { talkerCanvas(e.querySelector("canvas"), id, { t: 1, talk: 0, expr: v < 0 ? "ofkeli" : "mutlu" }); } catch (_) { e.querySelector("canvas").remove(); }
+  const art = document.querySelector("#scene:not([hidden]) .art"), k = art && innerHeight > innerWidth && !document.querySelector("#sc-bubble.low:not([hidden])") && art.getBoundingClientRect();
+  if (k && k.height > 150) { e.classList.add("resimde"); e.style.bottom = Math.round(innerHeight - k.bottom + 8) + "px"; }   // dik telefonda resmin alt kenarında durur, cevapları örtmez
   setTimeout(() => e.classList.add("out"), 2600); setTimeout(() => e.remove(), 3100);
 }
 
@@ -80,7 +82,7 @@ function cevap(bas) {
   const c = document.createElement("canvas"); c.className = "mrk"; const h = document.getElementById("m-title"); if (o.who && h) { document.getElementById("m-title").parentNode.querySelector(".mrk")?.remove(); h.before(c); try { const L = () => { if (!c.isConnected) return; talkerCanvas(c, o.who, { t: performance.now() / 1000, talk: 0 }); if (document.getElementById("m-title").textContent === o.t && !document.getElementById("modal").hidden) requestAnimationFrame(L); else c.remove(); }; L(); } catch (_) { c.remove(); } }
   return true;
 }
-const bos = () => S && S.p.state === "uyanik" && !R.scene && !R.hold && !R.travelling && !R.spend && !R.ulakAcik && !R.preview && !calloutOpen() && document.getElementById("modal").hidden && document.getElementById("title").hidden;
+const bos = () => S && S.p.state === "uyanik" && !R.scene && !R.hold && !R.travelling && !isteMi() && !R.ulakAcik && !R.preview && !calloutOpen() && document.getElementById("modal").hidden && document.getElementById("title").hidden;
 minuteListeners.push(() => { const m = S.w.merak; if (m && dayIndex() >= m.d && mod() >= 370 && mod() < 1200 && bos()) cevap(""); });
 // uzun aradan sonra: saat senin için durmuştu, hiçbir şey kaybolmaz; bekleyen merak hemen cevaplanır
 export function donus(savedAt) {

@@ -267,10 +267,13 @@ SCENES.anne = () => {
       if (ok && ch() === 3 && !c().anne_haber) list.push({ text: _t("Annenin yanına otur, onu dinle (30 dk)"), fn: listen, main: true });
       if (isBetween(480, 1140)) list.push(informantChoice(sc, "kethuda", sc.after, KETHUDA));
       // Sofra burada kurulur: buradayken doğrudan katıl
-      if (dinnerOpen()) list.unshift({ text: _t("Akşam sofrasına otur"), main: true, fn: () => { sc.leave(); if (!R.scene) openScene("yemek"); } });
+      if (dinnerOpen()) list.unshift({ text: _t("Akşam sofrasına otur"), main: true, fn: sofraya });
+      const kala = C.DINNER_START - mod(); if (ok && S.w.dinner === "bekliyor" && kala > 0 && kala <= 60) list.unshift({ text: _t`Sofrayı bekle (${kala} dk)`, main: true, fn: sofraBekle });   // 18:30 çağrısıyla gelen burada boş yere kalmasın
       return list;
     },
   });
+  const sofraya = () => { sc.leave(); if (!R.scene) openScene("yemek"); };
+  async function sofraBekle() { await sc.run({ title: _t("Sofra hazırlanırken bekliyorsun"), minutes: C.DINNER_START - mod(), kind: "sakin", mental: -2, physical: -1, traits: {}, live: false, real: 2.6 }); if (dinnerOpen()) sofraya(); else sc.menu(); }
   const KETHUDA = [
     _t("Kethüda Hatun hesap defterini kapatıyor: \"Bugün harem sakin, şehzadem. Cariyeler güz için yorgan dikiyor.\""),
     _t("Kethüda Hatun gülümsüyor: \"Anneniz bu sabah sizi sordu. Derslerinize gidip gitmediğinizi.\""),

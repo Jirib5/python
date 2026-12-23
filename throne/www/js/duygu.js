@@ -10,6 +10,17 @@ const KURAL = [
   ["mutlu", re("aferin|maşallah|çok güzel|sevindi|güldür|gülüm|hah|teşekkür|sağ ol|eline sağlık|elinize sağlık|bereket|tebrik|müjde|hoş geldin|ne güzel|şükür|well done|wonderful|thank|delight|glad|good news|welcome|congratulat|laugh|ha!|bravo")],
   ["gururlu", re("şan|şeref|zafer|yiğit|gurur|layık|aslan|babana benz|padişahlık|glory|honou?r|victory|proud|worthy|brave|lion")],
 ];
+// Sözün yanındaki kısa anlatım yüzü doğrudan söylüyorsa o geçerlidir: "Annen hafifçe gülümsüyor", "Baban kaşlarını çatıyor"
+const ANLATIM = [
+  ["mutlu", re("gülüyor|gülümsü|gülümse(?!me)|gülerek|güldü|kahkaha|yüzü (?:aydınlan|yumuşa)|gözleri parl|neşeyle|sevinçle|(?:smil|laugh|grin|chuckl)(?!\\p{L}*less)|beam|face (?:lights|softens|brightens)|eyes (?:light|shine|sparkle|gleam)|cheerfully")],
+  ["ofkeli", re("kaşlarını çat|yüzü (?:karar|kıpkırmızı|soğu|asık)|öfkeyle|hiddetle|bağırıyor|yumruğunu|frown|scowl|glower|angrily|face (?:darkens|hardens|reddens|turns red)|shouts|slams")],
+  ["uzgun", re("gözleri dol|iç çek|yüzü gölgelen|ağlıyor|ağlayarak|başını önüne eği?yor|eyes (?:fill|well|are full)|sighs|weep|in tears|face (?:clouds|falls)|hangs (?:his|her|their) head")],
+  ["endiseli", re("yüzü (?:kül|bembeyaz|soluk|soldu|sarar)|titriyor|titreyerek|korkuyla|telaşla|(?:turns|goes|grows) (?:pale|white|ashen)|trembl|anxiously|in a panic")],
+  ["saskin", re("gözleri büyü|ağzı açık|şaşkın|hayretle|eyes widen|astonish|in surprise|taken aback")],
+  ["supheli", re("gözlerini kıs|kaşını kaldır|narrows (?:his|her|their) eyes|raises an eyebrow")],
+];
+const degil = /(?:not|without|never|n't|stops?|instead of) (?:\p{L}+ )?(?:smil|laugh|grin|frown)/iu;
+export const anlatimYuz = n => (n && !degil.test(n) && (ANLATIM.find(([, r]) => r.test(n)) || [])[0]) || "";
 export function yuzOf(text, base = "sakin") {
   const s = String(text || "").replace(/<[^>]+>/g, " ");
   for (const [e, r] of KURAL) if (r.test(s)) return e;

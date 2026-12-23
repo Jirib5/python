@@ -66,6 +66,13 @@ export function drawSarik(ctx, x, y, r, o = {}) {
 export function drawBork(ctx, x, y, r, o = {}) {
   const d = o.dir || 1, ln = o.line || "#c8baa0", lw = Math.max(0.8, r * 0.04), by = y - r * 0.6;
   ctx.save(); ctx.lineJoin = "round";
+  if (o.arka) {   // arkadan: ak keçe ve ortada omuza inen yatırma
+    ctx.fillStyle = o.color || "#f4efe4"; ctx.strokeStyle = ln; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x - r * 0.98, by + r * 0.15); ctx.lineTo(x - r * 0.7, by - 2.25 * r); ctx.quadraticCurveTo(x, by - 2.6 * r, x + r * 0.7, by - 2.25 * r); ctx.lineTo(x + r * 0.98, by + r * 0.15); ctx.quadraticCurveTo(x, by + r * 0.3, x - r * 0.98, by + r * 0.15); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8c27a"; ctx.beginPath(); ctx.moveTo(x - r * 0.96, by + r * 0.08); ctx.quadraticCurveTo(x, by + r * 0.22, x + r * 0.96, by + r * 0.08); ctx.lineTo(x + r * 0.9, by - r * 0.12); ctx.quadraticCurveTo(x, by + r * 0.02, x - r * 0.9, by - r * 0.12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ebe2d2"; ctx.beginPath(); ctx.moveTo(x - r * 0.6, by - 2.28 * r); ctx.quadraticCurveTo(x, by - 2.62 * r, x + r * 0.6, by - 2.28 * r); ctx.lineTo(x + r * 0.78, by + 1.85 * r); ctx.quadraticCurveTo(x, by + 2.15 * r, x - r * 0.78, by + 1.85 * r); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(120,100,70,.35)"; ctx.beginPath(); for (const k of [-0.3, 0.3]) { ctx.moveTo(x + k * r * 0.8, by - 2.1 * r); ctx.lineTo(x + k * r * 1.15, by + 1.75 * r); } ctx.stroke(); ctx.restore(); return;
+  }
   // yatırma: arkaya, omuza doğru sarkan keçe
   ctx.fillStyle = "#e6dccb"; ctx.beginPath(); ctx.moveTo(x - d * 0.25 * r, by - 2.1 * r); ctx.quadraticCurveTo(x - d * 1.6 * r, by - 1.8 * r, x - d * 1.5 * r, by + 0.6 * r);
   ctx.lineTo(x - d * 1.0 * r, by + 0.5 * r); ctx.quadraticCurveTo(x - d * 1.0 * r, by - 1.4 * r, x + d * 0.1 * r, by - 1.8 * r); ctx.closePath(); ctx.fill();

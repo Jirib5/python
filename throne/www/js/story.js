@@ -1,6 +1,6 @@
 // Hikâye bölümleri, hedefler ve büyük olaylar.
 import { _t } from "./i18n.js";
-import { S, R, hooks, mod, dayIndex, journal, counter, tahtta } from "./state.js";
+import { S, R, hooks, isteMi, mod, dayIndex, journal, counter, tahtta } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 import { earn } from "./shop.js";
 import { kavga, KAVGA_SAYI } from "./gerilim.js";
@@ -119,7 +119,7 @@ minuteListeners.push(m => {
     S.w.chapter = 2;
     hooks.story(_t("İkinci bölüm: Sessiz saray"), _t("Baban gece birkaç adamıyla saraydan ayrıldı. Annen konuşmuyor, muhafızlar susuyor.\n\nSarayda dolaş, insanlarla konuş: muhafızlar, seyis, kâtip ya da annen bir şey biliyor olabilir. Güven kazan, iyilik yap ya da kesene el at.\n\nÜç ipucu toplayınca odanda hepsini birleştir."));
   }
-  if (S.p.state !== "uyanik" || R.scene || R.travelling || R.spend || R.ulakAcik || (hooks.mesgul && hooks.mesgul())) return;
+  if (S.p.state !== "uyanik" || R.scene || R.travelling || isteMi() || R.ulakAcik || (hooks.mesgul && hooks.mesgul())) return;
   // İpuçları toplandıkça taht kavgası büyür: her ipucundan sonra Murad'la bir karşılaşma
   if (S.w.chapter === 2 && (k.kavga || 0) < Math.min(KAVGA_SAYI, clues())) { kavga(k.kavga || 0); return; }
   if ((S.w.chapter >= 3 || k.tahmin_dogru) && !k.cag) { kavgaBitir().then(() => hooks.atlama()); return; }

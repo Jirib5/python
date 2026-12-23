@@ -11,6 +11,9 @@ export const R = {
   openTraits: new Set(), html: {},
 };
 
+// Bir işle meşgul müsün? "Günü hızlı geç" iş değildir, yalnız beklemektir: çağrı, ulak ve olay o sırada da gelir, saat durur.
+export const isteMi = () => !!R.spend && !R.gec;
+
 // Arayüz bu kancaları doldurur; simülasyon arayüzü doğrudan bilmez.
 export const hooks = { render() {}, toast() {}, sceneMinute() {}, sound() {}, story() {} };
 
