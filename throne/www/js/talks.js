@@ -344,7 +344,7 @@ export function useTalk(who) {
   const t = pickTalk(who);
   if (t && t.hold) {
     const cl = closeness(who), nx = nextTier(cl);
-    return { text: pickR(HOLD[who] || SMALL[who]) + _t("\n\n(Aranız ısındıkça daha çok şey anlatır. Yakınlık: ") + tierOf(cl) + (nx ? "; " + nx.name + _t(" olunca yeni şeyler açılır") : "") + ".)", j: null, hint: false, hold: true };
+    return { text: pickR(HOLD[who] || SMALL[who]) + "\n\n" + (nx ? _t`(Aranız ısındıkça daha çok şey anlatır. Yakınlık: ${tierOf(cl)}; ${nx.name} olunca yeni şeyler açılır.)` : _t`(Aranız ısındıkça daha çok şey anlatır. Yakınlık: ${tierOf(cl)}.)`), j: null, hint: false, hold: true };
   }
   if (!t) return { text: SMALL[who][Math.floor(Math.random() * SMALL[who].length)], j: null, hint: false };
   told()[t.id] = day();

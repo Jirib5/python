@@ -15,5 +15,5 @@
 "f967e1768030": "The spice route has shifted, customs run dry, and the soldiers are asking for their pay.",
 "59fd07f5d3a3": "Which state?",
 "c1f28858b01e": "Each state is played on the brink of its hardest age.",
-"f4dcaf02b7d0": "<div class=\"ng-box wide\"><p class=\"ng-kick\">New game · 3 / 4</p><h1>What shall your name be?</h1>\n    <p class=\"ng-sub\">You are the younger son of Prince Selim. When you were born, one of these names was whispered in your ear. Which one?</p>\n    <div class=\"ng-eras\"></div>\n    <div class=\"ng-zor\" role=\"group\" aria-label=\"Difficulty\"></div>\n    <div class=\"ng-acts\"><button type=\"button\" class=\"b s\" id=\"ng-back\">Back</button><button type=\"button\" class=\"b main\" id=\"ng-next\">Next</button></div></div>"
+"f4dcaf02b7d0": "<div class=\"ng-box wide\"><p class=\"ng-kick\">New game · 3 / 4</p><h1>What shall your name be?</h1>\n    <p class=\"ng-sub\">You are the younger son of Prince Selim. When you were born, one of these names was whispered in your ear. Which one?</p>\n    <div class=\"ng-eras\"></div>\n    <div class=\"ng-zor\" role=\"group\" aria-label=\"Difficulty\"></div>\n    <div class=\"ng-acts\"><button type=\"button\" class=\"b s\" id=\"ng-back\">Back</button><button type=\"button\" class=\"b main\" id=\"ng-next\">Continue</button></div></div>"
 }

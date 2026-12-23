@@ -7,7 +7,7 @@ const TUR = [
   [/kör hasan|blind hasan/, { age: 54, skin: "#b87e56", robe: "#5a5044", trim: "#8a7a5a", inner: "#cfc2a4", hat: "sarik", beard: "#8a8478", beardLen: 0.7, eye: "#ccd4d6" }],
   [/valide|sultan|hatun/, { woman: true, age: 48, skin: "#ecc9ad", robe: "#5a2a4a", trim: "#f0d79a", inner: "#f4e6cc", hat: "yasmak", cap: "#7a1f3a", jewel: true, scarf: "#f7f0e2", pearls: true }],
   [/kadın|dul|ebe|dadı|nine|kalfa|woman|widow|midwife|nurse|kız|girl|maid|cariye/, { woman: true, age: 36, skin: ["#ecc9ad", "#e2bb9c", "#d9ac8a"], robe: ["#5a4a6a", "#2f5a5a", "#7a3a3a", "#4a5a3a"], trim: "#c9b07a", inner: "#efe4cc", hat: "yasmak", scarf: ["#f4ead6", "#efd9cf", "#dfe6e2", "#e9dcc0"] }],
-  [/çocuk|oğlan|çırak|boy|child|lad(?![iy])|apprentice/, { age: 12, skin: TEN, robe: ["#6a5a44", "#5a4634", "#3a5a5a", "#7a4a2a"], trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: ["#8a3a2a", "#3a5a6a", "#efe8dc", "#5a6a3a"], beardLen: 0 }],
+  [/çocuk|oğlan|çıra[kğ]|boy|child|lad(?![iy])|apprentice/, { age: 12, skin: TEN, robe: ["#6a5a44", "#5a4634", "#3a5a5a", "#7a4a2a"], trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: ["#8a3a2a", "#3a5a6a", "#efe8dc", "#5a6a3a"], beardLen: 0 }],
   [/papaz|priest/, { age: 58, skin: "#e2bc9c", robe: "#1e1e24", trim: "#5a5a60", inner: "#2a2a30", hat: "takke", cap: "#1a1a1e", beard: "#bdb6aa", beardLen: 1.2 }],
   [/elçi|envoy/, { age: 40, skin: "#e8c4a8", robe: "#2a2a34", trim: "#c9a24a", inner: "#f4ecdc", hat: "takke", cap: "#1a1a22", mustache: true, beard: "#6a4a2a", beardLen: 0.3 }],
   [/çavuş|usher/, { age: 40, skin: "#d2a07a", robe: "#7a1f2b", trim: "#c9a24a", inner: "#e8dcc4", hat: "kulah", cap: "#f4ede0", mustache: true, beard: "#3a2a1a", beardLen: 0.3 }],
@@ -33,6 +33,6 @@ export function yabYuz(ad) {
   let i = 0; for (const o in L) if (Array.isArray(L[o])) L[o] = L[o][(n >>> (2 * i++)) % L[o].length];
   if (/yaşlı|ihtiyar|koca |nine|dede|\bold\b|elder|white-bearded/.test(k)) { L.age = 68; if (!L.woman && L.beardLen) { L.beard = "#e6e1d8"; L.beardLen = Math.max(1, L.beardLen); } }
   else if (/genç|young/.test(k)) { L.age = 20; if (L.beardLen) L.beardLen = 0.08; }
-  else if (/kız|girl|maid|cariye/.test(k)) L.age = 17; else if (/çırak|apprentice/.test(k)) L.age = 15; else if (/küçük|small|little/.test(k)) L.age = 9;
+  else if (/kız|girl|maid|cariye/.test(k)) L.age = 17; else if (/çıra[kğ]|apprentice|butcher's boy/.test(k)) L.age = 15; else if (/küçük|small|little/.test(k)) L.age = 9;
   onbellek.set(ad, L); return L;
 }

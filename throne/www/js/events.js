@@ -13,7 +13,7 @@ import { modal } from "./ui.js";
 import { mapLearn } from "./harita.js";
 import { pay, akce, earn } from "./shop.js";
 import { addItibar, itibar } from "./horse.js";
-import { fmtTime, MIN, esc, meets, needWord } from "./util.js";
+import { fmtTime, MIN, esc, meets, needWord, tamCumle } from "./util.js";
 import { talkerCanvas, hasTalker } from "./talker.js";
 import { playChess } from "./boards.js";
 import { drawYangin } from "./yanginart.js";
@@ -666,7 +666,7 @@ minuteListeners.push(() => {
 // Davet kartı: kim çağırıyor (yüz), ilk cümle başlık gibi, konuşmalar ayrı balonda, yer ve saat rozetlerde
 function inviteHtml(ev, m) {
   const txt = String(ev.invite || "");
-  const cut = txt.search(/[.!?…](\s|$)/), lead = cut > 0 ? txt.slice(0, cut + 1) : txt, rest = cut > 0 ? txt.slice(cut + 1).trim() : "";
+  const cut = tamCumle(txt), lead = cut ? txt.slice(0, cut) : txt, rest = cut ? txt.slice(cut).trim() : "";
   // konuşmalar cümlenin içinde kalır ama ayrı renkte görünür
   const plain = rest.split(/("[^"]+")/).map(x => /^".+"$/.test(x) ? `<q class="inv-qi">${esc(x.slice(1, -1))}</q>` : esc(x)).join("");
   const left = ev.to - m, h = Math.floor(left / 60), mi = left % 60;

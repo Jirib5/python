@@ -4,10 +4,16 @@ export const NEED_SLACK = 1;
 export const meets = (have, need) => have + NEED_SLACK >= need;
 // İlk bakışta tek cümle: paragraf dizisinin ilki uzunsa ilk cümlesi ayrı bir parça olur.
 const SENT1 = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
-export function firstSentence(ps) {
+export function firstSentence(ps) {   // söz ortadan bölünürse iki parçanın da tırnağı kapanır
   ps = ps.slice();
-  if (ps.length && ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT1); if (m) ps.splice(0, 1, m[1], ps[0].slice(m[0].length)); }
+  if (ps.length && ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT1); if (m) { const acik = m[1].split('"').length % 2 === 0; ps.splice(0, 1, m[1] + (acik ? '"' : ""), (acik ? '"' : "") + ps[0].slice(m[0].length)); } }
   return ps;
+}
+// İlk tam cümlenin bittiği yer (yoksa 0); tırnak içindeki nokta sayılmaz: "Hırsız! Tutun!" ortadan bölünmez
+export function tamCumle(t) {
+  const re = /[.!?…]["”»)]*(?=\s+["“«(]?\p{Lu}|\s*$)/gu; let m;
+  while ((m = re.exec(t))) { const k = m.index + m[0].length, b = t.slice(0, k); if (b.split('"').length % 2 === 1 && b.split("“").length === b.split("”").length) return k; }
+  return 0;
 }
 export function needWord(name, need, have) {
   const gap = need - NEED_SLACK - have;

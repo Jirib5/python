@@ -48,7 +48,7 @@ export function drawArt() {
 // Kişinin ekrandaki adı (baloncuğun başında ve resmin altında)
 const kisiAdi = id => (CHAR[id] ? CHAR[id].name : INFORMANTS[id] ? INFORMANTS[id].name : (LOOKS[id] || {}).name || KISI_AD[id] || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "")).replace(/^(Şehzade|Bahçıvan|Prince|Gardener) /, "");
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
-const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a)\b|[Yy]our father/, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâtip|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
+const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a|dan)(?!\p{L})|[Yy]our father/u, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor|[Yy]our teacher/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâti[pb]|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 // adı geçmeyen söz o yerin sahibinindir
 const YER_KISI = { mutfak: "asci", sifahane: "hekim", ahir: "seyis", kutuphane: "abdi", avlu: "muhafiz", talim: "ferhad", ders: "hoca", anne: "anne", bahce: "bostanci" };
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
@@ -57,7 +57,10 @@ const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofk
 const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? y.e : exprOf(id); };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 // düğmedeki yüz: yalnızca biriyle konuşma işlerinde
-const yuzlu = m => (/konuş|sohbet|\bsor\b|\btalk|chat|\bask\b|speak/i.test(m) && !/^["“]/.test(String(m).trim()) ? speakerOf(m) || (/Annen/.test(m) ? "anne" : /Hocan/.test(m) ? "hoca" : null) : null);
+const yuzlu = m => {   // sorulan değil konuşulan kişi: "Ask about your father", "Babandan haber var mı diye sor" babanın yüzünü getirmez
+  m = String(m).trim(); if (/^["“★]*["“]/.test(m) || !/konuş|sohbet|\bsor\b|danış|ricası var|arz et|\biste(?![\p{L}])|\btalk|chat|\bask\b|speak|request to your/iu.test(m) || /[Bb]abandan haber|^Babanın /.test(m)) return null;
+  const x = m.replace(/\b(about|whether|where|how|for|of)\b.*$/, ""); return speakerOf(x) || (/Annen/.test(x) ? "anne" : /Hocan/.test(x) ? "hoca" : null);
+};
 function speakerOn(cv, kim) {
   const yab = kim.ad ? yabYuz(kim.ad) : null, id = yab ? "yab" : kim, ad = kim.ad || kisiAdi(kim);
   const ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -138,6 +141,8 @@ export function makeScene(def) {
       sc.dlg = dl;
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");
+        const nr = $("sc-narr"), h = nr.querySelector(".dlg-hint");   // konuşma bitti: ipucu kalkar, "Baştan oku" kazançların yanına geçer; cevaplara yer açılır
+        if (h && g && !g.hidden) { h.remove(); if (!nr.children.length) nr.innerHTML = ""; if (!g.querySelector("[data-replay]")) g.insertAdjacentHTML("beforeend", `<u class="sg-tekrar" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>`); }
         const last = bubble.last(); if (sc.speaker && last && last.sahne && !last.sahne.ad) sc.speaker = last.sahne;
         if (last && !sc.noAsk && /\?\s*$/.test(last.t) && !last.me) askOn(last, sc.choices, isExitC);
       });

@@ -11,9 +11,10 @@ export const MAP_EXTRAS = [];
 // Ekran noktası → harita birimi
 export function toMap(px, py) { return [(px - view.ox) / view.s, (py - view.oy) / view.s]; }
 // Bir yapının ekrandaki kutusu (öğretici gösterir)
+const adEni = {};   // yer adının haritadaki eni: ad odadan genişse ışık çerçevesi adı da içine alır
 export function mapRect(id, cv) {
-  const p = PLACES[id]; if (!p || !cv) return null; const r = cv.getBoundingClientRect(), left = r.left + view.ox + p.x * view.s, top = r.top + view.oy + p.y * view.s;
-  return { left, top, width: p.w * view.s, height: p.h * view.s, right: left + p.w * view.s, bottom: top + p.h * view.s };
+  const p = PLACES[id]; if (!p || !cv) return null; const r = cv.getBoundingClientRect(), tas = Math.max(0, ((adEni[id] || 0) - p.w) / 2), w = (p.w + tas * 2) * view.s, left = r.left + view.ox + (p.x - tas) * view.s, top = r.top + view.oy + p.y * view.s;
+  return { left, top, width: w, height: p.h * view.s, right: left + w, bottom: top + p.h * view.s };
 }
 export function hitPlace(px, py) {
   const [x, y] = toMap(px, py);
@@ -214,7 +215,7 @@ export function drawMap(ctx, w, h, m, o = {}) {
   ctx.font = _t`600 ${Math.round(22)}px Spectral, Georgia, serif`;
   for (const id in PLACES) {
     const p = PLACES[id], cx = id === "avlu" ? 470 : p.x + p.w / 2, cy = id === "bahce" ? p.y + 22 : id === "avlu" ? 505 : p.y + p.h - 18;
-    const tw = ctx.measureText(p.short).width + 18;
+    const tw = adEni[id] = ctx.measureText(p.short).width + 18;
     ctx.fillStyle = o.sel === id ? "rgba(236,208,140,.95)" : "rgba(28,6,10,.78)";
     roundRect(ctx, cx - tw / 2, cy - 15, tw, 30, 8); ctx.fill();
     ctx.fillStyle = o.sel === id ? "#2a0810" : "#f4e8cc"; ctx.fillText(p.short, cx, cy + 1);

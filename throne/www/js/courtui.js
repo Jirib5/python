@@ -3,7 +3,7 @@
 import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
 import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR } from "./court.js";
-import { $, esc } from "./util.js";
+import { $, esc, firstSentence } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
 import { drawYilBg } from "./yillar.js";
@@ -66,10 +66,8 @@ function yeniPanel() { const p = document.querySelector("#rw-court .rwc-panel");
 const paras = s => String(s || "").split(/\n\n+/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("");
 // İlk paragraf görünür, gerisi "Ayrıntı" altında (1.15)
 // İlk bakışta tek cümle: uzun ilk paragrafın ilk cümlesi görünür, gerisi "Ayrıntı"nın altında.
-const SENT = /^([\s\S]{20,}?[a-zçğıöşüâîû0-9)"'”»][.!?…]["”»]?)\s+(?=[A-ZÇĞİÖŞÜÂ"“«(])/;
 const layered = s => {
-  const ps = String(s || "").split(/\n\n+/);
-  if (ps[0].split(/\s+/).length > 22) { const m = ps[0].match(SENT); if (m) { const acik = m[1].split('"').length % 2 === 0; ps.splice(0, 1, m[1] + (acik ? '"' : ""), (acik ? '"' : "") + ps[0].slice(m[0].length)); } }   // söz ortadan bölünürse iki parçanın da tırnağı kapanır
+  const ps = firstSentence(String(s || "").split(/\n\n+/));
   return ps.length < 2 ? paras(s) : paras(ps[0]) + `<details class="rwc-more"><summary>${esc(_t("Ayrıntı"))}</summary>${paras(ps.slice(1).join("\n\n"))}</details>`;
 };
 // ":" sonrası: adayın farkı ya da ince ayrıntı

@@ -58,7 +58,7 @@ export function formatNarr(text) {
         else { parts.push(cur + '"'); cur = ""; d = 0; }
       }
       if (cur) parts.push(d ? cur + '"' : cur); }
-    const blocks = []; let line = "";
+    kuruAt(parts); const blocks = []; let line = "";
     const flush = () => { if (line.trim()) blocks.push(`<span class="dlg-n">${line.trim()}</span>`); line = ""; };
     for (const s of parts) {
       if (/^"[^"]+"$/.test(s) && s.length > 26) { flush(); blocks.push(`<q class="dlg-q">${br(s.slice(1, -1))}</q>`); }
@@ -68,6 +68,18 @@ export function formatNarr(text) {
     flush();
     return `<div class="dlg talk${old ? " old" : ""}">${blocks.join("")}</div>`;
   }).join("");
+}
+
+// "Sabır," diyor. "Acele etme." → "Sabır. Acele etme."  Uzun söz kendi satırında durur; ardındaki "diyor." / "he says." tek başına satır olmaz.
+const KURU = /^\s*(?:diyor|dedi|der|diyorlar|dediler|diye (?:soruyor|ekliyor|cevap veriyor)|(?:he|she|they) (?:says?|said|asks?|asked|adds?|answers?))([.,:;])(?=\s|$)\s*/;
+function kuruAt(P) {   // P: ["anlatım", "\"söz\"", …]
+  const soz = x => /^"[^"]+"$/.test(x || ""), kapa = (x, u) => x.slice(0, -1).replace(/,$/, "").replace(/([^.!?…])$/, "$1" + u);
+  for (let i = 0; i < P.length - 1; i++) {
+    const m = soz(P[i]) && P[i + 1].match(KURU); if (!m) continue; const kalan = P[i + 1].slice(m[0].length);
+    if (!kalan && soz(P[i + 2])) { if (/they|ler|lar/.test(m[0])) continue; /* soran başka, cevap veren başka */ const y = kapa(P[i], m[1] === "," ? "," : ".") + " " + P[i + 2].slice(1); if (y.length > 28) P.splice(i--, 3, y); }
+    else if (P[i].length > 28 && m[1] !== ",") { P[i] = kapa(P[i], ".") + '"'; if (kalan) P[i + 1] = kalan; else P.splice(i + 1, 1); }
+  }
+  return P;
 }
 
 // Seçenek metnindeki "(20 dk)" kısmı ayrı bir rozet olur.

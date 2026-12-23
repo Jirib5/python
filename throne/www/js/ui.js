@@ -1,4 +1,5 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
+import { kisaAd } from "./kimdir.js";
 import { _t, isEN } from "./i18n.js";
 import { kalipCevir } from "./ek.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
@@ -423,7 +424,7 @@ function renderTop() {
   $("clock").textContent = fmtTime(mod());
   $("part").textContent = dayPart().name;
   // dar ekranda gün adı kısalır: "Pazart…" diye kesilmesin
-  const tarih = isEN && (innerWidth < 380 || innerWidth < 1000 && innerHeight < 520) ? fmtDate(dayIndex()).replace(/[A-Z][a-z]{3,}/, m => m.slice(0, 3)) : fmtDate(dayIndex());   // yatay telefon: "25 Sep 1566, Wed"
+  const tarih = isEN && (innerWidth < 480 || innerWidth < 1000 && innerHeight < 520) ? fmtDate(dayIndex()).replace(/[A-Z][a-z]{3,}/, m => m.slice(0, 3)) : fmtDate(dayIndex());   // telefon: "25 Sep 1566, Wed"
   $("date").textContent = tarih + ", " + (innerWidth < 1000 ? weekdayShort(dayIndex()) : weekday(dayIndex()));
   { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
   let place = (R.scene && R.scene.city) || LOCATIONS[S.p.loc] || "";
@@ -461,7 +462,7 @@ export function drawMapNow() {
   if (R.scene || R.tab !== "saray" || !S) return;
   const tr = S.p.travel;
   const people = tahtta() ? hooks.tahtNokta() : MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
-    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? CHAR[id].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, "").split(" ")[0] : "?" }));
+    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? kisaAd(CHAR[id].name) : "?" }));
   paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
     sel: R.mapSel, people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(),
     travel: tr && S.p.state === "yolda" ? { from: tr.from, to: tr.to, t: Math.min(1, Math.max(0, (S.t + R.accum - tr.start) / tr.min)) } : null,

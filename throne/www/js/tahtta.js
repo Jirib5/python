@@ -18,6 +18,7 @@ import { LOOKS } from "./talker.js";
 import { PASHA_LOOK } from "./court.js";
 import { princeLook } from "./yillar.js";
 import { drawCulus } from "./culusart.js";
+import { kisaAd } from "./kimdir.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
 import { sehirSahne } from "./istanbul.js";
 import { yolCiz, yolSoz } from "./manzara.js";
@@ -235,7 +236,7 @@ const etkiHdr = (e = {}) => `<div class="th-ol">${OLC.map(o => olc(o, e[o])).joi
 hooks.tahtYuzde = () => Math.round(OLC.reduce((a, o) => a + T()[o], 0) / 4);
 hooks.tahtAlt = () => S.p.age + _t(" yaşında · Padişah");
 hooks.tahtKisi = id => kalan().filter(g => g.yer === id).map(g => KISI[g.w].ad);
-hooks.tahtNokta = () => kalan().map(g => ({ loc: g.yer, color: (LOOKS["th_" + g.w] || {}).robe || "#7a1f2b", ad: KISI[g.w].ad.replace(/^(Dul|Has|Köylü|Yetim|Şair|Müneccim) /, "").split(" ")[0] }));
+hooks.tahtNokta = () => kalan().map(g => ({ loc: g.yer, color: (LOOKS["th_" + g.w] || {}).robe || "#7a1f2b", ad: kisaAd(KISI[g.w].ad) }));
 hooks.tahtLook = sultanLook;
 hooks.tahtAdla = adla;
 
