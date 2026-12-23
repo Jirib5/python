@@ -33,6 +33,7 @@ import { startTutorial, tutorialOn } from "./ogretici.js";
 import { initCloud, onCloud, cloudState, googleSignIn, googleSignOut, googleReady, cloudSaveNow } from "./bulut.js";
 import "./gorevler.js";
 import "./cagriresim.js";
+import "./kimvar.js";
 import "./av.js";
 import "./diyarlar.js";
 import "./kervan.js";

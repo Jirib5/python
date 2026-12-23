@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.5.2 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.5.3 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.5.3 (funny-archimedes): **Kim neredeyse resimde de orada (`kimvar.js`).**
+  - `hooks.kimVar(yer, dk)` bir yerde o saatte kimin olduğunu söyler: resim, menü ve metin hep buna bakar. Kural `config.js`'teki günlük program (`sch`) ile yerin saatleridir. Yeni kişi ya da yeni saat eklerken önce burayı değiştir; resme elle kişi koyma. Padişahlıkta `null` döner, odalar eski düzeniyle çizilir.
+  - Olay için bekleyen kişi: `hooks.bekleyen.push((yer, dk) => ["kimlik"])` (olaylarınki `events.js`'te). Yeri `YER`de durur, kıyafeti portreden gelir (`hareket.js` `kisi`).
+  - Çizim sırası: arka sıra `hooks.kisiArka`, ön sıra `hooks.kisiCiz`; yürüyen şehzade `c.ben()` ile kendi sırasında çizilir, sırası gelmezse en öne.
+  - Konuşulamayan kişi için `hooks.yokNeden(id)` sebebi bütün cümleyle verir. `hooks.simdiNe(id)` Aile sayfasındaki "Bu saatte" yazısını güne göre değiştirir (divan sabahı).
+  - Başlıklar tek yerde: `life.js` `baslik()` (takke, külah, miğfer), ayaktaki ve oturan aynı. `person({ agla: true })` ağlayan duruş.
+  - Yağmurda ve karda metin değişir (`weatherOf().id`): "toz" diyen yeni bir cümle yazarsan yağmurlusunu da yaz. Cuma günü ders ve talebe yok.
 - 2.5.2 (funny-archimedes): **Konuşan yüzler ve çabuk açılış.**
   - **Oyun internetli olacak** (Şeref Ali, 23.12.2026). Çevrimdışı oyuna emek verme; `sw.js` yerinde kalsın, kimse istemeden kaldırılmasın.
   - **Yayın artık paket:** `npm run build` (`tools/paket.mjs`) → `dist/`. Yayımlarken `dist/`in tamamını gönder; tek tek `www` dosyası gönderme, paketle karışır. Dosya adlarında içeriğin damgası var (`main-….js`, `style-….css`), eski dosya yeniyle karışmaz. Bir önceki sürümün dosyalarını yayında bırak (sayfası açık kalan oyuncu için), daha eskilerini sil. `dist/` depoya girmez.

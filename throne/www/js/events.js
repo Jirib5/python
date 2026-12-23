@@ -376,7 +376,7 @@ const EVENTS = [
     } },
 
   // ---------------------------------------------------------- 5. gün: Bursalı müderrisle münazara (zekâ, siyaset)
-  { id: "munazara", planned: true, day: 4, place: "kutuphane", from: 840, to: 1020, who: "muderris", title: _t("Bursalı müderris"),
+  { id: "munazara", planned: true, day: 4, place: "kutuphane", from: 930, to: 1050, who: "muderris", title: _t("Bursalı müderris"),
     invite: _t`Bursa'dan gelen müderris Lütfullah Efendi kütüphanede hocan Sinan Efendi'yle tartışıyormuş. Sesleri koridordan duyuluyor; Abdi Efendi seni de çağırtmış.`,
     star: _t("Müderris ile hocan tartışıyor"),
     n: {
@@ -681,6 +681,8 @@ function inviteHtml(ev, m) {
     + (isBetween(ev.from, ev.to) ? `<span class="now">${esc(_t("Şimdi"))}</span>` : "") + (leftTxt ? `<span>⏳ ${esc(leftTxt)} ${esc(_t("kaldı"))}</span>` : "") + `</div>`;
 }
 
+// ★ ile bekleyen kişi resimde de durur (kimvar.js)
+(hooks.bekleyen = hooks.bekleyen || []).push((yer, m) => m === mod() ? EVENTS.filter(ev => ev.place === yer && ev.who && open(ev)).map(ev => ev.who) : []);
 // Olay, yerinin seçeneklerinde ★ ile durur
 sceneExtras.push((sc, place) => {
   const out = [];

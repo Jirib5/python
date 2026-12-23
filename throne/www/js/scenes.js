@@ -390,7 +390,7 @@ const IDLE_NEED = {
   // yıldızlar geceleyin seyredilir
   pencere: () => mod() >= 1080 || mod() < 300 ? "" : _t("Yıldızlar ancak gece görünür."),
   // kapı ancak gündüz kalabalık olur
-  avlu: () => isBetween(420, 1140) ? "" : _t("Kapı kapalı, yol boş. İzlenecek bir şey yok."),
+  avlu: () => ((hooks.kimVar && hooks.kimVar("avlu", mod())) || { acik: isBetween(390, 1170) }).acik ? "" : _t("Kapı kapalı, yol boş. İzlenecek bir şey yok."),
 };
 export const idleCount = () => S.w.flags.bos_n || 0;
 export function idleBlock(kind) {
@@ -429,12 +429,12 @@ function gardenScene() {
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
-    const reason = talked ? _t("Bugün onunla zaten konuştun.") : !avail ? _t("Bahçıvanlar şu an ortada yok.") : "";
+    const reason = !avail ? hooks.yokNeden("bostanci") : talked ? _t("Bugün onunla zaten konuştun.") : "";
     sc.setChoices([
       { text: (isKnown("bostanci") ? _t("Yusuf Usta ile") : _t("Bahçıvanla")) + _t(" konuş (15 dk)"), fn: talk, disabled: !!reason, reason },
       idleChoice("kesif", _t("Bahçeyi keşfet (30 dk)"), explore),
       idleChoice("yuru", _t("Biraz yürü (15 dk)"), walk),
-      isBetween(420, 1080) ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
+      isBetween(420, 1080) && !hooks.aliHal() ? informantChoice(sc, "ali", (t, r) => { sc.setText(withGains(t, r)); menu(); }, ALI) : null,
       giftChoice(sc, avail && isKnown("bostanci") ? ["bostanci"] : [], menu),
       ...gardenExtras(),
       { text: _t("Ayrıl"), fn: sc.leave, small: true },
@@ -494,9 +494,9 @@ function gardenScene() {
       setFlag("baba_bahcede"); changeRel("baba", "sevgi", 2);
       journal(_t("Bahçede babanla karşılaştın."), "aile", ["baba"]);
       const m = mood("baba");
-      if (m === "dalgin") return _t("Baban havuzun başında, elinde bir kâğıt. Seni görünce başıyla selam veriyor ama aklı kâğıttaki satırlarda.");
-      if (m === "neseli") return _t("Baban seni uzaktan görüp el ediyor. \"Akşam sofrada görüşürüz, aslanım!\" diye sesleniyor; musahipleri gülüşüyor.");
-      return _t("Servilerin arasında baban Şehzade Selim, iki musahibiyle yürüyor. Seni görünce durup \"Bahçeyi sen de mi seversin?\" diyor ve omzunu sıvazlıyor.");
+      if (m === "dalgin") return _t("Baban gölgeliğin altında, elinde bir kâğıt. Seni görünce başıyla selam veriyor ama aklı kâğıttaki satırlarda.");
+      if (m === "neseli") return _t("Baban gölgeliğin altından seni görüp el ediyor. \"Akşam sofrada görüşürüz, aslanım!\" diye sesleniyor; musahipleri gülüşüyor.");
+      return _t("Baban Şehzade Selim gölgeliğin altında, iki musahibiyle oturuyor. Yanlarından geçerken elini uzatıyor: \"Bahçeyi sen de mi seversin?\" diyor ve omzunu sıvazlıyor.");
     }
     if (e === "hizmetkar") {
       journal(_t("İki hizmetkârdan duydun: Manisa'ya, ağabeyinin oğlu için hediye sandıkları hazırlanıyormuş."), "duyulan", ["mehmed"]);
@@ -527,25 +527,25 @@ function gardenScene() {
     const T = {
       guz: {
         sabah: AY + _t(" sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor."),
-        ogle: mo === 9 ? _t("Öğle güneşi hâlâ yakıyor. Hizmetkârlar nar ağaçlarının gölgesinde dinleniyor.") : _t("Öğle güneşi artık yakmıyor, ısıtıyor. Nar ağaçlarının yaprakları sararmış; bahçıvanlar yaprak süpürüyor."),
+        ogle: mo === 9 ? _t("Öğle güneşi hâlâ yakıyor. Hanımlar nar ağaçlarının gölgesinde ağır ağır yürüyor.") : _t("Öğle güneşi artık yakmıyor, ısıtıyor. Nar ağaçlarının yaprakları sararmış; yollar kuru yaprak dolu."),
         ikindi: _t("İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor."),
       },
       kis: {
         sabah: AY + _t(" sabahı. Havuzun kıyısı buz tutmuş, fıskiye susmuş. Bahçıvanlar gül diplerine saman seriyor."),
-        ogle: _t("Kış güneşi cılız. Hizmetkârlar mangalların başında ellerini ısıtıyor."),
+        ogle: _t("Kış güneşi cılız. Herkes işini çabuk bitirip içeri dönmek istiyor."),
         ikindi: _t("Gün erken kararıyor. Kalenin tepesinde ince bir kar örtüsü var."),
         aksam: _t("Akşam iniyor. Kandiller erkenden yakılmış; soğuk taşların içine işliyor."),
       },
       bahar: {
         sabah: AY + _t(" sabahı. Erguvanlar açmış, havuzun fıskiyesi yeniden şırıldıyor. Bahçıvanlar fide dikiyor."),
-        ogle: _t("Öğle güneşi tatlı. Hizmetkârlar ilk açan güllerin kokusunda dinleniyor."),
+        ogle: _t("Öğle güneşi tatlı. İlk açan güllerin kokusu bahçeye yayılmış."),
         ikindi: _t("İkindi ışığı yeşeren tepeyi altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; bahar akşamı ılık."),
       },
       yaz: {
         sabah: AY + _t(" sabahı. Gün daha yeni doğmuş ama sıcak şimdiden hissediliyor. Bahçıvanlar ağaçları erkenden suluyor."),
-        ogle: _t("Öğle güneşi kavuruyor. Hizmetkârlar asmanın gölgesine sığınmış."),
+        ogle: _t("Öğle güneşi kavuruyor. Gölge bile sıcak; yalnız havuzun başı serin."),
         ikindi: _t("İkindi sıcağı yavaş yavaş kırılıyor. Havuzun başında serinlemeye gelenler var."),
         aksam: _t("Akşam iniyor. Kandiller yakılıyor; gündüzün sıcağından sonra serin bir yel esiyor."),
       },
@@ -554,8 +554,11 @@ function gardenScene() {
     const part = dayPart().id;
     let t = texts[part] || _t("Gece bahçesi sessiz. Yalnızca fıskiye ve uzaktan bir bekçinin adımları duyuluyor.");
     const wx = hooks.weather ? hooks.weather() : { id: "acik" };   // günün havası koşu, cirit ve gece ekranlarıyla aynı
-    if (part !== "gece" && wx.id === "yagmur") t = _t("Yağmur çiseliyor. Bahçıvanlar ağaçların altına sığınmış; havuzun yüzü halka halka.");
-    else if (part !== "gece" && wx.id === "kar") t = _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvanlar yolları kürüyor.");
+    const k = (hooks.kimVar && hooks.kimVar("bahce", mod())) || {};   // metin resimdekiyle aynı kişileri söyler
+    if (part !== "gece" && k.baba) t = wx.id === "yagmur" ? _t("Yağmur çiseliyor. Havuzun gerisindeki gölgeliğin altında baban, iki musahibiyle yağmuru dinliyor.") : _t("İkindi serinliği. Havuzun gerisine al bir gölgelik kurulmuş; baban iki musahibiyle altında oturuyor.");
+    else if (part !== "gece" && wx.id === "yagmur") t = k.bostanci ? _t("Yağmur çiseliyor. Bahçıvanlar ağaçların altına sığınmış; havuzun yüzü halka halka.") : _t("Yağmur çiseliyor. Bahçede ayak sesi yok; havuzun yüzü halka halka.");
+    else if (part !== "gece" && wx.id === "kar") t = k.bostanci === "kar" ? _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvan küreğiyle yolu açıyor.") : _t("Kar yağıyor. Bahçe beyaza kesmiş; yollarda tek bir ayak izi yok.");
+    else if (k.bostanci === "yemek") t = _t("Öğle vakti. Bahçıvan nar ağacının altında çıkınını açmış, ekmeğini bölüyor.");
     else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
     sc.setText(t);

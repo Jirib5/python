@@ -26,7 +26,9 @@ export function kisi(L, id) {
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
   if (L.hat === "kavuk") return { ...o, hat: "kavuk", rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
   if (L.hat === "takke") return { ...o, hat: "takke", hatColor: L.cap };
-  if (L.hat === "kulah") return L.cap && /^#(e|f)/i.test(L.cap) ? { ...o, hat: "bork" } : { ...o, hat: "sarik", rank: "aga" };
+  if (L.hat === "kulah") return L.cap && /^#(e|f)/i.test(L.cap) && !/yoruk/.test(id || "") ? { ...o, hat: "bork" } : { ...o, hat: "kulah", hatColor: L.cap };
+  if (L.hat === "migfer") return { ...o, hat: "migfer" };
+  if (L.hat === "kizilbork") return { ...o, hat: "sarik", rank: "aga", hatColor: "#a8202a" };
   return { ...o, hat: "sarik" };
 }
 

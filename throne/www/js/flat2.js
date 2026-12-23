@@ -195,10 +195,12 @@ export function addScenes(SC, H) {
       if (act === "pour") { ctx.save(); ctx.translate(hand[0], hand[1]); ctx.rotate(-2.1); ctx.fillStyle = "rgba(120,40,60,.85)"; ctx.beginPath(); ctx.ellipse(0, 0, 8, 14, 0, 0, TAU); ctx.fill(); R(ctx, "#6a3a2a", -3, -22, 6, 10); ctx.restore(); ctx.strokeStyle = "rgba(120,40,60,.85)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hand[0] - 16, hand[1] - 6); ctx.quadraticCurveTo(hand[0] - 20, hand[1] + 12, bx + 4, by - 8); ctx.stroke(); }
       }
       // ziyaretçiler: soldaki hastanın başucunda oturan bir kadın, sağdakinin yanında ayakta bir adam elinde çorba tası
+      if (!c.kv || c.kv.ziyaret) {   // ziyaret gündüzdür; gece hastaların yanında yalnız hekim kalır
       seated(ctx, 330, 782, 230, { robe: "#5a3a6a", hat: "yasmak", veil: "#efe6d6", t, talk: true, seed: 7, dir: -1, cushion: "#a8452f" });
       person(ctx, 1100, 785, 300, { act: "stand", t: t + 2, dir: -1, robe: "#6a4a2a", hat: "sarik", beard: "#3a2a1a", seed: 9, armTo: [0.16, -0.5] });
       ctx.fillStyle = "#c97a4a"; ctx.beginPath(); ctx.moveTo(1100 - 0.17 * 300 - 20, 785 - 0.53 * 300 - 6); ctx.quadraticCurveTo(1100 - 0.17 * 300, 785 - 0.53 * 300 + 14, 1100 - 0.17 * 300 + 20, 785 - 0.53 * 300 - 6); ctx.closePath(); ctx.fill();
       smoke(ctx, 1100 - 0.17 * 300, 785 - 0.53 * 300 - 14, 12, t, 0.2);
+      }
     }
     // tütsü
     E(ctx, "#8a6a3a", 470, 712, 16, 6); smoke(ctx, 470, 704, 30, t, 0.25);
@@ -355,6 +357,7 @@ export function addScenes(SC, H) {
     // kâtip: sol duvar dibinde kendi sedirinde, önünde rahlesi; divit, kâğıt tomarları yanında
     if (c.awake && !c.o.quiet) {
       // alçak sedir: duvara dayalı, minderli; arkada yastıklar. Kâtip minderinde, rahlesi ve dividi sedirin üstünde
+      ctx.save(); ctx.translate(58, 0);   // yatay telefonda kenarda kesilmesin
       E(ctx, "rgba(0,0,0,.25)", 160, 650, 140, 12);
       R(ctx, "#4a2c18", 30, 612, 262, 36, "#2a160a"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(40, 620, 242, 20);
       R(ctx, "#7a1f2b", 34, 596, 254, 20, "#4a1018");
@@ -366,14 +369,16 @@ export function addScenes(SC, H) {
       ctx.beginPath(); ctx.moveTo(rx - 26, ry); ctx.lineTo(rx + 24, ry - 40); ctx.moveTo(rx + 26, ry); ctx.lineTo(rx - 24, ry - 40); ctx.stroke();
       poly(ctx, "#f3e6c4", [[rx - 38, ry - 38], [rx, ry - 30], [rx + 38, ry - 38], [rx + 34, ry - 52], [rx, ry - 44], [rx - 34, ry - 52]], "#8a6a3a");
       ctx.strokeStyle = "rgba(40,30,20,.45)"; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(rx - 28, ry - 45 + i * 4); ctx.lineTo(rx - 6, ry - 40 + i * 4); ctx.stroke(); }
+      if (c.day < 0.5) { R(ctx, "#c9a24a", 54, 588, 16, 6); R(ctx, "#efe6d6", 58, 562, 8, 27); E(ctx, `rgba(255,214,130,${flicker(t, 5)})`, 62, 555, 5, 9); c.lamps.push([120, 556, 170]); }   // akşam mumla yazar
       // divit ve dürülü kâğıtlar
       ctx.save(); ctx.translate(244, 596); ctx.rotate(-0.08); R(ctx, "#2a1a10", 0, -6, 36, 8, "#c9a24a"); E(ctx, "#1a1208", 6, -8, 5, 4); ctx.restore();
       for (let i = 0; i < 2; i++) { const kx = 244 + i * 12, ky = 604 - i * 3; R(ctx, "#efe6cf", kx, ky - 5, 34, 10, "#b8a47a"); E(ctx, "#e4d8b8", kx + 34, ky, 5, 5); }
+      ctx.restore();
       // kâtibin çırağı Yahya: yerde minderinde, dizinde kâğıt; ustasından genç ve küçük
       const ca = S.w && S.w.arcs && S.w.arcs.casus;
-      if (!(ca && ca.st >= 4 && (ca.son === "teslim" || ca.nasil === "kacti"))) {
-        E(ctx, "rgba(0,0,0,.22)", 318, 742, 62, 10);
-        seated(ctx, 318, 740, 165, { kim: "yahya", robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
+      if ((!c.kv || c.kv.yahya) && !(ca && ca.st >= 4 && (ca.son === "teslim" || ca.nasil === "kacti"))) {
+        E(ctx, "rgba(0,0,0,.22)", 236, 752, 62, 10);
+        seated(ctx, 236, 750, 165, { kim: "yahya", robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
       }
     }
     // muhafızlar: börklü, sorguçlu, ellerinde teber

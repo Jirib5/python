@@ -109,9 +109,9 @@ addFlat("talim", c => {
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 70, 3, 9, t);
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[520, 250], [680, 250]].forEach(([x, y]) => { E(ctx, "#ffb04a", x, y, 8, 12); c.lamps.push([x, y, 110]); }); return; }
   const lunge = Math.sin(t * 2.4) * 18;
-  if (SAHNE.kim !== "ferhad") { person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
+  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#4a5a2e", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
   person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true, beard: "#5a3a22" });
-  if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3); }
+  if (Math.abs(Math.sin(t * 2.4)) > 0.95 && !SAHNE.bos) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
   const v = t * 0.05; person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
   const sp = speaker(t, 1.7); person(ctx, 780, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 }); person(ctx, 838, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [780, 430], [838, 430], 1.7]);
@@ -167,8 +167,8 @@ addFlat("ders", c => {
     // duvarda kıbleyi gösteren şema ve küçük harita; alçak sedir ve minderler
     R(ctx, "#c9a24a", 762, 150, 92, 112); R(ctx, "#efe2c0", 768, 156, 80, 100); ctx.strokeStyle = "#1f5fa8"; ctx.lineWidth = 2; for (const r of [32, 22]) { ctx.beginPath(); ctx.arc(808, 206, r, 0, TAU); ctx.stroke(); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; line(ctx, i % 3 ? "#8a7a5a" : "#c8322a", 1.6, [808 + Math.cos(a) * 22, 206 + Math.sin(a) * 22], [808 + Math.cos(a) * 32, 206 + Math.sin(a) * 32]); }
     PARTS.sedirSeat(ctx, t, 360, 840, 500 + 66);
-    // arka sırada iki iç oğlanı, önlerinde küçük rahleler
-    if (c.awake && !o.quiet) for (const [x, rb, d] of [[150, "#4a5a7a", 1], [1050, "#7a5a3a", -1]]) { seated(ctx, x, 690, 150, { robe: rb, trim: "#c9a24a", hat: "sarik", t: t + x, pose: "read", dir: d, seed: x, cushion: "#a8452f" }); PARTS.rahle(ctx, x + d * 84, 694, 84); }
+    // arka sırada iki iç oğlanı, önlerinde küçük rahleler (kimvar.js: hocayla gelir giderler, cuma günü yoklar)
+    if ((c.kv ? o.hoca && c.kv.talebe !== false : c.awake) && !o.quiet) for (const [x, rb, d] of [[150, "#4a5a7a", 1], [1050, "#7a5a3a", -1]]) { seated(ctx, x, 690, 150, { robe: rb, trim: "#c9a24a", hat: "sarik", t: t + x, pose: "read", dir: d, seed: x, cushion: "#a8452f" }); PARTS.rahle(ctx, x + d * 84, 694, 84); }
   } } });
 }, 0.9, true);
 

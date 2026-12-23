@@ -6,7 +6,7 @@ import { kol, kumas } from "./insan.js";
 import { addScenes } from "./flat2.js";
 import { daylight, lampGlow, sunWarp } from "./art.js";
 import { drawFace, speaker } from "./face.js";
-import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK, SAHNE } from "./life.js";
+import { person, baslik, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
 import { _t } from "./i18n.js";
@@ -406,7 +406,8 @@ export function seated(ctx, x, y, s, o = {}) {
   // başlık
   if (o.hat === "yasmak") {
     basortuFront(ctx, fx, hy0, s * 0.072, s * 0.085, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)) });
-  } else {
+  } else if (o.hat === "takke" || o.hat === "kulah" || o.hat === "migfer") baslik(ctx, o.hat, fx, hy0, s * 0.072, o);
+  else {
     const rk = RANK[o.rank];
     drawSarik(ctx, fx, hy0, s * 0.072, { cap: o.cap === false ? false : (o.cap || (rk && rk.cap) || "#a8452f"), w: rk ? rk.w : o.big ? 1.2 : 1, h: rk ? rk.h : o.big ? 1.25 : 0.95, plume: o.plume || (rk && rk.plume), t, ry: s * 0.085 });
   }
@@ -565,6 +566,8 @@ SC.bahce = c => {
     }
   };
   bed(30, 400, "gul"); bed(800, 1170, "lale");
+  seki(ctx, 470, 440, 110); seki(ctx, 620, 440, 110);
+  if (hooks.kisiArka) hooks.kisiArka(c, "bahce");   // havuzun gerisinde oturanlar (kimvar.js)
   // fıskiye: yolun ortasında, sekizgen mermer havuz; tarhlara taşmaz
   const fx0 = 600, fy0 = 630, prx = 150, pry = 54;
   const oct = (rx, ry) => { const pts = []; for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; pts.push([fx0 + Math.cos(a) * rx, fy0 + Math.sin(a) * ry]); } return pts; };
@@ -577,22 +580,24 @@ SC.bahce = c => {
   const lit = c.day < 0.5;
   for (const x of [430, 770]) { const L = lantern(ctx, x, 520, 70, lit); if (lit) c.lamps.push([L[0], L[1], 90]); }
   kup(ctx, 420, 790, 52, "#4a7a36", "#e8c04a"); kup(ctx, 780, 790, 52, "#4a7a36", "#c0392b");
-  seki(ctx, 470, 440, 110); seki(ctx, 620, 440, 110);
   birdsToHouses(ctx, t, holes);
   if (c.day > 0.3) {
     birdsV(ctx, wrap(t * 50, -100, 1300), 80, 4, 10, t);
     if (!SEAS.bare && SEAS.fall < 0.6 && SEAS.over < 0.5) for (let i = 0; i < 3; i++) { const x = 220 + 760 * (0.5 + 0.5 * Math.sin(t * 0.3 + i * 2.1)), y = 540 + 60 * Math.sin(t * 0.8 + i), f = Math.abs(Math.sin(t * 12 + i)) * 9; E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x - f * 0.6, y, f, 6); E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x + f * 0.6, y, f, 6); }
   }
   if (!c.awake || c.o.quiet) return;
-  const u = t * 0.028, ax = ping(u, 300, 900), d = pdir(u);
-  const sp = speaker(t, 0);
-  person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
-  person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
-  c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
-  person(ctx, 1010, 740, 140, { kim: "bostanci", act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
-  if (Math.sin(t * 4) > 0.7 && SAHNE.kim !== "bostanci") for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
-  const v = t * 0.04 + 0.3, bx = ping(v, 480, 720);
-  person(ctx, bx, 760, 150, { act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), robe: "#6a7a4a", hat: "takke", item: "#a8743a" });
+  const k = c.kv || { hanimlar: true, bostanci: "is", ali: "is" };   // kim ortada: kimvar.js
+  if (k.hanimlar) {
+    const u = t * 0.028, ax = ping(u, k.bekleyen && k.bekleyen.length ? 430 : 300, 900), d = pdir(u), sp = speaker(t, 0);   // ağacın dibinde bekleyenin önünde durmasınlar
+    person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
+    person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
+    c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
+  }
+  if (k.bostanci === "is") {
+    person(ctx, 1010, 740, 140, { kim: "bostanci", act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
+    if (Math.sin(t * 4) > 0.7 && SAHNE.kim !== "bostanci") for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
+  }
+  if (k.ali === "is") { const v = t * 0.04 + 0.3; person(ctx, ping(v, k.bostanci === "kar" ? 610 : 480, 720), 760, 126, { robe: "#6a7a4a", hat: "takke", ...(c.kv ? hooks.kucuk("ali") : null), kim: "ali", act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), item: "#a8743a" }); }   // çırak Ali su ve toprak taşır
 };
 SC.talim = c => {
   const { ctx, t, m } = c;
@@ -680,6 +685,7 @@ SC.avlu = c => {
   R(ctx, "#2f6b55", 480, 8, 240, 44, "#c9a24a"); R(ctx, "#c9a24a", 510, 28, 180, 4);
   if (c.day < 0.5) [[262, 330], [938, 330]].forEach(([x, y]) => { E(ctx, "#ffcf6a", x, y, 9, 13); c.lamps.push([x, y, 130]); });
   if (!c.awake && !c.o.quiet) {   // gece: kapıda iki nöbetçi, ortada mangal ateşi
+    c.ben();
     E(ctx, "#2a1a12", 600, 704, 46, 12); R(ctx, "#4a3626", 560, 690, 80, 14); for (let i = 0; i < 7; i++) E(ctx, i % 2 ? "#ff8a2a" : "#ffd060", 572 + i * 9.4, 684 - flicker(t + i) * 9, 6, 11 + Math.sin(t * 9 + i) * 3); c.lamps.push([600, 676, 190]);
     for (const [x, d] of [[430, 1], [770, -1]]) { person(ctx, x, 728, 190, { act: "stand", t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62] }); const px = x + d * 46; R(ctx, "#5a3a20", px - 3, 520, 6, 210); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 522], [px + 8, 522]]); }
   }
@@ -947,7 +953,7 @@ SC.sofra = c => {
 // Annenin dairesi: sofra vaktinde sofra kurulur; gündüz annen işlemesini işler, sen karşısında oturursun.
 // Eşyalar duvarın dibinde, aynı zemin çizgisinde durur: dolap insan boyundan uzun, sandık diz hizası, konsol bel hizası.
 SC.anne = c => {
-  if (c.m >= 1110 && c.m < 1260) return SC.sofra({ ...c, o: { ...c.o, baba: null } });
+  if (c.m >= 1110 && c.m < 1260) return SC.sofra({ ...c, o: { ...c.o, baba: c.kv && c.kv.baba ? {} : null } });
   const { ctx, t } = c, o = c.o;
   anneRoom(c);
   // önde: annen işleme kasnağıyla, sen karşısında; aralarında sehpada şerbet
@@ -1001,7 +1007,7 @@ SC.kutuphane = c => {
   ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(950, 60); ctx.moveTo(930, 520); ctx.lineTo(1000, 60); ctx.stroke();
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");
-  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { kim: "abdi", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a3a22", skin: "#d6a684", hat: "sarik", kitap: ["#7a1f2b", "#2f5a4a", "#8a6a3a"], beard: "#f0ece4", beardLen: 1, gozluk: 1, seed: 2 }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, c.kv && c.kv.hoca ? 760 : 1080), 660, 170, { kim: "abdi", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a3a22", skin: "#d6a684", hat: "sarik", kitap: ["#7a1f2b", "#2f5a4a", "#8a6a3a"], beard: "#f0ece4", beardLen: 1, gozluk: 1, seed: 2 }); }
   me(ctx, 600, 690, 210, t, { cushion: "#3a4a6e" });
   R(ctx, "#6a4026", 420, 640, 360, 26, "#3a2414"); R(ctx, "#4a2c18", 440, 666, 16, 90); R(ctx, "#4a2c18", 744, 666, 16, 90);
   poly(ctx, "#f3e6c4", [[520, 640], [600, 630], [680, 640], [680, 628], [600, 618], [520, 628]], "#8a6a3a");
@@ -1067,9 +1073,9 @@ export const flatIds = () => Object.keys(SC);
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
-const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [220, 980, 712, 150], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
-function meWalking(ctx, id, t, mw) {
-  const P = WALKPATH[id]; if (!P) return false;
+const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 160], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
+function meWalking(ctx, id, t, mw, kv) {
+  const P = id === "bahce" && kv && kv.baba ? [190, 1010, 462, 112] : WALKPATH[id]; if (!P) return false;   // baban gölgelikteyken şehzade arkasındaki yoldan geçer
   const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];
   person(ctx, x, P[2], s, { ...ME, act: "walk", t: mw.run ? t * 1.75 : t, run: mw.run, dir: mw.dir || 1, robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume });
@@ -1078,14 +1084,18 @@ function meWalking(ctx, id, t, mw) {
 export function drawFlat(ctx, w, h, m, id, o = {}) {
   const f = SC[id]; if (!f) return null;
   const M = frame(w, h, { fy: DEF_FY[id] ?? 0.5, ...o }), t = o.t ?? performance.now() / 1000, day = daylight(m);
-  const c = { ctx, m, t, day, awake: m >= 390 && m < 1170, o, talk: [], lamps: [] };
+  const kv = hooks.kimVar ? hooks.kimVar(id, m) : null;   // burada kim var (kimvar.js): menü ve metinle aynı kural
+  const c = { ctx, m, t, day, awake: kv && kv.acik != null ? kv.acik : m >= 390 && m < 1170, kv, o, talk: [], lamps: [] };
   const indoor = ["oda", "sofra", "anne", "ders", "kutuphane", "ahir", "yatak", "masa", "hamam", "sifahane", "mutfak", "baba"].includes(id) || INDOOR_EXTRA.has(id);
   if (hooks.flatSeason && !SEAS.lock) hooks.flatSeason();
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-  CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); } catch (e) { CAMLAR.q = null; throw e; }
-  { const mw = o.meWalk || (MEWALK.on ? MEWALK : null); if (mw) MEWALK.drawn = meWalking(ctx, id, t, mw); }
+  // yürüyen şehzade kendi sırasında çizilir: önündekiler onu örter (sahneler c.ben() ile sırasını verir), sırası gelmezse en öne
+  const mw = o.meWalk || (MEWALK.on ? MEWALK : null); c.ben = () => { if (mw && !c.gecti) { c.gecti = true; MEWALK.drawn = meWalking(ctx, id, t, mw, kv); } };
+  CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); if (kv && hooks.kisiCiz) hooks.kisiCiz(c, id); } catch (e) { CAMLAR.q = null; throw e; }
+  c.ben();
   if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);
-  if (id !== "ruya" && id !== "masa") { if (day < 0.5) (GECE_KANDIL[id] || []).forEach(([x, y, r, kor], i) => { if (!kor) kandil(ctx, x, y); else E(ctx, `rgba(255,120,40,${0.5 + 0.2 * flicker(t, i)})`, x, y, 60, 9); c.lamps.push([x, y, r]); });
+  if (id !== "ruya" && id !== "masa") { if (day < 0.5) (GECE_KANDIL[id] || []).forEach(([x, y, r, kor], i) => { if (kor && c.m >= 300 && c.m < 1260) return;   // ocak yanıyorsa kendi ışığı yeter
+      if (!kor) kandil(ctx, x, y); else E(ctx, `rgba(255,120,40,${0.5 + 0.2 * flicker(t, i)})`, x, y, 60, 9); c.lamps.push([x, y, r]); });
     gece(ctx, day, indoor); isikSer(ctx, c.lamps, day); geceCani(ctx, c, id, indoor, { oda: [410, 790, 110, 260, 540], yatak: [410, 790, 110, 260, 540], avlu: [278, 922, 106, 262, 800], okmeydani: [348, 1200, -400, -300, 800] }[id]); }
   CAMLAR.q = null;
   SON.id = id; SON.M = M;

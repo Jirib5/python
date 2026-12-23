@@ -90,7 +90,7 @@ sceneExtras.push((sc, place) => {
   const again = counter("baba_oyun_bitti") === 1;   // yenildiysen bir el daha: baban rövanşı sever
   return { text: again ? _t("★ Babanla bir el daha oyna") : _t("★ Babanla oyna"), main: true, reason: _t("Babanın böyle boş bir ikindisi pek olmaz."), fn: () => {
     sc.speaker = "baba"; sc.lastSocial = true;   // çağıran babandır: resimde önde o durur, sözü baloncukta çıkar
-    sc.setText(again ? _t("Baban taşları yeniden diziyor: \"Rövanş mı istiyorsun? Bir el daha; ama bu son, aslanım. Bu ikindi bir daha kolay bulunmaz.\"") : _t("Baban musahiplerinin arasından sana el ediyor: \"Gel, aslanım. Satranç mı, mangala mı?\"")); 
+    sc.setText(again ? _t("Baban taşları yeniden diziyor: \"Rövanş mı istiyorsun? Bir el daha; ama bu son, aslanım. Bu ikindi bir daha kolay bulunmaz.\"") : _t("Baban gölgeliğin altından, musahiplerinin arasından sana el ediyor: \"Gel, aslanım. Satranç mı, mangala mı?\"")); 
     sc.setChoices([{ text: _t("Satranç"), fn: babaGame(sc, "satranc"), main: true }, { text: _t("Mangala"), fn: babaGame(sc, "mangala") }, { text: _t("Geri"), fn: () => { sc.speaker = null; sc.menu(); }, small: true }]);
   } };
 });
@@ -115,7 +115,7 @@ function abdiExtra(sc, place, inMenu) {
     } };
   }
   if (place === "bahce" && isBetween(600, 1080)) {
-    if (!availableNow("bostanci")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Bahçıvanlar şu an ortada yok.") };
+    if (!availableNow("bostanci")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: hooks.yokNeden("bostanci") };
     if (flag("mangala_i")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Yusuf Usta: \"Bir oyun yeter, şehzadem; güller beni bekler.\"") };
     return { text: _t("Yusuf Usta ile mangala oyna"), fn: async () => {
       meet("bostanci");

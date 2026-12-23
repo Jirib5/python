@@ -101,6 +101,7 @@ export function person(ctx, x, y, s, o = {}) {
     else ea = [ax + Math.sin(0.075) * LU, SY + LU, ax + s * (0.018 + Math.sin(t * 0.8 + sd + 1) * 0.004), SY + LU + LF - s * 0.004];
   }
   if (o.sword || o.teber) pa = "fist";
+  if (o.agla) { ea = [s * 0.142, -s * 0.61, s * 0.064, -s * 0.812]; eb = [-s * 0.134, -s * 0.61, -s * 0.044, -s * 0.812]; }   // dirsekler önde aşağıda, iki eli yüzünü örter
   if (kadin) ust(() => ortuArka(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.148 * W, shY: sh, drop: s * 0.34, lean: moving ? s * 0.05 : 0, on: moving ? 0.72 : 1, sway: Math.sin(t * (moving ? 6.5 : 1.1) + sd) * s * 0.008, lw }));
   if (moving) arm(bx, eb, pb, true, -1);
   boya(etek);
@@ -127,7 +128,7 @@ export function person(ctx, x, y, s, o = {}) {
     if (detail && !o.arka) { ctx.strokeStyle = shadeHex(sash, 0.72); ctx.beginPath(); ctx.moveTo(-wx, wy); ctx.quadraticCurveTo(0, wy + s * 0.016, wx, wy); ctx.stroke();
       ctx.save(); ctx.translate(-s * 0.058, wy + s * 0.02); ctx.rotate(sarkma(t, sd, moving ? ph * 2 : null, amp)); ctx.translate(s * 0.058, -wy - s * 0.02);
       ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); ctx.restore(); }
-    if (!moving) arm(bx, eb, pb, false, -1);
+    if (!moving && !o.agla) arm(bx, eb, pb, false, -1);
     const hx = ea[2], hy = ea[3];
   if (o.act === "carry" && o.kitap) o.kitap.forEach((c, i) => {   // kolunda üst üste yazmalar: kapak, sırt, sayfa kenarı
     const w = s * (0.17 - i * 0.022), kh = s * 0.042, bx0 = hx - s * 0.055 + i * s * 0.008, by = hy - s * 0.022 - (i + 1) * kh;
@@ -146,7 +147,7 @@ export function person(ctx, x, y, s, o = {}) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.09); ctx.quadraticCurveTo(px + s * 0.11, top - s * 0.01, px + s * 0.09, top + s * 0.11); ctx.quadraticCurveTo(px + s * 0.04, top + s * 0.05, px, top + s * 0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-    arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
+    if (!o.agla) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   });
   // baş: konuşan hafifçe sallanır, dinleyen arada bir başını onaylar gibi eğer
@@ -167,12 +168,25 @@ export function person(ctx, x, y, s, o = {}) {
     drawBork(ctx, fx, hc, hr, { plume: o.plume, arka: o.arka });
   } else if (hat === "yasmak") {
     basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: o.hotoz === false ? false : (o.hotoz || shadeHex(robe, 0.85)), lw: detail ? undefined : 0.6 });
-  } else if (hat === "takke") {
-    ctx.fillStyle = o.hatColor || "#6a4a2a"; ctx.beginPath(); ctx.ellipse(fx, hc - s * 0.055, hr * 1.02, s * 0.05, 0, Math.PI, TAU); ctx.fill();
-  }
+  } else baslik(ctx, hat, fx, hc, hr, o);
   if (o.plume && hat !== "bork" && hat !== "sarik" && hat !== "kavuk") { E(ctx, o.plume, fx + s * 0.035, hc - s * 0.2, s * 0.016, s * 0.055); E(ctx, "#E8C27A", fx + s * 0.035, hc - s * 0.15, s * 0.011, s * 0.011); }
   ctx.restore();   // baş
+  if (o.agla) { arm(bx, eb, pb, false, -1); arm(ax, ea, pa, false, 1); }   // ağlayan: elleri yüzünün önünde
   ctx.restore();
+}
+// sarık, börk ve başörtüsü dışındaki başlıklar; ayakta ve oturan insan aynısını giyer
+export function baslik(ctx, hat, fx, hc, hr, o = {}) {
+  const lw = Math.max(0.7, hr * 0.1);
+  if (hat === "takke") { ctx.fillStyle = o.hatColor || "#6a4a2a"; ctx.beginPath(); ctx.ellipse(fx, hc - hr * 0.764, hr * 1.02, hr * 0.694, 0, Math.PI, TAU); ctx.fill(); }
+  else if (hat === "kulah") {   // keçe külah: yumuşak uzun tepe, alında dolama tülbent
+    const c = o.hatColor || "#8a6a40"; ctx.fillStyle = c; ctx.strokeStyle = shadeHex(c, 0.6); ctx.lineWidth = lw; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(fx - hr * 1.02, hc - hr * 0.6); ctx.bezierCurveTo(fx - hr * 1.02, hc - hr * 1.4, fx - hr * 0.62, hc - hr * 2.1, fx - hr * 0.08, hc - hr * 2.18); ctx.bezierCurveTo(fx + hr * 0.55, hc - hr * 2.14, fx + hr * 1.02, hc - hr * 1.4, fx + hr * 1.02, hc - hr * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineCap = "round"; for (const [dy, r] of [[-0.62, "#e2d6bc"], [-0.84, "#f3ecdc"]]) { ctx.strokeStyle = r; ctx.lineWidth = hr * 0.26; ctx.beginPath(); ctx.moveTo(fx - hr * 1.0, hc + hr * (dy + 0.03)); ctx.quadraticCurveTo(fx, hc + hr * (dy - 0.2), fx + hr * 1.0, hc + hr * (dy + 0.03)); ctx.stroke(); }
+  } else if (hat === "migfer") {   // çelik miğfer: sivri tepe, altın halka, enseden inen zırh örgüsü
+    const y0 = hc - hr * 0.39; ctx.fillStyle = "#8a9098"; ctx.beginPath(); ctx.moveTo(fx - hr * 1.1, y0); ctx.lineTo(fx - hr * 1.16, hc + hr * 0.95); ctx.lineTo(fx - hr * 0.62, hc + hr * 1.05); ctx.lineTo(fx - hr * 0.7, y0); ctx.fill();
+    ctx.fillStyle = "#b8c0c8"; ctx.strokeStyle = "#5a626a"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(fx - hr * 1.1, y0); ctx.quadraticCurveTo(fx - hr * 1.06, hc - hr * 1.5, fx, hc - hr * 1.95); ctx.quadraticCurveTo(fx + hr * 1.06, hc - hr * 1.5, fx + hr * 1.1, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c9a24a"; ctx.fillRect(fx - hr * 1.12, y0 - hr * 0.25, hr * 2.24, hr * 0.28); ctx.beginPath(); ctx.moveTo(fx - hr * 0.1, hc - hr * 1.9); ctx.lineTo(fx, hc - hr * 2.7); ctx.lineTo(fx + hr * 0.1, hc - hr * 1.9); ctx.fill();
+  }
 }
 
 export function bubble(ctx, x, y, text, a, fs, sol = 0) {

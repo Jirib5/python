@@ -6,7 +6,7 @@ import { cp, rm, readFile, writeFile, readdir, stat } from "node:fs/promises";
 const W = new URL("../www/", import.meta.url).pathname, D = new URL("../dist/", import.meta.url).pathname;
 await rm(D, { recursive: true, force: true });
 await cp(W, D, { recursive: true, filter: s => !s.startsWith(W + "js") });
-await build({ entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", entryNames: "[name]-[hash]", chunkNames: "p-[hash]", logLevel: "warning" });
+await build({ entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", charset: "utf8", entryNames: "[name]-[hash]", chunkNames: "p-[hash]", logLevel: "warning" });
 // Dosya adına içeriğin damgası eklenir: tarayıcıda kalmış eski bir dosya yeni sürümün sayfasıyla karışmaz
 const AD = {}, koy = async (ad, veri) => { const n = ad.lastIndexOf("."), yeni = ad.slice(0, n) + "-" + createHash("sha256").update(veri).digest("hex").slice(0, 8) + ad.slice(n); await rm(D + ad, { force: true }); await writeFile(D + yeni, veri); AD[ad] = yeni; };
 for (const c of ["style.css", "oyunlar.css"]) await koy(c, (await transform(await readFile(W + c, "utf8"), { loader: "css", minify: true })).code);

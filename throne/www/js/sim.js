@@ -311,8 +311,9 @@ export function meet(id) {
 const schedule = id => (id === "baba" && fatherAway()) ? (S.w.chapter >= 3 ? CHAR.baba.sultanSch : CHAR.baba.awaySch) : CHAR[id].sch;
 const block = id => schedule(id).find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", _t("Bilinmiyor"), 0];
 export const availableNow = id => !!block(id)[4];
-export const activityNow = id => block(id)[3];
+export const activityNow = id => hooks.simdiNe && hooks.simdiNe(id) || block(id)[3];
 export const placeNow = id => block(id)[2];
+export const placeAt = (id, m) => (schedule(id).find(b => m >= b[0] && m < b[1]) || [])[2] || "";   // o dakikada nerede
 // Kişi günün o dakikasında bu yerde ve konuşmaya uygun mu?
 export const freeAt = (id, m, yer) => schedule(id).some(b => m >= b[0] && m < b[1] && b[2] === yer && b[4]);
 

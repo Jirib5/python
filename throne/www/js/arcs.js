@@ -392,11 +392,13 @@ async function casus3(sc) {
 }
 
 // ============================================================ Çırak Ali'nin borcu
+hooks.aliHal = () => { const a = arc("ali"); return a.st === 0 && dayIndex() >= 2 ? "agliyor" : a.st === 1 && gap("ali", 2) ? "bekliyor" : ""; };   // resimde de öyle durur (kimvar.js)
 sceneExtras.push((sc, place) => {
   if (place !== "bahce" || !isBetween(420, 1080)) return null;
   const a = arc("ali");
-  if (a.st === 0 && dayIndex() >= 2) return { text: _t("Çırak Ali bir köşede ağlıyor"), fn: () => ali1(sc), main: true };
-  if (a.st === 1 && gap("ali", 2)) return { text: _t("Çırak Ali seni bekliyor"), fn: () => ali2(sc), main: true };
+  const hal = hooks.aliHal();
+  if (hal === "agliyor") return { text: _t("Çırak Ali bir köşede ağlıyor"), fn: () => ali1(sc), main: true };
+  if (hal === "bekliyor") return { text: _t("Çırak Ali seni bekliyor"), fn: () => ali2(sc), main: true };
   return null;
 });
 

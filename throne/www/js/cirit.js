@@ -360,7 +360,7 @@ export const CIRIT = [
     info: _t("Kütahya sipahileri iki takım olup oynar. Seyirci çoktur; iyi oynayanın adı yayılır."),
     mates: [P(_t("Sipahi Bali"), "Bali", "#6a2a2a", "#2a201a", "#0a0604", .7, .45), P(_t("Türkmen beyinin oğlu Durmuş"), "Durmuş", "#7a5a2a", "#9a9488", "#4a4640", .62, .4)],
     foes: [P(_t("Kadı'nın oğlu Mehmed"), "Mehmed", "#2a2a5a", "#efe8dc", "#a8a090", .62, .45), P(_t("Sipahi Kara Osman"), "Osman", "#3a3a3a", "#3a2a22", "#100806", .7, .5), P(_t("Germiyanlı Ömer"), "Ömer", "#5a2a5a", "#8a3a1a", "#2a0a04", .66, .45)] },
-  { id: "bayram", tier: 3, name: _t("Sancakbeyi'nin büyük ciridi"), entry: 30, prize: [300, 60], itibar: [14, 5], need: 30, after: "sancak",
+  { id: "bayram", tier: 3, name: _t("Sancakbeyinin büyük ciridi"), entry: 30, prize: [300, 60], itibar: [14, 5], need: 30, after: "sancak",
     info: _t("Sancakbeyinin huzurunda, en iyi sipahilerle oynanan büyük oyun. Kazanan takımın adı yıllarca anılır."),
     mates: [P(_t("Sipahi Bali"), "Bali", "#6a2a2a", "#2a201a", "#0a0604", .74, .5), P(_t("Yörük Ali"), "Ali", "#3a5a3a", "#d8d2c6", "#7a7468", .74, .5)],
     foes: [P(_t("Çuhadar Hüsrev"), "Hüsrev", "#7a1f2b", "#6a3a22", "#1a0a04", .8, .6), P(_t("Dulkadirli Murtaza Bey"), "Murtaza", "#4a2a6a", "#8a3a1a", "#2a0a04", .82, .62), P(_t("Akıncı Turhan"), "Turhan", "#2a3a2a", "#4a3a2a", "#1a1008", .78, .55)] },

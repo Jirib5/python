@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.3: Kim neredeyse resimde de orada
+
+- **Resimde kim varsa menüde de o var:** konuşabileceğin kişi resimde durur, durmayanla konuşulmaz. Baban ikindide bahçedeki gölgelikte musahipleriyle oturur, Hoca Sinan Efendi ikindiden sonra kütüphanededir, Ferhad Ağa ve Sipahi Bali talim meydanında, Hacı Ömer sandıklarıyla avludadır. Herkes kendi saatinde gelir, saati dolunca gider.
+- **★ ile bekleyen kişi resimde bekler:** derviş bahçede ağacın altında, çırak Ali bir köşede ağlarken, elçi ocağın yanında.
+- **Yazılar güne uyar:** cuma günü dershanede ders de talebe de yok; yağmurda talim meydanı tozlu değil, ıslak; divan günü sabahı "bugün divan yok" yazmıyor. Kapıdaki yol, resimde işlekken izlenir.
+- **Yürüyen şehzade doğru sırada:** önündeki muhafızın, ateşin ve gölgeliğin arkasından geçer.
+- **Başlıklar aynı:** keçe külah, takke ve miğfer uzaktan da portredeki gibi görünür.
+- **Kâtip Mehmed Efendi** ile sabah divandan önce de konuşulur.
+- **Gece mutfağı** artık solmuş görünmüyor; ocakların ışığı yeter.
+- **İngilizce** yazılar bütün bu değişiklikleri de söylüyor.
+
 ## 2.5.2: Konuşan yüzler ve çabuk açılış
 
 - **Konuşan kişi önde durur:** sözü kim söylüyorsa resimde o görünür, yüzü de söze uyar: güler, şaşırır, kaşını çatar, sevinince gözü dolar. Öne geçen kişi arkada küçük hâliyle bir daha oturmaz. Hoca Sinan Efendi'nin ve Abdi Efendi'nin gözlükleri de artık takılı. Bahçedeki dervişin gözleri anlatıldığı gibi kapalıdır; davet resimlerinde yüz haberin kendisine uyar.

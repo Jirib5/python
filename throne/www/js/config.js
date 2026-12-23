@@ -1,7 +1,7 @@
 // Oyunun sabit ayarları ve dünya verisi. Denge değişiklikleri yalnızca burada yapılır.
 import { _t, isEN } from "./i18n.js";
 
-export const VERSION = "2.5.2";
+export const VERSION = "2.5.3";
 export const SAVE_KEY = "throne_save_v09";
 // Aynı tarayıcıda 0.7/0.8 kaydı varsa 0.9 ondan devam eder.
 export const OLD_SAVE_KEYS = ["throne_save_v07_1566"];
@@ -114,7 +114,7 @@ export const CHARS = [
     rel: { sevgi: 55, guven: 40, saygi: 50, korku: 25, sadakat: 60, kiskanclik: 0 },
     sch: [
       [0, 360, "baba", _t("Uyuyor"), 0],
-      [360, 600, "baba", _t("Sancağın divanında, beylerle"), 0],
+      [360, 600, "baba", _t("Sabah işlerinde, defterdarıyla"), 0],
       [600, 780, "baba", _t("Okuma ve yazışmalar"), 0],
       [780, 960, "disari", _t("At üstünde ya da avda"), 0],
       [960, 1050, "bahce", _t("Bahçede, musahipleriyle"), 1],

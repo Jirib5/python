@@ -112,7 +112,7 @@ export const RACES = [
              RV(_t("Kadı'nın oğlu Mehmed"), _t("Arap kısrağı"), "#efe8dc", "#a8a090", "#2a2a5a", 67, 52, .66, "erken", "Mehmed")],
   },
   {
-    id: "bayram", tier: 3, name: _t("Sancakbeyi'nin büyük koşusu"), place: _t("Kütahya ovası"), days: [4], entry: 0, len: 2300, jumps: 4, after: "sancak",
+    id: "bayram", tier: 3, name: _t("Sancakbeyinin büyük koşusu"), place: _t("Kütahya ovası"), days: [4], entry: 0, len: 2300, jumps: 4, after: "sancak",
     prize: [520, 160, 50], itibar: [16, 7, 2],
     info: _t("Cuma günleri babanın, sancakbeyinin ödüllü büyük koşusu. Şehzadeden pay alınmaz. Ovanın en iyi atları gelir; ancak soylu bir at ve usta bir binici kazanır."),
     rivals: [RV(_t("Çuhadar Hüsrev"), _t("Yıldız"), "#6a3a22", "#1a0a04", "#7a1f2b", 76, 70, .84, "dengeli", "Hüsrev"),
