@@ -4,6 +4,12 @@
 import { _t } from "./i18n.js";
 import { R, hooks } from "./state.js";
 import { talkerCanvas } from "./talker.js";
+import { azHareket } from "./canli.js";
+import { sfx } from "./audio.js";
+
+const bekle = ms => new Promise(r => setTimeout(r, ms)), orta = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+// tahtanın üstünde bir an parlayan yazı
+function parla(el, yazi, kotu) { if (!el || !el.isConnected) return; const [x, y] = orta(el), d = document.createElement("b"); d.className = "bparla" + (kotu ? " kotu" : ""); d.textContent = yazi; d.style.top = y + "px"; document.body.appendChild(d); const g = d.offsetWidth / 2 + 12; d.style.left = Math.max(g, Math.min(innerWidth - g, x)) + "px"; setTimeout(() => d.remove(), 1300); }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -141,14 +147,26 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
   const L = { start: _t("Buyur, şehzadem. Beyazlar senin; ilk hamle sizden."), check: _t("Şah!"), took: _t("Hmm. Bu taşı vermemeliydim."), win: _t("Şah mat. Bugün akıl benden yanaydı."), lose: _t("Şah mat… Tebrik ederim, şehzadem."), ...lines };
   ui.say(L.start);
   return new Promise(resolve => {
-    const end = res => { if (over) return; over = true; render(); ui.status(resultLine(res)); setTimeout(() => { ui.close(); resolve({ ...res, moves }); }, res.resigned ? 0 : 2600); };
+    const tepsi = document.createElement("div"); tepsi.className = "btepsi"; ui.ov.querySelector(".bwho").appendChild(tepsi);
+    // alınan taşlar kenarda dizilir
+    const alinan = () => { const say = {}; for (const c of START) if (c !== ".") say[c] = (say[c] || 0) + 1; for (let i = 0; i < 64; i++) if (b[i] !== ".") say[b[i]]--; return ["qrbnp", "QRBNP"].map(L => [...L].map(c => pieceSvg(c).repeat(Math.max(0, say[c] || 0))).join("")); };
+    // taş ışınlanmaz: eski karesinden kayar, alınan taş savrulur
+    function kay(m, kurban) {
+      if (azHareket()) return; const q = i => ui.board.querySelector(`[data-sq="${i}"]`), a = q(m[0]), z = q(m[1]), sv = z && z.querySelector("svg"); if (!a || !sv) return; const A = orta(a), Z = orta(z), at = sv.classList.contains("p-n");
+      const u = document.createElement("div"); u.className = "cb buc"; u.innerHTML = sv.outerHTML; const w = z.getBoundingClientRect().width; u.style.cssText = `width:${w}px;height:${w}px;left:${Z[0] - w / 2}px;top:${Z[1] - w / 2}px`; document.body.appendChild(u); sv.style.opacity = 0;
+      const dx = A[0] - Z[0], dy = A[1] - Z[1]; u.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 - w * (at ? 0.8 : 0.16)}px) scale(${at ? 1.25 : 1.08})` }, { transform: "none" }], { duration: 300, easing: "ease-in-out" }); setTimeout(() => { u.remove(); sv.style.opacity = ""; }, 295);
+      if (kurban && kurban !== ".") { const k = document.createElement("div"); k.className = "cb buc"; k.innerHTML = pieceSvg(kurban); k.style.cssText = u.style.cssText; document.body.appendChild(k); const y = (dx > 0 ? -1 : 1) * w * 1.3; setTimeout(() => k.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${y}px,${-w * 0.9}px) rotate(${y > 0 ? 130 : -130}deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${y * 1.5}px,${w * 0.4}px) rotate(${y > 0 ? 250 : -250}deg)`, opacity: 0 }], { duration: 560, easing: "ease-out", fill: "forwards" }), 200); setTimeout(() => k.remove(), 780); }
+    }
+    const buyuk = (c, i, ben) => { const t = (c || ".").toLowerCase(); if (t === "q" || t === "r") { parla(ui.board.querySelector(`[data-sq="${i}"]`), t === "q" ? _t("Vezir düştü!") : _t("Kale düştü!"), !ben); if (ben) sfx("altin"); } };
+    const end = res => { if (over) return; over = true; render(); if (!res.resigned && !res.draw) { const i = b.indexOf(res.win ? "k" : "K"), q = ui.board.querySelector(`[data-sq="${i}"]`); if (q) q.classList.add("mat"); parla(q, _t("Şah mat!"), !res.win); sfx(res.win ? "zafer" : "bozgun"); } ui.status(resultLine(res)); setTimeout(() => { ui.close(); resolve({ ...res, moves }); }, res.resigned ? 0 : 2600); };
     ui.onQuit(() => end({ win: false, resigned: true }));
     function render() {
       const targets = sel >= 0 ? legal(b, 1).filter(m => m[0] === sel).map(m => m[1]) : [];
-      let h = "";
+      let h = ""; const sah = inCheck(b, 1) ? b.indexOf("K") : inCheck(b, -1) ? b.indexOf("k") : -1;
+      const [ben, o] = alinan(); tepsi.innerHTML = `<span class="cb">${ben}</span><span class="cb">${o}</span>`;
       for (let i = 0; i < 64; i++) {
         const c = b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1;
-        const cls = ["sq", dark ? "d" : "l", i === sel ? "sel" : "", targets.includes(i) ? (c !== "." ? "cap" : "tgt") : "", last && (last[0] === i || last[1] === i) ? "last" : ""].join(" ");
+        const cls = ["sq", dark ? "d" : "l", i === sel ? "sel" : "", targets.includes(i) ? (c !== "." ? "cap" : "tgt") : "", last && (last[0] === i || last[1] === i) ? "last" : "", sah === i ? "sah" : ""].join(" ");
         h += `<button type="button" class="${cls}" data-sq="${i}" aria-label="${"abcdefgh"[i & 7]}${8 - (i >> 3)}">${c !== "." ? pieceSvg(c) : ""}</button>`;
       }
       const fl = "abcdefgh".split("").map(x => `<i>${x}</i>`).join(""), rk = [8, 7, 6, 5, 4, 3, 2, 1].map(x => `<i>${x}</i>`).join("");
@@ -168,20 +186,20 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
         if (over) return;
         const m = bestMove(b, level);
         if (!m) return end({ draw: true });
-        const cap = b[m[1]] !== ".";
+        const kurban = b[m[1]], cap = kurban !== ".";
         b = apply(b, m); last = m; moves++; hooks.sound(cap ? "wood2" : "wood");
         if (cap) ui.say([_t("Affedersiniz, bunu alıyorum."), _t("Bir taş eksildi, şehzadem."), _t("Dikkat!")][moves % 3], "gururlu");
-        think = false; ui.status(_t("Sıra sende.")); render(); after(-1);
+        think = false; ui.status(_t("Sıra sende.")); render(); kay(m, kurban); buyuk(kurban, m[1], false); after(-1);
       }, 550);
     }
     // Dokun-dokun ya da sürükle-bırak: taşı tut, parlayan kareye bırak. Yanlış kareye bırakırsan taş yerinde kalır, seçili durur.
-    function tryMove(i) {
+    function tryMove(i, elde) {
       const m = legal(b, 1).find(x => x[0] === sel && x[1] === i);
       if (!m) return false;
-      const cap = b[i] !== "." || (b[sel].toLowerCase() === "p" && (i & 7) !== (sel & 7));
+      const kurban = b[i], cap = b[i] !== "." || (b[sel].toLowerCase() === "p" && (i & 7) !== (sel & 7));
       b = apply(b, m); last = m; sel = -1; moves++; hooks.sound(cap ? "wood2" : "wood");
       if (cap) ui.say(L.took, "endiseli");
-      render(); after(1); if (!over) oppMove(); return true;
+      render(); if (!elde) kay(m, kurban); buyuk(kurban, i, true); after(1); if (!over) oppMove(); return true;
     }
     let dragFrom = -1, ghost = null;
     const sqAt = (x, y) => { const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest("[data-sq]"); return t ? +t.dataset.sq : -1; };
@@ -202,7 +220,7 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       if (dragFrom < 0) return;
       const from = dragFrom; dragFrom = -1;
       const i = sqAt(e.clientX, e.clientY);
-      if (i >= 0 && i !== from && sel === from && tryMove(i)) return;
+      if (i >= 0 && i !== from && sel === from && tryMove(i, true)) return;
       if (!over) render();
     };
     ui.board.addEventListener("pointerup", drop);
@@ -249,7 +267,7 @@ function mangalaAI(p, level) {
 }
 export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), level = 1, lines = {} } = {}) {
   const ui = overlay("mangala", opp, oppName, _t("Mangala"));
-  let p = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn = 1, over = false, think = false, moves = 0, flash = -1, note = "";
+  let p = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn = 1, over = false, think = false, moves = 0, flash = -1, note = "", uc = false;
   const L = { start: _t("Taşlar kırk sekiz, şehzadem. Benim dedem bu tahtayı Kütahya taşından oymuş. Buyurun."), took: [_t("Vay! Kaptınız."), _t("Gözünüz keskin, şehzadem.")], mine: _t("Bunları ben alayım."), again: _t("Bir daha bana!"), ...lines };
   ui.say(L.start);
   return new Promise(resolve => {
@@ -257,32 +275,46 @@ export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), leve
     ui.onQuit(() => end({ win: false, resigned: true }));
     const stones = (n, k) => { let s = ""; for (let i = 0; i < Math.min(n, 14); i++) s += `<i style="--a:${(i * 137 + k * 31) % 360}deg;--r:${(i % 5) * 4 + 2}px;--c:${["#d8c8a8", "#a8b8c8", "#c8a888", "#b8c8a8"][(i + k) % 4]}"></i>`; return s; };
     function render() {
-      const pit = (k, mine) => `<button type="button" class="pit${k === flash ? " took" : ""}${mine && turn === 1 && !over && p[k] ? " can" : ""}" data-pit="${k}" ${mine ? "" : "disabled"} aria-label="${p[k]} taş"><span class="st">${stones(p[k], k)}</span><b>${p[k]}</b></button>`;
-      ui.board.innerHTML = `<div class="mb"><div class="store">${stones(p[13], 13)}<b>${p[13]}</b></div><div class="rows"><div class="row">${[12, 11, 10, 9, 8, 7].map(k => pit(k, false)).join("")}</div><div class="row">${[0, 1, 2, 3, 4, 5].map(k => pit(k, true)).join("")}</div></div><div class="store mine">${stones(p[6], 6)}<b>${p[6]}</b></div></div>`;
-      ui.status(over ? "" : note || (turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun; dokununca taşlar sağa doğru birer birer dağılır. Son taş hazinene düşerse bir daha oynarsın. Son taşın rakibin kuyusundaki taşları çift yaparsa o kuyudaki taşlar senindir.") : _t("Rakip düşünüyor…")));
+      const pit = (k, mine) => `<button type="button" class="pit${k === flash ? " took" : ""}${mine && turn === 1 && !over && !uc && p[k] ? " can" : ""}" data-pit="${k}" data-kuyu="${k}" ${mine ? "" : "disabled"} aria-label="${esc(_t`${p[k]} taş`)}"><span class="st">${stones(p[k], k)}</span><b>${p[k]}</b></button>`;
+      ui.board.innerHTML = `<div class="mb"><div class="store" data-kuyu="13">${stones(p[13], 13)}<b>${p[13]}</b></div><div class="rows"><div class="row">${[12, 11, 10, 9, 8, 7].map(k => pit(k, false)).join("")}</div><div class="row">${[0, 1, 2, 3, 4, 5].map(k => pit(k, true)).join("")}</div></div><div class="store mine" data-kuyu="6">${stones(p[6], 6)}<b>${p[6]}</b></div></div>`;
+      ui.status(over ? "" : note || (turn === 1 && moves > 1 ? _t("Sıra sende.") : turn === 1 ? _t("Sıra sende: alttaki kuyulardan birine dokun; dokununca taşlar sağa doğru birer birer dağılır. Son taş hazinene düşerse bir daha oynarsın. Son taşın rakibin kuyusundaki taşları çift yaparsa o kuyudaki taşlar senindir.") : _t("Rakip düşünüyor…")));
     }
     function finish() { end(p[6] > p[13] ? { win: true } : p[6] === p[13] ? { draw: true } : { win: false }); }
-    function play(i, who) {
-      const n0 = p[i], r = sow(p, i, who); p = r.p; moves++;
-      // her taş bir kuyuya düşer: taş sayısı kadar tıkırtı; kapma olursa taşlar hazineye dökülür
-      for (let k = 0; k < Math.min(12, n0); k++) setTimeout(() => hooks.sound("stone"), k * 95 + Math.random() * 25);
-      if (r.cap) setTimeout(() => hooks.sound("hazine"), Math.min(12, n0) * 95 + 120);
+    const kuyu = k => ui.board.querySelector(`[data-kuyu="${k}"]`);
+    // taşların tahtadaki görüntüsü: dağıtılırken kuyu kuyu yenilenir
+    function goster(k, n) { const e = kuyu(k); if (!e) return; const st = e.querySelector(".st"); if (st) st.innerHTML = stones(n, k); else { e.querySelectorAll("i").forEach(x => x.remove()); e.insertAdjacentHTML("afterbegin", stones(n, k)); } e.querySelector("b").textContent = n; }
+    function tas(A, Z, sure, yay) { const e = document.createElement("i"); e.className = "mtas"; e.style.left = A[0] + "px"; e.style.top = A[1] + "px"; document.body.appendChild(e); const dx = Z[0] - A[0], dy = Z[1] - A[1]; e.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx / 2}px,${dy / 2 - yay}px) scale(1.5)`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: sure, easing: "linear", fill: "forwards" }); setTimeout(() => e.remove(), sure); }
+    async function dagit(v, i, who, r) {
+      const theirs = who === 1 ? 13 : 6, mine = who === 1 ? 6 : 13, n = v[i], el = kuyu(i); if (!el) return; let j = i, k = n; const A = orta(el), ara = n > 8 ? 85 : 115;
+      if (n > 1) { v[i] = 1; k--; } else v[i] = 0; goster(i, v[i]); el.classList.add("bos");
+      while (k > 0) { j = (j + 1) % 14; if (j === theirs && n > 1) continue; k--; const h = j, e = kuyu(h); if (!e) return; tas(A, orta(e), 260, 34); setTimeout(() => { v[h]++; goster(h, v[h]); const q = kuyu(h); if (q) { q.classList.remove("dus"); void q.offsetWidth; q.classList.add("dus"); } hooks.sound("stone"); }, 250); await bekle(ara); }
+      await bekle(270); const son = kuyu(j); if (son && r.again) parla(son, _t("Bir daha!"), who !== 1);
+      if (r.cap) { const e = kuyu(r.at), H = kuyu(mine); if (e && H) { e.classList.add("took"); parla(e, "+" + r.cap, who !== 1); if (r.cap >= 6 && who === 1) sfx("altin"); goster(r.at, 0); if (r.how === "bos") goster(j, 0); for (let q = 0; q < Math.min(10, r.cap); q++) { tas(orta(e), orta(H), 420, 60); await bekle(45); } await bekle(400); } hooks.sound("hazine"); }
+    }
+    async function play(i, who) {
+      const v = p.slice(), r = sow(p, i, who); p = r.p; moves++;
+      if (!azHareket()) { uc = true; note = ""; sil(); await dagit(v, i, who, r); uc = false; if (over) return; } else { hooks.sound("stone"); if (r.cap) hooks.sound("hazine"); }
       flash = r.at; note = r.cap ? (who === 1 ? (r.how === "cift" ? _t("Son taşın rakip kuyuyu çift yaptı: {} taş hazinene!") : _t("Son taşın boş kuyuna düştü: karşıdakilerle birlikte {} taş hazinene!")) : (r.how === "cift" ? _t("Rakibin son taşı kuyunu çift yaptı: {} taş aldı.") : _t("Rakibin son taşı boş kuyusuna düştü: {} taş aldı."))).replace("{}", r.cap) : "";
-      if (r.cap) setTimeout(() => { flash = -1; note = ""; if (!over) render(); }, 1600);
+      if (r.cap) setTimeout(() => { flash = -1; note = ""; if (!over && !uc) render(); }, 1600);
       if (r.cap) ui.say(who === 1 ? [].concat(L.took)[moves % [].concat(L.took).length] : L.mine, who === 1 ? "endiseli" : "gururlu");
       if (r.done) { render(); return finish(); }
       turn = r.again ? who : -who;
       if (r.again && who === -1) ui.say(L.again, "gururlu");
       render();
-      if (turn === -1) { think = true; setTimeout(() => { think = false; if (!over) { const m = mangalaAI(p, level); if (m == null) return finish(); play(m, -1); } }, 700); }
+      if (turn === -1) { think = true; setTimeout(() => { think = false; if (!over) { const m = mangalaAI(p, level); if (m == null) return finish(); play(m, -1); } }, 650); }
     }
+    ui.ov.querySelector(".bfoot").style.minHeight = "52px";
+    // basılı tut: son taşın düşeceği kuyu parlar; parmağını kaydırırsan oynanmaz
+    const sil = () => ui.board.querySelectorAll(".hedef").forEach(x => x.classList.remove("hedef"));
+    const goz = e => { sil(); const t = e.target.closest && e.target.closest("[data-pit]"); if (!t || over || uc || think || turn !== 1) return; const i = +t.dataset.pit; if (i > 5 || !p[i]) return; let j = i, n = p[i]; if (n === 1) j++; else { n--; while (n > 0) { j = (j + 1) % 14; if (j !== 13) n--; } } const h = kuyu(j); if (h) h.classList.add("hedef"); };
+    ui.board.addEventListener("pointerdown", goz); ui.board.addEventListener("pointerover", e => { if (e.pointerType === "mouse") goz(e); }); ui.board.addEventListener("pointerleave", sil); ui.board.addEventListener("focusin", goz);
     ui.board.addEventListener("click", e => {
-      const t = e.target.closest("[data-pit]"); if (!t || over || think || turn !== 1) return;
+      const t = e.target.closest("[data-pit]"); if (!t || over || think || uc || turn !== 1) return;
       const i = +t.dataset.pit; if (i > 5 || !p[i]) return;
       play(i, 1);
     });
     render();
-    if (typeof window !== "undefined") window.__mangala = { get p() { return p; }, get turn() { return turn; }, pick: i => ui.board.querySelector(`[data-pit="${i}"]`).click(), end };
+    if (typeof window !== "undefined") window.__mangala = { get p() { return p; }, get turn() { return uc || over ? 0 : turn; }, pick: i => ui.board.querySelector(`[data-pit="${i}"]`).click(), end };
   }).then(r => { if (typeof window !== "undefined") window.__mangala = null; return r; });
 }
 

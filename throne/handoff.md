@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.77.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.78.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.78.0 (lucid-dirac): 1.78.0 "Taşların sesi": boards.js `dagit()` (mangala dağıtma), `kay()` (satranç kayma), `parla()` yazı, `alinan()` tepsi. Durum anında güncellenir, görüntü sonra gelir; `uc` açıkken dokunuş kapalı. "Az hareket" ayarında animasyon yok.
 - 1.77.0 (lucid-dirac): 1.77.0 "Tek nefeste": groom.js kamera (`st.kam`), kritik fırça/yele (`kritik()`), sinek (`st.sinek`), alın okşama (`basYeri`), sonuçta `krit`. Ek: court/main/places/realm/sim içindeki çevrilmemiş ekler `_t` ile bağlandı.
 - 1.76.0 (lucid-dirac): 1.76.0 "Yıldızname": yeni `gokyuzu.js` (avlu, gece; açık havada, 2. günden sonra). Kayıt `S.w.gok = { n, son, keh, bitti }`. Takip gecesiyle aynı güne duyuru düşmez. Şekiller `SEKIL` tablosunda: yıldızlar, çizgiler, gövde kalınlığı, süsler. Kehanetler `KEH`. Klavye: oklar + boşluk.
 - 1.75.0 (lucid-dirac): 1.75.0: yaban.js yeni: hayvan(ctx,a,p,now), tazi(...). av.js: kop (tazı durumu), elYay(), vur (vuruş anı), krit. minigame.js artık yay ve okCiz dışa verir. Sürek avında (yoldas) tazı yoktur.
