@@ -42,6 +42,7 @@ import "./gece.js";
 import { golgeOn, golgeYatak } from "./golge.js";
 import { takipOn } from "./takip.js";
 import { dehlizOn } from "./dehliz.js";
+import { gokOn } from "./gokyuzu.js";
 import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
@@ -316,7 +317,7 @@ hooks.atlama = () => {
   openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
-hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn();
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn();
 // Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
 const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
 const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
@@ -340,7 +341,7 @@ hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
-hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {

@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.76.0: Yıldızname
+
+- **Yıldızname:** Geceleri hoca avluda göğe bakıyor. Göğü parmağınla kaydır, resimdeki şekli bul, yıldızdan yıldıza çizgi çek. Tamamlanan takımyıldız ışıktan bir bedenle canlanır.
+- Bulutlara dokununca dağılır, kayan yıldızı yakalarsan gece uzar. Süre biterse gün ağarır.
+- Her gecenin kehaneti ertesi gün çıkar ve bir seçim getirir. Dördüncü gece kuyruklu yıldız ve üç ayrı son.
+
 ## 1.75.0: Tazıyla av
 
 - **Tazı:** ava artık sadık tazınla çıkarsın; vurduğun avı koşup getirir. Üstüne dokunursan sevinir, ok harcamaz.
