@@ -106,7 +106,8 @@ function askOn(q, list, isExit) {
   let a = $("sc-ask");
   if (!a) { a = document.createElement("div"); a.id = "sc-ask"; $("scene").appendChild(a); }
   const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
-  a.innerHTML = `<div class="ask-card">${q.who ? `<b class="ask-who">${esc(q.who)}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
+  const bas = R.scene && R.scene.dlg && R.scene.dlg.length > 1 ? `<u class="ask-bas" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>` : "";   // sorudan önce anlatılanlar (bulmacadaki sayılar) yeniden okunabilsin
+  a.innerHTML = `<div class="ask-card">${q.who || bas ? `<b class="ask-who">${esc(q.who || "")}${bas}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
     + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}" data-choice="${i}"${c.disabled ? " disabled" : ""}>${simge(c.text)}<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
     + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
   a.hidden = false; $("scene").classList.add("asking");
@@ -116,6 +117,7 @@ export function sceneAsk(sc, who, q, list) {
   sc.setChoices(list); const kim = speakerOf(String(who).split("·")[0].trim()) || sc.speaker; sc.sorar = !!kim && konus(q, kim, { yan: -.2 }) > 0;
   askOn({ who, t: q }, sc.choices, c => cikisMi(c) || c.fn === sc.leave);
 }
+export function bastanOku() { const sc = R.scene; if (!sc || !sc.dlg) return; askOff(); $("story").classList.add("dlg-play"); bubble.start(sc.dlg, sc.dlgEnd); }
 export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); if (st) st.classList.remove("dlg", "dlg-play"); }
 // Çıkış sözleri. "Bayram Ağa'ya bırak" (Leave it to…), "Onu yalnız bırak" (Leave him alone) ve "Saat kulesine çık" birer cevaptır, çıkış değil; ★ iş de çıkış olmaz
 const EXIT_RE = /^(?:Ayrıl|Geri|Geri dön|Vazgeç|Kalk|Çık|Cancel|Never mind|Leave|Back|Go back|Get up)$|^Leave the \p{L}+(?: early)?$| and leave$|,\s(?:çık|ayrıl)$|[dt][ae]n(?: \p{L}+)?\s(?:çık|ayrıl|kalk)$/u, cikisMi = c => c.exit !== false && !!(c.exit || EXIT_RE.test(String(c.text)));
@@ -157,11 +159,13 @@ export function makeScene(def) {
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
-    const one = (c, i, exit) => `<button type="button" class="b${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + simge(c.text, exit ? null : yuzlu(c.text)) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
-    const acts = [], exits = [];
-    list.forEach((c, i) => (isExit(c) ? exits : acts).push(one(c, i, isExit(c))));
+    // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
+    const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;
+    const acts = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]).map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
+    list.forEach((c, i) => { if (isExit(c)) exits.push(one(c, i, true)); });
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
     $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");

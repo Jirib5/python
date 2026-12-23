@@ -8,7 +8,7 @@ import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleep
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
-import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble } from "./scenes.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble, bastanOku } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import { letterTitle } from "./letters.js";
@@ -300,7 +300,7 @@ const ACTIONS = {
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-modal]");
   if (m) { const a = getModalActs()[+m.dataset.modal]; if (!a || !a.keep) closeModal(); if (a && a.fn) a.fn(); return; }
-  if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) { $("story").classList.add("dlg-play"); bubble.start(R.scene.dlg, R.scene.dlgEnd); return; }
+  if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) return bastanOku();
   const t = e.target.closest("[data-tab]");
   if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");

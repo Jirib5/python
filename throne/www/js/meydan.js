@@ -1,7 +1,7 @@
 // Harp planı (1.60): savaştan önce birlikler tek tek dizilir, düşmanın planı oklarla görünür; paralı asker, müttefik, ihtiyat ve üç emir.
 // Kareli meydan (1.42): karada 10x5, denizde 8x5 kare, sıra tabanlı kısa çarpışma. Oyuncunun kara savaşı bu ekranda oynanabilir;
 // istenmezse sonuç eskisi gibi paşanın hesabıyla kalır. Kayıplar gerçek orduya yazılır (realm.js savasYaz).
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { fmtN, tech, monthIdx } from "./realm.js";
 import { scaledCost } from "./court.js";
@@ -348,7 +348,7 @@ export function meydanAc(o) {
       const b = burada(M, x, y), u = M.sec;
       if (b && !b.s) { if (!b.yaptı) { sec(b); sound("click"); } return; }
       if (!u) return;
-      if (b) { const k = vurKare(M, u, b, M.E); if (k) hamle(u, k, b); else M.fx.push({ t: "yazi", s: _t("Uzak"), p: orta(b), t0: performance.now(), len: 700 }); return; }
+      if (b) { const k = vurKare(M, u, b, M.E); if (k) hamle(u, k, b); else M.fx.push({ t: "yazi", s: isEN ? "Too far" : "Uzak", p: orta(b), t0: performance.now(), len: 700 }); return; }
       if (M.E.has(y * W + x)) hamle(u, [x, y], null);
     });
     const dongu = now => { if (cur !== me) return; requestAnimationFrame(dongu); const q = Math.min(2, devicePixelRatio || 1), w = kok.clientWidth, h = kok.clientHeight; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); M.zemin = null; } const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); L = duzen(w, h); if (!M.zemin) M.zemin = zemin(M, w, h, q, L); c.save();

@@ -1,7 +1,7 @@
 // THRONE — Hicrî takvim, mübarek günler ve kandiller.
 // Tablo usulü Hicrî takvim: oyunun ilk günü (16 Eylül 1566) = 29 Safer 974.
 // Doğum günü kutlanmazdı; sevgi bayram ziyaretinde, el öpmede ve harçlıkta gösterilirdi.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { S, R, hooks, dayIndex, mod, isBetween, flag, setFlag, journal, addCounter } from "./state.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { sceneExtras } from "./scenes.js";
@@ -156,5 +156,5 @@ export function weatherOf(di = dayIndex()) {
   let s = (di + 1) * 2654435761 >>> 0; s = (s ^ (s >>> 13)) >>> 0; s = Math.imul(s, 1274126177) >>> 0; s = (s ^ (s >>> 16)) >>> 0;   // >>> 0: eksi sayı çıkmasın (yoksa her gün yağmur)
   const r = (s % 1000) / 1000, mo = dateFor(di).mo;
   const rain = r < RAIN_P[mo], snow = rain && (mo === 12 || mo <= 2) && r < RAIN_P[mo] * 0.4;
-  return snow ? { id: "kar", name: _t("Karlı"), slip: 1.3 } : rain ? { id: "yagmur", name: _t("Yağmurlu"), slip: 1.25 } : r > 0.8 ? { id: "ruzgar", name: _t("Rüzgârlı"), slip: 1 } : { id: "acik", name: _t("Açık"), slip: 1 };
+  return snow ? { id: "kar", name: _t("Karlı"), slip: 1.3 } : rain ? { id: "yagmur", name: _t("Yağmurlu"), slip: 1.25 } : r > 0.8 ? { id: "ruzgar", name: _t("Rüzgârlı"), slip: 1 } : { id: "acik", name: isEN ? "Clear" : "Açık", slip: 1 };
 }

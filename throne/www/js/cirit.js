@@ -256,10 +256,11 @@ export function ciritGame(cv, o) {
         ctx.fillStyle = "rgba(18,4,7,.78)"; ctx.strokeStyle = "rgba(232,194,122,.8)"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, yb, bw, hb, 10) : ctx.rect(bx, yb, bw, hb); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#f4e8cc"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(fs * 1.15)}px Spectral, Georgia, serif`; ctx.fillText(lbl, w / 2, yb + hb / 2);
-        const tip = st.phase === "atk" ? _t("Beyaz çizgi yeşildeyken at, altında ise kritik. Kırmızı = atı vurursun.")
+        const tip = st.phase === "atk" ? _t("Çizgi yeşildeyken at; tam ortası en iyisi. Kırmızıda atı vurursun.")
           : _t("Halka kesik çizgiye oturduğu an bas: altın = yakala, yeşil = eğil.");
         ctx.font = `italic ${fs - 1}px Spectral, Georgia, serif`;
-        const lines = narrow ? wrap(ctx, tip, w - 24) : [tip];
+        let lines = narrow ? wrap(ctx, tip, w - 24) : [tip];
+        if (lines.length === 2) { const k = tip.split(" "), en = i => Math.max(ctx.measureText(k.slice(0, i).join(" ")).width, ctx.measureText(k.slice(i).join(" ")).width); let b = 1; for (let i = 2; i < k.length; i++) if (en(i) < en(b)) b = i; lines = [k.slice(0, b).join(" "), k.slice(b).join(" ")]; }   // iki satır eşit uzunlukta: son satırda tek sözcük kalmasın
         lines.forEach((ln, i) => {
           const tw = ctx.measureText(ln).width + 14, ly = yb - fs * 1.1 - (lines.length - 1 - i) * fs * 1.35;
           ctx.fillStyle = "rgba(18,4,7,.55)"; ctx.fillRect(w / 2 - tw / 2, ly - fs * 0.68, tw, fs * 1.36);
@@ -351,7 +352,7 @@ function wrap(ctx, text, maxW) {
 // Cirit takımları: Kütahya sipahileri. Kademe: çırak (talim maçı) → sancak takımı → bayram oyunu.
 const P = (name, short, robe, coat, mane, skill, dodge) => ({ name, short, robe, coat, mane, skill, dodge });
 export const CIRIT = [
-  { id: "talim", tier: 1, name: _t("Talim ciridi"), entry: 0, prize: [0, 0], itibar: [2, 1], need: 12,
+  { id: "talim", tier: 1, name: _t("Talim ciridi"), entry: 0, prize: [0, 0], itibar: [2, 1], need: 8,   // ilk gün de oynanabilsin: şehzade 8 binicilikle başlar
     info: _t("Ferhad Ağa'nın sipahi çocuklarıyla oynattığı talim maçı. Uçları yuvarlak, hafif ciritler."),
     mates: [P(_t("Bali'nin oğlu Mustafa"), "Mustafa", "#5a6a2a", "#8a5a34", "#2a1a10", .55, .3)],
     foes: [P(_t("Seyis'in yeğeni Hızır"), "Hızır", "#6a3a2a", "#3a2a22", "#120a06", .5, .3), P(_t("Kethüda oğlu Ahmed"), "Ahmed", "#2a4a7a", "#a0522d", "#3a1a0a", .55, .35)] },

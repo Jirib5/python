@@ -1,6 +1,6 @@
 // Mahya (1.50): Ramazan gecesi Süleymaniye'nin iki minaresi arasına ip gerilir, kandilleri padişah parmağıyla yakar.
 // Yılda bir. Üç şekil var: lale halkın, kayık denizcilerin, hilal ulemanın gönlünü alır. Rüzgâr arada kandil söndürür.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { logEv } from "./realm.js";
 import { scaledCost, courtFx as fx } from "./court.js";
 import { ramazanAyi } from "./elci.js";
@@ -24,7 +24,7 @@ export const SEKIL = {
     "......#......",
     "...#..#..#...",
     "....#####...."] },
-  kayik: { i: "⛵", ad: () => _t("Kayık"), kim: () => _t("Denizciler"), k: "asker", m: [
+  kayik: { i: "⛵", ad: () => isEN ? "Boat" : "Kayık", kim: () => _t("Denizciler"), k: "asker", m: [
     "......#......",
     "......##.....",
     "......###....",

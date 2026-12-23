@@ -182,7 +182,7 @@ export function saltMonth(g, R) {
   if (now >= sl.kandilAt + 9 && roll(0.12)) { sl.kandilAt = now; R.events.push({ court: kandilScene(g) }); return; }
 }
 
-const DLBL = { gold: _t("Hazine"), unrest: _t("Huzursuzluk"), pres: _t("Prestij"), nizam: _t("Nizam"), rusvet: _t("Rüşvet"), disiplin: _t("Disiplin") };
+const DLBL = { gold: _t("Hazine"), unrest: _t("Huzursuzluk"), pres: _t("Şan"), nizam: _t("Nizam"), rusvet: _t("Rüşvet"), disiplin: _t("Disiplin") };
 const BAD = { unrest: 1, rusvet: 1 };
 export function saltAct(g, kind, id) {
   const sl = ensureSl(g), now = monthIdx(g);

@@ -1231,7 +1231,9 @@ minuteListeners.push(() => {
     changeRel("hoca", "saygi", -1); hooks.toast(_t("Bugün derse gitmedin. Hoca Sinan Efendi yokluğunu fark etti."));
   }
   if (ciritDay()) {
-    if (m === 810) say(_t("Yarım saat sonra cirit"), _t("Cirit oyunu 14:00'te başlıyor. Ahırdan katılabilirsin."));
-    else if (m === 840) say(_t("Cirit başladı"), _t("Ahıra gidip cirite katılabilirsin; 17:00'ye kadar sürer."));
+    const ahirda = S.p.loc === "ahir", sc = R.scene, ch = (sc && sc.choices) || [];
+    if (m === 840 && ahirda && sc && !sc.busy && sc.menu && ch.length && ch[ch.length - 1].fn === sc.leave) sc.menu();   // ahırda bekleyenin karşısına cirit düğmesi gelsin
+    if (m === 810) say(_t("Yarım saat sonra cirit"), ahirda ? _t("Cirit oyunu 14:00'te burada başlıyor.") : _t("Cirit oyunu 14:00'te başlıyor. Ahırdan katılabilirsin."));
+    else if (m === 840) say(_t("Cirit başladı"), ahirda ? _t("Buradan katılabilirsin; 17:00'ye kadar sürer.") : _t("Ahıra gidip cirite katılabilirsin; 17:00'ye kadar sürer."));
   }
 });

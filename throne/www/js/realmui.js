@@ -493,7 +493,7 @@ function hassaModal() {
     { id: "bit", icon: "✓", label: _t("Biten eserler"), badge: Object.keys(P.done).length || "", html: done ? `<div class="pn-pjs">${done}</div>` : empty("✓", _t("Henüz bitmiş bir büyük eser yok.")) },
     { id: "def", icon: "📒", label: _t("İmar defteri"), html: imarDefter() }])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); ogutKoy(G, _t("Hassa Mimarları"));
 }
-const IMAD = { cami: () => _t("Cami"), imaret: () => _t("İmaret"), kervansaray: () => _t("Han"), bedesten: () => _t("Bedesten"), kopru: () => _t("Köprü") };
+const IMAD = { cami: () => _t("Cami"), imaret: () => _t("İmaret"), kervansaray: () => isEN ? "Inn" : "Han", bedesten: () => _t("Bedesten"), kopru: () => _t("Köprü") };
 // her şehirde hangi yapılar var: tek bakışta, şehre tıklayınca inşa paneli açılır
 function imarDefter() {
   const B = G.court.bld || {}, pl = G.player;

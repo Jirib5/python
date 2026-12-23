@@ -2,7 +2,7 @@
 // Nefes alır, göz kırpar, konuşurken ağzı oynar ve eli hareket eder; yüz ifadesi ruh hâline göre değişir.
 // Görkemli yağlı boya portreler yalnızca karakterler sayfasında kalır.
 import { goz, bakis, agiz } from "./canli.js";
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas } from "./insan.js";
@@ -54,7 +54,7 @@ export const LOOKS = {
   musa:     { name: _t("Attar Musa"), skin: "#d6a07c", robe: "#7a5a1e", trim: "#2f5a3a", inner: "#efe4cc", hat: "sarik", beard: "#b8b0a4", beardLen: 0.8, age: 58 },
   kervanci: { name: _t("Kervancı"), skin: "#a8704a", robe: "#8a5a2a", trim: "#c9a24a", inner: "#e0d0b0", hat: "sarik", beard: "#3a2414", beardLen: 0.7, mustache: true, age: 47 },
   muhtesip: { name: _t("Muhtesip"), skin: "#d2a07a", robe: "#3a2f4a", trim: "#c9a24a", inner: "#efe4cc", hat: "kavuk", top: "#3a2f4a", beard: "#5a4a3a", beardLen: 0.7, age: 50 },
-  hasta:    { name: _t("Hasta"), skin: "#e2c4a8", robe: "#a89a80", trim: "#8a7a5a", inner: "#f0e8d8", hat: "takke", cap: "#d8ccb0", mustache: true, beard: "#6a4a2e", beardLen: 0.1, age: 26 },
+  hasta:    { name: isEN ? "Patient" : "Hasta", skin: "#e2c4a8", robe: "#a89a80", trim: "#8a7a5a", inner: "#f0e8d8", hat: "takke", cap: "#d8ccb0", mustache: true, beard: "#6a4a2e", beardLen: 0.1, age: 26 },
   arzuhalci:{ name: _t("Köylü"), skin: "#b87e56", robe: "#6a5236", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#b8a47c", beard: "#6a5a4a", beardLen: 0.6, age: 52 },
   sen:      { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4c8", hat: "kavuk", top: "#2f6b55", plume: true, fur: "#6a4a2e", age: 16, beard: "#6a3a1e", beardLen: 0, brow: "#5a3018", eye: "#4a3020" },
 };
