@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.99.0: Yürüyen Zırhlar
+
+- **Yürüyen Zırhlar (şehzadelik, yeni gece gizemi):** silah salonundan demir sesi geliyor. Feneri al, avludan içeri gir.
+- Işığı parmağınla gezdirirsin. Karanlıkta kalan zırh gözleri kızararak sana yürür; ışığı üstünde tutarsan donar ve yerine döner.
+- Meşaleleri ışığı üstlerinde tutarak yak. Yakalanırsan kılıcın rüzgârı bir meşaleyi söndürür.
+- Üç gece sürer. Son gece zırhlardan biri nefes alır: sesini dinle, bul, miğferine dokun.
+
 ## 1.98.0: Adalet Meydanı
 
 - **Adalet Meydanı (padişahlık, Devlet > Halk):** halkın beş katmanı artık meydanda karşında duruyor. Mutluysa zıplar, kızgınsa meşale yakar; dokununca derdini söyler.
