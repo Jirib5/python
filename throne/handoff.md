@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-22, sürüm 1.88.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
+Son güncelleme: 2026-12-22, sürüm 1.89.0 (lucid-dirac dalı; funny-archimedes 1.64.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 1.89.0 (lucid-dirac): **Buğulu Ayna (`ayna.js`).** Kök `#ay`; `aynaAc(n)` söz verir, `aynaVar()` 15:30-19:25 arası, 4. günden sonra, günde bir. Kayıt `S.w.ayna = { n, son, bitti }`. Buğu ayrı tuvalde (`destination-out` ile silinir, yavaşça geri kapanır). `maskeli()` başka sahnelerde de kullanılabilir. Test kancası `window.__ay`.
 - 1.88.0 (lucid-dirac): **Kışla sayfası (`kisla.js`).** `SEK.ocak` (menüde Devlet yanar); `kislaSayfa(G)`, tuval `#kl-cv`. `act("ocak")` sarayda bu sayfayı, haritada eski pencereyi açar; `ocak-tam` her zaman eski pencere. `ocakBas(e)` düğmeleri iki yerde ortak. Kazan 5 tur dönünce `act("kl-corba")` (ayda bir moral +4, `O.corAt`). `kislaTut()` karıştırırken zamanı durdurur. Test kancası `window.__kl`.
 - 1.87.0 (lucid-dirac): **Hazine sayfası (`kasa.js`).** `SEK.hazine` (menüde Devlet yanar); `kasaSayfa(G)`, tuval `#ks-cv`. `act("finance")` sarayda bu sayfayı, harita görünümünde eski `financeModal`'ı açar; `finance-tam` her zaman eski pencereyi açar. Hazine düğmeleri `maliBas`, vergi kaydırma `vergiKay` ile iki yerde ortak. Kaydırırken `kasaTut()` zamanı ve sayfa yenilemesini durdurur. Fare kovma ayda bir işe yarar (`C.fareAt`). Test kancası `window.__ks`.
 - 1.86.0 (lucid-dirac): **Aile sayfası (`aile.js`).** `SEK.harem`; `aileSayfa(G)` HTML, `aileCiz` tuval (`#al-cv`, 400×300 tasarım alanı), `aileIs` dokunuşlar (`al-sec`, `al-oyun`). Kurallar hâlâ harem.js (`haremAct`) ve kizlar.js'te; `data-hrm` düğmeleri `haremBas` üstünden hem sayfada hem eski pencerede çalışır. Eski `haremModal` yalnız saray görünümü dışında açılır. Saklambaç sonucu `oyunBitti(g, id, n)`, ayda bir (`k.oyAt`); oyun sürerken `aileOyun()` zamanı durdurur. Test kancası `window.__al`.

@@ -33,7 +33,7 @@ export function callout(o) {
 // Yeni görev ayrıca süren sahnenin bitmesini bekler.
 const vis = id => { const d = document.getElementById(id); return !!d && !d.hidden; };
 let wait = 0;
-const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || !!document.getElementById("shelf") || !!document.getElementById("tk") || !!document.getElementById("dz") || !!document.getElementById("gk") || !!document.getElementById("sh") || !!document.getElementById("ku") || !!document.getElementById("sn") || !!document.getElementById("dl") || !!document.getElementById("ys") || !!document.getElementById("hz") || !!document.getElementById("oc") || !!document.getElementById("gl") || (o.kind === "new" && !!R.scene);
+const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || !!document.getElementById("shelf") || !!document.getElementById("tk") || !!document.getElementById("dz") || !!document.getElementById("gk") || !!document.getElementById("sh") || !!document.getElementById("ku") || !!document.getElementById("sn") || !!document.getElementById("ay") || !!document.getElementById("dl") || !!document.getElementById("ys") || !!document.getElementById("hz") || !!document.getElementById("oc") || !!document.getElementById("gl") || (o.kind === "new" && !!R.scene);
 export const calloutOpen = () => !!cur || Q.length > 0;
 
 function next() {
