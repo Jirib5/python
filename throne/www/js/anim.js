@@ -169,7 +169,7 @@ function bubble(ctx, x, y, text, a, fs) {
   ctx.font = _t`500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const M = ctx.getTransform(), x0 = (0 - M.e) / M.a, x1 = (ctx.canvas.width - M.e) / M.a, pad = fs * 0.4;
-  const bx = Math.max(x0 + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = y - ph - fs * 0.6;
+  const bx = Math.max(x0 + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = Math.max((0 - M.f) / M.d + pad, y - ph - fs * 0.6);   // yanlardan ve üstten taşmaz
   ctx.fillStyle = "rgba(251,246,234,.96)"; ctx.strokeStyle = "rgba(90,60,30,.55)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, pw, ph, fs * 0.5) : ctx.rect(bx, by, pw, ph); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + ph); ctx.lineTo(x, by + ph + fs * 0.6); ctx.lineTo(x + fs * 0.3, by + ph); ctx.fill();

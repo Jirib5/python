@@ -27,9 +27,9 @@ export const ME = { rank: "sehzade", hat: "kavuk", beard: "#6a3a1e", beardLen: 0
 // o.act: stand | walk | talk | carry | bend · o.dir: 1 sağa, -1 sola · o.hat: sarik | bork | yasmak | takke | kavuk | none
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
 // Büyük konuşma sahnesinde arka plandaki küçük kişiler çizilmez (konuşanlar önde duruyor)
-export const SAHNE = { bos: false, sus: false, kenar: 0 };   // sus: arka plan balonu çıkmaz; kenar: önde duran kişinin sağ kenarı; gelip geçenin balonu onun arkasına girmez
+export const SAHNE = { bos: false, sus: false, kenar: 0, kim: null };   // kim: resmin önünde duran kişi; arkada küçük hâli bir daha çizilmez (o.kim); sus: arka plan balonu çıkmaz; kenar: önde duran kişinin sağ kenarı; gelip geçenin balonu onun arkasına girmez
 export function person(ctx, x, y, s, o = {}) {
-  if (SAHNE.bos && !o.kal) return;
+  if ((SAHNE.bos && !o.kal) || (o.kim && o.kim === SAHNE.kim)) return;
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
   const inner = o.inner || "#efe3c8", detail = s >= 46;
   ctx.save(); ctx.translate(x, y); ctx.scale(o.dir || 1, 1); ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -129,7 +129,11 @@ export function person(ctx, x, y, s, o = {}) {
       ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); ctx.restore(); }
     if (!moving) arm(bx, eb, pb, false, -1);
     const hx = ea[2], hy = ea[3];
-  if (o.act === "carry") { // testi ya da sepet, elin altında
+  if (o.act === "carry" && o.kitap) o.kitap.forEach((c, i) => {   // kolunda üst üste yazmalar: kapak, sırt, sayfa kenarı
+    const w = s * (0.17 - i * 0.022), kh = s * 0.042, bx0 = hx - s * 0.055 + i * s * 0.008, by = hy - s * 0.022 - (i + 1) * kh;
+    ctx.fillStyle = "#f0e4c6"; ctx.fillRect(bx0, by, w, kh); ctx.fillStyle = c; ctx.fillRect(bx0, by, w, kh * 0.24); ctx.fillRect(bx0, by + kh * 0.76, w, kh * 0.24); ctx.fillRect(bx0, by, s * 0.018, kh);
+    ctx.strokeStyle = shadeHex(c, 0.55); ctx.lineWidth = Math.max(0.8, s * 0.005); ctx.strokeRect(bx0, by, w, kh); });
+  else if (o.act === "carry") { // testi ya da sepet, elin altında
     ctx.fillStyle = o.item || "#9a6a3a"; ctx.beginPath(); ctx.ellipse(hx + s * 0.03, hy + s * 0.07, s * 0.07, s * 0.085, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = shadeHex(o.item || "#9a6a3a", 0.6); ctx.lineWidth = Math.max(1, s * 0.01); ctx.stroke();
   }
@@ -153,7 +157,7 @@ export function person(ctx, x, y, s, o = {}) {
   else E(ctx, skin, fx, hc, hr, hr * 1.13);
   let look = o.look ?? (moving ? 0.55 : listening || talking ? 0 : bakis(t, sd, 3.1) * 0.6);   // boş duran arada bir çevresine bakar
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
-  if (!o.arka) drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail });
+  if (!o.arka) drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, t, sd, talking, female: hat === "yasmak", detail, gozluk: o.gozluk });
   // başlık
   if (hat === "sarik" || hat === "kavuk") {
     // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
@@ -177,7 +181,7 @@ export function bubble(ctx, x, y, text, a, fs, sol = 0) {
   ctx.font = _t`italic 500 ${fs}px Spectral, Georgia, serif`;
   const tw = ctx.measureText(text).width, pw = tw + fs * 1.1, ph = fs * 1.7;
   const M = ctx.getTransform(), x0 = (0 - M.e) / M.a, x1 = (ctx.canvas.width - M.e) / M.a, pad = fs * 0.4;
-  const bx = Math.max(x0 + pad, sol && sol + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = y - ph - fs * 0.5;
+  const bx = Math.max(x0 + pad, sol && sol + pad, Math.min(x1 - pw - pad, x - pw / 2)), by = Math.max((0 - M.f) / M.d + pad, y - ph - fs * 0.5);   // yanlardan ve üstten taşmaz
   ctx.fillStyle = "rgba(251,246,234,.95)"; ctx.strokeStyle = "rgba(90,60,30,.5)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, pw, ph, fs * 0.5) : ctx.rect(bx, by, pw, ph); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + ph); ctx.lineTo(x, by + ph + fs * 0.5); ctx.lineTo(x + fs * 0.3, by + ph); ctx.fill();

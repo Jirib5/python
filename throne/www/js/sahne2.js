@@ -109,9 +109,9 @@ addFlat("talim", c => {
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 70, 3, 9, t);
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[520, 250], [680, 250]].forEach(([x, y]) => { E(ctx, "#ffb04a", x, y, 8, 12); c.lamps.push([x, y, 110]); }); return; }
   const lunge = Math.sin(t * 2.4) * 18;
-  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
+  if (SAHNE.kim !== "ferhad") { person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
   person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true, beard: "#5a3a22" });
-  if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
+  if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3); }
   const v = t * 0.05; person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
   const sp = speaker(t, 1.7); person(ctx, 780, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 }); person(ctx, 838, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [780, 430], [838, 430], 1.7]);

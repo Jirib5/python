@@ -4,7 +4,7 @@ import { _t } from "./i18n.js";
 // Her mekânda içeride biri iş görür: tellak keseler, hekim havanda döver, aşçıbaşı kazanı karıştırır.
 
 import { bather, lyingBather, tas, kurnaCycle } from "./hamamart.js";
-import { ME } from "./life.js";
+import { ME, SAHNE } from "./life.js";
 import { kol } from "./insan.js";
 import { S } from "./state.js";
 
@@ -179,6 +179,7 @@ export function addScenes(SC, H) {
     E(ctx, "#4a7a5a", 810, 584, 12, 16); R(ctx, "#4a7a5a", 806, 562, 8, 10); E(ctx, "#8a6a3a", 790, 592, 12, 8); E(ctx, "#5a8a3a", 790, 588, 9, 4); E(ctx, "#a8452f", 668, 588, 10, 12);
     // hekim: sol elinde kâse, sağ elindeki kaşıkla karıştırır; arada kavanozdan bir tutam ot atar, şişeden şurup döker, yine karıştırır
     if (c.awake && !c.o.quiet) {
+      if (SAHNE.kim !== "hekim") {   // hekim öne gelip konuşuyorsa burada bir daha çizilmez
       const P = 9, ph = (t % P) / P, bx = 742, by = 586;   // kâsenin yeri (masanın üstünde, göğüs önünde)
       let hand, act = "stir";
       if (ph > 0.55 && ph < 0.7) { act = "herb"; const u = (ph - 0.55) / 0.15, k = Math.sin(u * Math.PI); hand = [bx + 48 * k, by - 28 - 8 * k]; }
@@ -192,6 +193,7 @@ export function addScenes(SC, H) {
       if (act === "stir") { ctx.strokeStyle = "#c9b890"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hand[0] + 2, hand[1] - 4); ctx.lineTo(bx + (hand[0] - bx) * 0.3, by - 6); ctx.stroke(); for (let i = 0; i < 3; i++) { const a3 = t * 4 + i * 2; E(ctx, "rgba(255,240,200,.5)", bx + Math.cos(a3) * 16, by - 8 + Math.sin(a3) * 3, 3, 1.5); } }
       if (act === "herb") { const u = (ph - 0.55) / 0.15; if (u > 0.5) for (let i = 0; i < 6; i++) { const k2 = ((t * 2 + i / 6) % 1); E(ctx, "#5a8a3a", hand[0] - 6 + i * 3 - k2 * 10, hand[1] + 8 + k2 * (by - hand[1] - 14), 2.5, 1.5); } E(ctx, "#5a8a3a", hand[0], hand[1] + 2, 6, 4); }
       if (act === "pour") { ctx.save(); ctx.translate(hand[0], hand[1]); ctx.rotate(-2.1); ctx.fillStyle = "rgba(120,40,60,.85)"; ctx.beginPath(); ctx.ellipse(0, 0, 8, 14, 0, 0, TAU); ctx.fill(); R(ctx, "#6a3a2a", -3, -22, 6, 10); ctx.restore(); ctx.strokeStyle = "rgba(120,40,60,.85)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hand[0] - 16, hand[1] - 6); ctx.quadraticCurveTo(hand[0] - 20, hand[1] + 12, bx + 4, by - 8); ctx.stroke(); }
+      }
       // ziyaretçiler: soldaki hastanın başucunda oturan bir kadın, sağdakinin yanında ayakta bir adam elinde çorba tası
       seated(ctx, 330, 782, 230, { robe: "#5a3a6a", hat: "yasmak", veil: "#efe6d6", t, talk: true, seed: 7, dir: -1, cushion: "#a8452f" });
       person(ctx, 1100, 785, 300, { act: "stand", t: t + 2, dir: -1, robe: "#6a4a2a", hat: "sarik", beard: "#3a2a1a", seed: 9, armTo: [0.16, -0.5] });
@@ -254,9 +256,9 @@ export function addScenes(SC, H) {
     });
     if (busy && hot) {
       // aşçıbaşı ortadaki kazanı uzun kepçeyle karıştırır
-      const a = t * 1.6, hxp = 600 + Math.cos(a) * 34, hyp = 372 + Math.sin(a) * 6, gx = 600 + Math.cos(a) * 14, gy = 500 + Math.sin(a) * 4;   // el omuz hizasında, uzun sapı kazana uzanır
+      if (SAHNE.kim !== "asci") { const a = t * 1.6, hxp = 600 + Math.cos(a) * 34, hyp = 372 + Math.sin(a) * 6, gx = 600 + Math.cos(a) * 14, gy = 500 + Math.sin(a) * 4;   // el omuz hizasında, uzun sapı kazana uzanır
       person(ctx, 520, 760, 330, { act: "stand", t, dir: 1, robe: "#efe8dc", inner: "#d8ccb4", trim: "#a8452f", sash: "#a8452f", hat: "kavuk", hatColor: "#efe8dc", beard: "#3a2a1a", armTo: [(gx - 520) / 330, (gy - 760) / 330], elbowTo: [0.2, -0.6] });
-      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx - 8, gy + 14); ctx.lineTo(hxp + 10, hyp + 8); ctx.stroke(); E(ctx, "#b86a3a", hxp + 14, hyp + 6, 12, 6);
+      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx - 8, gy + 14); ctx.lineTo(hxp + 10, hyp + 8); ctx.stroke(); E(ctx, "#b86a3a", hxp + 14, hyp + 6, 12, 6); }
       // çırak tezgâhta hamur açar
       person(ctx, 190, 760, 250, { act: "bend", t: t * 1.6, dir: 1, armTo: [0.27 + Math.sin(t * 3) * 0.035, -0.6], backTo: [0.17 + Math.sin(t * 3 + 0.8) * 0.035, -0.6], robe: "#8a6a4a", inner: "#efe3c8", hat: "takke", hatColor: "#efe8dc", sash: "#5a3a20", seed: 2 });
       // tepsi taşıyan aşçı gidip gelir
@@ -325,7 +327,7 @@ export function addScenes(SC, H) {
     ctx.fillStyle = "#33190f"; ctx.beginPath(); ctx.moveTo(520, 480); ctx.lineTo(680, 480); ctx.lineTo(756, 562); ctx.lineTo(444, 562); ctx.fill(); ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.moveTo(570, 480); ctx.lineTo(630, 480); ctx.lineTo(664, 562); ctx.lineTo(536, 562); ctx.fill(); ctx.fillStyle = "#8a1f2b"; ctx.beginPath(); ctx.moveTo(574, 480); ctx.lineTo(626, 480); ctx.lineTo(657, 562); ctx.lineTo(543, 562); ctx.fill();
     const g = ctx.createRadialGradient(600, 400, 4, 600, 400, 130); g.addColorStop(0, "rgba(255,190,100,.75)"); g.addColorStop(1, "rgba(255,150,60,0)"); ctx.fillStyle = g; ctx.fillRect(456, 270, 288, 260);
     ctx.fillStyle = "#e3bd5c"; ctx.beginPath(); ctx.moveTo(538, 322); ctx.quadraticCurveTo(560, 284, 600, 270); ctx.quadraticCurveTo(640, 284, 662, 322); ctx.fill(); for (const x of [540, 656]) ctx.fillRect(x, 320, 5, 160);
-    seated(ctx, 600, 478, 128, { robe: "#7a1f2b", trim: "#E8C27A", rank: "padisah", beard: "#a8562e", beardLen: 1.2, t, seed: 2.6, dir: 0, cushion: "#a8402c" });
+    seated(ctx, 600, 478, 128, { kim: "baba", robe: "#7a1f2b", trim: "#E8C27A", rank: "padisah", beard: "#a8562e", beardLen: 1.2, t, seed: 2.6, dir: 0, cushion: "#a8402c" });
     for (const x of [488, 712]) { ctx.fillStyle = "#6a2c2c"; ctx.fillRect(x - 13, 200, 26, 340); ctx.fillStyle = "#b8893a"; ctx.fillRect(x - 18, 526, 36, 14); ctx.fillRect(x - 17, 226, 34, 9); const f = Math.sin(t * 9 + x) * 2; ctx.fillStyle = "#ffb43a"; ctx.beginPath(); ctx.ellipse(x + (x < 600 ? 30 : -30) + f * 0.4, 400, 4, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = "#b8893a"; ctx.fillRect(x + (x < 600 ? 28 : -32), 410, 4, 130); }
   };
   SC.baba = c => {
@@ -357,7 +359,7 @@ export function addScenes(SC, H) {
       R(ctx, "#4a2c18", 30, 612, 262, 36, "#2a160a"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(40, 620, 242, 20);
       R(ctx, "#7a1f2b", 34, 596, 254, 20, "#4a1018");
       for (let i = 0; i < 4; i++) { const bx = 38 + i * 62; R(ctx, "#a8402c", bx, 544, 58, 54, "#5a1a10"); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.strokeRect(bx + 7, 551, 44, 40); E(ctx, "#c9a24a", bx + 29, 571, 5, 5); }
-      seated(ctx, 118, 612, 215, { robe: "#24325a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#14100c", brow: "#14100c", eye: "#1a1210", cushion: "#2f5a4a" });
+      seated(ctx, 118, 612, 215, { kim: "katip", robe: "#24325a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, pose: "read", dir: 1, seed: 3, beard: "#14100c", brow: "#14100c", eye: "#1a1210", cushion: "#2f5a4a" });
       // sedirin üstünde alçak rahle, açık defter
       const rx = 212, ry = 604;
       ctx.strokeStyle = "#6b3f22"; ctx.lineWidth = 5; ctx.lineCap = "round";
@@ -371,7 +373,7 @@ export function addScenes(SC, H) {
       const ca = S.w && S.w.arcs && S.w.arcs.casus;
       if (!(ca && ca.st >= 4 && (ca.son === "teslim" || ca.nasil === "kacti"))) {
         E(ctx, "rgba(0,0,0,.22)", 318, 742, 62, 10);
-        seated(ctx, 318, 740, 165, { robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
+        seated(ctx, 318, 740, 165, { kim: "yahya", robe: "#5a4a6a", inner: "#e8e0cc", trim: "#a8885a", hat: "takke", hatColor: "#efe8dc", skin: "#e0b090", t, pose: "read", dir: -1, seed: 7, cushion: "#a8402c" });
       }
     }
     // muhafızlar: börklü, sorguçlu, ellerinde teber

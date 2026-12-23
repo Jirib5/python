@@ -339,10 +339,10 @@ export function seated(ctx, x, y, s, o = {}) {
   if (o.cushion !== false) {
   ctx.fillStyle = o.cushion || "#7a1f2b"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - s * 0.42, y - s * 0.11, s * 0.84, s * 0.13, s * 0.05) : ctx.rect(x - s * 0.42, y - s * 0.11, s * 0.84, s * 0.13); ctx.fill();
   ctx.strokeStyle = dk(o.cushion || "#7a1f2b", 0.6); ctx.lineWidth = 2; ctx.stroke();
-  }
   ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.38, y - s * 0.045); ctx.lineTo(x + s * 0.38, y - s * 0.045); ctx.stroke();
   for (const k of [-1, 1]) E(ctx, "#c9a24a", x + k * s * 0.42, y - s * 0.03, s * 0.016, s * 0.022);
-  if (o.yalnizMinder) { ctx.restore(); return; }   // yeri hazır, kendisi henüz gelmemiş (duyuru resimleri)
+  }
+  if (o.yalnizMinder || (o.kim && o.kim === SAHNE.kim)) { ctx.restore(); return; }   // yeri hazır, kendisi henüz gelmemiş (duyuru resimleri)
   // gövde ve bağdaş tek parça: omuzlar boyundan eğimle iner, bel incelir, kalçadan dizlere doğal bir
   // eğriyle açılır; kaftanın eteği dizlerin üstüne yayılır (üst ve alt ayrı parça gibi durmaz)
   const top = y - s * 0.62 - breathe, wy = y - s * 0.33;
@@ -402,7 +402,7 @@ export function seated(ctx, x, y, s, o = {}) {
   const nod = talking ? Math.sin(t * 2.1 + sd) * s * 0.003 : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * s * 0.012 : 0;
   ctx.save(); ctx.translate(0, nod);
   E(ctx, skin, fx, hy0, s * 0.072, s * 0.085);
-  drawFace(ctx, { eye: o.eye, fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.beardLen ?? (o.big ? 1.6 : 1), brow: o.brow, t, sd, talking, female: o.hat === "yasmak" });
+  drawFace(ctx, { eye: o.eye, fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.beardLen ?? (o.big ? 1.6 : 1), brow: o.brow, t, sd, talking, female: o.hat === "yasmak", gozluk: o.gozluk });
   // başlık
   if (o.hat === "yasmak") {
     basortuFront(ctx, fx, hy0, s * 0.072, s * 0.085, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)) });
@@ -417,7 +417,7 @@ export function seated(ctx, x, y, s, o = {}) {
 // Şehzadenin kendisi: giydiği kaftanla oturur (sofrada, rahlede, kütüphanede)
 export const YERIN = { bos: false };   // true: yalnız minderi çizilir, seni bekliyor (cagriresim.js)
 function me(ctx, x, y, s, t, extra = {}) {
-  if (YERIN.bos) return void seated(ctx, x, y, s, { cushion: extra.cushion, yalnizMinder: true });
+  if (YERIN.bos || SAHNE.kim) return void seated(ctx, x, y, s, { cushion: extra.cushion, yalnizMinder: true });
   const lk = (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   seated(ctx, x, y, s, { robe: lk.robe || "#2f6b55", trim: lk.trim || "#E8C27A", plume: lk.plume, t, rank: ME.rank, beard: ME.beard, beardLen: ME.beardLen, brow: ME.brow, eye: ME.eye, seed: 4.2, ...extra });
 }
@@ -589,8 +589,8 @@ SC.bahce = c => {
   person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
   person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
   c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
-  person(ctx, 1010, 740, 140, { act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
-  if (Math.sin(t * 4) > 0.7) for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
+  person(ctx, 1010, 740, 140, { kim: "bostanci", act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
+  if (Math.sin(t * 4) > 0.7 && SAHNE.kim !== "bostanci") for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
   const v = t * 0.04 + 0.3, bx = ping(v, 480, 720);
   person(ctx, bx, 760, 150, { act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), robe: "#6a7a4a", hat: "takke", item: "#a8743a" });
 };
@@ -619,9 +619,9 @@ SC.talim = c => {
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 70, 3, 9, t);
   if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[520, 250], [680, 250]].forEach(([x, y]) => { E(ctx, "#ffb04a", x, y, 8, 12); c.lamps.push([x, y, 110]); }); return; }
   const lunge = Math.sin(t * 2.4) * 18;
-  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
+  if (SAHNE.kim !== "ferhad") { person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#7a1f2b", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
   person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true, beard: "#5a3a22" });
-  if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
+  if (Math.abs(Math.sin(t * 2.4)) > 0.95) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3); }
   const v = t * 0.05;
   person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t: t * 1.6, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
   const sp = speaker(t, 1.7);
@@ -838,7 +838,7 @@ SC.ahir = c => {
   ctx.fillStyle = "rgba(255,236,180,.13)"; ctx.beginPath(); ctx.moveTo(960, 140); ctx.lineTo(1140, 300); ctx.lineTo(820, 790); ctx.lineTo(520, 790); ctx.closePath(); ctx.fill();
   for (let i = 0; i < 16; i++) { const k = (t * 0.05 + rnd(i)) % 1; E(ctx, `rgba(255,236,180,${0.6 * Math.sin(k * Math.PI)})`, 700 + rnd(i + 3) * 280 + Math.sin(t + i) * 10, 760 - k * 560, 2, 2); }
   flatHorse(ctx, 560, 690, 420, t, { saddle: c.o.saddled, eat: c.o.eat, ...(c.o.horse || {}) });
-  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 300), 792, 290, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4630", hat: "takke", item: "#d9b860", beard: "#3a2a1a" }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 300), 792, 290, { kim: "seyis", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4a34", skin: "#b87c52", hat: "sarik", item: "#d9b860", beard: "#4a3422", beardLen: 0.6 }); }
 };
 function roomBase(ctx, wall = "#ecdcc0", floor = "#8a2430") {
   R(ctx, wall, 0, 0, VW, 520); R(ctx, "#7a1f2b", 0, 30, VW, 26); for (let x = 20; x < VW; x += 40) E(ctx, "#c9a24a", x, 43, 4, 4);
@@ -939,8 +939,8 @@ function anneRoom(c) {
 SC.sofra = c => {
   const { ctx, t } = c, o = c.o;
   anneRoom({ ...c, o: { ...o, sofra: true } });
-  if (o.anne !== false) seated(ctx, 330, 700, 220, { robe: (o.anne && o.anne.robe) || "#6a2a5a", hat: "yasmak", t, talk: true, seed: 1, dir: 1, cushion: "#a8452f" });
-  if (o.baba) seated(ctx, 870, 700, 240, { robe: o.baba.robe || "#7a1f2b", trim: "#E8C27A", big: true, rank: "padisah", beard: "#a8562e", brow: "#8a4a26", eye: "#5a7488", beardLen: 1.2, t, talk: true, seed: 2.6, dir: -1, cushion: "#2f5a4a" });
+  if (o.anne !== false) seated(ctx, 330, 700, 220, { kim: "anne", robe: (o.anne && o.anne.robe) || "#6a2a5a", hat: "yasmak", t, talk: true, seed: 1, dir: 1, cushion: "#a8452f" });
+  if (o.baba) seated(ctx, 870, 700, 240, { kim: "baba", robe: o.baba.robe || "#7a1f2b", trim: "#E8C27A", big: true, rank: "padisah", beard: "#a8562e", brow: "#8a4a26", eye: "#5a7488", beardLen: 1.2, t, talk: true, seed: 2.6, dir: -1, cushion: "#2f5a4a" });
   me(ctx, 600, 618, 190, t, { talk: true, seed: 5.1, cushion: "#c9a24a" });
   if (hooks.sini) hooks.sini(ctx, 600, 656, 500, t);
 };
@@ -952,7 +952,7 @@ SC.anne = c => {
   anneRoom(c);
   // önde: annen işleme kasnağıyla, sen karşısında; aralarında sehpada şerbet
   E(ctx, "#a8452f", 360, 706, 80, 22); E(ctx, "#2f5a4a", 760, 706, 80, 22);
-  if (o.anne !== false) seated(ctx, 360, 700, 225, { robe: (o.anne && o.anne.robe) || "#6a2a5a", hat: "yasmak", t, pose: "read", seed: 1, dir: 1, cushion: "#a8452f" });
+  if (o.anne !== false) seated(ctx, 360, 700, 225, { kim: "anne", robe: (o.anne && o.anne.robe) || "#6a2a5a", hat: "yasmak", t, pose: "read", seed: 1, dir: 1, cushion: "#a8452f" });
   // elinde bir mektup, yanında mühürlü mektuplar ve hesap defteri
   ctx.save(); ctx.translate(384, 628); ctx.rotate(-0.12); R(ctx, "#f4ecd8", -22, -16, 44, 30, "#b8a47a"); ctx.strokeStyle = "rgba(60,40,20,.5)"; ctx.lineWidth = 1.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-16, -8 + i * 6); ctx.lineTo(14 - (i % 2) * 8, -8 + i * 6); ctx.stroke(); } ctx.restore();
   R(ctx, "#7a1f2b", 228, 690, 46, 12, "#3a0a10"); R(ctx, "#f4ecd8", 234, 676, 34, 14, "#b8a47a"); E(ctx, "#b8322c", 251, 683, 5, 5);
@@ -982,7 +982,7 @@ SC.ders = c => {
   if (o.more) o.more();
   // hocanın postu, rahle, yazı takımı (divit), kum serpme kutusu
   E(ctx, "#efe6d2", 770, 716, 110, 26); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; E(ctx, "#e4d8c0", 770 + Math.cos(a) * 104, 716 + Math.sin(a) * 24, 10, 6); }
-  if (o.hoca) seated(ctx, 770, 712, 230, { robe: (o.hoca && o.hoca.robe) || "#3b3a4a", inner: "#e8e0cc", trim: "#d8cfa8", rank: "alim", beard: "#e4ddd0", beardLen: 1.4, brow: "#cfc6b6", cap: false, t, talk: true, seed: 1, dir: -1, cushion: false });
+  if (o.hoca) seated(ctx, 770, 712, 230, { kim: "hoca", robe: (o.hoca && o.hoca.robe) || "#3b3a4a", inner: "#e8e0cc", trim: "#d8cfa8", rank: "alim", gozluk: 1, beard: "#e4ddd0", beardLen: 1.4, brow: "#cfc6b6", cap: false, t, talk: true, seed: 1, dir: -1, cushion: false });
   me(ctx, 480, 760, 210, t, { pose: "read", dir: 1, seed: 5.1, cushion: "#7a1f2b" });
   rahle(ctx, 625, 760, 150);
   R(ctx, "#6a4026", 880, 740, 60, 12, "#3a2414"); E(ctx, "#2a1a10", 896, 738, 8, 5); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(910, 742); ctx.lineTo(936, 724); ctx.stroke();
@@ -1001,7 +1001,7 @@ SC.kutuphane = c => {
   ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(950, 60); ctx.moveTo(930, 520); ctx.lineTo(1000, 60); ctx.stroke();
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");
-  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#3a4a3a", hat: "sarik", item: "#7a1f2b", beard: "#b8b0a0", seed: 2 }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.035; person(ctx, ping(v, 120, 1080), 660, 170, { kim: "abdi", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a3a22", skin: "#d6a684", hat: "sarik", kitap: ["#7a1f2b", "#2f5a4a", "#8a6a3a"], beard: "#f0ece4", beardLen: 1, gozluk: 1, seed: 2 }); }
   me(ctx, 600, 690, 210, t, { cushion: "#3a4a6e" });
   R(ctx, "#6a4026", 420, 640, 360, 26, "#3a2414"); R(ctx, "#4a2c18", 440, 666, 16, 90); R(ctx, "#4a2c18", 744, 666, 16, 90);
   poly(ctx, "#f3e6c4", [[520, 640], [600, 630], [680, 640], [680, 628], [600, 618], [520, 628]], "#8a6a3a");

@@ -41,8 +41,9 @@ export function drawArt() {
     if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
     SAHNE.sus = !!bubble.current();   // baloncuk ekrandayken gelip geçenler susar, balonları üst üste binmesin
     SAHNE.bos = !!kim && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
+    SAHNE.kim = !kim ? null : typeof kim === "string" ? kim : "?";   // öne geçen kişi arkada bir daha oturmaz; sen de karşısındasın
     if (kim) { const s = Math.min(h * 0.95, w * 0.7); SAHNE.kenar = Math.max(s * 0.33, w * 0.2) + s * 0.24; }   // drawSpeakerFlat ile aynı ölçü
-    try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = SAHNE.sus = false; SAHNE.kenar = 0; }
+    try { sc.draw(ctx, w, h, mod()); } finally { SAHNE.bos = SAHNE.sus = false; SAHNE.kenar = 0; SAHNE.kim = null; }
     if (!sc.anim) yerCiz(ctx, sc.life);
   });
   if (kim && !(sc.anim && sc.anim.id === "hediye")) speakerOn($("art"), kim);
@@ -55,7 +56,7 @@ const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud
 const YER_KISI = { mutfak: "asci", sifahane: "hekim", ahir: "seyis", kutuphane: "abdi", avlu: "muhafiz", talim: "ferhad", ders: "hoca", anne: "anne", bahce: "bostanci" };
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
 // Karşındaki konuşurken senin yüzün: kötü haberde kaygılı, övgüde sevinçli, gerisinde sakin
-const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu" }[e] || "sakin"; };
+const dinle = c => { const e = c && !c.narr ? yuzOf(c.t) : "sakin"; return { ofkeli: "endiseli", uzgun: "uzgun", endiseli: "endiseli", saskin: "supheli", supheli: "supheli", mutlu: "mutlu", gururlu: "mutlu", duygulu: "mutlu" }[e] || "sakin"; };
 const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? y.e : exprOf(id); };
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 // Konuşanın yüzü: yanındaki anlatım onu söylüyorsa o ("hafifçe gülümsüyor"), yoksa sözün kendisi; anlatım başka birini anlatıyorsa sayılmaz
@@ -249,7 +250,7 @@ export function giftChoice(sc, who, back) {
     sc.setText(_t`Heybenden bir bohça çıkarıp uzatıyorsun: ${g.name}.`);
     await sc.run({ title: _t("Hediye veriyorsun"), minutes: 4, kind: "sosyal", mental: 0, physical: 0, traits: {}, anim: "hediye", real: 3.6,
       extra: { to: p, item: g.id, look: CHAR[p].look, name: CHAR[p].name.replace(/^(Şehzade|Hoca|Bahçıvan) /, ""), fav, taste: ts, face: exprOf(p),
-        faceAfter: ts >= 2 ? "mutlu" : ts === 1 ? "gururlu" : ts === 0 ? "dusunceli" : ts === -1 ? "supheli" : (ITEM[g.id].dark ? "saskin" : "ofkeli"), bg: sc.draw } });
+        faceAfter: ts >= 2 ? "mutlu" : ts === 1 ? "gururlu" : ts === 0 ? "dusunceli" : ts === -1 ? "supheli" : (ITEM[g.id].dark ? "saskin" : "ofkeli"), bg: (...q) => { SAHNE.kim = p; try { return sc.draw(...q); } finally { SAHNE.kim = null; } } } });
     sc.yuz = { id: p, e: ts >= 1 ? "mutlu" : ts === 0 ? "sakin" : ts === -1 ? "supheli" : ITEM[g.id].dark ? "saskin" : "ofkeli" };   // tepkisi yüzünde kalsın
     sc.setText(giveGift(g.id, p)); back();
   };

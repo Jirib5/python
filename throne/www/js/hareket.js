@@ -21,7 +21,7 @@ const gece = (ctx, w, h, m, k = 0.5) => { const d = daylight(m); if (d < 1) { ct
 export function kisi(L, id) {
   if (id === "sen" || !L) return { ...ME, robe: (L && L.robe) || "#2f6b55", trim: (L && L.trim) || "#E8C27A" };
   if (LOOKS[id]) L = { ...LOOKS[id], robe: L.robe || LOOKS[id].robe, trim: L.trim || LOOKS[id].trim };   // CHAR yalnız renk taşır; başlık, sakal, yüz portredekinin aynı
-  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard, beardLen: L.beardLen, brow: L.brow, eye: L.eye, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
+  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard, beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
   if (L.woman || L.veil || L.hat === "yasmak" || L.hat === "hotoz") return { ...o, hat: "yasmak", beard: null, hotoz: L.cap || "#a8452f" };
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
   if (L.hat === "kavuk") return { ...o, hat: "kavuk", rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };

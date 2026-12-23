@@ -7,6 +7,7 @@ import { drawSarik } from "./sarik.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas } from "./insan.js";
 import { eyeColor } from "./face.js";
+import { gozluk } from "./gozluk.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -20,11 +21,11 @@ export const LOOKS = {
   baba:     { skin: "#e6b896", robe: "#7a1f2b", trim: "#e3c06a", inner: "#f0e0c0", hat: "kavuk", top: "#8a1f2a", beard: "#b9793c", beardLen: 0.85, fur: "#6a4a2e", eye: "#4a7aa0", age: 42 },
   murad:    { skin: "#ebc2a0", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#7a1f2b", plume: true, beard: "#6a3218", beardLen: 0.25, eye: "#6a4a22", fur: "#5a3a22", age: 20 },
   sokollu:  { skin: "#e0b08e", robe: "#3d5a44", trim: "#e3c06a", inner: "#efe4cc", hat: "kallavi", beard: "#e8e4dc", beardLen: 1.25, fur: "#7a5a3a", age: 61 },
-  hoca:     { skin: "#d9a882", robe: "#3b3a4a", trim: "#d8cfa8", inner: "#e8e0cc", hat: "orfi", beard: "#eeeae2", beardLen: 1.1, age: 58 },
+  hoca:     { skin: "#d9a882", robe: "#3b3a4a", trim: "#d8cfa8", inner: "#e8e0cc", hat: "orfi", beard: "#eeeae2", beardLen: 1.1, age: 58, gozluk: true },
   ferhad:   { skin: "#c9926c", robe: "#7a1f2b", trim: "#c9a24a", inner: "#d8c8a8", hat: "kizilbork", beard: "#2a1a10", beardLen: 0.45, mustache: true, age: 39 },
   bali:     { skin: "#c98e68", robe: "#6a3a22", trim: "#b8b8c0", inner: "#9aa0a8", hat: "migfer", mustache: true, beard: "#2a1a10", beardLen: 0.15, mail: true, age: 28 },
   bostanci: { skin: "#c48a62", robe: "#5a4630", trim: "#8a6a3a", inner: "#e0d4b8", hat: "sarik", beard: "#8a8478", beardLen: 0.45, age: 52 },
-  abdi:     { skin: "#d6a684", robe: "#5a3a22", trim: "#c9a24a", inner: "#e8e0cc", hat: "sarik", beard: "#f0ece4", beardLen: 1.0, age: 66 },
+  abdi:     { skin: "#d6a684", robe: "#5a3a22", trim: "#c9a24a", inner: "#e8e0cc", hat: "sarik", beard: "#f0ece4", beardLen: 1.0, age: 66, gozluk: true },
   yahya:    { skin: "#e0b090", robe: "#5a4a6a", trim: "#a8885a", inner: "#e8e0cc", hat: "takke", cap: "#efe8dc", beard: "#2a1a10", beardLen: 0.05, age: 17 },
   katip:    { skin: "#d6a280", robe: "#24325a", trim: "#c9a24a", inner: "#e8e0cc", hat: "sarik", beard: "#14100c", brow: "#14100c", eye: "#1a1210", beardLen: 0.55, age: 45 },
   omer:     { skin: "#cf9a74", robe: "#b8862a", trim: "#7a1f2b", inner: "#efe4cc", hat: "sarik", beard: "#9a948a", beardLen: 0.7, fur: "#6a4a2e", age: 60 },
@@ -131,7 +132,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   // Göz biçimi ifadeye göre (1.15): o = açıklık, tilt = göz eğimi (öfkede iç uç iner, hüzünde dış uç), low = gülen gözün alt kapağı,
   // side = bakış yönü, up = yukarı bakış, asym = şüphede bir göz daha kısık
   const EY = { ofkeli: { o: 0.62, tilt: 0.22 }, saskin: { o: 1.35, iris: 0.8 }, uzgun: { o: 0.78, tilt: -0.24, up: -0.03 }, supheli: { o: 0.72, asym: 0.55, side: 0.06 },
-    mutlu: { o: 0.78, low: 0.55 }, endiseli: { o: 1.12, tilt: -0.1 }, sogukkanli: { o: 0.7 }, gururlu: { o: 0.78, up: -0.015 }, dusunceli: { o: 0.92, side: 0.05, up: -0.035 } }[expr] || { o: 1 };
+    mutlu: { o: 0.78, low: 0.55 }, endiseli: { o: 1.12, tilt: -0.1 }, duygulu: { o: 0.92, low: 0.4, tilt: -0.12 }, sogukkanli: { o: 0.7 }, gururlu: { o: 0.78, up: -0.015 }, dusunceli: { o: 0.92, side: 0.05, up: -0.035 } }[expr] || { o: 1 };
   const look = (F.gaze ? F.gaze * 0.07 : bakis(t, seed) * 0.05) * r + (EY.side || 0) * r;
   for (const sgn of [-1, 1]) {
     const o = EY.o * (EY.asym && sgn > 0 ? EY.asym : 1), rw = r * 0.17, rh = r * 0.11 * o * blink, rot = -sgn * (EY.tilt || 0) * 0.6, cx = x + sgn * ex;
@@ -152,7 +153,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
     if (o > 1.1) { ctx.strokeStyle = dk(L.skin, 0.75); ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.ellipse(cx, ey - rh * 0.3, rw * 1.05, rh * 1.15, rot, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
   }
   // kaşlar ifadeye göre: [0]>0 iç uçlar iner (öfke), <0 kalkar (endişe); [1] yükseklik; [2] kavis
-  const brow = { ofkeli: [0.3, 0.05, -0.02], endiseli: [-0.26, -0.04, 0.02], uzgun: [-0.32, 0, 0.03], saskin: [0, -0.16, 0.08], supheli: [0.14, 0.02, 0], mutlu: [-0.04, -0.06, 0.05], gururlu: [-0.02, -0.04, 0.03], sogukkanli: [0.06, 0.01, 0], dusunceli: [-0.1, -0.03, 0.02] }[expr] || [-0.04, -0.04, 0.02];
+  const brow = { ofkeli: [0.3, 0.05, -0.02], endiseli: [-0.26, -0.04, 0.02], duygulu: [-0.2, -0.05, 0.04], uzgun: [-0.32, 0, 0.03], saskin: [0, -0.16, 0.08], supheli: [0.14, 0.02, 0], mutlu: [-0.04, -0.06, 0.05], gururlu: [-0.02, -0.04, 0.03], sogukkanli: [0.06, 0.01, 0], dusunceli: [-0.1, -0.03, 0.02] }[expr] || [-0.04, -0.04, 0.02];
   ctx.strokeStyle = L.beard && L.age > 55 ? "#bdb6aa" : L.hair || L.beard || ink; ctx.lineWidth = r * 0.07; ctx.lineCap = "round";
   for (const sgn of [-1, 1]) {
     const lift = expr === "supheli" && sgn > 0 ? -0.08 : 0;   // şüphede bir kaş havada
@@ -167,15 +168,16 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   if (expr === "endiseli" || expr === "saskin" || expr === "uzgun") for (let i = 0; i < (expr === "uzgun" ? 1 : 2); i++) { const fy = ey - r * (0.5 + i * 0.1); ctx.beginPath(); ctx.moveTo(x - r * 0.3, fy + r * 0.02); ctx.quadraticCurveTo(x, fy - r * (expr === "saskin" ? 0.05 : -0.04), x + r * 0.3, fy + r * 0.02); ctx.stroke(); }
   if (expr === "mutlu") for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + k * r * 0.22, y + r * 0.3); ctx.quadraticCurveTo(x + k * r * 0.34, y + r * 0.48, x + k * r * 0.3, y + r * 0.62); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x + k * r * 0.6, ey - r * 0.02); ctx.lineTo(x + k * r * 0.68, ey - r * 0.06); ctx.moveTo(x + k * r * 0.6, ey + r * 0.04); ctx.lineTo(x + k * r * 0.69, ey + r * 0.06); ctx.stroke(); }
+  if (expr === "duygulu") for (const k of [-1, 1]) { const px = x + k * ex + r * 0.03, a = 0.55 + 0.35 * Math.sin(t * 2.2 + k + seed); ctx.fillStyle = `rgba(214,236,255,${a.toFixed(2)})`; ctx.beginPath(); ctx.ellipse(px, ey + r * 0.115, r * 0.1, r * 0.03, 0, 0, TAU); ctx.fill(); E(ctx, "#fff", px + r * 0.04, ey + r * 0.105, r * 0.016, r * 0.014); }   // göz pınarında biriken yaş, akmaz
   if (expr === "uzgun" && Math.sin(t * 0.8 + seed) > 0.2) { ctx.fillStyle = "rgba(190,220,255,.75)"; ctx.beginPath(); ctx.ellipse(x - ex - r * 0.04, ey + r * 0.16 + ((t * 0.3) % 1) * r * 0.25, r * 0.025, r * 0.04, 0, 0, TAU); ctx.fill(); }
   // burun
   ctx.strokeStyle = dk(L.skin, 0.65); ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x - r * 0.02, ey + r * 0.05); ctx.quadraticCurveTo(x + r * 0.12, y + r * 0.28, x - r * 0.06, y + r * 0.32); ctx.stroke();
   if (L.age > 45) { ctx.strokeStyle = dk(L.skin, 0.78); ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(x - r * 0.75, y - r * 0.55); ctx.lineTo(x - r * 0.4, y - r * 0.58); ctx.moveTo(x + r * 0.4, y - r * 0.58); ctx.lineTo(x + r * 0.75, y - r * 0.55); ctx.stroke(); }
   // yanaklar
-  if (expr === "mutlu" || expr === "ofkeli" || L.woman) { E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x - r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x + r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); }
+  if (expr === "mutlu" || expr === "duygulu" || expr === "ofkeli" || L.woman) { E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x - r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x + r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); }
   // ağız: konuşurken açılıp kapanır
   const open = talk > 0 ? agiz(t, seed) * Math.min(1, talk * 1.6) : 0;
-  const smile = { mutlu: 0.16, gururlu: 0.07, ofkeli: -0.1, uzgun: -0.13, endiseli: -0.06, saskin: 0, supheli: -0.03, sogukkanli: 0, dusunceli: -0.01 }[expr] ?? 0.03;
+  const smile = { mutlu: 0.16, duygulu: 0.1, gururlu: 0.07, ofkeli: -0.1, uzgun: -0.13, endiseli: -0.06, saskin: 0, supheli: -0.03, sogukkanli: 0, dusunceli: -0.01 }[expr] ?? 0.03;
   const my = y + r * 0.55, mw = r * (expr === "saskin" ? 0.16 : 0.3);
   // sakal: şakaktan inen favoriler, çene boyunca dolgun ve ucu yuvarlak; yanaklar ve dudak çevresi açık kalır.
   // Ağız açıldıkça çene ve sakalın ucu biraz aşağı iner (takma gibi durmasın)
@@ -219,6 +221,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   } else {
     ctx.strokeStyle = L.woman ? "#a8424a" : "#6a2a20"; ctx.lineWidth = lw * 1.2; ctx.beginPath(); ctx.moveTo(x - mw, my - smile * r); ctx.quadraticCurveTo(x, my + smile * r * 2.2, x + mw, my - smile * r); ctx.stroke();
   }
+  if (L.gozluk) gozluk(ctx, x, y + r * 0.14, r * 0.2, { ara: r * 0.31, kulak: [x, r * 0.97, y - r * 0.02], lw: r * 0.045 });
 }
 
 function beard(ctx, x, y, r, col, bl, jaw, my) {

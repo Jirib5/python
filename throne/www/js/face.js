@@ -1,5 +1,6 @@
 // Yüz: göz (kırpar), kaş, burun, yanak, sakal ve bıyık, konuşurken açılıp kapanan ağız.
 // Hem ayaktaki (life.js person) hem oturan (flat.js seated) insanlar bunu kullanır.
+import { gozluk } from "./gozluk.js";
 const TAU = Math.PI * 2;
 const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const shade = (h, k) => h[0] === "#" ? "rgb(" + hx(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",") + ")" : h;
@@ -67,6 +68,7 @@ export function drawFace(ctx, o) {
       ctx.moveTo(mx - s * 0.032, hc + s * 0.049); ctx.quadraticCurveTo(mx - s * 0.017, hc + s * 0.043, mx, hc + s * 0.044);
       ctx.quadraticCurveTo(mx + s * 0.017, hc + s * 0.043, mx + s * 0.032, hc + s * 0.049); ctx.stroke(); }
   } else mouth(ctx, mx, my, s, m, o.female ? "#a8484e" : "#8a3a30", true);
+  if (o.gozluk) gozluk(ctx, fx + ex, hc + s * 0.009, s * 0.0165, { ara: s * 0.0265, kulak: [fx, hr * 0.97, hc - s * 0.004], lw: Math.max(0.9, s * 0.0045) });
 }
 function mouth(ctx, mx, my, s, m, col, lips, k = 1) {
   // k < 1: bıyıklı ağız, dar ve bıyığın altında kalır (dudak bıyıktan taşmaz)

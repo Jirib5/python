@@ -44,7 +44,8 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
   const paras = String(text || "").split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const all = paras.join(" ");
   const quoted = (all.match(/"[^"]+"/g) || []).join("").length;
-  if (!quoted || quoted < all.length * need || quoted < 24) return null;
+  const boy = all.replace(/\s*[♥♡✗]+ [^"]*$/u, "").length;   // sondaki "♥ Bayıldı." işareti söz payını düşürmez (İngilizcede hediye tepkisi düz yazı kalıyordu)
+  if (!quoted || quoted < boy * need || quoted < 24) return null;
   const fikra = /^(?:Derviş anlatıyor|The dervish tells):\s*/; let masal = false; paras[0] = paras[0].replace(fikra, () => { masal = true; return ""; });   // fıkrada bütün sözleri derviş söyler
   const lines = [], notes = [], yok = masal || /Nasreddin/.test(all) ? "hoca" : "";   // fıkradaki Hoca senin hocan değil
   let last = { id: (ilk && ilk.id) || null, who: (ilk && ilk.ad) || "", yab: false }, onceki = "";

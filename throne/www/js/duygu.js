@@ -14,7 +14,8 @@ const KURAL = [
 const ANLATIM = [
   ["mutlu", re("gülüyor|gülümsü|gülümse(?!me)|gülerek|güldü|kahkaha|yüzü (?:aydınlan|yumuşa)|gözleri parl|neşeyle|sevinçle|(?:smil|laugh|grin|chuckl)(?!\\p{L}*less)|beam|face (?:lights|softens|brightens)|eyes (?:light|shine|sparkle|gleam)|cheerfully")],
   ["ofkeli", re("kaşlarını çat|yüzü (?:karar|kıpkırmızı|soğu|asık)|öfkeyle|hiddetle|bağırıyor|yumruğunu|frown|scowl|glower|angrily|face (?:darkens|hardens|reddens|turns red)|shouts|slams")],
-  ["uzgun", re("gözleri dol|iç çek|yüzü gölgelen|ağlıyor|ağlayarak|başını önüne eği?yor|eyes (?:fill|well|are full)|sighs|weep|in tears|face (?:clouds|falls)|hangs (?:his|her|their) head")],
+  ["duygulu", re("gözleri (?:dol|yaşar|nemlen)|eyes (?:fill|well|are full|mist|grow (?:moist|wet))")],   // sevinçten, minnetten dolan göz: hüzün değil
+  ["uzgun", re("iç çek|yüzü gölgelen|ağlıyor|ağlayarak|başını önüne eği?yor|sighs|weep|in tears|face (?:clouds|falls)|hangs (?:his|her|their) head")],
   ["endiseli", re("yüzü (?:kül|bembeyaz|soluk|soldu|sarar)|titriyor|titreyerek|korkuyla|telaşla|(?:turns|goes|grows) (?:pale|white|ashen)|trembl|anxiously|in a panic")],
   ["saskin", re("gözleri büyü|ağzı açık|şaşkın|hayretle|eyes widen|astonish|in surprise|taken aback")],
   ["supheli", re("gözlerini kıs|kaşını kaldır|narrows (?:his|her|their) eyes|raises an eyebrow")],
