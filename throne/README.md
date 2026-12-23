@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.86.0: Yaşayan aile odası
+
+- **Aile sayfası yaşayan bir oda oldu:** annen, eşin, çocukların ve harem ağası aynı odada oturur. Kime dokunursan sana bir şey söyler, sağda onun yüzü ve yapabileceklerin açılır. Uzaktaki çocuklar duvarda resim olarak durur, bebekler beşikte sallanır.
+- **Çocuğunla saklambaç:** üç tur, beş saklanma yeri. Kıpırdayan perdeye, sandığa ya da küpe dokun.
+- Haremin huzuru odanın kendisinden okunur: huzur bozulunca oda kararır, para bollaşınca kandiller artar.
+
 ## 1.85.0: Sır sandığı
 
 - **Sır sandığı:** dördüncü günden sonra yatağının altında bir sandık belirir. Dört gün, dört kilit, hepsi parmakla: halkaları çevirip gözü tamamla, aynalarla mum ışığını aya taşı, kalp atışını dinleyip şifreyi bul (iğneye dikkat), kırık aynayı parça parça birleştir. Her kilitten bir ipucu çıkar; aynadaki yüz son sırrı söyler.

@@ -3022,7 +3022,7 @@ html.saltanat body:has(#rw-court:not([hidden])) #toasts { display: none; }
 html.saltanat #toasts .toast { display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; }
 .sd-or { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .saltanat #rw-side { z-index: 5; }
-@media (orientation: portrait) and (max-width: 640px) { html.saltanat #toasts { left: 10px !important; right: 10px !important; bottom: calc(var(--nb) + 8px) !important; max-width: none; } }
+@media (orientation: portrait) and (max-width: 640px) { html.saltanat #toasts { left: 10px !important; right: 10px !important; bottom: calc(var(--nb) + 8px) !important; width: auto !important; max-width: none; } html.saltanat #toasts .toast { max-width: 100%; box-sizing: border-box; white-space: normal; } }
 /* 1.26.1: pencerenin üstü sadeleşti. Açıklamalar ⓘ ile açılır; kapatma sağ üstte yuvarlak × */
 body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .saltanat .pn-strip { padding: 0 0 2px; background: none; box-shadow: none; border-radius: 0; }
@@ -3226,3 +3226,18 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 li.star.sd-parla { animation: sdparla .7s ease 2; border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) { li.star.sd-parla { animation: none; outline: 3px solid #ffd66e; } }
 #modal.rwm.eyt .acts { position: static; background: none; }
+
+/* ---- Aile (1.86): yaşayan harem odası ---- */
+#al-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+.al-yz { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 2px; } .al-yz button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; opacity: .72; } .al-yz img { width: 100%; height: 100%; border-radius: 50%; display: block; box-shadow: 0 0 0 1.5px rgba(232, 194, 122, .5); } .al-yz .on { opacity: 1; } .al-yz .on img { box-shadow: 0 0 0 3px var(--gold-hi), 0 0 14px rgba(255, 210, 120, .5); }
+.al-k, .al-m { display: grid; gap: 9px; padding: 10px; border-radius: 14px; background: linear-gradient(160deg, rgba(120, 34, 44, .5), rgba(50, 12, 18, .45)); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .3); } .al-m { background: rgba(255, 236, 200, .05); }
+.al-b { display: flex; align-items: center; gap: 11px; } .al-b img { width: 62px; height: 62px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px var(--gold); } .al-b b { display: block; font: 600 20px/1.1 var(--serif); color: var(--gold-hi); } .al-b small { font-size: 13.5px; color: var(--beige); } .al-b em { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 8px 1px 5px; border-radius: 10px; background: #e8c27a; color: #4a1a0a; font: 700 12px var(--sans); } .al-b em .sm { width: 14px; height: 14px; stroke: #4a1a0a; }
+.al-os { display: grid; gap: 7px; } .al-os:empty { display: none; }
+.al-o { display: grid; grid-template-columns: 20px minmax(64px, auto) 1fr; align-items: center; gap: 8px; font-size: 13.5px; color: var(--cream); } .al-o .sm { width: 19px; height: 19px; stroke: var(--gold); } .al-os .al-o { grid-template-columns: 20px 68px 1fr; } .al-o i { height: 9px; border-radius: 5px; background: linear-gradient(90deg, #f0b45a, #f6d88a) 0 0 / var(--k) 100% no-repeat rgba(255, 255, 255, .13); } .al-o.kirik i { background-image: linear-gradient(90deg, #c0392b, #ff7a5a); } .al-o.kirik .sm { stroke: #ff8a6a; }
+.al-ds { display: flex; flex-wrap: wrap; gap: 7px; } .al-ds:empty { display: none; }
+.al-d { flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 5px 10px; border: 0; border-radius: 13px; background: rgba(255, 236, 200, .09); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .35); color: var(--cream); cursor: pointer; } .al-d .sm { width: 22px; height: 22px; flex: none; stroke: var(--gold-hi); } .al-d b { font: 600 15px/1.1 var(--serif); } .al-d small { font-size: 12px; color: var(--beige); }
+.al-d u { text-decoration: none; font-weight: 700; font-size: 13px; white-space: nowrap; } .al-d u::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 3px; border-radius: 50%; vertical-align: -1px; background: radial-gradient(circle at 35% 30%, #fff0b0, #e0a830 60%, #8a5a10); }
+.al-d.ana { background: linear-gradient(#c8483c, #8a1f22); box-shadow: inset 0 0 0 1.5px var(--gold-hi), 0 3px 12px rgba(20, 2, 4, .4); } .al-d.on { background: rgba(232, 194, 122, .26); box-shadow: inset 0 0 0 2px var(--gold-hi); } .al-d:disabled { opacity: .55; cursor: default; }
+.al-h { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .al-h em { flex: 1 1 100%; font: 600 13px var(--serif); color: var(--gold-hi); } .al-h .al-d, .al-ms .al-d { flex: 1 1 0; flex-direction: column; gap: 2px; padding: 6px 3px; min-width: 0; } .al-h .al-d b, .al-ms .al-d b { font-size: 13.5px; text-align: center; }
+.al-ms { display: flex; gap: 7px; }
+@media (max-height: 460px) { .al-k, .al-m { padding: 8px; gap: 7px; } .al-b img { width: 50px; height: 50px; } .al-b b { font-size: 18px; } .al-yz button { width: 44px; height: 44px; } .al-os { gap: 5px; } .al-m .al-o { font-size: 12.5px; } .al-ms .al-d { min-height: 44px; flex-direction: row; gap: 5px; } .al-ms .al-d .sm { display: none; } .al-ms .al-d b { font-size: 12.5px; } }

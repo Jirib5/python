@@ -24,11 +24,11 @@ WHO_NAME.haseki = _t("Haseki Sultan");
 WHO_NAME.kizlaragasi = _t("Darüssaade ağası");
 WHO_NAME.lala = _t("Şehzade lalası");
 const SNAME = { manisa: _t("Manisa"), amasya: _t("Amasya"), konya: _t("Konya"), kutahya: _t("Kütahya") };
-export const MASRAF = { az: [0.6, 35, _t("Tutumlu")], olagan: [1.4, 60, _t("Olağan")], bol: [3, 85, _t("Bol ve şatafatlı")] };
+export const MASRAF = { az: [0.6, 35, _t("Tutumlu")], olagan: [1.4, 60, _t("Olağan")], bol: [3, 85, _t("Bol")] };
 
-const ageOf = (g, k) => Math.floor((monthIdx(g) - k.born) / 12);
+export const ageOf = (g, k) => Math.floor((monthIdx(g) - k.born) / 12);
 const sons = H => H.kids.filter(k => k.alive && k.g === "e");
-const kidLook = (k, a) => k.g === "e"
+export const kidLook = (k, a) => k.g === "e"
   ? { full: true, age: Math.max(8, a), skin: "#ecc4a2", robe: "#7a2a4a", trim: "#e8c27a", inner: "#f0e4c8", hat: "kavuk", top: "#f4ede0", plume: a >= 12, beard: a >= 17 ? "#5a3018" : undefined, beardLen: a >= 17 ? 0.3 : 0, mustache: a >= 16 }
   : { full: true, age: Math.max(8, a), woman: true, skin: "#f0d2b8", hair: "#4a2216", robe: "#6a3a7a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#2a5a5a", veil: a >= 12, pearls: true };
 function showKid(g, k) { const id = "kid" + k.id; EXTRA_LOOKS[id] = kidLook(k, ageOf(g, k)); WHO_NAME[id] = kidName(k); return id; }
@@ -247,6 +247,12 @@ export function haremMonth(g, R) {
   if (now >= H.next && roll(0.12 + (70 - H.huzur) / 220)) { H.next = now + 7 + Math.floor(Math.random() * 5); const sc = plotScene(g, H); if (sc) R.events.push({ court: sc }); }
 }
 
+// saklambaç (aile.js): n = bulduğun tur sayısı
+export function oyunBitti(g, id, n) {
+  const H = ensureHarem(g), k = H && H.kids.find(x => x.id === id); if (!k) return "";
+  k.oyAt = monthIdx(g); k.sad = clamp(k.sad + 3 + n * 2, 0, 100); H.huzur = clamp(H.huzur + 2, 0, 100);
+  return n >= 3 ? _t`${kidName(k)} kahkahalarla kucağına atladı.` : n ? _t`${kidName(k)} oyuna doyamadı.` : _t`${kidName(k)} seni yendi, bütün saraya anlatıyor.`;
+}
 // ---------- panel eylemleri
 export function haremAct(g, kind, arg) {
   const H = ensureHarem(g); if (!H) return {};
@@ -275,7 +281,7 @@ export function haremAct(g, kind, arg) {
   return {};
 }
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
-const sancakName = s => s === "saray" ? _t("sarayda") : s === "isyan" ? _t("isyanda!") : SNAME[s] || (PROV[s] ? PROV[s].name : "");
+export const sancakName = s => s === "saray" ? _t("sarayda") : s === "isyan" ? _t("isyanda!") : SNAME[s] || (PROV[s] ? PROV[s].name : "");
 export function haremHtml(g, part) {
   const H = ensureHarem(g); if (!H) return "";
   const now = monthIdx(g), hz = Math.round(H.huzur);
