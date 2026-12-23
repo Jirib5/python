@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.87.0: Yaşayan hazine
+
+- **Hazine yaşayan bir oda oldu:** altın yığını paran kadar büyür, soldan gelir sağdan gider taşınır, defterdarın terazisi farkı gösterir. Rüşvet arttıkça fareler çoğalır ve altın kaçırır; dokunup kovala.
+- **Vergiler yüzlerden okunur:** oranı kaydırdıkça köylünün, esnafın, madencinin yüzü değişir.
+- Eski ayrıntılı tablo "Defter" düğmesinde duruyor.
+
 ## 1.86.0: Yaşayan aile odası
 
 - **Aile sayfası yaşayan bir oda oldu:** annen, eşin, çocukların ve harem ağası aynı odada oturur. Kime dokunursan sana bir şey söyler, sağda onun yüzü ve yapabileceklerin açılır. Uzaktaki çocuklar duvarda resim olarak durur, bebekler beşikte sallanır.
