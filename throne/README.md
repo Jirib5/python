@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.4.0: Vakayiname ve Demir Gözcü
+
+- **Vakayiname (padişahlık):** saltanatın kaydı artık resimli bir kitap. Her yaprak bir yıl; sayfayı parmağınla çevir, minyatüre dokun, olayı oku.
+- Yılda bir kez altın hokkasını bir resme sürükle: o olay altınla yaldızlanır, şanın artar.
+- **Yeni sır, Demir Gözcü (şehzadelik):** gece terk edilmiş saat kulesinde dev bir demir baykuş oturuyor. Arkası dönükken basılı tutup yürü, dönerken bırak ve don. Üç gece; yolda sarkaçlar, sonunda kalbini durdurma var.
+- Aynı gece birden çok gece sırrı üst üste binmiyor.
+
 ## 2.3.0: Tophane ve Otağ
 
 - **Tophane (padişahlık):** teknoloji penceresi artık yaşayan bir dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemiye ya da haritaya bırak; o sanat ilerlesin.
