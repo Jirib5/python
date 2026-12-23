@@ -9,6 +9,8 @@ import { drawFace, speaker } from "./face.js";
 import { person, baslik, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
+import { hat } from "./hat.js";
+import { kitaplik } from "./kitaplik.js";
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
@@ -978,11 +980,9 @@ SC.ders = c => {
   // yazmalar nişte yatık durur (Osmanlı kitaplığı): sırtı değil, ağzı dışa bakar
   niche(ctx, 60, 330, 120, 470, "#5a3420");
   for (let j = 0; j < 3; j++) { R(ctx, "#4a2c18", 64, 220 + j * 92, 262, 8); for (let i = 0; i < 5; i++) { let y = 220 + j * 92; for (let k = 0; k < 3 + ((i + j) % 3); k++) { const hh = 10 + ((i + k) % 2) * 3; y -= hh; R(ctx, ["#7a1f2b", "#2f5a4a", "#3a4a6e", "#8a6a3a", "#5a2a4a"][(i + k + j) % 5], 74 + i * 50, y, 44, hh, "rgba(0,0,0,.3)"); R(ctx, "#efe2c0", 76 + i * 50, y + 2, 40, 1.5); } } }
-  // hat levhası: yeşil zemin, altın çerçeve, yazı çizgileri
+  // hat levhası: yeşil zemin, altın çerçeve; derse başlarken okunan dua
   R(ctx, "#c9a24a", 430, 120, 300, 130); R(ctx, "#1f4a3a", 440, 130, 280, 110);
-  ctx.strokeStyle = "#E8C27A"; ctx.lineWidth = 4; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(680, 200); ctx.quadraticCurveTo(640, 150, 600, 200); ctx.quadraticCurveTo(570, 230, 540, 190); ctx.moveTo(520, 210); ctx.lineTo(520, 150); ctx.moveTo(500, 210); ctx.lineTo(500, 160); ctx.moveTo(480, 205); ctx.quadraticCurveTo(470, 170, 490, 160); ctx.stroke();
-  for (const [x, y] of [[560, 165], [610, 225], [655, 165], [470, 225]]) E(ctx, "#E8C27A", x, y, 4, 4);
+  hat(ctx, "rabbi", 580, 185, 240, 72);
   windowArch(ctx, c, 880, 1060, 110, 380);
   ctx.save(); ctx.beginPath(); archPath(ctx, 880, 1060, 110, 110 + 180 * 0.55, 380); ctx.clip(); ctx.strokeStyle = "rgba(90,58,30,.6)"; ctx.lineWidth = 2.5; for (let k = -300; k < 300; k += 20) { ctx.beginPath(); ctx.moveTo(880 + k, 110); ctx.lineTo(1060 + k, 380); ctx.stroke(); } ctx.restore();
   if (o.more) o.more();
@@ -996,14 +996,7 @@ SC.ders = c => {
 };
 SC.kutuphane = c => {
   const { ctx, t } = c;
-  R(ctx, "#ecdcc0", 0, 0, VW, 540);
-  R(ctx, "#6a4026", 0, 40, VW, 480);
-  for (let j = 0; j < 4; j++) {
-    R(ctx, "#3a2414", 0, 150 + j * 112, VW, 10);
-    let x = 10, i = 0;
-    while (x < VW - 20) { const bw = 16 + rnd(i + j * 50) * 14, bh = 70 + rnd(i + j * 50 + 7) * 26; R(ctx, ["#7a1f2b", "#2f5a4a", "#3a4a6e", "#8a6a3a", "#5a2a4a", "#a8452f"][Math.floor(rnd(i * 3 + j) * 6)], x, 150 + j * 112 - bh, bw, bh); R(ctx, "#c9a24a", x, 150 + j * 112 - bh + 10, bw, 3); x += bw + 3; i++; }
-  }
-  for (const x of [0, 396, 796, 1190]) R(ctx, "#4a2c18", x, 40, 14, 480);
+  kitaplik(ctx);
   ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(950, 60); ctx.moveTo(930, 520); ctx.lineTo(1000, 60); ctx.stroke();
   ctx.lineWidth = 6; for (let i = 1; i < 8; i++) { const k = i / 8; ctx.beginPath(); ctx.moveTo(880 + 70 * k, 520 - 460 * k); ctx.lineTo(930 + 70 * k, 520 - 460 * k); ctx.stroke(); }
   rug(ctx, 0, 520, VW, 280, "#7a2a30");

@@ -69,7 +69,7 @@ sceneExtras.push((sc, place) => {
   if (!open()) return { text: _t("Hacı Ömer'in kervanı"), disabled: true, reason: _t("Kervan 10:00 ile 17:00 arasında açık.") };
   const talked = k.news === dayIndex(), inv = k.inv;
   return [
-    { text: _t("Kervanın yüklerine bak"), main: true, fn: () => wares(sc), reason: _t("Uzak yollardan nadir mallar. Her birinden bir tane.") },
+    { text: _t("Kervanın yüklerine bak"), gun: "kervan", main: true, fn: () => wares(sc), reason: _t("Uzak yollardan nadir mallar. Her birinden bir tane.") },
     { text: _t("Kervancılarla konuş (20 dk)"), disabled: talked, reason: talked ? _t("Bugün kervancıları dinledin.") : _t("Uzak yollardan haber."), fn: () => talk(sc) },
     { text: inv ? _t("Kervan ortaklığı: ") + inv.amt + _t(" akçe yolda") : _t("Kervana ortak ol"), disabled: !!inv && inv.idx === i, reason: inv && inv.idx === i ? _t("Paran bu kervanla gidiyor; hesabı dönüşte.") : _t("Akçeni kervana koy: bir sonraki gelişte kâr ya da zarar."), fn: () => invest(sc) },
   ];

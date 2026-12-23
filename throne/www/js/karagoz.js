@@ -34,7 +34,7 @@ SCENES.karagoz = () => {
 sceneExtras.push((sc, place) => {
   if (place !== "avlu" || !isBetween(PERDE_FROM, PERDE_TO)) return null;
   if (seen()) return { text: _t("Karagöz oyunu"), disabled: true, reason: _t("Bu akşamkini izledin. Yarın yeni bir oyun var.") };
-  return { text: _t("Karagöz oyununu izle: ") + ad() + _t(" (30 dk)"), main: true, fn: () => { sc.leave(); if (!R.scene) openScene("karagoz"); } };
+  return { text: _t("Karagöz oyununu izle: ") + ad() + _t(" (30 dk)"), gun: "perde", main: true, fn: () => { sc.leave(); if (!R.scene) openScene("karagoz"); } };
 });
 (hooks.dailyMore = hooks.dailyMore || []).push(() => !seen() && mod() < PERDE_TO ? { id: "perde", title: _t("Karagöz oyunu: ") + ad(), place: "avlu", from: PERDE_FROM, to: PERDE_TO } : null);
 hooks.afterDinner = () => perdeOpen() ? { text: _t("Avluya, Karagöz oyununa geç (") + ad() + ")", main: true } : null;

@@ -1,6 +1,7 @@
 // Çarşıdaki eşyaların küçük resimleri (kodla çizilir).
 import { drawFigure } from "./art.js";
 import { drawEsya } from "./esyaart.js";
+import { hat } from "./hat.js";
 import { gallopHorse } from "./anim.js";
 import { flatHorse } from "./flat.js";
 import { BOOK_INFO, bookEmblem } from "./books.js";
@@ -224,8 +225,7 @@ export function drawItem(ctx, w, h, it) {
       ctx.fillStyle = "#e86a8a"; ctx.fillRect(w * .36, h * .58, w * .28, h * .26); E(ctx, "#c9a24a", w * .5, h * .24, w * .06, h * .07); break;
     case "hat_levha":
       ctx.fillStyle = "#c9a24a"; ctx.fillRect(w * .14, h * .22, w * .72, h * .56); ctx.fillStyle = "#1f3a2e"; ctx.fillRect(w * .19, h * .28, w * .62, h * .44);
-      ctx.strokeStyle = "#f0d79a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(w * .26, h * .56); ctx.bezierCurveTo(w * .38, h * .36, w * .5, h * .62, w * .62, h * .42); ctx.quadraticCurveTo(w * .7, h * .36, w * .74, h * .5); ctx.stroke();
-      E(ctx, "#f0d79a", w * .44, h * .4, w * .02, w * .02); break;
+      hat(ctx, "besmele", w * .5, h * .5, w * .52, h * .3, "#f0d79a"); break;
     case "dogan":
       ctx.fillStyle = "#7a5a3a"; ctx.beginPath(); ctx.ellipse(w * .5, h * .55, w * .16, h * .24, -.2, 0, Math.PI * 2); ctx.fill();
       E(ctx, "#8a6a4a", w * .56, h * .3, w * .1, w * .1); ctx.fillStyle = "#e3c06a"; ctx.beginPath(); ctx.moveTo(w * .64, h * .3); ctx.lineTo(w * .74, h * .34); ctx.lineTo(w * .64, h * .36); ctx.fill();

@@ -2,7 +2,15 @@
 // Türkçede metin olduğu gibi döner; İngilizcede i18n/en.js katalogundan karşılığı gelir.
 // Anahtar: Türkçe metnin (şablonlarda ${} yerine {} konmuş hâlinin) iki FNV-1a özeti.
 
-export const LANG = (() => { try { return JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || "tr"; } catch (e) { return "tr"; } })();
+// Dil seçilmemişse: kaydı olan Türkçe sürer; oyunu ilk kez açan, tarayıcısı Türkçe (ya da Azerbaycanca) istiyorsa Türkçe, istemiyorsa İngilizce görür. Aynısı js/yukle.js'de de var.
+export const LANG = (() => {
+  try {
+    const l = JSON.parse(localStorage.getItem("throne_settings") || "{}").lang; if (l) return l;
+    if (Object.keys(localStorage).some(k => k.startsWith("throne_save"))) return "tr";
+  } catch (e) { /* özel gezinme */ }
+  const n = (typeof navigator !== "undefined" && (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])) || ["tr"];
+  return n.some(x => /^(tr|az)\b/i.test(x || "")) ? "tr" : "en";
+})();
 export const isEN = LANG === "en";
 const EN = isEN ? (await import("./i18n/en.js")).default : {};   // sözlük yalnız İngilizcede iner
 // Büyük-küçük harf ve tarih biçimi dile göre (Türkçede i/İ, ı/I ayrımı).

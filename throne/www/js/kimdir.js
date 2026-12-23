@@ -22,6 +22,9 @@ const KISI = {
 const KADIN = new Set(["anne", "ismihan", "kethuda"]);
 // adları başka yerde (CHAR, INFORMANTS, LOOKS) yazılı olmayanlar
 export const KISI_AD = { yahya: _t("Yahya"), omer: _t("Hacı Ömer"), dervis: _t("Derviş"), kadi: _t("Kadı"), alaybey: _t("Alaybeyi"), subasi: _t("Subaşı"), bayram: _t("Bayram Ağa"), tuccar: _t("Hâce Ferruh"), yoruk: _t("Karaca Bey"), muderris: _t("Müderris"), agop: _t("Agop Usta"), hizir: _t("Hızır Bey"), ulak: _t("Ulak"), kerem: _t("Kerem"), huseyin: _t("Hüseyin Ağa") };
+// adın altında küçük yazıyla işi: yeni oyuncu kimin kim olduğunu ezberlemeden oynasın (adında işi zaten yazanlar burada yok)
+export const KISI_IS = { yahya: _t("kâtibin çırağı"), omer: _t("kervan tüccarı"), kadi: _t("şehrin yargıcı"), alaybey: _t("sipahilerin başı"), subasi: _t("şehrin asayiş âmiri"), bayram: _t("babanın kethüdası"), tuccar: _t("Tebrizli tüccar"), yoruk: _t("Yörük beyi"),
+  muderris: _t("medresenin baş hocası"), agop: _t("çini ustası"), hizir: _t("sipahi"), kerem: _t("Yörük çocuğu"), huseyin: _t("Murad'ın musahibi"), asci: _t("aşçıbaşı"), mahmud: _t("zarcı"), hamdi: _t("Ulu Cami vaizi"), muhtesip: _t("çarşı denetçisi") };
 // adsız kişiler: işi baloncuğun başına yazılır; son satırdakiler belirsizdir, ad yazılmaz
 const IS_TR = "kasap çırağı|fırıncı çırağı|demirci çırağı|berber çırağı|bakkal çırağı|çavuş|muhafız|nöbetçi|sipahi|ihtiyar|ihtiyarı|adam|kadın|çocuk|oğlan|kız|tüccar|imam|vaiz|usta|çırak|cariye|kalfa|kalfası|hizmetkâr|asker|yeniçeri|elçi|şair|meddah|dilenci|balıkçı|gemici|kaptan|falcı|berber|tellak|hamamcı|bakkal|kaftancı|terzi|demirci|kuyumcu|çoban|haberci|davacı|sahibi|ağa|dul|mimar|bezzaz|ekmekçi|hayalî|semerci|deveci|mütevelli|papazı|manav|kahveci|sarraf|gözcü|papaz|hademe|ebe|dadı|bekçi|değirmenci|fırıncı|kasap|hamal";
 const BOS_TR = "kalabalık|herkes|biri|birisi|öteki|öbürü|halk|bir ses|sesler";

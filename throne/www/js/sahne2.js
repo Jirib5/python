@@ -3,6 +3,7 @@
 import { _t } from "./i18n.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
+import { hat } from "./hat.js";
 import { ME, YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
@@ -149,7 +150,7 @@ function selamlikWall(c) {
 }
 export function selamlikFront(c) {   // kapının üstünde levha, pencerelerde perde, tavanda iki kandil
   const { ctx, t } = c;
-  R(ctx, "#c9a24a", 470, 56, 260, 78); R(ctx, "#16382c", 478, 64, 244, 62); ctx.strokeStyle = "#e8c27a"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(700, 100); ctx.quadraticCurveTo(672, 72, 648, 102); ctx.quadraticCurveTo(620, 122, 598, 92); ctx.moveTo(582, 110); ctx.lineTo(582, 74); ctx.moveTo(566, 110); ctx.lineTo(566, 78); ctx.moveTo(548, 108); ctx.quadraticCurveTo(524, 88, 548, 78); ctx.moveTo(530, 112); ctx.quadraticCurveTo(505, 116, 498, 92); ctx.stroke(); for (const [x, y] of [[660, 80], [610, 116], [520, 76]]) E(ctx, "#e8c27a", x, y, 3.4, 3.4);
+  R(ctx, "#c9a24a", 470, 56, 260, 78); R(ctx, "#16382c", 478, 64, 244, 62); hat(ctx, "edeb", 600, 95, 196, 44);
   for (const x0 of [70, 930]) { R(ctx, "#c9a24a", x0 - 20, 168, 240, 7); for (const k of [0, 1]) { const x = k ? x0 + 212 : x0 - 12, d = k ? -1 : 1; ctx.fillStyle = "#2f5a4a"; ctx.beginPath(); ctx.moveTo(x - d * 6, 174); ctx.lineTo(x + d * 62, 174); ctx.quadraticCurveTo(x + d * 30, 290, x + d * 8, 330); ctx.lineTo(x + d * 14, 440); ctx.lineTo(x - d * 8, 440); ctx.closePath(); ctx.fill(); line(ctx, "#1e4034", 2, [x + d * 14, 178], [x + d * 4, 330], [x + d * 4, 436]); line(ctx, "#1e4034", 2, [x + d * 34, 178], [x + d * 8, 322]); E(ctx, "#c9a24a", x + d * 2, 332, 10, 6); line(ctx, "#c9a24a", 3, [x + d * 2, 336], [x + d * 2, 356]); } }
   for (const x of [330, 870]) { line(ctx, "#c9a24a", 2, [x, 48], [x, 118]); ctx.fillStyle = "rgba(210,232,236,.8)"; ctx.beginPath(); ctx.moveTo(x - 12, 118); ctx.lineTo(x + 12, 118); ctx.lineTo(x + 8, 130); ctx.quadraticCurveTo(x + 26, 150, x + 6, 170); ctx.lineTo(x - 6, 170); ctx.quadraticCurveTo(x - 26, 150, x - 8, 130); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#1f5fa8"; ctx.lineWidth = 2; ctx.stroke(); E(ctx, `rgba(255,214,130,${flicker(t, x)})`, x, 150, 6, 10); c.lamps.push([x, 150, c.day < 0.5 ? 240 : 110]); }
 }

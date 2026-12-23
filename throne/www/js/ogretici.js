@@ -9,6 +9,7 @@ import { esc } from "./util.js";
 import { placeBlock } from "./sim.js";
 import { mapRect } from "./map.js";
 import { talkerCanvas } from "./talker.js";
+import { bubble } from "./scenes.js";
 
 const $ = id => document.getElementById(id);
 const ADIM = () => [["👁️", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
@@ -29,7 +30,7 @@ const SEHZADE = () => {
     { sel: "#map", rect: () => mapRect("anne", $("map")), tap: () => { const c = document.querySelector('[data-act="sel"][data-arg="anne"]'); if (c) c.click(); }, click: true, ph: 1, t: _t("Annenin dairesi"), x: _t("Gideceğin yere dokun.") },
     { sel: '#map-panel [data-act="go"]', click: true, ph: 1, t: _t("Yola çık"), x: _t("Yol da zaman alır: üç dakika.") },
     { dur: () => S.p.loc === "anne" && bosta() && acik('#sc-choices [data-choice="0"]'), sel: '#sc-choices [data-choice="0"]', click: true, ph: 2, t: _t("Yap"), x: _t("Bir iş seç. Ne kadar süreceği yanında yazar.") },
-    { dur: () => bosta() && acik("#stat"), sel: "#stat", ph: 2, t: _t("Hâlin"), x: _t("İş yaptıkça yorulursun. Yemek ve uyku seni toparlar.") },
+    { dur: () => bosta() && !bubble.active() && acik("#stat"), sel: "#stat", ph: 2, t: _t("Hâlin"), x: _t("İş yaptıkça yorulursun. Yemek ve uyku seni toparlar.") },
     son];
 };
 export const SALTANAT = () => [
@@ -41,7 +42,7 @@ export const SALTANAT = () => [
 
 const CSS = `
 #og{position:fixed;inset:0;z-index:2147483000;font-family:inherit}
-#og.bekle{pointer-events:none}#og.bekle>*{opacity:0;pointer-events:none}
+#og.bekle{pointer-events:none}#og.bekle>*{opacity:0!important;pointer-events:none}
 #og .og-catch{position:absolute;inset:0;cursor:default}
 #og .og-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,2,4,.72);pointer-events:none;transition:all .35s ease}
 #og .og-ring{position:absolute;border:3px solid #E8C27A;border-radius:14px;pointer-events:none;box-shadow:0 0 18px rgba(232,194,122,.7);animation:ogp 1.4s ease-in-out infinite;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease}
@@ -69,7 +70,7 @@ const CSS = `
 #og .og-skip{background:none;border:0;color:#B09C7C;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:40px;padding:6px}
 #og .card .og-skip{margin-right:auto}
 #og .og-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-#og .og-uc div{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(232,194,122,.3)}
+#og .og-uc div{display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(232,194,122,.3)}
 #og .og-uc i{font-style:normal;font-size:30px;line-height:1.1}#og .og-uc b{font-family:"Cormorant Garamond",serif;font-size:20px;color:#E8C27A}#og .og-uc small{font-size:13px;line-height:1.25;color:#CDB894}
 body.og-on #toasts,body.og-on #advisor{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#og *{animation:none!important;transition:none!important}}
@@ -109,6 +110,7 @@ function next() {
   me.root.classList.add("bekle"); R.paused = false; let n = 0;
   const iv = setInterval(() => {
     if (st !== me) return clearInterval(iv);
+    if (bubble.active()) return;   // konuşma sürerken rehber araya girmez, süre de işlemez: oyuncu istediği kadar yavaş okur
     n++; if (!s.dur() && n < 200) return;
     clearInterval(iv); R.paused = true; me.root.classList.remove("bekle");
     if (n >= 200) st.i = st.steps.length - 1;   // beklenen olmadı: takılmadan son karta geç

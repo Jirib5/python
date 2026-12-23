@@ -657,8 +657,8 @@ SCENES.ahir = () => {
         { text: _t`${ek(hz.name, "i")} tımar et ve yemle (20 dk)`, fn: groom, disabled: fed, reason: fed ? _t`${ek(hz.name, "i")} bugün tımar ettin.` : _t("Kendi elinle bakarsan bağınız güçlenir.") },
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (10 dk)"), fn: hireGroom, small: true, reason: _t("Çabuk biter ama bağ pek güçlenmez.") },
         { text: _t`${ek(hz.name, "e")} bin (45 dk)`, fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
-        { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
-        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Pazartesi ve Çarşamba öğleden sonra") },
+        { text: _t("At koşusu"), gun: "kosu", fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
+        { text: _t("Cirit oyunu"), gun: "cirit", fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Pazartesi ve Çarşamba öğleden sonra") },
         { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
         here("ferhad", "ahir") ? { text: _t("Ferhad Ağa'yla konuş (10 dk)"), fn: () => ferhadChat(sc), disabled: flag("ferhad_sohbet"), reason: flag("ferhad_sohbet") ? _t("Ferhad Ağa'yla bugün konuştun.") : "" } : null,
       ];
@@ -1000,7 +1000,7 @@ SCENES.baba = () => {
     },
     choices: () => {
       const list = [];
-      if (babaIceride()) list.push({ text: _t("Babanın huzuruna çık (20 dk)"), fn: huzur, main: !flag("huzur"), disabled: flag("huzur"), reason: flag("huzur") ? _t("Yarın yine gel.") : _t("Seni bekliyor.") });
+      if (babaIceride()) list.push({ text: _t("Babanın huzuruna çık (20 dk)"), gun: "babahuzur", fn: huzur, main: !flag("huzur"), disabled: flag("huzur"), reason: flag("huzur") ? _t("Yarın yine gel.") : _t("Seni bekliyor.") });
       if (!fatherAway() && mod() < 600 && !divanDay() && dayIndex() > 0) list.push({ text: _t("Sabah işlerini kapı aralığından dinle (20 dk)"), fn: listen, disabled: flag("divan"), reason: flag("divan") ? _t("Bugün yeterince dinledin.") : "" });
       const kd = c().katip_defter || 0;
       if (fatherAway() && ch() === 2 && !c().ipucu_katip) {

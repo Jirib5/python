@@ -8,7 +8,9 @@
   document.head.appendChild(f);
 
   const kok = document.getElementById("yukle"); if (!kok) return;
-  let en = false; try { en = JSON.parse(localStorage.getItem("throne_settings") || "{}").lang === "en"; } catch (e) { /* özel gezinme */ }
+  // Dil: i18n.js'deki kuralın aynısı (seçilen dil → kayıt varsa Türkçe → tarayıcının dili)
+  let dil = ""; try { dil = JSON.parse(localStorage.getItem("throne_settings") || "{}").lang || (Object.keys(localStorage).some(k => k.startsWith("throne_save")) ? "tr" : ""); } catch (e) { /* özel gezinme */ }
+  const en = dil ? dil === "en" : !(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).some(x => /^(tr|az)\b/i.test(x || ""));
   const SOZ = en
     ? { yuk: "Preparing the palace", yavas: "Your connection is slow. The palace is still loading.", kop: "The connection dropped.", ters: "The game could not open.", eski: "This browser is too old for the game. Update it, then try again.", dene: "Try again" }
     : { yuk: "Saray hazırlanıyor", yavas: "Bağlantın yavaş. Saray hâlâ yükleniyor.", kop: "Bağlantı koptu.", ters: "Oyun açılamadı.", eski: "Tarayıcın bu oyun için eski. Güncelleyip yeniden dene.", dene: "Yeniden dene" };

@@ -1,7 +1,7 @@
 // THRONE — Dokunarak oynanan masa oyunlarının saraydaki yeri: kimle, nerede, ne zaman oynanır ve sonrasında ne olur.
 // Pencere masa.js'te, satranç satranc.js'te, mangala mangala.js'te.
 import { _t } from "./i18n.js";
-import { hooks } from "./state.js";
+import { hooks, R } from "./state.js";
 import { overlay, resultLine } from "./masa.js";
 import { playChess } from "./satranc.js";
 import { playMangala } from "./mangala.js";
@@ -41,7 +41,7 @@ sceneExtras.push((sc, place) => {
   // kimseyle oynanamıyorsa boş bir menü açılmaz: düğme sebebiyle kapalı durur
   const kim = [hoca, abdi].filter(Boolean);
   if (kim.length && kim.every(x => x.disabled)) return { text: _t("♟ Satranç oyna"), disabled: true, reason: kim[0].reason };
-  return { text: _t("♟ Satranç oyna"), fn: () => {
+  return { text: _t("♟ Satranç oyna"), gun: R.hedef && R.hedef.gun === "satranc" ? "satranc" : "hocasatranc", fn: () => {
     sc.setText(_t("Kiminle oynayacaksın?"));
     sc.setChoices([hoca, abdi && { ...abdi, text: abdi.disabled ? _t("Abdi Efendi'yle") : _t("Abdi Efendi'yle (kolay)") }, { text: _t("Geri"), fn: () => sc.menu(), small: true }].filter(Boolean));
   } };
@@ -102,7 +102,7 @@ function abdiExtra(sc, place, inMenu) {
     if (hocaHere() && !inMenu) return null;   // hoca da buradaysa "♟ Satranç oyna" altında
     if (flag("satranc_i")) return { text: _t("Abdi Efendi ile satranç"), disabled: true, reason: _t("\"Satranç da kitap gibi, şehzadem: her gün bir sayfa.\"") };
     const lvl = counter("satranc_i_galip") >= 2 ? 2 : 1;
-    return { text: _t("Abdi Efendi ile satranç oyna"), fn: async () => {
+    return { text: _t("Abdi Efendi ile satranç oyna"), gun: "satranc", fn: async () => {
       const res = await playChess({ opp: "abdi", oppName: _t("Abdi Efendi"), level: lvl, lines: { start: _t("Ceviz tahtayı Halep'ten getirttim, şehzadem. Beyazlar sizin."), took: _t("Hmm… bunu görmemişim."), check: _t("Şah, şehzadem!") } });
       await afterGame(sc, res, { flag: "satranc_i", busy: _t("Satranç tahtasının başındasın"), who: "abdi",
         win: { zeka: .8, sabir: .3 }, draw: { zeka: .5, sabir: .2 }, lose: { sabir: .4 },
@@ -117,7 +117,7 @@ function abdiExtra(sc, place, inMenu) {
   if (place === "bahce" && isBetween(600, 1080)) {
     if (!availableNow("bostanci")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: hooks.yokNeden("bostanci") };
     if (flag("mangala_i")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Yusuf Usta: \"Bir oyun yeter, şehzadem; güller beni bekler.\"") };
-    return { text: _t("Yusuf Usta ile mangala oyna"), fn: async () => {
+    return { text: _t("Yusuf Usta ile mangala oyna"), gun: "mangala", fn: async () => {
       meet("bostanci");
       const res = await playMangala({ opp: "bostanci", oppName: _t("Yusuf Usta"), level: counter("mangala_i_galip") >= 2 ? 2 : 1 });
       await afterGame(sc, res, { oppName: _t("Yusuf Usta"), flag: "mangala_i", busy: _t("Mangala taşlarını sayıyorsun"), who: "bostanci",

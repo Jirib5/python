@@ -6,6 +6,7 @@ import { S, R, hooks, isteMi, journal, dayIndex, mod } from "./state.js";
 import { CHAR } from "./config.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
 import { talkerCanvas, LOOKS } from "./talker.js";
+import { whoName } from "./facts.js";
 import { modal } from "./ui.js";
 import { calloutOpen } from "./callout.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -24,7 +25,7 @@ function isaret(id, v) {
   document.querySelector(".iz")?.remove();
   const e = document.createElement("div"); e.className = "iz" + (v < 0 ? " kotu" : ""); e.setAttribute("role", "status");
   e.innerHTML = `<canvas width="88" height="88" aria-hidden="true"></canvas><span></span>`;
-  e.querySelector("span").textContent = v < 0 ? _t`${CHAR[id].name} bunu unutmayacak` : _t`${CHAR[id].name} bunu hatırlayacak`;
+  e.querySelector("span").textContent = v < 0 ? _t`${whoName(id)} bunu unutmayacak` : _t`${whoName(id)} bunu hatırlayacak`;
   document.body.appendChild(e); try { talkerCanvas(e.querySelector("canvas"), id, { t: 1, talk: 0, expr: v < 0 ? "ofkeli" : "mutlu" }); } catch (_) { e.querySelector("canvas").remove(); }
   const art = document.querySelector("#scene:not([hidden]) .art"), k = art && innerHeight > innerWidth && !document.querySelector("#sc-bubble.low:not([hidden])") && art.getBoundingClientRect();
   if (k && k.height > 150) { e.classList.add("resimde"); e.style.bottom = Math.round(innerHeight - k.bottom + 8) + "px"; }   // dik telefonda resmin alt kenarında durur, cevapları örtmez

@@ -68,7 +68,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
 }
 .brand { font: 18px/1 var(--serif); letter-spacing: .18em; color: var(--gold); padding-right: 14px; border-right: 1px solid var(--line); }
 #clockbox { display: flex; align-items: center; gap: 10px; }
-#clock { font: 36px/1 var(--serif); color: var(--gold-hi); font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(236, 208, 140, .25); }
+#clock { font: 36px/1 var(--serif); color: var(--gold-hi); font-variant-numeric: lining-nums tabular-nums !important; text-shadow: 0 0 18px rgba(236, 208, 140, .25); }
 .clockcol { display: flex; flex-direction: column; line-height: 1.15; }
 #part { color: var(--gold); font-weight: 700; }
 #paused { color: var(--warn); font-size: 13px; }
@@ -196,7 +196,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 
 /* özellikler */
 .trait { display: flex; align-items: center; gap: 10px; }
-.trait .v { margin-left: auto; font: 26px var(--serif); color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.trait .v { margin-left: auto; font: 26px var(--serif); color: var(--gold-hi); font-variant-numeric: lining-nums tabular-nums !important; }
 .trait .q { width: 40px; height: 40px; border-radius: 50%; padding: 0; flex: none; }
 .pip { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .08); margin-top: 8px; overflow: hidden; }
 .pip i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); }
@@ -248,7 +248,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 }
 #busyov[hidden] { display: none; }
 .bo-kind { font: 30px var(--serif); color: var(--gold); }
-.bo-time { font: 72px/1.1 var(--serif); color: var(--cream); font-variant-numeric: tabular-nums; text-shadow: 0 0 30px rgba(236, 208, 140, .3); }
+.bo-time { font: 72px/1.1 var(--serif); color: var(--cream); font-variant-numeric: lining-nums tabular-nums !important; text-shadow: 0 0 30px rgba(236, 208, 140, .3); }
 #busyov p { color: var(--muted); max-width: 40ch; margin: 6px auto 14px; }
 
 #modal {
@@ -317,7 +317,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 #akce, #gear { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel-2); color: var(--gold-hi); cursor: pointer; flex: none; }
 #gear { width: 44px; padding: 0; justify-content: center; }
 #gear svg { width: 22px; height: 22px; }
-#akce b { font: 20px/1 var(--serif); font-weight: 400; font-variant-numeric: tabular-nums; }
+#akce b { font: 20px/1 var(--serif); font-weight: 400; font-variant-numeric: lining-nums tabular-nums !important; }
 #akce span { font-size: 13px; color: var(--beige); }
 #akce i, .price i, .purse i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d0, #e3c06a 45%, #9a7428); box-shadow: inset 0 0 0 1.5px #8a6a22; flex: none; }
 #akce.bump { animation: bump .5s ease-out; }
@@ -843,8 +843,9 @@ h2.sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(9
   .b, .chip, #nav button { transition: none; }
 }
 #t-cont[hidden] { display: none; }
-body { font-variant-numeric: lining-nums; }
-#clock, .bo-time, .trait .v, .purse b, #akce b, .entry .meta, .dur { font-variant-numeric: lining-nums tabular-nums; }
+/* `font:` kısayolu bu ayarı sıfırlar; !important olmazsa başlıklardaki sayılar eski biçimde ("1566" yerine "ı566" gibi) çıkar */
+*, ::before, ::after { font-variant-numeric: lining-nums !important; }
+#clock, .bo-time, .trait .v, .purse b, #akce b, .entry .meta, .dur { font-variant-numeric: lining-nums tabular-nums !important; }
 
 /* aile portreleri: düzgün oranlı, çerçeveli, yeterince büyük */
 .person { gap: 14px; align-items: flex-start; }
@@ -1025,7 +1026,7 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .rw-meter b { text-align: right; color: var(--cream); }
 .rw-ft { width: 100%; border-collapse: collapse; font-size: 14px; }
 .rw-ft td { padding: 3px 0; border-bottom: 1px solid rgba(232,194,122,.1); }
-.rw-ft td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rw-ft td:last-child { text-align: right; font-variant-numeric: lining-nums tabular-nums !important; }
 .rw-ft tr.bad td { color: #e8a080; } .rw-ft tr.sum td { font-weight: 700; color: var(--gold-hi); border-bottom: 0; }
 .rw-chart { width: 100%; height: 90px; display: block; background: rgba(0,0,0,.2); border-radius: 10px; }
 .rw-taxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
@@ -1235,7 +1236,7 @@ html.realm-on, html.realm-on body { overflow: hidden; }
 .ty-fac { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px; }
 .ty-fac > div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .ty-fac b { font-weight: 600; }
-.ty-fac .v { color: var(--gold-hi, #e8c766); font-variant-numeric: tabular-nums; text-align: right; }
+.ty-fac .v { color: var(--gold-hi, #e8c766); font-variant-numeric: lining-nums tabular-nums !important; text-align: right; }
 .ty-fac small { grid-column: 1 / -1; }
 
 /* Bugün sarayda: büyük olaylar ve günlük işler */
@@ -2348,7 +2349,7 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 #callout .co-gains li { min-width: 92px; padding: 10px 14px; border-radius: 14px; background: rgba(120,200,110,.14); border: 1px solid rgba(150,220,130,.5); display: flex; flex-direction: column; align-items: center; animation: coIn .5s both; }
 #callout .co-gains li:nth-child(2) { animation-delay: .08s; } #callout .co-gains li:nth-child(3) { animation-delay: .16s; } #callout .co-gains li:nth-child(4) { animation-delay: .24s; }
 #callout .co-gains li.neg { background: rgba(220,110,90,.14); border-color: rgba(230,130,110,.5); }
-#callout .co-gains b { font-size: 24px; color: #b8f0a0; font-variant-numeric: tabular-nums; }
+#callout .co-gains b { font-size: 24px; color: #b8f0a0; font-variant-numeric: lining-nums tabular-nums !important; }
 #callout .co-gains li.neg b { color: #ffb39e; }
 #callout .co-gains span { font-size: 12.5px; color: #e8dcc2; letter-spacing: .03em; }
 #callout .co-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -2360,7 +2361,7 @@ h2.sec, .card h3, .bo-kind, .tsub, .brand, #part { color: var(--gold-text); font
 #taht { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel-2); color: var(--gold-hi); cursor: pointer; flex: none; overflow: hidden; }
 #taht::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p, 0%); background: linear-gradient(90deg, #9a7428, #e8c27a); transition: width .6s; }
 #taht svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-#taht b { font: 600 17px/1 var(--serif); font-variant-numeric: tabular-nums; }
+#taht b { font: 600 17px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums !important; }
 #taht.bump { animation: bump .5s ease-out; }
 #taht.full { box-shadow: 0 0 0 1px var(--gold-hi), 0 0 16px rgba(232, 194, 122, .45); }
 #taht:hover { box-shadow: inset 0 0 0 1px var(--gold-hi); }
@@ -2998,7 +2999,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .th-o { display: grid; grid-template-columns: 4.3em minmax(30px, 1fr) auto; align-items: center; gap: 8px; font-size: 15px; }
 .th-o i { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .th-o i u { display: block; height: 100%; background: var(--r); border-radius: 4px; transition: width .6s; }
-.th-o b { min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.th-o b { min-width: 1.6em; text-align: right; font-variant-numeric: lining-nums tabular-nums !important; }
 .th-o em { font-style: normal; margin-left: 5px; } .th-o .art { color: #9fdc8a; } .th-o .eks { color: #ff9c86; }
 .th-o.az i { box-shadow: 0 0 0 1.5px #ff6a50; } .th-o.az span { color: #ff9c86; }
 .hero-side .th-ol { grid-template-columns: 1fr; }
@@ -3263,7 +3264,7 @@ html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek
 .vk-l { gap: 3px; } .vk-l button { display: grid; grid-template-columns: 20px 34px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 8px; border: 0; border-radius: 11px; background: none; color: var(--cream); font: 600 15px var(--serif); text-align: left; cursor: pointer; } .vk-l svg { width: 19px; height: 19px; stroke: var(--gold); } .vk-l small { color: var(--gold); font-size: 12.5px; } .vk-l .on { background: rgba(232, 194, 122, .2); } .vk-l .yl { color: #ffe27a; font-weight: 700; }
 
 /* ---- Padişahlık saati (2.4): sağ üstte, şehzadelikteki gibi ---- */
-.su-saat { flex: none; min-width: 78px; text-align: right; line-height: 1.1; white-space: nowrap; } .su-saat b { display: block; font: 600 28px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--gold-hi); text-shadow: 0 0 18px rgba(236, 208, 140, .3); } .su-saat span { display: block; font: 600 12px/1.2 var(--serif); color: var(--gold); } .su-saat.bek b { opacity: .65; } .su-saat.bek span { color: var(--warn); }
+.su-saat { flex: none; min-width: 78px; text-align: right; line-height: 1.1; white-space: nowrap; } .su-saat b { display: block; font: 600 28px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums !important; color: var(--gold-hi); text-shadow: 0 0 18px rgba(236, 208, 140, .3); } .su-saat span { display: block; font: 600 12px/1.2 var(--serif); color: var(--gold); } .su-saat.bek b { opacity: .65; } .su-saat.bek span { color: var(--warn); }
 @media (max-height: 520px) { .su-saat b { font-size: 25px; } }
 @media (max-width: 760px) { .su-saat { min-width: 70px; } }
 @media (orientation: portrait) and (max-width: 640px) { .su-saat { margin-left: auto; } }

@@ -687,8 +687,8 @@ function inviteHtml(ev, m) {
 sceneExtras.push((sc, place) => {
   const out = [];
   for (const ev of EVENTS) if (ev.place === place && open(ev)) out.push({ text: "★ " + ev.star, main: true, fn: () => { play(sc, ev, "start", null); } });
-  if (place === "baba" && arzuhalOpen() && isBetween(ARZ_FROM, ARZ_TO)) out.push(flag("arzuhal") ? { text: _t("Arzuhal meclisi"), disabled: true, reason: _t("Bugünkü arzuhaller dinlendi. Yarın sabah yine gel.") } : { text: _t("Arzuhal meclisine otur (30 dk)"), fn: () => arzuhal(sc), main: !open(EVT.divan) });
-  if (place === "kutuphane" && isBetween(AKIL_FROM, AKIL_TO)) out.push(flag("akil") ? { text: _t("Abdi Efendi'nin akıl oyunu"), disabled: true, reason: _t("Abdi Efendi: \"Akıl da at gibidir, şehzadem; fazla koşturulmaz.\"") } : { text: _t("Abdi Efendi'yle akıl oyunu (20 dk)"), fn: () => akil(sc) });
+  if (place === "baba" && arzuhalOpen() && isBetween(ARZ_FROM, ARZ_TO)) out.push(flag("arzuhal") ? { text: _t("Arzuhal meclisi"), disabled: true, reason: _t("Bugünkü arzuhaller dinlendi. Yarın sabah yine gel.") } : { text: _t("Arzuhal meclisine otur (30 dk)"), gun: "arzuhal", fn: () => arzuhal(sc), main: !open(EVT.divan) });
+  if (place === "kutuphane" && isBetween(AKIL_FROM, AKIL_TO)) out.push(flag("akil") ? { text: _t("Abdi Efendi'nin akıl oyunu"), disabled: true, reason: _t("Abdi Efendi: \"Akıl da at gibidir, şehzadem; fazla koşturulmaz.\"") } : { text: _t("Abdi Efendi'yle akıl oyunu (20 dk)"), gun: "akil", fn: () => akil(sc) });
   return out;
 });
 
@@ -767,7 +767,7 @@ async function arzuhal(sc) {
 const AKIL_FROM = 780, AKIL_TO = 1020;
 const AKIL = [
   { q: _t`"Babalarından on yedi deve kalan üç kardeş: büyüğe yarısı, ortancaya üçte biri, küçüğe dokuzda biri düşer. Deveyi kesmeden nasıl bölersin?"`,
-    a: [_t("Komşudan bir deve ödünç al"), _t("Deveyi satıp parayı böl"), _t("Bölünemez; kadıya git")], ok: 0,
+    a: [_t("Komşudan bir deve ödünç al"), _t("Develeri satıp parayı böl"), _t("Bölünemez; kadıya git")], ok: 0,
     r: _t`"Ödünç bir deveyle on sekiz olur: dokuz, altı, iki. On yedi eder; ödünç deve sahibine döner!" Abdi Efendi kahkahayı basıyor. "Hz. Ali'ye atfedilen eski bir hesap bu."` },
   { q: _t`"Bir kurbağa on arşınlık bir kuyunun dibinde. Gündüz üç arşın çıkar, gece iki arşın kayar. Kaçıncı gün kuyudan çıkar?"`,
     a: [_t("Onuncu gün"), _t("Sekizinci gün"), _t("Yedinci gün")], ok: 1,

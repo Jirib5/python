@@ -1,6 +1,6 @@
 // Oyuncunun seçtiği dil: mektup animasyonundaki yazı bu dilde ve alfabede yazılır.
 // Arayüz şimdilik Türkçe; diller burada büyüdükçe çeviriler eklenecek.
-import { _t } from "./i18n.js";
+import { _t, LANG } from "./i18n.js";
 import { settings } from "./audio.js";
 
 // [kod, kendi adıyla, Türkçe adı, yön]
@@ -51,7 +51,7 @@ const L = {
 };
 
 // Mektup dili ayrı bir ayardır (mlang); seçilmediyse arayüz diliyle yazılır
-export const lang = () => settings.mlang || settings.lang || "tr";
+export const lang = () => settings.mlang || settings.lang || LANG;
 export const langInfo = (c = lang()) => LANGS.find(l => l[0] === c) || LANGS[0];
 export function letterScript(c = lang()) {
   const t = L[c] || L.tr, info = langInfo(c), rtl = info[3] === "rtl";

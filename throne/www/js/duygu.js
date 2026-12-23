@@ -7,8 +7,8 @@ const KURAL = [
     + "|insolent|traitor|how dare|(?<!be |not )enough!|silence!|shame on|furious|get out!")],
   ["uzgun", re("rahmet|vefat|öldü(?!r)|cenaze|mersiye|kaybettik|ağlama(?!k)|ağlıyor|gözyaş|özle|keşke|acı haber|yas |hüzün|üzgün|üzüldü|yazık|kırıldı|kırdın|maalesef"
     + "|passed away|(?<!have |has )died|funeral|elegy|tears|don't cry|crying|miss(?:es|ed)? (?:him|her|you|them|home|my|your|hoca)|missed the song|if only|grief|sorry|alas|sad |god rest|(?<!a )poor (?:man|thing|boy|child|fellow)(?!'s)")],
-  ["endiseli", re("korkuyorum|korkarım|korkum |korktum|tehlike|dikkat et(?!me)|dikkatli ol|aman |sakın, sakın|sakın ha|endişe|annen(?:iz)? merak|merak ettim|merak ediyor|zehir|suikast|kaçırıl|anam hasta|hasta yatıyor|huzursuz|ateşi (?:var|düş|çık)|yangın (?:var|çık|büyü)|düşman (?:kapı|geli|yaklaş)"
-    + "|i(?:'m| am) afraid|i fear|danger|be careful|watch (?:your|out)|mind (?:what|not what) you|beware(?! not)|worr(?:y|ied)|poison|assassin|never, never|mother is (?:sick|ill)|lies sick|restless|fever|fire!|the enemy is")],
+  ["endiseli", re("korkuyorum|korkarım|korkum |korktum|tehlike|dikkat et(?!me)|dikkatli ol|aman |sakın, sakın|sakın ha|endişe|annen(?:iz)? merak|merak ettim|merak ediyor|zehir|suikast|kaçırıl|anam hasta|hasta yatıyor|huzursuz|ateşi (?:var|düş|çık)|yangın (?:var|çık|büyü)|düşman (?:kapı|geli|yaklaş)|uyku girm|uyuyam|uykularım kaç|dua ediyorum"
+    + "|i(?:'m| am) afraid|i fear|danger|be careful|watch (?:your|out)|mind (?:what|not what) you|beware(?! not)|worr(?:y|ied)|poison|assassin|never, never|mother is (?:sick|ill)|lies sick|restless|fever|fire!|the enemy is|(?:can't|cannot|can not|couldn't) sleep|sleepless|i pray for")],
   ["saskin", re("aa[,!]|vay|ne dedin|ciddi mi|inanam|nasıl yani|sahi mi|olamaz|oh!|what\\?|really\\?|cannot be|unbelievable|truly\\?")],
   ["supheli", re("kim söyledi|nereden bili|emin mi|saklıyor|gizlice|gizli (?:bir|mektup|yol|geçit|kapı)|kulağıma (?:gel|çalın)|duydum ki|acaba|tuhaf|garip|şüphe(?!lenme)"
     + "|who told|how do you know|are you sure|hiding|hides its|secretly|secret (?:letter|way|passage|door|meeting)|strange(?!r)|odd |suspici|i heard that|i wonder")],
@@ -25,7 +25,7 @@ const ANLATIM = [
     + "|frown|scowl|glower|angrily|face (?:darkens|hardens|reddens|turns red|cools)|turns crimson|looks grim|shouts|shouting|you shout|slams")],
   ["duygulu", re("gözleri (?:dol|yaşar|nemlen|buğulan)|eyes (?:(?:are )?wet|fill|well|are full|mist|grow (?:moist|wet))")],   // sevinçten, minnetten dolan göz: hüzün değil
   ["uzgun", re("iç çek|yüzü gölgelen|ağlıyor|ağlamaya|ağlayarak|gözyaşı|başını önüne eği?yor|sighs|weep|crying|(?:begins|starts) to cry|in tears|face (?:clouds|falls)|hangs (?:his|her|their) head")],
-  ["endiseli", re("yüzü (?:kül|bembeyaz|soluk|soldu|sarar)|bembeyaz kesil|titriyor|sesi titrek|titreyen|titreyerek|korkuyla|telaşla|(?:turns|goes|grows) (?:pale|white|ashen)|ashen|(?:hands|knees|voice)(?: are| is| still)* (?:shak|waver)|shaking hands|trembl|in fear|anxiously|in a panic")],
+  ["endiseli", re("(?:gözlerini|bakışlarını) (?:\\p{L}+ )?kaçır|sesi alçal|yutkun|yüzü (?:kül|bembeyaz|soluk|soldu|sarar)|bembeyaz kesil|titriyor|sesi titrek|titreyen|titreyerek|korkuyla|telaşla|(?:turns|goes|grows) (?:pale|white|ashen)|ashen|(?:hands|knees|voice)(?: are| is| still)* (?:shak|waver)|shaking hands|trembl|in fear|anxiously|in a panic|looks away|averts|avoids your|voice (?:drops|falls|sinks)|swallows (?:hard|once)")],
   ["saskin", re("gözleri büyü|ağzı açık|şaşkın|şaşırıp|şaşırıyor|hayretle|eyes widen|astonish|stunned|surprised|in surprise|taken aback")],
   ["supheli", re("gözlerini kıs|kaşını kaldır|narrows (?:his|her|their) eyes|raises an eyebrow")],
 ];

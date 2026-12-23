@@ -162,6 +162,8 @@ svg.pc.drag { position: fixed; z-index: 9999; pointer-events: none; transform: t
 #where.iki #place { -webkit-line-clamp: 1; }
 /* "Hafif yorgun" gibi uzun hal sözü yer varsa tek satırda kalır; yer yoksa önce o ikiye bölünür (shrink 1000), tarih en son daralır */
 @media (orientation: landscape) and (max-height: 520px) { #top #stat { line-height: 1.1; flex: 0 1000 auto; min-width: min-content; } #top #stat > * { flex: 0 1 auto; min-width: min-content; } #top #stat b { white-space: normal; line-height: .92; } #top #where { flex: 1 1 auto; } }
+/* yatay telefon: "Hafif yorgun / A little tired" ikiye bölünmesin diye aralıklar biraz kısılır */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 761px) and (max-width: 900px) { #top { gap: 9px; padding-left: 12px; padding-right: 12px; } #top #stat { gap: 9px; } #top #stat b { font-size: 14px; } }
 @media (max-width: 385px) and (orientation: portrait) { #top #stat { gap: 6px; font-size: 11.5px; } #top #stat b { font-size: 14px; margin-left: 3px; } }
 /* bildirim kutusunun simgesi padişahlıkta yayılmasın */
 html.saltanat #toasts .toast.notice { display: flex; }

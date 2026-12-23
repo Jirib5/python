@@ -35,7 +35,7 @@ export const sehirBlock = () => {
 sceneExtras.push((sc, place) => {
   if (place !== "avlu") return null;
   const why = sehirBlock();
-  return { text: _t("Muhafızlarla şehre in (20 dk)"), main: !why && !W().n, disabled: !!why,
+  return { text: _t("Muhafızlarla şehre in (20 dk)"), gun: "sehir", main: !why && !W().n, disabled: !!why,
     reason: why || _t("Çarşı, Ulu Cami, kervansaray. Akşam ezanından önce dön."),
     fn: async () => {
       const first = !W().n;

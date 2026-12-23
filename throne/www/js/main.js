@@ -150,7 +150,7 @@ const ACTIONS = {
   // "Vaktinde git": yürüme payı bırakıp saati ileri akıtır, sonra yola çıkar.
   // Araya duyuru girerse kapanmasını bekler ve sürer; oyuncu başka bir yere giderse ya da durdurursa bırakır.
   async vakit(a) {
-    const [yer, bas] = a.split(":"), t = S.t - mod() + +bas, kim = S;
+    const [yer, bas, gun] = a.split(":"), t = S.t - mod() + +bas, kim = S;
     const mesgul = () => S !== kim || R.scene || R.travelling || S.p.state !== "uyanik" || !$("title").hidden;
     if (R.gec || R.spend || R.callout || mesgul()) return;
     sound("click");
@@ -164,7 +164,7 @@ const ACTIONS = {
       await new Promise(r => setTimeout(r, 260));           // sıradaki duyuruya ya da seçilen işe yer bırak
       if (mesgul()) return;
     }
-    if (!mesgul() && !R.callout && $("modal").hidden) goTo(yer);
+    if (!mesgul() && !R.callout && $("modal").hidden) { R.hedef = { yer, gun }; goTo(yer); }
   },
   bed() {
     const r = sleepBlock();
@@ -186,7 +186,7 @@ const ACTIONS = {
   },
   taht: () => showThrone(),
   scene: id => openScene(id),
-  go: id => goTo(id),
+  go: a => { const [yer, gun] = a.split(":"); R.hedef = { yer, gun }; goTo(yer); },   // hedef: "Bugün"den gidilen iş, varınca düğmesi parlar
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
   backavlu: () => { R.chestOnly = false; R.html = {}; showTab("saray"); goTo("avlu"); },
   gsub: k => { sound("click"); R.gSub = k; R.html.gorev = null; render(); },
@@ -480,6 +480,7 @@ function showTitle() {
   if (tahtta()) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + tahtOzet(S);
   else if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
   $("t-new").classList.toggle("main", !S);
+  $("t-new").innerHTML = kayitYok() ? `${_t("Yeni oyun")}<small>${_t("Bir şehzade olarak başla")}</small>` : `${_t("Yeni oyun · Kayıtlar")}<small>${_t("Üç kayıt yeri · yeni oyun başlat ya da kayıtlı oyunu aç")}</small>`;
   if (isEN) Object.assign($("t-dil"), { textContent: "Türkçe", lang: "tr" }).dataset.set = "lang:tr";   // dil iki ekran sonra soruluyordu; başlıktan tek dokunuşla değişir
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
@@ -539,7 +540,8 @@ function hideTitle() {
     if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 1200); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
-const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === true); };
+// Dili oyuncu kendisi seçtiyse (başlıktaki düğme, Ayarlar) yeni oyunda bir daha sorulmaz
+const flowNew = skipLang => { R.hold = true; newGameFlow(given => { startNew(given); hideTitle(); }, () => showTitle(), skipLang === "dil" ? "dil" : !!settings.lang); };
 // ---------- kayıt yerleri: üç ayrı oyun
 function slotHtml(i) {
   const d = slotData(i);
@@ -552,6 +554,7 @@ function slotHtml(i) {
     + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${sayi(d.w.akce)} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
+const kayitYok = () => !SLOTS.some(i => slotData(i));   // ilk oyun: seçecek kayıt yok, yer sorulmadan başlar
 function showSlots() {
   modal(_t("Kayıtlar"), _t`<p class="small">Üç ayrı oyun tutabilirsin. Birine dokun: kaldığın yerden devam et ya da boş yerde yeni oyun başlat.</p><div class="slots">${SLOTS.map(slotHtml).join("")}</div>`, [{ text: _t("Kapat"), small: true }], "", true);
 }
@@ -575,7 +578,7 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-slot-open]"); if (o) { openSlot(+o.dataset.slotOpen); return; }
   const d = e.target.closest("[data-slot-del]"); if (d) { sound("click"); askDelete(+d.dataset.slotDel); }
 });
-$("t-new").addEventListener("click", () => { sound("click"); showSlots(); });
+$("t-new").addEventListener("click", () => { sound("click"); if (kayitYok()) { setSlot(1); flowNew(); } else showSlots(); });
 document.addEventListener("change", e => { if (e.target.id === "st-mlang") { settings.mlang = e.target.value; saveSettings(); } });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
@@ -656,7 +659,7 @@ requestAnimationFrame(frame);
 { const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
 initCloud(cloudAsk);
 // Yeni oyunda dil değişince sayfa yenilendi: akış devlet seçiminden sürsün.
-try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew(true); } } catch (e) {}
+try { if (sessionStorage.getItem("throne_ng")) { sessionStorage.removeItem("throne_ng"); flowNew("dil"); } } catch (e) {}
 
 // Uygulama olarak kurulduğunda çevrimdışı çalışsın (sanal çerçevede sessizce atlanır).
 if ("serviceWorker" in navigator && location.protocol === "https:") {

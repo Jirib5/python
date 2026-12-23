@@ -1,4 +1,5 @@
 import { _t } from "./i18n.js";
+import { hat } from "./hat.js";
 // Yeni sade mekânlar: hamam, şifahane, mutfak, selamlık. flat.js'in çizim yardımcılarıyla
 // aynı 1200×800'lük sanal sahnede çizilir; flat.js bunları kendi sahne listesine ekler.
 // Her mekânda içeride biri iş görür: tellak keseler, hekim havanda döver, aşçıbaşı kazanı karıştırır.
@@ -290,7 +291,7 @@ export function addScenes(SC, H) {
     }
     // başköşenin üstünde hat levhası: "Adalet mülkün temelidir"
     R(ctx, "#c9a24a", 500, 120, 200, 90); R(ctx, "#1f4a3a", 508, 128, 184, 74);
-    ctx.fillStyle = "#E8C27A"; ctx.font = "italic 600 17px Spectral, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(_t("el-adlü esâsü'l-mülk"), 600, 165);
+    hat(ctx, "adl", 600, 165, 164, 50);
     tileBand(ctx, 340, 36);
     // duvar boyu sedir: kırmızı örtü, yaslanma yastıkları
     R(ctx, "#7a1f2b", 0, 470, 1200, 60, "#4a0a14"); R(ctx, "#c9a24a", 0, 470, 1200, 5);

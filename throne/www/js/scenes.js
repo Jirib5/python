@@ -23,7 +23,7 @@ import { addItibar } from "./horse.js";
 import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
 import { katla } from "./katla.js";
 import { parseDialog, makeBubble } from "./dialog.js";
-import { KISI_AD } from "./kimdir.js";
+import { KISI_AD, KISI_IS } from "./kimdir.js";
 import { yabYuz } from "./yabanci.js";
 import { settings, animSound } from "./audio.js";
 import { yerCiz } from "./yerdokun.js";
@@ -50,6 +50,8 @@ export function drawArt() {
 }
 // Kişinin ekrandaki adı (baloncuğun başında ve resmin altında)
 const kisiAdi = id => (CHAR[id] ? CHAR[id].name : INFORMANTS[id] ? INFORMANTS[id].name : (LOOKS[id] || {}).name || KISI_AD[id] || (id === "hekim" ? _t("Hekim Mahmud Efendi") : "")).replace(/^(Şehzade|Bahçıvan|Prince|Gardener) /, "");
+// Adın altında yakınlığı ya da işi: "Selim — baban", "Abdi Efendi — kütüphaneci". Adın kendisi zaten söylüyorsa ("Annen") yazılmaz.
+const kimin = id => { const r = tahtta() ? "" : ((CHAR[id] || INFORMANTS[id] || {}).role || KISI_IS[id] || "").split(",")[0].trim(), k = x => x.toLocaleLowerCase(isEN ? "en" : "tr"); return r && !k(kisiAdi(id)).includes(k(r)) ? k(r[0]) + r.slice(1) : ""; };
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
 const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a|dan)(?!\p{L})|[Yy]our father/u, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor|[Yy]our teacher/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâti[pb]|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 // adı geçmeyen söz o yerin sahibinindir
@@ -81,7 +83,7 @@ function speakerOn(cv, kim) {
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -170,11 +172,12 @@ export function makeScene(def) {
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
     const genis = c => String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
-    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const h = R.hedef, hedef = c => !!(h && h.gun && c.gun === h.gun && !c.disabled);   // "Bugün" sayfasından bu iş için gelindi
+    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + (c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
-    const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;
+    const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;
     const dizi = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]), yarim = dizi.filter(([c]) => !genis(c)); if (yarim.length % 2) tekKalan = yarim[yarim.length - 1][0];
     const acts = dizi.map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
     list.forEach((c, i) => { if (isExit(c)) exits.push(one(c, i, true)); });

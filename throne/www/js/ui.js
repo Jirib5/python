@@ -264,7 +264,7 @@ const SCREENS = {
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
     const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
     // şimdi olana hemen gidilir; ileri saatli işte zaman hızla akar ve tam vaktinde yola çıkılır
-    const gitDugme = e => R.gec || R.travelling ? "" : e.now ? btn(S.p.loc !== e.place ? _t("Git") : _t("İçeri gir"), "go", e.place, { s: 1, main: 1 }) : e.from > mod() && e.from <= 1170 ? btn(_t("Vaktinde git"), "vakit", e.place + ":" + e.from, { s: 1 }) : "";
+    const gitDugme = e => R.gec || R.travelling ? "" : e.now ? btn(S.p.loc !== e.place ? _t("Git") : _t("İçeri gir"), "go", e.place + ":" + e.id, { s: 1, main: 1 }) : e.from > mod() && e.from <= 1170 ? btn(_t("Vaktinde git"), "vakit", e.place + ":" + e.from + ":" + e.id, { s: 1 }) : "";
     const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
       + gitDugme(e) + `</li>`;
     const nextG = activeGoals()[0], gt = hooks.guideTitle ? hooks.guideTitle() : "";

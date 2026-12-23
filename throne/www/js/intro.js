@@ -21,11 +21,15 @@ const close = () => { const ov = document.getElementById("ng"); if (ov) { ov.hid
 import { ZORLUK } from "./iz.js";
 let zorSec = "olagan";
 export const secilenZorluk = () => zorSec;
+let atla = 0;   // dil sorulmadıysa adımlar 1 / 2, 2 / 2 diye sayılır
+const kick = n => `<p class="ng-kick">${_t("Yeni oyun")} · ${n - atla} / ${3 - atla}</p>`;
 export function newGameFlow(done, cancel, skipLang) {
+  atla = skipLang === true ? 1 : 0;   // "dil": dil az önce bu akışta seçildi, sayfa yenilendi
+  const vazgec = () => { close(); cancel && cancel(); };
   const named = () => nameStep(given => crawl(() => done(given)), devlet);
-  const devlet = () => devletStep(named, () => newGameFlow(done, cancel));
+  const devlet = () => devletStep(named, skipLang === true ? vazgec : () => langStep(devlet, vazgec));
   if (skipLang) { devlet(); return; }
-  langStep(devlet, () => { close(); cancel && cancel(); });
+  langStep(devlet, vazgec);
 }
 
 function langStep(next, back) {
@@ -33,12 +37,12 @@ function langStep(next, back) {
   let sel = isEN ? "en" : "tr";
   const list = () => { ov.querySelector("#ng-main").innerHTML = [["tr", "Türkçe"], ["en", "English"]].map(([c, n]) => `<button type="button" class="ng-li${c === sel ? " on" : ""}" role="option" aria-selected="${c === sel}" data-lang="${c}"><b>${n}</b></button>`).join(""); };
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
-  ov.innerHTML = `<div class="ng-box"><p class="ng-kick">${_t("Yeni oyun")} · 1 / 4</p><h1>Dil · Language</h1>
+  ov.innerHTML = `<div class="ng-box">${kick(1)}<h1>Dil · Language</h1>
     <div id="ng-main" class="ng-list ng-main" role="listbox" aria-label="Dil · Language"></div>
     <div class="ng-acts"><button type="button" class="b s" id="ng-back">${_t("Geri")}</button><button type="button" class="b main" id="ng-next">${_t("Devam")}</button></div></div>`;
   list();
   // Arayüz dili değişirse sayfa yenilenir; akış ad seçiminden sürer.
-  const go = () => { if ((sel === "en") !== isEN) { setLang(sel); try { sessionStorage.setItem("throne_ng", "1"); } catch (e) {} location.reload(); return; } next(); };
+  const go = () => { if ((sel === "en") !== isEN) { setLang(sel); try { sessionStorage.setItem("throne_ng", "1"); } catch (e) {} location.reload(); return; } setLang(sel); next(); };
   ov.querySelector("#ng-main").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; sel = b.dataset.lang; sound("click"); list(); });
   ov.querySelector("#ng-main").addEventListener("dblclick", e => { const b = e.target.closest("[data-lang]"); if (b) { sel = b.dataset.lang; go(); } });
   ov.querySelector("#ng-next").addEventListener("click", () => { sound("click"); go(); });
@@ -54,7 +58,7 @@ const DEVLETLER = [
 ];
 function devletStep(next, back) {
   const ov = overlay(); ov.className = "ng-era"; ov.scrollTop = 0;
-  ov.innerHTML = `<div class="ng-box wide"><p class="ng-kick">${_t("Yeni oyun")} · 2 / 4</p><h1>${_t("Hangi devlet?")}</h1>
+  ov.innerHTML = `<div class="ng-box wide">${kick(2)}<h1>${_t("Hangi devlet?")}</h1>
     <p class="ng-sub">${_t("Her devlet, en zor döneminin eşiğinde oynanır.")}</p>
     <div class="ng-eras">${DEVLETLER.map(([id, ad, yil, renk, yazi], i) => `<button type="button" class="ng-era-c${i ? " lock" : " on"}" data-era="${id}" ${i ? 'aria-disabled="true"' : 'aria-pressed="true"'} style="--ec:${renk}">
       <span class="ng-flag" aria-hidden="true"></span><b>${esc(ad)}</b><span class="ng-yil">${yil}</span><span class="ng-pitch">${esc(yazi)}</span><em>${i ? "🔒 " + _t("Yakında") : _t("✓ Seçildi")}</em></button>`).join("")}</div>
@@ -77,7 +81,7 @@ function nameStep(next, back) {
       <em>${n.id === sel ? _t("✓ Seçildi") : _t("Seç")}</em></button>`).join("");
   };
   ov.scrollTop = 0;   // önceki adımda aşağı kaydırılmışsa yeni adım başlığından başlasın
-  ov.innerHTML = _t`<div class="ng-box wide"><p class="ng-kick">Yeni oyun · 3 / 4</p><h1>Adın ne olsun?</h1>
+  ov.innerHTML = _t`<div class="ng-box wide">${kick(3)}<h1>Adın ne olsun?</h1>
     <p class="ng-sub">Sen, Şehzade Selim'in küçük oğlusun. Doğduğunda kulağına bu adlardan biri okundu. Hangisi?</p>
     <div class="ng-eras"></div>
     <div class="ng-zor" role="group" aria-label="Zorluk"></div>
@@ -96,7 +100,7 @@ const CRAWL = [
   ["", _t("Devletler de insanlar gibidir: doğar, büyür, yükselir; sonra yaşlanır ve ölür.")],
   ["", _t("Osmanlı Devleti bugün, üç kıtaya yayılmış, gücünün doruğunda. Ama zirve, inişin başladığı yerdir.")],
   ["", _t("Yaşlılığın ilk izleri görünüyor: hazine her yıl biraz daha boşalıyor, yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
-  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanuni Sultan Süleyman, yetmiş iki yaşında, son seferinde: Zigetvar önlerinde.")],
+  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanuni Sultan Süleyman, yetmiş bir yaşında, son seferinde: Zigetvar önlerinde.")],
   ["gap", ""],
   ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
   ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],

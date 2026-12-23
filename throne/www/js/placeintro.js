@@ -13,7 +13,7 @@ const LINES = {
   anne: _t("Yastıklar, sedef kakmalı sandıklar, ince bir gül kokusu. Bu daireye girmeden önce kapıyı çalarsın."),
   hamam: _t("Kubbedeki göz pencerelerden süzülen ışık, mermere vuran su, ağır buhar."),
   bahce: _t("Havuzun başında selviler, tarhlarda lale soğanları. Sarayın bütün odaları bu avluya bakar."),
-  baba: _t("Kalın halılar, duvarda asılı kılıçlar, kapıda bekleyen çavuşlar. Burada sesler alçalır."),
+  baba: _t("Kalın halılar, kandil ışığı, kapıda bekleyen çavuşlar. Burada sesler alçalır."),
   talim: _t("Geniş bir meydan, uzakta hedefler, bir köşede kılıç ve kalkan dizili."),
   mutfak: _t("Duvarlarda soğan dizileri, tezgâhların arasında koşturan çıraklar. Sarayın en gürültülü yeri burası."),
   ahir: _t("Yemliklerin başında kişneyen atlar, bir köşede nal çakan bir usta."),

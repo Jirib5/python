@@ -32,8 +32,10 @@ function sentences(q) {
 
 const buyuk = x => x.charAt(0).toLocaleUpperCase(isEN ? "en" : "tr") + x.slice(1);
 // Anlatım satırı kendi başına okunur: baştaki "diyor ve…", "says your father." düşer, sondaki iki nokta yerine nokta gelir
-function anlatim(x) {
-  const z = buyuk(sozEki(x, isEN));
+// ard: parça bir sözün hemen ardından geliyor. Yalnız o zaman baştaki "says your father." düşer; yoksa cümlenin başı kesilir ("Your mother tells you about her years in Manisa: the palace…")
+const KUYRUK = /^\s*,?\s*(?:\p{Ll}|(?!(?:Your|The|He|She|They|You|It|An?|One|Annen|Baban|Hocan|Ağabeyin|Sen|Bir|O)\s)\p{Lu}[\p{L}'’.]*\s)/u;
+function anlatim(x, ard) {
+  const z = buyuk(ard && KUYRUK.test(x) ? sozEki(x, isEN) : x);
   return /[.!?…"”)]$/.test(z) ? z : z + ".";
 }
 
@@ -57,7 +59,7 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
     const narr = (seg, ard, sona) => {   // söz dışı kısım: uzun anlatım italik satır olur, kısası sözün yanında durur
       seg = seg.replace(/\(([^()]{8,})\)/g, (m0, n) => { notes.push(n.trim()); return " "; });
       const x = yarimAt(seg, isEN, ard, !sona).replace(/(^\s*|[.!?…]\s+)[A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2}\s*:\s*$/u, (m0, b, i) => (!/\s/.test(m0.slice(b.length).trim()) && /yor:?\s*$/.test(m0) ? m0 : b)).replace(/^[\s,.;:—-]+|[\s,;:—-]+$/g, "");
-      if (x.length >= 70) { if (on) { lines.push({ who: "", narr: true, t: on }); on = ""; } for (const s of sentences(anlatim(x))) lines.push({ who: "", narr: true, t: s }); return; }
+      if (x.length >= 70) { if (on) { lines.push({ who: "", narr: true, t: on }); on = ""; } for (const s of sentences(anlatim(x, ard))) lines.push({ who: "", narr: true, t: s }); return; }
       const n = buyuk(sozNotu(x, isEN)), l = lines[lines.length - 1]; if (!n) return;
       if (sona && l && !l.narr && (l.son || "").length + n.length < 100) l.son = ekle(l.son, n); else on = ekle(on, n);
     };

@@ -344,12 +344,15 @@ function hat(ctx, x, y, r, L, t) {
   }
 }
 
-export function nameTag(ctx, x, y, name, fs) {
-  ctx.font = _t`600 ${fs}px "Cormorant Garamond", Georgia, serif`;
-  const tw = ctx.measureText(name).width + fs * 1.4, tx = x - tw / 2;
-  ctx.fillStyle = "rgba(18,4,7,.86)"; ctx.fillRect(tx, y, tw, fs * 1.6);
-  ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, y + 0.5, tw - 1, fs * 1.6 - 1);
-  ctx.fillStyle = "#F4E7CC"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, x, y + fs * 0.8);
+// alt: adın altında küçük yazıyla kim olduğu ("baban", "kütüphaneci"); kutu yukarı doğru büyür
+export function nameTag(ctx, x, y, name, fs, alt) {
+  const yazi = `600 ${fs}px "Cormorant Garamond", Georgia, serif`, ince = `italic 500 ${Math.max(11, fs * 0.82)}px "Cormorant Garamond", Georgia, serif`;
+  ctx.font = yazi; let tw = ctx.measureText(name).width; if (alt) { ctx.font = ince; tw = Math.max(tw, ctx.measureText(alt).width); }
+  const b = fs * (alt ? 2.5 : 1.6); tw += fs * 1.4; if (alt) y -= fs * 0.9; const tx = x - tw / 2;
+  ctx.fillStyle = "rgba(18,4,7,.86)"; ctx.fillRect(tx, y, tw, b);
+  ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, y + 0.5, tw - 1, b - 1);
+  ctx.fillStyle = "#F4E7CC"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = yazi; ctx.fillText(name, x, y + fs * 0.8);
+  if (alt) { ctx.font = ince; ctx.fillStyle = "#d9bd8c"; ctx.fillText(alt, x, y + fs * 1.78); }
 }
 // Sahnede, ön planda duran konuşan kişi + adı
 export function drawSpeakerFlat(ctx, w, h, id, name, o = {}) {
@@ -357,7 +360,7 @@ export function drawSpeakerFlat(ctx, w, h, id, name, o = {}) {
   drawTalker(ctx, x, y, s, id, o);
   if (!name) return;
   const fs = Math.max(12, Math.min(16, s * 0.05));
-  nameTag(ctx, x, h - fs * 2.1, name, fs);
+  nameTag(ctx, x, h - fs * 2.1, name, fs, o.kim);
 }
 
 // Küçük tuvale yüz (sofra başlığı gibi yerler için): kadife zemin üstünde yarım boy
