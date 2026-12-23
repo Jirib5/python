@@ -98,7 +98,7 @@ sceneExtras.push((sc, place, here) => {
   if (!list.length) return null;
   const today = flag("hoca_sinav");
   return { text: _t("Bitirdiğin kitabı hocana anlat (15 dk)"), fn: () => pickBook(sc, list), main: !today, disabled: today,
-    reason: today ? _t("Hocan bugün seni dinledi. Yarın başka bir kitabı sorar.") : list.length + _t(" kitabın rozeti bekliyor.") + (S.w.alim ? "" : _t(" Âlim unvanına: ") + badgeCount() + "/" + ALIM_NEED + _t(" rozet.")) };
+    reason: today ? _t("Hocan bugün seni dinledi. Yarın başka kitap sorar.") : list.length + _t(" kitabın rozeti bekliyor.") + (S.w.alim ? "" : _t(" Âlim unvanına: ") + badgeCount() + "/" + ALIM_NEED + _t(" rozet.")) };
 });
 
 function pickBook(sc, list) {

@@ -681,7 +681,7 @@ sceneExtras.push((sc, place) => {
   const out = [];
   for (const ev of EVENTS) if (ev.place === place && open(ev)) out.push({ text: "★ " + ev.star, main: true, fn: () => { play(sc, ev, "start", null); } });
   if (place === "baba" && arzuhalOpen() && isBetween(ARZ_FROM, ARZ_TO)) out.push(flag("arzuhal") ? { text: _t("Arzuhal meclisi"), disabled: true, reason: _t("Bugünkü arzuhaller dinlendi. Yarın sabah yine gel.") } : { text: _t("Arzuhal meclisine otur (30 dk)"), fn: () => arzuhal(sc), main: !open(EVT.divan) });
-  if (place === "kutuphane" && isBetween(AKIL_FROM, AKIL_TO)) out.push(flag("akil") ? { text: _t("Abdi Efendi'nin akıl oyunu"), disabled: true, reason: _t("Abdi Efendi bugünlük yeter diyor: \"Akıl da at gibidir, şehzadem; fazla koşturulmaz.\"") } : { text: _t("Abdi Efendi'yle akıl oyunu (20 dk)"), fn: () => akil(sc) });
+  if (place === "kutuphane" && isBetween(AKIL_FROM, AKIL_TO)) out.push(flag("akil") ? { text: _t("Abdi Efendi'nin akıl oyunu"), disabled: true, reason: _t("Abdi Efendi: \"Akıl da at gibidir, şehzadem; fazla koşturulmaz.\"") } : { text: _t("Abdi Efendi'yle akıl oyunu (20 dk)"), fn: () => akil(sc) });
   return out;
 });
 

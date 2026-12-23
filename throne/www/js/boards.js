@@ -36,7 +36,7 @@ const hocaHere = () => placeNow("hoca") === "kutuphane" && availableNow("hoca");
 sceneExtras.push((sc, place) => {
   if (place !== "kutuphane" || !hocaHere()) return null;
   const g = counter("satranc_h_galip"), lvl = g >= 2 ? 3 : 2;
-  const hoca = flag("satranc_h") ? { text: _t("Hocanla"), disabled: true, reason: _t("Bugün hocanla oynadın. \"Bir ders günde bir kez iyi öğrenilir.\"") } : { text: _t("Hocanla (zor, ders gibi)"), fn: hocaGame, main: true };
+  const hoca = flag("satranc_h") ? { text: _t("Hocanla"), disabled: true, reason: _t("Bugün oynadın. \"Bir ders günde bir kez iyi öğrenilir.\"") } : { text: _t("Hocanla (zor, ders gibi)"), fn: hocaGame, main: true };
   const abdi = abdiExtra(sc, place, true);
   // kimseyle oynanamıyorsa boş bir menü açılmaz: düğme sebebiyle kapalı durur
   const kim = [hoca, abdi].filter(Boolean);
@@ -99,7 +99,7 @@ sceneExtras.push((sc, place) => {
 function abdiExtra(sc, place, inMenu) {
   if (place === "kutuphane" && isBetween(780, 1050)) {
     if (hocaHere() && !inMenu) return null;   // hoca da buradaysa "♟ Satranç oyna" altında
-    if (flag("satranc_i")) return { text: _t("Abdi Efendi ile satranç"), disabled: true, reason: _t("Bugün bir oyun oynadınız. \"Satranç da kitap gibi, şehzadem; her gün bir sayfa.\"") };
+    if (flag("satranc_i")) return { text: _t("Abdi Efendi ile satranç"), disabled: true, reason: _t("\"Satranç da kitap gibi, şehzadem: her gün bir sayfa.\"") };
     const lvl = counter("satranc_i_galip") >= 2 ? 2 : 1;
     return { text: _t("Abdi Efendi ile satranç oyna"), fn: async () => {
       const res = await playChess({ opp: "abdi", oppName: _t("Abdi Efendi"), level: lvl, lines: { start: _t("Ceviz tahtayı Halep'ten getirttim, şehzadem. Beyazlar sizin."), took: _t("Hmm… bunu görmemişim."), check: _t("Şah, şehzadem!") } });
@@ -115,7 +115,7 @@ function abdiExtra(sc, place, inMenu) {
   }
   if (place === "bahce" && isBetween(600, 1080)) {
     if (!availableNow("bostanci")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Bahçıvanlar şu an ortada yok.") };
-    if (flag("mangala_i")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Yusuf Usta işine döndü: \"Bir oyun yeter, şehzadem; güller beni bekler.\"") };
+    if (flag("mangala_i")) return { text: _t("Yusuf Usta ile mangala"), disabled: true, reason: _t("Yusuf Usta: \"Bir oyun yeter, şehzadem; güller beni bekler.\"") };
     return { text: _t("Yusuf Usta ile mangala oyna"), fn: async () => {
       meet("bostanci");
       const res = await playMangala({ opp: "bostanci", oppName: _t("Yusuf Usta"), level: counter("mangala_i_galip") >= 2 ? 2 : 1 });

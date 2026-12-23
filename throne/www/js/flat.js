@@ -9,6 +9,7 @@ import { drawFace, speaker } from "./face.js";
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, RANK, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
+import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
 import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
@@ -785,8 +786,8 @@ function wallMap(ctx, x, y, w, h, t) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * .8) * .25); poly(ctx, "#b0222e", [[0, -14], [4, 0], [-4, 0]]); poly(ctx, "#5a3a20", [[0, 14], [4, 0], [-4, 0]]); ctx.restore();
   // yazılar
   ctx.fillStyle = "#4a2414"; ctx.font = "italic 600 15px 'Cormorant Garamond', Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText("Kütahya", KU[0] + 4, KU[1] + 22); ctx.fillText("İstanbul", IS[0] - 2, IS[1] - 10); ctx.fillText("Zigetvar", ZI[0] + 6, ZI[1] + 18);
-  ctx.font = "600 13px 'Cormorant Garamond', Georgia, serif"; ctx.fillStyle = "rgba(40,60,80,.8)"; ctx.fillText("Bahr-i Sefid", X(.3), Y(.92)); ctx.fillText("Karadeniz", X(.66), Y(.28));
+  ctx.fillText(_t("Kütahya"), KU[0] + 4, KU[1] + 22); ctx.fillText(_t("İstanbul"), IS[0] - 2, IS[1] - 10); ctx.fillText(_t("Zigetvar"), ZI[0] + 6, ZI[1] + 18);
+  ctx.font = "600 13px 'Cormorant Garamond', Georgia, serif"; ctx.fillStyle = "rgba(40,60,80,.8)"; ctx.fillText(_t("Bahr-i Sefid"), X(.3), Y(.92)); ctx.fillText(_t("Karadeniz"), X(.66), Y(.28));
   // çerçeve ve çubuklar
   ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 3; ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
   R(ctx, "#5a3a1a", x - 14, y - 12, w + 28, 14); R(ctx, "#5a3a1a", x - 14, y + h - 2, w + 28, 14);

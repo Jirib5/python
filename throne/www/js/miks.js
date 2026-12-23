@@ -13,7 +13,7 @@ const MEKAN = {
   avlu:   { sn: .55, tiz: 2300, pay: .12, ilk: [[.055, .5], [.11, .3], [.17, .16]] },
   acik:   { sn: .22, tiz: 1700, pay: .045, ilk: [[.09, .35]] },
 };
-const YERI = { bogaz: "avlu", kir: "acik", gemi: "acik", lagim: "mahzen", yangin: "avlu", baslik: "acik", taht: "salon", taht_harita: "acik", sifahane: "salon", kutuphane: "salon", mutfak: "carsi", hamam: "hamam", mahzen: "mahzen", hazine: "mahzen", dehliz: "magara", sehir_sokak: "carsi", bahce: "acik", talim: "acik", okmeydani: "acik", avlu: "avlu", ahir: "carsi", baba: "salon", karagoz: "salon", gozlemevi: "salon", yemek: "salon",
+const YERI = { kule: "kubbe", bogaz: "avlu", kir: "acik", gemi: "acik", lagim: "mahzen", yangin: "avlu", baslik: "acik", taht: "salon", taht_harita: "acik", sifahane: "salon", kutuphane: "salon", mutfak: "carsi", hamam: "hamam", mahzen: "mahzen", hazine: "mahzen", dehliz: "magara", sehir_sokak: "carsi", bahce: "acik", talim: "acik", okmeydani: "acik", avlu: "avlu", ahir: "carsi", baba: "salon", karagoz: "salon", gozlemevi: "salon", yemek: "salon",
   golge: "salon", huzur: "salon", sarnic: "magara", koru: "acik", cayir: "acik", meydan: "avlu", mahya: "avlu", kusatma: "acik", ordugah: "acik", gokte: "acik", damlar: "acik",
   sehir_carsi: "carsi", sehir_cami: "kubbe", sehir_han: "avlu", harita: "acik", divan: "salon", sefer: "acik", liman: "acik", gece: "avlu", sokak: "avlu", harem: "oda" };
 // yankının kendisi: sönen, giderek koyulaşan hışırtı; sağ ve sol ayrı olunca ses genişler
@@ -26,6 +26,7 @@ function iz(ac, m) {
   }
   return b;
 }
+const IZ = new Map();   // yankı bir kez hesaplanır; sayfadan sayfaya geçince yeniden üretilmez
 const DUZEY = { efekt: .62, ortam: .62, ses: .9, muzik: .62 }, GONDER = { efekt: .8, ortam: .35, ses: .75, muzik: 1 };
 export function miksKur(ac, acik) {
   const ana = ac.createGain(), sinir = ac.createDynamicsCompressor(), yanki = ac.createGain();
@@ -44,7 +45,7 @@ export function kanalKapali(ad, kapali) { if (!M) return; M[ad + "_"] = !kapali;
 // bulunulan yer değişince yankı yumuşakça değişir
 export function miksYer(yer) {
   if (!M) return; const ad = MEKAN[yer] ? yer : YERI[yer] || "oda"; if (ad === M.mek) return; M.mek = ad;
-  const { ac } = M, m = MEKAN[ad], c = ac.createConvolver(), g = ac.createGain(), t = ac.currentTime; c.normalize = true; c.buffer = iz(ac, m); g.gain.value = 0; g.gain.setTargetAtTime(m.pay * 2.2, t, .12);
+  const { ac } = M, m = MEKAN[ad], c = ac.createConvolver(), g = ac.createGain(), t = ac.currentTime; c.normalize = true; c.buffer = IZ.get(ad) || IZ.set(ad, iz(ac, m)).get(ad); g.gain.value = 0; g.gain.setTargetAtTime(m.pay * 2.2, t, .12);
   M.gonder.connect(c); c.connect(g); g.connect(M.yanki);
   const e = M.yk; M.yk = { c, g }; if (e) { e.g.gain.setTargetAtTime(0, t, .15); setTimeout(() => { try { M.gonder.disconnect(e.c); e.c.disconnect(); e.g.disconnect(); } catch (_) { /* zaten ayrılmış */ } }, 1500); }
 }

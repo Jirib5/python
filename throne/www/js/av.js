@@ -256,8 +256,8 @@ const bagText = bag => Object.entries(bag).map(([id, n]) => isEN ? GAME[id].name
 
 sceneExtras.push((sc, place) => {
   if (place !== "ahir") return null;
-  const m = mod(), why = flag("av") ? _t("Bugün ava çıktın. Atın da sen de yorgunsunuz; yarın yine.") : m < AV_FROM ? _t("Av sabah 06:00'da başlar.") : m > AV_TO ? _t("Hava kararmadan dönemezsin; av için geç oldu. Yarın sabah.") : "";
-  return { text: _t("🏹 Ava çık (2 saat)"), disabled: !!why, reason: why || _t("Murat Dağı'nın eteğindeki koruya. Ne çıkarsa vur; köylüye ve keçiye dikkat."), fn: () => intro(sc) };
+  const m = mod(), why = flag("av") ? _t("Bugün ava çıktın. Atın yorgun; yarın yine.") : m < AV_FROM ? _t("Av sabah 06:00'da başlar.") : m > AV_TO ? _t("Av için geç oldu. Yarın sabah git.") : "";
+  return { text: _t("🏹 Ava çık (2 saat)"), disabled: !!why, reason: why || _t("Murat Dağı'nın eteğine. Köylüye ve keçiye dikkat!"), fn: () => intro(sc) };
 });
 
 function intro(sc) {

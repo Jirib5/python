@@ -2,6 +2,7 @@
 // Yılda bir kez altın hokkasını bir resme sürükleyip yaldızlarsın: şan getirir, o olay kitapta altınla kalır. Kayıt: G.log[i].yl, G.court.yalAt
 import { _t } from "./i18n.js";
 import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
 import { MONTHS_TR } from "./world.js";
 import { person, bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
@@ -50,7 +51,7 @@ function minyatur(c, e, x, y, t, on, sur) {
   c.font = '700 11px Mulish, system-ui, sans-serif'; const L = satir(c, e.t, KW - 12), h = L.length * 13 + 5; kut(c, "rgba(40,10,14,.84)", 0, KH - h, KW, h); c.fillStyle = e.yl ? "#ffe27a" : "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; L.forEach((s, i) => c.fillText(s, KW / 2, KH - h + 9 + i * 13)); c.restore(); if (sur) { c.strokeStyle = "#ffd860"; c.lineWidth = 3; c.setLineDash([7, 5]); c.lineDashOffset = -t * 12; c.strokeRect(-2, -2, KW + 4, KH + 4); c.setLineDash([]); } c.restore();
 }
 function yaprak(c, g, y, t, sur, hd) { const R = resimler(g, y); R.forEach((e, i) => minyatur(c, e, KUTU[i][0], KUTU[i][1], t, U.sec === e, sur && !e.yl && (hd < 0 || hd === i))); for (let i = R.length; i < 4; i++) { const [x, z] = KUTU[i]; for (let k = 0; k < 6; k++) ciz(c, "rgba(130,84,40,.2)", 1.6, [[x + 14, z + 20 + k * 13], [x + KW - 14 - (k % 3) * 22, z + 20 + k * 13]]); } }
-const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: 1700 + s.length * 45 }; };
+const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const resimAt = (x, y) => KUTU.findIndex(([a, b]) => x > a - 3 && x < a + KW + 3 && y > b - 3 && y < b + KH + 3);
 function cevir(d) { const { g } = U.m, Y = yillar(g), i = Y.indexOf(yil(g)) + d; if (i < 0 || i >= Y.length) { sound("wood"); return de(200, 130, d < 0 ? _t("Kitabın ilk yaprağı.") : _t("Sonrası daha yazılmadı.")); } U.m.ac("vk-ver", "yil:" + Y[i]); }
 
@@ -67,7 +68,7 @@ export function vakaCiz(cv, c, w, h, t, g, ac) {
   const Z = U.soz; if (Z) { const v = now - Z.t; if (v > Z.n) U.soz = null; else bubble(c, clamp(Z.x, 96, 304), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, v / 160, (Z.n - v) / 300), 12.5); } c.restore();
   if (!cv.dataset.vk) { cv.dataset.vk = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };
     cv.addEventListener("pointerdown", e => { const [x, y] = q(e); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } U.el = { x, y, x0: x, y0: y, hok: Math.hypot(x - HOKKA[0], y - HOKKA[1] + 4) < 25 && yaldizVar(U.m.g) }; });
-    cv.addEventListener("pointermove", e => { const E = U.el; if (!E) return; [E.x, E.y] = q(e); if (!E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { E.mov = 1; if (E.hok) U.ogr = 1; sound(E.hok ? "tik" : "page"); } });
+    cv.addEventListener("pointermove", e => { const E = U.el; if (!E) return; [E.x, E.y] = q(e); if (!E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { E.mov = 1; U.soz = null; if (E.hok) U.ogr = 1; sound(E.hok ? "tik" : "page"); } });
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (E.mov && E.hok) { const i = resimAt(x, y), r = resimler(G, yil(G))[i]; if (r) { U.yer = KUTU[i]; return B("vk-ver", "yaldiz:" + G.log.indexOf(r)); } return sound("wood"); } if (E.mov) { const d = x - E.x0; if (Math.abs(d) > 40) cevir(d < 0 ? 1 : -1); return; }
       if (Math.hypot(x - HOKKA[0], y - HOKKA[1] + 4) < 25) { sound("tik"); return de(200, 220, yaldizVar(G) ? _t("Altını bir resme götür: şanın artar.") : _t("Altın yılda bir kez ezilir.")); } if (y > 262) return cevir(x < 200 ? -1 : 1); const i = resimAt(x, y), r = resimler(G, yil(G))[i]; if (r) { titre(10); return B("vk-ver", "sec:" + G.log.indexOf(r)); } }); }
@@ -83,7 +84,7 @@ export function vakaSayfa(g) {
 }
 export const vakaTut = () => !!(U.el && U.el.mov);
 export const vakaBirak = () => { U.el = null; U.soz = null; U.y = null; };
-export function vakaYil(y) { if (y === U.y) return; U.flip = { t: performance.now(), d: y > U.y ? 1 : -1 }; U.y = y; U.sec = null; }
+export function vakaYil(y) { if (y === U.y) return; U.flip = { t: performance.now(), d: y > U.y ? 1 : -1 }; U.y = y; U.sec = null; U.soz = null; }
 export const vakaSec = (g, i) => { const e = g.log[i]; U.sec = U.sec === e ? null : e; };
 export function vakaOldu(g, i) { U.at.yaldiz = performance.now(); U.sec = g.log[i]; const k = resimler(g, yil(g)).indexOf(g.log[i]); if (k >= 0) U.yer = KUTU[k]; }
 window.__vk = { U, KUTU, HOKKA, yillar, resimler };

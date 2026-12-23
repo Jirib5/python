@@ -2,11 +2,12 @@
 // Ulufe üç ayda bir dağıtılır; geciken ya da bozuk akçeyle ödenen ulufe kazan kaldırtır.
 // Yeni kanunlar Şeyhülislam'ın fetvasını ister; ulemayla aran ne kadar iyiyse fetva o kadar kolay çıkar.
 import { _t, yuzde } from "./i18n.js";
+import { ek } from "./ek.js";
 import { monthIdx, logEv, incomeBase, fmtN } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, alivePashas, PASHAS } from "./court.js";
 import { kapali, satir, bedel } from "./pano.js";
-import { esc } from "./util.js";
+import { esc, sayi } from "./util.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const roll = p => Math.random() < p;
@@ -69,7 +70,7 @@ function kazanScene(g) {
 function fetvaScene(g, law) {
   const C = g.court, U = C.ulema, ch = fetvaChance(g, law);
   return { bg: "divan", t: _t`Fetva: ${law.t}`, who: ["seyhulislam", ...(C.sadr && PASHAS[C.sadr] ? [C.sadr] : [])],
-    x: _t`${law.x}\n\nKanun ilan edilmeden önce Şeyhülislam ${U.seyh.name}'den fetva istenir. Ulemayla ilişkin ve Şeyhülislam'ın meşrebi cevabı belirler.`,
+    x: _t`${law.x}\n\nKanun ilan edilmeden önce Şeyhülislam ${ek(U.seyh.name, "den")} fetva istenir. Ulemayla ilişkin ve Şeyhülislam'ın meşrebi cevabı belirler.`,
     adv: [["seyhulislam", U.seyh.tutum === "muhafazakar" ? _t("Kanun-ı kadîmi değiştirmek kolay iş değildir, padişahım. Gerekçeleri dinleyelim.") : U.seyh.tutum === "saray" ? _t("Padişahımızın maslahatı neyse, şer-i şerife aykırı olmadıkça biz de onu görürüz.") : _t("Halkın maslahatına uygunsa, şeriat yol bulur.")]],
     ch: [
       { t: _t("Fetva iste"), chance: ch, main: true, fx: (g, ok) => { U.ask[law.id] = monthIdx(g); if (ok) { U.laws[law.id] = monthIdx(g); U.rel = clamp(U.rel + 2, 0, 100); logEv(g, law.t, _t`Şeyhülislam fetva verdi; kanun ilan edildi.`, "hukumdar", ["osm"]); return _t`"Olur." Tek kelimelik fetva divanda okundu. ${law.t} artık devletin kanunudur.`; }
@@ -219,7 +220,7 @@ export function ocakHtml(g) {
   }).join("") + `</div>`;
   const K = C.kul;
   h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3>`;
-  if (!K) h += `<p class="pn-not">${esc(_t`Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam. Yaklaşık ${Math.ceil(KULLIYE.reduce((s, x) => s + x.mo, 0) / (g.y < 1588 ? 1.25 : 1))} ay sürer, toplam ${KULLIYE.reduce((s, x) => s + scaledCost(g, x.cost), 0)} bin altın tutar. Para her bölüm bitince ödenir; halk ve ulema her ay biraz daha memnun olur.`)}</p><div class="hm-mas">${KUL_CITY.filter(p => g.owner[p] === "osm" && PROV[p]).map(p => b(esc(_t`${KUL_IN[p]} temel at`), "kulliye:" + p)).join("")}</div>`;
+  if (!K) h += `<p class="pn-not">${esc(_t`Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam. Yaklaşık ${Math.ceil(KULLIYE.reduce((s, x) => s + x.mo, 0) / (g.y < 1588 ? 1.25 : 1))} ay sürer, toplam ${sayi(KULLIYE.reduce((s, x) => s + scaledCost(g, x.cost), 0))} bin altın tutar. Para her bölüm bitince ödenir; halk ve ulema her ay biraz daha memnun olur.`)}</p><div class="hm-mas">${KUL_CITY.filter(p => g.owner[p] === "osm" && PROV[p]).map(p => b(esc(_t`${KUL_IN[p]} temel at`), "kulliye:" + p)).join("")}</div>`;
   else {
     const city = PROV[K.p] ? PROV[K.p].name : K.p;
     h += `<div class="hk-adl"><b>${esc(city)}</b>${K.done ? ` <em class="hk-lak ok">${esc(_t("Tamamlandı"))}</em>` : ""}<div class="kl-parts">` + KULLIYE.map(x => {

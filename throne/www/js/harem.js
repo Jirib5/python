@@ -2,6 +2,7 @@
 // Çocuklar doğar, büyür, hocalarını sen seçersin; şehzadeler sancağa çıkar, sultanlar paşalara verilir.
 // Haremin huzuru masrafa ve senin kararlarına bağlıdır; huzursuz harem entrika doğurur.
 import { _t } from "./i18n.js";
+import { ek } from "./ek.js";
 import { kapali, satir, bedel } from "./pano.js";
 import { kizSurgun } from "./kizlar.js";
 import { monthIdx, logEv, declare, addArmy, atWar } from "./realm.js";
@@ -99,7 +100,7 @@ function hasekiDies(g, H, birth) {
   const S = H.haseki; S.alive = false; H.hasekiAt = monthIdx(g); H.huzur = clamp(H.huzur - 10, 0, 100);
   logEv(g, _t`Haseki ${S.name} vefat etti`, birth ? _t("Doğumdan sonra ateşi düşmedi.") : _t("Kısa bir hastalığın ardından vefat etti."), "hukumdar", ["osm"]);
   return { bg: "gece", t: _t`Haseki ${S.name}`, who: ["hekim"],
-    x: (birth ? _t`Doğumun üçüncü gecesi ${S.name}'in ateşi düşmedi. Ebeler sustu, hekimbaşı başını eğdi.` : _t`${S.name} birkaç gün süren bir hastalığın ardından vefat etti.`) + _t(" Çocukların annesiz kaldı; harem bir anda sessizleşti."),
+    x: (birth ? _t`Doğumun üçüncü gecesi ${ek(S.name, "in")} ateşi düşmedi. Ebeler sustu, hekimbaşı başını eğdi.` : _t`${S.name} birkaç gün süren bir hastalığın ardından vefat etti.`) + _t(" Çocukların annesiz kaldı; harem bir anda sessizleşti."),
     ch: [{ t: _t("Onu Valide'nin yanına defnettir"), main: true, fx: g => { fx.pres(g, 1); return _t("Kırk gün boyunca haremde hatim okundu. Çocuklarını Valide Sultan bağrına bastı."); } },
       { t: _t("Adına bir çeşme yaptır"), cost: 6, fx: g => { const A = g.court.adl; if (A) A.mod.reaya = clamp(A.mod.reaya + 3, -30, 30); return _t("Üsküdar'da onun adını taşıyan bir çeşme akmaya başladı."); } }] };
 }

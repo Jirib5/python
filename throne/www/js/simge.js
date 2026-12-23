@@ -1,7 +1,9 @@
 // Küçük simgeler (1.57): her düğmenin yanında ne iş olduğunu gösteren altın çizgili bir simge; kişiyse o kişinin yüzü.
 import { hasTalker, drawTalker } from "./talker.js";
+import { sozSimge, kararSoz } from "./simgesoz.js";
 
 const Y = {
+  onay: '<path d="M4 13l5 6L20 5"/>',
   kilit: '<path d="M5 11h14v10H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v3"/>',
   konus: '<path d="M4 5h16v10h-9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   kitap: '<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v13"/><path d="M6 9h3M6 12h3M15 9h3M15 12h3"/>',
@@ -54,20 +56,8 @@ const Y = {
   baklava: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8l4 4-4 4-4-4z"/>',
 };
 export const simgeSvg = (ad, cls = "") => `<svg class="sm${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${Y[ad] || Y.baklava}</svg>`;
-// yazıdan simge: ilk uyan kazanır (Türkçe ve İngilizce)
-const KURAL = [
-  [/huzuruna çık|before your father/i, "tac"], [/^baklava$/i, "baklava"], [/böreği|börek|tandır|zerde|pilav|keşkek|sarma|çorbası|soup|pilaf|vine leaves/i, "tabak"], [/^\s*★/, "yildiz"], [/Vazgeç|^Geri|Never ?mind|^Back/i, "geri"], [/^Ayrıl|çık$|^Leave/i, "cik"],
-  [/\bzar\b|mangala|dice/i, "zar"], [/düello|kılıç|cirit|duel|sword|javelin/i, "kilic"], [/\bok\b|okmeydan|okçu|archery|arrow|\bbow\b/i, "ok"], [/🏹|\bava\b|\bavı?\b|avlan|hunt/i, "av"],
-  [/tımar|kaşağı|groom/i, "firca"], [/yulaf|arpa|yemle|oats|barley/i, "yem"], [/koşu|\bat\b|atlar|kırat|\bbin\b|horse|\bride\b|race/i, "at"], [/koş|\brun\b/i, "kos"],
-  [/defter|kitap|\boku\b|okuma|siyâset|book|read|ledger/i, "kitap"], [/mektup|yolla|letter|send/i, "mektup"], [/harita|\bmap\b/i, "harita"], [/yatağ|uyu|\bbed\b|sleep/i, "yatak"], [/sedir|uzan|dinlen|\brest\b|lie down/i, "sedir"], [/gardırop|gardırob|kaftan|giyin|wardrobe/i, "kaftan"],
-  [/ağlı|crying|weep/i, "goz"], [/tarif|recipe/i, "kitap"], [/pişir|yemeğin sırrı|cook|secret of a dish/i, "kazan"], [/öğün|pide|\bye\b|yemek|baklava|çorba|kebap|şerbet|\bmeal|\beat\b|bread/i, "tabak"], [/sofra|dinner|table/i, "sofra"],
-  [/satranç|akıl oyunu|chess|mind game|riddle/i, "satranc"], [/hediye|gift/i, "hediye"], [/akçe|rüşvet|satın|bribe|\bbuy\b/i, "kese"],
-  [/hekim|şurup|muayene|\bot(lar|u)|hasta|physician|syrup|herb|patient/i, "sifa"], [/hamam|terle|yıka|göbek taş|\bbath|sweat|wash/i, "hamam"], [/namaz|cami|dua|pray|mosque/i, "cami"], [/divan|arzuhal|council|petition/i, "divan"],
-  [/dinle|gizlice|kulak|eavesdrop|listen/i, "kulak"], [/keşfet|\bara\b|sessizce|gözle|izle|explore|search|watch/i, "goz"], [/bahçe|çiçek|lale|garden|flower|tulip/i, "lale"], [/yürü|dolaş|gez|walk|stroll/i, "ayak"],
-  [/gece|fener|night|lantern/i, "fener"], [/ney|saz|şiir|beyit|gazel|\bflute|poem|couplet/i, "ney"], [/sandık|heybe|chest/i, "sandik"], [/gemi|\bship/i, "gemi"], [/taht|padişah|throne|sultan/i, "tac"], [/yaz\b|write/i, "kalem"], [/kapı|gir\b|\bdoor\b|enter/i, "kapi"], [/sır|ipucu|secret|clue|hint/i, "sir"],
-  [/konuş|sohbet|\bsor\b|söyle|anlat|\btalk|\bask\b|chat|tell|say/i, "konus"],
-];
-export function simgeAd(m) { const s = String(m); for (const [re, ad] of KURAL) if (re.test(s)) return ad; return /^["“]/.test(s.trim()) ? "konus" : "baklava"; }
+// yazıdan simge: söz listeleri simgesoz.js'te, her dil için ayrı
+export const simgeAd = m => sozSimge(m) || "baklava";
 // kişinin yüzü: bir kez çizilir, saklanır
 const YUZ = {};
 export function yuzUrl(id) {
@@ -78,11 +68,5 @@ export function yuzUrl(id) {
 export function simge(metin, kisi) { const u = kisi && yuzUrl(kisi); return u ? `<i class="sm-k yz"><img alt="" src="${u}"></i>` : `<i class="sm-k">${simgeSvg(simgeAd(metin))}</i>`; }
 
 // saltanat kararları: önce sözün kendisi, o da yetmezse en ağır etkisi simgeyi belirler
-const KARAR = [
-  [/kısas|kadı|adalet|hüküm|mahkeme|kanun|judge|law|justice/i, "terazi"], [/soruştur|sorgu|takip|araştır|teftiş|müfettiş|gözle|investigate|question|inspect|follow|watch/i, "goz"], [/azlet|sürgün|kov|görevden|yerine|dismiss|exile|banish|replace/i, "cik"],
-  [/tahkim|onar|yaptır|inşa|kur\b|\byap\b|repair|build|fortify/i, "cekic"], [/beklet|bekle\b|ertele|erteley|sonra|şimdilik|zamana|şimdi değil|not now|wait|delay|postpone|for now/i, "kumsaati"], [/ambar|zahire|buğday|ekmek|öşür|öşrün|tohum|grain|bread|seed|wheat/i, "basak"],
-  [/affet|bağışla|aman ver|merhamet|serbest|barış|sulh|uzlaş|forgive|pardon|free|peace|mercy/i, "lale"], [/hücum|saldır|savaş|sefer|asker|ordu|ocağ|yeniçeri|cezalandır|idam|attack|war|campaign|army|janissar|punish|execute/i, "kilic"], [/kale\b|kaley|\bsurlar|savun|koru|himaye|wall|defen|protect/i, "kalkan"],
-  [/gemi|donanma|kadırga|reis|levent|ship|fleet|galley/i, "gemi"], [/vakıf|medrese|ulema|şeyh|mevl|efendi|endowment|sheikh|scholar/i, "cami"], [/elçi|kabul|ahid|envoy|treaty|audience/i, "mektup"], [/öde|ver\b|hil'at|bahşiş|ihsan|altın|vergi|haraç|ulufe|pay\b|gold|tax|tribute|grant/i, "kese"], [/reddet|geri çevir|hayır|refuse|reject|\bno\b/i, "geri"], [/şenlik|düğün|tören|sikke|festival|ceremony|wedding|coin/i, "yildiz"],
-];
 const ETKI = { gold: "kese", nizam: "terazi", halk: "lale", pres: "yildiz", ocak: "kilic", ordu: "kilic", asker: "kilic", reaya: "basak", esnaf: "kese", ulema: "cami", saray: "kapi", savas: "kilic", baris: "lale" };
-export function kararSimge(m, etki) { for (const [re, ad] of KARAR) if (re.test(m)) return ad; const g = simgeAd(m); if (g !== "baklava") return g; return etki ? ETKI[etki] || (etki[0] === "u" ? "mektup" : "tac") : "divan"; }
+export function kararSimge(m, etki) { const g = kararSoz(m) || sozSimge(m); if (g) return g; return etki ? ETKI[etki] || (etki[0] === "u" ? "mektup" : "tac") : "divan"; }

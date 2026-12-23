@@ -179,7 +179,7 @@ export const setLoc = l => { S.p.loc = l; };
 export const restRemaining = () => Math.max(0, C.DAY_REST_LIMIT - S.p.restUsed);
 export function restBlock(minutes) {
   if (S.p.state !== "uyanik") return _t("Şu an başka bir şeyle meşgulsün.");
-  if (!isBetween(C.DAYTIME_FROM, C.DAYTIME_UNTIL)) return _t("Gündüz dinlenmesi 05:00 ile 21:00 arasında yapılır. Gece için yatağa gidebilirsin.");
+  if (!isBetween(C.DAYTIME_FROM, C.DAYTIME_UNTIL)) return _t("Gündüz dinlenmesi 05:00–21:00 arası. Gece yatağa git.");
   if (restRemaining() <= 0) return _t("Bugünkü 30 dakikalık gündüz dinlenme hakkını kullandın.");
   if (minutes > restRemaining()) return _t("Bugün yalnızca ") + restRemaining() + _t(" dakika daha dinlenebilirsin.");
   return "";
@@ -214,7 +214,7 @@ export async function gec(minutes) {
 export function gecDur() { if (R.gec) finishSpend(); }
 export function sleepBlock() {
   if (S.p.state !== "uyanik") return _t("Şu an başka bir şeyle meşgulsün.");
-  if (!isBetween(C.BED_FROM, C.BED_UNTIL)) return _t("Yatağa 20:00'den sonra gidebilirsin. Gündüz için kısa dinlenme var.");
+  if (!isBetween(C.BED_FROM, C.BED_UNTIL)) return _t("20:00'den sonra yatabilirsin. Gündüz sedire uzan.");
   return "";
 }
 export function sleepOptions() {
@@ -306,7 +306,7 @@ export function meet(id) {
   if (isKnown(id)) return;
   S.w.known[id] = true;
   const c = CHAR[id];
-  journal(c.name + _t(" ile tanıştın (") + lower(c.role) + ").", "olay");
+  journal(_t`${c.name} ile tanıştın (${lower(c.role)}).`, "olay");
 }
 const schedule = id => (id === "baba" && fatherAway()) ? (S.w.chapter >= 3 ? CHAR.baba.sultanSch : CHAR.baba.awaySch) : CHAR[id].sch;
 const block = id => schedule(id).find(b => mod() >= b[0] && mod() < b[1]) || [0, 0, "", _t("Bilinmiyor"), 0];

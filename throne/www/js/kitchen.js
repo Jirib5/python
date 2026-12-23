@@ -86,21 +86,21 @@ sceneExtras.push((sc, place) => {
   const ate = flag("mutfak_ogun"), now = mod(), menu = MEALS.filter(x => now >= x.from && now < x.to);
   out.push({
     text: _t("Bir öğün ye"), disabled: ate || fasting() || !menu.length,
-    reason: ate ? _t("Bugün mutfakta öğününü yedin. \"Fazlası mideyi yorar, şehzadem.\"") : fasting() ? _t("Ramazan: oruçlusun. İftar akşam sofrasında.") : !menu.length ? _t("Şu vakit ocaklar boş.") : _t("Her yemek başka bir güç verir."),
+    reason: ate ? _t("Bugün yedin. \"Fazlası mideyi yorar, şehzadem.\"") : fasting() ? _t("Ramazan: oruçlusun. İftar akşam sofrasında.") : !menu.length ? _t("Şu vakit ocaklar boş.") : _t("Her yemek başka bir güç verir."),
     fn: () => mealMenu(sc, menu),
   });
   // tarif öğren
   const left = RECIPES.filter(r => !knowsRecipe(r.id));
   if (left.length) out.push({
     text: _t("Hüseyin Usta'dan bir tarif öğren (45 dk)"), disabled: flag("mutfak_tarif"),
-    reason: flag("mutfak_tarif") ? _t("Hüseyin Usta bugün bir tarif öğretti; ikincisine kazanlar müsait değil.") : _t("Ocağın başına sen geçersin."),
+    reason: flag("mutfak_tarif") ? _t("Bugün bir tarif öğrendin. İkincisi yarına.") : _t("Ocağın başına sen geçersin."),
     fn: () => learnMenu(sc, left),
   });
   // pişir
   const known = RECIPES.filter(r => knowsRecipe(r.id));
   if (known.length) out.push({
     text: _t("Bildiğin bir yemeği pişir (40 dk)"), disabled: flag("mutfak_pisir"),
-    reason: flag("mutfak_pisir") ? _t("Bugün bir kez pişirdin.") : _t("Pişirdiğin yemek heybene girer; birine hediye edebilirsin."),
+    reason: flag("mutfak_pisir") ? _t("Bugün bir kez pişirdin.") : _t("Pişirdiğin heybene girer; hediye edebilirsin."),
     fn: () => cookMenu(sc, known),
   });
   return out;
@@ -148,7 +148,7 @@ async function learn(sc, r) {
   const o = await ocakAc(r); if (!o) return sc.menu();
   if (r.need) take(r.need);
   setFlag("mutfak_tarif"); const n = o.yildiz === 3 ? 2 : 1;
-  const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 45, kind: "zihinsel", mental: 2, physical: 3, traits: { sabir: .2 + o.yildiz * .08, gozlem: .1 + o.yildiz * .07 }, rep: "mutfak", hemen: true, live: false });
+  const res = await sc.run({ title: _t`${r.name} pişiriyorsun`, minutes: 45, kind: "zihinsel", mental: 2, physical: 3, traits: { sabir: .2 + o.yildiz * .08, gozlem: .1 + o.yildiz * .07 }, rep: "mutfak", hemen: true, live: false });
   recipes()[r.id] = 1; S.w.inv[r.dish] = (S.w.inv[r.dish] || 0) + n; addCounter("tarif");
   journal(_t("Hüseyin Usta'dan tarif öğrendin: ") + r.name + ".", "bilgi", ["mutfak"]);
   sc.after([_t("Hüseyin Usta: \"Ocağa alışırsınız, şehzadem. Yine de yenir.\""), _t("Hüseyin Usta kaşığı yalıyor: \"Eliniz yatkın, şehzadem.\""), _t("Hüseyin Usta gözlerini kapatıyor: \"Maşallah! Bunu ben bile böyle yapamam.\"")][o.yildiz - 1] + "\n\n" + r.name + (n > 1 ? _t(": iki kap heybende.") : _t(": bir kap heybende.")), res);
@@ -166,7 +166,7 @@ async function cook(sc, r) {
   setFlag("mutfak_pisir");
   const ing = ITEMS.find(i => i.ing === r.id && has(i.id));
   if (ing) take(ing.id);
-  const res = await sc.run({ title: r.name + _t(" pişiriyorsun"), minutes: 40, kind: "zihinsel", mental: 2, physical: 2, traits: { sabir: .1 + o.yildiz * .05 }, rep: "mutfak", hemen: true, live: false });
+  const res = await sc.run({ title: _t`${r.name} pişiriyorsun`, minutes: 40, kind: "zihinsel", mental: 2, physical: 2, traits: { sabir: .1 + o.yildiz * .05 }, rep: "mutfak", hemen: true, live: false });
   const n = ing ? 2 : 1;
   S.w.inv[r.dish] = (S.w.inv[r.dish] || 0) + n;
   journal(_t("Mutfakta pişirdin: ") + r.name + ".", "olay", ["mutfak"]);

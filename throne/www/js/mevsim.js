@@ -169,7 +169,7 @@ export function mevsimAct(g, kind) {
   }
   if (kind === "narh") { M.narh = !M.narh; return { text: M.narh ? _t("Narh konuldu: ekmek ve et fiyatı devlet eliyle sabitlendi.") : _t("Narh kaldırıldı; fiyatlar serbest.") }; }
   if (kind === "tagsis") {
-    if (now - M.ownTag < 24) return { err: _t("Akçenin ayarı yakın zamanda düşürüldü. Bir daha denemek kıyamet koparır.") };
+    if (now - M.ownTag < 24) return { err: _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar.") };
     const gain = Math.round(incomeBase(g, "osm") * 2.5); k.gold += gain; M.ownTag = now; C.flags.tagsis = now; M.tagT = now; M.ayar = Math.max(40, M.ayar - 15);
     C.nizam = clamp(C.nizam - 4, 0, 100); mod(g, "esnaf", -6); note(g, _t("Akçenin ayarı düşürüldü"));
     logEv(g, _t("Tağşiş"), _t("Darphane daha hafif, daha bakırlı akçe basmaya başladı."), "olay", ["osm"]);
@@ -209,7 +209,7 @@ export function mevsimHtml(g) {
     <p class="rw-tip">${esc(_t("Amerika'dan gelen gümüş akçenin değerini yavaşça eritiyor. Pahalılık halkı, esnafı ve ulufesi eriyen askeri kızdırır; ulufe gideri de fiyatlarla birlikte artar."))}</p></div>
     <div class="pn-satlar">`
     + satir("🏷", _t("Narh (fiyat sınırı)"), M.narh ? _t("Yürürlükte") : _t("Yok"), b(esc(M.narh ? _t("Narhı kaldır") : _t("Narh koy")), "narh", M.narh), _t("Fiyatlar yavaşlar, halk sevinir; esnaf kızar, muhtesiplerin rüşveti artar."))
-    + satir("⬇", _t("Tağşiş (akçeyi hafiflet)"), _t`Hazineye hemen ${Math.round(incomeBase(g, "osm") * 2.5)} bin altın girer`, b(esc(_t("Hafiflet")), "tagsis", false, now - M.ownTag < 24 && _t("Akçenin ayarı yakın zamanda düşürüldü. Bir daha denemek kıyamet koparır.")), _t("Ama fiyatlar hızlanır; esnaf ve asker kızar, nizam düşer."))
+    + satir("⬇", _t("Tağşiş (akçeyi hafiflet)"), _t`Hazineye hemen ${Math.round(incomeBase(g, "osm") * 2.5)} bin altın girer`, b(esc(_t("Hafiflet")), "tagsis", false, now - M.ownTag < 24 && _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar.")), _t("Ama fiyatlar hızlanır; esnaf ve asker kızar, nizam düşer."))
     + satir("⬆", _t("Tashih (akçeyi düzelt)"), _t("Akçenin ayarı 10 artar"), b(esc(_t("Düzelt")) + bedel(scaledCost(g, 30)), "tashih", false, M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : now - M.tasT < 12 && _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle.")), _t("Esnaf ve asker rahatlar, nizam artar."))
     + `</div>`;
   if (M.last.length) h += `<h3 class="hk-h">${esc(_t("Son olaylar"))}</h3><div class="hk-log">${M.last.map(l => `<p>${esc(l.t)}</p>`).join("")}</div>`;

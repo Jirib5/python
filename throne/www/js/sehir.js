@@ -26,7 +26,7 @@ const nextOf = (arr, key) => { const w = W(), i = (w[key] || 0) % arr.length; w[
 export const SEHIR_FROM = 480, SEHIR_LAST = 1020, SEHIR_UNTIL = 1080;
 export const sehirBlock = () => {
   if (flag("sehir_gun")) return _t("Bugün şehre bir kez indin. Muhafızlar ikinci kez çıkmana razı olmaz.");
-  if (!isBetween(SEHIR_FROM, SEHIR_LAST)) return mod() < SEHIR_FROM ? _t("Şehir kapıları 08:00'de açılır; muhafızlar o zamana kadar bekletir.") : mod() < SEHIR_UNTIL ? _t("Akşama az kaldı. Muhafızlar seni şehre çıkarmaz; akşam ezanından önce dönmek gerek.") : _t("Akşam oldu, şehir kapıları kapandı. Şehre sabah inebilirsin.");
+  if (!isBetween(SEHIR_FROM, SEHIR_LAST)) return mod() < SEHIR_FROM ? _t("Şehir kapıları 08:00'de açılır.") : mod() < SEHIR_UNTIL ? _t("Akşama az kaldı. Muhafızlar seni şehre çıkarmaz.") : _t("Şehir kapıları kapandı. Sabah inebilirsin.");
   if (S.p.health < 35) return _t("Hastasın. Hekim Mahmud Efendi saraydan çıkmana izin vermez.");
   return "";
 };
@@ -36,7 +36,7 @@ sceneExtras.push((sc, place) => {
   if (place !== "avlu") return null;
   const why = sehirBlock();
   return { text: _t("Muhafızlarla şehre in (20 dk)"), main: !why && !W().n, disabled: !!why,
-    reason: why || _t("Kütahya çarşısı, Ulu Cami ve kervansaray. Akşam ezanından önce dönmelisin."),
+    reason: why || _t("Çarşı, Ulu Cami, kervansaray. Akşam ezanından önce dön."),
     fn: async () => {
       const first = !W().n;
       const r = await sc.run({ title: _t("Şehre iniyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { dayaniklilik: .05 } });
@@ -215,11 +215,11 @@ SCENES.sehir = () => {
     const open = isBetween(480, 1080), w = W(), out = [];
     out.push(flag("sehir_gez") ? lock(_t("Dükkânları gez"), _t("Çarşıyı bugün baştan sona dolaştın."))
       : { text: _t("Dükkânları gez (20 dk)"), main: true, fn: gez });
-    if (open) out.push({ text: _t("Bir dükkâna gir"), fn: alis, reason: _t("Altı dükkân; mallar yalnız burada satılır. Resimdeki dükkâna dokunarak da girebilirsin.") });
+    if (open) out.push({ text: _t("Bir dükkâna gir"), fn: alis, reason: _t("Altı dükkân. Resimdeki dükkâna dokunarak da girebilirsin.") });
     out.push(flag("sehir_musa") ? lock(_t("Attar Musa'yla sohbet et"), _t("Musa'nın bugün müşterisi çok."))
       : { text: _t("Attar Musa'yla sohbet et (15 dk)"), fn: musa, disabled: !open, reason: open ? "" : _t("Dükkân kapalı.") });
     if (open && !flag("sehir_teftis") && dayIndex() - (w.tefDay ?? -9) >= 3)
-      out.push({ text: _t("★ Muhtesibin teftişine katıl (30 dk)"), fn: teftis, reason: _t("Çarşının ölçüsünü, tartısını denetleyen muhtesip bugün turda.") });
+      out.push({ text: _t("★ Muhtesibin teftişine katıl (30 dk)"), fn: teftis, reason: _t("Ölçüyü, tartıyı denetleyen muhtesip bugün turda.") });
     if (w.ali === 1 && !flag("sehir_ali")) out.push({ text: _t("★ Simitçi çırağı Ali'yle konuş (10 dk)"), fn: aliKonus });
     if (w.ali >= 2 && !flag("sehir_ali")) out.push({ text: _t("Ali'den şehrin haberlerini al (10 dk)"), fn: aliHaber, reason: _t("Musa'nın çırağı artık çarşının kulağı.") });
     return out;
@@ -273,7 +273,7 @@ SCENES.sehir = () => {
       return { text: it.name + " · " + p + _t(" akçe") + (n && !own ? " (" + n + ")" : ""), disabled: akce() < p || !!nb || own,
         reason: own ? _t("Sende var.") : nb || it.info,
         fn: () => { pay(p); S.w.inv[it.id] = n + 1; S.w.counters.alisveris = (S.w.counters.alisveris || 0) + 1; hooks.sound && hooks.sound("coin");
-          journal(D.name + _t(": ") + it.name + _t(" aldın (") + p + _t(" akçe)."), "olay", ["alisveris", "sehir"]);
+          journal(_t`${D.name}: ${it.name} aldın (${p} akçe).`, "olay", ["alisveris", "sehir"]);
           sc.setText(_t("Heybene koydun: ") + it.name + "."); setTimeout(() => R_ok() && dukkan(id), 0); } };
     });
     sc.setText(D.hi + "\n\n" + _t("Kesende ") + akce() + _t(" akçe var.") + (W().musa >= 3 ? _t(" Musa'nın dostluk fiyatı: her şey beşte bir ucuz.") : ""));

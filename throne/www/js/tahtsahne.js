@@ -57,7 +57,7 @@ function gelir(c, t, fs) {
 export function sahneCiz(cv, ctx, w, h, t, g, o) {
   S.ac = o.ac; S.is = o.is; bagla(cv);
   const s = Math.min(h / 560, Math.max(w / 820, h / 760)), v = S.v = { s, ox: w / 2 - 500 * s, oy: h - 700 * s }, dt = Math.min(0.05, Math.max(0, t - S.son)); S.son = t; S.t = t;
-  kadro(g); tahtCiz(ctx, w, h, t, g, v);
+  kadro(g); tahtCiz(ctx, w, h, t, g, v, o.dk);
   const m = monthIdx(g), gold = Math.round(g.c.osm.gold); if (S.altin != null && m !== S.ay && gold > S.altin && !azHareket()) S.para = { t0: t, n: gold - S.altin }; if (m !== S.ay || S.altin == null) { S.ay = m; S.altin = gold; } else if (!S.para) S.altin = gold;
   const c = ctx, fs = Math.max(17, 11.5 / s); c.save(); c.translate(v.ox, v.oy); c.scale(s, s);
   if (S.para) gelir(c, t, fs);

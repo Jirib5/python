@@ -1,5 +1,6 @@
 // Saraydaki mekânların sahneleri: odan, annenin dairesi, hamam, ders, kütüphane, talim, ahır, avlu, selamlık.
-import { _t, LOC, isEN, yuzde } from "./i18n.js";
+import { _t, LOC, isEN, yuzde, ord } from "./i18n.js";
+import { ek } from "./ek.js";
 import { C, CHAR, PLACES, BOOKS, TRAITS, WEEKDAYS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
@@ -132,9 +133,9 @@ SCENES.oda = () => {
       const s = sleepBlock(), r = restBlock(5);
       const sentToday = flag("mektup_yazildi");
       return [
-        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün zaten bir mektup gönderdin. Ulak yarın yine gelir.") : "" },
+        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün mektup gönderdin. Ulak yarın yine gelir.") : "" },
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
-        { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Âl-i Osman'ın memleketleri ve komşuları.") },
+        { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Osmanlı ülkesi ve komşuları.") },
         { text: _t("Sedire uzan"), fn: restMenu, disabled: !!r, reason: r || _t("Ne kadar uzanacağını seç (en çok ") + restRemaining() + _t(" dk)") },
         { text: _t("Yatağa yat"), fn: bed, disabled: !!s, reason: s },
       ];
@@ -262,7 +263,7 @@ SCENES.anne = () => {
       const ok = here("anne", "anne");
       const talked = flag("anne_sohbet");
       const list = [{ text: _t("Annenle sohbet et (20 dk)"), fn: talk, disabled: !ok || talked, reason: !ok ? _t("Annen şu an görüşemiyor.") : talked ? _t("Bugün annenle zaten uzun uzun konuştun.") : "" }];
-      if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: _t("Babamı sor (10 dk)"), fn: askFather, disabled: flag("anne_babasor"), reason: flag("anne_babasor") ? _t("Annen bugün bu konuyu kapattı. Yarın yeniden sorabilirsin.") : _t`Gereken güven: 60 · şu anki: ${Math.floor((S.w.rels.anne || {}).guven || 0)}` });
+      if (ok && ch() === 2 && !c().ipucu_anne) list.push({ text: _t("Babamı sor (10 dk)"), fn: askFather, disabled: flag("anne_babasor"), reason: flag("anne_babasor") ? _t("Annen bu konuyu kapattı. Yarın yine sor.") : _t`Gereken güven: 60 · şu anki: ${Math.floor((S.w.rels.anne || {}).guven || 0)}` });
       if (ok && ch() === 3 && !c().anne_haber) list.push({ text: _t("Annenin yanına otur, onu dinle (30 dk)"), fn: listen, main: true });
       if (isBetween(480, 1140)) list.push(informantChoice(sc, "kethuda", sc.after, KETHUDA));
       // Sofra burada kurulur: buradayken doğrudan katıl
@@ -393,7 +394,7 @@ SCENES.kutuphane = () => {
       informantChoice(sc, "abdi", sc.after, ABDI),
       here("hoca", "kutuphane") && !flag("hoca_soru") ? { text: _t("Hocanla sohbet et (15 dk)"), fn: () => hocaChat(sc), small: true } : null,
       ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red && !c().abdi_defter ? { text: _t("Abdi Efendi'ye kayıp defteri sor (10 dk)"), fn: askAbdi, small: true } : null,
-      ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda bir yerde olmalı.") } : null,
+      ch() === 2 && c().katip_defter === 1 && !c().ipucu_katip && !c().katip_red ? { text: _t("Kâtibin kayıp defterini ara (30 dk)"), fn: findLedger, disabled: flag("defter_ara"), reason: flag("defter_ara") ? _t("Bugün raflarda aradın. Yarın başka raflara bakarsın.") : _t("Mehmed Efendi'nin tımar defteri buralarda olmalı.") } : null,
     ],
   });
   // Kitaplar rafta dizili: büyük kitaplık açılır, kitaba dokununca raftan çekilir ve açılır (shelf.js).
@@ -429,7 +430,7 @@ SCENES.kutuphane = () => {
   async function read(b, fromShelf) {
     const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: b.name + _t(" okuyorsun"), minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: fromShelf ? 5 : 6 });
+    const r = await sc.run({ title: _t`${b.name} okuyorsun`, minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: fromShelf ? 5 : 6 });
     setFlag("oku_" + b.id);
     // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
     const counted = r.efficiency >= .5;
@@ -535,7 +536,7 @@ SCENES.talim = () => {
     addCounter("ok_toplam");
     const st = streak("talim"), lm = 1 + (lv - 1) * 0.12;
     const r = await sc.run({ title: _t("Okları topluyorsun"), minutes: 20, kind: "bedensel", mental: 2, physical: (5 + (lv === 5 ? 4 : 0)) * armorFatigue(), traits: scaled({ kuvvet: (.3 + score / 50 * 1.2) * lm, gozlem: .15 * lm, sabir: .2, ...(lv === 5 ? { binicilik: .4 } : {}) }, st.mul), rep: "ok" });
-    let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t("Beş oktan ") + score + _t(" puan aldın.");
+    let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t`Beş oktan ${score} puan aldın.`;
     if (lv === 7 && score / 10 >= 3) t += _t(" Meydandaki askerler alkışlıyor: alevi okla söndürmek kemankeşlerin bile her gün yaptığı iş değil.");
     if (lv <= 5) t += score >= 45 ? _t(" Mükemmel!") : score >= 40 ? _t(" Çok iyi.") : score >= 35 ? _t(" İyi.") : lv < 5 ? _t(" Sonraki hedef için 35 puan gerekir.") : "";
     if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
@@ -588,7 +589,7 @@ SCENES.talim = () => {
     let t = _t("Senin puanın: ") + res.score + _t(". Sıran: ") + rank + "/4.";
     t += rank === 1 ? _t("\n\nKazandın! Kemankeşler başlarını eğiyor; kadı efendi kesesini kendi eliyle uzatıyor.") : rank === 2 ? _t("\n\nİkincisin. Birinci gelen usta okçu elini sıkıyor: \"Gelecek ay belki siz.\"") : rank === 3 ? _t("\n\nÜçüncüsün. Kalabalık yine de alkışlıyor.") : _t("\n\nSonuncusun. Kimse bir şey demiyor, ama gelecek aya kadar talim etmen gerek.");
     if (here("ferhad", "talim") && rank === 1) { changeRel("ferhad", "saygi", 3); t += _t(" Ferhad Ağa'nın gözleri parlıyor."); }
-    journal(_t("Okmeydanı müsabakasında ") + rank + _t(". oldun (") + res.score + _t(" puan)."), "olay", ["talim"]);
+    journal(_t`Okmeydanı müsabakasında ${ord(rank)} oldun (${res.score} puan).`, "olay", ["talim"]);
     sc.after(t, r);
   }
   // Kılıç düellosu: zırhlı sipahiye karşı zamanlama
@@ -634,7 +635,7 @@ SCENES.ahir = () => {
   const sc = placeScene("ahir", {
     intro: () => {
       const b = S.w.horse.bond, hz = curHorse();
-      let t = _t("Saman ve at kokusu. ") + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + hz.name + _t(" ile bağın: ") + bondWord(b) + ".";
+      let t = _t("Saman ve at kokusu. ") + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
       const today = racesToday();
       if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? r.name : r.name.toLocaleLowerCase(LOC)).join(_t(" ve ")) + _t(". İkindi vakti başlar.\"");
       return t;
@@ -642,11 +643,11 @@ SCENES.ahir = () => {
     choices: () => {
       const fed = S.w.horse.fed === dayIndex(), t = tired(), hz = curHorse();
       const list = [
-        { text: hz.name + _t("'ı tımar et ve yemle (20 dk)"), fn: groom, disabled: fed, reason: fed ? hz.name + _t("'ı bugün zaten tımar ettin.") : _t("Kaşağı, fırça, tarak: kendi elinle bakarsan bağınız güçlenir.") },
+        { text: _t`${ek(hz.name, "i")} tımar et ve yemle (20 dk)`, fn: groom, disabled: fed, reason: fed ? _t`${ek(hz.name, "i")} bugün tımar ettin.` : _t("Kendi elinle bakarsan bağınız güçlenir.") },
         fed ? null : { text: _t("Seyis Hasan'a tımar ettir (10 dk)"), fn: hireGroom, small: true, reason: _t("Çabuk biter ama bağ pek güçlenmez.") },
-        { text: hz.name + _t("'a bin (45 dk)"), fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
+        { text: _t`${ek(hz.name, "e")} bin (45 dk)`, fn: ride, disabled: !!t || !isBetween(420, 1080), reason: t || (!isBetween(420, 1080) ? _t("At binişi 07:00 ile 18:00 arasında.") : "") },
         { text: _t("At koşusu"), fn: raceMenu, main: racesToday().some(r => !raceBlock(r)), reason: racesToday().length ? _t("Bugün koşu günü · ikindi vakti") : _t("Koşu günleri: Salı, Perşembe, Cuma, Cumartesi, Pazar") },
-        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Cirit günleri: Pazartesi ve Çarşamba öğleden sonra") },
+        { text: _t("Cirit oyunu"), fn: ciritMenu, main: ciritDay() && CIRIT.some(g => !ciritBlock(g)), reason: ciritDay() ? _t("Bugün cirit günü · 14:00–17:00") : _t("Pazartesi ve Çarşamba öğleden sonra") },
         { text: _t("Atlarına ve takımına bak"), fn: () => { sc.leave(); R.stableOnly = true; R.html = {}; showTab("carsi"); } },
       ];
       if (ch() === 2 && !c().ipucu_ahir) list.push({ text: _t("Seyis Hasan'a babanın atlarını sor (10 dk)"), fn: askGroom, disabled: flag("seyis_sor"), reason: flag("seyis_sor") ? _t("Hasan bugün ağzını açmayacak. Yarın yeniden dene.") : "" });
@@ -669,7 +670,7 @@ SCENES.ahir = () => {
     });
     mini = false; sc.busy = false; scEl.classList.remove("mg");
     const q = res.quality;
-    let t = q >= 0.9 ? hz.name + _t("'ın tüyleri ayna gibi parlıyor. Seyis Hasan ıslık çalıyor: \"Sancakbeyinin ahırında böylesini görmedim, şehzadem.\"")
+    let t = q >= 0.9 ? _t`${ek(hz.name, "in")} tüyleri ayna gibi parlıyor. Seyis Hasan ıslık çalıyor: "Sancakbeyinin ahırında böylesini görmedim, şehzadem."`
       : q >= 0.7 ? hz.name + _t(" tertemiz. Başını omzuna dayayıp burnuyla seni dürtüyor.")
       : q >= 0.45 ? _t("İş biraz aceleye geldi ama ") + hz.name + _t(" yine de memnun.")
       : hz.name + _t(" hâlâ tozlu. Seyis Hasan kaşlarını kaldırıp kalanını kendisi bitiriyor.");
@@ -678,10 +679,10 @@ SCENES.ahir = () => {
     addCounter("timar");
     const feed = async kind => {
       const oats = kind === "yulaf" && take("yulaf");
-      const r = await sc.run({ title: hz.name + _t("'ı yemliyorsun"), minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .15 + .3 * q, sabir: .15 + .3 * q }, anim: "timar", real: 4, extra: { oats, horse: horseDraw() } });
+      const r = await sc.run({ title: _t`${ek(hz.name, "i")} yemliyorsun`, minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { binicilik: .15 + .3 * q, sabir: .15 + .3 * q }, anim: "timar", real: 4, extra: { oats, horse: horseDraw() } });
       const gain = Math.max(1, Math.round(2 + q * 6) + (oats ? 3 : 1) - Math.min(3, res.annoy));
       S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + gain);
-      journal(hz.name + _t("'ı tımar ettin") + (q >= 0.85 ? _t("; ayna gibi parladı.") : "."), "olay", ["at"]);
+      journal(q >= 0.85 ? _t`${ek(hz.name, "i")} tımar ettin; ayna gibi parladı.` : _t`${ek(hz.name, "i")} tımar ettin.`, "olay", ["at"]);
       sc.after((oats ? _t("Önüne taze yulaf koyuyorsun. ") : _t("Önüne arpa koyuyorsun. ")) + (oats ? _t("Yulafı görünce sevinçle kişniyor.") : _t("Burnunu avucuna sürtüyor.")) + _t(" Bağın: ") + bondWord(S.w.horse.bond) + " (+" + gain + ").", r);
     };
     sc.setText(t + _t("\n\nŞimdi yemini ver."));
@@ -693,17 +694,17 @@ SCENES.ahir = () => {
   // Seyise bırakmak: mini oyunsuz, az bağ
   async function hireGroom() {
     const hz = curHorse();
-    const r = await sc.run({ title: _t("Seyis Hasan ") + hz.name + _t("'ı tımar ediyor"), minutes: 10, kind: "sakin", mental: -1, physical: 0, traits: { gozlem: .05 } });
+    const r = await sc.run({ title: _t`Seyis Hasan ${ek(hz.name, "i")} tımar ediyor`, minutes: 10, kind: "sakin", mental: -1, physical: 0, traits: { gozlem: .05 } });
     S.w.horse.fed = dayIndex(); S.w.horse.bond = Math.min(100, S.w.horse.bond + 1);
     sc.after(_t("Hasan atını tımar edip yemliyor. ") + hz.name + _t(" temiz ama gözü sende değil; bağınız ancak kendi elinle bakarsan güçlenir. Bağın: ") + bondWord(S.w.horse.bond) + " (+1).", r);
   }
   async function ride() {
     const bond = S.w.horse.bond, hz = curHorse(), k = (.6 + bond / 100) * (worn("eyer") ? 1.3 : 1);
-    const r = await sc.run({ title: hz.name + _t("'la at sürüyorsun"), minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, dayaniklilik: .25, cesaret: .3 }, rep: "binis", anim: "binis", real: 8, extra: { horse: horseDraw() } });
+    const r = await sc.run({ title: _t`${ek(hz.name, "e")} biniyorsun`, minutes: 45, kind: "bedensel", mental: -3, physical: 9, traits: { binicilik: 1 * k, dayaniklilik: .25, cesaret: .3 }, rep: "binis", anim: "binis", real: 8, extra: { horse: horseDraw() } });
     S.w.horse.bond = Math.min(100, bond + 2); addCounter("binis");
     let t = bond < 40 ? hz.name + _t(" bugün huysuz; iki kez seni üstünden atmaya yeltendi. Yine de dış avluda birkaç tur attınız.")
-      : pick([hz.name + _t("'ı dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor."), _t("Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor."), hz.name + _t("'la dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor.")]);
-    journal(hz.name + _t("'a bindin."), "olay", ["at"]);
+      : pick([_t`${ek(hz.name, "i")} dış avlunun etrafında tırısa kaldırıyorsun. Rüzgâr yüzüne çarpıyor.`, _t("Seyisle birlikte kale yamacına kadar çıkıyorsunuz. Aşağıda Kütahya ova gibi seriliyor."), _t`${ek(hz.name, "le")} dörtnala bir tur atıyorsun; seyis arkandan bağırıyor ama içinden gülüyor.`]);
+    journal(_t`${ek(hz.name, "e")} bindin.`, "olay", ["at"]);
     sc.after(t, r);
   }
   // ---------- at koşusu
@@ -737,7 +738,7 @@ SCENES.ahir = () => {
       + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
     const cards = RACES.map(r => gi.card({ name: r.name, days: raceDayNames(r), today: r.days.includes(wd),
       meta: [r.entry ? _t("Giriş ") + r.entry + _t(" akçe") : _t("Giriş ücretsiz"), _t("Ödül ") + r.prize.join(" / "), r.jumps + _t(" engel")],
-      info: r.info, won: st.won[r.id] ? st.won[r.id] + _t(" kez kazandın") : "", lock: raceBlock(r) })).join("");
+      info: r.info, won: st.won[r.id] ? _t`${st.won[r.id]} kez kazandın` : "", lock: raceBlock(r) })).join("");
     const body = band + chips + (wx.slip > 1 ? `<p class="gi-note">${esc(_t("Kaygan zeminde atlamak zorlaşır, düşmek kolaylaşır; ama kazanırsan cesaretin daha çok artar."))}</p>` : "")
       + `<div class="gi-cards">${cards}</div>`
       + gi.how(_t("Sol taraf (ya da boşluk) basılı tutulunca atı zorlarsın; hızlanır ama nefesi biter. Soluksuz kalırsa yavaşlar. Orta düğme (ya da K) kamçıdır: 3 hakkın var, her biri iki saniye ani hız verir; birden fazla kamçı atını küstürür. Sağ taraf (ya da ↑) atlar: engelin önündeki yeşil şeritte bas."));
@@ -752,7 +753,7 @@ SCENES.ahir = () => {
     fx.speed = (fx.speed || 1) * (S.w.horse.fed === dayIndex() ? 1.02 : 0.97);
     mini = true; sc.busy = true;
     const scEl = document.getElementById("scene"); scEl.classList.add("mg");
-    sc.setText(r.name + _t(" başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş.") + (nal ? _t(" Nalbant sabah ") + hz.name + _t("'ı yeni nallarla nalladı.") : "") + _t("\n\nSol: basılı tut, atı zorla. Orta: kamçı (3 hak). Sağ: atla."));
+    sc.setText(r.name + _t(" başlıyor. Davullar vuruluyor, seyirciler çayırın kenarına dizilmiş.") + (nal ? _t` Nalbant sabah ${ek(hz.name, "i")} yeni nallarla nalladı.` : "") + _t("\n\nSol: basılı tut, atı zorla. Orta: kamçı (3 hak). Sağ: atla."));
     sc.setChoices([]);
     sc.amb = "cayir";
     const res = await horseRace(document.getElementById("art"), {
@@ -798,7 +799,7 @@ SCENES.ahir = () => {
       + gi.chip(_t("İtibarın"), Math.floor(itibar()) + " · " + itibarWord()) + `</div>`;
     const cards = CIRIT.map(g => gi.card({ name: g.name, days: g.entry ? g.entry + _t(" akçe") : _t("ücretsiz"),
       meta: [g.prize[0] ? _t("Kazanan takıma ") + g.prize[0] + _t(" akçe") : _t("Ödül yok · itibar ve binicilik kazanırsın"), _t("Binicilik en az ") + g.need],
-      info: g.info, won: cs.won[g.id] ? cs.won[g.id] + _t(" kez kazandın") : "", lock: ciritBlock(g) })).join("");
+      info: g.info, won: cs.won[g.id] ? _t`${cs.won[g.id]} kez kazandın` : "", lock: ciritBlock(g) })).join("");
     const body = band + `<p class="gi-intro">${esc(_t("Cirit, Türklerin eski atlı oyunudur: iki takım karşı karşıya dizilir, biniciler dörtnala çıkıp birbirine değnek fırlatır. Binici vurulursa puan; ata vurmak ayıptır. Havada yakalanan cirit en büyük ustalıktır."))}</p>`
       + chips + `<div class="gi-cards">${cards}</div>`
       + gi.how(_t("Hücumda rakibin üstünde bir nişan çizgisi iner çıkar; beyaz çizgi yeşildeyken bas. Savunmada halka sana doğru daralır; kesik çizgiye oturduğu an bas."));
@@ -1093,7 +1094,7 @@ SCENES.mutfak = () => {
   const sc = placeScene("mutfak", {
     intro: () => _t("Üç ocakta ateş harlı, bakır kazanlarda çorba fokurduyor. Taze ekmek kokusu her yere sinmiş. Aşçıbaşı Hüseyin Usta önlüğünü silip eğiliyor: \"Şehzadem, mutfağa hoş geldiniz! Burada sarayın bütün haberi pişer.\""),
     choices: () => [
-      { text: _t("Aşçılarla sohbet et (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin şehzadem, yeni haber de pişer.\"") : "" },
+      { text: _t("Aşçılarla sohbet et (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin; yeni haber de pişer.\"") : "" },
       { text: _t("Aşçıbaşından bir yemeğin sırrını öğren (30 dk)"), fn: dish, disabled: flag("mutfak_yemek"), reason: flag("mutfak_yemek") ? _t("Hüseyin Usta bugünlük bu kadar anlattı.") : "" },
       { text: _t("Sıcak bir pide ve ayran iste"), fn: snack, disabled: flag("mutfak_pide"), reason: flag("mutfak_pide") ? _t("Bugün zaten yedin. \"Akşam sofrası bozulmasın, şehzadem.\"") : "" },
       counter("mutfak_sohbet") >= 2 && !counter("cesnigir") ? { text: _t("Padişahın yemeği nasıl korunur, sor (15 dk)"), fn: taster } : null,
@@ -1139,9 +1140,9 @@ SCENES.sifahane = () => {
     choices: () => {
       const low = S.p.health >= 95;
       return [
-        { text: _t("Hekime muayene ol (15 dk)"), main: !flag("muayene"), fn: examine, disabled: flag("muayene"), reason: flag("muayene") ? _t("Hekim bugün seni muayene etti. \"Nabzını yarın yine yoklarım.\"") : "" },
+        { text: _t("Hekime muayene ol (15 dk)"), main: !flag("muayene"), fn: examine, disabled: flag("muayene"), reason: flag("muayene") ? _t("Bugün muayene oldun. \"Nabzını yarın yine yoklarım.\"") : "" },
         { text: _t("Şifa şurubu iç"), fn: syrup, disabled: flag("surup") || low, reason: flag("surup") ? _t("Günde bir kâseden fazlası zehir olur, diyor hekim.") : low ? _t("Hekim gülüyor: \"Sağlığın yerinde; ilaç hastaya verilir.\"") : "" },
-        { text: _t("Otların sırrını öğren (30 dk)"), fn: herbs, disabled: flag("otlar"), reason: flag("otlar") ? _t("Hekim bugünlük bu kadar anlattı. Yarın başka bir ot gösterecek.") : "" },
+        { text: _t("Otların sırrını öğren (30 dk)"), fn: herbs, disabled: flag("otlar"), reason: flag("otlar") ? _t("Bugünlük bu kadar. Yarın başka bir ot gösterecek.") : "" },
         { text: _t("Hastalara geçmiş olsun de (15 dk)"), fn: visit, disabled: flag("hastaziyaret"), reason: flag("hastaziyaret") ? _t("Bugün hastaları ziyaret ettin.") : "" },
       ];
     },

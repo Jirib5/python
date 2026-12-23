@@ -66,12 +66,12 @@ function settle(i) {
 sceneExtras.push((sc, place) => {
   if (place !== "avlu" || !caravanHere()) return null;
   const k = K(), i = caravanIdx();
-  if (!open()) return { text: _t("Hacı Ömer'in kervanı"), disabled: true, reason: _t("Kervancılar 10:00'da yüklerini açar, 17:00'de toplar.") };
+  if (!open()) return { text: _t("Hacı Ömer'in kervanı"), disabled: true, reason: _t("Kervan 10:00 ile 17:00 arasında açık.") };
   const talked = k.news === dayIndex(), inv = k.inv;
   return [
-    { text: _t("Kervanın yüklerine bak"), main: true, fn: () => wares(sc), reason: route(i) + _t(" gelen nadir mallar. Her birinden bir tane.") },
+    { text: _t("Kervanın yüklerine bak"), main: true, fn: () => wares(sc), reason: _t("Uzak yollardan nadir mallar. Her birinden bir tane.") },
     { text: _t("Kervancılarla konuş (20 dk)"), disabled: talked, reason: talked ? _t("Bugün kervancıları dinledin.") : _t("Uzak yollardan haber."), fn: () => talk(sc) },
-    { text: inv ? _t("Kervan ortaklığı: ") + inv.amt + _t(" akçe yolda") : _t("Kervana ortak ol"), disabled: !!inv && inv.idx === i, reason: inv && inv.idx === i ? _t("Paran bu kervanla yola çıkacak; hesabı bir dahaki gelişte.") : _t("Akçeni kervana koy: bir sonraki gelişte kâr ya da zarar."), fn: () => invest(sc) },
+    { text: inv ? _t("Kervan ortaklığı: ") + inv.amt + _t(" akçe yolda") : _t("Kervana ortak ol"), disabled: !!inv && inv.idx === i, reason: inv && inv.idx === i ? _t("Paran bu kervanla gidiyor; hesabı dönüşte.") : _t("Akçeni kervana koy: bir sonraki gelişte kâr ya da zarar."), fn: () => invest(sc) },
   ];
 });
 
@@ -85,7 +85,7 @@ function wares(sc) {
         k.stock[id] = caravanIdx(); S.w.inv[id] = (S.w.inv[id] || 0) + 1;
         S.w.counters.alisveris = (S.w.counters.alisveris || 0) + 1; S.w.counters.kervan_al = (S.w.counters.kervan_al || 0) + 1;
         hooks.sound("coin");
-        journal(_t("Hacı Ömer'in kervanından ") + it.name + _t(" aldın (") + it.price + _t(" akçe)."), "olay", ["alisveris", "kervan"]);
+        journal(_t`Hacı Ömer'in kervanından ${it.name} aldın (${it.price} akçe).`, "olay", ["alisveris", "kervan"]);
         hooks.toast(it.name + _t(" heybene kondu. Hediye olarak verebilirsin."));
         R.html = {}; sc.menu();
       } };
@@ -108,7 +108,7 @@ function invest(sc) {
   if (k.inv && k.inv.idx === i) return;
   // bilgi ve sağduyu riski azaltır
   const skill = (T("siyasi") + T("zeka")) / 2, good = Math.min(0.75, 0.5 + skill / 200);
-  const acts = [25, 50, 100].map(a => ({ text: a + _t(" akçe koy"), disabled: akce() < a, reason: akce() < a ? _t("Kesende yeterli akçe yok.") : "", fn: () => {
+  const acts = [25, 50, 100].map(a => ({ text: _t`${a} akçe koy`, disabled: akce() < a, reason: akce() < a ? _t("Kesende yeterli akçe yok.") : "", fn: () => {
     if (!pay(a)) return;
     const roll = Math.random(), mul = roll < good ? 1.4 + Math.random() * 0.4 : roll < good + 0.15 ? 1 : 0.5;
     k.inv = { amt: a, idx: i, mul, day: dayIndex() };
@@ -121,5 +121,5 @@ function invest(sc) {
 }
 
 // Bugün sekmesi ve çarşı için küçük bilgi
-export const caravanInfo = () => caravanHere() ? _t("Hacı Ömer'in kervanı avluda (10:00–17:00).") : _t("Hacı Ömer'in kervanı ") + nextIn() + _t(" gün sonra gelir.");
+export const caravanInfo = () => caravanHere() ? _t("Hacı Ömer'in kervanı avluda (10:00–17:00).") : _t`Hacı Ömer'in kervanı ${nextIn()} gün sonra gelir.`;
 hooks.caravanInfo = caravanInfo;

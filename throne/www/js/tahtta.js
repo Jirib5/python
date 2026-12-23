@@ -2,6 +2,7 @@
 // Saltanat on bir döneme ayrılır (1575 … 1622). Her dönemde birkaç kişi odalarda seni bekler: gidersin, dinlersin, karar verirsin.
 // Hepsi bitince yıllar kendiliğinden akar ve sonraki dönem başlar. Durum S.w.taht'ta durur.
 import { _t } from "./i18n.js";
+import { ek } from "./ek.js";
 import { C, PLACES, LOCATIONS } from "./config.js";
 import { S, R, hooks, save, mod, dayIndex, tahtta, journal } from "./state.js";
 import { esc, fmtTime, fmtDate } from "./util.js";
@@ -143,7 +144,7 @@ async function yillarGecsin() {
       { len: 4.2, ciz: (x, w, h, s) => yolCiz(x, w, h, s, { yer: uc, v, u: 0.5, kis: 0 }, a, yp), yazi: [[0.3, yolSoz(uc, v)]], ses: [[0, "story"]] },
     ]);
     ilerle(); yeniGun(); earn(200, _t("Has hazineden:")); R.html = {}; save(); showTab("bugun"); hooks.render();
-    callout({ kind: "new", kicker: String(t.y) + " · " + S.p.age + _t(" yaşında"), title: kalan().length + _t(" kişi seni bekliyor"), text: kalan().map(g => KISI[g.w].ad).join(" · ") });
+    callout({ kind: "new", kicker: String(t.y) + " · " + S.p.age + _t(" yaşında"), title: kalan().length === 1 ? _t("Bir kişi seni bekliyor") : kalan().length + _t(" kişi seni bekliyor"), text: kalan().map(g => KISI[g.w].ad).join(" · ") });
   } finally { geciyor = false; }
 }
 
@@ -204,7 +205,7 @@ function odaSahnesi(id) {
     const q = S.p.traits, r = await archery(document.getElementById("art"), { skill: q.kuvvet * .7 + q.gozlem * .3 + 12, m: mod(), level: 2, title: _t("Talim meydanı"), onShot: x => hooks.sound(x.score ? "hit" : "bow") });
     sc.busy = false; const et = { o: r.score >= 35 ? 5 : r.score >= 20 ? 3 : 1 }; t.o = sinir(t.o + et.o);
     await sc.run({ title: _t("Okları topluyorsun"), minutes: 25, kind: "bedensel", mental: 1, physical: 6, traits: { kuvvet: .6, gozlem: .3 }, hemen: true, live: false });
-    sc.setText(_t("Beş oktan ") + r.score + _t(" puan aldın.")); $hdr(etkiHdr(et)); save(); sc.menu();
+    sc.setText(_t`Beş oktan ${r.score} puan aldın.`); $hdr(etkiHdr(et)); save(); sc.menu();
   };
   const sec = (baslik, L) => { sc.setText(baslik); sc.setChoices([...L, { text: _t("Vazgeç"), small: true, fn: () => sc.menu() }]); };
   sc.menu = () => {
@@ -239,7 +240,7 @@ hooks.tahtLook = sultanLook;
 hooks.tahtAdla = adla;
 
 // ============================================================ sekmeler
-const git = g => { const why = placeBlock(g.yer); return R.travelling || R.gec ? "" : why && S.p.state === "uyanik" ? `<small>${esc(_t`${fmtTime((PLACES[g.yer].hours || [0])[0])}'de açılır`)}</small>` : btn(S.p.loc === g.yer ? _t("İçeri gir") : _t("Git"), "go", g.yer, { s: 1, main: 1 }); };
+const git = g => { const why = placeBlock(g.yer); return R.travelling || R.gec ? "" : why && S.p.state === "uyanik" ? `<small>${esc(_t`${ek(fmtTime((PLACES[g.yer].hours || [0])[0]), "de")} açılır`)}</small>` : btn(S.p.loc === g.yer ? _t("İçeri gir") : _t("Git"), "go", g.yer, { s: 1, main: 1 }); };
 const satir = g => `<li class="star${g.ok ? "" : " now"}"><canvas data-portrait="th_${g.w}" aria-hidden="true"></canvas><div><b>${esc(KISI[g.w].ad)}</b><span>${g.kriz ? `<em class="kr">${esc(_t("Acil"))}</em> ` : ""}${esc(PLACES[g.yer].name)}${S.p.loc === g.yer ? "" : " · " + walkMinutes(S.p.loc, g.yer) + _t(" dk")}</span></div>${git(g)}</li>`;
 const bekler = () => `<ul class="evl th-l">${kalan().map(satir).join("")}</ul>`;
 hooks.tahtEkran = {

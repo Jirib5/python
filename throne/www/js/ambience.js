@@ -5,7 +5,7 @@ import { audioCore, settings } from "./audio.js";
 import { cal, dongu } from "./seslendir.js";
 import { miksYer } from "./miks.js";
 import { taksim } from "./calgi.js";
-import { isEN } from "./i18n.js";
+import { TAHT_ACIK, TAHT_YANKI, TAHT_MUSIKI, tahtPlan } from "./tahtses.js";
 
 let key = "", yer_ = "", D_ = new Map(), T_ = [], M_ = null;
 const r_ = (a, b) => a + Math.random() * (b - a);
@@ -14,7 +14,7 @@ const AC = ["bahce", "avlu", "talim", "okmeydani", "harita", "baslik", "taht", "
 // yere göre ne çalar: don = dönen dokular, ol = ara sıra gelenler [ses, en az sn, en çok sn, seçenek]
 export function plan(y, m, mo, wx) {
   const gun = m >= 330 && m < 1170, gece = m < 300 || m >= 1230, safak = m >= 285 && m < 440, sicak = mo >= 5 && mo <= 9, soguk = mo >= 11 || mo <= 3, bahar = mo >= 4 && mo <= 6;
-  const yag = wx === "yagmur", kar = wx === "kar", ruz = wx === "ruzgar", acik = AC.includes(y) || y.startsWith("sehir_"), don = [], ol = [];
+  const yag = wx === "yagmur", kar = wx === "kar", ruz = wx === "ruzgar", acik = AC.includes(y) || y.startsWith("sehir_") || TAHT_ACIK.includes(y), don = [], ol = [];
   const D = (ad, v, o = {}) => don.push([ad, v, o]), O = (ad, a, b, o = {}) => ol.push([ad, a, b, o]);
   if (acik) {
     if (yag) { D("yagmur", .8); D("yel", .14); O("gok", 26, 80, { uzak: .55, v: .9 }); } else if (ruz) { D("yel", .6); D("yaprak", .42); } else if (kar) D("yel", .38, { alcak: 900 }); else D("yel", .2);
@@ -22,7 +22,7 @@ export function plan(y, m, mo, wx) {
     if (safak && !yag) { O("horoz", 12, 32, { uzak: .62 }); O("ispinoz", 4, 10, { uzak: .3 }); }
     if (gece) { if (sicak && !yag) D("circir", .24); O("baykus", 16, 44, { uzak: .4 }); O("kopek", 20, 60, { uzak: .78 }); }
   } else if (!["mahzen", "hazine", "dehliz", "sarnic", "lagim"].includes(y)) {   // yerin altına dışarının sesi inmez
-    if (yag) D("yagmur", .42, { alcak: 900 }); else if (ruz || kar) D("yel", .34, { alcak: 520 });
+    if (yag) D("yagmur", .5, { alcak: 2300 }); else if (ruz || kar) D("yel", .34, { alcak: 520 });
     if (gun && !yag) O("serce", 8, 22, { uzak: .62 }); if (safak && !yag) O("horoz", 22, 60, { uzak: .85 });
     if (gece) { if (sicak) D("circir", .06, { alcak: 5200 }); O("kopek", 36, 90, { uzak: .92 }); O("baykus", 36, 90, { uzak: .78 }); }
     D("sessiz", .055);   // odanın kendi sessizliği
@@ -43,6 +43,7 @@ export function plan(y, m, mo, wx) {
     case "yemek": D("kalabalik", .26, { alcak: 1600 }); O("tabak", 2, 7); break;
     case "karagoz": D("kalabalik", .22, { alcak: 2200 }); break;
     case "dehliz": D("yel", .14, { yuksek: 420, alcak: 1800 }); D("su", .13, { yuksek: 500 }); O("damla", .8, 3, { uzak: .2, v: 1.4 }); O("damla", 4, 11, { uzak: .7, v: 1.6 }); O("gicirti", 24, 70, { uzak: .85 }); break;   // kale altı: su damlar, taşların arasından hava eser
+    case "kule": D("yel", .3, { alcak: 1300 }); O("gicirti", 7, 20, { uzak: .5 }); O("tik", 2.6, 6, { uzak: .55, v: .8 }); break;   // terk edilmiş saat kulesi: rüzgâr ve eski çarklar
     case "gozlemevi": D("yel", .3); break;
     case "mahzen": case "hazine": D("sessiz", .14); O("damla", 3, 9, { uzak: .25 }); break;
     case "sehir_carsi": if (m >= 420 && m < 1110) { D("kalabalik", .85); O("cekic", 4, 11, { uzak: .42 }); O("tabak", 8, 20, { uzak: .3 }); O("toynak", 9, 22, { uzak: .3 }); } break;
@@ -69,9 +70,10 @@ export function plan(y, m, mo, wx) {
     case "baslik": D("deniz", .19); break;
     case "taht": O("guvercin", 7, 18, { uzak: .2 }); if (gun) D("kalabalik", .1, { alcak: 900 }); break;
     case "taht_harita": D("deniz", .34); break;
+    default: tahtPlan(y, D, O, { soguk, gun });   // padişahlığın sayfaları (tahtses.js)
   }
   // şifahanede hastalara ney dinletilir; ana menüde ut, saltanat sarayında kanun uzaktan gelir
-  const mz = { sifahane: ["ney", "ussak", .34], baslik: ["ut", "hicaz", .36], taht: ["kanun", "rast", .3], anne: gun ? 0 : ["ut", "ussak", .28] }[y];
+  const mz = { sifahane: ["ney", "ussak", .34], baslik: ["ut", "hicaz", .36], taht: ["kanun", "rast", .3], anne: gun ? 0 : ["ut", "ussak", .28], ...TAHT_MUSIKI }[y];
   return { don, ol, mz: mz || null };
 }
 
@@ -80,7 +82,7 @@ const every = (a, b, fn) => { const k = {}; const go = () => { if (!document.hid
 export function ambience(place, m, mo, wx, kisik = 1) {
   if (!audioCore()) return;
   const p = place && settings.sound ? plan(place, m, mo, wx) : { don: [], ol: [], mz: null }, k = JSON.stringify([place, p, kisik]); if (k === key) return; key = k;
-  if (place && place !== yer_) miksYer(place); yer_ = place || "";
+  if (place && place !== yer_) miksYer(TAHT_YANKI[place] || place); yer_ = place || "";
   for (const z of T_) clearTimeout(z.t); T_ = [];
   // değişmeyen doku kesilmeden sürer, gürlüğü kayar
   const yeni = new Map(); for (const [ad, v, o] of p.don) { const a = ad + "|" + (o.alcak || 0), e = D_.get(a) || yeni.get(a); if (e) { e.kis(v * kisik); yeni.set(a, e); D_.delete(a); } else yeni.set(a, dongu(ad, { v: v * kisik, ...o })); }

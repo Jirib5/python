@@ -287,7 +287,7 @@ export function horseRace(cv, o) {
         btnr(split, w - split - 10, _t("Atla!"), false, near);
         // alt şerit: kontrol ipuçları
         ctx.font = `italic ${fs - 1}px Spectral, Georgia, serif`; ctx.textAlign = "center";
-        const tip = narrow || matchMedia("(pointer: coarse)").matches ? _t("Sür: basılı tut · Kamçı: 3 hak · Atla: yeşilde") : _t("Klavye: boşluk = sür · K = kamçı (3 hak) · ↑ = atla") + (wet ? " · " + weather.name + _t(" zemin kaygan") : "");
+        const tip = narrow || matchMedia("(pointer: coarse)").matches ? _t("Sür: basılı tut · Kamçı: 3 hak · Atla: yeşilde") : _t("Klavye: boşluk = sür · K = kamçı (3 hak) · ↑ = atla") + (wet ? " · " + _t`${weather.name}: zemin kaygan` : "");
         const tw = ctx.measureText(tip).width + 16;
         ctx.fillStyle = "rgba(18,4,7,.55)"; ctx.fillRect(w / 2 - tw / 2, yb - fs * 1.7, tw, fs * 1.4);
         ctx.fillStyle = "#f4e8cc"; ctx.fillText(tip, w / 2, yb - fs * 1.0);

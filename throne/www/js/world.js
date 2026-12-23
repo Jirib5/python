@@ -26,7 +26,7 @@ export const COUNTRIES = {
   fra: { name: _t("Fransa Krallığı"), short: _t("Fransa"), col: "#3c55a8", cult: "eu", cap: "paris", title: _t("Kral"), ruler: [_t("IX. Charles"), 1550], play: 1, diff: _t("Orta"),
     blurb: _t("Genç kral IX. Charles ve annesi Catherine de Médicis. Ülke Katolik–Huguenot din savaşlarıyla sarsılıyor; Osmanlı ile eski bir dostluk var."),
     dates: [_t("1572 Saint-Barthélemy katliamı"), _t("1574 III. Henri"), _t("1589 IV. Henri"), _t("1598 Nantes Fermanı")] },
-  leh: { name: "Lehistan-Litvanya", short: _t("Lehistan"), col: "#c45c86", cult: "eu", cap: "krakov", title: _t("Kral"), ruler: [_t("II. Zygmunt August"), 1520], play: 1, diff: _t("Orta"),
+  leh: { name: _t("Lehistan-Litvanya"), short: _t("Lehistan"), col: "#c45c86", cult: "eu", cap: "krakov", title: _t("Kral"), ruler: [_t("II. Zygmunt August"), 1520], play: 1, diff: _t("Orta"),
     blurb: _t("Jagelloların son kralı II. Zygmunt August. Livonya için Moskova ile savaş sürüyor; Lehistan ve Litvanya birleşmenin eşiğinde."),
     dates: [_t("1569 Lublin Birliği"), _t("1572 Jagelloların sonu"), _t("1576 Stefan Batory"), _t("1582 Moskova ile barış")] },
   mos: { name: _t("Moskova Çarlığı"), short: _t("Moskova"), col: "#7b5fa8", cult: "rus", cap: "moskova", title: _t("Çar"), ruler: [_t("IV. İvan"), 1530], play: 1, diff: _t("Orta"),

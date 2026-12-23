@@ -3,6 +3,7 @@
 // Ticaret yolları her ay hazineye gelir getirir: güvenliği kervansaray, savaş ve korsanlar belirler.
 // Akdeniz'de korsan tehdidi büyür; devriye, levent izni ve korsan olayları onu değiştirir.
 import { _t } from "./i18n.js";
+import { bas, devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, atWar, armyTotal, fleetTotal, tech } from "./realm.js";
 import { COUNTRIES } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, goldScale, T } from "./court.js";
@@ -13,6 +14,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const CN = c => COUNTRIES[c].short;
+const CNc = c => devlet(CN(c)), CNs = c => sifat(CN(c)), DN = c => devlet(COUNTRIES[c].name);   // İngilizce cümlede: the Habsburgs · Venetian · the Kingdom of Spain
 
 EXTRA_LOOKS.reis = { full: true, age: 44, skin: "#b9805a", robe: "#2a3a5a", trim: "#c9a24a", inner: "#e0d4bc", hat: "sarik", beard: "#2a1a10", beardLen: 0.7 };
 EXTRA_LOOKS.casus = { full: true, age: 36, skin: "#d2a07a", robe: "#3a3430", trim: "#6a5a40", inner: "#c8bca4", hat: "takke", cap: "#2a2420", mustache: true, beard: "#2a2018", beardLen: 0.3 };
@@ -55,13 +57,13 @@ const yolGelir = (g, Y) => { const d = yolDurum(g, Y); return d.open ? Y.base * 
 // ---------- casus raporları
 function report(g, c) {
   const k = g.c[c], rel = k.rel.osm || 0, out = [];
-  if (!atWar(g, "osm", c) && rel < -20) out.push(_t`${CN(c)}: sarayda Osmanlı'ya karşı savaş konuşuluyor. Ordusu aşağı yukarı ${Math.round(armyTotal(g, c) / 1000)} bin asker.`);
-  if (k.wars.length) out.push(_t`${CN(c)} şu an ${k.wars.filter(w => COUNTRIES[w]).map(CN).join(", ")} ile savaşta.`);
-  out.push(_t`${CN(c)} hazinesinde aşağı yukarı ${Math.round(k.gold)} bin altın var.`);
-  if (fleetTotal(g, c)) out.push(_t`${CN(c)} limanlarında ${fleetTotal(g, c)} savaş gemisi sayıldı.`);
-  if (k.unrest > 0.15) out.push(_t`${CN(c)} içinde huzursuzluk büyük; isyan çıkabilir.`);
-  if (k.allies.length) out.push(_t`${CN(c)} şu devletlerle müttefik: ${k.allies.filter(a => COUNTRIES[a]).map(CN).join(", ")}.`);
-  if (rel > 25) out.push(_t`${CN(c)} sarayında Osmanlı dostluğu seviliyor; elçimiz itibar görüyor.`);
+  if (!atWar(g, "osm", c) && rel < -20) out.push(_t`${bas(CNc(c))}: sarayda Osmanlı'ya karşı savaş konuşuluyor. Ordusu aşağı yukarı ${Math.round(armyTotal(g, c) / 1000)} bin asker.`);
+  if (k.wars.length) out.push(_t`${bas(CNc(c))} şu an ${k.wars.filter(w => COUNTRIES[w]).map(CNc).join(", ")} ile savaşta.`);
+  out.push(_t`${bas(CNc(c))} hazinesinde aşağı yukarı ${Math.round(k.gold)} bin altın var.`);
+  if (fleetTotal(g, c)) out.push(_t`${CNc(c)} limanlarında ${fleetTotal(g, c)} savaş gemisi sayıldı.`);
+  if (k.unrest > 0.15) out.push(_t`${CNc(c)} içinde huzursuzluk büyük; isyan çıkabilir.`);
+  if (k.allies.length) out.push(_t`${bas(CNc(c))} şu devletlerle müttefik: ${k.allies.filter(a => COUNTRIES[a]).map(CNc).join(", ")}.`);
+  if (rel > 25) out.push(_t`${CNc(c)} sarayında Osmanlı dostluğu seviliyor; elçimiz itibar görüyor.`);
   const last = g.court.ist.rap.find(r => r.c === c), fresh = out.filter(t => !last || t !== last.t);
   return pick(fresh.length ? fresh : out);
 }
@@ -102,8 +104,8 @@ function korsanScene(g) {
 }
 function yakalandiScene(g, c) {
   const I = g.court.ist;
-  return { bg: "gece", t: _t`Casus yakalandı: ${CN(c)}`, who: ["casus", "cavus"],
-    x: _t`${COUNTRIES[c].name} sarayında adamlarımızdan biri yakalandı. Elinde şifreli mektuplar varmış. Elçileri cevap bekliyor.`,
+  return { bg: "gece", t: _t`Casus yakalandı: ${CNc(c)}`, who: ["casus", "cavus"],
+    x: _t`${DN(c)} sarayında adamlarımızdan biri yakalandı. Elinde şifreli mektuplar varmış. Elçileri cevap bekliyor.`,
     ch: [
       { t: _t("Her şeyi inkâr et"), chance: clamp(0.4 + T(g, "ikna") / 250, 0.25, 0.8), fx: (g, ok) => { if (ok) return _t("Elçi kuşkulu ama kanıtlar zayıf. Mesele kapandı; ağ yaşıyor."); I.net[c] = Math.max(0, (I.net[c] || 0) - 1); fx.rel(g, c, -10); return _t("Mektuplar divanda okundu; inkâr işe yaramadı. Ağ dağıldı, ilişkiler bozuldu."); } },
       { t: _t("Casusu fidyeyle geri al"), cost: 5, fx: g => { fx.rel(g, c, -3); return _t("Adamımız sessizce serbest bırakıldı. Bildiklerini kimseye söylemedi."); } },
@@ -161,8 +163,8 @@ export function istAct(g, kind) {
   if (op === "ag") {
     const l = I.net[arg] || 0; if (l >= 3) return { err: _t("Bu saraydaki ağ en güçlü hâlinde.") };
     if (!spend(6 * (l + 1))) return { err: _t("Hazine yetmiyor.") };
-    I.net[arg] = l + 1; ilog(g, _t`${CN(arg)} sarayına casus yerleştirildi`);
-    return { text: l ? _t`${CN(arg)} sarayındaki ağ genişledi.` : _t`${CN(arg)} sarayına bir adam yerleştirildi. Raporları yakında gelir.` };
+    I.net[arg] = l + 1; ilog(g, _t`${CNc(arg)} sarayına casus yerleştirildi`);
+    return { text: l ? _t`${CNc(arg)} sarayındaki ağ genişledi.` : _t`${CNc(arg)} sarayına bir adam yerleştirildi. Raporları yakında gelir.` };
   }
   if (op === "fesat") {
     const l = I.net[arg] || 0; if (l < 2) return { err: _t("Fesat için en az ikinci seviye ağ gerekir.") };
@@ -171,11 +173,11 @@ export function istAct(g, kind) {
     I.fes = now;
     if (roll(clamp(0.3 + l * 0.12 + T(g, "ikna") / 400, 0.2, 0.8))) {
       const t = g.c[arg]; t.unrest = clamp(t.unrest + 0.12, 0, 0.6); t.unrestT = Math.max(t.unrestT || 0, 10); t.gold = Math.max(0, t.gold * 0.85);
-      ilog(g, _t`${CN(arg)} içinde fesat çıkarıldı`); logEv(g, _t`Fesat: ${CN(arg)}`, _t`${COUNTRIES[arg].name} içinde karışıklık çıktı.`, "olay", [arg]);
-      return { text: _t`Adamlarımız ${CN(arg)} içinde vergi isyanını kışkırttı; hazinesi zarar gördü.` };
+      ilog(g, _t`${CNc(arg)} içinde fesat çıkarıldı`); logEv(g, _t`Fesat: ${CNc(arg)}`, _t`${DN(arg)} içinde karışıklık çıktı.`, "olay", [arg]);
+      return { text: _t`Adamlarımız ${CNc(arg)} içinde vergi isyanını kışkırttı; hazinesi zarar gördü.` };
     }
-    I.net[arg] = l - 1; fx.rel(g, arg, -15); ilog(g, _t`${CN(arg)} içinde fesat ortaya çıktı`);
-    return { text: _t`Fesat ortaya çıktı. ${CN(arg)} öfkeli; ağın zayıfladı.` };
+    I.net[arg] = l - 1; fx.rel(g, arg, -15); ilog(g, _t`${CNc(arg)} içinde fesat ortaya çıktı`);
+    return { text: _t`Fesat ortaya çıktı. ${CNc(arg)} öfkeli; ağın zayıfladı.` };
   }
   if (op === "haf") {
     if (I.haf >= 2) return { err: _t("Hafiye teşkilatı en güçlü hâlinde.") };

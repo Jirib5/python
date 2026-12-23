@@ -1,6 +1,6 @@
 // Ekran yönü (1.22): oyun yatay oynanır. Telefon dik tutulursa "yan çevir" ekranı çıkar ve oyunda zaman durur.
 // Destekleyen tarayıcıda tek dokunuşla tam ekran açılır ve ekran yatayda kilitlenir.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 
 const kok = document.documentElement, D = { ov: null, gec: false };
 const dik = typeof matchMedia === "function" ? matchMedia("(orientation: portrait) and (max-width: 760px) and (pointer: coarse)") : null;
@@ -24,7 +24,7 @@ function kapat() {
 }
 function ac() {
   const o = D.ov = document.createElement("div"); o.id = "yon"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "yon-b");
-  o.innerHTML = `<div class="yon-t" aria-hidden="true"><i></i></div><h2 id="yon-b"></h2><p></p><button type="button" class="b main" data-yon="ac"></button><button type="button" class="yon-g" data-yon="gec"></button>`;
+  o.innerHTML = `<div class="yon-t" aria-hidden="true"><i></i></div><h2 id="yon-b"></h2><p></p><button type="button" class="b main" data-yon="ac"></button><button type="button" class="yon-g" data-yon="gec"></button><button type="button" class="yon-d" data-set="lang:${isEN ? "tr" : "en"}" lang="${isEN ? "tr" : "en"}">${isEN ? "Türkçe" : "English"}</button>`;
   o.querySelector("h2").textContent = _t("Telefonu yan çevir");
   o.querySelector("p").textContent = _t("Empeira yatay ekranda oynanır. Oyun seni bekliyor.");
   const b = o.querySelector("[data-yon=ac]"); b.textContent = _t("Tam ekran yatay aç"); b.hidden = !tamEkranVar();

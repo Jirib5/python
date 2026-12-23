@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.5.0 (lucid-dirac dalı; funny-archimedes 1.93.1 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.5.1 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,10 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.5.1 (funny-archimedes): **Karakter sesleri duruyor.** 2.0.0'da kaldırılmıştı; bu dalın sahibi Şeref Ali 22.12.2026'da "karakter sesleri … düzelt" diye istediği için `konus.js`, `sesuret.js` ve Ayarlar → Karakter sesleri (`settings.kisiSes`, varsayılan açık) korundu; yeni sayfalardaki kişiler de konuşur (`konus(yazı, kim, { duygu, yan })`). 2.0.0'ın öbür kararları olduğu gibi alındı: sesli okuma düğmesi, sesli anlatım, satıcı bağırışı yok; `kalabalik` hecesiz uğultu; kuyu ve zırhta nefes, sırlı duvarda yazı. İki dalın sahibi farklı istediği için son karar Şeref Ali ile Kerem'indir.
+  - Yeni yardımcılar: `tahtses.js` (her saltanat sayfasının arka planı; yeni sayfa eklenince `SAYFA` listesine bir satır yaz), `aksam.js` (sayfa resimlerinin akşam ışığı; dışarıda geçen yeni sayfayı `oyunlar.css`'teki listeye ekle), `ek.js` (Türkçe ekler, unvanlar, devlet adları), `elde.js` (parmak ekrandayken sayfa yenilenmesin), `sozsure.js` (balon süresi), `simgesoz.js` (seçenek simgesi).
+  - Yazım: yüzde için `yuzde(n)` (i18n.js), büyük sayı için `sayi(v)` (util.js). Cümleyi parçadan ekleme; ``_t`…${x}…` `` şablonu kullan, İngilizcesi `{0}`, `{1}` ile sırayı değiştirebilir.
+  - `realmui.js` `tahtDurum()` ses ve ışık için sayfayı, saati ve savaşı verir. `REALM_TEST.saatKoy(0–1)` ve `renderAll()` deneme içindir.
 - 2.5.0 (lucid-dirac): **Padişahlık saati**: `realmui.js` `FLOW.ay` (bir ayın gerçek süresi, ms, 48000), `GUN0/GUN1` (07:00–22:00), `saatDk`, `saatYaz` (`.su-saat`), `aksamIsigi` (saray tuvali). `G.saat` = ayın geçen oranı (0–1), kayıtla saklanır. `AY_MS` kalktı.
 - 2.4.0 (lucid-dirac): **Vakayiname ve Demir Gözcü**: `vakasayfa.js` (`SEK.vaka`, `#vk-cv`, `act("chron")`, eski pencere `chron-tam`, `vk-ver` = `yil:`/`sec:`/`yaldiz:`; `G.log[i].yl`, `G.court.yalAt`), `gozcu.js` (kök `#dg`, `S.w.gozcu = { n, son, bitti }`, `R.gozcu`, sayaç `gozcu_bitti`, avlu, gece 20.00 sonrası). Test kancaları `window.__vk`, `window.__dg`.
 - 2.3.0 (lucid-dirac): **Tophane ve otağ**: `tophanesayfa.js` (`SEK.tophane`, `#tf-cv`, `act("tech")`, eski pencere `tech-tam`, `tf-ver`), `otagsayfa.js` (`SEK.otag`, `#ot-cv`, `act("sefer", p?)`, eski pencere `sefer-tam`, `ot-ver`). `court.js` `korukVar/korukBas` (`C.koruk`, `C.korukAt`), `padisah.js` `seferEl(g,"kafile"|"ates")` (`S.kafAt`, `S.atesAt`, `S.yol`). Test kancaları `window.__tf`, `window.__ot`.

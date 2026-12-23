@@ -1,6 +1,6 @@
 // Hazine sayfası (1.87): solda yaşayan hazine odası, sağda yüzü değişen vergiler. Hesap realm.js finance'ta, kurallar court.js'te.
 import { _t, isEN } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { esc, clamp, sayi } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
 import { SECTORS, satTarget } from "./devlet.js";
 import { POLICIES, scaledCost } from "./court.js";
@@ -101,7 +101,7 @@ const kart = (g, F, [id, ad, , def, bilgi]) => { const C = g.court, r = C.tax[id
   return `<div class="ks-v" title="${esc(ad + ". " + bilgi)}"><img id="kf-${id}" src="${kasaYuz(id, r, def)}" alt=""><div><b>${esc(K[0]())}<u id="ky-${id}">${Math.round(v)}</u></b><input type="range" min="0" max="${def * 3}" step="1" value="${r}" data-tax="${id}" aria-label="${esc(ad)}" style="--def:33.300%"><i class="${sat < 30 ? "kirik" : ""}" style="--k:${Math.round(sat)}%" title="${esc(_t("Memnuniyet"))}"></i></div><em id="kv-${id}">${yuzde(r)}</em></div>`; };
 const POLIC = { devsirme: ["kalkan", ["ayak", "terazi", "kilic"]], timar: ["basak", ["at", "kese", "divan"]], saray: ["cami", ["mum", "fener", "yildiz"]] };
 export function kasaSayfa(g) {
-  const C = g.court, { F } = hesap(g), d = (fin, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}" data-fin="${fin}"${o.k ? ` disabled title="${esc(o.k)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${o.c}</u>` : ""}</button>`;
+  const C = g.court, { F } = hesap(g), d = (fin, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}" data-fin="${fin}"${o.k ? ` disabled title="${esc(o.k)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${sayi(o.c)}</u>` : ""}</button>`;
   const den = C.lastInspect === monthIdx(g), rus = Math.round(C.rusvet), nz = Math.round(C.nizam);
   const o = (ic, ad, v, kir) => `<div class="al-o${kir ? " kirik" : ""}">${simgeSvg(ic)}<span>${esc(ad)}</span><i style="--k:${v}%"></i></div>`;
   const pol = Object.entries(POLICIES).map(([key, P]) => `<div class="al-h"><em>${esc(P.name)}</em>${P.opts.map(([v, n, info], i) => `<button type="button" class="al-d${C.pol[key] === v ? " on" : ""}" data-pol="${key}:${v}" title="${esc(info)}">${simgeSvg((POLIC[key] || POLIC.saray)[1][i])}<b>${esc(n)}</b></button>`).join("")}<small>${esc(P.opts.find(q => q[0] === C.pol[key])[2])}</small></div>`).join("");

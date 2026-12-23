@@ -4,6 +4,7 @@
 // Gözlemin 15 ise divandan önce perde arkasından dinleyip kimin gizli bir çıkarı olduğunu öğrenebilirsin.
 // Kararın sonucu iki gün sonra haber olarak gelir (yeşil: iyi, kırmızı: kötü, mavi: karışık).
 import { _t } from "./i18n.js";
+import { ek } from "./ek.js";
 import { C, TRAITS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import { changeRel, growTrait, minuteListeners, fatherAway, placeNow, availableNow } from "./sim.js";
@@ -177,21 +178,21 @@ sceneExtras.push((sc, place) => {
   if (isBetween(KULAK_FROM, DIVAN_TO) && d.heard !== di && d.went !== di) {
     const ok = T("gozlem") >= 15;
     out.push({ text: _t("Perde arkasından divanı dinle (15 dk)"), fn: () => eavesdrop(sc), small: true, disabled: !ok,
-      reason: ok ? _t("Divandan önce kimin ne düşündüğünü öğrenirsin. Yakalanırsan ayıp olur.") : _t("Gözlem en az 15 olmalı (şimdi ") + Math.floor(T("gozlem")) + ")." });
+      reason: ok ? _t("Kimin ne düşündüğünü öğrenirsin. Yakalanırsan ayıp olur.") : _t("Gözlem en az 15 olmalı (şimdi ") + Math.floor(T("gozlem")) + ")." });
   }
   // divandan önce: toplanmayı bekle (kulak misafirliği 07:50'de biter, divan 08:00'de başlar)
   if (mod() >= KULAK_FROM - 60 && mod() < DIVAN_FROM && d.went !== di) {
     const left = DIVAN_FROM - mod();
     out.push({ text: "★ " + _t("Divanın toplanmasını bekle (") + left + _t(" dk)"), main: true, fn: async () => { const r = await sc.run({ title: _t("Divanın toplanmasını bekliyorsun"), minutes: Math.max(1, DIVAN_FROM - mod()), kind: "zihinsel", mental: 0, physical: 0, traits: { sabir: .05 } }); sc.after(_t("Ağalar birer birer selamlığa giriyor; kâtipler defterlerini açtı. Divan toplanıyor."), r); },
-      reason: _t("Divan ") + fmtTime(DIVAN_FROM) + _t("'de toplanır. Gündem: ") + todayIssue().t });
+      reason: _t`Divan ${ek(fmtTime(DIVAN_FROM), "de")} toplanır. Gündem: ${todayIssue().t}` });
   }
   if (isBetween(DIVAN_FROM, DIVAN_TO)) {
-    out.push(d.went === di ? { text: _t("Sancak divanı"), disabled: true, reason: _t("Bugünkü divan dağıldı. Pazartesi ya da Perşembe yine toplanır.") }
+    out.push(d.went === di ? { text: _t("Sancak divanı"), disabled: true, reason: _t("Divan dağıldı. Pazartesi ve Perşembe toplanır.") }
       : { text: "★ " + _t("Sancak divanına katıl (60 dk)"), fn: () => divan(sc), main: true, reason: _t("Gündem: ") + todayIssue().t });
   }
   if (isBetween(DIVAN_FROM, DIVAN_TO - 30) && d.went !== di)
     out.push({ text: _t("Kafesli pencereden seyret (60 dk)"), fn: () => kafes(sc), small: true,
-      reason: _t("Divana girmeden, üst kattaki kafesin ardından izlersin. Söz söyleyemezsin; ama kimse yüzünü görmezken herkesin yüzünü görürsün.") });
+      reason: _t("Kafesin ardından izlersin: söz hakkın yok ama kimse seni görmez.") });
   if (d.n > 0 || d.went >= 0) out.push({ text: _t("Divan üyelerini düşün"), fn: members, small: true });
   return out;
 });

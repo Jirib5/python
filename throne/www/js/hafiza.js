@@ -7,6 +7,7 @@
 //  Mezalim içtihadı: aynı türden davaya önceki hükmünle aynı hükmü verirsen kadılar güçlenir, tersini verirsen adalet sarsılır.
 // Durum G.court.hz; aylık işler hafizaMonth, kart hafizaHtml.
 import { _t } from "./i18n.js";
+import { devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, incomeBase } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
 import { COUNTRIES } from "./world.js";
@@ -16,6 +17,7 @@ import { usAdd } from "./kriz.js";
 const roll = p => Math.random() < p;
 const adlK = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
 const CN = c => (COUNTRIES[c] && COUNTRIES[c].short) || c;
+const CNc = c => devlet(CN(c)), CNs = c => sifat(CN(c)), DN = c => devlet(COUNTRIES[c].name);   // İngilizce cümlede: the Habsburgs · Venetian · the Kingdom of Spain
 
 export function ensureHz(g) {
   const C = g.court; if (!C) return null;
@@ -56,12 +58,12 @@ function muafScene(g, Z) {
 }
 function ahdScene(g, Z, t, culus) {
   const c = t.a === "osm" ? t.b : t.a;
-  return { bg: "divan", t: _t`Ahidname yenilemesi: ${CN(c)}`, who: ["cavus"],
-    x: (culus ? _t`Yeni padişahın cülusu kutlanırken ${COUNTRIES[c].name} elçisi geldi: âdet budur, ahidnameler her padişahla yenilenir.` : _t`${COUNTRIES[c].name} tüccarlarına verilen ahidnamenin süresi doluyor. Elçi yenilenmesini istiyor.`) + " " + _t("Esnaf ise yabancı tüccarın gümrük indiriminden şikâyetçi."),
+  return { bg: "divan", t: _t`Ahidname yenilemesi: ${CNc(c)}`, who: ["cavus"],
+    x: (culus ? _t`Yeni padişahın cülusu kutlanırken ${DN(c)} elçisi geldi: âdet budur, ahidnameler her padişahla yenilenir.` : _t`${DN(c)} tüccarlarına verilen ahidnamenin süresi doluyor. Elçi yenilenmesini istiyor.`) + " " + _t("Esnaf ise yabancı tüccarın gümrük indiriminden şikâyetçi."),
     ch: [
-      { t: _t("Aynı şartlarla yenile"), main: true, fx: g => { t.until = monthIdx(g) + 120; fx.rel(g, c, 6); sozAdd(g, "ahd_" + c, _t`${CN(c)} ahidnamesi on yıl yenilendi`, monthIdx(g) + 120); return _t`Ahidname yeni tuğrayla mühürlendi. ${CN(c)} elçisi sevinçle döndü.`; } },
+      { t: _t("Aynı şartlarla yenile"), main: true, fx: g => { t.until = monthIdx(g) + 120; fx.rel(g, c, 6); sozAdd(g, "ahd_" + c, _t`${CNc(c)} ahidnamesi on yıl yenilendi`, monthIdx(g) + 120); return _t`Ahidname yeni tuğrayla mühürlendi. ${CNc(c)} elçisi sevinçle döndü.`; } },
       { t: _t("Yenile, ama gümrüğü artır"), fx: g => { t.until = monthIdx(g) + 120; t.amt = Math.round(t.amt * 0.8 * 10) / 10; fx.gold(g, 5); fx.rel(g, c, -4); adlK(g, "esnaf", 2); return _t("Pazarlık uzun sürdü; ahidname yenilendi ama gümrük yükseldi. Esnaf memnun, elçi somurtkan."); } },
-      { t: _t("Yenileme: süresi dolsun"), fx: g => { t.until = Math.min(t.until, monthIdx(g) + 1); fx.rel(g, c, -10); adlK(g, "esnaf", 3); return _t`${CN(c)} tüccarları limanlardan çekilecek. Esnaf bayram ediyor; gümrük emini gelirin azalacağını söylüyor.`; } },
+      { t: _t("Yenileme: süresi dolsun"), fx: g => { t.until = Math.min(t.until, monthIdx(g) + 1); fx.rel(g, c, -10); adlK(g, "esnaf", 3); return _t`${CNc(c)} tüccarları limanlardan çekilecek. Esnaf bayram ediyor; gümrük emini gelirin azalacağını söylüyor.`; } },
     ] };
 }
 function sarrafScene(g, Z) {

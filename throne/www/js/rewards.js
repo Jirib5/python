@@ -1,7 +1,7 @@
 // Düzenli oynayanı ödüllendiren şeyler: günlük ihsan (gerçek takvim), nişanlar ve unvan.
 // İlke: ihsan herkese bedavadır. Reklam ya da premium yalnızca akçesini iki katına çıkarır.
 // Nişanlar ve ihsan zinciri cihaza kaydedilir; yeni oyuna başlasan da kaybolmaz.
-import { _t, LOC, isEN } from "./i18n.js";
+import { _t, LOC, DATE_LOC, isEN } from "./i18n.js";
 const one = s => isEN ? s.replace(/(^|[^\d.])1 days/g, "$11 day") : s;   // "1 days" → "1 day"
 import { BOOKS } from "./config.js";
 import { S, dayIndex, hooks } from "./state.js";
@@ -216,6 +216,8 @@ const bar = id => {
   return `<span class="ni-bar" role="progressbar" aria-valuenow="${p[0]}" aria-valuemax="${p[1]}"><span style="width:${Math.round(p[0] / p[1] * 100)}%"></span></span><em class="ni-num">${p[0]} / ${p[1]}</em>`;
 };
 
+// "2026-12-23" → 23 Aralık 2026
+const gunYaz = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long", year: "numeric" }) : s; };
 export function showNisan() {
   checkNisan();
   const got = nisanGot(), n = nisanCount(), nx = nextUnvan(n);
@@ -227,7 +229,7 @@ export function showNisan() {
     html += `<h4 class="ni-g">${GROUPS[g]}</h4><div class="ni-grid">`;
     html += NISAN.filter(x => x.g === g).map(x => {
       const ok = !!got[x.id], hide = x.secret && !ok;
-      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(got[x.id]) : ""}</small>${ok || hide ? "" : bar(x.id)}</div></div>`;
+      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(gunYaz(got[x.id])) : ""}</small>${ok || hide ? "" : bar(x.id)}</div></div>`;
     }).join("") + `</div>`;
   }
   modal(_t("Nişanlar"), html, [{ text: _t("Kapat"), main: true }], "", true);
@@ -237,5 +239,5 @@ export function showNisan() {
 // Bugün sekmesi için kısa özet
 export function ihsanLine() {
   const i = ihsanInfo();
-  return ihsanDue() ? _t("Bugünün ihsanı seni bekliyor (zincirin ") + nextStreak() + _t(". günü).") : one(_t("Bugünkü ihsanını aldın. Zincir: ") + i.streak + _t(" gün."));
+  return ihsanDue() ? _t("Bugünün ihsanı seni bekliyor (zincirin ") + nextStreak() + _t(". günü).") : one(_t`Bugünkü ihsanını aldın. Zincir: ${i.streak} gün.`);
 }

@@ -1,6 +1,6 @@
 // İmar sayfası (1.59): solda büyüyen maket, sağda resimli kartlar. Kurallar imar.js'te (DUZ), çizim kasaba.js'te.
 import { _t } from "./i18n.js";
-import { esc } from "./util.js";
+import { esc, sayi } from "./util.js";
 import { ensureIm, DUZ, duzCost, duzMo, duzBasla, FXC, ayYaz } from "./imar.js";
 import { maket, duzResmi } from "./kasaba.js";
 import { simgeSvg } from "./simge.js";
@@ -30,7 +30,7 @@ export function imarSayfa(g) {
   const D = ensureIm(g).duz, now = monthIdx(g), k = S.sec, d = DUZ[k], L = D[k], is = D.is[k], c = duzCost(g, k), az = g.c.osm.gold < c;
   const kart = SIRA.map(q => `<button type="button" class="im-k${q === k ? " on" : ""}" data-rw="im-sec" data-arg="${q}"><img src="${duzResmi(q, D[q])}" alt=""><b>${esc(DUZ[q].n())}</b><small>${esc(DUZ[q].l[D[q]]())}</small>${pul(D[q], D.is[q])}</button>`).join("");
   const alt = L >= 3 ? `<div class="im-yk"><img src="${duzResmi(k, 3)}" alt=""><div><b>${esc(d.l[3]())}</b><small>${esc(_t("Daha iyisi yok."))}</small></div></div>`
-    : `<div class="im-yk"><img src="${duzResmi(k, L)}" alt=""><i>➜</i><img src="${duzResmi(k, L + 1)}" alt="" class="yeni"><div><b>${esc(d.l[L + 1]())}</b><p class="rwi-fx">${FXC(d.fx)}</p>${is ? `<small>${simgeSvg("fener")}${esc(is.e - now === 1 ? _t("1 ay kaldı") : _t`${is.e - now} ay kaldı`)}</small>` : `<button type="button" class="b main" data-rw="im-yap" data-arg="${k}"${az ? " disabled" : ""}>${esc(az ? _t("Hazine yetmiyor") : _t("Yükselt"))} <u>${c}</u><span>${simgeSvg("fener")}${esc(ayYaz(duzMo(g, k)))}</span></button>`}</div></div>`;
+    : `<div class="im-yk"><img src="${duzResmi(k, L)}" alt=""><i>➜</i><img src="${duzResmi(k, L + 1)}" alt="" class="yeni"><div><b>${esc(d.l[L + 1]())}</b><p class="rwi-fx">${FXC(d.fx)}</p>${is ? `<small>${simgeSvg("fener")}${esc(is.e - now === 1 ? _t("1 ay kaldı") : _t`${is.e - now} ay kaldı`)}</small>` : `<button type="button" class="b main" data-rw="im-yap" data-arg="${k}"${az ? " disabled" : ""}>${esc(az ? _t("Hazine yetmiyor") : _t("Yükselt"))} <u>${sayi(c)}</u><span>${simgeSvg("fener")}${esc(ayYaz(duzMo(g, k)))}</span></button>`}</div></div>`;
   const mim = Object.keys(MIMAR).map(q => `<button type="button" class="im-m${D.mimar === q ? " on" : ""}" data-rw="im-mimar" data-arg="${q}" aria-pressed="${D.mimar === q}"><img src="${yuz(g, q)}" alt=""><span><b>${esc(MIMAR[q].n(g))}</b><small>${simgeSvg(MIMAR[q].ic)}${esc(MIMAR[q].x())}</small></span></button>`).join("");
   return `<div class="im"><div class="im-l"><canvas id="im-cv" aria-label="${esc(_t("Şehrin maketi"))}"></canvas><button type="button" class="im-insa" data-rw="imar">${simgeSvg("harita")}<b>${esc(_t("İnşa et"))}</b><small>${esc(_t("Haritayı aç"))}</small></button></div><div class="im-r"><div class="im-ks">${kart}</div>${alt}<h4>${esc(_t("Mimarını seç"))}</h4><div class="im-ms">${mim}</div></div></div>`;
 }

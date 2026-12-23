@@ -1,6 +1,6 @@
 // Yeniçeri Ocağı sayfası (1.88): kışla avlusu, ortada kazan. Kurallar ocak.js'te; burada yalnız sahne, çorba ve düğmeler var.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, fmtN } from "./realm.js";
 import { ensureOcak, ULUFE } from "./ocak.js";
 import { scaledCost } from "./court.js";
@@ -83,7 +83,7 @@ export function kislaIs(g, name) {
 export function kislaSayfa(g) {
   const C = g.court, O = ensureOcak(g), now = monthIdx(g), az = n => g.c.osm.gold < n, ay = Math.max(0, O.next - now), tc = scaledCost(g, 14 + O.tufek * 8);
   const o = (ic, ad, v, kir) => `<div class="al-o${kir ? " kirik" : ""}">${simgeSvg(ic)}<span>${esc(ad)}</span><i style="--k:${Math.round(v)}%"></i></div>`;
-  const d = (q, ic, ad, z = {}) => `<button type="button" class="al-d${z.on ? " on" : ""}${z.ana ? " ana" : ""}" data-ock="${q}"${z.k ? ` disabled title="${esc(z.k)}"` : z.t ? ` title="${esc(z.t)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${z.c ? `<u>${z.c}</u>` : ""}</button>`;
+  const d = (q, ic, ad, z = {}) => `<button type="button" class="al-d${z.on ? " on" : ""}${z.ana ? " ana" : ""}" data-ock="${q}"${z.k ? ` disabled title="${esc(z.k)}"` : z.t ? ` title="${esc(z.t)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${z.c ? `<u>${sayi(z.c)}</u>` : ""}</button>`;
   const uk = { tam: ["kese", _t("Tam öde")], bozuk: ["terazi", _t("Bozuk akçe")], gecik: ["kumsaati", _t("Geciktir")] };
   return `<div class="im al kl"><div class="im-l"><canvas id="kl-cv" aria-label="${esc(_t("Kışla avlusu"))}"></canvas></div><div class="im-r">
     <div class="al-k"><div class="al-b"><div><b>${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t`${fmtN(O.mevcud)} nefer`)}</small></div></div><div class="al-os">${o("yildiz", _t("Moral"), O.moral, O.moral < 30)}${o("kalkan", _t("Disiplin"), C.disiplin, C.disiplin < 30)}</div></div>

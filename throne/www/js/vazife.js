@@ -2,7 +2,7 @@
 // Yıl içinde yerine getirilen vazife şan ve küçük bir ödül getirir; yapılamayan yıl sonunda düşer.
 // Sayaçlar başka modüllerin durumundan okunur (adl.n, elc.gonder, pad.seferW, pad.done, end.grads, stats).
 import { _t } from "./i18n.js";
-import { monthIdx, logEv } from "./realm.js";
+import { monthIdx, logEv, fmtN } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
 import { esc, clamp } from "./util.js";
 
@@ -16,7 +16,7 @@ const POOL = {
     ok: g => true,
     mk: g => ({ to: Math.round(g.c.osm.gold + scaledCost(g, 60)) }),
     test: (g, v) => g.c.osm.gold >= v.to,
-    t: v => _t`Hazineyi doldur: ${v.to} bin altın`,
+    t: v => _t`Hazineyi doldur: ${fmtN(v.to)} bin altın`,
     rw: g => { fx.pres(g, 3); g.court.nizam = clamp(g.court.nizam + 1, 0, 100); },
   },
   nizam: {

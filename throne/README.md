@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.1: Sesler, akşam ışığı ve düzgün İngilizce
+
+- **Karakter sesleri:** herkes balonundaki söz kadar, kendi sesiyle konuşur: paşa, anne, çırak, elçi, Karagöz… Tersane, eyalet, mektep, tophane ve otağdaki kişiler de konuşuyor. İstemeyen kapatır: Ayarlar → Karakter sesleri.
+- **Padişahlıkta her sayfanın kendi arka planı:** imarda çekiç, tersanede deniz ve martı, tophanede ateş, haremde ut, gizli odada gece, vakayinamede kalem. Mevsime ve saate göre değişir; akşam çekiç susar, gece cırcır böceği başlar. Saat kulesinin de kendi sesi var.
+- **Akşam her sayfada akşam:** saat ilerleyince resimler kızarır, gece kararır; taht odasının penceresinde yıldız çıkar.
+- **Satranç:** boş kareye kıl payı kaçan dokunuş artık en yakın taşını seçer (şah çekilince tahta sarsılırken dokunuş boşa gidiyordu).
+- **İngilizce:** iki parçadan eklenen 138 cümle baştan kuruldu; unvanlar, tarihler, yüzdeler ve büyük sayılar her yerde aynı biçimde yazılıyor.
+- **Dil düğmesi başlıkta:** sağ üstteki "English / Türkçe" düğmesi oyunu tek dokunuşla öbür dile çevirir; "Telefonu yan çevir" ekranında da var.
+- **Okuma süresi:** söz balonu yazının uzunluğuna göre ekranda kalıyor. Parmağın ekrandayken ay dönse de sayfa kaymıyor.
+- **Ekrana sığmayanlar:** dar telefonda uzun ay adı menü düğmesini dışarı itiyordu; pencerelerin üst şeridinde son kartlar ekranın dışında kalıyordu; kesilen kart yazıları, taşan fiyatlar, birbirine binen düğmeler ve tablet boşlukları da giderildi.
+- Seçeneklerin yanındaki simgeler yazıyla uyuşuyor ("Kuyuya git" yazısında yatak, "Look at the map" yazısında at çıkıyordu).
+
 ## 2.5.0: Padişahlık saati
 
 - **Padişahlıkta saat ve yavaş zaman:** sağ üstte şehzadelikteki gibi saat var, zaman ona bağlı akıyor. Bir ay eskiden 5,5 saniyeydi, artık 48 saniye.
@@ -133,9 +145,9 @@
 - **Taşlar takılmıyor:** dokunarak da sürükleyerek de oynanır. Oynayamayan taş nedenini söyler, oynayabilenler parlar.
 - **Mangala:** taşlar kuyulara tek tek düşer, her taşın kendi sesi ve sayısı aynı anda gelir. "Pes et" artık önce "Emin misin?" diye sorar (satrançta da).
 - **Karagöz ile Hacivat:** perde baştan yapıldı. Yedi oyun, kendi sesleriyle konuşan iki kahraman, sahnede eşya, gülen ve alkışlayan seyirci; Karagöz sana soru sorar, cevabına göre oyun değişir.
-- **Konuşma yalnız yazıyla:** kimse sesli konuşmaz; sözler balonda ve metinde görünür (2.0.0 ile karakter sesleri kaldırıldı).
+- **Karakter sesleri:** sözler balonda ve metinde görünür, konuşan kişi de kendi sesiyle o yazının heceleri kadar konuşur. Metni okutan düğme, sesli anlatım ve satıcı bağırışları 2.0.0 ile kalktı. Ayarlar → Karakter sesleri ile kapanır.
 - **Arka plan sesleri:** her yerin kendi sesi ve yankısı var (bahçede kuş ve havuz, hamamda damla, dehlizde yankı, kışın ocak ateşi). Saate, mevsime ve havaya göre değişir.
-- **Ayarlar:** arka plan sesleri, müzik ve titreşim ayrı ayrı kapanır.
+- **Ayarlar:** arka plan sesleri, müzik, karakter sesleri ve titreşim ayrı ayrı kapanır.
 
 ## 1.91.0: Gizli oda
 

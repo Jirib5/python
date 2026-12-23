@@ -153,3 +153,66 @@ svg.pc.drag { position: fixed; z-index: 9999; pointer-events: none; transform: t
 #modal.premm .pm-hero p { margin: 0 auto 14px; }
 /* pencere üstündeki öğüt düğmesi: dar ekranda iki satıra iner, akçe çerçeveye taşmaz */
 @media (max-width: 480px) { #m-og .b { white-space: normal; line-height: 1.15; padding: 5px 12px; max-width: 44%; } }
+/* seçeneğin açıklaması "…" ile kesilmez: kaç satırsa o kadar yazılır */
+.choices .b .ch-why, .choices .b:disabled .ch-why { white-space: normal; display: block; -webkit-line-clamp: none; overflow: visible; }
+/* yatay telefonda üst çubuk: "akçe" yazısı gizli, tarih ve yer tam sığar */
+@media (orientation: landscape) and (max-height: 520px) { #akce span { display: none; } #top :is(#clockbox, #stat) { flex-shrink: 0; } #top #where { flex: 1 1 0; } #top #place { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.15; } }
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { #top #place { display: none; } }
+#where.iki #date { white-space: normal; line-height: 1.1; }
+#where.iki #place { -webkit-line-clamp: 1; }
+/* "Hafif yorgun" gibi uzun hal sözü iki satıra bölünür, tarihe yer kalır */
+@media (orientation: landscape) and (max-height: 520px) { #top #stat { line-height: 1.1; } #top #stat b { white-space: normal; width: min-content; line-height: .92; } }
+@media (max-width: 385px) and (orientation: portrait) { #top #stat { gap: 6px; font-size: 11.5px; } #top #stat b { font-size: 14px; margin-left: 3px; } }
+/* bildirim kutusunun simgesi padişahlıkta yayılmasın */
+html.saltanat #toasts .toast.notice { display: flex; }
+/* dar yatay telefonda İmar: düğme ve usta kartları kendi kutusundan taşmaz */
+.im-yk .b { flex-wrap: wrap; gap: 0 8px; max-width: 100%; }
+@media (orientation: landscape) and (max-width: 800px) { .im-m { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 3px; text-align: center; } .im-m b { overflow-wrap: anywhere; } .im-yk { grid-template-columns: 48px 12px 62px 1fr; } .al-d { flex-wrap: wrap; gap: 1px 6px; padding: 5px 4px; } .al-d b { min-width: 0; text-align: center; } }
+/* alt alta duran kartlar birbirine değmez */
+[id^="s-"] > .card + .card { margin-top: 14px; }
+.tr-head + .ni-strip { margin-top: 12px; }
+/* dik telefon: uzun yer adı üst çubuğu üç satıra çıkarmasın; tarih ve yer saatin yanında kalır, yer adı iki satıra bölünür */
+@media (max-width: 480px) and (orientation: portrait) {
+  #top #where { flex: 1 1 0; min-width: 124px; }
+  #top #place { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12.5px; line-height: 1.15; }
+  #app .sctop h1 { font-size: 25px; line-height: 1.1; }
+  #sc-cik .b { min-width: 0; font-size: 13px; }
+  .shophead { flex-wrap: wrap; align-items: center; gap: 8px 12px; } .shophead > div:first-child { flex: 1 1 0; min-width: 0; } .shophead h1 { font-size: 27px; line-height: 1.1; margin-bottom: 2px; } .shophead .purse { display: none; }   /* akçe üst çubukta yazıyor */
+}
+/* satır başında bayrak yoksa ilk sütun adın kendisidir: serdar seçme, valilerin sicili, yoldaki fermanlar */
+.rw-row:not(:has(> i)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(54px, .8fr); }
+.rw-row:not(:has(> i)) em { display: block; }
+div.rw-row + div.rw-row { margin-top: 5px; }
+.rw-row:not(:has(> i)):not(:has(> span ~ span)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
+/* devlet paneli başka bir sayfanın üstüne açılınca alttaki yazı görünmesin */
+#realm #rw-side { background: #1c070c; }
+/* bedeli olan küçük düğmede sayı kutudan taşmasın */
+.pn-ib .bd { margin-left: 2px; } .pn-ib > span { min-width: 0; overflow-wrap: anywhere; }
+.pn-tiles.side:has(> .pn-ib) { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+/* yatay telefonda kazanç balonu "Ayrıl" ve ses düğmesinin üstüne gelmesin: resmin sağ üst köşesinde durur */
+@media (orientation: landscape) and (max-height: 520px) { body:has(#scene:not([hidden]):not(.asking)) #ticker { right: calc(54% + 12px); } }
+/* dünya haritası açıkken açılan pencere ekranı bütün kaplar (üst çubuk ve yan sekmeler o sırada haritanın altındadır) */
+.saltanat body:has(#rw-cihan:not([hidden])) #modal.rwm { inset: 0; }
+.saltanat body:has(#rw-cihan:not([hidden])) #modal.rwm .box { padding-top: calc(14px + var(--st, 0px)); padding-left: calc(16px + var(--sl, 0px)); }
+/* yatay telefonda "bunu hatırlayacak" işareti seçeneklerin değil resmin üstünde çıkar */
+@media (orientation: landscape) and (max-height: 520px) { body:has(#scene:not([hidden]):not(.asking)) .iz { left: 23%; bottom: 12px; width: max-content; max-width: 42%; } }
+/* 2.2.1: tersane ve eyalet çubukları aynı hizada başlar ("Complaints" öbürlerinden uzun) */
+:is(.tn, .vl) .al-o { grid-template-columns: 20px minmax(76px, auto) 1fr; }
+.pn-trt small { flex-basis: 78px; white-space: normal; line-height: 1.12; }
+/* imar defteri: dar telefonda yapı adları dik yazılır, kesilmez */
+@media (max-width: 760px) { .rw-imt { grid-template-columns: minmax(96px, 1.4fr) repeat(9, 1fr); } .rw-imt.h { align-items: end; } .rw-imt.h span small { writing-mode: vertical-rl; transform: rotate(180deg); max-width: none; overflow: visible; white-space: nowrap; font-size: 12px; line-height: 1.1; margin-bottom: 2px; } }
+/* ⓘ düğmesi son kutunun üstüne binmesin */
+.saltanat .pn-strip { padding-right: 34px; }
+/* liman ve şehir kartında uzun ad kesilmez, iki satıra iner */
+.pn-card.city b { white-space: normal; overflow: visible; line-height: 1.1; }
+/* dik ekranda kısa sayfada resim ile kart arası açılmasın */
+@media (orientation: portrait) { .im { align-content: start; } }
+/* düğmede fiyat sığmazsa alta iner, kutudan çıkmaz (her boyda) */
+.al-d { flex-wrap: wrap; row-gap: 1px; align-content: center; } .al-d b { min-width: 0; text-align: center; }
+/* saltanat saati (aksam.js): akşam olunca sayfanın resmi de kararır; dışarıda gece, içeride mum ışığı */
+#rw-sayfa .im-l::before, #rw-sayfa .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: radial-gradient(ellipse at 50% 38%, rgb(255 176 80 / calc(var(--gc, 0) * 12%)), rgb(34 10 12 / calc(var(--gc, 0) * 26%)) 58%, rgb(8 3 12 / calc(var(--gc, 0) * 52%))); }
+#rw-sayfa:is(.sd-imar, .sd-ocak, .sd-ambar, .sd-elci, .sd-halk, .sd-enderun, .sd-tersane) .im-l::before { background: linear-gradient(rgb(14 18 54 / calc(var(--gc, 0) * 44%)), rgb(14 18 54 / calc(var(--gc, 0) * 36%))), linear-gradient(rgb(255 130 50 / calc(var(--ak, 0) * 30%)), rgb(190 60 60 / calc(var(--ak, 0) * 12%))); }
+#rw-sayfa .im-l > button, #rw-sayfa .hero > figcaption { z-index: 2; }
+/* dar telefonda üst çubuk: uzun ay adı ("September") sayıları alt satıra, menüyü çubuğun dışına itiyordu */
+.su-kir { display: none; }
+@media (orientation: portrait) and (max-width: 640px) { .su-kir { display: block; flex: 0 0 100%; height: 0; margin-top: -4px; } .saltanat #rw-ust .su-y { flex: 1 1 0; } }

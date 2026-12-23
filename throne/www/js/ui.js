@@ -1,8 +1,9 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
 import { _t, isEN } from "./i18n.js";
+import { kalipCevir } from "./ek.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLAYER_LOOK, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, flag, tahtta } from "./state.js";
-import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN } from "./util.js";
+import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN, sayi } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
@@ -98,7 +99,7 @@ function jText(t) {
   if (JT.has(t)) return JT.get(t);
   const tr = x => { const w = _t(x); return w !== x ? w : null; };
   if (/^Öğrendin \(/.test(t)) { const v = "Learned (" + t.slice(10); JT.set(t, v.includes(": ") ? v.slice(0, v.indexOf(": ") + 2) + jText(v.slice(v.indexOf(": ") + 2)) : v); return JT.get(t); }
-  let out = tr(t);
+  let out = tr(t) || kalipCevir(t, tr);   // "{} tımar ettin." gibi şablonla yazılmış kayıtlar
   // "önek: ayrıntı" → iki yanı ayrı ayrı
   if (!out && t.includes(": ")) { const i = t.indexOf(": "), l = t.slice(0, i), r = t.slice(i + 2); const L = tr(l) || tr(l + ": "), R = jText(r); if (L || R !== r) out = (L ? L.replace(/:\s*$/, "") : l) + ": " + R; }
   // ad + bilinen kuyruk ("Kırat" + "'ı tımar ettin; …") ya da bilinen baş + ad
@@ -283,7 +284,7 @@ const SCREENS = {
       + `<ul class="hol">` + cal.next.map(n => `<li><span>${esc(n.name)}</span><b>${n.in === 1 ? _t("yarın") : n.in + _t(" gün sonra")}</b></li>`).join("") + `</ul>`, _t("wide calc")) : "";
     // sol sütun: takvim ve günün sözü
     const SOZ = [
-      [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), "Kanuni Sultan Süleyman (Muhibbî)"],
+      [_t("Halk içinde muteber bir nesne yok devlet gibi; olmaya devlet cihanda bir nefes sıhhat gibi."), _t("Kanuni Sultan Süleyman (Muhibbî)")],
       [_t("Adalet mülkün temelidir."), _t("eski söz")],
       [_t("Bilgi sultanların süsüdür; cahil sultan, kör kılıçtır."), _t("Hoca Sinan Efendi'nin öğüdü")],
       [_t("Ağaç yaşken eğilir."), _t("atasözü")],
@@ -316,7 +317,7 @@ const SCREENS = {
     const block = dinner ? dinnerJoinReason() : placeBlock(id);
     const hours = pl.hours ? _t("Açık: ") + fmtTime(pl.hours[0]) + "–" + fmtTime(pl.hours[1]) : _t("Her saat açık");
     let walk = atHere ? _t("Şu an buradasın.") : _t("Yürüyerek ") + fmtDur(walkMinutes(S.p.loc, id)) + ".";
-    if (S.p.state === "yolda" && S.p.travel) walk = PLACES[S.p.travel.to].name + _t(" yolundasın…");
+    if (S.p.state === "yolda" && S.p.travel) walk = _t`${PLACES[S.p.travel.to].name} yolundasın…`;
     const label = dinner ? _t("Sofraya otur") : atHere ? _t("İçeri gir") : _t("Git");
     let inner = `<h2>${esc(pl.name)}</h2>` + p(pl.info, "muted") + p(hours + " · " + walk, "small");
     if (people.length) inner += p(_t("Burada: ") + people.join(", "));
@@ -388,7 +389,7 @@ const SCREENS = {
     const nextTierTxt = v => {
       const hi = STEPS.find(x => x > v), rate = Math.round(traitRate(v) * 100);
       const slow = rate >= 60 ? _t("hızlı") : rate >= 35 ? _t("yavaşlıyor") : rate >= 15 ? _t("zor") : _t("çok zor");
-      return hi && hi < 100 ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${tier(hi)}</b> · ${Math.ceil(hi - v)}</span>` : hi ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${_t("Usta")}</b> · ${Math.ceil(hi - v)}</span>` : _t("Tam ustalık");
+      return hi && hi < 100 ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${tier(hi)}</b> · ${_t`${Math.ceil(hi - v)} puan kaldı`}</span>` : hi ? `<span title="${esc(_t`gelişme ${slow} (%${rate})`)}">→ <b>${_t("Usta")}</b> · ${_t`${Math.ceil(hi - v)} puan kaldı`}</span>` : _t("Tam ustalık");
     };
     const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
     const top = sorted[0], second = sorted[1];
@@ -422,10 +423,11 @@ function renderTop() {
   $("clock").textContent = fmtTime(mod());
   $("part").textContent = dayPart().name;
   // dar ekranda gün adı kısalır: "Pazart…" diye kesilmesin
-  $("date").textContent = fmtDate(dayIndex()) + ", " + (innerWidth < 1000 ? weekdayShort(dayIndex()) : weekday(dayIndex()));
+  const tarih = isEN && (innerWidth < 380 || innerWidth < 1000 && innerHeight < 520) ? fmtDate(dayIndex()).replace(/[A-Z][a-z]{3,}/, m => m.slice(0, 3)) : fmtDate(dayIndex());   // yatay telefon: "25 Sep 1566, Wed"
+  $("date").textContent = tarih + ", " + (innerWidth < 1000 ? weekdayShort(dayIndex()) : weekday(dayIndex()));
   { const cal = hooks.calendar && hooks.calendar(); $("date").title = cal ? cal.hijri + (cal.today ? " · " + cal.today.name : "") : ""; }
-  let place = (R.scene && R.scene.city) || LOCATIONS[S.p.loc];
-  if (S.p.state !== "uyanik") place += " · " + STATE_NAMES[S.p.state];
+  let place = (R.scene && R.scene.city) || LOCATIONS[S.p.loc] || "";
+  if (S.p.state !== "uyanik") place = [innerWidth < 1000 ? place.split(" · ").pop() : place, STATE_NAMES[S.p.state]].filter(Boolean).join(" · ");   // dar ekranda "Kütahya şehri · Kütahya çarşısı · Bir işle meşgul" sığmaz
   $("place").textContent = place;
   const pb = $("pause");
   const sp = speedMult(), sl = sp + "×";
@@ -436,8 +438,9 @@ function renderTop() {
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
   { const tv = tahtta() ? hooks.tahtYuzde() : tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
-  const ak = String(akce());
+  const ak = sayi(akce());
   if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  { const w = $("where"), d = $("date"), k = d.textContent + w.clientWidth; if (w.dataset.k !== k) { w.classList.remove("iki"); w.classList.toggle("iki", d.scrollWidth > d.clientWidth + 1); w.dataset.k = d.textContent + w.clientWidth; } }   // tarih sığmazsa iki satıra iner, "…" ile kesilmez
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
   { const sub = tahtta() ? hooks.tahtAlt() : S.p.age + _t(" yaşında · ") + (S.w.alim ? _t("Âlim") + " · " : "") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }
@@ -501,7 +504,7 @@ export function render() {
       if (R.html[R.tab] !== html) {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
         if (tahtta()) portreler("#s-" + R.tab);
-        else if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); else portrait(cv, id, CHAR[id].look, mod()); });
+        else if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); });
         document.querySelectorAll("#s-" + R.tab + " [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
         if (R.tab === "carsi") horseView();
       }

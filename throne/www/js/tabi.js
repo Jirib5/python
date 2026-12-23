@@ -5,6 +5,7 @@
 //  1594 kışında Eflak'ta Mihal Voyvoda kancası: voyvodanın sadakati düşükse tarih kendini tekrar eder.
 //  Kırım: hanın gönlü hediyeyle alınır; savaşta akıncı istenebilir (Han düşmana kendi de savaş açar).
 import { _t } from "./i18n.js";
+import { devlet } from "./ek.js";
 import { kapali, bedel } from "./pano.js";
 import { PROV, COUNTRIES } from "./world.js";
 import { monthIdx, logEv, addArmy, declare, atWar } from "./realm.js";
@@ -62,8 +63,8 @@ function appointScene(g, k, why) {
 
 function mihaiScene(g) {
   const T = ensureTb(g);
-  return { bg: "sefer", t: _t("Eflak'ta kanlı kış"), who: ["sinan", "cavus"], x: _t`Kasım 1594. Eflak voyvodası ${T.v.eflak.nm} Bükreş'te Osmanlı alacaklılarını ve yeniçeri muhafızlarını kılıçtan geçirdi; Tuna boyundaki kaleler kuşatılıyor. Boğdan ve Erdel onunla anlaşmış.`, ch: [
-    { t: _t("Koca Sinan Paşa'yı Tuna'ya gönder"), cost: 30, chance: g2 => clamp(0.45 + ((g2.court.disiplin || 55) - 50) / 150, 0.25, 0.75), main: true, fx: (g2, ok) => { if (ok) { T.v.eflak.sad = 45; fx.pres(g2, 3); return _t("Sinan Paşa Tuna'yı geçti; voyvoda dağlara çekildi. Eflak yeniden haraç yolluyor, ama bu iş bitmedi."); } rebel(g2, "eflak", T.v.eflak.nm); fx.pres(g2, -4); return _t("Ordu Yergöğü köprüsünde bozuldu. Eflak elden çıktı."); } },
+  return { bg: "sefer", t: _t("Eflak'ta kanlı kış"), who: ["sinan", "cavus"], x: _t`Kasım 1594. Eflak voyvodası ${_t(T.v.eflak.nm)} Bükreş'te Osmanlı alacaklılarını ve yeniçeri muhafızlarını kılıçtan geçirdi; Tuna boyundaki kaleler kuşatılıyor. Boğdan ve Erdel onunla anlaşmış.`, ch: [
+    { t: _t("Koca Sinan Paşa'yı Tuna'ya gönder"), cost: 30, chance: g2 => clamp(0.45 + ((g2.court.disiplin || 55) - 50) / 150, 0.25, 0.75), main: true, fx: (g2, ok) => { if (ok) { T.v.eflak.sad = 45; fx.pres(g2, 3); return _t("Sinan Paşa Tuna'yı geçti; voyvoda dağlara çekildi. Eflak yeniden haraç yolluyor, ama bu iş bitmedi."); } rebel(g2, "eflak", _t(T.v.eflak.nm)); fx.pres(g2, -4); return _t("Ordu Yergöğü köprüsünde bozuldu. Eflak elden çıktı."); } },
     { t: _t("Beyliğini tanı, haracı bağışla"), fx: g2 => { T.v.eflak.sad = 50; T.v.eflak.noHar = g2.y + 3; fx.pres(g2, -3); return _t("Ahidname yenilendi: voyvoda üç yıl haraç vermeyecek. İstanbul'da bu barışa 'yenilgi' diyenler var."); } },
   ] };
 }
@@ -83,14 +84,14 @@ export function tabiMonth(g, R) {
       else logEv(g, _t("Haraç gelmedi"), _t`${PROV[k].name} beyi bu yıl haracı göndermedi.`, "ekonomi");
     }
     // nadiren bey ölür ya da boyarlar onu devirir
-    if (R && R.events && now >= T.next && roll(0.004)) { T.next = now + 8; R.events.push({ court: appointScene(g, k, _t`${PROV[k].name} beyi ${V.nm} öldü; beylik boş kaldı.`) }); }
+    if (R && R.events && now >= T.next && roll(0.004)) { T.next = now + 8; R.events.push({ court: appointScene(g, k, _t`${PROV[k].name} beyi ${_t(V.nm)} öldü; beylik boş kaldı.`) }); }
     // gönülsüz bey baş kaldırabilir
     if (V.sad < 22 && roll(0.015)) {
-      if (R && R.events) R.events.push({ court: { bg: "sefer", t: _t`${PROV[k].name} baş kaldırıyor`, who: ["cavus"], x: _t`${V.nm} haracı kesti; boyarlar kalelere asker yığıyor.`, ch: [
-        { t: _t("Hil'at ve af gönder"), cost: 12, chance: 0.6, fx: (g2, ok) => { if (ok) { V.sad = 40; return _t("Bey hil'ati giydi ve haracı yolladı. Ama bu bir ateşkes, barış değil."); } rebel(g2, k, V.nm); return _t("Hil'ati geri yolladı. Beylik isyanda."); } },
-        { t: _t("Azlet, yerine yenisini ata"), main: true, fx: g2 => ({ text: _t("Azil fermanı yola çıktı. Divan yeni bey arıyor."), next: appointScene(g2, k, _t`${V.nm} azledildi.`) }) },
+      if (R && R.events) R.events.push({ court: { bg: "sefer", t: _t`${PROV[k].name} baş kaldırıyor`, who: ["cavus"], x: _t`${_t(V.nm)} haracı kesti; boyarlar kalelere asker yığıyor.`, ch: [
+        { t: _t("Hil'at ve af gönder"), cost: 12, chance: 0.6, fx: (g2, ok) => { if (ok) { V.sad = 40; return _t("Bey hil'ati giydi ve haracı yolladı. Ama bu bir ateşkes, barış değil."); } rebel(g2, k, _t(V.nm)); return _t("Hil'ati geri yolladı. Beylik isyanda."); } },
+        { t: _t("Azlet, yerine yenisini ata"), main: true, fx: g2 => ({ text: _t("Azil fermanı yola çıktı. Divan yeni bey arıyor."), next: appointScene(g2, k, _t`${_t(V.nm)} azledildi.`) }) },
       ] } });
-      else rebel(g, k, V.nm);
+      else rebel(g, k, _t(V.nm));
       V.sad = 30;
     }
   }
@@ -99,7 +100,7 @@ export function tabiMonth(g, R) {
   if (!T.mihai && (g.y > 1594 || (g.y === 1594 && g.m >= 10)) && mine(g, "eflak")) {
     T.mihai = 1;
     if (T.v.eflak.sad < 55 && R && R.events) R.events.push({ court: mihaiScene(g) });
-    else logEv(g, _t("Eflak sakin"), _t`Tarihte bu kış Eflak baş kaldırmıştı. Ama ${T.v.eflak.nm} sadık kaldı; Tuna boyunda bayraklar yerinde.`, "olay");
+    else logEv(g, _t("Eflak sakin"), _t`Tarihte bu kış Eflak baş kaldırmıştı. Ama ${_t(T.v.eflak.nm)} sadık kaldı; Tuna boyunda bayraklar yerinde.`, "olay");
   }
   // Kırım hanının gönlü: hediye, akıncı ve devletin şanıyla oynar
   T.hanSad = clamp(T.hanSad + (60 - T.hanSad) * 0.015, 0, 100);
@@ -112,11 +113,11 @@ export function tabiAct(g, kind, k) {
     if (now - V.hil < 12) return { err: _t("Bu beye yılda bir hil'at gönderilir.") };
     const c = scaledCost(g, 5); if (g.c.osm.gold < c) return { err: _t("Hazine yetmiyor.") };
     g.c.osm.gold -= c; V.hil = now; V.sad = clamp(V.sad + 10, 0, 100);
-    return { text: _t`${V.nm} hil'ati divanında giydi; boyarlar padişahın adını andı.` };
+    return { text: _t`${_t(V.nm)} hil'ati divanında giydi; boyarlar padişahın adını andı.` };
   }
   if (kind === "tazl") {
     const V = T.v[k]; if (!V || !mine(g, k)) return null;
-    return { scene: appointScene(g, k, _t`${V.nm} azledildi; İstanbul'a çağrıldı.`) };
+    return { scene: appointScene(g, k, _t`${_t(V.nm)} azledildi; İstanbul'a çağrıldı.`) };
   }
   if (kind === "hhed") {
     if (now - T.hed < 12) return { err: _t("Hana yılda bir hediye gider.") };
@@ -134,8 +135,8 @@ export function tabiAct(g, kind, k) {
     if (!atWar(g, "kir", foe)) declare(g, "kir", foe, true);
     const p = g.owner.orkapi === "kir" ? "orkapi" : g.owner.bahcesaray === "kir" ? "bahcesaray" : null;
     if (p) addArmy(g, "kir", p, 15000 + Math.round(T.hanSad * 100), { mor: 0.85 });
-    logEv(g, _t("Kırım akını"), _t`Han atlılarını ${COUNTRIES[foe].short} üzerine sürdü.`, "savas", ["kir", foe]);
-    return { text: _t`Han, ${COUNTRIES[foe].short} üzerine akına çıktı. Bozkırın atlıları yolda.` };
+    logEv(g, _t("Kırım akını"), _t`Han atlılarını ${devlet(COUNTRIES[foe].short)} üzerine sürdü.`, "savas", ["kir", foe]);
+    return { text: _t`Han, ${devlet(COUNTRIES[foe].short)} üzerine akına çıktı. Bozkırın atlıları yolda.` };
   }
   return null;
 }
@@ -145,7 +146,7 @@ export function tabiHtml(g) {
   const now = monthIdx(g);
   const rows = Object.keys(TB).filter(k => mine(g, k)).map(k => {
     const V = T.v[k], har = V.noHar && g.y < V.noHar ? _t("haraç bağışlandı") : _t`haraç ${Math.round(TB[k].har * (0.6 + V.sad / 125))} bin`;
-    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(V.nm)}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${kapali(now - V.hil < 12 && _t("Yılda bir hil'at yeter."))}>${esc(_t("Hil'at"))}${bedel(scaledCost(g, 5))}</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Azlet"))}</button></span></div>`;
+    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(_t(V.nm))}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${kapali(now - V.hil < 12 && _t("Yılda bir hil'at yeter."))}>${esc(_t("Hil'at"))}${bedel(scaledCost(g, 5))}</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Azlet"))}</button></span></div>`;
   }).join("");
   const kir = g.c.kir && g.c.kir.alive ? `<div class="mk-r"><b>${esc(_t("Kırım hanı"))}</b><span>${esc(g.c.kir.ruler[0])}</span><small>${esc(sadWord(T.hanSad))}${g.c.osm.allies.includes("kir") ? "" : " · " + esc(_t("ittifak yok"))}</small><span class="tb-b"><button type="button" class="b s" data-rwp="hhed:x"${kapali(now - T.hed < 12 && _t("Han'a yılda bir hediye gider."))}>${esc(_t("Hediye"))}${bedel(scaledCost(g, 8))}</button><button type="button" class="b s" data-rwp="akin:x"${kapali(now - T.akin < 12 && _t("Han bu yıl atlılarını zaten yolladı."))}>${esc(_t("Akıncı iste"))}</button></span></div>` : "";
   if (!rows && !kir) return "";

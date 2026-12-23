@@ -1,7 +1,8 @@
 // Enderun Mektebi (2.0): iç oğlanları avluda ders görür. Oğlanı tutup rahleye, talim direğine ya da gemi havuzuna bırakınca dersi değişir;
 // altın kapıya bırakınca Has Oda'ya girer, tuğlu kapıya bırakınca vezir çıkar. Başında yıldız parlayana dokunup aferin dersin. Kurallar enderun.js'te.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
 import { ENDERUN_ETH, PASHAS, scaledCost } from "./court.js";
 import { ensureEnd, enderunIhsanCost, aferinVar } from "./enderun.js";
@@ -64,7 +65,7 @@ function sandik(c, x, y, ac, t) { oval(c, "rgba(40,18,8,.3)", x, y + 1, 19, 4); 
 function ad(c, yz, x, y, o = {}) { c.font = `700 ${o.f || 11}px Mulish, system-ui, sans-serif`; const w = c.measureText(yz).width + 14; x = clamp(x, w / 2 + U.m.sol + 3, U.m.sag - w / 2 - 3); if (o.on) kutu(c, "#ffe08a", x - w / 2 - 1.5, y - 9, w + 3, 18, 9); kutu(c, o.bg || "rgba(44,8,18,.9)", x - w / 2, y - 7.6, w, 15.2, 7.6); c.fillStyle = o.r || "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y + 0.8); }
 const boyu = p => 52 + 13 * k01(p.prog / 48), yasi = p => 14 + Math.floor(p.prog / 12);
 const giysi = p => ({ robe: KAFTAN[p.id % 6], trim: p.has ? "#ffd86a" : "#d8c49a", sash: p.has ? "#ffd86a" : "#b8323a", hat: "takke", hatColor: p.has ? "#d8a83c" : "#8a2a2a", skin: TEN[p.id % 4], beard: null, kal: 1 });
-const de = (x, y, s, kim, d = "sakin") => { const n = konus(s, kim, { duygu: d, yan: (x - 200) / 260 }); U.soz = { x, y, s, t: performance.now(), n: Math.max(2500, n * 1000 + 700) }; };
+const de = (x, y, s, kim, d = "sakin") => { const n = konus(s, kim, { duygu: d, yan: (x - 200) / 260 }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
 const ses = p => ({ id: "ic" + p.id, bak: { age: yasi(p) } }), KOCA = { id: "hoca2", bak: { age: 66 } };
 const kapida = (x, y) => Object.keys(KAPI).find(k => Math.abs(x - KAPI[k][0]) < 34 && y < 182);
 const derste = (x, y) => y > 150 ? DERS.slice().sort((a, b) => Math.hypot(x - YER[a][0], y - YER[a][1]) - Math.hypot(x - YER[b][0], y - YER[b][1]))[0] : null;
@@ -114,8 +115,8 @@ export function mektepSayfa(g) {
       <div class="al-o">${simgeSvg("kumsaati")}<span>${esc(_t`Vezirliğe ${48 - p.prog} ay`)}</span><i style="--k:${Math.round(p.prog / 48 * 100)}%"></i></div>
       ${p.prog >= 12 ? DERS.map(d => `<div class="al-o">${simgeSvg(SIM[d])}<span>${esc({ kalem: _t("Siyaset"), kilic: _t("Sevk"), deniz: _t("Deniz") }[d])}</span><i style="--k:${Math.round(p.cur[STAT[d]] * 10)}%"></i></div>`).join("") : `<p class="cz-r">${esc(_t("Hocalar henüz bir şey söyleyemiyor."))}</p>`}
       <div class="nd-d" role="group" aria-label="${esc(_t("Dersi"))}">${DERS.map(d => `<button type="button" class="${p.foc === d ? "on" : ""}" aria-pressed="${p.foc === d}" data-rw="mk-ver" data-arg="foc:${p.id}:${d}">${simgeSvg(SIM[d])}<b>${esc(AD[d]())}</b></button>`).join("")}</div>
-      <div class="al-ds">${p.has ? "" : `<button type="button" class="al-d" data-rw="mk-ver" data-arg="has:${p.id}"${ik >= 2 || gold < hc ? " disabled" : ""}>${simgeSvg("tac")}<b>${esc(_t("Has Oda"))}</b><u>${hc}</u></button>`}<button type="button" class="al-d${p.prog >= 24 ? " ana" : ""}" data-rw="mk-ver" data-arg="cikar:${p.id}"${p.prog < 24 ? " disabled" : ""}>${simgeSvg("kapi")}<b>${esc(p.prog < 24 ? _t`${24 - p.prog} ay sonra` : _t("Vezir çıkar"))}</b></button></div></div>` : `<div class="al-k"><b class="al-b">${esc(_t("Mektep boş"))}</b><p class="cz-r">${esc((E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")))}</p></div>`}
-    <div class="al-k"><div class="al-ds"><button type="button" class="al-d" data-rw="mk-ver" data-arg="ihsan:x"${ihs > 0 || gold < enderunIhsanCost(g) || !p ? " disabled" : ""} title="${esc(_t("Bütün oğlanlar üç ay ileri gider"))}">${simgeSvg("hediye")}<b>${esc(ihs > 0 ? _t`${ihs} ay sonra` : _t("İhsan gönder"))}</b><u>${enderunIhsanCost(g)}</u></button><button type="button" class="al-d ey-df" data-rw="enderun-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
+      <div class="al-ds">${p.has ? "" : `<button type="button" class="al-d" data-rw="mk-ver" data-arg="has:${p.id}"${ik >= 2 || gold < hc ? " disabled" : ""}>${simgeSvg("tac")}<b>${esc(_t("Has Oda"))}</b><u>${sayi(hc)}</u></button>`}<button type="button" class="al-d${p.prog >= 24 ? " ana" : ""}" data-rw="mk-ver" data-arg="cikar:${p.id}"${p.prog < 24 ? " disabled" : ""}>${simgeSvg("kapi")}<b>${esc(p.prog < 24 ? _t`${24 - p.prog} ay sonra` : _t("Vezir çıkar"))}</b></button></div></div>` : `<div class="al-k"><b class="al-b">${esc(_t("Mektep boş"))}</b><p class="cz-r">${esc((E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")))}</p></div>`}
+    <div class="al-k"><div class="al-ds"><button type="button" class="al-d" data-rw="mk-ver" data-arg="ihsan:x"${ihs > 0 || gold < enderunIhsanCost(g) || !p ? " disabled" : ""} title="${esc(_t("Bütün oğlanlar üç ay ileri gider"))}">${simgeSvg("hediye")}<b>${esc(ihs > 0 ? _t`${ihs} ay sonra` : _t("İhsan gönder"))}</b><u>${sayi(enderunIhsanCost(g))}</u></button><button type="button" class="al-d ey-df" data-rw="enderun-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
     ${gr.length ? `<div class="al-k"><b class="al-b">${esc(_t("Buradan yetişenler"))}</b>${gr.map(d => { const P = C.p[d.id], sag = P && P.alive; return `<div class="ey-s">${simgeSvg(!sag ? "mum" : C.kaptan === d.id ? "gemi" : C.sadr === d.id ? "tac" : "divan")}<span>${esc(PASHAS[d.id].short)}</span><u>${esc(!sag ? _t("vefat etti") : C.sadr === d.id ? _t("sadrazam") : C.kaptan === d.id ? _t("kaptan-ı derya") : _t("vezir"))}</u></div>`; }).join("")}</div>` : ""}
   </div></div>`;
 }

@@ -1,7 +1,8 @@
 // Ambar sayfası (1.95): iskeledeki devlet ambarı. Çuvalı fakire ya da tüccara, keseyi gemiye sürüklersin; mevsim, tarla ve ekmek sırası canlı görünür.
 // Kurallar mevsim.js'te; burası yalnız sahne ve sayfa.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, incomeBase } from "./realm.js";
 import { scaledCost, goldScale } from "./court.js";
 import { ensureMev, ambarCap, seasonOf, ihtiyac, HASAT } from "./mevsim.js";
@@ -82,7 +83,7 @@ function hava(c, s, kot, t) {
 const DURAK = { fakir: [44, 238, 56], tuccar: [346, 250, 54], gemi: [332, 160, 52] };
 const YER = { cuval: [184, 284], kese: [246, 286] };
 const ada = (g, k) => { const M = ensureMev(g); return k === "cuval" ? M.ambar >= 2 : seasonOf(g.m).id !== "kis"; };
-const de = (x, y, s, who, d, yan) => { const n = konus(s, who, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: Math.max(2600, n * 1000 + 700) }; };
+const de = (x, y, s, who, d, yan) => { const n = konus(s, who, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
 
 export function ambarCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), M = ensureMev(g), s = seasonOf(g.m).id, kot = g.m >= 2 && g.m <= 7 ? M.kot : 0, R = RENK[s]; if (azHareket()) t = 1.7;
@@ -141,7 +142,7 @@ function para(ayar) {   // ayarı düştükçe bakıra çalan akçe
 }
 export function ambarSayfa(g) {
   const M = ensureMev(g), now = monthIdx(g), cap = ambarCap(M), S = seasonOf(g.m), kis = S.id === "kis", az = M.ambar < 4;
-  const d = (k, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}${o.on ? " on" : ""}" data-mev="${k}" title="${esc(o.k || o.x || "")}"${o.k ? " disabled" : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${o.c}</u>` : ""}</button>`;
+  const d = (k, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}${o.on ? " on" : ""}" data-mev="${k}" title="${esc(o.k || o.x || "")}"${o.k ? " disabled" : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${sayi(o.c)}</u>` : ""}</button>`;
   const o = (ic, ad, v, kir, son) => `<div class="al-o${kir ? " kirik" : ""}">${simgeSvg(ic)}<span>${esc(ad)}</span><i style="--k:${Math.round(clamp(v, 0, 100))}%"></i>${son ? `<em>${esc(son)}</em>` : ""}</div>`;
   return `<div class="im al am"><div class="im-l"><canvas id="am-cv" aria-label="${esc(_t("Devlet ambarı"))}"></canvas><button type="button" class="ks-ay" data-rw="mevsim-tam">${simgeSvg("kitap")}${esc(_t("Defter"))}</button></div><div class="im-r">
     <div class="al-k"><div class="am-k"><img src="${yuz(az || M.kot > 0.5 ? "endiseli" : "sakin")}" alt=""><div><b class="al-b">${esc(S.t)}</b><p class="cz-r">${esc(tahmin(g))}</p></div></div></div>

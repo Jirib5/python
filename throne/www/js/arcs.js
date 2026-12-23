@@ -381,7 +381,7 @@ async function casus3(sc) {
           journal(_t("Kâtibin çırağı Yahya'yı kendi adamın yaptın: bundan sonra Manisa'ya senin istediğin haberler gidecek, oradan gelen her şey de önce sana."), "olay", ["casus", "sir"]);
           sc.after(_t("\"Mektupları göstermeye devam edeceksin. Ama hangisini, ne zaman, ben söyleyeceğim. Manisa ne isterse önce bana gelirsin.\"\n\nYahya ağlayarak elini öpüyor. Artık Manisa'nın kulağı senin ağzın."));
         } }
-      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Bu oyunu kurmaya siyasi bilgin yetmiyor.") + " " + needWord(_t("Siyasi bilgi"), 12, T("siyasi")) },
+      : { text: _t("Onu kendi adamın yap…"), disabled: true, reason: _t("Siyasi bilgin yetmiyor.") + " " + needWord(_t("Siyasi bilgi"), 12, T("siyasi")) },
     { text: _t("Affet; bir daha yapmasın"), fn: () => {
       set("casus", 4, { son: "af" }); c().casus_af = 1;
       growTrait("sosyal", .5); changeRel("anne", "guven", -1);
@@ -479,7 +479,7 @@ sceneExtras.push((sc, place) => {
   if (place !== "baba" || !isBetween(720, 1080)) return null;
   const played = (S.w.flags || {}).zar_gun === dayIndex();
   return { text: _t("Kâtiple zar at"), fn: () => zarOyunu(sc), small: true,
-    disabled: played || akce() < 5, reason: played ? _t("Bugün bir kez oynadın. Kâtip artık işine dönmek istiyor.") : akce() < 5 ? _t("Ortaya koyacak 5 akçen yok.") : _t("Kumar yasaktır. Biri görürse itibarın düşer.") };
+    disabled: played || akce() < 5, reason: played ? _t("Bugün oynadın. Kâtip işine dönmek istiyor.") : akce() < 5 ? _t("Ortaya koyacak 5 akçen yok.") : _t("Kumar yasaktır. Biri görürse itibarın düşer.") };
 });
 async function zarOyunu(sc) {
   (S.w.flags = S.w.flags || {}).zar_gun = dayIndex();

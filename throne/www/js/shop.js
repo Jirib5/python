@@ -1,5 +1,6 @@
 // Akçe ekonomisi: harçlık, ödüller, saray tüccarı Hacı Ömer'in sandıkları, heybe ve hediyeler.
 import { _t, LOC, isEN } from "./i18n.js";
+import { ek } from "./ek.js";
 import { S, hooks, mod, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel, addFatigue } from "./sim.js";
 import { C, CHAR } from "./config.js";
@@ -403,7 +404,7 @@ export function giveGift(id, to) {
   S.w.counters["hediye_" + to] = (S.w.counters["hediye_" + to] || 0) + 1;
   if (sc < 0) S.w.counters["kotu_hediye_" + to] = (S.w.counters["kotu_hediye_" + to] || 0) + 1;
   const name = CHAR[to].name;
-  const dat = { anne: _t("Annene"), baba: _t("Babana"), hoca: _t("Hoca Sinan Efendi'ye"), ferhad: _t("Ferhad Ağa'ya"), bostanci: _t("Yusuf Usta'ya") }[to] || name + "'a";
+  const dat = { anne: _t("Annene"), baba: _t("Babana"), hoca: _t("Hoca Sinan Efendi'ye"), ferhad: _t("Ferhad Ağa'ya"), bostanci: _t("Yusuf Usta'ya") }[to] || ek(name, "e");
   const word = { 2: _t("çok sevindi"), 1: "sevindi", 0: _t("nazikçe aldı"), "-1": _t("hoşlanmadı"), "-2": _t("çok kırıldı") }[sc];
   if (isEN) {
     const who = { anne: "your mother", baba: "your father", hoca: "Hoca Sinan Efendi", ferhad: "Ferhad Agha", bostanci: "Yusuf Usta" }[to] || name;

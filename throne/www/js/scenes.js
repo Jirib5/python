@@ -1,6 +1,7 @@
 // Sahneler: ortak iskelet, saray bahçesi, akşam sofrası; mekâna gitme.
 import { enterSound } from "./yerses.js";
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
+import { ek, bas } from "./ek.js";
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
 import { hurryRate, isPremium } from "./premium.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday, tahtta } from "./state.js";
@@ -150,7 +151,7 @@ export function makeScene(def) {
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild;
     const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
-    if (last && !fits) {   // her şey sığıyorsa başlıktan başla; sığmıyorsa yeni yazının başına git
+    if (last && !fits && list.length) {   // her şey sığıyorsa (ya da seçenek yoksa: mini oyun) başlıktan başla; sığmıyorsa yeni yazının başına git
       const y = st.scrollTop + last.getBoundingClientRect().top - st.getBoundingClientRect().top - 16;
       st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
     } else st.scrollTop = 0;
@@ -197,11 +198,12 @@ export function makeScene(def) {
 // hediyenin tepkisini hatırlarsın; sevmeyeceği bir şeyi bile bile de verebilirsin.
 const TASTE_MARK = { 2: " ♥", 1: " ♡", 0: "", "-1": " ✗", "-2": " ✗✗" };
 const DAT = { anne: _t("Annene"), hoca: _t("Hocana"), ferhad: _t("Ferhad Ağa'ya"), bostanci: _t("Yusuf Usta'ya"), baba: _t("Babana") };
+const KIME = { anne: "your mother", hoca: "your teacher", ferhad: "Ferhad Agha", bostanci: "Yusuf Usta", baba: "your father" };   // İngilizce cümle içinde
 export function giftChoice(sc, who, back) {
   const gifts = giftsOwned();
   if (!gifts.length || !who.length) return null;
   const pickGift = p => {
-    sc.setText(DAT[p] + _t(" ne vereceksin? Heybende şunlar var.") + (gifts.some(g => triedTaste(g.id, p) != null) ? _t("\n\n♥ bayılır · ♡ sever · ✗ sevmez (daha önce denediklerin)") : ""));
+    sc.setText(_t`${isEN ? KIME[p] : DAT[p]} ne vereceksin? Heybende şunlar var.` + (gifts.some(g => triedTaste(g.id, p) != null) ? _t("\n\n♥ bayılır · ♡ sever · ✗ sevmez (daha önce denediklerin)") : ""));
     const list = gifts.map(g => {
       const tr = triedTaste(g.id, p);
       return { text: g.name + (S.w.inv[g.id] > 1 ? " (" + S.w.inv[g.id] + ")" : "") + (tr != null ? TASTE_MARK[tr] : ""), fn: () => give(g, p) };
@@ -259,16 +261,16 @@ export function informantChoice(sc, src, done, gossip) {
   if (used && kirgin != null && !flag("bahsis_" + src)) {
     const need = ((S.w.books || {}).gulistan || 0) >= 3 ? 8 : 12, v = Math.floor(S.p.traits.ikna || 0);   // Gülistan: gönül almayı öğretir
     return {
-      text: inf.name + _t("'nin gönlünü al, özür dileyip rica et (15 dk)"), disabled: !meets(v, need),
+      text: _t`${ek(inf.name, "in")} gönlünü al, özür dileyip rica et (15 dk)`, disabled: !meets(v, need),
       reason: !meets(v, need) ? needWord(_t("İkna"), need, v) + _t(" Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
       fn: async () => {
-        const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { ikna: .4, sosyal: .2, sabir: .1 }, rep: "bilgi" });
+        const r = await sc.run({ title: _t`${inf.name} ile konuşuyorsun`, minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { ikna: .4, sosyal: .2, sabir: .1 }, rep: "bilgi" });
         setFlag("bahsis_" + src); delete S.w.kirgin[src];
         if (inf.kirar) changeRel(inf.kirar, "saygi", 1);
         const f = nextFrom(src);
         let t = _t`"Dünkü akçe için özür dilerim, ${inf.name}. Sizi tartmadım; yanıldım."\n\n` + inf.name + _t(" bir süre susuyor, sonra yumuşuyor: \"Hürmet eden hürmet görür, şehzadem.\" ");
         if (f) { learn(f.id); t += f.say + _t("\n\nÖğrendin: ") + whoName(f.about) + ": " + f.short; } else t += pick(gossip);
-        journal(inf.name + _t(" ile barıştın."), "olay", ["bahsis"]);
+        journal(_t`${inf.name} ile barıştın.`, "olay", ["bahsis"]);
         done(t, r);
       },
     };
@@ -278,7 +280,7 @@ export function informantChoice(sc, src, done, gossip) {
     // Kim kabul eder, kim gücenir: "bazen" olanlar ikna ve itibarla daha kolay yumuşar
     const refuses = () => inf.bahsis === "red" || (inf.bahsis === "bazen" && Math.random() > 0.35 + ((S.w.books || {}).gulistan >= 3 ? 0.1 : 0) + ((S.p.traits.ikna || 0) + (S.w.itibar || 0)) / 200);
     return {
-      text: (inf.dat || inf.name) + _t(" bahşiş ver, biraz daha anlatsın (") + cost + _t(" akçe, 10 dk)"), disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
+      text: _t`${inf.dat || ek(inf.name, "e")} bahşiş ver, biraz daha anlatsın (${cost} akçe, 10 dk)`, disabled: poor, reason: poor ? _t("Bahşiş için ") + cost + _t(" akçe gerekiyor.") : _t("Avucuna birkaç akçe sıkıştırırsan dili çözülür."),
       fn: async () => {
         if (refuses()) {
           // Gücendi: akçe geri gelir, saygı ve itibar düşer
@@ -292,21 +294,21 @@ export function informantChoice(sc, src, done, gossip) {
           return;
         }
         S.w.akce -= cost; hooks.sound("coin");
-        const r = await sc.run({ title: inf.name + _t(" ile fısıldaşıyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 }, rep: "bilgi" });
+        const r = await sc.run({ title: _t`${inf.name} ile fısıldaşıyorsun`, minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, ikna: .15, siyasi: .2 }, rep: "bilgi" });
         setFlag("bahsis_" + src); addCounter("bahsis");
         const f = nextFrom(src);
         let t = inf.kabul ? inf.kabul + " " : inf.name + _t(" akçeleri koynuna koyup etrafına bakınıyor. ");
         if (f) { learn(f.id); t += f.say + _t("\n\nÖğrendin: ") + whoName(f.about) + ": " + f.short; }
         else t += _t("Sesini alçaltıyor: \"Bildiğim her şeyi anlattım, şehzadem. Ama bundan sonra kulağıma bir şey çalınırsa önce size gelirim.\"\n\n") + pick(gossip);
-        journal((inf.dat || inf.name) + " " + cost + _t(" akçe bahşiş verdin."), "olay", ["bahsis"]);
+        journal(_t`${inf.dat || ek(inf.name, "e")} ${cost} akçe bahşiş verdin.`, "olay", ["bahsis"]);
         done(t, r);
       },
     };
   }
   return {
-    text: _t`${inf.name} ile konuş (10 dk)`, disabled: used, reason: used ? _t("Bugün ") + inf.name + _t(" ile zaten konuştun.") : inf.role ? inf.name + ", " + inf.role + "." : "",
+    text: _t`${inf.name} ile konuş (10 dk)`, disabled: used, reason: used ? _t("Bugün konuştunuz.") : inf.role ? bas(inf.role) + "." : "",
     fn: async () => {
-      const r = await sc.run({ title: inf.name + _t(" ile konuşuyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .2 }, rep: "bilgi" });
+      const r = await sc.run({ title: _t`${inf.name} ile konuşuyorsun`, minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2, gozlem: .2 }, rep: "bilgi" });
       setFlag(k);
       const f = nextFrom(src);
       let t;
@@ -346,7 +348,7 @@ const IDLE_NEED = {
   // oturup dinlenmek için önce yorulmak gerekir
   havuz: () => S.p.mental >= 25 || S.p.physical >= 40 ? "" : _t("Kafan dinç, bedenin dinlenmiş. Şimdi oturup fıskiye seyretmek tembellik olur. Önce bir işe koyul, yorulunca gel."),
   // yürüyüş kafayı dağıtmak içindir
-  yuru: () => S.p.mental >= 18 ? "" : _t("Kafan zaten berrak. Amaçsızca dolaşmak için bir sebebin yok; ders ya da kitap seni yorunca kafanı dağıtmaya gel."),
+  yuru: () => S.p.mental >= 18 ? "" : _t("Kafan zaten berrak. Ders ya da kitap yorunca gel."),
   // keşfe çıkmak için bacakların taşıması gerekir
   kesif: () => S.p.physical < 60 ? "" : _t("Bacakların yorgun; duvar diplerinde dolaşacak hâlin yok. Önce dinlen."),
   // yıldızlar geceleyin seyredilir

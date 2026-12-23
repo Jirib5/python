@@ -1,7 +1,9 @@
 // Elçiler Yokuşu (1.97): Galata sırtında yabancı elçilerin konakları. Atlı elçini bir konağa sürükler, kapıda bekleyen yabancı elçiyi divan kapısına bırakırsın.
 // Kurallar elci.js'te; burası yalnız sahne ve sayfa.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
+import { tekKisi } from "./ek.js";
 import { monthIdx, atWar } from "./realm.js";
 import { COUNTRIES, MONTHS_TR } from "./world.js";
 import { scaledCost, EXTRA_LOOKS } from "./court.js";
@@ -91,7 +93,7 @@ function atli(c, x, y, s, t, dir, kos) {
   c.fillStyle = "#24427a"; c.beginPath(); c.moveTo(-6, -36); c.lineTo(-6, -54); c.quadraticCurveTo(0, -59, 6, -54); c.lineTo(7, -36); c.fill(); ciz(c, "#24427a", 5, [[1, -36], [6, -28], [4, -19]]); oval(c, "#4a2414", 5, -17, 4, 2); ciz(c, "#e8c27a", 1.4, [[0, -57], [0, -37]]); ciz(c, "#e8c27a", 2, [[-6, -39], [7, -39]]); ciz(c, "#1c3464", 4, [[3, -52], [10, -45], [15, -46]]); oval(c, "#d8a880", 15.5, -46, 2); kutu(c, "#fff4d8", 13, -52, 4.4, 11, 2); oval(c, "#c8283a", 15.2, -46, 1.7); oval(c, "#d8a880", 1.4, -61, 5, 5.6); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(-2, -60); c.quadraticCurveTo(1, -51, 6, -58); c.quadraticCurveTo(3, -59, -2, -60); c.fill(); oval(c, "#1c0e08", 4, -62, 0.8); oval(c, "#fbf4e4", 0.6, -68, 7.4, 4.8); oval(c, "#e4d8c0", 0.6, -66.4, 6.4, 1.5); oval(c, "#b8323a", 0.6, -72, 3.4, 2.6); c.restore();
 }
 function sandik(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(40,16,8,.3)", 0, 1, 15, 3); kutu(c, "#7a4a26", -13, -12, 26, 12, 1.5); c.fillStyle = "#9a6234"; c.beginPath(); c.moveTo(-14, -12); c.quadraticCurveTo(-13, -20, 0, -20); c.quadraticCurveTo(13, -20, 14, -12); c.fill(); for (const q of [-9, 9]) kut(c, "#e8b850", q - 1.2, -18, 2.4, 18); kutu(c, "#ffd86a", -2.6, -13, 5.2, 6, 1); c.restore(); }
-const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: Math.max(2600, n * 1000 + 700) }; };
+const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
 const yolu = i => { const [x, y] = YER[i], a = YER[i % 3 + 3]; return i > 2 ? [[ATLI[0], ATLI[1]], [150, 258], [(x + 200) / 2, 232], [x, y + 8]] : [[ATLI[0], ATLI[1]], [150, 258], [(a[0] + 200) / 2, 232], [a[0], a[1] + 8], [x + (i === 1 ? 44 : i ? -48 : 48), y + 38], [x, y + 8]]; };
 const nokta = (L, k) => { const D = L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])), T = D.reduce((a, b) => a + b, 0); let r = clamp(k, 0, 1) * T; for (let i = 0; i < D.length; i++) { if (r <= D[i] || i === D.length - 1) { const u = D[i] ? Math.min(1, r / D[i]) : 1; return [L[i][0] + (L[i + 1][0] - L[i][0]) * u, L[i][1] + (L[i + 1][1] - L[i][1]) * u, Math.sign(L[i + 1][0] - L[i][0]) || 1]; } r -= D[i]; } };
 
@@ -126,15 +128,16 @@ export function elciCiz(cv, c, w, h, t, g, ac) {
 }
 const sesi = c => ({ id: "elci_" + c, bak: { age: 34 + Math.floor(has(c.charCodeAt(0) * 7 + c.charCodeAt(2)) * 24) } });
 const LAF = {
-  ven: () => _t("Venedik ticaret ister, hünkârım. Savaş kötü alışveriştir."), fra: () => _t("Kralım, padişahın eski dostudur."), hab: () => _t("Viyana barışı sever… şimdilik."), saf: () => _t("Şahım selam eder. Dağlar aramızda, söz ortada."), ing: () => _t("Kraliçem size bir org göndermek istiyor!"), leh: () => _t("Bozkırda komşuyuz, sofrada dost olalım."),
+  ven: () => _t("Venedik ticaret ister, hünkârım. Savaş kötü alışveriştir."), fra: () => _t("Kralım, padişahın eski dostudur."), hab: () => _t("Viyana barışı sever… şimdilik."), saf: () => _t("Şahım selam eder. Dağlar aramızda, söz ortada."), ing: g => /Elizabeth|Mary/.test(g.c.ing.ruler[0]) ? _t("Kraliçem size bir org göndermek istiyor!") : _t("Kralım ticareti savaştan çok sever, hünkârım."), leh: () => _t("Bozkırda komşuyuz, sofrada dost olalım."),
   isp: () => _t("Akdeniz ikimize dar geliyor, hünkârım."), mos: () => _t("Çarım size samur kürk yolladı."), por: () => _t("Hint yolu uzun, hünkârım. Paylaşmak zor."), kir: () => _t("Atlarımız hazır, hünkârım. Bir haber yeter."), fas: () => _t("Fas'tan hurma ve altın getirdim."), pap: () => _t("Papa hazretleri… şey, selam söylemedi."),
 };
+const SOGUK = [() => _t("Efendim size güvenmiyor, hünkârım."), () => _t("Kapımız açık, hünkârım; gönlümüz henüz değil."), () => _t("Önce sınırlar sussun, sonra biz konuşalım."), () => _t("Güzel söz çok, hünkârım. Efendim iş görmek ister."), () => _t("Hoş geldiniz demem beklenir. Dedim sayın.")];
 function dokun(x, y) {
   const { g, ac, w, s: o } = U.m, L = goster(g); if (sayfalar(g) > 1 && Math.abs(y - 156) < 20 && Math.abs(Math.abs(x - 200) - (Math.min(200, w / o / 2) - 17)) < 20) { U.sayfa += x > 200 ? 1 : -1; return sound("page"); }
   if (bekler(g) && Math.hypot(x - ELCI[0], y - ELCI[1] + 30) < 34) return de(ELCI[0] - 26, 196, _t("Efendimin mektubunu sunmak isterim. Kapı açılır mı?"), sesi("elci"), "sakin", 0.6);
   if (!kalan(g) && Math.hypot(x - ATLI[0], y - ATLI[1] + 28) < 36) return de(104, 204, _t("Hangi konağa gideyim, hünkârım?"), { id: "cavus", bak: { age: 40 } }, "sakin", -0.6);
   if (Math.hypot(x - KAPI[0], y - KAPI[1] + 30) < 50) { U.cag = performance.now(); return sound("kapi"); }
-  const i = YER.findIndex((p, i) => L[i] && Math.abs(x - p[0]) < 46 && y > p[1] - 62 && y < p[1] + 18); if (i >= 0) { const k = L[i], v = REL(g, k), sv = atWar(g, "osm", k); return de(clamp(YER[i][0], 86, 314), YER[i][1] - 74, sv ? _t("Savaştayız! Kapı kapalı.") : v < -15 ? _t("Efendim size güvenmiyor, hünkârım.") : (LAF[k] || (() => _t("Efendim size selam söyler, hünkârım.")))(), sesi(k), sv || v < -15 ? "ofkeli" : v > 15 ? "mutlu" : "sakin", (YER[i][0] - 200) / 260); }
+  const i = YER.findIndex((p, i) => L[i] && Math.abs(x - p[0]) < 46 && y > p[1] - 62 && y < p[1] + 18); if (i >= 0) { const k = L[i], v = REL(g, k), sv = atWar(g, "osm", k); return de(clamp(YER[i][0], 86, 314), YER[i][1] - 74, sv ? _t("Savaştayız! Kapı kapalı.") : v < -15 ? SOGUK[(i + (U.tk = (U.tk || 0) + 1)) % SOGUK.length]() : !tekKisi(g.c[k].ruler[0]) ? _t("Tahtımız boş, hünkârım. Yeni efendimi ben de bekliyorum.") : (LAF[k] || (() => _t("Efendim size selam söyler, hünkârım.")))(g), sesi(k), sv || v < -15 ? "ofkeli" : v > 15 ? "mutlu" : "sakin", (YER[i][0] - 200) / 260); }
   if (y < 60 && x > 150 && x < 204) { const B = bay(g); if (B) return de(200, 60, B[2] ? _t`${BAYRAM[B[0].id]}: ${B[2]} ay kaldı.` : _t("Bayramımız mübarek olsun!"), { id: "cavus", bak: { age: 40 } }, "mutlu", 0); }
   if (x > 270 && x < 314 && y < 90) return sound("can"); if (y > 236) sound("step");
 }
@@ -147,12 +150,12 @@ const ilerle = (g, U0) => { const E = ensureElc(g); if (E.unv[U0.id] != null) re
 export const unvanSoz = (g, id) => { const V = UNVAN.find(q => q.id === id); if (!V) return ""; const E = ensureElc(g), n = V.n && E.unv[id] == null ? V.n(g, E) : null; return `${V.t}: ${E.unv[id] != null ? _t("kazanıldı!") : V.x}${n ? ` ${Math.min(...n)}/${n[1]}` : ""}`; };
 export function elciSayfa(g) {
   const E = ensureElc(g), bk = bekler(g), B = bay(g), n = cocuk(g), sr = E.sur && monthIdx(g) - E.sur < 60, SV = hepsi(g).filter(c => atWar(g, "osm", c)), DS = g.c.osm.allies.filter(c => COUNTRIES[c]);
-  const d = (k, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}" data-elc="${k}" title="${esc(o.k || o.x || "")}"${o.k ? " disabled" : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${o.c}</u>` : ""}</button>`;
+  const d = (k, ic, ad, o = {}) => `<button type="button" class="al-d${o.ana ? " ana" : ""}" data-elc="${k}" title="${esc(o.k || o.x || "")}"${o.k ? " disabled" : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${sayi(o.c)}</u>` : ""}</button>`;
   const L = UNVAN.filter(q => q.good || E.unv[q.id] != null), sir = L.filter(q => q.good && E.unv[q.id] == null && q.n).sort((a, b) => ilerle(g, b) - ilerle(g, a))[0], son = E.log[0];
   const pul = (a, r) => a.map(c => `<i class="ey-p" style="--r:${COUNTRIES[c].col}">${esc(COUNTRIES[c].short)}</i>`).join("");
   return `<div class="im al ey"><div class="im-l"><canvas id="ey-cv" aria-label="${esc(_t("Elçiler Yokuşu"))}"></canvas></div><div class="im-r">
     <div class="al-k"><div class="am-k"><img src="${yuz(bk ? "ven" : "osm", "sakin")}" alt=""><div><b class="al-b">${esc(bk ? _t("Kapıda elçi var") : _t("Kapı sakin"))}</b><p class="cz-r">${esc(bk ? _t("Bir mektup getirdi. Onu kapıya sürükle.") : son ? son.t + "." : _t("Yeni elçiler yolda."))}</p></div></div><div class="al-ds">${d("cagir", "kapi", _t("Divana al"), { ana: bk, k: bk ? "" : _t`Elçiler yeni dinlendi. ${6 - (monthIdx(g) - E.cagir)} ay sonra yeniden çağırabilirsin.` })}<button type="button" class="al-d ey-df" data-rw="elci-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
-    <div class="al-k"><div class="ey-s">${simgeSvg("at")}<span>${esc(kalan(g) ? _t`Heyetin ${kalan(g)} ay sonra hazır` : _t("Atlıyı bir konağa sürükle"))}</span><u>${scaledCost(g, 5)}</u></div>${DS.length ? `<div class="ey-s">${simgeSvg("kalkan")}<span>${pul(DS)}</span></div>` : ""}${SV.length ? `<div class="ey-s sav">${simgeSvg("kilic")}<span>${pul(SV)}</span></div>` : ""}</div>
+    <div class="al-k"><div class="ey-s">${simgeSvg("at")}<span>${esc(kalan(g) ? _t`Heyetin ${kalan(g)} ay sonra hazır` : _t("Atlıyı bir konağa sürükle"))}</span><u>${sayi(scaledCost(g, 5))}</u></div>${DS.length ? `<div class="ey-s">${simgeSvg("kalkan")}<span>${pul(DS)}</span></div>` : ""}${SV.length ? `<div class="ey-s sav">${simgeSvg("kilic")}<span>${pul(SV)}</span></div>` : ""}</div>
     <div class="al-k"><div class="ey-s">${simgeSvg("yildiz")}<span>${B ? esc(B[2] ? `${BAYRAM[B[0].id]}, ${MONTHS_TR[B[0].m]}` : _t("Bugün bayram!")) : ""}</span></div><div class="al-ds">${d("sur", "lale", _t("Sünnet şenliği"), { ana: n && !sr, k: !n ? _t("Sur-i hümayun, şehzadeler yedi yaşını geçince yapılabilir.") : sr ? _t("Yakın zamanda bir sur-i hümayun yapıldı.") : "", x: _t("Halkın gönlünü kazanır, yabancı elçileri etkiler. Ne kadar harcayacağını sonra seçersin.") })}</div></div>
     <div class="al-k"><b class="al-b">${esc(_t("Unvanlar"))}</b><div class="ey-m">${L.map(q => `<button type="button" data-rw="el-un" data-arg="${q.id}" class="${E.unv[q.id] != null ? q.good ? "on" : "kot" : ""}" style="--k:${Math.round(ilerle(g, q) * 100)}%" aria-label="${esc(q.t)}">${simgeSvg(SIM[q.id])}</button>`).join("")}</div>${sir ? `<p class="cz-r">${esc(unvanSoz(g, sir.id))}</p>` : ""}</div>
   </div></div>`;

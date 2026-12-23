@@ -1,6 +1,7 @@
 // Harman (1.96): ağustosta padişah tarlaya iner, orağı kendi sallar. Parmağın orak: başakların üstünden kaydır, fırtına bastırmadan biç.
 // Seçim { oyun: "harman" } ile açılır (mevsim.js harvestScene); biçilen, öşrün ambara ne kadarının gireceğini belirler.
 import { _t } from "./i18n.js";
+import { sozSure } from "./sozsure.js";
 import { clamp } from "./util.js";
 import { logEv } from "./realm.js";
 import { courtFx as fx } from "./court.js";
@@ -57,7 +58,7 @@ export function harmanAc(g) {
   const acik = (r, i) => [1, 2, 3].some(d => { const y = YOL[r + d]; return y && [y.b, y.t].some(q => q != null && Math.abs(q - i) <= (d < 3 ? 1 : 0)); });   // engelin önü seyrek: uzaktan görünsün
   for (let r = 0; r < SIRA; r++) { const { b: bos, t: ts } = YOL[r]; for (let i = -10; i <= 10; i++) { const k = i === bos ? "tavsan" : i === ts ? "tas" : "basak", ic = Math.abs(i) <= (innerWidth < innerHeight * 0.9 ? 4 : 6); if (k === "basak" && acik(r, i)) continue; if (k === "basak" && ic) top++; E.push({ x: i * 0.43 + (has(r * 41 + i) - 0.5) * 0.18, z: 3.4 + r * ARA + (has(r * 7 + i * 3) - 0.5) * 0.3, k, ic, n: has(r * 3 + i * 5) > 0.93 ? 3 : Math.floor(has(r * 11 + i) * 3), r: has(r + i * 13), kes: 0 }); } }
   const O = { z: 0, t: 0, v: 0, E, top, kes: 0, seri: 0, en: 0, iz: [], u: [], yazi: [], kor: 0, sars: 0, bit: 0, soz: null, sim: 0, bas: 0, ilk: 0 }; me.O = O; let ver, V = null;
-  const de = (s, kim, d, sol) => { O.soz = { s, sol, t: performance.now(), n: Math.max(2300, konus(s, kim, { duygu: d, yan: sol ? -0.6 : 0.6 }) * 1000 + 500) }; }; me.de = de;
+  const de = (s, kim, d, sol) => { O.soz = { s, sol, t: performance.now(), n: sozSure(s, konus(s, kim, { duygu: d, yan: sol ? -0.6 : 0.6 })) }; }; me.de = de;
   // ---------- biçme: parmağın çizgisi öbeğin gövdesinden geçerse keser
   const kes = (ax, ay, bx, by) => {
     if (!V || O.bit || O.t < O.kor) return; const L = Math.hypot(bx - ax, by - ay); if (L < 2) return; let n = 0; for (const e of E) {

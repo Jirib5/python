@@ -40,7 +40,7 @@ const DON = new Map();
 async function doku(ad) {
   const M = miks(), an = ad === "kalabalik" ? ad + isEN : ad; if (DON.has(an)) return DON.get(an);
   const p = (async () => { const d = new Float32Array(Math.round(DOKU[ad][0] * SR)); await dilimle(DOKU[ad][1](d, isEN)); let e = 0; for (const v of d) e += v * v; const k = .1 / Math.sqrt(e / d.length || 1); for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * k)); return tampon(M.ac, d); })();
-  DON.set(an, p); if (DON.size > 7) DON.delete(DON.keys().next().value); return p;
+  DON.set(an, p); if (DON.size > 12) DON.delete(DON.keys().next().value); return p;
 }
 // dönen arka plan sesi: aynı doku iki kulağa ayrı yerinden verilir, geniş duyulur. Dönen nesne: { kis(v), dur(sn) }
 export function dongu(ad, { v = 1, kanal = "ortam", alcak = 0, yuksek = 0, hiz = 1, ac_ = 1.4, ayri = .011 } = {}) {

@@ -73,7 +73,7 @@ function open(sc) {
     + (n < 3 ? `<p class="small muted">${esc(_t("Dolap boş sayılır. Çarşıdaki terzide yeni kaftanlar var."))}</p>` : "") + `</div></div>`;
   modal(_t("Gardırop"), body, [
     { text: g.auto ? _t("Talimde sade kaftan: açık") : _t("Talimde sade kaftan: kapalı"), small: true, keep: true,
-      reason: _t("Açıksa hizmetkâr talime giderken tören kaftanını çıkarıp sade kaftanı giydirir, dönüşte yine değiştirir."),
+      reason: _t("Açıksa talimde sade kaftanı giyersin, dönüşte yine değişir."),
       fn: () => { g.auto = g.auto ? 0 : 1; open(sc); } },
     { text: _t("Kapat"), main: true },
   ], "", true);

@@ -72,9 +72,11 @@ import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { LANGS, lang } from "./lang.js";
-import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence } from "./util.js";
+import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from "./util.js";
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
-import { openRealm, initRealmUI, hasRealmSave, REALM_TEST } from "./realmui.js";
+import { openRealm, initRealmUI, hasRealmSave, REALM_TEST, tahtDurum } from "./realmui.js";
+import { tahtYeri } from "./tahtses.js";
+import { haritaAcik } from "./cihanharita.js";
 import "./ticker.js";
 import "./advisor.js";
 import "./gecis.js";
@@ -200,7 +202,7 @@ const ACTIONS = {
   equip(id) { equip(id); sound("click"); R.html = {}; render(); },
   sell(id) {
     const it = ITEM[id];
-    modal(it.name + _t(" satılsın mı?"), _t("Hacı Ömer bunu ") + sellPrice(it) + _t(" akçeye geri alır (yarı fiyatı)."), [
+    modal(_t`${it.name} satılsın mı?`, _t("Hacı Ömer bunu ") + sellPrice(it) + _t(" akçeye geri alır (yarı fiyatı)."), [
       { text: _t("Sat · ") + sellPrice(it) + _t(" akçe"), main: true, fn: () => { if (sell(id)) { toast(it.name + _t(" satıldı: +") + sellPrice(it) + _t(" akçe")); R.html = {}; drawWho(); render(); } } },
       { text: _t("Vazgeç"), small: true },
     ]);
@@ -221,6 +223,7 @@ const ACTIONS = {
       + `<section><h4>${_t("Ses ve görünüm")}</h4>`
       + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
       + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
+        + sw("kisiSes", _t("Karakter sesleri"), settings.kisiSes !== false, _t("Herkes kendi sesiyle konuşur"))
         + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
       + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
       + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
@@ -445,14 +448,14 @@ for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) do
 // tam ekran sahnenin kimliği → arka planı ve (varsa) sahnenin kendi saati
 const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"], ["gr", ""], ["gl", "golge", 1380], ["gk", "avlu", 1320], ["hz", "huzur"],
   ["yb", "sarnic", 1380], ["tt", "meydan", 720], ["ob", "kir", 960], ["sv", "koru", 600], ["mh", "mahya", 1290], ["kt", "kusatma", 720], ["my", "ordugah", 600], ["cs", "ordugah", 1380], ["kn", "gokte", 700], ["kc", "damlar", 1380], ["zh", "golge", 1290],
-  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "oda", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["yg", "yangin", 1380]];
+  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["yg", "yangin", 1380], ["sl", "huzur"]];
 function updateAmbient() {
   // ana menü ve saltanat ekranlarının da kendi arka planı var; yolda ve uykuda susar
   if (!$("title").hidden) return ambience("baslik", 1080, 5, "acik");
   // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
   const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
   if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);
-  const rl = $("realm"); if (taht) return ambience(rl.classList.contains("rw-palace") ? "taht" : "taht_harita", 720, 5, "acik", .8);
+  if (taht) return ambience(...tahtYeri(tahtDurum(), haritaAcik()));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
   if (!S) return ambience("");
   let di = 0; try { di = dayIndex(); } catch (e) { return; }
   if (ust) return ambience(ust[1], ust[2] || mod(), dateFor(di).mo, weatherOf(di).id, 1);
@@ -471,11 +474,12 @@ function showTitle() {
   closeModal();
   R.hold = true;
   $("t-cont").hidden = !S;
-  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + S.w.akce + _t(" akçe");
+  if (S) $("t-when").textContent = _t`${curSlot()}. kayıt · ${dayIndex() + 1}. gün · ` + fmtTime(mod()) + " · " + sayi(S.w.akce) + _t(" akçe");
   const ay = g => (g.c.osm.ruler[0] || "") + " · " + [_t("Ocak"),_t("Şubat"),_t("Mart"),_t("Nisan"),_t("Mayıs"),_t("Haziran"),_t("Temmuz"),_t("Ağustos"),_t("Eylül"),_t("Ekim"),_t("Kasım"),_t("Aralık")][g.m] + " " + g.y, sg = canli();
   if (tahtta()) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + tahtOzet(S);
   else if (S && S.w.counters.cag) $("t-when").textContent = _t`${curSlot()}. kayıt · ` + (sg && sg.cag === S.w.counters.cag ? ay(sg) : _t("Sultan ") + (S.p.given || "Korkud"));   // bu şehzade artık padişah
   $("t-new").classList.toggle("main", !S);
+  if (isEN) Object.assign($("t-dil"), { textContent: "Türkçe", lang: "tr" }).dataset.set = "lang:tr";   // dil iki ekran sonra soruluyordu; başlıktan tek dokunuşla değişir
   // Padişahlık kaydı (şehzade yolu): kaldığın saltanata dön. Ayrı Cihan modu yok.
   $("t-rcont").hidden = true;
   if (hasRealmSave()) { try { const g = JSON.parse(localStorage.getItem("throne_realm_v1")); if (g && g.mode === "sehzade" && !g.over && !(S && S.w.counters.cag && g.cag === S.w.counters.cag)) { $("t-rcont").hidden = false; $("t-rwhen").textContent = ay(g); } } catch (e) {} }
@@ -543,8 +547,8 @@ function slotHtml(i) {
   const ch = CHAPTERS[d.w.chapter] || CHAPTERS[1];
   const pl = (PLACES[d.p.loc] || PLACES.oda).name;
   const when = d.savedAt ? new Date(d.savedAt).toLocaleDateString(DATE_LOC, { day: "numeric", month: "long" }) + " " + new Date(d.savedAt).toLocaleTimeString(DATE_LOC, { hour: "2-digit", minute: "2-digit" }) : "";
-  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${padisah ? tahtOzet(d) : day + 1 + _t(". gün")}</b>`
-    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${d.w.akce} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
+  return _t`<div class="slot${i === curSlot() && S ? " cur" : ""}"><button type="button" class="slot-open" data-slot-open="${i}"><b>${i}. kayıt · ${padisah ? tahtOzet(d) : _t`${day + 1}. gün`}</b>`
+    + _t`<span>${fmtDate(day)} · saat ${fmtTime(m)}</span><span>${pl} · ${sayi(d.w.akce)} akçe</span>${when ? _t`<em>Son oynama: ${when}</em>` : ""}</button>`
     + `<button type="button" class="slot-del" data-slot-del="${i}" aria-label="${_t("Kaydı sil")} (${i})" title="${_t("Kaydı sil")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 function showSlots() {
@@ -577,6 +581,7 @@ document.addEventListener("click", e => {
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); if (!settings.sound) sus(); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
+  if (k === "kisiSes") { settings.kisiSes = settings.kisiSes === false; saveSettings(); if (settings.kisiSes) konus(_t("Buyurun şehzadem."), "ferhad"); else sus(); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }

@@ -1,6 +1,7 @@
 // Yıllar akarken görülen İstanbul (1.35): şehrin silueti ve padişahın diktirdiği eserler.
 import { galley, banner } from "./worldmap.js";
 import { asker } from "./asker.js";
+import { person } from "./life.js";
 
 const TAU = Math.PI * 2;
 export const rs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

@@ -3,6 +3,7 @@
 //  madenler ve İstanbul'un iaşesi.
 // Durum G.court.hr içinde; aylık işler harpMonth, kart harpHtml, düğmeler harpAct.
 import { _t } from "./i18n.js";
+import { devlet, sifat } from "./ek.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR, GEO } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -13,6 +14,7 @@ const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
 const CN = id => (COUNTRIES[id] && COUNTRIES[id].short) || id;
+const CNc = id => devlet(CN(id)), CNs = id => sifat(CN(id)), DN = id => devlet(COUNTRIES[id].name);   // İngilizce cümlede: the Habsburgs · Venetian · the Kingdom of Spain
 const EURO = ["ven", "fra", "ing", "hab", "fel", "isp", "pap", "leh"];
 
 export function ensureHr(g) {
@@ -28,7 +30,7 @@ const active = (g, d) => { const h = g.court && g.court.hr; return h && h.duzen 
 function meclisScene(g, foe) {
   const hr = H(g), to = monthIdx(g) + 10;
   return { bg: "sefer", t: _t("Savaş meclisi"), who: [],
-    x: _t`Otağ-ı hümayunda savaş meclisi toplandı. ${CN(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
+    x: _t`Otağ-ı hümayunda savaş meclisi toplandı. ${CNs(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
     ch: [
       { t: _t("Hilal düzeni: meydan muharebesi ara"), main: true, fx: g => { hr.duzen = "hilal"; hr.duzenTo = to; grow(g, "cesaret", 0.4); return _t("Sağ ve sol kollar ileri, merkezde yeniçeriler ve toplar. Düşman ortaya çekilirse kanatlar kapanacak."); } },
       { t: _t("Önce kaleler: kuşatmaya ağırlık ver"), fx: g => { hr.duzen = "kale"; hr.duzenTo = to; grow(g, "sabir", 0.4); return _t("Toplar öne alındı, lağımcılar ve humbaracılar kalelerin önüne gönderildi. Yavaş ama sağlam."); } },
@@ -62,8 +64,8 @@ function sigScene(g) {
   const [c, n, d] = L;
   return { bg: "divan", t: _t`Sığınmacı: ${n}`, who: [], x: d,
     ch: [
-      { t: _t("Himaye et, sarayda ağırla"), main: true, fx: g => { hr.sig = { c, at: monthIdx(g) }; fx.rel(g, c, -12); fx.pres(g, 2); grow(g, "siyasi", 0.4); logEv(g, _t("Sığınmacı himaye edildi"), d, "olay", ["osm", c]); return _t`Konuk Eyüp'te bir konağa yerleşti. ${CN(c)} sarayı öfkeli; ama elinde bir koz var artık.`; } },
-      { t: _t("Teslim et"), fx: g => { fx.rel(g, c, 15); fx.pres(g, -2); adlMod(g, "ulema", -1); return _t`Konuk zincire vurulup sınıra götürüldü. ${CN(c)} elçisi teşekkür etti; İstanbul'da ise "padişah sığınanı vermez" diyenler var.`; } },
+      { t: _t("Himaye et, sarayda ağırla"), main: true, fx: g => { hr.sig = { c, at: monthIdx(g) }; fx.rel(g, c, -12); fx.pres(g, 2); grow(g, "siyasi", 0.4); logEv(g, _t("Sığınmacı himaye edildi"), d, "olay", ["osm", c]); return _t`Konuk Eyüp'te bir konağa yerleşti. ${CNc(c)} sarayı öfkeli; ama elinde bir koz var artık.`; } },
+      { t: _t("Teslim et"), fx: g => { fx.rel(g, c, 15); fx.pres(g, -2); adlMod(g, "ulema", -1); return _t`Konuk zincire vurulup sınıra götürüldü. ${CNc(c)} elçisi teşekkür etti; İstanbul'da ise "padişah sığınanı vermez" diyenler var.`; } },
       { t: _t("Sessizce başka bir ülkeye geçir"), cost: 3, fx: g => { fx.rel(g, c, -3); return _t("Konuk bir gece Venedik gemisine bindirildi. Kimse bir şey görmedi; herkes bir şey biliyor."); } },
     ] };
 }

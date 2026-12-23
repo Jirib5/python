@@ -1,5 +1,6 @@
 // Savaş sahneleri: meydan muharebesi, deniz savaşı ve kale fethi — düz, sıcak renkli, kısa animasyonlar.
 import { _t } from "./i18n.js";
+import { bas, devlet } from "./ek.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { soldier, banner, galley, dark } from "./worldmap.js";
 import { fmtN } from "./realm.js";
@@ -123,7 +124,7 @@ function land(ctx, w, h, b, t) {
     // kılıç parıltıları
     for (let i = 0; i < 6; i++) { const ph = (t * 3 + i * 0.37) % 1; if (ph < 0.25) { ctx.strokeStyle = "rgba(255,255,240,.9)"; ctx.lineWidth = 2; const x = w * 0.5 + Math.sin(i * 3.3 + t) * w * 0.1, y = h * 0.66 + Math.cos(i * 2.2) * h * 0.08; ctx.beginPath(); ctx.moveTo(x - 8, y - 8); ctx.lineTo(x + 8, y + 8); ctx.stroke(); } }
   }
-  title(ctx, w, h, (PROV[b.p] ? PROV[b.p].name : "") + _t(" Meydan Muharebesi"), fs, t);
+  title(ctx, w, h, _t`${PROV[b.p] ? PROV[b.p].name : ""} Meydan Muharebesi`, fs, t);
 }
 function naval(ctx, w, h, b, t) {
   sky(ctx, w, h, "#e7cfa0", "#f0dcb4");
@@ -159,7 +160,7 @@ function naval(ctx, w, h, b, t) {
   for (let i = 0; i < 9; i++) { const k = (t - 2.1 - i * 0.3) / 0.9; if (k <= 0 || k >= 1) continue; const x = w * (0.26 + has(i + 2) * 0.48), y = h * (0.58 + has(i + 6) * 0.3), H = h * 0.12 * Math.sin(k * Math.PI); ctx.fillStyle = `rgba(240,250,250,${0.75 * (1 - k)})`; ctx.beginPath(); ctx.moveTo(x - h * 0.014, y); ctx.quadraticCurveTo(x - h * 0.006, y - H, x, y - H); ctx.quadraticCurveTo(x + h * 0.006, y - H, x + h * 0.014, y); ctx.fill(); sacil(ctx, x, y - H * 0.6, h * 0.03, k, "rgba(240,250,250,.9)", 8, i * 7); ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, h * 0.06 * k, h * 0.018 * k, 0, 0, TAU); ctx.stroke(); }
   if (t > 2.4 && t < 5.4) for (let i = 0; i < 10; i++) { const ph = (t * 0.5 + i / 10) % 1; puff(ctx, w * 0.5 + Math.sin(i * 2.3) * w * 0.14, h * 0.6 - ph * h * 0.15 + Math.cos(i) * h * 0.06, h * (0.03 + ph * 0.05), 0.4 * (1 - ph)); }
   const where = PROV[b.p] ? PROV[b.p].name : "";
-  title(ctx, w, h, (b.league ? _t("İnebahtı: ") : b.armada ? _t("Armada: ") : "") + where + _t(" Deniz Savaşı"), Math.max(14, h * 0.032), t);
+  title(ctx, w, h, (b.league ? _t("İnebahtı: ") : b.armada ? _t("Armada: ") : "") + _t`${where} Deniz Savaşı`, Math.max(14, h * 0.032), t);
 }
 function siege(ctx, w, h, b, t) {
   sky(ctx, w, h, "#e3c08a", "#f1dcb0");
@@ -225,7 +226,7 @@ export function drawBattle(ctx, w, h, b, t) {
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, ch, 14) : ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
     const W = b.win === "A" ? b.A : b.B;
     ctx.textAlign = "center"; ctx.fillStyle = "#e8c27a"; ctx.font = "600 " + fs * 1.5 + _t("px Cormorant Garamond, Georgia, serif");
-    ctx.fillText(COUNTRIES[W.o].short + _t(" kazandı"), w / 2, y + fs * 1.9);
+    ctx.fillText(_t`${bas(devlet(COUNTRIES[W.o].short))} kazandı`, w / 2, y + fs * 1.9);
     ctx.font = fs + _t("px Cormorant Garamond, Georgia, serif"); ctx.fillStyle = "#f4e7cc";
     const unit = b.kind === "naval" ? _t(" gemi") : _t(" asker");
     const line = s => COUNTRIES[s.o].short + ": " + fmtN(s.n0) + unit + _t(" → kayıp ") + fmtN(s.n0 - s.n1);

@@ -7,6 +7,7 @@
 // Sonuç: { quality 0–1, annoy, done: adımlar, skipped }.
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
+import { ek } from "./ek.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawFlat } from "./flat.js";
@@ -282,7 +283,7 @@ export function groomHorse(cv, o = {}) {
       ctx.fillStyle = "#BFE3A0"; ctx.fillRect(px, py, pw * (st.finished ? 1 : clamp(progress(), 0, 1)), fs * 0.5);
       // gönül
       ctx.textAlign = "right"; ctx.fillStyle = "#F4E7CC"; ctx.font = _t`500 ${Math.round(fs * 0.85)}px Spectral, Georgia, serif`;
-      ctx.fillText(name + _t("'ın gönlü"), w - 12, fs * 1.05);
+      ctx.fillText(_t`${ek(name, "in")} gönlü`, w - 12, fs * 1.05);
       const gw = Math.min(w * 0.3, 180);
       ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(w - 12 - gw, py, gw, fs * 0.5);
       ctx.fillStyle = st.gonul >= 60 ? "#E8C27A" : st.gonul >= 35 ? "#CDB894" : "#D9695A"; ctx.fillRect(w - 12 - gw, py, gw * st.gonul / 100, fs * 0.5);

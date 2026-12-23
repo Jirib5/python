@@ -4,6 +4,7 @@
 //  Rum patriği ve hahambaşı seçimi, basma kitap fermanı.
 // Durum G.court.mc içinde; aylık işler meclisMonth, divan kartı meclisHtml, düğmeler meclisAct.
 import { _t } from "./i18n.js";
+import { devlet, sifat } from "./ek.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -15,6 +16,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); };
 const rus = (g, v) => { g.court.rusvet = clamp((g.court.rusvet || 0) + v, 0, 100); };
 const CN = id => (COUNTRIES[id] && COUNTRIES[id].short) || id;
+const CNc = id => devlet(CN(id)), CNs = id => sifat(CN(id)), DN = id => devlet(COUNTRIES[id].name);   // İngilizce cümlede: the Habsburgs · Venetian · the Kingdom of Spain
 
 export function ensureMc(g) {
   const C = g.court; if (!C) return null;
@@ -118,9 +120,9 @@ const ENVOY = [
 ];
 function elciScene(g, to) {
   const M = ensureMc(g), c = g.c[to];
-  return { bg: "divan", t: _t`${CN(to)} için elçi heyeti`, who: [],
-    x: _t`Heyetin başına kim geçecek? Elçinin rütbesi ve getirdiği hediye ${CN(to)} sarayında nasıl karşılanacağını belirler. Heyet yolda aylar geçirecek; döndüğünde bir sefaretname yazacak.`,
-    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CN(to)}`, _t`${e.n} başında bir heyet ${CN(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Babüsselam'ından törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
+  return { bg: "divan", t: _t`${CNc(to)} için elçi heyeti`, who: [],
+    x: _t`Heyetin başına kim geçecek? Elçinin rütbesi ve getirdiği hediye ${CNc(to)} sarayında nasıl karşılanacağını belirler. Heyet yolda aylar geçirecek; döndüğünde bir sefaretname yazacak.`,
+    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CNc(to)}`, _t`${e.n} başında bir heyet ${CNc(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Babüsselam'ından törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
   };
 }
 function sefaretname(g) {
@@ -139,7 +141,7 @@ function sefaretname(g) {
     isp: _t("İspanya kralı elçiyi Escorial'de kabul etmedi; vezirleriyle görüştürdü. Elçi, Amerika gümüşünün bu sarayı nasıl şişirdiğini uzun uzun anlatıyor."),
     pap: _t("Papa elçiyi kabul etmedi; elçi Roma'da bir kardinalle gizlice görüştü. Kutsal ittifakın yeniden kurulmasına kimsenin hevesli olmadığını yazıyor."),
   };
-  const t = _t`Sefaretname: ${CN(to)}`, x = (notes[to] || "") + "\n\n" + (good ? _t("Elçi hürmetle karşılandı; iki devletin arası ısındı.") : _t("Elçi soğuk karşılandı; hediyeler pek beğenilmedi."));
+  const t = _t`Sefaretname: ${CNc(to)}`, x = (notes[to] || "") + "\n\n" + (good ? _t("Elçi hürmetle karşılandı; iki devletin arası ısındı.") : _t("Elçi soğuk karşılandı; hediyeler pek beğenilmedi."));
   logEv(g, t, x, "olay", ["osm", to]);
   return { t, x };
 }
@@ -197,7 +199,7 @@ export function meclisHtml(g) {
   const bez = BEZ.find(b => b[0] === M.bez)[1], bc = scaledCost(g, 18), az = g.c.osm.gold < bc && _t("Hazine yetmiyor.");
   const oc = [["hum", "💣", _t("Humbaracı ocağı"), _t("Kuşatmada havan topu: surun ardını vurur.")], ["lag", "⛏", _t("Lağımcı ocağı"), _t("Kuşatmada surun altına tünel kazar.")]].map(([k, ic, n, d]) => satir(ic, n, M.ocak[k] ? "✓ " + _t("Kurulu") : d, M.ocak[k] ? "" : b("ocak:" + k, _t("Kur") + " · " + bc, az))).join("");
   const to = ELCI_TO.filter(id => g.c[id] && g.c[id].alive).map(id => `<option value="${id}">${esc(CN(id))}</option>`).join("");
-  const el = satir("🕊", _t("Elçilik heyeti"), M.elci ? _t`${CN(M.elci.to)} yolunda bir heyet var.` : _t("Bir saraya büyük heyet gönder."), M.elci ? "" : `<select class="mc-to" aria-label="${esc(_t("Elçi gidecek devlet"))}">${to}</select>` + b("elci:sel", _t("Elçi gönder")));
+  const el = satir("🕊", _t("Elçilik heyeti"), M.elci ? _t`${CNc(M.elci.to)} yolunda bir heyet var.` : _t("Bir saraya büyük heyet gönder."), M.elci ? "" : `<select class="mc-to" aria-label="${esc(_t("Elçi gidecek devlet"))}">${to}</select>` + b("elci:sel", _t("Elçi gönder")));
   const tar = [["halvet", _t("Halvetî")], ["bektas", _t("Bektaşî")], ["mevlev", _t("Mevlevî")]].map(([k, n]) => `${esc(n)} ${Math.round(M.tar[k])}`).join(" · ");
   return `<div class="rw-pal rw-mc"><b>${esc(_t("Divan işleri"))}</b><small>${esc(_t`Kadılar: ${kq} · Tarikatlarla gönül: ${tar}`)}</small><div class="pn-satlar">`
     + (canSen ? satir("🎆", _t("Zafer şenliği"), _t("Son zaferi halkla kutla."), b("senlik:x", _t("Şenlik yap"), "", 1)) : "")

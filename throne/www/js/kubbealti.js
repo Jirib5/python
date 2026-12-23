@@ -1,6 +1,7 @@
 // Kubbealtı sayfası (1.90): divan odası. Mührü, sancağı, keseyi ya da kemendi bir paşanın üstüne sürüklersin. Kurallar court.js'te.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
 import { PROV } from "./world.js";
 import { PASHAS, PASHA_LOOK, alivePashas, armyOfPasha, pashaAge, scaledCost, plotSuspect } from "./court.js";
@@ -27,7 +28,11 @@ function yuz(id, sad) {
   q.addColorStop(0, R[0]); q.addColorStop(1, R[1]); x.fillStyle = q; x.fillRect(0, 0, 128, 128); const s = 212; drawTalker(x, 64, 76 + s * 0.605, s, "sen", { t: 0.4, expr: e, look: PASHA_LOOK(id) }); return (YUZ[a] = c.toDataURL());
 }
 const SOZ = [[() => _t("Ferman padişahımındır."), () => _t("Devlet sağ olsun, biz çalışırız."), () => _t("Bu divan sizinle nur buldu.")], [() => _t("Emriniz ne ise odur."), () => _t("Hazine biraz nefes almalı."), () => _t("Askerin gözü sınırda.")], [() => _t("Hizmetimiz unutuldu galiba."), () => _t("Kimi paşa kayırılıyor."), () => _t("Sabrın da bir sonu var.")]];
-function konus(g, id) { const s = g.court.p[id].sad, L = SOZ[s >= 62 ? 0 : s >= 38 ? 1 : 2]; U.sec = id; U.soz = { id, x: L[U.n++ % 3](), t0: performance.now() }; const p = U.P.find(q => q.id === id); soyle(U.soz.x, id, { duygu: duygu(s), yan: p ? (p.x - W / 2) / W : 0 }); }
+// herkesin kendi sözü: ilk dokunuşta söylenir; sonra ortak sözler sırayla, yan yana oturan iki paşa aynı şeyi söylemez
+const KENDI = { sokollu: () => _t("Dedenize de hizmet ettim, hünkârım. Masa aynı masa."), lala: () => _t("Ordu yürür, hünkârım. Yeter ki yol olsun."), piyale: () => _t("Rüzgâr poyraza döndü. Donanma hazır, hünkârım."), kilicali: () => _t("Karada başım döner, hünkârım. Bana deniz verin."), sinan: () => _t("Kısa keseyim: iş çok, para az."), ferhad: () => _t("Atım kapıda, kılıcım belimde. Nereye, hünkârım?") };
+function konus(g, id) {
+  const s = g.court.p[id].sad, k = s >= 62 ? 0 : s >= 38 ? 1 : 2, L = k < 2 && KENDI[id] ? [KENDI[id], ...SOZ[k]] : SOZ[k], y = U.soyledi ||= {}, n = y[id] = (y[id] ?? -1) + 1, i = Math.max(0, U.P.findIndex(q => q.id === id)); U.sec = id;
+  U.soz = { id, x: L[n === 0 && L.length > 3 ? 0 : (n + i) % L.length](), t0: performance.now() }; const p = U.P.find(q => q.id === id); U.soz.n = sozSure(U.soz.x, soyle(U.soz.x, id, { duygu: duygu(s), yan: p ? (p.x - W / 2) / W : 0 })); }
 
 // ---------- eşyalar: masada ya da makam sahibinin göğsünde durur
 const ESYA = { sadr: { x: 128, ad: () => _t("Mühür") }, kaptan: { x: 176, ad: () => _t("Çapa") }, bahsis: { x: 224, ad: () => _t("Kese") }, katl: { x: 272, ad: () => _t("Kement") } }, MY = 268;
@@ -69,7 +74,7 @@ export function kubbeCiz(cv, c, w, h, t, g, ac) {
   for (const [x, y] of [[110, 92], [290, 92]]) { const q = 1 + 0.08 * Math.sin(t * 6 + x); isik(c, x, y, 66 * q, "255,190,90", 0.42); ciz(c, "#e0b050", 1.2, [[x, 58], [x, y - 10]]); oval(c, "#e8c050", x, y, 9, 11); oval(c, "#fff2c0", x, y + 1, 5.4, 7.4); }
   if (Math.sin(t * 0.6) > 0.2) for (const x of [194, 206]) oval(c, "rgba(255,214,130,.85)", x, 96, 2, 1.4 * (Math.sin(t * 2.3) > 0.96 ? 0.1 : 1));
   const P = U.P = otur(g), E = U.el, fs = fisilti(g), sus = fs ? plotSuspect(g) : null; let hed = null; if (E && E.mov) hed = kim(E.x, E.y); const ids = P.map(p => p.id); if (sus && ids.includes(sus)) { const A = P.filter(p => p.id !== sus).sort((a, b) => Math.abs(a.x - P.find(q => q.id === sus).x) - Math.abs(b.x - P.find(q => q.id === sus).x))[0]; U.fs = A ? { a: P.find(p => p.id === sus), b: A } : null; } else U.fs = null;
-  for (const p of P) { const o = C.p[p.id], sec = U.sec === p.id, kn = U.soz && U.soz.id === p.id && now - U.soz.t0 < 3600, z = 1 - cik(k01((now - (U.bas[p.id] || -9e9)) / 450)), f = U.fs && (U.fs.a === p || U.fs.b === p), yon = f ? (U.fs.a.x < U.fs.b.x) === (U.fs.a === p) ? 1 : -1 : p.x < 200 ? 1 : -1, eg = f ? yon * (6 + Math.sin(t * 2) * 2) : 0;
+  for (const p of P) { const o = C.p[p.id], sec = U.sec === p.id, kn = U.soz && U.soz.id === p.id && now - U.soz.t0 < U.soz.n - 400, z = 1 - cik(k01((now - (U.bas[p.id] || -9e9)) / 450)), f = U.fs && (U.fs.a === p || U.fs.b === p), yon = f ? (U.fs.a.x < U.fs.b.x) === (U.fs.a === p) ? 1 : -1 : p.x < 200 ? 1 : -1, eg = f ? yon * (6 + Math.sin(t * 2) * 2) : 0;
     if (hed === p.id || sec) isik(c, p.x, p.y - p.s * 0.55, p.s * 0.75, hed === p.id && E.k === "katl" ? "255,60,50" : "255,220,130", hed === p.id ? 0.8 : 0.4);
     drawTalker(c, p.x + eg, p.y - z * 7, p.s * (hed === p.id ? 1.07 : 1), "sen", { look: PASHA_LOOK(p.id), t: t + p.x, dir: yon, seed: p.x, talk: kn ? 1 : f ? 0.4 : 0, expr: hed === p.id ? { sadr: "gururlu", kaptan: "gururlu", bahsis: "mutlu", katl: "saskin" }[E.k] : duygu(o.sad) });
   }
@@ -80,7 +85,7 @@ export function kubbeCiz(cv, c, w, h, t, g, ac) {
     const G = U.geri; if (G && G.k === k) { const u = cik(k01((now - G.t) / 300)); if (u >= 1) U.geri = null; else { x = G.x + (x - G.x) * u; y = G.y + (y - G.y) * u; } } if (!sh && k !== "bahsis" && k !== "katl") isik(c, x, y, 24, "255,230,140", 0.5 + 0.3 * Math.sin(t * 4)); esya(c, k, x, y, bz, t); }
   if (E && E.mov) { isik(c, E.x, E.y - 8, 34, E.k === "katl" ? "255,70,60" : "255,230,150", 0.6); esya(c, E.k, E.x, E.y - 8, 1.5, t); if (!hed && (E.k === "sadr" || E.k === "kaptan") && sahibi(g, E.k) && E.y > 246) { c.strokeStyle = "#ffe48a"; c.lineWidth = 2; c.beginPath(); c.roundRect(100, 252, 200, 40, 9); c.stroke(); } }
   if (!U.ogr && !E && P.length) { const u = (t * 0.32) % 1, a = ESYA.bahsis, p = P[P.length > 1 ? 1 : 0], q = cik(k01(u / 0.8)), x = a.X + (p.x - a.X) * q, y = a.Y + (p.y - p.s * 0.5 - a.Y) * q; c.globalAlpha = Math.sin(u * Math.PI) * 0.85; esya(c, "bahsis", x, y, 1.1, t); oval(c, "rgba(255,250,230,.5)", x + 4, y + 10, 9, 9); c.globalAlpha = 1; }
-  if (U.soz && now - U.soz.t0 < 3600) { const p = P.find(q => q.id === U.soz.id); if (p) { const a = (now - U.soz.t0) / 3600; bubble(c, clamp(p.x, 92, 308), p.y - p.s * 1.02, U.soz.x, Math.min(1, a * 12, (1 - a) * 8), Math.max(12, 13.5 / s)); } }
+  if (U.soz && now - U.soz.t0 < U.soz.n) { const p = P.find(q => q.id === U.soz.id); if (p) { const a = (now - U.soz.t0) / U.soz.n; bubble(c, clamp(p.x, 92, 308), p.y - p.s * 1.02, U.soz.x, Math.min(1, a * 12, (1 - a) * 8), Math.max(12, 13.5 / s)); } }
   c.restore();
   if (!cv.dataset.kb) { cv.dataset.kb = 1; const yer = e => { const r = cv.getBoundingClientRect(), M = U.m; return [(e.clientX - r.left - M.ox) / M.s, (e.clientY - r.top - M.oy) / M.s]; };
     cv.addEventListener("pointerdown", e => { const [x, y] = yer(e); let en = null, m = 21; for (const k in ESYA) { const q = ESYA[k]; if (q.uzak) continue; const d = Math.hypot(q.X - x, q.Y - y); if (d < m) { m = d; en = k; } } U.el = { k: en, x, y, x0: x, y0: y, mov: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } });
@@ -101,7 +106,7 @@ export function kubbeIs(g, name, arg) {   // sayfanın kendi işleri; dönüş: 
 export function kubbeSayfa(g) {
   const C = g.court, L = alivePashas(g); if (!L.length) return ""; if (!L.includes(U.sec)) U.sec = L.includes(C.sadr) ? C.sadr : L[0];
   const id = U.sec, P = C.p[id], A = armyOfPasha(g, id), c = scaledCost(g, 10), gm = C.sadr === id || C.kaptan === id;
-  const d = (k, ic, ad, z = {}) => `<button type="button" class="al-d${z.s || ""}" data-rwp="${k}:${id}"${z.k ? ` disabled title="${esc(z.k)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${z.c ? `<u>${z.c}</u>` : ""}</button>`;
+  const d = (k, ic, ad, z = {}) => `<button type="button" class="al-d${z.s || ""}" data-rwp="${k}:${id}"${z.k ? ` disabled title="${esc(z.k)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${z.c ? `<u>${sayi(z.c)}</u>` : ""}</button>`;
   const o = (ic, ad, v, kir) => `<div class="al-o${kir ? " kirik" : ""}">${simgeSvg(ic)}<span>${esc(ad)}</span><i style="--k:${Math.round(v)}%"></i></div>`, b = (ic, ad, v) => `<span title="${esc(ad)}">${simgeSvg(ic)}<b>${v}</b><small>${esc(ad)}</small></span>`;
   const t = (tab, ic, ad) => `<button type="button" class="al-d" data-rw="court-tam" data-arg="${tab}">${simgeSvg(ic)}<b>${esc(ad)}</b></button>`;
   return `<div class="im al kb"><div class="im-l"><canvas id="kb-cv" aria-label="${esc(_t("Kubbealtı"))}"></canvas></div><div class="im-r">

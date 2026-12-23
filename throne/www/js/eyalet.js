@@ -5,6 +5,7 @@
 //  salyaneli eyalet (gelir eyalette kalır), yolda geçen ve sürüncemede kalabilen fermanlar, valilerin sicili.
 // Durum G.court.ey içinde; aylık işler eyaletMonth, pencere realmui eyaletModal, düğmeler eyaletAct.
 import { _t } from "./i18n.js";
+import { ek, unvan } from "./ek.js";
 import { monthIdx, logEv, incomeBase, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { PROV } from "./world.js";
@@ -102,13 +103,13 @@ export function appoint(g, id, c) {
   x.k.bag = clamp(c.sad - (x.sal ? 0 : 5), 0, 100); x.k.sik = clamp(x.k.sik - 10, 0, 100); x.sk = Math.max(0, x.sk - 4); x.seen = -99; x.bribed = 0; x.azlAt = now; x.fer = null;
   if (c.peskes) fx.gold(g, c.peskes);
   if (c.peskes) g.court.rusvet = clamp((g.court.rusvet || 0) + 2, 0, 100);
-  logEv(g, _t`${eyName(id)} beylerbeyiliğine ${c.nm}`, _t`${c.nm} ${eyName(id)} eyaletine vali olarak gönderildi.`, "hukumdar", ["osm"]);
+  logEv(g, _t`${eyName(id)} beylerbeyiliğine ${unvan(c.nm)}`, _t`${unvan(c.nm)} ${eyName(id)} eyaletine vali olarak gönderildi.`, "hukumdar", ["osm"]);
 }
 export function appointScene(g, id, why) {
   const L = candidates(g, id);
   return { bg: "divan", t: _t`${eyName(id)} beylerbeyiliği`, who: [],
     x: (why ? why + " " : "") + _t`${eyName(id)} eyaletine yeni bir beylerbeyi gerek. Sadrazam üç ad getirdi.`,
-    ch: L.map((c, i) => ({ t: `${c.nm} · ${_t("hüner")} ${c.hb}/10 · ${c.x}`, main: i === 0, fx: g => { appoint(g, id, c); return _t`Berat yazıldı, tuğra çekildi. ${c.nm} yola çıktı.`; } })) };
+    ch: L.map((c, i) => ({ t: `${unvan(c.nm)} · ${_t("hüner")} ${c.hb}/10 · ${c.x}`, main: i === 0, fx: g => { appoint(g, id, c); return _t`Berat yazıldı, tuğra çekildi. ${unvan(c.nm)} yola çıktı.`; } })) };
 }
 
 // ---------- fermanlar: yola çıkar, bir iki ayda varır; valinin bağlılığı uygulanıp uygulanmayacağını belirler
@@ -142,7 +143,7 @@ function fermanArrives(g, id, x) {
     const n = Math.round(eyInc(g, id) * (ok ? 260 : half ? 120 : 0)); g.c.osm.mp += n; adlMod(g, "reaya", ok ? -2 : -1);
     x.k.sik = clamp(x.k.sik + (ok ? 6 : 3), 0, 100);
   }
-  const txt = ok ? _t`${F} fermanı ${nm} kazalarında okundu ve uygulandı.` : half ? _t`${F} fermanı ${nm}'de yarım yamalak uygulandı; kadılar valiyi ağırdan almakla suçluyor.` : _t`${F} fermanı ${nm}'de sürüncemede kaldı. Vali "mahallin şartları müsait değil" diye cevap yazdı.`;
+  const txt = ok ? _t`${F} fermanı ${nm} kazalarında okundu ve uygulandı.` : half ? _t`${F} fermanı ${ek(nm, "de")} yarım yamalak uygulandı; kadılar valiyi ağırdan almakla suçluyor.` : _t`${F} fermanı ${ek(nm, "de")} sürüncemede kaldı. Vali "mahallin şartları müsait değil" diye cevap yazdı.`;
   logEv(g, ok ? _t`Ferman uygulandı: ${nm}` : _t`Ferman sürüncemede: ${nm}`, txt, "olay", ["osm"]);
   if (!ok && !half) x.k.bag = clamp(x.k.bag - 2, 0, 100);
 }
@@ -169,7 +170,7 @@ function mufettisScene(g, id) {
   const show = k => `${KN[k]()} ${r[k]}`;
   const corrupt = !bribed && x.v.dur < 45;
   return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, who: [],
-    x: _t`Müfettiş ${nm}'den döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${x.v.nm} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${x.v.nm} eyaleti dürüstçe yönetiyor.`),
+    x: _t`Müfettiş ${ek(nm, "den")} döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${unvan(x.v.nm)} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${unvan(x.v.nm)} eyaleti dürüstçe yönetiyor.`),
     ch: corrupt ? [
       { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); usAdd(g, "sert", 3); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
       { t: _t("Uyar, bir daha olmasın"), fx: g => { x.v.dur = clamp(x.v.dur + 15, 0, 100); x.k.bag = clamp(x.k.bag + 3, 0, 100); return _t("Valiye sert bir name yazıldı. Bir süre eli ayağı titreyecek."); } },
@@ -178,11 +179,11 @@ function mufettisScene(g, id) {
 }
 function ozerkScene(g, id) {
   const E = g.court.ey, x = E.e[id], nm = eyName(id), y = Math.floor(tenure(g, x) / 12);
-  return { bg: "divan", t: _t`${nm}'den irsaliye gelmiyor`, who: [],
-    x: _t`${x.v.nm} ${y} yıldır ${nm} valisi. Kendi sekbanlarını besliyor, kadıları kendisi atıyor; bu yıl irsaliye hazinesini "yollar emin değil" diye göndermedi. Divanda "vali kendi adına hutbe okutacak" diyenler var.`,
+  return { bg: "divan", t: _t`${ek(nm, "den")} irsaliye gelmiyor`, who: [],
+    x: _t`${unvan(x.v.nm)} ${y} yıldır ${nm} valisi. Kendi sekbanlarını besliyor, kadıları kendisi atıyor; bu yıl irsaliye hazinesini "yollar emin değil" diye göndermedi. Divanda "vali kendi adına hutbe okutacak" diyenler var.`,
     ch: [
       { t: _t("Hil'at ve name gönder"), cost: 3, main: true, fx: g => { x.k.bag = clamp(x.k.bag + 14, 0, 100); return _t("Samur kürk ve padişahın namesi vardı. Vali hazineyi yola çıkardı; ama gücünü de gösterdi."); } },
-      { t: _t("Azlet"), fx: g => { if (x.k.bag < 30 && roll(0.45)) { leave(g, id, "isyan"); x.k.duz = clamp(x.k.duz - 25, 0, 100); fx.unrest(g, 0.05); logEv(g, _t`${nm} valisi isyan etti`, _t`Azledilen ${x.v.nm} beratı tanımadı; yeni vali eyalete kılıçla girdi.`, "savas", ["osm"]); return { text: _t`${x.v.nm} azil fermanını yırttı. Eyalet karıştı; yeni vali sekbanlarla girmek zorunda.`, next: appointScene(g, id, _t("Eski vali isyan etti.")) }; } leave(g, id, "azl"); return { text: _t("Vali fermanı öptü, başına koydu ve konağını boşalttı."), next: appointScene(g, id) }; } },
+      { t: _t("Azlet"), fx: g => { if (x.k.bag < 30 && roll(0.45)) { leave(g, id, "isyan"); x.k.duz = clamp(x.k.duz - 25, 0, 100); fx.unrest(g, 0.05); logEv(g, _t`${nm} valisi isyan etti`, _t`Azledilen ${unvan(x.v.nm)} beratı tanımadı; yeni vali eyalete kılıçla girdi.`, "savas", ["osm"]); return { text: _t`${unvan(x.v.nm)} azil fermanını yırttı. Eyalet karıştı; yeni vali sekbanlarla girmek zorunda.`, next: appointScene(g, id, _t("Eski vali isyan etti.")) }; } leave(g, id, "azl"); return { text: _t("Vali fermanı öptü, başına koydu ve konağını boşalttı."), next: appointScene(g, id) }; } },
       { t: _t("Eyaleti salyaneli yap"), fx: g => { x.sal = 1; x.k.bag = clamp(x.k.bag + 20, 0, 100); return _t("Eyaletin geliri artık eyalette harcanacak; İstanbul'a yalnız artan pay gelecek. Vali memnun."); } },
     ] };
 }
@@ -216,7 +217,7 @@ export function eyaletMonth(g, R) {
     if (x.fer && now >= x.fer.due) fermanArrives(g, id, x);
     if (E.mufGo && E.mufGo[id] && now >= E.mufGo[id]) { delete E.mufGo[id]; if (!ev) ev = mufettisScene(g, id); }
     // valinin ölümü: uzun görevde nadiren
-    if (ty > 6 && roll(0.006)) { leave(g, id, "olum"); logEv(g, _t`${eyName(id)} valisi vefat etti`, _t`${v.nm} ${eyName(id)}'de vefat etti.`, "olay", ["osm"]); appoint(g, id, candidates(g, id)[0]); }
+    if (ty > 6 && roll(0.006)) { leave(g, id, "olum"); logEv(g, _t`${eyName(id)} valisi vefat etti`, _t`${unvan(v.nm)} ${ek(eyName(id), "de")} vefat etti.`, "olay", ["osm"]); appoint(g, id, candidates(g, id)[0]); }
   }
   // padişahın seyahati
   if (E.sey && now >= E.sey.back) {
@@ -262,7 +263,7 @@ export function eyaletAct(g, kind, id) {
     if (now - x.hilAt < 12) return { err: _t("Bu valiye bu yıl hil'at gitti.") };
     const cost = scaledCost(g, 3); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
     g.c.osm.gold -= cost; x.hilAt = now; usAdd(g, "uzlas", 1); x.k.bag = clamp(x.k.bag + 10, 0, 100); x.v.sad = clamp(x.v.sad + 3, 0, 100);
-    return { text: _t`${x.v.nm} samur kürkü giydi, namenin önünde üç kez yer öptü.` };
+    return { text: _t`${unvan(x.v.nm)} samur kürkü giydi, namenin önünde üç kez yer öptü.` };
   }
   if (kind === "muf") {
     if (E.mufGo && E.mufGo[id]) return { err: _t("Müfettiş zaten yolda.") };
@@ -279,7 +280,7 @@ export function eyaletAct(g, kind, id) {
   if (kind === "azl") {
     if (now - x.azlAt < 6) return { err: _t("Vali daha yeni atandı.") };
     leave(g, id, "azl"); usAdd(g, "sert", 2);
-    return { scene: appointScene(g, id, _t`${x.v.nm} padişahın emriyle azledildi.`) };
+    return { scene: appointScene(g, id, _t`${unvan(x.v.nm)} padişahın emriyle azledildi.`) };
   }
   if (FERMAN[kind]) return sendFerman(g, id, kind);
   return { err: "?" };

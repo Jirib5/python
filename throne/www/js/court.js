@@ -4,7 +4,8 @@ import { zehirSahne } from "./zehir.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
 import { yanginSec } from "./cibali.js";
-import { _t, yuzde } from "./i18n.js";
+import { _t, yuzde, isEN } from "./i18n.js";
+import { ek, bas } from "./ek.js";
 import { meets, needWord } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { logEv, addArmy, declare, makePeace, monthIdx, atWar, pasha, hooksR, ally, incomeBase, income, upkeep, bldCount } from "./realm.js";
@@ -84,7 +85,7 @@ export const WHO_NAME = { sultanMurad: _t("Sultan Murad"), kementci: _t("Dilsiz 
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);
 
 // Enderun'dan yetişen kurgu paşalar (enderun.js): kayıtla gelir, PASHAS'a "e_" ile eklenir
-export const ENDERUN_ETH = { bos: () => _t("Bosnalı"), arn: () => _t("Arnavut"), hir: () => _t("Hırvat"), sir: () => _t("Sırp"), rum: () => _t("Rum"), bul: () => _t("Bulgar"), gur: () => _t("Gürcü"), cer: () => _t("Çerkes"), mac: () => _t("Macar"), aba: () => _t("Abaza") };
+export const ENDERUN_ETH = { bos: () => _t("Bosnalı"), arn: () => _t("Arnavut"), hir: () => _t("Hırvat"), sir: () => _t("Sırp"), rum: () => _t("Rum"), bul: () => _t("Bulgar"), gur: () => _t("Gürcü"), cer: () => isEN ? "Circassian" : "Çerkes", mac: () => _t("Macar"), aba: () => _t("Abaza") };
 const ENDERUN_FOC = { kalem: () => _t("kalem ve divan işinde"), kilic: () => _t("kılıç ve at üstünde"), deniz: () => _t("tersanede ve denizde") };
 export function registerGrads(g) {
   for (const id of Object.keys(PASHAS)) if (id.startsWith("e_")) delete PASHAS[id];
@@ -92,7 +93,7 @@ export function registerGrads(g) {
   for (const d of E.grads || []) {
     const eth = (ENDERUN_ETH[d.eth] || (() => ""))();
     PASHAS[d.id] = { ...d, name: eth + " " + d.nm + _t(" Paşa"), short: eth + " " + d.nm,
-      bio: _t`${eth} bir devşirme. Enderun'da ${(ENDERUN_FOC[d.foc] || ENDERUN_FOC.kalem)()} yetişti.` + (d.has ? " " + _t("Has Oda'da padişahın gözü önünde büyüdü; ona her şeyini borçlu.") : "") };
+      bio: (/^(gur|cer|aba)$/.test(d.eth) ? _t`${eth} bir gulam; Kafkasya'dan geldi. Enderun'da ${(ENDERUN_FOC[d.foc] || ENDERUN_FOC.kalem)()} yetişti.` : _t`${eth} bir devşirme. Enderun'da ${(ENDERUN_FOC[d.foc] || ENDERUN_FOC.kalem)()} yetişti.`) + (d.has ? " " + _t("Has Oda'da padişahın gözü önünde büyüdü; ona her şeyini borçlu.") : "") };
   }
 }
 // ---------- kurulum
@@ -197,12 +198,12 @@ function killPasha(g, R, id, cause, text) {
   P.alive = false; P.cause = cause;
   for (const a of g.armies) if (a.gen === id) a.gen = null;
   const offices = [];
-  if (C.sadr === id) { C.sadr = null; offices.push("sadrazam"); }
+  if (C.sadr === id) { C.sadr = null; offices.push(_t("sadrazam")); }
   if (C.kaptan === id) { C.kaptan = null; offices.push(_t("kaptan-ı derya")); }
   const name = PASHAS[id] ? PASHAS[id].name : whoName(g, id);
   const x = text || DEATH_TEXT[id] || (name + _t(" vefat etti."));
   logEv(g, name + _t(" öldü"), x, "hukumdar", ["osm"]);
-  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + offices.join(_t(" ve ")) + _t(" makamı boş kaldı.") : ""), who: [id], dead: id,
+  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + _t`${isEN ? offices.join(_t(" ve ")) : bas(offices.join(_t(" ve ")))} makamı boş kaldı.` : ""), who: [id], dead: id,
     ch: [{ t: _t("Rahmet olsun"), main: true }] } });
 }
 
@@ -319,8 +320,8 @@ function assassinScene(g) {
 function muradTension(g) {
   const M = g.court.murad, where = M.st === "surgun" ? _t("Kefe") : _t("Manisa");
   return {
-    bg: "gece", t: where + _t("'dan haberler"), who: ["bostanci", "murad"],
-    x: (M.st === "surgun" ? _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor.") : _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş.")) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + "\n\nGerginlik: " + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
+    bg: "gece", t: _t`${ek(where, "den")} haberler`, who: ["bostanci", "murad"],
+    x: (M.st === "surgun" ? _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor.") : _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş.")) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + _t("\n\nGerginlik: ") + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
     adv: [["bostanci", _t("Şimdi davranmazsak yarın bir ordu karşımızda olur.")], ["murad", _t("(Mektup) Kardeşim, insanlar beni senden soğutmak istiyor. İnanma.")]],
     ch: [
       { t: _t("Murad'ın sipahi beylerini satın al"), cost: 14, chance: g => clamp(0.5 + T(g, "siyasi") / 200, 0.3, 0.9), fx: (g, ok) => { g.court.rusvet += 1; if (ok) { M.ten = Math.max(0, M.ten - 2); return _t("Üç sancakbeyi keselerini aldı ve Manisa'dan uzaklaştı. Murad'ın etrafı boşalıyor."); } M.ten++; return _t("Beyler keseyi aldı… ve Murad'a gösterdi. Ağabeyin artık neyin peşinde olduğunu biliyor."); } },
@@ -698,7 +699,7 @@ export function courtMonth(g, R) {
       if (A && roll(0.06)) {
         A.o = "reb"; A.path = []; g.c.reb.alive = true; if (!atWar(g, "reb", "osm")) declare(g, "reb", "osm", true);
         logEv(g, PASHAS[id].short + _t(" isyan etti"), PASHAS[id].name + _t(" ordusuyla birlikte isyan bayrağı açtı."), "savas", ["osm", "reb"]);
-        R.events.push({ court: { bg: "sefer", t: PASHAS[id].short + _t(" isyan etti!"), who: [id], x: PASHAS[id].name + " " + PROV[A.p].name + _t(" civarında ordusuyla isyan bayrağı açtı: \"Padişahın etrafı hainlerle dolu!\" Ona fazla yüklendin; şimdi bedelini ödüyorsun."), ch: [{ t: _t("Asiyi bastır"), main: true }] } });
+        R.events.push({ court: { bg: "sefer", t: PASHAS[id].short + _t(" isyan etti!"), who: [id], x: _t`${PASHAS[id].name}, ${PROV[A.p].name} civarında ordusuyla isyan bayrağı açtı: "Padişahın etrafı hainlerle dolu!" Ona fazla yüklendin; şimdi bedelini ödüyorsun.`, ch: [{ t: _t("Asiyi bastır"), main: true }] } });
       } else if (!A && roll(0.02)) {
         P.alive = false; P.cause = "firar"; if (C.sadr === id) C.sadr = null; if (C.kaptan === id) C.kaptan = null;
         logEv(g, PASHAS[id].short + _t(" kaçtı"), PASHAS[id].name + _t(" bir gece İstanbul'dan kaçtı; Safevi sarayına sığındığı söyleniyor."), "olay", ["osm", "saf"]);
@@ -857,7 +858,7 @@ function crisisScene(g, id) {
     const far = ["bagdat", "yemen", "basra", "habes", "lahsa", "cezayir", "trablusgarp"].filter(p => g.owner[p] === "osm");
     if (!far.length) return null;
     const p = far[Math.floor(Math.random() * far.length)];
-    return sc({ t: PROV[p].name + _t(" beylerbeyi"), who: ["sinan", "siyavus"], x: PROV[p].name + _t(" beylerbeyi iki yıldır İstanbul'a irsaliye göndermiyor. Kendi adına sikke kestirdiği, yerel beylerle evlilik ittifakları kurduğu söyleniyor."),
+    return sc({ t: _t`${PROV[p].name} beylerbeyi`, who: ["sinan", "siyavus"], x: _t`${PROV[p].name} beylerbeyi iki yıldır İstanbul'a irsaliye göndermiyor. Kendi adına sikke kestirdiği, yerel beylerle evlilik ittifakları kurduğu söyleniyor.`,
       adv: [["sinan", _t("Bir ordu gönderin, başını getireyim.")], ["siyavus", _t("Uzak eyalet, pahalı sefer. Bir kese ve bir hil'at belki onu yola getirir.")]],
       ch: [
         { t: _t("Bahşiş ve hil'at gönder, gönlünü al"), cost: 10, chance: 0.75, fx: (g, ok) => { if (ok) { fx.gold(g, 6); C.rusvet += 1.5; return _t("Beylerbeyi hil'ati giydi, irsaliyeyi yolladı. Ama herkes, isyanın kârlı olduğunu öğrendi."); } revoltProv(g, p); return _t("Bahşişi aldı ama yine göndermedi. Ordusunu büyütüp isyan bayrağı açtı!"); } },
@@ -903,7 +904,7 @@ function revoltProv(g, p) {
   g.c.reb.alive = true; if (!atWar(g, "reb", "osm")) declare(g, "reb", "osm", true);
   g.owner[p] = "reb"; g.rebFrom = g.rebFrom || {}; g.rebFrom[p] = "osm";
   addArmy(g, "reb", p, 9000, { mor: 0.8 });
-  logEv(g, _t`${PROV[p].name} isyanda`, PROV[p].name + _t(" beylerbeyi İstanbul'a baş kaldırdı."), "savas", ["osm", "reb"]);
+  logEv(g, _t`${PROV[p].name} isyanda`, _t`${PROV[p].name} beylerbeyi İstanbul'a baş kaldırdı.`, "savas", ["osm", "reb"]);
 }
 // Tarihi belli olaylar: o ayda kesin gelir
 export const TIMED = [];
@@ -964,7 +965,7 @@ export function build(g, p, id) {
   const cost = buildCost(g, id); if (g.c.osm.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın).");
   g.c.osm.gold -= cost; (C.bld[p] = C.bld[p] || {})[id] = 1;
   if (B.fx.pres) fx.pres(g, B.fx.pres * 20);
-  logEv(g, PROV[p].name + ": " + B.name, PROV[p].name + "'da " + B.name.toLowerCase() + _t(" yaptırıldı."), "olay", ["osm"]);
+  logEv(g, PROV[p].name + ": " + B.name, _t`${ek(PROV[p].name, "de")} ${isEN ? B.name : B.name.toLocaleLowerCase("tr")} yaptırıldı.`, "olay", ["osm"]);
   return null;
 }
 export const techCost = (g, id) => { const T0 = TECH[id], lv = g.court.tech[id] || 0; return lv >= T0.max ? 0 : Math.round(scaledCost(g, T0.cost[lv]) * (g.court.rasatMul || 1) * (g.court.koruk ? 0.85 : 1)); };
@@ -975,7 +976,7 @@ export function techLock(g, id) {
   const T0 = TECH[id], lv = g.court.tech[id] || 0;
   if (lv >= T0.max) return _t("En üst seviyede.");
   if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + _t(" gerekir.");
-  if (g.y < TECH_YEAR[id][lv]) return TECH_YEAR[id][lv] + _t(" yılından önce bu bilgi yok.");
+  if (g.y < TECH_YEAR[id][lv]) return _t`${TECH_YEAR[id][lv]} yılından önce bu bilgi yok.`;
   return null;
 }
 export function upgradeTech(g, id) {
@@ -1072,7 +1073,7 @@ function attackScene(g, sus) {
     { t: _t("Kılıcını çek, dövüş"), need: ["cesaret", 20], chance: g => clamp(0.35 + T(g, "cesaret") / 250 + T(g, "kuvvet") / 300, 0.2, 0.85), fx: (g, ok) => { if (ok) { fx.pres(g, 6); fx.allBond(g, { say: 5 }); return { text: _t("İki adamı kendi elinle yere serdin; üçüncüsü kaçtı. Sabah bütün İstanbul padişahın kılıcını konuşuyordu."), next: after() }; } return hurt(_t("Birini yaraladın, ama öteki hançerini böğrüne sapladı.")); } },
     { t: _t("Gizli geçitten kaç"), chance: g => clamp(0.4 + T(g, "gozlem") / 220, 0.25, 0.85), fx: (g, ok) => { if (ok) return { text: _t("Duvardaki dolabın ardındaki dar geçitten Harem'e indin. Katiller boş bir odada kaldı; bostancılar onları sabaha kadar yakaladı."), next: after() }; return hurt(_t("Geçidin kapısı sıkışmıştı. Yetiştiler.")); } },
   ];
-  if (hasOK(C)) ch.unshift({ t: _t`${H.name}'ya seslen`, chance: hasP, main: true, fx: (g, ok) => {
+  if (hasOK(C)) ch.unshift({ t: _t`${ek(H.name, "e")} seslen`, chance: hasP, main: true, fx: (g, ok) => {
     if (ok) {
       if (roll(0.3)) { H.alive = false; logEv(g, _t("Has odabaşı şehit"), _t`${H.name} padişahı korurken hançer yarasından öldü.`, "hukumdar", ["osm"]); return { text: _t`${H.name} kapıyı tuttu. Üç katili durdurdu; dördüncüsünün hançeri göğsüne girdi. Kollarında can verirken "Padişahım sağ ya, gerisi önemli değil" dedi.`, next: after() }; }
       H.sad = clamp(H.sad + 8, 0, 100); return { text: _t`${H.name} perdenin ardından fırladı; bağırışına bostancılar koştu. Katiller yakalandı. Has odabaşın yine uyumamıştı.`, next: after() };

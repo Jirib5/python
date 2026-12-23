@@ -156,7 +156,7 @@ function opts(g, id) {
   const D = dr(g), t = now(g), A = [];
   if (id === "darphane") {
     const M = ensureMev(g), act = k => { const r = mevsimAct(g, k); if (!r) return; if (r.err) { toast(r.err); openDaire(g, id, { onChange: onChg }); return; } again(g, id, r.text); };
-    A.push({ text: _t("Akçenin ayarını düşür (tağşiş)"), danger: true, disabled: t - (M.ownTag ?? -99) < 24, reason: _t("Akçenin ayarı yakın zamanda düşürüldü. Bir daha denemek kıyamet koparır."), fn: () => act("tagsis") });
+    A.push({ text: _t("Akçenin ayarını düşür (tağşiş)"), danger: true, disabled: t - (M.ownTag ?? -99) < 24, reason: _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar."), fn: () => act("tagsis") });
     A.push({ text: _t("Akçeyi tashih et") + " (" + scaledCost(g, 30) + ")", disabled: M.ayar >= 100 || t - (M.tasT ?? -99) < 12 || g.c.osm.gold < scaledCost(g, 30), reason: M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle."), fn: () => act("tashih") });
     const kc = t - D.kal < 12;
     A.push({ text: _t("Kalpazan avı") + " (" + scaledCost(g, 6) + ")", disabled: kc || M.ayar >= 100 || g.c.osm.gold < scaledCost(g, 6), reason: kc ? _t("Kalpazanlar daha yeni dağıtıldı.") : M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : _t("Hazine yetmiyor."),
@@ -181,7 +181,7 @@ function opts(g, id) {
       fn: () => { if (!pay(g, 8)) return; D.tef = t; if (g.court.plot != null) g.court.plot = clamp(g.court.plot - 12, 0, 100); fx.unrest(g, 0.01, 3); again(g, id, _t("Bostancılar geceleyin kahvehaneleri ve yalıları bastı. Fısıldayanlar sustu; birkaç ağa Bursa'ya sürüldü.")); } });
   } else if (id === "nakkas") {
     const nx = nextEser(g), full = D.eser.length >= 6;
-    A.push({ text: _t`Kitap yazdır: ${eserName(nx)}` + " (" + scaledCost(g, 10) + ")", main: true, disabled: !!D.kitap || full || g.c.osm.gold < scaledCost(g, 10), reason: D.kitap ? _t("Nakkaşlar hâlâ öbür kitabın sayfalarında.") : full ? _t("Saltanatın kitapları yazıldı; nakkaşlar artık yalnızca tamir ediyor.") : _t("Hazine yetmiyor."),
+    A.push({ text: _t`Kitap yazdır: ${eserName(nx)}` + " (" + scaledCost(g, 10) + ")", main: true, disabled: !!D.kitap || full || g.c.osm.gold < scaledCost(g, 10), reason: D.kitap ? _t("Nakkaşlar hâlâ öbür kitabın sayfalarında.") : full ? _t("Kitaplar yazıldı; nakkaşlar artık yalnız tamir ediyor.") : _t("Hazine yetmiyor."),
       fn: () => { if (!pay(g, 10)) return; D.kitap = { ...nx, s: t, e: t + 18 }; again(g, id, _t`Seyyid Lokman metni yazmaya, Nakkaş Osman ilk sayfaların çizimine başladı: ${eserName(nx)}. On sekiz ay sürer.`); } });
     const pc = t - D.port < 24;
     A.push({ text: _t("Padişahın portresini yaptır") + " (" + scaledCost(g, 4) + ")", disabled: pc || g.c.osm.gold < scaledCost(g, 4), reason: pc ? _t("Son portrenin boyası daha kurumadı.") : _t("Hazine yetmiyor."),

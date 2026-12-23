@@ -5,7 +5,7 @@
 //   (kâgir yapı ve deprem tedbiri; yangın ve deprem felaketi seyrekleşir), asesbaşı ve gece bekçileri.
 //  Su yolu bakımı: Kırkçeşme yapıldıysa birkaç yılda bir kemerler bakım ister; bakılmazsa çeşmeler kurur.
 // Durum G.court.yk; aylık işler yoklamaMonth, kart yoklamaHtml.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv, fmtN } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
@@ -91,6 +91,6 @@ export function yoklamaMonth(g, R) {
 export function yoklamaHtml(g) {
   const Y = g.court && g.court.yk, O = g.court && g.court.ocak; if (!Y || !O) return "";
   const e = Math.round(Y.esame), col = e < 8 ? "#9db37a" : e < 16 ? "#d9a04a" : "#d0574a";
-  return `<p class="ik-l">📜 ${esc(_t("Esame (tahmini sahte nefer)"))} <span class="pn-mb"><i style="width:${Math.min(100, e * 2.5)}%;background:${col}"></i></span> <em>%${e}</em>${Y.suBoz ? " · 🚰 " + esc(_t("su yolları bakımsız")) : ""}</p>`;
+  return `<div class="rw-pal"><b>📜 ${esc(_t("Esame (tahmini sahte nefer)"))}</b><small>${esc(_t("Defterde adı var, kışlada kendisi yok. Maaşı yine hazineden çıkar."))}</small><p class="ik-l"><span class="pn-mb" style="flex:1"><i style="width:${Math.min(100, e * 2.5)}%;background:${col}"></i></span> <em>${yuzde(e)}</em>${Y.suBoz ? " · 🚰 " + esc(_t("su yolları bakımsız")) : ""}</p></div>`;
 }
 export const _ykScenes = { yoklamaScene, suScene, kurakScene, NEW_LAWS };

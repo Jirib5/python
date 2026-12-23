@@ -255,6 +255,8 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       return en;
     }
     const KALK = 0.55;   // taş parmağın ne kadar üstünde (kare)
+    // parmak kıl payı yandaki kareye düşerse (şah çekilince tahta da sarsılır) en yakın kendi taşın sayılır
+    const kendi = (e, pay) => e.pointerType === "mouse" ? -1 : enYakin(e.clientX, e.clientY, kr.map((_, i) => i).filter(i => side(b[i]) === 1), pay);
     function hedefBul(x, y) { const o = olcu(), ay = y - (tut.fare ? 0 : 0.35) * o.s, l = hedefler(tut.from), en = enYakin(x, ay, [...l, tut.from], 0.85); return en === tut.from ? -1 : en; }
     function birak() { if (!tut) return; if (tut.golge) tut.golge.remove(); if (tut.yan >= 0) kr[tut.yan].classList.remove("ustu"); tut = null; }
     function tasi(e) {
@@ -269,16 +271,18 @@ export function playChess({ opp = "abdi", oppName = _t("Abdi Efendi"), level = 2
       if (y !== tut.yan) { if (tut.yan >= 0) kr[tut.yan].classList.remove("ustu"); tut.yan = y; if (y >= 0) kr[y].classList.add("ustu"); }
     }
     cb.addEventListener("pointerdown", e => {
-      if (over || tut || (e.pointerType === "mouse" && e.button)) return;
+      if (over || (e.pointerType === "mouse" && e.button)) return;
+      if (tut) { if (!e.isPrimary) return; birak(); }   // ikinci parmak sayılmaz; kalktığı haber verilmeyen eski parmak tahtayı kilitlemesin
       let i = kareAt(e.clientX, e.clientY); if (i < 0) return;
       e.preventDefault();
       if (sel >= 0 && sel !== i && side(b[i]) !== 1) {
         if (think) return ui.status(_t("Rakip düşünüyor…"), true);
         const l = hedefler(sel); if (!l.includes(i)) { const y = enYakin(e.clientX, e.clientY, l, 0.72); if (y >= 0) i = y; }   // kare sınırına basan parmak
         if (oyna(i)) return;
-        ui.status(neden(sel, i), true); hooks.sound("olmaz"); sars(kr[sel], "titrek"); return;
+        const k = kendi(e, 0.7); if (k < 0 || k === sel) { ui.status(neden(sel, i), true); hooks.sound("olmaz"); sars(kr[sel], "titrek"); return; }
+        i = k;
       }
-      if (side(b[i]) !== 1) { if (b[i] !== ".") ui.status(_t("Bu taş rakibin. Beyazlar senin."), true); return; }
+      if (side(b[i]) !== 1) { const k = kendi(e, 0.8); if (k >= 0) i = k; else { if (b[i] !== ".") ui.status(_t("Bu taş rakibin. Beyazlar senin."), true); return; } }
       const once = sel === i; sel = i; hooks.sound("pick"); render(); anlat(i);
       tut = { from: i, id: e.pointerId, x: e.clientX, y: e.clientY, fare: e.pointerType === "mouse", golge: null, yan: -1, once };
       try { cb.setPointerCapture(e.pointerId); } catch (_) { /* yapay olay */ }

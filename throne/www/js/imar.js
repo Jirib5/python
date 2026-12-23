@@ -11,7 +11,7 @@ import { courtFx, scaledCost, build as stateBuild, buildCost, EXTRA_LOOKS, WHO_N
 import { BUILDING } from "./devlet.js";
 import { HASAT } from "./mevsim.js";
 import { showCourt } from "./courtui.js";
-import { $, esc, clamp } from "./util.js";
+import { $, esc, clamp, sayi } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { simgeSvg } from "./simge.js";
@@ -333,11 +333,11 @@ function info() {
 function setHead() {
   const g = V.g;
   if (V.mode === "map") {
-    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${Math.round(g.c.osm.gold)} · ${mine().length} şehir`;
+    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${sayi(Math.round(g.c.osm.gold))} · ${mine().length} şehir`;
     $("rwi-back").textContent = _t("Saraya dön"); $("rwi-hint").textContent = _t("Bir kırmızı noktaya çift dokun: şehre in");
   } else {
     const S = tst(g, V.p), T = town(V.p), built = Object.values(S.pl).filter(x => x.b).length;
-    $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${Math.round(g.c.osm.gold)}`;
+    $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${sayi(Math.round(g.c.osm.gold))}`;
     $("rwi-back").textContent = _t("Haritaya dön"); $("rwi-hint").textContent = _t("Altın artıya dokun: orası boş arsa");
   }
 }
@@ -390,7 +390,7 @@ function plotModal(i) {
   const ad = bos ? _t("Devletin toprağı") : ownerName(pl), acik = x && x.no > now ? _t`Kadı hükmü var: ${x.no - now} ay dokunulmaz.` : bos ? (pl.area === "out" ? _t("Boş tarla. Ekip biçebilirsin.") : pl.area === "sea" ? _t("Boş rıhtım. Tersane kurulur.") : _t("Boş. Hemen temel atabilirsin.")) : pl.kind === "vakif" ? _t("Vakıf malı. Önce takas ya da fetva gerekir.") : _t("Sahibi var. Önce arsayı almalısın.");
   const opts = ORDER[pl.area].filter(id => !(K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(y => y.b === id)))), kilit = x && x.no > now;
   const L = opts.map(id => ({ id, e: kilit ? _t("Dokunulmaz") : canBuild(g, p, i, id) })).sort((a, c) => (a.e ? 1 : 0) - (c.e ? 1 : 0)); if (V.hay && !opts.includes(V.hay)) V.hay = null;
-  const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${kCost(g, id)}</u>${simgeSvg("fener")}${esc(ayYaz(kMo(g, id)))}`}</small></button>`).join("");
+  const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${sayi(kCost(g, id))}</u>${simgeSvg("fener")}${esc(ayYaz(kMo(g, id)))}`}</small></button>`).join("");
   const h = V.hay && K[V.hay], he = V.hay && L.find(q => q.id === V.hay).e, alt = h ? `<div class="rwi-alt"><p class="rwi-fx">${FXC(h.st ? BUILDING[V.hay].fx : h.fx)}</p><button type="button" class="b main" data-imk="${V.hay}"${he ? " disabled" : ""}>${esc(he || (bos ? _t("Temel at") : _t("Arsayı iste")))}</button></div>` : "";
   const kay = b.querySelector(".rwi-opts"), st = kay ? kay.scrollLeft + kay.scrollTop : 0;
   b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b><small>${esc(acik)}</small></div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;

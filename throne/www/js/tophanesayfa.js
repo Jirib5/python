@@ -1,7 +1,9 @@
 // Tophâne-i Amire (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
 // Körüğe basınca ocak kızar, sıradaki iş ucuzlar. Topa dokununca karşı sırta ateş eder. Kurallar court.js'te (upgradeTech, korukBas).
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { konus, sus } from "./konus.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { TECH } from "./devlet.js";
 import { techCost, techLock, korukVar } from "./court.js";
 import { person, bubble } from "./life.js";
@@ -45,7 +47,8 @@ function tufekler(c, lv) { [77, 95, 113].forEach((y, i) => { if (i >= lv) { c.se
 function haritaMasa(c, lv, t) { const x = 286, y = 178; if (lv >= 3) { cokgen(c, "#e8cf98", [[x - 34, y], [x - 28, y - 20], [x + 26, y - 20], [x + 32, y]]); cokgen(c, "#79a9ac", [[x - 20, y - 4], [x - 10, y - 17], [x + 8, y - 14], [x + 2, y - 3]]); ciz(c, "#b8323a", 1, [[x + 4, y - 16], [x - 14, y - 6], [x + 22, y - 5]]); } else { cokgen(c, "#e8cf98", [[x - 24, y], [x - 20, y - 12], [x + 10, y - 12], [x + 14, y]]); if (!lv) ciz(c, "#a8804a", 1, [[x - 14, y - 6], [x + 4, y - 6]]); } if (lv >= 1) { ciz(c, "#b07a44", 3, [[x - 42, y + 24], [x - 38, y - 34]]); oval(c, "#b07a44", x - 38, y - 38, 3.4, 9); } if (lv >= 2) { oval(c, "#c8923a", x + 26, y - 8, 9, 9); oval(c, "#fff4dc", x + 26, y - 8, 6.8, 6.8); const a = Math.sin(t * 0.9) * 0.4 - 1.2; cokgen(c, "#b8323a", [[x + 26 + Math.cos(a) * 6, y - 8 + Math.sin(a) * 6], [x + 26 + Math.cos(a + 1.6) * 1.6, y - 8 + Math.sin(a + 1.6) * 1.6], [x + 26 - Math.cos(a + 1.6) * 1.6, y - 8 - Math.sin(a + 1.6) * 1.6]]); } }
 function ad(c, yz, x, y, o = {}) { let f = o.f || 11; const yaz = () => { c.font = `700 ${f}px Mulish, system-ui, sans-serif`; }; yaz(); const w = c.measureText(yz).width + 13; x = clamp(x, w / 2 + U.m.sol + 3, U.m.sag - w / 2 - 3); if (o.on) kutu(c, "#ffe08a", x - w / 2 - 1.5, y - 9, w + 3, 18, 9); kutu(c, o.bg || "rgba(44,8,18,.9)", x - w / 2, y - 7.4, w, 14.8, 7.4); c.fillStyle = o.r || "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y + 0.8); }
 function pota(c, x, y, t, dok) { isik(c, x, y - 6, 30, "255,170,60", 0.6 + 0.15 * Math.sin(t * 9)); c.save(); c.translate(x, y); c.rotate(dok || 0); ciz(c, "#2a2226", 3, [[-15, -9], [-15, -22], [15, -22], [15, -9]]); cokgen(c, "#4a4048", [[-14, -11], [14, -11], [10, 9], [-10, 9]]); oval(c, "#5e545c", 0, -11, 14, 4.4); oval(c, "#ff9a2a", 0, -11, 11.6, 3.2); oval(c, "#ffe88a", -2, -11.6, 6, 1.6); c.restore(); }
-const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: 1700 + s.length * 45 }; };
+const USTA = { id: "dokumcu", bak: { age: 58 } }, KALFA = { id: "tf_kalfa", bak: { age: 31 } }, HARITACI = { id: "haritaci", bak: { age: 49 } };   // ustalar kendi sesiyle konuşur; açıklama yazıları sessizdir
+const de = (x, y, s, kim, d = "sakin") => { if (!kim && U.soz && U.soz.kim) sus(); const sn = kim ? konus(s, kim, { duygu: d, yan: (x - 200) / 260 }) : 0; U.soz = { x, y, s, kim, t: performance.now(), n: sozSure(s, sn) }; };
 const isAt = (x, y) => { let b = null, m = 58; for (const k of IS) { const r = Math.hypot(x - YER[k][0], (y - YER[k][1] + 10) * 1.1); if (r < m) { m = r; b = k; } } return b; };
 
 export function tophaneCiz(cv, c, w, h, t, g, ac) {
@@ -81,12 +84,12 @@ export function tophaneCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { ac: B } = U.m; if (!E.mov) return dokun(x, y); const k = isAt(x, y); if (k) return B("tf-ver", k); sound("wood"); }); }
 }
 function dokun(x, y) {
-  const { g, ac } = U.m, now = performance.now(), T = g.court.tech; if (x < 108 && y > 222) { U.at.koruk = now; sound("yel"); titre(12); if (!korukVar(g)) return g.court.koruk ? de(110, 214, _t("Ocak zaten kızgın. Potayı kullan!")) : undefined; if (++U.bas >= 6) { U.bas = 0; return ac("tf-ver", "koruk"); } return; }
-  if (Math.hypot(x - POTA[0], y - POTA[1]) < 27) { sound("ates"); return de(140, 116, _t("Kızgın tunç. Bir işin üstüne götür.")); }
-  const k = isAt(x, y); if (!k) { if (x < 114 && y > 110) { sound("ates"); de(110, 116, _t("Ocak hiç sönmez, hünkârım.")); } return; }
-  if (k !== U.sec) ac("tf-ver", "sec:" + k); if (!T[k]) { sound("wood"); return de(YER[k][0], YER[k][1] - 40, techLock(g, k) || _t("Potayı getirin, başlayalım!")); }
+  const { g, ac } = U.m, now = performance.now(), T = g.court.tech; if (x < 108 && y > 222) { U.at.koruk = now; sound("yel"); titre(12); if (!korukVar(g)) return g.court.koruk ? de(116, 141, _t("Ocak zaten kızgın. Potayı kullan!"), USTA) : undefined; if (++U.bas >= 6) { U.bas = 0; return ac("tf-ver", "koruk"); } return; }
+  if (Math.hypot(x - POTA[0], y - POTA[1]) < 27) { sound("ates"); return de(116, 141, _t("Kızgın tunç. Bir işin üstüne götür."), USTA); }
+  const k = isAt(x, y); if (!k) { if (x < 114 && y > 110) { sound("ates"); de(116, 141, _t("Ocak hiç sönmez, hünkârım."), USTA); } return; }
+  if (k !== U.sec) ac("tf-ver", "sec:" + k); if (!T[k]) { sound("wood"); const lk = techLock(g, k); return de(YER[k][0], YER[k][1] - 40, lk || _t("Potayı getirin, başlayalım!"), lk ? null : KALFA, "mutlu"); }
   if ((k === "top" || k === "tufek") && !U.gul) { const top = k === "top"; U.gul = { t: now, top, x: top ? 236 : 206, y: top ? 192 : 92, hx: HEDEF[0] - 22 + Math.random() * 44, hy: HEDEF[1] - 8 + Math.random() * 18 }; sound(top ? "hit" : "bow"); return titre(top ? [30, 40, 20] : 14); }
-  sound(k === "tersane" ? "pour" : "page"); if (k === "bahriye") de(YER[k][0], 130, T.bahriye > 2 ? _t("Piri Reis'in çizdiği kıyılar, hünkârım.") : _t("Yıldızlar yolu gösterir."));
+  sound(k === "tersane" ? "pour" : "page"); if (k === "bahriye") de(YER[k][0], 130, T.bahriye > 2 ? _t("Piri Reis'in çizdiği kıyılar, hünkârım.") : _t("Yıldızlar yolu gösterir."), HARITACI);
 }
 
 export function tophaneSayfa(g) {
@@ -94,12 +97,12 @@ export function tophaneSayfa(g) {
   return `<div class="im al tf"><div class="im-l"><canvas id="tf-cv" aria-label="${esc(_t("Tophâne-i Amire"))}"></canvas></div><div class="im-r">
     <div class="tf-l" role="group" aria-label="${esc(_t("Sanatlar"))}">${IS.map(q => `<button type="button" class="${q === k ? "on" : ""}" aria-pressed="${q === k}" data-rw="tf-ver" data-arg="sec:${q}">${simgeSvg(SIM[q])}<b>${esc(AD[q]())}</b></button>`).join("")}</div>
     <div class="al-k"><b class="al-b">${esc(X.name)}</b><ol class="tf-b">${X.levels.map((a, i) => `<li class="${i < lv ? "ok" : i === lv ? "su" : ""}">${simgeSvg(i < lv ? "yildiz" : i === lv && !lk ? "cekic" : "kilit")}<span>${esc(a)}</span></li>`).join("")}</ol>
-      <p class="cz-r">${esc(X.info)}</p>${mx ? "" : `<div class="al-ds"><button type="button" class="al-d ana" data-rw="tf-ver" data-arg="${k}"${lk || yok ? " disabled" : ""}>${simgeSvg(lk ? "kilit" : "cekic")}<b>${esc(lk || _t("Döküme başla"))}</b>${lk ? "" : `<u>${f}</u>`}</button></div>`}</div>
+      <p class="cz-r">${esc(X.info)}</p>${mx ? "" : `<div class="al-ds"><button type="button" class="al-d ana" data-rw="tf-ver" data-arg="${k}"${lk || yok ? " disabled" : ""}>${simgeSvg(lk ? "kilit" : "cekic")}<b>${esc(lk || _t("Döküme başla"))}</b>${lk ? "" : `<u>${sayi(f)}</u>`}</button></div>`}</div>
     <div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="tech-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
   </div></div>`;
 }
 export const tophaneTut = () => !!(U.el && U.el.mov);
-export const tophaneBirak = () => { U.el = null; U.soz = null; };
+export const tophaneBirak = () => { U.el = null; if (U.soz && U.soz.kim) sus(); U.soz = null; };
 export const tophaneSec = k => { U.sec = k; };
-export function tophaneOldu(k) { if (k === "koruk") return de(120, 214, _t("Ocak kızdı! Sıradaki iş ucuz.")); U.sec = k; U.at["k" + k] = performance.now(); }
+export function tophaneOldu(k) { if (k === "koruk") return de(116, 141, _t("Ocak kızdı! Sıradaki iş ucuz."), USTA, "mutlu"); U.sec = k; U.at["k" + k] = performance.now(); }
 window.__tf = { U, YER, POTA, KORUK };

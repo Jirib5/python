@@ -20,13 +20,19 @@ export const keyId = s => fnv(s, 0x811C9DC5).toString(16).padStart(8, "0") + (fn
 const cache = new Map();
 const look = key => { if (cache.has(key)) return cache.get(key); const v = EN[keyId(key)]; cache.set(key, v); return v; };
 
+// İngilizcede 1'den sonra ad tekil yazılır: "{} years" + 1 → 1 year
+const TEKIL = { years: "year", months: "month", days: "day", hours: "hour", minutes: "minute", seconds: "second", cities: "city", provinces: "province", ships: "ship", galleys: "galley", warships: "warship", soldiers: "soldier", points: "point",
+  stones: "stone", honours: "honour", wins: "win", victories: "victory", campaigns: "campaign", rings: "ring", carats: "carat", laws: "law", books: "book", pages: "page", bridges: "bridge", cases: "case", duties: "duty", prisoners: "prisoner",
+  officers: "officer", names: "name", clues: "clue", quests: "quest", goals: "goal", portraits: "portrait", signatures: "signature", times: "time", projects: "project", wars: "war", states: "state", hands: "hand", gifts: "gift" };
+const YER = new RegExp("\\{(\\d*)\\}(?:( (?:more |new |whole |good )?)(" + Object.keys(TEKIL).join("|") + ")\\b)?", "g");
+
 export function _t(s, ...vals) {
   if (Array.isArray(s) && s.raw) {
     if (!isEN) { let o = s[0]; for (let i = 0; i < vals.length; i++) o += vals[i] + s[i + 1]; return o; }
     const e = look(s.join("{}"));
     if (e === undefined) { let o = s[0]; for (let i = 0; i < vals.length; i++) o += vals[i] + s[i + 1]; return o; }
     let n = 0;
-    return e.replace(/\{(\d*)\}/g, (m, d) => { const v = vals[d === "" ? n++ : +d]; return v === undefined ? "" : v; });
+    return e.replace(YER, (m, d, ara, ad) => { const v = vals[d === "" ? n++ : +d], s = v === undefined ? "" : String(v); return ad ? s + ara + (s === "1" ? TEKIL[ad] : ad) : s; });
   }
   if (!isEN || typeof s !== "string") return s;
   const e = look(s);
@@ -41,7 +47,7 @@ export function applyStatic(root = document.body) {
   const fix = [];
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const t = n.nodeValue.trim();
-    if (!t || n.parentNode.closest("script,style")) continue;
+    if (!t || n.parentNode.closest('script,style,[lang="tr"]')) continue;   // dil düğmesindeki "Türkçe" çevrilmez
     const e = look(t.replace(/\s+/g, " "));
     if (e !== undefined) fix.push([n, n.nodeValue.replace(t, e)]);
   }

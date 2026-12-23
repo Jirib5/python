@@ -1,5 +1,5 @@
 // Mektuplaşma: yazılan mektuba birkaç gün sonra cevap gelir.
-import { _t, LOC } from "./i18n.js";
+import { _t, LOC, isEN } from "./i18n.js";
 import { S, hooks, dayIndex, journal } from "./state.js";
 import { minuteListeners, changeRel } from "./sim.js";
 
@@ -9,6 +9,7 @@ export const recipients = () => Object.keys(RECIPIENTS).filter(k => k !== "baba"
 const TO = { murad: _t("Ağabeyin Murad'a"), ismihan: _t("Ablan İsmihan'a"), sokollu: _t("Sokollu Paşa'ya"), baba: _t("Babana") };
 const FROM = { murad: _t("Murad'dan"), ismihan: _t("İsmihan'dan"), sokollu: _t("Sokollu Paşa'dan"), baba: _t("Babandan") };
 const FROM_LONG = { murad: _t("Ağabeyin Murad'dan"), ismihan: _t("Ablan İsmihan'dan"), sokollu: _t("Sadrazam Sokollu Paşa'dan"), baba: _t("Baban Sultan Selim'den") };
+const KIME = { murad: "your brother Murad", ismihan: "your sister İsmihan", sokollu: "Sokollu Pasha", baba: "your father" }, kime = to => isEN ? KIME[to] : TO[to];   // İngilizce cümle içinde
 // Sokollu ağırbaşlı mektubu sever, laubaliliği ve soru sormayı sevmez.
 const GAIN = { sokollu: { sicak: [1, 0], saygili: [1, 4], merak: [0, -1] }, baba: { sicak: [3, 1], saygili: [1, 2], merak: [0, 0] } };
 export const TONES = { sicak: _t("Sıcak, kardeşçe"), saygili: _t("Saygılı, ağırbaşlı"), merak: _t("Haber sor") };
@@ -43,7 +44,7 @@ const REPLIES = {
 export function writeLetter(to, tone, fast = false) {
   const delay = fast ? 1 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 3);
   S.w.letters.out.push({ to, tone, day: dayIndex(), due: dayIndex() + delay, answered: false, after: !!S.w.counters.taht });
-  journal(TO[to] + _t(" bir mektup yazdın (") + TONES[tone].toLocaleLowerCase(LOC) + "). " + (fast ? _t("Atlı ulakla, menzil menzil gönderildi.") : _t("Ulakla gönderildi.")), "aile", ["mektup"]);
+  journal(_t`${kime(to)} mektup yazdın (${TONES[tone].toLocaleLowerCase(LOC)}). ` + (fast ? _t("Atlı ulakla, menzil menzil gönderildi.") : _t("Ulakla gönderildi.")), "aile", ["mektup"]);
   changeRel(to, "sevgi", 1);
   const gn = (GAIN[to] || {})[tone]; if (gn) { changeRel(to, "sevgi", gn[0]); changeRel(to, "guven", gn[1]); }
 }
@@ -62,8 +63,8 @@ minuteListeners.push(m => {
     const text = (l.to === "sokollu" && !S.w.counters.taht ? _t("Zigetvar ordugâhından.") + "\n\n" : "") + REPLIES[l.to][key];
     S.w.letters.inbox.push({ from: l.to, day: dayIndex(), text, read: false });
     changeRel(l.to, "sevgi", 2); changeRel(l.to, "guven", 1);
-    journal(FROM[l.to] + _t(" mektup geldi."), "aile", ["mektup"]);
-    hooks.toast("✉ " + FROM_LONG[l.to] + _t(" mektup"));
+    journal(_t`${isEN ? KIME[l.to] : FROM[l.to]} mektup geldi.`, "aile", ["mektup"]);
+    hooks.toast("✉ " + _t`${isEN ? KIME[l.to] : FROM_LONG[l.to]} mektup`);
     hooks.sound("chime");
     if (hooks.letter) setTimeout(() => hooks.letter(S.w.letters.inbox.length - 1), 400);
   }

@@ -4,6 +4,7 @@
 //  vilayetten vilayete yayılan salgın ve karantina.
 // Durum G.court.kn içinde; aylık işler kanunMonth, kart kanunHtml, düğmeler kanunAct.
 import { _t } from "./i18n.js";
+import { devlet, sifat } from "./ek.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, GEO, makePeace } from "./realm.js";
 import { courtFx as fx, scaledCost, T } from "./court.js";
@@ -18,6 +19,7 @@ const nizam = (g, v) => { g.court.nizam = clamp((g.court.nizam ?? 50) + v, 0, 10
 const rusvet = (g, v) => { g.court.rusvet = clamp((g.court.rusvet ?? 20) + v, 0, 100); };
 const disip = (g, v) => { g.court.disiplin = clamp((g.court.disiplin ?? 55) + v, 0, 100); };
 const CN = id => (COUNTRIES[id] && COUNTRIES[id].short) || id;
+const CNc = id => devlet(CN(id)), CNs = id => sifat(CN(id)), DN = id => devlet(COUNTRIES[id].name);   // İngilizce cümlede: the Habsburgs · Venetian · the Kingdom of Spain
 const PN = p => (PROV[p] && PROV[p].name) || p;
 
 // ---------- kanunname: her yasa çıkarılınca bir kez, yürürlükte kaldıkça her ay etki eder
@@ -72,12 +74,12 @@ function sulhScene(g, foe) {
     { t: "⚖ " + _t("Pazarlığa otur"), main: true, sulh: foe, fx: () => _t("Terazi masaya kondu. Elçi karşına oturdu.") },
     { t: _t("Beyaz barış: herkes elindekiyle kalsın"), vezir: true, chance: clamp(base + 0.3, 0.3, 0.95), fx: (g2, ok) => {
       if (!ok) return _t("Elçi \"Efendim bunu kabul etmez\" dedi. Savaş sürecek.");
-      makePeace(g2, "osm", foe); fx.unrest(g2, -0.01); return _t`${CN(foe)} ile sulh yazıldı. Askerler evlerine dönüyor.`; } },
+      makePeace(g2, "osm", foe); fx.unrest(g2, -0.01); return _t`${CNc(foe)} ile sulh yazıldı. Askerler evlerine dönüyor.`; } },
     { t: _t("Savaşa devam"), fx: () => _t("Elçi eli boş gönderildi. Ordu sefere devam edecek.") },
   ];
   return {
-    bg: "divan", t: _t`${CN(foe)} sulh istiyor`, who: ["elci", "reisul"],
-    x: _t`Savaş uzadı. ${CN(foe)} elçisi Babüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
+    bg: "divan", t: _t`${CNc(foe)} sulh istiyor`, who: ["elci", "reisul"],
+    x: _t`Savaş uzadı. ${CNc(foe)} elçisi Babüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
     adv: [["reisul", edge > 0.15 ? _t("Padişahım, el bizde. Şimdi istenen verilir.") : edge < -0.15 ? _t("Padişahım, kış yaklaşıyor ve ordu yorgun. Az da olsa kârlı bir sulh, büyük bir bozgundan iyidir.") : _t("Terazi dengede. Çok istersek elçi kalkar, az istersek divan güler.")]],
     ch,
   };

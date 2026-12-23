@@ -1,6 +1,7 @@
 // Aile sayfası (1.86): solda yaşayan harem odası, sağda dokunduğun kişi. Kurallar harem.js ve kizlar.js'te.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { ensureHarem, kidName, kidLook, ageOf, sancakName, MASRAF, oyunBitti } from "./harem.js";
 import { kiz, kizName } from "./kizlar.js";
 import { scaledCost, PASHAS, PASHA_LOOK, EXTRA_LOOKS } from "./court.js";
@@ -49,7 +50,7 @@ const SOZ = {
 function konus(p) {
   const L = SOZ[p.k ? p.a < 3 ? "b" : p.a < 12 ? p.k.g : p.k.g === "e" ? "y" : "s" : p.id], A = L[p.sev >= 42 ? 0 : 1];
   U.soz = { id: p.id, x: A[U.n++ % A.length](), t0: performance.now() }; U.bas[p.id] = performance.now(); const b = U.m && U.m.L && U.m.L.find(q => q[4] === p.id);
-  soyle(U.soz.x, p.k ? { id: p.id, bak: { age: p.a, woman: p.k.g !== "e" } } : p.id === "aga" ? "kizlaragasi" : p.id, { duygu: duygu(p.sev), yan: b ? clamp((b[0] - W / 2) / W, -.5, .5) : 0 });
+  const sn = soyle(U.soz.x, p.k ? { id: p.id, bak: { age: p.a, woman: p.k.g !== "e" } } : p.id === "aga" ? "kizlaragasi" : p.id, { duygu: duygu(p.sev), yan: b ? clamp((b[0] - W / 2) / W, -.5, .5) : 0 }); U.soz.n = sozSure(U.soz.x, sn);
 }
 
 // ============================================================ sahne
@@ -127,7 +128,7 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   const duvar = [[176, 40], [304, 38], [176, 86], [304, 84], [340, 60], [140, 100], [204, 100]]; uz.slice(0, 7).forEach((p, i) => { cerceve(c, ...duvar[i], p, t); B.push([duvar[i][0], duvar[i][1], 18, 21, p.id]); });
   const lu = 1 - k01((now - U.lamba) / 2200); lamba(c, 40 + 10, 40, t, lu, bol); if (bol > 0) lamba(c, 350, 46, t, lu, bol); if (bol > 1) lamba(c, 200, 30, t, lu, bol);
   const kisi = (p, x, y, b, dir) => {
-    const u = (now - (U.bas[p.id] || -9e9)) / 1000, konusur = U.soz && U.soz.id === p.id && now - U.soz.t0 < 2600, z = u < 0.35 ? Math.sin(u / 0.35 * Math.PI) * 5 : 0;
+    const u = (now - (U.bas[p.id] || -9e9)) / 1000, konusur = U.soz && U.soz.id === p.id && now - U.soz.t0 < (U.soz.n || 2800) - 400, z = u < 0.35 ? Math.sin(u / 0.35 * Math.PI) * 5 : 0;
     if (p.id === U.sec && !O) { isik(c, x, y - b * 0.55, b * 0.62, "255,220,130", 0.34); }
     if (O && O.id === p.id) return;
     drawTalker(c, x, y - z, b, p.talker, { t, seed: x, dir, look: p.look, talk: konusur ? 1 : 0, expr: u < 2.4 ? p.sev >= 42 ? "mutlu" : "uzgun" : duygu(p.sev) });
@@ -153,7 +154,7 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   if (hz < 35) { c.fillStyle = "rgba(16,8,40,.3)"; c.fillRect(0, 0, W, H); }
   // kalpler ve söz
   U.kalp = U.kalp.filter(k => now - k.t < 1500); for (const k of U.kalp) { const u = (now - k.t) / 1500; if (u < 0) continue; const r = 4 + k.r * 4, x = k.x + Math.sin(u * 6 + k.r * 9) * 7, y = k.y - u * 62; c.globalAlpha = 1 - u * u; c.fillStyle = "#f0566a"; c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 2, y - r * 0.4, x - r, y - r * 1.6, x, y - r * 0.5); c.bezierCurveTo(x + r, y - r * 1.6, x + r * 2, y - r * 0.4, x, y + r); c.fill(); c.globalAlpha = 1; }
-  if (U.soz) { const b = B.find(q => q[4] === U.soz.id) || U.soz.yer, a = Math.min(yay((now - U.soz.t0) / 220), (2800 - now + U.soz.t0) / 300); if (now - U.soz.t0 > 2800) U.soz = null; else if (b) bubble(c, b[0], b[1] < 104 && b[3] < 24 ? b[1] + 50 : Math.max(34, b[1] - b[3] + 2), U.soz.x, k01(a), Math.max(11, 14 / s)); }
+  if (U.soz) { const b = B.find(q => q[4] === U.soz.id) || U.soz.yer, a = Math.min(yay((now - U.soz.t0) / 220), ((U.soz.n || 2800) - now + U.soz.t0) / 300); if (now - U.soz.t0 > (U.soz.n || 2800)) U.soz = null; else if (b) bubble(c, b[0], b[1] < 104 && b[3] < 24 ? b[1] + 50 : Math.max(34, b[1] - b[3] + 2), U.soz.x, k01(a), Math.max(11, 14 / s)); }
   c.restore();
   if (O) oyunTik(now, g, ac);
   if (!cv.dataset.al) { cv.dataset.al = 1; cv.addEventListener("pointerdown", e => { const r = cv.getBoundingClientRect(), M = U.m; if (M) dokun((e.clientX - r.left - M.ox) / M.s, (e.clientY - r.top - M.oy) / M.s, ac); }); }
@@ -181,7 +182,7 @@ function oyunTik(now, g, ac) {
 
 // ============================================================ sağ taraf
 const olc = (ic, ad, v, kotu) => `<div class="al-o${(kotu ? v >= 70 : v < 30) ? " kirik" : ""}" title="${esc(ad)}">${simgeSvg(ic)}<span>${esc(ad)}</span><i style="--k:${Math.round(v)}%"></i></div>`;
-const dug = (hrm, ic, ad, o = {}) => `<button type="button" class="al-d${o.on ? " on" : ""}${o.ana ? " ana" : ""}" data-hrm="${hrm}"${o.kapali ? ` disabled title="${esc(o.kapali)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${o.c}</u>` : o.kapali && o.not ? `<small>${esc(o.not)}</small>` : ""}</button>`;
+const dug = (hrm, ic, ad, o = {}) => `<button type="button" class="al-d${o.on ? " on" : ""}${o.ana ? " ana" : ""}" data-hrm="${hrm}"${o.kapali ? ` disabled title="${esc(o.kapali)}"` : ""}>${simgeSvg(ic)}<b>${esc(ad)}</b>${o.c ? `<u>${sayi(o.c)}</u>` : o.kapali && o.not ? `<small>${esc(o.not)}</small>` : ""}</button>`;
 export function aileSayfa(g) {
   const Hr = ensureHarem(g); if (!Hr) return ""; const L = kisiler(g), p = L.find(q => q.id === U.sec) || L[0], now = monthIdx(g), az = c => g.c.osm.gold < c;
   if (p) U.sec = p.id;

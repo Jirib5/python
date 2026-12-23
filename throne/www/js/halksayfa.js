@@ -1,7 +1,8 @@
 // Adalet Meydanı (1.98): halkın beş katmanı meydanda durur, ortadaki terazi adaleti gösterir.
 // Adalet çanının ipini çekersin divan toplanır; keseyi bir topluluğa, müfettişin fenerini kadıya sürüklersin. Kurallar adalet.js'te.
 import { _t } from "./i18n.js";
-import { esc, clamp } from "./util.js";
+import { sozSure } from "./sozsure.js";
+import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
 import { ensureAdl, adlWord, LAYERS, canConvene, teftisLock, teftisCost, ihsanLock, ihsanCost } from "./adalet.js";
 import { seasonOf } from "./mevsim.js";
@@ -73,7 +74,7 @@ function terazi(c, x, y, v, t) {
   ciz(c, "#8a5a14", 5.6, [[x - bx, y - 82 + by], [x + bx, y - 82 - by]]); ciz(c, "#ffd86a", 3.6, [[x - bx, y - 82 + by], [x + bx, y - 82 - by]]); oval(c, "#ffe9a8", x, y - 83, 6); oval(c, "#b8323a", x, y - 83, 3);
   for (const [d, r] of [[-1, 0], [1, 1]]) { const X = x + d * bx, Y = y - 82 - d * by, Q = Y + 36; ciz(c, "#c89a3c", 1, [[X, Y], [X - 14, Q]]); ciz(c, "#c89a3c", 1, [[X, Y], [X + 14, Q]]); if (!r) { c.fillStyle = "#fff6e4"; c.beginPath(); c.moveTo(X, Q); c.bezierCurveTo(X - 13, Q - 9, X - 7, Q - 19, X, Q - 12); c.bezierCurveTo(X + 7, Q - 19, X + 13, Q - 9, X, Q); c.fill(); if (v > 55) isik(c, X, Q - 8, 20, "255,246,200", (v - 50) / 70); } else { ciz(c, "#dfe6ee", 3.4, [[X - 8, Q - 3], [X + 6, Q - 19]]); ciz(c, "#8a5a24", 3, [[X - 10, Q - 9], [X - 4, Q - 2]]); if (v < 45) isik(c, X, Q - 8, 20, "255,80,50", (50 - v) / 60); } c.fillStyle = "#e0ac40"; c.beginPath(); c.moveTo(X - 17, Q - 1); c.quadraticCurveTo(X, Q + 14, X + 17, Q - 1); c.closePath(); c.fill(); ciz(c, "#fff0b0", 1.6, [[X - 17, Q - 1], [X + 17, Q - 1]]); }
 }
-const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: Math.max(2600, n * 1000 + 700) }; };
+const de = (x, y, s, kim, d, yan) => { const n = konus(s, kim, { duygu: d, yan }); U.soz = { x, y, s, t: performance.now(), n: sozSure(s, n) }; };
 const DR = ["ofkeli", "uzgun", "sakin", "mutlu"];
 const kullan = (g, k) => k === "kese" ? !ihsanLock(g) : !teftisLock(g);
 const hedef = (k, x, y) => k === "kese" ? Object.keys(YER).find(q => Math.hypot(x - YER[q][0], y - YER[q][1] + 26) < 46) : Math.hypot(x - KADI[0], y - KADI[1] + 26) < 46 ? "kadi" : null;
@@ -109,7 +110,7 @@ export function halkCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (E.k === "ip" && (!E.mov || E.y - E.y0 > 8)) return can(G, B); if (!E.mov) return dokun(x, y); if (!ESYA[E.k]) return; const d = hedef(E.k, x, y); if (!d) return sound("wood"); B("hk-ver", d); }); }
 }
-function can(g, ac) { if (!canConvene(g)) { sound("wood"); return de(200, 60, _t("Divan bu ay toplandı, hünkârım."), { id: "cavus", bak: { age: 40 } }, "sakin", 0); } if ((performance.now() - (U.at.can || -9e9)) < 1200) return; U.at.can = performance.now(); sound("can"); titre(30); setTimeout(() => { if (document.getElementById("hs-cv")) ac("mezalim"); }, azHareket() ? 60 : 900); }
+function can(g, ac) { if (!canConvene(g)) { sound("wood"); return de(200, 60, _t("Divan bu ay toplandı, hünkârım."), { id: "cavus", bak: { age: 40 } }, "sakin", 0); } if ((performance.now() - (U.at.can || -9e9)) < 1200) return; U.at.can = performance.now(); U.cal = 1; sound("can"); titre(30); setTimeout(() => { U.cal = 0; if (document.getElementById("hs-cv")) ac("mezalim"); }, azHareket() ? 60 : 900); }   // çan çalarken ay dönmesin (halkTut)
 function dokun(x, y) {
   const { g } = U.m, A = ensureAdl(g); if (Math.hypot(x - KADI[0], y - KADI[1] + 26) < 28) return de(KADI[0] - 20, 128, g.court.rusvet > 50 ? _t("Bu altınlar mı? Şey… halamdan kaldı.") : g.court.rusvet > 20 ? _t("Hediyeyi geri çevirmek ayıp olur, hünkârım.") : _t("Defterim açık, vicdanım rahat."), { id: "kadi", bak: { age: 62 } }, g.court.rusvet > 20 ? "endiseli" : "sakin", 0.3);
   const k = Object.keys(YER).find(k => Math.abs(x - YER[k][0]) < 44 && y > YER[k][1] - 72 && y < YER[k][1] + 24); if (k) { const h = HAL(A.k[k]); return de(clamp(YER[k][0], 88, 312), YER[k][1] - (YER[k][1] < 240 ? 92 : 78), LAF[k][h](), SES[k], DR[h], (YER[k][0] - 200) / 260); }
@@ -124,12 +125,12 @@ export function halkSayfa(g) {
   const A = ensureAdl(g), v = Math.round(A.v), hz = canConvene(g), wait = Math.max(0, A.next - monthIdx(g)), il = ihsanLock(g), tl = teftisLock(g), ru = Math.round(g.court.rusvet || 0), en = LAYERS.map(q => [q, A.k[q[0]]]).sort((a, b) => a[1] - b[1])[0];
   return `<div class="im al hs"><div class="im-l"><canvas id="hs-cv" aria-label="${esc(_t("Adalet Meydanı"))}"></canvas></div><div class="im-r">
     <div class="al-k"><div class="am-k"><img src="${kadiYuz(v >= 60 ? "mutlu" : v >= 40 ? "sakin" : "endiseli")}" alt=""><div><b class="al-b">${esc(adlWord(v))}</b><p class="cz-r">${esc(hz ? wait ? _t("Çanın ipini çek, divan toplansın.") : _t("Davacılar kapıda bekliyor.") : _t("Divan bu ay toplandı."))}</p></div></div><div class="al-ds"><button type="button" class="al-d${hz ? " ana" : ""}" data-rw="mezalim"${hz ? "" : " disabled"}>${simgeSvg("terazi")}<b>${esc(_t("Divanı topla"))}</b></button><button type="button" class="al-d ey-df" data-rw="halk-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
-    <div class="al-k"><div class="ey-s">${simgeSvg("kese")}<span>${esc(il || (A.k[en[0][0]] < 50 ? _t`En dertli: ${en[0][1]}` : _t("Keseyi bir topluluğa sürükle")))}</span><u>${ihsanCost(g)}</u></div>${LAYERS.map(([k, n, d, col]) => { const x = Math.round(A.k[k]); return `<div class="hs-r${x < 25 ? " kot" : ""}" title="${esc(d)}">${simgeSvg(SIM[k])}<span>${esc(n)}</span><i style="--k:${x}%;--r:${x < 25 ? "#e0563c" : col}"></i><button type="button" data-rw="hk-ver" data-arg="${k}" aria-label="${esc(_t`Kese ver: ${n}`)}"${il ? " disabled" : ""}>${simgeSvg("kese")}</button></div>`; }).join("")}</div>
-    <div class="al-k"><div class="al-o${ru > 50 ? " kirik" : ""}">${simgeSvg("goz")}<span>${esc(_t("Rüşvet"))}</span><i style="--k:${ru}%"></i></div><div class="al-ds"><button type="button" class="al-d${ru > 40 && !tl ? " ana" : ""}" data-rw="hk-ver" data-arg="kadi" title="${esc(tl || _t("Rüşvet alan kadılar azledilir: rüşvet düşer, reaya sevinir; onları kayıran saray çevresi bozulur. Yılda bir kez."))}"${tl ? " disabled" : ""}>${simgeSvg("fener")}<b>${esc(_t("Müfettiş gönder"))}</b><u>${teftisCost(g)}</u></button></div></div>
+    <div class="al-k"><div class="ey-s">${simgeSvg("kese")}<span>${esc(il || (A.k[en[0][0]] < 50 ? _t`En dertli: ${en[0][1]}` : _t("Keseyi bir topluluğa sürükle")))}</span><u>${sayi(ihsanCost(g))}</u></div>${LAYERS.map(([k, n, d, col]) => { const x = Math.round(A.k[k]); return `<div class="hs-r${x < 25 ? " kot" : ""}" title="${esc(d)}">${simgeSvg(SIM[k])}<span>${esc(n)}</span><i style="--k:${x}%;--r:${x < 25 ? "#e0563c" : col}"></i><button type="button" data-rw="hk-ver" data-arg="${k}" aria-label="${esc(_t`Kese ver: ${n}`)}"${il ? " disabled" : ""}>${simgeSvg("kese")}</button></div>`; }).join("")}</div>
+    <div class="al-k"><div class="al-o${ru > 50 ? " kirik" : ""}">${simgeSvg("goz")}<span>${esc(_t("Rüşvet"))}</span><i style="--k:${ru}%"></i></div><div class="al-ds"><button type="button" class="al-d${ru > 40 && !tl ? " ana" : ""}" data-rw="hk-ver" data-arg="kadi" title="${esc(tl || _t("Rüşvet alan kadılar azledilir: rüşvet düşer, reaya sevinir; onları kayıran saray çevresi bozulur. Yılda bir kez."))}"${tl ? " disabled" : ""}>${simgeSvg("fener")}<b>${esc(_t("Müfettiş gönder"))}</b><u>${sayi(teftisCost(g))}</u></button></div></div>
     ${A.log.length ? `<div class="al-k"><b class="al-b">${esc(_t("Son hükümler"))}</b>${A.log.slice(0, 3).map(e => `<div class="ey-s">${simgeSvg("terazi")}<span>${esc(e.t)}</span><u class="${e.known ? e.d > 0 ? "hs-i" : "hs-k" : ""}">${e.known ? (e.d > 0 ? "+" : "−") + Math.abs(e.d) : "?"}</u></div>`).join("")}</div>` : ""}
   </div></div>`;
 }
-export const halkTut = () => !!(U.el && U.el.mov);
+export const halkTut = () => !!(U.el && U.el.mov) || !!U.cal;
 export const halkBirak = () => { U.el = null; if (U.soz) { U.soz = null; sus(); } };
 export const halkOldu = k => { U.at[k === "kadi" ? "fener" : k] = performance.now(); const [x, y] = k === "kadi" ? KADI : YER[k]; if (document.getElementById("hs-cv")) k === "kadi" ? de(x - 20, 128, _t("Aman hünkârım! Sayalım, eksiksiz verelim!"), { id: "kadi", bak: { age: 62 } }, "endiseli", 0.3) : de(clamp(x, 88, 312), y - (y < 240 ? 92 : 78), _t("Padişahım çok yaşa!"), SES[k], "mutlu", (x - 200) / 260); };
 window.__hs = { U, YER, KADI, IP, ESYA };

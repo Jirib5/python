@@ -1,7 +1,7 @@
 // Yan panel pencereleri için ortak 2D arayüz parçaları: halka göstergeler, büyük sayılar, simge kutucuklar,
 // sekmeli göbek (hub) ve ⓘ ile açılan açıklamalar. Amaç az yazı, çok simge.
 import { _t } from "./i18n.js";
-import { esc } from "./util.js";
+import { esc, sayi } from "./util.js";
 
 const HUB = {};   // her pencerenin açık sekmesi: pencere yeniden çizilince aynı sekme açık kalır
 const pc = v => Math.max(0, Math.min(100, Math.round(v)));
@@ -21,14 +21,14 @@ export function stat(icon, val, label, cls = "", tip = "") {
 }
 // Simge kutucuk (düğme): attrs eylemi taşır (data-rw, data-fin...)
 export function tile(icon, label, attrs, o = {}) {
-  return `<button type="button" class="pn-tile${o.main ? " main" : ""}${o.cls ? " " + o.cls : ""}" ${attrs}${o.disabled ? " disabled" : ""} title="${esc(o.disabled && o.neden || o.title || label)}"><i>${icon}</i><span>${esc(label)}</span>${o.cost != null ? `<em>${o.cost}</em>` : ""}${o.dot ? "<u></u>" : ""}</button>`;
+  return `<button type="button" class="pn-tile${o.main ? " main" : ""}${o.cls ? " " + o.cls : ""}" ${attrs}${o.disabled ? " disabled" : ""} title="${esc(o.disabled && o.neden || o.title || label)}"><i>${icon}</i><span>${esc(label)}</span>${o.cost != null ? `<em>${sayi(o.cost)}</em>` : ""}${o.dot ? "<u></u>" : ""}</button>`;
 }
 // Düğmenin kapalı hâli: neden verilirse dokununca söylenir (aşağıdaki dinleyici)
 export const kapali = n => n ? ` disabled${typeof n === "string" ? ` title="${esc(n)}"` : ""}` : "";
 // Bedel (1.25): düğmede küçük altın para ve sayı; bütün pencerelerde aynı (birim: bin altın)
-export const bedel = n => ` <small class="bd">${n}</small>`;
+export const bedel = n => ` <small class="bd">${sayi(n)}</small>`;
 // Düğme yazısı: sonundaki " · 14" bedel olarak altın parayla gösterilir
-export const etiket = t => esc(t).replace(/ · (\d+)$/, (m, n) => bedel(n));
+export const etiket = t => esc(t).replace(/ · (\d+)$/, (m, n) => bedel(+n));
 // Karar satırı (1.25): ne olduğu, şimdiki hâli ve yapılacak iş yan yana
 export const satir = (icon, ad, hal, dugme, info = "") => `<div class="pn-sat"><i>${icon}</i><div><b>${esc(ad)}</b>${hal ? `<span>${esc(hal)}</span>` : ""}${info ? `<small>${esc(info)}</small>` : ""}</div>${dugme ? `<div class="pn-satb">${dugme}</div>` : ""}</div>`;
 // Kapalı düğmeye dokununca nedenini söyler. Kapalı düğme olay göndermez; CSS dokunuşu altına geçirir, burada yerinden bulunur.

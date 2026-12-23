@@ -4,7 +4,7 @@
 //  Üslup: padişahın kararları dört sayaçta birikir (sertlik, uzlaşma, imar, sefer); sayaçlar yavaşça unutulur.
 //   Baskın üslup belirginleşince ona özgü fırsatlar ve dertler gelir; Divan'da padişahın "üslubu" yazılır.
 // Durum G.court.kz içinde; aylık işler krizMonth, kart krizHtml; başka modüller usAdd ile sayaç besler.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
@@ -24,7 +24,7 @@ export const US = {
   sert: { ic: "🗡", t: () => _t("Sert"), d: () => _t("Azil, müsadere, idam. Paşalar korkar, rüşvet azalır; ama kimse sana doğruyu söylemez.") },
   uzlas: { ic: "🤝", t: () => _t("Uzlaşmacı"), d: () => _t("Hil'at, af, salyane. Gönüller hoş; ama yumuşak eli herkes biraz istismar eder.") },
   imar: { ic: "🕌", t: () => _t("Mimar"), d: () => _t("Camiler, su yolları, köprüler. Halk ve ulema seni sever; hazine hep inşaata akar.") },
-  sefer: { ic: "⚔", t: () => _t("Gazi"), d: () => _t("Sefer üstüne sefer. Asker seni sever; reaya ve hazine yorulur.") },
+  sefer: { ic: "⚔", t: () => isEN ? "Warrior" : _t("Gazi"), d: () => _t("Sefer üstüne sefer. Asker seni sever; reaya ve hazine yorulur.") },
 };
 export function usDominant(g) {
   const K = g.court && g.court.kz; if (!K) return null;

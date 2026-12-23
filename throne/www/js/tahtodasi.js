@@ -5,6 +5,7 @@ import { _t } from "./i18n.js";
 import { person, ME } from "./life.js";
 import { seated } from "./flat.js";
 import { k01 } from "./canli.js";
+import { aksamKat } from "./aksam.js";
 import { PASHA_LOOK, sultanAge, reignStr } from "./court.js";
 import { $, esc } from "./util.js";
 import { sound } from "./audio.js";
@@ -71,7 +72,8 @@ export function openTaht(g, o = {}) {
 }
 // v: { s, ox, oy } verilirse oda o yakınlıkla çizilir
 export const TAHT_BOS = { v: false };   // çöküş sahnesinde taht boş çizilir
-export function tahtCiz(ctx, w, h, t, g, v) { const G0 = T.g, V0 = VW; T.g = g; drawRoom(ctx, w, h, t, v); T.g = G0; VW = V0; }
+let DK = 720;   // saat: akşam olunca pencere kararır, ışık hüzmesi söner
+export function tahtCiz(ctx, w, h, t, g, v, dk = 720) { const G0 = T.g, V0 = VW; T.g = g; DK = dk; drawRoom(ctx, w, h, t, v); DK = 720; T.g = G0; VW = V0; }
 export const tahtOpen = () => T.open;
 export function closeTaht() { T.open = false; $("rw-taht").hidden = true; const cb = T.onClose; T.onClose = null; if (cb) cb(); }
 function fit(c) {
@@ -132,16 +134,19 @@ function drawRoom(ctx, w, h, t, vv) {
   c.fillStyle = "#1f4a8a"; c.fillRect(-VW.ox / s, 512, w / s, 9); c.fillStyle = "#c9a24a"; c.fillRect(-VW.ox / s, 520, w / s, 3);
   for (const x of [205, 675]) { c.fillStyle = "#1f4a8a"; c.fillRect(x - 6, 66, 132, 158); c.fillStyle = "#eef0ea"; c.fillRect(x, 72, 120, 146); c.strokeStyle = "#c9a24a"; c.lineWidth = 2; c.strokeRect(x - 6, 66, 132, 158); }
   // pencereler: altın kafes, içeri ışık
+  const AK = aksamKat(DK);
   for (const [x, img] of [[200, 0], [670, 1]]) {
     c.fillStyle = "#2a1208"; c.fillRect(x + 20, 86, 100, 120);
     if (!img) { const sky = c.createLinearGradient(0, 86, 0, 206); sky.addColorStop(0, ["#8d9db0", "#8fc6dc", "#6fb6e0", "#c08a6a"][mev]); sky.addColorStop(1, ["#dfe5ea", "#f2e2c0", "#f6e2a8", "#f0c48a"][mev]); c.fillStyle = sky; c.fillRect(x + 22, 88, 96, 116); c.fillStyle = "#6e7f8a"; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(x + 32 + k * 16, 190, 9, Math.PI, 0); c.fill(); c.fillRect(x + 30 + k * 16, 168, 3, 22); }
-      if (mev === 0 || mev === 3) for (let k = 0; k < 16; k++) { const u = (t * (mev ? 0.12 : 0.18) + k * 0.137) % 1; c.fillStyle = mev ? "#a8501e" : "#fff"; c.beginPath(); c.arc(x + 24 + (k * 37 % 92) + Math.sin(t + k) * 3, 90 + u * 112, mev ? 2.4 : 1.8, 0, TAU); c.fill(); } }
+      if (mev === 0 || mev === 3) for (let k = 0; k < 16; k++) { const u = (t * (mev ? 0.12 : 0.18) + k * 0.137) % 1; c.fillStyle = mev ? "#a8501e" : "#fff"; c.beginPath(); c.arc(x + 24 + (k * 37 % 92) + Math.sin(t + k) * 3, 90 + u * 112, mev ? 2.4 : 1.8, 0, TAU); c.fill(); }
+      if (AK.a) { c.fillStyle = `rgba(255,120,50,${0.5 * AK.a})`; c.fillRect(x + 22, 88, 96, 116); }
+      if (AK.g) { c.fillStyle = `rgba(10,16,48,${0.84 * AK.g})`; c.fillRect(x + 22, 88, 96, 116); c.fillStyle = `rgba(255,246,214,${AK.g})`; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(x + 28 + (k * 41 % 84), 94 + (k * 23 % 58), 0.9 + (k % 3) * 0.4, 0, TAU); c.fill(); } c.beginPath(); c.arc(x + 88, 112, 9, 0, TAU); c.fill(); } }
     else { c.fillStyle = "#3a2a1a"; c.fillRect(x + 22, 88, 96, 116); for (let k = 0; k < 4; k++) { c.fillStyle = ["#8a2a24", "#2a4a6a", "#5a3a1a", "#3a5a3a"][k]; c.fillRect(x + 30 + k * 21, 100, 14, 90); } }
     c.strokeStyle = "#e3b54a"; c.lineWidth = 2; for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(x + 20 + k * 20, 86); c.lineTo(x + 20 + k * 20, 206); c.stroke(); } for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(x + 20, 86 + k * 20); c.lineTo(x + 120, 86 + k * 20); c.stroke(); }
     c.lineWidth = 4; c.strokeRect(x + 20, 86, 100, 120);
   }
   // ışık hüzmesi
-  c.fillStyle = `rgba(255,220,150,${0.08 + 0.03 * Math.sin(t * 0.7)})`; c.beginPath(); c.moveTo(220, 206); c.lineTo(320, 206); c.lineTo(520, 620); c.lineTo(330, 620); c.closePath(); c.fill();
+  c.fillStyle = `rgba(255,220,150,${(0.08 + 0.03 * Math.sin(t * 0.7)) * (1 - AK.g)})`; c.beginPath(); c.moveTo(220, 206); c.lineTo(320, 206); c.lineTo(520, 620); c.lineTo(330, 620); c.closePath(); c.fill();
   // kapılar
   kapi(c, 50); kapi(c, 860);
   tileBand(c, -Math.ceil(VW.ox / s / 26) * 26, 250, w / s + 60, 26, t);

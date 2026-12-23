@@ -259,7 +259,7 @@ SCENES.hazine = () => {
     choices: () => {
       const left = hzLeft(), dv = divanDay() && mod() < DIVAN_TO && divanState().went !== dayIndex() && !!todayIssue().bias;
       return [
-        { text: _t("Eski belgeleri karıştır (30 dk)"), fn: read, main: !!left, disabled: !left, reason: left ? _t("Bu hafta kalan: ") + left + "/" + HZ_WEEK + (dv ? _t(" · Divan sabahı: kâtibin taslakları da burada.") : "") : _t("Haftada iki kez. Yusuf Usta kapıyı fazla açık tutmak istemiyor.") },
+        { text: _t("Eski belgeleri karıştır (30 dk)"), fn: read, main: !!left, disabled: !left, reason: left ? _t("Bu hafta kalan: ") + left + "/" + HZ_WEEK + (dv ? _t(" · Divan sabahı: kâtibin taslakları da burada.") : "") : _t("Haftada iki kez. Yusuf Usta kapıyı sık açmak istemiyor.") },
         h.docs.length ? { text: _t("Bulduğun belgeleri yeniden oku"), fn: list, small: true } : null,
       ];
     },
@@ -366,10 +366,10 @@ SCENES.mahzen = () => {
     choices: () => {
       const T1 = usedToday("t1"), T2 = usedToday("t2"), T3 = usedToday("t3");
       return [
-        { text: _t("Birinci tünel: şehre, Kör Hasan'la buluş (45 dk)"), fn: tunnel1, disabled: T1, reason: T1 ? _t("Kör Hasan'la bugün zaten buluştun.") : _t("Uzun Çarşı'nın altındaki bir hanın mahzenine çıkar. Şehirden haber alırsın.") },
-        { text: z.kacis ? _t("İkinci tünel: kaçış yolunu yokla (30 dk)") : _t("İkinci tünel: nereye çıktığını keşfet (60 dk)"), fn: tunnel2, disabled: T2, reason: T2 ? _t("Bugün bu yolu zaten yürüdün.") : z.kacis ? _t("Surların dışına, Porsuk kıyısına çıkan gizli yol. Bilmen gereken tek şey: işler kötüye giderse buradan kaçılır.") : _t("Rüzgâr bu tünelden geliyor.") },
+        { text: _t("Birinci tünel: şehre, Kör Hasan'la buluş (45 dk)"), fn: tunnel1, disabled: T1, reason: T1 ? _t("Kör Hasan'la bugün zaten buluştun.") : _t("Bir hanın mahzenine çıkar. Şehirden haber alırsın.") },
+        { text: z.kacis ? _t("İkinci tünel: kaçış yolunu yokla (30 dk)") : _t("İkinci tünel: nereye çıktığını keşfet (60 dk)"), fn: tunnel2, disabled: T2, reason: T2 ? _t("Bugün bu yolu zaten yürüdün.") : z.kacis ? _t("Surların dışına çıkar. İşler kötüye giderse kaçış yolun.") : _t("Rüzgâr bu tünelden geliyor.") },
         z.oda ? { text: _t("Üçüncü tünel: gizli odada otur (30 dk)"), fn: room, disabled: T3, reason: T3 ? _t("Bugün burada yeterince kaldın.") : _t("Sessizlik zihnini dinlendirir.") }
-          : { text: _t("Üçüncü tünel: demir parmaklıklı kapı"), fn: room, disabled: !V().anahtar, reason: V().anahtar ? _t("Hazinede bulduğun demir anahtar bu kilide uyabilir.") : _t("Paslı, ağır bir kilit. Anahtarı olmadan açılmaz. Sarayın eski sandıklarından birinde olabilir.") },
+          : { text: _t("Üçüncü tünel: demir parmaklıklı kapı"), fn: room, disabled: !V().anahtar, reason: V().anahtar ? _t("Hazinede bulduğun demir anahtar bu kilide uyabilir.") : _t("Paslı bir kilit. Anahtarı sarayın eski bir sandığında olabilir.") },
       ];
     },
   });
@@ -523,7 +523,7 @@ SCENES.gozlemevi = () => {
       const wk = g.star === week(), today = g.calc === dayIndex(), pday = g.pday === dayIndex(), done = g.pages >= PAGES.length;
       return [
         eclNight() && g.eclSeen !== g.ecl ? { text: _t("Ay tutulmasını sonuna kadar izle (90 dk)"), fn: eclipse, main: true, reason: _t("Kırk yılda bir görülen bir şey değil; ama her gece de olmaz.") } : null,
-        { text: _t("Yıldızları oku (60 dk)"), fn: stars, disabled: wk || !night(), reason: wk ? _t("Bu hafta yıldızları okudun; gök bir haftada pek değişmez.") : !night() ? _t("Yıldızlar gece görünür (20:00–04:00).") : _t("Haftada bir. Gözlem gelişir.") },
+        { text: _t("Yıldızları oku (60 dk)"), fn: stars, disabled: wk || !night(), reason: wk ? _t("Bu hafta yıldızları okudun; gök pek değişmez.") : !night() ? _t("Yıldızlar gece görünür (20:00–04:00).") : _t("Haftada bir. Gözlem gelişir.") },
         { text: _t("Takvimi hesapla (30 dk)"), fn: calc, disabled: today, reason: today ? _t("Bugünün hesabını yaptın.") : _t("Ayın evresini ve yeni ayın ne zaman doğacağını hesapla.") },
         done ? null : { text: _t("Müneccimin defteri: ") + (g.pages + 1) + "/" + PAGES.length + _t(". sayfa (45 dk)"), fn: page, disabled: pday, reason: pday ? _t("Bugün bir sayfaya oturdun; yarın yine gel.") : _t("Her gün bir sayfa. Cevap sayfanın içinde saklı.") },
         g.pages ? { text: _t("Çözdüğün sayfaları yeniden oku"), fn: list, small: true } : null,
@@ -540,7 +540,7 @@ SCENES.gozlemevi = () => {
     g.calc = dayIndex(); g.calcN++;
     const r = await sc.run({ title: _t("Takvimi hesaplıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { zeka: .3, sabir: .2 } });
     const h = hijri(), len = h.m === 12 ? 30 : h.m % 2 ? 30 : 29, toNew = len - h.d + 1, nx = upcoming(1)[0];
-    let t = _t("Rubu tahtasıyla güneşin yüksekliğini ölçüp cetveli açıyorsun. Bugün ") + h.d + " " + HMONTHS[h.m - 1] + " " + h.y + _t(". Ay: ") + MOON(h.d) + _t(". Yeni ay (") + HMONTHS[h.m % 12] + _t(") yaklaşık ") + toNew + _t(" gün sonra doğacak.");
+    let t = _t("Rubu tahtasıyla güneşin yüksekliğini ölçüp cetveli açıyorsun. Bugün ") + h.d + " " + HMONTHS[h.m - 1] + " " + h.y + _t(". Ay: ") + MOON(h.d) + _t(". Yeni ay (") + HMONTHS[h.m % 12] + _t`) yaklaşık ${toNew} gün sonra doğacak.`;
     if (nx) t += _t(" Sıradaki mübarek gün: ") + nx.name + " (" + (nx.in === 1 ? _t("yarın") : nx.in + _t(" gün sonra")) + ").";
     if (g.ecl > dayIndex() || g.ecl === dayIndex() && mod() < 1260) t += _t("\n\nHesabın bir şey daha söylüyor: dolunay gecesi Ay, Yer'in gölgesine girecek. ") + (g.ecl === dayIndex() ? _t("Bu gece") : _t("Yarın gece")) + _t(" ay tutulacak!");
     R.html.bugun = null;
