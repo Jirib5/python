@@ -610,7 +610,7 @@ minuteListeners.push(() => {
     return;
   }
   modal("★ " + ev.title, inviteHtml(ev, m), [
-    { text: _t("Git: ") + PLACES[ev.place].name, main: true, fn: () => { if (R.scene) R.scene.leave(); if (!R.scene) goTo(ev.place); } },
+    { text: S.p.loc === ev.place && !R.scene ? _t("İçeri gir") : _t("Git: ") + PLACES[ev.place].name, main: true, fn: () => { if (R.scene) R.scene.leave(); if (!R.scene) goTo(ev.place); } },
     { text: _t("Sonra"), small: true },
   ], "", true);
   document.getElementById("modal").classList.add("invm");

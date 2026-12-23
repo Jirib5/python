@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.5.2: Konuşan yüzler ve çabuk açılış
+
+- **Konuşan kişi önde durur:** sözü kim söylüyorsa resimde o görünür, yüzü de söze uyar: güler, şaşırır, kaşını çatar, sevinince gözü dolar. Öne geçen kişi arkada küçük hâliyle bir daha oturmaz. Hoca Sinan Efendi'nin ve Abdi Efendi'nin gözlükleri de artık takılı.
+- **Oyun daha çabuk açılır:** yaklaşık 250 dosya tek pakette toplandı. Beklerken ilerleyen bir yükleme ekranı var.
+- **Bilmece, sınav ve bulmaca:** şıklar A, B, C diye durur, sorunun bütünü cevap verene kadar üstte kalır. "Baştan oku" sorudan önceki sözleri yeniden gösterir.
+- **Cirit ilk günden oynanır.**
+- **Duyuru resimleri** oyunun kendi sahnelerinden çizilir: okul zamanı gerçek dershaneyi, tören gerçek meydanı gösterir.
+- **Yer menülerinde önemli iş başta:** ★ işler en üste çıkar, tek kalan düğme satırı doldurur, altta boş delik kalmaz.
+- **Dar ve küçük telefonlar:** uzun cevaplar, imar haritasının yazısı, soru paneli ve sofra konuşmaları ekrana sığar; kazanç rozetleri soruyu örtmez.
+- **Karagöz:** ipucu yazısı perdenin çerçevesine binmez, soru gelince çekilir.
+- **İlk akşam:** sofrada boş bekleme kalktı; gece nöbetçisi kapıya dönük durur.
+- **İngilizce:** aynı şey her yerde aynı adla geçer (Renown, Insight, Statecraft, dinner…); iki anlamlı sözler yerine göre ayrıldı.
+
 ## 2.5.1: Sesler, akşam ışığı ve düzgün İngilizce
 
 - **Karakter sesleri:** herkes balonundaki söz kadar, kendi sesiyle konuşur: paşa, anne, çırak, elçi, Karagöz… Tersane, eyalet, mektep, tophane ve otağdaki kişiler de konuşuyor. İstemeyen kapatır: Ayarlar → Karakter sesleri.

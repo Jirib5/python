@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.5.1 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
+Son güncelleme: 2026-12-23, sürüm 2.5.2 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,19 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.5.2 (funny-archimedes): **Konuşan yüzler ve çabuk açılış.**
+  - **Oyun internetli olacak** (Şeref Ali, 23.12.2026). Çevrimdışı oyuna emek verme; `sw.js` yerinde kalsın, kimse istemeden kaldırılmasın.
+  - **Yayın artık paket:** `npm run build` (`tools/paket.mjs`) → `dist/`. Yayımlarken `dist/`in tamamını gönder ve eskilerin yerine koy; tek tek `www` dosyası gönderme, paketle karışır. `dist/` depoya girmez.
+  - **Konuşan kişi:** `kimdir.js` tırnağın çevresinden konuşanı bulur (Türkçe ve İngilizce ayrı). Adı olmayan köylüye, çavuşa `yabanci.js` (`yabYuz`) yüz verir. Metni elle basan yerde `sc.speaker = "kimlik"; sc.lastSocial = true;` yaz, sonra `setText`; geri dönerken `sc.speaker = null`.
+  - **Yüz:** `duygu.js` `anlatimYuz` (yandaki kısa anlatım) sözün önüne geçer, yoksa `yuzOf` (söz). Dolan göz `duygulu`dur, `uzgun` değil. Hediye tepkisi `sc.yuz = { id, e }`. Gözlük `LOOKS.x.gozluk` (`gozluk.js`).
+  - **Aynı kişi iki kez çizilmez:** önde duran kişinin kimliği `SAHNE.kim`. Arka plana tanıdık birini koyarken `person`/`seated` seçeneğine `kim: "kimlik"` ver. `SAHNE.sus` arka plan balonlarını, `SAHNE.bos` bütün arka plan insanlarını kaldırır. `person({ arka: true })` sırtı dönük, `kitap: [renkler]` kucağında kitapla çizer.
+  - **Soru:** son baloncuk `?` ile biterse ya da seçeneklerde `sik: 1` varsa soru paneli açılır (`askOn`). Şıklı sorularda her seçeneğe `sik: 1` ver: A, B, C rozeti çıkar, sorunun son parçasının bütünü üstte durur.
+  - **Seçenekler:** yer menüsünde ★ ve `main` olan işler görünüşte başa alınır, `data-choice` numarası değişmez. `gn` geniş, `tamsat` tek kalan, `uz` tırnaklı cevap. Sığmayan yazıyı `katla.js` sıkıştırır (`siki`, `siki2`, `siki3`, `kis`).
+  - **Yazı parçaları:** `util.js` `tamCumle`/`firstSentence`, `text.js` `formatChoice`/`kuruAt`, `akanyazi.js` (açılış hikâyesi), `iz.js` `resimde` notları.
+  - **Duyuru resmi:** `cagriresim.js`, 640×300 ölçüde gerçek sahneyi çizer (`YERIN.bos`: minderin boş durur). Haberci sahnesi `ulak.js` `sahne(f, fx, en, yen)`.
+  - **Yükleme ekranı:** `yukle.js` klasik betiktir, modül değildir: `_t` kullanamaz, sınıf adları `yu-…`. **Akıcılık:** `akici.js` yavaş telefonda keskinliği düşürür; her tuval ölçüsünü `devicePixelRatio`dan okumalı.
+  - Çağrı ve davette `R.spend` yerine `isteMi()` (state.js) kullan: günü hızlı geçerken de davet gelir.
+  - **İngilizce sözlük:** itibar = Renown, gözlem = Insight, siyaset = Statecraft, saltanatın şanı = glory, nişan = Honour, çavuş = usher, akşam yemeği = dinner, yakınlık = Distant / Familiar / Friendly / Close / Trusted, "Günü hızlı geç" = Fast-forward the day. İki anlamlı Türkçe söz için `isEN ? "…" : "…"`.
 - 2.5.1 (funny-archimedes): **Karakter sesleri duruyor.** 2.0.0'da kaldırılmıştı; bu dalın sahibi Şeref Ali 22.12.2026'da "karakter sesleri … düzelt" diye istediği için `konus.js`, `sesuret.js` ve Ayarlar → Karakter sesleri (`settings.kisiSes`, varsayılan açık) korundu; yeni sayfalardaki kişiler de konuşur (`konus(yazı, kim, { duygu, yan })`). 2.0.0'ın öbür kararları olduğu gibi alındı: sesli okuma düğmesi, sesli anlatım, satıcı bağırışı yok; `kalabalik` hecesiz uğultu; kuyu ve zırhta nefes, sırlı duvarda yazı. İki dalın sahibi farklı istediği için son karar Şeref Ali ile Kerem'indir.
   - Yeni yardımcılar: `tahtses.js` (her saltanat sayfasının arka planı; yeni sayfa eklenince `SAYFA` listesine bir satır yaz), `aksam.js` (sayfa resimlerinin akşam ışığı; dışarıda geçen yeni sayfayı `oyunlar.css`'teki listeye ekle), `ek.js` (Türkçe ekler, unvanlar, devlet adları), `elde.js` (parmak ekrandayken sayfa yenilenmesin), `sozsure.js` (balon süresi), `simgesoz.js` (seçenek simgesi).
   - Yazım: yüzde için `yuzde(n)` (i18n.js), büyük sayı için `sayi(v)` (util.js). Cümleyi parçadan ekleme; ``_t`…${x}…` `` şablonu kullan, İngilizcesi `{0}`, `{1}` ile sırayı değiştirebilir.
@@ -228,7 +241,6 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
   - Cihan modu, Kürtçe ve "Doğrudan padişah ol" önceki sürümlerde zaten silinmişti.
   - Bütün JS modülleri kullanılıyor.
   - Gerçek ölü kod ~100 satırdı. PR'daki asıl şişkinlik çeviri dökümleriydi.
-- **Bilinen hata, düzeltilmedi (geliştirme yasağı):** `sw.js` önbellek listesinde `flat2.js` ve `ogretici.js` yok. Bu yüzden oyun çevrimdışı açılmaz.
 
 ## 06 Sıradaki adım
 
