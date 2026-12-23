@@ -168,12 +168,14 @@ export function makeScene(def) {
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
-    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && String(c.text).length + String(c.reason || "").length * 0.8 > 72 ? " gn" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
+    const genis = c => String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
+    const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && /^\s*★/.test(String(c.text)) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}" data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + (c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m"><span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;
-    const acts = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]).map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
+    const dizi = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]), yarim = dizi.filter(([c]) => !genis(c)); if (yarim.length % 2) tekKalan = yarim[yarim.length - 1][0];
+    const acts = dizi.map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
     list.forEach((c, i) => { if (isExit(c)) exits.push(one(c, i, true)); });
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";

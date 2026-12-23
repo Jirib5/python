@@ -22,9 +22,9 @@ const CSS = `
 #kg .kg-y b{display:block;font-size:.74em;font-weight:700;line-height:1.1;margin-bottom:1px}#kg .kg-y.h b{color:#7fd6cc}#kg .kg-y.k b{color:#ffb04a}#kg .kg-y.ad b{color:#e8c27a}
 #kg .kg-s{position:absolute;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 12px;z-index:3}
 #kg .kg-s button{min-height:46px;min-width:128px;padding:4px 22px;border-radius:26px;border:1px solid #c9a24a;background:rgba(52,12,20,.95);color:#fbeecb;font:700 20px/1.1 "Cormorant Garamond",Georgia,serif;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.55);transition:transform .15s}#kg .kg-s button:active{transform:scale(.96)}
-#kg .kg-i{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));font-size:16px;font-weight:600;color:#e8d3a0;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .8s}
+#kg .kg-i{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));font-size:16px;font-weight:600;color:#e8d3a0;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .8s;line-height:1.15;text-wrap:balance}#kg .kg-i.gz{opacity:0!important}
 #kg button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
-@media (max-height:460px){#kg .kg-y{font-size:clamp(18px,2.45vw,23px)}#kg .kg-s button{min-height:42px}}
+@media (max-height:460px){#kg .kg-y{font-size:clamp(18px,2.45vw,23px)}#kg .kg-s button{min-height:42px}#kg .kg-i{font-size:14.5px}}
 `;
 
 // ---------- yerleşim: perde ortada, altında söz, en altta seyirciler
@@ -121,14 +121,15 @@ export function perdeAc(o = {}) {
   const bit = b => { if (!canli()) return; S.bitti = !!b; perdeKapat(); ver(S); }; $(".kg-x").onclick = e => { e.stopPropagation(); bit(O.i >= L.length - 1 && O.sus); };
   const gul = (buyuk, v = 1) => { O.gul = buyuk ? 1 : .6; if (GUL) caldir(GUL[(buyuk ? 2 : 0) + Math.floor(Math.random() * 2)], SR, { v: .34 * v, hiz: .95 + Math.random() * .1, kanal: "efekt" }); };
   const yer = () => { if (!G) return; let y = G.alt + (G.dik ? 12 : G.kisa ? 5 : 12); if (sec) y -= Math.max(0, y + yazi.offsetHeight + (G.kisa ? 5 : 12) + sec.offsetHeight + 8 - kok.clientHeight);   // cevap düğmeleri ekranın alt kenarına yapışmasın
-    yazi.style.top = Math.round(y) + "px"; if (sec) sec.style.top = Math.round(y + yazi.offsetHeight + (G.kisa ? 5 : 12)) + "px"; };
+    yazi.style.top = Math.round(y) + "px"; if (sec) sec.style.top = Math.round(y + yazi.offsetHeight + (G.kisa ? 5 : 12)) + "px";
+    const ip = $(".kg-i"); ip.classList.toggle("gz", !!sec); ip.style.maxWidth = G.dik ? "" : Math.max(48, Math.round(G.px - G.fr * 2.3 - ip.offsetLeft - 4)) + "px"; };   // ipucu perdenin çerçevesine binmez; soru sorulurken görünmez
   const de = (kim, m) => { yazi.className = "kg-y " + kim; yazi.innerHTML = (kim === "h" ? `<b>${esc(_t("Hacivat"))}</b>` : kim === "k" ? `<b>${esc(_t("Karagöz"))}</b>` : `<b>${esc(_t("Karagöz oyunu"))}</b>`) + esc(m); yer(); };
   const hal = x => { if (O.esya.hal !== x) O.esya = { ad: O.esya.ad, hal: x, once: O.esya.hal, t0: performance.now() }; };
 
   // bir söz: yazı, ses, hareket ve eşya aynı anda başlar
   function satir(i, yeniL) {
     temiz(); if (yeniL) L[i] = yeniL; const l = L[i], [kim, soz, act, es, sarki, sor] = l; O.i = i; O.l = l; O.t0 = performance.now(); O.sus = O.bit = 0; O.faz = "oyun"; if (i >= son + (oyun.sor ? 1 : 0)) hal("git"); else if (es !== undefined && es !== 0) hal(es);
-    de(kim, soz); if (sec) { sec.remove(); sec = null; }
+    if (sec) { sec.remove(); sec = null; } de(kim, soz);
     const tahmin = .9 + soz.length * .062, sn = konus(soz, kim === "h" ? "hacivat" : "karagoz", { duygu: sarki ? "sakin" : DUY[act] || (soz.endsWith("!") ? "mutlu" : "sakin"), yan: kim === "h" ? -.28 : .28, ezgi: sarki ? ezgi(hece(soz)) : null, bitince: () => canli() && O.i === i && sozBitti(i) });
     O.sure = sarki && sn ? ezgi(hece(soz)).reduce((q, e) => q + e[1] + .07, 0) : sn || tahmin; if (!sn) olay(O.sure, () => sozBitti(i)); olay(O.sure * 1.7 + 3, () => sozBitti(i)); sesler(act, O.sure); if (sor) secenek(sor);
   }

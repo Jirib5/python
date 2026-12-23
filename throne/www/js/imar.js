@@ -333,11 +333,11 @@ function info() {
 function setHead() {
   const g = V.g;
   if (V.mode === "map") {
-    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${sayi(Math.round(g.c.osm.gold))} · ${mine().length} şehir`;
+    $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${sayi(Math.round(g.c.osm.gold))} · ${mine().length} şehir`.replace(" ·", "\u00a0·");
     $("rwi-back").textContent = _t("Saraya dön"); $("rwi-hint").textContent = _t("Bir kırmızı noktaya çift dokun: şehre in");
   } else {
     const S = tst(g, V.p), T = town(V.p), built = Object.values(S.pl).filter(x => x.b).length;
-    $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${sayi(Math.round(g.c.osm.gold))}`;
+    $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${sayi(Math.round(g.c.osm.gold))}`.replace(" ·", "\u00a0·");
     $("rwi-back").textContent = _t("Haritaya dön"); $("rwi-hint").textContent = _t("Altın artıya dokun: orası boş arsa");
   }
 }

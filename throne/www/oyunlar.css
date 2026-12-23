@@ -238,7 +238,7 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: landscape) and (max-width: 600px) { .sg-tekrar { order: 1; } .scgains .gains > * { order: 2; } }
 /* katla.js: telefonda cevaplar sığmıyorsa sahne yazısı ve düğmeler sıkılaşır */
 .story.siki { padding-top: 6px; } .story.siki .sctop { margin-bottom: 0; } .story.siki .sctop h1 { font-size: 21px; margin: 2px 0; }
-.story.siki .narr { padding: 8px 13px; margin-bottom: 8px; font-size: 15px; line-height: 1.4; } .story.siki .narr > * { font-size: 15px; line-height: 1.4; margin-bottom: 5px; } .story.siki .narr .dlg-q { font-size: 15.5px; line-height: 1.4; } .story.siki .narr > :last-child { margin-bottom: 0; }
+.story.siki .narr { padding: 8px 13px; margin-bottom: 8px; font-size: 15px; line-height: 1.4; } .story.siki .narr > * { font-size: 15px; line-height: 1.4; margin-bottom: 5px; } .story.siki .narr .dlg-q { font-size: 15.5px; line-height: 1.4; } .story.siki .narr > :last-child { margin-bottom: 0; } .story.siki .narr .dlg-n { font-size: inherit; line-height: inherit; }
 .story.siki .choices { gap: 7px; } .story.siki .choices .b { font-size: 14px; line-height: 1.22; padding-block: 6px; } .story.siki .scgains { margin: 0 0 8px; padding: 6px 9px; gap: 5px; }
 @media (orientation: landscape) and (max-height: 520px) {
   .story.siki { padding: 5px 16px 8px; } .story.siki .sctop:has(#sc-cik:empty) { display: none; }
@@ -274,13 +274,15 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: portrait) and (max-width: 600px) { .ports { gap: 8px; } .port { flex: 1 1 0; padding: 6px 8px; gap: 8px; } .port canvas { width: 40px; height: 50px; } .port .small { line-height: 1.2; } }
 .story.siki #sc-hdr:not(:empty) { margin-top: 5px; }
 .nw { white-space: nowrap; }
-.choices { grid-auto-flow: row dense; } .choices .b.gn, #sc-choices > .b:only-of-type { grid-column: 1 / -1; }   /* uzun açıklamalı iş dar sütunda yedi satır olmasın; tek iş de satırı kaplar */
+.choices { grid-auto-flow: row dense; } .choices .b.gn, #sc-choices > .b.gn, #sc-choices > .b:only-of-type { grid-column: 1 / -1; }   /* uzun açıklamalı iş dar sütunda yedi satır olmasın; tek iş de satırı kaplar */
+@media (max-height: 520px), (max-width: 600px) { #sc-choices > .b.tamsat { grid-column: 1 / -1; } }   /* telefonda ikişer dizilenlerden tek kalan */
 /* sıkışık sofrada kartlar küçülür: "Yüz ifadesi:" sözü kalkar, yalnız ruh hâli yazılır */
 .story.siki .port { flex: 1 1 0; padding: 3px 8px; gap: 8px; } .story.siki .port canvas { width: 34px; height: 42px; } .story.siki .port .small { font-size: 0; line-height: 1.15; } .story.siki .port .small .nw { font-size: 13px; } .story.siki .port .gold { font-size: 15px; line-height: 1.2; }
 .story.siki .scgains .sg-l { display: none; }   /* sıkışıkken "Kazandıkların" sözü kalkar, "Baştan oku" kazancın yanında kalır */
 @media (orientation: portrait) and (max-width: 600px) { .story.siki2 .narr > * { font-size: 14px; line-height: 1.34; } .story.siki2 .choices { gap: 5px; } .story.siki2 #sc-choices .b:not(.exit) { padding-block: 4px; min-height: 44px; } .story.siki2 #sc-choices .b .ch-t { font-size: 13px; line-height: 1.18; } }
-.story.siki3 .ports { display: none; } .story.siki3 #sc-choices:not(:has(> .b:not(.uz):not(.exit))) > .b.gn { grid-column: auto; }   /* hâlâ sığmıyorsa uzun söz cevapları da ikişer dizilir */
+.story.siki3 .ports { display: none; } .story.siki3 #sc-choices:not(:has(> .b:not(.uz):not(.exit))) > .b:is(.gn, .tamsat) { grid-column: auto; }   /* hâlâ sığmıyorsa uzun söz cevapları da ikişer dizilir */
 /* dik telefonda üst çubuk: "Saat bekliyor" yazısı gidip gelince düğmeler satır değiştirmesin */
 @media (orientation: portrait) and (max-width: 600px) { #top { row-gap: 12px; } #top::before { content: ""; order: 1; flex: 0 0 100%; height: 0; margin-top: -12px; } #top > :is(#taht, #akce, #gear, #pause, #fs) { order: 2; } }
 @media (orientation: portrait) and (max-width: 350px) { #top #where { flex: 1 1 0; min-width: 88px; } }
 .toast { text-wrap: balance; }   /* tek kelime ikinci satırda yalnız kalmasın */
+@media (max-width: 560px) { #rw-imar .rwi-bar small { white-space: normal; line-height: 1.2; text-wrap: balance; } }   /* hazine ve şehir sayısı dik telefonda kesilmesin */
