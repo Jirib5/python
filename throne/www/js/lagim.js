@@ -1,5 +1,6 @@
 // Lağım (1.82): kuşatmada surun altına tünel kazılır. Parmağını izler kazarsın; kazdıkça ses çıkar, karşı lağımcılar o sese gelir.
 // Durunca hem saklanırsın hem onları duyarsın. Yakalanırsan halka yeşile girince vur. Kulenin altına barutu koy, fitil bitmeden kaç.
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
@@ -57,7 +58,7 @@ export function lagimAc(g) {
   for (let y = 0; y <= AGIZ[1]; y += 0.5) kazi(AGIZ[0], y, 2.1); kazi(AGIZ[0] + 1.5, AGIZ[1], 2);
   const soyle = (t, s = 2) => { O.soz = { t, a: O.t, s }; kok.querySelector(".lg-o").textContent = t; };
   const toz = (x, y, n, r, v = 5) => { for (let i = 0; i < n; i++) O.par.push({ x, y, vx: (Math.random() - 0.5) * v * 2, vy: -Math.random() * v, r: r[i % r.length], b: 0.14 + Math.random() * 0.32, t: O.t }); if (O.par.length > 220) O.par.splice(0, O.par.length - 220); };
-  const can = m => { O.can--; O.sars = 1.6; sound("hit"); if (navigator.vibrate) navigator.vibrate(90); if (O.can <= 0) return son(false); soyle(m, 1.6); };
+  const can = m => { O.can--; O.sars = 1.6; sound("hit"); titre(90); if (O.can <= 0) return son(false); soyle(m, 1.6); };
   const vurus = () => { const v = O.vur; if (!v || v.bit) return; v.bit = 1; const u = (O.t - v.t) / v.s, K = v.k; O.vur = null; if (u > 0.52 && u < 0.88) { K.yok = 1; O.krit++; O.kr = O.t; sound("clang"); sfx("altin"); toz(K.x, K.y, 26, ["#ffd98a", "#8a5a34", "#5a3820"], 9); } else { K.x = clamp(K.x + 20, 30, 98); K.y = clamp(K.y + (K.y > 22 ? -12 : 12), 5, 40); K.uyku = O.t + 3; can(_t("Kazma omzuna geldi!")); } };
   const yuru = (dt, hx, hy) => {
     const dx = hx - O.x, dy = hy - O.y, m = Math.hypot(dx, dy); if (m < 0.5) return 0; let ax = dx / m, ay = dy / m; if (Math.abs(ax) > 0.15) O.yon = Math.sign(ax);
@@ -75,7 +76,7 @@ export function lagimAc(g) {
     if (O.evre === "kaz") {
       const e = Math.hypot(O.x - KULE[0], O.y - KULE[1]); if (e < 4.2) { O.evre = "barut"; O.et = 0; sound("gorev"); soyle(_t("Kulenin altındasın! Dur ve barutu yerleştir"), 2.6); }
     } else if (O.evre === "barut") {
-      const e = Math.hypot(O.x - KULE[0], O.y - KULE[1]); if (e > 7) O.evre = "kaz"; else if (O.dur > 0.15) { const o = O.barut; O.barut += q / 2; if (Math.floor(o * 4) !== Math.floor(O.barut * 4)) { sound("wood2"); toz(KULE[0], KULE[1], 6, ["#c89858", "#5a3820"], 4); } if (O.barut >= 1) { O.evre = "kac"; O.et = 0; O.bx = O.x; O.by = O.y; O.fit = O.fit0 = 3.4 + 78 / 14 * 1.32; for (const k of O.ka) k.yok = 1; sound("ates"); sound("yel"); soyle(_t("Fitil yandı! KAÇ!"), 2); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } }
+      const e = Math.hypot(O.x - KULE[0], O.y - KULE[1]); if (e > 7) O.evre = "kaz"; else if (O.dur > 0.15) { const o = O.barut; O.barut += q / 2; if (Math.floor(o * 4) !== Math.floor(O.barut * 4)) { sound("wood2"); toz(KULE[0], KULE[1], 6, ["#c89858", "#5a3820"], 4); } if (O.barut >= 1) { O.evre = "kac"; O.et = 0; O.bx = O.x; O.by = O.y; O.fit = O.fit0 = 3.4 + 78 / 14 * 1.32; for (const k of O.ka) k.yok = 1; sound("ates"); sound("yel"); soyle(_t("Fitil yandı! KAÇ!"), 2); titre([60, 40, 60]); } }
     } else if (O.evre === "kac") { O.fit -= q; if (O.t - (O.tk || -9) > Math.max(0.22, O.fit * 0.09)) { O.tk = O.t; sound("tik"); } if (O.x < AGIZ[0] + 3 && O.y < AGIZ[1] + 1.6) { if (O.fit > 1.4) O.krit++; return son(true, 1); } if (O.fit <= 0) { O.can--; return O.can > 0 ? son(true, 0) : son(false); } }
     // karşı lağımcılar: sese gelir, ses kesilince dolanır
     if (O.evre !== "kac") { if (O.ka.length < 2 && O.t > 5 + O.ka.length * 7) { const i = O.ka.length; O.ka.push({ x: i ? 72 : 90, y: i ? 38 : 9, g: null, f: i * 2 }); soyle(_t("Karşı lağımcılar! Dur ve dinle"), 2.6); sound("tik"); }
@@ -85,7 +86,7 @@ export function lagimAc(g) {
   }
   function son(ok, sag) {
     O.evre = "son"; O.ok = ok; O.et = 0; O.vur = null; O.hed = null; O.sars = ok ? 3 : 2; const x = kok.querySelector(".lg-x"); if (x) x.hidden = true;
-    if (ok) { sound("davul"); sound("gok"); sound("hit"); if (navigator.vibrate) navigator.vibrate([200, 60, 120]); O.uc = Array.from({ length: 34 }, (_, i) => ({ x: KULE[0] - 6 + has(i) * 12, y: -2 - has(i + 4) * 22, vx: (has(i + 8) - 0.5) * 30, vy: -14 - has(i + 2) * 26, s: 0.9 + has(i + 6) * 1.7, w: (has(i + 1) - 0.5) * 9 })); if (sag) { O.x = AGIZ[0] - 3; O.y = -0.2; } } else sound("bozgun");
+    if (ok) { sound("davul"); sound("gok"); sound("hit"); titre([200, 60, 120]); O.uc = Array.from({ length: 34 }, (_, i) => ({ x: KULE[0] - 6 + has(i) * 12, y: -2 - has(i + 4) * 22, vx: (has(i + 8) - 0.5) * 30, vy: -14 - has(i + 2) * 26, s: 0.9 + has(i + 6) * 1.7, w: (has(i + 1) - 0.5) * 9 })); if (sag) { O.x = AGIZ[0] - 3; O.y = -0.2; } } else sound("bozgun");
     const E = lagimYaz(g, { ok, krit: O.krit }); setTimeout(() => { if (cur !== me) return; sfx(ok ? "zafer" : "bozgun"); const a = document.createElement("div"); a.className = "lg-a"; a.innerHTML = `<b>${ok ? sag ? _t("Kule yerle bir oldu!") : _t("Kule çöktü, sen zor çıktın!") : _t("Tünel göçtü")}</b>${E.map(([i, t, v]) => `<span>${i} ${t} <em class="${v < 0 ? "k" : ""}">${v > 0 ? "+" : ""}${v}</em></span>`).join("")}<button type="button">${_t("Devam")}</button>`; kok.appendChild(a); const b = a.querySelector("button"); b.onclick = () => { lagimKapat(); ver(true); }; b.focus({ preventScroll: true }); }, az ? 900 : ok ? 3200 : 1700);
   }
   function yaz(c, W, x, y, s, r, b, o) { c.save(); c.globalAlpha = Math.max(0, o); c.font = `700 ${b}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.textBaseline = "middle"; const n = c.measureText(s).width, w = Math.min(W * 0.92, n), k = w / n; c.translate(clamp(x, w / 2 + 8, W - w / 2 - 8), y); c.scale(k, k); c.lineWidth = b * 0.18; c.lineJoin = "round"; c.strokeStyle = "rgba(14,6,4,.9)"; c.strokeText(s, 0, 0); c.fillStyle = r; c.fillText(s, 0, 0); c.restore(); }

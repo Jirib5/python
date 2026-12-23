@@ -1,5 +1,6 @@
 // Yıldızname (1.76): gece avluda hocanın yanında gök okunur. Göğü parmakla kaydır, köşedeki resmi gökte bul, yıldızdan yıldıza çizgi çek.
 // Takımyıldızı tamamlanınca canlanır. Her gece iki şekil, dört gece. Her gecenin kehaneti ertesi gün çıkar. Kayıt: S.w.gok = { n: gece, son: gün, keh, bitti }
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
@@ -78,7 +79,7 @@ export function gokAc(n = 0) {
   const sx = x => x - O.cam, aktif = () => L[O.k], bagli = (i, j) => aktif().K.e.findIndex(e => e[0] === i && e[1] === j || e[0] === j && e[1] === i);
   const kapali = (x, y) => O.bulut.some(b => b.uf < 0.3 && Math.hypot((x - b.x) / 1.7, y - b.y) < b.r * 0.62);
   function yakin(x, y, tol) { const A = aktif(); let en = null, ed = tol; A.P.forEach((p, i) => { const d = Math.hypot(sx(p[0]) - x, p[1] - y); if (d < ed && !kapali(...p)) { ed = d; en = { i, p }; } }); O.sah.forEach((p, i) => { const d = Math.hypot(sx(p[0]) - x, p[1] - y); if (d < ed * 0.8 && !kapali(...p)) { ed = d; en = { i: -1 - i, p }; } }); return en; }
-  function kopar(p) { O.kop = 1; O.kopY = p; O.iz = null; O.kal -= 4; O.seri = 0; sound("tik"); if (navigator.vibrate) navigator.vibrate(30); }
+  function kopar(p) { O.kop = 1; O.kopY = p; O.iz = null; O.kal -= 4; O.seri = 0; sound("tik"); titre(30); }
   function bagla(i) {   // izdeki yıldızdan i'ye çizgi
     const A = aktif(), b = O.iz.i; if (i === b) return; if (i < 0) return kopar(O.sah[-1 - i]); const e = bagli(b, i); if (e < 0) return kopar(A.P[i]);
     if (!A.yak.has(e)) { A.yak.add(e); O.seri = (O.seri || 0) + 1; tone(330 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(9, A.yak.size)] / 12), 0.9, "sine", 0.07, 0, 1); for (let j = 0; j < 10; j++) O.toz.push({ x: A.P[i][0], y: A.P[i][1], g: Math.random() * TAU, v: U * (0.1 + Math.random() * 0.3), t: O.t }); }

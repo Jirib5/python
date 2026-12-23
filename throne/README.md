@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 1.93.0: Kör Kuyu
+
+- **Kör Kuyu (şehzade dönemi):** gece avludaki kuyu adını fısıldıyor. Fenerle iple aşağı in; kirişlerin, ızgaraların, yarasaların, duvardan uzanan ellerin arasından süzül.
+- Dipte sudaki yüz gözünü açar: hızlı hızlı dokun, tırman! Yetişirse ayağından tutar.
+- Üç gece sürer; sonunda siyah taşlı yüzüğün sahibi ortaya çıkar ve son kararı sen verirsin.
+- Kuyudaki ses, yeni ses sistemiyle senin adını gerçekten fısıldıyor. Buğulu Ayna ve Sır Sandığı'nın da kendi arka plan sesi var.
+- Ayarlardan titreşimi kapatınca artık bütün oyunlarda kapanıyor.
+
 ## 1.92.0: Ses, satranç ve perde
 
 - **Satranç:** sana şah çekilince telefon titrer, tahta sarsılır, kırmızı "ŞAH!" yazısı çıkar ve tehdit eden taş çizgiyle gösterilir. Matta uzun titrer. iPhone tarayıcıda titreşime izin vermez; orada sarsıntı ve ses uyarır.

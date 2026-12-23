@@ -1,6 +1,7 @@
 // Şahinin gözü (1.79): şahinin ardından uçulur. Parmağın nereye giderse şahin oraya süzülür; basılı tutunca kanat kapayıp dalar,
 // halka yeşerince bırakınca pençe vurur. Kartal gölgesi düşerse yana kaç. Üç uçuş: alıştırma, av, sisin içindeki kuzgun.
 // Sonrası serbest uçuş (günde bir). Kayıt: S.w.sahin = { n: uçuş, son: gün, bitti }
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { changeRel, growTrait, minuteListeners } from "./sim.js";
@@ -68,7 +69,7 @@ export function sahinAc(n = 0, serbest = false) {
     if (!O.bas) return; O.bas = 0; const A = O.av; if (O.evre !== "oyun" || !A || O.d < 0.25) return; const yan = Math.abs(A.x - O.x), yer = Math.abs(A.h - O.h); O.pence = 1;
     if (A.d > 26) { return; } if (A.d < 9 && A.d > -1.5 && yan < 3 && yer < 7) return yakala(A.d < 4.6); kacir(A.d >= 9 ? _t("Erken!") : _t("Yandan geçti!"));
   }
-  function yakala(kr) { const A = O.av; O.vur++; if (kr) { O.krit++; O.kr = O.t; } O.sars = 1; sound("hit"); sfx(kr ? "altin" : "tamam"); if (navigator.vibrate) navigator.vibrate(kr ? [30, 40, 60] : 30); for (let i = 0; i < 26; i++) O.tuy.push({ x: (Math.random() - 0.5) * 60, y: (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 180, g: Math.random() * TAU, r: 4 + Math.random() * 6, t: O.t, k: A.id === "kuzgun" ? "#17141f" : ["#cdb9a2", "#fff4e0", "#8a7060"][i % 3] });
+  function yakala(kr) { const A = O.av; O.vur++; if (kr) { O.krit++; O.kr = O.t; } O.sars = 1; sound("hit"); sfx(kr ? "altin" : "tamam"); titre(kr ? [30, 40, 60] : 30); for (let i = 0; i < 26; i++) O.tuy.push({ x: (Math.random() - 0.5) * 60, y: (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 180, g: Math.random() * TAU, r: 4 + Math.random() * 6, t: O.t, k: A.id === "kuzgun" ? "#17141f" : ["#cdb9a2", "#fff4e0", "#8a7060"][i % 3] });
     O.i++; O.kal = Math.min(D.sure, O.kal + 8); A.yak = O.t; if (O.i >= D.av.length) { O.evre = "tut"; O.et = 0; } else { soyle(A.id === "kuzgun" ? [_t("Tüyü koptu! Bir daha!"), _t("Yoruldu! Son bir dalış!")][O.i - 1] || "" : _t("Sıradaki av!"), 2); O.sonraki = O.t + 1.1; } O.av = A.id === "kuzgun" ? null : A; if (!O.av) O.sonraki = O.t + 1.1; }
   function kacir(s) { const A = O.av; soyle(s, 1.4); sound("yel"); O.seri = 0; if (A) { A.d = Math.max(A.d, 0) + 46; A.x += (Math.random() < 0.5 ? -1 : 1) * 9; } O.bas = 0; O.kacT = O.t; }
   function bitir(ok) {
@@ -87,7 +88,7 @@ export function sahinAc(n = 0, serbest = false) {
       if (A.d < 24 && !O.uy && O.bas) { O.uy = 1; sound("tik"); } if (!O.bas) O.uy = 0; if (A.d < -2) { kacir(_t("Kaçırdın!")); } }
     if (O.sonraki && O.t > O.sonraki && O.evre === "oyun") { O.sonraki = 0; yeniAv(); }
     // kartal: gölgesi düşer, yana kaçmazsan çarpar
-    if (O.evre === "oyun" && !O.kartal && !O.bas && (O.kt -= dt) < 0 && A && !A.yak) { O.kartal = { t: 0, y: Math.random() < 0.5 ? -1 : 1, x: O.x }; O.kt = D.kartal + Math.random() * 4; sound("gok"); soyle(_t("Kartal! Yana kaç!"), 1.5); if (navigator.vibrate) navigator.vibrate(60); }
+    if (O.evre === "oyun" && !O.kartal && !O.bas && (O.kt -= dt) < 0 && A && !A.yak) { O.kartal = { t: 0, y: Math.random() < 0.5 ? -1 : 1, x: O.x }; O.kt = D.kartal + Math.random() * 4; sound("gok"); soyle(_t("Kartal! Yana kaç!"), 1.5); titre(60); }
     if (O.kartal) { const Q = O.kartal; Q.t += dt; if (!Q.bit && Q.t > 1.35) { Q.bit = 1; if (Math.abs(O.x - Q.x) > 5) { O.donus = 1; O.kr = O.t; O.kt2 = _t("Sıyrıldın!"); O.kal = Math.min(D.sure, O.kal + 4); sfx("altin"); } else { O.kal -= 9; O.sars = 1.6; sound("hit"); soyle(_t("Çarptı!"), 1.2); for (let i = 0; i < 12; i++) O.tuy.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 300, vy: -Math.random() * 160, g: Math.random() * TAU, r: 5 + Math.random() * 5, t: O.t, k: "#7d5a3c" }); } } if (Q.t > 2.4) O.kartal = null; }
     O.tuy = O.tuy.filter(q => O.t - q.t < 1.5); if (O.evre === "tut" && O.et > 1.6) bitir(true);
   }

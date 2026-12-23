@@ -1,6 +1,7 @@
 // Kurt Boğazı (1.83): gece ormanda atın sırtından dörtnala gidilir. Kaydır: yön · yukarı çek: atla · aşağı çek: eğil.
 // Kurt ya da süvari yaklaşınca halka daralır; yeşilde dokun: kılıç. Üç gece; üçüncüsünün sonunda Ak Kurt'un önünde kıpırdamadan durmak gerekir.
 // Sonrası serbest koşu (gecede bir). Kayıt: S.w.kurt = { n: biten gece, son: gün, bitti }
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { growTrait, addFatigue, minuteListeners } from "./sim.js";
@@ -86,7 +87,7 @@ export function kurtAc(n, serbest) {
   const cv = kok.querySelector("canvas"), c = cv.getContext("2d"), okur = kok.querySelector(".ku-o"), AG = [0, 1, 2, 3].map(t => [0, 0.22, 0.44, 0.66, 0.85].map(k => agacYap(t, N.sis, k)));
   const O = me.O = {}; const kurul = () => { Object.assign(O, { t: 0, et: 0, evre: "gir", s: 0, v: 0, x: 0, hx: 0, can: 3, krit: 0, kr: -9, zip: -9, eg: -9, E: [], soz: null, kir: -9, vur: null, faz: 0, kes: -9, isk: 9, bak: 0, par: [], ton: 0, sars: 0 }); let z = 46; for (const k of serbest ? [...N.L].sort(() => Math.random() - 0.5) : N.L) { O.E.push({ k, s: z, x: k === "a" ? (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 1.5) : 0, y: Math.random() < 0.5 ? -1 : 1, sd: Math.floor(Math.random() * 99) }); z += (k === "w" ? 40 : k === "s" ? 74 : 27) + Math.random() * 7; } O.boy = z + 22; }; kurul();
   const soz = (t, s = 2) => { O.soz = { t, s, a: O.t }; okur.textContent = t; }, kritik = () => { O.krit++; O.kr = O.t; O.hz = O.t + 1.2; sfx("altin"); };
-  const yara = () => { O.can--; O.kir = O.t; O.sars = 1; O.v *= 0.45; sound("hit"); if (navigator.vibrate) navigator.vibrate(100); if (O.can <= 0) bitir(false); };
+  const yara = () => { O.can--; O.kir = O.t; O.sars = 1; O.v *= 0.45; sound("hit"); titre(100); if (O.can <= 0) bitir(false); };
   const bitir = ok => { if (O.evre === "son") return; O.evre = "son"; O.et = 0; O.ok = ok; O.vur = null; kok.querySelector(".ku-x").hidden = ok; sound(ok ? "kapi" : "toll"); if (ok) setTimeout(() => cur === me && sfx("zafer"), 400);
     setTimeout(() => { if (cur !== me) return; const d = document.createElement("div"); d.className = "ku-s"; const p = document.createElement("p"); p.textContent = ok ? serbest ? _t("Gece rüzgârı senin.") : [_t("Hanın ışığı! Mektup burada."), _t("Süvari sise karıştı. Maskesi elinde kaldı."), _t("Ak Kurt başını eğdi.")][n] : _t("Atın yoruldu, geri döndün."); d.appendChild(p); const b = (t, f) => { const e = document.createElement("button"); e.type = "button"; e.textContent = t; e.onclick = f; d.appendChild(e); }; if (ok) b(_t("Devam"), () => { kurtKapat(); ver({ ok: 1, krit: O.krit, can: O.can }); }); else { b(_t("Tekrar dene"), () => { d.remove(); kurul(); }); b(_t("Saraya dön"), () => { kurtKapat(); ver({ ok: 0 }); }); } kok.appendChild(d); d.querySelector("button").focus({ preventScroll: true }); }, ok ? 1900 : 1200); };
   const atla = () => { if (O.evre === "kos" && !O.vur && O.t - O.zip > 0.85) { O.zip = O.t; O.zs = O.s; sound("nefes"); sound("yel"); } }, egil = () => { if (O.evre === "kos" && !O.vur && O.t - O.eg > 0.6) { O.eg = O.t; O.zs = O.s; sound("yel"); } };
@@ -102,7 +103,7 @@ export function kurtAc(n, serbest) {
     if (O.evre !== "goz") O.x = lerp(O.x, clamp(O.hx, -2.5, 2.5), Math.min(1, dt * 7)); if (N.simsek && O.t > O.isk) { O.isk = O.t + 5 + Math.random() * 7; O.cak = O.t; sound("gok"); }
     if (O.vur && O.t - O.vur.t > O.vur.s) vurus(1); if (O.evre !== "kos") return;
     for (const e of O.E) { if (e.gec) continue; const z = e.s - O.s;
-      if (e.k === "w") { if (z < 26 && !e.gel) { e.gel = O.t; sound("tik"); if (navigator.vibrate) navigator.vibrate(30); soz(_t("Kurt!"), 0.9); } if (e.gel && !e.bas && O.t - e.gel > 1.15) { e.bas = 1; O.vur = { e, t: O.t, s: 1.05 }; sound("nefes"); } if (e.bit && O.t - e.bit > 1 || z < -30) e.gec = 1; continue; }
+      if (e.k === "w") { if (z < 26 && !e.gel) { e.gel = O.t; sound("tik"); titre(30); soz(_t("Kurt!"), 0.9); } if (e.gel && !e.bas && O.t - e.gel > 1.15) { e.bas = 1; O.vur = { e, t: O.t, s: 1.05 }; sound("nefes"); } if (e.bit && O.t - e.bit > 1 || z < -30) e.gec = 1; continue; }
       if (e.k === "s") { if (z < 30 && !e.gel) { e.gel = O.t; e.bek = O.t + 1.7; sound("davul"); soz(_t("Süvari!"), 1); } if (e.gel && !e.bit && !O.vur && O.t > e.bek) { O.vur = { e, t: O.t, s: 0.95 }; sound("yel"); } if (e.bit && O.t - e.bit > 1) e.gec = 1; continue; }
       if (z > 0.6) continue; e.gec = 1;
       if (e.k === "a") { const d = Math.abs(O.x - e.x); if (d < 0.95) { yara(); if (O.evre === "son") return; } else if (d < 1.35) kritik(); }

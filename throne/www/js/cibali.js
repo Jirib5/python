@@ -1,6 +1,7 @@
 // Yangın gecesi (1.84): İstanbul yanarken padişah yangının başına geçer.
 // Basılı tut: tulumbacılar oraya su sıkar (depo biter, bırakınca dolar) · sağlam eve kısa dokun: evi yıktır, ateşin yolu kesilsin.
 // Uçan köze dokun: söner. Pencereden el sallayanı suyla koruyup kurtar. Yağmur gelene kadar dayan; cami yanmasın.
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { logEv } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
@@ -37,7 +38,7 @@ export function yanginAc(g) {
   for (let j = 0; j < KY; j++) for (let i = 0; i < KX; i++) E.push({ i, j, s: 0, isi: 0, yakit: 1, hal: "sag", islak: 0, cami: i === CI && j === CJ, n: j * KX + i, el: 0 });
   const O = me.O = { t: 0, evre: "gir", su: 1, kanca: 4, ruz: [1, 0.25], hr: [1, 0.25], par: [], koz: [], tut: null, sonKoz: 2, sonEl: 5, can: 0, kr: -9, soz: null, E, sc: 0, sars: 0, tuk: 0, imx: Math.floor(KX / 2), imy: Math.floor(KY / 2) };
   for (const [i, j] of dik ? [[0, 1], [1, 1], [0, 3], [1, 5], [4, 0]] : [[0, 0], [1, 1], [0, 2], [2, 3], [4, 0]]) Object.assign(idx(i, j), { hal: "yan", s: 0.8 });
-  const soz = (t, s = 2.2) => { O.soz = { t, s, a: O.t }; kok.querySelector(".yg-o").textContent = t; }, kritik = () => { O.kr = O.t; sfx("altin"); if (navigator.vibrate) navigator.vibrate(30); };
+  const soz = (t, s = 2.2) => { O.soz = { t, s, a: O.t }; kok.querySelector(".yg-o").textContent = t; }, kritik = () => { O.kr = O.t; sfx("altin"); titre(30); };
   const yik = e => { if (!e || e.cami || e.hal !== "sag" || O.kanca <= 0) { if (e && e.hal === "sag" && !e.cami) sound("tik"); return; } O.kanca--; e.hal = "yik"; e.yt = O.t; sound("wood2"); sound("hit"); O.sars = 1; };
   // yerleşim: arka sıra küçük, ön sıra büyük
   const yer = (i, j, w, h) => { const us = h * (dik ? 0.2 : 0.3), al = h * (dik ? 0.87 : 0.93), v = (j + 1) / KY, y = lerp(us, al, Math.pow(v, 1.12)), k = lerp(0.8, 1, v), g = w * 0.94 / KX * k; return [w / 2 + (i - (KX - 1) / 2 + (j % 2 ? 0.12 : -0.12)) * g, y, Math.min(g * 0.9, (al - us) / KY * 1.35)]; };

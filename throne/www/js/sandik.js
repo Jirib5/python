@@ -1,6 +1,7 @@
 // Sır sandığı (1.85): odanda, yatağın altında bir sandık belirir. Dört gün, dört kilit; hepsi parmakla kurcalanır.
 // 1 halkalar: gözü tamamla · 2 aynalar: mum ışığını aya taşı · 3 kalp: atış hızlanınca dur, iğneden kaç · 4 kırık ayna: parçaları yerine koy.
 // Kayıt: S.w.sandik = { n: açılan kilit, son: gün, bitti }
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { growTrait, addFatigue, minuteListeners } from "./sim.js";
@@ -69,7 +70,7 @@ export function sandikAc(n) {
   const boy = () => { const w = kok.clientWidth, h = kok.clientHeight, dik = h > w; return { w, h, dik, B: Math.min(w * 0.9, h * (dik ? 0.62 : 0.9)) / 2.1, x: w / 2, y: h * (dik ? 0.44 : 0.5) }; };
   if (n === 3) { const b = boy(); O.P.forEach((p, i) => { const s = i % 2 ? 1 : -1, k = Math.floor(i / 2); if (b.dik) { p.x = s * (0.24 + 0.4 * (k % 2)) - KIRIK[i].o[0]; p.y = (k < 2 ? -1.0 : 1.02) - KIRIK[i].o[1] + (k % 2) * 0.12; } else { p.x = s * (1.18 + 0.12 * (k % 2)) - KIRIK[i].o[0]; p.y = -0.6 + k * 0.42 - KIRIK[i].o[1]; } }); }
   // --- çözüldü
-  function coz() { if (O.evre !== "oyna") return; O.evre = "ac"; O.ta = O.t; O.tut = null; soz(""); kok.querySelector(".sn-k").remove(); sound("kilitdon"); setTimeout(() => cur === me && sound(n === 3 ? "nefes" : "wood"), 500); if (navigator.vibrate) navigator.vibrate(60); sfx("altin");
+  function coz() { if (O.evre !== "oyna") return; O.evre = "ac"; O.ta = O.t; O.tut = null; soz(""); kok.querySelector(".sn-k").remove(); sound("kilitdon"); setTimeout(() => cur === me && sound(n === 3 ? "nefes" : "wood"), 500); titre(60); sfx("altin");
     setTimeout(() => { if (cur !== me) return; O.evre = "esya"; O.te = O.t; sound("chime"); const a = document.createElement("div"); a.className = "sn-a"; a.innerHTML = `<b>${ESYA[n]()}</b><button type="button">${n === 3 ? _t("Yaklaş") : _t("Al")}</button>`; kok.appendChild(a); const b = a.querySelector("button"); b.onclick = () => { sandikKapat(); ver({ ok: true, hata: O.hata }); }; b.focus({ preventScroll: true }); }, az ? 700 : n === 3 ? 3600 : 2300); }
   const kapa = () => { sandikKapat(); ver(null); }; kok.querySelector(".sn-k").onclick = kapa;
   const kirp = (p, hiz) => { for (let i = 0; i < 10; i++) O.par.push({ x: p[0], y: p[1], a: Math.random() * TAU, v: hiz * (0.4 + Math.random()), t: O.t, o: 0.5 + Math.random() * 0.4 }); };
@@ -79,7 +80,7 @@ export function sandikAc(n) {
     if (n === 0 && !O.tut) for (let k = 0; k < 3; k++) { const h = Math.round(O.a[k] / DIS) * DIS; O.a[k] = Math.abs(h - O.a[k]) < 0.004 ? h : lerp(O.a[k], h, Math.min(1, dt * 14)); if (k === 2 && O.a.every(a => Math.abs(sar(a)) < 0.03)) coz(); }
     if (n === 1) { for (const m of O.M) m.g = lerp(m.g, m.k, Math.min(1, dt * 12)); if (O.Y.ay) { O.ayT = (O.ayT || 0) + dt; if (O.ayT > 0.9) coz(); } else O.ayT = 0; }
     if (n === 2) {
-      if (O.igne) { const u = (O.t - O.igne.t) / O.igne.s; if (u >= 1) { O.igne = null; O.hata++; O.sars = 1; O.zehir = O.t; O.pim = Math.max(0, O.pim - 1); sound("hit"); if (navigator.vibrate) navigator.vibrate(120); soz(_t("İğne! Bir diş geri düştü")); setTimeout(() => cur === me && O.evre === "oyna" && soz(SOZ[2]()), 1700); } return; }
+      if (O.igne) { const u = (O.t - O.igne.t) / O.igne.s; if (u >= 1) { O.igne = null; O.hata++; O.sars = 1; O.zehir = O.t; O.pim = Math.max(0, O.pim - 1); sound("hit"); titre(120); soz(_t("İğne! Bir diş geri düştü")); setTimeout(() => cur === me && O.evre === "oyna" && soz(SOZ[2]()), 1700); } return; }
       const f = Math.abs(sar(O.dl - O.hed[O.pim])), y = Math.pow(1 - k01(f / 1.5), 1.6); O.yak = y; O.kalp = (O.kalp || 0) + dt * lerp(0.9, 3.1, y); if (Math.floor(O.kalp) !== O.kv) { O.kv = Math.floor(O.kalp); O.vur = O.t; sound("kalp"); if (y > 0.6 && navigator.vibrate) navigator.vibrate(18); }
       if (f < 0.13 && O.hiz < 0.25) { O.dur += dt; if (O.dur > 0.75) { O.dur = 0; O.pim++; sound("kilit"); kirp([0, -0.62], 0.5); if (O.pim > 2) return coz(); O.igneT = O.t + 0.55; } } else O.dur = Math.max(0, O.dur - dt * 2); O.hiz *= Math.pow(0.02, dt);
       if (O.igneT && O.t > O.igneT) { O.igneT = 0; O.igne = { t: O.t, s: az ? 1.7 : 1.25 }; sound("stone"); sound("tik"); soz(_t("İğne! Hemen dokun!")); }
@@ -149,7 +150,7 @@ export function sandikAc(n) {
   // --- el
   const yer = e => { const b = boy(); return [(e.clientX - b.x) / b.B, (e.clientY - b.y) / b.B]; };
   const cevir = m => { m.k ^= 1; O.Y = isikYolu(O.M); O.son = O.t; sound("tik"); if (O.Y.ay) sound("chime"); };
-  const oturt = p => { p.ok = 1; p.x = p.y = 0; sound("kilit"); kirp(KIRIK[p.i].o, 0.6); if (navigator.vibrate) navigator.vibrate(15); if (O.P.every(p => p.ok)) coz(); };
+  const oturt = p => { p.ok = 1; p.x = p.y = 0; sound("kilit"); kirp(KIRIK[p.i].o, 0.6); titre(15); if (O.P.every(p => p.ok)) coz(); };
   kok.addEventListener("pointerdown", e => {
     if (e.target.closest("button") || O.evre !== "oyna") return; e.preventDefault(); const [X, Y] = yer(e), r = Math.hypot(X, Y); if (n < 1 || n > 1) try { kok.setPointerCapture(e.pointerId); } catch (_) { /* sentetik dokunuş */ }
     if (n === 0) { const k = r < HALKA[1] ? 0 : r < HALKA[2] ? 1 : r < 1.05 ? 2 : -1; if (k >= 0) { O.tut = { k, a: Math.atan2(Y, X), ta: 0 }; sound("wood2"); } }

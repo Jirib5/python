@@ -1,6 +1,7 @@
 // Gölge (1.63): şehzadenin geceleri. Karanlık sarayda mumla yürünür; her gece bir ipucu bulunur, kritik anlarda refleksle kurtulunur.
 // Dört gece dört ipucu (el, ayak, boy, is). Beşinci gece kulede suçlanan kişinin maskesi düşer. Katil değil, casus: Süleyman'ın mührünü arar.
 // Kayıt: S.w.golge = { n: gece, kim: suçlu, tohum, ip: [açılan ipuçları], yan: [yanlış suçlananlar], son: gün, kac: kaçıncı gölge, bitti: gün }
+import { titre as telTitre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { changeRel, fatherAway, growTrait, addFatigue } from "./sim.js";
@@ -149,7 +150,7 @@ export function golgeAc(sec) {
   const de = (s, sn = 2.6) => { yz.textContent = s; clearTimeout(yt); if (sn) yt = setTimeout(() => { yz.textContent = ""; }, sn * 1000); };
   const vurgu = (s, kotu) => { kok.querySelectorAll(".gl-v").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "gl-v" + (kotu ? " kotu" : "") + (A.maske ? " alt" : ""); d.textContent = s; kok.appendChild(d); setTimeout(() => d.remove(), 1000); };
   const kalpYaz = () => kok.querySelectorAll(".gl-k svg").forEach((e, i) => e.classList.toggle("yok", i >= A.kalp));
-  const titre = v => { A.sars = az ? 0 : v; if (navigator.vibrate && v > 0.5) try { navigator.vibrate(60); } catch (e) { /* titreşim yok */ } };
+  const titre = v => { A.sars = az ? 0 : v; if (v > 0.5) telTitre(60); };
   const pencere = (ic, f) => { A.mod = "dur"; const p = document.createElement("div"); p.className = "gl-p"; p.innerHTML = ic; kok.appendChild(p); p.addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) f(b, p); }); const b = p.querySelector("button:enabled"); if (b) b.focus(); return p; };
   const yara = () => { A.kalp--; kalpYaz(); titre(1); A.kan = performance.now(); sound("hit"); if (A.kalp <= 0) { A.mod = "dur"; setTimeout(() => { if (cur === me) { vurgu(_t("Karanlık seni yuttu"), true); sound("toll"); setTimeout(() => bit({ dustu: true, kritik: A.kritik }), 1700); } }, 500); return true; } return false; };
   // ---------- eşya

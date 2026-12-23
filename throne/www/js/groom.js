@@ -5,6 +5,7 @@
 //  4. Toynak: parlayan toynağa basılı tut, içindeki taşı çıkar.
 // Gönül çubuğu atın keyfini gösterir. Klavyeyle oynayan Enter ile adımı geçer, Esc ile bitirir.
 // Sonuç: { quality 0–1, annoy, done: adımlar, skipped }.
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
@@ -133,7 +134,7 @@ export function groomHorse(cv, o = {}) {
     }
   }
   function kritik(x, y, yazi, f) {
-    st.krit++; st.kritAt = st.t; st.kritP = [x, y]; st.kritY = yazi; gonul(4); f && f(); sfx("altin"); if (navigator.vibrate) navigator.vibrate(25);
+    st.krit++; st.kritAt = st.t; st.kritP = [x, y]; st.kritY = yazi; gonul(4); f && f(); sfx("altin"); titre(25);
     for (let i = 0; i < 16; i++) st.sparks.push({ x: x + (Math.random() - 0.5) * 190, y: y + (Math.random() - 0.5) * 70, life: 0.6 + Math.random() * 0.5 });
   }
   const basYeri = () => rot([HS * 0.2, -HS * 0.2], nodAt(st.t + st.t0, -st.toss));

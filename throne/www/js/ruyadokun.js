@@ -2,6 +2,7 @@
 // bir mühür parçası pırıldar. Beş ayrı rüyadan beş parça toplanınca mührün üstündeki ad okunur.
 // Kâbusta parmağın mum olur: ışığı cellatların üstünde tutarsan geri çekilir, tutmazsan yatağına varırlar.
 // Kayıt: S.w.dreams.muh = { rüyaAdı: 1 }, .muhBitti = gün
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, journal, addCounter, save, dayIndex } from "./state.js";
 import { growTrait, changeRel, addFatigue } from "./sim.js";
@@ -28,7 +29,7 @@ const basla = id => { D = { id, t: 0, son: 0, near: 0, kov: 0, p: [], hal: [], e
 export function ruyaAdim(id, d) {
   if (!id || !RUYA[id]) { D = null; return {}; } if (!D || D.id !== id || d < D.t - 0.5) basla(id); const dt = Math.min(0.1, Math.max(0, d - D.t)); D.t = d;
   if (id !== "kabus") return {}; if (!D.bit) { const tut = D.el && D.w && Math.abs(D.el[0] / D.w - 0.5) < 0.2 && D.el[1] / D.h > 0.24; D.near = Math.max(0, Math.min(1, D.near + (tut ? -0.34 : d < 1.5 ? 0.06 : 0.17) * dt)); if (tut) D.kov += dt;
-    if (D.kov > 2.3) { D.bit = 1; D.bt = d; sfx("tamam"); } else if (D.near >= 1) { D.bit = 2; D.bt = d; sound("kalp"); sound("hit"); if (navigator.vibrate) navigator.vibrate([80, 60, 120]); } }
+    if (D.kov > 2.3) { D.bit = 1; D.bt = d; sfx("tamam"); } else if (D.near >= 1) { D.bit = 2; D.bt = d; sound("kalp"); sound("hit"); titre([80, 60, 120]); } }
   return { near: D.bit === 1 ? Math.max(0, D.near - (d - D.bt)) : D.near };
 }
 const parcaVar = () => D && !D.al && !(S.w.dreams && S.w.dreams.muhBitti) && !muh()[D.id] && D.t > 1.4 && (D.id !== "kabus" || D.bit === 1);
@@ -36,7 +37,7 @@ function sac(x, y, n = 9) { for (let i = 0; i < n; i++) D.p.push({ x, y, vx: (Ma
 function dokun(x, y, bas) {
   if (!D || !D.w) return; const Q = RUYA[D.id], u = Math.min(D.w, D.h); D.el = [x, y];
   if (!D.yavas && R.spend) { D.yavas = 1; R.spend.rate *= 0.55; }   // rüyana dokununca gece ağırlaşır, oynamaya vakit kalır
-  if (parcaVar() && Math.hypot(x - Q.yer[0] * D.w, y - Q.yer[1] * D.h) < Math.max(40, u * 0.13)) { D.al = D.t; muh()[D.id] = 1; D.yeni = 1; addCounter("ruya_muhur"); sfx("altin"); sound("chime"); if (navigator.vibrate) navigator.vibrate(40); sac(Q.yer[0] * D.w, Q.yer[1] * D.h, 22); save(); return; }
+  if (parcaVar() && Math.hypot(x - Q.yer[0] * D.w, y - Q.yer[1] * D.h) < Math.max(40, u * 0.13)) { D.al = D.t; muh()[D.id] = 1; D.yeni = 1; addCounter("ruya_muhur"); sfx("altin"); sound("chime"); titre(40); sac(Q.yer[0] * D.w, Q.yer[1] * D.h, 22); save(); return; }
   if (bas) { D.hal.push([x, y, D.t]); if (D.hal.length > 8) D.hal.shift(); sac(x, y, 10); if (Q.ses && D.t - D.son > 0.12) { D.son = D.t; Q.ses(); } } else if (D.t - (D.iz || 0) > 0.05) { D.iz = D.t; sac(x, y, 2); }
 }
 const HARF = ["ا", "ب", "ج", "د", "و", "ن"];

@@ -1,6 +1,7 @@
 // Buğulu Ayna (1.89): akşamüstü hamamda buharı parmağınla silersin. Buğunun altında harfler var; arkanda da maskeli biri.
 // Camda el izi belirince orayı sil: gölge kaçar. Geç kalırsan üstüne atılır, bir harf buharda kaybolur. Üç akşam; sonuncusunda arkana dönersin.
 // Kayıt: S.w.ayna = { n: biten akşam, son: gün, bitti }
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
 import { growTrait, addFatigue, minuteListeners } from "./sim.js";
@@ -58,10 +59,10 @@ export function aynaAc(n) {
     const G = O.G; if (G && !G.kac && yakin(G.x, G.y, m * 0.17)) { G.s = (G.s || 0) + 0.3; if (G.s >= 1) kov(); }
     if (O.t - O.sil > 0.24) { O.sil = O.t; sound("yel"); }
   }
-  function bul(l) { l.ok = O.t || 0.01; sound("chime"); if (navigator.vibrate) navigator.vibrate(14); if (O.L.every(q => q.ok)) { O.G = null; if (n === 2) { O.evre = "don"; O.td = O.t; O.halka = O.t + 1.6; setTimeout(() => { if (cur !== me) return; soz(_t("Arkanda! Halka kapanınca dokun")); sound("nefes"); }, 900); } else bitir(); } else if (!O.G) soz(""); }
+  function bul(l) { l.ok = O.t || 0.01; sound("chime"); titre(14); if (O.L.every(q => q.ok)) { O.G = null; if (n === 2) { O.evre = "don"; O.td = O.t; O.halka = O.t + 1.6; setTimeout(() => { if (cur !== me) return; soz(_t("Arkanda! Halka kapanınca dokun")); sound("nefes"); }, 900); } else bitir(); } else if (!O.G) soz(""); }
   function kov() { const G = O.G; G.kac = O.t; O.gt = O.t + 3.4 - n * 0.5 + Math.random() * 1.6; sound("gok"); soz(_t("Kaçtı!")); setTimeout(() => cur === me && O.evre === "oyna" && !O.G && soz(""), 1300); }
   function bitir() { O.evre = "bitti"; O.tb = O.t; soz(""); kok.querySelector(".ay-k").remove(); sfx("altin"); setTimeout(() => { if (cur !== me) return; const a = document.createElement("div"); a.className = "ay-a"; a.innerHTML = `<b>${SON[n]()}</b><button type="button">${_t("Devam")}</button>`; kok.appendChild(a); const d = a.querySelector("button"); d.onclick = () => { aynaKapat(); ver({ ok: true, hata: O.hata }); }; d.focus({ preventScroll: true }); }, az ? 900 : 2300); }
-  function don() { if (O.evre !== "don" || O.t < O.halka) return; const u = (O.t - O.halka) / 1.5; if (u > 0.62 && u < 1.04) { sound("clang"); O.sars = 0.7; O.atl = O.t; if (navigator.vibrate) navigator.vibrate(60); bitir(); } else { O.halka = O.t + 0.8; sound("hit"); soz(_t("Erken! Bir daha")); } }
+  function don() { if (O.evre !== "don" || O.t < O.halka) return; const u = (O.t - O.halka) / 1.5; if (u > 0.62 && u < 1.04) { sound("clang"); O.sars = 0.7; O.atl = O.t; titre(60); bitir(); } else { O.halka = O.t + 0.8; sound("hit"); soz(_t("Erken! Bir daha")); } }
   const kapa = () => { aynaKapat(); ver(null); }; kok.querySelector(".ay-k").onclick = kapa;
   // --- zaman
   function adim(dt) {
@@ -71,7 +72,7 @@ export function aynaAc(n) {
     const G = O.G; if (!G) { if (O.t > O.gt) { let x, y, i = 0; do { x = 0.16 + Math.random() * 0.68; y = 0.24 + Math.random() * 0.36; } while (++i < 20 && Math.abs(x - 0.5) < 0.17); O.G = { x, y, t: O.t, kv: 0 }; sound("nefes"); soz(_t("Camda el izi var. Orayı sil!")); } }
     else if (G.kac) { if (O.t - G.kac > 1) O.G = null; }
     else { const u = (O.t - G.t) / SURE[n] / (az ? 0.75 : 1); G.u = u; G.kv += dt * lerp(1, 3, u); if (G.kv >= 1) { G.kv -= 1; O.vur = O.t; sound("kalp"); } G.s = Math.max(0, (G.s || 0) - dt * 0.3);
-      if (u >= 1) { O.G = null; O.gt = O.t + 5; O.atl = O.t; O.sars = 1; O.hata++; kapla(1); const f = O.L.filter(l => l.ok).pop(); if (f) { f.ok = 0; f.a = 0; } sound("hit"); sound("clang"); if (navigator.vibrate) navigator.vibrate(140); soz(f ? _t("Atıldı! Bir harf buharda kayboldu") : _t("Atıldı! Cam yine buğulandı")); } }
+      if (u >= 1) { O.G = null; O.gt = O.t + 5; O.atl = O.t; O.sars = 1; O.hata++; kapla(1); const f = O.L.filter(l => l.ok).pop(); if (f) { f.ok = 0; f.a = 0; } sound("hit"); sound("clang"); titre(140); soz(f ? _t("Atıldı! Bir harf buharda kayboldu") : _t("Atıldı! Cam yine buğulandı")); } }
   }
   // --- çizim
   let AR = null;

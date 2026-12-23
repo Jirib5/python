@@ -1,5 +1,6 @@
 // Kadırganın dümeni (1.80): padişah sisli gecede korsanın Kara Kadırgasını kovalar. Kaydır: dümen kır. Basılı tut: topun menzili açılır,
 // nişan geminin üstüne gelince bırak. Göğe çıkan gülle senin üstüne düşüyorsa yana kaç. Düşman yavaşlayınca mahmuzla.
+import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, reignMonths, grow, scaledCost } from "./court.js";
@@ -78,9 +79,9 @@ export function dumenAc(g) {
     if (O.evre !== "son") { O.ex += Math.sin(O.t * 0.55 + O.eph) * (mah ? 2.5 : 8) * dt + (O.x - O.ex > 26 ? 6 : O.x - O.ex < -26 ? -6 : 0) * dt; O.erol = Math.sin(O.t * 0.55 + O.eph) * 0.12; }
     if (O.evre === "kovala") { O.d = clamp(O.d + Math.sin(O.t * 0.4 + 1) * 5 * dt, 38, 66);
       if (O.bas) { O.men += 40 * dt; if (O.men > 82) O.men = 8; } if ((O.gt -= dt) < 0) { O.gt = 3.1 + Math.random() * 1.6 - (O.ecan < 3 ? 0.6 : 0); O.gul.push({ t: O.t, s: 1.75, X: O.x + clamp(vx * 0.35, -4, 4), x0: O.ex, d0: O.d }); sound("davul"); patla(O.ex, 3, O.d, 7, ["rgba(255,190,90,1)", "rgba(110,105,120,1)"]); if (!O.ogr) { O.ogr = 1; soyle(_t("Gülle geliyor! Yana kır!"), 1.7); } } }
-    if (mah) { O.d -= (O.v - 11) * dt * 1.6; if (!O.bas) O.d = Math.min(46, O.d + 3 * dt); if (O.d < 4.5) { if (Math.abs(O.ex - O.x) < 4) { const kr = Math.abs(O.ex - O.x) < 1.6; if (kr) O.krit++; O.kr = O.t; O.kt = kr ? 0 : _t("Mahmuz!"); O.sars = 2; sound("hit"); sound("davul"); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); patla(O.ex, 3, 6, 50, ["rgba(255,190,80,1)", "rgba(110,70,40,1)", "rgba(225,238,255,1)", "rgba(60,40,30,1)"]); son(true); } else { O.d = 34; soyle(_t("Iskaladın! Dümeni ona kır!"), 1.8); sound("yel"); } } }
+    if (mah) { O.d -= (O.v - 11) * dt * 1.6; if (!O.bas) O.d = Math.min(46, O.d + 3 * dt); if (O.d < 4.5) { if (Math.abs(O.ex - O.x) < 4) { const kr = Math.abs(O.ex - O.x) < 1.6; if (kr) O.krit++; O.kr = O.t; O.kt = kr ? 0 : _t("Mahmuz!"); O.sars = 2; sound("hit"); sound("davul"); titre([60, 40, 90]); patla(O.ex, 3, 6, 50, ["rgba(255,190,80,1)", "rgba(110,70,40,1)", "rgba(225,238,255,1)", "rgba(60,40,30,1)"]); son(true); } else { O.d = 34; soyle(_t("Iskaladın! Dümeni ona kır!"), 1.8); sound("yel"); } } }
     for (const q of O.top) if (!q.bit && O.t - q.t > q.s) { q.bit = 1; if (O.evre !== "son") vuruldu(q); } O.top = O.top.filter(q => !q.bit);
-    for (const q of O.gul) if (!q.bit && O.t - q.t > q.s) { q.bit = 1; if (Math.abs(q.X - O.x) < 3.1) { O.can--; O.sars = 1.8; sound("hit"); if (navigator.vibrate) navigator.vibrate(90); patla(O.x, 2.5, 8, 22, ["rgba(120,76,40,1)", "rgba(255,170,70,1)"]); soyle(_t("Gemi yara aldı!"), 1.3); if (O.can <= 0) son(false); } else { sound("pour"); patla(q.X, 0, 9, 20, ["rgba(225,238,255,1)"]); if (Math.abs(q.X - O.x) < 6.5) { O.kr = O.t; O.kt = _t("Kıl payı!"); sfx("altin"); } } } O.gul = O.gul.filter(q => !q.bit);
+    for (const q of O.gul) if (!q.bit && O.t - q.t > q.s) { q.bit = 1; if (Math.abs(q.X - O.x) < 3.1) { O.can--; O.sars = 1.8; sound("hit"); titre(90); patla(O.x, 2.5, 8, 22, ["rgba(120,76,40,1)", "rgba(255,170,70,1)"]); soyle(_t("Gemi yara aldı!"), 1.3); if (O.can <= 0) son(false); } else { sound("pour"); patla(q.X, 0, 9, 20, ["rgba(225,238,255,1)"]); if (Math.abs(q.X - O.x) < 6.5) { O.kr = O.t; O.kt = _t("Kıl payı!"); sfx("altin"); } } } O.gul = O.gul.filter(q => !q.bit);
     O.par = O.par.filter(q => O.t - q.t < 1.3);
   }
   function ciz(w, h) {
