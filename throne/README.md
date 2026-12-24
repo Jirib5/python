@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.9.3: yüzler, atlar, Kütahya manzarası ve konuşma tuşları
+
+- Yüz: ağzın üstündeki çizgi ve yandan sarkan saç kalktı; dudaklar yeniden çizildi (dudak.js). Şehzade seçimi, konuşmalar, küçük kişiler ve 8 yıl filmi aynı yüzü kullanır.
+- Atlar: gerçek at başı, yele, tek parça gövde, bükülen bacaklar (atciz.js); ahır, yarış, cirit, rüya, film ve muharebede. Tımarda kir ve düğümler yeni ata uyar.
+- Rüyada koşan şehzade meşaleyi ve mektubu elinde tutar.
+- Saraydan görünen şehir (kutahya.js): dağlar, sıra sıra evler, Ulu Cami; saray içinden kale görünmez.
+- İlk gece ulağı: atlılar yolda sırayla gelir; dışarıdaysan yorgan seçeneği çıkmaz.
+- Açılış yazısı ve ekranı yenilendi, "beş gün" sözü kalktı.
+- Konuşma balonunun altında geri ve ileri tuşları.
+- Hedef kutusu: kese ve itibar sayıyla (60 → 75), taht hazırlığı yüzde puanıyla.
+- Gizli eşyalar bir kez bulunur, 1/3 sayacı kalktı; şifahane camındaki ışık kemerli cama uyar; mutfak kaselerinin yazıları üst üste binmez.
+- Derviş ve hoca başını insan gibi sallar; hamamda kimse yokken sohbet dinlenmez; vezir sorusu düzeltildi.
+
 ## 2.9.2: Sır Duvarı'na iki sır
 
 - **Sır Duvarı büyüdü:** Demir baykuş ve boş zırh da duvarda. İki yeni gizli işaret (çark ve kılıç) ve iki yeni ip: kuklanın çarkları saat kulesinden, pusunun kılıçları silah salonundan çalınmış.
