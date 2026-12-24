@@ -29,7 +29,7 @@ sceneExtras.push((sc, yer, here) => {
     const L = SOHBET[kisi][ad]; if (!L || !YER[kisi].includes(yer)) continue;
     const h = kayit(kisi); if (dayIndex() - h.g < ARA || h.v.length >= L.length || !burada(kisi, yer, here)) continue;
     const i = L.findIndex((o, i) => !h.v.includes(i) && (!o.yer || o.yer === yer) && (!o.when || o.when(here)));
-    if (i >= 0) out.push({ text: L[i].t, kendi: ad, fn: () => konus(sc, kisi, L[i], i) });
+    if (i >= 0) out.push({ text: L[i].t, kendi: ad, dk: 10, fn: () => konus(sc, kisi, L[i], i) });
   }
   return out;
 });

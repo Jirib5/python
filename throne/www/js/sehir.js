@@ -170,7 +170,7 @@ const YUK = [
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
   const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
-  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; placeIntro("sehir_" + id, SPOT[id].name); sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; placeIntro("sehir_" + id); sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   const T = id => S.p.traits[id] || 0;
   const goBack = async () => {
     if (sc.busy || back) return; back = true;

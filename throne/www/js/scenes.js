@@ -103,6 +103,8 @@ export function adHurry() {
 export const sceneExtras = [];
 export const choiceHooks = [];   // seçenekler çizilmeden önce: (sc, liste) => liste (şehzadenin kendi sözleri, huysoz.js)
 export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
+export const introHooks = [];   // yerin açılış yazısı gösterilmeden önce: (id, yazı) => yazı (şehzadeyi karşılayanın sözü, huyselam.js)
+export const introYaz = (id, t) => { for (const f of introHooks) try { t = f(id, t) || t; } catch (e) { console.warn(e); } return t; };
 
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
@@ -116,7 +118,7 @@ function askOn(q, list, isExit) {
   const exits = list.map((c, i) => [c, i]).filter(([c]) => isExit(c));
   const bas = R.scene && R.scene.dlg && R.scene.dlg.length > 1 ? `<u class="ask-bas" role="button" tabindex="0" data-replay="1">${esc(_t("Baştan oku"))}</u>` : "";   // sorudan önce anlatılanlar (bulmacadaki sayılar) yeniden okunabilsin
   a.innerHTML = `<div class="ask-card">${q.who || bas ? `<b class="ask-who">${esc(q.who || "")}${bas}</b>` : ""}<p class="ask-q">${esc(q.t)}</p><div class="ask-ch">`
-    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled ? " disabled" : ""}>${c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text)}<span class="ch-m">${c.kendi ? kendiEtiket() : ""}<span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
+    + acts.map(([c, i]) => `<button type="button" class="b${c.main ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled ? " disabled" : ""}>${c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text)}<span class="ch-m">${c.kendi ? kendiEtiket(c.dk) : ""}<span class="ch-t">${formatChoice(c.text)}</span>${c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : ""}</span></button>`).join("")
     + exits.map(([c, i]) => `<button type="button" class="b exit" data-choice="${i}">${formatChoice(c.text)}</button>`).join("") + `</div></div>`;
   a.hidden = false; $("scene").classList.add("asking");
 }
@@ -177,7 +179,7 @@ export function makeScene(def) {
     const genis = c => c.kendi || String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
     const h = R.hedef, hedef = c => !!(h && h.gun && c.gun === h.gun && !c.disabled);   // "Bugün" sayfasından bu iş için gelindi
     const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket() : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
+      + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket(c.dk) : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye), sonra şehzadenin kendi sözü listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : c.kendi ? 1.5 : 2;
@@ -238,7 +240,7 @@ export function makeScene(def) {
 // hediyenin tepkisini hatırlarsın; sevmeyeceği bir şeyi bile bile de verebilirsin.
 const TASTE_MARK = { 2: " ♥", 1: " ♡", 0: "", "-1": " ✗", "-2": " ✗✗" };
 const DAT = { anne: _t("Annene"), hoca: _t("Hocana"), ferhad: _t("Ferhad Ağa'ya"), bostanci: _t("Yusuf Usta'ya"), baba: _t("Babana") };
-const KIME = { anne: "your mother", hoca: "your teacher", ferhad: "Ferhad Agha", bostanci: "Yusuf Usta", baba: "your father" };   // İngilizce cümle içinde
+const KIME = { anne: "your mother", hoca: "your tutor", ferhad: "Ferhad Agha", bostanci: "Yusuf Usta", baba: "your father" };   // İngilizce cümle içinde
 export function giftChoice(sc, who, back) {
   const gifts = giftsOwned();
   if (!gifts.length || !who.length) return null;
@@ -567,7 +569,7 @@ function gardenScene() {
     else if (k.bostanci === "yemek") t = _t("Öğle vakti. Bahçıvan nar ağacının altında çıkınını açmış, ekmeğini bölüyor.");
     else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
-    sc.setText(t);
+    sc.setText(introYaz("bahce", t));
     menu();
   };
   return sc;

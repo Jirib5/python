@@ -10,7 +10,7 @@ import {
 import { fmtTime, num1, pick, weekday, weekdayNo, dateFor, esc, meets, needWord } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, idleChoice, openScene } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, introYaz, idleChoice, openScene } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
@@ -117,7 +117,7 @@ function placeScene(id, def) {
       sc.setChoices([{ text: _t("Ayrıl"), fn: sc.leave }]);
     }
   };
-  sc.enter = () => { S.p.loc = id; sc.setText(def.intro()); sc.menu(); };
+  sc.enter = () => { S.p.loc = id; sc.setText(introYaz(id, def.intro())); sc.menu(); };
   return sc;
 }
 

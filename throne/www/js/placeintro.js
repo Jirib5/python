@@ -1,10 +1,12 @@
 // Bir yere ilk girişte resmin üstünde kısa bir tanıtım kartı belirir: yerin adı ve bir cümlelik havası.
-// Her oyunda her yer için bir kez çıkar; dokununca ya da birkaç saniye sonra kaybolur.
+// Her oyunda her yer için bir kez çıkar, birkaç saniye sonra kaybolur; ardından şehzadenin kendi düşüncesi gelir.
 import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
-import { S, R } from "./state.js";
+import { S, R, hooks } from "./state.js";
 import { sceneEnterHooks } from "./scenes.js";
 import { esc } from "./util.js";
+import { dusun } from "./huydusun.js";
+import { kendiYuz, kendiStil, kendiEtiket } from "./kendi.js";
 
 const LINES = {
   oda: _t("Ceviz dolap, yer yatağı, pencerede Kütahya'nın damları. Sarayda yalnız kalabildiğin tek yer."),
@@ -24,27 +26,35 @@ const LINES = {
   sehir_han: _t("Develer çöküp yüklerini indiriyor. Kervancıların dilinde uzak şehirlerin adları."),
 };
 
-const seen = () => (S.w.introSeen ||= {});
+const seen = () => (S.w.introSeen ||= {}), dusSeen = () => (S.w.dusunSeen ||= {});
 
-// key: yer kimliği; name: görünen ad
-export function placeIntro(key, name) {
-  if (!S || !LINES[key] || seen()[key]) return;
-  seen()[key] = 1;
+// key: yer kimliği. Kartta önce yerin havası, sonra şehzadenin aklından geçen (huydusun.js) okunur. Düşünce okunmadan iş başlarsa bir sonraki gelişte çıkar.
+export function placeIntro(key) {
+  if (!S) return;
   const art = document.querySelector("#scene .art"); if (!art) return;
+  const dus = dusSeen()[key] ? "" : dusun(key), ilk = !!LINES[key] && !seen()[key]; if (!ilk && !dus) return;
   art.querySelectorAll(".pintro").forEach(e => e.remove());
-  const el = document.createElement("div");
-  el.className = "pintro"; el.setAttribute("role", "status");
-  el.innerHTML = `<p>${esc(LINES[key])}</p>`;
+  const el = document.createElement("div"); el.setAttribute("role", "status");
+  const dusunce = () => { el.className = "pintro dus"; el.innerHTML = `<div class="pi-d"${kendiStil()}><img alt="" src="${kendiYuz()}"><div>${kendiEtiket()}<p>“${esc(dus)}”</p></div></div>`; };
+  if (ilk) { seen()[key] = 1; el.className = "pintro"; el.innerHTML = `<p>${esc(LINES[key])}</p>`; } else dusunce();
   art.appendChild(el);
-  const off = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
-  el.addEventListener("click", off, { once: true });
-  setTimeout(off, 6500);
-  // bir iş başlayınca ya da karşına biri çıkınca (adının üstüne binmesin) kart çekilir
-  const ilk = R.scene && R.scene.speaker;
-  const iv = setInterval(() => { const sc = R.scene; if (!el.isConnected) return clearInterval(iv); if (!sc || sc.anim || sc.busy || sc.speaker && sc.speaker !== ilk || document.querySelector("#story.dlg-play")) { clearInterval(iv); off(); } }, 200);
+  let sira = ilk ? 0 : 1, ms = 0;
+  const off = () => { clearInterval(iv); el.classList.add("out"); setTimeout(() => el.remove(), 700); };
+  // bir iş başlayınca ya da karşına biri çıkınca (adının üstüne binmesin) kart çekilir; pencere, rehber ya da "bunu hatırlayacak" işareti varken süresi işlemez
+  const kim = R.scene && R.scene.speaker;
+  const iv = setInterval(() => {
+    const sc = R.scene; if (!el.isConnected) return clearInterval(iv);
+    if (!sc || sc.anim || sc.busy || sc.speaker && sc.speaker !== kim || document.querySelector("#story.dlg-play")) return off();
+    if (hooks.mesgul && hooks.mesgul() || document.querySelector(".iz")) return;
+    ms += 200;
+    if (sira && ms >= 1400) dusSeen()[key] = 1;
+    if (sira ? ms < 6000 : ms < (dus ? 4800 : 6500)) return;
+    if (sira || !dus) return off();
+    sira = 1; ms = -300; el.classList.add("gec"); setTimeout(() => el.isConnected && dusunce(), 260);
+  }, 200);
 }
 
 sceneEnterHooks.push(id => {
   document.querySelectorAll("#scene .pintro").forEach(e => e.remove());   // önceki yerin kartı yeni yerde kalmasın
-  if (PLACES[id] && R.scene) placeIntro(id, PLACES[id].name);
+  if (PLACES[id] && R.scene) placeIntro(id);
 });
