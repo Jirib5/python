@@ -16,6 +16,7 @@ import { vezirSec } from "./sade.js";
 import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
+import { kendiYuz, kendiStil } from "./kendi.js";
 import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
@@ -111,7 +112,7 @@ function renderPanel() {
     const ic = em ? `<i class="sm-k em">${em}</i>` : "";
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true"><i class="sm-k">${simgeSvg("kilit")}</i><span class="rwc-g"><span class="rwc-tt">${esc(short)}</span><small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></span></button>`;
     const on = poor ? "" : onGoru(c, g), en = c.__ong && !c.__ong.bos ? (c.__ong.iyi[0] || (c.__ong.kotu || [])[0] || {}).k : null;
-    return `<button type="button" class="b${c === vz && !poor ? " main" : ""}" data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
+    return `<button type="button" class="b${c === vz && !poor ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${c.kendi ? `<i class="sm-k yz ken"><img alt="" src="${kendiYuz()}"></i>` : ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
   }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
 }
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış

@@ -16,7 +16,9 @@ import { earn, kaftan } from "./shop.js";
 import { archery } from "./minigame.js";
 import { LOOKS } from "./talker.js";
 import { PASHA_LOOK } from "./court.js";
-import { tahtGorunus } from "./sehzadeler.js";
+import { tahtGorunus, benKim } from "./sehzadeler.js";
+import { huy } from "./huy.js";
+import { tahtSoz } from "./huytaht.js";
 import { drawCulus } from "./culusart.js";
 import { kisaAd } from "./kimdir.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
@@ -66,7 +68,11 @@ const YERI = {
 const TEK = ["baba", "avlu", "bahce", "kutuphane", "ders", "mutfak", "ahir", "talim", "oda", "anne", "sifahane"];
 const gunSay = (y, mo, d) => { let n = 0; const bas = Date.UTC(C.START_YEAR, C.START_MONTH - 1, C.START_DAY), son = Date.UTC(y, mo - 1, d); n = Math.round((son - bas) / 864e5); for (let q = C.START_YEAR; q <= y; q++) if (q % 100 === 0 && q % 400) n++; return n; };   // oyunun takvimi Jülyen
 const yapiKart = () => { const bos = Object.keys(YAPILAR).filter(i => !T().yapi.includes(i)), al = q => bos.splice((T().toh + q * 7) % bos.length, 1)[0]; return [al(1), al(2)]; };
+// seçilen cevap: 0 ve 1 kartın iki cevabı, 2 şehzadenin kendi cevabı (huytaht.js)
+const secim = (k, i) => i === 2 ? tahtSoz(k.id) || k.a : i ? k.b : k.a;
 function kartOf(g) {
+  // ağabeyine "yanındayım" demişse Murad bunu hatırlatır
+  if (g.id === "murad1" && S.w.counters.kardes_sozu) return { ...TUM.murad1, t: _t("Ağabeyin Murad köşkünden yazmış: “‘Yanındayım’ demiştin. Beni affet.”") };
   if (!g.yp) return TUM[g.id];
   const et = i => OLC.filter(o => YAPILAR[i].e[o]).map(o => o + YAPILAR[i].e[o]).join("");
   const s = i => ({ ...c(YAPILAR[i].ad, "", _t("Hayırlı olsun padişahım. İlk taşı yarın koyuyoruz.")), e: YAPILAR[i].e, yp: i, x: "mutlu" });
@@ -151,9 +157,9 @@ async function yillarGecsin() {
 
 // ============================================================ karar
 const etkiYazi = e => OLC.filter(o => e[o]).map(o => AD[o] + " " + (e[o] > 0 ? "+" : "−") + Math.abs(e[o])).join(" · ");
-const etkiOk = e => OLC.filter(o => e[o]).map(o => AD[o] + (e[o] > 0 ? " ▲" : " ▼")).join("   ");
+const etkiOk = e => OLC.filter(o => e[o]).map(o => AD[o] + (e[o] > 0 ? "\u00a0▲" : "\u00a0▼")).join("   ");
 function uygula(g, i) {
-  const t = T(), k = kartOf(g), s = i ? k.b : k.a;
+  const t = T(), k = kartOf(g), s = secim(k, i);
   const { iz, ...hal } = t; iz.push({ y: t.y, id: g.id, yer: g.yer, yp: g.yp, i, buyuk: !!(k.y || g.yp || g.kriz), once: JSON.stringify(hal) });
   OLC.forEach(o => { t[o] = sinir(t[o] + (s.e[o] || 0)); });
   if (g.kriz) t.kriz[g.kriz] = 1; else t.bit[g.id] = 1;
@@ -188,7 +194,7 @@ function odaSahnesi(id) {
     konus(k.w, k.t, k.x);
     // cevapların yeri karta göre değişir: hep ilk düğmeye basmak bir yol olmasın
     const sira = [...(g.id + T().y)].reduce((a, h) => a + h.charCodeAt(0), 0) % 2 ? [1, 0] : [0, 1];
-    sc.setChoices(sira.map(i => [i ? k.b : k.a, i]).map(([s, i]) => ({ text: s.t, reason: etkiOk(s.e), fn: () => { bekleyen = null; cevap(g, i); } })));
+    sc.setChoices([...(tahtSoz(k.id) ? [2] : []), ...sira].map(i => [secim(k, i), i]).map(([s, i]) => ({ text: s.t, reason: etkiOk(s.e), kendi: i === 2 ? benKim() : "", fn: () => { bekleyen = null; cevap(g, i); } })));
   };
   const cevap = async (g, i) => {
     const k = kartOf(g); sc.busy = true;
@@ -257,7 +263,7 @@ hooks.tahtEkran = {
     return `<h1>${esc(_t("Görevler"))}</h1><p class="sub">${esc(t.y + " · " + _t("Dönem ") + (t.n + 1) + "/" + DEVIR.length)}</p><div class="grid">`
       + card(_t("Seni bekleyenler"), kalan().length ? bekler() : p(_t("Bu dönemin işleri bitti.")), "wide") + card(_t("Devletin hâli"), etkiHdr(), "wide")
       + (t.yapi.length ? card(_t("Eserlerin"), p(t.yapi.map(i => YAPILAR[i].ad).join(" · "))) : "")
-      + (iz.length ? card(_t("Kararların"), `<ul class="th-k">${iz.map(x => { const k = kartOf(x), s = x.i ? k.b : k.a; return `<li><b>${x.y}</b><span>${esc(KISI[k.w].ad)}: ${esc(s.t)}</span></li>`; }).join("")}</ul>`, "wide") : "") + `</div>`;
+      + (iz.length ? card(_t("Kararların"), `<ul class="th-k">${iz.map(x => { const k = kartOf(x), s = secim(k, x.i); return `<li><b>${x.y}</b><span>${esc(KISI[k.w].ad)}: ${esc(s.t)}</span></li>`; }).join("")}</ul>`, "wide") : "") + `</div>`;
   },
   aile() {
     const t = T(), y = t.y, L = [["valide", y <= 1603, _t("Annen. Haremin büyüğü.")], ["haseki", true, _t("Eşin. Sözünü sakınmaz.")], ["sehzade", y >= 1576, _t("Tahtın vârisi.")],
@@ -283,12 +289,12 @@ async function sonSahne() {
 }
 function sonGoster() {
   const t = T(), [bas, soz] = sonAd(t.son), yeni = sonYaz(t.son);
-  modal(bas, `<p>${esc(soz)}</p>${etkiHdr()}<p class="small">${esc(t.iz.length + _t(" karar") + " · " + t.yapi.length + _t(" eser") + " · 1574–" + t.y)}</p><p class="small">${esc(_t("Gördüğün sonlar: ") + sonSayi() + (yeni ? " · " + _t("Yeni bir son!") : ""))}</p>`, [
+  modal(bas, `<p>${esc(soz)}</p><p class="th-soz">“${esc(huy().soz)}”<small>${esc(S.p.name)}</small></p>${etkiHdr()}<p class="small">${esc(t.iz.length + _t(" karar") + " · " + t.yapi.length + _t(" eser") + " · 1574–" + t.y)}</p><p class="small">${esc(_t("Gördüğün sonlar: ") + sonSayi() + (yeni ? " · " + _t("Yeni bir son!") : ""))}</p>`, [
     { text: _t("Geçmişe dön"), main: true, keep: true, fn: geriSec }, { text: _t("Saltanatının defteri"), keep: true, fn: defter }, { text: _t("Yeni şehzade"), fn: () => hooks.yeniOyun() }, { text: _t("Ana menü"), small: true, fn: () => hooks.anaMenu() }], "", true);
 }
 // Geçmişe dön: büyük bir kararı seç; bu kez öteki cevap verilir ve hayat oradan sürer.
 // Önce yıl, sonra o yılın büyük kararları: saltanatın başına kadar gidilebilir
-const kararSatiri = x => { const k = kartOf(x), s = x.i ? k.b : k.a; return KISI[k.w].ad + ": " + s.t; };
+const kararSatiri = x => { const k = kartOf(x), s = secim(k, x.i); return KISI[k.w].ad + ": " + s.t; };
 function geriSec() {
   const L = T().iz.map((x, i) => [x, i]).filter(([x]) => x.buyuk && x.once), yil = [...new Set(L.map(([x]) => x.y))].reverse();
   modal(_t("Geçmişe dön"), `<p>${esc(_t("Hangi yıla dönmek istersin?"))}</p>`, [...yil.map(y => ({ text: String(y), keep: true, fn: () => geriYil(y, L) })), { text: _t("Geri"), small: true, fn: sonGoster }], "", true);

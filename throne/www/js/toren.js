@@ -2,7 +2,7 @@
 //  kılıç kuşanma · Cuma selamlığı · sefer çıkışı · bayramlaşma · sünnet düğünü · kafesin ardından dinleme
 import { _t } from "./i18n.js";
 import { monthIdx } from "./realm.js";
-import { courtFx as fx, alivePashas, reignMonths, whoName, PASHA_LOOK } from "./court.js";
+import { courtFx as fx, alivePashas, reignMonths, whoName, PASHA_LOOK, buyukKarar } from "./court.js";
 import { clamp } from "./util.js";
 import { oynat } from "./gerilim.js";
 import { sehirSahne, YAPI, rs } from "./istanbul.js";
@@ -27,6 +27,7 @@ function karistir(L) { const A = L.slice(); for (let i = A.length - 1; i > 0; i-
 const kilic = () => ({
   bg: "liman", film: "kilic", t: _t("Kılıç kuşanma"), who: ["dervis", "yeniceri"], x: _t("Eyüp'te Osman Gazi'nin kılıcı getirildi. Kim kuşatsın?"),
   ch: [
+    ...buyukKarar("kilic"),
     { t: _t("Mevlevî şeyhi kuşatsın"), main: true, fx: g => { fx.unrest(g, -0.03); adl(g, "ulema", 3); return _t("Dualar yükseldi. Halk kapılara çıktı."); } },
     { t: _t("Şeyhülislam kuşatsın"), fx: g => { nizam(g, 3); adl(g, "ulema", 8); return _t("Ulema memnun: kanun seninle."); } },
     { t: _t("Yeniçeri ağası kuşatsın"), fx: g => { ocak(g, 9); adl(g, "ulema", -6); return _t("Ocak gürledi. Ulema başını çevirdi."); } },

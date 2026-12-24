@@ -5,6 +5,7 @@ import { _t } from "./i18n.js";
 import { person } from "./life.js";
 import { kendiPadisah, padisahFigur, tahtGorunus } from "./sehzadeler.js";
 import { seated } from "./flat.js";
+import { altinTaht } from "./tahtciz.js";
 import { k01 } from "./canli.js";
 import { aksamKat } from "./aksam.js";
 import { PASHA_LOOK, sultanAge, reignStr } from "./court.js";
@@ -163,22 +164,12 @@ function drawRoom(ctx, w, h, t, vv) {
   c.fillStyle = "#8a1f22"; c.beginPath(); c.moveTo(420, 520); c.lineTo(580, 520); c.lineTo(580 + 120 * kk, dip); c.lineTo(420 - 120 * kk, dip); c.closePath(); c.fill();
   c.strokeStyle = "rgba(232,194,122,.45)"; c.lineWidth = 3; c.beginPath(); c.moveTo(430, 530); c.lineTo(570, 530); c.lineTo(570 + 110 * kk, dip); c.lineTo(430 - 110 * kk, dip); c.closePath(); c.stroke();
   for (let k = 0; k < 3; k++) { c.fillStyle = "rgba(232,194,122,.25)"; c.beginPath(); c.ellipse(500, 560 + k * 28, 40 - k * 4, 9, 0, 0, TAU); c.fill(); }
-  // taht: geniş, bağdaş kurulan sedir gibi altın Bayram tahtı; arkalığı sivri kemerli, taşları kakmalı
-  const gold = c.createLinearGradient(0, 290, 0, 545); gold.addColorStop(0, "#e6c26a"); gold.addColorStop(0.5, "#c0953a"); gold.addColorStop(1, "#8a6420");
-  c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(500, 548, 130, 12, 0, 0, TAU); c.fill();
-  c.fillStyle = gold; c.beginPath(); c.moveTo(405, 500); c.lineTo(405, 370); c.quadraticCurveTo(430, 340, 462, 338); c.quadraticCurveTo(480, 296, 500, 286); c.quadraticCurveTo(520, 296, 538, 338); c.quadraticCurveTo(570, 340, 595, 370); c.lineTo(595, 500); c.closePath(); c.fill(); c.strokeStyle = "#6e4e14"; c.lineWidth = 2; c.stroke();
-  c.fillStyle = "#7a1a22"; c.beginPath(); c.moveTo(418, 498); c.lineTo(418, 378); c.quadraticCurveTo(440, 354, 470, 352); c.quadraticCurveTo(484, 314, 500, 304); c.quadraticCurveTo(516, 314, 530, 352); c.quadraticCurveTo(560, 354, 582, 378); c.lineTo(582, 498); c.closePath(); c.fill(); c.strokeStyle = "#f0d58a"; c.lineWidth = 1.5; c.stroke();
-  c.fillStyle = "rgba(240,205,120,.5)"; for (let r = 0; r < 5; r++) for (let k = 0; k < 7; k++) { const x = 434 + k * 22 + (r % 2 ? 11 : 0), y = 384 + r * 24; if (x < 574) { c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 4, y); c.lineTo(x, y + 5); c.lineTo(x - 4, y); c.fill(); } }
-  c.fillStyle = gold; c.fillRect(392, 498, 216, 46); c.fillStyle = "#f0d58a"; c.fillRect(388, 494, 224, 7); c.fillStyle = "#6e4e14"; c.fillRect(392, 540, 216, 4);
-  for (let k = 0; k < 9; k++) { c.fillStyle = "#6e4e14"; c.beginPath(); c.arc(408 + k * 23, 520, 7, 0, TAU); c.fill(); c.fillStyle = ["#c2303a", "#2a8a5a", "#f4ede0"][k % 3]; c.beginPath(); c.arc(408 + k * 23, 520, 5, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.arc(406.5 + k * 23, 518.5, 1.6, 0, TAU); c.fill(); }
-  for (const x of [398, 602]) { c.fillStyle = gold; c.fillRect(x - 6, 440, 12, 60); c.fillStyle = "#f0d58a"; c.beginPath(); c.arc(x, 436, 9, 0, TAU); c.fill(); c.fillStyle = "#c2303a"; c.beginPath(); c.arc(x, 436, 4, 0, TAU); c.fill(); }
+  altinTaht(c);
   // padişah: tahtta bağdaş kurmuş, bütün gövdesiyle
   const look = sultanLook(g);
   if (!TAHT_BOS.v) seated(c, 500, 496, 176, { ...padisahFigur(), ...(look.sr ? null : { beardLen: look.beardLen || 0.5, beard: look.beard || "#6a3a1e" }), dir: 0, t, pose: "lap", cushion: "#4a1420", kal: true });
   // savaşta tahtın iki yanına at kuyruğu tuğ dikilir
   if (K.wars.length) for (const x of [284, 716]) { c.fillStyle = "#5a3218"; c.fillRect(x - 3, 262, 6, 290); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, 256, 11, 0, TAU); c.fill(); c.fillRect(x - 9, 272, 18, 7); c.fillStyle = "#8a1c1c"; for (let q = -3; q <= 3; q++) { const e = Math.sin(t * 1.4 + q + x) * 5; c.beginPath(); c.moveTo(x + q * 2.4 - 2, 279); c.quadraticCurveTo(x + q * 6 + e, 320, x + q * 5 + e * 1.6, 372 - Math.abs(q) * 8); c.quadraticCurveTo(x + q * 3, 320, x + q * 2.4 + 2, 279); c.fill(); } }
-  // ayak taburesi
-  c.fillStyle = gold; c.fillRect(462, 552, 76, 14); c.fillStyle = "#7a1a22"; c.fillRect(466, 548, 68, 7);
   // solaklar: börklü, kargılı
   if (!TAHT_BOS.v) for (const [x, dir] of [[338, 1], [662, -1]]) { person(c, x, 606, 172, { t: t * 0.2, act: "stand", dir, robe: "#7a1f2b", hat: "bork", sash: "#c9a24a", seed: x, armTo: [0.24, -0.6] }); const px = x + dir * 41; c.fillStyle = "#5a3a20"; c.fillRect(px - 2.5, 424, 5, 184); c.fillStyle = "#dfe4ea"; c.beginPath(); c.moveTo(px, 394); c.lineTo(px - 7, 426); c.lineTo(px + 7, 426); c.closePath(); c.fill(); c.fillStyle = "#a8202e"; c.beginPath(); c.ellipse(px, 430, 6, 8, 0, 0, TAU); c.fill(); }
   // buhurdan dumanı

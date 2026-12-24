@@ -2977,6 +2977,7 @@ html.saltanat body:has(#rw-court:not([hidden])) #toasts { display: none; }
   .saltanat #rw-sayfa .hero { height: 170px; aspect-ratio: auto; position: relative; }
 }
 
+.rwc-ch .b.kendi { border: 1.5px solid #dcb765; background: linear-gradient(100deg, var(--kn), var(--kd) 78%); color: #fff3d6; } .rwc-ch .b.kendi .sm-k.yz { overflow: hidden; } .rwc-ch .b.kendi .sm-k.yz img { width: 100%; height: 100%; display: block; }
 .rwc-ch .b.locked { flex-direction: row; justify-content: space-between; align-items: center; min-height: 36px; }
 @media (max-height: 520px) and (orientation: landscape) {
   .rwc-kis { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rwc-kis .chip { flex: none; min-height: 28px; font-size: 12.5px; }
@@ -3040,6 +3041,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .hero-side .th-ol { grid-template-columns: 1fr; }
 .th-l li canvas { flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(0, 0, 0, .25); } .th-l li div { flex: 1; }
 .th-l .kr { font-style: normal; color: #ffb09e; border: 1px solid #c0503a; border-radius: 9px; padding: 0 7px; }
+.th-soz { margin: 6px 0 12px; text-align: center; font: italic 600 20px/1.3 var(--serif); color: var(--gold-hi); } .th-soz small { display: block; margin-top: 2px; font: 500 13px/1.3 var(--sans); color: var(--muted, #cdb894); }
 .th-k { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .th-k li { display: flex; gap: 12px; } .th-k b { color: var(--gold-hi); }
 #sc-narr:empty { display: none; }
 

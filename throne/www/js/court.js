@@ -3,6 +3,7 @@
 import { zehirSahne } from "./zehir.js";
 import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
 import { kendiYaz } from "./huysoz.js";
+import { buyukSoz } from "./huytaht.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
 import { yanginSec } from "./cibali.js";
@@ -284,6 +285,7 @@ function muradFirst(g) {
     x: _t("Ocak 1575. Cülus bahşişleri dağıtıldı, Divan sana biat etti. Ama Manisa'da bir şehzade var: ağabeyin Murad. Tahtın asıl varisi sayılan, senden büyük, Anadolu sipahisinin sevdiği şehzade.\n\nFatih Kanunnamesi açık: \"Nizâm-ı âlem için kardeşini katletmek münasiptir.\"") + (soz ? "\n\n" + _t("Kütahya'da bir akşam, sofrada annene söylediğin sözü hatırlıyorsun: ") + soz : ks === "yan" ? _t("\n\nKütahya'da bir akşam sofrada \"Ağabeyimin yanında duracağım\" dediğini hatırlıyorsun.") : ""),
     adv: [["sokollu", _t("Padişahım, iki kılıç bir kına sığmaz. Ama Murad'ı öldürmek Anadolu'yu küstürür. Gözümüzün önünde tutmak da bir yoldur.")], ["valide", _t("Oğlum… İkiniz de benim evladımsınız. Kardeş kanı bu sarayı lanetler. Yalvarırım.")], ["murad", _t("(Manisa'dan gelen mektup) Kardeşim, tahtın mübarek olsun. Ben sana kılıç çekmem. Yeter ki bana da kılıç çekme.")]],
     ch: [
+      ...buyukKarar("murad", (g, o) => { g.court.murad = { st: "manisa", ten: o.ten }; }),
       { t: _t("Kanunu uygula: Murad'ı boğdur"), fx: g => { muradDies(g); fx.unrest(g, 0.04, 12); g.court.flags.valideKirgin = 1; fx.pres(g, 2); return _t("Manisa'ya bostancılar gitti. Kırk gün sonra bir tabut geldi. Valide Sultan seninle bir yıl konuşmadı. Devlet 'tek başlı' kaldı; ama gece rüyanda Kütahya'daki sofrayı görüyorsun."); } },
       { t: _t("Manisa'da kalsın; ama adamların gözünü dikmesin"), fx: g => { g.court.murad = { st: "manisa", ten: 1 }; fx.sad(g, "sokollu", 3); return _t("Murad'a hil'at ve kese gönderdin. Manisa'dan teşekkür mektubu geldi. Ama sipahiler hâlâ onun kapısında toplanıyor."); } },
       { t: _t("İstanbul'a getirt, sarayda gözetim altında tut"), cost: 20, fx: g => { g.court.murad = { st: "kafes", ten: 0 }; fx.unrest(g, 0.02); return _t("Murad Topkapı'nın içinde, kapısı bostancılarla bekli bir köşke yerleşti. Yaşıyor; ama artık bir şehzade değil, bir mahpus."); } },
@@ -291,6 +293,16 @@ function muradFirst(g) {
       { t: _t("Kimse bilmesin: suikast kur"), need: ["cesaret", 20], fx: g => ({ text: _t("Bu işi kime yaptıracaksın?"), next: assassinScene(g) }) },
     ],
   };
+}
+// şehzadenin kendi kararı (huytaht.js BUYUK): etkileri burada işlenir, düğmesinde kendi yüzü durur
+export function buyukKarar(ad, ek) {
+  const o = buyukSoz(ad); if (!o) return [];
+  return [{ t: o.t, kendi: 1, fx: g => {
+    const C = g.court, k = (C.adl || {}).k, ekle = (a, v) => { if (v && k && k[a] != null) k[a] = clamp(k[a] + v, 0, 100); };
+    if (o.pres) fx.pres(g, o.pres); if (o.unrest) fx.unrest(g, o.unrest); if (o.sad) fx.sad(g, ...o.sad);
+    if (o.nizam) C.nizam = clamp((C.nizam || 50) + o.nizam, 0, 100); if (o.ocak) C.disiplin = clamp((C.disiplin || 55) + o.ocak, 0, 100);
+    ekle("ulema", o.ulema); ekle("reaya", o.reaya); if (ek) ek(g, o); return o.r;
+  } }];
 }
 function muradDies(g) { g.court.murad = { st: "olu", ten: 0 }; g.court.flags.kardes = 1; const P = g.court.p.murad; if (P) P.alive = false; for (const a of g.armies) if (a.gen === "murad") a.gen = null; logEv(g, _t("Şehzade Murad öldü"), _t("Padişahın ağabeyi Şehzade Murad hayatını kaybetti."), "hukumdar", ["osm"]); }
 function muradRevolt(g, R, why) {
