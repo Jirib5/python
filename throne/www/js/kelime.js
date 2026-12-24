@@ -246,7 +246,9 @@ function ac(e) {
 // ipucu okunan yazının üstünü örtmez: kutunun üst kenarının dışına, yer yoksa altına konur (ikisi de dar ise kelimenin üstünde kalır)
 function kenaraKoy(kap) {
   const k = (kap.closest("[role=dialog]") || kap).getBoundingClientRect(), y = kagit.offsetHeight, g = kagit.offsetWidth;
-  const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= 8 ? ust : alt + y <= innerHeight - 8 ? alt : null; if (kon === null) return;
+  const bar = document.querySelector("#rw-ust"), tavan = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + 2 : 8;   // padişahlıkta saat ve altın örtülmesin
+  const nav = document.querySelector("#rw-nav"), nr = nav && nav.offsetParent ? nav.getBoundingClientRect() : null, taban = nr && nr.width > nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
+  const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) return;
   kagit.style.top = kon + "px"; kagit.style.left = Math.max(10, Math.min(innerWidth - g - 10, k.left + k.width / 2 - g / 2)) + "px"; kagit.classList.add("ucsuz");
 }
 // ilk işaretli kelimelerde bir kerelik ipucu: noktalı kelimeye dokunulabildiği söylenir

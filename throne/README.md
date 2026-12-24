@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.7.0: Arz Odası küresi ve sarayın gecesi
+
+- **Arz Odası (Dış ilişkiler):** liste yerine elle çevrilen bir dünya küresi. Hediye, ticaret, ittifak, casus, savaş ve barış simgelerini tutup bir devletin bayrağına götürüyorsun; ulak gidiyor, cevap baloncukla geliyor. Altın ip ittifak, mavi ip ticaret, kırmızı ip savaş.
+- **Sarayın gecesi:** akşam olunca açık dairelerin pencereleri yanıyor, denize ay ışığı vuruyor, fenerli bir bekçi avluları dolaşıyor. Bekçiye dokun: konuşur, ayda bir kez Nizam +1 verir.
+- **Düzeltme:** "Noktalı kelimeye dokun" ipucu dik ekranda üst çubuğu ve alt menüyü örtmüyor.
+- Şeref Ali Kalaycı'nın 2.6.3 sürümü içinde.
+
 ## 2.6.3: Uyuyan şehzade
 
 - **Uyuyan şehzade yeniden çizildi:** sağ yanına yatıyor, eli yanağının altında, nefes alıyor; gözleri ağır ağır kapanıyor, yorgan bedeninin kıvrımını izliyor. Mum sönünce yüzüne ay ışığı vuruyor.
