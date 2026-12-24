@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.6.1: Kubbealtı levhası ve küçük düzeltmeler
+
+- **Kubbealtı:** padişahın kafesi üstündeki levhada artık gerçek hat yazısı var: "Adalet mülkün temelidir".
+- **Eski kelimeler:** altı noktalı kelime satırdaki boşlukları bozmuyor.
+- **Küçük düzeltmeler:** sarnıç oyunundaki ipucu dar telefonda kenara değmiyor, İngilizcede korsan tehdidi "35%" diye yazılıyor.
+
 ## 2.6.0: Dört ayrı şehzade
 
 - **Dört ayrı şehzade:** Korkud, Ahmed, Orhan ve Yakub'un yüzü, kaftanı, sarığı ve duruşu ayrı. Seçme ekranında, odalarda, küçük oyunlarda ve tahtta hep kendi görünüşüyle.

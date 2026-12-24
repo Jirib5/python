@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-24, sürüm 2.6.0 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
+Son güncelleme: 2026-12-24, sürüm 2.6.1 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
