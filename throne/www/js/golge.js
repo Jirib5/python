@@ -117,7 +117,7 @@ const CSS = `
 #gl canvas.gl-c{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 #gl .gl-u{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none}
 #gl .gl-k{display:flex;gap:3px}#gl .gl-k svg{width:25px;height:25px;fill:#d8323c;stroke:#ffb0a0;stroke-width:1.2;filter:drop-shadow(0 0 6px rgba(255,60,50,.7));transition:.3s}#gl .gl-k svg.yok{fill:#1c1622;stroke:#5a5064;filter:none;transform:scale(.8)}
-#gl .gl-n{font-size:19px;font-weight:600;color:#cfc6e6;text-shadow:0 1px 6px #000}
+#gl .gl-n{font-size:19px;font-weight:600;color:#cfc6e6;text-shadow:0 1px 6px #000}@media (max-width:420px){#gl .gl-n{font-size:15.5px;max-width:112px;line-height:1.1}}
 #gl .gl-m{width:80px;height:8px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}#gl .gl-m i{display:block;height:100%;background:linear-gradient(90deg,#d8702a,#ffe28a)}
 #gl .gl-x{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid #6a628a;background:rgba(14,10,26,.8);color:#e0d8f0;font-size:18px;cursor:pointer}
 #gl .gl-y{position:absolute;left:0;right:0;bottom:max(5%,env(safe-area-inset-bottom));margin:0 auto;max-width:28em;padding:0 20px;text-align:center;font-size:clamp(21px,2.2vw + 13px,32px);font-weight:600;line-height:1.15;text-shadow:0 2px 8px #000,0 0 26px #000;pointer-events:none;transition:opacity .3s;text-wrap:balance}#gl .gl-y:empty{opacity:0}

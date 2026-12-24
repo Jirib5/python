@@ -300,16 +300,22 @@ function geriSec() {
   modal(_t("Geçmişe dön"), `<p>${esc(_t("Hangi yıla dönmek istersin?"))}</p>`, [...yil.map(y => ({ text: String(y), keep: true, fn: () => geriYil(y, L) })), { text: _t("Geri"), small: true, fn: sonGoster }], "", true);
 }
 function geriYil(y, L) {
-  modal(_t("Geçmişe dön") + " · " + y, `<p>${esc(_t("Bir karar seç. Bu kez öteki cevabı vermiş olacaksın."))}</p>`, [...L.filter(([x]) => x.y === y).map(([x, i]) => ({ text: kararSatiri(x), fn: () => geriDon(i) })), { text: _t("Geri"), small: true, keep: true, fn: geriSec }], "", true);
+  modal(_t("Geçmişe dön") + " · " + y, `<p>${esc(_t("Bir karar seç. Bu kez başka bir cevap vereceksin."))}</p>`, [...L.filter(([x]) => x.y === y).map(([x, i]) => { const L2 = digerleri(x); return L2.length > 1 ? { text: kararSatiri(x), keep: true, fn: () => geriCevap(x, i, y, L) } : { text: kararSatiri(x), fn: () => geriDon(i, L2[0]) }; }), { text: _t("Geri"), small: true, keep: true, fn: geriSec }], "", true);
+}
+// verilmemiş cevaplar: kartın iki cevabı ve varsa şehzadenin kendi cevabı
+const digerleri = x => [...(tahtSoz(x.id) ? [2] : []), 0, 1].filter(q => q !== x.i);
+function geriCevap(x, i, y, L) {
+  const k = kartOf(x);
+  modal(KISI[k.w].ad + " · " + x.y, `<p>${esc(k.t)}</p>`, [...digerleri(x).map(q => ({ text: secim(k, q).t, fn: () => geriDon(i, q) })), { text: _t("Geri"), small: true, keep: true, fn: () => geriYil(y, L) }], "", true);
 }
 // Saltanatın defteri: verdiğin bütün kararlar yıl yıl
 function defter() {
   const g = {}; for (const x of T().iz) (g[x.y] = g[x.y] || []).push(x);
   modal(_t("Saltanatının defteri"), Object.keys(g).map(y => `<h3 class="hk-h">${y}</h3><ul class="th-k">${g[y].map(x => `<li><span>${esc(kararSatiri(x))}</span></li>`).join("")}</ul>`).join(""), [{ text: _t("Geri"), main: true, keep: true, fn: sonGoster }], "", true);
 }
-export async function geriDon(i) {
+export async function geriDon(i, cevap) {
   const t = T(), x = t.iz[i], iz = t.iz.slice(0, i); S.w.taht = { ...JSON.parse(x.once), iz };
-  const g = T().is.find(q => q.id === x.id), s = uygula(g, x.i ? 0 : 1); S.t = 0; yeniGun(); save();
+  const g = T().is.find(q => q.id === x.id), s = uygula(g, cevap ?? digerleri(x)[0]); S.t = 0; yeniGun(); save();
   await oynat([{ len: 5, ciz: (c2, w, h, u) => { sehirSahne(c2, w, h, 40 - u * 5, T().yapi, { kis: Math.floor(u * 2) % 2 }); }, yazi: [[0.3, _t("Yıllar geri akıyor…")], [2.4, x.y + ". " + s.t]], ses: [[0, "yel"], [2.4, "davul"]] }]);
   ac();
 }

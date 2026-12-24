@@ -701,7 +701,7 @@ h2.sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(9
 /* Bugün: tablo + sağ panel */
 .hero { border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .45), var(--shadow); }
 .hero::after { content: ""; position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .45), inset 0 0 40px rgba(0, 0, 0, .35); pointer-events: none; }
-.hero figcaption { font: 600 22px/1.2 var(--serif); background: linear-gradient(180deg, transparent, rgba(18, 4, 7, .88)); }
+.hero figcaption { font: 600 22px/1.2 var(--serif); padding-top: 26px; background: linear-gradient(180deg, transparent, rgba(18, 4, 7, .5) 45%, rgba(18, 4, 7, .82)); text-shadow: 0 1px 3px rgba(10, 2, 4, .9), 0 0 12px rgba(10, 2, 4, .9), 0 0 4px rgba(10, 2, 4, .8); }
 .hero figcaption small { font: italic 13.5px/1.35 var(--sans); color: var(--beige); }
 .goals i { border-color: var(--gold-hi); }
 .goals li.done i { background: var(--gold-hi); }
@@ -3255,7 +3255,7 @@ li.star.sd-parla { animation: sdparla .7s ease 2; border-radius: 14px; }
 
 /* ---- Kışla (1.88) ---- */
 #kl-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-.kl-p { text-decoration: none; font: 700 13px var(--sans); color: #f0c860; } .kl-p::before { content: ""; display: inline-block; width: 11px; height: 11px; margin: 0 3px 0 6px; border-radius: 50%; vertical-align: -1px; background: radial-gradient(circle at 35% 30%, #fff0b0, #e0a830 60%, #8a5a10); } .kl .al-h small { flex: 1 1 100%; font-size: 12.5px; line-height: 1.3; color: var(--beige); } .kl .al-m .al-d { flex: 1 1 40%; }
+.kl-p { text-decoration: none; font: 700 13px var(--sans); color: #f0c860; } .kl-p::before { content: ""; display: inline-block; width: 11px; height: 11px; margin: 0 3px 0 6px; border-radius: 50%; vertical-align: -1px; background: radial-gradient(circle at 35% 30%, #fff0b0, #e0a830 60%, #8a5a10); } .kisl .al-h small { flex: 1 1 100%; font-size: 12.5px; line-height: 1.3; color: var(--beige); } .kisl .al-m .al-d { flex: 1 1 40%; }
 
 /* ---- Kubbealtı (1.90) ---- */
 #kb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
