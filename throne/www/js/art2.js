@@ -1,5 +1,6 @@
 // Yeni mekânların resimleri: ders odası, kütüphane, talim, ahır, hamam, avlu, selamlık.
 import { daylight, drawSky, drawHills, archPath, tiles, lampGlow, nightVeil, shade, drawFigure } from "./art.js";
+import { hat } from "./hat.js";
 
 const R = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
 const E = (ctx, col, x, y, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx, .5), Math.max(ry, .5), 0, 0, Math.PI * 2); ctx.fill(); };
@@ -38,8 +39,7 @@ export function drawClassroom(ctx, w, h, m, o = {}) {
   // yazı levhası
   R(ctx, shade("#1f3f3a", lit), w * 0.36, h * 0.14, w * 0.28, h * 0.16);
   ctx.strokeStyle = shade("#c9a24a", lit); ctx.lineWidth = 2; ctx.strokeRect(w * 0.36, h * 0.14, w * 0.28, h * 0.16);
-  ctx.strokeStyle = shade("#e9dcb2", lit); ctx.lineWidth = 2;
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(w * (0.39 + i * 0.075), h * 0.22); ctx.bezierCurveTo(w * (0.41 + i * 0.075), h * 0.17, w * (0.43 + i * 0.075), h * 0.27, w * (0.45 + i * 0.075), h * 0.21); ctx.stroke(); }
+  hat(ctx, "rabbi", w * 0.5, h * 0.22, w * 0.24, h * 0.11, shade("#e9dcb2", lit));
   tiles(ctx, 0, h * 0.52, w, h * 0.08, lit);
   floor(ctx, w, h, h * 0.6, lit);
   rug(ctx, w * 0.1, h * 0.66, w * 0.8, h * 0.3, lit);

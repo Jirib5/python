@@ -2,7 +2,7 @@
 // Casus ağı yabancı sarayları gözler, rapor getirir, yüksek seviyede fesat çıkarır; içerideki hafiyeler tertipleri söndürür.
 // Ticaret yolları her ay hazineye gelir getirir: güvenliği kervansaray, savaş ve korsanlar belirler.
 // Akdeniz'de korsan tehdidi büyür; devriye, levent izni ve korsan olayları onu değiştirir.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { bas, devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, atWar, armyTotal, fleetTotal, tech } from "./realm.js";
 import { COUNTRIES } from "./world.js";
@@ -219,7 +219,7 @@ export function istHtml(g) {
   }
   h += `</div>`;
   // korsanlar
-  h += `<h3 class="hk-h">${esc(_t("Akdeniz'de korsanlar"))}</h3><div class="hk-adl"><div><b>${esc(_t("Korsan tehdidi"))}</b> ${bar(I.kor, I.kor > 60 ? "#c0392b" : "#c9a24a")} <span>${esc(_t`%${Math.round(I.kor)}`)}</span></div>
+  h += `<h3 class="hk-h">${esc(_t("Akdeniz'de korsanlar"))}</h3><div class="hk-adl"><div><b>${esc(_t("Korsan tehdidi"))}</b> ${bar(I.kor, I.kor > 60 ? "#c0392b" : "#c9a24a")} <span>${esc(yuzde(Math.round(I.kor)))}</span></div>
     <p class="rw-tip">${esc(_t("Malta şövalyeleri ve Uskoklar tüccar gemilerini basıyor; tehdit büyüdükçe deniz yolu güvensizleşir. İspanya ve Venedik'le savaşta tehdit hızla artar; kışın deniz kapanınca azalır."))}</p></div>
     <div class="pn-satlar">` + satir("⛵", _t("Deniz devriyesi"), (I.dev > 0 ? _t`Devriye denizde: ${I.dev} ay kaldı.` : _t("Denizde devriye yok.")) + (I.reis > 0 ? " " + _t`Cezayir reislerinin levent izni: ${I.reis} ay.` : ""), b(esc(_t("Devriyeye çıkar")), "dev", I.dev > 0 ? _t`Devriye denizde: ${I.dev} ay kaldı.` : (g.m >= 10 || g.m <= 2) && _t("Kışın deniz kapalı. Devriye Nisan ile Ekim arasında çıkar.")), _t("Altı ay sürer, her ay biraz altına mal olur. Otuz gemiden büyük donanma korsanı hızla azaltır.")) + `</div>`;
   // istihbarat

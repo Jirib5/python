@@ -215,6 +215,8 @@ export function isaretle(kap) {
       if (n >= COK) break;
       if (var_.has(b.s.ad) || bilir(b.s)) continue;
       var_.add(b.s.ad); n++; gordu(b.s, metin);
+      // esnek kutuda (flex/grid) yazı bölününce parçaların arasına boşluk girer; önce tek parçaya sarılır
+      if (t === d && !d.parentNode.matches("kl-sar") && /flex|grid/.test(getComputedStyle(d.parentNode).display)) { const z = document.createElement("kl-sar"); d.replaceWith(z); z.appendChild(d); }
       const son = t.splitText(b.i - kay), kal = son.splitText(b.m.length), e = document.createElement("span");
       e.className = "kl"; e.dataset.kl = b.s.ad; e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-label", b.m + " · " + _t("anlamını göster"));
       son.replaceWith(e); e.appendChild(son); t = kal; kay = b.i + b.m.length;

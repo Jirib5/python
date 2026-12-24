@@ -3,6 +3,7 @@
 import { H, cypress } from "./flat.js";
 import { person, birds } from "./life.js";
 import { kadirga2 } from "./sarayart.js";
+import { hat } from "./hat.js";
 const TAU = Math.PI * 2, { R, E, rnd } = H, KEEP = new Map();
 const P = (c, col, pts, line, lw = 1.5) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1])); c.closePath(); c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = lw; c.stroke(); } };
 const L = (c, col, lw, ...pts) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1])); c.stroke(); };
@@ -37,7 +38,7 @@ function kubbealti(c) {
   // yan nişlerde pencere: dışarıda avlunun servileri; alçı vitray
   for (const x of [210, 990]) { c.save(); arc(c, x - 56, x + 56, 262, 440); c.fillStyle = grad(c, 0, 262, 0, 440, [0, "#a8cbdc"], [1, "#e6ecd0"]); c.fill(); c.clip(); at(c, x - 24, 470, () => cypress(c, 0, 0, 150, 0)); at(c, x + 30, 480, () => cypress(c, 0, 0, 120, 0)); c.restore(); L(c, "#6a4426", 5, [x, 264], [x, 440]); for (const y of [320, 380]) L(c, "#6a4426", 4, [x - 55, y], [x + 55, y]); c.strokeStyle = "#7a5228"; c.lineWidth = 9; arc(c, x - 56, x + 56, 262, 440); c.stroke(); }
   // kasr-ı adl penceresi: altın kafes, üstünde tuğralı kitabe
-  R(c, "#1f3f6e", 498, 226, 204, 30); R(c, "#d9b25a", 498, 226, 204, 3); R(c, "#d9b25a", 498, 253, 204, 3); c.strokeStyle = "#f0d88a"; c.lineWidth = 2.4; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(514 + i * 21, 248); c.quadraticCurveTo(522 + i * 21, 230, 530 + i * 21, 246); c.moveTo(520 + i * 21, 234); c.lineTo(519 + i * 21, 247); c.stroke(); }
+  R(c, "#1f3f6e", 498, 226, 204, 30); R(c, "#d9b25a", 498, 226, 204, 3); R(c, "#d9b25a", 498, 253, 204, 3);
   R(c, "#8a6424", 532, 264, 136, 128); R(c, "#e8c25a", 537, 269, 126, 118); R(c, "#1c0e08", 545, 277, 110, 102); for (let i = 0; i <= 11; i++) { L(c, "#e8c25a", 2.6, [545 + i * 10, 277], [545 + i * 10, 379]); if (i < 11) L(c, "#e8c25a", 2.6, [545, 277 + i * 10.2], [655, 277 + i * 10.2]); } for (let i = 0; i < 5; i++) E(c, "#fff0b8", 556 + i * 22, 268, 3.4, 3.4);
   P(c, "#c8952e", [[526, 264], [674, 264], [650, 252], [550, 252]]);
   H.tileBand(c, 440, 74); R(c, "#7a5228", 0, 514, 1200, 9); R(c, "#d9b25a", 0, 516, 1200, 2);
@@ -47,6 +48,7 @@ function kubbealti(c) {
 }
 export function divanBg(ctx, w, h, t) {
   sahne(ctx, w, h, "divan", kubbealti, (c, t) => {
+    hat(c, "adl", 600, 241, 180, 21, "#f4dc92");
     // ortadaki kandil halkası ve kapıda çavuşlar, yazıcı kâtip
     L(c, "#6a5228", 2, [600, 20], [600, 128]); c.strokeStyle = "#d9b25a"; c.lineWidth = 5; c.beginPath(); c.ellipse(600, 140, 92, 16, 0, 0, TAU); c.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, x = 600 + Math.cos(a) * 92, y = 140 + Math.sin(a) * 16; L(c, "#d9b25a", 1, [600, 90], [x, y]); E(c, "rgba(190,225,235,.75)", x, y + 13, 8, 11); alev(c, x, y + 14, 5, t + i); }
     for (const [x, d] of [[318, 1], [882, -1]]) person(c, x, 580, 210, { rank: "aga", robe: d > 0 ? "#2a5a4a" : "#6a2a34", hat: "bork", act: "stand", dir: d, look: d * 0.4, t: t + x, seed: x, armTo: [0.2, -0.5], backTo: [0.05, -0.48] }), L(c, "#c9a24a", 5, [x + d * 44, 582], [x + d * 46, 380]), E(c, "#e8c25a", x + d * 46, 376, 9, 9);
