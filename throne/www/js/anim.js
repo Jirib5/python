@@ -13,7 +13,8 @@ import { drawFace } from "./face.js";
 import { drawSarik, drawBork } from "./sarik.js";
 import { bather } from "./hamamart.js";
 import { drawDream } from "./dreamart.js";
-import { hooks } from "./state.js";
+import { hooks, S } from "./state.js";
+import { SEN } from "./sehzadeler.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -477,29 +478,21 @@ function writing(ctx, w, h, m, t, look, ex = {}) {
   }
 }
 
-// Uyuyan şehzade: beyaz entari, açık başta kara saç, kapalı gözler; kol yorganın üstünde
-// ============================================================ uyku: yatağa uzanma, kararma, sonra rüya (dreamart.js)
+// ============================================================ uyku: yatağa uzanma (hareket.js, uyuyan.js), ay ışığında uyuyuş, kararma, sonra rüya (dreamart.js)
+export const RUYA_T = 7;   // rüya, yatıştan bu kadar saniye sonra başlar
 export function drawSleep(ctx, w, h, m, e, look, dream, ex) {
-  const sMin = Math.min(w, h), robe = (look && look.robe) || ME.robe;
-  if (e < 4.2) {
-    if (hooks.uyku) hooks.uyku(ctx, w, h, m, e, robe, (look && look.trim) || ME.trim);
-    // mum söner, oda kararır
-    const dark = clamp01((e - 1.9) / 2.1);
-    ctx.fillStyle = `rgba(4,2,6,${dark})`; ctx.fillRect(0, 0, w, h);
+  if (e < RUYA_T - 0.4) {
+    if (hooks.uyku) hooks.uyku(ctx, w, h, m, e, (look && look.robe) || ME.robe, (look && look.trim) || ME.trim, S && S.w.taht && hooks.tahtLook ? hooks.tahtLook() : SEN);
+    ctx.fillStyle = `rgba(4,2,6,${clamp01((e - RUYA_T + 1.6) / 1.1)})`; ctx.fillRect(0, 0, w, h);
     return;
   }
   ctx.fillStyle = "#050206"; ctx.fillRect(0, 0, w, h);
-  // karanlıkta "z" harfleri
-  if (e < 6.5) for (let i = 0; i < 3; i++) {
-    const k = ((e - 4.2) * 0.6 + i / 3) % 1;
-    ctx.fillStyle = `rgba(232,194,122,${0.5 * Math.sin(k * Math.PI)})`; ctx.font = _t`600 ${Math.round(sMin * (0.05 + k * 0.04))}px "Cormorant Garamond", serif`;
-    ctx.fillText("z", w * 0.55 + k * sMin * 0.15, h * 0.62 - k * sMin * 0.25);
-  }
-  if (e < 5.2) return;
+  if (hooks.uykuBitti) hooks.uykuBitti();
+  if (e < RUYA_T) return;
   // rüya (ya da rüyasız, deliksiz bir uyku)
-  const a = ease((e - 5.2) / 1.6);
+  const a = ease((e - RUYA_T) / 1.6);
   ctx.save(); ctx.globalAlpha = a;
-  drawDream(ctx, w, h, dream, e - 5.2, look, ex);
+  drawDream(ctx, w, h, dream, e - RUYA_T, look, ex);
   ctx.restore();
 }
 

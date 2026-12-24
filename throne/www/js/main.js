@@ -66,7 +66,7 @@ import { hitPlace } from "./map.js";
 import { drawCourtyard } from "./art2.js";
 import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
-import { drawSleep } from "./anim.js";
+import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
 import { kayitYuzu } from "./sehzadesec.js";
 import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
@@ -625,15 +625,15 @@ if (window.ResizeObserver && document.getElementById("top")) new ResizeObserver(
 let sleepT0 = 0, sleepT = 0;
 function sleepFrame(now) {
   const ov = $("busyov");
-  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
+  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; if (hooks.uykuBitti) hooks.uykuBitti(); ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
   if (!sleepT0) { sleepT0 = now; ov.classList.add("sleep"); }
   if (now - sleepT < 33) return; sleepT = now;
   const e = (now - sleepT0) / 1000;
-  const ph = e < 3.6 ? "p-yatis" : e < 5.2 ? "p-karanlik" : "p-ruya";
+  const ph = e < RUYA_T - 1 ? "p-yatis" : e < RUYA_T ? "p-karanlik" : "p-ruya";
   if (!ov.classList.contains(ph)) { ov.classList.remove("p-yatis", "p-karanlik", "p-ruya"); ov.classList.add(ph); }
   const note = $("bo-note"), cap = dreamCaption(R.dream);
   if (note.dataset.dream !== cap) note.dataset.dream = cap;
-  const rd = ruyaAdim(e > 5.2 ? R.dream : null, e - 5.2);
+  const rd = ruyaAdim(e > RUYA_T ? R.dream : null, e - RUYA_T);
   paint($("bo-art"), (ctx, w, h) => { drawSleep(ctx, w, h, mod(), e, playerLook(), R.dream, { horse: horseDraw(), ...rd }); ruyaCiz(ctx, w, h); });
 }
 

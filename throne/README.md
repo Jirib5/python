@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.6.3: Uyuyan şehzade
+
+- **Uyuyan şehzade yeniden çizildi:** sağ yanına yatıyor, eli yanağının altında, nefes alıyor; gözleri ağır ağır kapanıyor, yorgan bedeninin kıvrımını izliyor. Mum sönünce yüzüne ay ışığı vuruyor.
+- Dört şehzade de kendi yüzüyle, padişah olunca bıyığı ve sakalıyla uyuyor. Odadaki uyuyan ve şifahanedeki hastalar da aynı çizimle.
+- "Erken kalk" düğmesi artık yatağa uzanırken de görünüyor. Kod: `uyuyan.js`, `hareket.js` (hooks.uyku).
+
 ## 2.6.2: Şehirde şehzadenin düşünceleri
 
 - **Şehirde şehzadenin düşünceleri:** çarşıya, Ulu Cami'ye ve kervansaraya ilk gelişte yerin tanıtımı ve şehzadenin aklından geçen söz artık görünüyor.

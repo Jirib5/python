@@ -234,7 +234,7 @@ export async function sleep(minutes) {
   // önce yatağa uzanırsın ve oda kararır (birkaç saniye), sonra uyku hızla akar, rüya görürsün
   R.sleepWoke = false;
   const first = Math.min(10, minutes);
-  await spend(first, first / 5.4);
+  await spend(first, first / 7.2);
   if (!R.sleepWoke && minutes > first) await spend(minutes - first, Math.max(30, (minutes - first) / 9));
   const slept = S.t - bedAt;
   setState("uyanik");

@@ -132,6 +132,7 @@ function govdeOlcu(s, sh, top, kadin) {
   return { jx, jy, r, n, yt };
 }
 
+export { face as yuzCiz };
 function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   const ink = "#2a160c", lw = Math.max(1.2, r * 0.07);
   // göz kırpma: birkaç saniyede bir

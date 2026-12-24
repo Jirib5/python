@@ -866,7 +866,9 @@ h2.sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(9
 #busyov.sleep { background: #050206; }
 #busyov.sleep #bo-art { display: block; }
 #busyov .bo { position: relative; z-index: 1; transition: opacity .8s, transform .8s; }
-#busyov.sleep.p-yatis .bo { opacity: 0; }
+#busyov.sleep.p-yatis .bo { position: static; }
+#busyov.sleep.p-yatis .bo > :not(#bo-wake) { visibility: hidden; }
+#busyov.sleep.p-yatis .bo > #bo-wake { position: absolute; right: 14px; bottom: 14px; }
 #busyov.sleep.p-ruya { place-items: start center; touch-action: none; user-select: none; -webkit-user-select: none; padding-top: 10px; }
 #busyov.sleep.p-ruya .bo { position: static; transform: none; opacity: .92; text-shadow: 0 2px 12px #000; pointer-events: none; }
 #busyov.sleep.p-ruya .bo > * { position: relative; z-index: 1; }
