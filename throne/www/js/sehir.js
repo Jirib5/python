@@ -171,7 +171,9 @@ const YUK = [
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
   const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
-  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; placeIntro("sehir_" + id); sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  // yer kartı varınca çıkar: yürürken ya da sahne açılırken konan kart görülmeden silinir
+  const kart = (id, ms = 0) => setTimeout(() => { if (R.scene === sc && spot === id) placeIntro("sehir_" + id); }, ms);
   const T = id => S.p.traits[id] || 0;
   const goBack = async () => {
     if (sc.busy || back) return; back = true;
@@ -184,7 +186,7 @@ SCENES.sehir = () => {
   const walkTo = id => async () => {
     setSpot(id);   // gideceğin yerin sokağında yürürken görünürsün
     const r = await sc.run({ title: _t("Şehirde yürüyorsun"), mode: "yuru", minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
-    sc.setText(intro()); void r; sc.menu();
+    sc.setText(intro()); void r; sc.menu(); kart(id);
   };
   const intro = () => {
     const m = mod();
@@ -209,7 +211,7 @@ SCENES.sehir = () => {
     if (sc.busy || back || warned || mod() < SEHIR_UNTIL) return;
     warned = true; sc.setText(WARN); sc.menu();
   };
-  sc.enter = () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); setTimeout(firstIntro, 400); };
+  sc.enter = () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); kart("carsi", 500); setTimeout(firstIntro, 400); };
 
   // ---------------------------------------------------------- çarşı
   function carsiChoices() {

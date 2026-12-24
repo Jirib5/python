@@ -28,6 +28,8 @@ const LINES = {
 
 const seen = () => (S.w.introSeen ||= {}), dusSeen = () => (S.w.dusunSeen ||= {});
 
+// küçük ekranda bildirim kartın üstüne binerse kart, bildirim gidene kadar bekler
+const ortulu = el => { const r = el.getBoundingClientRect(); return [...document.querySelectorAll("#toasts .toast")].some(t => { const q = t.getBoundingClientRect(); return q.height > 0 && q.bottom > r.top + 6 && q.top < r.bottom - 6 && q.right > r.left && q.left < r.right; }); };
 // key: yer kimliği. Kartta önce yerin havası, sonra şehzadenin aklından geçen (huydusun.js) okunur. Düşünce okunmadan iş başlarsa bir sonraki gelişte çıkar.
 export function placeIntro(key) {
   if (!S) return;
@@ -36,7 +38,7 @@ export function placeIntro(key) {
   art.querySelectorAll(".pintro").forEach(e => e.remove());
   const el = document.createElement("div"); el.setAttribute("role", "status");
   const dusunce = () => { el.className = "pintro dus"; el.innerHTML = `<div class="pi-d"${kendiStil()}><img alt="" src="${kendiYuz()}"><div>${kendiEtiket()}<p>“${esc(dus)}”</p></div></div>`; };
-  if (ilk) { seen()[key] = 1; el.className = "pintro"; el.innerHTML = `<p>${esc(LINES[key])}</p>`; } else dusunce();
+  if (ilk) { el.className = "pintro"; el.innerHTML = `<p>${esc(LINES[key])}</p>`; } else dusunce();
   art.appendChild(el);
   let sira = ilk ? 0 : 1, ms = 0;
   const off = () => { clearInterval(iv); el.classList.add("out"); setTimeout(() => el.remove(), 700); };
@@ -45,9 +47,9 @@ export function placeIntro(key) {
   const iv = setInterval(() => {
     const sc = R.scene; if (!el.isConnected) return clearInterval(iv);
     if (!sc || sc.anim || sc.busy || sc.speaker && sc.speaker !== kim || document.querySelector("#story.dlg-play")) return off();
-    if (hooks.mesgul && hooks.mesgul() || document.querySelector(".iz")) return;
+    if (hooks.mesgul && hooks.mesgul() || document.querySelector(".iz") || ortulu(el)) return;
     ms += 200;
-    if (sira && ms >= 1400) dusSeen()[key] = 1;
+    if (ms >= 1400) (sira ? dusSeen() : seen())[key] = 1;
     if (sira ? ms < 6000 : ms < (dus ? 4800 : 6500)) return;
     if (sira || !dus) return off();
     sira = 1; ms = -300; el.classList.add("gec"); setTimeout(() => el.isConnected && dusunce(), 260);
