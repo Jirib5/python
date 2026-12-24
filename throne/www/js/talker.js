@@ -140,8 +140,8 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   const Y = L.yuz, GZ = L.gz || { w: 1, h: 1, eg: 0, kr: 0 }, ex = r * 0.38 * (Y ? 0.4 + Y.g * 0.6 : 1), ey = y - r * 0.08;
   zulf(ctx, x, y, r, L, lw); if (L.cil || L.al) izler(ctx, x, y, r, { ...L, yara: false }, ey, ex);
   // Göz biçimi ifadeye göre (1.15): o = açıklık, tilt = göz eğimi (öfkede iç uç iner, hüzünde dış uç), low = gülen gözün alt kapağı,
-  // side = bakış yönü, up = yukarı bakış, asym = şüphede bir göz daha kısık
-  const EY = { ofkeli: { o: 0.62, tilt: 0.22 }, saskin: { o: 1.35, iris: 0.8 }, uzgun: { o: 0.78, tilt: -0.24, up: -0.03 }, supheli: { o: 0.72, asym: 0.55, side: 0.06 },
+  // side = bakış yönü, up = yukarı bakış, asym = şüphede inik kaşın gözü kısık
+  const EY = { ofkeli: { o: 0.62, tilt: 0.22 }, saskin: { o: 1.35, iris: 0.8 }, uzgun: { o: 0.78, tilt: -0.24, up: -0.03 }, supheli: { o: 0.98, asym: 0.6, side: 0.06 },
     mutlu: { o: 0.78, low: 0.55 }, endiseli: { o: 1.12, tilt: -0.1 }, duygulu: { o: 0.92, low: 0.4, tilt: -0.12 }, sogukkanli: { o: 0.7 }, gururlu: { o: 0.78, up: -0.015 }, dusunceli: { o: 0.92, side: 0.05, up: -0.035 } }[expr] || { o: 1 };
   const kor = F.goz === "kor", look = kor ? 0 : (F.gaze ? F.gaze * 0.07 : bakis(t, seed) * 0.05) * r + (EY.side || 0) * r;   // görmeyen göz kimseyi izlemez, irisi bulutludur
   if (F.goz === "kapali") for (const sgn of [-1, 1]) {   // kapalı göz: kapak iner, kirpik çizgisi aşağı kavis yapar
@@ -151,7 +151,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
     ctx.strokeStyle = dk(L.skin, 0.74); ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.ellipse(cx, ey - r * 0.01, rw * 0.96, r * 0.1, 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
   }
   else for (const sgn of [-1, 1]) {
-    const o = EY.o * (EY.asym && sgn > 0 ? EY.asym : 1), rw = r * 0.17 * GZ.w, rh = r * 0.11 * o * blink * GZ.h, rot = -sgn * ((EY.tilt || 0) * 0.6 + GZ.eg), cx = x + sgn * ex;
+    const o = EY.o * (EY.asym && sgn < 0 ? EY.asym : 1), rw = r * 0.17 * GZ.w, rh = r * 0.11 * o * blink * GZ.h, rot = -sgn * ((EY.tilt || 0) * 0.6 + GZ.eg), cx = x + sgn * ex;
     const eye = () => { ctx.beginPath(); ctx.ellipse(cx, ey, rw, Math.max(0.6, rh), rot, 0, TAU); };
     eye(); ctx.fillStyle = "#fbf6ee"; ctx.fill();
     if (blink > 0.3) {   // renkli iris, koyu kenar, ortada göz bebeği ve ışık; göz kısıldıkça kapak irisi keser
@@ -170,14 +170,14 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
     if (o > 1.1) { ctx.strokeStyle = dk(L.skin, 0.75); ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.ellipse(cx, ey - rh * 0.3, rw * 1.05, rh * 1.15, rot, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
   }
   // kaşlar ifadeye göre: [0]>0 iç uçlar iner (öfke), <0 kalkar (endişe); [1] yükseklik; [2] kavis
-  const brow = { ofkeli: [0.3, 0.05, -0.02], endiseli: [-0.26, -0.04, 0.02], duygulu: [-0.2, -0.05, 0.04], uzgun: [-0.32, 0, 0.03], saskin: [0, -0.16, 0.08], supheli: [0.14, 0.02, 0], mutlu: [-0.04, -0.06, 0.05], gururlu: [-0.02, -0.04, 0.03], sogukkanli: [0.06, 0.01, 0], dusunceli: [-0.1, -0.03, 0.02] }[expr] || [-0.04, -0.04, 0.02];
+  const brow = { ofkeli: [0.3, 0.05, -0.02], endiseli: [-0.26, -0.04, 0.02], duygulu: [-0.2, -0.05, 0.04], uzgun: [-0.32, 0, 0.03], saskin: [0, -0.16, 0.08], supheli: [0.15, 0.02, 0], mutlu: [-0.04, -0.06, 0.05], gururlu: [-0.02, -0.04, 0.03], sogukkanli: [0.06, 0.01, 0], dusunceli: [-0.1, -0.03, 0.02] }[expr] || [-0.04, -0.04, 0.02];
   ctx.strokeStyle = L.beard && L.age > 55 ? "#bdb6aa" : L.hair || L.beard || ink; ctx.lineWidth = r * 0.07; ctx.lineCap = "round";
   for (const sgn of [-1, 1]) {
-    const lift = expr === "supheli" && sgn > 0 ? -0.08 : 0;   // şüphede bir kaş havada
-    const by = ey - r * 0.22 + (brow[1] + lift) * r, ix0 = x + sgn * ex - sgn * r * 0.16, ix1 = x + sgn * ex + sgn * r * 0.17;
-    const iy0 = by + brow[0] * r * 0.5, iy1 = by - brow[0] * r * 0.5;
-    if (L.ks) { const K = L.ks, u = (K.u - 1) * r * 0.17, q = (K.al || 0) * r - (GZ.h > 1.15 ? r * 0.035 : 0); kas(ctx, L.age > 36 && L.beard ? L.beard : L.brow || ink, ix0 - sgn * u * 0.5, iy0 + q + K.eg * r * 0.34, ix1 + sgn * u, iy1 + q - K.eg * r * 0.34, r * K.w * 1.35, ((brow[2] || 0) + K.y) * r); continue; }
-    ctx.beginPath(); ctx.moveTo(ix0, iy0); ctx.quadraticCurveTo((ix0 + ix1) / 2, (iy0 + iy1) / 2 - (brow[2] || 0) * r, ix1, iy1); ctx.stroke();
+    const [be, bh, bk] = expr === "supheli" && sgn > 0 ? [-0.02, -0.13, 0.07] : brow;   // şüphede bir kaş inik, öteki kavislenip havaya kalkar
+    const by = ey - r * 0.22 + bh * r, ix0 = x + sgn * ex - sgn * r * 0.16, ix1 = x + sgn * ex + sgn * r * 0.17;
+    const iy0 = by + be * r * 0.5, iy1 = by - be * r * 0.5;
+    if (L.ks) { const K = L.ks, u = (K.u - 1) * r * 0.17, q = (K.al || 0) * r - (GZ.h > 1.15 ? r * 0.035 : 0); kas(ctx, L.age > 36 && L.beard ? L.beard : L.brow || ink, ix0 - sgn * u * 0.5, iy0 + q + K.eg * r * 0.34, ix1 + sgn * u, iy1 + q - K.eg * r * 0.34, r * K.w * 1.35, ((bk || 0) + K.y) * r); continue; }
+    ctx.beginPath(); ctx.moveTo(ix0, iy0); ctx.quadraticCurveTo((ix0 + ix1) / 2, (iy0 + iy1) / 2 - (bk || 0) * r, ix1, iy1); ctx.stroke();
   }
   // alın ve yüz çizgileri: duygu yazıyla değil yüzle anlaşılsın
   ctx.strokeStyle = dk(L.skin, 0.72); ctx.lineWidth = lw * 0.55;
@@ -197,7 +197,7 @@ function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   if (expr === "mutlu" || expr === "duygulu" || expr === "ofkeli" || L.woman) { E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x - r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); E(ctx, expr === "ofkeli" ? "rgba(200,60,50,.25)" : "rgba(220,110,100,.22)", x + r * 0.55, y + r * 0.3, r * 0.16, r * 0.1); }
   // ağız: konuşurken açılıp kapanır
   const open = talk > 0 ? agiz(t, seed) * Math.min(1, talk * 1.6) : 0;
-  const DD = L.dd, smile = ({ mutlu: 0.16, duygulu: 0.1, gururlu: 0.07, ofkeli: -0.1, uzgun: -0.13, endiseli: -0.06, saskin: 0, supheli: -0.03, sogukkanli: 0, dusunceli: -0.01 }[expr] ?? 0.03) + (DD && DD.gul || 0);
+  const DD = L.dd, smile = ({ mutlu: 0.16, duygulu: 0.1, gururlu: 0.07, ofkeli: -0.1, uzgun: -0.13, endiseli: -0.06, saskin: 0, supheli: -0.015, sogukkanli: 0, dusunceli: -0.01 }[expr] ?? 0.03) + (DD && DD.gul || 0);
   const my = y + r * (0.55 + (Y ? (Y.y - 1) * 0.6 : 0)), mw = r * (expr === "saskin" ? 0.16 : 0.3) * (DD ? DD.w : 1);
   // sakal: şakaktan inen favoriler, çene boyunca dolgun ve ucu yuvarlak; yanaklar ve dudak çevresi açık kalır.
   // Ağız açıldıkça çene ve sakalın ucu biraz aşağı iner (takma gibi durmasın)

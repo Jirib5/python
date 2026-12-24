@@ -19,6 +19,7 @@ import "./arcs.js";
 import "./sokollu.js";
 import "./events.js";
 import "./huyolay.js";   // dört şehzadenin olaylardaki kendi cevapları
+import "./huysohbet.js";   // dört şehzadenin saraydakilerle kendi sohbetleri
 import { weatherOf } from "./calendar.js";
 import { ambience } from "./ambience.js";
 import "./placeintro.js";

@@ -199,6 +199,7 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 .saltanat body:has(#rw-cihan:not([hidden])) #modal.rwm .box { padding-top: calc(14px + var(--st, 0px)); padding-left: calc(16px + var(--sl, 0px)); }
 /* yatay telefonda "bunu hatırlayacak" işareti seçeneklerin değil resmin üstünde çıkar */
 @media (orientation: landscape) and (max-height: 520px) { body:has(#scene:not([hidden]):not(.asking)) .iz { left: 23%; bottom: 12px; width: max-content; max-width: 42%; } }
+@media (orientation: landscape) and (max-height: 520px) { #toasts { transition: bottom .25s; } html:not(.realm-on) body:has(#story.dlg-play):has(.iz) #toasts { bottom: calc(74px + var(--sb, 0px)) !important; } }   /* "bunu hatırlayacak" ile bildirim üst üste binmez, bildirim onun üstünde durur */
 /* 2.2.1: tersane ve eyalet çubukları aynı hizada başlar ("Complaints" öbürlerinden uzun) */
 :is(.tn, .vl) .al-o { grid-template-columns: 20px minmax(76px, auto) 1fr; }
 .pn-trt small { flex-basis: 78px; white-space: normal; line-height: 1.12; }

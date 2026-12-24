@@ -136,7 +136,7 @@ export function makeScene(def) {
     const parts = splitNarr(t), g = $("sc-gains");
     // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
     dialogReset();
-    const raw = String(t || "").split(/\n{2,}/).filter(p => !SIDE.test(p.trim()) && !/^(İpucu|Kritik|Öğrendin|Clue|Critical|Learned):/.test(p.trim())).slice(-4).join("\n\n");
+    const raw = String(t || "").split(/\n{2,}/).filter(p => !SIDE.test(p.trim()) && !/^(İpucu|Kritik|Öğrendin|Clue|Critical|Learned):/.test(p.trim())).slice(sc.tamSoz ? 0 : -4).join("\n\n");
     const kim = sc.speaker || sc.olayKim || null; sc.olayKim = null;   // olayKim: olayın son sayfasında da olayın kişisi konuşur
     const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, kim && { id: kim, ad: kisiAdi(kim) }, sc.lastSocial ? 0.2 : 0.6, kisiAdi);
     if (dl) {
@@ -179,8 +179,8 @@ export function makeScene(def) {
     const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
       + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket() : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
-    // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye) listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
-    const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : 2;
+    // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye), sonra şehzadenin kendi sözü listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
+    const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : c.kendi ? 1.5 : 2;
     const dizi = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]), yarim = dizi.filter(([c]) => !genis(c)); if (yarim.length % 2) tekKalan = yarim[yarim.length - 1][0];
     const acts = dizi.map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
     list.forEach((c, i) => { if (isExit(c)) exits.push(one(c, i, true)); });
