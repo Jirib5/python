@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.9.1: Bugün göstergeleri
+
+- **"Bugün" sayfası:** Altta o an en çok ilgi isteyen üç şey resmi ve çubuğuyla duruyor (halk, yeniçeri, divan, hazine, ambar). Dokununca kendi sayfası açılıyor.
+- **Düzeltme:** Bildirimler Saray ve İmar sayfalarında düğmelerin üstüne binmiyor; resmin üst kenarında çıkıyor.
+
 ## 2.9.0: Çarşı teftişi
 
 - **Çarşı teftişi (padişahlık):** "Kılık değiştirip şehre in" artık elle oynanıyor. Üç tezgâhta esnafı kendi gerçek ölçünle yokluyorsun: dirhemi kefeye koy, arşını yanına uzat, kaşığı bala daldır, akçeyi üst üste getir. Dürüstse geç, hileliyse yüzüğünü göster: kılığın düşer, çarşı diz çöker. Dürüst adamı suçlarsan şanın düşer. Yazılı tebdil olayları bir sonraki çıkışta sürüyor.

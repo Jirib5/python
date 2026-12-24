@@ -107,7 +107,17 @@ export function bugunHtml(g, ozet) {
   return (ozet ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "")
     + `<div class="card evc"><div class="sd-bas"><h3>${esc(_t("Bugün sarayda"))}</h3>${sira ? `<button type="button" class="b s" data-rw="birak">📜 ${esc(_t("Sadrazama bırak"))}</button>` : ""}</div>
       ${is || acil || oneri ? `<ul class="evl">${is}</ul><ul class="evl sd-ac">${acil}${oneri}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}
-      ${S.halletti.length ? `<details class="sd-h"><summary>${esc(_t("Sadrazam halletti"))} · ${S.halletti.length}</summary>${S.halletti.map(h => `<p>${h.i} <b>${esc(h.t)}</b> <span>${esc(h.c)}</span></p>`).join("")}</details>` : ""}</div>`;
+      ${S.halletti.length ? `<details class="sd-h"><summary>${esc(_t("Sadrazam halletti"))} · ${S.halletti.length}</summary>${S.halletti.map(h => `<p>${h.i} <b>${esc(h.t)}</b> <span>${esc(h.c)}</span></p>`).join("")}</details>` : ""}</div>`
+    + (S.l.length < 3 ? `<div class="sd-iz sd-goz">${gozdekiler(g)}</div>` : "");
+}
+// "Bugün"ün altı: o an en zayıf üç şey, resmi ve çubuğuyla. Dokununca kendi sayfası açılır
+function gozdekiler(g) {
+  const C = g.court, k = g.c[g.player], net = income(g, g.player) - upkeep(g, g.player), P = alivePashas(g), H = C.adl && C.adl.k ? Object.values(C.adl.k) : [], ort = (a, y) => a.length ? a.reduce((x, z) => x + z, 0) / a.length : y;
+  const kus = P.filter(id => C.p[id].sad < 30).length, halk = ort(H, 50), divan = ort(P.map(id => C.p[id].sad), 50), amb = C.mev ? C.mev.ambar : null;
+  const L = [[halk, "⚖", _t("Halk"), "halk", Math.round(halk), halk < 35], [C.disiplin, "🛡", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), C.disiplin < 35], [divan, "🏛", _t("Divan"), "court", kus ? "😠 " + kus : P.length, kus > 0],
+    [Math.min(100, k.gold / 30 + (net < 0 ? -30 : 0)), "🪙", _t("Hazine"), "finance", fmtN(k.gold), net < 0]];
+  if (amb != null) L.push([Math.min(100, amb / 12 * 100), "🌾", _t("Ambar"), "mevsim", num1(amb), amb < 5]);
+  return L.sort((a, b) => (b[5] - a[5]) || a[0] - b[0]).slice(0, 3).map(([p, i, ad, act, v, uyar]) => kutu(i, ad, act, v, { p: Math.max(0, p), uyar })).join("");
 }
 export function gorevHtml(g) {
   const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), top = Math.max(1, m + Math.max(0, 1622 * 12 + 11 - (g.y * 12 + g.m))), k = m / top;

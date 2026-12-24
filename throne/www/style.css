@@ -3356,3 +3356,13 @@ html.big #kl-kagit p { font-size: 17.5px; }
 .arz .al-d { flex: 1 1 88px; min-height: 44px; padding-inline: 8px; } .arz .az-k .al-d { flex-basis: 76px; font-size: 13px; } .arz .al-d.kb-kan { background: rgba(150,16,24,.35); box-shadow: inset 0 0 0 1px rgba(255,110,90,.55); }
 .arz :is(.rw-spy, .rw-warn, .pn-tags) { margin: 0; font-size: 12.5px; line-height: 1.32; }
 .arz .az-o i { background: linear-gradient(var(--r), var(--r)) 0 0 / var(--k) 100% no-repeat rgba(255,255,255,.13); }
+/* 2.9.1: Saray ve İmar sayfasında bildirim düğmeleri örtmez, resmin üst kenarında durur; dokunuşu da yutmaz */
+@media (orientation: portrait) { html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])):not(:has(#rw-cihan:not([hidden]))) #toasts { bottom: auto !important; top: calc(112px + var(--st, 0px)) !important; } }
+@media (orientation: landscape) { html.saltanat body:has(#realm[data-sek="imar"]):not(:has(#rw-cihan:not([hidden]))) #toasts { bottom: auto !important; top: calc(82px + var(--st, 0px)) !important; } }
+html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])) #toasts .toast { pointer-events: none; }
+/* 2.9.1: "Bugün"ün altındaki üç gösterge yan yana */
+#realm .sd-iz.sd-goz { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.saltanat #rw-sayfa .sd-goz .sd-k { min-width: 0; width: 100%; aspect-ratio: auto; height: 88px; min-height: 0; }
+.saltanat #rw-sayfa .sd-goz .sd-k span { position: static; }
+.saltanat #rw-sayfa .sd-goz .sd-k span b { position: absolute; left: 9px; right: 6px; bottom: 9px; font-size: 16px; line-height: 1.1; white-space: nowrap; text-align: left; }
+.saltanat #rw-sayfa .sd-goz .sd-k span em { position: absolute; right: 7px; top: 6px; margin: 0; padding: 1px 8px; border-radius: 10px; background: rgba(14, 5, 8, .72); font-size: 14px; }
