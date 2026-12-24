@@ -108,6 +108,9 @@ const TEB = [
       { t: _t("Keseyi at, uzaklaş"), fx: g => { g.court.nizam = clamp(g.court.nizam - 1, 0, 100); return _t("Kese yere düştü, eşkıya kaçtı. Sarayın kapısına vardığında İstanbul'un geceleri senin için başka bir şey ifade ediyordu."); } },
     ] }),
 ];
+// tebdil hakkı: çift çıkışlarda çarşı teftişi (narh.js), teklerde yazılı olay
+export const narhSirasi = g => { const A = ensureAh(g); return !!A && monthIdx(g) - A.tebdil >= 6 && A.tebN % 2 === 0; };
+export function narhBasla(g) { const A = ensureAh(g); A.tebdil = monthIdx(g); A.tebN++; }
 export function tebdilScene(g) {
   const A = ensureAh(g), now = monthIdx(g);
   if (now - A.tebdil < 6) return { err: _t("Tebdil-i kıyafet sık olmaz; saray fark eder. Biraz bekle.") };

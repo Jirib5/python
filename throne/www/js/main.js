@@ -457,7 +457,7 @@ for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) do
 // tam ekran sahnenin kimliği → arka planı ve (varsa) sahnenin kendi saati
 const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"], ["gr", ""], ["gl", "golge", 1380], ["gk", "avlu", 1320], ["hz", "huzur"],
   ["yb", "sarnic", 1380], ["tt", "meydan", 720], ["ob", "kir", 960], ["sv", "koru", 600], ["mh", "mahya", 1290], ["kt", "kusatma", 720], ["my", "ordugah", 600], ["cs", "ordugah", 1380], ["kn", "gokte", 700], ["kc", "damlar", 1380], ["zh", "golge", 1290],
-  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["kk", "karagoz", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["yg", "yangin", 1380], ["sl", "huzur"]];
+  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["kk", "karagoz", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["nr", "sehir_carsi", 1200], ["yg", "yangin", 1380], ["sl", "huzur"]];
 function updateAmbient() {
   // ana menü ve saltanat ekranlarının da kendi arka planı var; yolda ve uykuda susar
   if (!$("title").hidden) return ambience("baslik", 1080, 5, "acik");

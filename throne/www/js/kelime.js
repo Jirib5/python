@@ -246,6 +246,8 @@ function ac(e) {
 // ipucu okunan yazının üstünü örtmez: kutunun üst kenarının dışına, yer yoksa altına konur (ikisi de dar ise kelimenin üstünde kalır)
 function kenaraKoy(kap) {
   const k = (kap.closest("[role=dialog]") || kap).getBoundingClientRect(), y = kagit.offsetHeight, g = kagit.offsetWidth;
+  const rs = kap.closest("#scene") && document.querySelector("#scene .art"), q = rs && rs.offsetParent ? rs.getBoundingClientRect() : null;   // odada: adı ve Ayrıl düğmesini örtmesin, resmin üst köşesine
+  if (q && q.width > g + 20 && q.height > y + 60) { const yan = q.width > g + 100; kagit.style.top = Math.max(8, q.top) + (yan ? 8 : 46) + "px"; kagit.style.left = Math.max(10, q.right - g - 10) + "px"; kagit.classList.add("ucsuz"); return; }
   const bar = document.querySelector("#rw-ust"), tavan = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + 2 : 8;   // padişahlıkta saat ve altın örtülmesin
   const nav = document.querySelector("#rw-nav"), nr = nav && nav.offsetParent ? nav.getBoundingClientRect() : null, taban = nr && nr.width > nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
   const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) return;

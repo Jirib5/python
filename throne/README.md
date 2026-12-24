@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.9.0: Çarşı teftişi
+
+- **Çarşı teftişi (padişahlık):** "Kılık değiştirip şehre in" artık elle oynanıyor. Üç tezgâhta esnafı kendi gerçek ölçünle yokluyorsun: dirhemi kefeye koy, arşını yanına uzat, kaşığı bala daldır, akçeyi üst üste getir. Dürüstse geç, hileliyse yüzüğünü göster: kılığın düşer, çarşı diz çöker. Dürüst adamı suçlarsan şanın düşer. Yazılı tebdil olayları bir sonraki çıkışta sürüyor.
+- **Düzeltme:** "Noktalı kelimeye dokun" ipucu odanın adını ve "Ayrıl" düğmesini örtmüyor; resmin köşesinde çıkıyor.
+
 ## 2.8.0: Kuklacı sırrı ve akşam ışığı
 
 - **Yeni sır, Kuklacı:** 10. günden sonra bir gece avluda sahipsiz bir kukla arabası duruyor. İpli kuklalar üstüne yürüyor; parmağını iplerin üstünden çekip kesiyorsun. İpi kesilen kol sarkıyor, hepsi kesilen kukla yığılıyor. İkinci gece tel ipler ve altın ipli bir dost, üçüncü gece kuklacının dev elleri geliyor. Üç ayrı son.
