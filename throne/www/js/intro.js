@@ -104,25 +104,28 @@ function nameStep(next, back) {
 }
 
 const CRAWL = [
-  ["big", _t("1566 güzü.")],
-  ["", _t("Devletler de insanlar gibidir: doğar, büyür, yükselir; sonra yaşlanır ve ölür.")],
-  ["", _t("Osmanlı Devleti bugün, üç kıtaya yayılmış, gücünün doruğunda. Ama zirve, inişin başladığı yerdir.")],
-  ["", _t("Yaşlılığın ilk izleri görünüyor: hazine her yıl biraz daha boşalıyor, yeniçeri huzursuz, sipahi yoksullaşıyor; şehzadeler birbirine kılıç biliyor.")],
-  ["", _t("Devleti zirveye taşıyan padişah da yaşlandı. Kanuni Sultan Süleyman, yetmiş bir yaşında, son seferinde: Zigetvar önlerinde.")],
-  ["gap", ""],
-  ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
+  ["big", _t("1566 güzü")],
+  ["", _t("Bir devlet de insan gibidir: *doğar, büyür, güçlenir*; sonra yaşlanır.")],
+  ["", _t("Osmanlı bugün *üç kıtada* hüküm sürüyor. Bundan yukarısı yok. Zirvenin ardında yalnızca iniş vardır.")],
+  ["", _t("İlk çatlaklar belirdi. Hazine her yıl biraz daha boşalıyor, yeniçeri homurdanıyor, sipahi yoksullaşıyor. Şehzadeler birbirinden korkuyor.")],
+  ["", _t("*Kanuni Sultan Süleyman* yetmiş bir yaşında, yine seferde. Ordusu Zigetvar surlarının önünde.")],
+  ["sus", ""],
+  ["", _t("Sen, *Şehzade Selim'in* küçük oğlusun. Kütahya'da, babanın sarayında büyüyorsun.")],
   ["ben", ""],
-  ["", _t("Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç talimi yap. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz.")],
-  ["", _t("Her şeyi dene. Hata yapmaktan korkma.")],
-  ["gap", ""],
-  ["red", _t("Ama saray hiçbir zaman uzun süre aynı kalmaz.")],
-  ["", _t("Ve bir gün, çökmekte olan bu devleti ayakta tutup tutamayacağın, senin kararlarına kalacak.")],
+  ["", _t("Önünde dersler, talimler, atlar, dostluklar ve sırlar var. Neyi öğrendiğin, kime güvendiğin bir gün karşına çıkacak.")],
+  ["sus", ""],
+  ["red", _t("Saray uzun süre aynı kalmaz.")],
+  ["", _t("Bir gün bu devleti ayakta tutmak sana düşerse…")],
   ["gold", _t("Çöküşü durdurabilir misin?")],
 ];
+// iki bölüm arasındaki altın süs ve ekranın dibindeki uyuyan şehir (yalnızca görüntü)
+const SUS = `<div class="ng-sus" aria-hidden="true"><i></i><svg viewBox="0 0 40 24" width="40" height="24"><path d="M20 2c4 4 6 7 6 10s-2 6-6 10c-4-4-6-7-6-10s2-6 6-10z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="12" r="2.4" fill="currentColor"/><path d="M12 12c-3-4-7-4-9 0 2 4 6 4 9 0zM28 12c3-4 7-4 9 0-2 4-6 4-9 0z" fill="currentColor" opacity=".75"/></svg><i></i></div>`;
+const minare = (x, h) => `<path d="M${x - 3} 200V${200 - h}h6V200zM${x - 5} ${200 - h * 0.72}h10v5h-10zM${x - 3} ${200 - h}l3-20 3 20z"/>`, kubbe = (x, y, r) => `<path d="M${x - r} ${y}a${r} ${r * 0.92} 0 0 1 ${2 * r} 0zM${x - 1} ${y - r * 0.9}v-9h2v9z"/>`;
+const UFUK = `<svg class="ng-ufuk" aria-hidden="true" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice"><path d="M0 200V120Q150 78 320 112T640 96T960 110T1200 86V200z" fill="#141a38"/><g fill="#0b0d1f">${kubbe(600, 142, 46)}${kubbe(548, 160, 22)}${kubbe(652, 160, 22)}<path d="M526 200v-42h148v42z"/>${minare(500, 118)}${minare(700, 118)}${kubbe(250, 168, 22)}<path d="M226 200v-34h48v34z"/>${minare(290, 84)}${kubbe(960, 170, 20)}<path d="M938 200v-32h44v32z"/>${minare(922, 80)}${Array.from({ length: 30 }, (_, i) => { const x = i * 41 - 8, h = 14 + (i * 7) % 15; return `<path d="M${x} 200v-${h}l-4-1 14-10h16l14 10-4 1v${h}z"/>`; }).join("")}</g><g fill="#ffc66a">${[66, 148, 352, 396, 470, 760, 806, 884, 1048, 1130].map((x, i) => `<rect x="${x}" y="${186 - (i % 3) * 3}" width="3.4" height="5" style="--g:${i * 0.7}s"/>`).join("")}</g></svg>`;
 function crawl(done, ad) {
   const ov = overlay(); ov.className = "ng-crawl";
-  ov.innerHTML = _t`<div class="ng-stars" aria-hidden="true"></div><div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => `<p class="${k === "ben" ? "" : k}">${esc(k === "ben" ? huy(ad).acilis : t)}</p>`).join("")}</div></div>
-    <button type="button" class="b s ng-skip" id="ng-skip">Geç ▸</button>`;
+  ov.innerHTML = `<div class="ng-stars" aria-hidden="true"></div><div class="ng-stars iki" aria-hidden="true"></div>${UFUK}<div class="ng-roll"><div class="ng-txt">${CRAWL.map(([k, t]) => k === "sus" ? SUS : `<p class="${k === "ben" ? "" : k}">${esc(k === "ben" ? huy(ad).acilis : t).replace(/\*(.+?)\*/g, "<b>$1</b>")}</p>`).join("")}</div></div>
+    <button type="button" class="b s ng-skip" id="ng-skip">${_t("Geç")} ▸</button>`;
   const gec = ov.querySelector("#ng-skip"); let ended = false, durdur = null;
   sound("story");
   const key = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); end(); } };

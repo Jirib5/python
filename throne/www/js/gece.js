@@ -16,8 +16,10 @@ const T = id => S.p.traits[id] || 0;
 const lock = (text, reason) => ({ text, disabled: true, reason });
 
 // ============================================================ hamam
+// resimdeki kuralın aynısı (flat2.js busyH): yıkananlar ve sohbet edenler görünüyorsa dolu
+const hamamDolu = () => { const m = mod(), k = hooks.kimVar && hooks.kimVar("hamam", m); return m >= 360 && m < 1200 && (k && k.acik != null ? k.acik : m >= 390 && m < 1170); };
 const GOSSIP = [
-  _t("Soğuklukta iki çinici ustası peştemallerine sarınmış, fırın sırasını tartışıyor: \"Bu ay lonca yine Bursa'ya iki yüz tabak yollayacak; çamur yetişmez.\""),
+  _t("Köşede iki çinici ustası peştemallerine sarınmış, fırın sırasını tartışıyor: \"Bu ay lonca yine Bursa'ya iki yüz tabak yollayacak; çamur yetişmez.\""),
   _t("Yaşlı bir hacı efendi, Şam yolundaki kervansarayları sayıyor; her birinin suyunu, ekmeğini ayrı ayrı anlatıyor. Kimse sözünü kesmeye cesaret edemiyor."),
   _t("Bir esnaf yanındakine fısıldıyor: \"Kadı efendi dün bir ekmekçiyi eksik tartıdan dükkânının önünde teşhir ettirdi. Bütün çarşı gördü.\""),
   _t("Kapıdaki natır kadın bugün mahallede bir düğün olduğunu söylüyor; gelin hamamı öğleden sonraymış. Tellak homurdanıyor: \"Yine şarkı türkü, yine su biter.\""),
@@ -25,18 +27,19 @@ const GOSSIP = [
   _t("İki sipahi, tımarlarındaki köylerin ürününü kıyaslıyor. Biri \"Bu yıl arpa iyi,\" diyor, öteki \"Bizimkini dolu vurdu\" diye iç çekiyor."),
 ];
 const GOSSIP3 = [
-  _t("Soğuklukta herkes yeni padişahı konuşuyor. Bir esnaf: \"Cülus bahşişi dağıtılınca yeniçeri sakinleşir,\" diyor. \"Sakinleşmezse bizim dükkânlar yanar.\""),
+  _t("Hamamda herkes yeni padişahı konuşuyor. Bir esnaf: \"Cülus bahşişi dağıtılınca yeniçeri sakinleşir,\" diyor. \"Sakinleşmezse bizim dükkânlar yanar.\""),
   _t("Bir kâtip, İstanbul'a giden sandıkları sayıyor: \"Kütahya'dan saraya kırk deve yük gidecekmiş. Bizim hamamın tellakları bile gitmek istiyor.\""),
 ];
 sceneExtras.push((sc, place) => {
   if (place !== "hamam") return null;
   const out = [];
-  out.push(flag("hamam_soz") ? lock(_t("Soğuklukta sohbete kulak ver"), _t("Bugün yeterince dedikodu dinledin."))
-    : { text: _t("Soğuklukta sohbete kulak ver (20 dk)"), fn: async () => {
+  out.push(flag("hamam_soz") ? lock(_t("Sohbet edenlere kulak ver"), _t("Bugün yeterince dedikodu dinledin."))
+    : !hamamDolu() ? lock(_t("Sohbet edenlere kulak ver"), _t("Hamam boş; konuşan kimse yok. Halk sabah altıdan akşam sekize kadar gelir."))
+    : { text: _t("Sohbet edenlere kulak ver (20 dk)"), fn: async () => {
       const r = await sc.run({ title: _t("Sohbete kulak veriyorsun"), minutes: 20, kind: "sosyal", mental: -2, physical: -3, traits: { gozlem: .2, sosyal: .15, siyasi: .05 } });
       setFlag("hamam_soz"); addCounter("hamam_soz");
       const t = pick(ch() >= 3 ? GOSSIP.concat(GOSSIP3, GOSSIP3) : GOSSIP);
-      if (counter("hamam_soz") === 1) journal(_t("Hamamın soğukluğunda halkın ne konuştuğunu dinledin. Saraya gelmeyen haberler orada dolaşıyor."), "gozlem", ["hamam"]);
+      if (counter("hamam_soz") === 1) journal(_t("Hamamda halkın ne konuştuğunu dinledin. Saraya gelmeyen haberler orada dolaşıyor."), "gozlem", ["hamam"]);
       sc.after(t + _t("\n\nKimse seni tanımıyor gibi davranıyor; peştemal herkesi eşitliyor."), r);
     } });
   out.push(flag("hamam_soguk") ? lock(_t("Soğuk suyla yıkan"), _t("Bir kez yeter; ikincisi hasta eder."))

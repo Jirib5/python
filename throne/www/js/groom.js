@@ -55,7 +55,7 @@ export function groomHorse(cv, o = {}) {
   }
   spots.push({ x: HX - HS * 0.36, y: HY - HS * 0.3, r: 13, hp: 1, seed: 3, leg: 1 }, { x: HX + HS * 0.39, y: HY - HS * 0.22, r: 13, hp: 1, seed: 7, leg: 1 });
   // yele düğümleri (baş koordinatlarında)
-  const knots = [0, 2, 4].map(i => ({ lx: HS * (0.125 - i * 0.035), ly: -HS * (0.3 - i * 0.065), hp: 1 }));
+  const knots = [[0.115, -0.3], [-0.01, -0.215], [-0.13, -0.12]].map(([x, y]) => ({ lx: HS * x, ly: HS * y, hp: 1 }));
   const hooves = [-0.36, 0.3, -0.27, 0.39].map(lx => ({ x: HX + HS * lx, y: HY - HS * 0.03, done: false, hold: 0 }));
   const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
   const st = {
@@ -138,7 +138,7 @@ export function groomHorse(cv, o = {}) {
     st.krit++; st.kritAt = st.t; st.kritP = [x, y]; st.kritY = yazi; gonul(4); f && f(); sfx("altin"); titre(25);
     for (let i = 0; i < 16; i++) st.sparks.push({ x: x + (Math.random() - 0.5) * 190, y: y + (Math.random() - 0.5) * 70, life: 0.6 + Math.random() * 0.5 });
   }
-  const basYeri = () => rot([HS * 0.2, -HS * 0.2], nodAt(st.t + st.t0, -st.toss));
+  const basYeri = () => rot([HS * 0.31, -HS * 0.25], nodAt(st.t + st.t0, -st.toss));
   function press(x, y) {
     st.vurus = 0;
     // sinek: dokun, kaçsın
@@ -191,7 +191,7 @@ export function groomHorse(cv, o = {}) {
     // tüyün üstünde kurumuş toz ve çamur (gövdenin siluetiyle kırpılır)
     const coatDirt = (c, hs) => {
       const dull = cur() === "kasagi" ? 1 : cur() === "firca" ? 1 - st.shine : 0;
-      if (dull > 0) for (let i = 0; i < 190; i++) { const u = ((i * 0.6180339) % 1), v = ((i * 0.7548776) % 1), x = (-0.5 + u) * hs, y = (-0.82 + v * 0.4) * hs; if (i % 9 === 0) { const g = c.createRadialGradient(x, y, 2, x, y, 46); g.addColorStop(0, `rgba(140,112,74,${0.3 * dull})`); g.addColorStop(1, "rgba(140,112,74,0)"); c.fillStyle = g; c.fillRect(x - 46, y - 46, 92, 92); } else { c.strokeStyle = `rgba(112,88,56,${0.4 * dull})`; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y + 3); c.stroke(); } }
+      if (dull > 0) for (let i = 0; i < 420; i++) { const u = ((i * 0.6180339) % 1), v = ((i * 0.7548776) % 1), x = (-0.5 + u * 1.36) * hs, y = (-1.12 + v * 0.7) * hs; if (i % 9 === 0) { const g = c.createRadialGradient(x, y, 2, x, y, 46); g.addColorStop(0, `rgba(140,112,74,${0.3 * dull})`); g.addColorStop(1, "rgba(140,112,74,0)"); c.fillStyle = g; c.fillRect(x - 46, y - 46, 92, 92); } else { c.strokeStyle = `rgba(112,88,56,${0.4 * dull})`; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y + 3); c.stroke(); } }
       if (st.step === 0) for (const p of spots) if (!p.leg && p.hp > 0) mud(c, p.x - HX, p.y - HY, p.r * 1.25, p.seed, clamp(p.hp, 0, 1));
     };
     function draw(ctx, w, h) {

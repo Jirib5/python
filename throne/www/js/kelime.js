@@ -201,7 +201,7 @@ function gordu(x, metin) { const k = x.ad + "|" + metin.slice(0, 60); if (gorule
 
 // — metinleri işaretle
 const KAP = "#sc-bubble,#sc-narr,#sc-ask,#m-body,#rw-sayfa,#rwc-x,#rwc-adv,#yer-tanit";
-const ATLA = "button,a,input,select,textarea,summary,label,h1,h2,h3,h4,canvas,svg,script,style,.kl,.bb-who,.bb-n,.st,.kl-liste,[data-act],[data-ch],[data-adv],[role=switch]";
+const ATLA = "button,a,input,select,textarea,summary,label,h1,h2,h3,h4,canvas,svg,script,style,.kl,.bb-who,.bb-gez,.st,.kl-liste,[data-act],[data-ch],[data-adv],[role=switch]";
 const COK = 3;   // bir kutuda en çok üç kelime işaretlenir, yazı boğulmasın
 export function isaretle(kap) {
   let n = kap.querySelectorAll(".kl").length; if (n >= COK) return;

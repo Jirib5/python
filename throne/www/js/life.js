@@ -243,6 +243,11 @@ export const GARDEN_TALK = [
   [_t("Havuzun suyu ne serin."), _t("Dağdan gelir, kardeşim.")],
   [_t("Şehzademiz büyümüş maşallah."), _t("Babasına çekmiş.")],
 ];
+export const HAMAM_TALK = [
+  [_t("Fırına odun yetişmiyor usta."), _t("Bursa'nın çinileri beklesin.")],
+  [_t("Su bugün pek sıcak."), _t("Külhancı odunu bol atmış.")],
+  [_t("Yollar açık mı hemşerim?"), _t("Açık, kervan cumaya varır.")],
+];
 export const YARD_TALK = [
   [_t("Nöbet kaçta değişiyor?"), _t("Akşam ezanından sonra.")],
   [_t("Kılıcını bilemişsin."), _t("Ferhad Ağa görse beğenir mi?")],

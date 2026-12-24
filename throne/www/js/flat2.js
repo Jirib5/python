@@ -5,7 +5,8 @@ import { hat } from "./hat.js";
 // Her mekânda içeride biri iş görür: tellak keseler, hekim havanda döver, aşçıbaşı kazanı karıştırır.
 
 import { bather, lyingBather, tas, kurnaCycle } from "./hamamart.js";
-import { ME, SAHNE } from "./life.js";
+import { ME, SAHNE, HAMAM_TALK } from "./life.js";
+import { speaker } from "./face.js";
 import { uyuyan } from "./uyuyan.js";
 import { SEN } from "./sehzadeler.js";
 import { S, hooks } from "./state.js";
@@ -119,6 +120,16 @@ export function addScenes(SC, H) {
       bather(ctx, tx, ty, ts, { t, dir: td, bend: 0.62, front: [(kx - tx) * td / ts, (ky - ty) / ts], back: [(kx + 40 - tx) * td / ts, (ky + 6 - ty) / ts], frontPose: "fist", backPose: "open", kese: true, pest: "#7a2a5a", pest2: "#f0d890", beard: "#2a1a10", seed: 1, towel: true, skin: "#c8946a" });
       // keselenen sırtta köpük izi
       for (let j = 0; j < 4; j++) E(ctx, "rgba(255,255,255,.55)", 606 + j * 22 + Math.sin(t + j) * 4, 590 + (j % 2) * 4, 8, 3);
+    }
+    // kapı yanındaki alçak mermer sekide karşılıklı oturup konuşan iki kişi: "sohbet edenlere kulak ver" bunları dinler
+    if (busyH) {
+      const sp = speaker(t, 3), sy = 772, ss = 214;
+      R(ctx, "rgba(0,0,0,.12)", 232, sy + 4, 252, 8); R(ctx, "#d6ccb8", 240, sy - ss * 0.24, 236, ss * 0.24, "#a89c82"); R(ctx, "#f6f2ea", 232, sy - ss * 0.24 - 9, 252, 11, "#b8ae98");
+      for (const [i, x, dr, o] of [[0, 296, 1, { pest: "#2f6b55", beard: "#8a8478", seed: 6, skin: "#d9a882" }], [1, 420, -1, { pest: "#a8652a", pest2: "#f4e2b0", beard: "#3a2618", seed: 2, skin: "#cf9a70" }]]) {
+        const on = sp === i, g = on ? Math.sin(t * 2.6) * 0.03 : 0;
+        bather(ctx, x, sy, ss, { t: t + i * 2, dir: dr, sit: true, towel: true, front: on ? [0.21, -0.44 + g] : [0.12, -0.27], back: [-0.1, -0.27], frontPose: "open", backPose: "rest", ...o });
+      }
+      c.talk.push([HAMAM_TALK, [296, sy - ss * 0.82], [420, sy - ss * 0.82], 3]);
     }
     // buhar
     if (open) for (let i = 0; i < 10; i++) { const k = (t * 0.06 + rnd(i)) % 1; E(ctx, `rgba(255,255,255,${0.16 * Math.sin(k * Math.PI)})`, 120 + rnd(i + 9) * 960 + Math.sin(t * 0.5 + i) * 30, 700 - k * 520, 90 + k * 80, 40 + k * 30); }

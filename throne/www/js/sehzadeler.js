@@ -14,7 +14,7 @@ export const SEHZADE = {
   Korkud: {
     skin: "#ecc4a2", sac: "#5e3219", beard: "#6a3a1e", brow: "#5a3018", eye: "#8a6424",
     yuz: { g: 0.94, y: 1.07, c: -0.05, e: 0.01, u: 0.34 }, gz: { w: 1.02, h: 1.08, eg: -0.1, kr: 0 }, ks: { w: 0.075, u: 1.05, y: 0.05, eg: -0.05 }, brn: "ince", dd: { w: 0.94, alt: 0.5 },
-    sr: { w: 1.16, h: 1.14, cap: "#2f6b55", kap: 0.9, serit: "#7fae98", tuy: "ak", tas: "#1f8a5a", kalem: true, uc: true },
+    sr: { w: 1.16, h: 1.14, cap: "#2f6b55", kap: 0.9, serit: "#7fae98", tuy: "ak", tas: "#1f8a5a", kalem: true },
     gen: 0.95, yaka: "kurk", fur: "#6a4a2e", inner: "#f0e4c8", sash: "#c9a25a", shoe: "#7a2a1e",
     robe: "#2f6b55", trim: "#e3c06a", des: "yaprak", taht: { robe: "#1f5a48", trim: "#e8c27a", des: "nar", yaka: "kurk", fur: "#3a261a", inner: "#f3e8cc", sash: "#a8202e" },
     kaftan: _t("Yeşil kutnu kaftan"),
