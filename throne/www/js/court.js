@@ -2,6 +2,7 @@
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
 import { zehirSahne } from "./zehir.js";
 import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
+import { kendiYaz } from "./huysoz.js";
 import { kacisSahne } from "./kacis.js";
 import { tutulmaSahne } from "./tutulma.js";
 import { yanginSec } from "./cibali.js";
@@ -276,10 +277,11 @@ function save(g, id, a, b, txt) {
 
 // ---------- kardeş: Şehzade Murad (şehzade yolu)
 function muradFirst(g) {
-  const love = g.court.rels ? g.court.rels.murad || 30 : 30;
+  // Kütahya sofrasında söylediğin söz (scenes.js futureQuestion) yıllar sonra karşına çıkar: kendi cevabınsa kendi sözünle
+  const ks = (g.court.rels || {}).kardesSoz || "", soz = ks.startsWith("gelecek_") ? kendiYaz(ks) : "";
   return {
     bg: "kardes", t: _t("Ağabeyin Murad"), who: ["sokollu", "valide", "murad"],
-    x: _t("Ocak 1575. Cülus bahşişleri dağıtıldı, Divan sana biat etti. Ama Manisa'da bir şehzade var: ağabeyin Murad. Tahtın asıl varisi sayılan, senden büyük, Anadolu sipahisinin sevdiği şehzade.\n\nFatih Kanunnamesi açık: \"Nizâm-ı âlem için kardeşini katletmek münasiptir.\"") + (love >= 50 ? _t("\n\nKütahya'da bir akşam sofrada \"Ağabeyimin yanında duracağım\" dediğini hatırlıyorsun.") : ""),
+    x: _t("Ocak 1575. Cülus bahşişleri dağıtıldı, Divan sana biat etti. Ama Manisa'da bir şehzade var: ağabeyin Murad. Tahtın asıl varisi sayılan, senden büyük, Anadolu sipahisinin sevdiği şehzade.\n\nFatih Kanunnamesi açık: \"Nizâm-ı âlem için kardeşini katletmek münasiptir.\"") + (soz ? "\n\n" + _t("Kütahya'da bir akşam, sofrada annene söylediğin sözü hatırlıyorsun: ") + soz : ks === "yan" ? _t("\n\nKütahya'da bir akşam sofrada \"Ağabeyimin yanında duracağım\" dediğini hatırlıyorsun.") : ""),
     adv: [["sokollu", _t("Padişahım, iki kılıç bir kına sığmaz. Ama Murad'ı öldürmek Anadolu'yu küstürür. Gözümüzün önünde tutmak da bir yoldur.")], ["valide", _t("Oğlum… İkiniz de benim evladımsınız. Kardeş kanı bu sarayı lanetler. Yalvarırım.")], ["murad", _t("(Manisa'dan gelen mektup) Kardeşim, tahtın mübarek olsun. Ben sana kılıç çekmem. Yeter ki bana da kılıç çekme.")]],
     ch: [
       { t: _t("Kanunu uygula: Murad'ı boğdur"), fx: g => { muradDies(g); fx.unrest(g, 0.04, 12); g.court.flags.valideKirgin = 1; fx.pres(g, 2); return _t("Manisa'ya bostancılar gitti. Kırk gün sonra bir tabut geldi. Valide Sultan seninle bir yıl konuşmadı. Devlet 'tek başlı' kaldı; ama gece rüyanda Kütahya'daki sofrayı görüyorsun."); } },

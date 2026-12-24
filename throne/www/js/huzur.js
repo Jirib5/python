@@ -7,6 +7,7 @@ import { agizSure } from "./sozsure.js";
 import { drawTalker } from "./talker.js";
 import { person } from "./life.js";
 import { simgeSvg } from "./simge.js";
+import { kendiYuz } from "./kendi.js";
 import { ezgi } from "./ezgi.js";
 import { k01, azHareket, yumusak as yum, agiz, has as rnd } from "./canli.js";
 
@@ -35,7 +36,7 @@ const CSS = `
 #hz .hz-y{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;background:rgba(18,5,8,.72);border:1px solid rgba(201,162,74,.6);border-radius:99px;padding:6px 22px;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;font-size:clamp(20px,3.4vw,27px);font-weight:600;color:#ffe9b8;text-shadow:0 0 14px #000,0 2px 5px #000;pointer-events:none;animation:hzn 1.8s ease-in-out infinite}@keyframes hzn{50%{opacity:.55}}
 #hz .hz-b{position:absolute;left:50%;transform:translateX(-50%);max-width:min(620px,calc(100vw - 28px));width:max-content;background:linear-gradient(#fbf0d2,#ecd9ac);color:#2c1408;border:1px solid #b8862a;border-radius:20px;padding:10px 20px;font-size:clamp(18px,2.5vw,23px);line-height:1.2;font-weight:600;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:hzb .22s ease-out;box-sizing:border-box}@keyframes hzb{from{opacity:0;scale:.92}}#hz .hz-b:before{content:"";position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;background:#fbf0d2;rotate:45deg;border:solid #b8862a;border-width:1px 0 0 1px}
 #hz .hz-s{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:0 12px}
-#hz .hz-s button{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 17px 4px 5px;border-radius:28px;border:1px solid #c9a24a;background:rgba(34,9,14,.88);color:#f8e8c4;font:600 17px/1.1 var(--serif);cursor:pointer;text-align:left;box-shadow:0 5px 16px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s}#hz .hz-s button:active{transform:scale(.96)}#hz .hz-s button i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#f3d48c;background:radial-gradient(circle at 38% 30%,#7d2030,#2a070f 72%);box-shadow:0 0 0 1px #c9a24a}
+#hz .hz-s button{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 17px 4px 5px;border-radius:28px;border:1px solid #c9a24a;background:rgba(34,9,14,.88);color:#f8e8c4;font:600 17px/1.1 var(--serif);cursor:pointer;text-align:left;box-shadow:0 5px 16px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s}#hz .hz-s button:active{transform:scale(.96)}#hz .hz-s button i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#f3d48c;background:radial-gradient(circle at 38% 30%,#7d2030,#2a070f 72%);box-shadow:0 0 0 1px #c9a24a}#hz .hz-s button i.kn{overflow:hidden}#hz .hz-s button i.kn img{width:100%;height:100%;object-fit:cover;display:block}
 #hz button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 @media (orientation:portrait){#hz .hz-s{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto}#hz .hz-y{bottom:16vh}}
 `;
@@ -56,7 +57,7 @@ export function huzurAc(o = {}) {
   const puan = n => { R.puan = Math.max(0, Math.min(5, R.puan + n)); nur(); };
   const yuz = e => { O.ifade = e; O.ifT = performance.now(); };
   const de = (m, e) => { if (soz) soz.remove(); soz = document.createElement("div"); soz.className = "hz-b"; soz.setAttribute("role", "status"); soz.textContent = m; kok.appendChild(soz); O.ses = performance.now() + agizSure(m); if (e) yuz(e); yerles(); };
-  const dug = L => { if (sec) sec.remove(); sec = document.createElement("div"); sec.className = "hz-s"; for (const [ic, m, f] of L) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i>${simgeSvg(ic)}</i><span>${esc(m)}</span>`; b.onclick = () => { sound("click"); f(); }; sec.appendChild(b); } kok.appendChild(sec); yerles(); };
+  const dug = L => { if (sec) sec.remove(); sec = document.createElement("div"); sec.className = "hz-s"; for (const [ic, m, f] of L) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = ic === "kendi" ? `<i class="kn"><img src="${kendiYuz()}" alt=""></i><span>${esc(m)}</span>` : `<i>${simgeSvg(ic)}</i><span>${esc(m)}</span>`; b.onclick = () => { sound("click"); f(); }; sec.appendChild(b); } kok.appendChild(sec); yerles(); };
   const yerles = () => { if (!soz) return; const h = kok.clientHeight, a = sec ? h - sec.offsetTop : 20; soz.style.bottom = Math.round(Math.max(a + 14, kok.clientWidth < h ? h * 0.36 : 0)) + "px"; };
   const al = d => d[Math.floor(Math.random() * d.length)]; let kalan = ["hal", "akil", "sinav"]; if (o.sohbet) kalan.push("sohbet");
   const menu = () => {
@@ -65,9 +66,9 @@ export function huzurAc(o = {}) {
     if (kalan.includes("sinav")) L.push(["divan", _t("Beni sına"), sina]);
     L.push(["tac", _t("El öp, çık"), () => { O.ev = "son"; O.elT = performance.now(); de(R.puan >= 4 ? _t("Gel, alnından öpeyim. Seninle iftihar ediyorum.") : _t("Allah'a emanet ol, oğlum."), R.puan >= 4 ? "mutlu" : "gururlu"); if (sec) sec.remove(); sec = null; yerles(); sound("chime"); R.bitti = true; setTimeout(bit, Math.max(2600, O.ses - performance.now() + 300)); }]); dug(L);
   };
-  // sohbet: baban sorar, üç cevaptan birini verirsin (gece.js TALKS)
+  // sohbet: baban sorar, cevaplardan birini verirsin (gece.js TALKS); kendi cevabının yanında kendi yüzün durur
   const oz = m => { const L = [...m.matchAll(/["“]([^"”]+)["”]/g)].map(x => x[1]).join(" "); return L.length > 40 ? L : m; };
-  const sohbet = () => { kalan = kalan.filter(x => x !== "sohbet"); const s = o.sohbet; de(oz(s.q), "dusunceli"); dug(s.a.map((a, i) => [["konus", "kalem", "goz"][i], a.text.replace(/["“”]/g, ""), () => { R.sohbet = i; const n = a.rel.reduce((q, r) => q + r[1], 0); if (n > 0) puan(1); de(oz(a.res), n < 0 ? "supheli" : n > 2 ? "mutlu" : "gururlu"); sound(n < 0 ? "wood" : "chime"); menu(); }])); };
+  const sohbet = () => { kalan = kalan.filter(x => x !== "sohbet"); const s = o.sohbet; de(oz(s.q), "dusunceli"); const L = ["konus", "kalem", "goz"]; dug(s.a.map((a, i) => [a.kendi ? "kendi" : L.shift(), a.text.replace(/["“”]/g, ""), () => { R.sohbet = i; const n = a.rel.reduce((q, r) => q + r[1], 0); if (n > 0) puan(1); de(oz(a.res), n < 0 ? "supheli" : n > 2 ? "mutlu" : "gururlu"); sound(n < 0 ? "wood" : "chime"); menu(); }])); };
   const sina = () => { kalan = kalan.filter(x => x !== "sinav"); const [q, C] = al(SORU()), k = [...C].sort(() => Math.random() - 0.5); de(q, "supheli"); sound("kalp"); dug(k.map(([m, n, y], i) => [["yildiz", "baklava", "kalem"][i], m, () => { R.sinav = n; puan(n === 2 ? 2 : n === 1 ? 1 : -1); de(y, ["ofkeli", "dusunceli", "gururlu"][n]); sound(n === 2 ? "alkis" : n ? "chime" : "toll"); if (!n) O.sars = performance.now(); menu(); }])); };
   const oturdu = () => { O.ev = "huzur"; yonerge(null); de(R.selam === 2 ? _t("Tam vaktinde! Yaklaş, aslanım.") : R.selam ? _t("Hoş geldin, oğlum. Otur bakalım.") : _t("Acelen ne, oğlum? Otur."), R.selam === 2 ? "gururlu" : R.selam ? "sakin" : "supheli"); menu(); };
   const selam = () => { if (O.selamT < 0 || O.egilT) return; const d = Math.abs((performance.now() - O.selamT) / 1000 - 2.4); R.selam = d < 0.22 ? 2 : d < 0.55 ? 1 : 0; O.egilT = performance.now(); puan(R.selam); sound(R.selam === 2 ? "chime" : "step"); yonerge(R.selam === 2 ? _t("Kusursuz selam") : R.selam ? _t("Güzel selam") : _t("Vaktini şaşırdın")); setTimeout(() => { if (cur === me) oturdu(); }, 1500); };

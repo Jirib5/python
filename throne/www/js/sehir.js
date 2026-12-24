@@ -7,11 +7,12 @@ import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter,
 import { SCENES, makeScene, withGains, sceneExtras, openScene, closeScene } from "./scenes.js";
 import { drawFlat, frame } from "./flat.js";
 import { pick, $ } from "./util.js";
-import { ITEM, ITEMS, akce, pay, count, FRIDAY } from "./shop.js";
+import { ITEM, ITEMS, akce, pay, earn, count, FRIDAY } from "./shop.js";
 import { needBlock } from "./horse.js";
 import { modal } from "./ui.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
+import { kendiSoz, kendiEtki, kendiSonuc } from "./huysoz.js";
 import { CARSI_SHOPS } from "./sehirart.js";
 import "./sehirart2.js";
 import "./sahne2.js";
@@ -314,8 +315,9 @@ SCENES.sehir = () => {
     const w = W(), cs = TEFTIS[(w.tef || 0) % TEFTIS.length];
     const r = await sc.run({ title: _t("Muhtesiple çarşıyı dolaşıyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 2, traits: { siyasi: .1, gozlem: .1 } });
     setFlag("sehir_teftis"); w.tefDay = dayIndex(); w.tef = (w.tef || 0) + 1;
+    const no = (w.tef - 1) % TEFTIS.length, ilk = w.tef <= TEFTIS.length;   // aynı olaya ikinci gelişte kendi cevabın yok
     sc.setText(withGains(cs.q, r));
-    sc.setChoices(cs.a.map(a => {
+    sc.setChoices(kendiSoz(ilk ? "teftis_" + no : "", sc, cs.a.map(a => {
       const nb = a.need && Object.entries(a.need).find(([k, v]) => T(k) < v);
       return { text: a.text, disabled: !!nb, reason: nb ? _t("Bunu görmek için gözlem gerek.") : "", fn: () => {
         for (const [k, v] of Object.entries(a.tr)) growTrait(k, v);
@@ -324,7 +326,11 @@ SCENES.sehir = () => {
         journal(_t("Kütahya çarşısında muhtesiple teftişe çıktın: ") + a.text.replace(/["“”]/g, ""), "olay", ["sehir"]);
         sc.after(a.res);
       } };
-    }));
+    }), { yap: o => {
+      kendiEtki({ tr: o.tr }); addItibar(o.it, _t("Çarşı senden söz ediyor.")); if (o.akce) earn(o.akce, _t("Çoban yevmiyesi:"));
+      journal(_t("Kütahya çarşısında muhtesiple teftişe çıktın: ") + o.t.replace(/["“”]| \(.*\)$/g, ""), "olay", ["sehir"]);
+      kendiSonuc(sc, o.r);
+    } }));
   }
 
   // ---------------------------------------------------------- Ulu Cami

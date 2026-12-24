@@ -76,11 +76,11 @@ export const knows = id => !!known()[id];
 export const factsAbout = who => FACTS.filter(f => f.about === who && knows(f.id));
 import { CHAR } from "./config.js";
 export const whoName = id => ({ anne: _t("Annen"), baba: _t("Baban"), hoca: _t("Hocan"), bostanci: _t("Yusuf Usta") })[id] || CHAR[id].name;
-export const srcName = f => INFORMANTS[f.src].name;
+export const srcName = f => { const k = (known()[f.id] || {}).src; return k && !INFORMANTS[k] ? whoName(k) : INFORMANTS[f.src].name; };   // kendisi anlattıysa onun adı
 
-export function learn(id) {
+export function learn(id, kim) {   // kim: aracıdan değil, başka birinden (çoğu zaman kendisinden) duydun
   const f = FACT[id]; if (!f || knows(id)) return null;
-  known()[id] = { day: dayIndex(), src: f.src };
+  known()[id] = { day: dayIndex(), src: kim || f.src };
   journal(_t("Öğrendin (") + srcName(f) + "): " + f.short, "bilgi", ["bilgi", f.about]);
   return f;
 }

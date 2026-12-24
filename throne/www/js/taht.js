@@ -26,7 +26,8 @@ export function throneRels() {
   o.casus = cnt("casus_cift") ? 1 : 0;
   o.yol = cnt("yol_kanun") ? "kanun" : cnt("yol_merhamet") ? "merhamet" : cnt("yol_sukut") ? "sukut" : "";
   o.yoruk = cnt("yoruk_dost") ? 1 : 0;
-  o.kardes = cnt("kardes_sozu") ? 1 : 0;   // 1. gün sofrada "Ağabeyimin yanında" dedin
+  o.kardes = cnt("kardes_sozu") ? 1 : 0;   // sofrada ağabeyinin yanında duracağını söyledin
+  o.kardesSoz = S.w.kardesSoz || (o.kardes ? "yan" : "");   // hangi sözle: "yan" ya da kendi cevabının adı (huycevap.js gelecek_…)
   o.adalet = cnt("adalet") >= ADALET_NEED ? 1 : 0;
   o.kitap = doneBooks();
   const mz = ((S.w.vault || {}).mz) || {};

@@ -9,7 +9,7 @@ import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
 } from "./sim.js";
-import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord } from "./util.js";
+import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord, weekdayNo } from "./util.js";
 import { paint, drawGarden, drawDinner } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
@@ -30,6 +30,7 @@ import { yerCiz } from "./yerdokun.js";
 import { agizSure } from "./sozsure.js";
 import { simge, sikSimge } from "./simge.js";
 import { kendiSimge, kendiEtiket, kendiStil } from "./kendi.js";
+import { kendiSoz, kendiSec, kendiEtki } from "./huysoz.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -597,7 +598,13 @@ function dinnerScene() {
   const motherGone = () => mod() >= C.MOTHER_LEAVES || mod() < C.DAYTIME_FROM;
   const early = () => ({ text: _t("Sofradan erken kalk"), fn: leaveEarly, small: true });
   const talk = (title, traits, mental = 1) => sc.run({ title, minutes: 10, kind: "sosyal", mental, physical: 0, traits });
-  const say = (t, r, sum) => { summary.push(sum); sc.setText(withGains(t, r)); next(); };
+  const say = (t, r, sum) => { summary.push(sum); sc.setText(r ? withGains(t, r) : t); next(); };
+  // Şehzadenin kendi cevabı (huycevap.js) listenin başına geçer; karşılığı bütün paragraflarıyla konuşma olarak akar
+  const kendi = (ad, liste, ozet, { mental = 1, once } = {}) => kendiSoz(ad, sc, liste, { yap: async o => {
+    const r = o.tr ? await talk(_t("Cevap veriyorsun"), o.tr, mental) : null;
+    kendiEtki({ ...o, tr: null }); if (once) once(o);
+    sc.lastSocial = true; sc.tamSoz = 1; try { say(o.r, r, ozet); } finally { sc.tamSoz = 0; }
+  } });
   // Her akşam başka konular: liste her gün bir adım kayar, aynı sorular üst üste gelmez.
   const rotate = (arr, n, salt = 0) => { const a = arr.filter(Boolean); const out = []; for (let i = 0; i < Math.min(n, a.length); i++) out.push(a[(day + salt + i) % a.length]); return out; };
   const turn = (key, arr) => { const i = counter(key) % arr.length; addCounter(key); return arr[i]; };
@@ -909,15 +916,16 @@ function dinnerScene() {
       : chap >= 3
         ? _t("\n\nYemeğin sonunda annen sana uzun uzun bakıyor: \"Baban artık padişah, ağabeyin veliaht. Bir gün Murad tahta çıkacak. O gün sen nerede duracaksın?\"")
         : _t("\n\nYemeğin sonunda annen sana uzun uzun bakıyor: \"Bir gün babanın yerine ağabeyin Murad geçecek. O gün sen nerede duracaksın?\""));
-    sc.setChoices([
+    const ad = "gelecek_" + (withFather ? "baba" : chap >= 3 ? 3 : 2);
+    sc.setChoices(kendi(ad, [
       { text: _t("\"Ağabeyimin yanında.\""), fn: futureBrother },
       { text: _t("\"Kendi yolumu bulacağım.\""), fn: futureOwn },
       { text: withFather ? _t("\"Siz ne derseniz o olur.\"") : _t("\"Babamız ne derse o olur.\""), fn: futureFather },
-    ]);
+    ], _t("Murad tahta çıkınca nerede duracağını kendi sözünle söyledin."), { once: o => { if (o.kardes) addCounter("kardes_sozu"); S.w.kardesSoz = ad; } }));
   }
   async function futureBrother() {
     const r = await talk(_t("Cevap veriyorsun"), { sosyal: .2 });
-    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2); addCounter("kardes_sozu");
+    changeRel("anne", "sevgi", 3); changeRel("anne", "sadakat", 2); addCounter("kardes_sozu"); S.w.kardesSoz = "yan";
     let t = _t("Annenin gözleri doluyor, elini elinin üstüne koyuyor.");
     if (withFather) { changeRel("baba", "saygi", 1); t = _t("Baban memnun, başını sallıyor: \"İşte kardeş dediğin.\" Annenin gözleri doluyor."); }
     say(t, r, _t("Ağabeyinin yanında duracağını söyledin."));
@@ -939,11 +947,13 @@ function dinnerScene() {
   // Söz: ertesi akşam annen hatırlar. Tutan da tutmayan da belli olur.
   function promiseQuestion() {
     sc.addText(_t("\n\nYemeğin sonunda annen şerbetini yudumluyor: \"Yarın ne yapacaksın bakalım?\""));
-    const P = [["ders", _t("\"Hocamın dersine gideceğim.\"")], ["talim", _t("\"Talim meydanına çıkacağım.\"")], ["kitap", _t("\"Kitabımı okuyacağım.\"")], ["at", _t("\"Kırat'ı tımar edeceğim.\"")]];
-    sc.setChoices([
+    // yarın cumaysa ders yok: tutulamayacak söz verdirilmez
+    const P = [["ders", _t("\"Hocamın dersine gideceğim.\"")], ["talim", _t("\"Talim meydanına çıkacağım.\"")], ["kitap", _t("\"Kitabımı okuyacağım.\"")], ["at", _t("\"Kırat'ı tımar edeceğim.\"")]].filter(([k]) => k !== "ders" || weekdayNo(day + 1) !== 4);
+    const ad = ["soz_0", "soz_1"].find(a => { const o = kendiSec(a); return o && !counter("kendi_" + a) && P.some(([k]) => k === o.k); });
+    sc.setChoices(kendi(ad, [
       ...P.map(([k, text]) => ({ text, fn: () => { S.w.promise = { k, day: day + 1 }; summary.push(_t("Annene yarın için söz verdin.")); sc.addText(_t("\n\nAnnen başını sallıyor: \"Söz mü?\" Gülümsüyor. \"Bakalım.\"")); next(); } })),
       { text: _t("\"Daha bilmiyorum.\""), small: true, fn: () => { sc.addText(_t("\n\n\"Günün nereye gideceğini bilmeyen, nereye gittiğini de bilmez,\" diyor annen, ama gülerek.")); next(); } },
-    ]);
+    ], _t("Annene yarın için söz verdin."), { once: o => { addCounter("kendi_" + ad); S.w.promise = { k: o.k, day: day + 1 }; } }));
   }
   function motherStory() {
     const [text, j] = turn("sofra_hikaye", [
@@ -958,11 +968,11 @@ function dinnerScene() {
     next();
   }
   function dilemma() {
-    const D = turn("sofra_ikilem", [
+    const kac = counter("sofra_ikilem"), D = turn("sofra_ikilem", [
       { q: _t("\"Bir dostun sana yalan söylediğini anlarsan ne yaparsın?\""), a: [
         [_t("\"Yüzüne söylerim.\""), { cesaret: .3 }, _t("Annen başını sallıyor: \"Dürüst. Ama önce neden yalan söylediğini anla; bazen yalan, bir korkunun kalkanıdır.\"")],
         [_t("\"Belli etmem, onu izlerim.\""), { gozlem: .3, siyasi: .2 }, _t("Annenin gözleri parlıyor: \"Sarayda bilgi kılıçtan keskindir. Ama dikkat et: izleyen de izlenir.\"")],
-        ["\"Affederim.\"", { sosyal: .3 }, _t("Annen gülümsüyor: \"Merhametli bir kalp. Allah korusun. Yalnız bir kez affet, iki kez değil.\"")]] },
+        [_t("\"Affederim.\""), { sosyal: .3 }, _t("Annen gülümsüyor: \"Merhametli bir kalp. Allah korusun. Yalnız bir kez affet, iki kez değil.\"")]] },
       { q: _t("\"Bir hizmetkâr senin en sevdiğin kâseyi kırsa ne yaparsın?\""), a: [
         [_t("\"Cezasını veririm.\""), { siyasi: .2 }, _t("Annen kaşını kaldırıyor: \"Bir kâse için mi? Hizmetkâr korkudan çalışır ama sevgiden sadık kalır.\"")],
         [_t("\"Kâse kırılır; insan kırılmasın.\""), { sosyal: .3, sabir: .2 }, _t("Annen gülümsüyor: \"Eskiler de öyle der.\" Sonra ekliyor: \"Ama bir daha dikkat etmesini de söyle.\"")],
@@ -973,11 +983,11 @@ function dinnerScene() {
         [_t("\"Köyü ikisine de vermem, kendime alırım.\""), { cesaret: .2 }, _t("Annen kahkahayı basıyor: \"Baban da gençken böyle konuşurdu!\" Sonra ciddileşiyor: \"Ama bu cevap düşman kazandırır, oğlum.\"")]] },
     ]);
     sc.addText(_t("\n\nYemeğin sonunda annen sana bir soru soruyor: ") + D.q);
-    sc.setChoices(D.a.map(([text, traits, reply]) => ({ text, fn: async () => {
+    sc.setChoices(kendi(kac < 3 ? "ikilem_" + kac : "", D.a.map(([text, traits, reply]) => ({ text, fn: async () => {
       const r = await talk(_t("Cevap veriyorsun"), traits, .5);
       changeRel("anne", "saygi", 1);
       say(reply, r, _t("Annenin sorusuna cevap verdin."));
-    } })));
+    } })), _t("Annenin sorusuna cevap verdin."), { mental: .5, once: () => changeRel("anne", "saygi", 1) }));
   }
 
   function leaveEarly() {

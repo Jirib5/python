@@ -8,6 +8,8 @@ import { sceneExtras } from "./scenes.js";
 import { pick, dateFor } from "./util.js";
 import { earn } from "./shop.js";
 import { weatherOf } from "./calendar.js";
+import { benKim } from "./sehzadeler.js";
+import { kendiSec } from "./huysoz.js";
 
 const ch = () => S.w.chapter;
 const T = id => S.p.traits[id] || 0;
@@ -90,7 +92,12 @@ const TALKS = [
     ] },
 ];
 // Huzur sahnesi (huzur.js) bu sohbetlerden sıradakini açar; sonucu places.js işler
-hooks.babaSohbet = () => TALKS[counter("baba_huzur") % TALKS.length];
+// Her şehzadeye önce kendi sorusu gelir; o sorunun kendi cevabı (huycevap.js baba_0 … baba_3) başa geçer
+const ILK = { Korkud: 0, Yakub: 1, Ahmed: 2, Orhan: 3 };
+hooks.babaSohbet = () => {
+  const i = (counter("baba_huzur") + (ILK[benKim()] || 0)) % TALKS.length, s = TALKS[i], o = kendiSec("baba_" + i);
+  return o ? { ...s, a: [{ text: o.t, res: o.r, rel: o.rel, tr: o.tr, kendi: benKim() }, ...s.a] } : s;
+};
 (hooks.dailyMore = hooks.dailyMore || []).push(
   () => !fatherAway() && !flag("baba_huzur") && mod() < 1140 ? { id: "babahuzur", title: _t("Akşamüstü babanın huzuruna çık"), place: "baba", from: 1050, to: 1140 } : null);
 // Gece meclisi: şairler ve sazendeler. Baban şiire düşkün.

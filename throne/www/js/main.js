@@ -21,6 +21,7 @@ import "./events.js";
 import "./huyolay.js";   // dört şehzadenin olaylardaki kendi cevapları
 import "./huysohbet.js";   // dört şehzadenin saraydakilerle kendi sohbetleri
 import "./huyselam.js";   // şehzadeyi görenin ilk sözü
+import "./huycevap.js";   // hikâyelerde, sofrada, teftişte kendi cevapları
 import { weatherOf } from "./calendar.js";
 import { ambience } from "./ambience.js";
 import "./placeintro.js";
