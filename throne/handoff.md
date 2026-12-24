@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-23, sürüm 2.5.5 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
+Son güncelleme: 2026-12-24, sürüm 2.6.0 (funny-archimedes dalı; lucid-dirac 2.5.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,17 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.6.0 (funny-archimedes): **Dört şehzadenin görünüşü ve sözü ayrı; simge yazı tipi; eski kelimeler.**
+  - Görünüş: `sehzadeler.js` (`benKim`, `SEHZADE`, `sehzadeOl`, `tahtFigur`), `sehzadeciz.js`, `sariksus.js`, `kumasdesen.js`, seçme ekranı `sehzadesec.js`. Şehzadeyi çizen yeni kod renk yazmasın, `benGorunus` kullansın.
+  - Huy: `huy.js`. Kendi cevapları: `huyolay.js` (olaylar), `huysohbet.js`, `huycevap.js`, `huyselam.js`, `huydusun.js`, `huytaht.js`; ortak kod `huysoz.js`. Seçenekte `kendi` alanı düğmeye yüzünü koyar.
+  - Padişahlıkta cevap sırası: 0 ve 1 kartın cevapları, 2 şehzadenin kendi cevabı (`tahtta.js` `secim`). `geriDon(i, cevap)`: cevabı oyuncu seçer.
+  - Altın taht: `tahtciz.js` (taht odası ve film ortak kullanır). `gerilim.js` `GR_TEST` film karesini tek başına çizer.
+  - Simge yazı tipi `simge.woff2`: çizimler `tools/simge/cizim.py`, üretim `tools/simge/yap.py`. Yazıya yeni emoji koyarsan önce çizimini ekle.
+  - Eski kelimeler: `kelime.js` `K` listesi. `.kl` sınıfı yalnız bu dosyanındır; başka öğeye verme, dokunuşu yutar (kışla sayfasında oldu, adı `.kisl` yapıldı).
+  - Oyun dili kendiliğinden telefonun dilidir. Dil verilmeyen tarayıcı denemesi İngilizce açılır.
+  - `_t()` yalnız ekranda görünen yazıya. Olay düğümü ve kimlik `_t()` içine girmez.
+  - Savaş planı: ekrandaki ok `u.yol`; düşman ilk üç turda o yoldan gider (`meydan.js` `yzHamle`).
+  - İngilizcede Hoca Sinan her yerde "your tutor"; "teacher" yalnız başkaları için.
 - 2.5.5 (funny-archimedes): **Karakter sesi YOK, geri getirme.** Şeref Ali 23.12.2026'da bütün karakter seslerinin silinmesini istedi; 2.0.0'daki karar da buydu, iki dal artık aynı. `konus.js`, `sesuret.js`, `settings.kisiSes`, `miks.js` söz kanalı ile `kis()`, `canli.js` `AGIZ`, `callout({ ses })`, `swordDuel({ sesi })`, `kimdir.js` `sesAd` kalktı.
   - lucid-dirac dalından `./konus.js` çağıran yeni dosya gelirse çağrıyı sil; boş `konus.js` dosyasını da geri koyma.
   - Arka plan sesleri, müzik, tahta oyunları, efektler ve Karagöz seyircisinin gülüşü (`tini.js` `gulus`) duruyor.

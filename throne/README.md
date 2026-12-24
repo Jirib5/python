@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.6.0: Dört ayrı şehzade
+
+- **Dört ayrı şehzade:** Korkud, Ahmed, Orhan ve Yakub'un yüzü, kaftanı, sarığı ve duruşu ayrı. Seçme ekranında, odalarda, küçük oyunlarda ve tahtta hep kendi görünüşüyle.
+- **Herkesin kendi sözü:** her şehzadenin bir huyu var. Olaylarda, sohbetlerde, sofrada, babanın huzurunda, taht kavgasında ve padişahlığın on üç kararında yalnız ona özgü bir cevap çıkar; öbür cevaplar da durur.
+- **Oyunun kendi simgeleri:** telefonun emojileri yerine Empeira'nın çizimleri.
+- **Eski kelimeler:** noktalı altı çizili kelimeye dokununca kısa açıklaması çıkar. Tam liste Ayarlar'da ve padişahlık menüsünde.
+- **Geçmişe dön:** bir karara dönünce öteki cevaplardan hangisini vereceğini artık sen seçersin.
+- **Savaş:** kanattan dolanan düşman önce dümdüz gelmiyor, okun gösterdiği yoldan gidiyor.
+- **Düzeltmeler:** bildirimler balonu örtmüyor, Bugün sayfasındaki resmin yazısı rahat okunuyor, filmlerde soru ve düğmeler yüzlerin üstüne binmiyor. İngilizce metinler baştan okundu.
+
 ## 2.5.5: Karakter sesleri kalktı
 
 - **Karakter sesleri kalktı:** artık kimse sesli konuşmuyor; Karagöz ile Hacivat da. Sözler balonda ve yazıda okunur, konuşanın ağzı söz kadar oynar. Ayarlardaki düğmesi ve ses kodu tamamen silindi.

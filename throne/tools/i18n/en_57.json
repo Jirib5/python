@@ -1747,5 +1747,9 @@
 "6fb2bc9334b1": "We've grown old. Remember the day we nearly drew swords in the courtyard?",
 "1b628bcd1a2b": "\"What's the right one?\" said Murad. \"Whose side are the people on?\" you asked. No one in the courtyard moved.",
 "d5e5d4e414a2": "Pick a decision. This time you will answer differently.",
-"4707c0acd63e": "The Magnificent"
+"4707c0acd63e": "The Magnificent",
+"024c692ebab0": "You give him one piece, keep one, and set the third in the empty place between you. Ferhad Agha looks at it and looks at it, then laughs until the tears come: \"If Hüsrev were here, my prince, he'd have grabbed the biggest. Then he'd have told me, ‘You're full anyway.’\"\n\nNo one touches the third piece. He talks and you listen: his village in Bosnia, the cold water of the Drina.",
+"f3a1b1688cc2": "<span class=\"tag on\">Market open · until 18:00</span>",
+"0fa46e2e10d4": "<span class=\"tag off\">Market closed · opens at 08:00</span>",
+"dd2cc324996e": "<div class=\"shophead\"><div><h1>Market</h1><p class=\"sub\" title=\"{}\">🕗 08:00–18:00 · 💰 {}</p>{}</div><div class=\"purse\"><i></i><b>{}</b><span>akçe</span></div></div>"
 }

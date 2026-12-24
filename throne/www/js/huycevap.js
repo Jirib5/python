@@ -55,7 +55,7 @@ kendiEkle("ferhad2", {
   Korkud: { yol: 0, dk: 30, t: _t("\"Ölürse tenler ölür, canlar ölesi değil, Ağa.\""),
     r: _t("Ferhad Ağa başını kaldırıyor: \"Yunus… Hüsrev'in bildiği tek şiirdi, şehzadem. Onu da hep yanlış söylerdi.\"\n\nYanına oturuyorsun. O, şiiri Hüsrev'in söylediği gibi yanlış söylüyor; sen düzeltmiyorsun. Akşama kadar Bosna'daki köyünü, Drina'nın soğuk suyunu anlatıyor.") },
   Ahmed: { yol: 0, dk: 30, t: _t("Bir somunu üçe böl, yanına otur"),
-    r: _t("Bir parçayı ona veriyorsun, birini kendine alıyorsun, üçüncüsünü aranızdaki boş yere koyuyorsun. Ferhad Ağa ona bakıyor, bakıyor, sonra gözünden yaş gelene kadar gülüyor: \"Hüsrev burada olsa en büyüğünü kapardı, şehzadem.\"\n\nÜçüncü parçayı kimse yemiyor. O anlatıyor, sen dinliyorsun: Bosna'daki köyünü, Drina'nın soğuk suyunu.") },
+    r: _t("Bir parçayı ona veriyorsun, birini kendine alıyorsun, üçüncüsünü aranızdaki boş yere koyuyorsun. Ferhad Ağa ona bakıyor, bakıyor, sonra gözünden yaş gelene kadar gülüyor: \"Hüsrev burada olsa en büyüğünü kapardı, şehzadem. Sonra da bana dönüp ‘Sen zaten toksun,’ derdi.\"\n\nÜçüncü parçayı kimse yemiyor. O anlatıyor, sen dinliyorsun: Bosna'daki köyünü, Drina'nın soğuk suyunu.") },
   Orhan: { yol: 1, dk: 30, t: _t("\"Çek kılıcını, Ağa! Bugün Hüsrev ben olayım.\""),
     r: _t("Ferhad Ağa'nın gözleri parlıyor: \"Olamazsınız, şehzadem. O hiç savunma yapmazdı.\"\n\nSen de yapmıyorsun. Bir kere düşüyorsun, üç kere, yedi kere; her seferinde kalkıyorsun. Sonunda Ferhad Ağa kılıcını toprağa saplıyor, yüzü ıslak: \"Yeter. O da yedide dururdu. Sağ olun, şehzadem.\"") },
   Yakub: { yol: 0, dk: 30, t: _t("\"Kâğıdın altında bir satır daha var, Ağa. Onu okumadın.\""),
