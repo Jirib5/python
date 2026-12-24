@@ -14,6 +14,8 @@ import { EXTRA_LOOKS } from "./court.js";
 import { swordDuel } from "./duello.js";
 import { kurtYuz } from "./kurt.js";
 import { kuklaCiz, kuklaPoz } from "./kukla.js";
+import { baykus } from "./gozcu.js";
+import { zirhCiz } from "./zirh.js";
 import { esc } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
 
@@ -34,8 +36,10 @@ const ESYA = [
   { id: "dehliz", say: "dehliz_bitti", y: [0.58, 0.8], d: [0.55, 0.74], i: ["kapi"], ad: () => _t("Dervişin meşalesi"), ne: () => _t("Dehlizde bir kapı daha vardı. Derviş onu hiç açmadı."), yer: () => _t("Akşama doğru, kütüphanede") },
   { id: "sahin", say: "sahin_bitti", y: [0.7, 0.5], d: [0.82, 0.45], i: ["kalem", "yildiz", "kagit"], ad: () => _t("Kuzgunun mektubu"), ne: () => _t("Biri her gününü İstanbul'a yazıyor. El yazısı çok düzgün."), yer: () => _t("Gündüz, iç bahçede") },
   { id: "gok", say: "yildizname_bitti", y: [0.83, 0.27], d: [0.72, 0.22], i: ["yildiz"], ad: () => _t("Yıldızname"), ne: () => _t("Boşalacak bir taht. İstanbul bunu senden önce biliyordu."), yer: () => _t("Açık bir gece, avluda") },
-  { id: "kurt", say: "kurt_bitti", y: [0.88, 0.7], d: [0.84, 0.68], i: ["kagit"], ad: () => _t("Ak Kurt'un tasması"), ne: () => _t("Mektup ikiye yırtılmıştı. Kâğıdın kenarı mavi."), yer: () => _t("Gece, avluda: atına bin") },
-  { id: "kukla", say: "kukla_bitti", y: [0.592, 0.26], d: [0.51, 0.295], i: ["yuzuk"], ad: () => _t("Senin kuklan"), ne: () => _t("Yürüyüşünü öğrenip yerine birini koyacaklardı. İpler bir yüzüğe bağlıydı."), yer: () => _t("Gece, avluda: sahipsiz araba") },
+  { id: "kurt", say: "kurt_bitti", y: [0.88, 0.7], d: [0.84, 0.68], i: ["kagit", "kilic"], ad: () => _t("Ak Kurt'un tasması"), ne: () => _t("Mektup ikiye yırtılmıştı. Kâğıdın kenarı mavi."), yer: () => _t("Gece, avluda: atına bin") },
+  { id: "kukla", say: "kukla_bitti", y: [0.592, 0.26], d: [0.51, 0.295], i: ["yuzuk", "cark"], ad: () => _t("Senin kuklan"), ne: () => _t("Yürüyüşünü öğrenip yerine birini koyacaklardı. İpler bir yüzüğe bağlıydı."), yer: () => _t("Gece, avluda: sahipsiz araba") },
+  { id: "gozcu", say: "gozcu_bitti", y: [0.44, 0.79], d: [0.57, 0.585], i: ["cark"], ad: () => _t("Demir baykuş"), ne: () => _t("Yakub Usta'nın çarkları on yıl önce çalınmış. Kim aldı?"), yer: () => _t("Gece, avluda: saat kulesi") },
+  { id: "zirh", say: "zirh_bitti", y: [0.74, 0.8], d: [0.84, 0.84], i: ["kilic"], ad: () => _t("Boş zırh"), ne: () => _t("Salondan geceleri kılıç kaçırılıyordu. Nereye gittiler?"), yer: () => _t("Gece, avluda: silah salonu") },
 ];
 const BAG = [
   ["ayna", "kuyu", () => _t("Siyah taşlı yüzük! Zehri koyan da, listeyi tutan da aynı el.")],
@@ -48,6 +52,8 @@ const BAG = [
   ["kurt", "sahin", () => _t("Aynı mavi kâğıt! Boğazdaki ulağı da o vurdurdu.")],
   ["kukla", "kuyu", () => _t("Aynı yüzük! Listedeki altıncı adın yerine kuklanı koyacaktı.")],
   ["kukla", "ayna", () => _t("Aynı yüzük! Hem zehri koydu, hem iplerini tuttu.")],
+  ["gozcu", "kukla", () => _t("Aynı çark! Kuklanı yürüten çarklar, saat kulesinden çalınmış.")],
+  ["zirh", "kurt", () => _t("Aynı kılıç! Boğazdaki pusu, saraydan çalınan kılıçlarla kurulmuş.")],
 ];
 const acik = e => counter(e.say) > 0, bul = id => ESYA.find(e => e.id === id), K = () => S && S.w.sirduvar, bagli = () => (K() && K().bag) || [];
 const olur = () => BAG.map((b, i) => i).filter(i => acik(bul(BAG[i][0])) && acik(bul(BAG[i][1])));
@@ -77,6 +83,8 @@ const RESIM = {
   gok(c, t) { yol(c, "#1c2c5a", [[-0.66, -0.7], [0.66, -0.7], [0.66, 0.72], [-0.66, 0.72]]); c.strokeStyle = "#d8a848"; c.lineWidth = 0.05; c.strokeRect(-0.58, -0.62, 1.16, 1.26); const Y = [[-0.36, 0.38], [-0.1, 0.16], [0.18, 0.3], [0.38, 0.02]]; cizgi(c, "rgba(200,220,255,.6)", 0.02, Y); for (const [x, y] of Y) oval(c, "#fff", x, y, 0.045); yol(c, "rgba(255,226,150,.75)", [[-0.46, -0.5], [0.2, -0.24], [0.14, -0.12]]); oval(c, "#fff4c8", 0.18, -0.17, 0.1 + 0.015 * Math.sin(t * 3)); },
   kurt(c, t) { kurtYuz(c, 0, 0.02, 0.78, 0, ["#8c94a6", "#ccd4e0", "#fff"], "120,200,255"); },
   kukla(c, t) { const p = kuklaPoz(t); for (const e of ["bas", "elL", "elR"]) cizgi(c, "#e8dcc8", 0.03, [[p[e].x * 0.7, -0.92], [p[e].x * 1.45, 0.86 + p[e].y * 1.45]]); cizgi(c, "#5a3818", 0.09, [[-0.5, -0.9], [0.5, -0.9]]); c.save(); c.scale(0.01, 0.01); kuklaCiz(c, 0, 86, 145, p, "sen"); c.restore(); },
+  gozcu(c, t) { baykus(c, 0, 0.86, 1.72, t, 1, { goz: 0.55 + 0.35 * Math.sin(t * 1.3) }); },
+  zirh(c, t) { zirhCiz(c, 0, 0.88, 1.66, t, { i: 1 }); },
 };
 // ---- gizli işaretler: 1 birimlik küçük damgalar
 const ISARET = {
@@ -88,6 +96,8 @@ const ISARET = {
   kase: c => { c.beginPath(); c.moveTo(-0.78, -0.12); c.lineTo(0.78, -0.12); c.quadraticCurveTo(0.62, 0.62, 0, 0.62); c.quadraticCurveTo(-0.62, 0.62, -0.78, -0.12); c.moveTo(-0.2, -0.36); c.quadraticCurveTo(-0.36, -0.56, -0.2, -0.8); c.moveTo(0.2, -0.36); c.quadraticCurveTo(0.04, -0.56, 0.2, -0.8); c.stroke(); },
   yildiz: c => { c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16 - Math.PI / 2, r = i % 2 ? 0.4 : 0.82; i ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(0, -r); } c.closePath(); c.stroke(); },
   kagit: c => { c.beginPath(); c.moveTo(-0.5, -0.75); c.lineTo(0.2, -0.75); c.lineTo(0.02, -0.36); c.lineTo(0.3, 0); c.lineTo(0.02, 0.38); c.lineTo(0.24, 0.75); c.lineTo(-0.5, 0.75); c.closePath(); c.moveTo(0.56, -0.7); c.lineTo(0.4, -0.36); c.lineTo(0.66, 0); c.lineTo(0.4, 0.38); c.lineTo(0.6, 0.7); c.stroke(); },
+  cark: c => { c.beginPath(); for (let i = 0; i < 32; i++) { const a = (i + 0.5) * TAU / 32, r = i % 4 < 2 ? 0.86 : 0.6; i ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.moveTo(0.24, 0); c.arc(0, 0, 0.24, 0, TAU); c.stroke(); },
+  kilic: c => { c.beginPath(); c.moveTo(-0.5, 0.5); c.quadraticCurveTo(0.5, 0.16, 0.72, -0.82); c.quadraticCurveTo(0.16, -0.1, -0.5, 0.5); c.moveTo(-0.72, 0.2); c.lineTo(-0.2, 0.74); c.moveTo(-0.5, 0.5); c.lineTo(-0.8, 0.82); c.stroke(); },
 };
 const cizgiS = (c, L) => { c.beginPath(); L.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); };
 const damga = (c, ad, x, y, s, renk, o) => { if (o <= 0.01) return; c.save(); c.globalAlpha = o; c.translate(x, y); c.scale(s, s); c.strokeStyle = c.fillStyle = renk; c.lineWidth = 0.17; c.lineJoin = c.lineCap = "round"; ISARET[ad](c); c.restore(); };

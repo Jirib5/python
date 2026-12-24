@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.9.2: Sır Duvarı'na iki sır
+
+- **Sır Duvarı büyüdü:** Demir baykuş ve boş zırh da duvarda. İki yeni gizli işaret (çark ve kılıç) ve iki yeni ip: kuklanın çarkları saat kulesinden, pusunun kılıçları silah salonundan çalınmış.
+
 ## 2.9.1: Bugün göstergeleri
 
 - **"Bugün" sayfası:** Altta o an en çok ilgi isteyen üç şey resmi ve çubuğuyla duruyor (halk, yeniçeri, divan, hazine, ambar). Dokununca kendi sayfası açılıyor.

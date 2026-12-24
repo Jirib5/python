@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-24, sürüm 2.9.1 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
+Son güncelleme: 2026-12-24, sürüm 2.9.2 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.9.2 (lucid-dirac): `sirduvar.js`: `ESYA`ya gozcu ve zirh, `ISARET`e cark ve kilic, `BAG` sonuna iki bağ (10, 11) eklendi; sıra numaraları kayıtta durduğu için yenileri hep sona ekle.
 - 2.9.1 (lucid-dirac): `sade.js` `gozdekiler(g)`: "Bugün"ün altındaki en zayıf üç gösterge (`.sd-goz`, üçten az bekleyen iş varken). style.css sonunda Saray/İmar için `#toasts` yeri ve `pointer-events: none`.
 - 2.9.0 (lucid-dirac): Çarşı teftişi `narh.js` (kök `#nr`, `narhAc(g,{yaz,liste,hile})`, `narhYaz(g,r)`, kanca `__nr`); `ahval.js` `narhSirasi/narhBasla`: tebdil sayacı (`G.court.ah.tebN`) çiftken teftiş, tekken yazılı olay. realmui `courtAct("tebdil")` ikisini ayırır. `kelime.js` ipucu `#scene` içinde `.art` köşesine konur.
 - 2.8.0 (lucid-dirac): Kuklacı sırrı `kukla.js` (kök `#kk`, `kuklaVar/kuklaOn/kuklaAc(n)`, kayıt `S.w.kukla`, sayaçlar `kukla`, `kukla_bitti`, kanca `__kk`; `kuklaCiz` ve `kuklaPoz` dışarı açık, `sirduvar.js` kullanır). `flat.js` `gece()` gün batımında (w = 4·gün·(1−gün)) renge kayar; `GECE_KANDIL` eşiği 0.78.
