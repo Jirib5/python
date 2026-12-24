@@ -1,4 +1,5 @@
 // Savaş sahneleri: meydan muharebesi, deniz savaşı ve kale fethi — düz, sıcak renkli, kısa animasyonlar.
+import { atBasi } from "./atciz.js";
 import { _t } from "./i18n.js";
 import { bas, devlet } from "./ek.js";
 import { COUNTRIES, PROV } from "./world.js";
@@ -34,7 +35,9 @@ export function horse(ctx, x, y, s, col, cult, t, run, dir) {
   ctx.beginPath(); for (const [bx, f] of [[-0.3, 0], [-0.22, 0.9], [0.24, 2.6], [0.32, 3.4]]) { const q = Math.sin(t * 12 + f) * run, up = Math.max(0, Math.cos(t * 12 + f)) * run; ctx.moveTo(bx * s, -s * 0.38); ctx.lineTo((bx + q * 0.09) * s, (-0.19 - up * 0.05) * s); ctx.lineTo((bx + q * 0.2) * s, (-up * 0.13) * s + zip); } ctx.stroke();
   ctx.lineWidth = s * 0.06; ctx.strokeStyle = "#2e1a0e"; ctx.beginPath(); ctx.moveTo(-s * 0.4, -s * 0.5); ctx.quadraticCurveTo(-s * (0.55 + run * 0.12), -s * (0.5 + run * 0.05) + g * s * 0.04, -s * (0.6 + run * 0.14), -s * (0.22 + run * 0.16)); ctx.stroke();   // kuyruk
   ctx.fillStyle = "#7a4e2c"; ctx.beginPath(); ctx.ellipse(0, -s * 0.45, s * 0.42, s * 0.16, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(s * 0.32, -s * 0.5); ctx.lineTo(s * 0.55, -s * 0.78); ctx.lineTo(s * 0.66, -s * 0.72); ctx.lineTo(s * 0.44, -s * 0.42); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.56); ctx.quadraticCurveTo(s * 0.38, -s * 0.62, s * 0.5, -s * 0.8); ctx.lineTo(s * 0.58, -s * 0.68); ctx.quadraticCurveTo(s * 0.5, -s * 0.56, s * 0.42, -s * 0.38); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = s * 0.055; ctx.strokeStyle = "#2e1a0e"; ctx.beginPath(); ctx.moveTo(s * 0.49, -s * 0.8); ctx.quadraticCurveTo(s * 0.37, -s * 0.66, s * 0.22, -s * 0.57); ctx.stroke();   // yele
+  atBasi(ctx, s * 0.5, -s * 0.79, s * 0.29, 0.72, { coat: "#7a4e2c", mane: "#2e1a0e", geri: run * 0.4, t, lw: Math.max(0.7, s * 0.008) });
   ctx.restore();
   soldier(ctx, x - dir * s * 0.05, y - s * 0.2 - zip, s * 0.8, col, cult, t, 0, { ata: true });
 }

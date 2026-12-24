@@ -357,7 +357,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
     // sırayla gelirler; konuşana dönük bakar, arada bir baş sallarlar
     const g = cik((yerT(id, "arka", now) - 0.12 * i) / 0.55), dinle = sp && now - CU.talkT < CU.sure * 1000 + 400, nt = (t + i * 2.3) % 5.2;
     ctx.save(); ctx.globalAlpha *= g; ctx.translate((1 - g) * w * 0.05 * -dir, (1 - g) * h * 0.02);
-    drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.6 ? nt : null });
+    drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.9 ? nt : null });
     ctx.restore();
     const fs = Math.max(11, h * 0.026);
     tags.push([x, floor - h * 0.02 - sz * 1.0 - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde

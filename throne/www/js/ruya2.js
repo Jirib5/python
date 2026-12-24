@@ -121,10 +121,8 @@ D.ulak = (ctx, w, h, d) => {
   ctx.fillStyle = "rgba(14,22,56,.55)"; ctx.fillRect(0, h * 0.4, w, h * 0.32); for (let i = 0; i < 9; i++) if (i % 4 !== 3) glow(ctx, X(i, w * 0.21, 9, 0.07), h * 0.66, u * 0.05, "255,200,110", 0.4);
   R(ctx, "#1e2c30", 0, h * 0.7, w, h * 0.3); R(ctx, "#4a4a56", 0, h * 0.79, w, h * 0.13); for (let i = 0; i < 24; i++) E(ctx, "rgba(20,22,34,.5)", wrap(rnd(i) * w * 1.2 - d * w * 0.4, -20, w * 1.2), h * (0.8 + rnd(i + 9) * 0.11), u * 0.008, u * 0.004);
   const hx = w * 0.42, hy = h * 0.81, s = u * 0.36; for (let i = 0; i < 9; i++) { const q = (d * 1.7 + i / 9) % 1; E(ctx, `rgba(120,124,150,${0.35 * (1 - q)})`, hx - s * (0.35 + q * 0.9), hy + s * (0.17 - q * 0.1), s * (0.04 + q * 0.1), s * (0.03 + q * 0.05)); }
-  gallopHorse(ctx, hx, hy, s, d, { k: 0.72, coat: "#3a2620", mane: "#160e0a", tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, speed: 9, rider: { robe: "#2c4f7c", trim: "#c9a24a", beard: "#2a1a10", rank: "aga" } });
-  const tx = hx + s * 0.24, ty = hy - s * 0.92; ctx.strokeStyle = "#5a3a1e"; ctx.lineWidth = s * 0.026; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(tx - s * 0.05, ty + s * 0.3); ctx.lineTo(tx, ty); ctx.stroke(); const fl = 1 + 0.2 * Math.sin(d * 17); glow(ctx, tx, ty - s * 0.05, s * 0.9 * fl, "255,170,80", 0.42); for (const [c, r] of [["#e8622a", 1], ["#ffb040", 0.68], ["#fff0b0", 0.36]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(tx - s * 0.045 * r, ty); ctx.quadraticCurveTo(tx - s * 0.1 * r, ty - s * 0.08 * r, tx - s * 0.1 * r, ty - s * 0.2 * r * fl); ctx.quadraticCurveTo(tx + s * 0.05 * r, ty - s * 0.12 * r, tx + s * 0.045 * r, ty); ctx.fill(); }
-  // göğsünde mühürlü mektup
-  ctx.save(); ctx.translate(hx + s * 0.02, hy - s * 0.64); ctx.rotate(-0.3); R(ctx, "#f4e8cc", -s * 0.045, -s * 0.03, s * 0.09, s * 0.06, "#a8905e"); E(ctx, "#b0222e", 0, 0, s * 0.014, s * 0.014); ctx.restore(); vignette(ctx, w, h, 0.4, "rgba(0,2,14,.75)");
+  gallopHorse(ctx, hx, hy, s, d, { k: 0.72, coat: "#3a2620", mane: "#160e0a", tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, speed: 9, rider: { robe: "#2c4f7c", trim: "#c9a24a", beard: "#2a1a10", rank: "aga", mesale: true, mektup: true } });   // meşale ve mühürlü mektup binicinin elinde
+  vignette(ctx, w, h, 0.4, "rgba(0,2,14,.75)");
 };
 
 // ---- altın tarla: başaklar, gelincikler, uzakta köy; atın sana koşar

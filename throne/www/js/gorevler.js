@@ -10,21 +10,21 @@ import { minuteListeners } from "./sim.js";
 import { earn } from "./shop.js";
 import { addItibar } from "./horse.js";
 import { esc } from "./util.js";
-import { callout, pctGain, pct, pctSigned } from "./callout.js";
+import { callout, nereye, pct, pctSigned } from "./callout.js";
 
 const VAULT_NAMES = { hazine: _t("Hazine Dairesi"), mahzen: _t("Mahzen"), gozlemevi: _t("Müneccim kulesi") };
 const G = () => S.w.gorev ||= { seen: { [S.p.loc]: dayIndex() + 1 }, kesif: 0, acc: {} };
 const OPEN = () => Object.keys(PLACES);
 const ALL = () => OPEN().concat(Object.keys(VAULT_NAMES));
-// Ödül duyurusu: kesenin ve itibarın yüzde kaç arttığını gösteren bulanık ekran
+// Ödül duyurusu: kesenin ve itibarın nereden nereye çıktığını gösteren bulanık ekran
 function doneCallout(title, text, akce = 0, itb = 0) {
   const a0 = S.w.akce, i0 = S.w.itibar ?? 10, t0 = hooks.tahtPct ? hooks.tahtPct() : 0;
   if (akce) earn(akce);
   if (itb) addItibar(itb);
   const t1 = hooks.tahtPct ? hooks.tahtPct() : 0;
   const gains = [];
-  if (akce) gains.push([_t("Kese") + " · +" + akce + _t(" akçe"), pctGain(a0, S.w.akce)]);
-  if (itb) gains.push([_t("İtibar") + " · +" + itb, pctGain(i0, S.w.itibar)]);
+  if (akce) gains.push([_t("Kese (akçe)"), nereye(a0, S.w.akce)]);
+  if (itb) gains.push([_t("İtibar"), nereye(i0, S.w.itibar)]);
   if (t1 > t0) gains.push([_t("Taht hazırlığı"), pctSigned(t1 - t0)]);
   hooks.sound && hooks.sound("chime");
   callout({ kind: "done", title, text, gains });

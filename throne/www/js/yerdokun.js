@@ -4,7 +4,7 @@ import { _t } from "./i18n.js";
 import { R, S, hooks } from "./state.js";
 import { $, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
-import { SON } from "./flat.js";
+import { SON, archPath } from "./flat.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
 import { simgeSvg } from "./simge.js";
@@ -24,6 +24,8 @@ const kedi = (c, x, y, s, d, r = "#e08a3c") => { c.save(); c.translate(x, y); c.
 const fare = (c, x, y, d) => { oval(c, "#6a5a50", x, y - 7, 15, 8); oval(c, "#6a5a50", x + 13 * d, y - 9, 7, 6); oval(c, "#c89a90", x + 10 * d, y - 15, 4.5, 4.5); oval(c, "#120a06", x + 16 * d, y - 10, 1.4, 1.4); cizgi(c, "#a87a70", 2.4, [[x - 14 * d, y - 6], [x - 26 * d, y - 9], [x - 36 * d, y - 3]]); };
 const balik = (c, x, y, a, s, r = "#e8783a") => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); oval(c, r, 0, 0, 17, 7.5); yol(c, r, [[-14, 0], [-27, -9], [-27, 9]]); oval(c, "#ffd9b0", 3, 3, 10, 3.4); oval(c, "#120a06", 10, -2, 1.8, 1.8); c.restore(); };
 
+// şifahanenin kemerli penceresi (flat2.js): cam çerçevenin içinde kalır
+const camYolu = c => { c.beginPath(); archPath(c, 525, 675, 115, 203, 377); c.closePath(); };
 // yer → üç eşya: [x, y, yarıçap, ses, çizim(c, u saniye), söz]
 const Y = {
   oda: [
@@ -73,7 +75,7 @@ const Y = {
   sifahane: [
     [250, 235, 105, "chime", (c, u) => { const r = ["#a8e06a", "#f0a03c", "#c86ae0"]; for (let i = 0; i < 12; i++) { const v = u - i * 0.12; if (v > 0) oval(c, r[i % 3], 170 + rnd(i) * 190, 260 - v * 100, (6 + rnd(i + 2) * 8) * k01(2.2 - v), (6 + rnd(i + 2) * 8) * k01(2.2 - v)); } isik(c, 250, 240, u, 170, "170,240,150"); }, () => _t("Kavanozlardan biri etiketsiz. Kapağı yeni açılmış.")],
     [742, 578, 62, "wood2", (c, u) => duman(c, 742, 565, u, "170,220,120", 14, 90), () => _t("Havanda nane, bal ve bir tutam sır.")],
-    [600, 190, 85, "gok", (c, u) => { const a = u < 0.12 || (u > 0.3 && u < 0.42) ? 0.75 : 0; if (a) { c.save(); c.beginPath(); c.rect(524, 116, 152, 262); c.clip(); c.fillStyle = `rgba(240,246,255,${a})`; c.fillRect(500, 100, 200, 300); cizgi(c, "#fff", 6, [[610, 116], [590, 180], [618, 200], [586, 290], [606, 300], [592, 376]]); c.restore(); } for (let i = 0; i < 10; i++) { const v = k01(u * 0.8 - rnd(i) * 0.3); if (v > 0) oval(c, "#7a9a3a", 500 + rnd(i + 3) * 200 + Math.sin(v * 9 + i) * 16, 150 + v * 420, 8 * k01((1 - v) * 4), 3.5, v * 7); } }, () => _t("Kuru gökte şimşek çaktı. Otlar yere döküldü.")]],
+    [600, 190, 85, "gok", (c, u) => { const a = u < 0.12 || (u > 0.3 && u < 0.42) ? 0.75 : 0; if (a) { c.save(); camYolu(c); c.clip(); const g = c.createRadialGradient(570, 170, 10, 590, 220, 190); g.addColorStop(0, `rgba(250,252,255,${a})`); g.addColorStop(1, `rgba(150,180,230,${a * 0.55})`); c.fillStyle = g; c.fillRect(500, 100, 200, 300); for (const [w, r] of [[7, "rgba(190,210,255,.6)"], [2.6, "#fff"]]) { cizgi(c, r, w, [[566, 128], [552, 168], [570, 184], [548, 232], [560, 244], [546, 300]]); cizgi(c, r, w * 0.6, [[570, 184], [584, 206], [580, 226], [592, 244]]); } c.strokeStyle = "#6a4026"; c.lineWidth = 4; c.beginPath(); c.moveTo(600, 110); c.lineTo(600, 380); c.moveTo(520, 260); c.lineTo(680, 260); c.stroke(); c.restore(); } for (let i = 0; i < 10; i++) { const v = k01(u * 0.8 - rnd(i) * 0.3); if (v > 0) oval(c, "#7a9a3a", 500 + rnd(i + 3) * 200 + Math.sin(v * 9 + i) * 16, 150 + v * 420, 8 * k01((1 - v) * 4), 3.5, v * 7); } }, () => _t("Kuru gökte şimşek çaktı. Otlar yere döküldü.")]],
 };
 const OZ = { oda: "gozlem", ders: "zeka", kutuphane: "zeka", anne: "sosyal", baba: "gozlem", avlu: "gozlem", mutfak: "sosyal", hamam: "sabir", ahir: "binicilik", talim: "cesaret", bahce: "sabir", sifahane: "zeka" };
 const D = { yer: null, i: -1, at: 0, zt: 0 };
@@ -86,21 +88,15 @@ export const YER_TEST = Y;
 
 // drawArt'tan sonra: dokunulan eşya canlanır, bulunmamış olanlar usulca parlar
 export function yerCiz(c, id) {
-  const L = Y[id], M = SON.M; if (!L) { if (D.yer) { D.yer = null; rozet(id); } return; } if (!M || SON.id !== id) return;   // gizli eşyası olmayan sahnede önceki yerin rozeti kalmasın
-  const now = performance.now(), m = kayit()[id] || 0; if (D.yer !== id) { D.yer = id; D.i = -1; rozet(id); }
+  const L = Y[id], M = SON.M; if (!L) { D.yer = null; return; } if (!M || SON.id !== id) return;
+  const now = performance.now(), m = kayit()[id] || 0; if (D.yer !== id) { D.yer = id; D.i = -1; }
   c.save(); c.translate(M.ox, M.oy); c.scale(M.s, M.s);
   if (yerOyna()) { c.save(); L[D.i][4](c, (now - D.at) / 1000); c.restore(); }
   else L.forEach((o, i) => { if (m >> i & 1) return; const q = ((now / 1000 + i * 1.1) % 3.3) / 1.1; if (q > 1) return; const r = 9 + q * 20 / Math.max(0.35, M.s) * 0.5; c.strokeStyle = `rgba(255,238,180,${0.85 * (1 - q)})`; c.lineWidth = 3.4; c.beginPath(); c.arc(o[0], o[1], r, 0, TAU); c.stroke(); for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.78; oval(c, `rgba(255,248,214,${1 - q})`, o[0] + Math.cos(a) * r * 1.35, o[1] + Math.sin(a) * r * 1.35, 3, 3); } });
   c.restore();
 }
-// iş, konuşma ya da küçük oyun sürerken rozet ve söz çekilir (üst yazıyı örtmesin)
+// iş, konuşma ya da küçük oyun sürerken söz çekilir (üst yazıyı örtmesin)
 export function yerSakla() { const sc = R.scene; if (!sc) return; const s = !!(R.hold || sc.busy || sc.anim); if (s === D.sak && D.sakSc === sc) return; D.sak = s; D.sakSc = sc; const e = document.querySelector("#scene .art"); if (e) e.classList.toggle("yd-yok", s); }
-function rozet(id) {
-  const art = document.querySelector("#scene .art"); if (!art) return; let e = art.querySelector(".yd-r");
-  if (!Y[id]) { if (e) e.remove(); return; }
-  if (!e) { e = document.createElement("div"); e.className = "yd-r"; art.appendChild(e); }
-  const n = say(kayit()[id] || 0); e.classList.toggle("tam", n === 3); e.innerHTML = `${simgeSvg("goz")}<b>${n}/3</b>`; e.setAttribute("aria-label", _t`Gizli eşya: ${n}/3`);
-}
 function soz(t, yeni) {
   const art = document.querySelector("#scene .art"); if (!art) return; art.querySelectorAll(".pintro, .yd-s").forEach(e => e.remove());
   const e = document.createElement("div"); e.className = "yd-s" + (yeni ? " yeni" : ""); e.setAttribute("role", "status"); e.innerHTML = `${simgeSvg(yeni ? "sir" : "goz")}<span>${esc(t)}</span>`; art.appendChild(e);
@@ -110,10 +106,11 @@ function soz(t, yeni) {
 export function yerDokun(ev) {
   const sc = R.scene, id = sc && sc.life, L = Y[id], M = SON.M; if (!L || !M || SON.id !== id || sc.anim || sc.busy) return false;
   const b = $("art").getBoundingClientRect(), x = (ev.clientX - b.left - M.ox) / M.s, y = (ev.clientY - b.top - M.oy) / M.s;
-  const i = L.map((o, i) => [i, Math.hypot(o[0] - x, o[1] - y) / o[2]]).filter(a => a[1] < 1).sort((a, b) => a[1] - b[1]).map(a => a[0])[0]; if (i == null) return false;
-  const K = kayit(), o = L[i], once = K[id] || 0, yeni = !(once >> i & 1); D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at;
-  if (yeni) { K[id] = once | 1 << i; if (say(K[id]) === 3) tamam(id); }
-  soz(o[5](), yeni); rozet(id); return true;
+  const once = kayit()[id] || 0;   // bulunan eşya bir daha oynamaz: her sır bir kez
+  const i = L.map((o, i) => [i, Math.hypot(o[0] - x, o[1] - y) / o[2]]).filter(a => a[1] < 1 && !(once >> a[0] & 1)).sort((a, b) => a[1] - b[1]).map(a => a[0])[0]; if (i == null) return false;
+  const K = kayit(), o = L[i]; D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at;
+  K[id] = once | 1 << i; if (say(K[id]) === 3) tamam(id);
+  soz(o[5](), true); return true;
 }
 function tamam(id) {
   const hep = kesifSay() >= kesifTop(); growTrait(OZ[id], hep ? 4 : 1); setTimeout(() => sfx("yuksel"), 500);

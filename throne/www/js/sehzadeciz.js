@@ -17,20 +17,6 @@ export function kafa(c, x, y, r, ry, Y) {
   c.closePath();
 }
 
-// Şakaktan inen saç: dalga (Korkud), bukle (Ahmed), kisa (Orhan), duz (Yakub). Sarığın altından çıkar, kulağın önünden iner.
-export function zulf(c, x, y, r, L, lw) {
-  if (!L.zulf || !L.sac) return; const Y = L.yuz, g = r * (Y ? Y.g : 1), k0 = y - r * 0.32, renk = L.sac;
-  c.lineCap = "round"; c.lineJoin = "round";
-  for (const k of [-1, 1]) {
-    const X = v => x + k * g * v; c.fillStyle = renk; c.strokeStyle = dk(renk, 0.62); c.lineWidth = lw * 0.55; c.beginPath();
-    if (L.zulf === "dalga") { c.moveTo(X(1.0), k0); c.bezierCurveTo(X(1.12), y - r * 0.02, X(0.94), y + r * 0.12, X(1.05), y + r * 0.34); c.bezierCurveTo(X(1.1), y + r * 0.48, X(0.98), y + r * 0.56, X(0.9), y + r * 0.5); c.bezierCurveTo(X(0.98), y + r * 0.36, X(0.8), y + r * 0.12, X(0.86), y - r * 0.06); c.lineTo(X(0.8), k0); }
-    else if (L.zulf === "bukle") { c.moveTo(X(1.02), k0); c.bezierCurveTo(X(1.14), y - r * 0.14, X(1.0), y - r * 0.02, X(1.07), y + r * 0.08); c.bezierCurveTo(X(1.12), y + r * 0.2, X(0.99), y + r * 0.26, X(0.92), y + r * 0.17); c.bezierCurveTo(X(0.88), y + r * 0.09, X(0.95), y + r * 0.06, X(0.92), y - r * 0.02); c.bezierCurveTo(X(0.86), y - r * 0.1, X(0.84), y - r * 0.16, X(0.76), k0); }
-    else if (L.zulf === "duz") { c.moveTo(X(1.02), k0); c.lineTo(X(1.03), y + r * 0.12); c.quadraticCurveTo(X(1.0), y + r * 0.3, X(0.93), y + r * 0.4); c.quadraticCurveTo(X(0.92), y + r * 0.16, X(0.87), y - r * 0.04); c.lineTo(X(0.82), k0); }
-    else { c.moveTo(X(1.02), k0); c.lineTo(X(1.02), y + r * 0.14); c.lineTo(X(0.86), y + r * 0.2); c.lineTo(X(0.86), y - r * 0.04); c.lineTo(X(0.8), k0); }
-    c.closePath(); c.fill(); c.stroke();
-    if (r > 14 && L.zulf !== "kisa") { c.strokeStyle = dk(renk, 1.7); c.lineWidth = lw * 0.4; c.beginPath(); c.moveTo(X(0.94), k0 + r * 0.14); c.quadraticCurveTo(X(0.98), y + r * 0.08, X(L.zulf === "duz" ? 0.96 : 1.0), y + r * 0.3); c.stroke(); }
-  }
-}
 // Kaş: iç ucu kalın, dışa doğru incelir. (x0, y0) iç uç, (x1, y1) dış uç
 export function kas(c, renk, x0, y0, x1, y1, w, yay) {
   const mx = (x0 + x1) / 2 + (x1 - x0) * 0.1, my = (y0 + y1) / 2 - yay; c.fillStyle = renk; c.beginPath();

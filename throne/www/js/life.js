@@ -7,7 +7,7 @@ import { drawFace } from "./face.js";
 import { _t } from "./i18n.js";
 import { drawSarik, drawBork } from "./sarik.js";
 import { ME } from "./sehzadeler.js";
-import { kafa, zulf, figurYaka, kemer } from "./sehzadeciz.js";
+import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 
 const TAU = Math.PI * 2;
@@ -163,7 +163,7 @@ export function person(ctx, x, y, s, o = {}) {
   if (o.gen) { ctx.translate(fx, 0); ctx.scale(1 / o.gen, 1); ctx.translate(-fx, 0); }   // omuzlar geniş ya da dar; baş kendi ölçüsünde
   if (nod) { ctx.translate(fx, hc + hr * 1.1); ctx.rotate(nod); ctx.translate(-fx, -(hc + hr * 1.1)); }
   if (o.arka) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * 0.98, hc + hr * 0.12, hr * 0.17, hr * 0.27); E(ctx, skin, fx, hc, hr, hr * 1.13); E(ctx, o.beard || "#2a1a10", fx, hc - hr * 0.12, hr, hr * 0.95); }   // ense: saç, altında ten; yanlarda kulaklar
-  else if (o.yuz) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * o.yuz.g * 0.98, hc + hr * 0.08, hr * 0.15, hr * 0.24); kafa(ctx, fx, hc, hr, hr * 1.13 * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); if (detail) { ctx.strokeStyle = shadeHex(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); zulf(ctx, fx, hc, hr, o, Math.max(0.8, s * 0.004)); } }
+  else if (o.yuz) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * o.yuz.g * 0.98, hc + hr * 0.08, hr * 0.15, hr * 0.24); kafa(ctx, fx, hc, hr, hr * 1.13 * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); if (detail) { ctx.strokeStyle = shadeHex(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); } }
   else E(ctx, skin, fx, hc, hr, hr * 1.13);
   let look = o.look ?? (moving ? 0.55 : listening || talking ? 0 : bakis(t, sd, 3.1) * 0.6);   // boş duran arada bir çevresine bakar
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }

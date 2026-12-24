@@ -1,5 +1,5 @@
 // Bulanık ekran duyurusu (1.11.0): yeni görev, görev tamamlandı, sofra, at yarışı, ders vakti, tahta hazır.
-// Ekranın geri kalanı bulanıklaşır; ortada başlık, kısa açıklama, varsa kazanımlar (yüzdeyle) ve düğmeler.
+// Ekranın geri kalanı bulanıklaşır; ortada başlık, kısa açıklama, varsa kazanımlar ve düğmeler.
 // Düğme yoksa dokununca geçer. Açıkken saat durur (R.callout). Birden çok duyuru sırayla gösterilir.
 import { _t, isEN } from "./i18n.js";
 import { R } from "./state.js";
@@ -22,6 +22,8 @@ const el = () => {
   return d;
 };
 
+// Nereden nereye: "12 → 27". Kese ve özellikler yüzdeyle değil sayıyla yazılır; yalnız taht hazırlığı yüzde puanıdır.
+export const nereye = (a, b) => `${Math.round(a)} → ${Math.round(b)}`;
 // o: { kind: "new"|"done"|"call"|"gold", kicker, title, text, gains: [[ad, "+%12"]], art: (ctx,w,h,t)=>{}, buttons: [{text, main, fn}], sound }
 export function callout(o) {
   if (!o) return;
@@ -85,15 +87,9 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Escape" || e.key === "Enter" || e.key === " ") && !(cur.buttons && cur.buttons.length)) { e.preventDefault(); e.stopPropagation(); close(); }
 }, true);
 
-// Bir yeteneğin artışını "modern" yüzdeyle yaz: 10 → 11,5 için "+%15"
 // Yüzde yazımı: Türkçede %12, İngilizcede 12%
 export const pct = n => isEN ? n + "%" : "%" + n;
 export const pctSigned = n => (n > 0 ? "+" : "−") + pct(Math.abs(n));
-export function pctGain(before, after) {
-  if (!(before > 0)) return after > 0 ? "+" + Math.round(after) : "";
-  const p = Math.round((after - before) / before * 100);
-  return p === 0 ? "" : pctSigned(p);
-}
 
 // Duyuru resimleri (okul, sofra, at koşusu) cagriresim.js'te dolar: ART.ders, ART.sofra, ART.race
 export const ART = {};

@@ -81,7 +81,7 @@ const TALKS = [
       { text: _t("\"İkisini de dinler, sonra karar verirdim.\""), rel: [["guven", 2], ["saygi", 1]], tr: { sabir: .2, siyasi: .1 },
         res: _t("Baban bir süre sana bakıyor: \"Deden de böyle yapardı. Acele eden hüküm, çabuk bozulur.\"") },
     ] },
-  { q: _t("Baban pencerenin önünde duruyor; kale tepesinde güneş batıyor. \"Bir şey sorayım: insanlar sana neden itaat eder, oğlum?\""),
+  { q: _t("Baban pencerenin önünde duruyor; güneş dağların ardına batıyor. \"Bir şey sorayım: insanlar sana neden itaat eder, oğlum?\""),
     a: [
       { text: _t("\"Korktukları için.\""), rel: [["korku", 1], ["saygi", 1]], tr: { cesaret: .1, siyasi: .1 },
         res: _t("\"Korku bir gün biter,\" diyor baban. \"Korkan adam fırsat kollar. Korkuyu tuz gibi kullan: azı lezzet verir, çoğu zehirler.\"") },

@@ -213,7 +213,7 @@ export const MAP_PEOPLE = ["baba", "anne", "hoca", "ferhad", "bostanci"];
 // ---------- saray haritası: 1000×620 sanal birim; x,y,w,h bina kutusu; door: giriş noktası; node: yürüme ağındaki durak
 // Kütahya sancak sarayı üç bölümdür: iç saray (harem: odalar, iç bahçe), selamlık (babanın divanı), dış avlu (birun).
 export const PLACES = {
-  oda:       { name: _t("Odan"), short: _t("Odan"), x: 60, y: 60, w: 175, h: 108, door: [147, 168], node: "rtl", hours: null, info: _t("Yatağın, yazı masan ve pencereden kale. İç sarayın üst kanadında.") },
+  oda:       { name: _t("Odan"), short: _t("Odan"), x: 60, y: 60, w: 175, h: 108, door: [147, 168], node: "rtl", hours: null, info: _t("Yatağın, yazı masan ve pencereden Kütahya. İç sarayın üst kanadında.") },
   ders:      { name: _t("Dershane"), short: _t("Ders"), x: 235, y: 60, w: 170, h: 108, door: [320, 168], node: "rt", hours: [420, 1080], info: _t("Hoca Sinan Efendi 07:30–12:00 ve 13:00–15:30 arası burada ders verir.") },
   kutuphane: { name: _t("Kütüphane"), short: _t("Kütüphane"), x: 405, y: 60, w: 160, h: 108, door: [485, 168], node: "rtr", hours: [480, 1080], info: _t("Babanın kitapları ve sarayın yazmaları. 08:00'de açılır, 18:00'de kapanır.") },
   anne:      { name: _t("Annenin dairesi"), short: _t("Annen"), x: 60, y: 168, w: 108, h: 132, door: [168, 234], node: "rl", hours: [360, 1200], info: _t("Annen Nurbanu'nun dairesi, iç sarayın sol kanadında. Akşam sofrası 19:00'da burada kurulur.") },

@@ -85,7 +85,7 @@ function speakerOn(cv, kim) {
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null, hayirT: sc && sc.hayirAt ? (performance.now() - sc.hayirAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -109,7 +109,13 @@ export const introYaz = (id, t) => { for (const f of introHooks) try { t = f(id,
 
 // ============================================================ iskelet
 // Konuşma baloncuğu ve soru ekranı (1.11.1)
-export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow);
+// Anlatım "başını sallıyor" diyorsa resimdeki kişi de sallar: onayda aşağı yukarı, "iki yana"da sağa sola
+const HAYIR_RE = /baş(?:ını|ları|larını)? (?:\p{L}+ )?(?:iki|bir) yan[ad]|\b(?:shak(?:es?|ing)|shook) (?:his|her|their) head/iu, EVET_RE = /başını (?:\p{L}+ )?salla?[ıy]|\bnod(?:s|ding|ded)?\b/iu;
+function basHareketi(l) {
+  const sc = R.scene, x = l.narr ? l.t : (l.on || "") + " " + (l.son || ""); if (!sc || l.me) return;
+  const k = HAYIR_RE.test(x) ? "hayirAt" : EVET_RE.test(x) ? "nodAt" : null, now = performance.now(); if (k && !(sc[k] && now - sc[k] < 3000)) sc[k] = now + 250;
+}
+export const bubble = makeBubble(() => R.scene && R.scene.bubbleLow, basHareketi);
 function askOff() { const sc = $("scene"); if (sc) sc.classList.remove("asking"); const a = $("sc-ask"); if (a) a.hidden = true; }
 function askOn(q, list, isExit) {
   const acts = list.map((c, i) => [c, i]).filter(([c]) => !isExit(c));

@@ -55,11 +55,7 @@ export function drawFace(ctx, o) {
   // burun ve yanaklar
   ctx.strokeStyle = shade(skin, 0.72); ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(fx + ex * 1.6, hc); ctx.quadraticCurveTo(fx + ex * 1.6 + s * 0.011, hc + s * 0.018, fx + ex * 1.6 + s * 0.002, hc + s * 0.023); ctx.stroke();
   E(ctx, "rgba(200,110,90,.2)", fx + ex - s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008); E(ctx, "rgba(200,110,90,.2)", fx + ex + s * 0.038, hc + s * 0.02, s * 0.013, s * 0.008);
-  if (o.beard && o.beardLen === 0) {   // on altısında: yalnız yeni terlemiş bıyık
-    mouth(ctx, mx, my, s, m, "#8a3a30", true);
-    ctx.save(); ctx.globalAlpha *= 0.42; ctx.strokeStyle = o.beard; ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.8, s * 0.006);
-    ctx.beginPath(); ctx.moveTo(mx - s * 0.02, hc + s * 0.039); ctx.quadraticCurveTo(mx - s * 0.01, hc + s * 0.032, mx, hc + s * 0.034); ctx.quadraticCurveTo(mx + s * 0.01, hc + s * 0.032, mx + s * 0.02, hc + s * 0.039); ctx.stroke(); ctx.restore();
-  } else if (o.beard) {
+  if (o.beard && o.beardLen !== 0) {
     beardShape(ctx, o.beard, fx, hc, s, hr, ry, mx, m * s * 0.007, o.beardLen);
     mouth(ctx, mx, my + s * 0.002, s, m, "#5a2018", false, 0.75);
     // bıyık: burnun altından iki yana kıvrılır, ağzın üst kenarını tamamen örter, uçları sakala karışır
@@ -83,8 +79,9 @@ function mouth(ctx, mx, my, s, m, col, lips, k = 1) {
     if (m > 0.4) E(ctx, "#f2ece0", mx, my - s * 0.0015, s * 0.008 * k, s * 0.0018);   // üst dişler
     if (lips) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * 0.004); ctx.beginPath(); ctx.ellipse(mx, my + s * 0.002 * m, s * (0.014 + 0.002 * m), s * (0.004 + 0.011 * m), 0, 0, TAU); ctx.stroke(); }
   } else {
-    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * (lips ? 0.0065 : 0.005)); ctx.beginPath();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * (lips ? 0.0048 : 0.005)); ctx.beginPath();
     ctx.moveTo(mx - s * 0.014 * k, my - s * 0.001); ctx.quadraticCurveTo(mx, my + s * 0.004, mx + s * 0.014 * k, my - s * 0.001); ctx.stroke();
+    if (lips && s >= 90) { ctx.globalAlpha *= 0.5; E(ctx, col, mx, my + s * 0.0055, s * 0.0085, s * 0.003); ctx.globalAlpha /= 0.5; }   // alt dudak
   }
 }
 // sakal: şakaklardan inen favoriler, çene boyunca dolgun, ucu hafif yuvarlak; yanaklar açıkta kalır.

@@ -112,7 +112,6 @@ const CRAWL = [
   ["gap", ""],
   ["", _t("Sen, Şehzade Selim'in küçük oğlusun. Kütahya'da, babanın sancağında büyüyorsun.")],
   ["ben", ""],
-  ["gold", _t("Önündeki beş gün, sarayı ve kendini tanıman için.")],
   ["", _t("Hocanla ders yap. Ferhad Ağa'yla ok at, kılıç talimi yap. Kırat'la koşuya çık. Çarşıda akçeni say. Ağabeyine mektup yaz.")],
   ["", _t("Her şeyi dene. Hata yapmaktan korkma.")],
   ["gap", ""],

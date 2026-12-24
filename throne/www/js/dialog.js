@@ -82,26 +82,31 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
   return lines;
 }
 
-// Baloncuğu gösteren denetçi: start(lines, onEnd), next(), active()
-export function makeBubble(where = () => false) {
+// Baloncuğu gösteren denetçi: start(lines, onEnd), next(), prev(), active(). gorundu(satır): söz ekrana gelince
+export function makeBubble(where = () => false, gorundu = null) {
   let lines = [], i = 0, onEnd = null;
   const host = () => {
     let b = $("sc-bubble");
     if (!b) {
-      b = document.createElement("div"); b.id = "sc-bubble"; b.hidden = true; b.setAttribute("aria-live", "polite"); b.setAttribute("role", "button"); b.tabIndex = 0;
-      b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ctl.next(); } });
+      b = document.createElement("div"); b.id = "sc-bubble"; b.hidden = true; b.setAttribute("aria-live", "polite"); b.setAttribute("role", "group"); b.tabIndex = 0;
+      b.addEventListener("keydown", e => { if (e.target.closest(".bb-g")) return; if (e.key === "ArrowLeft") { e.preventDefault(); ctl.prev(); } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); ctl.next(); } });
       const art = document.querySelector("#scene .art"); art && art.appendChild(b);
-      b.addEventListener("click", e => { e.stopPropagation(); ctl.next(); });
+      b.addEventListener("click", e => { e.stopPropagation(); const g = e.target.closest("[data-bb]"); if (g && g.disabled) return; g && g.dataset.bb === "geri" ? ctl.prev() : ctl.next(); });
     }
     return b;
   };
+  // baloncuğun hemen altında geri ve ileri tuşları, ortada kaçıncı söz olduğu
+  const gezin = () => { const tek = lines.length < 2 && !onEnd, dugme = (id, ok, ad, isaret) => `<button type="button" class="bb-g" data-bb="${id}" aria-label="${esc(ad)}" title="${esc(ad)}"${ok ? "" : " disabled"}>${isaret}</button>`;
+    return tek ? "" : `<span class="bb-gez">${dugme("geri", i > 0, _t("Önceki söz"), "‹")}<small>${i + 1}/${lines.length}</small>${dugme("ileri", i < lines.length - 1 || !!onEnd, _t("Sonraki söz"), "›")}</span>`; };
+  // uzun söz resmin altına dayandıysa tuşlar baloncuğun içine alınır
+  const sigdir = b => { const g = b.querySelector(".bb-gez"), a = b.parentElement; if (g && a && g.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom - 2) b.classList.add("ic"); };
   const show = () => {
     const b = host(), l = lines[i]; if (!l) return;
     b.className = (l.me ? "me" : l.narr ? "narr" : l.yazi ? "bb-yazi" : l.yab && !l.who ? "bb-ses" : "") + (where() ? " low" : "");
     const not = x => (x ? `<i class="bb-not">${esc(x)}</i>` : "");
     b.innerHTML = (l.who ? `<b class="bb-who">${esc(l.who)}</b>` : "") + not(l.on) + `<span class="bb-t">${esc(l.t)}</span>` + not(l.son)
-      + `<small class="bb-n">${i + 1}/${lines.length}${i < lines.length - 1 || onEnd ? " · " + esc(_t("dokun")) + " ▸" : ""}</small>`;
-    b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); l.at = performance.now();   // ağız bu andan sayarak oynar
+      + gezin();
+    b.hidden = false; b.classList.remove("ic"); sigdir(b); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); l.at = performance.now(); if (gorundu) gorundu(l);   // ağız bu andan sayarak oynar
   };
   const ctl = {
     start(ls, end) { lines = ls; i = 0; onEnd = end; show(); },
@@ -109,9 +114,11 @@ export function makeBubble(where = () => false) {
       if (!lines.length) return false;
       if (i < lines.length - 1) { i++; show(); return true; }
       const f = onEnd; onEnd = null;
-      if (f) { const n = host().querySelector(".bb-n"); if (n) n.textContent = `${i + 1}/${lines.length}`; f(); }   // seçenekler açıldı: "dokun" ipucu kalkar
+      if (f) { const n = host().querySelector(".bb-gez"); if (n) n.outerHTML = gezin(); f(); }   // seçenekler açıldı: ileri tuşu söner
       return false;
     },
+    // önceki söze dön; konuşma bitip cevaplar açıldıktan sonra da geriye bakılabilir
+    prev() { if (i < 1 || !lines.length) return false; i--; show(); return true; },
     active: () => lines.length > 0 && !!onEnd,
     hide() { lines = []; onEnd = null; const b = $("sc-bubble"); if (b) b.hidden = true; },
     last: () => lines[lines.length - 1],

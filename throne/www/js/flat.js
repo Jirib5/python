@@ -1,6 +1,8 @@
 // Haritadaki gibi sade mekânlar: düz renkler, ince konturlar, az ayrıntı.
 // Her sahne 1200×800'lük sanal bir sahnede çizilir, ekranı kaplayacak biçimde ölçeklenir.
 // Arka planda hayat hep akar: insanlar yürür, konuşur, çalışır; su halkalanır, kuşlar uçar.
+import { kutahya } from "./kutahya.js";
+import { atBasi, atYulari, yele } from "./atciz.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas } from "./insan.js";
 import { addScenes } from "./flat2.js";
@@ -13,7 +15,7 @@ import { hat } from "./hat.js";
 import { kitaplik } from "./kitaplik.js";
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
-import { kafa, zulf, figurYaka, kemer } from "./sehzadeciz.js";
+import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
 import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
@@ -35,7 +37,7 @@ const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.el
 function R(ctx, c, x, y, w, h, line) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h); } }
 function poly(ctx, c, pts, line) { ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke(); } }
 // sivri kemer yolu (Osmanlı kemeri)
-function archPath(ctx, x0, x1, top, spring, bot) {
+export function archPath(ctx, x0, x1, top, spring, bot) {
   const cx = (x0 + x1) / 2;
   ctx.moveTo(x0, bot); ctx.lineTo(x0, spring);
   ctx.quadraticCurveTo(x0, top + (spring - top) * 0.25, cx, top);
@@ -252,7 +254,8 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   // gövde, boyun ve baş tek bir siluet: dikiş yok. Boyun noktaları başın sallanışıyla birlikte döner.
   const nod = Math.sin(t * 0.7) * 0.05 + (Math.sin(t * 0.23) > 0.85 ? 0.18 : 0) + (o.eat || 0), cn = Math.cos(nod), sn = Math.sin(nod);
   const tf = ([a, b]) => [0.36 + a * cn - b * sn, -0.7 + a * sn + b * cn];
-  const NK = [[-0.14, -0.18], [0.0, -0.27], [0.12, -0.35], [0.2, -0.387], [0.27, -0.372], [0.35, -0.282], [0.42, -0.182], [0.465, -0.125], [0.478, -0.09], [0.46, -0.062], [0.42, -0.06], [0.36, -0.1], [0.29, -0.15], [0.225, -0.19], [0.17, -0.14], [0.14, -0.06], [0.13, 0.0]].map(tf);
+  // boyun: cidagodan enseye kavisli, boğazda incelir; ucu başın altında kalır
+  const NK = [[-0.14, -0.18], [-0.02, -0.268], [0.09, -0.345], [0.17, -0.39], [0.215, -0.392], [0.262, -0.34], [0.262, -0.27], [0.215, -0.215], [0.175, -0.165], [0.15, -0.09], [0.13, 0.0]].map(tf);
   const GV = [[0.47, -0.62], [0.445, -0.53], [0.37, -0.455], [0.25, -0.402 - breathe], [0.08, -0.405 - breathe], [-0.08, -0.432], [-0.2, -0.476], [-0.27, -0.5], [-0.35, -0.485], [-0.43, -0.53], [-0.485, -0.59], [-0.515, -0.67], [-0.47, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81], ...NK];
   fill(g, GV); smoothPath(ctx, GV, s);
   { // gövdeye hacim: karın gölgesi, sırt ışığı, omuz ve sağrı kası
@@ -268,22 +271,11 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   standTackBody(ctx, s, t, tk, breathe * s);
   // boyun ve baş: ara sıra başını sallar; yemlikte başını eğer
   ctx.save(); ctx.translate(s * 0.36, -s * 0.7); ctx.rotate(nod);
-  // yanak, burun deliği, ağız
-  E(ctx, dk(coat, 0.5), s * 0.455, -s * 0.105, s * 0.011, s * 0.007, -0.6);
-  stroke(dk(coat, 0.55), [[0.462, -0.07], [0.44, -0.074], [0.42, -0.078]], 0.003);
-  // kulaklar
-  const ear = (col, pts) => { fill(col, pts, null); ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.2, s * 0.004); smoothPath(ctx, pts.slice(0, -1), s, false); ctx.stroke(); };
-  ear(dk(coat, 0.88), [[0.17, -0.375], [0.16, -0.44], [0.168, -0.47, 1], [0.193, -0.43], [0.2, -0.38]]);
-  ear(coat, [[0.195, -0.385], [0.195, -0.445], [0.205, -0.48, 1], [0.222, -0.44], [0.232, -0.38]]);
-  // göz
-  ctx.fillStyle = "#1c120a"; ctx.beginPath(); ctx.ellipse(s * 0.262, -s * 0.318, s * 0.016, s * 0.012, 0.4, 0, TAU); ctx.fill();
-  E(ctx, "rgba(255,255,255,.75)", s * 0.267, -s * 0.322, s * 0.004, s * 0.003);
-  // yele: yelenin kökünden boynun yanına dökülür; alında perçem
-  { const w = k => Math.sin(t * 1.6 + k) * 0.006;
-    fill(mane, [[0.2, -0.398], [0.1, -0.352], [-0.0, -0.29], [-0.1, -0.222], [-0.2, -0.15], [-0.27, -0.1], [-0.25, -0.06, 1], [-0.2, -0.095 + w(1)], [-0.14, -0.13 + w(2)], [-0.08, -0.17 + w(3)], [-0.02, -0.215 + w(4)], [0.04, -0.255 + w(5)], [0.1, -0.29 + w(6)], [0.16, -0.33]], dk(mane, 0.75));
-    for (let i = 0; i < 7; i++) { const u = i / 6, x0 = 0.17 - u * 0.4, y0 = -0.375 + u * 0.25; stroke(dk(mane, 0.8), [[x0, y0], [x0 - 0.03, y0 + 0.035], [x0 - 0.045, y0 + 0.07 + w(i)]], 0.003); }
-    fill(mane, [[0.2, -0.395], [0.24, -0.38], [0.255, -0.345 + w(7), 1], [0.225, -0.36]], null); }
-  standTackHead(ctx, s, t, tk);
+  // baş (atciz.js): koyu, kadife burunlu gerçek at başı; yele boynun yanına tutam tutam dökülür
+  const HB = [s * 0.2, -s * 0.385, s * 0.355, 0.9];
+  yele(ctx, s, [[0.185, -0.392], [0.1, -0.35], [0, -0.28], [-0.1, -0.212], [-0.2, -0.13], [-0.25, -0.085]], mane, t, 0, 0.13);
+  atBasi(ctx, ...HB, { coat, mane, line, t, lw: Math.max(1.2, s * 0.004), akitma: o.akitma, kir: o.overlay && (c => { c.save(); c.rotate(-HB[3]); c.translate(-HB[0], -HB[1]); c.rotate(-nod); c.translate(-s * 0.36, s * 0.7); o.overlay(c, s); c.restore(); }) });
+  if (tk.yular || tk.alin) { const [gx, gy] = atYulari(ctx, ...HB, tk, t); if (tk.yular) { ctx.strokeStyle = tk.yular.col; ctx.lineWidth = Math.max(1, s * (tk.yular.rope ? 0.01 : 0.013)); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(s * 0.16, s * 0.05 + Math.sin(t * 1.4) * s * 0.01, -s * 0.16, -s * 0.03); ctx.stroke(); } }   // dizgin
   ctx.restore();
   if (tk.gogus) { // göğüslük: göğsü saran gümüş kayış ve nazarlık
     ctx.strokeStyle = tk.gogus.metal; ctx.lineWidth = s * 0.02; ctx.beginPath(); ctx.moveTo(s * 0.18, -s * 0.78); ctx.quadraticCurveTo(s * 0.5, -s * 0.7, s * 0.44, -s * 0.52); ctx.stroke();
@@ -310,22 +302,6 @@ function standTackBody(ctx, s, t, tk, breathe = 0) {
     ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-s * 0.01, y + s * 0.13); ctx.lineTo(-s * 0.01, -s * 0.44); ctx.stroke();
     ctx.strokeStyle = e.gold ? "#f0cf6a" : "#9aa0a8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 0.04, -s * 0.44); ctx.lineTo(s * 0.02, -s * 0.44); ctx.stroke();
     R(ctx, "#4a2e18", -s * 0.2, -s * 0.66, s * 0.42, s * 0.02);
-  }
-}
-// duran atın başındaki takım (dönmüş baş koordinatlarında): yular, dizgin, alınlık
-function standTackHead(ctx, s, t, tk) {
-  const y = tk.yular;
-  if (y) {
-    ctx.strokeStyle = y.col; ctx.lineWidth = s * (y.rope ? 0.01 : 0.014); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.37); ctx.lineTo(s * 0.37, -s * 0.11); ctx.stroke();           // yanak kayışı
-    ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.09); ctx.lineTo(s * 0.43, -s * 0.17); ctx.stroke();          // burunluk
-    if (!y.rope) { ctx.beginPath(); ctx.moveTo(s * 0.19, -s * 0.38); ctx.lineTo(s * 0.27, -s * 0.365); ctx.stroke(); E(ctx, y.metal, s * 0.37, -s * 0.105, s * 0.013, s * 0.013); }
-    ctx.beginPath(); ctx.moveTo(s * 0.37, -s * 0.1); ctx.quadraticCurveTo(s * 0.12, s * 0.05 + Math.sin(t * 1.4) * s * 0.01, -s * 0.16, -s * 0.03); ctx.stroke(); // dizgin
-  }
-  if (tk.alin) {
-    E(ctx, tk.alin.gem, s * 0.235, -s * 0.385, s * 0.017, s * 0.017);
-    ctx.fillStyle = tk.alin.col; ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.4);
-    ctx.quadraticCurveTo(s * 0.16 + Math.sin(t * 2) * s * 0.01, -s * 0.5, s * 0.19, -s * 0.59); ctx.quadraticCurveTo(s * 0.25, -s * 0.5, s * 0.25, -s * 0.4); ctx.fill();
   }
 }
 // Oturan insan: minderde bağdaş kurmuş; omuzlu kaftan, iç entari, kuşak, iki kol, yüz ve başlık.
@@ -413,7 +389,7 @@ export function seated(ctx, x, y, s, o = {}) {
   if (!kadin) R(ctx, dk(skin, 0.9), x - s * 0.028, top - s * 0.04, s * 0.056, s * 0.044);
   const nod = talking ? Math.sin(t * 2.1 + sd) * s * 0.003 : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * s * 0.012 : 0;
   ctx.save(); ctx.translate(0, nod); if (o.gen) { ctx.translate(fx, 0); ctx.scale(1 / o.gen, 1); ctx.translate(-fx, 0); }
-  if (o.yuz) { const kr = s * 0.072; for (const k of [-1, 1]) E(ctx, dk(skin, 0.9), fx + k * kr * o.yuz.g * 0.98, hy0 + kr * 0.08, kr * 0.15, kr * 0.24); kafa(ctx, fx, hy0, kr, s * 0.085 * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); ctx.strokeStyle = dk(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); zulf(ctx, fx, hy0, kr, o, Math.max(0.8, s * 0.004)); }
+  if (o.yuz) { const kr = s * 0.072; for (const k of [-1, 1]) E(ctx, dk(skin, 0.9), fx + k * kr * o.yuz.g * 0.98, hy0 + kr * 0.08, kr * 0.15, kr * 0.24); kafa(ctx, fx, hy0, kr, s * 0.085 * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); ctx.strokeStyle = dk(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); }
   else E(ctx, skin, fx, hy0, s * 0.072, s * 0.085);
   drawFace(ctx, { eye: o.eye, fx, hc: hy0, s, hr: s * 0.072, ry: s * 0.085, ex: dir * s * 0.018, skin, beard: o.beard, beardLen: o.beardLen ?? (o.big ? 1.6 : 1), brow: o.brow, ks: o.ks, gz: o.gz, yuz: o.yuz, dd: o.dd, cil: o.cil, al: o.al, yara: o.yara, t, sd, talking, female: o.hat === "yasmak", gozluk: o.gozluk });
   // başlık
@@ -647,15 +623,11 @@ SC.talim = c => {
   person(ctx, 858, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [800, 590 - 160], [858, 590 - 160], 1.7]);
 };
-// kapıdan dışarısı: kemerin ardında kasaba, tepede tek kale, meydanda hayat
+// kapıdan dışarısı: kemerin ardında kasaba ve dağlar, meydanda hayat
 SC.avlu = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 470, t);
-  hills(ctx, "#93a6b0", 0, 380, VW, 36, 1);
-  castleHill(ctx, 770, 340, 190, 480, "#7d9a5a");
-  castle(ctx, 770, 340, 190, t);
-  for (let i = 0; i < 10; i++) house(ctx, 160 + i * 92 + (i % 2) * 14, 478 - (i % 2) * 8, 66 + (i % 3) * 8, 46, ["#a8452f", "#9a3b2e", "#b0553a"][i % 3], c.day < 0.4 && i % 3 === 0);
-  mosque(ctx, 330, 470, 110, t);
+  kutahya(ctx, { y: 480, tepe: 250, ev: 68, sira: 3, cami: 800, isik: c.day < 0.4, camX: [285, 915] });   // saraydan görünen kasaba; kale içeriden görünmez
   // yeşil Anadolu: tarlalar, kavaklar, yol kenarında güller ve bir çeşme
   R(ctx, snowC("#8aa85a"), 0, 478, VW, 322);
   for (let k = 0; k < 5; k++) poly(ctx, snowC(k % 2 ? "#9ab466" : "#7f9c50"), [[k * 260 - 60, 478], [k * 260 + 200, 478], [k * 300 + 120, 540], [k * 300 - 140, 540]]);
@@ -703,15 +675,12 @@ SC.avlu = c => {
     for (const [x, d] of [[430, 1], [770, -1]]) { person(ctx, x, 728, 190, { act: "stand", t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62] }); const px = x + d * 46; R(ctx, "#5a3a20", px - 3, 520, 6, 210); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 522], [px + 8, 522]]); }
   }
 };
-// pencereden kale: tek kale tepede, altta kasaba, nehir, duman, kuşlar
+// pencereden Kütahya: yamaçta kasaba ve Ulu Cami, arkada dağ, önde dere, duman, kuşlar
 SC.kale = c => {
   const { ctx, t, m } = c, lit = c.day < 0.4;
   sky(ctx, m, 0, 0, VW, 540, t);
   R(ctx, grassC("#86a07c"), 0, 430, VW, 370);
-  hills(ctx, SEAS.snowy ? "#c8d2dc" : "#90a2b6", 0, 380, VW, 50, 1);
-  hills(ctx, grassC("#86a07c"), 0, 440, VW, 30, 2.4);
-  castleHill(ctx, 430, 336, 260, 560);
-  castle(ctx, 430, 336, 260, t);
+  kutahya(ctx, { y: 548, tepe: 250, ev: 74, sira: 4, cami: 420, isik: lit });
   ctx.fillStyle = "#6a9ab4"; ctx.beginPath(); ctx.moveTo(0, 560); ctx.bezierCurveTo(300, 530, 700, 600, 1200, 548); ctx.lineTo(1200, 580); ctx.bezierCurveTo(700, 632, 300, 562, 0, 592); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { const x = wrap(i * 260 + t * 20, -40, 1240); ctx.beginPath(); ctx.moveTo(x, 568 + Math.sin(x / 200) * 10); ctx.lineTo(x + 34, 568 + Math.sin(x / 200) * 10); ctx.stroke(); }
   R(ctx, grassC("#8aa860"), 0, 585, VW, 215);
@@ -726,7 +695,7 @@ SC.kale = c => {
   if (c.awake) [[200, 600], [520, 660], [760, 590], [1080, 655]].forEach(([x, y]) => smoke(ctx, x, y - 50, 18, t + x));
   if (c.day > 0.3) { birdsV(ctx, wrap(t * 45, -100, 1300), 180, 4, 12, t); birdsV(ctx, wrap(900 - t * 30, -100, 1300), 110, 3, 9, t + 2, -1); }
 };
-// oda: kalenin göründüğü sivri kemerli pencere, sedir, çini kuşak
+// oda: kasabanın göründüğü sivri kemerli pencere, sedir, çini kuşak
 SC.oda = c => {
   const { ctx, t } = c;
   cityView(c);

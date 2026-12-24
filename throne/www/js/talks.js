@@ -165,7 +165,7 @@ export const TALKS = {
       text: _t`"Gece bir rüya gördüysen sabah bana anlat," diyor hoca. "Rüya nefsin aynasıdır; tabir eden de aynaya bakandır. Bazen bir rüya, insanın kendine söyleyemediğini söyler."`,
       j: _t("Hoca rüyalarını sabah ona anlatmanı istedi.") },
     { id: "h_gozlem", p: 2, hint: 1, when: () => T("gozlem") < 15,
-      text: _t`Hoca pencereyi gösteriyor: "Gözlem de ilimdir. Pencereden kaleye bak, avlunun kapısında kimin girip çıktığını izle. Dünyayı okumayan kitabı da okuyamaz."`,
+      text: _t`Hoca pencereyi gösteriyor: "Gözlem de ilimdir. Pencereden şehre bak, avlunun kapısında kimin girip çıktığını izle. Dünyayı okumayan kitabı da okuyamaz."`,
       j: _t("Hoca gözlemin pencereden ve avludan dünyayı izleyerek geliştiğini söyledi.") },
     { id: "h_sabir", p: 2, hint: 1,
       text: _t`"Sabır acıdır, meyvesi tatlıdır," diyor hoca. "Sarayda en çok sabırsızlık yüzünden kelle gitmiştir. Sabırlı adamın aceleyle verdiği karar az olur; az olan pişmanlık da az olur."`,

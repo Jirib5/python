@@ -126,8 +126,8 @@ SCENES.oda = () => {
   const sc = placeScene("oda", {
     intro: () => {
       const m = mod();
-      if (m < 360 || m >= 1260) return _t("Odan karanlık; yalnızca kandilin titrek ışığı yanıyor. Pencereden kalenin siluetini görüyorsun.");
-      return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya kalesi görünüyor.") + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
+      if (m < 360 || m >= 1260) return _t("Odan karanlık; yalnızca kandilin titrek ışığı yanıyor. Pencerede uyuyan şehrin ışıkları var.");
+      return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya'nın damları ve Ulu Cami görünüyor.") + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
     },
     choices: () => {
       const s = sleepBlock(), r = restBlock(5);

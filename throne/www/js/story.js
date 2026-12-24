@@ -4,7 +4,7 @@ import { S, R, hooks, isteMi, mod, dayIndex, journal, counter, tahtta } from "./
 import { minuteListeners, changeRel } from "./sim.js";
 import { earn } from "./shop.js";
 import { kavga, KAVGA_SAYI } from "./gerilim.js";
-import { callout, calloutOpen, pctGain, pct, pctSigned } from "./callout.js";
+import { callout, calloutOpen, nereye, pct, pctSigned } from "./callout.js";
 
 const c = () => S.w.counters;
 export const clues = () => ["ipucu_avlu", "ipucu_ahir", "ipucu_anne", "ipucu_katip"].filter(k => c()[k]).length;
@@ -74,8 +74,8 @@ export function checkGoals() {
       S.w.itibar = Math.min(100, (S.w.itibar ?? 10) + 1);
       const t1 = tahtPct();
       callout({ kind: "done", kicker: _t("Hedef tamamlandı"), title: g.text.split(/[:(]/)[0].trim(), gains: [
-        [_t("Kese") + " · +15" + _t(" akçe"), pctGain(a0, S.w.akce)],
-        [_t("İtibar") + " · +1", pctGain(i0, S.w.itibar)],
+        [_t("Kese (akçe)"), nereye(a0, S.w.akce)],
+        [_t("İtibar"), nereye(i0, S.w.itibar)],
         t1 > t0 ? [_t("Taht hazırlığı"), pctSigned(t1 - t0)] : null] });
       if (ch.goals.every(x => S.w.goalsDone.includes(S.w.chapter + ":" + x.id)) && !c()["bolum_bitti_" + S.w.chapter]) {
         c()["bolum_bitti_" + S.w.chapter] = 1;

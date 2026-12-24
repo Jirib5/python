@@ -75,21 +75,21 @@ const EVENTS = [
           { t: _t("Bahar"), to: "b1y", fx: () => { st("dervis").yanlis = 1; } },
         ] },
       b1d: { t: _t`"Yazı! Kâğıt tarla, mürekkep tohum. Okuyan biçer." Derviş başını sallıyor: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, nod: 1, c: "b2" },
-      b1y: { t: _t`Derviş başını iki yana sallıyor: "Ekini orakla biçerler, dille değil. Cevap yazıydı: kâğıt tarla, mürekkep tohum." Sonra: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, c: "b2" },
+      b1y: { t: _t`Derviş başını iki yana sallıyor: "Ekini orakla biçerler, dille değil. Cevap yazıydı: kâğıt tarla, mürekkep tohum." Sonra: "İkincisi."\n\n"Biri ak, biri kara; birbirini kovalar. Ne biri yorulur, ne öteki yetişir."`, hayir: 1, c: "b2" },
       b2c: { sik: 1, c: [
         { t: _t("Gece ile gündüz"), to: "b2d", tr: { zeka: .4 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
         { t: _t("Ak at ile kara at"), to: "b2y" },
         { t: _t("Ak koyun ile kara koyun"), to: "b2y" },
       ] },
       b2d: { t: _t`"Gece ile gündüz. Felek döndükçe kovalarlar." Derviş başını sallıyor, sonra sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, nod: 1, c: "b3" },
-      b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, c: "b3" },
+      b2y: { t: _t`"Gece ile gündüz, şehzade. Atlar yorulur; onlar yorulmaz." Derviş sesini alçaltıyor: "Üçüncüsü."\n\n"Herkes ister, az kişi bulur. Bulan tutamaz, tutan götüremez."`, hayir: 1, c: "b3" },
       b3c: { sik: 1, c: [
         { t: _t("Altın"), to: "b3y" },
         { t: _t("Taht"), to: "b3t" },
         { t: _t("Dünya"), to: "b3d", tr: { zeka: .5, siyasi: .2 }, fx: () => { st("dervis").dogru = (st("dervis").dogru || 0) + 1; } },
       ] },
-      b3t: { t: _t`Derviş yüzünü sana dönüyor; gözleri hâlâ kapalı. "Taht da dünyadandır, şehzade. Ama ben dünyayı sordum. Sen tahtı düşünüyorsun." Bu sözden sonra ikiniz de susuyorsunuz.`, c: "son" },
-      b3y: { t: _t`"Altını bulan tutar da, şehzade; götüremez ama. Cevap dünyaydı."`, c: "son" },
+      b3t: { t: _t`Derviş yüzünü sana dönüyor; gözleri hâlâ kapalı. "Taht da dünyadandır, şehzade. Ama ben dünyayı sordum. Sen tahtı düşünüyorsun." Bu sözden sonra ikiniz de susuyorsunuz.`, hayir: 1, c: "son" },
+      b3y: { t: _t`"Altını bulan tutar da, şehzade; götüremez ama. Cevap dünyaydı."`, hayir: 1, c: "son" },
       b3d: { t: _t`"Dünya!" Derviş ilk kez gözlerini açıyor; gözleri bulutlu, kör. "Bunu bilen, onu tutmaya da kalkmaz belki."`, nod: 1, goz: "kor", c: "son" },
       sonc: { c: [
         { t: _t("Vaat ettiği sırrı iste"), to: "sir", if: () => (st("dervis").dogru || 0) >= 1, main: true },
@@ -505,9 +505,10 @@ function play(sc, ev, id, r) {
   // Düğüm ve "next" ile ardından gelenler tek metinde birleşir
   let n = ev.n[id], text = "", guard = 0;
   // olayın kişisi sahnede durur; "başını sallar" dendiğinde gerçekten sallar
-  if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = 0; if (id === "start") sc.goz = ev.goz ? { id: ev.who, e: ev.goz } : null; }   // goz: gözü kapalı ya da görmeyen kişi
+  if (ev.who && hasTalker(ev.who)) { sc.speaker = ev.who; sc.nodAt = sc.hayirAt = 0; if (id === "start") sc.goz = ev.goz ? { id: ev.who, e: ev.goz } : null; }   // goz: gözü kapalı ya da görmeyen kişi
   while (n && guard++ < 8) {
     if (n.nod) sc.nodAt = performance.now() + 700;
+    if (n.hayir) sc.hayirAt = performance.now() + 500;
     if (n.goz) sc.goz = { id: ev.who, e: n.goz };
     if (n.art) setArt(sc, n.art);
     const t = typeof n.t === "function" ? n.t() : (n.t || "");
