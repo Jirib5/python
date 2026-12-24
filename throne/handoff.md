@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-24, sürüm 2.7.0 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
+Son güncelleme: 2026-12-24, sürüm 2.8.0 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.8.0 (lucid-dirac): Kuklacı sırrı `kukla.js` (kök `#kk`, `kuklaVar/kuklaOn/kuklaAc(n)`, kayıt `S.w.kukla`, sayaçlar `kukla`, `kukla_bitti`, kanca `__kk`; `kuklaCiz` ve `kuklaPoz` dışarı açık, `sirduvar.js` kullanır). `flat.js` `gece()` gün batımında (w = 4·gün·(1−gün)) renge kayar; `GECE_KANDIL` eşiği 0.78.
 - 2.7.0 (lucid-dirac): Arz Odası sayfası `arzsayfa.js` (kök sınıf `.arz`, tuval `#az-cv`, kanca `__az`; eski liste `act("rels-tam")`), saray gecesi `saraygece.js` (`geceCiz` realmui `drawPalaceNow` içinde, `bekciDokun` `clickPalace` başında, kayıt `G.court.bekciAt`, kanca `__sg`). `aksamIsigi` artık gece oranını döndürür. `kelime.js` ipucu `#rw-ust` altında, `#rw-nav` üstünde kalır. funny-archimedes 2.6.3 alındı.
 - 2.6.0 (funny-archimedes): **Dört şehzadenin görünüşü ve sözü ayrı; simge yazı tipi; eski kelimeler.**
   - Görünüş: `sehzadeler.js` (`benKim`, `SEHZADE`, `sehzadeOl`, `tahtFigur`), `sehzadeciz.js`, `sariksus.js`, `kumasdesen.js`, seçme ekranı `sehzadesec.js`. Şehzadeyi çizen yeni kod renk yazmasın, `benGorunus` kullansın.

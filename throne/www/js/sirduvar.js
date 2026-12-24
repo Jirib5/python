@@ -13,6 +13,7 @@ import { drawTalker } from "./talker.js";
 import { EXTRA_LOOKS } from "./court.js";
 import { swordDuel } from "./duello.js";
 import { kurtYuz } from "./kurt.js";
+import { kuklaCiz, kuklaPoz } from "./kukla.js";
 import { esc } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
 
@@ -34,6 +35,7 @@ const ESYA = [
   { id: "sahin", say: "sahin_bitti", y: [0.7, 0.5], d: [0.82, 0.45], i: ["kalem", "yildiz", "kagit"], ad: () => _t("Kuzgunun mektubu"), ne: () => _t("Biri her gününü İstanbul'a yazıyor. El yazısı çok düzgün."), yer: () => _t("Gündüz, iç bahçede") },
   { id: "gok", say: "yildizname_bitti", y: [0.83, 0.27], d: [0.72, 0.22], i: ["yildiz"], ad: () => _t("Yıldızname"), ne: () => _t("Boşalacak bir taht. İstanbul bunu senden önce biliyordu."), yer: () => _t("Açık bir gece, avluda") },
   { id: "kurt", say: "kurt_bitti", y: [0.88, 0.7], d: [0.84, 0.68], i: ["kagit"], ad: () => _t("Ak Kurt'un tasması"), ne: () => _t("Mektup ikiye yırtılmıştı. Kâğıdın kenarı mavi."), yer: () => _t("Gece, avluda: atına bin") },
+  { id: "kukla", say: "kukla_bitti", y: [0.592, 0.26], d: [0.51, 0.295], i: ["yuzuk"], ad: () => _t("Senin kuklan"), ne: () => _t("Yürüyüşünü öğrenip yerine birini koyacaklardı. İpler bir yüzüğe bağlıydı."), yer: () => _t("Gece, avluda: sahipsiz araba") },
 ];
 const BAG = [
   ["ayna", "kuyu", () => _t("Siyah taşlı yüzük! Zehri koyan da, listeyi tutan da aynı el.")],
@@ -44,6 +46,8 @@ const BAG = [
   ["takip", "ayna", () => _t("Aynı kâse! Zehir, ustanın mutfağından çalınmış.")],
   ["gok", "sahin", () => _t("Aynı yıldız! Kuzgun, boşalacak tahtı bekleyenlere uçuyor.")],
   ["kurt", "sahin", () => _t("Aynı mavi kâğıt! Boğazdaki ulağı da o vurdurdu.")],
+  ["kukla", "kuyu", () => _t("Aynı yüzük! Listedeki altıncı adın yerine kuklanı koyacaktı.")],
+  ["kukla", "ayna", () => _t("Aynı yüzük! Hem zehri koydu, hem iplerini tuttu.")],
 ];
 const acik = e => counter(e.say) > 0, bul = id => ESYA.find(e => e.id === id), K = () => S && S.w.sirduvar, bagli = () => (K() && K().bag) || [];
 const olur = () => BAG.map((b, i) => i).filter(i => acik(bul(BAG[i][0])) && acik(bul(BAG[i][1])));
@@ -72,6 +76,7 @@ const RESIM = {
   sahin(c) { yol(c, "#ead9b0", [[-0.72, -0.44], [0.66, -0.52], [0.74, 0.46], [-0.66, 0.54]]); cizgi(c, "#b89c68", 0.03, [[-0.72, -0.44], [0.02, 0.1], [0.66, -0.52]]); oval(c, "#9a1f1c", 0.02, 0.1, 0.17, 0.16); oval(c, "#c8403a", -0.02, 0.06, 0.09, 0.08); c.save(); c.rotate(-0.6); c.fillStyle = "#12141e"; c.beginPath(); c.moveTo(-0.95, 0.3); c.quadraticCurveTo(-0.2, 0.06, 0.62, 0.34); c.quadraticCurveTo(-0.2, 0.56, -0.95, 0.3); c.fill(); cizgi(c, "#5a6488", 0.025, [[-0.95, 0.3], [0.8, 0.38]]); for (let i = 0; i < 6; i++) cizgi(c, "#2c3450", 0.02, [[-0.6 + i * 0.18, 0.31], [-0.72 + i * 0.18, 0.2]]); c.restore(); },
   gok(c, t) { yol(c, "#1c2c5a", [[-0.66, -0.7], [0.66, -0.7], [0.66, 0.72], [-0.66, 0.72]]); c.strokeStyle = "#d8a848"; c.lineWidth = 0.05; c.strokeRect(-0.58, -0.62, 1.16, 1.26); const Y = [[-0.36, 0.38], [-0.1, 0.16], [0.18, 0.3], [0.38, 0.02]]; cizgi(c, "rgba(200,220,255,.6)", 0.02, Y); for (const [x, y] of Y) oval(c, "#fff", x, y, 0.045); yol(c, "rgba(255,226,150,.75)", [[-0.46, -0.5], [0.2, -0.24], [0.14, -0.12]]); oval(c, "#fff4c8", 0.18, -0.17, 0.1 + 0.015 * Math.sin(t * 3)); },
   kurt(c, t) { kurtYuz(c, 0, 0.02, 0.78, 0, ["#8c94a6", "#ccd4e0", "#fff"], "120,200,255"); },
+  kukla(c, t) { const p = kuklaPoz(t); for (const e of ["bas", "elL", "elR"]) cizgi(c, "#e8dcc8", 0.03, [[p[e].x * 0.7, -0.92], [p[e].x * 1.45, 0.86 + p[e].y * 1.45]]); cizgi(c, "#5a3818", 0.09, [[-0.5, -0.9], [0.5, -0.9]]); c.save(); c.scale(0.01, 0.01); kuklaCiz(c, 0, 86, 145, p, "sen"); c.restore(); },
 };
 // ---- gizli işaretler: 1 birimlik küçük damgalar
 const ISARET = {

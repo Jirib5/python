@@ -26,7 +26,7 @@ function cark(c, x, y, r, a, r1, r2, n = 12) { c.save(); c.translate(x, y); c.ro
 const K = () => S && S.w.gozcu, BOY = [22, 26, 30], KAND = 4;
 export function gozcuVar() {
   if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 8 || S.w.chapter >= 3) return false; const m = mod(), g = dayIndex(); if (m < 1200 || m > 1395) return false; const k = K(); if (k && (k.bitti != null || k.son === g)) return false;
-  if ([S.w.kuyu, S.w.zirh].some(q => q && q.son === g)) return false; return !(kuyuVar() || zirhVar()) || g % 3 === 1;   // bir gecede tek sır
+  if ([S.w.kuyu, S.w.zirh, S.w.kukla].some(q => q && q.son === g)) return false; return !(kuyuVar() || zirhVar()) || g % 3 === 1;   // bir gecede tek sır
 }
 let cur = null;
 export const gozcuOn = () => !!cur;

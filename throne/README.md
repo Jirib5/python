@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.8.0: Kuklacı sırrı ve akşam ışığı
+
+- **Yeni sır, Kuklacı:** 10. günden sonra bir gece avluda sahipsiz bir kukla arabası duruyor. İpli kuklalar üstüne yürüyor; parmağını iplerin üstünden çekip kesiyorsun. İpi kesilen kol sarkıyor, hepsi kesilen kukla yığılıyor. İkinci gece tel ipler ve altın ipli bir dost, üçüncü gece kuklacının dev elleri geliyor. Üç ayrı son.
+- **Sır Duvarı:** duvara kuklan da asılıyor, iki yeni bağ var (kuyu ve ayna).
+- **Akşam ışığı:** gün batarken odalar gri görünmüyor. İçerisi kehribar, bahçe ve avlu gül kızılı; kandiller daha erken yanıyor.
+
 ## 2.7.0: Arz Odası küresi ve sarayın gecesi
 
 - **Arz Odası (Dış ilişkiler):** liste yerine elle çevrilen bir dünya küresi. Hediye, ticaret, ittifak, casus, savaş ve barış simgelerini tutup bir devletin bayrağına götürüyorsun; ulak gidiyor, cevap baloncukla geliyor. Altın ip ittifak, mavi ip ticaret, kırmızı ip savaş.
