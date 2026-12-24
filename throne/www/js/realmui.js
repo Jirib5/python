@@ -1678,7 +1678,7 @@ function act0(name, arg) {
 }
 function menu() {
   const tp = tipsOn();
-  modal(_t("Cihan"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
+  modal(_t("Menü"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
     + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
     + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)

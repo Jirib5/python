@@ -286,3 +286,14 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: portrait) and (max-width: 350px) { #top #where { flex: 1 1 0; min-width: 88px; } }
 .toast { text-wrap: balance; }   /* tek kelime ikinci satırda yalnız kalmasın */
 @media (max-width: 560px) { #rw-imar .rwi-bar small { white-space: normal; line-height: 1.2; text-wrap: balance; } }   /* hazine ve şehir sayısı dik telefonda kesilmesin */
+/* balon ekrandayken bildirim balonu örtmez: konuşma sürerken yatayda sağdaki boş alana, konuşma bitince resmin altına iner */
+@media (orientation: landscape) and (max-height: 520px) {
+  html:not(.realm-on) body:has(#app.scene-open):has(#story.dlg-play):has(#sc-bubble:not([hidden])) #toasts { left: auto !important; right: calc(14px + var(--sr, 0px)) !important; top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; align-items: flex-end; }
+  html:not(.realm-on) body:has(#app.scene-open):not(:has(#story.dlg-play)):has(#sc-bubble:not([hidden])) #toasts { top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; }
+  html:not(.realm-on) body:has(#app.scene-open):not(:has(#story.dlg-play)):has(#sc-bubble:not([hidden])):has(.iz) #toasts { bottom: calc(74px + var(--sb, 0px)) !important; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  html:not(.realm-on) body:has(#app.scene-open):not(:has(#story.dlg-play)):has(#sc-bubble:not([hidden])) #toasts { top: 38% !important; bottom: auto !important; }
+  html:not(.realm-on) body:has(#app.scene-open):not(:has(#story.dlg-play)):has(#sc-bubble:not([hidden])):has(.iz.resimde) #toasts { top: calc(38% - 64px) !important; }
+}
+body:has(#callout:not([hidden])) #ticker { z-index: 60; }   /* kazanç rozetleri "Hedef tamamlandı" kartının üstüne binmez */

@@ -3322,7 +3322,7 @@ html.saltanat body:has(#realm:is([data-sek="divan"], [data-sek="ist"], [data-sek
 @media (orientation: portrait) and (max-width: 640px) { .su-saat { margin-left: auto; } }
 
 /* ---- Eski kelimeler (kelime.js): metinde noktalı çizgi, dokununca küçük kâğıtta açıklaması ---- */
-.kl { position: relative; cursor: help; text-decoration: underline dotted #c0903a 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; border-radius: 4px; outline-offset: 2px; }
+.kl { position: relative; font: inherit !important; display: inline !important; cursor: help; text-decoration: underline dotted #c0903a 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; border-radius: 4px; outline-offset: 2px; }
 .kl::after { content: ""; position: absolute; inset: -7px -3px; }
 .kl.bakildi { text-decoration-color: transparent; transition: text-decoration-color .4s .2s; }
 #kl-kagit { position: fixed; z-index: 2147480800; width: max-content; max-width: min(292px, calc(100vw - 20px)); padding: 9px 14px 11px; border-radius: 11px; background: linear-gradient(#fbf1d8, #efdcb2); color: #3b2510; box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(150, 104, 40, .55); opacity: 0; transform: translateY(5px) scale(.97); pointer-events: none; }

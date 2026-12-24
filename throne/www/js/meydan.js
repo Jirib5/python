@@ -103,7 +103,7 @@ export function meydanKur(o) {   // o: { p, ben:{o,n}, dus:{o,n}, oran, top, yag
   // hareketli kollar planın kanadına kayar, yolları bellidir
   { let k = 0; for (const u of M.B) { if (uzakci(u) || M.plan === "bekle") continue; const at = u.hiz >= 3 && !u.kom, yan = M.plan === "ust" ? 0 : M.plan === "alt" ? H - 1 : M.plan === "cift" ? (u.y < 2 || (u.y === 2 && k++ % 2) ? 0 : H - 1) : 2; u.wp = M.plan === "orta" ? [3, Math.max(1, Math.min(3, u.y))] : at ? [2, yan] : [W - 5, u.y]; } }
   for (const u of M.B) if (u.wp) { if (["su", "ada"].includes(M.ter[u.wp[1]][u.wp[0]])) { const y = [0, 1, 2, 3, 4].filter(y => !["su", "ada"].includes(M.ter[y][u.wp[0]])).sort((a, b) => Math.abs(a - u.wp[1]) - Math.abs(b - u.wp[1]))[0]; if (y == null) { u.wp = null; continue; } u.wp[1] = y; }
-    const D = uzaklik(M, ...u.wp); let p = [u.x, u.y]; u.yol = [p]; for (let i = 0; i < 24 && D[p[1] * W + p[0]] > 0; i++) { const son = u.yol[u.yol.length - 2], yon = son ? [p[0] - son[0], p[1] - son[1]] : [-1, 0]; const n = YON.map(([a, b]) => [p[0] + a, p[1] + b, a === yon[0] && b === yon[1] ? 0 : 0.5]).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && D[y * W + x] < D[p[1] * W + p[0]]).sort((a, b) => D[a[1] * W + a[0]] + a[2] - D[b[1] * W + b[0]] - b[2])[0]; if (!n) break; p = [n[0], n[1]]; u.yol.push(p); } }
+    const D = uzaklik(M, ...u.wp); let p = [u.x, u.y]; u.yol = [p]; for (let i = 0; i < 24 && D[p[1] * W + p[0]] > 0; i++) { const son = u.yol[u.yol.length - 2], yon = son ? [p[0] - son[0], p[1] - son[1]] : [0, Math.sign(u.wp[1] - u.y)]; const n = YON.map(([a, b]) => [p[0] + a, p[1] + b, a === yon[0] && b === yon[1] ? 0 : 0.5]).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && D[y * W + x] < D[p[1] * W + p[0]]).sort((a, b) => D[a[1] * W + a[0]] + a[2] - D[b[1] * W + b[0]] - b[2])[0]; if (!n) break; p = [n[0], n[1]]; u.yol.push(p); } }
   M.el = saf(0);
   return M;
 }
@@ -156,7 +156,9 @@ export function yzHamle(M, u) {
   if (en) return en;
   if (u.s && M.plan === "bekle" && M.tur < 4 && u.hp === u.max) return { k: null };
   if (u.s && u.men > 2 && M.tur < 3) return { k: null };
-  if (u.wp && M.tur <= 3 && (u.x !== u.wp[0] || u.y !== u.wp[1])) { const D = uzaklik(M, ...u.wp); let by = null, bm = 1e9; for (const [k, c] of E) { const m = D[k] + c * 0.01; if (m < bm) { bm = m; by = [k % W, Math.floor(k / W)]; } } return { k: by }; }
+  if (u.wp && M.tur <= 3 && (u.x !== u.wp[0] || u.y !== u.wp[1])) { const D = uzaklik(M, ...u.wp), yer = u.yol ? u.yol.findIndex(p => p[0] === u.x && p[1] === u.y) : -1; let by = null, bm = 1e9;
+    if (yer >= 0) for (let i = u.yol.length - 1; i > yer; i--) if (E.has(u.yol[i][1] * W + u.yol[i][0])) return { k: u.yol[i] };   // ekranda görünen okun yolundan gider
+    for (const [k, c] of E) { const m = D[k] + c * 0.01; if (m < bm) { bm = m; by = [k % W, Math.floor(k / W)]; } } return { k: by }; }
   const HD = canli(M, 1 - u.s).map(d => uzaklik(M, d.x, d.y)); let by = null, bm = 1e9; for (const [k, c] of E) { const m = Math.min(...HD.map(D => D[k])) + c * 0.01; if (m < bm) { bm = m; by = [k % W, Math.floor(k / W)]; } }
   return { k: by };
 }

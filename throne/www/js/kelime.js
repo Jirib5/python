@@ -263,13 +263,13 @@ export function kelimeKur() {
   if (typeof MutationObserver !== "function") return;
   // tıklama en önce buraya gelir: kelimeye dokunuş konuşmayı ilerletmez, kâğıt açıkken ilk dokunuş yalnız onu kapatır
   document.addEventListener("click", e => {
-    const h = e.target && e.target.closest && e.target.closest(".kl");
+    const h = e.target && e.target.closest && e.target.closest(".kl[data-kl]");
     if (h) { e.stopPropagation(); e.preventDefault(); if (acan === h && kelimeAcik()) kapat(); else ac(h); return; }
     if (kelimeAcik() && kagit.classList.contains("ipucu")) { kapat(); return; }   // ipucu dokunuşu yutmaz
     if (kapat()) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   document.addEventListener("keydown", e => {
-    const h = e.target && e.target.classList && e.target.classList.contains("kl");
+    const h = e.target && e.target.classList && e.target.classList.contains("kl") && e.target.dataset.kl;
     if (h && (e.key === "Enter" || e.key === " ")) { e.stopPropagation(); e.preventDefault(); if (kelimeAcik()) kapat(); else ac(e.target); return; }
     if (kelimeAcik() && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) { e.stopPropagation(); e.preventDefault(); kapat(); }
   }, true);
