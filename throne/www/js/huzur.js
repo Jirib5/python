@@ -38,6 +38,7 @@ const CSS = `
 #hz .hz-s{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:0 12px}
 #hz .hz-s button{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 17px 4px 5px;border-radius:28px;border:1px solid #c9a24a;background:rgba(34,9,14,.88);color:#f8e8c4;font:600 17px/1.1 var(--serif);cursor:pointer;text-align:left;box-shadow:0 5px 16px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s}#hz .hz-s button:active{transform:scale(.96)}#hz .hz-s button i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#f3d48c;background:radial-gradient(circle at 38% 30%,#7d2030,#2a070f 72%);box-shadow:0 0 0 1px #c9a24a}#hz .hz-s button i.kn{overflow:hidden}#hz .hz-s button i.kn img{width:100%;height:100%;object-fit:cover;display:block}
 #hz button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px){#hz .hz-s.iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin:0 auto;gap:8px 10px}#hz .hz-s.iki button{font-size:16px}}
 @media (orientation:portrait){#hz .hz-s{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto}#hz .hz-y{bottom:16vh}}
 `;
 let cur = null;
@@ -57,7 +58,7 @@ export function huzurAc(o = {}) {
   const puan = n => { R.puan = Math.max(0, Math.min(5, R.puan + n)); nur(); };
   const yuz = e => { O.ifade = e; O.ifT = performance.now(); };
   const de = (m, e) => { if (soz) soz.remove(); soz = document.createElement("div"); soz.className = "hz-b"; soz.setAttribute("role", "status"); soz.textContent = m; kok.appendChild(soz); O.ses = performance.now() + agizSure(m); if (e) yuz(e); yerles(); };
-  const dug = L => { if (sec) sec.remove(); sec = document.createElement("div"); sec.className = "hz-s"; for (const [ic, m, f] of L) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = ic === "kendi" ? `<i class="kn"><img src="${kendiYuz()}" alt=""></i><span>${esc(m)}</span>` : `<i>${simgeSvg(ic)}</i><span>${esc(m)}</span>`; b.onclick = () => { sound("click"); f(); }; sec.appendChild(b); } kok.appendChild(sec); yerles(); };
+  const dug = L => { if (sec) sec.remove(); sec = document.createElement("div"); sec.className = L.length > 3 && L.some(x => x[1].length > 24) ? "hz-s iki" : "hz-s"; for (const [ic, m, f] of L) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = ic === "kendi" ? `<i class="kn"><img src="${kendiYuz()}" alt=""></i><span>${esc(m)}</span>` : `<i>${simgeSvg(ic)}</i><span>${esc(m)}</span>`; b.onclick = () => { sound("click"); f(); }; sec.appendChild(b); } kok.appendChild(sec); yerles(); };
   const yerles = () => { if (!soz) return; const h = kok.clientHeight, a = sec ? h - sec.offsetTop : 20; soz.style.bottom = Math.round(Math.max(a + 14, kok.clientWidth < h ? h * 0.36 : 0)) + "px"; };
   const al = d => d[Math.floor(Math.random() * d.length)]; let kalan = ["hal", "akil", "sinav"]; if (o.sohbet) kalan.push("sohbet");
   const menu = () => {

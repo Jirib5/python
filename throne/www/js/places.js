@@ -1026,7 +1026,7 @@ SCENES.baba = () => {
     if (sz) sz.rel.forEach(([d, n]) => changeRel("baba", d, n)); changeRel("baba", "sevgi", o.hal ? 2 : .5); changeRel("baba", "saygi", o.puan - 2); if (o.sinav === 2) changeRel("baba", "guven", 2);
     const kese = kac === 3 || (o.bitti && o.puan >= 5); if (kese) earn(kac === 3 ? 20 : 12, _t("Babanın ihsanı:"));
     journal(o.puan >= 4 ? _t("Babanın huzuruna çıktın; alnından öptü.") : _t("Babanın huzuruna çıktın."), "olay", ["baba"]);
-    sc.after(kese ? _t("Kapı ardından kapanıyor. Avucunda babanın verdiği küçük kese var.") : o.puan >= 3 ? _t("Kapı ardından kapanıyor. Babanın sesi hâlâ kulağında.") : _t("Kapı ardından kapanıyor. Babanın kaşları çatık kaldı."), r);
+    sc.after(kese ? _t("Kapı ardından kapanıyor. Avucunda babanın verdiği küçük kese var.") : o.puan >= 3 ? _t("Kapı ardından kapanıyor. Babanın sesi hâlâ kulağında.") : o.puan === 2 ? _t("Kapı ardından kapanıyor. Baban yeniden kâğıtlarına dönüyor.") : _t("Kapı ardından kapanıyor. Babanın kaşları çatık kaldı."), r);
   }
   async function listen() {
     const r = await sc.run({ title: _t("Kapı aralığından dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });

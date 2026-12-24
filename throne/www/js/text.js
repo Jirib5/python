@@ -90,5 +90,6 @@ export function formatChoice(text) {
   text = String(text).replace(/"([^"]*)"/g, "“$1”").replace(/^[\u{1F3F9}\u{1F5FA}\u265F]\uFE0F?\s*/u, "");   // yay, harita ve piyon zaten düğmenin yuvarlak simgesinde
   const m = text.match(/^(.*?)\s*\(([^()]*\b(?:dk|sa|saat|akçe|min|h|hr|hrs|hours?)\b[^()]*)\)$/);
   if (!m) return esc(text);
-  return `<span>${esc(m[1])}</span><span class="dur">${esc(m[2])}</span>`;
+  // "5 akçe, 10 dk": her parça kendi simgesiyle; akçe parayla, süre saatle
+  return `<span>${esc(m[1])}</span>` + (/^\d+ akçe, \d+ \S+$/.test(m[2]) ? m[2].split(", ") : [m[2]]).map(p => `<span class="dur${/akçe/.test(p) ? " pr" : ""}">${esc(p)}</span>`).join("");
 }

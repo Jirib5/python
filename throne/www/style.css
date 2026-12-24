@@ -689,6 +689,7 @@ h2.sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(9
 .b.q { border-radius: 50%; width: 36px; height: 36px; min-height: 36px; padding: 0; font: 600 18px/1 var(--serif); color: var(--gold-hi); }
 .dur { font: 500 12px/1.4 var(--sans); color: var(--gold-hi); background: rgba(0, 0, 0, .3); border: 0; box-shadow: var(--ring); padding: 2px 9px; }
 .dur::before { content: "◷ "; opacity: .8; }
+.dur.pr::before { content: "🪙 "; }
 
 /* durum kelimeleri */
 .state { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
