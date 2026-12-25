@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.9.4: Buzun altı
+
+- **Yeni kış gizemi: Buzun Altı.** Kasımdan şubata, akşam iç bahçedeki havuz donar ve buzun altında bir ışık yüzer. Karı parmağınla sil, altındakileri bul. Aynı yerde durursan buz çatlar; ışık gelince elini çek. Üç gece sürer, üç sonu var.
+- **Sır Duvarı'nda 13. eşya:** mühür kalıbı. İki eski ipucuna iple bağlanır.
+- **Öğretici:** "Dokun" yazan karta dokununca da ilerler.
+- **Bildirimler** dik ekranda konuşma balonunun ‹ › düğmelerini örtmüyor; padişahlıkta dokunuşu engellemiyor.
+- **Ordu paneli** dik ekranda alt menüyü kapatmıyor, "Sefer: nereye?" sayfasının arkasında kalmıyor.
+
 ## 2.9.3: yüzler, atlar, Kütahya manzarası ve konuşma tuşları
 
 - Yüz: ağzın üstündeki çizgi ve yandan sarkan saç kalktı; dudaklar yeniden çizildi (dudak.js). Şehzade seçimi, konuşmalar, küçük kişiler ve 8 yıl filmi aynı yüzü kullanır.

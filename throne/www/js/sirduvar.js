@@ -14,6 +14,7 @@ import { EXTRA_LOOKS } from "./court.js";
 import { swordDuel } from "./duello.js";
 import { kurtYuz } from "./kurt.js";
 import { kuklaCiz, kuklaPoz } from "./kukla.js";
+import { kalip } from "./buz.js";
 import { baykus } from "./gozcu.js";
 import { zirhCiz } from "./zirh.js";
 import { esc } from "./util.js";
@@ -40,6 +41,7 @@ const ESYA = [
   { id: "kukla", say: "kukla_bitti", y: [0.592, 0.26], d: [0.51, 0.295], i: ["yuzuk", "cark"], ad: () => _t("Senin kuklan"), ne: () => _t("Yürüyüşünü öğrenip yerine birini koyacaklardı. İpler bir yüzüğe bağlıydı."), yer: () => _t("Gece, avluda: sahipsiz araba") },
   { id: "gozcu", say: "gozcu_bitti", y: [0.44, 0.79], d: [0.57, 0.585], i: ["cark"], ad: () => _t("Demir baykuş"), ne: () => _t("Yakub Usta'nın çarkları on yıl önce çalınmış. Kim aldı?"), yer: () => _t("Gece, avluda: saat kulesi") },
   { id: "zirh", say: "zirh_bitti", y: [0.74, 0.8], d: [0.84, 0.84], i: ["kilic"], ad: () => _t("Boş zırh"), ne: () => _t("Salondan geceleri kılıç kaçırılıyordu. Nereye gittiler?"), yer: () => _t("Gece, avluda: silah salonu") },
+  { id: "buz", say: "buz_bitti", y: [0.935, 0.455], d: [0.14, 0.515], i: ["muhur"], ad: () => _t("Mühür kalıbı"), ne: () => _t("Dedenin mührünün sahtesi bununla dökülmüş. Kim döktürdü?"), yer: () => _t("Kış akşamı, iç bahçede: donmuş havuz") },
 ];
 const BAG = [
   ["ayna", "kuyu", () => _t("Siyah taşlı yüzük! Zehri koyan da, listeyi tutan da aynı el.")],
@@ -54,6 +56,8 @@ const BAG = [
   ["kukla", "ayna", () => _t("Aynı yüzük! Hem zehri koydu, hem iplerini tuttu.")],
   ["gozcu", "kukla", () => _t("Aynı çark! Kuklanı yürüten çarklar, saat kulesinden çalınmış.")],
   ["zirh", "kurt", () => _t("Aynı kılıç! Boğazdaki pusu, saraydan çalınan kılıçlarla kurulmuş.")],
+  ["buz", "golge", () => _t("Aynı mühür! Gerçeğini gölge aradı, bulamayınca sahtesini döktüler.")],
+  ["buz", "sandik", () => _t("Aynı mühür! Hürrem sahteyi biliyordu, gerçeğin izini aynaya bıraktı.")],
 ];
 const acik = e => counter(e.say) > 0, bul = id => ESYA.find(e => e.id === id), K = () => S && S.w.sirduvar, bagli = () => (K() && K().bag) || [];
 const olur = () => BAG.map((b, i) => i).filter(i => acik(bul(BAG[i][0])) && acik(bul(BAG[i][1])));
@@ -85,6 +89,7 @@ const RESIM = {
   kukla(c, t) { const p = kuklaPoz(t); for (const e of ["bas", "elL", "elR"]) cizgi(c, "#e8dcc8", 0.03, [[p[e].x * 0.7, -0.92], [p[e].x * 1.45, 0.86 + p[e].y * 1.45]]); cizgi(c, "#5a3818", 0.09, [[-0.5, -0.9], [0.5, -0.9]]); c.save(); c.scale(0.01, 0.01); kuklaCiz(c, 0, 86, 145, p, "sen"); c.restore(); },
   gozcu(c, t) { baykus(c, 0, 0.86, 1.72, t, 1, { goz: 0.55 + 0.35 * Math.sin(t * 1.3) }); },
   zirh(c, t) { zirhCiz(c, 0, 0.88, 1.66, t, { i: 1 }); },
+  buz(c, t) { kalip(c, t); },
 };
 // ---- gizli işaretler: 1 birimlik küçük damgalar
 const ISARET = {

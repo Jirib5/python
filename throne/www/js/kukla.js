@@ -27,7 +27,7 @@ const ciz1 = (c, r, w, Q) => { c.strokeStyle = r; c.lineWidth = w; c.lineCap = c
 const K = () => S && S.w.kukla, SAYI = [9, 13, 8], CAN = 3;
 export function kuklaVar() {
   if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 10 || S.w.chapter >= 3) return false; const m = mod(), g = dayIndex(); if (m < 1200 || m > 1395) return false; const k = K(); if (k && (k.bitti != null || k.son === g)) return false;
-  if ([S.w.kuyu, S.w.zirh, S.w.gozcu].some(q => q && q.son === g)) return false; return !(kuyuVar() || zirhVar() || gozcuVar()) || g % 3 === 2;   // bir gecede tek sır
+  if ([S.w.kuyu, S.w.zirh, S.w.gozcu, S.w.buz].some(q => q && q.son === g)) return false; return !(kuyuVar() || zirhVar() || gozcuVar()) || g % 3 === 2;   // bir gecede tek sır
 }
 let cur = null;
 export const kuklaOn = () => !!cur;

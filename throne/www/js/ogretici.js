@@ -1,6 +1,6 @@
 // Öğretici (1.27): anlatmaz, yaptırır. Rehber kişi konuşur; oyuncu ilk işini baştan sona kendi eliyle bitirir:
 //   Gör (Bugün) → Git (Saray haritası) → Yap (bir iş seç). Ekranın geri kalanı kararır, dokunulacak yerde parmak durur.
-// "Dokun" adımlarında yalnız gösterilen yer çalışır. Yol ve sohbet sürerken rehber çekilir, saat akar; sonra geri gelir.
+// "Dokun" adımlarında yalnız gösterilen yer ve rehberin kartı çalışır. Yol ve sohbet sürerken rehber çekilir, saat akar; sonra geri gelir.
 // Yeni oyunda bir kez açılır; Ayarlar'dan yeniden açılabilir. Saltanatın ilk günü aynı düzenle kendi adımlarını gösterir.
 import { _t } from "./i18n.js";
 import { S, R } from "./state.js";
@@ -91,6 +91,8 @@ export function startTutorial(o = {}) {
     if (r && ev.clientX >= r.left - 8 && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8 && ev.clientY <= r.bottom + 8) return bas(s);
     const ring = root.querySelector(".og-ring"); ring.classList.remove("shake"); void ring.offsetWidth; ring.classList.add("shake");
   });
+  // kartta da "Dokun" yazıyor: karta dokunan da gösterilen yere dokunmuş sayılır
+  root.querySelector(".og-tip").addEventListener("click", ev => { const s = st && st.steps[st.i]; if (s && s.click && !ev.target.closest("button")) bas(s); });
   addEventListener("resize", place); addEventListener("keydown", key, true);
   show();
 }

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-24, sürüm 2.9.3 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.9.4 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.9.4 (lucid-dirac): Yeni modül `buz.js` (kök `#bz`, kayıt `S.w.buz={n,son,bitti}`, sayaç `buz_bitti`, test kancası `__bz`). Kar örtüsü ayrı tuvalde silinir (destination-out) ve zamanla `ust` tuvalinden yeniden yağar; mantık 26×26 hücrede `acik`/`ger` dizilerinde. `kukla.js` ve `gozcu.js` gece çakışma listesine eklendi, `sirduvar.js` BAG sonuna iki bağ eklendi (sıra kayıtlıdır, yalnız sona ekle).
 - 2.9.2 (lucid-dirac): `sirduvar.js`: `ESYA`ya gozcu ve zirh, `ISARET`e cark ve kilic, `BAG` sonuna iki bağ (10, 11) eklendi; sıra numaraları kayıtta durduğu için yenileri hep sona ekle.
 - 2.9.1 (lucid-dirac): `sade.js` `gozdekiler(g)`: "Bugün"ün altındaki en zayıf üç gösterge (`.sd-goz`, üçten az bekleyen iş varken). style.css sonunda Saray/İmar için `#toasts` yeri ve `pointer-events: none`.
 - 2.9.0 (lucid-dirac): Çarşı teftişi `narh.js` (kök `#nr`, `narhAc(g,{yaz,liste,hile})`, `narhYaz(g,r)`, kanca `__nr`); `ahval.js` `narhSirasi/narhBasla`: tebdil sayacı (`G.court.ah.tebN`) çiftken teftiş, tekken yazılı olay. realmui `courtAct("tebdil")` ikisini ayırır. `kelime.js` ipucu `#scene` içinde `.art` köşesine konur.
