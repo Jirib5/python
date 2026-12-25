@@ -728,7 +728,7 @@ function niyetMonth(g, R) {
     if (ok) { fx.pres(g, 6); C.nizam = clamp(C.nizam + 2, 0, 100); }
     else fx.pres(g, -3);
     const sd = C.sadr && pasha(g, C.sadr) ? C.sadr : null;
-    R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: sd ? [sd] : [], ex: sd ? { [sd]: ok ? "mutlu" : "endiseli" } : {},
+    R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: [sd || "reisul"], ex: { [sd || "reisul"]: ok ? "mutlu" : "endiseli" },
       ch: [{ t: ok ? _t("👑 +6 · ⚖ +2") : _t("👑 −3"), main: true }] } });
   }
   if (g.m === 0 && (!N || N.y !== g.y) && alivePashas(g).length) R.events.push({ court: niyetScene(g) });

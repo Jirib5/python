@@ -408,3 +408,5 @@ body:has(.bov) #ticker { visibility: hidden; }
 /* Karşında biri dururken yerin tanıtım kartı sağda durur: solda duranın yüzü ve adı görünür kalır */
 .pintro.ust { left: auto; right: 12px; transform: none; width: min(330px, 50%); animation-name: krt-in; }
 @keyframes krt-in { from { opacity: 0; } }
+/* Kuralların altında duran "Kapat": yazı düğmenin yanından ve altından sızmaz */
+.sbil .b { box-shadow: 0 0 0 100vmax #f6ead0; clip-path: inset(-8px -100vmax -40px); z-index: 1; }
