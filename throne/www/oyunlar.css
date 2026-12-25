@@ -379,3 +379,5 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 }
 .co-liste { list-style: none; margin: 6px auto 4px; padding: 0; display: grid; gap: 8px; width: min(460px, 100%); } .co-liste li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 12px; background: rgba(232,194,122,.1); box-shadow: inset 0 0 0 1px rgba(232,194,122,.28); text-align: left; animation: colis .45s both; } .co-liste li:nth-child(2) { animation-delay: .12s; } .co-liste li:nth-child(3) { animation-delay: .24s; } .co-liste b { font: 600 18px/1.2 var(--serif); color: var(--cream); } .co-liste span { flex: none; color: #9fd69a; font-weight: 600; font-size: 14px; } @keyframes colis { from { opacity: 0; transform: translateY(8px); } }
 @media (orientation: landscape) and (max-height: 400px) { #sc-choices:has(.ku-b) .b:not(:disabled) .ch-why { display: none; } }
+/* 2.26: kısa yatay ekranda "Bugün sarayda" satırı dörde bölünmesin */
+@media (orientation:landscape) and (max-width:740px){#realm .evl.sd-ac li .kr-m{display:none}}

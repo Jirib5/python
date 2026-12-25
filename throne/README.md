@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.26.0: Eski sırlar tahta geliyor
+
+- **Eski sırlar tahta geliyor:** şehzadelikte çözdüğün 13 sır ve Mühürdar, 1575–1588 arasında birer sahneyle geri döner. Çözdüysen kozun elindedir; çözmediysen aynı iş seni hazırlıksız bulur. Toplam 28 ayrı sahne.
+- **Kütahya dolabı:** Has Oda'nın duvarında yeni bir dolap. Rafta çözdüğün sırların eşyaları durur; dokununca hatırası ve tahttaki sonu okunur.
+- **Daha sakin ekran:** "Şu an meşgulsün" uyarısı artık koca pencere değil, kısa bir bildirim. Küçük yatay ekranda "Bugün sarayda" satırı dörde bölünmüyor.
+
 ## 2.25.0: Sırlar haber veriyor, sayfalar sadeleşti
 
 - **Sırlar artık kendini belli ediyor:** Kuyu, ayna, sandık, şahin, dehliz gibi gizemler oyuncuya çoğu zaman haber vermeden geçiyordu. Şimdi bir yerden çıkınca haber geliyor; günde en çok iki tane, "Şimdi değil" dediğin sır iki gün dinleniyor.

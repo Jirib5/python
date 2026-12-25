@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.25.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.26.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.26.0 (lucid-dirac): 2.26.0: `eskisir.js` (TIMED `sir_*`, `dolapAc/dolapOn`); `sirduvar.js` `cozulenler()` → main.js `openRealm({sirlar})` → `g.court.sirlar`; sonuçlar `g.court.sirson[ad]`. Eski kayıtlarda `sirlar` yoksa sahne de dolap da çıkmaz. `tahtodasi.js` SPOTS girdisi `ok(g)` alabilir. Yeni `who`: muhurdarak.
 - 2.25.0 (lucid-dirac): 2.25.0: Sır haberleri `minuteListeners` yerine sim.js `cagriDinle(f, once)` ile kaydolur, `cagriSor()` hem dakikada hem main.js'teki 400 ms'lik boşta-bekleme sayacıyla sorulur (harita açıkken saat durduğu için). Günde 2 haber, arada 60 dk, aynı sır 3 günde bir; `once` = true sınırı aşar (baskın gecesi). scenes.js `setChoices` yer menüsünde kapalı işleri `.kp-l` etiketlerine ayırır (`data-kpn`), `grupla` birden çok ★ işe "simdi" kümesi verir. callout.js art arda gelen sade "new" kartlarını `liste` ile birleştirir (ilki 320 ms bekler). ui.js `uzunMu` pencereye `.dip` verir: tek sıra düğme dibe yapışır. #stat b sınıfları s1–s4, dar yatay ekranda dört ışık. Tanımsız ad taraması için eslint `no-undef` işe yarıyor (scenes.js'te `sound` eksikti).
 - 2.24.0 (lucid-dirac): 2.24.0: `tahtkapi.js` padişahlık paketini (realmui.js ve yalnız onun istediği ~100 dosya) `import()` ile sonradan yükler; main.js, ticker.js, advisor.js artık realmui.js'i doğrudan istemez, `TAHT.G / TAHT.U / TAHT.test / TAHT.durum` kullanır. `THRONE.realm` paket inene kadar null'dur (testler bekler). realmui.js'e şehzade tarafından düz import ekleme: paket yine birleşir. `elmasa.js` delil.js'ten ayrılan ortak tam ekran masa (`masaOyunu`). `karamektup.js` beş mektup, kayıt `S.w.kara`, `g.court.kara`; tahttaki sahne `TIMED` id kara79 (TIMED kayıtlarına isteğe bağlı `ok(g)` eklendi). `yildizlar()` harita için extras'ı sorarken R.<sır> = 1 çağrılarını saklar. paket.mjs açılışta inen parçalara modulepreload koyar.
 - 2.23.0 (lucid-dirac): 2.23.0: `yillik.js` (surre, irsaliye, arzuhal, harac; `yillikSec(gelId)`, `yillikAc(g, id)`, `yillikYaz(g, id, r)`), gelenek.js `K.n` çift yıllarda bu seçeneği, tek yıllarda `CESIT` durumunu ekler; seçim `oyun: "yil-" + id`. `fasil.js`: yıl raporundan sonra üç yılda bir (`fasilHazir(g)` → `fasilAc(F)`; kayıt `g.court.fas`), resimler vakasayfa `minyatur`'dan. nesne.js `nesneSade(c, ad, t)` nesneyi birim ölçüde çizer.

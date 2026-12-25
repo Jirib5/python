@@ -28,7 +28,7 @@ const isik = (c, x, y, r, a, k = "255,180,90") => { if (!(r > 0) || a <= 0) retu
 EXTRA_LOOKS.muhurdar = { full: true, skin: "#d8b090", robe: "#1c1a26", trim: "#8a7030", inner: "#8a8490", hat: "kavuk", beard: "#1a1418", plume: null, gem: null, beardLen: 0.35, mustache: true, age: 46, brow: "#120c10" };
 
 // ---- eşyalar: y = yatay ekrandaki yer, d = dik ekrandaki yer, i = taşıdığı gizli işaretler
-const ESYA = [
+export const ESYA = [
   { id: "golge", say: "golge_bitti", y: [0.27, 0.27], d: [0.3, 0.17], i: ["muhur", "anahtar"], ad: () => _t("Dedenin mührü"), ne: () => _t("Gölge bu mührü arıyordu. Ona anahtarı kim verdi?"), yer: () => _t("Gece, odanda: kapının dışını dinle") },
   { id: "sandik", say: "sandik_bitti", y: [0.1, 0.42], d: [0.17, 0.37], i: ["muhur"], ad: () => _t("Hürrem'in aynası"), ne: () => _t("Tahta oturacak torun için saklanmış. Altında mühür izi var."), yer: () => _t("Odanda: yatağının altına bak") },
   { id: "kuyu", say: "kuyu_bitti", y: [0.48, 0.47], d: [0.5, 0.42], i: ["anahtar", "yuzuk", "kapi", "kalem"], ad: () => _t("Altı isimlik liste"), ne: () => _t("Beş isim çizilmiş. Altıncısı sensin."), yer: () => _t("Gece, avludaki kör kuyuda") },
@@ -76,7 +76,7 @@ const CSS = `#sd{position:fixed;inset:0;z-index:2147480440;background:#070406;co
 @media (orientation:landscape) and (max-height:560px){#sd .sd-y{left:36%;right:24%;bottom:auto;top:max(8px,env(safe-area-inset-top));font-size:21px}}`;
 
 // ---- çizim: eşyalar (−1..1 birim)
-const RESIM = {
+export const RESIM = {
   golge(c) { c.lineWidth = 0.17; c.strokeStyle = "#a8782a"; c.beginPath(); c.arc(0, 0.3, 0.42, 0, TAU); c.stroke(); c.lineWidth = 0.06; c.strokeStyle = "#f2d27a"; c.beginPath(); c.arc(-0.02, 0.28, 0.43, 2.4, 5); c.stroke(); oval(c, "#8a5f1e", 0, -0.24, 0.5, 0.36); oval(c, "#2f7a5a", 0, -0.27, 0.4, 0.28); oval(c, "rgba(200,255,225,.45)", -0.14, -0.36, 0.14, 0.07, -0.4); cizgi(c, "#f2e2a8", 0.04, [[-0.2, -0.2], [-0.06, -0.3], [0.04, -0.18], [0.2, -0.3]]); },
   sandik(c) { cizgi(c, "#8a5c20", 0.16, [[0, 0.4], [0, 0.86]]); oval(c, "#a8782a", 0, -0.12, 0.54, 0.62); oval(c, "#e8c878", 0, -0.12, 0.48, 0.56); oval(c, "#3a5a70", 0, -0.12, 0.42, 0.5); oval(c, "#9fc4d4", -0.1, -0.24, 0.24, 0.3); cizgi(c, "rgba(255,255,255,.75)", 0.03, [[-0.3, -0.36], [0.02, -0.08], [-0.08, 0.1], [0.24, 0.3]]); cizgi(c, "rgba(255,255,255,.6)", 0.025, [[0.02, -0.08], [0.34, -0.28]]); oval(c, "#c0392b", 0, -0.76, 0.08); },
   kuyu(c) { yol(c, "#e8d6ac", [[-0.6, -0.8], [0.62, -0.76], [0.58, 0.8], [0.2, 0.74], [-0.56, 0.82]]); for (let i = 0; i < 6; i++) { const y = -0.52 + i * 0.22; cizgi(c, i === 5 ? "#8a1a1a" : "#4a3626", 0.055, [[-0.38, y], [-0.16, y - 0.03], [0.06, y + 0.02], [0.32 - has(i) * 0.14, y]]); if (i < 5) cizgi(c, "#b0281e", 0.035, [[-0.46, y + 0.03], [0.42, y - 0.03]]); } c.lineWidth = 0.07; c.strokeStyle = "#d8a848"; c.beginPath(); c.arc(0.44, 0.62, 0.18, 0, TAU); c.stroke(); oval(c, "#08060c", 0.44, 0.4, 0.13, 0.1); oval(c, "#fff", 0.4, 0.37, 0.03); },
@@ -246,3 +246,6 @@ cagriDinle(m => {
   if (m < 1240 || m > 1390 || !baskinVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "duvar", kind: "call", kicker: _t("Odan"), title: _t("Kapını kilitlemiştin. Şimdi açık."), art: gelisArt, buttons: [{ text: _t("Kılıcını çek, gir"), main: true, fn: () => { R.duvar = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Bu gece değil"), fn: () => {} }] });
 }, true);
+
+// tahta geçerken: çözülen sırların adları (eskisir.js okur)
+export const cozulenler = () => S ? [...ESYA.filter(acik).map(e => e.id), ...(K() && K().bitti != null ? ["muhurdar"] : [])] : [];

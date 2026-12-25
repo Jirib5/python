@@ -61,7 +61,7 @@ import { gozcuOn } from "./gozcu.js";
 import { kuklaOn } from "./kukla.js";
 import { buzOn } from "./buz.js";
 import { karaOn } from "./karamektup.js";
-import { duvarOn } from "./sirduvar.js";
+import { duvarOn, cozulenler } from "./sirduvar.js";
 import { izOn, izVar, izGit, izAdi } from "./geceizi.js";
 import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
 import "./sehir.js";
@@ -344,7 +344,7 @@ hooks.atlama = () => {
   closeModal(); if (R.scene) closeScene(); save();
   if (!detayli()) { $("title").hidden = true; R.hold = true; tahtaCik(c.taht_yol); return; }   // aynı saray, aynı saat (tahtta.js)
   rafaKaldir(); $("title").hidden = true; R.hold = true;
-  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, onClose: showTitle });
+  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, sirlar: cozulenler(), onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
 hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || duvarOn() || izOn() || izOn();

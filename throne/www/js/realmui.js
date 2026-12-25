@@ -42,6 +42,7 @@ import { kulMonth, kulSayfa, kulCiz, kulVer, kulBirak } from "./kulsayfa.js";
 import { kaziMonth, kaziSayfa, kaziCiz, kaziTut, kaziBirak, kaziSec, kaziBasla, kaziAc, kaziOldu } from "./kazi.js";
 import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
+import { dolapAc, dolapOn } from "./eskisir.js";
 import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
 import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
@@ -267,7 +268,7 @@ function startMontage(o) {
   const hazir = yolHazirlik(traits, rels, o.uyum || 0)[yol];
   buyut(traits, rels);   // sekiz yıl: en güçlü iki yanı daha çok büyür
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
-  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara;
+  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara; if (o.sirlar) G.court.sirlar = o.sirlar;
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
   const M = U.montage = { t0: 0, tac: false };
   el("rw-battle").hidden = false;
@@ -907,7 +908,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || fasilOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || delilOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || fasilOn() || dolapOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || delilOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1739,7 +1740,8 @@ function act0(name, arg) {
   if (name === "gen") return genModal(+arg);
   if (name.startsWith("im-")) { if (G.court && imarIs(G, name, arg)) { renderTop(); renderNav(); saveRealm(); } return; }
   if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); renderNav(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
-  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
+  if (name === "dolap") return G.court ? dolapAc(G) : null;
+  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
 }
 function menu() {
   const tp = tipsOn();

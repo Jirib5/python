@@ -76,7 +76,7 @@ const nokta = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clie
 function neVar(cv, e) {
   const [x, y] = nokta(cv, e);
   let en = null, u = 75; for (const a of S.A) { const d = Math.abs(a.x - x); if (!a.cik && d < u && y > ZEMIN - BOY - 80) { u = d; en = a; } }
-  return en ? { a: en } : { s: SPOTS.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) };
+  return en ? { a: en } : { s: SPOTS.find(q => (!q.ok || q.ok(S.g)) && x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) };
 }
 function bagla(cv) {
   if (cv.dataset.on) return; cv.dataset.on = 1;

@@ -23,6 +23,7 @@ export const SPOTS = [
   { id: "finance", x: 700, y: 470, w: 130, h: 90, n: () => _t("Hazine sandığı"), s: () => _t("Gelir ve gider") },
   { id: "imar", x: 190, y: 70, w: 160, h: 150, n: () => _t("Pencere"), s: () => _t("Şehirlere bak: İmar Dairesi") },
   { id: "chron", x: 650, y: 70, w: 160, h: 150, n: () => _t("Vakayiname"), s: () => _t("Saltanatın kaydı") },
+  { id: "dolap", x: 738, y: 300, w: 84, h: 136, n: () => _t("Kütahya dolabı"), s: () => _t("Çözdüğün eski sırlar"), ok: g => !!(g.court && g.court.sirlar) },
 ];
 const T = { open: false, g: null, go: null, onClose: null, hover: null, t0: 0, info: false, loop: false };
 function ensureDom() {
@@ -48,7 +49,7 @@ function ensureDom() {
 let VW = { s: 1, ox: 0, oy: 0 };
 function spotAt(sx, sy) {
   const x = (sx - VW.ox) / VW.s, y = (sy - VW.oy) / VW.s;
-  for (let i = SPOTS.length - 1; i >= 0; i--) { const S = SPOTS[i]; if (x >= S.x && x <= S.x + S.w && y >= S.y && y <= S.y + S.h) return S; }
+  for (let i = SPOTS.length - 1; i >= 0; i--) { const S = SPOTS[i]; if (S.ok && !S.ok(T.g)) continue; if (x >= S.x && x <= S.x + S.w && y >= S.y && y <= S.y + S.h) return S; }
   return null;
 }
 function use(id) {
@@ -69,7 +70,7 @@ export function openTaht(g, o = {}) {
   ensureDom(); T.g = g; T.go = o.go || null; T.onClose = o.onClose || null; T.open = true; T.t0 = performance.now(); T.info = false;
   $("rw-taht").hidden = false; $("rwt-info").hidden = true;
   $("rwt-s").textContent = g.c.osm.ruler[0] + " · " + reignStr(g);
-  $("rwt-acts").innerHTML = SPOTS.map(S => `<button type="button" class="b s" data-rwt="${S.id}">${esc(S.n())}</button>`).join("");
+  $("rwt-acts").innerHTML = SPOTS.filter(S => !S.ok || S.ok(g)).map(S => `<button type="button" class="b s" data-rwt="${S.id}">${esc(S.n())}</button>`).join("");
   if (!T.loop) { T.loop = true; requestAnimationFrame(loop); }
   sound("story");
 }
@@ -124,7 +125,7 @@ function kapi(c, x) {
   for (const d of [-5, 5]) { c.strokeStyle = "#e3b54a"; c.lineWidth = 2; c.beginPath(); c.arc(x + 45 + d, 440, 4, 0, TAU); c.stroke(); }
 }
 // Odanın kıpırdamayan kısmı: duvar, çini, pencere, kapılar, sayeban, halı, taht, rahle, sandık. katman.js bunu saklar.
-function odaSabit(ctx, w, h, { s, mev, AK, dip, kk, K, dert, dolu }) {
+function odaSabit(ctx, w, h, { s, mev, AK, dip, kk, K, dert, dolu, sir }) {
   { const gw = ctx.createLinearGradient(0, 0, 0, h); gw.addColorStop(0, "#4a2218"); gw.addColorStop(0.8, "#3a160f"); gw.addColorStop(0.81, "#6a1818"); gw.addColorStop(1, "#5a1414"); ctx.fillStyle = gw; ctx.fillRect(0, 0, w, h); }
   ctx.save(); ctx.translate(VW.ox, VW.oy); ctx.scale(s, s);
   const c = ctx;
@@ -147,6 +148,9 @@ function odaSabit(ctx, w, h, { s, mev, AK, dip, kk, K, dert, dolu }) {
   }
   // ışık hüzmesi
   c.fillStyle = `rgba(255,220,150,${0.09 * (1 - AK.g)})`; c.beginPath(); c.moveTo(220, 206); c.lineTo(320, 206); c.lineTo(520, 620); c.lineTo(330, 620); c.closePath(); c.fill();
+  // Kütahya dolabı: çözülen sırlar kadar gözü dolu, küçük duvar dolabı
+  if (sir >= 0) { c.fillStyle = "rgba(0,0,0,.22)"; c.fillRect(746, 312, 76, 124); c.fillStyle = "#5a2c14"; c.beginPath(); c.moveTo(738, 434); c.lineTo(738, 322); c.quadraticCurveTo(780, 286, 822, 322); c.lineTo(822, 434); c.closePath(); c.fill(); c.strokeStyle = "#d8a848"; c.lineWidth = 3; c.stroke(); c.fillStyle = "#2a0d0c"; c.fillRect(746, 328, 68, 98);
+    for (let k = 0; k < 12; k++) { const x = 757 + (k % 4) * 15.3, y = 343 + Math.floor(k / 4) * 33; if (k < sir) { c.fillStyle = ["#e8bc4a", "#9fc4d4", "#c0392b", "#eee6d6", "#7ac08a"][k % 5]; c.beginPath(); c.arc(x, y + 4, 5.2, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.arc(x - 1.6, y + 2, 1.5, 0, TAU); c.fill(); } if (k % 4 === 0) { c.fillStyle = "#8a5426"; c.fillRect(746, y + 11, 68, 4); } } }
   // kapılar
   kapi(c, 50); kapi(c, 860);
   tileBand(c, -Math.ceil(VW.ox / s / 26) * 26, 250, w / s + 60, 26, 0);
@@ -176,8 +180,8 @@ const ODA = {};
 function drawRoom(ctx, w, h, t, vv) {
   const s = vv ? vv.s : Math.min(w / RW, h / RH); VW = vv || { s, ox: (w - RW * s) / 2, oy: (h - RH * s) / 2 };
   const c = ctx, g = T.g, dip = Math.max(RH, (h - VW.oy) / s), kk = (dip - 520) / 120, K = g.c.osm, mev = [11, 0, 1].includes(g.m) ? 0 : g.m < 5 ? 1 : g.m < 8 ? 2 : 3;
-  const AK0 = aksamKat(DK), AK = { a: Math.round(AK0.a * 20) / 20, g: Math.round(AK0.g * 20) / 20 }, dert = Math.min(9, Math.round(Math.max(0, K.unrest - 0.12) * 26)), dolu = Math.round(k01(K.gold / 4000) * 45) / 45;
-  katman(ODA, ctx, w, h, [s, VW.ox, VW.oy, mev, AK.a, AK.g, dert, dolu].join(), k => odaSabit(k, w, h, { s, mev, AK, dip, kk, K, dert, dolu }));
+  const AK0 = aksamKat(DK), AK = { a: Math.round(AK0.a * 20) / 20, g: Math.round(AK0.g * 20) / 20 }, dert = Math.min(9, Math.round(Math.max(0, K.unrest - 0.12) * 26)), dolu = Math.round(k01(K.gold / 4000) * 45) / 45, sir = g.court && g.court.sirlar ? g.court.sirlar.length : -1;
+  katman(ODA, ctx, w, h, [s, VW.ox, VW.oy, mev, AK.a, AK.g, dert, dolu, sir].join(), k => odaSabit(k, w, h, { s, mev, AK, dip, kk, K, dert, dolu, sir }));
   ctx.save(); ctx.translate(VW.ox, VW.oy); ctx.scale(s, s);
   // pencerede kar ya da yaprak; kafes üstünden bir daha geçer
   if (mev === 0 || mev === 3) { const x = 200; c.globalAlpha = 1 - 0.75 * AK.g; for (let k = 0; k < 16; k++) { const u = (t * (mev ? 0.12 : 0.18) + k * 0.137) % 1; c.fillStyle = mev ? "#a8501e" : "#fff"; c.beginPath(); c.arc(x + 24 + (k * 37 % 92) + Math.sin(t + k) * 3, 90 + u * 112, mev ? 2.4 : 1.8, 0, TAU); c.fill(); } c.globalAlpha = 1; c.strokeStyle = "#e3b54a"; c.lineWidth = 2; c.beginPath(); for (let k = 1; k < 6; k++) { c.moveTo(x + 20 + k * 20, 86); c.lineTo(x + 20 + k * 20, 206); c.moveTo(x + 20, 86 + k * 20); c.lineTo(x + 120, 86 + k * 20); } c.stroke(); }

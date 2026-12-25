@@ -1107,7 +1107,7 @@ export async function goTo(id) {
   if (al) {
     if (R.scene || R.travelling) return;
     const why = al.block() || placeBlock(al.parent);
-    if (why) { modal(_t("Şimdi olmaz"), why); return; }
+    if (why) { hooks.toast(why, 3600); return; }
     if (S.p.loc !== al.parent) {
       R.travelling = true;
       if (R.tab !== "saray") showTab("saray");
@@ -1126,7 +1126,7 @@ export async function goTo(id) {
     modal(_t("Kapı kapalı"), PLACES[id].name + _t(" kapısına geldin ama içerisi kapalı. ") + reason);
     return;
   }
-  if (reason) { modal(_t("Şimdi olmaz"), reason); return; }
+  if (reason) { hooks.toast(reason, 3600); return; }
   if (S.p.loc !== id) {
     R.travelling = true;
     if (R.tab !== "saray") showTab("saray");
@@ -1138,7 +1138,7 @@ export async function goTo(id) {
 export function openScene(id) {
   if (R.scene || !SCENES[id]) return;
   const reason = id === "yemek" ? dinnerJoinReason() : PLACES[id] ? placeBlock(id) : "";
-  if (reason) { modal(_t("Şimdi olmaz"), reason); return; }
+  if (reason) { hooks.toast(reason, 3600); return; }
   const sc = (tahtta() && hooks.tahtSahne(id)) || SCENES[id]();
   R.scene = sc; sc.acildi = 1;
   $("sc-title").textContent = sc.title; $("sc-hdr").innerHTML = ""; $("sc-busy").hidden = true;
