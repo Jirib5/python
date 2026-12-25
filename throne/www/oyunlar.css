@@ -307,3 +307,8 @@ body:has(#callout:not([hidden])) #ticker { z-index: 60; }   /* kazanç rozetleri
 .saltanat body:has(#modal.rwm:not([hidden])) #rw-side { visibility: hidden; }
 @media (orientation: portrait) { .saltanat body:not(:has(#rw-cihan:not([hidden]))) #rw-side.open { bottom: auto !important; max-height: calc(100% - var(--su) - var(--nb) - 16px) !important; } }
 html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki düğmeyi kilitlemesin; kendiliğinden kaybolur */
+/* Geniş ekranda ordu paneli açıkken kareler panelin altında kalmaz, soluna dizilir */
+@media (orientation: landscape) and (min-width: 1000px) { .saltanat body:has(#rw-side.open):not(:has(#rw-cihan:not([hidden]))) #rw-sayfa:not([hidden]) { padding-right: 352px; } }
+/* Harita kartı açıkken altında kalan düğmeler yarım görünmez */
+#hm:has(#hm-card:not([hidden])) #hm-legbtn { visibility: hidden; }
+@media (max-height: 700px) and (max-width: 700px) { #hm:has(#hm-card:not([hidden])) #hm-zoom { visibility: hidden; } }

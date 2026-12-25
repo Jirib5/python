@@ -140,8 +140,9 @@ export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); 
 const EXIT_RE = /^(?:Ayrıl|Geri|Geri dön|Vazgeç|Kalk|Çık|Cancel|Never mind|Leave|Back|Go back|Get up)$|^Leave the \p{L}+(?: early)?$| and leave$|,\s(?:çık|ayrıl)$|[dt][ae]n(?: \p{L}+)?\s(?:çık|ayrıl|kalk)$/u, cikisMi = c => c.exit !== false && !!(c.exit || EXIT_RE.test(String(c.text)));
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
+  const eski = () => sc.acildi && R.scene !== sc;   // iş sürerken yerden çıkıldıysa geç gelen söz ve seçenekler yeni yere yazılmaz
   sc.setText = t => {
-    sc.text = t; sc.sonuc = 0;
+    sc.text = t; sc.sonuc = 0; if (eski()) return;
     const parts = splitNarr(t), g = $("sc-gains");
     // Konuşma mı? Sosyal bir işten sonra sözler %35'i geçerse, yoksa %60'ı geçerse anlatım gizlenir, sözler baloncukta akar
     dialogReset();
@@ -179,7 +180,7 @@ export function makeScene(def) {
   const isExitC = c => cikisMi(c) || c.fn === sc.leave;
   sc.setChoices = list => {
     for (const f of choiceHooks) list = f(sc, list) || list;
-    sc.choices = list;
+    sc.choices = list; if (eski()) return;
     askOff(); sc.lastSocial = false;
     // Düzen: işler tek sütunda, açıklaması kendi içinde; çıkışlar (Ayrıl, Geri, Vazgeç…) en altta ayrı ve belirgin.
     const isExit = isExitC;
@@ -232,8 +233,8 @@ export function makeScene(def) {
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
     const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc) : () => {};
     let r; try { r = await perform(a); } finally { stopSnd(); }
-    if (sc.anim) { sc.anim = null; drawArt(); }
-    bl.hidden = true; sc.busy = false;
+    if (sc.anim) { sc.anim = null; if (!eski()) drawArt(); }
+    if (!eski()) bl.hidden = true; sc.busy = false;
     return r;
   };
   sc.canLeave = sc.canLeave || (() => !sc.busy);
@@ -1101,7 +1102,7 @@ export function openScene(id) {
   const reason = id === "yemek" ? dinnerJoinReason() : PLACES[id] ? placeBlock(id) : "";
   if (reason) { modal(_t("Şimdi olmaz"), reason); return; }
   const sc = (tahtta() && hooks.tahtSahne(id)) || SCENES[id]();
-  R.scene = sc;
+  R.scene = sc; sc.acildi = 1;
   $("sc-title").textContent = sc.title; $("sc-hdr").innerHTML = ""; $("sc-busy").hidden = true;
   document.querySelectorAll(".screen").forEach(s => s.hidden = true);
   $("app").classList.add("scene-open");
