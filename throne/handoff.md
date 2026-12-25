@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.12.0 (lucid-dirac): `kazi.js` yeni sayfa (`U.sek === "kazi"`, `data-rw="kazi"`, eylem `kz-ver` sec/kaz/ac/yaz). Kayıt eskisi gibi `G.court.uz.kanal[id]`, yeni alanlar `{ at, et, pr, is, kum, done }`; `kaziDuzelt` eski `{ end, done: ±1 }` kayıtlarını çevirir. Kanal kodu `uzak.js`'ten kalktı. `court.js` `KANCA.kazi` kancasını `kazi.js` doldurur (döngüsel içe aktarma olmasın). `mevsim.js` `tagEtki`: tağşişin fiyat itmesi 84 ayda 0,3'e iner. `esameYap/esameVar` (court.js), `realm.js` ulufe × 0,8 (`C.esame` ayına kadar). 60 botluk ölçümde ekside biten saltanat 39'dan 24'e indi.
 - 2.11.2 (lucid-dirac): 2.11.2: `akanyazi.js` `birak`: 280 ms'den kısa, 8 px'ten az oynayan dokunuş `ivme`'yi ekranın dörtte biri kadar kaydıracak hıza kurar.
 - 2.11.1 (lucid-dirac): 2.11.1: `resolveChoice` ve `ayIsle` sonunda `C.nizam` 0–100 aralığına, `osm.pres` en az −100'e çekilir. 720 px altı yatayda `.kb-b` simgesiz, `.sd-goz` yazısı küçük.
 - 2.11.0 (lucid-dirac): 2.11.0: `rapor.js` `izOlc/izYaz/izler`: `C.izler` her kararın nizam, disiplin, huzursuzluk, fesat ve hazine zararını tek puanda tutar (≤ −3 olanlar, en çok 16); `courtui.js` `choose` ve `sade.js` `sadrazama` yazar, `cokusAc` son 12 yılın en ağır üçünü gösterir. `gelenek.js` `usulYaz/gecenYil` geçen yılki seçimi işaretler. `R.satir` artık `processEvents` içinde haber satırı olur. `C.niyet.tuttu` ocak sahnesinde okunur.
