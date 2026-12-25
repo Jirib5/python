@@ -37,9 +37,16 @@ export function rose(ctx, x, y, r, col, seed = 0, sway = 0) {
   ctx.restore();
 }
 // gül fidanı: koyu yeşil öbek, yapraklar, 3–5 gül
+const FIDAN = new Map();   // hazır fidan resmi: her karede on beş fidanı yaprak yaprak boyamak yerine bir kez boyanır, rüzgârda bütünü eğilir
 export function roseBush(ctx, x, y, s, seed, t = 0, cols) {
-  const sw = Math.sin(t * 1.2 + seed) * s * 0.03;
+  const m = ctx.getTransform ? ctx.getTransform() : { a: 2 }, q = Math.min(4, Math.max(1, Math.ceil(Math.hypot(m.a, m.b || 0) * 2) / 2)), a = [s, seed, q, cols.length].join();
+  let k = FIDAN.get(a); const W = s * 1.7, H = s * 1.25;
+  if (!k) { if (FIDAN.size > 80) FIDAN.clear(); k = document.createElement("canvas"); k.width = Math.ceil(W * q); k.height = Math.ceil(H * q); const c = k.getContext("2d"); c.scale(q, q); fidan(c, W / 2, H - s * 0.2, s, seed, cols); FIDAN.set(a, k); }
   E(ctx, "rgba(0,0,0,.18)", x, y + s * 0.05, s * 0.55, s * 0.12);
+  ctx.save(); ctx.translate(x, y); ctx.transform(1, 0, -Math.sin(t * 1.2 + seed) * 0.045, 1, 0, 0); ctx.drawImage(k, -W / 2, s * 0.2 - H, W, H); ctx.restore();
+}
+function fidan(ctx, x, y, s, seed, cols) {
+  const sw = 0;
   E(ctx, "#2f5a26", x + sw * 0.3, y - s * 0.32, s * 0.5, s * 0.36); E(ctx, "#3a6a2e", x - s * 0.18 + sw * 0.5, y - s * 0.42, s * 0.3, s * 0.24);
   for (let i = 0; i < 6; i++) leaf(ctx, x + (rnd(seed + i) - 0.5) * s * 0.8 + sw * 0.6, y - s * (0.2 + rnd(seed + i + 7) * 0.4), s * 0.2, rnd(seed + i + 3) * TAU, i % 2 ? "#4a7a36" : "#3a6a2c");
   const n = 3 + Math.floor(rnd(seed + 11) * 3);

@@ -8,6 +8,7 @@ import { tahtCiz, SPOTS } from "./tahtodasi.js";
 import { fmtN, monthIdx } from "./realm.js";
 import { azHareket, k01, yumusak } from "./canli.js";
 import { sound } from "./audio.js";
+import { anCiz, anTut, anUstu, anYut } from "./anlar.js";
 
 const TAU = Math.PI * 2, YER = [400, 600, 255, 745, 500], ZEMIN = 648, BOY = 200;
 const S = { g: null, A: [], v: { s: 1, ox: 0, oy: 0 }, t: 0, son: 0, altin: null, ay: 0, para: null, ac: null, is: null };
@@ -55,7 +56,7 @@ function gelir(c, t, fs) {
   const k = k01((u - 0.8) / 1.4); if (k > 0) { c.globalAlpha = 1 - k * k; yazi(c, "+" + fmtN(S.para.n), 765, 440 - 50 * yumusak(k), fs * 1.35, "#ffe08a"); c.globalAlpha = 1; }
 }
 export function sahneCiz(cv, ctx, w, h, t, g, o) {
-  S.ac = o.ac; S.is = o.is; bagla(cv);
+  S.ac = o.ac; S.is = o.is; S.an = o.an; bagla(cv);
   const s = Math.min(h / 560, Math.max(w / 820, h / 760)), v = S.v = { s, ox: w / 2 - 500 * s, oy: h - 700 * s }, dt = Math.min(0.05, Math.max(0, t - S.son)); S.son = t; S.t = t;
   kadro(g); tahtCiz(ctx, w, h, t, g, v, o.dk);
   const m = monthIdx(g), gold = Math.round(g.c.osm.gold); if (S.altin != null && m !== S.ay && gold > S.altin && !azHareket()) S.para = { t0: t, n: gold - S.altin }; if (m !== S.ay || S.altin == null) { S.ay = m; S.altin = gold; } else if (!S.para) S.altin = gold;
@@ -69,19 +70,22 @@ export function sahneCiz(cv, ctx, w, h, t, g, o) {
     person(c, a.x, y, BOY * (0.9 + 0.1 * yol), { ...a.look, t: t + a.sd, seed: a.sd, dir, act: yur ? (a.yanki && a.yanki.iyi && !a.cik ? "carry" : "walk") : a.eg ? "bend" : a.yanki ? (a.yanki.iyi ? "carry" : "talk") : "stand", item: "sepet" });
   }
   for (const a of S.A) if (!a.cik && Math.abs(YER[a.yr] - a.x) <= 2) { balon(c, a, t); if (a.ad) yazi(c, a.ad, a.x, ZEMIN + 26, fs, "#fbeecb"); }
-  S.A = S.A.filter(a => !(a.cik && a.x <= -55)); c.restore();
+  S.A = S.A.filter(a => !(a.cik && a.x <= -55)); anCiz(c, t, g, o.dk, o.akis, yazi, fs); c.restore();
 }
+const nokta = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - S.v.ox) / S.v.s, (e.clientY - r.top - S.v.oy) / S.v.s]; };
 function neVar(cv, e) {
-  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - S.v.ox) / S.v.s, y = (e.clientY - r.top - S.v.oy) / S.v.s;
+  const [x, y] = nokta(cv, e);
   let en = null, u = 75; for (const a of S.A) { const d = Math.abs(a.x - x); if (!a.cik && d < u && y > ZEMIN - BOY - 80) { u = d; en = a; } }
   return en ? { a: en } : { s: SPOTS.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) };
 }
 function bagla(cv) {
   if (cv.dataset.on) return; cv.dataset.on = 1;
-  cv.addEventListener("pointermove", e => { const n = neVar(cv, e); cv.style.cursor = n.a || n.s ? "pointer" : ""; });
+  cv.addEventListener("pointermove", e => { const n = neVar(cv, e); cv.style.cursor = anUstu(...nokta(cv, e)) || n.a || n.s ? "pointer" : ""; });
   cv.addEventListener("click", e => {
+    if (S.g && anTut(S.g, ...nokta(cv, e), S.t, S.an)) return;
     const n = neVar(cv, e);
     if (n.a) { if (!n.a.eg) { n.a.x = YER[n.a.yr]; n.a.eg = S.t; sound("tap"); } return; }
+    if (anYut(S.t)) return;
     if (n.s && S.ac) { sound("click"); S.ac(n.s.id); }
   });
 }

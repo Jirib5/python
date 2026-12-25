@@ -2,7 +2,7 @@
 // ocak, kalabalık) ve ara sıra duyulan olaylar (kuş, martı, at, çekiç, damla…) doku.js'ten gelir; içeride dışarının
 // sesi boğuk duyulur.
 import { audioCore, settings } from "./audio.js";
-import { cal, dongu } from "./seslendir.js";
+import { cal, dongu, isit } from "./seslendir.js";
 import { miksYer } from "./miks.js";
 import { taksim } from "./calgi.js";
 import { TAHT_ACIK, TAHT_YANKI, TAHT_MUSIKI, tahtPlan } from "./tahtses.js";
@@ -87,6 +87,7 @@ export function ambience(place, m, mo, wx, kisik = 1) {
   // değişmeyen doku kesilmeden sürer, gürlüğü kayar
   const yeni = new Map(); for (const [ad, v, o] of p.don) { const a = ad + "|" + (o.alcak || 0), e = D_.get(a) || yeni.get(a); if (e) { e.kis(v * kisik); yeni.set(a, e); D_.delete(a); } else yeni.set(a, dongu(ad, { v: v * kisik, ...o })); }
   for (const e of D_.values()) e.dur(1.6); D_ = yeni;
+  isit(...p.ol.map(o => o[0]));   // kuş, köpek, çekiç: sesler yer değişirken hazırlanır, oyunun ortasında takılma olmaz
   for (const [ad, a, b, o] of p.ol) every(a, b, () => cal(ad, { v: kisik, ...o, uzak: Math.min(1, (o.uzak || 0) * r_(.8, 1.25)), yan: r_(-.85, .85), kanal: "ortam", oyn: .06 }));
   const mk = p.mz ? p.mz.join() + kisik : ""; if (M_ && M_.k !== mk) { M_.dur(); M_ = null; } if (mk && !M_) { M_ = taksim(p.mz[0], p.mz[1], p.mz[2] * kisik); M_.k = mk; }
 }

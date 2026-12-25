@@ -422,6 +422,8 @@ const ekran = id => (tahtta() && hooks.tahtEkran[id]) || SCREENS[id];
 const portreler = kok => document.querySelectorAll(kok + " [data-portrait^=th_]").forEach(cv => talkerCanvas(cv, cv.dataset.portrait, { t: 1.3, expr: "sakin" }));
 
 // ============================================================ çizim
+// Sayı değişince küçük sıçrama. Sınıf bir kare sonra geri takılır; böylece tarayıcı bütün sayfayı baştan ölçmek zorunda kalmaz
+const zipla = el => { el.classList.remove("bump"); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("bump"))); };
 function renderTop() {
   $("clock").textContent = fmtTime(mod());
   $("part").textContent = dayPart().name;
@@ -440,10 +442,10 @@ function renderTop() {
   $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
   const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
-  { const tv = tahtta() ? hooks.tahtYuzde() : tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
+  { const tv = tahtta() ? hooks.tahtYuzde() : tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); zipla(el); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
   const ak = sayi(akce());
-  if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; const el = $("akce"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
-  { const w = $("where"), d = $("date"), k = d.textContent + w.clientWidth; if (w.dataset.k !== k) { w.classList.remove("iki"); w.classList.toggle("iki", d.scrollWidth > d.clientWidth + 1); w.dataset.k = d.textContent + w.clientWidth; } }   // tarih sığmazsa iki satıra iner, "…" ile kesilmez
+  if ($("akce-n").textContent !== ak) { $("akce-n").textContent = ak; zipla($("akce")); }
+  { const w = $("where"), d = $("date"), k = d.textContent + innerWidth + "|" + ak.length + "|" + st.length; if (w.dataset.k !== k) { w.classList.remove("iki"); w.classList.toggle("iki", d.scrollWidth > d.clientWidth + 1); w.dataset.k = k; } }   // tarih sığmazsa iki satıra iner, "…" ile kesilmez
   const who = S.p.name;
   if ($("who-name").textContent !== who) { $("who-name").textContent = who; drawWho(); }
   { const sub = tahtta() ? hooks.tahtAlt() : S.p.age + _t(" yaşında · ") + (S.w.alim ? _t("Âlim") + " · " : "") + (nisanCount() >= 3 ? unvan() : _t("Kütahya")) + (isSupporter() ? _t(" · ✦ Kurucu destekçi") : ""); if ($("who-sub").textContent !== sub) $("who-sub").textContent = sub; }

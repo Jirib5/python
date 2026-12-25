@@ -49,7 +49,11 @@ const EN_EY = Object.entries(KISI).map(([id, [, e]]) => [id, R(`(?<![\\p{L}'’]
 const EN_IS = R(`(${BAS})((?:[Tt]he|[Aa]n?|[Oo]ne) (?:[\\p{L}'’-]+ ){0,3}?(?:${IS_EN}))${EN_S}`), EN_BOS = R(`(${BAS})(?:[Tt]he |[Aa]n? )?(${BOS_EN})(?!\\p{L})|()the (whole (?:market|city|palace|town|street))(?= \\p{Ll}+)`, "giu"), EN_AD = R(`(${BAS})((?:(?:${ON}) )?\\p{Lu}\\p{Ll}+ (?:${UNVEN})|(?:${ON}) \\p{Lu}\\p{Ll}+(?: al-\\p{Lu}\\p{Ll}+)?|Hüsrev|(?!(?:As|When|While|After|Before|Until|Once|If|And|But|Then|So) )\\p{Lu}\\p{Ll}+ the (?:${IS_EN}|cook))${EN_S}`), EN_ZAMIR = R(`(${BAS})(he|she|they|you)\\b|(?<=\\s)()(he|she|they)(?= (?:\\w+ly )?(?:says|asks|answers|replies|whispers|calls|shouts|adds|murmurs)\\b)`, "giu");
 const ALT_RE = R(`^(?:${ALT}),?\\s+$`, "u");
 // Yazıda adı geçen tanıdık kişi (düğmeye yüzü konur): ilk geçen; "Kâtiple Sokollu Paşa'ya" → Sokollu (birlikte gidilen değil, gidilen kişi)
+const GECEN = new Map();   // aynı düğme yazısı her girişte yeniden taranmasın
 export function adiGecen(m, en = isEN) {
+  const a = (en ? "e" : "t") + m; if (GECEN.has(a)) return GECEN.get(a); if (GECEN.size > 600) GECEN.clear(); const r = adiBul(m, en); GECEN.set(a, r); return r;
+}
+function adiBul(m, en) {
   let ilk = null; const s = String(m);
   for (const [id, , r] of en ? EN : TR) { r.lastIndex = 0; const x = r.exec(s); if (!x) continue; const ara = en ? /(?:through|with) (?:the )?$/.test(s.slice(0, x.index)) : /l[ae]$/.test(x[0]), k = x.index + (ara ? 1000 : 0); if (!ilk || k < ilk[0] || k === ilk[0] && x[0].length > ilk[2]) ilk = [k, id, x[0].length]; }
   return ilk && ilk[1];

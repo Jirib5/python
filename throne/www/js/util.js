@@ -29,7 +29,8 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lower = s => s.toLocaleLowerCase(LOC);
 export const num1 = v => LOC === "en" ? v.toFixed(1) : v.toFixed(1).replace(".", ",");
 // Düğmedeki bedel: sayıysa binlik ayracıyla (1104 → 1.104 / 1,104); yazıysa olduğu gibi
-export const sayi = v => typeof v === "number" && isFinite(v) ? Math.round(v).toLocaleString(DATE_LOC) : v;
+const SAYI = new Intl.NumberFormat(DATE_LOC);   // toLocaleString her çağrıda biçimleyiciyi baştan kurabiliyor
+export const sayi = v => typeof v === "number" && isFinite(v) ? SAYI.format(Math.round(v)) : v;
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 
 export const fmtTime = m => {
