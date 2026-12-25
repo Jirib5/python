@@ -817,10 +817,12 @@ export function courtMonth(g, R) {
 }
 
 // ---------- seçimin uygulanması (courtui çağırır). Dönüş: { text, next, kill, revolt, crowned, gameover }
+export const donusKapi = { yaz: null, al: null };   // geri dönen kararlar: donus.js
 export function resolveChoice(g, scene, ch) {
   if (ch.cost) g.c.osm.gold -= scaledCost(g, ch.cost);
   const ok = ch.chance == null ? true : Math.random() < chanceOf(g, ch);
   let r = ch.fx ? ch.fx(g, ok) : "";
+  if (donusKapi.yaz) donusKapi.yaz(g, scene, ch, ok);
   if (ch.fx2) ch.fx2(g);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100);   // tek tek kararlar sınırı aşmasın
   if (typeof r === "string") r = { text: r };
@@ -1006,6 +1008,7 @@ export function maybeCrisis(g, R) {
   const now = monthIdx(g);
   const T0 = TIMED.find(x => { const d = (g.y - x.y) * 12 + g.m - x.m; return d >= 0 && d < 5 && !C.done["tm_" + x.id] && (!x.ok || x.ok(g)); });
   if (T0) { C.done["tm_" + T0.id] = now; R.events.push({ court: T0.sc(g) }); return; }
+  const D0 = donusKapi.al && !(R.events || []).some(e => e.court) && donusKapi.al(g); if (D0) { R.events.push({ court: D0 }); return; }
   if (C.crisisNext && now < C.crisisNext) return;
   if (!roll(0.13 + Math.max(0, 50 - C.nizam) / 400)) return;
   const ebn = C.kn && C.kn.law && C.kn.law.ebniye != null;   // ebniye nizamı yangın ve depremi seyrekleştirir (1.03)

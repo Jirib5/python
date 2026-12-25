@@ -43,6 +43,8 @@ import { kaziMonth, kaziSayfa, kaziCiz, kaziTut, kaziBirak, kaziSec, kaziBasla, 
 import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
 import { dolapAc, dolapOn } from "./eskisir.js";
+import { yuzle } from "./yuzler.js";   // sık dönen işlerin yeni hâlleri
+import "./donus.js";   // yıllar sonra geri dönen kararlar
 import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
 import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
@@ -271,7 +273,7 @@ function startMontage(o) {
   const hazir = yolHazirlik(traits, rels, o.uyum || 0)[yol];
   buyut(traits, rels);   // sekiz yıl: en güçlü iki yanı daha çok büyür
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
-  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara; if (o.sirlar) G.court.sirlar = o.sirlar;
+  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara; if (o.sirlar) G.court.sirlar = o.sirlar; if (o.annS) G.court.annS = o.annS;
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
   const M = U.montage = { t0: 0, tac: false };
   el("rw-battle").hidden = false;
@@ -566,7 +568,8 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
+  gelenekIsle(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
 function nextMonth() {
   if (U.busy || U.mode !== "play") return;

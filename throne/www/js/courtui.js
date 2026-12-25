@@ -375,7 +375,7 @@ function drawPeople(ctx, w, h, t, bg, now) {
   const floor = bg === "divan" || bg === "harem" ? h * 0.8 : h * 1.03, tags = [];   // sedir yoksa arkadakiler de resmin alt kenarından çıkar, belden kesik durmaz
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
-    const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? 0.42 : 0.55);
+    const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? (s.nes && floor > h ? 0.68 : 0.42) : 0.55);   // önünde sehpa varsa boyu eşyanın üstünden görünür
 const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf(id), dir = x > w / 2 ? -1 : 1;
     // sırayla gelirler; konuşana dönük bakar, arada bir baş sallarlar
     const g = cik((yerT(id, "arka", now) - 0.12 * i) / 0.55), dinle = sp && now - CU.talkT < CU.sure * 1000 + 400, nt = (t + i * 2.3) % 5.2;

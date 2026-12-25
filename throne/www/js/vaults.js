@@ -11,6 +11,7 @@ import { MAP_EXTRAS } from "./map.js";
 import { modal } from "./ui.js";
 import { esc } from "./util.js";
 import { todayIssue, divanDay, DIVAN_TO, divanState } from "./divan.js";
+import { cizHazine, cizMahzen, cizKule } from "./gizliyer.js";
 import { hijri, HMONTHS, upcoming } from "./calendar.js";
 
 export const V = () => {
@@ -170,15 +171,6 @@ function vaultScene(id, def) {
   sc.enter = () => { sc.setText(def.intro()); sc.menu(); };
   return sc;
 }
-// sahne çizimi için küçük yardımcılar
-function lamp(ctx, x, y, r, t) {
-  const f = 1 + 0.06 * Math.sin(t * 7) + 0.04 * Math.sin(t * 13);
-  const g = ctx.createRadialGradient(x, y, 2, x, y, r * f);
-  g.addColorStop(0, "rgba(255,210,120,.55)"); g.addColorStop(1, "rgba(255,210,120,0)");
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * f, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.ellipse(x, y, 3, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
-}
-
 // ============================================================ 1. Hazine Dairesi
 VAULTS.hazine.go = _t("Hazine Dairesi'ne geç");
 VAULTS.hazine.goWhy = _t("Selamlığın arkasındaki demir kapı.");
@@ -215,37 +207,7 @@ const DOCS = [
 ];
 const doc = id => DOCS.find(d => d.id === id);
 
-function drawHazine(ctx, w, h, m) {
-  const t = performance.now() / 1000;
-  ctx.fillStyle = "#1c1612"; ctx.fillRect(0, 0, w, h);
-  // kemerli taş duvar
-  const bw = w / 9;
-  for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) {
-    const x = i * bw + (j % 2 ? bw / 2 : 0) - bw / 2, y = j * h / 10;
-    ctx.fillStyle = (i + j) % 3 ? "#3b3128" : "#352b23"; ctx.fillRect(x + 1, y + 1, bw - 2, h / 10 - 2);
-  }
-  ctx.fillStyle = "#14100d"; ctx.beginPath(); ctx.moveTo(w * 0.3, h); ctx.lineTo(w * 0.3, h * 0.42); ctx.arc(w * 0.5, h * 0.42, w * 0.2, Math.PI, 0); ctx.lineTo(w * 0.7, h); ctx.fill();
-  // raflar ve defterler
-  for (const sx of [w * 0.04, w * 0.76]) {
-    ctx.fillStyle = "#5a3a22"; for (let k = 0; k < 4; k++) ctx.fillRect(sx, h * (0.2 + k * 0.18), w * 0.2, 6);
-    for (let k = 0; k < 4; k++) for (let n = 0; n < 7; n++) {
-      ctx.fillStyle = ["#7a2a20", "#3a4a6a", "#6a5a2a", "#4a2a3a"][(n + k) % 4];
-      ctx.fillRect(sx + 4 + n * w * 0.027, h * (0.2 + k * 0.18) - 22 - (n % 3) * 3, w * 0.022, 22 + (n % 3) * 3);
-    }
-  }
-  // sandıklar
-  const chest = (x, y, s, gold) => {
-    ctx.fillStyle = "#5c3b1e"; ctx.fillRect(x, y, s * 1.6, s);
-    ctx.fillStyle = "#4a2f17"; ctx.beginPath(); ctx.ellipse(x + s * 0.8, y, s * 0.8, s * 0.32, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = "#c9a24a"; ctx.fillRect(x, y + s * 0.1, s * 1.6, 4); ctx.fillRect(x + s * 0.72, y + s * 0.2, s * 0.16, s * 0.3);
-    if (gold) for (let i = 0; i < 6; i++) { const a = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i)); ctx.fillStyle = `rgba(255,220,120,${a})`; ctx.beginPath(); ctx.arc(x + 8 + i * s * 0.25, y - 4 - (i % 2) * 4, 3, 0, Math.PI * 2); ctx.fill(); }
-  };
-  chest(w * 0.33, h * 0.78, h * 0.12, true); chest(w * 0.52, h * 0.8, h * 0.1, false); chest(w * 0.12, h * 0.86, h * 0.09, false);
-  // rahle ve açık defter
-  ctx.fillStyle = "#6b4a2a"; ctx.fillRect(w * 0.42, h * 0.62, w * 0.16, h * 0.04);
-  ctx.fillStyle = "#e9dcb8"; ctx.beginPath(); ctx.moveTo(w * 0.42, h * 0.61); ctx.lineTo(w * 0.5, h * 0.6); ctx.lineTo(w * 0.58, h * 0.61); ctx.lineTo(w * 0.58, h * 0.56); ctx.lineTo(w * 0.5, h * 0.55); ctx.lineTo(w * 0.42, h * 0.56); ctx.fill();
-  lamp(ctx, w * 0.5, h * 0.3, h * 0.45, t);
-}
+const drawHazine = cizHazine;
 
 SCENES.hazine = () => {
   const h = HZ();
@@ -328,30 +290,7 @@ const INTEL = [
   { t: _t("Kör Hasan sana bir şey öğretiyor: kalabalıkta kimseye bakmadan herkesi görmek. \"Göz, şehzadem, bakmadan da görür.\""), tr: { gozlem: .5 } },
 ];
 
-function drawMahzen(ctx, w, h, m) {
-  const t = performance.now() / 1000;
-  ctx.fillStyle = "#120e0c"; ctx.fillRect(0, 0, w, h);
-  // taş tonoz
-  for (let j = 0; j < 9; j++) for (let i = 0; i < 11; i++) {
-    const x = i * w / 10 + (j % 2 ? w / 20 : 0) - w / 20, y = j * h / 9;
-    ctx.fillStyle = (i * 7 + j * 3) % 4 ? "#2c2420" : "#26201c"; ctx.fillRect(x + 1, y + 1, w / 10 - 2, h / 9 - 2);
-  }
-  // üç tünel ağzı
-  const open3 = MZ().oda || V().anahtar;
-  [[0.2, _t("I")], [0.5, _t("II")], [0.8, _t("III")]].forEach(([fx, n], i) => {
-    const cx = w * fx, top = h * 0.36, rw = w * 0.11;
-    ctx.fillStyle = "#050404"; ctx.beginPath(); ctx.moveTo(cx - rw, h * 0.86); ctx.lineTo(cx - rw, top); ctx.arc(cx, top, rw, Math.PI, 0); ctx.lineTo(cx + rw, h * 0.86); ctx.fill();
-    ctx.strokeStyle = "#4a3e34"; ctx.lineWidth = 6; ctx.stroke();
-    if (i === 2 && !MZ().oda) { ctx.strokeStyle = "#5a4a3a"; ctx.lineWidth = 4; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * rw * 0.38, top - rw * 0.8); ctx.lineTo(cx + k * rw * 0.38, h * 0.86); ctx.stroke(); } }
-    ctx.fillStyle = "#c9b48a"; ctx.font = `600 ${Math.round(h * 0.05)}px Cormorant Garamond, Georgia, serif`; ctx.textAlign = "center"; ctx.fillText(n, cx, top - rw - 12);
-  });
-  ctx.fillStyle = "#1c1714"; ctx.fillRect(0, h * 0.86, w, h * 0.14);
-  // meşale
-  for (const fx of [0.35, 0.65]) {
-    ctx.fillStyle = "#4a2f17"; ctx.fillRect(w * fx - 3, h * 0.3, 6, h * 0.12);
-    lamp(ctx, w * fx, h * 0.28, h * 0.32, t + fx * 5);
-  }
-}
+const drawMahzen = (ctx, w, h) => cizMahzen(ctx, w, h, !!MZ().oda);
 
 SCENES.mahzen = () => {
   const z = MZ();
@@ -466,48 +405,7 @@ const PAGES = [
   { q: _t("Onuncu sayfa: \"Kırk yıl göğe baktım, şehzadem. Öğrendiğim şu: yıldızlar yolu gösterir, yürüyen insandır.\" Müneccim son sayfada ne der?"), a: [_t("Yıldız yol gösterir, hükmü insan verir"), _t("Her şey yıldızlarda yazılıdır"), _t("Yıldızlara bakmak boşunadır")] },
 ];
 
-function drawGozlemevi(ctx, w, h, m) {
-  const t = performance.now() / 1000, n = night(), ecl = eclNight();
-  ctx.fillStyle = "#1a1410"; ctx.fillRect(0, 0, w, h);
-  // kubbe yarığından görünen gök
-  const sx = w * 0.3, sw = w * 0.4, sy = 0, shh = h * 0.55;
-  const sky = ctx.createLinearGradient(0, 0, 0, shh);
-  if (n) { sky.addColorStop(0, "#060a1e"); sky.addColorStop(1, "#16204a"); } else { sky.addColorStop(0, "#6a9cc8"); sky.addColorStop(1, "#c8dcec"); }
-  ctx.fillStyle = sky; ctx.fillRect(sx, sy, sw, shh);
-  if (n) {
-    for (let i = 0; i < 46; i++) {
-      const x = sx + ((i * 97) % 1000) / 1000 * sw, y = ((i * 61) % 1000) / 1000 * shh;
-      ctx.fillStyle = `rgba(255,250,230,${0.4 + 0.6 * Math.abs(Math.sin(t * 1.3 + i))})`; ctx.fillRect(x, y, i % 5 ? 2 : 3, i % 5 ? 2 : 3);
-    }
-    const mx = sx + sw * 0.68, my = shh * 0.32, mr = h * 0.06;
-    if (ecl) {
-      ctx.fillStyle = "#8a2a1a"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-      const g = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 2.4); g.addColorStop(0, "rgba(180,60,30,.35)"); g.addColorStop(1, "rgba(180,60,30,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, mr * 2.4, 0, Math.PI * 2); ctx.fill();
-    } else {
-      const d = hijri().d, ph = Math.cos(d / 29.5 * Math.PI * 2);   // 1: yeni ay, -1: dolunay
-      ctx.fillStyle = "#f4ecd0"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-      if (ph > -0.9) { ctx.fillStyle = "#0b1230"; ctx.beginPath(); ctx.arc(mx + mr * (1 - ph) * (d > 15 ? 1 : -1), my, mr, 0, Math.PI * 2); ctx.fill(); }
-    }
-  }
-  // taş duvar ve kubbe kenarı
-  ctx.fillStyle = "#3a3026"; ctx.fillRect(0, 0, sx, shh); ctx.fillRect(sx + sw, 0, w - sx - sw, shh);
-  ctx.fillStyle = "#2e261e"; ctx.fillRect(0, shh, w, h - shh);
-  ctx.strokeStyle = "#5a4a36"; ctx.lineWidth = 6; ctx.strokeRect(sx, -4, sw, shh + 4);
-  // büyük rubu tahtası (çeyrek daire)
-  ctx.strokeStyle = "#b08a4a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(w * 0.08, h * 0.9); ctx.lineTo(w * 0.08, h * 0.45); ctx.arc(w * 0.08, h * 0.9, h * 0.45, -Math.PI / 2, 0); ctx.lineTo(w * 0.08, h * 0.9); ctx.stroke();
-  for (let i = 1; i < 9; i++) { const a = -Math.PI / 2 + i * Math.PI / 18; ctx.beginPath(); ctx.moveTo(w * 0.08 + Math.cos(a) * h * 0.4, h * 0.9 + Math.sin(a) * h * 0.4); ctx.lineTo(w * 0.08 + Math.cos(a) * h * 0.45, h * 0.9 + Math.sin(a) * h * 0.45); ctx.stroke(); }
-  // masa, usturlab ve defter
-  ctx.fillStyle = "#5a3a22"; ctx.fillRect(w * 0.55, h * 0.78, w * 0.36, h * 0.04); ctx.fillRect(w * 0.58, h * 0.82, 8, h * 0.16); ctx.fillRect(w * 0.87, h * 0.82, 8, h * 0.16);
-  const ux = w * 0.67, uy = h * 0.7, ur = h * 0.07;
-  ctx.fillStyle = "#c9a24a"; ctx.beginPath(); ctx.arc(ux, uy, ur, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#7a5a24"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ux, uy, ur * 0.7, 0, Math.PI * 2); ctx.stroke();
-  ctx.save(); ctx.translate(ux, uy); ctx.rotate(t * 0.2); ctx.beginPath(); ctx.moveTo(-ur, 0); ctx.lineTo(ur, 0); ctx.stroke(); ctx.restore();
-  ctx.beginPath(); ctx.arc(ux, uy - ur - 6, 5, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "#e9dcb8"; ctx.fillRect(w * 0.76, h * 0.74, w * 0.11, h * 0.04);
-  ctx.fillStyle = "#7a2a20"; ctx.fillRect(w * 0.76, h * 0.775, w * 0.11, 4);
-  if (n) lamp(ctx, w * 0.9, h * 0.68, h * 0.3, t);
-}
+const drawGozlemevi = (ctx, w, h) => cizKule(ctx, w, h, { gece: night(), tutulma: eclNight(), gun: hijri().d });
 
 SCENES.gozlemevi = () => {
   const g = GZ();

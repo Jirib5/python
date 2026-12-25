@@ -160,7 +160,7 @@ export function ocakMonth(g, R) {
   if (U.seyh.age >= 70 && roll(0.006 * (U.seyh.age - 68))) { const sc = seyhScene(g, true); R.events.push({ court: sc }); return; }
   // kazan kaldırma
   if (R.events.filter(e => e.court).length >= (O.moral < 12 ? 3 : 2)) return;
-  if ((O.moral < 12 || (O.moral < 25 && roll(0.15))) && now - O.kazan > 8) { O.kazan = now; R.events.push({ court: kazanScene(g) }); }
+  if ((O.moral < 12 || (O.moral < 25 && roll(0.15))) && now - O.kazan > 20) { O.kazan = now; R.events.push({ court: kazanScene(g) }); }
 }
 
 // ---------- panel eylemleri

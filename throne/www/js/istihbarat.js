@@ -154,7 +154,7 @@ export function istMonth(g, R) {
     if (roll(0.035 / l) && busy() < 2) R.events.push({ court: yakalandiScene(g, c) });
   }
   // korsan olayları
-  if (now >= I.next && busy() < 2 && roll(0.25 + I.kor / 160)) { R.events.push({ court: korsanScene(g) }); I.next = now + 4 + Math.floor(Math.random() * 4); }
+  if (now >= I.next && busy() < 2 && roll(0.25 + I.kor / 160)) { R.events.push({ court: korsanScene(g) }); I.next = now + 9 + Math.floor(Math.random() * 7); }
 }
 
 // ---------- düğmeler
