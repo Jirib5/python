@@ -129,6 +129,7 @@ import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
 import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
+import { sifreMonth, sifreAc, sifreYaz, sifreVar } from "./sifre.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
@@ -563,7 +564,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // ============================================================ tur akışı
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
-const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
+const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
   gelenekIsle(g, res); if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
@@ -1718,6 +1719,7 @@ function act0(name, arg) {
   if (name === "cz-sec") { gizliSec(arg); renderSayfa(); const k = document.querySelector(".cz .al-k"); if (k) k.scrollIntoView({ block: "nearest" }); return; }
   if (name === "cz-oku") { if (arg) saveRealm(); return renderAll(); }
   if (name === "cz-ver") return istBas(arg);
+  if (name === "sifre") { if (!sifreVar(G) || U.busy) return; const g0 = G; U.busy = true; return sifreAc(G).then(r => { if (G !== g0) return; U.busy = false; if (!U.open) return; const z = sifreYaz(G, r); saveRealm(); renderAll(); if (z.scene) showCourt(z.scene, G, () => { renderAll(); saveRealm(); }); else if (z.text) toast(z.text, 5200); }); }
   if (name === "eyalet") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace") || !eyaletler(G).length) return eyaletModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("eyalet"); }
   if (name === "eyalet-tam") return eyaletModal();
   if (name === "vl-ver") {

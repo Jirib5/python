@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.30.0: Şifre çarkı.
+
+- **Şifre çarkı.** Yabancı bir sarayda adamın varsa yılda bir resimli şifreyle mektup gelir. Pirinç halkayı çevirip işareti kendi resmiyle buluşturur, sonra mektubu işaret işaret okursun. Üç yanlışta mektup yanar.
+- **Zorlaşan şifre.** Üç mektuptan sonra işaretlerin arasına oklar girer: okun gösterdiği kadar diş çevirmeden bir sonraki işaret okunmaz.
+- **Sekiz ayrı haber.** Gece gelecek gemiler, yastığın altındaki hançer, divandan para alan biri, pencereden el sallayan oyuncu… Çözdüğün haberi nasıl kullanacağın sana kalır.
+
 ## 2.29.0: Enderun kafilesi ve divanın anları.
 
 - **Enderun'a kafile geliyor.** Yılda bir, kırmızılar içinde dört oğlan kapıda bekler. Her birinin gizli bir kabiliyeti ve bir huyu var; ikisini sınar, birini (yer varsa ikisini) mektebe alırsın.
