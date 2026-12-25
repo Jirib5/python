@@ -4,7 +4,7 @@ import { _t, isEN } from "./i18n.js";
 import { kalipCevir } from "./ek.js";
 import { C, TRAITS, TRAIT_GROUPS, CHAR, CHARS, FAMILY, LOCATIONS, STATE_NAMES, KIND_NAMES, MOODS, PLACES, MAP_PEOPLE, IMPORTANT_KINDS, IMPORTANT_TAGS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, dayPart, flag, tahtta } from "./state.js";
-import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN, sayi } from "./util.js";
+import { $, esc, lower, fmtTime, fmtDate, weekday, weekdayShort, fmtDur, MIN, sayi, dateFor } from "./util.js";
 import {
   fatigueWord, fatigueTier, healthWord, healthTier, efficiency, effWord,
   restRemaining, restBlock, sleepBlock, dinnerJoinReason, dinnerStatus, dinnerOpen,
@@ -14,6 +14,7 @@ import { paint } from "./art.js";
 import { drawPlace } from "./placeart.js";
 import { talkerCanvas, hasTalker, MOOD_EXPR } from "./talker.js";
 import { drawMap } from "./map.js";
+import { yildizlar } from "./scenes.js";
 import { basamakHtml } from "./iz.js";
 import { chapter, goalDone, activeGoals, isFree, LEARN_DAYS, clues, CLUE_TEXT, tahtPct } from "./story.js";
 import { unread } from "./letters.js";
@@ -325,6 +326,7 @@ const SCREENS = {
     let inner = `<h2>${esc(pl.name)}</h2>` + p(pl.info, "muted") + p(hours + " · " + walk, "small");
     if (people.length) inner += p(_t("Burada: ") + people.join(", "));
     if (id === "baba" && fatherAway()) inner += p(_t("Baban sarayda değil."), "small");
+    const yil = yildizlar(kimBurada)[id] || []; if (yil.length) inner += `<ul class="hr-y">${yil.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
     const closedOnly = !dinner && !atHere && placeClosedOnly(id);
     inner += row(btn(label, "go", id, { main: !block, disabled: (!!block && !closedOnly) || R.travelling }));
     if (block && !R.travelling) inner += p(block, "warn");
@@ -462,13 +464,14 @@ export function drawHero() {
 }
 
 // Harita: yürürken her karede, değilse dakikada bir çizilir.
+const kimBurada = (id, loc) => placeNow(id) === loc && availableNow(id);
 export function drawMapNow() {
   if (R.scene || R.tab !== "saray" || !S) return;
   const tr = S.p.travel;
   const people = tahtta() ? hooks.tahtNokta() : MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
     .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? kisaAd(CHAR[id].name) : "?" }));
   paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
-    sel: R.mapSel, people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(),
+    sel: R.mapSel, yildiz: yildizlar(kimBurada), people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(), mevsim: ["kis", "kis", "bahar", "bahar", "bahar", "yaz", "yaz", "yaz", "guz", "guz", "guz", "kis"][dateFor(dayIndex()).mo - 1],
     travel: tr && S.p.state === "yolda" ? { from: tr.from, to: tr.to, t: Math.min(1, Math.max(0, (S.t + R.accum - tr.start) / tr.min)) } : null,
   }));
 }

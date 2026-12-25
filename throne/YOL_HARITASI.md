@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.17.0: Yeni saray haritası ve sekmeli yerler.
 - 2.16.0: avlularda canlı olaylar.
 - 2.15.0: saray dört avlu, sayfalar sekmeli.
 - 2.14.0: Sarayın anları ve hafifleyen sayfalar.

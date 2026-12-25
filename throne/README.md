@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.17.0: Yeni saray haritası ve sekmeli yerler
+
+- **Şehzadenin saray haritası yenilendi**: yapılar artık yalnız çatı değil, karşıdan görünen gerçek binalar; bahçede serviler ve nar ağaçları, talimde vuruşan sipahiler, avluda gidip gelenler var.
+- **Gece harita okunuyor**: ay ışığı mavisi, kapı kapı yanan pencereler, avluda fenerli bekçi. Arada bir bahçenin ağaçları arasından kara bir gölge geçiyor.
+- **Haritada yıldızlar**: o saatte önemli bir işin beklediği yer yıldızla parlar; yere dokununca "Fısıldayan kuyuya in" gibi bekleyen işler yazar. Geceleri bahçeden geçen gölgeye dokunursan sana bir yer gösterir.
+- **Kışın harita karlı**: zemin mavi beyaz, yapılar sıcak renkte kaldığı için kolayca seçiliyor.
+- **Kalabalık yerler sekmelere ayrıldı**: avluda, talimde, ahırda işler telefonda "Yap, Alışveriş, Konuş, Eğlen" başlıklarında duruyor; önemli iş (★) her sekmede görünür.
+
 ## 2.16.0: avlularda canlı olaylar
 
 - **Avlularda on iki canlı olay:** köylünün kâğıdı, kaçan karpuzlar, damdaki kedi, dörtnala ulak, uyuyan nöbetçi, yunuslar ve daha fazlası. Görürsen dokun, küçük bir iyilik gelir; on ikisi bitince ödül var.

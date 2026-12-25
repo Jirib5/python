@@ -4,11 +4,12 @@ import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
+import { growTrait, placeNow, availableNow } from "./sim.js";
 import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
-import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble, bastanOku } from "./scenes.js";
+import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble, bastanOku, yildizlar } from "./scenes.js";
 import "./places.js";
 import "./story.js";
 import { letterTitle } from "./letters.js";
@@ -64,7 +65,7 @@ import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
 import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
-import { hitPlace } from "./map.js";
+import { hitPlace, golgeMi } from "./map.js";
 import { drawCourtyard } from "./art2.js";
 import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
 import { paint } from "./art.js";
@@ -444,9 +445,16 @@ function hurryOffer() {
   });
 }
 
+// Gece haritada bahçeden geçen gölgeye dokunulursa: gecede bir kez, o gece bekleyen bir sırrın yerini fısıldar
+function golgeTut() {
+  if (S.w.haritaGolge === dayIndex()) return false; S.w.haritaGolge = dayIndex(); const y = Object.entries(yildizlar((id, loc) => placeNow(id) === loc && availableNow(id))).filter(([id]) => id !== S.p.loc)[0], n = S.w.haritaGolgeSay = (S.w.haritaGolgeSay || 0) + 1;
+  sound("nefes"); growTrait("gozlem", 0.4); if (y) R.mapSel = y[0]; R.html.saray = null; render();
+  toast(y ? _t`Gölge durdu, sana baktı. Eliyle şurayı gösterdi: ${PLACES[y[0]].name}.` : [_t("Gölge durdu, sana baktı. Sonra ağaçların arasında dağıldı."), _t("Gölge parmağını dudağına götürdü ve kayboldu."), _t("Gölgenin durduğu yerde ıslak bir ayak izi kaldı. Yalnız bir tane.")][n % 3], 5000, "note"); return true;
+}
 // ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
 $("map").addEventListener("click", e => {
   const r = e.currentTarget.getBoundingClientRect();
+  if (golgeMi(e.clientX - r.left, e.clientY - r.top) && golgeTut()) return;
   const id = hitPlace(e.clientX - r.left, e.clientY - r.top);
   if (!id) return;
   if (!pickSound(id)) sound("click");
