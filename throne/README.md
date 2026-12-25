@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.19.0: Gece gezen
+
+- **Gece gezen:** Şehzadelikte yeni bir sır. Gece haritada ağaçların arasından geçen gölgeye dokun ya da avluda fenerini al. Karanlıkta fenerini gezdirip düşürdüğü ipucunu ara; oyalanırsan fenerini üfler ve kaçar.
+- **Şüpheliler defteri:** Sekiz kişi, dört ipucu: ayak izi, kırık ayna, sönmüş fener, yırtık kumaş. Uymayanın üstünü çiz. Her oyunda gölge başka biri olur.
+- **Yüzleşme:** Kukuletayı parmağınla yukarı çekersin. Yanılırsan suçsuz birini korkutursun; bilirsen onu affeder, yanına alır ya da subaşına verirsin. Yanına alırsan geceleri haritada sana haber getirir.
+- **Küçük düzeltme:** Padişah sarayında oda resminin üstündeki göz düğmesi vezirlerin üstünden köşeye alındı.
+
 ## 2.18.0: Adına külliye
 
 - **Adına külliye:** Devlet sayfasındaki Eserler sekmesinde yeni bir sayfa. Şehri seç, temeli at; cami, medrese, imaret, darüşşifa ve hamam gözünün önünde yükselsin. İstanbul, Edirne, Bursa ve Konya'nın manzarası ayrı.

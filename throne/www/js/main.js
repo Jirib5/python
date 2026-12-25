@@ -61,6 +61,7 @@ import { gozcuOn } from "./gozcu.js";
 import { kuklaOn } from "./kukla.js";
 import { buzOn } from "./buz.js";
 import { duvarOn } from "./sirduvar.js";
+import { izOn, izVar, izGit, izAdi } from "./geceizi.js";
 import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
 import "./sehir.js";
 import "./mevsimart.js";
@@ -345,7 +346,7 @@ hooks.atlama = () => {
   openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
-hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || duvarOn();
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || duvarOn() || izOn() || izOn();
 // Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
 const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
 const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
@@ -447,8 +448,10 @@ function hurryOffer() {
 
 // Gece haritada bahçeden geçen gölgeye dokunulursa: gecede bir kez, o gece bekleyen bir sırrın yerini fısıldar
 function golgeTut() {
+  if (izVar()) { sound("nefes"); izGit(); return true; }
   if (S.w.haritaGolge === dayIndex()) return false; S.w.haritaGolge = dayIndex(); const y = Object.entries(yildizlar((id, loc) => placeNow(id) === loc && availableNow(id))).filter(([id]) => id !== S.p.loc)[0], n = S.w.haritaGolgeSay = (S.w.haritaGolgeSay || 0) + 1;
   sound("nefes"); growTrait("gozlem", 0.4); if (y) R.mapSel = y[0]; R.html.saray = null; render();
+  const dost = izAdi(); if (dost && y) { toast(_t`${dost} el salladı. Haber getirmiş: ${PLACES[y[0]].name}.`, 5000, "note"); return true; }
   toast(y ? _t`Gölge durdu, sana baktı. Eliyle şurayı gösterdi: ${PLACES[y[0]].name}.` : [_t("Gölge durdu, sana baktı. Sonra ağaçların arasında dağıldı."), _t("Gölge parmağını dudağına götürdü ve kayboldu."), _t("Gölgenin durduğu yerde ıslak bir ayak izi kaldı. Yalnız bir tane.")][n % 3], 5000, "note"); return true;
 }
 // ---------- harita: dokun → seç; seçili yere ikinci dokunuş → git
@@ -468,7 +471,7 @@ for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) do
 // tam ekran sahnenin kimliği → arka planı ve (varsa) sahnenin kendi saati
 const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"], ["gr", ""], ["gl", "golge", 1380], ["gk", "avlu", 1320], ["hz", "huzur"],
   ["yb", "sarnic", 1380], ["tt", "meydan", 720], ["ob", "kir", 960], ["sv", "koru", 600], ["mh", "mahya", 1290], ["kt", "kusatma", 720], ["my", "ordugah", 600], ["cs", "ordugah", 1380], ["kn", "gokte", 700], ["kc", "damlar", 1380], ["zh", "golge", 1290],
-  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["kk", "karagoz", 1380], ["bz", "oda", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["nr", "sehir_carsi", 1200], ["yg", "yangin", 1380], ["sl", "huzur"]];
+  ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["kk", "karagoz", 1380], ["bz", "oda", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["nr", "sehir_carsi", 1200], ["yg", "yangin", 1380], ["sl", "huzur"], ["iy", "avlu", 1380]];
 function updateAmbient() {
   // ana menü ve saltanat ekranlarının da kendi arka planı var; yolda ve uykuda susar
   if (!$("title").hidden) return ambience("baslik", 1080, 5, "acik");

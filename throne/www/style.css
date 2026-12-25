@@ -3209,7 +3209,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 @media (min-width: 1000px) and (min-height: 640px) { .rwc-panel { display: flex; flex-direction: column; justify-content: center; } .rwc-ch.kart .rwc-tt { font-size: 19px; } .rwc-ch.kart .b, .rwc-ch.kart.cok .b { padding: 12px 14px; gap: 12px; min-height: 72px; } .rwc-et { font-size: 16px; } .rwc-et i { font-size: 11px; } .rwc-ch.kart .b small { font-size: 15px; } #rwc-adv .rwc-say { font-size: 19px; } #rwc-adv .rwc-say b { font-size: 18px; } }
 /* 1.62: dokunulan daireler */
 .sd-dk { position: relative; } .sd-dk canvas { cursor: pointer; touch-action: manipulation; }
-.sd-dk button { position: absolute; right: 6px; bottom: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 3px 10px; border-radius: 17px; border: 1px solid #c9973c; background: rgba(28,7,12,.82); color: #ffe2a0; font: 600 14px var(--serif); cursor: pointer; }
+.sd-dk button { position: absolute; right: 6px; top: 6px; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 3px 10px; border-radius: 17px; border: 1px solid #c9973c; background: rgba(28,7,12,.82); color: #ffe2a0; font: 600 14px var(--serif); cursor: pointer; }
 .sd-dk svg, #odk svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 #odk { position: fixed; inset: 0; z-index: 2147480900; background: #14060a; color: #f4e7cc; touch-action: manipulation; user-select: none; -webkit-user-select: none; font-family: var(--serif, Georgia, serif); }
 #odk canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
