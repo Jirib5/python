@@ -108,8 +108,11 @@ let yilA = "", yilV = {};
 export function yildizlar(here) {
   if (tahtta() || !S) return {}; const a = [S.t | 0, S.p.loc, S.p.name || ""].join("|"); if (a === yilA) return yilV; yilA = a; yilV = {};
   const sc = { menu() {}, leave() {}, setText() {}, setChoices() {}, after() {}, run: async () => null, choices: [], text: "", bak: true };
+  // Haber kartındaki "Git" düğmesi R.kuyu = 1 gibi bir çağrı bırakır, sahne açılınca oyun kendiliğinden başlar. Harita bakarken çağrı saklanır; yoksa yolda tükenir.
+  const cagri = Object.keys(R).filter(k => R[k] === 1); for (const k of cagri) R[k] = 0;
   for (const yer in PLACES) { if (PLACES[yer].hours && !isBetween(PLACES[yer].hours[0], PLACES[yer].hours[1])) continue;
     for (const f of sceneExtras) try { const x = f(sc, yer, here); for (const c of [].concat(x || [])) if (c && !c.disabled && /^\s*★/.test(String(c.text))) (yilV[yer] = yilV[yer] || []).push(String(c.text).replace(/^\s*★\s*/, "")); } catch { /* bu iş yalnız sahnenin içinde sorulabilir */ } }
+  for (const k of cagri) R[k] = 1;
   return yilV;
 }
 export const choiceHooks = [];   // seçenekler çizilmeden önce: (sc, liste) => liste (şehzadenin kendi sözleri, huysoz.js)

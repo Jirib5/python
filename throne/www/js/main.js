@@ -60,6 +60,7 @@ import { zirhOn } from "./zirh.js";
 import { gozcuOn } from "./gozcu.js";
 import { kuklaOn } from "./kukla.js";
 import { buzOn } from "./buz.js";
+import { karaOn } from "./karamektup.js";
 import { duvarOn } from "./sirduvar.js";
 import { izOn, izVar, izGit, izAdi } from "./geceizi.js";
 import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
@@ -86,7 +87,7 @@ import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { LANGS, lang } from "./lang.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from "./util.js";
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
-import { openRealm, initRealmUI, hasRealmSave, REALM_TEST, tahtDurum } from "./realmui.js";
+import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
 import { tahtYeri } from "./tahtses.js";
 import { haritaAcik } from "./cihanharita.js";
 import "./ticker.js";
@@ -99,7 +100,7 @@ import { isPremium, setPremium, rewardedAd, adsLeftToday, speedMult, nextSpeed, 
 import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
 import { throneRels, showThrone } from "./taht.js";
-import { realmSlotInfo } from "./realm.js";
+import { realmSlotInfo, hasRealmSave } from "./realm.js";
 import { gerilimOn, kavgaUyum } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
@@ -343,10 +344,10 @@ hooks.atlama = () => {
   closeModal(); if (R.scene) closeScene(); save();
   if (!detayli()) { $("title").hidden = true; R.hold = true; tahtaCik(c.taht_yol); return; }   // aynı saray, aynı saat (tahtta.js)
   rafaKaldir(); $("title").hidden = true; R.hold = true;
-  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, onClose: showTitle });
+  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
-hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || duvarOn() || izOn() || izOn();
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || duvarOn() || izOn() || izOn();
 // Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
 const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
 const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
@@ -370,7 +371,7 @@ hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
-hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
@@ -478,7 +479,7 @@ function updateAmbient() {
   // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
   const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
   if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);
-  if (taht) return ambience(...tahtYeri(tahtDurum(), haritaAcik()));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
+  if (taht && TAHT.durum) return ambience(...tahtYeri(TAHT.durum, haritaAcik()));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
   if (!S) return ambience("");
   let di = 0; try { di = dayIndex(); } catch (e) { return; }
   if (ust) return ambience(ust[1], ust[2] || mod(), dateFor(di).mo, weatherOf(di).id, 1);
@@ -629,7 +630,7 @@ document.addEventListener("click", e => {
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
-initRealmUI();
+setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }), 0);
 window.addEventListener("resize", drawTitle);
 // bildirimler üst çubuğun (Zihin/Beden/Sağlık) hemen altında başlar; çubuk iki satıra inse de üstüne binmez
 const hdrH = () => { const t = document.getElementById("top"); if (t) document.documentElement.style.setProperty("--hdr", Math.round(t.getBoundingClientRect().bottom) + "px"); };
@@ -698,5 +699,5 @@ window.THRONE = {
   choices: () => R.scene ? R.scene.choices.map(c => c.text + (c.disabled ? _t(" [kapalı]") : "")) : [],
   narr: () => R.scene ? R.scene.text : "",
   modalPick: i => { const a = getModalActs()[i]; closeModal(); if (a && a.fn) return a.fn(); },
-  save, load, mod, render, goTo, hideTitle, showTitle, realm: REALM_TEST,
+  save, load, mod, render, goTo, hideTitle, showTitle, get realm() { return TAHT.test; },
 };

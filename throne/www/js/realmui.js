@@ -83,6 +83,7 @@ import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
 import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
 import { ZANAAT, tezgahAc, tezgahYaz } from "./tezgah.js";
 import { yillikAc, yillikYaz } from "./yillik.js";
+import { karaOyna, karaTaht } from "./karamektup.js";
 import { delilAc, delilOn, delilKapat } from "./delil.js";
 import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
@@ -183,7 +184,7 @@ function topMasa(p, bit) {
   const g0 = G, mesgul = U.busy; U.busy = true;
   topAc(p, G.fort[p] || 0).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = topYaz(G, p, r); saveRealm(); renderAll(); setTimeout(() => U.open && toast(m, 4600), 150); if (bit) bit(r); });
 }
-const OYUN = { tutulma: tutulmaAc, yangin: yanginAc, harman: harmanAc };
+const OYUN = { kara: g => karaOyna(4, { taht: 1 }).then(r => { if (g !== G || !U.open) return; const m = karaTaht(g, r); setTimeout(() => U.open && toast(m, 5200), 150); }), tutulma: tutulmaAc, yangin: yanginAc, harman: harmanAc };
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   const oy = ad.startsWith("yil-") ? g => yillikAc(g, ad.slice(4)).then(r => { if (g !== G || !U.open) return; const m = yillikYaz(g, ad.slice(4), r); setTimeout(() => U.open && toast(m, 5200), 150); }) : OYUN[ad];
@@ -266,7 +267,7 @@ function startMontage(o) {
   const hazir = yolHazirlik(traits, rels, o.uyum || 0)[yol];
   buyut(traits, rels);   // sekiz yıl: en güçlü iki yanı daha çok büyür
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
-  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0;
+  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara;
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
   const M = U.montage = { t0: 0, tac: false };
   el("rw-battle").hidden = false;

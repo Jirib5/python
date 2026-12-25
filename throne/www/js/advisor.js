@@ -1,7 +1,7 @@
 // Danışmanın tek cümlesi (1.15): uzun öğütler yerine ilgili paşanın yüzü ve tek satır.
 // Yalnız padişahlıkta, sarayda; her ay bir kez bakılır, aynı öğüt üç ay içinde tekrarlanmaz.
 import { _t } from "./i18n.js";
-import { REALM_TEST } from "./realmui.js";
+import { TAHT } from "./tahtkapi.js";
 import { income, upkeep, fleetTotal } from "./realm.js";
 import { drawTalker } from "./talker.js";
 import { cruiseSeason } from "./padisah.js";
@@ -27,7 +27,7 @@ function show(G, [key, who, label, line, expr]) {
   if (!box) {
     box = document.createElement("div"); box.id = "advisor"; box.setAttribute("role", "status");
     box.innerHTML = `<canvas width="64" height="64"></canvas><div><b></b><span></span></div><em aria-hidden="true">›</em>`;
-    box.addEventListener("click", () => { box.classList.remove("in"); const md = document.getElementById("modal"); if (box.dataset.act && md.hidden && REALM_TEST.G && !REALM_TEST.courtActive()) REALM_TEST.act(box.dataset.act); });
+    box.addEventListener("click", () => { box.classList.remove("in"); const md = document.getElementById("modal"); if (box.dataset.act && md.hidden && TAHT.G && !TAHT.test.courtActive()) TAHT.test.act(box.dataset.act); });
     document.body.appendChild(box);
   }
   box.dataset.act = YER[key] || "";
@@ -43,7 +43,7 @@ function show(G, [key, who, label, line, expr]) {
   said[key] = G.y * 12 + G.m;
 }
 setInterval(() => {
-  const G = REALM_TEST.G;
+  const G = TAHT.G;
   if (!G || G.over || G.player !== "osm" || !G.c || !G.c.osm) { lastM = null; return; }
   const m = G.y * 12 + G.m;
   if (lastM == null) { lastM = m; return; }

@@ -1001,7 +1001,7 @@ export const TIMED = [];
 export function maybeCrisis(g, R) {
   const C = g.court; if (!C || C.collapsed) return;
   const now = monthIdx(g);
-  const T0 = TIMED.find(x => { const d = (g.y - x.y) * 12 + g.m - x.m; return d >= 0 && d < 5 && !C.done["tm_" + x.id]; });
+  const T0 = TIMED.find(x => { const d = (g.y - x.y) * 12 + g.m - x.m; return d >= 0 && d < 5 && !C.done["tm_" + x.id] && (!x.ok || x.ok(g)); });
   if (T0) { C.done["tm_" + T0.id] = now; R.events.push({ court: T0.sc(g) }); return; }
   if (C.crisisNext && now < C.crisisNext) return;
   if (!roll(0.13 + Math.max(0, 50 - C.nizam) / 400)) return;
