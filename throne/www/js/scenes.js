@@ -234,7 +234,9 @@ export function makeScene(def) {
       st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
     } else st.scrollTop = 0;
   };
-  sc.run = async a => {
+  // iş sürerken oyun değişirse (yeni oyun, başka kayıt) eski sahne devam etmez: kazancı yeni oyuna yazılmaz
+  sc.run = async a => { const S0 = S, r = await isYap(a); return S === S0 ? r : new Promise(() => {}); };
+  const isYap = async a => {
     sc.busy = true;
     if (R.idleTired) {   // bugün çok oyalandın: boş işin kazancı ve dinlendirmesi azalır
       R.idleTired = false; a = { ...a, traits: Object.fromEntries(Object.entries(a.traits || {}).map(([k, v]) => [k, v > 0 ? v * 0.3 : v])), mental: a.mental < 0 ? a.mental * 0.4 : a.mental };
