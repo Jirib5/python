@@ -51,7 +51,7 @@ const B = {
   // Haliç tersanesi: gözler denize açılır, önünde rıhtım, içlerinde kızaktaki gemi; mahzen ve kalafat ateşi
   tersane(c, o) {
     const n = o.PD.kasimpasa ? 9 : 6, x0 = 34, g = 33, w = n * g;
-    P(c, K.ot, [[-60, 190], [-60, 74], [x0 - 14, 74], [x0 + w + 40, 74], [x0 + w + 66, 104], [x0 + w + 92, 150], [x0 + w + 100, 190]]); P(c, "#c8b892", [[-60, 74], [x0 + w + 40, 74], [x0 + w + 46, 81], [-60, 81]], "#8f7c56"); R(c, "#a4906a", -60, 81, w + 134, 5); R(c, "#d6c79e", -60, 86, w + 128, 58); for (let i = 0; i < 40; i++) O(c, "rgba(120,96,56,.25)", -50 + rnd(i) * (w + 150), 90 + rnd(i + 50) * 50, 2.4, 1);
+    if (!o.sade) { P(c, K.ot, [[-60, 190], [-60, 74], [x0 - 14, 74], [x0 + w + 40, 74], [x0 + w + 66, 104], [x0 + w + 92, 150], [x0 + w + 100, 190]]); P(c, "#c8b892", [[-60, 74], [x0 + w + 40, 74], [x0 + w + 46, 81], [-60, 81]], "#8f7c56"); R(c, "#a4906a", -60, 81, w + 134, 5); R(c, "#d6c79e", -60, 86, w + 128, 58); for (let i = 0; i < 40; i++) O(c, "rgba(120,96,56,.25)", -50 + rnd(i) * (w + 150), 90 + rnd(i + 50) * 50, 2.4, 1); }
     for (let i = 0; i < n; i++) { const x = x0 + i * g; P(c, "#8f7448", [[x + 7, 92], [x + g - 7, 92], [x + g - 9, 58], [x + 9, 58]], "#5a4326"); c.strokeStyle = "rgba(60,36,14,.6)"; c.lineWidth = 1; for (let j = 0; j < 6; j++) { c.beginPath(); c.moveTo(x + 8, 62 + j * 5.5); c.lineTo(x + g - 8, 62 + j * 5.5); c.stroke(); } }
     golge(c, x0, 140, w); duvar(c, x0, 140, w, 44, { col: K.stone2 });
     for (let i = 0; i < n; i++) { const x = x0 + i * g; c.fillStyle = "#241a12"; kemer(c, x + 4, 140, g - 8, 34); c.fill(); c.strokeStyle = "#a8322a"; c.lineWidth = 2; c.save(); c.setLineDash([3, 3]); kemer(c, x + 4, 140, g - 8, 34); c.stroke(); c.restore();
@@ -107,53 +107,29 @@ const B = {
   rasat(c) { golge(c, 50, 212, 54); duvar(c, 50, 212, 54, 26, { col: K.stone2 }); pencere(c, 50, 206, 54, 4, { h: 11 }); cati(c, 50, 186, 54, 6, 3, K.lead, 0.08); kule(c, 78, 182, 22, 32, { col: K.stone }); pencere(c, 67, 176, 22, 2, { w: 5, h: 13 }); R(c, "#d8ab3c", 65, 149, 26, 2); c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; c.beginPath(); c.arc(62, 214, 14, Math.PI, Math.PI * 1.5); c.stroke(); c.lineWidth = 1; c.beginPath(); c.moveTo(48, 214); c.lineTo(62, 214); c.lineTo(62, 200); c.stroke(); },
 };
 export const BUILD = Object.keys(B);
-// iki netlik: genel görünüm ve yakın görünüm. Yakın olan yalnız gerekince çizilir, ikisi de saklanır
-const cache = [{ key: "", cv: null }, { key: "", cv: null }];
-// o: { S mevsim, PD bitenler, PW işler, dr özel daire hâli, kilit: Set }
-export function sarayZemin(ctx, s, o) {
-  let C = cache[0];
-  const anahtar = [o.S, s.toFixed(3), Object.keys(o.PD).join(), o.PW.map(w => w.id + (w.prog * 8 | 0)).join(), JSON.stringify(o.dr || {}), [...(o.kilit || [])].join()].join("|"), key = anahtar;
-  if (o.yakin) { if (cache[1].key === key || !o.bekle) { C = cache[1]; s *= 3; } }
-  const X0 = -300, Y0 = -30, W = 1600, Hh = 720;
-  if (C.key !== key) {
-    K = pal(o.S); C.key = key; const q = Math.min(3, s * Math.min(2, window.devicePixelRatio || 1)), cv = C.cv = document.createElement("canvas"); cv.width = Math.ceil(W * q); cv.height = Math.ceil(Hh * q); const c = cv.getContext("2d"); c.scale(q, q); c.translate(-X0, -Y0); c.lineJoin = "round"; zemin(c, o); yapilar(c, o);
+// Tek yapının resmi (2.15): kendi kutusuna kırpılır, istenen boyda keskin çizilir; kışın üst kenarlarına kar oturur. Resimler avlu.js'te sahneye dizilir.
+const KUTU = {}, KIRP = { humayun: [452, 560, 116, 80] }, RESIM = new Map(), INSA = { darphane: [598, 540, 72, 44], defter: [590, 396, 46, 62], yali: [872, 140, 74, 40], nakkas: [156, 418, 108, 44], rasat: [50, 212, 54, 50] };
+const EK = {   // sonradan kurulan büyük yapılar: avluların arka planında durur
+  darussifa(c) { duvar(c, 44, 432, 84, 34, { col: K.stone }); pencere(c, 44, 426, 84, 6, { h: 12 }); cati(c, 44, 398, 84, 6, 3); for (let i = 0; i < 4; i++) kubbe(c, 56 + i * 20, 392, 8); },
+  tophane(c) { duvar(c, 376, 548, 56, 32, { col: "#a8684a" }); P(c, "#7a4a34", [[418, 516], [420, 484], [429, 484], [431, 516]]); cati(c, 376, 516, 40, 8, 3, K.tile); pencere(c, 376, 542, 56, 4, { w: 7, h: 15, f: "#c8501c", g: "#f0a040" }); },
+  kirkcesme(c) { R(c, K.stone2, 590, 554, 250, 9, "#a08a5c"); for (let i = 0; i < 10; i++) { R(c, K.stone2, 592 + i * 25, 562, 6, 24); c.strokeStyle = K.stone2; c.lineWidth = 4; c.beginPath(); c.arc(607 + i * 25, 574, 10, Math.PI, 0); c.stroke(); } },
+  selimiye(c) { H.mosque(c, 200, 470, 90, 0); }, yenicami(c) { H.mosque(c, 200, 470, 80, 0); }, selatin(c) { H.mosque(c, 200, 470, 110, 0); },
+};
+const ciz = (c, id, o) => { const dr = (o.dr || {})[id]; if (dr != null && dr < 1 && INSA[id]) return insaat(c, ...INSA[id], dr); (B[id] || EK[id])(c, o); };
+// o: { S mevsim, PD bitenler, dr özel daire hâli }. en, boy: sığacağı kutu (piksel). Döner: { cv, w, h } (w, h: gerçek oran, piksel)
+export function yapiResmi(id, en, boy, o) {
+  const hal = [id, (o.dr || {})[id], o.PD.kasimpasa ? 1 : 0, o.PD.harem ? 1 : 0].join("|"), key = [hal, en | 0, boy | 0, o.S === "kis"].join("|"), var_ = RESIM.get(key); if (var_) return var_;
+  K = pal("yaz"); const oo = { PW: [], ...o, sade: true }; let k = KIRP[id] || KUTU[hal];
+  if (!k) {   // boyanan yerin sınırı bir kez ölçülür
+    const cv = document.createElement("canvas"); cv.width = 1200; cv.height = 760; const c = cv.getContext("2d", { willReadFrequently: true }); c.translate(100, 60); ciz(c, id, oo); const d = c.getImageData(0, 0, 1200, 760).data; let x0 = 1200, y0 = 760, x1 = 0, y1 = 0;
+    for (let y = 0; y < 760; y++) for (let x = 0; x < 1200; x++) if (d[(y * 1200 + x) * 4 + 3] > 90) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    k = KUTU[hal] = x1 > x0 ? [x0 - 102, y0 - 63, x1 - x0 + 5, y1 - y0 + 5] : [0, 0, 10, 10];
   }
-  ctx.drawImage(C.cv, X0, Y0, W, Hh);
-}
-function yol(c, pts, w) { c.lineCap = "round"; c.lineJoin = "round"; const p = () => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }; p(); c.strokeStyle = K.yol2; c.lineWidth = w + 3; c.stroke(); c.strokeStyle = K.yol; c.lineWidth = w; c.stroke(); c.lineCap = "butt"; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay); for (let d = 4; d < L; d += 6) { const k = d / L, nx = -(by - ay) / L, ny = (bx - ax) / L, off = (rnd(d + i * 9) - 0.5) * w * 0.7; O(c, "rgba(130,104,62,.28)", ax + (bx - ax) * k + nx * off, ay + (by - ay) * k + ny * off, 2.2, 1.1); } } }
-function zemin(c, o) {
-  // Sarayburnu yamacı, sahil suru ve kuleleri
-  c.fillStyle = K.ot; c.beginPath(); c.moveTo(-300, 700); c.lineTo(-300, 146); c.quadraticCurveTo(200, 120, 500, 118); c.quadraticCurveTo(800, 116, 1300, 152); c.lineTo(1300, 700); c.closePath(); c.fill(); for (let i = 0; i < 260; i++) { const x = -290 + rnd(i) * 1580, y = 150 + rnd(i + 400) * 530; O(c, i % 2 ? K.ot2 : "rgba(255,255,220,.14)", x, y, 6 + rnd(i + 9) * 12, 1.6 + rnd(i + 5) * 2); }
-  const sur = (x0, y0, x1, y1) => { P(c, K.stone2, [[x0, y0], [x1, y1], [x1, y1 - 14], [x0, y0 - 14]], "#a08a5c"); const L = Math.hypot(x1 - x0, y1 - y0); for (let d = 0; d < L - 4; d += 9) { const k = d / L; R(c, K.stone2, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - 19, 5.4, 5.4, "#a08a5c"); } P(c, "rgba(60,40,16,.12)", [[x0, y0], [x1, y1], [x1, y1 - 5], [x0, y0 - 5]]); };
-  sur(330, 140, 620, 134); sur(620, 134, 860, 140); sur(944, 146, 1300, 168); sur(-300, 166, -40, 156);
-  for (const [x, y] of [[330, 142], [470, 138], [620, 136], [750, 138], [850, 142], [958, 150], [1120, 160]]) { kule(c, x, y, 20, 30, { col: K.stone2 }); mazgal(c, x - 10, y - 30, 20, K.stone2, 4); c.fillStyle = "#3a2a1c"; kemer(c, x - 2, y - 14, 4, 8); c.fill(); }
-  // yan surlar
-  for (const [x, a, b] of [[24, 236, 596], [968, 176, 596]]) { R(c, mix(K.stone2, 0.8), x, a, 8, b - a); R(c, K.stone2, x + 1, a, 5, b - a); for (let y = a; y < b; y += 9) R(c, K.stone2, x - 1, y, 10, 4.4, "#a08a5c"); for (let y = a + 40; y < b; y += 118) { kule(c, x + 4, y + 20, 20, 32, { col: K.stone2 }); mazgal(c, x - 6, y - 12, 20, K.stone2, 4); } }
-  // avlular: çim, iç duvarlar, tarhlar, havuz
-  const avlu = (x, y, w, h) => { R(c, K.ot2, x, y, w, h, "#b7a47a"); for (let i = 0; i < w * h / 700; i++) { const px = x + 4 + rnd(i + x) * (w - 8), py = y + 4 + rnd(i + y) * (h - 8); c.strokeStyle = K.kar ? "rgba(160,172,160,.6)" : "rgba(70,100,30,.45)"; c.lineWidth = 0.7; c.beginPath(); c.moveTo(px, py); c.lineTo(px - 1.6, py - 3); c.moveTo(px, py); c.lineTo(px + 1.6, py - 3); c.stroke(); } };
-  avlu(326, 240, 0.1, 0.1); avlu(400, 166, 486, 128); avlu(326, 306, 640, 126); avlu(40, 444, 922, 150);
-  const ic = (x, y, w) => { golge(c, x, y, w); duvar(c, x, y, w, 15, { col: K.stone2 }); for (let i = 0; i < w; i += 22) { R(c, K.lead, x + i, y - 18, 20, 3); } };
-  ic(326, 304, 640); ic(40, 442, 430); ic(550, 442, 416);
-  // alay yolu ve yan yollar
-  yol(c, [[510, 650], [510, 484]], 24); yol(c, [[514, 446], [516, 298]], 18); yol(c, [[516, 300], [515, 222]], 14); yol(c, [[510, 562], [278, 560], [142, 562]], 9); yol(c, [[510, 562], [634, 554], [764, 556], [860, 566]], 9); yol(c, [[514, 416], [402, 412]], 10); yol(c, [[514, 416], [612, 406], [750, 378]], 10); yol(c, [[750, 378], [908, 404]], 8); yol(c, [[515, 236], [700, 230], [826, 250]], 8); yol(c, [[515, 236], [400, 250], [330, 250]], 7); yol(c, [[212, 442], [212, 424]], 8); yol(c, [[402, 412], [326, 420], [212, 432]], 7);
-  for (const [x, y, w] of [[404, 206, 46], [404, 232, 46], [584, 180, 46], [584, 200, 46], [640, 244, 60], [590, 418, 90], [700, 398, 70], [90, 578, 90], [230, 580, 100], [590, 580, 70], [700, 580, 120], [404, 520, 60], [404, 540, 60]]) tarh(c, x, y, w, 9, Math.round(w / 5)); sadirvan(c, 604, 258, 11); sadirvan(c, 690, 410, 10); sadirvan(c, 420, 480, 12);
-  for (const [x, y, h] of [[408, 200, 40], [426, 198, 46], [444, 200, 40], [596, 176, 34], [614, 174, 40], [336, 296, 34], [900, 284, 44], [918, 288, 50], [936, 286, 42], [410, 474, 36], [576, 478, 42], [56, 520, 50], [70, 526, 44], [946, 500, 46], [952, 540, 40], [54, 300, 46], [66, 306, 40], [80, 300, 44], [62, 372, 40]]) servi(c, x, y, h);
-  for (const [x, y, r] of [[96, 254, 12], [92, 290, 10], [140, 480, 12], [380, 486, 13], [596, 476, 12], [666, 478, 13], [900, 482, 12], [880, 270, 11], [600, 440, 9], [700, 440, 9], [820, 436, 10], [940, 440, 11], [70, 420, 12], [110, 380, 12], [300, 380, 11], [312, 420, 10], [128, 420, 10], [180, 184, 11], [240, 178, 12], [300, 186, 11], [-60, 260, 16], [-120, 330, 18], [-90, 440, 17], [-160, 220, 14], [1040, 240, 16], [1100, 330, 18], [1060, 430, 16], [1160, 250, 15]]) if (!(o.PD.harem && y < 190 && x > 200)) cinar(c, x, y, r);
-  // sur dışında şehir: mahalleler
-  for (const [x0, n, y0, sd] of [[-290, 5, 560, 1], [-270, 4, 622, 7], [1016, 5, 520, 13], [1030, 5, 590, 21], [-290, 3, 500, 31]]) for (let i = 0; i < n; i++) { c.save(); c.translate(x0 + i * 52 + rnd(i + sd) * 8, 0); H.house(c, (i + sd) * 0.01, y0 + (i % 2) * 7, 40, 28, ["#a8452f", "#b0553a", "#9a3b2e"][(i + sd) % 3], false); c.restore(); }
-}
-function yapilar(c, o) {
-  const { PD, PW } = o, wk = id => PW.find(w => w.id === id), one = (id, f) => { if (o.kilit && o.kilit.has(id)) { c.save(); c.globalAlpha = 0.9; f(); c.restore(); } else f(); };
-  const DR = o.dr || {}, ozel = id => { if (DR[id] != null && DR[id] < 1) { const q = { darphane: [598, 540, 72, 44], defter: [590, 396, 46, 62], yali: [872, 140, 74, 40], nakkas: [156, 418, 108, 44], rasat: [50, 212, 54, 50] }[id]; insaat(c, ...q, DR[id]); } else one(id, () => B[id](c, o)); };
-  one("tersane", () => B.tersane(c, o)); ozel("rasat"); ozel("yali");
-  for (const id of ["harem", "arz", "enderun", "hasoda", "saadet", "adalet", "divan", "hazine", "matbah", "imar"]) one(id, () => B[id](c, o)); ozel("defter"); ozel("nakkas");
-  if (PD.darussifa) { duvar(c, 44, 432, 84, 34, { col: K.stone }); pencere(c, 44, 426, 84, 6, { h: 12 }); cati(c, 44, 398, 84, 6, 3); for (let i = 0; i < 4; i++) kubbe(c, 56 + i * 20, 392, 8); }
-  for (const id of ["hassa", "cebehane", "ocak"]) one(id, () => B[id](c, o)); ozel("darphane"); one("selam", () => B.selam(c, o));
-  if (PD.tophane) { duvar(c, 376, 548, 56, 32, { col: "#a8684a" }); P(c, "#7a4a34", [[418, 516], [420, 484], [429, 484], [431, 516]]); cati(c, 376, 516, 40, 8, 3, K.tile); pencere(c, 376, 542, 56, 4, { w: 7, h: 15, f: "#c8501c", g: "#f0a040" }); }
-  if (PD.kirkcesme) { R(c, K.stone2, 590, 654, 380, 9, "#a08a5c"); for (let i = 0; i < 15; i++) { R(c, K.stone2, 592 + i * 25, 662, 6, 24); c.strokeStyle = K.stone2; c.lineWidth = 4; c.beginPath(); c.arc(607 + i * 25, 674, 10, Math.PI, 0); c.stroke(); } }
-  if (PD.selimiye) { c.save(); c.translate(-150, 0); H.mosque(c, 0, 470, 90, 0); c.restore(); } if (PD.yenicami) { c.save(); c.translate(1150, 0); H.mosque(c, 0, 440, 80, 0); c.restore(); } if (PD.selatin) { c.save(); c.translate(1120, 0); H.mosque(c, 0, 640, 110, 0); c.restore(); }
-  for (const [id, x, y, w, h] of [["kasimpasa", 250, 140, 80, 50], ["harem", 212, 232, 70, 50], ["darussifa", 44, 432, 84, 40], ["yeniodalar", 872, 532, 62, 46], ["tophane", 376, 548, 56, 40], ["kirkcesme", 600, 676, 160, 26], ["selatin", 1090, 640, 74, 50], ["yenicami", 1120, 440, 60, 44], ["selimiye", -180, 470, 74, 54]]) if (wk(id)) insaat(c, x, y, w, h, wk(id).prog || 0);
-  one("humayun", () => B.humayun(c, o));
+  const s = Math.min(en / k[2], boy / k[3]), W = Math.max(2, Math.ceil(k[2] * s)), Hh = Math.max(2, Math.ceil(k[3] * s)), cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const c = cv.getContext("2d"); c.lineJoin = "round"; c.scale(s, s); c.translate(-k[0], -k[1]); ciz(c, id, oo);
+  if (o.S === "kis") {   // kar: gövdenin üst kenarını izleyen beyaz şerit
+    const m = document.createElement("canvas"); m.width = W; m.height = Hh; const x = m.getContext("2d"), n = Math.max(2, 3.4 * s); x.drawImage(cv, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#f4f9ff"; x.fillRect(0, 0, W, Hh); x.globalCompositeOperation = "destination-out"; x.drawImage(cv, 0, n); x.drawImage(cv, 0, n); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(m, 0, 0);
+  }
+  if (RESIM.size > 90) RESIM.clear(); const r = { cv, w: W, h: Hh }; RESIM.set(key, r); return r;
 }
 
 // ---- kadırga: tek gövde, küpeşteden çıkan kürekler, mahmuz, kıç köşkü, latin yelken, sancak

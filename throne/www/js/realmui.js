@@ -123,7 +123,9 @@ import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
 import { elciMonth, elciHtml, elciAct, ensureElc } from "./elci.js";
 import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } from "./mevsim.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
-import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, gemiIkon, drawPalace, hallAt, helpAt, hallInfo, HALLS, playerLook } from "./sarayview.js";
+import { bolumle } from "./bolum.js";
+import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
+import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt } from "./avlu.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
@@ -372,12 +374,12 @@ const ayBitti = now => { if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim
 function drawPalaceNow(ctx, w, h, t, now) {
   palaceTick(now);
   const pl = G.player, me = G.c[pl], L = playerLook(G);
-  drawPalace(ctx, w, h, palaceTop(), {
+  avluCiz(ctx, w, h, {
     t, k: U.anim ? U.anim.k : null, hover: U.hoverHall, badges: U.bdg, season: U.mv && U.anim && U.anim.k < 0.5 ? U.mv.eski : seasonOf(G.m).id, yuru: U.yuru,
     mevsimYeni: U.mv ? ({ kis: _t("Kış geldi"), bahar: _t("Bahar geldi"), yaz: _t("Yaz geldi"), guz: _t("Güz geldi") })[seasonOf(G.m).id] : "",
     savrul: U.mv && !azHareket() ? Math.min(1, Math.max(0, (now - U.mv.at - 900) / 800)) * Math.max(0, 1 - Math.max(0, now - U.mv.at - 6500) / 2500) : 0,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
-    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, left: palaceLeft(), kilit: U.kpl, adlar: true, sec: U.daire, ay: id => daireAy(G, id),
+    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, kilit: U.kpl, sec: U.daire, dokunus: U.dokunus, ay: id => daireAy(G, id),
   });
   geceCiz(ctx, w, h, t, aksamIsigi(ctx, w, h) || 0, U.kpl);
   ayBitti(now);
@@ -522,12 +524,7 @@ const causeWord = c => ({ "şehit": _t("şehit"), "yaşlılık": _t("yaşlılık
 function clickPalace(sx, sy) {
   if (U.busy) return;
   const bk = bekciDokun(sx, sy, G); if (bk) { sound(bk.kazanc ? "chime" : "tap"); if (bk.kazanc) { toast(_t("Uyanık hünkâr: Nizam +1")); renderAll(); saveRealm(); } return; }
-  if (yeniDuzen()) { const D = hallAt(sx, sy); if (!D) return; if (U.daire === D.id) return openHall(D); U.daire = D.id; sound("click"); return renderSayfa(); }
-  const Q = helpAt(sx, sy);
-  if (Q) { sound("page"); modal(Q.n(), hallInfo(Q).replace(/^[^:]{2,40}:\s*(.)/, (m, a) => a.toLocaleUpperCase()) + (Q.s ? "\n\n" + (Q.lock ? Q.s() : (Q.s2 ? Q.s2() : Q.s())) : ""), [{ text: _t("Daireye gir"), main: true, fn: () => openHall(Q) }, { text: _t("Kapat"), small: true }]); return; }
-  const H = hallAt(sx, sy);
-  if (!H) { if (el("rw-side").classList.contains("open")) closeSide(); return; }
-  openHall(H);
+  const D = hallAt(sx, sy); if (!D) return; if (U.daire === D.id) return openHall(D); U.daire = D.id; U.dokunus = { id: D.id, t: performance.now() }; sound("click"); renderSayfa();
 }
 function openHall(H) {
   if (H.act === "court") doorSound("bigdoor"); else if (H.act === "harem" || H.act === "chron") doorSound("door"); else sound("click");
@@ -859,9 +856,10 @@ function renderSayfa() {
   el("realm").dataset.sek = s; y.className = "sd-" + s;
   const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
+  { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.kpl, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
-  const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; karoBasla(y);
+  const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; bolumle(y, s, () => karoBasla(y)); karoBasla(y);
 }
 function renderUst() {
   const u = el("rw-ust"); if (!u) return; const C = G.court, c = G.c[G.player], net = income(G, G.player) - upkeep(G, G.player), A = ajanda(G).vazife;
@@ -1936,8 +1934,8 @@ export function initRealmUI() {
   const syBit = e => {
     if (!ptrs.delete(e.pointerId) || !sy) return; sy.o = null; if (ptrs.size) return;
     const s = sy, n = performance.now(); sy = null;
-    if (e.type !== "pointerup") return;
-    if (s.yol >= 10) { if (n - s.t < 60) yakSavur(s.vx, s.vy); return; }
+    if (e.type !== "pointerup") return void avluBirak();
+    if (s.yol >= 10) { const y = avluBirak(n - s.t < 60 ? s.vx : 0); if (y) { U.daire = y; sound("page"); return renderSayfa(); } if (n - s.t < 60) yakSavur(s.vx, s.vy); return; }
     if (!hallAt(e.offsetX, e.offsetY)) { if (n - ciftT < 350) { ciftT = 0; yakinlas(yakOran() > 1.5 ? 0.01 : 2.4, e.offsetX, e.offsetY, true); } else ciftT = n; return; }
     clickPalace(e.offsetX, e.offsetY);
   };

@@ -14,6 +14,7 @@ import { gidisat } from "./iz.js";
 import { anSay, AN_SAY } from "./anlar.js";
 import { muhurHtml } from "./muhur.js";
 import { seasonLabel } from "./mevsim.js";
+import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
 import { karoVar, karoHtml, karoMini } from "./karo.js";
@@ -123,49 +124,58 @@ function gozdekiler(g) {
   if (amb != null) L.push([Math.min(100, amb / 12 * 100), "🌾", _t("Ambar"), "mevsim", num1(amb), amb < 5]);
   return L.sort((a, b) => (b[5] - a[5]) || a[0] - b[0]).slice(0, 3).map(([p, i, ad, act, v, uyar]) => kutu(i, ad, act, v, { p: Math.max(0, p), uyar })).join("");
 }
+const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {
   const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), top = Math.max(1, m + Math.max(0, 1622 * 12 + 11 - (g.y * 12 + g.m))), k = m / top;
   const li = (x, ok) => `<li class="${ok ? "done" : ""}">${karoMini(x.act)}<i>${ok ? "✓" : ""}</i><span>${esc(x.t)}</span>${ok ? "" : git(x.act, _t("Git"))}</li>`;
   const yap = [...A.acil, ...A.firsat];
-  return kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap")
-    + (yap.length ? kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`) : "")
-    + kart(`${esc(_t("Has Oda'nın anları"))} · ${anSay(g)}/${AN_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round(anSay(g) / AN_SAY * 100))}%"></i></u>`)
+  return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap"))
+    + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
+    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Has Oda'nın anları"))} · ${anSay(g)}/${AN_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round(anSay(g) / AN_SAY * 100))}%"></i></u>`)
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
-      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`);
+      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`));
 }
 // Büyük simge, bir sayı, bir çubuk: ayrıntı dokununca açılan sayfada
-const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;
+const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}${o.a ? `<small>${esc(o.a)}</small>` : ""}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;
 export function devletHtml(g) {
   const C = g.court, k = g.c[g.player], net = income(g, g.player) - upkeep(g, g.player), P = alivePashas(g), E = Object.values((C.eya && C.eya.e) || {}).length;
   const kus = P.filter(id => C.p[id].sad < 30).length, ort = P.length ? P.reduce((a, id) => a + C.p[id].sad, 0) / P.length : 50;
   const A = C.adl && C.adl.k ? Object.values(C.adl.k) : [], halk = A.length ? A.reduce((a, b) => a + b, 0) / A.length : 50, amb = C.mev ? C.mev.ambar : null;
-  return `<div class="sd-iz">${kutu("🪙", _t("Hazine"), "finance", `${fmtN(k.gold)} <small class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</small>`, { uyar: net < 0, v: k.gold / 3000 })}
-    ${kutu("🏛", _t("Divan"), "court", kus ? "😠 " + kus : P.length, { p: ort, uyar: kus })}
-    ${kutu("⚖", _t("Halk"), "halk", Math.round(halk), { p: halk, uyar: halk < 35 })}
-    ${kutu("🛡", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), { p: C.disiplin, uyar: C.disiplin < 35 })}
-    ${kutu("🌍", _t("Dış ilişkiler"), "rels", k.wars.length ? "⚔ " + k.wars.length : "🕊", { uyar: k.wars.length })}
-    ${kutu("🏞", _t("Eyaletler"), "eyalet", E || ownedBy(g, g.player).length, { uyar: k.unrest > 0.25 })}
-    ${kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : num1(amb), { uyar: amb != null && amb < 5, v: amb == null ? 0.5 : amb / 12 })}
-    ${kutu("🕊", _t("Elçiler"), "elci", "")}${kutu("🕵", _t("Casuslar"), "ist", "")}${kutu("🏗", _t("Yapılar"), "hassa", C.pad && C.pad.work.length ? C.pad.work.length : "")}
-    ${kutu("⛏", _t("Büyük kazılar"), "kazi", "")}${kutu("🎓", _t("Enderun"), "enderun", "")}${kutu("📖", _t("Vakayiname"), "chron", "")}</div>`;
+  return grup(_t("Para ve mülk"), "kese", [
+    kutu("🪙", _t("Hazine"), "finance", `${fmtN(k.gold)} <small class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</small>`, { a: _t("Vergi, gider, borç"), uyar: net < 0, v: k.gold / 3000 }),
+    kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : _t`${num1(amb)} ay`, { a: _t("Buğday ve fiyatlar"), uyar: amb != null && amb < 5, v: amb == null ? 0.5 : amb / 12 }),
+    kutu("🏞", _t("Eyaletler"), "eyalet", E || ownedBy(g, g.player).length, { a: _t("Valiler ve gezi"), uyar: k.unrest > 0.25 })])
+  + grup(_t("İnsanlar"), "divan", [
+    kutu("🏛", _t("Divan"), "court", kus ? "😠 " + kus : P.length, { a: _t("Vezirler"), p: ort, uyar: kus }),
+    kutu("⚖", _t("Halk"), "halk", Math.round(halk), { a: _t("Davalar ve yardım"), p: halk, uyar: halk < 35 }),
+    kutu("🛡", _t("Yeniçeri"), "ocak", Math.round(C.disiplin), { a: _t("Maaş ve talim"), p: C.disiplin, uyar: C.disiplin < 35 }),
+    kutu("🎓", _t("Enderun"), "enderun", "", { a: _t("Genç yetiştir") })])
+  + grup(_t("Dünya"), "harita", [
+    kutu("🌍", _t("Dış ilişkiler"), "rels", k.wars.length ? "⚔ " + k.wars.length : "🕊", { a: _t("Savaş ve barış"), uyar: k.wars.length }),
+    kutu("🕊", _t("Elçiler"), "elci", "", { a: _t("Hediye ve şenlik") }), kutu("🕵", _t("Casuslar"), "ist", "", { a: _t("Sırlar ve ticaret yolu") })])
+  + grup(_t("Eserler"), "cekic", [
+    kutu("🏗", _t("Yapılar"), "hassa", C.pad && C.pad.work.length ? C.pad.work.length : "", { a: _t("Cami, köprü, saray") }),
+    kutu("⛏", _t("Büyük kazılar"), "kazi", "", { a: _t("Kanal ve köprü") }), kutu("📖", _t("Vakayiname"), "chron", "", { a: _t("Saltanatın defteri") })]);
 }
+// Bir konunun kutuları: geniş ekranda başlığıyla alt alta, telefonda sekme olur (bolum.js)
+const grup = (ad, ic, K) => `<section class="bl-g n${Math.min(5, K.length)}" data-bl="${esc(ad)}" data-bi="${ic}"><h3>${simgeSvg(ic)}${esc(ad)}</h3><div class="sd-iz">${K.join("")}</div></section>`;
 // Ordu ya da donanma: yeri, sayısı, moral çubuğu; yoldaysa varacağı şehir
 const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
 export function orduHtml(g) {
   const k = g.c[g.player], C = g.court, P = C.pad || {};
-  return `<div class="sd-iz">${kutu("⚔", _t("Ordular"), "myarmies", fmtN(armyTotal(g, g.player)), { uyar: k.wars.length && !P.sefer })}
-    ${kutu("⚓", _t("Donanma"), "fleet", fleetTotal(g, g.player))}
-    ${kutu("⚑", _t("Sefer"), "sefer", P.sefer ? "🚶" : "", { uyar: k.wars.length && !P.sefer })}
-    ${kutu("🔧", _t("Cebehane"), "tech", "")}</div>
-    <div class="sd-iz sd-or">${g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("ordugah", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)).join("")}${g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("liman", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null)).join("")}</div>`;
+  const kara = g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("ordugah", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)), deniz = g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("liman", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null));
+  return grup(_t("Komuta"), "tac", [kutu("⚑", _t("Sefer"), "sefer", P.sefer ? "🚶" : "", { a: _t("Orduyu yola çıkar"), uyar: k.wars.length && !P.sefer }),
+    kutu("⚔", _t("Ordular"), "myarmies", fmtN(armyTotal(g, g.player)), { a: _t("Asker topla ve taşı"), uyar: k.wars.length && !P.sefer }),
+    kutu("⚓", _t("Donanma"), "fleet", fleetTotal(g, g.player), { a: _t("Gemi yap ve onar") }),
+    kutu("🔧", _t("Cebehane"), "tech", "", { a: _t("Yeni silahlar") })])
+    + (kara.length ? grup(_t("Kara birlikleri"), "kilic", kara) : "") + (deniz.length ? grup(_t("Deniz birlikleri"), "gemi", deniz) : "");
 }
 // Saray haritasının sağ paneli: seçili dairenin adı, bir cümlesi, düğmesi; altında bütün daireler
 export function sarayYan(g, id, kapaliSet, uyar = {}) {
   const H = HALLS.find(h => h.id === id) || HALLS[0], kp = kapaliSet && kapaliSet.has(H.id), a = hallInfo(H).replace(/^[^:]{2,60}:\s*(.)/, (m, h) => h.toLocaleUpperCase()).split(/(?<=\.)\s/)[0];
   const ih = !kp && ihsanVar(H.id), kal = ih ? ihsanKalan(g, H.id) : 0, b = ih ? ihsanBedel(g) : 0;
-  return `<div class="sd-dp"><h2>${esc(H.n())}</h2>${daireSahne(H.id) ? `<div class="sd-dk"><canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas>${kp ? "" : `<button type="button" data-odk="${H.id}" aria-label="${esc(_t("Büyüt ve dokun"))}">${simgeSvg("goz")}<span>${sirSay(g)}/${sirTop()}</span></button>`}</div>` : `<p>${esc(a)}</p>`}${kp ? `<p class="small">🔒 ${esc(_t`${daireAy(g, H.id)} ay`)}</p>` : uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
+  return `<div class="sd-dp"><h2>${esc(H.n())}</h2><p class="sd-ne">${esc(isAdi(H.id))}</p>${daireSahne(H.id) ? `<div class="sd-dk"><canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas>${kp ? "" : `<button type="button" data-odk="${H.id}" aria-label="${esc(_t("Büyüt ve dokun"))}">${simgeSvg("goz")}<span>${sirSay(g)}/${sirTop()}</span></button>`}</div>` : ""}<p class="sd-bilgi">${esc(a)}</p>${kp ? `<p class="small">🔒 ${esc(_t`${daireAy(g, H.id)} ay`)}</p>` : uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
     <button type="button" class="b main" data-daire="${H.id}">${esc(kp ? _t("Kapıyı aç") : _t("İçeri gir"))}</button>
-    ${ih ? `<div class="sd-ig"><button type="button" class="b" data-ihs="ihsan:${H.id}"${kal || g.c[g.player].gold < b ? " disabled" : ""}><i>🎁</i><span>${esc(_t("İhsan"))}<small>−${fmtN(b)}</small></span></button><button type="button" class="b" data-ihs="gazap:${H.id}"${kal ? " disabled" : ""}><i>⚡</i><span>${esc(_t("Gazap"))}</span></button></div>${kal ? `<p class="small">${esc(_t`${kal} ay sonra yine`)}</p>` : ""}` : ""}</div>
-    <div class="chips">${HALLS.map(h => `<button type="button" class="chip${h.id === H.id ? " on" : ""}" data-sec="${h.id}">${kapaliSet && kapaliSet.has(h.id) ? "🔒 " : uyar[h.id] ? "❗ " : ""}${esc(h.n())}</button>`).join("")}</div>`;
+    ${ih ? `<div class="sd-ig"><button type="button" class="b" data-ihs="ihsan:${H.id}"${kal || g.c[g.player].gold < b ? " disabled" : ""}><i>🎁</i><span>${esc(_t("İhsan"))}<small>−${fmtN(b)}</small></span></button><button type="button" class="b" data-ihs="gazap:${H.id}"${kal ? " disabled" : ""}><i>⚡</i><span>${esc(_t("Gazap"))}</span></button></div>${kal ? `<p class="small">${esc(_t`${kal} ay sonra yine`)}</p>` : ""}` : ""}</div>`;
 }
 export const mevsimAdi = g => seasonLabel(g);

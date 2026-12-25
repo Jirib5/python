@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.15.0: saray dört avlu, sayfalar sekmeli
+
+- **Yeni saray:** saray dört avluya ayrıldı (Divan Avlusu, İç Saray, Dış Avlu, Haliç Kıyısı). Her avluda en çok altı büyük yapı var; altında adı ve ne işe yaradığı yazar.
+- **Kışın da seçilir:** kar artık zemini beyaza boyamaz, yapılar mavi zeminde açıkça görünür.
+- **Kolay dokunma:** yapının bulunduğu bütün alan dokunulabilir. Bir dokunuş seçer, ikincisi içeri girer. Yana kaydırınca avlu değişir, yakınlaştırma durur.
+- **Sekmeli sayfalar:** Devlet, Ordu, Görevler, Hazine, Divan, Halk, Elçiler, Casuslar, Ambar, Ocak, Tersane ve Eyaletler konularına ayrıldı. Geniş ekranda bölümler birlikte görünür.
+- **Her kutuda açıklama:** Devlet ve Ordu kutularının altında ne işe yaradığı birkaç kelimeyle yazar.
+
 ## 2.14.0: Sarayın anları ve hafifleyen sayfalar
 
 - **Sarayın anları:** şehzadenin on iki mekânında kendiliğinden on üç küçük olay olur. Odanın penceresine baykuş konar, mutfaktan tavuk kaçar, babanın kandilleri söner, gece avluda yıldız kayar. Görürsen dokunursun, özelliğin artar; hepsini yaşayana ödül var.
