@@ -366,3 +366,6 @@ body:has(.bov) .iz { visibility: hidden; }
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 940px) { #top #stat b { display: inline; margin-left: 6px; } }
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 760px) { #top { column-gap: 7px; } #top #where { min-width: 78px; } #top #where > * { white-space: normal; line-height: 1.15; } }
 @media (orientation: landscape) and (min-width: 901px) and (max-width: 1120px) and (min-height: 521px) { #top .brand { display: none; } #top .clockcol { white-space: nowrap; } }
+@media (orientation: portrait) and (max-width: 940px) { .pn-pjs { grid-template-columns: minmax(0, 1fr); } }
+.saltanat #modal.ogt #m-og.dar img { display: none; } .saltanat #modal.ogt #m-og.dar { padding-left: 14px; } .saltanat #modal.ogt #m-og.dar q { font-size: 14px; } .saltanat #modal.ogt #m-og.dar .b { max-width: none; padding: 3px 10px; }
+.rw-chip.war { min-height: 34px; padding: 3px 11px; }

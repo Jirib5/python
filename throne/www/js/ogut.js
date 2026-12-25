@@ -59,4 +59,7 @@ export function ogutKoy(g, baslik) {
   e.innerHTML = `${y ? `<img alt="" src="${y}">` : ""}<q>${esc(sec[1])}</q>${dug ? `<button type="button" class="b s main">${esc(ad)}${bd ? ` <small class="bd">${esc(bd)}</small>` : ""}</button>` : ""}`;
   if (dug) e.querySelector("button").addEventListener("click", ev => { ev.stopPropagation(); if (dug.isConnected && !dug.disabled) { dug.click(); if (dug.dataset.hub) ev.currentTarget.remove(); } else sound("hit"); });
   document.getElementById("m-title").after(e); document.getElementById("modal").classList.add("ogt");
+  // yatay telefonda öğüt başlığın yanında durur; başlık uzunsa üstüne binmesin, başlığa yer kalacak kadar daralır
+  const yr = document.createRange(); yr.selectNodeContents(document.getElementById("m-title")); const b = yr.getBoundingClientRect(), k = e.getBoundingClientRect(), z = k.width / e.offsetWidth || 1;
+  if (k.top < b.bottom - 6 && k.left < b.right + 10) e.style.maxWidth = Math.max(150, Math.floor((k.right - b.right - 12) / z)) + "px";
 }
