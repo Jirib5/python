@@ -120,6 +120,7 @@ import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./y
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { cagAy } from "./cag2.js";
+import { yarAy, yaradilis } from "./yaradilis.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
@@ -567,9 +568,18 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
 const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
+// Bir ayda beşten çok sahne üst üste binmez (2.30): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
+const BEKLE = new WeakMap();
+function ayBol(g, res) {
+  const B = BEKLE.get(g), q = B && B.c === (g.court && g.court.culus) ? B.q : []; let n = res.events.filter(e => e.court).length;
+  while (q.length && n < 4) { res.events.push(q.shift()); n++; }
+  for (let i = res.events.length - 1; i >= 0 && n > 5; i--) if (res.events[i].court && res.events[i].src) { q.push(res.events.splice(i, 1)[0]); n--; }
+  if (g.court) BEKLE.set(g, { c: g.court.culus, q });
+}
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); cagAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  ayBol(g, res);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
 function nextMonth() {
@@ -1317,7 +1327,7 @@ function palaceParts() {
     const keys = ["zeka", "gozlem", "sabir", "cesaret", "kuvvet", "siyasi", "ikna", "sosyal"].filter(k => C.traits[k] != null);
     const TI = { zeka: "🧠", gozlem: "👁", sabir: "⏳", cesaret: "🦁", kuvvet: "💪", siyasi: "🏛", ikna: "🗣", sosyal: "🤝" };
     const rows = keys.map(k => { const v = Math.round(C.traits[k]), dd = Math.round((C.tgain || {})[k] || 0); return `<span class="pn-trt"><i>${TI[k] || "•"}</i><small>${esc(TRAIT_TR[k] || k)}</small>${mbar(v, "#d9b26a")}<b>${v}</b>${dd ? `<em class="${dd > 0 ? "ok" : "bad"}">${dd > 0 ? "+" : ""}${dd}</em>` : ""}</span>`; }).join("");
-    pad += `<div class="rw-pal pn-sul"><b>👑 ${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small><div class="pn-trts">${rows}</div><p class="rw-tip">${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
+    pad += `<div class="rw-pal pn-sul"><b>👑 ${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small>${yaradilis(G) ? `<p class="rw-tip"><b>${esc(yaradilis(G)[1])}.</b> ${esc(yaradilis(G)[2])}</p>` : ""}<div class="pn-trts">${rows}</div><p class="rw-tip">${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
   }
   pad += gunHtml(G) + vazifeHtml(G) + seyirHtml(G);
   let sar = sarayHtml(G);

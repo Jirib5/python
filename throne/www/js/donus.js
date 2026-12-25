@@ -25,7 +25,7 @@ const ET = {
   d: (g, v) => { g.court.disiplin = clamp((g.court.disiplin || 0) + v, 0, 100); }, y: (g, v) => { g.court.rusvet = clamp((g.court.rusvet || 0) + v, 0, 100); },
   V: (g, v) => fx.rel(g, "ven", v), I: (g, v) => fx.rel(g, "ing", v),
 };
-const et = (g, s) => { for (const p of (s || "").split(" ")) if (p) ET[p[0]](g, +p.slice(1)); };
+export const et = (g, s) => { for (const p of (s || "").split(" ")) if (p) ET[p[0]](g, +p.slice(1)); };
 // seçenek: [söz, etki, sonuç, bedel | [özellik, kötü etki, kötü sonuç]]
 export const sec = (g, c, i) => { const z = Array.isArray(c[3]) ? c[3] : null; return { t: c[0], main: !i, cost: z ? 0 : c[3] || 0, ...(z ? { chance: clamp(0.4 + T(g, z[0]) / 200, 0.25, 0.88) } : {}), fx: (g, ok) => { et(g, z && !ok ? z[1] : c[1]); return z && !ok ? z[2] : c[2]; } }; };
 
@@ -255,7 +255,7 @@ export const DONUS = [
 ];
 
 // ---------------------------------------------------------------- annenin sandığı tahtta geri döner (annesohbet.js kaydı)
-const anneSag = g => { const H = g.court.harem; return !H || !H.valide || H.valide.alive !== false; };
+const anneSag = g => { const H = g.court.harem; return !(g.court.dyn && g.court.dyn.length) && (!H || !H.valide || H.valide.alive !== false); };
 const ANNE = [
   { id: "mektup", sart: g => g.court.annS && g.court.annS.n >= 7, bas: [1577, 5], yol: g => g.court.annS.c[6] === 0 ? "g" : "s",
     g: ["divan", ["valide"], "mektup", _t("Adadan gelen cevap"), _t("Annen elinde tuzlu bir zarfla geldi, açmamış. Yıllar önce birlikte gönderdiğiniz mektubun cevabı. \"Sen oku,\" dedi, \"benim gözüm yetmiyor.\" Yetiyordu."), [
@@ -297,6 +297,6 @@ donusKapi.al = g => {
   const D = DONUS.find(d => d[0] === x[0]); x[3] = -1; if (!D) return null;
   const k = Object.keys(D[3])[x[1]], S = D[4][k]; if (!S) return null;
   K.son = now; K.n++;
-  return kur(g, S, _t`${x[2]} yılında şöyle demiştin: "${D[3][k][0].replace(/^"|"$/g, "")}."`);
+  return kur(g, S, (x[2] * 12 + 11 < (g.court.culus || 0) ? _t`${x[2]} yılında tahttaki padişah şöyle buyurmuştu: "${D[3][k][0].replace(/^"|"$/g, "")}."` : _t`${x[2]} yılında şöyle demiştin: "${D[3][k][0].replace(/^"|"$/g, "")}."`));
 };
 export const DONUS_TEST = { DONUS, ANNE, kur };

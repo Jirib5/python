@@ -6,6 +6,7 @@ import { _t, isEN } from "./i18n.js";
 import { monthIdx, logEv, incomeBase } from "./realm.js";
 import { courtFx as fx, REIGN_END, devirBasi } from "./court.js";
 import { clamp } from "./util.js";
+import { yarSec } from "./yaradilis.js";
 
 export function heirOf(g) {
   const C = g.court, H = C && C.harem; if (!H || !H.kids) return null;
@@ -35,12 +36,15 @@ const T = v => clamp(Math.round(v), 5, 95);
 // 1.17: yeni padişah eskisinin eksi hazinesini aynen devralmaz. Açığın bir kısmı sarraf borcuna yazılır, gerisi müsadereyle kapanır;
 // çöken devlet de yeni bir cülusla nefes alır. Dönen metin cülus sahnesine eklenir.
 function devral(g) {
-  const C = g.court, k = g.c.osm, base = incomeBase(g, "osm"); let x = "";
+  const C = g.court, k = g.c.osm, base = incomeBase(g, "osm"), now0 = monthIdx(g); let x = "";
   if (k.gold < 0) { C.debt = Math.max(C.debt || 0, Math.round(Math.min(-k.gold, base * 6))); k.gold = Math.round(base * 2); x = _t("Eski padişahın vezirlerinin malı müsadere edildi. Hazinenin açığı kapandı; kalanı Galata sarraflarına borç yazıldı."); }
   if (C.collapsed) { C.collapsed = 0; C.overShown = 0; }
   // eski padişahın kayıp şehirlerinin yarası ve rüşvet düzeni yeni devre taşınmaz; her saltanatta bir kez olan işler yeniden açılır
   C.enSehir = Object.values(g.owner).filter(o => o === "osm").length; C.rusvet = Math.min(C.rusvet ?? 34, 40);
   C.debt = Math.min(C.debt || 0, Math.round(base * 3));
+  if (C.sl) C.sl.culus = 0;   // yeni padişah kendi sikkesini bastırır
+  if (C.dns && C.dns.b) C.dns.b = C.dns.b.filter(b => b[3] > 0);   // dönmüş kararlar yeni devirde yeniden sorulabilir
+  C.kafT ||= {}; for (const n of C.kafes || []) C.kafT[n] ??= now0; C.kafes = (C.kafes || []).filter(n => now0 - C.kafT[n] < 420).slice(-8); for (const n in C.kafT) if (!C.kafes.includes(n)) delete C.kafT[n];   // Kafes'tekiler de ölür
   if (C.done) for (const q of ["zehir", "tutulma", "kacis", "plotT"]) delete C.done[q];
   const K = C.ks, now = monthIdx(g); if (K && K.done) for (const q in K.done) if (now - (K.last[q] ?? now) > 240) delete K.done[q];
   // yeni padişaha temiz bir başlangıç: babasının enkazı birkaç ayda onu da götürmesin
@@ -79,7 +83,7 @@ export function continueDynasty(g, o = {}) {
   const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Babüssaade önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Babüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
     (naib ? _t`Yeni padişah ${nm} henüz ${age} yaşında. Valide Sultan perde arkasından devleti yönetecek; divan buna alışık değil.` : _t`Yeni padişah ${nm} ${age} yaşında; şehzadeliğinde aldığı terbiye artık devletin kaderi.`) +
     (brothers.length ? "\n\n" + _t`Kardeşleri boğdurulmadı: ${brothers.map(b => b.name).join(", ")} Kafes'e, harem dairesinin içindeki odalara alındı.` : "") +
-    uzak + mal + "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");
+    uzak + "\n\n" + yarSec(g)[2] + mal + "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");
   return { bg: "divan", t: _t`Cülus: Sultan ${nm}`, who: ["yeniceri", "valide"], x, ch: [
     { t: _t("Bahşişi tam ver"), cost: 50, main: true, fx: g2 => { fx.mor(g2, 0.1); g2.court.disiplin = clamp((g2.court.disiplin || 55) + 4, 0, 100); return _t("Keseler dağıtıldı. Ocak yeni padişahı \"Padişahım çok yaşa!\" sesleriyle tanıdı."); } },
     { t: _t("Yarısını ver, gerisini söz ver"), cost: 25, fx: g2 => { fx.unrest(g2, 0.04, 10); g2.court.disiplin = clamp((g2.court.disiplin || 55) - 3, 0, 100); return _t("Ağalar razı oldu, ama ortalarda homurtu var. Söz verilen akçe unutulmayacak."); } },
@@ -94,7 +98,7 @@ export function depose(g) {
   const now = monthIdx(g), old = unvansiz(k.ruler[0]), ham = C.kafes.shift(); const mal = devral(g);
   if (!C.dyn) C.dyn = [];
   C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
-  const nm = /^[IVX]+\.|[IVX]+$/.test(ham) ? ham : padAd(g, ham); k.ruler = [nm, (k.ruler[1] || 1560) + 3];
+  const nm = /^[IVX]+\.|[IVX]+$/.test(ham) ? ham : padAd(g, ham); k.ruler = [nm, g.y - clamp(g.y - (k.ruler[1] || g.y - 40) - 3, 19, 52)];
   C.traits = { zeka: 34, gozlem: 30, sabir: 30, kuvvet: 32, dayaniklilik: 36, binicilik: 24, cesaret: 28, sosyal: 22, ikna: 24, siyasi: 18 };
   C.tgain = {}; C.culus = now; devirBasi(g); C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
   C.plot = clamp((C.plot || 20) * 0.4, 0, 100); C.kafes.push(old);
@@ -102,7 +106,7 @@ export function depose(g) {
   if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }
   logEv(g, _t`Cülus: Sultan ${nm}`, _t`Sultan ${old} tahttan indirildi. Kardeşi ${nm} Kafes'ten çıkarılıp tahta oturtuldu.`, "saray", ["osm"]);
   return { bg: "divan", t: _t`Cülus: Sultan ${nm}`, who: ["yeniceri", "valide"],
-    x: _t`Sultan ${old} tahttan indirildi ve Kafes'e kapatıldı. Yıllardır Kafes'te yaşayan kardeşi ${nm} gün ışığına çıkarıldı; gözleri kamaşıyor, el öpenlerin adlarını bilmiyor.` + mal + "\n\n" + _t("Devlet artık divanın ve Valide'nin elinde. Yeniçeriler cülus bahşişi bekliyor."),
+    x: _t`Sultan ${old} tahttan indirildi ve Kafes'e kapatıldı. Yıllardır Kafes'te yaşayan kardeşi ${nm} gün ışığına çıkarıldı; gözleri kamaşıyor, el öpenlerin adlarını bilmiyor.` + "\n\n" + yarSec(g)[2] + mal + "\n\n" + _t("Devlet artık divanın ve Valide'nin elinde. Yeniçeriler cülus bahşişi bekliyor."),
     ch: [
       { t: _t("Bahşişi tam ver"), cost: 50, main: true, fx: g2 => { fx.mor(g2, 0.08); g2.court.disiplin = clamp((g2.court.disiplin || 55) + 3, 0, 100); return _t("Keseler dağıtıldı. Ocak yatıştı; ama tahtı bir kez deviren el, yolunu öğrendi."); } },
       { t: _t("Hazine boş, bahşiş yok"), fx: g2 => { fx.unrest(g2, 0.1, 14); g2.court.nizam = clamp(g2.court.nizam - 8, 0, 100); return _t("Ocak yağmaya döküldü. İstanbul bir hafta sokağa çıkamadı."); } },
