@@ -3430,3 +3430,5 @@ html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])) #toasts
 /* boyu ayrıca verilmemiş ufak yazılar okunmayacak kadar küçülmesin */
 .pn-info::after { content: ""; position: absolute; inset: -9px; }   /* küçük ⓘ düğmesinin dokunma alanı geniş */
 :where(small) { font-size: max(.8333em, 11.5px); }
+/* mini oyun sürerken üstteki hazırlık ve akçe düğmeleri soluk durur, bitince geri gelir */
+body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transition: opacity .3s ease; }

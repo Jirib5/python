@@ -312,7 +312,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-replay]") && R.scene && R.scene.dlg) return bastanOku();
   const t = e.target.closest("[data-tab]");
   // Bir odadayken üst çubuktaki yüzde ve kese sekme açamaz: ne olduğunu ve ne yapılacağını söyler
-  if (t && R.scene && t.closest("#top")) { sound("tap", S.p.loc); toast(t.id === "akce" ? _t("Kesende {a} akçe var. Çarşıya gitmek için önce buradan ayrıl.").replace("{a}", $("akce-n").textContent) : _t("Tahta hazırlığın: {a}. Görevlerine bakmak için önce buradan ayrıl.").replace("{a}", $("taht-n").textContent)); return; }
+  if (t && R.scene && t.closest("#top")) { if (R.hold) return; sound("tap", S.p.loc); toast(t.id === "akce" ? _t("Kesende {a} akçe var. Çarşıya gitmek için önce buradan ayrıl.").replace("{a}", $("akce-n").textContent) : _t("Tahta hazırlığın: {a}. Görevlerine bakmak için önce buradan ayrıl.").replace("{a}", $("taht-n").textContent)); return; }
   if (t) { tabSound(t.dataset.tab) || sound("click"); if (R.stableOnly || R.chestOnly) { R.stableOnly = R.chestOnly = false; R.html = {}; } showTab(t.dataset.tab); return; }
   const c = e.target.closest("[data-choice]");
   if (c && R.scene && !R.scene.busy) { const ch = R.scene.choices[+c.dataset.choice]; if (ch && !ch.disabled && ch.fn) { sound("tap", S.p.loc); ch.fn(); } return; }
