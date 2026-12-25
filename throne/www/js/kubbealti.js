@@ -11,6 +11,7 @@ import { bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { azHareket, k01, cik, has } from "./canli.js";
+import { kaCiz, kaSoz, kaTut } from "./kubbean.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, U = { m: null, sec: null, soz: null, el: null, geri: null, P: [], n: 0, bas: {}, ogr: 0 };
 const kut = (c, r, x, y, w, h) => { c.fillStyle = r; c.fillRect(x, y, w, h); };
@@ -84,9 +85,10 @@ export function kubbeCiz(cv, c, w, h, t, g, ac) {
   kutu(c, "rgba(10,2,4,.45)", 98, 282, 204, 14, 7); kutu(c, dusey(c, ["#a86a34", "#5a2e14"], 252, 294), 100, 252, 200, 40, 9); c.strokeStyle = "#e8c67a"; c.lineWidth = 1.6; c.stroke(); c.font = "700 9.500px Cormorant Garamond, Georgia, serif"; c.textAlign = "center"; c.textBaseline = "alphabetic";
   for (const k in ESYA) { const e = ESYA[k], sh = sahibi(g, k), p = sh && P.find(q => q.id === sh), tas = E && E.k === k && E.mov; let x = e.x, y = MY, bz = 1; oval(c, "rgba(30,8,4,.45)", e.x, MY, 14, 12); c.fillStyle = "#ffe8b8"; c.fillText(e.ad(), e.x, 289); if (p) { x = p.x + p.s * 0.17; y = p.y - p.s * 0.2; bz = 0.72; } e.X = x; e.Y = y; e.uzak = sh && !p; if (e.uzak) { c.globalAlpha = 0.35; esya(c, k, e.x, MY, 0.9, t); c.globalAlpha = 1; continue; } if (tas) continue;
     const G = U.geri; if (G && G.k === k) { const u = cik(k01((now - G.t) / 300)); if (u >= 1) U.geri = null; else { x = G.x + (x - G.x) * u; y = G.y + (y - G.y) * u; } } if (!sh && k !== "bahsis" && k !== "katl") isik(c, x, y, 24, "255,230,140", 0.5 + 0.3 * Math.sin(t * 4)); esya(c, k, x, y, bz, t); }
+  kaCiz(c, t, g, P, !E && !U.fs);
   if (E && E.mov) { isik(c, E.x, E.y - 8, 34, E.k === "katl" ? "255,70,60" : "255,230,150", 0.6); esya(c, E.k, E.x, E.y - 8, 1.5, t); if (!hed && (E.k === "sadr" || E.k === "kaptan") && sahibi(g, E.k) && E.y > 246) { c.strokeStyle = "#ffe48a"; c.lineWidth = 2; c.beginPath(); c.roundRect(100, 252, 200, 40, 9); c.stroke(); } }
   if (!U.ogr && !E && P.length) { const u = (t * 0.32) % 1, a = ESYA.bahsis, p = P[P.length > 1 ? 1 : 0], q = cik(k01(u / 0.8)), x = a.X + (p.x - a.X) * q, y = a.Y + (p.y - p.s * 0.5 - a.Y) * q; c.globalAlpha = Math.sin(u * Math.PI) * 0.85; esya(c, "bahsis", x, y, 1.1, t); oval(c, "rgba(255,250,230,.5)", x + 4, y + 10, 9, 9); c.globalAlpha = 1; }
-  if (U.soz && now - U.soz.t0 < U.soz.n) { const p = P.find(q => q.id === U.soz.id); if (p) { const a = (now - U.soz.t0) / U.soz.n; bubble(c, clamp(p.x, 92, 308), p.y - p.s * 1.02, U.soz.x, Math.min(1, a * 12, (1 - a) * 8), Math.max(12, 13.5 / s)); } }
+  if (U.soz && now - U.soz.t0 < U.soz.n) { const p = P.find(q => q.id === U.soz.id); if (p) { const a = (now - U.soz.t0) / U.soz.n; bubble(c, clamp(p.x, 92, 308), p.y - p.s * 1.02, U.soz.x, Math.min(1, a * 12, (1 - a) * 8), Math.max(12, 13.5 / s)); } } kaSoz(c, t, s);
   c.restore();
   if (!cv.dataset.kb) { cv.dataset.kb = 1; const yer = e => { const r = cv.getBoundingClientRect(), M = U.m; return [(e.clientX - r.left - M.ox) / M.s, (e.clientY - r.top - M.oy) / M.s]; };
     cv.addEventListener("pointerdown", e => { const [x, y] = yer(e); let en = null, m = 21; for (const k in ESYA) { const q = ESYA[k]; if (q.uzak) continue; const d = Math.hypot(q.X - x, q.Y - y); if (d < m) { m = d; en = k; } } U.el = { k: en, x, y, x0: x, y0: y, mov: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } });
@@ -94,13 +96,14 @@ export function kubbeCiz(cv, c, w, h, t, g, ac) {
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; [E.x, E.y] = yer(e); const g = U.m.g;
       if (E.mov) { const id = kim(E.x, E.y), sh = sahibi(g, E.k); if (id && id !== sh) { U.sec = id; U.bas[id] = performance.now(); return ac("kb-ver", E.k + ":" + id); } if (!id && sh && E.y > 240) return ac("kb-ver", "azl:" + sh); U.geri = { k: E.k, x: E.x, y: E.y - 8, t: performance.now() }; return sound("tap"); }
-      if (U.fs && Math.hypot(U.fs.x - E.x, U.fs.y - E.y) < 26) return ac("kb-kulak"); const id = kim(E.x, E.y); if (id) { konus(g, id); U.bas[id] = performance.now(); sound("tap"); return ac("kb-sec", id); } if (Math.abs(E.x - 200) < 38 && E.y > 70 && E.y < 122) sound("tik"); }); }
+      if (U.fs && Math.hypot(U.fs.x - E.x, U.fs.y - E.y) < 26) return ac("kb-kulak"); const ka = !E.mov && kaTut(g, E.x, E.y); if (ka) { U.soz = null; return ac("kb-an", ka); } const id = kim(E.x, E.y); if (id) { konus(g, id); U.bas[id] = performance.now(); sound("tap"); return ac("kb-sec", id); } if (Math.abs(E.x - 200) < 38 && E.y > 70 && E.y < 122) sound("tik"); }); }
 }
 function kim(x, y) { let en = null, m = 1e9; for (const p of U.P) { const d = Math.hypot(p.x - x, (p.y - p.s * 0.5 - y) * 0.8); if (d < p.s * 0.46 && d < m) { m = d; en = p.id; } } return en; }
 export const kubbeTut = () => !!(U.el && U.el.mov);
 export const kubbeBirak = () => { U.el = null; U.soz = null; };
 export function kubbeIs(g, name, arg) {   // sayfanın kendi işleri; dönüş: söylenecek söz
   if (name === "kb-sec") { if (arg && g.court.p[arg]) { if (U.sec !== arg) konus(g, arg); U.sec = arg; } return ""; }
+  if (name === "kb-an") return arg.hep ? _t`Divanın ${arg.n} anı tamam! Şan +6, altın +${arg.altin}` : arg.ilk ? _t`Divanda yeni an: ${arg.n}/8` : "";
   if (name === "kb-kulak") { const C = g.court, s = plotSuspect(g); if (!fisilti(g) || !s) return ""; C.kulakAt = monthIdx(g); C.plot = clamp((C.plot || 0) - 5, 0, 100); U.sec = s; return _t`Kulak kabarttın: ${PASHAS[s].short} arkandan konuşuyor. Fısıltı kesildi.`; }
   return null;
 }

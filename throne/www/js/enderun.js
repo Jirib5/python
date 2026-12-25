@@ -19,11 +19,25 @@ const MAXP = 5;
 
 export function ensureEnd(g) {
   const C = g.court; if (!C) return null;
-  if (!C.end) C.end = { seq: 0, pupils: [], grads: [], next: monthIdx(g) + 2, ihsan: -99 };
+  if (!C.end) { C.end = { seq: 0, pupils: [], grads: [], next: monthIdx(g) + 12, ihsan: -99 }; kafileKur(g, C.end); }   // tahta çıkınca ilk kafile kapıdadır (2.29)
   return C.end;
 }
-function newPupil(g, E) {
-  const used = new Set(E.pupils.map(p => p.nm).concat(E.grads.map(p => p.nm)));
+// Kafile (2.29): yılda bir kapıya dört oğlan dizilir. Yetenekleri hâllerinden belli olur; iki sınama hakkıyla biri (ağır devşirmede ikisi) mektebe alınır.
+//  E.kaf = { L: [oğlan], sina, al, son }; üç ay seçilmezse hoca kendisi seçer. huy: sadik · hirsli · kardes · hizli · sakin
+export const HUY = { sadik: () => _t("Vefalı"), hirsli: () => _t("Hırslı"), kardes: () => _t("Kardeşiyle geldi"), hizli: () => _t("Çabuk öğrenir"), sakin: () => _t("Sakin") };
+export const enIyi = p => Object.keys(p.pot).sort((a, b) => p.pot[b] - p.pot[a])[0];
+function kafileKur(g, E) {
+  const n = { az: 1, olagan: 1, agir: 2 }[(g.court.pol && g.court.pol.devsirme) || "olagan"] || 1, al = Math.min(n, MAXP - E.pupils.length); if (al < 1) return;
+  const L = [], hy = Object.keys(HUY).sort(() => Math.random() - 0.5), oz = ["siyaset", "sevk", "deniz", pick(["siyaset", "sevk", "deniz"])].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < 4; i++) { const p = newPupil(g, E, L); E.pupils.pop(); p.huy = hy[i]; const b = enIyi(p), k = p.pot[oz[i]]; p.pot[oz[i]] = p.pot[b]; if (b !== oz[i]) p.pot[b] = Math.min(k, p.pot[oz[i]] - 1); for (const k in p.pot) if (k !== oz[i]) p.pot[k] = Math.max(1, Math.min(p.pot[k], p.pot[oz[i]] - 2)); if (p.huy === "hirsli") p.pot[oz[i]] = Math.min(10, p.pot[oz[i]] + 2); p.foc = Object.keys(STAT).find(f => STAT[f] === oz[i]); L.push(p); }
+  E.kaf = { L, sina: 2, al, son: monthIdx(g) + 3 };
+}
+function mektebeAl(g, E, p) {
+  p.start = monthIdx(g); p.prog = 0; E.pupils.push(p);
+  if (p.huy === "kardes" && E.pupils.length < MAXP) { const k = newPupil(g, E); k.eth = p.eth; k.huy = "sadik"; k.foc = p.foc; }
+}
+function newPupil(g, E, L = []) {
+  const used = new Set(E.pupils.concat(L).map(p => p.nm).concat(E.grads.map(p => p.nm)));
   const free = NAMES.filter(n => !used.has(n)), nm = pick(free.length ? free : NAMES);
   const pot = { siyaset: Math.round(rnd(3, 10)), sevk: Math.round(rnd(3, 10)), deniz: Math.round(rnd(2, 10)) };
   const p = { id: ++E.seq, nm, eth: pick(Object.keys(ENDERUN_ETH)), start: monthIdx(g), prog: 0, foc: pick(FOC), pot,
@@ -36,7 +50,7 @@ function graduate(g, E, p, R) {
   const age = 20 + Math.floor((now - p.start) / 12);
   const life = Math.round(rnd(14, 36) * 12);
   const dieAt = now + life, dy = Math.floor(dieAt / 12), dm = dieAt % 12 + 1;
-  const sad = clamp(62 + (p.has ? 18 : 0) + rnd(-6, 8), 40, 95);
+  const sad = clamp(62 + (p.has ? 18 : 0) + (p.huy === "sadik" ? 14 : p.huy === "hirsli" ? -14 : 0) + rnd(-6, 8), 40, 95);
   const beard = pick(["#2a1a10", "#3a2414", "#4a3020", "#5a3a20", "#1a1410", "#6a4a2a"]);
   const d = { id, nm: p.nm, eth: p.eth, foc: p.foc, has: p.has, born: g.y - age, from: g.y, die: [dy, dm, _t("yaşlılık")],
     sevk: st("sevk"), siyaset: st("siyaset"), deniz: st("deniz"), sad: Math.round(sad), enderun: 1,
@@ -54,15 +68,12 @@ function graduate(g, E, p, R) {
 export function enderunMonth(g, R) {
   const C = g.court; if (!C || !C.sehzade) return;
   const E = ensureEnd(g), now = monthIdx(g);
-  if (now >= E.next) {
-    const n = { az: 1, olagan: 1, agir: 2 }[(C.pol && C.pol.devsirme) || "olagan"] || 1;
-    for (let i = 0; i < n && E.pupils.length < MAXP; i++) newPupil(g, E);
-    E.next = now + 12;
-  }
+  if (E.kaf && now >= E.kaf.son) { for (let i = 0; i < E.kaf.al && E.pupils.length < MAXP; i++) mektebeAl(g, E, E.kaf.L.splice(Math.floor(Math.random() * E.kaf.L.length), 1)[0]); E.kaf = null; }
+  if (now >= E.next) { kafileKur(g, E); E.next = now + 12; }
   const boost = now - E.ihsan < 12 ? 1.25 : 1;
   for (const p of E.pupils.slice()) {
     p.prog += 1;
-    for (const k of ["siyaset", "sevk", "deniz"]) { const f = (STAT[p.foc] === k ? 0.07 : 0.022) * boost * (p.has ? 1.15 : 1); p.cur[k] += (p.pot[k] - p.cur[k]) * f; }
+    for (const k of ["siyaset", "sevk", "deniz"]) { const f = (STAT[p.foc] === k ? 0.07 : 0.022) * boost * (p.has ? 1.15 : 1) * (p.huy === "hizli" ? 1.35 : 1); p.cur[k] += (p.pot[k] - p.cur[k]) * f; }
     if (p.prog >= GRAD) graduate(g, E, p, R);
     else if (p.prog > 6 && roll(0.0015)) { E.pupils = E.pupils.filter(x => x !== p); logEv(g, _t("Enderun'da bir kayıp"), p.nm + _t(" ağır bir hastalıktan sonra Enderun'dan çıkarıldı."), "olay", ["osm"]); }
   }
@@ -73,6 +84,12 @@ export const enderunIhsanCost = g => scaledCost(g, 5);
 export function enderunAct(g, kind, arg) {
   const E = ensureEnd(g), now = monthIdx(g); if (!E) return {};
   const p = E.pupils.find(x => String(x.id) === String(arg).split(":")[0]);
+  if (kind === "sina" || kind === "al") {
+    const K = E.kaf, q = K && K.L.find(x => String(x.id) === String(arg)); if (!q) return {};
+    if (kind === "sina") { if (q.sin || K.sina < 1) return { err: _t("Sınama hakkın bitti. Artık gözüne güven.") }; K.sina--; q.sin = 1; return { text: q.nm }; }
+    if (E.pupils.length >= MAXP) return { err: _t("Mektepte boş yer yok.") };
+    K.L = K.L.filter(x => x !== q); mektebeAl(g, E, q); if (--K.al < 1 || E.pupils.length >= MAXP) E.kaf = null; return { text: _t`${q.nm} mektebe alındı.` };
+  }
   if (kind === "foc" && p) { const f = String(arg).split(":")[1]; if (!FOC.includes(f)) return {}; p.foc = f; return { text: p.nm + _t(" artık ") + FOC_T[f]().toLocaleLowerCase() + _t(" hocalarından ders alıyor.") }; }
   if (kind === "has" && p) {
     if (p.has) return { err: _t("Zaten Has Oda'da.") };

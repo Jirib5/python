@@ -6,7 +6,7 @@ import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
 import { ENDERUN_ETH, PASHAS, scaledCost } from "./court.js";
-import { ensureEnd, enderunIhsanCost, aferinVar } from "./enderun.js";
+import { ensureEnd, enderunIhsanCost, aferinVar, enIyi, HUY } from "./enderun.js";
 import { seasonOf } from "./mevsim.js";
 import { person, bubble } from "./life.js";
 import { drawTalker } from "./talker.js";
@@ -17,7 +17,7 @@ import { titre } from "./titresim.js";
 import { azHareket, k01, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300;
-const U = { m: null, el: null, soz: null, at: {}, sec: null, yer: {}, git: null, ogr: 0 };
+const U = { m: null, el: null, soz: null, at: {}, sec: null, yer: {}, git: null, ogr: 0, kaf: 0, gid: null };
 const YER = { kalem: [78, 226], kilic: [200, 232], deniz: [322, 226] }, KAPI = { cikar: [46, 158], has: [354, 158] }, HOCA = [146, 178], SANDIK = [262, 178];
 const DUR = [[0, 0], [-34, 22], [34, 24], [-12, 50], [24, 54]], DUR2 = [[-34, 12], [36, 15], [-46, 44], [46, 46], [0, 54]];
 const DERS = ["kalem", "kilic", "deniz"], AD = { kalem: () => _t("Kalem"), kilic: () => _t("Kılıç"), deniz: () => _t("Deniz") }, SIM = { kalem: "kalem", kilic: "kilic", deniz: "gemi" }, STAT = { kalem: "siyaset", kilic: "sevk", deniz: "deniz" };
@@ -69,6 +69,30 @@ const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s)
 const kapida = (x, y) => Object.keys(KAPI).find(k => Math.abs(x - KAPI[k][0]) < 34 && y < 182);
 const derste = (x, y) => y > 150 ? DERS.slice().sort((a, b) => Math.hypot(x - YER[a][0], y - YER[a][1]) - Math.hypot(x - YER[b][0], y - YER[b][1]))[0] : null;
 
+// ---------------------------------------------------------------- kafile: kapıya dizilen dört oğlan (2.29)
+const kafMi = g => { const E = ensureEnd(g); return !!(E.kaf && U.kaf !== E.kaf.son); };
+const KSOZ = {
+  sadik: [() => _t("Yolda at yoruldu. İndim, yükü ben taşıdım."), () => _t("Anneme söz verdim: iyi olacağım.")],
+  hirsli: [() => _t("En önde ben durayım mı?"), () => _t("Bu kapıdan vezir çıkılıyormuş. Kaç yılda?")],
+  kardes: [() => _t("Kardeşim de dışarıda. Onsuz girmem."), () => _t("Biz iki kişiyiz ama az yeriz.")],
+  hizli: [() => _t("Kapıdaki yazıyı yolda söktüm: \"Sabır\" diyor."), () => _t("Kırk iki basamak çıktık. Biri kırık.")],
+  sakin: [() => _t("Burada yemek kaç öğün?"), () => _t("Ayaklarım acıyor. Oturabilir miyim?")],
+};
+const ksoz = p => KSOZ[p.huy || "sakin"][p.id % 2]();
+const kyer = (i, n) => { const a = U.m.sol + 34, b = U.m.sag - 34; return [a + (b - a) * (n < 2 ? 0.5 : i / (n - 1)), 262]; };
+function kagitGemi(c, x, y, z) { cokgen(c, "#f4ecd8", [[x - 12 * z, y - 4 * z], [x + 12 * z, y - 4 * z], [x + 7 * z, y + 3 * z], [x - 7 * z, y + 3 * z]]); cokgen(c, "#fffdf4", [[x - 5 * z, y - 4 * z], [x, y - 15 * z], [x + 5 * z, y - 4 * z]]); cokgen(c, "#d8ccb0", [[x, y - 15 * z], [x + 5 * z, y - 4 * z], [x, y - 4 * z]]); }
+function kafileCiz(c, t, E, now) {
+  const L = E.kaf.L; kut(c, "rgba(24,8,16,.34)", -40, 160, W + 80, 160); U.kyer = {};
+  L.forEach((p, i) => { const [x, y] = kyer(i, L.length), on = U.ksec === p.id, b = enIyi(p), v = (t * 0.6 + i * 0.31) % 1, z = 66; U.kyer[p.id] = [x, y];
+    if (on) { c.fillStyle = "rgba(255,232,170,.2)"; c.beginPath(); c.moveTo(x - 12, 60); c.lineTo(x + 12, 60); c.lineTo(x + 36, y + 6); c.lineTo(x - 36, y + 6); c.fill(); } oval(c, on ? "rgba(255,226,140,.55)" : "rgba(30,10,8,.4)", x, y + 1, 27, 8);
+    if (b === "deniz") { oval(c, "#2c6f8c", x + 15, y + 8, 19, 6.4); oval(c, "#5ab0c8", x + 13, y + 7, 13, 3.6); }
+    person(c, x - 4, y, z, { act: b === "siyaset" ? "bend" : b === "sevk" ? "talk" : "stand", say: b === "sevk" ? true : undefined, sword: b === "sevk", amp: 0.6 + p.pot[b] / 20, t: t * (0.7 + p.pot[b] / 18) + i, seed: p.id * 3 + 1, dir: 1, ...giysi(p), robe: "#a8282a", trim: "#d8c49a", sash: "#3a5a4a", hat: "kulah", hatColor: "#c8342e" });
+    if (b === "siyaset") { rahle(c, x + 15, y + 6); for (let j = 0; j < 3; j++) { const u = (v + j / 3) % 1; c.globalAlpha = Math.sin(u * Math.PI) * 0.9; c.fillStyle = "#ffe9b0"; c.font = '700 13px "Amiri", "Noto Naskh Arabic", serif'; c.textAlign = "center"; c.fillText("اوق"[j], x + 16 + Math.sin(u * 5 + j) * 5, y - 14 - u * 26); c.globalAlpha = 1; } }
+    if (b === "deniz") kagitGemi(c, x + 15 + Math.sin(t * 0.9 + i) * 6, y + 4 + Math.sin(t * 2.2) * 0.8, 0.9);
+    if (p.huy === "hirsli") yildiz(c, x - 4, y - z - 13, 3.2, t, "rgba(255,216,90,.8)"); if (p.sin) { oval(c, "#2f7a4a", x + 18, y - z + 2, 7.4); ciz(c, "#fff", 2, [[x + 14.6, y - z + 2], [x + 17.4, y - z + 5], [x + 21.6, y - z - 1]]); }
+    ad(c, p.nm, x, y + 23, { f: 11, on }); });
+}
+export function mektepBak(son) { U.kaf = son; U.sec = null; U.ksec = null; U.soz = null; }
 export function mektepCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), E = ensureEnd(g), s = seasonOf(g.m).id, az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, ai = monthIdx(g), gec = k => (now - (U.at[k] || -9e9)) / 1000; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) }; const D = U.el, sur = D && D.mov ? D.p : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(s), W, H);
   const kp = sur ? kapida(D.x, D.y) : null, dr = sur && !kp ? derste(D.x, D.y) : null; if (sur) { const P = E.pupils.find(p => p.id === sur); if (P) { for (const k of ["cikar", "has"]) { const ok = k === "has" ? !P.has : P.prog >= 24; if (ok) isik(c, KAPI[k][0], 130, 48, "255,230,150", kp === k ? 0.85 : 0.4 + 0.15 * Math.sin(t * 4)); } for (const k of DERS) isik(c, YER[k][0], YER[k][1] + 4, 66, "255,236,170", dr === k ? 0.6 : 0.2); } }
@@ -77,7 +101,8 @@ export function mektepCiz(cv, c, w, h, t, g, ac) {
   { const x = YER.deniz[0] + Math.sin(t * 0.35) * 24, y = YER.deniz[1] - 25 + Math.sin(t * 1.6) * 1.2; c.save(); c.beginPath(); c.ellipse(YER.deniz[0], YER.deniz[1] - 34, 60, 32, 0, 0, TAU); c.clip(); kadirga2(c, x, y, 34, t, Math.cos(t * 0.35) > 0 ? 1 : -1, {}); c.restore(); for (let i = 0; i < 4; i++) ciz(c, "rgba(230,248,250,.45)", 1, [[x - 14 - i * 5, y + 3 + i], [x + 10 + i * 4, y + 3 + i]]); }
   const ih = ai - E.ihsan < 12, il = !ih && g.c.osm.gold >= enderunIhsanCost(g); sandik(c, SANDIK[0], SANDIK[1], ih || gec("ihsan") < 4, il ? t : 0); if (il) isik(c, SANDIK[0], SANDIK[1] - 8, 26, "255,226,140", 0.3 + 0.2 * Math.sin(t * 3));
   person(c, HOCA[0], HOCA[1], 56, { act: "talk", t, seed: 7, dir: 1, robe: "#24504a", trim: "#d8c49a", hat: "sarik", beard: "#ece8e0", beardLen: 1.2, kal: 1 });
-  const say = { kalem: 0, kilic: 0, deniz: 0 }, L = E.pupils.map(p => { const i = say[p.foc]++, q = (p.foc === "kilic" ? DUR2 : DUR)[i % 5], [x, y] = YER[p.foc]; return { p, x: x + q[0], y: y + q[1] * 0.9 + (p.foc === "kilic" ? 0 : 4), i }; }), yz = aferinVar(g); U.yer = {};
+  const KF = kafMi(g); if (KF && !U.el) U.yer = {};
+  const say = { kalem: 0, kilic: 0, deniz: 0 }, L = (KF ? [] : E.pupils).map(p => { const i = say[p.foc]++, q = (p.foc === "kilic" ? DUR2 : DUR)[i % 5], [x, y] = YER[p.foc]; return { p, x: x + q[0], y: y + q[1] * 0.9 + (p.foc === "kilic" ? 0 : 4), i }; }), yz = aferinVar(g); U.yer = {};
   const C = [{ y: YER.kilic[1] + 6, f: () => direk(c, YER.kilic[0], YER.kilic[1] + 6, t, gec("direk")) }];
   for (const q of L) { const { p } = q; let v = U.at["k" + p.id]; if (v && now - v.t < 700) { const u = 1 - Math.pow(1 - (now - v.t) / 700, 3); q.yur = 1; q.dd = q.x > v.x ? 1 : -1; q.x = v.x + (q.x - v.x) * u; q.y = v.y + (q.y - v.y) * u; } if (sur === p.id) { q.x = D.x; q.y = D.y + 30; } U.yer[p.id] = [q.x, q.y, boyu(p)]; C.push({ y: sur === p.id ? 999 : q.y, f: () => {
     const z = boyu(p), G = giysi(p), tut = sur === p.id, dir = q.yur ? q.dd : p.foc === "kilic" ? (q.x < YER.kilic[0] ? 1 : -1) : p.foc === "kalem" ? 1 : (q.x < YER.deniz[0] ? 1 : -1), par = yz === p.id; if (U.sec === p.id && !tut) { c.strokeStyle = "#ffe08a"; c.lineWidth = 2.2; c.beginPath(); c.ellipse(q.x, q.y, 17, 6, 0, 0, TAU); c.stroke(); } if (par) isik(c, q.x, q.y - z * 0.6, 40, "255,232,140", 0.45 + 0.2 * Math.sin(t * 5)); if (tut) oval(c, "rgba(40,18,8,.25)", q.x, q.y + 8, 14, 4);
@@ -86,18 +111,21 @@ export function mektepCiz(cv, c, w, h, t, g, ac) {
   } }); }
   const V = U.git; if (V) { const u = (now - V.t) / 1900; if (u > 1) U.git = null; else C.push({ y: V.y + (164 - V.y) * u, f: () => { const x = V.x + (KAPI.cikar[0] - V.x) * u, y = V.y + (164 - V.y) * u; c.globalAlpha = 1 - k01((u - 0.85) / 0.15); isik(c, x, y - 30, 46, "255,226,130", 0.6); person(c, x, y, 64 - 12 * u, { act: "walk", t: t * 1.2, seed: 3, dir: x > KAPI.cikar[0] ? -1 : 1, ...V.g, hat: "kavuk", hatColor: undefined, robe: "#8a1e2a", trim: "#ffd86a" }); c.globalAlpha = 1; } }); }
   C.sort((a, b) => a.y - b.y).forEach(q => q.f()); for (const { p, x, y } of L) ad(c, p.nm, x, y + 11, { f: 10, on: U.sec === p.id, bg: p.has ? "rgba(140,90,16,.95)" : undefined });
-  if (!E.pupils.length) ad(c, (E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")), 200, 262, { f: 13 });
+  if (KF) kafileCiz(c, t, E, now);
+  else if (!E.pupils.length) ad(c, (E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")), 200, 262, { f: 13 });
   else if (!U.ogr && !sur && L.length) { const q = L[0], T = p => YER[DERS[(DERS.indexOf(q.p.foc) + 1) % 3]], u = (t * 0.35) % 1, k = k01(u * 1.3), [tx, ty] = T(), x = q.x + (tx - q.x) * k, y = q.y - 20 + (ty - 10 - q.y + 20) * k - Math.sin(k * Math.PI) * 26; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
   if (s === "kis" && !az) for (let i = 0; i < 36; i++) { const u = (t * (0.07 + has(i) * 0.05) + has(i * 3)) % 1; oval(c, "rgba(255,255,255,.9)", (has(i * 5) * 430 + Math.sin(t + i) * 9 - u * 24 + 400) % 400, u * 300, 1 + has(i + 2) * 1.4); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, Z.x, Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
-  if (!cv.dataset.nd) { cv.dataset.nd = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; }, bul = (x, y) => { let b = null, m = 30; for (const [id, [X, Y, z]] of Object.entries(U.yer)) { const d = Math.hypot((x - X) * 1.1, (y - (Y - z * 0.45)) * 0.7); if (d < m) { m = d; b = +id; } } return b; };
+  if (!cv.dataset.nd) { cv.dataset.nd = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; }, bul = (x, y) => { if (kafMi(U.m.g)) return null; let b = null, m = 30; for (const [id, [X, Y, z]] of Object.entries(U.yer)) { const d = Math.hypot((x - X) * 1.1, (y - (Y - z * 0.45)) * 0.7); if (d < m) { m = d; b = +id; } } return b; };
     cv.addEventListener("pointerdown", e => { const [x, y] = q(e); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } U.el = { x, y, x0: x, y0: y, p: bul(x, y) }; });
     cv.addEventListener("pointermove", e => { const E = U.el; if (!E) return; [E.x, E.y] = q(e); if (E.p != null && !E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { E.mov = 1; U.ogr = 1; U.sec = E.p; sound("step"); } });
     cv.addEventListener("pointercancel", () => { U.el = null; });
     cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m, P = ensureEnd(G).pupils.find(p => p.id === E.p); if (!E.mov || !P) return dokun(x, y, P); U.at["k" + P.id] = { t: performance.now(), x, y: y + 30 }; const k = kapida(x, y), d = derste(x, y); if (k) return B("mk-ver", k + ":" + P.id); if (d && d !== P.foc) return B("mk-ver", "foc:" + P.id + ":" + d); sound("wood"); B("mk-ver", "sec:" + P.id); }); }
 }
 function dokun(x, y, P) {
-  const { g, ac } = U.m, E = ensureEnd(g); if (P) { if (aferinVar(g) === P.id) return ac("mk-ver", "aferin:" + P.id); const [X, Y, z] = U.yer[P.id], h = P.prog < 6 ? LAF.acemi() : P.prog >= 40 ? LAF.buyuk() : P.has && Math.random() < 0.5 ? LAF.has() : LAF[P.foc][Math.floor(Math.random() * 2)](); de(clamp(X, 90, 310), Y - z - 10, h); U.sec = P.id; return ac("mk-ver", "sec:" + P.id); }
+  const { g, ac } = U.m, E = ensureEnd(g);
+  if (kafMi(g) && y > 172) { const p = E.kaf.L.slice().sort((a, b) => Math.abs(x - (U.kyer[a.id] || [999])[0]) - Math.abs(x - (U.kyer[b.id] || [999])[0]))[0]; U.ksec = p.id; de(clamp(U.kyer[p.id][0], U.m.sol + 88, U.m.sag - 88), 176, ksoz(p)); sound("step"); return ac("mk-ver", "sec:" + p.id); }
+  if (P) { if (aferinVar(g) === P.id) return ac("mk-ver", "aferin:" + P.id); const [X, Y, z] = U.yer[P.id], h = P.prog < 6 ? LAF.acemi() : P.prog >= 40 ? LAF.buyuk() : P.has && Math.random() < 0.5 ? LAF.has() : LAF[P.foc][Math.floor(Math.random() * 2)](); de(clamp(X, 90, 310), Y - z - 10, h); U.sec = P.id; return ac("mk-ver", "sec:" + P.id); }
   if (Math.hypot(x - SANDIK[0], y - SANDIK[1] + 10) < 26) return ac("mk-ver", "ihsan:x");
   if (Math.hypot(x - HOCA[0], (y - HOCA[1] + 28) * 0.7) < 22) { const b = E.pupils.filter(p => p.prog >= 12).map(p => { const k = Object.keys(p.pot).sort((a, b) => p.pot[b] - p.pot[a])[0]; return [p, k]; }).filter(([p, k]) => STAT[p.foc] !== k)[0]; return de(HOCA[0], 116, b ? _t`${b[0].nm} asıl ${AD[DERS.find(d => STAT[d] === b[1])]().toLocaleLowerCase()} için doğmuş, hünkârım.` : _t("Sabır, hünkârım. Fidan bir günde çınar olmaz.")); }
   if (Math.hypot(x - YER.kilic[0], y - YER.kilic[1] + 26) < 26) { U.at.direk = performance.now(); sound("wood2"); return titre(18); }
@@ -106,23 +134,36 @@ function dokun(x, y, P) {
 
 // ============================================================ sağ taraf
 const YUZ = {}; const yuz = p => { const e = p.prog < 6 ? "uzgun" : "mutlu", k = p.id + e + yasi(p) + (p.has ? 1 : 0); if (YUZ[k]) return YUZ[k]; const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72), G = giysi(p); q.addColorStop(0, p.has ? "#ffd86a" : "#c8a45a"); q.addColorStop(1, "#4a2418"); x.fillStyle = q; x.fillRect(0, 0, 112, 112); drawTalker(x, 56, 60 + 182 * 0.605, 182, "sen", { t: 0.4, expr: e, look: { full: true, age: yasi(p), skin: G.skin, robe: G.robe, trim: G.trim, inner: "#f0e6d0", hat: "takke", cap: G.hatColor, hair: ["#2a1a10", "#6a4424", "#1a1410", "#9a6a34"][p.id % 4], plume: null } }); return (YUZ[k] = c.toDataURL("image/jpeg", 0.92)); };
+function kafileSayfa(g) {
+  const E = ensureEnd(g), K = E.kaf, p = K.L.find(q => q.id === U.ksec) || K.L[0], b = enIyi(p), dolu = E.pupils.length >= 5; U.ksec = p.id;
+  return `<div class="im al nd"><div class="im-l"><canvas id="nd-cv" aria-label="${esc(_t("Enderun Mektebi"))}"></canvas></div><div class="im-r">
+    <div class="nd-l" role="group" aria-label="${esc(_t("Kapıda bekleyenler"))}">${K.L.map(q => `<button type="button" data-rw="mk-ver" data-arg="sec:${q.id}" class="${q === p ? "on" : ""}" style="--k:${q.sin ? 100 : 0}%" aria-label="${esc(q.nm)}"><img src="${yuz(q)}" alt=""></button>`).join("")}</div>
+    <div class="al-k"><div class="am-k"><img src="${yuz(p)}" alt=""><div><b class="al-b">${esc(p.nm)}</b><p class="cz-r">${esc(ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() : "")}${p.sin ? ` · <em class="nd-hy">${esc(HUY[p.huy]())}</em>` : ""}</p></div></div>
+      ${p.sin ? DERS.map(d => `<div class="al-o">${simgeSvg(SIM[d])}<span>${esc({ kalem: _t("Siyaset"), kilic: _t("Sevk"), deniz: _t("Deniz") }[d])}</span><i style="--k:${p.pot[STAT[d]] * 10}%"></i></div>`).join("") : `<p class="nd-sz">“${esc(ksoz(p))}”</p>`}
+      <div class="al-ds nd-iki"><button type="button" class="al-d" data-rw="mk-ver" data-arg="sina:${p.id}"${p.sin || K.sina < 1 ? " disabled" : ""}>${simgeSvg("goz")}<b>${esc(_t("Sına"))}</b><small>${K.sina}</small></button><button type="button" class="al-d ana" data-rw="mk-ver" data-arg="al:${p.id}"${dolu ? " disabled" : ""}>${simgeSvg("onay")}<b>${esc(_t("Mektebe al"))}</b></button></div></div>
+    <div class="al-k nd-al"><p class="cz-r">${esc(K.al > 1 ? _t`${K.al} oğlan seç` : _t("Bir oğlan seç"))}${E.pupils.length ? "" : " · " + esc(_t`${Math.max(1, K.son - monthIdx(g))} ay beklerler`)}</p>${E.pupils.length ? `<button type="button" class="al-d" data-rw="mk-ver" data-arg="bak:${K.son}">${simgeSvg("geri")}<b>${esc(_t("Mektebe dön"))}</b></button>` : ""}</div>
+  </div></div>`;
+}
 export function mektepSayfa(g) {
+  if (kafMi(g)) return kafileSayfa(g);
   const E = ensureEnd(g), ai = monthIdx(g), C = g.court, p = E.pupils.find(q => q.id === U.sec) || E.pupils[0]; if (p) U.sec = p.id; const ihs = 12 - (ai - E.ihsan), gr = E.grads.filter(d => PASHAS[d.id]).slice(-4).reverse(), hc = scaledCost(g, 2), gold = g.c.osm.gold, ik = E.pupils.filter(q => q.has).length;
   return `<div class="im al nd"><div class="im-l"><canvas id="nd-cv" aria-label="${esc(_t("Enderun Mektebi"))}"></canvas></div><div class="im-r">
     ${E.pupils.length > 1 ? `<div class="nd-l" role="group" aria-label="${esc(_t("İç oğlanları"))}">${E.pupils.map(q => `<button type="button" data-rw="mk-ver" data-arg="sec:${q.id}" class="${q === p ? "on" : ""}${q.has ? " has" : ""}" style="--k:${Math.round(q.prog / 48 * 100)}%" aria-label="${esc(q.nm)}"><img src="${yuz(q)}" alt=""></button>`).join("")}</div>` : ""}
-    ${p ? `<div class="al-k"><div class="am-k"><img src="${yuz(p)}" alt=""><div><b class="al-b">${esc(p.nm)}</b><p class="cz-r">${esc((ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() + " · " : "") + _t`${yasi(p)} yaşında`)}${p.has ? " · " + esc(_t("Has Oda")) : ""}</p></div></div>
+    ${p ? `<div class="al-k"><div class="am-k"><img src="${yuz(p)}" alt=""><div><b class="al-b">${esc(p.nm)}</b><p class="cz-r">${esc((ENDERUN_ETH[p.eth] ? ENDERUN_ETH[p.eth]() + " · " : "") + _t`${yasi(p)} yaşında`)}${p.has ? " · " + esc(_t("Has Oda")) : p.huy ? ` · <em class="nd-hy">${esc(HUY[p.huy]())}</em>` : ""}</p></div></div>
       <div class="al-o">${simgeSvg("kumsaati")}<span>${esc(_t`Vezirliğe ${48 - p.prog} ay`)}</span><i style="--k:${Math.round(p.prog / 48 * 100)}%"></i></div>
       ${p.prog >= 12 ? DERS.map(d => `<div class="al-o">${simgeSvg(SIM[d])}<span>${esc({ kalem: _t("Siyaset"), kilic: _t("Sevk"), deniz: _t("Deniz") }[d])}</span><i style="--k:${Math.round(p.cur[STAT[d]] * 10)}%"></i></div>`).join("") : `<p class="cz-r">${esc(_t("Hocalar henüz bir şey söyleyemiyor."))}</p>`}
       <div class="nd-d" role="group" aria-label="${esc(_t("Dersi"))}">${DERS.map(d => `<button type="button" class="${p.foc === d ? "on" : ""}" aria-pressed="${p.foc === d}" data-rw="mk-ver" data-arg="foc:${p.id}:${d}">${simgeSvg(SIM[d])}<b>${esc(AD[d]())}</b></button>`).join("")}</div>
       <div class="al-ds">${p.has ? "" : `<button type="button" class="al-d" data-rw="mk-ver" data-arg="has:${p.id}"${ik >= 2 || gold < hc ? " disabled" : ""}>${simgeSvg("tac")}<b>${esc(_t("Has Oda"))}</b><u>${sayi(hc)}</u></button>`}<button type="button" class="al-d${p.prog >= 24 ? " ana" : ""}" data-rw="mk-ver" data-arg="cikar:${p.id}"${p.prog < 24 ? " disabled" : ""}>${simgeSvg("kapi")}<b>${esc(p.prog < 24 ? _t`${24 - p.prog} ay sonra` : _t("Vezir çıkar"))}</b></button></div></div>` : `<div class="al-k"><b class="al-b">${esc(_t("Mektep boş"))}</b><p class="cz-r">${esc((E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")))}</p></div>`}
+    ${E.kaf ? `<button type="button" class="al-d ana nd-kb" data-rw="mk-ver" data-arg="bak:0">${simgeSvg("kapi")}<b>${esc(_t("Kapıda bekleyenler"))}</b><small>${E.kaf.L.length}</small></button>` : ""}
     <div class="al-k"><div class="al-ds"><button type="button" class="al-d" data-rw="mk-ver" data-arg="ihsan:x"${ihs > 0 || gold < enderunIhsanCost(g) || !p ? " disabled" : ""} title="${esc(_t("Bütün oğlanlar üç ay ileri gider"))}">${simgeSvg("hediye")}<b>${esc(ihs > 0 ? _t`${ihs} ay sonra` : _t("İhsan gönder"))}</b><u>${sayi(enderunIhsanCost(g))}</u></button><button type="button" class="al-d ey-df" data-rw="enderun-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>
     ${gr.length ? `<div class="al-k" data-bl="${esc(_t("Yetişenler"))}" data-bi="tac"><b class="al-b">${esc(_t("Buradan yetişenler"))}</b>${gr.map(d => { const P = C.p[d.id], sag = P && P.alive; return `<div class="ey-s">${simgeSvg(!sag ? "mum" : C.kaptan === d.id ? "gemi" : C.sadr === d.id ? "tac" : "divan")}<span>${esc(PASHAS[d.id].short)}</span><u>${esc(!sag ? _t("vefat etti") : C.sadr === d.id ? _t("sadrazam") : C.kaptan === d.id ? _t("kaptan-ı derya") : _t("vezir"))}</u></div>`; }).join("")}</div>` : ""}
   </div></div>`;
 }
 export const mektepTut = () => !!(U.el && U.el.mov);
 export const mektepBirak = () => { U.el = null; U.soz = null; };
-export const mektepSec = id => { U.sec = id; };
+export const mektepSec = id => { if (U.m && kafMi(U.m.g)) { U.ksec = id; return; } U.sec = id; };
 export function mektepOldu(k, p, d) {   // p: oğlanın işlemden önceki hâli
+  if (k === "sina") return; if (k === "al") { U.sec = p; U.ksec = null; const q = ensureEnd(U.m.g).pupils.find(a => a.id === p); if (q) U.at["a" + p] = performance.now(); return de(200, 176, _t("Bu kapıdan ağlayarak girdim. Gülerek çıkacağım!")); }
   if (k === "ihsan") { U.at.ihsan = performance.now(); return; } const Y = U.yer[p.id] || [200, 230, 60]; U.sec = p.id; if (k === "aferin") U.at["a" + p.id] = performance.now(); if (!document.getElementById("nd-cv")) return;
   if (k === "cikar") { U.sec = null; U.git = { t: performance.now(), x: U.at["k" + p.id] ? U.at["k" + p.id].x : Y[0], y: U.at["k" + p.id] ? U.at["k" + p.id].y : Y[1], g: giysi(p) }; return; }
   const s = k === "aferin" ? _t("Sağ olun, hünkârım!") : k === "has" ? _t("Hünkârım… Bu şerefi unutmam!") : { kalem: _t("Mürekkebi hazırlıyorum!"), kilic: _t("Nihayet kılıç!"), deniz: _t("Kaptan olacağım!") }[d]; de(clamp(k === "foc" ? YER[d][0] : Y[0], 90, 310), (k === "foc" ? YER[d][1] : Y[1]) - 80, s);

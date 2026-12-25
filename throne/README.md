@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.29.0: Enderun kafilesi ve divanın anları.
+
+- **Enderun'a kafile geliyor.** Yılda bir, kırmızılar içinde dört oğlan kapıda bekler. Her birinin gizli bir kabiliyeti ve bir huyu var; ikisini sınar, birini (yer varsa ikisini) mektebe alırsın.
+- **Huylar sonuna kadar sürer.** Sadık olan yıllar sonra da sadık kalır, hırslı olan yükselir ama gözü yukarıdadır, kardeşine bağlı olan yalnız gelmez.
+- **Divanın anları.** Kubbealtı'nda beklerken sekiz küçük olay kendiliğinden olur: uyuyan vezir, kavuğa konan serçe, masanın altından giden kâğıt, sönen kandil, kafesin ardındaki gözler. Görürsen dokunursun; sekizi bitince ödülü var.
+
 ## 2.28.0: her derdin başka yüzü
 
 - **Eyaletlerin derdi artık hep başka.** Su kavgası, çekirge, yıkılan köprü, evlerde yatan asker, baca vergisi, geçitte pusu, büyüyen kile ve ahır yapılan mektep: "Toplu arzuhal" sekiz yeni yüz kazandı ve daha seyrek geliyor.

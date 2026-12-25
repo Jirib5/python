@@ -60,7 +60,7 @@ import { otagSayfa, otagCiz, otagTut, otagBirak, otagHedef, otagSecim, otagSulta
 import { vakaSayfa, vakaCiz, vakaTut, vakaBirak, vakaYil, vakaSec, vakaOldu, yaldizla } from "./vakasayfa.js";
 import { valiSayfa, valiCiz, valiTut, valiBirak, valiOldu, valiSec, eyaletler } from "./valisayfa.js";
 import { tersaneSayfa, tersaneCiz, tersaneTut, tersaneBirak, tersaneOldu, tersaneGit, tersaneLiman, tersaneler } from "./tersanesayfa.js";
-import { mektepSayfa, mektepCiz, mektepTut, mektepBirak, mektepOldu, mektepSec } from "./mektepsayfa.js";
+import { mektepSayfa, mektepCiz, mektepTut, mektepBirak, mektepOldu, mektepSec, mektepBak } from "./mektepsayfa.js";
 import { halkSayfa, halkCiz, halkTut, halkBirak, halkOldu } from "./halksayfa.js";
 import { elciSayfa, elciCiz, elciTut, elciBirak, elciOldu, unvanSoz } from "./elcisayfa.js";
 import { ambarSayfa, ambarCiz, ambarTut, ambarBirak, ambarOldu, ambarKus } from "./ambarsayfa.js";
@@ -1701,9 +1701,9 @@ function act0(name, arg) {
   if (name === "enderun") { if (!G.court || !G.court.sehzade) return chronModal(); if (!el("realm").classList.contains("rw-palace")) return enderunModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("enderun"); }
   if (name === "enderun-tam") return enderunModal();
   if (name === "mk-ver") {
-    const [k, id, d] = String(arg).split(":"); if (k === "sec") { mektepSec(+id); return renderSayfa(); }
+    const [k, id, d] = String(arg).split(":"); if (k === "sec") { mektepSec(+id); return renderSayfa(); } if (k === "bak") { mektepBak(+id); sound("page"); return renderSayfa(); }
     const p0 = ensureEnd(G).pupils.find(p => String(p.id) === id), p = p0 && { ...p0 }, r = enderunAct(G, k, id + (d ? ":" + d : "")); if (r.err) { toast(r.err); return sound("hit"); } if (!r.text) return;
-    sound({ foc: "step", has: "altin", cikar: "alkis", ihsan: "altin", aferin: "chime" }[k]); mektepOldu(k, p, d); if (k === "cikar" || k === "ihsan") toast(r.text); saveRealm(); return renderAll();
+    sound({ foc: "step", has: "altin", cikar: "alkis", ihsan: "altin", aferin: "chime", sina: "page", al: "alkis" }[k]); mektepOldu(k, p || +id, d); if (k === "cikar" || k === "ihsan") toast(r.text); saveRealm(); return renderAll();
   }
   if (name === "mevsim" || name === "ambar") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return mevsimModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("ambar"); }
   if (name === "mevsim-tam") return G.court ? mevsimModal() : null;
