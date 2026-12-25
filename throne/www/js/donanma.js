@@ -6,6 +6,8 @@
 //  Fırtına rotası: Akdeniz seferine çıkarken kaptan-ı derya rota sorar: kıyı boyunca, açık deniz ya da erken dönüş.
 // Durum G.court.dn; aylık işler donanmaMonth, kart donanmaHtml, gemi kartına gövde satırı govHtml.
 import { kis } from "./meclikis.js";
+import { sira } from "./varyant.js";
+import { KUREK } from "./varyant2.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, bedel } from "./pano.js";
 import { monthIdx, logEv, hooksR, atWar, GEO } from "./realm.js";
@@ -48,6 +50,7 @@ export const navMul = (g, f) => { const D = g.court && g.court.dn; if (!D || f.o
 
 // ------------------------------------------------------------ sahneler
 function kurScene(g, D) {
+  const v = sira(g, "kurek", KUREK.length + 1); if (v) return { bg: "divan", who: [g.court.kaptan || "ktersane"], ...KUREK[v - 1](g, D) };
   const set = (k, t, extra) => g => { D.us = k; if (extra) extra(g); return t; };
   return { bg: "divan", t: _t("Kürek ehli eksik"), who: [g.court.kaptan],
     x: _t`Kaptan-ı derya Divan'a geldi: kadırgaların kürek sıraları yarı boş. Kürek ehli yüzde ${Math.round(D.kur)}. "Kürekçi olmadan kadırga tahta yığınıdır" diyor. Nereden bulalım?`,

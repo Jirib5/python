@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.28.0: her derdin başka yüzü
+
+- **Eyaletlerin derdi artık hep başka.** Su kavgası, çekirge, yıkılan köprü, evlerde yatan asker, baca vergisi, geçitte pusu, büyüyen kile ve ahır yapılan mektep: "Toplu arzuhal" sekiz yeni yüz kazandı ve daha seyrek geliyor.
+- **Sık gelen konuklar her seferinde yeni bir şey getiriyor.** Dört şair, dört şeyh, Kraliçe Elizabeth'ten beş mektup, kürekçilerden üç, Kazaklardan iki yeni sahne. Hepsi görülmeden hiçbiri tekrar etmiyor.
+- **Görev şeridi sahne başlığını örtmüyor.** Yatay ekranda karar sahnesi açıkken resmin üstünde duruyor.
+
 ## 2.27.0: İki dal birleşti
 
 - **İki dal yeniden tek oyun:** Jirib5'in 2.26.0'ı (canlanan divan, mevsimli sahneler, gece sokağı, kısalan başlangıç) ile lucid-dirac'ın 2.26.0'ı (tahta gelen eski sırlar, Kütahya dolabı) birleşti.

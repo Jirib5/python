@@ -453,3 +453,4 @@ body:has(.bov) #ticker { visibility: hidden; }
 @media (orientation:landscape) and (max-width:740px){#realm .evl.sd-ac li .kr-m{display:none}}
 /* 2.27: kısa yatay ekranda yeni görev şeridi tek satır; saatin ve öbür bildirimin üstünü örtmez */
 @media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap}#co-serit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (orientation:landscape){body:has(#rw-court:not([hidden])) #co-serit{left:28%;width:min(420px,50vw)}}

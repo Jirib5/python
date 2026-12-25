@@ -12,6 +12,8 @@ import { courtFx as fx, scaledCost, grow } from "./court.js";
 import { PROV } from "./world.js";
 import { clamp } from "./util.js";
 import { usAdd } from "./kriz.js";
+import { sira } from "./varyant.js";
+import { ARZ } from "./arzyuz.js";
 
 const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -151,7 +153,8 @@ function fermanArrives(g, id, x) {
 
 // ---------- sahneler
 function arzuhalScene(g, id) {
-  const E = g.court.ey, x = E.e[id], n = ri(120, 480), nm = eyName(id);
+  const E = g.court.ey, x = E.e[id], n = ri(120, 480), nm = eyName(id), yuz = sira(g, "arz", ARZ.length + 1);
+  if (yuz < ARZ.length) return { bg: "divan", gel: "arzuhal:" + id, ...ARZ[yuz](g, x, nm) };
   const fake = x.v.dur >= 60 && roll(0.35);   // rakip beylerin düzdüğü sahte imzalar
   return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, ...kis(g, "arzuhal"), nes: "rulo",
     x: _t`${nm} kazalarından ${n} imzalı bir arzuhal geldi. Reaya valinin adamlarının salgın üstüne salgın saldığını, kadıların sustuğunu yazıyor. Arzuhali getiren ihtiyarlar Kubbealtı'nın kapısında bekliyor.`,
@@ -230,8 +233,8 @@ export function eyaletMonth(g, R) {
   if (now < E.next) return;
   // eşik: biriken şikâyet → toplu arzuhal; uzun görev + düşük bağlılık → irsaliye kesilir
   const ids = Object.keys(E.e);
-  const arz = ids.filter(id => E.e[id].sk >= 10).sort((a, b) => E.e[b].sk - E.e[a].sk)[0];
-  if (arz) { E.next = now + 3; R.events.push({ court: arzuhalScene(g, arz) }); return; }
+  const arz = ids.filter(id => E.e[id].sk >= 10 && now - ((E.arzAt || {})[id] ?? -99) >= 20).sort((a, b) => E.e[b].sk - E.e[a].sk)[0];
+  if (arz) { E.next = now + 6; (E.arzAt || (E.arzAt = {}))[arz] = now; R.events.push({ court: arzuhalScene(g, arz) }); return; }
   const oz = ids.find(id => !E.e[id].sal && tenure(g, E.e[id]) >= 60 && E.e[id].k.bag < 40 && now - (E.lastArz[id] || -99) > 24);
   if (oz) { E.next = now + 4; E.lastArz[oz] = now; R.events.push({ court: ozerkScene(g, oz) }); return; }
 }

@@ -3,6 +3,8 @@
 //  fethedilen yerlere iskân, İstanbul paneli, padişahlık zorluğu ve padişahlık rehberi.
 // Durum G.court.uz içinde; aylık işler uzakMonth, kart uzakHtml, düğmeler uzakAct.
 import { kis } from "./meclikis.js";
+import { sira } from "./varyant.js";
+import { ELIZY } from "./varyant2.js";
 import { _t, yuzde } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -46,6 +48,7 @@ const ELIZ = [
   [_t("Kraliçe, Lehistan'la arandaki gerginlikte arabulucu olmayı öneriyor."), "leh"],
 ];
 function elizScene(g) {
+  const v = sira(g, "eliz", ELIZY.length + 7); if (v < ELIZY.length) return { bg: "divan", ...kis(g, "eliz"), nes: "mektup", ...ELIZY[v](g) };
   const uz = U(g), [x, k] = ELIZ[uz.eliz % ELIZ.length];
   return { bg: "divan", t: _t("Kraliçe Elizabeth'ten mektup"), ...kis(g, "eliz"), nes: "mektup",
     x: _t`İngiliz elçisi mühürlü bir mektup sundu. ${x}`,

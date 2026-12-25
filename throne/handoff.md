@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.27.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.28.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.28.0 (lucid-dirac): 2.28.0: arzyuz.js (ARZ: arzuhalin sekiz yüzü; eyalet.js arzuhalScene sira(g,"arz") ile seçer, aynı eyalete 20 aydan önce, toplamda 6 aydan önce gelmez), varyant2.js (SAIRY, TEKKE, ELIZY, KUREK, KAZAK ve gundemYuz). Gündem (AG) olaylarının başka yüzü KANCA.yuz ile verilir; onu realmui.js bağlar, varyant2.js'in en üstünde bağlanırsa dosyalar birbirini bekler ve taht açılmaz.
 - 2.27.0 (lucid-dirac): 2.27.0: funny-archimedes 2.26.0 (6a211ff) alındı; çakışma yalnız belgelerde ve üretilen en.js'teydi. `sw.js` listesine meclikis, merak2, sahnehava, sehirkaro, yersoz eklendi. `#co-serit` kısa yatayda tek satır.
 - 2.26.0 (lucid-dirac): 2.26.0: `eskisir.js` (TIMED `sir_*`, `dolapAc/dolapOn`); `sirduvar.js` `cozulenler()` → main.js `openRealm({sirlar})` → `g.court.sirlar`; sonuçlar `g.court.sirson[ad]`. Eski kayıtlarda `sirlar` yoksa sahne de dolap da çıkmaz. `tahtodasi.js` SPOTS girdisi `ok(g)` alabilir. Yeni `who`: muhurdarak.
 - 2.26.0 (funny-archimedes): **Divan sahneleri canlı.** Kişiler ve sözleri `meclikis.js` (`...kis(g, "anahtar")` → `who` + `adv`; SADR/KAPT o günkü makam sahibi). Yeni sahne yazarken `who: []` bırakma. Hava `sahnehava.js` `havaBul(sahne, g)` (sahnede `hava: "kar"|"yagmur"|""` ile elle verilir). Sahnenin sesi `tahtses.js` `SAHNE` (arka plan adı → ambience yeri); yeni `bg` eklersen buraya da yaz. Karar tepkisi `courtui.js` `tepki/tepkiBit` (`CU.tepki` 0,9 sn; dokunuş atlar). Sorguç yalnız `plume: true` olanlarda (hanedan).

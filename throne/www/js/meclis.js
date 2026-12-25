@@ -4,6 +4,8 @@
 //  Rum patriği ve hahambaşı seçimi, basma kitap fermanı.
 // Durum G.court.mc içinde; aylık işler meclisMonth, divan kartı meclisHtml, düğmeler meclisAct.
 import { kis } from "./meclikis.js";
+import { sira } from "./varyant.js";
+import { TEKKE } from "./varyant2.js";
 import { _t } from "./i18n.js";
 import { devlet, sifat } from "./ek.js";
 import { kapali, satir, etiket } from "./pano.js";
@@ -67,6 +69,7 @@ function senlikScene(g, kind) {
 // ---------- tarikat şeyhleri: yılda bir ziyaret
 function tarikatScene(g) {
   const M = ensureMc(g), T = M.tar;
+  const v = sira(g, "tekke", TEKKE.length + 3); if (v < TEKKE.length) return TEKKE[v](g);
   const opts = [
     ["halvet", _t("Halvetî şeyhi"), _t("Sünbül Efendi'nin halifelerinden biri; Koca Mustafa Paşa tekkesinin şeyhi. Medreseyle arası iyidir, halk onu sever.")],
     ["bektas", _t("Bektaşî babası"), _t("Hacı Bektaş dergâhından gelir; yeniçeri ocağı onu kendi babası bilir. Ulema ise ona şüpheyle bakar.")],

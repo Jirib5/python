@@ -141,6 +141,9 @@ import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
 import { buyut } from "./yillar.js";
 import { atlama, gerilimKapat, YOLLAR } from "./gerilim.js";
+import { gundemYuz } from "./varyant2.js";
+import { KANCA as KANCA_ } from "./court.js";
+KANCA_.yuz = gundemYuz;
 
 const U = {
   open: false, mode: "play", sel: null, target: null, hover: null, preview: null,

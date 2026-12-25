@@ -188,7 +188,7 @@ const fx = {
   allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
-export const KANCA = { kazi: () => null };   // kazi.js doldurur; karşılıklı içe aktarma olmasın
+export const KANCA = { kazi: () => null, yuz: () => null };   // kazi.js doldurur; karşılıklı içe aktarma olmasın
 // Esame: ölmüş yeniçerilerin maaş kâğıtları elden ele satılırdı. Yoklama yapılınca ulufe beş yıl beşte bir ucuzlar, ocak küser; yedi yılda bir yapılır.
 export const esameVar = g => monthIdx(g) - (g.court.esAt ?? -99) >= 84;
 export function esameYap(g) {
@@ -615,6 +615,7 @@ const AG = [
     ] },
 ];
 function agendaScene(g, A) {
+  const Y = KANCA.yuz(g, A.id); if (Y) return { divan: true, ...Y };   // sık dönen gündemin başka yüzü (varyant2.js)
   const adv = (A.adv || []).filter(([id]) => !PASHAS[id] || pasha(g, id));
   const who = ((typeof A.who === "function" ? A.who(g) : A.who) || []).filter(id => !PASHAS[id] || pasha(g, id));
   return { bg: A.bg || "divan", ex: A.ex, t: A.t, x: A.x, who: who.length ? who : alivePashas(g).slice(0, 2), adv, ch: A.ch, divan: true };

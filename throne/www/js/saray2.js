@@ -5,6 +5,7 @@
 import { kis } from "./meclikis.js";
 import { tezgahSec } from "./tezgah.js";
 import { sira, LONCA, AGA as AGAY } from "./varyant.js";
+import { SAIRY } from "./varyant2.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -59,6 +60,7 @@ const SAIR = [
   { id: "genc", n: _t("Genç bir şair"), d: _t("Kahvehanelerde okunan gazelleri dilden dile dolaşıyor; hicvi keskin."), to: 9999 },
 ];
 function sairScene(g) {
+  const v = sira(g, "sair", SAIRY.length + 3); if (v < SAIRY.length) return SAIRY[v](g);
   const sr = g.court.sr, list = SAIR.filter(s => g.y < s.to), s = pick(list);
   return { bg: "divan", t: _t`Şair huzurda: ${s.n}`, ...kis(g, "sair"), nes: "divit",
     x: _t`${s.d} Elinde sana sunduğu bir kaside var.`,
