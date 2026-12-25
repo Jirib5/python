@@ -2,6 +2,7 @@
 import { _t, LOC, isEN, yuzde, ord } from "./i18n.js";
 import { ek } from "./ek.js";
 import { C, CHAR, PLACES, BOOKS, TRAITS, WEEKDAYS } from "./config.js";
+import { YERSOZ } from "./yersoz.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import {
   changeRel, mood, placeNow, availableNow, fatherAway, addFatigue, growTrait,
@@ -127,7 +128,7 @@ SCENES.oda = () => {
     intro: () => {
       const m = mod();
       if (m < 360 || m >= 1260) return _t("Odan karanlık; yalnızca kandilin titrek ışığı yanıyor. Pencerede uyuyan şehrin ışıkları var.");
-      return _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya'nın damları ve Ulu Cami görünüyor.") + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
+      return YERSOZ.oda() + (isSupporter() ? _t(" Duvarda gece mavisi kurucu sancağın asılı; altın mührü kandil ışığında parlıyor.") : "");
     },
     choices: () => {
       const s = sleepBlock(), r = restBlock(5);
@@ -318,7 +319,7 @@ SCENES.anne = () => {
 // ============================================================ hamam
 SCENES.hamam = () => {
   const sc = placeScene("hamam", {
-    intro: () => _t("Kubbenin yıldız biçimli ışık gözlerinden buhar yükseliyor. Kurnalardan sıcak su akıyor; tellak seni bekliyor."),
+    intro: () => YERSOZ.hamam(),
     choices: () => {
       const done = flag("hamam");
       return [
@@ -395,7 +396,7 @@ SCENES.ders = () => {
 // ============================================================ kütüphane
 SCENES.kutuphane = () => {
   const sc = placeScene("kutuphane", {
-    intro: () => _t("Deri ciltli yazmalar, mürekkep ve eski kâğıt kokusu.") + (here("hoca", "kutuphane") ? _t(" Hoca Sinan Efendi köşede okuyor.") : ""),
+    intro: () => YERSOZ.kutuphane() + (here("hoca", "kutuphane") ? _t(" Hoca Sinan Efendi köşede okuyor.") : ""),
     choices: () => [
       { text: _t("Kitap oku (60 dk)"), fn: shelf, main: true },
       informantChoice(sc, "abdi", sc.after, ABDI),
@@ -471,7 +472,7 @@ SCENES.talim = () => {
     intro: () => here("ferhad", "talim")
       ? weatherOf().id === "yagmur" ? _t("Yağmur çiseliyor; meydanın toprağı koyulaşmış ama sipahi çocukları ok atmayı bırakmıyor. Ferhad Ağa kollarını kavuşturmuş, seni bekliyor: \"Gel bakalım şehzadem, bugün ne çalışacağız?\"")
       : weatherOf().id === "kar" ? _t("Meydan karla kaplı; sipahi çocukları üşüyen ellerine hohlayıp ok atıyor. Ferhad Ağa kollarını kavuşturmuş, seni bekliyor: \"Gel bakalım şehzadem, bugün ne çalışacağız?\"")
-      : _t("Toz kalkan meydanda sipahi çocukları ok atıyor. Ferhad Ağa kollarını kavuşturmuş, seni bekliyor: \"Gel bakalım şehzadem, bugün ne çalışacağız?\"")
+      : YERSOZ.talim()
       : isBetween(1050, 1080) ? _t("Talim dağılıyor. Ferhad Ağa atlara bakmaya ahıra geçmiş; Sipahi Bali hâlâ meydanda.")
       : _t("Sipahiler kendi aralarında çalışıyor, hedefler duvar dibinde. Ferhad Ağa sabahları ve ikindiden sonra burada olur."),
     choices: () => {
@@ -909,7 +910,7 @@ SCENES.avlu = () => {
   const sc = placeScene("avlu", {
     intro: () => {
       if (kapali()) return _t("Avlu karanlık; muhafızlar ateşin başında.");
-      return _t("Kapıda muhafızlar, avluda ulaklar ve arzuhalciler.") + (isBetween(480, 1080) ? _t(" Hacı Ömer sandıklarını açmış.") : "");
+      return YERSOZ.avlu() + (isBetween(480, 1080) ? _t(" Hacı Ömer sandıklarını açmış.") : "");
     },
     choices: () => {
       const list = [idleChoice("avlu", _t("Kapıdan dışarıyı izle (30 dk)"), watch)];
@@ -988,7 +989,7 @@ SCENES.baba = () => {
       if (!fatherAway() && isBetween(1050, 1140)) return _t("Babanın dairesinin kapısı aralık. Çavuş seni görünce eğiliyor: \"Babanız akşamüstü kimseyi beklemiyor, şehzadem. Size kapısı açıktır.\"");
       if (!fatherAway() && isBetween(1230, 1260)) return _t("Selamlığın içinden ney sesi ve kahkahalar geliyor. Baban gece meclisinde, şairler ve musahipleriyle.");
       if (!fatherAway()) return mod() < 600
-        ? _t("Bugün divan günü değil; baban sabah işlerini defterdarla görüyor. Kapıdaki çavuş seni durduruyor: \"Babanızın huzuruna çağrılmadan girilmez, şehzadem.\"")
+        ? YERSOZ.kapali()
         : babaIceride() ? _t("Baban içeride. Çavuş eğiliyor: \"Haber vereyim mi, şehzadem?\"") : placeNow("baba") === "bahce" ? _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız bahçede, musahipleriyle, şehzadem.\"")
           : placeNow("baba") === "anne" ? _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız akşam sofrasında, şehzadem.\"")
           : placeNow("baba") === "disari" ? _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız ata bindi, şehzadem. İkindide döner.\"")
@@ -1109,7 +1110,7 @@ const KITCHEN_DISH = [
 ];
 SCENES.mutfak = () => {
   const sc = placeScene("mutfak", {
-    intro: () => _t("Üç ocakta ateş harlı, bakır kazanlarda çorba fokurduyor. Taze ekmek kokusu her yere sinmiş. Aşçıbaşı Hüseyin Usta önlüğünü silip eğiliyor: \"Şehzadem, mutfağa hoş geldiniz! Burada sarayın bütün haberi pişer.\""),
+    intro: () => YERSOZ.mutfak(),
     choices: () => [
       { text: _t("Aşçılarla sohbet et (20 dk)"), main: !flag("mutfak_sohbet"), fn: gossip, disabled: flag("mutfak_sohbet"), reason: flag("mutfak_sohbet") ? _t("Aşçılar işe döndü. \"Yarın yine gelin; yeni haber de pişer.\"") : "" },
       { text: _t("Aşçıbaşından bir yemeğin sırrını öğren (30 dk)"), fn: dish, disabled: flag("mutfak_yemek"), reason: flag("mutfak_yemek") ? _t("Hüseyin Usta bugünlük bu kadar anlattı.") : "" },
@@ -1153,7 +1154,7 @@ SCENES.mutfak = () => {
 
 SCENES.sifahane = () => {
   const sc = placeScene("sifahane", {
-    intro: () => _t("Raflarda sıra sıra kavanozlar; otların keskin kokusu havaya sinmiş. Sedirlerde iki hasta yatıyor. Hekim Mahmud Efendi havanda bir şeyler dövüyor, seni görünce eğiliyor."),
+    intro: () => YERSOZ.sifahane(),
     choices: () => {
       const low = S.p.health >= 95;
       return [
@@ -1168,11 +1169,11 @@ SCENES.sifahane = () => {
     const r = await sc.run({ title: _t("Hekim nabzını yokluyor"), minutes: 15, kind: "sakin", mental: 0, physical: 0, traits: {}, who: "hekim" });
     setFlag("muayene");
     const p = S.p, out = [];
-    out.push(p.health >= 85 ? _t("\"Nabzın düzgün, rengin yerinde. Bünyen sağlam.\"") : p.health >= 60 ? _t("\"Nabzın biraz zayıf. Bedenin yorgun düşmüş; iyi beslen.\"") : _t("\"Nabzın ince, dilin paslı. Hastalık kapıda bekliyor, şehzadem. Bugün kendini yorma.\""));
+    out.push(p.health >= 85 ? YERSOZ.nabiz() : p.health >= 60 ? _t("\"Nabzın biraz zayıf. Bedenin yorgun düşmüş; iyi beslen.\"") : _t("\"Nabzın ince, dilin paslı. Hastalık kapıda bekliyor, şehzadem. Bugün kendini yorma.\""));
     if (p.awake > 16 * 60) out.push(_t("\"Gözlerin kızarmış. Uykusuz kalan beden hastalığa kapı açar. Bu gece erken yat.\""));
     else if (p.physical > 60) out.push(_t("\"Kasların gergin. Hamama gir, sıcak su düğümleri çözer.\""));
     else if (p.mental > 60) out.push(_t("\"Zihnin yorulmuş. Bahçede biraz otur, kitabı bir gün kapat.\""));
-    else out.push(_t("\"Böyle devam et. Ölçülü ye, ölçülü uyu; hekime az uğrayan uzun yaşar.\""));
+    else out.push(YERSOZ.hal());
     const word = p.health >= 85 ? "iyi" : p.health >= 60 ? "orta" : _t("zayıf");
     journal(_t("Hekim muayene etti: sağlığın ") + word + ".", "beden", ["saglik"]);
     const bas = [_t("Hekim bileğini tutup nabzını sayıyor, dilini, gözlerinin akını yokluyor.\n\n"), _t("Hekim seni pencerenin ışığına çeviriyor, göz kapağını kaldırıyor, sonra bileğini bulup sessizce sayıyor.\n\n"), _t("Hekim ellerini gül suyuyla yıkıyor. Kulağını sırtına dayayıp \"Derin soluk al\" diyor, bekliyor, başını sallıyor.\n\n"), _t("\"Yine mi siz, şehzadem?\" Hekim gülümseyerek minderi gösteriyor, iki parmağını nabzına koyuyor.\n\n")];

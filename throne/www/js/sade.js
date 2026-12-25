@@ -147,7 +147,7 @@ export function devletHtml(g) {
     ${kutu("⛏", _t("Büyük kazılar"), "kazi", "")}${kutu("🎓", _t("Enderun"), "enderun", "")}${kutu("📖", _t("Vakayiname"), "chron", "")}</div>`;
 }
 // Ordu ya da donanma: yeri, sayısı, moral çubuğu; yoldaysa varacağı şehir
-const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
+const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0, 0, a.p)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
 export function orduHtml(g) {
   const k = g.c[g.player], C = g.court, P = C.pad || {};
   return `<div class="sd-iz">${kutu("⚔", _t("Ordular"), "myarmies", fmtN(armyTotal(g, g.player)), { uyar: k.wars.length && !P.sefer })}
