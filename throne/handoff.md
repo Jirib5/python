@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.19.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.20.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.20.0 (lucid-dirac): 2.20.0: `evan.js` (aile anları, `g.court.evl`, çizimi `aileCiz` içinden, dokunuşu `al-an` işiyle; deftere `data-evn` tuvalleriyle girer) ve `tatbikat.js` (kum masası, `g.court.tat = { ay, ust, n, z }`). Kum masası `ot-cv` tuvalini barışta `masaBos(g)` doğruyken kullanır; `ust`, `padisah.js armyMul` içinde ordunun gücüne %1 er katar. Oyun sürerken `tatOyunda()` saati durdurur.
 - 2.19.0 (lucid-dirac): 2.19.0: `geceizi.js` (önek `iy-`, tam ekran `#iy`). Kayıt `S.w.geceIzi`; `izVar()` gece 20.30 sonrası ve ikinci günden sonra doğru olur, gecede bir kez. Haritadaki gölgeye ilk dokunuş `golgeTut` içinden `izGit()` ile avluya götürür; sır çözülünce eski davranış sürer. Denetim için `window.__iy` (O, KIM, d).
 - 2.18.0 (lucid-dirac): 2.18.0: `kulsayfa.js` (önek `kul-`, sayfa `kul`). Eski `C.kul` kaydı aynen kullanılır; yeni alanlar `min, cini, ek, tasAy, tas, car`. Biten külliye yenisi başlarken `C.kulEs` dizisine geçer; sonlar, mesele ve elçi şartları ikisine de bakar. Aylık inşaat hâlâ `ocak.js` içinde, bedel `K.car` ile çarpılır (her yeni külliye %60 daha pahalı). `kulResim(c,K,p,t)` karo resminde de kullanılır.
 - 2.17.0 (lucid-dirac): 2.17.0: `map.js` durağan zemini (`KAT`) bir kez boyar, üstüne `hayat()` (yürüyenler, bekçi, gölge), ışıklar ve adlar her karede çizilir; bina resimleri `sarayart.js` `yapiResmi` (`RESIM` eşlemesi), mevsim `ui.js` `drawMapNow` içinden gelir. `scenes.js` `grupla()` yer menüsünü 7 iş ve üstünde, 520 pikselden alçak ekranda `KUME` sekmelerine ayırır (`data-ku`, `.ku-b`); yeni bir iş yanlış sekmeye düşerse `OYUN_RE/PAZAR_RE/KONUS_RE` düzeltilir. `ku-` ön eki doldu. `scenes.js` `yildizlar(here)` bütün `sceneExtras` işlevlerini sahne açmadan, sahte bir `sc` ile sorar: yeni bir eklenti sorulunca kaydı değiştirmemeli (yalnız `fn` değiştirir). `map.js` `golgeMi/golgeNerede` gölgenin yeridir.

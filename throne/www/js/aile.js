@@ -12,6 +12,7 @@ import { drawTalker } from "./talker.js";
 import { bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
+import { evCiz, evSoz, evTut } from "./evan.js";
 import { azHareket, k01, cik, yay, has } from "./canli.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, U = { sec: "valide", soz: null, kalp: [], bas: {}, m: null, oyun: null, kedi: 0, ates: 0, lamba: 0, n: 0 };
@@ -121,7 +122,7 @@ export const aileOyun = () => !!U.oyun;
 export function aileCiz(cv, c0, w, h, t, g, ac) {
   const Hr = ensureHarem(g), L = kisiler(g); if (!Hr) return; const now = performance.now(), hz = Hr.huzur, bol = ["az", "olagan", "bol"].indexOf(Hr.masraf), O = U.oyun; if (azHareket()) t = 1;
   if (!L.some(p => p.id === U.sec)) U.sec = (L[0] || {}).id;
-  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, L: [] }).L, c = c0; c.save(); c.translate(ox, oy); c.scale(s, s);
+  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, g, L: [] }).L, c = c0; c.save(); c.translate(ox, oy); c.scale(s, s);
   zeminBas(c, arka(hz, bol).cv, W, H);
   const uz = L.filter(p => p.k && !evde(g, p.k)), ev = L.filter(p => p.k && evde(g, p.k)), kucuk = ev.filter(p => p.a < 3), cocuk = ev.filter(p => p.a >= 3);
   const duvar = [[176, 40], [304, 38], [176, 86], [304, 84], [340, 60], [140, 100], [204, 100]]; uz.slice(0, 7).forEach((p, i) => { cerceve(c, ...duvar[i], p, t); B.push([duvar[i][0], duvar[i][1], 18, 21, p.id]); });
@@ -152,10 +153,11 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   gizli(2, 48, 254, 74, 1); sandik(c, 48, 292, O && O.yer === 2 ? kip(2) * 0.25 + (O.e === "bul" ? 0.3 : 0) : 0, kal(2));
   if (n < 5) { kedi(c, 112, 294, t, (now - U.kedi) / 1800); mangal(c, 306, 292, t, 1 - k01((now - U.ates) / 1200)); }
   if (hz < 35) { c.fillStyle = "rgba(16,8,40,.3)"; c.fillRect(0, 0, W, H); }
+  evCiz(c, now / 1000, g, !O);
   // kalpler ve söz
   U.kalp = U.kalp.filter(k => now - k.t < 1500); for (const k of U.kalp) { const u = (now - k.t) / 1500; if (u < 0) continue; const r = 4 + k.r * 4, x = k.x + Math.sin(u * 6 + k.r * 9) * 7, y = k.y - u * 62; c.globalAlpha = 1 - u * u; c.fillStyle = "#f0566a"; c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 2, y - r * 0.4, x - r, y - r * 1.6, x, y - r * 0.5); c.bezierCurveTo(x + r, y - r * 1.6, x + r * 2, y - r * 0.4, x, y + r); c.fill(); c.globalAlpha = 1; }
   if (U.soz) { const b = B.find(q => q[4] === U.soz.id) || U.soz.yer, a = Math.min(yay((now - U.soz.t0) / 220), ((U.soz.n || 2800) - now + U.soz.t0) / 300); if (now - U.soz.t0 > (U.soz.n || 2800)) U.soz = null; else if (b) bubble(c, b[0], b[1] < 104 && b[3] < 24 ? b[1] + 50 : Math.max(34, b[1] - b[3] + 2), U.soz.x, k01(a), Math.max(11, 14 / s)); }
-  c.restore();
+  evSoz(c, now / 1000); c.restore();
   if (O) oyunTik(now, g, ac);
   if (!cv.dataset.al) { cv.dataset.al = 1; cv.addEventListener("pointerdown", e => { const r = cv.getBoundingClientRect(), M = U.m; if (M) dokun((e.clientX - r.left - M.ox) / M.s, (e.clientY - r.top - M.oy) / M.s, ac); }); }
 }
@@ -163,6 +165,7 @@ function dokun(x, y, ac) {
   const now = performance.now(), O = U.oyun;
   if (O) { if (O.e !== "ara") return; let i = -1, en = 9; YER.forEach(([X, Y, a, b], q) => { const d = Math.max(Math.abs(x - X) / (a + 10), Math.abs(y - Y) / (b + 8)); if (d < 1 && d < en) { en = d; i = q; } }); if (i < 0) return;
     if (i === O.yer) { O.e = "bul"; O.et = now; O.n++; sound("altin"); sound("alkis"); U.soz = { id: "-", yer: [YER[i][0], YER[i][1] - 30, 0, 20], x: O.n % 2 ? _t("Buldun beni!") : _t("Yine mi!"), t0: now }; kalpler(YER[i][0], YER[i][1], 5); } else { O.yan = i; O.yt = now; O.k++; sound("wood2"); U.soz = { id: "-", yer: [YER[i][0], YER[i][1] - 30, 0, 20], x: _t("Burada yok…"), t0: now }; } return; }
+  if (evTut(U.m.g, x, y, (i, h) => ac("al-an", (i ? 1 : 0) + ":" + (h ? 1 : 0)))) return;
   const b = U.m.L.slice().reverse().find(([X, Y, a, h]) => Math.abs(x - X) < a && Math.abs(y - Y) < h);
   if (b) return ac("al-sec", b[4]);
   if (Math.hypot(x - 108, y - 282) < 30) { U.kedi = now; sound("def"); return kalpler(100, 270, 3); }

@@ -127,6 +127,8 @@ import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
+import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
+import { evSay, EV_SAY, evOdul, evlerHtml, evlerCiz } from "./evan.js";
 import { avCiz, avSoz, avTut, avSay, AV_SAY, avOdul, avlarHtml, avlarCiz } from "./avluan.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
@@ -664,8 +666,12 @@ function avOldu(ilk, hep) {
   saveRealm(); renderUst(); muhurla(); if (!ilk) return;
   if (hep) { sound("nareke"); logEv(G, _t("Sarayın avlularındaki bütün anları yaşadın.")); toast(_t`Avluların ${AV_SAY} anı tamam! Şan +8, altın +${avOdul(G)}`, 5200); } else toast(_t`Avluda yeni an: ${avSay(G)}/${AV_SAY}`);
 }
+function evOldu(ilk, hep) {
+  saveRealm(); renderUst(); muhurla(); if (!ilk) return;
+  if (hep) { sound("nareke"); logEv(G, _t("Aile odasındaki bütün anları yaşadın.")); toast(_t`Aile odasının ${EV_SAY} anı tamam! Ev şenlendi, altın +${evOdul(G)}`, 5200); } else toast(_t`Ailede yeni an: ${evSay(G)}/${EV_SAY}`);
+}
 function anlarModal() {
-  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G);
+  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }, { id: "ev", icon: "🏠", label: _t("Aile"), badge: `${evSay(G)}/${EV_SAY}`, html: evlerHtml(G) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G); evlerCiz($("modal"), G);
 }
 function sahneIs(k, yanki) {
   if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;
@@ -893,7 +899,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
@@ -1616,6 +1622,9 @@ function act0(name, arg) {
   if (name === "yorder") { const [p, id] = arg.split(":"); const e = orderShips(G, p, id); err(e); if (!e) toast(_t("Sipariş kızağa kondu.")); renderAll(); saveRealm(); return yardModal(p); }
   if (name === "sefer") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return seferModal(arg); if (arg) otagHedef(G, arg); if (haritaAcik()) haritaKapat(); return sayfaAc("otag"); }
   if (name === "sefer-tam") return seferModal(arg);
+  if (name === "tat-bas") { tatBasla(G); return renderSayfa(); }
+  if (name === "tat-bit") { toast(tatBitti(G, +arg), 4600); saveRealm(); return renderUst(); }
+  if (name === "tat-son") return renderSayfa();
   if (name === "ot-ver") {
     const [k, v] = String(arg).split(":"); if (k === "hedef") { otagHedef(G, v); return renderSayfa(); } if (k === "sultan") { otagSultan(); sound("nal"); return renderSayfa(); } if (k === "ordu") { otagOrdu(G, +v); sound("tap"); return renderSayfa(); }
     if (k === "yol") { const { ids, sul } = otagSecim(G); if (!ids.length) { toast(_t("Önce bir ordu seç.")); return sound("hit"); } const e = startSefer(G, v, ids, sul); if (e) { toast(e); return sound("hit"); } sound("davul"); toast(_t("Tuğlar dikildi: sefer başladı.")); }
@@ -1649,6 +1658,7 @@ function act0(name, arg) {
   if (name === "chron") { if (!G.court || !el("realm").classList.contains("rw-palace")) return chronModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("vaka"); }
   if (name === "chron-tam") return chronModal();
   if (name === "kazi") { if (!G.court || !el("realm").classList.contains("rw-palace")) return; if (!$("modal").hidden) closeModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("kazi"); }
+  if (name === "al-an") return evOldu(arg[0] === "1", arg[2] === "1");
   if (name === "kul") { if (!G.court || !el("realm").classList.contains("rw-palace")) return; if (!$("modal").hidden) closeModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("kul"); }
   if (name === "kul-ver") { const r = kulVer(G, arg); if (r.ses) sound(r.ses); if (r.soz) toast(r.soz); if (r.bekle) return; if (!r.yaz) return renderSayfa(); saveRealm(); return renderAll(); }
   if (name === "kz-ver") {

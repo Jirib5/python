@@ -15,6 +15,7 @@ import { anSay, AN_SAY } from "./anlar.js";
 import { muhurHtml } from "./muhur.js";
 import { seasonLabel } from "./mevsim.js";
 import { avSay, AV_SAY } from "./avluan.js";
+import { evSay, EV_SAY } from "./evan.js";
 import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
@@ -132,7 +133,7 @@ export function gorevHtml(g) {
   const yap = [...A.acil, ...A.firsat];
   return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap"))
     + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
-    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g)}/${AN_SAY + AV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında ya da avluda bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g)) / (AN_SAY + AV_SAY) * 100))}%"></i></u>`)
+    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g) + evSay(g)}/${AN_SAY + AV_SAY + EV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında, avluda ya da aile odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g) + evSay(g)) / (AN_SAY + AV_SAY + EV_SAY) * 100))}%"></i></u>`)
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
       <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`));
 }
@@ -165,7 +166,7 @@ const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${
 export function orduHtml(g) {
   const k = g.c[g.player], C = g.court, P = C.pad || {};
   const kara = g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("ordugah", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)), deniz = g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("liman", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null));
-  return grup(_t("Komuta"), "tac", [kutu("⚑", _t("Sefer"), "sefer", P.sefer ? "🚶" : "", { a: _t("Orduyu yola çıkar"), uyar: k.wars.length && !P.sefer }),
+  return grup(_t("Komuta"), "tac", [kutu("⚑", _t("Sefer"), "sefer", P.sefer ? "🚶" : "", { a: k.wars.length || P.sefer ? _t("Orduyu yola çıkar") : _t("Kum masasında tatbikat"), uyar: k.wars.length && !P.sefer }),
     kutu("⚔", _t("Ordular"), "myarmies", fmtN(armyTotal(g, g.player)), { a: _t("Asker topla ve taşı"), uyar: k.wars.length && !P.sefer }),
     kutu("⚓", _t("Donanma"), "fleet", fleetTotal(g, g.player), { a: _t("Gemi yap ve onar") }),
     kutu("🔧", _t("Cebehane"), "tech", "", { a: _t("Yeni silahlar") })])

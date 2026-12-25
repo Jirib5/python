@@ -16,6 +16,7 @@ import { azHareket, k01, has } from "./canli.js";
 import { kut, oval, ciz, cokgen, kutu, dusey, isik, yildiz } from "./mektepsayfa.js";
 import { atli } from "./valisayfa.js";
 import { kfmt } from "./worldmap.js";
+import { tatCiz, tatHtml, tatBas, tatOyna, tatKoy, tatIptal, tatOyunda, tatTut, tatBirak } from "./tatbikat.js";
 
 const W = 400, H = 300;
 const U = { m: null, el: null, soz: null, at: {}, hd: null, sec: {}, sul: 0, ogr: 0, H: null };
@@ -49,15 +50,16 @@ const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s)
 const hedefAt = (g, x, y) => y > 212 ? null : masa(g).T.map(n => [n, Math.hypot(x - n.x, (y - n.y + 8) * 1.1)]).filter(q => q[1] < 36).sort((a, b) => a[1] - b[1]).map(q => q[0])[0] || null;
 const ilerle = (g, S) => { const sg = g.siege[S.p]; if (sg && sg.by === g.player) return 1; const r = Math.max(0, ...seferOrdu(g).map(a => (a.path || []).length)); return r ? clamp(1 - r / Math.max(S.yol || r + monthIdx(g) - S.start, r), 0, 0.9) : 0.9; };
 
+const masaBos = g => !ensurePad(g).sefer && (tatOyunda() || !g.c[g.player].wars.length);   // barış: harita yerine kum masası
 export function otagCiz(cv, c, w, h, t, g, ac) {
   const az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) };
-  c.save(); c.translate(ox, oy); c.scale(o, o); const S = ensurePad(g).sefer; (S ? yolCiz : masaCiz)(c, t, g, S, az, performance.now());
+  const S = ensurePad(g).sefer, TB = masaBos(g); if (TB) tatCiz(cv, c, w, h, t, g, ac); c.save(); c.translate(ox, oy); c.scale(o, o); if (!TB) (S ? yolCiz : masaCiz)(c, t, g, S, az, performance.now());
   const Z = U.soz, now = performance.now(); if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, 96, 304), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.ot) { cv.dataset.ot = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };
-    cv.addEventListener("pointerdown", e => { const [x, y] = q(e), G = U.m.g, SF = ensurePad(G).sefer; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } U.el = { x, y, x0: x, y0: y, k: SF ? (Math.hypot(x - CUVAL[0], y - CUVAL[1]) < 34 ? "cuval" : null) : masa(G).T.length && Math.abs(x - TUG[0]) < 28 && y > 216 ? "tug" : null }; });
-    cv.addEventListener("pointermove", e => { const E = U.el; if (!E) return; [E.x, E.y] = q(e); if (E.k && !E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { E.mov = 1; U.ogr = 1; sound(E.k === "tug" ? "davul" : "wood"); } });
-    cv.addEventListener("pointercancel", () => { U.el = null; });
-    cv.addEventListener("pointerup", e => { const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (!E.mov) return dokun(x, y); if (E.k === "tug") { const n = hedefAt(G, x, y); if (n) return B("ot-ver", "yol:" + n.p); return sound("wood"); } if (x > 70 && y > 120) return B("ot-ver", "kafile"); sound("wood"); }); }
+    cv.addEventListener("pointerdown", e => { const [x, y] = q(e), G = U.m.g, SF = ensurePad(G).sefer; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } if (masaBos(G)) return tatBas(x, y); U.el = { x, y, x0: x, y0: y, k: SF ? (Math.hypot(x - CUVAL[0], y - CUVAL[1]) < 34 ? "cuval" : null) : masa(G).T.length && Math.abs(x - TUG[0]) < 28 && y > 216 ? "tug" : null }; });
+    cv.addEventListener("pointermove", e => { if (masaBos(U.m.g)) return tatOyna(...q(e)); const E = U.el; if (!E) return; [E.x, E.y] = q(e); if (E.k && !E.mov && Math.hypot(E.x - E.x0, E.y - E.y0) > 7) { E.mov = 1; U.ogr = 1; sound(E.k === "tug" ? "davul" : "wood"); } });
+    cv.addEventListener("pointercancel", () => { U.el = null; tatIptal(); });
+    cv.addEventListener("pointerup", e => { if (masaBos(U.m.g)) return tatKoy(...q(e)); const E = U.el; U.el = null; if (!E) return; const [x, y] = q(e), { g: G, ac: B } = U.m; if (!E.mov) return dokun(x, y); if (E.k === "tug") { const n = hedefAt(G, x, y); if (n) return B("ot-ver", "yol:" + n.p); return sound("wood"); } if (x > 70 && y > 120) return B("ot-ver", "kafile"); sound("wood"); }); }
 }
 function masaCiz(c, t, g, _, az, now) {
   const M = masa(g), E = U.el, sur = E && E.mov, hd = sur ? hedefAt(g, E.x, E.y) : null, L = secili(g); c.drawImage(masaArka(M), 0, 0, W, H);
@@ -108,12 +110,12 @@ export function otagSayfa(g) {
   } else { const M = masa(g), n = M.T.find(q => q.p === U.hd), L = secili(g), b = seferCost(g);
     ic = n ? `<div class="al-k"><b class="al-b">${esc(PROV[n.p].name)} <small>${esc(COUNTRIES[n.foe].short)}</small></b><div class="ey-s">${simgeSvg("kalkan")}<span>${esc(_t("Sur"))}</span><u>${g.fort[n.p] || 0}</u></div><div class="ey-s">${simgeSvg("at")}<span>${esc(_t("Uzaklık"))}</span><u>${n.d}</u></div><div class="ey-s">${simgeSvg("kilic")}<span>${esc(_t("Askerin"))}</span><u>${kfmt(toplam(g, L))}</u></div>
       <div class="al-ds">${d("yol:" + n.p, "kilic", !L.length ? _t("Ordu seç") : _t("Tuğları dik"), b, !L.length || me.gold < b, 1)}</div><div class="al-ds">${d("sultan", U.sul ? "tac" : "at", U.sul ? _t("Sen de gidiyorsun") : _t("Sen de git"))}</div><p class="cz-r">${esc(U.sul ? _t("Asker coşar; ama saray başsız kalır.") : _t("Sen İstanbul'da kalırsın."))}</p></div>`
-      : `<div class="al-k"><b class="al-b">${esc(me.wars.length ? _t("Yol kapalı") : _t("Barış zamanı"))}</b><p class="cz-r">${esc(me.wars.length ? _t("Düşmana karadan yol yok. Donanmayı dene.") : _t("Sefer için önce savaş gerekir."))}</p><div class="al-ds"><button type="button" class="al-d ana" data-rw="${me.wars.length ? "fleet" : "rels"}">${simgeSvg(me.wars.length ? "gemi" : "mektup")}<b>${esc(me.wars.length ? _t("Tersane") : _t("Dış ilişkiler"))}</b></button></div></div>`;
+      : masaBos(g) ? tatHtml(g) : `<div class="al-k"><b class="al-b">${esc(me.wars.length ? _t("Yol kapalı") : _t("Barış zamanı"))}</b><p class="cz-r">${esc(me.wars.length ? _t("Düşmana karadan yol yok. Donanmayı dene.") : _t("Sefer için önce savaş gerekir."))}</p><div class="al-ds"><button type="button" class="al-d ana" data-rw="${me.wars.length ? "fleet" : "rels"}">${simgeSvg(me.wars.length ? "gemi" : "mektup")}<b>${esc(me.wars.length ? _t("Tersane") : _t("Dış ilişkiler"))}</b></button></div></div>`;
     if (P.last) ic += `<div class="al-k"><div class="ey-s">${simgeSvg(P.last.ok ? "yildiz" : "ayak")}<span>${esc(_t("Son sefer"))}: ${esc(PROV[P.last.p].name)}</span><u class="ot-y">${esc(P.last.ok ? _t("zafer") : _t("sonuçsuz"))}</u></div></div>`; }
-  return `<div class="im al ot"><div class="im-l"><canvas id="ot-cv" aria-label="${esc(_t("Otağ-ı Hümayun"))}"></canvas></div><div class="im-r">${ic}${S ? "" : `<div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="sefer-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>`}</div></div>`;
+  return `<div class="im al ot"><div class="im-l"><canvas id="ot-cv" aria-label="${esc(_t("Otağ-ı Hümayun"))}"></canvas></div><div class="im-r">${ic}${S || tatOyunda() ? "" : `<div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="sefer-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>`}</div></div>`;
 }
-export const otagTut = () => !!(U.el && U.el.mov);
-export const otagBirak = () => { U.el = null; U.soz = null; };
+export const otagTut = () => !!(U.el && U.el.mov) || tatTut();
+export const otagBirak = () => { U.el = null; U.soz = null; tatBirak(); };
 export const otagHedef = (g, p) => { const M = masa(g); if (M.T.some(q => q.p === p)) { U.hd = p; return true; } return false; };
 export const otagSecim = g => ({ ids: secili(g), sul: !!U.sul });
 export const otagSultan = () => { U.sul = U.sul ? 0 : 1; };
