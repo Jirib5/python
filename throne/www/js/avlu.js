@@ -50,6 +50,7 @@ function adim(sec) {
   if (Y.git) { const G = Y.git, k = 1 - Math.exp(-dt * 11); for (const q of ["z", "x", "y"]) Y[q] += (G[q] - Y[q]) * k; if (Math.abs(G.z - Y.z) < 0.004 && Math.abs(G.x - Y.x) + Math.abs(G.y - Y.y) < 1) { Object.assign(Y, G); Y.git = null; } }
   else if (Y.hiz) { const v = Y.hiz, f = Math.exp(-dt * 4.5); Y.x += v[0] * dt; Y.y += v[1] * dt; v[0] *= f; v[1] *= f; if (Math.hypot(v[0], v[1]) < 12) Y.hiz = null; } sinir();
 }
+export const avluIci = (sx, sy) => icine(sx, sy);
 const icine = (sx, sy) => [(sx - Y.x) / Y.z, (sy - Y.y) / Y.z];
 export function hallAt(sx, sy) { const [x, y] = icine(sx, sy), k = A.kutu.find(k => x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h); return k ? HALLS.find(h => h.id === k.id) : null; }
 export function hallCenter(id) { const k = A.kutu.find(k => k.id === id); return k ? [(k.x + k.w / 2) * Y.z + Y.x, (k.f - k.b * 0.45) * Y.z + Y.y] : null; }
@@ -153,8 +154,10 @@ function tablo(c, a, w, h, o, L, ac) {
   }
   if (kis) { c.fillStyle = "rgba(255,255,255,.9)"; for (let i = 0; i < 46; i++) { const y = (has(i + 50) * h + t * (20 + has(i) * 18)) % h, x = (has(i) * w + Math.sin(t * 0.7 + i) * 14 + w) % w; c.beginPath(); c.arc(x, y, 1 + has(i + 9) * 1.2, 0, TAU); c.fill(); } }
   if (S === "guz") for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#e09a3a" : "#c05a24"; c.beginPath(); c.ellipse((has(i) * w + t * 18 * (0.5 + has(i + 2))) % w, (has(i + 7) * h + t * 16) % h, 3, 1.6, t + i, 0, TAU); c.fill(); }
+  if (ac && o.an && !A.kay && Math.abs(A.pos - A.i) < 0.01) o.an(c, t, { w, h, L, boy, fs: A.fs }, a.id);   // avlunun anları (avluan.js)
   // levhalar ve uyarılar hep en üstte
   for (const k of L) levha(c, k, w, o, A.kilit.has(k.id), ac && o.sec === k.id); if (o.badges) for (const k of L) if (o.badges[k.id]) uyariCiz(c, k, o.badges[k.id], t);
+  if (ac && o.soz) o.soz(c, t, { w, h, fs: A.fs });
 }
 // o: { t, k, hover, sec, badges, season, war, men, ships, gold, nizam, col, cult, pad, dr, kilit, ay, nightText, mevsimYeni, savrul, yuru }
 export function avluCiz(c, w, h, o) {

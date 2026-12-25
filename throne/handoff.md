@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.15.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.16.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.16.0 (lucid-dirac): 2.16.0: `avluan.js`: `L` listesindeki her anın avlusu (`av`), süresi, dokunulacak yeri (`yer`), çizimi ve sonucu vardır; `avlu.js` onları `o.an` ve `o.soz` ile çağırır. Görülenler `g.court.avl`da. Test için `window.__av.avBasla(id, t)`.
 - 2.15.0 (lucid-dirac): 2.15.0: Saray sahnesi `avlu.js`e taşındı (dizi, tablo, levha, yakınlaştırma, avlular arası kayma); yapı resimleri `sarayart.js` `yapiResmi`den gelir, `drawPalace` kaldırıldı. Gece ışıkları `yapiYerleri`/`sokak` kullanır. Yeni yapı eklenirse `AVLU` ve `IS` listelerine yazılmalı. `bolum.js`: sayfa kutusuna `data-bl` (bölüm adı) ve `data-bi` (simge) yazılır; sayfa sığmazsa yatay ekranda sekme olur. Yalnız Defter düğmesi taşıyan kutu resmin köşesine çıkar.
 - 2.14.0 (lucid-dirac): 2.14.0: `yeran.js` = şehzade mekânlarının anları (`L` tablosu, `yanCiz`/`yanDokun` yerdokun.js'ten çağrılır, kayıt `S.w.anlar {g, son}`, sınama kancası `window.__yan`). Ses: `isci.js` (kapı, `iste(tur, …)`; işçi yoksa null döner) ve `sesisci.js` (işçi); üretimin iki kapısı `doku.js`'te `sesYap` ve `dokuYap`. `paket.mjs` işçiyi ayrı dosya olarak yapar ve adını ana pakete yazar. Çizim: `life.js` `person` küçük kişileri kalıptan basar (`SAHNE.kalipsiz` kapatır), `o.yav` verilen büyük kişi `katman.js` `seyrek()` ile saniyede on iki kez tazelenir; `zemin()` arka resmi ekran boyunda tutar; `karo.js` bir karede en çok 7 ms çizer.
 - 2.13.0 (lucid-dirac): 2.13.0: `anlar.js` (Has Oda'nın anları; `L` tablosu: ne zaman `sa/ok`, çizim `ciz`, tek dokunuş `yer` ya da çok dokunuş `vur`, ödül `dok`; durum `g.court.anl`; `sahneCiz` içinden `anCiz`, tıklamada `anTut`, ıskalanan dokunuşu `anYut` yutar; deneme `window.__an`), `muhur.js` (mevsim mührü; durum `g.court.muh`; `act` artık `act1`'i sarar, eylem devleti değiştirdiyse `muhurla` çağrılır; sayaçlı hedefler `renderAll`'da bakılır), `katman.js` (duran arka plan önbelleği, `sakin` = dokunulmuyor), `court.js` `yilSozu`. Plan YOL_HARITASI.md'de.

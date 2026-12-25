@@ -3460,3 +3460,4 @@ body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transit
 @media (max-height: 460px) and (max-width: 740px) { .im .bl-r .al-ds .al-d { min-height: 40px; font-size: 14px; } .kb .bl-r .al-yz { gap: 4px; } .kb .bl-r .al-yz button { width: 32px; height: 32px; } .kb .bl-r .al-b img { width: 34px; height: 34px; } .kb .bl-r .kb-b { display: none; } .hs .bl-r .hs-r { min-height: 0; padding: 1px 0; } .saltanat #rw-sayfa.bl-r > .n4 .sd-c { height: clamp(92px, 29vh, 200px); } }
 @media (max-height: 460px) { .hs .bl-r .hs-r button { width: 36px; height: 36px; min-width: 36px; min-height: 36px; } .hs .bl-r .al-k { gap: 3px; } .hs .bl-r .hs-r span { font-size: 14px; } }
 @media (max-width: 600px) and (orientation: landscape) { #rw-avlu .sm { display: none; } #rw-avlu button { font-size: 12.5px; padding: 1px 3px; } }
+.an-h { margin: 10px 0 6px; font: 600 18px var(--serif); color: var(--gold-hi); }

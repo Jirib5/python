@@ -125,7 +125,8 @@ import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } 
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
-import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt } from "./avlu.js";
+import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
+import { avCiz, avSoz, avTut, avSay, AV_SAY, avOdul, avlarHtml, avlarCiz } from "./avluan.js";
 import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
@@ -380,6 +381,7 @@ function drawPalaceNow(ctx, w, h, t, now) {
     savrul: U.mv && !azHareket() ? Math.min(1, Math.max(0, (now - U.mv.at - 900) / 800)) * Math.max(0, 1 - Math.max(0, now - U.mv.at - 6500) / 2500) : 0,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
     col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, kilit: U.kpl, sec: U.daire, dokunus: U.dokunus, ay: id => daireAy(G, id),
+    an: G.court && !U.anim ? (c, tt, W, av) => avCiz(c, tt, G, W, av, !flowBlocked()) : null, soz: avSoz,
   });
   geceCiz(ctx, w, h, t, aksamIsigi(ctx, w, h) || 0, U.kpl);
   ayBitti(now);
@@ -503,7 +505,7 @@ function hassaModal() {
   const head = strip(stat("👷", esc(A.n()), _t("Mimarbaşı"), "", A.d()) + stat("🏗", `${P.work.length}/${MAX_WORKS}`, _t("Süren iş")) + stat("✓", Object.keys(P.done).length, _t("Biten eser")) + stat("💰", fmtN(me.gold), _t("Hazine"))
     + `<p class="rw-tip">${esc(_t("Aynı anda en çok iki büyük yapı yürür. Temelde bedelin üçte biri, kalanı her ay taksitle ödenir; hazine boşsa iş durur."))}</p>`);
   modal(_t("Hassa Mimarları"), `<div class="pn">${head}${hub("hassa", [
-    { id: "is", icon: "🏗", label: _t("Süren işler"), badge: P.work.length || "", html: work || empty("🏗", _t("Şu an yürüyen bir yapı yok. Büyük yapılar sekmesinden temel at.")) },
+    ...!work && rest ? [] : [{ id: "is", icon: "🏗", label: _t("Süren işler"), badge: P.work.length || "", html: work || empty("🏗", _t("Şu an yürüyen bir yapı yok. Büyük yapılar sekmesinden temel at.")) }],
     { id: "yap", icon: "🏛", label: _t("Büyük yapılar"), html: rest ? `<div class="pn-pjs">${rest}</div>` : empty("🏛", _t("Yapılacak büyük eser kalmadı.")) },
     { id: "bit", icon: "✓", label: _t("Biten eserler"), badge: Object.keys(P.done).length || "", html: done ? `<div class="pn-pjs">${done}</div>` : empty("✓", _t("Henüz bitmiş bir büyük eser yok.")) },
     { id: "def", icon: "📒", label: _t("İmar defteri"), html: imarDefter() }])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); ogutKoy(G, _t("Hassa Mimarları"));
@@ -524,6 +526,7 @@ const causeWord = c => ({ "şehit": _t("şehit"), "yaşlılık": _t("yaşlılık
 function clickPalace(sx, sy) {
   if (U.busy) return;
   const bk = bekciDokun(sx, sy, G); if (bk) { sound(bk.kazanc ? "chime" : "tap"); if (bk.kazanc) { toast(_t("Uyanık hünkâr: Nizam +1")); renderAll(); saveRealm(); } return; }
+  if (G.court && avTut(G, ...avluIci(sx, sy), avOldu)) return;
   const D = hallAt(sx, sy); if (!D) return; if (U.daire === D.id) return openHall(D); U.daire = D.id; U.dokunus = { id: D.id, t: performance.now() }; sound("click"); renderSayfa();
 }
 function openHall(H) {
@@ -656,8 +659,12 @@ function anOldu(ilk, hep) {
   saveRealm(); renderUst(); muhurla(); if (!ilk) return;
   if (hep) { sound("nareke"); logEv(G, _t("Has Oda'nın bütün anlarını yaşadın.")); toast(_t`Has Oda'nın ${AN_SAY} anı tamam! Şan +8, altın +${anOdul(G)}`, 5200); } else toast(_t`Yeni an: ${anSay(G)}/${AN_SAY}`);
 }
+function avOldu(ilk, hep) {
+  saveRealm(); renderUst(); muhurla(); if (!ilk) return;
+  if (hep) { sound("nareke"); logEv(G, _t("Sarayın avlularındaki bütün anları yaşadın.")); toast(_t`Avluların ${AV_SAY} anı tamam! Şan +8, altın +${avOdul(G)}`, 5200); } else toast(_t`Avluda yeni an: ${avSay(G)}/${AV_SAY}`);
+}
 function anlarModal() {
-  modal(_t`Has Oda'nın anları · ${anSay(G)}/${AN_SAY}`, anlarHtml(G), [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G);
+  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G);
 }
 function sahneIs(k, yanki) {
   if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;

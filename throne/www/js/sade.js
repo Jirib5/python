@@ -14,6 +14,7 @@ import { gidisat } from "./iz.js";
 import { anSay, AN_SAY } from "./anlar.js";
 import { muhurHtml } from "./muhur.js";
 import { seasonLabel } from "./mevsim.js";
+import { avSay, AV_SAY } from "./avluan.js";
 import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
@@ -131,7 +132,7 @@ export function gorevHtml(g) {
   const yap = [...A.acil, ...A.firsat];
   return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap"))
     + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
-    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Has Oda'nın anları"))} · ${anSay(g)}/${AN_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round(anSay(g) / AN_SAY * 100))}%"></i></u>`)
+    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g)}/${AN_SAY + AV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında ya da avluda bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g)) / (AN_SAY + AV_SAY) * 100))}%"></i></u>`)
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
       <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`));
 }
