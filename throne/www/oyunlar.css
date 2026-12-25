@@ -399,3 +399,7 @@ body:has(.bov) .iz { visibility: hidden; }
 .ye-k .ye-y u i.an { border-radius: 2px; transform: rotate(45deg); }
 .ye-k .ye-y u i.var { background: #f0c96a; border-color: #f0c96a; }
 .ye-k .ye-y.tam { border-color: #f0c96a; background: rgba(240, 201, 106, .14); }
+/* Karar verildi: seçilen düğme parlar, gerisi söner; salondakiler bir an tepki verir (2.15.0) */
+#rw-court .rwc-panel.oldu { pointer-events: none; }
+#rw-court .rwc-panel.oldu .b:not(.secili), #rw-court .rwc-panel.oldu .rwc-x, #rw-court .rwc-panel.oldu .rwc-adv { opacity: .3; transition: opacity .25s; }
+#rw-court .rwc-panel.oldu .b.secili { border-color: #f0c96a; box-shadow: 0 0 0 2px rgba(240, 201, 106, .45); }

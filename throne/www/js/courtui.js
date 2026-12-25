@@ -31,6 +31,7 @@ function ensureDom() {
   d.innerHTML = `<canvas id="rwc-cv"></canvas><div class="rwc-panel"><h2 id="rwc-t"></h2><div id="rwc-x" class="rwc-x"></div><div id="rwc-adv" class="rwc-adv"></div><div id="rwc-ch" class="rwc-ch"></div></div>`;
   $("realm").appendChild(d);
   d.addEventListener("click", e => {
+    if (CU.tepki) { tepkiBit(); return; }
     const a = e.target.closest("[data-adv]"); if (a) { speak(a.dataset.adv); document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel(); return; }
     const c = e.target.closest("[data-ch]"); if (c && !c.disabled) { if (CU.scene) choose(+c.dataset.ch); return; }
     const l = e.target.closest("[data-lk]"); if (l) { if (CU.scene) lockHelp(CU.scene.ch[+l.dataset.lk]); return; }
@@ -50,7 +51,7 @@ let zehirKanca = null;
 export const zehirBagla = f => { zehirKanca = f; };   // zehirli sofra: seçim { zehir: tertibin başı }; ölüm dönerse saltanat biter
 export function showCourt(scene, g, done, secim = null) {
   ensureDom();
-  CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
+  clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin
   CU.speaker = null; CU.yuz = {}; CU.yer = {}; yeniPanel();
   $("rw-court").hidden = false;
@@ -145,8 +146,18 @@ function lockHelp(c) {
   box.textContent = "🔒 " + lock + " " + (HOW[k] ? HOW[k]() : "");
   $("rwc-ch").appendChild(box);
 }
+// Karar verilince salondakilerin yüzü bir an değişir (sevinen, kaygılanan), sonra sıradaki işe geçilir; dokunuş beklemeyi atlar
+function tepki(s, c) {
+  const kim = (s.who || []).filter(Boolean); if (!kim.length || azHareket()) { finish(); return; }
+  const T = c.__ong || {}, iyi = (T.iyi || []).length, kotu = (T.kotu || []).length;
+  CU.tepki = iyi > kotu ? "mutlu" : kotu > iyi ? "endiseli" : "dusunceli"; CU.talkT = 0; CU.yuz = CU.yuz || {};
+  const p = document.querySelector("#rw-court .rwc-panel"); if (p) p.classList.add("oldu");
+  const b = document.querySelector(`#rwc-ch [data-ch="${s.ch.indexOf(c)}"]`); if (b) b.classList.add("secili");
+  CU.tepkiSaat = setTimeout(tepkiBit, 900);
+}
+function tepkiBit() { clearTimeout(CU.tepkiSaat); if (!CU.tepki) return; CU.tepki = null; const p = document.querySelector("#rw-court .rwc-panel"); if (p) p.classList.remove("oldu"); finish(); }
 function choose(i) {
-  const s = CU.scene, c = s && s.ch[i]; if (!c) return;
+  const s = CU.scene, c = s && s.ch[i]; if (!c || CU.tepki) return;
   CU.son = c;
   if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
@@ -161,7 +172,7 @@ function choose(i) {
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }
   // Kısa sonuç (≤26 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir
   if (r.text && !r.next && !r.crowned && !r.gameover && !r.dead && !r.kill && !r.revolt && r.ok !== false
-    && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); finish(); return; }
+    && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); tepki(s, c); return; }
   renderPanel();
 }
 function advance() {
@@ -345,7 +356,7 @@ function candle(ctx, x, y, h, t) {
   ctx.fillStyle = "#efe4cc"; ctx.fillRect(x - s * 0.12, y - s * 0.7, s * 0.24, s * 0.7);
   ctx.fillStyle = "#ffcc66"; ctx.beginPath(); ctx.ellipse(x, y - s * 0.85, s * 0.07, s * 0.16 * fl, 0, 0, TAU); ctx.fill();
 }
-const faceOf = id => (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] || exprOf(CU.g, id) || "dusunceli";
+const faceOf = id => (CU.tepki && !(CU.scene && CU.scene.ex && CU.scene.ex[id]) ? CU.tepki : 0) || (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] || exprOf(CU.g, id) || "dusunceli";
 // Kişinin sahnedeki yeri ve yüzü kaldığı yerden sürer: sıraya girerken kayar, ifadesi değişince göz kırpar
 function yuzT(id, ex, now) { const Y = CU.yuz || (CU.yuz = {}); if (!Y[id] || Y[id].ex !== ex) Y[id] = { ex, t: Y[id] ? now : now - 9999 }; return (now - Y[id].t) / 1000; }
 function yerT(id, yer, now) { const Y = CU.yer || (CU.yer = {}); if (!Y[id] || Y[id].yer !== yer) Y[id] = { yer, t: now }; return azHareket() ? 9 : (now - Y[id].t) / 1000; }
