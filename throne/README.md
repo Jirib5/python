@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.34.0: Bul
+
+- **Bul.** Üst çubuktaki büyüteç "Ne yapmak istiyorsun?" diye sorar. Yedi başlık: para bul, halkı sevindir, orduyu güçlendir, paşalar ve kanun, inşa et, aile ve saray, dünya. İşe dokununca doğru sayfanın doğru sekmesi açılır; altında yeri de yazar (Hazine › Vergi), bir dahakine kendin bulursun.
+- **Yazarak da aranır.** "Gemi", "vergi", "barış" yazmak yeter; Türkçe harf kullanmadan da bulur.
+
 ## 2.33.0: Kışlanın anları
 
 - **Kışlanın anları.** Yeniçeri avlusunda kendiliğinden sekiz küçük olay: kışın havada uçan kartopu, hapşırınca börkü fırlayan nefer, kazandan kaçan tavuk, davulun üstünde uyuyan kedi, kapıya saplanan ok… Görürsen dokun; sekizi bitince moral, şan ve altın gelir.

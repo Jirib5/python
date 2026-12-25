@@ -14,13 +14,14 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 Ölçüyle ilerler: her dalgadan önce ve sonra kare süresi, bir oturumun günlüğü ve bin sanal oyuncu.
 1. **Akıcılık.** Durağan arka planlar bir kez çizilir (`katman.js`), kimse dokunmazken saniyede 30 kare. *2.13.0'da yapıldı.* Sıradaki: insan çizimi (`person`) ve sayfa açılışındaki takılma (saray, divan).
 2. **Beş dakikada biten hedef.** Mevsim mührü: mevsimde tek küçük iş, dördü altın yıl. *2.13.0'da yapıldı.*
-3. **Beklerken bir şey olsun.** Has Oda'nın on iki anı. *2.13.0'da yapıldı.* Sıradaki: aynı düzen avlu, harem ve divan sayfalarında.
+3. **Beklerken bir şey olsun.** Has Oda'nın on iki anı. *2.13.0'da yapıldı.* Avlu, divan, harem ve kışla da tamam (2.16–2.33).
 4. **Aynı sahne aynı sözle gelmesin.** Yılın niyeti devletin hâline göre konuşur. *2.13.0'da yapıldı.*
 5. **Şehzade dönemi daha hareketli ve gizemli.** Mekânlarda geceye ve mevsime göre kendiliğinden olan küçük olaylar.
 6. **İyi oyuncunun altını.** Bol hazine hâlâ 12–18 bin altınla bitiyor; geç dönem için yeni büyük işler.
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.34.0: Bul.
 - 2.33.0: Kışlanın anları.
 - 2.32.0: Kıpırdayan minyatür.
 - 2.31.0: Huyuyla gelen vezirler..
