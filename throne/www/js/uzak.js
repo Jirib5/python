@@ -46,7 +46,7 @@ const ELIZ = [
 ];
 function elizScene(g) {
   const uz = U(g), [x, k] = ELIZ[uz.eliz % ELIZ.length];
-  return { bg: "divan", t: _t("Kraliçe Elizabeth'ten mektup"), who: [],
+  return { bg: "divan", t: _t("Kraliçe Elizabeth'ten mektup"), who: ["elci"], nes: "mektup",
     x: _t`İngiliz elçisi mühürlü bir mektup sundu. ${x}`,
     ch: [
       { t: _t("Sıcak bir cevap yaz, isteği kabul et"), main: true, fx: g => { uz.eliz++; fx.rel(g, "ing", 10); if (k === "ticaret") { fx.gold(g, 5); adlMod(g, "esnaf", -1); } if (k === "ispanya") fx.rel(g, "isp", -6); if (k === "esir") fx.rel(g, "cez", -2); if (k === "yer") { fx.rel(g, "fra", -3); fx.pres(g, 1); } if (k === "suret") fx.pres(g, 2); if (k === "leh") fx.rel(g, "leh", 8); grow(g, "ikna", 0.4); return _t("Cevabın altın yaldızlı tuğranla gitti. Londra'da mektubun okunduğu gün tüccarlar kadeh kaldırmış."); } },
@@ -58,7 +58,7 @@ function elizScene(g) {
 // ---------- Kutsal İttifak: Hristiyan devletler birleşmeye başlarsa
 function ligaScene(g, list) {
   const uz = U(g);
-  return { bg: "divan", t: _t("Kutsal İttifak hazırlığı"), who: [],
+  return { bg: "divan", t: _t("Kutsal İttifak hazırlığı"), who: ["casus"], nes: "harita",
     x: _t`Venedik'teki adamlarımızdan haber var: Papa, ${list.map(CN).join(", ")} arasında yeni bir Kutsal İttifak kurmaya çalışıyor. Hepsi birden üstümüze gelirse hiçbir cephe yetmez.`,
     ch: [
       { t: _t("Venedik'e ticaret ayrıcalığı ver, ittifaktan kopar"), main: true, fx: g => { uz.liga = monthIdx(g); fx.rel(g, "ven", 15); fx.gold(g, -4); grow(g, "siyasi", 0.5); return _t("Venedik balyosu yeni ahidnameyi alınca gülümsedi. Venedik tüccarı savaştan önce kârını düşünür."); } },

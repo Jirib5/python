@@ -80,6 +80,7 @@ import { tutulmaAc, tutulmaOn, tutulmaKapat } from "./tutulma.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
 import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
+import { ZANAAT, tezgahAc, tezgahYaz } from "./tezgah.js";
 import { delilAc, delilOn, delilKapat } from "./delil.js";
 import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
@@ -181,6 +182,7 @@ function topMasa(p, bit) {
   topAc(p, G.fort[p] || 0).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = topYaz(G, p, r); saveRealm(); renderAll(); setTimeout(() => U.open && toast(m, 4600), 150); if (bit) bit(r); });
 }
 const OYUN = { tutulma: tutulmaAc, yangin: yanginAc, harman: harmanAc };
+for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   if (!U.open || !OYUN[ad]) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
   OYUN[ad](G).then(() => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; saveRealm(); renderAll(); bit(); });

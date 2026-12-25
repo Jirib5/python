@@ -13,6 +13,7 @@ import { olc, etkiGoster } from "./karar.js";
 import { gelenekYaz, usulYaz, gecenYil } from "./gelenek.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { tahmin, okSay, oyunMu } from "./tahmin.js";
+import { nesneCiz } from "./nesne.js";
 import { vezirSec } from "./sade.js";
 import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
@@ -217,7 +218,7 @@ export function drawCourtFrame(now) {
   else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") limanBg(ctx, W, H, t); else if (bg === "harem") haremBg(ctx, W, H, t); else geceBg(ctx, W, H, t);
   ctx.restore(); ctx.save(); kam(1.7);
-  drawPeople(ctx, W, H, t, bg, now);
+  drawPeople(ctx, W, H, t, bg, now); if (CU.scene.nes) nesneCiz(ctx, CU.scene.nes, W, H, t);
   ctx.restore();
   if (!az) havada(ctx, W, H, t, bg);
   // kenar karartma

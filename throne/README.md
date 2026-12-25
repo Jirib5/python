@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.22.0: Tezgâh: lonca oyunları, her olayın kendi nesnesi
+
+- **Tezgâh:** Loncaya gidince peştamalı kuşanıp işi kendin yapıyorsun. Dört kısa oyun: ekmeği nar gibi olunca çek, taçtaki taşların sırasını hatırla, deriyi ipteki renge boya, çininin desenini aynala. Dördünü de bitirene "Zanaatkâr padişah" diyorlar.
+- **Her olayın nesnesi ve kişisi var:** Boş meydan bitti. Kediler çuvalların üstünde, üç gemi örtünün üstünde, deve mahmiliyle, çini tabağı sehpada. 17 yeni kişi, 23 nesne.
+- **Altı yeni olay:** İznik çinicileri, Boğaz kayıkçıları, Sahaflar çarşısı, kayıp buğday gemileri, ambardaki fareler, fırın önündeki çocuk. Hepsi görülmeden hiçbiri tekrar etmiyor.
+
 ## 2.21.0: Delil senin elinde
 
 - **Delil artık elinde:** Divan-ı Mezalim'de gerçeği zar değil sen buluyorsun. Dört kısa oyun: yırtık mektubu birleştir, mum ışığında defterdeki üç bozuk satırı bul, üç şahitten farklı konuşanı yakala, teraziyi dengele. İstemezsen "Kâtiplere bırak".

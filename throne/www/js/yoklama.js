@@ -53,7 +53,7 @@ function yoklamaScene(g, Y) {
     ] };
 }
 function suScene(g, Y) {
-  return { bg: "sehir", t: _t("Su yolları bakım istiyor"), who: [],
+  return { bg: "sehir", t: _t("Su yolları bakım istiyor"), who: ["nsuyolcu"], nes: "cesme",
     x: _t("Suyolu nazırı geldi: Belgrad ormanından gelen kemerlerin taşları gevşemiş, künkleri kök sarmış. Bu yaz bakılmazsa çeşmelerin yarısı kuruyacak."),
     ch: [
       { t: _t("Kemerleri onart"), cost: 5, main: true, fx: g => { Y.suBoz = 0; nizam(g, 0.5); return _t("Suyolcular künkleri temizledi, kemerlerin taşları yeniden harçlandı. Çeşmelerden su gürül gürül akıyor."); } },
@@ -61,7 +61,7 @@ function suScene(g, Y) {
     ] };
 }
 function kurakScene(g, Y) {
-  return { bg: "sehir", t: _t("Çeşmeler kurudu"), who: [],
+  return { bg: "sehir", t: _t("Çeşmeler kurudu"), who: ["nsuyolcu"], nes: "cesme",
     x: _t("Temmuz sıcağında İstanbul çeşmelerinin önünde kavga var. Sakalar suyu üç katına satıyor; mahallelerde salgın korkusu. Su yolları bakımsızlıktan tıkandı."),
     ch: [
       { t: _t("Su yollarını baştan onart"), cost: 10, main: true, fx: g => { Y.suBoz = 0; fx.unrest(g, -0.02); return _t("Yüzlerce suyolcu kemerlere yayıldı. Bir ay içinde çeşmelere su geldi; halk padişaha dua ediyor."); } },

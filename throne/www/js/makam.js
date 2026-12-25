@@ -87,7 +87,7 @@ function mussadereScene(g) {
 }
 function kadiScene(g) {
   return {
-    bg: "divan", t: _t("Kazaskerin arzı"), who: [],
+    bg: "divan", t: _t("Kazaskerin arzı"), who: ["kazasker"], nes: "rulo",
     x: _t`Kazasker ${g.court.mk.kaz.nm} bir defter sundu: Rumeli kazalarında kadılıklar el altından satılıyor. "Teftiş için müfettişler göndermeme izin ver, padişahım."`,
     ch: [
       { t: _t("Müfettişleri gönder"), main: true, cost: 12, fx: g => { if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 4, 0, 100); fx.unrest(g, -0.02); return _t("Üç kadı azledildi, biri hapse atıldı. Rumeli kazalarında halk, padişahın adaletinden söz ediyor."); } },

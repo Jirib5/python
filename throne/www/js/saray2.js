@@ -2,7 +2,8 @@
 //  has oda ağaları (silahdar, çuhadar, rikabdar), Darüssaade ağası, veraset usulü (sancak ya da saray),
 //  Topkapı'ya köşkler, nakkaşhane portresi, şairlerin himayesi, loncalar, tütün yasağı, damatların divanda yeri.
 // Durum G.court.sr içinde; aylık işler sarayMonth, kart sarayHtml, düğmeler sarayAct.
-import { sira, AGA as AGAY } from "./varyant.js";
+import { tezgahSec } from "./tezgah.js";
+import { sira, LONCA, AGA as AGAY } from "./varyant.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -58,7 +59,7 @@ const SAIR = [
 ];
 function sairScene(g) {
   const sr = g.court.sr, list = SAIR.filter(s => g.y < s.to), s = pick(list);
-  return { bg: "divan", t: _t`Şair huzurda: ${s.n}`, who: [],
+  return { bg: "divan", t: _t`Şair huzurda: ${s.n}`, who: ["nsair"], nes: "divit",
     x: _t`${s.d} Elinde sana sunduğu bir kaside var.`,
     ch: [
       { t: _t("Saray şairi yap, caize ver"), cost: 6, main: true, fx: g => { sr.sair = s.id; fx.pres(g, 2); grow(g, "zeka", 0.4); adlMod(g, "ulema", 1); logEv(g, _t("Saray şairi"), _t`${s.n} padişahın himayesine girdi.`, "olay", ["osm"]); return _t("Kaside Divan'da okundu; beyitleri ertesi gün çarşıda ezberlenmişti."); } },
@@ -69,14 +70,16 @@ function sairScene(g) {
 
 // ---------- loncalar
 function loncaScene(g) {
-  const L = pick([
-    [_t("Ekmekçiler loncası"), _t("Un pahalandı; ekmekçiler narhın artırılmasını istiyor. Kadı narhı artırırsa yoksul aç kalır, artırmazsa fırınlar kapanır.")],
-    [_t("Debbağlar loncası"), _t("Debbağlar, şehrin dışından gelen deri tüccarlarının çarşıya girmesini yasaklatmak istiyor.")],
-    [_t("Kuyumcular loncası"), _t("Kuyumcular, kethüdalarının seçiminde Divan'ın karışmamasını istiyor; adaylardan biri sarayın sarrafı.")],
-  ]);
-  return { bg: "sehir", t: L[0], who: [], x: L[1],
+  const LL = [
+    [_t("Ekmekçiler loncası"), _t("Un pahalandı; ekmekçiler narhın artırılmasını istiyor. Kadı narhı artırırsa yoksul aç kalır, artırmazsa fırınlar kapanır."), "ekmek"],
+    [_t("Debbağlar loncası"), _t("Debbağlar, şehrin dışından gelen deri tüccarlarının çarşıya girmesini yasaklatmak istiyor."), "deri"],
+    [_t("Kuyumcular loncası"), _t("Kuyumcular, kethüdalarının seçiminde Divan'ın karışmamasını istiyor; adaylardan biri sarayın sarrafı."), "kuyum"],
+  ], v = sira(g, "lonca", LL.length + LONCA.length); if (v >= LL.length) return LONCA[v - LL.length](g);
+  const L = LL[v];
+  return { bg: "sehir", t: L[0], who: [{ ekmek: "nfirin", deri: "ndebbag", kuyum: "nkuyum" }[L[2]]], nes: L[2] === "kuyum" ? "tac" : L[2], x: L[1],
     ch: [
-      { t: _t("Loncanın dediği olsun"), main: true, fx: g => { adlMod(g, "esnaf", 5); adlMod(g, "reaya", -2); return _t("Lonca ihtiyarları dua ederek çekildi. Çarşıda düzen sürüyor; yeni gelenler ise kapıda kaldı."); } },
+      tezgahSec(L[2]),
+      { t: _t("Loncanın dediği olsun"), fx: g => { adlMod(g, "esnaf", 5); adlMod(g, "reaya", -2); return _t("Lonca ihtiyarları dua ederek çekildi. Çarşıda düzen sürüyor; yeni gelenler ise kapıda kaldı."); } },
       { t: _t("Kadı karar versin, narh ve kanun gözetilsin"), fx: g => { adlMod(g, "reaya", 2); adlMod(g, "esnaf", 1); if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 1, 0, 100); return _t("Kadı iki tarafı dinledi, defteri açtı, kanunu okudu. Kimse tam memnun değil; kimse de haksızlığa uğramadı."); } },
       { t: _t("Loncayı dağıt, çarşı serbest olsun"), fx: g => { adlMod(g, "esnaf", -7); fx.gold(g, 4); fx.unrest(g, 0.01); return _t("Lonca mührü kırıldı. Fiyatlar biraz düştü; ama ustalar dükkânlarını kapatıp Atmeydanı'nda toplandı."); } },
     ] };
@@ -85,7 +88,7 @@ function loncaScene(g) {
 // ---------- tütün: 1600'lerin başında Frenk gemileriyle gelir
 function tutunScene(g) {
   const sr = g.court.sr;
-  return { bg: "sehir", t: _t("Tütün"), who: [],
+  return { bg: "sehir", t: _t("Tütün"), who: ["ntuccar"], nes: "cubuk",
     x: _t("İngiliz ve Venedik gemileri yeni bir mal getirdi: tütün. Kahvehanelerde, kışlalarda herkes çubuk tüttürüyor. Yangınlar arttı; ulema \"israf ve bid'at\" diyor. Gümrük emini ise tütünden iyi vergi alınacağını söylüyor."),
     ch: [
       { t: _t("Yasakla"), fx: g => { sr.tutun = 1; adlMod(g, "ulema", 4); adlMod(g, "asker", -3); adlMod(g, "esnaf", -2); return _t("Tütün yasaklandı. Çubuklar kırıldı; ama kışlaların arka odalarında duman eksik olmadı."); } },
