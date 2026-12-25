@@ -413,3 +413,9 @@ body:has(.bov) #ticker { visibility: hidden; }
 /* yan pencere açıkken kutular daralır: sütun azalır, yazı kesilmez (2.22) */
 .saltanat #rw-sayfa .bl-g .sd-c { width: 100%; min-height: 92px; }
 @media (orientation: landscape) and (min-width: 1000px) and (max-width: 1240px) { .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g .sd-iz { grid-template-columns: repeat(2, minmax(0, 1fr)); } .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g:not(.n4) .sd-iz { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Hassa Mimarları dik telefonda: açıklama daracık sütunda değil, kutunun altında boydan boya (2.24) */
+@media (orientation: portrait) and (max-width: 600px) {
+  .pn-pj:has(> button) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; }
+  .pn-pj:has(> button) > div:not(.pn-ring) { display: contents; } .pn-pj:has(> button) > div > b { grid-area: 1 / 2; } .pn-pj:has(> button) > i { grid-area: 1 / 1; } .pn-pj:has(> button) > button { grid-area: 1 / 3; }
+  .pn-pj:has(> button) .pn-pjm, .pn-pj:has(> button) small { grid-column: 1 / -1; }
+}
