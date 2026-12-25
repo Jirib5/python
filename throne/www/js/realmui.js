@@ -8,7 +8,7 @@ import { isSupporter } from "./premium.js";
 import { _t, yuzde, DATE_LOC, isEN } from "./i18n.js";
 import { ek, bas, devlet, sifat, unvan, onu, tekKisi } from "./ek.js";
 import { COUNTRIES, CID, PROV, PIDS, MONTHS_TR } from "./world.js";
-import {
+import { logEv,
   G, setG, newRealm, loadRealm, saveRealm, endMonth, buildGeo, GEO, landPath, seaPath, nodeXY, pxy,
   orderMove, recallFleet, orderSail, recruit, buildShips, fortify, splitArmy, mergeHere, diplo, answerCall, applyEvent, makePeace,
   REALM_KEY, income, upkeep, incomeBase, finance, shipCost, armyTotal, fleetTotal, power, atWar, allied, dateStr, monthIdx, fmtN, warScore, ownedBy, hasRealmSave,
@@ -90,7 +90,10 @@ import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz, denizYaz } from "./realm.js";
 import { padisahKim, SEHZADE } from "./sehzadeler.js";
 import { torenMonth, filmOynat } from "./toren.js";
+import { sakin } from "./katman.js";
 import { sahneCiz, yankiKur, yankiAl } from "./tahtsahne.js";
+import { muhurBak, muhurBas, muhurIsi } from "./muhur.js";
+import { anOdul, anlarHtml, anlarCiz, anSay, AN_SAY } from "./anlar.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
 import { dokun, sahneYer, odaGez, odaOn, odaKapat } from "./dokun.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
@@ -311,10 +314,12 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
+    if (now - (U.sonCiz || 0) < (yavasKademe() ? 44 : 29) && sakin(now)) return ayBitti(now);   // kimse dokunmuyorsa saniyede 30 kare
+    U.sonCiz = now;
     if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && $("modal").hidden, sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
       if (sira !== true) { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); } if (oda && sira !== false) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now, G); } return; }
     palaceTick(now);
-    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, dk: U.anim ? GUN1 : saatDk() }); }
+    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, an: anOldu, akis: FLOW.on && !flowBlocked(), dk: U.anim ? GUN1 : saatDk() }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
     for (const [id, sk, fn] of [["tf-cv", "tophane", tophaneCiz], ["ot-cv", "otag", otagCiz], ["vk-cv", "vaka", vakaCiz], ["az-cv", "arz", arzCiz], ["kz-cv", "kazi", kaziCiz]]) { const k = U.sek === sk && document.getElementById(id); if (k && $("modal").hidden && G.court) { const [ctx, w, h] = fit(k); fn(k, ctx, w, h, t, G, act); } }
     const vl = document.getElementById("vl-cv"); if (vl && U.sek === "eyalet" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(vl); valiCiz(vl, ctx, w, h, t, G, act); }
@@ -650,6 +655,14 @@ function nextEvent() {
 }
 // Taht odasındaki eşyaya ve bekleyene dokunma
 const odaAc = id => { if (U.busy) return; if (id === "taht") return act("hasoda"); if (id === "harem" && G.court.sehzade) return act("s-harem"); act(id); };
+// Has Oda'nın anları (2.13.0): dokunulan küçük olay; sonuncusunda kutlama
+function anOldu(ilk, hep) {
+  saveRealm(); renderUst(); muhurla(); if (!ilk) return;
+  if (hep) { sound("nareke"); logEv(G, _t("Has Oda'nın bütün anlarını yaşadın.")); toast(_t`Has Oda'nın ${AN_SAY} anı tamam! Şan +8, altın +${anOdul(G)}`, 5200); } else toast(_t`Yeni an: ${anSay(G)}/${AN_SAY}`);
+}
+function anlarModal() {
+  modal(_t`Has Oda'nın anları · ${anSay(G)}/${AN_SAY}`, anlarHtml(G), [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G);
+}
 function sahneIs(k, yanki) {
   if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;
   if (yanki) { const a = olc(G), m = yankiAl(G); if (m) { etkiGoster(a, olc(G)); toast(m, 4600); saveRealm(); renderAll(); } return; }
@@ -772,7 +785,7 @@ function story(title, body, acts) {
 // ============================================================ panel ve üst çubuk
 const pct = v => yuzde(Math.round(v * 100));
 const binFmt = n => n >= 1000 ? Math.round(n / 1000) + " " + _t("bin") : String(Math.round(n));
-function renderAll() { renderTop(); renderSide(); renderNews(); topVar(); }
+function renderAll() { renderTop(); renderSide(); renderNews(); topVar(); if (!U.busy) muhurla(); }
 // telefonda üst çubuk iki satıra iner; haber ve ipucu şeridi onun hemen altından başlasın
 addEventListener("resize", () => topVar());
 function topVar() { const tp = el("rw-top"), rl = el("realm"); if (tp && rl && tp.offsetParent) rl.style.setProperty("--rwtop", Math.round(tp.getBoundingClientRect().bottom - rl.getBoundingClientRect().top + 6) + "px"); }
@@ -1532,6 +1545,11 @@ function showReport(sn, res, again = false) {
 
 // ============================================================ eylemler
 function act(name, arg) {
+  const iz = muhurIsi(name) && G && G.court ? JSON.stringify([G.court, G.c.osm.gold, G.fleets]) : "", s = act1(name, arg);
+  if (G && G.court && (!iz || iz !== JSON.stringify([G.court, G.c.osm.gold, G.fleets]))) muhurla(iz ? name : ""); return s;   // tutmayan iş (para yok, sırası değil) mühür getirmez
+}
+function muhurla(is) { if (U.mode !== "play" || !G || G.over) return; const r = muhurBak(G, is); if (!r) return; muhurBas(G, r); saveRealm(); renderUst(); renderSayfa(); }
+function act1(name, arg) {
   const r = act0(name, arg), m = $("modal"); if (!m.hidden && m.classList.contains("rwm") && karoVar(name) && !m.querySelector(".kr-z")) { U.karo = [$("m-title").textContent, name]; karoZemin($("m-body"), name); }
   return r;
 }
@@ -1621,6 +1639,8 @@ function act0(name, arg) {
     return go();
   }
   if (name === "states") return statesModal();
+  if (name === "saray") return sayfaAc("saray");
+  if (name === "anlar") return anlarModal();
   if (name === "chron") { if (!G.court || !el("realm").classList.contains("rw-palace")) return chronModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("vaka"); }
   if (name === "chron-tam") return chronModal();
   if (name === "kazi") { if (!G.court || !el("realm").classList.contains("rw-palace")) return; if (!$("modal").hidden) closeModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("kazi"); }
@@ -1850,7 +1870,7 @@ export function initRealmUI() {
     if (pnClick(e)) return;
     const is = e.target.closest("[data-is]"); if (is) return huzuraAl(+is.dataset.is);
     const se = e.target.closest("[data-sec]"); if (se) { U.daire = se.dataset.sec; yakOdak(U.daire); sound("click"); return renderSayfa(); }
-    const sir = r => { toast(r.hep ? _t("Sarayın bütün sırlarını buldun: şan +10") : _t("Bir sır buldun: şan +1"), 3600); saveRealm(); };
+    const sir = r => { toast(r.hep ? _t("Sarayın bütün sırlarını buldun: şan +10") : _t("Bir sır buldun: şan +1"), 3600); saveRealm(); muhurla(); };
     const od = e.target.closest("[data-odk]"); if (od) return odaGez(G, od.dataset.odk, sir, () => { if (U.open && G) renderAll(); });
     if (e.target.id === "sd-daire") { const r = dokun(G, e.target.dataset.d, ...sahneYer(e.target, e)); if (r) { sir(r); setTimeout(() => toast("🗝 " + r.sir, 6000), 300); } return; }
     const ig = e.target.closest("[data-ihs]"); if (ig) {

@@ -698,10 +698,24 @@ const niyetSec = g => {
   for (let i = 0; i < n && out.length < 4; i++) { const id = hep[(g.y * 3 + i) % n]; if (!out.includes(id) && id !== son) out.push(id); }
   return out;
 };
+// Sadrazamın yılbaşı sözü: devletin o anki hâlinden doğar, art arda aynısı gelmez
+function yilSozu(g) {
+  const C = g.court, k = g.c.osm, L = [];
+  if (k.wars.length) L.push([1, _t("Cephede top sesi var, padişahım. Bu yıl söz ordunundur.")], [2, _t("Asker geçen kışı çadırda geçirdi. Ya zafer ister, ya dönüş yolu.")]);
+  if (k.gold < scaledCost(g, 30)) L.push([3, _t("Hazinenin kapısını açtım, içeride yankı var padişahım.")]);
+  if (k.gold > scaledCost(g, 250)) L.push([4, _t("Altın sandıkta pas tutmaz ama iş de görmez.")]);
+  if (k.unrest > 0.18) L.push([5, _t("Anadolu'dan gelen her ulak aynı kelimeyi taşıyor: huzursuzluk.")]);
+  if (C.disiplin < 45) L.push([6, _t("Ocakta kazanlar az kaynıyor, laflar çok kaynıyor.")]);
+  if (C.rusvet > 40) L.push([7, _t("Kâtipler zengin, defterler fakir. Bunu bir düşünün.")]);
+  if (C.mev && C.mev.ambar < 6) L.push([8, _t("Ambarın dibi göründü. Aç şehir sadık olmaz.")]);
+  if (C.nizam > 75) L.push([9, _t("Çarşıda kimse kapısını kilitlemiyor. Büyük düşünmenin yılıdır.")]);
+  L.push([10, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")], [11, _t("Müneccimbaşı uğurlu dedi. Ben yine de işe erken başlarım.")], [12, _t("Dedeniz her ocakta tek kelime söylerdi. Sizinki ne olsun?")], [13, _t("Kar kalkmadan karar verin; yollar açılınca vakit kalmaz.")]);
+  const S = C.yilSoz || [], y = L.filter(x => !S.includes(x[0])), x = (y.length ? y : L)[0 | Math.random() * Math.min(3, (y.length ? y : L).length)]; C.yilSoz = [x[0], ...S].slice(0, 5); return x[1];
+}
 function niyetScene(g) {
   const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
   const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam, rusvet: g2.court.rusvet, disiplin: g2.court.disiplin, debt: g2.court.debt, pres: k.pres } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
-  return { bg: "divan", t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")]] : [],
+  return { bg: "divan", t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, yilSozu(g)]] : [],
     ch: niyetSec(g).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
 }
 function niyetMonth(g, R) {
