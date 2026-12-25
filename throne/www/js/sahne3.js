@@ -4,6 +4,7 @@ import { H, cypress } from "./flat.js";
 import { person, birds } from "./life.js";
 import { kadirga2 } from "./sarayart.js";
 import { hat } from "./hat.js";
+import { karla } from "./sahnehava.js";
 const TAU = Math.PI * 2, { R, E, rnd } = H, KEEP = new Map();
 const P = (c, col, pts, line, lw = 1.5) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1])); c.closePath(); c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = lw; c.stroke(); } };
 const L = (c, col, lw, ...pts) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1])); c.stroke(); };
@@ -15,11 +16,13 @@ const at = (c, x, y, f) => { c.save(); c.translate(x, y); f(); c.restore(); };
 const bulut = c => { for (const [x, y, q] of [[330, 120, 1], [640, 190, 0.7], [930, 110, 1.1]]) { c.fillStyle = "rgba(255,248,232,.5)"; c.beginPath(); for (let i = 0; i < 6; i++) { const X = x + (i - 2.5) * 30 * q, Y = y - Math.sin((i + 0.5) / 6 * Math.PI) * 16 * q; c.moveTo(X + 30 * q, Y); c.ellipse(X, Y, 30 * q, 13 * q, 0, 0, TAU); } c.fill(); } };
 const alev = (c, x, y, s, t) => { glow(c, x, y - s, s * 9, "rgba(255,190,90,A)", 0.32 + 0.05 * Math.sin(t * 9 + x)); for (const [k, col] of [[1, "#ff9a3a"], [0.6, "#ffe08a"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - s * 0.4 * k, y); c.quadraticCurveTo(x - s * 0.5 * k, y - s * 0.8 * k, x + Math.sin(t * 11 + x) * s * 0.18, y - s * 1.7 * k); c.quadraticCurveTo(x + s * 0.5 * k, y - s * 0.8 * k, x + s * 0.4 * k, y); c.fill(); } };
 
+let KAR = false; const KARLI = new Set(["sokak", "sefer", "liman"]);
+export const karKoy = v => { KAR = !!v; };   // sonraki çizimde duran resim karlı mı
 function sahne(ctx, w, h, key, still, live, t) {
   if (!(w > 0 && h > 0)) return;   // ekran gizliyken tuval 0 boyutlu olur
-  const k = Math.max(w / 1200, h / 800), ox = (w - 1200 * k) / 2, oy = h - 800 * k, q = Math.min(2, window.devicePixelRatio || 1), id = key + Math.round(k * 200) + "|" + q;
+  const k = Math.max(w / 1200, h / 800), ox = (w - 1200 * k) / 2, oy = h - 800 * k, q = Math.min(2, window.devicePixelRatio || 1), kar = KAR && KARLI.has(key), id = key + (kar ? "*" : "") + Math.round(k * 200) + "|" + q;
   let cv = KEEP.get(id);
-  if (!cv) { if (KEEP.size > 8) KEEP.clear(); cv = document.createElement("canvas"); cv.width = Math.ceil(1200 * k * q); cv.height = Math.ceil(800 * k * q); const c = cv.getContext("2d"); c.scale(k * q, k * q); c.lineJoin = c.lineCap = "round"; still(c); KEEP.set(id, cv); }
+  if (!cv) { if (KEEP.size > 8) KEEP.clear(); cv = document.createElement("canvas"); cv.width = Math.ceil(1200 * k * q); cv.height = Math.ceil(800 * k * q); const c = cv.getContext("2d"); c.scale(k * q, k * q); c.lineJoin = c.lineCap = "round"; still(c); if (kar) karla(cv, key); KEEP.set(id, cv); }
   ctx.drawImage(cv, ox, oy, 1200 * k, 800 * k);
   if (live) { ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k); ctx.lineJoin = ctx.lineCap = "round"; live(ctx, t); ctx.restore(); }
 }

@@ -62,7 +62,7 @@ function suScene(g, Y) {
     ] };
 }
 function kurakScene(g, Y) {
-  return { bg: "sehir", t: _t("Çeşmeler kurudu"), ...kis(g, "cesme"),
+  return { bg: "sehir", hava: "", t: _t("Çeşmeler kurudu"), ...kis(g, "cesme"),
     x: _t("Temmuz sıcağında İstanbul çeşmelerinin önünde kavga var. Sakalar suyu üç katına satıyor; mahallelerde salgın korkusu. Su yolları bakımsızlıktan tıkandı."),
     ch: [
       { t: _t("Su yollarını baştan onart"), cost: 10, main: true, fx: g => { Y.suBoz = 0; fx.unrest(g, -0.02); return _t("Yüzlerce suyolcu kemerlere yayıldı. Bir ay içinde çeşmelere su geldi; halk padişaha dua ediyor."); } },

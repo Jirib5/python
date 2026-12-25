@@ -64,7 +64,7 @@ function esirScene(g) {
 
 // ---------- ordugâh olayları: padişah seferdeyken
 const ORDU = [
-  g => ({ bg: "sefer", t: _t("Ordugâhta yağmur"), ...kis(g, "yagmur"),
+  g => ({ bg: "sefer", hava: "yagmur", t: _t("Ordugâhta yağmur"), ...kis(g, "yagmur"),
     x: _t("Üç gündür yağmur durmadı. Toplar çamura saplandı, develer ilerlemiyor. Ağalar ordunun birkaç gün dinlenmesini istiyor; sadrazam ise yolu kaybetmekten korkuyor."),
     ch: [
       { t: _t("Mola ver, çadırlar kurulsun"), fx: g => { fx.mor(g, 0.04); return _t("Ordu iki gün dinlendi. Ocaklarda çorba kaynadı, askerin yüzü güldü."); } },

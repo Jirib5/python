@@ -18,7 +18,8 @@ import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
 import { kendiYuz, kendiStil } from "./kendi.js";
-import { divanBg, haremBg, limanBg, seferBg, sokakBg, sokakGeceBg, geceBg, kuyrukBg } from "./sahne3.js";
+import { divanBg, haremBg, limanBg, seferBg, sokakBg, sokakGeceBg, geceBg, kuyrukBg, karKoy } from "./sahne3.js";
+import { havaBul, isik, yagis } from "./sahnehava.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
 export const courtActive = () => !!CU.scene;
@@ -205,6 +206,7 @@ export function drawCourtFrame(now) {
   // kamera: sahne açılırken bir adım geriden gelir, sonra çok yavaş yaklaşır; arka plan insanlardan az kayar (derinlik)
   const pk = az ? 1 : cik(t / 1.5), zm = az ? 1 : 1.075 - 0.065 * pk + 0.03 * yumusak(t / 26), px = az ? 0 : Math.sin(t * 0.13) * W * 0.004;
   const kam = f => { const z = 1 + (zm - 1) * f; ctx.translate(W / 2 + px * f, H * 0.62); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.62); };
+  const hava = havaBul(CU.scene, CU.g); karKoy(hava === "kar");
   ctx.save(); kam(1);
   if (bg === "divan") divanBg(ctx, W, H, t); else if (bg === "sefer") seferBg(ctx, W, H, t); else if (bg === "sehir") sokakBg(ctx, W, H, t); else if (bg === "sokakgece") sokakGeceBg(ctx, W, H, t);
   else if (bg === "kuyruk") kuyrukBg(ctx, W, H, t);
@@ -212,10 +214,10 @@ export function drawCourtFrame(now) {
   else if (bg === "tabut") drawTabutBg(ctx, W, H, t);
   else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") limanBg(ctx, W, H, t); else if (bg === "harem") haremBg(ctx, W, H, t); else geceBg(ctx, W, H, t);
-  ctx.restore(); ctx.save(); kam(1.7);
+  karKoy(false); ctx.restore(); isik(ctx, W, H, hava, bg === "sokakgece"); ctx.save(); kam(1.7);
   drawPeople(ctx, W, H, t, bg, now);
   ctx.restore();
-  if (!az) havada(ctx, W, H, t, bg);
+  if (hava) yagis(ctx, W, H, az ? 1 : t, hava); else if (!az) havada(ctx, W, H, t, bg);
   // kenar karartma
   const v = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.8);
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(10,3,2,.55)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -227,7 +229,7 @@ function havada(ctx, w, h, t, bg) {
   if (bg === "tabut" || bg === "kardes") return;   // kendi karı ve tozu var
   const ic = bg === "divan" || bg === "harem";
   for (let i = 0; i < 22; i++) {
-    const a = i * 2.399, v = 0.4 + (i % 5) * 0.16, x = (((i * 0.618) % 1) * w + t * v * (ic ? 5 : 26) + Math.sin(t * 0.5 + a) * w * 0.02) % w, y = ((((i * 0.383) % 1) * h - t * v * (ic ? 4 : -9)) % h + h) % h;
+    const a = i * 2.399, v = 0.4 + (i % 5) * 0.16, x = (((i * 0.7549) % 1) * w + t * v * (ic ? 5 : 26) + Math.sin(t * 0.5 + a) * w * 0.02) % w, y = ((((i * 0.5698) % 1) * h - t * v * (ic ? 4 : -9)) % h + h) % h;
     const p = 0.5 + 0.5 * Math.sin(t * 1.3 + a);
     ctx.fillStyle = ic || bg === "gece" ? `rgba(255,226,160,${0.08 + 0.24 * p})` : `rgba(240,226,190,${0.1 + 0.2 * p})`;
     ctx.beginPath(); ctx.arc(x, y, h * (0.0016 + (i % 4) * 0.0009), 0, TAU); ctx.fill();

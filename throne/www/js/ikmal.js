@@ -40,7 +40,7 @@ function menzilScene(g, S) {
 }
 function kisScene(g, S) {
   const al = armies(g, S);
-  return { bg: "sefer", t: _t("Kış kapıda"), ...kis(g, "kis"),
+  return { bg: "sefer", hava: "kar", t: _t("Kış kapıda"), ...kis(g, "kis"),
     x: _t`Kasım geldi; yollar çamur, geçitler karla kapanmak üzere. ${PROV[S.p].name} hâlâ düşmanda. Tımarlı sipahiler dirliklerine dönmek istiyor; yeniçeriler "kışı burada mı geçireceğiz" diye soruyor. Ordunun zahiresi: ${Math.round(S.ikm)}/100.`,
     ch: [
       { t: _t("Düşman topraklarında kışla"), main: true, fx: g => { S.kis = "kal"; S.start += 5; S.ikm = clamp(S.ikm - 20, 0, 100); fx.mor(g, -0.06); grow(g, "sabir", 0.5); usAdd(g, "sefer", 1); return _t("Ordu kışlağa çekildi. Baharda kaldığı yerden devam edecek; ama kış uzun, zahire kısa."); } },
