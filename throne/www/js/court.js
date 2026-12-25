@@ -351,11 +351,40 @@ function assassinScene(g) {
     ],
   };
 }
+function muradYasli(g) {
+  return { bg: "gece", t: _t("Ağabeyinin son mektubu"), who: ["bostanci"], nes: "mektup", dead: 1,
+    x: _t("Ağabeyin Murad bu gece uykusunda öldü. Yastığının altından sana yazılmış bir mektup çıktı, tarihi yirmi yıl önce: \"Bana kızgın değilsin diye korkuyorum. Kızgın olsan, yazardın.\""),
+    ch: [
+      { t: _t("Cenazesinde en önde yürü"), main: true, fx: g => { fx.pres(g, 4); fx.unrest(g, -0.02); return _t("Tabutun başını sen tuttun. Kütahya'da iki çocuğun aynı atı paylaştığı günü yalnız sen hatırlıyordun."); } },
+      { t: _t("Mektuba bir cevap yaz, yanına koydur"), fx: g => { grow(g, "sabir", 1); return _t("Ne yazdığını kimse sormadı. Mührünü basmadın; ağabeyin o yazıyı tanırdı."); } },
+    ] };
+}
+// Ağabeyden gelen haber her seferinde başka (2.36); hepsi duyulmadan tekrar etmez
+const MURAD_MANISA = [
+  _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş."),
+  _t("Murad Manisa'da bir köprü yaptırmış. Köylüler köprüye \"padişahın köprüsü\" diyor; kimi kastettikleri belli değil."),
+  _t("Manisa'dan gelen tüccarlar aynı şeyi anlatıyor: Murad pazarda herkesin adını biliyormuş. Bazıları bunu söylerken gözünü kaçırıyor."),
+  _t("Murad bu kış ava çıkmamış. Kapısı açık, mangalı yanık; her gece başka bir sipahi beyi misafir."),
+  _t("Murad'ın yazdığı bir gazel İstanbul'a kadar gelmiş. Son beyti taht üzerine. Şairler güzel buluyor, bostancıbaşı bulmuyor."),
+  _t("Manisa'daki cirit meydanında iki takım kurulmuş: biri senin rengin, biri Murad'ın. Murad'ın rengi kazanmış; meydan uzun süre susmuş."),
+  _t("Bir terzi yakalandı. Manisa için kırk kaftan dikiyormuş, kırkı da asker ölçüsünde. \"Düğün için,\" diyor; düğün yok."),
+];
+const MURAD_KEFE = [
+  _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor."),
+  _t("Kefe'den gelen kaptan anlattı: Murad her sabah limana inip güneye giden gemileri sayıyormuş."),
+  _t("Murad Tatarca öğrenmiş. Hanın oğluyla at yarıştırıyor; ikisi de birbirine kaybediyormuş."),
+  _t("Kefe'de bir düğün olmuş; Murad damadın yanında oturmuş. Damat hanın yeğeni, davetlilerin yarısı süvari."),
+];
+function muradSoz(g, M) {
+  const L = M.st === "surgun" ? MURAD_KEFE : MURAD_MANISA; let S = (M.soz || []).filter(i => i < L.length && M.yer === M.st);
+  if (!S.length) S = L.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const i = S.pop(); M.soz = S; M.yer = M.st; return L[i];
+}
 function muradTension(g) {
   const M = g.court.murad, where = M.st === "surgun" ? _t("Kefe") : _t("Manisa");
   return {
     bg: "gece", t: _t`${ek(where, "den")} haberler`, who: ["bostanci", "murad"],
-    x: (M.st === "surgun" ? _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor.") : _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş.")) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + _t("\n\nGerginlik: ") + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
+    x: muradSoz(g, M) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + _t("\n\nGerginlik: ") + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
     adv: [["bostanci", _t("Şimdi davranmazsak yarın bir ordu karşımızda olur.")], ["murad", _t("(Mektup) Kardeşim, insanlar beni senden soğutmak istiyor. İnanma.")]],
     ch: [
       { t: _t("Murad'ın sipahi beylerini satın al"), cost: 14, chance: g => clamp(0.5 + T(g, "siyasi") / 200, 0.3, 0.9), fx: (g, ok) => { g.court.rusvet += 1; if (ok) { M.ten = Math.max(0, M.ten - 2); return _t("Üç sancakbeyi keselerini aldı ve Manisa'dan uzaklaştı. Murad'ın etrafı boşalıyor."); } M.ten++; return _t("Beyler keseyi aldı… ve Murad'a gösterdi. Ağabeyin artık neyin peşinde olduğunu biliyor."); } },
@@ -793,6 +822,11 @@ export function courtMonth(g, R) {
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
   // kardeş meselesi
   const M = C.murad;
+  // Ağabey de yaşlanır (2.36): yeni padişah geldiyse ya da ömrü dolduysa kendi yatağında ölür
+  if (M && (M.st === "manisa" || M.st === "surgun" || M.st === "kafes")) {
+    const yeni = (C.dyn || []).length > 0; M.son = M.son || 1594 * 12 + Math.floor(Math.random() * 180);
+    if (yeni) { M.st = "olu"; M.ten = 0; } else if (now >= M.son) { M.st = "olu"; M.ten = 0; R.events.push({ court: muradYasli(g) }); }
+  }
   if (M) {
     if (M.st === "ilk") { M.st = "bekle"; R.events.push({ court: muradFirst(g) }); }
     else if ((M.st === "manisa" || M.st === "surgun") && roll(0.07)) {

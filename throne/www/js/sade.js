@@ -32,7 +32,7 @@ const YER = {
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
   harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🛡", () => _t("Yeniçeri Ocağı")],
   yoklama: ["🛡", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
-  hafiza: ["📜", () => _t("Arz Odası")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
+  hafiza: ["📜", () => _t("Arz Odası")], kapi: ["🚪", () => _t("Kapıdan gelen")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
 const ONEMLI = new Set(["toren", "court", "celali", "kriz", "kaos", "makam", "kayip"]);

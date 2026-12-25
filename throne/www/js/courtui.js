@@ -15,6 +15,7 @@ import { izOlc, izYaz } from "./rapor.js";
 import { tahmin, okSay, oyunMu } from "./tahmin.js";
 import { nesneCiz } from "./nesne.js";
 import { vezirSec } from "./sade.js";
+import { gordu } from "./tazelik.js";
 import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
@@ -58,7 +59,7 @@ export function showCourt(scene, g, done, secim = null) {
   clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin
   CU.speaker = null; CU.yuz = {}; CU.yer = {}; yeniPanel();
-  $("rw-court").hidden = false;
+  $("rw-court").hidden = false; gordu(g, scene);
   if (scene.adv && scene.adv.length) speak(scene.adv[0][0]); else speak((scene.who || [])[0]);
   renderPanel();
   sound("story");

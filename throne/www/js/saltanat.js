@@ -4,6 +4,7 @@
 // Durum G.court.sl içinde; aylık işler saltMonth, kart saltHtml, düğmeler saltAct.
 import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
+import { sira } from "./varyant.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow, sultanAge, T } from "./court.js";
@@ -119,12 +120,22 @@ function kandilScene(g) {
 // ---------- şehzadelerin mektupları (sancaktaki şehzadeden)
 function mektupScene(g, k) {
   const H = g.court.harem, nm = kidName(k);
-  const L = pick([
+  const M = [
     [_t("Sancağımda kadılar rüşvet alıyor, sipahiler köylüyü eziyor. Bir müfettiş gönderirseniz düzeni kurarım."), "siyaset"],
     [_t("Sancağımın hazinesi boş; kapı halkıma ulufe veremiyorum. Babamın lütfunu bekliyorum."), "gold"],
     [_t("Avda bir ayı vurdum; derisini size gönderiyorum. Hocam bana Farsça şiir okutmaya başladı."), "ilim"],
     [_t("Sınırdan haberler geliyor; akıncılarla birlikte bir keşfe çıkmak istiyorum. İzin verir misiniz?"), "kilic"],
-  ]);
+    [_t("Burada herkes bana gülümsüyor. Hangisinin gerçek olduğunu nasıl anlarım? Siz nasıl anlıyorsunuz?"), "siyaset"],
+    [_t("Dün mahkemede oturdum. İki taraf da haklıydı. Kadı bana baktı, ben kadıya. Ne yapmam gerekirdi?"), "siyaset"],
+    [_t("Nehir taştı, köprü gitti. Köylüyle birlikte taş taşıdım; ellerim yazıyı eğri yazıyor, kusura bakmayın."), "kilic"],
+    [_t("Pazarda bir adam bana \"padişahın oğlu\" değil, adımla seslendi. Hoşuma gitti. Gitmemeli miydi?"), "siyaset"],
+    [_t("Ambarda çürüyen buğday buldum. Defterde taze yazıyordu. Kâtibi mi değiştireyim, defteri mi?"), "gold"],
+    [_t("Hocam öldü. Son dersimiz yarım kaldı; kitabı açık bıraktım, kapatmaya elim varmıyor."), "ilim"],
+    [_t("Bir yıldız haritası çizdim. Sizin pencerenizden de aynı yıldız görünüyor mu? Akşam yatsıdan sonra bakın."), "ilim"],
+    [_t("Eşkıya bir köyü basmıştı. Yetiştim. Kimseye söylemedim ama korktum; siz de korkar mıydınız?"), "kilic"],
+    [_t("Sarayımın çatısı akıyor. Tamir parası istemiyorum; yalnız sizinkinin de akıp akmadığını merak ettim."), "gold"],
+    [_t("Annemin sevdiği gülü buraya diktim. Tutmadı. Bir daha diktim. Bu kez galiba tutacak."), "ilim"],
+  ], L = M[sira(g, "mktp", M.length)];
   return { bg: "divan", t: _t`Mektup: ${nm}`, ...kis(g, "mektup"), nes: "mektup",
     x: _t`Ulak mühürlü bir mektup getirdi. ${nm} yazıyor:\n\n"Devletli babam, elinizden öperim. ${L[0]}"`,
     ch: [

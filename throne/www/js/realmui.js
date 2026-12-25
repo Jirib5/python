@@ -140,6 +140,7 @@ import { sifreMonth, sifreAc, sifreYaz, sifreVar } from "./sifre.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { bulAc } from "./bulucu.js";
+import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
@@ -583,7 +584,7 @@ function ayBol(g, res) {
 }
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); defterAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); defterAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court); tazele(g, res);
   ayBol(g, res);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
@@ -670,7 +671,7 @@ function processEvents() {
     if (e.quiet) continue;
     if (e.court) sah.push({ s: e.court, k: e.src }); else if (e.ask) q.push({ ev: e }); else hab.push("📜 " + e.t);   // karar istemeyen tarih olayı tek satırlık haberdir
   }
-  if (G.court) { const r = aylikIsler(G, sah); hab.unshift(...r.haber); if (r.son && r.son.died) return reignEnd(); }
+  if (G.court) { const r = aylikIsler(G, sah); hab.unshift(...r.haber); if ((r.son && r.son.died) || (res.tzSon && res.tzSon.died)) return reignEnd(); }
   for (const x of res.satir || []) hab.push("📜 " + x);   // "her yıl böyle olsun" denen işler sessizce değil, tek satırla yürür
   for (const x of hab.slice(0, 2)) toast(x, 3400);
   for (const a of res.asks) q.push({ ask: a });
