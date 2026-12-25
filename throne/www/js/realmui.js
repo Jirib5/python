@@ -91,6 +91,7 @@ import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
 import { casusAc, casusOn, casusKapat, casusVar } from "./casus.js";
 import { mahyaAc, mahyaOn, mahyaKapat, mahyaVar } from "./mahya.js";
+import { fisekAc, fisekVar, fisekNiye } from "./fisek.js";
 import { surekAc, surekOn, surekKapat, surekVar } from "./surek.js";
 import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
@@ -1610,6 +1611,10 @@ function act0(name, arg) {
   if (name === "casus") {
     if (U.busy || courtActive() || !casusVar(G)) return; const g0 = G; U.busy = true; closeModal();
     casusAc(G).then(() => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); }); return;
+  }
+  if (name === "fisek") {
+    const n = fisekNiye(G); if (n) { toast(n); sound("hit"); return; } if (U.busy || courtActive() || !fisekVar(G)) return; const g0 = G; U.busy = true; closeModal();
+    fisekAc(G).then(r => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); if (r) callout({ kind: r.iyi ? "gold" : "new", kicker: _t("Fişek gecesi"), title: _t`Gökte ${r.n} şekil açtı`, text: r.e }); }); return;
   }
   if (name === "mahya") {
     if (U.busy || courtActive() || !mahyaVar(G)) return; const g0 = G; U.busy = true; closeModal();

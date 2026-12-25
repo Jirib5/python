@@ -7,6 +7,7 @@ import { lagimVar } from "./lagim.js";
 import { sarnicVar, lanetVar } from "./yerebatan.js";
 import { casusVar, casusBedel } from "./casus.js";
 import { mahyaVar, mahyaBedel } from "./mahya.js";
+import { fisekVar, fisekBedel } from "./fisek.js";
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { income, upkeep, monthIdx } from "./realm.js";
@@ -45,6 +46,7 @@ export function ajanda(g) {
   if (lagimVar(g)) firsat.unshift({ i: "⛏", t: _t("Surun altına lağım kaz"), act: "lagim" });
   if (dumenVar(g)) firsat.push({ i: "🏴", t: _t("Sisin içinde Kara Kadırgayı kovala"), act: "dumen" });
   if (mahyaVar(g) && k.gold >= mahyaBedel(g)) firsat.push({ i: "🕯", t: _t("Ramazan gecesi mahya yak"), act: "mahya" });
+  if (fisekVar(g) && k.gold >= fisekBedel(g) * 3) firsat.push({ i: "🕯", t: _t("Yaz gecesi: Haliç'te fişek attır"), act: "fisek" });
   if (kanatVar(g) && k.gold >= kanatBedel(g)) firsat.push({ i: "🦅", t: _t`Kartal kanadıyla Galata'dan uç (${kanatBedel(g)})`, act: "kanat" });
   if (sarnicVar(g)) firsat.push({ i: "🛶", t: _t("Gece gizlice Yerebatan'a in"), act: "sarnic" });
   if (surekVar(g) && k.gold >= surekBedel(g)) firsat.push({ i: "🦌", t: _t("Edirne'de sürek avına çık"), act: "surek" });

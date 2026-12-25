@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.35.0: Fişek Gecesi.
 - 2.34.0: Bul.
 - 2.33.0: Kışlanın anları.
 - 2.32.0: Kıpırdayan minyatür.

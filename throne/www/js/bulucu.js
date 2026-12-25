@@ -23,6 +23,7 @@ const LIS = () => [
     [_t("Yoksula ekmek"), "basak", "ambar", _t("Buğday"), AM, _t("buğday açlık kıtlık")],
     [_t("Fiyatlara sınır koy"), "terazi", "ambar", _t("Akçe"), AM, _t("narh pahalı ekmek")],
     [_t("Şenlik yap"), "yildiz", "elci", _t("Bayram"), EL, _t("sünnet bayram eğlence")],
+    [_t("Fişek gecesi"), "yildiz", "elci", _t("Bayram"), EL, _t("şenlik haliç havai yaz")],
     [_t("Kılık değiştirip gez"), "kaftan", "!tebdil", "", HL, _t("tebdil çarşı gizli")]] },
   { ad: _t("Orduyu güçlendir"), ic: "kilic", L: [
     [_t("Maaş öde"), "kazan", "ocak", _t("Neferler"), YN, _t("ulufe yeniçeri isyan moral")],
