@@ -26,13 +26,14 @@ export function blend(m1, n1, m2, n2) {
   return o;
 }
 export function armyMul(g, a) {
-  if (!a.mix || !g.court || a.o !== g.player) return 1;
+  const ust = g.court && a.o === g.player && g.court.tat ? 1 + 0.01 * (g.court.tat.ust || 0) : 1;   // tatbikat ustalığı
+  if (!a.mix || !g.court || a.o !== g.player) return ust;
   let m = 0;
   for (const u of UNITS) m += (a.mix[u.id] || 0) * (u.id === "sip" && winterNow(g) ? u.w * u.winter : u.w);
   // yeniçerinin hâli ocağın disiplinine bağlı
   const d = g.court.disiplin == null ? 55 : g.court.disiplin;
   m += (a.mix.yen || 0) * (d - 55) / 140;
-  return clamp(m, 0.6, 1.5);
+  return (clamp(m, 0.6, 1.5)) * ust;
 }
 export function siegeMul(g, list) {
   const mine = list.filter(a => a.o === g.player && a.mix); if (!mine.length || !g.court) return 1;

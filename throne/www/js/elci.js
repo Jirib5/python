@@ -41,7 +41,7 @@ export const UNVAN = [
   { id: "sahibkiran", t: _t("Sâhib-kırân"), x: _t("Sekiz zafer ve sekiz fetih."), ok: (g, E) => E.st.zafer >= 8 && E.st.feth >= 8, n: (g, E) => [Math.min(8, E.st.zafer) + Math.min(8, E.st.feth), 16], good: 1 },
   { id: "kanuni", t: _t("Kanun koyucu"), x: _t("Üç kanunu fetvayla yürürlüğe koy."), ok: g => g.court.ulema && Object.keys(g.court.ulema.laws).length >= 3, n: g => [g.court.ulema ? Object.keys(g.court.ulema.laws).length : 0, 3], good: 1 },
   { id: "adil", t: _t("Adil"), x: _t("Divan-ı Mezalim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
-  { id: "bani", t: _t("Hayrat sahibi"), x: _t("Bir sultan külliyesini tamamla."), ok: g => g.court.kul && g.court.kul.done, good: 1 },
+  { id: "bani", t: _t("Hayrat sahibi"), x: _t("Bir sultan külliyesini tamamla."), ok: g => (g.court.kul && g.court.kul.done) || (g.court.kulEs || []).length > 0, good: 1 },
   { id: "comert", t: _t("Eli açık"), x: _t("Dört bayramda halka ve askere cömert davran."), ok: (g, E) => E.st.comert >= 4, n: (g, E) => [E.st.comert, 4], good: 1 },
   { id: "dost", t: _t("Elçilerin padişahı"), x: _t("Beş elçiyi büyük törenle kabul et."), ok: (g, E) => E.st.toren >= 5, n: (g, E) => [E.st.toren, 5], good: 1 },
   { id: "imar", t: _t("İmar sahibi"), x: _t("Hassa Mimarlarına dört büyük yapı tamamlat."), ok: g => g.court.pad && Object.keys(g.court.pad.done || {}).length >= 4, n: g => [g.court.pad ? Object.keys(g.court.pad.done || {}).length : 0, 4], good: 1 },

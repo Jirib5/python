@@ -23,6 +23,48 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.20.0: Kum masası ve aile anları
+
+- **Kum masası:** Barışta sefer sayfası artık boş değil. Karşına bir paşa geçer; mızrak, at ve tüfek bölüklerini üç yola sürüklersin. Mızrak atı, at tüfeği, tüfek mızrağı yener. Örtülü yollarda ize bakarsın: nal izi, duman, mızrak ucu. Son elde paşa konuşur; terliyorsa yalan söylüyordur.
+- **Ustalık:** Kazandıkça yıldız birikir. Her yıldız ordunu savaş meydanında %1 güçlendirir, en çok beş yıldız. Ayda bir oynanır.
+- **Aile odasının anları:** Odada kendiliğinden sekiz küçük şey olur: içeri giren kelebek, pencerede uçurtma, dağılan inciler, perdenin ardında dinleyen uşak… Görünce dokun. Gördüklerin "Sarayın anları" defterinde birikir.
+
+## 2.19.0: Gece gezen
+
+- **Gece gezen:** Şehzadelikte yeni bir sır. Gece haritada ağaçların arasından geçen gölgeye dokun ya da avluda fenerini al. Karanlıkta fenerini gezdirip düşürdüğü ipucunu ara; oyalanırsan fenerini üfler ve kaçar.
+- **Şüpheliler defteri:** Sekiz kişi, dört ipucu: ayak izi, kırık ayna, sönmüş fener, yırtık kumaş. Uymayanın üstünü çiz. Her oyunda gölge başka biri olur.
+- **Yüzleşme:** Kukuletayı parmağınla yukarı çekersin. Yanılırsan suçsuz birini korkutursun; bilirsen onu affeder, yanına alır ya da subaşına verirsin. Yanına alırsan geceleri haritada sana haber getirir.
+- **Küçük düzeltme:** Padişah sarayında oda resminin üstündeki göz düğmesi vezirlerin üstünden köşeye alındı.
+
+## 2.18.0: Adına külliye
+
+- **Adına külliye:** Devlet sayfasındaki Eserler sekmesinde yeni bir sayfa. Şehri seç, temeli at; cami, medrese, imaret, darüşşifa ve hamam gözünün önünde yükselsin. İstanbul, Edirne, Bursa ve Konya'nın manzarası ayrı.
+- **Vinç:** Ayda üç kez taş bırakırsın. Taş iki çizginin arasına oturursa ustalar hızlanır.
+- **Süsler:** Cami bitince çini rengini seç, minareleri dörde ve altıya çıkar, yanına sebil, lale bahçesi, kütüphane, türbe ve arasta ekle. Biriken altın artık gözle görülür bir esere dönüşüyor.
+- **Yeni şehir:** Bir külliye bitince başka şehirde yenisi başlar; eskiler sayfada sekme olarak kalır.
+
+## 2.17.0: Yeni saray haritası ve sekmeli yerler
+
+- **Şehzadenin saray haritası yenilendi**: yapılar artık yalnız çatı değil, karşıdan görünen gerçek binalar; bahçede serviler ve nar ağaçları, talimde vuruşan sipahiler, avluda gidip gelenler var.
+- **Gece harita okunuyor**: ay ışığı mavisi, kapı kapı yanan pencereler, avluda fenerli bekçi. Arada bir bahçenin ağaçları arasından kara bir gölge geçiyor.
+- **Haritada yıldızlar**: o saatte önemli bir işin beklediği yer yıldızla parlar; yere dokununca "Fısıldayan kuyuya in" gibi bekleyen işler yazar. Geceleri bahçeden geçen gölgeye dokunursan sana bir yer gösterir.
+- **Kışın harita karlı**: zemin mavi beyaz, yapılar sıcak renkte kaldığı için kolayca seçiliyor.
+- **Kalabalık yerler sekmelere ayrıldı**: avluda, talimde, ahırda işler telefonda "Yap, Alışveriş, Konuş, Eğlen" başlıklarında duruyor; önemli iş (★) her sekmede görünür.
+
+## 2.16.0: avlularda canlı olaylar
+
+- **Avlularda on iki canlı olay:** köylünün kâğıdı, kaçan karpuzlar, damdaki kedi, dörtnala ulak, uyuyan nöbetçi, yunuslar ve daha fazlası. Görürsen dokun, küçük bir iyilik gelir; on ikisi bitince ödül var.
+- **Anlar defteri:** Has Oda ve avluların anları tek defterde, iki sekmede.
+- **Hassa Mimarları:** süren iş yoksa sayfa doğrudan yapılacak eserlerle açılır.
+
+## 2.15.0: saray dört avlu, sayfalar sekmeli
+
+- **Yeni saray:** saray dört avluya ayrıldı (Divan Avlusu, İç Saray, Dış Avlu, Haliç Kıyısı). Her avluda en çok altı büyük yapı var; altında adı ve ne işe yaradığı yazar.
+- **Kışın da seçilir:** kar artık zemini beyaza boyamaz, yapılar mavi zeminde açıkça görünür.
+- **Kolay dokunma:** yapının bulunduğu bütün alan dokunulabilir. Bir dokunuş seçer, ikincisi içeri girer. Yana kaydırınca avlu değişir, yakınlaştırma durur.
+- **Sekmeli sayfalar:** Devlet, Ordu, Görevler, Hazine, Divan, Halk, Elçiler, Casuslar, Ambar, Ocak, Tersane ve Eyaletler konularına ayrıldı. Geniş ekranda bölümler birlikte görünür.
+- **Her kutuda açıklama:** Devlet ve Ordu kutularının altında ne işe yaradığı birkaç kelimeyle yazar.
+
 ## 2.14.0: Sarayın anları ve hafifleyen sayfalar
 
 - **Sarayın anları:** şehzadenin on iki mekânında kendiliğinden on üç küçük olay olur. Odanın penceresine baykuş konar, mutfaktan tavuk kaçar, babanın kandilleri söner, gece avluda yıldız kayar. Görürsen dokunursun, özelliğin artar; hepsini yaşayana ödül var.

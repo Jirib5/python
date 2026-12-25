@@ -4,6 +4,7 @@ import { _t, isEN } from "./i18n.js";
 import { ek, bas } from "./ek.js";
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
 import { hurryRate, isPremium } from "./premium.js";
+import { simgeSvg } from "./simge.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday, tahtta } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
@@ -103,6 +104,15 @@ export function adHurry() {
 
 // Mekân sahnelerine başka modüllerin eklediği seçenekler: (sc, mekân, here) => seçenek | [seçenekler] | null
 export const sceneExtras = [];
+// Haritadaki yıldızlar (2.17): hangi yerde o an oynanabilecek ★ iş var? → { yer: ["Fısıldayan kuyuya in", …] }. Oyun dakikası değişince yeniden bakılır.
+let yilA = "", yilV = {};
+export function yildizlar(here) {
+  if (tahtta() || !S) return {}; const a = [S.t | 0, S.p.loc, S.p.name || ""].join("|"); if (a === yilA) return yilV; yilA = a; yilV = {};
+  const sc = { menu() {}, leave() {}, setText() {}, setChoices() {}, after() {}, run: async () => null, choices: [], text: "", bak: true };
+  for (const yer in PLACES) { if (PLACES[yer].hours && !isBetween(PLACES[yer].hours[0], PLACES[yer].hours[1])) continue;
+    for (const f of sceneExtras) try { const x = f(sc, yer, here); for (const c of [].concat(x || [])) if (c && !c.disabled && /^\s*★/.test(String(c.text))) (yilV[yer] = yilV[yer] || []).push(String(c.text).replace(/^\s*★\s*/, "")); } catch { /* bu iş yalnız sahnenin içinde sorulabilir */ } }
+  return yilV;
+}
 export const choiceHooks = [];   // seçenekler çizilmeden önce: (sc, liste) => liste (şehzadenin kendi sözleri, huysoz.js)
 export const sceneEnterHooks = [];   // bir mekâna girilince (id) çağrılır
 export const introHooks = [];   // yerin açılış yazısı gösterilmeden önce: (id, yazı) => yazı (şehzadeyi karşılayanın sözü, huyselam.js)
@@ -139,6 +149,21 @@ export function bastanOku() { const sc = R.scene; if (!sc || !sc.dlg) return; as
 export function dialogReset() { bubble.hide(); askOff(); const st = $("story"); if (st) st.classList.remove("dlg", "dlg-play"); }
 // Çıkış sözleri. "Bayram Ağa'ya bırak" (Leave it to…), "Onu yalnız bırak" (Leave him alone) ve "Saat kulesine çık" birer cevaptır, çıkış değil; ★ iş de çıkış olmaz
 const EXIT_RE = /^(?:Ayrıl|Geri|Geri dön|Vazgeç|Kalk|Çık|Cancel|Never mind|Leave|Back|Go back|Get up)$|^Leave the \p{L}+(?: early)?$| and leave$|,\s(?:çık|ayrıl)$|[dt][ae]n(?: \p{L}+)?\s(?:çık|ayrıl|kalk)$/u, cikisMi = c => c.exit !== false && !!(c.exit || EXIT_RE.test(String(c.text)));
+const KUME = { konus: ["konus", _t("Konuş")], oyun: ["zar", _t("Eğlen")], pazar: ["kese", _t("Alışveriş")], is: ["el", _t("Yap")] };
+const OYUN_RE = /mangala|satranç|cirit|koşusu|düello|zar at|bilmece|Karagöz|güreş|ava çık|chess|jereed|\brace|duel|dice|riddle|wrestl|go hunting|\bhunt\b/i, PAZAR_RE = /sandıklarına bak|yüklerine bak|ortak ol|tezgâh|satın al|chests|caravan.s (?:goods|loads|wares)|partner|share in|\bbuy\b/i, KONUS_RE = /konuş|sohbet|sor\b|söyle|ağlıyor|talk|chat|\bask\b|speak|crying/i;
+function grupla(list, dizi, menuMu, hedef) {
+  if (!menuMu || dizi.length < 7 || innerHeight > 520) return null;
+  const tur = c => /^\s*★/.test(String(c.text)) || hedef(c) ? "" : c.kendi || yuzlu(c.text) || KONUS_RE.test(c.text) ? "konus" : OYUN_RE.test(c.text) ? "oyun" : PAZAR_RE.test(c.text) ? "pazar" : "is";
+  let no = dizi.map(([c]) => tur(c)); const say = {}; for (const k of no) if (k) say[k] = (say[k] || 0) + 1;
+  if ((say.pazar || 0) < 2) { no = no.map(k => k === "pazar" ? "is" : k); say.is = (say.is || 0) + (say.pazar || 0); delete say.pazar; }
+  if ((say.oyun || 0) < 2) { no = no.map(k => k === "oyun" ? "is" : k); say.is = (say.is || 0) + (say.oyun || 0); delete say.oyun; }
+  if (say.konus === 1 && !(say.oyun || say.pazar)) { no = no.map(k => k === "konus" ? "" : k); delete say.konus; }
+  const ad = ["is", "pazar", "konus", "oyun"].filter(k => say[k]); return ad.length > 1 && ad.length === Object.values(say).filter(Boolean).length ? { no, say, ad } : null;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ku-ac]"); if (!b) return; e.stopPropagation(); sound("tik"); const k = b.dataset.kuAc; if (R.scene) R.scene.kumAc = k;
+  document.querySelectorAll("#sc-choices [data-ku-ac]").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll("#sc-choices [data-ku]").forEach(x => x.classList.toggle("ku-x", x.dataset.ku !== k));
+});
 export function makeScene(def) {
   const sc = { busy: false, choices: [], text: "", ...def };
   const eski = () => sc.acildi && R.scene !== sc;   // iş sürerken yerden çıkıldıysa geç gelen söz ve seçenekler yeni yere yazılmaz
@@ -193,11 +218,13 @@ export function makeScene(def) {
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye), sonra şehzadenin kendi sözü listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : c.kendi ? 1.5 : 2;
     const dizi = list.map((c, i) => [c, i, sira(c)]).filter(([c]) => !isExit(c)).sort((a, b) => a[2] - b[2]), yarim = dizi.filter(([c]) => !genis(c)); if (yarim.length % 2) tekKalan = yarim[yarim.length - 1][0];
-    const acts = dizi.map(([c, i, s]) => one(c, i, false, s === 1)), exits = [];
+    // Kalabalık yer menüsü sekmelere ayrılır (2.17): Konuş, Eğlen, Yap. ★ ve "Bugün"den gelinen iş her sekmede durur.
+    const kum = grupla(list, dizi, menuMu, hedef), kumAc = kum && (sc.kumAc && kum.ad.includes(sc.kumAc) ? sc.kumAc : kum.ad[0]);
+    const acts = dizi.map(([c, i, s]) => one(c, i, false, s === 1)).map((t, n) => { const k = kum && kum.no[n]; return k ? t.replace('class="b', `data-ku="${k}" class="b${k !== kumAc ? " ku-x" : ""}`) : t; }), exits = [];
     list.forEach((c, i) => { if (isExit(c)) exits.push(one(c, i, true)); });
     // tek çıkış başlığın yanında durur, işlere yer kalır
     const tek = exits.length === 1 && acts.length > 0; $("sc-cik").innerHTML = tek ? exits[0] : "";
-    $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
+    $("sc-choices").innerHTML = (kum ? `<div class="ku-b" role="tablist">${kum.ad.map(k => `<button type="button" role="tab" data-ku-ac="${k}" aria-selected="${k === kumAc}">${simgeSvg(KUME[k][0])}<span>${esc(KUME[k][1])}</span><b>${kum.say[k]}</b></button>`).join("")}</div>` : "") + acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
     katla($("story"), $("sc-narr"), sc.secenek = acts.length, sc.sonuc, sc.cikis = exits.length);
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
     const st = $("story"), last = $("sc-narr").lastElementChild, bz = st.getBoundingClientRect().height / st.offsetHeight || 1;

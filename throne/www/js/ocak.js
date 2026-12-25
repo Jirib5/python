@@ -36,7 +36,7 @@ export const LAWS = [
   { id: "azap", t: _t("Reayadan azap yazımı"), x: _t("Her köyden sefere yaya asker yazılır. Ordunun kaynağı artar, köylü huzursuz olur."), zor: 0.1, k: { reaya: -0.5, asker: 0.2 }, mp: 350 },
   { id: "timar", t: _t("Tımar babadan oğula"), x: _t("Sipahinin oğlu babasının tımarına doğrudan geçer. Sipahi memnun; ama ehliyetsiz ellere toprak düşer."), zor: 0.15, pref: { muhafazakar: -0.1 }, k: { asker: 0.5 }, nizam: -0.03 },
 ];
-const KULLIYE = [
+export const KULLIYE = [
   { id: "cami", t: _t("Cami"), cost: 60, mo: 10 }, { id: "medrese", t: _t("Medrese"), cost: 30, mo: 6 }, { id: "imaret", t: _t("İmaret"), cost: 18, mo: 4 },
   { id: "darussifa", t: _t("Darüşşifa"), cost: 22, mo: 5 }, { id: "hamam", t: _t("Hamam"), cost: 12, mo: 3 },
 ];
@@ -151,7 +151,7 @@ export function ocakMonth(g, R) {
   const K = C.kul;
   if (K && !K.done) {
     const part = KULLIYE.find(x => !K.parts[x.id]);
-    if (part) { K.prog = (K.prog || 0) + (g.y < 1588 ? 1.25 : 1); if (K.prog >= part.mo) { if (k.gold >= scaledCost(g, part.cost)) { k.gold -= scaledCost(g, part.cost); K.parts[part.id] = now; K.prog = 0; logEv(g, _t`Külliye: ${part.t}`, _t`Külliyenin ${part.t.toLowerCase()} bölümü bitti.`, "olay", ["osm"]); } else K.wait = 1; } }
+    if (part) { K.prog = (K.prog || 0) + (g.y < 1588 ? 1.25 : 1); if (K.prog >= part.mo) { const bd = scaledCost(g, part.cost * (K.car || 1)); if (k.gold >= bd) { k.gold -= bd; K.parts[part.id] = now; K.prog = 0; K.wait = 0; logEv(g, _t`Külliye: ${part.t}`, _t`Külliyenin ${part.t.toLowerCase()} bölümü bitti.`, "olay", ["osm"]); } else K.wait = 1; } }
     else { K.done = now; (C.bld[K.p] = C.bld[K.p] || {}).cami = 1; C.bld[K.p].medrese = 1; C.bld[K.p].imaret = 1; U.rel = clamp(U.rel + 8, 0, 100); K.scene = 1; }
   }
   if (K && K.done) { mod(g, "reaya", 0.15); mod(g, "ulema", 0.15); if (K.scene && R.events.filter(e => e.court).length < 2) { K.scene = 0; R.events.push({ court: kulliyeDone(g, K) }); } }
@@ -219,15 +219,7 @@ export function ocakHtml(g) {
     return `<div class="hk-k ok-law${on ? " heir" : ""}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} ${yuzde(Math.round(fetvaChance(g, L) * 100))}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
   }).join("") + `</div>`;
   const K = C.kul;
-  h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3>`;
-  if (!K) h += `<p class="pn-not">${esc(_t`Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam. Yaklaşık ${Math.ceil(KULLIYE.reduce((s, x) => s + x.mo, 0) / (g.y < 1588 ? 1.25 : 1))} ay sürer, toplam ${sayi(KULLIYE.reduce((s, x) => s + scaledCost(g, x.cost), 0))} bin altın tutar. Para her bölüm bitince ödenir; halk ve ulema her ay biraz daha memnun olur.`)}</p><div class="hm-mas">${KUL_CITY.filter(p => g.owner[p] === "osm" && PROV[p]).map(p => b(esc(_t`${KUL_IN[p]} temel at`), "kulliye:" + p)).join("")}</div>`;
-  else {
-    const city = PROV[K.p] ? PROV[K.p].name : K.p;
-    h += `<div class="hk-adl"><b>${esc(city)}</b>${K.done ? ` <em class="hk-lak ok">${esc(_t("Tamamlandı"))}</em>` : ""}<div class="kl-parts">` + KULLIYE.map(x => {
-      const done = K.parts[x.id] != null, cur = !done && !K.done && KULLIYE.find(y => !K.parts[y.id]) === x;
-      return `<span class="kl-p${done ? " ok" : cur ? " cur" : ""}">${esc(x.t)}${cur ? ` <small>${Math.floor(K.prog || 0)}/${x.mo} ${esc(_t("ay"))}${K.wait ? " · " + esc(_t("para bekliyor")) : ""}</small>` : done ? " ✓" : ""}</span>`;
-    }).join("") + `</div><p class="rw-tip">${esc(g.y < 1588 ? _t("Koca Mimar Sinan'ın ekibi çalışıyor; iş hızlı ilerliyor.") : _t("Mimarbaşı ve kalfaları çalışıyor."))}</p></div>`;
-  }
+  h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3><p class="pn-not">${esc(K ? (K.done ? _t("Tamamlandı") : KULLIYE.find(x => !K.parts[x.id]).t) : _t("Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam."))}</p><div class="hm-mas"><button type="button" class="b s" data-rw="kul">${esc(_t("Külliyeye git"))}</button></div>`;
   return h;
 }
 void alivePashas;
