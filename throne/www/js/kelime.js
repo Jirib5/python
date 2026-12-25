@@ -248,6 +248,8 @@ function kenaraKoy(kap) {
   const k = (kap.closest("[role=dialog]") || kap).getBoundingClientRect(), y = kagit.offsetHeight, g = kagit.offsetWidth;
   const rs = kap.closest("#scene") && document.querySelector("#scene .art"), q = rs && rs.offsetParent ? rs.getBoundingClientRect() : null;   // odada: adı ve Ayrıl düğmesini örtmesin, resmin üst köşesine
   if (q && q.width > g + 20 && q.height > y + 60) { const yan = q.width > g + 100; kagit.style.top = Math.max(8, q.top) + (yan ? 8 : 46) + "px"; kagit.style.left = Math.max(10, q.right - g - 10) + "px"; kagit.classList.add("ucsuz"); return; }
+  const pn = kap.closest(".rwc-panel"), pr = pn && pn.getBoundingClientRect();   // divanda: seçenekleri değil, resmin altını kullanır
+  if (pr) { const yan = pr.left > g + 16; if (yan || pr.top > y + 60) { kagit.style.top = (yan ? innerHeight - y - 18 : pr.top - y - 10) + "px"; kagit.style.left = Math.max(10, ((yan ? pr.left : innerWidth) - g) / 2) + "px"; kagit.classList.add("ucsuz"); return; } }
   const bar = document.querySelector("#rw-ust"), tavan = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + 2 : 8;   // padişahlıkta saat ve altın örtülmesin
   const nav = document.querySelector("#rw-nav"), nr = nav && nav.offsetParent ? nav.getBoundingClientRect() : null, taban = nr && nr.width > nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
   const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) { if (nr) { kapat(); const o = oku(); o._ip = Math.max(0, (o._ip || 1) - 1); yaz(); } return; }   // padişahlıkta yer yoksa satırın üstüne konmaz, başka sayfada yeniden denenir

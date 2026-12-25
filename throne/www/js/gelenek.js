@@ -66,7 +66,7 @@ export function gelenekIsle(g, R) {
     if (K.emir && g.y - K.at < SUS) {
       const c = s.ch[K.emir.i];
       if (c && c.t === K.emir.t && !choiceLock(g, c) && !(c.cost && g.c.osm.gold < scaledCost(g, c.cost))) {
-        resolveChoice(g, s, c); (R.satir = R.satir || []).push(s.t + ": " + c.t); continue;
+        resolveChoice(g, s, c); (R.satir = R.satir || []).push(s.t + ": " + c.t); if (g.court.gelnk) { K.son = c.t; K.sonY = g.y; } continue;
       }
     }
     if (K.emir) { K.emir = null; s.x += " " + _t("Dört yıldır aynı usulle yürüyordu; bu yıl yeniden soruyorlar."); }
@@ -80,6 +80,9 @@ export function gelenekIsle(g, R) {
   }
   R.events = kal;
 }
+// Oyuncunun geçen seferki seçimi: kartın üstünde küçük bir işaret olur
+export function usulYaz(g, s, c) { if (s && s.gel && g.court) { const K = kay(g, s.gel); K.son = c.t; K.sonY = g.y; } }
+export const gecenYil = (g, s, c) => { const K = s && s.gel && g && g.court && G(g)[s.gel]; return !!(K && K.son === c.t && g.y - K.sonY === 1); };
 // Seçim yapılınca: "Her yıl böyle olsun" işaretliyse emri yaz
 export function gelenekYaz(g, s, i, r) {
   if (!s || !s.gel || !s.gelSor || i >= s.gelN || (r && (r.next || r.gameover))) return false;

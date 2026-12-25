@@ -35,6 +35,21 @@ export function baskiMonth(g) {
 const CARE = { hazine: () => _t("Masrafı gelirin altında tut."), akce: () => _t("Akçenin ayarıyla oynama."), timar: () => _t("Toprağı sipahide bırak."), ocak: () => _t("Ulufeyi vaktinde öde."), celali: () => _t("Vergiyi hafiflet, yolları tut."), saray: () => _t("Veliahtı erken seç."), cephe: () => _t("İki cephede birden savaşma.") };
 const SEBEP = { hazine: () => _t("Hazine boşaldı"), akce: () => _t("Akçe değerini yitirdi"), timar: () => _t("Tımar düzeni çözüldü"), ocak: () => _t("Ocak baş kaldırdı"), celali: () => _t("Anadolu isyana kalktı"), saray: () => _t("Saray içten çürüdü"), cephe: () => _t("Çok cephede savaşıldı") };
 export const cokusSebep = g => { const B = (g.court && g.court.baski) || {}; return Object.keys(BASKI).map(k => [k, Math.max(B[k] || 0, clamp(BASKI[k][2](g), 0, 100))]).sort((a, b) => b[1] - a[1]).slice(0, 3); };
+// ---------- karar izi: devlete en çok zarar veren kararlar akılda kalır, çöküşte adıyla söylenir
+export const izOlc = g => { const C = g.court, i = Math.max(1, incomeBase(g, "osm")); return C ? { nizam: C.nizam || 0, ocak: (C.disiplin || 0) * 0.5, celali: -(g.c.osm.unrest || 0) * 80, saray: -(C.plot || 0) * 0.5, hazine: (g.c.osm.gold - (C.debt || 0)) / i * 2 } : null; };
+const IZ_I = { nizam: "⚖", ocak: "🛡", celali: "🔥", saray: "🕯", hazine: "🪙" };
+export function izYaz(g, s, c, once, vezir) {
+  const son = once && izOlc(g); if (!son || !s || !c || !s.t || !c.t) return;
+  let v = 0, k = "nizam", d = 0; for (const x in son) { const f = son[x] - once[x]; v += f; if (f < d) { d = f; k = x; } }
+  if (v > -3) return;
+  const L = g.court.izler || (g.court.izler = []); L.push({ y: g.y, t: s.t, c: c.t, v: Math.round(v * 10) / 10, k, ...(vezir ? { z: 1 } : {}) });
+  if (L.length > 16) { const now = g.y; L.sort((a, b) => (a.v * Math.pow(0.9, now - a.y)) - (b.v * Math.pow(0.9, now - b.y))); L.length = 12; }
+}
+export function izler(g) {
+  const gor = new Set(); return ((g.court && g.court.izler) || []).filter(x => g.y - x.y <= 12).sort((a, b) => a.v - b.v).filter(x => !gor.has(x.t) && gor.add(x.t)).slice(0, 3).sort((a, b) => a.y - b.y);
+}
+const izSade = t => { const s = String(t).replace(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u, ""), i = s.indexOf(": "); return i > 6 ? s.slice(0, i) : s; };
+const izHtml = g => { const L = izler(g); return L.length ? `<div class="yr-z"><b>${esc(_t("Bunu hızlandıran kararlar"))}</b>${L.map(x => `<p><time>${x.y}</time><i>${IZ_I[x.k]}</i><span>${esc(x.t)}<em>${esc(izSade(x.c))}${x.z ? " · " + esc(_t("sadrazam verdi")) : ""}</em></span></p>`).join("")}</div>` : ""; };
 const enAgir = g => { const B = g.court.baski || {}; const k = Object.keys(B).sort((a, b) => B[b] - B[a])[0]; return k && B[k] >= 42 ? k : null; };
 
 // ============================================================ yıllık ölçüm
@@ -80,10 +95,14 @@ const CSS = `
 #yr .yr-q i{font-size:44px;line-height:1;font-style:normal}#yr .yr-q b{font-size:20px;line-height:1.1}
 #yr .yr-q u{width:100%;height:9px;border-radius:9px;background:#120508;overflow:hidden;text-decoration:none}#yr .yr-q s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e0913a,#e0402a)}
 #yr .yr-q small{font-size:16px;line-height:1.2;color:#e8d2a4}
+#yr .yr-z{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;margin:0 0 14px;text-align:left;animation:yrs .5s 1.5s both}
+#yr .yr-z>b{grid-column:1/-1;font-size:18px;color:#ffdba0;text-align:center}
+#yr .yr-z p{margin:0;display:flex;gap:7px;align-items:baseline;font-size:16px;line-height:1.2}#yr .yr-z time{color:#e0a060;font-weight:700}#yr .yr-z i{font-style:normal}#yr .yr-z em{display:block;color:#e8d2a4;font-size:15px}
 #yr .yr-c button{width:min(100%,340px)}
 @keyframes yrs{from{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion:reduce){#yr,#yr .yr-q>div{animation:none}}
-@media (orientation:portrait){#yr .yr-q{grid-template-columns:1fr}#yr .yr-g{height:150px}#yr{grid-template-columns:1fr;grid-template-rows:44% 1fr}#yr .yr-s{gap:18px;padding-left:max(16px,env(safe-area-inset-left))}}
+@media (max-height:380px) and (orientation:landscape){#yr .yr-c{padding:4px}#yr .yr-c h2{margin:0 0 4px;font-size:25px}#yr .yr-q{margin-bottom:6px}#yr .yr-q>div{padding:7px 8px;gap:4px}#yr .yr-q i{font-size:28px}#yr .yr-q b{font-size:17px}#yr .yr-q small{font-size:14.5px}#yr .yr-z{margin-bottom:7px;gap:2px 12px}#yr .yr-z>b{font-size:16px}#yr .yr-z p{font-size:14.5px;line-height:1.1}#yr .yr-z em{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#yr,#yr .yr-q>div,#yr .yr-z{animation:none}}
+@media (orientation:portrait){#yr .yr-q,#yr .yr-z{grid-template-columns:1fr}#yr .yr-g{height:150px}#yr{grid-template-columns:1fr;grid-template-rows:44% 1fr}#yr .yr-s{gap:18px;padding-left:max(16px,env(safe-area-inset-left))}}
 `;
 let cur = null;
 export const raporOn = () => !!cur;
@@ -92,7 +111,7 @@ export function raporKapat() { if (!cur) return; const c = cur; cur = null; c.ko
 export function cokusAc(g) {
   if (cur) raporKapat(); stil();
   const L = cokusSebep(g), kok = document.createElement("div"); kok.id = "yr"; kok.className = "cok"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-modal", "true"); kok.setAttribute("aria-label", _t("Neden çöktü?"));
-  kok.innerHTML = `<div class="yr-c"><h2>${_t("Neden çöktü?")}</h2><div class="yr-q">${L.map(([k, v], i) => `<div style="--g:${0.3 + i * 0.35}s"><i>${BASKI[k][0]}</i><b>${esc(SEBEP[k]())}</b><u><s style="width:${Math.max(8, Math.round(v))}%"></s></u><small>${esc(CARE[k]())}</small></div>`).join("")}</div><button type="button">${_t("Devam")}</button></div>`;
+  kok.innerHTML = `<div class="yr-c"><h2>${_t("Neden çöktü?")}</h2><div class="yr-q">${L.map(([k, v], i) => `<div style="--g:${0.3 + i * 0.35}s"><i>${BASKI[k][0]}</i><b>${esc(SEBEP[k]())}</b><u><s style="width:${Math.max(8, Math.round(v))}%"></s></u><small>${esc(CARE[k]())}</small></div>`).join("")}</div>${izHtml(g)}<button type="button">${_t("Devam")}</button></div>`;
   document.body.appendChild(kok); sound("story");
   return new Promise(bitti => { const key = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); raporKapat(); } }; cur = { kok, bitti, key }; addEventListener("keydown", key, true); const b = kok.querySelector("button"); b.onclick = () => { sound("click"); raporKapat(); }; b.focus({ preventScroll: true }); });
 }

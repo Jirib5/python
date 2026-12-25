@@ -630,6 +630,7 @@ function processEvents() {
     if (e.court) sah.push({ s: e.court, k: e.src }); else if (e.ask) q.push({ ev: e }); else hab.push("📜 " + e.t);   // karar istemeyen tarih olayı tek satırlık haberdir
   }
   if (G.court) { const r = aylikIsler(G, sah); hab.unshift(...r.haber); if (r.son && r.son.died) return reignEnd(); }
+  for (const x of res.satir || []) hab.push("📜 " + x);   // "her yıl böyle olsun" denen işler sessizce değil, tek satırla yürür
   for (const x of hab.slice(0, 2)) toast(x, 3400);
   for (const a of res.asks) q.push({ ask: a });
   U.evQ = q;

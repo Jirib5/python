@@ -103,7 +103,7 @@ export function registerGrads(g) {
 // ---------- kurulum
 // Her saltanat kendi hesabıyla anılır: başında kaç şehir, kaç zafer vardı. Hanedanla devam edince sıfırlanır.
 export function devirBasi(g, C = g.court) {
-  const s = g.stats || {}; C.bas = { sehir: sehirSay(g), won: s.won || 0, lost: s.lost || 0 }; C.zehir = 0; C.panzehir = 0; C.ferah = 0; C.kurtar = 0; C.sonu = null;
+  const s = g.stats || {}; C.bas = { sehir: sehirSay(g), won: s.won || 0, lost: s.lost || 0 }; C.zehir = 0; C.panzehir = 0; C.ferah = 0; C.kurtar = 0; C.sonu = null; C.izler = [];
 }
 export const sehirSay = g => Object.values(g.owner).filter(o => o === "osm").length;
 // Saltanatın toprak kazancı haritadan sayılır (asilerden geri dönen ya da sulhla verilen şehirler de hesaba girer)
@@ -684,14 +684,14 @@ const niyetSec = g => {
 function niyetScene(g) {
   const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
   const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam, rusvet: g2.court.rusvet, disiplin: g2.court.disiplin, debt: g2.court.debt, pres: k.pres } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
-  return { bg: "divan", t: _t("Yılın niyeti"), x: _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")]] : [],
+  return { bg: "divan", t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, _t("Bir yıl kısa, padişahım. Tek bir işe yüklenin.")]] : [],
     ch: niyetSec(g).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
 }
 function niyetMonth(g, R) {
   const C = g.court, N = C.niyet;
   if (g.m === 11 && N && N.y === g.y && !N.done) {
     N.done = 1;
-    const ok = NIYET[N.id].ok(g, N.s);
+    const ok = NIYET[N.id].ok(g, N.s); N.tuttu = ok ? 1 : 0;
     if (ok) { fx.pres(g, 6); C.nizam = clamp(C.nizam + 2, 0, 100); }
     else fx.pres(g, -3);
     const sd = C.sadr && pasha(g, C.sadr) ? C.sadr : null;

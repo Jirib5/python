@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.11.0: Çöküş kendi kararlarını söylüyor
+
+- **Çöküş kendi kararlarını söylüyor:** "Neden çöktü?" ekranında devlete en çok zarar veren üç karar yılı, olayı ve seçilen yoluyla çıkıyor. Kararı sadrazam verdiyse o da yazıyor.
+- **Geçen yılki kararın işaretli:** Her yıl gelen işlerde geçen yıl seçtiğin yolun köşesinde kum saati var.
+- **Yılın niyeti hatırlıyor:** Ocakta sorarken geçen yılki niyetin tutup tutmadığını söylüyor.
+- **Usul sessiz yürümüyor:** "Her yıl böyle olsun" denen iş yapılınca tek satırlık haber geliyor (eskiden hiç görünmüyordu).
+- **Kelime ipucu:** Divanda seçeneklerin, Görevler'de satırların üstünü örtmüyor.
+
 ## 2.10.0: 13 son açık, denge ve son tabloları
 
 - **13 sonun 13'ü de açık:** Sürgün padişah, Kapalı köşk ve Kanun işledi sonlarına ulaşılamıyordu. Artık her birinin kendi yolu var: kayığa binmek, damda yakalanmak, Murad'ın kapıya gelmesi.

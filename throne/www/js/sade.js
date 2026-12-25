@@ -7,6 +7,7 @@ import { _t } from "./i18n.js";
 import { esc, num1 } from "./util.js";
 import { PROV } from "./world.js";
 import { income, upkeep, armyTotal, fleetTotal, fmtN, ownedBy } from "./realm.js";
+import { izOlc, izYaz } from "./rapor.js";
 import { resolveChoice, choiceLock, scaledCost, alivePashas, reignYear, reignMonths, niyetLine, whoName } from "./court.js";
 import { ajanda } from "./ajanda.js";
 import { gidisat } from "./iz.js";
@@ -53,7 +54,7 @@ export function sadrazama(g, it) {
   for (let i = 0; s && i < 6; i++) {
     const c = vezirSec(g, s, 1); if (!c) break;
     if (!ilk) ilk = c.t; if (bos(c)) break;
-    const r = resolveChoice(g, s, c); if (r.died || r.gameover) { son = r; break; } s = r.next;
+    const iz = izOlc(g), r = resolveChoice(g, s, c); izYaz(g, s, c, iz, 1); if (r.died || r.gameover) { son = r; break; } s = r.next;
   }
   if (!haber(it.s)) { const H = bekleyen(g).halletti; H.unshift({ i: yer(it.k)[0], t: it.s.t, c: ilk }); if (H.length > 6) H.length = 6; }
   return son;
