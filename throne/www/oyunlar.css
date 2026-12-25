@@ -410,3 +410,6 @@ body:has(.bov) #ticker { visibility: hidden; }
 @keyframes krt-in { from { opacity: 0; } }
 /* Kuralların altında duran "Kapat": yazı düğmenin yanından ve altından sızmaz */
 .sbil .b { box-shadow: 0 0 0 100vmax #f6ead0; clip-path: inset(-8px -100vmax -40px); z-index: 1; }
+/* yan pencere açıkken kutular daralır: sütun azalır, yazı kesilmez (2.22) */
+.saltanat #rw-sayfa .bl-g .sd-c { width: 100%; min-height: 92px; }
+@media (orientation: landscape) and (min-width: 1000px) and (max-width: 1240px) { .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g .sd-iz { grid-template-columns: repeat(2, minmax(0, 1fr)); } .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g:not(.n4) .sd-iz { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
