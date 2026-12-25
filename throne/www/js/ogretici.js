@@ -1,5 +1,5 @@
 // Öğretici (1.27): anlatmaz, yaptırır. Rehber kişi konuşur; oyuncu ilk işini baştan sona kendi eliyle bitirir:
-//   Gör (Bugün) → Git (Saray haritası) → Yap (bir iş seç). Ekranın geri kalanı kararır, dokunulacak yerde parmak durur.
+//   Git (Saray haritası) → Yap (bir iş seç); ilk sahneye beş dokunuşta varılır. Ekranın geri kalanı kararır, dokunulacak yerde parmak durur.
 // "Dokun" adımlarında yalnız gösterilen yer ve rehberin kartı çalışır. Yol ve sohbet sürerken rehber çekilir, saat akar; sonra geri gelir.
 // Yeni oyunda bir kez açılır; Ayarlar'dan yeniden açılabilir. Saltanatın ilk günü aynı düzenle kendi adımlarını gösterir.
 import { _t } from "./i18n.js";
@@ -10,6 +10,7 @@ import { placeBlock } from "./sim.js";
 import { mapRect } from "./map.js";
 import { talkerCanvas } from "./talker.js";
 import { bubble } from "./scenes.js";
+import { callout } from "./callout.js";
 
 const $ = id => document.getElementById(id);
 const ADIM = () => [["👁", _t("Gör")], ["🧭", _t("Git")], ["✋", _t("Yap")]];
@@ -21,18 +22,16 @@ const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
 const SEHZADE = () => {
   const ad = (S && S.p && S.p.name) || "", yap = !R.scene && S && S.p.loc !== "anne" && S.p.state === "uyanik" && !placeBlock("anne");
   const uc = buyuk([["👁", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
-  const son = { card: true, last: true, ph: 3, t: _t("İşte bu kadar!"), x: _t("Gör, git, yap. Gerisi senin elinde, şehzadem."), extra: buyuk([["✦", _t("Görevler"), _t("Ne yapacağını bilemezsen")], ["☀", _t("Bugün"), _t("Kaçırılmayacak işler")], ["⚙", _t("Ayarlar"), _t("Bu rehber orada")]]) };
-  const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Sarayda her gün üç adımdır. İlkini birlikte yapalım."), extra: uc };
-  const gor = [{ sel: "#s-bugun .evl", hazir: () => { if (!acik("#s-bugun .evl")) document.querySelector('#nav [data-tab="bugun"]').click(); }, ph: 0, t: _t("Bugün sarayda"), x: _t("Güne hep buradan başla. ★ olanları kaçırma.") }];
+  const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Eylül 1566, Kütahya. Babanın sancağında on altı yaşında bir şehzadesin."), extra: uc };
   const harita = { sel: '#nav [data-tab="saray"]', click: true, ph: 1, t: _t("Git"), x: yap ? _t("Annen seni görmek istiyor. Haritayı aç.") : _t("Bir yere gitmek için haritayı aç.") };
-  if (!yap) return [bas, ...(R.scene ? [] : [...gor, harita, { sel: "#map", ph: 1, t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Orada yapabileceğin işler çıkar.") }]), son];
-  return [bas, ...gor, harita,
+  if (!yap) return [bas, ...(R.scene ? [] : [harita, { sel: "#map", ph: 1, t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Orada yapabileceğin işler çıkar."), last: true }])];
+  return [bas, harita,
     { sel: "#map", rect: () => mapRect("anne", $("map")), tap: () => { const c = document.querySelector('[data-act="sel"][data-arg="anne"]'); if (c) c.click(); }, click: true, ph: 1, t: _t("Annenin dairesi"), x: _t("Gideceğin yere dokun.") },
     { sel: '#map-panel [data-act="go"]', click: true, ph: 1, t: _t("Yola çık"), x: _t("Yol da zaman alır: üç dakika.") },
-    { dur: () => S.p.loc === "anne" && bosta() && acik('#sc-choices [data-choice="0"]'), sel: '#sc-choices [data-choice="0"]', click: true, ph: 2, t: _t("Yap"), x: _t("Bir iş seç. Ne kadar süreceği yanında yazar.") },
-    { dur: () => bosta() && !bubble.active() && acik("#stat"), sel: "#stat", ph: 2, t: _t("Hâlin"), x: _t("İş yaptıkça yorulursun. Yemek ve uyku seni toparlar.") },
-    son];
+    { dur: () => S.p.loc === "anne" && bosta() && acik('#sc-choices [data-choice="0"]'), sel: '#sc-choices [data-choice="0"]', click: true, ph: 2, t: _t("Yap"), x: _t("Bir iş seç. Ne kadar süreceği yanında yazar.") }];
 };
+// Rehber bitince pencere çıkmaz: oyuncu işine devam eder, sahneden çıktığında tek bir şerit iner
+const SON = () => callout({ kind: "new", kicker: _t("Gerisi senin elinde"), title: _t("Bugün ne yapsam?"), text: _t("★ olan işleri kaçırma. Takılırsan Görevler'e bak.") });
 export const SALTANAT = () => [
   { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Sekmeler"), _t("Saray, ordu, devlet")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Ötekileri sadrazama bırakabilirsin.") },
@@ -85,7 +84,7 @@ export function startTutorial(o = {}) {
   root.innerHTML = `<div class="og-catch"></div><div class="og-hole"></div><div class="og-ring"></div><div class="og-el" aria-hidden="true">👆</div><div class="og-tip"></div>`;
   document.body.appendChild(root);
   const wasPaused = R.paused; R.paused = true; document.body.classList.add("og-on");
-  st = { i: 0, steps: o.adimlar || SEHZADE(), kisi: o.kisi || "ferhad", ad: o.ad || (CHAR.ferhad && CHAR.ferhad.name) || "", yol: !o.adimlar, root, wasPaused, done: o.done };
+  st = { i: 0, steps: o.adimlar || SEHZADE(), kisi: o.kisi || "ferhad", ad: o.ad || (CHAR.ferhad && CHAR.ferhad.name) || "", yol: !o.adimlar, root, wasPaused, done: o.done || (o.adimlar ? null : SON) };
   root.querySelector(".og-catch").addEventListener("click", ev => {
     const s = st.steps[st.i], r = s.click && hedef(s);
     if (r && ev.clientX >= r.left - 8 && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8 && ev.clientY <= r.bottom + 8) return bas(s);

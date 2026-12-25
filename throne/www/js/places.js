@@ -1175,7 +1175,9 @@ SCENES.sifahane = () => {
     else out.push(_t("\"Böyle devam et. Ölçülü ye, ölçülü uyu; hekime az uğrayan uzun yaşar.\""));
     const word = p.health >= 85 ? "iyi" : p.health >= 60 ? "orta" : _t("zayıf");
     journal(_t("Hekim muayene etti: sağlığın ") + word + ".", "beden", ["saglik"]);
-    sc.after(_t("Hekim bileğini tutup nabzını sayıyor, dilini, gözlerinin akını yokluyor.\n\n") + out.join(" ") + _t("\n\nDurum: Sağlık ") + Math.round(p.health) + _t(" · Beden yorgunluğu ") + Math.round(p.physical) + _t(" · Zihin yorgunluğu ") + Math.round(p.mental), r);
+    const bas = [_t("Hekim bileğini tutup nabzını sayıyor, dilini, gözlerinin akını yokluyor.\n\n"), _t("Hekim seni pencerenin ışığına çeviriyor, göz kapağını kaldırıyor, sonra bileğini bulup sessizce sayıyor.\n\n"), _t("Hekim ellerini gül suyuyla yıkıyor. Kulağını sırtına dayayıp \"Derin soluk al\" diyor, bekliyor, başını sallıyor.\n\n"), _t("\"Yine mi siz, şehzadem?\" Hekim gülümseyerek minderi gösteriyor, iki parmağını nabzına koyuyor.\n\n")];
+    addCounter("muayene_n"); const kac = S.w.counters.muayene_n || 1;
+    sc.after(bas[kac < 2 ? 0 : 1 + kac % 3] + out.join(" ") + "\n\n" + _t`(Sağlık ${Math.round(p.health)} · Beden yorgunluğu ${Math.round(p.physical)} · Zihin yorgunluğu ${Math.round(p.mental)})`, r);
   }
   function syrup() {
     setFlag("surup");

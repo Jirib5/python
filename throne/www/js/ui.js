@@ -190,7 +190,7 @@ const SCREENS = {
     const pct = tahtPct();
     const qc = hooks.questCard ? hooks.questCard() : "";
     return tabs + qc
-      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Yeni görev gelince burada görünür."), "muted"), "wide chap"))
+      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Sarayda bir iş yap, ilk görevin hemen gelir. Annen, baban ve hocan seni bekliyor."), "muted") + row(btn(_t("Haritayı aç"), "tab", "saray", { main: 1 })), "wide chap"))
       + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide");
   },
   carsi() {

@@ -10,7 +10,7 @@ export function katla(st, nr, secenek, sonuc, cikis) {   // cikis: yalnız "Avlu
   const SIKI = ["siki", "siki2", "siki3"]; st.classList.remove(...SIKI);   // önce aralıklar daralır (yan telefonda başlık da kalkar), yetmezse yazı küçülür, o da yetmezse sofradaki yüz kartları kalkar, uzun söz cevapları ikişer dizilir
   if ((secenek || cikis) && (yan || innerWidth <= 600)) for (const k of SIKI) { if (!tasar()) break; const boy = st.scrollHeight; st.classList.add(k); if (st.scrollHeight > boy) st.classList.remove(k); }
   if (!secenek || innerHeight >= 520 || ps.length < 2) return;
-  const sinir = st.clientHeight - (nr.getBoundingClientRect().top - st.getBoundingClientRect().top + st.scrollTop) - PAY;
+  const z = st.getBoundingClientRect().height / st.offsetHeight || 1, sinir = st.clientHeight - ((nr.getBoundingClientRect().top - st.getBoundingClientRect().top) / z + st.scrollTop) - PAY;   // z: büyük ekranda #app büyütülür
   if (nr.offsetHeight <= sinir) return;
   nr.classList.add("kis");
   for (let i = 0; i < ps.length - 1 && nr.offsetHeight > sinir; i++) {

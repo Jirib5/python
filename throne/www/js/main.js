@@ -145,7 +145,7 @@ function startNew(given) {
   if (R.scene) closeScene();
   newGame(given, secilenZorluk()); hooks.tahtAdla();
   showTab("bugun");
-  R.preview = true; setTimeout(() => showPreview(99), 700);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
+  R.preview = true; setTimeout(() => showPreview(99), 300);   // öngösterim kartları açılışta gösterilmez (ekran rehberi yeterli); Ayarlar'dan izlenebilir
 }
 
 const ACTIONS = {
@@ -548,7 +548,7 @@ function hideTitle() {
     if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && S.p.loc === "oda" && !R.travelling) showIhsan("sehzade"); else if (tries++ < 20) setTimeout(t, 2500); }; setTimeout(t, 1500); }
   // yeni oyunda ekran rehberi: giriş pencereleri kapanınca bir kez açılır
   if (S && !S.w.ogretici && dayIndex() === 0) { let n = 0; const go = () => { if (!S || !$("title").hidden || S.w.ogretici) return;
-    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 1200); }
+    if ($("modal").hidden && !R.hold && !R.preview && !(R.scene && R.scene.busy) && !tutorialOn()) { S.w.ogretici = 1; startTutorial(); } else if (n++ < 120) setTimeout(go, 1000); }; setTimeout(go, 750); }
 }
 $("t-cont").addEventListener("click", () => { sound("click"); hideTitle(); });
 // Dili oyuncu kendisi seçtiyse (başlıktaki düğme, Ayarlar) yeni oyunda bir daha sorulmaz

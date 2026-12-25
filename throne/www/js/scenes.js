@@ -199,10 +199,10 @@ export function makeScene(def) {
     $("sc-choices").innerHTML = acts.join("") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
     katla($("story"), $("sc-narr"), sc.secenek = acts.length, sc.sonuc, sc.cikis = exits.length);
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
-    const st = $("story"), last = $("sc-narr").lastElementChild;
-    const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
+    const st = $("story"), last = $("sc-narr").lastElementChild, bz = st.getBoundingClientRect().height / st.offsetHeight || 1;
+    const fits = last && (last.getBoundingClientRect().bottom - st.getBoundingClientRect().top) / bz + st.scrollTop <= st.clientHeight - 60;
     if (last && !fits && list.length) {   // her şey sığıyorsa (ya da seçenek yoksa: mini oyun) başlıktan başla; sığmıyorsa yeni yazının başına git
-      const y = st.scrollTop + last.getBoundingClientRect().top - st.getBoundingClientRect().top - 16;
+      const y = st.scrollTop + (last.getBoundingClientRect().top - st.getBoundingClientRect().top) / bz - 16;
       st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
     } else st.scrollTop = 0;
   };

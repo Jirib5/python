@@ -35,6 +35,7 @@ function chapterOne() {
   const S0 = S.w.counters;
   if (S0.bolum1_acilis) return;
   S0.bolum1_acilis = 1;
+  if (!S.w.ogretici) return;   // rehber birazdan açılacak: aynı şeyi iki pencere söylemesin
   hooks.story(_t("Birinci bölüm: Kütahya'da bir güz"),
     _t("Eylül 1566. Kütahya sarayında on altı yaşında bir şehzadesin. Baban Şehzade Selim burada sancakbeyi; annen iç sarayda, senin her adımını bilir.\n\nSarayı tanı, insanlarını tanı. Bugün öğrendiğin her şey bir gün işine yarayacak."));
 }
