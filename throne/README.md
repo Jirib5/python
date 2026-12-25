@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.24.0: Kara mühürlü mektuplar, hızlı açılış
+
+- **Kara mühürlü mektuplar:** İlk sabah odanın kapısının altından bir mektup kayıyor. Beş mektup, beş gizli yazı: mum ısısıyla çıkan yazı, ters yazı ve ayna, delikli çark, fenerle duvarda birleşen gölge, imza. Son mektubu yazanın kim olduğu bir sır; cevabı 1579'da, tahttaki masanda bekliyor.
+- **Oyun daha çabuk açılıyor:** İlk indirme üçte bir küçüldü (1,69 MB yerine 1,11 MB). Padişahlık, oyun açıldıktan sonra arka planda iniyor.
+- **Düzeltildi:** Gece sırlarının haber kartındaki "Git" düğmesi oraya varınca oyunu kendiliğinden açmıyordu; artık on beş sırda da açıyor.
+
 ## 2.23.0: Yıllık işler oyunla, fasıl kapanışı
 
 - **Yıllık işler artık oyunla geliyor:** Surre kervanını kuyudan kuyuya sen götürüyorsun, Mısır'ın dolu sandığını gözünle takip ediyorsun, arzuhaldeki sahte mühürleri buluyorsun, Nemçe altınlarının kırpığını yakalıyorsun. Bir yıl oyun, bir yıl yeni bir durum.

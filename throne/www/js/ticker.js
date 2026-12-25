@@ -2,16 +2,16 @@
 // Kese dolunca şıngırtı, boşalınca tok bir düşüş; itibar ve nizam yükselince çıkan, düşünce inen bir ton.
 // Ses kapalı oynayan da köşedeki küçük işaretten anlar. Aynı türden peş peşe değişiklikler tek işarette toplanır.
 import { S } from "./state.js";
-import { REALM_TEST } from "./realmui.js";
+import { TAHT } from "./tahtkapi.js";
 import { sfx } from "./audio.js";
 
 const WATCH = [
   // [anahtar, okuyucu, simge, artış sesi, düşüş sesi, en küçük fark]
   ["akce", () => S && S.w ? S.w.akce : null, "🪙", "kese", "harca", 1],
   ["itibar", () => S && S.w ? S.w.itibar : null, "✪", "yuksel", "dus", 1],
-  ["gold", () => { const G = REALM_TEST.G; return !(REALM_TEST.U && REALM_TEST.U.montage) && G && G.c && G.c.osm && !G.over ? G.c.osm.gold : null; }, "🪙", "kese", "harca", 1],
-  ["nizam", () => { const G = REALM_TEST.G; return !(REALM_TEST.U && REALM_TEST.U.montage) && G && G.court && G.court.nizam != null ? Math.round(G.court.nizam) : null; }, "⚖", "yuksel", "dus", 1],
-  ["pres", () => { const G = REALM_TEST.G; return !(REALM_TEST.U && REALM_TEST.U.montage) && G && G.c && G.c.osm ? Math.round(G.c.osm.pres || 0) : null; }, "👑", "yuksel", "dus", 1],
+  ["gold", () => { const G = TAHT.G; return !(TAHT.U && TAHT.U.montage) && G && G.c && G.c.osm && !G.over ? G.c.osm.gold : null; }, "🪙", "kese", "harca", 1],
+  ["nizam", () => { const G = TAHT.G; return !(TAHT.U && TAHT.U.montage) && G && G.court && G.court.nizam != null ? Math.round(G.court.nizam) : null; }, "⚖", "yuksel", "dus", 1],
+  ["pres", () => { const G = TAHT.G; return !(TAHT.U && TAHT.U.montage) && G && G.c && G.c.osm ? Math.round(G.c.osm.pres || 0) : null; }, "👑", "yuksel", "dus", 1],
 ];
 const last = {}, pend = {};
 let box = null;
