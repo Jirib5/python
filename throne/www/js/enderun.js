@@ -5,6 +5,7 @@ import { kapali, satir, bedel, mbar } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, registerGrads, ENDERUN_ETH, PASHAS } from "./court.js";
 import { esc, clamp, num1 } from "./util.js";
+import { cikmaSahne, devamSahne } from "./cikma.js";
 
 const roll = p => Math.random() < p;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -44,6 +45,8 @@ function newPupil(g, E, L = []) {
     cur: { siyaset: rnd(1, 3), sevk: rnd(1, 3), deniz: rnd(1, 2.5) }, has: false };
   E.pupils.push(p); return p;
 }
+// aynı sahne on beş yıl dolmadan yinelenmez; arada kısa haber çıkar
+const taze = (g, E, k) => { const L = E.cs || (E.cs = {}); if (L[k] && g.y - L[k] < 15) return false; L[k] = g.y; return true; };
 function graduate(g, E, p, R) {
   const C = g.court, now = monthIdx(g), id = "e_" + p.id;
   const st = k => clamp(Math.round(p.cur[k]), 2, 10);
@@ -53,14 +56,15 @@ function graduate(g, E, p, R) {
   const sad = clamp(62 + (p.has ? 18 : 0) + (p.huy === "sadik" ? 14 : p.huy === "hirsli" ? -14 : 0) + rnd(-6, 8), 40, 95);
   const beard = pick(["#2a1a10", "#3a2414", "#4a3020", "#5a3a20", "#1a1410", "#6a4a2a"]);
   const d = { id, nm: p.nm, eth: p.eth, foc: p.foc, has: p.has, born: g.y - age, from: g.y, die: [dy, dm, _t("yaşlılık")],
-    sevk: st("sevk"), siyaset: st("siyaset"), deniz: st("deniz"), sad: Math.round(sad), enderun: 1,
+    sevk: st("sevk"), siyaset: st("siyaset"), deniz: st("deniz"), sad: Math.round(sad), enderun: 1, huy: p.huy, dv: p.huy ? now + 18 + Math.floor(Math.random() * 24) : 0,
     look: { robe: pick(["#3d5a44", "#4a2c5a", "#24427a", "#6a3a22", "#2a5a5a", "#5a4a2a", "#7a2a22", "#1f4a5a"]), beard, beardLen: rnd(0.3, 0.8), hat: "kallavi", fur: pick(["#5a3a22", "#3a2a1a", "#6a4a2e"]), mustache: roll(0.6) } };
   E.grads.push(d); E.pupils = E.pupils.filter(x => x !== p);
   registerGrads(g);
   C.p[id] = { alive: true, up: true, sevk: d.sevk, siyaset: d.siyaset, deniz: d.deniz, sad: d.sad, dieAt, cause: d.die[2], saved: 0, guv: d.sad, say: 55 + (p.has ? 10 : 0), sev: 50 + (p.has ? 15 : 0) };
   const P = PASHAS[id];
   logEv(g, _t("Enderun'dan çıkış: ") + P.short, P.name + _t` kubbe veziri olarak divana girdi (sevk ${d.sevk}, siyaset ${d.siyaset}, deniz ${d.deniz}).`, "olay", ["osm"]);
-  if (R && R.events) R.events.push({ court: { bg: "divan", t: _t("Enderun'dan bir vezir"), who: [id],
+  const oz = R && R.events && p.huy && taze(g, E, "c" + p.huy) ? cikmaSahne(p.huy, g, id, P.short) : null; if (oz) R.events.push({ court: oz });
+  else if (R && R.events) R.events.push({ court: { bg: "divan", t: _t("Enderun'dan bir vezir"), who: [id],
     x: P.name + _t` Enderun'daki yıllarını bitirdi ve vezirlik tuğu aldı. ${P.bio}\n\nSevk ${d.sevk} · siyaset ${d.siyaset} · deniz ${d.deniz}. Artık divanda bir makam bekliyor.`,
     ch: [{ t: _t("Hayırlı olsun"), main: true, fx: g => { fx.sad(g, id, 3); return _t("Yeni vezir eteğini öptü ve divandaki yerini aldı."); } }] } });
   return P;
@@ -70,6 +74,7 @@ export function enderunMonth(g, R) {
   const E = ensureEnd(g), now = monthIdx(g);
   if (E.kaf && now >= E.kaf.son) { for (let i = 0; i < E.kaf.al && E.pupils.length < MAXP; i++) mektebeAl(g, E, E.kaf.L.splice(Math.floor(Math.random() * E.kaf.L.length), 1)[0]); E.kaf = null; }
   if (now >= E.next) { kafileKur(g, E); E.next = now + 12; }
+  const dv = E.grads.find(d => d.dv && now >= d.dv); if (dv && R && R.events) { dv.dv = 0; const P = C.p[dv.id]; if (P && P.alive && PASHAS[dv.id] && taze(g, E, "d" + dv.huy)) { const s = devamSahne(dv.huy, g, dv.id, PASHAS[dv.id].short); if (s) R.events.push({ court: s }); } }
   const boost = now - E.ihsan < 12 ? 1.25 : 1;
   for (const p of E.pupils.slice()) {
     p.prog += 1;

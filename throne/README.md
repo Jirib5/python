@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.31.0: Huyuyla gelen vezirler.
+
+- **Huyuyla gelen vezirler.** Enderun'dan çıkan herkes artık kendi sahnesiyle gelir: kırmızı külahını saklayan vefalı, mühre gözü kayan hırslı, kapıda bekleyen kardeş, defterde üç hata bulan, toplar atılırken gözünü kırpmayan.
+- **Yıllar sonra bir gün daha.** Vezir olduktan bir buçuk ila üç buçuk yıl sonra huyu yeniden kendini gösterir: açılmamış kese, gece yarısı mühür, esirlerin arasındaki yüz, kâğıttan köprü, divanda yangın.
+- **Yeni eşyalar.** Külah, mühür, kapıdan bakan kardeş, kâğıt köprü, ateş alan perde ve duman çıkaran top elle çizildi.
+- **Sehpa artık görünüyor.** Yatay ekranda söz kutusu masadaki eşyayı örtüyordu; sehpa kutunun üstüne çıktı.
+
 ## 2.30.0: Şifre çarkı.
 
 - **Şifre çarkı.** Yabancı bir sarayda adamın varsa yılda bir resimli şifreyle mektup gelir. Pirinç halkayı çevirip işareti kendi resmiyle buluşturur, sonra mektubu işaret işaret okursun. Üç yanlışta mektup yanar.
