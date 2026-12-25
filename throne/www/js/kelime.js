@@ -259,7 +259,7 @@ function kenaraKoy(kap) {
 function ipucu(kap) {
   const g = oku(); if (g._ip >= 2 || ipSaat || kap.closest("[hidden]")) return;
   ipSaat = setTimeout(() => {
-    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || e.closest("#sc-bubble") || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon")) return;
+    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || e.closest("#sc-bubble") || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon, #co-serit, #toasts > *")) return;
     const r = e.getClientRects()[0]; if (!r || !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return;
     g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); kenaraKoy(kap); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
   }, 1100);

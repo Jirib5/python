@@ -1,6 +1,7 @@
 // Adına külliye (2.18): padişahın kendi eseri, kendi çizimiyle. Şehri seçersin, temel atılır, bina ay ay yükselir.
 // Vinçteki taşı çizgiye gelince bırakmak ustaları hızlandırır (ayda üç taş). Cami bitince süsler açılır: 2, 4, 6 minare, çini rengi, beş ek yapı.
 // Kayıt G.court.kul = { p, parts, prog, start, done, min: 2|4|6, cini: 0..3, ek: { id: ay }, tasAy, tas, car }; bitip yenisine geçilenler G.court.kulEs dizisindedir.
+import { yagis } from "./sahnehava.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { sozSure } from "./sozsure.js";
@@ -45,14 +46,15 @@ const U = { sec: null, m: null, soz: null, taslar: [], at: {}, tab: "ins", toz: 
 const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };
 const TAS = "#efe4c8", KOYU = "#cbb78e", KUR = "#7f93a8", KURA = "#a9bccc", KURK = "#5c7088";
 const GOK = { istanbul: ["#5aa6d8", "#bfe0ea", "#fbeccb"], edirne: ["#6fb0d6", "#cfe6e2", "#f6efcf"], bursa: ["#5c9cd0", "#b8d8ea", "#eef2e4"], konya: ["#e59a5a", "#f3c98c", "#fbe8c0"] };
-function yer(c, p, t) {
-  const G = GOK[p] || GOK.istanbul; kut(c, dusey(c, G, 0, 190), 0, 0, W, 200); isik(c, 330, 44, 74, "255,246,206", 0.8); oval(c, "#fff8dc", 330, 44, 14);
+// kışın gök boz, çayır ve tepeler ak olur; mermer avlu kürenmiş kalır
+function yer(c, p, t, kis) {
+  const G = kis ? ["#8ea2ba", "#c3cfdc", "#e8edf2"] : GOK[p] || GOK.istanbul; kut(c, dusey(c, G, 0, 190), 0, 0, W, 200); isik(c, 330, 44, 74, "255,246,206", kis ? 0.3 : 0.8); if (!kis) oval(c, "#fff8dc", 330, 44, 14);
   for (let i = 0; i < 4; i++) { const x = (i * 130 + t * (2 + i)) % 520 - 60, y = 26 + (i * 23) % 50; for (const [a, b, r] of [[-14, 2, 8], [0, -3, 12], [15, 2, 8]]) oval(c, "rgba(255,255,255,.7)", x + a, y + b, r * 1.4, r * 0.62); }
   if (p === "bursa") { cokgen(c, "#7d98b4", [[-20, 196], [70, 74], [130, 112], [210, 52], [300, 116], [420, 196]]); cokgen(c, "#eef5fb", [[70, 74], [48, 104], [66, 98], [80, 108], [100, 92]]); cokgen(c, "#eef5fb", [[210, 52], [176, 84], [196, 78], [212, 92], [234, 78], [256, 86]]); }
-  else if (p === "konya") { for (let i = 0; i < 5; i++) oval(c, i % 2 ? "#d8a868" : "#cc9858", i * 100, 204, 110, 26 + has(i) * 14); kutu(c, "#d8c49a", 34, 150, 40, 44, 2); for (let i = 0; i < 8; i++) kutu(c, i % 2 ? "#2a9a90" : "#38b0a4", 38 + i * 4, 122, 4, 30, 1); cokgen(c, "#2a9a90", [[38, 122], [54, 96], [70, 122]]); }
-  else if (p === "edirne") { for (let i = 0; i < 8; i++) oval(c, i % 2 ? "#7fae7a" : "#94bc86", i * 60, 200, 52, 20 + has(i) * 14); kut(c, "#7ec0d4", 0, 186, W, 12); for (let i = 0; i < 7; i++) { c.fillStyle = "#d9c8a0"; c.beginPath(); c.moveTo(i * 58 - 4, 192); c.lineTo(i * 58 + 54, 192); c.lineTo(i * 58 + 54, 200); c.arc(i * 58 + 25, 202, 17, 0, Math.PI, true); c.lineTo(i * 58 - 4, 202); c.fill(); } }
+  else if (p === "konya") { for (let i = 0; i < 5; i++) oval(c, kis ? (i % 2 ? "#e2e8f0" : "#d2dae6") : i % 2 ? "#d8a868" : "#cc9858", i * 100, 204, 110, 26 + has(i) * 14); kutu(c, "#d8c49a", 34, 150, 40, 44, 2); for (let i = 0; i < 8; i++) kutu(c, i % 2 ? "#2a9a90" : "#38b0a4", 38 + i * 4, 122, 4, 30, 1); cokgen(c, "#2a9a90", [[38, 122], [54, 96], [70, 122]]); }
+  else if (p === "edirne") { for (let i = 0; i < 8; i++) oval(c, kis ? (i % 2 ? "#dde5ee" : "#cfd9e4") : i % 2 ? "#7fae7a" : "#94bc86", i * 60, 200, 52, 20 + has(i) * 14); kut(c, "#7ec0d4", 0, 186, W, 12); for (let i = 0; i < 7; i++) { c.fillStyle = "#d9c8a0"; c.beginPath(); c.moveTo(i * 58 - 4, 192); c.lineTo(i * 58 + 54, 192); c.lineTo(i * 58 + 54, 200); c.arc(i * 58 + 25, 202, 17, 0, Math.PI, true); c.lineTo(i * 58 - 4, 202); c.fill(); } }
   else { kut(c, dusey(c, ["#3f95bc", "#79c4d8"], 168, 200), 0, 168, W, 32); for (let i = 0; i < 14; i++) kut(c, "rgba(255,255,255,.5)", (i * 33 + t * 3) % 420 - 10, 172 + (i % 5) * 5, 12, 1); for (let i = 0; i < 24; i++) kut(c, i % 3 ? "#9fb0b8" : "#b4a69a", i * 17, 160 - has(i) * 9 - Math.sin(i / 23 * Math.PI) * 9, 13, 22); for (const x of [60, 340]) { oval(c, "#8fa4b2", x, 152, 13, 11); kut(c, "#a9b8c0", x + 15, 128, 3, 34); } const q = (t * 6) % 480 - 40; cokgen(c, "#fff4e0", [[q, 182], [q, 164], [q + 15, 180]]); cokgen(c, "#7a4a28", [[q - 9, 182], [q + 17, 182], [q + 11, 188], [q - 5, 188]]); }
-  kut(c, dusey(c, p === "konya" ? ["#d6b070", "#b98a4c"] : ["#94b568", "#6b9148"], 196, H), 0, 196, W, 110);
+  kut(c, dusey(c, kis ? ["#eaf0f6", "#c6d2e0"] : p === "konya" ? ["#d6b070", "#b98a4c"] : ["#94b568", "#6b9148"], 196, H), 0, 196, W, 110);
   cokgen(c, "#e4d6b0", [[36, YER + 8], [364, YER + 8], [396, H], [4, H]]); for (let i = 1; i < 5; i++) { const y = YER + 8 + i * i * 4.2; ciz(c, "rgba(140,110,60,.28)", 1, [[0, y], [W, y]]); } for (let i = 0; i <= 10; i++) ciz(c, "rgba(140,110,60,.2)", 1, [[36 + i * 32.8, YER + 8], [4 + i * 39.2, H]]);
 }
 const kubbe = (c, x, y, r, h = r * 0.86) => { c.fillStyle = KUR; c.beginPath(); c.ellipse(x, y, r, h, 0, Math.PI, 0); c.closePath(); c.fill(); c.save(); c.clip(); oval(c, KURA, x - r * 0.42, y - h * 0.42, r * 0.44, h * 0.62); oval(c, KURK, x + r * 0.96, y - h * 0.1, r * 0.46, h * 0.95); c.restore(); if (r > 12) for (const q of [-0.5, 0, 0.5]) { c.strokeStyle = "rgba(40,56,76,.28)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x + r * q, y); c.quadraticCurveTo(x + r * q * 0.9, y - h * 0.7, x, y - h); c.stroke(); } ciz(c, "#e8bc4a", Math.max(1, r * 0.05), [[x, y - h], [x, y - h - r * 0.26 - 2]]); oval(c, "#ffd968", x, y - h - r * 0.14 - 1, Math.max(1.1, r * 0.06), Math.max(1.1, r * 0.06)); };
@@ -82,7 +84,7 @@ const EKC = {
 const MX = { 2: [118, 282], 4: [118, 282, 142, 258], 6: [118, 282, 142, 258, 98, 302] };
 const vinc = t => { const s = Math.sin(t * 1.9); return { a: s * 0.62, x: 200 + Math.sin(s * 0.62) * 86, y: 22 + Math.cos(s * 0.62) * 50 }; };
 export function kulResim(c, K, p, t, ek = {}) {
-  yer(c, p, t); if (!K) { const Q = [[74, YER + 2], [326, YER + 2], [326, YER + 18], [74, YER + 18]]; c.setLineDash([6, 5]); ciz(c, "#fffbe8", 2, [...Q, Q[0]]); c.setLineDash([]); for (const [x, y] of Q) { ciz(c, "#8a5a2c", 3, [[x, y + 3], [x, y - 13]]); cokgen(c, "#c0212e", [[x, y - 13], [x + 10, y - 10], [x, y - 7]]); } return; }
+  yer(c, p, t, ek.kis); if (!K) { const Q = [[74, YER + 2], [326, YER + 2], [326, YER + 18], [74, YER + 18]]; c.setLineDash([6, 5]); ciz(c, "#fffbe8", 2, [...Q, Q[0]]); c.setLineDash([]); for (const [x, y] of Q) { ciz(c, "#8a5a2c", 3, [[x, y + 3], [x, y - 13]]); cokgen(c, "#c0212e", [[x, y - 13], [x + 10, y - 10], [x, y - 7]]); } return; }
   const cn = CINI[K.cini || 0][0], sir = K.done ? null : siradaki(K), u = id => K.parts[id] != null ? 1 : sir && sir.id === id ? clamp((K.prog || 0) / sir.mo, 0.05, 0.97) : 0, uc = u("cami");
   for (const id of ["darussifa", "hamam"]) kesik(c, 0, W, 158, 206, u(id), () => YAPI[id][2](c)); const M = MX[K.min || 2]; for (const x of M.slice(2)) if (uc >= 1) minare(c, x, YER - 6, x === 98 || x === 302 ? 132 : 146, cn, ek.min != null && ek.min[0].includes(x) ? ek.min[1] : 1);
   kesik(c, 0, W, 58, YER + 4, uc, () => cami(c, cn)); for (const x of M.slice(0, 2)) if (uc > 0.25) minare(c, x, YER + 2, 172, cn, uc >= 1 ? 1 : (uc - 0.25) * 1.1);
@@ -98,8 +100,8 @@ export function kulResim(c, K, p, t, ek = {}) {
 const tasVar = (g, K) => !!(K && !K.done && (K.tasAy !== monthIdx(g) || (K.tas || 0) < 3));
 export function kulCiz(cv, c, w, h, t, g, ac) {
   const K = bakK(g), now = performance.now(), az = azHareket(), p = K && !U.yeni ? K.p : U.sec || bos(g)[0] || "istanbul", o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, K: U.yeni ? null : K, ust: -oy / o };
-  c.save(); c.translate(ox, oy); c.scale(o, o); c.beginPath(); c.rect(-9, 0, W + 18, H + 2); c.clip(); const ek = {}, y = U.at.yeni; if (y && now - y[1] < 700 && !az) { if (y[0] === "min") ek.min = [MX[K.min].slice(K.min - 2), k01((now - y[1]) / 700)]; else ek.yeni = [y[0], k01((now - y[1]) / 700)]; }
-  kulResim(c, U.m.K, p, t, ek);
+  c.save(); c.translate(ox, oy); c.scale(o, o); c.beginPath(); c.rect(-9, 0, W + 18, H + 2); c.clip(); const ek = { kis: g.m === 11 || g.m <= 1 }, y = U.at.yeni; if (y && now - y[1] < 700 && !az) { if (y[0] === "min") ek.min = [MX[K.min].slice(K.min - 2), k01((now - y[1]) / 700)]; else ek.yeni = [y[0], k01((now - y[1]) / 700)]; }
+  kulResim(c, U.m.K, p, t, ek); if (ek.kis) yagis(c, W, H, t, "kar");
   if (U.m.K && tasVar(g, K)) {   // vinç ve sallanan taş
     c.save(); c.translate(0, U.m.ust); const v = vinc(az ? 0.2 : now / 1000); U.vinc = v; ciz(c, "#6a4420", 5, [[128, 8], [272, 8]]); c.setLineDash([4, 4]); ciz(c, "rgba(255,240,180,.95)", 1.6, [[190, 26], [190, 92]]); ciz(c, "rgba(255,240,180,.95)", 1.6, [[210, 26], [210, 92]]); c.setLineDash([]); isik(c, 200, 74, 30, "255,226,120", 0.5);
     ciz(c, "#e2c88a", 2.4, [[200, 10], [v.x, v.y - 10]]); c.save(); c.translate(v.x, v.y); c.rotate(-v.a); const iyi = Math.abs(v.x - 200) < 10; kutu(c, iyi ? "#fff0b8" : "#e6d6ac", -14, -10, 28, 20, 2); kut(c, "rgba(120,90,40,.35)", -14, 5, 28, 5); ciz(c, "#8a6a3a", 1.4, [[-14, -10], [0, -18], [14, -10]]); c.restore(); c.restore(); }
