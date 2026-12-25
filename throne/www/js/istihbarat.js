@@ -2,6 +2,7 @@
 // Casus ağı yabancı sarayları gözler, rapor getirir, yüksek seviyede fesat çıkarır; içerideki hafiyeler tertipleri söndürür.
 // Ticaret yolları her ay hazineye gelir getirir: güvenliği kervansaray, savaş ve korsanlar belirler.
 // Akdeniz'de korsan tehdidi büyür; devriye, levent izni ve korsan olayları onu değiştirir.
+import { sira, DENIZ } from "./varyant.js";
 import { _t, yuzde } from "./i18n.js";
 import { bas, devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, atWar, armyTotal, fleetTotal, tech } from "./realm.js";
@@ -74,7 +75,8 @@ function korsanScene(g) {
   const I = g.court.ist, fl = fleetTotal(g, "osm"), bah = tech(g, "osm", "bahriye");
   const kinds = ["malta", "uskok"];
   if (g.owner.cezayir === "osm") kinds.push("cezayir");
-  const k = pick(kinds);
+  const v = sira(g, "deniz", kinds.length + DENIZ.length); if (v >= kinds.length) return DENIZ[v - kinds.length](g);
+  const k = kinds[v];
   if (k === "malta") return { bg: "divan", t: _t("Malta korsanları"), who: ["reis", "cavus"],
     x: _t("Malta şövalyelerinin kadırgaları İskenderiye'den gelen bir hacı gemisini bastı. Yolcular esir alınıp Malta'ya götürüldü; aralarında bir kadı efendi ile ailesi de var."),
     adv: [["reis", _t("Padişahım, bunlar durmaz. Ya yuvalarını basarız ya da her yıl bir gemi daha veririz.")]],

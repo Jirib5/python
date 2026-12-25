@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.21.0: Delil senin elinde
+
+- **Delil artık elinde:** Divan-ı Mezalim'de gerçeği zar değil sen buluyorsun. Dört kısa oyun: yırtık mektubu birleştir, mum ışığında defterdeki üç bozuk satırı bul, üç şahitten farklı konuşanı yakala, teraziyi dengele. İstemezsen "Kâtiplere bırak".
+- **Altı yeni dava:** kuyudan çıkan küp, çalınan doru at, iki ana bir çocuk, denize atılan yük, sahte yakut, yıkılan köprü.
+- **Yedi yeni olay:** kızlar ağası ve korsanlar artık hep aynı sahneyle gelmiyor; hepsi görülmeden hiçbiri tekrar etmiyor.
+- **Sadrazam gerçeği görüyor:** Gerçek ortaya çıkınca önerisi de haklı olandan yana.
+
 ## 2.20.0: Kum masası ve aile anları
 
 - **Kum masası:** Barışta sefer sayfası artık boş değil. Karşına bir paşa geçer; mızrak, at ve tüfek bölüklerini üç yola sürüklersin. Mızrak atı, at tüfeği, tüfek mızrağı yener. Örtülü yollarda ize bakarsın: nal izi, duman, mızrak ucu. Son elde paşa konuşur; terliyorsa yalan söylüyordur.

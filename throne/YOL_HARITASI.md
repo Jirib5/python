@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.21.0: Delil senin elinde.
 - 2.20.0: Kum masası ve aile anları.
 - 2.19.0: Gece gezen.
 - 2.18.0: Adına külliye.
