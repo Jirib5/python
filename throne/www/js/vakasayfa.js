@@ -17,7 +17,7 @@ const W = 400, H = 300, TAU = Math.PI * 2;
 const U = { m: null, el: null, soz: null, at: {}, y: null, sec: null, flip: null, ogr: 0 };
 const KUTU = [[22, 28], [22, 142], [212, 28], [212, 142]], KW = 166, KH = 104, HOKKA = [200, 279];
 const AGIR = { buyuk: 6, fetih: 5, hukumdar: 5, savas: 4, baris: 4, saray: 3, ekonomi: 2, olay: 1 }, SIM = { savas: "kilic", fetih: "kalkan", baris: "agac", hukumdar: "tac", saray: "cami", ekonomi: "kese", buyuk: "yildiz", olay: "mektup" };
-const tur = e => AGIR[e.k] ? e.k : "olay";
+export const tur = e => AGIR[e.k] ? e.k : "olay", agirlik = e => AGIR[tur(e)];
 const yillar = g => [...new Set(g.log.map(e => e.y))].sort((a, b) => a - b);
 const yil = g => { const Y = yillar(g); if (!Y.includes(U.y)) U.y = Y[Y.length - 1] ?? g.y; return U.y; };
 const yilin = (g, y) => g.log.filter(e => e.y === y);
@@ -47,7 +47,7 @@ const RES = {
   olay(c, t) { kut(c, dusey(c, ["#4a6a5a", "#2a443a"], 0, KH), 0, 0, KW, KH); for (let i = 0; i < 9; i++) cokgen(c, "rgba(232,192,90,.18)", [[i * 20, 0], [i * 20 + 10, 10], [i * 20 + 20, 0]]); kutu(c, "#7a4626", 58, 78, 96, 9, 2); kut(c, "#5a3018", 66, 86, 6, 18); kut(c, "#5a3018", 140, 86, 6, 18); kutu(c, "#fbf0d0", 82, 48, 54, 32, 2); oval(c, "#e8d4a0", 82, 64, 4, 16); oval(c, "#e8d4a0", 136, 64, 4, 16); for (let i = 0; i < 4; i++) ciz(c, "#6a4a2a", 1.4, [[90, 55 + i * 6], [90 + 38 * k01((t * 0.3) % 1.5 * 4 - i), 55 + i * 6]]); oval(c, "#b8323a", 128, 76, 5, 5); person(c, 36, 98, 56, { act: "talk", t, seed: 6, dir: 1, robe: "#8a4a2a", trim: "#d8a860", hat: "kavuk", beard: "#4a3a30", beardLen: 1, kal: 1 }); },
 };
 function satir(c, s, w) { const K = s.split(" "), L = [""]; for (const k of K) { const q = L[L.length - 1]; if (q && c.measureText(q + " " + k).width > w) { if (L.length === 2) { L[1] += "…"; break; } L.push(k); } else L[L.length - 1] = q ? q + " " + k : k; } return L; }
-function minyatur(c, e, x, y, t, on, sur) {
+export function minyatur(c, e, x, y, t, on, sur) {
   c.save(); c.translate(x, y); if (e.yl) { isik(c, KW / 2, KH / 2, 120, "255,210,90", 0.35); kutu(c, "#e8b83c", -5, -5, KW + 10, KH + 10, 4); kutu(c, "#fff0b0", -3.4, -3.4, KW + 6.8, KH + 6.8, 3); } kutu(c, on ? "#b8323a" : "#a8804a", -2, -2, KW + 4, KH + 4, 2); c.save(); c.beginPath(); c.rect(0, 0, KW, KH); c.clip(); RES[tur(e)](c, t, (e.m || 0) + e.t.length);
   c.font = '700 11px Mulish, system-ui, sans-serif'; const L = satir(c, e.t, KW - 12), h = L.length * 13 + 5; kut(c, "rgba(40,10,14,.84)", 0, KH - h, KW, h); c.fillStyle = e.yl ? "#ffe27a" : "#fff0d0"; c.textAlign = "center"; c.textBaseline = "middle"; L.forEach((s, i) => c.fillText(s, KW / 2, KH - h + 9 + i * 13)); c.restore(); if (sur) { c.strokeStyle = "#ffd860"; c.lineWidth = 3; c.setLineDash([7, 5]); c.lineDashOffset = -t * 12; c.strokeRect(-2, -2, KW + 4, KH + 4); c.setLineDash([]); } c.restore();
 }

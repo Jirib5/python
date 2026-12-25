@@ -53,7 +53,7 @@ function midScene(g, id, P) {
       { t: _t("O kitabı bırak, tıp ve coğrafyayı çevir"), fx: g => { ulema(g, 2); return _t("Risale rafa kalktı. Mütercimler İbn Sina'ya ve Batlamyus'a döndü; medreseler sakinledi."); } },
       { t: _t("Şeyhülislam'ı tercüme odasına davet et"), fx: g => { if (Math.random() < 0.55) { ulema(g, 3); P.prog += 2; return _t("Şeyhülislam mütercimlerle bir öğleden sonra geçirdi; çıkarken \"hikmet müminin yitiğidir\" dedi."); } ulema(g, -3); return _t("Şeyhülislam kitaplara bakıp yüzünü buruşturdu. Söylenti büyüdü."); } },
     ] };
-  if (id === "atlas") return { bg: "divan", t: _t("Haritacılar yolda"), ...kis(g, "harita"),
+  if (id === "atlas") return { bg: "divan", t: _t("Haritacılar yolda"), ...kis(g, "harita"), nes: "harita",
     x: _t("Haritacılar sancak sancak dolaşıyor. Beylerbeyiler kalelerinin, derbendlerinin çizilmesinden hoşlanmıyor: \"Bu kâğıt düşmanın eline geçerse?\""),
     ch: [
       { t: _t("Her haritacıya bir çavuş ver"), cost: 3, main: true, fx: g => { P.prog += 3; return _t("Çavuşlar kapıları açtı; beylerbeyiler söylenerek de olsa haritacılara kalelerini gösterdi."); } },

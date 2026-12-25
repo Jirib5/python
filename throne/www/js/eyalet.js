@@ -153,7 +153,7 @@ function fermanArrives(g, id, x) {
 function arzuhalScene(g, id) {
   const E = g.court.ey, x = E.e[id], n = ri(120, 480), nm = eyName(id);
   const fake = x.v.dur >= 60 && roll(0.35);   // rakip beylerin düzdüğü sahte imzalar
-  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, ...kis(g, "arzuhal"),
+  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, ...kis(g, "arzuhal"), nes: "rulo",
     x: _t`${nm} kazalarından ${n} imzalı bir arzuhal geldi. Reaya valinin adamlarının salgın üstüne salgın saldığını, kadıların sustuğunu yazıyor. Arzuhali getiren ihtiyarlar Kubbealtı'nın kapısında bekliyor.`,
     ch: [
       { t: _t("Müfettiş gönder"), cost: 3, main: true, fx: g => { E.mufGo = E.mufGo || {}; E.mufGo[id] = monthIdx(g) + 2; x.sk = Math.max(0, x.sk - 4); return _t("Hassa'dan güvenilir bir müfettiş, kâtipleriyle yola çıktı. İki ay sonra defterini getirecek."); } },
@@ -170,7 +170,7 @@ function mufettisScene(g, id) {
   const r = reported(g, id);
   const show = k => `${KN[k]()} ${r[k]}`;
   const corrupt = !bribed && x.v.dur < 45;
-  return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, ...kis(g, "mufettis"),
+  return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, ...kis(g, "mufettis"), nes: "rulo",
     x: _t`Müfettiş ${ek(nm, "den")} döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${unvan(x.v.nm)} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${unvan(x.v.nm)} eyaleti dürüstçe yönetiyor.`),
     ch: corrupt ? [
       { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); usAdd(g, "sert", 3); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
@@ -180,7 +180,7 @@ function mufettisScene(g, id) {
 }
 function ozerkScene(g, id) {
   const E = g.court.ey, x = E.e[id], nm = eyName(id), y = Math.floor(tenure(g, x) / 12);
-  return { bg: "divan", t: _t`${ek(nm, "den")} irsaliye gelmiyor`, ...kis(g, "asivali"),
+  return { bg: "divan", t: _t`${ek(nm, "den")} irsaliye gelmiyor`, ...kis(g, "asivali"), nes: "sandik",
     x: _t`${unvan(x.v.nm)} ${y} yıldır ${nm} valisi. Kendi sekbanlarını besliyor, kadıları kendisi atıyor; bu yıl irsaliye hazinesini "yollar emin değil" diye göndermedi. Divanda "vali kendi adına hutbe okutacak" diyenler var.`,
     ch: [
       { t: _t("Hil'at ve name gönder"), cost: 3, main: true, fx: g => { x.k.bag = clamp(x.k.bag + 14, 0, 100); return _t("Samur kürk ve padişahın namesi vardı. Vali hazineyi yola çıkardı; ama gücünü de gösterdi."); } },

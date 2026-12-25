@@ -50,7 +50,7 @@ export function izler(g) {
 }
 const izSade = t => { const s = String(t).replace(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u, ""), i = s.indexOf(": "); return i > 6 ? s.slice(0, i) : s; };
 const izHtml = g => { const L = izler(g); return L.length ? `<div class="yr-z"><b>${esc(_t("Bunu hızlandıran kararlar"))}</b>${L.map(x => `<p><time>${x.y}</time><i>${IZ_I[x.k]}</i><span>${esc(x.t)}<em>${esc(izSade(x.c))}${x.z ? " · " + esc(_t("sadrazam verdi")) : ""}</em></span></p>`).join("")}</div>` : ""; };
-const enAgir = g => { const B = g.court.baski || {}; const k = Object.keys(B).sort((a, b) => B[b] - B[a])[0]; return k && B[k] >= 42 ? k : null; };
+export const enAgir = g => { const B = g.court.baski || {}; const k = Object.keys(B).sort((a, b) => B[b] - B[a])[0]; return k && B[k] >= 42 ? k : null; };
 
 // ============================================================ yıllık ölçüm
 const GUC = { ulema: ["📜", _t("Ulema")], ordu: ["⚔", _t("Ordu")], halk: ["🌷", _t("Halk")], hazine: ["🪙", _t("Hazine")] };

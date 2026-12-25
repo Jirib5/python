@@ -4,6 +4,7 @@
 import { _t } from "./i18n.js";
 import { courtFx as fx, resolveChoice, choiceLock, scaledCost, grow } from "./court.js";
 import { clamp } from "./util.js";
+import { yillikSec } from "./yillik.js";
 
 const SUS = 5;   // emirden sonraki dört yıl sorulmaz, beşincide yeniden sorulur
 const G = g => { const C = g.court; if (!C.gelnk) C.gelnk = {}; return C.gelnk; };
@@ -71,7 +72,8 @@ export function gelenekIsle(g, R) {
     }
     if (K.emir) { K.emir = null; s.x += " " + _t("Dört yıldır aynı usulle yürüyordu; bu yıl yeniden soruyorlar."); }
     s.gelN = s.ch.length;
-    if (K.n > 0) {
+    const oy = K.n % 2 === 0 && yillikSec(id); if (oy) s.ch.splice(s.gelN, 0, oy);   // bir yıl oyunla, bir yıl yeni durumla
+    else if (K.n > 0) {
       const H = CESIT[havuz(id)], V = H && H[(K.v = (K.v + 1) % H.length)];
       if (V) { s.x = V.x + " " + s.x;   // yeni durum ilk cümledir: pencere önce onu gösterir
         s.ch.splice(s.gelN, 0, { ...V.c }); }

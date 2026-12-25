@@ -73,7 +73,7 @@ function tarikatScene(g) {
     ["mevlev", _t("Mevlevî şeyhi"), _t("Galata Mevlevîhanesi'nin şeyhi; neyzenleri ve şairleri yanında. Saray erkânı onun semalarına gider.")],
   ];
   const [id, n, d] = pick(opts);
-  return { bg: "divan", t: _t`${n} huzurda`, ...kis(g, "tekke"), x: _t`${d} Tekkesinin vakfı için yardım ve bir ferman istiyor.`,
+  return { bg: "divan", t: _t`${n} huzurda`, ...kis(g, "tekke"), nes: "fener", x: _t`${d} Tekkesinin vakfı için yardım ve bir ferman istiyor.`,
     ch: [
       { t: _t("Tekkeye vakıf bağla"), cost: 10, main: true, fx: g => { T[id] = clamp(T[id] + 15, 0, 100); fx.pres(g, 1);
         if (id === "bektas") { g.court.disiplin = clamp(g.court.disiplin + 3, 0, 100); adlMod(g, "asker", 3); adlMod(g, "ulema", -2); }
@@ -104,7 +104,7 @@ function cemaatScene(g) {
 // ---------- basma kitap fermanı: Avrupa'da basılan Arapça kitaplar gümrükte
 function basmaScene(g) {
   const M = ensureMc(g);
-  return { bg: "divan", t: _t("Basma kitaplar"), ...kis(g, "basma"),
+  return { bg: "divan", t: _t("Basma kitaplar"), ...kis(g, "basma"), nes: "kitap",
     x: _t("Gümrükte Frenk tüccarlarının getirdiği basma Arapça kitaplar bekliyor: tıp, hendese, İbn Sînâ. Müstensihler esnafı \"rızkımız kesilir\" diyor; bazı ulema ise basmayı caiz görmüyor. Müderrisler ucuz kitap istiyor."),
     ch: [
       { t: _t("Satışına izin veren ferman çıkar"), main: true, fx: g => { M.basma = 1; grow(g, "zeka", 0.5); adlMod(g, "ulema", -3); adlMod(g, "esnaf", -2); fx.pres(g, 1); logEv(g, _t("Basma kitap fermanı"), _t("Basma Arapça kitapların satışına izin verildi."), "olay", ["osm"]); return _t("Ferman çıktı. Medrese talebeleri ucuz kitaba kavuştu; müstensihler çarşıda söyleniyor."); } },

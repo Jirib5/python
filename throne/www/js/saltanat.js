@@ -29,7 +29,7 @@ const S = g => g.court.sl;
 // ---------- cülus sikkesi ve tuğra: saltanatın ilk ayında bir kez
 function culusSikke(g) {
   const sl = S(g), mev = g.court.mev;
-  return { bg: "divan", t: _t("Cülus sikkesi ve tuğra"), ...kis(g, "sikke"),
+  return { bg: "divan", t: _t("Cülus sikkesi ve tuğra"), ...kis(g, "sikke"), nes: "sikke",
     x: _t("Darphane emini yeni sikkenin kalıplarını getirdi; nişancı da tuğranın ilk çekilişini. Sikkenin bir yüzünde senin tuğran, öbüründe darp yeri ve cülus yılı olacak. Asıl soru gümüşün ayarı: tam ayar halkın güvenini, hafif ayar hazinenin kesesini doldurur."),
     ch: [
       { t: _t("Tam ayar, sade tuğra"), main: true, fx: g => { sl.culus = 1; fx.pres(g, 2); adlMod(g, "esnaf", 4); adlMod(g, "asker", 2); logEv(g, _t("Cülus sikkesi basıldı"), _t("Yeni sikke tam ayarla basıldı."), "olay", ["osm"]); return _t("İlk akçeler darphaneden sıcak sıcak çıktı. Sarraflar dişleriyle ısırıp gülümsedi: gümüş tam."); } },
@@ -41,7 +41,7 @@ function culusSikke(g) {
 // ---------- Mısır irsaliyesi: yılda bir hazine-i Mısriyye gelir
 function irsaliye(g) {
   const kurak = roll(0.3);
-  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), gel: "irsaliye", ...kis(g, "irsaliye"),
+  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), gel: "irsaliye", ...kis(g, "irsaliye"), nes: "altin",
     x: (kurak ? _t("Nil bu yıl az taştı; Mısır beylerbeyi kıtlıktan yakınıyor. ") : _t("Nil bu yıl bereketle taştı. ")) + _t("Develer Üsküdar'dan girdi: Mısır hazinesi sandıklarla, mühürlü keselerle. Defterdar sandıkların bir kısmının Mısır'daki memlûk beylerinin elinde kaldığını fısıldıyor."),
     ch: [
       { t: _t("Hazineyi tam iste, eksik kalanı sordur"), main: true, fx: g => { fx.gold(g, kurak ? 10 : 18); adlMod(g, "reaya", kurak ? -3 : -1); niz(g, 1); logEv(g, _t("Mısır irsaliyesi"), _t("Mısır hazinesi tam olarak istendi."), "olay", ["osm"]); return kurak ? _t("Sandıklar tamamlandı; Kahire'de ise beylerbeyi köylüden iki kez vergi topladı.") : _t("Sandıklar Hazine-i Amire'ye indi. Defterdar bu yılın hesabını rahat kapattı."); } },
@@ -53,7 +53,7 @@ function irsaliye(g) {
 // ---------- savaş esirleri ve fidye
 function esirScene(g) {
   const sl = S(g), foe = sl.foe, fn = foe ? CN(foe) : _t("düşman");
-  return { bg: "divan", t: _t("Savaş esirleri"), ...kis(g, "esir"),
+  return { bg: "divan", t: _t("Savaş esirleri"), ...kis(g, "esir"), nes: "zincir",
     x: _t`Zaferden sonra Yedikule'ye esirler getirildi: ${fn} subayları, birkaç soylu ve yüzlerce asker. Aralarında bir kumandanın oğlu var; ailesi büyük fidye vermeye hazır olduğunu bildirdi. Kaptan-ı derya ise kadırgalar için kürekçi istiyor.`,
     ch: [
       { t: _t("Fidyeyle sal"), main: true, fx: g => { fx.gold(g, 12); if (foe) fx.rel(g, foe, 4); logEv(g, _t("Esirler fidyeyle salındı"), _t`${fn} esirleri fidye karşılığında salındı.`, "olay", ["osm"].concat(foe ? [foe] : [])); return _t("Fidyeler Galata'daki tüccarlar aracılığıyla ödendi. Kumandanın oğlu giderken Yedikule'nin duvarına uzun uzun baktı."); } },
@@ -125,7 +125,7 @@ function mektupScene(g, k) {
     [_t("Avda bir ayı vurdum; derisini size gönderiyorum. Hocam bana Farsça şiir okutmaya başladı."), "ilim"],
     [_t("Sınırdan haberler geliyor; akıncılarla birlikte bir keşfe çıkmak istiyorum. İzin verir misiniz?"), "kilic"],
   ]);
-  return { bg: "divan", t: _t`Mektup: ${nm}`, ...kis(g, "mektup"),
+  return { bg: "divan", t: _t`Mektup: ${nm}`, ...kis(g, "mektup"), nes: "mektup",
     x: _t`Ulak mühürlü bir mektup getirdi. ${nm} yazıyor:\n\n"Devletli babam, elinizden öperim. ${L[0]}"`,
     ch: [
       { t: _t("Sıcak bir cevap ve bir kese yolla"), cost: 4, main: true, fx: g => { k.sad = clamp((k.sad || 60) + 10, 0, 100); if (L[1] === "gold") k.siyaset = clamp(k.siyaset + 3, 0, 100); return _t("Mektubunu kendi elinle yazdın. Şehzade onu yastığının altında saklayacak."); } },

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.21.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.23.0 (funny-archimedes; lucid-dirac 2.11.2 alındı).
 
 ## 01 Hedef
 
@@ -14,7 +14,9 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
-- 2.22.0 (funny-archimedes): **Divan sahneleri canlı.** Kişiler ve sözleri `meclikis.js` (`...kis(g, "anahtar")` → `who` + `adv`; SADR/KAPT o günkü makam sahibi). Yeni sahne yazarken `who: []` bırakma. Hava `sahnehava.js` `havaBul(sahne, g)` (sahnede `hava: "kar"|"yagmur"|""` ile elle verilir). Sahnenin sesi `tahtses.js` `SAHNE` (arka plan adı → ambience yeri); yeni `bg` eklersen buraya da yaz. Karar tepkisi `courtui.js` `tepki/tepkiBit` (`CU.tepki` 0,9 sn; dokunuş atlar). Sorguç yalnız `plume: true` olanlarda (hanedan).
+- 2.24.0 (funny-archimedes): **Divan sahneleri canlı.** Kişiler ve sözleri `meclikis.js` (`...kis(g, "anahtar")` → `who` + `adv`; SADR/KAPT o günkü makam sahibi). Yeni sahne yazarken `who: []` bırakma. Hava `sahnehava.js` `havaBul(sahne, g)` (sahnede `hava: "kar"|"yagmur"|""` ile elle verilir). Sahnenin sesi `tahtses.js` `SAHNE` (arka plan adı → ambience yeri); yeni `bg` eklersen buraya da yaz. Karar tepkisi `courtui.js` `tepki/tepkiBit` (`CU.tepki` 0,9 sn; dokunuş atlar). Sorguç yalnız `plume: true` olanlarda (hanedan).
+- 2.23.0 (lucid-dirac): 2.23.0: `yillik.js` (surre, irsaliye, arzuhal, harac; `yillikSec(gelId)`, `yillikAc(g, id)`, `yillikYaz(g, id, r)`), gelenek.js `K.n` çift yıllarda bu seçeneği, tek yıllarda `CESIT` durumunu ekler; seçim `oyun: "yil-" + id`. `fasil.js`: yıl raporundan sonra üç yılda bir (`fasilHazir(g)` → `fasilAc(F)`; kayıt `g.court.fas`), resimler vakasayfa `minyatur`'dan. nesne.js `nesneSade(c, ad, t)` nesneyi birim ölçüde çizer.
+- 2.22.0 (lucid-dirac): 2.22.0: `delil.js` içindeki oyun kabuğu `masaOyunu(g, {...})` oldu; `tezgah.js` (ekmek, kuyum, deri, cini; `tezgahSec(ad)`, `tezgahAc(g, ad)`, `tezgahYaz`; kayıt `g.court.tzg`) onu kullanır, realmui `OYUN["tezgah-…"]` ile bağlar. `nesne.js`: sahneye `nes: "ad"` yazılınca courtui sağ öndeki sehpaya çizer (`nesneCiz`); yeni kişiler de orada `EXTRA_LOOKS`'a eklenir. varyant.js'e `LONCA` ve `IASE`. Yeni tek sahne yazarken `who` ve `nes` verin, meydan boş kalmasın.
 - 2.21.0 (lucid-dirac): 2.21.0: `delil.js` (dört delil oyunu, `delilAc(g, id)` → true/false/null; dava türü → oyun eşlemesi `DELIL`), courtui `delilBagla` ve seçimde `delil: id` (sonuç `chance` yerine geçer, bulunduysa ara metin atlanır). `varyant.js`: `sira(g, ad, n)` tekrar etmeyen sıra (`g.court.vry`), `AGA` ve `DENIZ` sahneleri; saray2 `dusScene` ve istihbarat `korsanScene` buradan seçer. adalet.js'e altı dava eklendi (21); gerçek biliniyorsa doğru tarafın seçeneği `vezir` işaretlenir. Test: `window.__dl`.
 - 2.20.0 (lucid-dirac): 2.20.0: `evan.js` (aile anları, `g.court.evl`, çizimi `aileCiz` içinden, dokunuşu `al-an` işiyle; deftere `data-evn` tuvalleriyle girer) ve `tatbikat.js` (kum masası, `g.court.tat = { ay, ust, n, z }`). Kum masası `ot-cv` tuvalini barışta `masaBos(g)` doğruyken kullanır; `ust`, `padisah.js armyMul` içinde ordunun gücüne %1 er katar. Oyun sürerken `tatOyunda()` saati durdurur.
 - 2.19.0 (lucid-dirac): 2.19.0: `geceizi.js` (önek `iy-`, tam ekran `#iy`). Kayıt `S.w.geceIzi`; `izVar()` gece 20.30 sonrası ve ikinci günden sonra doğru olur, gecede bir kez. Haritadaki gölgeye ilk dokunuş `golgeTut` içinden `izGit()` ile avluya götürür; sır çözülünce eski davranış sürer. Denetim için `window.__iy` (O, KIM, d).
