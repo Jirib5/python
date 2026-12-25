@@ -37,9 +37,10 @@ export function placeIntro(key) {
   const dus = dusSeen()[key] ? "" : dusun(key), ilk = !!LINES[key] && !seen()[key]; if (!ilk && !dus) return;
   art.querySelectorAll(".pintro").forEach(e => e.remove());
   const el = document.createElement("div"); el.setAttribute("role", "status");
-  const dusunce = () => { el.className = "pintro dus"; el.innerHTML = `<div class="pi-d"${kendiStil()}><img alt="" src="${kendiYuz()}"><div>${kendiEtiket()}<p>“${esc(dus)}”</p></div></div>`; };
+  const dusunce = () => { el.className = "pintro dus" + (R.scene && R.scene.speaker ? " ust" : ""); el.innerHTML = `<div class="pi-d"${kendiStil()}><img alt="" src="${kendiYuz()}"><div>${kendiEtiket()}<p>“${esc(dus)}”</p></div></div>`; };
   if (ilk) { el.className = "pintro"; el.innerHTML = `<p>${esc(LINES[key])}</p>`; } else dusunce();
-  art.appendChild(el);
+  const ust = () => el.classList.toggle("ust", !!(R.scene && R.scene.speaker));   // karşında biri varsa kart üstte durur
+  ust(); art.appendChild(el);
   let sira = ilk ? 0 : 1, ms = 0;
   const off = () => { clearInterval(iv); el.classList.add("out"); setTimeout(() => el.remove(), 700); };
   // bir iş başlayınca ya da karşına biri çıkınca (adının üstüne binmesin) kart çekilir; pencere, rehber ya da "bunu hatırlayacak" işareti varken süresi işlemez

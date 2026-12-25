@@ -403,3 +403,8 @@ body:has(.bov) .iz { visibility: hidden; }
 #rw-court .rwc-panel.oldu { pointer-events: none; }
 #rw-court .rwc-panel.oldu .b:not(.secili), #rw-court .rwc-panel.oldu .rwc-x, #rw-court .rwc-panel.oldu .rwc-adv { opacity: .3; transition: opacity .25s; }
 #rw-court .rwc-panel.oldu .b.secili { border-color: #f0c96a; box-shadow: 0 0 0 2px rgba(240, 201, 106, .45); }
+/* Tahta oyunu açılınca bahis işareti kuralların üstüne binmesin (2.15.0) */
+body:has(.bov) #ticker { visibility: hidden; }
+/* Karşında biri dururken yerin tanıtım kartı sağda durur: solda duranın yüzü ve adı görünür kalır */
+.pintro.ust { left: auto; right: 12px; transform: none; width: min(330px, 50%); animation-name: krt-in; }
+@keyframes krt-in { from { opacity: 0; } }
