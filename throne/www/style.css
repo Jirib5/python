@@ -3127,7 +3127,7 @@ body:not(.tips-on) .pn-sat small:not(.bd) { display: none; }
 .pintro.dus p { margin: 3px 0 0; font: 500 15px/1.32 var(--serif); font-style: normal; color: #fff3d6; }
 @media (max-height: 520px) { .pi-d { padding: 6px 14px 6px 6px; gap: 9px; } .pi-d img { width: 42px; height: 42px; } .pintro.dus p { font-size: 14px; } }
 @media (orientation: landscape) and (max-height: 520px) { #sc-choices .b:not(.exit) { gap: 10px; min-height: 46px; } #sc-choices .b:not(.exit) .sm-k { width: 30px; height: 30px; } #sc-choices .b:not(.exit) .sm { width: 18px; height: 18px; } }
-@media (orientation: landscape) and (max-height: 520px) and (max-width: 660px) { .choices { grid-template-columns: minmax(0, 1fr); } #sc-choices .b:not(.exit) { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }   /* iki sütunda yazıya 58 px kalıyordu */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { .choices { grid-template-columns: minmax(0, 1fr); } #sc-choices .b:not(.exit) { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }   /* iki sütunda yazıya 58 px kalıyordu */
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 600px) { #top { gap: 6px; } #taht, #akce, #pause { padding-left: 7px; padding-right: 7px; } #gear, #fs { width: 36px; } #stat { gap: 6px; } #date { font-size: 11.5px; line-height: 1.15; } }
 /* kitap: bulanık kitaplığın önünde */
 .shf.reading { overflow: hidden; } .shf.reading .shf-top, .shf.reading .shf-case { filter: blur(9px) brightness(.32) saturate(.8); transition: filter .7s; pointer-events: none; }
@@ -3433,7 +3433,7 @@ html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])) #toasts
   #rw-side .pn-tiles { margin-bottom: 2px; } #rw-side .pn-tile { min-height: 50px; padding: 4px; } #rw-side .pn-tile i { font-size: 18px; }
 }
 /* kısa ekranda Premium'un düğmeleri hep altta görünsün */
-#modal.premm .acts { position: sticky; bottom: -14px; z-index: 6; padding: 10px 0 8px; margin-bottom: 0; background: linear-gradient(rgba(18, 6, 15, 0), #12060f 24%); box-shadow: 0 16px 0 #12060f; }
+#modal.premm .acts { position: sticky; bottom: -14px; z-index: 6; padding: 16px 0 8px; margin-bottom: 0; background: linear-gradient(rgba(18, 6, 15, 0), #12060f 14px); box-shadow: 0 16px 0 #12060f; }
 /* boyu ayrıca verilmemiş ufak yazılar okunmayacak kadar küçülmesin */
 .pn-info::after { content: ""; position: absolute; inset: -9px; }   /* küçük ⓘ düğmesinin dokunma alanı geniş */
 :where(small) { font-size: max(.8333em, 11.5px); }

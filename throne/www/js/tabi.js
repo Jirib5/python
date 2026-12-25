@@ -55,9 +55,9 @@ function appointScene(g, k, why) {
   const a = pick(), b = pick(), c = pick();
   const set = (nm, sad, gold, rus) => g2 => { T.v[k] = { nm, sad, since: g2.y, hil: -99, paid: T.v[k].paid, noHar: T.v[k].noHar }; if (gold) fx.gold(g2, gold); if (rus) g2.court.rusvet = clamp((g2.court.rusvet || 0) + rus, 0, 100); };
   return { bg: "divan", t: TB[k].t() + _t(": yeni bey"), who: ["sokollu", "elci"], x: why + _t("\n\nDivana üç aday geldi. Beylik kime verilirse, haracı da sadakati de onunla gelir."), ch: [
-    { t: _t`Beyzade ${a}: eski hanedandan, peşkeşi az`, main: true, fx: g2 => { set(a, 72, 0, 0)(g2); return _t`${a} İstanbul'da hil'at giydi. Boyarlar onu tanıyor; Bükreş'te ve Yaş'ta bayram.`; } },
-    { t: _t`Fenerli ${b}: kesesi dolu, sözü bol`, fx: g2 => { set(b, 38, 25, 3)(g2); return _t`${b} peşkeşi sarraf eliyle saydı. Hazine doldu; ama boyarlar onu yabancı sayıyor, haracı da halktan iki kat toplayacak.`; } },
-    { t: _t`Boyarların adayı ${c}`, fx: g2 => { set(c, 55, 8, 0)(g2); return _t`${c} boyarların sevgilisi. Peşkeşi orta, sözü sağlam görünüyor.`; } },
+    { t: _t`Beyzade ${_t(a)}: eski hanedandan, peşkeşi az`, main: true, fx: g2 => { set(a, 72, 0, 0)(g2); return _t`${_t(a)} İstanbul'da hil'at giydi. Boyarlar onu tanıyor; Bükreş'te ve Yaş'ta bayram.`; } },
+    { t: _t`Fenerli ${_t(b)}: kesesi dolu, sözü bol`, fx: g2 => { set(b, 38, 25, 3)(g2); return _t`${_t(b)} peşkeşi sarraf eliyle saydı. Hazine doldu; ama boyarlar onu yabancı sayıyor, haracı da halktan iki kat toplayacak.`; } },
+    { t: _t`Boyarların adayı ${_t(c)}`, fx: g2 => { set(c, 55, 8, 0)(g2); return _t`${_t(c)} boyarların sevgilisi. Peşkeşi orta, sözü sağlam görünüyor.`; } },
   ] };
 }
 

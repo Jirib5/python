@@ -121,7 +121,7 @@ import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, army
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
-import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -577,7 +577,8 @@ function nextMonth() {
   const res = endMonth(G), mb = meydanUygun(G, res, monthIdx(G));
   if (!mb) return ayDevam(res, mv0);
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
-  const I = meydanBilgi(G, mb), g0 = G; G.court.meydan = monthIdx(G);
+  let I; try { I = meydanBilgi(G, mb); } catch (e) { console.error(e); return ayDevam(res, mv0); }   // meydan kurulamazsa ay yine döner
+  const g0 = G; G.court.meydan = monthIdx(G);
   meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
@@ -876,7 +877,7 @@ function sayfaAc(s) {
 function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
   const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut()) || (s === "elci" && elciTut()) || (s === "halk" && halkTut()) || (s === "enderun" && mektepTut()) || (s === "tersane" && tersaneTut()) || (s === "eyalet" && valiTut()) || (s === "tophane" && tophaneTut()) || (s === "otag" && otagTut()) || (s === "vaka" && vakaTut()) || (s === "arz" && arzTut()) || (s === "kazi" && kaziTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
-  el("realm").dataset.sek = s; y.className = "sd-" + s;
+  el("realm").dataset.sek = s; y.className = "sd-" + s + (y.classList.contains("bl-r") && y.classList.contains("sd-" + s) ? " bl-r" : "");   // sekme düzeni (bolum.js) aynı sayfa yeniden çizilince silinmesin
   const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "ordu" ? orduHtml(G) : s === "devlet" ? devletHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.kpl, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
@@ -1996,7 +1997,7 @@ export function initRealmUI() {
   });
 }
 // arka plan sesi hangi sayfada, hangi savaşta olduğumuzu buradan öğrenir (tahtses.js)
-export const tahtDurum = () => ({ g: G, sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
+export const tahtDurum = () => ({ g: G, sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
 // Deneme kancaları
 export const REALM_TEST = { saatKoy: k => { flowT = k * FLOW.ay; if (G) G.saat = k; navTick(true); }, renderAll: () => renderAll(), U, nextEvent, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

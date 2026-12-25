@@ -249,7 +249,7 @@ function kenaraKoy(kap) {
   const rs = kap.closest("#scene") && document.querySelector("#scene .art"), q = rs && rs.offsetParent ? rs.getBoundingClientRect() : null;   // odada: adı ve Ayrıl düğmesini örtmesin, resmin üst köşesine
   if (q && q.width > g + 20 && q.height > y + 60) { const yan = q.width > g + 100; kagit.style.top = Math.max(8, q.top) + (yan ? 8 : 46) + "px"; kagit.style.left = Math.max(10, q.right - g - 10) + "px"; kagit.classList.add("ucsuz"); return; }
   const pn = kap.closest(".rwc-panel"), pr = pn && pn.getBoundingClientRect();   // divanda: seçenekleri değil, resmin altını kullanır
-  if (pr) { const yan = pr.left > g + 16; if (yan || pr.top > y + 60) { kagit.style.top = (yan ? innerHeight - y - 18 : pr.top - y - 10) + "px"; kagit.style.left = Math.max(10, ((yan ? pr.left : innerWidth) - g) / 2) + "px"; kagit.classList.add("ucsuz"); return; } }
+  if (pr) { const yan = pr.left > g + 16, ad = pn.querySelector("#rwc-adv"), ar = ad && ad.childElementCount && ad.getBoundingClientRect(), soz = ar && ar.height && ar.right < pr.left + 8 ? ar.top + 8 : innerHeight; if (yan || pr.top > y + 60) { kagit.style.top = (yan ? Math.max(8, soz - y - 18) : pr.top - y - 10) + "px"; kagit.style.left = Math.max(10, ((yan ? pr.left : innerWidth) - g) / 2) + "px"; kagit.classList.add("ucsuz"); return; } }
   const bar = document.querySelector("#rw-ust"), tavan = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + 2 : 8;   // padişahlıkta saat ve altın örtülmesin
   const nav = document.querySelector("#rw-nav"), nr = nav && nav.offsetParent ? nav.getBoundingClientRect() : null, taban = nr && nr.width > nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
   const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) { kapat(); const o = oku(); o._ip = Math.max(0, (o._ip || 1) - 1); yaz(); return; }   // yer yoksa hiçbir yazının ya da düğmenin üstüne konmaz, başka sayfada yeniden denenir
@@ -259,7 +259,7 @@ function kenaraKoy(kap) {
 function ipucu(kap) {
   const g = oku(); if (g._ip >= 2 || ipSaat || kap.closest("[hidden]")) return;
   ipSaat = setTimeout(() => {
-    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || e.closest("#sc-bubble") || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon")) return;
+    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || e.closest("#sc-bubble") || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon, #co-serit, #toasts > *")) return;
     const r = e.getClientRects()[0]; if (!r || !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return;
     g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); kenaraKoy(kap); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
   }, 1100);

@@ -321,6 +321,54 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 .kz-is { flex: 1 1 100%; display: grid; gap: 4px; } .kz-is i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #d88a3a, #ffd870) 0 / var(--k) 100% no-repeat rgba(255, 236, 200, .13); } .kz-is small { font-size: 13px; color: var(--beige); }
 @media (max-height: 460px) and (orientation: landscape) { .kz .im-k img { height: 50px; } }
 @media (max-height: 400px) and (orientation: landscape) { .kz .im-k img { height: 36px; } .kz .im-k { padding-bottom: 4px; } .kz .im-k b { font-size: 13px; } .kz .im-k .im-pul { margin-top: 1px; } .kz-od i { padding: 2px 8px; font-size: 13px; } .kz .cz-r { font-size: 14.5px; } }
+
+/* Yeni görev şeridi (callout.js): üst çubuğun üstünden iner, sayfa başlığını ve seçenekleri örtmez, oyunu durdurmaz */
+#co-serit { position: fixed; z-index: 8900; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%; width: min(460px, calc(100vw - 16px)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 9px 16px 9px 12px; border: 1px solid #e8c27a; border-radius: 16px;
+  background: linear-gradient(180deg, #5a1626, #2c0812); color: #f6ead2; box-shadow: 0 10px 34px rgba(0, 0, 0, .55); font: inherit; text-align: left; cursor: pointer; animation: seritIn .42s cubic-bezier(.2, .9, .3, 1.15) both; transition: transform .3s ease, opacity .3s ease; }
+#co-serit.git { transform: translate(-50%, -130%); opacity: 0; animation: none; }
+#co-serit > i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 18px; color: #2a0710; background: #e8c27a; }
+#co-serit span { min-width: 0; display: grid; gap: 1px; } #co-serit small { font-size: 12px; letter-spacing: .08em; color: #e8c27a; } #co-serit b { font: 600 18px/1.2 var(--serif); color: #fff3d8; text-wrap: balance; } #co-serit em { font-style: normal; font-size: 13.5px; line-height: 1.35; color: #e4d4b6; }
+@keyframes seritIn { from { transform: translate(-50%, -130%); } }
+@media (orientation: landscape) and (max-height: 520px) { #co-serit { padding: 6px 14px 6px 10px; } #co-serit em { font-size: 12.5px; } #co-serit b { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { #co-serit { animation: none; transition: none; } }
+
+/* 2.13 · dik telefonda söz sürerken resim ekranın üçte ikisini kaplar (altta boş alan kalmaz), söz bitince seçeneklere yer açılır */
+@media (orientation: portrait) and (max-width: 999px) {
+  #scene { transition: grid-template-rows .38s cubic-bezier(.3, .8, .3, 1); }
+  html:not(.realm-on) #scene:has(#story.dlg-play):not(.asking) { grid-template-rows: 66% minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { #scene { transition: none; } }
+/* 2.13 · büyük ekran: yazı ve düğmeler ekranla birlikte büyür, boşluk kalmaz */
+@media (min-width: 1500px) and (min-height: 820px) { html:not(.realm-on) #app { zoom: 1.18; } }
+@media (min-width: 1800px) and (min-height: 940px) { html:not(.realm-on) #app { zoom: 1.32; } }
+@media (min-width: 2400px) and (min-height: 1300px) { html:not(.realm-on) #app { zoom: 1.7; } }
+/* dik telefonda söz bitince ‹ › tuşları kalkar: küçülen resimde yüzleri örtmesin ("Baştan oku" yazının yanında durur) */
+@media (orientation: portrait) and (max-width: 700px) { html:not(.realm-on) #scene:not(:has(#story.dlg-play)) #sc-bubble:not(.ic) .bb-gez { display: none; } }
+.ni-un { font: 600 20px/1.1 var(--serif); color: var(--gold-hi); }
+.ni-d { border-top: 1px solid var(--line); } .ni-d summary { display: grid; grid-template-columns: minmax(0, 1fr) 90px 54px; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; list-style: none; font: 19px/1.2 var(--serif); color: var(--gold-hi); } .ni-d summary::-webkit-details-marker { display: none; }
+.ni-d summary > span:first-child::before { content: "▸ "; font-size: 14px; } .ni-d[open] summary > span:first-child::before { content: "▾ "; } .ni-d .ni-bar { margin: 0; } .ni-d .ni-num { margin: 0; text-align: right; font-size: 13px; } .ni-d .ni-grid { margin-bottom: 14px; }
+/* 2.13 · sayfalarda (sahne kapalıyken) bildirim alttaki sekmelerin hemen üstünde durur: sayfa başlığını ve haritanın tepesini örtmez */
+@media (orientation: portrait) { html:not(.realm-on) body:not(:has(#app.scene-open)):not(:has(#title:not([hidden]))) #toasts { top: auto !important; bottom: calc(82px + var(--sb, 0px)) !important; } }
+@media (orientation: landscape) and (min-height: 521px) { html:not(.realm-on) body:not(:has(#app.scene-open)):not(:has(#title:not([hidden]))) #toasts { top: auto !important; bottom: calc(22px + var(--sb, 0px)) !important; } }
+.ty-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 10px; align-items: start; }
+.ty-l details { border-radius: 10px; background: rgba(0, 0, 0, .2); box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .22); } .ty-l summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; cursor: pointer; list-style: none; } .ty-l summary::-webkit-details-marker { display: none; }
+.ty-l b { font: 600 15.5px/1.2 var(--serif); } .ty-l .v { color: var(--gold-hi); white-space: nowrap; font-size: 14px; } .ty-l small { display: block; padding: 0 12px 10px; font-size: 13.5px; line-height: 1.4; }
+/* tahta oyunu açıkken "bunu hatırlayacak" etiketi kuralların ve taşların üstüne binmez */
+body:has(.bov) .iz { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 460px) { .sbil { padding: 8px 14px; } .sbil .b { position: sticky; bottom: 0; margin-top: 4px; } .sbil div { padding: 3px 0; } .sbil svg.pc { width: 34px; height: 34px; } }
+.sbil .b { position: sticky; bottom: 4px; background: linear-gradient(180deg, #a8452f, #7a2a1e); color: #f4e7cc; border-color: #b8862e; min-width: 120px; }
+/* dik tablet (601–940): saat, tarih ve düğmeler bir satır, zihin/beden/sağlık ikinci satır; tarih sıkışıp kırılmaz */
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 940px) {
+  #top { flex-wrap: wrap; gap: 6px 12px; } #top #akce span { display: none; } #top .brand { display: none; }
+  #top #where { flex: 1 1 0; min-width: 150px; } #top #where > * { white-space: nowrap; }
+  #top #stat { order: 9; flex: 1 0 100%; justify-content: space-around; gap: 20px; } #top #stat > * { flex-direction: row; align-items: baseline; gap: 7px; }
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 940px) { #top #stat b { display: inline; margin-left: 6px; } }
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 760px) { #top { column-gap: 7px; } #top #where { min-width: 78px; } #top #where > * { white-space: normal; line-height: 1.15; } }
+@media (orientation: landscape) and (min-width: 901px) and (max-width: 1120px) and (min-height: 521px) { #top .brand { display: none; } #top .clockcol { white-space: nowrap; } }
+@media (orientation: portrait) and (max-width: 940px) { .pn-pjs { grid-template-columns: minmax(0, 1fr); } }
+.saltanat #modal.ogt #m-og.dar img { display: none; } .saltanat #modal.ogt #m-og.dar { padding-left: 14px; } .saltanat #modal.ogt #m-og.dar q { font-size: 14px; } .saltanat #modal.ogt #m-og.dar .b { max-width: none; padding: 3px 10px; }
+.rw-chip.war { min-height: 34px; padding: 3px 11px; }
 /* Has Oda'nın anları (2.13.0) */
 .an-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .an-k { display: grid; gap: 3px; justify-items: center; text-align: center; padding: 6px 6px 8px; border-radius: 12px; background: rgba(255, 236, 200, .08); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .4); } .an-k canvas { width: 100%; height: 74px; border-radius: 9px; display: block; }
@@ -334,6 +382,7 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 @keyframes muIn { 0% { transform: translateY(-120px) scale(2.1) rotate(-16deg); opacity: 0; } 62% { transform: none; opacity: 1; } 74% { transform: scale(1.12, .9); } 100% { transform: none; } }
 @keyframes muSil { 0%, 82% { opacity: 1; } 100% { opacity: 0; } } @keyframes muNefes { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .mu-m.simdi, .mu-bas, .mu-bas .mu-m { animation: none; } }
+#modal.altta:not(.story, .letterm, .rwm, .wide, .premm, .gim) .acts { position: sticky; bottom: -17px; z-index: 4; margin: 0 -19px -17px; padding: 14px 19px 14px; border-radius: 0 0 14px 14px; background: linear-gradient(rgba(24, 5, 10, 0), #18050a 12px); }
 /* Sarayın Gözü: gizli eşya ve anların sayacı (2.14.0) */
 .ye-k .ye-u { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 4px 0 12px; }
 .ye-k .ye-u > span { flex: 1 1 200px; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 2px 8px; font-size: 16px; }
@@ -350,6 +399,27 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 .ye-k .ye-y u i.an { border-radius: 2px; transform: rotate(45deg); }
 .ye-k .ye-y u i.var { background: #f0c96a; border-color: #f0c96a; }
 .ye-k .ye-y.tam { border-color: #f0c96a; background: rgba(240, 201, 106, .14); }
+/* Karar verildi: seçilen düğme parlar, gerisi söner; salondakiler bir an tepki verir (2.15.0) */
+#rw-court .rwc-panel.oldu { pointer-events: none; }
+#rw-court .rwc-panel.oldu .b:not(.secili), #rw-court .rwc-panel.oldu .rwc-x, #rw-court .rwc-panel.oldu .rwc-adv { opacity: .3; transition: opacity .25s; }
+#rw-court .rwc-panel.oldu .b.secili { border-color: #f0c96a; box-shadow: 0 0 0 2px rgba(240, 201, 106, .45); }
+/* Tahta oyunu açılınca bahis işareti kuralların üstüne binmesin (2.15.0) */
+body:has(.bov) #ticker { visibility: hidden; }
+/* Karşında biri dururken yerin tanıtım kartı sağda durur: solda duranın yüzü ve adı görünür kalır */
+.pintro.ust { left: auto; right: 12px; transform: none; width: min(330px, 50%); animation-name: krt-in; }
+@keyframes krt-in { from { opacity: 0; } }
+/* Kuralların altında duran "Kapat": yazı düğmenin yanından ve altından sızmaz */
+.sbil:not(.mkur) .b { box-shadow: 0 0 0 100vmax #f6ead0; clip-path: inset(-8px -100vmax -40px); z-index: 1; }
+.sbil.mkur .b { box-shadow: 0 0 0 9px #f6ead0; z-index: 1; }
+/* yan pencere açıkken kutular daralır: sütun azalır, yazı kesilmez (2.22) */
+.saltanat #rw-sayfa .bl-g .sd-c { width: 100%; min-height: 92px; }
+@media (orientation: landscape) and (min-width: 1000px) and (max-width: 1240px) { .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g .sd-iz { grid-template-columns: repeat(2, minmax(0, 1fr)); } .saltanat body:has(#rw-side.open) #rw-sayfa .bl-g:not(.n4) .sd-iz { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Hassa Mimarları dik telefonda: açıklama daracık sütunda değil, kutunun altında boydan boya (2.24) */
+@media (orientation: portrait) and (max-width: 600px) {
+  .pn-pj:has(> button) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; }
+  .pn-pj:has(> button) > div:not(.pn-ring) { display: contents; } .pn-pj:has(> button) > div > b { grid-area: 1 / 2; } .pn-pj:has(> button) > i { grid-area: 1 / 1; } .pn-pj:has(> button) > button { grid-area: 1 / 3; }
+  .pn-pj:has(> button) .pn-pjm, .pn-pj:has(> button) small { grid-column: 1 / -1; }
+}
 
 /* 2.25 mangala kuralları resimle */
 .sbil .mkr { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); gap: 8px; }
@@ -381,3 +451,5 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 @media (orientation: landscape) and (max-height: 400px) { #sc-choices:has(.ku-b) .b:not(:disabled) .ch-why { display: none; } }
 /* 2.26: kısa yatay ekranda "Bugün sarayda" satırı dörde bölünmesin */
 @media (orientation:landscape) and (max-width:740px){#realm .evl.sd-ac li .kr-m{display:none}}
+/* 2.27: kısa yatay ekranda yeni görev şeridi tek satır; saatin ve öbür bildirimin üstünü örtmez */
+@media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap}#co-serit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

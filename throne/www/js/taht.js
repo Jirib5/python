@@ -71,14 +71,17 @@ export function showThrone() {
     [_t("Şehirdeki muhbirin"), R.muhbir ? _t("var ✓") : _t("yok"), _t("Şehirde her haberi duyan bir muhbirle gizlice buluş, güvenini kazan.")],
     [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehname, Siyer, Siyasetname, Hümayunname gibi kitaplar bitince bazı yollara hazırlar. Kütüphanede kitabın üstünde yazar.")],
   ];
+  // Her gün en eksik üç etken öne çıkar; bütün açıklamalar bir anda dökülmez, adına dokununca açılır
+  const eksik = v => { const x = String(v); return x === _t("yok") ? 25 : /✓/.test(x) || !/^\d/.test(x) ? 999 : /\//.test(x) ? 20 : parseInt(x, 10); };
+  const sira = fac.filter(f => eksik(f[1]) < 60).sort((x, y) => eksik(x[1]) - eksik(y[1])), gun = Math.max(0, dayIndex());
+  const oneri = sira.length > 3 ? [0, 1, 2].map(i => sira[(gun * 3 + i) % sira.length]) : sira;
   const html = `<p class="ty-now">${sec ? _t("Yolunu seçtin. İpuçlarını birleştirdiğin gece yıllar akar ve taht gelir.") : _t("İpuçlarını topladıkça Murad'la taht kavgası büyür. Yolunu üçüncü karşılaşmada seçersin.")}</p><div class="ty-opts">`
     + optRow("yeniceri", O.yeniceri, _t("cesaret, kuvvet, itibar, Ferhad Ağa'nın yemini"), sec === "yeniceri")
     + optRow("sokollu", O.sokollu, _t("ikna, siyaset, Sokollu'nun gönlü"), sec === "sokollu")
     + optRow("sadakat", O.sadakat, _t("Murad'la yakınlık, sabır, ağabeyine verdiğin söz"), sec === "sadakat")
     + optRow("zehir", O.zehir, _t("gözlem, siyaset, Murad'ın sarayındaki casusun"), sec === "zehir") + `</div>`
-    + _t`<h4 class="ni-g">Etkenler ve nasıl gelişir</h4><div class="ty-fac">`
-    + fac.map(([n, v, how]) => `<div><b>${esc(n)}</b><span class="v">${esc(String(v))}</span><small>${esc(how)}</small></div>`).join("")
-    + _t`</div><p class="small">Özelliklerin padişahlığında da işe yarar: kuvvet ve cesaret ordu sevkini, siyaset hazineyi güçlendirir.</p>`;
+    + `<h4 class="ni-g">${esc(_t("Şimdi ne yapsan iyi olur?"))}</h4><div class="ty-fac">${oneri.map(([n, v, how]) => `<div><b>${esc(n)}</b><span class="v">${esc(String(v))}</span><small>${esc(how)}</small></div>`).join("")}</div>`
+    + `<h4 class="ni-g">${esc(_t("Seni tahta taşıyanlar"))}</h4><div class="ty-l">` + fac.map(([n, v, how]) => `<details><summary><b>${esc(n)}</b><span class="v">${esc(String(v))}</span></summary><small>${esc(how)}</small></details>`).join("") + `</div>`;
   modal(_t("Taht yolu"), html, [{ text: _t("Kapat"), main: true }], "", true);
   document.getElementById("modal").classList.add("wide");
 }

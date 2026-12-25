@@ -17,7 +17,8 @@ function kilik(id) {
   const L = PASHA_LOOK(id) || {}, hat = id === "yeniceri" ? "bork" : L.woman ? "yasmak" : SAPKA[L.hat] || L.hat || "sarik";
   return { robe: L.robe || "#5a3a2a", inner: L.inner, skin: L.skin, hat, beard: L.woman ? null : L.beard, beardLen: L.beardLen, sash: L.trim, trim: L.trim };
 }
-const kimi = it => (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0] || "bostanci";
+const kimi = it => it.s.dead ? "cavus" :   // ölüm haberini çavuşbaşı getirir; ölen kendisi kapıda beklemez
+  (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0] || "bostanci";
 // ---------- yankı: önemli kararın üç dört ay sonra kapıya gelen izi. Kayda yazılır.
 export function yankiKur(g, t, puan) { if (puan && !g.court.yanki) g.court.yanki = { ay: monthIdx(g) + 3 + (puan > 0 ? 0 : 1), t, iyi: puan > 0 }; }
 export function yankiVar(g) {

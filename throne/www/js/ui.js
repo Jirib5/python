@@ -54,6 +54,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt", "dip");
   $("modal").classList.toggle("htm", !!html);
   $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
+  $("modal").classList.toggle("altta", modalActs.length <= 2 && !extraHtml && !$("m-k").innerHTML);   // ✕ olmayan uzun pencerede ("Anladım") düğme altta hep görünür
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus({ preventScroll: true });   // alçak ekranda pencere en alta kaymasın: başlık görünsün
@@ -193,7 +194,7 @@ const SCREENS = {
     const pct = tahtPct();
     const qc = hooks.questCard ? hooks.questCard() : "";
     return tabs + qc
-      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Yeni görev gelince burada görünür."), "muted"), "wide chap"))
+      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Sarayda bir iş yap, ilk görevin hemen gelir. Annen, baban ve hocan seni bekliyor."), "muted") + row(btn(_t("Haritayı aç"), "tab", "saray", { main: 1 })), "wide chap"))
       + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide") + (hooks.sirKart ? hooks.sirKart() : "");
   },
   carsi() {

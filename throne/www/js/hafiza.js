@@ -6,6 +6,7 @@
 //  Galata sarrafları: borç büyüyüp uzun süre ödenmeyince sarraflar alacaklarına karşılık iltizam ve tekel ister.
 //  Mezalim içtihadı: aynı türden davaya önceki hükmünle aynı hükmü verirsen kadılar güçlenir, tersini verirsen adalet sarsılır.
 // Durum G.court.hz; aylık işler hafizaMonth, kart hafizaHtml.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, incomeBase } from "./realm.js";
@@ -49,7 +50,7 @@ function muhacirScene(g, Z) {
     ] };
 }
 function muafScene(g, Z) {
-  return { bg: "divan", t: _t("Muhacirlerin muafiyeti"), who: [],
+  return { bg: "divan", t: _t("Muhacirlerin muafiyeti"), ...kis(g, "muhacir"),
     x: _t("Defterdar arz etti: Endülüs muhacirlerinin köyleri bereketlendi, tezgâhları işliyor. \"Muafiyetin vadesi daha dolmadı ama hazine sıkışık; vergiye bağlayalım mı?\" diye soruyor."),
     ch: [
       { t: _t("Söz sözdür: muafiyet vadesine kadar sürsün"), main: true, fx: g => { grow(g, "sabir", 0.4); return _t("Defterdar boynunu büktü. Muhacirlerin kethüdası bunu duyunca saraya bir halı gönderdi."); } },
@@ -68,7 +69,7 @@ function ahdScene(g, Z, t, culus) {
 }
 function sarrafScene(g, Z) {
   const C = g.court, d = Math.round(C.debt);
-  return { bg: "divan", t: _t("Galata sarrafları kapıda"), who: [],
+  return { bg: "divan", t: _t("Galata sarrafları kapıda"), ...kis(g, "sarraf"),
     x: _t`Galata'nın sarrafları divana arzuhal verdi: hazinenin onlara borcu ${d} bin altın; vade geçti, faiz işliyor. Paralarına karşılık bir şey istiyorlar: ya bir eyaletin iltizamı, ya tuz ve sabun tekeli.`,
     ch: [
       { t: _t("Bir eyaletin vergisini iltizama ver"), main: true, fx: g => { const cut = Math.round(d * 0.4); C.debt = Math.max(0, C.debt - cut); adlK(g, "reaya", -5); C.rusvet = clamp((C.rusvet ?? 20) + 2, 0, 100); sozAdd(g, "sarraf", _t("Galata sarraflarına üç yıllık iltizam"), monthIdx(g) + 36); return _t`Sarraflar mültezim oldu; borcun ${cut} bin altını silindi. Köylü artık vergiyi sarrafın adamına ödeyecek; o adam merhamet bilmez.`; } },

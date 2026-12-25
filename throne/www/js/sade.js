@@ -107,8 +107,8 @@ const git = (act, ad, main) => `<button type="button" class="b s${main ? " main"
 
 export function bugunHtml(g, ozet) {
   const S = bekleyen(g), A = ajanda(g), sira = S.l.filter(x => !x.y).length;
-  const is = S.l.map((it, i) => { const [ik, ad] = yer(it.k), kim = (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0];
-    return `<li class="${it.y ? "star" : ""}"><i class="sd-i">${ik}</i><div><b>${it.y ? "★ " : ""}${esc(it.s.t)}</b><span>${esc(ad())}${kim ? " · " + esc(whoName(g, kim)) : ""}</span></div><button type="button" class="b s${it.y ? " main" : ""}" data-is="${i}">${esc(_t("Huzura al"))}</button></li>`; }).join("");
+  const is = S.l.map((it, i) => { const [ik, ad] = yer(it.k), kim = it.s.dead ? "cavus" : (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0];
+    return `<li class="${it.y ? "star" : ""}"><i class="sd-i">${ik}</i><div><b>${it.y ? "★ " : ""}${esc(it.s.t)}</b><span>${esc(ad())}${kim ? " · " + esc(whoName(g, kim)) : ""}</span></div><button type="button" class="b s${it.y ? " main" : ""}" data-is="${i}">${esc(it.s.dead ? _t("Haberi dinle") : _t("Huzura al"))}</button></li>`; }).join("");
   const acil = A.acil.slice(0, S.l.length > 1 ? 1 : 3 - S.l.length).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("");
   const oneri = A.firsat[0] && ((!S.l.length && !acil) || (["tebdil", "surek", "mahya", "casus", "sarnic", "kanat", "dumen", "lagim"].includes(A.firsat[0].act) && S.l.length < 2)) ? `<li>${karoMini(A.firsat[0].act) || `<i class="sd-i">${A.firsat[0].i}</i>`}<div><b>${esc(A.firsat[0].t)}</b></div>${git(A.firsat[0].act, _t("Git"))}</li>` : "";
   return (ozet ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "")
@@ -162,7 +162,7 @@ export function devletHtml(g) {
 // Bir konunun kutuları: geniş ekranda başlığıyla alt alta, telefonda sekme olur (bolum.js)
 const grup = (ad, ic, K) => `<section class="bl-g n${Math.min(5, K.length)}" data-bl="${esc(ad)}" data-bi="${ic}"><h3>${simgeSvg(ic)}${esc(ad)}</h3><div class="sd-iz">${K.join("")}</div></section>`;
 // Ordu ya da donanma: yeri, sayısı, moral çubuğu; yoldaysa varacağı şehir
-const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
+const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0, 0, a.p)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;
 export function orduHtml(g) {
   const k = g.c[g.player], C = g.court, P = C.pad || {};
   const kara = g.armies.filter(a => a.o === g.player).sort((a, b) => b.n - a.n).map(a => birlik("ordugah", a, `data-rwa="${a.id}"`, a.path.length ? a.path[a.path.length - 1] : null)), deniz = g.fleets.filter(f => f.o === g.player).sort((a, b) => b.n - a.n).map(f => birlik("liman", f, `data-rwf="${f.id}"`, f.path ? f.path.to : null));

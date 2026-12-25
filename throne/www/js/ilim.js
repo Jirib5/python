@@ -7,6 +7,7 @@
 //   Has bahçede tohum denemesi: yeni ekinler denenir. Bitince her yıl hasat artar.
 //   Tıp mecmuası: darüşşifa hekimleri bildiklerini yazar. Salgın daha yavaş yayılır, daha çabuk söner.
 // Durum G.court.il; aylık işler ilimMonth, kart ilimHtml, düğmeler ilimAct; faydalar ilimDone(g, id).
+import { kis } from "./meclikis.js";
 import { _t, yuzde } from "./i18n.js";
 import { bedel } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -52,7 +53,7 @@ function midScene(g, id, P) {
       { t: _t("O kitabı bırak, tıp ve coğrafyayı çevir"), fx: g => { ulema(g, 2); return _t("Risale rafa kalktı. Mütercimler İbn Sina'ya ve Batlamyus'a döndü; medreseler sakinledi."); } },
       { t: _t("Şeyhülislam'ı tercüme odasına davet et"), fx: g => { if (Math.random() < 0.55) { ulema(g, 3); P.prog += 2; return _t("Şeyhülislam mütercimlerle bir öğleden sonra geçirdi; çıkarken \"hikmet müminin yitiğidir\" dedi."); } ulema(g, -3); return _t("Şeyhülislam kitaplara bakıp yüzünü buruşturdu. Söylenti büyüdü."); } },
     ] };
-  if (id === "atlas") return { bg: "divan", t: _t("Haritacılar yolda"), who: ["nsahaf"], nes: "harita",
+  if (id === "atlas") return { bg: "divan", t: _t("Haritacılar yolda"), ...kis(g, "harita"), nes: "harita",
     x: _t("Haritacılar sancak sancak dolaşıyor. Beylerbeyiler kalelerinin, derbendlerinin çizilmesinden hoşlanmıyor: \"Bu kâğıt düşmanın eline geçerse?\""),
     ch: [
       { t: _t("Her haritacıya bir çavuş ver"), cost: 3, main: true, fx: g => { P.prog += 3; return _t("Çavuşlar kapıları açtı; beylerbeyiler söylenerek de olsa haritacılara kalelerini gösterdi."); } },
@@ -82,7 +83,7 @@ function finish(g, id) {
   if (id === "tip") { adlK(g, "reaya", 2); }
   if (id === "atlas") { g.court.nizam = clamp((g.court.nizam ?? 50) + 2, 0, 100); }
   logEv(g, _t`İlim: ${L.t()}`, L.fin(), "olay", ["osm"]);
-  return { bg: "divan", t: _t`${L.t()} tamamlandı`, who: [], x: L.fin(), ch: [{ t: _t("Tamam"), main: true, fx: () => L.d() }] };
+  return { bg: "divan", t: _t`${L.t()} tamamlandı`, ...kis(g, "ilim"), x: L.fin(), ch: [{ t: _t("Tamam"), main: true, fx: () => L.d() }] };
 }
 
 // ---------- aylık işler

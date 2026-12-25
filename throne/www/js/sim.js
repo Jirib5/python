@@ -360,7 +360,9 @@ export const dinnerOpen = () => !tahtta() && S.w.dinner === "bekliyor" && isBetw
 export async function perform(a) {
   setState("faaliyette");
   // Animasyonlu işler yavaş akar (a.real saniye); Premium'da ekrana dokununca hızlanır.
+  const S0 = S;
   if (a.hemen) spendNow(a.minutes); else await spend(a.minutes, a.real ? a.minutes / a.real : undefined);
+  if (S !== S0) return new Promise(() => {});   // iş sürerken oyun değişti: kazanç yeni oyuna yazılmaz
   const eff = efficiency(a.kind), gains = {};
   // Aynı şeyi gün içinde tekrar tekrar yapmak özellik kazandırmaz.
   let rep = 1;

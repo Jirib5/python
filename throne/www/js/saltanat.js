@@ -2,6 +2,7 @@
 //  cülus sikkesi ve tuğra, Mısır irsaliyesi, savaş esirleri ve fidye, ordugâh olayları, Cuma selamlığı ve kandil donanması,
 //  tahrir defteri, şehzadelerin mektupları, hekimbaşı ve perhiz, müneccimbaşının eşref saati, "Neden değişti?" özeti.
 // Durum G.court.sl içinde; aylık işler saltMonth, kart saltHtml, düğmeler saltAct.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
@@ -28,7 +29,7 @@ const S = g => g.court.sl;
 // ---------- cülus sikkesi ve tuğra: saltanatın ilk ayında bir kez
 function culusSikke(g) {
   const sl = S(g), mev = g.court.mev;
-  return { bg: "divan", t: _t("Cülus sikkesi ve tuğra"), who: ["nkuyum"], nes: "sikke",
+  return { bg: "divan", t: _t("Cülus sikkesi ve tuğra"), ...kis(g, "sikke"), nes: "sikke",
     x: _t("Darphane emini yeni sikkenin kalıplarını getirdi; nişancı da tuğranın ilk çekilişini. Sikkenin bir yüzünde senin tuğran, öbüründe darp yeri ve cülus yılı olacak. Asıl soru gümüşün ayarı: tam ayar halkın güvenini, hafif ayar hazinenin kesesini doldurur."),
     ch: [
       { t: _t("Tam ayar, sade tuğra"), main: true, fx: g => { sl.culus = 1; fx.pres(g, 2); adlMod(g, "esnaf", 4); adlMod(g, "asker", 2); logEv(g, _t("Cülus sikkesi basıldı"), _t("Yeni sikke tam ayarla basıldı."), "olay", ["osm"]); return _t("İlk akçeler darphaneden sıcak sıcak çıktı. Sarraflar dişleriyle ısırıp gülümsedi: gümüş tam."); } },
@@ -40,7 +41,7 @@ function culusSikke(g) {
 // ---------- Mısır irsaliyesi: yılda bir hazine-i Mısriyye gelir
 function irsaliye(g) {
   const kurak = roll(0.3);
-  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), gel: "irsaliye", who: ["nmisir"], nes: "altin",
+  return { bg: "divan", t: _t("Mısır irsaliyesi geldi"), gel: "irsaliye", ...kis(g, "irsaliye"), nes: "altin",
     x: (kurak ? _t("Nil bu yıl az taştı; Mısır beylerbeyi kıtlıktan yakınıyor. ") : _t("Nil bu yıl bereketle taştı. ")) + _t("Develer Üsküdar'dan girdi: Mısır hazinesi sandıklarla, mühürlü keselerle. Defterdar sandıkların bir kısmının Mısır'daki memlûk beylerinin elinde kaldığını fısıldıyor."),
     ch: [
       { t: _t("Hazineyi tam iste, eksik kalanı sordur"), main: true, fx: g => { fx.gold(g, kurak ? 10 : 18); adlMod(g, "reaya", kurak ? -3 : -1); niz(g, 1); logEv(g, _t("Mısır irsaliyesi"), _t("Mısır hazinesi tam olarak istendi."), "olay", ["osm"]); return kurak ? _t("Sandıklar tamamlandı; Kahire'de ise beylerbeyi köylüden iki kez vergi topladı.") : _t("Sandıklar Hazine-i Amire'ye indi. Defterdar bu yılın hesabını rahat kapattı."); } },
@@ -52,7 +53,7 @@ function irsaliye(g) {
 // ---------- savaş esirleri ve fidye
 function esirScene(g) {
   const sl = S(g), foe = sl.foe, fn = foe ? CN(foe) : _t("düşman");
-  return { bg: "divan", t: _t("Savaş esirleri"), who: ["cavus"], nes: "zincir",
+  return { bg: "divan", t: _t("Savaş esirleri"), ...kis(g, "esir"), nes: "zincir",
     x: _t`Zaferden sonra Yedikule'ye esirler getirildi: ${fn} subayları, birkaç soylu ve yüzlerce asker. Aralarında bir kumandanın oğlu var; ailesi büyük fidye vermeye hazır olduğunu bildirdi. Kaptan-ı derya ise kadırgalar için kürekçi istiyor.`,
     ch: [
       { t: _t("Fidyeyle sal"), main: true, fx: g => { fx.gold(g, 12); if (foe) fx.rel(g, foe, 4); logEv(g, _t("Esirler fidyeyle salındı"), _t`${fn} esirleri fidye karşılığında salındı.`, "olay", ["osm"].concat(foe ? [foe] : [])); return _t("Fidyeler Galata'daki tüccarlar aracılığıyla ödendi. Kumandanın oğlu giderken Yedikule'nin duvarına uzun uzun baktı."); } },
@@ -63,25 +64,25 @@ function esirScene(g) {
 
 // ---------- ordugâh olayları: padişah seferdeyken
 const ORDU = [
-  g => ({ bg: "sefer", t: _t("Ordugâhta yağmur"), who: [],
+  g => ({ bg: "sefer", hava: "yagmur", t: _t("Ordugâhta yağmur"), ...kis(g, "yagmur"),
     x: _t("Üç gündür yağmur durmadı. Toplar çamura saplandı, develer ilerlemiyor. Ağalar ordunun birkaç gün dinlenmesini istiyor; sadrazam ise yolu kaybetmekten korkuyor."),
     ch: [
       { t: _t("Mola ver, çadırlar kurulsun"), fx: g => { fx.mor(g, 0.04); return _t("Ordu iki gün dinlendi. Ocaklarda çorba kaynadı, askerin yüzü güldü."); } },
       { t: _t("Yürüyüşe devam: toplar elle çekilsin"), main: true, fx: g => { fx.mor(g, -0.03); grow(g, "cesaret", 0.4); return _t("Padişah atından inip bir topun halatına el attı. Askerler bunu görünce yükleri sessizce omuzladı."); } },
     ] }),
-  g => ({ bg: "sefer", t: _t("Ordugâhta salgın"), who: [],
+  g => ({ bg: "sefer", t: _t("Ordugâhta salgın"), ...kis(g, "salgin"),
     x: _t("Sıtma ordugâhta yayılıyor. Cerrahbaşı hastaları ayırmak, suyu kaynatmak istiyor; ağalar bunun askeri korkutacağını söylüyor."),
     ch: [
       { t: _t("Cerrahbaşını dinle, hastaları ayır"), main: true, fx: g => { fx.mor(g, -0.01); grow(g, "zeka", 0.4); return _t("Hastalar dere kenarındaki çadırlara taşındı. Salgın bir haftada yavaşladı."); } },
       { t: _t("Duayla yetin, yola devam"), fx: g => { fx.mor(g, -0.06); return _t("Ordu yürüdü; ama yol kenarında her gün yeni mezarlar kazıldı."); } },
     ] }),
-  g => ({ bg: "sefer", t: _t("Casus yakalandı"), who: [],
+  g => ({ bg: "sefer", t: _t("Casus yakalandı"), ...kis(g, "casus"),
     x: _t("Akıncılar ordugâhın etrafında dolaşan bir derviş yakaladı. Heybesinde ordunun yolunu gösteren bir kâğıt çıktı. Kime çalıştığını söylemiyor."),
     ch: [
       { t: _t("Sorguya çek"), main: true, chance: 0.6, fx: (g, ok) => { if (ok) { fx.mor(g, 0.03); grow(g, "gozlem", 0.5); return _t("Derviş sonunda konuştu: düşmanın ileri karakolunun yeri öğrenildi. Akıncılar gece baskınına çıktı."); } return _t("Derviş tek kelime etmedi. Sabah çadırında ölü bulundu."); } },
       { t: _t("Yanlış haberle geri yolla"), fx: g => { fx.mor(g, 0.02); grow(g, "siyasi", 0.4); return _t("Dervişe ordunun başka yoldan gideceği söylendi ve kaçmasına göz yumuldu. Bakalım düşman yutacak mı?"); } },
     ] }),
-  g => { const paid = g.court.ulufeT != null && g.turn - g.court.ulufeT <= 4; return { bg: "sefer", t: paid ? _t("Yeniçeriler sefer bahşişi istiyor") : _t("Yeniçeriler ulufe istiyor"), who: [],
+  g => { const paid = g.court.ulufeT != null && g.turn - g.court.ulufeT <= 4; return { bg: "sefer", t: paid ? _t("Yeniçeriler sefer bahşişi istiyor") : _t("Yeniçeriler ulufe istiyor"), ...kis(g, "ordulufe"),
     x: paid ? _t("Ulufeler daha yeni ödendi, ama konak yerinde yeniçeriler kazanlarını devirmekle tehdit ediyor: \"Yol uzun, çarık eskidi; sefer bahşişi isteriz.\" Ağa, verilmezse yarınki yürüyüşe kimsenin çıkmayacağını söylüyor.") : _t("Konak yerinde yeniçeriler kazanlarını devirmekle tehdit ediyor: ulufeleri iki aydır gecikmiş. Ağa, ödenmezse yarınki yürüyüşe kimsenin çıkmayacağını söylüyor."),
     ch: [
       { t: _t("Hazine çadırından öde"), cost: 8, main: true, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.04); g.court.disiplin = clamp(g.court.disiplin + 2, 0, 100); return _t("Keseler dağıtıldı; kazanlar yerinde kaldı. Sabah davullar zamanında çaldı."); } },
@@ -97,7 +98,7 @@ const CAMI = [
 ];
 function cumaScene(g, id) {
   const sl = S(g), c = CAMI.find(x => x[0] === id) || CAMI[0];
-  return { bg: "sehir", t: _t`Cuma selamlığı: ${c[1]}`, who: [],
+  return { bg: "sehir", t: _t`Cuma selamlığı: ${c[1]}`, ...kis(g, "cuma"),
     x: _t`Solaklar ve peyklerle alay yola çıktı. ${c[2]} Kalabalığın içinden yaşlı bir kadın bir arzuhal uzatıyor: oğlu kadının hapsinde, haksız yere.`,
     ch: [
       { t: _t("Arzuhali kendi elinle al"), main: true, fx: g => { sl.cumaAt = monthIdx(g); adlMod(g, "reaya", id === "mah" ? 5 : 3); fx.pres(g, id === "aya" ? 2 : 1); grow(g, "ikna", 0.3); if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 1, 0, 100); return _t("Kadın arzuhali verirken ağladı. Ertesi hafta oğlu serbest bırakıldı; mahalle bunu yıllarca anlatacak."); } },
@@ -107,7 +108,7 @@ function cumaScene(g, id) {
 }
 function kandilScene(g) {
   const sl = S(g), n = pick([_t("Mevlid Kandili"), _t("Berat Kandili"), _t("Miraç Kandili"), _t("Regaib Kandili")]);
-  return { bg: "gece", t: n, who: [],
+  return { bg: "gece", t: n, ...kis(g, "kandil"),
     x: _t`${n} geliyor. Minarelerin şerefelerine kandil asılacak; selâtin camilerde mevlid okunacak. Saraydan helva ve şerbet dağıtılması âdettir.`,
     ch: [
       { t: _t("Mahyalar kurulsun, helva dağıtılsın"), cost: 5, main: true, fx: g => { sl.kandilAt = monthIdx(g); adlMod(g, "reaya", 3); adlMod(g, "ulema", 3); fx.unrest(g, -0.01); return _t("Minareler arasına gerilen iplerde ışıktan yazılar parladı. Halk gece yarısına kadar sokaklardaydı."); } },
@@ -124,7 +125,7 @@ function mektupScene(g, k) {
     [_t("Avda bir ayı vurdum; derisini size gönderiyorum. Hocam bana Farsça şiir okutmaya başladı."), "ilim"],
     [_t("Sınırdan haberler geliyor; akıncılarla birlikte bir keşfe çıkmak istiyorum. İzin verir misiniz?"), "kilic"],
   ]);
-  return { bg: "divan", t: _t`Mektup: ${nm}`, who: ["cavus"], nes: "mektup",
+  return { bg: "divan", t: _t`Mektup: ${nm}`, ...kis(g, "mektup"), nes: "mektup",
     x: _t`Ulak mühürlü bir mektup getirdi. ${nm} yazıyor:\n\n"Devletli babam, elinizden öperim. ${L[0]}"`,
     ch: [
       { t: _t("Sıcak bir cevap ve bir kese yolla"), cost: 4, main: true, fx: g => { k.sad = clamp((k.sad || 60) + 10, 0, 100); if (L[1] === "gold") k.siyaset = clamp(k.siyaset + 3, 0, 100); return _t("Mektubunu kendi elinle yazdın. Şehzade onu yastığının altında saklayacak."); } },
@@ -136,7 +137,7 @@ function mektupScene(g, k) {
 // ---------- hekimbaşı: padişahın sağlığı
 function hastaScene(g) {
   const sl = S(g);
-  return { bg: "gece", t: _t("Padişah rahatsız"), who: [],
+  return { bg: "gece", t: _t("Padişah rahatsız"), ...kis(g, "hasta"),
     x: _t("Gece göğsünde bir ağırlıkla uyandın. Hekimbaşı nabzını tuttu, idrarını şişede ışığa tuttu: \"Sultanım, sofranız ağır, uykunuz az. Bir süre perhiz ve istirahat gerek.\" Divan'da ise padişahın hasta olduğu söylentisi şimdiden dolaşıyor."),
     ch: [
       { t: _t("Hekimbaşını dinle: perhiz ve istirahat"), main: true, fx: g => { sl.perhiz = 1; sl.saglik = clamp(sl.saglik + 12, 0, 100); grow(g, "sabir", 0.5); niz(g, -1); return _t("İki hafta Divan'a çıkmadın. Sadrazam işleri yürüttü; sen ise bahçede yürüdün ve sade çorba içtin."); } },

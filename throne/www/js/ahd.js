@@ -5,6 +5,7 @@
 //   Saltanat sonunda kurumların hâli ve ahitler son sözün içinde anlatılır.
 //  Her ocak ayında geçen yılın bilançosu: en çok değişen üç kalem ve muhtemel sebepleri.
 // Durum G.court.ahd içinde; aylık işler ahdMonth, kart ahdHtml, son söz ahdEpilogue.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, ownedBy, fleetTotal, armyTotal, income } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
@@ -52,7 +53,7 @@ function offerScene(g) {
   const set = (keep, all) => g => { A.culus = g.court.culus; A.goals = G3.filter(x => keep.includes(x.id)); A.drop = all ? null : G3.find(x => !keep.includes(x.id)); A.all = all ? 1 : 0; A.base = b;
     logEv(g, _t("Saltanat ahdi"), A.goals.map(x => GOALS[x.id].t(x.v)).join(" · "), "hukumdar", ["osm"]);
     return all ? _t("Üç ahdi birden ettin. Divan sustu; kimse bunun kolay olacağını sanmıyor. Tutarsan adın büyür; tutamazsan dillere düşer.") : _t("Ahdin Kubbealtı'nda okundu ve deftere yazıldı. Bıraktığın dileği kimse anmayacak; ama tarih yazanlar her şeyi kaydeder."); };
-  return { bg: "divan", t: _t("Saltanat ahdi"), who: [],
+  return { bg: "divan", t: _t("Saltanat ahdi"), ...kis(g, "ahit"),
     x: _t("Cülus bahşişleri dağıtıldı, kılıç kuşanıldı. Divan'ın ilk büyük toplantısında sadrazam, ulema ve ağalar padişahtan bir ahit bekliyor. Devletin hâline bakıp üç dilek dile getirdiler:") + " " + G3.map((x, i) => `${i + 1}) ${GOALS[x.id].ic} ${GOALS[x.id].t(x.v)}`).join(" ") + " " + _t("Hepsine birden yetişmek zor. Birini bırakıp ikisine ahdedebilirsin."),
     ch: [
       ...G3.map((x, i) => ({ t: _t`Bırak: ${GOALS[x.id].t(x.v)}`, main: i === 2, fx: set(G3.filter(y => y !== x).map(y => y.id), false) })),
@@ -97,7 +98,7 @@ function bilancoScene(g, a, b) {
   const fmt = x => `${x[2] > 0 ? "▲" : "▼"} ${x[1]} ${x[2] > 0 ? "+" : ""}${x[2]}.${why(x[0], x[2])}`;
   const A = C.ahd; A.last = { y: g.y - 1, d: D.map(x => [x[0], x[1], x[2]]) };
   const ahd = A.goals && A.goals.length ? " " + _t("Ahitlerin:") + " " + A.goals.map(x => `${GOALS[x.id].ic} ${x.ok ? "✓" : `${GOALS[x.id].cur(b)}/${x.v}`}`).join(" · ") + "." : "";
-  return { bg: "divan", t: _t`${g.y - 1} yılının bilançosu`, who: [],
+  return { bg: "divan", t: _t`${g.y - 1} yılının bilançosu`, ...kis(g, "bilanco"),
     x: _t`Defterdar ve nişancı geçen yılın defterlerini kapattı.` + " " + (D.length ? D.map(fmt).join(" ") : _t("Kayda değer bir değişiklik yok; devlet geçen yılki yerinde duruyor.")) + ahd,
     ch: [{ t: _t("Defteri kapat"), main: true, fx: () => _t("Defter rafa kalktı. Yeni yıl, yeni hesap.") }] };
 }

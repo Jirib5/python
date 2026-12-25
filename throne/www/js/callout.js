@@ -28,6 +28,7 @@ export const nereye = (a, b) => `${Math.round(a)} → ${Math.round(b)}`;
 export function callout(o) {
   if (!o) return;
   if (Q.some(x => x.key && x.key === o.key) || (cur && cur.key && cur.key === o.key)) return;
+  if (serit(o)) { if (!SQ.some(x => x.title === o.title)) { SQ.push(o); seritGel(); } return; }
   Q.push(o);
   if (!cur) { if (yalin(o)) { clearTimeout(wait); wait = setTimeout(next, 320); } else next(); }   // yeni görev az bekler ki arkasından gelenle aynı karta girsin
 }
@@ -89,6 +90,23 @@ document.addEventListener("keydown", e => {
   if (!cur) return;
   if ((e.key === "Escape" || e.key === "Enter" || e.key === " ") && !(cur.buttons && cur.buttons.length)) { e.preventDefault(); e.stopPropagation(); close(); }
 }, true);
+
+// Yeni görev haberi oyunu durdurmaz: üstten bir şerit iner, dört beş saniye durur. Dokununca Görevler açılır.
+// Aynı anda birkaç görev gelirse hepsi tek şeritte yazar; art arda pencere çıkmaz.
+const SQ = []; let seritEl = null, seritZ = 0;
+const serit = o => (o.kind || "new") === "new" && !o.art && !(o.buttons && o.buttons.length) && !o.tam;
+function seritGel() {
+  clearTimeout(seritZ);
+  if (!SQ.length || seritEl) return;
+  if (cur || Q.length || SQ.some(blocked) || document.querySelector("#story.dlg-play, .bov, #rw-court:not([hidden])")) { seritZ = setTimeout(seritGel, 500); return; }
+  const L = SQ.splice(0), a = L[0], cok = L.length > 1, d = seritEl = document.createElement("button");
+  d.type = "button"; d.id = "co-serit"; d.setAttribute("aria-live", "polite");
+  const ust = a.kicker || _t("Yeni görev"), od = (a.gains || []).filter(g => g && g[1]).map(g => g[0] + " " + g[1]).join(" · ");
+  d.innerHTML = `<i aria-hidden="true">✦</i><span><small>${esc(cok ? _t`${L.length} yeni görev` : ust)}</small><b>${esc(cok ? L.map(o => o.title).join(" · ") : a.title || "")}</b>${!cok && (a.text || od) ? `<em>${esc(a.text || od)}</em>` : ""}</span>`;
+  const git = () => { if (!seritEl) return; clearTimeout(seritZ); seritEl = null; d.classList.add("git"); setTimeout(() => d.remove(), 320); if (SQ.length) seritZ = setTimeout(seritGel, 700); };
+  d.addEventListener("click", () => { git(); if (!R.scene && !document.documentElement.classList.contains("saltanat")) { const b = document.querySelector('#nav [data-tab="gorev"]'); if (b) b.click(); } });
+  document.body.appendChild(d); sfx("gorev", 1); seritZ = setTimeout(git, Math.min(9000, 3600 + d.textContent.length * 35));
+}
 
 // Yüzde yazımı: Türkçede %12, İngilizcede 12%
 export const pct = n => isEN ? n + "%" : "%" + n;

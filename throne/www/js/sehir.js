@@ -188,10 +188,18 @@ SCENES.sehir = () => {
     const r = await sc.run({ title: _t("Şehirde yürüyorsun"), mode: "yuru", minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
     sc.setText(intro()); void r; sc.menu(); kart(id);
   };
+  // Çarşı her gelişte başka bir anıyla karşılar
+  const CARSI = [
+    _t("Arastaya giriyorsun. Muhafızların biri önünde, biri arkanda yürüyor; esnaf seni görünce tezgâhın ardında doğruluyor. Kalabalığın içinden bir fısıltı geçiyor: \"Şehzade!\""),
+    _t("Bakırcıların çekici arastayı çın çın öttürüyor. Sen geçerken bir an susuyor, sonra daha neşeli başlıyor."),
+    _t("Simitçi tablasını başından indirip sana yol veriyor. Bir çocuk muhafızın kılıcına bakakalmış, annesi onu eteğinden çekiyor."),
+    _t("Çini tezgâhlarının önü kalabalık. Bir usta elindeki tabağı güneşe tutuyor: mavisi, Kütahya göğünün mavisi."),
+    _t("Baharatçının önünden geçerken genzin yanıyor: tarçın, karanfil, safran. Esnaf artık seni tanıyor; selamlar daha rahat, gülüşler daha içten."),
+  ]; let gelis = null;
   const intro = () => {
     const m = mod();
     if (spot === "carsi") return (m < 480 || m >= 1080) ? _t("Çarşının kepenkleri inik. Yalnızca bekçi feneriyle dolaşıyor.")
-      : _t("Arastaya giriyorsun. Muhafızların biri önünde, biri arkanda yürüyor; esnaf seni görünce tezgâhın ardında doğruluyor. Kalabalığın içinden bir fısıltı geçiyor: \"Şehzade!\"");
+      : CARSI[(gelis = gelis ?? (S.w.counters.arasta_n = (S.w.counters.arasta_n || 0) + 1) - 1) % CARSI.length];
     if (spot === "cami") return _t("Ulu Cami'nin avlusu serin. Şadırvanın başında abdest alanlar, revakta kitap okuyan talebeler, kubbenin üstünde güvercinler.")
       + (weekdayIdx() === FRIDAY && m < 810 ? _t(" Bugün cuma; avlu yavaş yavaş doluyor.") : "");
     return _t("Kervansarayın büyük kapısından giriyorsun. Avluda çökmüş develer, denkler, bir ocağın dumanı; revaklardan Arapça, Farsça, Rumca sesler geliyor.");

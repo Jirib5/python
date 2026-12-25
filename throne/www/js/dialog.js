@@ -59,7 +59,7 @@ export function parseDialog(text, ilk = null, need = 0.35, adi = () => "") {
     const narr = (seg, ard, sona) => {   // söz dışı kısım: uzun anlatım italik satır olur, kısası sözün yanında durur
       seg = seg.replace(/\(([^()]{8,})\)/g, (m0, n) => { notes.push(n.trim()); return " "; });
       const x = yarimAt(seg, isEN, ard, !sona).replace(/(^\s*|[.!?…]\s+)[A-ZÇĞİÖŞÜ][\p{L}'’.]*(?:\s+[A-ZÇĞİÖŞÜ][\p{L}'’.]*){0,2}\s*:\s*$/u, (m0, b, i) => (!/\s/.test(m0.slice(b.length).trim()) && /yor:?\s*$/.test(m0) ? m0 : b)).replace(/^[\s,.;:—-]+|[\s,;:—-]+$/g, "");
-      if (x.length >= 70) { if (on) { lines.push({ who: "", narr: true, t: on }); on = ""; } for (const s of sentences(anlatim(x, ard))) lines.push({ who: "", narr: true, t: s }); return; }
+      if (x.length >= 70) { if (on) { lines.push({ who: "", narr: true, t: on }); on = ""; } for (const s of sentences(anlatim(x, ard))) lines.push({ who: "", narr: true, t: s.replace(/\s*[:;,]$/, "…") }); return; }
       const n = buyuk(sozNotu(x, isEN)), l = lines[lines.length - 1]; if (!n) return;
       if (sona && l && !l.narr && (l.son || "").length + n.length < 100) l.son = ekle(l.son, n); else on = ekle(on, n);
     };

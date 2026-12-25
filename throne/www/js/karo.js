@@ -6,6 +6,7 @@ import { castle, house, mosque, cypress, tree } from "./zengin.js";
 import { kadirga2 } from "./sarayart.js";
 import { azHareket, k01, yumusak, has as rnd } from "./canli.js";
 import { yavasKademe } from "./akici.js";
+import { sehirSirti } from "./sehirkaro.js";
 
 const TAU = Math.PI * 2;
 const O = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -118,9 +119,9 @@ const K = {
     R(c, gd(c, 0, 130, "#0a1210", "#20302a", "#0c2a30"), 0, 0, 240, 130); for (const [x, w, r] of [[62, 9, "#33443c"], [120, 9, "#33443c"], [178, 9, "#33443c"], [22, 15, "#57675a"], [218, 15, "#57675a"]]) { R(c, r, x - w / 2, 22, w, 76); R(c, r, x - w * 0.8, 18, w * 1.6, 7); } for (const x of [42, 91, 149, 198]) { c.strokeStyle = "#33443c"; c.lineWidth = 5; c.beginPath(); c.arc(x, 24, 25, Math.PI, 0); c.stroke(); } R(c, gd(c, 88, 130, "#164a54", "#06181e"), 0, 90, 240, 40); for (let i = 0; i < 6; i++) { const q = (t * 0.35 + i / 6) % 1; c.strokeStyle = `rgba(160,230,230,${0.45 * (1 - q)})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(24 + i * 40, 104 + (i % 3) * 7, q * 20, q * 4, 0, 0, TAU); c.stroke(); } const x = 120 + Math.sin(t * 0.4) * 28; P(c, "#4a2a16", [[x - 32, 102], [x + 32, 102], [x + 23, 113], [x - 23, 113]]); person(c, x - 6, 104, 48, { act: "stand", robe: "#7a1f2b", hat: "sarik", beard: "#4a2a18", dir: 1, t }); O(c, "#ffd070", x + 24, 82, 4, 5); isik(c, x + 24, 82, 60, 0.6 * flicker(t));
   },
   // tek birlik: çadır ve asker sayısı mevcuda göre (v), n: 1 yolda
-  ordugah(c, t, v, n) {
-    R(c, gd(c, 0, 96, "#7a9cc8", "#f2cf98"), 0, 0, 240, 130); O(c, "rgba(255,240,196,.85)", 196, 30, 12); P(c, "#7a8a70", [[0, 84], [44, 58], [96, 78], [150, 54], [240, 80], [240, 130], [0, 130]]); R(c, gd(c, 78, 130, "#a49a58", "#6a6232"), 0, 82, 240, 48); const N = Math.max(1, Math.round(1 + v * 6)), Y = [[120, 100, 27], [58, 98, 20], [186, 98, 20], [92, 88, 13], [152, 88, 13], [22, 92, 13], [222, 92, 13]].slice(0, N).sort((a, b) => a[1] - b[1]);
-    if (!n) { Y.forEach(([x, y, s], i) => cadir(c, x, y, s, ["#b0222e", "#2f6b4a", "#28527e"][Math.round(x) % 3], "#e8d2a0")); bayrak(c, 120, 68, 15, t); duman(c, 84, 100, t, "120,110,100"); O(c, "#ff9a3a", 84, 104, 4, 5 + Math.sin(t * 9)); person(c, 158, 118, 40, { act: "talk", robe: "#a8282e", hat: "bork", dir: -1, t, seed: 3 }); person(c, 138, 118, 40, { act: "stand", robe: "#28527e", hat: "bork", dir: 1, t, seed: 8 }); }
+  ordugah(c, t, v, n, u, yer) {
+    R(c, gd(c, 0, 96, "#7a9cc8", "#f2cf98"), 0, 0, 240, 130); O(c, "rgba(255,240,196,.85)", 196, 30, 12); if (yer) sehirSirti(c, t, yer); else P(c, "#7a8a70", [[0, 84], [44, 58], [96, 78], [150, 54], [240, 80], [240, 130], [0, 130]]); R(c, gd(c, 78, 130, "#a49a58", "#6a6232"), 0, 82, 240, 48); const N = Math.max(1, Math.round(1 + v * 6)), Y = [[120, 100, 27], [58, 98, 20], [186, 98, 20], [92, 88, 13], [152, 88, 13], [22, 92, 13], [222, 92, 13]].slice(0, N).sort((a, b) => a[1] - b[1]);
+    if (!n) { Y.forEach(([x, y, s], i) => cadir(c, x, y, s, ["#b0222e", "#2f6b4a", "#28527e"][Math.round(x) % 3], "#e8d2a0")); bayrak(c, 120, 68, 15, t); duman(c, 84, 100, t, "120,110,100"); { const f = Math.sin(t * 9) * 1.2; C(c, "#4a2e18", 2, [[78, 107], [90, 109]]); C(c, "#4a2e18", 2, [[90, 107], [78, 109]]); P(c, "#ff8a2a", [[79, 107], [81, 101], [84, 95 - f], [87, 101], [89, 107]]); P(c, "#ffe08a", [[82, 107], [84, 101 + f * 0.5], [86, 107]]); } person(c, 158, 118, 40, { act: "talk", robe: "#a8282e", hat: "bork", dir: -1, t, seed: 3 }); person(c, 138, 118, 40, { act: "stand", robe: "#28527e", hat: "bork", dir: 1, t, seed: 8 }); }
     else for (let i = 0; i < N + 2; i++) { const x = (i * 34 + t * 12) % 270 - 15; person(c, x, 118, 46, { act: "walk", robe: i % 2 ? "#a8282e" : "#28527e", hat: "bork", sash: "#e3b84c", dir: 1, t, seed: 2 }); if (i % 3 === 0) bayrak(c, x + 8, 100, 17, t + i); }
   },
   liman(c, t, v, n) {
@@ -129,10 +130,10 @@ const K = {
 };
 export const karoVar = k => !!(K[k] || ES[k]);
 export const karoMini = k => karoVar(k) ? `<i class="sd-i kr-m">${karoHtml(k)}</i>` : "";
-export const karoHtml = (k, v = 0.5, n = 0, u = 0) => `<canvas class="kr" data-karo="${K[k] ? k : ES[k]}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
+export const karoHtml = (k, v = 0.5, n = 0, u = 0, yer = "") => `<canvas class="kr"${yer ? ` data-yer="${yer}"` : ""} data-karo="${K[k] ? k : ES[k]}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
 function ciz(cv, t) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const q = Math.min(2, devicePixelRatio || 1), W = Math.round(w * q), H = Math.round(h * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const c = cv.getContext("2d"), s = Math.max(W / 240, H / 130); c.setTransform(s, 0, 0, s, (W - 240 * s) / 2, (H - 130 * s) * 0.5); c.save(); try { K[cv.dataset.karo](c, t, +cv.dataset.v, +cv.dataset.n, +cv.dataset.u); } finally { c.restore(); }
+  const c = cv.getContext("2d"), s = Math.max(W / 240, H / 130); c.setTransform(s, 0, 0, s, (W - 240 * s) / 2, (H - 130 * s) * 0.5); c.save(); try { K[cv.dataset.karo](c, t, +cv.dataset.v, +cv.dataset.n, +cv.dataset.u, cv.dataset.yer); } finally { c.restore(); }
 }
 let raf = 0, son = 0;
 // Sayfa ya da pencere kurulunca çağrılır: yeni tuvaller bir kez, sonra görünenler sırayla (karede yarısı, yavaş telefonda daha azı) çizilir. Pencere açıkken yalnız penceredekiler oynar; hiç kalmayınca döngü durur.

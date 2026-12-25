@@ -32,6 +32,7 @@ import { agizSure } from "./sozsure.js";
 import { simge, sikSimge } from "./simge.js";
 import { kendiSimge, kendiEtiket, kendiStil } from "./kendi.js";
 import { kendiSoz, kendiSec, kendiEtki } from "./huysoz.js";
+import { YERSOZ } from "./yersoz.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -164,7 +165,7 @@ function grupla(list, dizi, menuMu, hedef) {
   const ad = ["simdi", "is", "pazar", "konus", "oyun"].filter(k => say[k]); return ad.length > 1 && ad.length === Object.values(say).filter(Boolean).length ? { no, say, ad } : null;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-ku-ac]"); if (!b) return; e.stopPropagation(); sound("tik"); const k = b.dataset.kuAc; if (R.scene) R.scene.kumAc = k;
+  const b = e.target.closest && e.target.closest("[data-ku-ac]"); if (!b) return; e.stopPropagation(); hooks.sound("tik"); const k = b.dataset.kuAc; if (R.scene) R.scene.kumAc = k;
   document.querySelectorAll("#sc-choices [data-ku-ac]").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll("#sc-choices [data-ku]").forEach(x => x.classList.toggle("ku-x", x.dataset.ku !== k));
 });
 const kisaAd = t => String(t).replace(/^\s*★\s*/, "").replace(/\s*\([^)]*\)\s*$/, "");
@@ -237,14 +238,16 @@ export function makeScene(def) {
     $("sc-choices").innerHTML = (kum ? `<div class="ku-b" role="tablist">${kum.ad.map(k => `<button type="button" role="tab" data-ku-ac="${k}" aria-selected="${k === kumAc}">${simgeSvg(KUME[k][0])}<span>${esc(KUME[k][1])}</span><b>${kum.say[k]}</b></button>`).join("")}</div>` : "") + acts.join("") + (topla ? `<div class="kp-l">${kapali.map(([c, i]) => `<button type="button" class="kp-e" data-kpn="${i}">${simge(c.text, yuzlu(c.text))}<span>${esc(kisaAd(c.text))}</span></button>`).join("")}<p class="kp-w" hidden></p></div>` : "") + (exits.length && !tek ? `<div class="ch-exits">${exits.join("")}</div>` : "");
     katla($("story"), $("sc-narr"), sc.secenek = acts.length, sc.sonuc, sc.cikis = exits.length);
     // Yeni yazının başı görünsün (eskiden en alta atlıyordu; telefonda anlatım hiç görünmüyordu)
-    const st = $("story"), last = $("sc-narr").lastElementChild;
-    const fits = last && last.getBoundingClientRect().bottom - st.getBoundingClientRect().top + st.scrollTop <= st.clientHeight - 60;
+    const st = $("story"), last = $("sc-narr").lastElementChild, bz = st.getBoundingClientRect().height / st.offsetHeight || 1;
+    const fits = last && (last.getBoundingClientRect().bottom - st.getBoundingClientRect().top) / bz + st.scrollTop <= st.clientHeight - 60;
     if (last && !fits && list.length) {   // her şey sığıyorsa (ya da seçenek yoksa: mini oyun) başlıktan başla; sığmıyorsa yeni yazının başına git
-      const y = st.scrollTop + last.getBoundingClientRect().top - st.getBoundingClientRect().top - 16;
+      const y = st.scrollTop + (last.getBoundingClientRect().top - st.getBoundingClientRect().top) / bz - 16;
       st.scrollTop = Math.max(0, Math.min(y, st.scrollHeight));
     } else st.scrollTop = 0;
   };
-  sc.run = async a => {
+  // iş sürerken oyun değişirse (yeni oyun, başka kayıt) eski sahne devam etmez: kazancı yeni oyuna yazılmaz
+  sc.run = async a => { const S0 = S, r = await isYap(a); return S === S0 ? r : new Promise(() => {}); };
+  const isYap = async a => {
     sc.busy = true;
     if (R.idleTired) {   // bugün çok oyalandın: boş işin kazancı ve dinlendirmesi azalır
       R.idleTired = false; a = { ...a, traits: Object.fromEntries(Object.entries(a.traits || {}).map(([k, v]) => [k, v > 0 ? v * 0.3 : v])), mental: a.mental < 0 ? a.mental * 0.4 : a.mental };
@@ -614,6 +617,7 @@ function gardenScene() {
     else if (part !== "gece" && wx.id === "kar") t = k.bostanci === "kar" ? _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvan küreğiyle yolu açıyor.") : _t("Kar yağıyor. Bahçe beyaza kesmiş; yollarda tek bir ayak izi yok.");
     else if (k.bostanci === "yemek") t = _t("Öğle vakti. Bahçıvan nar ağacının altında çıkınını açmış, ekmeğini bölüyor.");
     else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
+    if (part !== "gece" && part !== "aksam" && wx.id === "acik") t += YERSOZ.bahce();
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
     sc.setText(introYaz("bahce", t));
     menu();

@@ -222,15 +222,18 @@ export function showNisan() {
   checkNisan();
   const got = nisanGot(), n = nisanCount(), nx = nextUnvan(n);
   const from = [...UNVAN].reverse().find(([k]) => k <= n)[0], pct = nx ? Math.round((n - from) / (n - from + nx.need) * 100) : 100;
-  let html = _t`<p>Unvanın: <b>${esc(unvan(n))}</b> · ${n}/${NISAN.length} nişan${nx ? " · " + nx.need + _t(" nişan sonra: ") + esc(nx.name) : ""}</p>`
-    + `<div class="ni-top"><span class="ni-bar big"><span style="width:${pct}%"></span></span><em class="ni-num">${nx ? esc(unvan(n)) + " → " + esc(nx.name) : esc(_t("En yüksek unvan"))}</em></div>`
-    + _t`<p class="small">Nişanlar bu cihaza kaydedilir; yeni oyuna başlasan da seninle kalır.</p>`;
+  // Bütün liste bir anda dökülmez: önce sana en yakın üç nişan, öbürleri başlığına dokununca açılır
+  const kart = x => {
+    const ok = !!got[x.id], hide = x.secret && !ok;
+    return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(gunYaz(got[x.id])) : ""}</small>${ok || hide ? "" : bar(x.id)}</div></div>`;
+  };
+  const oran = x => { const p = nisanProg(x.id); return p ? p[0] / p[1] : -1; };
+  const yakin = NISAN.filter(x => !got[x.id] && !x.secret && nisanProg(x.id)).sort((x, y) => oran(y) - oran(x)).slice(0, 3);
+  let html = `<div class="ni-top"><b class="ni-un">${esc(unvan(n))}</b><span class="ni-bar big"><span style="width:${pct}%"></span></span><em class="ni-num">${nx ? esc(nx.name) + " · " + _t`${nx.need} nişan sonra` : esc(_t("En yüksek unvan"))}</em></div>`
+    + (yakin.length ? `<h4 class="ni-g">${esc(_t("Sana en yakın olanlar"))}</h4><div class="ni-grid">${yakin.map(kart).join("")}</div>` : "");
   for (const g of Object.keys(GROUPS)) {
-    html += `<h4 class="ni-g">${GROUPS[g]}</h4><div class="ni-grid">`;
-    html += NISAN.filter(x => x.g === g).map(x => {
-      const ok = !!got[x.id], hide = x.secret && !ok;
-      return `<div class="ni${ok ? " ok" : ""}${hide ? " sec" : ""}"><i aria-hidden="true">${ok ? "✦" : hide ? "?" : "✧"}</i><div><b>${esc(hide ? _t("Gizli nişan") : x.name)}</b><small>${esc(hide ? _t("Oynadıkça ortaya çıkar.") : x.desc)}${ok ? " · " + esc(gunYaz(got[x.id])) : ""}</small>${ok || hide ? "" : bar(x.id)}</div></div>`;
-    }).join("") + `</div>`;
+    const L = NISAN.filter(x => x.g === g), k = L.filter(x => got[x.id]).length;
+    html += `<details class="ni-d"><summary><span>${GROUPS[g]}</span><span class="ni-bar"><span style="width:${Math.round(k / L.length * 100)}%"></span></span><em class="ni-num">${k} / ${L.length}</em></summary><div class="ni-grid">${L.sort((x, y) => !!got[y.id] - !!got[x.id]).map(kart).join("")}</div></details>`;
   }
   modal(_t("Nişanlar"), html, [{ text: _t("Kapat"), main: true }], "", true);
   document.getElementById("modal").classList.add("wide");

@@ -19,10 +19,12 @@ import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
 import { kendiYuz, kendiStil } from "./kendi.js";
-import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
+import { divanBg, haremBg, limanBg, seferBg, sokakBg, sokakGeceBg, geceBg, kuyrukBg, karKoy } from "./sahne3.js";
+import { havaBul, isik, yagis } from "./sahnehava.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
 export const courtActive = () => !!CU.scene;
+export const courtSahne = () => CU.scene;
 
 function ensureDom() {
   if ($("rw-court")) return;
@@ -31,6 +33,7 @@ function ensureDom() {
   d.innerHTML = `<canvas id="rwc-cv"></canvas><div class="rwc-panel"><h2 id="rwc-t"></h2><div id="rwc-x" class="rwc-x"></div><div id="rwc-adv" class="rwc-adv"></div><div id="rwc-ch" class="rwc-ch"></div></div>`;
   $("realm").appendChild(d);
   d.addEventListener("click", e => {
+    if (CU.tepki) { tepkiBit(); return; }
     const a = e.target.closest("[data-adv]"); if (a) { speak(a.dataset.adv); document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel(); return; }
     const c = e.target.closest("[data-ch]"); if (c && !c.disabled) { if (CU.scene) choose(+c.dataset.ch); return; }
     const l = e.target.closest("[data-lk]"); if (l) { if (CU.scene) lockHelp(CU.scene.ch[+l.dataset.lk]); return; }
@@ -52,7 +55,7 @@ let zehirKanca = null;
 export const zehirBagla = f => { zehirKanca = f; };   // zehirli sofra: seçim { zehir: tertibin başı }; ölüm dönerse saltanat biter
 export function showCourt(scene, g, done, secim = null) {
   ensureDom();
-  CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
+  clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin
   CU.speaker = null; CU.yuz = {}; CU.yer = {}; yeniPanel();
   $("rw-court").hidden = false;
@@ -147,8 +150,18 @@ function lockHelp(c) {
   box.textContent = "🔒 " + lock + " " + (HOW[k] ? HOW[k]() : "");
   $("rwc-ch").appendChild(box);
 }
+// Karar verilince salondakilerin yüzü bir an değişir (sevinen, kaygılanan), sonra sıradaki işe geçilir; dokunuş beklemeyi atlar
+function tepki(s, c) {
+  const kim = (s.who || []).filter(Boolean); if (!kim.length || azHareket()) { finish(); return; }
+  const T = c.__ong || {}, iyi = (T.iyi || []).length, kotu = (T.kotu || []).length;
+  CU.tepki = iyi > kotu ? "mutlu" : kotu > iyi ? "endiseli" : "dusunceli"; CU.talkT = 0; CU.yuz = CU.yuz || {};
+  const p = document.querySelector("#rw-court .rwc-panel"); if (p) p.classList.add("oldu");
+  const b = document.querySelector(`#rwc-ch [data-ch="${s.ch.indexOf(c)}"]`); if (b) b.classList.add("secili");
+  CU.tepkiSaat = setTimeout(tepkiBit, 900);
+}
+function tepkiBit() { clearTimeout(CU.tepkiSaat); if (!CU.tepki) return; CU.tepki = null; const p = document.querySelector("#rw-court .rwc-panel"); if (p) p.classList.remove("oldu"); finish(); }
 function choose(i) {
-  const s = CU.scene, c = s && s.ch[i]; if (!c) return;
+  const s = CU.scene, c = s && s.ch[i]; if (!c || CU.tepki) return;
   if (c.delil && delilKanca && !c.__dl) { const s0 = s; return delilKanca(c.delil, r => { if (CU.scene !== s0) return; c.__dl = 1; if (r != null) { c.chance = r ? 1 : 0; c.__el = 1; } choose(i); }); }
   CU.son = c;
   if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
@@ -165,7 +178,7 @@ function choose(i) {
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }
   // Kısa sonuç (≤26 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir
   if (r.text && !r.next && !r.crowned && !r.gameover && !r.dead && !r.kill && !r.revolt && r.ok !== false
-    && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); finish(); return; }
+    && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); tepki(s, c); return; }
   renderPanel();
 }
 function advance() {
@@ -210,17 +223,18 @@ export function drawCourtFrame(now) {
   // kamera: sahne açılırken bir adım geriden gelir, sonra çok yavaş yaklaşır; arka plan insanlardan az kayar (derinlik)
   const pk = az ? 1 : cik(t / 1.5), zm = az ? 1 : 1.075 - 0.065 * pk + 0.03 * yumusak(t / 26), px = az ? 0 : Math.sin(t * 0.13) * W * 0.004;
   const kam = f => { const z = 1 + (zm - 1) * f; ctx.translate(W / 2 + px * f, H * 0.62); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.62); };
+  const hava = havaBul(CU.scene, CU.g); karKoy(hava === "kar");
   ctx.save(); kam(1);
-  if (bg === "divan") divanBg(ctx, W, H, t); else if (bg === "sefer") seferBg(ctx, W, H, t); else if (bg === "sehir") sokakBg(ctx, W, H, t);
+  if (bg === "divan") divanBg(ctx, W, H, t); else if (bg === "sefer") seferBg(ctx, W, H, t); else if (bg === "sehir") sokakBg(ctx, W, H, t); else if (bg === "sokakgece") sokakGeceBg(ctx, W, H, t);
   else if (bg === "kuyruk") kuyrukBg(ctx, W, H, t);
   else if (bg === "yil") drawYilBg(ctx, W, H, t, CU.scene.yil);
   else if (bg === "tabut") drawTabutBg(ctx, W, H, t);
   else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") limanBg(ctx, W, H, t); else if (bg === "harem") haremBg(ctx, W, H, t); else geceBg(ctx, W, H, t);
-  ctx.restore(); ctx.save(); kam(1.7);
+  karKoy(false); ctx.restore(); isik(ctx, W, H, hava, bg === "sokakgece"); ctx.save(); kam(1.7);
   drawPeople(ctx, W, H, t, bg, now); if (CU.scene.nes) nesneCiz(ctx, CU.scene.nes, W, H, t);
   ctx.restore();
-  if (!az) havada(ctx, W, H, t, bg);
+  if (hava) yagis(ctx, W, H, az ? 1 : t, hava); else if (!az) havada(ctx, W, H, t, bg);
   // kenar karartma
   const v = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.8);
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(10,3,2,.55)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -232,7 +246,7 @@ function havada(ctx, w, h, t, bg) {
   if (bg === "tabut" || bg === "kardes") return;   // kendi karı ve tozu var
   const ic = bg === "divan" || bg === "harem";
   for (let i = 0; i < 22; i++) {
-    const a = i * 2.399, v = 0.4 + (i % 5) * 0.16, x = (((i * 0.618) % 1) * w + t * v * (ic ? 5 : 26) + Math.sin(t * 0.5 + a) * w * 0.02) % w, y = ((((i * 0.383) % 1) * h - t * v * (ic ? 4 : -9)) % h + h) % h;
+    const a = i * 2.399, v = 0.4 + (i % 5) * 0.16, x = (((i * 0.7549) % 1) * w + t * v * (ic ? 5 : 26) + Math.sin(t * 0.5 + a) * w * 0.02) % w, y = ((((i * 0.5698) % 1) * h - t * v * (ic ? 4 : -9)) % h + h) % h;
     const p = 0.5 + 0.5 * Math.sin(t * 1.3 + a);
     ctx.fillStyle = ic || bg === "gece" ? `rgba(255,226,160,${0.08 + 0.24 * p})` : `rgba(240,226,190,${0.1 + 0.2 * p})`;
     ctx.beginPath(); ctx.arc(x, y, h * (0.0016 + (i % 4) * 0.0009), 0, TAU); ctx.fill();
@@ -348,10 +362,12 @@ function candle(ctx, x, y, h, t) {
   ctx.fillStyle = "#efe4cc"; ctx.fillRect(x - s * 0.12, y - s * 0.7, s * 0.24, s * 0.7);
   ctx.fillStyle = "#ffcc66"; ctx.beginPath(); ctx.ellipse(x, y - s * 0.85, s * 0.07, s * 0.16 * fl, 0, 0, TAU); ctx.fill();
 }
-const faceOf = id => (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] || exprOf(CU.g, id) || "dusunceli";
+const faceOf = id => (CU.tepki && !(CU.scene && CU.scene.ex && CU.scene.ex[id]) ? CU.tepki : 0) || (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] || exprOf(CU.g, id) || "dusunceli";
 // Kişinin sahnedeki yeri ve yüzü kaldığı yerden sürer: sıraya girerken kayar, ifadesi değişince göz kırpar
 function yuzT(id, ex, now) { const Y = CU.yuz || (CU.yuz = {}); if (!Y[id] || Y[id].ex !== ex) Y[id] = { ex, t: Y[id] ? now : now - 9999 }; return (now - Y[id].t) / 1000; }
 function yerT(id, yer, now) { const Y = CU.yer || (CU.yer = {}); if (!Y[id] || Y[id].yer !== yer) Y[id] = { yer, t: now }; return azHareket() ? 9 : (now - Y[id].t) / 1000; }
+// ad etiketi başlığın hemen üstünde dursun: kavuğun boyu kişiye göre değişir
+const basBoy = id => { const L = PASHA_LOOK(id) || {}; return L.plume || L.hat === "kallavi" ? 1.06 : L.hat === "orfi" ? 1.02 : 0.92; };
 function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
@@ -367,7 +383,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
     drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.9 ? nt : null });
     ctx.restore();
     const fs = Math.max(11, h * 0.026);
-    tags.push([x, floor - h * 0.02 - sz * 1.0 - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
+    tags.push([x, floor - h * 0.02 - sz * (basBoy(id) - 0.06) - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
   });
   if (bg === "harem") { ctx.fillStyle = "#6a1e3a"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
@@ -378,7 +394,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
     ctx.save(); ctx.globalAlpha *= k01(gt / 0.22); ctx.translate((g - 1) * w * 0.1, (1 - g) * h * 0.07);   // öne çıkan yandan gelir, yerine oturur
     drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: ex, exprT: yuzT(sp, ex, now) });
     ctx.restore();
-    nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * 1.06), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
+    nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * basBoy(sp)), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
   // arkadakilerin adları en son: sedirin ve öndeki konuşanın üstünde kalır, yüzleri örtmez
   // çakışan etiketleri sırayla yukarı kaydır

@@ -5,6 +5,7 @@
 //   (kâgir yapı ve deprem tedbiri; yangın ve deprem felaketi seyrekleşir), asesbaşı ve gece bekçileri.
 //  Su yolu bakımı: Kırkçeşme yapıldıysa birkaç yılda bir kemerler bakım ister; bakılmazsa çeşmeler kurur.
 // Durum G.court.yk; aylık işler yoklamaMonth, kart yoklamaHtml.
+import { kis } from "./meclikis.js";
 import { _t, yuzde } from "./i18n.js";
 import { monthIdx, logEv, fmtN } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -53,7 +54,7 @@ function yoklamaScene(g, Y) {
     ] };
 }
 function suScene(g, Y) {
-  return { bg: "sehir", t: _t("Su yolları bakım istiyor"), who: ["nsuyolcu"], nes: "cesme",
+  return { bg: "sehir", t: _t("Su yolları bakım istiyor"), ...kis(g, "suyolu"), nes: "cesme",
     x: _t("Suyolu nazırı geldi: Belgrad ormanından gelen kemerlerin taşları gevşemiş, künkleri kök sarmış. Bu yaz bakılmazsa çeşmelerin yarısı kuruyacak."),
     ch: [
       { t: _t("Kemerleri onart"), cost: 5, main: true, fx: g => { Y.suBoz = 0; nizam(g, 0.5); return _t("Suyolcular künkleri temizledi, kemerlerin taşları yeniden harçlandı. Çeşmelerden su gürül gürül akıyor."); } },
@@ -61,7 +62,7 @@ function suScene(g, Y) {
     ] };
 }
 function kurakScene(g, Y) {
-  return { bg: "sehir", t: _t("Çeşmeler kurudu"), who: ["nsuyolcu"], nes: "cesme",
+  return { bg: "sehir", hava: "", t: _t("Çeşmeler kurudu"), ...kis(g, "cesme"), nes: "cesme",
     x: _t("Temmuz sıcağında İstanbul çeşmelerinin önünde kavga var. Sakalar suyu üç katına satıyor; mahallelerde salgın korkusu. Su yolları bakımsızlıktan tıkandı."),
     ch: [
       { t: _t("Su yollarını baştan onart"), cost: 10, main: true, fx: g => { Y.suBoz = 0; fx.unrest(g, -0.02); return _t("Yüzlerce suyolcu kemerlere yayıldı. Bir ay içinde çeşmelere su geldi; halk padişaha dua ediyor."); } },

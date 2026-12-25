@@ -47,7 +47,7 @@ function seize(g, E) {
 function appearScene(g, E) {
   const R = E.r;
   return { bg: "sefer", t: _t("Anadolu'da bir reis"), who: ["koylu", "sinan"], x: _t`Kadılardan gelen arzlar aynı adı söylüyor: ${R.nm}. Etrafında binlerce sekban, işsiz levend ve tımarsız sipahi toplanmış; köylerden zahire, kasabalardan "salgun" topluyor.`, ch: [
-    { t: _t("Üzerine paşa gönder"), main: true, fx: g2 => { const r = expedition(g2); return r.text; } },
+    { t: _t("Üzerine paşa gönder"), main: true, fx: g2 => { const r = expedition(g2); return r.text || r.err; } },
     { t: _t("Ona bir sancak ver, sustur"), fx: g2 => buy(g2) },
     { t: _t("Kadılar ve subaşılar halletsin"), fx: g2 => { E.g = clamp(E.g + 4, 0, 100); return _t("Kadılar mektup yazdı, subaşılar yola çıktı. Reis onları dinlemedi bile."); } },
   ] };

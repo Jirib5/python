@@ -3,6 +3,7 @@
 //   Haremeyn'e altın ve hediye yollanır; cömert, olağan ya da kısılmış surre.
 //  Kahvehane söylentileri: devletin hâlinden doğan iki söz; neyin neden değiştiğini halkın dilinden söyler.
 //   Huzursuzluk yüksekken kahvehaneler kapattırılabilir.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -23,7 +24,7 @@ const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != n
 function surreScene(g) {
   const A = ensureAh(g);
   return {
-    bg: "divan", t: _t("Surre-i Hümayun"), gel: "surre", who: ["nsurre"], nes: "deve",
+    bg: "divan", t: _t("Surre-i Hümayun"), gel: "surre", ...kis(g, "surre"), nes: "deve",
     x: _t("Recep geldi. Surre emini kapıda bekliyor. Keseler Mekke ve Medine'nin fakirlerine, Kâbe'nin örtüsüne ve hac yolundaki bedevî şeyhlerine gidecek. Alay Üsküdar'dan törenle yola çıkacak; bütün İstanbul seyre gelir."),
     ch: [
       { t: _t("Cömert bir surre yolla"), cost: 30, main: true, fx: g => { A.surre++; A.comert++; fx.pres(g, 4); fx.unrest(g, -0.01); adlMod(g, "ulema", 4); logEv(g, _t("Surre alayı yola çıktı"), _t("Cömert bir surre Haremeyn'e yollandı."), "olay", ["osm"]); return _t("Develer yüklendi; alayın başında Kâbe'nin yeni örtüsü. Üsküdar sahilinde halk tekbir getirdi. Mekke şerifi padişahın adını hutbede bir kez daha uzatarak okuttu."); } },
@@ -81,28 +82,28 @@ export function ahvalAct(g, kind) {
 }
 // ---------- tebdil-i kıyafet (0.67.0): padişah kılık değiştirip şehre iner; altı ayda bir
 const TEB = [
-  g => ({ t: _t("Tebdil-i kıyafet: Kapalıçarşı"), x: _t("Sade bir kaftan, başında bir esnaf sarığı; yanında yalnız has odabaşı. Kapalıçarşı'da bir fırının önünde kuyruk var. Ekmeği tartıyorsun: narhtan eksik. Fırıncı göz kırpıp \"Herkes böyle yapıyor, efendi\" diyor."),
+  g => ({ ...kis(g, "tebcarsi"), t: _t("Tebdil-i kıyafet: Kapalıçarşı"), x: _t("Sade bir kaftan, başında bir esnaf sarığı; yanında yalnız has odabaşı. Kapalıçarşı'da bir fırının önünde kuyruk var. Ekmeği tartıyorsun: narhtan eksik. Fırıncı göz kırpıp \"Herkes böyle yapıyor, efendi\" diyor."),
     ch: [
       { t: _t("Muhtesibi çağırt, fırıncıyı cezalandır"), main: true, fx: g => { fx.unrest(g, -0.01); adlMod(g, "reaya", 3); adlMod(g, "esnaf", -2); fx.pres(g, 1); return _t("Muhtesip koşarak geldi. Fırıncı dükkânının önünde falakaya yatırıldı; ertesi gün bütün çarşıda ekmek tam tartıldı. \"Padişah tebdil gezer\" sözü bir haftada her mahalleye yayıldı."); } },
       { t: _t("Kesenden ekmek alıp kuyruktakilere dağıt"), cost: 4, fx: g => { fx.pres(g, 2); adlMod(g, "reaya", 2); return _t("Kuyruktaki herkes bir somun aldı. Kimse kim olduğunu bilmedi; ama bir ihtiyar arkandan uzun uzun dua etti."); } },
       { t: _t("Hiçbir şey deme, yürü"), fx: g => _t("Kalabalığa karıştın. Narhın neden tutmadığını artık biliyorsun.") },
     ] }),
-  g => ({ t: _t("Tebdil-i kıyafet: Galata"), x: _t("Galata'da bir kahvehanenin köşesinde iki yeniçeri konuşuyor: ulufe gecikmiş, ağaları bahşişi cebe atmış. Biri \"Bir daha gecikirse kazanı devireceğiz\" diyor."),
+  g => ({ ...kis(g, "tebgalata"), t: _t("Tebdil-i kıyafet: Galata"), x: _t("Galata'da bir kahvehanenin köşesinde iki yeniçeri konuşuyor: ulufe gecikmiş, ağaları bahşişi cebe atmış. Biri \"Bir daha gecikirse kazanı devireceğiz\" diyor."),
     ch: [
       { t: _t("Ertesi sabah ağayı huzura çağırt"), main: true, fx: g => { g.court.disiplin = clamp(g.court.disiplin + 4, 0, 100); g.court.plot = clamp((g.court.plot || 0) - 3, 0, 100); return _t("Yeniçeri ağası huzurda titredi: ulufe o hafta eksiksiz dağıtıldı. Kahvehanedeki iki yeniçeri, padişahın nereden bildiğini hâlâ merak ediyor."); } },
       { t: _t("Dinle, bir şey belli etme"), fx: g => { g.court.plot = clamp((g.court.plot || 0) - 5, 0, 100); return _t("Bir saat daha oturdun. Ocakta kimin kimi kışkırttığını, hangi odanın huzursuz olduğunu öğrendin."); } },
     ] }),
-  g => ({ t: _t("Tebdil-i kıyafet: Eyüp"), x: _t("Eyüp'te bir dul kadın caminin avlusunda ağlıyor: kocasından kalan bağ için kadıya gitmiş, kadı kese istemiş. \"Padişaha kim söyleyecek?\" diyor."),
+  g => ({ ...kis(g, "tebeyup"), t: _t("Tebdil-i kıyafet: Eyüp"), x: _t("Eyüp'te bir dul kadın caminin avlusunda ağlıyor: kocasından kalan bağ için kadıya gitmiş, kadı kese istemiş. \"Padişaha kim söyleyecek?\" diyor."),
     ch: [
       { t: _t("Kadıyı azlettir, bağı kadına geri ver"), main: true, fx: g => { const A = g.court.adl; if (A) A.v = clamp(A.v + 3, 0, 100); g.court.rusvet = clamp((g.court.rusvet || 0) - 2, 0, 100); adlMod(g, "reaya", 3); return _t("Ertesi gün kadı azledildi; bağın hücceti kadının eline verildi. Eyüp'te herkes bu hikâyeyi anlatıyor."); } },
       { t: _t("Kazaskere havale et"), fx: g => { const K = g.court.mk && g.court.mk.kaz, A = g.court.adl; if (K && K.hb >= 6 && A) { A.v = clamp(A.v + 2, 0, 100); return _t("Kazasker işi hemen ele aldı; kadı azledildi."); } return _t("Kazasker evrakı bir kenara koydu. Kadın hâlâ bekliyor."); } },
     ] }),
-  g => ({ t: _t("Tebdil-i kıyafet: Atmeydanı"), x: _t("Atmeydanı'nda tek kollu bir ihtiyar dilenmiş. Yanına oturunca anlatıyor: Zigetvar'da sağ kolunu bırakmış, tımarı başkasına verilmiş. Birden gözlerin buluşuyor; seni tanıdı."),
+  g => ({ ...kis(g, "tebat"), t: _t("Tebdil-i kıyafet: Atmeydanı"), x: _t("Atmeydanı'nda tek kollu bir ihtiyar dilenmiş. Yanına oturunca anlatıyor: Zigetvar'da sağ kolunu bırakmış, tımarı başkasına verilmiş. Birden gözlerin buluşuyor; seni tanıdı."),
     ch: [
       { t: _t("Ona tımar ver"), cost: 3, main: true, fx: g => { fx.pres(g, 2); g.court.disiplin = clamp(g.court.disiplin + 1, 0, 100); return _t("İhtiyar gazi elini öpmek istedi; izin vermedin, sen onun elini öptün. Tımarı ertesi gün beratıyla geri verildi. Ocakta bu, uzun yıllar anlatılacak."); } },
       { t: _t("Parmağını dudağına götür, kalk"), fx: g => { fx.pres(g, 1); return _t("İhtiyar anladı ve sustu. Kalkarken avucuna bir kese bıraktın."); } },
     ] }),
-  g => ({ t: _t("Tebdil-i kıyafet: gece"), x: _t("Dönüş yolunda dar bir sokakta üç kişi önünü kesti. Has odabaşı elini kılıcına götürdü. \"Kesen dolu görünüyor, efendi.\""),
+  g => ({ ...kis(g, "tebgece"), t: _t("Tebdil-i kıyafet: gece"), x: _t("Dönüş yolunda dar bir sokakta üç kişi önünü kesti. Has odabaşı elini kılıcına götürdü. \"Kesen dolu görünüyor, efendi.\""),
     ch: [
       { t: _t("Kılıcını çek"), main: true, fx: g => { grow(g, "cesaret", 1); if (Math.random() < 0.8) { g.court.nizam = clamp(g.court.nizam + 1, 0, 100); return _t("İkisi kaçtı, biri yere düştü. Ertesi gün subaşı azledildi: padişahın gezdiği sokakta eşkıya varsa, başkasının sokağında neler vardır?"); } fx.pres(g, -1); return _t("Kolundan hafif bir yara aldın. Hekimbaşı sarayda kimseye bir şey söylememeye yemin etti; ama subaşı o gece azledildi."); } },
       { t: _t("Keseyi at, uzaklaş"), fx: g => { g.court.nizam = clamp(g.court.nizam - 1, 0, 100); return _t("Kese yere düştü, eşkıya kaçtı. Sarayın kapısına vardığında İstanbul'un geceleri senin için başka bir şey ifade ediyordu."); } },
@@ -118,7 +119,7 @@ export function tebdilScene(g) {
   grow(g, "gozlem", 0.5); grow(g, "sosyal", 0.4);
   const night = g.court.nizam < 45 && Math.random() < 0.35;
   const sc = night ? TEB[4](g) : TEB[Math.floor(Math.random() * 4)](g);
-  return { scene: { bg: night ? "gece" : "sehir", who: [], ...sc } };
+  return { scene: { bg: night ? "sokakgece" : "sehir", who: [], ...sc } };
 }
 
 export function ahvalHtml(g) {

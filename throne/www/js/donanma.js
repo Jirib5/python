@@ -5,6 +5,7 @@
 //  Tersane tedariki: kereste ve zift (C.dn.ted, 0-100). Kızaktaki gemiler ve onarım bundan yer; azalınca kızaklar durur.
 //  Fırtına rotası: Akdeniz seferine çıkarken kaptan-ı derya rota sorar: kıyı boyunca, açık deniz ya da erken dönüş.
 // Durum G.court.dn; aylık işler donanmaMonth, kart donanmaHtml, gemi kartına gövde satırı govHtml.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, bedel } from "./pano.js";
 import { monthIdx, logEv, hooksR, atWar, GEO } from "./realm.js";
@@ -57,7 +58,7 @@ function kurScene(g, D) {
     ] };
 }
 function tedScene(g, D) {
-  return { bg: "divan", t: _t("Tersanede kereste ve zift bitti"), who: ["reis"], nes: "gemi",
+  return { bg: "divan", t: _t("Tersanede kereste ve zift bitti"), ...kis(g, "tersane"), nes: "gemi",
     x: _t`Tersane emini haber gönderdi: kızaklarda gemiler yarım kaldı, kalafat için zift yok, kereste ambarı boş. Tedarik yüzde ${Math.round(D.ted)}. Karadeniz ormanları uzak, Venedik tüccarları pahalı.`,
     ch: [
       { t: _t("Karadeniz ormanlarına kesim fermanı"), cost: 3, main: true, fx: g => { D.ted = clamp(D.ted + 35, 0, 100); fx.unrest(g, 0.01, 6); return _t("Sinop ve Kastamonu'nun köylüleri baltaya çağrıldı. Tomruklar sallarla İstanbul'a inecek; köylü angaryadan şikâyetçi."); } },

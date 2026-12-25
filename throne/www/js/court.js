@@ -65,7 +65,9 @@ export const PASHAS = {
     bio: _t("Kaba görünüşlü ama sabırlı bir vezir. Lakabını iri yapısından almış; divanda acele etmez.") },
 };
 export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
-export const PASHA_LOOK = id => {
+// sorguç yalnız hanedanındır: görünüşünde açıkça yazmayan kimsenin sarığına konmaz
+export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : { ...b, plume: null }; };
+const bakis = id => {
   if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];
   if (id === "sultan") { const k = kendiPadisah(); if (k) return tahtGorunus(k.yas, k.ad); }
@@ -223,7 +225,7 @@ function killPasha(g, R, id, cause, text) {
   const name = PASHAS[id] ? PASHAS[id].name : whoName(g, id);
   const x = text || DEATH_TEXT[id] || (name + _t(" vefat etti."));
   logEv(g, name + _t(" öldü"), x, "hukumdar", ["osm"]);
-  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + _t`${isEN ? offices.join(_t(" ve ")) : bas(offices.join(_t(" ve ")))} makamı boş kaldı.` : ""), who: [id], dead: id,
+  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + _t`${isEN ? offices.join(_t(" ve ")) : bas(offices.join(_t(" ve ")))} makamı boş kaldı.` : ""), who: ["cavus"], dead: id,
     ch: [{ t: _t("Rahmet olsun"), main: true }] } });
 }
 
@@ -726,7 +728,7 @@ function niyetMonth(g, R) {
     if (ok) { fx.pres(g, 6); C.nizam = clamp(C.nizam + 2, 0, 100); }
     else fx.pres(g, -3);
     const sd = C.sadr && pasha(g, C.sadr) ? C.sadr : null;
-    R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: sd ? [sd] : [], ex: sd ? { [sd]: ok ? "mutlu" : "endiseli" } : {},
+    R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: [sd || "reisul"], ex: { [sd || "reisul"]: ok ? "mutlu" : "endiseli" },
       ch: [{ t: ok ? _t("👑 +6 · ⚖ +2") : _t("👑 −3"), main: true }] } });
   }
   if (g.m === 0 && (!N || N.y !== g.y) && alivePashas(g).length) R.events.push({ court: niyetScene(g) });
