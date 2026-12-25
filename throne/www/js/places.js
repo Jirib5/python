@@ -167,7 +167,7 @@ SCENES.oda = () => {
   function restMenu() {
     const left = restRemaining();
     sc.setText(_t("Sedire uzanıyorsun. Ne kadar dinleneceksin?\n\nGündüz en çok 30 dakika dinlenebilirsin; bugün ") + left + _t(" dakikan kaldı."));
-    sc.setChoices([5, 10, 15, 20, 25, 30].filter(m => m <= left).map(m => ({ text: m + _t(" dakika"), fn: () => restNow(m) }))
+    sc.setChoices([...new Set([10, 20, left])].filter(m => m > 0 && m <= left).sort((a, b) => a - b).map(m => ({ text: m + _t(" dakika"), fn: () => restNow(m) }))
       .concat([{ text: _t("Vazgeç"), small: true, exit: true, fn: () => sc.menu() }]));
   }
   // ---------- ikinci bölüm: ipuçlarını birleştir (önce nereye, sonra neden)
@@ -512,10 +512,7 @@ SCENES.talim = () => {
     const row = (ic, t) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${OKI[ic]}</svg><span>${t}</span></li>`;
     const body = `<div class="okh"><p class="okh-q">${_t("Ferhad Ağa yayı eline verir: \"Beş okun var. Acele etme, nefesine hâkim ol.\"")}</p>
       <div class="okh-hr"><i></i><b>➶</b><i></i></div>
-      <ol>${row("el", _t("Ekrana basılı tut: nefesini tutarsın, nişangâh durulur."))}${row("hedef", _t("Nişangâh hedefin ortasına gelince parmağını kaldır; ok yaydan çıkar."))}
-      ${row("nefes", _t("Nefesini en çok iki buçuk saniye tutabilirsin; sonra kolun titrer. Alttaki yeşil çizgi nefesini gösterir."))}
-      ${row("ruzgar", _t("Rüzgâr oku savurur. Üstteki ok rüzgârın yönünü gösterir."))}
-      ${row("yildiz", _t("Her talimde 5 ok atarsın. Merkeze ne kadar yakın vurursan o kadar çok puan."))}</ol>
+      <ol class="okh-k">${row("el", _t("Basılı tut: nişangâh durulur"))}${row("hedef", _t("Ortaya gelince parmağını kaldır"))}${row("nefes", _t("Yeşil çizgi bitmeden bırak, kolun titrer"))}${row("ruzgar", _t("Üstteki ok rüzgârı gösterir"))}</ol>
       <p class="okh-not">${_t("Bir hedefte 35 puan alırsan sonraki hedef açılır.")}</p></div>`;
     modal(_t("Ok talimi"), body, [{ text: _t("Anladım"), main: true, fn: () => { arch().help = 1; then(); } }], "", true);
   }

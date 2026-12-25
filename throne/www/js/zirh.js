@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -140,7 +140,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.zirh) { R.zirh = 0; if (zirhVar()) setTimeout(() => R.scene && !zirhOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !zirhVar() ? null : { text: "★ " + (K() && K().n ? _t("Silah salonuna yine gir") : _t("Silah salonundaki sese bak")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // gece bir kez haber verir
+cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !zirhVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "zirh", kind: "call", kicker: _t("Silah salonu"), title: [_t("Silah salonundan demir sesi geliyor. İçeride kimse yok."), _t("Zırhlar yine yürüyor"), _t("Zırhlardan biri nefes alıyor")][n], art: cagriArt, buttons: [{ text: _t("Feneri al, git"), main: true, fn: () => { R.zirh = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

@@ -3,7 +3,7 @@
 // Üç gece, üç iz. Üçüncü gece senin de arkanda biri vardır. Kayıt: S.w.takip = { n: biten gece, son: oynanan gün, bitti }
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { changeRel, growTrait, addFatigue, minuteListeners, fatherAway } from "./sim.js";
+import { changeRel, growTrait, addFatigue, cagriDinle, fatherAway } from "./sim.js";
 import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -165,7 +165,7 @@ async function oyna(sc) { const s = await takipGece(); if (!s) return sc.menu();
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.takip) { R.takip = 0; if (takipVar()) setTimeout(() => R.scene && !takipOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !takipVar() ? null : { text: "★ " + (T() && T().n ? _t("Kukuletalı adam yine çıktı: izle") : _t("Kukuletalı adamın peşine düş")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // akşam bir kez haber ver
+cagriDinle(m => {   // akşam bir kez haber ver
   if (m < 1230 || m > 1380 || !takipVar() || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "takip", kind: "call", kicker: _t("Gece"), title: T() && T().n ? _t("Kukuletalı adam yine çıktı") : _t("Avludan biri süzüldü"), art: cagriArt, buttons: [{ text: _t("Peşine düş"), main: true, fn: () => { R.takip = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Bırak gitsin"), fn: () => {} }] });
 });

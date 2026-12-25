@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -134,7 +134,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gozcu) { R.gozcu = 0; if (gozcuVar()) setTimeout(() => R.scene && !gozcuOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !gozcuVar() ? null : { text: "★ " + (K() && K().n ? _t("Saat kulesine yine çık") : _t("Saat kulesindeki ışığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // gece bir kez haber verir
+cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !gozcuVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "gozcu", kind: "call", kicker: _t("Saat kulesi"), title: [_t("Terk edilmiş kulede iki göz yandı"), _t("Kuledeki gözler yine açık"), _t("Baykuş bu gece kanat çırpıyor")][n], art: cagriArt, buttons: [{ text: _t("Kuleye çık"), main: true, fn: () => { R.gozcu = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

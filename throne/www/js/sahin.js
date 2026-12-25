@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { changeRel, growTrait, minuteListeners } from "./sim.js";
+import { changeRel, growTrait, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -171,7 +171,7 @@ async function oyna(sc) { const s = await in1(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.sahin) { R.sahin = 0; if (sahinVar()) setTimeout(() => R.scene && !sahinOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "bahce" || !sahinVar() ? null : { text: (K() && K().bitti ? "" : "★ ") + (K() && K().bitti ? _t("Şahinini uçur") : K() && K().n === 2 ? _t("Şahinle kuzgunu bekle") : K() && K().n ? _t("Şahini ava uçur") : _t("Ağaçtaki yaralı şahine yaklaş")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // öğleden sonra bir kez haber ver; bittikten sonra susar
+cagriDinle(m => {   // öğleden sonra bir kez haber ver; bittikten sonra susar
   if (m < 780 || m > 930 || !sahinVar() || K() && K().bitti || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "sahin", kind: "call", kicker: _t("İç bahçe"), title: [_t("Bahçeye yaralı bir şahin kondu"), _t("Şahin göğe bakıp duruyor"), _t("Kuzgun yine geçecek")][n], art: cagriArt, buttons: [{ text: _t("Koluna al"), main: true, fn: () => { R.sahin = 1; hooks.goPlace && hooks.goPlace("bahce"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

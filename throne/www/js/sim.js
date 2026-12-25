@@ -62,6 +62,20 @@ function advanceMinute() {
 
 // Hikâye, mektuplar gibi modüller her oyun dakikasında çağrılmak için buraya kaydolur.
 export const minuteListeners = [];
+// Sırların haberleri (2.25): çağrılan yere yalnız uyanık ve boşken gelir. Harita açıkken saat durduğundan dakika dinleyicisi yetmez;
+//  bir yerden çıkınca da sorulur. İki haber arasında en az bir oyun saati geçer, biri çıkınca ötekiler sırasını bekler.
+//  Günde en çok iki haber gelir; "Şimdi değil" denen sır iki gün dinlenir (sahnesi yine yerinde durur).
+const CAGRI = []; let cagriSon = -999, cagriGun = -1, cagriSay = 0;
+export const cagriDinle = (f, once) => { CAGRI[once ? "unshift" : "push"]({ f, once, son: -9 }); };   // once: baskın gecesi gibi kaçırılmayacak olan
+export function cagriSor() {
+  if (!S || S.w.taht || S.p.state !== "uyanik" || R.scene || R.travelling || R.callout || isteMi() || hooks.mesgul && hooks.mesgul()) return;
+  const g = dayIndex();
+  if (S.t < cagriSon) { cagriSon = -999; cagriGun = -1; for (const c of CAGRI) c.son = -9; }   // başka bir kayıt açıldı
+  if (cagriGun !== g) { cagriGun = g; cagriSay = 0; }
+  const dolu = cagriSay >= 2 || S.t - cagriSon < 60;
+  for (const c of CAGRI) { if (g - c.son < 3 || dolu && !c.once) continue; c.f(mod()); if (R.callout) { c.son = g; cagriSon = S.t; cagriSay++; return; } }
+}
+minuteListeners.push(cagriSor);
 
 // ============================================================ yürüme
 export function walkMinutes(from, to) {

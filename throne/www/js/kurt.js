@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -195,7 +195,7 @@ async function oyna(sc) { const s = await gece(); if (!s) return sc.menu(); cons
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kurt) { R.kurt = 0; if (kurtVar()) setTimeout(() => R.scene && !kurtOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !kurtVar() ? null : { text: K() && K().bitti ? _t("Gece dörtnala koş") : "★ " + (K() && K().n === 2 ? _t("Ak Kurt'u bul") : K() && K().n ? _t("Maskeli süvarinin peşine düş") : _t("Gece Kurt Boğazı'nı geç")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // gece bir kez haber ver; bittikten sonra susar
+cagriDinle(m => {   // gece bir kez haber ver; bittikten sonra susar
   if (m < 1215 || m > 1360 || !kurtVar() || K() && K().bitti || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "kurt", kind: "call", kicker: _t("Gece"), title: [_t("Yaralı ulak: \"Mektup handa kaldı!\""), _t("Ormanda gümüş maskeli bir süvari var"), _t("Ormandan tek bir uluma geldi")][n], art: cagriArt, buttons: [{ text: _t("Atına bin"), main: true, fn: () => { R.kurt = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Bu gece değil"), fn: () => {} }] });
 });

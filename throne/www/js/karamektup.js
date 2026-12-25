@@ -4,7 +4,7 @@
 // Kayıt: S.w.kara = { n: okunan mektup, son: gün, bitti: gün, yol: yaz|sakla|yak }. Tahta g.court.kara = yol olarak geçer (main.js → realmui.js).
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, minuteListeners } from "./sim.js";
+import { growTrait, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -169,7 +169,7 @@ async function ac(sc) { const s = await oku(); if (!s) return sc.menu(); const r
 sceneExtras.push((sc, yer) => { if (yer === "oda" && R.kara) { R.kara = 0; if (karaVar()) setTimeout(() => R.scene && !acik && ac(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !karaVar() ? null : { text: "★ " + _t("Kara mühürlü mektubu aç"), fn: () => ac(sc) });
 let soylendi = -1;
-minuteListeners.push(() => {   // günde bir kez haber verir
+cagriDinle(() => {   // günde bir kez haber verir
   if (!karaVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "kara", kind: "call", kicker: _t("Odanın kapısı"), title: [_t("Kapının altından kara mühürlü bir mektup kaydı"), _t("Bir mektup daha. Bu kez yazı ters"), _t("Üçüncü mektubun içinde delikli bir çark var"), _t("Mektup parça parça. Işığa tut"), _t("Son mektup. Mürekkebi hâlâ ıslak")][n], art: kapiArt, buttons: [{ text: _t("Mektubu aç"), main: true, fn: () => { R.kara = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

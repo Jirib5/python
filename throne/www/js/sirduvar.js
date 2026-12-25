@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, counter, save } from "./state.js";
-import { growTrait, addFatigue, changeRel, fatherAway, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, changeRel, fatherAway, minuteListeners, cagriDinle } from "./sim.js";
 import { earn, playerLook, swordPower } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -242,7 +242,7 @@ function kuzgunArt(c, w, h, t) {   // pencere pervazında kuzgun, gagasında mek
   c.save(); c.translate(0.4, -0.5); c.rotate(b); oval(c, "#141828", 0, 0, 0.32, 0.28); yol(c, "#2e2c34", [[0.2, -0.13], [0.74, 0.04], [0.22, 0.13]]); yol(c, "#4c4a54", [[0.2, -0.13], [0.74, 0.04], [0.26, 0]]); oval(c, "#ffd76a", 0.1, -0.06, 0.055); oval(c, "#0a0810", 0.115, -0.06, 0.03); yol(c, "#f0e2c0", [[0.42, 0], [0.98, 0.1], [0.92, 0.46], [0.36, 0.36]]); cizgi(c, "#b89c68", 0.025, [[0.42, 0], [0.66, 0.24], [0.98, 0.1]]); oval(c, "#b0281e", 0.65, 0.25, 0.07); c.restore(); c.restore();
 }
 let soylendi = -1;
-minuteListeners.push(m => {
+cagriDinle(m => {
   if (m < 1240 || m > 1390 || !baskinVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "duvar", kind: "call", kicker: _t("Odan"), title: _t("Kapını kilitlemiştin. Şimdi açık."), art: gelisArt, buttons: [{ text: _t("Kılıcını çek, gir"), main: true, fn: () => { R.duvar = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Bu gece değil"), fn: () => {} }] });
-});
+}, true);

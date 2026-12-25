@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.25.0: Sırlar haber veriyor, sayfalar sadeleşti
+
+- **Sırlar artık kendini belli ediyor:** Kuyu, ayna, sandık, şahin, dehliz gibi gizemler oyuncuya çoğu zaman haber vermeden geçiyordu. Şimdi bir yerden çıkınca haber geliyor; günde en çok iki tane, "Şimdi değil" dediğin sır iki gün dinleniyor.
+- **Yer sayfaları sadeleşti:** Bugün yapılamayan işler gri kutular yerine altta küçük etiketler; dokununca nedeni yazıyor. Birden çok ★ iş varsa "Şimdi" sekmesinde toplanıyor.
+- **Yeni görevler tek kartta:** Arka arkaya üç pencere yerine tek liste.
+- **Mangala ve ok kuralları resimli:** Uzun yazı yerine küçük tahtalar ve kısa sözler.
+- **Düzeltildi:** Yatay telefonda ok talimi kurallarının "Anladım" düğmesi ekranın altında kalıyordu; artık sığmayan her pencerede düğme hep görünür. Kalabalık yerlerdeki Yap / Konuş / Eğlen sekmeleri dokununca değişmiyordu, düzeldi.
+
 ## 2.24.0: Kara mühürlü mektuplar, hızlı açılış
 
 - **Kara mühürlü mektuplar:** İlk sabah odanın kapısının altından bir mektup kayıyor. Beş mektup, beş gizli yazı: mum ısısıyla çıkan yazı, ters yazı ve ayna, delikli çark, fenerle duvarda birleşen gölge, imza. Son mektubu yazanın kim olduğu bir sır; cevabı 1579'da, tahttaki masanda bekliyor.
