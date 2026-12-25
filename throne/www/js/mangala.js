@@ -35,7 +35,23 @@ function mangalaAI(p, level) {
   return best;
 }
 const RENK = [["#f4ead2", "#b9a680"], ["#cfdbe4", "#7d92a4"], ["#e6b48c", "#96603c"], ["#bfd0a8", "#718656"], ["#d8d2e2", "#8d84a4"], ["#e9d08a", "#a08030"], ["#c98f86", "#7a4038"], ["#aeb6b4", "#626b6a"]];
-const kural = () => `<h3>${_t("Mangala nasıl oynanır?")}</h3><ol><li>${_t("Kendi kuyularından birine dokun. Taşlar hazinene doğru birer birer dağılır.")}</li><li>${_t("Son taş <b>hazinene</b> düşerse bir daha oynarsın.")}</li><li>${_t("Son taş rakibin kuyusunda sayıyı <b>çift</b> yaparsa o kuyudaki taşlar senin olur.")}</li><li>${_t("Son taş kendi <b>boş</b> kuyuna düşerse karşıdaki kuyunun taşlarını da alırsın.")}</li><li>${_t("Bir tarafın kuyuları bitince oyun biter: <b>taşı çok olan</b> kazanır.")}</li></ol>`;
+// Kurallar resimle: her kartta küçük bir tahta. Kuyular 0-3 alt sıra (senin), 4-7 üst sıra (rakip), sağdaki uzun kuyu hazine.
+const TAS = [[0, 0], [-4.6, -3], [4.6, 2.6], [-3.4, 4.6], [3.8, -4.6]];
+const kucuk = (n, son, ek = "", parla = -1) => {
+  const yer = k => k === 8 ? [111, 32] : [15 + (k % 4) * 24, k < 4 ? 46 : 18];
+  const kuyu = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const [x, y] = yer(k); return `<circle cx="${x}" cy="${y}" r="10.4" fill="${k < 4 ? "#6d3f1e" : "#4c2a16"}" stroke="${parla === k ? "#ffd76a" : "#2e180c"}" stroke-width="${parla === k ? 2.4 : 1.2}"/>`; }).join("") + `<rect x="101" y="8" width="20" height="48" rx="10" fill="#7a1f2b" stroke="${parla === 8 ? "#ffd76a" : "#2e180c"}" stroke-width="${parla === 8 ? 2.4 : 1.2}"/>`;
+  const tas = n.map((m, k) => { const [x, y] = yer(k); return Array.from({ length: m }, (_, i) => `<circle cx="${x + TAS[i % 5][0]}" cy="${y + TAS[i % 5][1] + (k === 8 ? (i - m / 2) * 5 : 0)}" r="3.2" fill="${RENK[(i + k) % RENK.length][0]}" stroke="${RENK[(i + k) % RENK.length][1]}" stroke-width=".8"/>`).join(""); }).join("");
+  const ss = son == null ? "" : (([x, y]) => `<circle class="mkr-son" cx="${x}" cy="${y}" r="4" fill="#ffd76a" stroke="#8a5a10"/>`)(yer(son));
+  return `<svg viewBox="0 0 126 64" aria-hidden="true"><rect x="1" y="1" width="124" height="62" rx="12" fill="#a8713c" stroke="#5a3214" stroke-width="1.6"/>${kuyu}${tas}${ek}${ss}</svg>`;
+};
+const ok = d => `<path d="${d}" fill="none" stroke="#ffe9b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3.4"/>`;
+const kural = () => `<h3>${_t("Mangala nasıl oynanır?")}</h3><ul class="mkr">${[
+  [kucuk([0, 1, 1, 1, 2, 1, 3, 2, 0], null, ok("M15 38C24 24 52 24 63 38M39 38C52 26 76 26 87 38"), 0), _t("Bir kuyuna dokun, taşlar <b>tek tek</b> dağılır")],
+  [kucuk([1, 0, 2, 1, 2, 1, 2, 1, 2], 8, ok("M63 38C72 26 92 24 105 30"), 8), _t("Son taş <b>hazinende</b>: bir daha oyna")],
+  [kucuk([1, 2, 0, 1, 1, 2, 3, 2, 1], 6, ok("M72 22C84 34 92 34 101 33"), 6), _t("Rakipte sayı <b>çift</b> oldu: hepsi senin")],
+  [kucuk([1, 0, 1, 2, 2, 4, 1, 2, 1], 1, ok("M39 28V37M48 20C70 32 88 34 101 34"), 5), _t("Son taş <b>boş</b> kuyunda: karşıdakini de al")],
+  [kucuk([0, 0, 0, 0, 1, 1, 0, 1, 5], null, "", 8), _t("Kuyular bitince <b>taşı çok olan</b> kazanır")],
+].map(([r, t]) => `<li>${r}<span>${t}</span></li>`).join("")}</ul>`;
 
 export function playMangala({ opp = "bostanci", oppName = _t("Yusuf Usta"), level = 1, lines = {} } = {}) {
   const ui = overlay("mangala", opp, oppName, _t("Mangala"));

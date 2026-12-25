@@ -4,7 +4,7 @@
 // Üç kat, bir sır: Germiyan Beyi Yakup'un taşı. Kayıt: S.w.dehliz = { n: inilen kat, son: gün, bitti }
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, addCounter, save } from "./state.js";
-import { changeRel, growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { changeRel, growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -190,7 +190,7 @@ async function oyna(sc) { const s = await in1(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "kutuphane" && R.dehliz) { R.dehliz = 0; if (dehlizVar()) setTimeout(() => R.scene && !dehlizOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "kutuphane" || !dehlizVar() ? null : { text: "★ " + (D() && D().n ? _t("Rafın ardından dehlizlere in") : _t("Rafın ardındaki karanlığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // ikindiden sonra bir kez haber ver
+cagriDinle(m => {   // ikindiden sonra bir kez haber ver
   if (m < 960 || m > 1110 || !dehlizVar() || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();
   callout({ key: "dehliz", kind: "call", kicker: _t("Kütüphane"), title: D() && D().n ? _t("Dehlizler seni bekliyor") : _t("Rafın ardında bir boşluk var"), art: cagriArt, buttons: [{ text: _t("Meşaleni al"), main: true, fn: () => { R.dehliz = 1; hooks.goPlace && hooks.goPlace("kutuphane"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

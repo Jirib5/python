@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -177,7 +177,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.buz) { R.buz = 0; if (buzVar()) setTimeout(() => R.scene && !buzOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "bahce" || !buzVar() ? null : { text: "★ " + (K() && K().n ? _t("Donmuş havuza yine git") : _t("Buzun altındaki ışığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // akşam bir kez haber verir
+cagriDinle(m => {   // akşam bir kez haber verir
   if (m > 1340 || !buzVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "buz", kind: "call", kicker: _t("İç bahçede bir ışık"), title: [_t("Donmuş havuzun altında bir şey parlıyor"), _t("Işık bu gece daha büyük"), _t("Buz, alttan vuruluyor")][n], art: (c, w, h, t) => bahceArt(c, w, h, t, { balik: n > 0 }), buttons: [{ text: _t("Havuza git"), main: true, fn: () => { R.buz = 1; hooks.goPlace && hooks.goPlace("bahce"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

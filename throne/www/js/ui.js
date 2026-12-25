@@ -51,7 +51,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
     k.innerHTML = kp < 0 ? "" : `<button type="button" data-modal="${kp}" aria-label="${esc(_t("Kapat"))}" title="${esc(_t("Kapat"))}">✕</button>`; requestAnimationFrame(uzunMu); }
   $("m-acts").innerHTML = extraHtml + modalActs.map((a, i) =>
     `<button type="button" class="b${i === ki ? " kp" : ""}${a.small ? " s" : ""}${a.main ? " main" : ""}${a.danger ? " danger" : ""}" data-modal="${i}"${a.disabled ? " disabled" : ""}${a.reason ? _t` title="${esc(a.reason)}"` : ""}>${esc(a.text)}</button>`).join("");
-  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt");
+  $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt", "dip");
   $("modal").classList.toggle("htm", !!html);
   $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
   $("modal").classList.toggle("altta", modalActs.length <= 2 && !extraHtml && !$("m-k").innerHTML);   // ✕ olmayan uzun pencerede ("Anladım") düğme altta hep görünür
@@ -62,7 +62,9 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
 }
 export const closeModal = () => { $("modal").hidden = true; };
 // pencere ekrana sığmıyorsa ".uzun" olur (içerik sonradan büyürse de)
-function uzunMu() { const m = $("modal"), b = m && m.querySelector(".box"); if (!b || m.hidden) return; const a = $("m-acts").getBoundingClientRect(), r = b.getBoundingClientRect(); m.classList.toggle("uzun", b.scrollHeight > b.clientHeight + 30 && (a.top > r.bottom - 12 || b.scrollTop > 0)); }
+function uzunMu() { const m = $("modal"), b = m && m.querySelector(".box"); if (!b || m.hidden) return; const a = $("m-acts").getBoundingClientRect(), r = b.getBoundingClientRect(); const tas = b.scrollHeight - b.clientHeight;
+  m.classList.toggle("uzun", tas > 30 && (a.top > r.bottom - 12 || b.scrollTop > 0 || m.classList.contains("dip")));
+  m.classList.toggle("dip", tas > 4 && a.height > 0 && a.height < 74 && a.height < r.height * .34); }   // 2.25: tek sıra düğme hep ekranın dibinde durur, "Anladım" aşağıda kaybolmaz
 function uzunBak() { const b = $("modal").querySelector(".box"); if (typeof ResizeObserver === "function") { const o = new ResizeObserver(() => uzunMu()); o.observe($("m-body")); o.observe(b); } addEventListener("resize", uzunMu); }
 
 // Mini oyun sürerken (R.hold) bildirimler oyunu örtmesin: kutu gizlenir, yeni bildirimler oyun bitince gösterilir
@@ -443,7 +445,8 @@ function renderTop() {
   pb.classList.toggle("fast", sp > 1);
   pb.title = _t("Hız: dokunarak değiştir");
   $("paused").hidden = !(R.paused || (hooks.frozen && hooks.frozen()));
-  const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`;
+  let sn = 0; const sinif = [fatigueTier(S.p.mental), fatigueTier(S.p.physical), healthTier()];
+  const st = _t`<span>Zihin <b>${fatigueWord(S.p.mental)}</b></span><span>Beden <b>${fatigueWord(S.p.physical)}</b></span><span class="h">Sağlık <b>${healthWord()}</b></span>`.replace(/<b>/g, () => `<b class="s${sinif[sn++]}">`);
   if (R.html.top !== st) { $("stat").innerHTML = st; R.html.top = st; }
   { const tv = tahtta() ? hooks.tahtYuzde() : tahtPct(), tp = isEN ? tv + "%" : "%" + tv; if ($("taht-n").textContent !== tp) { $("taht-n").textContent = tp; const el = $("taht"); zipla(el); el.style.setProperty("--p", tv + "%"); el.classList.toggle("full", tv >= 100); } }
   const ak = sayi(akce());

@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -174,7 +174,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kukla) { R.kukla = 0; if (kuklaVar()) setTimeout(() => R.scene && !kuklaOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !kuklaVar() ? null : { text: "★ " + (K() && K().n ? _t("Kukla arabasına yine git") : _t("Sahipsiz arabaya yaklaş")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // gece bir kez haber verir
+cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !kuklaVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "kukla", kind: "call", kicker: _t("Avluda bir araba"), title: [_t("Sahipsiz arabanın perdesi kendi açıldı"), _t("Kuklalar yine kıpırdıyor"), _t("Bu gece kuklacı da geldi")][n], art: arabaArt, buttons: [{ text: _t("Arabaya git"), main: true, fn: () => { R.kukla = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

@@ -4,7 +4,7 @@ import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, slotData, deleteSlot, tahtta } from "./state.js";
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
-import { growTrait, placeNow, availableNow } from "./sim.js";
+import { growTrait, placeNow, availableNow, cagriSor } from "./sim.js";
 import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
@@ -371,6 +371,8 @@ hooks.closeScene = () => closeScene();
 hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Haritada bir yer seçip gitmeyi düşünürken de saat bekler: gösterilen yürüme süresi neyse o kadar geçer.
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
+// bir yerden çıkınca, harita açıkken sırların haberi sorulur (sim.js cagriSor)
+{ let bos = 0; setInterval(() => { bos = S && $("title").hidden && !R.scene && !R.travelling && !document.hidden ? bos + 1 : 0; if (bos === 3 || bos > 3 && bos % 20 === 0) cagriSor(); }, 400); }
 hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
@@ -475,7 +477,7 @@ const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"],
   ["ky", "sarnic", 1380], ["zr", "oda", 1380], ["dg", "kule", 1380], ["kk", "karagoz", 1380], ["bz", "oda", 1380], ["sd", "oda", 1380], ["ay", "hamam"], ["sn", "oda", 1320], ["ku", "bogaz", 1380], ["sh", "kir"], ["dm", "gemi", 720], ["lg", "lagim", 720], ["nr", "sehir_carsi", 1200], ["yg", "yangin", 1380], ["sl", "huzur"], ["iy", "avlu", 1380]];
 function updateAmbient() {
   // ana menü ve saltanat ekranlarının da kendi arka planı var; yolda ve uykuda susar
-  if (!$("title").hidden) return ambience("baslik", 1080, 5, "acik");
+  if (!($("title") || {}).hidden) return ambience("baslik", 1080, 5, "acik");
   // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
   const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
   if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);

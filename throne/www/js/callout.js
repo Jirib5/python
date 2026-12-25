@@ -30,7 +30,7 @@ export function callout(o) {
   if (Q.some(x => x.key && x.key === o.key) || (cur && cur.key && cur.key === o.key)) return;
   if (serit(o)) { if (!SQ.some(x => x.title === o.title)) { SQ.push(o); seritGel(); } return; }
   Q.push(o);
-  if (!cur) next();
+  if (!cur) { if (yalin(o)) { clearTimeout(wait); wait = setTimeout(next, 320); } else next(); }   // yeni görev az bekler ki arkasından gelenle aynı karta girsin
 }
 // Aynı anda tek pencere: ekran rehberi, açık bir pencere ya da ana ekran varken duyuru sırada bekler.
 // Yeni görev ayrıca süren sahnenin bitmesini bekler.
@@ -41,12 +41,15 @@ const sozde = () => { const s = R.scene; return !!s && (s.busy || !!document.que
 const blocked = o => document.body.classList.contains("og-on") || vis("modal") || vis("title") || vis("ng") || !!document.getElementById("shelf") || !!document.getElementById("tk") || !!document.getElementById("dz") || !!document.getElementById("gk") || !!document.getElementById("sh") || !!document.getElementById("ku") || !!document.getElementById("sn") || !!document.getElementById("ay") || !!document.getElementById("ky") || !!document.getElementById("zr") || !!document.getElementById("dg") || !!document.getElementById("kk") || !!document.getElementById("bz") || !!document.getElementById("sd") || !!document.getElementById("dl") || !!document.getElementById("ys") || !!document.getElementById("hz") || !!document.getElementById("oc") || !!document.getElementById("gl") || (o.kind === "new" && !!R.scene) || ((o.kind === "done" || o.kind === "gold") && sozde());
 export const calloutOpen = () => !!cur || Q.length > 0;
 
+const yalin = o => (o.kind || "new") === "new" && !(o.buttons || []).length && !o.art && !o.liste && !o.kicker;
 function next() {
   clearTimeout(wait);
   if (cur) return;
   const i = Q.findIndex(o => !blocked(o));
   if (Q.length && i < 0) { wait = setTimeout(next, 400); R.callout = false; el().hidden = true; return; }
   cur = i < 0 ? undefined : Q.splice(i, 1)[0];
+  // Art arda gelen yeni görevler tek kartta toplanır (2.25): her biri için ayrı dokunulmaz
+  if (cur && yalin(cur)) { const oteki = Q.filter(o => yalin(o) && !blocked(o)); if (oteki.length) { for (const o of oteki) Q.splice(Q.indexOf(o), 1); const L = [cur, ...oteki]; cur = { kind: "new", kicker: _t`${L.length} yeni görev`, title: "", liste: L.map(o => [o.title, (o.gains || []).filter(g => g && g[1] && g[1] !== "✦").map(g => g[1] + " " + String(g[0]).toLocaleLowerCase(isEN ? "en" : "tr")).join(" · ")]) }; } }
   const d = el();
   if (!cur) { d.hidden = true; R.callout = false; return; }
   R.callout = true;
@@ -59,7 +62,7 @@ function next() {
   if (cur.sound !== false) sfx({ new: "gorev", done: "tamam", gold: "altin" }[k] || "", 1);
   d.innerHTML = `<div class="co-card">`
     + (kicker ? `<p class="co-kick">${esc(kicker)}</p>` : "")
-    + `<h2>${esc(cur.title || "")}</h2>`
+    + (cur.liste ? `<ul class="co-liste">${cur.liste.map(([t, g]) => `<li><b>${esc(t)}</b>${g ? `<span>${esc(g)}</span>` : ""}</li>`).join("")}</ul>` : `<h2>${esc(cur.title || "")}</h2>`)
     + (cur.art ? `<canvas class="co-art" width="640" height="300"></canvas>` : "")
     + (cur.text ? `<p class="co-text">${esc(cur.text)}</p>` : "")
     + (gains.length ? `<ul class="co-gains">${gains.map(g => `<li class="${String(g[1]).trim().startsWith("−") || String(g[1]).trim().startsWith("-") ? "neg" : ""}"><b>${esc(g[1])}</b><span>${esc(g[0])}</span></li>`).join("")}</ul>` : "")

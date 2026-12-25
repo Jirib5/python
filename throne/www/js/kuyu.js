@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -154,7 +154,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kuyu) { R.kuyu = 0; if (kuyuVar()) setTimeout(() => R.scene && !kuyuOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !kuyuVar() ? null : { text: "★ " + (K() && K().n ? _t("Kör kuyuya yine in") : _t("Fısıldayan kuyuya in")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // gece bir kez haber verir
+cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !kuyuVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "kuyu", kind: "call", kicker: _t("Avlu"), title: [_t("Kör kuyudan biri adını fısıldıyor"), _t("Kuyu bu gece yine konuşuyor"), _t("Kuyudan ışık sızıyor. İp kendi kendine inmiş")][n], art: cagriArt, buttons: [{ text: _t("Kuyuya git"), main: true, fn: () => { R.kuyu = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

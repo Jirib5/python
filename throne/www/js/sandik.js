@@ -4,7 +4,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
-import { growTrait, addFatigue, minuteListeners } from "./sim.js";
+import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen } from "./callout.js";
@@ -195,7 +195,7 @@ async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const
 sceneExtras.push((sc, yer) => { if (yer === "oda" && R.sandik) { R.sandik = 0; if (sandikVar()) setTimeout(() => R.scene && !sandikOn() && oyna(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !sandikVar() ? null : { text: "★ " + (K() && K().n ? _t("Sandığın sıradaki kilidini aç") : _t("Yatağın altındaki sandığı aç")), fn: () => oyna(sc) });
 let soylendi = -1;
-minuteListeners.push(m => {   // günde bir kez haber verir
+cagriDinle(m => {   // günde bir kez haber verir
   if (m < 560 || m > 1190 || !sandikVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
   callout({ key: "sandik", kind: "call", kicker: _t("Odan"), title: [_t("Yatağının altında bir sandık var. Dün yoktu."), _t("Sandığın içinden tıkırtı geliyor"), _t("Sandık ılık. İçinde bir şey atıyor"), _t("Sandıktan biri adını fısıldadı")][n], art: cagriArt, buttons: [{ text: _t("Sandığa git"), main: true, fn: () => { R.sandik = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });
