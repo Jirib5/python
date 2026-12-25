@@ -3426,7 +3426,7 @@ html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])) #toasts
   #rw-side .pn-tiles { margin-bottom: 2px; } #rw-side .pn-tile { min-height: 50px; padding: 4px; } #rw-side .pn-tile i { font-size: 18px; }
 }
 /* kısa ekranda Premium'un düğmeleri hep altta görünsün */
-#modal.premm .acts { position: sticky; bottom: -14px; z-index: 6; padding: 10px 0 8px; margin-bottom: 0; background: linear-gradient(rgba(18, 6, 15, 0), #12060f 24%); box-shadow: 0 16px 0 #12060f; }
+#modal.premm .acts { position: sticky; bottom: -14px; z-index: 6; padding: 16px 0 8px; margin-bottom: 0; background: linear-gradient(rgba(18, 6, 15, 0), #12060f 14px); box-shadow: 0 16px 0 #12060f; }
 /* boyu ayrıca verilmemiş ufak yazılar okunmayacak kadar küçülmesin */
 .pn-info::after { content: ""; position: absolute; inset: -9px; }   /* küçük ⓘ düğmesinin dokunma alanı geniş */
 :where(small) { font-size: max(.8333em, 11.5px); }

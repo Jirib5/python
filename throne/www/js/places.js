@@ -355,7 +355,7 @@ SCENES.ders = () => {
       if (!here("hoca", "ders")) return _t("Dershane boş. Hoca Sinan Efendi burada 07:30–12:00 ve 13:00–15:30 arası ders verir; ikindiden sonra kütüphanededir.");
       if (weekdayNo(dayIndex()) === 4) return _t("Bugün cuma, ders yok; talebeler evlerinde. Hoca Sinan Efendi rahlesinin başında, kendi kitabını okuyor.");
       const m = mood("hoca");
-      return _t("Hoca Sinan Efendi rahlesinin başında. ") + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
+      return YERSOZ.hoca() + (m === "sert" ? _t("Bugün yüzü asık; tembelliğe tahammülü olmayacak gibi.") : m === "dalgin" ? _t("Gözlüğünün üstünden pencereye bakıyor, düşünceli.") : _t("Seni görünce ak sakalını sıvazlayıp gülümsüyor."));
     },
     choices: () => {
       const ok = here("hoca", "ders"), friday = weekdayNo(dayIndex()) === 4;
@@ -646,7 +646,7 @@ SCENES.ahir = () => {
   const sc = placeScene("ahir", {
     intro: () => {
       const b = S.w.horse.bond, hz = curHorse();
-      let t = _t("Saman ve at kokusu. ") + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
+      let t = YERSOZ.ahir() + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
       const today = racesToday();
       if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? "the " + r.name.replace(/^The /, "") : r.name.toLocaleLowerCase(LOC)).join(_t(" ve ")) + _t(". İkindi vakti başlar.\"");
       if (here("ferhad", "ahir")) t += _t("\n\nFerhad Ağa atların arasında; dizginleri, nalları tek tek yokluyor.");

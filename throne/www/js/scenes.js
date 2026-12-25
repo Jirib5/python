@@ -31,6 +31,7 @@ import { agizSure } from "./sozsure.js";
 import { simge, sikSimge } from "./simge.js";
 import { kendiSimge, kendiEtiket, kendiStil } from "./kendi.js";
 import { kendiSoz, kendiSec, kendiEtki } from "./huysoz.js";
+import { YERSOZ } from "./yersoz.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -576,6 +577,7 @@ function gardenScene() {
     else if (part !== "gece" && wx.id === "kar") t = k.bostanci === "kar" ? _t("Kar yağıyor. Bahçe beyaza kesmiş; bahçıvan küreğiyle yolu açıyor.") : _t("Kar yağıyor. Bahçe beyaza kesmiş; yollarda tek bir ayak izi yok.");
     else if (k.bostanci === "yemek") t = _t("Öğle vakti. Bahçıvan nar ağacının altında çıkınını açmış, ekmeğini bölüyor.");
     else if (part !== "gece" && wx.id === "ruzgar") t += _t(" Rüzgâr ağaçların dallarını sallıyor.");
+    if (part !== "gece" && part !== "aksam" && wx.id === "acik") t += YERSOZ.bahce();
     if (fatherAway() && part !== "gece") t += _t(" Babanın musahipleri bugün ortada yok.");
     sc.setText(introYaz("bahce", t));
     menu();

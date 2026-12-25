@@ -4,7 +4,7 @@
 import { _t } from "./i18n.js";
 import { S, R, hooks, isteMi, journal, dayIndex, mod } from "./state.js";
 import { CHAR } from "./config.js";
-import { changeRel, growTrait, minuteListeners } from "./sim.js";
+import { changeRel, growTrait, minuteListeners, fatherAway } from "./sim.js";
 import { talkerCanvas, LOOKS } from "./talker.js";
 import { whoName } from "./facts.js";
 import { modal } from "./ui.js";
@@ -12,6 +12,7 @@ import { calloutOpen } from "./callout.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, grow } from "./court.js";
 import { esc, clamp } from "./util.js";
+import { merakEk } from "./merak2.js";
 
 // ---------- "Annen bunu hatırlayacak"
 let top = {}, izT = 0;
@@ -68,7 +69,8 @@ const O = [
   { id: "yildiz", s: _t("Hoca Sinan Efendi avluda tek başına göğe bakıyordu. Seni görünce hemen içeri girdi."), t: _t("Hocanın göğe bakışı"), who: "hoca", x: _t("Hocaya soruyorsun. Biraz utanıyor: \"Gençken müneccim olmak isterdim. Babam izin vermedi.\" Cebinden kendi çizdiği bir yıldız kâğıdı çıkarıyor."),
     c: [[_t("\"Bana da öğretin\""), 0, () => { growTrait("zeka", 0.6); rel("hoca", "sevgi", 5); return _t("Hoca o gün dersi yarım bıraktı ve sana yedi yıldızın adını öğretti."); }], [_t("Kâğıdı çerçeveletip ona hediye et (15 akçe)"), 15, () => { rel("hoca", "sevgi", 6); rel("hoca", "saygi", 2); return _t("Ertesi hafta kâğıt dershanenin duvarındaydı. Hoca her derste bir kez ona bakıyor."); }]] },
 ];
-const izin = o => !o.who || LOOKS[o.who];
+O.push(...merakEk({ rel, growTrait, itibar: n => { S.w.itibar = Math.min(100, (S.w.itibar ?? 10) + n); } }));
+const izin = o => (!o.who || LOOKS[o.who]) && !(o.baba && fatherAway());
 const kalan = () => { const g = S.w.merakG ||= []; return O.filter(o => izin(o) && !g.includes(o.id)); };
 export function merakSoz() {   // yatarken: yarına kalan soru
   if (!S || dayIndex() < 1) return "";

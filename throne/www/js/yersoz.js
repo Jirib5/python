@@ -66,4 +66,23 @@ export const YERSOZ = {
     () => _t("\"Kalbin bir at gibi düzenli yürüyor.\""),
     () => _t("\"Dilin temiz, gözün parlak. Şikâyetin ne, yoksa canın mı sıkıldı?\""),
   ]),
+  hoca: () => sec([
+    () => _t("Hoca Sinan Efendi rahlesinin başında. "),
+    () => _t("Hoca Sinan Efendi kamış kalemini yontuyor. "),
+    () => _t("Hoca Sinan Efendi rahleye bir kitap açmış, sayfanın kenarına not düşüyor. "),
+    () => _t("Hoca Sinan Efendi dünkü yazılarını önüne dizmiş, tek tek bakıyor. "),
+  ]),
+  bahce: () => sec([
+    () => "",
+    () => _t(" Havuzun kıyısında bir serçe su içip kaçıyor."),
+    () => _t(" Bir kedi duvarın üstünden herkesi süzüyor."),
+    () => _t(" Uzakta bir kapı gıcırdıyor, sonra yine sessizlik."),
+    () => _t(" Taş yolda birinin düşürdüğü bir düğme parlıyor."),
+  ]),
+  ahir: () => sec([
+    () => _t("Saman ve at kokusu. "),
+    () => _t("Seyis yemlikleri yeni doldurmuş; her bölmeden kıtır kıtır çiğneme sesi geliyor. "),
+    () => _t("Taşlar yıkanmış, koşumlar yağlanıp duvara asılmış. "),
+    () => _t("Köşede bir nal kızgın kızgın soğuyor; hava demir ve saman kokuyor. "),
+  ]),
 };
