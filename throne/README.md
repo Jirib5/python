@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.26.0: Divan canlandı, yazılar hafifledi
+
+- **Kimsesiz divan sahnesi kalmadı:** padişahlıkta boş salonda açılan 67 sahneye otuz dört yeni kişi geldi: defterdar, nişancı, tersane emini, kale dizdarı, metropolit, haham, şair, akıncı, köylü ihtiyar… Her biri işini kendi sözüyle anlatır.
+- **Karar yüzlerde görünür:** bir karar verince seçtiğin düğme parlar, salondakiler bir an sevinir, kaygılanır ya da düşünür. Dokunursan beklemeden geçer.
+- **Sahnelerin mevsimi ve sesi var:** kışın damlara kar düşer, yağmur sahnesinde yağmur yağar. Limanda deniz ve çekiç, sokakta kalabalık, ordugâhta ateş ve atlar, gece sokağında köpek ve baykuş duyulur.
+- **Gece sokağı:** tebdil gecesinin kendi resmi oldu; soygun artık saray odasında geçmez.
+- **Yeni gece merakları ve karşılama sözleri:** on dört yeni gece sorusu; yerlerin karşılaması gün gün değişir.
+- **Külliyede kış:** kışın kubbeler ve avlu karla kaplanır.
+- **Kısalan başlangıç:** ilk dakikalarda daha az yazı, tek satır görev şeridi, daha büyük konuşma resmi. Okçuluk anlatımı ve taht yolu sayfası kısaldı.
+- **Düzeltmeler:** deniz savaşında ayın kilitlenmesi, sessiz geçen Celali seferi, köylünün başındaki padişah sorgucu, uzun pencerede kaybolan düğme, mangala kurallarının üstüne binen bahis işareti, kişinin adını örten tanıtım kartı, dik tablette sıkışan üst çubuk, dokununca açılmayan yer sekmeleri, sayfa yenilenince dağılan Ordu kutuları, kural penceresinde düğmenin arkasından görünen yazı, yeni oyuna karışan yarım iş, küçük yatay ekranda kırılan seçenek yazıları, sıradan şahidin başındaki sorguç, Hassa Mimarları sayfasında dar sütuna sıkışan yazı.
+- **Kerem'in 2.13.0'dan 2.25.0'a kadar yaptıkları birleşti:** Has Oda'nın ve sarayın anları, Sarayın Gözü, yeni harita, kum masası, külliye, gece gezen, delil oyunları, lonca tezgâhı, yıllık oyunlar, fasıl kapanışı, kara mühürlü mektuplar, hafif açılış, haber veren sırlar, resimli kurallar. Divanda artık hem konuşan kişiler hem önlerinde duran nesneler var.
+
 ## 2.25.0: Sırlar haber veriyor, sayfalar sadeleşti
 
 - **Sırlar artık kendini belli ediyor:** Kuyu, ayna, sandık, şahin, dehliz gibi gizemler oyuncuya çoğu zaman haber vermeden geçiyordu. Şimdi bir yerden çıkınca haber geliyor; günde en çok iki tane, "Şimdi değil" dediğin sır iki gün dinleniyor.
