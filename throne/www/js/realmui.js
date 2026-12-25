@@ -114,7 +114,7 @@ import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, army
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
-import { sulhBagla, topBagla, zehirBagla, kacisBagla, oyunBagla, showCourt, courtActive, drawCourtFrame } from "./courtui.js";
+import { sulhBagla, topBagla, zehirBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -1969,7 +1969,7 @@ export function initRealmUI() {
   });
 }
 // arka plan sesi hangi sayfada, hangi savaşta olduğumuzu buradan öğrenir (tahtses.js)
-export const tahtDurum = () => ({ g: G, sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
+export const tahtDurum = () => ({ g: G, sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
 // Deneme kancaları
 export const REALM_TEST = { saatKoy: k => { flowT = k * FLOW.ay; if (G) G.saat = k; navTick(true); }, renderAll: () => renderAll(), U, nextEvent, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

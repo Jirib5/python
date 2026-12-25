@@ -23,6 +23,7 @@ import { havaBul, isik, yagis } from "./sahnehava.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
 export const courtActive = () => !!CU.scene;
+export const courtSahne = () => CU.scene;
 
 function ensureDom() {
   if ($("rw-court")) return;

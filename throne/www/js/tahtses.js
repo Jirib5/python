@@ -2,6 +2,7 @@
 // ne varsa kulakta o var: tersanede deniz, çekiç ve martı, tophanede ocak ve örs, ambarda deve çanı, kışlada kazan ve talim.
 // Mevsim de duyulur: kışın kar yeli, güzün esinti ve yaprak, yazın böcek. ambience.js `plan` içinden, main.js yer sorarken çağırır.
 import { ensurePad } from "./padisah.js";
+import { havaBul } from "./sahnehava.js";
 
 const SAYFA = { bugun: "taht", gorev: "taht", saray: "taht", devlet: "taht", imar: "t_yapi", harem: "t_harem", hazine: "t_kasa", ocak: "t_kisla", ordu: "t_kisla", divan: "t_divan", ist: "t_gizli",
   ambar: "t_ambar", vaka: "t_kitap", kazi: "t_yapi", arz: "t_kitap", elci: "t_elci", halk: "t_halk", enderun: "t_mektep", tersane: "t_tersane", eyalet: "t_vali", tophane: "t_tophane", otag: "t_cadir" };
@@ -9,8 +10,11 @@ export const TAHT_ACIK = ["t_yapi", "t_kisla", "t_ambar", "t_elci", "t_halk", "t
 export const TAHT_YANKI = { t_yapi: "acik", t_harem: "oda", t_kasa: "mahzen", t_kisla: "avlu", t_divan: "kubbe", t_gizli: "oda", t_ambar: "avlu", t_elci: "avlu", t_halk: "avlu", t_mektep: "avlu", t_tersane: "acik", t_vali: "salon", t_tophane: "mahzen", t_cadir: "oda", t_kitap: "oda", t_deniz: "acik" };
 export const TAHT_MUSIKI = { t_harem: ["ut", "ussak", .28] };
 
+// divan sahnesinin arka planı kulakta da olsun: sokakta kalabalık, limanda deniz, ordugâhta ateş ve atlar; yağmur ve kar da duyulur
+const SAHNE = { divan: ["t_divan"], harem: ["t_harem"], sehir: ["t_halk"], sokakgece: ["sehir_sokak", 1400], sefer: ["ordugah"], liman: ["t_tersane"], gece: ["t_gizli", 1380], tabut: ["sehir_cami", 720, "kar"], kardes: ["t_gizli", 1380], kuyruk: ["damlar", 1380] };
 // hangi sayfadayız → ambience'ın istediği sıra: yer, günün dakikası, ay, hava, kısıklık
-export function tahtYeri({ g, sek, oyun, savas, dk = 720 }, harita) {
+export function tahtYeri({ g, sahne, sek, oyun, savas, dk = 720 }, harita) {
+  const q = sahne && SAHNE[sahne.bg]; if (q && g) return [q[0], q[1] || 720, g.m + 1, q[2] || havaBul(sahne, g) || (g.m === 11 || g.m <= 1 ? "kar" : "acik"), .85];
   if (savas) return [savas === "naval" ? "t_deniz" : "kusatma", 720, 5, "acik", 1];
   if (!oyun || !g || harita) return ["taht_harita", 720, 5, "acik", .8];   // film ve harita: deniz
   let y = SAYFA[sek] || "taht"; const S = y === "t_cadir" && ensurePad(g).sefer, k = S && g.siege && g.siege[S.p];
