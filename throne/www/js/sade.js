@@ -48,6 +48,7 @@ export function vezirSec(g, s, kendi) {
 }
 // Dönen: ölüm ya da oyun sonu gibi çağıranın bilmesi gereken sonuç (yoksa null)
 export function sadrazama(g, it) {
+  if (it.s.geri) { it.s.geri(g); return null; }   // canını ilgilendiren gece başkasına bırakılmaz: oyun kapanırsa sahne geri alınır, sonra yeniden gelir
   let s = it.s, ilk = "", son = null;
   for (let i = 0; s && i < 6; i++) {
     const c = vezirSec(g, s, 1); if (!c) break;
@@ -66,9 +67,9 @@ export function aylikIsler(g, sahneler) {
   let yeni = 0; const S = bekleyen(g).sira, ayni = s => [...l, ...S].some(x => x.y && x.s.t === s.t);
   const siradan = [];
   for (const { s, k } of sahneler) {
-    const it = { s, k, y: ONEMLI.has(k) || !!s.dead || !!s.rescue, ay: 0 };
+    const it = { s, k, y: ONEMLI.has(k) || !!s.dead || !!s.rescue || !!s.acil, ay: 0 };
     if (haber(s)) { out.haber.push(yer(k)[0] + " " + s.t); sadrazama(g, it); continue; }
-    if (it.y) { if (s.dead || s.rescue || k === "kayip" || k === "celali" || cokIs()) l.unshift(it); else if (!ayni(s)) S.push(it); continue; }
+    if (it.y) { if (s.dead || s.rescue || s.acil || k === "kayip" || k === "celali" || cokIs()) l.unshift(it); else if (!ayni(s)) S.push(it); continue; }
     siradan.push(it);
   }
   if (S.length && !l.some(x => x.y)) l.unshift(S.shift());

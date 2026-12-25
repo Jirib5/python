@@ -4,7 +4,7 @@
 //  Oyunun sonu değişmez: tarihin sayfası Aralık 1622'de kapanır; son söz hanedanın bütün padişahlarını anar.
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, incomeBase } from "./realm.js";
-import { courtFx as fx, REIGN_END } from "./court.js";
+import { courtFx as fx, REIGN_END, devirBasi } from "./court.js";
 import { clamp } from "./util.js";
 
 export function heirOf(g) {
@@ -14,7 +14,7 @@ export function heirOf(g) {
   return v || (H.veliaht != null ? sons.find(k => k.id === H.veliaht) : null) || sons[0] || null;
 }
 export function canContinue(g) {
-  const C = g.court; if (!C || !C.sehzade || C.fullReign || g.player !== "osm") return null;
+  const C = g.court; if (!C || !C.sehzade || C.sonu === "kanun" || C.fullReign || g.player !== "osm") return null;
   if (monthIdx(g) >= REIGN_END - 1) return null;
   return heirOf(g);
 }
@@ -24,7 +24,9 @@ const T = v => clamp(Math.round(v), 5, 95);
 function devral(g) {
   const C = g.court, k = g.c.osm, base = incomeBase(g, "osm"); let x = "";
   if (k.gold < 0) { C.debt = Math.max(C.debt || 0, Math.round(Math.min(-k.gold, base * 6))); k.gold = Math.round(base * 2); x = _t("Eski padişahın vezirlerinin malı müsadere edildi. Hazinenin açığı kapandı; kalanı Galata sarraflarına borç yazıldı."); }
-  if (C.collapsed) { C.collapsed = 0; C.overShown = 0; C.nizam = Math.max(C.nizam, 36); C.disiplin = Math.max(C.disiplin || 0, 40); k.unrest = Math.min(k.unrest, 0.12); }
+  if (C.collapsed) { C.collapsed = 0; C.overShown = 0; }
+  // yeni padişaha temiz bir başlangıç: babasının enkazı birkaç ayda onu da götürmesin
+  C.nizam = Math.max(C.nizam, 48); C.disiplin = Math.max(C.disiplin || 0, 45); k.unrest = Math.min(k.unrest, 0.1); k.gold = Math.max(k.gold, Math.round(base * 3)); C.baski = {};
   return x ? "\n\n" + x : "";
 }
 
@@ -40,7 +42,7 @@ export function continueDynasty(g, o = {}) {
   const I = heir.ilim || 10, K = heir.kilic || 10, S = heir.siyaset || 10;
   C.traits = { zeka: T(28 + I * 0.5), gozlem: T(28 + I * 0.3 + S * 0.2), sabir: T(38 + S * 0.2), kuvvet: T(28 + K * 0.5), dayaniklilik: T(38 + K * 0.3), binicilik: T(28 + K * 0.5), cesaret: T(28 + K * 0.5), sosyal: T(32 + S * 0.3), ikna: T(28 + S * 0.4), siyasi: T(22 + S * 0.6) };
   C.tgain = {};
-  C.culus = now; C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
+  C.culus = now; devirBasi(g); C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
   C.plot = clamp((C.plot || 20) * 0.5, 0, 100);
   if (C.done) { C.done.ill = 0; }
   // harem: Haseki Valide olur; kardeşler Kafes'e; yeni padişahın Hasekisi bir süre sonra seçilir
@@ -73,7 +75,7 @@ export function depose(g) {
   C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
   k.ruler = [nm, (k.ruler[1] || 1560) + 3];
   C.traits = { zeka: 34, gozlem: 30, sabir: 30, kuvvet: 32, dayaniklilik: 36, binicilik: 24, cesaret: 28, sosyal: 22, ikna: 24, siyasi: 18 };
-  C.tgain = {}; C.culus = now; C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
+  C.tgain = {}; C.culus = now; devirBasi(g); C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;
   C.plot = clamp((C.plot || 20) * 0.4, 0, 100); C.kafes.push(old);
   const H = C.harem; if (H) { H.haseki = { alive: false, name: "" }; H.hasekiAt = now - 2; H.veliaht = null; }
   if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }

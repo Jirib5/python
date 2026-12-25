@@ -25,9 +25,11 @@ export const BASKI = {
 export function baskiMonth(g) {
   const C = g.court; if (!C || !C.sehzade || C.collapsed) return;
   const B = C.baski || (C.baski = {}); let agir = 0, hafif = true;
-  for (const k in BASKI) { const h = clamp(BASKI[k][2](g), 0, 100); B[k] = B[k] == null ? Math.min(h, 45) : clamp(B[k] + clamp((h - B[k]) * 0.08, -1.5, 1.5), 0, 100); if (B[k] >= 88) agir++; if (B[k] >= 32) hafif = false; }
+  for (const k in BASKI) { const h = clamp(BASKI[k][2](g), 0, 100); B[k] = B[k] == null ? Math.min(h, 45) : clamp(B[k] + clamp((h - B[k]) * 0.08, -1.5, 1.5), 0, 100); if (B[k] >= 88) agir++; if (B[k] >= 36) hafif = false; }
   if (agir >= 3) C.nizam = clamp(C.nizam - 1.2, 0, 100);   // üç baskı birden taşarsa nizam çözülür, çöküş eski yoldan gelir
-  C.kurtar = hafif && reignMonths(g) >= 180 ? 1 : 0;
+  // "Devleti kurtaran" sonu tek bir aya bakmaz: yıllar boyunca hiçbir baskı büyümemişse kazanılır, sonra bir taşma onu geri almaz ama eritir
+  C.ferah = clamp((C.ferah || 0) + (hafif ? 1 : agir ? -1 : -0.2), 0, 120);
+  C.kurtar = C.ferah >= 80 && reignMonths(g) >= 180 && !agir ? 1 : 0;
 }
 // neyin çare olacağı: çöküş ekranında
 const CARE = { hazine: () => _t("Masrafı gelirin altında tut."), akce: () => _t("Akçenin ayarıyla oynama."), timar: () => _t("Toprağı sipahide bırak."), ocak: () => _t("Ulufeyi vaktinde öde."), celali: () => _t("Vergiyi hafiflet, yolları tut."), saray: () => _t("Veliahtı erken seç."), cephe: () => _t("İki cephede birden savaşma.") };

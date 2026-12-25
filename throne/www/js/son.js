@@ -2,10 +2,12 @@
 //  daireler yıllar içinde açılır, büyük harcamada Defterdar uyarır, her saltanat ayrı bir sonla ve paylaşılabilir kartla biter.
 import { _t } from "./i18n.js";
 import { monthIdx } from "./realm.js";
-import { reignMonths } from "./court.js";
+import { reignMonths, devirToprak, devirSavas } from "./court.js";
 import { HALLS } from "./sarayview.js";
-import { tahtCiz } from "./tahtodasi.js";
 import { drawTalker } from "./talker.js";
+import { sonTablo } from "./sontablo.js";
+import { azHareket } from "./canli.js";
+import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
 import { callout, calloutOpen } from "./callout.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
@@ -57,15 +59,16 @@ export const SONLAR = {
   yikim: ["🔥", _t("Çöken nizam"), _t("Hazine boşaldı, ferman dinlenmez oldu. Son gününde saray çok sessizdi."), "#3a1a14"],
   toprak: ["🏚", _t("Daralan sınırlar"), _t("Kaleler birer birer elden çıktı. Haberciler gece gelmeye başladı."), "#4a3018"],
   zehir: ["🍷", _t("Yarım kalan saltanat"), _t("Bir akşam sofradan kalktın ve sabaha çıkmadın. Kimin eliydi, hiç bilinmedi."), "#2a1a3a"],
-  surgun: ["🧭", _t("Sürgün şehzade"), _t("Tahtı değil yolu seçtin. Yabancı bir sarayda kendi dilini konuşan kimse yoktu."), "#3a4a3a"],
+  surgun: ["🧭", _t("Sürgün padişah"), _t("Tahtı değil denizi seçtin. Yabancı bir sarayda kendi dilini konuşan kimse yoktu."), "#3a4a3a"],
   kafes: ["🗝", _t("Kapalı köşk"), _t("Canını kurtardın, kapın hiç açılmadı. Pencereden gelip geçen mevsimleri saydın."), "#44404a"],
   kanun: ["🥀", _t("Kanun işledi"), _t("Taht için yarışan iki kardeşten biri sendin. Tarih kazananı yazdı."), "#1e1a22"],
 };
-export function sonBul(g, r = {}) {
-  if (r.exile) return "surgun"; if (r.spared) return "kafes"; if (r.lost) return "kanun";
-  const C = g.court, s = g.stats || {}, land = (s.taken || 0) - (s.lostP || 0), wars = (s.won || 0) - (s.lost || 0), tr = C.traits || {}, eser = Object.keys((C.pad || {}).done || {}).length + (C.kul && C.kul.done ? 3 : 0);
-  if (C.zehir && reignMonths(g) < 240) return "zehir"; if (C.nizam < 28) return "yikim"; if (land <= -4) return "toprak";
-  if (C.kurtar && C.nizam >= 50) return "kurtulus"; if (land >= 8 && C.nizam >= 45) return "cihan"; if (C.adl && C.adl.title === "adil") return "adil"; if (eser >= 6) return "mimar"; if (wars >= 5 || land >= 4) return "gazi"; if ((tr.zeka || 0) >= 70) return "alim"; if (C.nizam >= 65) return "adil";
+const TAHTSIZ = ["surgun", "kafes", "kanun"];
+export function sonBul(g) {
+  if (g.court.sonu && SONLAR[g.court.sonu]) return g.court.sonu;   // tahttan inen üç son: kayık (kacis.js), damda yakalanmak, ağabeyin Murad (court.js)
+  const C = g.court, land = devirToprak(g), wars = devirSavas(g), tr = C.traits || {}, eser = Object.keys((C.pad || {}).done || {}).length + (C.kul && C.kul.done ? 3 : 0);
+  if (C.zehir && reignMonths(g) < 240) return "zehir"; if (C.nizam < 28) return "yikim"; if (land <= (C.nizam >= 80 ? -10 : -5)) return "toprak";
+  if (land >= 5 && C.nizam >= 45) return "cihan"; if (C.kurtar && C.nizam >= 50) return "kurtulus"; if (C.adl && C.adl.title === "adil") return "adil"; if (eser >= 6) return "mimar"; if (wars >= 5 || land >= 4) return "gazi"; if ((tr.zeka || 0) >= 70) return "alim"; if (C.nizam >= 65) return "adil";
   return "sessiz";
 }
 const KEY = "empeira_sonlar";
@@ -73,27 +76,30 @@ const gorulen = () => { try { return (JSON.parse(localStorage.getItem(KEY)) || [
 function kaydet(id) { const L = gorulen(); if (!L.includes(id)) { L.push(id); try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} } return L.length; }
 
 // ---------- 41: saltanat kartı
+const padisahGor = g => { try { const k = kendiPadisah(); return k ? tahtGorunus(k.yas, k.ad, null) : null; } catch (e) { return null; } };
 function sar(c, tx, x, y, w, lh) { let l = "", n = 0; for (const k of tx.split(" ")) { const q = l ? l + " " + k : k; if (c.measureText(q).width > w && l) { c.fillText(l, x, y + n++ * lh); l = k; } else l = q; } c.fillText(l, x, y + n * lh); return n + 1; }
-export function kartCiz(g, id, r = {}) {
-  const S = SONLAR[id], cv = document.createElement("canvas"), W = cv.width = 1080, H = cv.height = 1350, c = cv.getContext("2d"), taht = !r.lost && !r.exile && !r.spared;
+export function kartCiz(g, id) {
+  const S = SONLAR[id], cv = document.createElement("canvas"), W = cv.width = 1080, H = cv.height = 1350, c = cv.getContext("2d"), taht = !TAHTSIZ.includes(id);
   const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, S[3]); bg.addColorStop(1, "#120508"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
   c.save(); c.beginPath(); c.rect(54, 54, W - 108, 640); c.clip();
-  if (taht) { const o = document.createElement("canvas"); o.width = 1400; o.height = 860; tahtCiz(o.getContext("2d"), 1400, 860, 1, g); c.drawImage(o, 214, 90, 972, 640, 54, 54, 972, 640); }
-  else { const g2 = c.createLinearGradient(0, 54, 0, 694); g2.addColorStop(0, "#1a2038"); g2.addColorStop(1, "#5a3a34"); c.fillStyle = g2; c.fillRect(54, 54, 972, 640); for (let i = 0; i < 40; i++) { c.fillStyle = "rgba(255,240,200,.6)"; c.fillRect(60 + (i * 251) % 960, 60 + (i * 97) % 300, 3, 3); } if (id !== "surgun") { c.fillStyle = "#0c0a10"; for (let i = 0; i < 9; i++) c.fillRect(54 + i * 120, 54, 14, 640); } drawTalker(c, 540, 690, 560, "sen", { t: 1, expr: "uzgun" }); }
+  c.translate(54, 54); sonTablo(c, 972, 640, id, 4, padisahGor(g));
   c.restore(); c.strokeStyle = "#e8c27a"; c.lineWidth = 5; c.strokeRect(54, 54, W - 108, 640); c.lineWidth = 2; c.strokeRect(30, 30, W - 60, H - 60);
   c.textAlign = "center"; c.fillStyle = "#f6e6bc"; c.font = "700 74px Cormorant Garamond, Georgia, serif"; c.fillText(g.c.osm.ruler[0].replace(taht ? "" : /^Sultan /, ""), W / 2, 798);
   c.fillStyle = "#e8c27a"; c.font = "600 52px Cormorant Garamond, Georgia, serif"; c.fillText(S[1], W / 2, 872); c.fillStyle = "#efe0c4"; c.font = "italic 34px Cormorant Garamond, Georgia, serif"; const n = sar(c, S[2], W / 2, 930, 860, 46);
   if (taht) { const C = g.court, s = g.stats || {}, y = Math.floor(reignMonths(g) / 12), eser = Object.keys((C.pad || {}).done || {}).length, L = [[y || "<1", _t("yıl")], [(s.won || 0) + (s.navWon || 0), _t("zafer")], [s.taken || 0, _t("fetih")], [eser, _t("eser")], [Math.round(C.nizam), _t("nizam")]];
     L.forEach(([v, k], i) => { const x = 156 + i * 192, yy = 950 + n * 46; c.fillStyle = "rgba(0,0,0,.32)"; c.fillRect(x - 84, yy, 168, 130); c.fillStyle = "#ffe2a0"; c.font = "700 58px Cormorant Garamond, Georgia, serif"; c.fillText(v, x, yy + 66); c.fillStyle = "#e6d6b8"; c.font = "28px Cormorant Garamond, Georgia, serif"; c.fillText(k, x, yy + 108); }); }
-  c.fillStyle = "#d8b878"; c.font = "30px Cormorant Garamond, Georgia, serif"; c.fillText(taht ? _t`Aralık 1574 – ${1574 + Math.floor((11 + reignMonths(g)) / 12)}` : _t("Kütahya, 1574"), W / 2, H - 112); c.fillStyle = "#e8c27a"; c.font = "700 36px Cormorant Garamond, Georgia, serif"; c.fillText("E M P E I R A", W / 2, H - 62);
+  c.fillStyle = "#d8b878"; c.font = "30px Cormorant Garamond, Georgia, serif"; c.fillText(`${Math.floor((g.court.culus ?? 1574 * 12) / 12)} – ${g.y}`, W / 2, H - 112); c.fillStyle = "#e8c27a"; c.font = "700 36px Cormorant Garamond, Georgia, serif"; c.fillText("E M P E I R A", W / 2, H - 62);
   return cv;
 }
 // kartı gösterir; paylaş (cihaz destekliyorsa) ya da indir
-export function sonKarti(g, r = {}, acts = []) {
-  const id = sonBul(g, r), n = kaydet(id), cv = kartCiz(g, id, r), url = cv.toDataURL("image/png"), ov = document.createElement("div"); ov.className = "sonk"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", _t("Saltanat kartı"));
+export function sonKarti(g, acts = []) {
+  const id = sonBul(g), n = kaydet(id), cv = kartCiz(g, id), url = cv.toDataURL("image/png"), ov = document.createElement("div"); ov.className = "sonk"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", _t("Saltanat kartı"));
   const L = gorulen();
-  ov.innerHTML = `<div class="sonk-in"><img alt="${esc(SONLAR[id][1])}" src="${url}"><div class="sonk-r"><h2>${SONLAR[id][0]} ${esc(SONLAR[id][1])}</h2><p>${esc(_t`Gördüğün sonlar: ${n}/${Object.keys(SONLAR).length}`)}</p><div class="sonk-l">${Object.entries(SONLAR).map(([k, s]) => `<span class="${L.includes(k) ? "on" : ""}" title="${esc(L.includes(k) ? s[1] : _t("Henüz görmedin"))}">${L.includes(k) ? s[0] : "?"}</span>`).join("")}</div><div class="sonk-b"></div></div></div>`;
+  ov.innerHTML = `<canvas class="sonk-cv" aria-hidden="true"></canvas><div class="sonk-in"><img alt="${esc(SONLAR[id][1])}" src="${url}"><div class="sonk-r"><h2>${SONLAR[id][0]} ${esc(SONLAR[id][1])}</h2><p>${esc(SONLAR[id][2])}</p><p class="sonk-n">${esc(_t`Gördüğün sonlar: ${n}/${Object.keys(SONLAR).length}`)}</p><div class="sonk-l">${Object.entries(SONLAR).map(([k, s]) => `<span class="${L.includes(k) ? "on" : ""}" title="${esc(L.includes(k) ? s[1] : _t("Henüz görmedin"))}">${L.includes(k) ? s[0] : "?"}</span>`).join("")}</div><div class="sonk-b"></div></div></div>`;
   const B = ov.querySelector(".sonk-b"), ad = (t, f, m) => { const b = document.createElement("button"); b.type = "button"; b.className = "b" + (m ? " main" : ""); b.textContent = t; b.onclick = () => { sound("click"); f(); }; B.appendChild(b); };
   ad(_t("Kartı paylaş"), () => cv.toBlob(async bl => { const f = new File([bl], "empeira-saltanat.png", { type: "image/png" }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Empeira" }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"); a.href = url; a.download = f.name; a.click(); }), true);
   for (const [t, f] of acts) ad(t, () => { ov.remove(); f(); }); ad(_t("Kapat"), () => ov.remove()); document.body.appendChild(ov);
+  const fv = ov.querySelector(".sonk-cv"), look = padisahGor(g), t0 = performance.now(), dur = azHareket();   // aynı tablo arkada yaşar
+  const ciz = () => { if (!fv.isConnected) return; const q = Math.min(1.5, devicePixelRatio || 1), W = fv.clientWidth, H = fv.clientHeight, s = Math.max(W / 972, H / 640), c = fv.getContext("2d"); if (fv.width !== Math.round(W * q)) { fv.width = Math.round(W * q); fv.height = Math.round(H * q); } else if (fv.height !== Math.round(H * q)) fv.height = Math.round(H * q); c.setTransform(q * s, 0, 0, q * s, q * (W - 972 * s) / 2, q * (H - 640 * s) / 2); sonTablo(c, 972, 640, id, dur ? 6 : (performance.now() - t0) / 1000, look); if (!dur) requestAnimationFrame(ciz); };
+  requestAnimationFrame(ciz);
 }

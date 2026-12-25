@@ -10,9 +10,9 @@ import { has as rnd, k01, azHareket } from "./canli.js";
 import { simgeCiz } from "./simge.js";
 
 const TAU = Math.PI * 2, YER = 27, ATLA = 10.8, SUZ = 2.4, DAM = 12;
-export const kacisSahne = () => ({ bg: "gece", t: _t("Saray basıldı!"), who: ["bostanci"], x: _t("Yeniçeriler kapıyı kırdı, meşaleler avluda. Sahilde bir kayık bekliyor."), ch: [{ t: _t("Damlara çık, kaç!"), main: true, kacis: 1 }, { t: _t("Tahtımda beklerim"), fx: g => { g.court.collapsed = 1; return { text: _t("Kapı açıldı. Seni tahtından onlar kaldırdı."), revolt: true }; } }] });
+export const kacisSahne = () => ({ acil: 1, bg: "gece", t: _t("Saray basıldı!"), who: ["bostanci"], x: _t("Yeniçeriler kapıyı kırdı, meşaleler avluda. Sahilde bir kayık bekliyor."), ch: [{ t: _t("Damlara çık, kaç!"), main: true, kacis: 1 }, { t: _t("Kayığa bin, bir daha dönme"), fx: g => { g.court.sonu = "surgun"; logEv(g, _t("Padişah kayboldu"), _t("Sahildeki kayık şafakta boş bulundu. Padişahı bir daha gören olmadı."), "hukumdar", ["osm"]); return { text: _t("Kürekler suya girdi. Sarayın ışıkları birer birer küçüldü; arkana bir kez baktın."), died: true, gameover: true }; } }, { t: _t("Tahtımda beklerim"), fx: g => { g.court.collapsed = 1; return { text: _t("Kapı açıldı. Seni tahtından onlar kaldırdı."), revolt: true }; } }] });
 export function kacisYaz(g, ok) {
-  const C = g.court; if (!ok) { C.collapsed = 1; logEv(g, _t("Padişah yakalandı"), _t("Damların üstünde yakalanan padişah tahttan indirildi."), "hukumdar", ["osm"]); return ""; }
+  const C = g.court; if (!ok) { C.collapsed = 1; C.sonu = "kafes"; logEv(g, _t("Padişah yakalandı"), _t("Damların üstünde yakalanan padişah tahttan indirildi."), "hukumdar", ["osm"]); return ""; }
   C.nizam = Math.max(C.nizam, 28); C.disiplin = Math.max(C.disiplin || 0, 35); if (C.ocak) { C.ocak.moral = Math.max(C.ocak.moral, 35); C.ocak.kazan = monthIdx(g); } if (g.c.osm.gold > 0) g.c.osm.gold = Math.round(g.c.osm.gold * 0.5); g.c.osm.unrest = Math.min(g.c.osm.unrest || 0, 0.15); fx.pres(g, -4);
   logEv(g, _t("Şafakta dönüş"), _t("Padişah geceyi Üsküdar'da geçirdi, sabah sadık sipahilerle saraya döndü. Hazinenin yarısı yağmalanmıştı."), "hukumdar", ["osm"]); return _t("Şafakta sadık sipahilerle döndün. Taht senin, hazinenin yarısı gitti.");
 }

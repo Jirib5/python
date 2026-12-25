@@ -41,7 +41,7 @@ import { uzakMonth, uzakHtml, uzakAct } from "./uzak.js";
 import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
 import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
-import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti } from "./son.js";
+import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
@@ -180,7 +180,7 @@ kacisBagla(bit => {
 });
 zehirBagla((sus, bit) => {
   if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
-  zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
+  zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || z.kurtuldu || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
 export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
@@ -749,14 +749,15 @@ function reignEnd() {
   if (dl && !heir) E.text += "\n\n" + dl;
   if (heir) E.text += "\n\n" + _t`Tarihin bu sayfası Aralık 1622'de kapanacak. Taht şimdi Şehzade ${heir.name} için bekliyor.`;
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
-  story(E.good ? _t("Bir saltanatın sonu") : _t("Hüzünlü bir son"), E.text + sup, [
+  const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
+  story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
     ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
     ...(gecmisVar() ? [{ text: "⏳ " + _t("Geçmişe dön"), main: !heir, fn: () => gecmiseDon() }] : []),
     { text: _t("Ana menüye dön"), main: !heir && !gecmisVar(), fn: () => { closeModal(); closeRealm(); } },
-    { text: _t("Saltanat kartım"), keep: true, fn: () => sonKarti(G, {}, sonIsleri()) },
+    { text: _t("Saltanat kartım"), keep: true, fn: () => sonKarti(G, sonIsleri()) },
     { text: _t("Haritaya son bir kez bak"), fn: () => closeModal() }]);
   // kart biraz sonra gelir; o arada oyuncu hanedanla devam ettiyse ya da menüye döndüyse yeni saltanatın üstüne açılmaz
-  clearTimeout(U.kartT); U.kartT = setTimeout(() => { if (G && G.over && U.open && !$("modal").hidden) sonKarti(G, {}, sonIsleri()); }, 1400);
+  clearTimeout(U.kartT); U.kartT = setTimeout(() => { if (G && G.over && U.open && !$("modal").hidden) sonKarti(G, sonIsleri()); }, 1400);
 }
 function story(title, body, acts) {
   const P = ps => ps.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join(""), all = firstSentence(body.split(/\n\n+/));

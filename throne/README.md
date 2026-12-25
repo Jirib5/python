@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.10.0: 13 son açık, denge ve son tabloları
+
+- **13 sonun 13'ü de açık:** Sürgün padişah, Kapalı köşk ve Kanun işledi sonlarına ulaşılamıyordu. Artık her birinin kendi yolu var: kayığa binmek, damda yakalanmak, Murad'ın kapıya gelmesi.
+- **Her sona ayrı tablo:** 13 hareketli resim `sontablo.js` ile çiziliyor; son ekranının arkasında ve saltanat kartında görünüyor.
+- **Hak edilen son:** Toprak kazancı haritadan, tahta geçilen günle karşılaştırılarak sayılıyor. İyi yöneten oyuncu artık yersiz yere "Daralan sınırlar" almıyor.
+- **Panzehir:** Zehir sahnesinde ilk yanlış öldürmüyor; hekimbaşının tek şişesi var.
+- **Bahar yoklaması:** Her mart ordu, para ve asker varsa eksiğini tamamlıyor.
+- **Hazine:** Borcun bir dibi var, dolu kasa da bir karar sahnesi getiriyor (Taşan kasa).
+- **Yeni padişah:** Varis toparlanmış bir devletle başlıyor.
+- **Acil sahneler öne geçiyor:** Suikast, zehir ve baskın sıradan işlerin arkasında beklemiyor; oyun kapanırsa sadrazama bırakılmıyor.
+
 ## 2.9.5: karışan yerler düzeldi
 
 - **Yerler karışmıyor:** iş sürerken yeni oyuna ya da başka yere geçilirse eski yerin sözleri ve seçenekleri yeni yerde çıkmıyor.

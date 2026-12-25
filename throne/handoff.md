@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.9.5 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.10.0 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.10.0 (lucid-dirac): 2.10.0: `court.js` `devirBasi/sehirSay/devirToprak/devirSavas` saltanat başı ölçüsü (`C.bas`); `C.sonu` = surgun|kafes|kanun, `sonBul` önce ona bakar. `muradKapida` (isyan 10 ayı geçince). `C.panzehir`, `C.ferah` (rapor.js: baskısız ay sayacı, 80'de "Devleti kurtaran"). Sahne alanları: `acil:1` öne alır, `geri(g)` oyun kapanırken sadrazam yerine sahneyi geri alır (sade.js). Yeni son resmi: `sontablo.js` `sonTablo(c,W,H,id,t,look)`. Denge 1000 sanal oyuncuyla iki kez ölçüldü. Yayın artık `npm run build` çıktısından yapılıyor (12 dosya).
 - 2.9.5 (lucid-dirac): `scenes.js` `makeScene`: `sc.acildi` + `eski()` ile kapanmış sahnenin geç `setText/setChoices/run` sonucu yeni sahnenin ekranına yazılmaz. `oyunlar.css` sonunda geniş ekran ordu paneli ve harita kartı kuralları.
 - 2.9.4 (lucid-dirac): Yeni modül `buz.js` (kök `#bz`, kayıt `S.w.buz={n,son,bitti}`, sayaç `buz_bitti`, test kancası `__bz`). Kar örtüsü ayrı tuvalde silinir (destination-out) ve zamanla `ust` tuvalinden yeniden yağar; mantık 26×26 hücrede `acik`/`ger` dizilerinde. `kukla.js` ve `gozcu.js` gece çakışma listesine eklendi, `sirduvar.js` BAG sonuna iki bağ eklendi (sıra kayıtlıdır, yalnız sona ekle).
 - 2.9.2 (lucid-dirac): `sirduvar.js`: `ESYA`ya gozcu ve zirh, `ISARET`e cark ve kilic, `BAG` sonuna iki bağ (10, 11) eklendi; sıra numaraları kayıtta durduğu için yenileri hep sona ekle.
