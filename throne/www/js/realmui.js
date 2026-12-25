@@ -93,6 +93,7 @@ import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
 import { casusAc, casusOn, casusKapat, casusVar } from "./casus.js";
 import { mahyaAc, mahyaOn, mahyaKapat, mahyaVar } from "./mahya.js";
+import { fisekAc, fisekVar, fisekNiye } from "./fisek.js";
 import { surekAc, surekOn, surekKapat, surekVar } from "./surek.js";
 import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
@@ -138,6 +139,7 @@ import { mevsimMonth, mevsimHtml, mevsimAct, seasonLabel, ensureMev, ambarCap } 
 import { sifreMonth, sifreAc, sifreYaz, sifreVar } from "./sifre.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
+import { bulAc } from "./bulucu.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
@@ -913,6 +915,7 @@ function renderUst() {
     <i class="su-kir"></i><button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.340 1-4 3-4.500"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
     <div class="su-saat" role="timer" aria-label="${esc(_t("Saat"))}"><b></b><span></span></div>
+    <button type="button" class="su-b su-bul" data-rw="bul" aria-label="${esc(_t("Bul"))}" title="${esc(_t("Bul"))}">${ico('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>')}</button>
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
     <div class="rn-bar"><i></i></div>`;
   if (u.dataset.h === h) return;
@@ -1599,6 +1602,7 @@ function act0(name, arg) {
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
   if (name === "next") { if (courtActive()) return; flowT = 0; return nextMonth(); }
   if (name === "menu") return menu();
+  if (name === "bul") { sound("click"); return bulAc(act); }
   if (name.startsWith("s-")) { sound("click"); return sayfaAc(name.slice(2)); }
   if (name === "home") return sayfaAc("bugun");
   if (name === "tebdil") { if (!U.busy && !courtActive()) courtAct("tebdil", "x"); return; }
@@ -1622,6 +1626,10 @@ function act0(name, arg) {
   if (name === "casus") {
     if (U.busy || courtActive() || !casusVar(G)) return; const g0 = G; U.busy = true; closeModal();
     casusAc(G).then(() => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); }); return;
+  }
+  if (name === "fisek") {
+    const n = fisekNiye(G); if (n) { toast(n); sound("hit"); return; } if (U.busy || courtActive() || !fisekVar(G)) return; const g0 = G; U.busy = true; closeModal();
+    fisekAc(G).then(r => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); if (r) callout({ kind: r.iyi ? "gold" : "new", kicker: _t("Fişek gecesi"), title: _t`Gökte ${r.n} şekil açtı`, text: r.e }); }); return;
   }
   if (name === "mahya") {
     if (U.busy || courtActive() || !mahyaVar(G)) return; const g0 = G; U.busy = true; closeModal();

@@ -4,7 +4,7 @@ import { kulResim } from "./kulsayfa.js";
 import { person, flicker } from "./life.js";
 import { castle, house, mosque, cypress, tree } from "./zengin.js";
 import { kadirga2 } from "./sarayart.js";
-import { azHareket, k01, yumusak, has as rnd } from "./canli.js";
+import { azHareket, k01, cik, yumusak, has as rnd } from "./canli.js";
 import { yavasKademe } from "./akici.js";
 import { sehirSirti } from "./sehirkaro.js";
 
@@ -111,6 +111,10 @@ const K = {
     R(c, gd(c, 0, 130, "#2a5a66", "#4a8a8a", "#7a2434"), 0, 0, 240, 130); for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) { O(c, "rgba(240,230,200,.5)", 14 + i * 27, 12 + k * 20, 5.4); O(c, k % 2 ? "#b0322e" : "#28527e", 14 + i * 27, 12 + k * 20, 3); } for (const x of [42, 198]) { kemer(c, "#e3b84c", x, 90, 25, 76); kemer(c, "#141a34", x, 90, 21, 70); O(c, "#f4ecd0", x + 5, 40, 5); } R(c, gd(c, 86, 130, "#9a2c3a", "#5a1622"), 0, 88, 240, 44); R(c, "#e3b84c", 0, 87, 240, 2);
     P(c, "#d8ccb4", [[92, 118], [148, 118], [142, 106], [98, 106]]); O(c, "#7ac8dc", 120, 106, 23, 5); C(c, "#d8ccb4", 5, [[120, 106], [120, 86]]); O(c, "#e8dcc4", 120, 85, 12, 3.6); for (let i = 0; i < 14; i++) { const q = (t * 0.9 + i / 14) % 1, d = i % 2 ? 1 : -1; O(c, `rgba(210,244,255,${1 - q * 0.5})`, 120 + d * q * 20, 82 - Math.sin(q * Math.PI) * 17 + q * q * 24, 1.5, 2.1); }
     person(c, 58, 121, 68, { act: "talk", robe: "#7c3a8a", trim: "#e3b84c", hat: "yasmak", dir: 1, t, seed: 2 }); person(c, 186, 121, 66, { act: "stand", robe: "#2f6b4a", trim: "#e3b84c", hat: "yasmak", dir: -1, t, seed: 6 }); person(c, 84 + Math.sin(t * 0.7) * 5, 124, 36, { act: "walk", robe: "#c8862a", hat: "takke", dir: Math.cos(t * 0.7) > 0 ? 1 : -1, t, seed: 4 }); O(c, "#e8443a", 154 + Math.sin(t * 0.7) * 5, 121 - Math.abs(Math.sin(t * 3)) * 13, 5);
+  },
+  fisek(c, t) {
+    R(c, gd(c, 0, 100, "#050818", "#1c2258", "#4a3458"), 0, 0, 240, 130); for (let i = 0; i < 26; i++) O(c, "rgba(255,246,214,.6)", rnd(i) * 240, rnd(i + 40) * 66, 0.8); mosque(c, 120, 100, 44, t); R(c, "#0c1230", 0, 98, 240, 32);
+    for (const [x, y, k, r] of [[62, 42, 0, "255,96,78"], [180, 36, 0.4, "255,212,96"], [120, 26, 0.75, "140,196,255"]]) { const u = (t * 0.35 + k) % 1, s = cik(k01(u * 3)) * 27, a = 1 - k01((u - 0.45) / 0.5); isik(c, x, y, 40, 0.5 * a, r); for (let i = 0; i < 24; i++) { const g = i / 24 * Math.PI * 2, q = s * (i % 2 ? 1 : 0.6); O(c, `rgba(${r},${a})`, x + Math.cos(g) * q, y + Math.sin(g) * q + u * u * 12, 1.7); } }
   },
   mahya(c, t) {
     R(c, gd(c, 0, 130, "#060a20", "#1c2454", "#3a2c4a"), 0, 0, 240, 130); for (let i = 0; i < 30; i++) O(c, `rgba(255,246,214,${0.35 + 0.35 * Math.sin(t * 2 + i * 1.7)})`, rnd(i) * 240, rnd(i + 40) * 70, 0.9); mosque(c, 120, 118, 78, t); for (const x of [36, 204]) { R(c, "#12142e", x - 4, 26, 8, 94); P(c, "#12142e", [[x - 5, 27], [x, 8], [x + 5, 27]]); R(c, "#12142e", x - 7, 48, 14, 4); } for (let i = 0; i <= 22; i++) { const k = i / 22, x = 40 + k * 160, y = 40 + Math.sin(k * Math.PI) * 15, a = 0.65 + 0.35 * Math.sin(t * 5 + i * 2); O(c, `rgba(255,208,110,${a})`, x, y, 1.9); if (i % 2 === 0) { O(c, `rgba(255,226,150,${a})`, x, y + 8 + (i % 4) * 2, 1.7); isik(c, x, y + 5, 10, 0.18); } } R(c, "#0a0c1c", 0, 116, 240, 14);
