@@ -788,6 +788,7 @@ export function resolveChoice(g, scene, ch) {
   const ok = ch.chance == null ? true : Math.random() < chanceOf(g, ch);
   let r = ch.fx ? ch.fx(g, ok) : "";
   if (ch.fx2) ch.fx2(g);
+  if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100);   // tek tek kararlar sınırı aşmasın
   if (typeof r === "string") r = { text: r };
   r = r || { text: "" };
   if (r.kill && scene.rescue) {
@@ -1005,7 +1006,7 @@ export function borrow(g) {
   const C = g.court, chunk = Math.round(incomeBase(g, "osm") * 3), max = incomeBase(g, "osm") * 18;
   if (C.hz && C.hz.sarBan && monthIdx(g) < C.hz.sarBan) return _t("Galata sarrafları müsadereden beri padişaha borç vermiyor.");   // 1.06
   if (C.debt + chunk > max) return _t("Galata sarrafları daha fazla borç vermiyor.");
-  C.debt += chunk; g.c.osm.gold += chunk; C.nizam -= 0.5;
+  C.debt += chunk; g.c.osm.gold += chunk; C.nizam = Math.max(0, C.nizam - 0.5);
   return null;
 }
 export function repay(g) {

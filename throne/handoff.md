@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.11.0 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.11.1 (lucid-dirac dalı; funny-archimedes 2.6.3 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.11.1 (lucid-dirac): 2.11.1: `resolveChoice` ve `ayIsle` sonunda `C.nizam` 0–100 aralığına, `osm.pres` en az −100'e çekilir. 720 px altı yatayda `.kb-b` simgesiz, `.sd-goz` yazısı küçük.
 - 2.11.0 (lucid-dirac): 2.11.0: `rapor.js` `izOlc/izYaz/izler`: `C.izler` her kararın nizam, disiplin, huzursuzluk, fesat ve hazine zararını tek puanda tutar (≤ −3 olanlar, en çok 16); `courtui.js` `choose` ve `sade.js` `sadrazama` yazar, `cokusAc` son 12 yılın en ağır üçünü gösterir. `gelenek.js` `usulYaz/gecenYil` geçen yılki seçimi işaretler. `R.satir` artık `processEvents` içinde haber satırı olur. `C.niyet.tuttu` ocak sahnesinde okunur.
 - 2.10.0 (lucid-dirac): 2.10.0: `court.js` `devirBasi/sehirSay/devirToprak/devirSavas` saltanat başı ölçüsü (`C.bas`); `C.sonu` = surgun|kafes|kanun, `sonBul` önce ona bakar. `muradKapida` (isyan 10 ayı geçince). `C.panzehir`, `C.ferah` (rapor.js: baskısız ay sayacı, 80'de "Devleti kurtaran"). Sahne alanları: `acil:1` öne alır, `geri(g)` oyun kapanırken sadrazam yerine sahneyi geri alır (sade.js). Yeni son resmi: `sontablo.js` `sonTablo(c,W,H,id,t,look)`. Denge 1000 sanal oyuncuyla iki kez ölçüldü. Yayın artık `npm run build` çıktısından yapılıyor (12 dosya).
 - 2.9.5 (lucid-dirac): `scenes.js` `makeScene`: `sc.acildi` + `eski()` ile kapanmış sahnenin geç `setText/setChoices/run` sonucu yeni sahnenin ekranına yazılmaz. `oyunlar.css` sonunda geniş ekran ordu paneli ve harita kartı kuralları.

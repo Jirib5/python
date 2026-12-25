@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.11.1: Sınırlar ve küçük ekran
+
+- **Nizam ve şan sınırında kalıyor:** Nizam eksiye, şan −100'ün altına düşmüyor.
+- **Küçük ekranda İngilizce:** Vezir yetenekleri birbirine girmiyor, "Bugün" kartındaki yazılar kesilmiyor.
+
 ## 2.11.0: Çöküş kendi kararlarını söylüyor
 
 - **Çöküş kendi kararlarını söylüyor:** "Neden çöktü?" ekranında devlete en çok zarar veren üç karar yılı, olayı ve seçilen yoluyla çıkıyor. Kararı sadrazam verdiyse o da yazıyor.
