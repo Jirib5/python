@@ -64,7 +64,7 @@ export function haremBg(ctx, w, h, t) {
   sahne(ctx, w, h, "harem", c => {
     R(c, grad(c, 0, 0, 0, 800, [0, "#f1e4c6"], [1, "#d6bf94"]), 0, 0, 1200, 800);
     R(c, "#6a2028", 0, 0, 1200, 46); for (let i = 0; i < 25; i++) { P(c, i % 2 ? "#d9b25a" : "#2a4f86", [[i * 50, 46], [i * 50 + 25, 12], [i * 50 + 50, 46]]); E(c, "#f1e4c6", i * 50 + 25, 34, 4, 4); } R(c, "#d9b25a", 0, 46, 1200, 5);
-    H.tileBand(c, 300, 110); H.tileBand(c, 410, 110); R(c, "#d9b25a", 0, 296, 1200, 4); R(c, "#7a5228", 0, 520, 1200, 8);
+    H.tileBand(c, 300, 110); H.tileBand(c, 410, 110); R(c, "rgba(206,176,134,.4)", 0, 300, 1200, 220); R(c, "#d9b25a", 0, 296, 1200, 4); R(c, "#7a5228", 0, 520, 1200, 8);
     // çift pencere sırası: üstte vitray, altta kafesli
     for (const x of [300, 460, 740, 900]) { c.fillStyle = "#7a5228"; arc(c, x - 45, x + 45, 70, 190); c.fill(); c.save(); arc(c, x - 36, x + 36, 80, 184); c.clip(); R(c, "#f3e2b8", x - 40, 70, 80, 120); for (let i = 0; i < 12; i++) E(c, ["#c8322a", "#2a6aa8", "#2f8a5a", "#e3a62e"][i % 4], x - 27 + (i % 4) * 18, 112 + Math.floor(i / 4) * 27, 7, 10); c.restore();
       R(c, "#7a4a26", x - 50, 212, 100, 78); R(c, "#bcd6de", x - 42, 220, 84, 62); c.save(); c.beginPath(); c.rect(x - 42, 220, 84, 62); c.clip(); for (let i = -8; i < 12; i++) { L(c, "#8a5a30", 2.4, [x - 42 + i * 12, 220], [x + 20 + i * 12, 282]); L(c, "#8a5a30", 2.4, [x + 42 - i * 12, 220], [x - 20 - i * 12, 282]); } c.restore(); }
