@@ -82,9 +82,9 @@ export function siradaki(g) {
   const v = say(g), L = []; for (const k of ["y", "p", "u", "m", "a"]) { let h = H.find(x => x[0] === k && !v[k + x[1]]); if (!h && k === "y") { let n = 250; while (v["y" + n]) n += 50; h = ["y", n, ELLI(n)]; } if (h) L.push({ k, n: h[1], s: Math.min(OLC[k](g), h[1]), sc: h[2], soz: SOZ[k](h[1]) }); }
   return L.sort((a, b) => b.s / b.n - a.s / a.n);
 }
-// ay sonu: dolan bir hedef varsa ve o ay divan boşsa defter gelir
+// ay sonu: dolan bir hedef varsa ve o ay divan kalabalık değilse defter gelir
 export function defterAy(g, R) {
-  const C = g.court; if (!C || !C.sehzade || g.player !== "osm" || C.dead || C.collapsed || !R || !R.events || R.events.some(e => e.court)) return;
+  const C = g.court; if (!C || !C.sehzade || g.player !== "osm" || C.dead || C.collapsed || !R || !R.events || R.events.filter(e => e.court).length > 1) return;
   const h = siradaki(g).find(x => x.s >= x.n); if (!h) return; say(g)[h.k + h.n] = 1;
   const c = h.sc; R.events.push({ court: { bg: c[0], who: c[1].map(w => w === "sadr" ? C.sadr : w).filter(Boolean), nes: c[2], t: c[3], x: c[4], tam: 1, donus: 1, ch: c[5].map((s, i) => sec(g, s, i)) } });
 }

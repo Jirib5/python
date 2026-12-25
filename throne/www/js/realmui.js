@@ -129,7 +129,7 @@ import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
-import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
+import { haremMonth, haremHtml, haremAct, ensureHarem, kidName, valAd } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
 import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
 import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
@@ -1163,7 +1163,7 @@ function haremModal0() {
   const H = ensureHarem(G); if (!H) return;
   const V = H.valide, S = H.haseki, K = kiz(G), live = H.kids.filter(k => k.alive), heir = live.find(k => k.id === H.veliaht);
   const head = strip(ring(H.huzur, goodCol(H.huzur), "🌹", _t("Haremin huzuru"))
-    + (V.alive ? ring(V.sev, goodCol(V.sev), "👵", _t("Valide"), { tip: _t("Valide Nurbanu Sultan") + " · " + _t("Gönlü") }) : "")
+    + (V.alive ? ring(V.sev, goodCol(V.sev), "👵", _t("Valide"), { tip: valAd(H) + " · " + _t("Gönlü") }) : "")
     + (S && S.alive ? ring(S.sev, goodCol(S.sev), "💐", _t("Haseki"), { tip: _t`Haseki ${S.name}` + " · " + _t("Gönlü") }) : "")
     + (K ? ring(K.nufuz, badCol(K.nufuz), "🗝", _t("Kızlarağası"), { tip: kizName(K) + " · " + _t("Nüfuz") }) : "") + `<span class="pn-sep"></span>`
     + stat("👶", live.length, _t("Çocuk")) + stat("🤴", live.filter(k => k.g === "e").length, _t("Şehzade")) + (heir ? stat("👑", esc(heir.name), _t("Veliaht"), "gold") : ""));
@@ -1297,7 +1297,7 @@ function courtModal0() {
     + (H && H.alive ? ring(H.sad, goodCol(H.sad), "🛡", _t("Has oda")) : ring(0, "#d0574a", "🛡", _t("Has oda boş")))
     + ring(d, goodCol(d), "🛡", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
   const rows = alivePashas(G).map(pashaCard).join("");
-  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">🪦 ${esc(PASHAS[id].short)}</span>`).join("");
+  const dead = Object.keys(PASHAS).filter(id => C.p[id] && !C.p[id].alive && C.p[id].cause !== "emekli").slice(-12).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">🪦 ${esc(PASHAS[id].short)}</span>`).join("");
   const P = palaceParts();
   modal(_t("Divan-ı Hümayun"), `<div class="pn">${head}${hub("divan", [
     { id: "pad", icon: "👑", label: _t("Padişah"), html: P.pad },

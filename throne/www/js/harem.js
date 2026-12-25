@@ -97,7 +97,11 @@ function damatScene(g, H, k) {
     ] };
 }
 const IKBAL = [["mahfiruz", () => _t("Mahfiruz"), () => _t("Gürcü asıllı, sakin ve dindar bir cariye.")], ["handan", () => _t("Handan"), () => _t("Bosnalı; Valide'nin yetiştirdiği, okuması yazması iyi bir kız.")],
-  ["mahpeyker", () => _t("Mahpeyker"), () => _t("Rum asıllı, zeki ve hırslı; saraydaki herkesin adını şimdiden biliyor.")], ["halime", () => _t("Halime"), () => _t("Abaza asıllı, neşeli ve güzel sesli bir cariye.")]];
+  ["mahpeyker", () => _t("Mahpeyker"), () => _t("Rum asıllı, zeki ve hırslı; saraydaki herkesin adını şimdiden biliyor.")], ["halime", () => _t("Halime"), () => _t("Abaza asıllı, neşeli ve güzel sesli bir cariye.")],
+  ["dilasub", () => _t("Dilaşub"), () => _t("Az konuşur; konuştuğunda bütün oda susar.")], ["gulnus", () => _t("Gülnuş"), () => _t("Giritli; ata bakıp huyunu söyler, insana da.")],
+  ["sehsuvar", () => _t("Şehsuvar"), () => _t("Harem bahçesindeki en yüksek ağaca çıkan tek cariye.")], ["saliha", () => _t("Saliha"), () => _t("Bir çeşme başında bulunmuş, su sesini hâlâ çok sever.")],
+  ["mihrisah", () => _t("Mihrişah"), () => _t("Hesap defterini kalfalardan hızlı okur.")], ["neveser", () => _t("Neveser"), () => _t("Udu susarken bile elinden bırakmaz.")],
+  ["zerrin", () => _t("Zerrin"), () => _t("Sarayın bütün kedileri onun odasında uyur.")], ["emine", () => _t("Emine"), () => _t("Boğaz'da büyümüş bir kayıkçı kızı; rüzgârı pencereden tanır.")]];
 function hasekiDies(g, H, birth) {
   const S = H.haseki; S.alive = false; H.hasekiAt = monthIdx(g); H.huzur = clamp(H.huzur - 10, 0, 100);
   logEv(g, _t`Haseki ${S.name} vefat etti`, birth ? _t("Doğumdan sonra ateşi düşmedi.") : _t("Kısa bir hastalığın ardından vefat etti."), "hukumdar", ["osm"]);
@@ -107,18 +111,23 @@ function hasekiDies(g, H, birth) {
       { t: _t("Adına bir çeşme yaptır"), cost: 6, fx: g => { const A = g.court.adl; if (A) A.mod.reaya = clamp(A.mod.reaya + 3, -30, 30); return _t("Üsküdar'da onun adını taşıyan bir çeşme akmaya başladı."); } }] };
 }
 function ikbalScene(g, H) {
-  const opts = IKBAL.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  const eski = [H.valide.name, H.haseki && H.haseki.name, ...(H.eskiAd || [])], opts = IKBAL.filter(x => !eski.includes(x[1]())).sort(() => Math.random() - 0.5).slice(0, 3);
   return { bg: "divan", t: _t("Haremde yeni bir Haseki"), who: H.valide.alive ? ["valide"] : ["hekim"],
     x: _t("Yas yılı geçti. Darüssaade ağası, padişahın gözüne girmiş birkaç cariyenin adını fısıldıyor. İçlerinden biri Haseki olacak; çocuklarının ve haremin yeni dizgini onun elinde.") ,
     ch: [...opts.map(([id, n, d]) => ({ t: n() + ": " + d(), fx: g => { H.haseki = { id, name: n(), alive: true, nufuz: 25, sev: 65 }; H.huzur = clamp(H.huzur + 6, 0, 100); return _t`${n()} Haseki oldu. Valide'nin gözü üzerinde; haremde yeni bir düzen kuruluyor.`; } })),
       { t: _t("Kimseyi Haseki yapma"), fx: g => { H.huzur = clamp(H.huzur - 4, 0, 100); return _t("Harem bir süre başsız kalacak. Cariyeler arasında fısıltılar çoğaldı."); } }] };
 }
+// Valide: ilk padişahın annesi Nurbanu; sonrakilerin annesi önceki padişahın Hasekisi (2.34)
+const kisaAd = s => String(s || "").replace(/ (Hanım|Begüm|Hatun|Begum|Khatun|Lady)$|^Lady /, "");
+export const valAd = H => _t`Valide ${kisaAd(H.valide.name) || "Nurbanu"} Sultan`;
+export const yeniValideAdi = H => { const L = IKBAL.map(x => x[1]()).filter(n => !(H.eskiAd || []).includes(n) && n !== (H.valide || {}).name); return L[Math.floor(Math.random() * L.length)]; };
 function valideDies(g, H) {
+  const son = kisaAd(H.valide.name);
   H.valide.alive = false;
   if (H.haseki && H.haseki.alive) H.haseki.nufuz = clamp(H.haseki.nufuz + 25, 0, 100);
-  logEv(g, _t("Valide Sultan vefat etti"), _t("Annen Nurbanu Sultan vefat etti. Haremin dizginleri artık başka ellerde."), "hukumdar", ["osm"]);
+  logEv(g, _t("Valide Sultan vefat etti"), _t`Annen ${son || "Nurbanu"} Sultan vefat etti. Haremin dizginleri artık başka ellerde.`, "hukumdar", ["osm"]);
   return { bg: "gece", t: _t("Valide Sultan'ın vefatı"), who: ["hekim"].concat(H.haseki && H.haseki.alive ? ["haseki"] : []),
-    x: _t("Annen Nurbanu Sultan, bir kış gecesi, son nefesini senin elini tutarak verdi. Kütahya'daki o sedirde mektuplarını okuduğu günler gözünün önünden geçti. Harem yasta; ama herkes de biliyor: haremin dizginleri artık el değiştirecek."),
+    x: son ? _t`Annen ${son} Sultan, bir kış gecesi, son nefesini senin elini tutarak verdi. Başucundaki sandıkta, ilk yürüdüğün gün giydiğin çoraplar duruyordu. Harem yasta; ama herkes de biliyor: haremin dizginleri artık el değiştirecek.` : _t("Annen Nurbanu Sultan, bir kış gecesi, son nefesini senin elini tutarak verdi. Kütahya'daki o sedirde mektuplarını okuduğu günler gözünün önünden geçti. Harem yasta; ama herkes de biliyor: haremin dizginleri artık el değiştirecek."),
     ch: [
       { t: _t("Üsküdar'da adına bir külliye yaptır"), cost: 60, fx: g => { fx.pres(g, 6); const A = g.court.adl; if (A) A.mod.ulema = clamp(A.mod.ulema + 8, -30, 30); return _t("Mimarlar Üsküdar sırtlarında temeli attı. Annenin adı bir caminin kitabesinde yaşayacak."); } },
       { t: _t("Sade bir türbe ve hatim yeter"), cost: 8, fx: () => _t("Babanın türbesinin yanına defnedildi. Kırk gün boyunca camilerde hatim okundu.") },
@@ -293,7 +302,7 @@ export function haremHtml(g, part) {
     <div class="pn-satlar">` + satir("🌹", _t("Haremin aylık masrafı"), _t`Şu an ayda ${scaledCost(g, (MASRAF[H.masraf] || MASRAF.olagan)[0])} bin altın`, Object.keys(MASRAF).map(k => `<button type="button" class="b s${H.masraf === k ? " main" : ""}" data-hrm="masraf:${k}">${esc(MASRAF[k][2])}${bedel(scaledCost(g, MASRAF[k][0]))}</button>`).join(""), _t("Masraf arttıkça harem huzurlu olur; kısarsan entrika büyür.")) + `</div>`;
   h += `<div class="hk-ks">`;
   const V = H.valide;
-  h += `<div class="hk-k${V.alive ? "" : " dead"}"><b>${esc(_t("Valide Nurbanu Sultan"))}</b><span>${V.alive ? esc(_t`Annen · ${g.y - V.born} yaşında`) : esc(_t("Rahmetli"))}</span>${V.alive ? `<span>${esc(_t("Nüfuz"))} ${bar(V.nufuz, "#b48ac9")}</span><span>${esc(_t("Gönlü"))} ${bar(V.sev, "#c97a8a")}</span><button type="button" class="b s" data-hrm="ziyaret:valide">${esc(_t("Ziyaret et"))}</button>` : ""}</div>`;
+  h += `<div class="hk-k${V.alive ? "" : " dead"}"><b>${esc(valAd(H))}</b><span>${V.alive ? esc(_t`Annen · ${g.y - V.born} yaşında`) : esc(_t("Rahmetli"))}</span>${V.alive ? `<span>${esc(_t("Nüfuz"))} ${bar(V.nufuz, "#b48ac9")}</span><span>${esc(_t("Gönlü"))} ${bar(V.sev, "#c97a8a")}</span><button type="button" class="b s" data-hrm="ziyaret:valide">${esc(_t("Ziyaret et"))}</button>` : ""}</div>`;
   const S = H.haseki;
   h += S ? `<div class="hk-k${S.alive ? "" : " dead"}"><b>${esc(_t`Haseki ${S.name}`)}</b><span>${esc(_t("Eşin"))}</span><span>${esc(_t("Nüfuz"))} ${bar(S.nufuz, "#b48ac9")}</span><span>${esc(_t("Gönlü"))} ${bar(S.sev, "#c97a8a")}</span><button type="button" class="b s" data-hrm="ziyaret:haseki">${esc(_t("Ziyaret et"))}</button></div>`
     : `<div class="hk-k"><b>${esc(_t("Haseki"))}</b><small>${esc(_t("Henüz evlenmedin. Valide Sultan bu konuyu açacaktır."))}</small></div>`;

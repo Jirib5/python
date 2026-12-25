@@ -163,7 +163,7 @@ export function yarSec(g) {
 export function yarAy(g, R) {
   const C = g.court, Y = yaradilis(g); if (!Y || g.player !== "osm" || C.dead || C.collapsed) return;
   if (g.m === 2) et(g, Y[3]);
-  const y = C.yar; if (y.n >= Y[4].length || ay(g) < y.at || !R || !R.events || R.events.some(e => e.court)) return;
+  const y = C.yar; if (y.n >= Y[4].length || ay(g) < y.at || !R || !R.events || R.events.filter(e => e.court).length > 1) return;
   const D = Y[4][y.n]; y.n++; y.at = ay(g) + 30 + Math.floor(Math.random() * 24);
   R.events.push({ court: { bg: D[0], who: D[1].map(w => w === "sadr" ? C.sadr : w).filter(Boolean), nes: D[2], t: D[3], x: D[4], tam: 1, donus: 1, ch: D[5].map((c, i) => sec(g, c, i)) } });
 }

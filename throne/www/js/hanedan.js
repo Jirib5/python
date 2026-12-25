@@ -7,6 +7,7 @@ import { monthIdx, logEv, incomeBase } from "./realm.js";
 import { courtFx as fx, REIGN_END, devirBasi } from "./court.js";
 import { clamp } from "./util.js";
 import { yarSec } from "./yaradilis.js";
+import { yeniValideAdi } from "./harem.js";
 
 export function heirOf(g) {
   const C = g.court, H = C && C.harem; if (!H || !H.kids) return null;
@@ -74,7 +75,10 @@ export function continueDynasty(g, o = {}) {
   const brothers = H.kids.filter(x => x.alive && x.g === "e" && x !== heir);
   C.kafes = (C.kafes || []).concat(brothers.map(x => x.name));
   H.kids = H.kids.filter(x => x !== heir && !(x.g === "e"));
-  if (H.haseki && H.haseki.alive) H.valide = { alive: true, nufuz: clamp(H.haseki.nufuz + 15, 0, 100), sev: 80, born: Math.floor(heir.born / 12) - 20, name: H.haseki.name };
+  if (H.haseki && H.haseki.name) H.eskiAd = [...(H.eskiAd || []), H.haseki.name].slice(-4);
+  if (H.haseki && H.haseki.alive) H.valide = { alive: true, nufuz: clamp(H.haseki.nufuz + 15, 0, 100), sev: 80, born: Math.floor(heir.born / 12) - 20, name: H.haseki.name === _t("Haseki") ? yeniValideAdi(H) : H.haseki.name };
+  else if (heir.uzak) H.valide = { alive: true, nufuz: 45, sev: 55, born: Math.floor(heir.born / 12) - 21, name: yeniValideAdi(H) };
+  else if (H.valide) H.valide.alive = false;   // annesi babasından önce ölmüştü
   H.haseki = { alive: false, name: "" }; H.hasekiAt = now - 2; H.veliaht = null;
   if (C.flags) { C.flags.veliaht = null; C.flags.es = null; }
   if (o.hal) C.kafes.push(old);
