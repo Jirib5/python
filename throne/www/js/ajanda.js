@@ -1,4 +1,5 @@
 // Yapılacaklar (1.23): saltanatta ilgi bekleyen işler tek listede; satıra dokununca ilgili pencere açılır.
+import { sifreVar } from "./sifre.js";
 import { surekVar, surekBedel } from "./surek.js";
 import { kanatVar, kanatBedel } from "./kanat.js";
 import { dumenVar } from "./dumen.js";
@@ -38,6 +39,7 @@ export function ajanda(g) {
   if (C.mev && C.mev.ambar < 5) acil.push({ i: "🌾", t: _t`Ambarda ${Math.max(0, Math.round(C.mev.ambar))} aylık zahire kaldı`, act: "mevsim" });
   if (lanetVar(g) && k.gold >= C.yb.lanet.bed) acil.push({ i: "🐍", t: _t`Medusa'nın laneti sürüyor. Altını geri ver (${C.yb.lanet.bed})`, act: "lanet" });
   if (C.end && C.end.kaf) acil.push({ i: "🎓", t: _t("Enderun kapısında yeni oğlanlar bekliyor"), act: "enderun" });
+  if (sifreVar(g)) acil.push({ i: "🗝", t: _t("Casustan şifreli mektup var"), act: "ist" });
   // fırsatlar: hazine rahatken yapılabilecekler
   if (casusVar(g) && k.gold >= casusBedel(g)) firsat.push({ i: "🌘", t: _t("Düşman ordugâhına casus sal"), act: "casus" });
   if (lagimVar(g)) firsat.unshift({ i: "⛏", t: _t("Surun altına lağım kaz"), act: "lagim" });

@@ -1,7 +1,7 @@
 // Hanedanla devam (0.80.0): padişah Aralık 1622'den önce ölürse oyun veliahtla sürer.
 //  Veliaht (yoksa en büyük oğul) tahta çıkar; özellikleri şehzadeliğinde aldığı ilim, kılıç ve siyaset terbiyesinden gelir.
 //  Haseki Valide olur, kardeşler Kafes'e alınır (I. Ahmed'in 1603 usulü), saltanat sayacı yeniden başlar.
-//  2.30: Aralık 1622 artık son değildir. O gün son söz okunur, sonra hanedan sürer (C.sonsuz). Oğul yoksa taht hanedanın öteki kolundan bir şehzadeye geçer.
+//  2.34: Aralık 1622 artık son değildir. O gün son söz okunur, sonra hanedan sürer (C.sonsuz). Oğul yoksa taht hanedanın öteki kolundan bir şehzadeye geçer.
 import { _t, isEN } from "./i18n.js";
 import { monthIdx, logEv, incomeBase } from "./realm.js";
 import { courtFx as fx, REIGN_END, devirBasi } from "./court.js";
@@ -25,7 +25,7 @@ function uzakKol(g) {
   const L = KOL.filter(n => !eski.has(n)), nm = kf || (L.length ? L : KOL)[now % (L.length || KOL.length)], z = now % 7;
   return { id: 0, uzak: 1, name: nm, g: "e", alive: true, born: now - (19 + z) * 12, ilim: 24 + z * 3, kilic: 22 + (z * 5) % 16, siyaset: 18 + (z * 3) % 14 };
 }
-// Hanedanda ad sırası (2.30): aynı adı taşıyan önceki padişahlar sayılır ("III. Mehmed"). Kayıtta padişahın adı bu hâliyle durur.
+// Hanedanda ad sırası (2.34): aynı adı taşıyan önceki padişahlar sayılır ("III. Mehmed"). Kayıtta padişahın adı bu hâliyle durur.
 export const roma = n => { let s = ""; for (const [v, r] of [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { s += r; n -= v; } return s; };
 export const siraAd = (ad, n) => n < 2 ? ad : isEN ? `${ad} ${roma(n)}` : `${roma(n)}. ${ad}`;
 const yalin = n => String(n).replace(/^Sultan /, "").replace(/^[IVX]+\. | [IVX]+$/g, "");

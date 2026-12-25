@@ -1,4 +1,4 @@
-// 1622'den sonrası (2.30): oyun artık bitmez, hanedan sürer. Bu dosya 1623–1721 arasının paşalarını, hükümdarlarını ve dünya olaylarını ekler;
+// 1622'den sonrası (2.34): oyun artık bitmez, hanedan sürer. Bu dosya 1623–1721 arasının paşalarını, hükümdarlarını ve dünya olaylarını ekler;
 //  ondan sonra hükümdarlar, isim havuzundan kendiliğinden değişir (cagAy). Osmanlı padişahları yazılmaz: taht oyuncunun hanedanınındır.
 import { _t, isEN } from "./i18n.js";
 import { siraAd } from "./hanedan.js";

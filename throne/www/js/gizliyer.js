@@ -1,4 +1,4 @@
-// Gizli yerlerin resimleri (2.30): hazine dairesi, mahzen, müneccim kulesi. Durağan kısım bir kez çizilip saklanır; ışık, alev, toz ve yıldız her karede.
+// Gizli yerlerin resimleri (2.34): hazine dairesi, mahzen, müneccim kulesi. Durağan kısım bir kez çizilip saklanır; ışık, alev, toz ve yıldız her karede.
 //  Sanal alan: yükseklik 800, x ortadan ölçülür (dik telefonda yanlar da görünür, yatayda ortası).
 import { ates } from "./flat.js";
 import { rug } from "./zengin.js";

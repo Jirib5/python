@@ -181,6 +181,12 @@ function choose(i) {
     && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); tepki(s, c); return; }
   renderPanel();
 }
+// Söz kutusu resmin üstüne biniyorsa üst kenarı nerede? (yatay ekran) Yalnız kutu ya da ekran değişince ölçülür.
+function sozUstu(W, H) {
+  const el = $("rwc-adv").lastElementChild, ad = W + "x" + H + (el ? el.textContent : ""); if (CU.suAd === ad) return CU.su;
+  CU.suAd = ad; const k = $("rwc-cv").getBoundingClientRect(), q = el && el.getBoundingClientRect();
+  return CU.su = q && q.height && k.height && q.top < k.bottom - 4 && q.left < k.left + k.width * 0.7 ? (q.top - k.top) / k.height : 1;
+}
 function advance() {
   const r = CU.result;
   if (r && r.next) { const n = r.next; CU.result = null; CU.scene = n; CU.t0 = performance.now(); CU.yer = {}; yeniPanel(); speak(n.adv && n.adv.length ? n.adv[0][0] : (n.who || [])[0]); renderPanel(); sound("page"); return; }
@@ -232,7 +238,7 @@ export function drawCourtFrame(now) {
   else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") limanBg(ctx, W, H, t); else if (bg === "harem") haremBg(ctx, W, H, t); else geceBg(ctx, W, H, t);
   karKoy(false); ctx.restore(); isik(ctx, W, H, hava, bg === "sokakgece"); ctx.save(); kam(1.7);
-  drawPeople(ctx, W, H, t, bg, now); if (CU.scene.nes) nesneCiz(ctx, CU.scene.nes, W, H, t);
+  drawPeople(ctx, W, H, t, bg, now); if (CU.scene.nes) nesneCiz(ctx, CU.scene.nes, W, H, t, sozUstu(W, H));
   ctx.restore();
   if (hava) yagis(ctx, W, H, az ? 1 : t, hava); else if (!az) havada(ctx, W, H, t, bg);
   // kenar karartma

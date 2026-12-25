@@ -1,5 +1,6 @@
 // Gizli oda (1.91): casus haritası. Casusu bir saraya, meşaleyi ağına, kadırgayı korsana sürüklersin; kuzgunun mektubunu mum ışığında okursun.
 // Kurallar istihbarat.js'te; burası yalnız sahne ve sayfa.
+import { sifreVar, sifreAd } from "./sifre.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -134,7 +135,8 @@ export function gizliSayfa(g) {
   const ulke = c ? `<div class="al-k" data-bl="${esc(_t("Casus"))}" data-bi="goz"><div class="al-b cz-b"><i style="background:${COUNTRIES[c].col}"></i><div><b>${esc(COUNTRIES[c].short)}</b><small>${esc([_t("casus yok"), _t("bir adam"), _t("küçük ağ"), _t("güçlü ağ")][l])}</small></div><span class="cz-p">${[0, 1, 2].map(i => `<i class="${i < l ? "on" : ""}"></i>`).join("")}</span></div>${R ? `<p class="cz-r">${esc(R.t)}</p>` : ""}
     <div class="al-ds">${l < 3 ? d("ag:" + c, "goz", l ? _t("Ağı büyüt") : _t("Casus gönder"), { c: c1, k: az(c1), s: l ? "" : " ana" }) : ""}${l >= 2 ? d("fesat:" + c, "mum", _t("Fesat çıkar"), f > 0 ? { k: _t("Fesat altı ayda bir çıkarılabilir."), not: _t`${f} ay sonra` } : { c: c2, k: az(c2) }) : ""}</div></div>` : "";
   const yol = YOLLAR.map(Y => { const q = yolDurum(g, Y), n = I.kerv[Y.id] || 0, ins = (I.insa || {})[Y.id], b = scaledCost(g, 5 * (n + 1)); return `<div class="cz-y${q.open && q.s >= 35 ? "" : " kirik"}">${simgeSvg(Y.gemi ? "gemi" : "at")}<span>${esc(Y.t)}</span><i style="--k:${q.s}%"></i>${!q.open ? `<em>${esc(_t("Kapalı"))}</em>` : ins ? `<em>${esc(_t`${ins} ay`)}</em>` : n >= 3 ? `<em>✓</em>` : `<button type="button" class="al-d" data-ist="kerv:${Y.id}" aria-label="${esc(Y.sea ? _t("Liman ve fener yaptır") : _t("Kervansaray yaptır"))}"${az(b) ? ` disabled title="${esc(az(b))}"` : ""}>${simgeSvg("cekic")}<u>${sayi(b)}</u></button>`}</div>`; }).join("");
-  return `<div class="im al cz"><div class="im-l"><canvas id="cz-cv" aria-label="${esc(_t("Gizli oda"))}"></canvas></div><div class="im-r">${ulke}
+  const sf = sifreVar(g) ? `<button type="button" class="al-d ana cz-sf" data-rw="sifre">${simgeSvg("mektup")}<b>${esc(_t`Şifreli mektup: ${sifreAd(g)}`)}</b></button>` : "";
+  return `<div class="im al cz"><div class="im-l"><canvas id="cz-cv" aria-label="${esc(_t("Gizli oda"))}"></canvas></div><div class="im-r">${sf}${ulke}
     <div class="al-m" data-bl="${esc(_t("Yollar"))}" data-bi="at"><div class="cz-yl">${yol}</div></div><div class="al-m" data-bl="${esc(_t("Deniz"))}" data-bi="gemi">${o("kilic", _t("Korsan"), I.kor, I.kor >= 50)}<div class="al-ds">${d("dev", "gemi", _t("Devriye"), I.dev > 0 ? { k: _t("Devriye zaten denizde."), not: _t`${I.dev} ay` } : kis ? { k: _t("Kışın deniz kapalı. Devriye Nisan ile Ekim arasında çıkar."), not: _t("Kışın deniz kapalı") } : { k: fleetTotal(g, "osm") < 10 && _t("Devriyeye çıkacak kadar gemi yok.") })}${I.haf < 2 ? d("haf", "kulak", _t("Hafiye tut"), { c: c3, k: az(c3) }) : ""}<button type="button" class="al-d" data-rw="ist-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div></div></div>`;
 }
 window.__gz = { U, ESYA, MY, baskent, korsanlar, yeni };

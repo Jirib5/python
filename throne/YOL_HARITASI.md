@@ -21,6 +21,10 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.33.0: Kışlanın anları.
+- 2.32.0: Kıpırdayan minyatür.
+- 2.31.0: Huyuyla gelen vezirler..
+- 2.30.0: Şifre çarkı..
 - 2.29.0: Enderun kafilesi ve divanın anları..
 - 2.28.0: her derdin başka yüzü.
 - 2.27.0: İki dal birleşti.

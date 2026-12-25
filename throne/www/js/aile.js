@@ -14,6 +14,7 @@ import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { evCiz, evSoz, evTut } from "./evan.js";
 import { azHareket, k01, cik, yay, has } from "./canli.js";
+import { disari, DIS_RENK, pencereden } from "./sahnehava.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, U = { sec: "valide", soz: null, kalp: [], bas: {}, m: null, oyun: null, kedi: 0, ates: 0, lamba: 0, n: 0 };
 const evde = (g, k) => k.g === "k" ? !k.wed : !k.sancak || k.sancak === "saray";
@@ -61,9 +62,10 @@ const kutu = (c, r, x, y, w, h, q) => { c.fillStyle = r; c.beginPath(); c.roundR
 const isik = (c, x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
 const dusey = (c, L, y0, y1) => { const q = c.createLinearGradient(0, y0, 0, y1); L.forEach((r, i) => q.addColorStop(i / (L.length - 1), r)); return q; };
 
+const PEN = x => c => { const w = 56, y0 = 12, y1 = 108; c.moveTo(x, y1); c.lineTo(x, y0 + 26); c.quadraticCurveTo(x + w * 0.1, y0 + 6, x + w / 2, y0 - 4); c.quadraticCurveTo(x + w * 0.9, y0 + 6, x + w, y0 + 26); c.lineTo(x + w, y1); };
 let ARKA = null;
-function arka(huz, bol) {   // duvar, pencere, sedir: durağan, bir kez çizilir
-  const key = (huz < 35 ? 0 : 1) + ":" + bol; if (ARKA && ARKA.key === key) return ARKA;
+function arka(huz, bol, mv = "") {   // duvar, pencere, sedir: durağan, bir kez çizilir
+  const key = (huz < 35 ? 0 : 1) + ":" + bol + mv, R = DIS_RENK[mv]; if (ARKA && ARKA.key === key) return ARKA;
   const cv = document.createElement("canvas"); cv.width = W * 3; cv.height = H * 3; const c = cv.getContext("2d"); c.scale(3, 3);
   kut(c, dusey(c, huz < 35 ? ["#241a2c", "#3a2436"] : ["#5a1f2c", "#8a3a34"], 0, 190), 0, 0, W, 190);
   for (let y = 0; y < 4; y++) for (let x = 0; x < 15; x++) { const X = x * 28 + (y % 2) * 14 - 4, Y = 14 + y * 24; c.globalAlpha = 0.16; oval(c, "#ffcf8a", X, Y, 3, 6); oval(c, "#ffcf8a", X, Y - 7, 1.6, 3); c.globalAlpha = 1; }
@@ -72,7 +74,7 @@ function arka(huz, bol) {   // duvar, pencere, sedir: durağan, bir kez çizilir
   kut(c, "#e0b860", 0, 116, W, 2.4); kut(c, "#e0b860", 0, 162, W, 2.4);
   // iki yüksek pencere
   for (const x of [66, 226]) { const w = 56, y0 = 12, y1 = 108; const yolu = q => { c.beginPath(); c.moveTo(x - q, y1 + q); c.lineTo(x - q, y0 + 26); c.quadraticCurveTo(x + w * 0.1, y0 + 6 - q, x + w / 2, y0 - 4 - q); c.quadraticCurveTo(x + w * 0.9, y0 + 6 - q, x + w + q, y0 + 26); c.lineTo(x + w + q, y1 + q); c.closePath(); };
-    yolu(5); c.fillStyle = "#e8c67a"; c.fill(); yolu(2.4); c.fillStyle = "#6a3418"; c.fill(); yolu(0); c.save(); c.clip(); kut(c, dusey(c, huz < 35 ? ["#1a2244", "#4a4a78"] : ["#7ab8dc", "#fbe6bc"], 8, 100), x, 0, w, 120); oval(c, huz < 35 ? "#e8ecff" : "#fff6d0", x + 40, 34, 7, 7); oval(c, huz < 35 ? "#26304e" : "#8aa87a", x + 10, 104, 40, 14); oval(c, huz < 35 ? "#1c2640" : "#6a9060", x + 52, 108, 34, 16); for (const k of [10, 22]) { c.fillStyle = huz < 35 ? "#101a2c" : "#2f5a3e"; c.beginPath(); c.moveTo(x + k, 58 + k * 0.6); c.quadraticCurveTo(x + k + 7, 92, x + k, 104); c.quadraticCurveTo(x + k - 7, 92, x + k, 58 + k * 0.6); c.fill(); } c.restore();
+    yolu(5); c.fillStyle = "#e8c67a"; c.fill(); yolu(2.4); c.fillStyle = "#6a3418"; c.fill(); yolu(0); c.save(); c.clip(); kut(c, dusey(c, huz < 35 ? ["#1a2244", "#4a4a78"] : [R[0], R[1]], 8, 100), x, 0, w, 120); if (huz < 35 || mv !== "kis") oval(c, huz < 35 ? "#e8ecff" : "#fff6d0", x + 40, 34, 7, 7); oval(c, huz < 35 ? "#26304e" : R[2], x + 10, 104, 40, 14); oval(c, huz < 35 ? "#1c2640" : R[3], x + 52, 108, 34, 16); for (const k of [10, 22]) { c.fillStyle = huz < 35 ? "#101a2c" : R[4]; c.beginPath(); c.moveTo(x + k, 58 + k * 0.6); c.quadraticCurveTo(x + k + 7, 92, x + k, 104); c.quadraticCurveTo(x + k - 7, 92, x + k, 58 + k * 0.6); c.fill(); if (mv === "kis") for (const [a, b] of [[8, 1.6], [18, 2.2], [28, 2.6]]) oval(c, "#f6f9fb", x + k - 0.8, 58 + k * 0.6 + a, b, 1.9); } c.restore();
     c.lineWidth = 1.6; c.strokeStyle = "#e8c67a"; ciz(c, "#d8b060", 1.5, [[x + w / 2, 10], [x + w / 2, y1]]); ciz(c, "#d8b060", 1.5, [[x, 44], [x + w, 44]]); ciz(c, "#d8b060", 1.5, [[x, 76], [x + w, 76]]); }
   // zemin ve halı
   kut(c, dusey(c, ["#6a3a20", "#3c1c12"], 186, 300), 0, 186, W, 114);
@@ -123,7 +125,7 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   const Hr = ensureHarem(g), L = kisiler(g); if (!Hr) return; const now = performance.now(), hz = Hr.huzur, bol = ["az", "olagan", "bol"].indexOf(Hr.masraf), O = U.oyun; if (azHareket()) t = 1;
   if (!L.some(p => p.id === U.sec)) U.sec = (L[0] || {}).id;
   const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, g, L: [] }).L, c = c0; c.save(); c.translate(ox, oy); c.scale(s, s);
-  zeminBas(c, arka(hz, bol).cv, W, H);
+  const mv = disari(g); zeminBas(c, arka(hz, bol, mv).cv, W, H); for (const x of [66, 226]) pencereden(c, t, mv, PEN(x), x, 6, 56, 104);
   const uz = L.filter(p => p.k && !evde(g, p.k)), ev = L.filter(p => p.k && evde(g, p.k)), kucuk = ev.filter(p => p.a < 3), cocuk = ev.filter(p => p.a >= 3);
   const duvar = [[176, 40], [304, 38], [176, 86], [304, 84], [340, 60], [140, 100], [204, 100]]; uz.slice(0, 7).forEach((p, i) => { cerceve(c, ...duvar[i], p, t); B.push([duvar[i][0], duvar[i][1], 18, 21, p.id]); });
   const lu = 1 - k01((now - U.lamba) / 2200); lamba(c, 40 + 10, 40, t, lu, bol); if (bol > 0) lamba(c, 350, 46, t, lu, bol); if (bol > 1) lamba(c, 200, 30, t, lu, bol);

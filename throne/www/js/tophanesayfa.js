@@ -1,6 +1,7 @@
 // Tophâne-i Amire (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
 // Körüğe basınca ocak kızar, sıradaki iş ucuzlar. Topa dokununca karşı sırta ateş eder. Kurallar court.js'te (upgradeTech, korukBas).
 import { zemin as zeminBas } from "./katman.js";
+import { disari, DIS_RENK, pencereden } from "./sahnehava.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -20,11 +21,11 @@ const IS = ["top", "tufek", "tersane", "bahriye"], YER = { top: [196, 226], tufe
 const AD = { top: () => _t("Topçuluk"), tufek: () => _t("Tüfek"), tersane: () => _t("Gemi"), bahriye: () => _t("Harita") }, SIM = { top: "kalkan", tufek: "ok", tersane: "gemi", bahriye: "harita" };
 
 let ARKA = null;
-function arka() {
-  if (ARKA) return ARKA; const cv = document.createElement("canvas"); cv.width = W * 3; cv.height = H * 3; const c = cv.getContext("2d"); c.scale(3, 3);
+function arka(mv = "") {
+  if (ARKA && ARKA.mv === mv) return ARKA; const R = DIS_RENK[mv]; const cv = document.createElement("canvas"); cv.width = W * 3; cv.height = H * 3; const c = cv.getContext("2d"); c.scale(3, 3);
   kut(c, dusey(c, ["#4a2820", "#7a4a34"], 0, 190), 0, 0, W, 196); for (let y = 0; y < 13; y++) for (let x = -1; x < 15; x++) { c.fillStyle = ["rgba(255,190,130,.07)", "rgba(20,4,2,.14)", "rgba(255,190,130,.03)"][Math.floor(has(x * 7 + y * 31) * 3)]; c.fillRect(x * 29 + (y % 2) * 14 + 1, y * 15 + 1, 27, 13); }
   // talimgâha açılan kemer
-  c.save(); c.beginPath(); c.moveTo(238, 140); c.lineTo(238, 74); c.arc(312, 74, 74, Math.PI, 0); c.lineTo(386, 140); c.closePath(); c.clip(); kut(c, dusey(c, ["#7fb8dc", "#fbe2b8"], 0, 120), 230, 0, 170, 150); oval(c, "rgba(255,252,244,.8)", 270, 38, 22, 7); oval(c, "rgba(255,252,244,.7)", 352, 28, 26, 7); c.fillStyle = "#8aa070"; c.beginPath(); c.moveTo(230, 108); c.quadraticCurveTo(318, 56, 400, 104); c.lineTo(400, 150); c.lineTo(230, 150); c.fill(); c.fillStyle = "#a8b880"; c.beginPath(); c.moveTo(230, 128); c.quadraticCurveTo(300, 108, 400, 130); c.lineTo(400, 150); c.lineTo(230, 150); c.fill(); kutu(c, "#b8a084", 290, 62, 56, 34, 1); for (let i = 0; i < 5; i++) kut(c, "#b8a084", 290 + i * 12, 56, 8, 8); for (let i = 0; i < 12; i++) kut(c, "rgba(60,36,20,.16)", 292 + (i % 4) * 14, 66 + Math.floor(i / 4) * 10, 11, 7); c.restore();
+  c.save(); c.beginPath(); c.moveTo(238, 140); c.lineTo(238, 74); c.arc(312, 74, 74, Math.PI, 0); c.lineTo(386, 140); c.closePath(); c.clip(); kut(c, dusey(c, mv ? [R[0], R[1]] : ["#7fb8dc", "#fbe2b8"], 0, 120), 230, 0, 170, 150); oval(c, "rgba(255,252,244,.8)", 270, 38, 22, 7); oval(c, "rgba(255,252,244,.7)", 352, 28, 26, 7); c.fillStyle = mv ? R[2] : "#8aa070"; c.beginPath(); c.moveTo(230, 108); c.quadraticCurveTo(318, 56, 400, 104); c.lineTo(400, 150); c.lineTo(230, 150); c.fill(); c.fillStyle = mv ? R[3] : "#a8b880"; c.beginPath(); c.moveTo(230, 128); c.quadraticCurveTo(300, 108, 400, 130); c.lineTo(400, 150); c.lineTo(230, 150); c.fill(); kutu(c, "#b8a084", 290, 62, 56, 34, 1); for (let i = 0; i < 5; i++) { kut(c, "#b8a084", 290 + i * 12, 56, 8, 8); if (mv === "kis") kutu(c, "#f6f9fb", 289 + i * 12, 53.5, 10, 4, 2); } for (let i = 0; i < 12; i++) kut(c, "rgba(60,36,20,.16)", 292 + (i % 4) * 14, 66 + Math.floor(i / 4) * 10, 11, 7); c.restore();
   c.strokeStyle = "#c8a078"; c.lineWidth = 8; c.beginPath(); c.moveTo(238, 142); c.lineTo(238, 74); c.arc(312, 74, 74, Math.PI, 0); c.lineTo(386, 142); c.stroke(); c.strokeStyle = "rgba(60,24,10,.5)"; c.lineWidth = 1.4; for (let i = 0; i < 13; i++) { const a = Math.PI + i / 12 * Math.PI; c.beginPath(); c.moveTo(312 + Math.cos(a) * 70, 74 + Math.sin(a) * 70); c.lineTo(312 + Math.cos(a) * 78, 74 + Math.sin(a) * 78); c.stroke(); } kutu(c, "#b88e64", 230, 138, 164, 9, 2);
   // zemin
   kut(c, dusey(c, ["#8a6244", "#5a3a26"], 180, 300), 0, 184, W, 116); for (let i = 0; i < 40; i++) oval(c, has(i) > 0.5 ? "rgba(30,12,6,.2)" : "rgba(255,210,150,.1)", has(i * 3) * W, 190 + has(i * 5) * 108, 6 + has(i) * 12, 2); kut(c, "rgba(20,6,2,.35)", 0, 183, W, 4);
@@ -35,7 +36,7 @@ function arka() {
   kutu(c, "#5a3018", 126, 60, 84, 66, 3); kutu(c, "#7a4626", 129, 63, 78, 60, 2); for (const y of [77, 95, 113]) for (const x of [140, 192]) kutu(c, "#3a1c0c", x, y - 3, 4, 8, 1);
   for (const x of [252, 318]) kut(c, "#4a2612", x, 184, 6, 24); kutu(c, "#8a5228", 242, 178, 90, 9, 2); kutu(c, "#a86a38", 242, 178, 90, 3, 1);
   for (const x of [306, 374]) kut(c, "#4a2612", x, 252, 7, 30); kutu(c, "#8a5228", 294, 246, 96, 10, 2); kutu(c, "#a86a38", 294, 246, 96, 3, 1);
-  for (const [x, y] of [[132, 270], [144, 270], [138, 260]]) { oval(c, "#1e1c20", x, y, 6.4, 6.4); oval(c, "#56545c", x - 2, y - 2, 2, 1.6); } isik(c, 58, 170, 130, "255,130,40", 0.35); return (ARKA = cv);
+  for (const [x, y] of [[132, 270], [144, 270], [138, 260]]) { oval(c, "#1e1c20", x, y, 6.4, 6.4); oval(c, "#56545c", x - 2, y - 2, 2, 1.6); } isik(c, 58, 170, 130, "255,130,40", 0.35); cv.mv = mv; return (ARKA = cv);
 }
 // ---------- dört sanat, seviyeye göre
 function topu(c, x, y, lv, t, sars) {
@@ -52,7 +53,7 @@ const isAt = (x, y) => { let b = null, m = 58; for (const k of IS) { const r = M
 
 export function tophaneCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), az = azHareket(), T = g.court.tech, o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, gec = k => (now - (U.at[k] || -9e9)) / 1000, altin = g.c.osm.gold, kz = g.court.koruk ? 1 : U.bas / 6; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) };
-  const E = U.el, sur = E && E.mov ? E : null, hd = sur ? isAt(E.x, E.y) : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(), W, H);
+  const E = U.el, sur = E && E.mov ? E : null, hd = sur ? isAt(E.x, E.y) : null; c.save(); c.translate(ox, oy); c.scale(o, o); { const mv = disari(g); zeminBas(c, arka(mv), W, H); pencereden(c, t, mv, c => { c.moveTo(238, 140); c.lineTo(238, 74); c.arc(312, 74, 74, Math.PI, 0); c.lineTo(386, 140); }, 238, 0, 148, 138, 24); }
   // ateş
   isik(c, OCAK[0], OCAK[1] + 12, 60 + kz * 40, "255,140,40", 0.45 + kz * 0.25 + 0.08 * Math.sin(t * 8)); for (let i = 0; i < 7; i++) { const x = 34 + i * 8, b = 14 + kz * 14 + Math.sin(t * 7 + i * 2.1) * 5 + (3 - Math.abs(i - 3)) * 5; cokgen(c, ["#e8501e", "#ff8a2a", "#e8501e"][i % 3], [[x - 8, 180], [x + Math.sin(t * 6 + i) * 3, 180 - b], [x + 8, 180]]); } for (let i = 0; i < 5; i++) { const x = 42 + i * 8; cokgen(c, kz > 0.9 ? "#fff6c8" : "#ffd45a", [[x - 5, 180], [x + Math.sin(t * 8 + i) * 2, 170 - Math.abs(Math.sin(t * 5 + i)) * 8 - kz * 8], [x + 5, 180]]); }
   if (!az) for (let i = 0; i < 6 + kz * 10; i++) { const u = (t * (0.25 + has(i) * 0.3) + has(i * 7)) % 1; oval(c, `rgba(255,${190 - Math.round(u * 90)},80,${1 - u})`, 40 + has(i * 3) * 40 + Math.sin(u * 6 + i) * 9, 160 - u * 120, 1.3); }

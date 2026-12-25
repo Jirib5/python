@@ -1,4 +1,4 @@
-// Akşam sofrası (2.30): annenin sofra sonunda anlattıkları (HIKAYE), sorduğu sorular (IKILEM) ve gününü anlatışı (GUNU); scenes.js dinnerScene buradan alır.
+// Akşam sofrası (2.34): annenin sofra sonunda anlattıkları (HIKAYE), sorduğu sorular (IKILEM) ve gününü anlatışı (GUNU); scenes.js dinnerScene buradan alır.
 // Yalnız söz: scenes.js'i içeri almaz, yoksa dosyalar birbirini bekler.
 import { _t } from "./i18n.js";
 

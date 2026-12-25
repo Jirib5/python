@@ -1,4 +1,4 @@
-// Padişahın yaradılışı (2.30): hanedanın her yeni padişahı başka bir merakla tahta çıkar. Merakı devlete her yıl küçük bir iz bırakır, saltanatının içinde üç kez de kendi sahnesini açar.
+// Padişahın yaradılışı (2.34): hanedanın her yeni padişahı başka bir merakla tahta çıkar. Merakı devlete her yıl küçük bir iz bırakır, saltanatının içinde üç kez de kendi sahnesini açar.
 //  Kayıt: g.court.yar = { id, n: açılan sahne, at: sıradaki sahnenin ayı, son: önceki padişahların merakları }. Oyuncunun kendi şehzadesinde yoktur; o kendi huyunu şehzadeliğinde kazanır.
 import { _t } from "./i18n.js";
 import { WHO_NAME, EXTRA_LOOKS } from "./court.js";

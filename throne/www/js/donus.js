@@ -1,4 +1,4 @@
-// Geri dönen kararlar (2.30): tahtta verdiğin bazı hükümler unutulmaz. Yıllar sonra o kararın insanı ya da izi, seçtiğin yola göre başka bir yüzle karşına çıkar.
+// Geri dönen kararlar (2.34): tahtta verdiğin bazı hükümler unutulmaz. Yıllar sonra o kararın insanı ya da izi, seçtiğin yola göre başka bir yüzle karşına çıkar.
 //  Kayıt: g.court.dns = { b: [[karar, seçenek, verildiği yıl, döneceği ay]], son: son dönüşün ayı, n: kaç kez döndü }. court.js resolveChoice kararı buraya bildirir, maybeCrisis dönüşü buradan alır.
 //  Asıl sahnelere dokunulmaz: karar, başlığı ve seçeneğinin sözüyle tanınır (denetim: her söz oyunda bir sahnede geçmeli).
 import { _t } from "./i18n.js";

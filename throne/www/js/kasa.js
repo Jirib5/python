@@ -1,5 +1,6 @@
 // Hazine sayfası (1.87): solda yaşayan hazine odası, sağda yüzü değişen vergiler. Hesap realm.js finance'ta, kurallar court.js'te.
 import { zemin as zeminBas, seyrek } from "./katman.js";
+import { disari, DIS_RENK, pencereden } from "./sahnehava.js";
 import { _t, isEN } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
@@ -36,15 +37,15 @@ const isik = (c, x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0,
 const dusey = (c, L, y0, y1) => { const q = c.createLinearGradient(0, y0, 0, y1); L.forEach((r, i) => q.addColorStop(i / (L.length - 1), r)); return q; };
 const kemer = (c, x, w, y0, y1) => { c.beginPath(); c.moveTo(x - w, y1); c.lineTo(x - w, y0 + w * 0.8); c.quadraticCurveTo(x - w * 0.9, y0 + w * 0.15, x, y0); c.quadraticCurveTo(x + w * 0.9, y0 + w * 0.15, x + w, y0 + w * 0.8); c.lineTo(x + w, y1); c.closePath(); };
 let ARKA = null, YIG = null;
-function arka() {
-  if (ARKA) return ARKA; const cv = document.createElement("canvas"); cv.width = W * 3; cv.height = H * 3; const c = cv.getContext("2d"); c.scale(3, 3);
+function arka(mv = "") {
+  if (ARKA && ARKA.mv === mv) return ARKA; const R = DIS_RENK[mv]; const cv = document.createElement("canvas"); cv.width = W * 3; cv.height = H * 3; const c = cv.getContext("2d"); c.scale(3, 3);
   kut(c, dusey(c, ["#2a1a1c", "#6a4030"], 0, 214), 0, 0, W, 216);
   for (let y = 0; y < 11; y++) for (let x = -1; x < 11; x++) { const X = x * 42 + (y % 2) * 21, Y = y * 20; c.fillStyle = `rgba(${has(x * 7 + y * 31) > 0.5 ? "255,200,140" : "10,2,4"},${0.03 + has(x + y * 13) * 0.06})`; c.fillRect(X + 0.8, Y + 0.8, 40.4, 18.4); }
   for (const x of [118, 282]) { kut(c, dusey(c, ["#8a5a3c", "#5a3424"], 40, 214), x - 11, 40, 22, 174); kutu(c, "#b8804e", x - 16, 34, 32, 10, 3); kutu(c, "#b8804e", x - 15, 204, 30, 12, 3); kut(c, "rgba(255,220,160,.18)", x - 8, 46, 4, 156); }
-  for (const x of [50, 350]) { kemer(c, x, 42, 58, 214); c.fillStyle = "#b8804e"; c.fill(); kemer(c, x, 35, 66, 214); c.fillStyle = dusey(c, x < 200 ? ["#8ac0dc", "#fbe2b0"] : ["#e8a860", "#fbe2b0"], 66, 200); c.fill(); c.save(); c.clip(); oval(c, x < 200 ? "#7a9a5a" : "#a87a4a", x, 214, 60, 24); if (x < 200) { oval(c, "#4a7a4a", x - 24, 176, 13, 22); oval(c, "#5a8a52", x + 26, 180, 12, 18); } else for (const k of [-20, 0, 20]) { c.fillStyle = "#c8483c"; c.beginPath(); c.moveTo(x + k - 13, 192); c.lineTo(x + k, 164); c.lineTo(x + k + 13, 192); c.fill(); } c.restore(); }
+  for (const x of [50, 350]) { kemer(c, x, 42, 58, 214); c.fillStyle = "#b8804e"; c.fill(); kemer(c, x, 35, 66, 214); c.fillStyle = dusey(c, x < 200 || mv === "kis" ? [R[0], R[1]] : ["#e8a860", "#fbe2b0"], 66, 200); c.fill(); c.save(); c.clip(); oval(c, mv === "kis" ? R[3] : x < 200 ? mv ? R[2] : "#7a9a5a" : "#a87a4a", x, 214, 60, 24); if (x < 200) { oval(c, mv === "kis" ? "#6a8078" : mv ? "#b8662c" : "#4a7a4a", x - 24, 176, 13, 22); oval(c, mv === "kis" ? "#7a9086" : mv ? "#d0923a" : "#5a8a52", x + 26, 180, 12, 18); if (mv === "kis") { oval(c, "#f3f6f8", x - 25, 161, 9, 7); oval(c, "#f3f6f8", x + 25, 168, 8, 6); } } else for (const k of [-20, 0, 20]) { c.fillStyle = "#c8483c"; c.beginPath(); c.moveTo(x + k - 13, 192); c.lineTo(x + k, 164); c.lineTo(x + k + 13, 192); c.fill(); if (mv === "kis") { c.fillStyle = "#f3f6f8"; c.beginPath(); c.moveTo(x + k - 6, 177); c.lineTo(x + k, 163); c.lineTo(x + k + 6, 177); c.quadraticCurveTo(x + k + 3, 173, x + k, 177); c.quadraticCurveTo(x + k - 3, 173, x + k - 6, 177); c.fill(); } } c.restore(); }
   kemer(c, 200, 54, 48, 214); c.fillStyle = "#1c0e10"; c.fill(); c.save(); c.clip(); for (let r = 0; r < 3; r++) { const y = 104 + r * 38; kut(c, "#7a4a26", 140, y, 120, 5); for (let i = 0; i < 5; i++) { const x = 156 + i * 22, k = Math.floor(has(r * 5 + i) * 3); if (k === 0) { kutu(c, "#9a5a2a", x - 9, y - 16, 18, 16, 3); kut(c, "#e8c67a", x - 9, y - 10, 18, 2); } else if (k === 1) { oval(c, "#c8a06a", x, y - 8, 8, 9); kut(c, "#8a5a2a", x - 4, y - 18, 8, 3); } else { oval(c, "#e8c050", x, y - 13, 7, 6); kut(c, "#e8c050", x - 1.500, y - 10, 3, 8); oval(c, "#e8c050", x, y - 1.500, 5, 2); } } } c.restore();
   kut(c, dusey(c, ["#7a5038", "#321a14"], 214, 300), 0, 214, W, 86); for (let i = -6; i < 15; i++) ciz(c, "rgba(20,6,4,.35)", 1, [[200 + (i - 4) * 34, 214], [200 + (i - 4) * 74, 300]]); for (const y of [230, 252, 278]) ciz(c, "rgba(20,6,4,.35)", 1, [[0, y], [W, y]]);
-  return (ARKA = cv);
+  cv.mv = mv; return (ARKA = cv);
 }
 const boyu = gold => gold <= 0 ? 0 : clamp(Math.log10(1 + gold / 60) * 0.42, 0.08, 1);
 function yigin(k) {   // altın yığını: boy değişmedikçe bir kez çizilir
@@ -70,7 +71,7 @@ const levha = (c, x, y, s, r) => { c.font = "700 17px Cormorant Garamond, Georgi
 const fareSay = g => { const r = g.court.rusvet || 0; return r < 12 ? 0 : r < 35 ? 1 : r < 60 ? 2 : 3; };
 export function kasaCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), D = hesap(g), gold = g.c[g.player].gold; if (azHareket()) t = 1.7;
-  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, F: [] }).F; c.save(); c.translate(ox, oy); c.scale(s, s); zeminBas(c, arka(), W, H);
+  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, F: [] }).F; c.save(); c.translate(ox, oy); c.scale(s, s); const mv = disari(g); zeminBas(c, arka(mv), W, H); for (const x of [50, 350]) pencereden(c, t, mv, c => kemer(c, x, 35, 66, 214), x - 35, 66, 70, 146, 16);
   const al = 0.8 + 0.2 * Math.sin(t * 7) * Math.sin(t * 3.1); for (const x of [118, 282]) { isik(c, x, 92, 80, "255,170,70", 0.34 * al); kutu(c, "#3a2018", x - 3, 100, 6, 20, 2); oval(c, "#c8923a", x, 101, 8, 3.4); for (let i = 0; i < 3; i++) oval(c, ["#e8481c", "#f8a030", "#ffe48a"][i], x + Math.sin(t * 8 + i + x) * 1.4, 92 - i * -2, 5.6 - i * 1.6, 11 - i * 3 + Math.sin(t * 11 + x) * 1.4); }
   const n1 = clamp(Math.round(D.gel / Math.max(D.gel, D.gid, 1) * 3), 1, 3), n2 = clamp(Math.round(D.gid / Math.max(D.gel, D.gid, 1) * 3), 1, 3);
   const yol = (i, n, k) => { const u = (t * 0.075 + i / n + k * 0.13) % 1; return u < 0.5 ? [u * 2, 1] : [2 - u * 2, 0]; };

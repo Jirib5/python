@@ -1,4 +1,4 @@
-// Her yıl başka bir yüz (2.30): saltanatta sık dönen işler (surre, bayram, harman, ulufe…) ilk gelişten sonra her seferinde başka bir hâlle gelir.
+// Her yıl başka bir yüz (2.34): saltanatta sık dönen işler (surre, bayram, harman, ulufe…) ilk gelişten sonra her seferinde başka bir hâlle gelir.
 //  YUZ[başlık] = [[anlatı, yeni seçenek], …]: anlatı eskisinin yerine geçer, yeni seçenek ötekilerin önüne eklenir. EK[başlık] = [söz, …]: yalnız başa eklenen söz.
 //  Hepsi görülmeden hiçbiri tekrar etmez (varyant.js sira). Kayıt: g.court.yzs = { başlık anahtarı: kaç kez geldi }. realmui.js ayIsle sonunda çağrılır.
 import { _t } from "./i18n.js";

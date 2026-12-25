@@ -1,4 +1,4 @@
-// Annenin yeni sohbetleri (2.30).
+// Annenin yeni sohbetleri (2.34).
 //  Annenin sandığı: sekiz eşya, sekiz hatıra. Günde bir tane; her birinde sen de bir söz söylersin, annen unutmaz.
 //   Kayıt: S.w.annS = { n: kaçıncı eşyada, g: son gün, c: [verdiğin cevaplar] }. Tahta geçince G.court.annS olur (main.js → realmui.js) ve donus.js'te geri döner.
 //  Sofradaki yeni hikâyeler ve sorular annesofra.js'te.

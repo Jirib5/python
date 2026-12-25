@@ -1,4 +1,4 @@
-// Padişahların merak eşyaları (2.30, yaradilis.js): yay, doğan, gürz, kemer, saat, lale, ney, sedef kutu, usturlap, elmas, kaplumbağa. Ölçü nesne.js ile aynı: sehpa eni 2, y yukarı eksi.
+// Padişahların merak eşyaları (2.34, yaradilis.js): yay, doğan, gürz, kemer, saat, lale, ney, sedef kutu, usturlap, elmas, kaplumbağa. Ölçü nesne.js ile aynı: sehpa eni 2, y yukarı eksi.
 import { oval, ciz, cokgen, kutu, dusey, isik, yildiz } from "./mektepsayfa.js";
 import { azHareket } from "./canli.js";
 import { nesneEkle } from "./nesne.js";

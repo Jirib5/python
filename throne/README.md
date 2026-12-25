@@ -23,6 +23,31 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.33.0: Kışlanın anları
+
+- **Kışlanın anları.** Yeniçeri avlusunda kendiliğinden sekiz küçük olay: kışın havada uçan kartopu, hapşırınca börkü fırlayan nefer, kazandan kaçan tavuk, davulun üstünde uyuyan kedi, kapıya saplanan ok… Görürsen dokun; sekizi bitince moral, şan ve altın gelir.
+- **Divan'da cevap bekleyenler en üstte.** Halkın dilekçeleri ve salgın haberi artık kanun listesinin altında kaybolmuyor; Meclis sekmesinde kaç tanesinin beklediği de yazıyor.
+
+## 2.32.0: Kıpırdayan minyatür
+
+- **Kıpırdayan minyatür (şehzade dönemi).** Kütüphanedeki resim her gece biraz değişiyor: dünkü hâliyle bu sabahkini yan yana koyup farkları parmakla buluyorsun. Siyahlı adam her sabah bir adım daha yakın; beşinci resimde odanda. Üç ayrı son var.
+- **Resim yıllar sonra tahta da geliyor.** 1577'de Kütahya'dan aynı resim gelir; hatırladığın gibi olmayan yerleri bulursan ağacın ardındaki kumpas da bulunur.
+- **Pencereler mevsime uydu.** Harem, hazine, yeniçeri avlusu ve tophanede kışın dışarıda kar yağıyor, güzün yaprak dökülüyor; kışla avlusu karla kaplanıyor, kazanın çevresi eriyor.
+- **İngilizcede yeniçeri sekmesi** "January" yazıyordu; düzeldi.
+
+## 2.31.0: Huyuyla gelen vezirler.
+
+- **Huyuyla gelen vezirler.** Enderun'dan çıkan herkes artık kendi sahnesiyle gelir: kırmızı külahını saklayan vefalı, mühre gözü kayan hırslı, kapıda bekleyen kardeş, defterde üç hata bulan, toplar atılırken gözünü kırpmayan.
+- **Yıllar sonra bir gün daha.** Vezir olduktan bir buçuk ila üç buçuk yıl sonra huyu yeniden kendini gösterir: açılmamış kese, gece yarısı mühür, esirlerin arasındaki yüz, kâğıttan köprü, divanda yangın.
+- **Yeni eşyalar.** Külah, mühür, kapıdan bakan kardeş, kâğıt köprü, ateş alan perde ve duman çıkaran top elle çizildi.
+- **Sehpa artık görünüyor.** Yatay ekranda söz kutusu masadaki eşyayı örtüyordu; sehpa kutunun üstüne çıktı.
+
+## 2.30.0: Şifre çarkı.
+
+- **Şifre çarkı.** Yabancı bir sarayda adamın varsa yılda bir resimli şifreyle mektup gelir. Pirinç halkayı çevirip işareti kendi resmiyle buluşturur, sonra mektubu işaret işaret okursun. Üç yanlışta mektup yanar.
+- **Zorlaşan şifre.** Üç mektuptan sonra işaretlerin arasına oklar girer: okun gösterdiği kadar diş çevirmeden bir sonraki işaret okunmaz.
+- **Sekiz ayrı haber.** Gece gelecek gemiler, yastığın altındaki hançer, divandan para alan biri, pencereden el sallayan oyuncu… Çözdüğün haberi nasıl kullanacağın sana kalır.
+
 ## 2.29.0: Enderun kafilesi ve divanın anları.
 
 - **Enderun'a kafile geliyor.** Yılda bir, kırmızılar içinde dört oğlan kapıda bekler. Her birinin gizli bir kabiliyeti ve bir huyu var; ikisini sınar, birini (yer varsa ikisini) mektebe alırsın.

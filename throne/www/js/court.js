@@ -899,7 +899,7 @@ export function idareMonth(g, R) {
   // tarih: grafikler için
   C.hist.push({ i: now, gold: Math.round(k.gold), inc: Math.round(k.lastInc || income(g, "osm")), exp: Math.round(k.lastUp || upkeep(g, "osm")), nizam: Math.round(C.nizam), debt: Math.round(C.debt) });
   if (C.hist.length > 48) C.hist.shift();
-  // cülus mühleti (2.30): hanedanın yeni padişahına ilk üç yıl herkes biraz sabreder; devlet bu sürede çökmez
+  // cülus mühleti (2.34): hanedanın yeni padişahına ilk üç yıl herkes biraz sabreder; devlet bu sürede çökmez
   if (C.dyn && C.dyn.length && reignMonths(g) < 36) C.nizam = Math.max(C.nizam, 14);
   // eşik olayları
   if (C.nizam <= 0 && !C.collapsed) {
@@ -1238,7 +1238,7 @@ function sonNefes(g, R) {
     ch: vasiyetCh(g) } });
   return true;
 }
-// 2.30: Aralık 1622 artık zorla bitirmez. Defterin son yaprağında oyuncu karar verir: yeni defter açılır (oyun sürer) ya da saltanat burada biter.
+// 2.34: Aralık 1622 artık zorla bitirmez. Defterin son yaprağında oyuncu karar verir: yeni defter açılır (oyun sürer) ya da saltanat burada biter.
 function defterBitti(g, R) {
   const C = g.court; C.tamS = 1; C.sonsuz = 1;   // sahne yarım kalırsa oyun sürsün
   R.events.push({ court: { bg: "divan", t: _t("Defterin son yaprağı"), who: ["reisul"],
