@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.27.0: İki dal birleşti
+
+- **İki dal yeniden tek oyun:** Jirib5'in 2.26.0'ı (canlanan divan, mevsimli sahneler, gece sokağı, kısalan başlangıç) ile lucid-dirac'ın 2.26.0'ı (tahta gelen eski sırlar, Kütahya dolabı) birleşti.
+- **Kışın kar:** eski sırların kurt sahnesi artık karlı ordugâhta geçer.
+- **Yeni görev şeridi tek satır:** kısa yatay ekranda saatin ve öbür bildirimlerin üstünü örtmez.
+
 ## 2.26.0 (lucid-dirac): Eski sırlar tahta geliyor
 
 - **Eski sırlar tahta geliyor:** şehzadelikte çözdüğün 13 sır ve Mühürdar, 1575–1588 arasında birer sahneyle geri döner. Çözdüysen kozun elindedir; çözmediysen aynı iş seni hazırlıksız bulur. Toplam 28 ayrı sahne.

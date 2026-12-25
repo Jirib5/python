@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.27.0: İki dal birleşti.
 - 2.26.0: Eski sırlar tahta geliyor.
 - 2.26.0: Divan canlandı, yazılar hafifledi.
 - 2.25.0: Sırlar haber veriyor, sayfalar sadeleşti.
