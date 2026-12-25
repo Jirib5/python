@@ -3385,4 +3385,4 @@ html.saltanat body:has(#realm:is([data-sek="saray"], [data-sek="imar"])) #toasts
 /* 2.11: geçen yılki kararın işareti, dar kartta sağ altta */
 .rwc-ch.kart.cok .rwc-vz.gy { top: auto; bottom: 4px; right: 3px; font-size: 14px; }
 @media (max-width: 720px) and (orientation: landscape) { .kb-b .sm { display: none; } .kb-b span { gap: 4px; } }
-@media (max-width: 720px) and (orientation: landscape) { .saltanat #rw-sayfa .sd-goz .sd-k span b { font-size: 11.5px; letter-spacing: -.2px; left: 5px; right: 2px; } }
+@media (max-width: 720px) and (orientation: landscape) { html.saltanat #realm #rw-sayfa .sd-goz .sd-k.sd-c span b { font-size: 14.5px !important; left: 5px; right: 2px; } }
