@@ -102,8 +102,8 @@ const git = (act, ad, main) => `<button type="button" class="b s${main ? " main"
 
 export function bugunHtml(g, ozet) {
   const S = bekleyen(g), A = ajanda(g), sira = S.l.filter(x => !x.y).length;
-  const is = S.l.map((it, i) => { const [ik, ad] = yer(it.k), kim = (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0];
-    return `<li class="${it.y ? "star" : ""}"><i class="sd-i">${ik}</i><div><b>${it.y ? "★ " : ""}${esc(it.s.t)}</b><span>${esc(ad())}${kim ? " · " + esc(whoName(g, kim)) : ""}</span></div><button type="button" class="b s${it.y ? " main" : ""}" data-is="${i}">${esc(_t("Huzura al"))}</button></li>`; }).join("");
+  const is = S.l.map((it, i) => { const [ik, ad] = yer(it.k), kim = it.s.dead ? "cavus" : (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0];
+    return `<li class="${it.y ? "star" : ""}"><i class="sd-i">${ik}</i><div><b>${it.y ? "★ " : ""}${esc(it.s.t)}</b><span>${esc(ad())}${kim ? " · " + esc(whoName(g, kim)) : ""}</span></div><button type="button" class="b s${it.y ? " main" : ""}" data-is="${i}">${esc(it.s.dead ? _t("Haberi dinle") : _t("Huzura al"))}</button></li>`; }).join("");
   const acil = A.acil.slice(0, S.l.length > 1 ? 1 : 3 - S.l.length).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("");
   const oneri = A.firsat[0] && ((!S.l.length && !acil) || (["tebdil", "surek", "mahya", "casus", "sarnic", "kanat", "dumen", "lagim"].includes(A.firsat[0].act) && S.l.length < 2)) ? `<li>${karoMini(A.firsat[0].act) || `<i class="sd-i">${A.firsat[0].i}</i>`}<div><b>${esc(A.firsat[0].t)}</b></div>${git(A.firsat[0].act, _t("Git"))}</li>` : "";
   return (ozet ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "")

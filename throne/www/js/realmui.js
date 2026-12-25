@@ -560,7 +560,8 @@ function nextMonth() {
   const res = endMonth(G), mb = meydanUygun(G, res, monthIdx(G));
   if (!mb) return ayDevam(res, mv0);
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
-  const I = meydanBilgi(G, mb), g0 = G; G.court.meydan = monthIdx(G);
+  let I; try { I = meydanBilgi(G, mb); } catch (e) { console.error(e); return ayDevam(res, mv0); }   // meydan kurulamazsa ay yine döner
+  const g0 = G; G.court.meydan = monthIdx(G);
   meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {

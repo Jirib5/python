@@ -223,7 +223,7 @@ function killPasha(g, R, id, cause, text) {
   const name = PASHAS[id] ? PASHAS[id].name : whoName(g, id);
   const x = text || DEATH_TEXT[id] || (name + _t(" vefat etti."));
   logEv(g, name + _t(" öldü"), x, "hukumdar", ["osm"]);
-  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + _t`${isEN ? offices.join(_t(" ve ")) : bas(offices.join(_t(" ve ")))} makamı boş kaldı.` : ""), who: [id], dead: id,
+  R.events.push({ court: { bg: cause === "şehit" ? "sefer" : "divan", t: name + (cause === "şehit" ? _t(" şehit düştü") : cause === "idam" ? _t(" idam edildi") : _t(" vefat etti")), x: x + (offices.length ? "\n\n" + _t`${isEN ? offices.join(_t(" ve ")) : bas(offices.join(_t(" ve ")))} makamı boş kaldı.` : ""), who: ["cavus"], dead: id,
     ch: [{ t: _t("Rahmet olsun"), main: true }] } });
 }
 

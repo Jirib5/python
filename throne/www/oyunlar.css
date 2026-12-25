@@ -357,3 +357,12 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 body:has(.bov) .iz { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 460px) { .sbil { padding: 8px 14px; } .sbil .b { position: sticky; bottom: 0; margin-top: 4px; } .sbil div { padding: 3px 0; } .sbil svg.pc { width: 34px; height: 34px; } }
 .sbil .b { position: sticky; bottom: 4px; background: linear-gradient(180deg, #a8452f, #7a2a1e); color: #f4e7cc; border-color: #b8862e; min-width: 120px; }
+/* dik tablet (601–940): saat, tarih ve düğmeler bir satır, zihin/beden/sağlık ikinci satır; tarih sıkışıp kırılmaz */
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 940px) {
+  #top { flex-wrap: wrap; gap: 6px 12px; } #top #akce span { display: none; } #top .brand { display: none; }
+  #top #where { flex: 1 1 0; min-width: 150px; } #top #where > * { white-space: nowrap; }
+  #top #stat { order: 9; flex: 1 0 100%; justify-content: space-around; gap: 20px; } #top #stat > * { flex-direction: row; align-items: baseline; gap: 7px; }
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 940px) { #top #stat b { display: inline; margin-left: 6px; } }
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 760px) { #top { column-gap: 7px; } #top #where { min-width: 78px; } #top #where > * { white-space: normal; line-height: 1.15; } }
+@media (orientation: landscape) and (min-width: 901px) and (max-width: 1120px) and (min-height: 521px) { #top .brand { display: none; } #top .clockcol { white-space: nowrap; } }

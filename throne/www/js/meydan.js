@@ -485,7 +485,7 @@ export function meydanUygun(g, res, ay) {
 const mutler = L => { const m = {}; for (const a of L.slice(1)) if (a.o !== L[0].o) m[a.o] = (m[a.o] || 0) + a.n; return Object.entries(m).map(([o, n]) => ({ o, n })); };
 export function meydanBilgi(g, b) {
   const s = b.A.o === g.player ? "A" : "B", d = s === "A" ? "B" : "A", kis = g.m === 11 || g.m <= 1, C = g.court || {}, T = k => tech(g, g.player, k), sik = v => Math.max(1, Math.min(3, Math.round(v)));
-  const eski = (b.geri.eski || []).filter(e => b.geri[s].includes(e.a)), mor = eski.length ? eski.reduce((t, e) => t + e.mor, 0) / eski.length : 0.7, tal = (C.disiplin == null ? 55 : C.disiplin) / 100;
+  const bizim = [].concat(b.geri[s] || []), eski = (b.geri.eski || []).filter(e => bizim.includes(e.a || e.f))   /* karada ordu listesi, denizde tek donanma */, mor = eski.length ? eski.reduce((t, e) => t + e.mor, 0) / eski.length : 0.7, tal = (C.disiplin == null ? 55 : C.disiplin) / 100;
   const sev = { yen: sik(0.6 + tal + T("tufek") * 0.5), aza: sik(0.4 + tal + T("tufek") * 0.3), top: sik(1 + T("top") * 0.67), sip: sik(0.5 + mor * 1.6), aki: sik(0.6 + mor * 1.4), bas: sik(1 + T("tersane") * 0.67), kad: sik(1 + T("tersane") * 0.5), mav: sik(1 + T("top") * 0.5) };
   const ortak = { s, p: b.p, kis, oran: s === "A" ? b.geri.oran : 1 / b.geri.oran, dus: { o: b[d].o, n: b[d].n0, sevG: b[d].n0 > 45000 ? 2 : 1 }, ben: { o: b[s].o, n: b[s].n0, sev } };
   if (b.kind === "naval") return { ...ortak, deniz: true, top: T("tersane"), yagmur: Math.random() < 0.18 };
