@@ -1,3 +1,4 @@
+import { simgeSvg } from "./simge.js";
 import { ogutKoy } from "./ogut.js";
 import { azHareket } from "./canli.js";
 import { aksamYaz } from "./aksam.js";
@@ -1336,8 +1337,9 @@ function palaceParts() {
 function genModal(aid) {
   const C = G.court, a = G.armies.find(x => x.id === aid); if (!a) return;
   const ids = [...(C.p.sultan && C.p.sultan.alive ? ["sultan"] : []), ...alivePashas(G)];
-  const rows = ids.map(id => { const P = C.p[id], A = armyOfPasha(G, id); return `<button type="button" class="rw-row" data-rwg="${aid}:${id}"><b>${esc(pname(id))}</b><span>${esc(_t("sevk"))} ${P.sevk}</span><span>${id === "sultan" ? _t("moral +") : esc(_t("sadakat")) + " " + Math.round(P.sad)}</span><em>${A ? (A.id === aid ? esc(_t("burada")) : esc(PROV[A.p].name)) : ""}</em></button>`; }).join("");
-  modal(_t("Serdar seç"), _t`<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="rw-table">${rows}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
+  const iyi = Math.max(...ids.filter(id => id !== "sultan").map(id => C.p[id].sevk));
+  const rows = ids.map(id => { const P = C.p[id], A = armyOfPasha(G, id), pad = id === "sultan", bu = A && A.id === aid, d = Math.round(P.sad); return `<button type="button" class="srd-k${bu ? " on" : ""}" data-rwg="${aid}:${id}"><span class="srd-f"><canvas data-pface="${id}" aria-hidden="true"></canvas></span><span class="srd-m"><b>${esc(pname(id))}</b><i class="srd-g" aria-label="${esc(_t("sevk"))} ${P.sevk}">${Array.from({ length: 10 }, (_, k) => `<u${k < P.sevk ? ' class="d"' : ""}></u>`).join("")}</i><small>${bu ? "✓ " + esc(_t("Bu ordunun başında")) : A ? "⚔ " + esc(PROV[A.p].name) : pad ? esc(_t("Asker coşar")) : `${esc(_t("Sadakat"))} <em class="${d < 40 ? "bad" : ""}">${d}</em>`}</small></span>${!pad && P.sevk === iyi ? `<strong>${esc(_t("En iyi"))}</strong>` : ""}</button>`; }).join("");
+  modal(_t("Serdar seç"), _t`<p class="rw-tip">Serdarın sevk becerisi meydan savaşında ve kuşatmada güç katar. Padişah bizzat sefere çıkarsa askerin morali yükselir; ama bozgunda yaralanabilir.</p><div class="srd">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); paintFaces();
 }
 function courtAct(kind, id) {
   const eski = !$("modal").hidden, don = () => { if (eski) courtModal(); };   // sayfadan basıldıysa eski pencere açılmaz
@@ -1385,12 +1387,14 @@ function renderNews() {
 function setHint(t) { const h = el("rw-hint"); h.hidden = !t; if (t) h.innerHTML = esc(t) + _t` <button type="button" class="b s" data-rw="cancel">İptal</button>`; }
 
 function statesModal() {
+  const enG = Math.max(1, ...CID.filter(c => G.c[c].alive && c !== "reb").map(c => power(G, c)));
   const rows = CID.filter(c => G.c[c].alive && c !== "reb").sort((a, b) => power(G, b) - power(G, a)).map(c => {
     const k = COUNTRIES[c], C = G.c[c];
     const st = c === G.player ? _t("sen") : atWar(G, G.player, c) ? _t("savaş") : allied(G, G.player, c) ? _t("müttefik") : "";
-    return _t`<button type="button" class="rw-row" data-rwc="${c}" style="--c:${k.col}"><i></i><b>${esc(k.short)}</b><span>${ownedBy(G, c).length} şehir</span><span>${kfmt(armyTotal(G, c))} asker</span><span>${fleetTotal(G, c)} gemi</span><em>${st}</em></button>`;
+    const hal = c === G.player ? "ben" : atWar(G, G.player, c) ? "harp" : allied(G, G.player, c) ? "dost" : "";
+    return `<button type="button" class="srd-k dvt ${hal}" data-rwc="${c}" style="--c:${k.col}"><span class="dvt-b" aria-hidden="true">${esc(k.short.charAt(0))}</span><span class="srd-m"><b>${esc(k.short)}</b><i class="dvt-g" aria-hidden="true"><u style="width:${Math.max(3, Math.round(power(G, c) / enG * 100))}%"></u></i><small>${simgeSvg("kapi")}${ownedBy(G, c).length} ${simgeSvg("kilic")}${kfmt(armyTotal(G, c))} ${simgeSvg("gemi")}${fleetTotal(G, c)}</small></span>${st ? `<strong>${esc(st)}</strong>` : ""}</button>`;
   }).join("");
-  modal(_t("Devletler"), `<div class="rw-table">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Devletler"), `<div class="srd">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 const KIND = { savas: ["⚔", () => _t("Savaş")], fetih: ["🏴", () => _t("Fetih")], baris: ["🕊", () => _t("Barış")], hukumdar: ["👑", () => _t("Hanedan")], saray: ["🏰", () => _t("Saray")], ekonomi: ["💰", () => _t("Hazine")], buyuk: ["🌟", () => _t("Büyük olay")], olay: ["📜", () => _t("Olay")] };
 function chronModal() {
@@ -1864,10 +1868,11 @@ function targetModal(kind, id) {
   list.sort((x, y) => rank(x.p) - rank(y.p) || x.d - y.d);
   list = list.slice(0, 60);
   const tag = p => { const o = G.owner[p]; return o === pl ? _t("senin") : atWar(G, pl, o) ? _t("düşman") : allied(G, pl, o) ? _t("müttefik") : ""; };
-  const rows = list.map(({ p, d }) => { const o = G.owner[p], k = COUNTRIES[o]; return `<button type="button" class="rw-row" data-rwt="${kind}:${id}:${p}" style="--c:${k.col}"><i></i><b>${esc(PROV[p].name)}</b><span>${esc(k.short)}</span><span>${d} ${esc(_t("konak"))}</span><em>${esc(tag(p))}</em></button>`; }).join("");
+  const kart = ({ p, d }) => { const o = G.owner[p], k = COUNTRIES[o], hal = ["harp", "ben", "dost", ""][rank(p)]; return `<button type="button" class="srd-k dvt ${hal}" data-rwt="${kind}:${id}:${p}" style="--c:${k.col}"><span class="dvt-b" aria-hidden="true">${esc(k.short.charAt(0))}</span><span class="srd-m"><b>${esc(PROV[p].name)}</b><small>${o === pl ? "" : esc(k.short) + " · "}${d} ${esc(_t("konak"))}</small></span>${tag(p) ? `<strong>${esc(tag(p))}</strong>` : ""}</button>`; };
+  const rows = [0, 1, 2, 3].map(r => list.filter(x => rank(x.p) === r)).filter(L => L.length).map(L => `<div class="srd">${L.map(kart).join("")}</div>`).join("");
   const title = kind === "move" ? _t("Sefer: nereye?") : kind === "sail" ? _t("Donanma: hangi limana?") : _t("Çıkarma: hangi kıyıya?");
   const tip = (kind === "move" ? _t("Ordu bu şehre yürür. Düşman şehrine giren ordu kuşatma başlatır.") : _t("Gemiler yalnızca limanlara gider.")) + " " + _t("Çıkış yeri: ") + PROV[from].name + ".";
-  modal(title, `<p class="rw-tip">${esc(tip)}</p><div class="rw-table">${rows || esc(_t("Gidilecek bir yer yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
+  modal(title, `<p class="rw-tip">${esc(tip)}</p><div class="dvt-l">${rows || esc(_t("Gidilecek bir yer yok."))}</div>`, [{ text: _t("Vazgeç") }], "", true); $("modal").classList.add("rwm");
 }
 // Tersane: donanmalar ve gemi yapılabilecek limanlar
 function fleetModal() {
