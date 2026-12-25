@@ -1,4 +1,4 @@
-// Büyük dertlerin başka yüzleri (2.36): yangın, deprem, sahte akçe, casus, kervan, hastalık… Biçim yuzler.js YUZ ile aynı: [anlatı, yeni seçenek].
+// Büyük dertlerin başka yüzleri (2.37): yangın, deprem, sahte akçe, casus, kervan, hastalık… Biçim yuzler.js YUZ ile aynı: [anlatı, yeni seçenek].
 import { _t } from "./i18n.js";
 
 export const YUZ2 = {

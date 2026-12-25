@@ -1,4 +1,4 @@
-// Kapıdan gelenler (2.36): yıllar geçtikçe yeni kalan sahneler. Bir insan, bir dert ve bir son söz her seferinde başka türlü bir araya gelir.
+// Kapıdan gelenler (2.37): yıllar geçtikçe yeni kalan sahneler. Bir insan, bir dert ve bir son söz her seferinde başka türlü bir araya gelir.
 //  KISI = [yüz, geliş, [ona özel seçenek]], DERT = [yer, nesne, başlık, anlatı, seçenekler], SON = gidiş sözü. Hepsi görülmeden hiçbiri tekrar etmez (varyant.js sira).
 //  VEZIR: divandaki iki gerçek paşa; VILAYET: elindeki gerçek bir şehir. Seçenek biçimi donus.js sec ile aynıdır.
 import { _t } from "./i18n.js";
@@ -186,7 +186,7 @@ export const VILAYET = [
     [_t("Askeri hasat boyunca evine yolla"), "r6 m-2", _t("Döndüklerinde yanıktılar ve yanlarında ekmek getirdiler. Kışla bir hafta güzel koktu.")], [_t("Şehirden gündelikçi yolla"), "r4 e1", _t("Şehirliler orağı ters tuttu. İki hafta sonra düz tutuyorlardı, üçü orada kaldı."), 7]]],
 ];
 
-const KAPTAN = 8;   // "iki kaptan" yalnız limanı olan şehirden gelir
+const KAPTAN = 9;   // "iki kaptan" yalnız limanı olan şehirden gelir
 const SEHIR = g => Object.keys(PROV).filter(p => g.owner[p] === "osm" && p !== "istanbul");
 const kur = (g, D, who, x, L) => ({ bg: D[0], who, nes: D[1], t: D[2], x, tam: 1, donus: 1, kapi: 1, ch: L.map((c, i) => sec(g, c, i)) });
 // Sıradaki yeni sahne: çoğu kapıdan, arada divandan, arada eyaletten
@@ -197,7 +197,7 @@ export function kapidan(g) {
     if (L.length > 1) { const D = VEZIR[sira(g, "kvz", VEZIR.length)](PASHAS[L[0]].short, PASHAS[L[1]].short); return kur(g, D, [L[0], L[1]], D[3], D[4]); }
   }
   if (z < 0.42) {
-    const i = sira(g, "kvl", VILAYET.length), L = SEHIR(g).filter(p => i !== KAPTAN || PROV[p].ports.length); if (L.length) { const D = VILAYET[i](PROV[L[Math.floor(Math.random() * L.length)]].name); return kur(g, D, ["kulak"], D[3], D[4]); }
+    const i = sira(g, "kvl", VILAYET.length), L = SEHIR(g).filter(p => i !== KAPTAN || PROV[p].ports.length); if (L.length) { const D = VILAYET[i](PROV[L[Math.floor(Math.random() * L.length)]].name.replace(/ ?\(.*\)/, "")); return kur(g, D, ["kulak"], D[3], D[4]); }
   }
   const K = KISI[sira(g, "kks", KISI.length)], D = DERT[sira(g, "kdr", DERT.length)], s = SON[sira(g, "ksn", SON.length)];
   return kur(g, D, [K[0]], K[1] + "\n\n" + D[3] + "\n\n" + s, [...D[4], K[2]]);

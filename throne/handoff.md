@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.35.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.36.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,8 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.36.0 (lucid-dirac): 2.36.0: `genModal`, `statesModal` ve `targetModal` (realmui.js) `.rw-row` tablosu yerine `.srd`/`.srd-k` kartları kullanır; sancaklı olanlar ek olarak `.dvt` (`.harp`, `.dost`, `.ben`), renk `--c`. Yüzler `data-pface` + `paintFaces()`. 740 pikselden dar yatay ekranda `#toasts` sol sütunla sınırlı (oyunlar.css sonu).
+- 2.35.1 (lucid-dirac): 2.35.1: çeviri; çıkış betiği artık çevrilmemiş yazı kalınca duruyor.
 - 2.35.0 (lucid-dirac): 2.35.0: `fisek.js` (yeni) masaOyunu kabuğunda; `fisekVar/fisekNiye/fisekBedel/fisekAc/fisekYaz`, kayıt `g.court.fisekY` (yıl) ve `fisekR` (rekor). Şekiller `SEK` içinde -1..1 çizgileri. Giriş `act("fisek")`: elcisayfa Bayram sekmesi, ajanda fırsatı, bulucu. `canlidaire.js`: `MV` mevsim, `KAR` kar tutan kenarlar, `DIS` açık hava daireleri, `dusen` yağış.
 - 2.34.0 (lucid-dirac): 2.34.0: `bulucu.js` (yeni) iş listesi `LIS()`: ad, simge, hedef (`sayfa` ya da `!komut:arg`), sekme adı (sayfanın `data-bl` değeriyle aynı olmalı), nerede, aranan kelimeler. Yeni bir sayfa/sekme eklenince buraya satır ekle; sekme adı değişirse burayı da değiştir. `bolumAd(s, ad)` bolum.js sekmesini adıyla açar. Üst çubukta `data-rw="bul"`. Sınıflar `bul-`.
 - 2.33.0 (lucid-dirac): 2.33.0: `kislaan.js` (yeni) kışlanın sekiz anı, kubbean.js düzeni; kayıt `g.court.kls`, `klaCiz/klaSoz/klaTut/klaBassiz` kisla.js'ten, `kl-an` realmui `act`. Kartopu yalnız kışın (`disari(g) === "kis"`). Deneme kancası `window.__kla`. `kanun.js` `kanunArzHtml(g)`: arz + salgın ayrı kart, Divan > Meclis sekmesinin başında; sekmede rozet.

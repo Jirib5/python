@@ -243,7 +243,7 @@ const ANAH = new Map([...Object.keys(YUZ), ...Object.keys(EK)].map((k, i) => [k,
 const ASIL = { hasat: 1, kandil: 1, kadi: 0 };
 ASIL["y" + [...Object.keys(YUZ), ...Object.keys(EK)].indexOf(HRM(_t("kötü")))] = 2;
 for (const t of [_t("Ulufe günü"), _t("Kazan kaldırdılar!"), _t("Esame defteri")]) ASIL["y" + [...Object.keys(YUZ), ...Object.keys(EK)].indexOf(t)] = 0;
-// 2.36'nın başlıkları sona eklenir: eski kayıtlardaki sayaç numaraları yerinde kalır
+// 2.37'nin başlıkları sona eklenir: eski kayıtlardaki sayaç numaraları yerinde kalır
 for (const t of Object.keys(YUZ2)) { YUZ[t] = YUZ2[t]; ANAH.set(t, ANAH.size); }
 ASIL["y" + ANAH.get(_t("Padişah rahatsız"))] = 0;
 const HAVUZ = L => L === KANDIL ? "kandil" : L === KADILIK ? "kadi" : L === MADEN ? "maden" : L === HASAT ? "hasat" : null;

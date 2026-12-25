@@ -1,4 +1,4 @@
-// Tazelik (2.36): uzun saltanatta aynı sahne aynı sözle önüne dönüp durmasın.
+// Tazelik (2.37): uzun saltanatta aynı sahne aynı sözle önüne dönüp durmasın.
 //  gordu: oyuncunun açtığı her sahne (başlık + anlatının başı) kaç kez ve en son ne zaman görüldüyse yazılır; seçtiği yol da.
 //  tazele (ay sonu): yakında görülmüş sahneyi sadrazam geçen seferki buyruğunla görür ve tek satırla haber verir; kalanlar en az görülenden başlar;
 //  sakin kalan aya kapıdan yeni biri gelir (kapihalki.js). Kayıt: g.court.tz = { sahne: [kaç kez, son ay, seçilen yol] }.

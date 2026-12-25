@@ -359,7 +359,7 @@ function muradYasli(g) {
       { t: _t("Mektuba bir cevap yaz, yanına koydur"), fx: g => { grow(g, "sabir", 1); return _t("Ne yazdığını kimse sormadı. Mührünü basmadın; ağabeyin o yazıyı tanırdı."); } },
     ] };
 }
-// Ağabeyden gelen haber her seferinde başka (2.36); hepsi duyulmadan tekrar etmez
+// Ağabeyden gelen haber her seferinde başka (2.37); hepsi duyulmadan tekrar etmez
 const MURAD_MANISA = [
   _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş."),
   _t("Murad Manisa'da bir köprü yaptırmış. Köylüler köprüye \"padişahın köprüsü\" diyor; kimi kastettikleri belli değil."),
@@ -822,7 +822,7 @@ export function courtMonth(g, R) {
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
   // kardeş meselesi
   const M = C.murad;
-  // Ağabey de yaşlanır (2.36): yeni padişah geldiyse ya da ömrü dolduysa kendi yatağında ölür
+  // Ağabey de yaşlanır (2.37): yeni padişah geldiyse ya da ömrü dolduysa kendi yatağında ölür
   if (M && (M.st === "manisa" || M.st === "surgun" || M.st === "kafes")) {
     const yeni = (C.dyn || []).length > 0; M.son = M.son || 1594 * 12 + Math.floor(Math.random() * 180);
     if (yeni) { M.st = "olu"; M.ten = 0; } else if (now >= M.son) { M.st = "olu"; M.ten = 0; R.events.push({ court: muradYasli(g) }); }

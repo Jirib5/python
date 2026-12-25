@@ -23,6 +23,17 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.36.0: Yüzlü serdarlar, sancaklı devletler
+
+- **Serdar seç** artık yüzlü kartlar: paşanın yüzü, sevk çubuğu, sadakati; en iyi komutan ve ordunun şimdiki serdarı işaretli.
+- **Devletler** penceresi: her devletin sancağı ve güç çubuğu yan yana; savaştığın kırmızı, müttefikin yeşil çerçeveli.
+- **Sefer: nereye?** Gidilecek şehirler sancaklı kartlar; önce düşman şehirleri, sonra seninkiler, dostlar ve diğerleri.
+- **Küçük yatay ekran:** uzun bildirimler resmin üstünde kalır, sekmeleri ve düğmeleri örtmez.
+
+## 2.35.1: Fişek Gecesi, düzeltme
+
+- **Küçük düzeltme.** Fişek Gecesi'nin çıkış düğmesi İngilizcede de çevrildi.
+
 ## 2.35.0: Fişek Gecesi
 
 - **Fişek Gecesi.** Yaz aylarında, yılda bir, Haliç'e dört sal dizilir. Gökte bir şekil belirir: lale, yıldız, servi ya da hilal. O şeklin salına bas, fitil yansın, kıvılcım şekle varınca bırak. Sekiz fişekten beşi tutarsa gök baştan başa açılır; halk, şan ve elçiler kazanılır. Yeri: Elçiler › Bayram; hazine rahatken "Bugün" de haber verir.
