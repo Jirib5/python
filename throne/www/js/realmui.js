@@ -119,6 +119,7 @@ import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
+import { cagAy } from "./cag2.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
@@ -568,7 +569,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  gelenekIsle(g, res); cagAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
 function nextMonth() {
@@ -767,7 +768,7 @@ function endSummary() {
   const s = G.stats, k = COUNTRIES[G.player];
   const nz = G.court ? G.court.nizam : null;
   const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Önünde zor yıllar var. Nizam: ") + Math.round(nz) + ".\n\n";
-  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Ölüm seni daha önce bulmazsa saltanatın Aralık 1622'de, tarihin bu sayfası kapanırken sona erecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
+  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Senden sonra da hanedanın sürecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
 // Geçmişe dön: seçilen anın öteki dünyası yüklenir, saltanat oradan sürer
 function gecmiseDon() {
@@ -789,7 +790,7 @@ function reignEnd() {
   // Oyun sonu: destekçiler listesi (mağaza sürümünde sunucudan gelir; burada bu cihazın destekçisi)
   const heir = canContinue(G), dl = dynLine(G);
   if (dl && !heir) E.text += "\n\n" + dl;
-  if (heir) E.text += "\n\n" + _t`Tarihin bu sayfası Aralık 1622'de kapanacak. Taht şimdi Şehzade ${heir.name} için bekliyor.`;
+  if (heir) E.text += "\n\n" + _t`Taht şimdi Şehzade ${heir.name} için bekliyor.`;
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
   story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
@@ -829,8 +830,8 @@ function renderTop() {
   const nz = el("rw-niz"); nz.hidden = !G.court;
   if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
   const rg = el("rw-reign"), on = !!(G.court && G.court.sehzade); rg.hidden = !on;
-  if (on) { const m = reignMonths(G), y = Math.floor(m / 12), left = Math.max(0, 1622 * 12 + 11 - monthIdx(G));
-    el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`1622 sonuna ${Math.floor(left / 12)} yıl ${left % 12} ay`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
+  if (on) { const m = reignMonths(G), y = Math.floor(m / 12);
+    el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`Hanedanın ${((G.court.dyn || []).length || 0) + 1}. padişahı`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
   renderNav();
 }
 // ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman

@@ -876,7 +876,7 @@ export function idareMonth(g, R) {
   if (C.pol.timar === "kul") fx.allSad(g, 0.05);
   // nizam
   const debtHeavy = C.debt > incomeBase(g, "osm") * 12;
-  const d = -0.12 - Math.max(0, g.y - 1566) * 0.004 + (50 - C.rusvet) / 650 + (C.disiplin - 50) / 650 - k.unrest * 0.7 + (sat - 60) / 900
+  const d = -0.12 - (Math.min(g.y, 1622) - 1566) * 0.004 + (50 - C.rusvet) / 650 + (C.disiplin - 50) / 650 - k.unrest * 0.7 + (sat - 60) / 900
     + bldCount(g, "osm", "cami") * 0.012 + bldCount(g, "osm", "medrese") * 0.006
     - (debtHeavy ? 0.35 : 0) - (k.gold < 0 ? clamp(0.2 + -k.gold / (incomeBase(g, "osm") * 12), 0.2, 0.7) : 0) - (C.pol.saray === "satafat" ? 0.08 : C.pol.saray === "tasarruf" ? -0.04 : 0);
   C.nizam = clamp(C.nizam + d, 0, 100);
@@ -1218,9 +1218,9 @@ export const reignYear = g => Math.floor(reignMonths(g) / 12) + 1;
 function lastBreath(g, R) {
   const C = g.court; if (!C.sehzade) return false;
   // ölüm sahnesi oynanmadan oyun kapandıysa saltanat sonsuza dek sürmesin: iki ay sonra yeniden sorulur
-  if (C.dead) { if (monthIdx(g) - (C.olAt ?? -99) < 2) return false; C.olAt = monthIdx(g); return C.fullReign || monthIdx(g) >= REIGN_END ? lastPage(g, R) : sonNefes(g, R); }
+  if (C.dead) { if (monthIdx(g) - (C.olAt ?? -99) < 2) return false; C.olAt = monthIdx(g); return C.fullReign || (monthIdx(g) >= REIGN_END && !C.sonsuz) ? lastPage(g, R) : sonNefes(g, R); }
   const a = sultanAge(g), hurt = C.hurt != null && monthIdx(g) - C.hurt < 24 ? 1.6 : 1;
-  if (monthIdx(g) >= REIGN_END) return lastPage(g, R);
+  if (monthIdx(g) >= REIGN_END && !C.sonsuz) return defterBitti(g, R);
   if (a < 56) return false;
   const h = 0.002 * Math.pow(1.25, a - 60) * hurt * (C.plot > 45 ? 1.5 : 1);
   if (a === 64 && !C.done.ill && roll(0.08)) { C.done.ill = 1; R.events.push({ court: { bg: "gece", t: _t("Nikris"), who: ["hekim"], x: _t("Ayakların şişti, geceleri ağrıdan uyuyamıyorsun. Hekimbaşı başını sallıyor: \"Yaş, padişahım. Az et, çok su ve biraz dinlenme.\""), ch: [{ t: _t("Söz dinle, perhiz et"), main: true, fx: g => { g.court.perhiz = 1; return _t("Perhize başladın. Ağrılar biraz hafifledi."); } }, { t: _t("Boş ver, sofradan kalkmam"), fx: () => _t("Ziyafetler sürdü. Hekimbaşı bir şey demedi; ama yüzü her şeyi söylüyordu.") }] } }); return false; }
@@ -1236,7 +1236,18 @@ function sonNefes(g, R) {
     ch: vasiyetCh(g) } });
   return true;
 }
-// Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
+// 2.30: Aralık 1622 artık zorla bitirmez. Defterin son yaprağında oyuncu karar verir: yeni defter açılır (oyun sürer) ya da saltanat burada biter.
+function defterBitti(g, R) {
+  const C = g.court; C.tamS = 1; C.sonsuz = 1;   // sahne yarım kalırsa oyun sürsün
+  R.events.push({ court: { bg: "divan", t: _t("Defterin son yaprağı"), who: ["reisul"],
+    x: _t`Reisülküttap kalın bir defteri iki eliyle getirip önüne koydu. "Padişahım, bu defteri Sultan Süleyman'ın son seferinde açmışlardı. Bugün son yaprağını yazdım." Başını kaldırdı: "Yeni bir deftere başlayalım mı? İçinde ne yazacağını ben de bilmiyorum."`,
+    ch: [
+      { t: _t("Yeni defter aç, devran sürsün"), main: true, fx: g => { fx.pres(g, 4); g.court.nizam = clamp(g.court.nizam + 3, 0, 100); return _t("Yeni defterin ilk sayfasına besmele çekildi, altına senin adın yazıldı. Eski defter hazineye, atalarının yanına kondu. Bundan sonrası hiçbir kitapta yok."); } },
+      { t: _t("Defteri kapat, saltanatım burada bitsin"), fx: g => { const R2 = { events: [] }; lastPage(g, R2); return { text: _t("Defterin kapağı ağır ağır kapandı. O kış pek konuşmadın."), next: R2.events[0].court }; } },
+    ] } });
+  return true;
+}
+// Oyuncu defteri kapatırsa: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
 function lastPage(g, R) {
   const C = g.court; C.dead = 1; C.fullReign = 1; C.olAt = monthIdx(g);
   R.events.push({ court: { bg: "gece", t: _t("Uzun bir saltanatın sonu"), who: ["hekim"],

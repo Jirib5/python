@@ -16,7 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const roll = p => Math.random() < p;
 
-const SONS = ["Mehmed", "Ahmed", "Mustafa", "Selim", "Osman", "Bayezid", "Cihangir", "Abdullah", "Yahya", "Mahmud"];
+const SONS = ["Mehmed", "Ahmed", "Mustafa", "Selim", "Osman", "Bayezid", "Cihangir", "Abdullah", "Yahya", "Mahmud", "Süleyman", "İbrahim", "Orhan", "Alaeddin", "Korkud", "Kasım"];
 const DAUGHTERS = ["Ayşe", "Fatma", "Hümaşah", "Mihrimah", "Hatice", "Gevherhan", "Şah", "Fahriye"];
 const HASEKI = { safiye: _t("Raziye"), kirim: _t("Hanzade Hanım"), sokollu: _t("Ayşe Hanım"), safevi: _t("Pervin Begüm") };
 EXTRA_LOOKS.haseki = { full: true, age: 26, woman: true, skin: "#f0d2b8", hair: "#6a2a1a", robe: "#2a5a6a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#9a2f45", veil: true, pearls: true };
@@ -48,7 +48,7 @@ export function ensureHarem(g) {
   return H;
 }
 function addKid(g, H, gender, name) {
-  const k = { id: ++H.seq, g: gender, name: name || pick((gender === "e" ? SONS : DAUGHTERS).filter(n => !H.kids.some(x => x.name === n)).concat(gender === "e" ? ["Murad"] : ["Esma"])), born: monthIdx(g), ilim: 10, kilic: 10, siyaset: 10, hoca: null, sancak: null, alive: true, sad: 75, wed: null };
+  const k = { id: ++H.seq, g: gender, name: name || pick((gender === "e" ? SONS : DAUGHTERS).filter(n => !H.kids.some(x => x.name === n) && !(g.court.dyn || []).slice(-3).some(d => String(d.n).includes(n)) && !String(g.c.osm.ruler[0]).includes(n)).concat(gender === "e" ? ["Murad"] : ["Esma"])), born: monthIdx(g), ilim: 10, kilic: 10, siyaset: 10, hoca: null, sancak: null, alive: true, sad: 75, wed: null };
   H.kids.push(k); return k;
 }
 
