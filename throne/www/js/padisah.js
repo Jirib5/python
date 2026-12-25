@@ -133,6 +133,8 @@ export function padEpilogue(g) {
   if (w || l) out.push(w > l ? _t`Ordu-yı Hümayun ${w} seferden zaferle döndü` + (P.seferP && P.seferP.length ? _t(": ") + P.seferP.map(p => PROV[p] ? PROV[p].name : p).join(", ") : "") + (l ? _t`; ${l} sefer bozgunla bitti.` : ".")
     : _t`Seferlerin talihsizdi: ${l} bozgun, ${w} zafer. Tuğların dönüşünde davul çalınmadı.`);
   if ((P.navWins || 0) >= 3) out.push(_t`Donanma-yı Hümayun ${P.navWins} deniz savaşı kazandı; Akdeniz yine "Türk gölü" diye anıldı.`);
+  const kz = Object.values((C.uz && C.uz.kanal) || {}).filter(k => k.done === 1).length;
+  if (kz) out.push(kz >= 4 ? _t("Senden öncekilerin yalnızca düşlediği dört büyük işi bitirdin. Haritayı değiştiren padişah diye anıldın.") : _t`Büyük kazılardan ${kz} tanesini bitirdin; haritacılar yeni çizgiler çekti.`);
   const M = C.mev; if (M && (M.kitN || 0) >= 2) out.push(_t`${M.kitN} yıl kıtlık yaşandı; ` + ((M.ambar || 0) > 20 ? _t("ama ambarlar hiç boşalmadı, açlıktan ölen olmadı.") : _t("köylerde açlık uzun yıllar unutulmadı.")));
   if (M && M.vebaN) out.push(P.done.darussifa != null ? _t("Veba geldiğinde Darüşşifa'nın kapıları açıktı; salgın şehri yıkmadan geçti.") : _t("Veba yıllarında İstanbul'un mezarlıkları genişledi."));
   const H = C.harem; if (H && H.kids) { const s = H.kids.filter(k => k.alive && k.g === "e").length, d = H.kids.filter(k => k.alive && k.g !== "e").length;

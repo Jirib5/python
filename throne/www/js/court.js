@@ -186,6 +186,14 @@ const fx = {
   allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
+export const KANCA = { kazi: () => null };   // kazi.js doldurur; karşılıklı içe aktarma olmasın
+// Esame: ölmüş yeniçerilerin maaş kâğıtları elden ele satılırdı. Yoklama yapılınca ulufe beş yıl beşte bir ucuzlar, ocak küser; yedi yılda bir yapılır.
+export const esameVar = g => monthIdx(g) - (g.court.esAt ?? -99) >= 84;
+export function esameYap(g) {
+  const C = g.court; if (!esameVar(g)) return null; C.esAt = monthIdx(g); C.esame = C.esAt + 60; fx.gold(g, 40); C.disiplin = clamp(C.disiplin - 6, 0, 100); C.rusvet = clamp(C.rusvet - 5, 0, 100); fx.mor(g, -0.04);
+  logEv(g, _t("Ölülerin maaşı kesildi"), _t("Ocak defterleri tek tek sayıldı; yaşamayanların maaşı durdu."), "ekonomi", ["osm"]);
+  return _t("Binlerce ölü defterden silindi. Beş yıl boyunca maaş yükü beşte bir hafif. Ağalar surat asıyor.");
+}
 // Paşanın yüzü sadakatini söyler (1.15): yazı yerine ifade
 export const loyalExpr = sad => sad >= 75 ? "mutlu" : sad >= 55 ? "gururlu" : sad >= 40 ? "dusunceli" : sad >= 25 ? "supheli" : "ofkeli";
 export const exprOf = (g, id) => { const P = g && g.court && g.court.p[id]; return P && P.alive !== false && P.sad != null && !P.sultan ? loyalExpr(P.sad) : null; };
@@ -439,10 +447,11 @@ const AG = [
       { t: _t("Ağalarını tek tek kazan"), need: ["siyasi", 30], cost: 20, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.08); fx.unrest(g, -0.02); return _t("Ağalar konaklarına davet edildi, birer kese aldılar. Ocak sakinleşti — yarı fiyatına."); } },
       { t: _t("Reddet: hazine boş"), chance: 0.5, fx: (g, ok) => { if (ok) { fx.unrest(g, 0.03); return _t("Yeniçeriler söylendi ama kazan kaldırmadılar. Bu sefer."); } fx.unrest(g, 0.1, 12); fx.mor(g, -0.15); fx.gold(g, -30); return _t("Kazanlar kalktı! Atmeydanı'nda toplanan yeniçeriler iki vezirin konağını yağmaladı. Sonunda yine ödendi — fazlasıyla."); } },
     ] },
-  { id: "dolukasa", rep: 54, cond: g => g.court.sehzade && g.c.osm.gold > incomeBase(g, "osm") * 26, t: _t("Taşan kasa"), who: ["sokollu"],
+  { id: "dolukasa", rep: 36, cond: g => g.court.sehzade && g.c.osm.gold > incomeBase(g, "osm") * 26, t: _t("Taşan kasa"), who: ["sokollu"],
     x: _t("Defterdar anahtarı uzattı: \"Kasalar doldu, padişahım. Yatan akçe her yıl biraz daha az ekmek alıyor.\""),
     ch: [
-      { t: _t("Üçte birini halka dağıt"), main: true, fx: g => { g.c.osm.gold = Math.round(g.c.osm.gold * 0.66); fx.unrest(g, -0.08); fx.pres(g, 6); for (const s in g.court.sat) g.court.sat[s] = clamp(g.court.sat[s] + 6, 0, 100); return _t("O kış hiçbir mahallede ocak sönmedi. Çocuklar senin adınla oyun oynadı."); } },
+      { t: _t("Büyük bir kazıya yatır"), main: true, fx: g => KANCA.kazi(g) || (fx.pres(g, 6), fx.unrest(g, -0.05), g.c.osm.gold = Math.round(g.c.osm.gold * 0.7), _t("Parayla yollara çeşmeler yapıldı. Her birinin alnında senin tuğran var.")) },
+      { t: _t("Üçte birini halka dağıt"), fx: g => { g.c.osm.gold = Math.round(g.c.osm.gold * 0.66); fx.unrest(g, -0.08); fx.pres(g, 6); for (const s in g.court.sat) g.court.sat[s] = clamp(g.court.sat[s] + 6, 0, 100); return _t("O kış hiçbir mahallede ocak sönmedi. Çocuklar senin adınla oyun oynadı."); } },
       { t: _t("Yarısıyla orduyu yenile"), fx: g => { g.c.osm.gold = Math.round(g.c.osm.gold * 0.5); fx.mor(g, 0.25); g.court.disiplin = clamp(g.court.disiplin + 8, 0, 100); g.c.osm.mp += 25000; return _t("Yeni toplar döküldü, yeni zırhlar dağıtıldı. Sınır boylarında düşman ilk kez bekledi."); } },
       { t: _t("Kasada kalsın"), fx: g => { g.c.osm.gold = Math.round(g.c.osm.gold * 0.88); g.court.plot = clamp((g.court.plot || 0) + 14, 0, 100); return _t("Akçenin ayarı düştü, kasa hafifledi. Dolu kasanın kokusunu paşalar da aldı."); } },
     ] },
@@ -493,6 +502,14 @@ const AG = [
       { t: _t("Akçenin ayarını düşür (tağşiş)"), fx: g => { fx.gold(g, 220); g.court.flags.tagsis = monthIdx(g); return _t("Darphanede yeni akçeler basılıyor: daha hafif, daha bakırlı. Hazine doldu. Şimdilik."); } },
       { t: _t("Avarız vergisi koy"), need: ["siyasi", 30], fx: g => { fx.gold(g, 120); fx.unrest(g, 0.06, 18); return _t("Köylerden olağanüstü vergi toplanıyor. Halk homurdanıyor; ama akçe sağlam kaldı."); } },
       { t: _t("Sarayda tasarruf: harcamaları kes"), need: ["sabir", 30], fx: g => { fx.gold(g, 70); fx.pres(g, -2); return _t("Sarayın mutfağından ahırına kadar her şey yarıya indi. Kimse memnun değil ama kimse aç da değil."); } },
+    ] },
+  // hazine tekrar tekrar boşalırsa (2.12): önce masrafın kendisi kısılır, ayar bozmak son çaredir
+  { id: "olumaas", rep: 60, cond: g => g.court.sehzade && g.c.osm.gold < 0 && esameVar(g), t: _t("Ölüler maaş alıyor"), who: ["siyavus", "sokollu", "sinan"],
+    x: _t("Defterdar iki deste maaş kâğıdı koydu: \"Bu deste yaşayanların. Bu deste yıllar önce ölenlerin, padişahım. İkisini de her ay ödüyoruz.\""),
+    ch: [
+      { t: _t("Ölülerin maaşını kes"), main: true, fx: g => esameYap(g) },
+      { t: _t("Sarayın masrafını yarıya indir"), fx: g => { g.court.pol.saray = "tasarruf"; fx.gold(g, 50); fx.pres(g, -2); return _t("Sofradan on iki tabak eksildi. Kasaya her ay biraz daha para kalıyor."); } },
+      { t: _t("Kimseye dokunma"), fx: g => { fx.mor(g, 0.04); g.court.rusvet = clamp(g.court.rusvet + 4, 0, 100); return _t("Kâğıtlar sandığa geri kondu. Ağalar o gece rahat uyudu."); } },
     ] },
   { id: "beylerbeyi", cond: g => g.court.flags.tagsis && monthIdx(g) - g.court.flags.tagsis >= 24, t: _t("Beylerbeyi Vakası"), who: ["yeniceri", "siyavus"],
     x: _t("Yeniçeriler bozuk akçeyle ödenen ulufeyi divanın önüne fırlattı: \"Bu akçe kaba, bu akçe bakır! Bunu bize veren Rumeli Beylerbeyi'nin başını isteriz!\" Kalabalık Topkapı'nın kapısına dayandı."),

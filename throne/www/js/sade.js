@@ -144,7 +144,7 @@ export function devletHtml(g) {
     ${kutu("🏞", _t("Eyaletler"), "eyalet", E || ownedBy(g, g.player).length, { uyar: k.unrest > 0.25 })}
     ${kutu("🌾", _t("Ambar"), "mevsim", amb == null ? "" : num1(amb), { uyar: amb != null && amb < 5, v: amb == null ? 0.5 : amb / 12 })}
     ${kutu("🕊", _t("Elçiler"), "elci", "")}${kutu("🕵", _t("Casuslar"), "ist", "")}${kutu("🏗", _t("Yapılar"), "hassa", C.pad && C.pad.work.length ? C.pad.work.length : "")}
-    ${kutu("🎓", _t("Enderun"), "enderun", "")}${kutu("📖", _t("Vakayiname"), "chron", "")}</div>`;
+    ${kutu("⛏", _t("Büyük kazılar"), "kazi", "")}${kutu("🎓", _t("Enderun"), "enderun", "")}${kutu("📖", _t("Vakayiname"), "chron", "")}</div>`;
 }
 // Ordu ya da donanma: yeri, sayısı, moral çubuğu; yoldaysa varacağı şehir
 const birlik = (i, a, d, to) => `<button type="button" class="card sd-k sd-c" ${d}>${karoHtml(i, a.n / (i === "liman" ? 90 : 45000), to ? 1 : 0)}<span><b>${to ? "→ " : ""}${esc((PROV[to || a.p] || {}).name || "")}</b><em>${fmtN(a.n)}</em></span><u class="pip"><i style="width:${Math.round(a.mor * 100)}%"></i></u></button>`;

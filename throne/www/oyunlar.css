@@ -312,3 +312,12 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 /* Harita kartı açıkken altında kalan düğmeler yarım görünmez */
 #hm:has(#hm-card:not([hidden])) #hm-legbtn { visibility: hidden; }
 @media (max-height: 700px) and (max-width: 700px) { #hm:has(#hm-card:not([hidden])) #hm-zoom { visibility: hidden; } }
+
+/* ---- Büyük kazılar (2.12) ---- */
+#kz-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.kz .im-ks { grid-template-columns: 1fr 1fr; } .kz .im-k { padding: 0 0 7px; overflow: hidden; } .kz .im-k img { max-width: none; height: 74px; object-fit: cover; } .kz .im-k.bit b::before { content: "✓ "; color: #a8dca0; }
+.kz-od { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .kz-od i { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: rgba(255, 236, 200, .1); font: 600 14px var(--serif); color: var(--gold-hi); } .kz-od .sm { width: 17px; height: 17px; stroke: var(--gold-hi); }
+.kz-kum { margin: 0; padding: 7px 10px; border-radius: 10px; background: rgba(200, 80, 40, .35); box-shadow: inset 0 0 0 1px rgba(255, 170, 110, .6); font: 600 15px var(--serif); color: #ffe8c8; } .kz-e { font-size: 13px; color: var(--beige); }
+.kz-is { flex: 1 1 100%; display: grid; gap: 4px; } .kz-is i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #d88a3a, #ffd870) 0 / var(--k) 100% no-repeat rgba(255, 236, 200, .13); } .kz-is small { font-size: 13px; color: var(--beige); }
+@media (max-height: 460px) and (orientation: landscape) { .kz .im-k img { height: 50px; } }
+@media (max-height: 400px) and (orientation: landscape) { .kz .im-k img { height: 36px; } .kz .im-k { padding-bottom: 4px; } .kz .im-k b { font-size: 13px; } .kz .im-k .im-pul { margin-top: 1px; } .kz-od i { padding: 2px 8px; font-size: 13px; } .kz .cz-r { font-size: 14.5px; } }

@@ -3,7 +3,7 @@ import { _t, isEN } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
 import { SECTORS, satTarget } from "./devlet.js";
-import { POLICIES, scaledCost } from "./court.js";
+import { POLICIES, scaledCost, esameVar } from "./court.js";
 import { drawTalker } from "./talker.js";
 import { person } from "./life.js";
 import { simgeSvg } from "./simge.js";
@@ -107,7 +107,7 @@ export function kasaSayfa(g) {
   const pol = Object.entries(POLICIES).map(([key, P]) => `<div class="al-h"><em>${esc(P.name)}</em>${P.opts.map(([v, n, info], i) => `<button type="button" class="al-d${C.pol[key] === v ? " on" : ""}" data-pol="${key}:${v}" title="${esc(info)}">${simgeSvg((POLIC[key] || POLIC.saray)[1][i])}<b>${esc(n)}</b></button>`).join("")}<small>${esc(P.opts.find(q => q[0] === C.pol[key])[2])}</small></div>`).join("");
   return `<div class="im al ks"><div class="im-l"><canvas id="ks-cv" aria-label="${esc(_t("Hazine odası"))}"></canvas><button type="button" class="ks-ay" data-rw="finance-tam">${simgeSvg("kitap")}${esc(_t("Defter"))}</button></div><div class="im-r">
     <div class="ks-vs">${SECTORS.map(q => kart(g, F, q)).join("")}</div>
-    <div class="al-k"><div class="al-os">${o("terazi", _t("Nizam"), nz, nz < 35)}${o("kese", _t("Rüşvet"), rus, rus >= 40)}</div><div class="al-ds">${d("inspect", "goz", _t("Çarşıyı denetle"), { ana: !den && rus >= 20, c: den ? 0 : scaledCost(g, 2), k: den && _t("Muhtesib bu ay zaten çarşıyı dolaştı.") })}${d("borrow", "kese", _t("Borç al"))}${C.debt ? d("repay", "geri", _t("Borç öde"), { c: Math.round(C.debt) }) : ""}</div></div>
+    <div class="al-k"><div class="al-os">${o("terazi", _t("Nizam"), nz, nz < 35)}${o("kese", _t("Rüşvet"), rus, rus >= 40)}</div><div class="al-ds">${d("inspect", "goz", _t("Çarşıyı denetle"), { ana: !den && rus >= 20, c: den ? 0 : scaledCost(g, 2), k: den && _t("Muhtesib bu ay zaten çarşıyı dolaştı.") })}${esameVar(g) ? d("esame", "kitap", _t("Ölü maaşlarını kes"), { ana: hesap(g).net < 0 }) : ""}${d("borrow", "kese", _t("Borç al"))}${C.debt ? d("repay", "geri", _t("Borç öde"), { c: Math.round(C.debt) }) : ""}</div></div>
     <div class="al-m">${pol}</div></div></div>`;
 }
 // kaydırırken yalnız ilgili kart değişir

@@ -14,6 +14,7 @@ import { canConvene } from "./adalet.js";
 import { alivePashas, whoName, techLock, techCost, reignMonths } from "./court.js";
 import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
 import { vazifeList } from "./vazife.js";
+import { kaziFirsat } from "./kazi.js";
 
 const VAZIFE_YER = { hazine: "finance", nizam: "halk", huzur: "eyalet", dava: "halk", elci: "elci", sefer: "sefer", fetih: "harita", deniz: "fleet", yapi: "hassa", ambar: "mevsim", ocak: "ocak", enderun: "enderun" };
 
@@ -50,6 +51,7 @@ export function ajanda(g) {
     const X = PROJ.filter(x => P.done[x.id] == null && !P.work.some(w => w.id === x.id) && !projLock(g, x.id) && projCost(g, x.id) <= rahat * 0.6)[0];
     if (X) firsat.push({ i: "🏗", t: _t`Mimarlar boşta: ${X.n()} başlatılabilir`, act: "hassa" });
   }
+  { const kz = kaziFirsat(g); if (kz) firsat.push({ i: "⛏", t: kz, act: "kazi" }); }
   if (!P.cruise && cruiseSeason(g) && cruiseFleets(g).length) firsat.push({ i: "⛵", t: _t("Deniz mevsimi: donanma sefere çıkabilir"), act: "fleet" });
   const vazife = vazifeList(g).map(x => ({ i: x.ok ? "✓" : "○", t: x.t, ok: x.ok, act: VAZIFE_YER[x.k] || "finance" }));
   return { acil, firsat, vazife };

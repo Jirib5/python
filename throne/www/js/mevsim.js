@@ -101,6 +101,8 @@ function harvestScene(g, key, gain) {
     ] };
 }
 
+// Tağşişin fiyatı itmesi yedi yılda büyük ölçüde diner (2.12): piyasa yeni ayara alışır. Eskiden hiç dinmiyordu, bir kez ayar bozan devlet otuz yıl sonra batıyordu.
+const tagEtki = g => clamp(1 - (monthIdx(g) - (g.court.mev.tagT || -99)) / 84, 0.3, 1);
 // ---------- aylık işleyiş
 export function mevsimMonth(g, R) {
   const C = g.court; if (!C || g.player !== "osm" || C.collapsed) return;
@@ -118,7 +120,7 @@ export function mevsimMonth(g, R) {
   }
   // fiyatlar: Amerika gümüşü, ayarı düşük akçe, kıtlık
   if (C.flags.tagsis && C.flags.tagsis !== M.tagT) { M.tagT = C.flags.tagsis; M.ayar = Math.max(40, M.ayar - 15); note(g, _t("Akçenin ayarı düşürüldü")); }
-  const rate = (g.y >= 1570 ? 0.0018 : 0.0008) + (100 - M.ayar) * 0.00012 + (M.ambar < 2 ? 0.004 : 0) - (M.narh ? 0.0008 : 0);
+  const rate = (g.y >= 1570 ? 0.0018 : 0.0008) + (100 - M.ayar) * 0.00012 * tagEtki(g) + (M.ambar < 2 ? 0.004 : 0) - (M.narh ? 0.0008 : 0);
   M.fiyat = Math.max(1, M.fiyat * (1 + rate));
   M.f12.push(M.fiyat); if (M.f12.length > 13) M.f12.shift();
   if (rate > 0.0025) { mod(g, "reaya", -(rate - 0.0025) * 260); mod(g, "esnaf", -(rate - 0.0025) * 200); mod(g, "asker", -(rate - 0.0025) * 150); }

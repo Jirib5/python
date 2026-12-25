@@ -216,7 +216,7 @@ export function finance(g) {
   const taxes = rows.reduce((t, r) => t + r.v, 0);
   const pol = C.pol || {};
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
-  const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1);
+  const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1) * ((C.esame || 0) > monthIdx(g) ? 0.8 : 1);   // esame: ölülerin maaşı kesilince (court.js esameYap)
   const faiz = (C.debt || 0) * 0.015;
   const trade = tradeIncome(g, g.player);
   return { rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, tahrir, total: taxes + bld + (C.bonus || 0) + trade };

@@ -16,11 +16,6 @@ const adlMod = (g, k, v) => { const A = g.court.adl; if (A && A.k && A.k[k] != n
 const CN = id => (COUNTRIES[id] && COUNTRIES[id].short) || id;
 const LIGA = ["hab", "ven", "isp", "pap"];
 
-const KANAL = {
-  suveys: { n: _t("Süveyş kanalı"), d: _t("Akdeniz'i Kızıldeniz'e bağlar; donanma Hint Okyanusu'na çıkar, baharat yolu Osmanlı'ya döner."), cost: 60, mo: 48, risk: 0.55, need: "kahire" },
-  donvol: { n: _t("Don-Volga kanalı"), d: _t("Karadeniz'i Hazar'a bağlar; ordu Safevi'nin arkasına, Astrahan'a ulaşır."), cost: 45, mo: 36, risk: 0.5, need: "kefe" },
-  sakarya: { n: _t("Sakarya-İzmit kanalı"), d: _t("Anadolu'nun keresteleri ve zahiresi gemilerle İstanbul'a iner."), cost: 25, mo: 24, risk: 0.3, need: null },
-};
 const ZOR = { kolay: [_t("Kolay"), 0.6, -0.004], olagan: [_t("Olağan"), 0, 0], zor: [_t("Zor"), -0.5, 0.004], cetin: [_t("Çetin"), -1, 0.006] };
 // Meydan okumalar: başlatılınca geri alınmaz; her tutulan yıl şan getirir, bozulursa biter.
 const MEYDAN = {
@@ -38,17 +33,6 @@ export function ensureUz(g) {
   return C.uz;
 }
 const U = g => g.court.uz;
-
-// ---------- kanal biter ya da yarım kalır
-function kanalEnd(g, id) {
-  const uz = U(g), K = KANAL[id], k = uz.kanal[id];
-  const ok = Math.random() > K.risk - T(g, "zeka") / 400 - (k.usta ? 0.15 : 0);
-  k.done = ok ? 1 : -1;
-  const t = ok ? _t`${K.n} tamamlandı` : _t`${K.n} yarım kaldı`;
-  const x = ok ? _t`Yıllar süren kazıdan sonra su kanala verildi. ${K.d}` : _t("Kazılar kum, bataklık ve salgınla boğuştu; işçiler dağıldı, mühendisler birbirini suçladı. Kanalın yarım hendekleri bir gün belki başka bir padişaha kalacak.");
-  if (ok) { fx.pres(g, 10); grow(g, "zeka", 1); } else { fx.pres(g, -3); }
-  logEv(g, t, x, "olay", ["osm"]); return { t, x };
-}
 
 // ---------- Kraliçe Elizabeth'le mektuplaşma (1579-1603)
 const ELIZ = [
@@ -102,10 +86,6 @@ export function uzakMonth(g, R) {
   const Z = ZOR[uz.zor] || ZOR.olagan; if (Z[1]) fx.gold(g, Z[1]); if (Z[2]) fx.unrest(g, Z[2], 3);
   if (uz.zor === "cetin") { if (C.disiplin != null) C.disiplin = Math.max(0, C.disiplin - 0.3); if (C.nizam != null) C.nizam = Math.max(0, C.nizam - 0.12); }
   meydanMonth(g, uz, now);
-  // biten kanallar gelir getirir
-  for (const id in uz.kanal) { const k = uz.kanal[id]; if (k.done === 1) fx.gold(g, id === "suveys" ? 1.2 : id === "donvol" ? 0.5 : 0.6); }
-  // süren kanal
-  for (const id in uz.kanal) { const k = uz.kanal[id]; if (!k.done && now >= k.end) { const e = kanalEnd(g, id); if (R && R.events) { R.events.push(e); return; } } }
   if (!R || !R.events) return;
   if (P && P.last && P.last.ok && P.last.p && g.owner[P.last.p] === "osm" && uz.iskanAt < P.last.at && now - P.last.at <= 4 && roll(0.5)) { uz.iskanAt = P.last.at; R.events.push({ court: iskanScene(g, P.last.p) }); return; }
   if (g.y >= 1579 && g.y <= 1603 && now >= uz.elizAt && g.c.ing && g.c.ing.alive) { uz.elizAt = now + 14 + Math.floor(Math.random() * 10); R.events.push({ court: elizScene(g) }); return; }
@@ -124,13 +104,6 @@ function meydanMonth(g, uz, now) {
 
 export function uzakAct(g, kind, id) {
   const uz = ensureUz(g), now = monthIdx(g);
-  if (kind === "kanal") { const K = KANAL[id]; if (!K) return { err: "?" }; if (uz.kanal[id]) return { err: uz.kanal[id].done ? _t("Bu iş artık tarihe karıştı.") : _t("Kazı sürüyor.") };
-    if (Object.values(uz.kanal).some(k => !k.done)) return { err: _t("Aynı anda tek bir kanal kazılabilir.") };
-    if (K.need && g.owner[K.need] !== "osm") return { err: _t("Kanalın geçeceği topraklar elinde değil.") };
-    const cost = scaledCost(g, K.cost); if (g.c.osm.gold < cost) return { err: _t`Hazine yetmiyor (${cost}).` };
-    g.c.osm.gold -= cost; uz.kanal[id] = { at: now, end: now + K.mo, done: 0, usta: T(g, "zeka") >= 55 ? 1 : 0 }; adlMod(g, "reaya", -3);
-    logEv(g, _t`${K.n} başladı`, K.d, "olay", ["osm"]);
-    return { text: _t`${K.n} için ilk kazmalar vuruldu. Binlerce işçi toplandı; iş ${Math.round(K.mo / 12)} yıl sürecek ve sonu belli değil.` }; }
   if (kind === "mo") { const M = MEYDAN[id]; if (!M) return { err: "?" }; uz.mo = uz.mo || {};
     if (uz.mo[id]) return { err: uz.mo[id].st === "fail" ? _t("Bu meydan okuma bozuldu.") : _t("Zaten sürüyor.") };
     const m = { st: "on", at: now, base: provCount(g) }; if (M.bad(g, m)) return { err: _t("Şu an bu şartı zaten tutmuyorsun.") };
@@ -143,9 +116,6 @@ export function uzakHtml(g) {
   const uz = ensureUz(g); if (!uz) return "";
   const now = monthIdx(g), c = g.c.osm, C = g.court, M = C.mev, sl = C.sl, mc = C.mc;
   const b = (act, t, n) => `<button type="button" class="b s" data-rwp="${act}"${kapali(n)}>${etiket(t)}</button>`;
-  const kan = Object.keys(KANAL).map(k => { const K = KANAL[k], s = uz.kanal[k], cost = scaledCost(g, K.cost);
-    const n = K.need && g.owner[K.need] !== "osm" ? _t`Önce ${PROV[K.need].name} senin olmalı.` : c.gold < cost && _t("Hazine yetmiyor.");
-    return satir("⛏", K.n, !s ? K.d : s.done === 1 ? "✓ " + _t("Bitti") : s.done === -1 ? _t("Yarım kaldı") : _t`Kazı sürüyor: ${s.end - now} ay`, s ? "" : b("kanal:" + k, _t("Kaz") + " · " + cost, n)); }).join("");
   const A = C.adl && C.adl.k;
   const ist = [
     [_t("Ambar"), M ? _t`${Math.round(M.ambar)} ay` : "?"],
@@ -166,10 +136,10 @@ export function uzakHtml(g) {
   ].map(t => `<li>${esc(t)}</li>`).join("");
   return `<div class="rw-pal rw-uz"><b>${esc(_t("Büyük işler ve İstanbul"))}</b>`
     + `<p>${esc(_t("İstanbul:"))}</p><div class="uz-ist">${ist}</div>`
-    + `<p>${esc(_t("Kanal projeleri:"))}</p><div class="pn-satlar">${kan}</div>`
+    + `<div class="pn-satlar">${satir("⛏", _t("Büyük kazılar"), "", `<button type="button" class="b s" data-rw="kazi">${etiket(_t("Git"))}</button>`)}</div>`
     + `<p>${esc(_t("Meydan okumalar: başlayınca geri alınmaz; tuttuğun her yıl şan getirir."))}</p><div class="pn-satlar">${Object.keys(MEYDAN).map(k => { const M = MEYDAN[k], m = (uz.mo || {})[k];
       return satir(M.i, M.n, !m ? M.d : m.st === "fail" ? "✗ " + _t("Bozuldu") : "✓ " + _t`Sürüyor: ${m.yil || 0} yıl`, m ? "" : b("mo:" + k, _t("Başla"), M.bad(g, { base: provCount(g) }) && _t("Şu an bu şartı zaten tutmuyorsun."))); }).join("")}`
     + satir("🎚", _t("Zorluk"), ZOR[uz.zor][0], b("zor:x", _t("Değiştir"))) + `</div>`
     + `<details class="uz-reh"><summary>${esc(_t("Padişahlık rehberi"))}</summary><ul>${reh}</ul></details></div>`;
 }
-export const _uzScenes = { elizScene, ligaScene, iskanScene, kanalEnd };
+export const _uzScenes = { elizScene, ligaScene, iskanScene };

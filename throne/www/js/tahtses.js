@@ -4,7 +4,7 @@
 import { ensurePad } from "./padisah.js";
 
 const SAYFA = { bugun: "taht", gorev: "taht", saray: "taht", devlet: "taht", imar: "t_yapi", harem: "t_harem", hazine: "t_kasa", ocak: "t_kisla", ordu: "t_kisla", divan: "t_divan", ist: "t_gizli",
-  ambar: "t_ambar", vaka: "t_kitap", arz: "t_kitap", elci: "t_elci", halk: "t_halk", enderun: "t_mektep", tersane: "t_tersane", eyalet: "t_vali", tophane: "t_tophane", otag: "t_cadir" };
+  ambar: "t_ambar", vaka: "t_kitap", kazi: "t_yapi", arz: "t_kitap", elci: "t_elci", halk: "t_halk", enderun: "t_mektep", tersane: "t_tersane", eyalet: "t_vali", tophane: "t_tophane", otag: "t_cadir" };
 export const TAHT_ACIK = ["t_yapi", "t_kisla", "t_ambar", "t_elci", "t_halk", "t_mektep", "t_tersane"];   // açık havadakiler: kuş, rüzgâr, yağış doğrudan duyulur
 export const TAHT_YANKI = { t_yapi: "acik", t_harem: "oda", t_kasa: "mahzen", t_kisla: "avlu", t_divan: "kubbe", t_gizli: "oda", t_ambar: "avlu", t_elci: "avlu", t_halk: "avlu", t_mektep: "avlu", t_tersane: "acik", t_vali: "salon", t_tophane: "mahzen", t_cadir: "oda", t_kitap: "oda", t_deniz: "acik" };
 export const TAHT_MUSIKI = { t_harem: ["ut", "ussak", .28] };

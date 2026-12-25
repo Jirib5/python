@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.12.0: büyük kazılar ve düzelen hazine
+
+- **Büyük kazılar.** Devlet sayfasında yeni bir kutu: Sakarya, Don-Volga ve Süveyş kanalları ile Haliç köprüsü. Her iş beş etap; parayı verirsin, hendek ufka doğru uzar. Göçen toprağa dokunup temizlersin, sonunda ipi çekip suyu kendin salarsın. Sonuç artık zara bağlı değil.
+- **Hazine sarmalı kırıldı.** Akçenin ayarını düşürmek fiyatları sonsuza dek katlamıyor; etkisi yıllar içinde azalıyor.
+- **Ölüler maaş alıyor.** Kasa eksiye düşünce yeni bir çıkış var: ölmüş yeniçerilerin maaşını kes, yük beş yıl hafiflesin. Hazine sayfasında da düğmesi var.
+- **Dolu kasa işe yarıyor.** "Taşan kasa" sahnesinde para büyük bir kazıya yatırılabiliyor.
+
 ## 2.11.3: Bin sanal oyuncunun bulduğu hatalar
 
 - **Üst çubuk:** Dik tablette saat, tarih ve yer adı birbirine girmiyor; yer adı "…" diye kesilmiyor. Odadayken yüzde ve para düğmesine dokununca ne işe yaradıkları yazıyor.
