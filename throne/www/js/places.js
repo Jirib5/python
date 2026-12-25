@@ -513,10 +513,9 @@ SCENES.talim = () => {
     const row = (ic, t) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${OKI[ic]}</svg><span>${t}</span></li>`;
     const body = `<div class="okh"><p class="okh-q">${_t("Ferhad Ağa yayı eline verir: \"Beş okun var. Acele etme, nefesine hâkim ol.\"")}</p>
       <div class="okh-hr"><i></i><b>➶</b><i></i></div>
-      <ol>${row("el", _t("Ekrana basılı tut: nefesini tutarsın, nişangâh durulur."))}${row("hedef", _t("Nişangâh hedefin ortasına gelince parmağını kaldır; ok yaydan çıkar."))}
-      ${row("nefes", _t("Nefesini en çok iki buçuk saniye tutabilirsin; sonra kolun titrer. Alttaki yeşil çizgi nefesini gösterir."))}
-      ${row("ruzgar", _t("Rüzgâr oku savurur. Üstteki ok rüzgârın yönünü gösterir."))}
-      ${row("yildiz", _t("Her talimde 5 ok atarsın. Merkeze ne kadar yakın vurursan o kadar çok puan."))}</ol>
+      <ol>${row("el", _t("Ekrana basılı tut: nişangâh durulur."))}${row("hedef", _t("Ortaya gelince parmağını kaldır: ok yaydan çıkar."))}
+      ${row("nefes", _t("Yeşil çizgi nefesindir. Biterse kolun titrer."))}
+      ${row("ruzgar", _t("Rüzgâr oku savurur; yönü yukarıda yazar."))}</ol>
       <p class="okh-not">${_t("Bir hedefte 35 puan alırsan sonraki hedef açılır.")}</p></div>`;
     modal(_t("Ok talimi"), body, [{ text: _t("Anladım"), main: true, fn: () => { arch().help = 1; then(); } }], "", true);
   }

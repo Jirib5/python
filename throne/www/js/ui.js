@@ -53,6 +53,7 @@ export function modal(title, body, acts, extraHtml = "", html = false) {
   $("modal").classList.remove("story", "letterm", "wide", "rwm", "premm", "setm", "gim", "pvm", "gwm", "eyt");
   $("modal").classList.toggle("htm", !!html);
   $("modal").classList.toggle("tek", modalActs.length === 1 && !extraHtml);   // yalnız "Kapat" varsa yatay telefonda başlığın yanına geçer
+  $("modal").classList.toggle("altta", modalActs.length <= 2 && !extraHtml && !$("m-k").innerHTML);   // ✕ olmayan uzun pencerede ("Anladım") düğme altta hep görünür
   $("modal").hidden = false;
   const focus = $("m-acts").querySelector("input, button");
   if (focus) focus.focus({ preventScroll: true });   // alçak ekranda pencere en alta kaymasın: başlık görünsün
