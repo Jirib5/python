@@ -46,6 +46,8 @@ let topKanca = null;
 export const topBagla = f => { topKanca = f; };   // kuşatma topu: seçim { top: şehir }
 let oyunKanca = null;
 export const oyunBagla = f => { oyunKanca = f; };   // karardan açılan tam ekran oyun: seçim { oyun: ad }
+let delilKanca = null;
+export const delilBagla = f => { delilKanca = f; };   // dava delili: seçim { delil: dava türü }; dönen true/false zarın yerine geçer, null zara bırakır
 let kacisKanca = null;
 export const kacisBagla = f => { kacisKanca = f; };   // damlardan kaçış: seçim { kacis: 1 }
 let zehirKanca = null;
@@ -111,7 +113,7 @@ function renderPanel() {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
-    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
+    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock && !c.delil ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
     const full = c.t, cut = full.indexOf(": "), [em, short] = emojiAyir(cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full);
     const ic = em ? `<i class="sm-k em">${em}</i>` : "";
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true"><i class="sm-k">${simgeSvg("kilit")}</i><span class="rwc-g"><span class="rwc-tt">${esc(short)}</span><small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></span></button>`;
@@ -159,6 +161,7 @@ function tepki(s, c) {
 function tepkiBit() { clearTimeout(CU.tepkiSaat); if (!CU.tepki) return; CU.tepki = null; const p = document.querySelector("#rw-court .rwc-panel"); if (p) p.classList.remove("oldu"); finish(); }
 function choose(i) {
   const s = CU.scene, c = s && s.ch[i]; if (!c || CU.tepki) return;
+  if (c.delil && delilKanca && !c.__dl) { const s0 = s; return delilKanca(c.delil, r => { if (CU.scene !== s0) return; c.__dl = 1; if (r != null) { c.chance = r ? 1 : 0; c.__el = 1; } choose(i); }); }
   CU.son = c;
   if (CU.secim) { const f = CU.secim; CU.secim = null; f(s, c); }
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
@@ -168,7 +171,8 @@ function choose(i) {
   if (!r.died && !r.gameover) etkiGoster(once, olc(CU.g));
   if (hep && gelenekYaz(CU.g, s, i, r)) toast(_t("Usul deftere yazıldı: dört yıl sorulmadan yürüyecek."), 3600);
   if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
-  CU.result = r; yeniPanel();
+  CU.result = r; if (c.__el && r.next) return advance();   // delili kendi elinle buldun: ara metin yok, doğru hükme
+  yeniPanel();
   if (r.dead) speak(null);
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }
   // Kısa sonuç (≤26 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir

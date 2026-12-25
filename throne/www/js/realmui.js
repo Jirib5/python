@@ -80,6 +80,7 @@ import { tutulmaAc, tutulmaOn, tutulmaKapat } from "./tutulma.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
 import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
+import { delilAc, delilOn, delilKapat } from "./delil.js";
 import { zehirAc, zehirOn, zehirKapat, zehirYaz } from "./zehir.js";
 import { sarnicAc, sarnicOn, sarnicKapat, sarnicVar, sarnicMonth, lanetIade } from "./yerebatan.js";
 import { casusAc, casusOn, casusKapat, casusVar } from "./casus.js";
@@ -115,7 +116,7 @@ import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, army
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
-import { sulhBagla, topBagla, zehirBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
+import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
 import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
@@ -188,12 +189,13 @@ kacisBagla(bit => {
   if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
   kacisAc().then(ok => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const m = kacisYaz(G, ok); saveRealm(); renderAll(); if (m) setTimeout(() => U.open && toast(m, 5200), 150); bit(); });
 });
+delilBagla((id, bit) => { if (!U.open || !G) return bit(null); delilAc(G, id).then(bit); });
 zehirBagla((sus, bit) => {
   if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || z.kurtuldu || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -900,7 +902,7 @@ function renderNav() {
   navTick(true);
 }
 function flowBlocked() {
-  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
+  return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || delilOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
     || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {

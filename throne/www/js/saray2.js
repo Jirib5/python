@@ -3,6 +3,7 @@
 //  Topkapı'ya köşkler, nakkaşhane portresi, şairlerin himayesi, loncalar, tütün yasağı, damatların divanda yeri.
 // Durum G.court.sr içinde; aylık işler sarayMonth, kart sarayHtml, düğmeler sarayAct.
 import { kis } from "./meclikis.js";
+import { sira, AGA as AGAY } from "./varyant.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -40,7 +41,7 @@ export function ensureSr(g) {
 
 // ---------- Darüssaade ağası: haremin anahtarı onda
 function dusScene(g) {
-  const sr = g.court.sr;
+  const sr = g.court.sr, v = sira(g, "aga", AGAY.length + 1); if (v) return AGAY[v - 1](g);
   return { bg: "divan", t: _t("Darüssaade ağası"), ...kis(g, "kizlar"),
     x: _t("Kızlar ağası huzura geldi. Haremin bütün kapıları, Haremeyn vakıflarının bütün gelirleri onun elinden geçer. Bu kez bir istekle geldi: Haremeyn vakıflarının mütevelliliği kendi adamlarına verilsin. Valide Sultan bu isteği destekliyor."),
     ch: [

@@ -237,6 +237,78 @@ const CASES = [
       { side: "b", t: _t("Lonca kanunu sürer; kalfa beklesin"), k: { esnaf: 2, reaya: -2 }, r: _t("Kalfa başını eğdi. Usta onu yine örsün başına gönderdi.") },
       { side: "m", t: _t("Bir yıl sonra ihtiyarlar yeniden sınasın"), need: ["zeka", 25], k: { esnaf: 2, reaya: 1 }, r: _t("Hüküm deftere geçti: bir yıl sonra kalfa yeniden sınanacak.") },
     ] }; },
+  () => { const a = son(), b = _t`Ev sahibi ${man()} Ağa`; return {
+    id: "define", la: _t("Kazmayı ben vurdum, küpü ben buldum, padişahım."), lb: _t("Toprak benim, padişahım; altındaki de benimdir."), t: _t("Kuyudan çıkan küp"), A: [a, L.koylu()], B: [b, L.memur()], ta: 0.5,
+    x: _t`Kuyucu ${a}, ${b} için kuyu kazarken bir küp altın buldu. İkisi de "benim" diyor. Küp huzurda, ağzı mühürlü.`,
+    kadi: _t("Eski define bulanındır, beşte biri hazineye düşer. Ama evin kendi emanetiyse sahibine döner."),
+    probe: _t("Küpteki paraları darphane defteriyle karşılaştırt"),
+    pa: _t("Paralar Bizans'tan kalma. Ev sahibinin ailesi oraya yüz yıl sonra yerleşmiş."),
+    pb: _t("Paralar on yıllık. Ev sahibinin babası onları yangın korkusuyla gömmüş; defterde kaydı var."),
+    o: [
+      { side: "a", t: _t("Küp kuyucunun, beşte biri hazinenin"), k: { reaya: 5 }, gold: 4, r: _t("Kuyucu küpü kucağına aldı, sevincinden kazmasını unuttu.") },
+      { side: "b", t: _t("Küp ev sahibine dönsün"), k: { reaya: -3, saray: 3 }, r: _t("Ev sahibi küpü sardırıp götürdü. Kuyucuya yevmiyesi kaldı.") },
+      { side: "m", t: _t("Altın ikiye bölünsün"), need: ["zeka", 25], k: { reaya: 2, saray: 1 }, r: _t("Altınlar huzurda tek tek sayıldı. İkisi de gülerek çıktı.") },
+    ] }; },
+  () => { const a = _t`Sipahi ${man()} Bey`, b = _t`Cambaz ${man()}`; return {
+    id: "at", la: _t("Yavruyken elimle süt içirdim, padişahım. Sesimi tanır."), lb: _t("Parasını saydım, atı aldım, padişahım. Pazar pazardır."), t: _t("Çalınan doru at"), A: [a, L.sipahi()], B: [b, L.esnaf()], ta: 0.6,
+    x: _t`${a} at pazarında kendi doru atını gördü: "Geçen kış ahırımdan çalındı!" At satan ${b} ise atı Edirne'den aldığını söylüyor.`,
+    kadi: _t("Çalınan mal kimin elinde bulunursa bulunsun sahibine döner. Ama sahiplik ispat ister."),
+    probe: _t("Pazardaki üç seyisi ayrı ayrı dinle"),
+    pa: _t("Seyisler atın sağrısındaki eski damgayı tanıdı: sipahinin damgası, üstü boyayla örtülmüş."),
+    pb: _t("Seyisler atı Edirne'de tay iken görmüş. Sipahinin atı başka; benzerlik onu yanıltmış."),
+    o: [
+      { side: "a", t: _t("At sipahiye geri verilsin"), k: { asker: 5, esnaf: -3 }, r: _t("Sipahi ıslık çaldı, at başını kaldırdı. Avludakiler gülümsedi.") },
+      { side: "b", t: _t("At cambazda kalsın"), k: { asker: -4, esnaf: 3 }, r: _t("Cambaz yuları çekti. Sipahi atın arkasından uzun uzun baktı.") },
+      { side: "m", t: _t("Has ahırdan sipahiye bir at verilsin"), k: { asker: 3, esnaf: 2 }, gold: -3, r: _t("Has ahırın kapısı açıldı. Sipahi bu kez kır bir atla döndü.") },
+    ] }; },
+  () => { const a = hatun(), b = hatun(); return {
+    id: "cocuk", la: _t("Gece ağladığında adımı söyler, padişahım. Başka delilim yok."), lb: _t("Beşiği hâlâ evimde duruyor, padişahım. Üç yıldır onu ararım."), t: _t("İki ana, bir çocuk"), A: [a, L.kadin()], B: [b, { ...L.kadin(), robe: "#2a5a52", trim: "#d8b45a" }], ta: 0.5,
+    x: _t`Üç yıl önceki yangında kaybolan bir çocuk bulundu. ${a} onu büyütmüş; ${b} "O benim oğlum" diyor. Çocuk ikisinin arasında duruyor.`,
+    kadi: _t("Nesep şahitle sabit olur. Ama çocuğun yararı her iki kadının hakkından önce gelir."),
+    probe: _t("Yangın gecesinin şahitlerini dinle"),
+    pa: _t("Ebe yemin etti: çocuk, onu büyüten kadının kendi oğlu. Öbür kadının oğlu o gece kurtulamamış."),
+    pb: _t("Tulumbacı anlattı: çocuğu yanan evden kendisi çıkarmış. Ev, onu üç yıldır arayan kadınınmış."),
+    o: [
+      { side: "a", t: _t("Çocuk büyüten kadında kalsın"), k: { reaya: 4 }, r: _t("Çocuk koşup kadının eteğine sarıldı. Öbürü yüzünü örttü.") },
+      { side: "b", t: _t("Çocuk onu arayan anaya verilsin"), k: { reaya: 1, ulema: 3 }, r: _t("Kadın diz çöküp oğlunun yüzünü iki eline aldı. Divan sustu.") },
+      { side: "m", t: _t("İki kadın aynı mahalleye yerleşsin, çocuk ikisini de görsün"), need: ["sosyal", 25], k: { reaya: 5, ulema: 1 }, gold: -2, r: _t("Yan yana iki ev verildi. Çocuğun artık iki kapısı var.") },
+    ] }; },
+  () => { const a = _t`Tüccar ${man()} Çelebi`, b = _t`Reis ${man()}`; return {
+    id: "gemi", la: _t("Gemi sağlam, tayfa sağlam; yalnız benim ipeğim boğulmuş, padişahım!"), lb: _t("Ya yük gidecekti ya otuz can, padişahım. Yükü seçtim."), t: _t("Denize atılan yük"), A: [a, L.sarraf()], B: [b, L.nefer()], ta: 0.45,
+    x: _t`${a} ipek yüklü denklerini gemiyle yolladı; gemi boş geldi. ${b} "Fırtınada yükü denize attık" diyor. Limandan yırtılmış bir mektup çıktı.`,
+    kadi: _t("Can kurtarmak için atılan yük tazmin edilmez, zarar bütün yük sahiplerine bölünür. Fırtına yoksa reis öder."),
+    probe: _t("Yırtık mektubu birleştirt"),
+    pa: _t("Mektup reisin elinden: ipekleri Sakız'da bir tüccara satmış, fiyatını bile yazmış."),
+    pb: _t("Mektup Sakız kadısından: o gece limanda üç gemi batmış. Reisin gemisi mucizeyle kurtulmuş."),
+    o: [
+      { side: "a", t: _t("Reis ipeğin bedelini ödesin"), k: { esnaf: 5, asker: -2 }, r: _t("Reis gemisini rehin bıraktı. Tüccar sandığını doldurup çıktı.") },
+      { side: "b", t: _t("Reis canı kurtardı; borcu yok"), k: { esnaf: -4, asker: 3 }, r: _t("Tayfa kapıda reisi omzuna aldı. Tüccar defterine kara bir satır çekti.") },
+      { side: "m", t: _t("Zarar bütün yük sahiplerine bölünsün"), need: ["siyasi", 25], k: { esnaf: 2, asker: 1 }, r: _t("Her tüccara küçük bir pay düştü. Kimse batmadı.") },
+    ] }; },
+  () => { const a = hatun(), b = _t`Kuyumcu ${man()} Usta`; return {
+    id: "tas", la: _t("Anamın yüzüğünü bıraktım, cam parçası aldım, padişahım."), lb: _t("Ne getirdiyse onu verdim, padişahım. Anası da aldanmış olabilir."), t: _t("Sahte yakut"), A: [a, L.kadin()], B: [b, L.esnaf()], ta: 0.55,
+    x: _t`${a} ana yadigârı yakut yüzüğünü tamire bıraktı. Geri alınca taşın rengi donuk geldi. ${b} "Taş aynı taş" diyor.`,
+    kadi: _t("Emanete ihanet eden iki katını öder. Ama iftira atan da özür borçludur."),
+    probe: _t("Taşı hassas terazide tarttır"),
+    pa: _t("Taş gerçek bir yakuttan hafif çıktı: boyalı cam. Asıl yakut kuyumcunun çekmecesinde bulundu."),
+    pb: _t("Tartı, eski mehir kaydındaki ağırlıkla birebir. Taş baştan beri aynı taşmış."),
+    o: [
+      { side: "a", t: _t("Kuyumcu yakutu ve bedelini versin"), k: { reaya: 4, esnaf: -2 }, r: _t("Kadın yüzüğü parmağına taktı. Kuyumcunun dükkânı bir ay kapalı kaldı.") },
+      { side: "b", t: _t("Kuyumcu temiz; dava düşsün"), k: { reaya: -2, esnaf: 4 }, r: _t("Kuyumcu yüzüğü bedava parlatıp geri verdi.") },
+      { side: "m", t: _t("Kuyumcular artık her taşı tartıp yazsın"), need: ["gozlem", 25], k: { reaya: 2, esnaf: 1 }, r: _t("Çarşıya tartı defteri geldi. Kimse kimsenin taşına söz edemiyor.") },
+    ] }; },
+  () => { const a = _t`${pick(TOWN)} Kethüdası ${man()}`, b = _t`Kalfa ${man()} Ağa`; return {
+    id: "kopru", la: _t("Köprü değil kum kalesiymiş, padişahım. İlk selde gitti."), lb: _t("Taşı keseri suçlamayın, padişahım. O sel dağı bile yerinden oynattı."), t: _t("Yıkılan köprü"), A: [a, L.koylu()], B: [b, L.memur()], ta: 0.55,
+    x: _t`Hazine parasıyla yapılan taş köprü bir yılda çöktü. ${a} "Malzemeden çalındı" diyor. ${b} suçu sele atıyor.`,
+    kadi: _t("Yapan ustası kusurluysa zararı öder. Âfet ise kimseden sorulmaz."),
+    probe: _t("İnşaatın masraf defterini incele"),
+    pa: _t("Defterde yüz araba taş yazılı, ocaktan kırk araba çıkmış. Harca da kireç yerine çamur katılmış."),
+    pb: _t("Defter tertemiz. Köylüler o yıl selin değirmenleri de götürdüğünü söylüyor."),
+    o: [
+      { side: "a", t: _t("Kalfa köprüyü kendi kesesinden yapsın"), k: { reaya: 5, saray: -2 }, rusvet: -1, r: _t("Kalfa kolları sıvadı. Bu kez her taşı köylüler saydı.") },
+      { side: "b", t: _t("Suç selin; köprüyü hazine yapsın"), k: { reaya: 2, saray: 2 }, gold: -5, r: _t("Yeni köprünün ayakları daha geniş atıldı.") },
+      { side: "m", t: _t("Mimarbaşı gitsin, iki taraf birlikte çalışsın"), need: ["sabir", 25], k: { reaya: 3 }, r: _t("Köylü taş taşıdı, kalfa ördü. Köprüye iki adın da yazılması istendi.") },
+    ] }; },
 ];
 
 // ---------- sahne
@@ -263,7 +335,7 @@ function verdict(g, cs, o, known) {
   else { tail = _t("Hükmün doğru muydu? Belki bir gün öğrenirsin."); (A.pend || (A.pend = [])).push({ at: now + 3 + Math.floor(rnd(0, 4)), i: now, t: cs.t, right, x: cs.truth === "a" ? cs.pa : cs.pb }); }
   return { text: o.r + "\n\n" + tail };
 }
-const optList = (g, cs, known) => cs.o.map(o => ({ t: o.t, need: o.need, cost: o.gold && o.gold < 0 ? -o.gold : 0, fx: g => verdict(g, cs, o, known) }));
+const optList = (g, cs, known) => cs.o.map(o => ({ t: o.t, need: o.need, vezir: known && o.side === cs.truth, cost: o.gold && o.gold < 0 ? -o.gold : 0, fx: g => verdict(g, cs, o, known) }));
 const reject = () => ({ t: _t("Davayı kadıya havale et"), fx: g => { const A = ensureAdl(g); A.v = clamp(A.v - 1, 0, 100); g.court.rusvet = clamp(g.court.rusvet + 0.5, 0, 100); return _t("Taraflar kadının kapısına gönderildi. Orada kimin kesesi ağırsa onun sözü geçer, derler."); } });
 
 export function mezalimScene(g) {
@@ -283,7 +355,7 @@ export function mezalimScene(g) {
     bg: "divan", t: _t("Divan-ı Mezalim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1,
     x: cs.x, adv: [[cs.ia, cs.la || _t("Hakkımı ancak padişahım verir!")], [cs.ib, cs.lb || _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
     ch: [
-      { t: cs.probe, chance, main: true, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
+      { t: cs.probe, chance, main: true, delil: cs.id, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
       ...optList(g, cs, false), reject(),
     ] };
 }
