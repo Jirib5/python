@@ -161,7 +161,7 @@ function grupla(list, dizi, menuMu, hedef) {
   const ad = ["is", "pazar", "konus", "oyun"].filter(k => say[k]); return ad.length > 1 && ad.length === Object.values(say).filter(Boolean).length ? { no, say, ad } : null;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-ku-ac]"); if (!b) return; e.stopPropagation(); sound("tik"); const k = b.dataset.kuAc; if (R.scene) R.scene.kumAc = k;
+  const b = e.target.closest && e.target.closest("[data-ku-ac]"); if (!b) return; e.stopPropagation(); hooks.sound("tik"); const k = b.dataset.kuAc; if (R.scene) R.scene.kumAc = k;
   document.querySelectorAll("#sc-choices [data-ku-ac]").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll("#sc-choices [data-ku]").forEach(x => x.classList.toggle("ku-x", x.dataset.ku !== k));
 });
 export function makeScene(def) {
