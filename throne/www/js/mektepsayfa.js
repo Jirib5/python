@@ -1,5 +1,6 @@
 // Enderun Mektebi (2.0): iç oğlanları avluda ders görür. Oğlanı tutup rahleye, talim direğine ya da gemi havuzuna bırakınca dersi değişir;
 // altın kapıya bırakınca Has Oda'ya girer, tuğlu kapıya bırakınca vezir çıkar. Başında yıldız parlayana dokunup aferin dersin. Kurallar enderun.js'te.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -69,7 +70,7 @@ const kapida = (x, y) => Object.keys(KAPI).find(k => Math.abs(x - KAPI[k][0]) < 
 const derste = (x, y) => y > 150 ? DERS.slice().sort((a, b) => Math.hypot(x - YER[a][0], y - YER[a][1]) - Math.hypot(x - YER[b][0], y - YER[b][1]))[0] : null;
 
 export function mektepCiz(cv, c, w, h, t, g, ac) {
-  const now = performance.now(), E = ensureEnd(g), s = seasonOf(g.m).id, az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, ai = monthIdx(g), gec = k => (now - (U.at[k] || -9e9)) / 1000; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) }; const D = U.el, sur = D && D.mov ? D.p : null; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(s), 0, 0, W, H);
+  const now = performance.now(), E = ensureEnd(g), s = seasonOf(g.m).id, az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, ai = monthIdx(g), gec = k => (now - (U.at[k] || -9e9)) / 1000; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) }; const D = U.el, sur = D && D.mov ? D.p : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(s), W, H);
   const kp = sur ? kapida(D.x, D.y) : null, dr = sur && !kp ? derste(D.x, D.y) : null; if (sur) { const P = E.pupils.find(p => p.id === sur); if (P) { for (const k of ["cikar", "has"]) { const ok = k === "has" ? !P.has : P.prog >= 24; if (ok) isik(c, KAPI[k][0], 130, 48, "255,230,150", kp === k ? 0.85 : 0.4 + 0.15 * Math.sin(t * 4)); } for (const k of DERS) isik(c, YER[k][0], YER[k][1] + 4, 66, "255,236,170", dr === k ? 0.6 : 0.2); } }
   ad(c, _t("Divan kapısı"), KAPI.cikar[0], 170, { f: 10, on: kp === "cikar" }); ad(c, _t("Has Oda"), KAPI.has[0], 170, { f: 10, on: kp === "has" });
   // havuzdaki kadırga
@@ -104,7 +105,7 @@ function dokun(x, y, P) {
 }
 
 // ============================================================ sağ taraf
-const YUZ = {}; const yuz = p => { const e = p.prog < 6 ? "uzgun" : "mutlu", k = p.id + e + yasi(p) + (p.has ? 1 : 0); if (YUZ[k]) return YUZ[k]; const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72), G = giysi(p); q.addColorStop(0, p.has ? "#ffd86a" : "#c8a45a"); q.addColorStop(1, "#4a2418"); x.fillStyle = q; x.fillRect(0, 0, 112, 112); drawTalker(x, 56, 60 + 182 * 0.605, 182, "sen", { t: 0.4, expr: e, look: { full: true, age: yasi(p), skin: G.skin, robe: G.robe, trim: G.trim, inner: "#f0e6d0", hat: "takke", cap: G.hatColor, hair: ["#2a1a10", "#6a4424", "#1a1410", "#9a6a34"][p.id % 4], plume: null } }); return (YUZ[k] = c.toDataURL()); };
+const YUZ = {}; const yuz = p => { const e = p.prog < 6 ? "uzgun" : "mutlu", k = p.id + e + yasi(p) + (p.has ? 1 : 0); if (YUZ[k]) return YUZ[k]; const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72), G = giysi(p); q.addColorStop(0, p.has ? "#ffd86a" : "#c8a45a"); q.addColorStop(1, "#4a2418"); x.fillStyle = q; x.fillRect(0, 0, 112, 112); drawTalker(x, 56, 60 + 182 * 0.605, 182, "sen", { t: 0.4, expr: e, look: { full: true, age: yasi(p), skin: G.skin, robe: G.robe, trim: G.trim, inner: "#f0e6d0", hat: "takke", cap: G.hatColor, hair: ["#2a1a10", "#6a4424", "#1a1410", "#9a6a34"][p.id % 4], plume: null } }); return (YUZ[k] = c.toDataURL("image/jpeg", 0.92)); };
 export function mektepSayfa(g) {
   const E = ensureEnd(g), ai = monthIdx(g), C = g.court, p = E.pupils.find(q => q.id === U.sec) || E.pupils[0]; if (p) U.sec = p.id; const ihs = 12 - (ai - E.ihsan), gr = E.grads.filter(d => PASHAS[d.id]).slice(-4).reverse(), hc = scaledCost(g, 2), gold = g.c.osm.gold, ik = E.pupils.filter(q => q.has).length;
   return `<div class="im al nd"><div class="im-l"><canvas id="nd-cv" aria-label="${esc(_t("Enderun Mektebi"))}"></canvas></div><div class="im-r">

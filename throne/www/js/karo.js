@@ -132,12 +132,20 @@ function ciz(cv, t) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const q = Math.min(2, devicePixelRatio || 1), W = Math.round(w * q), H = Math.round(h * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const c = cv.getContext("2d"), s = Math.max(W / 240, H / 130); c.setTransform(s, 0, 0, s, (W - 240 * s) / 2, (H - 130 * s) * 0.5); c.save(); try { K[cv.dataset.karo](c, t, +cv.dataset.v, +cv.dataset.n, +cv.dataset.u); } finally { c.restore(); }
 }
-let raf = 0, son = 0, sira = 0;
+let raf = 0, son = 0;
 // Sayfa ya da pencere kurulunca çağrılır: yeni tuvaller bir kez, sonra görünenler sırayla (karede yarısı, yavaş telefonda daha azı) çizilir. Pencere açıkken yalnız penceredekiler oynar; hiç kalmayınca döngü durur.
 const hepsi = () => [...document.querySelectorAll("canvas[data-karo]")];
+// Süre payı (2.14.0): bir karede en çok birkaç milisaniye çizilir, kalanlar sonraki karelere sarkar; sayfa açılırken ekran takılmaz.
+let imlec = 0; const BOS = new WeakSet();   // BOS: henüz hiç çizilmemiş tuvaller, onlar öne geçer
 export function karoBasla(kok) {
-  const t0 = performance.now() / 1000; kok.querySelectorAll("canvas[data-karo]").forEach((x, i) => ciz(x, t0 + i * 1.7)); if (raf || azHareket() || !hepsi().length) return;
-  const don = z => { const L = hepsi(); if (!L.length) { raf = 0; return; } raf = requestAnimationFrame(don); if (document.hidden || z - son < 30) return; son = z; const pay = 2 + yavasKademe(); sira = (sira + 1) % pay; const m = document.getElementById("modal"), ac = m && !m.hidden, H = innerHeight; let i = 0; for (const x of L) { if (ac !== !!x.closest("#modal")) continue; const q = i++; if (!x.dataset.tam && q % pay !== sira) continue; const b = x.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) ciz(x, z / 1000 + q * 1.7); } };
+  const t0 = performance.now(), az = azHareket(); kok.querySelectorAll("canvas[data-karo]").forEach((x, i) => { if (az || performance.now() - t0 < 9) ciz(x, t0 / 1000 + i * 1.7); else BOS.add(x); }); if (raf || az || !hepsi().length) return;
+  const don = z => {
+    const L = hepsi(); if (!L.length) { raf = 0; return; } raf = requestAnimationFrame(don); if (document.hidden || z - son < 30) return; son = z;
+    const m = document.getElementById("modal"), ac = m && !m.hidden, H = innerHeight, V = L.map((x, i) => [x, i]).filter(([x]) => ac === !!x.closest("#modal")), n = V.length; if (!n) return;
+    const b0 = performance.now(), sure = 7, dolu = () => performance.now() - b0 > sure, gor = x => { const b = x.getBoundingClientRect(); return b.width && b.bottom > 0 && b.top < H; }, yap = ([x, i]) => { BOS.delete(x); if (gor(x)) ciz(x, z / 1000 + i * 1.7); };
+    for (const v of V) if ((v[0].dataset.tam || BOS.has(v[0])) && !dolu()) yap(v);
+    const en = Math.ceil(n / (2 + yavasKademe())); for (let k = 0; k < en && !dolu(); k++) { const v = V[imlec = (imlec + 1) % n]; if (!v[0].dataset.tam && !BOS.has(v[0])) yap(v); }
+  };
   raf = requestAnimationFrame(don);
 }
 // Ayrıntı sayfasının arkasında aynı sahne büyük ve soluk durur

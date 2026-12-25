@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.14.0: Sarayın anları ve hafifleyen sayfalar
+
+- **Sarayın anları:** şehzadenin on iki mekânında kendiliğinden on üç küçük olay olur. Odanın penceresine baykuş konar, mutfaktan tavuk kaçar, babanın kandilleri söner, gece avluda yıldız kayar. Görürsen dokunursun, özelliğin artar; hepsini yaşayana ödül var.
+- **Sarayın Gözü kartı:** Görevler sekmesinde hangi mekânda kaç sır ve kaç an bulduğun küçük noktalarla görünür.
+- **Sesler ekranı bekletmiyor:** bütün sesler ayrı bir işçide hesaplanır; sayfa açılırken takılma azaldı.
+- **Padişahlık sayfaları hafifledi:** kalabalık sahnelerde duran kişiler, küçük resimler ve arka planlar her karede baştan çizilmez. Yavaş telefon taklidinde Halk sayfası saniyede 9 kareden 35'e, saray 25'ten 43'e çıktı.
+
 ## 2.13.0: Has Oda'nın anları ve mevsim mührü
 
 **Has Oda'nın on iki anı:** "Bugün" sayfasındaki taht odasında artık kendiliğinden küçük şeyler oluyor. Tahtın kedisi, haberci güvercin, odaya kaçan çocuk, sönen mumlar, uçuşan evrak, perdedeki gölge ve ötekiler. Görürsen dokunursun; hepsi Görevler'deki deftere resmiyle yazılır.

@@ -1,5 +1,6 @@
 // Tersâne-i Amire (2.1): Haliç kıyısı. Tezgâhtaki gemi modelini boş kızağa bırakınca yapımı başlar; suda bekleyen donanmayı zincire çekince
 // Akdeniz'e açılır. Kereste yığınına ve zift kazanına dokunulur, parlayan kızağa çekiç vurulur. Kurallar padisah.js ve donanma.js'te.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -64,7 +65,7 @@ const kizakAt = (g, x, y) => { const p = liman(g), n = slipways(g, p), q = ensur
 
 export function tersaneCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), p = liman(g), P = ensurePad(g), D = ensureDn(g), s = seasonOf(g.m).id, az = azHareket(), n = slipways(g, p), Y = yerler(n), Q = P.yard.filter(o => o.p === p), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, gec = k => (now - (U.at[k] || -9e9)) / 1000, altin = g.c[g.player].gold, acik = cruiseSeason(g); if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) };
-  const E = U.el, sm = E && E.mov ? E.model : null, sf = E && E.mov ? E.filo : null; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(s, n), 0, 0, W, H);
+  const E = U.el, sm = E && E.mov ? E.model : null, sf = E && E.mov ? E.filo : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(s, n), W, H);
   // biten gemi kızaktan suya iner
   if (U.son && U.son.g === g && U.son.p === p) U.son.L.forEach((q, i) => { if (!P.yard.includes(q)) { U.in.push({ t: now, id: q.id, x: (U.son.Y[i] || Y[0])[0], y: (U.son.Y[i] || Y[0])[1] }); sound("pour"); } }); U.son = { g, p, L: Q.slice(), Y };
   // zincir ve Akdeniz yolu

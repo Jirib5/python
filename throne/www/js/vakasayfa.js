@@ -1,5 +1,6 @@
 // Vakayiname (2.4): resimli saltanat kitabı. Her yaprak bir yıl; parmağınla sayfayı çevirirsin, resme dokununca olay sağda okunur.
 // Yılda bir kez altın hokkasını bir resme sürükleyip yaldızlarsın: şan getirir, o olay kitapta altınla kalır. Kayıt: G.log[i].yl, G.court.yalAt
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { esc, clamp } from "./util.js";
 import { sozSure } from "./sozsure.js";
@@ -57,7 +58,7 @@ function cevir(d) { const { g } = U.m, Y = yillar(g), i = Y.indexOf(yil(g)) + d;
 
 export function vakaCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, E = U.el, sur = E && E.mov && E.hok, y = yil(g), hd = sur ? resimAt(E.x, E.y) : -1; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) };
-  c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(), 0, 0, W, H); const F = U.flip, u = F ? k01((now - F.t) / 620) : 1; if (F && u >= 1) U.flip = null;
+  c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(), W, H); const F = U.flip, u = F ? k01((now - F.t) / 620) : 1; if (F && u >= 1) U.flip = null;
   yaprak(c, g, y, t, sur, hd); if (F && u < 1) { const k = Math.cos(u * Math.PI) * F.d, gen = 186 * Math.abs(k), sag = k > 0, x = sag ? 200 : 200 - gen, G = c.createLinearGradient(x, 0, x + gen, 0); G.addColorStop(sag ? 0 : 1, "#b89a62"); G.addColorStop(sag ? 1 : 0, "#fbf0d0"); c.fillStyle = "rgba(40,16,4,.25)"; c.fillRect(sag ? 200 : 200 - gen - 10, 18, gen + 10, 238); c.fillStyle = G; c.beginPath(); const b = Math.sin(u * Math.PI) * 12; c.moveTo(200, 16); c.lineTo(sag ? 200 + gen : 200 - gen, 16 - b); c.lineTo(sag ? 200 + gen : 200 - gen, 254 - b); c.lineTo(200, 254); c.fill(); }
   if (E && E.mov && !E.hok) { const d = clamp((E.x - E.x0) / 120, -1, 1), sg = d < 0, a = Math.abs(d) * 46, X = sg ? 386 : 14, s = sg ? -1 : 1; cokgen(c, "#c8a868", [[X, 254], [X + s * a, 254], [X, 254 - a * 1.2]]); cokgen(c, "#fff6dc", [[X + s * a, 254], [X, 254 - a * 1.2], [X + s * a * 0.9, 254 - a]]); }
   const Y = yillar(g), i = Y.indexOf(y); { c.font = '700 13px "Cormorant Garamond", Georgia, serif'; for (const [d, x] of [[-1, 24], [1, 376]]) { const v = Y[i + d]; if (v == null) continue; const n = Math.sin(t * 2.4) * 1.5; cokgen(c, "#ffdf8a", [[x + d * (10 + n), 280], [x - d * 3, 272], [x - d * 3, 288]]); c.fillStyle = "#ffe6a8"; c.textAlign = d < 0 ? "left" : "right"; c.textBaseline = "middle"; c.fillText(String(v), x - d * 9, 280.5); } }

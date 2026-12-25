@@ -1,6 +1,6 @@
 // Doku (1.79): arka plan sesleri. Su, yağmur, rüzgâr, ateş, deniz ve kalabalık uzun ve dikişsiz döner; kuşlar, at, köpek,
 // çekiç, damla ara sıra duyulur. Hepsi hesapla üretilir, dosya yoktur. Çalan yer seslendir.js'tir.
-import { SR, rnd, ara, yeni, kip, his, govde, islik, girtlak } from "./tini.js";
+import { SES, SR, KALIN, rnd, ara, yeni, kip, his, govde, islik, girtlak, duzey, dolgun } from "./tini.js";
 const TAU = Math.PI * 2, o = (v, k = .06) => v * (1 + (rnd() * 2 - 1) * k);
 
 // ---------- dönen dokular. Diziler halka gibi yazılır, bu yüzden baş ile son arasında ek yeri duyulmaz.
@@ -86,3 +86,8 @@ export const OLAY = {
   gok: [2, .8, () => { const d = yeni(2.91), n = d.length, w = nefes([[3, .373], [8, .117], [6, .183]]); let y = 0, z = 0; for (let i = 0; i < n; i++) { const u = i / n; y += ((rnd() * 2 - 1) - y) * (.0533 * (1 - u * .792)); z += (y - z) * .118; d[i] = z * 5 * Math.min(1, u / .00602) * Math.pow(1 - u, 1.04) * Math.max(.182, 2.17 + w(u)); } his(d, 0, .162, { f: 1031, f2: 320, q: .618, a: .306, ac: .00259 }); return d; }],
   kurek: [2, .3, () => { const d = yeni(2.29); his(d, .0209, 3.27, { f: 345, f2: 525, q: .718, a: .61, ac: .307, egri: .335 }); for (let i = 0; i < 60; i++) kabarcik(d, ara(.0143, .293), ara(521, 1391), .0519 * rnd(), .185); govde(d, .816, [[391, .925, .0805], [153, .187, .0113]], .186, 2); return d; }],
 };
+
+// ---------- bütün üretimin iki kapısı; hem oyun hem arka plandaki işçi (sesisci.js) buradan geçer
+export const sesTarif = ad => SES[ad] || OLAY[ad];
+export const sesYap = (ad, arg) => { const d = sesTarif(ad)[2](arg); return duzey(KALIN[ad] ? dolgun(d, KALIN[ad]) : d, 1); };
+export function* dokuYap(ad, en) { const d = new Float32Array(Math.round(DOKU[ad][0] * SR)); yield* DOKU[ad][1](d, en); let e = 0; for (const v of d) e += v * v; const k = .1 / Math.sqrt(e / d.length || 1); for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * k)); return d; }

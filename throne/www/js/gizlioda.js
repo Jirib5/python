@@ -1,5 +1,6 @@
 // Gizli oda (1.91): casus haritası. Casusu bir saraya, meşaleyi ağına, kadırgayı korsana sürüklersin; kuzgunun mektubunu mum ışığında okursun.
 // Kurallar istihbarat.js'te; burası yalnız sahne ve sayfa.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, fleetTotal } from "./realm.js";
@@ -62,7 +63,7 @@ const yeni = g => ensureIst(g).rap.slice(0, 3).filter(r => !r.ok);
 const korsanlar = g => { const I = ensureIst(g), n = Math.round(I.kor / 22), Y = ["tunus", "girit", "rodos", "cezayir", "kibris"].filter(p => PROV[p]); return Y.slice(0, n).map((p, i) => { const [x, y] = sehir(p); return [x + [6, -20, 4, 14, 2][i], y + [-9, 4, 12, -10, 8][i]]; }); };
 
 export function gizliCiz(cv, c, w, h, t, g, ac) {
-  const now = performance.now(), I = ensureIst(g); if (azHareket()) t = 1.4; const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = (h - H * s) / 2; U.m = { s, ox, oy, g }; c.save(); c.translate(ox, oy); c.scale(s, s); c.drawImage(arka(), 0, 0, W, H);
+  const now = performance.now(), I = ensureIst(g); if (azHareket()) t = 1.4; const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = (h - H * s) / 2; U.m = { s, ox, oy, g }; c.save(); c.translate(ox, oy); c.scale(s, s); zeminBas(c, arka(), W, H);
   const E = U.el, tas = E && E.mov ? E : null, S = saglar(g); let hed = null; if (tas) hed = hedef(g, tas.k, tas.x, tas.y);
   // ticaret yolları
   for (const Y of YOLLAR) { const d = yolDurum(g, Y), L = iz(Y.id), r = !d.open ? "#7a6a58" : d.s >= 60 ? "#2a7a3c" : d.s >= 35 ? "#c8781c" : "#c02a24"; if (L.length < 2) continue; c.setLineDash([4, 5]); c.lineDashOffset = d.open ? -t * 7 : 0; ciz(c, r, 2.2, L); c.setLineDash([]); if (d.open) { const [x, y, yon] = uzer(L, (t * 0.045 + has(Y.id.length)) % 1); Y.sea || Y.id === "karadeniz" ? gemi(c, x, y, 0.62, t, 0, yon) : deve(c, x, y, 0.85, t, yon); } }

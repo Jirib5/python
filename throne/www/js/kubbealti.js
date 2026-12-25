@@ -1,4 +1,5 @@
 // Kubbealtı sayfası (1.90): divan odası. Mührü, sancağı, keseyi ya da kemendi bir paşanın üstüne sürüklersin. Kurallar court.js'te.
+import { zemin as zeminBas, seyrek } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -24,7 +25,7 @@ const burada = g => alivePashas(g).filter(id => !armyOfPasha(g, id));
 const YUZ = {};
 function yuz(id, sad) {
   const e = duygu(sad), a = id + e; if (YUZ[a]) return YUZ[a]; const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), q = x.createRadialGradient(64, 48, 4, 64, 64, 82), R = { mutlu: ["#7ab87a", "#1e4a34"], sakin: ["#b8683a", "#4a1220"], supheli: ["#d8843a", "#5a2010"], ofkeli: ["#e0503a", "#5a0c10"] }[e];
-  q.addColorStop(0, R[0]); q.addColorStop(1, R[1]); x.fillStyle = q; x.fillRect(0, 0, 128, 128); const s = 212; drawTalker(x, 64, 76 + s * 0.605, s, "sen", { t: 0.4, expr: e, look: PASHA_LOOK(id) }); return (YUZ[a] = c.toDataURL());
+  q.addColorStop(0, R[0]); q.addColorStop(1, R[1]); x.fillStyle = q; x.fillRect(0, 0, 128, 128); const s = 212; drawTalker(x, 64, 76 + s * 0.605, s, "sen", { t: 0.4, expr: e, look: PASHA_LOOK(id) }); return (YUZ[a] = c.toDataURL("image/jpeg", 0.92));
 }
 const SOZ = [[() => _t("Ferman padişahımındır."), () => _t("Devlet sağ olsun, biz çalışırız."), () => _t("Bu divan sizinle nur buldu.")], [() => _t("Emriniz ne ise odur."), () => _t("Hazine biraz nefes almalı."), () => _t("Askerin gözü sınırda.")], [() => _t("Hizmetimiz unutuldu galiba."), () => _t("Kimi paşa kayırılıyor."), () => _t("Sabrın da bir sonu var.")]];
 // herkesin kendi sözü: ilk dokunuşta söylenir; sonra ortak sözler sırayla, yan yana oturan iki paşa aynı şeyi söylemez
@@ -69,13 +70,14 @@ function otur(g) {   // sadrazam ortada, ötekiler kıdemle yanlarda
 const sahibi = (g, k) => k === "sadr" ? g.court.sadr : k === "kaptan" ? g.court.kaptan : null;
 const fisilti = g => (g.court.plot || 0) >= 22 && g.court.kulakAt !== monthIdx(g) && burada(g).length > 1;
 export function kubbeCiz(cv, c, w, h, t, g, ac) {
-  const now = performance.now(), C = g.court; if (azHareket()) t = 1.4; const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s; U.m = { s, ox, oy, g }; c.save(); c.translate(ox, oy); c.scale(s, s); c.drawImage(arka(), 0, 0, W, H);
+  const now = performance.now(), C = g.court; if (azHareket()) t = 1.4; const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s; U.m = { s, ox, oy, g }; c.save(); c.translate(ox, oy); c.scale(s, s); zeminBas(c, arka(), W, H);
   for (const [x, y] of [[110, 92], [290, 92]]) { const q = 1 + 0.08 * Math.sin(t * 6 + x); isik(c, x, y, 66 * q, "255,190,90", 0.42); ciz(c, "#e0b050", 1.2, [[x, 58], [x, y - 10]]); oval(c, "#e8c050", x, y, 9, 11); oval(c, "#fff2c0", x, y + 1, 5.4, 7.4); }
   if (Math.sin(t * 0.6) > 0.2) for (const x of [194, 206]) oval(c, "rgba(255,214,130,.85)", x, 96, 2, 1.4 * (Math.sin(t * 2.3) > 0.96 ? 0.1 : 1));
   const P = U.P = otur(g), E = U.el, fs = fisilti(g), sus = fs ? plotSuspect(g) : null; let hed = null; if (E && E.mov) hed = kim(E.x, E.y); const ids = P.map(p => p.id); if (sus && ids.includes(sus)) { const A = P.filter(p => p.id !== sus).sort((a, b) => Math.abs(a.x - P.find(q => q.id === sus).x) - Math.abs(b.x - P.find(q => q.id === sus).x))[0]; U.fs = A ? { a: P.find(p => p.id === sus), b: A } : null; } else U.fs = null;
   for (const p of P) { const o = C.p[p.id], sec = U.sec === p.id, kn = U.soz && U.soz.id === p.id && now - U.soz.t0 < U.soz.n - 400, z = 1 - cik(k01((now - (U.bas[p.id] || -9e9)) / 450)), f = U.fs && (U.fs.a === p || U.fs.b === p), yon = f ? (U.fs.a.x < U.fs.b.x) === (U.fs.a === p) ? 1 : -1 : p.x < 200 ? 1 : -1, eg = f ? yon * (6 + Math.sin(t * 2) * 2) : 0;
     if (hed === p.id || sec) isik(c, p.x, p.y - p.s * 0.55, p.s * 0.75, hed === p.id && E.k === "katl" ? "255,60,50" : "255,220,130", hed === p.id ? 0.8 : 0.4);
-    drawTalker(c, p.x + eg, p.y - z * 7, p.s * (hed === p.id ? 1.07 : 1), "sen", { look: PASHA_LOOK(p.id), t: t + p.x, dir: yon, seed: p.x, talk: kn ? 1 : f ? 0.4 : 0, expr: hed === p.id ? { sadr: "gururlu", kaptan: "gururlu", bahsis: "mutlu", katl: "saskin" }[E.k] : duygu(o.sad) });
+    const bo = p.s * (hed === p.id ? 1.07 : 1), yz = hed === p.id ? { sadr: "gururlu", kaptan: "gururlu", bahsis: "mutlu", katl: "saskin" }[E.k] : duygu(o.sad), kisi = (c, x, y) => drawTalker(c, x, y, bo, "sen", { look: PASHA_LOOK(p.id), t: t + p.x, dir: yon, seed: p.x, talk: kn ? 1 : f ? 0.4 : 0, expr: yz });
+    if (kn) kisi(c, p.x + eg, p.y - z * 7); else seyrek(c, "kb" + p.id, p.x + eg, p.y - z * 7, [bo * 0.9, bo * 1.4, bo * 0.9, bo * 0.12], [Math.round(bo), yon, yz, f].join(), c => kisi(c, 0, 0));
   }
   if (U.fs) { const x = (U.fs.a.x + U.fs.b.x) / 2, y = Math.min(U.fs.a.y - U.fs.a.s, U.fs.b.y - U.fs.b.s) + 8 + Math.sin(t * 2) * 2; U.fs.x = x; U.fs.y = y; isik(c, x, y, 26, "255,90,70", 0.5 + 0.2 * Math.sin(t * 4)); kutu(c, "#2a0c12", x - 17, y - 10, 34, 20, 10); c.strokeStyle = "#ff8a6a"; c.lineWidth = 1.4; c.stroke(); for (let i = 0; i < 3; i++) oval(c, "#ffd0b0", x - 8 + i * 8, y + Math.sin(t * 6 - i) * 2, 2.4, 2.4); }
   // masa ve eşyalar

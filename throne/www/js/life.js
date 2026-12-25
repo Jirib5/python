@@ -1,5 +1,6 @@
 // Akan hayat: mekânlarda arka planda hep bir şeyler olur. İnsanlar yürür, konuşur, çalışır;
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
+import { seyrek } from "./katman.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kapsul, dirsek, ayakOn, kumas, KOL } from "./insan.js";
 import { bakis, kumas as sarkma } from "./canli.js";
@@ -31,8 +32,25 @@ export { ME };
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
 // Büyük konuşma sahnesinde arka plandaki küçük kişiler çizilmez (konuşanlar önde duruyor)
 export const SAHNE = { bos: false, sus: false, kenar: 0, kim: null };   // kim: resmin önünde duran kişi; arkada küçük hâli bir daha çizilmez (o.kim); sus: arka plan balonu çıkmaz; kenar: önde duran kişinin sağ kenarı; gelip geçenin balonu onun arkasına girmez
+// Küçük kişiler hazır kalıptan çizilir (2.14.0): yürüyüş 16 kare, duruş tek kare. Büyük, konuşan ya da iş gören kişi eskisi gibi baştan çizilir.
+const KALIP = new Map(), KSN = { walk: 16, carry: 16, stand: 1 };
+export const kalipSay = () => KALIP.size;
+function kalip(ctx, x, y, s, o) {
+  const n = KSN[o.act || "stand"]; if (!n || s > 48 || o.say != null || SAHNE.kalipsiz) return false;
+  const m = ctx.getTransform(), k0 = Math.hypot(m.a, m.b), h = s * k0; if (h < 4 || h > 170) return false;
+  const { t = 0, ...g } = o, f = n > 1 ? Math.floor((((t * 6.5 / TAU) % 1 + 1) % 1) * n) : 0, k = Math.ceil(k0 * 4) / 4, an = `${s}|${k}|${f}|${JSON.stringify(g)}`; let q = KALIP.get(an);
+  if (!q) {
+    q = document.createElement("canvas"); q.width = Math.ceil(s * 2 * k); q.height = Math.ceil(s * 1.75 * k); const c = q.getContext("2d"); c.scale(k, k); kisiCiz(c, s, s * 1.55, s, { ...g, t: n > 1 ? (f + 0.5) / n * TAU / 6.5 : 0 });
+    if (KALIP.size > 520) { let i = 0; for (const a of KALIP.keys()) { KALIP.delete(a); if (++i > 120) break; } } KALIP.set(an, q);
+  }
+  ctx.drawImage(q, x - s, y - s * 1.55, q.width / k, q.height / k); return true;
+}
 export function person(ctx, x, y, s, o = {}) {
   if ((SAHNE.bos && !o.kal) || (o.kim && o.kim === SAHNE.kim)) return;
+  if (o.yav && !SAHNE.kalipsiz) { const { t, ...g } = o; seyrek(ctx, o.yav, x, y, [s, s * 1.55, s, s * 0.2], s + JSON.stringify(g), c => kisiCiz(c, 0, 0, s, o), o.act === "walk" ? 44 : 80); return; }   // kalabalıkta duran büyük kişi
+  if (!kalip(ctx, x, y, s, o)) kisiCiz(ctx, x, y, s, o);
+}
+function kisiCiz(ctx, x, y, s, o) {
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
   const inner = o.inner || "#efe3c8", detail = s >= 46;
   ctx.save(); ctx.translate(x, y); ctx.scale((o.dir || 1) * (o.gen || 1), 1); ctx.lineCap = "round"; ctx.lineJoin = "round";

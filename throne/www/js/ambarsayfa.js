@@ -1,5 +1,6 @@
 // Ambar sayfası (1.95): iskeledeki devlet ambarı. Çuvalı fakire ya da tüccara, keseyi gemiye sürüklersin; mevsim, tarla ve ekmek sırası canlı görünür.
 // Kurallar mevsim.js'te; burası yalnız sahne ve sayfa.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -85,7 +86,7 @@ const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s)
 
 export function ambarCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), M = ensureMev(g), s = seasonOf(g.m).id, kot = g.m >= 2 && g.m <= 7 ? M.kot : 0, R = RENK[s]; if (azHareket()) t = 1.7;
-  const o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; U.m = { s: o, ox, oy, g, ac, kus: [] }; const gec = k => (now - (U.at[k] || -9e9)) / 1000; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(s, kot, M.lvl), 0, 0, W, H);
+  const o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; U.m = { s: o, ox, oy, g, ac, kus: [] }; const gec = k => (now - (U.at[k] || -9e9)) / 1000; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(s, kot, M.lvl), W, H);
   if (s === "yaz" || (s === "bahar" && kot > 0.8)) { isik(c, 320, 40, 66, "255,236,170", 0.75); oval(c, "#fff2c0", 320, 40, 12); } else for (let i = 0; i < 4; i++) { const x = (i * 130 + t * 4) % 480 - 40, y = 24 + (i % 2) * 20; for (const [a, b, r] of [[0, 0, 17], [16, 3, 12], [-16, 4, 12]]) oval(c, s === "kis" ? "rgba(236,240,246,.8)" : "rgba(255,250,240,.7)", x + a, y + b, r, r * 0.62); }
   for (let i = 0; i < 9; i++) { const x = 244 + ((has(i) * 160 + t * 5) % 156), y = 156 + i * 5.4; ciz(c, "rgba(255,255,255,.34)", 1.1, [[x, y], [x + 7, y - 1], [x + 14, y]]); }
   // Mısır gemisi: kışın yerinde buz var
@@ -100,11 +101,11 @@ export function ambarCiz(cv, c, w, h, t, g, ac) {
   // serçeler: taneyi gagalar, dokununca kaçar
   const kc = (now - U.kus) / 1000; if (kc < 1.6) for (let i = 0; i < 4; i++) serce(c, U.kx + (i - 1.5) * (14 + kc * 60), 220 - kc * (120 + i * 18), i < 2 ? -1 : 1, t + i, true); else if (kc > 12 && hed > 0.05) for (let i = 0; i < 4; i++) { const q = Math.floor(t * 0.5 + i * 0.3), x = 128 + i * 32 + has(q + i) * 9; serce(c, x, 226 + (i % 2) * 5, has(q * 3 + i) > 0.5 ? 1 : -1, t); oval(c, "#f2cf70", x + 8, 231 + (i % 2) * 5, 1.3, 0.8); U.m.kus.push([x, 226]); }
   // ekmek sırası: ambar boşaldıkça uzar
-  const dg = gec("dagit"), tok = dg < 9, n = az ? 4 : 3; for (let i = n - 1; i >= 0; i--) { const x = 78 - i * 23, y = 262 + (i % 2) * 12 + (i === 3 ? -8 : 0), L = [{ robe: "#6a5a4a", hat: "yasmak", sash: "#a89878" }, { robe: "#7a5a3a", hat: "takke", beard: "#c8c0b0" }, { robe: "#5a6a52", hat: "sarik", beard: "#3a2414" }, { robe: "#8a5a4a", hat: "yasmak" }][i]; const zip = tok ? Math.abs(Math.sin(t * 5 + i * 2)) * 4 * (1 - dg / 9) : 0; person(c, x, y - zip, i === 1 ? 72 : 78, { act: tok ? "talk" : "stand", t: t + i, seed: i * 3 + 1, dir: 1, kal: 1, ...L }); if (tok) ekmek(c, x + 13, y - 38 - zip, 6.4); else { oval(c, "#8a5a34", x + 12, y - 34, 6, 2.4); oval(c, "#3a1c0c", x + 12, y - 35, 4.6, 1.5); } }
+  const dg = gec("dagit"), tok = dg < 9, n = az ? 4 : 3; for (let i = n - 1; i >= 0; i--) { const x = 78 - i * 23, y = 262 + (i % 2) * 12 + (i === 3 ? -8 : 0), L = [{ robe: "#6a5a4a", hat: "yasmak", sash: "#a89878" }, { robe: "#7a5a3a", hat: "takke", beard: "#c8c0b0" }, { robe: "#5a6a52", hat: "sarik", beard: "#3a2414" }, { robe: "#8a5a4a", hat: "yasmak" }][i]; const zip = tok ? Math.abs(Math.sin(t * 5 + i * 2)) * 4 * (1 - dg / 9) : 0; person(c, x, y - zip, i === 1 ? 72 : 78, { act: tok ? "talk" : "stand", t: t + i, seed: i * 3 + 1, dir: 1, kal: 1, yav: "am" + i, ...L }); if (tok) ekmek(c, x + 13, y - 38 - zip, 6.4); else { oval(c, "#8a5a34", x + 12, y - 34, 6, 2.4); oval(c, "#3a1c0c", x + 12, y - 35, 4.6, 1.5); } }
   if (dg < 1.3) for (let i = 0; i < 6; i++) { const u = k01(dg * 1.1 - i * 0.06); if (u > 0 && u < 1) ekmek(c, 60 + (i % 3) * -18 + (1 - u) * 60, 224 - Math.sin(u * Math.PI) * 46, 6); }
   if (!tok && !U.soz && Math.sin(t * 0.6) > 0.2) { const y = 172 + Math.sin(t * 2) * 1.5; oval(c, "rgba(255,248,230,.94)", 40, y, 15, 11); oval(c, "rgba(255,248,230,.94)", 50, y + 14, 2.6); ekmek(c, 40, y, 8); }
   // tüccar ve devesi
-  const st = gec("sat"), git = st < 6 ? cik(k01(st / 3)) * 90 : 0; deve(c, 310 + git, 262, 0.92, t); if (st < 6) { cuval(c, 298 + git, 226, 0.62); cuval(c, 318 + git, 226, 0.62); } person(c, 364, 288, 86, { act: "stand", t, dir: -1, seed: 5, kal: 1, robe: "#2a6a5a", trim: "#e8c27a", hat: "sarik", beard: "#3a2414" });
+  const st = gec("sat"), git = st < 6 ? cik(k01(st / 3)) * 90 : 0; deve(c, 310 + git, 262, 0.92, t); if (st < 6) { cuval(c, 298 + git, 226, 0.62); cuval(c, 318 + git, 226, 0.62); } person(c, 364, 288, 86, { act: "stand", t, dir: -1, seed: 5, kal: 1, yav: "amk", robe: "#2a6a5a", trim: "#e8c27a", hat: "sarik", beard: "#3a2414" });
   // sürüklenecekler
   const E = U.el, sur = E && E.mov ? E.k : null, ns = clamp(Math.ceil(M.ambar / 3), M.ambar >= 2 ? 1 : 0, 6); for (let i = 1; i < ns; i++) cuval(c, 184 + [0, -23, 23, -34, 34, 0][i], 272 + (i > 2 ? 6 : 0), 0.95);
   kutu(c, "#7a4e2a", 228, 284, 36, 14, 2); kut(c, "#9a6a3c", 228, 284, 36, 4); for (const [k, L] of Object.entries(YER)) { if (sur === k || !ada(g, k)) continue; const p = 0.5 + 0.5 * Math.sin(t * 3); isik(c, L[0], L[1] - 12, 26, "255,226,140", 0.25 + p * 0.3); (k === "cuval" ? cuval : kese)(c, L[0], L[1], k === "cuval" ? 1.12 : 1.15); }

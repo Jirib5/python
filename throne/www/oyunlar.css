@@ -334,3 +334,19 @@ html.saltanat #toasts .toast { pointer-events: none; }   /* bildirim altındaki 
 @keyframes muIn { 0% { transform: translateY(-120px) scale(2.1) rotate(-16deg); opacity: 0; } 62% { transform: none; opacity: 1; } 74% { transform: scale(1.12, .9); } 100% { transform: none; } }
 @keyframes muSil { 0%, 82% { opacity: 1; } 100% { opacity: 0; } } @keyframes muNefes { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .mu-m.simdi, .mu-bas, .mu-bas .mu-m { animation: none; } }
+/* Sarayın Gözü: gizli eşya ve anların sayacı (2.14.0) */
+.ye-k .ye-u { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 4px 0 12px; }
+.ye-k .ye-u > span { flex: 1 1 200px; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 2px 8px; font-size: 16px; }
+.ye-k .ye-u svg { width: 24px; height: 24px; }
+.ye-k .ye-u b { color: #f0c96a; }
+.ye-k .ye-c { grid-column: 1 / -1; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.ye-k .ye-c b { display: block; height: 100%; background: linear-gradient(90deg, #b8862e, #f4d584); }
+.ye-k .ye-l { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+@media (max-width: 560px) { .ye-k .ye-l { grid-template-columns: repeat(4, 1fr); } }
+.ye-k .ye-y { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 1px solid rgba(214, 170, 90, .28); border-radius: 10px; background: rgba(0, 0, 0, .2); }
+.ye-k .ye-y em { font-style: normal; font-size: 15px; }
+.ye-k .ye-y u { display: flex; gap: 6px; text-decoration: none; }
+.ye-k .ye-y u i { width: 10px; height: 10px; border: 1.5px solid #a88848; border-radius: 50%; }
+.ye-k .ye-y u i.an { border-radius: 2px; transform: rotate(45deg); }
+.ye-k .ye-y u i.var { background: #f0c96a; border-color: #f0c96a; }
+.ye-k .ye-y.tam { border-color: #f0c96a; background: rgba(240, 201, 106, .14); }

@@ -1,5 +1,7 @@
 // Ses masası (1.79): her ses kendi kanalından geçer (efekt, ortam, müzik). Bulunulan yerin yankısı eklenir,
 // en sonda sınırlayıcı taşmayı önler. Açma kapama da buradadır.
+import { yanki as yankiYap } from "./tini.js";
+import { iste } from "./isci.js";
 let M = null;
 // yankı: sn = sönme süresi, tiz = yankının parlaklığı (Hz), pay = ne kadar duyulur, ilk = duvarlardan ilk dönüşler [sn, güç]
 const MEKAN = {
@@ -16,16 +18,6 @@ const MEKAN = {
 const YERI = { kule: "kubbe", bogaz: "avlu", kir: "acik", gemi: "acik", lagim: "mahzen", yangin: "avlu", baslik: "acik", taht: "salon", taht_harita: "acik", sifahane: "salon", kutuphane: "salon", mutfak: "carsi", hamam: "hamam", mahzen: "mahzen", hazine: "mahzen", dehliz: "magara", sehir_sokak: "carsi", bahce: "acik", talim: "acik", okmeydani: "acik", avlu: "avlu", ahir: "carsi", baba: "salon", karagoz: "salon", gozlemevi: "salon", yemek: "salon",
   golge: "salon", huzur: "salon", sarnic: "magara", koru: "acik", cayir: "acik", meydan: "avlu", mahya: "avlu", kusatma: "acik", ordugah: "acik", gokte: "acik", damlar: "acik",
   sehir_carsi: "carsi", sehir_cami: "kubbe", sehir_han: "avlu", harita: "acik", divan: "salon", sefer: "acik", liman: "acik", gece: "avlu", sokak: "avlu", harem: "oda" };
-// yankının kendisi: sönen, giderek koyulaşan hışırtı; sağ ve sol ayrı olunca ses genişler
-function iz(ac, m) {
-  const sr = ac.sampleRate, n = Math.ceil(sr * (m.sn + .05)), b = ac.createBuffer(2, n, sr);
-  for (let k = 0; k < 2; k++) {
-    const d = b.getChannelData(k); let y = 0;
-    for (let i = 0; i < n; i++) { const t = i / sr, a = 1 - Math.exp(-2 * Math.PI * m.tiz * Math.exp(-1.6 * t / m.sn) / sr); y += ((Math.random() * 2 - 1) - y) * a; d[i] = y / Math.sqrt(a) * Math.exp(-6.9 * t / m.sn) * Math.min(1, t / .004) * .3; }
-    for (const [g, v] of m.ilk) { const j = Math.round((g + k * .0017) * sr); if (j < n) d[j] += v; }
-  }
-  return b;
-}
 const IZ = new Map();   // yankı bir kez hesaplanır; sayfadan sayfaya geçince yeniden üretilmez
 const DUZEY = { efekt: .62, ortam: .62, muzik: .62 }, GONDER = { efekt: .8, ortam: .35, muzik: 1 };
 export function miksKur(ac, acik) {
@@ -40,10 +32,15 @@ export const miks = () => M;
 export function miksSes(on) { if (M) M.ana.gain.setTargetAtTime(on ? 1 : 0, M.ac.currentTime, .05); }
 export function kanalAc(ad, on) { if (M && M[ad]) M[ad].gain.setTargetAtTime(on ? DUZEY[ad] : 0, M.ac.currentTime, .12); }
 export function kanalKapali(ad, kapali) { if (!M) return; M[ad + "_"] = !kapali; kanalAc(ad, !kapali); }
-// bulunulan yer değişince yankı yumuşakça değişir
+// bulunulan yer değişince yankı yumuşakça değişir. Yankı işçide hesaplanır; gelene kadar eski yerin yankısı sürer
+const izAl = async ad => { const { ac } = M, m = MEKAN[ad], L = await iste("yanki", ac.sampleRate, m) || yankiYap(ac.sampleRate, m), b = ac.createBuffer(2, L[0].length, ac.sampleRate); L.forEach((d, k) => b.getChannelData(k).set(d)); return b; };
 export function miksYer(yer) {
   if (!M) return; const ad = MEKAN[yer] ? yer : YERI[yer] || "oda"; if (ad === M.mek) return; M.mek = ad;
-  const { ac } = M, m = MEKAN[ad], c = ac.createConvolver(), g = ac.createGain(), t = ac.currentTime; c.normalize = true; c.buffer = IZ.get(ad) || IZ.set(ad, iz(ac, m)).get(ad); g.gain.value = 0; g.gain.setTargetAtTime(m.pay * 2.2, t, .12);
+  if (!IZ.has(ad)) IZ.set(ad, izAl(ad)); IZ.get(ad).then(b => { const tak = () => { if (M.mek === ad && M.duy !== ad) yankiTak(ad, b); }; if (M.duy && window.requestIdleCallback) requestIdleCallback(tak, { timeout: 2500 }); else tak(); }   // yankıyı takmak da ağırdır: sayfa otursun, sonra
+   , () => IZ.delete(ad));
+}
+function yankiTak(ad, b) {
+  M.duy = ad; const { ac } = M, m = MEKAN[ad], c = ac.createConvolver(), g = ac.createGain(), t = ac.currentTime; c.normalize = true; c.buffer = b; g.gain.value = 0; g.gain.setTargetAtTime(m.pay * 2.2, t, .12);
   M.gonder.connect(c); c.connect(g); g.connect(M.yanki);
   const e = M.yk; M.yk = { c, g }; if (e) { e.g.gain.setTargetAtTime(0, t, .15); setTimeout(() => { try { M.gonder.disconnect(e.c); e.c.disconnect(); e.g.disconnect(); } catch (_) { /* zaten ayrılmış */ } }, 1500); }
 }

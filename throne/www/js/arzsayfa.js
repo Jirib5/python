@@ -1,6 +1,7 @@
 // Arz Odası (2.7): dış ilişkiler sayfası. Pirinç çemberli yerküre elle döner; her devletin başkentinde bayrağı dikilidir.
 // Bayrağa dokun: küre onu önüne getirir. Tepsiden eşyayı bayrağa sürükle: hediye, ticaret, ittifak, casus, savaş ya da barış.
 // Altın ip ittifak, mavi ip ticaret, kızıl ip savaştır. Kurallar realm.js `diplo` içinde; bu dosya yalnız gösterir ve sorar.
+import { zemin as zeminBas } from "./katman.js";
 import { _t, isEN } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -97,7 +98,7 @@ const bayrakAt = (g, x, y, M) => hepsi(g).map(k => { const [a, b, z] = nok(BAS[k
 
 export function arzCiz(cv, c, w, h, t, g, ac) {
   const az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, now = performance.now(), dt = Math.min(0.05, (now - U.son) / 1000); U.son = now; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) }; if (U.sec && !(g.c[U.sec] && g.c[U.sec].alive)) U.sec = null; adim(az ? 1 : dt);
-  const p = g.player, E = U.el, sur = E && E.mov && E.k, L = hepsi(g), hd = sur ? bayrakAt(g, E.x, E.y - 8, 34) : null; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(0), 0, 0, W, H); { const e = cv.parentElement, q = e ? +e.style.getPropertyValue("--gc") || 0 : 0; if (q > 0.02) { c.globalAlpha = q; c.drawImage(arka(1), 0, 0, W, H); c.globalAlpha = 1; } } for (const x of [34, 366]) isik(c, x, 206, 80, "255,170,80", 0.4 + 0.06 * Math.sin(t * 6 + x));
+  const p = g.player, E = U.el, sur = E && E.mov && E.k, L = hepsi(g), hd = sur ? bayrakAt(g, E.x, E.y - 8, 34) : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(0), W, H); { const e = cv.parentElement, q = e ? +e.style.getPropertyValue("--gc") || 0 : 0; if (q > 0.02) { c.globalAlpha = q; zeminBas(c, arka(1), W, H); c.globalAlpha = 1; } } for (const x of [34, 366]) isik(c, x, 206, 80, "255,170,80", 0.4 + 0.06 * Math.sin(t * 6 + x));
   // pirinç çember
   c.strokeStyle = "#5a3410"; c.lineWidth = 9; c.beginPath(); c.arc(CX, CY, R + 6, Math.PI, 0); c.stroke(); c.strokeStyle = "#e0b04e"; c.lineWidth = 6; c.stroke(); c.strokeStyle = "rgba(255,244,190,.8)"; c.lineWidth = 1.2; c.beginPath(); c.arc(CX, CY, R + 7.6, Math.PI, 0); c.stroke(); for (let i = 0; i <= 36; i++) { const a = Math.PI + i * Math.PI / 36, q = i % 3 ? 4.6 : 3.4; ciz(c, "rgba(74,40,10,.8)", 0.8, [[CX + Math.cos(a) * (R + q), CY + Math.sin(a) * (R + q)], [CX + Math.cos(a) * (R + 8), CY + Math.sin(a) * (R + 8)]]); } oval(c, "#ffe9a0", CX, CY - R - 9, 4.4); oval(c, "#a8701c", CX, CY - R - 9, 2);
   const dpr = Math.min(3, window.devicePixelRatio || 1); c.drawImage(kure(g, clamp(o * dpr, 1, 3.500)), 0, 0, W, MASA + 14); c.save(); c.beginPath(); c.rect(0, 0, W, MASA); c.clip();

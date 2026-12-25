@@ -191,7 +191,7 @@ const SCREENS = {
     const qc = hooks.questCard ? hooks.questCard() : "";
     return tabs + qc
       + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Yeni görev gelince burada görünür."), "muted"), "wide chap"))
-      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide");
+      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide") + (hooks.sirKart ? hooks.sirKart() : "");
   },
   carsi() {
     const cat = R.shopCat || "kiyafet";

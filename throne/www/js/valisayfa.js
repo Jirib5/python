@@ -1,5 +1,6 @@
 // Eyalet Haritası (2.2): altı eyalet parşömen haritada yaşar. Tepsideki mührü (müfettiş, hil'at, ferman) eyalete bırakınca atlı yola çıkar.
 // Duman eşkıyayı, kalabalık şikâyeti, altın geliri, sancak valinin sadakatini gösterir. Kapıdaki köylüye dokununca gerçeği söyler. Kurallar eyalet.js'te.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { unvan } from "./ek.js";
 import { sozSure } from "./sozsure.js";
@@ -59,7 +60,7 @@ const paha = (g, k) => scaledCost(g, T[k][1]);
 
 export function valiCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), E = ensureEy(g), L = eyaletler(g), ai = monthIdx(g), az = azHareket(), o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, altin = g.c.osm.gold, gec = k => (now - (U.at[k] || -9e9)) / 1000; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) }; const D = U.el, sur = D && D.mov ? D.k : null, hd = sur ? eyAt(g, D.x, D.y) : null;
-  if (!L.includes(U.sec)) U.sec = L[0]; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(), 0, 0, W, H);
+  if (!L.includes(U.sec)) U.sec = L[0]; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(), W, H);
   // İstanbul
   { const [x, y] = IST; isik(c, x, y - 8, 30, "255,226,140", 0.5); c.save(); c.translate(x, y); c.scale(0.8, 0.8); kutu(c, "#ead8b4", -16, -10, 32, 12, 1); kubbe(c, 0, -10, 10); kubbe(c, -11, -9, 5); kubbe(c, 11, -9, 5); for (const d of [-18, 18]) minare(c, d, 2, 28); c.restore(); if (E.sey) { const e = E.sey.to === "edirne" ? [104, 84] : [160, 116]; atli(c, e[0] + Math.sin(t * 0.5) * 5, e[1], 0.95, t, 1); atli(c, e[0] - 22 + Math.sin(t * 0.5) * 5, e[1] + 4, 0.7, t + 1, 1); oval(c, "#ffd860", e[0] + Math.sin(t * 0.5) * 5, e[1] - 34, 3.4); } }
   for (const id of Object.keys(YER).sort((a, b) => YER[a][1] - YER[b][1])) { const [x, y] = YER[id], X = E.e[id]; if (!X || !L.includes(id)) continue; const r = reported(g, id), on = U.sec === id; if (sur) { const yk = yasak(g, sur, id); isik(c, x, y - 8, 44, yk ? "120,60,50" : "255,232,140", hd === id ? 0.9 : 0.4 + 0.12 * Math.sin(t * 5)); } if (on && !sur) { c.strokeStyle = "#b8323a"; c.lineWidth = 2; c.setLineDash([4, 3]); c.lineDashOffset = -t * 8; c.beginPath(); c.ellipse(x, y + 1, 35, 12, 0, 0, TAU); c.stroke(); c.setLineDash([]); }
@@ -100,7 +101,7 @@ function dokun(x, y, k) {
 
 // ============================================================ sağ taraf
 const oz = nm => { let n = 7; for (const q of nm) n = (n * 31 + q.charCodeAt(0)) % 9973; return n; }, YUZ = {};
-const yuz = x => { const v = x.v, n = oz(v.nm), e = x.k.bag < 35 ? "supheli" : x.k.duz < 40 ? "endiseli" : "gururlu", k = v.nm + e; if (YUZ[k]) return YUZ[k]; const c = document.createElement("canvas"); c.width = c.height = 112; const d = c.getContext("2d"), q = d.createRadialGradient(56, 42, 4, 56, 56, 72); q.addColorStop(0, "#c8a45a"); q.addColorStop(1, "#4a2418"); d.fillStyle = q; d.fillRect(0, 0, 112, 112); drawTalker(d, 56, 60 + 176 * 0.605, 176, "vali" + n, { t: 0.4, expr: e, look: { full: true, age: 38 + n % 24, skin: ["#e2b48e", "#d6a078", "#c98e68", "#e8c09c"][n % 4], robe: ["#3f6a4a", "#8a3a2a", "#2f5a86", "#7a4a80", "#8a6a2a"][n % 5], trim: "#e0b050", inner: "#f0e6d0", hat: "kavuk", beard: ["#2a1a10", "#5a3a20", "#8a8078", "#3a2a20"][(n >> 3) % 4], plume: null } }); return (YUZ[k] = c.toDataURL()); };
+const yuz = x => { const v = x.v, n = oz(v.nm), e = x.k.bag < 35 ? "supheli" : x.k.duz < 40 ? "endiseli" : "gururlu", k = v.nm + e; if (YUZ[k]) return YUZ[k]; const c = document.createElement("canvas"); c.width = c.height = 112; const d = c.getContext("2d"), q = d.createRadialGradient(56, 42, 4, 56, 56, 72); q.addColorStop(0, "#c8a45a"); q.addColorStop(1, "#4a2418"); d.fillStyle = q; d.fillRect(0, 0, 112, 112); drawTalker(d, 56, 60 + 176 * 0.605, 176, "vali" + n, { t: 0.4, expr: e, look: { full: true, age: 38 + n % 24, skin: ["#e2b48e", "#d6a078", "#c98e68", "#e8c09c"][n % 4], robe: ["#3f6a4a", "#8a3a2a", "#2f5a86", "#7a4a80", "#8a6a2a"][n % 5], trim: "#e0b050", inner: "#f0e6d0", hat: "kavuk", beard: ["#2a1a10", "#5a3a20", "#8a8078", "#3a2a20"][(n >> 3) % 4], plume: null } }); return (YUZ[k] = c.toDataURL("image/jpeg", 0.92)); };
 export function valiSayfa(g) {
   const E = ensureEy(g), L = eyaletler(g), ai = monthIdx(g); if (!L.includes(U.sec)) U.sec = L[0]; const id = U.sec, x = E.e[id], r = reported(g, id), y = Math.floor((ai - x.v.since) / 12), gor = r.src === "muf", ky = 24 - (ai - E.seyAt), sy = E.sey || ky > 0 || (g.court.pad && g.court.pad.sefer) || g.c.osm.gold < scaledCost(g, 6), az = ai - x.azlAt < 6;
   const cub = (s, ad, v, kt) => `<div class="al-o${kt ? " az" : ""}">${simgeSvg(s)}<span>${esc(ad)}</span><i style="--k:${Math.round(v)}%"></i></div>`;

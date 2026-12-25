@@ -1,4 +1,5 @@
 // Yeniçeri Ocağı sayfası (1.88): kışla avlusu, ortada kazan. Kurallar ocak.js'te; burada yalnız sahne, çorba ve düğmeler var.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, fmtN } from "./realm.js";
@@ -38,14 +39,14 @@ function arka(kot) {
 function sancak(c, x, d, t) { c.save(); c.translate(x, 46); c.scale(d, 1); for (const [y, r] of [[0, "#c8242e"], [17, "#e8b830"]]) { c.fillStyle = r; c.beginPath(); c.moveTo(2, y); for (let i = 0; i <= 10; i++) c.lineTo(2 + i * 5.2, y + Math.sin(t * 4 - i * 0.7) * i * 0.35); for (let i = 10; i >= 0; i--) c.lineTo(2 + i * 5.2, y + 17 + Math.sin(t * 4 - i * 0.7) * i * 0.35); c.fill(); } const w = Math.sin(t * 4 - 3) * 1.6; c.strokeStyle = "#fff4d0"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(20, 11 + w); c.lineTo(28, 17 + w); c.moveTo(20, 25 + w); c.lineTo(28, 17 + w); c.lineTo(36, 9 + w); c.moveTo(28, 17 + w); c.lineTo(36, 25 + w); c.stroke(); c.restore(); }
 function nefer(c, x, y, i, t, kot, now) {
   const a = (now - U.ates - i * 110) / 1000, dav = now - U.davul < 1800, kalk = a > -0.3 && a < 1.5 ? k01((a + 0.3) / 0.25) * (1 - k01((a - 1.1) / 0.4)) : 0, afi = now - U.afiyet < 3600;
-  person(c, x, y, 84, { act: afi ? "talk" : kot ? "talk" : "stand", say: kot && !afi ? Math.sin(t * 2 + i * 2) > 0 : false, t: t + i, dir: i < 4 ? 1 : -1, hat: "bork", robe: ["#8a2430", "#2a4a7a", "#2a6a4a"][i % 3], sash: "#e8c050", seed: i, kal: 1 });
+  person(c, x, y, 84, { act: afi ? "talk" : kot ? "talk" : "stand", say: kot && !afi ? Math.sin(t * 2 + i * 2) > 0 : false, t: t + i, dir: i < 4 ? 1 : -1, hat: "bork", robe: ["#8a2430", "#2a4a7a", "#2a6a4a"][i % 3], sash: "#e8c050", seed: i, kal: 1, yav: "oc" + i + (y < 210 ? "a" : "") });
   const bob = dav ? Math.abs(Math.sin(now / 110 + i)) * 2 : 0, q = -1.35 + (kot ? 0.35 * Math.sin(t * 3 + i) : 0) * 0.4 + kalk * (i < 4 ? 0.35 : -0.35) , bx = x + (i < 4 ? 9 : -9), by = y - 34 - bob - kalk * 12; c.save(); c.translate(bx, by); c.rotate(i < 4 ? q + 0.0 : -Math.PI - q); if (afi) { c.restore(); kutu(c, "#e8c050", x + (i < 4 ? 5 : -15), y - 44 - Math.abs(Math.sin(t * 3 + i)) * 8, 10, 5, 2.5); return; }
   kutu(c, "#6a3a1a", -14, -2.4, 26, 5, 2); kutu(c, "#5a6068", 6, -1.8, 34, 2.8, 1); kut(c, "#e8c050", 10, -2.4, 2, 4.4); if (a > 0 && a < 0.14) { isik(c, 44, 0, 20, "255,200,90", 0.9); oval(c, "#fff2b0", 46, 0, 9, 4); }
   if (a > 0 && a < 1.5) for (let k = 0; k < 6; k++) { const u = a / 1.5; oval(c, `rgba(236,230,222,${(1 - u) * 0.55})`, 48 + u * 30 + has(k + i) * 14, (has(k * 3 + i) - 0.5) * 26 * u - u * 5, 5 + u * 13, 5 + u * 11); } c.restore();
 }
 export function kislaCiz(cv, c, w, h, t, g, ac) {
   const O = ensureOcak(g), now = performance.now(), kot = O.moral < 30; if (azHareket()) t = 1.3;
-  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s; U.m = { s, ox, oy }; c.save(); c.translate(ox, oy); c.scale(s, s); c.drawImage(arka(kot), 0, 0, W, H); sancak(c, 22, 1, t); sancak(c, 378, -1, t);
+  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s; U.m = { s, ox, oy }; c.save(); c.translate(ox, oy); c.scale(s, s); zeminBas(c, arka(kot), W, H); sancak(c, 22, 1, t); sancak(c, 378, -1, t);
   for (let i = 0; i < 8; i++) if (i !== 3 && i !== 4) nefer(c, 30 + i * 48.5, 226 - Math.abs(i - 3.5) * 1.5, i, t, kot, now); nefer(c, 158, 206, 3, t, kot, now); nefer(c, 242, 206, 4, t, kot, now);
   // ateş ve kazan
   const pis = O.corAt === monthIdx(g), al = k01(U.don / TUR); isik(c, KX, 270, 100, "255,130,40", 0.4 + Math.sin(t * 6) * 0.06); for (const [x, q] of [[-24, 0.25], [0, -0.1], [24, -0.3]]) { c.save(); c.translate(KX + x, 288); c.rotate(q); kutu(c, "#6a3a1c", -20, -4, 40, 8, 4); oval(c, "#d8a060", 20, 0, 2.4, 4); c.restore(); } for (let i = 0; i < 9; i++) { const x = KX - 40 + i * 10, b = 17 + 7 * Math.abs(Math.sin(t * 7 + i * 1.9)); oval(c, ["#e0401c", "#f88a28", "#ffd860"][i % 3], x, 284 - b * 0.7, 6, b); }
