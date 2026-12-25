@@ -1,4 +1,5 @@
 // Hazine sayfası (1.87): solda yaşayan hazine odası, sağda yüzü değişen vergiler. Hesap realm.js finance'ta, kurallar court.js'te.
+import { zemin as zeminBas, seyrek } from "./katman.js";
 import { _t, isEN } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
@@ -24,7 +25,7 @@ const LOOK = {
 const DEFTER = { full: true, skin: "#dcae8c", robe: "#2a4a3a", trim: "#d8b060", inner: "#ece2cc", hat: "kallavi", beard: "#e2ded4", beardLen: 0.8, age: 60 };
 const YUZ = {};
 export const kasaYuz = (id, r, def) => { const v = satTarget(r, def), e = v >= 66 ? "mutlu" : v >= 48 ? "sakin" : v >= 26 ? "endiseli" : "ofkeli", a = id + e; if (YUZ[a]) return YUZ[a];
-  const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72), R = { mutlu: ["#7ab87a", "#1e4a34"], sakin: ["#d8a85a", "#5a3218"], endiseli: ["#d8843a", "#5a2010"], ofkeli: ["#e0503a", "#5a0c10"] }[e]; q.addColorStop(0, R[0]); q.addColorStop(1, R[1]); x.fillStyle = q; x.fillRect(0, 0, 112, 112); const s = 196; drawTalker(x, 56, 63 + s * 0.605, s, "sen", { t: 0.4, expr: e, look: { full: true, ...LOOK[id] } }); return (YUZ[a] = c.toDataURL()); };
+  const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72), R = { mutlu: ["#7ab87a", "#1e4a34"], sakin: ["#d8a85a", "#5a3218"], endiseli: ["#d8843a", "#5a2010"], ofkeli: ["#e0503a", "#5a0c10"] }[e]; q.addColorStop(0, R[0]); q.addColorStop(1, R[1]); x.fillStyle = q; x.fillRect(0, 0, 112, 112); const s = 196; drawTalker(x, 56, 63 + s * 0.605, s, "sen", { t: 0.4, expr: e, look: { full: true, ...LOOK[id] } }); return (YUZ[a] = c.toDataURL("image/jpeg", 0.92)); };
 
 // ============================================================ hazine odası
 const kut = (c, r, x, y, w, h) => { c.fillStyle = r; c.fillRect(x, y, w, h); };
@@ -58,7 +59,7 @@ function yigin(k) {   // altın yığını: boy değişmedikçe bir kez çizilir
   YIG = { key, cv }; return cv;
 }
 function hamal(c, x, y, dir, t, yuk, seed, robe) {
-  person(c, x, y, 82, { act: "walk", t, dir, seed, robe, hat: seed % 2 ? "takke" : "sarik", beard: "#3a2414", kal: 1 }); if (!yuk) return;
+  person(c, x, y, 82, { act: "walk", t, dir, seed, robe, hat: seed % 2 ? "takke" : "sarik", beard: "#3a2414", kal: 1, yav: "ks" + seed }); if (!yuk) return;
   const b = Math.abs(Math.sin(t * 6.5 + seed)) * 1.5; c.save(); c.translate(x - dir * 10, y - 60 - b); c.rotate(-dir * 0.25); oval(c, "#a87a42", 0, 0, 12, 15); oval(c, "#d0a062", -2, -2, 9, 12); kut(c, "#7a4a1e", -5, -17, 10, 4); oval(c, "#d0a062", 0, -19, 6, 3.4); oval(c, "#e8b030", 0, 1, 4.6, 4.6); oval(c, "#ffe48a", -0.6, 0.4, 3, 3); c.restore();
 }
 function fare(c, x, y, dir, t, para) {
@@ -69,7 +70,7 @@ const levha = (c, x, y, s, r) => { c.font = "700 17px Cormorant Garamond, Georgi
 const fareSay = g => { const r = g.court.rusvet || 0; return r < 12 ? 0 : r < 35 ? 1 : r < 60 ? 2 : 3; };
 export function kasaCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), D = hesap(g), gold = g.c[g.player].gold; if (azHareket()) t = 1.7;
-  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, F: [] }).F; c.save(); c.translate(ox, oy); c.scale(s, s); c.drawImage(arka(), 0, 0, W, H);
+  const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, F: [] }).F; c.save(); c.translate(ox, oy); c.scale(s, s); zeminBas(c, arka(), W, H);
   const al = 0.8 + 0.2 * Math.sin(t * 7) * Math.sin(t * 3.1); for (const x of [118, 282]) { isik(c, x, 92, 80, "255,170,70", 0.34 * al); kutu(c, "#3a2018", x - 3, 100, 6, 20, 2); oval(c, "#c8923a", x, 101, 8, 3.4); for (let i = 0; i < 3; i++) oval(c, ["#e8481c", "#f8a030", "#ffe48a"][i], x + Math.sin(t * 8 + i + x) * 1.4, 92 - i * -2, 5.6 - i * 1.6, 11 - i * 3 + Math.sin(t * 11 + x) * 1.4); }
   const n1 = clamp(Math.round(D.gel / Math.max(D.gel, D.gid, 1) * 3), 1, 3), n2 = clamp(Math.round(D.gid / Math.max(D.gel, D.gid, 1) * 3), 1, 3);
   const yol = (i, n, k) => { const u = (t * 0.075 + i / n + k * 0.13) % 1; return u < 0.5 ? [u * 2, 1] : [2 - u * 2, 0]; };
@@ -79,7 +80,7 @@ export function kasaCiz(cv, c, w, h, t, g, ac) {
   const k = boyu(gold); if (k > 0) { isik(c, 200, 232 - k * 40, 70 + k * 80, "255,200,80", 0.2 + k * 0.25); c.drawImage(yigin(k), 70, 110, 260, 170); const wY = 34 + k * 84, hY = 10 + k * 106; for (let i = 0; i < 9; i++) { const u = (t * 0.5 + has(i)) % 1, a = Math.sin(u * Math.PI), q = Math.floor(t * 0.5 + has(i)), y = has(i * 5 + q), x = 200 + (has(i * 9 + q) * 2 - 1) * wY * (1 - y) * 0.8, Y = 268 - y * hY; ciz(c, `rgba(255,252,220,${a})`, 1.2, [[x - 5 * a, Y], [x + 5 * a, Y]]); ciz(c, `rgba(255,252,220,${a})`, 1.2, [[x, Y - 6 * a], [x, Y + 6 * a]]); } }
   else { for (const [x, y] of [[176, 272], [214, 276], [240, 268]]) { oval(c, "#9a5e10", x, y + 1.5, 6, 3); oval(c, "#f4c040", x, y, 6, 3); } c.strokeStyle = "rgba(230,220,220,.35)"; c.lineWidth = 0.8; for (let r = 8; r < 44; r += 9) { c.beginPath(); c.arc(146, 48, r, 0, Math.PI / 2); c.stroke(); } }
   // defterdar ve terazisi: gelir ağırsa sol kefe iner
-  drawTalker(c, 330, 292, 104, "sen", { look: DEFTER, t, dir: -1, expr: D.net < 0 ? "endiseli" : now - U.tart < 2000 ? "mutlu" : "sakin", seed: 4 }); kutu(c, dusey(c, ["#8a4a22", "#4a2210"], 272, 300), 276, 274, 118, 30, 4); kut(c, "#e8c67a", 276, 276, 118, 2);
+  { const e = D.net < 0 ? "endiseli" : now - U.tart < 2000 ? "mutlu" : "sakin"; seyrek(c, "ksdefter", 330, 292, [94, 146, 94, 12], e, c => drawTalker(c, 0, 0, 104, "sen", { look: DEFTER, t, dir: -1, expr: e, seed: 4 })); } kutu(c, dusey(c, ["#8a4a22", "#4a2210"], 272, 300), 276, 274, 118, 30, 4); kut(c, "#e8c67a", 276, 276, 118, 2);
   const eg = clamp(D.net / Math.max(40, D.gel) * 1.2, -0.38, 0.38) + Math.sin(t * 1.4) * 0.03 + (now - U.tart < 1600 ? Math.sin((now - U.tart) / 90) * 0.24 * (1 - (now - U.tart) / 1600) : 0); c.save(); c.translate(288, 274); ciz(c, "#e8c050", 3, [[0, 0], [0, -46]]); oval(c, "#e8c050", 0, 0, 11, 3); oval(c, "#ffe48a", 0, -48, 3.4, 3.4); for (const d of [-1, 1]) { const x = d * 25 * Math.cos(eg), y = -44 - d * 25 * Math.sin(eg); ciz(c, "#e8c050", 2.4, [[0, -44], [x, y]]); ciz(c, "#c89a3a", 0.8, [[x, y], [x - 9, y + 20]]); ciz(c, "#c89a3a", 0.8, [[x, y], [x + 9, y + 20]]); oval(c, "#e8b030", x, y + 21, 11, 3.6); for (let i = 0; i < 3; i++) oval(c, d < 0 ? "#ffd860" : "#c8483c", x - 5 + i * 5, y + 18 - (i % 2) * 2.4, 3.4, 2.6); } c.restore();
   // fareler: rüşvet büyüdükçe çoğalır, altın kaçırır
   const kac = (now - U.kac) / 1000, nf = fareSay(g); if (kac < 1.1) { for (let i = 0; i < Math.max(1, nf); i++) fare(c, U.kx - kac * 260 - i * 22, 288 - i * 7, -1, t * 2, 0); }

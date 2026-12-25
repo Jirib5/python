@@ -8,11 +8,12 @@ import { SON, archPath } from "./flat.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
 import { simgeSvg } from "./simge.js";
-import { TRAITS } from "./config.js";
+import { TRAITS, PLACES } from "./config.js";
 import { toast } from "./ui.js";
 import { callout } from "./callout.js";
 import { oval, cizgi, yol, kuslar, sacil, duman, isik, nota } from "./dokun.js";
 import { SAHNE } from "./life.js";
+import { yanCiz, yanDokun, yanOyna, yanSay, YAN_SAY, YER_AN } from "./yeran.js";
 
 const TAU = Math.PI * 2;
 const z = (c, x, y, k, f) => { c.save(); c.translate(x, y); c.scale(k, k); f(c); c.restore(); };
@@ -83,7 +84,8 @@ const kayit = () => S.w.kesif || (S.w.kesif = {});
 const say = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1);
 export const kesifSay = () => Object.values((S && S.w.kesif) || {}).reduce((a, m) => a + say(m), 0);
 export const kesifTop = () => Object.keys(Y).length * 3;
-export const yerOyna = () => D.i >= 0 && performance.now() - D.at < 2500;
+const oynar = () => D.i >= 0 && performance.now() - D.at < 2500;
+export const yerOyna = () => oynar() || yanOyna();
 export const YER_TEST = Y;
 
 // drawArt'tan sonra: dokunulan eşya canlanır, bulunmamış olanlar usulca parlar
@@ -91,8 +93,9 @@ export function yerCiz(c, id) {
   const L = Y[id], M = SON.M; if (!L) { D.yer = null; return; } if (!M || SON.id !== id) return;
   const now = performance.now(), m = kayit()[id] || 0; if (D.yer !== id) { D.yer = id; D.i = -1; }
   c.save(); c.translate(M.ox, M.oy); c.scale(M.s, M.s);
-  if (yerOyna()) { c.save(); L[D.i][4](c, (now - D.at) / 1000); c.restore(); }
+  if (oynar()) { c.save(); L[D.i][4](c, (now - D.at) / 1000); c.restore(); }
   else L.forEach((o, i) => { if (m >> i & 1) return; const q = ((now / 1000 + i * 1.1) % 3.3) / 1.1; if (q > 1) return; const r = 9 + q * 20 / Math.max(0.35, M.s) * 0.5; c.strokeStyle = `rgba(255,238,180,${0.85 * (1 - q)})`; c.lineWidth = 3.4; c.beginPath(); c.arc(o[0], o[1], r, 0, TAU); c.stroke(); for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.78; oval(c, `rgba(255,248,214,${1 - q})`, o[0] + Math.cos(a) * r * 1.35, o[1] + Math.sin(a) * r * 1.35, 3, 3); } });
+  const sc = R.scene; yanCiz(c, id, oynar() || !!(R.hold || (sc && (sc.busy || sc.anim)) || SAHNE.sus || document.querySelector("#callout:not([hidden]), #modal:not([hidden])")));
   c.restore();
 }
 // iş, konuşma ya da küçük oyun sürerken söz çekilir (üst yazıyı örtmesin)
@@ -106,6 +109,7 @@ function soz(t, yeni) {
 export function yerDokun(ev) {
   const sc = R.scene, id = sc && sc.life, L = Y[id], M = SON.M; if (!L || !M || SON.id !== id || sc.anim || sc.busy) return false;
   const b = $("art").getBoundingClientRect(), x = (ev.clientX - b.left - M.ox) / M.s, y = (ev.clientY - b.top - M.oy) / M.s;
+  const an = yanDokun(x, y); if (an) { if (an.soz) soz(an.yeni ? `${an.soz} · ${an.n}/${YAN_SAY}` : an.soz, an.yeni); return true; }
   const once = kayit()[id] || 0;   // bulunan eşya bir daha oynamaz: her sır bir kez
   const i = L.map((o, i) => [i, Math.hypot(o[0] - x, o[1] - y) / o[2]]).filter(a => a[1] < 1 && !(once >> a[0] & 1)).sort((a, b) => a[1] - b[1]).map(a => a[0])[0]; if (i == null) return false;
   const K = kayit(), o = L[i]; D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at;
@@ -118,3 +122,10 @@ function tamam(id) {
   if (hep) setTimeout(() => callout({ key: "kesif_hep", kind: "gold", kicker: _t("Sarayın Gözü"), title: _t("Sarayın bütün sırlarını buldun"), text: _t("Artık hiçbir gölge senden saklanamaz."), sound: "gorev" }), 2600);
   if (hooks.render) hooks.render();
 }
+// Görevler sekmesinde küçük sayaç: yer yer kaç sır, hangi anlar. İlk bulguya kadar görünmez.
+hooks.sirKart = () => {
+  if (!S || (!kesifSay() && !yanSay())) return "";
+  const k = kayit(), a = (S.w.anlar || {}).g || {}, cubuk = (n, t) => `<i class="ye-c"><b style="width:${Math.round(n / t * 100)}%"></b></i>`;
+  const yer = Object.keys(Y).map(id => { const n = say(k[id] || 0), g = Object.keys(YER_AN).filter(x => (YER_AN[x].yerde || x) === id), v = g.filter(x => a[x]).length, tam = n === 3 && v === g.length; return `<span class="ye-y${tam ? " tam" : ""}"><em>${esc(PLACES[id] ? PLACES[id].short : id)}</em><u>${[0, 1, 2].map(i => `<i class="${i < n ? "var" : ""}"></i>`).join("")}${g.map((x, i) => `<i class="an ${i < v ? "var" : ""}"></i>`).join("")}</u></span>`; }).join("");
+  return `<div class="card wide ye-k"><h3>${esc(_t("Sarayın Gözü"))}</h3><div class="ye-u"><span>${simgeSvg("goz")}${esc(_t("Gizli eşya"))} <b>${kesifSay()}/${kesifTop()}</b>${cubuk(kesifSay(), kesifTop())}</span><span>${simgeSvg("sir")}${esc(_t("Yaşanan an"))} <b>${yanSay()}/${YAN_SAY}</b>${cubuk(yanSay(), YAN_SAY)}</span></div><div class="ye-l">${yer}</div></div>`;
+};

@@ -201,3 +201,14 @@ export const SES = {
 SES.taskoy = SES.wood;
 // küçük hoparlör için üst perde katılan kalın sesler ve ne kadar
 export const KALIN = { adimtahta: .9, kapikapan: 1.3, havan: 1.1, gok: .9, top: 1.1, kurek: .4, wood2: .5, hazbir: .6, davul: .5, kos: .5, toll: .7 };
+// yankı: sönen, giderek koyulaşan hışırtı; sağ ve sol ayrı olunca ses genişler. m: { sn sönme, tiz parlaklık (Hz), ilk [[sn, güç]] }
+export function yanki(sr, m) {
+  const n = Math.ceil(sr * (m.sn + .05)), L = [];
+  for (let k = 0; k < 2; k++) {
+    const d = new Float32Array(n); let y = 0, a = 0, s = 0, kok = 1; const son = Math.exp(-6.9 / m.sn / sr); let e = 1;
+    for (let i = 0; i < n; i++) { if ((i & 31) === 0) { a = 1 - Math.exp(-2 * Math.PI * m.tiz * Math.exp(-1.6 * i / sr / m.sn) / sr); kok = Math.sqrt(a); } y += ((Math.random() * 2 - 1) - y) * a; s = i / sr / .004; d[i] = y / kok * e * (s < 1 ? s : 1) * .3; e *= son; }
+    for (const [g, v] of m.ilk) { const j = Math.round((g + k * .0017) * sr); if (j < n) d[j] += v; }
+    L.push(d);
+  }
+  return L;
+}

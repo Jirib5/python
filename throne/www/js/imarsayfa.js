@@ -22,7 +22,7 @@ const MIMAR = {
 const YUZ = {};
 function yuz(g, k) {
   const a = k + (k === "usta" ? usta(g) : ""); if (YUZ[a]) return YUZ[a]; const c = document.createElement("canvas"); c.width = c.height = 132; const x = c.getContext("2d"), q = x.createRadialGradient(66, 50, 4, 66, 66, 84); q.addColorStop(0, "#b87a3a"); q.addColorStop(1, "#4a1a16"); x.fillStyle = q; x.fillRect(0, 0, 132, 132); const s = 226;
-  drawTalker(x, 66, 74 + s * 0.605, s, "sen", { t: 0.4, look: { full: true, mustache: true, skin: "#d8a67e", ...MIMAR[k].look(g) } }); return (YUZ[a] = c.toDataURL());
+  drawTalker(x, 66, 74 + s * 0.605, s, "sen", { t: 0.4, look: { full: true, mustache: true, skin: "#d8a67e", ...MIMAR[k].look(g) } }); return (YUZ[a] = c.toDataURL("image/jpeg", 0.92));
 }
 const pul = (n, is) => `<em class="im-pul">${[1, 2, 3].map(i => `<u class="${i <= n ? "on" : i === n + 1 && is ? "is" : ""}"></u>`).join("")}</em>`;
 

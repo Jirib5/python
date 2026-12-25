@@ -1,5 +1,6 @@
 // Tophâne-i Amire (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
 // Körüğe basınca ocak kızar, sıradaki iş ucuzlar. Topa dokununca karşı sırta ateş eder. Kurallar court.js'te (upgradeTech, korukBas).
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -51,7 +52,7 @@ const isAt = (x, y) => { let b = null, m = 58; for (const k of IS) { const r = M
 
 export function tophaneCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(), az = azHareket(), T = g.court.tech, o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o, gec = k => (now - (U.at[k] || -9e9)) / 1000, altin = g.c.osm.gold, kz = g.court.koruk ? 1 : U.bas / 6; if (az) t = 1.3; U.m = { s: o, ox, oy, g, ac, sol: Math.max(0, -ox / o), sag: Math.min(W, (w - ox) / o) };
-  const E = U.el, sur = E && E.mov ? E : null, hd = sur ? isAt(E.x, E.y) : null; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(), 0, 0, W, H);
+  const E = U.el, sur = E && E.mov ? E : null, hd = sur ? isAt(E.x, E.y) : null; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(), W, H);
   // ateş
   isik(c, OCAK[0], OCAK[1] + 12, 60 + kz * 40, "255,140,40", 0.45 + kz * 0.25 + 0.08 * Math.sin(t * 8)); for (let i = 0; i < 7; i++) { const x = 34 + i * 8, b = 14 + kz * 14 + Math.sin(t * 7 + i * 2.1) * 5 + (3 - Math.abs(i - 3)) * 5; cokgen(c, ["#e8501e", "#ff8a2a", "#e8501e"][i % 3], [[x - 8, 180], [x + Math.sin(t * 6 + i) * 3, 180 - b], [x + 8, 180]]); } for (let i = 0; i < 5; i++) { const x = 42 + i * 8; cokgen(c, kz > 0.9 ? "#fff6c8" : "#ffd45a", [[x - 5, 180], [x + Math.sin(t * 8 + i) * 2, 170 - Math.abs(Math.sin(t * 5 + i)) * 8 - kz * 8], [x + 5, 180]]); }
   if (!az) for (let i = 0; i < 6 + kz * 10; i++) { const u = (t * (0.25 + has(i) * 0.3) + has(i * 7)) % 1; oval(c, `rgba(255,${190 - Math.round(u * 90)},80,${1 - u})`, 40 + has(i * 3) * 40 + Math.sin(u * 6 + i) * 9, 160 - u * 120, 1.3); }

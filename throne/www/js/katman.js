@@ -12,3 +12,22 @@ export function katman(yuva, ctx, w, h, anahtar, ciz) {
 let dokunus = -9e9; const isaret = () => { dokunus = performance.now(); };
 if (typeof window !== "undefined") for (const e of ["pointerdown", "pointermove", "wheel", "keydown"]) window.addEventListener(e, isaret, { capture: true, passive: true });
 export const sakin = now => now - dokunus > 1200;
+// Büyük hazırlanmış arka resim (3 kat keskin) her karede küçültülmesin: ekrandaki boyunda bir kopyası tutulur (2.14.0).
+const KOPYA = new WeakMap();
+export function zemin(c, src, W, H) {
+  const m = c.getTransform(), w = Math.round(W * m.a), h = Math.round(H * m.d); if (m.b || m.c || w < 2 || h < 2 || w >= src.width) { c.drawImage(src, 0, 0, W, H); return; }
+  let k = KOPYA.get(src); if (!k || k.width !== w || k.height !== h) { k = document.createElement("canvas"); k.width = w; k.height = h; const x = k.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h); KOPYA.set(src, k); }
+  c.drawImage(k, 0, 0, W, H);
+}
+// Seyrek tazelenen parça (2.14.0): duran kişi gibi az kıpırdayan ağır bir çizim kendi tuvalinde saniyede on iki kez yenilenir, yeri her karede kayar.
+//  ad: sahnede tek; (x, y): çizimin dayanağı; g: [sol, üst, sağ, alt] dayanaktan taşma payı; an değişince hemen yenilenir. Yavaş telefonda bir karede en çok dörtte biri yenilenir.
+const PARCA = new Map(); let saat = -1, say = 0, kareNo = 0, enSon = 1;
+export function seyrek(ctx, ad, x, y, g, an, ciz, ara = 80) {
+  const m = ctx.getTransform(), k = Math.ceil(Math.hypot(m.a, m.b) * 4) / 4, w = g[0] + g[2], h = g[1] + g[3], W = Math.ceil(w * k), H = Math.ceil(h * k); if (W * H > 640000 || W < 2) { ctx.save(); ctx.translate(x, y); ciz(ctx); ctx.restore(); return; }
+  const z = document.timeline.currentTime; if (z !== saat) { saat = z; enSon = say || 1; say = 0; kareNo++; } say++;
+  let q = PARCA.get(ad); if (!q) { if (PARCA.size > 60) PARCA.clear(); PARCA.set(ad, q = { cv: document.createElement("canvas"), an: null, at: 0, no: 0 }); } const now = performance.now(), a = an + "|" + k;
+  if (q.an !== a || (now - q.at > ara && kareNo - q.no >= Math.ceil(enSon / 4))) {
+    const v = q.cv; if (v.width !== W || v.height !== H) { v.width = W; v.height = H; } const c = v.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.scale(k, k); c.translate(g[0], g[1]); ciz(c); q.an = a; q.at = now; q.no = kareNo;
+  }
+  ctx.drawImage(q.cv, x - g[0], y - g[1], W / k, H / k);
+}

@@ -1,17 +1,17 @@
 // Seslendirici (1.79): tini.js ve doku.js'in hesapladığı sesleri çalar. Her ses bir kez üretilir, birkaç çeşidi saklanır,
 // çalarken perdesi azıcık oynar; böylece aynı ses üst üste gelince makine gibi duyulmaz.
-import { SES, SR, duzey, dolgun, KALIN } from "./tini.js";
-import { DOKU, OLAY } from "./doku.js";
+import { SR } from "./tini.js";
+import { DOKU, dokuYap, sesTarif as bul, sesYap as yap } from "./doku.js";
+import { iste, isciVar } from "./isci.js";
 import { miks } from "./miks.js";
 import { isEN } from "./i18n.js";
 
 const HAZ = new Map(), SON = new Map(); let acik = 0;
 const tampon = (ac, d) => { const b = ac.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; };
-const bul = ad => SES[ad] || OLAY[ad], yap = (ad, L, arg) => { const d = L[2](arg); return duzey(KALIN[ad] ? dolgun(d, KALIN[ad]) : d, 1); };
 function cesit(ac, ad, arg) {
-  const L = bul(ad), kac = L[0]; if (!kac) return tampon(ac, yap(ad, L, arg));
+  const L = bul(ad), kac = L[0]; if (!kac) return tampon(ac, yap(ad, arg));
   let H = HAZ.get(ad); if (!H) HAZ.set(ad, H = []); let i = Math.floor(Math.random() * kac); if (kac > 1 && i === SON.get(ad)) i = (i + 1) % kac; SON.set(ad, i);
-  if (H.length < kac && !H[i]) { i = H.length; H.push(tampon(ac, yap(ad, L, arg))); } return H[i];
+  if (H.length < kac && !H[i]) { if (H.length && arg === undefined && isciVar()) { hazirla(ac, ad, H, kac); return H[i % H.length]; } i = H.length; H.push(tampon(ac, yap(ad, arg))); } return H[i];
 }
 // uzaktan gelen ses kısılır, tizini kaybeder, yankısı artar (uzak 0–1)
 function gonder(M, b, g0, { hiz = 1, yan = 0, uzak = 0, kanal = "efekt", when = 0 }) {
@@ -33,13 +33,20 @@ export function caldir(d, sr, { v = 1, ...o } = {}) { const M = miks(); if (!M |
 const IS = []; let is_ = 0;
 const adim = () => { const t = performance.now(); while (IS.length && performance.now() - t < 6) { let b = true; try { b = IS[0][0].next().done; } catch (e) { b = true; } if (b) IS.shift()[1](); } is_ = IS.length ? setTimeout(adim, document.hidden ? 200 : 20) : 0; };
 export const dilimle = g => new Promise(r => { IS.push([g, r]); if (!is_) is_ = setTimeout(adim, 0); });
-// oyun açılınca gerekecek sesleri önceden hazırla
-export function isit(...L) { const M = miks(); if (!M) return; dilimle((function* () { for (const ad of L) { const K = bul(ad); if (!K || !K[0]) continue; let H = HAZ.get(ad); if (!H) HAZ.set(ad, H = []); while (H.length < K[0]) { H.push(tampon(M.ac, yap(ad, K))); yield; } } })()); }
+// eksik çeşitleri işçide üretip yerine koyar; aynı ses için iki kez iş açılmaz
+const YOLDA = new Set();
+async function hazirla(ac, ad, H, kac) { if (YOLDA.has(ad)) return; YOLDA.add(ad); try { while (H.length < kac) { const d = await iste("ses", ad); if (!d) break; if (H.length < kac) H.push(tampon(ac, d)); } } finally { YOLDA.delete(ad); } }
+// gerekecek sesleri önceden hazırla
+export function isit(...L) {
+  const M = miks(); if (!M) return; const E = L.filter(ad => { const K = bul(ad); if (!K || !K[0]) return false; if (!HAZ.has(ad)) HAZ.set(ad, []); return HAZ.get(ad).length < K[0]; }); if (!E.length) return;
+  if (isciVar()) { E.forEach(ad => hazirla(M.ac, ad, HAZ.get(ad), bul(ad)[0])); return; }
+  dilimle((function* () { for (const ad of E) { const H = HAZ.get(ad), n = bul(ad)[0]; while (H.length < n) { H.push(tampon(M.ac, yap(ad))); yield; } } })());
+}
 
 const DON = new Map();
 async function doku(ad) {
   const M = miks(), an = ad === "kalabalik" ? ad + isEN : ad; if (DON.has(an)) return DON.get(an);
-  const p = (async () => { const d = new Float32Array(Math.round(DOKU[ad][0] * SR)); await dilimle(DOKU[ad][1](d, isEN)); let e = 0; for (const v of d) e += v * v; const k = .1 / Math.sqrt(e / d.length || 1); for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * k)); return tampon(M.ac, d); })();
+  const p = (async () => { let d = await iste("doku", ad, isEN); if (!d) await dilimle((function* () { d = yield* dokuYap(ad, isEN); })()); return tampon(M.ac, d); })();
   DON.set(an, p); if (DON.size > 12) DON.delete(DON.keys().next().value); return p;
 }
 // dönen arka plan sesi: aynı doku iki kulağa ayrı yerinden verilir, geniş duyulur. Dönen nesne: { kis(v), dur(sn) }

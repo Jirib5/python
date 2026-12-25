@@ -1,4 +1,5 @@
 // Aile sayfası (1.86): solda yaşayan harem odası, sağda dokunduğun kişi. Kurallar harem.js ve kizlar.js'te.
+import { zemin as zeminBas, seyrek } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, sayi } from "./util.js";
@@ -32,7 +33,7 @@ function yuz(p) {
   const a = p.id + p.ad + (p.look ? p.look.age + "" + !!p.look.beard : ""); if (YUZ[a]) return YUZ[a];
   const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), q = x.createRadialGradient(64, 48, 4, 64, 64, 82); q.addColorStop(0, "#b8683a"); q.addColorStop(1, "#4a1220"); x.fillStyle = q; x.fillRect(0, 0, 128, 128);
   if (p.a != null && p.a < 3) bebekCiz(x, 64, 74, 92, 0, 0); else { const s = 222; drawTalker(x, 64, 72 + s * 0.605, s, p.talker, { t: 0.4, look: p.look, expr: "mutlu" }); }
-  return (YUZ[a] = c.toDataURL());
+  return (YUZ[a] = c.toDataURL("image/jpeg", 0.92));
 }
 const duygu = s => s >= 72 ? "mutlu" : s >= 45 ? "sakin" : s >= 28 ? "endiseli" : "ofkeli";
 
@@ -121,7 +122,7 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   const Hr = ensureHarem(g), L = kisiler(g); if (!Hr) return; const now = performance.now(), hz = Hr.huzur, bol = ["az", "olagan", "bol"].indexOf(Hr.masraf), O = U.oyun; if (azHareket()) t = 1;
   if (!L.some(p => p.id === U.sec)) U.sec = (L[0] || {}).id;
   const s = Math.max(w / W, h / H), ox = (w - W * s) / 2, oy = h - H * s, B = (U.m = { s, ox, oy, L: [] }).L, c = c0; c.save(); c.translate(ox, oy); c.scale(s, s);
-  c.drawImage(arka(hz, bol).cv, 0, 0, W, H);
+  zeminBas(c, arka(hz, bol).cv, W, H);
   const uz = L.filter(p => p.k && !evde(g, p.k)), ev = L.filter(p => p.k && evde(g, p.k)), kucuk = ev.filter(p => p.a < 3), cocuk = ev.filter(p => p.a >= 3);
   const duvar = [[176, 40], [304, 38], [176, 86], [304, 84], [340, 60], [140, 100], [204, 100]]; uz.slice(0, 7).forEach((p, i) => { cerceve(c, ...duvar[i], p, t); B.push([duvar[i][0], duvar[i][1], 18, 21, p.id]); });
   const lu = 1 - k01((now - U.lamba) / 2200); lamba(c, 40 + 10, 40, t, lu, bol); if (bol > 0) lamba(c, 350, 46, t, lu, bol); if (bol > 1) lamba(c, 200, 30, t, lu, bol);
@@ -129,7 +130,8 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
     const u = (now - (U.bas[p.id] || -9e9)) / 1000, konusur = U.soz && U.soz.id === p.id && now - U.soz.t0 < (U.soz.n || 2800) - 400, z = u < 0.35 ? Math.sin(u / 0.35 * Math.PI) * 5 : 0;
     if (p.id === U.sec && !O) { isik(c, x, y - b * 0.55, b * 0.62, "255,220,130", 0.34); }
     if (O && O.id === p.id) return;
-    drawTalker(c, x, y - z, b, p.talker, { t, seed: x, dir, look: p.look, talk: konusur ? 1 : 0, expr: u < 2.4 ? p.sev >= 42 ? "mutlu" : "uzgun" : duygu(p.sev) });
+    const yz = u < 2.4 ? p.sev >= 42 ? "mutlu" : "uzgun" : duygu(p.sev), ciz = (c, x_, y_) => drawTalker(c, x_, y_, b, p.talker, { t, seed: x, dir, look: p.look, talk: konusur ? 1 : 0, expr: yz });
+    if (konusur) ciz(c, x, y - z); else seyrek(c, "al" + p.id, x, y - z, [b * 0.9, b * 1.4, b * 0.9, b * 0.12], [b, dir, yz, x].join() + JSON.stringify(p.look), c => ciz(c, 0, 0));
     B.push([x, y - b * 0.55, b * 0.3, b * 0.5, p.id]); if (p.veliaht) { c.save(); c.translate(x, y - b * 1.03 - 4 + Math.sin(t * 2)); c.fillStyle = "#ffd76a"; c.strokeStyle = "#8a4a10"; c.lineWidth = 1; c.beginPath(); c.moveTo(-9, 5); c.lineTo(-10, -4); c.lineTo(-5, 0); c.lineTo(0, -7); c.lineTo(5, 0); c.lineTo(10, -4); c.lineTo(9, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
   };
   const bul = id => L.find(p => p.id === id), V = bul("valide"), S = bul("haseki"), A = bul("aga");

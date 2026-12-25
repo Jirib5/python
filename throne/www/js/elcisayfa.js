@@ -1,5 +1,6 @@
 // Elçiler Yokuşu (1.97): Galata sırtında yabancı elçilerin konakları. Atlı elçini bir konağa sürükler, kapıda bekleyen yabancı elçiyi divan kapısına bırakırsın.
 // Kurallar elci.js'te; burası yalnız sahne ve sayfa.
+import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -97,7 +98,7 @@ const yolu = i => { const [x, y] = YER[i], a = YER[i % 3 + 3]; return i > 2 ? [[
 const nokta = (L, k) => { const D = L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])), T = D.reduce((a, b) => a + b, 0); let r = clamp(k, 0, 1) * T; for (let i = 0; i < D.length; i++) { if (r <= D[i] || i === D.length - 1) { const u = D[i] ? Math.min(1, r / D[i]) : 1; return [L[i][0] + (L[i + 1][0] - L[i][0]) * u, L[i][1] + (L[i + 1][1] - L[i][1]) * u, Math.sign(L[i + 1][0] - L[i][0]) || 1]; } r -= D[i]; } };
 
 export function elciCiz(cv, c, w, h, t, g, ac) {
-  const now = performance.now(), s = seasonOf(g.m).id, az = azHareket(); if (az) t = 1.7; const o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; U.m = { s: o, ox, oy, g, ac, w, h }; const L = goster(g), E = U.el, sur = E && E.mov ? E.k : null, Y = U.yol; c.save(); c.translate(ox, oy); c.scale(o, o); c.drawImage(arka(s), 0, 0, W, H);
+  const now = performance.now(), s = seasonOf(g.m).id, az = azHareket(); if (az) t = 1.7; const o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; U.m = { s: o, ox, oy, g, ac, w, h }; const L = goster(g), E = U.el, sur = E && E.mov ? E.k : null, Y = U.yol; c.save(); c.translate(ox, oy); c.scale(o, o); zeminBas(c, arka(s), W, H);
   // hilal bayrama doğru büyür
   const B = bay(g); if (B) { const k = 1 - Math.min(11, B[2]) / 11, x = 176, y = 26; isik(c, x, y, 30, "255,240,190", 0.25 + k * 0.4); c.save(); c.beginPath(); c.arc(x, y, 9, 0, TAU); c.clip(); oval(c, "rgba(255,250,226,.35)", x, y, 9); c.fillStyle = "#fff6d0"; c.beginPath(); c.arc(x, y, 9, -Math.PI / 2, Math.PI / 2); c.ellipse(x, y, Math.abs(9 * (1 - k * 1.5)), 9, 0, Math.PI / 2, -Math.PI / 2, k < 0.67); c.fill(); c.restore(); if (!B[2]) { for (let i = 0; i < 15; i++) { const X = 14 + i * 6.4, Yy = 46 + Math.sin(i / 14 * Math.PI) * 7; oval(c, "#ffe9a0", X, Yy, 1.4); } isik(c, 60, 50, 44, "255,220,120", 0.35); } }
   for (let i = 0; i < 4; i++) { const x = (i * 117 + t * 3) % 470 - 35, y = 16 + (i % 2) * 22; for (const [a, b, r] of [[0, 0, 14], [13, 3, 10], [-13, 3, 10]]) oval(c, "rgba(255,248,236,.5)", x + a, y + b, r, r * 0.5); }
@@ -142,7 +143,7 @@ function dokun(x, y) {
 
 // ============================================================ sağ taraf
 const YUZ = {};
-const yuz = (k, e) => { const n = k + e; if (YUZ[n]) return YUZ[n]; const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72); q.addColorStop(0, "#c8a45a"); q.addColorStop(1, "#4a2418"); x.fillStyle = q; x.fillRect(0, 0, 112, 112); drawTalker(x, 56, 63 + 196 * 0.605, 196, "sen", { t: 0.4, expr: e, look: LOOK(k) }); return (YUZ[n] = c.toDataURL()); };
+const yuz = (k, e) => { const n = k + e; if (YUZ[n]) return YUZ[n]; const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"), q = x.createRadialGradient(56, 42, 4, 56, 56, 72); q.addColorStop(0, "#c8a45a"); q.addColorStop(1, "#4a2418"); x.fillStyle = q; x.fillRect(0, 0, 112, 112); drawTalker(x, 56, 63 + 196 * 0.605, 196, "sen", { t: 0.4, expr: e, look: LOOK(k) }); return (YUZ[n] = c.toDataURL("image/jpeg", 0.92)); };
 const SIM = { gazi: "kilic", fatih: "harita", sahibkiran: "tac", kanuni: "kitap", adil: "terazi", bani: "cami", comert: "kese", dost: "konus", imar: "cekic", bahr: "gemi", zalim: "kalkan", kalpazan: "kazan" };
 const ilerle = (g, U0) => { const E = ensureElc(g); if (E.unv[U0.id] != null) return 1; if (!U0.n) return 0; const [v, h] = U0.n(g, E); return clamp(v / h, 0, 0.99); };
 export const unvanSoz = (g, id) => { const V = UNVAN.find(q => q.id === id); if (!V) return ""; const E = ensureElc(g), n = V.n && E.unv[id] == null ? V.n(g, E) : null; return `${V.t}: ${E.unv[id] != null ? _t("kazanıldı!") : V.x}${n ? ` ${Math.min(...n)}/${n[1]}` : ""}`; };

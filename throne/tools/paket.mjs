@@ -6,7 +6,12 @@ import { cp, rm, readFile, writeFile, readdir, stat } from "node:fs/promises";
 const W = new URL("../www/", import.meta.url).pathname, D = new URL("../dist/", import.meta.url).pathname;
 await rm(D, { recursive: true, force: true });
 await cp(W, D, { recursive: true, filter: s => !s.startsWith(W + "js") });
-await build({ entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", charset: "utf8", entryNames: "[name]-[hash]", chunkNames: "p-[hash]", logLevel: "warning" });
+// ses işçisi ayrı bir dosyadır; adı ana pakete içerik damgasıyla yazılır
+const ORTAK = { outdir: D + "js", bundle: true, format: "esm", minify: true, target: "es2022", charset: "utf8", logLevel: "warning" };
+await build({ ...ORTAK, entryPoints: [W + "js/sesisci.js"], entryNames: "[name]-[hash]" });
+const ISCI = (await readdir(D + "js")).find(f => f.startsWith("sesisci-"));
+const isciAdi = { name: "isci", setup: b => b.onLoad({ filter: /\/isci\.js$/ }, async a => ({ contents: (await readFile(a.path, "utf8")).replace("./sesisci.js\", import", ISCI ? `./${ISCI}", import` : ""), loader: "js" })) };
+await build({ plugins: [isciAdi], entryPoints: [W + "js/main.js"], outdir: D + "js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", charset: "utf8", entryNames: "[name]-[hash]", chunkNames: "p-[hash]", logLevel: "warning" });
 // Dosya adına içeriğin damgası eklenir: tarayıcıda kalmış eski bir dosya yeni sürümün sayfasıyla karışmaz
 const AD = {}, koy = async (ad, veri) => { const n = ad.lastIndexOf("."), yeni = ad.slice(0, n) + "-" + createHash("sha256").update(veri).digest("hex").slice(0, 8) + ad.slice(n); await rm(D + ad, { force: true }); await writeFile(D + yeni, veri); AD[ad] = yeni; };
 await koy("simge.woff2", await readFile(W + "simge.woff2")); const SIMGE = AD["simge.woff2"]; delete AD["simge.woff2"];

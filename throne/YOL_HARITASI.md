@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.14.0: Sarayın anları ve hafifleyen sayfalar.
 - 2.13.0: Has Oda'nın anları ve mevsim mührü.
 - 2.12.0: büyük kazılar ve düzelen hazine.
 - 2.11.3: Bin sanal oyuncunun bulduğu hatalar.
