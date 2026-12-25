@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.18.0: Adına külliye
+
+- **Adına külliye:** Devlet sayfasındaki Eserler sekmesinde yeni bir sayfa. Şehri seç, temeli at; cami, medrese, imaret, darüşşifa ve hamam gözünün önünde yükselsin. İstanbul, Edirne, Bursa ve Konya'nın manzarası ayrı.
+- **Vinç:** Ayda üç kez taş bırakırsın. Taş iki çizginin arasına oturursa ustalar hızlanır.
+- **Süsler:** Cami bitince çini rengini seç, minareleri dörde ve altıya çıkar, yanına sebil, lale bahçesi, kütüphane, türbe ve arasta ekle. Biriken altın artık gözle görülür bir esere dönüşüyor.
+- **Yeni şehir:** Bir külliye bitince başka şehirde yenisi başlar; eskiler sayfada sekme olarak kalır.
+
 ## 2.17.0: Yeni saray haritası ve sekmeli yerler
 
 - **Şehzadenin saray haritası yenilendi**: yapılar artık yalnız çatı değil, karşıdan görünen gerçek binalar; bahçede serviler ve nar ağaçları, talimde vuruşan sipahiler, avluda gidip gelenler var.

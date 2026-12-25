@@ -136,7 +136,7 @@ export function uzakHtml(g) {
   ].map(t => `<li>${esc(t)}</li>`).join("");
   return `<div class="rw-pal rw-uz"><b>${esc(_t("Büyük işler ve İstanbul"))}</b>`
     + `<p>${esc(_t("İstanbul:"))}</p><div class="uz-ist">${ist}</div>`
-    + `<div class="pn-satlar">${satir("⛏", _t("Büyük kazılar"), "", `<button type="button" class="b s" data-rw="kazi">${etiket(_t("Git"))}</button>`)}</div>`
+    + `<div class="pn-satlar">${satir("⛏", _t("Büyük kazılar"), "", `<button type="button" class="b s" data-rw="kazi">${etiket(_t("Git"))}</button>`)}${satir("🕌", _t("Külliyen"), "", `<button type="button" class="b s" data-rw="kul">${etiket(_t("Git"))}</button>`)}</div>`
     + `<p>${esc(_t("Meydan okumalar: başlayınca geri alınmaz; tuttuğun her yıl şan getirir."))}</p><div class="pn-satlar">${Object.keys(MEYDAN).map(k => { const M = MEYDAN[k], m = (uz.mo || {})[k];
       return satir(M.i, M.n, !m ? M.d : m.st === "fail" ? "✗ " + _t("Bozuldu") : "✓ " + _t`Sürüyor: ${m.yil || 0} yıl`, m ? "" : b("mo:" + k, _t("Başla"), M.bad(g, { base: provCount(g) }) && _t("Şu an bu şartı zaten tutmuyorsun."))); }).join("")}`
     + satir("🎚", _t("Zorluk"), ZOR[uz.zor][0], b("zor:x", _t("Değiştir"))) + `</div>`

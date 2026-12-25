@@ -156,7 +156,7 @@ export function devletHtml(g) {
     kutu("🕊", _t("Elçiler"), "elci", "", { a: _t("Hediye ve şenlik") }), kutu("🕵", _t("Casuslar"), "ist", "", { a: _t("Sırlar ve ticaret yolu") })])
   + grup(_t("Eserler"), "cekic", [
     kutu("🏗", _t("Yapılar"), "hassa", C.pad && C.pad.work.length ? C.pad.work.length : "", { a: _t("Cami, köprü, saray") }),
-    kutu("⛏", _t("Büyük kazılar"), "kazi", "", { a: _t("Kanal ve köprü") }), kutu("📖", _t("Vakayiname"), "chron", "", { a: _t("Saltanatın defteri") })]);
+    kutu("⛏", _t("Büyük kazılar"), "kazi", "", { a: _t("Kanal ve köprü") }), kutu("🕌", _t("Külliyen"), "kul", C.kul && !C.kul.done ? "🏗" : "", { a: _t("Adına cami ve çarşı") }), kutu("📖", _t("Vakayiname"), "chron", "", { a: _t("Saltanatın defteri") })]);
 }
 // Bir konunun kutuları: geniş ekranda başlığıyla alt alta, telefonda sekme olur (bolum.js)
 const grup = (ad, ic, K) => `<section class="bl-g n${Math.min(5, K.length)}" data-bl="${esc(ad)}" data-bi="${ic}"><h3>${simgeSvg(ic)}${esc(ad)}</h3><div class="sd-iz">${K.join("")}</div></section>`;
