@@ -9,6 +9,7 @@ import { PROV } from "./world.js";
 import { income, upkeep, armyTotal, fleetTotal, fmtN, ownedBy } from "./realm.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { resolveChoice, choiceLock, scaledCost, alivePashas, reignYear, reignMonths, niyetLine, whoName } from "./court.js";
+import { defterHtml } from "./defter.js";
 import { ajanda } from "./ajanda.js";
 import { gidisat } from "./iz.js";
 import { anSay, AN_SAY } from "./anlar.js";
@@ -135,7 +136,7 @@ export function gorevHtml(g) {
     + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
     + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g) + evSay(g)}/${AN_SAY + AV_SAY + EV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında, avluda ya da aile odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g) + evSay(g)) / (AN_SAY + AV_SAY + EV_SAY) * 100))}%"></i></u>`)
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
-      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""}</p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`));
+      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""}</p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`) + defterHtml(g));
 }
 // Büyük simge, bir sayı, bir çubuk: ayrıntı dokununca açılan sayfada
 const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}${o.a ? `<small>${esc(o.a)}</small>` : ""}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;

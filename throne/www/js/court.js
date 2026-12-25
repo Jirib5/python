@@ -899,8 +899,8 @@ export function idareMonth(g, R) {
   // tarih: grafikler için
   C.hist.push({ i: now, gold: Math.round(k.gold), inc: Math.round(k.lastInc || income(g, "osm")), exp: Math.round(k.lastUp || upkeep(g, "osm")), nizam: Math.round(C.nizam), debt: Math.round(C.debt) });
   if (C.hist.length > 48) C.hist.shift();
-  // cülus mühleti (2.34): hanedanın yeni padişahına ilk üç yıl herkes biraz sabreder; devlet bu sürede çökmez
-  if (C.dyn && C.dyn.length && reignMonths(g) < 36) C.nizam = Math.max(C.nizam, 14);
+  // cülus mühleti (2.34): hanedanın yeni padişahına ilk beş yıl herkes biraz sabreder; devlet bu sürede çökmez
+  if (C.dyn && C.dyn.length && reignMonths(g) < 60) C.nizam = Math.max(C.nizam, reignMonths(g) < 36 ? 18 : 10);
   // eşik olayları
   if (C.nizam <= 0 && !C.collapsed) {
     // ilk baskında bir kaçış şansı vardır (kacis.js); ikincisi gerçek sondur

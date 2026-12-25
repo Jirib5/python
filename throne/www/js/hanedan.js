@@ -61,7 +61,7 @@ export function continueDynasty(g, o = {}) {
   if (heir.uzak) C.kafes = (C.kafes || []).filter(n => n !== heir.name);
   // hanedan defteri
   if (!C.dyn) C.dyn = [];
-  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
+  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now, ...(C.yar ? { y: C.yar.id } : {}) });
   // yeni padişah
   const nm = padAd(g, heir.name); k.ruler = [nm, Math.floor(heir.born / 12)];
   const I = heir.ilim || 10, K = heir.kilic || 10, S = heir.siyaset || 10;
@@ -97,7 +97,7 @@ export function depose(g) {
   if (!(C.kafes && C.kafes.length)) return heirOf(g) ? continueDynasty(g, { hal: 1 }) : null;
   const now = monthIdx(g), old = unvansiz(k.ruler[0]), ham = C.kafes.shift(); const mal = devral(g);
   if (!C.dyn) C.dyn = [];
-  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now });
+  C.dyn.push({ n: old, from: C.culus != null ? C.culus : 1574 * 12 + 11, to: now, ...(C.yar ? { y: C.yar.id } : {}) });
   const nm = /^[IVX]+\.|[IVX]+$/.test(ham) ? ham : padAd(g, ham); k.ruler = [nm, g.y - clamp(g.y - (k.ruler[1] || g.y - 40) - 3, 19, 52)];
   C.traits = { zeka: 34, gozlem: 30, sabir: 30, kuvvet: 32, dayaniklilik: 36, binicilik: 24, cesaret: 28, sosyal: 22, ikna: 24, siyasi: 18 };
   C.tgain = {}; C.culus = now; devirBasi(g); C.dead = 0; C.fullReign = 0; C.hurt = null; C.vasiyet = null; C.perhiz = 0;

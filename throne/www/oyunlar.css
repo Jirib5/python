@@ -459,3 +459,15 @@ body:has(.bov) #ticker { visibility: hidden; }
 .nd .al-d>small{min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;background:rgba(232,194,122,.24);color:var(--gold-hi);font:700 14px/1 var(--serif)}.nd-al{display:flex;align-items:center;justify-content:space-between;gap:10px}.nd-al p{margin:0}.nd-al .al-d{flex:none;padding-inline:14px}
 .nd .nd-iki{display:grid;grid-template-columns:auto 1fr;gap:8px}.nd .nd-iki .al-d{min-width:0;padding-inline:8px}.nd .nd-sz+.nd-iki{margin-top:0}
 @media (orientation:landscape) and (max-width:740px){.nd .nd-l button{width:46px;height:46px}.nd .nd-l img{width:38px;height:38px}.nd .nd-sz{margin:4px 0 8px;font-size:16px}}
+/* 2.34: uzun dik tablette resim ve yazı büyük, sayfanın altı boş kalmasın */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1099px) and (min-height: 1100px) {
+  #scene:not(.asking):not(.mg) { grid-template-rows: 50% minmax(0, 1fr); }
+  body:not(.mg-on) #scene .story { zoom: 1.22; }
+  .pintro p { font-size: 16px; }
+}
+/* hanedan defteri (2.34) */
+.hd-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 20px; } .hd-l, .hd-h { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; align-content: start; }
+.hd-g li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; } .hd-g li b { font: 600 16px/1.25 var(--serif); color: var(--cream); } .hd-g li span { font-size: 14px; color: var(--beige); } .hd-g li .pip { flex: 1 0 100%; margin-top: 4px; display: block; }
+.hd-l li.s b { color: var(--gold-hi); } .hd-l li:not(.s) .pip i { opacity: .5; } .hd-h li span { flex: 1; } .hd-y { margin: 0 0 10px; font-size: 14.5px; line-height: 1.4; } .hd-y b { color: var(--gold-hi); }
+.an-c .b { flex: none; }
+@media (min-width: 481px) { .saltanat #modal.ogt #m-og .b { max-width: 62%; } }

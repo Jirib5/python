@@ -29,7 +29,7 @@ const HASAT = [
   [_t("Harman yeri bu yıl kalabalık: köy, iki komşu köyü de çağırmış. Yaşlılar bir şey tartışıyor. \"Eskiden ilk demeti padişah bağlardı,\" diyorlar."), [_t("İlk demeti bağla"), "r5 p3", _t("Düğümün ikinci denemede tuttu. Demeti sofranın ortasına koydular, kimse dokunmadı.")]],
   [_t("Harmanda bir değirmenci ile bir köylü birbirine girmiş: \"Terazin eğri!\" \"Buğdayın ıslak!\" İkisi de seni görünce sustu."), [_t("Teraziyi kendi kılıcınla sına"), "r5 y-2", _t("Kılıcın ağırlığını biliyordun, terazi bilmiyordu. Değirmenci taşı kendi eliyle düzeltti.")]],
   [_t("Harman bitmiş ama ambar kapısında bir kuyruk var: yaz boyunca başka tarlalarda çalışan ırgatlar. Yevmiyeleri verilmemiş."), [_t("Yevmiyeleri şimdi, burada öde"), "r7 e1", _t("Akşama kadar saydırdın. Son ırgat akçeyi değil, bir baş soğanı uzattı: \"Bu da benden.\""), 5]],
-  [_t("Köyün çocukları harman yerine bir korkuluk dikmiş. Başında kavuk, elinde tahta kılıç. Muhtar kıpkırmızı: korkuluk sana çok benziyor."), [_t("Kendi kuşağını korkuluğa bağla"), "r5 p2", _t("O yıl tarlaya tek karga inmedi. Komşu köy korkuluğu kiralamak istedi.")]],
+  [_t("Köyün çocukları harman yerine bir korkuluk dikmiş. Başında kavuk, elinde tahta kılıç. Köy kethüdası kıpkırmızı: korkuluk sana çok benziyor."), [_t("Kendi kuşağını korkuluğa bağla"), "r5 p2", _t("O yıl tarlaya tek karga inmedi. Komşu köy korkuluğu kiralamak istedi.")]],
   [_t("Tarladan dönen köylüler bir şey taşıyor: sabanın ucuna takılan eski bir kılıç. \"Dedemden kalma diyen on kişi çıktı,\" diyor ihtiyar."), [_t("Kılıcı erit, saban demiri yap"), "r6", _t("On kişiye on saban demiri çıktı. On birincisi köy odasının duvarında."), 2]],
 ];
 
@@ -111,7 +111,7 @@ export const YUZ = {
     [_t("Veba bir mahalleyi kapattı. Kapıdaki nöbetçi her sabah ekmek uzatıyor, içeriden biri de her sabah bir çiçek. Dün çiçek gelmedi."), [_t("Hekimle birlikte mahalleye haber sal"), "r6 p2", _t("Çiçeği veren yaşlı kadın yalnızca uyuyakalmış. Ertesi sabah iki çiçek vardı."), 4]],
   ],
   [_t("Anadolu'da kıtlık")]: [
-    [_t("Kıtlık bu yıl Sivas'ta. Bir köy ambarını yakmış, düşman değil, kendileri: içindeki buğday küflüymüş, çocuklar yesin istememişler."), [_t("Saray ambarından üç katını yolla"), "r8", _t("Kervan köye varınca ihtiyarlar buğdayı kokladı, sonra birbirine. İlk ekmek muhtara değil, küçüğe verildi."), 9]],
+    [_t("Kıtlık bu yıl Sivas'ta. Bir köy ambarını yakmış, düşman değil, kendileri: içindeki buğday küflüymüş, çocuklar yesin istememişler."), [_t("Saray ambarından üç katını yolla"), "r8", _t("Kervan köye varınca ihtiyarlar buğdayı kokladı, sonra birbirine. İlk ekmek kethüdaya değil, küçüğe verildi."), 9]],
     [_t("Kıtlık haberiyle birlikte bir tüccar geldi: ambarı ağzına kadar dolu, fiyatı üç kat. \"Ticaret bu, hünkârım,\" diyor."), [_t("Üç kat fiyatı ver, ama defterini yayımla"), "r5 e-2 p1", _t("Defter çarşıda asıldı. Tüccar ertesi gün fiyatı kendi indirdi, sonra şehri değiştirdi."), 9]],
   ],
   [_t("Saray kapısında kalabalık")]: [

@@ -122,6 +122,7 @@ import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, 
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { cagAy } from "./cag2.js";
 import { yarAy, yaradilis } from "./yaradilis.js";
+import { defterAy } from "./defter.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
@@ -580,7 +581,7 @@ function ayBol(g, res) {
 }
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
+  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); defterAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court);
   ayBol(g, res);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
@@ -1219,7 +1220,7 @@ function istModal() {
 const EYKI = { duz: "⚖", gel: "💰", sik: "📣", bag: "🤝" };
 const eyCol = (k, v) => k === "sik" ? badCol(v) : goodCol(v);
 function eyCard(id) {
-  const x = G.court.ey.e[id], r = reported(G, id), y = Math.floor((monthIdx(G) - x.v.since) / 12);
+  const x = G.court.ey.e[id], r = reported(G, id), y = Math.max(0, Math.floor((monthIdx(G) - x.v.since) / 12));
   const bars = ["duz", "gel", "sik", "bag"].map(k => `<em title="${esc(EYKN[k]())} ${r[k]}">${EYKI[k]}${mbar(r[k], eyCol(k, r[k]))}</em>`).join("");
   const badge = (x.sal ? `<span>🏦 ${esc(_t("salyane"))}</span>` : "") + (x.fer ? `<span>📜 ${esc(FERMAN[x.fer.t].t())}</span>` : "") + (x.sk >= 7 ? `<span class="bad">📣 ${esc(_t("şikâyet birikiyor"))}</span>` : "");
   return `<button type="button" class="pn-ey${x.sal ? " sal" : ""}" data-eyd="${id}"><i>${eyIcon(id)}</i><b>${esc(eyName(id))}</b><small>${esc(unvan(x.v.nm))} · ${esc(y ? _t`${y} yıl` : _t("yeni atandı"))}</small><span class="pn-ey4">${bars}</span><u title="${esc(r.src === "muf" ? _t("Müfettişin defteri") : _t("Valinin kendi arzı"))}">${r.src === "muf" ? "🔍" : "📜"}</u>${badge ? `<span class="pn-eyb">${badge}</span>` : ""}</button>`;
@@ -1249,7 +1250,7 @@ function eyaletModal() {
 }
 function eyDetail(id) {
   const E = ensureEy(G), x = E.e[id]; if (!x) return eyaletModal();
-  const r = reported(G, id), now = monthIdx(G), y = Math.floor((now - x.v.since) / 12), seen = r.src === "muf";
+  const r = reported(G, id), now = monthIdx(G), y = Math.max(0, Math.floor((now - x.v.since) / 12)), seen = r.src === "muf";
   const KIND = { kul: _t("kapıkulu"), yerli: _t("yerli bey"), peskes: _t("peşkeşle gelen"), eski: _t("eski vali") };
   const head = strip(["duz", "gel", "sik", "bag"].map(k => ring(r[k], eyCol(k, r[k]), EYKI[k], EYKN[k]())).join("") + `<span class="pn-sep"></span>` + stat(seen ? "🔍" : "📜", seen ? _t("Defter") : _t("Arz"), _t("Kaynak"), seen ? "ok" : "", seen ? _t`${x.seen - now} ay daha` : ""));
   const pb = (ic, t, k, o = {}) => `<button type="button" class="pn-ib${o.danger ? " danger" : ""}" data-ey="${k}:${id}" ${kapali(o.dis) || ` title="${esc(o.tip || t)}"`}>${ic}<span>${esc(t)}</span>${o.c ? bedel(o.c) : ""}</button>`;
