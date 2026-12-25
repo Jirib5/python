@@ -18,7 +18,7 @@ import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
 import { kendiYuz, kendiStil } from "./kendi.js";
-import { divanBg, haremBg, limanBg, seferBg, sokakBg, geceBg, kuyrukBg } from "./sahne3.js";
+import { divanBg, haremBg, limanBg, seferBg, sokakBg, sokakGeceBg, geceBg, kuyrukBg } from "./sahne3.js";
 
 const CU = { scene: null, speaker: null, talkT: 0, t0: 0, g: null, done: null, result: null, traits: null, fade: 0 };
 export const courtActive = () => !!CU.scene;
@@ -206,7 +206,7 @@ export function drawCourtFrame(now) {
   const pk = az ? 1 : cik(t / 1.5), zm = az ? 1 : 1.075 - 0.065 * pk + 0.03 * yumusak(t / 26), px = az ? 0 : Math.sin(t * 0.13) * W * 0.004;
   const kam = f => { const z = 1 + (zm - 1) * f; ctx.translate(W / 2 + px * f, H * 0.62); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.62); };
   ctx.save(); kam(1);
-  if (bg === "divan") divanBg(ctx, W, H, t); else if (bg === "sefer") seferBg(ctx, W, H, t); else if (bg === "sehir") sokakBg(ctx, W, H, t);
+  if (bg === "divan") divanBg(ctx, W, H, t); else if (bg === "sefer") seferBg(ctx, W, H, t); else if (bg === "sehir") sokakBg(ctx, W, H, t); else if (bg === "sokakgece") sokakGeceBg(ctx, W, H, t);
   else if (bg === "kuyruk") kuyrukBg(ctx, W, H, t);
   else if (bg === "yil") drawYilBg(ctx, W, H, t, CU.scene.yil);
   else if (bg === "tabut") drawTabutBg(ctx, W, H, t);
@@ -347,6 +347,8 @@ const faceOf = id => (CU.scene && CU.scene.ex && CU.scene.ex[id]) || EXPR[id] ||
 // Kişinin sahnedeki yeri ve yüzü kaldığı yerden sürer: sıraya girerken kayar, ifadesi değişince göz kırpar
 function yuzT(id, ex, now) { const Y = CU.yuz || (CU.yuz = {}); if (!Y[id] || Y[id].ex !== ex) Y[id] = { ex, t: Y[id] ? now : now - 9999 }; return (now - Y[id].t) / 1000; }
 function yerT(id, yer, now) { const Y = CU.yer || (CU.yer = {}); if (!Y[id] || Y[id].yer !== yer) Y[id] = { yer, t: now }; return azHareket() ? 9 : (now - Y[id].t) / 1000; }
+// ad etiketi başlığın hemen üstünde dursun: kavuğun boyu kişiye göre değişir
+const basBoy = id => { const L = PASHA_LOOK(id) || {}; return L.plume || L.hat === "kallavi" ? 1.06 : L.hat === "orfi" ? 1.02 : 0.92; };
 function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
@@ -362,7 +364,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
     drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.9 ? nt : null });
     ctx.restore();
     const fs = Math.max(11, h * 0.026);
-    tags.push([x, floor - h * 0.02 - sz * 1.0 - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
+    tags.push([x, floor - h * 0.02 - sz * (basBoy(id) - 0.06) - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
   });
   if (bg === "harem") { ctx.fillStyle = "#6a1e3a"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
@@ -373,7 +375,7 @@ const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf
     ctx.save(); ctx.globalAlpha *= k01(gt / 0.22); ctx.translate((g - 1) * w * 0.1, (1 - g) * h * 0.07);   // öne çıkan yandan gelir, yerine oturur
     drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: ex, exprT: yuzT(sp, ex, now) });
     ctx.restore();
-    nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * 1.06), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
+    nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * basBoy(sp)), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
   // arkadakilerin adları en son: sedirin ve öndeki konuşanın üstünde kalır, yüzleri örtmez
   // çakışan etiketleri sırayla yukarı kaydır

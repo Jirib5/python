@@ -2,6 +2,7 @@
 //  savaş meclisi (sefer düzeni), serhad kaleleri, Kırım'dan yardımcı kuvvet, dragomanlar, sığınmacı şehzadeler,
 //  madenler ve İstanbul'un iaşesi.
 // Durum G.court.hr içinde; aylık işler harpMonth, kart harpHtml, düğmeler harpAct.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { devlet, sifat } from "./ek.js";
 import { kapali, satir, etiket } from "./pano.js";
@@ -29,7 +30,7 @@ const active = (g, d) => { const h = g.court && g.court.hr; return h && h.duzen 
 // ---------- savaş meclisi: padişah sefere çıkınca ordunun düzeni seçilir
 function meclisScene(g, foe) {
   const hr = H(g), to = monthIdx(g) + 10;
-  return { bg: "sefer", t: _t("Savaş meclisi"), who: [],
+  return { bg: "sefer", t: _t("Savaş meclisi"), ...kis(g, "savas"),
     x: _t`Otağ-ı hümayunda savaş meclisi toplandı. ${CNs(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
     ch: [
       { t: _t("Hilal düzeni: meydan muharebesi ara"), main: true, fx: g => { hr.duzen = "hilal"; hr.duzenTo = to; grow(g, "cesaret", 0.4); return _t("Sağ ve sol kollar ileri, merkezde yeniçeriler ve toplar. Düşman ortaya çekilirse kanatlar kapanacak."); } },
@@ -43,7 +44,7 @@ function serhadScene(g) {
   const border = p => { const A = GEO.adj && GEO.adj[p]; return A && [...A].some(q => g.owner[q] && g.owner[q] !== "osm"); };
   const own = PIDS.filter(p => g.owner[p] === "osm" && !PROV[p].cap && (g.fort[p] || 0) < 4 && border(p));
   const p = own.length ? pick(own) : null; if (!p) return null;
-  return { bg: "divan", t: _t`Serhad: ${PROV[p].name}`, who: [],
+  return { bg: "divan", t: _t`Serhad: ${PROV[p].name}`, ...kis(g, "serhad"),
     x: _t`${PROV[p].name} dizdarından arz geldi: surlar yıpranmış, azaplar ve martoloslar üç aydır ulufe alamamış. Sınırın öbür yanında düşman kalelerini onarıyormuş.`,
     ch: [
       { t: _t("Kaleyi tahkim et, ulufeleri öde"), cost: 12, main: true, fx: g => { g.fort[p] = (g.fort[p] || 0) + 1; adlMod(g, "asker", 2); logEv(g, _t`${PROV[p].name} kalesi onarıldı`, _t("Serhad kalesinin surları yükseltildi."), "olay", ["osm"]); return _t("Mimarlar ve taşçılar yola çıktı. Bir yıl içinde surlar bir kat yükselecek; dizdar padişaha dua ediyor."); } },
@@ -62,7 +63,7 @@ function sigScene(g) {
   ].filter(x => g.c[x[0]] && g.c[x[0]].alive));
   if (!L) return null;
   const [c, n, d] = L;
-  return { bg: "divan", t: _t`Sığınmacı: ${n}`, who: [], x: d,
+  return { bg: "divan", t: _t`Sığınmacı: ${n}`, ...kis(g, c), x: d,
     ch: [
       { t: _t("Himaye et, sarayda ağırla"), main: true, fx: g => { hr.sig = { c, at: monthIdx(g) }; fx.rel(g, c, -12); fx.pres(g, 2); grow(g, "siyasi", 0.4); logEv(g, _t("Sığınmacı himaye edildi"), d, "olay", ["osm", c]); return _t`Konuk Eyüp'te bir konağa yerleşti. ${CNc(c)} sarayı öfkeli; ama elinde bir koz var artık.`; } },
       { t: _t("Teslim et"), fx: g => { fx.rel(g, c, 15); fx.pres(g, -2); adlMod(g, "ulema", -1); return _t`Konuk zincire vurulup sınıra götürüldü. ${CNc(c)} elçisi teşekkür etti; İstanbul'da ise "padişah sığınanı vermez" diyenler var.`; } },
@@ -75,7 +76,7 @@ function madenScene(g) {
   const hr = H(g);
   const M = pick([[_t("Sidrekapsı gümüş madeni"), _t("Selanik yakınındaki Sidrekapsı madeninde yeni bir damar bulundu; emin, ocakları derinleştirmek için para ve işçi istiyor.")],
     [_t("Kratova ve Novobrdo madenleri"), _t("Rumeli madenlerinde sular ocakları bastı. Emin, Sakson ustalarının su çarkları kurmasını öneriyor.")]]);
-  return { bg: "divan", t: M[0], who: [], x: M[1],
+  return { bg: "divan", t: M[0], ...kis(g, "maden"), x: M[1],
     ch: [
       { t: _t("Yatırım yap, ustalar getirilsin"), cost: 10, main: true, fx: g => { hr.maden++; grow(g, "zeka", 0.3); return _t("Ustalar yola çıktı. Gelecek yıllarda darphaneye daha çok gümüş akacak."); } },
       { t: _t("Madenciler köylerden zorla toplansın"), fx: g => { hr.maden++; adlMod(g, "reaya", -5); return _t("Köylerden adam toplandı. Ocaklar işliyor; ama köylerde tarlalar boş kaldı."); } },
@@ -85,7 +86,7 @@ function madenScene(g) {
 
 // ---------- İstanbul'un iaşesi: ambar azalınca
 function iaseScene(g) {
-  return { bg: "sehir", t: _t("İstanbul'un iaşesi"), who: [],
+  return { bg: "sehir", t: _t("İstanbul'un iaşesi"), ...kis(g, "iase"),
     x: _t("Kapan hanlarında buğday azaldı; fırınların önünde kuyruklar uzuyor. İstanbul kalabalık bir şehirdir ve aç kaldığında sabrı kısadır. Zahire nazırı üç yol gösteriyor."),
     ch: [
       { t: _t("Rumeli'den mîrî fiyatla zahire topla"), main: true, fx: g => { const M = g.court.mev; if (M) M.ambar = (M.ambar || 0) + 4; adlMod(g, "reaya", -3); fx.unrest(g, -0.02); return _t("Rumeli köylerinden ucuz fiyatla buğday toplandı. İstanbul doydu; Rumeli köylüsü ise bu kışı dar geçirecek."); } },

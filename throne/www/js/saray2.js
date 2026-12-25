@@ -2,6 +2,7 @@
 //  has oda ağaları (silahdar, çuhadar, rikabdar), Darüssaade ağası, veraset usulü (sancak ya da saray),
 //  Topkapı'ya köşkler, nakkaşhane portresi, şairlerin himayesi, loncalar, tütün yasağı, damatların divanda yeri.
 // Durum G.court.sr içinde; aylık işler sarayMonth, kart sarayHtml, düğmeler sarayAct.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { kapali, satir, etiket } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
@@ -40,7 +41,7 @@ export function ensureSr(g) {
 // ---------- Darüssaade ağası: haremin anahtarı onda
 function dusScene(g) {
   const sr = g.court.sr;
-  return { bg: "divan", t: _t("Darüssaade ağası"), who: [],
+  return { bg: "divan", t: _t("Darüssaade ağası"), ...kis(g, "kizlar"),
     x: _t("Kızlar ağası huzura geldi. Haremin bütün kapıları, Haremeyn vakıflarının bütün gelirleri onun elinden geçer. Bu kez bir istekle geldi: Haremeyn vakıflarının mütevelliliği kendi adamlarına verilsin. Valide Sultan bu isteği destekliyor."),
     ch: [
       { t: _t("İsteğini kabul et"), main: true, fx: g => { sr.dus = clamp(sr.dus + 15, 0, 100); adlMod(g, "saray", 4); g.court.rusvet = clamp((g.court.rusvet || 0) + 2, 0, 100); if (g.court.harem && g.court.harem.valide) g.court.harem.valide.sev = clamp((g.court.harem.valide.sev || 50) + 4, 0, 100); return _t("Ağa yerlere kadar eğildi. Harem bu ay sessiz ve memnun; vakıf defterleri ise artık onun kâtiplerinde."); } },
@@ -57,7 +58,7 @@ const SAIR = [
 ];
 function sairScene(g) {
   const sr = g.court.sr, list = SAIR.filter(s => g.y < s.to), s = pick(list);
-  return { bg: "divan", t: _t`Şair huzurda: ${s.n}`, who: [],
+  return { bg: "divan", t: _t`Şair huzurda: ${s.n}`, ...kis(g, "sair"),
     x: _t`${s.d} Elinde sana sunduğu bir kaside var.`,
     ch: [
       { t: _t("Saray şairi yap, caize ver"), cost: 6, main: true, fx: g => { sr.sair = s.id; fx.pres(g, 2); grow(g, "zeka", 0.4); adlMod(g, "ulema", 1); logEv(g, _t("Saray şairi"), _t`${s.n} padişahın himayesine girdi.`, "olay", ["osm"]); return _t("Kaside Divan'da okundu; beyitleri ertesi gün çarşıda ezberlenmişti."); } },
@@ -73,7 +74,7 @@ function loncaScene(g) {
     [_t("Debbağlar loncası"), _t("Debbağlar, şehrin dışından gelen deri tüccarlarının çarşıya girmesini yasaklatmak istiyor.")],
     [_t("Kuyumcular loncası"), _t("Kuyumcular, kethüdalarının seçiminde Divan'ın karışmamasını istiyor; adaylardan biri sarayın sarrafı.")],
   ]);
-  return { bg: "sehir", t: L[0], who: [], x: L[1],
+  return { bg: "sehir", t: L[0], ...kis(g, "lonca"), x: L[1],
     ch: [
       { t: _t("Loncanın dediği olsun"), main: true, fx: g => { adlMod(g, "esnaf", 5); adlMod(g, "reaya", -2); return _t("Lonca ihtiyarları dua ederek çekildi. Çarşıda düzen sürüyor; yeni gelenler ise kapıda kaldı."); } },
       { t: _t("Kadı karar versin, narh ve kanun gözetilsin"), fx: g => { adlMod(g, "reaya", 2); adlMod(g, "esnaf", 1); if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 1, 0, 100); return _t("Kadı iki tarafı dinledi, defteri açtı, kanunu okudu. Kimse tam memnun değil; kimse de haksızlığa uğramadı."); } },
@@ -84,7 +85,7 @@ function loncaScene(g) {
 // ---------- tütün: 1600'lerin başında Frenk gemileriyle gelir
 function tutunScene(g) {
   const sr = g.court.sr;
-  return { bg: "sehir", t: _t("Tütün"), who: [],
+  return { bg: "sehir", t: _t("Tütün"), ...kis(g, "tutun"),
     x: _t("İngiliz ve Venedik gemileri yeni bir mal getirdi: tütün. Kahvehanelerde, kışlalarda herkes çubuk tüttürüyor. Yangınlar arttı; ulema \"israf ve bid'at\" diyor. Gümrük emini ise tütünden iyi vergi alınacağını söylüyor."),
     ch: [
       { t: _t("Yasakla"), fx: g => { sr.tutun = 1; adlMod(g, "ulema", 4); adlMod(g, "asker", -3); adlMod(g, "esnaf", -2); return _t("Tütün yasaklandı. Çubuklar kırıldı; ama kışlaların arka odalarında duman eksik olmadı."); } },

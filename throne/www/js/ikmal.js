@@ -6,6 +6,7 @@
 //  Kışlak: Kasım gelince sefer bitmemişse karar: düşman topraklarında kışla, geri çekil ya da kış seferi.
 //  Kuşatma usulü: hedef kuşatılınca meclis toplanır: yürüyüş (hızlı, kanlı), lağım ve top (yavaş, sağlam), aman (teslim şartı).
 // Durum Sefer-i Hümayun kaydının içinde (G.court.pad.sefer: ikm, men, kis, ku); aylık işler ikmalMonth, kart ikmalHtml.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { courtFx as fx, scaledCost, grow } from "./court.js";
@@ -29,7 +30,7 @@ export const KU = {
 
 function menzilScene(g, S) {
   const M = g.court.mev, set = (k, t) => g => { S.men = k; return t; };
-  return { bg: "sefer", t: _t("Menzil hattı"), who: [],
+  return { bg: "sefer", t: _t("Menzil hattı"), ...kis(g, "menzil"),
     x: _t`Ordu-yı Hümayun ${PROV[S.p].name} yolunda. Nüzul emini soruyor: yüz bin kişilik bir ordunun ekmeği, arpası, barutu nereden gelecek? Devlet ambarında ${Math.round((M ? M.ambar : 0) * 10)} günlük zahire var.`,
     ch: [
       { t: _t("Menzilhaneler kur, zahire ambardan gelsin"), cost: 3, main: true, fx: set("ambar", _t("Yol boyunca menzilhaneler kuruldu. Kağnılar ve develer ambarlardan ordunun ardına zahire taşıyacak.")) },
@@ -39,7 +40,7 @@ function menzilScene(g, S) {
 }
 function kisScene(g, S) {
   const al = armies(g, S);
-  return { bg: "sefer", t: _t("Kış kapıda"), who: [],
+  return { bg: "sefer", t: _t("Kış kapıda"), ...kis(g, "kis"),
     x: _t`Kasım geldi; yollar çamur, geçitler karla kapanmak üzere. ${PROV[S.p].name} hâlâ düşmanda. Tımarlı sipahiler dirliklerine dönmek istiyor; yeniçeriler "kışı burada mı geçireceğiz" diye soruyor. Ordunun zahiresi: ${Math.round(S.ikm)}/100.`,
     ch: [
       { t: _t("Düşman topraklarında kışla"), main: true, fx: g => { S.kis = "kal"; S.start += 5; S.ikm = clamp(S.ikm - 20, 0, 100); fx.mor(g, -0.06); grow(g, "sabir", 0.5); usAdd(g, "sefer", 1); return _t("Ordu kışlağa çekildi. Baharda kaldığı yerden devam edecek; ama kış uzun, zahire kısa."); } },
@@ -50,7 +51,7 @@ function kisScene(g, S) {
 function kusatmaScene(g, S) {
   const p = S.p, fort = g.fort[p] || 0, sg = g.siege[p];
   const amanP = clamp(0.25 + (3 - fort) * 0.12 + (S.ikm - 50) / 300 + (sg ? sg.prog * 0.4 : 0) + (g.c.osm.pres > 80 ? 0.08 : 0), 0.08, 0.85);
-  const am = {}; return { bg: "sefer", film: "kus", t: _t`${PROV[p].name} önünde kuşatma meclisi`, who: [],
+  const am = {}; return { bg: "sefer", film: "kus", t: _t`${PROV[p].name} önünde kuşatma meclisi`, ...kis(g, "kusatma"),
     x: _t`Toplar ${PROV[p].name} surlarının karşısına çekildi. Kalenin ${fort} kat suru var. Yürü, topla döv, aman ver ya da aç bırak.`,
     ch: [
       { t: _t("Yürüyüş: gedikten hücum"), main: true, film: "hucum", fx: g => { S.ku = "yuruyus"; const s = g.siege[p]; if (s) s.prog = Math.min(0.98, s.prog + 0.3); for (const a of armies(g, S)) a.n = Math.round(a.n * 0.9); grow(g, "cesaret", 0.4); usAdd(g, "sert", 1); return _t("Mehter vurdu, yeniçeriler surlara atıldı. Gedik açıldı ama hendekler şehitle doldu."); } },

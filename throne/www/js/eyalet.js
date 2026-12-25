@@ -4,6 +4,7 @@
 //  biriken şikâyet defteri ve toplu arzuhal, görev süresiyle gelen yerleşme ve özerklik,
 //  salyaneli eyalet (gelir eyalette kalır), yolda geçen ve sürüncemede kalabilen fermanlar, valilerin sicili.
 // Durum G.court.ey içinde; aylık işler eyaletMonth, pencere realmui eyaletModal, düğmeler eyaletAct.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { ek, unvan } from "./ek.js";
 import { monthIdx, logEv, incomeBase, hooksR } from "./realm.js";
@@ -107,7 +108,7 @@ export function appoint(g, id, c) {
 }
 export function appointScene(g, id, why) {
   const L = candidates(g, id);
-  return { bg: "divan", t: _t`${eyName(id)} beylerbeyiliği`, who: [],
+  return { bg: "divan", t: _t`${eyName(id)} beylerbeyiliği`, ...kis(g, "beylerbeyi"),
     x: (why ? why + " " : "") + _t`${eyName(id)} eyaletine yeni bir beylerbeyi gerek. Sadrazam üç ad getirdi.`,
     ch: L.map((c, i) => ({ t: `${unvan(c.nm)} · ${_t("hüner")} ${c.hb}/10 · ${c.x}`, main: i === 0, fx: g => { appoint(g, id, c); return _t`Berat yazıldı, tuğra çekildi. ${unvan(c.nm)} yola çıktı.`; } })) };
 }
@@ -152,7 +153,7 @@ function fermanArrives(g, id, x) {
 function arzuhalScene(g, id) {
   const E = g.court.ey, x = E.e[id], n = ri(120, 480), nm = eyName(id);
   const fake = x.v.dur >= 60 && roll(0.35);   // rakip beylerin düzdüğü sahte imzalar
-  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, who: [],
+  return { bg: "divan", t: _t`Toplu arzuhal: ${nm}`, gel: "arzuhal:" + id, ...kis(g, "arzuhal"),
     x: _t`${nm} kazalarından ${n} imzalı bir arzuhal geldi. Reaya valinin adamlarının salgın üstüne salgın saldığını, kadıların sustuğunu yazıyor. Arzuhali getiren ihtiyarlar Kubbealtı'nın kapısında bekliyor.`,
     ch: [
       { t: _t("Müfettiş gönder"), cost: 3, main: true, fx: g => { E.mufGo = E.mufGo || {}; E.mufGo[id] = monthIdx(g) + 2; x.sk = Math.max(0, x.sk - 4); return _t("Hassa'dan güvenilir bir müfettiş, kâtipleriyle yola çıktı. İki ay sonra defterini getirecek."); } },
@@ -169,7 +170,7 @@ function mufettisScene(g, id) {
   const r = reported(g, id);
   const show = k => `${KN[k]()} ${r[k]}`;
   const corrupt = !bribed && x.v.dur < 45;
-  return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, who: [],
+  return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, ...kis(g, "mufettis"),
     x: _t`Müfettiş ${ek(nm, "den")} döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${unvan(x.v.nm)} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${unvan(x.v.nm)} eyaleti dürüstçe yönetiyor.`),
     ch: corrupt ? [
       { t: _t("Azlet ve malını müsadere et"), main: true, fx: g => { fx.gold(g, 4 + Math.round((100 - x.v.dur) / 15)); adlMod(g, "reaya", 3); leave(g, id, "musadere"); usAdd(g, "sert", 3); return { text: _t("Valinin konağı mühürlendi, sandıkları Hazine'ye taşındı."), next: appointScene(g, id, _t("Eski vali müfettişin defteriyle azledildi.")) }; } },
@@ -179,7 +180,7 @@ function mufettisScene(g, id) {
 }
 function ozerkScene(g, id) {
   const E = g.court.ey, x = E.e[id], nm = eyName(id), y = Math.floor(tenure(g, x) / 12);
-  return { bg: "divan", t: _t`${ek(nm, "den")} irsaliye gelmiyor`, who: [],
+  return { bg: "divan", t: _t`${ek(nm, "den")} irsaliye gelmiyor`, ...kis(g, "asivali"),
     x: _t`${unvan(x.v.nm)} ${y} yıldır ${nm} valisi. Kendi sekbanlarını besliyor, kadıları kendisi atıyor; bu yıl irsaliye hazinesini "yollar emin değil" diye göndermedi. Divanda "vali kendi adına hutbe okutacak" diyenler var.`,
     ch: [
       { t: _t("Hil'at ve name gönder"), cost: 3, main: true, fx: g => { x.k.bag = clamp(x.k.bag + 14, 0, 100); return _t("Samur kürk ve padişahın namesi vardı. Vali hazineyi yola çıkardı; ama gücünü de gösterdi."); } },
@@ -189,7 +190,7 @@ function ozerkScene(g, id) {
 }
 function seyahatScene(g) {
   const E = g.court.ey, S = E.sey;
-  return { bg: "sehir", t: S.to === "edirne" ? _t("Edirne'de padişah") : _t("Bursa'da padişah"), who: [],
+  return { bg: "sehir", t: S.to === "edirne" ? _t("Edirne'de padişah") : _t("Bursa'da padişah"), ...kis(g, "halk"),
     x: (S.to === "edirne" ? _t("Padişah Edirne Sarayı'na indi. Av meydanlarından dönerken köylülerin, kadıların, sipahilerin arzını bizzat dinledi.") : _t("Padişah Bursa'da, atalarının türbelerini ziyaret etti. Ulu Cami'nin avlusunda reaya önünü kesti; tek tek dinlendi."))
       + " " + _t("Artık bu eyaletlerin gerçek hâlini kendi gözünle gördün. Ama İstanbul'dan uzakta geçen her ay, sarayda fısıltılar büyüyor."),
     ch: [{ t: _t("Saraya dön"), main: true, fx: g => { return _t("Alay İstanbul'a döndü. Görüp işittiklerin bir yıl boyunca aklında."); } }] };

@@ -65,7 +65,9 @@ export const PASHAS = {
     bio: _t("Kaba görünüşlü ama sabırlı bir vezir. Lakabını iri yapısından almış; divanda acele etmez.") },
 };
 export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
-export const PASHA_LOOK = id => {
+// sorguç yalnız hanedanındır: görünüşünde açıkça yazmayan kimsenin sarığına konmaz
+export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : { ...b, plume: null }; };
+const bakis = id => {
   if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];
   if (id === "sultan") { const k = kendiPadisah(); if (k) return tahtGorunus(k.yas, k.ad); }

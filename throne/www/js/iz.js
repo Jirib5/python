@@ -1,6 +1,7 @@
 // Karakter hafızası ve merak (madde 35, 36, 38, 39, 40):
 //  "Bunu hatırlayacak" işareti, yatarken yarına kalan merak ve sabah cevabı, uzun aradan sonra "Sen yokken",
 //  oyunun zorluğu, tahtın basamakları, devletin gidişatı ve çocuklukta tanıdıkların padişahlıkta geri dönmesi.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, isteMi, journal, dayIndex, mod } from "./state.js";
 import { CHAR } from "./config.js";
@@ -104,19 +105,19 @@ export function gidisat(g) {
 
 // ---------- çocuklukta tanıdıkların padişahlıkta geri döner
 const GERI = [
-  { k: "yorukCocuk", ay: 7, f: () => ({ bg: "divan", t: _t("Eski bir çocuk: Kerem"), who: [], x: _t("Kapıda iri bir Yörük beyi bekliyor; elinde bembeyaz bir tay. \"Beni bağışladığınız gece on yaşındaydım, padişahım. Kütahya'da, ahırda. Bu tay size.\""), ch: [
+  { k: "yorukCocuk", ay: 7, f: g => ({ bg: "divan", t: _t("Eski bir çocuk: Kerem"), ...kis(g, "kerem"), x: _t("Kapıda iri bir Yörük beyi bekliyor; elinde bembeyaz bir tay. \"Beni bağışladığınız gece on yaşındaydım, padişahım. Kütahya'da, ahırda. Bu tay size.\""), ch: [
     { t: _t("Tayı kabul et, obasına ferman ver"), main: true, fx: g => { fx.pres(g, 3); fx.unrest(g, -0.01, 6); return _t("Kerem Bey obasına fermanla döndü. O yaz Yörükler vergilerini kendileri getirdi."); } },
     { t: _t("\"Ordumda yerin var\""), fx: g => { fx.pres(g, 1); g.court.disiplin = clamp((g.court.disiplin || 50) + 3, 0, 100); return _t("Kerem Bey ertesi sabah kırk atlıyla geldi. Hepsi eyersiz binebiliyor."); } }] }) },
-  { k: "yorukKin", ay: 9, f: () => ({ bg: "divan", t: _t("Unutulmayan sopa"), who: [], x: _t("Bir Yörük obası vergi vermiyor. Beylerinin adı Kerem. Çocukken Kütahya'da at çaldı diye kadıya verdiğin çocuk; sırtındaki izleri herkese gösteriyormuş."), ch: [
+  { k: "yorukKin", ay: 9, f: g => ({ bg: "divan", t: _t("Unutulmayan sopa"), ...kis(g, "sopa"), x: _t("Bir Yörük obası vergi vermiyor. Beylerinin adı Kerem. Çocukken Kütahya'da at çaldı diye kadıya verdiğin çocuk; sırtındaki izleri herkese gösteriyormuş."), ch: [
     { t: _t("Özür fermanı ve bir at gönder"), cost: 6, main: true, fx: g => { fx.unrest(g, -0.012, 6); grow(g, "sabir", 0.6); return _t("Fermanı okuyunca uzun süre sustu. Obası o güz yaylaya sessizce çıktı."); } },
     { t: _t("Vergiyi askerle topla"), fx: g => { fx.gold(g, 8); fx.unrest(g, 0.02, 8); return _t("Vergi toplandı. Dağlarda senin adınla yeni bir türkü söyleniyor; sözleri iyi değil."); } }] }) },
-  { k: "agop", ay: 14, f: () => ({ bg: "divan", t: _t("Agop Usta'nın hediyesi"), who: [], x: _t("Kütahya'dan altı araba çini geldi. Üstündeki kâğıtta yalnız şu yazıyor: \"Yangında kovayı elime siz vermiştiniz. Ustalar unutmaz. Agop.\""), ch: [
+  { k: "agop", ay: 14, f: g => ({ bg: "divan", t: _t("Agop Usta'nın hediyesi"), ...kis(g, "agop"), x: _t("Kütahya'dan altı araba çini geldi. Üstündeki kâğıtta yalnız şu yazıyor: \"Yangında kovayı elime siz vermiştiniz. Ustalar unutmaz. Agop.\""), ch: [
     { t: _t("Çinileri yeni bir camiye ver"), main: true, fx: g => { fx.pres(g, 4); return _t("Mihrap Agop'un laleleriyle döşendi. Ustanın adı bir köşeye küçücük yazıldı."); } },
     { t: _t("Sat, parasını yangın sandığına koy"), fx: g => { fx.gold(g, 10); fx.unrest(g, -0.006, 6); return _t("O yıl İstanbul'da yanan her dükkâna sandıktan yardım gitti."); } }] }) },
-  { k: "sipahiKin", ay: 11, f: () => ({ bg: "sefer", t: _t("Hızır Bey'in kini"), who: [], x: _t("Eski bir düşman: Hızır Bey. Kütahya'da onu herkesin önünde küçük düşürmüştün. Şimdi üç sancağın sipahisi onun sözüne bakıyor ve sefere gelmiyor."), ch: [
+  { k: "sipahiKin", ay: 11, f: g => ({ bg: "sefer", t: _t("Hızır Bey'in kini"), ...kis(g, "hizir"), x: _t("Eski bir düşman: Hızır Bey. Kütahya'da onu herkesin önünde küçük düşürmüştün. Şimdi üç sancağın sipahisi onun sözüne bakıyor ve sefere gelmiyor."), ch: [
     { t: _t("Onu huzuruna çağır, elini uzat"), chance: g => clamp(0.45 + ((g.court.traits || {}).ikna || 0) / 180, 0.3, 0.9), main: true, fx: (g, ok) => { if (ok) { fx.pres(g, 2); g.court.disiplin = clamp((g.court.disiplin || 50) + 4, 0, 100); return _t("Uzattığın ele baktı, sonra öptü. \"On yıl bekledim bunu,\" dedi."); } fx.unrest(g, 0.012, 6); return _t("Elini görmezden geldi. Kapıdan çıkarken kılıcının sesi avluda çınladı."); } },
     { t: _t("Tımarını elinden al"), fx: g => { fx.gold(g, 6); fx.unrest(g, 0.016, 8); return _t("Tımar hazineye geçti. Hızır Bey dağa çıktı."); } }] }) },
-  { k: "rusvet", ay: 18, f: () => ({ bg: "divan", t: _t("Eski bir kese"), who: [], x: _t("Bir tüccar gülümseyerek eğiliyor: \"Kütahya'da bir kesemi kabul etmiştiniz, padişahım. Şimdi gümrük işim var; kese bu sefer daha ağır.\""), ch: [
+  { k: "rusvet", ay: 18, f: g => ({ bg: "divan", t: _t("Eski bir kese"), ...kis(g, "kese"), x: _t("Bir tüccar gülümseyerek eğiliyor: \"Kütahya'da bir kesemi kabul etmiştiniz, padişahım. Şimdi gümrük işim var; kese bu sefer daha ağır.\""), ch: [
     { t: _t("Keseyi yüzüne çarp"), main: true, fx: g => { g.court.rusvet = clamp((g.court.rusvet || 0) - 3, 0, 100); fx.pres(g, 2); return _t("Altınlar mermere saçıldı. O gün divanda kimse kese çıkarmadı."); } },
     { t: _t("Al ve işini gör"), fx: g => { fx.gold(g, 14); g.court.rusvet = clamp((g.court.rusvet || 0) + 4, 0, 100); return _t("Kese ağırdı. Akşama kadar üç tüccar daha geldi."); } }] }) },
 ];
@@ -124,5 +125,5 @@ export function izMonth(g, res) {
   const C = g.court; if (!C || !C.sehzade || !C.rels || !res || !res.events) return;
   const ol = C.rels.olay || {}, Z = C.iz ||= { b: monthIdx(g), g: [] }, ay = monthIdx(g) - Z.b;
   const e = GERI.find(x => ol[x.k] && ay >= x.ay && !Z.g.includes(x.k)); if (!e || ay - (Z.son ?? -9) < 4) return;
-  Z.g.push(e.k); Z.son = ay; const s = e.f(); res.events.push({ court: s }); logEv(g, s.t, s.x, "saray");
+  Z.g.push(e.k); Z.son = ay; const s = e.f(g); res.events.push({ court: s }); logEv(g, s.t, s.x, "saray");
 }

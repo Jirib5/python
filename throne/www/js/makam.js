@@ -4,6 +4,7 @@
 //  Nişancı: fermanları ve kanunnameleri yazar; devlet nizamını her ay biraz düzeltir.
 //  Kazasker: kadıları atar; adalet ününü ve ulemanın gönlünü etkiler.
 // Kütahya'dan gelenler: şehzadeliğinde yakın olduğun hocan, kâtip ve kütüphaneci makam adayı olur.
+import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
@@ -63,7 +64,7 @@ function appointScene(g, k) {
   const list = [newMan(k, used)]; list.push(newMan(k, used.concat(list[0].nm)));
   const kt = kutahya(g, k); list.push(kt || newMan(k, used.concat(list.map(c => c.nm))));
   return {
-    bg: "divan", t: _t`${MK[k].t()} seçimi`, who: [],
+    bg: "divan", t: _t`${MK[k].t()} seçimi`, ...kis(g, "makam"),
     x: MK[k].d() + "\n\n" + _t("Divan üç ad sundu.") + (kt ? " " + kt.x : ""),
     ch: list.map((c, i) => ({ t: _t`${c.nm} (hüner ${c.hb}, ${durWord(c.dur)})`, main: i === 0, fx: g => {
       M[k] = { nm: c.nm, hb: c.hb, dur: c.dur, kut: c.kut, since: monthIdx(g) }; delete M.vac[k];
@@ -76,7 +77,7 @@ function appointScene(g, k) {
 function mussadereScene(g) {
   const M = g.court.mk, D = M.def, loot = scaledCost(g, ri(40, 90));
   return {
-    bg: "gece", t: _t("Defterdarın konağı"), who: [],
+    bg: "gece", t: _t("Defterdarın konağı"), ...kis(g, "konak"),
     x: _t`Has odabaşı fısıldıyor: Defterdar ${D.nm}, Eyüp'teki konağına her gece sandık taşıtıyor. Hazine defterlerinde açıklar var; ama kimse bir şey söylemeye cesaret edemiyor.`,
     ch: [
       { t: _t("Malını müsadere et ve azlet"), main: true, fx: g => { g.c.osm.gold += loot; fx.pres(g, -1); g.court.nizam = clamp(g.court.nizam + 2, 0, 100); vacate(g, "def", _t("müsadere edildi.")); return _t`Bostancılar gece konağı bastı. Sandıklardan ${loot} bin altın çıktı ve hazineye taşındı. Kalemiye korkuyla sustu.`; } },
@@ -87,7 +88,7 @@ function mussadereScene(g) {
 }
 function kadiScene(g) {
   return {
-    bg: "divan", t: _t("Kazaskerin arzı"), who: [],
+    bg: "divan", t: _t("Kazaskerin arzı"), ...kis(g, "arz"),
     x: _t`Kazasker ${g.court.mk.kaz.nm} bir defter sundu: Rumeli kazalarında kadılıklar el altından satılıyor. "Teftiş için müfettişler göndermeme izin ver, padişahım."`,
     ch: [
       { t: _t("Müfettişleri gönder"), main: true, cost: 12, fx: g => { if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 4, 0, 100); fx.unrest(g, -0.02); return _t("Üç kadı azledildi, biri hapse atıldı. Rumeli kazalarında halk, padişahın adaletinden söz ediyor."); } },
