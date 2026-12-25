@@ -352,7 +352,7 @@ function assassinScene(g) {
   };
 }
 function muradYasli(g) {
-  return { bg: "gece", t: _t("Ağabeyinin son mektubu"), who: ["bostanci"], nes: "mektup", dead: 1,
+  return { bg: "gece", t: _t("Ağabeyinin son mektubu"), who: ["bostanci"], nes: "mektup", dead: 1, tam: 1,
     x: _t("Ağabeyin Murad bu gece uykusunda öldü. Yastığının altından sana yazılmış bir mektup çıktı, tarihi yirmi yıl önce: \"Bana kızgın değilsin diye korkuyorum. Kızgın olsan, yazardın.\""),
     ch: [
       { t: _t("Cenazesinde en önde yürü"), main: true, fx: g => { fx.pres(g, 4); fx.unrest(g, -0.02); return _t("Tabutun başını sen tuttun. Kütahya'da iki çocuğun aynı atı paylaştığı günü yalnız sen hatırlıyordun."); } },

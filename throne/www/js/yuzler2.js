@@ -46,3 +46,26 @@ export const YUZ2 = {
     [_t("Cibali'de bu kez baharatçı dükkânları tutuştu. Bütün Haliç hapşırıyor, kediler sersem. Kimi alevden, kimi kokudan kaçıyor."), [_t("Yeni sokağı iki araba geniş aç"), "e3 n3 r2", _t("Yeni sokağa ilk giren, iki su arabası oldu; yan yana, yarışarak."), 14]],
   ],
 };
+// En sık dönen üç töreye daha çok hâl: yuzler.js'teki listelerin sonuna eklenir
+export const DAHA = {
+  [_t("Bayramlaşma")]: [
+    [_t("Bu bayram kürk küçük gelmiş: terzi ölçüyü yanlış almış. Üç paşanın üçü de omuzlarını içine çekiyor, belli etmeden. Kime giydireceksin?"), [_t("Kürkü bir yetime ver, büyüyünce giysin"), "r5 s2 p1", _t("Çocuk kürkün içinde kayboldu, yalnız gülüşü dışarıda kaldı. Üç paşa omuzlarını bıraktı.")]],
+    [_t("Bayram sabahı üç paşa aynı anda aynı şiiri ezberlemiş, sana okuyacaklar. İlki başladı, ötekilerin yüzü düştü. Kürk ortada."), [_t("Son beyti ötekilere okut"), "s4 u1 f-1", _t("İkisi birden okudu, ilki bile alkışladı. Şiirin sahibi arkada duran kâtipmiş; o da gülümsedi.")]],
+    [_t("Kürkün yakasında bir güve deliği var. Üç paşa da gördü, üçü de görmemiş gibi yapıyor. Yine de istiyorlar. Kime giydireceksin?"), [_t("\"Deliği gören var mı?\" diye sor"), "y-3 p2", _t("Uzun bir sessizlik. Sonra en yaşlısı, \"Ben,\" dedi. Doğruyu söyleyen o yıl hiç üşümedi."), ["gozlem", "p-1", _t("Üçü birden \"Ne deliği, hünkârım?\" dedi. Delik o günden beri devlet sırrı.")]]],
+    [_t("Paşalar sırada ama biri yaslı: geçen ay kardeşini gömmüş. Kürkü istemiyor, yalnız elini öpüp gitmek istiyor. Öbür ikisi bekliyor."), [_t("Onu yanına oturt, tören beklesin"), "s5 p2", _t("Hiç konuşmadınız. Mehter bile yavaşladı. Kürk o bayram sandıkta kaldı, kimse sormadı.")]],
+  ],
+  [_t("Kafesin ardında")]: [
+    [_t("İki paşa divan bittikten sonra tavla açmış; zarla birlikte adlar da atılıyor. Birinin adını iki kez duydun. Ne yapacaksın?")],
+    [_t("Kafesin ardında bugün yalnız değilsin: tahtaya bir çocuk eli çizik atmış, küçük bir kayık. Kim bilir hangi şehzade. Aşağıda paşalar konuşmaya başladı. Ne yapacaksın?")],
+    [_t("Aşağıda iki paşa susuyor. Susmaları konuşmalarından uzun sürdü. Sonra biri tek kelime söyledi, öbürü başını salladı. Ne yapacaksın?")],
+    [_t("Birinin öksürüğü, ötekinin yüzüğü masaya vuruyor: üç kısa, bir uzun. Bu bir işaret olabilir ya da sadece bir alışkanlık. Ne yapacaksın?")],
+    [_t("Paşalar bugün kapıyı açık bırakmış; rüzgâr sözleri dağıtıyor, sana yalnız yarım cümleler geliyor: \"…kışa kalmaz…\", \"…kimse bilmez…\". Ne yapacaksın?")],
+  ],
+  [_t("Cuma selamlığı")]: [
+    [_t("Yol kenarında bir kör adam duruyor; kâğıdını yanlış yöne uzatıyor. Öbür iki kâğıt tam önünde. Birini alabilirsin.")],
+    [_t("Bugün kâğıtlar uçurtmaya bağlı: çocuklar üç dileği göğe salmış, ipler elinin yetişeceği yerde. Birini çekebilirsin.")],
+    [_t("Sert rüzgârda selamlık. Üç kâğıt da uçmak istiyor; ikisini yaşlı kadınlar, birini genç bir tüccar sıkıca tutuyor. Alay duramaz; birini al.")],
+    [_t("Köprünün üstünde kalabalık sıkıştı. Üç kâğıt sana doğru elden ele geliyor; kimin hangisini yazdığı belli değil. Birini al.")],
+    [_t("Atının yelesine biri görmeden üç küçük kâğıt düğümlemiş. Solaklar telaşlı, at memnun. Birini çözecek kadar vaktin var.")],
+  ],
+};
