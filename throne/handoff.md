@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.31.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.32.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.32.0 (lucid-dirac): 2.32.0: `minyatur.js` (yeni) kıpırdayan minyatür: `HAL` altı resim hâli (ay, kedi, adam, kapi, bek, pen, iz, bay, fen, oda, mer), `resim(c, D)` 300×240 çizim, `YER` her özelliğin dokunma yerleri, `farklar(a, b)` iki hâlin farkları (yeni fark eklerken HAL + YER + resim üçü birlikte). `masaOyunu` kabuğu, yanlış dokunuş 5 sn. Kayıt `S.w.minya {n, son, bitti, yol}`, gündüz 08:00-17:30 kütüphane, tahta `g.court.minya` geçer, `TIMED` `minya77`, `OYUN.minya`. Deneme kancası `window.__mn`. `nesne.js` `resim`. `sahnehava.js` `disari(g)` (kis/guz), `DIS_RENK`, `pencereden(c,t,mv,yol,x,y,w,h,n)`: aile, kasa, kisla, tophanesayfa pencereleri. Kışla sekmesi "Ocak" → "Neferler" (aynı söz ay adıydı, İngilizcede January çıkıyordu).
 - 2.31.0 (lucid-dirac): 2.31.0: yeni `cikma.js` (`cikmaSahne`, `devamSahne`; sınamak için `window.__ck`). `enderun.js` `graduate` mezunun `huy` ve `dv` (ikinci sahnenin ayı) değerini `E.grads` kaydına yazar; huyu olmayan eski kayıtlar eski sahneyi görür. `nesne.js`'e kulah, muhur, kapidan, kopru, yangin, top eklendi; `nesneCiz`'in son değişkeni söz kutusunun üst kenarıdır (`courtui.js` `sozUstu`).
 - 2.30.0 (lucid-dirac): 2.30.0: yeni `sifre.js`. Aylık işleyiş `sifreMonth` (`ISLER.sifre`), kayıt `g.court.ist.sif / sifN / sifNe`; oyun `sifreAc` (`elmasa.js` `masaOyunu` kabuğu), sonuç `sifreYaz` → `showCourt`. Konular `KONU`; `kral: 1` olanlar Venedik'ten gelmez. Casus sayfasında düğme (`data-rw="sifre"`), Bugün'de acil iş. Sınamak için `window.__sf`.
 - 2.29.0 (lucid-dirac): 2.29.0: `enderun.js` kafileyi `E.kaf` içinde tutar (dört oğlan, `sina` sınama hakkı, `al` alma hakkı, üç ay sonra kendiliğinden seçilir); huylar `HUY`. Sayfa `mektepsayfa.js` `kafileSayfa`. Divan anları yeni `kubbean.js`: `kubbealti.js` her karede `kaCiz`, dokununca `kaTut` çağırır; görülenler `g.court.kba`. Sınamak için `window.__ka.kaBasla(ad, __ka.A.gor, __kb.U.P, g)`.

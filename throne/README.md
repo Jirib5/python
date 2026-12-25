@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.32.0: Kıpırdayan minyatür
+
+- **Kıpırdayan minyatür (şehzade dönemi).** Kütüphanedeki resim her gece biraz değişiyor: dünkü hâliyle bu sabahkini yan yana koyup farkları parmakla buluyorsun. Siyahlı adam her sabah bir adım daha yakın; beşinci resimde odanda. Üç ayrı son var.
+- **Resim yıllar sonra tahta da geliyor.** 1577'de Kütahya'dan aynı resim gelir; hatırladığın gibi olmayan yerleri bulursan ağacın ardındaki kumpas da bulunur.
+- **Pencereler mevsime uydu.** Harem, hazine, yeniçeri avlusu ve tophanede kışın dışarıda kar yağıyor, güzün yaprak dökülüyor; kışla avlusu karla kaplanıyor, kazanın çevresi eriyor.
+- **İngilizcede yeniçeri sekmesi** "January" yazıyordu; düzeldi.
+
 ## 2.31.0: Huyuyla gelen vezirler.
 
 - **Huyuyla gelen vezirler.** Enderun'dan çıkan herkes artık kendi sahnesiyle gelir: kırmızı külahını saklayan vefalı, mühre gözü kayan hırslı, kapıda bekleyen kardeş, defterde üç hata bulan, toplar atılırken gözünü kırpmayan.
