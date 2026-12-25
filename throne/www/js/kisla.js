@@ -11,6 +11,7 @@ import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { azHareket, k01, cik, has } from "./canli.js";
+import { klaCiz, klaSoz, klaTut, klaBassiz } from "./kislaan.js";
 
 const TAU = Math.PI * 2, W = 400, H = 300, KX = 200, KY = 208, TUR = 5;
 const U = { m: null, a: -0.6, don: 0, tut: 0, son: null, sic: [], ates: -9e9, davul: -9e9, bay: 0, soz: null, afiyet: -9e9, ses: 0 };
@@ -41,7 +42,7 @@ function arka(kot, mv = "") {   // kar: dam, avlu ve revak beyaz; gök kapalı
 function sancak(c, x, d, t) { c.save(); c.translate(x, 46); c.scale(d, 1); for (const [y, r] of [[0, "#c8242e"], [17, "#e8b830"]]) { c.fillStyle = r; c.beginPath(); c.moveTo(2, y); for (let i = 0; i <= 10; i++) c.lineTo(2 + i * 5.2, y + Math.sin(t * 4 - i * 0.7) * i * 0.35); for (let i = 10; i >= 0; i--) c.lineTo(2 + i * 5.2, y + 17 + Math.sin(t * 4 - i * 0.7) * i * 0.35); c.fill(); } const w = Math.sin(t * 4 - 3) * 1.6; c.strokeStyle = "#fff4d0"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(20, 11 + w); c.lineTo(28, 17 + w); c.moveTo(20, 25 + w); c.lineTo(28, 17 + w); c.lineTo(36, 9 + w); c.moveTo(28, 17 + w); c.lineTo(36, 25 + w); c.stroke(); c.restore(); }
 function nefer(c, x, y, i, t, kot, now) {
   const a = (now - U.ates - i * 110) / 1000, dav = now - U.davul < 1800, kalk = a > -0.3 && a < 1.5 ? k01((a + 0.3) / 0.25) * (1 - k01((a - 1.1) / 0.4)) : 0, afi = now - U.afiyet < 3600;
-  person(c, x, y, 84, { act: afi ? "talk" : kot ? "talk" : "stand", say: kot && !afi ? Math.sin(t * 2 + i * 2) > 0 : false, t: t + i, dir: i < 4 ? 1 : -1, hat: "bork", robe: ["#8a2430", "#2a4a7a", "#2a6a4a"][i % 3], sash: "#e8c050", seed: i, kal: 1, yav: "oc" + i + (y < 210 ? "a" : "") });
+  person(c, x, y, 84, { act: afi ? "talk" : kot ? "talk" : "stand", say: kot && !afi ? Math.sin(t * 2 + i * 2) > 0 : false, t: t + i, dir: i < 4 ? 1 : -1, hat: klaBassiz(i) ? "takke" : "bork", robe: ["#8a2430", "#2a4a7a", "#2a6a4a"][i % 3], sash: "#e8c050", seed: i, kal: 1, yav: "oc" + i + (y < 210 ? "a" : "") + (klaBassiz(i) ? "b" : "") });
   const bob = dav ? Math.abs(Math.sin(now / 110 + i)) * 2 : 0, q = -1.35 + (kot ? 0.35 * Math.sin(t * 3 + i) : 0) * 0.4 + kalk * (i < 4 ? 0.35 : -0.35) , bx = x + (i < 4 ? 9 : -9), by = y - 34 - bob - kalk * 12; c.save(); c.translate(bx, by); c.rotate(i < 4 ? q + 0.0 : -Math.PI - q); if (afi) { c.restore(); kutu(c, "#e8c050", x + (i < 4 ? 5 : -15), y - 44 - Math.abs(Math.sin(t * 3 + i)) * 8, 10, 5, 2.5); return; }
   kutu(c, "#6a3a1a", -14, -2.4, 26, 5, 2); kutu(c, "#5a6068", 6, -1.8, 34, 2.8, 1); kut(c, "#e8c050", 10, -2.4, 2, 4.4); if (a > 0 && a < 0.14) { isik(c, 44, 0, 20, "255,200,90", 0.9); oval(c, "#fff2b0", 46, 0, 9, 4); }
   if (a > 0 && a < 1.5) for (let k = 0; k < 6; k++) { const u = a / 1.5; oval(c, `rgba(236,230,222,${(1 - u) * 0.55})`, 48 + u * 30 + has(k + i) * 14, (has(k * 3 + i) - 0.5) * 26 * u - u * 5, 5 + u * 13, 5 + u * 11); } c.restore();
@@ -67,10 +68,11 @@ export function kislaCiz(cv, c, w, h, t, g, ac) {
   pencereden(c, t, mv, c => c.rect(0, 0, W, H), 0, 0, W, H, 60);
   // davul
   const dv = k01(1 - (now - U.davul) / 260); c.save(); c.translate(52, 284); c.scale(1 + dv * 0.08, 1 - dv * 0.1); oval(c, "rgba(20,4,4,.35)", 0, 4, 34, 6); kutu(c, dusey(c, ["#c8303a", "#7a141c"], -34, 2), -28, -34, 56, 36, 6); for (let i = 0; i < 5; i++) ciz(c, "#f0d090", 1.6, [[-26 + i * 11, -30], [-20 + i * 11, 0], [-15 + i * 11, -30]]); oval(c, "#e8c050", 0, -34, 30, 9); oval(c, "#f8ecd0", 0, -35, 26, 7); ciz(c, "#7a4a20", 3.4, [[-8, -38 + dv * 3], [-24, -54 - (1 - dv) * 6]]); oval(c, "#7a4a20", -8, -38 + dv * 3, 4, 3.4); c.restore();
+  klaCiz(c, t, g, !U.tut && now - U.afiyet > 3600);
   if (now - U.afiyet < 3600) { const u = (now - U.afiyet) / 3600, a = Math.sin(k01(u) * Math.PI); drawTalker(c, 346, 304 + (1 - Math.min(1, a * 3)) * 60, 124, "sen", { look: { full: true, skin: "#c98e68", robe: "#7a2a2a", trim: "#e8c050", inner: "#efe4cc", hat: "kulah", cap: "#f4ede0", mustache: true, beard: "#2a1a10", beardLen: 0.2, age: 36 }, t, dir: -1, talk: 1, expr: "mutlu", seed: 3 }); bubble(c, 336, 186, _t("Padişahım çok yaşa!"), k01(a * 3), Math.max(12, 14 / s)); }
-  c.restore();
+  klaSoz(c, t, s); c.restore();
   if (!cv.dataset.kl) { cv.dataset.kl = 1; const yer = e => { const r = cv.getBoundingClientRect(), M = U.m; return [(e.clientX - r.left - M.ox) / M.s, (e.clientY - r.top - M.oy) / M.s]; };
-    cv.addEventListener("pointerdown", e => { const [x, y] = yer(e); if (Math.abs(x - KX) < 84 && y > 120 && y < 280) { U.tut = 1; U.son = Math.atan2((y - (KY - 20)) * 2.2, x - KX); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } sound("wood"); } else if (Math.hypot(x - 52, y - 262) < 42) { U.davul = performance.now(); sound("davul"); } else if (y > 130 && y < 236) { if (performance.now() - U.ates > 1800) atesle(); } });
+    cv.addEventListener("pointerdown", e => { const [x, y] = yer(e), an = klaTut(g, x, y); if (an) return ac("kl-an", an); if (Math.abs(x - KX) < 84 && y > 120 && y < 280) { U.tut = 1; U.son = Math.atan2((y - (KY - 20)) * 2.2, x - KX); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } sound("wood"); } else if (Math.hypot(x - 52, y - 262) < 42) { U.davul = performance.now(); sound("davul"); } else if (y > 130 && y < 236) { if (performance.now() - U.ates > 1800) atesle(); } });
     cv.addEventListener("pointermove", e => { if (!U.tut) return; const [x, y] = yer(e), q = Math.atan2((y - (KY - 20)) * 2.2, x - KX); let d = q - U.son; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; U.son = q; U.a += d; const n0 = Math.floor(U.don * 2); U.don += Math.abs(d) / TAU; if (Math.floor(U.don * 2) !== n0) sound("pour"); if (Math.abs(d) > 0.5) for (let i = 0; i < 2; i++) U.sic.push({ x: KX + Math.cos(U.a) * 44, y: KY, vx: Math.cos(U.a) * 40 + (Math.random() - 0.5) * 20, vy: 40 + Math.random() * 30, t: performance.now() });
       if (U.don >= TUR) { U.tut = 0; U.don = 0; ac("kl-corba"); } });
     for (const q of ["pointerup", "pointercancel"]) cv.addEventListener(q, () => { U.tut = 0; }); }
@@ -80,7 +82,8 @@ export const kislaTut = () => !!U.tut;
 export const kislaBirak = () => { U.tut = 0; U.don = 0; };
 export function kislaTepki(k) { if (k === "tufek") atesle(); else if (k === "ulufe") U.davul = performance.now(); }
 // çorba içmek: ayda bir moral verir
-export function kislaIs(g, name) {
+export function kislaIs(g, name, arg) {
+  if (name === "kl-an") return arg.hep ? _t`Kışlanın ${arg.n} anı tamam! Moral +6, altın +${arg.altin}` : arg.ilk ? _t`Kışlada yeni an: ${arg.n}/8` : "";
   if (name !== "kl-corba") return null; const O = ensureOcak(g), now = monthIdx(g); U.afiyet = performance.now(); if (O.corAt === now) return ""; O.corAt = now; O.moral = clamp(O.moral + 4, 0, 100); return _t("Askerle aynı kazandan çorba içtin. Ocağın morali yükseldi.");
 }
 export function kislaSayfa(g) {

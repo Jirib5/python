@@ -209,6 +209,15 @@ export function kanunAct(g, kind, id) {
   return { err: "?" };
 }
 
+// Cevap bekleyenler (arz, salgın): Divan'ın en üstünde durur, kanun listesinin altında kalmaz
+export function kanunArzHtml(g) {
+  const kn = ensureKn(g); if (!kn) return "";
+  const b = (k, t, n, ana) => `<button type="button" class="b s${ana ? " main" : ""}" data-rwp="${k}"${kapali(n)}>${etiket(t)}</button>`, az = c => g.c.osm.gold < c && _t("Hazine yetmiyor.");
+  const arz = kn.arz.map(i => satir("✉", ARZ[i].t, "", b(`arz:${i}.y`, _t("Kabul"), "", 1) + b(`arz:${i}.n`, _t("Ret")))).join("");
+  const S = kn.sal, kc = scaledCost(g, 8);
+  const sal = S ? satir("☣", _t`Salgın: ${S.p.map(PN).join(", ")}`, S.kar ? _t("karantina") : _t("Karantina yoksa yayılır."), S.kar ? "" : b("karantina:x", _t("Karantina") + " · " + kc, az(kc), 1)) : "";
+  return sal || arz ? `<div class="rw-pal rw-kn"><b>${esc(_t("Cevap bekleyenler"))}</b><div class="pn-satlar">${sal}${arz}</div></div>` : "";
+}
 export function kanunHtml(g) {
   const kn = ensureKn(g); if (!kn) return "";
   const now = monthIdx(g);
@@ -218,12 +227,9 @@ export function kanunHtml(g) {
     const L = LAW[id], on = kn.law[id] != null, c = L.cost ? scaledCost(g, L.cost) : 0;
     return `<div class="${on ? "on" : ""}">` + satir(on ? "✓" : "📜", L.n, L.d, b("kanun:" + id, on ? _t("Kaldır") : _t("İlan et") + (c ? " · " + c : ""), on ? now - kn.law[id] < 6 && _t("Yeni çıkan kanun altı ay dolmadan kaldırılmaz.") : nLaw >= LAW_MAX ? _t`En çok ${LAW_MAX} kanun yürürlükte olabilir. Önce birini kaldır.` : az(c))) + `</div>`;
   }).join("");
-  const arz = kn.arz.map(i => satir("✉", ARZ[i].t, "", b(`arz:${i}.y`, _t("Kabul"), "", 1) + b(`arz:${i}.n`, _t("Ret")))).join("");
   const hc = scaledCost(g, 30), hk = !kn.hint && now - kn.hintAt < 36, yok = g.owner.basra !== "osm" && g.owner.aden !== "osm";
   const hint = satir("🌊", _t("Hint Okyanusu seferi"), kn.hint ? _t`Donanma yolda: ${kn.hint.end - now} ay.` : hk ? _t`Tersane hazırlanıyor: ${36 - (now - kn.hintAt)} ay.` : _t("Sekiz ay sürer; baharat yolunu açar."), kn.hint ? "" : b("hint:x", _t("Gönder") + " · " + hc, hk ? _t("Donanma yeni döndü; tersane hazırlanıyor.") : yok ? _t("Hint Okyanusu'na açılan bir limanın yok (Basra ya da Aden).") : az(hc)));
-  const S = kn.sal, kc = scaledCost(g, 8);
-  const sal = S ? satir("☣", _t`Salgın: ${S.p.map(PN).join(", ")}`, S.kar ? _t("karantina") : _t("Karantina yoksa yayılır."), S.kar ? "" : b("karantina:x", _t("Karantina") + " · " + kc, az(kc), 1)) : "";
-  return `<div class="rw-pal rw-kn"><b>${esc(_t("Kanun ve devlet işleri"))}</b><div class="pn-satlar">${sal}${arz}${hint}</div>`
+  return `<div class="rw-pal rw-kn"><b>${esc(_t("Kanun ve devlet işleri"))}</b><div class="pn-satlar">${hint}</div>`
     + `<p>${esc(_t`Kanunname (yürürlükte ${nLaw}/${LAW_MAX}):`)}</p><div class="pn-satlar">${laws}</div></div>`;
 }
 export const _knScenes = { sulhScene, salStart, hintEnd, LAW, ARZ };

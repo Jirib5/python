@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.33.0: Kışlanın anları
+
+- **Kışlanın anları.** Yeniçeri avlusunda kendiliğinden sekiz küçük olay: kışın havada uçan kartopu, hapşırınca börkü fırlayan nefer, kazandan kaçan tavuk, davulun üstünde uyuyan kedi, kapıya saplanan ok… Görürsen dokun; sekizi bitince moral, şan ve altın gelir.
+- **Divan'da cevap bekleyenler en üstte.** Halkın dilekçeleri ve salgın haberi artık kanun listesinin altında kaybolmuyor; Meclis sekmesinde kaç tanesinin beklediği de yazıyor.
+
 ## 2.32.0: Kıpırdayan minyatür
 
 - **Kıpırdayan minyatür (şehzade dönemi).** Kütüphanedeki resim her gece biraz değişiyor: dünkü hâliyle bu sabahkini yan yana koyup farkları parmakla buluyorsun. Siyahlı adam her sabah bir adım daha yakın; beşinci resimde odanda. Üç ayrı son var.

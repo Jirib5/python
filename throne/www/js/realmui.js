@@ -70,7 +70,7 @@ import { kislaSayfa, kislaCiz, kislaTut, kislaBirak, kislaTepki, kislaIs } from 
 import { kasaSayfa, kasaCiz, kasaKaydir, kasaTut, kasaIs } from "./kasa.js";
 import { aileSayfa, aileCiz, aileIs, aileOyun, aileSevin, aileBirak } from "./aile.js";
 import { kaosMonth } from "./kaos.js";
-import { kanunMonth, kanunHtml, kanunAct } from "./kanun.js";
+import { kanunMonth, kanunHtml, kanunArzHtml, kanunAct } from "./kanun.js";
 import { openTaht } from "./tahtodasi.js";
 import { fasilHazir, fasilAc, fasilOn, fasilKapat } from "./fasil.js";
 import { baskiMonth, yilHazir, raporAc, cokusAc, raporOn, raporKapat } from "./rapor.js";
@@ -1288,7 +1288,7 @@ function courtModal0() {
     { id: "pad", icon: "👑", label: _t("Padişah"), html: P.pad },
     { id: "vez", icon: "📜", label: _t("Vezirler"), badge: alivePashas(G).length, html: _t`<p class="rw-tip">Sadrazamın siyaset becerisi hazine gelirini, kaptan-ı deryanın deniz becerisi bütün donanmanı güçlendirir. Serdarlar ordularına sevk becerisi kadar güç katar. Sadakati düşen paşa ordusuyla isyan edebilir.</p>` + `<div class="pn-pashas">${rows}</div>${dead ? `<p class="pn-dead">${dead}</p>` : ""}` + P.makam },
     { id: "tas", icon: "🗺", label: _t("Taşra"), html: P.tas },
-    { id: "mec", icon: "🕌", label: _t("Meclis"), html: P.mec },
+    { id: "mec", icon: "🕌", label: _t("Meclis"), badge: C.kn && C.kn.arz.length + (C.kn.sal && !C.kn.sal.kar ? 1 : 0), html: P.mec },
     { id: "sar", icon: "🏰", label: _t("Saray"), html: P.sar },
   ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
   paintFaces();
@@ -1328,7 +1328,7 @@ function palaceParts() {
   const can = C.done.drill == null || monthIdx(G) - C.done.drill >= 2;
   sar += `<div class="rw-pal"><b>🛡 ${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t("Kapıkulu askerinin hâli"))}</small><span class="rw-ps">${_t("Disiplin")} ${bar(d / 100, d < 35 ? "#c0392b" : "#d8b060")} <em>${esc(dw)}</em></span><p class="rw-tip">${esc(_t("Talim disiplini artırır, askerin moralini biraz yükseltir. İki ayda bir yapılabilir."))}</p><button type="button" class="b s" data-rwp="talim:x"${kapali(can ? "" : _t("Talim iki ayda bir yapılır."))}>⚔ ${esc(_t("Talim yaptır"))} (${sayi(drillCost(G))})</button></div>`;
   sar += harpHtml(G);
-  return { pad: box(ahdHtml(G) + krizHtml(G) + yoklamaHtml(G) + hafizaHtml(G) + pad), makam: box(makamHtml(G)), tas: box(eyTasHtml() + tabiHtml(G) + celaliHtml(G) + ahvalHtml(G) + uzakHtml(G)), mec: box(meclisHtml(G) + saltHtml(G) + kanunHtml(G) + ilimHtml(G)), sar: box(sar) };
+  return { pad: box(ahdHtml(G) + krizHtml(G) + yoklamaHtml(G) + hafizaHtml(G) + pad), makam: box(makamHtml(G)), tas: box(eyTasHtml() + tabiHtml(G) + celaliHtml(G) + ahvalHtml(G) + uzakHtml(G)), mec: box(kanunArzHtml(G) + meclisHtml(G) + saltHtml(G) + kanunHtml(G) + ilimHtml(G)), sar: box(sar) };
 }
 function genModal(aid) {
   const C = G.court, a = G.armies.find(x => x.id === aid); if (!a) return;
@@ -1699,6 +1699,7 @@ function act0(name, arg) {
   if (name.startsWith("al-")) { if (aileIs(G, name, arg)) renderSayfa(); return; }
   if (name === "ocak") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return ocakModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("ocak"); }
   if (name === "ocak-tam") return ocakModal();
+  if (name === "kl-an") { const m = kislaIs(G, name, arg); if (arg.hep) sfx("altin"); if (m) toast(m); saveRealm(); return renderAll(); }
   if (name === "kl-corba") { const m = kislaIs(G, name); sfx("altin"); if (m) toast(m); saveRealm(); renderAll(); return; }
   if (name === "enderun") { if (!G.court || !G.court.sehzade) return chronModal(); if (!el("realm").classList.contains("rw-palace")) return enderunModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("enderun"); }
   if (name === "enderun-tam") return enderunModal();
