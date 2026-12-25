@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.11.2: Bin sanal oyuncunun bulduğu hatalar
+
+- **Üst çubuk:** Dik tablette saat, tarih ve yer adı birbirine girmiyor; yer adı "…" diye kesilmiyor. Odadayken yüzde ve para düğmesine dokununca ne işe yaradıkları yazıyor.
+- **Bugün sayfası:** Dik tablette tek ve geniş sütun, oda resmi tam görünüyor. Bilgisayarda sağ yarı boş kalmıyor. Yatay tablette kartlar birbirini örtmüyor.
+- **Padişahlık:** Ufak yazılar büyüdü. Küçük yatay telefonda ordu penceresinin düğmeleri ve divan kararları tam görünüyor.
+- **Düğmeler:** Ayrıntı, Bilgi, yazı boyu ve dil düğmeleri parmakla rahat basılıyor. Premium penceresinde kapatma ve satın alma düğmeleri hep görünüyor.
+- **Kelime ipucu:** Boş yer yoksa hiç çıkmıyor, düğmeyi ya da yazıyı örtmüyor.
+- **Küçük düzeltmeler:** Fiyatlarda binlik ayracı, ahırda ayrık satırlar, göz bulmacasında mumun yanında yazı, iki kere yazan "Kütahya sarayı".
+
 ## 2.11.1: Sınırlar ve küçük ekran
 
 - **Nizam ve şan sınırında kalıyor:** Nizam eksiye, şan −100'ün altına düşmüyor.

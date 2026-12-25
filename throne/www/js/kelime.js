@@ -252,14 +252,14 @@ function kenaraKoy(kap) {
   if (pr) { const yan = pr.left > g + 16; if (yan || pr.top > y + 60) { kagit.style.top = (yan ? innerHeight - y - 18 : pr.top - y - 10) + "px"; kagit.style.left = Math.max(10, ((yan ? pr.left : innerWidth) - g) / 2) + "px"; kagit.classList.add("ucsuz"); return; } }
   const bar = document.querySelector("#rw-ust"), tavan = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + 2 : 8;   // padişahlıkta saat ve altın örtülmesin
   const nav = document.querySelector("#rw-nav"), nr = nav && nav.offsetParent ? nav.getBoundingClientRect() : null, taban = nr && nr.width > nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
-  const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) { if (nr) { kapat(); const o = oku(); o._ip = Math.max(0, (o._ip || 1) - 1); yaz(); } return; }   // padişahlıkta yer yoksa satırın üstüne konmaz, başka sayfada yeniden denenir
+  const ust = k.top - y - 8, alt = k.bottom + 8, kon = ust >= tavan ? ust : alt + y <= taban - 8 ? alt : null; if (kon === null) { kapat(); const o = oku(); o._ip = Math.max(0, (o._ip || 1) - 1); yaz(); return; }   // yer yoksa hiçbir yazının ya da düğmenin üstüne konmaz, başka sayfada yeniden denenir
   kagit.style.top = kon + "px"; kagit.style.left = Math.max(10, Math.min(innerWidth - g - 10, k.left + k.width / 2 - g / 2)) + "px"; kagit.classList.add("ucsuz");
 }
 // ilk işaretli kelimelerde bir kerelik ipucu: noktalı kelimeye dokunulabildiği söylenir
 function ipucu(kap) {
   const g = oku(); if (g._ip >= 2 || ipSaat || kap.closest("[hidden]")) return;
   ipSaat = setTimeout(() => {
-    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon")) return;
+    ipSaat = 0; const e = kap.querySelector(".kl"); if (!e || e.closest("#sc-bubble") || kelimeAcik() || !e.offsetParent || document.querySelector("#og, #yon")) return;
     const r = e.getClientRects()[0]; if (!r || !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return;
     g._ip = (g._ip || 0) + 1; yaz(); kagitKoy(e, "", _t("Noktalı kelimeye dokun, anlamını gör.")); kagit.classList.add("ipucu"); kenaraKoy(kap); setTimeout(() => { if (kagit.classList.contains("ipucu")) kapat(); }, 5200);
   }, 1100);

@@ -238,7 +238,7 @@ const SCREENS = {
       }
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
-      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${it.price} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
+      return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${sayi(it.price)} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
         + hs + (it.info ? `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Bilgi"))}</span></summary><p class="muted">${esc(it.info)}</p></details>` : "") + fanTxt + nb + row(acts) + `</div>`;
     }).join("");
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
@@ -480,7 +480,7 @@ function heroGir() {
 function heroCaption() {
   const pl = S.p;
   const lines = {
-    uyanik: dayPart().name + ". " + ((PLACES[pl.loc] || {}).name || _t("Kütahya sarayı")) + ".",
+    uyanik: dayPart().name + "." + (PLACES[pl.loc] ? " " + PLACES[pl.loc].name + "." : ""),
     yolda: _t("Yürüyorsun."),
     faaliyette: _t("Bir işle meşgulsün."),
     dinleniyor: _t("Sedire uzanmış dinleniyorsun."),
