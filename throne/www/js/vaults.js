@@ -13,6 +13,7 @@ import { modal } from "./ui.js";
 import { esc } from "./util.js";
 import { todayIssue, divanDay, DIVAN_TO, divanState } from "./divan.js";
 import { cizHazine, cizMahzen, cizKule } from "./gizliyer.js";
+import { daylight } from "./art.js";
 import { hijri, HMONTHS, upcoming } from "./calendar.js";
 
 export const V = () => {
@@ -402,7 +403,7 @@ const PAGES = [
   { q: _t("Onuncu sayfa: \"Kırk yıl göğe baktım, şehzadem. Öğrendiğim şu: yıldızlar yolu gösterir, yürüyen insandır.\" Müneccim son sayfada ne der?"), a: [_t("Yıldız yol gösterir, hükmü insan verir"), _t("Her şey yıldızlarda yazılıdır"), _t("Yıldızlara bakmak boşunadır")] },
 ];
 
-const drawGozlemevi = (ctx, w, h) => cizKule(ctx, w, h, { gece: night(), tutulma: eclNight(), gun: hijri().d });
+const drawGozlemevi = (ctx, w, h) => { const d = daylight(mod()); cizKule(ctx, w, h, { gece: night() || d < 0.18, tutulma: eclNight(), gun: hijri().d, aksam: d > 0.8 ? 0 : d > 0.5 ? 1 : 2 }); };
 
 SCENES.gozlemevi = () => {
   const g = GZ();
@@ -411,7 +412,7 @@ SCENES.gozlemevi = () => {
     intro: () => {
       const first = !g.in; g.in++;
       const base = first ? _t("Dar, döner bir merdivenden burca çıkıyorsun. Kubbenin bir yanında uzun bir yarık; içeride pirinç bir usturlab, duvara çakılı büyük bir rubu tahtası ve masada deri kaplı bir defter. Kapağında solmuş bir yazı: \"Müneccimin defteri. Okuyan çözsün.\"")
-        : night() ? _t("Kubbenin yarığından gece göğü görünüyor. Usturlabın pirinci kandilin ışığında parlıyor.") : _t("Gündüz yarıktan yalnızca mavi bir şerit görünüyor. Yıldızlar için gece gelmek gerek; ama hesap gündüz de yapılır.");
+        : night() ? _t("Kubbenin yarığından gece göğü görünüyor. Usturlabın pirinci kandilin ışığında parlıyor.") : daylight(mod()) <= 0.5 ? (mod() > 720 ? _t("Yarıktan akşamın kızıl göğü görünüyor. Masadaki mum yanıyor. Yıldızlar için gecenin inmesini bekle; hesap şimdi de yapılır.") : _t("Yarıktan şafağın kızıl göğü görünüyor. Son yıldızlar da sönmüş; ama hesap şimdi de yapılır.")) : _t("Gündüz yarıktan yalnızca mavi bir şerit görünüyor. Yıldızlar için gece gelmek gerek; ama hesap gündüz de yapılır.");
       return base + (eclNight() ? _t("\n\nAy kızıla dönmüş, kararıyor! Aşağıda şehirde davullar çalınıyor, birileri havaya tüfek atıyor: halk tutulmayı kötü bir şeye yoruyor.") : "");
     },
     choices: () => {
