@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.55.0: Mehter ve Hatıra sandığı.
 - 2.54.0: Aslan kaçtı.
 - 2.53.0: Kayıp Kırmızı.
 - 2.52.0: Haliç'in dibi.

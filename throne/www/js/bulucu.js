@@ -52,6 +52,7 @@ const LIS = () => [
     [_t("Ailenle otur"), "sofra", "harem", "", AI, _t("valide haseki şehzade çocuk harem")],
     [_t("Enderun'a genç al"), "kalkan", "enderun", "", EN, _t("mektep devşirme sınav")],
     [_t("Sarayı gez"), "fener", "saray", "", () => _t("Saray"), _t("oda avlu daire")],
+    [_t("Eski oyunları oyna"), "zar", "!hatira", "", GV, _t("hatıra sandığı aslan mehter dalış tekrar eğlence")],
     [_t("Yılın vazifeleri"), "onay", "gorev", _t("Vazifeler"), GV, _t("görev hedef")],
     [_t("Saltanatın defteri"), "kitap", "!chron", "", () => _t("Devlet"), _t("vakayiname tarih geçmiş")]] },
   { ad: _t("Dünya"), ic: "harita", L: [

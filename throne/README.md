@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.55.0: Mehter ve Hatıra sandığı
+
+- **Mehter:** Sefer öncesi kösü, davulu ve zili ritimle sen vurursun. Hilal halkaya gelince dokun; asker adımını sana uydurur, ordunun morali yükselir.
+- **Hatıra sandığı:** Saltanatta karşına çıkan on büyük oyun sandığa girer, istediğin zaman yeniden oynanır. Üç kez kazanan ustası olur; onunda da usta olana Hezarfen denir. Görevler > Saltanat'ta ve aramada.
+
 ## 2.54.0: Aslan kaçtı
 
 - **Aslan kaçtı:** Saltanatta bir gece Arslanhane'nin kilidi kırılır. Meşaleyi alıp karanlık avluda aslanı kafesine sürersin; çok sokulursan atılır, uyuyan bekçiye varırsa bekçi kaçar.
