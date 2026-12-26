@@ -1,7 +1,7 @@
 // Taht yolu: oyuncu padişah olmanın yollarını, o gecenin seçeneklerini ve
 // her etkenin bugünkü değerini görür. Hazırlık court.js'teki yolHazirlik ile aynıdır.
-import { _t, isEN } from "./i18n.js";
-import { S } from "./state.js";
+import { _t, isEN, yuzde } from "./i18n.js";
+import { S, hooks } from "./state.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
 import { modal } from "./ui.js";
@@ -42,7 +42,14 @@ export function throneRels() {
   return o;
 }
 
-export function showThrone() {
+// Bugün sayfasındaki kart: dört küçük kapı; dokununca pencere o yolla açılır
+export function tahtKart() {
+  const O = yolHazirlik(S.p.traits, throneRels(), kavgaUyum()), sec = S.w.counters.taht_yol;
+  return `<div class="dkk">` + KAPILAR.map(id => { const pc = Math.round(O[id] * 100), ac = Math.min(1, O[id] / TAHT_HAZIR), ad = YOLLAR[id].ad();
+    return `<button type="button" class="dkk-k${sec === id ? " on" : ""}${ac >= 1 ? " ac" : ""}" data-act="taht" data-arg="${id}" style="--a:${ac.toFixed(2)}" aria-label="${esc(ad)}, ${esc(yuzde(pc))}">${simgeSvg(KAPI_SIM[id])}<i aria-hidden="true"><u></u><u></u></i><b>${esc(ad)}</b><small>${esc(yuzde(pc))}</small></button>`; }).join("") + `</div>`;
+}
+hooks.tahtKart = tahtKart;
+export function showThrone(ilk) {
   const T = S.p.traits, R = throneRels(), O = yolHazirlik(T, R, kavgaUyum()), sec = S.w.counters.taht_yol, t = id => Math.floor(T[id] || 0);
   const yolName = { kanun: _t("\"Kanun neyse o\""), merhamet: _t("\"Merhamet ederim\""), sukut: _t("\"Susarım\"") }[R.yol];
   const fac = [
@@ -77,14 +84,14 @@ export function showThrone() {
     zehir: [_t("Siyaset"), _t("Gözlem"), _t("Murad'ın sarayındaki casusun"), _t("Mahzendeki kaçış yolu"), _t("Şehirdeki muhbirin")],
   };
   const eksik = v => { const x = String(v); return x === _t("yok") ? 25 : /✓/.test(x) || !/^\d/.test(x) ? 999 : /\//.test(x) ? 20 : parseInt(x, 10); };
-  const st = { H: O, yol: sec, sec: sec || KAPILAR.reduce((a, b) => O[b] > O[a] ? b : a), et: null };
-  const deger = v => { const x = String(v), n = parseInt(x, 10); return x === _t("yok") || x === _t("henüz sorulmadı") ? `<em class="tk-o"></em>` : /✓/.test(x) ? `<em class="tk-o on">✓</em>` : /^\d+( · \d+)?$/.test(x) ? `<i style="--k:${Math.min(100, n)}%"></i><em>${esc(x)}</em>` : `<em>${esc(x)}</em>`; };
+  const st = { H: O, yol: sec, sec: KAPILAR.includes(ilk) ? ilk : sec || KAPILAR.reduce((a, b) => O[b] > O[a] ? b : a), et: null };
+  const deger = v => { const x = String(v), n = parseInt(x, 10); return x === _t("yok") || x === _t("henüz sorulmadı") ? `<em class="tk-o"></em>` : /✓/.test(x) ? `<em class="tk-o on">✓</em>` : /^\d+( · \d+)?$/.test(x) ? `<i style="--k:${Math.min(100, n)}%"></i><em>${esc(x)}</em>` : `<em>${esc((/^\d+\/\d+/.exec(x) || [x])[0])}</em>`; };
   let e = null;
   const panel = () => {
     const id = st.sec, L = ET[id].map(F).sort((a, b) => eksik(a[1]) - eksik(b[1])), pc = Math.round(O[id] * 100), ok = O[id] >= TAHT_HAZIR; e = F(st.et) && ET[id].includes(st.et) ? F(st.et) : L[0];
     return `<div class="tk-b">${simgeSvg(KAPI_SIM[id])}<div><b>${esc(YOLLAR[id].ad())}${sec === id ? " ✓" : ""}</b><small>${esc(YOLLAR[id].alt())}</small></div></div>`
       + `<div class="tk-c${ok ? " ok" : ""}" role="img" aria-label="${esc(_t`Hazırlık yüzde ${pc}`)}"><i style="width:${pc}%"></i><u style="left:${Math.round(TAHT_HAZIR * 100)}%"></u></div><small class="tk-s">${ok ? esc(_t("Kapı açık: bedelsiz geçersin.")) : esc(_t("Çizgiye varınca kapı sonuna kadar açılır."))}</small>`
-      + `<div class="tk-l">${L.map(f => `<button type="button" data-tk="${esc(f[0])}" class="${f === e ? "on" : ""}${/\//.test(String(f[1])) ? " yz" : ""}" aria-pressed="${f === e}"><b>${esc(f[0])}</b>${deger(f[1])}</button>`).join("")}</div>`;
+      + `<div class="tk-l">${L.map(f => `<button type="button" data-tk="${esc(f[0])}" class="${f === e ? "on" : ""}" aria-pressed="${f === e}"><b>${esc(f[0])}</b>${deger(f[1])}</button>`).join("")}</div>`;
   };
   const html = `<div class="tk"><div class="tk-r"><canvas id="tk-cv"></canvas><p class="tk-n" aria-live="polite"></p></div><div class="tk-p"></div></div>`
     + `<p class="ty-now">${sec ? _t("Yolunu seçtin. İpuçlarını birleştirdiğin gece yıllar akar ve taht gelir.") : _t("İpuçlarını topladıkça Murad'la taht kavgası büyür. Yolunu üçüncü karşılaşmada seçersin.")}</p>`

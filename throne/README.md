@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.40.0: Portre duvarı
+
+- **Aile sayfası portre duvarı oldu:** herkes küçük bir çerçevede; altındaki çizgi yakınlık, yeşil nokta "şimdi görüşülür" demek. Dokunduğun kişi yanda açılır.
+- **Özellikler sayfası hüner halkası oldu:** şehzade ortada, on hüner çevresinde. Halka doldukça sonraki dereceye yaklaşırsın; dokunduğun hüner yanda anlatılır.
+- **Bugün sayfasında dört kapı:** Taht yolu kartı artık dört küçük kapı. Dokununca pencere o yolla açılır.
+- **Yakınlık yazısı düzeldi:** "Tanış" olduğun biri için artık "Tanış olunca anlatır" demiyor.
+
 ## 2.39.0: Tam ekran söz
 
 - **Konuşmalar tam ekran:** yatay telefonda biriyle konuşurken resim bütün ekranı kaplar. Söz bitince seçenekler sağda geri gelir; Ayrıl hep köşede durur.

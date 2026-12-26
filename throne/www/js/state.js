@@ -9,7 +9,7 @@ export const R = {
   paused: false, running: false, hold: false, accum: 0, spend: null, travelling: false, mapSel: null,
   tab: "bugun", scene: null,
   lastSaveT: 0, lastSaveReal: 0,
-  openTraits: new Set(), html: {},
+  html: {},
 };
 
 // Bir işle meşgul müsün? "Günü hızlı geç" iş değildir, yalnız beklemektir: çağrı, ulak ve olay o sırada da gelir, saat durur.

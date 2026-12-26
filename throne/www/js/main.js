@@ -76,6 +76,7 @@ import { paint } from "./art.js";
 import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
 import { kayitYuzu } from "./sehzadesec.js";
+import { azHareket } from "./canli.js";
 import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
@@ -197,7 +198,7 @@ const ACTIONS = {
     R.hold = true;
     openHarita({ onClose: () => { R.hold = false; last = performance.now(); render(); } });
   },
-  taht: () => showThrone(),
+  taht: id => showThrone(id),
   scene: id => openScene(id),
   go: a => { const [yer, gun] = a.split(":"); R.hedef = { yer, gun }; goTo(yer); },   // hedef: "Bugün"den gidilen iş, varınca düğmesi parlar
   backahir: () => { R.stableOnly = false; R.html = {}; showTab("saray"); goTo("ahir"); },
@@ -278,7 +279,8 @@ const ACTIONS = {
       { text: _t("Vazgeç"), small: true },
     ]);
   },
-  info: id => { R.openTraits.has(id) ? R.openTraits.delete(id) : R.openTraits.add(id); R.html = {}; render(); },
+  info: id => { R.huner = id; R.html = {}; sound("tik"); render(); },
+  ehil: id => { R.ehil = id; R.html = {}; sound("tik"); render(); const e = document.querySelector(".ehl-p"); if (e && innerHeight > innerWidth) e.scrollIntoView({ block: "nearest", behavior: azHareket() ? "auto" : "smooth" }); },
   ihsan: () => showIhsan("sehzade", true),
   nisan: () => showNisan(),
   premium() {
