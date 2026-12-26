@@ -5,6 +5,7 @@
 // Durum G.court.mc içinde; aylık işler meclisMonth, divan kartı meclisHtml, düğmeler meclisAct.
 import { kis } from "./meclikis.js";
 import { sira } from "./varyant.js";
+import { ilimAdi } from "./adlar.js";
 import { TEKKE } from "./varyant2.js";
 import { _t } from "./i18n.js";
 import { devlet, sifat } from "./ek.js";
@@ -29,15 +30,21 @@ export function ensureMc(g) {
 }
 
 // ---------- kadı tayini: üç aday; kadının kalitesi rüşveti ve adaleti her ay iter
-const KADI = [
-  () => ({ n: _t("Mevlânâ Abdurrahman Efendi"), d: _t("Süleymaniye medresesinden; fakir ama dürüst, fetvaları sağlam."), q: 82, cost: 0 }),
-  () => ({ n: _t("Mevlânâ Hüsameddin Efendi"), d: _t("Bir paşanın damadı; kalemi iyi, kesesi geniş."), q: 38, cost: 0, gift: 6 }),
-  () => ({ n: _t("Mevlânâ Sinan Efendi"), d: _t("Yaşlı ve tecrübeli; işleri ağır yürür ama haksızlık etmez."), q: 64, cost: 0 }),
-  () => ({ n: _t("Mevlânâ Kemal Efendi"), d: _t("Genç ve hırslı; şeyhülislamın gözdesi. Hızlı karar verir, bazen fazla hızlı."), q: 55, cost: 0 }),
+const KADI = [   // adı her seferinde başka; huyu burada
+  { d: _t("Süleymaniye medresesinden; fakir ama dürüst, fetvaları sağlam."), q: 82 },
+  { d: _t("Bir paşanın damadı; kalemi iyi, kesesi geniş."), q: 38, gift: 6 },
+  { d: _t("Yaşlı ve tecrübeli; işleri ağır yürür ama haksızlık etmez."), q: 64 },
+  { d: _t("Genç ve hırslı; şeyhülislamın gözdesi. Hızlı karar verir, bazen fazla hızlı."), q: 55 },
+  { d: _t("Dört dil bilir; limandaki gemici de köylü de derdini ona anlatabilir."), q: 74 },
+  { d: _t("Bir tüccarın oğlu; teraziden iyi anlar, çarşı onu sever."), q: 66 },
+  { d: _t("İki şehirden şikâyetle ayrılmış. Bu kez değiştiğini söylüyor."), q: 34 },
+  { d: _t("Davayı uzatır, herkesi bezdirir; ama doğruyu bulmadan kalem oynatmaz."), q: 70 },
+  { d: _t("Kazaskerin yeğeni. Kitaplarını ata yükletmiş, bir teşekkür kesesi de getirmiş."), q: 42, gift: 5 },
+  { d: _t("Sesi kısık, defteri açık; her hükmün altına kendi şüphesini de yazar."), q: 78 },
 ];
 const CITY = [_t("Bursa"), _t("Edirne"), _t("Şam"), _t("Kahire"), _t("Selanik"), _t("Halep"), _t("Üsküdar"), _t("Sofya")];
 function kadiScene(g) {
-  const M = ensureMc(g), city = pick(CITY), c = KADI.map(f => f()).sort(() => Math.random() - 0.5).slice(0, 3);
+  const M = ensureMc(g), city = pick(CITY), ad = [], c = KADI.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(k => { const n = ilimAdi(ad); ad.push(n); return { ...k, n: _t`Mevlânâ ${n} Efendi` }; });
   return { bg: "divan", t: _t`${city} kadılığı boş`, ...kis(g, "kadi"),
     x: _t`${city} kadısı öldü. Kazasker üç ismi huzura getirdi. Kadı şehrin hem hâkimi hem belediyesidir: iyi kadı rüşveti ve dilekçe yığınlarını azaltır, kötü kadı İstanbul'a şikâyet yağdırır.`,
     ch: c.map(k => ({ t: k.n + ": " + k.d, fx: g => { M.kadi = Math.round(M.kadi * 0.6 + k.q * 0.4); if (k.gift) { fx.gold(g, k.gift); rus(g, 2); } logEv(g, _t`${city} kadılığına tayin`, _t`${k.n} ${city} kadısı oldu.`, "olay", ["osm"]);

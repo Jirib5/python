@@ -159,7 +159,7 @@ export const NISAN = [
   { id: "c_deniz5", g: "c", name: _t("Denizlerin hâkimi"), desc: _t("Beş deniz savaşı kazan."), test: () => G && G.stats && G.stats.navWon >= 5 },
   { id: "c_adil", g: "c", name: _t("Adil padişah"), desc: _t("Adalet ününü 80'in üstüne çıkar."), test: () => G && G.court && G.court.adl && G.court.adl.v >= 80 },
   { id: "c_asir", g: "c", name: _t("Yeni asır"), desc: _t("Padişahken 1601 yılını gör."), test: () => G && G.court && G.y >= 1601 },
-  { id: "c_tam", g: "c", secret: true, name: _t("Döşeğinde ölen padişah"), desc: _t("Saltanatını Aralık 1622'ye kadar sürdür."), test: () => G && G.court && !!G.court.fullReign },
+  { id: "c_tam", g: "c", secret: true, name: _t("Döşeğinde ölen padişah"), desc: _t("Saltanatını Aralık 1622'ye kadar sürdür."), test: () => G && G.court && !!(G.court.fullReign || G.court.tamS) },
   { id: "ihsan7", g: "b", name: _t("Sadakat"), desc: _t("Yedi gün üst üste günlük ihsanını al."), test: () => ihsanInfo().best >= 7 },
   { id: "ihsan30", g: "b", secret: true, name: _t("Kadim dost"), desc: _t("Otuz gün günlük ihsan al."), test: () => ihsanInfo().total >= 30 },
 ];

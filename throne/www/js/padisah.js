@@ -151,6 +151,11 @@ export const ARCH = [
   { from: SINAN_DIES, n: () => _t("Davud Ağa"), mul: 1.15, d: () => _t("Sinan'ın çırağı, su yollarının ustası. Yapılar Sinan'ınkinden biraz uzun sürüyor.") },
   { from: 1599 * 12 + 1, n: () => _t("Dalgıç Ahmed Ağa"), mul: 1.25, d: () => _t("Eskiden dalgıçmış, sonra Sinan'ın yanında taş işçisi. Dikkatli ama yavaş.") },
   { from: 1606 * 12 + 6, n: () => _t("Sedefkâr Mehmed Ağa"), mul: 1.1, d: () => _t("Sedef kakmacısıyken mimar oldu; Sinan'ın son çırağı. Büyük bir selâtin camii için sabırsızlanıyor.") },
+  { from: 1617 * 12 + 8, n: () => _t("Kasım Ağa"), mul: 1.15, d: () => _t("Çiniyi taş kadar iyi bilir. Çizimden önce uzun uzun ışığa bakar.") },
+  { from: 1652 * 12 + 4, n: () => _t("Mustafa Ağa"), mul: 1.1, d: () => _t("Eski yapıları onararak yetişti; bir duvarın neresinden çatlayacağını önceden bilir.") },
+  { from: 1688 * 12 + 2, n: () => _t("Hüseyin Ağa"), mul: 1.2, d: () => _t("Az konuşur, çok ölçer. Kalfaları onun ipini saat gibi bekler.") },
+  { from: 1720 * 12 + 5, n: () => _t("Kayserili Mehmed Ağa"), mul: 1.1, d: () => _t("Çeşme ustası; en küçük taşa bile çiçek işletir.") },
+  { from: 1755 * 12 + 1, n: () => _t("Tahir Ağa"), mul: 1.1, d: () => _t("Eğri çizgiyi sever. Yıkılan kubbeyi yeniden kurmakta üstüne yok.") },
 ];
 export const archOf = g => { let a = ARCH[0]; for (const x of ARCH) if (monthIdx(g) >= x.from) a = x; return a; };
 export const MAX_WORKS = 2;

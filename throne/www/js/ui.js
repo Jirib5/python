@@ -79,6 +79,7 @@ const saatBagla = t => String(t).replace(/(\d\d:\d\d)–(\d\d:\d\d)/g, "$1\u2060
 export function toast(text, ms, cls) {
   if (busyOverlay()) return void setTimeout(() => toast(text, ms, cls), 600);   // mini oyun, satranç/mangala tahtası ya da kitaplık açıkken bekler
   const host = $("toasts"), el = document.createElement("div");
+  if ([...host.children].some(e => e.textContent === saatBagla(text) && e.style.opacity !== "0")) return;   // aynı söz ekrandayken ikinci kez binmez (2.34)
   el.className = "toast" + (cls ? " " + cls : ""); el.textContent = saatBagla(text); host.appendChild(el);
   while (host.children.length > 2) host.firstChild.remove();
   const gone = () => { if (!$("modal").hidden) return setTimeout(gone, 1200); el.style.opacity = "0"; setTimeout(() => el.remove(), 400); };   // pencere açıkken bekler

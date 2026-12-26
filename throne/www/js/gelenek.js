@@ -14,7 +14,8 @@ const niz = (g, v) => { g.court.nizam = clamp(g.court.nizam + v, 0, 100); };
 const rus = (g, v) => { g.court.rusvet = clamp((g.court.rusvet || 0) + v, 0, 100); };
 
 // x: duruma eklenen cümle; c: o yıla özel seçenek
-const CESIT = {
+export const OYUNLU = {};   // oyunla geçen yılların girişleri: yuzler.js doldurur
+export const CESIT = {
   surre: [
     { x: _t("Bu yıl hac yolunda kuyuların kuruduğu haberi de geldi."), c: { t: _t("Kuyuları onart, sonra yolla"), cost: 22, fx: g => { fx.pres(g, 5); adl(g, "ulema", 3); adl(g, "reaya", 2); return _t("Hac yolunda yedi kuyu yeniden kazıldı. Hacılar suyun başında padişaha dua ediyor."); } } },
     { x: _t("Kâbe'nin altın oluğu yıllardır onarılmamış; Mekke şerifi yeni bir oluk istiyor."), c: { t: _t("Altın oluğu saray kuyumcularına yaptır"), cost: 26, fx: g => { fx.pres(g, 6); adl(g, "ulema", 5); return _t("Altın oluk ipek örtüler içinde yola çıktı. Üzerinde tuğran var."); } } },
@@ -72,10 +73,10 @@ export function gelenekIsle(g, R) {
     }
     if (K.emir) { K.emir = null; s.x += " " + _t("Dört yıldır aynı usulle yürüyordu; bu yıl yeniden soruyorlar."); }
     s.gelN = s.ch.length;
-    const oy = K.n % 2 === 0 && yillikSec(id); if (oy) s.ch.splice(s.gelN, 0, oy);   // bir yıl oyunla, bir yıl yeni durumla
+    const oy = K.n % 2 === 0 && yillikSec(id); if (oy) { s.ch.splice(s.gelN, 0, oy); const Y = OYUNLU[havuz(id)]; if (Y && K.n > 0) { s.x = Y[(K.n / 2 - 1) % Y.length]; s.tam = 1; } }   // bir yıl oyunla, bir yıl yeni durumla
     else if (K.n > 0) {
       const H = CESIT[havuz(id)], V = H && H[(K.v = (K.v + 1) % H.length)];
-      if (V) { s.x = V.x + " " + s.x;   // yeni durum ilk cümledir: pencere önce onu gösterir
+      if (V) { V.g = g; s.x = V.tek ? V.x : V.x + " " + s.x; if (V.tek) s.tam = 1;   // yeni durum ilk cümledir: pencere önce onu gösterir
         s.ch.splice(s.gelN, 0, { ...V.c }); }
     }
     K.n++; s.gelSor = K.n >= 2 && !id.startsWith("arzuhal"); kal.push(e);

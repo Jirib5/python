@@ -121,7 +121,8 @@ export function mevsimMonth(g, R) {
   // fiyatlar: Amerika gümüşü, ayarı düşük akçe, kıtlık
   if (C.flags.tagsis && C.flags.tagsis !== M.tagT) { M.tagT = C.flags.tagsis; M.ayar = Math.max(40, M.ayar - 15); note(g, _t("Akçenin ayarı düşürüldü")); }
   const rate = (g.y >= 1570 ? 0.0018 : 0.0008) + (100 - M.ayar) * 0.00012 * tagEtki(g) + (M.ambar < 2 ? 0.004 : 0) - (M.narh ? 0.0008 : 0);
-  M.fiyat = Math.max(1, M.fiyat * (1 + rate));
+  // 2.34: fiyatlar sonsuza dek katlanmaz: iki katını geçince artış yavaşlar, dört katında durulur (uzun hanedanda ulufe hazineyi boğmasın)
+  M.fiyat = Math.max(1, M.fiyat * (1 + (rate > 0 ? (M.fiyat > 4.4 ? -0.002 : rate * clamp(1 - (M.fiyat - 2.2) / 2, 0, 1)) : rate)));
   M.f12.push(M.fiyat); if (M.f12.length > 13) M.f12.shift();
   if (rate > 0.0025) { mod(g, "reaya", -(rate - 0.0025) * 260); mod(g, "esnaf", -(rate - 0.0025) * 200); mod(g, "asker", -(rate - 0.0025) * 150); }
   if (M.narh) { mod(g, "reaya", 0.3); mod(g, "esnaf", -0.4); C.rusvet = clamp(C.rusvet + 0.03, 0, 100); }

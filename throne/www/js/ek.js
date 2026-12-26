@@ -38,7 +38,8 @@ const bosTaht = ad => /^(Fetret|Interregnum)/.test(String(ad));   // taht boşke
 export const tekKisi = ad => !bosTaht(ad) && !/^(Prensler|Princes|İsyancılar|Rebels)/.test(String(ad));   // yaşı olan tek bir hükümdar mı
 export const onu = (t, ad) => String(ad).startsWith(t) || bosTaht(ad) ? "" : (t === _t("Kraliçe") && !/Elizabeth|Mary/.test(String(ad)) ? _t("Kral") : t) + " ";   // Mary'den sonra VI. James: "Kraliçe" değil "Kral"   // "Prens" + "Prensler" de böyle
 // kayıtta Türkçe duran paşa adı: "Bıyıklı Mustafa Paşa" → İngilizcede "Bıyıklı Mustafa Pasha"
-export const unvan = ad => isEN ? String(ad).replace(/ Paşa(?![a-zçğıöşü])/g, " Pasha") : ad;
+const SOY = { Gürcü: "Georgian", Boşnak: "Bosnian", Arnavud: "Albanian", Çerkes: "Circassian", Hırvat: "Croat" };
+export const unvan = ad => isEN ? String(ad).replace(/ Paşa(?![a-zçğıöşü])/g, " Pasha").replace(/^(Gürcü|Boşnak|Arnavud|Çerkes|Hırvat)(?= )/, m => SOY[m]) : ad;
 
 // ---------- günlükteki eski kayıtlar: şablonla yazılmış Türkçe kayıt dil değişince İngilizce görünür ({#} = sayı)
 const KALIP = ["{} tımar ettin.", "{} tımar ettin; ayna gibi parladı.", "{} bindin.", "{} ile barıştın.", "{} ile tanıştın ({}).", "{} mektup yazdın ({}). ", "{} mektup geldi.", "{} {#} akçe bahşiş verdin.", "Hacı Ömer'in kervanından {} aldın ({#} akçe).", "{}: {} aldın ({#} akçe)."]

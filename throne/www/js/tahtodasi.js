@@ -134,6 +134,8 @@ function odaSabit(ctx, w, h, { s, mev, AK, dip, kk, K, dert, dolu, sir }) {
   c.strokeStyle = "rgba(226,184,96,.28)"; c.lineWidth = 1.6; for (let k = Math.floor(-VW.ox / s / 50) * 50, n = 0; k < RW + VW.ox / s; k += 50, n++) for (let r = 0; r < 4; r++) { const x = k + (r % 2 ? 25 : 0), y = 56 + r * 56; c.beginPath(); c.moveTo(x, y + 26); c.bezierCurveTo(x - 22, y + 10, x - 14, y - 16, x, y - 24); c.bezierCurveTo(x + 14, y - 16, x + 22, y + 10, x, y + 26); c.stroke(); c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x, y - 6); c.moveTo(x - 6, y - 4); c.quadraticCurveTo(x - 4, y + 6, x, y + 6); c.quadraticCurveTo(x + 4, y + 6, x + 6, y - 4); c.stroke(); }
   c.fillStyle = "#eef0ea"; c.fillRect(-VW.ox / s, 276, w / s, 246);
   for (let k = Math.floor(-VW.ox / s / 52) * 52; k < RW + VW.ox / s; k += 52) for (let r = 0; r < 5; r++) lale(c, k + 26, 300 + r * 49, (Math.round(k / 52) + r) & 1);
+  // çini geride kalsın (2.37): sıcak bir gölge desenin sertliğini alır, iki yana doğru oda loşlaşır; göz tahtta dinlenir
+  { c.fillStyle = "rgba(196,170,132,.46)"; c.fillRect(-VW.ox / s, 276, w / s, 236); const g = c.createRadialGradient(500, 400, 120, 500, 400, 560); g.addColorStop(0, "rgba(60,20,16,0)"); g.addColorStop(1, "rgba(60,20,16,.42)"); c.fillStyle = g; c.fillRect(-VW.ox / s, 276, w / s, 236); }
   c.fillStyle = "#1f4a8a"; c.fillRect(-VW.ox / s, 512, w / s, 9); c.fillStyle = "#c9a24a"; c.fillRect(-VW.ox / s, 520, w / s, 3);
   for (const x of [205, 675]) { c.fillStyle = "#1f4a8a"; c.fillRect(x - 6, 66, 132, 158); c.fillStyle = "#eef0ea"; c.fillRect(x, 72, 120, 146); c.strokeStyle = "#c9a24a"; c.lineWidth = 2; c.strokeRect(x - 6, 66, 132, 158); }
   // pencereler: altın kafes, içeri ışık

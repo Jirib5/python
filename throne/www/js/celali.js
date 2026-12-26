@@ -10,6 +10,7 @@ import { PROV } from "./world.js";
 import { monthIdx, logEv, addArmy, declare, atWar } from "./realm.js";
 import { courtFx as fx, scaledCost, PASHAS, alivePashas } from "./court.js";
 import { esc, clamp } from "./util.js";
+import { kisiAdi } from "./adlar.js";
 
 const roll = p => Math.random() < p;
 const REIS = [
@@ -27,8 +28,8 @@ export function ensureCel(g) {
 export const celWord = v => v >= 60 ? _t("Anadolu yanıyor") : v >= 40 ? _t("köyler boşalıyor") : v >= 20 ? _t("yollar tekin değil") : _t("sakin");
 
 function nextReis(g, E) {
-  const h = REIS.find(r => !E.used.includes(r.nm) && g.y >= r.y);
-  const nm = h ? h.nm : GEN.find(n => !E.used.includes(n)) || "Kara Said";
+  const h = REIS.find(r => !E.used.includes(r.nm) && g.y >= r.y && g.y <= r.y + 12);
+  const nm = h ? h.nm : GEN.find(n => !E.used.includes(n)) || kisiAdi("reis", E.used);
   E.used.push(nm);
   return { nm, p: h && h.p, since: monthIdx(g), bought: 0, took: 0 };
 }

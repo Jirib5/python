@@ -3,7 +3,7 @@ import { zemin as zeminBas, seyrek } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, sayi } from "./util.js";
-import { ensureHarem, kidName, kidLook, ageOf, sancakName, MASRAF, oyunBitti } from "./harem.js";
+import { ensureHarem, kidName, kidLook, ageOf, sancakName, MASRAF, oyunBitti, valAd } from "./harem.js";
 import { kiz, kizName } from "./kizlar.js";
 import { scaledCost, PASHAS, PASHA_LOOK, EXTRA_LOOKS } from "./court.js";
 import { karneHtml } from "./karne.js";
@@ -24,7 +24,7 @@ const bebek = (g, k) => ageOf(g, k) < 3;
 // ---------- kişiler: tek liste, sahne de sağ taraf da bundan beslenir
 function kisiler(g) {
   const Hr = ensureHarem(g), L = []; if (!Hr) return L;
-  if (Hr.valide.alive) L.push({ id: "valide", ad: _t("Valide Nurbanu Sultan"), alt: _t`Annen · ${g.y - Hr.valide.born} yaşında`, sev: Hr.valide.sev, nuf: Hr.valide.nufuz, talker: "valide", look: PASHA_LOOK("valide") });
+  if (Hr.valide.alive) L.push({ id: "valide", ad: valAd(Hr), alt: _t`Annen · ${g.y - Hr.valide.born} yaşında`, sev: Hr.valide.sev, nuf: Hr.valide.nufuz, talker: "valide", look: PASHA_LOOK("valide") });
   if (Hr.haseki && Hr.haseki.alive) L.push({ id: "haseki", ad: _t`Haseki ${Hr.haseki.name}`, alt: _t("Eşin"), sev: Hr.haseki.sev, nuf: Hr.haseki.nufuz, talker: "haseki", look: EXTRA_LOOKS.haseki });
   for (const k of canli(Hr)) { const a = ageOf(g, k); L.push({ id: "c" + k.id, k, a, ad: kidName(k), alt: a < 1 ? _t("Daha bebek") : _t`${a} yaşında`, sev: k.sad, talker: "sen", look: kidLook(k, a), veliaht: Hr.veliaht === k.id }); }
   const K = kiz(g); if (K) L.push({ id: "aga", ad: kizName(K), alt: _t("Harem ağası"), sev: K.sad, nuf: K.nufuz, talker: "kizlaragasi", look: EXTRA_LOOKS.kizlaragasi });

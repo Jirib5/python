@@ -351,11 +351,40 @@ function assassinScene(g) {
     ],
   };
 }
+function muradYasli(g) {
+  return { bg: "gece", t: _t("Ağabeyinin son mektubu"), who: ["bostanci"], nes: "mektup", dead: 1, tam: 1,
+    x: _t("Ağabeyin Murad bu gece uykusunda öldü. Yastığının altından sana yazılmış bir mektup çıktı, tarihi yirmi yıl önce: \"Bana kızgın değilsin diye korkuyorum. Kızgın olsan, yazardın.\""),
+    ch: [
+      { t: _t("Cenazesinde en önde yürü"), main: true, fx: g => { fx.pres(g, 4); fx.unrest(g, -0.02); return _t("Tabutun başını sen tuttun. Kütahya'da iki çocuğun aynı atı paylaştığı günü yalnız sen hatırlıyordun."); } },
+      { t: _t("Mektuba bir cevap yaz, yanına koydur"), fx: g => { grow(g, "sabir", 1); return _t("Ne yazdığını kimse sormadı. Mührünü basmadın; ağabeyin o yazıyı tanırdı."); } },
+    ] };
+}
+// Ağabeyden gelen haber her seferinde başka (2.37); hepsi duyulmadan tekrar etmez
+const MURAD_MANISA = [
+  _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş."),
+  _t("Murad Manisa'da bir köprü yaptırmış. Köylüler köprüye \"padişahın köprüsü\" diyor; kimi kastettikleri belli değil."),
+  _t("Manisa'dan gelen tüccarlar aynı şeyi anlatıyor: Murad pazarda herkesin adını biliyormuş. Bazıları bunu söylerken gözünü kaçırıyor."),
+  _t("Murad bu kış ava çıkmamış. Kapısı açık, mangalı yanık; her gece başka bir sipahi beyi misafir."),
+  _t("Murad'ın yazdığı bir gazel İstanbul'a kadar gelmiş. Son beyti taht üzerine. Şairler güzel buluyor, bostancıbaşı bulmuyor."),
+  _t("Manisa'daki cirit meydanında iki takım kurulmuş: biri senin rengin, biri Murad'ın. Murad'ın rengi kazanmış; meydan uzun süre susmuş."),
+  _t("Bir terzi yakalandı. Manisa için kırk kaftan dikiyormuş, kırkı da asker ölçüsünde. \"Düğün için,\" diyor; düğün yok."),
+];
+const MURAD_KEFE = [
+  _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor."),
+  _t("Kefe'den gelen kaptan anlattı: Murad her sabah limana inip güneye giden gemileri sayıyormuş."),
+  _t("Murad Tatarca öğrenmiş. Hanın oğluyla at yarıştırıyor; ikisi de birbirine kaybediyormuş."),
+  _t("Kefe'de bir düğün olmuş; Murad damadın yanında oturmuş. Damat hanın yeğeni, davetlilerin yarısı süvari."),
+];
+function muradSoz(g, M) {
+  const L = M.st === "surgun" ? MURAD_KEFE : MURAD_MANISA; let S = (M.soz || []).filter(i => i < L.length && M.yer === M.st);
+  if (!S.length) S = L.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const i = S.pop(); M.soz = S; M.yer = M.st; return L[i];
+}
 function muradTension(g) {
   const M = g.court.murad, where = M.st === "surgun" ? _t("Kefe") : _t("Manisa");
   return {
     bg: "gece", t: _t`${ek(where, "den")} haberler`, who: ["bostanci", "murad"],
-    x: (M.st === "surgun" ? _t("Kırım hanı Murad'ı ziyarete gidiyor; Kefe'de şehzadenin etrafında Tatar beyleri toplanıyor.") : _t("Manisa'da sipahiler ve levendler Murad'ın kapısında toplanıyor. Bir kadı onun adına hutbe okunmasını önermiş.")) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + _t("\n\nGerginlik: ") + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
+    x: muradSoz(g, M) + (T(g, "gozlem") >= 35 ? _t("\n\nGözün bir şeye takılıyor: Murad'a gelen keseler İstanbul'dan, Divan'dan birinin konağından çıkıyor.") : "") + _t("\n\nGerginlik: ") + "●".repeat(M.ten) + "○".repeat(Math.max(0, 3 - M.ten)),
     adv: [["bostanci", _t("Şimdi davranmazsak yarın bir ordu karşımızda olur.")], ["murad", _t("(Mektup) Kardeşim, insanlar beni senden soğutmak istiyor. İnanma.")]],
     ch: [
       { t: _t("Murad'ın sipahi beylerini satın al"), cost: 14, chance: g => clamp(0.5 + T(g, "siyasi") / 200, 0.3, 0.9), fx: (g, ok) => { g.court.rusvet += 1; if (ok) { M.ten = Math.max(0, M.ten - 2); return _t("Üç sancakbeyi keselerini aldı ve Manisa'dan uzaklaştı. Murad'ın etrafı boşalıyor."); } M.ten++; return _t("Beyler keseyi aldı… ve Murad'a gösterdi. Ağabeyin artık neyin peşinde olduğunu biliyor."); } },
@@ -497,7 +526,7 @@ const AG = [
       { t: _t("İngiltere'ye İspanya'ya karşı ittifak öner"), need: ["siyasi", 40], fx: g => { g.court.bonus += 2; fx.rel(g, "ing", 45); fx.rel(g, "isp", -20); if (g.c.ing.alive && !g.c.osm.allies.includes("ing")) ally(g, "osm", "ing"); return _t("Kraliçe'nin cevabı bir yıl sonra geldi: 'Putperest İspanyol'a karşı Tanrı'ya inanan iki hükümdar'. Tarihte olmayan bir ittifak doğdu."); } },
       { t: _t("Reddet: Fransız dostluğu yeter"), fx: g => { fx.rel(g, "fra", 10); return _t("Harborne hayal kırıklığıyla Londra'ya döndü."); } },
     ] },
-  { id: "tagsis", rep: 120, cond: g => g.y >= 1580 && g.c.osm.gold < incomeBase(g, "osm") * 3, t: _t("Hazine boşaldı"), who: ["siyavus", "sokollu", "sinan"],
+  { id: "tagsis", rep: 120, cond: g => g.y >= 1580 && g.c.osm.gold < incomeBase(g, "osm") * 3, sor: 1, t: _t("Hazine boşaldı"), who: ["siyavus", "sokollu", "sinan"],
     x: _t("Defterdar Paşa defterleri açtı: \"Hazine dipte, padişahım. Gümüş Amerika'dan akıyor, akçenin değeri düşüyor. Askere maaş ödeyecek para yok.\" Bir öneri var: akçenin gümüşünü azaltmak."),
     adv: [["siyavus", _t("Akçeyi kırparsak bugün kurtuluruz; yarın asker eline geçen paranın değersiz olduğunu anlar.")], ["sinan", _t("Zenginlerden müsadere edin. Kimin konağı çok büyükse…")]],
     ch: [
@@ -637,7 +666,7 @@ export function appointScene(g, office) {
   const key = office === "sadr" ? "siyaset" : "deniz";
   list.sort((a, b) => g.court.p[b][key] - g.court.p[a][key]);
   return {
-    bg: "divan", t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
+    bg: "divan", sor: 1, t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
     x: office === "sadr" ? _t("Sadrazamlık boş. Mühür, devletin ikinci adamının elinde olmalı. Sadrazamın siyaset becerisi hazineyi ve divanı etkiler.") : _t("Donanmanın başı boş. Kaptan-ı deryanın deniz becerisi, deniz savaşlarında bütün donanmana güç katar."),
     ch: [...list.slice(0, 5).map(id => { const P = g.court.p[id]; return { t: PASHAS[id].short + _t(" (siyaset ") + P.siyaset + _t(", deniz ") + P.deniz + _t(", sadakat ") + Math.round(P.sad) + ")", fx: g => { setOffice(g, office, id); return PASHAS[id].name + (office === "sadr" ? _t(" mührü öptü ve koynuna koydu.") : _t(" tersaneye indi; sancak direğe çekildi.")); } }; }),
       { t: _t("Bir yıl vekil baksın"), fx: g => { g.court.done["vac_" + office] = monthIdx(g) + 9; return _t("Makama bir vekil oturdu. Divan gelecek yıl yeniden soracak."); } }],
@@ -718,7 +747,7 @@ function yilSozu(g) {
 function niyetScene(g) {
   const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
   const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam, rusvet: g2.court.rusvet, disiplin: g2.court.disiplin, debt: g2.court.debt, pres: k.pres } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
-  return { bg: "divan", t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, yilSozu(g)]] : [],
+  return { bg: "divan", sor: 1, t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, yilSozu(g)]] : [],
     ch: niyetSec(g).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
 }
 function niyetMonth(g, R) {
@@ -793,6 +822,11 @@ export function courtMonth(g, R) {
   for (const off of ["sadr", "kaptan"]) if (!pasha(g, C[off]) && (C.done["vac_" + off] == null || now - C.done["vac_" + off] >= 3) && alivePashas(g).length > 1) { C.done["vac_" + off] = now; R.events.push({ court: appointScene(g, off) }); }
   // kardeş meselesi
   const M = C.murad;
+  // Ağabey de yaşlanır (2.37): yeni padişah geldiyse ya da ömrü dolduysa kendi yatağında ölür
+  if (M && (M.st === "manisa" || M.st === "surgun" || M.st === "kafes")) {
+    const yeni = (C.dyn || []).length > 0; M.son = M.son || 1594 * 12 + Math.floor(Math.random() * 180);
+    if (yeni) { M.st = "olu"; M.ten = 0; } else if (now >= M.son) { M.st = "olu"; M.ten = 0; R.events.push({ court: muradYasli(g) }); }
+  }
   if (M) {
     if (M.st === "ilk") { M.st = "bekle"; R.events.push({ court: muradFirst(g) }); }
     else if ((M.st === "manisa" || M.st === "surgun") && roll(0.07)) {
@@ -817,10 +851,12 @@ export function courtMonth(g, R) {
 }
 
 // ---------- seçimin uygulanması (courtui çağırır). Dönüş: { text, next, kill, revolt, crowned, gameover }
+export const donusKapi = { yaz: null, al: null };   // geri dönen kararlar: donus.js
 export function resolveChoice(g, scene, ch) {
   if (ch.cost) g.c.osm.gold -= scaledCost(g, ch.cost);
   const ok = ch.chance == null ? true : Math.random() < chanceOf(g, ch);
   let r = ch.fx ? ch.fx(g, ok) : "";
+  if (donusKapi.yaz) donusKapi.yaz(g, scene, ch, ok);
   if (ch.fx2) ch.fx2(g);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100);   // tek tek kararlar sınırı aşmasın
   if (typeof r === "string") r = { text: r };
@@ -874,7 +910,7 @@ export function idareMonth(g, R) {
   if (C.pol.timar === "kul") fx.allSad(g, 0.05);
   // nizam
   const debtHeavy = C.debt > incomeBase(g, "osm") * 12;
-  const d = -0.12 - Math.max(0, g.y - 1566) * 0.004 + (50 - C.rusvet) / 650 + (C.disiplin - 50) / 650 - k.unrest * 0.7 + (sat - 60) / 900
+  const d = -0.12 - (Math.min(g.y, 1622) - 1566) * 0.004 + (50 - C.rusvet) / 650 + (C.disiplin - 50) / 650 - k.unrest * 0.7 + (sat - 60) / 900
     + bldCount(g, "osm", "cami") * 0.012 + bldCount(g, "osm", "medrese") * 0.006
     - (debtHeavy ? 0.35 : 0) - (k.gold < 0 ? clamp(0.2 + -k.gold / (incomeBase(g, "osm") * 12), 0.2, 0.7) : 0) - (C.pol.saray === "satafat" ? 0.08 : C.pol.saray === "tasarruf" ? -0.04 : 0);
   C.nizam = clamp(C.nizam + d, 0, 100);
@@ -897,6 +933,8 @@ export function idareMonth(g, R) {
   // tarih: grafikler için
   C.hist.push({ i: now, gold: Math.round(k.gold), inc: Math.round(k.lastInc || income(g, "osm")), exp: Math.round(k.lastUp || upkeep(g, "osm")), nizam: Math.round(C.nizam), debt: Math.round(C.debt) });
   if (C.hist.length > 48) C.hist.shift();
+  // cülus mühleti (2.34): hanedanın yeni padişahına ilk beş yıl herkes biraz sabreder; devlet bu sürede çökmez
+  if (C.dyn && C.dyn.length && reignMonths(g) < 60) C.nizam = Math.max(C.nizam, reignMonths(g) < 36 ? 18 : 10);
   // eşik olayları
   if (C.nizam <= 0 && !C.collapsed) {
     // ilk baskında bir kaçış şansı vardır (kacis.js); ikincisi gerçek sondur
@@ -1006,6 +1044,7 @@ export function maybeCrisis(g, R) {
   const now = monthIdx(g);
   const T0 = TIMED.find(x => { const d = (g.y - x.y) * 12 + g.m - x.m; return d >= 0 && d < 5 && !C.done["tm_" + x.id] && (!x.ok || x.ok(g)); });
   if (T0) { C.done["tm_" + T0.id] = now; R.events.push({ court: T0.sc(g) }); return; }
+  const D0 = donusKapi.al && !(R.events || []).some(e => e.court) && donusKapi.al(g); if (D0) { R.events.push({ court: D0 }); return; }
   if (C.crisisNext && now < C.crisisNext) return;
   if (!roll(0.13 + Math.max(0, 50 - C.nizam) / 400)) return;
   const ebn = C.kn && C.kn.law && C.kn.law.ebniye != null;   // ebniye nizamı yangın ve depremi seyrekleştirir (1.03)
@@ -1215,9 +1254,9 @@ export const reignYear = g => Math.floor(reignMonths(g) / 12) + 1;
 function lastBreath(g, R) {
   const C = g.court; if (!C.sehzade) return false;
   // ölüm sahnesi oynanmadan oyun kapandıysa saltanat sonsuza dek sürmesin: iki ay sonra yeniden sorulur
-  if (C.dead) { if (monthIdx(g) - (C.olAt ?? -99) < 2) return false; C.olAt = monthIdx(g); return C.fullReign || monthIdx(g) >= REIGN_END ? lastPage(g, R) : sonNefes(g, R); }
+  if (C.dead) { if (monthIdx(g) - (C.olAt ?? -99) < 2) return false; C.olAt = monthIdx(g); return C.fullReign || (monthIdx(g) >= REIGN_END && !C.sonsuz) ? lastPage(g, R) : sonNefes(g, R); }
   const a = sultanAge(g), hurt = C.hurt != null && monthIdx(g) - C.hurt < 24 ? 1.6 : 1;
-  if (monthIdx(g) >= REIGN_END) return lastPage(g, R);
+  if (monthIdx(g) >= REIGN_END && !C.sonsuz) return defterBitti(g, R);
   if (a < 56) return false;
   const h = 0.002 * Math.pow(1.25, a - 60) * hurt * (C.plot > 45 ? 1.5 : 1);
   if (a === 64 && !C.done.ill && roll(0.08)) { C.done.ill = 1; R.events.push({ court: { bg: "gece", t: _t("Nikris"), who: ["hekim"], x: _t("Ayakların şişti, geceleri ağrıdan uyuyamıyorsun. Hekimbaşı başını sallıyor: \"Yaş, padişahım. Az et, çok su ve biraz dinlenme.\""), ch: [{ t: _t("Söz dinle, perhiz et"), main: true, fx: g => { g.court.perhiz = 1; return _t("Perhize başladın. Ağrılar biraz hafifledi."); } }, { t: _t("Boş ver, sofradan kalkmam"), fx: () => _t("Ziyafetler sürdü. Hekimbaşı bir şey demedi; ama yüzü her şeyi söylüyordu.") }] } }); return false; }
@@ -1233,7 +1272,18 @@ function sonNefes(g, R) {
     ch: vasiyetCh(g) } });
   return true;
 }
-// Tarihin sayfası kapanır: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
+// 2.34: Aralık 1622 artık zorla bitirmez. Defterin son yaprağında oyuncu karar verir: yeni defter açılır (oyun sürer) ya da saltanat burada biter.
+function defterBitti(g, R) {
+  const C = g.court; C.tamS = 1; C.sonsuz = 1;   // sahne yarım kalırsa oyun sürsün
+  R.events.push({ court: { bg: "divan", t: _t("Defterin son yaprağı"), who: ["reisul"],
+    x: _t`Reisülküttap kalın bir defteri iki eliyle getirip önüne koydu. "Padişahım, bu defteri Sultan Süleyman'ın son seferinde açmışlardı. Bugün son yaprağını yazdım." Başını kaldırdı: "Yeni bir deftere başlayalım mı? İçinde ne yazacağını ben de bilmiyorum."`,
+    ch: [
+      { t: _t("Yeni defter aç, devran sürsün"), main: true, fx: g => { fx.pres(g, 4); g.court.nizam = clamp(g.court.nizam + 3, 0, 100); return _t("Yeni defterin ilk sayfasına besmele çekildi, altına senin adın yazıldı. Eski defter hazineye, atalarının yanına kondu. Bundan sonrası hiçbir kitapta yok."); } },
+      { t: _t("Defteri kapat, saltanatım burada bitsin"), fx: g => { const R2 = { events: [] }; lastPage(g, R2); return { text: _t("Defterin kapağı ağır ağır kapandı. O kış pek konuşmadın."), next: R2.events[0].court }; } },
+    ] } });
+  return true;
+}
+// Oyuncu defteri kapatırsa: padişah oyunun son gününe dek yaşadıysa yaşlılıkla, döşeğinde ölür (vasiyet yine sorulur)
 function lastPage(g, R) {
   const C = g.court; C.dead = 1; C.fullReign = 1; C.olAt = monthIdx(g);
   R.events.push({ court: { bg: "gece", t: _t("Uzun bir saltanatın sonu"), who: ["hekim"],

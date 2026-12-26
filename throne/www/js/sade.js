@@ -9,6 +9,7 @@ import { PROV } from "./world.js";
 import { income, upkeep, armyTotal, fleetTotal, fmtN, ownedBy } from "./realm.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { resolveChoice, choiceLock, scaledCost, alivePashas, reignYear, reignMonths, niyetLine, whoName } from "./court.js";
+import { defterHtml } from "./defter.js";
 import { ajanda } from "./ajanda.js";
 import { gidisat } from "./iz.js";
 import { anSay, AN_SAY } from "./anlar.js";
@@ -31,7 +32,7 @@ const YER = {
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
   harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🛡", () => _t("Yeniçeri Ocağı")],
   yoklama: ["🛡", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
-  hafiza: ["📜", () => _t("Arz Odası")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
+  hafiza: ["📜", () => _t("Arz Odası")], kapi: ["🚪", () => _t("Kapıdan gelen")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
 const ONEMLI = new Set(["toren", "court", "celali", "kriz", "kaos", "makam", "kayip"]);
@@ -128,14 +129,14 @@ function gozdekiler(g) {
 }
 const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {
-  const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), top = Math.max(1, m + Math.max(0, 1622 * 12 + 11 - (g.y * 12 + g.m))), k = m / top;
+  const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), k = Math.min(1, m / 360);
   const li = (x, ok) => `<li class="${ok ? "done" : ""}">${karoMini(x.act)}<i>${ok ? "✓" : ""}</i><span>${esc(x.t)}</span>${ok ? "" : git(x.act, _t("Git"))}</li>`;
   const yap = [...A.acil, ...A.firsat];
   return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap"))
     + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
     + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g) + evSay(g)}/${AN_SAY + AV_SAY + EV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında, avluda ya da aile odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g) + evSay(g)) / (AN_SAY + AV_SAY + EV_SAY) * 100))}%"></i></u>`)
     + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
-      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""} <span class="small">1622</span></p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`));
+      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""}</p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`) + defterHtml(g));
 }
 // Büyük simge, bir sayı, bir çubuk: ayrıntı dokununca açılan sayfada
 const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}${o.a ? `<small>${esc(o.a)}</small>` : ""}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;

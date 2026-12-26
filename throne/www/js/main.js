@@ -20,6 +20,7 @@ import "./arcs.js";
 import "./sokollu.js";
 import "./events.js";
 import "./huyolay.js";   // dört şehzadenin olaylardaki kendi cevapları
+import "./annesohbet.js";   // annenin sandığı: sekiz eşya, sekiz hatıra
 import "./huysohbet.js";   // dört şehzadenin saraydakilerle kendi sohbetleri
 import "./huyselam.js";   // şehzadeyi görenin ilk sözü
 import "./huycevap.js";   // hikâyelerde, sofrada, teftişte kendi cevapları
@@ -350,7 +351,7 @@ hooks.atlama = () => {
   closeModal(); if (R.scene) closeScene(); save();
   if (!detayli()) { $("title").hidden = true; R.hold = true; tahtaCik(c.taht_yol); return; }   // aynı saray, aynı saat (tahtta.js)
   rafaKaldir(); $("title").hidden = true; R.hold = true;
-  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, minya: (S.w.minya || {}).yol, sirlar: cozulenler(), onClose: showTitle });
+  openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, minya: (S.w.minya || {}).yol, sirlar: cozulenler(), annS: S.w.annS, onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
 hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || duvarOn() || izOn() || izOn();

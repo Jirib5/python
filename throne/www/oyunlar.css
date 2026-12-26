@@ -452,13 +452,25 @@ body:has(.bov) #ticker { visibility: hidden; }
 /* 2.26: kısa yatay ekranda "Bugün sarayda" satırı dörde bölünmesin */
 @media (orientation:landscape) and (max-width:740px){#realm .evl.sd-ac li .kr-m{display:none}}
 /* 2.27: kısa yatay ekranda yeni görev şeridi tek satır; saatin ve öbür bildirimin üstünü örtmez */
-@media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap}#co-serit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap;flex:none}#co-serit b{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (orientation:landscape){body:has(#rw-court:not([hidden])) #co-serit{left:28%;width:min(420px,50vw)}}
 /* Enderun kafilesi (2.29) */
 .nd-sz{margin:8px 0 12px;font:italic 600 17px/1.35 var(--serif);color:var(--cream)}.nd-hy{font-style:normal;color:var(--gold-hi)}.nd .nd-kb{width:100%;margin-bottom:8px}
 .nd .al-d>small{min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;background:rgba(232,194,122,.24);color:var(--gold-hi);font:700 14px/1 var(--serif)}.nd-al{display:flex;align-items:center;justify-content:space-between;gap:10px}.nd-al p{margin:0}.nd-al .al-d{flex:none;padding-inline:14px}
 .nd .nd-iki{display:grid;grid-template-columns:auto 1fr;gap:8px}.nd .nd-iki .al-d{min-width:0;padding-inline:8px}.nd .nd-sz+.nd-iki{margin-top:0}
 @media (orientation:landscape) and (max-width:740px){.nd .nd-l button{width:46px;height:46px}.nd .nd-l img{width:38px;height:38px}.nd .nd-sz{margin:4px 0 8px;font-size:16px}}
+/* 2.34: uzun dik tablette resim ve yazı büyük, sayfanın altı boş kalmasın */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1099px) and (min-height: 1100px) {
+  #scene:not(.asking):not(.mg) { grid-template-rows: 50% minmax(0, 1fr); }
+  body:not(.mg-on) #scene .story { zoom: 1.22; }
+  .pintro p { font-size: 16px; }
+}
+/* hanedan defteri (2.34) */
+.hd-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 20px; } .hd-l, .hd-h { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; align-content: start; }
+.hd-g li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; } .hd-g li b { font: 600 16px/1.25 var(--serif); color: var(--cream); } .hd-g li span { font-size: 14px; color: var(--beige); } .hd-g li .pip { flex: 1 0 100%; margin-top: 4px; display: block; }
+.hd-l li.s b { color: var(--gold-hi); } .hd-l li:not(.s) .pip i { opacity: .5; } .hd-h li span { flex: 1; } .hd-y { margin: 0 0 10px; font-size: 14.5px; line-height: 1.4; } .hd-y b { color: var(--gold-hi); }
+.an-c .b { flex: none; }
+@media (min-width: 481px) { .saltanat #modal.ogt #m-og .b { max-width: 62%; } }
 
 /* Bul (2.34): iş adından sayfasına */
 .bul-a{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(232,194,122,.35);color:var(--gold-hi)}.bul-a svg{width:18px;height:18px;flex:none}.bul-a input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--cream);font:16px var(--sans);outline:none}.bul-a:focus-within{box-shadow:inset 0 0 0 2px var(--gold-hi)}
@@ -466,6 +478,7 @@ body:has(.bov) #ticker { visibility: hidden; }
 .bul-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-content:start}.bul-i{display:flex;align-items:center;gap:11px;min-height:56px;padding:7px 12px;border:0;border-radius:13px;background:linear-gradient(180deg,rgba(94,22,38,.75),rgba(48,8,18,.8));box-shadow:inset 0 0 0 1px rgba(232,194,122,.28);color:var(--cream);text-align:left;cursor:pointer}.bul-i:active{transform:scale(.98)}.bul-i i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(232,194,122,.16);color:var(--gold-hi)}.bul-i svg{width:21px;height:21px}.bul-i b{display:block;font:600 17px/1.15 var(--serif)}.bul-i small{font:13px/1.3 var(--sans);opacity:.75}.bul-y{grid-column:1/-1;margin:14px 0;text-align:center}
 @media (orientation:portrait) and (max-width:480px){.bul-l{grid-template-columns:1fr}.bul-s button{padding:0 11px;font-size:14px}}
 @media (orientation:landscape) and (max-height:480px){.bul{display:grid;grid-template:auto 1fr/200px 1fr;gap:0 14px}.bul-a{grid-area:1/2;height:38px}.bul-s{grid-area:1/1/3/2;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0;justify-content:flex-start}.bul-s button{min-height:34px;font-size:14px;text-align:left}.bul-l{grid-area:2/2;margin:8px 0}}
+.saltanat #rw-sayfa .mu-c { flex-wrap: nowrap; } .mu-c .mu-d { flex: 0 1 auto; min-width: 0; } .mu-c .mu-m { flex: 0 1 27px; min-width: 0; } .mu-c p { flex: 1 0 96px; } .mu-c .b { flex: none; }
 
 /* Serdar seçimi (2.36): yüz, sevk çubuğu, sadakat */
 .srd{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:9px}.srd-k{position:relative;display:flex;align-items:center;gap:12px;min-height:78px;padding:9px 12px;border:0;border-radius:14px;background:linear-gradient(180deg,rgba(94,22,38,.75),rgba(48,8,18,.85));box-shadow:inset 0 0 0 1px rgba(232,194,122,.28);color:var(--cream);text-align:left;cursor:pointer}.srd-k:active{transform:scale(.98)}.srd-k.on{box-shadow:inset 0 0 0 2px var(--gold-hi)}
@@ -496,6 +509,7 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 .tk-r{min-width:0}.tk-n{margin:9px 0 0;padding:8px 11px;border-radius:11px;background:rgba(232,194,122,.1);font:italic 15px/1.3 var(--serif)}.tk-h>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 16px var(--serif);color:var(--gold-hi)}
 @media (orientation:portrait) and (max-width:700px){.tk{grid-template-columns:1fr}#tk-cv{aspect-ratio:360/268}}
 .tk .tk-r .tk-n{margin:9px 0 0}
+@media (orientation:landscape) and (max-width:700px){.tk-l button{padding:4px 7px;gap:5px}.tk-l i{width:20px}.tk-l b{font-size:14px}}
 
 /* 2.39 · yatay ekranda söz sürerken resim bütün ekranı kaplar; yalnız çıkış düğmesi köşede kalır, söz bitince seçenekler geri gelir */
 @media (orientation: landscape) and (max-height: 520px) {

@@ -33,6 +33,7 @@ import { simge, sikSimge } from "./simge.js";
 import { kendiSimge, kendiEtiket, kendiStil } from "./kendi.js";
 import { kendiSoz, kendiSec, kendiEtki } from "./huysoz.js";
 import { YERSOZ } from "./yersoz.js";
+import * as ANNE from "./annesofra.js";
 
 const moodName = m => (MOODS[m] || [m])[0];
 const expression = m => (MOODS[m] || [0, _t("Sakin")])[1];
@@ -715,9 +716,10 @@ function dinnerScene() {
   // ============================================================ açılış
   async function askMother() {
     const r = await talk(_t("Annenle konuşuyorsun"), { sosyal: .4 });
-    const m = mood("anne");
+    const m = mood("anne"), kez = counter("sofra_anne_k"); addCounter("sofra_anne_k");
     let t;
-    if (chap === 2) t = turn("sofra_anne_n", [
+    if (kez % 2 === 1 && kez < ANNE.GUNU.length * 2) t = ANNE.GUNU[(kez - 1) / 2];   // sakin günlerin yeni cevapları
+    else if (chap === 2) t = turn("sofra_anne_n", [
       _t("Annen kâsesini bırakıyor: \"Bugün kimseyle görüşmedim. Kapımı kapattım; herkes bir şey soruyor, ben de bir şey bilmiyormuş gibi yapmaktan yoruldum.\""),
       _t("\"Bugün kethüdayla mahzeni saydık,\" diyor annen. \"Kış uzun olacak. Ne olacağı belli olmayan günlerde ambar dolu olmalı.\""),
       _t("Annen yorgun gülümsüyor: \"Bugün dua ettim, oğlum. Çok dua ettim. Gerisi Allah'ın elinde.\""),
@@ -1005,11 +1007,12 @@ function dinnerScene() {
     ], _t("Annene yarın için söz verdin."), { once: o => { addCounter("kendi_" + ad); S.w.promise = { k: o.k, day: day + 1 }; } }));
   }
   function motherStory() {
-    const [text, j] = turn("sofra_hikaye", [
+    const [text, j] = turn("sofra_hikaye", [...ANNE.HIKAYE.slice(0, 2),
       [_t("Annen gülerek Nasreddin Hoca'nın kazan fıkrasını anlatıyor: Hoca ödünç aldığı kazanı içine bir tencereyle geri verir: \"Kazanınız doğurdu.\" Sonra kazanı yine alır, vermez: \"Kazanınız öldü.\" Komşu şaşırır; Hoca: \"Doğurduğuna inandın da öldüğüne neden inanmıyorsun?\"\n\nAnnen: \"İşine geleni inanan, gelmeyeni de yutar, oğlum.\""), _t("Annen Nasreddin Hoca'nın kazan fıkrasını anlattı.")],
       [_t("Annen Nasreddin Hoca'nın kürk fıkrasını anlatıyor: eski giysiyle gittiği düğünde kimse yüzüne bakmaz; kürkünü giyip dönünce baş köşeye oturturlar. Hoca kürkünün yenini çorbaya batırır: \"Ye kürküm ye!\"\n\nAnnen: \"Saray da biraz öyledir. Sen kürke değil, içindekine bak.\""), _t("Annen Nasreddin Hoca'nın kürk fıkrasını anlattı.")],
       [_t("Annen Manisa'dan bir hikâye anlatıyor: Murad küçükken bir serçe yakalayıp kafese koymuş. Kuş üç gün ötmemiş. Murad ağlayarak kafesi açmış; kuş dala konup ötmeye başlamış.\n\n\"Bazı şeyleri tutunca kaybedersin, oğlum. Sevgi de öyle.\""), _t("Annen ağabeyin Murad'ın çocukluğundan bir hikâye anlattı.")],
       [_t("Annen haremde söylenen eski bir sözü aktarıyor: \"Saray bir bahçedir; her gül diken taşır, ama her diken gül taşımaz.\" Gülüyor. \"Ne demek istediğini yıllarca anlamadım. Şimdi her gün biraz daha anlıyorum.\""), _t("Annen haremde söylenen eski bir sözü aktardı.")],
+      ...ANNE.HIKAYE.slice(2),
     ]);
     journal(j, "aile", ["anne"]);
     changeRel("anne", "sevgi", 1);
@@ -1030,6 +1033,7 @@ function dinnerScene() {
         [_t("\"Defterlere bakarım.\""), { siyasi: .4 }, _t("\"Akıllı cevap,\" diyor annen. \"Kanun kâğıtta yazılıdır; kâğıt yalan söylemez, ama kâğıdı yazan söyleyebilir.\"")],
         [_t("\"Köylülere sorarım.\""), { sosyal: .3, gozlem: .2 }, _t("Annen düşünüyor: \"Reayayı dinleyen bey az bulunur. İyi bir bey olurdun.\"")],
         [_t("\"Köyü ikisine de vermem, kendime alırım.\""), { cesaret: .2 }, _t("Annen kahkahayı basıyor: \"Baban da gençken böyle konuşurdu!\" Sonra ciddileşiyor: \"Ama bu cevap düşman kazandırır, oğlum.\"")]] },
+      ...ANNE.IKILEM,
     ]);
     sc.addText(_t("\n\nYemeğin sonunda annen sana bir soru soruyor: ") + D.q);
     sc.setChoices(kendi(kac < 3 ? "ikilem_" + kac : "", D.a.map(([text, traits, reply]) => ({ text, fn: async () => {

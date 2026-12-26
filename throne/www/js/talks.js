@@ -284,6 +284,12 @@ const SMALL = {
     _t`Annen sana günün dedikodularını anlatıyor: hangi cariyenin kime küstüğünü, mutfakta helvanın neden yandığını. Gülüyorsunuz.`,
     _t`Annen kethüdayla hesaplara bakıyor; arada sana dönüp bir şey soruyor, cevabını dinliyor, sonra yine deftere eğiliyor.`,
     _t`Annen saçını düzeltiyor, yakanı ilikliyor. "Şehzade gibi dur," diyor. "Herkes seni görüyor."`,
+    _t`Annen nakışındaki yanlış ilmeği söküyor. "Bak," diyor, "tek ilmek bütün gülü bozmuş." Bir süre onu seyrediyorsun; gül yavaş yavaş düzeliyor.`,
+    _t`Annen iki şerbet doldurtuyor, senin kâseni kendi eliyle tadıyor. "Âdet," diyor. Gülüyor ama tatmayı hiç unutmuyor.`,
+    _t`Annen bir kuru gül yaprağını mektubun arasına koyuyor. "İsmihan açınca Kütahya kokacak." Zarfı mühürlemeyi sana bırakıyor.`,
+    _t`Kedi ikinizin arasına yatıyor. Annen konuşmayı bırakıp fısıldıyor: "Kalkma sakın." İkiniz de uzun süre kıpırdamıyorsunuz.`,
+    _t`Annen eski bir türkü mırıldanıyor, sözlerini yarıda unutuyor. Sen tamamlıyorsun. "Nereden biliyorsun?" diyor. "Senden," diyorsun.`,
+    _t`Annen pencereden avluyu gösteriyor: "Şu yürüyen adam bugün üç kez geçti." Sen de saymaya başlıyorsun. Dördüncüde ikiniz de gülüyorsunuz.`,
   ],
   hoca: [
     _t`Hoca bir beyit okuyor, sonra anlamını soruyor. Cevabını beğenince sakalını sıvazlıyor.`,

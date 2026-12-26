@@ -44,6 +44,8 @@ import { kaziMonth, kaziSayfa, kaziCiz, kaziTut, kaziBirak, kaziSec, kaziBasla, 
 import { daireMonth, openDaire, daireState, nakEpilogue } from "./daire.js";
 import "./kaos2.js";
 import { dolapAc, dolapOn } from "./eskisir.js";
+import { yuzle } from "./yuzler.js";   // sık dönen işlerin yeni hâlleri
+import "./donus.js";   // yıllar sonra geri dönen kararlar
 import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
 import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
@@ -120,13 +122,16 @@ import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
+import { cagAy } from "./cag2.js";
+import { yarAy, yaradilis } from "./yaradilis.js";
+import { defterAy } from "./defter.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
   afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
-import { haremMonth, haremHtml, haremAct, ensureHarem, kidName } from "./harem.js";
+import { haremMonth, haremHtml, haremAct, ensureHarem, kidName, valAd } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
 import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
 import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
@@ -137,6 +142,7 @@ import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { komsuKoy } from "./komsu.js";
 import { bulAc } from "./bulucu.js";
+import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
@@ -277,7 +283,7 @@ function startMontage(o) {
   const hazir = yolHazirlik(traits, rels, o.uyum || 0)[yol];
   buyut(traits, rels);   // sekiz yıl: en güçlü iki yanı daha çok büyür
   setG(newRealm("osm", { mode: "sehzade", rulerName: _t("Sultan ") + name }));
-  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara; if (o.minya) G.court.minya = o.minya; if (o.sirlar) G.court.sirlar = o.sirlar;
+  G.court = newCourt(G, { traits, rels }); G.cag = o.cag || 0; if (o.kara) G.court.kara = o.kara; if (o.minya) G.court.minya = o.minya; if (o.sirlar) G.court.sirlar = o.sirlar; if (o.annS) G.court.annS = o.annS;
   G.c.osm.gold = Math.round(incomeBase(G, "osm") * 3);
   const M = U.montage = { t0: 0, tac: false };
   el("rw-battle").hidden = false;
@@ -570,9 +576,19 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
 const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
+// Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
+const BEKLE = new WeakMap();
+function ayBol(g, res) {
+  const B = BEKLE.get(g), q = B && B.c === (g.court && g.court.culus) ? B.q : []; let n = res.events.filter(e => e.court).length;
+  while (q.length && n < 4) { res.events.push(q.shift()); n++; }
+  for (let i = res.events.length - 1; i >= 0 && n > 5; i--) if (res.events[i].court && res.events[i].src) { q.push(res.events.splice(i, 1)[0]); n--; }
+  if (g.court) BEKLE.set(g, { c: g.court.culus, q });
+}
 function ayIsle(g, res) {
   for (const k in ISLER) { ISLER[k](g, res); for (const e of res.events) if (e.court && !e.src) e.src = k; }
-  gelenekIsle(g, res); if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
+  gelenekIsle(g, res); cagAy(g, res); yarAy(g, res); defterAy(g, res); for (const e of res.events) if (e.court) yuzle(g, e.court); tazele(g, res);
+  ayBol(g, res);
+  if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100); if (g.c.osm.pres < -100) g.c.osm.pres = -100;
 }
 function nextMonth() {
   if (U.busy || U.mode !== "play") return;
@@ -657,7 +673,7 @@ function processEvents() {
     if (e.quiet) continue;
     if (e.court) sah.push({ s: e.court, k: e.src }); else if (e.ask) q.push({ ev: e }); else hab.push("📜 " + e.t);   // karar istemeyen tarih olayı tek satırlık haberdir
   }
-  if (G.court) { const r = aylikIsler(G, sah); hab.unshift(...r.haber); if (r.son && r.son.died) return reignEnd(); }
+  if (G.court) { const r = aylikIsler(G, sah); hab.unshift(...r.haber); if ((r.son && r.son.died) || (res.tzSon && res.tzSon.died)) return reignEnd(); }
   for (const x of res.satir || []) hab.push("📜 " + x);   // "her yıl böyle olsun" denen işler sessizce değil, tek satırla yürür
   for (const x of hab.slice(0, 2)) toast(x, 3400);
   for (const a of res.asks) q.push({ ask: a });
@@ -770,7 +786,7 @@ function endSummary() {
   const s = G.stats, k = COUNTRIES[G.player];
   const nz = G.court ? G.court.nizam : null;
   const verdict = nz == null ? "" : nz >= 70 ? _t("DEVLETİ KURTARDIN. Tarihin 'gerileme' dediği yıllarda Osmanlı senin elinde yeniden toparlandı. Nizam: ") + Math.round(nz) + ".\n\n" : nz >= 45 ? _t("Devleti ayakta tuttun. Fırtına dinmedi ama gemi batmadı. Nizam: ") + Math.round(nz) + ".\n\n" : _t("Devlet çöküşün eşiğinde. Önünde zor yıllar var. Nizam: ") + Math.round(nz) + ".\n\n";
-  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Ölüm seni daha önce bulmazsa saltanatın Aralık 1622'de, tarihin bu sayfası kapanırken sona erecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
+  story(_t("1600: Bir asrın sonu"), verdict + _t`${k.name} yeni yüzyıla girdi.\n\nKazanılan meydan savaşı: ${s.won}\nKaybedilen: ${s.lost}\nDeniz zaferi: ${s.navWon}\nFethedilen şehir: ${s.taken}\nKaybedilen şehir: ${s.lostP}\nŞehir sayısı: ${ownedBy(G, G.player).length}\nŞan: ${Math.round(G.c[G.player].pres)}\n\nSaltanatın sürüyor. Senden sonra da hanedanın sürecek.`, [{ text: _t("Devam"), main: true, fn: () => { closeModal(); } }]);
 }
 // Geçmişe dön: seçilen anın öteki dünyası yüklenir, saltanat oradan sürer
 function gecmiseDon() {
@@ -792,7 +808,7 @@ function reignEnd() {
   // Oyun sonu: destekçiler listesi (mağaza sürümünde sunucudan gelir; burada bu cihazın destekçisi)
   const heir = canContinue(G), dl = dynLine(G);
   if (dl && !heir) E.text += "\n\n" + dl;
-  if (heir) E.text += "\n\n" + _t`Tarihin bu sayfası Aralık 1622'de kapanacak. Taht şimdi Şehzade ${heir.name} için bekliyor.`;
+  if (heir) E.text += "\n\n" + _t`Taht şimdi Şehzade ${heir.name} için bekliyor.`;
   const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
   story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
@@ -832,8 +848,8 @@ function renderTop() {
   const nz = el("rw-niz"); nz.hidden = !G.court;
   if (G.court) { const v = G.court.nizam; nz.className = "rw-stat rw-niz" + (v < 25 ? " crit" : v < 40 ? " warn" : ""); el("rw-nizv").innerHTML = `<b>${Math.round(v)}</b><small>${nizamWord(v)}</small>`; }
   const rg = el("rw-reign"), on = !!(G.court && G.court.sehzade); rg.hidden = !on;
-  if (on) { const m = reignMonths(G), y = Math.floor(m / 12), left = Math.max(0, 1622 * 12 + 11 - monthIdx(G));
-    el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`1622 sonuna ${Math.floor(left / 12)} yıl ${left % 12} ay`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
+  if (on) { const m = reignMonths(G), y = Math.floor(m / 12);
+    el("rw-reignv").innerHTML = `<b>${!m ? _t("İlk ay") : (y ? _t`${y} yıl` : "") + (y && m % 12 ? " " : "") + (m % 12 ? _t`${m % 12} ay` : "")}</b><small>${esc(_t`Hanedanın ${((G.court.dyn || []).length || 0) + 1}. padişahı`)}</small>${(gd => gd ? `<small class="rw-gid ${gd[2]}">${gd[0]} ${esc(gd[1])}</small>` : "")(gidisat(G))}${niyetLine(G) ? `<small class="rw-niyet">${esc(niyetLine(G))}</small>` : ""}`; }
   renderNav();
 }
 // ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman
@@ -899,7 +915,7 @@ function renderUst() {
   const st = (ad, v, cls = "") => `<div class="${cls}">${esc(ad)}<b>${v}</b></div>`, br = yildizVar(G);
   const h = `<div class="su-ay">${esc(MONTHS_TR[G.m])}</div><div class="su-y"><b>${G.y}</b><span>${br ? "★ " + esc(_t("Karar bekliyor")) : esc(seasonLabel(G)) + (C.sehzade ? " · " + esc(_t`${reignYear(G)}. yıl`) : "")}</span></div>
     <div class="su-st">${st(_t("Nizam"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}${st(_t("Şan"), Math.round(c.pres))}${st(_t("Ordu"), kfmt(armyTotal(G, G.player)), "su-o")}</div>
-    <i class="su-kir"></i><button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.300 1-4 3-4.500"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
+    <i class="su-kir"></i><button type="button" class="su-b su-v" data-rw="s-gorev" aria-label="${esc(_t("Yılın vazifeleri"))}">${ico('<path d="M4 15c0-4 4-6 8-6s8 2 8 6-4 5-8 5-8-1-8-5z"/><path d="M8 9.500c0-4 8-4 8 0"/><path d="M9.500 19.800c-1-4 0-7.800 2.500-10.800 2.500 3 3.500 6.800 2.500 10.800"/><path d="M12 6.500c0-2.340 1-4 3-4.500"/>')}<b>${A.filter(x => x.ok).length}/${A.length}</b></button>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
     <div class="su-saat" role="timer" aria-label="${esc(_t("Saat"))}"><b></b><span></span></div>
     <button type="button" class="su-b su-bul" data-rw="bul" aria-label="${esc(_t("Bul"))}" title="${esc(_t("Bul"))}">${ico('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>')}</button>
@@ -1153,7 +1169,7 @@ function haremModal0() {
   const H = ensureHarem(G); if (!H) return;
   const V = H.valide, S = H.haseki, K = kiz(G), live = H.kids.filter(k => k.alive), heir = live.find(k => k.id === H.veliaht);
   const head = strip(ring(H.huzur, goodCol(H.huzur), "🌹", _t("Haremin huzuru"))
-    + (V.alive ? ring(V.sev, goodCol(V.sev), "👵", _t("Valide"), { tip: _t("Valide Nurbanu Sultan") + " · " + _t("Gönlü") }) : "")
+    + (V.alive ? ring(V.sev, goodCol(V.sev), "👵", _t("Valide"), { tip: valAd(H) + " · " + _t("Gönlü") }) : "")
     + (S && S.alive ? ring(S.sev, goodCol(S.sev), "💐", _t("Haseki"), { tip: _t`Haseki ${S.name}` + " · " + _t("Gönlü") }) : "")
     + (K ? ring(K.nufuz, badCol(K.nufuz), "🗝", _t("Kızlarağası"), { tip: kizName(K) + " · " + _t("Nüfuz") }) : "") + `<span class="pn-sep"></span>`
     + stat("👶", live.length, _t("Çocuk")) + stat("🤴", live.filter(k => k.g === "e").length, _t("Şehzade")) + (heir ? stat("👑", esc(heir.name), _t("Veliaht"), "gold") : ""));
@@ -1210,7 +1226,7 @@ function istModal() {
 const EYKI = { duz: "⚖", gel: "💰", sik: "📣", bag: "🤝" };
 const eyCol = (k, v) => k === "sik" ? badCol(v) : goodCol(v);
 function eyCard(id) {
-  const x = G.court.ey.e[id], r = reported(G, id), y = Math.floor((monthIdx(G) - x.v.since) / 12);
+  const x = G.court.ey.e[id], r = reported(G, id), y = Math.max(0, Math.floor((monthIdx(G) - x.v.since) / 12));
   const bars = ["duz", "gel", "sik", "bag"].map(k => `<em title="${esc(EYKN[k]())} ${r[k]}">${EYKI[k]}${mbar(r[k], eyCol(k, r[k]))}</em>`).join("");
   const badge = (x.sal ? `<span>🏦 ${esc(_t("salyane"))}</span>` : "") + (x.fer ? `<span>📜 ${esc(FERMAN[x.fer.t].t())}</span>` : "") + (x.sk >= 7 ? `<span class="bad">📣 ${esc(_t("şikâyet birikiyor"))}</span>` : "");
   return `<button type="button" class="pn-ey${x.sal ? " sal" : ""}" data-eyd="${id}"><i>${eyIcon(id)}</i><b>${esc(eyName(id))}</b><small>${esc(unvan(x.v.nm))} · ${esc(y ? _t`${y} yıl` : _t("yeni atandı"))}</small><span class="pn-ey4">${bars}</span><u title="${esc(r.src === "muf" ? _t("Müfettişin defteri") : _t("Valinin kendi arzı"))}">${r.src === "muf" ? "🔍" : "📜"}</u>${badge ? `<span class="pn-eyb">${badge}</span>` : ""}</button>`;
@@ -1240,7 +1256,7 @@ function eyaletModal() {
 }
 function eyDetail(id) {
   const E = ensureEy(G), x = E.e[id]; if (!x) return eyaletModal();
-  const r = reported(G, id), now = monthIdx(G), y = Math.floor((now - x.v.since) / 12), seen = r.src === "muf";
+  const r = reported(G, id), now = monthIdx(G), y = Math.max(0, Math.floor((now - x.v.since) / 12)), seen = r.src === "muf";
   const KIND = { kul: _t("kapıkulu"), yerli: _t("yerli bey"), peskes: _t("peşkeşle gelen"), eski: _t("eski vali") };
   const head = strip(["duz", "gel", "sik", "bag"].map(k => ring(r[k], eyCol(k, r[k]), EYKI[k], EYKN[k]())).join("") + `<span class="pn-sep"></span>` + stat(seen ? "🔍" : "📜", seen ? _t("Defter") : _t("Arz"), _t("Kaynak"), seen ? "ok" : "", seen ? _t`${x.seen - now} ay daha` : ""));
   const pb = (ic, t, k, o = {}) => `<button type="button" class="pn-ib${o.danger ? " danger" : ""}" data-ey="${k}:${id}" ${kapali(o.dis) || ` title="${esc(o.tip || t)}"`}>${ic}<span>${esc(t)}</span>${o.c ? bedel(o.c) : ""}</button>`;
@@ -1287,7 +1303,7 @@ function courtModal0() {
     + (H && H.alive ? ring(H.sad, goodCol(H.sad), "🛡", _t("Has oda")) : ring(0, "#d0574a", "🛡", _t("Has oda boş")))
     + ring(d, goodCol(d), "🛡", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
   const rows = alivePashas(G).map(pashaCard).join("");
-  const dead = Object.keys(PASHAS).filter(id => !C.p[id].alive).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">🪦 ${esc(PASHAS[id].short)}</span>`).join("");
+  const dead = Object.keys(PASHAS).filter(id => C.p[id] && !C.p[id].alive && C.p[id].cause !== "emekli").slice(-12).map(id => `<span title="${esc(causeWord(C.p[id].cause))}">🪦 ${esc(PASHAS[id].short)}</span>`).join("");
   const P = palaceParts();
   modal(_t("Divan-ı Hümayun"), `<div class="pn">${head}${hub("divan", [
     { id: "pad", icon: "👑", label: _t("Padişah"), html: P.pad },
@@ -1320,7 +1336,7 @@ function palaceParts() {
     const keys = ["zeka", "gozlem", "sabir", "cesaret", "kuvvet", "siyasi", "ikna", "sosyal"].filter(k => C.traits[k] != null);
     const TI = { zeka: "🧠", gozlem: "👁", sabir: "⏳", cesaret: "🦁", kuvvet: "💪", siyasi: "🏛", ikna: "🗣", sosyal: "🤝" };
     const rows = keys.map(k => { const v = Math.round(C.traits[k]), dd = Math.round((C.tgain || {})[k] || 0); return `<span class="pn-trt"><i>${TI[k] || "•"}</i><small>${esc(TRAIT_TR[k] || k)}</small>${mbar(v, "#d9b26a")}<b>${v}</b>${dd ? `<em class="${dd > 0 ? "ok" : "bad"}">${dd > 0 ? "+" : ""}${dd}</em>` : ""}</span>`; }).join("");
-    pad += `<div class="rw-pal pn-sul"><b>👑 ${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small><div class="pn-trts">${rows}</div><p class="rw-tip">${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
+    pad += `<div class="rw-pal pn-sul"><b>👑 ${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small>${yaradilis(G) ? `<p class="rw-tip"><b>${esc(yaradilis(G)[1])}.</b> ${esc(yaradilis(G)[2])}</p>` : ""}<div class="pn-trts">${rows}</div><p class="rw-tip">${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
   }
   pad += gunHtml(G) + vazifeHtml(G) + seyirHtml(G);
   let sar = sarayHtml(G);

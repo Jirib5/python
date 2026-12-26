@@ -3,7 +3,7 @@
 import { _t } from "./i18n.js";
 import { kapali, satir, bedel, mbar } from "./pano.js";
 import { monthIdx, logEv } from "./realm.js";
-import { courtFx as fx, scaledCost, registerGrads, ENDERUN_ETH, PASHAS } from "./court.js";
+import { courtFx as fx, scaledCost, registerGrads, ENDERUN_ETH, PASHAS, alivePashas, armyOfPasha } from "./court.js";
 import { esc, clamp, num1 } from "./util.js";
 import { cikmaSahne, devamSahne } from "./cikma.js";
 
@@ -50,7 +50,7 @@ const taze = (g, E, k) => { const L = E.cs || (E.cs = {}); if (L[k] && g.y - L[k
 function graduate(g, E, p, R) {
   const C = g.court, now = monthIdx(g), id = "e_" + p.id;
   const st = k => clamp(Math.round(p.cur[k]), 2, 10);
-  const age = 20 + Math.floor((now - p.start) / 12);
+  const age = 28 + Math.floor((now - p.start) / 12);
   const life = Math.round(rnd(14, 36) * 12);
   const dieAt = now + life, dy = Math.floor(dieAt / 12), dm = dieAt % 12 + 1;
   const sad = clamp(62 + (p.has ? 18 : 0) + (p.huy === "sadik" ? 14 : p.huy === "hirsli" ? -14 : 0) + rnd(-6, 8), 40, 95);
@@ -69,9 +69,19 @@ function graduate(g, E, p, R) {
     ch: [{ t: _t("Hayırlı olsun"), main: true, fx: g => { fx.sad(g, id, 3); return _t("Yeni vezir eteğini öptü ve divandaki yerini aldı."); } }] } });
   return P;
 }
+// Kubbe altında on kişilik yer vardır (2.34): fazlası olunca en yaşlı, makamsız vezir konağına çekilir. On yıl önce ayrılanların kaydı da silinir.
+const KUBBE = 10;
+function kubbeYeri(g, C, E, now) {
+  const L = alivePashas(g).filter(id => !C.p[id].sultan);
+  if (L.length > KUBBE) {
+    const sf = JSON.stringify((C.pad && C.pad.sefer) || 0), id = L.filter(x => x !== C.sadr && x !== C.kaptan && !armyOfPasha(g, x) && !sf.includes('"' + x + '"')).sort((a, b) => PASHAS[a].born - PASHAS[b].born)[0];
+    if (id) { C.p[id].alive = false; C.p[id].cause = "emekli"; logEv(g, _t`${PASHAS[id].short} konağına çekildi`, _t`${PASHAS[id].name} yaşını öne sürüp mührünü ve kürkünü geri verdi. Divandaki yeri gençlere kaldı.`, "olay", ["osm"]); }
+  }
+  if (g.m === 0) E.grads = E.grads.filter(d => { const P = C.p[d.id]; if (P && P.alive) return true; if (!d.ol) d.ol = now; if (now - d.ol < 120) return true; delete C.p[d.id]; delete PASHAS[d.id]; return false; });
+}
 export function enderunMonth(g, R) {
   const C = g.court; if (!C || !C.sehzade) return;
-  const E = ensureEnd(g), now = monthIdx(g);
+  const E = ensureEnd(g), now = monthIdx(g); kubbeYeri(g, C, E, now);
   if (E.kaf && now >= E.kaf.son) { for (let i = 0; i < E.kaf.al && E.pupils.length < MAXP; i++) mektebeAl(g, E, E.kaf.L.splice(Math.floor(Math.random() * E.kaf.L.length), 1)[0]); E.kaf = null; }
   if (now >= E.next) { kafileKur(g, E); E.next = now + 12; }
   const dv = E.grads.find(d => d.dv && now >= d.dv); if (dv && R && R.events) { dv.dv = 0; const P = C.p[dv.id]; if (P && P.alive && PASHAS[dv.id] && taze(g, E, "d" + dv.huy)) { const s = devamSahne(dv.huy, g, dv.id, PASHAS[dv.id].short); if (s) R.events.push({ court: s }); } }

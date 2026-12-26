@@ -178,7 +178,7 @@ function fastForward(g, y, m) {
   }
   // 1574: Kıbrıs ve Tunus fethedildi; savaşlar barışla bitti
   setOwner(g, "kibris", "osm"); setOwner(g, "tunus", "osm");
-  for (const s of SUCCESSION) if (s[0] * 12 + s[1] - 1 <= y * 12 + m) { if (s[2] !== "osm") g.c[s[2]].ruler = [s[3], s[4]]; g.sucDone[s.join("|")] = 1; }
+  for (const s of SUCCESSION) if (s[0] * 12 + s[1] - 1 <= y * 12 + m) { if (s[2] !== "osm") g.c[s[2]].ruler = [s[3], s[4]]; g.sucDone[s.slice(0, 3).join("|")] = 1; }
   for (const id of CID) g.c[id].wars = g.c[id].wars.filter(w => ["isp-fel", "fel-isp"].includes(id + "-" + w));
   g.armies = g.armies.filter(a => g.owner[a.p] === a.o);
   g.y = y; g.m = m;
@@ -595,6 +595,7 @@ export function endMonth(g) {
     for (const f of g.fleets) if (f.o === id) f.mor = Math.min(1, f.mor + 0.05 + 0.02 * tech(g, id, "bahriye"));
     if (k.unrestT > 0) k.unrestT--; else k.unrest = Math.max(0, k.unrest - 0.01);
     for (const o of CID) if (k.rel[o] != null && !atWar(g, id, o)) k.rel[o] += (k.allies.includes(o) ? 0.4 : 0) - Math.sign(k.rel[o]) * 0.15;
+    for (const o of CID) if (k.rel[o] > 100) k.rel[o] = 100; else if (k.rel[o] < -100) k.rel[o] = -100;   // yakınlık yüzde ölçülür; elli yıllık dostlukta da yüzü geçmez
   }
   for (const t of g.tributes) if (t.once && !t.paid) { g.c[t.from].gold -= t.amt; g.c[t.to].gold += t.amt; t.paid = true; }
   g.tributes = g.tributes.filter(t => !(t.once && t.paid) && (!t.until || t.until > monthIdx(g)) && g.c[t.from].alive && g.c[t.to].alive);
@@ -927,9 +928,10 @@ function history(g, R) {
   const now = monthIdx(g);
   if (g.histStart == null) g.histStart = now - 1;
   if (!g.drift) g.drift = {};
-  // hükümdarlar: başlangıçtan sonra ölüm tarihleri kayar
+  // hükümdarlar: başlangıçtan sonra ölüm tarihleri kayar (anahtar dilden bağımsız: eski kayıtların uzun anahtarı kısaltılır)
+  if (!g.sucK) { g.sucK = 1; for (const o of [g.sucDone, g.drift]) for (const k of Object.keys(o)) { const q = k.split("|"); if (q.length > 3) { o[q.slice(0, 3).join("|")] = o[k]; delete o[k]; } } }
   for (const s of SUCCESSION) {
-    const key = s.join("|"), base = s[0] * 12 + s[1] - 1; if (g.sucDone[key] || base > now) continue;
+    const key = s.slice(0, 3).join("|"), base = s[0] * 12 + s[1] - 1; if (g.sucDone[key] || base > now) continue;
     if (base > g.histStart) { if (g.drift[key] == null) g.drift[key] = Math.floor(Math.random() * 31); if (base + g.drift[key] > now) continue; }
     g.sucDone[key] = 1;
     const c = s[2]; if (!g.c[c] || !g.c[c].alive) continue;
