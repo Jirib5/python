@@ -452,7 +452,7 @@ body:has(.bov) #ticker { visibility: hidden; }
 /* 2.26: kısa yatay ekranda "Bugün sarayda" satırı dörde bölünmesin */
 @media (orientation:landscape) and (max-width:740px){#realm .evl.sd-ac li .kr-m{display:none}}
 /* 2.27: kısa yatay ekranda yeni görev şeridi tek satır; saatin ve öbür bildirimin üstünü örtmez */
-@media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap}#co-serit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (orientation:landscape) and (max-height:480px){#co-serit{padding-top:3px;padding-bottom:3px;min-height:0}#co-serit em{display:none}#co-serit span{display:flex;gap:8px;align-items:baseline}#co-serit small{white-space:nowrap;flex:none}#co-serit b{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (orientation:landscape){body:has(#rw-court:not([hidden])) #co-serit{left:28%;width:min(420px,50vw)}}
 /* Enderun kafilesi (2.29) */
 .nd-sz{margin:8px 0 12px;font:italic 600 17px/1.35 var(--serif);color:var(--cream)}.nd-hy{font-style:normal;color:var(--gold-hi)}.nd .nd-kb{width:100%;margin-bottom:8px}
