@@ -430,12 +430,12 @@ const SCREENS = {
     let out = `<h1 class="yt-gizli">${_t("Özellikler")}</h1><div class="hnr"><div class="hnr-h"><canvas id="hnr-cv" aria-hidden="true"></canvas>` + dizi.map((t, i) => { const a = -Math.PI / 2 + (i + 0.5) / N * Math.PI * 2, x = tv(t.id);
       return `<button type="button" class="hnr-k hnr-${t.g}${t === sec ? " on" : ""}" data-act="info" data-arg="${t.id}" aria-pressed="${t === sec}" style="--x:${(50 + Math.cos(a) * 41).toFixed(1)}%;--y:${(50 + Math.sin(a) * 39).toFixed(1)}%;--p:${tierPct(x).toFixed(0)}%"><span>${simgeSvg(HUNER_SIM[t.id])}<em>${Math.floor(x)}</em></span><b>${esc(t.name)}</b></button>`; }).join("") + `</div>`
       + `<div class="card hnr-p tr-${sec.g}"><small>${esc(gad || "")}</small><div class="hnr-b">${simgeSvg(HUNER_SIM[sec.id])}<h2>${esc(sec.name)}</h2><em class="tr-tier">${tier(v)}</em><span class="v">${Math.floor(v)}</span></div>`
-      + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div><p class="tr-next">${nextTierTxt(v)}</p>` + p(sec.info) + `<ul class="tr-does">${sec.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div></div>`;
+      + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div><p class="tr-next">${nextTierTxt(v)}</p>` + p(sec.info) + `<details class="pmore"${innerHeight > 520 ? " open" : ""}><summary>${esc(_t("Ne işe yarar"))}</summary><ul class="tr-does">${sec.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul></details></div><div class="hnr-s">`;
     out += _t`<div class="tr-head"><div><p class="sub" title="${esc(_t("Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır."))}">${_t`${S.p.age} yaşındasın.`}</p></div>`
       + _t`<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
     { const n = nisanCount(), nx = nextUnvan(n);
       out += _t`<div class="ni-strip"><span>${tahtta() ? "" : _t`Unvanın: <b>${esc(unvan(n))}</b> · `}${n}/${NISAN.length} nişan${nx && !tahtta() ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
-    return out;
+    return out + `</div></div>`;
   },
 };
 

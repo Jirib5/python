@@ -123,6 +123,7 @@ import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
+import { yanDiz } from "./yandiz.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { cagAy } from "./cag2.js";
@@ -1302,9 +1303,8 @@ function pashaCard(id) {
 function courtModal0() {
   const C = G.court, H = C.has, d = Math.round(C.disiplin);
   const sd = C.sadr && C.p[C.sadr] && C.p[C.sadr].alive ? PASHAS[C.sadr].short : "—", kp = C.kaptan && C.p[C.kaptan] && C.p[C.kaptan].alive ? PASHAS[C.kaptan].short : "—";
-  const vz = C.vz && C.vz.list ? C.vz.list.filter(x => x.st).length + "/" + C.vz.list.length : "";
   const head = strip(stat("👑", esc(G.c.osm.ruler[0]), _t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`, "gold")
-    + stat("📜", esc(sd), _t("Sadrazam")) + stat("⚓", esc(kp), _t("Kaptan-ı derya")) + (vz ? stat("📋", vz, _t("Vazifeler")) : "") + `<span class="pn-sep"></span>`
+    + stat("📜", esc(sd), _t("Sadrazam")) + stat("⚓", esc(kp), _t("Kaptan-ı derya")) + `<span class="pn-sep"></span>`
     + (H && H.alive ? ring(H.sad, goodCol(H.sad), "🛡", _t("Has oda")) : ring(0, "#d0574a", "🛡", _t("Has oda boş")))
     + ring(d, goodCol(d), "🛡", _t("Disiplin")) + (C.plot != null ? ring(C.plot, badCol(C.plot), "🗡", _t("Fesat"), { tip: _t("Saraydaki gizli fısıltılar ve suikast tehlikesi.") }) : ""));
   const rows = alivePashas(G).map(pashaCard).join("");
@@ -1317,7 +1317,7 @@ function courtModal0() {
     { id: "mec", icon: "🕌", label: _t("Meclis"), badge: C.kn && C.kn.arz.length + (C.kn.sal && !C.kn.sal.kar ? 1 : 0), html: P.mec },
     { id: "sar", icon: "🏰", label: _t("Saray"), html: P.sar },
   ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
-  paintFaces();
+  yanDiz($("m-body"), "divan"); paintFaces();
 }
 // Vezir kartlarında yüz: sadakat ifadeden okunur
 function paintFaces() {
@@ -1479,7 +1479,7 @@ function relationsModal0() {
   const head = strip(stat("🤝", grp[0][3].length, _t("Müttefik")) + stat("⚔", grp[1][3].length, _t("Savaş"), grp[1][3].length ? "bad" : "") + stat("🏘", grp[2][3].length, _t("Komşu")) + stat("🌍", grp[3][3].length, _t("Uzak")) + stat("⭐", Math.round(me.pres), _t("Şan"), "gold"));
   const html = _t`<p class="rw-tip">Elçi ve hediye ilişkiyi ısıtır. İlişki 20'yi geçince ticaret antlaşması yapılabilir: iki taraf da her ay kazanır, savaş çıkarsa bozulur. Casus bir yıl boyunca o devletin hazinesini, ordusunu ve sana karşı gerçek niyetini gösterir.</p>`
     + hub("rel", grp.filter(g => g[3].length).map(([id, ic, t, list]) => ({ id, icon: ic, label: t, badge: list.length, html: `<div class="pn-rels">${list.map(row).join("")}</div>` })));
-  modal(_t("Dış ilişkiler"), `<div class="rpx pn">${head}${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide");
+  modal(_t("Dış ilişkiler"), `<div class="rpx pn">${head}${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide"); yanDiz($("m-body"), "rel");
 }
 function relAct(k, c, sayfa) {   // sayfa: Arz Odası'ndan geldi; elçi küreden gider, liste açılmaz
   const geri = () => sayfa ? renderSayfa() : relationsModal();

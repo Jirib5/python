@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.50.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.51.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.51.0 (lucid-dirac): 2.51.0: yandiz.js yanDiz(kok, anahtar): pencere çizildikten sonra .pn-pane içindeki .rw-pal, .pn-pasha ve .pn-rel kartlarını solda dizin, sağda tek kart olarak yeniden dizer (yalnız yükseklik ≤520 ya da genişlik ≤640). Kartların HTML'i değişmez; kartın ilk <b> öğesi başlıktır. Seçim SEC'te durur. Özellikler sayfası: .hnr-s sağ sütunun altı, maddeler "Ne işe yarar" altında.
 - 2.50.0 (lucid-dirac): 2.50.0: hayalet.js şehzadenin gece satrancı sırrı (S.w.hsat); kurallar satranc.js'ten (pseudo, apply, inCheck, legal, PIECE artık dışa açık). Konumların tek çözümü mat() ve ikiMat() ile sınandı: yeni konum eklerken aynı sınamayı yap. Kuyu sırrı bitmeden 12. günden önce başlamaz, bir gecede tek sır kuralına isikyolu.js'te de eklendi.
 - 2.49.0 (lucid-dirac): 2.49.0: `bogaz.js` (`bogazAc`, `bogazYaz`, kabuk `masaOyunu`) Boğaz müdafaası; sahnesi `devran.js` `bogaz(g)`, koşul `denizDusman(g)` (savaştaki en az 8 gemili düşman), kayıt `D.bz` en az 42 ay ara. `realmui.js` `OYUN.bogaz`, `meclikis.js` anahtarı `bogaz`.
 - 2.48.0 (lucid-dirac): 2.48.0: `gorevkart.js` (`gorevKart`, `kartBoya`) şehzadenin görev kartını çizer; yer `hooks.gorevYer(id)` (`gecis.js`) ile bulunur, resim `drawPlace`. `kazi.js` `kesifCiz` iş başlamadan önceki sahadır, külliye de kullanır; mevsim `KIS` bayrağı ve `KISIN` paletleri. 667x375 için kurallar `oyunlar.css` sonunda.

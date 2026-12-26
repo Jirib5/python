@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.51.0: Derli toplu Divan ve dış ilişkiler
+
+- **Divan penceresi:** Uzun kart yığını gitti. Solda resimli başlıklar, sağda yalnız seçtiğin kart. Vezirler yüzleriyle dizilir, altlarında sadakat çubuğu durur.
+- **Dış ilişkiler:** Devletler bayraklarıyla yan yana; birine dokununca işleri sağda açılır.
+- **Özellikler:** Şehzadenin hünerleri, unvanı ve nişanları telefonda tek ekrana sığar.
+
 ## 2.50.0: Gece satrancı
 
 - **Gece satrancı:** Avludaki taş masada satranç kurulu, karşı iskemle boş; siyah taşlar kendi yürüyor. Üç gece, dört bulmaca: önce bir hamlede, sonra iki hamlede mat.
