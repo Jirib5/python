@@ -23,6 +23,20 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.68.0: Uzun saltanat: rehber, ikna, atölye
+
+- **Zaman yavaşladı.** Şehzadelikte bir oyun dakikası iki gerçek saniye sürer; saltanatta bir ay 84 saniye, başka sayfada iş yaparken daha da uzun. Konuşurken ve karar verirken saat durur.
+- **Huylar baştan sona işe yarar.** Vergi artınca köylü, esnaf ve gemiciler kapına gelir; divan karara itiraz eder; ocak homurdanır. Dinler, devletin hâlini anlatır, gönül alır ya da söz verirsin (`ikna.js`). Hangi huyun işe yaradığı düğmede yazar; sözünü tutmazsan güven düşer.
+- **Yıl kilidi yok, atölye var.** Fırın, kızak ve harita odası dört kademe büyür; yeni top, tüfek, gemi ve sekiz silah buna bağlıdır (`atolye.js`, `silahciz.js`).
+- **Saray rehberi.** Tahta çıkınca on iki adımlı rehber, kim nerede, saray halkı ve "Bir derdim var" bölümleri (`sarayrehber.js`, `sarayhalki.js`).
+- **Sadrazamla üç fincan.** Eski anlaşılmaz oyunun yerine mührü üç fincanda bulma oyunu (`ucfincan.js`).
+- **Arka plandaki insanlar** yaş, boy, giysi, başlık ve iş olarak ayrıldı; taşıdıkları yük artık ellerinde ve omuzlarında durur (`halk.js`, `life.js`).
+- **Daha uzun sohbetler.** Anne, baba, hoca, Ferhad Ağa, bahçıvan, kütüphaneci, seyis ve aşçıyla dallanan on altı sohbet (`derinsohbet.js`); huzurda danışmana "Kim sevinir?", "Sen olsan?", "Hazine yeter mi?", "Eskiden oldu mu?" diye sorabilirsin (`sorusor.js`).
+- Yatağın altındaki sandığın göz bilmecesi artık çözülür (`sandik.js`); bulunan şeylere bir kez dokunulur.
+- **Sarayın bütün binaları ilk günden açık.** Aylarca bekleten kapı kilitleri kalktı; yalnızca parayla kurulan binalar kaldı (`son.js`, `avlu.js`).
+- Müneccim kulesinde akşam ve şafak göğü var; yıldızlar hava kararınca okunur (`gizliyer.js`).
+- Davada saklanan kese kuşağa bağlı sarkar; kazanç yazısı başlığın üstüne binmez (`dava.js`).
+
 ## 2.67.0: Yeni devrin sahneleri, minyatür saray ve aniden gelen çağrılar
 
 - **Yeni devrin sahneleri:** 1660'tan sonra 102 yeni sahne (`cag3.js`): matbaa, tulumba ocağı, çiçek aşısı, Paris elçisi, saatçiler, seyyahın on cildi gibi birkaç yıla yayılan 6 hikâye ve lale, kahve, kalyon, çini, kuyruklu yıldız üstüne tek tek sahneler. Her biri bir kez gelir; 23 yeni yüz.
