@@ -62,6 +62,7 @@ import { kuklaOn } from "./kukla.js";
 import { buzOn } from "./buz.js";
 import { karaOn } from "./karamektup.js";
 import { minyaOn } from "./minyatur.js";
+import { isikOn } from "./isikyolu.js";
 import { duvarOn, cozulenler } from "./sirduvar.js";
 import { izOn, izVar, izGit, izAdi } from "./geceizi.js";
 import { ruyaAdim, ruyaCiz } from "./ruyadokun.js";
@@ -352,7 +353,7 @@ hooks.atlama = () => {
   openRealm({ mode: "sehzade", name: S.p.given || "Korkud", traits: { ...S.p.traits }, rels: throneRels(), yol: c.taht_yol, uyum: kavgaUyum(), cag: c.cag, kara: (S.w.kara || {}).yol, minya: (S.w.minya || {}).yol, sirlar: cozulenler(), onClose: showTitle });
 };
 hooks.devam = () => { last = performance.now(); render(); };
-hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || duvarOn() || izOn() || izOn();
+hooks.mesgul = () => !$("modal").hidden || !!R.callout || R.hold || !!R.preview || tutorialOn() || gerilimOn() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || duvarOn() || izOn() || izOn();
 // Canlı saltanat kaydı tektir; başka şehzadeninki silinmez, kendi adıyla rafa kalkar ve sırası gelince geri gelir.
 const REALM_LS = "throne_realm_v1", rafAnahtari = g => REALM_LS + "_c" + (g.cag || 0);
 const canli = () => { try { return JSON.parse(localStorage.getItem(REALM_LS)); } catch (e) { return null; } };
@@ -378,7 +379,7 @@ hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
 // bir yerden çıkınca, harita açıkken sırların haberi sorulur (sim.js cagriSor)
 { let bos = 0; setInterval(() => { bos = S && $("title").hidden && !R.scene && !R.travelling && !document.hidden ? bos + 1 : 0; if (bos === 3 || bos > 3 && bos % 20 === 0) cagriSor(); }, 400); }
-hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
