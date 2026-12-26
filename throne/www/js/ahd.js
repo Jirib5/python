@@ -9,7 +9,7 @@ import { kis } from "./meclikis.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, ownedBy, fleetTotal, armyTotal, income } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
-import { esc, clamp } from "./util.js";
+import { esc, clamp, sayi } from "./util.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -80,7 +80,7 @@ function bilancoScene(g, a, b) {
     ["niz", _t("Nizam"), b.niz - a.niz, 6], ["adl", _t("Adalet"), b.adl - a.adl, 6], ["unr", _t("Huzursuzluk"), b.unr - a.unr, 4],
     ["cities", _t("Şehirler"), b.cities - a.cities, 1], ["army", _t("Ordu"), b.army - a.army, 15000], ["fleet", _t("Donanma"), b.fleet - a.fleet, 15],
     ["dis", _t("Ocağın disiplini"), b.dis - a.dis, 6], ["duz", _t("Eyaletlerin düzeni"), b.duz - a.duz, 6], ["cel", _t("Celali gücü"), b.cel - a.cel, 6],
-  ].filter(x => x[2]).sort((x, y) => Math.abs(y[2]) / y[3] - Math.abs(x[2]) / x[3]).slice(0, 3);
+  ].map(x => [x[0], x[1], x[0] === "army" ? Math.round(x[2] / 100) * 100 : Math.round(x[2]), x[3]]).filter(x => x[2]).sort((x, y) => Math.abs(y[2]) / y[3] - Math.abs(x[2]) / x[3]).slice(0, 3);
   const C = g.court, k = g.c.osm;
   const BAD = { gold: -1, niz: -1, adl: -1, unr: 1, cities: -1, army: -1, fleet: -1, dis: -1, duz: -1, cel: 1 };
   const why = (id, d) => {
@@ -95,7 +95,7 @@ function bilancoScene(g, a, b) {
     if (id === "cel" && b.cel > a.cel) c.push(_t("boşalan köyler ve kaçgun"));
     return c.length ? _t(" Sebep: ") + c.slice(0, 2).join(", ") + "." : "";
   };
-  const fmt = x => `${x[2] > 0 ? "▲" : "▼"} ${x[1]} ${x[2] > 0 ? "+" : ""}${x[2]}.${why(x[0], x[2])}`;
+  const fmt = x => `${x[2] > 0 ? "▲" : "▼"} ${x[1]} ${x[2] > 0 ? "+" : "-"}${sayi(Math.abs(x[2]))}.${why(x[0], x[2])}`;
   const A = C.ahd; A.last = { y: g.y - 1, d: D.map(x => [x[0], x[1], x[2]]) };
   const ahd = A.goals && A.goals.length ? " " + _t("Ahitlerin:") + " " + A.goals.map(x => `${GOALS[x.id].ic} ${x.ok ? "✓" : `${GOALS[x.id].cur(b)}/${x.v}`}`).join(" · ") + "." : "";
   return { bg: "divan", t: _t`${g.y - 1} yılının bilançosu`, ...kis(g, "bilanco"),
