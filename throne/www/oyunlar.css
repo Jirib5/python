@@ -512,3 +512,15 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 /* dar kutuda uzun değer ("0/4 adil hüküm") adın üstüne binmez, altına iner */
 .tk-l button.yz{flex-wrap:wrap}.tk-l .yz b{flex:1 1 100%}
 @media (orientation:landscape) and (max-width:700px){.tk-l button{padding:4px 7px;gap:5px}.tk-l i{width:20px}.tk-l b{font-size:14px}}
+
+/* 2.39 · yatay ekranda söz sürerken resim bütün ekranı kaplar; yalnız çıkış düğmesi köşede kalır, söz bitince seçenekler geri gelir */
+@media (orientation: landscape) and (max-height: 520px) {
+  html:not(.realm-on) #scene:has(#story.dlg-play):not(.asking):not(.mg) { grid-template-columns: minmax(0, 1fr); }
+  html:not(.realm-on) #scene:has(#story.dlg-play):not(.asking):not(.mg) .art { border-right: 0; }
+  html:not(.realm-on) #scene:not(.asking):not(.mg) #story.dlg-play { position: absolute; top: 8px; right: 10px; width: auto; height: auto; padding: 0; background: none; border: 0; overflow: visible; z-index: 4; }
+  html:not(.realm-on) #scene:not(.asking):not(.mg) #story.dlg-play > :not(.sctop), html:not(.realm-on) #scene:not(.asking):not(.mg) #story.dlg-play #sc-title { display: none; }
+  html:not(.realm-on) #scene:not(.asking):not(.mg) #story.dlg-play .sctop { margin: 0; padding: 0; background: none; position: static; }
+  html:not(.realm-on) #scene:has(#story.dlg-play):not(.asking):not(.mg) #sc-bubble { top: 9%; left: 32%; right: auto; width: max-content; min-width: 210px; max-width: 40%; }
+  html:not(.realm-on) #scene:has(#story.dlg-play):not(.asking):not(.mg) #sc-bubble.me { left: auto; right: 21%; }
+  html:not(.realm-on) #scene:not(.asking):not(.mg) #story.dlg-play #sc-cik button { background: rgba(28, 8, 14, .82); opacity: 1; }
+}
