@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.56.0: Maskeli cambaz
+
+- **Maskeli cambaz:** Şenlikte baş cambaz sakatlanır. Maskeyi takıp iki kule arasındaki ipte sen yürürsün: devrildiğin yanın tersine çek, rüzgâra ve sırığa konan güvercine dikkat et. İki kez ipe tutunursun.
+- **Hatıra sandığı:** On birinci oyun olarak ip cambazı eklendi; ilk oyunda önce olayın sözü, sonra sandık haberi görünür.
+
 ## 2.55.0: Mehter ve Hatıra sandığı
 
 - **Mehter:** Sefer öncesi kösü, davulu ve zili ritimle sen vurursun. Hilal halkaya gelince dokun; asker adımını sana uydurur, ordunun morali yükselir.

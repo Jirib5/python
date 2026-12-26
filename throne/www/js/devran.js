@@ -105,6 +105,10 @@ const arslan = g0 => ({ bg: "gece", sor: 1, tam: 1, t: _t("Aslan kaçtı"), ...k
 const mehter = g0 => ({ bg: "sefer", sor: 1, tam: 1, t: _t("Kösler dövülsün"), ...kis(g0, "mehter"), nes: "gurz", x: _t("Sancak açıldı, asker meydanda. Mehterbaşı tokmağı sana uzatıyor."),
   ch: [{ t: _t("Tokmağı al"), oyun: "mehter", main: true, fx: () => _t("Meydan sustu. Herkes ilk vuruşu bekliyor.") },
     { t: _t("Sen çal, ben dinlerim"), fx: g => { fx.mor(g, 0.02); return _t("Mehterbaşı çaldı, asker yürüdü. Güzeldi, ama kimse bunu torununa anlatmaz."); } }] });
+// Şenlik gecesi ip cambazı sakatlanır (oyun: cambaz.js). g.court.dvr.cb = son ip
+const cambaz = g0 => ({ bg: "sokakgece", sor: 1, tam: 1, t: _t("Maskeli cambaz"), ...kis(g0, "cambaz"), nes: "fener", x: _t("Şenlikte baş cambazın ayağı burkuldu. İp iki kule arasında gerili, on bin kişi bekliyor. Maskesi boşta."),
+  ch: [{ t: _t("Maskeyi ben takarım"), oyun: "cambaz", main: true, fx: () => _t("Maske yüzüne oturdu. Aşağıda on bin meşale yandı.") },
+    { t: _t("Fişek atılsın, unutsunlar"), cost: 14, fx: g => { const M = g.court.adl && g.court.adl.mod; if (M) M.reaya = clamp((M.reaya || 0) + 3, -30, 30); return _t("Gök üç saat yandı. Kimse ipi hatırlamadı."); } }] });
 
 export function devranMonth(g, R) {
   dengeMonth(g);
@@ -113,6 +117,7 @@ export function devranMonth(g, R) {
   if (g.owner.istanbul === "osm" && now - (D.bz ?? -99) >= 42 && denizDusman(g).length && !R.events.some(e => e.court) && Math.random() < (D.st === 3 ? 0.5 : 0.22)) { D.bz = now; R.events.push({ court: bogaz(g) }); }
   if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !(C.batik && C.batik.bitti) && now - (D.bt ?? now - 40) >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.bt = now; R.events.push({ court: batik(g) }); } else D.bt ??= now - 40;
   D.as ??= now - 54; if (g.owner.istanbul === "osm" && now - D.as >= 66 && !R.events.some(e => e.court) && Math.random() < 0.15) { D.as = now; R.events.push({ court: arslan(g) }); }
+  D.cb ??= now - 44; if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !k.wars.length && now - D.cb >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.cb = now; R.events.push({ court: cambaz(g) }); }
   if (k.wars.length && now - (D.mh ?? -99) >= 36 && !R.events.some(e => e.court) && Math.random() < 0.4) { D.mh = now; R.events.push({ court: mehter(g) }); }
   if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }
   if (D.st === 0) {

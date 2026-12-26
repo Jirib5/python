@@ -7,6 +7,7 @@ import { simgeSvg } from "./simge.js";
 import { masaTarif } from "./elmasa.js";
 import { arslanAc } from "./arslan.js";
 import { mehterAc } from "./mehter.js";
+import { cambazAc } from "./cambaz.js";
 import { batikAc } from "./batik.js";
 import { bogazAc } from "./bogaz.js";
 import { baskinAc } from "./baskin.js";
@@ -18,6 +19,7 @@ import { logEv } from "./realm.js";
 const say = v => typeof v === "number" ? v : v && v.n || 0, tz = ad => g => g.court.tzg && g.court.tzg.ok && g.court.tzg.ok[ad] ? 1 : 0;
 export const LISTE = [
   { ad: "arslan", n: () => _t("Aslan gecesi"), ac: arslanAc, eski: g => say(g.court.arslan) }, { ad: "mehter", n: () => _t("Mehter"), ac: mehterAc, eski: g => say(g.court.mehter) },
+  { ad: "cambaz", n: () => _t("İp cambazı"), ac: cambazAc, eski: g => say(g.court.cambaz) },
   { ad: "batik", n: () => _t("Batık gemi"), ac: batikAc, eski: g => say(g.court.batik) }, { ad: "bogaz", n: () => _t("Boğaz topları"), ac: bogazAc, eski: g => say(g.court.bogaz) },
   { ad: "baskin", n: () => _t("Gece baskını"), ac: baskinAc, eski: g => say(g.court.baskin) }, { ad: "minya", n: () => _t("Eski minyatür"), ac: () => minyaTahtOyna(), eski: () => 0 },
   { ad: "ekmek", n: () => _t("Fırın"), ac: g => tezgahAc(g, "ekmek"), eski: tz("ekmek") }, { ad: "kuyum", n: () => _t("Kuyumcu"), ac: g => tezgahAc(g, "kuyum"), eski: tz("kuyum") },
@@ -28,7 +30,7 @@ export function ensureHt(g) { const C = g.court, H = C.ht || (C.ht = {}); for (c
 // biten her masa oyunu buradan geçer; dönen söz bildirimde görünür
 export function hatiraKayit(g, tur, r) {
   if (!g || !g.court || !bul(tur)) return null; const H = ensureHt(g), ilk = !H[tur], k = H[tur] || (H[tur] = [0, 0]); if (r != null) k[0]++; if (r) k[1]++;
-  if (r && k[1] === 3) { fx.pres(g, 3); if (LISTE.every(q => H[q.ad] && H[q.ad][1] >= 3)) { fx.pres(g, 15); logEv(g, _t("Hezarfen padişah"), _t("Padişah on marifetin onunda da usta oldu. Buna hezarfen denir: bin hünerli."), "hukumdar", ["osm"]); return _t("On marifetin onu da tamam. Artık adın Hezarfen."); } return _t`${bul(tur).n()}: ustası oldun`; }
+  if (r && k[1] === 3) { fx.pres(g, 3); if (LISTE.every(q => H[q.ad] && H[q.ad][1] >= 3)) { fx.pres(g, 15); logEv(g, _t("Hezarfen padişah"), _t("Padişah bütün marifetlerde usta oldu. Buna hezarfen denir: bin hünerli."), "hukumdar", ["osm"]); return _t("Marifetlerin hepsi tamam. Artık adın Hezarfen."); } return _t`${bul(tur).n()}: ustası oldun`; }
   return ilk ? _t`Hatıra sandığına girdi: ${bul(tur).n()}` : null;
 }
 export const hatiraSay = g => { const H = ensureHt(g); return [LISTE.filter(q => H[q.ad]).length, LISTE.length]; };

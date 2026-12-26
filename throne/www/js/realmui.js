@@ -87,6 +87,7 @@ import { baskinAc, baskinYaz } from "./baskin.js";
 import { bogazAc, bogazYaz } from "./bogaz.js";
 import { hatiraKayit, hatiraOyna, hatiraHtml, hatiraCiz } from "./hatira.js";
 import { masaBagla } from "./elmasa.js";
+import { cambazAc, cambazYaz } from "./cambaz.js";
 import { mehterAc, mehterYaz } from "./mehter.js";
 import { arslanAc, arslanYaz } from "./arslan.js";
 import { batikAc, batikYaz, tuncSoz } from "./batik.js";
@@ -215,17 +216,19 @@ OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m
 OYUN.batik = g => batikAc(g).then(r => { if (g !== G || !U.open) return; const m = batikYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.arslan = g => arslanAc(g).then(r => { if (g !== G || !U.open) return; const m = arslanYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.mehter = g => mehterAc(g).then(r => { if (g !== G || !U.open) return; const m = mehterYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.cambaz = g => cambazAc(g).then(r => { if (g !== G || !U.open) return; const m = cambazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   const oy = ad.startsWith("yil-") ? g => yillikAc(g, ad.slice(4)).then(r => { if (g !== G || !U.open) return; const m = yillikYaz(g, ad.slice(4), r); setTimeout(() => U.open && toast(m, 5200), 150); }) : OYUN[ad];
   if (!U.open || !oy) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
   oy(G).then(() => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; saveRealm(); renderAll(); bit(); });
 });
-masaBagla((tur, r) => { if (!G || !U.open) return; const s = hatiraKayit(G, tur, r); if (s) setTimeout(() => U.open && toast(s, 4200), 900); });
+masaBagla((tur, r) => { if (!G || !U.open) return; const s = hatiraKayit(G, tur, r); if (s) setTimeout(() => U.open && toast(s, 4200), hatOyun ? 500 : 5600); });   // sahnede önce olayın sözü okunur
+let hatOyun = 0;
 function hatiraModal() {
   modal(_t("Hatıra sandığı"), `<div class="pn">${hatiraHtml(G)}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide"); const kok = $("m-body"); hatiraCiz(G, kok);
   kok.querySelector(".htr").onclick = e => { const b = e.target.closest("[data-hatira]"); if (!b) return; e.stopPropagation(); if (b.classList.contains("kapali")) { sound("kilit"); return toast(_t("Bunu önce saltanatında yaşamalısın.")); }
-    const g0 = G, mesgul = U.busy; U.busy = true; closeModal(); hatiraOyna(G, b.dataset.hatira).then(() => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; saveRealm(); renderAll(); hatiraModal(); }); };
+    const g0 = G, mesgul = U.busy; U.busy = true; hatOyun = 1; closeModal(); hatiraOyna(G, b.dataset.hatira).then(() => { hatOyun = 0; if (G !== g0) return; U.busy = mesgul; if (!U.open) return; saveRealm(); renderAll(); hatiraModal(); }); };
 }
 kacisBagla(bit => {
   if (!U.open) return bit(); const g0 = G, mesgul = U.busy; U.busy = true;
