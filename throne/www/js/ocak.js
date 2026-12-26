@@ -111,6 +111,7 @@ export function ocakMonth(g, R) {
   const O = ensureOcak(g), U = C.ulema, now = monthIdx(g), k = g.c.osm;
   // mevcud: devşirme ve kışla büyütür, savaş kayıpları azaltır (aşağıda)
   if (g.m === 3) O.mevcud = Math.round(O.mevcud * 1.015 + ({ az: 200, olagan: 500, agir: 900 }[C.pol.devsirme] || 500));
+  if (g.m === 3 && O.mevcud > 60000) O.mevcud = Math.round(60000 + (O.mevcud - 60000) * 0.85);   // ocak sınırsız büyümez: yaşlananlar emekliye ayrılır
   // kul kardeşi: ocağa dışarıdan kayıt; her ay asker kaynağı ve mevcud artar, disiplin ve rüşvet bozulur
   // meydan muharebesinde düşen kapıkulu: kayıpların yaklaşık beşte biri yeniçeri sayılır (0.62.0)
   for (const b of R.battles || []) if (b.kind === "land") for (const sd of ["A", "B"]) if (b[sd].o === "osm") {

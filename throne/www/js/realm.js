@@ -595,6 +595,7 @@ export function endMonth(g) {
     for (const f of g.fleets) if (f.o === id) f.mor = Math.min(1, f.mor + 0.05 + 0.02 * tech(g, id, "bahriye"));
     if (k.unrestT > 0) k.unrestT--; else k.unrest = Math.max(0, k.unrest - 0.01);
     for (const o of CID) if (k.rel[o] != null && !atWar(g, id, o)) k.rel[o] += (k.allies.includes(o) ? 0.4 : 0) - Math.sign(k.rel[o]) * 0.15;
+    for (const o of CID) if (k.rel[o] > 100) k.rel[o] = 100; else if (k.rel[o] < -100) k.rel[o] = -100;   // yakınlık yüzde ölçülür; elli yıllık dostlukta da yüzü geçmez
   }
   for (const t of g.tributes) if (t.once && !t.paid) { g.c[t.from].gold -= t.amt; g.c[t.to].gold += t.amt; t.paid = true; }
   g.tributes = g.tributes.filter(t => !(t.once && t.paid) && (!t.until || t.until > monthIdx(g)) && g.c[t.from].alive && g.c[t.to].alive);

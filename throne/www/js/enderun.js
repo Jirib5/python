@@ -50,7 +50,7 @@ const taze = (g, E, k) => { const L = E.cs || (E.cs = {}); if (L[k] && g.y - L[k
 function graduate(g, E, p, R) {
   const C = g.court, now = monthIdx(g), id = "e_" + p.id;
   const st = k => clamp(Math.round(p.cur[k]), 2, 10);
-  const age = 20 + Math.floor((now - p.start) / 12);
+  const age = 28 + Math.floor((now - p.start) / 12);
   const life = Math.round(rnd(14, 36) * 12);
   const dieAt = now + life, dy = Math.floor(dieAt / 12), dm = dieAt % 12 + 1;
   const sad = clamp(62 + (p.has ? 18 : 0) + (p.huy === "sadik" ? 14 : p.huy === "hirsli" ? -14 : 0) + rnd(-6, 8), 40, 95);
