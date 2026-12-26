@@ -4,6 +4,7 @@ import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
 import { simgeSvg } from "./simge.js";
+import { PROV } from "./world.js";
 const SEC = {};
 const SIM = [["ah", "terazi"], ["us", "goz"], ["pn-sul", "tac"], ["rw-gun", "kumsaati"], ["rw-vz", "onay"], ["rw-mk rw-tb", "harita"], ["rw-mk", "kalem"], ["rw-ah", "konus"], ["rw-uz", "cekic"], ["rw-mc", "divan"], ["rw-sl", "cami"], ["rw-kn", "kitap"], ["il-box", "raf"], ["rw-sr", "kapi"], ["rw-hr", "kilic"]];
 const simge = k => { const s = SIM.find(([c]) => c.split(" ").every(q => k.classList.contains(q))); return s ? s[1] : /🛡/.test(k.textContent.slice(0, 8)) ? "kalkan" : "yildiz"; };
@@ -21,5 +22,22 @@ export function yanDiz(kok, ad) {
     [...sol.children].forEach((b, i) => { b.onclick = () => { ac(i); sound("click"); sag.scrollTop = 0; }; });
     const eski = [...new Set(K.map(k => k.parentElement))]; eski[0].before(kapak); K.forEach(k => sag.append(k)); eski.forEach(e => { if (!e.children.length) e.remove(); }); kapak.append(sol, sag);
     p.querySelectorAll(":scope > .pn-dead").forEach(d => sag.append(d)); ac(on);
+  });
+}
+// Şehir listesi bölgelere ayrılır (2.52): uzun .pn-cards yığınında aynı anda tek bölge görünür. Harita koordinatından bulunur, yeni alınan şehir kendi yerine düşer.
+const BOLGE = [["rum", () => _t("Rumeli")], ["ana", () => _t("Anadolu")], ["kuz", () => _t("Kuzey")], ["dog", () => _t("Doğu")], ["gun", () => _t("Güney")], ["bat", () => _t("Batı")]];
+export function bolgeOf(p) {
+  const { x, y } = PROV[p]; if (x < 600) return "bat"; if (y < 430 || (x > 790 && y < 455) || (x > 900 && y < 480)) return "kuz";
+  if (x < 822 || p === "istanbul") return "rum"; if (x >= 1060 && y >= 590 && y < 860) return "dog"; return y < 690 && (x < 1015 || y < 600) ? (x < 1160 ? "ana" : "dog") : "gun";
+}
+export function bolgeBar(kok, ad) {
+  kok.querySelectorAll(".pn-pane").forEach(p => {
+    const K = [...p.querySelectorAll(":scope > .pn-cards > .city")]; if (K.length < 13) return;
+    const key = ad + ":" + p.dataset.pane, B = K.map(k => bolgeOf(k.dataset.rwpv)), L = BOLGE.filter(([b]) => B.includes(b)); if (L.length < 2) return;
+    const bar = document.createElement("div"); bar.className = "blg"; bar.setAttribute("role", "group");
+    bar.innerHTML = L.map(([b, n]) => `<button type="button" data-blg="${b}">${esc(n())}<i>${B.filter(q => q === b).length}</i></button>`).join("");
+    const ac = b => { SEC[key] = b; K.forEach((k, i) => { k.hidden = B[i] !== b; }); [...bar.children].forEach(d => d.setAttribute("aria-pressed", d.dataset.blg === b)); };
+    bar.onclick = e => { const d = e.target.closest("[data-blg]"); if (d) { e.stopPropagation(); ac(d.dataset.blg); sound("click"); } };
+    const T = p.querySelector(":scope > .rw-tip"); K[0].parentElement.before(bar); if (T) bar.after(T); ac(L.some(([b]) => b === SEC[key]) ? SEC[key] : L[0][0]);
   });
 }

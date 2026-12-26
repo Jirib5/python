@@ -25,6 +25,7 @@ export const SPOTS = [
   { id: "chron", x: 650, y: 70, w: 160, h: 150, n: () => _t("Vakayiname"), s: () => _t("Saltanatın kaydı") },
   { id: "dolap", x: 738, y: 300, w: 84, h: 136, n: () => _t("Kütahya dolabı"), s: () => _t("Çözdüğün eski sırlar"), ok: g => !!(g.court && g.court.sirlar) },
 ];
+SPOTS.push({ id: "tunc", x: 172, y: 296, w: 84, h: 150, n: () => _t("Tunç baş"), s: () => _t("Haliç'in dibinden çıktı"), ok: g => !!(g.court && g.court.batik && g.court.batik.bas) });
 const T = { open: false, g: null, go: null, onClose: null, hover: null, t0: 0, info: false, loop: false };
 function ensureDom() {
   if ($("rw-taht")) return;
@@ -179,6 +180,16 @@ function odaSabit(ctx, w, h, { s, mev, AK, dip, kk, K, dert, dolu, sir }) {
 }
 const ODA = {};
 // Oda devletin hâlini gösterir: sandık hazine kadar dolu, mumlar nizam kadar yanar, halk dertliyse dilekçe yığılır, savaşta tuğlar dikilir
+// Haliç'ten çıkan tunç baş (batik.js): mermer gözde durur; akşam sekize doğru gözleri açılır
+function tuncBas(c, x, y, t, gece) {
+  const ac = k01((gece - 0.2) / 0.15) * (Math.sin(t * 0.9) > -0.985 ? 1 : 0); c.save(); c.translate(x, y); c.fillStyle = "#e3b54a"; c.beginPath(); c.moveTo(-42, 150); c.lineTo(-42, 36); c.arc(0, 36, 42, Math.PI, 0); c.lineTo(42, 150); c.fill(); c.fillStyle = "#1c1016"; c.beginPath(); c.moveTo(-36, 144); c.lineTo(-36, 38); c.arc(0, 38, 36, Math.PI, 0); c.lineTo(36, 144); c.fill();
+  if (ac) { const q = c.createRadialGradient(0, 66, 4, 0, 66, 40); q.addColorStop(0, `rgba(110,255,190,${0.42 * ac})`); q.addColorStop(1, "rgba(110,255,190,0)"); c.fillStyle = q; c.fillRect(-36, 26, 72, 80); }
+  c.fillStyle = "#d8cfc0"; c.fillRect(-28, 134, 56, 10); c.fillRect(-19, 108, 38, 28); c.fillStyle = "#b8ae9e"; c.fillRect(6, 108, 13, 28); c.fillStyle = "#256650"; c.fillRect(-9, 90, 18, 20);
+  c.lineCap = "round"; for (let i = 0; i < 11; i++) { const a = Math.PI * (0.92 + i * 1.16 / 10), e = Math.sin(t * 1.3 + i * 1.7) * 3 * ac; c.strokeStyle = i % 2 ? "#3f9a78" : "#256650"; c.lineWidth = 6; c.beginPath(); c.moveTo(Math.cos(a) * 14, 66 + Math.sin(a) * 17); c.quadraticCurveTo(Math.cos(a) * 27 + e, 66 + Math.sin(a) * 26, Math.cos(a + 0.24) * 29, 66 + Math.sin(a + 0.1) * 32 + e); c.stroke(); }
+  c.fillStyle = "#2f7a62"; c.beginPath(); c.ellipse(0, 70, 19, 24, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(130,220,180,.28)"; c.beginPath(); c.ellipse(-7, 66, 7, 17, 0.15, 0, TAU); c.fill(); c.strokeStyle = "#123c2e"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-14, 59); c.quadraticCurveTo(-8, 55, -3, 60); c.moveTo(14, 59); c.quadraticCurveTo(8, 55, 3, 60); c.moveTo(0, 63); c.lineTo(-2.6, 75); c.lineTo(3, 76); c.moveTo(-7, 84); c.quadraticCurveTo(0, 81.5, 7, 84); c.stroke();
+  for (const q of [-8, 8]) { if (ac) { c.globalAlpha = ac; c.fillStyle = "#dcffe9"; c.beginPath(); c.ellipse(q, 65, 5, 3.6, 0, 0, TAU); c.fill(); c.fillStyle = "#06281c"; c.beginPath(); c.ellipse(q + Math.sin(t * 0.5) * 2, 65, 1.5, 3.4, 0, 0, TAU); c.fill(); c.globalAlpha = 1; } else { c.beginPath(); c.moveTo(q - 5, 65); c.quadraticCurveTo(q, 68.4, q + 5, 65); c.stroke(); } }
+  c.restore();
+}
 function drawRoom(ctx, w, h, t, vv) {
   const s = vv ? vv.s : Math.min(w / RW, h / RH); VW = vv || { s, ox: (w - RW * s) / 2, oy: (h - RH * s) / 2 };
   const c = ctx, g = T.g, dip = Math.max(RH, (h - VW.oy) / s), kk = (dip - 520) / 120, K = g.c.osm, mev = [11, 0, 1].includes(g.m) ? 0 : g.m < 5 ? 1 : g.m < 8 ? 2 : 3;
@@ -190,6 +201,7 @@ function drawRoom(ctx, w, h, t, vv) {
   // padişah: tahtta bağdaş kurmuş, bütün gövdesiyle
   const look = sultanLook(g);
   if (!TAHT_BOS.v) seated(c, 500, 496, 176, { ...padisahFigur(), ...(look.sr ? null : { beardLen: look.beardLen || 0.5, beard: look.beard || "#6a3a1e" }), dir: 0, t, pose: "lap", cushion: "#4a1420", kal: true });
+  if (g.court && g.court.batik && g.court.batik.bas) tuncBas(c, 214, 296, t, AK.g);
   // savaşta tahtın iki yanına at kuyruğu tuğ dikilir
   if (K.wars.length) for (const x of [284, 716]) { c.fillStyle = "#5a3218"; c.fillRect(x - 3, 262, 6, 290); c.fillStyle = "#e3b54a"; c.beginPath(); c.arc(x, 256, 11, 0, TAU); c.fill(); c.fillRect(x - 9, 272, 18, 7); c.fillStyle = "#8a1c1c"; for (let q = -3; q <= 3; q++) { const e = Math.sin(t * 1.4 + q + x) * 5; c.beginPath(); c.moveTo(x + q * 2.4 - 2, 279); c.quadraticCurveTo(x + q * 6 + e, 320, x + q * 5 + e * 1.6, 372 - Math.abs(q) * 8); c.quadraticCurveTo(x + q * 3, 320, x + q * 2.4 + 2, 279); c.fill(); } }
   // solaklar: börklü, kargılı

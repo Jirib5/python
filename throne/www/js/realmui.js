@@ -85,6 +85,7 @@ import { kanatAc, kanatOn, kanatKapat, kanatVar, kanatBedel } from "./kanat.js";
 import { tutulmaAc, tutulmaOn, tutulmaKapat } from "./tutulma.js";
 import { baskinAc, baskinYaz } from "./baskin.js";
 import { bogazAc, bogazYaz } from "./bogaz.js";
+import { batikAc, batikYaz, tuncSoz } from "./batik.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
 import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
@@ -123,7 +124,7 @@ import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
-import { yanDiz } from "./yandiz.js";
+import { yanDiz, bolgeBar } from "./yandiz.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
 import { cagAy } from "./cag2.js";
@@ -207,6 +208,7 @@ function topMasa(p, bit) {
 const OYUN = { kara: g => karaOyna(4, { taht: 1 }).then(r => { if (g !== G || !U.open) return; const m = karaTaht(g, r); setTimeout(() => U.open && toast(m, 5200), 150); }), minya: g => minyaTahtOyna().then(r => { if (g !== G || !U.open) return; const m = minyaTaht(g, r); setTimeout(() => U.open && toast(m, 5200), 150); }), tutulma: tutulmaAc, yangin: yanginAc, harman: harmanAc };
 OYUN.baskin = g => baskinAc(g).then(r => { if (g !== G || !U.open) return; const m = baskinYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m = bogazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.batik = g => batikAc(g).then(r => { if (g !== G || !U.open) return; const m = batikYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   const oy = ad.startsWith("yil-") ? g => yillikAc(g, ad.slice(4)).then(r => { if (g !== G || !U.open) return; const m = yillikYaz(g, ad.slice(4), r); setTimeout(() => U.open && toast(m, 5200), 150); }) : OYUN[ad];
@@ -1441,7 +1443,7 @@ function myArmiesModal() {
     { id: "kus", icon: "🔥", label: _t("Kuşatmalar"), badge: sieges.length, html: sg ? `<div class="pn-cards">${sg}</div>` : "" },
     { id: "seh", icon: "🏰", label: _t("Şehirler"), badge: cities.length, html: `<p class="rw-tip">${esc(_t("Bir şehre dokun: asker topla, gemi yap, kaleyi güçlendir."))}</p><div class="pn-cards">${cities.map(p => cityCard(p)).join("")}</div>` },
     G.court ? { id: "tek", icon: "⚙", label: _t("Teknoloji"), html: techHtml() } : null,
-  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); bolgeBar($("m-body"), "ordu");
 }
 // ============================================================ dış ilişkiler
 const relWordOf = rel => rel > 50 ? _t("dost") : rel > 15 ? _t("sıcak") : rel > -15 ? _t("mesafeli") : rel > -50 ? _t("soğuk") : _t("düşmanca");
@@ -1782,6 +1784,7 @@ function act0(name, arg) {
   if (name === "gen") return genModal(+arg);
   if (name.startsWith("im-")) { if (G.court && imarIs(G, name, arg)) { renderTop(); renderNav(); saveRealm(); } return; }
   if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); renderNav(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
+  if (name === "tunc") return toast(tuncSoz(G, saatDk()), 5200);
   if (name === "dolap") return G.court ? dolapAc(G) : null;
   if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
 }
@@ -1910,7 +1913,7 @@ function fleetModal() {
     { id: "don", icon: "⚓", label: _t("Donanmalar"), badge: fls.length || "", html: fls.length ? `<div class="pn-cards">${fls.map(fleetCard).join("")}</div>` : empty("⚓", _t("Denizde hiç gemin yok.")) },
     yp.length ? { id: "ter", icon: "🏗", label: _t("Tersane"), badge: used ? used + "/" + cap : "", html: `<p class="rw-tip">${esc(_t("Gemiler kızakta yapılır ve süresi dolunca limandaki donanmaya katılır. Fiyatlar bin altın, siparişte peşin ödenir."))}</p>` + yp.map(p => yardHtml(p)).join("") } : null,
     { id: "lim", icon: "🏝", label: _t("Limanlar"), badge: ports.length, html: ports.length ? `<p class="rw-tip">${esc(_t("Bir limana dokun: orada gemi yapabilir, kaleyi güçlendirebilirsin."))}</p><div class="pn-cards">${portCards}</div>` : empty("🏝", _t("Hiç limanın yok.")) },
-  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); ogutKoy(G, _t("Tersâne-i Amire"));
+  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); bolgeBar($("m-body"), "liman"); ogutKoy(G, _t("Tersâne-i Amire"));
 }
 function nearestPort(wx, wy) { let best = null, bd = 60; for (const p of PIDS) if (GEO.isPort[p]) { const d = Math.hypot(PROV[p].x - wx, PROV[p].y - wy); if (d < bd) { bd = d; best = p; } } return best; }
 function hoverWorld(sx, sy) {

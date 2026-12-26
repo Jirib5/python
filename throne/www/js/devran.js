@@ -93,12 +93,17 @@ function hesap(g, D) {
       { t: _t("Unutma, unutturma"), fx: g => { fx.mor(g, 0.12); fx.pres(g, -5); return _t("Kaybedilen şehirlerin adları kışlanın duvarına yazıldı."); } },
     ] };
 }
+// Balıkçının ağına altın takılır (oyun: batik.js). Kayıt: g.court.batik = { n, bitti, bas }, g.court.dvr.bt = son çağrı
+const batik = g0 => ({ bg: "liman", sor: 1, tam: 1, t: _t("Ağa takılan altın kupa"), ...kis(g0, "batik"), nes: "gemi", x: _t("Bir balıkçı Haliç'ten altın bir kupa çekti. Aşağıda, çamurun içinde eski bir gemi yatıyor."),
+  ch: [{ t: _t("Tunç çanla dalgıç indir"), oyun: "batik", main: true, fx: () => _t("Çan suya girdi. Işık bir süre göründü, sonra o da kayboldu.") },
+    { t: _t("Kupa balıkçının olsun"), fx: g => { fx.unrest(g, -0.05); fx.pres(g, 2); g.court.batik = { ...(g.court.batik || { n: 0 }), bitti: 1 }; return _t("Balıkçı o yıl kızını evlendirdi. Adını sana koyduğu bir kayığı var şimdi."); } }] });
 
 export function devranMonth(g, R) {
   dengeMonth(g);
   const C = g.court; if (!C || !R || !R.events) return;
   const now = monthIdx(g), k = g.c.osm, D = C.dvr || (C.dvr = { next: now + 90 + Math.floor(Math.random() * 48), st: 0 });
   if (g.owner.istanbul === "osm" && now - (D.bz ?? -99) >= 42 && denizDusman(g).length && !R.events.some(e => e.court) && Math.random() < (D.st === 3 ? 0.5 : 0.22)) { D.bz = now; R.events.push({ court: bogaz(g) }); }
+  if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !(C.batik && C.batik.bitti) && now - (D.bt ?? now - 40) >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.bt = now; R.events.push({ court: batik(g) }); } else D.bt ??= now - 40;
   if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }
   if (D.st === 0) {
     if (now < D.next || g.y < 1575 || k.wars.length || (C.pad && C.pad.sefer) || C.nizam < 55 || reignMonths(g) < 36 || k.gold < incomeBase(g, "osm") * 3) return;
