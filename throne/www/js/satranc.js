@@ -11,7 +11,7 @@ import { sfx } from "./audio.js";
 
 // Taşlar ilk bakışta ayrılsın: vezir beş uçlu geniş taç ve firuze kuşak; şah geniş omuz, kırmızı kuşak, tepede altın hilal.
 const BASE = '<path d="M9 37h22v-3.5c0-1.4-1.2-2.5-2.6-2.5H11.6C10.2 31 9 32.1 9 33.5z"/>';
-const PIECE = {
+export const PIECE = {
   p: BASE + '<path d="M14 31c1-5 2.5-8 3.4-10h5.2c.9 2 2.4 5 3.4 10z"/><circle cx="20" cy="16.5" r="4.6"/><path d="M16.2 13.6c.4-3.6 1.8-6 3.8-7.6 2 1.6 3.4 4 3.8 7.6z"/>',
   r: BASE + '<path d="M13 31l1-15h12l1 15z"/><path d="M11.5 16.5V9.5h3.4v2.6h3.4V9.5h3.4v2.6h3.4V9.5h3.4v7z"/><path class="ln" d="M18 31v-5a2 2 0 0 1 4 0v5M14.5 19.5h11"/>',
   n: BASE + '<path d="M12 31c.6-4.8 3-7.4 5.6-9.4-2.6.4-4.8 1.6-6.6 2.6-1.4-1.6-1.2-3.6.4-5.4l6.4-7.2c.6-2.2 2-3.6 3.6-4.2l.6 2.6c4.4 1.6 7.4 6.6 7 12.6L28 31z"/><circle class="ey" cx="18.6" cy="13.6" r="1.1"/><path class="ln" d="M22.4 8.6c2.4 1.6 4 4.2 4.4 7.6"/>',
@@ -36,7 +36,7 @@ const isW = c => !!c && c !== "." && c === c.toUpperCase();
 const side = c => !c || c === "." ? 0 : isW(c) ? 1 : -1;
 // b[64]: rok hakları ("KQkq"), b[65]: geçerken alınabilecek kare (yoksa "-")
 
-function pseudo(b, who, noCastle) {
+export function pseudo(b, who, noCastle) {
   const out = [];
   for (let i = 0; i < 64; i++) {
     const c = b[i]; if (side(c) !== who) continue;
@@ -82,7 +82,7 @@ function pseudo(b, who, noCastle) {
   }
   return out;
 }
-function apply(b, [from, to]) {
+export function apply(b, [from, to]) {
   const n = b.slice(); let c = n[from];
   const pawn = c.toLowerCase() === "p";
   // geçerken alma: piyon çapraz boş kareye gidiyorsa yanındaki piyon alınır
@@ -99,8 +99,8 @@ function apply(b, [from, to]) {
 }
 function attacked(b, sq, by) { return pseudo(b, by, true).some(m => m[1] === sq); }
 const kingSq = (b, who) => b.indexOf(who === 1 ? "K" : "k");
-const inCheck = (b, who) => attacked(b, kingSq(b, who), -who);
-const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));
+export const inCheck = (b, who) => attacked(b, kingSq(b, who), -who);
+export const legal = (b, who) => pseudo(b, who).filter(m => !inCheck(apply(b, m), who));
 function material(b) { let s = 0; for (let i = 0; i < 64; i++) { const c = b[i]; if (c === ".") continue; const v = VAL[c.toLowerCase()] + (c.toLowerCase() === "p" ? (isW(c) ? (6 - (i >> 3)) : ((i >> 3) - 1)) * 0.05 : 0) + ((i & 7) > 1 && (i & 7) < 6 && (i >> 3) > 1 && (i >> 3) < 6 ? 0.08 : 0); s += isW(c) ? -v : v; } return s; }   // rakip açısından
 function bestMove(b, level) {
   const moves = legal(b, -1);

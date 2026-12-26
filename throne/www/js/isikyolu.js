@@ -25,7 +25,7 @@ const GECE = [
 const K = () => S && S.w.isik;
 export function isikVar() {
   if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 9 || S.w.chapter >= 3) return false; const m = mod(), g = dayIndex(); if (m < 1200 || m > 1395) return false;
-  const k = K(); if (k && (k.bitti != null || k.son === g)) return false; return ![S.w.kuyu, S.w.zirh, S.w.gozcu, S.w.kukla, S.w.buz].some(q => q && q.son === g);   // bir gecede tek sır
+  const k = K(); if (k && (k.bitti != null || k.son === g)) return false; return ![S.w.kuyu, S.w.zirh, S.w.gozcu, S.w.kukla, S.w.buz, S.w.hsat].some(q => q && q.son === g);   // bir gecede tek sır
 }
 let acik = 0;
 export const isikOn = () => !!acik;

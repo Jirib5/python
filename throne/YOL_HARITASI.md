@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.50.0: Gece satrancı.
 - 2.49.0: Boğaz müdafaası.
 - 2.48.0: Resimli görevler, canlı şantiyeler.
 - 2.47.0: Gece baskını ve resimli görevler.

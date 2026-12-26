@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.50.0: Gece satrancı
+
+- **Gece satrancı:** Avludaki taş masada satranç kurulu, karşı iskemle boş; siyah taşlar kendi yürüyor. Üç gece, dört bulmaca: önce bir hamlede, sonra iki hamlede mat.
+- **Dokun ve oyna:** Taşına, sonra kareye dokun. Yanlış hamlede taş geri kayar, mum erir, karşıdaki karaltı koyulaşır. Uzun düşünürsen doğru taş parlar.
+- **Son:** Üçüncü gecenin sonunda rakip yüzünü gösterir; ona ne diyeceğini sen seçersin.
+
 ## 2.49.0: Boğaz müdafaası
 
 - **Boğaz müdafaası.** Donanması olan bir düşmanla savaşırken yelkenler Çanakkale'ye dayanabilir. İki kalenin toplarını sen yönetirsin: geminin önüne dokun, gülle havada süzülür. Kalyonlar kalene ateş açar, zinciri bir kez gerebilirsin. Üç gemi geçerse kaybedersin.
