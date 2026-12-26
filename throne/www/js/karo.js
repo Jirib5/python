@@ -24,7 +24,7 @@ const duman = (c, x, y, t, r = "60,40,40") => { for (let i = 0; i < 6; i++) { co
 const cadir = (c, x, y, s, r1, r2) => { P(c, r1, [[x - s, y], [x - s * 0.8, y - s * 0.6], [x, y - s * 1.25], [x + s * 0.8, y - s * 0.6], [x + s, y]]); P(c, r2, [[x - s * 0.4, y], [x - s * 0.33, y - s * 0.6], [x, y - s * 1.25], [x + s * 0.33, y - s * 0.6], [x + s * 0.4, y]]); P(c, "#2a120e", [[x - s * 0.15, y], [x, y - s * 0.6], [x + s * 0.15, y]]); R(c, "#e3b84c", x - s * 0.82, y - s * 0.62, s * 1.64, 2); };
 const kagit = "#f0e2c0";
 
-const ES = { casus: "ist", tebdil: "ist", mezalim: "halk", lanet: "ist", report: "finance", hub: "court", yard: "fleet" };   // resmi paylaşan işler
+const ES = { casus: "ist", tebdil: "ist", mezalim: "halk", lanet: "ist", report: "finance", hub: "court", yard: "fleet", harita: "myarmies" };   // resmi paylaşan işler
 const K = {
   finance(c, t, v, n, u) {
     R(c, gd(c, 0, 130, "#3a1a10", "#6a3418", "#2a1008"), 0, 0, 240, 130); for (let i = 0; i < 4; i++) kemer(c, "rgba(20,8,4,.45)", 30 + i * 60, 96, 22, 78); isik(c, 128, 62, 100, 0.42 + 0.05 * Math.sin(t * 3));
@@ -134,7 +134,7 @@ const K = {
 };
 export const karoVar = k => !!(K[k] || ES[k]);
 export const karoMini = k => karoVar(k) ? `<i class="sd-i kr-m">${karoHtml(k)}</i>` : "";
-export const karoHtml = (k, v = 0.5, n = 0, u = 0, yer = "") => `<canvas class="kr"${yer ? ` data-yer="${yer}"` : ""} data-karo="${K[k] ? k : ES[k]}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
+export const karoHtml = (k, v = 0.5, n = 0, u = 0, yer = "") => `<canvas class="kr"${yer ? ` data-yer="${yer}"` : ""} data-karo="${K[k] ? k : ES[k] || "court"}" data-v="${Math.round(k01(v) * 20) / 20}" data-n="${n}" data-u="${u ? 1 : 0}" aria-hidden="true"></canvas>`;
 function ciz(cv, t) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const q = Math.min(2, devicePixelRatio || 1), W = Math.round(w * q), H = Math.round(h * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const c = cv.getContext("2d"), s = Math.max(W / 240, H / 130); c.setTransform(s, 0, 0, s, (W - 240 * s) / 2, (H - 130 * s) * 0.5); c.save(); try { K[cv.dataset.karo](c, t, +cv.dataset.v, +cv.dataset.n, +cv.dataset.u, cv.dataset.yer); } finally { c.restore(); }

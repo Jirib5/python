@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.66.1: Fetih hedefi olan yılda açılmayan sayfa düzeldi.
 - 2.66.0: Bugün ekranında yılın hedefi.
 - 2.65.0: Defter her sayfada köşede küçük bir kitap.
 - 2.64.0: Yapılar sayfası ve sade karar düğmeleri.

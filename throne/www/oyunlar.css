@@ -750,3 +750,4 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 @media (orientation:portrait){#realm .hdf .gvk{height:clamp(84px,13vh,150px)}#realm .hdf{padding-block:8px}#realm .cards>.evc.tek{padding-block:8px}}
 @media (orientation:landscape) and (max-width:760px){#realm .hdf{padding:6px 10px}#realm .hdf h3{font-size:16px;white-space:nowrap}#realm .hdf-n i{display:none}#realm .hdf-n{min-height:32px;padding-block:2px}#realm .hdf .gvk{height:88px}#realm .hdf .gvk b{font-size:14px}#realm .evc.tek{padding:6px}#realm .evc.tek .evl b{font-size:15px}}
 @media (orientation:landscape) and (max-width:760px){#realm .evc.tek .evl .sd-i{display:none}#realm .evc.tek .evl li{padding:8px 10px}#realm .hdf .gvk{height:80px}}
+@media (orientation:landscape) and (min-width:761px) and (max-height:460px){#realm .hdf .gvk{height:25vh}#realm .hdf{padding-block:8px}}
