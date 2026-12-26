@@ -509,3 +509,6 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 .tk-r{min-width:0}.tk-n{margin:9px 0 0;padding:8px 11px;border-radius:11px;background:rgba(232,194,122,.1);font:italic 15px/1.3 var(--serif)}.tk-h>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 16px var(--serif);color:var(--gold-hi)}
 @media (orientation:portrait) and (max-width:700px){.tk{grid-template-columns:1fr}#tk-cv{aspect-ratio:360/268}}
 .tk .tk-r .tk-n{margin:9px 0 0}
+/* dar kutuda uzun değer ("0/4 adil hüküm") adın üstüne binmez, altına iner */
+.tk-l button.yz{flex-wrap:wrap}.tk-l .yz b{flex:1 1 100%}
+@media (orientation:landscape) and (max-width:700px){.tk-l button{padding:4px 7px;gap:5px}.tk-l i{width:20px}.tk-l b{font-size:14px}}

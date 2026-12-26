@@ -84,7 +84,7 @@ export function showThrone() {
     const id = st.sec, L = ET[id].map(F).sort((a, b) => eksik(a[1]) - eksik(b[1])), pc = Math.round(O[id] * 100), ok = O[id] >= TAHT_HAZIR; e = F(st.et) && ET[id].includes(st.et) ? F(st.et) : L[0];
     return `<div class="tk-b">${simgeSvg(KAPI_SIM[id])}<div><b>${esc(YOLLAR[id].ad())}${sec === id ? " ✓" : ""}</b><small>${esc(YOLLAR[id].alt())}</small></div></div>`
       + `<div class="tk-c${ok ? " ok" : ""}" role="img" aria-label="${esc(_t`Hazırlık yüzde ${pc}`)}"><i style="width:${pc}%"></i><u style="left:${Math.round(TAHT_HAZIR * 100)}%"></u></div><small class="tk-s">${ok ? esc(_t("Kapı açık: bedelsiz geçersin.")) : esc(_t("Çizgiye varınca kapı sonuna kadar açılır."))}</small>`
-      + `<div class="tk-l">${L.map(f => `<button type="button" data-tk="${esc(f[0])}" class="${f === e ? "on" : ""}" aria-pressed="${f === e}"><b>${esc(f[0])}</b>${deger(f[1])}</button>`).join("")}</div>`;
+      + `<div class="tk-l">${L.map(f => `<button type="button" data-tk="${esc(f[0])}" class="${f === e ? "on" : ""}${/\//.test(String(f[1])) ? " yz" : ""}" aria-pressed="${f === e}"><b>${esc(f[0])}</b>${deger(f[1])}</button>`).join("")}</div>`;
   };
   const html = `<div class="tk"><div class="tk-r"><canvas id="tk-cv"></canvas><p class="tk-n" aria-live="polite"></p></div><div class="tk-p"></div></div>`
     + `<p class="ty-now">${sec ? _t("Yolunu seçtin. İpuçlarını birleştirdiğin gece yıllar akar ve taht gelir.") : _t("İpuçlarını topladıkça Murad'la taht kavgası büyür. Yolunu üçüncü karşılaşmada seçersin.")}</p>`
