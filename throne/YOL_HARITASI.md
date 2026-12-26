@@ -6,21 +6,22 @@ Kullanıcının istediği, sırayla yapılacak işler. Her parti bitince buradan
 Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan tahtı alır. Padişah olunca Osmanlı'yı çöküşten kurtarır, sonra yeniden yükseltir. Ayrı bir Cihan Hâkimiyeti modu yok.
 
 ## Sırada
-- **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalga. Sıradaki: dalga 4 (sefer ikmali, kuşatma usulü).
+- **100 fikir planı:** `FIKIR_PLANI.md` dokuz dalganın hepsi yapıldı.
 - **Kütahya sarayının yeni çizimi:** taslak 3 beğenilmedi; yeni yön kararlaştırılacak. Padişahlık sarayı (Topkapı) 1.13.0'da yeniden çizildi.
 - **Dünya haritası:** padişahlıkta 1.18.0 ile açıldı, 1.21.0 ile haritadan ordu ve donanma emri verilir. 1.22.0 ile Sefer-i Hümayun da haritadan başlar.
 
 ## Akıcılık ve düzen planı (2.13.0'dan başlar)
 Ölçüyle ilerler: her dalgadan önce ve sonra kare süresi, bir oturumun günlüğü ve bin sanal oyuncu.
-1. **Akıcılık.** Durağan arka planlar bir kez çizilir (`katman.js`), kimse dokunmazken saniyede 30 kare. *2.13.0'da yapıldı.* Sıradaki: insan çizimi (`person`) ve sayfa açılışındaki takılma (saray, divan).
+1. **Akıcılık.** Durağan arka planlar bir kez çizilir (`katman.js`), kimse dokunmazken saniyede 30 kare. *2.13.0'da yapıldı.* İnsan çizimi de önbellekli.
 2. **Beş dakikada biten hedef.** Mevsim mührü: mevsimde tek küçük iş, dördü altın yıl. *2.13.0'da yapıldı.*
 3. **Beklerken bir şey olsun.** Has Oda'nın on iki anı. *2.13.0'da yapıldı.* Avlu, divan, harem ve kışla da tamam (2.16–2.33).
 4. **Aynı sahne aynı sözle gelmesin.** Yılın niyeti devletin hâline göre konuşur. *2.13.0'da yapıldı.*
-5. **Şehzade dönemi daha hareketli ve gizemli.** Mekânlarda geceye ve mevsime göre kendiliğinden olan küçük olaylar.
-6. **İyi oyuncunun altını.** Bol hazine hâlâ 12–18 bin altınla bitiyor; geç dönem için yeni büyük işler.
-7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
+5. **Şehzade dönemi daha hareketli ve gizemli.** Mekânlarda geceye ve mevsime göre kendiliğinden olan küçük olaylar. *Yapıldı (son: 2.44.0 Işık Yolu).*
+6. **İyi oyuncunun altını.** Bol hazine hâlâ 12–18 bin altınla bitiyor; geç dönem için yeni büyük işler. *Büyük kazılar, Büyük İttifak ve dolu kasa masrafı ile yapıldı (2.46.0).*
+7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.48.0: Resimli görevler, canlı şantiyeler.
 - 2.47.0: Gece baskını ve resimli görevler.
 - 2.46.0: Büyük İttifak ve ileri yılların dengesi.
 - 2.45.0: Her işin önünde kendi eşyası.

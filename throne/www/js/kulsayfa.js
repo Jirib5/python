@@ -1,6 +1,7 @@
 // Adına külliye (2.18): padişahın kendi eseri, kendi çizimiyle. Şehri seçersin, temel atılır, bina ay ay yükselir.
 // Vinçteki taşı çizgiye gelince bırakmak ustaları hızlandırır (ayda üç taş). Cami bitince süsler açılır: 2, 4, 6 minare, çini rengi, beş ek yapı.
 // Kayıt G.court.kul = { p, parts, prog, start, done, min: 2|4|6, cini: 0..3, ek: { id: ay }, tasAy, tas, car }; bitip yenisine geçilenler G.court.kulEs dizisindedir.
+import { kesifCiz } from "./kazi.js";
 import { yagis } from "./sahnehava.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -84,7 +85,7 @@ const EKC = {
 const MX = { 2: [118, 282], 4: [118, 282, 142, 258], 6: [118, 282, 142, 258, 98, 302] };
 const vinc = t => { const s = Math.sin(t * 1.9); return { a: s * 0.62, x: 200 + Math.sin(s * 0.62) * 86, y: 22 + Math.cos(s * 0.62) * 50 }; };
 export function kulResim(c, K, p, t, ek = {}) {
-  yer(c, p, t, ek.kis); if (!K) { const Q = [[74, YER + 2], [326, YER + 2], [326, YER + 18], [74, YER + 18]]; c.setLineDash([6, 5]); ciz(c, "#fffbe8", 2, [...Q, Q[0]]); c.setLineDash([]); for (const [x, y] of Q) { ciz(c, "#8a5a2c", 3, [[x, y + 3], [x, y - 13]]); cokgen(c, "#c0212e", [[x, y - 13], [x + 10, y - 10], [x, y - 7]]); } return; }
+  yer(c, p, t, ek.kis); if (!K) { const Q = [[74, YER + 2], [326, YER + 2], [326, YER + 18], [74, YER + 18]]; c.setLineDash([6, 5]); ciz(c, "#fffbe8", 2, [...Q, Q[0]]); c.setLineDash([]); for (const [x, y] of Q) { ciz(c, "#8a5a2c", 3, [[x, y + 3], [x, y - 13]]); cokgen(c, "#c0212e", [[x, y - 13], [x + 10, y - 10], [x, y - 7]]); } kesifCiz(c, t); return; }
   const cn = CINI[K.cini || 0][0], sir = K.done ? null : siradaki(K), u = id => K.parts[id] != null ? 1 : sir && sir.id === id ? clamp((K.prog || 0) / sir.mo, 0.05, 0.97) : 0, uc = u("cami");
   for (const id of ["darussifa", "hamam"]) kesik(c, 0, W, 158, 206, u(id), () => YAPI[id][2](c)); const M = MX[K.min || 2]; for (const x of M.slice(2)) if (uc >= 1) minare(c, x, YER - 6, x === 98 || x === 302 ? 132 : 146, cn, ek.min != null && ek.min[0].includes(x) ? ek.min[1] : 1);
   kesik(c, 0, W, 58, YER + 4, uc, () => cami(c, cn)); for (const x of M.slice(0, 2)) if (uc > 0.25) minare(c, x, YER + 2, 172, cn, uc >= 1 ? 1 : (uc - 0.25) * 1.1);

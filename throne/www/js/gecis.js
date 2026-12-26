@@ -18,7 +18,7 @@ const ipucu = () => {
 };
 const casus = () => [{ yer: "ders", kisi: "hoca" }, { yer: "oda" }, { yer: "avlu", bas: 1260, son: 1410 }, { yer: "baba", bas: 480, son: 1080 }][arc("casus")];
 const IS = {
-  bahce: { yer: "bahce" }, ders: { yer: "ders", kisi: "hoca" }, talim: { yer: "talim" }, sofra: { yer: "anne", bas: 1140, son: 1170 }, carsi: { sekme: "carsi" },
+  bahce: { yer: "bahce" }, kesif: { sekme: "saray" }, ders: { yer: "ders", kisi: "hoca" }, talim: { yer: "talim" }, sofra: { yer: "anne", bas: 1140, son: 1170 }, carsi: { sekme: "carsi" },
   ipucu, mektup: { yer: "oda" }, at: { yer: "ahir" }, kitap: { yer: "kutuphane" },
   anne_dinle: { yer: "anne", kisi: "anne" }, hoca_sor: { yer: "ders", kisi: "hoca" }, mektup3: { yer: "oda" }, ok35: { yer: "talim" },
   hediye: () => hediyeVar() ? { yer: "anne", kisi: "anne" } : { sekme: "carsi" }, ferhad: { yer: "talim", kisi: "ferhad" }, kulak: casus, kosu: { yer: "ahir" },
@@ -32,6 +32,8 @@ function vakit({ yer, kisi, bas = 0, son = 1440 }) {
   for (let m = m0; m < 1380; m += m === m0 ? 5 - m0 % 5 : 5) if (m >= bas && m < son && (!h || (m >= h[0] && m < h[1])) && (!kisi || freeAt(kisi, m, yer))) return m;
   return -1;
 }
+// görev kartının resmi: işin yapılacağı yer
+hooks.gorevYer = id => { const y = typeof IS[id] === "function" ? IS[id]() : IS[id]; return !y ? "avlu" : y.sekme === "carsi" ? "carsi" : y.sekme ? "bahce" : y.yer; };
 hooks.gorevGit = id => {
   const y = typeof IS[id] === "function" ? IS[id]() : IS[id];
   if (!y || S.p.state !== "uyanik" || R.gec || R.travelling || R.spend) return "";

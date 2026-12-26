@@ -1,4 +1,5 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
+import { gorevKart, kartBoya } from "./gorevkart.js";
 import { kisaAd } from "./kimdir.js";
 import { _t, isEN } from "./i18n.js";
 import { kalipCevir } from "./ek.js";
@@ -193,12 +194,12 @@ const SCREENS = {
       const why = done ? _t("Çözdün: baban İstanbul'a gitti.") : S.w.chapter < 2 ? _t("İpuçları babanın gittiği gece toplanır (2. bölüm).") : have.length < 3 ? _t`Birleştirmek için en az 3 ipucu gerekir (sende ${have.length}).` : (flag("tahmin_dene") ? _t("Bugün denedin; yarın kafan dinçken yeniden düşün.") : "");
       return tabs + card(_t("İpuçları · ") + have.length + "/" + keys.length, `<ul class="goals clues">${list}</ul>` + p(why, "small") + (can ? row(btn(_t("İpuçlarını birleştir (20 dk)"), "deduce", "", { main: 1 })) : ""), "wide");
     }
-    const goals = activeGoals().map(g => `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(g.text.split(/[:(]/)[0].trim())}${g.progress ? ` <em>${esc(g.progress())}</em>` : ""}${!free && g.how ? `<small class="g-how">${esc(g.how)}</small>` : ""}</span>${gorevGit(g.id)}</li>`).join("");
+    const goals = activeGoals().map(g => gorevKart({ id: g.id, ad: g.text.split(/[:(]/)[0].trim(), ilerle: g.progress ? g.progress() : "", nasil: !free && g.how ? g.how : "" })).join("");
     const pct = tahtPct();
     const qc = hooks.questCard ? hooks.questCard() : "";
-    return tabs + qc
-      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Sarayda bir iş yap, ilk görevin hemen gelir. Annen, baban ve hocan seni bekliyor."), "muted") + row(btn(_t("Haritayı aç"), "tab", "saray", { main: 1 })), "wide chap"))
-      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide") + (hooks.sirKart ? hooks.sirKart() : "");
+    return tabs + `<div class="pgv-iki"><div>` + qc
+      + (goals ? card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, `<ul class="goals">${goals}</ul>`, "wide chap") : qc ? "" : card(_t("Bölüm ") + S.w.chapter + " · " + ch.title, p(_t("Sarayda bir iş yap, ilk görevin hemen gelir. Annen, baban ve hocan seni bekliyor."), "muted") + row(btn(_t("Haritayı aç"), "tab", "saray", { main: 1 })), "wide chap")) + "</div><div>"
+      + card(_t("Taht hazırlığı") + " · " + (isEN ? pct + "%" : "%" + pct), basamakHtml(pct), "wide") + (hooks.sirKart ? hooks.sirKart() : "") + "</div></div>";
   },
   carsi() {
     const cat = R.shopCat || "kiyafet";
@@ -542,6 +543,7 @@ export function render() {
         else if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); });
         if ($("hnr-cv")) paint($("hnr-cv"), (c, w, h) => hunerCiz(c, w, h));
         document.querySelectorAll("#s-" + R.tab + " [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
+        if (R.tab === "gorev") kartBoya();
         if (R.tab === "carsi") horseView();
       }
     }

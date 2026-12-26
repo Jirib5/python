@@ -2,6 +2,7 @@
 // 1) Keşif görevi: sarayın her binasına bir kez gir (önce açık yapılar, sonra kilitli üç yapı).
 // 2) Üstlenilen işler: biri bir şey kaybettiğini ya da bir şey istediğini söyleyince "Görevi üstlen / Üstlenme"
 //    seçeneği çıkar; üstlenilenler bitene kadar burada durur.
+import { gorevKart } from "./gorevkart.js";
 import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
 import { S, R, hooks, dayIndex, journal } from "./state.js";
@@ -94,16 +95,15 @@ function questCard() {
       if (st === "done") { journal(_t("Görev bitti: ") + q.t() + ".", "olay", ["gorev"]); doneCallout(q.t(), q.who ? q.who() : "", 0, 1); }
       continue;
     }
-    rows.push(`<li class="cur"><i aria-hidden="true">✦</i><span>${esc(q.t())}${q.who ? ` <em>${esc(q.who())}</em>` : ""}<small class="g-how">${esc(q.how())}</small></span>${hooks.gorevGit ? hooks.gorevGit(id) : ""}</li>`);
+    rows.push(gorevKart({ id, ad: q.t(), kim: q.who ? q.who() : "", nasil: q.how() }));
   }
   const n = ALL().filter(k => g.seen[k]).length, nOpen = OPEN().filter(k => g.seen[k]).length;
   const gr = hooks.guideRow ? hooks.guideRow() : "";
   if (gr) rows.unshift(gr);
   if (g.kesif < 2 && g.kShown) {
     const tier = g.kesif < 1;
-    const left = (tier ? OPEN() : ALL()).filter(k => !g.seen[k]).map(k => PLACES[k] ? PLACES[k].short : VAULT_NAMES[k]);
-    rows.push(`<li${rows.length ? "" : ' class="cur"'}><i aria-hidden="true">${tier ? "⌂" : "🗝"}</i><span>${esc(tier ? _t("Sarayın her binasına gir") : _t("Kilitli yapılara da gir"))} <em>${tier ? nOpen + "/" + OPEN().length : n + "/" + ALL().length}</em>`
-      + `<small class="g-how">${esc(_t("Girilmedi: ") + left.join(", "))}</small><small class="g-rw">${esc(tier ? _t("+40 akçe · ✪ Sarayın kâşifi") : _t("+100 akçe · +2 itibar · ✪ Her kapının ardı"))}</small></span></li>`);
+    const left = (tier ? OPEN() : ALL()).filter(k => !g.seen[k]).map(k => PLACES[k] ? PLACES[k].short : VAULT_NAMES[k]), top = tier ? OPEN().length : ALL().length, say = tier ? nOpen : n;
+    rows.push(gorevKart({ id: "kesif", ad: tier ? _t("Sarayın her binasına gir") : _t("Kilitli yapılara da gir"), ilerle: say + "/" + top, oran: say / top, nasil: left.length <= 3 ? _t("Girilmedi: ") + left.join(", ") : "", odul: tier ? _t("+40 akçe · ✪ Sarayın kâşifi") : _t("+100 akçe · +2 itibar · ✪ Her kapının ardı"), ikincil: rows.length, yer: (tier ? OPEN() : []).find(k => !g.seen[k] && PLACES[k]) || "avlu" }));
   }
   if (!rows.length) return "";
   return `<div class="card wide guide quests"><h3>${esc(_t("Görevler"))}</h3><ul class="goals">${rows.join("")}</ul></div>`;

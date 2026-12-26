@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.48.0: Resimli görevler, canlı şantiyeler
+
+- **Görevler resimli.** Şehzadenin her görevi, yapılacağı yerin resmiyle bir kart: ilerleme çubuğu ve tek "Git" düğmesi. Yatay telefonda iki sütun, kaydırmadan görünür.
+- **Büyük kazı ve külliye canlandı.** İş başlamadan önce sahada mimar planını açar, ustalar ip gerer, öküz arabası taş taşır. Haliç'te kayık yer yoklar. Kışın kar yağar; Süveyş sıcak kalır.
+- **Küçük telefona sığar.** 667 genişlikte Bugün, Ambar, Eyaletler ve İmar sayfaları kaydırmadan görünür. Dik ekranda Devlet sayfasındaki boş kutu gitti, mimarlar yan yana.
+
 ## 2.47.0: Gece baskını ve resimli görevler
 
 - **Gece baskını.** Savaşta düşman ordugâhına sızarsın: parmağını basılı tut, akıncı oraya yürür; bırak, çömelir. Nöbetçilerin fenerinden kaç, üç barut fıçısını ateşle, atına dön. Başarırsan en büyük düşman ordusunun yarısı erir.

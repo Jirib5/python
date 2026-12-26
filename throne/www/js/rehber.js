@@ -1,6 +1,7 @@
 // Başlangıç görevleri (1.15): eski "İlk günler rehberi" kartı yerine görevler birer birer, bulanık ekranla gelir.
 // Açık olan tek görev Görevler sekmesinde durur; bitince oradan kalkar.
 // Ayarlar → Oyun → "Başlangıç görevleri" ile kapatılabilir.
+import { gorevKart } from "./gorevkart.js";
 import { _t } from "./i18n.js";
 import { PLACES } from "./config.js";
 import { S, R, hooks, dayIndex } from "./state.js";
@@ -73,7 +74,7 @@ hooks.guideRow = () => {
   if (!guideOn()) return "";
   const g = G(), t = TASKS.find(x => x.id === g.cur);
   if (!t || g.done[t.id]) return "";
-  return `<li class="cur"><i aria-hidden="true">✦</i><span>${esc(t.t)} <em>${esc(t.prog(today()))}</em><small class="g-how">${esc(t.how)}</small></span>${hooks.gorevGit ? hooks.gorevGit(t.id) : ""}</li>`;
+  return gorevKart({ id: t.id, ad: t.t, ilerle: t.prog(today()), nasil: t.how });
 };
 hooks.guideTitle = () => { if (!guideOn()) return ""; const g = G(), t = TASKS.find(x => x.id === g.cur && !g.done[x.id]); return t ? t.t : ""; };
 hooks.guideId = () => G().cur;
