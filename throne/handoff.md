@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.59.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.60.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.60.0 (lucid-dirac): 2.60.0: `oyunlar.css` sonunda dikey telefon için iki sütunlu `.rw-taxes` ve `.ok-law` listesi; `en_51.json` içinde Enderun karşılığı düzeltildi.
 - 2.59.0 (lucid-dirac): 2.59.0: `oyunlar.css` sonunda `.yn:has(.yn-r .pn-sat)` için 205px sol sütun ve iki sütunlu `.pn-satlar` (yatay, 800px üstü).
 - 2.58.0 (lucid-dirac): 2.58.0: `kitapyangin.js` (12 raf: `f` alev, `h` yanma payı, `k` nadir kitap; `HEDEF`, `KAYIP`, `KOVA`), sahnesi `devran.js` `kitapYangin` (`dvr.kf`, 72 ayda bir, kasım-mart). `hatira.js` listesinde.
 - 2.57.0 (lucid-dirac): 2.57.0: `oyunlar.css` sonundaki yatay telefon bloğu: ilk sekme dışında `.pn-strip` gizlidir; `.rw-taxes` üç, `.ok-law` listesi beş (740 altı dört) sütun; `.rw-pol` satır düzenindedir; düğmesiz `#m-og` danışman satırı yalnız ilk sekmede görünür.

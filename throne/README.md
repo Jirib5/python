@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.60.0: Dikey telefonda iki sütun
+
+- **Dikey telefonda da derli toplu:** Vergiler ve Unvanlar iki sütun; altı vergi kaydırmadan görünür.
+- **İngilizce:** Dört yerde çevrilmeden kalan "Enderun" sözü "Palace School" oldu.
+
 ## 2.59.0: Divan listeleri iki sütun
 
 - **Divan listeleri iki sütun:** Meclis, Saray ve Taşra sekmelerinde sol liste daraldı, sağdaki işler ikişerli dizildi; altı iş kaydırmadan görünür.
