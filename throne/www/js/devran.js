@@ -63,7 +63,13 @@ function cephe(g, D, L) {
       const geri = D.b0.filter(p => g.owner[p] === c); for (const a of g.armies) if (a.o === c) a.n = Math.round(a.n * (ok ? 0.4 : 0.8)); g.armies = g.armies.filter(a => a.n >= 200);
       if (!ok) { fx.mor(g, -0.05); return _t("Yağmur üç gün sürdü, toplar çamura saplandı. Düşman yoruldu ama çekilmedi."); }
       fx.pres(g, 8); if (geri.length) { setOwner(g, geri[0], "osm"); return _t`${PROV[geri[0]].name} geri alındı. Kale kapısını içeriden bir ihtiyar açtı.`; }
-      return _t`${AD(c)} ordusu gece yarısı çadırlarını bırakıp çekildi. Kazanları hâlâ sıcaktı.`; } })).concat([{ t: _t("Kalelerde bekle"), fx: g => { fx.mor(g, 0.08); return _t("Kapılar kapandı, ambarlar açıldı. Kış düşmana da kış."); } }]) };
+      return _t`${AD(c)} ordusu gece yarısı çadırlarını bırakıp çekildi. Kazanları hâlâ sıcaktı.`; } })).concat([BASKIN(), { t: _t("Kalelerde bekle"), fx: g => { fx.mor(g, 0.08); return _t("Kapılar kapandı, ambarlar açıldı. Kış düşmana da kış."); } }]) };
+}
+const BASKIN = main => ({ t: _t("Gece baskını"), oyun: "baskin", main, fx: () => _t("Akıncılar yüzlerini kömürle karaladı. Önde kimin gittiğini kimse sormadı.") });
+// Sıradan savaşta da arada bir: düşman uykuda, fırsat bir gecelik
+function uyku(g) {
+  return { bg: "gece", sor: 1, t: _t("Uyuyan ordugâh"), ...kis(g, "baskin"), nes: "fener", x: _t("Düşman nehrin kıyısında uyuyor. Barutları açıkta, nöbetçileri üç kişi."),
+    ch: [BASKIN(true), { t: _t("Topları karanlıkta yaklaştır"), cost: 30, fx: g => { fx.mor(g, 0.08); return _t("Tekerleklere keçe sarıldı. Sabah düşman topları karşısında buldu."); } }, { t: _t("Uyusunlar"), fx: g => { fx.unrest(g, -0.01); return _t("O gece iki ordu da aynı aya baktı."); } }] };
 }
 function hesap(g, D) {
   const n = benim(g).length - D.n0, iyi = n >= 0; D.st = 0; D.kac = (D.kac || 0) + 1; D.next = monthIdx(g) + 132 + Math.floor(Math.random() * 60);
@@ -82,6 +88,7 @@ export function devranMonth(g, R) {
   dengeMonth(g);
   const C = g.court; if (!C || !R || !R.events) return;
   const now = monthIdx(g), k = g.c.osm, D = C.dvr || (C.dvr = { next: now + 90 + Math.floor(Math.random() * 48), st: 0 });
+  if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }
   if (D.st === 0) {
     if (now < D.next || g.y < 1575 || k.wars.length || (C.pad && C.pad.sefer) || C.nizam < 55 || reignMonths(g) < 36 || k.gold < incomeBase(g, "osm") * 3) return;
     const L = adaylar(g).slice(0, 3); if (L.length < 2) { D.next = now + 24; return; }

@@ -2950,7 +2950,7 @@ body:not(.tips-on) .hk-adl.bos { display: none; }
 #rw-avlu button { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 2px 6px; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 12px 12px 0 0; background: rgba(40, 10, 18, .9); color: var(--cream); font: 600 16px/1.05 var(--serif); cursor: pointer; }
 #rw-avlu button.on { background: linear-gradient(180deg, #f6d482, #d9a540); color: #3a0c12; border-color: #ffe9b0; } #rw-avlu .sm { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; } #rw-avlu em { position: absolute; right: -3px; top: -6px; z-index: 1; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #d0342c; color: #fff; font: 700 12px/18px var(--serif); text-align: center; }
 #realm[data-sek="saray"] #rw-zoom button { min-width: 38px; width: 38px; height: 38px; min-height: 38px; }
-html.saltanat body:has(#realm[data-sek="saray"]) #toasts { left: auto !important; right: calc(10px + var(--sr, 0px)) !important; width: var(--syw); max-width: var(--syw); }
+html.saltanat body:has(#realm[data-sek="saray"]) #toasts { left: auto !important; right: calc(10px + var(--sr, 0px)) !important; width: var(--syw) !important; max-width: var(--syw) !important; }
 .sd-dp .sd-ne { margin: -3px 0 8px; font: 600 16px/1.2 var(--serif); color: var(--gold); }
 @media (max-height: 460px) { .saltanat { --sek: 36px; } #rw-avlu button { font-size: 13px; gap: 5px; } #rw-avlu .sm { width: 17px; height: 17px; } }
 .saltanat { --syw: clamp(200px, 30vw, 300px); }

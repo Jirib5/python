@@ -137,9 +137,13 @@ export function vazifeHtml(g) {
   const done = V.list.filter(x => x.st).length;
   return `<div class="rw-pal rw-vz"><b>${esc(_t`${g.y} yılının vazifeleri`)}</b><small>${esc(_t`${done} / ${V.list.length} tamam · toplam ${V.ok} vazife`)}</small><ul>${rows}</ul><p>${esc(_t("Her vazife şan getirir; üçü birden yapılırsa hazineye bağış da gelir. Yapılamayan vazife yıl sonunda düşer."))}</p></div>`;
 }
+// karttaki çubuk (2.47): ne kadar yaklaşıldı, bitince kaç şan gelir (rw ile aynı sayılar)
+const SAN = { hazine: 3, nizam: 4, huzur: 3, dava: 2, elci: 3, sefer: 5, fetih: 6, deniz: 5, yapi: 4, ambar: 2, ocak: 2, enderun: 2 };
+const oran = (g, x) => { const C = g.court, v = x.v, k = g.c.osm, n = { hazine: () => k.gold / v.to, nizam: () => C.nizam / v.to, huzur: () => v.to / Math.max(0.01, k.unrest), dava: () => ((C.adl.n || 0) - v.b) / v.n, ambar: () => C.mev.ambar / v.to, ocak: () => C.disiplin / v.to }[x.k]; try { return n ? clamp(n() || 0, 0, 0.99) : 0; } catch (e) { return 0; } };
+export const vazifeBagis = g => scaledCost(g, 30);   // üçü birden bitince hazineye gelen
 export function vazifeList(g) {
   const V = ensureVz(g); if (!V) return [];
   if (V.y !== g.y || !V.list.length) deal(g);
-  return V.list.map(x => ({ k: x.k, t: POOL[x.k].t(x.v), ok: !!x.st }));
+  return V.list.map(x => ({ k: x.k, t: POOL[x.k].t(x.v), ok: !!x.st, p: x.st ? 1 : oran(g, x), od: SAN[x.k] }));
 }
 export const vazifeOk = g => (g && g.court && g.court.vz && g.court.vz.ok) || 0;

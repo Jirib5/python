@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.46.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.47.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.47.0 (lucid-dirac): 2.47.0: `baskin.js` (elmasa.js kabuğunda gizlenme oyunu; `OYUN.baskin`, sonucu `baskinYaz(g, r)` yazar; alan u/v ile kurulur, dik ekranda döner; `keser` çadırın ışığı kesmesini hesaplar). Sahne: devran.js `uyku` (savaşta en çok 30 ayda bir) ve cephe meclisinde `BASKIN()`. Görevler: `vazifeList` artık `p` (yaklaşma 0-1) ve `od` (şan) döndürür; kartlar `.gvk`, saltanat sekmesi `.sln`.
 - 2.46.0 (lucid-dirac): 2.46.0: `devran.js` = uzun saltanatın dengesi ve Büyük İttifak. `dengeMonth` (nizam > 80, şan > 200 erir), `finance().dolu` (realm.js; 14 aylık temel gelirin üstündeki altının %3'ü), `court.dvr` durum makinesi (st 0 sakin, 1 haber, 2 hazırlık, 3 savaş; `cephe` iki kez sorulur, `hesap` kapatır, 11-16 yılda bir). `devranAcil(g)` ajanda satırı. `setOwner` artık realm.js'ten dışa açık. Denge ölçümü: hep sadrazamın önerisini seçen 1576-1650 oyunu 56 şehirden 44-46'ya iner, altın 1-9 bin arasında gezer.
 - 2.45.0 (lucid-dirac): 2.45.0: `nesne3.js` = sık sahnelerin eşyaları. `esyaSec(scene)` eşyayı seçer: `BAS` (tam başlık) → `DAVA` (Divan-ı Mezalim) → `KALIP` (değişen yeri olan başlık) → sahnenin `nes`'i; `nes: ""` = eşya yok. Yeni sık sahne eklenince başlığı `BAS`'a yaz ya da sahneye `nes` ver. `nesne.js`: `sehpa()` ölçüyü verir, `nesneCiz(..., ust, boy)` son sayı küçültme. `courtui.js drawPeople`: sokak/gece sahnesinde arkadaki kişi sehpanın üstünde görünür.
 - 2.44.0 (lucid-dirac): 2.44.0: `isikyolu.js` yeni şehzade gizemi (`S.w.isik`, sayaç `isik_bitti`), `masaOyunu` kabuğunu kullanır. Yerleşimler `GECE` dizisinde 9×5 tek satır metin; hepsinin çözümü bilgisayarla sınandı, elle değiştirirsen yeniden sına. Dik ekranda satır ile sütun yer değiştirir, ayna kuralı aynı kalır. `sirduvar.js` 14 eşya oldu, `isik` için `gok` ve `kuyu` bağları eklendi.

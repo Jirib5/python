@@ -21,6 +21,7 @@ import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { daireAy } from "./son.js";
 import { karoVar, karoHtml, karoMini } from "./karo.js";
+import { vazifeBagis } from "./vazife.js";
 
 // ------------------------------------------------------------ bekleyen işler
 // Sahneler kapalı işlev taşır, kayda yazılamaz: oyun kapanırken kalanları sadrazam karara bağlar (hepsiniBirak).
@@ -130,13 +131,13 @@ function gozdekiler(g) {
 const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {
   const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), k = Math.min(1, m / 360);
-  const li = (x, ok) => `<li class="${ok ? "done" : ""}">${karoMini(x.act)}<i>${ok ? "✓" : ""}</i><span>${esc(x.t)}</span>${ok ? "" : git(x.act, _t("Git"))}</li>`;
-  const yap = [...A.acil, ...A.firsat];
-  return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<ul class="goals sd-g">${A.vazife.map(x => li(x, x.ok)).join("")}</ul>`, "chap"))
-    + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<ul class="evl sd-ac">${yap.slice(0, 5).map(x => `<li>${karoMini(x.act) || `<i class="sd-i">${x.i}</i>`}<div><b>${esc(x.t)}</b></div>${git(x.act, _t("Git"))}</li>`).join("")}</ul>`)) : "")
-    + bk(_t("Saltanat"), "tac", kart(`${esc(_t("Sarayın anları"))} · ${anSay(g) + avSay(g) + evSay(g)}/${AN_SAY + AV_SAY + EV_SAY}`, `<div class="an-c"><p>${esc(_t("Taht odasında, avluda ya da aile odasında bir kıpırtı görürsen dokun."))}</p>${git("anlar", _t("Bak"))}</div><u class="pip"><i style="width:${Math.max(3, Math.round((anSay(g) + avSay(g) + evSay(g)) / (AN_SAY + AV_SAY + EV_SAY) * 100))}%"></i></u>`)
-    + kart(`${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}`, `<div class="sd-bs">${[0, 1, 2, 3, 4].map(i => `<i style="height:${30 + i * 15}%"><u style="width:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%"></u></i>`).join("")}<b>♛</b></div>
-      <p>${gd ? `<b>${gd[0]} ${esc(gd[1])}</b>` : ""}</p>${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}`) + defterHtml(g));
+  const li = x => `<button type="button" class="gvk${x.ok ? " tm" : ""}" data-rw="${x.act}">${karoHtml(x.act, x.p)}<span><b>${esc(x.t)}</b><em>${x.ok ? simgeSvg("onay") : `${simgeSvg("yildiz")}+${x.od}`}</em></span><u class="pip"><i style="width:${Math.round(Math.max(0.03, x.p) * 100)}%"></i></u></button>`;
+  const yap = [...A.acil, ...A.firsat], an = anSay(g) + avSay(g) + evSay(g);
+  return bk(_t("Vazifeler"), "onay", kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<div class="gvk-g">${A.vazife.map(li).join("")}</div><p class="gvk-o">${simgeSvg("kese")}${esc(_t`Hepsi bitince hazineye ${vazifeBagis(g)} bin altın`)}</p>`, "chap gvk-c"))
+    + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<div class="gvk-g kck">${yap.slice(0, 6).map(x => `<button type="button" class="gvk${karoVar(x.act) ? "" : " sade"}" data-rw="${x.act}">${karoVar(x.act) ? karoHtml(x.act) : ""}<span><b>${esc(x.t)}</b></span></button>`).join("")}</div>`, "gvk-c")) : "")
+    + bk(_t("Saltanat"), "tac", `<div class="sln"><div class="card sln-s"><h3>${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}</h3><div class="sln-t">${[0, 1, 2, 3, 4].map(i => `<i style="--d:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%">${simgeSvg("tac")}</i>`).join("")}</div>
+      ${gd ? `<p><b>${gd[0]} ${esc(gd[1])}</b></p>` : ""}${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}
+      <div class="sln-a"><span><b>${esc(_t("Sarayın anları"))}</b> ${an}/${AN_SAY + AV_SAY + EV_SAY}</span>${git("anlar", _t("Bak"))}<u class="pip"><i style="width:${Math.max(3, Math.round(an / (AN_SAY + AV_SAY + EV_SAY) * 100))}%"></i></u></div></div>${defterHtml(g)}</div>`);
 }
 // Büyük simge, bir sayı, bir çubuk: ayrıntı dokununca açılan sayfada
 const kutu = (i, ad, act, v, o = {}) => `<button type="button" class="card sd-k${karoVar(act) ? " sd-c" : ""}${o.uyar ? " uyar" : ""}" data-rw="${act}">${karoVar(act) ? karoHtml(act, o.v ?? (o.p != null ? o.p / 100 : 0.5), 0, o.uyar) : `<i>${i}</i>`}<span><b>${esc(ad)}${o.a ? `<small>${esc(o.a)}</small>` : ""}</b>${v !== "" && v != null ? `<em>${v}</em>` : ""}</span>${o.p != null ? `<u class="pip"><i style="width:${Math.max(3, Math.min(100, Math.round(o.p)))}%"></i></u>` : ""}</button>`;

@@ -62,7 +62,7 @@ export function ajanda(g) {
   }
   { const kz = kaziFirsat(g); if (kz) firsat.push({ i: "⛏", t: kz, act: "kazi" }); const kf = kulFirsat(g); if (kf) firsat.push({ i: "🕌", t: kf, act: "kul" }); if (!k.wars.length && !P.sefer && tatOynanir(g) && tatK(g).ust < 5) firsat.push({ i: "⚔", t: _t("Kum masasında bir paşayla tatbikat yap"), act: "sefer" }); }
   if (!P.cruise && cruiseSeason(g) && cruiseFleets(g).length) firsat.push({ i: "⛵", t: _t("Deniz mevsimi: donanma sefere çıkabilir"), act: "fleet" });
-  const vazife = vazifeList(g).map(x => ({ i: x.ok ? "✓" : "○", t: x.t, ok: x.ok, act: VAZIFE_YER[x.k] || "finance" }));
+  const vazife = vazifeList(g).map(x => ({ i: x.ok ? "✓" : "○", t: x.t, ok: x.ok, p: x.p, od: x.od, act: VAZIFE_YER[x.k] || "finance" }));
   return { acil, firsat, vazife };
 }
 

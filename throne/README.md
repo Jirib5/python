@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.47.0: Gece baskını ve resimli görevler
+
+- **Gece baskını.** Savaşta düşman ordugâhına sızarsın: parmağını basılı tut, akıncı oraya yürür; bırak, çömelir. Nöbetçilerin fenerinden kaç, üç barut fıçısını ateşle, atına dön. Başarırsan en büyük düşman ordusunun yarısı erir.
+- **Görevler sayfası resimlendi.** Yılın vazifeleri büyük kartlarda: resmi, ne kadar yaklaştığın ve kazandıracağı şan. "Yapılabilir" ve "Saltanat" sekmeleri de kaydırmadan tek ekrana sığıyor.
+- **Dar ekranda düzen.** Hazine penceresinin göstergeleri tek satırda; saraydaki bildirim bina adlarını örtmüyor.
+
 ## 2.46.0: Büyük İttifak ve ileri yılların dengesi
 
 - **Büyük İttifak.** Uzun yıllar rahat ve zengin yaşarsan komşular birleşir: önce haber gelir, sonra hazırlık, sonra birkaç cepheli savaş. Hangi cepheye yürüyeceğini sen seçersin; kaybettiğin şehir geri alınabilir.
