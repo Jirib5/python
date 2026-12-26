@@ -6,6 +6,8 @@ import { monthIdx, logEv } from "./realm.js";
 import { scaledCost, courtFx as fx } from "./court.js";
 import { clamp } from "./util.js";
 import { person } from "./life.js";
+import { seyrek } from "./katman.js";
+import { yavasKademe } from "./akici.js";
 import { H as H0 } from "./flat.js";
 import { has as rnd, k01, cik, azHareket } from "./canli.js";
 import { dokBas, dokKisi, dokCiz } from "./dokun.js";
@@ -109,6 +111,7 @@ export function daireCiz(c, w, h, t, id, tepki, now, g = null) {
   c.save(); c.translate((w - W * s) / 2, h - H * s); if (gz && u < 0.5 && !azHareket()) c.translate(Math.sin(u * 70) * 4 * (1 - u * 2), 0); c.scale(s, s);
   dokBas(id); MV = disMevsim(g); const dis = MV && DIS.has(id); let ort = 0;
   f(c, t, (x, y, b, o = {}, dx = 0) => { if (dis && !ort) { ort = 1; if (MV === "kis") karOrt(c, id); } const i = n++, dk = dokKisi(x + dx, y, b); if (o.el) o = { ...o, armTo: [(o.el[0] - x) * (o.dir || 1) / b, (o.el[1] - y) / b], el: null };   // el: tuttuğu aletin resimdeki yeri
+    if (yavasKademe() && !ih && !gz && !dk && !dx && !o.armTo && o.act !== "walk") return seyrek(c, "da-" + i, x, y, [b * 0.7, b * 1.3, b * 0.7, b * 0.14], id + i, c => person(c, 0, 0, b, { t: t + i * 1.3, seed: i * 2.1, ...o }), 110);   // yavaş telefonda duranlar seyrek çizilir
     person(c, x + dx, y + (dk ? dk.dy || 0 : 0) - (ih ? Math.abs(Math.sin(u * 7 + i)) * 9 * k01(2.4 - u) : 0), b, { t: t + i * 1.3, seed: i * 2.1, ...o, ...((gz && u > 0.15) || (dk && dk.eg) ? { act: "bend" } : {}) }); });
   if (dis) dusen(c, t, 46);
   dokCiz(c, s, id, g);

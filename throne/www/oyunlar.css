@@ -285,7 +285,7 @@ div.rw-row + div.rw-row { margin-top: 5px; }
 @media (orientation: portrait) and (max-width: 600px) { #top { row-gap: 12px; } #top::before { content: ""; order: 1; flex: 0 0 100%; height: 0; margin-top: -12px; } #top > :is(#taht, #akce, #gear, #pause, #fs) { order: 2; } }
 @media (orientation: portrait) and (max-width: 350px) { #top #where { flex: 1 1 0; min-width: 88px; } }
 .toast { text-wrap: balance; }   /* tek kelime ikinci satırda yalnız kalmasın */
-@media (max-width: 560px) { #rw-imar .rwi-bar small { white-space: normal; line-height: 1.2; text-wrap: balance; } }   /* hazine ve şehir sayısı dik telefonda kesilmesin */
+@media (max-width: 760px) { #rw-imar .rwi-bar small, #rw-cihan .rwi-bar small { white-space: normal; line-height: 1.2; text-wrap: balance; } }   /* hazine ve şehir sayısı dik telefonda kesilmesin */
 /* balon ekrandayken bildirim balonu örtmez: konuşma sürerken yatayda sağdaki boş alana, konuşma bitince resmin altına iner */
 @media (orientation: landscape) and (max-height: 520px) {
   html:not(.realm-on) body:has(#app.scene-open):has(#story.dlg-play):has(#sc-bubble:not([hidden])) #toasts { left: auto !important; right: calc(14px + var(--sr, 0px)) !important; top: auto !important; bottom: calc(10px + var(--sb, 0px)) !important; align-items: flex-end; }

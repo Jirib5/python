@@ -12,8 +12,11 @@ export function kademeKoy(yeni) {
   if (!asil || !asil.get || !asil.configurable) return false;
   k = Math.max(0, Math.min(KADEME.length - 1, yeni)); const sinir = k ? KADEME[k] : Infinity;
   try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, enumerable: true, set: asil.set, get: () => Math.min(sinir, asil.get.call(window)) }); } catch (e) { return false; }
+  try { if (k) localStorage.setItem("empeira_akici", k + "|" + Date.now()); } catch (e) { /* kayıt kapalı */ }
   return true;
 }
+// yavaş telefon her açılışta baştan ölçülmesin (2.69): son bulunan kademeyle başlar, üç gün sonra yeniden denenir
+export function akiciHatirla() { try { const [n, z] = (localStorage.getItem("empeira_akici") || "").split("|").map(Number); if (n && Date.now() - z < 2592e5) kademeKoy(n); } catch (e) { /* kayıt kapalı */ } }
 
 // main.js her karede çağırır
 export function kareOlc(now) {
