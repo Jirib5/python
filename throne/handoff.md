@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.68.0 (funny-archimedes; lucid-dirac 2.66.1 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.68.1 (funny-archimedes; lucid-dirac 2.66.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.68.1 (funny-archimedes): Fırsat kartlarının eksik dört resmi (`karofirsat.js`; yeni fırsat eklenince buraya resim de ekle), `num1` bin üstünü binlik ayırıcıyla yazar.
 - 2.68.0 (funny-archimedes): Saltanat rehberi (`sarayrehber.js`, `sarayhalki.js`), huyların işe yaradığı ikna sahneleri (`ikna.js`), yıl ve ay kilitleri yerine atölye kademeleri (`atolye.js`, `silahciz.js`), Sokollu ile üç fincan (`ucfincan.js`), dallanan sohbetler ve danışmana soru (`derinsohbet.js`, `sorusor.js`), arka plan insanları ve taşınan yükler (`halk.js`, `life.js`), yavaş saat, çözülen sandık (`sandik.js`). Yeni kilit eklerken yıl ya da ay bekletme; yalnız yapı kademesi ve altın.
 - 2.67.0 (funny-archimedes): 1660 sonrası 102 yeni sahne (`cag3.js`, `tazelik.js` 7 ayda bir öne alır; kayıt `court.c3`, `court.cagAy`), yeni yüzler (`yuzler3.js`), ani çağrılar (`davet.js`; Bugün'de saatli liste yok), saray ve başlık resmi tuvalde minyatür (`sarayminy.js`, `acilisciz.js`); `paint.js` ve `img/s/acilis.jpg` silindi.
 - 2.66.1 (lucid-dirac): 2.66.1: `karo.js` `ES.harita` eklendi (fetih vazifesinin karosu yoktu, `ciz` çöküyordu); resmi olmayan komut artık `court` karosuna düşer.

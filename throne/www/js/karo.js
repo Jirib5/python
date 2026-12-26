@@ -7,6 +7,7 @@ import { kadirga2 } from "./sarayart.js";
 import { azHareket, k01, cik, yumusak, has as rnd } from "./canli.js";
 import { yavasKademe } from "./akici.js";
 import { sehirSirti } from "./sehirkaro.js";
+import { FIRSAT_KARO } from "./karofirsat.js";
 
 const TAU = Math.PI * 2;
 const O = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -26,6 +27,7 @@ const kagit = "#f0e2c0";
 
 const ES = { casus: "ist", tebdil: "ist", mezalim: "halk", lanet: "ist", report: "finance", hub: "court", yard: "fleet", harita: "myarmies" };   // resmi paylaşan işler
 const K = {
+  ...FIRSAT_KARO,
   finance(c, t, v, n, u) {
     R(c, gd(c, 0, 130, "#3a1a10", "#6a3418", "#2a1008"), 0, 0, 240, 130); for (let i = 0; i < 4; i++) kemer(c, "rgba(20,8,4,.45)", 30 + i * 60, 96, 22, 78); isik(c, 128, 62, 100, 0.42 + 0.05 * Math.sin(t * 3));
     const h = 8 + v * 34; for (let i = 0; i < 90; i++) { const q = rnd(i), X = 128 + (rnd(i + 50) - 0.5) * 170 * (1 - q * 0.75), Y = 100 - q * h * (1 - Math.abs(X - 128) / 110); sikke(c, X, Y, 4.6, rnd(i + 9) * 1.1); }

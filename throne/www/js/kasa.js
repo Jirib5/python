@@ -1,7 +1,7 @@
 // Hazine sayfası (1.87): solda yaşayan hazine odası, sağda yüzü değişen vergiler. Hesap realm.js finance'ta, kurallar court.js'te.
 import { zemin as zeminBas, seyrek } from "./katman.js";
 import { disari, DIS_RENK, pencereden } from "./sahnehava.js";
-import { _t, isEN } from "./i18n.js";
+import { _t, isEN, DATE_LOC } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { finance, upkeep, monthIdx } from "./realm.js";
 import { SECTORS, satTarget } from "./devlet.js";
@@ -67,6 +67,7 @@ function fare(c, x, y, dir, t, para) {
   c.save(); c.translate(x, y - Math.abs(Math.sin(t * 14)) * 1.6); c.scale(dir * 1.25, 1.25); oval(c, "rgba(10,2,2,.4)", 0, 3, 14, 2.6); c.strokeStyle = "#c08a80"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-10, -2); c.quadraticCurveTo(-20, -4 + Math.sin(t * 9) * 5, -26, -9); c.stroke(); oval(c, "#6a5a5a", -2, -5, 11, 7); oval(c, "#7a6a68", 8, -6, 7, 5.4); oval(c, "#d8a098", 5, -12, 3.6, 4); oval(c, "#7a6a68", 5, -12, 2, 2.4); oval(c, "#ff4a3a", 10, -7.4, 1.4, 1.4); oval(c, "#e8a0a0", 15, -5, 1.5, 1.3); if (para) { oval(c, "#a86a14", 16, -4, 5, 5); oval(c, "#ffd860", 15.4, -4.6, 4.2, 4.2); } c.restore();
 }
 const hesap = g => { const F = finance(g), gi = upkeep(g, g.player); return { F, gel: F.total, gid: gi, net: F.total - gi }; };
+const bin = n => Math.round(n).toLocaleString(DATE_LOC);
 const levha = (c, x, y, s, r) => { c.font = "700 17px Cormorant Garamond, Georgia, serif"; const w = c.measureText(s).width + 20; ciz(c, "#e8c67a", 1.2, [[x - w / 2 + 8, y - 15], [x, y - 26], [x + w / 2 - 8, y - 15]]); kutu(c, "#e8c67a", x - w / 2 - 1.5, y - 16.500, w + 3, 27, 6); kutu(c, "#3a1a10", x - w / 2, y - 15, w, 24, 5); c.fillStyle = r; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s, x, y - 2.500); };
 const fareSay = g => { const r = g.court.rusvet || 0; return r < 12 ? 0 : r < 35 ? 1 : r < 60 ? 2 : 3; };
 export function kasaCiz(cv, c, w, h, t, g, ac) {
@@ -77,7 +78,7 @@ export function kasaCiz(cv, c, w, h, t, g, ac) {
   const yol = (i, n, k) => { const u = (t * 0.075 + i / n + k * 0.13) % 1; return u < 0.5 ? [u * 2, 1] : [2 - u * 2, 0]; };
   for (let i = 0; i < n1; i++) { const [u, ic] = yol(i, n1, 0); hamal(c, -14 + u * 128, 226 + i * 3, ic ? 1 : -1, t, ic, 1 + i * 2, ["#7a5a32", "#4a6a4a", "#6a3a2a"][i]); }
   for (let i = 0; i < n2; i++) { const [u, ic] = yol(i, n2, 1); hamal(c, 414 - u * 128, 226 + i * 3, ic ? -1 : 1, t, !ic, 2 + i * 2, ["#2a4a7a", "#8a2a2a", "#4a4a5a"][i]); }
-  levha(c, 50, 42, "+" + Math.round(D.gel), "#b8e08a"); levha(c, 350, 42, "−" + Math.round(D.gid), "#ff9a80");
+  levha(c, 50, 42, "+" + bin(D.gel), "#b8e08a"); levha(c, 350, 42, "−" + bin(D.gid), "#ff9a80");
   const k = boyu(gold); if (k > 0) { isik(c, 200, 232 - k * 40, 70 + k * 80, "255,200,80", 0.2 + k * 0.25); c.drawImage(yigin(k), 70, 110, 260, 170); const wY = 34 + k * 84, hY = 10 + k * 106; for (let i = 0; i < 9; i++) { const u = (t * 0.5 + has(i)) % 1, a = Math.sin(u * Math.PI), q = Math.floor(t * 0.5 + has(i)), y = has(i * 5 + q), x = 200 + (has(i * 9 + q) * 2 - 1) * wY * (1 - y) * 0.8, Y = 268 - y * hY; ciz(c, `rgba(255,252,220,${a})`, 1.2, [[x - 5 * a, Y], [x + 5 * a, Y]]); ciz(c, `rgba(255,252,220,${a})`, 1.2, [[x, Y - 6 * a], [x, Y + 6 * a]]); } }
   else { for (const [x, y] of [[176, 272], [214, 276], [240, 268]]) { oval(c, "#9a5e10", x, y + 1.5, 6, 3); oval(c, "#f4c040", x, y, 6, 3); } c.strokeStyle = "rgba(230,220,220,.35)"; c.lineWidth = 0.8; for (let r = 8; r < 44; r += 9) { c.beginPath(); c.arc(146, 48, r, 0, Math.PI / 2); c.stroke(); } }
   // defterdar ve terazisi: gelir ağırsa sol kefe iner

@@ -3,7 +3,7 @@
 // Ticaret yolları her ay hazineye gelir getirir: güvenliği kervansaray, savaş ve korsanlar belirler.
 // Akdeniz'de korsan tehdidi büyür; devriye, levent izni ve korsan olayları onu değiştirir.
 import { sira, DENIZ } from "./varyant.js";
-import { _t, yuzde } from "./i18n.js";
+import { _t, yuzde, DATE_LOC } from "./i18n.js";
 import { bas, devlet, sifat } from "./ek.js";
 import { monthIdx, logEv, atWar, armyTotal, fleetTotal, tech } from "./realm.js";
 import { COUNTRIES } from "./world.js";
@@ -60,7 +60,7 @@ function report(g, c) {
   const k = g.c[c], rel = k.rel.osm || 0, out = [];
   if (!atWar(g, "osm", c) && rel < -20) out.push(_t`${bas(CNc(c))}: sarayda Osmanlı'ya karşı savaş konuşuluyor. Ordusu aşağı yukarı ${Math.round(armyTotal(g, c) / 1000)} bin asker.`);
   if (k.wars.length) out.push(_t`${bas(CNc(c))} şu an ${k.wars.filter(w => COUNTRIES[w]).map(CNc).join(", ")} ile savaşta.`);
-  out.push(_t`${bas(CNc(c))} hazinesinde aşağı yukarı ${Math.round(k.gold)} bin altın var.`);
+  out.push(_t`${bas(CNc(c))} hazinesinde aşağı yukarı ${Math.round(k.gold).toLocaleString(DATE_LOC)} bin altın var.`);
   if (fleetTotal(g, c)) out.push(_t`${CNc(c)} limanlarında ${fleetTotal(g, c)} savaş gemisi sayıldı.`);
   if (k.unrest > 0.15) out.push(_t`${CNc(c)} içinde huzursuzluk büyük; isyan çıkabilir.`);
   if (k.allies.length) out.push(_t`${bas(CNc(c))} şu devletlerle müttefik: ${k.allies.filter(a => COUNTRIES[a]).map(CNc).join(", ")}.`);

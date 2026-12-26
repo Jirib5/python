@@ -4,6 +4,7 @@
 import { S } from "./state.js";
 import { TAHT } from "./tahtkapi.js";
 import { sfx } from "./audio.js";
+import { DATE_LOC } from "./i18n.js";
 
 const WATCH = [
   // [anahtar, okuyucu, simge, artış sesi, düşüş sesi, en küçük fark]
@@ -20,7 +21,7 @@ const el = () => {
   box = document.createElement("div"); box.id = "ticker"; box.setAttribute("aria-live", "polite"); document.body.appendChild(box);
   return box;
 };
-const fmt = v => { const a = Math.abs(v); return (v > 0 ? "+" : "−") + (a >= 10000 ? Math.round(a / 1000) + "k" : Math.round(a)); };
+const fmt = v => { const a = Math.abs(v); return (v > 0 ? "+" : "−") + (a >= 10000 ? Math.round(a / 1000) + "k" : Math.round(a).toLocaleString(DATE_LOC)); };
 function chip(icon, d) {
   const b = el(), c = document.createElement("span");
   c.className = "tk " + (d > 0 ? "up" : "down");
