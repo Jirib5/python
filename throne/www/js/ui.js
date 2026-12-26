@@ -22,6 +22,7 @@ import { ITEMS, ITEM, CATEGORIES, akce, count, has, buyBlock, playerLook, unique
 import { ihsanLine, ihsanDue, nisanCount, unvan, nextUnvan, NISAN } from "./rewards.js";
 import { isPremium, isSupporter, speedMult } from "./premium.js";
 import { closeness, tierOf, nextTier, lockedTalks } from "./talks.js";
+const HUNER_SIM = { zeka: "kitap", gozlem: "goz", sabir: "kumsaati", kuvvet: "cekic", dayaniklilik: "ayak", binicilik: "kos", cesaret: "kilic", sosyal: "konus", ikna: "terazi", siyasi: "divan" };
 const CLOSE_IDS = ["anne", "hoca", "ferhad", "bostanci"];
 const TASTE_ICON = { 2: "♥", 1: "♡", 0: "·", "-1": "✗", "-2": "✗✗" };
 import { HORSES, SLOTS, ownedHorses, curHorse, horseState, worn, horseDraw, itibar, itibarWord, needBlock } from "./horse.js";
@@ -30,6 +31,7 @@ import { factsAbout, knownFans, knownHaters, srcName, FACTS, whoName } from "./f
 import { traitRate } from "./sim.js";
 import { drawItem } from "./icons.js";
 import { simgeSvg } from "./simge.js";
+import { hunerCiz } from "./hunerciz.js";
 import { heybeHtml, inBag, rarity, RARITY } from "./heybe.js";
 import { PROFILE } from "./chars.js";
 
@@ -263,7 +265,7 @@ const SCREENS = {
     // İlk iki gün sade: takvim, günün sözü, taht yolu, beden ayrıntısı ve boş heybe sonra açılır.
     const early = !free && dayIndex() < 2, hr = Math.floor((S.t % 1440) / 60);
     const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
-    const taht = card(_t("Taht yolu"), p(_t("Tahta hangi yolla çıkacaksın, ne kadar hazırsın?")) + row(btn(_t("Taht yolunu gör"), "taht", "", { s: 1 })));
+    const taht = card(_t("Taht yolu"), hooks.tahtKart());
     // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
     const evs = hooks.todayEvents ? hooks.todayEvents() : [];
     const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
@@ -342,7 +344,8 @@ const SCREENS = {
     const closeLine = id => {
       const cl = closeness(id), nx = nextTier(cl), lk = lockedTalks(id);
       let t = _t`<div class="close"><b>Yakınlık: ${esc(tierOf(cl))}</b>`;
-      if (lk.n) t += _t`<span>${lk.at >= 80 ? _t("Sana henüz açmadığı sırlar var.") : _t("Sana henüz anlatmadığı şeyler var.")} ${esc(tierOf(lk.at))} olunca anlatmaya başlar.</span>`;
+      if (lk.n && tierOf(lk.at) === tierOf(cl)) t += `<span>${_t("Biraz daha yakınlaşınca anlatacakları var.")}</span>`;
+      else if (lk.n) t += _t`<span>${lk.at >= 80 ? _t("Sana henüz açmadığı sırlar var.") : _t("Sana henüz anlatmadığı şeyler var.")} ${esc(tierOf(lk.at))} olunca anlatmaya başlar.</span>`;
       else if (nx) t += _t`<span>${esc(nx.name)} olunca sana daha sıcak davranır.</span>`;
       const tried = Object.entries(tastes()).filter(([, w]) => w[id] !== undefined).map(([it, w]) => (TASTE_ICON[w[id]] || "") + " " + (ITEM[it] ? ITEM[it].name : it));
       if (tried.length) t += _t`<span class="gifts">Verdiğin hediyeler: ${esc(tried.join(", "))}</span>`;
@@ -377,15 +380,19 @@ const SCREENS = {
       if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p(_t("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin."), "small");
       if (c.away && (id === "murad" || id === "ismihan")) head += p("✉ " + _t("Uzakta: odandaki masadan mektup yaz."), "small");
       else if (c.away) head += p(_t("Kütahya'da değil."), "small");
-      inner = head + (inner ? `<details class="pmore"><summary>${esc(_t("Ayrıntılar"))}</summary>${inner}</details>` : "");
+      inner = head + (inner ? `<details class="pmore"${innerHeight > 520 ? " open" : ""}><summary>${esc(_t("Ayrıntılar"))}</summary>${inner}</details>` : "");
       return card(S.w.chapter >= 3 && c.sultanName ? c.sultanName : c.name, inner);
     };
     const others = CHARS.filter(c => !FAMILY.includes(c.id) && isKnown(c.id)).map(c => c.id);
+    // Portre duvarı (2.40): herkes küçük bir çerçeve; altındaki çizgi yakınlık, yeşil nokta "şimdi görüşülür". Dokunulan yanda açılır.
+    const sec = [...FAMILY, ...others].includes(R.ehil) ? R.ehil : FAMILY.find(id => !CHAR[id].away && availableNow(id)) || "anne";
+    const cerceve = id => { const c = CHAR[id], r = S.w.rels[id] || {}, uy = !(c.away || id === "baba" && fatherAway()) && availableNow(id), yk = Math.round(((r.sevgi || 0) + (r.guven || 0)) / 2);
+      return `<button type="button" class="ehl-k${id === sec ? " on" : ""}" data-act="ehil" data-arg="${id}" aria-pressed="${id === sec}"><span class="ehl-c"><canvas data-portrait="${id}" aria-hidden="true"></canvas>${uy ? `<i role="img" aria-label="${esc(_t("Görüşmeye uygun"))}"></i>` : ""}</span><b>${esc(kisaAd(c.name))}</b><u style="--k:${yk}%"></u></button>`; };
     const inbox = S.w.letters.inbox;
     const letters = inbox.length ? _t`<h2 class="sec">Mektuplar</h2><div class="grid letters">` + inbox.map((l, i) => [l, i]).reverse().slice(0, 6).map(([l, i]) => letterCard(l, i)).join("") + `</div>` : "";
-    return _t`<h1>Aile ve tanıdıklar</h1><p class="sub">Şehzade ${esc(S.p.given || "Korkud")}, ${S.p.age} yaşındasın: Selim ile Nurbanu'nun küçük oğlu, Murad'ın öz kardeşi.</p>`
-      + `<div class="grid">${FAMILY.map(person).join("")}</div>`
-      + (others.length ? _t`<h2 class="sec">Tanıdıkların</h2><div class="grid">${others.map(person).join("")}</div>` : "") + letters;
+    return `<h1 class="yt-gizli">${_t("Aile ve tanıdıklar")}</h1>` + _t`<p class="sub yt-gizli">Şehzade ${esc(S.p.given || "Korkud")}, ${S.p.age} yaşındasın: Selim ile Nurbanu'nun küçük oğlu, Murad'ın öz kardeşi.</p>`
+      + `<div class="ehl"><div class="ehl-d"><div class="ehl-g">${FAMILY.map(cerceve).join("")}</div>` + (others.length ? `<h2 class="sec">${_t("Tanıdıkların")}</h2><div class="ehl-g">${others.map(cerceve).join("")}</div>` : "")
+      + `</div><div class="ehl-p">${person(sec)}</div></div>` + letters;
   },
 
   ozellik() {
@@ -402,22 +409,17 @@ const SCREENS = {
     const sorted = TRAITS.slice().sort((a, b) => tv(b.id) - tv(a.id));
     const top = sorted[0], second = sorted[1];
     const NATURE = { zeka: _t("âlim ruhlu"), gozlem: _t("keskin gözlü"), sabir: _t("sabırlı"), kuvvet: _t("pehlivan yapılı"), dayaniklilik: _t("yorulmak bilmez"), binicilik: _t("iyi süvari"), cesaret: _t("yürekli"), sosyal: _t("sevilen"), ikna: _t("tatlı dilli"), siyasi: _t("devlet adamı tabiatlı") };
-    let out = _t`<div class="tr-head"><div><h1>Özellikler</h1><p class="sub" title="${esc(_t("Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır."))}">${_t`${S.p.age} yaşındasın.`}</p></div>`
+    // Hüner halkası (2.40): şehzade ortada, on hüner çevresinde. Dolan halka sonraki dereceye kalanı gösterir; dokunulan yanda açılır.
+    const sec = TRAITS.find(t => t.id === R.huner) || top, v = tv(sec.id), gad = (TRAIT_GROUPS.find(g => g[0] === sec.g) || [])[1];
+    const dizi = TRAIT_GROUPS.flatMap(([g]) => TRAITS.filter(t => t.g === g)), N = dizi.length;
+    let out = `<h1 class="yt-gizli">${_t("Özellikler")}</h1><div class="hnr"><div class="hnr-h"><canvas id="hnr-cv" aria-hidden="true"></canvas>` + dizi.map((t, i) => { const a = -Math.PI / 2 + (i + 0.5) / N * Math.PI * 2, x = tv(t.id);
+      return `<button type="button" class="hnr-k hnr-${t.g}${t === sec ? " on" : ""}" data-act="info" data-arg="${t.id}" aria-pressed="${t === sec}" style="--x:${(50 + Math.cos(a) * 41).toFixed(1)}%;--y:${(50 + Math.sin(a) * 39).toFixed(1)}%;--p:${tierPct(x).toFixed(0)}%"><span>${simgeSvg(HUNER_SIM[t.id])}<em>${Math.floor(x)}</em></span><b>${esc(t.name)}</b></button>`; }).join("") + `</div>`
+      + `<div class="card hnr-p tr-${sec.g}"><small>${esc(gad || "")}</small><div class="hnr-b">${simgeSvg(HUNER_SIM[sec.id])}<h2>${esc(sec.name)}</h2><em class="tr-tier">${tier(v)}</em><span class="v">${Math.floor(v)}</span></div>`
+      + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div><p class="tr-next">${nextTierTxt(v)}</p>` + p(sec.info) + `<ul class="tr-does">${sec.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div></div>`;
+    out += _t`<div class="tr-head"><div><p class="sub" title="${esc(_t("Özelliklerin yaptığın işlerle, yorgunluğuna göre yavaş yavaş gelişir. Her derece bir öncekinden zor: yükseldikçe aynı iş daha az kazandırır."))}">${_t`${S.p.age} yaşındasın.`}</p></div>`
       + _t`<div class="tr-nature"><small>Sarayda senin için</small><b>"${esc(NATURE[top.id])}, ${esc(NATURE[second.id])}"</b><small>derler.</small></div></div>`;
     { const n = nisanCount(), nx = nextUnvan(n);
       out += _t`<div class="ni-strip"><span>${tahtta() ? "" : _t`Unvanın: <b>${esc(unvan(n))}</b> · `}${n}/${NISAN.length} nişan${nx && !tahtta() ? _t` · ${nx.need} nişan sonra <em>${esc(nx.name)}</em>` : ""}</span>${btn(_t("Nişanları gör"), "nisan", "", { s: 1 })}</div>`; }
-    for (const [g, gname] of TRAIT_GROUPS) {
-      out += `<h2 class="tr-g">${esc(gname)}</h2><div class="grid tr-grid">`;
-      out += TRAITS.filter(t => t.g === g).map(t => {
-        const v = tv(t.id), open = R.openTraits.has(t.id);
-        return `<div class="card tr-card tr-${g}${open ? " open" : ""}"><div class="trait"><span>${esc(t.name)}</span><em class="tr-tier">${tier(v)}</em><span class="v">${Math.floor(v)}</span>`
-          + `<button type="button" class="b s q" data-act="info" data-arg="${t.id}" aria-expanded="${open}" aria-label="${esc(t.name)}: ${_t("hakkında")}">?</button></div>`
-          + `<div class="pip"><i style="width:${tierPct(v).toFixed(1)}%"></i></div>`
-          + `<p class="tr-next">${nextTierTxt(v)}</p>`
-          + (open ? `<ul class="tr-does">${t.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "")
-          + (open ? p(t.info, "muted") : "") + `</div>`;
-      }).join("") + `</div>`;
-    }
     return out;
   },
 };
@@ -524,6 +526,7 @@ export function render() {
         $("s-" + R.tab).innerHTML = html; R.html[R.tab] = html;
         if (tahtta()) portreler("#s-" + R.tab);
         else if (R.tab === "aile") document.querySelectorAll("[data-portrait]").forEach(cv => { const id = cv.dataset.portrait; if (hasTalker(id)) talkerCanvas(cv, id, { t: 1.3, expr: MOOD_EXPR[(S.w.moods || {})[id]] || "dusunceli" }); });
+        if ($("hnr-cv")) paint($("hnr-cv"), (c, w, h) => hunerCiz(c, w, h));
         document.querySelectorAll("#s-" + R.tab + " [data-icon]").forEach(cv => paint(cv, (ctx, w, h) => drawItem(ctx, w, h, ITEM[cv.dataset.icon])));
         if (R.tab === "carsi") horseView();
       }
