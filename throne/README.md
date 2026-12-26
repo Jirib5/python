@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.39.0: Tam ekran söz
+
+- **Konuşmalar tam ekran:** yatay telefonda biriyle konuşurken resim bütün ekranı kaplar. Söz bitince seçenekler sağda geri gelir; Ayrıl hep köşede durur.
+- **Tımar sahnesi boydan boya:** geniş ekranda ahırın iki yanındaki düz renkli şeritler gitti, ahır kenarlara kadar sürüyor.
+
 ## 2.38.0: Dört kapı
 
 - **Taht yolu artık dört kapı:** Kılıçla, Sözle, Kan dökmeden, Onun silahıyla. Kapı ne kadar aralıksa o yola o kadar hazırsın; ardında ışık, taht ve o yolun insanı görünür.

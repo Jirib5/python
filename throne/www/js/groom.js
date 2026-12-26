@@ -18,6 +18,14 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 
+// Geniş ekranda ahırın iki yanı boş kalmasın: sahnenin kenarı aynalanır, köşeye doğru kararır
+function yanlar(ctx, w, h, M) {
+  const d = ctx.getTransform().a || 1, sag = M.ox + 1200 * M.s, yan = (x0, g, dx) => {
+    if (g < 1) return; ctx.save(); ctx.translate(dx, 0); ctx.scale(-1, 1); ctx.drawImage(ctx.canvas, x0 * d, 0, g * d, h * d, -g, 0, g, h); ctx.restore();
+    const G = ctx.createLinearGradient(dx, 0, dx + g, 0); G.addColorStop(dx ? 0 : 1, "rgba(20,8,6,0)"); G.addColorStop(dx ? 1 : 0, "rgba(20,8,6,.6)"); ctx.fillStyle = G; ctx.fillRect(dx, 0, g, h);
+  };
+  const sol = Math.max(0, Math.ceil(M.ox)); yan(sol, Math.min(sol, 500 * M.s), 0); const g = Math.max(0, w - Math.floor(sag)); yan(Math.floor(sag) - g, g, Math.floor(sag));
+}
 // Atın sahnedeki yeri: flat.js SC.ahir → flatHorse(ctx, 560, 690, 420)
 const HX = 560, HY = 690, HS = 420;
 const BODY = { x: HX, y: HY - HS * 0.62, rx: HS * 0.52, ry: HS * 0.19 };
@@ -211,6 +219,7 @@ export function groomHorse(cv, o = {}) {
       const t = st.t0 + st.t;
       M = drawFlat(ctx, w, h, m, "ahir", { zoom, fx, fy, t, quiet: true, noTalk: true, eat: -st.toss, horse: { ...horse, overlay: coatDirt } });
       if (!M) return;
+      yanlar(ctx, w, h, M);
       ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
       // parlaklık: fırçanın bıraktığı ışıltı
       const gloss = cur() === "firca" ? st.shine : st.step > 1 ? 1 : 0;
