@@ -745,3 +745,8 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 /* 2.65 Defter: her sayfada resmin sağ üst köşesinde, yalnız kitap */
 .im-l > .ks-ay.ks-ks{left:auto;right:8px;top:8px;transform:none;width:44px;height:44px;min-height:44px;padding:0;gap:0;border-radius:50%;font-size:0;justify-content:center}.im-l > .ks-ay.ks-ks .sm{width:22px;height:22px;margin:0}
 .im-l > #ks-cv ~ .ks-ay.ks-ks{right:auto;left:50%;transform:translateX(-50%)}
+/* 2.66 Bugün: yılın hedefi */
+#realm .hdf .gvk{width:100%;height:clamp(108px,30vh,210px)}.hdf-n{display:flex;align-items:center;gap:5px}.hdf-n i{width:10px;height:10px;border-radius:50%;background:rgba(255,240,210,.22)}.hdf-n i.on{background:#6fbf7a}.hdf-n span{margin-left:4px}
+@media (orientation:portrait){#realm .hdf .gvk{height:clamp(84px,13vh,150px)}#realm .hdf{padding-block:8px}#realm .cards>.evc.tek{padding-block:8px}}
+@media (orientation:landscape) and (max-width:760px){#realm .hdf{padding:6px 10px}#realm .hdf h3{font-size:16px;white-space:nowrap}#realm .hdf-n i{display:none}#realm .hdf-n{min-height:32px;padding-block:2px}#realm .hdf .gvk{height:88px}#realm .hdf .gvk b{font-size:14px}#realm .evc.tek{padding:6px}#realm .evc.tek .evl b{font-size:15px}}
+@media (orientation:landscape) and (max-width:760px){#realm .evc.tek .evl .sd-i{display:none}#realm .evc.tek .evl li{padding:8px 10px}#realm .hdf .gvk{height:80px}}

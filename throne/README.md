@@ -23,6 +23,10 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.66.0: Bugün ekranında yılın hedefi
+
+- **Bu yılın hedefi:** Bugün ekranında artık tek bir resimli hedef durur: bu yıl neyin peşinde olduğun ve ne kadar yaklaştığın. Dokununca seni işin yerine götürür.
+
 ## 2.65.0: Defter her sayfada köşede küçük bir kitap
 
 - **Defter düğmesi:** her sayfada resmin üst köşesinde küçük bir kitap oldu. Artık asıl düğmelerin arasında yer kaplamıyor.

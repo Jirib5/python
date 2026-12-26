@@ -8812,7 +8812,7 @@
 "b45f85126dac": "Those with ★ need your decision. Only one matter comes at a time.",
 "4fe99350611e": "Money or soldiers? Pick your man and he tells you what is needed. The one with an exclamation mark is waiting for you.",
 "ccfd56ed3abf": "The months flow by themselves. The clock stops while a decision waits.",
-"6a5f1735ca2f": "{} has come before you",
+"6a5f1735ca2f": "Your {} is here",
 "cf0adbe39111": "Meet",
 "ae8d134f457d": "I paid off part of the debt.",
 "53a297be1bbc": "I had wheat brought from Egypt.",
@@ -8833,5 +8833,7 @@
 "384dbfeba7ad": "Next building",
 "888183fe8928": "Strike the glowing stone three times: the work gets a month shorter.",
 "3db57acad818": "{} gold in all, {} months",
-"05421666e1cc": "The stone is in place: the work is a month shorter."
+"05421666e1cc": "The stone is in place: the work is a month shorter.",
+"5a0f8c70bfb2": "This year's goal",
+"9f7c7226fb68": "This year's goals are done. The people speak of you."
 }

@@ -117,6 +117,11 @@ const kart = (t, ic, cls = "") => `<div class="card ${cls}">${t ? `<h3>${t}</h3>
 const git = (act, ad, main) => `<button type="button" class="b s${main ? " main" : ""}" data-rw="${act}">${esc(ad)}</button>`;
 
 // Tek iş (2.63): önünde aynı anda bir kart durur. Önce kararını bekleyen, yoksa en acil iş, o da yoksa tek öneri.
+// 2.66: oyunun mantığı tek kartta: bu yıl neyin peşindeyiz. En yakın vazife resmiyle durur, dokununca yerine götürür.
+function hedefHtml(g, A) {
+  const L = A.vazife, n = L.filter(x => x.ok).length, x = L.filter(q => !q.ok).sort((a, b) => b.p - a.p)[0]; if (!L.length) return "";
+  return `<div class="card hdf"><div class="sd-bas"><h3>${esc(_t("Bu yılın hedefi"))}</h3><button type="button" class="b s hdf-n" data-rw="gorev" aria-label="${esc(_t("Vazifeler"))}">${L.map(q => `<i class="${q.ok ? "on" : ""}"></i>`).join("")}<span>${n}/${L.length}</span></button></div>${x ? `<button type="button" class="gvk" data-rw="${x.act}">${karoHtml(x.act, x.p)}<span><b>${esc(x.t)}</b></span><u class="pip"><i style="width:${Math.round(Math.max(0.03, x.p) * 100)}%"></i></u></button>` : `<p class="sd-yok">✓ ${esc(_t("Bu yılın hedefleri tamam. Halk seni konuşuyor."))}</p>`}</div>`;
+}
 export function bugunHtml(g, ozet) {
   const S = bekleyen(g), A = ajanda(g), i = Math.max(0, S.l.findIndex(x => x.y)), it = S.l[i], yn = it ? null : yeniKisi(g), o = it || yn ? null : A.acil[0] || A.firsat[0];
   const kisi = s => s.dead ? "cavus" : (s.adv && s.adv[0] && s.adv[0][0]) || (s.who || [])[0];
@@ -124,7 +129,7 @@ export function bugunHtml(g, ozet) {
     : yn ? `<li class="star"><i class="sd-i">🚪</i><div><b>${esc(_t`${yn.ad} huzura çıktı`)}</b><span>${esc(yn.ne)}</span></div><button type="button" class="b s main" data-rw="isl-ac" data-arg="${yn.id}">${esc(_t("Tanış"))}</button></li>`
     : o ? `<li>${karoMini(o.act) || `<i class="sd-i">${o.i}</i>`}<div><b>${esc(o.t)}</b></div>${git(o.act, _t("Git"))}</li>` : "";
   return `<div class="card evc tek"><div class="sd-bas"><h3>${esc(_t("Bugün sarayda"))}</h3>${it && !it.y ? `<button type="button" class="b s" data-rw="birak">📜 ${esc(_t("Sadrazama bırak"))}</button>` : ""}</div>
-      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "");
+      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "") + hedefHtml(g, A);
 }
 const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {

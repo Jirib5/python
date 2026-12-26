@@ -941,7 +941,7 @@ function renderSayfa() {
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.kpl, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
   if (y.dataset.h === h) return; y.dataset.h = h;
-  const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); return; }   // resim yeniden kurulmasın
+  const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); karoBasla(y); return; }   // resim yeniden kurulmasın
   const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; bolumle(y, s, () => karoBasla(y)); karoBasla(y);
 }
 function renderUst() {
@@ -1713,6 +1713,7 @@ function act0(name, arg) {
   if (name === "cruise") { const e = startCruise(G, +arg); err(e); if (!e) toast(_t("Donanma denize açıldı.")); renderAll(); saveRealm(); return fleetModal(); }
   if (name === "hassa") { if (!G.court || !el("realm").classList.contains("rw-palace")) return G.court ? hassaModal() : null; if (!$("modal").hidden) closeModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("eser"); }
   if (name === "hassa-tam") return hassaModal();
+  if (name === "gorev") return sayfaAc("gorev");
   if (name === "esr-sec") { eserSec(arg); sound("page"); return renderSayfa(); }
   if (name === "esr-tas") { if (eserTas(G, arg)) { sound("stone"); toast(_t("Taş yerine oturdu: iş bir ay kısaldı.")); saveRealm(); renderAll(); } return; }
   if (name === "proj") { const e = startProj(G, arg); err(e); if (!e) { toast(_t("Temel atıldı: ") + PROJ_BY[arg].n()); hubSet("hassa", "is"); } renderAll(); saveRealm(); if (U.sek === "eser" && $("modal").hidden) { if (!e) sound("stone"); return; } return keepScroll(_t("Hassa Mimarları"), hassaModal); }
