@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.44.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.45.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.45.0 (lucid-dirac): 2.45.0: `nesne3.js` = sık sahnelerin eşyaları. `esyaSec(scene)` eşyayı seçer: `BAS` (tam başlık) → `DAVA` (Divan-ı Mezalim) → `KALIP` (değişen yeri olan başlık) → sahnenin `nes`'i; `nes: ""` = eşya yok. Yeni sık sahne eklenince başlığı `BAS`'a yaz ya da sahneye `nes` ver. `nesne.js`: `sehpa()` ölçüyü verir, `nesneCiz(..., ust, boy)` son sayı küçültme. `courtui.js drawPeople`: sokak/gece sahnesinde arkadaki kişi sehpanın üstünde görünür.
 - 2.44.0 (lucid-dirac): 2.44.0: `isikyolu.js` yeni şehzade gizemi (`S.w.isik`, sayaç `isik_bitti`), `masaOyunu` kabuğunu kullanır. Yerleşimler `GECE` dizisinde 9×5 tek satır metin; hepsinin çözümü bilgisayarla sınandı, elle değiştirirsen yeniden sına. Dik ekranda satır ile sütun yer değiştirir, ayna kuralı aynı kalır. `sirduvar.js` 14 eşya oldu, `isik` için `gok` ve `kuyu` bağları eklendi.
 - 2.43.0 (funny-archimedes): `tazelik.js` tekrar eden sahneyi sadrazama bırakır (`buyruk`: eski seçim, pahalı/riskli/kilitli seçenek asla); büyük karar olan sahneye `sor: 1` yaz, hep sorulur. `yuzler.js`/`yuzler2.js` afet ve törenlerin yeni yüzleri + `YILBASI`; `kapihalki.js` kapıya gelenler; `donus.js` geri dönen kararlar; `annesohbet.js`/`annesofra.js` annenin sohbetleri; `cag2.js`, `yaradilis.js`, `gizliyer.js`, `defter.js` 1622 sonrası ve padişah huyları; `adlar.js` devrine göre adlar (`kisiAdi`, `ilimAdi`, `seyhAday`), yeni kişi adı elle yazılmaz oradan alınır.
 - 2.42.0 (lucid-dirac): 2.42.0: `ui.js` `bugun()`: ilk iki günden sonra `PANO` (is, taht, beden, heybe, takvim), seçim `R.pano`, eylem `bgn`, sınıflar `.pno`/`.pno-k`. Şehzade döneminde `R.html.sideNext` yalnızca ilk iki gün dolu; boş `#hero-side` gizlenir.

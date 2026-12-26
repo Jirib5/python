@@ -69,7 +69,9 @@ function par(c, x, y, t) { if (azHareket()) return; const v = (t * 0.5) % 1.6; i
 export const nesneEkle = o => Object.assign(N, o);   // nesne2.js
 export const nesneSade = (c, ad, t) => N[ad](c, t);   // birim ölçüde, yeri çağıran seçer
 // ust: söz kutusunun üst kenarı (resmin 0–1 payı). Yatay ekranda kutu resmin altına biner; sehpa onun üstüne çıkar.
-export function nesneCiz(c, ad, W, H, t, ust = 1) {
-  const f = N[ad]; if (!f) return; const s = Math.min(H * 0.27, W * 0.21), x = W * 0.68, y = H * Math.max(0.68, Math.min(0.86, ust - 0.035));
-  c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(0,0,0,.4)", 0, 0.42, 1.1, 0.14); for (const e of [-1, 1]) ciz(c, "#4a2814", 0.1, [[e * 0.76, 0.06], [e * 0.88, 0.42]]); c.fillStyle = dusey(c, ["#a02a34", "#5a141e"], 0, 0.34); c.beginPath(); c.moveTo(-1, 0); c.lineTo(1, 0); c.lineTo(1.04, 0.24); for (let i = 0; i < 8; i++) { const a = 1.04 - i * 0.26; c.quadraticCurveTo(a - 0.13, 0.4, a - 0.26, 0.24); } c.fill(); oval(c, "#b83a44", 0, 0, 1, 0.13); c.strokeStyle = "#e8c25a"; c.lineWidth = 0.025; c.beginPath(); c.ellipse(0, 0, 0.93, 0.1, 0, 0, TAU); c.stroke(); f(c, t); c.restore();
+// sehpanın üst çizgisi ve ölçüsü: arkadaki kişi de buna göre yükselir, yüzü eşyanın ardında kalmaz
+export const sehpa = (W, H, ust = 1) => ({ s: Math.min(H * 0.27, W * 0.21), y: H * Math.max(0.68, Math.min(0.86, ust - 0.035)) });
+export function nesneCiz(c, ad, W, H, t, ust = 1, boy = 1) {   // boy: arkada oturan varsa eşya küçülür, yüzler görünür
+  const f = N[ad]; if (!f) return; const { s, y } = sehpa(W, H, ust), x = W * 0.68;
+  c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(0,0,0,.4)", 0, 0.42, 1.1, 0.14); for (const e of [-1, 1]) ciz(c, "#4a2814", 0.1, [[e * 0.76, 0.06], [e * 0.88, 0.42]]); c.fillStyle = dusey(c, ["#a02a34", "#5a141e"], 0, 0.34); c.beginPath(); c.moveTo(-1, 0); c.lineTo(1, 0); c.lineTo(1.04, 0.24); for (let i = 0; i < 8; i++) { const a = 1.04 - i * 0.26; c.quadraticCurveTo(a - 0.13, 0.4, a - 0.26, 0.24); } c.fill(); oval(c, "#b83a44", 0, 0, 1, 0.13); c.strokeStyle = "#e8c25a"; c.lineWidth = 0.025; c.beginPath(); c.ellipse(0, 0, 0.93, 0.1, 0, 0, TAU); c.stroke(); c.scale(boy, boy); f(c, t); c.restore();
 }

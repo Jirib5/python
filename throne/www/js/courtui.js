@@ -13,7 +13,8 @@ import { olc, etkiGoster } from "./karar.js";
 import { gelenekYaz, usulYaz, gecenYil } from "./gelenek.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { tahmin, okSay, oyunMu } from "./tahmin.js";
-import { nesneCiz } from "./nesne.js";
+import { nesneCiz, sehpa } from "./nesne.js";
+import { esyaSec } from "./nesne3.js";
 import { vezirSec } from "./sade.js";
 import { gordu } from "./tazelik.js";
 import { kararSimge, simgeSvg } from "./simge.js";
@@ -239,7 +240,7 @@ export function drawCourtFrame(now) {
   else if (bg === "kardes") drawKardesBg(ctx, W, H, t);
   else if (bg === "liman") limanBg(ctx, W, H, t); else if (bg === "harem") haremBg(ctx, W, H, t); else geceBg(ctx, W, H, t);
   karKoy(false); ctx.restore(); isik(ctx, W, H, hava, bg === "sokakgece"); ctx.save(); kam(1.7);
-  drawPeople(ctx, W, H, t, bg, now); if (CU.scene.nes) nesneCiz(ctx, CU.scene.nes, W, H, t, sozUstu(W, H));
+  drawPeople(ctx, W, H, t, bg, now); { const e = esyaSec(CU.scene); if (e) nesneCiz(ctx, e, W, H, t, sozUstu(W, H), (bg === "divan" || bg === "harem") && (CU.scene.who || []).length > 1 ? (W < H * 1.4 ? 0.72 : 0.9) : 1); }
   ctx.restore();
   if (hava) yagis(ctx, W, H, az ? 1 : t, hava); else if (!az) havada(ctx, W, H, t, bg);
   // kenar karartma
@@ -379,18 +380,18 @@ function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;
   const back = list.filter(id => id !== sp);
-  const floor = bg === "divan" || bg === "harem" ? h * 0.8 : h * 1.03, tags = [];   // sedir yoksa arkadakiler de resmin alt kenarından çıkar, belden kesik durmaz
+  const floor = bg === "divan" || bg === "harem" ? h * 0.8 : h * 1.03, tags = [], m = esyaSec(s) && sp && floor > h ? sehpa(w, h, sozUstu(w, h)) : null, yer = m ? m.y + m.s * 0.25 : floor;   // sedir yoksa arkadakiler de resmin alt kenarından çıkar, belden kesik durmaz
   // arkadakiler: sedirde oturan sıra
   back.forEach((id, i) => {
-    const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = h * (sp ? (s.nes && floor > h ? 0.68 : 0.42) : 0.55);   // önünde sehpa varsa boyu eşyanın üstünden görünür
+    const n = back.length, x = w * (sp ? 0.6 : 0.25) + (n > 1 ? i / (n - 1) : 0.5) * w * (sp ? 0.26 : 0.5), sz = m ? Math.min(h * 0.68, (yer - h * 0.13) / basBoy(id)) : h * (sp ? 0.42 : 0.55);   // önünde sehpa varsa boyu eşyanın üstünden görünür
 const ex = CU.result ? (CU.result.ok === false ? "saskin" : faceOf(id)) : faceOf(id), dir = x > w / 2 ? -1 : 1;
     // sırayla gelirler; konuşana dönük bakar, arada bir baş sallarlar
     const g = cik((yerT(id, "arka", now) - 0.12 * i) / 0.55), dinle = sp && now - CU.talkT < CU.sure * 1000 + 400, nt = (t + i * 2.3) % 5.2;
     ctx.save(); ctx.globalAlpha *= g; ctx.translate((1 - g) * w * 0.05 * -dir, (1 - g) * h * 0.02);
-    drawTalker(ctx, x, floor - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.9 ? nt : null });
+    drawTalker(ctx, x, yer - h * 0.02, sz, "sen", { t: t + i * 1.7, seed: i * 2.1 + 1, look: PASHA_LOOK(id), expr: ex, exprT: yuzT(id, ex, now), dir, gaze: dinle ? (x > w * 0.28 ? -dir : dir) : 0, nodT: dinle && nt < 1.9 ? nt : null });
     ctx.restore();
     const fs = Math.max(11, h * 0.026);
-    tags.push([x, floor - h * 0.02 - sz * (basBoy(id) - 0.06) - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
+    tags.push([x, yer - h * 0.02 - sz * (basBoy(id) - 0.06) - fs * 1.7, whoName(CU.g, id), fs]);   // başının üstünde
   });
   if (bg === "harem") { ctx.fillStyle = "#6a1e3a"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.45)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }
   if (bg === "divan") { ctx.fillStyle = "#8a2a24"; ctx.fillRect(0, floor - h * 0.01, w, h * 0.06); ctx.fillStyle = "rgba(232,194,122,.4)"; ctx.fillRect(0, floor - h * 0.01, w, 2); }

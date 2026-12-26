@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.45.0: Her işin önünde kendi eşyası
+
+- **Her işin önünde kendi eşyası.** Divana gelen işlerin üçte ikisi aynı görünüyordu; şimdi neredeyse hepsi sehpadaki şeyden tanınıyor: harmanda başak, davada terazi, çalınan atta tay, su kavgasında değirmen, yılın niyetinde kum saati, tutan niyette hedefin ortasındaki ok.
+- **28 yeni çizim.** Çoğu kıpırdıyor: kefeler dengelenir, beşik sallanır, çark döner, çekiç örse iner.
+- **Yüzler kapanmıyor.** Büyük eşya arkadaki kişinin yüzünü örtmüyor; uzun kavuklar resmin dışına taşmıyor.
+
 ## 2.44.0: Işık Yolu
 
 - **Yeni gizem: Işık Yolu.** Gece Vâcidiye Medresesi'nin altındaki mahzene in, tunç aynaları çevirip ay ışığını yıldıza taşı. Üç gece sürer: önce tek yıldız, sonra ışığı ikiye bölen kristal, sonunda karanlıkta aynaları çeviren biri.
