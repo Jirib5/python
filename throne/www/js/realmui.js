@@ -84,6 +84,7 @@ import { lagimAc, lagimOn, lagimKapat, lagimVar } from "./lagim.js";
 import { kanatAc, kanatOn, kanatKapat, kanatVar, kanatBedel } from "./kanat.js";
 import { tutulmaAc, tutulmaOn, tutulmaKapat } from "./tutulma.js";
 import { baskinAc, baskinYaz } from "./baskin.js";
+import { bogazAc, bogazYaz } from "./bogaz.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
 import { kacisAc, kacisOn, kacisKapat, kacisYaz } from "./kacis.js";
@@ -204,6 +205,7 @@ function topMasa(p, bit) {
 }
 const OYUN = { kara: g => karaOyna(4, { taht: 1 }).then(r => { if (g !== G || !U.open) return; const m = karaTaht(g, r); setTimeout(() => U.open && toast(m, 5200), 150); }), minya: g => minyaTahtOyna().then(r => { if (g !== G || !U.open) return; const m = minyaTaht(g, r); setTimeout(() => U.open && toast(m, 5200), 150); }), tutulma: tutulmaAc, yangin: yanginAc, harman: harmanAc };
 OYUN.baskin = g => baskinAc(g).then(r => { if (g !== G || !U.open) return; const m = baskinYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m = bogazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   const oy = ad.startsWith("yil-") ? g => yillikAc(g, ad.slice(4)).then(r => { if (g !== G || !U.open) return; const m = yillikYaz(g, ad.slice(4), r); setTimeout(() => U.open && toast(m, 5200), 150); }) : OYUN[ad];

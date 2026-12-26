@@ -106,6 +106,7 @@ const K = {
   tutun: () => [["seyhulislam", "kgumruk"], [["seyhulislam", _t("Dumandan hayır gelmez.")], ["kgumruk", _t("Dumandan akçe gelir, padişahım.")]]],
   eliz: () => [["elci", "SADR"], [["elci", _t("Kraliçem cevabınızı bekler, haşmetlim.")]]],
   liga2: () => [["orta", "SADR"], [["orta", _t("Kılıçlar bilendi, padişahım. Ocak yalnız senin sözünü bekler.")]]],
+  bogaz: () => [["kdizdar", "KAPT"], [["kdizdar", _t("Toplar dolu. Sen 'at' de, gerisini su söyler.")]]],
   baskin: () => [["kakinci", "SADR"], [["kakinci", _t("Ay buluta girince üç nefeste ordugâhtayız.")]]],
   liga4: () => [["yeniceri", "SADR"], [["yeniceri", _t("Askerin çarığı delindi ama kimse dönelim demiyor.")]]],
   liga3: () => [["reisul", "SADR"], [["reisul", _t("Elçiler aynı kapıda bekliyor. Bu kez hiçbiri ötekine bakmıyor.")]]],

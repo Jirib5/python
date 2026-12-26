@@ -3,7 +3,7 @@
 //  2) Büyük İttifak: yıllarca barış ve bolluk olunca komşular birleşir. Haber → son hazırlık → savaş → iki cephe meclisi → hesap.
 //     Durum G.court.dvr = { next, st, who, at, n0, w0, b, kac }: st 0 sakin, 1 haber geldi, 2 hazırlık bitti, 3 savaş.
 import { _t } from "./i18n.js";
-import { monthIdx, logEv, declare, addArmy, armyTotal, incomeBase, atWar, pxy, setOwner } from "./realm.js";
+import { monthIdx, logEv, declare, addArmy, armyTotal, incomeBase, atWar, pxy, setOwner, fleetTotal } from "./realm.js";
 import { courtFx as fx, scaledCost, reignMonths } from "./court.js";
 import { COUNTRIES, PROV, PIDS } from "./world.js";
 import { kis } from "./meclikis.js";
@@ -66,6 +66,16 @@ function cephe(g, D, L) {
       return _t`${AD(c)} ordusu gece yarısı çadırlarını bırakıp çekildi. Kazanları hâlâ sıcaktı.`; } })).concat([BASKIN(), { t: _t("Kalelerde bekle"), fx: g => { fx.mor(g, 0.08); return _t("Kapılar kapandı, ambarlar açıldı. Kış düşmana da kış."); } }]) };
 }
 const BASKIN = main => ({ t: _t("Gece baskını"), oyun: "baskin", main, fx: () => _t("Akıncılar yüzlerini kömürle karaladı. Önde kimin gittiğini kimse sormadı.") });
+// Donanması olan düşman Boğaz'a dayanır (oyun: bogaz.js)
+export const denizDusman = g => (g.c.osm.wars || []).filter(c => fleetTotal(g, c) >= 8).sort((a, b) => fleetTotal(g, b) - fleetTotal(g, a));
+function bogaz(g) {
+  return { bg: "liman", sor: 1, tam: 1, t: _t("Yelkenler Boğaz'da"), ...kis(g, "bogaz"), nes: "gemi", x: _t`Şafakta gözcü saydı: on yedi yelken Çanakkale'ye giriyor. Bayraklar: ${COUNTRIES[denizDusman(g)[0]].short}.`,
+    ch: [{ t: _t("İki kalenin toplarını yönet"), oyun: "bogaz", main: true, fx: () => _t("Fitiller yandı. İki yakada iki kale, arada bir donanma.") },
+      { t: _t("Donanmayı çıkar"), chance: clamp(0.35 + fleetTotal(g, "osm") / (fleetTotal(g, "osm") + fleetTotal(g, denizDusman(g)[0]) + 1) * 0.6, 0.3, 0.9), fx: (g, ok) => {
+        const c = denizDusman(g)[0]; for (const f of g.fleets) { if (f.o === c) f.n = Math.max(1, Math.round(f.n * (ok ? 0.5 : 0.85))); if (f.o === "osm") f.n = Math.max(1, Math.round(f.n * (ok ? 0.92 : 0.75))); }
+        if (ok) { fx.pres(g, 8); return _t("Kadırgalar rüzgârı arkasına aldı. Öğleye kadar yirmi direk suya yattı."); } fx.mor(g, -0.05); return _t("Akıntı ters döndü. İki taraf da yaralı gemilerini çekip götürdü."); } },
+      { t: _t("Haliç'in zincirini ger, bekle"), fx: g => { fx.unrest(g, 0.03); return _t("Zincir gerildi. Şehir üç gün denize bakarak uyudu."); } }] };
+}
 // Sıradan savaşta da arada bir: düşman uykuda, fırsat bir gecelik
 function uyku(g) {
   return { bg: "gece", sor: 1, t: _t("Uyuyan ordugâh"), ...kis(g, "baskin"), nes: "fener", x: _t("Düşman nehrin kıyısında uyuyor. Barutları açıkta, nöbetçileri üç kişi."),
@@ -88,6 +98,7 @@ export function devranMonth(g, R) {
   dengeMonth(g);
   const C = g.court; if (!C || !R || !R.events) return;
   const now = monthIdx(g), k = g.c.osm, D = C.dvr || (C.dvr = { next: now + 90 + Math.floor(Math.random() * 48), st: 0 });
+  if (g.owner.istanbul === "osm" && now - (D.bz ?? -99) >= 42 && denizDusman(g).length && !R.events.some(e => e.court) && Math.random() < (D.st === 3 ? 0.5 : 0.22)) { D.bz = now; R.events.push({ court: bogaz(g) }); }
   if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }
   if (D.st === 0) {
     if (now < D.next || g.y < 1575 || k.wars.length || (C.pad && C.pad.sefer) || C.nizam < 55 || reignMonths(g) < 36 || k.gold < incomeBase(g, "osm") * 3) return;

@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.49.0: Boğaz müdafaası
+
+- **Boğaz müdafaası.** Donanması olan bir düşmanla savaşırken yelkenler Çanakkale'ye dayanabilir. İki kalenin toplarını sen yönetirsin: geminin önüne dokun, gülle havada süzülür. Kalyonlar kalene ateş açar, zinciri bir kez gerebilirsin. Üç gemi geçerse kaybedersin.
+- **Sonuç haritaya işler.** Kazanırsan düşman donanmasının çoğu batar. İstersen donanmanı da çıkarabilir ya da zinciri gerip bekleyebilirsin. Kışın kıyılar karlı.
+- **Bugün sayfası kısaldı.** Yatay telefonda iki iş birden beklerken de alttaki üç kutu kesilmez.
+
 ## 2.48.0: Resimli görevler, canlı şantiyeler
 
 - **Görevler resimli.** Şehzadenin her görevi, yapılacağı yerin resmiyle bir kart: ilerleme çubuğu ve tek "Git" düğmesi. Yatay telefonda iki sütun, kaydırmadan görünür.
