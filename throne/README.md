@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.46.0: Büyük İttifak ve ileri yılların dengesi
+
+- **Büyük İttifak.** Uzun yıllar rahat ve zengin yaşarsan komşular birleşir: önce haber gelir, sonra hazırlık, sonra birkaç cepheli savaş. Hangi cepheye yürüyeceğini sen seçersin; kaybettiğin şehir geri alınabilir.
+- **İleri yıllar artık boş geçmiyor.** Tepesine kadar dolu kasa masraf çıkarır, 80'in üstündeki Nizam ve çok yüksek Şan yavaş yavaş erir. Masraf hazine defterinde ayrı satırda yazar.
+- **Bugün listesinde uyarı.** İttifak yaklaşırken ve savaş sürerken en üstte görünür.
+
 ## 2.45.0: Her işin önünde kendi eşyası
 
 - **Her işin önünde kendi eşyası.** Divana gelen işlerin üçte ikisi aynı görünüyordu; şimdi neredeyse hepsi sehpadaki şeyden tanınıyor: harmanda başak, davada terazi, çalınan atta tay, su kavgasında değirmen, yılın niyetinde kum saati, tutan niyette hedefin ortasındaki ok.

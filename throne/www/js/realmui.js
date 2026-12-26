@@ -55,6 +55,7 @@ import { seyirMonth, seyirHtml } from "./seyir.js";
 import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
+import { devranMonth } from "./devran.js";
 import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
 import { tophaneSayfa, tophaneCiz, tophaneTut, tophaneBirak, tophaneSec, tophaneOldu } from "./tophanesayfa.js";
 import { geceCiz, bekciDokun } from "./saraygece.js";
@@ -575,7 +576,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // ============================================================ tur akışı
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
-const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth };
+const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth };
 // Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
 const BEKLE = new WeakMap();
 function ayBol(g, res) {
@@ -1075,7 +1076,7 @@ function vergiKay(e) {
 function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
 function financeModal0() {
   const C = ensureCourt(G), F = finance(G), k = G.c[G.player];
-  const exp = upkeep(G, G.player), army = exp - F.saray - F.faiz - F.ulufe, net = F.total - exp, unr = k.unrest * 100 * 1.6;
+  const exp = upkeep(G, G.player), army = exp - F.saray - F.faiz - F.ulufe - F.dolu, net = F.total - exp, unr = k.unrest * 100 * 1.6;
   const sg = v => (v >= 0 ? "+" : "−") + num1(Math.abs(v));
   const head = strip(ring(C.nizam, goodCol(C.nizam), "⚖", _t("Nizam"), { tip: _t("Devletin düzeni. Sıfıra inerse devlet çöker.") })
     + ring(C.rusvet, badCol(C.rusvet), "🤝", _t("Rüşvet"), { tip: _t("Rüşvet vergilerin bir kısmını yer, nizamı bozar. Medrese ve denetim azaltır.") })
@@ -1085,7 +1086,7 @@ function financeModal0() {
     + stat("💰", fmtN(k.gold), _t("Hazine"), "gold") + stat(net >= 0 ? "📈" : "📉", sg(net), _t("Aylık net"), net >= 0 ? "ok" : "bad")
     + stat("🏦", fmtN(C.debt), _t("Borç"), C.debt ? "bad" : "") + stat("🏷", yuzde(Math.round((F.enf - 1) * 100)), _t("Pahalılık"), "", _t("Fiyatlar 1566'ya göre bu kadar pahalı.")));
   const inc = [["🌾", _t("Vergiler"), F.taxes + F.leakLoss, "#d8b060"], ["🐪", _t("Kervansaray, bedesten, köprü"), F.bld || 0, "#b48a52"], ["⚓", _t("Ticaret anlaşmaları"), (F.bonus || 0) + (F.trade || 0), "#7fa6c9"]];
-  const out = [["🫳", _t("Rüşvetin yediği"), F.leakLoss, "#c0392b"], ["⚔", _t("Ordu ve donanma"), army, "#a05a3a"], ["🛡", _t("Kapıkulu ulufesi ve maaşlar"), F.ulufe, "#c97a5a"], ["👑", _t("Saray masrafı"), F.saray, "#b48ac9"], ["🏦", _t("Borç faizi"), F.faiz || 0, "#8a6a9a"]];
+  const out = [["🫳", _t("Rüşvetin yediği"), F.leakLoss, "#c0392b"], ["⚔", _t("Ordu ve donanma"), army, "#a05a3a"], ["🛡", _t("Kapıkulu ulufesi ve maaşlar"), F.ulufe, "#c97a5a"], ["👑", _t("Saray masrafı"), F.saray, "#b48ac9"], ["🏦", _t("Borç faizi"), F.faiz || 0, "#8a6a9a"], ["🪙", _t("Dolu kasanın masrafı"), F.dolu, "#b8923a"]];
   const tin = inc.reduce((t, r) => t + r[2], 0), tout = out.reduce((t, r) => t + r[2], 0), mx = Math.max(tin, tout, 1);
   const flow = (rows, tot, cls, ic, lab) => `<div class="pn-flow ${cls}"><span class="pn-fl" title="${esc(lab)}">${ic}<b>${tot.toFixed(0)}</b></span><div class="pn-fbar" style="width:${(tot / mx * 100).toFixed(1)}%">${rows.filter(r => r[2] > 0.05).map(r => `<i style="flex:${r[2].toFixed(2)};background:${r[3]}" title="${esc(r[1])}: ${r[2].toFixed(1)}"><span>${r[0]}</span></i>`).join("")}</div></div>`;
   const legend = rows => rows.filter(r => r[2] > 0.05).map(r => `<span title="${esc(r[1])}"><i style="background:${r[3]}"></i>${r[0]} ${esc(r[1])} <b>${num1(r[2])}</b></span>`).join("");

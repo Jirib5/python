@@ -218,8 +218,9 @@ export function finance(g) {
   const saray = incomeBase(g, g.player) * 0.08 * (pol.saray === "satafat" ? 1.8 : pol.saray === "tasarruf" ? 0.55 : 1);
   const ulufe = incomeBase(g, g.player) * 0.26 * enf * (pol.timar === "kul" ? 1.12 : 1) * ((C.esame || 0) > monthIdx(g) ? 0.8 : 1);   // esame: ölülerin maaşı kesilince (court.js esameYap)
   const faiz = (C.debt || 0) * 0.015;
+  const dolu = Math.max(0, k.gold - incomeBase(g, g.player) * 14) * 0.03;   // dolu kasanın bekçisi, taşınması, fazla akçeyle artan masraf (2.46)
   const trade = tradeIncome(g, g.player);
-  return { rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, tahrir, total: taxes + bld + (C.bonus || 0) + trade };
+  return { dolu, rows, bld, bonus: C.bonus || 0, trade, taxes, leakLoss: taxes / leak - taxes, saray, ulufe, enf, faiz, tahrir, total: taxes + bld + (C.bonus || 0) + trade };
 }
 const playerCourt = (g, c) => g.court && c === g.player && g.court.tax;
 export function income(g, c) {
@@ -232,7 +233,7 @@ export function upkeep(g, c) {
   let u = 0;
   for (const a of g.armies) if (a.o === c) u += a.n / 1000 * 0.8;
   for (const f of g.fleets) if (f.o === c) u += f.n * 0.22;
-  if (playerCourt(g, c)) { const F = finance(g); u += F.saray + F.ulufe + F.faiz; }
+  if (playerCourt(g, c)) { const F = finance(g); u += F.saray + F.ulufe + F.faiz + F.dolu; }
   return u;
 }
 export const armyTotal = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.n : 0), 0);
@@ -251,7 +252,7 @@ export function addFleet(g, o, p, n, extra = {}) {
   g.fleets.push(f); return f;
 }
 export function logEv(g, t, x, k = "olay", who = []) { g.log.push({ y: g.y, m: g.m, t, x, k, who }); if (g.log.length > 300) g.log.shift(); }
-function setOwner(g, p, to) {
+export function setOwner(g, p, to) {
   const from = g.owner[p];
   g.owner[p] = to; delete g.siege[p];
   if (g.c[to]) g.c[to].alive = true;

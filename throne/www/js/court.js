@@ -478,7 +478,7 @@ const AG = [
       { t: _t("Ağalarını tek tek kazan"), need: ["siyasi", 30], cost: 20, fx: g => { g.court.ulufeT = g.turn; fx.mor(g, 0.08); fx.unrest(g, -0.02); return _t("Ağalar konaklarına davet edildi, birer kese aldılar. Ocak sakinleşti — yarı fiyatına."); } },
       { t: _t("Reddet: hazine boş"), chance: 0.5, fx: (g, ok) => { if (ok) { fx.unrest(g, 0.03); return _t("Yeniçeriler söylendi ama kazan kaldırmadılar. Bu sefer."); } fx.unrest(g, 0.1, 12); fx.mor(g, -0.15); fx.gold(g, -30); return _t("Kazanlar kalktı! Atmeydanı'nda toplanan yeniçeriler iki vezirin konağını yağmaladı. Sonunda yine ödendi — fazlasıyla."); } },
     ] },
-  { id: "dolukasa", rep: 36, cond: g => g.court.sehzade && g.c.osm.gold > incomeBase(g, "osm") * 26, t: _t("Taşan kasa"), who: ["sokollu"],
+  { id: "dolukasa", rep: 36, cond: g => g.court.sehzade && g.c.osm.gold > incomeBase(g, "osm") * 16, t: _t("Taşan kasa"), who: ["sokollu"],
     x: _t("Defterdar anahtarı uzattı: \"Kasalar doldu, padişahım. Yatan akçe her yıl biraz daha az ekmek alıyor.\""),
     ch: [
       { t: _t("Büyük bir kazıya yatır"), main: true, fx: g => KANCA.kazi(g) || (fx.pres(g, 6), fx.unrest(g, -0.05), g.c.osm.gold = Math.round(g.c.osm.gold * 0.7), _t("Parayla yollara çeşmeler yapıldı. Her birinin alnında senin tuğran var.")) },

@@ -8,6 +8,7 @@ import { sarnicVar, lanetVar } from "./yerebatan.js";
 import { casusVar, casusBedel } from "./casus.js";
 import { mahyaVar, mahyaBedel } from "./mahya.js";
 import { fisekVar, fisekBedel } from "./fisek.js";
+import { devranAcil } from "./devran.js";
 import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { income, upkeep, monthIdx } from "./realm.js";
@@ -29,6 +30,7 @@ export function ajanda(g) {
   const P = ensurePad(g), net = income(g, g.player) - upkeep(g, g.player);
   if (net < 0) acil.push({ i: "💰", t: k.gold > 0 ? _t`Hazine her ay ${Math.round(-net)} bin altın eriyor` : _t("Hazine boş ve açık veriyor"), act: "finance" });
   if (k.wars.length && !P.sefer && seferTargets(g).length && seferArmies(g).length) acil.push({ i: "⚔", t: _t("Savaş sürüyor ama sefer hedefi seçilmedi"), act: "sefer" });
+  { const d = devranAcil(g); if (d) acil.push({ i: "🚩", t: d, act: "sefer" }); }
   if (canConvene(g)) acil.push({ i: "⚖", t: _t("Divanda görülmeyi bekleyen dava var"), act: "mezalim" });
   if (C.nizam < 35) acil.push({ i: "📉", t: _t`Nizam düşük: ${Math.round(C.nizam)}`, act: "halk" });
   if (C.disiplin < 35) acil.push({ i: "🛡", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });

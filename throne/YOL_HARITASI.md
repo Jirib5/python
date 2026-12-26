@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
+- 2.46.0: Büyük İttifak ve ileri yılların dengesi.
 - 2.45.0: Her işin önünde kendi eşyası.
 - 2.44.0: Işık Yolu.
 - 2.43.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar.
