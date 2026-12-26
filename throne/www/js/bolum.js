@@ -9,8 +9,10 @@ let son = null;
 export function bolumle(y, s, sonra) {
   son = [y, s, sonra]; const r = y.querySelector(".im-r") || (y.querySelector(":scope > [data-bl]") ? y : null); if (!r) return;
   const eski = r.querySelector(":scope > .bl-c"); if (eski) eski.remove(); r.classList.remove("bl-r"); for (const k of r.children) k.classList.remove("bl-yok");
-  // yalnız "Defter" düğmesi taşıyan kutu yer kaplamasın: düğme resmin köşesine çıkar
-  const sol = y.querySelector(".im-l"); if (sol && !sol.querySelector(".ks-ay")) { const d = r.querySelector(".ey-df"), k = d && d.closest(".al-k"); if (k && k.querySelectorAll("button").length === 1 && k.parentElement === r && k.children.length === 1) { const b = document.createElement("button"); b.type = "button"; b.className = "ks-ay ks-ks"; b.dataset.rw = d.dataset.rw; b.innerHTML = simgeSvg("kitap") + esc(_t("Defter")); sol.append(b); k.remove(); } }
+  // "Defter" bir iş değil, eski defterdir: her sayfada resmin aynı köşesinde küçük bir kitap olarak durur, asıl düğmelerle yarışmaz (2.65)
+  const sol = y.querySelector(".im-l"), d = sol && !sol.querySelector(".ks-ay") && [...r.querySelectorAll('.al-d[data-rw$="-tam"]')].find(q => q.textContent.trim() === _t("Defter"));
+  if (d) { const u = document.createElement("button"), ds = d.parentElement, k = d.closest(".al-k"); u.type = "button"; u.className = "ks-ay ks-ks"; u.dataset.rw = d.dataset.rw; u.innerHTML = simgeSvg("kitap") + esc(_t("Defter")); sol.append(u); d.remove(); if (ds !== r && !ds.children.length) ds.remove(); if (k && !k.children.length) k.remove(); }
+  { const u = sol && sol.querySelector(".ks-ay"); if (u) { u.classList.add("ks-ks"); u.setAttribute("aria-label", _t("Defter")); u.title = _t("Defter"); } }
   const L = []; for (const k of r.children) if (k.dataset.bl) { const q = L.find(q => q.ad === k.dataset.bl); if (q) q.k.push(k); else L.push({ ad: k.dataset.bl, ic: k.dataset.bi, k: [k] }); }
   if (L.length < 2 || innerWidth < innerHeight || y.scrollHeight <= y.clientHeight + 4) return;
   if (typeof SEC[s] === "string") SEC[s] = Math.max(0, L.findIndex(q => q.ad === SEC[s]));   // Bul ekranı sekmeyi adıyla ister

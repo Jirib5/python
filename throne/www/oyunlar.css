@@ -742,3 +742,6 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 #rw-nav .rn-b.geri{color:var(--gold-hi)}#rw-nav .rn-b.geri span:before{content:"‹ ";font-weight:700}
 /* 2.64 Yapılar: tek tek eserler */
 .esr-n{display:flex;justify-content:center;gap:7px;margin:2px 0 4px}.esr-n i{width:9px;height:9px;border-radius:50%;background:rgba(255,240,210,.2)}.esr-n i.bit{background:#6fbf7a}.esr-n i.is{background:#f0c860}.esr-n i.on{box-shadow:0 0 0 2px #2a0710,0 0 0 4px var(--gold-hi)}.esr .im-l canvas{touch-action:manipulation}
+/* 2.65 Defter: her sayfada resmin sağ üst köşesinde, yalnız kitap */
+.im-l > .ks-ay.ks-ks{left:auto;right:8px;top:8px;transform:none;width:44px;height:44px;min-height:44px;padding:0;gap:0;border-radius:50%;font-size:0;justify-content:center}.im-l > .ks-ay.ks-ks .sm{width:22px;height:22px;margin:0}
+.im-l > #ks-cv ~ .ks-ay.ks-ks{right:auto;left:50%;transform:translateX(-50%)}

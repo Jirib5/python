@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.65.0: Defter her sayfada köşede küçük bir kitap.
 - 2.64.0: Yapılar sayfası ve sade karar düğmeleri.
 - 2.63.0: Divan: altı adam, sırayla ve vekâletle; yeni dava ekranı.
 - 2.62.0: Tahttaki gölge.

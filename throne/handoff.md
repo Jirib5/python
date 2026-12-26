@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.64.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.65.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.65.0 (lucid-dirac): 2.65.0: `bolum.js` `bolumle()` metni "Defter" olan `.al-d[data-rw$="-tam"]` düğmesini `.im-l` köşesine `.ks-ay.ks-ks` olarak taşır (aria-label ve title kalır); boş kalan kutuyu siler. Yeni sayfada `-tam` düğmesini olduğu gibi yazmak yeter.
 - 2.64.0 (lucid-dirac): 2.64.0: `eser.js` Yapılar sayfası (sayfa kimliği `eser`, komut `hassa`; eski pencere `hassa-tam`). Çizimler `CIZ` tablosunda, yeni `PROJ` satırı oraya da çizim ister. `pad.tas` son taş ayı (`eserTas`). `courtui.js` `etki()`: düğmede en büyük tek artı ve tek eksi. `myArmiesModal` içinde sefer ve teknoloji sekmesi yok.
 - 2.63.0 (lucid-dirac): 2.63.0: `isler.js` divan sayfasıdır (sayfa kimliği `isler`; `KAPI` listesi, yeni özellik oraya bir satır). `devlet` ve `ordu` sayfaları ona yönlenir; `komsu.js`, `devletHtml`, `orduHtml`, `gozdekiler` kalktı. `vekil.js` kişilerin sırayla açılması ve vekâlet (`g.court.el`, aylık `vekilMonth`; yeni otomatik iş `IS` tablosuna). `dava.js` mezalim sahnesini oynatır: `dava` alanı taşıyan sahne `showCourt` yerine ona gider (`davaBagla`), delil oyunu `delilAc` ile sürer. `sade.js` `seyrek()`: hayati olmayan ★ iki ayda bir; hayati alanlar `CAN`. Kazaskere vekâlet açıksa dava kendiliğinden gelmez.
 - 2.62.0 (lucid-dirac): 2.62.0: `golgevezir.js` (`g.court.gv = {s, e, son, kim, dur}`): `court.js` `donusKapi.golge` kancası her seçimde çağrılır (`donus.js` `donusKapi.yaz`ı zincirlemeden yazdığı için ayrı kanca); `courtui.js` gösterilen öğüdü `s.ogut`a yazar, ona uymak gölgeyi +0,22, uymamak −0,6 değiştirir. Eşikler 45/70/95, `ISLER.golge` ilk sırada; oyun `OYUN.golgev`, sonucu `golgevYaz`. Oyundan sonra 72 ay (yenilgide 48) gölge uzamaz. `golge: 2` olan sahnede sadrazam öğüdü gösterilmez. `kriz.js` `C.ey.e.anadolu` boşken yazmaz.
