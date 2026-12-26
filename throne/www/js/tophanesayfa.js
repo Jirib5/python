@@ -109,7 +109,7 @@ function serit(g, k, vurgu) {
 }
 function silahListe(g) {
   const S = ensureAt(g).sil, lv = kademe(g, "firin");
-  return `<div class="al-k sl">${serit(g, "firin", 0)}<ul>${SILAH.map(q => { const ok = S[q.id] != null, lk = ok ? null : silahLock(g, q.id), f = silahBedel(g, q.id), yok = g.c.osm.gold < f; return `<li class="${ok ? "ok" : lk ? "kilitli" : ""}"><img src="${silahResim(q.id)}" alt=""><span><b>${esc(q.n())}</b><small>${esc(q.d())}</small></span>${ok ? `<em>${simgeSvg("yildiz")}${esc(_t("Yapıldı"))}</em>` : lk ? `<em>${simgeSvg("kilit")}${esc(lv < q.f ? _t`Fırın ${q.f}` : lk)}</em>` : `<button type="button" class="al-d ana" data-rw="tf-ver" data-arg="silah:${q.id}"${yok ? " disabled" : ""}><b>${esc(_t("Yap"))}</b><u>${sayi(f)}</u></button>`}</li>`; }).join("")}</ul></div>`;
+  return `<div class="al-k sl">${serit(g, "firin", 0)}<ul>${SILAH.map(q => { const ok = S[q.id] != null, lk = ok ? null : silahLock(g, q.id), f = silahBedel(g, q.id), yok = g.c.osm.gold < f; return `<li class="${ok ? "ok" : lk ? "kilitli" : ""}"><img src="${silahResim(q.id)}" alt=""><span><b>${esc(q.n())}</b><small>${esc(q.d())}</small></span>${ok ? `<em>${simgeSvg("yildiz")}${esc(_t("Yapıldı"))}</em>` : lk ? `<em>${simgeSvg("kilit")}${esc(lv < q.f ? _t`Fırın ${q.f}` : lk)}</em>` : `<button type="button" class="al-d ana" data-rw="tf-ver" data-arg="silah:${q.id}"${yok ? " disabled" : ""}><b>${esc(_t("Yapılsın"))}</b><u>${sayi(f)}</u></button>`}</li>`; }).join("")}</ul></div>`;
 }
 export function tophaneSayfa(g) {
   const sl = U.sec === "silah", k = sl ? "top" : U.sec, X = TECH[k], T = g.court.tech, lv = T[k] || 0, ek = atolyeEksik(g, k), lk = techLock(g, k), mx = lv >= X.max, f = techCost(g, k), yok = g.c.osm.gold < f;

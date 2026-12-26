@@ -954,7 +954,7 @@ function renderUst() {
   const h = `<div class="su-ay">${esc(MONTHS_TR[G.m])}</div><div class="su-y"><b>${G.y}</b><span>${br ? "★ " + esc(_t("Karar bekliyor")) : esc(seasonLabel(G)) + (C.sehzade ? " · " + esc(_t`${reignYear(G)}. yıl`) : "")}</span></div>
     <div class="su-st">${st(_t("Nizam"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}</div>
     <i class="su-kir"></i>
-    <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${Math.abs(Math.round(net))}</em></button>
+    <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${fmtN(Math.abs(Math.round(net)))}</em></button>
     <div class="su-saat" role="timer" aria-label="${esc(_t("Saat"))}"><b></b><span></span></div>
     <button type="button" class="su-b" data-rw="menu" aria-label="${esc(_t("Menü"))}">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
     <div class="rn-bar"><i></i></div>`;

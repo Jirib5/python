@@ -480,7 +480,7 @@
 "f87f50462454": "The largest",
 "4f7c102996bb": "Foundry {}",
 "7b72734e40a0": "Weapons",
-"9e199f7662d8": "{} needs a bigger workshop first (level {}).",
+"9e199f7662d8": "First enlarge the workshop (level {1}): {0}",
 "44583441a44b": "{} is bigger, my Sultan. Now we can take on new work!",
 "838e172a3030": "The first one is for you, my Sultan. We hung it on the wall.",
 "9b86f9a07fea": "“Here is your seal, my Sultan.”",
@@ -502,5 +502,10 @@
 "9aa9d5bd4f27": "Three cups, one seal",
 "7a7e91225760": "The seal is yours again",
 "b194b347cfd1": "The Grand Vizier kept the seal",
-"36a36d565008": "Solak archer"
+"36a36d565008": "Solak archer",
+"d6fc99af672d": "The foundry",
+"6b84feea1d9c": "The slipway",
+"6483c68ac064": "Make it",
+"e85d41faff6c": "Good, we kept our word: prestige +6, order +2",
+"dc82312dbdbf": "Never mind, we'll try again next year: prestige −3"
 }

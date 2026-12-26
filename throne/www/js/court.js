@@ -761,7 +761,7 @@ function niyetMonth(g, R) {
     else fx.pres(g, -3);
     const sd = C.sadr && pasha(g, C.sadr) ? C.sadr : null;
     R.events.push({ court: { bg: "divan", t: ok ? _t("Niyet tuttu") : _t("Niyet tutmadı"), x: NIYET[N.id].i + " " + NIYET[N.id].t(), who: [sd || "reisul"], ex: { [sd || "reisul"]: ok ? "mutlu" : "endiseli" },
-      ch: [{ t: ok ? _t("👑 +6 · ⚖ +2") : _t("👑 −3"), main: true }] } });
+      ch: [{ t: ok ? _t("Şükür, sözümüz yerini buldu: şan +6, nizam +2") : _t("Olsun, seneye yine deneriz: şan −3"), main: true }] } });
   }
   if (g.m === 0 && (!N || N.y !== g.y) && alivePashas(g).length) {
     // 1660'tan sonra (2.67) padişaha üç yılda bir sorulur; aradaki yılların niyetini sadrazam seçer, hesabı yine aralıkta görülür

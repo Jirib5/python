@@ -6,9 +6,9 @@ import { _t } from "./i18n.js";
 
 export const AT_MAX = 4;
 export const ATOLYE = {
-  firin: { n: () => _t("Fırın"), buyut: () => _t("Fırını büyüt"), sim: "cekic", bedel: [0, 10, 20, 34],
+  firin: { n: () => _t("Top fırını"), buyut: () => _t("Fırını büyüt"), sim: "cekic", bedel: [0, 10, 20, 34],
     kat: [() => _t("Küçük ocak"), () => _t("Çift körüklü fırın"), () => _t("Tunç fırını"), () => _t("Büyük dökümhane")] },
-  kizak: { n: () => _t("Kızak"), buyut: () => _t("Kızağı büyüt"), sim: "gemi", bedel: [0, 9, 18, 30],
+  kizak: { n: () => _t("Gemi kızağı"), buyut: () => _t("Kızağı büyüt"), sim: "gemi", bedel: [0, 9, 18, 30],
     kat: [() => _t("Kıyı kızağı"), () => _t("Kadırga kızağı"), () => _t("Kapalı göz"), () => _t("Büyük havuz")] },
   oda: { n: () => _t("Harita odası"), buyut: () => _t("Harita odasını büyüt"), sim: "harita", bedel: [0, 7, 14, 24],
     kat: [() => _t("Tek masa"), () => _t("Kâtip odası"), () => _t("Pusula odası"), () => _t("Coğrafya dairesi")] },
