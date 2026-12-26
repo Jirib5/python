@@ -24,9 +24,10 @@ const DEF_L = ["Sarı", "Kara", "Köse", "İnce", "Muhasebecizade", "Ruznamçeci
 const NIS_L = ["Kâtipzade", "Tuğracı", "Hattat", "Divitdarzade", "Vakanüvis", "Kalemî", "Nakkaşzade", "Müneccimzade", "Küçük", "Edirneli"];
 const VAL_L = ["Kara", "Deli", "Topal", "Sarı", "Uzun", "Koca", "Köse", "Gürcü", "Boşnak", "Arnavud", "Çerkes", "Abaza", "Silahdar", "Kapıcıbaşızade", "Bıyıklı", "Çelik", "Derviş", "Sofu", "Hırvat", "Kethüda"];
 const VAL = ["Murtaza", "Hasan", "Yusuf", "İbrahim", "Ali", "Mustafa", "Ahmed", "Hüseyin", "Siyavuş", "Osman", "İsmail", "Ömer", "Abdi", "Şaban", "Receb", "Numan", "Salih", "Halil", "Kaplan", "Haydar"];
-const KUR = { def: [DEF_L, HALK, " Efendi"], nis: [NIS_L, HALK, " Çelebi"], kaz: [ILM_L, ILM, " Efendi"], vali: [VAL_L, VAL, " Paşa"] };
+const REIS_L = ["Kara", "Deli", "Uzun", "Köse", "Topal", "Kör", "Çolak", "Arap", "Kuzgun", "Yağmur", "Katırcı", "Gümüş", "Bozoklu", "Tokatlı"];
+const KUR = { reis: [REIS_L, HALK, ""], def: [DEF_L, HALK, " Efendi"], nis: [NIS_L, HALK, " Çelebi"], kaz: [ILM_L, ILM, " Efendi"], vali: [VAL_L, VAL, " Paşa"] };
 
-// k: def · nis · kaz · vali; used: şu an görevde ya da listede olanlar
+// k: def · nis · kaz · vali · reis; used: şu an görevde ya da listede olanlar
 export function kisiAdi(k, used = []) {
   const [L, A, son] = KUR[k]; let n = "";
   for (let i = 0; i < 40; i++) { const l = pick(L), a = pick(A); if (l === a || (i < 30 && used.some(u => u.startsWith(l + " ")))) continue; n = l + " " + a + son; if (!used.includes(n)) break; }

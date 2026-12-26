@@ -172,7 +172,7 @@ function mufettisScene(g, id) {
   const bribed = roll((100 - x.v.dur) / 260);
   x.seen = now + 12; x.bribed = bribed ? 1 : 0;
   const r = reported(g, id);
-  const show = k => `${KN[k]()} ${r[k]}`;
+  const show = k => `${KN[k]()} ${Math.round(r[k])}`;
   const corrupt = !bribed && x.v.dur < 45;
   return { bg: "divan", t: _t`Müfettişin defteri: ${nm}`, ...kis(g, "mufettis"), nes: "rulo",
     x: _t`Müfettiş ${ek(nm, "den")} döndü ve defterini açtı: ${KEYS.map(show).join(" · ")}.` + " " + (bribed ? _t("Defter temiz; vali hakkında tek kötü söz yok. Müfettiş yeni bir kürk giymiş.") : corrupt ? _t`Defterde valinin kâtiplerinin kayda geçmeyen salgınları, el konan tımarlar var. ${unvan(x.v.nm)} keseyi doldurmuş.` : _t`Defter valinin arzıyla aşağı yukarı aynı. ${unvan(x.v.nm)} eyaleti dürüstçe yönetiyor.`),
