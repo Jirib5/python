@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.62.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.63.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.63.0 (lucid-dirac): 2.63.0: `isler.js` divan sayfasıdır (sayfa kimliği `isler`; `KAPI` listesi, yeni özellik oraya bir satır). `devlet` ve `ordu` sayfaları ona yönlenir; `komsu.js`, `devletHtml`, `orduHtml`, `gozdekiler` kalktı. `vekil.js` kişilerin sırayla açılması ve vekâlet (`g.court.el`, aylık `vekilMonth`; yeni otomatik iş `IS` tablosuna). `dava.js` mezalim sahnesini oynatır: `dava` alanı taşıyan sahne `showCourt` yerine ona gider (`davaBagla`), delil oyunu `delilAc` ile sürer. `sade.js` `seyrek()`: hayati olmayan ★ iki ayda bir; hayati alanlar `CAN`. Kazaskere vekâlet açıksa dava kendiliğinden gelmez.
 - 2.62.0 (lucid-dirac): 2.62.0: `golgevezir.js` (`g.court.gv = {s, e, son, kim, dur}`): `court.js` `donusKapi.golge` kancası her seçimde çağrılır (`donus.js` `donusKapi.yaz`ı zincirlemeden yazdığı için ayrı kanca); `courtui.js` gösterilen öğüdü `s.ogut`a yazar, ona uymak gölgeyi +0,22, uymamak −0,6 değiştirir. Eşikler 45/70/95, `ISLER.golge` ilk sırada; oyun `OYUN.golgev`, sonucu `golgevYaz`. Oyundan sonra 72 ay (yenilgide 48) gölge uzamaz. `golge: 2` olan sahnede sadrazam öğüdü gösterilmez. `kriz.js` `C.ey.e.anadolu` boşken yazmaz.
 - 2.61.1 (lucid-dirac): 2.61.1: `#co-serit` yatay kısa ekranda `bottom/left` ile konumlanır (`seritAlt`), `#toasts` tam ekran konuşmada 32vw soldan 33vw genişlikte; `karamektup.js` `ac` o günün `soylendi` damgasını vurur.
 - 2.61.0 (lucid-dirac): 2.61.0: `ilkgece.js` (`ilkGece(bitti)`, `#igc`, kayda yazmaz) `intro.js` akışında ad seçimi ile kayan yazı arasına girer; testlerde `#igc-gec` ile geçilir. `devran.js` savaş evresi (st 3) `makePeace` ile kendini kapatır (düşman başına 2 şehir, toplam 3, en çok 20 ay). `son.js` `sonBul` toprak sınırı: nizam 70 ve üstünde -10 - yıl/5, altında -5 - yıl/10.

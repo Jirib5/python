@@ -50,12 +50,16 @@ export const topBagla = f => { topKanca = f; };   // kuşatma topu: seçim { top
 let oyunKanca = null;
 export const oyunBagla = f => { oyunKanca = f; };   // karardan açılan tam ekran oyun: seçim { oyun: ad }
 let delilKanca = null;
+let davaKanca = null;
+export const davaBagla = f => { davaKanca = f; };   // dava sahnesi (dava.js): { dava: dava kaydı } taşıyan sahne uzun metin yerine iki kişilik oyun olur
+export const delilAc = (id, f) => delilKanca ? delilKanca(id, f) : f(null);
 export const delilBagla = f => { delilKanca = f; };   // dava delili: seçim { delil: dava türü }; dönen true/false zarın yerine geçer, null zara bırakır
 let kacisKanca = null;
 export const kacisBagla = f => { kacisKanca = f; };   // damlardan kaçış: seçim { kacis: 1 }
 let zehirKanca = null;
 export const zehirBagla = f => { zehirKanca = f; };   // zehirli sofra: seçim { zehir: tertibin başı }; ölüm dönerse saltanat biter
 export function showCourt(scene, g, done, secim = null) {
+  if (scene.dava && davaKanca) { gordu(g, scene); return davaKanca(scene, g, done); }
   ensureDom();
   clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin

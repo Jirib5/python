@@ -14,7 +14,6 @@ import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { income, upkeep, monthIdx } from "./realm.js";
 import { TECH } from "./devlet.js";
-import { canConvene } from "./adalet.js";
 import { alivePashas, whoName, techLock, techCost, reignMonths } from "./court.js";
 import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
 import { vazifeList } from "./vazife.js";
@@ -33,7 +32,6 @@ export function ajanda(g) {
   if (k.wars.length && !P.sefer && seferTargets(g).length && seferArmies(g).length) acil.push({ i: "⚔", t: _t("Savaş sürüyor ama sefer hedefi seçilmedi"), act: "sefer" });
   { const d = golgeAcil(g); if (d) acil.push({ i: "👁", t: d, act: "court-tam" }); }
   { const d = devranAcil(g); if (d) acil.push({ i: "🚩", t: d, act: "sefer" }); }
-  if (canConvene(g)) acil.push({ i: "⚖", t: _t("Divanda görülmeyi bekleyen dava var"), act: "mezalim" });
   if (C.nizam < 35) acil.push({ i: "📉", t: _t`Nizam düşük: ${Math.round(C.nizam)}`, act: "halk" });
   if (C.disiplin < 35) acil.push({ i: "🛡", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });
   if (k.unrest > 0.25) acil.push({ i: "🔥", t: _t("Taşrada huzursuzluk büyüyor"), act: "eyalet" });

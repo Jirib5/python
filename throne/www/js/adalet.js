@@ -336,6 +336,7 @@ function verdict(g, cs, o, known) {
   return { text: o.r + "\n\n" + tail };
 }
 const optList = (g, cs, known) => cs.o.map(o => ({ t: o.t, need: o.need, vezir: known && o.side === cs.truth, cost: o.gold && o.gold < 0 ? -o.gold : 0, fx: g => verdict(g, cs, o, known) }));
+export const davaSecim = (g, cs) => [...cs.o.map((o, i) => ({ ...optList(g, cs, true)[i], dava: o.side })), { ...reject(), dava: "kadi" }];   // dava.js
 const reject = () => ({ t: _t("Davayı kadıya havale et"), fx: g => { const A = ensureAdl(g); A.v = clamp(A.v - 1, 0, 100); g.court.rusvet = clamp(g.court.rusvet + 0.5, 0, 100); return _t("Taraflar kadının kapısına gönderildi. Orada kimin kesesi ağırsa onun sözü geçer, derler."); } });
 
 export function mezalimScene(g) {
@@ -352,7 +353,7 @@ export function mezalimScene(g) {
   const known = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: cs.truth === "a" ? cs.pa : cs.pb, adv: [["kazasker", cs.kadi]], ch: optList(g, cs, true) };
   const fog = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: _t("Şahitler birbirini tutmadı, defterler eksik çıktı. Gerçek bulanık kaldı; hükmü yine de sen vereceksin."), adv: [["kazasker", cs.kadi]], ch: [...optList(g, cs, false), reject()] };
   return {
-    bg: "divan", t: _t("Divan-ı Mezalim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1,
+    bg: "divan", t: _t("Divan-ı Mezalim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1, dava: cs,
     x: cs.x, adv: [[cs.ia, cs.la || _t("Hakkımı ancak padişahım verir!")], [cs.ib, cs.lb || _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
     ch: [
       { t: cs.probe, chance, main: true, delil: cs.id, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
@@ -418,9 +419,9 @@ export function adaletMonth(g, R) {
   // sıradaki mezalim divanı: ay başında en çok bir sahne daha
   const courtEvs = R.events.filter(e => e.court).length;
   const seferde = g.armies.some(a => a.o === g.player && a.gen === "sultan");   // padişah ordudaysa divan dönüşü bekler
-  if (now >= A.next && courtEvs < 2 && !seferde) {
+  if (now >= A.next && courtEvs < 2 && !seferde && !(C.el && C.el.oto.halk)) {   // kazaskere vekâlet verildiyse dava kendiliğinden gelmez (vekil.js)
     const sc = mezalimScene(g);
-    A.next = now + 2 + Math.floor(rnd(0, 2));
+    A.next = now + 12 + Math.floor(rnd(0, 7));   // davalara kadılar bakar; padişahın önüne yılda bir gelir (2.63)
     if (sc) R.events.push({ court: sc });
   }
 }
@@ -446,7 +447,7 @@ export function ihsan(g, k) {
   return { text: _t`Kese dağıtıldı: ${LAYERS.find(q => q[0] === k)[1]} sevindi, ötekiler biraz kıskandı.` };
 }
 export const canConvene = g => { const A = ensureAdl(g); return !!A && monthIdx(g) - A.last >= 1; };
-export function conveneNow(g) { const A = ensureAdl(g); if (!canConvene(g)) return null; A.next = monthIdx(g) + 3; return mezalimScene(g); }
+export function conveneNow(g) { const A = ensureAdl(g); if (!canConvene(g)) return null; A.next = monthIdx(g) + 12; return mezalimScene(g); }
 
 // ---------- pencere
 const KATSIM = { reaya: "basak", esnaf: "kese", ulema: "kitap", asker: "kalkan", saray: "tac" };

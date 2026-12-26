@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.63.0: Divan: altı adam, sırayla ve vekâletle; yeni dava ekranı
+
+- **Divan:** sekiz sekme dörde indi: Bugün, Saray, Harita, Divan. Bütün işler divandaki altı adamdadır. Birine dokununca öne çıkar, tek cümleyle ne gerektiğini söyler. Her özellik yalnız bir yerdedir; hiçbiri silinmedi.
+- **Sırayla gelirler:** yeni padişahın önünde önce Defterdar durur, ötekiler iki ayda bir gelir. İstersen dokunup hemen çağırırsın. Her adam da işlerini teker teker gösterir.
+- **Küçük işleri sen hallet:** her adamda bir anahtar var. Açıkken borcu öder, çarşıyı denetler, talim yaptırır, davaları kadılara bırakır.
+- **Yeni dava ekranı:** iki kişi, iki kısa söz. Yüzlerine dokunup kimin yalan söylediğini bulursun, gerçek hemen söylenir. Puan hesabı görünmez.
+- **Bugün:** önünde hep tek iş durur. Önemsiz kararlar iki ayda birden sık gelmez, fazlasını sadrazam görür.
+
 ## 2.62.0: Tahttaki gölge
 
 - **Tahttaki gölge.** Altın düğme çoğu zaman sadrazamın öğüdüdür. Hep ona uyarsan gölgesi uzar: önce arzlar onun konağına gider, sonra sarayda ikinci bir mühür çıkar, en sonunda bir gece yarısı tahtta biri oturur ve senin sesinle konuşur. Kendi kararını veren padişahın sadrazamı haddini bilir.
