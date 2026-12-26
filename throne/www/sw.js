@@ -1,5 +1,5 @@
 // Basit çevrimdışı önbellek: oyun bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = "throne-2.42.0";
+const CACHE = "throne-2.43.0";
 const FILES = [
   "./", "./index.html", "./style.css", "./oyunlar.css", "./simge.woff2", "./manifest.json", "./icons/icon.svg",
   "./js/main.js", "./js/yukle.js", "./js/akici.js", "./js/katla.js", "./js/kimdir.js", "./js/yabanci.js", "./js/kimvar.js", "./js/akanyazi.js", "./js/ek.js", "./js/elde.js", "./js/sozsure.js", "./js/tahtses.js", "./js/aksam.js", "./js/simgesoz.js", "./js/miks.js", "./js/tini.js", "./js/doku.js", "./js/seslendir.js", "./js/calgi.js", "./js/titresim.js", "./js/masa.js", "./js/satranc.js", "./js/mangala.js", "./js/perde.js", "./js/perdeesya.js", "./js/perdesoz.js", "./js/config.js", "./js/util.js", "./js/state.js", "./js/sim.js", "./js/ui.js", "./js/heybe.js", "./js/adalet.js", "./js/harem.js", "./js/ocak.js", "./js/mevsim.js", "./js/elci.js", "./js/art.js", "./js/scenes.js",

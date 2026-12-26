@@ -23,7 +23,7 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 2.42.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar
+## 2.43.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar
 
 - **Aynı sahne aynı sözle dönmez (tazelik):** daha önce karara bağladığın iş yakın zamanda aynen gelirse sadrazam onu eski buyruğunla görür, ay haberlerinde tek satırla bildirir. Sakin kalan aya kapıdan yeni biri gelir: 36 ziyaretçi, 36 dert ve 20 son söz her seferinde başka türlü birleşir; 24 sahnede paşaların ve şehirlerin gerçek adları geçer.
 - **Büyük dertlerin yeni yüzleri:** yangın, deprem, sahte akçe, casus, basılan kervan, taşan kasa ve hastalık her gelişinde başka bir hikâye. Bayramlaşma, kafesin ardı ve Cuma selamlığına da yeni hâller; sancaktaki şehzadeden on yeni mektup.

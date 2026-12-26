@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.42.0 (funny-archimedes; lucid-dirac 2.41.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.43.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,7 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
-- 2.42.0 (funny-archimedes): `tazelik.js` tekrar eden sahneyi sadrazama bırakır (`buyruk`: eski seçim, pahalı/riskli/kilitli seçenek asla); büyük karar olan sahneye `sor: 1` yaz, hep sorulur. `yuzler.js`/`yuzler2.js` afet ve törenlerin yeni yüzleri + `YILBASI`; `kapihalki.js` kapıya gelenler; `donus.js` geri dönen kararlar; `annesohbet.js`/`annesofra.js` annenin sohbetleri; `cag2.js`, `yaradilis.js`, `gizliyer.js`, `defter.js` 1622 sonrası ve padişah huyları; `adlar.js` devrine göre adlar (`kisiAdi`, `ilimAdi`, `seyhAday`), yeni kişi adı elle yazılmaz oradan alınır.
+- 2.43.0 (funny-archimedes): `tazelik.js` tekrar eden sahneyi sadrazama bırakır (`buyruk`: eski seçim, pahalı/riskli/kilitli seçenek asla); büyük karar olan sahneye `sor: 1` yaz, hep sorulur. `yuzler.js`/`yuzler2.js` afet ve törenlerin yeni yüzleri + `YILBASI`; `kapihalki.js` kapıya gelenler; `donus.js` geri dönen kararlar; `annesohbet.js`/`annesofra.js` annenin sohbetleri; `cag2.js`, `yaradilis.js`, `gizliyer.js`, `defter.js` 1622 sonrası ve padişah huyları; `adlar.js` devrine göre adlar (`kisiAdi`, `ilimAdi`, `seyhAday`), yeni kişi adı elle yazılmaz oradan alınır.
 - 2.41.0 (lucid-dirac): 2.41.0: `ui.js` `carsi()`: `mallar` süzgeci, `.raf` (kutular `.raf-k`, seçim `R.mal`, eylem `mal`) ve seçilen malın tek kartı `.raf-p`; çarşı, ahır ve sandık görünümü aynı `tezgah`ı kullanır. `.crs` küçük ekranda başlığı alta alır; dikeyde kart ekranın altına yapışır.
 - 2.40.0 (lucid-dirac): 2.40.0: `ui.js` `aile()` portre duvarı (`.ehl`, seçim `R.ehil`, eylem `ehil`), `ozellik()` hüner halkası (`.hnr`, seçim `R.huner`, eylem `info`; `R.openTraits` kalktı), zemini `hunerciz.js`. `taht.js` `tahtKart()` (`.dkk`, `hooks.tahtKart`); `taht` eylemi yol adını alır. `.yt-gizli` başlığı yatay telefonda yalnız ekran okuyucuya bırakır.
 - 2.39.0 (lucid-dirac): 2.39.0: yatay (≤520 px) ekranda `#story.dlg-play` sürerken `#scene` tek sütundur, panelden yalnız `#sc-cik` görünür (oyunlar.css sonu; `.realm-on`, `.asking`, `.mg` dışında). `groom.js` `yanlar()` sahnenin kenarını aynalayıp boş yanlara çizer.
