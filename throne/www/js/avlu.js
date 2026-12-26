@@ -45,7 +45,7 @@ export function yakOdak() { if (Y.z > 1.02) Y.git = { z: 1, x: 0, y: 0 }; }
 export function avluBirak(vx = 0) {
   const k = A.kay; if (!k) return null; const y = Math.abs(k) > Y.w * 0.2 || (Math.abs(k) > 24 && Math.abs(vx) > 420) ? -Math.sign(k) : 0, i = clamp(A.i + y, 0, AVLU.length - 1); A.pos = A.i - k / Y.w; A.kay = 0; return i === A.i ? null : avluIlk(i, A.kilit);
 }
-export const avluIlk = (i, kilit) => { const L = [...AVLU[i].on.slice(1), AVLU[i].on[0], ...AVLU[i].arka]; return L.find(id => !kilit || !kilit.has(id)) || L[0]; };
+export const avluIlk = i => AVLU[i].on[1] || AVLU[i].on[0];
 function adim(sec) {
   const now = performance.now(), dt = Math.min(0.05, (now - Y.son) / 1000); Y.son = now; A.i = avluNo(sec); if (A.ilk || azHareket()) { A.pos = A.i; A.ilk = false; } if (!A.kay) { A.pos += (A.i - A.pos) * (1 - Math.exp(-dt * 9)); if (Math.abs(A.i - A.pos) < 0.002) A.pos = A.i; }
   if (Y.git) { const G = Y.git, k = 1 - Math.exp(-dt * 11); for (const q of ["z", "x", "y"]) Y[q] += (G[q] - Y[q]) * k; if (Math.abs(G.z - Y.z) < 0.004 && Math.abs(G.x - Y.x) + Math.abs(G.y - Y.y) < 1) { Object.assign(Y, G); Y.git = null; } }
@@ -106,11 +106,11 @@ const isik = (c, x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0,
 const YAZI = "Spectral, Georgia, serif";
 // levha: simge, ad, altında işi; seçiliyse altın
 function levha(c, k, w, o, kp, sec) {
-  const Ha = HALLS.find(x => x.id === k.id), fs = A.fs, ay = kp && o.kilit && o.kilit.has(k.id) && o.ay ? o.ay(k.id) : 0, alt = kp ? ay ? _t`${ay} ay sonra` : _t("Kurulabilir") : isAdi(k.id); let f1 = fs, f2 = Math.max(10.5, fs * 0.82); const en = k.w - 6; let ic = fs * 1.9;
+  const Ha = HALLS.find(x => x.id === k.id), fs = A.fs, alt = kp ? _t("Kurulabilir") : isAdi(k.id); let f1 = fs, f2 = Math.max(10.5, fs * 0.82); const en = k.w - 6; let ic = fs * 1.9;
   c.font = `700 ${f1}px ${YAZI}`; let w1 = c.measureText(Ha.n()).width; c.font = `600 ${f2}px ${YAZI}`; let w2 = c.measureText(alt).width; let yer = en - ic - 14; const dar = Math.max(w1, w2) * 0.86 > yer; if (dar) { ic = 0; yer = en - 8; } if (w1 > yer) { f1 *= yer / w1; w1 = yer; } if (w2 > yer) { f2 *= yer / w2; w2 = yer; }
   const lw = ic + Math.max(w1, w2) + (dar ? 8 : 14), tx = dar ? 4 : ic + 7, lh = k.lv - 2, x = clamp(k.x + k.w / 2 - lw / 2, 3, w - lw - 3), y = k.f + 5;
   c.fillStyle = sec ? "#f0c868" : kp ? "rgba(38,28,44,.9)" : "rgba(44,10,18,.94)"; rr(c, x, y, lw, lh, 9); c.fill(); c.strokeStyle = sec ? "#fff0c0" : kp ? "#8a7a90" : "#d8a848"; c.lineWidth = 1.4; c.stroke();
-  const kl = sec ? "#3a0c12" : kp ? "#b8aec0" : "#ffe9b0"; if (sec && !dar) { c.fillStyle = "#5a1420"; c.beginPath(); c.arc(x + ic / 2 + 3, y + lh / 2, ic * 0.46, 0, TAU); c.fill(); } if (!dar) simgeCiz(c, kp && ay ? "kilit" : kp ? "cekic" : IS[k.id][0], x + ic / 2 + 3, y + lh / 2, ic * (sec ? 0.62 : 0.78), kp ? "#d8cce0" : "#ffe9b0");
+  const kl = sec ? "#3a0c12" : kp ? "#b8aec0" : "#ffe9b0"; if (sec && !dar) { c.fillStyle = "#5a1420"; c.beginPath(); c.arc(x + ic / 2 + 3, y + lh / 2, ic * 0.46, 0, TAU); c.fill(); } if (!dar) simgeCiz(c, kp ? "cekic" : IS[k.id][0], x + ic / 2 + 3, y + lh / 2, ic * (sec ? 0.62 : 0.78), kp ? "#d8cce0" : "#ffe9b0");
   c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = kl; c.font = `700 ${f1}px ${YAZI}`; c.fillText(Ha.n(), x + tx, y + lh * 0.32); c.font = `600 ${f2}px ${YAZI}`; c.fillStyle = sec ? "#5a1420" : kp ? "#a89cb4" : "#eebf6a"; c.fillText(alt, x + tx, y + lh * 0.73);
 }
 function uyariCiz(c, k, B, t) {
@@ -157,12 +157,12 @@ function tablo(c, a, w, h, o, L, ac) {
   for (const k of L) levha(c, k, w, o, A.kilit.has(k.id), ac && o.sec === k.id); if (o.badges) for (const k of L) if (o.badges[k.id]) uyariCiz(c, k, o.badges[k.id], t);
   if (ac && o.soz) o.soz(c, t, { w, h, fs: A.fs });
 }
-// o: { t, k, hover, sec, badges, season, war, men, ships, gold, nizam, col, cult, pad, dr, kilit, ay, nightText, mevsimYeni, savrul, yuru }
+// o: { t, k, hover, sec, badges, season, war, men, ships, gold, nizam, col, cult, pad, dr, nightText, mevsimYeni, savrul, yuru }
 export function avluCiz(c, w, h, o) {
-  Y.w = w; Y.h = h; adim(o.sec); if (azHareket()) o = { ...o, t: 1.7 }; const DR = o.dr || {}; A.kilit = new Set(HALLS.filter(x => (x.lock && DR[x.id] !== 1) || (o.kilit && o.kilit.has(x.id))).map(x => x.id));
+  Y.w = w; Y.h = h; adim(o.sec); if (azHareket()) o = { ...o, t: 1.7 }; const DR = o.dr || {}; A.kilit = new Set(HALLS.filter(x => x.lock && DR[x.id] !== 1).map(x => x.id));
   const pos = clamp(A.kay ? A.i - A.kay / w : A.pos, -0.12, AVLU.length - 0.88); c.fillStyle = "#1c0810"; c.fillRect(0, 0, w, h); c.save(); c.translate(Y.x, Y.y); c.scale(Y.z, Y.z);
   for (let i = 0; i < AVLU.length; i++) { const d = i - pos; if (Math.abs(d) > 0.997 && d) continue; const L = dizi(AVLU[i], w, h); if (i === A.i) A.kutu = L; c.save(); c.translate(d * w, 0); c.beginPath(); c.rect(0, 0, w, h); c.clip(); tablo(c, AVLU[i], w, h, o, L, i === A.i); c.restore(); } c.restore();
   ayGecisi(c, w, h, o);
 }
 // üstteki dört sekme; uyarısı olan avluda kırmızı nokta
-export const avluSekme = (sec, kilit, uyar = {}) => AVLU.map((a, i) => { const L = [...a.arka, ...a.on], n = L.filter(id => uyar[id]).length, on = avluNo(sec) === i; return `<button type="button" role="tab" aria-selected="${on}" class="${on ? "on" : ""}" data-sec="${on ? sec : avluIlk(i, kilit)}">${simgeSvg(a.sm)}<span>${esc(a.ad())}</span>${n ? `<em>${n}</em>` : ""}</button>`; }).join("");
+export const avluSekme = (sec, uyar = {}) => AVLU.map((a, i) => { const L = [...a.arka, ...a.on], n = L.filter(id => uyar[id]).length, on = avluNo(sec) === i; return `<button type="button" role="tab" aria-selected="${on}" class="${on ? "on" : ""}" data-sec="${on ? sec : avluIlk(i)}">${simgeSvg(a.sm)}<span>${esc(a.ad())}</span>${n ? `<em>${n}</em>` : ""}</button>`; }).join("");

@@ -1,34 +1,13 @@
 // Saltanatın sonu ve gelişen saray (madde 30, 31, 33, 41):
-//  daireler yıllar içinde açılır, büyük harcamada Defterdar uyarır, her saltanat ayrı bir sonla ve paylaşılabilir kartla biter.
+//  büyük harcamada Defterdar uyarır, her saltanat ayrı bir sonla ve paylaşılabilir kartla biter.
 import { _t } from "./i18n.js";
-import { monthIdx } from "./realm.js";
 import { reignMonths, devirToprak, devirSavas } from "./court.js";
-import { HALLS } from "./sarayview.js";
 import { drawTalker } from "./talker.js";
 import { sonTablo } from "./sontablo.js";
 import { azHareket } from "./canli.js";
 import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
-import { callout, calloutOpen } from "./callout.js";
 import { esc } from "./util.js";
 import { sound } from "./audio.js";
-import { toast } from "./ui.js";
-
-// ---------- 30: daireler yıllara yayılır. Bir iş çıkarsa (dava, savaş, gemi) daire vaktinden önce açılır.
-const AY = { selam: 2, adalet: 4, arz: 6, matbah: 8, saadet: 10, enderun: 13, ocak: 16, cebehane: 20, tersane: 24, hassa: 28, imar: 32, humayun: 38 };
-export function kapaliDaire(g, B = {}) {
-  const C = g.court, K = new Set(); if (!C || !C.sehzade) return K;
-  const m = reignMonths(g);
-  if (!C.acik) { C.acik = {}; if (m > 3) for (const id in AY) C.acik[id] = 1; }   // eski kayıtta hepsi açık kalır
-  const sav = g.c.osm.wars.length > 0;
-  for (const id in AY) { if (C.acik[id]) continue; if (m >= AY[id] || B[id] || (sav && /selam|cebehane|tersane/.test(id))) { C.acik[id] = 1; (C.acSira ||= []).push(id); } else K.add(id); }
-  return K;
-}
-export function daireAy(g, id) { return Math.max(1, (AY[id] || 0) - reignMonths(g)); }
-export function daireDuyur(g) {   // açılan daire tek tek duyurulur
-  const C = g.court; if (!C || !C.acSira || !C.acSira.length || calloutOpen() || !document.getElementById("modal").hidden) return;
-  const H = HALLS.find(h => h.id === C.acSira[0]); C.acSira.shift(); if (!H) return;
-  toast("🔓 " + H.n() + " " + _t("açıldı"), 3200);
-}
 
 // ---------- 31: hazinenin yarısından çoğunu isteyen düğme önce sorar
 export function masrafBekcisi(getG) {

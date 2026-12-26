@@ -21,7 +21,6 @@ import { avSay, AV_SAY } from "./avluan.js";
 import { evSay, EV_SAY } from "./evan.js";
 import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
-import { daireAy } from "./son.js";
 import { rehberKart } from "./sarayrehber.js";
 import { karoVar, karoHtml, karoMini } from "./karo.js";
 import { vazifeBagis } from "./vazife.js";
@@ -145,11 +144,11 @@ export function gorevHtml(g) {
       <div class="sln-a"><span><b>${esc(_t("Hatıra sandığı"))}</b> ${ht[0]}/${ht[1]}</span>${git("hatira", _t("Aç"))}<u class="pip"><i style="width:${Math.max(3, Math.round(ht[0] / ht[1] * 100))}%"></i></u></div></div>${defterHtml(g)}</div>`);
 }
 // Saray haritasının sağ paneli: seçili dairenin adı, bir cümlesi, düğmesi; altında bütün daireler
-export function sarayYan(g, id, kapaliSet, uyar = {}) {
-  const H = HALLS.find(h => h.id === id) || HALLS[0], kp = kapaliSet && kapaliSet.has(H.id), a = hallInfo(H).replace(/^[^:]{2,60}:\s*(.)/, (m, h) => h.toLocaleUpperCase()).split(/(?<=\.)\s/)[0];
-  const ih = !kp && ihsanVar(H.id), kal = ih ? ihsanKalan(g, H.id) : 0, b = ih ? ihsanBedel(g) : 0;
-  return `<div class="sd-dp"><h2>${esc(H.n())}</h2><p class="sd-ne">${esc(isAdi(H.id))}</p>${daireSahne(H.id) ? `<div class="sd-dk"><canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas>${kp ? "" : `<button type="button" data-odk="${H.id}" aria-label="${esc(_t("Büyüt ve dokun"))}">${simgeSvg("goz")}<span>${sirSay(g)}/${sirTop()}</span></button>`}</div>` : ""}<p class="sd-bilgi">${esc(a)}</p>${kp ? `<p class="small">🔒 ${esc(_t`${daireAy(g, H.id)} ay`)}</p>` : uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
-    <button type="button" class="b main" data-daire="${H.id}">${esc(kp ? _t("Kapıyı aç") : _t("İçeri gir"))}</button>
+export function sarayYan(g, id, uyar = {}) {
+  const H = HALLS.find(h => h.id === id) || HALLS[0], a = hallInfo(H).replace(/^[^:]{2,60}:\s*(.)/, (m, h) => h.toLocaleUpperCase()).split(/(?<=\.)\s/)[0];
+  const ih = ihsanVar(H.id), kal = ih ? ihsanKalan(g, H.id) : 0, b = ih ? ihsanBedel(g) : 0;
+  return `<div class="sd-dp"><h2>${esc(H.n())}</h2><p class="sd-ne">${esc(isAdi(H.id))}</p>${daireSahne(H.id) ? `<div class="sd-dk"><canvas id="sd-daire" data-d="${H.id}" role="img" aria-label="${esc(a)}"></canvas><button type="button" data-odk="${H.id}" aria-label="${esc(_t("Büyüt ve dokun"))}">${simgeSvg("goz")}<span>${sirSay(g)}/${sirTop()}</span></button></div>` : ""}<p class="sd-bilgi">${esc(a)}</p>${uyar[H.id] && uyar[H.id].l ? `<p class="small warn">❗ ${esc(uyar[H.id].l)}</p>` : ""}
+    <button type="button" class="b main" data-daire="${H.id}">${esc(_t("İçeri gir"))}</button>
     ${ih ? `<div class="sd-ig"><button type="button" class="b" data-ihs="ihsan:${H.id}"${kal || g.c[g.player].gold < b ? " disabled" : ""}><i>🎁</i><span>${esc(_t("İhsan"))}<small>−${fmtN(b)}</small></span></button><button type="button" class="b" data-ihs="gazap:${H.id}"${kal ? " disabled" : ""}><i>⚡</i><span>${esc(_t("Gazap"))}</span></button></div>${kal ? `<p class="small">${esc(_t`${kal} ay sonra yine`)}</p>` : ""}` : ""}</div>`;
 }
 export const mevsimAdi = g => seasonLabel(g);

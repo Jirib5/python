@@ -47,7 +47,7 @@ import { dolapAc, dolapOn } from "./eskisir.js";
 import { yuzle } from "./yuzler.js";   // sık dönen işlerin yeni hâlleri
 import "./donus.js";   // yıllar sonra geri dönen kararlar
 import { kararAni, tarihAni, anlar, gecmisEkran } from "./gecmis.js";
-import { kapaliDaire, daireAy, daireDuyur, masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
+import { masrafBekcisi, sonKarti, sonBul, SONLAR } from "./son.js";
 import { gidisat, izMonth } from "./iz.js";
 import { gunMonth, gunHtml, gunAct } from "./gun.js";
 import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
@@ -431,7 +431,7 @@ function palaceBadges() {
 const yeniDuzen = () => document.documentElement.classList.contains("saltanat");
 function palaceTick(now) {
   if (U.anim) U.anim.k = Math.min(1, (now - U.anim.t0) / U.anim.dur);
-  if (!U.bdg || now - U.bdgT > 600) { U.bdg = palaceBadges(); U.bdgT = now; U.kpl = kapaliDaire(G, U.bdg); if (!U.busy) daireDuyur(G); }
+  if (!U.bdg || now - U.bdgT > 600) { U.bdg = palaceBadges(); U.bdgT = now; }
 }
 const ayBitti = now => { if (U.anim && U.anim.k >= 1) { const a = U.anim; U.anim = null; afterAnim(a); } };
 function drawPalaceNow(ctx, w, h, t, now) {
@@ -442,10 +442,10 @@ function drawPalaceNow(ctx, w, h, t, now) {
     mevsimYeni: U.mv ? ({ kis: _t("Kış geldi"), bahar: _t("Bahar geldi"), yaz: _t("Yaz geldi"), guz: _t("Güz geldi") })[seasonOf(G.m).id] : "",
     savrul: U.mv && !azHareket() ? Math.min(1, Math.max(0, (now - U.mv.at - 900) / 800)) * Math.max(0, 1 - Math.max(0, now - U.mv.at - 6500) / 2500) : 0,
     war: me.wars.length > 0, men: armyTotal(G, pl), ships: fleetTotal(G, pl), gold: me.gold, nizam: G.court ? G.court.nizam : null,
-    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, kilit: U.kpl, sec: U.daire, dokunus: U.dokunus, ay: id => daireAy(G, id),
+    col: L.col, cult: L.cult, nightText: dateStr(), pad: palaceExtras(), dr: G.court ? daireState(G) : {}, sec: U.daire, dokunus: U.dokunus,
     an: G.court && !U.anim ? (c, tt, W, av) => avCiz(c, tt, G, W, av, !flowBlocked()) : null, soz: avSoz,
   });
-  geceCiz(ctx, w, h, t, aksamIsigi(ctx, w, h) || 0, U.kpl);
+  geceCiz(ctx, w, h, t, aksamIsigi(ctx, w, h) || 0);
   ayBitti(now);
 }
 // Sahneye: süren ve biten yapılar, kızaktaki gemiler, ordunun ve donanmanın terkibi
@@ -596,10 +596,6 @@ function openHall(H) {
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
-  if (U.kpl && U.kpl.has(H.id)) {
-    const p = 10, ac = () => { G.c.osm.gold -= p; G.court.acik[H.id] = 1; U.kpl = null; U.bdg = null; sound("chime"); saveRealm(); renderAll(); openHall(H); };
-    modal(H.n(), _t`Bu dairenin kapısı ${daireAy(G, H.id)} ay sonra açılacak. Önce Divan, Hazine ve Harem'i tanı.`, [{ text: _t("Tamam"), main: true }, { text: _t`Şimdi açtır (${p} bin altın)`, disabled: G.c.osm.gold < p, reason: G.c.osm.gold < p ? _t("Hazine yetmiyor.") : "", fn: () => { closeModal(); ac(); } }]); return;
-  }
   if (H.lock && G.court) { openDaire(G, H.id, { onChange: () => { U.bdg = null; renderTop(); } }); return; }
   if (H.lock) { modal(H.n(), H.i() + "\n\n" + _t("Bu daire henüz kurulmadı; kapısı mühürlü. İleride açılacak."), [{ text: _t("Tamam"), main: true }]); return; }
   if (!G.court && (H.act === "hasoda" || H.act === "imar")) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
@@ -941,9 +937,9 @@ function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
   const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut()) || (s === "elci" && elciTut()) || (s === "halk" && halkTut()) || (s === "enderun" && mektepTut()) || (s === "tersane" && tersaneTut()) || (s === "eyalet" && valiTut()) || (s === "tophane" && tophaneTut()) || (s === "otag" && otagTut()) || (s === "vaka" && vakaTut()) || (s === "arz" && arzTut()) || (s === "kazi" && kaziTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
   el("realm").dataset.sek = s; y.className = "sd-" + s + (y.classList.contains("bl-r") && y.classList.contains("sd-" + s) ? " bl-r" : "");   // sekme düzeni (bolum.js) aynı sayfa yeniden çizilince silinmesin
-  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "eser" ? eserSayfa(G) : s === "isler" ? islerHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
+  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "eser" ? eserSayfa(G) : s === "isler" ? islerHtml(G) : sarayYan(G, U.daire, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
-  { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.kpl, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
+  { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); karoBasla(y); return; }   // resim yeniden kurulmasın
   const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; bolumle(y, s, () => karoBasla(y)); karoBasla(y);
