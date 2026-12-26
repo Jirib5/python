@@ -5,6 +5,7 @@
 //  Kazasker: kadıları atar; adalet ününü ve ulemanın gönlünü etkiler.
 // Kütahya'dan gelenler: şehzadeliğinde yakın olduğun hocan, kâtip ve kütüphaneci makam adayı olur.
 import { kis } from "./meclikis.js";
+import { kisiAdi } from "./adlar.js";
 import { _t } from "./i18n.js";
 import { monthIdx, logEv } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
@@ -24,7 +25,8 @@ const NM = {
   nis: ["Feridun Bey", "Hamza Bey", "Mehmed Çelebi", "Ali Çelebi", "Tevkiî Abdurrahman", "Kâtipzade Hüseyin", "İbrahim Bey"],
   kaz: ["Kadızade Ahmed Efendi", "Bostanzade Mehmed Efendi", "Sun'ullah Efendi", "Esad Efendi", "Muid Ahmed Efendi", "Hocazade Abdülaziz", "Kemalpaşazade Mehmed"],
 };
-const newMan = (k, used) => { const free = NM[k].filter(n => !used.includes(n)); return { nm: pick(free.length ? free : NM[k]), hb: ri(3, 8), dur: ri(30, 90) }; };
+// tarihî adlar ilk kuşağındır; 1605'ten sonra gelenlerin adını devir koyar
+const newMan = (g, k, used) => { const free = g.y < 1605 ? NM[k].filter(n => !used.includes(n)) : []; return { nm: free.length ? pick(free) : kisiAdi(k, used), hb: ri(3, 8), dur: ri(30, 90) }; };
 
 export const durWord = v => v >= 75 ? _t("eli temiz") : v >= 50 ? _t("dürüst") : v >= 30 ? _t("gözü açık") : _t("rüşvetçi");
 
@@ -43,7 +45,7 @@ export function ensureMk(g) {
   if (!C.mk) {
     C.mk = { kut: {}, vac: {}, next: monthIdx(g) + 6 };
     const used = [];
-    for (const k of Object.keys(MK)) { const m = newMan(k, used); used.push(m.nm); C.mk[k] = { ...m, since: monthIdx(g) }; }
+    for (const k of Object.keys(MK)) { const m = newMan(g, k, used); used.push(m.nm); C.mk[k] = { ...m, since: monthIdx(g) }; }
     // cülusta Kütahya'dan gelenlerden ilki doğrudan makamına geçer
     if (C.sehzade) for (const k of ["kaz", "nis", "def"]) {
       const c = kutahya(g, k); if (!c) continue;
@@ -61,8 +63,8 @@ function vacate(g, k, why) {
 }
 function appointScene(g, k) {
   const M = g.court.mk, used = Object.keys(MK).map(x => M[x] && M[x].nm).filter(Boolean);
-  const list = [newMan(k, used)]; list.push(newMan(k, used.concat(list[0].nm)));
-  const kt = kutahya(g, k); list.push(kt || newMan(k, used.concat(list.map(c => c.nm))));
+  const list = [newMan(g, k, used)]; list.push(newMan(g, k, used.concat(list[0].nm)));
+  const kt = kutahya(g, k); list.push(kt || newMan(g, k, used.concat(list.map(c => c.nm))));
   return {
     bg: "divan", t: _t`${MK[k].t()} seçimi`, ...kis(g, "makam"),
     x: MK[k].d() + "\n\n" + _t("Divan üç ad sundu.") + (kt ? " " + kt.x : ""),

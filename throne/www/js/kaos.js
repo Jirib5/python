@@ -146,16 +146,16 @@ const EV = {
   kafes: {
     ok: g => (g.court.kafes || []).length > 0 && reignMo(g) >= 18, cd: 60, w: 2,
     sc: g => {
-      const nm = g.court.kafes[0];
+      const nm = g.court.kafes[0], devrik = (g.court.dyn || []).some(d => d.n === nm);
       return {
         bg: "gece", t: _t("Kafes'te fısıltı"), who: ["kizlaragasi", "valide"],
-        x: _t`Kafes'teki Şehzade ${nm} dairesine son aylarda çok gidilip gelindi. Darüssaade ağası, iki vezir ve bir müderris. Bostancıbaşı adlarını yazdı.` + "\n\n" + _t("Bir tahtın etrafında halka büyüdükçe, tahtın üstündeki daralır."),
+        x: (devrik ? _t`Tahttan indirilen Sultan ${nm} Kafes'te yaşıyor; dairesine son aylarda çok gidilip gelindi.` : _t`Kafes'teki Şehzade ${nm} dairesine son aylarda çok gidilip gelindi.`) + " " + _t("Darüssaade ağası, iki vezir ve bir müderris. Bostancıbaşı adlarını yazdı.") + "\n\n" + _t("Bir tahtın etrafında halka büyüdükçe, tahtın üstündeki daralır."),
         adv: [["valide", _t`${nm} benim de evladım. Kafes yetmez mi?`]],
         ch: [
-          { t: _t("Kafes'in kapısını sıkılaştır"), main: true, fx: g2 => { g2.court.plot = Math.max(0, (g2.court.plot || 0) - 10); return _t("Kafes'in kapısına dilsizler kondu. Şehzade artık bahçeye bile çıkamıyor."); } },
+          { t: _t("Kafes'in kapısını sıkılaştır"), main: true, fx: g2 => { g2.court.plot = Math.max(0, (g2.court.plot || 0) - 10); return _t("Kafes'in kapısına dilsizler kondu. İçerideki artık bahçeye bile çıkamıyor."); } },
           { t: _t("Halkayı dağıt: ağayı Mısır'a sür"), fx: g2 => { kizSurgun(g2); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 18); fx.unrest(g2, 0.01, 4); return _t("Darüssaade ağası bir sabah Mısır yolundaydı. Vezirler bir hafta divana gelmedi."); } },
           { t: _t`Fatih kanununu işlet: ${nm} için fetva iste`, need: ["cesaret", 35], fx: g2 => { g2.court.kafes = g2.court.kafes.filter(x => x !== nm); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 30); ulema(g2, -8); fx.unrest(g2, 0.03, 8); fx.pres(g2, -4); const H = g2.court.harem; if (H && H.valide && H.valide.sev != null) H.valide.sev = clamp(H.valide.sev - 25, 0, 100); return _t`Şeyhülislam fetvayı titreyen elle yazdı. ${nm} o gece Kafes'te boğuldu. Valide Sultan bir ay kimseyle konuşmadı.`; } },
-          { t: _t("Aldırma, bir şehzade ne yapabilir"), fx: g2 => { g2.court.plot = (g2.court.plot || 0) + 15; return _t("Bostancıbaşı defterini kapattı. Kafes'in kapısı gece de açılıp kapanıyor."); } },
+          { t: _t("Aldırma, kapısı kilitli biri ne yapabilir"), fx: g2 => { g2.court.plot = (g2.court.plot || 0) + 15; return _t("Bostancıbaşı defterini kapattı. Kafes'in kapısı gece de açılıp kapanıyor."); } },
         ],
       };
     },

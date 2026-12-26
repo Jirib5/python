@@ -5,6 +5,7 @@
 //  salyaneli eyalet (gelir eyalette kalır), yolda geçen ve sürüncemede kalabilen fermanlar, valilerin sicili.
 // Durum G.court.ey içinde; aylık işler eyaletMonth, pencere realmui eyaletModal, düğmeler eyaletAct.
 import { kis } from "./meclikis.js";
+import { kisiAdi } from "./adlar.js";
 import { _t } from "./i18n.js";
 import { ek, unvan } from "./ek.js";
 import { monthIdx, logEv, incomeBase, hooksR } from "./realm.js";
@@ -39,7 +40,7 @@ const NAMES = ["Arnavud Mehmed Paşa", "Boşnak Hasan Paşa", "Çerkes Ahmed Pa�
   "Deli Cafer Paşa", "Topal Osman Paşa", "Sarı Mahmud Paşa", "Hadım Yusuf Paşa", "Lala Mehmed Paşa", "Hırvat Ömer Paşa",
   "Tiryaki Hasan Paşa", "Kuyucu Murad Paşa", "Nasuh Paşa", "Derviş Paşa", "Hafız Ahmed Paşa", "Halil Paşa", "Ekmekçizade Ahmed Paşa",
   "Sofu Sinan Paşa", "Mere Hüseyin Paşa", "Dilaver Paşa", "Kasım Paşa", "Bıyıklı Mustafa Paşa", "Tatar Ali Paşa"];
-const freeName = E => { const used = new Set(Object.values(E.e).map(x => x.v && x.v.nm).concat((E.hist || []).slice(-6).map(h => h.nm))); const f = NAMES.filter(n => !used.has(n)); return pick(f.length ? f : NAMES); };
+const freeName = E => { const used = new Set(Object.values(E.e).map(x => x.v && x.v.nm).concat((E.hist || []).slice(-6).map(h => h.nm))); const f = NAMES.filter(n => !used.has(n)); return E.yil > 1622 ? kisiAdi("vali", [...used]) : pick(f.length ? f : NAMES); };
 // vali: hüner (1-10), dürüstlük (0-100), bağlılık eğilimi (0-100)
 const newVali = (E, o = {}) => ({ nm: o.nm || freeName(E), hb: o.hb != null ? o.hb : ri(3, 8), dur: o.dur != null ? o.dur : ri(30, 85), sad: o.sad != null ? o.sad : ri(45, 85), kind: o.kind || "" });
 
@@ -51,7 +52,7 @@ export function ensureEy(g) {
   const C = g.court; if (!C) return null;
   const now = monthIdx(g);
   if (!C.ey) C.ey = { e: {}, hist: [], next: now + 5, sey: null, seyAt: -99, lastArz: {} };
-  const E = C.ey;
+  const E = C.ey; E.yil = g.y;
   for (const [id] of EYALET) {
     if (!owned(g, id)) continue;
     if (!E.e[id]) {
@@ -91,7 +92,7 @@ function candidates(g, id) {
     { ...newVali(E, { hb: ri(7, 9), dur: ri(40, 70), sad: ri(35, 55), kind: "yerli" }), x: _t("Eyaletin yerli beylerinden. Yolları, aşiretleri, kadıları tanır; ama İstanbul'dan çok kendi ailesine bağlı.") },
     { ...newVali(E, { hb: ri(3, 6), dur: ri(15, 40), sad: ri(55, 75), kind: "peskes" }), x: _t`Kapıya ağır bir peşkeş yolladı: ${scaledCost(g, 6)} altın. Kesesi dolu; dürüstlüğü şüpheli.`, peskes: 6 },
   ];
-  const old = (E.hist || []).filter(h => h.e !== id && h.why !== "olum" && h.why !== "isyan" && !Object.values(E.e).some(x => x.v.nm === h.nm)).slice(-5);
+  const old = (E.hist || []).filter(h => h.e !== id && monthIdx(g) - (h.at || 0) < 240 && h.why !== "olum" && h.why !== "isyan" && !Object.values(E.e).some(x => x.v.nm === h.nm)).slice(-5);
   if (old.length && roll(0.6)) { const h = pick(old); L[ri(0, 1)] = { nm: h.nm, hb: h.hb, dur: h.dur, sad: clamp(h.sad + ri(-5, 5), 20, 95), kind: "eski", x: _t`Daha önce ${eyName(h.e)} valisiydi; ${Math.max(1, Math.round(h.ay / 12))} yıl kaldı, eyaleti ${h.duz >= 55 ? _t("düzenli") : h.duz >= 40 ? _t("idare eder hâlde") : _t("karışık")} bıraktı.` }; }
   return L;
 }

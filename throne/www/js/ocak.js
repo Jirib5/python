@@ -3,6 +3,7 @@
 // Yeni kanunlar Şeyhülislam'ın fetvasını ister; ulemayla aran ne kadar iyiyse fetva o kadar kolay çıkar.
 import { _t, yuzde } from "./i18n.js";
 import { ek } from "./ek.js";
+import { seyhAday } from "./adlar.js";
 import { monthIdx, logEv, incomeBase, fmtN } from "./realm.js";
 import { PROV } from "./world.js";
 import { courtFx as fx, WHO_NAME, EXTRA_LOOKS, scaledCost, T, alivePashas, PASHAS } from "./court.js";
@@ -21,11 +22,6 @@ WHO_NAME.mimar = _t("Mimarbaşı");
 WHO_NAME.orta = _t("Orta çorbacısı");
 
 export const ULUFE = { tam: [_t("Tam ve vaktinde"), _t("Ocak memnun; hazine üç ayda bir öder.")], bozuk: [_t("Bozuk akçeyle"), _t("Hazine yarısını kazanır. Asker fark ederse kıyamet kopar.")], gecik: [_t("Geciktir"), _t("Bu dönem ödeme yok. Her gecikme moral kırar.")] };
-const SEYH = [
-  { name: _t("Hâmid Efendi"), tutum: "ilimli" }, { name: _t("Kadızade Ahmed Şemseddin Efendi"), tutum: "muhafazakar" }, { name: _t("Çivizade Mehmed Efendi"), tutum: "muhafazakar" },
-  { name: _t("Malul Emir Efendi"), tutum: "ilimli" }, { name: _t("Bostanzade Mehmed Efendi"), tutum: "ilimli" }, { name: _t("Sunullah Efendi"), tutum: "muhafazakar" },
-  { name: _t("Hoca Sadeddin Efendi"), tutum: "saray" }, { name: _t("Zekeriyazade Yahya Efendi"), tutum: "saray" },
-];
 export const TUTUM = { ilimli: _t("ılımlı"), muhafazakar: _t("muhafazakâr"), saray: _t("saraya yakın") };
 
 // kanunname: her kanun bir kez ilan edilir; fetva ister; her ay katmanlara ve devlete küçük ama kalıcı etki
@@ -46,7 +42,7 @@ const KUL_IN = { istanbul: _t("İstanbul'da"), edirne: _t("Edirne'de"), bursa: _
 export function ensureOcak(g) {
   const C = g.court; if (!C) return null;
   if (!C.ocak) C.ocak = { mevcud: 12000, moral: 60, pol: "tam", next: monthIdx(g) + 3, gecik: 0, tufek: 0, evlilik: false, bozukSeen: 0, kazan: -99 };
-  if (!C.ulema) { const s = SEYH[0]; C.ulema = { seyh: { ...s, since: monthIdx(g), age: 64 }, rel: 58, laws: {}, used: [s.name], ask: {} }; }
+  if (!C.ulema) { const s = g.y < 1576 ? { name: _t("Hâmid Efendi"), tutum: "ilimli" } : seyhAday(g.y, "ilimli"); C.ulema = { seyh: { ...s, since: monthIdx(g), age: 64 }, rel: 58, laws: {}, used: [s.name], ask: {} }; }
   if (C.kul === undefined) C.kul = null;
   return C.ocak;
 }
@@ -84,13 +80,12 @@ function fetvaScene(g, law) {
 export const fetvaChance = (g, law) => { const U = g.court.ulema; return clamp(0.22 + U.rel / 160 + (U.seyh.tutum === "ilimli" ? 0.12 : U.seyh.tutum === "saray" ? 0.3 : -0.05) + ((law.pref || {})[U.seyh.tutum] || 0) - law.zor, 0.1, 0.95); };
 function newSeyh(g, want) {
   const U = g.court.ulema;
-  const pool = SEYH.filter(s => !U.used.includes(s.name) && (!want || s.tutum === want));
-  const s = pool.length ? pick(pool) : pick(SEYH.filter(x => !want || x.tutum === want));
+  const s = seyhAday(g.y, want, U.used);
   U.seyh = { ...s, since: monthIdx(g), age: 58 + Math.floor(Math.random() * 10) }; U.used.push(s.name);
 }
 function seyhScene(g, died) {
   const U = g.court.ulema;
-  const cands = ["ilimli", "muhafazakar", "saray"].map(t => SEYH.find(s => s.tutum === t && !U.used.includes(s.name)) || SEYH.find(s => s.tutum === t));
+  const cands = ["ilimli", "muhafazakar", "saray"].map(t => seyhAday(g.y, t, U.used));
   return { bg: "divan", sor: 1, t: _t("Meşihat makamı boş"), who: ["kazasker"],
     x: (died ? _t`Şeyhülislam ${U.seyh.name} vefat etti. ` : "") + _t("Ulemanın başına kimi getireceksin? Meşihat makamı her fetvanın kapısıdır; seçimin ulemanın gönlünü ve kanunlarının yolunu belirler."),
     ch: cands.map(s => ({ t: _t`${s.name} (${TUTUM[s.tutum]})`, fx: g => { U.seyh = { ...s, since: monthIdx(g), age: 60 + Math.floor(Math.random() * 8) }; U.used.push(s.name); if (s.tutum === "muhafazakar") U.rel = clamp(U.rel + 6, 0, 100); if (s.tutum === "saray") U.rel = clamp(U.rel - 6, 0, 100); return _t`${s.name} meşihat makamına getirildi.`; } })) };
