@@ -21,7 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçaya ayrılabilir mi, ölçülecek.
 
 ## Bitenler (son partiler)
-- 2.41.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar.
+- 2.42.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar.
 - 2.40.0: Portre duvarı.
 - 2.39.0: Tam ekran söz.
 - 2.38.0: Dört kapı.

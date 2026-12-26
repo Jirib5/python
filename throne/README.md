@@ -23,7 +23,7 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
-## 2.41.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar
+## 2.42.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar
 
 - **Aynı sahne aynı sözle dönmez (tazelik):** daha önce karara bağladığın iş yakın zamanda aynen gelirse sadrazam onu eski buyruğunla görür, ay haberlerinde tek satırla bildirir. Sakin kalan aya kapıdan yeni biri gelir: 36 ziyaretçi, 36 dert ve 20 son söz her seferinde başka türlü birleşir; 24 sahnede paşaların ve şehirlerin gerçek adları geçer.
 - **Büyük dertlerin yeni yüzleri:** yangın, deprem, sahte akçe, casus, basılan kervan, taşan kasa ve hastalık her gelişinde başka bir hikâye. Bayramlaşma, kafesin ardı ve Cuma selamlığına da yeni hâller; sancaktaki şehzadeden on yeni mektup.
@@ -36,7 +36,7 @@
 - **Sadrazam yalnız sıradan işi görür:** barış, evlilik, atama gibi büyük kararlar her zaman sana sorulur.
 - **İmar'da mevsim:** şehrin maketi güzün sararır, kışın kar altında kalır. Her yılbaşının sabahı başka bir cümleyle açılır.
 - **Denge ve ufak düzeltmeler:** dostluk puanı ve yeniçeri sayısı artık sınırsız büyümez; müfettişin defterinde yuvarlak sayılar; dar yatay ekranda Taht yolu yazıları üst üste binmez.
-- **Kerem'in 2.27.0'dan 2.40.0'a kadar yaptıkları birleşti:** Enderun kafilesi, şifre çarkı, kışlanın sekiz anı, kıpırdayan minyatür, Bul ekranı, Fişek Gecesi, serdar ve sefer kartları, komşu sayfaları, dört kapılı Taht yolu penceresi, yatay ekranda tam ekran söz, aile portre duvarı, hüner halkası.
+- **Kerem'in 2.27.0'dan 2.41.0'a kadar yaptıkları birleşti:** Enderun kafilesi, şifre çarkı, kışlanın sekiz anı, kıpırdayan minyatür, Bul ekranı, Fişek Gecesi, serdar ve sefer kartları, komşu sayfaları, dört kapılı Taht yolu penceresi, yatay ekranda tam ekran söz, aile portre duvarı, hüner halkası, çarşı rafları.
 
 ## 2.40.0: Portre duvarı
 
