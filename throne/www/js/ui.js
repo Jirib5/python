@@ -274,26 +274,14 @@ const SCREENS = {
     const early = !free && dayIndex() < 2, hr = Math.floor((S.t % 1440) / 60);
     const chapHead = free ? _t("Gün ") + (dayIndex() + 1) + " · " + _t("Fırsatlar") : _t("Gün ") + (dayIndex() + 1) + " · " + _t("Hedefler");
     const taht = card(_t("Taht yolu"), hooks.tahtKart());
-    // Bugün sarayda olacaklar: büyük olaylar (★) ve her gün tekrar eden işler
-    const evs = hooks.todayEvents ? hooks.todayEvents() : [];
-    const stars = evs.filter(e => !e.daily || e.star), daily = evs.filter(e => e.daily && !e.star);
-    // şimdi olana hemen gidilir; ileri saatli işte zaman hızla akar ve tam vaktinde yola çıkılır
-    const gitDugme = e => R.gec || R.travelling ? "" : e.now ? btn(S.p.loc !== e.place ? _t("Git") : _t("İçeri gir"), "go", e.place + ":" + e.id, { s: 1, main: 1 }) : e.from > mod() && e.from <= 1170 ? btn(_t("Vaktinde git"), "vakit", e.place + ":" + e.from + ":" + e.id, { s: 1 }) : "";
-    const evRow = e => `<li class="star${e.now ? " now" : ""}"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.when)}${e.now ? _t(" · şimdi") : ""}</span></div>`
-      + gitDugme(e) + `</li>`;
+    // Sarayda olacaklar önceden yazılmaz (2.67): çağrı vakti gelince aniden ekrana çıkar (events.js, davet.js).
+    // Burada yalnız çağrılıp "Sonra" denen ve hâlâ süren iş durur.
+    const bekler = hooks.bekleyenler ? hooks.bekleyenler() : [];
+    const evCard = bekler.length ? card(_t("Seni bekliyorlar"), `<ul class="evl">` + bekler.map(e => `<li class="star now"><div><b>★ ${esc(e.title)}</b><span>${esc(e.placeName)} · ${esc(e.kalan)}</span></div>`
+      + (R.gec || R.travelling ? "" : btn(S.p.loc !== e.place ? _t("Git") : _t("İçeri gir"), "go", e.place + ":" + e.id, { s: 1, main: 1 })) + `</li>`).join("") + `</ul>`, "wide evc") : "";
     const nextG = activeGoals()[0], gt = hooks.guideTitle ? hooks.guideTitle() : "";
     const nextT = [gt && [gt, hooks.guideId()], nextG && [nextG.text.split(/[:(]/)[0].trim(), nextG.id]].filter(Boolean);
-    // İlk gün en çok üç iş görünür; kalanı "Tümü"nün altında durur.
-    const first = !free && dayIndex() === 0;
-    const daily1 = e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i>${gitDugme(e)}</li>`;
-    if (first) {
-      const room = Math.max(0, 3 - nextT.length), all = [...stars, ...daily], top = all.slice(0, room), rest = all.slice(room);
-      R.html.firstEv = all.length ? card(_t("Bugün sarayda"), `<ul class="evl">` + top.map(evRow).join("") + `</ul>`
-        + (rest.length ? `<details class="daily"><summary>${_t("Tümü")} · ${rest.length}</summary><ul class="dl">` + rest.map(daily1).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
-    }
     const gecBtn = hr >= 5 && hr < 20 ? btn(R.gec ? _t("Durdur") : _t("⏩ Günü hızlı geç"), "gec", "", { s: 1, main: !!R.gec }) : "";
-    const evCard0 = first ? R.html.firstEv : stars.length || daily.length ? card(_t("Bugün sarayda"), (stars.length ? `<ul class="evl">` + stars.map(evRow).join("") + `</ul>` : "")
-      + (daily.length ? _t`<details class="daily"><summary>Günlük işler · ${daily.length}</summary><ul class="dl">` + daily.map(e => `<li${e.now ? ' class="now"' : ""}><span>${esc(e.title)}</span><i>${esc(e.placeName)} · ${esc(e.when)}</i>${gitDugme(e)}</li>`).join("") + `</ul></details>` : ""), _t("wide evc")) : "";
     const cal = hooks.calendar ? hooks.calendar() : null;
     const calCard = cal ? card(_t("Takvim · ") + cal.hijri, (cal.today ? `<p class="holy ${cal.today.kind}"><b>${esc(cal.today.name)}</b> ${esc(cal.today.short)}</p>` : "")
       + (cal.ucAylar && (!cal.today || cal.today.kind !== "ay") ? p(_t("Üç Aylar'dasın: Recep, Şaban, Ramazan."), "small") : "")
@@ -313,22 +301,21 @@ const SCREENS = {
     ];
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
-    const evCard = evCard0 && gecBtn ? evCard0.replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${gecBtn}</div>`) : evCard0;
-    R.html.sideNext = early ? evCard : "";
+    R.html.sideNext = "";
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
     const gSum = nextT.length ? card(chapHead, nextT.map(([t, id]) => `<div class="gs"><p>✦ ${esc(t)}</p>${gorevGit(id)}</div>`).join(""), "wide chap").replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${btn(_t("Görevlere bak"), "tab", "gorev", { s: 1 })}</div>`) : "";
-    const gecCard = !evCard0 && gecBtn ? card(_t("Zaman"), row(gecBtn)) : "";
+    const gecCard = gecBtn ? card(_t("Zaman"), row(gecBtn)) : "";
     const uyku = sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""));
-    if (early) return gSum + gecCard + (ITEMS.some(inBag) ? heybeHtml() : "") + uyku;
+    if (early) return evCard + gSum + gecCard + (ITEMS.some(inBag) ? heybeHtml() : "") + uyku;
     // Beş küçük sekme (2.42): iş, taht yolu, beden, heybe, takvim ayrı ayrı açılır; sayfa kaymaz
     const gece = hr >= 20 || hr < 5, PANO = {
-      is: ["onay", _t("İşler"), () => gSum + evCard + gecCard + (gece ? uyku : "")],
+      is: ["onay", _t("İşler"), () => evCard + gSum + gecCard + (gece ? uyku : "")],
       taht: ["tac", _t("Taht"), () => taht],
       beden: ["yatak", _t("Beden"), () => card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide") + uyku],
       heybe: ["kese", _t("Heybe"), () => heybeHtml()],
       takvim: ["yildiz", _t("Takvim"), () => calCard + sozCard],
     }, acik = PANO[R.pano] ? R.pano : "is";
-    return `<div class="pno" role="tablist">` + Object.entries(PANO).map(([k, v]) => `<button type="button" role="tab" class="pno-k${k === acik ? " on" : ""}" data-act="bgn" data-arg="${k}" aria-selected="${k === acik}">${simgeSvg(v[0])}<b>${esc(v[1])}</b>${k === "is" && stars.some(e => e.now) ? "<i></i>" : ""}</button>`).join("") + `</div>` + PANO[acik][2]();
+    return `<div class="pno" role="tablist">` + Object.entries(PANO).map(([k, v]) => `<button type="button" role="tab" class="pno-k${k === acik ? " on" : ""}" data-act="bgn" data-arg="${k}" aria-selected="${k === acik}">${simgeSvg(v[0])}<b>${esc(v[1])}</b>${k === "is" && bekler.length ? "<i></i>" : ""}</button>`).join("") + `</div>` + PANO[acik][2]();
   },
 
   saray() {

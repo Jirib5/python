@@ -578,12 +578,27 @@ hooks.todayEvents = () => {
   const list = todayEvents().map(e => ({ ...e, placeName: PLACES[e.place].name, when: fmtTime(e.from) + "–" + fmtTime(e.to) }));
   // tekrar eden işler
   const m = mod();
-  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", from: ARZ_FROM, title: _t("Arzuhal meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true, star: true });
-  if (!flag("akil") && m < AKIL_TO) list.push({ id: "akil", from: AKIL_FROM, title: _t("Abdi Efendi'nin akıl oyunu"), place: "kutuphane", placeName: PLACES.kutuphane.name, when: fmtTime(AKIL_FROM) + "–" + fmtTime(AKIL_TO), now: isBetween(AKIL_FROM, AKIL_TO), daily: true });
+  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", from: ARZ_FROM, to: ARZ_TO, title: _t("Arzuhal meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true, star: true });
+  if (!flag("akil") && m < AKIL_TO) list.push({ id: "akil", from: AKIL_FROM, to: AKIL_TO, title: _t("Abdi Efendi'nin akıl oyunu"), place: "kutuphane", placeName: PLACES.kutuphane.name, when: fmtTime(AKIL_FROM) + "–" + fmtTime(AKIL_TO), now: isBetween(AKIL_FROM, AKIL_TO), daily: true });
   for (const f of hooks.dailyMore || []) { const x = f(); if (x) list.push({ daily: true, placeName: PLACES[x.place].name, when: fmtTime(x.from) + "–" + fmtTime(x.to), now: isBetween(x.from, x.to), ...x }); }
   return list;
 };
-function canInvite() {
+// Çağrı kartı: kim çağırıyorsa yüzüyle ekrana gelir. ev: { id, title, who, invite, place, from, to }
+export function davetGoster(ev) {
+  modal("★ " + ev.title, inviteHtml(ev, mod()), [
+    { text: S.p.loc === ev.place && !R.scene ? _t("İçeri gir") : _t("Git: ") + PLACES[ev.place].name, main: true, fn: () => { if (R.scene) R.scene.leave(); if (!R.scene) { R.hedef = { yer: ev.place, gun: ev.id }; goTo(ev.place); } } },
+    { text: _t("Sonra"), small: true },
+  ], "", true);
+  document.getElementById("modal").classList.add("invm");
+  const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: ev.yuz || DAVET_YUZ[ev.id] || "sakin", goz: ev.goz });
+}
+// Çağrılmış, "Sonra" denmiş ve hâlâ süren işler: Bugün'de yalnız bunlar durur
+hooks.bekleyenler = () => {
+  if (tahtta() || !S) return [];
+  const d = dayIndex(), D = S.w.davet || {};
+  return hooks.todayEvents().filter(e => e.now && (e.daily ? D[e.id] === d : st(e.id).inv === d)).map(e => { const k = e.to - mod(), h = Math.floor(k / 60), m = k % 60; return { ...e, kalan: (h ? h + _t(" sa ") : "") + (m ? m + _t(" dk") : "") + " " + _t("kaldı") }; });
+};
+export function canInvite() {
   if (!S || R.hold || isteMi() || R.travelling || S.p.state !== "uyanik") return false;
   if (R.scene && (R.scene.busy || R.scene.life === "sofra")) return false;
   if (document.querySelector(".bov, #shelf, #og")) return false;   // mini oyun, tahta ya da kitaplık açıkken bekle; bitince haber verilir
@@ -592,14 +607,6 @@ function canInvite() {
 }
 // Davet resmindeki yüz haberin kendisine uyar: yangında telaş, hediyede gülümseme, sataşmada öfke
 const DAVET_YUZ = { babadivan: "gururlu", hirsiz: "ofkeli", satranc: "mutlu", ulak: "endiseli", yangin: "endiseli", hakaret: "ofkeli", yoruk: "gururlu", munazara: "dusunceli", defter: "endiseli", manisa: "mutlu" };
-// Sabah bildirimi: o günün büyük olayları ana ekranda liste olarak değil, bir kez bildirim olarak gelir.
-minuteListeners.push(() => {
-  if (!canInvite() || S.w.notedDay === dayIndex()) return;
-  S.w.notedDay = dayIndex();
-  const stars = hooks.todayEvents().filter(e => !e.daily || e.star);
-  if (!stars.length || (R.tab === "bugun" && !R.scene)) return;   // liste zaten ekranda
-  hooks.toast(_t("Bugün sarayda: ") + stars.map(e => "★ " + e.title + " (" + e.placeName + ", " + e.when + ")").join(" · "), 7000, "note");
-});
 minuteListeners.push(() => {
   if (!canInvite()) return;
   const d = dayIndex(), m = mod();
@@ -614,12 +621,7 @@ minuteListeners.push(() => {
     hooks.toast("★ " + ev.title + ": " + ev.star);
     return;
   }
-  modal("★ " + ev.title, inviteHtml(ev, m), [
-    { text: S.p.loc === ev.place && !R.scene ? _t("İçeri gir") : _t("Git: ") + PLACES[ev.place].name, main: true, fn: () => { if (R.scene) R.scene.leave(); if (!R.scene) goTo(ev.place); } },
-    { text: _t("Sonra"), small: true },
-  ], "", true);
-  document.getElementById("modal").classList.add("invm");
-  const cv = document.getElementById("inv-pt"); if (cv && hasTalker(ev.who)) talkerCanvas(cv, ev.who, { expr: DAVET_YUZ[ev.id] || "sakin", goz: ev.goz });
+  davetGoster(ev);
 });
 
 // Bir işle meşgulken (okçuluk, ders, kitap, mini oyun…) başlayan olay: iş bitince haber verilir.
@@ -679,7 +681,7 @@ function inviteHtml(ev, m) {
   const leftTxt = (h ? h + _t(" sa ") : "") + (mi ? mi + _t(" dk") : "");
   return `<div class="inv">${hasTalker(ev.who) ? `<canvas id="inv-pt" class="inv-pt" aria-hidden="true"></canvas>` : ""}<div class="inv-main">`
     + `<p class="inv-lead">${esc(lead)}</p>${plain ? `<p class="inv-txt">${plain}</p>` : ""}</div></div>`
-    + `<div class="inv-meta"><span>📍 ${esc(PLACES[ev.place].name)}</span><span>🕖 ${fmtTime(ev.from)} – ${fmtTime(ev.to)}</span>`
+    + `<div class="inv-meta"><span>📍 ${esc(PLACES[ev.place].name)}</span>`
     + (isBetween(ev.from, ev.to) ? `<span class="now">${esc(_t("Şimdi"))}</span>` : "") + (leftTxt ? `<span>⏳ ${esc(leftTxt)} ${esc(_t("kaldı"))}</span>` : "") + `</div>`;
 }
 

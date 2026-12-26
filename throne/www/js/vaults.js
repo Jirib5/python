@@ -6,6 +6,7 @@ import { PLACES, BOOKS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, journal, tahtta } from "./state.js";
 import { changeRel, minuteListeners, placeNow, availableNow, growTrait, fatherAway, isKnown } from "./sim.js";
 import { earn } from "./shop.js";
+import { kuleCiz } from "./sarayminy.js";
 import { SCENES, PLACE_ALIAS, openScene, makeScene, sceneExtras, withGains } from "./scenes.js";
 import { MAP_EXTRAS } from "./map.js";
 import { modal } from "./ui.js";
@@ -82,12 +83,8 @@ function glow(ctx, id, cx, cy, r) {
 const DRAW = {
   gozlemevi(ctx, b, k, open) {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-    ctx.fillStyle = open ? sh("#c2b08a", k) : "rgba(24,16,22,.78)";
-    ctx.beginPath(); ctx.arc(cx, cy, b.w / 2, 0, Math.PI * 2); ctx.fill();
-    if (!open) return;
-    ctx.strokeStyle = sh("#7c6a4c", k); ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = sh("#5f7d8c", k); ctx.beginPath(); ctx.arc(cx, cy, b.w / 2 - 8, 0, Math.PI * 2); ctx.fill();   // kurşun kubbe
-    ctx.strokeStyle = sh("#1c2630", k); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 12); ctx.lineTo(cx + 10, cy + 6); ctx.stroke();   // gözlem yarığı
+    if (open) { kuleCiz(ctx, k, cx, cy + 27); return; }
+    ctx.fillStyle = "rgba(24,16,22,.82)"; ctx.fillRect(cx - 19, cy - 7, 38, 34); ctx.beginPath(); ctx.ellipse(cx, cy - 7, 19, 18, 0, Math.PI, 0); ctx.fill();
   },
   mahzen(ctx, b, k, open) {
     const { x, y, w, h } = b, cx = x + w / 2, cy = y + h / 2;

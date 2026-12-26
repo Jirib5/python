@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.67.0: Yeni devrin sahneleri, minyatür saray ve aniden gelen çağrılar
+
+- **Yeni devrin sahneleri:** 1660'tan sonra 102 yeni sahne (`cag3.js`): matbaa, tulumba ocağı, çiçek aşısı, Paris elçisi, saatçiler, seyyahın on cildi gibi birkaç yıla yayılan 6 hikâye ve lale, kahve, kalyon, çini, kuyruklu yıldız üstüne tek tek sahneler. Her biri bir kez gelir; 23 yeni yüz.
+- **Eski sahnelerin yeni yüzleri:** bayramlaşma, ulufe, selamlık, zimmet, kafes, yılbaşı ve makam seçimleri için yeni anlatılar (`yuzler3.js`). İkinci yüzyılda törenler seyrekleşir, yılın niyeti üç yılda bir sorulur.
+- **Olaylar aniden gelir:** Bugün ekranındaki "vaktinde git" listesi kalktı. Baban divana çağırınca, bilmececi, derviş ya da cirit gelince ekrana o an düşer (`davet.js`).
+- **Saray çizimi:** şehzade sarayı, başlık resmi ve padişah sarayının yapıları fotoğraf gibi değil, 16. yüzyıl minyatürü gibi düz çizilir (`sarayminy.js`, `acilisciz.js`, `sarayart.js`).
+- **Açılış yazısı** baştan yazıldı.
+
 ## 2.66.1: Fetih hedefi olan yılda açılmayan sayfa düzeldi
 
 - **Hata düzeltmesi:** "şehir fethet" hedefi çıkan yıllarda Bugün ve Görevler sayfası açılmıyordu; artık açılıyor.

@@ -93,7 +93,7 @@ export function torenMonth(g, R) {
   const ver = s => { if (!s) return false; T.son = m; R.events.push({ court: s }); return true; };
   const S = C.pad && C.pad.sefer; if (S && T.sefer !== S.start && m - S.start <= 2) { T.sefer = S.start; if (m - (T.seferSon || -99) >= 18) { T.seferSon = m; ver(seferCikis(g)); return; } }
   if (!T.kilic && rm >= 2) { T.kilic = 1; ver(kilic()); return; }
-  if (m - T.son < 8 || C.dead) return;
+  if (m - T.son < (g.y >= 1660 ? 26 : 8) || C.dead) return;   // ikinci yüzyılda (2.67) tören seyrekleşir, yerini yeni devrin sahneleri alır
   const cocuk = !T.sunnet && C.harem && C.harem.kids && C.harem.kids.some(k => k.alive && k.g === "e" && m - k.born >= 84);
   if (cocuk) { T.sunnet = 1; ver(sunnet()); return; }
   if (Math.random() < 0.24) { const L = [cuma, kafes, bayram].filter((_, i) => i !== T.ne), f = sec(L); if (ver(f(g))) T.ne = [cuma, kafes, bayram].indexOf(f); }

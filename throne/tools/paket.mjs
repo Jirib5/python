@@ -29,6 +29,6 @@ html = html.replace("</head>", [...ilkler].filter(y => y !== ana).map(y => `<lin
 await writeFile(D + "index.html", html);
 const js = (await readdir(D + "js")).map(f => `"./js/${f}"`).join(", ");
 let sw = await readFile(D + "sw.js", "utf8");
-sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./${AD["style.css"]}", "./${AD["oyunlar.css"]}", "./${SIMGE}", "./manifest.json", "./icons/icon.svg", "./img/s/acilis.jpg", ${js}];`);
+sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./${AD["style.css"]}", "./${AD["oyunlar.css"]}", "./${SIMGE}", "./manifest.json", "./icons/icon.svg", ${js}];`);
 await writeFile(D + "sw.js", sw);
 console.log("dist/ hazır:", js.split(",").length, "js dosyası, açılışta", ilk, "kB");

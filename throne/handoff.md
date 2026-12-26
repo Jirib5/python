@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.66.1 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.67.0 (funny-archimedes; lucid-dirac 2.66.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.67.0 (funny-archimedes): 1660 sonrası 102 yeni sahne (`cag3.js`, `tazelik.js` 7 ayda bir öne alır; kayıt `court.c3`, `court.cagAy`), yeni yüzler (`yuzler3.js`), ani çağrılar (`davet.js`; Bugün'de saatli liste yok), saray ve başlık resmi tuvalde minyatür (`sarayminy.js`, `acilisciz.js`); `paint.js` ve `img/s/acilis.jpg` silindi.
 - 2.66.1 (lucid-dirac): 2.66.1: `karo.js` `ES.harita` eklendi (fetih vazifesinin karosu yoktu, `ciz` çöküyordu); resmi olmayan komut artık `court` karosuna düşer.
 - 2.66.0 (lucid-dirac): 2.66.0: `sade.js` `hedefHtml()` Bugün ekranının ikinci kartı: `ajanda().vazife` içinden bitmemişlerin en yakını, `.gvk` karosu. `gorev` komutu Görevler sayfasını açar. `renderSayfa` Bugün'de karoları yeniden çizer (`karoBasla`).
 - 2.65.0 (lucid-dirac): 2.65.0: `bolum.js` `bolumle()` metni "Defter" olan `.al-d[data-rw$="-tam"]` düğmesini `.im-l` köşesine `.ks-ay.ks-ks` olarak taşır (aria-label ve title kalır); boş kalan kutuyu siler. Yeni sayfada `-tam` düğmesini olduğu gibi yazmak yeter.

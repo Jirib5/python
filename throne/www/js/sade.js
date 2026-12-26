@@ -38,7 +38,7 @@ const YER = {
   hafiza: ["📜", () => _t("Arz Odası")], kapi: ["🚪", () => _t("Kapıdan gelen")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
-const ONEMLI = new Set(["toren", "court", "celali", "kriz", "kaos", "makam", "kayip"]);
+const ONEMLI = new Set(["toren", "court", "cag", "celali", "kriz", "kaos", "makam", "kayip"]);
 
 export function bekleyen(g) { if (B.g !== g) { B.g = g; B.l = []; B.sira = []; B.halletti = []; } return B; }
 export const yildizVar = g => bekleyen(g).l.some(x => x.y);

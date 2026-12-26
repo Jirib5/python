@@ -1214,15 +1214,14 @@ sceneEnterHooks.push(id => {
   }
 });
 
-// At koşusu ve cirit: Bugün listesinde görünür; başlamadan yarım saat önce ve başlarken haber gelir.
+// At koşusu ve cirit: önceden yazılmaz, başlayınca çağrısı gelir (cirit: davet.js).
 (hooks.dailyMore = hooks.dailyMore || []).push(() => racesToday().length && mod() < 1050 ? { id: "kosu", title: _t("At koşusu: ") + racesToday().map(r => r.name).join(", "), place: "ahir", from: RACE_FROM, to: 1050 } : null);
 (hooks.dailyMore = hooks.dailyMore || []).push(() => ciritDay() && mod() < 1020 ? { id: "cirit", title: _t("Cirit oyunu"), place: "ahir", from: 840, to: 1020 } : null);
 minuteListeners.push(() => {
   if (!S || S.p.state === "uyuyor") return;
-  const m = mod(), say = (t, x) => hooks.notice ? hooks.notice(t, x, "gold") : hooks.toast(t + ": " + x);
+  const m = mod();
   if (racesToday().length) {
-    if (m === RACE_FROM - 30) say(_t("Yarım saat sonra at koşusu"), _t("Porsuk çayırında 14:30'da başlıyor. Ahırdan katılabilirsin."));
-    else if (m === RACE_FROM && racesToday().some(r => !raceBlock(r))) callout({ kind: "call", kicker: _t("At koşusu başladı"), title: racesToday().map(r => r.name).join(" · "), art: ART.race, key: "kosu",
+    if (m === RACE_FROM && racesToday().some(r => !raceBlock(r))) callout({ kind: "call", kicker: _t("At koşusu başladı"), title: racesToday().map(r => r.name).join(" · "), art: ART.race, key: "kosu",
       text: _t("Porsuk çayırında atlar sıraya giriyor. 17:30'a kadar katılabilirsin."),
       gains: [[_t("Birincilik ödülü"), "+" + Math.max(...racesToday().map(r => (r.prize || [])[0] || 0)) + _t(" akçe")], [_t("Binicilik"), "↑"]].filter(g => !/^\+0 /.test(g[1])),
       buttons: [{ text: _t("Yarışa katıl"), main: true, fn: () => { R.autoRace = true; hooks.goPlace && hooks.goPlace("ahir"); } }, { text: _t("Bu sefer değil") }] });
@@ -1250,8 +1249,5 @@ minuteListeners.push(() => {
   if (ciritDay()) {
     const ahirda = S.p.loc === "ahir", sc = R.scene, ch = (sc && sc.choices) || [];
     if (m === 840 && ahirda && sc && !sc.busy && sc.menu && ch.length && ch[ch.length - 1].fn === sc.leave) sc.menu();   // ahırda bekleyenin karşısına cirit düğmesi gelsin
-    if (S.p.travel && S.p.travel.to === "ahir") return;   // zaten ahıra yürüyor
-    if (m === 810) say(_t("Yarım saat sonra cirit"), ahirda ? _t("Cirit oyunu 14:00'te burada başlıyor.") : _t("Cirit oyunu 14:00'te başlıyor. Ahırdan katılabilirsin."));
-    else if (m === 840) say(_t("Cirit başladı"), ahirda ? _t("Buradan katılabilirsin; 17:00'ye kadar sürer.") : _t("Ahıra gidip cirite katılabilirsin; 17:00'ye kadar sürer."));
   }
 });

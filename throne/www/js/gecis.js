@@ -1,4 +1,4 @@
-// Görevin yeri (1.25): Görevler ve Bugün'de tek dokunuşla oraya. Aradığın kişi orada değilse vakti yazar, saat o vakte akar.
+// Görevin yeri (1.25): Görevler ve Bugün'de tek dokunuşla oraya. Aradığın kişi orada değilse yalnız vakti yazar; saati oyuncu ileri sarmak zorunda kalmaz.
 import { _t } from "./i18n.js";
 import { S, R, hooks, mod, flag } from "./state.js";
 import { PLACES } from "./config.js";
@@ -41,5 +41,5 @@ hooks.gorevGit = id => {
   if (y.sekme) return b("tab", y.sekme, _t("Git"), 1);
   const m = vakit(y);
   if (m < 0) return `<em class="gg-yarin">${esc(_t("Yarın"))}</em>`;
-  return m === mod() ? b("go", y.yer, S.p.loc === y.yer ? _t("İçeri gir") : _t("Git"), 1) : b("vakit", y.yer + ":" + m, _t("Vaktinde git") + " · " + fmtTime(m));
+  return m === mod() ? b("go", y.yer, S.p.loc === y.yer ? _t("İçeri gir") : _t("Git"), 1) : `<em class="gg-yarin">🕗 ${fmtTime(m)}</em>`;
 };

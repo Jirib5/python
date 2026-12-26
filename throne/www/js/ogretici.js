@@ -21,7 +21,7 @@ const bosta = () => !R.travelling && !R.spend && !(R.scene && R.scene.busy);
 // ph: üstteki Gör–Git–Yap şeridinde hangi adımda olduğu; dur: bu olana dek rehber çekilip bekler
 const SEHZADE = () => {
   const ad = (S && S.p && S.p.name) || "", yap = !R.scene && S && S.p.loc !== "anne" && S.p.state === "uyanik" && !placeBlock("anne");
-  const uc = buyuk([["👁", _t("Gör"), _t("Bugün ne var?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
+  const uc = buyuk([["👁", _t("Gör"), _t("Etrafında ne oluyor?")], ["🧭", _t("Git"), _t("Haritada yerini seç")], ["✋", _t("Yap"), _t("Bir iş seç, saat ilerler")]]);
   const bas = { card: true, t: _t`Hoş geldin, ${esc(ad)}`, x: _t("Eylül 1566, Kütahya. Babanın sancağında on altı yaşında bir şehzadesin."), extra: uc };
   const harita = { sel: '#nav [data-tab="saray"]', click: true, ph: 1, t: _t("Git"), x: yap ? _t("Annen seni görmek istiyor. Haritayı aç.") : _t("Bir yere gitmek için haritayı aç.") };
   if (!yap) return [bas, ...(R.scene ? [] : [harita, { sel: "#map", ph: 1, t: _t("Harita"), x: _t("Bir yere dokun, sonra Git'e bas. Orada yapabileceğin işler çıkar."), last: true }])];
@@ -31,7 +31,7 @@ const SEHZADE = () => {
     { dur: () => S.p.loc === "anne" && bosta() && acik('#sc-choices [data-choice="0"]'), sel: '#sc-choices [data-choice="0"]', click: true, ph: 2, t: _t("Yap"), x: _t("Bir iş seç. Ne kadar süreceği yanında yazar.") }];
 };
 // Rehber bitince pencere çıkmaz: oyuncu işine devam eder, sahneden çıktığında tek bir şerit iner
-const SON = () => callout({ kind: "new", kicker: _t("Gerisi senin elinde"), title: _t("Bugün ne yapsam?"), text: _t("★ olan işleri kaçırma. Takılırsan Görevler'e bak.") });
+const SON = () => callout({ kind: "new", kicker: _t("Gerisi senin elinde"), title: _t("Bugün ne yapsam?"), text: _t("Haritada bir yer seç, git. Biri seni çağırırsa haberi aniden gelir. Takılırsan Görevler'e bak.") });
 export const SALTANAT = () => [
   { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Divan"), _t("Altı adamın, altı iş")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Önüne hep tek iş gelir.") },

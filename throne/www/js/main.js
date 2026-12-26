@@ -74,7 +74,7 @@ import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace, golgeMi } from "./map.js";
 import { drawCourtyard } from "./art2.js";
-import { preloadPaintings, onPaintings, drawOpening } from "./paint.js";
+import { acilisCiz } from "./acilisciz.js";
 import { paint } from "./art.js";
 import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
@@ -97,6 +97,7 @@ import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
 import { tahtYeri } from "./tahtses.js";
 import { haritaAcik } from "./cihanharita.js";
 import "./ticker.js";
+import "./davet.js";
 import "./advisor.js";
 import "./gecis.js";
 import { openHarita } from "./harita.js";
@@ -160,28 +161,9 @@ function startNew(given) {
 const ACTIONS = {
   rest: m => rest(+m),
   gec() {
-    if (R.gec) { R.vakit = true; gecDur(); return; }
+    if (R.gec) { gecDur(); return; }
     const r = gecBlock(); if (r) { modal(_t("Günü hızlı geç"), r); return; }
     modal(_t("Günü hızlı geç"), _t("Saat hızla akar. Bir çağrı, mektup ya da sofra vakti gelince kendiliğinden durur."), [...gecOptions().map((o, i) => ({ text: o.text, main: i === 0, fn: () => gec(o.minutes) })), { text: _t("Vazgeç"), small: true }]);
-  },
-  // "Vaktinde git": yürüme payı bırakıp saati ileri akıtır, sonra yola çıkar.
-  // Araya duyuru girerse kapanmasını bekler ve sürer; oyuncu başka bir yere giderse ya da durdurursa bırakır.
-  async vakit(a) {
-    const [yer, bas, gun] = a.split(":"), t = S.t - mod() + +bas, kim = S;
-    const mesgul = () => S !== kim || R.scene || R.travelling || S.p.state !== "uyanik" || !$("title").hidden;
-    if (R.gec || R.spend || R.callout || mesgul()) return;
-    sound("click");
-    for (let i = 0; i < 40; i++) {
-      const dk = t - S.t - walkMinutes(S.p.loc, yer);
-      if (dk <= 0) break;
-      R.vakit = false;
-      await gec(dk);
-      if (R.vakit) return;                                  // "Durdur"a basıldı
-      while (S === kim && (R.callout || !$("modal").hidden)) await new Promise(r => setTimeout(r, 150));
-      await new Promise(r => setTimeout(r, 260));           // sıradaki duyuruya ya da seçilen işe yer bırak
-      if (mesgul()) return;
-    }
-    if (!mesgul() && !R.callout && $("modal").hidden) { R.hedef = { yer, gun }; goTo(yer); }
   },
   bed() {
     const r = sleepBlock();
@@ -502,7 +484,7 @@ function updateAmbient() {
 let titleBg = 0;
 function drawTitle() {
   if ($("title").hidden) return;
-  paint($("title-bg"), (ctx, w, h) => drawOpening(ctx, w, h) || drawCourtyard(ctx, w, h, 1110, { open: true }));
+  paint($("title-bg"), (ctx, w, h) => acilisCiz(ctx, w, h));
 }
 function showTitle() {
   halSec();
@@ -681,14 +663,12 @@ function frame(now) {
 }
 
 applyStatic();
-preloadPaintings();
-onPaintings(() => { drawTitle(); if (!S) return; R.html.aile = null; render(); drawWho(); if (R.scene) { drawArt(); if (R.scene.refreshPortraits) R.scene.refreshPortraits(); } });
 // bozuk bir kayıt oyunun açılmasını engellemesin: o kayıt yüklenmez (yerinde durur), başlık yine gelir
 if (load()) try { render(); } catch (e) { console.error(e); setS(null); }
 R.running = true;
 showTitle();
 requestAnimationFrame(frame);
-{ const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; onPaintings(kalk); setTimeout(kalk, 900); }   // yükleme ekranı (yukle.js) açılış tablosu gelince kalkar
+{ const y = $("yukle"), kalk = () => { if (!y || y.classList.contains("yu-git")) return; y.classList.add("yu-git"); setTimeout(() => y.remove(), 500); }; setTimeout(kalk, 400); }   // yükleme ekranı (yukle.js) açılış resmi çizilince kalkar
 kelimeKur();
 if (document.fonts) setTimeout(() => document.fonts.load('16px "Empeira Simge"', "\u{1F512}").catch(() => {}), 1200);   // simge yazı tipi (tools/simge) ilk simgeden önce insin
 initCloud(cloudAsk);

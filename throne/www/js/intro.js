@@ -106,18 +106,17 @@ function nameStep(next, back) {
 
 const CRAWL = [
   ["big", _t("1566 güzü")],
-  ["", _t("Bir devlet de insan gibidir: *doğar, büyür, güçlenir*; sonra yaşlanır.")],
-  ["", _t("Osmanlı bugün *üç kıtada* hüküm sürüyor. Bundan yukarısı yok. Zirvenin ardında yalnızca iniş vardır.")],
-  ["", _t("İlk çatlaklar belirdi. Hazine her yıl biraz daha boşalıyor, yeniçeri homurdanıyor, sipahi yoksullaşıyor. Şehzadeler birbirinden korkuyor.")],
+  ["", _t("Osmanlı *üç kıtada* hüküm sürüyor. Tuna'dan Nil'e, Cezayir'den Basra'ya kadar hutbe aynı padişahın adına okunuyor.")],
   ["", _t("*Kanuni Sultan Süleyman* yetmiş bir yaşında, yine seferde. Ordusu Zigetvar surlarının önünde.")],
+  ["", _t("Payitahtta herkes seferden haber bekliyor. Kapılar daha usul kapanıyor, sesler daha alçak çıkıyor.")],
   ["sus", ""],
   ["", _t("Sen, *Şehzade Selim'in* küçük oğlusun. Kütahya'da, babanın sarayında büyüyorsun.")],
   ["ben", ""],
   ["", _t("Önünde dersler, talimler, atlar, dostluklar ve sırlar var. Neyi öğrendiğin, kime güvendiğin bir gün karşına çıkacak.")],
   ["sus", ""],
-  ["red", _t("Saray uzun süre aynı kalmaz.")],
-  ["", _t("Bir gün bu devleti ayakta tutmak sana düşerse…")],
-  ["gold", _t("Çöküşü durdurabilir misin?")],
+  ["red", _t("Taht bir tane. Ona bakan çok.")],
+  ["", _t("Bir gün o tahta sen oturursan…")],
+  ["gold", _t("Nasıl bir padişah olacaksın?")],
 ];
 // iki bölüm arasındaki altın süs ve ekranın dibindeki uyuyan şehir (yalnızca görüntü)
 const SUS = `<div class="ng-sus" aria-hidden="true"><i></i><svg viewBox="0 0 40 24" width="40" height="24"><path d="M20 2c4 4 6 7 6 10s-2 6-6 10c-4-4-6-7-6-10s2-6 6-10z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="12" r="2.4" fill="currentColor"/><path d="M12 12c-3-4-7-4-9 0 2 4 6 4 9 0zM28 12c3-4 7-4 9 0-2 4-6 4-9 0z" fill="currentColor" opacity=".75"/></svg><i></i></div>`;

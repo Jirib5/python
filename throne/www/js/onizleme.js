@@ -11,7 +11,7 @@ const CARDS = () => [
   { i: "📜", t: _t("Her iş seni büyütür"), x: _t("Ders zekânı, talim kuvvetini, sohbet de insanlarla konuşma becerini geliştirir. Hepsini Özellikler sekmesinde görürsün.") },
   { i: "🌙", t: _t("Yorgunluk ve uyku"), x: _t("Zihnin ve bedenin yorulur; yorgunken işler az verir. Gece uyu. Akşam 19:00'da annenin sofrasına yetiş.") },
   { i: "🪙", t: _t("Akçe ve hediye"), x: _t("Harçlık, ödül ve görevlerle akçe kazanırsın. Çarşıdan alıp sevdiklerine hediye ver; gönüllerini kazan.") },
-  { i: "☀", t: _t("Bugün sekmesi"), x: _t("Günün olayları, hedeflerin ve ilk günler rehberi burada. Rehber ilk gün sana yol gösterir; istemezsen kartındaki \"Gizle\"ye bas.") },
+  { i: "☀", t: _t("Bugün sekmesi"), x: _t("Hedeflerin ve ilk günler rehberi burada. Çağrılar önceden yazmaz; aniden gelir. Rehber ilk gün sana yol gösterir; istemezsen kartındaki \"Gizle\"ye bas.") },
 ];
 
 export function showPreview(i = 0) {
