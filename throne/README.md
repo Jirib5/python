@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.42.0: Beş sekme
+
+- **Bugün beş sekme oldu:** İşler, Taht, Beden, Heybe ve Takvim ayrı ayrı açılır. Eskiden üç ekran kaydırmak gerekiyordu; yatay telefonda artık hepsi göz önünde.
+- Şimdi başlayan büyük bir olay varsa İşler sekmesinde altın bir nokta yanar. İlk iki gün sayfa eskisi gibi sade kalır.
+
 ## 2.41.0: Raf
 
 - **Çarşı raf oldu:** mallar küçük kutularda dizilir, fiyatı altında yazar; yeşil çizgi "sende var" demek. Dokunduğun mal tek kartta açılır ve Satın al düğmesi hep göz önünde durur.

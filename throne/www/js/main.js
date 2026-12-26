@@ -279,6 +279,7 @@ const ACTIONS = {
     ]);
   },
   info: id => { R.huner = id; R.html = {}; sound("tik"); render(); },
+  bgn: id => { R.pano = id; sound("tik"); render(); },
   mal: id => { R.mal = id; R.html.carsi = null; sound("tik"); render(); },
   ehil: id => { R.ehil = id; R.html = {}; sound("tik"); render(); const e = document.querySelector(".ehl-p"); if (e && innerHeight > innerWidth) e.scrollIntoView({ block: "nearest", behavior: azHareket() ? "auto" : "smooth" }); },
   ihsan: () => showIhsan("sehzade", true),

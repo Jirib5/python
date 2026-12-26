@@ -565,3 +565,14 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 @media (orientation: landscape) and (max-height: 520px) { .raf-p { top: 54px; } }
 @media (max-height: 520px), (max-width: 700px) { .raf-p .card.item > .small:not(.hstat) { order: 1; } }
 @media (orientation: portrait) and (max-width: 700px) { .crs > .shopcats .chip { padding-inline: 10px; } .crs > .shopcats { gap: 5px; } }
+
+/* 2.42 · Bugün: beş küçük sekme */
+#bugun-cards > .pno { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pno-k { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 46px; padding: 6px 2px 4px; border: 1px solid rgba(232, 194, 122, .22); border-radius: 14px 14px 5px 5px; background: rgba(14, 4, 8, .5); color: #cdb68a; font: inherit; cursor: pointer; }
+.pno-k .smg, .pno-k svg { width: 20px; height: 20px; } .pno-k b { font: 600 13.5px/1.1 var(--serif); }
+.pno-k.on { border-color: #e8c27a; background: linear-gradient(#7d2a2c, #4a121b); color: #ffe9b8; box-shadow: 0 0 12px rgba(232, 194, 122, .25); }
+.pno-k i { position: absolute; top: 5px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #f2c25a; box-shadow: 0 0 7px #f2c25a; } .pno-k:active { transform: scale(.97); }
+#bugun-cards > .pno ~ .card { grid-column: 1 / -1; }
+#hero-side:empty { display: none; }
+#bugun-cards > .pno ~ .card .state { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (orientation: landscape) and (max-height: 520px) { #bugun-cards > .pno ~ .soz { padding: 8px 14px; } #bugun-cards > .pno ~ .soz p { margin: 0; } }
