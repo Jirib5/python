@@ -675,3 +675,17 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 .htr-k.kapali canvas { filter: grayscale(1) brightness(.32) blur(1.5px); } .htr-k.kapali { cursor: default; } .htr-k.usta { border-color: #ffd97a; box-shadow: 0 0 14px rgba(255, 210, 110, .25); } .htr-k:active:not(.kapali) { transform: scale(.97); } .htr-k:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
 @media (max-width: 740px) and (orientation: landscape) { .htr { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } } @media (orientation: portrait) and (max-width: 740px) { .htr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .htr-k s.on svg { fill: currentColor; }
+/* Yatay telefonda pencere sekmeleri kaydırmadan sığsın (2.57): sayı şeridi yalnız ilk sekmede, kartlar daha çok sütun */
+@media (orientation: landscape) and (max-height: 520px) {
+  #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)) > .pn-strip { display: block; height: 0; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; } #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)) > .pn-strip > :not(.pn-info) { display: none !important; }
+  #modal.rwm .rw-pols { gap: 7px; } #modal.rwm .rw-pol { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 0 8px; } #modal.rwm .rw-pol > b { grid-row: 1 / span 2; margin: 0; font-size: 16px; } #modal.rwm .rw-pol > small { margin: 0; } #modal.rwm .rw-pol > div { gap: 0 4px; } #modal.rwm .rw-pol { padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .14); }
+  #modal.rwm .rw-taxes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #modal.rwm .hk-ks:has(> .ok-law):not(.yn .hk-ks) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #modal.rwm .rw-tax { padding: 8px 10px; } #modal.rwm .rw-tax small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 2px; line-height: 1.5; } #modal.rwm .rw-tax small > * { margin: 0; }
+  #modal.rwm .rw-taxs { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; line-height: 1.3; } #modal.rwm .rw-taxs > span { white-space: nowrap; font-size: 0; } #modal.rwm .rw-taxs > span b { font-size: 14px; } #modal.rwm .rw-taxs > span:first-child::before { content: "● "; font-size: 11px; color: #ffcf5a; } #modal.rwm .rw-taxs > .pn-def { display: none; } #modal.rwm .rw-taxs > span:nth-child(2) { display: flex; align-items: center; gap: 5px; } #modal.rwm .rw-taxs > span:nth-child(2)::before { content: "♥"; font-size: 13px; color: #f08a8a; } #modal.rwm .rw-taxs .rw-bar { margin: 0; } #modal.rwm .rw-tax input[type=range] { margin: 3px 0; }
+  #modal.rwm .pn-slip { min-height: 44px; } #modal.rwm .pn-slip:not(.on) i { display: none; } #modal.rwm .pn-pane h4:has(+ .pn-slips) { margin: 0 0 4px; }
+  #modal.rwm .ist-c { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 10px; gap: 2px; } #modal.rwm .ist-c .b { min-height: 36px; margin: 0; }
+  #modal.rwm:has(.pn > .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)) #m-og:not(:has(.b)) { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 800px) { #modal.rwm .hk-ks:has(> .ok-law):not(.yn .hk-ks) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (orientation: landscape) and (max-height: 520px) { .saltanat #modal.rwm.ogt.tek:has(.pn > .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):not(:has(#m-og .b)) .pn-info { top: -41px; } }
