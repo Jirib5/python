@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.44.0: Işık Yolu
+
+- **Yeni gizem: Işık Yolu.** Gece Vâcidiye Medresesi'nin altındaki mahzene in, tunç aynaları çevirip ay ışığını yıldıza taşı. Üç gece sürer: önce tek yıldız, sonra ışığı ikiye bölen kristal, sonunda karanlıkta aynaları çeviren biri.
+- **Işıkla kovalamaca.** Üçüncü gece ışığı kaçan adamın üstüne düşürmen gerekir; o da ara sıra aynanı çevirir.
+- **Üç ayrı son.** Karanlıkta yürüyenin kim olduğunu öğrenince ne yapacağına sen karar verirsin.
+- **Sır Duvarı'na yeni eşya.** Tunç ayna duvara asılır; iki yeni ipucu bağı açar.
+- **Arkadaşımın 2.43.0 eklemeleri birleşti:** tekrarsız saltanat, annenin sandığı, geri dönen kararlar, padişahların yaradılışı ve 1622 sonrası.
+
 ## 2.43.0: Tekrarsız saltanat, annenin sandığı, geri dönen kararlar
 
 - **Aynı sahne aynı sözle dönmez (tazelik):** daha önce karara bağladığın iş yakın zamanda aynen gelirse sadrazam onu eski buyruğunla görür, ay haberlerinde tek satırla bildirir. Sakin kalan aya kapıdan yeni biri gelir: 36 ziyaretçi, 36 dert ve 20 son söz her seferinde başka türlü birleşir; 24 sahnede paşaların ve şehirlerin gerçek adları geçer.
