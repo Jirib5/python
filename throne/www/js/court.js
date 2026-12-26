@@ -526,7 +526,7 @@ const AG = [
       { t: _t("İngiltere'ye İspanya'ya karşı ittifak öner"), need: ["siyasi", 40], fx: g => { g.court.bonus += 2; fx.rel(g, "ing", 45); fx.rel(g, "isp", -20); if (g.c.ing.alive && !g.c.osm.allies.includes("ing")) ally(g, "osm", "ing"); return _t("Kraliçe'nin cevabı bir yıl sonra geldi: 'Putperest İspanyol'a karşı Tanrı'ya inanan iki hükümdar'. Tarihte olmayan bir ittifak doğdu."); } },
       { t: _t("Reddet: Fransız dostluğu yeter"), fx: g => { fx.rel(g, "fra", 10); return _t("Harborne hayal kırıklığıyla Londra'ya döndü."); } },
     ] },
-  { id: "tagsis", rep: 120, cond: g => g.y >= 1580 && g.c.osm.gold < incomeBase(g, "osm") * 3, t: _t("Hazine boşaldı"), who: ["siyavus", "sokollu", "sinan"],
+  { id: "tagsis", rep: 120, cond: g => g.y >= 1580 && g.c.osm.gold < incomeBase(g, "osm") * 3, sor: 1, t: _t("Hazine boşaldı"), who: ["siyavus", "sokollu", "sinan"],
     x: _t("Defterdar Paşa defterleri açtı: \"Hazine dipte, padişahım. Gümüş Amerika'dan akıyor, akçenin değeri düşüyor. Askere maaş ödeyecek para yok.\" Bir öneri var: akçenin gümüşünü azaltmak."),
     adv: [["siyavus", _t("Akçeyi kırparsak bugün kurtuluruz; yarın asker eline geçen paranın değersiz olduğunu anlar.")], ["sinan", _t("Zenginlerden müsadere edin. Kimin konağı çok büyükse…")]],
     ch: [
@@ -666,7 +666,7 @@ export function appointScene(g, office) {
   const key = office === "sadr" ? "siyaset" : "deniz";
   list.sort((a, b) => g.court.p[b][key] - g.court.p[a][key]);
   return {
-    bg: "divan", t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
+    bg: "divan", sor: 1, t: office === "sadr" ? _t("Sadaret mührü kime?") : _t("Kaptan-ı deryalık kime?"), who: list.slice(0, 3),
     x: office === "sadr" ? _t("Sadrazamlık boş. Mühür, devletin ikinci adamının elinde olmalı. Sadrazamın siyaset becerisi hazineyi ve divanı etkiler.") : _t("Donanmanın başı boş. Kaptan-ı deryanın deniz becerisi, deniz savaşlarında bütün donanmana güç katar."),
     ch: [...list.slice(0, 5).map(id => { const P = g.court.p[id]; return { t: PASHAS[id].short + _t(" (siyaset ") + P.siyaset + _t(", deniz ") + P.deniz + _t(", sadakat ") + Math.round(P.sad) + ")", fx: g => { setOffice(g, office, id); return PASHAS[id].name + (office === "sadr" ? _t(" mührü öptü ve koynuna koydu.") : _t(" tersaneye indi; sancak direğe çekildi.")); } }; }),
       { t: _t("Bir yıl vekil baksın"), fx: g => { g.court.done["vac_" + office] = monthIdx(g) + 9; return _t("Makama bir vekil oturdu. Divan gelecek yıl yeniden soracak."); } }],
@@ -747,7 +747,7 @@ function yilSozu(g) {
 function niyetScene(g) {
   const C = g.court, sd = C.sadr && pasha(g, C.sadr) ? C.sadr : alivePashas(g)[0];
   const pick = id => g2 => { const k = g2.c.osm; g2.court.niyet = { id, y: g2.y, s: { gold: k.gold, n: ownedN(g2), nizam: g2.court.nizam, rusvet: g2.court.rusvet, disiplin: g2.court.disiplin, debt: g2.court.debt, pres: k.pres } }; return { text: NIYET[id].i + " " + NIYET[id].t() + _t(". Aralıkta hesabı görülecek.") }; };
-  return { bg: "divan", t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, yilSozu(g)]] : [],
+  return { bg: "divan", sor: 1, t: _t("Yılın niyeti"), x: C.niyet && C.niyet.y === g.y - 1 && C.niyet.tuttu != null ? (C.niyet.tuttu ? _t`Geçen yılki niyetin tuttu; ${g.y} yılında neyi başaracaksın?` : _t`Geçen yılki niyetin tutmadı; ${g.y} yılında neyi başaracaksın?`) : _t`${g.y} yılı başladı. Bu yıl neyi başaracaksın?`, who: sd ? [sd] : [], adv: sd ? [[sd, yilSozu(g)]] : [],
     ch: niyetSec(g).map(id => ({ t: NIYET[id].i + " " + NIYET[id].t(), fx: pick(id) })) };
 }
 function niyetMonth(g, R) {

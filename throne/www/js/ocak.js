@@ -91,7 +91,7 @@ function newSeyh(g, want) {
 function seyhScene(g, died) {
   const U = g.court.ulema;
   const cands = ["ilimli", "muhafazakar", "saray"].map(t => SEYH.find(s => s.tutum === t && !U.used.includes(s.name)) || SEYH.find(s => s.tutum === t));
-  return { bg: "divan", t: _t("Meşihat makamı boş"), who: ["kazasker"],
+  return { bg: "divan", sor: 1, t: _t("Meşihat makamı boş"), who: ["kazasker"],
     x: (died ? _t`Şeyhülislam ${U.seyh.name} vefat etti. ` : "") + _t("Ulemanın başına kimi getireceksin? Meşihat makamı her fetvanın kapısıdır; seçimin ulemanın gönlünü ve kanunlarının yolunu belirler."),
     ch: cands.map(s => ({ t: _t`${s.name} (${TUTUM[s.tutum]})`, fx: g => { U.seyh = { ...s, since: monthIdx(g), age: 60 + Math.floor(Math.random() * 8) }; U.used.push(s.name); if (s.tutum === "muhafazakar") U.rel = clamp(U.rel + 6, 0, 100); if (s.tutum === "saray") U.rel = clamp(U.rel - 6, 0, 100); return _t`${s.name} meşihat makamına getirildi.`; } })) };
 }

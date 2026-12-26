@@ -136,7 +136,7 @@ function mektupScene(g, k) {
     [_t("Sarayımın çatısı akıyor. Tamir parası istemiyorum; yalnız sizinkinin de akıp akmadığını merak ettim."), "gold"],
     [_t("Annemin sevdiği gülü buraya diktim. Tutmadı. Bir daha diktim. Bu kez galiba tutacak."), "ilim"],
   ], L = M[sira(g, "mktp", M.length)];
-  return { bg: "divan", t: _t`Mektup: ${nm}`, ...kis(g, "mektup"), nes: "mektup",
+  return { bg: "divan", sor: 1, t: _t`Mektup: ${nm}`, ...kis(g, "mektup"), nes: "mektup",
     x: _t`Ulak mühürlü bir mektup getirdi. ${nm} yazıyor:\n\n"Devletli babam, elinizden öperim. ${L[0]}"`,
     ch: [
       { t: _t("Sıcak bir cevap ve bir kese yolla"), cost: 4, main: true, fx: g => { k.sad = clamp((k.sad || 60) + 10, 0, 100); if (L[1] === "gold") k.siyaset = clamp(k.siyaset + 3, 0, 100); return _t("Mektubunu kendi elinle yazdın. Şehzade onu yastığının altında saklayacak."); } },
@@ -148,7 +148,7 @@ function mektupScene(g, k) {
 // ---------- hekimbaşı: padişahın sağlığı
 function hastaScene(g) {
   const sl = S(g);
-  return { bg: "gece", t: _t("Padişah rahatsız"), ...kis(g, "hasta"),
+  return { bg: "gece", sor: 1, t: _t("Padişah rahatsız"), ...kis(g, "hasta"),
     x: _t("Gece göğsünde bir ağırlıkla uyandın. Hekimbaşı nabzını tuttu, idrarını şişede ışığa tuttu: \"Sultanım, sofranız ağır, uykunuz az. Bir süre perhiz ve istirahat gerek.\" Divan'da ise padişahın hasta olduğu söylentisi şimdiden dolaşıyor."),
     ch: [
       { t: _t("Hekimbaşını dinle: perhiz ve istirahat"), main: true, fx: g => { sl.perhiz = 1; sl.saglik = clamp(sl.saglik + 12, 0, 100); grow(g, "sabir", 0.5); niz(g, -1); return _t("İki hafta Divan'a çıkmadın. Sadrazam işleri yürüttü; sen ise bahçede yürüdün ve sade çorba içtin."); } },

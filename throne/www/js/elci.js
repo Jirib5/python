@@ -92,7 +92,7 @@ const AHD_ASK = {
 const ENVOY = {
   // Venedik, Fransa, İngiltere, Lehistan: ticaret ayrıcalığı ister
   ahidname: { can: (g, c) => ["ven", "fra", "ing", "leh", "isv", "dan"].includes(c) && !atWar(g, "osm", c) && !tradeWith(g, "osm", c),
-    scene: (g, c) => ({ bg: "divan", t: _t`${CNs(c)} elçisi: ahidname`, who: [whoFor(c), "cavus"],
+    scene: (g, c) => ({ bg: "divan", sor: 1, t: _t`${CNs(c)} elçisi: ahidname`, who: [whoFor(c), "cavus"],
       x: _t`${DN(c)} elçisi huzura çıkmak istiyor. Tüccarları için ahidname, yani Osmanlı limanlarında ticaret izni ve imtiyaz isteyecek. Önce nasıl kabul edileceğine karar ver.`,
       adv: [["cavus", AHD_GIFT[c] || _t("Elçi kapıda bekliyor, padişahım. Hediyeleri saray avlusunda: kumaş, saat ve av köpekleri.")]],
       ch: ceremony(g, c, (g, big) => ({ bg: "divan", t: _t`Ahidname: ${CNc(c)}`, who: [whoFor(c)],
@@ -106,7 +106,7 @@ const ENVOY = {
   // savaştığımız devlet barış ister
   baris: { can: (g, c) => atWar(g, "osm", c) && monthIdx(g) - ((g.c.osm.warStart || {})[c] || 0) >= 10,
     scene: (g, c) => { const pay = scaledCost(g, power(g, "osm") > power(g, c) * 1.3 ? 24 : 12);
-      return { bg: "divan", t: _t`${CNs(c)} elçisi: barış`, who: [whoFor(c), "cavus"],
+      return { bg: "divan", sor: 1, t: _t`${CNs(c)} elçisi: barış`, who: [whoFor(c), "cavus"],
         x: _t`${DN(c)} savaştan yoruldu. Elçileri sulh istemeye geldi; yanlarında ${pay} bin altınlık bir barış hediyesi getiriyorlar.`,
         ch: ceremony(g, c, (g) => ({ bg: "divan", t: _t`Sulh: ${CNc(c)}`, who: [whoFor(c)],
           x: _t("Elçi diz çöktü: \"Efendim savaşın sona ermesini, iki devlet arasında sulh olmasını diliyor.\""),

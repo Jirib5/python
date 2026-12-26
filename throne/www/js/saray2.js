@@ -103,7 +103,7 @@ function tutunScene(g) {
 // ---------- damatlar divanda
 function damatScene(g, k) {
   const id = k.wed, P = PASHAS[id], nm = kidName(k);
-  return { bg: "divan", t: _t`Damat paşa: ${P.short}`, who: [id],
+  return { bg: "divan", sor: 1, t: _t`Damat paşa: ${P.short}`, who: [id],
     x: _t`${P.name}, ${nm} ile evli ve Divan'da daha büyük bir yer istiyor. Padişahın damadı olmak ona hem itibar hem düşman getirdi; öteki vezirler onun her sözünü saraya taşınmış bir haber gibi dinliyor.`,
     ch: [
       { t: _t("Kubbe vezirliğine yükselt"), main: true, fx: g => { fx.sad(g, id, 10); fx.bond(g, id, { guv: 6 }); fx.allSad(g, -2, id); return _t`${P.short} kubbe altında yerini aldı. Öteki vezirler ona gülümsüyor; ama birbirlerine bakışları başka.`; } },

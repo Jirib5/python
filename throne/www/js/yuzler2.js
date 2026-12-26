@@ -69,3 +69,13 @@ export const DAHA = {
     [_t("Atının yelesine biri görmeden üç küçük kâğıt düğümlemiş. Solaklar telaşlı, at memnun. Birini çözecek kadar vaktin var.")],
   ],
 };
+// Yılbaşı sabahları: niyet sorulmadan önceki tek cümle
+export const YILBASI = [
+  _t("Ocaktaki kütük gece boyunca yandı, sabah içinden bir çivi çıktı. Eski bir gemidenmiş."), _t("Bir yeniçeri kardan padişah yapmış. Sakalı eksik; kimse söylemeye cesaret edememiş."),
+  _t("Takvimci yeni takvimi getirdi. Bir günün altı çizili, ama neden çizdiğini hatırlamıyor."), _t("Çeşmeler dondu. Sakalar buz kırıyor, sokaklar cam gibi çınlıyor."),
+  _t("Yılın ilk ekmeği huzuruna geldi, hâlâ sıcak. Fırıncı adını altına yazmış, sonra silmiş."), _t("Kütüphaneci geçen yılın kitaplarını saydı: on dört eksik, on altı fazla."),
+  _t("Bu gece şehirde kimse doğmadı, kimse ölmedi. Kadı bunu ayrı bir deftere yazdı."), _t("Bir leylek gitmemiş, kışı kubbede geçiriyor. Halk ona bir ad takmış: Vezir."),
+  _t("Yılın ilk gemisi limana sisle birlikte girdi. Yükünden önce çanı duyuldu."), _t("Eski kaftanının cebinden kuru bir incir çıktı. Kaç yıllık, bilmiyorsun; yine de yedin."),
+  _t("Kâtipler yeni yılın sayısını yazmaya alışamadı. Üç fermanda hâlâ geçen yıl."), _t("Aynanın buğusuna biri \"hayırlı yıllar\" yazmış. Harfler çocuk elinden."),
+  _t("Atın yılın ilk sabahı ahırın kapısını kendi açmış. Seyis özür diliyor, at dilemiyor."), _t("Bir dervişe yeni yılı sordular. \"Eskisi bitti mi ki?\" dedi."),
+];

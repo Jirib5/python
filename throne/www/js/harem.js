@@ -87,7 +87,7 @@ export function setHeir(g, H, k) {
 function damatScene(g, H, k) {
   const id = showKid(g, k);
   const cands = alivePashas(g).filter(p => !Object.values(H.kids.map(x => x.wed)).includes(p)).sort((a, b) => g.court.p[b].siyaset + g.court.p[b].sevk - g.court.p[a].siyaset - g.court.p[a].sevk).slice(0, 3);
-  return { bg: "divan", t: _t`${kidName(k)} için kısmet`, who: [id, "valide", ...cands.slice(0, 1)],
+  return { bg: "divan", sor: 1, t: _t`${kidName(k)} için kısmet`, who: [id, "valide", ...cands.slice(0, 1)],
     x: _t`${kidName(k)} on dördünde. Saray âdetince bir sultanın kocası devletin en güvenilir adamlarından biri olur; damat padişahın ailesine girer, sadakati sağlamlaşır. Ama bir paşayı yüceltmek, ötekileri kıskandırır.`,
     adv: [["valide", _t("Kızımız sevilecek bir yuvaya gitsin. Ama damadın devlete de faydası olsun.")]],
     ch: [
@@ -112,7 +112,7 @@ function hasekiDies(g, H, birth) {
 }
 function ikbalScene(g, H) {
   const eski = [H.valide.name, H.haseki && H.haseki.name, ...(H.eskiAd || [])], opts = IKBAL.filter(x => !eski.includes(x[1]())).sort(() => Math.random() - 0.5).slice(0, 3);
-  return { bg: "divan", t: _t("Haremde yeni bir Haseki"), who: H.valide.alive ? ["valide"] : ["hekim"],
+  return { bg: "divan", sor: 1, t: _t("Haremde yeni bir Haseki"), who: H.valide.alive ? ["valide"] : ["hekim"],
     x: _t("Yas yılı geçti. Darüssaade ağası, padişahın gözüne girmiş birkaç cariyenin adını fısıldıyor. İçlerinden biri Haseki olacak; çocuklarının ve haremin yeni dizgini onun elinde.") ,
     ch: [...opts.map(([id, n, d]) => ({ t: n() + ": " + d(), fx: g => { H.haseki = { id, name: n(), alive: true, nufuz: 25, sev: 65 }; H.huzur = clamp(H.huzur + 6, 0, 100); return _t`${n()} Haseki oldu. Valide'nin gözü üzerinde; haremde yeni bir düzen kuruluyor.`; } })),
       { t: _t("Kimseyi Haseki yapma"), fx: g => { H.huzur = clamp(H.huzur - 4, 0, 100); return _t("Harem bir süre başsız kalacak. Cariyeler arasında fısıltılar çoğaldı."); } }] };
@@ -152,7 +152,7 @@ function plotScene(g, H) {
       { t: _t("Haseki'nin yanında dur"), fx: g => { H.haseki.sev = clamp(H.haseki.sev + 10, 0, 100); H.haseki.nufuz = clamp(H.haseki.nufuz + 8, 0, 100); H.valide.sev = clamp(H.valide.sev - 12, 0, 100); return _t("Cariye eski saraya gönderildi. Valide sana birkaç gün selam vermedi."); } },
       { t: _t("İkisini bir sofrada buluştur"), need: ["sosyal", 35], fx: g => { H.huzur = clamp(H.huzur + 10, 0, 100); H.valide.sev = clamp(H.valide.sev + 3, 0, 100); H.haseki.sev = clamp(H.haseki.sev + 3, 0, 100); return _t("Uzun ve soğuk bir akşam yemeği… Ama sonunda iki kadın birbirine şerbet uzattı. Harem bir süre sakin."); } },
     ] };
-  if (id === "zehir") { const kid0 = showKid(g, kid); return { bg: "gece", t: _t("Şehzadenin tası"), who: ["kizlaragasi", kid0, "hekim"],
+  if (id === "zehir") { const kid0 = showKid(g, kid); return { bg: "gece", sor: 1, t: _t("Şehzadenin tası"), who: ["kizlaragasi", kid0, "hekim"],
     x: _t`${kidName(kid)} için hazırlanan aşure tasından bir kaşık yiyen kedi kıvranarak öldü. Darüssaade ağası bir halayığı yakaladı: "Bu kızın elinden geçti, padişahım." Kız ağlıyor, bir şey bilmediğini söylüyor.`,
     adv: [["kizlaragasi", _t("Bir ibret gerek, padişahım. Yoksa yarın yine olur.")], ["hekim", _t("Tasın dibinde güherçile kokusu var. Mutfakta bulunur… ama kimin eline geçti, bilmem.")]],
     ch: [

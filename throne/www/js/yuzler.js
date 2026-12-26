@@ -5,7 +5,7 @@ import { _t } from "./i18n.js";
 import { sira, DENIZ, AGA, IASE } from "./varyant.js";
 import { sec } from "./donus.js";
 import { CESIT, OYUNLU } from "./gelenek.js";
-import { YUZ2, DAHA } from "./yuzler2.js";
+import { YUZ2, DAHA, YILBASI } from "./yuzler2.js";
 
 const KANDIL = [
   [_t("Kandil gecesi yaklaşıyor ama şehirde kandil yağı kalmamış. Kayyumlar minarelere bakıp başlarını sallıyor: bu yıl karanlık mı geçecek?"), [_t("Sarayın yağını minarelere yolla"), "u4 r4 p1", _t("O gece saray mumla aydınlandı, şehir kandille. Kimse sarayın karanlığını fark etmedi.")]],
@@ -245,6 +245,7 @@ ASIL["y" + [...Object.keys(YUZ), ...Object.keys(EK)].indexOf(HRM(_t("kötü")))]
 for (const t of [_t("Ulufe günü"), _t("Kazan kaldırdılar!"), _t("Esame defteri")]) ASIL["y" + [...Object.keys(YUZ), ...Object.keys(EK)].indexOf(t)] = 0;
 // 2.37'nin başlıkları sona eklenir: eski kayıtlardaki sayaç numaraları yerinde kalır
 for (const t of Object.keys(YUZ2)) { YUZ[t] = YUZ2[t]; ANAH.set(t, ANAH.size); }
+EK[_t("Yılın niyeti")].push(...YILBASI);
 for (const t in DAHA) YUZ[t].push(...DAHA[t]);
 ASIL["y" + ANAH.get(_t("Padişah rahatsız"))] = 0;
 const HAVUZ = L => L === KANDIL ? "kandil" : L === KADILIK ? "kadi" : L === MADEN ? "maden" : L === HASAT ? "hasat" : null;
