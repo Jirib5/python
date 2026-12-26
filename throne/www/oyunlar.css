@@ -546,3 +546,22 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 }
 @media (orientation: landscape) and (max-height: 520px) { .hnr-h { height: calc(100vh - 78px); height: calc(100dvh - 78px); max-height: 330px; } .hnr-k span { width: 42px; height: 42px; } .hnr-k b { font-size: 12px; } }
 @media (orientation: landscape) and (max-height: 520px) { .yt-gizli { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } .ehl, .hnr { margin-top: 0; } .ehl-p .pframe { width: 74px; } .ehl-c { width: 58px; } .ehl-g { gap: 7px 4px; grid-template-columns: repeat(auto-fill, minmax(61px, 1fr)); } .ehl-k b { font-size: 12.5px; } .ehl-d .sec { margin: 9px 0 6px; } }
+
+/* 2.41 · Çarşı: raf + tek mal */
+.raf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 10px; }
+.raf-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-content: start; }
+.raf-k { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 7px 4px 6px; border: 1px solid rgba(232, 194, 122, .2); border-bottom: 3px solid #6d4a22; border-radius: 10px 10px 4px 4px; background: rgba(14, 4, 8, .5); color: #dcc59a; font: inherit; cursor: pointer; }
+.raf-k canvas { width: 52px; height: 52px; border-radius: 9px; } .raf-k b { font: 600 12.5px/1.12 var(--serif); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.raf-k small { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; font-size: 12.5px; color: #f0d79a; font-variant-numeric: lining-nums; } .raf-k small i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b8, #d9a13c 60%, #8a5a1c); }
+.raf-k.var { border-bottom-color: #7fa860; } .raf-k.var small { color: #a8d890; }
+.raf-k.on { border-color: #e8c27a; background: rgba(120, 40, 44, .5); box-shadow: 0 0 14px rgba(232, 194, 122, .3); } .raf-k.on b { color: #ffe9b8; } .raf-k:active { transform: scale(.97); }
+.raf-p > .card { margin: 0; }
+@media (orientation: landscape) { .raf { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } .raf-p { position: sticky; top: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .raf-g { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; } .raf-k canvas { width: 44px; height: 44px; } }
+.raf-p .raf-i { margin: 6px 0; font-size: 14.5px; line-height: 1.35; }
+.raf-p .ihead canvas { width: 60px; height: 60px; } .raf-p h3 { font-size: 18px; line-height: 1.15; } .raf-p .card { padding: 12px 14px; }
+@media (orientation: portrait) { .raf-p { position: sticky; bottom: -30px; z-index: 3; } .raf-p > .card { background: linear-gradient(#2c0912, #1c050b); box-shadow: 0 0 0 1px rgba(232, 194, 122, .45), 0 -10px 24px rgba(10, 2, 5, .8); } }
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 700px) { .crs { display: flex; flex-direction: column; } .crs > .shophead { order: 8; margin-top: 14px; } .crs > .caravan-note { order: 9; } .crs > .raf { margin-top: 6px; } .crs > .shopcats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 0; } .crs > .shopcats .chip { flex: none; white-space: nowrap; } .raf-p .card.item > * { order: 2; } .raf-p .card.item > .ihead { order: 0; margin-bottom: 4px; } .raf-p .card.item > .row { order: 1; margin: 0; padding: 4px 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .raf-p { top: 54px; } }
+@media (max-height: 520px), (max-width: 700px) { .raf-p .card.item > .small:not(.hstat) { order: 1; } }
+@media (orientation: portrait) and (max-width: 700px) { .crs > .shopcats .chip { padding-inline: 10px; } .crs > .shopcats { gap: 5px; } }

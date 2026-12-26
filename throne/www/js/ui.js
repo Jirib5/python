@@ -204,7 +204,12 @@ const SCREENS = {
     const chips = CATEGORIES.map(([id, name]) => `<button type="button" class="chip${id === cat ? " on" : ""}" data-act="cat" data-arg="${id}">${esc(name)}</button>`).join("");
     // Ahırdan gelince: yalnızca sahip olduğun atlar ve takımlar, geri dönüş tuşuyla.
     const stableOnly = !!R.stableOnly, chestOnly = !stableOnly && !!R.chestOnly;
-    const cards = ITEMS.filter(i => chestOnly ? i.cat === "kiyafet" && (i.price > 0 || i.kind === "outfit" || i.special) : stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).filter(i => !(i.special === "prem" || i.special === "sup") || (i.kind === "outfit" ? ownsOutfit(i) : count(i.id) > 0)).map(it => {
+    const mallar = ITEMS.filter(i => chestOnly ? i.cat === "kiyafet" && (i.price > 0 || i.kind === "outfit" || i.special) : stableOnly ? (i.kind === "horse" || i.kind === "tack") && (i.kind === "horse" ? count(i.id) > 0 || horseState().cur === i.id : count(i.id) > 0) : i.cat === cat && (i.price > 0 || i.kind === "outfit" || i.special)).filter(i => !(i.special === "prem" || i.special === "sup") || (i.kind === "outfit" ? ownsOutfit(i) : count(i.id) > 0));
+    // Raf (2.41): mallar küçük kutularda dizilir, dokunulan mal yanda tek kartta açılır
+    const sec = mallar.find(x => x.id === R.mal) || mallar.find(x => !buyBlock(x)) || mallar[0];
+    const raf = mallar.length ? `<div class="raf"><div class="raf-g">${mallar.map(it => { const n = count(it.id), var1 = it.kind === "outfit" ? ownsOutfit(it) : n > 0, ustte = it.kind === "outfit" && S.p.outfit === it.id || it.kind === "plume" && S.p.plume && n || it.kind === "horse" && horseState().cur === it.id || it.kind === "tack" && horseState().wear[it.slot] === it.id;
+      return `<button type="button" class="raf-k${it === sec ? " on" : ""}${var1 ? " var" : ""}" data-act="mal" data-arg="${it.id}" aria-pressed="${it === sec}" aria-label="${esc(it.name)}"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><b>${esc(it.name)}</b><small>${ustte ? "✓" : var1 ? (unique(it) ? esc(_t("Senin")) : "×" + n) : it.price ? `<i></i>${sayi(it.price)}` : "🔒"}</small></button>`; }).join("")}</div><div class="raf-p">` : "";
+    const cards = (sec ? [sec] : []).map(it => {
       const n = count(it.id), worn = (it.kind === "outfit" && S.p.outfit === it.id) || (it.kind === "plume" && S.p.plume && n);
       const owned = it.kind === "outfit" ? ownsOutfit(it) : it.special ? n > 0 : (it.price === 0 || n > 0);
       const reason = buyBlock(it);
@@ -238,23 +243,24 @@ const SCREENS = {
         for (const who in tried) {
           if (seen.has(who)) continue;
           const v = tried[who];
-          lines.push(`<span class="${v > 0 ? "lk" : v < 0 ? "dl" : "nt"}">${v >= 2 ? "♥" : v === 1 ? "♡" : v < 0 ? "✗" : "·"} ${esc(whoName(who))} ${v >= 2 ? _t("bayıldı") : v === 1 ? "sevdi" : v === 0 ? _t("nazikçe aldı") : v === -1 ? _t("hoşlanmadı") : _t("çok kırıldı")} <em>(denedin)</em></span>`);
+          lines.push(`<span class="${v > 0 ? "lk" : v < 0 ? "dl" : "nt"}">${v >= 2 ? "♥" : v === 1 ? "♡" : v < 0 ? "✗" : "·"} ${esc(whoName(who))} ${v >= 2 ? _t("bayıldı") : v === 1 ? _t("sevdi") : v === 0 ? _t("nazikçe aldı") : v === -1 ? _t("hoşlanmadı") : _t("çok kırıldı")} <em>(${_t("denedin")})</em></span>`);
         }
         if (lines.length) fanTxt = `<p class="fan">${lines.join("<br>")}</p>`;
       }
       const nb = !owned && needBlock(it) ? p("🔒 " + needBlock(it), _t("small lockr")) : "";
       const hs = it.kind === "horse" ? _t`<p class="small hstat">Hız ${HORSES[it.id].hiz} · Nefes ${HORSES[it.id].dayan} · Uysallık ${HORSES[it.id].uysal}</p>` : "";
       return `<div class="card item${owned && unique(it) ? " owned" : ""}${it.kind === "horse" || it.kind === "tack" ? " " + it.kind : ""}"><div class="ihead"><canvas data-icon="${it.id}" aria-hidden="true"></canvas><div><h3>${esc(it.name)}</h3>${rarity(it) ? `<span class="rar r${rarity(it)}">${esc(RARITY[rarity(it)])}</span>` : ""}${it.price ? _t`<div class="price"><i></i>${sayi(it.price)} akçe</div>` : owned ? _t`<div class="price">Senin</div>` : `<div class="price">${esc(_t("Satılmaz"))}</div>`}${status}</div></div>`
-        + hs + (it.info ? `<details class="rw-tipd"><summary>ⓘ <span>${esc(_t("Bilgi"))}</span></summary><p class="muted">${esc(it.info)}</p></details>` : "") + fanTxt + nb + row(acts) + `</div>`;
+        + hs + (it.info ? `<p class="muted raf-i">${esc(it.info)}</p>` : "") + fanTxt + nb + (!nb && !owned && reason && !it.special ? p(reason, "small") : "") + row(acts) + `</div>`;
     }).join("");
+    const tezgah = raf ? raf + cards + `</div></div>` : "";
     const stable = cat === "at" || stableOnly ? stablePanel() : "";
     if (stableOnly) return _t`<div class="shophead"><div><h1>Ahır · Atların ve takımın</h1><p class="sub">Atını seç, takımını tak.</p></div>`
-      + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div class="grid">${cards || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
+      + btn(_t("Ahıra dön"), "backahir", "", { main: 1 }) + `</div>${stable}<div>${tezgah || p(_t("Elindeki takım bu kadar. Yenilerini Hacı Ömer'in sandıklarından ya da çarşıdan alabilirsin."), "muted")}</div>`;
     if (chestOnly) return _t`<div class="shophead"><div><h1>Avlu · Hacı Ömer'in sandıkları</h1><p class="sub">Kaftan, kürk, sorguç.</p></div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div>`
-      + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div><div class="grid">${cards}</div>`;
-    return _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub" title="${esc(_t`Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.`)}">🕗 08:00–18:00 · 💰 ${tahtta() ? _t("Has hazineden her dönem: +200 akçe") : _t`Cuma: +${WEEKLY} akçe`}</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
+      + btn(_t("Avluya dön"), "backavlu", "", { main: 1 }) + `</div>${tezgah}`;
+    return `<div class="crs">` + _t`<div class="shophead"><div><h1>Çarşı</h1><p class="sub" title="${esc(_t`Saray tüccarı Hacı Ömer avludaki tezgâhını 08:00'de açar, ikindiden sonra, 18:00'de kapatır. Harçlığın her cuma gelir: haftada ${WEEKLY} akçe. Kimin neyi sevdiğini ancak onları tanıyanlardan öğrenirsin.`)}">🕗 08:00–18:00 · 💰 ${tahtta() ? _t("Has hazineden her dönem: +200 akçe") : _t`Cuma: +${WEEKLY} akçe`}</p>${shopOpen() ? _t`<span class="tag on">Çarşı açık · 18:00'e kadar</span>` : _t`<span class="tag off">Çarşı kapalı · 08:00'de açılır</span>`}</div><div class="purse"><i></i><b>${akce()}</b><span>akçe</span></div></div>`
       + (hooks.caravanInfo && !tahtta() ? `<p class="small caravan-note">🐪 ${esc(hooks.caravanInfo())}</p>` : "")
-      + `<div class="chips shopcats">${chips}</div>${stable}<div class="grid">${cards}</div>`;
+      + `<div class="chips shopcats">${chips}</div>${tezgah}${stable}</div>`;
   },
 
   bugun() {
