@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.62.0: Tahttaki gölge
+
+- **Tahttaki gölge.** Altın düğme çoğu zaman sadrazamın öğüdüdür. Hep ona uyarsan gölgesi uzar: önce arzlar onun konağına gider, sonra sarayda ikinci bir mühür çıkar, en sonunda bir gece yarısı tahtta biri oturur ve senin sesinle konuşur. Kendi kararını veren padişahın sadrazamı haddini bilir.
+- **Yeni gece oyunu.** Karanlık taht odasında feneri sürükle, gölgenin gözleri nerede parlarsa ışığı orada tut. Üç kez yakalarsan taht yine senin. Yakaladığın gece Hatıra sandığına girer.
+- **Düzeltme.** "Anadolu yangın yeri" sahnesinde, Anadolu eyaleti elden çıkmışsa seçimin boşa gitmesi giderildi.
+
 ## 2.61.1: Açık yüzler
 
 - **Haber şeridi yolu kapatmıyor:** yatay telefonda yeni görev haberi saatin, günün ve kesenin üstünü örtmez; solda, resmin dibinden çıkar.

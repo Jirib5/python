@@ -851,12 +851,13 @@ export function courtMonth(g, R) {
 }
 
 // ---------- seçimin uygulanması (courtui çağırır). Dönüş: { text, next, kill, revolt, crowned, gameover }
-export const donusKapi = { yaz: null, al: null };   // geri dönen kararlar: donus.js
+export const donusKapi = { yaz: null, al: null, golge: null };   // geri dönen kararlar: donus.js
 export function resolveChoice(g, scene, ch) {
   if (ch.cost) g.c.osm.gold -= scaledCost(g, ch.cost);
   const ok = ch.chance == null ? true : Math.random() < chanceOf(g, ch);
   let r = ch.fx ? ch.fx(g, ok) : "";
   if (donusKapi.yaz) donusKapi.yaz(g, scene, ch, ok);
+  if (donusKapi.golge) donusKapi.golge(g, scene, ch);   // sadrazamın gölgesi: golgevezir.js
   if (ch.fx2) ch.fx2(g);
   if (g.court && g.court.nizam != null) g.court.nizam = clamp(g.court.nizam, 0, 100);   // tek tek kararlar sınırı aşmasın
   if (typeof r === "string") r = { text: r };

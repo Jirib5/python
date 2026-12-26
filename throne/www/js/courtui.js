@@ -111,7 +111,7 @@ function renderPanel() {
   cikisYolu(s, g);
   $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 2); $("rwc-ch").classList.add("kart");
   const kot = c => { const T = c && tahminAl(c, g); return T && !T.bos && [...T.iyi, ...(T.kotu || [])].every(e => e.v < 0); };
-  let vz = (s.ch || []).filter(c => !choiceLock(g, c)).length > 1 && g && g.court ? vezirSec(g, s) : null; if (kot(vz)) vz = null;   // yalnız zarar getiren yolu sadrazam da önermez
+  let vz = (s.ch || []).filter(c => !choiceLock(g, c)).length > 1 && g && g.court ? vezirSec(g, s) : null; if (kot(vz) || s.golge === 2) vz = null; s.ogut = vz;   // yalnız zarar getiren yolu sadrazam da önermez
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;

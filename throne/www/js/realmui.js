@@ -91,6 +91,7 @@ import { cambazAc, cambazYaz } from "./cambaz.js";
 import { kitapAc, kitapYaz } from "./kitapyangin.js";
 import { mehterAc, mehterYaz } from "./mehter.js";
 import { arslanAc, arslanYaz } from "./arslan.js";
+import { golgeMonth, golgevAc, golgevYaz } from "./golgevezir.js";
 import { batikAc, batikYaz, tuncSoz } from "./batik.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
@@ -215,6 +216,7 @@ const OYUN = { kara: g => karaOyna(4, { taht: 1 }).then(r => { if (g !== G || !U
 OYUN.baskin = g => baskinAc(g).then(r => { if (g !== G || !U.open) return; const m = baskinYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m = bogazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.batik = g => batikAc(g).then(r => { if (g !== G || !U.open) return; const m = batikYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.golgev = g => golgevAc(g).then(r => { if (g !== G || !U.open) return; const m = golgevYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.arslan = g => arslanAc(g).then(r => { if (g !== G || !U.open) return; const m = arslanYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.mehter = g => mehterAc(g).then(r => { if (g !== G || !U.open) return; const m = mehterYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.kitapyangin = g => kitapAc(g).then(r => { if (g !== G || !U.open) return; const m = kitapYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
@@ -600,7 +602,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // ============================================================ tur akışı
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
-const ISLER = { sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth };
+const ISLER = { golge: golgeMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth };
 // Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
 const BEKLE = new WeakMap();
 function ayBol(g, res) {
