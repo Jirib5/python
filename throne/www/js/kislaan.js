@@ -59,7 +59,7 @@ export function klaBasla(id, t, g) { A.id = id; A.M = { id, t0: t, u: 0, a: 0, b
 // kisla.js her karede çağırır; bos: çorba karıştırılmıyor, "çok yaşa" sahnesi yok
 export function klaCiz(c, t, g, bos) {
   if (A.g !== g) { A.g = g; A.M = null; A.soz = null; A.son = t - 9; } if (t - A.gor > 3 || t < A.gor) { A.M = null; A.soz = null; A.son = t - 10; } A.gor = t;
-  if (!A.M && bos && !azHareket() && t - A.son > (say(g) < KLA_SAY ? 13 : 32)) { const D = defter(g), K = Object.keys(L).filter(k => k !== A.id && L[k].ok(g)), y = K.filter(k => !D[k]), H = y.length && Math.random() < 0.8 ? y : K; A.son = t; if (H.length) klaBasla(H[Math.floor(Math.random() * H.length)], t, g); }
+  if (!A.M && bos && !azHareket() && t - A.son > (say(g) < KLA_SAY ? 13 : 32)) { const D = defter(g), y = Object.keys(L).filter(k => !D[k] && L[k].ok(g)), H = y.length > 1 ? y.filter(k => k !== A.id) : y; A.son = t; if (H.length) klaBasla(H[Math.floor(Math.random() * H.length)], t, g); }
   const M = A.M; if (!M) return; const N = L[M.id]; M.u = M.b != null ? M.bu : t - M.t0; const Y = N.yer(M); if (M.b != null ? t - M.b > 1.8 : M.u > N.sn) { A.M = null; A.son = t; return; }
   M.a = M.b != null ? k01((1.8 - (t - M.b)) * 3) : k01(M.u * 4) * k01((N.sn - M.u) * 1.6);
   if (M.b == null) { const r = Y[2] * (1.35 + 0.1 * Math.sin(t * 4)), q = c.createRadialGradient(Y[0], Y[1], 2, Y[0], Y[1], r); q.addColorStop(0, `rgba(255,236,150,${0.55 * M.a})`); q.addColorStop(1, "rgba(255,236,150,0)"); c.fillStyle = q; c.fillRect(Y[0] - r, Y[1] - r, r * 2, r * 2); }

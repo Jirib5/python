@@ -45,11 +45,11 @@ export const EV_SAY = Object.keys(L).length;
 export const evSay = g => Object.keys(defter(g)).filter(k => L[k]).length;
 export const evOdul = g => scaledCost(g, 25);
 export function evBasla(id, t) { A.id = id; A.M = { id, t0: t, u: 0, b: null, sag: Math.random() < 0.5, al: [] }; }
-const sec = g => { const D = defter(g), K = Object.keys(L).filter(k => k !== A.id), y = K.filter(k => !D[k]), H = y.length && Math.random() < 0.8 ? y : K; return H[Math.floor(Math.random() * H.length)]; };
+const sec = g => { const D = defter(g), K = Object.keys(L).filter(k => k !== A.id), y = K.filter(k => !D[k]), H = y.length || !D[A.id] && L[A.id] ? (y.length ? y : [A.id]) : []; return H[Math.floor(Math.random() * H.length)]; };
 // aile.js her karede çağırır; akis: saat işliyor ve saklambaç yok
 export function evCiz(c, t, g, akis) {
   if (A.g !== g) { A.g = g; A.M = null; A.soz = null; } if (t - A.gor > 3 || t < A.gor) { A.M = null; A.son = t - 7; } A.gor = t; if (!akis) A.M = null;
-  if (!A.M && akis && !azHareket() && t - A.son > (evSay(g) < EV_SAY ? 14 : 34)) { A.son = t; evBasla(sec(g), t); }
+  if (!A.M && akis && !azHareket() && t - A.son > (evSay(g) < EV_SAY ? 14 : 34)) { A.son = t; const k = sec(g); if (k) evBasla(k, t); }
   const M = A.M; if (!M) return; const D = L[M.id]; M.u = M.b != null ? M.bu : t - M.t0; if (M.b != null ? t - M.b > 2.4 : M.u > D.sn) { A.M = null; A.son = t; return; }
   const a = M.b != null ? k01((2.4 - (t - M.b)) * 3) : k01((D.sn - M.u) * 1.6) * k01(M.u * 3 + 0.2);
   if (M.b == null) for (let i = 0; i < (D.coklu || 1); i++) if (!M.al[i]) { const [X, Y, R] = D.yer(M, i); isik(c, X, Y, R * (1.15 + 0.1 * Math.sin(t * 4)), "255,236,150", 0.6 * a); }
@@ -59,7 +59,7 @@ export function evSoz(c, t) { const S = A.soz; if (!S) return; const q = t - S.t
   const w = Math.max(...R.map(r => c.measureText(r).width)) + 26, h = R.length * 18 + 12, y0 = 290 - h; c.fillStyle = "rgba(40,8,16,.94)"; c.strokeStyle = "#e8c06a"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(200 - w / 2, y0, w, h, 11); c.fill(); c.stroke(); c.fillStyle = "#ffe9b0"; c.textAlign = "center"; c.textBaseline = "middle"; R.forEach((r, i) => c.fillText(r, 200, y0 + 6 + 18 * (i + 0.5))); c.restore(); }
 export function evTut(g, x, y, bitti) {
   const M = A.M; if (!M || M.b != null) return false; const D = L[M.id], vur = i => { const [X, Y, R] = D.yer(M, i); return Math.hypot(X - x, (Y - y) * 0.9) <= R; };
-  if (D.coklu) { let i = -1; for (let j = 0; j < D.coklu; j++) if (!M.al[j] && vur(j)) { i = j; break; } if (i < 0) return false; M.al[i] = 1; titre(12); if (M.al.filter(Boolean).length < D.coklu) { sound("tik"); return true; } } else if (!vur(0)) return false;
+  if (D.coklu) { let i = -1; for (let j = 0; j < D.coklu; j++) if (!M.al[j] && vur(j)) { i = j; break; } if (i < 0) return false; M.al = Array(D.coklu).fill(1); } else if (!vur(0)) return false;
   M.bu = M.u; M.b = A.gor; titre(20); const S = defter(g), ilk = !S[M.id]; S[M.id] = (S[M.id] || 0) + 1; A.soz = { m: D.dok(g), t: A.gor }; sound(M.id === "kulak" ? "kos" : M.id === "kanarya" ? "sahver" : "chime"); const hep = ilk && evSay(g) === EV_SAY; if (hep) { huz(g, 12); cocuk(g, 10); g.c.osm.gold += evOdul(g); } bitti(ilk, hep); return true;
 }
 export const evlerHtml = g => { const D = defter(g); return `<div class="an-g">${Object.entries(L).map(([k, a]) => `<div class="an-k${D[k] ? "" : " yok"}"><canvas data-evn="${k}" aria-hidden="true"></canvas><b>${D[k] ? esc(a.n()) : "?"}</b><small>${D[k] ? (D[k] > 1 ? "×" + D[k] : "✓") : esc(_t("Aile odası"))}</small></div>`).join("")}</div>`; };

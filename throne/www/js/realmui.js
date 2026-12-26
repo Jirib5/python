@@ -57,7 +57,7 @@ import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
 import { imarMonth, openImar } from "./imar.js";
 import { devranMonth } from "./devran.js";
 import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
-import { tophaneSayfa, tophaneCiz, tophaneTut, tophaneBirak, tophaneSec, tophaneOldu } from "./tophanesayfa.js";
+import { tophaneSayfa, tophaneCiz, tophaneTut, tophaneBirak, tophaneSec, tophaneOldu, atolyeOldu, silahOldu } from "./tophanesayfa.js";
 import { geceCiz, bekciDokun } from "./saraygece.js";
 import { arzSayfa, arzCiz, arzTut, arzBirak, arzSec, arzOldu } from "./arzsayfa.js";
 import { otagSayfa, otagCiz, otagTut, otagBirak, otagHedef, otagSecim, otagSultan, otagOrdu, otagOldu, otagDe } from "./otagsayfa.js";
@@ -71,6 +71,7 @@ import { ambarSayfa, ambarCiz, ambarTut, ambarBirak, ambarOldu, ambarKus } from 
 import { gizliSayfa, gizliCiz, gizliTut, gizliBirak, gizliSec, gizliKon } from "./gizlioda.js";
 import { kubbeSayfa, kubbeCiz, kubbeTut, kubbeBirak, kubbeIs } from "./kubbealti.js";
 import { kislaSayfa, kislaCiz, kislaTut, kislaBirak, kislaTepki, kislaIs } from "./kisla.js";
+import { iknaMonth, ocakKonus, halkKonus, pasaKonus, HUY_IS } from "./ikna.js";
 import { kasaSayfa, kasaCiz, kasaKaydir, kasaTut, kasaIs } from "./kasa.js";
 import { aileSayfa, aileCiz, aileIs, aileOyun, aileSevin, aileBirak } from "./aile.js";
 import { kaosMonth } from "./kaos.js";
@@ -143,7 +144,7 @@ import { cagAy } from "./cag2.js";
 import { yarAy, yaradilis } from "./yaradilis.js";
 import { defterAy } from "./defter.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
-  afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, atolyeBuyut, silahYap, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
@@ -158,6 +159,7 @@ import { sifreMonth, sifreAc, sifreYaz, sifreVar } from "./sifre.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { bulAc } from "./bulucu.js";
+import { rehberAc, rehberGor, rehberBak } from "./sarayrehber.js";
 import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
@@ -608,7 +610,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
 davaBagla(davaAc);
-const ISLER = { golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth };
+const ISLER = { ikna: iknaMonth, golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth };
 // Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
 const BEKLE = new WeakMap();
 function ayBol(g, res) {
@@ -888,7 +890,7 @@ function renderTop() {
 // ------------------------------------------------------------ 0.91: saray yan paneli ve akan zaman
 // "Ay geçir" yok: ay kendiliğinden döner. Pencere, divan sahnesi ya da yan bilgi açıkken zaman durur.
 // 2.4: her ay bir gün gibi yaşanır. Sağ üstteki saat 07:00'den 22:00'ye yürür, gece olunca ay döner. Bir ayın gerçek süresi: FLOW.ay (ms).
-const FLOW = { on: true, ay: 48000 }, GUN0 = 420, GUN1 = 1320;   // 1.57: durdurma ve hız düğmesi yok; zaman şehzadelikteki gibi kendiliğinden akar
+const FLOW = { on: true, ay: 84000 }, GUN0 = 420, GUN1 = 1320;   // 1.57: durdurma ve hız düğmesi yok; zaman şehzadelikteki gibi kendiliğinden akar
 let flowT = 0, flowLast = 0, flowG = null;
 const saatDk = () => GUN0 + Math.floor(Math.min(1, flowT / FLOW.ay) * (GUN1 - GUN0) / 5) * 5;
 function saatYaz(bekler) {
@@ -926,6 +928,7 @@ const ico = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` c
 // ★ iş varken: yazı yerine kartın kendisi parlar
 function yildizGoster() { sayfaAc("bugun"); sound("tik"); const l = document.querySelector("#rw-sayfa li.star"); if (l) { l.classList.remove("sd-parla"); void l.offsetWidth; l.classList.add("sd-parla"); l.scrollIntoView({ block: "nearest" }); } }
 function sayfaAc(s) {
+  rehberGor(G, s);
   if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak(); kubbeBirak(); gizliBirak(); ambarBirak(); elciBirak(); halkBirak(); mektepBirak(); tersaneBirak(); valiBirak(); tophaneBirak(); otagBirak(); vakaBirak(); arzBirak(); kaziBirak(); kulBirak();
   if (s === "devlet" || s === "ordu") { s = "isler"; kapiSec(""); } if (s === "isler" && U.sek === "isler") kapiSec(""); else kapiBul(s);
   el("rw-side").classList.remove("open"); U.sel = null; U.sek = s; U.navOn = s;
@@ -979,11 +982,13 @@ function navTick(only) {
   const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
   if (flowG !== G) { flowG = G; flowT = clamp(G && G.saat || 0, 0, 0.98) * FLOW.ay; }   // kayıttan dönünce saat kaldığı yerden yürür
   const blocked = flowBlocked();
-  if (!only && FLOW.on && !blocked) { flowT += dt; if (flowT >= FLOW.ay) { flowT = 0; nextMonth(); } }
+  if (!only && FLOW.on && !blocked) { flowT += dt * (U.sek === "bugun" || U.sek === "saray" ? 1 : 0.4);   // 2.68: başka sayfada iş yaparken ay ağırdan alır
+    if (flowT >= FLOW.ay) { flowT = 0; nextMonth(); } }
   if (G) G.saat = Math.round(flowT / FLOW.ay * 1000) / 1000; saatYaz(!FLOW.on || blocked); aksamYaz(el("rw-sayfa"), U.anim ? GUN1 : saatDk(), U.anim ? Math.max(0, 1 - U.anim.k * 1.4) : 1);
   const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = (Math.min(1, flowT / FLOW.ay) * 100).toFixed(1) + "%";
   if (ub) ub.classList.toggle("paused", !FLOW.on || blocked);
   const open = el("rw-side").classList.contains("open") || !$("modal").hidden, on0 = open ? U.navOn || U.sek : U.sek, on = islerSayfasi(on0) ? "isler" : on0;
+  if (G && G.court && now - (U.rhT || 0) > 700) { U.rhT = now; if (!U.busy && !courtActive() && !calloutOpen() && !tutorialOn() && rehberBak(G)) { saveRealm(); renderTop(); if (U.sek === "bugun") renderSayfa(); } }
   const DOT = { bugun: U.sek !== "bugun" && G && bekleyen(G).l.length, isler: G && G.court && islerUyari(G) };
   for (const x of nv.querySelectorAll(".rn-b")) { x.classList.toggle("on", x.dataset.nav === on); x.classList.toggle("geri", x.dataset.nav === "isler" && on === "isler" && U.sek !== "isler"); x.classList.toggle("dot", !!DOT[x.dataset.nav]); }
 }
@@ -1092,7 +1097,7 @@ function keepScroll(title, fn) {
   fn(); ogutKoy(G, title); karoZemin($("m-body"), U.karo && U.karo[0] === title ? U.karo[1] : ""); box.scrollTop = y;
 }
 function ocakBas(e) {
-  const b = e.target.closest("[data-ock]"); if (!b) return false; const d = b.dataset.ock, i = d.indexOf(":"), k = d.slice(0, i), r = ocakAct(G, k, d.slice(i + 1)); if (r.scene) { closeModal(); sound("chime"); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return true; }
+  const b = e.target.closest("[data-ock]"); if (!b) return false; const d = b.dataset.ock, i = d.indexOf(":"), k = d.slice(0, i), r = k === "konus" ? { scene: ocakKonus(G) } : ocakAct(G, k, d.slice(i + 1)); if (r.scene) { closeModal(); sound("chime"); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return true; }
   if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : "chime"); saveRealm(); renderAll(); if (!$("modal").hidden) ocakModal(); else if (!r.err) kislaTepki(k); return true;
 }
 function maliBas(e) {   // hazine düğmeleri: hem sayfada hem defter penceresinde
@@ -1102,7 +1107,7 @@ function maliBas(e) {   // hazine düğmeleri: hem sayfada hem defter penceresin
   son(); return true;
 }
 function vergiKay(e) {
-  const r = e.target.closest("[data-tax]"); if (!r || !U.open || !G || !G.court) return; G.court.tax[r.dataset.tax] = +r.value; const F = finance(G);
+  const r = e.target.closest("[data-tax]"); if (!r || !U.open || !G || !G.court) return; rehberGor(G, "vergi"); G.court.tax[r.dataset.tax] = +r.value; const F = finance(G);
   for (const row of F.rows) { const y = $("ty-" + row.id); if (y) y.textContent = num1(row.v); } const v = $("tv-" + r.dataset.tax); if (v) v.textContent = yuzde(r.value); kasaKaydir(G, r.dataset.tax); renderTop();
 }
 function financeModal() { keepScroll(_t("Hazine ve devlet idaresi"), financeModal0); }
@@ -1156,7 +1161,7 @@ function techHtml() {
     return `<div class="pn-tech${max ? " max" : ""}" title="${esc(t.info)}"><i>${TI[t.id] || "⚙"}</i><div><b>${esc(t.name)}</b><span class="pn-lv">${Array.from({ length: t.max }, (_, i) => `<u class="${i < lv ? "on" : ""}"></u>`).join("")}</span><small>${lv ? esc(t.levels[lv - 1]) : esc(_t("Henüz yok"))}${lv < t.max ? " → " + esc(t.levels[lv]) : ""}</small></div>
       ${max ? `<em class="pn-ok">✓</em>` : `<button type="button" class="b s${lock ? "" : " main"}" data-tech="${t.id}"${kapali(lock || (G.c[G.player].gold < cost ? _t("Hazine yetmiyor.") : ""))}>${lock ? "🔒" : esc(_t("Geliştir")) + bedel(cost)}</button>`}</div>`;
   }).join("");
-  return `<div class="pn-row2">${stat("💥", tops, _t("Tophane"))}${stat("⚓", ters, _t("Tersane"))}</div><p class="rw-tip">${esc(_t("Her devletin silahı kendi çağına göredir. Teknolojiyi açmak için akçe ve doğru yapılar gerekir. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin."))}</p><div class="pn-techs">${rows}</div>`;
+  return `<div class="pn-row2">${stat("💥", tops, _t("Tophane"))}${stat("⚓", ters, _t("Tersane"))}</div><p class="rw-tip">${esc(_t("Yeni basamak için akçe ve büyütülmüş atölye gerekir: fırını, kızağı ve harita odasını Tophane sayfasından büyütürsün. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin."))}</p><div class="pn-techs">${rows}</div>`;
 }
 function techModal() { keepScroll(_t("Ordu ve donanma"), techModal0); }
 function techModal0() {
@@ -1367,7 +1372,7 @@ function palaceParts() {
   if (C.sehzade && C.traits) {
     const keys = ["zeka", "gozlem", "sabir", "cesaret", "kuvvet", "siyasi", "ikna", "sosyal"].filter(k => C.traits[k] != null);
     const TI = { zeka: "🧠", gozlem: "👁", sabir: "⏳", cesaret: "🦁", kuvvet: "💪", siyasi: "🏛", ikna: "🗣", sosyal: "🤝" };
-    const rows = keys.map(k => { const v = Math.round(C.traits[k]), dd = Math.round((C.tgain || {})[k] || 0); return `<span class="pn-trt"><i>${TI[k] || "•"}</i><small>${esc(TRAIT_TR[k] || k)}</small>${mbar(v, "#d9b26a")}<b>${v}</b>${dd ? `<em class="${dd > 0 ? "ok" : "bad"}">${dd > 0 ? "+" : ""}${dd}</em>` : ""}</span>`; }).join("");
+    const rows = keys.map(k => { const v = Math.round(C.traits[k]), dd = Math.round((C.tgain || {})[k] || 0); return `<span class="pn-trt"><i>${TI[k] || "•"}</i><small>${esc(TRAIT_TR[k] || k)}</small>${mbar(v, "#d9b26a")}<b>${v}</b>${dd ? `<em class="${dd > 0 ? "ok" : "bad"}">${dd > 0 ? "+" : ""}${dd}</em>` : ""}${HUY_IS[k] ? `<u>${esc(HUY_IS[k]())}</u>` : ""}</span>`; }).join("");
     pad += `<div class="rw-pal pn-sul"><b>👑 ${esc(G.c.osm.ruler[0])}</b><small>${esc(_t`${sultanAge(G)} yaşında · saltanatın ${reignYear(G)}. yılı`)}</small>${yaradilis(G) ? `<p class="rw-tip"><b>${esc(yaradilis(G)[1])}.</b> ${esc(yaradilis(G)[2])}</p>` : ""}<div class="pn-trts">${rows}</div><p class="rw-tip">${esc(_t("Adil hükümler zekâyı ve gözlemi, seferler cesareti, elçilikler iknayı geliştirir; divan tecrübesi her ay birikir. Yaş ilerledikçe kuvvet azalır."))}</p></div>`;
   }
   pad += gunHtml(G) + vazifeHtml(G) + seyirHtml(G);
@@ -1399,6 +1404,7 @@ function courtAct(kind, id) {
   if (kind === "bahsis") { const e = bribe(G, id); if (e) { toast(e); sound("hit"); } else { toast(PASHAS[id].short + _t(" keseyi aldı. Sadakati arttı; rüşvet de.")); sound("coin"); } }
   if (kind === "tebdil" && narhSirasi(G)) { const g0 = G; closeModal(); U.busy = true; filmOynat("tebdil", G, { bg: "sehir", who: [] }).then(() => { if (G !== g0 || !U.open) { U.busy = false; return; } narhBasla(G); return narhAc(G, { yaz: r => narhYaz(G, r) }); }).then(() => { if (G !== g0) return; U.busy = false; if (!U.open) return; saveRealm(); renderAll(); }); return; }
   if (kind === "tebdil") { const r = tebdilScene(G); if (r.err) { toast(r.err); sound("hit"); } else { closeModal(); U.busy = true; filmOynat("tebdil", G, r.scene).then(() => { U.busy = false; if (U.open) showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); }); return; } }
+  if (kind === "konus") { const s = pasaKonus(G, id); if (!s) return; closeModal(); sound("chime"); return showCourt(s, G, () => { renderAll(); saveRealm(); }); }
   if (kind === "gun") { const n = gunAct(G, id); if (n) { toast(_t("Günlerin artık şöyle geçecek: ") + n); sound("page"); } }
   if (kind === "thil" || kind === "tazl" || kind === "hhed" || kind === "akin") { const r = tabiAct(G, kind, id); if (r && r.scene) { closeModal(); showCourt(r.scene, G, () => { renderAll(); saveRealm(); }); return; } if (r) { toast(r.err || r.text); sound(r.err ? "hit" : "page"); } }
   if (kind === "celsef" || kind === "celsan") { const r = celaliAct(G, kind); if (r) { toast(r.err || r.text); sound(r.err ? "hit" : "page"); } }
@@ -1625,7 +1631,7 @@ function showReport(sn, res, again = false) {
 
 // ============================================================ eylemler
 function act(name, arg) {
-  const iz = muhurIsi(name) && G && G.court ? JSON.stringify([G.court, G.c.osm.gold, G.fleets]) : "", s = act1(name, arg);
+  const iz = muhurIsi(name) && G && G.court ? JSON.stringify([G.court, G.c.osm.gold, G.fleets]) : "", s = act1(name, arg); rehberGor(G, name);
   if (G && G.court && (!iz || iz !== JSON.stringify([G.court, G.c.osm.gold, G.fleets]))) muhurla(iz ? name : ""); return s;   // tutmayan iş (para yok, sırası değil) mühür getirmez
 }
 function muhurla(is) { if (U.mode !== "play" || !G || G.over) return; const r = muhurBak(G, is); if (!r) return; muhurBas(G, r); saveRealm(); renderUst(); renderSayfa(); }
@@ -1638,6 +1644,7 @@ function act0(name, arg) {
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
   if (name === "next") { if (courtActive()) return; flowT = 0; return nextMonth(); }
   if (name === "menu") return menu();
+  if (name === "rehber") { sound("page"); return rehberAc(G, act); }
   if (name === "bul") { sound("click"); return bulAc(act); }
   if (G && G.court) isGor(G, name);
   if (name === "isl-ac") { kapiSec(arg); kisiCagir(G, arg); saveRealm(); sound("kapi"); U.sek = ""; sayfaAc("isler"); kapiSec(arg); return renderAll(); }
@@ -1761,6 +1768,7 @@ function act0(name, arg) {
   if (name.startsWith("kb-")) { const m = kubbeIs(G, name, arg); if (m) { toast(m); sound("nefes"); saveRealm(); } return renderAll(); }
   if (name === "halk") { if (!G.court) return null; if (!el("realm").classList.contains("rw-palace")) return halkModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("halk"); }
   if (name === "halk-tam") return halkModal();
+  if (name === "hk-ver" && arg === "konus") { sound("chime"); return showCourt(halkKonus(G), G, () => { renderAll(); saveRealm(); }); }
   if (name === "hk-ver") { const r = arg === "kadi" ? teftis(G) : ihsan(G, arg); if (r.err) { toast(r.err); return sound("hit"); } sound(arg === "kadi" ? "kapi" : "altin"); halkOldu(arg); toast(r.text); saveRealm(); return renderAll(); }
   if (name === "harem") { if (!G.court) return null; if (!G.court.sehzade || !el("realm").classList.contains("rw-palace")) return haremModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("harem"); }
   if (name === "al-bitti") { toast(arg); sfx("altin"); saveRealm(); renderAll(); return; }
@@ -1807,6 +1815,7 @@ function act0(name, arg) {
   if (name === "tech-tam") return techModal();
   if (name === "tf-ver") {
     const [k, v] = String(arg).split(":"); if (k === "sec") { tophaneSec(v); return renderSayfa(); } if (k === "koruk") { if (korukBas(G)) { sound("ates"); tophaneOldu(k); } }
+    else if (k === "buyut" || k === "silah") { const e = k === "buyut" ? atolyeBuyut(G, v) : silahYap(G, v); if (e) { toast(e); return sound("hit"); } sound(k === "buyut" ? "ates" : "clang"); k === "buyut" ? atolyeOldu(v) : silahOldu(v); }
     else { const e = upgradeTech(G, k); if (e) { toast(e); return sound("hit"); } sound("clang"); tophaneOldu(k); }
     saveRealm(); return renderAll();
   }
@@ -1826,7 +1835,7 @@ function menu() {
   modal(_t("Menü"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
     + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
-    + tile("🔍", _t("Bul"), `data-mn="bul"`) + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)
+    + tile("🧭", _t("Saray rehberi"), `data-mn="rehber"`) + tile("🔍", _t("Bul"), `data-mn="bul"`) + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)
     + tile("🎁", _t("Günlük ihsan"), `data-mn="ihsan"`) + tile("🏅", _t("Nişanlar"), `data-mn="nisan"`)
     + (tamEkranVar() ? tile("⛶", tamEkranda() ? _t("Tam ekrandan çık") : _t("Tam ekran"), `data-mn="tam"`) : "") + tile("🚪", _t("Ana menüye çık"), `data-mn="exit"`, { cls: "exit" }), "big")}
     <p class="pn-note">💾 ${esc(_t("Oyun her ayın sonunda kendini kaydeder."))}</p></div>`, [{ text: _t("Kapat"), small: true }], "", true);
@@ -1837,6 +1846,7 @@ function menuAct(k) {
   if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (s === "yok") toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
   if (k === "isler") { cokIsYaz(!cokIs()); return menu(); }
   if (k === "tips") { toggleTips(); return menu(); }
+  if (k === "rehber") { closeModal(); return act("rehber"); }
   if (k === "bul") { closeModal(); return act("bul"); }
   if (k === "kelime") return kelimeListe();
   if (k === "ihsan") return showIhsan("cihan", true);

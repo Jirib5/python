@@ -1,4 +1,5 @@
 // Cihan simülasyonu: aylık tur, ekonomi, ordular, donanmalar, kuşatmalar, diplomasi, yapay zekâ, tarih.
+import { silahGuc } from "./atolye.js";
 import { _t, DATE_LOC } from "./i18n.js";
 import { ek, bas, devlet, sifat, onu, ondalik } from "./ek.js";
 import { SECTORS, compliance, BUILDING } from "./devlet.js";
@@ -240,6 +241,7 @@ export const armyTotal = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.
 export const fleetTotal = (g, c) => g.fleets.reduce((s, f) => s + (f.o === c ? f.n : 0), 0);
 export const bldCount = (g, c, id) => { if (!g.court || c !== g.player) return 0; let n = 0; for (const p in g.court.bld) if (g.owner[p] === c && g.court.bld[p][id]) n++; return n; };
 export const tech = (g, c, id) => g.court && c === g.player && g.court.tech ? g.court.tech[id] || 0 : 0;
+export const techG = (g, c, id) => tech(g, c, id) + (g.court && c === g.player ? silahGuc(g, id) : 0);   // savaş gücü: basamak + yapılan silahlar (atolye.js)
 export const mpMax = (g, c) => Math.round(incomeBase(g, c) * 900 + 5000 + bldCount(g, c, "kisla") * 6000);
 export const power = (g, c) => armyTotal(g, c) + fleetTotal(g, c) * 150 + incomeBase(g, c) * 120;
 
@@ -567,7 +569,7 @@ export function endMonth(g) {
     if (n < 1000) continue;
     const cur = g.siege[p] && g.siege[p].by === lead.o ? g.siege[p] : (g.siege[p] = { by: lead.o, prog: 0, start: monthIdx(g) });
     const fort = g.fort[p] + (PROV[p].cap ? 1 : 0);
-    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead) + 0.12 * tech(g, lead.o, "top")) * (hooksR.siegeMul ? hooksR.siegeMul(g, besiegers) : 1);
+    cur.prog += Math.min(0.55 - fort * 0.08, n / (6000 + fort * fort * 9000)) * rnd(0.5, 1.1) * (1 + 0.04 * genSevk(g, lead) + 0.12 * techG(g, lead.o, "top")) * (hooksR.siegeMul ? hooksR.siegeMul(g, besiegers) : 1);
     for (const a of besiegers) a.n = Math.round(a.n * 0.98);   // kuşatma salgını ve kayıplar
     if (fort === 0) cur.prog += 0.25;
     if (cur.prog >= 1) {
@@ -616,7 +618,7 @@ const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.
 const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
 function landBattle(g, p, A, B) {
   const sum = L => L.reduce((t, a) => t + a.n, 0);
-  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * tech(g, a.o, "top") + 0.04 * tech(g, a.o, "tufek")) * (hooksR.armyMul ? hooksR.armyMul(g, a) : 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * techG(g, a.o, "top") + 0.04 * techG(g, a.o, "tufek")) * (hooksR.armyMul ? hooksR.armyMul(g, a) : 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
@@ -666,7 +668,7 @@ export function savasYaz(g, b, s, r) {
 }
 function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;
-  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * tech(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * (hooksR.fleetMul ? hooksR.fleetMul(g, f) : 1) * rnd(0.75, 1.25);
+  const str = f => f.n * (0.5 + 0.5 * f.mor) * (kap && f.o === g.player ? 1 + kap.deniz * 0.03 : 1) * (1 + 0.06 * techG(g, f.o, "tersane") + 0.04 * tech(g, f.o, "bahriye") + (f.xp || 0) * 0.2) * (f.league ? 1.35 : 1) * (f.armada ? 0.55 : 1) * (hooksR.fleetMul ? hooksR.fleetMul(g, f) : 1) * rnd(0.75, 1.25);
   const sA = str(A), sB = str(B), aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
   const n0A = A.n, n0B = B.n, eski = [A, B].map(f => ({ f, n: f.n, mor: f.mor, p: f.p, at: f.at, path: f.path && { ...f.path }, carry: [...(f.carry || [])], ord: (f.carry || []).map(id => g.armies.find(x => x.id === id)).filter(Boolean).map(a => ({ a, n: a.n, p: a.p, ship: a.ship })) }));
   W.n = Math.round(W.n * (1 - rnd(0.05, 0.15) * (0.5 + r))); W.mor = Math.min(1, W.mor + 0.1);

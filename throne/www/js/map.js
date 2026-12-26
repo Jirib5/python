@@ -36,10 +36,10 @@ function hayat(c, m, dl, t) {
   if (azHareket()) t = 3;
   const yur = (x0, x1, y, b, hiz, i, k) => { const u = (t * hiz + i * 0.7) % 2, f = u < 1 ? u : 2 - u; person(c, x0 + (x1 - x0) * f, y, b, { t: t + i, act: "walk", dir: (u < 1) === (x1 > x0) ? 1 : -1, seed: i, kal: 1, ...k }); };
   if (dl > 0.35) {
-    yur(400, 760, 580, 40, 0.045, 1, { robe: "#7a1f2b", hat: "sarik", beard: "#3a2414", beardLen: 0.6 }); yur(740, 410, 540, 38, 0.035, 2, { robe: "#4a6a4a", hat: "takke", beard: "#6a4a2a", beardLen: 0.5, act: "carry", item: "#d9c290" });
-    if (m > 420 && m < 1080) { const v = Math.sin(t * 5); for (const d of [-1, 1]) person(c, 716 + d * (17 + 3 * v), 386, 40, { t, act: "stand", dir: -d, robe: d < 0 ? "#2f4f8a" : "#8a2a2e", hat: "bork", beard: "#2a1a10", beardLen: 0.3, seed: d + 3, kal: 1 }); c.strokeStyle = "#eef2f4"; c.lineWidth = 2; c.beginPath(); c.moveTo(708, 366); c.lineTo(722, 350 + v * 6); c.moveTo(724, 366); c.lineTo(710, 350 - v * 6); c.stroke(); }
+    yur(400, 760, 580, 40, 0.045, 1, { robe: "#7a1f2b", hat: "sarik", beard: "#3a2414", beardLen: 0.6 }); yur(740, 410, 540, 38, 0.035, 2, { robe: "#4a6a4a", hat: "takke", beard: "#6a4a2a", beardLen: 0.5, act: "carry" }); yur(300, 690, 612, 38, 0.028, 3, { robe: "#3a5a6a", hat: "yasmak", act: "carry" });
+    if (m > 420 && m < 1080) { for (const d of [-1, 1]) person(c, 716 + d * 18, 386, 40, { t: t * 1.7 + d, act: "talk", say: true, sword: true, sade: true, dir: -d, robe: d < 0 ? "#2f4f8a" : "#8a2a2e", hat: "bork", beard: "#2a1a10", beardLen: 0.3, seed: d + 3, kal: 1 }); }
   } else {
-    const u = (t * 0.03) % 2, f = u < 1 ? u : 2 - u, x = 400 + 360 * f, d = u < 1 ? 1 : -1; lampGlow(c, x + d * 14, 566, 62, 0.95); yur(400, 760, 584, 42, 0.03, 0, { robe: "#4a2a2e", hat: "bork", beard: "#3a2414", beardLen: 0.4 }); c.fillStyle = "#ffdf8a"; c.fillRect(x + d * 14 - 2.5, 562, 5, 8);
+    const u = (t * 0.03) % 2, f = u < 1 ? u : 2 - u, x = 400 + 360 * f, d = u < 1 ? 1 : -1; lampGlow(c, x + d * 8, 564, 62, 0.95); yur(400, 760, 584, 42, 0.03, 0, { robe: "#4a2a2e", hat: "bork", beard: "#3a2414", beardLen: 0.4, act: "carry", yuk: "fener" });
     const g = (t % 26) / 7; if (g < 1) { const a = Math.sin(g * Math.PI), X = 200 + g * 330, Y = 268 + Math.sin(g * 5) * 8; golgeYeri = [X, Y - 20, performance.now()]; c.save(); c.globalAlpha = a * 0.92; c.translate(X, Y); c.fillStyle = "#07060f"; c.beginPath(); c.moveTo(0, -42); c.quadraticCurveTo(13, -34, 11, -22); c.quadraticCurveTo(18, -8, 14, 2); c.lineTo(-16 - 3 * Math.sin(t * 6), 2); c.quadraticCurveTo(-15, -16, -10, -24); c.quadraticCurveTo(-11, -36, 0, -42); c.fill(); c.fillStyle = "#e8d27a"; c.fillRect(2, -31, 2, 1.8); c.fillRect(6, -31, 2, 1.8); c.restore(); }
   }
 }

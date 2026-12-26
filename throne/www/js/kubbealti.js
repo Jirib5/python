@@ -6,6 +6,7 @@ import { esc, clamp, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
 import { PROV } from "./world.js";
 import { PASHAS, PASHA_LOOK, alivePashas, armyOfPasha, pashaAge, scaledCost, plotSuspect } from "./court.js";
+import { pasaLock } from "./ikna.js";
 import { drawTalker } from "./talker.js";
 import { bubble } from "./life.js";
 import { simgeSvg } from "./simge.js";
@@ -117,7 +118,7 @@ export function kubbeSayfa(g) {
     <div class="al-yz" data-bl="${esc(_t("Vezirler"))}" data-bi="konus">${L.map(q => `<button type="button" class="${q === id ? "on" : ""}" data-rw="kb-sec" data-arg="${q}" aria-label="${esc(PASHAS[q].name)}"><img src="${yuz(q, C.p[q].sad)}" alt=""></button>`).join("")}</div>
     <div class="al-k" data-bl="${esc(_t("Vezirler"))}" data-bi="tac"><div class="al-b"><img src="${yuz(id, P.sad)}" alt=""><div><b>${esc(PASHAS[id].name)}</b><small>${esc(gorev(g, id))} · ${esc(_t`${pashaAge(g, id)} yaşında`)}${A ? " · " + esc(PROV[A.p].name) : ""}</small></div></div>
       <div class="al-os">${o("hediye", _t("Sadakat"), P.sad, P.sad < 30)}</div><div class="kb-b">${b("kilic", _t("Sevk"), P.sevk)}${b("divan", _t("Siyaset"), P.siyaset)}${b("gemi", _t("Deniz"), P.deniz)}</div>
-      <div class="al-ds">${d("bahsis", "kese", _t("Bahşiş"), { c, k: g.c.osm.gold < c && _t("Hazine yetmiyor.") })}${C.sadr !== id ? d("sadr", "terazi", _t("Sadrazam yap")) : ""}${C.kaptan !== id ? d("kaptan", "gemi", _t("Kaptan yap")) : ""}${gm ? d("azl", "geri", _t("Azlet")) : ""}${d("katl", "kilic", _t("Katlettir"), { s: " kb-kan" })}</div></div>
+      <div class="al-ds">${d("konus", "konus", _t("Baş başa konuş"), { s: " ana", k: pasaLock(g, id) })}${d("bahsis", "kese", _t("Bahşiş"), { c, k: g.c.osm.gold < c && _t("Hazine yetmiyor.") })}${C.sadr !== id ? d("sadr", "terazi", _t("Sadrazam yap")) : ""}${C.kaptan !== id ? d("kaptan", "gemi", _t("Kaptan yap")) : ""}${gm ? d("azl", "geri", _t("Azlet")) : ""}${d("katl", "kilic", _t("Katlettir"), { s: " kb-kan" })}</div></div>
     <div class="al-m" data-bl="${esc(_t("Meclis"))}" data-bi="divan">${C.plot != null ? o("kulak", _t("Fesat"), C.plot, C.plot >= 30) : ""}<div class="al-ds">${t("pad", "tac", _t("Padişah"))}${t("tas", "harita", _t("Taşra"))}${t("mec", "cami", _t("Meclis"))}${t("sar", "kapi", _t("Saray"))}</div></div></div></div>`;
 }
 window.__kb = { U, ESYA, MY };

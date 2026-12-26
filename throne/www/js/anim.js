@@ -309,11 +309,9 @@ function life(ctx, w, h, m, t, look, ex = {}) {
     const x0 = w * 0.18, x1 = w * 0.78, x = x0 + (x1 - x0) * q;
     for (let i = 0; i < 4; i++) { ctx.fillStyle = ["#8a6a3a", "#7a5a2a", "#a08050"][i % 3]; ctx.fillRect(w * 0.04 + (i % 2) * ps * 0.2, fy - ps * 0.14 * (1 + Math.floor(i / 2)), ps * 0.19, ps * 0.13); }
     const done = Math.floor(t / per); for (let i = 0; i < Math.min(5, done); i++) { ctx.fillStyle = ["#8a6a3a", "#a08050"][i % 2]; ctx.fillRect(w * 0.84 + (i % 2) * ps * 0.2, fy - ps * 0.14 * (1 + Math.floor(i / 2)), ps * 0.19, ps * 0.13); }
-    // yüklüyken denk sırtta, omzun arkasında (gövdenin arkasında çizilir), kollar öne eğik tutar
-    if (loaded) { ctx.fillStyle = "#c8b080"; ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x - ps * 0.13, fy - ps * 0.72, ps * 0.13, ps * 0.16, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - ps * 0.2, fy - ps * 0.86); ctx.lineTo(x - ps * 0.06, fy - ps * 0.6); ctx.stroke(); }
-    person(ctx, x, fy, ps, { ...ME, act: "walk", t: t * 1.4, dir: loaded ? 1 : -1, armTo: loaded ? [0.02, -0.86] : undefined });
+    person(ctx, x, fy, ps, { ...ME, act: loaded ? "carry" : "walk", yuk: "cuval", item: "#c8b080", t: t * 1.4, dir: loaded ? 1 : -1 });   // denk sırtta, ipi iki eliyle göğsünde tutar (halk.js)
     const hx = w * 0.5 + Math.sin(t * 0.8) * w * 0.25;
-    person(ctx, hx, fy + ps * 0.02, ps * 0.92, { act: "carry", t: t * 1.3 + 2, dir: Math.cos(t * 0.8) > 0 ? 1 : -1, robe: "#6a5a3a", hat: "takke", beard: "#3a2a1a", item: "#a08050", seed: 6 });
+    person(ctx, hx, fy + ps * 0.02, ps * 0.92, { act: "carry", t: t * 1.3 + 2, dir: Math.cos(t * 0.8) > 0 ? 1 : -1, robe: "#6a5a3a", hat: "takke", beard: "#3a2a1a", yuk: "sandik", seed: 6 });
   }
   if (mode === "konus" && !ex.kisi) {
     const i = Math.floor(t / 1.7), k = (t % 1.7) / 1.7, a = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;

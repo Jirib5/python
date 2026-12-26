@@ -180,9 +180,9 @@ addFlat("sehir_carsi", c => {
   if (c.awake) {
     person(ctx, wrap(140 + t * 36, -80, 1280), 712, 132, { act: "walk", t, dir: 1, robe: "#8a6a3a", hat: "takke" });
     person(ctx, wrap(1100 - t * 30, -80, 1280), 744, 140, { act: "walk", t: t + 0.4, dir: -1, robe: "#5a2a4a", hat: "yasmak" });
-    person(ctx, wrap(500 + t * 24, -80, 1280), 760, 146, { act: "carry", t: t + 0.7, dir: 1, robe: "#6a5a3a", hat: "sarik", item: "#c9a24a" });
+    person(ctx, wrap(500 + t * 24, -80, 1280), 760, 146, { act: "carry", t: t + 0.7, dir: 1, robe: "#6a5a3a", hat: "sarik", yuk: "sirik" });
     const cx = wrap(1300 - t * 90, -200, 1500);
-    person(ctx, cx, 690, 92, { act: "carry", t: t * 1.6, dir: -1, robe: "#9a6a3a", hat: "takke", hatColor: "#7a2a2a", item: "#d8a050" });
+    person(ctx, cx, 690, 92, { act: "carry", t: t * 1.6, dir: -1, robe: "#9a6a3a", hat: "takke", hatColor: "#7a2a2a", yuk: "tabla" });
     const sp = speaker(t, 0);
     person(ctx, 420, 700, 150, { act: "talk", t, dir: 1, robe: "#2f4a3a", hat: "sarik", beard: "#4a3020", seed: 2, say: sp === 0 });
     person(ctx, 492, 700, 150, { act: "talk", t: t + 1.3, dir: -1, robe: "#7a5a2a", hat: "sarik", seed: 3, say: sp === 1 });
@@ -256,7 +256,7 @@ addFlat("sehir_han", c => {
   // yük denkleri
   for (let i = 0; i < 5; i++) { const X = 420 + (i % 3) * 52 + Math.floor(i / 3) * 26, Y = 742 - Math.floor(i / 3) * 38, col = ["#a87a42", "#8a2f3a", "#c8a468", "#2f5a6a", "#b8863c"][i]; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(X, Y, 50, 40, 9); ctx.fill(); ctx.strokeStyle = "rgba(50,30,14,.7)"; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); for (const k of [16, 34]) { ctx.moveTo(X + k, Y); ctx.lineTo(X + k, Y + 40); } ctx.moveTo(X, Y + 20); ctx.lineTo(X + 50, Y + 20); ctx.stroke(); }
   // çöken deve; arkasından hamal geçer
-  if (c.awake) person(ctx, wrap(200 + t * 30, -80, 1280), 660, 118, { act: "carry", t, dir: 1, robe: "#7a5a3a", hat: "takke", item: "#8a6a3a" });
+  if (c.awake) person(ctx, wrap(200 + t * 30, -80, 1280), 660, 118, { act: "carry", t, dir: 1, robe: "#7a5a3a", hat: "takke", yuk: "cuval" });
   // at arabası: iki büyük tekerlekli yük arabası, önünde koşulu at
   hanCart(ctx, 720, 775, t);
   kneelCamel(ctx, 380, 680, 170, t + 1, "#2f6b55", 1);

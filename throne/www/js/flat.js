@@ -586,7 +586,7 @@ SC.bahce = c => {
     person(ctx, 1010, 740, 140, { kim: "bostanci", act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
     if (Math.sin(t * 4) > 0.7 && SAHNE.kim !== "bostanci") for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
   }
-  if (k.ali === "is") { const v = t * 0.04 + 0.3; person(ctx, ping(v, k.bostanci === "kar" ? 610 : 480, 720), 760, 126, { robe: "#6a7a4a", hat: "takke", ...(c.kv ? hooks.kucuk("ali") : null), kim: "ali", act: "carry", t: t + 1, dir: pdir(v), amp: pamp(v), item: "#a8743a" }); }   // çırak Ali su ve toprak taşır
+  if (k.ali === "is") { const v = t * 0.04 + 0.3; person(ctx, ping(v, k.bostanci === "kar" ? 610 : 480, 720), 760, 126, { robe: "#6a7a4a", hat: "takke", ...(c.kv ? hooks.kucuk("ali") : null), kim: "ali", act: "carry", yuk: "kova", t: t + 1, dir: pdir(v), amp: pamp(v), item: "#a8743a" }); }   // çırak Ali su ve toprak taşır
 };
 SC.talim = c => {
   const { ctx, t, m } = c;
@@ -826,7 +826,7 @@ SC.ahir = c => {
   ctx.fillStyle = "rgba(255,236,180,.13)"; ctx.beginPath(); ctx.moveTo(960, 140); ctx.lineTo(1140, 300); ctx.lineTo(820, 790); ctx.lineTo(520, 790); ctx.closePath(); ctx.fill();
   for (let i = 0; i < 16; i++) { const k = (t * 0.05 + rnd(i)) % 1; E(ctx, `rgba(255,236,180,${0.6 * Math.sin(k * Math.PI)})`, 700 + rnd(i + 3) * 280 + Math.sin(t + i) * 10, 760 - k * 560, 2, 2); }
   flatHorse(ctx, 560, 690, 420, t, { saddle: c.o.saddled, eat: c.o.eat, ...(c.o.horse || {}) });
-  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 300), 792, 290, { kim: "seyis", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4a34", skin: "#b87c52", hat: "sarik", item: "#d9b860", beard: "#4a3422", beardLen: 0.6 }); }
+  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 300), 792, 290, { kim: "seyis", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4a34", skin: "#b87c52", hat: "sarik", yuk: "cuval", item: "#d9b860", beard: "#4a3422", beardLen: 0.6 }); }
 };
 function roomBase(ctx, wall = "#ecdcc0", floor = "#8a2430") {
   R(ctx, wall, 0, 0, VW, 520); R(ctx, "#7a1f2b", 0, 30, VW, 26); for (let x = 20; x < VW; x += 40) E(ctx, "#c9a24a", x, 43, 4, 4);

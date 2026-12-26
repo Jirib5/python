@@ -50,7 +50,8 @@ export function kaBasla(id, t, P, g) { A.id = id; A.M = { id, t0: t, u: 0, a: 0,
 // kubbealti.js her karede çağırır; bos: oyuncunun elinde eşya yok, fısıltı balonu yok
 export function kaCiz(c, t, g, P, bos) {
   if (A.g !== g) { A.g = g; A.M = null; A.soz = null; A.son = t - 8; } if (t - A.gor > 3 || t < A.gor) { A.M = null; A.soz = null; A.son = t - 9; } A.gor = t; A.P = P;
-  if (!A.M && bos && P.length && !azHareket() && t - A.son > (say(g) < KA_SAY ? 14 : 32)) { const D = defter(g), K = Object.keys(L).filter(k => k !== A.id && L[k].ok(P)), y = K.filter(k => !D[k]), H = y.length && Math.random() < 0.8 ? y : K; A.son = t; if (H.length) kaBasla(H[Math.floor(Math.random() * H.length)], t, P, g); }
+  if (!A.M && bos && P.length && !azHareket() && t - A.son > (say(g) < KA_SAY ? 14 : 32)) { const D = defter(g), y = Object.keys(L).filter(k => !D[k] && L[k].ok(P)), H = y.length > 1 ? y.filter(k => k !== A.id) : y;   // görülen an bir daha gelmez
+     A.son = t; if (H.length) kaBasla(H[Math.floor(Math.random() * H.length)], t, P, g); }
   const M = A.M; if (M) { const D = L[M.id], Y = D.yer(M, P); M.u = M.b != null ? M.bu : t - M.t0; if (!Y || (M.b != null ? t - M.b > 1.8 : M.u > D.sn)) { A.M = null; A.son = t; } else {
     M.a = M.b != null ? k01((1.8 - (t - M.b)) * 3) : k01(M.u * 3) * k01((D.sn - M.u) * 1.6); if (M.b == null && M.id !== "golge") { const r = Y[2] * (1.35 + 0.1 * Math.sin(t * 4)), q = c.createRadialGradient(Y[0], Y[1], 2, Y[0], Y[1], r); q.addColorStop(0, `rgba(255,236,150,${0.5 * M.a})`); q.addColorStop(1, "rgba(255,236,150,0)"); c.fillStyle = q; c.fillRect(Y[0] - r, Y[1] - r, r * 2, r * 2); }
     c.save(); c.globalAlpha = M.a; D.ciz(c, t, M, P); c.restore(); } }

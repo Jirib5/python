@@ -2,7 +2,7 @@
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
 import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
-import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR } from "./court.js";
+import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR, T as huyDeger } from "./court.js";
 import { $, esc, firstSentence } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
@@ -10,6 +10,7 @@ import { drawYilBg } from "./yillar.js";
 import { H as FH } from "./flat.js";
 import { person } from "./life.js";
 import { olc, etkiGoster } from "./karar.js";
+import { rehberGor } from "./sarayrehber.js";
 import { gelenekYaz, usulYaz, gecenYil } from "./gelenek.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { tahmin, oyunMu } from "./tahmin.js";
@@ -91,6 +92,7 @@ const kalan = t => { const i = t.indexOf(": "); return i > 6 && i < t.length - 4
 const etki = L => { const e = [...(L || [])].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]; return e ? `<span class="${e.v > 0 ? "ok" : "bad"}">${e.yalin ? "" : `<i>${e.v > 0 ? "▲" : "▼"}</i> `}${esc(e.ad)}</span>` : ""; };
 const tahminAl = (c, g) => { if (c.__ong === undefined) Object.defineProperty(c, "__ong", { value: tahmin(g, c), configurable: true }); return c.__ong; };
 function onGoru(c, g) {
+  if (CU.scene && CU.scene.ikna && c.huy) return "";
   if (oyunMu(c)) return `<div class="rwc-et"><span class="oy">${esc(_t("Kendin oynarsın"))}</span></div>`;
   tahminAl(c, g);
   const T = c.__ong && { ...c.__ong }; if (T && c.cost) for (const k of ["iyi", "kotu"]) if (T[k]) T[k] = T[k].filter(e => e.k !== "gold"); if (T) T.bos = !T.iyi.length && !(T.kotu && T.kotu.length); const ek = kalan(c.t); if (!T || (T.bos && ek)) return ek ? `<div class="rwc-et"><span class="oy">${esc(ek)}</span></div>` : "";
@@ -102,7 +104,7 @@ function renderPanel() {
   const s = CU.scene, g = CU.g; if (!s) return;
   $("rwc-t").textContent = s.t;
   if (CU.result) {
-    $("rwc-x").innerHTML = layered(CU.result.text || "…");
+    $("rwc-x").innerHTML = (s.ikna ? paras : layered)(CU.result.text || "…");
     $("rwc-adv").innerHTML = "";
     $("rwc-ch").classList.remove("cok", "kart");
     $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
@@ -116,17 +118,17 @@ function renderPanel() {
   cikisYolu(s, g);
   $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 2); $("rwc-ch").classList.add("kart");
   const kot = c => { const T = c && tahminAl(c, g); return T && !T.bos && [...T.iyi, ...(T.kotu || [])].every(e => e.v < 0); };
-  let vz = (s.ch || []).filter(c => !choiceLock(g, c)).length > 1 && g && g.court ? vezirSec(g, s) : null; if (kot(vz) || s.golge === 2) vz = null; s.ogut = vz;   // yalnız zarar getiren yolu sadrazam da önermez
+  let vz = (s.ch || []).filter(c => !choiceLock(g, c)).length > 1 && g && g.court ? vezirSec(g, s) : null; if (kot(vz) || s.golge === 2 || s.ikna) vz = null; s.ogut = vz;   // yalnız zarar getiren yolu sadrazam da önermez
   $("rwc-ch").innerHTML = (s.ch || []).map((c, i) => {
     const lock = choiceLock(g, c);
     const cost = c.cost ? scaledCost(g, c.cost) : 0, poor = cost && g.c.osm.gold < cost;
     // Kısa etiket (1.15): ":" öncesi düğmede, gerisi dokunmadan önce ipucu olarak (title); bedel ve şans simgeyle
-    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock && !c.delil ? zarWord(chanceOf(g, c)) : ""].filter(Boolean).join("  ");
+    const meta = [cost ? "🪙 −" + cost : "", c.chance != null && !lock && !c.delil ? zarWord(chanceOf(g, c)) : "", !lock && (c.huy || c.need) ? "<br>💬 " + TRAIT_TR[c.huy || c.need[0]] + " " + huyDeger(g, c.huy || c.need[0]) : ""].filter(Boolean).join("  ");
     const full = c.t, cut = full.indexOf(": "), [em, short] = emojiAyir(cut > 6 && cut < full.length - 4 ? full.slice(0, cut) : full);
     const ic = em ? `<i class="sm-k em">${em}</i>` : "";
     if (lock) return `<button type="button" class="b locked" data-lk="${i}" aria-disabled="true"><i class="sm-k">${simgeSvg("kilit")}</i><span class="rwc-g"><span class="rwc-tt">${esc(short)}</span><small class="rwc-lk">${esc(TRAIT_TR[c.need[0]] || "")} ${c.need[1]}</small></span></button>`;
     const on = poor ? "" : onGoru(c, g), en = c.__ong && !c.__ong.bos ? (c.__ong.iyi[0] || (c.__ong.kotu || [])[0] || {}).k : null;
-    return `<button type="button" class="b${c === vz && !poor ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${c.kendi ? `<i class="sm-k yz ken"><img alt="" src="${kendiYuz()}"></i>` : ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${gecenYil(g, s, c) ? `<em class="rwc-vz gy" title="${esc(_t("Geçen yılki kararın"))}">⏳ <span>${esc(_t("Geçen yılki kararın"))}</span></em>` : ""}${meta ? `<small>${esc(meta)}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
+    return `<button type="button" class="b${c === vz && !poor ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${c.kendi ? `<i class="sm-k yz ken"><img alt="" src="${kendiYuz()}"></i>` : ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${gecenYil(g, s, c) ? `<em class="rwc-vz gy" title="${esc(_t("Geçen yılki kararın"))}">⏳ <span>${esc(_t("Geçen yılki kararın"))}</span></em>` : ""}${meta ? `<small>${esc(meta).replace("&lt;br&gt;", "<br>")}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
   }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
 }
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış
@@ -175,16 +177,16 @@ function choose(i) {
   if (!c.fx && !c.cost && c.chance == null) { finish(); return; }
   const hep = s.gelSor && $("rwc-gel") && $("rwc-gel").checked;
   const once = olc(CU.g), iz = izOlc(CU.g), r = resolveChoice(CU.g, s, c);
-  izYaz(CU.g, s, c, iz); usulYaz(CU.g, s, c);
-  if (!r.died && !r.gameover) etkiGoster(once, olc(CU.g));
+  rehberGor(CU.g, "karar"); izYaz(CU.g, s, c, iz); usulYaz(CU.g, s, c);
+  if (!r.died && !r.gameover && (r.text || !r.next)) etkiGoster(once, olc(CU.g));
   if (hep && gelenekYaz(CU.g, s, i, r)) toast(_t("Usul deftere yazıldı: dört yıl sorulmadan yürüyecek."), 3600);
   if (r.ok === false || r.kill || r.gameover || r.revolt) { sound("hit"); sfx("dus"); } else sfx(r.ok ? "tamam" : "yuksel");
-  CU.result = r; if (c.__el && r.next) return advance();   // delili kendi elinle buldun: ara metin yok, doğru hükme
+  CU.result = r; if ((c.__el || !r.text) && r.next) return advance();   // delili kendi elinle buldun: ara metin yok, doğru hükme
   yeniPanel();
   if (r.dead) speak(null);
   if (!r.text && !r.next && !r.crowned && !r.gameover) { finish(); return; }
   // Kısa sonuç (≤26 kelime) ayrı "Tamam" penceresi açmaz: bildirim olur, sıradaki iş gelir
-  if (r.text && !r.next && !r.crowned && !r.gameover && !r.dead && !r.kill && !r.revolt && r.ok !== false
+  if (!s.ikna && r.text && !r.next && !r.crowned && !r.gameover && !r.dead && !r.kill && !r.revolt && r.ok !== false
     && String(r.text).trim().split(/\s+/).length <= 26) { toast(r.text, 4200); tepki(s, c); return; }
   renderPanel();
 }

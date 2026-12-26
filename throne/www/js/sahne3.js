@@ -136,6 +136,7 @@ export function seferBg(ctx, w, h, t) {
   }, t);
 }
 // ---------- İstanbul sokağı: iki yanda cumbalı evler, dükkân sırası, ufukta Süleymaniye
+let GECE = false;   // gece sokakta duranların elinde fener var
 export function sokakBg(ctx, w, h, t) {
   sahne(ctx, w, h, "sokak", c => {
     R(c, grad(c, 0, 0, 0, 460, [0, "#7fb0d0"], [1, "#f4e4c0"]), 0, 0, 1200, 480); bulut(c);
@@ -149,19 +150,19 @@ export function sokakBg(ctx, w, h, t) {
     for (const [x, y, s, a, k] of [[266, 640, 1, "#c8762e", 0], [934, 640, 1, "#3a6a8a", 1]]) at(c, x, y, () => { c.scale(s, s); P(c, a, [[-74, -92], [74, -92], [92, -60], [-92, -60]]); for (let i = 0; i < 6; i++) P(c, "#f0e2c0", [[-62 + i * 25, -92], [-50 + i * 25, -92], [-62 + i * 31, -60], [-77 + i * 31, -60]]); L(c, "#5a3a20", 5, [-84, -60], [-84, 0]); L(c, "#5a3a20", 5, [84, -60], [84, 0]); R(c, "#6a4426", -80, -24, 160, 26); R(c, "#8a5e36", -84, -28, 168, 7); for (let i = 0; i < 6; i++) { const X = -64 + i * 25; if (k) { R(c, ["#a8343c", "#2a6a5a", "#d9a83a", "#3a4f86", "#8a4a7a", "#c86a3a"][i], X - 10, -44, 20, 16); R(c, "rgba(255,255,255,.3)", X - 10, -37, 20, 2); } else { E(c, "#d9c49a", X, -30, 11, 9); E(c, ["#c8501e", "#b03a1c", "#7a8a3a", "#d9a83a", "#6a3a1c", "#a8762e"][i], X, -36, 9, 6); } } });
   }, (c, t) => {
     birds(c, 300, 120, 7, 8, t);
-    for (let i = 0; i < 5; i++) { const u = ((t * 0.016 + i / 5) % 1), far = i % 2, y = far ? 520 : 610, s = far ? 92 : 140, d = i % 2 ? 1 : -1, span = far ? 330 : 520; person(c, 600 + d * (u - 0.5) * span, y, s, { robe: ["#3a5a7a", "#7a3a2a", "#4a6a3a", "#8a6a2a", "#5a3a6a"][i], hat: ["sarik", "takke", "yasmak", "sarik", "kavuk"][i], act: "walk", dir: d, t: t + i * 2, seed: i * 5 + 2 }); }
-    person(c, 330, 648, 150, { robe: "#5a4a2a", hat: "sarik", act: "talk", dir: 1, t, seed: 12 }); person(c, 868, 648, 150, { robe: "#2a5a5a", hat: "sarik", act: "talk", dir: -1, t: t + 3, seed: 15 });
+    for (let i = 0; i < 5; i++) { const v = t * 0.016 + i / 5, tur = Math.floor(v), n = i + tur * 3, u = v % 1, far = i % 2, y = far ? 520 : 610, s = far ? 92 : 140, d = i % 2 ? 1 : -1, span = far ? 330 : 520; person(c, 600 + d * (u - 0.5) * span, y, s, { robe: ["#3a5a7a", "#7a3a2a", "#4a6a3a", "#8a6a2a", "#5a3a6a"][n % 5], hat: ["sarik", "takke", "yasmak", "sarik", "kavuk"][(n + tur) % 5], act: n % 3 === 1 ? "carry" : "walk", dir: d, t: t + i * 2, seed: n * 5 + 2 }); }   // her geçişte başka biri
+    const elf = GECE ? { act: "carry", yuk: "fener", amp: 0 } : { act: "talk" }; person(c, 330, 648, 150, { robe: "#5a4a2a", hat: "sarik", dir: 1, t, seed: 12, ...elf }); person(c, 868, 648, 150, { robe: "#2a5a5a", hat: "sarik", dir: -1, t: t + 3, seed: 15, ...elf });
   }, t);
 }
 // Aynı sokak, gece: kepenkler inmiş, ay ışığı, tek tük kandil ve pencere
 export function sokakGeceBg(ctx, w, h, t) {
-  sokakBg(ctx, w, h, 0);
+  GECE = true; try { sokakBg(ctx, w, h, 0); } finally { GECE = false; }
   ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#2c3560"; ctx.fillRect(0, 0, w, h); ctx.restore();
   const g = ctx.createLinearGradient(0, 0, 0, h * 0.55); g.addColorStop(0, "rgba(8,12,34,.85)"); g.addColorStop(1, "rgba(8,12,34,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * 0.55);
   const k = Math.max(w / 1200, h / 800); ctx.save(); ctx.translate((w - 1200 * k) / 2, h - 800 * k); ctx.scale(k, k);
   gok(ctx, t, 60, 1140, 230, 46);
   ctx.fillStyle = "#f4ecd0"; ctx.beginPath(); ctx.arc(860, 120, 30, 0, 7); ctx.fill(); ctx.fillStyle = "#10163a"; ctx.beginPath(); ctx.arc(873, 112, 27, 0, 7); ctx.fill();
-  for (const [x, y, r] of [[352, 560, 120], [848, 560, 120], [560, 470, 60], [668, 474, 60]]) { const f = 0.85 + 0.15 * Math.sin(t * 7 + x), q = ctx.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, `rgba(255,196,96,${0.7 * f})`); q.addColorStop(1, "rgba(255,180,80,0)"); ctx.fillStyle = q; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = "#ffe2a0"; ctx.beginPath(); ctx.ellipse(x, y, r * 0.05, r * 0.08, 0, 0, 7); ctx.fill(); }
+  for (const [x, y, r] of [[357, 576, 120], [841, 576, 120], [560, 470, 60], [668, 474, 60]]) { const f = 0.85 + 0.15 * Math.sin(t * 7 + x), q = ctx.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, `rgba(255,196,96,${0.7 * f})`); q.addColorStop(1, "rgba(255,180,80,0)"); ctx.fillStyle = q; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = "#ffe2a0"; ctx.beginPath(); ctx.ellipse(x, y, r * 0.05, r * 0.08, 0, 0, 7); ctx.fill(); }
   ctx.restore();
 }
 // ---------- Has Oda, gece: pencerede İstanbul ışıkları, şamdan, yazı çekmecesi

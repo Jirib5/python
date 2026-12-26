@@ -7,6 +7,7 @@ import { yapiResmi, kadirga2 } from "./sarayart.js";
 import { banner } from "./worldmap.js";
 import { H } from "./flat.js";
 import { person } from "./life.js";
+import { halkYuru } from "./sarayhalki.js";
 import { simgeCiz, simgeSvg } from "./simge.js";
 import { azHareket, has, k01 } from "./canli.js";
 
@@ -116,7 +117,6 @@ function uyariCiz(c, k, B, t) {
   const f = A.fs * 0.86, y = Math.max(k.f - k.b - 1, 15), x0 = k.x + k.w / 2; c.font = `700 ${f}px ${YAZI}`; const l = B.l || "", tw = Math.min(k.w - f * 2.6, c.measureText(l).width), W = f * 1.9 + (l ? tw + f * 0.7 : 0), hh = f * 1.8, x = x0 - W / 2, z = 1 + 0.05 * Math.sin(t * 4);
   c.fillStyle = "rgba(30,6,10,.95)"; rr(c, x, y - hh / 2, W, hh, hh / 2); c.fill(); c.strokeStyle = B.c || "#e0a040"; c.lineWidth = 1.5; c.stroke(); c.fillStyle = B.c || "#c0392b"; c.beginPath(); c.arc(x + hh / 2, y, hh * 0.36 * z, 0, TAU); c.fill(); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(B.t, x + hh / 2, y + 0.5); if (l) { c.textAlign = "left"; c.fillStyle = "#ffe9bc"; c.fillText(l, x + hh + 1, y + 0.5, tw); }
 }
-const yuru = (c, w, i, y, boy, t, hiz, k) => { const u = (t * hiz + i * 0.37) % 2, f = u < 1 ? u : 2 - u; person(c, w * (0.04 + 0.92 * f), y, boy, { t: t + i, act: "walk", dir: u < 1 ? 1 : -1, seed: i, kal: 1, ...k }); };
 function tablo(c, a, w, h, o, L, ac) {
   const { t } = o, S = o.season || "yaz", P = o.pad || {}, PD = P.done || {}, PW = P.work || [], DR = o.dr || {}, q = Math.min(2, window.devicePixelRatio || 1) * (Y.z > 1.25 ? 1.8 : 1), boy = A.kisi, kis = S === "kis", uf = h * 0.27;
   c.drawImage(arka(a, S, w, h, PD), 0, 0, w, h);
@@ -146,10 +146,8 @@ function tablo(c, a, w, h, o, L, ac) {
     }
     // o avlunun insanları yapıların önündeki kaldırımda
     const y = L.find(k => k.r === r).f + 3, M = Math.min(5, Math.round((o.men || 0) / 26000));
-    if (a.id === "divan" && r) { yuru(c, w, 1, y, boy, t, 0.03, { robe: "#7a1f2b", hat: "kavuk", rank: "vezir", beard: "#8a8078", beardLen: 1 }); yuru(c, w, 4, y, boy, t, 0.036, { robe: "#efe6d2", hat: "sarik", rank: "alim", beard: "#e8e4dc", beardLen: 1.2 }); } else if (a.id === "divan") yuru(c, w, 2, y, boy * 0.9, t, 0.05, { robe: "#8a6a3a", hat: "takke", act: "carry", beard: "#3a2414", item: "#d9c290" });
-    if (a.id === "ic") yuru(c, w, r ? 3 : 6, y, boy * (r ? 1 : 0.9), t, 0.04, r ? { robe: "#2a2a32", hat: "sarik", skin: "#5a3a28", beard: null } : { robe: "#2f5a8a", hat: "takke", hatColor: "#b0222e", beard: null });
+    halkYuru(c, w, y, boy * (r ? 1 : 0.9), t, a.id, r);   // saray halkı (sarayhalki.js)
     if (a.id === "dis" && r) { const u = (t * 0.022) % 1; for (let i = 0; i < M; i++) person(c, w * (1.12 - u * 1.3) + i * boy * 0.62, y, boy, { t: t + i * 0.2, act: "walk", dir: -1, robe: "#2f4f8a", hat: "bork", sash: "#d8ab3c", seed: i, beard: ["#2a1a10", "#5a3a20", "#1a100a"][i % 3], beardLen: 0.3, kal: 1 }); if (P.crowd) for (let i = 0; i < 6; i++) person(c, w * 0.39 + i * boy * 0.5, y + 3 + (i % 2) * 3, boy * 0.92, { t: t + i, act: "stand", dir: i % 2 ? 1 : -1, robe: ["#7a6a4a", "#5a4a3a", "#8a5a3a"][i % 3], hat: "takke", seed: i, kal: 1 }); } else if (a.id === "dis" && P.mix && P.mix.sip > 0.1) rider(c, (t * 11) % (w + 60) - 30, y, boy * 0.72, o.col, t);
-    if (a.id === "halic" && !r) yuru(c, w, 5, y, boy * 0.9, t, 0.045, { robe: "#5a4a2a", hat: "sarik", beard: "#4a3018" });
     if (o.war && a.id === "dis" && r) for (const d of [0.335, 0.665]) banner(c, w * d, y, boy * 0.7, o.col, t, o.cult);
   }
   if (kis) { c.fillStyle = "rgba(255,255,255,.9)"; for (let i = 0; i < 46; i++) { const y = (has(i + 50) * h + t * (20 + has(i) * 18)) % h, x = (has(i) * w + Math.sin(t * 0.7 + i) * 14 + w) % w; c.beginPath(); c.arc(x, y, 1 + has(i + 9) * 1.2, 0, TAU); c.fill(); } }

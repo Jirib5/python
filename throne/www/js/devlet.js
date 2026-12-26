@@ -36,5 +36,4 @@ export const TECHS = [
   { id: "bahriye", name: _t("Bahriye eğitimi"), max: 3, cost: [10, 18, 28], need: "tersane", levels: [_t("Kürekçi talimi"), _t("Leventlerin nişancılığı"), _t("Piri Reis'in haritaları")], info: _t("Her seviye donanma moralini daha hızlı toparlar ve deniz gücüne %4 katar.") },
 ];
 export const TECH = Object.fromEntries(TECHS.map(t => [t.id, t]));
-// Bir yıl sonra açılan teknoloji: tarihe bağlı kal
-export const TECH_YEAR = { top: [1566, 1574, 1590], tufek: [1566, 1578, 1592], tersane: [1566, 1572, 1585], bahriye: [1566, 1575, 1588] };
+// Yıl kilidi yok (2.68): bir sanatın sınırını büyütülen atölye koyar (atolye.js)

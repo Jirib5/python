@@ -20,7 +20,7 @@ import { logEv } from "./realm.js";
 
 const say = v => typeof v === "number" ? v : v && v.n || 0, tz = ad => g => g.court.tzg && g.court.tzg.ok && g.court.tzg.ok[ad] ? 1 : 0;
 export const LISTE = [
-  { ad: "arslan", n: () => _t("Aslan gecesi"), ac: arslanAc, eski: g => say(g.court.arslan) }, { ad: "golgev", n: () => _t("Tahttaki gölge"), ac: golgevAc, eski: g => say(g.court.golgev) }, { ad: "mehter", n: () => _t("Mehter"), ac: mehterAc, eski: g => say(g.court.mehter) },
+  { ad: "arslan", n: () => _t("Aslan gecesi"), ac: arslanAc, eski: g => say(g.court.arslan) }, { ad: "golgev", n: () => _t("Üç fincan"), ac: golgevAc, eski: g => say(g.court.golgev) }, { ad: "mehter", n: () => _t("Mehter"), ac: mehterAc, eski: g => say(g.court.mehter) },
   { ad: "cambaz", n: () => _t("İp cambazı"), ac: cambazAc, eski: g => say(g.court.cambaz) },
   { ad: "kitapyangin", n: () => _t("Kütüphane yangını"), ac: kitapAc, eski: g => say(g.court.kitapyangin) },
   { ad: "batik", n: () => _t("Batık gemi"), ac: batikAc, eski: g => say(g.court.batik) }, { ad: "bogaz", n: () => _t("Boğaz topları"), ac: bogazAc, eski: g => say(g.court.bogaz) },

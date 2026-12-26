@@ -68,7 +68,7 @@ export function sahneCiz(cv, ctx, w, h, t, g, o) {
     if (a.eg && t > a.eg + 0.5 && !a.cik) { a.eg = 0; const f = a; setTimeout(() => S.is && S.is(f.k, !!f.yanki), 0); }
     if (a.y && !a.cik && !yur) { c.fillStyle = `rgba(255,214,110,${0.2 + 0.1 * Math.sin(t * 3)})`; c.beginPath(); c.ellipse(a.x, ZEMIN, 66, 13, 0, 0, TAU); c.fill(); }
     const yol = k01((a.x - 40) / 200), y = ZEMIN - (1 - yol) * 60, dir = yur ? Math.sign(d) : a.x > 500 ? -1 : 1;
-    person(c, a.x, y, BOY * (0.9 + 0.1 * yol), { ...a.look, t: t + a.sd, seed: a.sd, dir, act: yur ? (a.yanki && a.yanki.iyi && !a.cik ? "carry" : "walk") : a.eg ? "bend" : a.yanki ? (a.yanki.iyi ? "carry" : "talk") : "stand", item: "sepet" });
+    person(c, a.x, y, BOY * (0.9 + 0.1 * yol), { ...a.look, t: t + a.sd, seed: a.sd, dir, act: yur ? (a.yanki && a.yanki.iyi && !a.cik ? "carry" : "walk") : a.eg ? "bend" : a.yanki ? (a.yanki.iyi ? "carry" : "talk") : "stand", yuk: a.yanki && a.yanki.iyi ? "bohca" : null, amp: yur ? 1 : 0 });
   }
   for (const a of S.A) if (!a.cik && Math.abs(YER[a.yr] - a.x) <= 2) { balon(c, a, t); if (a.ad) yazi(c, a.ad, a.x, ZEMIN + 26, fs, "#fbeecb"); }
   S.A = S.A.filter(a => !(a.cik && a.x <= -55)); anCiz(c, t, g, o.dk, o.akis, yazi, fs); c.restore();

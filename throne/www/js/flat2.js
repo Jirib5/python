@@ -255,7 +255,7 @@ export function addScenes(SC, H) {
       person(ctx, 190, 760, 250, { act: "bend", t: t * 1.6, dir: 1, armTo: [0.27 + Math.sin(t * 3) * 0.035, -0.6], backTo: [0.17 + Math.sin(t * 3 + 0.8) * 0.035, -0.6], robe: "#8a6a4a", inner: "#efe3c8", hat: "takke", hatColor: "#efe8dc", sash: "#5a3a20", seed: 2 });
       // tepsi taşıyan aşçı gidip gelir
       const v = t * 0.045;
-      person(ctx, ping(v, 700, 960), 780, 280, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#e4dccc", inner: "#c8bca4", hat: "takke", hatColor: "#efe8dc", sash: "#7a3a2a", item: "#c9a24a", beard: "#6a4a2a", seed: 3 });
+      person(ctx, ping(v, 700, 960), 780, 280, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#e4dccc", inner: "#c8bca4", hat: "takke", hatColor: "#efe8dc", sash: "#7a3a2a", yuk: "tepsi", beard: "#6a4a2a", seed: 3 });
     }
   };
 

@@ -12,7 +12,8 @@ import { ek, bas } from "./ek.js";
 import { meets, needWord, sayi } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { logEv, addArmy, declare, makePeace, monthIdx, atWar, pasha, hooksR, ally, incomeBase, income, upkeep, bldCount, armyTotal } from "./realm.js";
-import { SECTORS, satTarget, BUILDING, BUILDINGS, TECH, TECH_YEAR } from "./devlet.js";
+import { AT_MAX, ATOLYE, SILAH_BY, ensureAt, kademe, atolyeEksik, eksikSoz } from "./atolye.js";
+import { SECTORS, satTarget, BUILDING, BUILDINGS, TECH } from "./devlet.js";
 
 const mi = (y, m) => y * 12 + m - 1;           // m: 1–12
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1114,8 +1115,24 @@ export function techLock(g, id) {
   const T0 = TECH[id], lv = g.court.tech[id] || 0;
   if (lv >= T0.max) return _t("En üst seviyede.");
   if (T0.need && !bldCount(g, "osm", T0.need)) return BUILDING[T0.need].name + _t(" gerekir.");
-  if (g.y < TECH_YEAR[id][lv]) return _t`${TECH_YEAR[id][lv]} yılından önce bu bilgi yok.`;
+  const ek = atolyeEksik(g, id); if (ek) return eksikSoz(ek);
   return null;
+}
+// Atölye büyütme ve silah yapımı (atolye.js)
+export const atolyeBedel = (g, k) => { const lv = kademe(g, k); return lv >= AT_MAX ? 0 : Math.round(scaledCost(g, ATOLYE[k].bedel[lv]) * (g.court.koruk && k === "firin" ? 0.85 : 1)); };
+export function atolyeBuyut(g, k) {
+  const A = ATOLYE[k], lv = kademe(g, k); if (!A) return "?"; if (lv >= AT_MAX) return _t("En üst seviyede.");
+  const cost = atolyeBedel(g, k); if (g.c.osm.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın).");
+  g.c.osm.gold -= cost; if (k === "firin") g.court.koruk = 0; g.court.at[k] = lv + 1; g.court.at.buy = 1; logEv(g, A.n(), _t`${A.n()} büyütüldü: ${A.kat[lv]()}.`, "olay", ["osm"]); return null;
+}
+export const silahBedel = (g, id) => Math.round(scaledCost(g, SILAH_BY[id].c) * (g.court.koruk ? 0.85 : 1));
+export function silahLock(g, id) {
+  const A = ensureAt(g), Q = SILAH_BY[id]; if (A.sil[id]) return _t("Yapıldı."); if (!bldCount(g, "osm", "tophane")) return BUILDING.tophane.name + _t(" gerekir.");
+  return A.firin < Q.f ? eksikSoz({ at: "firin", lv: Q.f }) : null;
+}
+export function silahYap(g, id) {
+  const lock = silahLock(g, id); if (lock) return lock; const cost = silahBedel(g, id), Q = SILAH_BY[id]; if (g.c.osm.gold < cost) return _t("Hazine yetmiyor (") + cost + _t(" bin altın).");
+  g.c.osm.gold -= cost; g.court.koruk = 0; g.court.at.sil[id] = monthIdx(g); if (Q.san) fx.pres(g, Q.san); logEv(g, Q.n(), _t`Tophane ilk kez şunu yaptı: ${Q.n()}.`, "olay", ["osm"]); return null;
 }
 export function upgradeTech(g, id) {
   const lock = techLock(g, id); if (lock) return lock;

@@ -10,6 +10,7 @@ import { drawSarik, drawBork } from "./sarik.js";
 import { ME } from "./sehzadeler.js";
 import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
+import { cesit, YUK, yukCiz, giysiCiz, salvarCiz, halkBaslik, asaCiz, biyikCiz } from "./halk.js";
 
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU); ctx.fill(); };
@@ -51,6 +52,7 @@ export function person(ctx, x, y, s, o = {}) {
   if (!kalip(ctx, x, y, s, o)) kisiCiz(ctx, x, y, s, o);
 }
 function kisiCiz(ctx, x, y, s, o) {
+  o = cesit(o); if (o.boy) s *= o.boy; const yuk = o.act === "carry" ? YUK[o.yuk] : null, cep = o.kilik === "cepken" && o.hat !== "yasmak";
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
   const inner = o.inner || "#efe3c8", detail = s >= 46;
   ctx.save(); ctx.translate(x, y); ctx.scale((o.dir || 1) * (o.gen || 1), 1); ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -80,17 +82,17 @@ function kisiCiz(ctx, x, y, s, o) {
     ctx.quadraticCurveTo(fx - s * 0.03, fy - s * 0.003, fx - s * 0.022, fy - s * 0.002); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   };
   if (moving) { foot(1, ph + Math.PI, true); foot(-1, ph, false); }
-  else for (const k of [-1, 1]) ayakOn(ctx, k * s * 0.05, -s * 0.004, s, k, pabuc, salvar, detail);
+  else { for (const k of [-1, 1]) ayakOn(ctx, k * s * 0.05, -s * 0.004, s, k, pabuc, salvar, detail); if (cep) salvarCiz(ctx, s, salvar, -s * 0.48); }
   ctx.translate(0, -bob); if (moving) ctx.rotate((o.run ? 0.1 : 0.03) * amp + Math.sin(ph * 2 + 0.6) * 0.01 * amp);
   // ayakta: ağırlık bir bacaktan ötekine geçer, gövde kalçadan hafifçe salınır (eli bir yere değenler kımıldamaz)
   else if (!o.armTo && !o.backTo && o.act !== "bend") { const q = Math.sin(t * 0.42 + sd * 1.7), k = q * (1.5 - 0.5 * q * q); ctx.translate(k * s * 0.006, -s * 0.3); ctx.rotate(k * 0.011); ctx.translate(0, s * 0.3); }
-  const sh = -s * 0.8, wy = -s * 0.48, wx = s * 0.122 * W, hem = moving ? -s * 0.115 : -s * 0.045, hw = s * 0.185 * W, st = Math.abs(walk) * s * 0.03, fill = kumas(ctx, robe, -s * 0.18, s * 0.2);
-  const egil = o.act === "bend" ? 0.42 + Math.sin(t * 2.2) * 0.05 : 0;   // belden eğilir: etek yerinde kalır, gövde öne iner
+  const sh = -s * 0.8, wy = -s * 0.48, wx = s * 0.122 * W, hem = cep ? -s * 0.3 : moving ? -s * 0.115 : -s * 0.045, hw = s * (cep ? 0.158 : 0.185) * W, st = Math.abs(walk) * s * 0.03, fill = kumas(ctx, robe, -s * 0.18, s * 0.2);
+  const egil = o.act === "bend" ? 0.42 + Math.sin(t * 2.2) * 0.05 : yuk && yuk.egim ? yuk.egim : 0;   // belden eğilir: etek yerinde kalır, gövde öne iner
   // etek ve göğüs ayrı yollar, aynı kumaş; dış çizgi ikisinin çevresini dolaşır
   // etek gövdeyi geriden izler: yürürken arkaya savrulur, dururken hafif dalgalanır
   const sav = moving ? (0.012 + 0.012 * Math.sin(ph * 2 - 1.1)) * s * amp * (o.run ? 1.9 : 1) : Math.sin(t * 0.9 + sd) * s * 0.002, dal = moving ? Math.sin(ph * 2 - 0.4) * s * 0.008 * amp : 0;
-  const etek = () => { ctx.beginPath(); ctx.moveTo(-wx, wy - s * 0.02); ctx.bezierCurveTo(-wx * 1.12, -s * 0.36, -hw * 0.92 - sav * 0.5, -s * 0.22, -hw - st - sav, hem - sav * 0.35);
-    ctx.quadraticCurveTo(-sav, hem + s * 0.03 + dal, hw + st - sav * 0.4, hem); ctx.bezierCurveTo(hw * 0.92, -s * 0.22, wx * 1.12, -s * 0.36, wx, wy - s * 0.02); ctx.closePath(); };
+  const etek = () => { ctx.beginPath(); ctx.moveTo(-wx, wy - s * 0.02); ctx.bezierCurveTo(-wx * 1.12, -s * 0.36, -hw * 0.92 - sav * 0.5, cep ? -s * 0.34 : -s * 0.22, -hw - st - sav, hem - sav * 0.35);
+    ctx.quadraticCurveTo(-sav, hem + s * 0.03 + dal, hw + st - sav * 0.4, hem); ctx.bezierCurveTo(hw * 0.92, cep ? -s * 0.34 : -s * 0.22, wx * 1.12, -s * 0.36, wx, wy - s * 0.02); ctx.closePath(); };
   const X = v => v * s * W, gogus = () => { ctx.beginPath(); ctx.moveTo(X(-0.04), sh - s * 0.03);
     ctx.bezierCurveTo(X(-0.06), sh - s * 0.012, X(-0.09), sh - s * 0.004, X(-0.116), sh + s * 0.003); ctx.bezierCurveTo(X(-0.142), sh + s * 0.02, X(-0.136), sh + s * 0.1, X(-0.132), sh + s * 0.15);
     ctx.quadraticCurveTo(X(-0.126), sh + s * 0.25, -wx, wy + s * 0.012); ctx.quadraticCurveTo(0, wy + s * 0.03, wx, wy + s * 0.012); ctx.quadraticCurveTo(X(0.126), sh + s * 0.25, X(0.132), sh + s * 0.15);
@@ -102,16 +104,17 @@ function kisiCiz(ctx, x, y, s, o) {
   // a: üst kolun dikeyle açısı (+ öne), b: dirseğin bükümü (dirsek yalnız öne bükülür)
   const pose = (sx, a, b, m = 1) => { const ex = sx + Math.sin(a) * LU * m, ey = SY + Math.cos(a) * LU, f = a + Math.max(0, b); return [ex, ey, ex + Math.sin(f) * LF * m, ey + Math.cos(f) * LF]; };
   const reach = (sx, q, side) => { let x = q[0] * s, y = q[1] * s; if (egil) { const c = Math.cos(egil), n = Math.sin(egil), Y = y - wy; [x, y] = [x * c + Y * n, Y * c - x * n + wy]; } return dirsek(sx, SY, x, y, LU, LF, side); };
-  const arm = (sx, e, p, far, side) => kol(ctx, [sx, SY, ...e], [s * 0.046, s * 0.038, s * 0.041], { fill: far ? shadeHex(robe, 0.76) : fill, line, lw, trim: o.trim && detail ? (far ? shadeHex(o.trim, 0.8) : o.trim) : null, fuse: far ? null : gogus, shade: detail,
+  const arm = (sx, e, p, far, side) => kol(ctx, [sx, SY, ...e], [s * 0.046, s * 0.038, s * 0.041], { fill: kolR ? (far ? shadeHex(kolR, 0.76) : kolR) : far ? shadeHex(robe, 0.76) : fill, line: kolR ? shadeHex(kolR, 0.55) : line, lw, trim: o.trim && detail ? (far ? shadeHex(o.trim, 0.8) : o.trim) : null, fuse: far ? null : gogus, shade: detail,
     yen: o.yaka === "kol" && o.yen ? (far ? shadeHex(o.yen, 0.82) : o.yen) : null, kolcak: o.yaka === "kol" && detail ? "#5a3420" : null, des: o.des && s >= 110 ? o.des : null, desR: far ? shadeHex(o.trim || "#e8c27a", 0.8) : o.trim,
     hand: { skin: far ? shadeHex(skin, 0.86) : skin, len: s * 0.088, pose: p, side, simple: !detail } });
+  const kolR = o.kilik === "cubbe" || o.kilik === "ferace" ? o.ustRenk : o.kilik === "yelek" ? shadeHex(inner, 0.94) : null;   // cübbenin kolu üstlüğün renginde; yeleğin altından gömlek kolu çıkar
   // iki kolun duruşu
   let ea, eb, pa = "rest", pb = o.backPose || "rest", ax, bx;
   if (moving) {   // yandan: yakın kol gövdenin önünde, uzak kol arkasında; ikisi ters sallanır
     ax = NX; bx = FX; const k = o.run ? 0.75 : 0.5, f = o.run ? 1.35 : 0.26, far = o.armTo && o.armTo[0] > 0.17;
-    const A = o.armTo && !far ? o.armTo : null, B = o.backTo || (far ? o.armTo : null);
-    ea = A ? reach(ax, A, 0) : o.act === "carry" ? pose(ax, 0.12, 1.1) : pose(ax, -walk * k + 0.04, f + Math.max(0, -walk) * 0.4);
-    eb = B ? reach(bx, B, 0) : pose(bx, walk * k + 0.04, f + Math.max(0, walk) * 0.4); if (o.act === "carry") pa = "fist";
+    const sal = Math.sin(ph * 2 - 0.5) * 0.004, A = yuk ? yuk.on && [yuk.on[0], yuk.on[1] + (yuk.yer === "kucak" ? sal : 0)] : o.asa ? [0.135, -0.5 + Math.cos(ph) * 0.012] : o.armTo && !far ? o.armTo : null, B = yuk ? yuk.ar && [yuk.ar[0], yuk.ar[1] + (yuk.yer === "kucak" ? sal : 0)] : o.backTo || (far ? o.armTo : null);
+    ea = A ? reach(ax, A, 0) : yuk ? pose(ax, 0.04 + walk * 0.06, 0.05) : o.act === "carry" ? pose(ax, 0.12, 1.1) : pose(ax, -walk * k + 0.04, f + Math.max(0, -walk) * 0.4);
+    eb = B ? reach(bx, B, 0) : pose(bx, walk * k + 0.04, f + Math.max(0, walk) * 0.4); if (o.act === "carry" || o.asa) pa = "fist"; if (yuk && yuk.ar) pb = "fist";
   } else {
     ax = KOL.x * s; bx = -KOL.x * s;
     eb = o.backTo ? reach(bx, o.backTo, -1) : pose(bx, 0.075 + Math.sin(t * 0.8 + sd) * 0.02, -0.06, -1); eb = o.backTo ? eb : [eb[0], eb[1], bx - s * 0.018, SY + LU + LF - s * 0.004];
@@ -125,8 +128,9 @@ function kisiCiz(ctx, x, y, s, o) {
   if (o.sword || o.teber) pa = "fist";
   if (o.agla) { ea = [s * 0.142, -s * 0.61, s * 0.064, -s * 0.812]; eb = [-s * 0.134, -s * 0.61, -s * 0.044, -s * 0.812]; }   // dirsekler önde aşağıda, iki eli yüzünü örter
   if (kadin) ust(() => ortuArka(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.148 * W, shY: sh, drop: s * 0.34, lean: moving ? s * 0.05 : 0, on: moving ? 0.72 : 1, sway: Math.sin(t * (moving ? 6.5 : 1.1) + sd) * s * 0.008, lw }));
+  if (yuk) ust(() => yukCiz(ctx, s, o, "arka"));
   if (moving) arm(bx, eb, pb, true, -1);
-  boya(etek); const desenli = o.des && s >= 110, ox = moving ? s * 0.05 : 0;
+  boya(etek); const desenli = o.des && s >= 110, ox = moving ? s * 0.05 : 0, GY = { etek, gogus, wy, sh, hem, ox, W };
   if (desenli) { ctx.save(); etek(); ctx.clip(); kumasDeseni(ctx, o.des, [-hw * 1.1, wy + s * 0.02, hw * 1.1, hem + s * 0.03], s * 0.072, s * 0.032, o.trim, o.arka ? null : px => Math.abs(px - ox) < s * 0.052); ctx.restore(); }
   if (detail) { ctx.save(); etek(); ctx.clip(); ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath();   // etek kıvrımları
     for (const [a, b] of [[-0.075, -0.125], [-0.105, -0.165], [0.07, 0.1], [0.1, 0.15]]) { ctx.moveTo(X(a), wy + s * 0.05); ctx.quadraticCurveTo(X(a * 1.15), -s * 0.28, X(b) + walk * s * 0.02, hem + s * 0.01); } ctx.stroke(); ctx.restore(); }
@@ -135,13 +139,14 @@ function kisiCiz(ctx, x, y, s, o) {
   const onu = (y0, w0, y1, w1) => { ctx.fillStyle = inner; ctx.beginPath(); ctx.moveTo(ox - w0, y0); ctx.lineTo(ox + w0, y0); ctx.lineTo(ox + w1, y1); ctx.lineTo(ox - w1, y1); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = tr; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.moveTo(ox - w0, y0); ctx.lineTo(ox - w1, y1); ctx.moveTo(ox + w0, y0); ctx.lineTo(ox + w1, y1); ctx.stroke(); };
   const dikis = (y0, y1) => { ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(0, y1); ctx.stroke(); };   // o.arka: sırtı dönük; önü değil sırt dikişi görünür
-  if (o.arka) dikis(wy + s * 0.03, hem); else onu(wy, s * 0.026, hem + s * 0.016, s * 0.04);
+  if (o.arka) dikis(wy + s * 0.03, hem); else onu(wy, s * 0.026, hem + s * 0.016, s * 0.04); if (o.kilik) giysiCiz(ctx, s, o, "etek", GY);
   ust(() => {
     boya(gogus); if (desenli) { ctx.save(); gogus(); ctx.clip(); kumasDeseni(ctx, o.des, [-s * 0.15, sh + s * 0.01, s * 0.15, wy], s * 0.072, s * 0.032, o.trim, o.arka ? null : px => Math.abs(px - ox) < s * (o.yaka === "dik" ? 0.085 : 0.056)); ctx.restore(); }
     // boyun, sonra yaka: kaftanın yakası boynu sarar
     ctx.fillStyle = shadeHex(skin, 0.88); ctx.beginPath(); ctx.moveTo(fx - s * 0.028, sh - s * 0.055); ctx.lineTo(fx + s * 0.028, sh - s * 0.055); ctx.lineTo(X(0.042), sh - s * 0.014); ctx.lineTo(X(-0.042), sh - s * 0.014); ctx.closePath(); if (!kadin) ctx.fill();
     if (o.arka) dikis(sh, wy); else { ctx.save(); gogus(); ctx.clip(); onu(sh - s * 0.03, s * 0.042, wy + s * 0.03, s * 0.026); ctx.restore(); }
-    if (detail && !o.arka) for (let i = 0; i < 4; i++) E(ctx, tr, ox, sh + s * (0.07 + i * 0.065), s * 0.009, s * 0.009);
+    if (o.kilik) giysiCiz(ctx, s, o, "gogus", GY);
+    if (detail && !o.arka && o.kilik !== "aba") for (let i = 0; i < 4; i++) E(ctx, tr, ox, sh + s * (0.07 + i * 0.065), s * 0.009, s * 0.009);
     if (o.yaka && !o.arka) figurYaka(ctx, s, { ...o, robe, fill, fx: moving ? fx : 0 }, { sh, wy, ox, gogus, lw });
     if (kadin) ortuGerdan(ctx, moving ? fx + s * 0.012 : fx, hc, hr, hr * 1.13, { shY: sh - s * 0.008, w: s * 0.05, d: s * 0.075, lw: Math.max(0.6, s * 0.004) });
     // kuşak, düğümü ve sarkan ucu
@@ -159,10 +164,8 @@ function kisiCiz(ctx, x, y, s, o) {
     const w = s * (0.17 - i * 0.022), kh = s * 0.042, bx0 = hx - s * 0.055 + i * s * 0.008, by = hy - s * 0.022 - (i + 1) * kh;
     ctx.fillStyle = "#f0e4c6"; ctx.fillRect(bx0, by, w, kh); ctx.fillStyle = c; ctx.fillRect(bx0, by, w, kh * 0.24); ctx.fillRect(bx0, by + kh * 0.76, w, kh * 0.24); ctx.fillRect(bx0, by, s * 0.018, kh);
     ctx.strokeStyle = shadeHex(c, 0.55); ctx.lineWidth = Math.max(0.8, s * 0.005); ctx.strokeRect(bx0, by, w, kh); });
-  else if (o.act === "carry") { // testi ya da sepet, elin altında
-    ctx.fillStyle = o.item || "#9a6a3a"; ctx.beginPath(); ctx.ellipse(hx + s * 0.03, hy + s * 0.07, s * 0.07, s * 0.085, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = shadeHex(o.item || "#9a6a3a", 0.6); ctx.lineWidth = Math.max(1, s * 0.01); ctx.stroke();
-  }
+  if (o.asa) asaCiz(ctx, s, hx, hy, t, o.asaR);
+  if (yuk) { yukCiz(ctx, s, o, "ip"); yukCiz(ctx, s, o, "kucak"); yukCiz(ctx, s, o, "el", [hx, hy + s * 0.03]); }
   if (o.teber) {   // teber: sap gövdenin önünde, el sapı kavrar; ağız yukarıda
     const px = hx, top = -s * 1.25;
     ctx.strokeStyle = "#3a2412"; ctx.lineWidth = Math.max(2, s * 0.022); ctx.beginPath(); ctx.moveTo(px, -s * 0.02); ctx.lineTo(px, top); ctx.stroke();
@@ -172,7 +175,9 @@ function kisiCiz(ctx, x, y, s, o) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.09); ctx.quadraticCurveTo(px + s * 0.11, top - s * 0.01, px + s * 0.09, top + s * 0.11); ctx.quadraticCurveTo(px + s * 0.04, top + s * 0.05, px, top + s * 0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-    if (!o.agla) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
+    if (yuk && yuk.yer !== "bas") yukCiz(ctx, s, o, "omuz");
+    if (!o.agla && !(yuk && yuk.yer === "bas")) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
+    if (yuk && yuk.dirsek) yukCiz(ctx, s, o, "kol", ea);
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   });
   // baş: konuşan hafifçe sallanır, dinleyen arada bir başını onaylar gibi eğer
@@ -186,6 +191,7 @@ function kisiCiz(ctx, x, y, s, o) {
   let look = o.look ?? (moving ? 0.55 : listening || talking ? 0 : bakis(t, sd, 3.1) * 0.6);   // boş duran arada bir çevresine bakar
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
   if (!o.arka) drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, ks: o.ks, gz: o.gz, yuz: o.yuz, dd: o.dd, cil: o.cil, al: o.al, yara: o.yara, t, sd, talking, female: hat === "yasmak", detail, gozluk: o.gozluk });
+  if (o.biyik && detail && !o.arka) biyikCiz(ctx, s, o.biyik, fx + s * (0.016 + look * 0.022) * 0.9, hc);
   // başlık
   if (hat === "sarik" || hat === "kavuk") {
     // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
@@ -195,9 +201,11 @@ function kisiCiz(ctx, x, y, s, o) {
     drawBork(ctx, fx, hc, hr, { plume: o.plume, arka: o.arka });
   } else if (hat === "yasmak") {
     basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: o.hotoz === false ? false : (o.hotoz || shadeHex(robe, 0.85)), lw: detail ? undefined : 0.6 });
-  } else baslik(ctx, hat, fx, hc, hr, o);
+  } else if (!halkBaslik(ctx, hat, fx, hc, hr, o)) baslik(ctx, hat, fx, hc, hr, o);
+  if (yuk && yuk.yer === "bas") { const tepe = hc - hr * (hat === "takke" ? 1.42 : hat === "keceli" || hat === "dolama" ? 1.75 : hat === "kulah" ? 2.1 : hat === "yasmak" ? 1.35 : 1.75); yukCiz(ctx, s, o, "bas", [fx, tepe]); }
   if (o.plume && hat !== "bork" && hat !== "sarik" && hat !== "kavuk") { E(ctx, o.plume, fx + s * 0.035, hc - s * 0.2, s * 0.016, s * 0.055); E(ctx, "#E8C27A", fx + s * 0.035, hc - s * 0.15, s * 0.011, s * 0.011); }
   ctx.restore();   // baş
+  if (yuk && yuk.yer === "bas") ust(() => arm(ax, ea, "fist", false, 1));   // tablayı başının yanından tutar
   if (o.agla) { arm(bx, eb, pb, false, -1); arm(ax, ea, pa, false, 1); }   // ağlayan: elleri yüzünün önünde
   ctx.restore();
 }

@@ -1,5 +1,5 @@
 // Yapılar (2.64): mimarbaşının büyük eserleri, tek tek. Solda yapının kendisi iskelede yükselir, sağda ad, bir cümle ve tek düğme.
-//  Eser bir ay taş isterse (dört ayda bir) parlayan taşa üç kez vurulur: iş bir ay kısalır. Kurallar padisah.js'dedir (PROJ, startProj); eski liste penceresi "Defter"de durur.
+//  Eser bir ay taş isterse (dört ayda bir) parlayan taşa bir kez vurulur: iş bir ay kısalır. Kurallar padisah.js'dedir (PROJ, startProj); eski liste penceresi "Defter"de durur.
 import { _t } from "./i18n.js";
 import { esc, sayi } from "./util.js";
 import { monthIdx } from "./realm.js";
@@ -53,7 +53,7 @@ export function eserCiz(cv, c, w, h, t, g, ac) {
   const now = performance.now(); U.toz = U.toz.filter(q => now - q < 600); for (const T of U.toz) { const q = (now - T) / 600; for (let i = 0; i < 9; i++) oval(c, `rgba(240,226,196,${1 - q})`, 200 + Math.cos(i * 0.7) * q * 50, YER + 26 + Math.sin(i * 0.7) * q * 26 - q * 16, 5 * (1 - q) + 1); }
   if (kis) yagis(c, W, H, t, "kar"); c.restore();
   if (!cv.dataset.esr) { cv.dataset.esr = 1; cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), m = U.m, x = (e.clientX - r.left - m.ox) / m.o, y = (e.clientY - r.top - m.oy) / m.o;
-    if (tasVar(m.g, m.k) && Math.hypot(x - 200, y - YER - 30) < 56) { U.toz.push(performance.now()); titre(12); sound("pick"); if (++U.vur >= 3) { U.vur = 0; m.ac("esr-tas", m.id); } return; } sound(m.k ? "wood" : "tap"); }); }
+    if (tasVar(m.g, m.k) && Math.hypot(x - 200, y - YER - 30) < 56) { U.toz.push(performance.now()); titre(12); sound("pick"); U.vur = 0; m.ac("esr-tas", m.id); return; } sound(m.k ? "wood" : "tap"); }); }
 }
 // Taş yontuldu: iş bir ay ilerler; kalan bedel değişmez
 export function eserTas(g, id) { const w = is(g, id); if (!tasVar(g, w)) return false; ensurePad(g).tas = monthIdx(g); w.prog = Math.min(0.98, w.prog + 1 / w.mo); return true; }
@@ -64,7 +64,7 @@ export function eserSayfa(g) {
   const kalan = k ? Math.max(1, k.mo - Math.round(k.prog * k.mo)) : 0;
   return `<div class="im al esr"><div class="im-l"><canvas id="esr-cv" aria-label="${esc(X.n())}"></canvas></div><div class="im-r"><div class="al-k"><div class="az-b">${ok(-1)}<div><b class="al-b">${esc(X.n())}</b><small>${esc(A.n())}</small></div>${ok(1)}</div>
     <p class="esr-n" aria-hidden="true">${PROJ.map(q => `<i class="${P.done[q.id] != null ? "bit" : is(g, q.id) ? "is" : ""}${q.id === id ? " on" : ""}"></i>`).join("")}</p>
-    <p class="cz-r">${esc(bit ? X.done().replace(/\. /g, ".\n").split("\n")[0] : k && k.stall ? (k.why === "foe" ? _t("İş durdu: şehir düşman elinde.") : _t("İş durdu: hazine gündeliği ödeyemiyor.")) : tasVar(g, k) ? _t("Parlayan taşa üç kez vur: iş bir ay kısalır.") : soz)}</p>
+    <p class="cz-r">${esc(bit ? X.done().replace(/\. /g, ".\n").split("\n")[0] : k && k.stall ? (k.why === "foe" ? _t("İş durdu: şehir düşman elinde.") : _t("İş durdu: hazine gündeliği ödeyemiyor.")) : tasVar(g, k) ? _t("Parlayan taşa vur: iş bir ay kısalır.") : soz)}</p>
     ${k ? `<div class="kz-is"><i style="--k:${Math.round(k.prog * 100)}%"></i><small>${kalan} ${esc(_t("ay kaldı"))}</small></div>` : ""}
     <div class="al-ds">${k || bit ? "" : `<button type="button" class="al-d ana" data-rw="proj" data-arg="${id}"${lk || az ? " disabled" : ""}>${simgeSvg("cekic")}<b>${esc(_t("Temel at"))}</b><u>${sayi(pesin)}</u></button>`}<button type="button" class="al-d" data-rw="hassa-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div>
     ${k || bit ? "" : `<small class="kz-e">${esc(lk || (az ? _t("Hazine yetmiyor.") : _t`Toplam ${sayi(c)} altın, ${Math.round(X.mo * A.mul)} ay`))}</small>`}</div></div></div>`;

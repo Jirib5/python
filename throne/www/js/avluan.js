@@ -51,7 +51,7 @@ const L = {
     ciz(c, t, M, W) { const x = 0.335 * W.w, y = yan(W), u = M.b != null; c.save(); c.translate(x, y); if (!u) c.rotate(0.13 + 0.05 * Math.sin(t * 1.6)); else c.translate(0, -Math.max(0, Math.sin(k01((t - M.b) * 2.5) * Math.PI)) * W.boy * 0.25); person(c, 0, 0, W.boy * 1.1, { t: u ? t : 1, act: u ? "talk" : "stand", dir: 1, robe: "#8a2a2e", hat: "bork", sash: "#d8ab3c", beard: "#3a2414", beardLen: 0.3, seed: 9 }); c.restore(); if (!u) for (let i = 0; i < 3; i++) { const p = (t * 0.4 + i / 3) % 1; c.globalAlpha = Math.sin(p * Math.PI); c.save(); c.translate(x + W.boy * (0.3 + p * 0.5), y - W.boy * (1.1 + p * 0.7)); c.scale(W.fs / 16 + p * 0.5, W.fs / 16 + p * 0.5); harf(c, "z", "#fff6dc"); c.restore(); c.globalAlpha = 1; } },
     dok: g => { artir(g, "disiplin", 1.5); return _t("\"Buradayım hünkârım!\" Bir daha gözünü kırpmaz."); } },
   serbetci: { av: "dis", n: () => _t("Şerbetçi"), sn: 12, yer: (M, W) => [gir(M, 0.72) * W.w, yan(W, 0) - W.boy * 0.55, W.boy],
-    ciz(c, t, M, W) { const x = gir(M, 0.72) * W.w, y = yan(W, 0), s = W.boy / 40; person(c, x, y, W.boy * 1.05, { t, act: yurur(M), dir: yon(M), robe: "#c87a2a", hat: "sarik", beard: "#4a3018", beardLen: 0.5, seed: 5 }); c.save(); c.translate(x - yon(M) * 11 * s, y - 24 * s); c.scale(s, s); oval(c, "#d8a03a", 0, 0, 8, 11); c.fillStyle = "#b07a20"; c.fillRect(-3, -17, 6, 8); oval(c, "#fff0b8", -3, -3, 1.6, 4); c.restore(); if (M.u > 1.6 && M.b == null) balon(c, x, y - W.boy * 1.22, W.fs / 12, t, () => { c.fillStyle = "#c8324a"; c.beginPath(); c.moveTo(-5, -6); c.lineTo(5, -6); c.lineTo(3.4, 7); c.lineTo(-3.4, 7); c.fill(); }); },
+    ciz(c, t, M, W) { const x = gir(M, 0.72) * W.w, y = yan(W, 0), s = W.boy / 40; person(c, x, y, W.boy * 1.1, { t, act: "carry", yuk: "gugum", amp: yurur(M) === "walk" ? 1 : 0, dir: yon(M), robe: "#c87a2a", hat: "sarik", beard: "#4a3018", beardLen: 0.5, seed: 5 }); if (M.u > 1.6 && M.b == null) balon(c, x, y - W.boy * 1.22, W.fs / 12, t, () => { c.fillStyle = "#c8324a"; c.beginPath(); c.moveTo(-5, -6); c.lineTo(5, -6); c.lineTo(3.4, 7); c.lineTo(-3.4, 7); c.fill(); }); },
     dok: g => { artir(g, "nizam", 0.5); artir(g, "disiplin", 0.5); return _t("Demirhindi! Kapıdaki askerlere de dağıttırdın."); } },
   yunus: { av: "halic", n: () => _t("Yunuslar"), sn: 11, yer: (M, W) => [((M.sag ? 1 : 0) + (M.sag ? -1 : 1) * (0.05 + 0.09 * (M.b != null ? M.bu : M.u))) * W.w, W.h * 0.33, W.boy * 1.5],
     ciz(c, t, M, W) { const [X] = this.yer(M, W), s = W.boy / 34; for (let i = 0; i < 3; i++) { const p = ((M.u + 9) * 0.55 - i * 0.16) % 1, x = X - yon(M) * i * W.boy * 0.95; if (p < 0.6) { const q = p / 0.6; yunus(c, x + yon(M) * (q - 0.5) * W.boy, W.h * 0.375 - Math.sin(q * Math.PI) * W.boy * (0.85 + (M.b != null ? 0.4 : 0)), s, (q - 0.5) * 1.5, yon(M)); } else { c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x + yon(M) * W.boy * 0.5, W.h * 0.378, W.boy * (p - 0.5), W.boy * 0.12, 0, 0, TAU); c.stroke(); } } },
@@ -66,12 +66,12 @@ const L = {
 export const AV_SAY = Object.keys(L).length, AV = L;
 export const avSay = g => Object.keys(avDefter(g)).filter(k => L[k]).length;
 export const avOdul = g => scaledCost(g, 30);
-function sec(g, av) { const D = avDefter(g), K = Object.keys(L).filter(k => L[k].av === av && k !== A.id), y = K.filter(k => !D[k]), H = y.length && Math.random() < 0.8 ? y : K; return H[Math.floor(Math.random() * H.length)]; }
+function sec(g, av) { const D = avDefter(g), K = Object.keys(L).filter(k => L[k].av === av && k !== A.id), y = K.filter(k => !D[k]), H = y.length ? y : L[A.id] && L[A.id].av === av && !D[A.id] ? [A.id] : []; return H[Math.floor(Math.random() * H.length)]; }
 export function avBasla(id, t) { A.id = id; A.M = { id, t0: t, u: 0, b: null, sag: Math.random() < 0.5, al: [] }; if (L[id].ses) sound(L[id].ses); }
 // avlu.js her karede çağırır; W o avlunun ölçüsü, av avlunun adı. akis: saat işliyor mu
 export function avCiz(c, t, g, W, av, akis) {
   A.W = W; if (A.g !== g) { A.g = g; A.M = null; A.soz = null; } if (t - A.gor > 3 || t < A.gor) { A.M = null; A.son = t - 9; } A.gor = t; if (A.M && L[A.M.id].av !== av) { A.M = null; A.son = t - 9; }
-  if (!A.M && akis && !azHareket() && t - A.son > (avSay(g) < AV_SAY ? 15 : 34)) { A.son = t; avBasla(sec(g, av), t); }
+  if (!A.M && akis && !azHareket() && t - A.son > (avSay(g) < AV_SAY ? 15 : 34)) { A.son = t; const k = sec(g, av); if (k) avBasla(k, t); }
   const M = A.M; if (M) {
     const D = L[M.id]; M.u = t - M.t0; if (M.b != null ? t - M.b > 2.4 : M.u > D.sn) { A.M = null; A.son = t; } else {
       const a = M.b != null ? k01((2.4 - (t - M.b)) * 3) : k01((D.sn - M.u) * 1.6);
@@ -87,7 +87,7 @@ export function avSoz(c, t, W) {
 // x, y avlunun kendi ölçüsünde. Yakaladıysa true; bitti(ilk mi, hepsi mi)
 export function avTut(g, x, y, bitti) {
   const M = A.M; if (!M || M.b != null || !A.W) return false; const D = L[M.id], vur = i => { const [X, Y, R] = D.yer(M, A.W, i); return Math.hypot(X - x, (Y - y) * 0.8) <= Math.max(R, 24); };
-  if (D.coklu) { let i = -1; for (let j = 0; j < D.coklu; j++) if (!M.al[j] && vur(j)) { i = j; break; } if (i < 0) return false; M.al[i] = 1; sound("tik"); if (M.al.filter(Boolean).length < D.coklu) return true; } else if (!vur(0)) return false;
+  if (D.coklu) { let i = -1; for (let j = 0; j < D.coklu; j++) if (!M.al[j] && vur(j)) { i = j; break; } if (i < 0) return false; M.al = Array(D.coklu).fill(1); } else if (!vur(0)) return false;
   M.bu = M.u; M.b = A.gor; const S = avDefter(g), ilk = !S[M.id]; S[M.id] = (S[M.id] || 0) + 1; A.soz = { m: D.dok(g), t: A.gor }; sound("chime"); const hep = ilk && avSay(g) === AV_SAY; if (hep) { fx.pres(g, 8); altin(g, 30); } bitti(ilk, hep); return true;
 }
 // defter: görülenler resmiyle, görülmeyenler hangi avluda çıkacağıyla

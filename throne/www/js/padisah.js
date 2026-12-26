@@ -111,15 +111,15 @@ export function cekicVur(g, o) { if (!o || cekicVar(g) !== o) return false; ensu
 // ------------------------------------------------------------ Hassa Mimarları: büyük yapılar
 // cost: ölçekli (gelir katı), mo: ay, from: en erken yıl
 export const PROJ = [
-  { id: "selimiye", n: () => _t("Selimiye Camii (Edirne)"), cost: 70, mo: 9, from: 1569, info: () => _t("Mimar Sinan'ın 'ustalık eserim' dediği cami. Kubbesi Ayasofya'nınkini geçecek. Şan, huzur ve devlet nizamı getirir."), done: () => _t("Edirne'de Selimiye'nin kubbesi kapandı. Dört minaresi ovanın her yanından görünüyor.") },
-  { id: "kirkcesme", n: () => _t("Kırkçeşme su yolları"), cost: 16, mo: 4, from: 1566, info: () => _t("Belgrad ormanından şehre su getiren kemerlerin onarımı. Yazın susuzluk biter, halk rahatlar."), done: () => _t("Kırkçeşme sularına yeniden bol su aktı; çeşmelerin başında dualar okundu.") },
-  { id: "darussifa", n: () => _t("Darüşşifa"), cost: 18, mo: 5, from: 1566, info: () => _t("Hekimbaşının idaresinde hastane. Salgında ölümleri ve halkın huzursuzluğunu azaltır."), done: () => _t("Darüşşifa kapılarını açtı. İlk hastalara şerbet ve ilaç dağıtıldı.") },
-  { id: "tophane", n: () => _t("Tophane-i Amire'nin genişletilmesi"), cost: 30, mo: 6, from: 1566, info: () => _t("Yeni ocaklar ve kalıplar. Topçu %30 ucuzlar, kuşatmalar hızlanır, topçuluk geliştirilebilir."), done: () => _t("Tophane'nin yeni ocaklarında ilk balyemez döküldü.") },
-  { id: "kasimpasa", n: () => _t("Kasımpaşa tersane gözleri"), cost: 34, mo: 6, from: 1566, info: () => _t("Haliç kıyısına yeni kızaklar. İstanbul'da 4 kızak daha açılır; gemiler bir ay erken ve daha ucuza yapılır."), done: () => _t("Kasımpaşa'da yeni gözler tamam. Haliç baştan başa kızak oldu.") },
-  { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, from: 1566, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
-  { id: "harem", n: () => _t("Harem-i Hümayun'un genişletilmesi"), cost: 20, mo: 5, from: 1574, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
-  { id: "yenicami", n: () => _t("Yeni Cami (Eminönü)"), cost: 40, mo: 8, from: 1597, info: () => _t("Eminönü'nde, Haliç'in ağzında Valide Sultan'ın camii. Davud Ağa'nın planı; çarşı ve hünkâr kasrıyla. Şan getirir, Valide'nin nüfuzunu artırır."), done: () => _t("Eminönü'nde Yeni Cami'nin kubbesi kapandı. Haliç'ten bakan herkes onu görüyor.") },
-  { id: "selatin", n: () => _t("Atmeydanı Selâtin Camii"), cost: 85, mo: 10, from: 1606, info: () => _t("Atmeydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("Atmeydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
+  { id: "selimiye", n: () => _t("Selimiye Camii (Edirne)"), cost: 70, mo: 9, info: () => _t("Mimar Sinan'ın 'ustalık eserim' dediği cami. Kubbesi Ayasofya'nınkini geçecek. Şan, huzur ve devlet nizamı getirir."), done: () => _t("Edirne'de Selimiye'nin kubbesi kapandı. Dört minaresi ovanın her yanından görünüyor.") },
+  { id: "kirkcesme", n: () => _t("Kırkçeşme su yolları"), cost: 16, mo: 4, info: () => _t("Belgrad ormanından şehre su getiren kemerlerin onarımı. Yazın susuzluk biter, halk rahatlar."), done: () => _t("Kırkçeşme sularına yeniden bol su aktı; çeşmelerin başında dualar okundu.") },
+  { id: "darussifa", n: () => _t("Darüşşifa"), cost: 18, mo: 5, info: () => _t("Hekimbaşının idaresinde hastane. Salgında ölümleri ve halkın huzursuzluğunu azaltır."), done: () => _t("Darüşşifa kapılarını açtı. İlk hastalara şerbet ve ilaç dağıtıldı.") },
+  { id: "tophane", n: () => _t("Tophane-i Amire'nin genişletilmesi"), cost: 30, mo: 6, info: () => _t("Yeni ocaklar ve kalıplar. Topçu %30 ucuzlar, kuşatmalar hızlanır, topçuluk geliştirilebilir."), done: () => _t("Tophane'nin yeni ocaklarında ilk balyemez döküldü.") },
+  { id: "kasimpasa", n: () => _t("Kasımpaşa tersane gözleri"), cost: 34, mo: 6, info: () => _t("Haliç kıyısına yeni kızaklar. İstanbul'da 4 kızak daha açılır; gemiler bir ay erken ve daha ucuza yapılır."), done: () => _t("Kasımpaşa'da yeni gözler tamam. Haliç baştan başa kızak oldu.") },
+  { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
+  { id: "harem", n: () => _t("Harem-i Hümayun'un genişletilmesi"), cost: 20, mo: 5, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
+  { id: "yenicami", n: () => _t("Yeni Cami (Eminönü)"), cost: 40, mo: 8, once: "kirkcesme", info: () => _t("Eminönü'nde, Haliç'in ağzında Valide Sultan'ın camii. Mimarbaşının planı; çarşı ve hünkâr kasrıyla. Şan getirir, Valide'nin nüfuzunu artırır."), done: () => _t("Eminönü'nde Yeni Cami'nin kubbesi kapandı. Haliç'ten bakan herkes onu görüyor.") },
+  { id: "selatin", n: () => _t("Atmeydanı Selâtin Camii"), cost: 85, mo: 10, once: "selimiye", info: () => _t("Atmeydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("Atmeydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
 ];
 export const PROJ_BY = Object.fromEntries(PROJ.map(x => [x.id, x]));
 // Son söz için padişahlık yılları: eserler, seferler, deniz, ambar ve hanedan
@@ -165,7 +165,7 @@ export function projLock(g, id) {
   const P = ensurePad(g), X = PROJ_BY[id];
   if (P.done[id]) return _t("Tamamlandı.");
   if (P.work.some(w => w.id === id)) return _t("Yapılıyor.");
-  if (g.y < X.from) return _t`${X.from} yılından önce olmaz.`;
+  if (X.once && P.done[X.once] == null) return _t`Önce şu bitmeli: ${PROJ_BY[X.once].n()}`;
   if (P.work.length >= MAX_WORKS) return _t("Mimarbaşının elinde iki yapı var.");
   if (g.owner.istanbul !== g.player) return _t("Başkent elinde değil.");
   if (g.owner[projCity(id)] !== g.player) return PROV[projCity(id)].name + _t(" düşman elinde.");

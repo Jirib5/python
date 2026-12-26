@@ -21,7 +21,7 @@ export const C = {
   // 16 Eylül 1566 (o dönemin takvimiyle, Jülyen), pazartesi. Haberin geldiği gece oyunun kurgusudur.
   START_YEAR: 1566, START_MONTH: 9, START_DAY: 16, START_WEEKDAY: 0, START_MIN: 420, START_AGE: 16,
 
-  REAL_SEC_PER_MIN: 1.0,     // ×1 hızda bir oyun dakikası bir gerçek saniye
+  REAL_SEC_PER_MIN: 2.0,     // 2.68: bir oyun dakikası iki gerçek saniye (eskiden bir); saray ve harita açıkken gün iki kat yavaş akar
   SPEND_REAL_SEC: 2.5,       // bir faaliyetin süresi en çok kaç saniyede geçsin
   MIN_SPEND_RATE: 6.0,       // faaliyetlerde en düşük dakika/saniye
   SLEEP_RATE: 240,           // uykuda dakika/saniye (8 saat ≈ 2 sn)

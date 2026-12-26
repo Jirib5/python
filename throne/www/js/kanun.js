@@ -177,7 +177,7 @@ export function kanunAct(g, kind, id) {
       logEv(g, _t`Kanun kaldırıldı: ${L.n}`, _t`${L.n} kaldırıldı.`, "olay", ["osm"]);
       return { text: _t`${L.n} kaldırıldı.` };
     }
-    if (L.need && !L.need(g)) return { err: _t("Bunun zamanı henüz gelmedi.") };
+    if (L.need && !L.need(g)) return { err: _t("Ülkede böyle bir âdet yok.") };
     if (Object.keys(kn.law).length >= LAW_MAX) return { err: _t`Aynı anda en çok ${LAW_MAX} kanun yürürlükte olabilir.` };
     const cost = scaledCost(g, L.cost); if (g.c.osm.gold < cost) return { err: _t`Hazine yetmiyor (${cost}).` };
     g.c.osm.gold -= cost; kn.law[id] = now; nizam(g, 1);

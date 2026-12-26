@@ -1,5 +1,5 @@
 // Dokunulan daireler (1.62): saraydaki küçük sahnelerde kişiler konuşur, her odanın bir eşyası canlanır.
-// Aynı eşyaya üç kez dokununca odanın sırrı açılır (gerçek bir saray bilgisi); hepsi g.court.srr'de birikir.
+// Eşyaya bir kez dokununca odanın sırrı açılır (gerçek bir saray bilgisi) ve eşya bir daha parlamaz; her kişi de bir girişte bir kez konuşur. Hepsi g.court.srr'de birikir.
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc } from "./util.js";
@@ -68,7 +68,7 @@ const O = {
     () => _t("Kapının üstündeki yazıda Fatih Sultan Mehmed'in adı okunur."), () => [_t("Yol verin!"), _t("Çarşıdan geliyorum."), _t("Kapı akşam kapanır.")]],
 };
 const S = { id: "", kisi: [], v: null, soz: null, el: null, son: 0 };
-const temiz = id => { if (S.id !== id) { S.id = id; S.kisi = []; S.v = null; S.soz = null; } };
+const temiz = id => { if (S.id !== id) { S.id = id; S.kisi = []; S.v = null; S.soz = null; S.dedi = {}; } };
 export const sirSay = g => Object.keys((g && g.court && g.court.srr) || {}).length;
 export const sirTop = () => HALLS.filter(h => O[h.id]).length;
 export const sirAcik = (g, id) => !!(g && g.court && g.court.srr && g.court.srr[id]);
@@ -80,7 +80,7 @@ export function dokCiz(c, s, id, g) {
   S.kisi = S.yeni; const o = O[id], now = performance.now(); if (!o) return;
   const u = S.v ? (now - S.v.at) / 1000 : 9;
   if (u < 2) o[4](c, u);
-  else { const p = (now / 1000) % 2.6 / 2.6, a = sirAcik(g, id); for (let i = 0; i < 2; i++) { const q = k01(p * 1.4 - i * 0.2); if (q > 0 && q < 1) { c.strokeStyle = `rgba(255,240,190,${(a ? 0.35 : 0.85) * (1 - q)})`; c.lineWidth = 2; c.beginPath(); c.arc(o[0], o[1], 5 + q * o[2] * 0.55, 0, TAU); c.stroke(); } } oval(c, `rgba(255,244,206,${a ? 0.45 : 0.9})`, o[0], o[1], 3.2, 3.2); }
+  else if (!sirAcik(g, id)) { const p = (now / 1000) % 2.6 / 2.6, a = 0; for (let i = 0; i < 2; i++) { const q = k01(p * 1.4 - i * 0.2); if (q > 0 && q < 1) { c.strokeStyle = `rgba(255,240,190,${(a ? 0.35 : 0.85) * (1 - q)})`; c.lineWidth = 2; c.beginPath(); c.arc(o[0], o[1], 5 + q * o[2] * 0.55, 0, TAU); c.stroke(); } } oval(c, `rgba(255,244,206,${a ? 0.45 : 0.9})`, o[0], o[1], 3.2, 3.2); }
   const z = S.soz; if (z && z.t && now - z.at < (z.n || 2600)) {
     const k = S.kisi[z.i]; if (!k) return; const f = Math.max(12, 13 / s), q = k01((now - z.at) / 140) * k01(((z.n || 2600) - (now - z.at)) / 300); c.save(); c.globalAlpha = q; c.font = `600 ${f}px Spectral, Georgia, serif`; const w = Math.min(W - 8, c.measureText(z.t).width + f * 1.4), h = f * 1.9, x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, k[0])), y = Math.max(h + 3, k[1] - k[2] * 1.12);
     c.fillStyle = "#fbf1d8"; c.strokeStyle = "#8a5a22"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(x - w / 2, y - h, w, h, f * 0.6); c.fill(); c.stroke(); yol(c, "#fbf1d8", [[k[0] - 5, y - 1], [k[0] + 5, y - 1], [k[0], y + 8]]); c.fillStyle = "#3a1c10"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(z.t, x, y - h / 2, w - f * 0.8); c.restore();
@@ -91,12 +91,11 @@ export function dokun(g, id, x, y) {
   const o = O[id]; if (!o) return null; temiz(id); const now = performance.now();
   const kisi = S.kisi.map((k, i) => [i, Math.abs(k[0] - x), k]).filter(([, dx, k]) => dx < k[2] * 0.22 && y > k[1] - k[2] * 1.05 && y < k[1] + 6).sort((a, b) => a[1] - b[1])[0];
   const esya = Math.hypot(o[0] - x, o[1] - y) < o[2];
-  if (esya && !(kisi && kisi[1] < 7 && Math.hypot(o[0] - x, o[1] - y) > 14)) {
+  if (esya && !sirAcik(g, id) && !(kisi && kisi[1] < 7 && Math.hypot(o[0] - x, o[1] - y) > 14)) {
     const n = S.v ? S.v.n + 1 : 1; S.v = { at: now, n }; sound(o[3]);
-    if (n >= 3 && !sirAcik(g, id)) { (g.court.srr || (g.court.srr = {}))[id] = 1; const hep = sirSay(g) >= sirTop(); g.c.osm.pres += hep ? 10 : 1; if (hep) g.c.osm.gold += scaledCost(g, 100); sfx("yuksel"); return { sir: o[5](), hep }; }
-    return null;
+    { (g.court.srr || (g.court.srr = {}))[id] = 1; const hep = sirSay(g) >= sirTop(); g.c.osm.pres += hep ? 10 : 1; if (hep) g.c.osm.gold += scaledCost(g, 100); sfx("yuksel"); return { sir: o[5](), hep }; }
   }
-  if (kisi) { const L = o[6](), i = kisi[0]; S.ks = (S.ks || 0) + 1; S.soz = { i, t: L[(i + S.ks) % L.length], at: now, eg: S.ks % 3 === 0 }; S.soz.n = sozSure(S.soz.t); sound("click"); return null; }
+  if (kisi && !(S.dedi ||= {})[kisi[0]]) { S.dedi[kisi[0]] = 1; const L = o[6](), i = kisi[0]; S.ks = (S.ks || 0) + 1; S.soz = { i, t: L[(i + S.ks) % L.length], at: now, eg: S.ks % 3 === 0 }; S.soz.n = sozSure(S.soz.t); sound("click"); return null; }
   return null;
 }
 export const sahneYer = (cv, e) => { const r = cv.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H); return [(e.clientX - r.left - (r.width - W * s) / 2) / s, (e.clientY - r.top - (r.height - H * s)) / s]; };

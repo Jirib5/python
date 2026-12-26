@@ -161,8 +161,7 @@ export function hunt(cv, { skill = 10, arrows = 14, secs = 40, zemin = null, ust
       }
       else if (id === "koylu") {
         // yemenili köylü kadın, başında sepet; vurulursa kaçar
-        person(ctx, 0, 0, s * 1.15, { t: now / (a.flee ? 420 : 1000), act: "walk", dir: 1, robe: "#8a3a3a", trim: "#e8dcc0", hat: "yasmak", seed: 4 });
-        E(ctx, "#6a4420", 0, -s * 1.13, s * 0.17, s * 0.045); ctx.fillStyle = "#a8743a"; ctx.beginPath(); ctx.moveTo(-s * 0.17, -s * 1.24); ctx.lineTo(s * 0.17, -s * 1.24); ctx.lineTo(s * 0.12, -s * 1.09); ctx.lineTo(-s * 0.12, -s * 1.09); ctx.fill(); for (let i = 0; i < 5; i++) E(ctx, i % 2 ? "#d8482e" : "#e8b43c", -s * 0.12 + i * s * 0.06, -s * 1.26, s * 0.045, s * 0.045);
+        person(ctx, 0, 0, s * 1.15, { t: now / (a.flee ? 420 : 1000), act: "carry", yuk: "tabla", dir: 1, robe: "#8a3a3a", trim: "#e8dcc0", hat: "yasmak", seed: 4 });
         if (a.flee) { ctx.fillStyle = "#fff"; ctx.font = `700 ${s * 0.3}px serif`; ctx.fillText("!", s * 0.15, -s * 1.1); }
       }
       ctx.restore();
