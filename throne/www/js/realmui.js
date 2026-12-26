@@ -88,6 +88,7 @@ import { bogazAc, bogazYaz } from "./bogaz.js";
 import { hatiraKayit, hatiraOyna, hatiraHtml, hatiraCiz } from "./hatira.js";
 import { masaBagla } from "./elmasa.js";
 import { cambazAc, cambazYaz } from "./cambaz.js";
+import { kitapAc, kitapYaz } from "./kitapyangin.js";
 import { mehterAc, mehterYaz } from "./mehter.js";
 import { arslanAc, arslanYaz } from "./arslan.js";
 import { batikAc, batikYaz, tuncSoz } from "./batik.js";
@@ -216,6 +217,7 @@ OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m
 OYUN.batik = g => batikAc(g).then(r => { if (g !== G || !U.open) return; const m = batikYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.arslan = g => arslanAc(g).then(r => { if (g !== G || !U.open) return; const m = arslanYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.mehter = g => mehterAc(g).then(r => { if (g !== G || !U.open) return; const m = mehterYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.kitapyangin = g => kitapAc(g).then(r => { if (g !== G || !U.open) return; const m = kitapYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.cambaz = g => cambazAc(g).then(r => { if (g !== G || !U.open) return; const m = cambazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {

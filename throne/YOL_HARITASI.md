@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.58.0: Kütüphane yanıyor.
 - 2.57.0: Tek ekrana sığan sekmeler.
 - 2.56.0: Maskeli cambaz.
 - 2.55.0: Mehter ve Hatıra sandığı.

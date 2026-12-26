@@ -8,6 +8,7 @@ import { masaTarif } from "./elmasa.js";
 import { arslanAc } from "./arslan.js";
 import { mehterAc } from "./mehter.js";
 import { cambazAc } from "./cambaz.js";
+import { kitapAc } from "./kitapyangin.js";
 import { batikAc } from "./batik.js";
 import { bogazAc } from "./bogaz.js";
 import { baskinAc } from "./baskin.js";
@@ -20,6 +21,7 @@ const say = v => typeof v === "number" ? v : v && v.n || 0, tz = ad => g => g.co
 export const LISTE = [
   { ad: "arslan", n: () => _t("Aslan gecesi"), ac: arslanAc, eski: g => say(g.court.arslan) }, { ad: "mehter", n: () => _t("Mehter"), ac: mehterAc, eski: g => say(g.court.mehter) },
   { ad: "cambaz", n: () => _t("İp cambazı"), ac: cambazAc, eski: g => say(g.court.cambaz) },
+  { ad: "kitapyangin", n: () => _t("Kütüphane yangını"), ac: kitapAc, eski: g => say(g.court.kitapyangin) },
   { ad: "batik", n: () => _t("Batık gemi"), ac: batikAc, eski: g => say(g.court.batik) }, { ad: "bogaz", n: () => _t("Boğaz topları"), ac: bogazAc, eski: g => say(g.court.bogaz) },
   { ad: "baskin", n: () => _t("Gece baskını"), ac: baskinAc, eski: g => say(g.court.baskin) }, { ad: "minya", n: () => _t("Eski minyatür"), ac: () => minyaTahtOyna(), eski: () => 0 },
   { ad: "ekmek", n: () => _t("Fırın"), ac: g => tezgahAc(g, "ekmek"), eski: tz("ekmek") }, { ad: "kuyum", n: () => _t("Kuyumcu"), ac: g => tezgahAc(g, "kuyum"), eski: tz("kuyum") },

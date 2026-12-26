@@ -109,6 +109,10 @@ const mehter = g0 => ({ bg: "sefer", sor: 1, tam: 1, t: _t("Kösler dövülsün"
 const cambaz = g0 => ({ bg: "sokakgece", sor: 1, tam: 1, t: _t("Maskeli cambaz"), ...kis(g0, "cambaz"), nes: "fener", x: _t("Şenlikte baş cambazın ayağı burkuldu. İp iki kule arasında gerili, on bin kişi bekliyor. Maskesi boşta."),
   ch: [{ t: _t("Maskeyi ben takarım"), oyun: "cambaz", main: true, fx: () => _t("Maske yüzüne oturdu. Aşağıda on bin meşale yandı.") },
     { t: _t("Fişek atılsın, unutsunlar"), cost: 14, fx: g => { const M = g.court.adl && g.court.adl.mod; if (M) M.reaya = clamp((M.reaya || 0) + 3, -30, 30); return _t("Gök üç saat yandı. Kimse ipi hatırlamadı."); } }] });
+// Enderun kütüphanesinde gece yangını (oyun: kitapyangin.js). g.court.dvr.kf = son yangın
+const kitapYangin = g0 => ({ bg: "gece", sor: 1, tam: 1, t: _t("Kütüphane yanıyor"), ...kis(g0, "kitapyangin"), nes: "kova", x: _t("Enderun kütüphanesinden duman çıkıyor. İçeride dünyada tek kalmış kitaplar var. Kovalar elden ele geliyor."),
+  ch: [{ t: _t("Kovayı bana verin"), oyun: "kitapyangin", main: true, fx: () => _t("Kaftanının kolunu sıvadın. Kapı açılınca sıcaklık yüzüne vurdu.") },
+    { t: _t("Bostancılar girsin"), cost: 16, fx: () => _t("Ateş sabaha söndü. Rafların yarısı boş kaldı.") }] });
 
 export function devranMonth(g, R) {
   dengeMonth(g);
@@ -117,6 +121,7 @@ export function devranMonth(g, R) {
   if (g.owner.istanbul === "osm" && now - (D.bz ?? -99) >= 42 && denizDusman(g).length && !R.events.some(e => e.court) && Math.random() < (D.st === 3 ? 0.5 : 0.22)) { D.bz = now; R.events.push({ court: bogaz(g) }); }
   if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !(C.batik && C.batik.bitti) && now - (D.bt ?? now - 40) >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.bt = now; R.events.push({ court: batik(g) }); } else D.bt ??= now - 40;
   D.as ??= now - 54; if (g.owner.istanbul === "osm" && now - D.as >= 66 && !R.events.some(e => e.court) && Math.random() < 0.15) { D.as = now; R.events.push({ court: arslan(g) }); }
+  D.kf ??= now - 50; if ((g.m >= 10 || g.m <= 2) && now - D.kf >= 72 && !R.events.some(e => e.court) && Math.random() < 0.18) { D.kf = now; R.events.push({ court: kitapYangin(g) }); }
   D.cb ??= now - 44; if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !k.wars.length && now - D.cb >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.cb = now; R.events.push({ court: cambaz(g) }); }
   if (k.wars.length && now - (D.mh ?? -99) >= 36 && !R.events.some(e => e.court) && Math.random() < 0.4) { D.mh = now; R.events.push({ court: mehter(g) }); }
   if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }

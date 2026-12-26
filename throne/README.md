@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.58.0: Kütüphane yanıyor
+
+- **Kütüphane yanıyor:** Kış gecesi Enderun kütüphanesi tutuşur. Kovayı alevlere sen savurursun, parlayan nadir kitapları kurtarırsın; alev komşu rafa sıçrar, kovalar elden ele gelir. On kitap kurtaran kazanır.
+- **Hatıra sandığı:** On ikinci oyun olarak kütüphane yangını eklendi.
+
 ## 2.57.0: Tek ekrana sığan sekmeler
 
 - **Vergiler tek ekranda:** Yatay telefonda altı vergi, üçlü iki sıra hâlinde kaydırmadan sığar. Altında getirisi ve halkın gönlü yazar.
