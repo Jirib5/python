@@ -25,6 +25,7 @@ export const ULUFE = { tam: [_t("Tam ve vaktinde"), _t("Ocak memnun; hazine üç
 export const TUTUM = { ilimli: _t("ılımlı"), muhafazakar: _t("muhafazakâr"), saray: _t("saraya yakın") };
 
 // kanunname: her kanun bir kez ilan edilir; fetva ister; her ay katmanlara ve devlete küçük ama kalıcı etki
+const LAWSIM = { ihtisab: "terazi", kahve: "tabak", gumruk: "gemi", azap: "kilic", timar: "at" };
 export const LAWS = [
   { id: "ihtisab", t: _t("İhtisab kanunu"), x: _t("Narh ve terazi denetimi sıkılaşır; muhtesiplerin rüşveti cezalanır."), zor: 0, k: { reaya: 0.4, esnaf: -0.2 }, rusvet: -0.03 },
   { id: "kahve", t: _t("Kahvehaneler kapatılsın"), x: _t("Kahvehaneler fitne yuvası diyen ulemaya uyulur. Ulema sevinir, esnaf ve halk kızar."), zor: -0.05, pref: { muhafazakar: 0.25, ilimli: -0.12 }, k: { ulema: 0.6, esnaf: -0.45, reaya: -0.2 } },
@@ -212,7 +213,7 @@ export function ocakHtml(g) {
     + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Kanunname"))}</h3><div class="hk-ks">` + LAWS.map(L => {
     const on = U.laws[L.id] != null;
-    return `<div class="hk-k ok-law${on ? " heir" : ""}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} ${yuzde(Math.round(fetvaChance(g, L) * 100))}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
+    return `<div class="hk-k ok-law${on ? " heir" : ""}" data-sim="${LAWSIM[L.id] || "kitap"}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} ${yuzde(Math.round(fetvaChance(g, L) * 100))}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
   }).join("") + `</div>`;
   const K = C.kul;
   h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3><p class="pn-not">${esc(K ? (K.done ? _t("Tamamlandı") : KULLIYE.find(x => !K.parts[x.id]).t) : _t("Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam."))}</p><div class="hm-mas"><button type="button" class="b s" data-rw="kul">${esc(_t("Külliyeye git"))}</button></div>`;

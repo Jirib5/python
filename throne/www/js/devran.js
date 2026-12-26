@@ -97,6 +97,10 @@ function hesap(g, D) {
 const batik = g0 => ({ bg: "liman", sor: 1, tam: 1, t: _t("Ağa takılan altın kupa"), ...kis(g0, "batik"), nes: "gemi", x: _t("Bir balıkçı Haliç'ten altın bir kupa çekti. Aşağıda, çamurun içinde eski bir gemi yatıyor."),
   ch: [{ t: _t("Tunç çanla dalgıç indir"), oyun: "batik", main: true, fx: () => _t("Çan suya girdi. Işık bir süre göründü, sonra o da kayboldu.") },
     { t: _t("Kupa balıkçının olsun"), fx: g => { fx.unrest(g, -0.05); fx.pres(g, 2); g.court.batik = { ...(g.court.batik || { n: 0 }), bitti: 1 }; return _t("Balıkçı o yıl kızını evlendirdi. Adını sana koyduğu bir kayığı var şimdi."); } }] });
+// Arslanhane'nin kapısı açık kalır (oyun: arslan.js). g.court.dvr.as = son kaçış
+const arslan = g0 => ({ bg: "gece", sor: 1, tam: 1, t: _t("Aslan kaçtı"), ...kis(g0, "arslan"), nes: "zincir", x: _t("Arslanhane'nin kilidi kırık. Aslan karanlık avluda geziyor, üç bekçi de uyuyor."),
+  ch: [{ t: _t("Meşaleyi bana ver"), oyun: "arslan", main: true, fx: () => _t("Kapı arkandan kapandı. Karanlıkta iki göz yandı.") },
+    { t: _t("Bostancılar halletsin"), cost: 30, fx: g => { fx.mor(g, -0.02); return _t("Kırk bostancı, dört ağ, bir gece. Aslan sabah kendi kafesine döndü."); } }] });
 
 export function devranMonth(g, R) {
   dengeMonth(g);
@@ -104,6 +108,7 @@ export function devranMonth(g, R) {
   const now = monthIdx(g), k = g.c.osm, D = C.dvr || (C.dvr = { next: now + 90 + Math.floor(Math.random() * 48), st: 0 });
   if (g.owner.istanbul === "osm" && now - (D.bz ?? -99) >= 42 && denizDusman(g).length && !R.events.some(e => e.court) && Math.random() < (D.st === 3 ? 0.5 : 0.22)) { D.bz = now; R.events.push({ court: bogaz(g) }); }
   if (g.owner.istanbul === "osm" && g.m >= 4 && g.m <= 8 && !(C.batik && C.batik.bitti) && now - (D.bt ?? now - 40) >= 60 && !R.events.some(e => e.court) && Math.random() < 0.2) { D.bt = now; R.events.push({ court: batik(g) }); } else D.bt ??= now - 40;
+  D.as ??= now - 54; if (g.owner.istanbul === "osm" && now - D.as >= 66 && !R.events.some(e => e.court) && Math.random() < 0.15) { D.as = now; R.events.push({ court: arslan(g) }); }
   if (D.st !== 3 && k.wars.length && now - (D.bs ?? -99) >= 30 && !R.events.some(e => e.court) && Math.random() < 0.3) { D.bs = now; R.events.push({ court: uyku(g) }); }
   if (D.st === 0) {
     if (now < D.next || g.y < 1575 || k.wars.length || (C.pad && C.pad.sefer) || C.nizam < 55 || reignMonths(g) < 36 || k.gold < incomeBase(g, "osm") * 3) return;

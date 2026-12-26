@@ -449,6 +449,7 @@ export const canConvene = g => { const A = ensureAdl(g); return !!A && monthIdx(
 export function conveneNow(g) { const A = ensureAdl(g); if (!canConvene(g)) return null; A.next = monthIdx(g) + 3; return mezalimScene(g); }
 
 // ---------- pencere
+const KATSIM = { reaya: "basak", esnaf: "kese", ulema: "kitap", asker: "kalkan", saray: "tac" };
 const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp(v, 0, 100))}%;background:${col}"></i></span>`;
 const MONTH3 = i => { const y = Math.floor(i / 12), m = i % 12; return (m + 1) + "/" + y; };
 export function halkHtml(g) {
@@ -462,7 +463,7 @@ export function halkHtml(g) {
   h += `<h3 class="hk-h">${esc(_t("Halkın gönlü"))}</h3><div class="hk-ks">`;
   for (const [k, n, d, col] of LAYERS) {
     const x = Math.round(A.k[k]), w = x >= 75 ? _t("memnun") : x >= 50 ? _t("razı") : x >= 25 ? _t("huzursuz") : _t("öfkeli");
-    h += `<div class="hk-k${x < 25 ? " bad" : ""}"><b>${esc(n)}</b>${bar(x, x < 25 ? "#c0392b" : col)}<span>${x} · ${esc(w)}</span><small>${esc(d)}</small></div>`;
+    h += `<div class="hk-k${x < 25 ? " bad" : ""}" data-sim="${KATSIM[k]}" data-dol="${x}" data-renk="${x < 25 ? "#c0392b" : col}"><b>${esc(n)}</b>${bar(x, x < 25 ? "#c0392b" : col)}<span>${x} · ${esc(w)}</span><small>${esc(d)}</small></div>`;
   }
   h += `</div><p class="rw-tip">${esc(_t("Öfkeli reaya isyanı büyütür, öfkeli esnaf hazineyi kurutur, küskün ulema nizamı aşındırır, huzursuz asker disiplini bozar, küskün saray tertip kurar. Memnun olanlar tersini yapar."))}</p>`;
   if (A.log.length) h += `<h3 class="hk-h">${esc(_t("Son hükümler"))}</h3><div class="hk-log">` + A.log.map(e => `<p><span>${MONTH3(e.i)}</span> <b>${esc(e.t)}</b> — ${esc(e.v)} ${e.known ? (e.d > 0 ? "<i class='ok'>⚖ +" + e.d + "</i>" : "<i class='bad'>⚖ " + e.d + "</i>") : "<i>⚖ ?</i>"}</p>`).join("") + `</div>`;

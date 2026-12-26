@@ -661,3 +661,11 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 @media (orientation: portrait) { .blg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-height: 520px), (max-width: 640px) { #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):has(.blg) > .pn-strip { display: block; height: 0; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; } #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):has(.blg) > .pn-strip > :not(.pn-info) { display: none !important; } }
 @media (orientation: portrait) and (max-width: 640px) { #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):has(.blg) > .pn-strip > .pn-info { top: 48px; } }
+/* Kanunlar ve halk katları solda, ayrıntı sağda; devletler dörtlü sıra (2.54) */
+.yn-r > .hk-k { background: linear-gradient(180deg, rgba(60, 14, 24, .55), rgba(12, 4, 8, .55)); padding: 13px 16px; gap: 6px 10px; } .yn-r > .hk-k > b { font-size: 17px; } .yn-r > .hk-k > small { font-size: 14px; } .yn-r > .hk-k > span:not(.rw-bar) { font-size: 14px; color: var(--beige); } .yn-r > .hk-k[hidden] { display: none; }
+#m-body:has(.yn .hk-k) .hk-ks:empty { display: none; }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 800px) { .srd.dvl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; } .srd.dvl .srd-k { padding: 6px 8px; min-height: 58px; gap: 8px; } .srd.dvl .dvt-b { width: 28px; height: 38px; font-size: 16px; } .srd.dvl small { gap: 3px; } }
+.yn-b:has(> svg) > u { margin-left: auto; } .srd.dvl small { white-space: nowrap; }
+@media (orientation: portrait) and (max-width: 640px) { .srd.dvl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .srd.dvl .srd-k { padding: 7px 8px; min-height: 60px; gap: 8px; } .srd.dvl .dvt-b { width: 28px; height: 38px; font-size: 16px; } .srd.dvl small { gap: 3px; } }
+.srd.dvl small .sm { width: 13px; height: 13px; margin: 0 2px 0 0; } .srd.dvl small .sm ~ .sm { margin-left: 4px; }
+@media (orientation: portrait) and (max-width: 640px) { #modal.rwm .pn:has(> .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):has(.yn .hk-k[data-dol]) > .pn-strip > .pn-info { top: 5px !important; } }

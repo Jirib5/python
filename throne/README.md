@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.54.0: Aslan kaçtı
+
+- **Aslan kaçtı:** Saltanatta bir gece Arslanhane'nin kilidi kırılır. Meşaleyi alıp karanlık avluda aslanı kafesine sürersin; çok sokulursan atılır, uyuyan bekçiye varırsa bekçi kaçar.
+- **Halkın gönlü ve Kanunname:** Kart yığını gitti. Solda resimli başlıklar, sağda yalnız seçtiğin kart var.
+- **Devletler:** Telefonda dörtlü (dikte ikili) sıra; bütün devletler neredeyse tek ekrana sığar.
+
 ## 2.53.0: Kayıp Kırmızı
 
 - **Kayıp Kırmızı:** Şehzade döneminde üç gecelik yeni sır. Eski külhanda gizli bir boya ocağı var: şişelere dokunup boyaları karıştır, yarım çininin rengini tuttur. Üçüncü gece bacadan düşen isi yakala.

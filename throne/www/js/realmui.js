@@ -85,6 +85,7 @@ import { kanatAc, kanatOn, kanatKapat, kanatVar, kanatBedel } from "./kanat.js";
 import { tutulmaAc, tutulmaOn, tutulmaKapat } from "./tutulma.js";
 import { baskinAc, baskinYaz } from "./baskin.js";
 import { bogazAc, bogazYaz } from "./bogaz.js";
+import { arslanAc, arslanYaz } from "./arslan.js";
 import { batikAc, batikYaz, tuncSoz } from "./batik.js";
 import { harmanAc, harmanOn, harmanKapat } from "./harman.js";
 import { yanginAc, yanginOn, yanginKapat } from "./cibali.js";
@@ -209,6 +210,7 @@ const OYUN = { kara: g => karaOyna(4, { taht: 1 }).then(r => { if (g !== G || !U
 OYUN.baskin = g => baskinAc(g).then(r => { if (g !== G || !U.open) return; const m = baskinYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.bogaz = g => bogazAc(g).then(r => { if (g !== G || !U.open) return; const m = bogazYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 OYUN.batik = g => batikAc(g).then(r => { if (g !== G || !U.open) return; const m = batikYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
+OYUN.arslan = g => arslanAc(g).then(r => { if (g !== G || !U.open) return; const m = arslanYaz(g, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 for (const ad in ZANAAT) OYUN["tezgah-" + ad] = g => tezgahAc(g, ad).then(r => { if (g !== G || !U.open) return; const m = tezgahYaz(g, ad, r); setTimeout(() => U.open && toast(m, 5200), 150); });
 oyunBagla((ad, bit) => {
   const oy = ad.startsWith("yil-") ? g => yillikAc(g, ad.slice(4)).then(r => { if (g !== G || !U.open) return; const m = yillikYaz(g, ad.slice(4), r); setTimeout(() => U.open && toast(m, 5200), 150); }) : OYUN[ad];
@@ -1195,13 +1197,13 @@ const LICON = { reaya: "🌾", esnaf: "🏪", ulema: "📿", asker: "🛡", sara
 function halkModal() {
   const A = ensureAdl(G), wait = Math.max(0, A.next - monthIdx(G));
   const head = strip(ring(A.v, goodCol(A.v), "⚖", _t("Adalet")) + `<span class="pn-sep"></span>` + LAYERS.map(([k, n]) => ring(A.k[k], goodCol(A.k[k]), LICON[k], n)).join("") + `<span class="pn-sep"></span>` + stat("⏳", wait ? _t`${wait} ay` : _t("bu ay"), _t("Divan-ı Mezalim"), "", _t("Halkın şikâyetlerinin dinleneceği sıradaki divan")));
-  subModal(_t("Halk ve adalet"), head, halkHtml(G), "halk", [["Adalet", "⚖"], ["Halkın gönlü", "🫂"], ["Son hükümler", "📜"], ["Kadı teftişi", "🔍"]]);
+  subModal(_t("Halk ve adalet"), head, halkHtml(G), "halk", [["Adalet", "⚖"], ["Halkın gönlü", "🫂"], ["Son hükümler", "📜"], ["Kadı teftişi", "🔍"]]); yanDiz($("m-body"), "halk");
 }
 function ocakModal() {
   const O = ensureOcak(G), C = G.court, U = C.ulema, nx = Math.max(0, O.next - monthIdx(G));
   const head = strip(stat("🛡", kfmt(O.mevcud), _t("Nefer"), "gold") + ring(O.moral, goodCol(O.moral), "🔥", _t("Moral")) + ring(C.disiplin, goodCol(C.disiplin), "⚔", _t("Disiplin")) + ring(U.rel, goodCol(U.rel), "📿", _t("Ulema"))
     + stat("💰", nx ? _t`${nx} ay` : _t("bu ay"), _t("Ulufeye kalan"), O.gecik ? "bad" : "", _t("Sıradaki asker maaşı")) + stat("🔫", O.tufek + "/3", _t("Tüfek talimi")) + (() => { const Y = ensureYk(G); return stat("📜", yuzde(Math.round(Y.esame)), _t("Sahte kayıt"), Y.esame >= 16 ? "bad" : "", _t("Tahmini sahte nefer: defterde yazılı ama gerçekte olmayan asker. Rüşvet ve gevşek disiplinle büyür, ulufeyi boşa harcatır.")); })());
-  subModal(_t("Ocak ve ulema"), head, ocakHtml(G), "ocak", [["Yeniçeri Ocağı", "🛡"], ["Ulema", "📿"], ["Kanunname", "📜"], ["Sultan külliyesi", "🕌"]]);
+  subModal(_t("Ocak ve ulema"), head, ocakHtml(G), "ocak", [["Yeniçeri Ocağı", "🛡"], ["Ulema", "📿"], ["Kanunname", "📜"], ["Sultan külliyesi", "🕌"]]); yanDiz($("m-body"), "ocak");
 }
 function mevsimBas(k) {
   const eski = !$("modal").hidden, r = mevsimAct(G, k); if (r.err || r.text) toast(r.err || r.text); sound(r.err ? "hit" : k === "misir" ? "yel" : k === "tagsis" ? "coin" : "chime"); if (!r.err) ambarOldu(k); saveRealm(); renderAll(); if (eski) mevsimModal();
@@ -1418,7 +1420,7 @@ function statesModal() {
     const hal = c === G.player ? "ben" : atWar(G, G.player, c) ? "harp" : allied(G, G.player, c) ? "dost" : "";
     return `<button type="button" class="srd-k dvt ${hal}" data-rwc="${c}" style="--c:${k.col}"><span class="dvt-b" aria-hidden="true">${esc(k.short.charAt(0))}</span><span class="srd-m"><b>${esc(k.short)}</b><i class="dvt-g" aria-hidden="true"><u style="width:${Math.max(3, Math.round(power(G, c) / enG * 100))}%"></u></i><small>${simgeSvg("kapi")}${ownedBy(G, c).length} ${simgeSvg("kilic")}${kfmt(armyTotal(G, c))} ${simgeSvg("gemi")}${fleetTotal(G, c)}</small></span>${st ? `<strong>${esc(st)}</strong>` : ""}</button>`;
   }).join("");
-  modal(_t("Devletler"), `<div class="srd">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
+  modal(_t("Devletler"), `<div class="srd dvl">${rows}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 const KIND = { savas: ["⚔", () => _t("Savaş")], fetih: ["🏴", () => _t("Fetih")], baris: ["🕊", () => _t("Barış")], hukumdar: ["👑", () => _t("Hanedan")], saray: ["🏰", () => _t("Saray")], ekonomi: ["💰", () => _t("Hazine")], buyuk: ["🌟", () => _t("Büyük olay")], olay: ["📜", () => _t("Olay")] };
 function chronModal() {
