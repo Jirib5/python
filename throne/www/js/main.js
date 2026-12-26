@@ -22,6 +22,7 @@ import "./events.js";
 import "./huyolay.js";   // dört şehzadenin olaylardaki kendi cevapları
 import "./annesohbet.js";   // annenin sandığı: sekiz eşya, sekiz hatıra
 import "./huysohbet.js";   // dört şehzadenin saraydakilerle kendi sohbetleri
+import "./derinsohbet.js";   // uzun sohbetler: soru cevap iki üç tur sürer
 import "./huyselam.js";   // şehzadeyi görenin ilk sözü
 import "./huycevap.js";   // hikâyelerde, sofrada, teftişte kendi cevapları
 import { weatherOf } from "./calendar.js";

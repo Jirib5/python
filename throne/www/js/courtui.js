@@ -18,6 +18,7 @@ import { nesneCiz, sehpa } from "./nesne.js";
 import { esyaSec } from "./nesne3.js";
 import { vezirSec } from "./sade.js";
 import { gordu } from "./tazelik.js";
+import { sorular, cevap } from "./sorusor.js";
 import { kararSimge, simgeSvg } from "./simge.js";
 import { azHareket, cik, yay, yumusak, k01 } from "./canli.js";
 import { agizSure } from "./sozsure.js";
@@ -33,11 +34,12 @@ function ensureDom() {
   if ($("rw-court")) return;
   const d = document.createElement("div");
   d.id = "rw-court"; d.hidden = true;
-  d.innerHTML = `<canvas id="rwc-cv"></canvas><div class="rwc-panel"><h2 id="rwc-t"></h2><div id="rwc-x" class="rwc-x"></div><div id="rwc-adv" class="rwc-adv"></div><div id="rwc-ch" class="rwc-ch"></div></div>`;
+  d.innerHTML = `<canvas id="rwc-cv"></canvas><div class="rwc-panel"><h2 id="rwc-t"></h2><div id="rwc-x" class="rwc-x"></div><div id="rwc-adv" class="rwc-adv"></div><div id="rwc-sor" class="rwc-sor"></div><div id="rwc-ch" class="rwc-ch"></div></div>`;
   $("realm").appendChild(d);
   d.addEventListener("click", e => {
     if (CU.tepki) { tepkiBit(); return; }
-    const a = e.target.closest("[data-adv]"); if (a) { speak(a.dataset.adv); document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel(); return; }
+    const a = e.target.closest("[data-adv]"); if (a) { CU.cevap = null; speak(a.dataset.adv); document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel(); return; }
+    const q = e.target.closest("[data-sor]"); if (q) { sorDokun(q.dataset.sor); return; }
     const c = e.target.closest("[data-ch]"); if (c && !c.disabled) { if (CU.scene) choose(+c.dataset.ch); return; }
     const l = e.target.closest("[data-lk]"); if (l) { if (CU.scene) lockHelp(CU.scene.ch[+l.dataset.lk]); return; }
     const n = e.target.closest("[data-next]"); if (n) { advance(); return; }
@@ -62,7 +64,7 @@ export const zehirBagla = f => { zehirKanca = f; };   // zehirli sofra: seçim {
 export function showCourt(scene, g, done, secim = null) {
   if (scene.dava && davaKanca) { gordu(g, scene); return davaKanca(scene, g, done); }
   ensureDom();
-  clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
+  clearTimeout(CU.tepkiSaat); CU.tepki = null; CU.scene = scene; CU.sord = {}; CU.cevap = null; CU.g = g; CU.done = done; CU.secim = secim; CU.result = null; CU.t0 = performance.now(); CU.fade = 0;
   if (CU.perde == null || CU.t0 - CU.perde > 60000) CU.perde = CU.t0;   // perde dakikada en çok bir kez açılır; art arda gelen işler beklemesin
   CU.speaker = null; CU.yuz = {}; CU.yer = {}; yeniPanel();
   $("rw-court").hidden = false; gordu(g, scene);
@@ -105,16 +107,16 @@ function renderPanel() {
   $("rwc-t").textContent = s.t;
   if (CU.result) {
     $("rwc-x").innerHTML = (s.ikna ? paras : layered)(CU.result.text || "…");
-    $("rwc-adv").innerHTML = "";
+    $("rwc-adv").innerHTML = ""; $("rwc-sor").innerHTML = "";
     $("rwc-ch").classList.remove("cok", "kart");
     $("rwc-ch").innerHTML = `<button type="button" class="b main" data-next="1">${CU.result.next ? _t("Devam") : _t("Tamam")}</button>`;
     return;
   }
   $("rwc-x").innerHTML = s.tam ? paras(s.x) : layered(s.x);
   // Tek söz görünür; öteki danışmanlar adına dokununca konuşur
-  const adv = s.adv || [], on = adv.find(a => a[0] === CU.speaker) || adv[0];
+  const adv = s.adv || [], cv = CU.cevap, on = cv ? [cv.kim, cv.x] : adv.find(a => a[0] === CU.speaker) || adv[0];
   $("rwc-adv").innerHTML = (adv.length > 1 ? `<div class="rwc-kis">${adv.map(([id]) => `<button type="button" class="chip${on && on[0] === id ? " on" : ""}" data-adv="${esc(id)}">${esc(whoName(g, id))}</button>`).join("")}</div>` : "")
-    + (on ? `<div class="rwc-say on">${adv.length > 1 ? "" : `<b>${esc(whoName(g, on[0]))}</b>`}<span>${esc(on[1])}</span></div>` : "");
+    + (on ? `<div class="rwc-say on">${adv.length > 1 && adv.some(a => a[0] === on[0]) ? "" : `<b>${esc(whoName(g, on[0]))}</b>`}<span>${esc(on[1]).replace(/\n/g, "<br>")}</span>${cv && cv.not ? `<em>${esc(cv.not)}</em>` : ""}</div>` : "");
   cikisYolu(s, g);
   $("rwc-ch").classList.toggle("cok", (s.ch || []).length > 2); $("rwc-ch").classList.add("kart");
   const kot = c => { const T = c && tahminAl(c, g); return T && !T.bos && [...T.iyi, ...(T.kotu || [])].every(e => e.v < 0); };
@@ -130,6 +132,15 @@ function renderPanel() {
     const on = poor ? "" : onGoru(c, g), en = c.__ong && !c.__ong.bos ? (c.__ong.iyi[0] || (c.__ong.kotu || [])[0] || {}).k : null;
     return `<button type="button" class="b${c === vz && !poor ? " main" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-ch="${i}"${poor ? " disabled" : ""}${short !== full ? ` title="${esc(full)}"` : ""}>${c.kendi ? `<i class="sm-k yz ken"><img alt="" src="${kendiYuz()}"></i>` : ic || `<i class="sm-k">${simgeSvg(kararSimge(short, en))}</i>`}<span class="rwc-g"><span class="rwc-tt">${esc(short)}</span>${c === vz && !poor ? `<em class="rwc-vz">${simgeSvg("tac")}<span>${esc(_t("Sadrazamın fikri"))}</span></em>` : ""}${gecenYil(g, s, c) ? `<em class="rwc-vz gy" title="${esc(_t("Geçen yılki kararın"))}">⏳ <span>${esc(_t("Geçen yılki kararın"))}</span></em>` : ""}${meta ? `<small>${esc(meta).replace("&lt;br&gt;", "<br>")}</small>` : ""}${c.minus ? `<em class="rwc-minus">⚖ ${esc(c.minus)}</em>` : ""}${poor ? `<small class="rwc-lk">${esc(_t("Hazine yetmiyor."))}</small>` : on}</span></button>`;
   }).join("") + (s.gelSor ? `<label class="rwc-gel"><input type="checkbox" id="rwc-gel"${CU.gel ? " checked" : ""}> <span>${esc(_t("Her yıl böyle olsun (dört yıl sorma)"))}</span></label>` : "");
+  const Q = sorular(g, s, CU.speaker || (s.who || [])[0], CU.sord); $("rwc-sor").innerHTML = Q.length ? `<i>${simgeSvg("kulak")}</i>` + Q.map(q => `<button type="button" class="chip" data-sor="${q.k}">${esc(q.q)}</button>`).join("") : "";
+}
+// Karar vermeden önce sorulan soru (sorusor.js): cevap söz kutusunda, soru bir daha çıkmaz
+function sorDokun(k) {
+  const s = CU.scene, id = CU.speaker || (s && (s.who || [])[0]); if (!s || CU.result) return;
+  const c = cevap(CU.g, s, id, k); if (!c || !c.kim) return;
+  CU.sord[k === "sen" ? "sen:" + c.kim : k] = 1; CU.cevap = c; sound("page");
+  if ((s.who || []).includes(c.kim)) { CU.speaker = c.kim; CU.talkT = performance.now(); CU.sure = agizSure(c.x) / 1000; }
+  document.querySelector("#rw-court .rwc-panel").classList.remove("yeni"); renderPanel();
 }
 // Hazine boşken ya da yetenek yetmezken bütün seçenekler kapanabilir: oyuncu kilitlenmesin diye bedeli olan bir çıkış
 function cikisYolu(s, g) {
@@ -198,7 +209,7 @@ function sozUstu(W, H) {
 }
 function advance() {
   const r = CU.result;
-  if (r && r.next) { const n = r.next; CU.result = null; CU.scene = n; CU.t0 = performance.now(); CU.yer = {}; yeniPanel(); speak(n.adv && n.adv.length ? n.adv[0][0] : (n.who || [])[0]); renderPanel(); sound("page"); return; }
+  if (r && r.next) { const n = r.next; CU.result = null; CU.scene = n; CU.sord = {}; CU.cevap = null; CU.t0 = performance.now(); CU.yer = {}; yeniPanel(); speak(n.adv && n.adv.length ? n.adv[0][0] : (n.who || [])[0]); renderPanel(); sound("page"); return; }
   finish();
 }
 function finish() {

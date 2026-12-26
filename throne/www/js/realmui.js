@@ -144,7 +144,7 @@ import { cagAy } from "./cag2.js";
 import { yarAy, yaradilis } from "./yaradilis.js";
 import { defterAy } from "./defter.js";
 import { newCourt, courtMonth, yolHazirlik, yolBedeli, PASHAS, alivePashas, armyOfPasha, pashaAge, setOffice, dismiss, execute, assignGen,
-  afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, atolyeBuyut, silahYap, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
+  afterScene, ensureCourt, whoName, PASHA_LOOK, exprOf, niyetLine, reignYear, reignMonths, sultanAge, TRAIT_TR, culusScene, nizamWord, epilogue, hasIhsan, newHas, drill, drillCost, bribe, inspect, borrow, repay, esameYap, build, buildCost, techCost, techLock, upgradeTech, atolyeBuyut, atolyeBedel, silahYap, korukBas, trainFleet, bribeGarrison, setPolicy, POLICIES, scaledCost } from "./court.js";
 import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
@@ -172,6 +172,7 @@ import { drawCulus } from "./culusart.js";
 import { buyut } from "./yillar.js";
 import { atlama, gerilimKapat, YOLLAR } from "./gerilim.js";
 import { gundemYuz } from "./varyant2.js";
+import { HANGI, ATOLYE, atolyeEksik, katAd } from "./atolye.js";
 import { KANCA as KANCA_ } from "./court.js";
 KANCA_.yuz = gundemYuz;
 
@@ -1159,7 +1160,7 @@ function techHtml() {
   const rows = TECHS.map(t => {
     const lv = C.tech[t.id] || 0, lock = techLock(G, t.id), cost = techCost(G, t.id), max = lv >= t.max;
     return `<div class="pn-tech${max ? " max" : ""}" title="${esc(t.info)}"><i>${TI[t.id] || "⚙"}</i><div><b>${esc(t.name)}</b><span class="pn-lv">${Array.from({ length: t.max }, (_, i) => `<u class="${i < lv ? "on" : ""}"></u>`).join("")}</span><small>${lv ? esc(t.levels[lv - 1]) : esc(_t("Henüz yok"))}${lv < t.max ? " → " + esc(t.levels[lv]) : ""}</small></div>
-      ${max ? `<em class="pn-ok">✓</em>` : `<button type="button" class="b s${lock ? "" : " main"}" data-tech="${t.id}"${kapali(lock || (G.c[G.player].gold < cost ? _t("Hazine yetmiyor.") : ""))}>${lock ? "🔒" : esc(_t("Geliştir")) + bedel(cost)}</button>`}</div>`;
+      ${max ? `<em class="pn-ok">✓</em>` : atolyeEksik(G, t.id) ? `<button type="button" class="b s main" data-atb="${HANGI[t.id]}"${kapali(G.c[G.player].gold < atolyeBedel(G, HANGI[t.id]) ? _t("Hazine yetmiyor.") : "")}>${esc(ATOLYE[HANGI[t.id]].buyut()) + bedel(atolyeBedel(G, HANGI[t.id]))}</button>` : `<button type="button" class="b s${lock ? "" : " main"}" data-tech="${t.id}"${kapali(lock || (G.c[G.player].gold < cost ? _t("Hazine yetmiyor.") : ""))}>${lock ? "🔒" : esc(_t("Geliştir")) + bedel(cost)}</button>`}</div>`;
   }).join("");
   return `<div class="pn-row2">${stat("💥", tops, _t("Tophane"))}${stat("⚓", ters, _t("Tersane"))}</div><p class="rw-tip">${esc(_t("Yeni basamak için akçe ve büyütülmüş atölye gerekir: fırını, kızağı ve harita odasını Tophane sayfasından büyütürsün. Yeni tersane ve tophaneyi şehir panelindeki İmar bölümünden yaptırabilirsin."))}</p><div class="pn-techs">${rows}</div>`;
 }
@@ -2021,6 +2022,7 @@ export function initRealmUI() {
     if (ocakBas(e)) return;
     const hm = e.target.closest("[data-hrm]"); if (hm) return haremBas(hm);
     if (maliBas(e)) return;
+    const ab = e.target.closest("[data-atb]"); if (ab && !ab.disabled) { const e2 = atolyeBuyut(G, ab.dataset.atb); if (e2) { toast(e2); sound("hit"); } else { sound("chime"); toast(_t`${ATOLYE[ab.dataset.atb].n()} büyüdü: ${katAd(G, ab.dataset.atb)}`); } saveRealm(); renderAll(); techModal(); return; }
     const te = e.target.closest("[data-tech]"); if (te && !te.disabled) { const e2 = upgradeTech(G, te.dataset.tech); if (e2) { toast(e2); sound("hit"); } else { sound("chime"); toast(_t("Yeni teknoloji: ") + TECHS.find(t => t.id === te.dataset.tech).name); } saveRealm(); renderAll(); techModal(); return; }
     const dp = e.target.closest("[data-rwd]"); if (dp) { const [k, c] = dp.dataset.rwd.split(":"); relAct(k, c); return; }
     const cg = e.target.closest("[data-rwg]"); if (cg) { const [aid, id] = cg.dataset.rwg.split(":"); assignGen(G, +aid, id); closeModal(); sound("chime"); saveRealm(); renderSide(); return; }

@@ -14,7 +14,8 @@ import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { income, upkeep, monthIdx } from "./realm.js";
 import { TECH } from "./devlet.js";
-import { alivePashas, whoName, techLock, techCost, reignMonths } from "./court.js";
+import { alivePashas, whoName, techLock, techCost, reignMonths, atolyeBedel, silahLock, silahBedel } from "./court.js";
+import { ATOLYE, SILAH, AT_MAX, HANGI, atolyeEksik, kademe } from "./atolye.js";
 import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
 import { vazifeList } from "./vazife.js";
 import { kaziFirsat } from "./kazi.js";
@@ -56,6 +57,11 @@ export function ajanda(g) {
   const rahat = k.gold - Math.max(0, -net) * 6;
   const tek = Object.keys(TECH).find(id => !techLock(g, id) && techCost(g, id) > 0 && techCost(g, id) <= rahat * 0.5);
   if (tek) firsat.push({ i: "🔧", t: _t`Cebehanede geliştirme yapılabilir (${techCost(g, tek)} bin altın)`, act: "tech" });
+  // atölye küçükse büyüt, fırın yetiyorsa yeni silah yap (atolye.js)
+  const at = Object.keys(HANGI).filter(t => atolyeEksik(g, t) && (g.court.tech[t] || 0) < TECH[t].max).map(t => HANGI[t]).find(a => kademe(g, a) < AT_MAX && atolyeBedel(g, a) <= rahat * 0.5);
+  if (at) firsat.push({ i: "🔨", t: _t`${ATOLYE[at].buyut()} (${atolyeBedel(g, at)} bin altın): yeni işler açılır`, act: "tech" });
+  const sl = SILAH.find(q => !silahLock(g, q.id) && silahBedel(g, q.id) <= rahat * 0.5);
+  if (sl) firsat.push({ i: "🔧", t: _t`Fırın yeni bir silah yapabilir: ${sl.n()} (${silahBedel(g, sl.id)} bin altın)`, act: "tech" });
   if (P.work.length < MAX_WORKS) {
     const X = PROJ.filter(x => P.done[x.id] == null && !P.work.some(w => w.id === x.id) && !projLock(g, x.id) && projCost(g, x.id) <= rahat * 0.6)[0];
     if (X) firsat.push({ i: "🏗", t: _t`Mimarlar boşta: ${X.n()} başlatılabilir`, act: "hassa" });

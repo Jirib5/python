@@ -771,3 +771,10 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 @media (max-width:640px){.rh-b.adim,.rh-b.dert{grid-template-columns:1fr;gap:10px}.rh-l{display:flex;overflow-x:auto;gap:6px;padding:2px 2px 6px;scrollbar-width:none}.rh-l li{flex:none}.rh-l button{min-height:44px;width:auto;white-space:nowrap}.rh-l button:not(.on) span{display:none}.rh-l.dr button:not(.on) span{display:none}.rh-s button{font-size:14.5px;padding:0 8px}}
 .rh-hl h3{margin:14px 0 8px;font:700 18px var(--serif);color:var(--gold-hi)}.rh-hl h3:first-child{margin-top:0}.rh-hl>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.rh-hl figure{display:flex;gap:10px;align-items:center;margin:0;padding:8px 12px 8px 8px;border-radius:14px;background:rgba(255,236,200,.07)}.rh-hl img{flex:none;width:66px;height:88px;border-radius:10px;background:linear-gradient(#e9d9b4,#cdb684)}.rh-hl b{font:700 16.5px var(--serif);color:var(--gold-hi)}.rh-hl p{margin:2px 0 0;font:500 15.5px/1.32 var(--serif);color:var(--cream)}
 @media (max-width:640px){.rh-s{display:grid;grid-template-columns:1fr 1fr}}
+
+/* 2.68: huzurda soru sormak */
+.rwc-sor { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; align-items: center; margin: 2px 0 8px; } .rwc-sor:empty { display: none; }
+.rwc-sor i svg { width: 18px; height: 18px; fill: none; stroke: #c9a24a; stroke-width: 1.8; display: block; }
+.rwc-sor .chip { flex: none; min-height: 36px; padding: 3px 13px; font: 600 14.5px var(--serif, Georgia, serif); color: #f4e0b4; background: rgba(232,194,122,.08); border: 1px dashed rgba(232,194,122,.55); }
+.rwc-say em { display: block; margin-top: 5px; font-size: .92em; color: #e2b27a; font-style: normal; }
+@media (max-height: 520px) and (orientation: landscape) { .rwc-sor { gap: 5px; margin: 0 0 6px; } .rwc-sor .chip { min-height: 32px; padding: 2px 10px; font-size: 13.5px; } }
