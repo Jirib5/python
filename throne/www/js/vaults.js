@@ -373,7 +373,7 @@ VAULTS.gozlemevi.goWhy = _t("Odanın köşesindeki dar merdiven burca çıkar.")
 VAULTS.gozlemevi.opened = _t("Son kitabı kapattığında Hoca Sinan Efendi gülümsedi: \"Kitapların bittiyse gökyüzünü oku.\" Odanın köşesindeki kilitli kapının anahtarını verdi: yukarıda, Germiyan beylerinin müneccimlerinden kalma eski bir müneccim kulesi varmış.");
 const GZ = () => { const v = V(); v.gz ||= { pages: 0, pday: -1, star: -1, calc: -1, calcN: 0, ecl: -1, eclMonth: "", eclSeen: -1, stars: 0, in: 0 }; return v.gz; };
 PLACE_ALIAS.gozlemevi = { parent: "oda", scene: "gozlemevi", block: () => isOpen("gozlemevi") ? "" : _t("Kapı kilitli.") };
-const night = () => mod() >= 1200 || mod() < 240;
+const night = () => mod() >= 1200 || mod() < 240 || daylight(mod()) < 0.18;   // kışın erken kararır, geç ağarır
 // ay tutulması gecesi: o günün 21:00'inden ertesi gün 02:00'ye
 const eclNight = () => { const g = GZ(); return g.ecl >= 0 && ((dayIndex() === g.ecl && mod() >= 1260) || (dayIndex() === g.ecl + 1 && mod() < 120)); };
 const MOON = d => d <= 2 || d >= 28 ? _t("yeni ay") : d <= 6 ? _t("hilal") : d <= 9 ? _t("ilk dördün") : d <= 12 ? _t("şişkin ay") : d <= 16 ? _t("dolunay") : d <= 20 ? _t("küçülen ay") : d <= 23 ? _t("son dördün") : _t("eski hilal");
@@ -403,7 +403,7 @@ const PAGES = [
   { q: _t("Onuncu sayfa: \"Kırk yıl göğe baktım, şehzadem. Öğrendiğim şu: yıldızlar yolu gösterir, yürüyen insandır.\" Müneccim son sayfada ne der?"), a: [_t("Yıldız yol gösterir, hükmü insan verir"), _t("Her şey yıldızlarda yazılıdır"), _t("Yıldızlara bakmak boşunadır")] },
 ];
 
-const drawGozlemevi = (ctx, w, h) => { const d = daylight(mod()); cizKule(ctx, w, h, { gece: night() || d < 0.18, tutulma: eclNight(), gun: hijri().d, aksam: d > 0.8 ? 0 : d > 0.5 ? 1 : 2 }); };
+const drawGozlemevi = (ctx, w, h) => { const d = daylight(mod()); cizKule(ctx, w, h, { gece: night(), tutulma: eclNight(), gun: hijri().d, aksam: d > 0.8 ? 0 : d > 0.5 ? 1 : 2 }); };
 
 SCENES.gozlemevi = () => {
   const g = GZ();
@@ -419,7 +419,7 @@ SCENES.gozlemevi = () => {
       const wk = g.star === week(), today = g.calc === dayIndex(), pday = g.pday === dayIndex(), done = g.pages >= PAGES.length;
       return [
         eclNight() && g.eclSeen !== g.ecl ? { text: _t("Ay tutulmasını sonuna kadar izle (90 dk)"), fn: eclipse, main: true, reason: _t("Kırk yılda bir görülen bir şey değil; ama her gece de olmaz.") } : null,
-        { text: _t("Yıldızları oku (60 dk)"), fn: stars, disabled: wk || !night(), reason: wk ? _t("Bu hafta yıldızları okudun; gök pek değişmez.") : !night() ? _t("Yıldızlar gece görünür (20:00–04:00).") : _t("Haftada bir. Gözlem gelişir.") },
+        { text: _t("Yıldızları oku (60 dk)"), fn: stars, disabled: wk || !night(), reason: wk ? _t("Bu hafta yıldızları okudun; gök pek değişmez.") : !night() ? _t("Yıldızlar hava kararınca görünür.") : _t("Haftada bir. Gözlem gelişir.") },
         { text: _t("Takvimi hesapla (30 dk)"), fn: calc, disabled: today, reason: today ? _t("Bugünün hesabını yaptın.") : _t("Ayın evresini ve yeni ayın ne zaman doğacağını hesapla.") },
         done ? null : { text: _t("Müneccimin defteri: ") + (g.pages + 1) + "/" + PAGES.length + _t(". sayfa (45 dk)"), fn: page, disabled: pday, reason: pday ? _t("Bugün bir sayfaya oturdun; yarın yine gel.") : _t("Her gün bir sayfa. Cevap sayfanın içinde saklı.") },
         g.pages ? { text: _t("Çözdüğün sayfaları yeniden oku"), fn: list, small: true } : null,
