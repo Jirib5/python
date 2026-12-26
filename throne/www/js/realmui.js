@@ -92,6 +92,7 @@ import { kitapAc, kitapYaz } from "./kitapyangin.js";
 import { mehterAc, mehterYaz } from "./mehter.js";
 import { islerHtml, islerUyari, islerSayfasi, isGor, kapiSec, kapiBul, islerCiz } from "./isler.js";
 import { vekilMonth, kisiCagir, otoCevir, hepsiniAc } from "./vekil.js";
+import { eserCiz, eserSayfa, eserSec, eserTas } from "./eser.js";
 import { davaAc } from "./dava.js";
 import { davaBagla } from "./courtui.js";
 import { arslanAc, arslanYaz } from "./arslan.js";
@@ -381,7 +382,7 @@ function loop(now) {
     palaceTick(now);
     const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, an: anOldu, akis: FLOW.on && !flowBlocked(), dk: U.anim ? GUN1 : saatDk() }); }
     const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
-    for (const [id, sk, fn] of [["tf-cv", "tophane", tophaneCiz], ["ot-cv", "otag", otagCiz], ["vk-cv", "vaka", vakaCiz], ["az-cv", "arz", arzCiz], ["kz-cv", "kazi", kaziCiz], ["kul-cv", "kul", kulCiz]]) { const k = U.sek === sk && document.getElementById(id); if (k && $("modal").hidden && G.court) { const [ctx, w, h] = fit(k); fn(k, ctx, w, h, t, G, act); } }
+    for (const [id, sk, fn] of [["tf-cv", "tophane", tophaneCiz], ["ot-cv", "otag", otagCiz], ["vk-cv", "vaka", vakaCiz], ["az-cv", "arz", arzCiz], ["kz-cv", "kazi", kaziCiz], ["kul-cv", "kul", kulCiz], ["esr-cv", "eser", eserCiz]]) { const k = U.sek === sk && document.getElementById(id); if (k && $("modal").hidden && G.court) { const [ctx, w, h] = fit(k); fn(k, ctx, w, h, t, G, act); } }
     const vl = document.getElementById("vl-cv"); if (vl && U.sek === "eyalet" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(vl); valiCiz(vl, ctx, w, h, t, G, act); }
     const tc = document.getElementById("ts-cv"); if (tc && U.sek === "tersane" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(tc); tersaneCiz(tc, ctx, w, h, t, G, act); }
     const nd = document.getElementById("nd-cv"); if (nd && U.sek === "enderun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(nd); mektepCiz(nd, ctx, w, h, t, G, act); }
@@ -914,7 +915,7 @@ const NAV_ICO = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 // Şehzade ekranıyla aynı düzen: üst çubuk, solda sekmeler, ortada sayfa
-const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, divan: 1, ist: 1, ambar: 1, elci: 1, halk: 1, enderun: 1, tersane: 1, eyalet: 1, tophane: 1, otag: 1, vaka: 1, arz: 1, kazi: 1, kul: 1, isler: 1 };
+const SEK = { bugun: 1, gorev: 1, saray: 1, imar: 1, harem: 1, hazine: 1, ocak: 1, divan: 1, ist: 1, ambar: 1, elci: 1, halk: 1, enderun: 1, tersane: 1, eyalet: 1, tophane: 1, otag: 1, vaka: 1, arz: 1, kazi: 1, kul: 1, eser: 1, isler: 1 };
 Object.assign(NAV_ICO, {
   bugun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   imar: '<path d="M3 21h11M5 21V11l4-3 4 3v10M8 21v-5h2v5"/><path d="M19 21V4M19 5h-9M12 5v3M16 21h5M19 8l-3-3"/>',
@@ -936,7 +937,7 @@ function renderSayfa() {
   const y = el("rw-sayfa"); if (!y || !G || !G.court || U.mode !== "play") return;
   const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut()) || (s === "elci" && elciTut()) || (s === "halk" && halkTut()) || (s === "enderun" && mektepTut()) || (s === "tersane" && tersaneTut()) || (s === "eyalet" && valiTut()) || (s === "tophane" && tophaneTut()) || (s === "otag" && otagTut()) || (s === "vaka" && vakaTut()) || (s === "arz" && arzTut()) || (s === "kazi" && kaziTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
   el("realm").dataset.sek = s; y.className = "sd-" + s + (y.classList.contains("bl-r") && y.classList.contains("sd-" + s) ? " bl-r" : "");   // sekme düzeni (bolum.js) aynı sayfa yeniden çizilince silinmesin
-  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "isler" ? islerHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
+  const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "eser" ? eserSayfa(G) : s === "isler" ? islerHtml(G) : sarayYan(G, U.daire, U.kpl, U.bdg || {});
   const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
   { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.kpl, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
   if (y.dataset.h === h) return; y.dataset.h = h;
@@ -1458,16 +1459,14 @@ function myArmiesModal() {
   const pl = G.player, me = G.c[pl], arms = G.armies.filter(a => a.o === pl), tot = arms.reduce((t, a) => t + a.n, 0);
   const cities = ownedBy(G, pl).sort((a, b) => PROV[b].inc - PROV[a].inc);
   const sieges = Object.keys(G.siege).filter(p => G.siege[p] && G.siege[p].by === pl);
-  const head = strip(stat("⚔", kfmt(tot), _t("Asker"), "gold") + stat("🛡", arms.length, _t("Ordu")) + stat("👥", kfmt(me.mp), _t("Asker kaynağı")) + stat("🏰", cities.length, _t("Şehir")) + stat("🔥", sieges.length, _t("Kuşatma"), sieges.length ? "bad" : "")
+  const head = strip(stat("⚔", kfmt(tot), _t("Asker"), "gold") + stat("🛡", arms.length, _t("Ordu")) + stat("👥", kfmt(me.mp), _t("Asker kaynağı"))
     + (G.court ? `<span class="pn-sep"></span>` + ring(G.court.disiplin, goodCol(G.court.disiplin), "🛡", _t("Disiplin")) : "") + (me.wars.length ? `<span class="pn-wars" title="${esc(_t("Savaşta"))}">⚔ ${chips(me.wars, "war")}</span>` : ""));
   const sg = sieges.map(p => cityCard(p, `<small>🔥 ${mbar(G.siege[p].prog * 100, "#c0392b")} ${pct(G.siege[p].prog)}</small>`)).join("");
   modal(_t("Ordular"), `<div class="pn">${head}${hub("ordu", [
     { id: "ord", icon: "⚔", label: _t("Ordular"), badge: arms.length || "", html: arms.length ? `<div class="pn-cards">${arms.map(armyCard).join("")}</div>` : empty("⛺", _t("Hiç ordun yok. Bir şehrine dokunup asker topla.")) },
-    G.court ? { id: "sef", icon: "⚑", label: _t("Sefer"), badge: ensurePad(G).sefer || me.wars.length ? "!" : "", html: seferBox() } : null,
     { id: "kus", icon: "🔥", label: _t("Kuşatmalar"), badge: sieges.length, html: sg ? `<div class="pn-cards">${sg}</div>` : "" },
     { id: "seh", icon: "🏰", label: _t("Şehirler"), badge: cities.length, html: `<p class="rw-tip">${esc(_t("Bir şehre dokun: asker topla, gemi yap, kaleyi güçlendir."))}</p><div class="pn-cards">${cities.map(p => cityCard(p)).join("")}</div>` },
-    G.court ? { id: "tek", icon: "⚙", label: _t("Teknoloji"), html: techHtml() } : null,
-  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm"); bolgeBar($("m-body"), "ordu");
+  ])}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm");
 }
 // ============================================================ dış ilişkiler
 const relWordOf = rel => rel > 50 ? _t("dost") : rel > 15 ? _t("sıcak") : rel > -15 ? _t("mesafeli") : rel > -50 ? _t("soğuk") : _t("düşmanca");
@@ -1712,8 +1711,11 @@ function act0(name, arg) {
     saveRealm(); return renderAll();
   }
   if (name === "cruise") { const e = startCruise(G, +arg); err(e); if (!e) toast(_t("Donanma denize açıldı.")); renderAll(); saveRealm(); return fleetModal(); }
-  if (name === "hassa") return G.court ? hassaModal() : null;
-  if (name === "proj") { const e = startProj(G, arg); err(e); if (!e) { toast(_t("Temel atıldı: ") + PROJ_BY[arg].n()); hubSet("hassa", "is"); } renderAll(); saveRealm(); return keepScroll(_t("Hassa Mimarları"), hassaModal); }
+  if (name === "hassa") { if (!G.court || !el("realm").classList.contains("rw-palace")) return G.court ? hassaModal() : null; if (!$("modal").hidden) closeModal(); if (haritaAcik()) haritaKapat(); return sayfaAc("eser"); }
+  if (name === "hassa-tam") return hassaModal();
+  if (name === "esr-sec") { eserSec(arg); sound("page"); return renderSayfa(); }
+  if (name === "esr-tas") { if (eserTas(G, arg)) { sound("stone"); toast(_t("Taş yerine oturdu: iş bir ay kısaldı.")); saveRealm(); renderAll(); } return; }
+  if (name === "proj") { const e = startProj(G, arg); err(e); if (!e) { toast(_t("Temel atıldı: ") + PROJ_BY[arg].n()); hubSet("hassa", "is"); } renderAll(); saveRealm(); if (U.sek === "eser" && $("modal").hidden) { if (!e) sound("stone"); return; } return keepScroll(_t("Hassa Mimarları"), hassaModal); }
   if (name === "split") { splitArmy(G, +arg); renderSide(); return; }
   if (name === "merge") { mergeHere(G, +arg); renderSide(); return; }
   if (name === "stop") { const a = G.armies.find(x => x.id === +arg); if (a) a.path = []; renderSide(); return; }

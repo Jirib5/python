@@ -46,7 +46,7 @@ const KAPI = [
     ["chron", "kalem", () => _t("Vakayiname"), () => _t("Saltanatın defteri")],
     ["hatira", "sandik", () => _t("Hatıra sandığı"), () => _t("Oyunları yeniden oyna"), g => hatiraSay(g).join("/")]] },
 ];
-const SAYFA = { hazine: "para", ambar: "para", eyalet: "para", otag: "ordu", tersane: "ordu", tophane: "ordu", ocak: "ordu", ordu: "ordu", halk: "halk", divan: "halk", enderun: "halk", devlet: "para", imar: "yapi", kazi: "yapi", kul: "yapi", arz: "dunya", elci: "dunya", ist: "dunya", harem: "sen", gorev: "sen", vaka: "sen" };
+const SAYFA = { hazine: "para", ambar: "para", eyalet: "para", otag: "ordu", tersane: "ordu", tophane: "ordu", ocak: "ordu", ordu: "ordu", halk: "halk", divan: "halk", enderun: "halk", devlet: "para", imar: "yapi", eser: "yapi", kazi: "yapi", kul: "yapi", arz: "dunya", elci: "dunya", ist: "dunya", harem: "sen", gorev: "sen", vaka: "sen" };
 const ES = { ambar: "mevsim", "court-tam": "court", "ocak-tam": "ocak", "halk-tam": "halk", "finance-tam": "finance" };
 let kapi = "", kapiAt = -9;   // önde duran kişi; boşsa altısı birden
 

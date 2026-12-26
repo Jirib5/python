@@ -12,7 +12,7 @@ import { person } from "./life.js";
 import { olc, etkiGoster } from "./karar.js";
 import { gelenekYaz, usulYaz, gecenYil } from "./gelenek.js";
 import { izOlc, izYaz } from "./rapor.js";
-import { tahmin, okSay, oyunMu } from "./tahmin.js";
+import { tahmin, oyunMu } from "./tahmin.js";
 import { nesneCiz, sehpa } from "./nesne.js";
 import { esyaSec } from "./nesne3.js";
 import { vezirSec } from "./sade.js";
@@ -87,14 +87,15 @@ const layered = s => {
 // ":" sonrası: adayın farkı ya da ince ayrıntı
 const kalan = t => { const i = t.indexOf(": "); return i > 6 && i < t.length - 4 ? t.slice(i + 2) : ""; };
 // seçeneğin altındaki etkiler: yeşil yukarı, kırmızı aşağı ok
-const etki = L => L.map(e => `<span class="${e.v > 0 ? "ok" : "bad"}">${esc(e.ad)}${e.yalin ? "" : `<i>${(e.v > 0 ? "▲" : "▼").repeat(okSay(e.v))}</i>`}</span>`).join("");
+// 2.64: düğmede yalnız kimin sevineceği ve kimin darılacağı yazar, ne kadar olduğu değil; karar puan toplama işi olmasın
+const etki = L => { const e = [...(L || [])].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]; return e ? `<span class="${e.v > 0 ? "ok" : "bad"}">${e.yalin ? "" : `<i>${e.v > 0 ? "▲" : "▼"}</i> `}${esc(e.ad)}</span>` : ""; };
 const tahminAl = (c, g) => { if (c.__ong === undefined) Object.defineProperty(c, "__ong", { value: tahmin(g, c), configurable: true }); return c.__ong; };
 function onGoru(c, g) {
   if (oyunMu(c)) return `<div class="rwc-et"><span class="oy">${esc(_t("Kendin oynarsın"))}</span></div>`;
   tahminAl(c, g);
   const T = c.__ong && { ...c.__ong }; if (T && c.cost) for (const k of ["iyi", "kotu"]) if (T[k]) T[k] = T[k].filter(e => e.k !== "gold"); if (T) T.bos = !T.iyi.length && !(T.kotu && T.kotu.length); const ek = kalan(c.t); if (!T || (T.bos && ek)) return ek ? `<div class="rwc-et"><span class="oy">${esc(ek)}</span></div>` : "";
   if (T.kotu && T.kotu.length) return `<div class="rwc-et"><b>✓</b>${etki(T.iyi) || "–"}</div><div class="rwc-et"><b class="k">✗</b>${etki(T.kotu)}</div>`;
-  return T.bos ? (c.chance != null ? "" : `<div class="rwc-et"><span class="oy">${esc(_t("Sonra belli olur"))}</span></div>`) : `<div class="rwc-et">${etki(T.iyi)}</div>`;
+  return T.bos ? "" : `<div class="rwc-et">${etki(T.iyi.filter(e => e.v > 0))}${etki(T.iyi.filter(e => e.v < 0))}</div>`;
 }
 const emojiAyir = s => { const m = String(s).match(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u); return m ? [m[1], s.slice(m[0].length)] : ["", s]; };
 function renderPanel() {

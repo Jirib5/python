@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.64.0: Yapılar sayfası ve sade karar düğmeleri
+
+- **Yapılar sayfası:** uzun liste yerine tek tek gezilen dokuz eser. Yapı iskelede gözünün önünde yükselir. Parlayan taşa üç kez vurursan iş bir ay kısalır.
+- **Karar düğmeleri sadeleşti:** düğmede yalnız kimin sevineceği ve kimin darılacağı yazar. Ok sayısı ve "sonra belli olur" yazısı kalktı.
+- **Ordular penceresi:** Sefer ve Teknoloji sekmeleri buradan çıktı; ikisi de zaten Yeniçeri ağasında duruyor.
+
 ## 2.63.0: Divan: altı adam, sırayla ve vekâletle; yeni dava ekranı
 
 - **Divan:** sekiz sekme dörde indi: Bugün, Saray, Harita, Divan. Bütün işler divandaki altı adamdadır. Birine dokununca öne çıkar, tek cümleyle ne gerektiğini söyler. Her özellik yalnız bir yerdedir; hiçbiri silinmedi.

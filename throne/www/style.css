@@ -3477,7 +3477,7 @@ body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transit
 @media (max-height: 520px) and (orientation: landscape) { .hr-y li { padding: 4px 10px 4px 30px; font-size: 14px; } .hr-y li::before { left: 10px; } :has(> .hr-y) > p.muted { display: none; } }
 
 /* ---- Adına külliye (2.18) ---- */
-#kul-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+#kul-cv, #esr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
 .kul-b { margin: 0; font: 700 21px var(--serif); color: var(--gold-hi); display: flex; align-items: center; gap: 9px; } .kul-b em { font: 600 13px var(--serif); padding: 3px 10px; border-radius: 11px; background: rgba(120, 190, 110, .25); color: #c8f0b8; }
 .kul-tb, .kul-se { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .kul-se { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 .kul-tb button, .kul-se button { min-height: 40px; border: 0; border-radius: 20px; background: rgba(255, 236, 200, .08); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .35); color: var(--cream); font: 600 15px var(--serif); cursor: pointer; } .kul-tb .on, .kul-se .on { background: var(--gold-hi); color: #2a0810; }
