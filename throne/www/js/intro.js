@@ -23,6 +23,7 @@ const close = () => { const ov = document.getElementById("ng"); if (ov) { ov.hid
 
 // ---------- akış: dil → devlet → ad → giriş
 import { ZORLUK } from "./iz.js";
+import { ilkGece } from "./ilkgece.js";
 let zorSec = "olagan";
 export const secilenZorluk = () => zorSec;
 let atla = 0;   // dil sorulmadıysa adımlar 1 / 2, 2 / 2 diye sayılır
@@ -30,7 +31,7 @@ const kick = n => `<p class="ng-kick">${_t("Yeni oyun")} · ${n - atla} / ${3 - 
 export function newGameFlow(done, cancel, skipLang) {
   atla = skipLang === true ? 1 : 0;   // "dil": dil az önce bu akışta seçildi, sayfa yenilendi
   const vazgec = () => { close(); cancel && cancel(); };
-  const named = () => nameStep(given => crawl(() => done(given), given), devlet);
+  const named = () => nameStep(given => { close(); ilkGece(() => crawl(() => done(given), given)); }, devlet);
   const devlet = () => devletStep(named, skipLang === true ? vazgec : () => langStep(devlet, vazgec));
   if (skipLang) { devlet(); return; }
   langStep(devlet, vazgec);

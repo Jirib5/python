@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.61.0: İlk gece
+
+- **İlk gece:** yeni oyun artık oynanarak açılıyor. Karanlık bir oda, bir tıkırtı. Mumu yakarsın, kapının altından kara mühürlü bir mektup süzülür, elin değmeden geri çekilir. Anahtar deliğine eğilirsin. Yirmi saniye sürer, istenirse geçilir.
+- **Büyük İttifak artık doyuyor:** 1000 yapay oyunculuk deneme, iyi yöneten oyuncuların bile uzun saltanatta şehir şehir eridiğini gösterdi. İki şehir alan düşman çekilir, toplam üç şehirde ittifak dağılır; yirmi aydan uzun sürmez.
+- **Hak edilen son:** uzun ve düzenli bir saltanat, birkaç kale kaybetti diye "Daralan sınırlar" ile bitmez. Sınır, saltanatın yılıyla genişler.
+
 ## 2.60.0: Dikey telefonda iki sütun
 
 - **Dikey telefonda da derli toplu:** Vergiler ve Unvanlar iki sütun; altı vergi kaydırmadan görünür.

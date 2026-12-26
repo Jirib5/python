@@ -3,7 +3,7 @@
 //  2) Büyük İttifak: yıllarca barış ve bolluk olunca komşular birleşir. Haber → son hazırlık → savaş → iki cephe meclisi → hesap.
 //     Durum G.court.dvr = { next, st, who, at, n0, w0, b, kac }: st 0 sakin, 1 haber geldi, 2 hazırlık bitti, 3 savaş.
 import { _t } from "./i18n.js";
-import { monthIdx, logEv, declare, addArmy, armyTotal, incomeBase, atWar, pxy, setOwner, fleetTotal } from "./realm.js";
+import { monthIdx, logEv, declare, makePeace, addArmy, armyTotal, incomeBase, atWar, pxy, setOwner, fleetTotal } from "./realm.js";
 import { courtFx as fx, scaledCost, reignMonths } from "./court.js";
 import { COUNTRIES, PROV, PIDS } from "./world.js";
 import { kis } from "./meclikis.js";
@@ -132,6 +132,9 @@ export function devranMonth(g, R) {
   } else if (D.st === 1 && now - D.at >= 4) { D.st = 2; D.at = now; R.events.push({ court: hazirlik(g, D) });
   } else if (D.st === 2 && now - D.at >= 2) { const s = savas(g, D); if (s) R.events.push({ court: s });
   } else if (D.st === 3) {
+    // İttifakın bir doyumu var: iki şehir alan ya da yirmi ay dövüşen düşman çekilir, toplam üç şehirde ittifak dağılır (2.61; yoksa savaş hiç bitmiyordu)
+    const alan = c => (D.b0 || []).filter(p => g.owner[p] === c).length, hepsi = D.who.reduce((n, c) => n + alan(c), 0);
+    for (const c of D.who) if (atWar(g, "osm", c) && (alan(c) >= 2 || hepsi >= 3 || now - D.at >= 20)) makePeace(g, "osm", c);
     const L = D.who.filter(c => atWar(g, "osm", c));
     if (!L.length) R.events.push({ court: hesap(g, D) });
     else if (D.cp < 2 && now - D.at >= 3 + D.cp * 4) { D.cp++; R.events.push({ court: cephe(g, D, L) }); }

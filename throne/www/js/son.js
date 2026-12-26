@@ -67,7 +67,8 @@ const TAHTSIZ = ["surgun", "kafes", "kanun"];
 export function sonBul(g) {
   if (g.court.sonu && SONLAR[g.court.sonu]) return g.court.sonu;   // tahttan inen üç son: kayık (kacis.js), damda yakalanmak, ağabeyin Murad (court.js)
   const C = g.court, land = devirToprak(g), wars = devirSavas(g), tr = C.traits || {}, eser = Object.keys((C.pad || {}).done || {}).length + (C.kul && C.kul.done ? 3 : 0) + (C.kulEs || []).length * 3;
-  if (C.zehir && reignMonths(g) < 240) return "zehir"; if (C.nizam < 28) return "yikim"; if (land <= (C.nizam >= 80 ? -10 : -5)) return "toprak";
+  if (C.zehir && reignMonths(g) < 240) return "zehir"; if (C.nizam < 28) return "yikim"; const yil = reignMonths(g) / 12;   // uzun saltanatta birkaç kale kaybı olağandır: sınır yılla genişler (2.61)
+  if (land <= (C.nizam >= 70 ? -10 - yil / 5 : -5 - yil / 10)) return "toprak";
   if (land >= 5 && C.nizam >= 45) return "cihan"; if (C.kurtar && C.nizam >= 50) return "kurtulus"; if (C.adl && C.adl.title === "adil") return "adil"; if (eser >= 6) return "mimar"; if (wars >= 5 || land >= 4) return "gazi"; if ((tr.zeka || 0) >= 70) return "alim"; if (C.nizam >= 65) return "adil";
   return "sessiz";
 }
