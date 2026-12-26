@@ -26,7 +26,7 @@ export function heybeHtml() {
   const body = items.length
     ? `<div class="hb-grid">${tiles}</div><p class="small muted">${esc(_t("Bir eşyaya dokun: ne olduğunu ve kimin sevdiğini gör. ✦ işaretliler kullanılabilir."))}</p>`
     : `<p class="muted">${esc(_t("Heyben boş."))}</p>`;
-  return `<div class="card"><h2>${esc(_t("Heybe"))}</h2>${body}<div class="row"><button type="button" class="b s" data-act="tab" data-arg="carsi">${esc(_t("Çarşıya git"))}</button></div></div>`;
+  return `<div class="card"><h3>${esc(_t("Heybe"))}</h3>${body}<div class="row"><button type="button" class="b s" data-act="tab" data-arg="carsi">${esc(_t("Çarşıya git"))}</button></div></div>`;
 }
 
 // Bilgi kartı: modal(title, body, acts) dışarıdan verilir (döngüsel içe aktarmayı önlemek için)

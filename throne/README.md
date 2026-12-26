@@ -36,7 +36,12 @@
 - **Sadrazam yalnız sıradan işi görür:** barış, evlilik, atama gibi büyük kararlar her zaman sana sorulur.
 - **İmar'da mevsim:** şehrin maketi güzün sararır, kışın kar altında kalır. Her yılbaşının sabahı başka bir cümleyle açılır.
 - **Denge ve ufak düzeltmeler:** dostluk puanı ve yeniçeri sayısı artık sınırsız büyümez; müfettişin defterinde yuvarlak sayılar; dar yatay ekranda Taht yolu yazıları üst üste binmez.
-- **Kerem'in 2.27.0'dan 2.41.0'a kadar yaptıkları birleşti:** Enderun kafilesi, şifre çarkı, kışlanın sekiz anı, kıpırdayan minyatür, Bul ekranı, Fişek Gecesi, serdar ve sefer kartları, komşu sayfaları, dört kapılı Taht yolu penceresi, yatay ekranda tam ekran söz, aile portre duvarı, hüner halkası, çarşı rafları.
+- **Kerem'in 2.27.0'dan 2.42.0'a kadar yaptıkları birleşti:** Enderun kafilesi, şifre çarkı, kışlanın sekiz anı, kıpırdayan minyatür, Bul ekranı, Fişek Gecesi, serdar ve sefer kartları, komşu sayfaları, dört kapılı Taht yolu penceresi, yatay ekranda tam ekran söz, aile portre duvarı, hüner halkası, çarşı rafları.
+
+## 2.42.0: Beş sekme
+
+- **Bugün beş sekme oldu:** İşler, Taht, Beden, Heybe ve Takvim ayrı ayrı açılır. Eskiden üç ekran kaydırmak gerekiyordu; yatay telefonda artık hepsi göz önünde.
+- Şimdi başlayan büyük bir olay varsa İşler sekmesinde altın bir nokta yanar. İlk iki gün sayfa eskisi gibi sade kalır.
 
 ## 2.41.0: Raf
 

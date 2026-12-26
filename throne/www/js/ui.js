@@ -313,14 +313,21 @@ const SCREENS = {
     const soz = SOZ[dayIndex() % SOZ.length];
     const sozCard = `<div class="card side soz"><p>“${esc(soz[0])}”</p><small>— ${esc(soz[1])}</small></div>`;
     const evCard = evCard0 && gecBtn ? evCard0.replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${gecBtn}</div>`) : evCard0;
-    R.html.sideNext = evCard + (early ? "" : calCard) + (early ? "" : sozCard);
+    R.html.sideNext = early ? evCard : "";
     // Görevler ayrı sekmede (1.11): Bugün'de yalnızca kısa bir özet
     const gSum = nextT.length ? card(chapHead, nextT.map(([t, id]) => `<div class="gs"><p>✦ ${esc(t)}</p>${gorevGit(id)}</div>`).join(""), "wide chap").replace(/<h3>(.*?)<\/h3>/, `<div class="kbas"><h3>$1</h3>${btn(_t("Görevlere bak"), "tab", "gorev", { s: 1 })}</div>`) : "";
     const gecCard = !evCard0 && gecBtn ? card(_t("Zaman"), row(gecBtn)) : "";
-    return gSum + gecCard + (early ? "" : taht)
-      + (early ? "" : card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide"))
-      + (early && !ITEMS.some(inBag) ? "" : heybeHtml())
-      + (sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : "")));
+    const uyku = sReason && hr < 18 && hr >= 6 ? "" : card(_t("Uyku"), row(btn(_t("Yatağa git"), "bed", "", { disabled: !!sReason })) + (sReason ? p(sReason, "small") : ""));
+    if (early) return gSum + gecCard + (ITEMS.some(inBag) ? heybeHtml() : "") + uyku;
+    // Beş küçük sekme (2.42): iş, taht yolu, beden, heybe, takvim ayrı ayrı açılır; sayfa kaymaz
+    const gece = hr >= 20 || hr < 5, PANO = {
+      is: ["onay", _t("İşler"), () => gSum + evCard + gecCard + (gece ? uyku : "")],
+      taht: ["tac", _t("Taht"), () => taht],
+      beden: ["yatak", _t("Beden"), () => card(_t("Bedenin"), stateGrid() + row(btn(_t("Ayrıntılar"), "body", "", { s: 1 })), "wide") + uyku],
+      heybe: ["kese", _t("Heybe"), () => heybeHtml()],
+      takvim: ["yildiz", _t("Takvim"), () => calCard + sozCard],
+    }, acik = PANO[R.pano] ? R.pano : "is";
+    return `<div class="pno" role="tablist">` + Object.entries(PANO).map(([k, v]) => `<button type="button" role="tab" class="pno-k${k === acik ? " on" : ""}" data-act="bgn" data-arg="${k}" aria-selected="${k === acik}">${simgeSvg(v[0])}<b>${esc(v[1])}</b>${k === "is" && stars.some(e => e.now) ? "<i></i>" : ""}</button>`).join("") + `</div>` + PANO[acik][2]();
   },
 
   saray() {
