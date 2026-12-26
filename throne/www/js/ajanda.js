@@ -14,6 +14,7 @@ import { _t } from "./i18n.js";
 import { esc } from "./util.js";
 import { income, upkeep, monthIdx, fmtN } from "./realm.js";
 import { TECH } from "./devlet.js";
+import { kilit } from "./taraf.js";
 import { alivePashas, whoName, techLock, techCost, reignMonths, atolyeBedel, silahLock, silahBedel } from "./court.js";
 import { ATOLYE, SILAH, AT_MAX, HANGI, atolyeEksik, kademe } from "./atolye.js";
 import { PROJ, MAX_WORKS, projLock, projCost, seferTargets, seferArmies, cruiseSeason, cruiseFleets, ensurePad } from "./padisah.js";
@@ -62,11 +63,11 @@ export function ajanda(g) {
   if (at) firsat.push({ i: "🔨", t: _t`${ATOLYE[at].buyut()} (${atolyeBedel(g, at)} bin altın): yeni işler açılır`, act: "tech" });
   const sl = SILAH.find(q => !silahLock(g, q.id) && silahBedel(g, q.id) <= rahat * 0.5);
   if (sl) firsat.push({ i: "🔧", t: _t`Fırın yeni bir silah yapabilir: ${sl.n()} (${silahBedel(g, sl.id)} bin altın)`, act: "tech" });
-  if (P.work.length < MAX_WORKS) {
+  if (P.work.length < MAX_WORKS && !kilit(g, "eser")) {
     const X = PROJ.filter(x => P.done[x.id] == null && !P.work.some(w => w.id === x.id) && !projLock(g, x.id) && projCost(g, x.id) <= rahat * 0.6)[0];
     if (X) firsat.push({ i: "🏗", t: _t`Mimarlar boşta: ${X.n()} başlatılabilir`, act: "hassa" });
   }
-  { const kz = kaziFirsat(g); if (kz) firsat.push({ i: "⛏", t: kz, act: "kazi" }); const kf = kulFirsat(g); if (kf) firsat.push({ i: "🕌", t: kf, act: "kul" }); if (!k.wars.length && !P.sefer && tatOynanir(g) && tatK(g).ust < 5) firsat.push({ i: "⚔", t: _t("Kum masasında bir paşayla tatbikat yap"), act: "sefer" }); }
+  { const kz = kaziFirsat(g); if (kz) firsat.push({ i: "⛏", t: kz, act: "kazi" }); const kf = !kilit(g, "eser") && kulFirsat(g); if (kf) firsat.push({ i: "🕌", t: kf, act: "kul" }); if (!k.wars.length && !P.sefer && tatOynanir(g) && tatK(g).ust < 5) firsat.push({ i: "⚔", t: _t("Kum masasında bir paşayla tatbikat yap"), act: "sefer" }); }
   if (!P.cruise && cruiseSeason(g) && cruiseFleets(g).length) firsat.push({ i: "⛵", t: _t("Deniz mevsimi: donanma sefere çıkabilir"), act: "fleet" });
   const vazife = vazifeList(g).map(x => ({ i: x.ok ? "✓" : "○", t: x.t, ok: x.ok, p: x.p, od: x.od, act: VAZIFE_YER[x.k] || "finance" }));
   return { acil, firsat, vazife };

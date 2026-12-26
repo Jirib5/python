@@ -10,7 +10,7 @@ import { esc, num1 } from "./util.js";
 import { PROV } from "./world.js";
 import { income, upkeep, armyTotal, fleetTotal, fmtN, ownedBy } from "./realm.js";
 import { izOlc, izYaz } from "./rapor.js";
-import { resolveChoice, choiceLock, scaledCost, alivePashas, reignYear, reignMonths, niyetLine, whoName } from "./court.js";
+import { KANCA, resolveChoice, choiceLock, scaledCost, alivePashas, reignYear, reignMonths, niyetLine, whoName } from "./court.js";
 import { defterHtml } from "./defter.js";
 import { ajanda } from "./ajanda.js";
 import { gidisat } from "./iz.js";
@@ -22,6 +22,8 @@ import { evSay, EV_SAY } from "./evan.js";
 import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
 import { rehberKart } from "./sarayrehber.js";
+import { tarafKart } from "./tarafsayfa.js";
+import { yanSay } from "./taraf.js";
 import { karoVar, karoHtml, karoMini } from "./karo.js";
 import { vazifeBagis } from "./vazife.js";
 
@@ -31,14 +33,14 @@ import { vazifeBagis } from "./vazife.js";
 const B = { g: null, l: [], sira: [], halletti: [] };
 const EN = 2;   // aynı anda bekleyen sıradan iş
 const YER = {
-  court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
+  taraf: ["👑", () => _t("Taht salonu")], court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
   harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🛡", () => _t("Yeniçeri Ocağı")],
   yoklama: ["🛡", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
   hafiza: ["📜", () => _t("Arz Odası")], kapi: ["🚪", () => _t("Kapıdan gelen")], tabi: ["🤝", () => _t("Arz Odası")], celali: ["🔥", () => _t("Anadolu")], kriz: ["🔥", () => _t("Divan")], makam: ["📜", () => _t("Divan")], kayip: ["🏰", () => _t("Serhad")],
 };
 export const yer = k => YER[k] || ["📜", () => _t("Divan")];
-const ONEMLI = new Set(["toren", "court", "cag", "celali", "kriz", "kaos", "makam", "kayip"]);
+const ONEMLI = new Set(["taraf", "toren", "court", "cag", "celali", "kriz", "kaos", "makam", "kayip"]);
 
 export function bekleyen(g) { if (B.g !== g) { B.g = g; B.l = []; B.sira = []; B.halletti = []; } return B; }
 export const yildizVar = g => bekleyen(g).l.some(x => x.y);
@@ -59,6 +61,9 @@ export function vezirSec(g, s, kendi) {
 // Dönen: ölüm ya da oyun sonu gibi çağıranın bilmesi gereken sonuç (yoksa null)
 export function sadrazama(g, it) {
   if (it.s.geri) { it.s.geri(g); return null; }   // canını ilgilendiren gece başkasına bırakılmaz: oyun kapanırsa sahne geri alınır, sonra yeniden gelir
+  KANCA.oto = 1; try { return sadrazamGor(g, it); } finally { KANCA.oto = 0; }
+}
+function sadrazamGor(g, it) {
   let s = it.s, ilk = "", son = null; s.ogut = null;   // kendiliğinden görülen iş sadrazamın gölgesini uzatmaz
   for (let i = 0; s && i < 6; i++) {
     const c = vezirSec(g, s, 1); if (!c) break;
@@ -129,7 +134,7 @@ export function bugunHtml(g, ozet) {
     : yn ? `<li class="star"><i class="sd-i">🚪</i><div><b>${esc(_t`${yn.ad} huzura çıktı`)}</b><span>${esc(yn.ne)}</span></div><button type="button" class="b s main" data-rw="isl-ac" data-arg="${yn.id}">${esc(_t("Tanış"))}</button></li>`
     : o ? `<li>${karoMini(o.act) || `<i class="sd-i">${o.i}</i>`}<div><b>${esc(o.t)}</b></div>${git(o.act, _t("Git"))}</li>` : "";
   return `<div class="card evc tek"><div class="sd-bas"><h3>${esc(_t("Bugün sarayda"))}</h3>${it && !it.y ? `<button type="button" class="b s" data-rw="birak">📜 ${esc(_t("Sadrazama bırak"))}</button>` : ""}</div>
-      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "") + rehberKart(g) + hedefHtml(g, A);
+      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "") + (tk => tk + rehberKart(g) + (tk && yanSay(g) < 3 ? "" : hedefHtml(g, A)))(tarafKart(g));   // taraf kurulurken yılın hedefi bekler
 }
 const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {

@@ -35,6 +35,7 @@ const LIS = () => [
     [_t("Kürekçi bul"), "gemi", "tersane", _t("Kürekçi"), TR, _t("gemi donanma esir deniz")],
     [_t("Denize devriye çıkar"), "gemi", "ist", _t("Deniz"), CS, _t("gemi korsan donanma hafiye")]] },
   { ad: _t("Paşalar ve kanun"), ic: "divan", L: [
+    [_t("Tarafını kur"), "tac", "taraf", "", () => _t("Taht salonu"), _t("destek adam güç söz kilit karşı taraf ulema ocak")],
     [_t("Vezirleri yönet"), "divan", "divan", _t("Vezirler"), DV, _t("paşa bahşiş sadrazam azlet katl kaptan")],
     [_t("Dilekçeleri cevapla"), "mektup", "!court-tam:mec", "", DV, _t("arz kanun meclis karar")],
     [_t("Kanun koy"), "kalem", "!court-tam:mec", "", DV, _t("kanunname nizam meclis")],

@@ -1,5 +1,5 @@
 // Saray rehberi (2.68): tahta çıkan oyuncuya sarayda neyin ne işe yaradığını adım adım, yaptırarak öğretir. Üç bölüm:
-//  Adım adım (on iki iş; yapılınca kendiliğinden işaretlenir, hazineye küçük bir bağış gelir), Kim, nerede? (bütün daireler), Bir derdim var (o anki hâle göre).
+//  Adım adım (on üç iş; yapılınca kendiliğinden işaretlenir, hazineye küçük bir bağış gelir), Kim, nerede? (bütün daireler), Bir derdim var (o anki hâle göre).
 //  Kayıt: g.court.reh = { d: { adım: ay }, g: { gezilen sayfa: 1 }, v: başlangıç vergileri, bit }.
 import { HALK, halkResim } from "./sarayhalki.js";
 import { _t } from "./i18n.js";
@@ -10,6 +10,7 @@ import { sound } from "./audio.js";
 import { monthIdx, finance, upkeep } from "./realm.js";
 import { reignMonths, PASHA_LOOK, PASHAS, alivePashas, courtFx as fx, scaledCost, whoName } from "./court.js";
 import { drawTalker } from "./talker.js";
+import { yanSay, tarafAcikMi, R as trf } from "./taraf.js";
 
 const R = g => { const C = g.court; if (!C.reh) { C.reh = { d: {}, g: {}, v: { ...C.tax } }; if (reignMonths(g) > 24) C.reh.bit = 1; } return C.reh; };
 const sadr = g => { const C = g.court; return C.sadr && PASHAS[C.sadr] ? C.sadr : alivePashas(g)[0] || "hekim"; };
@@ -21,9 +22,10 @@ const KISI = {
   topcu: [_t("Topçubaşı"), L("#5a3a22", "takke", { cap: "#d9b26a", skin: "#b07a54", beardLen: 0.3 })], mimar: [_t("Mimarbaşı"), L("#4a5a3a", "sarik", { top: "#f4ede0", beard: "#cfcac0", beardLen: 0.8, age: 66 })],
   hafiye: [_t("Bostancıbaşı"), L("#5a4630", "kulah", { cap: "#a8282a", beardLen: 0.4, skin: "#c48a62" })], elci: [_t("Reisülküttap"), L("#3a3a5a", "kavuk", { top: "#e8dcc4", beardLen: 0.45, age: 44 })],
 };
-// ---------- on iki adım: ad, yer, kim, burası ne, ne yapacaksın (sırayla), ipucu, götüren komut, oldu mu
+// ---------- on üç adım: ad, yer, kim, burası ne, ne yapacaksın (sırayla), ipucu, götüren komut, oldu mu
 const ADIM = [
   { id: "karar", ic: "mektup", ad: () => _t("İlk kararını ver"), yer: () => _t("Bugün sayfası"), kim: "sadr", ne: () => _t("Her sabah önüne bir iş gelir: bir dilekçe, bir haber, bir kavga. Karar senindir. Karar verirken saat durur, acele etme."), yap: () => [_t("\"Tanış\" ya da \"Huzura al\" düğmesine bas."), _t("Kişiyi dinle. Altındaki adlara basarsan başka danışmanlar da konuşur."), _t("Seçeneklerin altındaki yeşil ok sevinecek olanı, kırmızı ok darılacak olanı gösterir.")], ip: () => _t("Herkesi memnun eden karar yoktur. Bu ay kimi üzdüysen, gelecek ay onun gönlünü al."), git: "s-bugun", ok: (g, r) => r.g.karar },
+  { id: "taraf", ic: "tac", ad: () => _t("İlk gücü tarafına al"), yer: () => _t("Taht salonu"), kim: "sadr", ne: () => _t("Tahta oturmak yetmez, hünkârım. Divan, ocak, ulema, saray ve halk size henüz söz vermedi. Söz vermeyenin elinden emriniz geçmez."), yap: () => [_t("Bugün sayfasında \"Tarafını kur\" kartına bas."), _t("Bir gücün üç isteğine bak. Yanındaki \"Git\" seni oraya götürür."), _t("İkisi bitince karşısına geç, sözünü iste. Şartını kabul edersen kazanman kolaylaşır.")], ip: () => _t("Karşı taraf da adam topluyor. Üç gücün olmadan üstüne gelirse seni yalnız bulur. Arada bir onları dinlet."), git: "taraf", ok: g => yanSay(g) >= 1 },
   { id: "divan", ic: "divan", ad: () => _t("Bir paşayla baş başa konuş"), yer: () => _t("Kubbealtı"), kim: "sadr", ne: () => _t("Devleti altı paşayla yönetirsin. Sana küserlerse emirlerini ağırdan alır, sonra arkandan iş çevirirler."), yap: () => [_t("Bir paşanın yüzüne bas. Sadakat çubuğuna bak."), _t("\"Baş başa konuş\" de. Kendi huyuna uygun sözü seç: siyasi bilgin yüksekse devletin hâlini anlat, sohbetin iyiyse gönlüne dokun."), _t("Önce dinlersen şansın artar.")], ip: () => _t("Asker paşalar cesareti, kalem paşaları siyasi bilgiyi sever."), git: "s-divan", ok: g => g.court.ik && g.court.ik.p && Object.keys(g.court.ik.p).length },
   { id: "vergi", ic: "kese", ad: () => _t("Hazineye bak, vergiyi ayarla"), yer: () => _t("Hazine"), kim: "defterdar", ne: () => _t("Üstteki altının yanındaki küçük sayı, her ay ne kadar girip çıktığını gösterir. Kırmızıysa hazine eriyor."), yap: () => [_t("Bir vergi çubuğunu kaydır. Yüzü asılan köylüyü, esnafı hemen görürsün."), _t("Vergiyi çok artırırsan bir ay içinde heyet kapına gelir. Onları ikna edersen yeni vergiyi öderler."), _t("\"Çarşıyı denetle\" rüşveti azaltır.")], ip: () => _t("Vergiyi azar azar artır. Halkın sana güveni yüksekken daha kolay razı olurlar."), git: "s-hazine", ok: (g, r) => Object.keys(r.v).some(k => r.v[k] !== g.court.tax[k]) || r.g.vergi },
   { id: "ambar", ic: "basak", ad: () => _t("Ambardaki buğdayı gör"), yer: () => _t("Ambar"), kim: "ambar", ne: () => _t("Şehrin ekmeği buradan çıkar. Ambar beş aydan az dayanacaksa ekmek pahalanır, halk kızar."), yap: () => [_t("Ambarda kaç aylık buğday var, ona bak."), _t("Hasat bolsa al, kıtlık varsa halka dağıt."), _t("Hazine boşsa fazla buğdayı satabilirsin.")], ip: () => _t("Buğdayı sonbaharda al: harmandan sonra ucuzdur."), git: "s-ambar", ok: (g, r) => r.g.ambar },
@@ -38,6 +40,7 @@ const ADIM = [
 ];
 // ---------- kim, nerede? [simge, ad, kim, ne yapılır, ne zaman gidilir, komut]
 const YERLER = () => [
+  ["tac", _t("Taht salonu"), _t("Beş güç"), _t("Kim yanında, kim uzakta? İsteklerini görür, sözlerini alır, karşı tarafı dinletirsin."), _t("Bir emrin yürümediğinde ve ilk iki yıl her ay."), "taraf"],
   ["divan", _t("Kubbealtı"), _t("Paşalar"), _t("Paşalarla konuşursun, sadrazamı ve kaptanı seçersin, bahşiş verir ya da azledersin."), _t("Bir paşa küstüğünde ya da makam boşaldığında."), "s-divan"],
   ["kese", _t("Hazine"), _t("Defterdar"), _t("Vergiler, borç, saray masrafı, çarşı denetimi."), _t("Altının yanındaki sayı kırmızıya dönünce."), "s-hazine"],
   ["basak", _t("Ambar"), _t("Ambar emini"), _t("Buğday alır, satar, dağıtırsın. Akçenin ayarı ve fiyatlar da burada."), _t("Harman sonunda ve kıtlıkta."), "s-ambar"],
@@ -61,6 +64,8 @@ const YERLER = () => [
 const net = g => finance(g).total - upkeep(g, "osm");
 const DERT = () => [
   { ic: "kese", ad: _t("Para yetmiyor"), v: g => net(g) < 0 || g.c.osm.gold < 0, x: [_t("Hazine › Düzen: çarşıyı denetle, rüşvet azalınca gelir artar."), _t("Saray masrafını \"Tasarruf\"a al."), _t("Kullanmadığın ordu ve gemi her ay para yer; azalt."), _t("Vergiyi azar azar artır, gelen heyeti ikna et."), _t("Son çare sarraftan borç: faizi unutma.")], git: "s-hazine" },
+  { ic: "kilit", ad: _t("Emrim yürümüyor"), v: g => tarafAcikMi(g) && yanSay(g) < 3, x: [_t("Kilidin üstünde hangi gücün gerektiği yazar."), _t("Taht salonunda o gücün üç isteğini gör."), _t("İkisini yap, karşısına geç, sözünü iste."), _t("Hayır derlerse iki ay sonra bir daha dene. Bu sırada üçüncü isteği de bitir.")], git: "taraf" },
+  { ic: "goz", ad: _t("Bir paşa bana karşı adam topluyor"), v: g => tarafAcikMi(g) && trf(g).rk >= 45, x: [_t("Yanına aldığın her güç onu zayıflatır."), _t("Taht salonunda \"Onları dinlet\" de."), _t("Hazineyi eksiye düşürme, halkı kızdırma: ikisi de ona adam kazandırır.")], git: "taraf" },
   { ic: "terazi", ad: _t("Halk kızgın"), v: g => g.c.osm.unrest > 0.18 || (g.court.adl && Math.min(g.court.adl.k.reaya, g.court.adl.k.esnaf) < 35), x: [_t("Adalet Meydanı'nda halka konuş."), _t("En dertli topluluğa kese yolla."), _t("En çok kızdıran vergiyi bir iki puan indir."), _t("Ambardan buğday dağıt.")], git: "s-halk" },
   { ic: "kazan", ad: _t("Yeniçeriler homurdanıyor"), v: g => (g.court.ocak && g.court.ocak.moral < 45) || g.court.disiplin < 35, x: [_t("Maaşı \"Tam öde\"ye al."), _t("Askere konuş: cesaretin yüksekse aralarına in."), _t("Kazandan çorba iç. Küçük iştir ama unutmazlar.")], git: "s-ocak" },
   { ic: "divan", ad: _t("Bir paşa bana küs"), v: g => alivePashas(g).some(id => g.court.p[id].sad < 40), x: [_t("Kubbealtı'nda yüzüne bas, baş başa konuş."), _t("Olmazsa bahşiş ver; ama her bahşiş rüşveti de artırır."), _t("Hâlâ küsse makamını elinden al. Fazla bekletme.")], git: "s-divan" },

@@ -5,7 +5,7 @@ import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { monthIdx, fmtN } from "./realm.js";
 import { ensureOcak, ULUFE } from "./ocak.js";
-import { scaledCost } from "./court.js";
+import { scaledCost, drillCost } from "./court.js";
 import { ocakLock } from "./ikna.js";
 import { person, bubble } from "./life.js";
 import { drawTalker } from "./talker.js";
@@ -95,6 +95,6 @@ export function kislaSayfa(g) {
   return `<div class="im al kisl"><div class="im-l"><canvas id="kl-cv" aria-label="${esc(_t("Kışla avlusu"))}"></canvas></div><div class="im-r">
     <div class="al-k" data-bl="${esc(_t("Neferler"))}" data-bi="kazan"><div class="al-b"><div><b>${esc(_t("Yeniçeri Ocağı"))}</b><small>${esc(_t`${fmtN(O.mevcud)} nefer`)}</small></div></div><div class="al-os">${o("yildiz", _t("Moral"), O.moral, O.moral < 30)}${o("kalkan", _t("Disiplin"), C.disiplin, C.disiplin < 30)}</div></div>
     <div class="al-k" data-bl="${esc(_t("Neferler"))}" data-bi="kese"><div class="al-h"><em>${esc(_t("Asker maaşı"))} · ${esc(ay ? _t`${ay} ay sonra` : _t("bu ay"))} <u class="kl-p">${scaledCost(g, O.mevcud / 2000)}</u></em>${Object.keys(ULUFE).map(k => d("ulufe:" + k, uk[k][0], uk[k][1], { on: O.pol === k, t: ULUFE[k][1] })).join("")}<small>${esc(ULUFE[O.pol][1])}</small></div></div>
-    <div class="al-m" data-bl="${esc(_t("Talim"))}" data-bi="ok"><div class="al-ds">${d("konus:x", "konus", _t("Askere konuş"), { ana: !ocakLock(g) && O.moral < 55, k: ocakLock(g) })}${d("tufek:x", "ok", _t("Tüfek talimi") + " " + O.tufek + "/3", { c: O.tufek < 3 ? tc : 0, k: O.tufek >= 3 ? _t("Ocak tüfekte ustalaştı.") : az(tc) && _t("Hazine yetmiyor.") })}${d("evlilik:x", "hediye", _t("Evlenme izni"), { on: O.evlilik, t: _t("Moral yükselir; ama kışlalar boşalır, disiplin yavaşça aşınır.") })}${d("ecnebi:x", "kalem", _t("Dışarıdan asker"), { on: O.ecnebi, t: _t("Her ay asker artar; ama disiplin aşınır, kayıtlarda rüşvet döner.") })}<button type="button" class="al-d" data-rw="ocak-tam">${simgeSvg("kitap")}<b>${esc(_t("Ulema ve kanunlar"))}</b></button></div></div></div></div>`;
+    <div class="al-m" data-bl="${esc(_t("Talim"))}" data-bi="ok"><div class="al-ds">${d("konus:x", "konus", _t("Askere konuş"), { ana: !ocakLock(g) && O.moral < 55, k: ocakLock(g) })}<button type="button" class="al-d" data-rwp="talim:"${az(drillCost(g)) || C.done.drill != null && now - C.done.drill < 2 ? ` disabled title="${esc(az(drillCost(g)) ? _t("Hazine yetmiyor.") : _t("Ocak bu ay zaten talimde. İki ayda bir yapılabilir."))}"` : ""}>${simgeSvg("kilic")}<b>${esc(_t("Meydan talimi"))}</b><u>${sayi(drillCost(g))}</u></button>${d("tufek:x", "ok", _t("Tüfek talimi") + " " + O.tufek + "/3", { c: O.tufek < 3 ? tc : 0, k: O.tufek >= 3 ? _t("Ocak tüfekte ustalaştı.") : az(tc) && _t("Hazine yetmiyor.") })}${d("evlilik:x", "hediye", _t("Evlenme izni"), { on: O.evlilik, t: _t("Moral yükselir; ama kışlalar boşalır, disiplin yavaşça aşınır.") })}${d("ecnebi:x", "kalem", _t("Dışarıdan asker"), { on: O.ecnebi, t: _t("Her ay asker artar; ama disiplin aşınır, kayıtlarda rüşvet döner.") })}<button type="button" class="al-d" data-rw="ocak-tam">${simgeSvg("kitap")}<b>${esc(_t("Ulema ve kanunlar"))}</b></button></div></div></div></div>`;
 }
 window.__kl = { U };

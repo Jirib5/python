@@ -4,6 +4,7 @@
 import { _t } from "./i18n.js";
 import { monthIdx, logEv, fmtN } from "./realm.js";
 import { courtFx as fx, scaledCost } from "./court.js";
+import { kilit } from "./taraf.js";
 import { esc, clamp } from "./util.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -69,7 +70,7 @@ const POOL = {
     rw: g => { fx.pres(g, 5); },
   },
   yapi: {
-    ok: g => !!g.court.pad,
+    ok: g => !!g.court.pad && !kilit(g, "eser"),
     mk: g => ({ b: nDone(g.court) }),
     test: (g, v) => nDone(g.court) > v.b,
     t: () => _t("Hassa Mimarları'na bir yapıyı bitirt"),

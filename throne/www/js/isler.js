@@ -1,6 +1,7 @@
 // Divan (2.63): padişahın bütün özelliklerinin tek kapısı. Menü yok: altı adam durur, birine dokununca öne çıkar, tek cümleyle ne gerektiğini söyler; önerisi büyük, öteki işleri küçük durur.
 //  Bir özellik yalnız burada, bir kez durur: Devlet, Ordu, İmar, Aile, Görevler sekmeleri ve sayfa altı şeritleri kalktı. Bakılmış işler: g.court.gz = { komut: 1 }.
 //  Yeni özellik eklerken kişinin L listesine bir satır yaz: [komut, simge, ad, tek cümle, değer(g), dert(g) → söz ya da false]. Bir kişide beşten çok iş olmasın.
+import { tarafAcikMi, yanSay, sozLock, SIRA } from "./taraf.js";
 import { _t } from "./i18n.js";
 import { esc, num1 } from "./util.js";
 import { simgeSvg } from "./simge.js";
@@ -29,6 +30,7 @@ const KAPI = [
     ["ocak", "kazan", () => _t("Yeniçeri"), () => _t("Maaş ve talim"), g => Math.round(g.court.disiplin), g => g.court.disiplin < 35 && _t("Ocak homurdanıyor. Kazan devrilmeden gönüllerini alın.")]] },
   { id: "halk", ad: () => _t("Kazasker"), ne: () => _t("Halk ve divan"), kis: { robe: "#2c4a7a", sash: "#e8e0cc", hat: "sarik", beard: "#e4e0d8", beardLen: 1 }, soz: () => _t("Davaların çoğunu kadılar gördü. Dilerseniz birine siz bakın."), L: [
     ["halk", "terazi", () => _t("Halk"), () => _t("Davalar ve yardım"), g => Math.round(halk(g)), g => halk(g) < 35 && _t("Halk küskün, hünkârım. Kapıda dilekçe yığıldı.")],
+    ["taraf", "tac", () => _t("Tarafını kur"), () => _t("Kim yanında?"), g => tarafAcikMi(g) ? yanSay(g) + "/5" : "", g => tarafAcikMi(g) && SIRA.some(k => !sozLock(g, k)) && _t("Bir güç sizi dinlemeye hazır, hünkârım. Fikrini değiştirmeden karşısına geçin.")],
     ["court", "divan", () => _t("Divan"), () => _t("Vezirler ve kanunlar"), null, g => kus(g) > 0 && _t("Vezirlerden biri size küskün. Küskün vezir tehlikelidir.")],
     ["enderun", "kitap", () => _t("Enderun"), () => _t("Genç yetiştir")]] },
   { id: "yapi", ad: () => _t("Mimarbaşı"), ne: () => _t("Şehir ve yapılar"), kis: { robe: "#8a5a24", sash: "#f0e0b8", hat: "sarik", beard: "#b8b2a6", beardLen: 0.7 }, soz: () => _t("Taş hazır, usta hazır. Ne kuralım, hünkârım?"), L: [
@@ -46,7 +48,7 @@ const KAPI = [
     ["chron", "kalem", () => _t("Vakayiname"), () => _t("Saltanatın defteri")],
     ["hatira", "sandik", () => _t("Hatıra sandığı"), () => _t("Oyunları yeniden oyna"), g => hatiraSay(g).join("/")]] },
 ];
-const SAYFA = { hazine: "para", ambar: "para", eyalet: "para", otag: "ordu", tersane: "ordu", tophane: "ordu", ocak: "ordu", ordu: "ordu", halk: "halk", divan: "halk", enderun: "halk", devlet: "para", imar: "yapi", eser: "yapi", kazi: "yapi", kul: "yapi", arz: "dunya", elci: "dunya", ist: "dunya", harem: "sen", gorev: "sen", vaka: "sen" };
+const SAYFA = { hazine: "para", ambar: "para", eyalet: "para", otag: "ordu", tersane: "ordu", tophane: "ordu", ocak: "ordu", ordu: "ordu", halk: "halk", divan: "halk", taraf: "halk", enderun: "halk", devlet: "para", imar: "yapi", eser: "yapi", kazi: "yapi", kul: "yapi", arz: "dunya", elci: "dunya", ist: "dunya", harem: "sen", gorev: "sen", vaka: "sen" };
 const ES = { ambar: "mevsim", "court-tam": "court", "ocak-tam": "ocak", "halk-tam": "halk", "finance-tam": "finance" };
 let kapi = "", kapiAt = -9;   // önde duran kişi; boşsa altısı birden
 

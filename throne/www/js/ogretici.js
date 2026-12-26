@@ -33,11 +33,12 @@ const SEHZADE = () => {
 // Rehber bitince pencere çıkmaz: oyuncu işine devam eder, sahneden çıktığında tek bir şerit iner
 const SON = () => callout({ kind: "new", kicker: _t("Gerisi senin elinde"), title: _t("Bugün ne yapsam?"), text: _t("Haritada bir yer seç, git. Biri seni çağırırsa haberi aniden gelir. Takılırsan Görevler'e bak.") });
 export const SALTANAT = () => [
-  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Üç yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Divan"), _t("Altı adamın, altı iş")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
+  { card: true, t: _t("Taht senin, padişahım"), x: _t("Düzen aynı, işler büyük. Dört yeri göstereyim."), extra: buyuk([["👁", _t("Bugün"), _t("Kararını bekleyen işler")], ["🧭", _t("Divan"), _t("Altı adamın, altı iş")], ["⏳", _t("Zaman"), _t("Aylar kendiliğinden akar")]]) },
   { sel: "#rw-sayfa .cards", t: _t("İşler burada bekler"), x: _t("★ olanlar senin kararını ister. Önüne hep tek iş gelir.") },
   { sel: '#rw-nav [data-nav="isler"]', t: _t("Divan"), x: _t("Para mı, asker mi? Adamını seç, o sana ne gerektiğini söyler. Başında ünlem olan seni bekliyor.") },
   { sel: "#rw-ust .su-saat", t: _t("Zaman"), x: _t("Aylar kendi akar. Kararın beklenirken saat durur.") },
-  { sel: "#rw-sayfa .rhk", click: true, t: _t("Saray rehberi"), x: _t("Sarayda on iki işin var. Her birinin ne işe yaradığını ve nasıl yapıldığını burada bulursun. Dokun."), last: true },
+  { sel: "#rw-sayfa .tfk", t: _t("Önce tarafını kur"), x: _t("Taht senin, ama söz henüz değil. Beş gücü yanına almadan büyük emirlerin yürümez. Ne istedikleri burada yazar.") },
+  { sel: "#rw-sayfa .rhk", click: true, t: _t("Saray rehberi"), x: _t("Sarayda on üç işin var. Her birinin ne işe yaradığını ve nasıl yapıldığını burada bulursun. Dokun."), last: true },
 ];
 
 const CSS = `

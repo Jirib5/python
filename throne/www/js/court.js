@@ -189,7 +189,7 @@ const fx = {
   allBond: (g, o, except) => { for (const id of alivePashas(g)) if (id !== except) fx.bond(g, id, o); },
 };
 export { fx as courtFx };
-export const KANCA = { kazi: () => null, yuz: () => null };   // kazi.js doldurur; karşılıklı içe aktarma olmasın
+export const KANCA = { kazi: () => null, yuz: () => null, oto: 0, karar: null, azl: null, katl: null };   // kazi.js doldurur; karşılıklı içe aktarma olmasın
 // Esame: ölmüş yeniçerilerin maaş kâğıtları elden ele satılırdı. Yoklama yapılınca ulufe beş yıl beşte bir ucuzlar, ocak küser; yedi yılda bir yapılır.
 export const esameVar = g => monthIdx(g) - (g.court.esAt ?? -99) >= 84;
 export function esameYap(g) {
@@ -681,14 +681,14 @@ export function setOffice(g, office, id) {
   logEv(g, PASHAS[id].short + (office === "sadr" ? _t(" sadrazam") : _t(" kaptan-ı derya")), PASHAS[id].name + (office === "sadr" ? _t(" sadrazamlığa getirildi.") : _t(" kaptan-ı deryalığa getirildi.")), "olay", ["osm"]);
 }
 export function dismiss(g, id) {
-  const C = g.court;
+  const C = g.court; if (KANCA.azl) KANCA.azl(g);
   if (C.sadr === id) C.sadr = null; if (C.kaptan === id) C.kaptan = null;
   fx.sad(g, id, -20); fx.bond(g, id, { guv: -15, sev: -10 });
   logEv(g, PASHAS[id].short + _t(" azledildi"), PASHAS[id].name + _t(" makamından azledildi."), "olay", ["osm"]);
 }
 // Siyaseten katl: malına el konur, diğer paşalar korkar.
 export function execute(g, id) {
-  const P = g.court.p[id]; if (!P || !P.alive) return 0;
+  const P = g.court.p[id]; if (!P || !P.alive) return 0; if (KANCA.katl) KANCA.katl(g);
   const loot = Math.round((40 + rnd(0, 60) + (P.siyaset + P.sevk) * 4) * goldScale(g));
   P.alive = false; P.cause = "idam";
   for (const a of g.armies) if (a.gen === id) { a.gen = null; a.mor = Math.max(0.2, a.mor - 0.2); }
@@ -859,6 +859,7 @@ export function courtMonth(g, R) {
 // ---------- seçimin uygulanması (courtui çağırır). Dönüş: { text, next, kill, revolt, crowned, gameover }
 export const donusKapi = { yaz: null, al: null, golge: null };   // geri dönen kararlar: donus.js
 export function resolveChoice(g, scene, ch) {
+  if (!KANCA.oto && KANCA.karar && (scene.ch || []).length > 1) KANCA.karar(g);
   if (ch.cost) g.c.osm.gold -= scaledCost(g, ch.cost);
   const ok = ch.chance == null ? true : Math.random() < chanceOf(g, ch);
   let r = ch.fx ? ch.fx(g, ok) : "";
