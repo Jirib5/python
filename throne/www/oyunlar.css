@@ -704,3 +704,12 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 #igc { position: fixed; inset: 0; z-index: 9000; background: #020104; transition: opacity .7s; touch-action: manipulation; } #igc.out { opacity: 0; pointer-events: none; } #igc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #igc .igc-s { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(86vw, 620px); margin: 0; text-align: center; font: italic 500 24px/1.25 var(--serif); color: #f4e4c0; text-shadow: 0 2px 10px #000, 0 0 3px #000; opacity: 0; pointer-events: none; } #igc .igc-s.on { animation: igcs .7s ease-out forwards; } @keyframes igcs { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
 #igc-gec { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); min-height: 44px; margin: 0; opacity: .75; } @media (orientation: portrait) { #igc .igc-s { bottom: 11vh; } }
+/* 2.61.1: yatay telefonda haber şeridi saati, günü ve keseyi örtmez; solda, resmin dibinden çıkar */
+@media (orientation: landscape) and (max-height: 520px) {
+  body #co-serit, body:has(#rw-court:not([hidden])) #co-serit { top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: calc(92px + env(safe-area-inset-left, 0px)); width: min(306px, 36vw); transform: none; animation: seritAlt .35s ease-out both; padding: 6px 14px 6px 8px; }
+  #co-serit span { display: grid; gap: 0; } #co-serit b { white-space: normal; font-size: 15px; } #co-serit small { font-size: 12px; }
+  body #co-serit.git { transform: translateY(130%); }
+}
+@keyframes seritAlt { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 2.61.1: tam ekran konuşmada bildirimler iki yüzün arasında, dipte durur */
+@media (orientation: landscape) and (max-height: 520px) { html:not(.realm-on) body:has(#story.dlg-play) #toasts#toasts#toasts#toasts { left: 32vw !important; right: auto !important; width: 33vw !important; max-width: 33vw !important; transform: none !important; align-items: center; } }

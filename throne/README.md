@@ -23,6 +23,12 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.61.1: Açık yüzler
+
+- **Haber şeridi yolu kapatmıyor:** yatay telefonda yeni görev haberi saatin, günün ve kesenin üstünü örtmez; solda, resmin dibinden çıkar.
+- **Yüzler açıkta:** tam ekran konuşmada bildirimler iki kişinin arasında durur, kimsenin yüzünü kapatmaz.
+- **Mektup iki kez gelmez:** kara mühürlü mektubu odanda kendin açtıysan, sonradan "mektup geldi" duyurusu çıkmaz.
+
 ## 2.61.0: İlk gece
 
 - **İlk gece:** yeni oyun artık oynanarak açılıyor. Karanlık bir oda, bir tıkırtı. Mumu yakarsın, kapının altından kara mühürlü bir mektup süzülür, elin değmeden geri çekilir. Anahtar deliğine eğilirsin. Yirmi saniye sürer, istenirse geçilir.

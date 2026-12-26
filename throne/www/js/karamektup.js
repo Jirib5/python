@@ -165,7 +165,7 @@ function sonu(k) {
     { text: _t("Hepsini yak"), fn: () => { k.yol = "yak"; growTrait("cesaret", 2.5); ver(_t("Beş mektup birden tutuştu. Dumanda bir an bir yüz belirdi: yaşlı, sakallı, senin yüzün.")); } },
   ] }));
 }
-async function ac(sc) { const s = await oku(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kara mühürlü mektup"), minutes: 10, kind: "zihinsel", mental: 1, physical: 0, traits: {} }); sc.after(s, r); }
+async function ac(sc) { soylendi = dayIndex(); const s = await oku(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kara mühürlü mektup"), minutes: 10, kind: "zihinsel", mental: 1, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "oda" && R.kara) { R.kara = 0; if (karaVar()) setTimeout(() => R.scene && !acik && ac(sc), 350); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !karaVar() ? null : { text: "★ " + _t("Kara mühürlü mektubu aç"), fn: () => ac(sc) });
 let soylendi = -1;
