@@ -38,6 +38,12 @@
 - **Denge ve ufak düzeltmeler:** dostluk puanı ve yeniçeri sayısı artık sınırsız büyümez; müfettişin defterinde yuvarlak sayılar; dar yatay ekranda Taht yolu yazıları üst üste binmez.
 - **Kerem'in 2.27.0'dan 2.41.0'a kadar yaptıkları birleşti:** Enderun kafilesi, şifre çarkı, kışlanın sekiz anı, kıpırdayan minyatür, Bul ekranı, Fişek Gecesi, serdar ve sefer kartları, komşu sayfaları, dört kapılı Taht yolu penceresi, yatay ekranda tam ekran söz, aile portre duvarı, hüner halkası, çarşı rafları.
 
+## 2.41.0: Raf
+
+- **Çarşı raf oldu:** mallar küçük kutularda dizilir, fiyatı altında yazar; yeşil çizgi "sende var" demek. Dokunduğun mal tek kartta açılır ve Satın al düğmesi hep göz önünde durur.
+- Alamadığın malın kartında nedeni yazar: kaç akçe eksik, hangi hüner yetmiyor.
+- İngilizcede Türkçe kalan iki söz ("sevdi", "denedin") çevrildi.
+
 ## 2.40.0: Portre duvarı
 
 - **Aile sayfası portre duvarı oldu:** herkes küçük bir çerçevede; altındaki çizgi yakınlık, yeşil nokta "şimdi görüşülür" demek. Dokunduğun kişi yanda açılır.
