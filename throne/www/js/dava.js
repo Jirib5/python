@@ -68,7 +68,13 @@ function ciz(O) {
     person(c, x + tit, by, H, { t: t + (q === "a" ? 0 : 2), act: "stand", say: O.kim === q && dt < 2.6, dir: tel === "goz" ? -yon : yon, seed: q === "a" ? 4 : 9, item: "", ...giysi(O.cs[q === "a" ? "A" : "B"][1]), ...(q === "b" && O.es ? { robe: "#4a5f74", sash: "#c9a24a" } : {}) });
     const f = dt % 1.3;
     if (tel === "ter") for (let i = 0; i < 3; i++) { const y = by - H * 0.92 + ((f + i * 0.4) % 1.2) * H * 0.14, X = x + yon * H * (0.02 + i * 0.045); c.fillStyle = "#bfe6ff"; c.beginPath(); c.moveTo(X, y - H * 0.028); c.quadraticCurveTo(X + H * 0.018, y, X, y + H * 0.012); c.quadraticCurveTo(X - H * 0.018, y, X, y - H * 0.028); c.fill(); }
-    if (tel === "kese") { const X = x - yon * H * 0.17, y = by - H * 0.42; isik(c, X, y, H * 0.16, "255,210,90", 0.7); oval(c, "#8a4a1e", X, y, H * 0.05, H * 0.06); oval(c, "#f2c94c", X, y - H * 0.06, H * 0.022, H * 0.016); }
+    if (tel === "kese") { // kese kuşağa bağlı sarkar: ip, büzgü, dolgun gövde, ağzından görünen altın
+      const X = x - yon * H * 0.075, y0 = by - H * 0.475, y = by - H * 0.375, r = H * 0.042, s = azHareket() ? 0 : Math.sin(t * 5) * H * 0.004;
+      isik(c, X, y, H * 0.13, "255,210,90", 0.55); c.strokeStyle = "#e0b860"; c.lineWidth = Math.max(1.4, H * 0.008); c.beginPath(); c.moveTo(X, y0); c.lineTo(X + s, y - r * 1.2); c.stroke();
+      for (const d of [-0.4, 0.3]) oval(c, "#f2c94c", X + s + d * r, y - r * 1.25, r * 0.42, r * 0.3);
+      c.fillStyle = "#8a4a1e"; c.beginPath(); c.moveTo(X + s - r * 0.55, y - r * 1.15); c.quadraticCurveTo(X + s - r * 0.3, y - r * 0.8, X + s - r * 0.95, y - r * 0.1); c.quadraticCurveTo(X + s - r * 1.1, y + r * 1.1, X + s, y + r * 1.1); c.quadraticCurveTo(X + s + r * 1.1, y + r * 1.1, X + s + r * 0.95, y - r * 0.1); c.quadraticCurveTo(X + s + r * 0.3, y - r * 0.8, X + s + r * 0.55, y - r * 1.15); c.closePath(); c.fill();
+      c.strokeStyle = "#e0b860"; c.beginPath(); c.moveTo(X + s - r * 0.42, y - r * 0.82); c.lineTo(X + s + r * 0.42, y - r * 0.82); c.stroke(); oval(c, "rgba(255,226,170,.25)", X + s - r * 0.35, y, r * 0.22, r * 0.4);
+    }
     if (tel) { c.fillStyle = "#fff0c8"; c.font = `700 ${Math.max(15, H * 0.06)}px Georgia, serif`; c.textAlign = "center"; c.strokeStyle = "rgba(20,4,8,.85)"; c.lineWidth = 4; const y = by - H * 1.1, ad = { ter: _t("Terliyor"), goz: _t("Gözünü kaçırıyor"), kese: _t("Kese saklıyor"), titre: _t("Titriyor") }[tel]; c.strokeText(ad, x, y); c.fillText(ad, x, y); }
   }
 }

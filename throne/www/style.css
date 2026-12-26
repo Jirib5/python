@@ -2966,6 +2966,7 @@ html.saltanat body:has(#realm[data-sek="saray"]) #toasts { left: auto !important
 /* değişen sayı üst çubukta parlar; ayrı işaret yalnız sahnede çıkar */
 .saltanat #ticker { display: none; }
 .saltanat body:has(#rw-court:not([hidden])) #ticker { display: flex; flex-direction: row; top: 10px !important; left: 12px !important; right: auto !important; transform: none !important; }
+.saltanat body:has(#davam) #ticker { top: calc(56px + env(safe-area-inset-top, 0px)) !important; }
 .su-deg { animation: suDeg .9s ease-out; } @keyframes suDeg { 30% { transform: scale(1.1); box-shadow: inset 0 0 0 1.5px var(--gold-hi), 0 0 18px rgba(232, 194, 122, .55); } }
 /* öğüt balonu yok: aynı uyarı Bugün'de kart olarak durur */
 .saltanat #advisor { display: none !important; }
