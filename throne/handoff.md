@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-25, sürüm 2.37.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
+Son güncelleme: 2026-12-25, sürüm 2.38.0 (funny-archimedes; lucid-dirac 2.26.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.38.0 (lucid-dirac): 2.38.0: `dortkapi.js` (`kapiKur(cv, {H, sec, yol, secildi})`, `KAPILAR`, `KAPI_SIM`) taht yolunun resmi; tuval sayfadan çıkınca kendi durur. `taht.js` `showThrone` resim + panel (`.tk`), etken listesi `ET` court.js `yolHazirlik` formülüyle aynı tutulmalı.
 - 2.37.0 (lucid-dirac): 2.37.0: `komsu.js` (`komsuHtml(g, s)`, `komsuKoy(g, s, html)`): `AILE` bölümleri, `AD` simge ve ad, `ACIL` nokta koşulları. `renderSayfa` çıkan `.im` sayfasının son `</div>`'inden önce `<nav class="kom">` koyar. Yeni bir padişah sayfası eklenirse `AILE` ve `AD`'ye de satır ekle. Yatayda resmin genişliği yüksekliğe göre sınırlanır ki 4/3 oran bozulmasın; dikeyde şerit altta yapışkandır.
 - 2.36.0 (lucid-dirac): 2.36.0: `genModal`, `statesModal` ve `targetModal` (realmui.js) `.rw-row` tablosu yerine `.srd`/`.srd-k` kartları kullanır; sancaklı olanlar ek olarak `.dvt` (`.harp`, `.dost`, `.ben`), renk `--c`. Yüzler `data-pface` + `paintFaces()`. 740 pikselden dar yatay ekranda `#toasts` sol sütunla sınırlı (oyunlar.css sonu).
 - 2.35.1 (lucid-dirac): 2.35.1: çeviri; çıkış betiği artık çevrilmemiş yazı kalınca duruyor.

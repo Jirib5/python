@@ -1,9 +1,12 @@
 // Taht yolu: oyuncu padişah olmanın yollarını, o gecenin seçeneklerini ve
 // her etkenin bugünkü değerini görür. Hazırlık court.js'teki yolHazirlik ile aynıdır.
 import { _t, isEN } from "./i18n.js";
-import { S, dayIndex } from "./state.js";
+import { S } from "./state.js";
 import { esc } from "./util.js";
+import { sound } from "./audio.js";
 import { modal } from "./ui.js";
+import { kapiKur, KAPILAR, KAPI_SIM } from "./dortkapi.js";
+import { simgeSvg } from "./simge.js";
 import { yolHazirlik, TAHT_HAZIR } from "./court.js";
 import { YOLLAR, kavgaUyum } from "./gerilim.js";
 import { doneBooks } from "./books.js";
@@ -39,16 +42,11 @@ export function throneRels() {
   return o;
 }
 
-function optRow(id, c, what, sec) {
-  const pc = Math.round(c * 100), ok = c >= TAHT_HAZIR;
-  return `<div class="ty-opt"><div class="ty-h"><b>${esc(YOLLAR[id].ad())}${sec ? " ✓" : ""}</b></div><div class="ty-bar" role="img" aria-label="${esc(_t`Hazırlık yüzde ${pc}`)}"><i style="width:${pc}%"></i></div>`
-    + `<small>${_t`Hazırlık %${pc}`} · ${ok ? _t("bedelsiz geçersin") : _t`%${Math.round(TAHT_HAZIR * 100)} olunca bedelsiz`} · ${esc(what)}</small></div>`;
-}
-
 export function showThrone() {
   const T = S.p.traits, R = throneRels(), O = yolHazirlik(T, R, kavgaUyum()), sec = S.w.counters.taht_yol, t = id => Math.floor(T[id] || 0);
   const yolName = { kanun: _t("\"Kanun neyse o\""), merhamet: _t("\"Merhamet ederim\""), sukut: _t("\"Susarım\"") }[R.yol];
   const fac = [
+    [_t("Sabır"), t("sabir"), _t("Satranç oyna, kitap oku, uzun işi yarıda bırakma.")],
     [_t("Binicilik"), t("binicilik"), _t("Ahırda at sür, at yarışlarına katıl.")],
     [_t("Dayanıklılık"), t("dayaniklilik"), _t("Talim, uzun binişler, okçuluk.")],
     [_t("Siyaset"), t("siyasi"), _t("Tarih dersi, divanı dinlemek, selamlıktaki arzuhal meclisi, büyük olaylardaki kararların.")],
@@ -71,17 +69,29 @@ export function showThrone() {
     [_t("Şehirdeki muhbirin"), R.muhbir ? _t("var ✓") : _t("yok"), _t("Şehirde her haberi duyan bir muhbirle gizlice buluş, güvenini kazan.")],
     [_t("Bitirdiğin kitaplar"), String(R.kitap.length), _t("Şehname, Siyer, Siyasetname, Hümayunname gibi kitaplar bitince bazı yollara hazırlar. Kütüphanede kitabın üstünde yazar.")],
   ];
-  // Her gün en eksik üç etken öne çıkar; bütün açıklamalar bir anda dökülmez, adına dokununca açılır
+  // Her yolun kendi etkenleri (yolHazirlik ile aynı); en eksik olan öne çıkar, dokununca nasıl artacağı yazar
+  const F = n => fac.find(f => f[0] === n), ET = {
+    yeniceri: [_t("Kuvvet · Cesaret"), _t("Sohbet becerin"), _t("İtibar"), _t("Ferhad Ağa'nın yemini"), _t("Yörük dostluğu"), _t("Deli Hüsrev")],
+    sokollu: [_t("İkna"), _t("Siyaset"), _t("Sokollu'nun gönlü"), _t("Annenle yakınlık"), _t("Adil şehzade şöhreti")],
+    sadakat: [_t("Murad'la yakınlık"), _t("Sabır"), _t("Annenle yakınlık"), _t("Ağabeyine verdiğin söz"), _t("Hocanın son sorusu")],
+    zehir: [_t("Siyaset"), _t("Gözlem"), _t("Murad'ın sarayındaki casusun"), _t("Mahzendeki kaçış yolu"), _t("Şehirdeki muhbirin")],
+  };
   const eksik = v => { const x = String(v); return x === _t("yok") ? 25 : /✓/.test(x) || !/^\d/.test(x) ? 999 : /\//.test(x) ? 20 : parseInt(x, 10); };
-  const sira = fac.filter(f => eksik(f[1]) < 60).sort((x, y) => eksik(x[1]) - eksik(y[1])), gun = Math.max(0, dayIndex());
-  const oneri = sira.length > 3 ? [0, 1, 2].map(i => sira[(gun * 3 + i) % sira.length]) : sira;
-  const html = `<p class="ty-now">${sec ? _t("Yolunu seçtin. İpuçlarını birleştirdiğin gece yıllar akar ve taht gelir.") : _t("İpuçlarını topladıkça Murad'la taht kavgası büyür. Yolunu üçüncü karşılaşmada seçersin.")}</p><div class="ty-opts">`
-    + optRow("yeniceri", O.yeniceri, _t("cesaret, kuvvet, itibar, Ferhad Ağa'nın yemini"), sec === "yeniceri")
-    + optRow("sokollu", O.sokollu, _t("ikna, siyaset, Sokollu'nun gönlü"), sec === "sokollu")
-    + optRow("sadakat", O.sadakat, _t("Murad'la yakınlık, sabır, ağabeyine verdiğin söz"), sec === "sadakat")
-    + optRow("zehir", O.zehir, _t("gözlem, siyaset, Murad'ın sarayındaki casusun"), sec === "zehir") + `</div>`
-    + `<h4 class="ni-g">${esc(_t("Şimdi ne yapsan iyi olur?"))}</h4><div class="ty-fac">${oneri.map(([n, v, how]) => `<div><b>${esc(n)}</b><span class="v">${esc(String(v))}</span><small>${esc(how)}</small></div>`).join("")}</div>`
-    + `<h4 class="ni-g">${esc(_t("Seni tahta taşıyanlar"))}</h4><div class="ty-l">` + fac.map(([n, v, how]) => `<details><summary><b>${esc(n)}</b><span class="v">${esc(String(v))}</span></summary><small>${esc(how)}</small></details>`).join("") + `</div>`;
+  const st = { H: O, yol: sec, sec: sec || KAPILAR.reduce((a, b) => O[b] > O[a] ? b : a), et: null };
+  const deger = v => { const x = String(v), n = parseInt(x, 10); return x === _t("yok") || x === _t("henüz sorulmadı") ? `<em class="tk-o"></em>` : /✓/.test(x) ? `<em class="tk-o on">✓</em>` : /^\d+( · \d+)?$/.test(x) ? `<i style="--k:${Math.min(100, n)}%"></i><em>${esc(x)}</em>` : `<em>${esc(x)}</em>`; };
+  let e = null;
+  const panel = () => {
+    const id = st.sec, L = ET[id].map(F).sort((a, b) => eksik(a[1]) - eksik(b[1])), pc = Math.round(O[id] * 100), ok = O[id] >= TAHT_HAZIR; e = F(st.et) && ET[id].includes(st.et) ? F(st.et) : L[0];
+    return `<div class="tk-b">${simgeSvg(KAPI_SIM[id])}<div><b>${esc(YOLLAR[id].ad())}${sec === id ? " ✓" : ""}</b><small>${esc(YOLLAR[id].alt())}</small></div></div>`
+      + `<div class="tk-c${ok ? " ok" : ""}" role="img" aria-label="${esc(_t`Hazırlık yüzde ${pc}`)}"><i style="width:${pc}%"></i><u style="left:${Math.round(TAHT_HAZIR * 100)}%"></u></div><small class="tk-s">${ok ? esc(_t("Kapı açık: bedelsiz geçersin.")) : esc(_t("Çizgiye varınca kapı sonuna kadar açılır."))}</small>`
+      + `<div class="tk-l">${L.map(f => `<button type="button" data-tk="${esc(f[0])}" class="${f === e ? "on" : ""}" aria-pressed="${f === e}"><b>${esc(f[0])}</b>${deger(f[1])}</button>`).join("")}</div>`;
+  };
+  const html = `<div class="tk"><div class="tk-r"><canvas id="tk-cv"></canvas><p class="tk-n" aria-live="polite"></p></div><div class="tk-p"></div></div>`
+    + `<p class="ty-now">${sec ? _t("Yolunu seçtin. İpuçlarını birleştirdiğin gece yıllar akar ve taht gelir.") : _t("İpuçlarını topladıkça Murad'la taht kavgası büyür. Yolunu üçüncü karşılaşmada seçersin.")}</p>`
+    + `<details class="tk-h"><summary>${esc(_t("Seni tahta taşıyanlar"))}</summary><div class="ty-l">` + fac.map(([n, v, how]) => `<details><summary><b>${esc(n)}</b><span class="v">${esc(String(v))}</span></summary><small>${esc(how)}</small></details>`).join("") + `</div></details>`;
   modal(_t("Taht yolu"), html, [{ text: _t("Kapat"), main: true }], "", true);
   document.getElementById("modal").classList.add("wide");
+  const p = document.querySelector("#modal .tk-p"), yaz = () => { p.innerHTML = panel(); p.parentNode.querySelector(".tk-n").textContent = e[0] + ": " + e[2]; };
+  yaz(); kapiKur(document.getElementById("tk-cv"), Object.assign(st, { secildi: () => { st.et = null; yaz(); } }));
+  p.addEventListener("click", v => { const b = v.target.closest("[data-tk]"); if (b) { st.et = b.dataset.tk; sound("tik"); yaz(); } });
 }
