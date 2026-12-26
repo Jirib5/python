@@ -689,3 +689,8 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 800px) { #modal.rwm .hk-ks:has(> .ok-law):not(.yn .hk-ks) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (max-height: 520px) { .saltanat #modal.rwm.ogt.tek:has(.pn > .pn-hub > .pn-tabs > .pn-tab:first-child:not(.on)):not(:has(#m-og .b)) .pn-info { top: -41px; } }
+/* Divan listeleri iki sütun: sol liste dar, sağ geniş (2.59) */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 800px) {
+  #modal.rwm .yn:has(.yn-r .pn-sat) { grid-template-columns: 205px minmax(0, 1fr); } #modal.rwm .yn:has(.yn-r .pn-sat) .yn-b { font-size: 15px; padding-inline: 9px; gap: 8px; }
+  #modal.rwm .yn-r .pn-satlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } #modal.rwm .yn-r .pn-sat { flex-wrap: nowrap; min-height: 58px; padding: 4px 7px; gap: 7px; height: 100%; box-sizing: border-box; } #modal.rwm .yn-r .pn-sat > i { flex-basis: 20px; font-size: 18px; } #modal.rwm .yn-r .pn-satb { flex: none; margin: 0; width: auto; max-width: 96px; } #modal.rwm .yn-r .pn-satb .b { padding-inline: 7px; font-size: 13.5px; } #modal.rwm .yn-r .pn-sat > div:not(.pn-satb) { flex: 1 1 0; } #modal.rwm .yn-r .pn-sat span { font-size: 12.5px; line-height: 1.2; }
+}
