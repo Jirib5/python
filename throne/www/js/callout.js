@@ -25,8 +25,9 @@ const el = () => {
 // Nereden nereye: "12 → 27". Kese ve özellikler yüzdeyle değil sayıyla yazılır; yalnız taht hazırlığı yüzde puanıdır.
 export const nereye = (a, b) => `${Math.round(a)} → ${Math.round(b)}`;
 // o: { kind: "new"|"done"|"call"|"gold", kicker, title, text, gains: [[ad, "+%12"]], art: (ctx,w,h,t)=>{}, buttons: [{text, main, fn}], sound }
+export const cagrilar = [];   // son haber veren sırların anahtarı (scenes.js sirAz)
 export function callout(o) {
-  if (!o) return;
+  if (!o) return; if (o.kind === "call" && o.key && cagrilar[0] !== o.key) { cagrilar.unshift(o.key); cagrilar.length = Math.min(4, cagrilar.length); }
   if (Q.some(x => x.key && x.key === o.key) || (cur && cur.key && cur.key === o.key)) return;
   if (serit(o)) { if (!SQ.some(x => x.title === o.title)) { SQ.push(o); seritGel(); } return; }
   Q.push(o);

@@ -163,7 +163,7 @@ function sonArt(c, w, h, t) {
 function cagriArt(c, w, h, t) { kut(c, grd(c, 0, h, "#0b1030", "#3a3f6e"), 0, 0, w, h); isik(c, w * 0.76, h * 0.26, h * 0.6, 0.5, "190,206,255"); oval(c, "#e8ecf8", w * 0.76, h * 0.26, h * 0.1, h * 0.1); kut(c, "#1a1830", 0, h * 0.3, w * 0.42, h * 0.6); kemer(c, "#07060e", w * 0.24, h * 0.9, w * 0.07, h * 0.48); kut(c, "#26233c", 0, h * 0.86, w, h * 0.14); const x = w * (0.3 + 0.32 * ((t * 0.12) % 1)); adam(c, x, h * 0.94, h * 0.62, t, true, 1, 0); isik(c, w * 0.1, h * 0.55, h * 0.3, 0.5); }
 async function oyna(sc) { const s = await takipGece(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Gece"), minutes: 40, kind: "sakin", mental: 0, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.takip) { R.takip = 0; if (takipVar()) setTimeout(() => R.scene && !takipOn() && oyna(sc), 350); } return null; });
-sceneExtras.push((sc, yer) => yer !== "avlu" || !takipVar() ? null : { text: "★ " + (T() && T().n ? _t("Kukuletalı adam yine çıktı: izle") : _t("Kukuletalı adamın peşine düş")), fn: () => oyna(sc) });
+sceneExtras.push((sc, yer) => yer !== "avlu" || !takipVar() ? null : { sir: ["takip", T() && T().n], text: "★ " + (T() && T().n ? _t("Kukuletalı adam yine çıktı: izle") : _t("Kukuletalı adamın peşine düş")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // akşam bir kez haber ver
   if (m < 1230 || m > 1380 || !takipVar() || soylendi === dayIndex() || R.scene || S.p.state !== "uyanik" || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();

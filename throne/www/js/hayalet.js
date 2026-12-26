@@ -134,7 +134,7 @@ function sonu(k) {
 }
 async function ac(sc) { const s = await gir(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Gece satrancı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.hayalet) { R.hayalet = 0; if (hayaletVar()) setTimeout(() => R.scene && !acik && ac(sc), 350); } return null; });
-sceneExtras.push((sc, yer) => yer !== "avlu" || !hayaletVar() ? null : { text: "★ " + (K() && K().n ? _t("Görünmez rakibin karşısına otur") : _t("Taş masadaki satranca bak")), fn: () => ac(sc) });
+sceneExtras.push((sc, yer) => yer !== "avlu" || !hayaletVar() ? null : { sir: ["hayalet", K() && K().n], text: "★ " + (K() && K().n ? _t("Görünmez rakibin karşısına otur") : _t("Taş masadaki satranca bak")), fn: () => ac(sc) });
 let soylendi = -1;
 cagriDinle(() => {   // gece bir kez haber verir
   if (!hayaletVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;

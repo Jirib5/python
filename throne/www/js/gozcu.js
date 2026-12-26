@@ -132,7 +132,7 @@ function sonArt(c, w, h, t) { kuleArt(c, w, h, t); baykus(c, w * 0.5, h * 1.12, 
 function cagriArt(c, w, h, t) { kuleArt(c, w, h, t); const u = Math.sin(t * 0.8); baykus(c, w * 0.5, h * 1.08, h * 1.12, t, clamp(u * 2.2, -1, 1), { goz: k01(u * 2) }); }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Demir Gözcü"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gozcu) { R.gozcu = 0; if (gozcuVar()) setTimeout(() => R.scene && !gozcuOn() && oyna(sc), 350); } return null; });
-sceneExtras.push((sc, yer) => yer !== "avlu" || !gozcuVar() ? null : { text: "★ " + (K() && K().n ? _t("Saat kulesine yine çık") : _t("Saat kulesindeki ışığa bak")), fn: () => oyna(sc) });
+sceneExtras.push((sc, yer) => yer !== "avlu" || !gozcuVar() ? null : { sir: ["gozcu", K() && K().n], text: "★ " + (K() && K().n ? _t("Saat kulesine yine çık") : _t("Saat kulesindeki ışığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !gozcuVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-26, sürüm 2.52.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
+Son güncelleme: 2026-12-26, sürüm 2.53.0 (funny-archimedes; lucid-dirac 2.42.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.53.0 (lucid-dirac): 2.53.0: `simya.js` üç gecelik renk karıştırma sırrı (kayıt `S.w.simya`, kanca `simyaOn`, `karis` kanalların geometrik ortalaması, hedef her zaman bir tarifin kendisi). `scenes.js` `sirAz(liste)` bir yerdeki sırları ikiye indirir: seçenekte `sir: [callout anahtarı, biten gece]`; yeni bir avlu sırrı eklerken bu alanı yaz. `callout.js` `cagrilar` son dört haber anahtarı.
 - 2.52.0 (lucid-dirac): 2.52.0: `batik.js` padişahlık dalış oyunu (masaOyunu kabuğu; `batikAc`, `batikYaz`, `tuncSoz`), kayıt `g.court.batik = { n, bitti, bas }`, çağrı `devran.js` `batik()` (mayıs–eylül, damga `g.court.dvr.bt`). Tunç baş `tahtodasi.js` `tuncBas` ile çizilir, `SPOTS` içinde `tunc`. `yandiz.js` `bolgeBar(kok, ad)` uzun `.pn-cards > .city` yığınını `bolgeOf(p)` bölgelerine ayırır; önek `blg`.
 - 2.51.0 (lucid-dirac): 2.51.0: yandiz.js yanDiz(kok, anahtar): pencere çizildikten sonra .pn-pane içindeki .rw-pal, .pn-pasha ve .pn-rel kartlarını solda dizin, sağda tek kart olarak yeniden dizer (yalnız yükseklik ≤520 ya da genişlik ≤640). Kartların HTML'i değişmez; kartın ilk <b> öğesi başlıktır. Seçim SEC'te durur. Özellikler sayfası: .hnr-s sağ sütunun altı, maddeler "Ne işe yarar" altında.
 - 2.50.0 (lucid-dirac): 2.50.0: hayalet.js şehzadenin gece satrancı sırrı (S.w.hsat); kurallar satranc.js'ten (pseudo, apply, inCheck, legal, PIECE artık dışa açık). Konumların tek çözümü mat() ve ikiMat() ile sınandı: yeni konum eklerken aynı sınamayı yap. Kuyu sırrı bitmeden 12. günden önce başlamaz, bir gecede tek sır kuralına isikyolu.js'te de eklendi.

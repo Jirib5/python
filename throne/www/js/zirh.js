@@ -138,7 +138,7 @@ function sonArt(c, w, h, t) { salonArt(c, w, h); isik(c, w * 0.5, h * 0.4, h, 0.
 function cagriArt(c, w, h, t) { salonArt(c, w, h); const u = 0.5 + 0.5 * Math.sin(t * 0.7); for (const [i, x] of [[1, 0.2], [2, 0.8]]) zirhCiz(c, w * x, h * 1.02, h * 0.92, t, { i }); isik(c, w * 0.5, h * 0.4, h * 0.7, 0.3 * u, "255,50,30"); zirhCiz(c, w * 0.5, h * lerp(1.15, 1.3, u), h * lerp(1.1, 1.32, u), t, { i: 0, goz: 0.5 + 0.5 * u, adim: t * 0.4, kalk: u }); }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Yürüyen zırhlar"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.zirh) { R.zirh = 0; if (zirhVar()) setTimeout(() => R.scene && !zirhOn() && oyna(sc), 350); } return null; });
-sceneExtras.push((sc, yer) => yer !== "avlu" || !zirhVar() ? null : { text: "★ " + (K() && K().n ? _t("Silah salonuna yine gir") : _t("Silah salonundaki sese bak")), fn: () => oyna(sc) });
+sceneExtras.push((sc, yer) => yer !== "avlu" || !zirhVar() ? null : { sir: ["zirh", K() && K().n], text: "★ " + (K() && K().n ? _t("Silah salonuna yine gir") : _t("Silah salonundaki sese bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // gece bir kez haber verir
   if (m > 1370 || !zirhVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;

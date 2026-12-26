@@ -11,7 +11,7 @@ import {
 import { fmtTime, num1, pick, weekday, weekdayNo, dateFor, esc, meets, needWord } from "./util.js";
 import { modal } from "./ui.js";
 import { isSupporter } from "./premium.js";
-import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sceneEnterHooks, introYaz, idleChoice, openScene } from "./scenes.js";
+import { SCENES, makeScene, withGains, gainsText, giftChoice, informantChoice, sceneExtras, sirAz, sceneEnterHooks, introYaz, idleChoice, openScene } from "./scenes.js";
 import { learn, knows } from "./facts.js";
 import { BOOK_LEVEL } from "./config.js";
 import { MAP_PEOPLE } from "./config.js";
@@ -103,7 +103,7 @@ function placeScene(id, def) {
     if (closing) return;
     const list = def.choices().filter(Boolean);
     for (const f of sceneExtras) { const x = f(sc, id, here); if (Array.isArray(x)) list.push(...x.filter(Boolean)); else if (x) list.push(x); }
-    list.sort((a, b) => (/^\s*★/.test(b.text) && !b.disabled) - (/^\s*★/.test(a.text) && !a.disabled));   // büyük olaylar en üstte
+    list.splice(0, list.length, ...sirAz(list)); list.sort((a, b) => (/^\s*★/.test(b.text) && !b.disabled) - (/^\s*★/.test(a.text) && !a.disabled));   // büyük olaylar en üstte
     const g = giftChoice(sc, MAP_PEOPLE.filter(p => here(p, id) && p !== "baba"), sc.menu);
     if (g) list.push(g);
     list.push({ text: _t("Ayrıl"), fn: sc.leave, small: true });

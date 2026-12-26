@@ -1,4 +1,5 @@
 // Sahneler: ortak iskelet, saray bahçesi, akşam sofrası; mekâna gitme.
+import { cagrilar } from "./callout.js";
 import { enterSound } from "./yerses.js";
 import { _t, isEN } from "./i18n.js";
 import { ek, bas } from "./ek.js";
@@ -105,6 +106,11 @@ export function adHurry() {
 
 // Mekân sahnelerine başka modüllerin eklediği seçenekler: (sc, mekân, here) => seçenek | [seçenekler] | null
 export const sceneExtras = [];
+// Bir yerde aynı anda en çok iki sır görünür (2.53): önce bugün haber veren, sonra başlanmış olan. Biri bitince sıradaki çıkar. Seçenekte sir: [anahtar, biten gece]
+export function sirAz(L) {
+  const Q = L.filter(c => c.sir); if (Q.length < 3) return L; const p = c => (cagrilar.includes(c.sir[0]) ? 10 - cagrilar.indexOf(c.sir[0]) : 0) + (c.sir[1] ? 3 : 0);
+  const al = Q.map((c, i) => [c, p(c) - i / 100]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(q => q[0]); return L.filter(c => !c.sir || al.includes(c));
+}
 // Haritadaki yıldızlar (2.17): hangi yerde o an oynanabilecek ★ iş var? → { yer: ["Fısıldayan kuyuya in", …] }. Oyun dakikası değişince yeniden bakılır.
 let yilA = "", yilV = {};
 export function yildizlar(here) {
@@ -113,7 +119,8 @@ export function yildizlar(here) {
   // Haber kartındaki "Git" düğmesi R.kuyu = 1 gibi bir çağrı bırakır, sahne açılınca oyun kendiliğinden başlar. Harita bakarken çağrı saklanır; yoksa yolda tükenir.
   const cagri = Object.keys(R).filter(k => R[k] === 1); for (const k of cagri) R[k] = 0;
   for (const yer in PLACES) { if (PLACES[yer].hours && !isBetween(PLACES[yer].hours[0], PLACES[yer].hours[1])) continue;
-    for (const f of sceneExtras) try { const x = f(sc, yer, here); for (const c of [].concat(x || [])) if (c && !c.disabled && /^\s*★/.test(String(c.text))) (yilV[yer] = yilV[yer] || []).push(String(c.text).replace(/^\s*★\s*/, "")); } catch { /* bu iş yalnız sahnenin içinde sorulabilir */ } }
+    const L = []; for (const f of sceneExtras) try { const x = f(sc, yer, here); for (const c of [].concat(x || [])) if (c && !c.disabled && /^\s*★/.test(String(c.text))) L.push(c); } catch { /* bu iş yalnız sahnenin içinde sorulabilir */ }
+    if (L.length) yilV[yer] = sirAz(L).map(c => String(c.text).replace(/^\s*★\s*/, "")); }
   for (const k of cagri) R[k] = 1;
   return yilV;
 }

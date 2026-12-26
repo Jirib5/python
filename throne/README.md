@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.53.0: Kayıp Kırmızı
+
+- **Kayıp Kırmızı:** Şehzade döneminde üç gecelik yeni sır. Eski külhanda gizli bir boya ocağı var: şişelere dokunup boyaları karıştır, yarım çininin rengini tuttur. Üçüncü gece bacadan düşen isi yakala.
+- **Sade avlu:** Aynı yerde aynı gece en çok iki sır görünür; önce o gece haber veren, sonra başlanmış olan. Biri bitince sıradaki çıkar.
+
 ## 2.52.0: Haliç'in dibi
 
 - **Batık gemi:** Yaz aylarında bir balıkçı Haliç'ten altın bir kupa çeker. Tunç çanla dalgıç indir: basılı tutup yüz, bulduklarını çana taşı, nefesini kolla. Karanlıkta büyük bir balık dolaşır.
