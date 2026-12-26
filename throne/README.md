@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.38.0: Dört kapı
+
+- **Taht yolu artık dört kapı:** Kılıçla, Sözle, Kan dökmeden, Onun silahıyla. Kapı ne kadar aralıksa o yola o kadar hazırsın; ardında ışık, taht ve o yolun insanı görünür.
+- Kapıya dokununca şehzade önüne yürür; yanda yalnız o yolun etkenleri çıkar. En eksik olan seçili gelir ve nasıl artacağını tek cümleyle söyler.
+- Çubuktaki çizgi kapının sonuna kadar açıldığı yerdir: oraya varan bedelsiz geçer.
+
+## 2.37.0: Komşu sayfalar
+
+- **Komşu sayfalar:** Devlet ve Ordu sayfalarında resmin altında aynı bölümün öbür sayfaları durur (Hazine, Ambar, Eyaletler gibi). Geri dönmeden tek dokunuşla geçilir.
+- **Kırmızı nokta:** Komşu sayfada bakılacak bir iş varsa (boşalan ambar, küskün vezir, homurdanan ocak) düğmesinde nokta yanar.
+- Sefer, Donanma ve Cebehane açıkken sol menüde artık Ordu yanar.
+
 ## 2.36.0: Yüzlü serdarlar, sancaklı devletler
 
 - **Serdar seç** artık yüzlü kartlar: paşanın yüzü, sevk çubuğu, sadakati; en iyi komutan ve ordunun şimdiki serdarı işaretli.
