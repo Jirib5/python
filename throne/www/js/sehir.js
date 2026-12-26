@@ -4,6 +4,7 @@
 // Günde bir kez, 08:00–17:00 arası çıkılır; akşam ezanından (18:00) önce saraya dönülür.
 import { _t } from "./i18n.js";
 import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
+import { enterSound } from "./yerses.js";
 import { SCENES, makeScene, withGains, sceneExtras, openScene, closeScene } from "./scenes.js";
 import { drawFlat, frame } from "./flat.js";
 import { pick, $ } from "./util.js";
@@ -171,7 +172,7 @@ const YUK = [
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
   const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
-  const setSpot = id => { spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
+  const setSpot = id => { if (id !== spot && R.scene === sc) enterSound("sehir_" + id); spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   // yer kartı varınca çıkar: yürürken ya da sahne açılırken konan kart görülmeden silinir
   const kart = (id, ms = 0) => setTimeout(() => { if (R.scene === sc && spot === id) placeIntro("sehir_" + id); }, ms);
   const T = id => S.p.traits[id] || 0;

@@ -4,7 +4,7 @@ import { azHareket } from "./canli.js";
 import { aksamYaz } from "./aksam.js";
 // Cihan arayüzü: harita etkileşimi, paneller, aylık tur akışı, olaylar ve cülus.
 import { hooks, dayPart } from "./state.js";
-import { doorSound } from "./yerses.js";
+import { sayfaSes, girisIsit } from "./giris.js";
 import { isSupporter } from "./premium.js";
 import { _t, yuzde, DATE_LOC, isEN } from "./i18n.js";
 import { ek, bas, devlet, sifat, unvan, onu, tekKisi } from "./ek.js";
@@ -188,7 +188,7 @@ const cv = () => el("rw-map");
 // ============================================================ giriş/çıkış
 export function openRealm(o = {}) {
   buildGeo();
-  U.open = true; U.onClose = o.onClose || null;
+  U.open = true; U.onClose = o.onClose || null; setTimeout(() => girisIsit(1), 2500);
   // üst çubuk telefonda iki satıra kırılabilir: sağ panel onun gerçek yüksekliğinin altından başlasın ("Ay geçir"i örtmesin)
   if (!U.topObs && window.ResizeObserver) { U.topObs = new ResizeObserver(() => { const t = el("rw-top"); if (t) el("realm").style.setProperty("--rwtop", t.offsetHeight + "px"); }); U.topObs.observe(el("rw-top")); }
   const tz = $("toasts"); if (tz) tz.innerHTML = "";   // şehzade oyunundan kalan bildirimler
@@ -594,7 +594,7 @@ function clickPalace(sx, sy) {
   const D = hallAt(sx, sy); if (!D) return; if (U.daire === D.id) return openHall(D); U.daire = D.id; U.dokunus = { id: D.id, t: performance.now() }; sound("click"); renderSayfa();
 }
 function openHall(H) {
-  if (H.act === "court") doorSound("bigdoor"); else if (H.act === "harem" || H.act === "chron") doorSound("door"); else sound("click");
+  if (!sayfaSes(H.id)) sound("click");
   const needCourt = ["court", "halk", "harem", "ocak", "mevsim", "elci", "ist", "finance", "hassa"];
   if (!G.court && needCourt.includes(H.act)) { toast(_t("Bu daire yalnızca Osmanlı sarayında açılır.")); return; }
   if (H.act === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; }
@@ -927,7 +927,7 @@ const ico = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` c
 // ★ iş varken: yazı yerine kartın kendisi parlar
 function yildizGoster() { sayfaAc("bugun"); sound("tik"); const l = document.querySelector("#rw-sayfa li.star"); if (l) { l.classList.remove("sd-parla"); void l.offsetWidth; l.classList.add("sd-parla"); l.scrollIntoView({ block: "nearest" }); } }
 function sayfaAc(s) {
-  rehberGor(G, s);
+  rehberGor(G, s); if (U.sek !== s) sayfaSes(s);
   if (!$("modal").hidden) closeModal(); aileBirak(); kislaBirak(); kubbeBirak(); gizliBirak(); ambarBirak(); elciBirak(); halkBirak(); mektepBirak(); tersaneBirak(); valiBirak(); tophaneBirak(); otagBirak(); vakaBirak(); arzBirak(); kaziBirak(); kulBirak(); tarafBirak();
   if (s === "devlet" || s === "ordu") { s = "isler"; kapiSec(""); } if (s === "isler" && U.sek === "isler") kapiSec(""); else kapiBul(s);
   el("rw-side").classList.remove("open"); U.sel = null; U.sek = s; U.navOn = s;

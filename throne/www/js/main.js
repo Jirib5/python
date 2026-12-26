@@ -9,6 +9,7 @@ import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleep
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
+import { girisIsit } from "./giris.js";
 import { openScene, closeScene, drawArt, goTo, hurryAction, adHurry, bubble, bastanOku, yildizlar } from "./scenes.js";
 import "./places.js";
 import "./story.js";
@@ -463,6 +464,7 @@ $("map").addEventListener("click", e => {
 // ---------- ses: ilk dokunuşta açılır; ortam sesi bulunulan yere göre
 // iPhone sesi yalnız dokunuş bitince açmaya izin verir: bu yüzden basış da bırakış da dinlenir
 for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(e, () => initAudio(), { capture: true, passive: true });
+setTimeout(function hazir() { if (initAudio.kur && initAudio.kur()) girisIsit(); else setTimeout(hazir, 4000); }, 6000);   // kapı sesleri boş vakitte hazırlanır
 // tam ekran sahnenin kimliği → arka planı ve (varsa) sahnenin kendi saati
 const USTTE = [["dz", "dehliz"], ["tk", "sehir_sokak", 1320], ["kg", "karagoz"], ["gr", ""], ["gl", "golge", 1380], ["gk", "avlu", 1320], ["hz", "huzur"],
   ["yb", "sarnic", 1380], ["tt", "meydan", 720], ["ob", "kir", 960], ["sv", "koru", 600], ["mh", "mahya", 1290], ["kt", "kusatma", 720], ["my", "ordugah", 600], ["cs", "ordugah", 1380], ["kn", "gokte", 700], ["kc", "damlar", 1380], ["zh", "golge", 1290],

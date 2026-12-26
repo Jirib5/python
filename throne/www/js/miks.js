@@ -23,7 +23,9 @@ const DUZEY = { efekt: .62, ortam: .62, muzik: .62 }, GONDER = { efekt: .8, orta
 export function miksKur(ac, acik) {
   const ana = ac.createGain(), sinir = ac.createDynamicsCompressor(), yanki = ac.createGain();
   ana.gain.value = acik ? 1 : 0; sinir.threshold.value = -9; sinir.knee.value = 8; sinir.ratio.value = 12; sinir.attack.value = .002; sinir.release.value = .17;
-  yanki.connect(ana); ana.connect(sinir); sinir.connect(ac.destination);
+  // sıcaklık (2.69): bas biraz dolar, kulağı tırmalayan tizler yumuşar
+  const suz = (tip, hz, db, q = .7) => { const f = ac.createBiquadFilter(); f.type = tip; f.frequency.value = hz; f.gain.value = db; f.Q.value = q; return f; }, bas = suz("lowshelf", 190, 2.2), orta = suz("peaking", 3300, -1.8, .8), tiz = suz("highshelf", 7200, -3);
+  yanki.connect(ana); ana.connect(bas); bas.connect(orta); orta.connect(tiz); tiz.connect(sinir); sinir.connect(ac.destination);
   M = { ac, ana, sinir, yanki, mek: "", yk: null, gonder: ac.createGain() };
   for (const k in DUZEY) { const g = ac.createGain(), s = ac.createGain(); g.gain.value = DUZEY[k]; s.gain.value = GONDER[k]; g.connect(ana); g.connect(s); s.connect(M.gonder); M[k] = g; }
   miksYer("oda"); return M;

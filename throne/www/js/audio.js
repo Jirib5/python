@@ -19,6 +19,7 @@ export function initAudio() {
     isit("tus", "page", "chime", "coin", "hit", "adimtas", "adimtahta", "gicirti", "kapikapan", "wood", "wood2", "pick", "sahcek", "hazbir", "alkis");
   } catch (e) { ac = null; }
 }
+initAudio.kur = () => ac && ac.state === "running";
 export function setSound(on) {
   settings.sound = on; saveSettings();
   miksSes(on);
@@ -54,7 +55,6 @@ function gerilimSesi(d = 6) {
 // birden çok sesle kurulan ya da başka adla çalınan anlar; listede olmayan ad doğrudan tini.js ve doku.js'te aranır
 const AN = {
   tap: yer => { const [ad, v, hiz] = DOKUN[yer] || ["tus", 1]; cal(ad, { v, hiz: hiz || 1 }); },
-  click: () => cal("tus", { v: .85 }),
   step: yer => cal(ADIM[yer] || "adimtas", { yan: r_(-.2, .2) }),
   kapi: () => { cal("gicirti", { v: .9, hiz: r_(1, 1.2) }); cal("kapikapan", { v: .8, when: .46 }); },
   kilit: () => { cal("kilitdon", { v: 1.1 }); cal("altin", { v: .85, when: .28 }); },
@@ -64,6 +64,13 @@ const AN = {
   dron: d => gerilimSesi(d),
   horn: () => cal("boru"),
   konus: () => cal("tik"),
+  // başarı sesleri katmanlı (2.69): kanunun altında yumuşak def, üstünde pirinç çınlama
+  gorev: () => { cal("gorev"); cal("usturlap", { v: .3, when: .16, uzak: .3 }); },
+  tamam: () => { cal("dum", { v: .38 }); cal("tamam", { when: .03 }); cal("usturlap", { v: .4, when: .3, uzak: .25 }); },
+  yuksel: () => { cal("yuksel"); cal("tek", { v: .25, when: .02 }); },
+  chime: () => { cal("chime", { v: .85, hiz: .94 }); cal("chime", { v: .25, hiz: .47, when: .02, uzak: .3 }); },
+  hit: () => cal("hit", { v: .85, hiz: .92 }),
+  click: () => { cal("tus", { v: .7, hiz: .92 }); cal("wood", { v: .16, hiz: 1.25 }); },
 };
 export function sound(kind, arg) {
   if (!ac || !settings.sound) return;
@@ -99,5 +106,5 @@ export function sfx(kind, amount = 1) {
   const now = performance.now();
   if (now - (lastSfx[kind] || 0) < 450) return;   // peş peşe aynı ses kulak tırmalamasın
   lastSfx[kind] = now;
-  if (kind === "kese") cal("kese", { v: amount > 500 ? 1.1 : amount > 50 ? 1 : .8, hiz: amount > 500 ? .92 : 1 }); else cal(kind);
+  if (kind === "kese") cal("kese", { v: amount > 500 ? 1.1 : amount > 50 ? 1 : .8, hiz: amount > 500 ? .92 : 1 }); else if (AN[kind]) AN[kind](); else cal(kind);
 }

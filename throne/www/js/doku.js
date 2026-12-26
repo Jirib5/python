@@ -1,5 +1,6 @@
 // Doku (1.79): arka plan sesleri. Su, yağmur, rüzgâr, ateş, deniz ve kalabalık uzun ve dikişsiz döner; kuşlar, at, köpek,
 // çekiç, damla ara sıra duyulur. Hepsi hesapla üretilir, dosya yoktur. Çalan yer seslendir.js'tir.
+import { KAPI_SES } from "./kapises.js";
 import { SES, SR, KALIN, rnd, ara, yeni, kip, his, govde, islik, girtlak, duzey, dolgun } from "./tini.js";
 const TAU = Math.PI * 2, o = (v, k = .06) => v * (1 + (rnd() * 2 - 1) * k);
 
@@ -88,6 +89,7 @@ export const OLAY = {
 };
 
 // ---------- bütün üretimin iki kapısı; hem oyun hem arka plandaki işçi (sesisci.js) buradan geçer
+Object.assign(OLAY, KAPI_SES);
 export const sesTarif = ad => SES[ad] || OLAY[ad];
 export const sesYap = (ad, arg) => { const d = sesTarif(ad)[2](arg); return duzey(KALIN[ad] ? dolgun(d, KALIN[ad]) : d, 1); };
 export function* dokuYap(ad, en) { const d = new Float32Array(Math.round(DOKU[ad][0] * SR)); yield* DOKU[ad][1](d, en); let e = 0; for (const v of d) e += v * v; const k = .1 / Math.sqrt(e / d.length || 1); for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * k)); return d; }
