@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.69.1: Büyük ekran, dik telefon ve takılan küçük oyun düzeltmeleri
+
+- **Büyük ekranda büyük yazılar:** Bilgisayar ve televizyon ekranında padişahlığın bütün sayfaları büyüdü; mimarlar sayfasındaki kartlar okunuyor.
+- **Dik telefon:** Has Oda yakından görünüyor. Bildirimler düğmeleri ve bina adlarını örtmüyor.
+- **Kesilen düğme:** Yatay küçük telefonda uzun sonuç yazısının altındaki "Tamam" ekranın dışında kalıyordu; artık hep görünüyor.
+- **At resmi takılması:** At tımar ederken yeni oyun başlatınca at resmi öbür odaların üstünde kalıyordu. Tımar, ok, kılıç, yarış, cirit ve av artık sahne kapanınca duruyor.
+- **Üç hilalli sancak:** Saraydaki bayraklar o dönemin sancağına göre çizildi.
+- **Dava sahnesi:** Karar verilince kişilere boşuna dokunulmuyor.
+- **Saray rehberi:** Yatay telefonda listenin altındaki bir maddeye basınca açıklaması ekranın dışında kalıyordu; artık yanında görünüyor.
+
 ## 2.69.0: Önce tarafını kur: beş güç, karşı taraf ve yeni sesler
 
 - **Padişahlığın başı zor:** Tahta çıkınca beş güç (Divan, Yeniçeri Ocağı, ulema, saray, halk ve esnaf) hemen senin yanında değil. Önce söz verip, iş görüp, onları tarafına çekiyorsun. Yanında değillerse emirlerin bir kısmı tutulmuyor: sadrazam değiştirmek için Divan, savaş için Ocak, kanun için ulema, casus için saray, vergi artırmak için halk gerekiyor.

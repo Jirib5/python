@@ -821,3 +821,6 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
 .rwc-sor i{flex:none;width:20px}
 /* uzun sonuç yazısında "Tamam" ekranın altında kesilmesin: tek düğme hep görünür */
 #rw-court .rwc-ch:has(>.b:only-child){position:sticky;bottom:0;z-index:2;padding:10px 0 6px;background:linear-gradient(rgba(30,12,10,0),#1e0c0a 26%);box-shadow:0 30px 0 #1e0c0a}#rw-court .rwc-ch>.b:only-child{text-align:center;justify-content:center}
+/* saray rehberi: liste yapışık ve kendi içinde kayar, açıklama hep yanında kalır */
+@media (min-width:641px){.rh-b.adim>.rh-l,.rh-b.dert>.rh-l{position:sticky;top:6px;align-content:start;max-height:calc((100dvh - var(--su,64px))/var(--bz,1) - 24px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}}
+@media (min-width:641px) and (max-height:500px){.rh-d{padding-right:44px}}

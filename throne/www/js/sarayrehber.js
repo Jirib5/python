@@ -96,6 +96,11 @@ export function rehberKart(g) {
   return `<button type="button" class="rhk" data-rw="rehber"><i>${simgeSvg(a.ic)}</i><span><small>${esc(_t("Saray rehberi"))} · ${n}/${t}</small><b>${esc(a.ad())}</b></span><em>›</em></button>`;
 }
 // ============================================================ pencere
+// Yatay telefonda liste kendi içinde kayar; aşağıdaki maddeye basınca açıklamanın başı yine görünür
+function ustGor(b) {
+  const d = b.querySelector(".rh-d"); let k = d && d.parentElement; while (k && !(k.scrollHeight > k.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(k).overflowY))) k = k.parentElement;
+  if (!k) return; const f = d.getBoundingClientRect().top - k.getBoundingClientRect().top - 8; if (f < 0) k.scrollTop += f / (parseFloat(getComputedStyle(k).zoom) || 1);
+}
 let bol = "adim", secili = null, derdi = 0, git = null;
 const kisi = (g, k) => k === "sadr" || k === "kaptan" ? [whoName(g, k === "sadr" ? sadr(g) : kaptan(g)), PASHA_LOOK(k === "sadr" ? sadr(g) : kaptan(g))] : k === "valide" ? [_t("Valide Sultan"), PASHA_LOOK("valide")] : KISI[k];
 const gitD = (k, ad) => `<button type="button" class="b main rh-g" data-rhg="${k}">${simgeSvg("ayak")}<span>${esc(ad || _t("Beni oraya götür"))}</span></button>`;
@@ -118,6 +123,7 @@ export function rehberAc(g, acik) {
   $("modal").classList.add("rwm", "bulm", "rhm"); const k = document.querySelector("#modal .rh"); let dur = 0;
   const ciz = () => {
     const b = k.querySelector(".rh-b"); b.className = "rh-b " + bol; b.innerHTML = bol === "adim" ? adimHtml(g) : bol === "yer" ? yerHtml() : bol === "halk" ? halkHtml() : dertHtml(g); b.scrollTop = 0; const on = b.querySelector(".rh-l .on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+    ustGor(b);
     for (const q of k.querySelectorAll("[data-rhs]")) { q.classList.toggle("on", q.dataset.rhs === bol); q.setAttribute("aria-selected", q.dataset.rhs === bol); }
     const cv = b.querySelector("#rh-cv"); if (cv) { const K = kisi(g, ADIM.find(x => x.id === secili).kim), no = ++dur, t0 = performance.now(), kare = now => { if (no !== dur || !cv.isConnected) return; const c = cv.getContext("2d"), t = (now - t0) / 1000; c.clearRect(0, 0, 220, 250); drawTalker(c, 110, 285, 250, "rehber", { look: K[1], t, talk: t < 4 ? 1 : 0, expr: "mutlu" }); requestAnimationFrame(kare); }; requestAnimationFrame(kare); }
   };
