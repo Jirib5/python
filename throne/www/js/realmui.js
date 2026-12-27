@@ -876,7 +876,7 @@ function renderTop() {
   el("rw-cname").textContent = k.short;
   el("rw-ruler").textContent = onu(k.title, c.ruler[0]) + c.ruler[0] + (G.court && G.court.sehzade ? _t` · ${reignYear(G)}. yıl` : "");
   el("rw-date").textContent = dateStr() + (G.court ? " · " + seasonLabel(G) : "");
-  el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small>${_t("bin altın")}</small><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : ""}${Math.round(net)}/ay</small>`;
+  el("rw-gold").innerHTML = `<b>${fmtN(c.gold)}</b><small>${_t("bin altın")}</small><small class="${net >= 0 ? "ok" : "bad"}">${net >= 0 ? "+" : "−"}${fmtN(Math.abs(net))}/ay</small>`;
   el("rw-men").innerHTML = `<b>${binFmt(armyTotal(G, G.player))}</b><small>${_t("kaynak")} ${kfmt(c.mp)}</small>`;
   el("rw-ships").innerHTML = `<b>${fleetTotal(G, G.player)}</b><small>${_t("gemi")}</small>`;
   const nz = el("rw-niz"); nz.hidden = !G.court;

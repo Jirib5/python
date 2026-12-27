@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.69.0: Önce tarafını kur: beş güç, karşı taraf ve yeni sesler
+
+- **Padişahlığın başı zor:** Tahta çıkınca beş güç (Divan, Yeniçeri Ocağı, ulema, saray, halk ve esnaf) hemen senin yanında değil. Önce söz verip, iş görüp, onları tarafına çekiyorsun. Yanında değillerse emirlerin bir kısmı tutulmuyor: sadrazam değiştirmek için Divan, savaş için Ocak, kanun için ulema, casus için saray, vergi artırmak için halk gerekiyor.
+- **Karşı taraf:** Bir paşa sana karşı adam topluyor. Sofra kuruyor, kese yolluyor; geç kalırsan söz verdiğin adamı elinden alıyor.
+- **Taht salonu sayfası:** Kimin yanında, kimin düşündüğü, kimin karşında olduğu tek resimde görünüyor.
+- **Her yere girişin kendi sesi:** Odaya, selamlığa, ahıra, mutfağa, çarşıya, camiye ve padişahın her sayfasına girişte ayrı ses var. Bütün oyun sesleri yumuşatıldı.
+- **Yavaş telefonda daha akıcı:** Taht salonu ve saray sayfaları yavaş telefonda daha az çizim yapıyor.
+- **10.000 sanal oyuncuyla denendi:** Dağılan ittifakta boş kalan ordu adı, karşı taraf sahnelerinin İngilizcesi, dar ekranda kesilen dünya haritası özeti, Türkçe kalan iki düğme adı ve binlik ayırıcısı eksik kese yazısı düzeltildi.
+
 ## 2.68.1: Dört yeni kart resmi, okunaklı sayılar
 
 - "Şimdi yapılabilir" listesindeki dört boş kartın resmi çizildi: Galata'dan uçuş, Kara Kadırga, lağım ve sürek avı (`karofirsat.js`).
