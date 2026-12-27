@@ -29,7 +29,7 @@ function haber(g, D) {
   return { bg: "divan", sor: 1, tam: 1, t: _t("Tek masada düşmanlar"), ...kis(g, "liga"), nes: "harita",
     x: _t`Seni tek başına kimse yenemiyor. Bu yüzden birleştiler: ${liste(D.who)}. Bahara kadar yürüyecekler.`,
     ch: [
-      { t: _t`${AD(D.who[D.who.length - 1])} ayrılsın: altın yolla`, cost: 160, fx: g => { const c = D.who.pop(); fx.rel(g, c, 25); return _t`Keseler gece yarısı el değiştirdi. ${AD(c)} masadan kalktı; mühürlerden biri eksik.`; } },
+      { t: _t`${AD(D.who[D.who.length - 1])} ayrılsın: altın yolla`, cost: 160, fx: g => { const c = D.who.length > 1 ? D.who.pop() : D.who[0]; fx.rel(g, c, 25); return _t`Keseler gece yarısı el değiştirdi. ${AD(c)} masadan kalktı; mühürlerden biri eksik.`; } },
       { t: _t("Sınır kalelerini berkit"), cost: 90, main: true, fx: g => { let n = 0; for (const c of D.who) { const s = sinir(g, c); if (s) { g.fort[s[1]] = Math.min(5, (g.fort[s[1]] || 1) + 1); n++; } } return _t`${n} kalede taş taşındı, hendekler derinleşti.`; } },
       { t: _t("Gelsinler. Bekliyoruz"), fx: g => { fx.pres(g, 8); fx.mor(g, 0.1); D.b = 1; return _t("Cevabın tek satırdı. Elçiler onu her dile çevirdi; hepsinde kısa kaldı."); } },
     ] };
@@ -129,7 +129,7 @@ export function devranMonth(g, R) {
     if (now < D.next || g.y < 1575 || k.wars.length || (C.pad && C.pad.sefer) || C.nizam < 55 || reignMonths(g) < 36 || k.gold < incomeBase(g, "osm") * 3) return;
     const L = adaylar(g).slice(0, 3); if (L.length < 2) { D.next = now + 24; return; }
     D.st = 1; D.who = L; D.at = now; D.b = 0; R.events.push({ court: haber(g, D) });
-  } else if (D.st === 1 && now - D.at >= 4) { D.st = 2; D.at = now; R.events.push({ court: hazirlik(g, D) });
+  } else if (D.st === 1 && now - D.at >= 4) { D.who = D.who.filter(c => g.c[c] && g.c[c].alive); D.at = now; D.st = D.who.length ? 2 : 0; if (D.st) R.events.push({ court: hazirlik(g, D) });   // hepsi ayrıldıysa ya da yıkıldıysa ittifak dağılmıştır
   } else if (D.st === 2 && now - D.at >= 2) { const s = savas(g, D); if (s) R.events.push({ court: s });
   } else if (D.st === 3) {
     // İttifakın bir doyumu var: iki şehir alan ya da yirmi ay dövüşen düşman çekilir, toplam üç şehirde ittifak dağılır (2.61; yoksa savaş hiç bitmiyordu)

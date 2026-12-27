@@ -3,7 +3,7 @@
 //  Yanına gelen güç bir kudreti açar: vezir değiştirmek, savaş açmak, kanun koymak, casus salmak, vergiyi artırmak. Karşı taraf da boş durmaz:
 //  adam çeler, fermanı tutmaz, sen yalnızken ayak divanı kurar. Takvim kilidi yoktur, yalnız kazanılan taraf sayılır.
 //  Kayıt: g.court.trf = { cul, v0: ilk vergiler, d: { id: { y, b, bek, sart, sa, kir } }, rk, rkm, bah, dv, hal, son, tam, bit, kn }.
-import { _t } from "./i18n.js";
+import { _t, isEN } from "./i18n.js";
 import { clamp } from "./util.js";
 import { monthIdx, logEv, hooksR } from "./realm.js";
 import { PASHAS, WHO_NAME, EXTRA_LOOKS, KANCA, alivePashas, reignMonths, courtFx as fx, scaledCost, dismiss, execute, T, grow } from "./court.js";
@@ -99,7 +99,9 @@ export function kilit(g, k) {
   if (!g || !g.court || !g.court.sehzade) return null; const r = R(g), q = KUDRET[k]; if (r.bit || !q) return null;
   const eksik = (q.g || []).filter(x => !r.d[x].y), n = Math.max(0, (q.n || 0) - yanSay(g)); return eksik.length || n ? { k, red: q.red(), eksik, n } : null;
 }
-export const kilitSoz = (g, L) => L.eksik.length ? _t`Gereken: ${L.eksik.map(x => GUC[x].ad()).join(", ")} yanında olsun` + (L.n > L.eksik.length ? " · " + _t`en az ${KUDRET[L.k].n} güç` : "") : _t`Gereken: en az ${KUDRET[L.k].n} güç yanında olsun (şimdi ${yanSay(g)})`;
+// cümlenin içindeki adı: İngilizcede küçük harfle ve "the" ile
+const IC_EN = { divan: "the Divan", ocak: "the Janissary Corps", ulema: "the ulema", saray: "the palace", halk: "the people and the guilds" }, icAd = k => isEN ? IC_EN[k] : GUC[k].ad();
+export const kilitSoz = (g, L) => L.eksik.length ? _t`Gereken: ${L.eksik.map(icAd).join(", ")} yanında olsun` + (L.n > L.eksik.length ? " · " + _t`en az ${KUDRET[L.k].n} güç` : "") : _t`Gereken: en az ${KUDRET[L.k].n} güç yanında olsun (şimdi ${yanSay(g)})`;
 // yanında kimse yokken memur vergiyi eksik yollar
 hooksR.tarafMul = g => { const r = g.court && g.court.trf; return r && !r.bit && g.court.sehzade ? -0.03 * Math.max(0, 4 - SIRA.filter(k => r.d[k].y).length) * (r.zd || 1) : 0; };
 KANCA.karar = g => { const C = g.court; if (C && C.sehzade && C.trf && !C.trf.bit) C.trf.kn.karar = (C.trf.kn.karar || 0) + 1; };
@@ -167,7 +169,7 @@ function bahsisSahne(g) {
       { t: _t("Hazine boş, bekleyecekler"), fx: g => { const r = R(g); r.d.ocak.b -= 8; r.rk += 6; fx.unrest(g, 0.03, 6); const O = ensureOcak(g); O.moral = clamp(O.moral - 8, 0, 100); return { text: _t("Uğultu sabaha kadar dinmedi. Sokakta iki vezir konağının camı indi."), next: ilkKapi(g) }; } }] };
 }
 function ilkKapi(g) {
-  const r = R(g), w = sadr(g), rn = r.rkm && PASHAS[r.rkm] ? PASHAS[r.rkm].short : _t("bir paşa"), ch = SIRA.map(k => ({ t: _t`Önce ${GUC[k].ad()}` + ": " + GUC[k].ne(), taraf: k, fx: g => { const d = R(g).d[k]; d.b = clamp(d.b + 8, -30, 30); R(g).ilk = k; return _t`İlk kapını seçtin: ${GUC[k].ad()}. Bugün sayfasındaki "Tarafını kur" kartında senden ne istedikleri yazıyor.`; } }));
+  const r = R(g), w = sadr(g), rn = r.rkm && PASHAS[r.rkm] ? PASHAS[r.rkm].short : _t("bir paşa"), ch = SIRA.map(k => ({ t: _t`Önce ${GUC[k].ad()}` + ": " + GUC[k].ne(), taraf: k, fx: g => { const d = R(g).d[k]; d.b = clamp(d.b + 8, -30, 30); R(g).ilk = k; return _t`İlk kapını seçtin: ${icAd(k)}. Bugün sayfasındaki "Tarafını kur" kartında senden ne istedikleri yazıyor.`; } }));
   return { bg: "gece", t: _t("Beş kapı"), who: [w], tam: 1, acil: 1, oz: 1, x: _t`Gece herkes çekilince sadrazam kapıyı kapattı. "Hünkârım," dedi, "taht sizin, ama söz henüz sizin değil. Divan, ocak, ulema, saray, halk: beşi de uzaktan bakıyor. Onlar yanınızda olmadan büyük emriniz yürümez."` + "\n\n" + _t`Sesini alçalttı: "${rn} de boş durmuyor. Hangi kapıdan başlıyoruz?"`, ch };
 }
 // ---------- karşı taraf
@@ -176,12 +178,12 @@ const rkAd = id => id && PASHAS[id] ? PASHAS[id].short : _t("Karşı taraf");
 function celmeSahne(g) {
   const r = R(g), id = rk(g), nm = rkAd(id), k = SIRA.slice().sort((a, b) => guc(g, a) - 8 * !r.d[a].y - (guc(g, b) - 8 * !r.d[b].y))[r.d.divan.y ? 0 : Math.floor(Math.random() * 2)], G = GUC[k], w = kisi(g, k); r.cel = (r.cel || 0) + 1;
   const vur = (g, n, a) => { const d = R(g).d[k]; d.b = clamp(d.b + n, -30, 30); R(g).rk = clamp(R(g).rk + a, 0, 100); };
-  const L = [_t`Bostancıbaşı akşam karanlığında geldi: "${nm} üç gündür aynı kapıya gidiyor, hünkârım. ${G.ad()} ile oturup kalkıyor. Giderken keseli, dönerken kesesiz."`, _t`Sofrada bir mektup düştü eline. Mühür ${nm} adına. İçinde tek cümle: "Bu çocuk bir yıl dayanmaz, yanımda durun." Mektup ${G.ad()} için yazılmış.`, _t`Bir hizmetkâr fısıldadı: "${nm} dün gece ${G.ad()} için sofra kurmuş. Sizin adınız geçince gülmüşler."`];
+  const L = [_t`Bostancıbaşı akşam karanlığında geldi: "${nm} üç gündür aynı kapıya gidiyor, hünkârım. ${icAd(k)} ile oturup kalkıyor. Giderken keseli, dönerken kesesiz."`, _t`Sofrada bir mektup düştü eline. Mühür ${nm} adına. İçinde tek cümle: "Bu çocuk bir yıl dayanmaz, yanımda durun." Mektup ${icAd(k)} için yazılmış.`, _t`Bir hizmetkâr fısıldadı: "${nm} dün gece ${icAd(k)} için sofra kurmuş. Sizin adınız geçince gülmüşler."`];
   return { bg: "gece", t: _t`Karşı taraf adam çeliyor`, who: ["bostanci", ...(id ? [id] : [])], tam: 1, acil: 1, oz: 1, taraf: k, x: L[r.cel % 3], adv: [["bostanci", _t("Kese keseyi yener, söz de sözü. Ama geç kalan ikisini de kaybeder.")]], ch: [
-    { t: _t`Sofranı kur, ${G.ad()} için kendin konuş`, chance: clamp(0.25 + T(g, G.huy) / 150 + (guc(g, k) - 40) / 200, 0.12, 0.88), huy: G.huy, fx: (g, ok) => { grow(g, G.huy, 0.5); if (ok) { vur(g, 7, -6); return _t("Gece uzun sürdü. Kalkarken hepsi senin elini öptü, onun değil. Kesesi yanına kâr kaldı."); } vur(g, -9, 3); return _t("Kibarca dinlediler. Ama gözleri kapıdaydı; bir yere geç kalıyor gibiydiler."); } },
+    { t: _t`Sofranı kur, ${icAd(k)} için kendin konuş`, chance: clamp(0.25 + T(g, G.huy) / 150 + (guc(g, k) - 40) / 200, 0.12, 0.88), huy: G.huy, fx: (g, ok) => { grow(g, G.huy, 0.5); if (ok) { vur(g, 7, -6); return _t("Gece uzun sürdü. Kalkarken hepsi senin elini öptü, onun değil. Kesesi yanına kâr kaldı."); } vur(g, -9, 3); return _t("Kibarca dinlediler. Ama gözleri kapıdaydı; bir yere geç kalıyor gibiydiler."); } },
     { t: _t("Daha ağır bir kese yolla"), cost: 13, fx: g => { vur(g, 3, -2); g.court.rusvet = clamp(g.court.rusvet + 2, 0, 100); return _t("Kese gitti, sofra dağıldı. Bugünlük. Herkes artık senin de kese verdiğini biliyor."); } },
     { t: _t("Mektubun peşine düş, yüzüne vur"), chance: clamp(0.2 + T(g, "gozlem") / 140, 0.12, 0.85), huy: "gozlem", fx: (g, ok) => { grow(g, "gozlem", 0.6); if (ok) { vur(g, 6, -14); fx.pres(g, 3); return _t`Divanda mektubu önüne koydun ve hiçbir şey söylemedin. ${nm} okudu, rengi gitti. O gün kimse onun yanına oturmadı.`; } vur(g, -5, 5); return _t`${nm} gülümsedi: "Benim mührümü çalan çok, hünkârım." Kanıtın yoktu. Divan bunu gördü.`; } },
-    { t: _t("Görmezden gel"), fx: g => { vur(g, -12, 6); return _t`Bir hafta sonra ${G.ad()} selamını biraz daha geç aldı.`; } }] };
+    { t: _t("Görmezden gel"), fx: g => { vur(g, -12, 6); return _t`Bir hafta sonra ${icAd(k)} selamını biraz daha geç aldı.`; } }] };
 }
 function fermanSahne(g) {
   const nm = rkAd(rk(g)), n = yanSay(g), L = [_t("Bir eyaletten fermanın geri geldi. Üstünde tek satır: \"Bu emri kim verdi?\" Altında senin mührün duruyor."), _t("Divanda bir emir verdin, kâtip yazmadı. Kalemini kurutur gibi yaptı. Odadaki herkes senin ne yapacağına bakıyor."), _t("İki kadı aynı günde aynı davaya ayrı hüküm vermiş. Biri senin fermanına bakmış, öteki karşı tarafın mektubuna.")];
@@ -199,7 +201,7 @@ function tahtGitti(g, x) {
 }
 function ayakSahne(g) {
   const r = R(g), id = rk(g), nm = rkAd(id), n = yanSay(g), son = r.hal >= 1, s = sadr(g), kayip = (g, x) => { const r = R(g); if (r.hal++ >= 1) return tahtGitti(g, x); r.rk = 62; g.court.nizam = clamp(g.court.nizam - 8, 0, 100); fx.pres(g, -10); fx.gold(g, -40); fx.unrest(g, 0.06, 10); return x + "\n\n" + _t("Hazinenin kapısı kırıldı, iki konak yandı. Sabah olunca kalabalık çekildi ama kapıda bir kâğıt bıraktılar: \"Bir dahaki sefere yalnız gelmeyiz.\""); };
-  return { bg: "gece", t: _t("Ayak divanı"), who: ["yeniceri", ...(id ? [id] : [])], tam: 1, acil: 1, oz: 1, x: _t`Gece yarısı meşaleler avluyu doldurdu. Kalabalığın önünde ${nm}, elinde bir liste. "Hünkâr çıksın!" diye bağırıyorlar. Seni ayakta, kapının önünde istiyorlar.` + "\n\n" + (n ? _t`Arkana baktın: ${SIRA.filter(k => r.d[k].y).map(k => GUC[k].ad()).join(", ")} yanında.` : _t("Arkana baktın: kimse yok.")) + (son ? "\n\n" + _t("Bu ikinci. Listenin sonunda bir fetva için boş yer bırakmışlar.") : ""),
+  return { bg: "gece", t: _t("Ayak divanı"), who: ["yeniceri", ...(id ? [id] : [])], tam: 1, acil: 1, oz: 1, x: _t`Gece yarısı meşaleler avluyu doldurdu. Kalabalığın önünde ${nm}, elinde bir liste. "Hünkâr çıksın!" diye bağırıyorlar. Seni ayakta, kapının önünde istiyorlar.` + "\n\n" + (n ? _t`Arkana baktın: ${SIRA.filter(k => r.d[k].y).map(icAd).join(", ")} yanında.` : _t("Arkana baktın: kimse yok.")) + (son ? "\n\n" + _t("Bu ikinci. Listenin sonunda bir fetva için boş yer bırakmışlar.") : ""),
     adv: [["bostanci", son ? _t("Bu kez kapıyı tutamayız, hünkârım. Ya onları bölün ya da…") : _t("Yanımızda daha çok adam olsaydı bu kapı hiç çalınmazdı, hünkârım.")]], ch: [
       { t: _t("Kapıya çık, yüzlerine konuş"), chance: clamp(0.1 + n * 0.2 + T(g, "cesaret") / 350 + T(g, "ikna") / 500, 0.1, 0.92), huy: "cesaret", fx: (g, ok) => { if (ok) { const r = R(g); r.rk = 38; r.hal = 0; fx.pres(g, 10); grow(g, "cesaret", 2); return _t`Merdivenin başında durdun. "Liste kimin?" diye sordun. Kimse cevap vermedi. "Kimin?" Kalabalık ${nm} ile arasında bir adım boşluk bıraktı. O boşluk yetti.`; } return kayip(g, _t("Sözün ilk taşla kesildi. Bostancılar seni içeri çekti.")); } },
       { t: _t`İstediklerini ver: ${PASHAS[s] ? PASHAS[s].short : _t("sadrazam")} gitsin`, fx: g => { const r = R(g); if (PASHAS[s]) dismiss(g, s); r.d.divan.y = 0; r.d.divan.b = -14; r.rk = 55; fx.pres(g, -8); return _t("Mührü tepsiyle dışarı yolladın. Avlu boşaldı. Ertesi gün divanda kimse gözünün içine bakmadı; sırada kim var, onu düşünüyorlardı."); } },
