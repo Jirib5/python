@@ -1,5 +1,6 @@
 // Ok atma mini oyunu: nişangâh salınır, rüzgâr sürükler; dokun ya da boşluğa bas, oku bırak.
 import { _t } from "./i18n.js";
+import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint, shade } from "./art.js";
 import { drawTraining, target } from "./art2.js";
@@ -20,7 +21,8 @@ export const ARCH_LV = [
 ];
 
 export function archery(cv, { skill = 10, m = 720, arrows = 5, wind: windMul = 1, onShot, level = 1, title = "" } = {}) {
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { done = true; cancelAnimationFrame(raf); cv.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("keydown", onKey, true); window.removeEventListener("keyup", onKeyUp, true); });
     R.hold = true;
     document.querySelectorAll("#toasts > *").forEach(e => e.remove());   // bildirimler puan şeridini örtmesin
     const L = ARCH_LV[level] || ARCH_LV[1];

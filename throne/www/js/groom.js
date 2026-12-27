@@ -8,6 +8,7 @@
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { ek } from "./ek.js";
+import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawFlat } from "./flat.js";
@@ -160,7 +161,8 @@ export function groomHorse(cv, o = {}) {
     if (near && near !== h && !near.done) say(_t("Önce parlayan toynak."), "#CDB894");
   }
 
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { cleanup(); });
     R.hold = true; document.body.classList.add("mg-yazisiz");
     st.t0 = performance.now() / 1000;
     say(STEPS[0].tip, "#E8C27A");

@@ -1,6 +1,7 @@
 // Kılıç düellosu: zırhlı sipahi kılıcını kaldırır; alttaki çubukta çizgi kayar.
 // Çizgi altın kritik bölgedeyken dokun ya da boşluğa bas: karşı vuruş. Kenar bölge: savuşturma. Iska: darbe yersin.
 import { _t } from "./i18n.js";
+import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { drawTraining } from "./art2.js";
@@ -13,7 +14,8 @@ const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 720, look, foeHp = 5, lives = 3, onEvent } = {}) {
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { done = true; cancelAnimationFrame(raf); cv.removeEventListener("pointerdown", onPointer); window.removeEventListener("keydown", onKey, true); });
     R.hold = true;
     const st = { foe: foeHp, me: lives, round: 0, crits: 0, parries: 0, hits: 0 };
     let raf = 0, done = false, phase = "intro", t0 = performance.now(), res = null, line = 0, dir = 1;

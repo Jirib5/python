@@ -4,6 +4,7 @@
 // Sağ taraf (ya da yukarı ok) atlar: engelin önündeki yeşil şeritte basarsan temiz atlarsın.
 // Yağmurlu ve karlı havada zemin kaygandır: atlama şeridi daralır, düşmek kolaylaşır.
 import { _t, isEN, ord } from "./i18n.js";
+import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { sky, hills } from "./flat.js";
@@ -45,7 +46,8 @@ export function horseRace(cv, o) {
   const az = azHareket();
   let raf = 0, last = performance.now();
 
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { cancelAnimationFrame(raf); cleanup(); });
     R.hold = true;
     const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(st.t - q.at) < 1)) return; st.msgs.push({ text, col, big, at: st.t }); };
     const yakin = () => rivals.filter(r => r.fin == null && r.down <= 0).sort((a, b) => Math.abs(a.pos - me.pos) - Math.abs(b.pos - me.pos))[0];

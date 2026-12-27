@@ -6,6 +6,7 @@ import { ek, bas } from "./ek.js";
 import { C, CHAR, TRAITS, MOODS, PLACES } from "./config.js";
 import { hurryRate, isPremium } from "./premium.js";
 import { simgeSvg } from "./simge.js";
+import { oyunuBirak } from "./birak.js";
 import { S, R, hooks, mod, dayIndex, dayPart, isBetween, journal, flag, setFlag, counter, addCounter, hasTagToday, tahtta } from "./state.js";
 import {
   perform, setLoc, changeRel, mood, isKnown, meet, availableNow, placeNow, addFatigue, growTrait,
@@ -1168,6 +1169,7 @@ export function openScene(id) {
 }
 
 export function closeScene() {
+  oyunuBirak();
   dialogReset();
   const sc = R.scene;
   R.scene = null;

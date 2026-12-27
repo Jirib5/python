@@ -728,7 +728,7 @@ html.saltanat #toasts .toast{border-radius:14px!important}
 #davam{position:fixed;inset:0;z-index:70;overflow:hidden;background:#1a0a12;color:var(--cream);touch-action:manipulation}#davam canvas{position:absolute;inset:0;width:100%;height:100%}
 #davam .dv-u{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:8px;display:flex;align-items:center;gap:8px;z-index:2}#davam h2{flex:1;margin:0;font:600 24px/1.1 var(--serif);color:var(--gold-hi);text-shadow:0 2px 8px #000}
 #davam .dv-u button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 13px;border:0;border-radius:22px;background:rgba(20,5,10,.78);box-shadow:inset 0 0 0 1px rgba(232,194,122,.4);color:var(--gold-hi);font:600 16px var(--serif);cursor:pointer}#davam .dv-u button[hidden]{display:none}#davam .dv-u .sm{width:18px;height:18px}
-#davam .dv-k{position:absolute;top:20%;bottom:16%;width:30%;border:0;background:none;cursor:pointer}#davam .dv-k.pa{left:5%}#davam .dv-k.pb{right:5%}#davam button:focus-visible{outline:2px solid #ffe2a0}
+#davam .dv-k:disabled{cursor:default}#davam .dv-k{position:absolute;top:20%;bottom:16%;width:30%;border:0;background:none;cursor:pointer}#davam .dv-k.pa{left:5%}#davam .dv-k.pb{right:5%}#davam button:focus-visible{outline:2px solid #ffe2a0}
 #davam .dv-s{position:absolute;left:33%;right:33%;top:19%;margin:0;padding:10px 14px;border-radius:15px;background:#f6ead0;color:#2c1610;font:600 18px/1.25 var(--serif);box-shadow:0 6px 18px rgba(0,0,0,.45);display:none;pointer-events:none}#davam .dv-s b{display:block;font-size:14px;color:#8a2a2a}#davam[data-kim=a] .dv-s.pa,#davam[data-kim=b] .dv-s.pb{display:block}
 #davam .dv-s:before{content:"";position:absolute;top:22px;border:8px solid transparent}#davam .dv-s.pa:before{left:-15px;border-right-color:#f6ead0}#davam .dv-s.pb:before{right:-15px;border-left-color:#f6ead0}
 #davam .dv-i{position:absolute;left:32%;right:32%;bottom:72px;margin:0;text-align:center;font:600 16px/1.25 var(--serif);text-shadow:0 1px 4px #000,0 0 3px #000}
@@ -805,3 +805,19 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:auto!im
 @media (orientation:portrait) and (max-width:640px){.saltanat .pn-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(50% - 4px),1fr));gap:6px}.saltanat .pn-strip>:is(.pn-stat,.pn-ring){min-width:0;max-width:none;width:auto;box-sizing:border-box}
 .saltanat .pn-strip .pn-ring{grid-template-columns:36px minmax(0,1fr);justify-items:start;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:21px;background:rgba(0,0,0,.28)}.saltanat .pn-strip .pn-ring small{text-align:left}
 .saltanat .pn-strip .pn-rg{width:36px;height:36px}.saltanat .pn-strip .pn-rg i{display:none}.saltanat .pn-strip .pn-rg b{position:relative;bottom:auto;font-size:13px}}
+/* büyük ekran: saltanatta da yazı ve düğmeler ekranla büyür (resimler ve harita kendi ölçüsünde) */
+@media (min-width:1500px) and (min-height:820px){
+html.saltanat{--bz:1.18;--su:calc(64px*var(--bz) + var(--st,0px));--sn:calc(98px*var(--bz) + var(--sl,0px));--syw:calc(300px*var(--bz));--sek:58px}
+html.saltanat :is(.im-r,#rw-sayfa>.bl-c,#rw-sayfa>.bl-k,.today>.cards,.sd-dp,.rn-b,#rw-side,#toasts .toast,.rwc-panel,.rwi-bar,.rwt-info,.rwt-acts,.isl-s>*,.isl-p>*,#modal.rwm:not(:has(canvas:not(#rh-cv)))>.box){zoom:var(--bz)}
+html.saltanat #rw-ust{height:calc(var(--su)/var(--bz));zoom:var(--bz)}html.saltanat #rw-avlu button{font-size:19px}
+html.saltanat #realm.rw-palace .rn-b{max-height:78px}
+html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74px*var(--bz) + var(--st,0px))!important}}
+@media (min-width:1800px) and (min-height:940px){html.saltanat{--bz:1.32}}
+@media (min-width:2400px) and (min-height:1300px){html.saltanat{--bz:1.7;--sek:72px}html.saltanat #rw-avlu button{font-size:24px}}
+/* geniş ekranda yapı kartları daralmasın: yazı tek sütun kelime kelime inmesin */
+@media (min-width:900px){.pn-pjs{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}}
+/* dik telefonda şerit yoksa ⓘ düğmesi son sekmenin üstüne binmesin */
+@media (orientation:portrait) and (max-width:640px){#modal.rwm .pn:has(>.pn-hub>.pn-tabs>.pn-tab:first-child:not(.on)):has(>.pn-strip>.pn-info)>.pn-hub>.pn-tabs{padding-right:30px;box-sizing:border-box}}
+.rwc-sor i{flex:none;width:20px}
+/* uzun sonuç yazısında "Tamam" ekranın altında kesilmesin: tek düğme hep görünür */
+#rw-court .rwc-ch:has(>.b:only-child){position:sticky;bottom:0;z-index:2;padding:10px 0 6px;background:linear-gradient(rgba(30,12,10,0),#1e0c0a 26%);box-shadow:0 30px 0 #1e0c0a}#rw-court .rwc-ch>.b:only-child{text-align:center;justify-content:center}

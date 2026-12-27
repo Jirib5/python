@@ -3,6 +3,7 @@
 // Çobanın keçisine ya da yoldan geçen köylüye ok atma: puan ve itibar götürür.
 // Sonuç bir Promise ile döner: { score, bag, bad, shots, hits, best }.
 import { _t, isEN } from "./i18n.js";
+import { birakilir } from "./birak.js";
 import { R, hooks } from "./state.js";
 import { paint } from "./art.js";
 import { H as H0 } from "./flat.js";
@@ -32,7 +33,8 @@ export const GAME = {
 
 export function hunt(cv, { skill = 10, arrows = 14, secs = 40, zemin = null, ust = null, yoldas = null } = {}) {
   // zemin/ust: başka bir av yeri çizdirir. yoldas: { ad, ciz } yanındaki kişi; sonda çıkan geyiğe o da nişan alır
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { cancelAnimationFrame(raf); cv.removeEventListener("pointerdown", onDown); });
     R.hold = true;
     const lifeMul = 1 + Math.min(0.6, skill / 90);          // gözü keskin olana av biraz daha uzun görünür
     const t0 = performance.now();

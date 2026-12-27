@@ -6,6 +6,7 @@
 //   tam anında = ciridi havada yakalarsın (2 puan), biraz önce/sonra = eğilip savuşturursun,
 //   kaçırırsan = vurulursun (rakibe 1 puan).
 import { _t, isEN } from "./i18n.js";
+import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
 import { sky, hills } from "./flat.js";
@@ -34,7 +35,8 @@ export function ciritGame(cv, o) {
   const az = azHareket(), parla = tur => { st.par = performance.now(); st.parT = tur; };
   let raf = 0, last = performance.now();
 
-  return new Promise(resolve => {
+  return new Promise(coz => {
+    const resolve = birakilir(coz, () => { cancelAnimationFrame(raf); cleanup(); });
     R.hold = true;
     const sn = () => performance.now() / 1000;   // yazılar gerçek saatle söner: tur değişince st.t sıfırlanıyordu
     const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(sn() - q.at) < 1)) return; st.msgs.push({ text, col, big, at: sn() }); };

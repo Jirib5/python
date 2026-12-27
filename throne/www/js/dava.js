@@ -35,7 +35,7 @@ export function davaAc(s, g, done) {
     const iz = izOlc(g), r = resolveChoice(g, s, c); izYaz(g, s, c, iz); O.son = c; O.sonAt = performance.now();
     if (c.dava === "kadi") return kapat(r);
     const iyi = c.dava === cs.truth, orta = c.dava === "m"; sound(iyi ? "tamam" : orta ? "wood" : "bozgun"); O.bak[cs.truth] = -99;
-    k.classList.add("bitti"); k.querySelector("h2").textContent = orta ? _t("İki taraf da razı oldu") : iyi ? _t("Doğru gördün!") : _t("Yanıldın…");
+    k.classList.add("bitti"); k.querySelectorAll(".dv-k").forEach(b => { b.disabled = true; }); k.querySelector("h2").textContent = orta ? _t("İki taraf da razı oldu") : iyi ? _t("Doğru gördün!") : _t("Yanıldın…");
     k.querySelector(".dv-i").textContent = ilkCumle(cs.truth === "a" ? cs.pa : cs.pb);
     k.querySelector(".dv-a").innerHTML = `<button type="button" class="b main" data-dv="tamam">${esc(_t("Tamam"))}</button>`; k.querySelector(".dv-a button").focus(); O.r = r;
   };
