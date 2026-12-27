@@ -191,7 +191,8 @@ function tuncBas(c, x, y, t, gece) {
   c.restore();
 }
 function drawRoom(ctx, w, h, t, vv) {
-  const s = vv ? vv.s : Math.min(w / RW, h / RH); VW = vv || { s, ox: (w - RW * s) / 2, oy: (h - RH * s) / 2 };
+  const s = vv ? vv.s : h > w ? Math.max(Math.min(w / RW, h / RH), Math.min(w / 650, h * 0.62 / RH)) : Math.min(w / RW, h / RH);   // dik telefonda oda yaklaşır: taht, rahle ve sandık görünür, kapılar alttaki düğmelerde
+  VW = vv || { s, ox: (w - RW * s) / 2, oy: (h - RH * s) / 2 };
   const c = ctx, g = T.g, dip = Math.max(RH, (h - VW.oy) / s), kk = (dip - 520) / 120, K = g.c.osm, mev = [11, 0, 1].includes(g.m) ? 0 : g.m < 5 ? 1 : g.m < 8 ? 2 : 3;
   const AK0 = aksamKat(DK), AK = { a: Math.round(AK0.a * 20) / 20, g: Math.round(AK0.g * 20) / 20 }, dert = Math.min(9, Math.round(Math.max(0, K.unrest - 0.12) * 26)), dolu = Math.round(k01(K.gold / 4000) * 45) / 45, sir = g.court && g.court.sirlar ? g.court.sirlar.length : -1;
   katman(ODA, ctx, w, h, [s, VW.ox, VW.oy, mev, AK.a, AK.g, dert, dolu, sir].join(), k => odaSabit(k, w, h, { s, mev, AK, dip, kk, K, dert, dolu, sir }));

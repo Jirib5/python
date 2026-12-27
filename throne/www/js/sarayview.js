@@ -67,12 +67,8 @@ export function osmFlag(c, x, y, s, t, pole = true) {
   for (let i = 0; i <= n; i++) c.lineTo(x + W * i / n, y + wv(i));
   for (let i = n; i >= 0; i--) c.lineTo(x + W * i / n, y + H + wv(i));
   c.closePath(); c.fill();
-  const cx = x + W * 0.42, cy = y + H * 0.5 + wv(4), r = H * 0.28;
-  c.fillStyle = "#fff"; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
-  c.fillStyle = "#c0262e"; c.beginPath(); c.arc(cx + r * 0.3, cy, r * 0.82, 0, TAU); c.fill();
-  c.fillStyle = "#fff"; c.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.16 : r * 0.38; c.lineTo(cx + r * 0.95 + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-  c.closePath(); c.fill();
+  // o devrin sancağı: üç hilal, yıldız yok (yıldız 18. yüzyılın sonunda gelir)
+  c.fillStyle = "#fff4d8"; for (const [u, v] of [[0.3, 0.3], [0.3, 0.72], [0.68, 0.51]]) { const cx = x + W * u, cy = y + H * v + wv(u * n), r = H * 0.17; c.beginPath(); c.arc(cx, cy, r, 0.6, TAU - 0.6); c.arc(cx + r * 0.36, cy, r * 0.78, TAU - 0.72, 0.72, true); c.fill(); }
 }
 // Osmanlı kadırgası: alçak uzun gövde, iki kıvrık uç, kürekler gövdenin içinden (kürek deliklerinden) suya iner,
 // iki direkte latin yelken, kıçta köşk ve sancak
