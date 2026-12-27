@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-27, sürüm 2.69.1 (funny-archimedes; lucid-dirac 2.66.1 alındı).
+Son güncelleme: 2026-12-27, sürüm 2.70.0 (funny-archimedes; lucid-dirac 2.66.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.70.0 (funny-archimedes): `cifttik.js` (main.js'te ilk import): 320 ms içindeki ikinci dokunuşu paralı düğmede ve yeni açılan katmanda keser. Kendiliğinden başlayan oyunlar `callout.js` `sahneBos(sc, f)` ile açılır (yeni oyun eklenince aynısını kullan; doğrudan `setTimeout` yazma). `dokun.js` `kenar` oda resmini dik ekranda tavana ve zemine uzatır. Dik tablet düzeni ve bildirim yerleri `oyunlar.css` sonunda; telefon çevrilince açık sekme main.js'te yeniden çizilir.
 - 2.69.1 (funny-archimedes): `birak.js`: `#art` üstünde oynanan her küçük oyun `birakilir(resolve, dur)` ile başlar, `closeScene` `oyunuBirak()` çağırır (yeni oyun eklenince aynısını kullan). `oyunlar.css` sonunda 1500px üstü için `--bz` büyütmesi; saltanata yeni sayfa kapsayıcısı eklenirse `:is(...)` listesine yaz. `osmFlag` üç hilal.
 - 2.69.0 (funny-archimedes): Taraf kurma (`taraf.js` beş güç `GUC`, emir kilitleri `KUDRET`, karşı taraf; `tarafsayfa.js` taht salonu sayfası; kayıt `g.court` içinde), İngilizcede cümle içi güç adı `icAd`. Giriş sesleri `giris.js` (`YER`, `SAYFA`; yeni yer ya da sayfa eklenince buraya bir satır), ses modelleri `kapises.js`. `akici.js` yavaş telefon kademesini üç gün hatırlar; ayakta duran kişiler `seyrek` ile az çizilir.
 - 2.68.1 (funny-archimedes): Fırsat kartlarının eksik dört resmi (`karofirsat.js`; yeni fırsat eklenince buraya resim de ekle), `num1` bin üstünü binlik ayırıcıyla yazar.

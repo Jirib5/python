@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
@@ -192,7 +192,7 @@ const zemin = (c, w, h, t, n) => { const N = GECE[n], g = c.createLinearGradient
 function sonArt(c, w, h, t) { zemin(c, w, h, t, 2); const s = h * 0.34, x = w * 0.66; isik(c, x, h * 0.5, s * 2.4, 0.4, "214,230,255"); yol(c, "#c4cede", [[x - s * 0.5, h * 0.6], [x - s * 0.9, h], [x + s * 0.9, h], [x + s * 0.5, h * 0.6]]); kurtYuz(c, x, h * 0.5 + Math.sin(t * 1.6) * 2, s, 0, ["#b6c0d2", "#e2e8f2", "#ffffff"], "120,210,255"); cizgi(c, "#8a2a34", s * 0.08, [[x - s * 0.4, h * 0.5 + s * 0.52], [x, h * 0.5 + s * 0.64], [x + s * 0.4, h * 0.5 + s * 0.52]]); drawTalker(c, w * 0.24, h * 1.08, h, "sen", { expr: "mutlu", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
 function cagriArt(c, w, h, t) { const n = K() && !K().bitti ? Math.min(2, K().n) : 0; zemin(c, w, h, t, n); if (n === 1) suvari(c, w * 0.5, h * 0.95, h * 0.34, t * 9, 1, 0.2); else if (n === 2) kurtYuz(c, w * 0.5, h * 0.56, h * 0.4, 0, ["#b6c0d2", "#e2e8f2", "#ffffff"], "120,210,255"); else { kurtKos(c, w * 0.3, h * 0.94, h * 0.3, t * 9, 1, "#0e1018"); kurtKos(c, w * 0.66, h * 0.98, h * 0.38, t * 9 + 2, 1, "#14161f"); } }
 async function oyna(sc) { const s = await gece(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kurt Boğazı"), minutes: 60, kind: "bedensel", mental: -3, physical: 4, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kurt) { R.kurt = 0; if (kurtVar()) setTimeout(() => R.scene && !kurtOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kurt) { R.kurt = 0; if (kurtVar()) sahneBos(sc, () => !kurtOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !kurtVar() ? null : { sir: K() && K().bitti ? null : ["kurt", K() && K().n], text: K() && K().bitti ? _t("Gece dörtnala koş") : "★ " + (K() && K().n === 2 ? _t("Ak Kurt'u bul") : K() && K().n ? _t("Maskeli süvarinin peşine düş") : _t("Gece Kurt Boğazı'nı geç")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // gece bir kez haber ver; bittikten sonra susar

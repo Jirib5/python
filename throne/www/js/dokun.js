@@ -103,6 +103,15 @@ export const sahneYer = (cv, e) => { const r = cv.getBoundingClientRect(), s = M
 // ============================================================ tam ekran oda
 let kok = null, bit = null;
 export const odaOn = () => !!kok;
+// dik telefonda resmin üstü ve altı kapkara kalmaz: tavan yukarı, döşeme aşağı doğru karararak uzar (tavanın rengi ortadan alınır: yandaki kuleler göğe uzamasın)
+const SR = document.createElement("canvas"); SR.width = 24; SR.height = 1;
+function kenar(c, cv, q, m, u) {
+  const alt = m.y + H * m.s, bos = m.h - alt, r = SR.getContext("2d", { willReadFrequently: false }); if (m.y < 6) return;
+  for (const [sy, y, h, k0, k1, x0, en] of [[m.y + 2, 0, m.y + 1, 0.9, 0, 0.44, 0.12], [alt - 4, alt - 1, bos + 1, 0, 0.9, 0, 1]]) {
+    r.clearRect(0, 0, 24, 1); r.drawImage(cv, Math.round(cv.width * x0), Math.round(sy * q), Math.round(cv.width * en), 1, 0, 0, 24, 1); c.imageSmoothingEnabled = true; c.globalAlpha = u; c.drawImage(SR, 0.5, 0, 23, 1, 0, y, m.w, h); c.globalAlpha = 1;
+    const G = c.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, `rgba(20,6,10,${k0})`); G.addColorStop(1, `rgba(20,6,10,${k1})`); c.fillStyle = G; c.fillRect(0, y, m.w, h);
+  }
+}
 export function odaKapat() { if (kok) { const k = kok, f = bit; kok = bit = null; k.remove(); if (f) f(); } }
 export function odaGez(g, id, sirda, bitince) {
   odaKapat(); bit = bitince || null; const L = HALLS.filter(h => O[h.id]); let i = Math.max(0, L.findIndex(h => h.id === id));
@@ -123,6 +132,7 @@ export function odaGez(g, id, sirda, bitince) {
     if (kok !== el) return; requestAnimationFrame(dongu); const m = olcu(), q = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(m.w * q) || cv.height !== Math.round(m.h * q)) { cv.width = Math.round(m.w * q); cv.height = Math.round(m.h * q); }
     const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = "#14060a"; c.fillRect(0, 0, m.w, m.h); const u = azHareket() ? 1 : cik(k01((now - t0) / 420));
     c.save(); c.globalAlpha = u; c.translate(m.x, m.y); c.beginPath(); c.rect(0, 0, W * m.s, H * m.s); c.clip(); daireCiz(c, W * m.s, H * m.s, now / 1000, L[i].id, null, now, g); c.restore();
+    kenar(c, cv, q, m, u);
   };
   yaz(); requestAnimationFrame(dongu); el.querySelector(".od-x").focus(); sound("kapi");
 }

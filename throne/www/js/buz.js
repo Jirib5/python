@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
 import { person } from "./life.js";
@@ -174,7 +174,7 @@ function sonu(k) {
   ] }));
 }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Buzun altı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.buz) { R.buz = 0; if (buzVar()) setTimeout(() => R.scene && !buzOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.buz) { R.buz = 0; if (buzVar()) sahneBos(sc, () => !buzOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "bahce" || !buzVar() ? null : { text: "★ " + (K() && K().n ? _t("Donmuş havuza yine git") : _t("Buzun altındaki ışığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // akşam bir kez haber verir

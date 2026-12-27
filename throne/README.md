@@ -23,6 +23,18 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.70.0: Aynı anda dokununca çıkan hatalar
+
+- **Çift dokunma:** Paralı bir düğmeye hızlıca iki kez basınca iki üç kat para gidiyordu (Hafiye, Fırın, Kızak, Tüfek, Ambar, Bahşiş gibi). Artık bir kez ödeniyor; ikinci dokunuş yeni açılan sahnede yanlışlıkla cevap da seçmiyor.
+- **Üst üste açılan oyunlar:** "Sandığa git" gibi kendiliğinden başlayan 18 oyun, açık bir pencerenin ya da başka bir oyunun üstüne binmiyor; sırasını bekliyor.
+- **Enderun:** Okul sayfasında arka arkaya basınca çıkan hata düzeldi.
+- **Siyah kalan resimler:** Bir pencerenin arkasında açılan sayfaların resmi artık çiziliyor.
+- **Dik telefon:** Saray odalarının resmi tavanıyla ve zeminiyle ekranı dolduruyor.
+- **Dik tablet:** Şehzadenin haritası üstte ve geniş; Bugün, Görevler, Çarşı, Aile ve Özellikler sayfaları ekrana göre büyüdü.
+- **Telefonu çevirince:** Özellikler sayfasındaki şehzade resmi yassı kalmıyor.
+- **Bildirimler:** Yatay küçük telefonda "bunu hatırlayacak" yazısının, dik telefonda alt düğmelerin üstüne binmiyor.
+- **Çarşı yazıları:** Satın alınan at için "ahırına getirildi", atlı ulak için "kapıda hazır bekliyor" yazıyor; çağırılan hizmetlere "heybene kondu" denmiyor.
+
 ## 2.69.1: Büyük ekran, dik telefon ve takılan küçük oyun düzeltmeleri
 
 - **Büyük ekranda büyük yazılar:** Bilgisayar ve televizyon ekranında padişahlığın bütün sayfaları büyüdü; mimarlar sayfasındaki kartlar okunuyor.

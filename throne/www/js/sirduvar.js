@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, counter, save } from "
 import { growTrait, addFatigue, changeRel, fatherAway, minuteListeners, cagriDinle } from "./sim.js";
 import { earn, playerLook, swordPower } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { EXTRA_LOOKS } from "./court.js";
@@ -230,7 +230,7 @@ function gelisArt(c, w, h, t) {   // yatak odası, sönmekte olan mum, duvarda u
   c.fillStyle = "#efe0bc"; c.fillRect(w * 0.24 - 8, h * 0.68, 16, h * 0.22); oval(c, "#a8782a", w * 0.24, h * 0.9, 32, 8); oval(c, "#ffd27a", w * 0.24 + Math.sin(t * 21) * 3, h * 0.62, 6, 14 * f);
 }
 async function bak(sc) { const r = await duvarAc("duvar"); if (!r || !r.bag) return sc.menu(); const o = await sc.run({ title: _t("Sır duvarı"), minutes: 10, kind: "zihinsel", mental: 1, physical: 0, traits: {} }); sc.after(tamam() ? _t("Bütün ipler tek adama vardı: Mühürdar.\n\nBu gece uyuma. Kılıcını yastığının altına koy.") : _t("Perdeyi çektin. İpler karanlıkta da gerili duruyor."), o); }
-sceneExtras.push((sc, yer) => { if (yer === "oda" && R.duvar) { R.duvar = 0; if (baskinVar()) setTimeout(() => R.scene && !duvarOn() && hesap(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "oda" && R.duvar) { R.duvar = 0; if (baskinVar()) sahneBos(sc, () => !duvarOn() && hesap(sc)); } return null; });
 sceneExtras.push((sc, yer) => { if (yer !== "oda" || !duvarVar()) return null; if (baskinVar()) return { text: "★ " + _t("Kılıcını al, Mühürdar'ı bekle"), fn: () => hesap(sc) }; const b = bagli(); return { text: (olur().some(i => !b.includes(i)) ? "★ " : "") + _t("Perdenin ardındaki sır duvarına bak"), fn: () => bak(sc) }; });
 // siyah yüzüğü taktıysan: beş günde bir kuzgun, saraydan bir sır getirir
 const KUZGUN = [

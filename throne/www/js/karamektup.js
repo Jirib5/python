@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
 import { clamp } from "./util.js";
@@ -166,7 +166,7 @@ function sonu(k) {
   ] }));
 }
 async function ac(sc) { soylendi = dayIndex(); const s = await oku(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kara mühürlü mektup"), minutes: 10, kind: "zihinsel", mental: 1, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "oda" && R.kara) { R.kara = 0; if (karaVar()) setTimeout(() => R.scene && !acik && ac(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "oda" && R.kara) { R.kara = 0; if (karaVar()) sahneBos(sc, () => !acik && ac(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !karaVar() ? null : { text: "★ " + _t("Kara mühürlü mektubu aç"), fn: () => ac(sc) });
 let soylendi = -1;
 cagriDinle(() => {   // günde bir kez haber verir

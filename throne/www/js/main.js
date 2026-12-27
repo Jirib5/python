@@ -1,4 +1,5 @@
 // Giriş noktası: olayları bağlar, döngüyü başlatır.
+import "./cifttik.js";   // ilk sırada: öbür dinleyicilerden önce bağlanır
 import { yerDokun, yerOyna, yerSakla } from "./yerdokun.js";
 import { _t, DATE_LOC, isEN, applyStatic } from "./i18n.js";
 import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, slotData, deleteSlot, tahtta } from "./state.js";
@@ -89,7 +90,7 @@ import { titre, titrerMi } from "./titresim.js";
 import { VERSION, princeName } from "./config.js";
 import { kelimeKur, kelimeListe } from "./kelime.js";
 import "./shop.js";
-import { buy, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
+import { buy, buyBlock, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
@@ -198,7 +199,7 @@ const ACTIONS = {
   buy(id) {
     const it = ITEM[id];
     modal(it.name, it.info + _t("\n\nFiyatı ") + it.price + _t(" akçe. Satın alınsın mı?"), [
-      { text: _t("Satın al"), main: true, fn: () => { if (buy(id)) { toast(it.name + _t(" heybene kondu.")); R.html = {}; render(); } } },
+      { text: _t("Satın al"), main: true, fn: () => { const ned = buyBlock(it); if (buy(id)) { if (it.kind !== "service") toast(it.name + (it.kind === "horse" ? _t(" ahırına getirildi.") : id === "ulak" ? _t(" kapıda hazır bekliyor.") : _t(" heybene kondu."))); } else if (ned) toast(ned); R.html = {}; render(); } },
       { text: _t("Vazgeç"), small: true },
     ]);
   },
@@ -629,6 +630,8 @@ hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = fals
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
 setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }), 0);
 window.addEventListener("resize", drawTitle);
+// Telefon çevrilince açık sekmenin resimleri yeni boyda yeniden çizilir (eski boyda kalıp yassı görünüyordu)
+let cevZ = 0; window.addEventListener("resize", () => { clearTimeout(cevZ); cevZ = setTimeout(() => { if (!S || !$("title").hidden || tahtta() || R.scene) return; R.html[R.tab] = ""; render(); }, 180); });
 // bildirimler üst çubuğun (Zihin/Beden/Sağlık) hemen altında başlar; çubuk iki satıra inse de üstüne binmez
 const hdrH = () => { const t = document.getElementById("top"); if (t) document.documentElement.style.setProperty("--hdr", Math.round(t.getBoundingClientRect().bottom) + "px"); };
 window.addEventListener("resize", hdrH); hdrH();

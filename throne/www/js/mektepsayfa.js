@@ -163,7 +163,7 @@ export const mektepTut = () => !!(U.el && U.el.mov);
 export const mektepBirak = () => { U.el = null; U.soz = null; };
 export const mektepSec = id => { if (U.m && kafMi(U.m.g)) { U.ksec = id; return; } U.sec = id; };
 export function mektepOldu(k, p, d) {   // p: oğlanın işlemden önceki hâli
-  if (k === "sina") return; if (k === "al") { U.sec = p; U.ksec = null; const q = ensureEnd(U.m.g).pupils.find(a => a.id === p); if (q) U.at["a" + p] = performance.now(); return de(200, 176, _t("Bu kapıdan ağlayarak girdim. Gülerek çıkacağım!")); }
+  if (k === "sina") return; if (k === "al") { U.sec = p; U.ksec = null; const q = U.m && ensureEnd(U.m.g).pupils.find(a => a.id === p); if (q) U.at["a" + p] = performance.now(); return de(200, 176, _t("Bu kapıdan ağlayarak girdim. Gülerek çıkacağım!")); }
   if (k === "ihsan") { U.at.ihsan = performance.now(); return; } const Y = U.yer[p.id] || [200, 230, 60]; U.sec = p.id; if (k === "aferin") U.at["a" + p.id] = performance.now(); if (!document.getElementById("nd-cv")) return;
   if (k === "cikar") { U.sec = null; U.git = { t: performance.now(), x: U.at["k" + p.id] ? U.at["k" + p.id].x : Y[0], y: U.at["k" + p.id] ? U.at["k" + p.id].y : Y[1], g: giysi(p) }; return; }
   const s = k === "aferin" ? _t("Sağ olun, hünkârım!") : k === "has" ? _t("Hünkârım… Bu şerefi unutmam!") : { kalem: _t("Mürekkebi hazırlıyorum!"), kilic: _t("Nihayet kılıç!"), deniz: _t("Kaptan olacağım!") }[d]; de(clamp(k === "foc" ? YER[d][0] : Y[0], 90, 310), (k === "foc" ? YER[d][1] : Y[1]) - 80, s);

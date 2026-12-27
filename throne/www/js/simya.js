@@ -8,7 +8,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { person } from "./life.js";
 import { ME } from "./sehzadeler.js";
@@ -117,7 +117,7 @@ function sonu(k) {
   ] }));
 }
 async function ac(sc) { const s = await gir(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kayıp Kırmızı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.simya) { R.simya = 0; if (simyaVar()) setTimeout(() => R.scene && !acik && ac(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.simya) { R.simya = 0; if (simyaVar()) sahneBos(sc, () => !acik && ac(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !simyaVar() ? null : { sir: ["simya", K() && K().n], text: "★ " + (K() && K().n ? _t("Boya ocağına yine in") : _t("Eski külhandaki renkli ışığa bak")), fn: () => ac(sc) });
 let soylendi = -1;
 cagriDinle(() => {   // gece bir kez haber verir

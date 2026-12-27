@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
@@ -196,7 +196,7 @@ function cagriArt(c, w, h, t) {   // yatağın altı: sandık ve aralığından 
   oda(c, w, h); c.fillStyle = "#5a1a24"; c.fillRect(0, 0, w, h * 0.34); c.fillStyle = "#c8963e"; c.fillRect(0, h * 0.33, w, h * 0.025); for (let i = 0; i < 24; i++) cizgi(c, "#c8963e", 2, [[(i + 0.5) * w / 24, h * 0.35], [(i + 0.5) * w / 24 + Math.sin(t * 2 + i) * 2, h * 0.43]]); const s = h * 0.42, x = w / 2, y = h * 0.86, u = 0.55 + 0.45 * Math.sin(t * 2.2); isik(c, x, y - s * 0.55, s * 2, 0.5 * u, "255,120,60"); c.fillStyle = "#4a2818"; c.fillRect(x - s * 0.8, y - s * 0.55, s * 1.6, s * 0.55); c.fillStyle = "#5e3420"; c.beginPath(); c.moveTo(x - s * 0.84, y - s * 0.58); c.quadraticCurveTo(x, y - s * 1.12, x + s * 0.84, y - s * 0.58); c.fill(); c.fillStyle = `rgba(255,190,90,${0.6 + 0.4 * u})`; c.fillRect(x - s * 0.8, y - s * 0.6, s * 1.6, s * 0.05); c.fillStyle = "#d8a848"; for (const k of [-0.62, 0.62]) c.fillRect(x + k * s - s * 0.05, y - s * 0.72, s * 0.1, s * 0.72); oval(c, "#d8a848", x, y - s * 0.42, s * 0.14); oval(c, "#1a0c0a", x, y - s * 0.42, s * 0.05, s * 0.07); if ((K() || { n: 0 }).n > 1) for (const k of [-1, 1]) { isik(c, w * 0.16 + k * 9, h * 0.62, 14, 0.7 * u, "255,60,40"); oval(c, "#ff6a48", w * 0.16 + k * 9, h * 0.62, 3.2); }
 }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Sır sandığı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "oda" && R.sandik) { R.sandik = 0; if (sandikVar()) setTimeout(() => R.scene && !sandikOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "oda" && R.sandik) { R.sandik = 0; if (sandikVar()) sahneBos(sc, () => !sandikOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !sandikVar() ? null : { text: "★ " + (K() && K().n ? _t("Sandığın sıradaki kilidini aç") : _t("Yatağın altındaki sandığı aç")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // günde bir kez haber verir

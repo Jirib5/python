@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { changeRel, growTrait, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { hayvan } from "./yaban.js";
@@ -168,7 +168,7 @@ function sonu(k) {
 function sonArt(c, w, h, t) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#141028"); g.addColorStop(1, "#4a3a5e"); c.fillStyle = g; c.fillRect(0, 0, w, h); oval(c, "#e8dcea", w * 0.7, h * 0.36, h * 0.24); isik(c, w * 0.7, h * 0.36, h * 0.8, 0.4, "220,190,230"); kuzgun(c, w * 0.7, h * (0.44 + 0.02 * Math.sin(t * 2)), h * 0.4, t * 1000, -1, true); drawTalker(c, w * 0.24, h * 1.08, h * 1.0, "sen", { expr: "supheli", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
 function cagriArt(c, w, h, t) { const n = K() && !K().bitti ? Math.min(2, K().n) : K() ? 0 : 0, D = UCUS[n], g = c.createLinearGradient(0, 0, 0, h); D.gok.forEach((r, i) => g.addColorStop(i / 2, r)); c.fillStyle = g; c.fillRect(0, 0, w, h); isik(c, w * 0.7, h * 0.4, h * 0.9, 0.7, D.gotik ? "220,190,230" : "255,240,190"); castle(c, w * 0.22, h * 0.98, h * 0.5, t); if (n === 2) kuzgun(c, w * 0.62, h * 0.45, h * 0.42, t * 1000, 1, true); else sahinCiz(c, w * 0.62, h * (0.5 + 0.03 * Math.sin(t * 1.7)), h * 0.5, Math.sin(t * 3) * 0.6, 0, Math.sin(t * 0.9) * 0.2, 0); }
 async function oyna(sc) { const s = await in1(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Şahinin gözü"), minutes: 45, kind: "sakin", mental: -4, physical: 2, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.sahin) { R.sahin = 0; if (sahinVar()) setTimeout(() => R.scene && !sahinOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "bahce" && R.sahin) { R.sahin = 0; if (sahinVar()) sahneBos(sc, () => !sahinOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "bahce" || !sahinVar() ? null : { text: (K() && K().bitti ? "" : "★ ") + (K() && K().bitti ? _t("Şahinini uçur") : K() && K().n === 2 ? _t("Şahinle kuzgunu bekle") : K() && K().n ? _t("Şahini ava uçur") : _t("Ağaçtaki yaralı şahine yaklaş")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // öğleden sonra bir kez haber ver; bittikten sonra susar

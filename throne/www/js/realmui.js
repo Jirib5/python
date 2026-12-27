@@ -351,6 +351,8 @@ function endMontage() {
   startPlay(true);
 }
 // ============================================================ döngü
+// pencere açıkken sayfa resmi durur; ama hiç çizilmemiş yeni resim arkada kapkara kalmasın diye bir kez çizilir
+const cizilir = c => $("modal").hidden || (c.width === 300 && c.height === 150);
 function fit(c) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
   const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
@@ -382,24 +384,24 @@ function loop(now) {
   if (U.mode === "play") {
     if (now - (U.sonCiz || 0) < (yavasKademe() ? 44 : 29) && sakin(now)) return ayBitti(now);   // kimse dokunmuyorsa saniyede 30 kare
     U.sonCiz = now;
-    if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && $("modal").hidden, sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
+    if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && cizilir(dc), sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
       if (sira !== true) { const [ctx, w, h] = fit(cv()); drawPalaceNow(ctx, w, h, t, now); } if (oda && sira !== false) { const [c2, w2, h2] = fit(dc); daireCiz(c2, w2, h2, t, dc.dataset.d, U.tepki && U.tepki.id === dc.dataset.d ? U.tepki : null, now, G); } return; }
     palaceTick(now);
-    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, an: anOldu, akis: FLOW.on && !flowBlocked(), dk: U.anim ? GUN1 : saatDk() }); }
-    const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
-    for (const [id, sk, fn] of [["tf-cv", "tophane", tophaneCiz], ["ot-cv", "otag", otagCiz], ["vk-cv", "vaka", vakaCiz], ["az-cv", "arz", arzCiz], ["kz-cv", "kazi", kaziCiz], ["kul-cv", "kul", kulCiz], ["esr-cv", "eser", eserCiz], ["tr-cv", "taraf", tarafCiz]]) { const k = U.sek === sk && document.getElementById(id); if (k && $("modal").hidden && G.court) { const [ctx, w, h] = fit(k); fn(k, ctx, w, h, t, G, act); } }
-    const vl = document.getElementById("vl-cv"); if (vl && U.sek === "eyalet" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(vl); valiCiz(vl, ctx, w, h, t, G, act); }
-    const tc = document.getElementById("ts-cv"); if (tc && U.sek === "tersane" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(tc); tersaneCiz(tc, ctx, w, h, t, G, act); }
-    const nd = document.getElementById("nd-cv"); if (nd && U.sek === "enderun" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(nd); mektepCiz(nd, ctx, w, h, t, G, act); }
-    const hs = document.getElementById("hs-cv"); if (hs && U.sek === "halk" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(hs); halkCiz(hs, ctx, w, h, t, G, act); }
-    const ey = document.getElementById("ey-cv"); if (ey && U.sek === "elci" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ey); elciCiz(ey, ctx, w, h, t, G, act); }
-    const am = document.getElementById("am-cv"); if (am && U.sek === "ambar" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(am); ambarCiz(am, ctx, w, h, t, G, act); }
-    const gz = document.getElementById("cz-cv"); if (gz && U.sek === "ist" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(gz); gizliCiz(gz, ctx, w, h, t, G, act); }
-    const kb = document.getElementById("kb-cv"); if (kb && U.sek === "divan" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(kb); kubbeCiz(kb, ctx, w, h, t, G, act); }
-    const kl = document.getElementById("kl-cv"); if (kl && U.sek === "ocak" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(kl); kislaCiz(kl, ctx, w, h, t, G, act); }
-    const il = document.getElementById("isl-cv"); if (il && U.sek === "isler" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(il); islerCiz(ctx, w, h, t, G); }
-    const ks = document.getElementById("ks-cv"); if (ks && U.sek === "hazine" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(ks); kasaCiz(ks, ctx, w, h, t, G, act); }
-    const al = document.getElementById("al-cv"); if (al && U.sek === "harem" && $("modal").hidden && G.court) { const [ctx, w, h] = fit(al); aileCiz(al, ctx, w, h, t, G, act); }
+    const hc = document.getElementById("sd-hero"); if (hc && U.sek === "bugun" && cizilir(hc) && G.court) { const [ctx, w, h] = fit(hc); sahneCiz(hc, ctx, w, h, t, G, { ac: odaAc, is: sahneIs, an: anOldu, akis: FLOW.on && !flowBlocked(), dk: U.anim ? GUN1 : saatDk() }); }
+    const ic = document.getElementById("im-cv"); if (ic && U.sek === "imar" && cizilir(ic) && G.court) { const [ctx, w, h] = fit(ic); imarCiz(ic, ctx, w, h, t, G, act); }
+    for (const [id, sk, fn] of [["tf-cv", "tophane", tophaneCiz], ["ot-cv", "otag", otagCiz], ["vk-cv", "vaka", vakaCiz], ["az-cv", "arz", arzCiz], ["kz-cv", "kazi", kaziCiz], ["kul-cv", "kul", kulCiz], ["esr-cv", "eser", eserCiz], ["tr-cv", "taraf", tarafCiz]]) { const k = U.sek === sk && document.getElementById(id); if (k && cizilir(k) && G.court) { const [ctx, w, h] = fit(k); fn(k, ctx, w, h, t, G, act); } }
+    const vl = document.getElementById("vl-cv"); if (vl && U.sek === "eyalet" && cizilir(vl) && G.court) { const [ctx, w, h] = fit(vl); valiCiz(vl, ctx, w, h, t, G, act); }
+    const tc = document.getElementById("ts-cv"); if (tc && U.sek === "tersane" && cizilir(tc) && G.court) { const [ctx, w, h] = fit(tc); tersaneCiz(tc, ctx, w, h, t, G, act); }
+    const nd = document.getElementById("nd-cv"); if (nd && U.sek === "enderun" && cizilir(nd) && G.court) { const [ctx, w, h] = fit(nd); mektepCiz(nd, ctx, w, h, t, G, act); }
+    const hs = document.getElementById("hs-cv"); if (hs && U.sek === "halk" && cizilir(hs) && G.court) { const [ctx, w, h] = fit(hs); halkCiz(hs, ctx, w, h, t, G, act); }
+    const ey = document.getElementById("ey-cv"); if (ey && U.sek === "elci" && cizilir(ey) && G.court) { const [ctx, w, h] = fit(ey); elciCiz(ey, ctx, w, h, t, G, act); }
+    const am = document.getElementById("am-cv"); if (am && U.sek === "ambar" && cizilir(am) && G.court) { const [ctx, w, h] = fit(am); ambarCiz(am, ctx, w, h, t, G, act); }
+    const gz = document.getElementById("cz-cv"); if (gz && U.sek === "ist" && cizilir(gz) && G.court) { const [ctx, w, h] = fit(gz); gizliCiz(gz, ctx, w, h, t, G, act); }
+    const kb = document.getElementById("kb-cv"); if (kb && U.sek === "divan" && cizilir(kb) && G.court) { const [ctx, w, h] = fit(kb); kubbeCiz(kb, ctx, w, h, t, G, act); }
+    const kl = document.getElementById("kl-cv"); if (kl && U.sek === "ocak" && cizilir(kl) && G.court) { const [ctx, w, h] = fit(kl); kislaCiz(kl, ctx, w, h, t, G, act); }
+    const il = document.getElementById("isl-cv"); if (il && U.sek === "isler" && cizilir(il) && G.court) { const [ctx, w, h] = fit(il); islerCiz(ctx, w, h, t, G); }
+    const ks = document.getElementById("ks-cv"); if (ks && U.sek === "hazine" && cizilir(ks) && G.court) { const [ctx, w, h] = fit(ks); kasaCiz(ks, ctx, w, h, t, G, act); }
+    const al = document.getElementById("al-cv"); if (al && U.sek === "harem" && cizilir(al) && G.court) { const [ctx, w, h] = fit(al); aileCiz(al, ctx, w, h, t, G, act); }
     ayBitti(now); return;
   }
   const [ctx, w, h] = fit(cv());

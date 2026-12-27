@@ -6,7 +6,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { changeRel, growTrait, cagriDinle } from "./sim.js";
 import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx, tone } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { person } from "./life.js";
@@ -175,7 +175,7 @@ function sonu(k) {
 function sonArt(c, w, h, t) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050818"); g.addColorStop(1, "#33306a"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) oval(c, `rgba(255,255,255,${0.3 + 0.6 * Math.abs(Math.sin(t + i))})`, has(i) * w, has(i + 90) * h * 0.85, h * 0.004 * (1 + has(i + 7))); const X = w * 0.74, Y = h * 0.34; for (let i = 0; i < 8; i++) { c.strokeStyle = `rgba(190,215,255,${0.05 + 0.025 * i})`; c.lineWidth = h * 0.11 * (1 - i / 9); c.lineCap = "round"; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X - w * 0.12, Y - h * 0.16, X - w * 0.34, Y - h * (0.24 + 0.01 * Math.sin(t * 3 + i))); c.stroke(); } isik(c, X, Y, h * 0.32, 0.95, "214,232,255"); oval(c, "#fff", X, Y, h * 0.03); drawTalker(c, w * 0.27, h * 1.08, h * 1.02, "hoca", { expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
 function cagriArt(c, w, h, t) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050818"); g.addColorStop(1, "#33306a"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 80; i++) oval(c, `rgba(255,255,255,${0.25 + 0.6 * Math.abs(Math.sin(t * 0.8 + i))})`, has(i) * w, has(i + 90) * h * 0.85, h * 0.004 * (1 + has(i + 7))); const n = Math.min(3, G() ? G().n : 0), K = SEKIL[GECE[n].s[0]], u = h * 0.62, P = K.p.map(([a, b]) => [w * 0.64 + (a - 0.5) * u * 1.15, h * 0.42 + (b - 0.5) * u]); P.don = 0; const a = 0.6 + 0.4 * Math.sin(t * 1.3); govde(c, K, P, u, a, t); K.e.forEach(([i, j]) => { c.strokeStyle = `rgba(255,236,190,${0.5 + 0.4 * a})`; c.lineWidth = h * 0.009; c.beginPath(); c.moveTo(...P[i]); c.lineTo(...P[j]); c.stroke(); }); P.forEach(p => { isik(c, ...p, h * 0.06, 0.8); oval(c, "#fff", ...p, h * 0.012); }); person(c, w * 0.22, h * 0.99, h * 0.66, { act: "talk", robe: "#3a5a44", hat: "sarik", beard: "#d8d4cc", beardLen: 0.9, dir: 1, t, seed: 3, armTo: [0.5, -0.9] }); }
 async function oyna(sc) { const s = await in1(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Yıldızname"), minutes: 40, kind: "sakin", mental: -3, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gok) { R.gok = 0; if (gokVar()) setTimeout(() => R.scene && !gokOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gok) { R.gok = 0; if (gokVar()) sahneBos(sc, () => !gokOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !gokVar() ? null : { sir: ["yildizname", G() && G().n], text: "★ " + (G() && G().n ? _t("Hocayla göğü okumaya devam et") : _t("Hoca göğe ne bakıyor? Yanına git")), fn: () => oyna(sc) });
 
 // ---- ertesi gün: kehanet çıkar

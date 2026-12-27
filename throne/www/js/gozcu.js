@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
 import { drawTalker } from "./talker.js";
@@ -131,7 +131,7 @@ function kuleArt(c, w, h, t) { const g = c.createLinearGradient(0, 0, 0, h); g.a
 function sonArt(c, w, h, t) { kuleArt(c, w, h, t); baykus(c, w * 0.5, h * 1.12, h * 1.1, t, 1, { goz: 0.35, kalp: 1 }); drawTalker(c, w * 0.79, h * 1.08, h, "sen", { look: YAKUB, expr: "mutlu", exprT: 9, t, seed: 5, talk: 0, dir: -1 }); drawTalker(c, w * 0.21, h * 1.08, h, "sen", { expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
 function cagriArt(c, w, h, t) { kuleArt(c, w, h, t); const u = Math.sin(t * 0.8); baykus(c, w * 0.5, h * 1.08, h * 1.12, t, clamp(u * 2.2, -1, 1), { goz: k01(u * 2) }); }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Demir Gözcü"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gozcu) { R.gozcu = 0; if (gozcuVar()) setTimeout(() => R.scene && !gozcuOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.gozcu) { R.gozcu = 0; if (gozcuVar()) sahneBos(sc, () => !gozcuOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !gozcuVar() ? null : { sir: ["gozcu", K() && K().n], text: "★ " + (K() && K().n ? _t("Saat kulesine yine çık") : _t("Saat kulesindeki ışığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // gece bir kez haber verir

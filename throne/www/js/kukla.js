@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.j
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn, playerLook } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
 import { drawTalker } from "./talker.js";
@@ -171,7 +171,7 @@ export const kuklaPoz = t => poz(t * 0.5)[1];
 function arabaArt(c, w, h, t) { sahne(c, w, h, t); const P = poz(t); [["asci", 0.3], ["kiz", 0.5], ["muhafiz", 0.7]].forEach(([a, x], i) => { const s = h * (i === 1 ? 0.62 : 0.56), X = w * x, Y = h * 0.96; for (const e of ["bas", "elL", "elR"]) ciz1(c, i === 1 ? "#ffd860" : "#ece0d0", 1.6, [[X + P[i][e].x * s * 0.6, -4], [X + P[i][e].x * s, Y + P[i][e].y * s]]); kuklaCiz(c, X, Y, s, P[i], a, { kizgin: i !== 1, cene: i === 1 ? 0 : Math.max(0, Math.sin(t * 5 + i)) * 0.6 }); }); perde(c, w, h, t, 1); }
 function sonArt(c, w, h, t) { sahne(c, w, h, t); const P = poz(t * 0.7)[1], s = h * 0.62; for (const e of ["bas", "elL", "elR"]) ciz1(c, "#ffd860", 1.8, [[w * 0.5 + P[e].x * s * 0.6, -4], [w * 0.5 + P[e].x * s, h * 0.98 + P[e].y * s]]); kuklaCiz(c, w * 0.5, h * 0.98, s, P, "kiz"); perde(c, w, h, t, 1); drawTalker(c, w * 0.8, h * 1.08, h * 0.96, "zehra", { look: ZEHRA, expr: "mutlu", exprT: 9, t, seed: 5, talk: 0, dir: -1 }); drawTalker(c, w * 0.2, h * 1.08, h * 0.96, "sen", { look: playerLook(), expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kuklacı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kukla) { R.kukla = 0; if (kuklaVar()) setTimeout(() => R.scene && !kuklaOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "avlu" && R.kukla) { R.kukla = 0; if (kuklaVar()) sahneBos(sc, () => !kuklaOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "avlu" || !kuklaVar() ? null : { sir: ["kukla", K() && K().n], text: "★ " + (K() && K().n ? _t("Kukla arabasına yine git") : _t("Sahipsiz arabaya yaklaş")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // gece bir kez haber verir

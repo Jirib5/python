@@ -824,3 +824,16 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
 /* saray rehberi: liste yapışık ve kendi içinde kayar, açıklama hep yanında kalır */
 @media (min-width:641px){.rh-b.adim>.rh-l,.rh-b.dert>.rh-l{position:sticky;top:6px;align-content:start;max-height:calc((100dvh - var(--su,64px))/var(--bz,1) - 24px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}}
 @media (min-width:641px) and (max-height:500px){.rh-d{padding-right:44px}}
+/* 2.70: yatay telefonda "bunu hatırlayacak" işareti dururken bildirimler onun üstünde durur */
+@media (orientation: landscape) and (max-height: 520px) { html:not(.realm-on) body:has(.iz:not(.resimde)):has(#scene:not([hidden])) #toasts#toasts#toasts#toasts { top: auto !important; bottom: calc(70px + var(--sb, 0px)) !important; } }
+/* 2.70: "bu ay yapıldı" gibi nedenler telefonda alt menüyü örtmez; o dururken bildirimler bir sıra yukarıda durur */
+@media (orientation: portrait) { html.saltanat:has(#rw-nav) #neden { bottom: calc(var(--nb, 0px) + 12px); }
+  html.saltanat body:has(#neden.in) #toasts#toasts { bottom: calc(var(--nb, 0px) + 78px) !important; } }
+/* 2.70: dik tablette şehzade sayfaları ekranı doldurur: harita üstte ve geniş, kartlar ve yazılar büyük */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1099px) and (min-height: 1000px) {
+  .today-l .hero { aspect-ratio: 16 / 10; }
+  #bugun-cards, .crs, .hnr-p, .hnr-s, #s-gorev > *, #s-aile > * { zoom: 1.2; }
+  .mapwrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .mappanel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+}
+@media (orientation: portrait) { .pgv-iki > div + div { margin-top: 12px; } }

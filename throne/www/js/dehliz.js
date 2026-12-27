@@ -7,7 +7,7 @@ import { S, R, hooks, journal, dayIndex, addCounter, save } from "./state.js";
 import { changeRel, growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
-import { callout, calloutOpen } from "./callout.js";
+import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { ates } from "./flat.js";
@@ -187,7 +187,7 @@ const DERVIS = { full: true, plume: false, robe: "#4a4456", hat: "takke", beard:
 function sonArt(c, w, h, t) { c.fillStyle = "#120c0e"; c.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) kemer(c, i % 2 ? "#241a1a" : "#1c1416", w * (i + 0.5) / 5, h, w * 0.09, h * 0.95); isik(c, w * 0.3, h * 0.42, Math.max(w, h) * 0.6, 0.6 + 0.05 * Math.sin(t * 8)); c.fillStyle = "#6e6454"; c.beginPath(); c.roundRect(w * 0.12, h * 0.16, w * 0.3, h * 0.84, h * 0.05); c.fill(); c.fillStyle = "#a89a80"; c.beginPath(); c.roundRect(w * 0.13, h * 0.18, w * 0.28, h * 0.84, h * 0.05); c.fill(); for (let i = 0; i < 6; i++) { c.strokeStyle = "rgba(50,38,28,.8)"; c.lineWidth = Math.max(1.2, h * 0.012); c.beginPath(); for (let k = 0; k <= 30; k++) c.lineTo(w * (0.16 + 0.22 * k / 30), h * (0.4 + i * 0.09) + Math.sin(k * 1.5 + i * 4) * h * 0.012); c.stroke(); } yildiz(c, "#c9a24a", w * 0.27, h * 0.28, h * 0.035); drawTalker(c, w * 0.7, h * 1.08, h * 1.02, "sen", { look: DERVIS, expr: "dusunceli", exprT: 9, t, seed: 5, talk: 0, dir: -1 }); ates(c, w * 0.5, h * 0.9, h * 0.1, h * 0.26, t); }
 function cagriArt(c, w, h, t) { c.fillStyle = "#1a100c"; c.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) for (let i = 0; i < 26; i++) { const x = w * i / 26, k = (i * 7 + r * 5) % 5; if (x > w * 0.36 && x < w * 0.64) continue; c.fillStyle = ["#6a2028", "#2f4a3c", "#2a3f63", "#8a6426", "#4a3020"][k]; c.fillRect(x + 1, h * (0.05 + r * 0.25) + k * h * 0.008, w / 26 - 2, h * 0.19 - k * h * 0.008); } for (let r = 0; r < 4; r++) { c.fillStyle = "#3a2214"; c.fillRect(0, h * (0.24 + r * 0.25), w, h * 0.025); } c.fillStyle = "#2a1a12"; c.fillRect(w * 0.35, 0, w * 0.3, h); kemer(c, "#8d7a5e", w / 2, h, w * 0.13, h * 0.95); kemer(c, "#040205", w / 2, h, w * 0.115, h * 0.88); for (let i = 0; i < 5; i++) { c.fillStyle = `rgba(120,96,70,${0.5 - i * 0.09})`; c.fillRect(w * (0.4 + i * 0.014), h * (0.94 - i * 0.07), w * (0.2 - i * 0.028), h * 0.03); } const k = Math.sin(t * 0.9); if (k > -0.2) for (const s of [-1, 1]) { oval(c, `rgba(255,140,50,${k01(k + 0.2)})`, w / 2 + s * h * 0.045, h * 0.46, h * 0.018, h * 0.012); } isik(c, w * 0.16, h * 0.5, h * 0.6, 0.35 + 0.04 * Math.sin(t * 7)); }
 async function oyna(sc) { const s = await in1(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Kale altı"), minutes: 50, kind: "sakin", mental: 0, physical: 0, traits: {} }); sc.after(s, r); }
-sceneExtras.push((sc, yer) => { if (yer === "kutuphane" && R.dehliz) { R.dehliz = 0; if (dehlizVar()) setTimeout(() => R.scene && !dehlizOn() && oyna(sc), 350); } return null; });
+sceneExtras.push((sc, yer) => { if (yer === "kutuphane" && R.dehliz) { R.dehliz = 0; if (dehlizVar()) sahneBos(sc, () => !dehlizOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "kutuphane" || !dehlizVar() ? null : { text: "★ " + (D() && D().n ? _t("Rafın ardından dehlizlere in") : _t("Rafın ardındaki karanlığa bak")), fn: () => oyna(sc) });
 let soylendi = -1;
 cagriDinle(m => {   // ikindiden sonra bir kez haber ver
