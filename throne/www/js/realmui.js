@@ -164,7 +164,7 @@ import { bulAc } from "./bulucu.js";
 import { rehberAc, rehberGor, rehberBak } from "./sarayrehber.js";
 import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
-import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
+import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluResim, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
 import { evSay, EV_SAY, evOdul, evlerHtml, evlerCiz } from "./evan.js";
 import { avCiz, avSoz, avTut, avSay, AV_SAY, avOdul, avlarHtml, avlarCiz } from "./avluan.js";
@@ -742,7 +742,7 @@ function evOldu(ilk, hep) {
   if (hep) { sound("nareke"); logEv(G, _t("Aile odasındaki bütün anları yaşadın.")); toast(_t`Aile odasının ${EV_SAY} anı tamam! Ev şenlendi, altın +${evOdul(G)}`, 5200); } else toast(_t`Ailede yeni an: ${evSay(G)}/${EV_SAY}`);
 }
 function anlarModal() {
-  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }, { id: "ev", icon: "🏠", label: _t("Aile"), badge: `${evSay(G)}/${EV_SAY}`, html: evlerHtml(G) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G); evlerCiz($("modal"), G);
+  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }, { id: "ev", icon: "🏠", label: _t("Aile"), badge: `${evSay(G)}/${EV_SAY}`, html: evlerHtml(G) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G, avluResim); evlerCiz($("modal"), G);
 }
 function sahneIs(k, yanki) {
   if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;

@@ -839,3 +839,14 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
   .im .im-l { height: auto; aspect-ratio: 4 / 3; }   /* saltanat sayfalarının resmi tam görünür, üstü kesilmez */
 }
 @media (orientation: portrait) { .pgv-iki > div + div { margin-top: 12px; } }
+/* 2.71: dik tablette saray sayfası: avlular üstte bütün genişlikte (4:3), seçili yapı altında; avlu boyuna çekilip uzamaz */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1099px) and (min-height: 1000px) {
+  html.saltanat { --avb: min(calc((100vw - var(--sn) - 20px) * .86), calc(100dvh - var(--su) - var(--sek) - 250px)); }
+  html.saltanat #realm.rw-palace[data-sek="saray"] #rw-map { width: calc(100% - var(--sn) - 20px); height: var(--avb); }
+  html.saltanat #realm.rw-palace[data-sek="saray"] #rw-avlu { width: calc(100% - var(--sn) - 20px); }
+  html.saltanat #realm.rw-palace[data-sek="saray"] #rw-zoom { right: 22px; }
+  html.saltanat #realm #rw-sayfa.sd-saray { left: var(--sn); right: 0; width: auto; padding-left: 10px; top: calc(var(--su) + var(--sek) + var(--avb) + 12px); bottom: 0; }
+  html.saltanat #rw-sayfa .sd-dp { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 18px; align-content: start; }
+  html.saltanat #rw-sayfa .sd-dp > * { grid-column: 2; }
+  html.saltanat #rw-sayfa .sd-dp > .sd-dk { grid-column: 1; grid-row: 1 / span 9; }
+}

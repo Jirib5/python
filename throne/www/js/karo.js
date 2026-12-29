@@ -3,7 +3,7 @@
 import { kulResim } from "./kulsayfa.js";
 import { person, flicker } from "./life.js";
 import { castle, house, mosque, cypress, tree } from "./zengin.js";
-import { kadirga2 } from "./sarayart.js";
+import { kadirga as kadirga2 } from "./gemi.js";
 import { azHareket, k01, cik, yumusak, has as rnd } from "./canli.js";
 import { yavasKademe } from "./akici.js";
 import { sehirSirti } from "./sehirkaro.js";

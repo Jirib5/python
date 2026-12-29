@@ -11,8 +11,7 @@ import { SHIPS, SHIP, ensurePad, isYard, slipways, shipOrderCost, shipMonths, sh
 import { ensureDn, avgGov, KUR } from "./donanma.js";
 import { seasonOf } from "./mevsim.js";
 import { person, bubble } from "./life.js";
-import { kadirga2 } from "./sarayart.js";
-import { kalyon } from "./gemi.js";
+import { kadirga as kadirga2, kalyon } from "./gemi.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";

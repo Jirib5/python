@@ -13,7 +13,7 @@ import { archOf } from "./padisah.js";
 import { PROV } from "./world.js";
 import { person, bubble } from "./life.js";
 import { mosque, cypress, house } from "./zengin.js";
-import { kadirga2 } from "./sarayart.js";
+import { kadirga as kadirga2 } from "./gemi.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";

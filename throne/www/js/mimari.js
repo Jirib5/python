@@ -232,7 +232,10 @@ export function kubbe(c, x, y, r, o = {}) {   // kurşun kubbe: y kasnağın üs
   if (r > (o.ince || 4)) { c.strokeStyle = kr ? "rgba(120,134,152,.35)" : "rgba(38,46,58,.36)"; c.lineWidth = r * 0.018; for (const k of [-0.78, -0.5, -0.2, 0.12, 0.42, 0.72]) { c.beginPath(); c.moveTo(x + r * k, Y); c.quadraticCurveTo(x + r * k * 0.86, Y - h * 0.74, x, Y - h * 0.985); c.stroke(); } }
   kut(c, kr ? "#eef2f6" : koyu(L, 0.18), x - r * 1.06, y - r * 0.03, r * 2.12, r * 0.07); if (o.alem !== false) alem(c, x, Y - h, r * (o.al || 0.34));
 }
-export function alem(c, x, y, h) { const g = "#d8ac48"; cizgi(c, g, h * 0.09, [x, y + h * 0.05], [x, y - h * 0.72]); oval(c, g, x, y - h * 0.1, h * 0.12, h * 0.09); oval(c, "#f2d486", x, y - h * 0.34, h * 0.13, h * 0.14); oval(c, g, x, y - h * 0.55, h * 0.08, h * 0.07); c.strokeStyle = g; c.lineWidth = h * 0.085; c.beginPath(); c.arc(x, y - h * 0.86, h * 0.15, -0.8, PI + 0.8); c.stroke(); }
+export function alem(c, x, y, h) {   // tunç alem: küp, boğum, ağzı yukarı dönük hilal
+  const g = yatay(c, x - h * 0.16, x + h * 0.16, "#f6dd94", [0.4, "#dcb04a"], [1, "#8e6420"]); cizgi(c, "#c99a3a", h * 0.07, [x, y + h * 0.05], [x, y - h * 0.62]); oval(c, g, x, y - h * 0.1, h * 0.11, h * 0.08); oval(c, g, x, y - h * 0.32, h * 0.13, h * 0.14); oval(c, g, x, y - h * 0.52, h * 0.07, h * 0.06);
+  const Y = y - h * 0.79, r = h * 0.17; c.fillStyle = g; c.beginPath(); c.arc(x, Y, r, -PI / 2 + 0.62, -PI / 2 - 0.62 + TAU); c.arc(x, Y - r * 0.3, r * 0.76, -PI / 2 - 0.86 + TAU, -PI / 2 + 0.86, true); c.closePath(); c.fill();
+}
 export function minare(c, x, y, w, h, o = {}) {   // kesme taş minare: kürsü, pabuç, çokgen gövde, mukarnaslı şerefe, kurşun külah
   const s = o.renk || "#e3d6b8", g = (a, r = s) => yatay(c, x - a, x + a, koyu(r, 0.06), [0.3, acik(r, 0.45)], [0.6, r], [1, koyu(r, 0.42)]), gw = w * 0.34, top = y - h * 0.8, se = o.serefe || 1;
   kut(c, g(w / 2), x - w / 2, y - h * 0.2, w, h * 0.2); cokgen(c, g(w / 2), [[x - w / 2, y - h * 0.2], [x + w / 2, y - h * 0.2], [x + gw, y - h * 0.26], [x - gw, y - h * 0.26]]); kut(c, g(gw), x - gw, top, gw * 2, h * 0.54 + 0.2); c.strokeStyle = "rgba(90,70,44,.24)"; c.lineWidth = w * 0.03; c.beginPath(); for (const k of [-0.5, 0, 0.5]) { c.moveTo(x + gw * k, top); c.lineTo(x + gw * k, y - h * 0.26); } c.stroke();

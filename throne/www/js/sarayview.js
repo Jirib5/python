@@ -5,8 +5,7 @@ import { atliAsker } from "./atliasker.js";
 import { _t } from "./i18n.js";
 import { COUNTRIES } from "./world.js";
 import { person } from "./life.js";
-import { kadirga2 } from "./sarayart.js";
-import { kalyon } from "./gemi.js";
+import { kadirga as kadirga2, kalyon } from "./gemi.js";
 import { soldier, banner, galley } from "./worldmap.js";
 
 const TAU = Math.PI * 2;
