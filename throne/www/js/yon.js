@@ -26,7 +26,7 @@ function ac() {
   const o = D.ov = document.createElement("div"); o.id = "yon"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "yon-b");
   o.innerHTML = `<div class="yon-t" aria-hidden="true"><i></i></div><h2 id="yon-b"></h2><p></p><button type="button" class="b main" data-yon="ac"></button><button type="button" class="yon-g" data-yon="gec"></button><button type="button" class="yon-d" data-set="lang:${isEN ? "tr" : "en"}" lang="${isEN ? "tr" : "en"}">${isEN ? "Türkçe" : "English"}</button>`;
   o.querySelector("h2").textContent = _t("Telefonu yan çevir");
-  o.querySelector("p").textContent = _t("Empeira yatay ekranda oynanır. Oyun seni bekliyor.");
+  o.querySelector("p").textContent = _t("Emperia yatay ekranda oynanır. Oyun seni bekliyor.");
   const b = o.querySelector("[data-yon=ac]"); b.textContent = _t("Tam ekran yatay aç"); b.hidden = !tamEkranVar();
   o.querySelector("[data-yon=gec]").textContent = _t("Dik devam et");
   o.addEventListener("click", async e => {

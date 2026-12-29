@@ -1,4 +1,4 @@
-# Empeira
+# Emperia
 
 **Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
 
@@ -22,6 +22,11 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 2.70.1: oyunun adı Emperia
+
+- Oyunun adı artık **Emperia**: açılış, üst çubuk, sekme, ayarlar, Hakkında, Premium ve paylaşım yazısı (Türkçe ve İngilizce).
+- Kayıtlar, açılmış sonlar ve ayarlar aynen duruyor.
 
 ## 2.70.0: Aynı anda dokununca çıkan hatalar
 
@@ -560,7 +565,7 @@
 
 - **Dört ayrı şehzade:** Korkud, Ahmed, Orhan ve Yakub'un yüzü, kaftanı, sarığı ve duruşu ayrı. Seçme ekranında, odalarda, küçük oyunlarda ve tahtta hep kendi görünüşüyle.
 - **Herkesin kendi sözü:** her şehzadenin bir huyu var. Olaylarda, sohbetlerde, sofrada, babanın huzurunda, taht kavgasında ve padişahlığın on üç kararında yalnız ona özgü bir cevap çıkar; öbür cevaplar da durur.
-- **Oyunun kendi simgeleri:** telefonun emojileri yerine Empeira'nın çizimleri.
+- **Oyunun kendi simgeleri:** telefonun emojileri yerine Emperia'nın çizimleri.
 - **Eski kelimeler:** noktalı altı çizili kelimeye dokununca kısa açıklaması çıkar. Tam liste Ayarlar'da ve padişahlık menüsünde.
 - **Geçmişe dön:** bir karara dönünce öteki cevaplardan hangisini vereceğini artık sen seçersin.
 - **Savaş:** kanattan dolanan düşman önce dümdüz gelmiyor, okun gösterdiği yoldan gidiyor.
