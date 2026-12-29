@@ -2,7 +2,7 @@
 // omuz kalçadan geniş; bacaklar etekten seçilir (diz, baldır, mest). Kollar omuzdan gövdeyle tek parça iner (insan.js).
 // o.dir: -1 sola, 1 sağa döner (gövde de döner), 0 karşıya bakar · o.pose: "lap" (eller kucakta), "talk" (bir el göğüs hizasında, ağır ağır),
 // "read" (eller önündeki rahleye/işe uzanır), "sew" (elinde kasnak) · o.oturus: "bagdas" | "diz" | "dik" · o.el: "diz" | "kavus" | "kusak" | "tesbih" | "sakal"
-// o.hat: sarik | yasmak … · o.big: iri kavuk · o.kal: SAHNE.bos olsa da çizilir
+// o.tut: [[x, y], [x, y], solEl, sağEl]: iki elin gideceği yer (s birimi; (0, 0) oturduğu yerin ortası) · o.hat: sarik | yasmak … · o.big: iri kavuk · o.kal: SAHNE.bos olsa da çizilir
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas, dirsek } from "./insan.js";
 import { drawFace } from "./face.js";
@@ -101,7 +101,9 @@ export function seated(ctx, x, y, s, o = {}) {
   const el = o.el || (kadin ? "kavus" : dk1 ? "diz" : pose !== "lap" ? "diz" : h < 0.34 ? "diz" : h < 0.62 ? "kavus" : o.rank === "alim" || h > 0.86 ? "tesbih" : "kusak");
   const arm = (k, hx, hy, p = "rest", e) => { const J = k < 0 ? sL : sR, D = e ? [...e, hx, hy] : dirsek(...J, hx, hy, LU * (el === "kusak" && k < 0 && pose === "lap" ? 0.88 : 1), LF * (el === "kusak" && k < 0 && pose === "lap" ? 0.82 : 1), k); return kol(ctx, [...J, ...D], [P(OR), P(0.037), P(0.033)], { fill, line, lw, trim: iri ? serit : null, yen: o.yaka === "kol" ? o.yen : null, kolcak: o.yaka === "kol" ? "#5a3420" : null, des: o.des && s >= 110 ? o.des : null, desR: serit, fuse: sil, shade: s > 40, hand: { skin, len: P(0.122), pose: p, side: k, simple: s < 40 } }); };
   const dizEl = k => dk1 === k ? [DK[0] - k * P(0.004), DK[1] - P(0.026)] : otr === "diz" ? [kx[k] * 0.78 + k * P(0.012), P(-0.17)] : [kx[k] * 0.62 + k * P(0.012), P(-0.178)];
-  if (pose === "read" || pose === "sew") {
+  if (o.tut) {   // elleri belli bir yerde: kalem, kürek, çekiç, defter
+    arm(-1, P(o.tut[0][0]), P(o.tut[0][1]), o.tut[2] || "fist"); arm(1, P(o.tut[1][0]), P(o.tut[1][1]), o.tut[3] || "fist");
+  } else if (pose === "read" || pose === "sew") {
     const f = dir || 1, k = Math.sin(t * 1.1 + sd) * P(0.006);
     arm(-1, f * P(0.06) - P(0.055), P(-0.315) + k); arm(1, f * P(0.06) + P(0.055), P(-0.315) - k);
     if (pose === "sew") { ctx.strokeStyle = "#a8763a"; ctx.lineWidth = P(0.014); ctx.beginPath(); ctx.ellipse(f * P(0.06), P(-0.35), P(0.075), P(0.05), 0, 0, TAU); ctx.stroke(); E(ctx, "#f4ecd8", f * P(0.06), P(-0.35), P(0.065), P(0.042)); E(ctx, "#b8323a", f * P(0.05), P(-0.355), P(0.02), P(0.014)); }

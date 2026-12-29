@@ -30,6 +30,7 @@ export const RANK = {
 };
 // Oyuncunun kendisi: seçilen şehzadenin yüzü, sarığı ve üstündeki kaftan (sehzadeler.js). Bütün sahnelerde { ...ME, … } kullanılır.
 export { ME };
+const basTepe = (hat, hc, hr) => hc - hr * (hat === "takke" ? 1.42 : hat === "kulah" ? 2.1 : hat === "yasmak" ? 1.35 : 1.75);   // başta taşınan tablanın oturduğu yer: başlığın tepesi
 // Ayakta bir insan: omuzlu kaftan, iç entari, kuşak, dirsekli iki kol, eller, pabuçlar, yüz ve başlık.
 // o.act: stand | walk | talk | carry | bend · o.dir: 1 sağa, -1 sola · o.hat: sarik | bork | yasmak | takke | kavuk | none
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
@@ -115,7 +116,7 @@ function kisiCiz(ctx, x, y, s, o) {
   if (moving) {   // yandan: yakın kol gövdenin önünde, uzak kol arkasında; ikisi ters sallanır
     ax = NX; bx = FX; const k = o.run ? 0.75 : 0.5, f = o.run ? 1.35 : 0.26, far = o.armTo && o.armTo[0] > 0.17;
     const sal = Math.sin(ph * 2 - 0.5) * 0.004, A = yuk ? yuk.on && [yuk.on[0], yuk.on[1] + (yuk.yer === "kucak" ? sal : 0)] : o.asa ? [0.135, -0.5 + Math.cos(ph) * 0.012] : o.armTo && !far ? o.armTo : null, B = yuk ? yuk.ar && [yuk.ar[0], yuk.ar[1] + (yuk.yer === "kucak" ? sal : 0)] : o.backTo || (far ? o.armTo : null);
-    ea = A ? reach(ax, A, 0) : yuk ? pose(ax, 0.04 + walk * 0.06, 0.05) : o.act === "carry" ? pose(ax, 0.12, 1.1) : pose(ax, -walk * k + 0.04, f + Math.max(0, -walk) * 0.4);
+    ea = A && yuk && yuk.yer === "bas" ? dirsek(-ax, SY, -A[0] * s, basTepe(hat, hc, hr) + s * 0.042, LU, LF, 0).map((v, i) => i % 2 ? v : -v) : A ? reach(ax, A, 0) : yuk ? pose(ax, 0.04 + walk * 0.06, 0.05) : o.act === "carry" ? pose(ax, 0.12, 1.1) : pose(ax, -walk * k + 0.04, f + Math.max(0, -walk) * 0.4);
     eb = B ? reach(bx, B, 0) : pose(bx, walk * k + 0.04, f + Math.max(0, walk) * 0.4); if (o.act === "carry" || o.asa) pa = "fist"; if (yuk && yuk.ar) pb = "fist";
   } else {
     ax = KOL.x * s; bx = -KOL.x * s;
@@ -210,7 +211,7 @@ function kisiCiz(ctx, x, y, s, o) {
   } else if (hat === "yasmak") {
     basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: o.hotoz === false ? false : (o.hotoz || shadeHex(robe, 0.85)), lw: detail ? undefined : 0.6 });
   } else if (!(hat !== "sarik" && baslikCiz(ctx, hat, fx, hc, hr, bo))) halkBaslik(ctx, hat, fx, hc, hr, o);
-  if (yuk && yuk.yer === "bas") { const tepe = hc - hr * (hat === "takke" ? 1.42 : hat === "keceli" || hat === "dolama" ? 1.75 : hat === "kulah" ? 2.1 : hat === "yasmak" ? 1.35 : 1.75); yukCiz(ctx, s, o, "bas", [fx, tepe]); }
+  if (yuk && yuk.yer === "bas") yukCiz(ctx, s, o, "bas", [fx, basTepe(hat, hc, hr)]);
   if (o.plume && hat !== "bork" && hat !== "sarik" && hat !== "kavuk") { E(ctx, o.plume, fx + s * 0.035, hc - s * 0.2, s * 0.016, s * 0.055); E(ctx, "#E8C27A", fx + s * 0.035, hc - s * 0.15, s * 0.011, s * 0.011); }
   ctx.restore();   // baş
   if (yuk && yuk.yer === "bas") ust(() => arm(ax, ea, "fist", false, 1));   // tablayı başının yanından tutar

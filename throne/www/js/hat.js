@@ -1,13 +1,15 @@
 // Hat levhaları: duvardaki yazılar uydurma çizgi değil, o devirde gerçekten asılan sözlerdir. Kutuya sığdırıp ortalar.
 //   edeb  Edeb yâ Hû (selamlık kapısı)   ·   rabbi  Rabbi yessir velâ tuassir (mektepte derse bu duayla başlanır)
 //   adl   El-adlü esâsü'l-mülk (adalet mülkün temelidir)   ·   besmele  hediyelik levha
-export const HAT = { edeb: "ادب يا هو", rabbi: "ربّ يسّر ولا تعسّر", adl: "العدل أساس الملك", besmele: "بسم الله" };
+//   bab   Yâ müfettiha'l-ebvâb, iftah lenâ hayra'l-bâb (ey kapıları açan, bize hayırlı kapıyı aç: saray kapıları)   ·   mulk  El-mülkü lillâh (çini kuşaklarda yinelenir)
+export const HAT = { edeb: "ادب يا هو", rabbi: "ربّ يسّر ولا تعسّر", adl: "العدل أساس الملك", besmele: "بسم الله", bab: "يا مفتّح الأبواب افتح لنا خير الباب", mulk: "الملك لله" };
 const YAZI = '700 60px Amiri, "Noto Naskh Arabic", "Geeza Pro", "Scheherazade New", "Times New Roman", serif';
-const olcu = {}; let istendi = false;
+const olcu = {}, sonra = []; let istendi = false;
+export const hatSonra = f => { sonra.push(f); };   // yazı tipi inince: saklanmış resimler yeniden boyansın
 // x, y: kutunun ortası · en, boy: yazının sığacağı alan (sahne birimi)
 export function hat(c, ad, x, y, en, boy, renk = "#E8C27A") {
   const m = HAT[ad]; if (!m) return;
-  if (!istendi) { istendi = true; try { document.fonts.load(YAZI, m).then(() => { for (const k in olcu) delete olcu[k]; }, () => {}); } catch (e) { /* yazı tipi sonradan gelirse telefonunki kullanılır */ } }
+  if (!istendi) { istendi = true; try { document.fonts.load(YAZI, m).then(() => { for (const k in olcu) delete olcu[k]; for (const f of sonra) f(); }, () => {}); } catch (e) { /* yazı tipi sonradan gelirse telefonunki kullanılır */ } }
   c.save(); c.font = YAZI; c.direction = "rtl"; c.textAlign = "center"; c.textBaseline = "alphabetic";
   const o = olcu[ad] ||= (r => { const s = r.actualBoundingBoxLeft || r.width / 2, g = r.actualBoundingBoxRight || r.width / 2, u = r.actualBoundingBoxAscent || 40, a = r.actualBoundingBoxDescent || 14; return { w: s + g, h: u + a, dx: (s - g) / 2, dy: (u - a) / 2 }; })(c.measureText(m));
   const q = Math.min(en / o.w, boy / o.h); c.translate(x, y); c.scale(q, q); c.fillStyle = renk; c.fillText(m, o.dx, o.dy); c.restore();

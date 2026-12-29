@@ -68,7 +68,7 @@ function yukSec(o, h) {
 // on: yakın el · ar: uzak el · egim: belin öne eğilmesi · arka: gövdenin arkasında, baş: başın üstünde, el: elden sarkan, kucak: iki kolun arasında
 export const YUK = {
   cuval: { yer: "arka", on: [0.035, -0.68], ar: [0.1, -0.7], egim: 0.13 }, odun: { yer: "arka", on: [0.035, -0.66], ar: [0.1, -0.68], egim: 0.12 }, kufe: { yer: "arka", on: [0.02, -0.67], ar: [0.095, -0.69], egim: 0.09 }, kirba: { yer: "arka", on: [0.03, -0.66], egim: 0.08 },
-  tabla: { yer: "bas", on: [-0.135, -1.0] }, kova: { yer: "el" }, testi: { yer: "el" }, sepet: { yer: "el", dirsek: 1, on: [0.075, -0.565] },
+  tabla: { yer: "bas", on: [-0.165, -0.968] }, kova: { yer: "el" }, testi: { yer: "el" }, sepet: { yer: "el", dirsek: 1, on: [0.075, -0.565] },
   sandik: { yer: "kucak", on: [0.115, -0.5], ar: [0.2, -0.5] }, bohca: { yer: "kucak", on: [0.12, -0.5], ar: [0.19, -0.5] }, tepsi: { yer: "kucak", on: [0.135, -0.575], ar: [0.21, -0.585] }, kumas: { yer: "kucak", on: [0.12, -0.51], ar: [0.2, -0.51] },
   fener: { yer: "el", on: [0.18, -0.57] }, gugum: { yer: "arka", on: [0.03, -0.66], egim: 0.05 }, davul: { yer: "kucak", on: [0.1, -0.545], ar: [0.24, -0.555] },
   sirik: { yer: "sirik", on: [0.15, -0.815] }, hali: { yer: "omuz", on: [0.08, -0.805], egim: 0.05 },
