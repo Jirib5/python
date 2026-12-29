@@ -44,6 +44,23 @@ export function kallavi(c, x, y, r, o = {}) {
   dolama(c, B, r, 0.42 * r, 3, "#f3ecdd"); c.restore();
 }
 
+// Mücevveze ve selîmî (2.71): divanın öteki kavukları. Mücevveze dik ve silindir gibidir, tepesinden kadife ucu görünür; selîmî yukarı doğru genişler, tülbendi çapraz sarılır.
+// o.cap: tepedeki kadifenin rengi
+function dikKavuk(c, x, y, r, o, S) {
+  const en = o.en || 1, B = r * en * 1.01, ince = r > 13, lw = Math.max(0.8, r * 0.04), a0 = B + 0.08 * r, a1 = S.ust * r, H = -S.boy * r, cap = o.cap || "#a8323c";
+  c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; if (!o.arka) alinGolge(c, B, r, en, o.ry || r * 1.14);
+  // tepedeki kadife uç, dilimli
+  c.fillStyle = cap; c.beginPath(); c.moveTo(-a1 * S.uc, H + 0.2 * r); c.bezierCurveTo(-a1 * S.uc, H - 0.24 * r, -a1 * 0.2, H - 0.34 * r, 0, H - 0.36 * r); c.bezierCurveTo(a1 * 0.2, H - 0.34 * r, a1 * S.uc, H - 0.24 * r, a1 * S.uc, H + 0.2 * r); c.closePath(); c.fill(); c.strokeStyle = koyu(cap, 0.6); c.lineWidth = lw * 0.8; c.stroke();
+  if (ince) { c.lineWidth = r * 0.02; c.strokeStyle = koyu(cap, 0.7); for (const q of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(q * a1 * S.uc * 1.5, H + 0.1 * r); c.quadraticCurveTo(q * a1 * 0.7, H - 0.2 * r, 0, H - 0.35 * r); c.stroke(); } }
+  const g = () => { c.beginPath(); c.moveTo(-a0, -0.5 * r); c.bezierCurveTo(-a0 - S.bel * r, -1.1 * r, -a1 - 0.02 * r, H * 0.72, -a1, H + 0.3 * r); c.bezierCurveTo(-a1, H + 0.06 * r, -a1 * 0.72, H, -a1 * 0.4, H - 0.01 * r); c.quadraticCurveTo(0, H + 0.05 * r, a1 * 0.4, H - 0.01 * r); c.bezierCurveTo(a1 * 0.72, H, a1, H + 0.06 * r, a1, H + 0.3 * r); c.bezierCurveTo(a1 + 0.02 * r, H * 0.72, a0 + S.bel * r, -1.1 * r, a0, -0.5 * r); c.closePath(); };
+  g(); c.fillStyle = "#f6f1e6"; c.fill(); c.save(); g(); c.clip();
+  if (r > 5) for (let i = 0; i < S.kat; i++) { const q = (i + 0.5) / S.kat, Y = -0.62 * r + (H + 0.62 * r) * q, e = S.capraz * (i % 2 ? 1 : -1) * r; if (!ince && i % 2) continue; const yol = (v = 0) => { c.beginPath(); c.moveTo(-1.5 * r, Y + e + v); c.quadraticCurveTo(0, Y - 0.16 * r + v, 1.5 * r, Y - e + v); }; if (ince) { yol(-0.03 * r); c.strokeStyle = "rgba(118,96,66,.12)"; c.lineWidth = r * 0.12; c.stroke(); yol(0.04 * r); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = r * 0.05; c.stroke(); } yol(); c.strokeStyle = "rgba(150,130,96,.6)"; c.lineWidth = Math.max(0.6, r * 0.026); c.stroke(); }
+  if (ince) { hacim(c, -a1 - 0.3 * r, a1 + 0.3 * r, H - r, 0, 0.32, 0.4); const q = c.createLinearGradient(0, -1.3 * r, 0, -0.74 * r); q.addColorStop(0, "rgba(110,88,56,0)"); q.addColorStop(1, "rgba(110,88,56,.32)"); c.fillStyle = q; c.fillRect(-1.6 * r, -1.3 * r, 3.2 * r, r); } else { c.fillStyle = "rgba(110,88,56,.14)"; c.fillRect(0.3 * r, H, 1.2 * r, -H); }
+  c.restore(); g(); c.strokeStyle = "#a3957a"; c.lineWidth = lw * 0.85; c.stroke(); dolama(c, B, r, 0.4 * r, 3, "#f3ecdd"); c.restore();
+}
+export const mucevveze = (c, x, y, r, o = {}) => dikKavuk(c, x, y, r, o, { ust: 0.93, boy: 2.42, bel: 0.02, uc: 0.46, kat: 4, capraz: 0.05 });
+export const selimi = (c, x, y, r, o = {}) => dikKavuk(c, x, y, r, o, { ust: 1.2, boy: 2.3, bel: 0.0, uc: 0.34, kat: 6, capraz: 0.3 });
+
 // Yeniçeri börkü. borkArka: tepeden arkaya dönüp enseden omuza inen yatırma (baştan ve gövdeden önce çizilir)
 export function borkArka(c, x, y, r, o = {}) {
   const d = o.dir || 1; c.save(); c.translate(x, y); c.scale(d, 1); c.lineJoin = "round";
@@ -152,9 +169,10 @@ export function firfir(c, x, y, r, o = {}) {
   c.restore();
 }
 
-const CIZ = { kallavi, bork, barata, kulah, takke, migfer, tac, frenk };
+const CIZ = { kallavi, mucevveze, selimi, bork, barata, kulah, takke, migfer, tac, frenk };
 // başın ardında kalan parça (börkün yatırması, baratanın ucu): başı çizmeden önce çağrılır
 export function baslikArkasi(c, hat, x, y, r, o = {}) { if (hat === "bork") borkArka(c, x, y, r, o); else if (hat === "barata") barataArka(c, x, y, r, o); }
+export const VEZIR = { kallavi: 1, mucevveze: 1, selimi: 1 };   // vezirlerin giydiği kavuklar
 export function baslikCiz(c, hat, x, y, r, o = {}) { const f = CIZ[hat]; if (!f) return false; f(c, x, y, r, o); return true; }
 // Börk tek çağrıda (atlılar, taşlar): yatırması ve kendisi. o.arka: arkadan, ortada omuza inen yatırma
 export function drawBork(c, x, y, r, o = {}) {

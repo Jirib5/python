@@ -66,6 +66,20 @@ export const PASHAS = {
     bio: _t("Kaba görünüşlü ama sabırlı bir vezir. Lakabını iri yapısından almış; divanda acele etmez.") },
 };
 export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
+// Kıyafet (2.71): divanda kimse ötekine benzemez. Kavuğu, teni, gözü, kumaşı ve yakası kendinindir; robe, sakal ve kürk rengi yukarıdaki listededir.
+//  kavuklar: kallavi (sadrazamınki, altın telli) · mucevveze (dik, silindir) · selimi (yukarı genişler) · kavuk (yuvarlak sarık, top tepesinin rengi)
+const KIYAFET = {
+  sokollu: { hat: "kallavi", des: "yaprak", yaka: "kurk", eye: "#5a6a4a" }, lala: { hat: "selimi", cap: "#2f5a46", des: "nar", yaka: "kurk", skin: "#c9946e", trim: "#d8a83e" },
+  piyale: { hat: "mucevveze", cap: "#a8323c", des: "bulut", yaka: "dik", fur: null, skin: "#ecc2a0", eye: "#4a7aa0", trim: "#e8e0c8" }, kilicali: { hat: "kavuk", top: "#8a2430", des: "nokta", fur: null, skin: "#b07a52", trim: "#e3b54a", inner: "#e6d2a8", yara: true },
+  sinan: { hat: "mucevveze", cap: "#2a4a6a", des: "kaplan", yaka: "kakum", fur: "#efe8da", skin: "#d8a07a" }, ozdemir: { hat: "kavuk", top: "#2f4a72", des: "hilal", fur: null, skin: "#a8734c", trim: "#d9b25a", inner: "#efe0bc" },
+  siyavus: { hat: "selimi", cap: "#6a3a7a", des: "lale", yaka: "kurk", skin: "#ecc6a8", eye: "#5a7a3a" },
+  cigala: { hat: "mucevveze", cap: "#1f6a6a", des: "bulut", yaka: "dik", fur: null, skin: "#dca684", trim: "#e8d8a8" }, tiryaki: { hat: "kavuk", top: "#3f6a3a", des: "nokta", fur: null, skin: "#c08a62", inner: "#e2d0a6" },
+  kuyucu: { hat: "selimi", cap: "#8a2430", des: "kaplan", yaka: "kurk", skin: "#cf9a74", yara: true }, nasuh: { hat: "mucevveze", cap: "#a8323c", des: "nar", yaka: "kakum", fur: "#efe8da", skin: "#e4b592" },
+  halil: { hat: "kavuk", top: "#1f4a7a", des: "yaprak", fur: null, skin: "#d0986e" }, okuz: { hat: "selimi", cap: "#6a3a1c", yaka: "kurk", skin: "#b07c54" },
+};
+// sonradan yetişenler (Enderun, 1623 sonrası): adından türer, her seferinde aynı çıkar
+const kiyafet = id => KIYAFET[id] || (KIYAFET[id] = (h => { const s = (k, L) => L[(h >>> k) % L.length]; const H = s(1, ["selimi", "mucevveze", "kavuk", "kallavi"]), y = s(5, ["kurk", "dik", null, "kakum"]), r = s(9, ["#a8323c", "#2a4a6a", "#2f5a46", "#6a3a7a", "#8a5a1c"]);
+  return { hat: H, cap: r, top: r, des: s(12, ["nar", "bulut", "kaplan", "lale", "yaprak", "hilal", "nokta"]), ...(y === "kurk" ? { yaka: y } : y === "kakum" ? { yaka: y, fur: "#efe8da" } : { yaka: y || undefined, fur: null }), skin: s(16, ["#ecc4a2", "#dcae8c", "#cf9a74", "#b98258", "#e2b492"]), eye: s(19, ["#4a2c18", "#3a2212", "#5a7a3a", "#4a7aa0", "#6a4a22"]) }; })([...id].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)));
 // sorguç yalnız hanedanındır: görünüşünde açıkça yazmayan kimsenin sarığına konmaz
 export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : { ...b, plume: null }; };
 const bakis = id => {
@@ -86,7 +100,7 @@ const bakis = id => {
   if (id === "yahya") return { full: true, age: 26, skin: "#e0b896", robe: "#4a4a5a", trim: "#9a9a8a", inner: "#ece2cc", hat: "takke", cap: "#efe6d0", beard: "#4a2a16", beardLen: 0.15 };
   if (id === "hasoda") return { full: true, age: 40, skin: "#d2a07a", robe: "#3a5a3a", trim: "#d8b060", inner: "#ece0c4", hat: "kulah", cap: "#c79a3a", hh: 0.9, mustache: true, beard: "#3a2a1a", beardLen: 0.3 };
   if (id === "yeniceri") return { full: true, age: 35, skin: "#c98e68", robe: "#2a4a7a", trim: "#c9a24a", inner: "#d8c8a8", hat: "bork", mustache: true, beard: "#2a1a10", beardLen: 0.1 };
-  return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? d.look : {}) };
+  return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? { ...d.look, ...kiyafet(id) } : {}) };
 };
 export const WHO_NAME = { sultanMurad: _t("Sultan Murad"), kementci: _t("Dilsiz cellat"), hasoda: _t("Has odabaşı"), sultan: _t("Padişah"), murad: _t("Şehzade Murad"), dervis: _t("Derviş"), bostanci: _t("Bostancıbaşı"), hekim: _t("Hekimbaşı"), valide: _t("Valide Sultan"), elci: _t("Elçi"), yeniceri: _t("Yeniçeri ağası"), ferhad: _t("Ferhad Ağa"), yahya: _t("Kâtip Yahya"), yoruk: _t("Yörük beyi") };
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);

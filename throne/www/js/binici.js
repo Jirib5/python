@@ -3,7 +3,7 @@
 // Duran, yürüyen (flat.js) ve koşan (anim.js) at aynı biniciyi taşır. (0,0) eyerin oturağı, birim atın boyu (s).
 import { drawFace } from "./face.js";
 import { drawSarik } from "./sarik.js";
-import { baslikCiz, baslikArkasi, drawBork } from "./basliklar.js";
+import { baslikCiz, baslikArkasi, drawBork, VEZIR } from "./basliklar.js";
 import { basCiz, basPx, YAKIN } from "./basciz.js";
 import { kafa } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
@@ -75,7 +75,7 @@ export function biniciCiz(c, s, r, o = {}) {
     if (r.yuz) { E(c, S(ten, 0.9), hx - hr * r.yuz.g * 0.9, hy + hr * 0.08, hr * 0.15, hr * 0.24); kafa(c, hx, hy, hr, hr * 1.13 * r.yuz.y, r.yuz); c.fillStyle = skin; c.fill(); } else { E(c, S(ten, 0.88), hx - hr * 0.72, hy + hr * 0.1, hr * 0.2, hr * 0.26); E(c, skin, hx, hy, hr, hr * 1.13); }
     drawFace(c, { eye: r.eye, ks: r.ks, gz: r.gz, yuz: r.yuz, dd: r.dd, cil: r.cil, al: r.al, yara: r.yara, fx: hx, hc: hy, s: s * 0.99, hr, ry: hr * 1.13, ex: s * 0.028, skin, beard: sakal && S(sakal), beardLen: r.beardLen ?? 0.8, brow: r.brow, t, sd: r.seed || 0, detail: iri });
   }
-  if (r.rank === "vezir" || hat === "kallavi") baslikCiz(c, "kallavi", hx, hy, hr, { ...bo, cap: null });
+  if (r.rank === "vezir" || VEZIR[hat]) baslikCiz(c, VEZIR[hat] ? hat : "kallavi", hx, hy, hr, bo);
   else if (hat === "bork") drawBork(c, hx, hy, hr, { plume: r.plume, en: bo.en });
   else if (hat !== "sarik" && hat !== "kavuk" && baslikCiz(c, hat, hx, hy, hr, bo)) { /* külah, takke, miğfer, frenk… */ }
   else { const K = RANK[r.rank] || { w: 1, h: 0.95 }; drawSarik(c, hx, hy, hr, { cap: r.hatColor || K.cap || "#a8452f", w: K.w, h: K.h, en: bo.en, ...(r.sr || null), plume: r.plume ? "#fbf7ee" : K.plume, t, ry: hr * 1.13 }); }

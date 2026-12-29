@@ -1,6 +1,7 @@
 // Hareketli sahneler (1.16): kapıdan çıkış, koşu, at gezintisi, hediye, tımar ve yatağa uzanma.
 // Hepsinde sen ve karşındaki, öteki sahnelerdeki insanlarla aynı çizimle görünürsünüz.
 import { CINS } from "./atcins.js";
+import { VEZIR } from "./basliklar.js";
 import { _t } from "./i18n.js";
 import { ACTION_ANIMS, PARCA, gallopHorse } from "./anim.js";
 import { drawFlat, H, PARTS, SEAS } from "./flat.js";
@@ -24,10 +25,11 @@ export function kisi(L, id) {
   if (id === "sen" || !L) return { ...ME };
   if (LOOKS[id]) L = { ...LOOKS[id], robe: L.robe || LOOKS[id].robe, trim: L.trim || LOOKS[id].trim };   // CHAR yalnız renk taşır; başlık, sakal, yüz portredekinin aynı
   const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard || null, biyik: !L.beard && L.mustache ? "#2a1a10" : "", beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
+  if (L.des) o.des = L.des; if (L.yaka) { o.yaka = L.yaka; if (L.fur) o.fur = L.fur; }
   if (L.woman || L.veil || L.hat === "yasmak" || L.hat === "hotoz") return { ...o, hat: "yasmak", beard: null, hotoz: L.cap || "#a8452f" };
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
-  if (L.hat === "kavuk") return { ...o, hat: "kavuk", rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
-  if (L.hat === "bork" || L.hat === "barata" || L.hat === "frenk" || L.hat === "tac" || L.hat === "kallavi") return { ...o, hat: L.hat, hatColor: L.cap };
+  if (L.hat === "kavuk") return { ...o, hat: "kavuk", ...(L.top && !L.plume ? { cap: L.top, hatColor: L.top } : null), rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
+  if (L.hat === "bork" || L.hat === "barata" || L.hat === "frenk" || L.hat === "tac" || VEZIR[L.hat]) return { ...o, hat: L.hat, hatColor: L.cap };
   if (L.hat === "takke") return { ...o, hat: "takke", hatColor: L.cap };
   if (L.hat === "kulah") return L.cap && /^#(e|f)/i.test(L.cap) && !/yoruk/.test(id || "") ? { ...o, hat: "bork" } : { ...o, hat: "kulah", hatColor: L.cap };
   if (L.hat === "migfer") return { ...o, hat: "migfer" };

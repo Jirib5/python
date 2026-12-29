@@ -10,7 +10,7 @@ const hex6 = h => typeof h === "string" && h[0] === "#" && h.length === 7;
 export const basPx = (c, r) => { const m = c.getTransform(); return r * Math.hypot(m.a, m.b); };
 export const YAKIN = 15;   // bu yarıçaptan (piksel) sonra ayrıntılı baş
 const yasi = o => o.age || (o.beard && /^#([b-f])/i.test(o.beard) && parseInt(o.beard.slice(3, 5), 16) > 160 ? 64 : o.genc ? 18 : o.beard ? 38 : 24);
-// x, y başın ortası, r yarıçapı; o: figürün kendi seçenekleri (skin, beard, beardLen, yuz, ks, gz…); d: yüzün döndüğü yan (r'nin katı, + sağ); s: { t, talk, sd, expr }
+// x, y başın ortası, r yarıçapı; o: figürün kendi seçenekleri (skin, beard, beardLen, yuz, ks, gz…); d: yüzün döndüğü yan (r'nin katı, + sağ); s: { t, talk, sd, expr ("uyku": gözü kapalı) }
 export function basCiz(c, x, y, r, o, d, s) {
   if (!hex6(o.skin) || (o.beard && !hex6(o.beard))) return false;
   const kadin = o.hat === "yasmak"; let L = o.basL;
@@ -27,6 +27,6 @@ export function basCiz(c, x, y, r, o, d, s) {
   ten(c, basi, 0, 0, R, kh, L.skin, { yas: L.age, al: L.al, ex: R * 0.395 * (0.4 + Y.g * 0.6), ey: -R * 0.07, my: R * (0.6 + (Y.y - 1) * 0.6) });
   basi(); c.strokeStyle = golge(L.skin, 0.6); c.lineWidth = R * 0.04; c.stroke();
   if (!kadin) sakak(c, 0, 0, R, kh, Y, L.beard && L.beardLen > 0.2 ? L.beard : sac, { alt: L.beard && L.beardLen > 0.2 ? 0 : L.age < 16 ? 0.08 : 0.17, kalin: L.age > 60 ? 0.8 : 1 });
-  yuzCiz(c, q * R * 0.9, 0, R, L, s.expr || "sakin", s.t || 0, s.talk || 0, s.sd || 0, { bas: 0, gaze: s.gaze });
+  const uyku = s.expr === "uyku"; yuzCiz(c, q * R * 0.9, 0, R, L, uyku ? "sakin" : s.expr || "sakin", s.t || 0, s.talk || 0, s.sd || 0, { bas: 0, gaze: s.gaze, goz: uyku ? "kapali" : undefined });
   c.restore(); return true;
 }

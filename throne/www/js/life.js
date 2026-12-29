@@ -8,7 +8,7 @@ import { drawFace } from "./face.js";
 import { basCiz, basPx, YAKIN } from "./basciz.js";
 import { _t } from "./i18n.js";
 import { drawSarik } from "./sarik.js";
-import { drawBork, baslikCiz, baslikArkasi } from "./basliklar.js";
+import { drawBork, baslikCiz, baslikArkasi, VEZIR } from "./basliklar.js";
 import { ME } from "./sehzadeler.js";
 import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
@@ -201,7 +201,7 @@ function kisiCiz(ctx, x, y, s, o) {
   }
   // başlık
   const bo = { cap: o.hatColor, en: o.yuz ? o.yuz.g : 1, ry: hr * 1.13, arka: o.arka, plume: o.plume, h: o.hatH, egik: o.egik, dol: o.dol };
-  if ((o.rank === "vezir" || hat === "kallavi") && hat !== "yasmak") baslikCiz(ctx, "kallavi", fx, hc, hr, { ...bo, cap: null });
+  if ((o.rank === "vezir" || VEZIR[hat]) && hat !== "yasmak") baslikCiz(ctx, VEZIR[hat] ? hat : "kallavi", fx, hc, hr, bo);
   else if (hat === "sarik" || hat === "kavuk") {
     // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
     const RK = RANK[o.rank] || { w: 1, h: hat === "kavuk" ? 1 : 0.85 };

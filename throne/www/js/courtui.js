@@ -2,6 +2,7 @@
 // Bir sahne: { bg: divan|gece|sefer, t, x, who: [kişi], adv: [[kişi, söz]], ch: [seçim] }
 import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
+import { VEZIR } from "./basliklar.js";
 import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR, T as huyDeger } from "./court.js";
 import { $, esc, firstSentence } from "./util.js";
 import { sound, sfx } from "./audio.js";
@@ -393,7 +394,7 @@ const faceOf = id => (CU.tepki && !(CU.scene && CU.scene.ex && CU.scene.ex[id]) 
 function yuzT(id, ex, now) { const Y = CU.yuz || (CU.yuz = {}); if (!Y[id] || Y[id].ex !== ex) Y[id] = { ex, t: Y[id] ? now : now - 9999 }; return (now - Y[id].t) / 1000; }
 function yerT(id, yer, now) { const Y = CU.yer || (CU.yer = {}); if (!Y[id] || Y[id].yer !== yer) Y[id] = { yer, t: now }; return azHareket() ? 9 : (now - Y[id].t) / 1000; }
 // ad etiketi başlığın hemen üstünde dursun: kavuğun boyu kişiye göre değişir
-const basBoy = id => { const L = PASHA_LOOK(id) || {}; return L.plume || L.hat === "kallavi" ? 1.06 : L.hat === "orfi" ? 1.02 : 0.92; };
+const basBoy = id => { const L = PASHA_LOOK(id) || {}; return L.plume || VEZIR[L.hat] ? 1.06 : L.hat === "orfi" ? 1.02 : 0.92; };
 function drawPeople(ctx, w, h, t, bg, now) {
   const s = CU.scene, list = (s.who || []).filter(Boolean).slice(0, 4);
   const sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null;

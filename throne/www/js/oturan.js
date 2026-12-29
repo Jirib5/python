@@ -2,12 +2,12 @@
 // omuz kalçadan geniş; bacaklar etekten seçilir (diz, baldır, mest). Kollar omuzdan gövdeyle tek parça iner (insan.js).
 // o.dir: -1 sola, 1 sağa döner (gövde de döner), 0 karşıya bakar · o.pose: "lap" (eller kucakta), "talk" (bir el göğüs hizasında, ağır ağır),
 // "read" (eller önündeki rahleye/işe uzanır), "sew" (elinde kasnak) · o.oturus: "bagdas" | "diz" | "dik" · o.el: "diz" | "kavus" | "kusak" | "tesbih" | "sakal"
-// o.tut: [[x, y], [x, y], solEl, sağEl]: iki elin gideceği yer (s birimi; (0, 0) oturduğu yerin ortası) · o.hat: sarik | yasmak … · o.big: iri kavuk · o.kal: SAHNE.bos olsa da çizilir
+// o.tut: [[x, y], [x, y], solEl, sağEl]: iki elin gideceği yer (s birimi; (0, 0) oturduğu yerin ortası) (o.agzina: sağ el yüzün önünde) · o.hat: sarik | yasmak … · o.big: iri kavuk · o.kal: SAHNE.bos olsa da çizilir
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas, dirsek } from "./insan.js";
 import { drawFace } from "./face.js";
 import { basCiz, basPx, YAKIN } from "./basciz.js";
-import { baslikArkasi } from "./basliklar.js";
+import { baslikArkasi, VEZIR } from "./basliklar.js";
 import { baslik, shadeHex as dk, RANK, SAHNE } from "./life.js";
 import { drawSarik } from "./sarik.js";
 import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
@@ -102,7 +102,7 @@ export function seated(ctx, x, y, s, o = {}) {
   const arm = (k, hx, hy, p = "rest", e) => { const J = k < 0 ? sL : sR, D = e ? [...e, hx, hy] : dirsek(...J, hx, hy, LU * (el === "kusak" && k < 0 && pose === "lap" ? 0.88 : 1), LF * (el === "kusak" && k < 0 && pose === "lap" ? 0.82 : 1), k); return kol(ctx, [...J, ...D], [P(OR), P(0.037), P(0.033)], { fill, line, lw, trim: iri ? serit : null, yen: o.yaka === "kol" ? o.yen : null, kolcak: o.yaka === "kol" ? "#5a3420" : null, des: o.des && s >= 110 ? o.des : null, desR: serit, fuse: sil, shade: s > 40, hand: { skin, len: P(0.122), pose: p, side: k, simple: s < 40 } }); };
   const dizEl = k => dk1 === k ? [DK[0] - k * P(0.004), DK[1] - P(0.026)] : otr === "diz" ? [kx[k] * 0.78 + k * P(0.012), P(-0.17)] : [kx[k] * 0.62 + k * P(0.012), P(-0.178)];
   if (o.tut) {   // elleri belli bir yerde: kalem, kürek, çekiç, defter
-    arm(-1, P(o.tut[0][0]), P(o.tut[0][1]), o.tut[2] || "fist"); arm(1, P(o.tut[1][0]), P(o.tut[1][1]), o.tut[3] || "fist");
+    arm(-1, P(o.tut[0][0]), P(o.tut[0][1]), o.tut[2] || "fist"); if (!o.agzina) arm(1, P(o.tut[1][0]), P(o.tut[1][1]), o.tut[3] || "fist");
   } else if (pose === "read" || pose === "sew") {
     const f = dir || 1, k = Math.sin(t * 1.1 + sd) * P(0.006);
     arm(-1, f * P(0.06) - P(0.055), P(-0.315) + k); arm(1, f * P(0.06) + P(0.055), P(-0.315) - k);
@@ -128,11 +128,12 @@ export function seated(ctx, x, y, s, o = {}) {
   }
   // başlık
   if (kadin) basortuFront(ctx, fx, hy0, hr, ry, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)) });
-  else if (o.rank === "vezir" || o.hat === "kallavi") baslik(ctx, "kallavi", fx, hy0, hr, { yuz: o.yuz });
+  else if (o.rank === "vezir" || VEZIR[o.hat]) baslik(ctx, VEZIR[o.hat] ? o.hat : "kallavi", fx, hy0, hr, { yuz: o.yuz, hatColor: o.hatColor });
   else if (o.hat && o.hat !== "sarik" && o.hat !== "kavuk") baslik(ctx, o.hat, fx, hy0, hr, o);
   else { const rk = RANK[o.rank]; drawSarik(ctx, fx, hy0, hr, { cap: o.cap === false ? false : (o.cap || (rk && rk.cap) || "#a8452f"), w: rk ? rk.w : o.big ? 1.2 : 1, h: rk ? rk.h : o.big ? 1.25 : 0.95, en: o.yuz ? o.yuz.g : 1, ...(o.sr || null), plume: o.plume || (rk && rk.plume), t, ry }); }
   if (o.plume && kadin) { E(ctx, o.plume, fx + P(0.045), hy0 - P(0.23), P(0.022), P(0.08)); E(ctx, "#E8C27A", fx + P(0.045), hy0 - P(0.15), P(0.016), P(0.016)); }
   ctx.restore();   // baş
-  if (el === "sakal" && pose === "lap") arm(1, fx + P(0.034), P(-0.53));   // sakalını sıvazlar: el başın önünde
+  if (el === "sakal" && pose === "lap" && !o.tut) arm(1, fx + P(0.034), P(-0.53));   // sakalını sıvazlar: el başın önünde
+  if (o.tut && o.agzina) arm(1, P(o.tut[1][0]), P(o.tut[1][1]), o.tut[3] || "fist");   // ağzına götürür: el yüzün önünde
   ctx.restore();
 }

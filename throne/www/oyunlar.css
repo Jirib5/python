@@ -835,5 +835,6 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
   #bugun-cards, .crs, .hnr-p, .hnr-s, #s-gorev > *, #s-aile > * { zoom: 1.2; }
   .mapwrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .mappanel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .im .im-l { height: auto; aspect-ratio: 4 / 3; }   /* saltanat sayfalarının resmi tam görünür, üstü kesilmez */
 }
 @media (orientation: portrait) { .pgv-iki > div + div { margin-top: 12px; } }

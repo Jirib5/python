@@ -6,23 +6,9 @@ import { drawHand } from "./el.js";
 const { kut, oval, cokgen, cizgi, dusey, yatay, isik, kirp, koyu, acik, rs } = M;
 const TAU = Math.PI * 2, W = 400, H = 200;
 
-// ---- kapalı oda: arka duvar [x0, x1] × [y0, y1], kaçış noktası (200, uf). yan(g, en, boy): yan duvarın düz resmi; yer(g, en, boy): döşeme; tavan: rengi
-function ic(c, o) {
-  const { x0 = 40, x1 = 360, y0 = 12, y1 = 116, uf = 24, ren = "#8a3038" } = o, vx = 200, T = (x, y) => X => uf + (y - uf) * (X - vx) / (x - vx), en = o.en || 90, boy = y1 - y0;
-  const tl = T(x0, y0), bl = T(x0, y1), tr = T(x1, y0), br = T(x1, y1), yan = o.yan || ((g, e, b) => M.siva(g, 0, 0, e, b, ren));
-  M.yerYuz(c, [y0, x0, x1], [Math.min(0, tl(0)) - 1, vx + (x0 - vx) * 1.5, vx + (x1 - vx) * 1.5], 160, 40, o.tavan || ((g, e, b) => { M.tahta(g, 0, 0, e, b, "#5a3420", 8, { dik: 1, uzun: 1 }); kut(g, "rgba(16,4,2,.35)", 0, 0, e, b); }));
-  const w1 = (H - uf) / (y1 - uf); M.yerYuz(c, [y1, x0, x1], [H, vx + (x0 - vx) * w1, vx + (x1 - vx) * w1], o.yen || 170, o.yboy || 90, o.yer || ((g, e, b) => M.tahta(g, 0, 0, e, b, "#7a4a2c", 7, { dik: 1 })));
-  if (x0 > 6) { M.yanYuz(c, [x0, y0, y1], [0, tl(0), bl(0)], en, boy, yan); cokgen(c, yatay(c, 0, x0, "rgba(20,6,8,.12)", "rgba(20,6,8,.34)"), [[0, tl(0)], [x0, y0], [x0, y1], [0, bl(0)]]); }
-  if (x1 < W - 6) { c.save(); c.translate(W, 0); c.scale(-1, 1); M.yanYuz(c, [W - x1, y0, y1], [0, tr(W), br(W)], en, boy, o.yan2 || yan); cokgen(c, yatay(c, 0, W - x1, "rgba(20,6,8,.06)", "rgba(20,6,8,.26)"), [[0, tr(W)], [W - x1, y0], [W - x1, y1], [0, br(W)]]); c.restore(); }
-  // yan duvarın dibindeki döşeme yeniden kararır: gölge içeride toplanır
-  c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, boy); c.clip(); (o.arka || (() => M.siva(c, x0, y0, x1 - x0, boy, ren)))(c); c.restore();
-  const g = c.createLinearGradient(0, y1, 0, y1 + 22); g.addColorStop(0, "rgba(16,4,6,.42)"); g.addColorStop(1, "rgba(16,4,6,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x0, y1); c.lineTo(x1, y1); c.lineTo(x1 + 34, y1 + 22); c.lineTo(x0 - 34, y1 + 22); c.closePath(); c.fill();
-  for (const [a, b] of [[x0, 9], [x1, -9]]) { const q = c.createLinearGradient(a, 0, a + b, 0); q.addColorStop(0, "rgba(16,4,6,.34)"); q.addColorStop(1, "rgba(16,4,6,0)"); c.fillStyle = q; c.fillRect(Math.min(a, a + b), y0, Math.abs(b), boy); }
-}
+const ic = (c, o) => M.odaIci(c, W, H, o), yerHali = (c, x0, x1, y, Y, r, uf = 24, en, boy, o) => M.yerHali(c, x0, x1, y, Y, r, uf, en, boy, o);
 const mermerYer = (r, a = 17) => (g, e, b) => { M.mermer(g, 0, 0, e, b, r, 1, 7); for (let i = 0; i * a < e; i++) for (let j = 0; j * a < b; j++) { const u = rs(i * 13 + j * 7); kut(g, u > 0.5 ? `rgba(255,248,226,${(u - 0.5) * 0.3})` : `rgba(60,36,24,${(0.5 - u) * 0.2})`, i * a, j * a, a, a); } c1(g, e, b, a); };
 const c1 = (g, e, b, a) => { g.strokeStyle = "rgba(70,46,30,.38)"; g.lineWidth = 0.5; g.beginPath(); for (let x = 0; x <= e; x += a) { g.moveTo(x, 0); g.lineTo(x, b); } for (let y = 0; y <= b; y += a) { g.moveTo(0, y); g.lineTo(e, y); } g.stroke(); };
-// döşemeye serili halı: y uzak kenar, Y yakın kenar; kenarları kaçış noktasına gider
-const yerHali = (c, x0, x1, y, Y, r, uf = 24, en = 150, boy = 70, o = {}) => { const k = (Y - uf) / (y - uf), P = x => 200 + (x - 200) * k; c.fillStyle = "rgba(14,4,6,.28)"; c.beginPath(); c.moveTo(x0 - 1, y); c.lineTo(x1 + 1, y); c.lineTo(P(x1) + 2, Y + 1.6); c.lineTo(P(x0) - 2, Y + 1.6); c.fill(); M.yerYuz(c, [y, x0, x1], [Y, P(x0), P(x1)], en, boy, (g, e, b) => M.hali(g, 0, 0, e, b, r, { sacak: false, ...o })); };
 const golge = (c, x, y, a, b, k = 0.3) => oval(c, `rgba(14,4,6,${k})`, x, y, a, b);
 const kalemIsi = (c, x0, x1, y, h, r1 = "#8a2430", r2 = "#d9b25a") => {   // duvarın üst kenarındaki boyalı kuşak
   kut(c, r1, x0, y, x1 - x0, h); const n = Math.round((x1 - x0) / (h * 1.1)), a = (x1 - x0) / n; for (let i = 0; i < n; i++) { const X = x0 + (i + 0.5) * a; c.fillStyle = i % 2 ? "#1f4f7a" : r2; c.beginPath(); c.moveTo(X - a * 0.42, y + h * 0.9); c.quadraticCurveTo(X - a * 0.3, y + h * 0.2, X, y + h * 0.1); c.quadraticCurveTo(X + a * 0.3, y + h * 0.2, X + a * 0.42, y + h * 0.9); c.fill(); oval(c, "#f0e2bc", X, y + h * 0.6, a * 0.12, h * 0.16); } kut(c, r2, x0, y + h * 0.9, x1 - x0, h * 0.1);

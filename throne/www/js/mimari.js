@@ -280,4 +280,19 @@ export function kandil(c, x, y, s, t, ip) {   // zincirle asılı cam kandil; ip
   if (ip != null) for (const d of [-1, 0, 1]) cizgi(c, "#8a6a34", s * 0.07, [x, ip], [x + d * s * 0.5, y - s * 0.5]); isik(c, x, y, s * 6, "255,210,128", 0.24 + 0.03 * Math.sin(t * 7 + x)); c.fillStyle = "rgba(236,228,190,.82)"; c.strokeStyle = "#b98a34"; c.lineWidth = s * 0.09; c.beginPath(); c.moveTo(x - s * 0.56, y - s * 0.55); c.quadraticCurveTo(x - s * 0.3, y - s * 0.2, x - s * 0.52, y + s * 0.12); c.quadraticCurveTo(x - s * 0.4, y + s * 0.6, x, y + s * 0.66); c.quadraticCurveTo(x + s * 0.4, y + s * 0.6, x + s * 0.52, y + s * 0.12); c.quadraticCurveTo(x + s * 0.3, y - s * 0.2, x + s * 0.56, y - s * 0.55); c.closePath(); c.fill(); c.stroke(); kut(c, KOB, x - s * 0.44, y - s * 0.02, s * 0.88, s * 0.14); oval(c, "#fff0b0", x, y + s * 0.1, s * 0.12, s * (0.26 + 0.03 * Math.sin(t * 11 + x)));
 }
 // Kenarların kararması: gözü ortaya toplar
+// ---------- kapalı oda: arka duvar [x0, x1] × [y0, y1], kaçış noktası (vx, uf). yan(g, en, boy): yan duvarın düz resmi; yer(g, en, boy): döşeme; tavan(g, en, boy)
+export function odaIci(c, W, H, o) {
+  const k = W / 400, { x0 = 40 * k, x1 = 360 * k, y0 = 12 * k, y1 = 116 * k, uf = 24 * k, ren = "#8a3038", vx = W / 2 } = o, T = (x, y) => X => uf + (y - uf) * (X - vx) / (x - vx), en = o.en || 90, boy = o.boy || y1 - y0, yuk = y1 - y0;
+  const tl = T(x0, y0), bl = T(x0, y1), tr = T(x1, y0), br = T(x1, y1), yan = o.yan || ((g, e, b) => siva(g, 0, 0, e, b, ren));
+  yerYuz(c, [y0, x0, x1], [Math.min(0, tl(0)) - 1, vx + (x0 - vx) * 1.5, vx + (x1 - vx) * 1.5], 160, 40, o.tavan || ((g, e, b) => { tahta(g, 0, 0, e, b, "#5a3420", 8, { dik: 1, uzun: 1 }); kut(g, "rgba(16,4,2,.35)", 0, 0, e, b); }));
+  const w1 = (H - uf) / (y1 - uf); yerYuz(c, [y1, x0, x1], [H, vx + (x0 - vx) * w1, vx + (x1 - vx) * w1], o.yen || 170, o.yboy || 90, o.yer || ((g, e, b) => tahta(g, 0, 0, e, b, "#7a4a2c", 7, { dik: 1 })));
+  if (x0 > 6) { yanYuz(c, [x0, y0, y1], [0, tl(0), bl(0)], en, boy, yan); cokgen(c, yatay(c, 0, x0, "rgba(20,6,8,.12)", "rgba(20,6,8,.34)"), [[0, tl(0)], [x0, y0], [x0, y1], [0, bl(0)]]); }
+  if (x1 < W - 6) { c.save(); c.translate(W, 0); c.scale(-1, 1); yanYuz(c, [W - x1, y0, y1], [0, tr(W), br(W)], en, boy, o.yan2 || yan); cokgen(c, yatay(c, 0, W - x1, "rgba(20,6,8,.06)", "rgba(20,6,8,.26)"), [[0, tr(W)], [W - x1, y0], [W - x1, y1], [0, br(W)]]); c.restore(); }
+  // yan duvarın dibindeki döşeme yeniden kararır: gölge içeride toplanır
+  c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, yuk); c.clip(); (o.arka || (() => siva(c, x0, y0, x1 - x0, yuk, ren)))(c); c.restore();
+  const g = c.createLinearGradient(0, y1, 0, y1 + 22 * k); g.addColorStop(0, "rgba(16,4,6,.42)"); g.addColorStop(1, "rgba(16,4,6,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x0, y1); c.lineTo(x1, y1); c.lineTo(x1 + 34 * k, y1 + 22 * k); c.lineTo(x0 - 34 * k, y1 + 22 * k); c.closePath(); c.fill();
+  for (const [a, b] of [[x0, 9 * k], [x1, -9 * k]]) { const q = c.createLinearGradient(a, 0, a + b, 0); q.addColorStop(0, "rgba(16,4,6,.34)"); q.addColorStop(1, "rgba(16,4,6,0)"); c.fillStyle = q; c.fillRect(Math.min(a, a + b), y0, Math.abs(b), yuk); }
+}
+// döşemeye serili halı: y uzak kenar, Y yakın kenar; kenarları kaçış noktasına (o.vx, uf) gider
+export function yerHali(c, x0, x1, y, Y, r, uf, en = 150, boy = 70, o = {}) { const vx = o.vx ?? 200, k = (Y - uf) / (y - uf), P = x => vx + (x - vx) * k; c.fillStyle = "rgba(14,4,6,.28)"; c.beginPath(); c.moveTo(x0 - 1, y); c.lineTo(x1 + 1, y); c.lineTo(P(x1) + 2, Y + 1.6); c.lineTo(P(x0) - 2, Y + 1.6); c.fill(); yerYuz(c, [y, x0, x1], [Y, P(x0), P(x1)], en, boy, (g, e, b) => hali(g, 0, 0, e, b, r, { sacak: false, ...o })); }
 export function kenarGolge(c, W, H, a = 0.34) { const g = c.createRadialGradient(W / 2, H * 0.56, H * 0.42, W / 2, H * 0.56, W * 0.62); g.addColorStop(0, "rgba(18,6,8,0)"); g.addColorStop(1, `rgba(18,6,8,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }

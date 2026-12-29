@@ -33,7 +33,7 @@ function makeKarne(g, k) {
 function karneScene(g, H, k, K) {
   const heir = H.veliaht === k.id, avg = Math.round((K.adl + K.ver + K.asa) / 3);
   const praise = avg >= 60 ? _t("Kadıların mektupları övgü dolu.") : avg >= 40 ? _t("Kadıların mektupları ne övüyor ne yeriyor.") : _t("Kadıların mektuplarında şikâyet var: vergi geç geliyor, yollar tekin değil.");
-  return { bg: "divan", t: _t`${nm(k)}: ${sn(k.sancak)} karnesi`, who: ["lala"],
+  return { bg: "divan", t: _t`${nm(k)}: ${sn(k.sancak)} karnesi`, who: ["slala"],
     x: _t`${sn(k.sancak)} kadısının ve defterdarının yıllık arzı geldi.\n\nAdalet: ${NOT(K.adl)} (${K.adl}) · Vergi: ${NOT(K.ver)} (${K.ver}) · Asayiş: ${NOT(K.asa)} (${K.asa}) · Hanesi: ${K.hane}\n\n` + praise + (heir ? "" : (k.hane || 0) >= 55 ? "\n\n" + _t("Şehzadenin kapısında adamı çok; sancak beyleri ona yanaşıyor.") : ""),
     ch: [
       { t: _t("Tebrik et, hil'at gönder"), cost: 2, main: avg >= 50, fx: g => { k.sad = clamp(k.sad + 8, 0, 100); k.hane = clamp((k.hane || 0) + 4, 0, 100); return _t("Ulak, padişahın mektubunu ve hil'atini sancağa götürdü. Şehzade mektubu herkesin önünde okuttu."); } },
@@ -51,7 +51,7 @@ const SINAV = [
 function sinavScene(g, H, k) {
   const S = pick(SINAV), sk = k[S.s], ok = clamp(0.25 + sk / 120 + (k.lalaTo && monthIdx(g) < k.lalaTo ? 0.1 : 0), 0.15, 0.9);
   const note = (good, txt) => { (k.sinav = k.sinav || []).push({ y: g.y, id: S.id, ok: good ? 1 : 0 }); return txt; };
-  return { bg: "divan", t: _t`Veliaht sınavı: ${S.t()}`, who: ["lala"],
+  return { bg: "divan", t: _t`Veliaht sınavı: ${S.t()}`, who: ["slala"],
     x: S.x(k) + "\n\n" + _t("Divan'da paşalar bekliyor: şehzade bu işi nasıl çıkarırsa, tahta o kadar layık görülecek."),
     ch: [
       { t: _t`Kendi başına bıraksın (başarı ihtimali %${Math.round(ok * 100)})`, main: true, fx: g => {
