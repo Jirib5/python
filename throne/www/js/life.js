@@ -102,7 +102,7 @@ function kisiCiz(ctx, x, y, s, o) {
     ctx.bezierCurveTo(X(0.136), sh + s * 0.1, X(0.142), sh + s * 0.02, X(0.116), sh + s * 0.003); ctx.bezierCurveTo(X(0.09), sh - s * 0.004, X(0.06), sh - s * 0.012, X(0.04), sh - s * 0.03); ctx.closePath(); };
   const boya = yol => { yol(); ctx.strokeStyle = line; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
   const ust = f => { ctx.save(); if (egil) { ctx.translate(0, wy); ctx.rotate(egil); ctx.translate(0, -wy); } f(); ctx.restore(); };
-  const hc = -s * 0.905, hr = s * 0.072, fx = s * (moving ? 0.022 : 0.01), LU = KOL.ust * s, LF = KOL.on * s, SY = KOL.y * s;
+  const hc = -s * (o.cocuk ? 0.888 : 0.905), hr = s * (o.cocuk ? 0.09 : 0.072), fx = s * (moving ? 0.022 : 0.01), LU = KOL.ust * s, LF = KOL.on * s, SY = KOL.y * s;
   const NX = -s * 0.052, FX = s * 0.08;   // yürürken: yakın omuz ve uzak omuz
   // a: üst kolun dikeyle açısı (+ öne), b: dirseğin bükümü (dirsek yalnız öne bükülür)
   const pose = (sx, a, b, m = 1) => { const ex = sx + Math.sin(a) * LU * m, ey = SY + Math.cos(a) * LU, f = a + Math.max(0, b); return [ex, ey, ex + Math.sin(f) * LF * m, ey + Math.cos(f) * LF]; };

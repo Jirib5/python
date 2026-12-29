@@ -13,6 +13,8 @@ import { padisahFigur, SADE } from "./sehzadeler.js";
 import { drawTalker } from "./talker.js";
 import { divanBg } from "./sahne3.js";
 import { tahtCiz } from "./tahtodasi.js";
+import { KAPI, yolY, boyu } from "./tahtart.js";
+import { kisi } from "./hareket.js";
 import { FILM2 } from "./film.js";
 import { FILM3, golge, halk } from "./acilis.js";
 import { k01, yumusak, cik } from "./canli.js";
@@ -139,7 +141,7 @@ const FILM = {
         for (const [n, y, s, v] of [[9, 0.86, 0.3, 0.05], [7, 0.98, 0.38, 0.075]]) for (let i = 0; i < n; i++) { const x = (((i + 0.5) / n + t * v) % 1.12 - 0.06) * w; person(c, x, h * y, h * s, { t: t + i * 0.02, seed: i, act: "walk", amp: 0.7, dir: 1, robe: ["#2a4a7a", "#7a1f2b", "#2f5a3a"][i % 3], hat: "bork", sash: "#c9a24a", beard: "#2a1a10", beardLen: 0.1 }); const m = x + h * s * 0.13; c.fillStyle = "#4a3018"; c.fillRect(m, h * (y - s * 1.35), 2.5, h * s * 1.1); c.fillStyle = "#dfe4ea"; c.beginPath(); c.moveTo(m - 3, h * (y - s * 1.35)); c.lineTo(m + 1.2, h * (y - s * 1.47)); c.lineTo(m + 5, h * (y - s * 1.35)); c.fill(); } golge(c, w, h); } }],
   bayram: (g, s) => [
     { len: 5.4, yazi: [[0.4, _t("Bayram sabahı.")]], ses: [[0.2, "chime"], [2, "alkis"]],
-      ciz(c, w, h, t) { const S = Math.min(h / 560, Math.max(w / 820, h / 760)); const v = { s: S, ox: w / 2 - 500 * S, oy: h - 700 * S }; tahtCiz(c, w, h, t, g, v); c.save(); c.translate(v.ox, v.oy); c.scale(S, S); s.who.forEach((id, i) => { const L = PASHA_LOOK(id), x = Math.min(330 + i * 170, 60 + (t - i * 0.5) * 230), dur = x >= 330 + i * 170; person(c, x, 655, 205, { robe: L.robe, inner: L.inner, skin: L.skin, beard: L.beard, beardLen: L.beardLen, sash: L.trim, hat: "kavuk", t: t + i, seed: i, dir: 1, act: dur ? (t > 3 + i * 0.3 ? "bend" : "stand") : "walk" }); }); c.restore(); yaprak(c, w, h, t); } }],
+      ciz(c, w, h, t) { const S = Math.min(h / 560, Math.max(w / 820, h / 760)); const v = { s: S, ox: w / 2 - 500 * S, oy: h - 700 * S }; tahtCiz(c, w, h, t, g, v); c.save(); c.translate(v.ox, v.oy); c.scale(S, S); const YERI = [268, 386, 614, 732], G = s.who.slice(0, 4).map((id, i) => { const hx = YERI[(i + (s.who.length < 3 ? 1 : 0)) % 4], x = Math.min(hx, KAPI - 24 + Math.max(0, t - i * 0.45) * 250); return { id, i, x, hx, y: yolY(x) }; }).filter(q => q.x > KAPI - 20); for (const q of G.sort((a, b) => a.y - b.y)) { const dur = q.x >= q.hx, k = t - (q.hx - KAPI) / 250 - q.i * 0.45; c.globalAlpha = Math.min(1, (q.x - KAPI + 22) / 26); person(c, q.x, q.y, boyu(q.y), { ...kisi(PASHA_LOOK(q.id), q.id), t: t + q.i, seed: q.i, dir: q.x > 500 ? -1 : 1, act: dur ? (k > 0.5 && k < 1.6 ? "bend" : "stand") : "walk", ...(dur && !(k > 0.5 && k < 1.6) ? { armTo: [0.035, -0.5], backTo: [-0.03, -0.495] } : null) }); c.globalAlpha = 1; } c.restore(); yaprak(c, w, h, t); } }],
   sunnet: () => [
     { len: 6.4, yazi: [[0.4, _t("At Meydanı'nda şenlik.")]], ses: [[0.1, "kalabalik"], [1, "gok"], [2.2, "gok"], [3.4, "gok"], [4, "alkis"]],
       ciz(c, w, h, t) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0d1230"); g.addColorStop(0.7, "#3a2348"); g.addColorStop(1, "#5a3020"); c.fillStyle = g; c.fillRect(0, 0, w, h);

@@ -1,4 +1,5 @@
 // Aile sayfası (1.86): solda yaşayan harem odası, sağda dokunduğun kişi. Kurallar harem.js ve kizlar.js'te.
+import { kedi } from "./hayvanart.js";
 import { zemin as zeminBas, seyrek } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -102,10 +103,6 @@ function besik(c, x, y, t, u) {
   const q = Math.sin(t * (u ? 5 : 1.6)) * (u ? 0.16 : 0.07); oval(c, "rgba(20,4,8,.35)", x, y + 2, 34, 5); c.save(); c.translate(x, y); c.rotate(q);
   ciz(c, "#8a5026", 4, [[-30, -4], [0, 1], [30, -4]]); bebekCiz(c, 0, -28, 38, t, u); c.fillStyle = dusey(c, ["#b8743a", "#7a4420"], -26, 0); c.beginPath(); c.moveTo(-32, -26); c.lineTo(32, -26); c.lineTo(25, -3); c.lineTo(-25, -3); c.closePath(); c.fill(); for (let i = -2; i < 3; i++) { oval(c, "#f0d090", i * 11, -15, 3, 5); oval(c, "#a85a2a", i * 11, -15, 1.5, 3); } ciz(c, "#e8c67a", 2, [[-32, -26], [32, -26]]); for (const k of [-1, 1]) { ciz(c, "#8a5026", 3.4, [[k * 30, -4], [k * 33, -44]]); oval(c, "#e8c67a", k * 33, -46, 3, 3); } c.restore();
 }
-function kedi(c, x, y, t, u) {
-  const m = u < 1 ? Math.sin(t * 30) * 0.4 : 0; c.save(); c.translate(x + m, y); oval(c, "rgba(20,4,8,.3)", 0, 2, 24, 4); c.strokeStyle = "#e09a4a"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(18, -4); c.quadraticCurveTo(34, -4, 32 + Math.sin(t * 2) * 3, -18 - Math.sin(t * 2) * 3); c.stroke(); oval(c, "#e8a656", 2, -8, 19, 9.5); for (const k of [-4, 4, 12]) ciz(c, "#c47a30", 2, [[k, -17], [k + 2, -11]]); oval(c, "#f8e8cc", -4, -3, 12, 4);
-  oval(c, "#e8a656", -15, -15, 9.5, 8.5); for (const k of [-1, 1]) { c.fillStyle = "#e8a656"; c.beginPath(); c.moveTo(-15 + k * 8.5, -17); c.lineTo(-15 + k * 8, -28); c.lineTo(-15 + k * 1.5, -22); c.fill(); if (u < 1) { c.strokeStyle = "#3a2010"; c.lineWidth = 1.3; c.beginPath(); c.arc(-15 + k * 4, -15, 2, Math.PI, TAU); c.stroke(); } else if (Math.sin(t * 0.5) > 0) { oval(c, "#4a8a3a", -15 + k * 4, -16, 1.9, 2.2); oval(c, "#101", -15 + k * 4, -16, 0.7, 2); } else ciz(c, "#3a2010", 1.2, [[-17 + k * 4, -15.500], [-13 + k * 4, -15.500]]); } oval(c, "#d0605a", -15, -12, 1.5, 1.1); c.restore();
-}
 function mangal(c, x, y, t, u) {
   const g = 0.7 + 0.3 * Math.sin(t * 5); oval(c, "rgba(20,4,8,.35)", x, y + 2, 24, 4); isik(c, x, y - 18, 52, "255,130,50", 0.3 * g + 0.4 * u); oval(c, "#d89a3a", x, y - 3, 15, 4); kutu(c, "#b8782a", x - 5, y - 16, 10, 14, 3); oval(c, "#e8b04a", x, y - 18, 23, 7); oval(c, "#3a1408", x, y - 20, 19, 4.6);
   for (let i = 0; i < 7; i++) oval(c, i % 2 ? "#ff8a3a" : "#e0401c", x - 13 + i * 4.4, y - 20 - has(i) * 2, 3, 2 + g * has(i + 4)); for (let i = 0; i < 6; i++) { const q = (t * (0.3 + u) + has(i)) % 1; oval(c, `rgba(255,200,110,${(1 - q) * (0.25 + u)})`, x + Math.sin(q * 7 + i) * 9, y - 22 - q * (26 + u * 40), 1.2, 1.2); }
@@ -153,7 +150,7 @@ export function aileCiz(cv, c0, w, h, t, g, ac) {
   for (const p of cocuk) { const x = x0 + i++ * ar, b = 74 + Math.min(14, p.a) * 1.6; kisi(p, x, 280, b, i % 2 ? 1 : -1); if (!(O && O.id === p.id)) { oval(c, "#1f6a60", x, 283, b * 0.3, 8); oval(c, "#2f8a78", x, 280, b * 0.3, 6); } else { oval(c, "#1f6a60", x, 283, 26, 8); oval(c, "#2f8a78", x, 280, 26, 6); } }
   for (const p of kucuk) { const x = x0 + i++ * ar, u = (now - (U.bas[p.id] || -9e9)) < 2400; if (p.id === U.sec) isik(c, x, 258, 44, "255,220,130", 0.34); besik(c, x, 286, t, u); B.push([x, 258, 30, 32, p.id]); }
   gizli(2, 48, 254, 74, 1); sandik(c, 48, 292, O && O.yer === 2 ? kip(2) * 0.25 + (O.e === "bul" ? 0.3 : 0) : 0, kal(2));
-  if (n < 5) { kedi(c, 112, 294, t, (now - U.kedi) / 1800); mangal(c, 306, 292, t, 1 - k01((now - U.ates) / 1200)); }
+  if (n < 5) { kedi(c, 112, 294, now - U.kedi < 1800 ? 1.25 : 1.5, t, { poz: now - U.kedi < 1800 ? "otur" : "yat", dir: -1 }); mangal(c, 306, 292, t, 1 - k01((now - U.ates) / 1200)); }
   if (hz < 35) { c.fillStyle = "rgba(16,8,40,.3)"; c.fillRect(0, 0, W, H); }
   evCiz(c, now / 1000, g, !O);
   // kalpler ve söz

@@ -1,7 +1,9 @@
 // katman.js (2.13.0): resmin kıpırdamayan kısmı bir kez boyanır, sonraki karelerde hazır resim basılır.
 //  katman(yuva, ctx, w, h, anahtar, ciz): yuva çağıranın sakladığı boş nesne; anahtar ya da tuvalin boyu değişince yeniden boyanır.
+import { hatSonra } from "./hat.js";
+let yaziNo = 0; hatSonra(() => { yaziNo++; });   // hat yazı tipi inince duran resimler bir kez daha boyanır
 export function katman(yuva, ctx, w, h, anahtar, ciz) {
-  const cv = ctx.canvas, q = Math.max(1, Math.min(2, cv.width / w)), W = Math.max(1, Math.round(w * q)), H = Math.max(1, Math.round(h * q)), a = W + "x" + H + "|" + anahtar;
+  const cv = ctx.canvas, q = Math.max(1, Math.min(2, cv.width / w)), W = Math.max(1, Math.round(w * q)), H = Math.max(1, Math.round(h * q)), a = W + "x" + H + "|" + yaziNo + "|" + anahtar;
   if (yuva.a !== a) {
     const k = yuva.cv || (yuva.cv = document.createElement("canvas")); k.width = W; k.height = H; const c = k.getContext("2d");
     c.setTransform(q, 0, 0, q, 0, 0); ciz(c); yuva.a = a;

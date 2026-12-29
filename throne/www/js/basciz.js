@@ -9,7 +9,7 @@ const hex6 = h => typeof h === "string" && h[0] === "#" && h.length === 7;
 // ekrandaki gerçek boyu: başın yarıçapı kaç piksel
 export const basPx = (c, r) => { const m = c.getTransform(); return r * Math.hypot(m.a, m.b); };
 export const YAKIN = 15;   // bu yarıçaptan (piksel) sonra ayrıntılı baş
-const yasi = o => o.age || (o.beard && /^#([b-f])/i.test(o.beard) && parseInt(o.beard.slice(3, 5), 16) > 160 ? 64 : o.genc ? 18 : o.beard ? 38 : 24);
+const yasi = o => o.age || (o.cocuk ? 9 : 0) || (o.beard && /^#([b-f])/i.test(o.beard) && parseInt(o.beard.slice(3, 5), 16) > 160 ? 64 : o.genc ? 18 : o.beard ? 38 : 24);
 // x, y başın ortası, r yarıçapı; o: figürün kendi seçenekleri (skin, beard, beardLen, yuz, ks, gz…); d: yüzün döndüğü yan (r'nin katı, + sağ); s: { t, talk, sd, expr ("uyku": gözü kapalı) }
 export function basCiz(c, x, y, r, o, d, s) {
   if (!hex6(o.skin) || (o.beard && !hex6(o.beard))) return false;

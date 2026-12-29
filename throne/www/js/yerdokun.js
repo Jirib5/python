@@ -1,5 +1,6 @@
 // Dokun, keşfet (1.65): şehzadenin on iki mekânında üçer gizli eşya. Dokununca canlanır ve bir şey anlatır.
 // Üçünü de bulana o mekânın özelliği +1; hepsini bulana Sarayın Gözü. Kayıt: S.w.kesif[yer] = bit
+import { kedi } from "./hayvanart.js";
 import { _t } from "./i18n.js";
 import { R, S, hooks } from "./state.js";
 import { $, esc } from "./util.js";
@@ -21,7 +22,6 @@ const gir = (u, son = 2.4) => k01(u * 4) * k01((son - u) * 3);   // belirip kayb
 const SU = ["#e8f8ff", "#a8dcf0", "#d8f0fa"], KOR = ["#ffd25a", "#f08a2a", "#fff2b8"];
 const kitap = (c, x, y, w, k, r) => { yol(c, r, [[x, y - 3], [x - w * k, y - 9], [x - w * k, y + w * 0.62], [x, y + w * 0.75]]); yol(c, r, [[x, y - 3], [x + w * k, y - 9], [x + w * k, y + w * 0.62], [x, y + w * 0.75]]); yol(c, "#fbf3de", [[x, y], [x - w * 0.9 * k, y - 6], [x - w * 0.9 * k, y + w * 0.54], [x, y + w * 0.68]]); yol(c, "#efe2c0", [[x, y], [x + w * 0.9 * k, y - 6], [x + w * 0.9 * k, y + w * 0.54], [x, y + w * 0.68]]); };
 const goz = (c, x, y, u) => { const k = Math.abs(u - 1.1) < 0.09 ? 0.1 : 1; for (const d of [-13, 13]) { oval(c, "#f6f0dc", x + d, y, 9, 6 * k); oval(c, "#1a1008", x + d + Math.sin(u * 3) * 4, y, 3.6, 4.4 * k); } };
-const kedi = (c, x, y, s, d, r = "#e08a3c") => { c.save(); c.translate(x, y); c.scale(d * s, s); oval(c, r, 0, -10, 17, 9); cizgi(c, r, 4.5, [[-15, -12], [-24, -22], [-20, -33]]); for (const a of [-10, -4, 6, 11]) cizgi(c, r, 4, [[a, -6], [a + 1, 0]]); oval(c, r, 17, -19, 8.5, 7.5); yol(c, r, [[11, -23], [11, -32], [17, -26]]); yol(c, r, [[17, -26], [23, -32], [23, -22]]); oval(c, "#1a1008", 15, -20, 1.4, 1.8); oval(c, "#1a1008", 21, -20, 1.4, 1.8); for (const a of [-7, -1, 5]) cizgi(c, "rgba(120,60,20,.6)", 2, [[a, -18], [a + 2, -12]]); c.restore(); };
 const fare = (c, x, y, d) => { oval(c, "#6a5a50", x, y - 7, 15, 8); oval(c, "#6a5a50", x + 13 * d, y - 9, 7, 6); oval(c, "#c89a90", x + 10 * d, y - 15, 4.5, 4.5); oval(c, "#120a06", x + 16 * d, y - 10, 1.4, 1.4); cizgi(c, "#a87a70", 2.4, [[x - 14 * d, y - 6], [x - 26 * d, y - 9], [x - 36 * d, y - 3]]); };
 const balik = (c, x, y, a, s, r = "#e8783a") => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); oval(c, r, 0, 0, 17, 7.5); yol(c, r, [[-14, 0], [-27, -9], [-27, 9]]); oval(c, "#ffd9b0", 3, 3, 10, 3.4); oval(c, "#120a06", 10, -2, 1.8, 1.8); c.restore(); };
 
@@ -40,7 +40,7 @@ const Y = {
   kutuphane: [
     [280, 205, 105, "kapi", (c, u) => { const v = cik(k01(u / 0.8)) * k01((2.4 - u) * 2.4), w = 84 * v; c.fillStyle = "#0a0608"; c.fillRect(280 - w, 166, w * 2, 94); if (v > 0.4) { isik(c, 280, 214, Math.min(1, u), 90, "255,190,90"); goz(c, 280, 212, u); } }, () => _t("Rafın arkası boş. İçeriden biri bakıyordu.")],
     [735, 600, 60, "yel", (c, u) => { if (u < 1.3) duman(c, 732, 585, u, "210,210,220", 8, 26); else isik(c, 732, 590, u - 1.2, 190); c.globalAlpha = gir(u, 1.4); c.fillStyle = "rgba(8,6,20,.35)"; c.fillRect(0, 0, 1200, 800); }, () => _t("Mum söndü, sonra kendi kendine yandı.")],
-    [950, 330, 90, "pour", (c, u) => { const v = k01(u / 2.2), y = 500 - 420 * v, x = 905 + (500 - y) * 0.2; kedi(c, x, y + Math.sin(u * 16) * 5, 1.7, 1); }, () => _t("Kütüphanenin kedisi. Fareden çok kitap seviyor.")]],
+    [950, 330, 90, "pour", (c, u) => { const v = k01(u / 2.2), y = 500 - 420 * v, x = 905 + (500 - y) * 0.2; kedi(c, x, y + Math.sin(u * 16) * 3, 1.5, u, { poz: "yur", kos: 1 }); }, () => _t("Kütüphanenin kedisi. Fareden çok kitap seviyor.")]],
   anne: [
     [170, 500, 78, "ates", (c, u) => { sacil(c, 170, 500, u, 26, 200, KOR, 30); isik(c, 170, 490, u, 220, "255,150,60"); }, () => _t("Annen mektupları okuduktan sonra burada yakıyor.")],
     [795, 325, 70, "chime", (c, u) => { duman(c, 795, 310, u, "255,190,210", 14, 100); for (let i = 0; i < 9; i++) { const v = u - i * 0.12; if (v > 0) oval(c, `rgba(220,80,120,${k01(2.2 - u)})`, 795 + Math.sin(v * 3 + i) * 70 + (i - 4) * 14, 300 + v * 90, 9, 5, v * 3 + i); } }, () => _t("Gül suyu. Bu koku sana hep anneni hatırlatacak.")],
@@ -63,7 +63,7 @@ const Y = {
     [370, 725, 56, "wood", (c, u) => { [0, 1].forEach(i => { const v = k01(u / 2.2), x = 360 + i * 24 + v * 260, y = 726 - Math.abs(Math.sin(u * 9 + i * 1.57)) * 34; c.save(); c.translate(x, y); c.rotate(Math.sin(u * 9 + i) * 0.2); c.fillStyle = "#6a4026"; c.fillRect(-12, 0, 24, 5); c.fillRect(-9, 5, 5, 9); c.fillRect(4, 5, 5, 9); cizgi(c, "#c9a24a", 5, [[-5, 0], [0, -9], [5, 0]]); c.restore(); }); }, () => _t("Takunyalar kendi yürüdü. Yoksa buhardan mı?")]],
   ahir: [
     [845, 290, 92, "nal", (c, u) => { z(c, 915, 370, 1.4, c => { c.scale(1.6, 0.8); duman(c, 10, 10, u, "255,255,255", 7, 34); }); for (let i = 0; i < 4; i++) { const v = u - i * 0.22; if (v > 0 && v < 1.6) z(c, 830 + i * 26, 180 - v * 70, 1 + v * 0.4, c => { c.globalAlpha = k01(1.6 - v); oval(c, "#e0445a", -6, 0, 8, 8); oval(c, "#e0445a", 6, 0, 8, 8); yol(c, "#e0445a", [[-13, 3], [13, 3], [0, 18]]); }); } }, () => _t("Burnunu eline dayadı. Seni tanıyor.")],
-    [1045, 625, 86, "yel", (c, u) => { const v = cik(k01(u / 0.6)) * k01((2.4 - u) * 3); c.save(); c.beginPath(); c.rect(900, 400, 300, 196); c.clip(); kedi(c, 1000, 640 - 46 * v, 2, -1, "#3a3230"); c.restore(); sacil(c, 1000, 596, u, 18, 150, ["#e8c95a", "#c9a03a"], 160); }, () => _t("Samanın içinde kara kedi, yanında dört yavru.")],
+    [1045, 625, 86, "yel", (c, u) => { const v = cik(k01(u / 0.6)) * k01((2.4 - u) * 3); c.save(); c.beginPath(); c.rect(900, 400, 300, 196); c.clip(); kedi(c, 1000, 640 - 46 * v, 1.9, u, { renk: "kara", dir: -1 }); c.restore(); sacil(c, 1000, 596, u, 18, 150, ["#e8c95a", "#c9a03a"], 160); }, () => _t("Samanın içinde kara kedi, yanında dört yavru.")],
     [860, 170, 58, "tik", (c, u) => { isik(c, 860, 172, u, 230); for (let i = 0; i < 3; i++) { const a = u * 5 + i * 2.1, x = 860 + Math.cos(a) * 46, y = 172 + Math.sin(a * 1.3) * 26, k = Math.abs(Math.sin(u * 22 + i)) * 9; oval(c, "#f4e6c0", x - 5, y, 6, 3 + k * 0.5, 0.5); oval(c, "#f4e6c0", x + 5, y, 6, 3 + k * 0.5, -0.5); } }, () => _t("Fenerin camında bir el izi. Dün gece burada biri vardı.")]],
   talim: [
     [170, 500, 82, "hit", (c, u) => { sacil(c, 170, 470, u, 28, 190, ["#e8c95a", "#c9a03a", "#f2dc8a"], 170); }, () => _t("Korkuluğun içine biri para saklamış!")],

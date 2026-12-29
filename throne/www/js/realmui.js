@@ -1844,7 +1844,7 @@ function act0(name, arg) {
   if (name === "hatira") return G.court ? hatiraModal() : null;
   if (name === "tunc") return toast(tuncSoz(G, saatDk()), 5200);
   if (name === "dolap") return G.court ? dolapAc(G) : null;
-  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
+  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll(), dk: saatDk() }) : null;
 }
 function menu() {
   const tp = tipsOn();
