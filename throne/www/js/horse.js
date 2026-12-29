@@ -4,6 +4,7 @@ import { S, hooks, dayIndex, mod, journal } from "./state.js";
 import { WEEKDAYS, C } from "./config.js";
 import { ITEM, has, count, earn } from "./shop.js";
 import { posmod, meets, needWord } from "./util.js";
+import { CINS } from "./atcins.js";
 
 // ---------- atlar: hız, nefes (dayanıklılık), uysallık
 export const HORSES = {
@@ -47,7 +48,7 @@ export function tackLook() {
   if (!o.yular) o.yular = { col: "#a08a5a", rope: true };
   return o;
 }
-export function horseDraw() { const c = curHorse(); return { coat: c.coat, mane: c.mane, tack: tackLook() }; }
+export function horseDraw() { const c = curHorse(); return { coat: c.coat, mane: c.mane, cins: CINS[c.id], tack: tackLook() }; }
 // Koşuda takımın etkisi
 export function tackFx() {
   const f = { jump: 1, speed: 1, drain: 1, fall: 1, itibar: 1, show: 0 };

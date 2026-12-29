@@ -1,6 +1,7 @@
 // Gece baskını (2.47): savaşta düşman ordugâhına sızma oyunu. Kabuk elmasa.js masaOyunu.
 //  Parmağı basılı tut: akıncı oraya yürür. Bırak: çömelir, fener onu daha yakından görür. Çadırlar ışığı keser.
 //  Üç barut fıçısını ateşle, atına dön. Alan (u, v) ile kurulur: u uzun kenar, v kısa kenar; dik ekranda döner.
+import { atliAsker, savasAti } from "./atliasker.js";
 import { _t } from "./i18n.js";
 import { masaOyunu, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
 import { person } from "./life.js";
@@ -83,10 +84,7 @@ function fici(c, f, t) {
   const [x, y] = f.p; if (!f.y) isik(c, x, y, 26 + 4 * Math.sin(t * 3), "255,200,90", 0.35); c.globalAlpha = 0.35; oval(c, "#000", x, y + 9, 13, 4); c.globalAlpha = 1; kutu(c, "#7a4a26", x - 9, y - 12, 18, 21, 5); kutu(c, "#5a3418", x + 2, y - 12, 7, 21, 4); for (const k of [-7, 4]) kutu(c, "#2a2630", x - 10, y + k, 20, 3, 1); oval(c, "#94602f", x, y - 12, 9, 3);
   if (f.y) { const u = (t * 2) % 1; ciz(c, "#d8c8a0", 1.8, [[x, y - 12], [x + 6, y - 19], [x + 12, y - 17]]); isik(c, x + 12, y - 17, 15, "255,190,80", 0.9); for (let i = 0; i < 5; i++) oval(c, "#ffe28a", x + 12 + Math.cos(i * 1.3 + t * 9) * 8 * u, y - 17 + Math.sin(i * 1.3 + t * 9) * 8 * u, 1.3); }
 }
-function at(c, x, y, t, kos) {
-  const s = kos ? 7 : 0.8, a = Math.sin(t * 3) * s; c.globalAlpha = 0.35; oval(c, "#000", x, y + 4, 24, 4); c.globalAlpha = 1; for (const [k, z] of [[-13, 1], [-9, -1], [10, 1], [14, -1]]) ciz(c, "#1e1614", 3.4, [[x + k, y - 12], [x + k + a * z * 0.6, y + 3]]);
-  oval(c, "#3a2a26", x, y - 16, 19, 9); cokgen(c, "#3a2a26", [[x - 11, y - 20], [x - 22, y - 37], [x - 15, y - 39], [x - 3, y - 22]]); oval(c, "#3a2a26", x - 24, y - 35, 8, 4.4, -0.5); cokgen(c, "#3a2a26", [[x - 19, y - 38], [x - 18, y - 45], [x - 14, y - 38]]); ciz(c, "#120c0c", 4, [[x - 15, y - 40], [x - 7, y - 27]]); ciz(c, "#120c0c", 4, [[x + 18, y - 18], [x + 25 + a * 0.4, y - 5]]); kutu(c, "#8a2a24", x - 6, y - 26, 14, 9, 3); oval(c, "#ffe9b0", x - 25, y - 36, 1);
-}
+const at = (c, x, y, t, kos) => { c.globalAlpha = 0.35; oval(c, "#000", x, y + 4, 24, 4); c.globalAlpha = 1; if (kos) atliAsker(c, x, y + 5, 46, "#34486e", "osm", t * 0.45, 1, -1, 8, { silah: "yok", k: 0.8 }); else savasAti(c, x, y + 5, 43, { t, dir: -1, no: 8, k: 0.8, eyer: "#8a2a24" }); };
 export const baskinAc = g => masaOyunu(g, { tur: "baskin", Y, bas: _t("Üç fıçıyı ateşle, atına dön"), iyi: _t("Ordugâh alev aldı!"), kotu: _t("Fark edildin!"), cik: _t("Vazgeç"), sure: SURE });
 // sonuç devlete yazılır; dönen metin bildirimde gösterilir
 export function baskinYaz(g, r) {

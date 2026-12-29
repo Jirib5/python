@@ -1,7 +1,8 @@
 // Küçük asker figürü: harita orduları, muharebe sahnesi, saray talimgâhı ve savaş rüyası aynı insanı çizer.
 // Kol ve bacaklar insan.js parçalarıyla kurulur: omuz gövdeye kaynaşır, şalvar dizden bükülür, ayak yere düz basar.
 import { kol, kapsul, dirsek, ton, kumas } from "./insan.js";
-import { drawSarik, drawBork } from "./sarik.js";
+import { drawSarik } from "./sarik.js";
+import { drawBork } from "./basliklar.js";
 
 const TAU = Math.PI * 2;
 const BAS = {   // kültüre göre başlık; (0,0) başın ortası, r yarıçapı
@@ -28,16 +29,20 @@ export function asker(ctx, x, y, s, robe, o = {}) {
     parca(() => { ctx.moveTo(ax - s * 0.045, ay - s * 0.03); ctx.lineTo(ax + s * 0.035, ay - s * 0.035); ctx.quadraticCurveTo(ax + s * 0.12, ay + s * 0.01, ax + s * 0.125, ay + s * 0.05); ctx.lineTo(ax - s * 0.05, ay + s * 0.05); ctx.closePath(); }, "#7a2a20", "#38120e");
   };
   if (!o.ata) { bacak(-1, ton(salvar, 0.78)); bacak(1, salvar); }
-  else parca(() => { kapsul(ctx, 0, -s * 0.42, s * 0.08, s * 0.13, -s * 0.24, s * 0.065); kapsul(ctx, s * 0.13, -s * 0.24, s * 0.06, s * 0.09, -s * 0.04, s * 0.04); }, salvar);
+  else {   // at üstünde: baldır dizden aşağı, çizme üzengide
+    parca(() => { ctx.moveTo(s * 0.225, -s * 0.31); ctx.quadraticCurveTo(s * 0.23, -s * 0.2, s * 0.18, -s * 0.1); ctx.quadraticCurveTo(s * 0.25, -s * 0.085, s * 0.262, -s * 0.052); ctx.lineTo(s * 0.105, -s * 0.05); ctx.quadraticCurveTo(s * 0.1, -s * 0.2, s * 0.13, -s * 0.31); ctx.closePath(); }, "#7a2a20", "#38120e");
+    ctx.strokeStyle = "#c8ccd2"; ctx.lineWidth = Math.max(0.7, s * 0.016); ctx.beginPath(); ctx.moveTo(s * 0.15, -s * 0.035); ctx.lineTo(s * 0.24, -s * 0.035); ctx.stroke();
+  }
   const SY = -s * 0.75, LU = s * 0.17, LF = s * 0.16, R = [s * 0.062, s * 0.05, s * 0.044], el = { skin, len: s * 0.085, simple: true };
   // uzak kol
   const uz = sil === "mizrak" ? [s * 0.2, -s * 0.5] : [s * (0.1 - ph * W * 0.12), -s * 0.44];
   kol(ctx, [s * 0.05, SY, ...dirsek(s * 0.05, SY, uz[0], uz[1], LU, LF, 0)], R, { fill: dk, line, lw, hand: el, shade: false });
   // gövde: omuzdan dize kaftan, tek parça
   const et = ph * W * s * 0.02, fab = kumas(ctx, robe, -s * 0.18, s * 0.18);
-  const gov = () => { ctx.moveTo(-s * 0.05, -s * 0.82); ctx.bezierCurveTo(-s * 0.13, -s * 0.81, -s * 0.14, -s * 0.74, -s * 0.135, -s * 0.66); ctx.quadraticCurveTo(-s * 0.115, -s * 0.54, -s * 0.12, -s * 0.48); ctx.lineTo(-s * 0.18 - et, -s * (o.ata ? 0.36 : 0.25)); ctx.quadraticCurveTo(0, -s * (o.ata ? 0.32 : 0.21), s * 0.18 + et, -s * (o.ata ? 0.36 : 0.25)); ctx.lineTo(s * 0.115, -s * 0.48); ctx.quadraticCurveTo(s * 0.13, -s * 0.58, s * 0.13, -s * 0.68); ctx.bezierCurveTo(s * 0.13, -s * 0.78, s * 0.1, -s * 0.81, s * 0.05, -s * 0.82); ctx.closePath(); };
+  const gov = o.ata ? () => { ctx.moveTo(-s * 0.05, -s * 0.82); ctx.bezierCurveTo(-s * 0.13, -s * 0.81, -s * 0.14, -s * 0.74, -s * 0.135, -s * 0.66); ctx.quadraticCurveTo(-s * 0.115, -s * 0.54, -s * 0.12, -s * 0.48); ctx.quadraticCurveTo(-s * 0.15, -s * 0.36, -s * 0.24, -s * 0.24); ctx.quadraticCurveTo(-s * 0.1, -s * 0.19, s * 0.04, -s * 0.22); ctx.quadraticCurveTo(s * 0.15, -s * 0.21, s * 0.235, -s * 0.23); ctx.quadraticCurveTo(s * 0.275, -s * 0.32, s * 0.225, -s * 0.38); ctx.quadraticCurveTo(s * 0.17, -s * 0.44, s * 0.115, -s * 0.48); ctx.quadraticCurveTo(s * 0.13, -s * 0.58, s * 0.13, -s * 0.68); ctx.bezierCurveTo(s * 0.13, -s * 0.78, s * 0.1, -s * 0.81, s * 0.05, -s * 0.82); ctx.closePath(); } : () => { ctx.moveTo(-s * 0.05, -s * 0.82); ctx.bezierCurveTo(-s * 0.13, -s * 0.81, -s * 0.14, -s * 0.74, -s * 0.135, -s * 0.66); ctx.quadraticCurveTo(-s * 0.115, -s * 0.54, -s * 0.12, -s * 0.48); ctx.lineTo(-s * 0.18 - et, -s * (o.ata ? 0.36 : 0.25)); ctx.quadraticCurveTo(0, -s * (o.ata ? 0.32 : 0.21), s * 0.18 + et, -s * (o.ata ? 0.36 : 0.25)); ctx.lineTo(s * 0.115, -s * 0.48); ctx.quadraticCurveTo(s * 0.13, -s * 0.58, s * 0.13, -s * 0.68); ctx.bezierCurveTo(s * 0.13, -s * 0.78, s * 0.1, -s * 0.81, s * 0.05, -s * 0.82); ctx.closePath(); };
   parca(gov, fab);
-  ctx.strokeStyle = o.trim || ton(robe, 1.35); ctx.lineWidth = s * 0.022; ctx.beginPath(); ctx.moveTo(s * 0.05, -s * 0.8); ctx.quadraticCurveTo(s * 0.075, -s * 0.5, s * 0.07, -s * (o.ata ? 0.35 : 0.24)); ctx.stroke();
+  ctx.strokeStyle = o.trim || ton(robe, 1.35); ctx.lineWidth = s * 0.022; ctx.beginPath(); ctx.moveTo(s * 0.05, -s * 0.8); if (o.ata) { ctx.quadraticCurveTo(s * 0.075, -s * 0.6, s * 0.07, -s * 0.5); ctx.moveTo(s * 0.23, -s * 0.24); ctx.quadraticCurveTo(s * 0.12, -s * 0.215, s * 0.04, -s * 0.23); } else ctx.quadraticCurveTo(s * 0.075, -s * 0.5, s * 0.07, -s * 0.24); ctx.stroke();
+  if (o.ata && s > 24) { ctx.strokeStyle = line; ctx.globalAlpha *= 0.5; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(s * 0.03, -s * 0.44); ctx.quadraticCurveTo(s * 0.13, -s * 0.38, s * 0.2, -s * 0.27); ctx.moveTo(-s * 0.06, -s * 0.44); ctx.quadraticCurveTo(-s * 0.03, -s * 0.34, -s * 0.08, -s * 0.23); ctx.stroke(); ctx.globalAlpha /= 0.5; }
   ctx.strokeStyle = o.kusak || "#c9a24a"; ctx.lineWidth = s * 0.045; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(-s * 0.118, -s * 0.5); ctx.quadraticCurveTo(0, -s * 0.475, s * 0.116, -s * 0.5); ctx.stroke(); ctx.lineCap = "round";
   // baş: yandan dönük; sakal, burun, göz
   const r = s * 0.082, hy = -s * 0.905;

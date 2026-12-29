@@ -1,6 +1,7 @@
 // Padişahlık dönemi: dünya haritasının yerine büyük saray görünümü.
 // Topkapı'nın üç avlusu yukarıdan görülür; her yapı bir dairedir ve dokununca ilgili divan açılır.
 // Mevsim, savaş, hazine, nizam ve ay geçişi sahnede görünür.
+import { atliAsker } from "./atliasker.js";
 import { _t } from "./i18n.js";
 import { COUNTRIES } from "./world.js";
 import { person } from "./life.js";
@@ -121,13 +122,7 @@ export function crane(c, x, y, h, t, stall) {
   c.save(); c.translate(x, y - h); c.rotate(a); c.beginPath(); c.moveTo(-14, 0); c.lineTo(32, 0); c.stroke();
   c.lineWidth = 1; c.beginPath(); c.moveTo(28, 0); const hy = 14 + Math.sin(t * 1.3) * 6; c.lineTo(28, hy); c.stroke(); c.fillStyle = "#d8ccb0"; c.fillRect(24, hy, 8, 6); c.restore();
 }
-export function rider(c, x, y, s, col, t) {
-  const b = Math.sin(t * 6 + x) * s * 0.03;
-  c.fillStyle = "#6a4a30"; c.beginPath(); c.ellipse(x, y - s * 0.55 + b, s * 0.5, s * 0.2, 0, 0, TAU); c.fill();
-  c.fillRect(x + s * 0.34, y - s * 0.85 + b, s * 0.14, s * 0.32); c.beginPath(); c.ellipse(x + s * 0.5, y - s * 0.86 + b, s * 0.16, s * 0.08, -0.4, 0, TAU); c.fill();
-  c.strokeStyle = "#4a3220"; c.lineWidth = s * 0.07; c.beginPath(); for (const dx of [-0.32, -0.2, 0.2, 0.32]) { c.moveTo(x + dx * s, y - s * 0.45 + b); c.lineTo(x + dx * s + Math.sin(t * 8 + dx * 9) * s * 0.06, y); } c.stroke();
-  soldier(c, x, y - s * 0.32 + b, s * 0.85, col, "osm", t, 0, { ata: true });
-}
+export const rider = (c, x, y, s, col, t) => atliAsker(c, x, y, s * 1.12, col, "osm", t * 0.6, 1, 1, Math.floor(Math.abs(x * 0.37 + s)));
 export function cannon(c, x, y, s) {
   c.fillStyle = "#3a3a3e"; c.save(); c.translate(x, y - s * 0.45); c.rotate(-0.18); c.fillRect(-s * 0.2, -s * 0.12, s * 0.95, s * 0.24); c.restore();
   c.strokeStyle = "#5a4028"; c.lineWidth = s * 0.1; c.beginPath(); c.arc(x, y - s * 0.25, s * 0.25, 0, TAU); c.stroke();

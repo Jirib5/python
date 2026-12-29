@@ -1,5 +1,6 @@
 // Hareketli sahneler (1.16): kapıdan çıkış, koşu, at gezintisi, hediye, tımar ve yatağa uzanma.
 // Hepsinde sen ve karşındaki, öteki sahnelerdeki insanlarla aynı çizimle görünürsünüz.
+import { CINS } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { ACTION_ANIMS, PARCA, gallopHorse } from "./anim.js";
 import { drawFlat, H, PARTS, SEAS } from "./flat.js";
@@ -22,10 +23,11 @@ const gece = (ctx, w, h, m, k = 0.5) => { const d = daylight(m); if (d < 1) { ct
 export function kisi(L, id) {
   if (id === "sen" || !L) return { ...ME };
   if (LOOKS[id]) L = { ...LOOKS[id], robe: L.robe || LOOKS[id].robe, trim: L.trim || LOOKS[id].trim };   // CHAR yalnız renk taşır; başlık, sakal, yüz portredekinin aynı
-  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard, beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
+  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard || null, biyik: !L.beard && L.mustache ? "#2a1a10" : "", beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
   if (L.woman || L.veil || L.hat === "yasmak" || L.hat === "hotoz") return { ...o, hat: "yasmak", beard: null, hotoz: L.cap || "#a8452f" };
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
   if (L.hat === "kavuk") return { ...o, hat: "kavuk", rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
+  if (L.hat === "bork" || L.hat === "barata" || L.hat === "frenk" || L.hat === "tac" || L.hat === "kallavi") return { ...o, hat: L.hat, hatColor: L.cap };
   if (L.hat === "takke") return { ...o, hat: "takke", hatColor: L.cap };
   if (L.hat === "kulah") return L.cap && /^#(e|f)/i.test(L.cap) && !/yoruk/.test(id || "") ? { ...o, hat: "bork" } : { ...o, hat: "kulah", hatColor: L.cap };
   if (L.hat === "migfer") return { ...o, hat: "migfer" };
@@ -71,7 +73,7 @@ function ride(ctx, w, h, m, t, look, extra) {
   const hd = (extra && extra.horse) || {}, hx = w * 0.44, hy = h * 0.835, hs = s * 0.38;
   E(ctx, "rgba(60,44,20,.25)", hx, hy + hs * 0.2, hs * 0.55, hs * 0.05);
   for (let i = 0; i < 10; i++) { const a = (t * 1.8 + i / 10) % 1; E(ctx, `rgba(205,180,132,${0.45 * (1 - a)})`, hx - hs * (0.35 + a * 0.9), hy + hs * (0.16 - a * 0.12 * rnd(i)), hs * (0.04 + a * 0.1), hs * (0.03 + a * 0.06)); }
-  gallopHorse(ctx, hx, hy, hs, t, { k: 1, coat: hd.coat || "#e6e0d4", mane: hd.mane || "#8a8274", tack: hd.tack || { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, speed: 9, rider: { ...ME, plume: true } });
+  gallopHorse(ctx, hx, hy, hs, t, { k: 1, coat: hd.coat || "#e6e0d4", mane: hd.mane || "#8a8274", cins: hd.cins || CINS.kirat, tack: hd.tack || { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, speed: 9, rider: { ...ME, plume: true } });
   near(h * 1.0, 0.72, 14, s * 0.06, 60);
   gece(ctx, w, h, m);
 }
@@ -107,7 +109,7 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
 
 // ---------- tımar: atın yanında durur, kaşağıyı sağrısında, fırçayı boynunda gezdirirsin; sonra yem kovası
 function grooming(ctx, w, h, m, t, look, ex = {}) {
-  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, tack: {} } : null });
+  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, cins: ex.horse.cins, tack: {} } : null });
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   const mv = ease((t - 3.6) / 0.9), S = 400, px = lerp(400, 645, mv), py = 764, k = (Math.sin(t * 3.4) + 1) / 2, walking = mv > 0 && mv < 1;
   const a = [lerp(478, 560, k), lerp(408, 432, k)], b = [lerp(735, 772, k), lerp(372, 338, k)], bx = lerp(a[0], b[0], mv), by = lerp(a[1], b[1], mv);

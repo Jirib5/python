@@ -2,6 +2,7 @@
 // Her iş beş etaptır; etabın parasını verirsin, ustalar aylarca çalışır, hendek ufka doğru uzar. Arada kum çöker (köprüde kütük takılır):
 // üstüne dokunup temizlersin, yoksa iş ağırlaşır. Beş etap bitince ipi çekip suyu kanala kendin salarsın.
 // Kayıt G.court.uz.kanal[id] = { at, et: biten etap, pr: süren etap yüzdesi, is: para verildi mi, kum: 0..3, done }. Sonuç zara bağlı değildir; eski kayıttaki yarım işler ikinci etaptan sürer.
+import { deveCiz, DEVE_TUY } from "./deve.js";
 import { _t } from "./i18n.js";
 import { esc, clamp, sayi } from "./util.js";
 import { yagis } from "./sahnehava.js";
@@ -83,7 +84,7 @@ const YER = {
 // kışın Sakarya, Don ve Haliç ak olur; Süveyş hep sıcaktır
 const KISIN = { sakarya: { gok: ["#8ea2ba", "#c3cfdc", "#e8edf2"], yer: ["#eaf0f6", "#c2cfde"], ic: "#7a5a40", koyu: "#4c3626", yig: "#d8dfe8" }, donvol: { gok: ["#8496ae", "#b8c4d2", "#e2e8ee"], yer: ["#e4eaf2", "#b8c6d6"], ic: "#6a5240", koyu: "#42322a", yig: "#cfd8e2" } };
 let KIS = false; const yerR = id => (KIS && KISIN[id]) || YER[id], karli = id => KIS && id !== "suveys";
-const deve = (c, x, y, s, t, d) => { c.save(); c.translate(x, y); c.scale(s * d, s); const r = "#b8854a"; for (const [q, f] of [[-9, 0], [-6, 2], [7, 1], [10, 3]]) ciz(c, "#96682f", 2.4, [[q, -14], [q + Math.sin(t * 3 + f * 1.6) * 3, 0]]); oval(c, r, 0, -18, 14, 7); oval(c, r, -1, -25, 6, 7); ciz(c, r, 5, [[11, -19], [18, -22], [20, -33]]); oval(c, r, 23, -34, 5, 3); kutu(c, "#a02a34", -9, -25, 6, 11, 2); kutu(c, "#e8c05a", 3, -24, 6, 10, 2); c.restore(); };
+const deve = (c, x, y, s, t, d) => deveCiz(c, x, y, 34 * s, t, { dir: d, load: 1, bale: "#a02a34", bale2: "#e8c05a", coat: DEVE_TUY[Math.floor(Math.abs(s * 31)) % 5] });
 const hurma = (c, x, y, s, t) => { ciz(c, "#7a5428", 3.4 * s, [[x, y], [x + 2 * s, y - 20 * s], [x + 6 * s, y - 40 * s]]); for (let i = 0; i < 7; i++) { const a = -0.4 + i * 0.62 + Math.sin(t + i) * 0.05, X = x + 6 * s, Y = y - 40 * s; c.strokeStyle = i % 2 ? "#4a8a3a" : "#3a7230"; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + Math.cos(a) * 12 * s, Y - 8 * s, X + Math.cos(a) * 20 * s, Y + 5 * s + Math.abs(Math.cos(a)) * 5 * s); c.stroke(); } };
 const cam = (c, x, y, s, r) => { ciz(c, "#5a3a20", 2.6 * s, [[x, y], [x, y - 9 * s]]); for (let i = 0; i < 3; i++) cokgen(c, i % 2 ? r[1] : r[0], [[x - (13 - i * 3) * s, y - (7 + i * 9) * s], [x, y - (24 + i * 9) * s], [x + (13 - i * 3) * s, y - (7 + i * 9) * s]]); };
 const hus = (c, x, y, s) => { ciz(c, "#eeeae0", 3 * s, [[x, y], [x + s, y - 34 * s]]); for (let i = 0; i < 4; i++) ciz(c, "#4a4640", s, [[x - s, y - (6 + i * 7) * s], [x + 1.4 * s, y - (6 + i * 7) * s]]); for (const [a, b, q] of [[-7, -34, 9], [7, -36, 9], [0, -46, 10]]) oval(c, KIS ? "#dfe7ee" : "#a8b84a", x + a * s, y + b * s, q * s, q * 0.8 * s); };

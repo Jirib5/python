@@ -26,8 +26,10 @@ export const YUK_ERKEK = ["cuval", "odun", "kufe", "tabla", "kova", "testi", "sa
 
 // Kişinin görünüşü; adı olan (kim), kendi yüzü çizilmiş (yuz) ya da rütbeli kişiye dokunulmaz. Aynı kişi hep aynı görünür.
 const BEL = new Map();
+// Ayakta boş duran adlı ve rütbeli kişi: kolları yanında, elleri önünde kavuşmuş, kolları bağlı ya da bir eli kuşağında
+const durus = (o, h) => (o.act || "stand") !== "stand" || o.scan || o.eller || o.say != null || o.armTo || o.backTo || o.teber || o.sword || o.asa || o.agla || o.arka ? o : [o, { ...o, armTo: [0.035, -0.5], backTo: [-0.03, -0.495] }, { ...o, armTo: [0.075, -0.6], backTo: [-0.04, -0.585] }, { ...o, armTo: [0.1, -0.49] }][h % 4];
 export function cesit(o) {
-  const say = o.act === "carry" && !o.yuk && !o.kitap; if (o.sade) return o; if (o.kim || o.yuz || o.rank) return say ? { ...o, yuk: yukSec(o, hash(`${o.seed || 0}${o.robe}`)) } : o;
+  const say = o.act === "carry" && !o.yuk && !o.kitap; if (o.sade) return o; if (o.kim || o.yuz || o.rank) { const h = hash(`${o.seed || 0}${o.robe}`); return say ? { ...o, yuk: yukSec(o, h) } : durus(o, h); }
   const hat = o.hat || "sarik", key = `${typeof o.seed === "number" ? Math.round(o.seed * 10) : 0}|${o.robe}|${hat}|${o.beard}|${o.trim ? 1 : 0}|${o.item || ""}|${o.skin || ""}`; let b = BEL.get(key);
   if (!b) {
     const h = hash(key), kadin = hat === "yasmak", asker = hat === "bork" || hat === "migfer", serbest = !o.trim && !asker && !o.des && !o.yaka; b = { ...YUZ[h % 5] };
@@ -45,7 +47,7 @@ export function cesit(o) {
         b.ustRenk = sec(h, 18, ["#3a3a4a", "#5a2a2a", "#2f4a3a", "#6a5030", "#4a3a5a", "#24405a", "#7a6a50"]);
       }
     }
-    b.biyik = !kadin && !(o.beard ?? b.beard) || (b.beardLen === 0) ? sec(h, 19, ["#2a1a10", "#3a2414", "", "#5a3a20", "#1e140e"]) : ""; if (kadin || o.beard === null || o.genc) b.biyik = "";
+    b.biyik = !kadin && !(o.beard ?? b.beard) || (b.beardLen === 0) ? sec(h, 19, ["#2a1a10", "#3a2414", "", "#5a3a20", "#1e140e"]) : ""; if (kadin || o.beard === null || o.genc) b.biyik = o.biyik || "";
     b.asa = !kadin && !asker && b.beardLen > 1.15 && h % 3 !== 0; b.h = h;
     if (BEL.size > 700) BEL.clear(); BEL.set(key, b);
   }
@@ -140,13 +142,8 @@ export function halkBaslik(c, hat, fx, hc, hr, o) {
   if (hat === "dolama") { c.fillStyle = r; c.beginPath(); c.ellipse(fx, hc - hr * 0.85, hr * 0.82, hr * 0.72, 0, Math.PI, TAU); c.fill(); const L = ["#e8dcc0", "#d8c8a4", "#efe6d2"]; for (let i = 0; i < 3; i++) { c.strokeStyle = "#a89670"; c.lineWidth = hr * 0.4; c.beginPath(); c.moveTo(fx - hr * 0.98, hc - hr * (0.48 + i * 0.2 + (i % 2) * 0.08)); c.quadraticCurveTo(fx, hc - hr * (0.78 + i * 0.24), fx + hr * 0.98, hc - hr * (0.5 + i * 0.2 - (i % 2) * 0.08)); c.stroke(); c.strokeStyle = L[i]; c.lineWidth = hr * 0.31; c.stroke(); } c.strokeStyle = "#a89670"; c.lineWidth = hr * 0.3; c.beginPath(); c.moveTo(fx - hr * 0.95, hc - hr * 0.55); c.quadraticCurveTo(fx - hr * 1.35, hc - hr * 0.1, fx - hr * 1.2, hc + hr * 0.5); c.stroke(); c.strokeStyle = "#e8dcc0"; c.lineWidth = hr * 0.21; c.stroke(); return true; }
   if (hat === "sivri") {   // ağaların ve baltacıların uzun, sivri külahı
     c.fillStyle = o.hatColor || "#f2ecdc"; c.strokeStyle = ton(o.hatColor || "#f2ecdc", 0.62); c.lineWidth = lw; c.beginPath(); c.moveTo(fx - hr * 1.0, hc - hr * 0.45); c.bezierCurveTo(fx - hr * 0.95, hc - hr * 1.5, fx - hr * 0.35, hc - hr * 2.5, fx, hc - hr * 2.9); c.bezierCurveTo(fx + hr * 0.35, hc - hr * 2.5, fx + hr * 0.95, hc - hr * 1.5, fx + hr * 1.0, hc - hr * 0.45); c.quadraticCurveTo(fx, hc - hr * 0.78, fx - hr * 1.0, hc - hr * 0.45); c.fill(); c.stroke(); c.strokeStyle = "#c9a24a"; c.lineWidth = hr * 0.17; c.beginPath(); c.moveTo(fx - hr * 0.96, hc - hr * 0.56); c.quadraticCurveTo(fx, hc - hr * 0.88, fx + hr * 0.96, hc - hr * 0.56); c.stroke(); return true; }
-  if (hat === "barata") {   // bostancının kırmızı baratası: ucu yana devrilir
-    c.fillStyle = "#b02a30"; c.strokeStyle = "#5a1218"; c.lineWidth = lw; c.beginPath(); c.moveTo(fx - hr * 1.02, hc - hr * 0.42); c.bezierCurveTo(fx - hr * 1.05, hc - hr * 1.3, fx - hr * 0.5, hc - hr * 2.1, fx - hr * 0.1, hc - hr * 2.2); c.bezierCurveTo(fx - hr * 0.7, hc - hr * 2.3, fx - hr * 1.5, hc - hr * 2.0, fx - hr * 1.62, hc - hr * 1.25); c.bezierCurveTo(fx - hr * 1.2, hc - hr * 2.7, fx + hr * 0.95, hc - hr * 2.7, fx + hr * 1.02, hc - hr * 0.42); c.quadraticCurveTo(fx, hc - hr * 0.72, fx - hr * 1.02, hc - hr * 0.42); c.fill(); c.stroke(); return true; }
   if (hat === "altinbas") {   // peykin yaldızlı başlığı, kara tüyü
     c.strokeStyle = "#1a1a22"; c.lineWidth = hr * 0.3; c.beginPath(); c.moveTo(fx, hc - hr * 1.6); c.quadraticCurveTo(fx - hr * 0.2, hc - hr * 2.5, fx - hr * 0.8, hc - hr * 2.8); c.stroke(); c.fillStyle = "#d8a83a"; c.strokeStyle = "#7a5414"; c.lineWidth = lw; c.beginPath(); c.moveTo(fx - hr * 1.02, hc - hr * 0.42); c.lineTo(fx - hr * 0.86, hc - hr * 1.72); c.quadraticCurveTo(fx, hc - hr * 1.95, fx + hr * 0.86, hc - hr * 1.72); c.lineTo(fx + hr * 1.02, hc - hr * 0.42); c.quadraticCurveTo(fx, hc - hr * 0.74, fx - hr * 1.02, hc - hr * 0.42); c.fill(); c.stroke(); c.strokeStyle = "#fbe9b0"; c.lineWidth = lw; c.beginPath(); for (const y of [0.9, 1.3]) { c.moveTo(fx - hr * 0.94, hc - hr * y); c.quadraticCurveTo(fx, hc - hr * (y + 0.26), fx + hr * 0.94, hc - hr * y); } c.stroke(); return true; }
-  if (hat === "frenk") {   // Frenk elçisi: kara keçe başlık, boynunda kolalı beyaz yakalık
-    c.fillStyle = "#f6f2ea"; c.strokeStyle = "#b8b0a0"; c.lineWidth = lw * 0.8; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, q = i % 2 ? 1 : 0.9; c.lineTo(fx + Math.cos(a) * hr * 1.5 * q, hc + hr * 1.28 + Math.sin(a) * hr * 0.36 * q); } c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = "#16161c"; c.beginPath(); c.moveTo(fx - hr * 0.86, hc - hr * 0.6); c.lineTo(fx - hr * 0.74, hc - hr * 1.75); c.quadraticCurveTo(fx, hc - hr * 1.98, fx + hr * 0.74, hc - hr * 1.75); c.lineTo(fx + hr * 0.86, hc - hr * 0.6); c.fill(); c.beginPath(); c.ellipse(fx, hc - hr * 0.62, hr * 1.5, hr * 0.22, 0, 0, TAU); c.fill(); c.strokeStyle = "#a8323c"; c.lineWidth = hr * 0.18; c.beginPath(); c.moveTo(fx - hr * 0.84, hc - hr * 0.82); c.quadraticCurveTo(fx, hc - hr * 0.72, fx + hr * 0.84, hc - hr * 0.82); c.stroke(); c.strokeStyle = "#f2ecdc"; c.lineWidth = hr * 0.2; c.beginPath(); c.moveTo(fx - hr * 0.7, hc - hr * 1.0); c.quadraticCurveTo(fx - hr * 1.3, hc - hr * 1.7, fx - hr * 1.5, hc - hr * 1.3); c.stroke(); return true; }
   if (hat === "kalpak") { c.fillStyle = "#8a2a2a"; c.beginPath(); c.ellipse(fx, hc - hr * 1.2, hr * 0.8, hr * 0.5, 0, Math.PI, TAU); c.fill(); c.fillStyle = r; c.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, q = 1 + (i % 2 ? 0.06 : -0.02); c.lineTo(fx + Math.cos(a) * hr * 1.16 * q, hc - hr * 0.86 + Math.sin(a) * hr * 0.42 * q); } c.closePath(); c.fill(); c.strokeStyle = l; c.lineWidth = lw; c.stroke(); return true; }
   return false;
 }

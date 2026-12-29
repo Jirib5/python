@@ -5,6 +5,7 @@
 // Savunma: arkandaki rakip ciridini fırlatır. Halka daralıp sana gelince bas:
 //   tam anında = ciridi havada yakalarsın (2 puan), biraz önce/sonra = eğilip savuşturursun,
 //   kaçırırsan = vurulursun (rakibe 1 puan).
+import { binekAti } from "./atcins.js";
 import { _t, isEN } from "./i18n.js";
 import { birakilir } from "./birak.js";
 import { R } from "./state.js";
@@ -166,7 +167,7 @@ export function ciritGame(cv, o) {
       else { meX = w * (narrow ? 0.24 : 0.26); foeX = meX + dist() * px * (narrow ? 0.9 : 0.75); }
       st.fX = foeX / w;
       const ph = t * 1.6;
-      const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { coat: you ? horse.coat : col.coat, mane: you ? horse.mane : col.mane, tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
+      const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { ...(you ? { coat: horse.coat, mane: horse.mane, cins: horse.cins } : binekAti(col)), tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
         rider: you ? { ...ME, robe: me.robe, trim: me.trim, plume: me.plume } : { ...BINICI[(col.short || "a").length % 4], robe: col.robe, trim: "#e3c06a" } });
       E(ctx, "rgba(0,0,0,.18)", foeX, y + s * 0.18, s * 0.5, s * 0.05); E(ctx, "rgba(0,0,0,.18)", meX, y + s * 0.18, s * 0.5, s * 0.05);
       if (st.phase === "def") { drawRider(foeX, foe, false, 0.7); drawRider(meX, null, true, 0); }

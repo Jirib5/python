@@ -3,6 +3,7 @@
 // Orta düğme (ya da K) kamçı: koşu başına 3 kez, 2 saniyelik ani hız; fazlası atı küstürür.
 // Sağ taraf (ya da yukarı ok) atlar: engelin önündeki yeşil şeritte basarsan temiz atlarsın.
 // Yağmurlu ve karlı havada zemin kaygandır: atlama şeridi daralır, düşmek kolaylaşır.
+import { binekAti } from "./atcins.js";
 import { _t, isEN, ord } from "./i18n.js";
 import { birakilir } from "./birak.js";
 import { R } from "./state.js";
@@ -34,12 +35,12 @@ export function horseRace(cv, o) {
     obs.push({ x: Math.round(len * u), kind: i % 2 ? "hendek" : "cit" });
   }
   const mk = (r, lane, you) => ({
-    name: r.name, short: r.short, horse: r.horse, coat: r.coat, mane: r.mane, robe: r.robe, lane, you,
+    name: r.name, short: r.short, horse: r.horse, ...(you ? { coat: r.coat, mane: r.mane, cins: r.cins } : binekAti(r)), robe: r.robe, lane, you,
     top: you ? topOf(horse.hiz) * (fx.speed || 1) * (0.94 + B / 1250) * (0.94 + bond / 1250) : topOf(r.hiz) * 0.93 * (0.97 + Math.random() * 0.05),
     dayan: you ? horse.dayan : r.dayan, skill: r.skill ?? 1, style: r.style || "dengeli",
     pos: 0, v: 0, boost: 0, nefes: 100, winded: false, push: false, air: 0, down: 0, ph: Math.random() * 6, cleared: new Set(), decided: {}, fin: null, wob: 0,
   });
-  const me = mk({ name: _t("Sen"), horse: horse.name, coat: horse.coat, mane: horse.mane, robe: rider.look.robe }, 2, true);
+  const me = mk({ name: _t("Sen"), horse: horse.name, coat: horse.coat, mane: horse.mane, cins: horse.cins, robe: rider.look.robe }, 2, true);
   const rivals = race.rivals.map((r, i) => mk(r, [0, 1, 3][i], false));
   const all = [...rivals, me].sort((a, b) => a.lane - b.lane);
   const st = { whips: 3, whipped: 0, drops: [], phase: "count", t: 0, t0: performance.now(), hold: false, msgs: [], dust: [], finAt: 0, done: false, falls: 0, clean: 0, perfect: 0, stumbles: 0, endAt: 0, seri: 0, atak: 0, kam: 1, agir: 0, yel: 0, nal: 0, par: 0, foto: false };
@@ -216,10 +217,10 @@ export function horseRace(cv, o) {
         const air = r.air > 0 ? Math.sin(clamp(1 - r.air / LEAP, 0, 1) * Math.PI) : 0;
         const tack = r.you ? horse.tack : { cul: { col: r.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } };
         if (r.down > 0) {
-          gallopHorse(ctx, x, y, s, 0.3, { coat: r.coat, mane: r.mane, tack, speed: 0.4 });
+          gallopHorse(ctx, x, y, s, 0.3, { coat: r.coat, mane: r.mane, cins: r.cins, tack, speed: 0.4 });
           E(ctx, "#5a3a24", x - s * 0.5, y + s * 0.12, s * 0.22, s * 0.06); E(ctx, r.robe, x - s * 0.55, y + s * 0.08, s * 0.16, s * 0.07); E(ctx, "#d9b48f", x - s * 0.72, y + s * 0.06, s * 0.06, s * 0.06);
         } else {
-          gallopHorse(ctx, x, y - air * s * 0.5, s, r.air > 0 ? 0.15 : r.ph, { coat: r.coat, mane: r.mane, tack, speed: 1,
+          gallopHorse(ctx, x, y - air * s * 0.5, s, r.air > 0 ? 0.15 : r.ph, { coat: r.coat, mane: r.mane, cins: r.cins, tack, speed: 1,
             rider: { ...(r.you ? ME : BINICI[r.lane % 4]), robe: r.robe, trim: r.you ? rider.look.trim : "#e3c06a", plume: r.you ? rider.look.plume : null } });
         }
         if (!r.you && r.boost > 0) for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; E(ctx, `rgba(255,150,70,${0.5 * (1 - q)})`, x - s * (0.4 + q * 0.6), y - s * (0.1 + 0.12 * i) + Math.sin(i * 9) * s * 0.05, s * 0.07 * (1 - q), s * 0.035 * (1 - q)); }

@@ -1,5 +1,6 @@
 // Elçiler Yokuşu (1.97): Galata sırtında yabancı elçilerin konakları. Atlı elçini bir konağa sürükler, kapıda bekleyen yabancı elçiyi divan kapısına bırakırsın.
 // Kurallar elci.js'te; burası yalnız sahne ve sayfa.
+import { hasAt } from "./atcins.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -89,9 +90,9 @@ function konak(c, k, x, y, o) {   // her elçinin konağı kendi memleketinden; 
 function yazi(c, k, x, y, v, sv, mut) {   // ad ve bakış
   const ad = COUNTRIES[k].short; c.font = "700 11.5px Mulish, system-ui, sans-serif"; const n = sv ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), a = c.measureText(ad).width, b = sv ? 11 : c.measureText(n).width, w = a + b + 17; c.textBaseline = "middle"; c.textAlign = "left"; kutu(c, mut ? "rgba(232,194,122,.95)" : "rgba(30,6,12,.5)", x - w / 2 - 1, y - 8.5, w + 2, 17, 8.5); kutu(c, "rgba(44,8,18,.93)", x - w / 2, y - 7.5, w, 15, 7.5); c.fillStyle = "#fff0d0"; c.fillText(ad, x - w / 2 + 6, y + 0.8); if (sv) for (const d of [-1, 1]) { ciz(c, "#ff9a86", 1.7, [[x + w / 2 - 10 - d * 4, y - 4], [x + w / 2 - 10 + d * 4, y + 4]]); } else { c.fillStyle = v > 15 ? "#a8e08a" : v < -15 ? "#ff9a86" : "#f0d090"; c.fillText(n, x + w / 2 - 6 - b, y + 0.8); }
 }
-function atli(c, x, y, s, t, dir, kos) {
-  c.save(); c.translate(x, y + (kos ? -Math.abs(Math.sin(t * 9)) * 3 : 0)); c.scale(dir * s, s); if (kos) c.rotate(Math.sin(t * 9) * 0.05); flatHorse(c, 0, 0, 46, t, { coat: "#f2ece0", mane: "#b8a888" }); cokgen(c, "#8a1f2c", [[-9, -36], [7, -37], [8, -20], [-10, -20]]); ciz(c, "#f0c860", 1.2, [[-10, -21], [8, -21]]);
-  c.fillStyle = "#24427a"; c.beginPath(); c.moveTo(-6, -36); c.lineTo(-6, -54); c.quadraticCurveTo(0, -59, 6, -54); c.lineTo(7, -36); c.fill(); ciz(c, "#24427a", 5, [[1, -36], [6, -28], [4, -19]]); oval(c, "#4a2414", 5, -17, 4, 2); ciz(c, "#e8c27a", 1.4, [[0, -57], [0, -37]]); ciz(c, "#e8c27a", 2, [[-6, -39], [7, -39]]); ciz(c, "#1c3464", 4, [[3, -52], [10, -45], [15, -46]]); oval(c, "#d8a880", 15.5, -46, 2); kutu(c, "#fff4d8", 13, -52, 4.4, 11, 2); oval(c, "#c8283a", 15.2, -46, 1.7); oval(c, "#d8a880", 1.4, -61, 5, 5.6); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(-2, -60); c.quadraticCurveTo(1, -51, 6, -58); c.quadraticCurveTo(3, -59, -2, -60); c.fill(); oval(c, "#1c0e08", 4, -62, 0.8); oval(c, "#fbf4e4", 0.6, -68, 7.4, 4.8); oval(c, "#e4d8c0", 0.6, -66.4, 6.4, 1.5); oval(c, "#b8323a", 0.6, -72, 3.4, 2.6); c.restore();
+const ELCIM = { robe: "#24427a", trim: "#e8c27a", sash: "#e8c27a", beard: "#3a2414", beardLen: 0.5, mektup: true, cape: false, seed: 3, skin: "#d8a880" };
+function atli(c, x, y, s, t, dir, kos) {   // atlı elçin: elinde mühürlü mektup; giderken at yürür
+  c.save(); c.translate(x, y); c.scale(dir * s, s); flatHorse(c, 0, 0, 46, t, { ...hasAt(1), walk: kos ? 1.6 : 0, rider: ELCIM, tack: { eyer: { col: "#8a1f2c", trim: "#f0c860", gold: true }, yular: { col: "#5a2a1a", metal: "#f0c860" } } }); c.restore();
 }
 function sandik(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(40,16,8,.3)", 0, 1, 15, 3); kutu(c, "#7a4a26", -13, -12, 26, 12, 1.5); c.fillStyle = "#9a6234"; c.beginPath(); c.moveTo(-14, -12); c.quadraticCurveTo(-13, -20, 0, -20); c.quadraticCurveTo(13, -20, 14, -12); c.fill(); for (const q of [-9, 9]) kut(c, "#e8b850", q - 1.2, -18, 2.4, 18); kutu(c, "#ffd86a", -2.6, -13, 5.2, 6, 1); c.restore(); }
 const de = (x, y, s) => { U.soz = { x, y, s, t: performance.now(), n: sozSure(s) }; };

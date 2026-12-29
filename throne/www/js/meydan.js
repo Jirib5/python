@@ -427,7 +427,7 @@ function birlik(c, u, x, y, L, t, renk, now) {
   c.scale(yon, 1);
   if (u.kom) banner(c, -L.cw * 0.3, 0, s * 0.72, renk, t, u.cult);
   if (u.sinif === "top") { askerR(c, s * 0.8, renk, { cult: u.cult, t, walk: kos, silah: "yok" }); cannon(c, L.cw * 0.12, 0, s * 0.95, 1, vk < 1 ? 1 - vk : 0); }
-  else if (u.sinif === "at") for (let i = 0; i < n; i++) horse(c, (i - (n - 1) / 2) * L.cw * 0.25, -(i % 2) * L.ch * 0.15, s * 0.78, renk, u.cult, t + u.ph + i, kos || atil ? 1 : 0, 1);
+  else if (u.sinif === "at") for (let i = 0; i < n; i++) horse(c, (i - (n - 1) / 2) * L.cw * 0.25, -(i % 2) * L.ch * 0.15, s * 0.78, renk, u.cult, t + u.ph + i, kos || atil ? 1 : 0, 1, i * 5 + Math.round((u.ph || 0) * 7));
   else for (let i = 0; i < n; i++) { c.save(); c.translate((i % 3 - 1) * L.cw * 0.22 + (i > 2 ? L.cw * 0.11 : 0), i > 2 ? 0 : -L.ch * 0.15); askerR(c, s * 0.82, renk, { cult: u.cult, t: t + u.ph + i, walk: kos || atil ? 1 : 0, silah: u.sinif === "mizrak" ? "mizrak" : "yok" }); if (u.sinif !== "mizrak") silahCiz(c, s * 0.82, u.sinif, vk); c.restore(); }
   if (vk < 1 && u.sinif === "tufek") { c.fillStyle = `rgba(245,240,225,${0.8 * (1 - vk)})`; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(L.cw * (0.3 + vk * 0.2), -s * (0.4 + i * 0.14), s * (0.08 + vk * 0.14), 0, TAU); c.fill(); } }
   c.restore();

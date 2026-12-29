@@ -8,7 +8,7 @@ import { ensureOcak } from "./ocak.js";
 import { disari } from "./sahnehava.js";
 import { sound } from "./audio.js";
 import { clamp } from "./util.js";
-import { drawBork } from "./sarik.js";
+import { drawBork } from "./basliklar.js";
 
 const TAU = Math.PI * 2, A = { g: null, M: null, son: 0, gor: -99, soz: null, id: "" };
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };

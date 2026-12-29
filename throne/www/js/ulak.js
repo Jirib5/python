@@ -1,6 +1,7 @@
 // İlk gece gelen gizli ulak: nal sesiyle uyanırsın, avluya meşaleli atlılar girer.
 // Pencereden izle, babanın kapısına sokul (nöbetçi başını çevirince ilerle) ya da yatağa dön.
 // Sabah 06:00: "Baban yok" sahnesi; ikinci bölüm bundan sonra açılır.
+import { siradan } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, isteMi, journal } from "./state.js";
 import { minuteListeners, wakeEarly, growTrait, sleep, sleepOptions, sleepBlock, setLoc } from "./sim.js";
@@ -49,7 +50,7 @@ function avluArka(c, t, safak, gx = 600) {
   c.strokeStyle = "rgba(90,74,44,.3)"; c.lineWidth = 1.5; for (let k = 0; k < 8; k++) { const y = 576 + k * k * 4.4; c.beginPath(); c.moveTo(-900, y); c.lineTo(W + 900, y); c.stroke(); } for (let k = -20; k < 21; k++) { c.beginPath(); c.moveTo(600 + k * 60, 570); c.lineTo(600 + k * 124, 800); c.stroke(); }
   for (const x of [-60, 60, 1130, 1260]) cypress(c, x, 592, 170, t);
 }
-const ATLI = [["#2a1a12", "#7a1424"], ["#6a3a22", "#2f4f7a"], ["#8a8074", "#4a5a34"]];
+const ATLI = [[8, "#7a1424"], [2, "#2f4f7a"], [3, "#4a5a34"]];
 // Atlıların yolu: kapıdan çıkıp avluya kıvrılan tek bir iz. Sıra numarası n: 0 en öndeki, 3 kapının ağzı.
 // Hepsi aynı izde, birbirinden bir at boyu ayrı yürür; böylece tek sıra hâlinde girer ve sırayla durur.
 const KAPI = 745, IZ = [[250, 672, 140], [452, 638, 114], [618, 610, 94], [742, 580, 74], [842, 568, 64], [930, 562, 60]];
@@ -63,9 +64,9 @@ function avluGece(c, t) {
     const [x, y, s] = izde(n), kos = geri > 0.12; c.save();
     if (n > 2.6) { c.beginPath(); c.rect(-900, -600, 900 + KAPI - 80, 2600); kemerYol(c, KAPI - 80, 640, 160, 256); c.clip(); }   // kapının içindeyken kemerin ardında kalır
     if (kos) for (let k = 0; k < 6; k++) O(c, `rgba(220,200,160,${0.2 * (1 - k / 6)})`, x + s * (0.2 + k * 0.12), y + s * 0.18, s * (0.08 + k * 0.03), s * (0.05 + k * 0.014));
-    if (kos) gallopHorse(c, x, y - s * 0.02, s, t * 1.1 + i * 0.4, { dir: -1, coat: ATLI[i][0], tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, rider: { robe: ATLI[i][1], beard: ["#2a1a10", "#5a3a20", "#3a2a1a"][i], rank: "aga", mesale: true } });
+    if (kos) gallopHorse(c, x, y - s * 0.02, s, t * 1.1 + i * 0.4, { dir: -1, ...siradan(ATLI[i][0]), tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, rider: { robe: ATLI[i][1], beard: ["#2a1a10", "#5a3a20", "#3a2a1a"][i], rank: "aga", mesale: true } });
     else {
-      const H = s * 1.02, yy = y + s * 0.2; flatHorse(c, x, yy, s * 0.94, t + i, { dir: -1, saddle: true, coat: ATLI[i][0], mane: "#1c120c" });
+      const H = s * 1.02, yy = y + s * 0.2; flatHorse(c, x, yy, s * 0.94, t + i, { dir: -1, saddle: true, ...siradan(ATLI[i][0]) });
       if (i) { const px = x - s * 0.74, py = yy + s * 0.05; mesale(c, px + H * 0.24, py - H * 0.6, H * 0.42, t + i); person(c, px, py, H, { act: "stand", t: t + i, dir: 1, robe: ATLI[i][1], hat: "sarik", beard: ["#2a1a10", "#5a3a20", "#3a2a1a"][i], seed: i, armTo: [0.24, -0.66] }); }   // atının başında, meşale elinde
     }
     c.restore();

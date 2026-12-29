@@ -1,5 +1,6 @@
 // Zenginleştirilmiş sade mekânlar (1.16): okmeydanı, talim, yatak odası, selamlık, ders, ahır, yazı masası, ulak avlusu,
 // ve sofradaki yemekler. flat.js'teki eski hâllerinin yerine geçer; aynı 1200×800'lük sanal sahneyi kullanır.
+import { siradan } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
@@ -80,7 +81,7 @@ addFlat("okmeydani", c => {
   if (c.awake && !c.o.quiet) {
     person(ctx, 400, 596, 116, { act: "stand", t, robe: "#5a2a2a", hat: "bork", armTo: [0.3, -0.74], backTo: [0.02, -0.76], beard: "#2a1a10" }); bowIn(ctx, 400 + 116 * 0.31, 596 - 116 * 0.74, 34, t);
     const sp = speaker(t, 1.7); person(ctx, 250, 700, 134, { act: "talk", t, dir: 1, robe: "#2f4a6e", hat: "sarik", seed: 3, beard: "#8a7a6a", say: sp === 0 }); person(ctx, 312, 700, 134, { act: "talk", t, dir: -1, robe: "#6a5a2a", hat: "bork", seed: 8, beard: "#3a2414", say: sp === 1 });
-    person(ctx, wrap(1180 - t * 16, 640, 1180), 600, 104, { act: "carry", t, dir: -1, robe: "#6a7a4a", hat: "takke", item: "#8a3a2a" }); flatHorse(ctx, 1000, 690, 150, t, { coat: "#7a4a2a", mane: "#2a1a10", dir: -1, saddle: true });
+    person(ctx, wrap(1180 - t * 16, 640, 1180), 600, 104, { act: "carry", t, dir: -1, robe: "#6a7a4a", hat: "takke", item: "#8a3a2a" }); flatHorse(ctx, 1000, 690, 150, t, { ...siradan(3), dir: -1, saddle: true });
   }
 }, 0.6);
 function bowIn(ctx, x, y, s) { ctx.strokeStyle = "#7a3a1e"; ctx.lineWidth = s * 0.1; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - s * 0.3, y - s); ctx.quadraticCurveTo(x + s * 0.3, y - s * 0.5, x, y); ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.5, x - s * 0.3, y + s); ctx.stroke(); line(ctx, "#f4ecd8", 1.2, [x - s * 0.3, y - s], [x - s * 0.95, y], [x - s * 0.3, y + s]); line(ctx, "#d8c49a", 2, [x - s * 0.95, y], [x + s * 0.5, y]); }
@@ -180,7 +181,7 @@ addFlat("ahir", c => {
   ahirScene({ ...c, o: { ...o, more: () => {
     // taş duvar etekliği, kemerli iki bölme ve içindeki atlar
     R(ctx, "#b8a47e", 0, 430, 1200, 130); ctx.strokeStyle = "rgba(80,60,34,.45)"; ctx.lineWidth = 2; ctx.beginPath(); for (let r = 0; r < 4; r++) { ctx.moveTo(0, 430 + r * 33); ctx.lineTo(1200, 430 + r * 33); for (let x = (r % 2) * 40; x < 1200; x += 80) { ctx.moveTo(x, 430 + r * 33); ctx.lineTo(x, 463 + r * 33); } } ctx.stroke();
-    for (const [x0, ct, mn] of [[14, "#5a3420", "#1e120a"], [262, "#a8733e", "#4a2a12"], [640, "#2e2620", "#120c08"]]) { arch(ctx, "#2e1e12", x0, x0 + 200, 130, 210, 560, "#5a3a20", 12); ctx.save(); ctx.beginPath(); archPath(ctx, x0, x0 + 200, 130, 210, 560); ctx.clip(); R(ctx, "#8a6a34", x0, 500, 200, 60); flatHorse(ctx, x0 + 44, 556, 250, t + x0, { coat: ct, mane: mn }); ctx.restore(); for (const y of [424, 476, 526]) R(ctx, "#6a4426", x0, y, 200, 14, "#3a2010"); }
+    for (const [x0, no] of [[14, 2], [262, 3], [640, 1]]) { arch(ctx, "#2e1e12", x0, x0 + 200, 130, 210, 560, "#5a3a20", 12); ctx.save(); ctx.beginPath(); archPath(ctx, x0, x0 + 200, 130, 210, 560); ctx.clip(); R(ctx, "#8a6a34", x0, 500, 200, 60); flatHorse(ctx, x0 + 44, 556, 250, t + x0, siradan(no)); ctx.restore(); for (const y of [424, 476, 526]) R(ctx, "#6a4426", x0, y, 200, 14, "#3a2010"); }
     // üst rafta eyerler, koşum takımları
     for (let i = 0; i < 3; i++) { const x = 500 + i * 46; line(ctx, "#3a2010", 5, [x, 150], [x, 170]); ctx.strokeStyle = ["#7a2a1e", "#3a2414", "#8a5a2a"][i]; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, 214, 15, 44, 0, 0, TAU); ctx.stroke(); E(ctx, "#c9a24a", x, 258, 5, 5); }
     line(ctx, "#3a2010", 3, [860, 96], [860, 150]); R(ctx, "#6a4a1a", 846, 150, 28, 40, "#2a1a0a"); E(ctx, `rgba(255,206,110,${0.7 + 0.3 * flicker(t)})`, 860, 171, 9, 13); c.lamps.push([860, 171, c.day < 0.5 ? 260 : 90]);

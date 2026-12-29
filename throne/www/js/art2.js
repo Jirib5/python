@@ -1,4 +1,5 @@
 // Yeni mekânların resimleri: ders odası, kütüphane, talim, ahır, hamam, avlu, selamlık.
+import { flatHorse } from "./flat.js";
 import { daylight, drawSky, drawHills, archPath, tiles, lampGlow, nightVeil, shade, drawFigure } from "./art.js";
 import { hat } from "./hat.js";
 
@@ -137,27 +138,10 @@ export function drawStable(ctx, w, h, m, o = {}) {
   // bölme kapısı
   R(ctx, shade("#4a3018", lit), w * 0.3, h * 0.5, w * 0.62, h * 0.06);
   // at
-  horse(ctx, w * 0.62, h * 0.68, Math.min(w, h) * 0.32, lit, o.saddled);
+  flatHorse(ctx, w * 0.6, h * 0.79, Math.min(w, h) * 0.5, 1, { saddle: o.saddled });
   nightVeil(ctx, w, h, m, 0.6);
   if (daylight(m) < 0.6) lampGlow(ctx, w * 0.3, h * 0.25, Math.max(w, h) * 0.4, 1 - daylight(m));
 }
-export function horse(ctx, x, y, s, k = 1, saddle = false) {
-  const body = shade("#e6e0d4", k), dark = shade("#b8b0a2", k);
-  // bacaklar
-  for (const dx of [-0.42, -0.28, 0.26, 0.4]) R(ctx, dark, x + s * dx, y - s * 0.12, s * 0.07, s * 0.42);
-  E(ctx, body, x, y - s * 0.25, s * 0.55, s * 0.22);
-  // boyun ve baş
-  ctx.fillStyle = body; ctx.beginPath();
-  ctx.moveTo(x + s * 0.3, y - s * 0.38); ctx.lineTo(x + s * 0.55, y - s * 0.85); ctx.lineTo(x + s * 0.72, y - s * 0.78); ctx.lineTo(x + s * 0.5, y - s * 0.25); ctx.fill();
-  E(ctx, body, x + s * 0.72, y - s * 0.72, s * 0.17, s * 0.1);
-  ctx.fillStyle = shade("#8a8274", k); ctx.beginPath(); ctx.moveTo(x + s * 0.55, y - s * 0.86); ctx.lineTo(x + s * 0.32, y - s * 0.4); ctx.lineTo(x + s * 0.4, y - s * 0.38); ctx.lineTo(x + s * 0.6, y - s * 0.8); ctx.fill();
-  E(ctx, "#1a1410", x + s * 0.74, y - s * 0.76, s * 0.02, s * 0.02);
-  // kuyruk
-  ctx.strokeStyle = shade("#8a8274", k); ctx.lineWidth = s * 0.06; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(x - s * 0.52, y - s * 0.32); ctx.quadraticCurveTo(x - s * 0.72, y - s * 0.1, x - s * 0.62, y + s * 0.1); ctx.stroke(); ctx.lineCap = "butt";
-  if (saddle) { E(ctx, shade("#7a1f2b", k), x - s * 0.02, y - s * 0.42, s * 0.2, s * 0.09); R(ctx, shade("#c9a24a", k), x - s * 0.2, y - s * 0.38, s * 0.36, s * 0.03); }
-}
-
 // ---------- hamam: kubbe, fil gözleri, kurna, buhar
 export function drawBath(ctx, w, h, m, t = 0) {
   const lit = 0.55 + 0.45 * daylight(m);

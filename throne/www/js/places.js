@@ -768,7 +768,7 @@ SCENES.ahir = () => {
     sc.amb = "cayir";
     const res = await horseRace(document.getElementById("art"), {
       race: r, m: Math.max(mod(), RACE_FROM), fx, nal, weather: wx,
-      horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, cins: hd.cins, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, dayaniklilik: S.p.traits.dayaniklilik, bond: S.w.horse.bond, look: playerLook() },
       onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" || k === "whip" ? "click" : "chime"),
     });
@@ -830,7 +830,7 @@ SCENES.ahir = () => {
     sc.amb = "cayir";
     const res = await ciritGame(document.getElementById("art"), {
       m: Math.max(mod(), 540), weather: wx, mates, foes: g.foes,
-      horse: { coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      horse: { coat: hd.coat, mane: hd.mane, cins: hd.cins, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook(), javelin: has("cirit_takimi") },
       onEvent: k => hooks.sound(k === "struck" || k === "foul" ? "hit" : k === "catch" || k === "hit" ? "coin" : k === "throw" ? "click" : "chime"),
     });

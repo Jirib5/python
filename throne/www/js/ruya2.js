@@ -1,4 +1,5 @@
 // Rüya sahneleri (1.16): çınar, otağdaki dede, kâbus, Manisa, gece atlısı ve altın tarla ayrıntılı çizildi.
+import { CINS, siradan } from "./atcins.js";
 import { D, RT } from "./dreamart.js";
 import { H } from "./flat.js";
 import { person, ME } from "./life.js";
@@ -121,7 +122,7 @@ D.ulak = (ctx, w, h, d) => {
   ctx.fillStyle = "rgba(14,22,56,.55)"; ctx.fillRect(0, h * 0.4, w, h * 0.32); for (let i = 0; i < 9; i++) if (i % 4 !== 3) glow(ctx, X(i, w * 0.21, 9, 0.07), h * 0.66, u * 0.05, "255,200,110", 0.4);
   R(ctx, "#1e2c30", 0, h * 0.7, w, h * 0.3); R(ctx, "#4a4a56", 0, h * 0.79, w, h * 0.13); for (let i = 0; i < 24; i++) E(ctx, "rgba(20,22,34,.5)", wrap(rnd(i) * w * 1.2 - d * w * 0.4, -20, w * 1.2), h * (0.8 + rnd(i + 9) * 0.11), u * 0.008, u * 0.004);
   const hx = w * 0.42, hy = h * 0.81, s = u * 0.36; for (let i = 0; i < 9; i++) { const q = (d * 1.7 + i / 9) % 1; E(ctx, `rgba(120,124,150,${0.35 * (1 - q)})`, hx - s * (0.35 + q * 0.9), hy + s * (0.17 - q * 0.1), s * (0.04 + q * 0.1), s * (0.03 + q * 0.05)); }
-  gallopHorse(ctx, hx, hy, s, d, { k: 0.72, coat: "#3a2620", mane: "#160e0a", tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, speed: 9, rider: { robe: "#2c4f7c", trim: "#c9a24a", beard: "#2a1a10", rank: "aga", mesale: true, mektup: true } });   // meşale ve mühürlü mektup binicinin elinde
+  gallopHorse(ctx, hx, hy, s, d, { k: 0.72, ...siradan(8), tack: { eyer: { col: "#7a1f2b", trim: "#c9a24a" } }, speed: 9, rider: { robe: "#2c4f7c", trim: "#c9a24a", beard: "#2a1a10", rank: "aga", mesale: true, mektup: true } });   // meşale ve mühürlü mektup binicinin elinde
   vignette(ctx, w, h, 0.4, "rgba(0,2,14,.75)");
 };
 
@@ -134,6 +135,6 @@ D.at = (ctx, w, h, d, look, ex = {}) => {
   const ear = i => { const q = rnd(i + 610) ** 0.8, y = h * (0.59 + q * 0.42), x = rnd(i + 600) * w, l = u * (0.028 + q * 0.09), sw = Math.sin(d * 2.2 - x / w * 6) * l * 0.35; ctx.strokeStyle = "#a87a2a"; ctx.lineWidth = Math.max(1, l * 0.05); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sw * 0.4, y - l * 0.6, x + sw, y - l); ctx.stroke(); for (let j = 0; j < 4; j++) for (const s of [-1, 1]) E(ctx, j % 2 ? "#f2d27a" : "#dcb04c", x + sw * (0.8 + j * 0.07) + s * l * 0.045, y - l * (0.82 + j * 0.075), l * 0.03, l * 0.055, s * 0.5); if (i % 11 === 0) { E(ctx, "#d8362a", x + l * 0.3, y - l * 0.6, l * 0.13, l * 0.1); E(ctx, "#2a1410", x + l * 0.3, y - l * 0.6, l * 0.04, l * 0.035); } };
   const N = 190, ord = D._ord || (D._ord = [...Array(N).keys()].sort((a, b) => rnd(a + 610) - rnd(b + 610))), k = (d * 0.09 + 0.12) % 1, dir = k < 0.5 ? 1 : -1, x = dir > 0 ? lerp(-u * 0.4, w + u * 0.4, k * 2) : lerp(w + u * 0.4, -u * 0.4, (k - 0.5) * 2), y = h * (dir > 0 ? 0.8 : 0.7), cut = dir > 0 ? 0.6 : 0.33;
   ord.forEach((i, n) => n < N * cut && ear(i));
-  gallopHorse(ctx, x, y, u * (dir > 0 ? 0.36 : 0.28), d * 1.1, { k: 1, dir, coat: hz.coat || "#e6e0d4", mane: hz.mane || "#8a8274", tack: {} }); for (let i = 0; i < 6; i++) { const q = (d * 0.5 + rnd(i + 700)) % 1; E(ctx, `rgba(240,214,150,${0.4 * (1 - q)})`, x - dir * u * (0.3 + q * 0.3), y - q * u * 0.05, u * (0.02 + q * 0.04), u * (0.01 + q * 0.02)); }
+  gallopHorse(ctx, x, y, u * (dir > 0 ? 0.36 : 0.28), d * 1.1, { k: 1, dir, coat: hz.coat || "#e6e0d4", mane: hz.mane || "#8a8274", cins: hz.cins || CINS.kirat, tack: {} }); for (let i = 0; i < 6; i++) { const q = (d * 0.5 + rnd(i + 700)) % 1; E(ctx, `rgba(240,214,150,${0.4 * (1 - q)})`, x - dir * u * (0.3 + q * 0.3), y - q * u * 0.05, u * (0.02 + q * 0.04), u * (0.01 + q * 0.02)); }
   person(ctx, w * 0.12, h * 0.99, u * 0.42, { ...ME, t: d, dir: 1, look: 0.7, armTo: [0.22, -0.96] }); ord.forEach((i, n) => n >= N * cut && ear(i)); birdsV(ctx, w * 0.6, h * 0.2, 4, u * 0.014, d); vignette(ctx, w, h, 0.5, "rgba(60,40,10,.4)");
 };

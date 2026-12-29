@@ -33,7 +33,7 @@ export function burun(c, tur, x, y, ey, r, skin, lw) {
 // Yüzdeki izler: çil, kaştaki kılıç izi, al yanak
 export function izler(c, x, y, r, L, ey, ex) {
   if (L.al) for (const k of [-1, 1]) oval(c, `rgba(226,104,88,${L.al})`, x + k * r * 0.56, y + r * 0.3, r * 0.2, r * 0.13);
-  if (L.cil) { c.fillStyle = "rgba(176,104,52,.5)"; for (const [a, b] of [[-0.42, 0.13], [-0.32, 0.2], [-0.52, 0.22], [-0.4, 0.29], [-0.24, 0.1], [0.42, 0.13], [0.32, 0.2], [0.52, 0.22], [0.4, 0.29], [0.24, 0.1], [-0.06, 0.08], [0.1, 0.06]]) { c.beginPath(); c.arc(x + a * r, y + b * r, Math.max(0.5, r * 0.019), 0, TAU); c.fill(); } }
+  if (L.cil) for (const [a, b, k] of [[-0.44, 0.15, 1], [-0.33, 0.22, 0.8], [-0.54, 0.25, 0.7], [-0.41, 0.31, 0.9], [-0.26, 0.13, 0.8], [-0.22, 0.27, 0.6], [0.44, 0.15, 0.9], [0.34, 0.21, 0.8], [0.54, 0.26, 0.8], [0.42, 0.32, 0.7], [0.25, 0.12, 0.9], [0.21, 0.26, 0.6], [-0.06, 0.12, 0.7], [0.08, 0.1, 0.8]]) { c.fillStyle = `rgba(178,104,58,${(0.2 + k * 0.2).toFixed(2)})`; c.beginPath(); c.ellipse(x + a * r, y + b * r, Math.max(0.5, r * 0.017 * k), Math.max(0.4, r * 0.013 * k), a, 0, TAU); c.fill(); }
   if (L.yara) { const a = x - ex; c.strokeStyle = dk(L.skin, 1.16); c.lineWidth = r * 0.055; c.lineCap = "round"; c.beginPath(); c.moveTo(a - r * 0.02, ey - r * 0.42); c.lineTo(a - r * 0.1, ey - r * 0.16); c.stroke(); c.strokeStyle = dk(L.skin, 0.74); c.lineWidth = r * 0.018; c.beginPath(); c.moveTo(a + r * 0.015, ey - r * 0.42); c.lineTo(a - r * 0.065, ey - r * 0.16); c.moveTo(a - r * 0.15, ey + r * 0.2); c.lineTo(a - r * 0.18, ey + r * 0.32); c.stroke(); }
 }
 

@@ -2,6 +2,7 @@
 //   kavga(n): ipuçları toplanırken Murad'la üç karşılaşma (atlı, avlu, şerbet). Üçüncüsünde taht yolu seçilir.
 //   atlama({ad, yol}): ipuçları birleşince kâğıt yanar, sekiz yıl akar, 1574 kışı gelir, kement kapıya dayanır.
 // Oyuncuya "geçmek ister misin" diye sorulmaz. Dokununca sıradaki kareye geçilir; seçenek varsa seçim beklenir.
+import { siradan } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { S, R, hooks, journal } from "./state.js";
 import { changeRel } from "./sim.js";
@@ -133,7 +134,7 @@ function cizAtli(ctx, w, h, t) {
   for (let i = 0; i < 9; i++) { const X = ((i * w * 0.16 - t * w * 0.55) % (w * 1.4) + w * 1.4) % (w * 1.4) - w * 0.2, H = h * (0.3 + rs(i) * 0.16); ctx.fillStyle = "#06070c"; ctx.beginPath(); ctx.moveTo(X, h * 0.8 - H); ctx.quadraticCurveTo(X + H * 0.17, h * 0.7, X + H * 0.1, h * 0.8); ctx.lineTo(X - H * 0.1, h * 0.8); ctx.quadraticCurveTo(X - H * 0.17, h * 0.7, X, h * 0.8 - H); ctx.fill(); }
   ctx.fillStyle = "#08070a"; ctx.fillRect(0, h * 0.78, w, h * 0.3);
   const X = w * (0.2 + 0.36 * yum(t / 4)), s = Math.min(h * 0.62, w * 0.6);
-  gallopHorse(ctx, X, h * 0.84, s, t * 1.1, { coat: "#4a342a", mane: "#1a1210", tack: {}, rider: { robe: "#6a1c26", trim: "#8a6a2a", rank: "aga", hat: "sarik", skin: "#c8946c", beard: "#1a100a", beardLen: 0.3 } });
+  gallopHorse(ctx, X, h * 0.84, s, t * 1.1, { ...siradan(6), rider: { robe: "#6a1c26", trim: "#8a6a2a", rank: "aga", hat: "sarik", skin: "#c8946c", beard: "#1a100a", beardLen: 0.3 } });
   isik(ctx, X + s * 0.32, h * 0.84 - s * 0.95, s * 1.2 * titre(t), "255,150,60", 0.55);
   kat(ctx, w, h, "rgba(165,175,225,.75)", "rgba(170,150,170,.75)"); yagmur(ctx, w, h, t); golge(ctx, w, h, 0.8, 0.5, 0.6);
 }

@@ -1,5 +1,6 @@
 // Şehre çıkış (Parti I): Kütahya çarşısı, Ulu Cami avlusu, kervansaray.
 // flat.js'in sade çizim diliyle, aynı 1200×800'lük sanal sahnede çizilir.
+import { siradan } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { addFlat, H, flatHorse } from "./flat.js";
 import { speaker } from "./face.js";
@@ -284,7 +285,7 @@ function hanShop(ctx, x0, x1, bot, i, t) {
 }
 // İki tekerlekli yük arabası ve koşulu at; at başını sallar, kuyruğu oynar
 function hanCart(ctx, x, y, t) {
-  flatHorse(ctx, x + 70, y, 150, t, { coat: "#8a5a34", mane: "#2a1a10", dir: 1 });
+  flatHorse(ctx, x + 70, y, 150, t, { ...siradan(1), dir: 1 });
   ctx.strokeStyle = "#4a2a14"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 40, y - 92); ctx.lineTo(x + 40, y - 96); ctx.moveTo(x - 40, y - 80); ctx.lineTo(x + 40, y - 84); ctx.stroke();   // oklar
   R(ctx, "#6a4026", x - 190, y - 130, 170, 40, "#3a2010");
   for (let i = 0; i < 5; i++) R(ctx, "#5a3420", x - 186 + i * 36, y - 156, 6, 28);

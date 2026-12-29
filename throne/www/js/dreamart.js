@@ -1,4 +1,5 @@
 // Rüya sahneleri: uykunun karanlığından sonra gelen düşler. drawDream(ctx, w, h, id, d, look, ex): d = rüyanın başından beri saniye.
+import { siradan } from "./atcins.js";
 import { _t } from "./i18n.js";
 import { gallopHorse } from "./anim.js";
 import { person, birds, ME } from "./life.js";
@@ -149,7 +150,7 @@ D.savas = (ctx, w, h, d, look) => {
     ctx.beginPath(); ctx.arc(w * 0.5 + (rnd(i) - 0.5) * s0 * 1.2 + k * s0 * (rnd(i + 3) - 0.5), ground - s0 * 0.7 - k * s0 * 0.5 + (rnd(i + 8) - 0.5) * s0 * 0.4, 1.5 + 2 * (1 - k), 0, TAU); ctx.fill();
   }
   // sipahi akını: üç atlı dörtnala
-  for (let i = 0; i < 3; i++) { const hx = wrap(d * w * 0.22 - w * 0.25 - i * u * 0.32, -w * 0.3, w * 1.3); ctx.globalAlpha = heroClear(hx); gallopHorse(ctx, hx, ground - s0 * 0.5 + i * s0 * 0.08, s0 * (0.55 + i * 0.05), d + i * 0.3, { k: 0.72 + i * 0.05, dir: 1, coat: ["#3a2a20", "#6a4026", "#2a1e18"][i], rider: { robe: "#7a1424", head: "sipahi", lance: true } }); ctx.globalAlpha = 1; }
+  for (let i = 0; i < 3; i++) { const hx = wrap(d * w * 0.22 - w * 0.25 - i * u * 0.32, -w * 0.3, w * 1.3); ctx.globalAlpha = heroClear(hx); gallopHorse(ctx, hx, ground - s0 * 0.5 + i * s0 * 0.08, s0 * (0.55 + i * 0.05), d + i * 0.3, { k: 0.72 + i * 0.05, dir: 1, ...siradan([8, 0, 6][i]), rider: { robe: "#7a1424", head: "sipahi", lance: true } }); ctx.globalAlpha = 1; }
   // toz ve yükselen közler
   for (let i = 0; i < 26; i++) { const k = (d * 0.08 + rnd(i + 70)) % 1; E(ctx, `rgba(255,${150 + 80 * rnd(i)},90,${0.7 * Math.sin(k * Math.PI)})`, rnd(i + 90) * w + Math.sin(d + i) * u * 0.02, h * (0.95 - k * 0.8), 1 + rnd(i) * 1.6, 1 + rnd(i) * 1.6); }
   // sen: önde, bir tümseğin üstünde, kılıcın havada

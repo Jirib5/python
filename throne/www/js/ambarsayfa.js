@@ -1,5 +1,6 @@
 // Ambar sayfası (1.95): iskeledeki devlet ambarı. Çuvalı fakire ya da tüccara, keseyi gemiye sürüklersin; mevsim, tarla ve ekmek sırası canlı görünür.
 // Kurallar mevsim.js'te; burası yalnız sahne ve sayfa.
+import { deveCiz } from "./deve.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -62,12 +63,7 @@ function cuval(c, x, y, s, q = 0) {
 }
 function kese(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(30,12,4,.3)", 0, 1, 11, 2.6); c.fillStyle = "#8a2430"; c.beginPath(); c.moveTo(-4, -15); c.bezierCurveTo(-14, -9, -12, 0, -7, 0); c.lineTo(7, 0); c.bezierCurveTo(12, 0, 14, -9, 4, -15); c.closePath(); c.fill(); oval(c, "#b43c46", -3, -7, 3, 5, 0.3); cokgen(c, "#a83440", [[-4, -15], [-7, -20], [0, -18], [7, -20], [4, -15]]); ciz(c, "#f0c860", 1.8, [[-5, -15], [5, -15]]); oval(c, "#f0c860", 2, -6, 3.4); oval(c, "#a86a14", 2, -6, 1.6); c.restore(); }
 const ekmek = (c, x, y, s) => { oval(c, "#8a4e1c", x, y + s * 0.12, s, s * 0.6); oval(c, "#d8923c", x, y, s, s * 0.56); for (const d of [-0.4, 0, 0.4]) ciz(c, "#f6d08a", s * 0.14, [[x + d * s - s * 0.08, y + s * 0.2], [x + d * s + s * 0.1, y - s * 0.22]]); };
-function deve(c, x, y, s, t) {
-  c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(30,12,4,.25)", 0, 0, 36, 5); for (const [q, r] of [[-17, "#8a5a2c"], [13, "#8a5a2c"], [-22, "#b07a40"], [18, "#b07a40"]]) { ciz(c, r, 5, [[q, -28], [q + 1, -14], [q, -2]]); oval(c, "#5a3818", q + 1, -1.5, 3.6, 2); }
-  c.fillStyle = "#c08a4a"; c.beginPath(); c.moveTo(-27, -30); c.bezierCurveTo(-28, -44, -16, -46, -10, -46); c.bezierCurveTo(-5, -62, 5, -62, 9, -46); c.bezierCurveTo(20, -46, 26, -40, 25, -31); c.bezierCurveTo(16, -21, -18, -21, -27, -30); c.fill(); ciz(c, "#8a5a2c", 1.8, [[-27, -36], [-31, -26 + Math.sin(t * 2) * 1.5]]);
-  const b = Math.sin(t * 0.9) * 2; c.strokeStyle = "#c08a4a"; c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(21, -34); c.bezierCurveTo(34, -30, 33, -48, 35 + b * 0.4, -58 + b); c.stroke(); c.save(); c.translate(38 + b * 0.4, -61 + b); oval(c, "#c08a4a", 0, 0, 8, 5.4, 0.15); oval(c, "#d8a868", 6, 2 + Math.sin(t * 3) * 0.5, 4.4, 3.4); oval(c, "#a87038", -4, -5, 1.8, 3); oval(c, "#2a1408", 1, -1.6, 1.3, Math.sin(t * 1.3) > 0.96 ? 0.3 : 1.3); ciz(c, "#b8323a", 1.4, [[3, -5], [4, 5]]); c.restore();
-  c.fillStyle = "#b8323a"; c.beginPath(); c.moveTo(-15, -47); c.quadraticCurveTo(0, -66, 14, -47); c.lineTo(17, -28); c.lineTo(-18, -28); c.closePath(); c.fill(); ciz(c, "#f0c860", 1.6, [[-17, -31], [16, -31]]); ciz(c, "#f0c860", 1.2, [[-14, -45], [13, -45]]); for (let i = -16; i < 17; i += 5) ciz(c, "#f0c860", 1, [[i, -28], [i, -25]]); c.restore();
-}
+function deve(c, x, y, s, t) { oval(c, "rgba(30,12,4,.25)", x, y, 34 * s, 5 * s); deveCiz(c, x, y, 64 * s, t, { walk: 0, load: 1, bale: "#d8c08a", bale2: "#b98a50", cloth: "#b8323a", bell: true }); }
 function gemi(c, x, y, s, t, yuk) {   // Mısır'ın iki direkli zahire gemisi
   c.save(); c.translate(x, y + Math.sin(t * 1.3) * 1.4); c.rotate(Math.sin(t * 0.9) * 0.018); c.scale(s, s); oval(c, "rgba(255,255,255,.4)", 0, 3, 50, 3.4);
   for (const [q, h] of [[-15, 60], [16, 52]]) { ciz(c, "#4a2a16", 2.6, [[q, -8], [q, -h - 6]]); const k = Math.sin(t * 1.5 + q) * 2; c.fillStyle = "#f2e6c8"; c.beginPath(); c.moveTo(q - 16, -h + 2); c.quadraticCurveTo(q + 6 + k, -h * 0.6, q - 14, -20); c.lineTo(q + 17, -20); c.quadraticCurveTo(q + 26 + k, -h * 0.6, q + 15, -h + 2); c.closePath(); c.fill(); c.fillStyle = "rgba(200,60,60,.75)"; c.beginPath(); c.moveTo(q - 4, -h + 2); c.quadraticCurveTo(q + 14 + k, -h * 0.6, q - 2, -20); c.lineTo(q + 7, -20); c.quadraticCurveTo(q + 20 + k, -h * 0.6, q + 5, -h + 2); c.closePath(); c.fill(); ciz(c, "#4a2a16", 1.8, [[q - 18, -h + 2], [q + 17, -h + 2]]); cokgen(c, "#c8283a", [[q, -h - 6], [q + 13, -h - 3 + k * 0.6], [q, -h]]); }
