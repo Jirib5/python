@@ -1,4 +1,5 @@
 // Ekranlar, üst çubuk, modal ve bildirimler.
+import { KONU, konuSayi, konuBul } from "./mektupkonu.js";
 import { gorevKart, kartBoya } from "./gorevkart.js";
 import { kisaAd } from "./kimdir.js";
 import { _t, isEN } from "./i18n.js";
@@ -144,13 +145,15 @@ const SENDER = { murad: [_t("Ağabeyin Murad'dan"), _t("Murad"), _t("Manisa")], 
 function letterCard(l, i) {
   const s = SENDER[l.from] || [l.from, l.from, ""];
   return `<button type="button" class="parch${l.read ? "" : " new"}" data-act="letter" data-arg="${i}"><span class="seal" aria-hidden="true">${esc(s[1][0])}</span>`
-    + `<span class="from">${esc(s[0])}</span><span class="when">${esc(s[2])} · ${esc(fmtDate(l.day))}</span>`
+    + `<span class="from">${esc(s[0])}</span><span class="when">${esc(mektupYer(l))} · ${esc(fmtDate(l.day))}</span>`
     + `<span class="ink">${esc(l.text.length > 90 ? l.text.slice(0, 88) + "…" : l.text)}</span>${l.read ? "" : _t`<span class="tag on">Yeni · açmak için dokun</span>`}</button>`;
 }
+const mektupYer = l => l.from === "sokollu" && !S.w.counters.taht ? _t("Zigetvar ordugâhı") : (SENDER[l.from] || ["", "", ""])[2];
+const mektupKonu = l => { const k = l.konu && konuBul(l.from, l.konu); return k ? `<div class="lkonu">${esc(k.ad)}${l.yk && l.yk[1] > l.yk[0] ? ` <i>${esc(_t`Yakınlık ${l.yk[0]} → ${l.yk[1]}`)}</i>` : ""}</div>` : ""; };
 export function letterHtml(l) {
   const s = SENDER[l.from] || [l.from, l.from, ""];
   return _t`<div class="scroll"><div class="rod"></div><div class="sheet"><div class="besmele">Bismillâhirrahmânirrahîm</div>`
-    + `<div class="lhead">${esc(s[2])} · ${esc(fmtDate(l.day))}</div><p class="ltext">${esc(l.text)}</p>`
+    + `<div class="lhead">${esc(mektupYer(l))} · ${esc(fmtDate(l.day))}</div>${mektupKonu(l)}<p class="ltext">${esc(l.text)}</p>`
     + `<div class="sign">${esc(s[1])}</div><div class="wax" aria-hidden="true"><span>${esc(s[1][0])}</span></div></div><div class="rod"></div></div>`;
 }
 
@@ -380,7 +383,7 @@ const SCREENS = {
       if (fs.length) inner += _t`<div class="facts"><b>Bildiklerin</b><ul>${fs.map(f => `<li>${esc(f.short)} <em>${esc(srcName(f))}</em></li>`).join("")}</ul></div>`;
       if (total > fs.length) inner += p(fs.length ? _t("Onu tanıdıkça ve çevresindekilerle konuştukça daha çok şey öğrenirsin.") : _t("Onu henüz pek tanımıyorsun. Yakınındakilerle konuşarak ne sevdiğini öğrenebilirsin."), "small");
       if (["anne", "hoca", "ferhad", "bostanci"].includes(id)) inner += p(_t("Çarşıdan aldığın bir hediyeyi yanına gidip verebilirsin."), "small");
-      if (c.away && (id === "murad" || id === "ismihan")) head += p("✉ " + _t("Uzakta: odandaki masadan mektup yaz."), "small");
+      if (c.away && KONU[id] && id !== "baba") { const [a, n] = konuSayi(id); head += p("✉ " + _t("Uzakta: odandaki masadan mektup yaz.") + " " + _t`Açık konu: ${a}/${n}` + ". " + _t("Yakınlaştıkça ve öğrendikçe yazacak konun artar."), "small"); }
       else if (c.away) head += p(_t("Kütahya'da değil."), "small");
       inner = head + (inner ? `<details class="pmore"${innerHeight > 520 ? " open" : ""}><summary>${esc(_t("Ayrıntılar"))}</summary>${inner}</details>` : "");
       return card(S.w.chapter >= 3 && c.sultanName ? c.sultanName : c.name, inner);

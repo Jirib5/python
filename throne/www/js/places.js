@@ -26,7 +26,8 @@ import { weatherOf } from "./calendar.js";
 import { ciritGame, CIRIT } from "./cirit.js";
 import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
-import { writeLetter, RECIPIENTS, TONES, recipients } from "./letters.js";
+import { writeLetter, RECIPIENTS, recipients, bugunYazildi } from "./letters.js";
+import { KONU, konuBul, acikKonular, kapaliKonular, konuNeden, konuSayi } from "./mektupkonu.js";
 import { useTalk } from "./talks.js";
 import { clues, CLUE_KISA } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
@@ -132,9 +133,9 @@ SCENES.oda = () => {
     },
     choices: () => {
       const s = sleepBlock(), r = restBlock(5);
-      const sentToday = flag("mektup_yazildi");
+      const sentToday = recipients().every(bugunYazildi);
       return [
-        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün mektup gönderdin. Ulak yarın yine gelir.") : "" },
+        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün mektup gönderdin. Ulak yarın yine gelir.") : _t("Yakınlaştıkça ve öğrendikçe yazacak konun artar.") },
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Osmanlı ülkesi ve komşuları.") },
         { text: _t("Sedire uzan"), fn: restMenu, disabled: !!r, reason: r || _t("Ne kadar uzanacağını seç (en çok ") + restRemaining() + _t(" dk)") },
@@ -224,25 +225,29 @@ SCENES.oda = () => {
   function letter() {
     sc.setText(_t("Kime yazacaksın? Mektup ulakla gider; cevabın gelmesi birkaç gün sürer."));
     sc.setChoices([
-      ...recipients().map(to => ({ text: RECIPIENTS[to], fn: () => tone(to) })),
+      ...recipients().map(to => { const g = bugunYazildi(to), [a, n] = konuSayi(to); return { text: RECIPIENTS[to], fn: () => konu(to), disabled: g, reason: g ? _t("Bugünkü mektubun ulakta. Yarın yine yazabilirsin.") : _t`Açık konu: ${a}/${n}` }; }),
       { text: _t("Vazgeç"), fn: () => sc.after(_t("Kalemi bıraktın.")), small: true },
     ]);
   }
-  function tone(to) {
-    sc.setText(_t("Mektubun nasıl olsun?"));
+  // Konular: yazılabilenler, altta açılmaya en yakın iki kapalı konu ve nasıl açılacağı
+  const USLUP = { sokollu: _t("Paşa bir sadrazamdır; mektubunu ondan önce kâtipler görür. Ona ölçülü ve saygılı yazılır. Ne hakkında yazacaksın?"), murad: _t("Ağabeyine ne yazacaksın?"), ismihan: _t("Ablana ne yazacaksın?"), baba: _t("Babana ne yazacaksın?") };
+  function konu(to) {
+    const L = acikKonular(to), kp = kapaliKonular(to), son = S.w.letters.inbox.filter(l => l.from === to).pop();
+    sc.setText(USLUP[to] + (son && !S.w.letters.out.some(l => l.to === to && l.day >= son.day) ? "\n\n" + _t("Son mektubu masanda duruyor; cevap bekliyor.") : ""));
     sc.setChoices([
-      ...Object.keys(TONES).map(k => ({ text: TONES[k], fn: () => write(to, k) })),
+      ...L.map(k => ({ text: k.ad, sim: k.sim, yuz: k.yuz, fn: () => write(to, k.id) })),
+      ...kp.slice(0, 2).map(k => ({ text: k.bil && !k.bil() ? _t("Yeni bir konu") : k.ad, sim: "kilit", disabled: true, reason: konuNeden(to, k) })),
       { text: _t("Vazgeç"), fn: () => sc.after(_t("Kalemi bıraktın.")), small: true },
     ]);
   }
-  async function write(to, k) {
-    const fast = has("ulak");
+  async function write(to, id) {
+    const fast = has("ulak"), k = konuBul(to, id);
     sc.setText(_t("Kalemi mürekkebe batırıp yazmaya başlıyorsun…"));
     const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: 13, extra: { fast } });
     take("ulak");
-    writeLetter(to, k, fast); setFlag("mektup_yazildi");
-    const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: _t("Sokollu Paşa'ya"), baba: _t("babana") }[to];
-    sc.after(_t("Mektubunu ") + name + _t(" yazıp mühürledin. ") + (fast ? _t("Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir.") : _t("Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)")), r);
+    writeLetter(to, id, fast); setFlag("mektup_yazildi");
+    const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: isEN ? "to Sokollu Pasha" : "Sokollu Paşa'ya", baba: _t("babana") }[to];
+    sc.after("“" + k.y + "”\n\n" + _t("Mektubunu ") + name + _t(" yazıp mühürledin. ") + (fast ? _t("Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir.") : _t("Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)")), r);
   }
   return sc;
 };

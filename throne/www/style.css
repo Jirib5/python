@@ -590,6 +590,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 .scroll .besmele { text-align: center; font: 17px var(--serif); color: #8a1f2e; letter-spacing: .06em; margin-bottom: 4px; opacity: 0; animation: inkin .8s .6s both; }
 .scroll .besmele::after { content: ""; display: block; height: 1px; margin: 8px auto 0; width: 60%; background: linear-gradient(90deg, transparent, #b8975a, transparent); }
 .scroll .lhead { text-align: right; font-size: 13px; color: #7a5a3a; margin: 6px 0 10px; opacity: 0; animation: inkin .6s .8s both; }
+.scroll .lkonu { font: 700 15px var(--serif); color: #8a1f2e; margin: -4px 0 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(138,31,46,.25); opacity: 0; animation: inkin .6s .9s both; } .scroll .lkonu i { font-weight: 400; font-size: 13px; color: #4a6a3a; margin-left: 8px; white-space: nowrap; }
 .scroll .ltext { font: 19px/1.6 var(--serif); margin: 0; opacity: 0; animation: inkin 1.2s 1s both; }
 .scroll .ltext::first-letter { font-size: 1.7em; float: left; line-height: .9; margin: 4px 6px 0 0; color: #8a1f2e; }
 .scroll .sign { padding-right: 70px; text-align: right; font: italic 22px var(--serif); color: #4a2a14; margin-top: 14px; opacity: 0; animation: inkin .8s 1.6s both; }
@@ -600,7 +601,7 @@ h2.sec { font: 24px/1.1 var(--serif); color: var(--gold); margin: 22px 0 10px; f
 }
 @keyframes inkin { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
 @keyframes sealin { from { opacity: 0; transform: scale(1.8) rotate(-30deg); } to { opacity: .85; transform: rotate(-12deg); } }
-@media (prefers-reduced-motion: reduce) { .scroll .sheet, .scroll .besmele, .scroll .lhead, .scroll .ltext, .scroll .sign, .scroll .wax { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll .sheet, .scroll .besmele, .scroll .lhead, .scroll .lkonu, .scroll .ltext, .scroll .sign, .scroll .wax { animation: none; opacity: 1; } }
 #modal.letterm .acts { justify-content: center; }
 
 
