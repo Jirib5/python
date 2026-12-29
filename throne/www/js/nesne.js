@@ -71,7 +71,15 @@ export const nesneSade = (c, ad, t) => N[ad](c, t);   // birim ölçüde, yeri �
 // ust: söz kutusunun üst kenarı (resmin 0–1 payı). Yatay ekranda kutu resmin altına biner; sehpa onun üstüne çıkar.
 // sehpanın üst çizgisi ve ölçüsü: arkadaki kişi de buna göre yükselir, yüzü eşyanın ardında kalmaz
 export const sehpa = (W, H, ust = 1) => ({ s: Math.min(H * 0.27, W * 0.21), y: H * Math.max(0.68, Math.min(0.86, ust - 0.035)) });
-export function nesneCiz(c, ad, W, H, t, ust = 1, boy = 1) {   // boy: arkada oturan varsa eşya küçülür, yüzler görünür
+export function nesneCiz(c, ad, W, H, t, ust = 1, boy = 1, dis = false) {   // boy: arkada oturan varsa eşya küçülür, yüzler görünür · dis: açık havada örtülü sehpa yerine tahta sandık
   const f = N[ad]; if (!f) return; const { s, y } = sehpa(W, H, ust), x = W * 0.68;
-  c.save(); c.translate(x, y); c.scale(s, s); oval(c, "rgba(0,0,0,.4)", 0, 0.42, 1.1, 0.14); for (const e of [-1, 1]) ciz(c, "#4a2814", 0.1, [[e * 0.76, 0.06], [e * 0.88, 0.42]]); c.fillStyle = dusey(c, ["#a02a34", "#5a141e"], 0, 0.34); c.beginPath(); c.moveTo(-1, 0); c.lineTo(1, 0); c.lineTo(1.04, 0.24); for (let i = 0; i < 8; i++) { const a = 1.04 - i * 0.26; c.quadraticCurveTo(a - 0.13, 0.4, a - 0.26, 0.24); } c.fill(); oval(c, "#b83a44", 0, 0, 1, 0.13); c.strokeStyle = "#e8c25a"; c.lineWidth = 0.025; c.beginPath(); c.ellipse(0, 0, 0.93, 0.1, 0, 0, TAU); c.stroke(); c.scale(boy, boy); f(c, t); c.restore();
+  c.save(); c.translate(x, y); c.scale(s, s);
+  if (dis) kasa(c); else { oval(c, "rgba(0,0,0,.4)", 0, 0.42, 1.1, 0.14); for (const e of [-1, 1]) ciz(c, "#4a2814", 0.1, [[e * 0.76, 0.06], [e * 0.88, 0.42]]); c.fillStyle = dusey(c, ["#a02a34", "#5a141e"], 0, 0.34); c.beginPath(); c.moveTo(-1, 0); c.lineTo(1, 0); c.lineTo(1.04, 0.24); for (let i = 0; i < 8; i++) { const a = 1.04 - i * 0.26; c.quadraticCurveTo(a - 0.13, 0.4, a - 0.26, 0.24); } c.fill(); oval(c, "#b83a44", 0, 0, 1, 0.13); c.strokeStyle = "#e8c25a"; c.lineWidth = 0.025; c.beginPath(); c.ellipse(0, 0, 0.93, 0.1, 0, 0, TAU); c.stroke(); }
+  c.scale(boy, boy); f(c, t); c.restore();
+}
+// demir kuşaklı yük sandığı: üstü görünür, önü tahta
+function kasa(c) {
+  oval(c, "rgba(0,0,0,.42)", 0.04, 0.6, 1.06, 0.12); cokgen(c, dusey(c, ["#b98a56", "#9a6c3e"], -0.13, 0.04), [[-0.9, 0.04], [-0.74, -0.13], [0.74, -0.13], [0.9, 0.04]]); for (const k of [-0.6, -0.2, 0.2, 0.6]) ciz(c, "rgba(60,32,14,.45)", 0.012, [[k * 0.9, 0.04], [k * 0.74, -0.13]]);
+  c.fillStyle = dusey(c, ["#8f6234", "#5a381c"], 0.04, 0.6); c.fillRect(-0.9, 0.04, 1.8, 0.55); for (const v of [0.18, 0.32, 0.46]) ciz(c, "rgba(40,20,8,.5)", 0.014, [[-0.9, v], [0.9, v]]); for (let i = 0; i < 9; i++) ciz(c, "rgba(40,20,8,.28)", 0.01, [[-0.8 + i * 0.19, 0.08 + (i % 4) * 0.135], [-0.66 + i * 0.19, 0.09 + (i % 4) * 0.135]]);
+  for (const k of [-0.62, 0.62]) { c.fillStyle = "#4a4238"; c.fillRect(k - 0.055, 0.04, 0.11, 0.55); cokgen(c, "#6a5f50", [[k - 0.055, 0.04], [k * 0.823 - 0.045, -0.13], [k * 0.823 + 0.045, -0.13], [k + 0.055, 0.04]]); for (const v of [0.1, 0.3, 0.52]) oval(c, "#a89a84", k, v, 0.02, 0.02); } c.fillStyle = "rgba(255,236,196,.35)"; c.fillRect(-0.9, 0.035, 1.8, 0.014);
 }

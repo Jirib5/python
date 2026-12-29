@@ -6,6 +6,7 @@ import { _t } from "./i18n.js";
 import { COUNTRIES } from "./world.js";
 import { person } from "./life.js";
 import { kadirga2 } from "./sarayart.js";
+import { kalyon } from "./gemi.js";
 import { soldier, banner, galley } from "./worldmap.js";
 
 const TAU = Math.PI * 2;
@@ -134,24 +135,8 @@ export function tug(c, x, y, h, t) {
   const sw = Math.sin(t * 2) * 3;
   for (let j = 0; j < 3; j++) { c.fillStyle = j === 1 ? "#7a1c14" : "#2a1a12"; c.beginPath(); c.moveTo(x - 4, y - h + 2 + j * 7); c.quadraticCurveTo(x + sw, y - h + 14 + j * 7, x - 5 + sw, y - h + 20 + j * 7); c.quadraticCurveTo(x + 5 + sw, y - h + 14 + j * 7, x + 4, y - h + 2 + j * 7); c.fill(); }
 }
-// kalyon: yüksek kıçlı küreksiz gövde, top lombarları, rüzgârla şişmiş kare yelkenler, kırmızı sancak
-export function galleon(c, x, y, s, col, t, dir) {
-  c.save(); c.translate(x, y + Math.sin(t * 1.6 + x) * s * 0.03); c.scale(dir * s, s); c.lineJoin = "round"; const px = 1 / s;
-  c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(0, 0.15, 0.82, 0.05, 0, 0, TAU); c.fill();
-  // direkler ve yelkenler gövdenin arkasında
-  for (const [mx, mh, k] of [[-0.36, 0.95, 0.8], [0.04, 1.22, 1], [0.42, 1, 0.84]]) {
-    c.fillStyle = "#4a2c14"; c.fillRect(mx - 0.015, -mh, 0.03, mh - 0.1);
-    for (const [yy, ww, hh] of [[-mh + 0.08, 0.13 * k, 0.26 * k], [-mh + 0.4 * k + 0.02, 0.18 * k, 0.36 * k]]) { c.strokeStyle = "#5a3418"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(mx - ww - 0.03, yy); c.lineTo(mx + ww + 0.03, yy); c.stroke(); c.fillStyle = "#f4ead2"; c.strokeStyle = "#b8a47c"; c.lineWidth = Math.max(px * 0.7, 0.008); c.beginPath(); c.moveTo(mx - ww, yy); c.lineTo(mx + ww, yy); const rz = Math.sin(t * 1.5 + mx * 6 + yy * 3) * 0.035; c.quadraticCurveTo(mx + ww + 0.1 + rz, yy + hh * 0.55, mx + ww + 0.02, yy + hh); c.quadraticCurveTo(mx + 0.06 + rz, yy + hh * 0.86 - rz, mx - ww + 0.02, yy + hh); c.quadraticCurveTo(mx - ww + 0.08, yy + hh * 0.5, mx - ww, yy); c.fill(); c.stroke(); }
-    c.fillStyle = "#c0212e"; c.beginPath(); c.moveTo(mx, -mh); c.lineTo(mx - 0.17, -mh + 0.035 + Math.sin(t * 5 + mx * 9) * 0.02); c.lineTo(mx, -mh + 0.08); c.fill();
-  }
-  c.fillStyle = "#6a3e20"; c.strokeStyle = "#2e180a"; c.lineWidth = Math.max(px * 0.8, 0.012); c.beginPath(); c.moveTo(-0.8, -0.46); c.lineTo(-0.5, -0.42); c.lineTo(-0.46, -0.26); c.quadraticCurveTo(0, -0.14, 0.46, -0.26); c.lineTo(0.5, -0.32); c.lineTo(0.72, -0.34); c.quadraticCurveTo(0.68, 0.06, 0.46, 0.14); c.lineTo(-0.56, 0.14); c.quadraticCurveTo(-0.72, 0.04, -0.8, -0.46); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle = "#d8ab3c"; c.lineWidth = 0.022; c.beginPath(); c.moveTo(-0.77, -0.3); c.lineTo(-0.48, -0.17); c.quadraticCurveTo(0, -0.06, 0.48, -0.17); c.lineTo(0.7, -0.24); c.stroke();
-  c.fillStyle = "#b0222e"; c.fillRect(-0.76, -0.44, 0.24, 0.05); for (let i = 0; i < 3; i++) { c.fillStyle = "#ffd98a"; c.fillRect(-0.735 + i * 0.075, -0.37, 0.045, 0.06); }
-  for (let i = 0; i < 7; i++) { c.fillStyle = "#1c0e06"; c.fillRect(-0.44 + i * 0.14, -0.065 + Math.abs(i - 3) * -0.008, 0.055, 0.055); }
-  c.strokeStyle = "#5a3418"; c.lineWidth = 0.028; c.beginPath(); c.moveTo(0.68, -0.32); c.lineTo(0.98, -0.52); c.stroke();
-  c.fillStyle = "#c0212e"; c.beginPath(); c.moveTo(-0.78, -0.46); c.lineTo(-0.8, -0.72); c.lineTo(-1.02, -0.66 + Math.sin(t * 4) * 0.02); c.lineTo(-0.8, -0.58); c.fill();
-  c.restore();
-}
+// kalyon: çizimi gemi.js
+export const galleon = (c, x, y, s, col, t, dir) => kalyon(c, x, y, s * 1.1, t, dir);
 export function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 export const playerLook = G => { const k = COUNTRIES[G.player] || {}; return { col: k.col || "#b3312c", cult: k.cult || "osm" }; };
 

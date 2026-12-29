@@ -12,6 +12,7 @@ import { ensureDn, avgGov, KUR } from "./donanma.js";
 import { seasonOf } from "./mevsim.js";
 import { person, bubble } from "./life.js";
 import { kadirga2 } from "./sarayart.js";
+import { kalyon } from "./gemi.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
@@ -27,10 +28,8 @@ const liman = g => { const L = tersaneler(g); if (!L.includes(U.p)) U.p = L.incl
 const demirli = (g, p) => g.fleets.filter(f => f.o === g.player && f.p === p && !f.path).sort((a, b) => b.n - a.n).slice(0, 3);
 
 // ---------- gemi çizimleri
-function kalyon(c, x, y, s, t) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.rotate(Math.sin(t * 0.9 + x) * 0.02); const w = Math.sin(t * 1.5) * 2; cokgen(c, "#5a3218", [[-66, -26], [-62, 8], [-44, 17], [46, 17], [64, 0], [82, -12], [58, -10], [-34, -10], [-40, -26]]); cokgen(c, "#e0ae48", [[-63, -6], [-62, -2], [60, 1], [64, -2]]); for (let i = 0; i < 7; i++) { kutu(c, "#1e0f08", -48 + i * 15, 3, 7, 6, 1); }
-  for (const [d, h, q] of [[-38, 74, 0.8], [6, 96, 1], [44, 78, 0.8]]) { ciz(c, "#5a3418", 2.6, [[d, -8], [d, -h]]); for (const [a, b] of [[0.28, 22], [0.62, 16]]) { const Y = -h * (1 - a * 0.9), G = b * q; c.fillStyle = "#f4ead2"; c.beginPath(); c.moveTo(d - G, Y); c.lineTo(d + G, Y); c.quadraticCurveTo(d + G + 7 + w, Y + 13, d + G * 0.9, Y + 25 * q); c.lineTo(d - G * 0.9, Y + 25 * q); c.quadraticCurveTo(d - G + 7 + w, Y + 13, d - G, Y); c.fill(); c.strokeStyle = "#a89468"; c.lineWidth = 0.9; c.stroke(); } cokgen(c, "#c0212e", [[d, -h], [d - 13, -h + 3 + w * 0.5], [d, -h + 7]]); } c.restore(); }
 export function gemiCiz(c, x, y, s, t, id, dir = 1) {
-  if (id === "kal") { c.save(); c.translate(x, 0); c.scale(dir, 1); kalyon(c, 0, y, s, t); c.restore(); return; }
+  if (id === "kal") { kalyon(c, x, y, s, t, dir); return; }
   kadirga2(c, x, y, s * (id === "bas" ? 1.08 : 1), t, dir, id === "bas" ? { hull: "#8a4a1a", band: "#d8a02c", n: 17 } : id === "mav" ? { hull: "#4a2c18", band: "#2f5a6a", n: 11 } : {});
 }
 // kızaktaki gövde: u 0-1 arasında omurga, kaburga, kaplama
