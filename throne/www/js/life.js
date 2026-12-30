@@ -2,7 +2,7 @@
 // kuşlar uçar, su halkalanır. Burada figürler ve konuşma balonları var; mekânlar flat.js'te.
 import { seyrek } from "./katman.js";
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
-import { kol, kapsul, dirsek, ayakOn, kumas, KOL } from "./insan.js";
+import { kol, kapsul, dirsek, ayakOn, kumas, KOL, ense } from "./insan.js";
 import { bakis, kumas as sarkma } from "./canli.js";
 import { drawFace } from "./face.js";
 import { basCiz, basPx, YAKIN } from "./basciz.js";
@@ -193,7 +193,7 @@ function kisiCiz(ctx, x, y, s, o) {
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
   const yakin = !o.arka && basPx(ctx, hr) >= YAKIN && basCiz(ctx, fx, hc, hr, { ...o, skin, hat, brow: o.brow }, 0.12 + look * 0.32, { t, talk: talking ? 1 : 0, sd, expr: o.expr });   // yakından: konuşma ekranındaki gibi ayrıntılı baş
   if (!yakin) {
-  if (o.arka) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * 0.98, hc + hr * 0.12, hr * 0.17, hr * 0.27); E(ctx, skin, fx, hc, hr, hr * 1.13); E(ctx, o.beard || "#2a1a10", fx, hc - hr * 0.12, hr, hr * 0.95); }   // ense: saç, altında ten; yanlarda kulaklar
+  if (o.arka) ense(ctx, fx, hc, hr, hr * 1.13, skin, typeof o.beard === "string" && o.beard ? o.beard : "#2a1a10");   // ense: ten, kısa tıraşlı saç, kulaklar
   else if (o.yuz) { for (const k of [-1, 1]) E(ctx, shadeHex(skin, 0.9), fx + k * hr * o.yuz.g * 0.98, hc + hr * 0.08, hr * 0.15, hr * 0.24); kafa(ctx, fx, hc, hr, hr * 1.13 * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); if (detail) { ctx.strokeStyle = shadeHex(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); } }
   else E(ctx, skin, fx, hc, hr, hr * 1.13);
   if (!o.arka) drawFace(ctx, { eye: o.eye, fx, hc, s, hr, ry: hr * 1.13, ex: s * (0.016 + look * 0.022), skin, beard: o.beard, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)), brow: o.brow, ks: o.ks, gz: o.gz, yuz: o.yuz, dd: o.dd, cil: o.cil, al: o.al, yara: o.yara, t, sd, talking, female: hat === "yasmak", detail, gozluk: o.gozluk });
@@ -208,6 +208,8 @@ function kisiCiz(ctx, x, y, s, o) {
     drawSarik(ctx, fx, hc, hr, { cap: o.hatColor === "none" ? false : (o.hatColor || RK.cap || "#a8452f"), w: RK.w, h: RK.h, en: o.yuz ? o.yuz.g : 1, ...(o.sr || null), ...(o.arka ? { kalem: false, cicek: null } : null), plume: o.arka ? null : o.plume || RK.plume, t, ry: hr * 1.13 });
   } else if (hat === "bork") {   // yeniçeri börkü: ak keçe, altın alınlık ve kaşıklık, arkaya sarkan yatırma
     if (o.arka) drawBork(ctx, fx, hc, hr, { arka: true }); else baslikCiz(ctx, "bork", fx, hc, hr, bo);
+  } else if (hat === "yasmak" && o.arka) {   // arkadan: başörtüsü başı ve omuzları örter, sırta iner
+    const v = o.veil || "#efe6d6"; ctx.fillStyle = v; ctx.strokeStyle = shadeHex(v, 0.72); ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(fx, hc - hr * 1.3); ctx.bezierCurveTo(fx - hr * 1.05, hc - hr * 1.3, fx - hr * 1.3, hc - hr * 0.4, fx - hr * 1.2, hc + hr * 0.6); ctx.bezierCurveTo(fx - hr * 1.4, hc + hr * 1.9, fx - hr * 2, hc + hr * 3, fx - hr * 1.7, hc + hr * 5.2); ctx.quadraticCurveTo(fx, hc + hr * 5.8, fx + hr * 1.7, hc + hr * 5.2); ctx.bezierCurveTo(fx + hr * 2, hc + hr * 3, fx + hr * 1.4, hc + hr * 1.9, fx + hr * 1.2, hc + hr * 0.6); ctx.bezierCurveTo(fx + hr * 1.3, hc - hr * 0.4, fx + hr * 1.05, hc - hr * 1.3, fx, hc - hr * 1.3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); for (const [a, b] of [[-0.5, -0.9], [0.15, 0.1], [0.7, 1.05]]) { ctx.moveTo(fx + a * hr, hc + hr * 0.7); ctx.quadraticCurveTo(fx + (a + b) / 2 * hr, hc + hr * 3, fx + b * hr, hc + hr * 5); } ctx.stroke();
   } else if (hat === "yasmak") {
     basortuFront(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", cap: o.hotoz === false ? false : (o.hotoz || shadeHex(robe, 0.85)), lw: detail ? undefined : 0.6 });
   } else if (!(hat !== "sarik" && baslikCiz(ctx, hat, fx, hc, hr, bo))) halkBaslik(ctx, hat, fx, hc, hr, o);

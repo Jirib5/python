@@ -7,7 +7,7 @@ import { derin } from "./derin.js";
 import { hatSonra } from "./hat.js";
 import { k01, yumusak } from "./canli.js";
 import { kut, oval, cokgen, cizgi, yatay, koyu, acik, rs } from "./mimari.js";
-import { kapsul } from "./insan.js";
+import { kapsul, ense } from "./insan.js";
 import { drawHand } from "./el.js";
 import { drawSarik } from "./sarik.js";
 import { baslikCiz } from "./basliklar.js";
@@ -71,7 +71,7 @@ export function sirtOturan(c, x, y, s, o = {}) {
   c.strokeStyle = koyu(R, 0.36); c.lineWidth = Math.max(0.7, s * 0.006); c.beginPath(); c.moveTo(...Q(0.01, -0.54)); c.quadraticCurveTo(...Q(-0.012, -0.4), ...Q(0.004, -0.27)); for (const [a, b] of [[-0.1, -0.12], [0.02, -0.02], [0.1, 0.13]]) { c.moveTo(...Q(a, -0.17)); c.quadraticCurveTo(...Q((a + b) / 2, -0.1), ...Q(b, -0.015)); } c.stroke(); cokgen(c, o.sash || "#8a6a3a", [Q(-0.143, -0.245), Q(0.143, -0.245), Q(0.15, -0.188), Q(-0.15, -0.188)]); cizgi(c, "rgba(20,8,6,.3)", s * 0.008, Q(-0.146, -0.216), Q(0.146, -0.212));
   for (const d of [-1, 1]) { const k = K[d < 0 ? 0 : 1]; if (!k) continue; const A = [d * 0.142, -0.505], B = [d * (0.225 - k * 0.03), -0.6 - k * 0.06], E = [d * (0.235 - k * 0.05), -0.76 - k * 0.12]; drawHand(c, ...Q(...E), -Math.PI / 2 + d * 0.12, s * 0.105, "open", { skin: koyu(sk, 0.1), side: d }); kolu(koyu(R, d > 0 ? 0.14 : 0), 1, [B, 0.042, E, 0.03], [A, 0.052, B, 0.043]); }
   const hr = s * 0.0856, hy = y - s * 0.7; if (kadin) { const v = o.veil || "#ded2bc"; c.fillStyle = yatay(c, x - s * 0.14, x + s * 0.14, acik(v, 0.3), [0.5, v], [1, koyu(v, 0.26)]); c.beginPath(); c.moveTo(...Q(0, -0.81)); c.bezierCurveTo(...Q(-0.08, -0.81), ...Q(-0.105, -0.74), ...Q(-0.1, -0.66)); c.bezierCurveTo(...Q(-0.12, -0.56), ...Q(-0.16, -0.46), ...Q(-0.13, -0.33)); c.quadraticCurveTo(...Q(0, -0.29), ...Q(0.13, -0.33)); c.bezierCurveTo(...Q(0.16, -0.46), ...Q(0.12, -0.56), ...Q(0.1, -0.66)); c.bezierCurveTo(...Q(0.105, -0.74), ...Q(0.08, -0.81), ...Q(0, -0.81)); c.fill(); c.strokeStyle = koyu(v, 0.36); c.lineWidth = Math.max(0.7, s * 0.006); c.stroke(); c.beginPath(); for (const [a, b] of [[-0.05, -0.08], [0.02, 0.01], [0.06, 0.09]]) { c.moveTo(...Q(a, -0.62)); c.quadraticCurveTo(...Q(a * 1.4, -0.48), ...Q(b, -0.33)); } c.stroke(); return; }
-  for (const d of [-1, 1]) oval(c, koyu(sk, 0.12), x + d * hr * 0.98, hy + hr * 0.12, hr * 0.17, hr * 0.28); oval(c, yatay(c, x - hr, x + hr, sk, koyu(sk, 0.28)), x, hy, hr, hr * 1.13); oval(c, o.beard || "#2a1a10", x, hy - hr * 0.16, hr * 1.0, hr * 0.92); const h = o.hat || "sarik"; if (h === "sarik" || h === "kavuk") drawSarik(c, x, hy, hr, { cap: o.hatColor || "#a8452f", w: 1, h: h === "kavuk" ? 1 : 0.85, ry: hr * 1.13, kalem: false, cicek: null, ...(o.sr || null) }); else baslikCiz(c, h, x, hy, hr, { cap: o.hatColor, ry: hr * 1.13, en: 1, arka: true });
+  ense(c, x, hy, hr, hr * 1.13, sk, o.beard || "#2a1a10"); const h = o.hat || "sarik"; if (h === "sarik" || h === "kavuk") drawSarik(c, x, hy, hr, { cap: o.hatColor || "#a8452f", w: 1, h: h === "kavuk" ? 1 : 0.85, ry: hr * 1.13, kalem: false, cicek: null, ...(o.sr || null) }); else baslikCiz(c, h, x, hy, hr, { cap: o.hatColor, ry: hr * 1.13, en: 1, arka: true });
 }
 
 // ---------- duman, toz, ateş

@@ -127,3 +127,11 @@ export function ayakOn(ctx, x, y, s, side, pabuc, salvar, detail) {
   if (detail) { ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.moveTo(-s * 0.008, -s * 0.014); ctx.quadraticCurveTo(s * 0.014, -s * 0.004, s * 0.042, -s * 0.001); ctx.stroke(); }
   ctx.restore();
 }
+// Arkadan görünen baş: ten, iki yanda kulak, sarığın altında kısacık tıraşlı ense saçı (yanlardan sarkan saç yoktur)
+export function ense(ctx, x, y, r, ry, skin, sac = "#2a1a10") {
+  const e = (f, a, b, p, q) => { ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(a, b, p, q, 0, 0, Math.PI * 2); ctx.fill(); };
+  for (const k of [-1, 1]) e(ton(skin, k < 0 ? 0.9 : 0.78), x + k * r * 0.98, y + r * 0.12, r * 0.17, r * 0.27);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = skin; ctx.fillRect(x - r, y - ry, r * 2, ry * 2);
+  ctx.globalAlpha *= 0.5; e(sac, x, y - ry * 0.36, r * 0.98, ry * 0.62); ctx.globalAlpha *= 0.7; e(sac, x, y - ry * 0.3, r * 0.92, ry * 0.68);
+  ctx.globalAlpha = 1; const g = ctx.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "rgba(255,226,190,.1)"); g.addColorStop(0.45, "rgba(60,24,12,0)"); g.addColorStop(1, "rgba(50,20,12,.34)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - ry, r * 2, ry * 2); ctx.restore();
+}
