@@ -850,3 +850,13 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
   html.saltanat #rw-sayfa .sd-dp > * { grid-column: 2; }
   html.saltanat #rw-sayfa .sd-dp > .sd-dk { grid-column: 1; grid-row: 1 / span 9; }
 }
+/* Bilgisayar ekranı: resim yüksekliğin elverdiği kadar büyür, yanındaki panel daralır; altta boş şerit kalmaz */
+@media (orientation: landscape) and (min-width: 1100px) and (min-height: 560px) {
+  .im.al { grid-template-columns: minmax(0, min(64%, (100dvh - var(--su) - 30px) * 4 / 3)) minmax(0, 1fr); }
+  .im:not(.al) { grid-template-columns: minmax(0, 62%) minmax(0, 1fr); }
+}
+@media (orientation: landscape) and (min-width: 1280px) and (min-height: 600px) {
+  #scene { padding-inline: max(36px, calc((100% - 1720px) / 2)); }
+  #scene:not(.asking):not(.mg) { grid-template-columns: minmax(0, min(62%, (100vh - 130px) * 4 / 3)) minmax(360px, 1fr); }
+  #s-saray { padding-inline: max(28px, calc((100% - 1720px) / 2)); }
+}
