@@ -36,13 +36,14 @@ const basTepe = (hat, hc, hr) => hc - hr * (hat === "takke" ? 1.42 : hat === "ku
 // o.backTo: [x, y] arka elin gideceği yer (s birimi) · o.beard: sakal rengi · o.trim: kaftan şeridi · o.sash: kuşak · o.inner: iç entari · o.armTo: [x, y] sağ elin gideceği yer (s birimi)
 // Büyük konuşma sahnesinde arka plandaki küçük kişiler çizilmez (konuşanlar önde duruyor)
 export const SAHNE = { bos: false, sus: false, kenar: 0, kim: null };   // kim: resmin önünde duran kişi; arkada küçük hâli bir daha çizilmez (o.kim); sus: arka plan balonu çıkmaz; kenar: önde duran kişinin sağ kenarı; gelip geçenin balonu onun arkasına girmez
-// Küçük kişiler hazır kalıptan çizilir (2.14.0): yürüyüş 16 kare, duruş tek kare. Büyük, konuşan ya da iş gören kişi eskisi gibi baştan çizilir.
+// Küçük kişiler hazır kalıptan çizilir (2.14.0): yürüyüş 16 kare, duruş tek kare. Büyük, konuşan ya da iş gören kişi eskisi gibi baştan çizilir; o.kare: büyük de olsa kalıptan (gelip geçenler).
 const KALIP = new Map(), KSN = { walk: 16, carry: 16, stand: 1 };
 export const kalipSay = () => KALIP.size;
+const kolYuvarla = (g, ad) => { for (const e of ["armTo", "backTo"]) if (g[e]) g[e] = [Math.round(g[e][0] / ad) * ad, Math.round(g[e][1] / ad) * ad]; };   // kıpırdayan kol küçük adımlarla: kalıp her karede baştan çizilmesin
 function kalip(ctx, x, y, s, o) {
-  const n = KSN[o.act || "stand"]; if (!n || s > 48 || o.say != null || SAHNE.kalipsiz) return false;
-  const m = ctx.getTransform(), k0 = Math.hypot(m.a, m.b), h = s * k0; if (h < 4 || h > 170) return false;
-  const { t = 0, ...g } = o, f = n > 1 ? Math.floor((((t * 6.5 / TAU) % 1 + 1) % 1) * n) : 0, k = Math.ceil(k0 * 4) / 4, an = `${s}|${k}|${f}|${JSON.stringify(g)}`; let q = KALIP.get(an);
+  const n = KSN[o.act || "stand"]; if (!n || (s > 48 && !o.kare) || o.say != null || SAHNE.kalipsiz) return false;
+  const m = ctx.getTransform(), k0 = Math.hypot(m.a, m.b), h = s * k0; if (h < 4 || h > (o.kare ? 260 : 170)) return false;
+  const { t = 0, ...g } = o; kolYuvarla(g, Math.max(0.016, 0.7 / h)); const f = n > 1 ? Math.floor((((t * 6.5 / TAU) % 1 + 1) % 1) * n) : 0, k = Math.ceil(k0 * 4) / 4, an = `${s}|${k}|${f}|${JSON.stringify(g)}`; let q = KALIP.get(an);
   if (!q) {
     q = document.createElement("canvas"); q.width = Math.ceil(s * 2 * k); q.height = Math.ceil(s * 1.75 * k); const c = q.getContext("2d"); c.scale(k, k); kisiCiz(c, s, s * 1.55, s, { ...g, t: n > 1 ? (f + 0.5) / n * TAU / 6.5 : 0 });
     if (KALIP.size > 520) { let i = 0; for (const a of KALIP.keys()) { KALIP.delete(a); if (++i > 120) break; } } KALIP.set(an, q);
@@ -51,7 +52,7 @@ function kalip(ctx, x, y, s, o) {
 }
 export function person(ctx, x, y, s, o = {}) {
   if ((SAHNE.bos && !o.kal) || (o.kim && o.kim === SAHNE.kim)) return;
-  if (o.yav && !SAHNE.kalipsiz) { const { t, ...g } = o; seyrek(ctx, o.yav, x, y, [s, s * 1.55, s, s * 0.2], s + JSON.stringify(g), c => kisiCiz(c, 0, 0, s, o), o.act === "walk" ? 44 : 80); return; }   // kalabalıkta duran büyük kişi
+  if (o.yav && !SAHNE.kalipsiz) { const { t, ...g } = o; kolYuvarla(g, 0.016); seyrek(ctx, o.yav, x, y, [s, s * 1.55, s, s * 0.2], s + JSON.stringify(g), c => kisiCiz(c, 0, 0, s, o), o.act === "walk" ? 44 : 80); return; }   // kalabalıkta duran büyük kişi
   if (!kalip(ctx, x, y, s, o)) kisiCiz(ctx, x, y, s, o);
 }
 function kisiCiz(ctx, x, y, s, o) {
