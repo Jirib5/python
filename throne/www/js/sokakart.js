@@ -1,5 +1,5 @@
 // sokakart.js (2.71): İstanbul'un ana caddesi (Divanyolu), 1200 × 800. Gözün boyu 1.65 m; evler, dükkânlar, insanlar aynı kaçışla küçülür.
-// sokakDur(c, o): duran resim · o.kar kış · o.gece kepenkler inik, ay ışığı · dönüş: { cam: yanabilecek pencereler, fener: kandil yerleri }
+// sokakDur(c, o): duran resim · o.kar kış · o.gece kepenkler inik, ay ışığı · o.kepenk gündüz inik kepenk · dönüş: { cam: yanabilecek pencereler, fener: kandil yerleri }
 import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, gok, agac, selvi, siva, tasDuvar, kemerYol, kemerTas, yanYuz, mermer } from "./mimari.js";
 import { sokakEv, ev, goz } from "./evler.js";
 import { selatin } from "./cami.js";
@@ -13,7 +13,7 @@ const EVL = [   // yan, yakın, uzak, seçenekler
 // yuvarlatılmış köşeli taş
 function tas(c, r, x, y, a, b, u) { c.fillStyle = r; c.beginPath(); c.moveTo(x - a, y + b * (u - 0.5) * 0.5); c.quadraticCurveTo(x - a * 0.98, y - b, x - a * (0.4 + u * 0.3), y - b); c.lineTo(x + a * (0.7 - u * 0.3), y - b * (0.9 + u * 0.1)); c.quadraticCurveTo(x + a, y - b * 0.9, x + a, y - b * (u - 0.5) * 0.6); c.quadraticCurveTo(x + a * 0.98, y + b, x + a * (0.45 + u * 0.2), y + b); c.lineTo(x - a * (0.6 - u * 0.2), y + b * 0.95); c.quadraticCurveTo(x - a, y + b * 0.9, x - a, y + b * (u - 0.5) * 0.5); c.fill(); }
 export function sokakDur(c, o = {}) {
-  const kar = o.kar, gece = o.gece, cam = [], fener = [], P = (X, Y, Z) => goz(S, X, Y, Z); gok(c, 1200, 420, kar ? "kis" : "", { bulut: gece ? 0 : 4, toh: 3 });
+  const kar = o.kar, gece = o.gece, inik = gece || o.kepenk, cam = [], fener = [], P = (X, Y, Z) => goz(S, X, Y, Z); gok(c, 1200, 420, kar ? "kis" : "", { bulut: gece ? 0 : 4, toh: 3 });
   // ufuk: uzak mahalle, tepede selatin camisi
   if (!gece) kut(c, dusey(c, 200, 350, "rgba(250,236,206,0)", "rgba(250,236,206,.7)"), 0, 200, 1200, 160); for (let i = 0; i < 9; i++) selvi(c, 470 + i * 33, 352, 40 + rs(i) * 34, kar ? "kis" : "", i); c.save(); c.globalAlpha = gece ? 1 : 0.84; selatin(c, 600, 352, 236, { kar }); c.restore(); for (let i = 0; i < 10; i++) ev(c, 484 + i * 25, 362, 22, 24, { toh: i * 5 + 2, kar, cati: "#a05a40" });
   // yer: arnavut kaldırımı, ortada su oluğu
@@ -25,8 +25,8 @@ export function sokakDur(c, o = {}) {
   // evler: uzaktan yakına
   const ek = o.ev || {}; for (const [y, a, b, q] of EVL) {
     if (y > 0 && a === 18) bahce(c, 25.4, 34, kar);
-    sokakEv(c, S, y, S.D, a, b, { ...q, kar, golge: y > 0 ? 0.24 : 0, delik: q.dukkan ? null : [0.2, 0.8], kapi: q.dukkan ? q.kapi : 0.5, dukkan: gece ? null : q.dukkan, cam: k => cam.push(k), ...ek });
-    if (q.dukkan) for (const [p, r] of q.dukkan) { const z0 = a + (b - a) * p, z1 = a + (b - a) * r; if (gece) kepenk(c, y, z0, z1, kar); else tente(c, y, z0, z1, q.toh, kar); }
+    sokakEv(c, S, y, S.D, a, b, { ...q, kar, golge: y > 0 ? 0.24 : 0, delik: q.dukkan ? null : [0.2, 0.8], kapi: q.dukkan ? q.kapi : 0.5, dukkan: inik ? null : q.dukkan, cam: k => cam.push(k), ...ek });
+    if (q.dukkan) for (const [p, r] of q.dukkan) { const z0 = a + (b - a) * p, z1 = a + (b - a) * r; if (inik) kepenk(c, y, z0, z1, kar); else tente(c, y, z0, z1, q.toh, kar); }
     if (a < 26) { const z = a + (b - a) * (y < 0 ? 0.04 : 0.03), f = P(y * (S.D - 0.62), 2.5, z), k = S.f / z; cizgi(c, "#2a2220", k * 0.03, P(y * S.D, 2.8, z), P(y * (S.D - 0.62), 2.78, z)); cizgi(c, "#2a2220", k * 0.02, P(y * (S.D - 0.62), 2.78, z), f); kut(c, "#3a2c24", f[0] - k * 0.09, f[1] - k * 0.02, k * 0.18, k * 0.05); kut(c, gece ? "#ffd98a" : "#d8c088", f[0] - k * 0.07, f[1] + k * 0.03, k * 0.14, k * 0.22); cokgen(c, "#3a2c24", [[f[0] - k * 0.1, f[1]], [f[0] + k * 0.1, f[1]], [f[0], f[1] - k * 0.12]]); kut(c, "#3a2c24", f[0] - k * 0.09, f[1] + k * 0.25, k * 0.18, k * 0.04); fener.push([f[0], f[1] + k * 0.14, k]); }
   }
   // yakın kenarlar: solda sebil köşesi, sağda ağaç dalı

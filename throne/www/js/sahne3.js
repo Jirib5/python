@@ -50,11 +50,11 @@ export function kardesBg(ctx, w, h, t) { sahne(ctx, w, h, "kardes", kardesDur, k
 
 // ---------- cadde: gelip geçenler karşıdan karşıya yürür, dükkânın önünde pazarlık edenler durur
 const YOLCU = [["#3a5a7a", "sarik", "walk"], ["#7a3a2a", "takke", "carry", "sepet"], ["#5a3a6a", "yasmak", "walk"], ["#4a6a3a", "kavuk", "walk"], ["#8a6a2a", "takke", "carry", "cuval"], ["#2f5a56", "yasmak", "walk"], ["#6a5a3a", "sarik", "carry", "kirba"], ["#8a4a5a", "yasmak", "carry", "bohca"]];
-function gecenler(c, t, L, fener) {
+export function gecenler(c, t, L, fener) {
   L.map(([z, v, ofs], i) => { const u = t * v + ofs, n = Math.floor(u), q = u - n, d = (i + n) % 2 ? -1 : 1, Y = YOLCU[(i * 3 + n * 5) % YOLCU.length], [x, y, k] = yerde(d * (q - 0.5) * 11.6, z); return { x, y, k, d, Y, q, n: i * 7 + n }; }).sort((a, b) => a.k - b.k)
     .forEach(({ x, y, k, d, Y, q, n }) => { c.save(); c.globalAlpha *= Math.min(1, q * 22, (1 - q) * 22); person(c, x, y, k * 1.8, { robe: Y[0], hat: Y[1], act: fener ? "carry" : Y[2], ...(fener ? { yuk: "fener" } : Y[3] ? { yuk: Y[3] } : {}), dir: d, t: t + n, seed: n * 5 + 1 }); c.restore(); });
 }
-const dur = (c, X, Z, o) => { const [x, y, k] = yerde(X, Z); person(c, x, y, k * 1.8, o); };
+export const dur = (c, X, Z, o) => { const [x, y, k] = yerde(X, Z); person(c, x, y, k * 1.8, o); };
 export function sokakBg(ctx, w, h, t) {
   sahne(ctx, w, h, "sokak", sokakDur, (c, t) => {
     birds(c, 620, 70, 6, 7, t); gecenler(c, t, [[19, 0.03, 0.2], [14.5, 0.038, 0.62]]);

@@ -5,10 +5,10 @@
 import { oval, cokgen, cizgi, dusey, yatay, koyu, acik, rs } from "./mimari.js";
 const TAU = Math.PI * 2, KZL = "#a8242e", ALT = "#dcae4c", BEZ = "#f4ead2";
 const boy = (c, s) => { const m = c.getTransform(); return s * Math.hypot(m.a, m.b); };
-// rüzgârda dalgalanan sancak: (x, y) direğe bağlı üst köşe, sola uçar; ağzı çatal
+// rüzgârda dalgalanan sancak: (x, y) direğe bağlı üst köşe, sola uçar; ağzı çatal, yakından bakılınca ortasında zülfikar
 function sancak(c, x, y, en, by, t, r, ince) {
   const D = i => Math.sin(t * 4.6 - i * 0.9 + x) * by * 0.09 * i, X = i => x - en * i / 6; c.fillStyle = r; c.beginPath(); c.moveTo(x, y); for (let i = 1; i <= 6; i++) c.lineTo(X(i), y + D(i)); c.lineTo(X(4.700), y + by * 0.5 + D(4.7)); for (let i = 6; i >= 0; i--) c.lineTo(X(i), y + by + D(i)); c.fill();
-  if (ince) { c.strokeStyle = "rgba(240,206,120,.85)"; c.lineWidth = by * 0.07; c.beginPath(); for (let i = 0; i <= 5; i++) c.lineTo(X(i), y + by * 0.14 + D(i)); c.stroke(); c.beginPath(); for (let i = 0; i <= 5; i++) c.lineTo(X(i), y + by * 0.86 + D(i)); c.stroke(); oval(c, "rgba(240,206,120,.9)", X(2.2), y + by * 0.5 + D(2.2), by * 0.17); oval(c, r, X(2.2) - by * 0.05, y + by * 0.5 + D(2.2), by * 0.1); }
+  if (ince) { c.strokeStyle = "rgba(240,206,120,.85)"; c.lineWidth = by * 0.07; c.beginPath(); for (let i = 0; i <= 5; i++) c.lineTo(X(i), y + by * 0.14 + D(i)); c.stroke(); c.beginPath(); for (let i = 0; i <= 5; i++) c.lineTo(X(i), y + by * 0.86 + D(i)); c.stroke(); const q = (i, v) => [X(i), y + by * v + D(i)], a = "rgba(246,226,170,.95)"; cizgi(c, a, by * 0.1, q(0.8, 0.5), q(3, 0.5)); cizgi(c, a, by * 0.08, q(1.35, 0.34), q(1.35, 0.66)); for (const d of [-1, 1]) cizgi(c, a, by * 0.07, q(2.9, 0.5 + d * 0.03), q(3.6, 0.5 + d * 0.08), q(4.4, 0.5 + d * 0.22)); }
 }
 const flama = (c, x, y, en, by, t, r) => { c.fillStyle = r; c.beginPath(); c.moveTo(x, y); for (let i = 1; i <= 7; i++) c.lineTo(x - en * i / 7, y + by * 0.5 * i / 7 + Math.sin(t * 5 - i) * by * 0.16 * i / 3); for (let i = 6; i >= 0; i--) c.lineTo(x - en * i / 7, y + by - by * 0.5 * i / 7 + Math.sin(t * 5 - i) * by * 0.16 * i / 3); c.fill(); };
 // suyun üstünde: teknenin gölgesi, pruvada yarılan köpük, dümen suyu

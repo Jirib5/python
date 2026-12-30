@@ -1,10 +1,12 @@
 // limanart.js (2.71): Haliç kıyısı, 1200 × 800. Göz 1.65 m yüksekte, rıhtımın üstünde; sular ufka doğru sıklaşır, gemiler uzaklığına göre küçülür. Karşıda Galata.
-// limanDur(c, { kar }): duran resim · limanCanli(c, t): kadırgalar, kayıklar, martılar, hamallar
-import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, gok, selvi, tasDuvar, almasik, tahta, kemerYol, kemerTas, yanYuz, kirp, cuval } from "./mimari.js";
+// limanDur(c, { kar }): duran resim · limanCanli(c, t, d, hava, o): kadırgalar, kayıklar, martılar, hamallar · o.hal 0 boş liman, 1 olağan, 2 dolu liman (yolfilm.js)
+import { kut, oval, cokgen, cizgi, dusey, yatay, koyu, acik, kat, rs, gok, selvi, almasik, tahta, kemerYol, kemerTas, yanYuz, kirp, cuval } from "./mimari.js";
 import { ev, goz } from "./evler.js";
-import { selatin, cami } from "./cami.js";
-import { kadirga, kayik } from "./gemi.js";
+import { cami } from "./cami.js";
+import { kadirga, kalyon, kayik } from "./gemi.js";
 import { person, birds } from "./life.js";
+import { seated } from "./oturan.js";
+import { deveCiz } from "./deve.js";
 const S = { vx: 600, vy: 338, f: 900, goz: 1.65 }, P = (X, Y, Z) => goz(S, X, Y, Z), SU = 344, TAU = Math.PI * 2;
 const tepe = x => 344 - 96 * Math.exp(-Math.pow((x - 545) / 210, 2)) - 40 * Math.exp(-Math.pow((x - 180) / 150, 2)) - 34 * Math.exp(-Math.pow((x - 900) / 190, 2)) - 8;
 export function limanDur(c, o = {}) {
@@ -53,17 +55,33 @@ function iskele(c, X0, X1, z0, z1, kar) {
   cokgen(c, "rgba(8,30,42,.4)", [P(X0 + 0.2, -1, z1 - 0.6), P(X1 + 0.5, -1, z1 - 0.6), P(X1 + 0.5, -1, z0), P(X0 + 0.2, -1, z0)]); for (let z = z1 - 0.3; z > z0; z -= 2.3) kz(X0, z); cokgen(c, "#4a3020", [P(X0, 0, z0), P(X0, 0, z1), P(X0, -0.22, z1), P(X0, -0.22, z0)]); cokgen(c, "#3a2418", [P(X0, 0, z1), P(X1, 0, z1), P(X1, -0.22, z1), P(X0, -0.22, z1)]);
   const n = Math.round((z1 - z0) / 0.3); for (let i = n - 1; i >= 0; i--) { const a = z0 + (z1 - z0) * i / n, b = z0 + (z1 - z0) * (i + 1) / n, r = kat("#a07a54", "#c09a70", rs(i * 7)); cokgen(c, kar && i % 3 ? "#e6ebef" : r, [P(X0 - 0.06, 0, a), P(X1 + 0.06, 0, a), P(X1 + 0.06, 0, b), P(X0 - 0.06, 0, b)]); cizgi(c, "rgba(40,22,10,.55)", Math.max(0.6, 0.03 * S.f / a), P(X0 - 0.06, 0, a), P(X1 + 0.06, 0, a)); for (const X of [X0 + 0.12, X1 - 0.12]) { const p = P(X, 0, (a + b) / 2); oval(c, "rgba(40,22,10,.6)", p[0], p[1], 0.022 * S.f / a, 0.01 * S.f / a); } } for (let z = z1 - 0.3; z > z0; z -= 2.3) { const k = S.f / z, a = P(X1, 0.32, z), b = P(X1, 0, z); kut(c, yatay(c, a[0] - k * 0.08, a[0] + k * 0.08, "#8a6240", [0.4, "#a87a50"], [1, "#4a3020"]), a[0] - k * 0.08, a[1], k * 0.16, b[1] - a[1]); oval(c, kar ? "#fbfcfd" : "#b88c60", a[0], a[1], k * 0.08, k * 0.025); }
 }
-export function limanCanli(c, t) {
+export function limanCanli(c, t, _d, _hava, o = {}) {
+  const hal = o.hal ?? 1;
   // tekneler yalnız suyun üstünde: rıhtım, iskele ve mahzenlerin arkasında kalır
   kirp(c, () => { c.beginPath(); [[-60, -60], [742, -60], [742, 362], [654, 366], [1078, 584], P(1.76, 0, 6.1), P(1.76, 0, 15.5), P(0.04, 0, 15.5), P(0.04, 0, 6.1), [-60, 582]].forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1])); c.closePath(); }, () => {
-    kadirga(c, 250, 346, 62, t * 0.6, 1, { sarili: true }); kadirga(c, 640, 346, 54, t * 0.6 + 2, -1, { sarili: true });
-    const u = (t * 0.006 + 0.42) % 1; kadirga(c, -260 + u * 1250, 334, 214, t, 1);
-    { const v = (t * 0.012 + 0.3) % 1; kayik(c, 760 - v * 900, 386, 70, t + 1, -1, { n: 2, toh: 3 }); } { const v = (t * 0.016 + 0.62) % 1; kayik(c, -120 + v * 820, 424, 128, t, 1, { n: 3, toh: 5 }); } { const v = (t * 0.01 + 0.15) % 1; kayik(c, 700 - v * 860, 404, 96, t + 2, -1, { yuk: true, toh: 2 }); }
+    if (hal) { kadirga(c, 250, 346, 62, t * 0.6, 1, { sarili: true }); kadirga(c, 640, 346, 54, t * 0.6 + 2, -1, { sarili: true }); }
+    if (hal > 1) { for (const [x, y, b, d] of [[60, 347, 58, 1], [430, 347, 60, -1], [540, 348, 58, 1]]) kadirga(c, x, y, b, t * 0.6 + x, d, { sarili: true }); kalyon(c, 176, 366, 150, t * 0.7, 1); kadirga(c, 470, 362, 128, t * 0.7 + 3, -1, { sarili: true, band: "#27506e" }); kalyon(c, 318, 398, 236, t * 0.7 + 1, -1); }
+    if (hal === 1) { const u = (t * 0.006 + 0.42) % 1; kadirga(c, -260 + u * 1250, 334, 214, t, 1); }
+    if (hal) { const v = (t * 0.012 + 0.3) % 1; kayik(c, 760 - v * 900, 386, 70, t + 1, -1, { n: 2, toh: 3 }); } if (hal) { const v = (t * 0.016 + 0.62) % 1; kayik(c, -120 + v * 820, 424 + (hal > 1 ? 30 : 0), 128, t, 1, { n: 3, toh: 5 }); } { const v = (t * 0.01 + 0.15) % 1; kayik(c, 700 - v * 860, 404, 96, t + 2, -1, { yuk: true, toh: 2 }); }
     // kıyıya vuran ince dalga
     c.strokeStyle = "rgba(232,246,248,.4)"; for (let r = 0; r < 7; r++) { const y = 440 + r * r * 2.6 + r * 6; c.lineWidth = 1.3 + r * 0.24; c.beginPath(); for (let x = -20; x <= 620; x += 16) { const h = Math.sin(x / (26 + r * 5) + t * 1.3 + r * 2); if (h > -0.2) c.lineTo(x, y + h * (1.4 + r * 0.4)); else c.moveTo(x + 16, y); } c.stroke(); }
   });
   birds(c, 420, 170, 6, 9, t);
   // iskelede bekleyenler, rıhtımda hamallar
-  const k = z => S.f / z; { const p = P(0.55, 0, 13.4), q = P(1.3, 0, 13); person(c, p[0], p[1], 1.8 * k(13.4), { robe: "#8a3a2a", hat: "sarik", act: "talk", dir: 1, t, seed: 4 }); person(c, q[0], q[1], 1.8 * k(13), { robe: "#2f5a6e", hat: "takke", hatColor: "#a8323a", act: "stand", dir: -1, t: t + 2, seed: 9 }); }
-  for (let i = 0; i < 2; i++) { const v = (t * 0.045 + i * 0.5) % 1, git = v < 0.5, X = 8.4 - (git ? v * 2 : 2 - v * 2) * 4.2, z = 17 - i * 2.4, p = P(X, 0, z); person(c, p[0], p[1], 1.8 * k(z), { robe: i ? "#6a5a2e" : "#3a6a4a", hat: "takke", act: git ? "carry" : "walk", ...(git ? { yuk: i ? "cuval" : "sandik" } : {}), dir: git ? -1 : 1, t: t + i * 2, seed: i * 6 + 2 + (git ? 0 : 1) }); }
+  const k = z => S.f / z, ins = (X, z, o) => { const p = P(X, 0, z); person(c, p[0], p[1], 1.8 * k(z), o); }, otur = (X, z, o) => { const p = P(X, 0, z); oval(c, "rgba(24,14,8,.28)", p[0], p[1] + 2, k(z) * 0.5, k(z) * 0.09); seated(c, p[0], p[1], 1.46 * k(z), o); };
+  if (!hal) {   // boş liman: işsiz hamal, defterinin başında uyuklayan kâtip, ufka bakan bekçi
+    ins(0.9, 12.2, { robe: "#5e5648", hat: "takke", hatColor: "#8a7a5c", act: "stand", dir: -1, t, seed: 4, armTo: [0.035, -0.5], backTo: [-0.03, -0.495] }); otur(5.2, 9.6, { robe: "#3f566e", sash: "#8a7a52", hat: "sarik", beard: "#8f877a", beardLen: 0.8, oturus: "bagdas", el: "diz", dir: -1, t: t * 0.4, seed: 12, cushion: "#6e2a30", expr: "uyku" }); yaziRahle(c, P(4.55, 0, 9.1), k(9.1)); otur(7.6, 12.6, { robe: "#6a5636", hat: "takke", oturus: "dik", el: "diz", dir: -1, t: t + 2, seed: 7, cushion: "#a88a5c", beard: "#2a1a10", beardLen: 0.3, expr: "uzgun" }); return;
+  }
+  ins(0.55, 13.4, { robe: "#8a3a2a", hat: "sarik", act: "talk", dir: 1, t, seed: 4 }); ins(1.3, 13, { robe: "#2f5a6e", hat: "takke", hatColor: "#a8323a", act: "stand", dir: -1, t: t + 2, seed: 9 });
+  if (hal > 1) {   // dolu liman: yüklü deve, gümrük kâtibi, tacirler
+    const p = P(7.7, 0, 20); deveCiz(c, p[0], p[1], 2.3 * k(20), t, { dir: -1, dur: 1, load: 2 }); ins(6.4, 19.6, { robe: "#4a5a3a", hat: "takke", act: "stand", dir: 1, t: t + 3, seed: 31 });
+    ins(6.9, 11.2, { robe: "#6a2f52", hat: "sarik", act: "talk", dir: -1, t: t + 1, seed: 17, trim: "#d8b050", beard: "#3a2414" });
+  }
+  const N = hal > 1 ? 5 : 2; for (let i = 0; i < N; i++) { const v = (t * 0.045 + i * (hal > 1 ? 0.37 : 0.5)) % 1, git = v < 0.5, X = 8.4 - (git ? v * 2 : 2 - v * 2) * 4.2, z = 17 - i * (hal > 1 ? 1.5 : 2.4); ins(X, z, { robe: ["#3a6a4a", "#6a5a2e", "#7a3a2a", "#3a5a7a", "#5a4a2a"][i], hat: "takke", act: git ? "carry" : "walk", ...(git ? { yuk: ["sandik", "cuval", "hali", "cuval", "kufe"][i] } : {}), dir: git ? -1 : 1, t: t + i * 2, seed: i * 6 + 2 + (git ? 0 : 1) }); }
+  if (hal > 1) { otur(4.9, 9.4, { robe: "#2f5a78", sash: "#d8b050", hat: "sarik", beard: "#7a7068", beardLen: 0.8, oturus: "bagdas", dir: 1, t, seed: 12, cushion: "#7a2a30", pose: "talk", say: Math.sin(t * 1.4) > 0 }); yaziRahle(c, P(5.6, 0, 9.0), k(9.0)); }
+}
+// gümrük kâtibinin alçak yazı sehpası: açık defter, hokka, kamış kalem
+function yaziRahle(c, [x, y], k) {
+  oval(c, "rgba(24,14,8,.28)", x, y + 2, k * 0.42, k * 0.07); const T = y - k * 0.34; for (const d of [-0.3, 0.3]) kut(c, d < 0 ? "#7a4e2c" : "#5a371d", x + d * k - k * 0.03, T, k * 0.06, k * 0.34); cokgen(c, "#96683e", [[x - k * 0.4, T], [x + k * 0.4, T], [x + k * 0.33, T - k * 0.1], [x - k * 0.33, T - k * 0.1]]); kut(c, "#6a4426", x - k * 0.4, T, k * 0.8, k * 0.05);
+  cokgen(c, "#f4ead0", [[x - k * 0.2, T - k * 0.02], [x, T - k * 0.01], [x, T - k * 0.09], [x - k * 0.17, T - k * 0.1]]); cokgen(c, "#e6d8b6", [[x + k * 0.2, T - k * 0.02], [x, T - k * 0.01], [x, T - k * 0.09], [x + k * 0.17, T - k * 0.1]]); for (let i = 0; i < 3; i++) for (const d of [-1, 1]) cizgi(c, "rgba(60,36,20,.5)", k * 0.006, [x + d * k * 0.03, T - k * (0.03 + i * 0.022)], [x + d * k * 0.15, T - k * (0.034 + i * 0.022)]); kut(c, "#b8862e", x + k * 0.26, T - k * 0.12, k * 0.06, k * 0.08); cizgi(c, "#8a5a2a", k * 0.012, [x + k * 0.29, T - k * 0.12], [x + k * 0.33, T - k * 0.26]);
 }

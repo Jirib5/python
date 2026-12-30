@@ -1,5 +1,5 @@
 // kislanefer.js (2.71): kışla avlusunun adamları. Davulcu, tüfekçiler, teberli nefer, ocağın aşçısı ve bölüğün çorbacısı; her biri yerinin uzaklığı kadar boylu.
-// nefer(c, i, o): o { t, kot, kalk (0–1 tüfek havada), a (ateşlemeden bu yana sn), dav (davul çalınıyor), afi (çorba içiliyor), bas (börksüz) } · NEF: yerleri (kislaan.js de kullanır)
+// nefer(c, i, o): o { t, kot, kalk (0–1 tüfek havada), a (ateşlemeden bu yana sn), dav (davul çalınıyor), afi (çorba içiliyor), bas (börksüz), yer (başka yerde duran nefer: NEF alanları) } · NEF: yerleri (kislaan.js de kullanır)
 import { person } from "./life.js";
 import { drawHand } from "./el.js";
 import { tufek } from "./odalar.js";
@@ -21,7 +21,7 @@ const POZ = { yer: [[0.215, -0.004], [0.178, -0.87], 0.7, null], omuz: [[0.078, 
 const ara = (a, b, k) => a + (b - a) * k, ar2 = (p, q, k) => [ara(p[0], q[0], k), ara(p[1], q[1], k)];
 const canak = (c, x, y, s) => { c.fillStyle = yatay(c, x - s * 0.06, x + s * 0.06, "#d8a868", "#8a5a2c"); c.beginPath(); c.moveTo(x - s * 0.062, y - s * 0.03); c.quadraticCurveTo(x - s * 0.05, y + s * 0.022, x, y + s * 0.024); c.quadraticCurveTo(x + s * 0.05, y + s * 0.022, x + s * 0.062, y - s * 0.03); c.fill(); oval(c, "#f0d9a0", x, y - s * 0.03, s * 0.062, s * 0.015); };
 export function nefer(c, i, o) {
-  const N = NEF[i], { x, y, s, is } = N, t = o.t + i * 1.7, k = o.kalk || 0, G = { hat: o.bas ? "takke" : "bork", hatColor: o.bas ? "#efe6d0" : undefined, robe: N.robe, sash: N.sash, skin: N.skin, beard: null, biyik: N.biyik, brow: N.brow, gen: N.gen, trim: N.trim, inner: "#efe3c8", dir: N.dir, t, seed: i + 3, kal: 1, sade: true, salvar: ["#4a4a5a", "#5a4632", "#3a4a5a"][i % 3] };
+  const N = o.yer ? { ...NEF[i], ...o.yer } : NEF[i], { x, y, s, is } = N, t = o.t + i * 1.7, k = o.kalk || 0, G = { hat: o.bas ? "takke" : "bork", hatColor: o.bas ? "#efe6d0" : undefined, robe: N.robe, sash: N.sash, skin: N.skin, beard: null, biyik: N.biyik, brow: N.brow, gen: N.gen, trim: N.trim, inner: "#efe3c8", dir: N.dir, t, seed: i + 3, kal: 1, sade: true, salvar: ["#4a4a5a", "#5a4632", "#3a4a5a"][i % 3] };
   const yz = (q, hx, hy, a = 0.1, sd = 1) => drawHand(c, hx * s, hy * s, a, s * 0.1, "fist", { skin: q ? N.skin : koyu(N.skin, 0.08), side: sd }), ic = f => { c.save(); c.translate(x, y); c.scale(N.dir, 1); c.lineCap = c.lineJoin = "round"; f(); c.restore(); };
   const yavas = k || o.afi || o.dav ? undefined : "kl" + i + (o.bas ? "b" : "") + (o.kot ? "k" : "");
   if (is === "davul") {   // iki tokmakla vurur

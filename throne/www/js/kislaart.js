@@ -89,7 +89,7 @@ export function kislaArka(c, kot, mv = "") {
     for (const [x, h] of [[96, 74], [113, 92], [172, 62], [230, 66]]) selvi(g, x, 128, h, mv, x); agac(g, 140, 128, 88, mv, 3); g.save(); g.translate(283, 0); g.scale(-1, 1); cami(g, 0, 138, 124, { kar: kis, isik: kot ? () => true : null }); g.restore(); kut(g, dusey(g, 40, 120, "rgba(255,240,206,0)", kot ? "rgba(230,130,80,.3)" : "rgba(250,238,210,.24)"), 60, 40, 280, 80);
     yer(g, kot, kis, guz); karsi(g, kot, kis);
     for (const yn of [-1, 1]) { B.yan(g, yn * 7, Z0, Z1, 0, YUK, (k, E, Y) => kanat(k, E, Y, yn, kot, kis)); kanatDam(g, yn, kis, kot); }
-    erzak(g, kis); if (kot) { kut(g, "rgba(58,16,46,.24)", 0, 0, W, H); kut(g, dusey(g, 60, 300, "rgba(255,150,80,.14)", "rgba(30,8,30,.24)"), 0, 60, W, 240); }
+    erzak(g, kis); if (kot) { kut(g, "rgba(58,16,46,.24)", 0, 0, W, H); kut(g, dusey(g, 20, 300, "rgba(255,150,80,0)", [0.3, "rgba(255,150,80,.14)"], [1, "rgba(30,8,30,.24)"]), 0, 20, W, 280); }
     kut(g, dusey(g, 250, 300, "rgba(30,14,8,0)", "rgba(30,14,8,.2)"), 0, 250, W, 50);
   });
 }

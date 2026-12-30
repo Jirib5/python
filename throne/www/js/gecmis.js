@@ -5,7 +5,6 @@ import { esc } from "./util.js";
 import { resolveChoice, choiceLock, scaledCost } from "./court.js";
 import { vezirSec, yer } from "./sade.js";
 import { oynat } from "./gerilim.js";
-import { sehirSahne } from "./istanbul.js";
 import { k01, yumusak } from "./canli.js";
 import { sound } from "./audio.js";
 
@@ -85,13 +84,14 @@ function saat(c, s, t, dol) {
 }
 function sar(c, tx, x, y, en, lh) { const S = []; let l = ""; for (const k of tx.split(" ")) { const q = l ? l + " " + k : k; if (l && c.measureText(q).width > en) { S.push(l); l = k; } else l = q; } S.push(l); S.forEach((z, i) => c.fillText(z, x, y + (i - (S.length - 1) / 2) * lh)); }
 const YAPI = ["cami", "kule"];
-export function geriSar(g, x) {
+export async function geriSar(g, x) {
+  const { sehirSahne } = await import("./sehirfilm.js");
   const son = g.y + g.m / 12, bas = x.y + x.m / 12;
   return oynat([
     { len: 5.4, yazi: [[0.3, _t("Zaman geri sarıyor…")]], ses: [[0.2, "yel"]],
       ciz(c, w, h, t) {
         const u = yumusak(k01((t - 0.9) / 3.9)), z = son + (bas - son) * u, hiz = Math.sin(Math.PI * k01((t - 0.9) / 3.9)), gece = 0.5 - 0.5 * Math.cos(t * 0.55 * TAU);   // yavaş ve sabit: uzun dönüşte ekran yanıp sönmesin
-        sehirSahne(c, w, h, -t * (1 + hiz * 9), YAPI, { kis: t > 2.7 }); c.fillStyle = `rgba(12,10,40,${0.35 + 0.45 * gece * Math.min(1, hiz * 1.4)})`; c.fillRect(0, 0, w, h);
+        sehirSahne(c, w, h, -t * (1 + hiz * 9), YAPI, { kis: yumusak(k01((t - 2.2) / 1.1)), iki: true }); c.fillStyle = `rgba(12,10,40,${0.35 + 0.45 * gece * Math.min(1, hiz * 1.4)})`; c.fillRect(0, 0, w, h);
         // geriye akan ışık çizgileri
         c.save(); c.globalCompositeOperation = "screen"; c.lineWidth = 2; for (let i = 0; i < 34; i++) { const r = Math.min(w, h) * (0.3 + (i * 0.618 % 1) * 0.75), a = i * 2.4 - t * (0.5 + hiz * 2.2); c.strokeStyle = `rgba(255,214,130,${0.1 + 0.4 * hiz})`; c.beginPath(); c.arc(w / 2, h * 0.42, r, a, a + 0.12 + hiz * 0.6); c.stroke(); } c.restore();
         const s = Math.min(w * 0.2, h * 0.27); c.save(); c.translate(w / 2 - s * 1.5, h * 0.42); c.rotate(Math.PI * yumusak(k01(t / 0.9))); c.rotate(-Math.PI * (t > 0.9 ? 1 : 0)); saat(c, s, t, t < 0.9 ? 0.06 : 0.06 + 0.9 * u); c.restore();
