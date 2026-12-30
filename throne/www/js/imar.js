@@ -15,7 +15,8 @@ import { $, esc, clamp, sayi } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { sound } from "./audio.js";
 import { simgeSvg } from "./simge.js";
-import { KW, KH, iz, ters, sehir, sehirCanli, isaret, yapi, yapiResmi, arkada } from "./kasaba.js";
+import { KW, KH, iz, ters, yapiResmi } from "./kasaba.js";
+import { sahneCiz, sahneSil } from "./izosahne.js";
 import { k01, cik, yay, has as rnd } from "./canli.js";
 
 const TAU = Math.PI * 2;
@@ -351,7 +352,7 @@ function fitMine() {
   clampV();
 }
 export function openImar(g, o = {}) {
-  ensureDom(); V.g = g; V.open = true; V.mode = "map"; V.sel = null; V.gec = null; V.sec = -1; V.hay = null; katA = ""; V.onClose = o.onClose || null; V.onChange = o.onChange || null; V.t0 = performance.now();
+  ensureDom(); V.g = g; V.open = true; V.mode = "map"; V.sel = null; V.gec = null; V.sec = -1; V.hay = null; sahneSil(); V.onClose = o.onClose || null; V.onChange = o.onChange || null; V.t0 = performance.now();
   $("rw-imar").hidden = false; $("rwi-info").hidden = true; kapatSec(); setHead();
   requestAnimationFrame(() => { fitMine(); if (!V.loop) { V.loop = true; requestAnimationFrame(loop); } });
   sound("page");
@@ -366,7 +367,7 @@ function girSehir(p) { if (!p || V.gec) return; V.sel = null; info(); V.gec = { 
 function enterTown(p) {
   if (!p) return;
   V.mode = "town"; V.p = p; V.hp = -1; V.cek = null; V.hed = null; settle(V.g, p); $("rwi-info").hidden = true; kapatSec(); setHead(); V.acT = performance.now();
-  const [w, h] = dims(); V.tcam.z = Math.max(minZ(), Math.min(h / 400, w / 430)); V.tcam.x = 545; V.tcam.y = 285; clampV();
+  const [w, h] = dims(); V.tcam.z = Math.max(minZ(), Math.min(h / 400, w / 430)); V.tcam.x = 545; V.tcam.y = 285 - 24 / V.tcam.z; clampV();
   sound("page");
 }
 function toMap() { kapatSec(); V.mode = "map"; setHead(); info(); }
@@ -456,18 +457,13 @@ function drawMap(ctx, w, h, t) {
 // ---------- kasaba: durağan resim (kasaba.js) bir kez çizilir, üstüne canlı katman gelir
 const evSev = g => (ensureIm(g).duz || {}).ev || 0;
 function durum(g, p) { const S = tst(g, p), now = monthIdx(g), P = {}; for (const i in S.pl) { const x = S.pl[i]; P[i] = { b: x.b, got: x.got, bit: x.b && x.e <= now, k: x.b ? k01(1 - (x.e - now) / Math.max(1, x.e - (x.s == null ? x.e - 1 : x.s))) : 0, vur: V.vur && V.vur.i === +i ? k01(1 - (performance.now() - V.vur.t) / 420) : 0 }; } return P; }
-let kat = null, katA = "";
+// durağan resim hazır olana kadar bulutlar kapalı durur, sonra açılır
 function drawTown(ctx, w, h, t) {
-  const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from), hay: V.sec >= 0 && V.hay && T.plots[V.sec] && !(P[V.sec] || {}).b && arkada(T.plots[V.sec]) ? [V.sec, V.hay] : null };
+  const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], dpr = Math.min(2, window.devicePixelRatio || 1), o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from), hay: V.sec >= 0 && V.hay && T.plots[V.sec] && !(P[V.sec] || {}).b ? [V.sec, V.hay] : null, hayT: V.hayT || 0 };
   const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6) V.hed = null; }
-  const z = c.z * (0.72 + 0.28 * cik(ac)), q = 2, PAY = 260, a = p + JSON.stringify([o, Object.entries(P).map(([i, x]) => [i, x.b, x.bit, x.got, x.b && !x.bit ? Math.round(x.k * 20) : 0])]);
-  if (a !== katA) { kat = kat || document.createElement("canvas"); kat.width = (KW + PAY * 2) * q; kat.height = (KH + PAY * 2) * q; const k = kat.getContext("2d"); k.setTransform(q, 0, 0, q, PAY * q, PAY * q); sehir(k, T, P, o); katA = a; }
-  ctx.fillStyle = g.m === 11 || g.m <= 1 ? "#dfe5e8" : g.m >= 8 && g.m <= 10 ? "#b0954e" : "#7f9f4c"; ctx.fillRect(0, 0, w, h);
-  ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); ctx.drawImage(kat, -PAY, -PAY, KW + PAY * 2, KH + PAY * 2); sehirCanli(ctx, T, P, o, t);
-  T.plots.forEach((pl, i) => { const s = P[i]; if (s && s.b) { if (V.sec === i) isaret(ctx, pl, "yok", t, 1); return; } if (V.sec === i && V.hay) { if (o.hay) return isaret(ctx, pl, "yok", t, 1); const k = yay(k01((now - V.hayT) / 380)), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2); ctx.save(); ctx.globalAlpha = 0.86; ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); yapi(ctx, V.hay, pl.x, pl.y, pl.w, pl.h, o.ev, g.m); ctx.restore(); return; } isaret(ctx, pl, pl.kind === "miri" || (s && s.got) ? "bos" : pl.kind, t, V.sec === i || V.hp === i); });
-  if (V.toz) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } }
-  ctx.restore();
-  const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.72); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,10,16,.5)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+  const z = c.z * (0.72 + 0.28 * cik(ac)); if (!sahneCiz(ctx, w, h, dpr, { x: c.x, y: c.y, z }, T, P, o, t, now, V.sec, V.hp)) { V.acT = now; ctx.fillStyle = "#d8cdb8"; ctx.fillRect(0, 0, w, h); bulut(ctx, w, h, 1); return; }
+  if (V.toz) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else { ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } ctx.restore(); } }
+  const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.5, w / 2, h / 2, Math.max(w, h) * 0.76); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,14,16,.34)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
   if (ac < 1) bulut(ctx, w, h, 1 - cik(ac));
 }
 // şehre inerken önü bulut kaplar (k 1: her yer bulut)
