@@ -1,6 +1,6 @@
 // derin.js (2.71): göz hizasından bakılan avlu, sokak ve kıyı resimlerinin ölçüsü. Metreyle düşünülür: X sağa, Y yukarı, Z uzağa.
 // const B = derin(vx, vy, f, goz): vx, vy ufkun ortası (resim birimi) · f: 1 metre uzaktaki 1 metrenin boyu · goz: gözün yerden yüksekliği
-// B.P(X, Y, Z) → resimdeki nokta · B.m(Z): o uzaklıkta bir metrenin boyu · B.on / B.yan / B.yer: öne bakan, yan ve yatay yüzey (1 metre = U birim) · B.yerde(x, y): yerdeki resim noktası → [X, Z]
+// B.P(X, Y, Z) → resimdeki nokta · B.m(Z): o uzaklıkta bir metrenin boyu · B.on / B.yan / B.yer: öne bakan, yan ve yatay yüzey (1 metre = U birim)
 import { yanYuz, yerYuz, cokgen } from "./mimari.js";
 export function derin(vx, vy, f, goz = 1.65, U = 40) {
   const P = (X, Y, Z) => [vx + X * f / Z, vy + (goz - Y) * f / Z], m = Z => f / Z;

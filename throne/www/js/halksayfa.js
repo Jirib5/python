@@ -1,5 +1,6 @@
 // Adalet Meydanı (1.98): halkın beş katmanı meydanda durur, ortadaki terazi adaleti gösterir.
 // Adalet çanının ipini çekersin divan toplanır; keseyi bir topluluğa, müfettişin fenerini kadıya sürüklersin. Kurallar adalet.js'te.
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -100,7 +101,7 @@ export function halkCiz(cv, c, w, h, t, g, ac) {
   // eşyalar
   for (const [k, p] of Object.entries(ESYA)) { if (sur === k) continue; const ok = kullan(g, k); c.globalAlpha = ok ? 1 : 0.4; if (ok) isik(c, p[0], p[1] - 9, 22, "255,226,140", 0.3 + 0.2 * Math.sin(t * 3)); (k === "kese" ? kese : fener)(c, p[0], p[1] + 4, 0.96, t); c.globalAlpha = 1; }
   if (sur && ESYA[sur]) (sur === "kese" ? kese : fener)(c, E.x, E.y + 12, 1.4, t);
-  else if (!U.ogr && kullan(g, "kese")) { const u = (t * 0.35) % 1, q = cik(u), x = 146 - q * 80, y = 266 - Math.sin(u * Math.PI) * 26; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
+  else if (!U.ogr && kullan(g, "kese")) { const u = (t * 0.35) % 1, q = cik(u), x = 146 - q * 80, y = 266 - Math.sin(u * Math.PI) * 26; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
   if (s === "kis" && !az) for (let i = 0; i < 40; i++) { const u = (t * (0.07 + has(i) * 0.05) + has(i * 3)) % 1; oval(c, "rgba(255,255,255,.9)", (has(i * 5) * 430 + Math.sin(t + i) * 9 - u * 24 + 400) % 400, u * 300, 1 + has(i + 2) * 1.4); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, Z.x, Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.hs) { cv.dataset.hs = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };

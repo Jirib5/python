@@ -1,6 +1,7 @@
 // Tatbikat (2.20): barışta otağdaki kum masası. Karşında bir paşa; üç yol, üç bölük. Mızrak atı, at tüfeği, tüfek mızrağı yener.
 //  1. el: yalnız bir yol örtülü. 2. el: iki yol örtülü, izleri var. 3. el: üçü de örtülü ve ayrı; paşa ortadakini söyler, yalan söylerse terler.
 //  Kayıt g.court.tat = { ay, ust, n, z }: ayda bir oynanır; ust (0–5) ustalık, meydanda ordunun gücüne %1'er katar (realm.js).
+import { ipucuEl } from "./el.js";
 import { _t, yuzde } from "./i18n.js";
 import { esc, clamp } from "./util.js";
 import { monthIdx } from "./realm.js";
@@ -82,7 +83,7 @@ export function tatCiz(cv, c, w, h, t, g, ac) {
     for (let i = 0; i < 3; i++) { oval(c, i < O.tur || O.e === "bit" ? "#e8c05a" : i === O.tur ? "#fff0c0" : "rgba(255,240,200,.25)", 66 + i * 20, 34, 5, 5); } yazi(c, _t`${O.tur + 1}. el · ${O.k} kazandın`, 86, 17, 12, "#ffe9b0", "rgba(30,4,8,.72)");
     if (O.e === "diz" && O.tur === 2) bubble(c, 262, 48, { mizrak: _t("Ortada mızrağım var."), at: _t("Ortada atlım var."), tufek: _t("Ortada tüfeğim var.") }[O.de], k01(O.t * 3), 15.5);
     if (O.e === "son" || O.e === "bit") { const m = O.e === "bit" ? (O.k > 1 ? _t("Masa senindir, hünkârım!") : _t("Bir ay daha çalışın, hünkârım.")) : O.s > 0 ? _t("Bu el senin!") : O.s < 0 ? _t("Bu el paşanın.") : _t("Berabere."), z = 0.8 + 0.2 * cik(k01(O.t * 4)); c.save(); c.translate(164, 146); c.scale(z, z); yazi(c, m, 0, 0, 17, "#fff4d0", "rgba(60,8,18,.95)"); c.restore(); }
-    if (O.tur === 0 && O.e === "diz" && !O.ben.some(Boolean) && !E) { const u = (t * 0.4) % 1, q = k01(u * 1.4), i = O.ort.indexOf(0), x = EL[0] + (BENX - EL[0]) * q, y = ELY - 14 + (YOL[i] - ELY + 6) * q; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 6, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 2, y + 5], [x - 2, y - 6]]); c.globalAlpha = 1; }
+    if (O.tur === 0 && O.e === "diz" && !O.ben.some(Boolean) && !E) { const u = (t * 0.4) % 1, q = k01(u * 1.4), i = O.ort.indexOf(0), x = EL[0] + (BENX - EL[0]) * q, y = ELY - 14 + (YOL[i] - ELY + 6) * q; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); c.globalAlpha = 1; }
     if (sur) birlik(c, E.k, E.x, E.y + 12, 1, t, "#a02a34", 1.12);
   } else { YOL.forEach((y, i) => { birlik(c, TUR[i], BENX, y, 1, t, "#a02a34"); birlik(c, YENER[TUR[i]], ONX, y, -1, t, "#2f5a86"); }); const v = tatOynanir(g); yazi(c, v ? _t("Kum masası hazır") : _t("Masa gelecek ay yine kurulur"), 164, 272, 13, "#ffe9b0", "rgba(30,4,8,.7)"); }
   c.restore();

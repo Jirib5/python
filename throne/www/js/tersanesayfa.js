@@ -1,5 +1,6 @@
 // Tersâne-i Amire (2.1): Haliç kıyısı. Tezgâhtaki gemi modelini boş kızağa bırakınca yapımı başlar; suda bekleyen donanmayı zincire çekince
 // Akdeniz'e açılır. Kereste yığınına ve zift kazanına dokunulur, parlayan kızağa çekiç vurulur. Kurallar padisah.js ve donanma.js'te.
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -87,7 +88,7 @@ export function tersaneCiz(cv, c, w, h, t, g, ac) {
   // tezgâhtaki modeller
   for (const S of SHIPS) { const [x, y] = TEZ[S.id], lk = shipLock(g, S.id), cost = shipOrderCost(g, p, S.id), yok = lk || altin < cost || Q.length >= n; if (sm !== S.id) { c.globalAlpha = yok ? 0.45 : 1; gemiCiz(c, x - 2, y - 5, S.id === "kal" ? 31 : 35, 1.3, S.id, 1); c.globalAlpha = 1; } ad(c, lk ? S.n() : `${S.n()} · ${sayi(cost)}`, x, 289, { f: 10, en: 77, r: lk ? "#b8a48c" : altin < cost ? "#ff9a8a" : "#ffe6a8" }); if (lk) { kutu(c, "#e0b050", x - 6, y - 13, 12, 10, 2); c.strokeStyle = "#e0b050"; c.lineWidth = 2.2; c.beginPath(); c.arc(x, y - 13, 4, Math.PI, 0); c.stroke(); } }
   person(c, KAPTAN[0], KAPTAN[1], 58, { act: "talk", t, seed: 11, dir: 1, robe: "#2f4a7a", trim: "#e8c05a", sash: "#b8323a", hat: "kavuk", beard: "#4a3a30", beardLen: 1, kal: 1 });
-  if (!U.ogr && !E && Q.length < n) { const S = SHIPS.find(q => !shipLock(g, q.id) && altin >= shipOrderCost(g, p, q.id)); if (S) { const [ax, ay] = TEZ[S.id], [bx, by] = Y[Q.length], u = (t * 0.35) % 1, k = k01(u * 1.3), x = ax + (bx - ax) * k, y = ay - 6 + (by - ay) * k; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
+  if (!U.ogr && !E && Q.length < n) { const S = SHIPS.find(q => !shipLock(g, q.id) && altin >= shipOrderCost(g, p, q.id)); if (S) { const [ax, ay] = TEZ[S.id], [bx, by] = Y[Q.length], u = (t * 0.35) % 1, k = k01(u * 1.3), x = ax + (bx - ax) * k, y = ay - 6 + (by - ay) * k; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
   if (sm) { oval(c, "rgba(40,18,8,.25)", E.x, E.y + 16, 22, 4); gemiCiz(c, E.x, E.y, 58, t, sm, 1); }
   if (s === "kis" && !az) for (let i = 0; i < 36; i++) { const u = (t * (0.07 + has(i) * 0.05) + has(i * 3)) % 1; oval(c, "rgba(255,255,255,.9)", (has(i * 5) * 430 + Math.sin(t + i) * 9 - u * 24 + 400) % 400, u * 300, 1 + has(i + 2) * 1.4); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, U.m.sol + 16, U.m.sag - 16), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();

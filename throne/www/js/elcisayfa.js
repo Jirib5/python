@@ -1,5 +1,6 @@
 // Elçiler Yokuşu (1.97): Galata sırtında yabancı elçilerin konakları. Atlı elçini bir konağa sürükler, kapıda bekleyen yabancı elçiyi divan kapısına bırakırsın.
 // Kurallar elci.js'te; burası yalnız sahne ve sayfa.
+import { ipucuEl } from "./el.js";
 import { hasAt } from "./atcins.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
@@ -119,7 +120,7 @@ export function elciCiz(cv, c, w, h, t, g, ac) {
   const kl = kalan(g); if (!kl && sur !== "atli" && !U.yol) { isik(c, ATLI[0], ATLI[1] - 26, 44, "255,226,140", 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(t * 3))); atli(c, ...ATLI, 0.88, t, 1); }
   else if (kl && !U.yol) { const [x, y] = ATLI; ciz(c, "#5a3420", 3, [[x - 22, y], [x - 22, y - 26]]); ciz(c, "#5a3420", 3, [[x + 22, y], [x + 22, y - 26]]); ciz(c, "#7a4a2a", 3.4, [[x - 28, y - 22], [x + 28, y - 22]]); oval(c, "#5a3420", x, y - 4, 17, 4); kutu(c, "#c8a060", x - 14, y - 10, 28, 7, 3); const yz = _t`${kl} ay sonra`; c.font = "700 11.5px Mulish, system-ui, sans-serif"; const lw = c.measureText(yz).width + 16; kutu(c, "rgba(44,8,18,.93)", x - lw / 2, y - 48, lw, 17, 8.5); c.fillStyle = "#ffe6b0"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yz, x, y - 38.6); }
   if (sur === "atli") atli(c, E.x, E.y + 22, 1.05, t, E.x < E.x0 - 4 ? -1 : 1, true); else if (sur === "elci") person(c, E.x, E.y + 34, 68, { act: "walk", t, dir: -1, seed: 5, robe: "#2a2a34", trim: "#d8d0c0", inner: "#f4ecdc", hat: "takke", beard: "#6a4a2a", kal: 1 });
-  else if (!U.ogr && !kl && !U.yol) { const u = (t * 0.35) % 1, q = cik(u), x = ATLI[0] + 8 + q * 4, y = ATLI[1] - 30 - q * 64; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
+  else if (!U.ogr && !kl && !U.yol) { const u = (t * 0.35) % 1, q = cik(u), x = ATLI[0] + 8 + q * 4, y = ATLI[1] - 30 - q * 64; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
   if (s === "kis" && !az) for (let i = 0; i < 40; i++) { const u = (t * (0.07 + has(i) * 0.05) + has(i * 3)) % 1; oval(c, "rgba(255,255,255,.9)", (has(i * 5) * 430 + Math.sin(t + i) * 9 - u * 24 + 400) % 400, u * 300, 1 + has(i + 2) * 1.4); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, Z.x, Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.ey) { cv.dataset.ey = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };

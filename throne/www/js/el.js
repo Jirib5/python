@@ -30,3 +30,11 @@ export function drawHand(ctx, wx, wy, ang, len, pose = "rest", o = {}) {
   }
   ctx.restore();
 }
+
+// ---------- "böyle sürükle" ipucu eli: işaret parmağı uzanmış küçük bir el, kırmızı yenli. (x, y) çevresinde; parmak ucu (x - 3, y - 7). s ölçü
+export function ipucuEl(c, x, y, s = 1) {
+  const P = [[-0.1, 1.9, 0.6, 12, 2.3], [4.3, 11, 4.4, 15, 2.2], [7.5, 11.9, 7.4, 15, 2.1], [10.3, 13.2, 9.9, 16, 1.9], [-3.6, 11.4, 0.4, 16.6, 2.1]], yol = d => { c.beginPath(); for (const [a, b, p, q, r] of P) { const w = Math.atan2(q - b, p - a); c.moveTo(a + Math.cos(w + Math.PI / 2) * (r + d), b + Math.sin(w + Math.PI / 2) * (r + d)); c.arc(a, b, r + d, w + Math.PI / 2, w - Math.PI / 2); c.arc(p, q, r + d, w - Math.PI / 2, w + Math.PI / 2); c.closePath(); } c.moveTo(-1.6 - d, 12); c.lineTo(12 + d, 14); c.quadraticCurveTo(12.6 + d, 20 + d, 9.4 + d, 23 + d); c.lineTo(0.6 - d, 23 + d); c.quadraticCurveTo(-2 - d, 19, -1.6 - d, 12); c.closePath(); };
+  c.save(); c.translate(x - 3, y - 7); c.rotate(-0.3); c.scale(s, s); c.fillStyle = "rgba(30,12,8,.28)"; c.save(); c.translate(1.2, 1.8); yol(1); c.fill(); c.restore(); c.fillStyle = "#5a2e18"; yol(1); c.fill(); c.fillStyle = "#fbe6c8"; yol(0); c.fill();
+  c.strokeStyle = "rgba(120,66,36,.6)"; c.lineWidth = 0.7; c.lineCap = "round"; c.beginPath(); for (const [a, b, p, q] of [[2.3, 12.4, 2.3, 16.4], [5.9, 12.8, 5.9, 16.4], [8.9, 13.8, 8.8, 16.8], [-0.4, 16.8, 1.6, 18.6]]) { c.moveTo(a, b); c.lineTo(p, q); } c.stroke();
+  c.fillStyle = "#4e0f1a"; c.fillRect(-1.6, 21.6, 13.2, 7.4); c.fillStyle = "#a8323a"; c.fillRect(-0.8, 22.2, 11.6, 6.2); c.fillStyle = "#e8c27a"; c.fillRect(-0.8, 22.2, 11.6, 1.5); c.restore();
+}
