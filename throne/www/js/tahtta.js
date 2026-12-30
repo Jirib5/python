@@ -19,7 +19,6 @@ import { PASHA_LOOK } from "./court.js";
 import { tahtGorunus, benKim } from "./sehzadeler.js";
 import { huy } from "./huy.js";
 import { tahtSoz } from "./huytaht.js";
-import { drawCulus } from "./culusart.js";
 import { kisaAd } from "./kimdir.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
 import { sehirSahne } from "./istanbul.js";
@@ -109,6 +108,7 @@ export function kur(o = {}) {
 }
 export async function tahtaCik(yol) {
   await atlama({ yol });
+  const { drawCulus } = await import("./culusart.js");   // biat töreninin resmi filmden önce iner
   await oynat([{ len: 8, ciz: (x, w, h, u) => drawCulus(x, w, h, u, ad(), id => ({ sokollu: _t("Sokollu") })[id] || (PLACES[id] || {}).name || ""), yazi: [[0.4, _t("Cülûs-ı Hümayun") + " · 1574"], [3, _t("\"Padişahım, devletinle bin yaşa!\"")]], ses: [[0, "story"], [3, "davul"]] }]);
   kur({ yol }); ac(true);
 }

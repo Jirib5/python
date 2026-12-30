@@ -173,6 +173,7 @@ import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
 import { buyut } from "./yillar.js";
 import { atlama, gerilimKapat, YOLLAR } from "./gerilim.js";
+import { depoBosalt } from "./filmkit.js";
 import { gundemYuz } from "./varyant2.js";
 import { HANGI, ATOLYE, atolyeEksik, katAd } from "./atolye.js";
 import { KANCA as KANCA_ } from "./court.js";
@@ -333,21 +334,21 @@ function startMontage(o) {
 function drawMontage(ctx, w, h, u) {
   // Babüssaâde önünde biat: altın Bayram tahtı, sırayla etek öpen vezirler, saf tutmuş yeniçeriler
   drawCulus(ctx, w, h, u, G.c.osm.ruler[0], id => whoName(G, id));
-  const band = ctx.createLinearGradient(0, 0, 0, h * 0.34); band.addColorStop(0, "rgba(26,8,10,.78)"); band.addColorStop(1, "rgba(26,8,10,0)");
-  ctx.fillStyle = band; ctx.fillRect(0, 0, w, h * 0.34);
-  ctx.textAlign = "center";
-  const a = Math.min(1, u / 1.2);
-  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.min(w * 0.1, Math.max(26, h * 0.075)) + _t("px Cormorant Garamond, Georgia, serif");
-  ctx.fillText(_t("Cülûs-ı Hümayun"), w / 2, h * 0.13);
-  ctx.font = "italic " + Math.min(w * 0.05, Math.max(15, h * 0.035)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#e8d2a0";
-  ctx.fillText(G.c.osm.ruler[0] + _t(" · Aralık 1574"), w / 2, h * 0.13 + Math.max(26, h * 0.055));
-  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.min(w * 0.045, Math.max(15, h * 0.032)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#f4e7cc"; ctx.fillText(_t("\"Padişahım, devletinle bin yaşa!\""), w / 2, h * 0.27); }
-  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + _t("px Spectral, Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, h * 0.96); }
-  ctx.globalAlpha = 1;
+  // başlık üstte, söz ve dokunma yazısı altta: ikisi de karanlık şeridin üstünde okunur, tahtı örtmez; sığmayan söz küçülür
+  const serit = (y0, y1, a, b) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(20,6,8,${a})`); g.addColorStop(1, `rgba(20,6,8,${b})`); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), w, Math.abs(y1 - y0)); };
+  serit(0, h * 0.3, 0.9, 0); serit(h, h * 0.72, 0.9, 0);
+  const yaz = (soz, y, px, bic, aile, renk, a) => { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = renk; ctx.font = `${bic} ${px}px ${aile}, Georgia, serif`; const en = ctx.measureText(soz).width; if (en > w * 0.92) ctx.font = `${bic} ${px * w * 0.92 / en}px ${aile}, Georgia, serif`; ctx.fillText(soz, w / 2, y); };
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.shadowColor = "rgba(10,2,4,.9)"; ctx.shadowBlur = 8;
+  const a = u / 1.2, b1 = Math.min(w * 0.1, Math.max(26, h * 0.075)), y1 = Math.max(b1 * 1.25, h * 0.1);
+  yaz(_t("Cülûs-ı Hümayun"), y1, b1, "600", "Cormorant Garamond", "#f4e2b0", a);
+  yaz(G.c.osm.ruler[0] + _t(" · Aralık 1574"), y1 + Math.max(23, h * 0.05), Math.min(w * 0.05, Math.max(15, h * 0.035)), "italic", "Spectral", "#e8d2a0", a);
+  yaz(_t("\"Padişahım, devletinle bin yaşa!\""), h - Math.max(46, h * 0.085), Math.min(w * 0.06, Math.max(17, h * 0.038)), "500", "Spectral", "#fbf0d8", u - 2.5);
+  if (u > 4.5) yaz(_t("Devam etmek için dokun"), h - Math.max(18, h * 0.03), Math.max(13, h * 0.022), "italic", "Spectral", "#e8d2a0", 0.6 + 0.35 * Math.sin(u * 3));
+  ctx.restore();
   if (u < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - u / 0.8})`; ctx.fillRect(0, 0, w, h); }
 }
 function endMontage() {
-  gerilimKapat(); U.montage = null; el("rw-battle").hidden = true;
+  gerilimKapat(); depoBosalt(); U.montage = null; el("rw-battle").hidden = true;
   startPlay(true);
 }
 // ============================================================ döngü
