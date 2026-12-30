@@ -15,6 +15,7 @@ import { divanBg } from "./sahne3.js";
 import { tahtCiz } from "./tahtodasi.js";
 import { KAPI, yolY, boyu } from "./tahtart.js";
 import { kisi } from "./hareket.js";
+import { kilicYol, kilicKusan, cumaAlayi, seferAlayi } from "./filmalay.js";
 import { FILM2 } from "./film.js";
 import { FILM3, golge, halk } from "./acilis.js";
 import { k01, yumusak, cik } from "./canli.js";
@@ -123,22 +124,11 @@ function pasalar(c, w, h, t, s, L, konus, sas) {
   [[0.31, 1], [0.69, -1]].forEach(([x, d], i) => drawTalker(c, w * x, h * 1.0, z, "sen", { t: t + i * 2, seed: i * 3 + 1, look: PASHA_LOOK(L[i]), dir: d, talk: konus === i ? 0.5 + 0.5 * Math.sin(t * 9) : 0, expr: sas ? "saskin" : i ? "endiseli" : "ofkeli" }));
 }
 const FILM = {
-  kilic: () => [
-    { len: 5.6, yazi: [[0.4, _t("Alay Eyüp'e yürüyor.")]], ses: [[0.1, "kalabalik"], [1.2, "davul"], [3, "davul"]],
-      ciz(c, w, h, t) { sehirSahne(c, w, h * 0.96, t, ["cami", "kemer", "medrese"]); yol(c, w, h, h * 0.74); for (let i = 0; i < 9; i++) halk(c, w * (0.04 + i * 0.115), h * 0.79, h * 0.27, i, t, { dir: i % 2 ? 1 : -1, armTo: (Math.sin(t * 2 + i) > 0.2) ? [0.12, -1.02] : undefined }); alay(c, w, h, t, w * (-0.12 + t * 0.12)); yaprak(c, w, h, t); golge(c, w, h); } },
-    { len: 4.8, yazi: [[0.3, _t("Osman Gazi'nin kılıcı.")]], ses: [[1.6, "clang"], [2.4, "chime"]],
-      ciz(c, w, h, t) { const g = c.createRadialGradient(w / 2, h * 0.35, 0, w / 2, h * 0.4, w * 0.6); g.addColorStop(0, "#c98a3a"); g.addColorStop(0.5, "#5a2a18"); g.addColorStop(1, "#160806"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-        c.save(); c.translate(w / 2, h * 0.4); c.globalAlpha = 0.16; for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); c.fillStyle = "#ffe2a0"; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, -w * 0.05 - Math.sin(t + i) * 8); c.lineTo(w, w * 0.05); c.fill(); } c.restore();
-        const z = Math.min(h * 0.74, w * 0.48), k = yumusak(k01((t - 0.5) / 1.5)); drawTalker(c, w * 0.24, h, z, "sen", { t, look: PASHA_LOOK("dervis"), dir: 1, expr: "sakin" }); drawTalker(c, w * 0.76, h, z * 1.05, "sen", { t: t + 1, look: PASHA_LOOK("sultan"), dir: -1, expr: "gururlu" });
-        const s = Math.min(w * 0.3, h * 0.5), X = w * (0.36 + 0.12 * k), Y = h * (0.62 - 0.16 * k); kilicCiz(c, X, Y, s, -0.5 - 0.35 * k); const p = (t - 1.7) / 0.9; if (p > 0 && p < 1) { c.save(); c.translate(X, Y); c.rotate(-0.85); c.globalCompositeOperation = "screen"; const gx = s * p, pr = c.createRadialGradient(gx, -s * 0.08, 0, gx, -s * 0.08, s * 0.3); pr.addColorStop(0, "rgba(255,255,230,.95)"); pr.addColorStop(1, "rgba(255,220,140,0)"); c.fillStyle = pr; c.fillRect(-s, -s, s * 3, s * 2); c.restore(); } } }],
-  cuma: () => [
-    { len: 6, yazi: [[0.4, _t("Halk kâğıtlarını uzatıyor.")]], ses: [[0.1, "kalabalik"], [1.5, "nal"], [3.4, "nal"]],
-      ciz(c, w, h, t) { sehirSahne(c, w, h * 1.02, t, ["cami"]); c.save(); c.translate(w * 0.72, h * 0.77); YAPI.cami(c, Math.min(w * 0.55, h * 0.85), t); c.restore(); yol(c, w, h, h * 0.76); alay(c, w, h * 0.97, t, w * (-0.1 + t * 0.1));
-        for (let i = 0; i < 6; i++) { const x = w * (0.09 + i * 0.165), s = h * 0.36, u = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.3); halk(c, x, h * 1.02, s, i + 3, t, { armTo: [0.24, -0.86 - u * 0.1] }); c.save(); c.translate(x + s * 0.25, h * 1.02 - s * (0.9 + u * 0.1)); c.rotate(-0.3 + u * 0.2); c.fillStyle = "#f6ecd2"; c.fillRect(-s * 0.05, -s * 0.09, s * 0.1, s * 0.13); c.fillStyle = "#b8302c"; c.beginPath(); c.arc(0, s * 0.02, s * 0.014, 0, TAU); c.fill(); c.restore(); } golge(c, w, h); } }],
-  sefer: () => [
-    { len: 5.6, yazi: [[0.4, _t("Ordu yola çıkıyor.")]], ses: [[0.1, "davul"], [1, "davul"], [1.9, "davul"], [2.8, "nareke"], [3.8, "davul"]],
-      ciz(c, w, h, t) { sehirSahne(c, w, h * 0.94, t, ["cami", "kisla", "kule"]); yol(c, w, h, h * 0.72, "#b89a6a", "#6e5034"); for (let i = 0; i < 4; i++) { const k = cik((t - 0.2 - i * 0.3) / 0.7); if (k > 0) { c.save(); c.translate(w * (0.14 + i * 0.24), h * 0.8); c.rotate((1 - k) * -1.3); tug(c, 0, 0, h * 0.6, t); c.restore(); } }
-        for (const [n, y, s, v] of [[9, 0.86, 0.3, 0.05], [7, 0.98, 0.38, 0.075]]) for (let i = 0; i < n; i++) { const x = (((i + 0.5) / n + t * v) % 1.12 - 0.06) * w; person(c, x, h * y, h * s, { t: t + i * 0.02, seed: i, act: "walk", amp: 0.7, dir: 1, robe: ["#2a4a7a", "#7a1f2b", "#2f5a3a"][i % 3], hat: "bork", sash: "#c9a24a", beard: "#2a1a10", beardLen: 0.1 }); const m = x + h * s * 0.13; c.fillStyle = "#4a3018"; c.fillRect(m, h * (y - s * 1.35), 2.5, h * s * 1.1); c.fillStyle = "#dfe4ea"; c.beginPath(); c.moveTo(m - 3, h * (y - s * 1.35)); c.lineTo(m + 1.2, h * (y - s * 1.47)); c.lineTo(m + 5, h * (y - s * 1.35)); c.fill(); } golge(c, w, h); } }],
+  kilic: g => [
+    { len: 5.6, yazi: [[0.4, _t("Alay Eyüp'e yürüyor.")]], ses: [[0.1, "kalabalik"], [1.2, "davul"], [3, "davul"]], ciz: (c, w, h, t) => kilicYol(c, w, h, t, g) },
+    { len: 4.8, yazi: [[0.3, _t("Osman Gazi'nin kılıcı.")]], ses: [[1.6, "clang"], [2.4, "chime"]], ciz: (c, w, h, t) => kilicKusan(c, w, h, t, g) }],
+  cuma: g => [{ len: 6, yazi: [[0.4, _t("Halk kâğıtlarını uzatıyor.")]], ses: [[0.1, "kalabalik"], [1.5, "nal"], [3.4, "nal"]], ciz: (c, w, h, t) => cumaAlayi(c, w, h, t, g) }],
+  sefer: g => [{ len: 5.6, yazi: [[0.4, _t("Ordu yola çıkıyor.")]], ses: [[0.1, "davul"], [1, "davul"], [1.9, "davul"], [2.8, "nareke"], [3.8, "davul"]], ciz: (c, w, h, t) => seferAlayi(c, w, h, t, g) }],
   bayram: (g, s) => [
     { len: 5.4, yazi: [[0.4, _t("Bayram sabahı.")]], ses: [[0.2, "chime"], [2, "alkis"]],
       ciz(c, w, h, t) { const S = Math.min(h / 560, Math.max(w / 820, h / 760)); const v = { s: S, ox: w / 2 - 500 * S, oy: h - 700 * S }; tahtCiz(c, w, h, t, g, v); c.save(); c.translate(v.ox, v.oy); c.scale(S, S); const YERI = [268, 386, 614, 732], G = s.who.slice(0, 4).map((id, i) => { const hx = YERI[(i + (s.who.length < 3 ? 1 : 0)) % 4], x = Math.min(hx, KAPI - 24 + Math.max(0, t - i * 0.45) * 250); return { id, i, x, hx, y: yolY(x) }; }).filter(q => q.x > KAPI - 20); for (const q of G.sort((a, b) => a.y - b.y)) { const dur = q.x >= q.hx, k = t - (q.hx - KAPI) / 250 - q.i * 0.45; c.globalAlpha = Math.min(1, (q.x - KAPI + 22) / 26); person(c, q.x, q.y, boyu(q.y), { ...kisi(PASHA_LOOK(q.id), q.id), t: t + q.i, seed: q.i, dir: q.x > 500 ? -1 : 1, act: dur ? (k > 0.5 && k < 1.6 ? "bend" : "stand") : "walk", ...(dur && !(k > 0.5 && k < 1.6) ? { armTo: [0.035, -0.5], backTo: [-0.03, -0.495] } : null) }); c.globalAlpha = 1; } c.restore(); yaprak(c, w, h, t); } }],
