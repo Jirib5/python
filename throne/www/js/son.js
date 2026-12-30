@@ -68,7 +68,7 @@ export function kartCiz(g, id) {
   c.fillStyle = "#e8c27a"; c.font = "600 52px Cormorant Garamond, Georgia, serif"; c.fillText(S[1], W / 2, 872); c.fillStyle = "#efe0c4"; c.font = "italic 34px Cormorant Garamond, Georgia, serif"; const n = sar(c, S[2], W / 2, 930, 860, 46);
   if (taht) { const C = g.court, s = g.stats || {}, y = Math.floor(reignMonths(g) / 12), eser = Object.keys((C.pad || {}).done || {}).length, L = [[y || "<1", _t("yıl")], [(s.won || 0) + (s.navWon || 0), _t("zafer")], [s.taken || 0, _t("fetih")], [eser, _t("eser")], [Math.round(C.nizam), _t("nizam")]];
     L.forEach(([v, k], i) => { const x = 156 + i * 192, yy = 950 + n * 46; c.fillStyle = "rgba(0,0,0,.32)"; c.fillRect(x - 84, yy, 168, 130); c.fillStyle = "#ffe2a0"; c.font = "700 58px Cormorant Garamond, Georgia, serif"; c.fillText(v, x, yy + 66); c.fillStyle = "#e6d6b8"; c.font = "28px Cormorant Garamond, Georgia, serif"; c.fillText(k, x, yy + 108); }); }
-  c.fillStyle = "#d8b878"; c.font = "30px Cormorant Garamond, Georgia, serif"; c.fillText(`${Math.floor((g.court.culus ?? 1574 * 12) / 12)} – ${g.y}`, W / 2, H - 112); c.fillStyle = "#e8c27a"; c.font = "700 36px Cormorant Garamond, Georgia, serif"; c.fillText("E M P E I R A", W / 2, H - 62);
+  c.fillStyle = "#d8b878"; c.font = "30px Cormorant Garamond, Georgia, serif"; c.fillText(`${Math.floor((g.court.culus ?? 1574 * 12) / 12)} – ${g.y}`, W / 2, H - 112); c.fillStyle = "#e8c27a"; c.font = "700 36px Cormorant Garamond, Georgia, serif"; c.fillText("E M P E R I A", W / 2, H - 62);
   return cv;
 }
 // kartı gösterir; paylaş (cihaz destekliyorsa) ya da indir

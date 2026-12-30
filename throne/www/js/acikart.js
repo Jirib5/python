@@ -1,6 +1,6 @@
 // acikart.js (2.71): açık havada geçen sayfaların ortak parçaları (ambar, vakıf eserleri, büyük yapılar, kanal, tersane): mevsim renkleri, sırtlar, köy, tarla, deniz, çit, kağnı.
 // Ölçü derin.js'ten: B.P(X, Y, Z) metreyle nokta. Mevsim s: "kis|bahar|yaz|guz"
-import { kut, oval, cokgen, cizgi, dusey, yatay, koyu, acik, kat, rs, kirp, selvi, cuval, istanbul } from "./mimari.js";
+import { kut, oval, cokgen, cizgi, dusey, yatay, koyu, acik, kat, rs, kirp, selvi, agac, cuval, istanbul } from "./mimari.js";
 import { ev } from "./evler.js";
 import { cami } from "./cami.js";
 import { okuz } from "./hayvanart.js";
@@ -80,3 +80,8 @@ let BUL = null; const bulutYap = () => { BUL = [0, 1, 2].map(k => { const v = do
   for (const [renk, a, dy, kk] of [["206,216,228", 0.5, 6, 1.04], ["255,253,248", 0.62, -3, 0.96], ["255,255,255", 0.5, -14, 0.7]]) for (let i = 0; i < n; i++) { const u = (rs(i * 3 + k * 17) - 0.5) * 2, kab = Math.pow(1 - Math.abs(u), 0.7) * (0.6 + 0.4 * Math.sin(u * 5 + k * 2.2)), r = (17 + kab * 34 * (0.6 + rs(i * 7 + k) * 0.5)) * kk; puf(240 + u * 176, 140 - r * 0.55 - rs(i * 5 + k) * kab * 46 + dy, r, renk, a); }
   g.globalCompositeOperation = "destination-out"; const s = g.createLinearGradient(0, 128, 0, 158); s.addColorStop(0, "rgba(0,0,0,0)"); s.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = s; g.fillRect(0, 128, 480, 72); return v; }); return BUL; };
 export function bulutlar(c, t, W, y, n, a = 1) { const B = BUL || bulutYap(); c.save(); c.globalAlpha = a; for (let i = 0; i < n; i++) { const s = 0.5 + rs(i * 3 + 1) * 0.55, w = 130 * s, h = 54 * s, X = ((rs(i * 7 + 2) * (W + w) + t * (0.9 + rs(i) * 0.8)) % (W + w)) - w; c.drawImage(B[i % 3], X, y + rs(i * 5 + 3) * 40 - h * 0.7, w, h); } c.restore(); }
+// ---------- yamaç: tepe(x) çizgisinden y'ye inen sırtta üst üste evler, aralarında selvi ve çınar (İstanbul sırtları). k: öndeki evin eni
+export function yamac(c, s, x0, x1, tepe, y, k, o = {}) {
+  const kar = s === "kis", mv = mvs(s), n = o.sira || 4, R = KIR[s]; sirt(c, tepe, x0, x1, y, dusey(c, y - (o.boy || 70), y, kat(R.cayir[0], R.uzak, 0.4), kat(R.cayir[1], R.uzak, 0.2)));
+  for (let r = 0; r < n; r++) { const u = (r + 0.55) / n, q = k * (0.66 + 0.34 * u); for (let X = x0 + rs(r * 7) * q; X < x1; X += q * (0.86 + rs(r * 13 + X) * 0.34)) { const Y = tepe(X) + (y - tepe(X)) * u + (rs(X * 3 + r) - 0.5) * q * 0.2, z = rs(X * 7 + r * 5); if (y - tepe(X) < k * 0.5) continue; if (z < 0.13) selvi(c, X, Y, q * (1.4 + rs(X) * 0.6), mv, r + 1); else if (z < 0.22) agac(c, X, Y, q * 1.25, mv, Math.round(X)); else ev(c, X - q * 0.45, Y, q * (0.8 + rs(X * 5) * 0.3), q * (0.74 + rs(X * 11) * 0.34), { toh: Math.round(X * 3 + r * 17), kar, isik: o.isik }); } }
+}

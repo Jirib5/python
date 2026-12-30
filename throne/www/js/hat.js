@@ -1,8 +1,8 @@
 // Hat levhaları: duvardaki yazılar uydurma çizgi değil, o devirde gerçekten asılan sözlerdir. Kutuya sığdırıp ortalar.
 //   edeb  Edeb yâ Hû (selamlık kapısı)   ·   rabbi  Rabbi yessir velâ tuassir (mektepte derse bu duayla başlanır)
 //   adl   El-adlü esâsü'l-mülk (adalet mülkün temelidir)   ·   besmele  hediyelik levha
-//   bab   Yâ müfettiha'l-ebvâb, iftah lenâ hayra'l-bâb (ey kapıları açan, bize hayırlı kapıyı aç: saray kapıları)   ·   mulk  El-mülkü lillâh (çini kuşaklarda yinelenir)
-export const HAT = { edeb: "ادب يا هو", rabbi: "ربّ يسّر ولا تعسّر", adl: "العدل أساس الملك", besmele: "بسم الله", bab: "يا مفتّح الأبواب افتح لنا خير الباب", mulk: "الملك لله" };
+//   bab   Yâ müfettiha'l-ebvâb, iftah lenâ hayra'l-bâb (ey kapıları açan, bize hayırlı kapıyı aç: saray kapıları)   ·   mulk  El-mülkü lillâh (çini kuşaklarda yinelenir)   ·   su  Ve cealnâ mine'l-mâi külle şey'in hayy (her canlıyı sudan yarattık: çeşme kitabeleri)
+export const HAT = { edeb: "ادب يا هو", rabbi: "ربّ يسّر ولا تعسّر", adl: "العدل أساس الملك", besmele: "بسم الله", bab: "يا مفتّح الأبواب افتح لنا خير الباب", mulk: "الملك لله", su: "وجعلنا من الماء كلّ شيء حيّ" };
 const YAZI = '700 60px Amiri, "Noto Naskh Arabic", "Geeza Pro", "Scheherazade New", "Times New Roman", serif';
 const olcu = {}, sonra = []; let istendi = false;
 export const hatSonra = f => { sonra.push(f); };   // yazı tipi inince: saklanmış resimler yeniden boyansın
