@@ -6,7 +6,11 @@ import { flatHorse } from "./flat.js";
 import { derin } from "./derin.js";
 import { hatSonra } from "./hat.js";
 import { k01, yumusak } from "./canli.js";
-import { oval, cokgen, cizgi, rs } from "./mimari.js";
+import { kut, oval, cokgen, cizgi, yatay, koyu, acik, rs } from "./mimari.js";
+import { kapsul } from "./insan.js";
+import { drawHand } from "./el.js";
+import { drawSarik } from "./sarik.js";
+import { baslikCiz } from "./basliklar.js";
 
 export const FW = 1200, FH = 800, TAU = Math.PI * 2, F = derin(600, 330, 900);
 const sikis = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -55,6 +59,20 @@ export const halktan = (i, t, o = {}) => ({ act: "stand", dir: 1, ...TIP[((i % 1
 // sevinç: kolunu kaldırıp indiren kişinin eli (kişinin boyu 1); faz kişiden kişiye değişir
 export const elKaldir = (t, i, hiz = 3.2) => { const u = 0.5 + 0.5 * Math.sin(t * hiz + i * 2.4); return [0.19 + u * 0.02, -0.93 - u * 0.12]; };
 export function kalabalik(c, L, t) { for (const [x, y, m, i, o] of L.slice().sort((a, b) => a[1] - b[1])) person(c, x, y, m * BOY * (o && o.b || 1), halktan(i, t, { ...o, yav: o && o.can ? undefined : `fk${i}|${Math.round(x)}` })); }
+
+// sırtı bize dönük, bağdaş kurmuş seyirci. s: aynı uzaklıkta ayakta duranın boyu × 0.82 · o.kalk: [sol, sağ] kolun kalkıklığı (0–1)
+export function sirtOturan(c, x, y, s, o = {}) {
+  const R = o.robe || "#5a4a3a", kadin = o.hat === "yasmak", sk = o.skin || "#c08a60", Q = (a, b) => [x + a * s, y + b * s], dolgu = (r, yol) => { c.fillStyle = r; yol(); c.fill(); c.strokeStyle = koyu(R, 0.5); c.lineWidth = Math.max(0.8, s * 0.007); c.stroke(); }, K = o.kalk || [0, 0];
+  const kolu = (r, d, ...L) => { for (const son of [0, 1]) for (const [a, ra, b, rb] of L) { kapsul(c, ...Q(d * a[0], a[1]), ra * s, ...Q(d * b[0], b[1]), rb * s); if (son) { c.fillStyle = r; c.fill(); } else { c.strokeStyle = koyu(R, 0.5); c.lineWidth = Math.max(1.6, s * 0.014); c.stroke(); } } };   // iki parça tek kol görünür: önce dış çizgi, sonra dolgu
+  oval(c, "rgba(14,6,6,.36)", x, y + s * 0.012, s * 0.37, s * 0.05); const ayna = L => { c.beginPath(); c.moveTo(...Q(-L[0][0], L[0][1])); for (let i = 1; i < L.length; i += 3) c.bezierCurveTo(...Q(-L[i][0], L[i][1]), ...Q(-L[i + 1][0], L[i + 1][1]), ...Q(-L[i + 2][0], L[i + 2][1])); const T = L.slice().reverse(); c.lineTo(...Q(...T[0])); for (let i = 1; i < T.length; i += 3) c.bezierCurveTo(...Q(...T[i]), ...Q(...T[i + 1]), ...Q(...T[i + 2])); c.closePath(); };
+  dolgu(yatay(c, x - s * 0.34, x + s * 0.34, koyu(R, 0.06), [0.5, koyu(R, 0.2)], [1, koyu(R, 0.36)]), () => ayna([[0.1, -0.21], [0.25, -0.21], [0.37, -0.11], [0.335, -0.03], [0.3, 0.014], [0.16, 0.014], [0.06, 0.014]]));
+  for (const d of [-1, 1]) if (!K[d < 0 ? 0 : 1]) kolu(koyu(R, d > 0 ? 0.24 : 0.08), d, [[0.143, -0.475], 0.05, [0.19, -0.29], 0.04], [[0.19, -0.29], 0.04, [0.13, -0.17], 0.034]);
+  kut(c, koyu(sk, 0.2), x - s * 0.036, y - s * 0.64, s * 0.072, s * 0.09); dolgu(yatay(c, x - s * 0.17, x + s * 0.17, acik(R, 0.12), [0.45, R], [1, koyu(R, 0.32)]), () => ayna([[0.04, -0.59], [0.1, -0.572], [0.16, -0.55], [0.168, -0.47], [0.176, -0.37], [0.13, -0.3], [0.15, -0.17], [0.162, -0.1], [0.17, -0.04], [0.15, 0.006]]));
+  c.strokeStyle = koyu(R, 0.36); c.lineWidth = Math.max(0.7, s * 0.006); c.beginPath(); c.moveTo(...Q(0.01, -0.54)); c.quadraticCurveTo(...Q(-0.012, -0.4), ...Q(0.004, -0.27)); for (const [a, b] of [[-0.1, -0.12], [0.02, -0.02], [0.1, 0.13]]) { c.moveTo(...Q(a, -0.17)); c.quadraticCurveTo(...Q((a + b) / 2, -0.1), ...Q(b, -0.015)); } c.stroke(); cokgen(c, o.sash || "#8a6a3a", [Q(-0.143, -0.245), Q(0.143, -0.245), Q(0.15, -0.188), Q(-0.15, -0.188)]); cizgi(c, "rgba(20,8,6,.3)", s * 0.008, Q(-0.146, -0.216), Q(0.146, -0.212));
+  for (const d of [-1, 1]) { const k = K[d < 0 ? 0 : 1]; if (!k) continue; const A = [d * 0.142, -0.505], B = [d * (0.225 - k * 0.03), -0.6 - k * 0.06], E = [d * (0.235 - k * 0.05), -0.76 - k * 0.12]; drawHand(c, ...Q(...E), -Math.PI / 2 + d * 0.12, s * 0.105, "open", { skin: koyu(sk, 0.1), side: d }); kolu(koyu(R, d > 0 ? 0.14 : 0), 1, [B, 0.042, E, 0.03], [A, 0.052, B, 0.043]); }
+  const hr = s * 0.0856, hy = y - s * 0.7; if (kadin) { const v = o.veil || "#ded2bc"; c.fillStyle = yatay(c, x - s * 0.14, x + s * 0.14, acik(v, 0.3), [0.5, v], [1, koyu(v, 0.26)]); c.beginPath(); c.moveTo(...Q(0, -0.81)); c.bezierCurveTo(...Q(-0.08, -0.81), ...Q(-0.105, -0.74), ...Q(-0.1, -0.66)); c.bezierCurveTo(...Q(-0.12, -0.56), ...Q(-0.16, -0.46), ...Q(-0.13, -0.33)); c.quadraticCurveTo(...Q(0, -0.29), ...Q(0.13, -0.33)); c.bezierCurveTo(...Q(0.16, -0.46), ...Q(0.12, -0.56), ...Q(0.1, -0.66)); c.bezierCurveTo(...Q(0.105, -0.74), ...Q(0.08, -0.81), ...Q(0, -0.81)); c.fill(); c.strokeStyle = koyu(v, 0.36); c.lineWidth = Math.max(0.7, s * 0.006); c.stroke(); c.beginPath(); for (const [a, b] of [[-0.05, -0.08], [0.02, 0.01], [0.06, 0.09]]) { c.moveTo(...Q(a, -0.62)); c.quadraticCurveTo(...Q(a * 1.4, -0.48), ...Q(b, -0.33)); } c.stroke(); return; }
+  for (const d of [-1, 1]) oval(c, koyu(sk, 0.12), x + d * hr * 0.98, hy + hr * 0.12, hr * 0.17, hr * 0.28); oval(c, yatay(c, x - hr, x + hr, sk, koyu(sk, 0.28)), x, hy, hr, hr * 1.13); oval(c, o.beard || "#2a1a10", x, hy - hr * 0.16, hr * 1.0, hr * 0.92); const h = o.hat || "sarik"; if (h === "sarik" || h === "kavuk") drawSarik(c, x, hy, hr, { cap: o.hatColor || "#a8452f", w: 1, h: h === "kavuk" ? 1 : 0.85, ry: hr * 1.13, kalem: false, cicek: null, ...(o.sr || null) }); else baslikCiz(c, h, x, hy, hr, { cap: o.hatColor, ry: hr * 1.13, en: 1, arka: true });
+}
 
 // ---------- duman, toz, ateş
 export function pof(c, x, y, r, a, rgb = "236,230,218") { if (a <= 0.004 || r <= 0) return; const g = c.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.08, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.55, `rgba(${rgb},${a * 0.62})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }

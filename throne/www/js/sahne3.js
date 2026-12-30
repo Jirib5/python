@@ -11,7 +11,7 @@ import { sokakDur, sokakIsik, yerde } from "./sokakart.js";
 import { kuyrukDur, kuyrukCanli } from "./kuyrukart.js";
 import { tabutDur, tabutCanli, kardesDur, kardesCanli } from "./tabutart.js";
 
-const KEEP = new Map(), DIS = new Set(["sokak", "sefer", "liman"]);
+const KEEP = new Map(), DIS = new Set(["sokak", "sokakgece", "sefer", "liman"]);
 let HAVA = "", MV = "";   // sonraki çizimin havası ("" | kar | yagmur) ve pencereden görünen mevsim ("" | kis | guz)
 export const havaKoy = (h = "", mv = "") => { HAVA = h || ""; MV = mv || ""; };
 // 1200×800 sahnenin ekrandaki yeri: alt kenara oturur, enine ortalanır
@@ -63,12 +63,12 @@ export function sokakBg(ctx, w, h, t) {
   }, t);
 }
 // Aynı cadde, gece: kepenkler inmiş, ay ışığı, tek tük pencere, elinde feneriyle geçenler
-export function sokakGeceBg(ctx, w, h, t) {
-  sahne(ctx, w, h, "sokakgece", c => {
-    const d = sokakDur(c, { gece: true, kar: HAVA === "kar" }); c.save(); c.globalCompositeOperation = "multiply"; kut(c, dusey(c, 0, 800, "#27346c", [0.45, "#434e86"], [1, "#363f70"]), 0, 0, 1200, 800); c.restore();
-    for (let i = 0; i < 120; i++) { const x = 330 + rs(i) * 480, y = rs(i * 3) * 170 * (1 - Math.abs(x - 590) / 420); oval(c, `rgba(255,250,226,${0.3 + rs(i * 5) * 0.6})`, x, y, 0.7 + rs(i * 7) * 1); }
-    isik(c, 700, 66, 120, "230,232,214", 0.42); oval(c, "#f6efd4", 700, 66, 19); c.save(); c.beginPath(); c.arc(700, 66, 19, 0, 7); c.clip(); oval(c, "#1c2858", 711, 60, 17); c.restore(); return d;
-  }, (c, t, d) => {
-    sokakIsik(c, t, d); gecenler(c, t, [[15.5, 0.026, 0.3]], true); for (const [X, Z, o] of [[-3.6, 12.6, { robe: "#4a4632", hat: "sarik", dir: 1, seed: 12 }], [3.4, 13.4, { robe: "#2a4a52", hat: "kavuk", dir: -1, seed: 15 }]]) { const [x, y, k] = yerde(X, Z); isik(c, x + o.dir * k * 0.4, y - k * 0.5, k * 2.4, "255,186,92", 0.4); person(c, x, y, k * 1.8, { ...o, act: "carry", yuk: "fener", amp: 0, t: t + X }); }
-  }, t);
+export function sokakGeceDur(c, kar) {
+  const d = sokakDur(c, { gece: true, kar }); c.save(); c.globalCompositeOperation = "multiply"; kut(c, dusey(c, 0, 800, "#27346c", [0.45, "#434e86"], [1, "#363f70"]), 0, 0, 1200, 800); c.restore();
+  for (let i = 0; i < 120; i++) { const x = 330 + rs(i) * 480, y = rs(i * 3) * 170 * (1 - Math.abs(x - 590) / 420); oval(c, `rgba(255,250,226,${0.3 + rs(i * 5) * 0.6})`, x, y, 0.7 + rs(i * 7) * 1); }
+  isik(c, 700, 66, 120, "230,232,214", 0.42); oval(c, "#f6efd4", 700, 66, 19); c.save(); c.beginPath(); c.arc(700, 66, 19, 0, 7); c.clip(); oval(c, "#1c2858", 711, 60, 17); c.restore(); return d;
 }
+export function sokakGeceCanli(c, t, d) {
+  sokakIsik(c, t, d); gecenler(c, t, [[15.5, 0.026, 0.3]], true); for (const [X, Z, o] of [[-3.6, 12.6, { robe: "#4a4632", hat: "sarik", dir: 1, seed: 12 }], [3.4, 13.4, { robe: "#2a4a52", hat: "kavuk", dir: -1, seed: 15 }]]) { const [x, y, k] = yerde(X, Z); isik(c, x + o.dir * k * 0.4, y - k * 0.5, k * 2.4, "255,186,92", 0.4); person(c, x, y, k * 1.8, { ...o, act: "carry", yuk: "fener", amp: 0, t: t + X }); }
+}
+export function sokakGeceBg(ctx, w, h, t) { sahne(ctx, w, h, "sokakgece", (c, o) => sokakGeceDur(c, o.kar), sokakGeceCanli, t); }

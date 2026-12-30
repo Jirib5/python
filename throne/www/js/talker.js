@@ -133,11 +133,13 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   ctx.restore();
   // kollar: omuzdan dirseğe hep görünür. Konuşurken ön kol dirsekten kalkar, el göğsün önünde sözü vurgular; susunca iner.
   const g = Math.min(1, Math.max(talk, o.gesture || 0)), gg = g * g * (3 - 2 * g), a = Math.sin(t * 2.6 + (o.seed || 0)) * 0.5 + 0.5;
-  const el = (k, wx, wy, pose) => kol(ctx, [k * G.jx, G.jy, k * (G.jx + s * 0.026), -s * 0.012, wx, wy], [G.r, s * 0.056, s * 0.056], { fill, line, lw: lw * 0.8, trim: L.trim, fuse: G.yol, fuseR: 1.12, alt: false, yen: L.yaka === "kol" ? L.yen : null, kolcak: L.yaka === "kol" ? "#5a3420" : null, hand: { skin: L.skin, len: s * 0.175, pose, side: -k } });
+  // o.eller: [sol, sağ] ekrandaki yan; her biri [bilek x, y, dirsek x, y, duruş] (boya göre) ya da null: film sahnelerinde kol istenen yere uzanır
+  const EL = o.eller || [], ozel = k => EL[k < 0 ? 0 : 1];
+  const el = (k, wx, wy, pose) => { const q = ozel(k); if (q) { wx = q[0] * s; wy = q[1] * s; pose = q[4] || "open"; } kol(ctx, [k * G.jx, G.jy, q ? q[2] * s : k * (G.jx + s * 0.026), q ? q[3] * s : -s * 0.012, wx, wy], [G.r, s * 0.056, s * 0.056], { fill, line, lw: lw * 0.8, trim: L.trim, fuse: G.yol, fuseR: 1.12, alt: false, yen: L.yaka === "kol" ? L.yen : null, kolcak: L.yaka === "kol" ? "#5a3420" : null, hand: { skin: L.skin, len: s * 0.175, pose, side: -k } }); };
   el(-1, -G.jx * 0.9, s * 0.26, "rest");
   el(1, G.jx * 0.95 + (sh * (0.62 + 0.16 * a) - G.jx * 0.95) * gg, s * 0.26 - s * (0.26 + 0.15 + 0.08 * a) * gg, gg > 0.3 ? "open" : "rest");
-  if (L.des === "cizgi" || L.des === "serit") for (const k of [-1, 1]) kolSerit(ctx, L.des, [k * G.jx, G.jy, k * (G.jx + s * 0.026), L.yaka === "kol" ? -s * 0.1 : 0], G.r, s * 0.095, L.trim);
-  else if (L.robe && !L.mail) for (const k of [-1, 1]) for (let i = 0; i < (L.yaka === "kol" ? 2 : 4); i++) { const x = k * (G.jx + s * 0.022 + (i % 2 ? s * 0.016 : -s * 0.012)), y = G.jy + s * (0.03 + i * 0.085); if (!L.des) cintemani(ctx, x, y, s); else if (L.des !== "yok") motif(ctx, L.des, x, y, s * DES_B, L.trim, i + (k > 0 ? 1 : 0)); }
+  if (L.des === "cizgi" || L.des === "serit") for (const k of [-1, 1]) ozel(k) || kolSerit(ctx, L.des, [k * G.jx, G.jy, k * (G.jx + s * 0.026), L.yaka === "kol" ? -s * 0.1 : 0], G.r, s * 0.095, L.trim);
+  else if (L.robe && !L.mail) for (const k of [-1, 1]) if (!ozel(k)) for (let i = 0; i < (L.yaka === "kol" ? 2 : 4); i++) { const x = k * (G.jx + s * 0.022 + (i % 2 ? s * 0.016 : -s * 0.012)), y = G.jy + s * (0.03 + i * 0.085); if (!L.des) cintemani(ctx, x, y, s); else if (L.des !== "yok") motif(ctx, L.des, x, y, s * DES_B, L.trim, i + (k > 0 ? 1 : 0)); }
   ctx.restore();   // çerçeve
   ctx.restore();
 }
@@ -153,7 +155,7 @@ function govdeOlcu(s, sh, top, kadin) {
   return { jx, jy, r, n, yt };
 }
 
-export { face as yuzCiz };
+export { face as yuzCiz, hat as baslikKoy };
 function face(ctx, x, y, r, L, expr, t, talk, seed, F = {}) {
   const ink = "#2a160c", lw = Math.max(1, r * 0.055);
   // göz kırpma: birkaç saniyede bir
