@@ -53,19 +53,8 @@ export function gallopHorse(ctx, x, y, s, t, o = {}) {
   yele(ctx, s, boyunla(KOS_YL, KOK, ENSE, C), dark, t, 1, 0.17, C.yl);
   atBasi(ctx, ...HB, { coat: body, mane: dark, line: edge, t, lw: Math.max(1, s * 0.005), geri: 0.55, ruz: 1, akitma: o.akitma, cins: C });
   if (tk) gallopTack(ctx, s, ph, k, tk, !!o.rider, HB);
-  if (o.rider) { ctx.save(); ctx.scale(1 / C.en, 1 / C.yk); ctx.translate(-s * 0.03 * C.en, -s * 0.478 * C.yk + Math.sin(ph * 2 + 0.6) * s * 0.008); ctx.rotate(0.05); biniciCiz(ctx, s * (C.yk < 1 ? 0.97 : 1), o.rider, { t, k, kos: 1, ph, elMesalesi }); ctx.restore(); }
+  if (o.rider) { ctx.save(); ctx.scale(1 / C.en, 1 / C.yk); ctx.translate(-s * 0.03 * C.en, -s * 0.478 * C.yk + Math.sin(ph * 2 + 0.6) * s * 0.008); ctx.rotate(0.05); biniciCiz(ctx, s * (C.yk < 1 ? 0.97 : 1), o.rider, { t, k, kos: 1, ph }); ctx.restore(); }
   ctx.restore();
-}
-
-// Elde tutulan meşale: sap avuçtan geçer, ucunda sarılı bez ve alev (x, y: elin yeri)
-function elMesalesi(ctx, x, y, s, t, ten) {
-  const ex = x + s * 0.045, ey = y - s * 0.27, f = 1 + 0.18 * Math.sin(t * 17) + 0.08 * Math.sin(t * 29);
-  ctx.lineCap = "round"; ctx.strokeStyle = "#4a2c14"; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(x - s * 0.025, y + s * 0.13); ctx.lineTo(ex, ey); ctx.stroke();
-  ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = s * 0.045; ctx.beginPath(); ctx.moveTo(ex - s * 0.008, ey + s * 0.045); ctx.lineTo(ex, ey); ctx.stroke();
-  const g = ctx.createRadialGradient(ex, ey - s * 0.06, 1, ex, ey - s * 0.06, s * 0.8 * f); g.addColorStop(0, "rgba(255,176,84,.42)"); g.addColorStop(1, "rgba(255,176,84,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(ex - s, ey - s, s * 2, s * 2); ctx.restore();
-  for (const [c, r] of [["#e8622a", 1], ["#ffb040", 0.68], ["#fff0b0", 0.36]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(ex - s * 0.05 * r, ey); ctx.quadraticCurveTo(ex - s * 0.11 * r, ey - s * 0.08 * r, ex - s * 0.1 * r, ey - s * 0.21 * r * f); ctx.quadraticCurveTo(ex + s * 0.055 * r, ey - s * 0.13 * r, ex + s * 0.05 * r, ey); ctx.closePath(); ctx.fill(); }
-  E(ctx, ten, x, y, s * 0.032, s * 0.03);
-  ctx.strokeStyle = ten; ctx.lineWidth = s * 0.016; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x - s * 0.024, y - s * (0.014 - i * 0.014)); ctx.lineTo(x + s * 0.024, y - s * (0.018 - i * 0.014)); ctx.stroke(); }
 }
 
 // koşan atın takımı: çul, eyer, göğüslük, yular ve dizgin, alınlık

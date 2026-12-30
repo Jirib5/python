@@ -2,9 +2,11 @@
 //   edeb  Edeb yâ Hû (selamlık kapısı)   ·   rabbi  Rabbi yessir velâ tuassir (mektepte derse bu duayla başlanır)
 //   adl   El-adlü esâsü'l-mülk (adalet mülkün temelidir)   ·   besmele  hediyelik levha
 //   huve, emir1–3  padişahın el yazısı: Hüve · Bu hatt-ı hümâyunum sana vâsıl oldukta · kimseye bildirmeyesin · mûcebince amel oluna
+//   mrd0–4  Murad'ın mektubu (filmkavga.js): Birâderim · Babam nereye gitti · Öğrendiğini yalnız bana yaz · Başkasına söylersen bilirim · Murad
 //   bab   Yâ müfettiha'l-ebvâb, iftah lenâ hayra'l-bâb (ey kapıları açan, bize hayırlı kapıyı aç: saray kapıları)   ·   mulk  El-mülkü lillâh (çini kuşaklarda yinelenir)   ·   su  Ve cealnâ mine'l-mâi külle şey'in hayy (her canlıyı sudan yarattık: çeşme kitabeleri)
 export const HAT = { edeb: "ادب يا هو", rabbi: "ربّ يسّر ولا تعسّر", adl: "العدل أساس الملك", besmele: "بسم الله", bab: "يا مفتّح الأبواب افتح لنا خير الباب", mulk: "الملك لله", su: "وجعلنا من الماء كلّ شيء حيّ",
-  huve: "هو", emir1: "بو خطّ همايونم سكا واصل اولدقده", emir2: "كمسه‌يه بيلدرميه‌سين", emir3: "موجبنجه عمل اولنه" };
+  huve: "هو", emir1: "بو خطّ همايونم سكا واصل اولدقده", emir2: "كمسه‌يه بيلدرميه‌سين", emir3: "موجبنجه عمل اولنه",
+  mrd0: "برادرم", mrd1: "بابام نره‌يه كيتدى", mrd2: "اوكرندككى يالكز بكا ياز", mrd3: "باشقه‌سنه سويلرسه‌ك بيلورم", mrd4: "مراد" };
 const YAZI = '700 60px Amiri, "Noto Naskh Arabic", "Geeza Pro", "Scheherazade New", "Times New Roman", serif';
 const olcu = {}, sonra = []; let istendi = false;
 export const hatSonra = f => { sonra.push(f); };   // yazı tipi inince: saklanmış resimler yeniden boyansın

@@ -8,6 +8,7 @@ import { basCiz, basPx, YAKIN } from "./basciz.js";
 import { kafa } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 import { kol, dirsek, kumas } from "./insan.js";
+import { alevGur } from "./mimari.js";
 import { RANK, shadeHex } from "./life.js";
 
 const TAU = Math.PI * 2;
@@ -15,7 +16,17 @@ const E = (c, f, x, y, rx, ry, q = 0) => { c.fillStyle = f; c.beginPath(); c.ell
 export const EL = [0.2, -0.118];   // dizgini tutan elin yeri: dizgin buraya gelir
 const hex6 = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
 
-// r: { robe, trim, inner, skin, beard, beardLen, hat, rank, head: "sipahi"|"bork", cape, lance, mesale, mektup, kilic, … }  ·  o: { t, k ışık, kos: dörtnal (0…1), ph: adım, elMesalesi }
+// Elde tutulan meşale: sap avuçtan geçer, ucunda sarılı bez ve alev (x, y: elin yeri)
+export function elMesalesi(ctx, x, y, s, t, ten) {
+  const ex = x + s * 0.045, ey = y - s * 0.27, f = 1 + 0.18 * Math.sin(t * 17) + 0.08 * Math.sin(t * 29);
+  ctx.lineCap = "round"; ctx.strokeStyle = "#4a2c14"; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(x - s * 0.025, y + s * 0.13); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = s * 0.045; ctx.beginPath(); ctx.moveTo(ex - s * 0.008, ey + s * 0.045); ctx.lineTo(ex, ey); ctx.stroke();
+  const g = ctx.createRadialGradient(ex, ey - s * 0.06, 1, ex, ey - s * 0.06, s * 0.8 * f); g.addColorStop(0, "rgba(255,176,84,.3)"); g.addColorStop(1, "rgba(255,176,84,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(ex - s, ey - s, s * 2, s * 2); ctx.restore();
+  alevGur(ctx, ex, ey + s * 0.012, s * 0.03, s * 0.27 * f, t, { n: 3, egim: -0.3, kalin: 2.3 });
+  E(ctx, ten, x, y, s * 0.032, s * 0.03);
+  ctx.strokeStyle = ten; ctx.lineWidth = s * 0.016; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x - s * 0.024, y - s * (0.014 - i * 0.014)); ctx.lineTo(x + s * 0.024, y - s * (0.018 - i * 0.014)); ctx.stroke(); }
+}
+// r: { robe, trim, inner, skin, beard, beardLen, hat, rank, head: "sipahi"|"bork", cape, lance, mesale, mektup, kilic, … }  ·  o: { t, k ışık, kos: dörtnal (0…1), ph: adım }
 export function biniciCiz(c, s, r, o = {}) {
   const k = o.k ?? 1, t = o.t || 0, kos = o.kos || 0, ph = o.ph ?? t * 2, S = (h, q = 1) => shadeHex(hex6(h) ? h : "#5a3a2a", k * q), robe0 = r.robe || "#5a3a2a", robe = S(robe0), cizgi = S(robe0, 0.5), ten = r.skin || "#d9a882", skin = S(ten), trim = S(r.trim || "#e3c06a"), iri = s > 60;
   const lw = Math.max(0.7, s * 0.0052), M = (x, y) => c.moveTo(x * s, y * s), L = (x, y) => c.lineTo(x * s, y * s), Q = (a, b, x, y) => c.quadraticCurveTo(a * s, b * s, x * s, y * s), B = (a, b, d, e, x, y) => c.bezierCurveTo(a * s, b * s, d * s, e * s, x * s, y * s);
@@ -30,7 +41,7 @@ export function biniciCiz(c, s, r, o = {}) {
   }
   // uzak kol: meşaleyi taşır ya da dizginin öteki ucunu tutar
   const LU = 0.158 * s, LF = 0.148 * s, uzR = S(robe0, 0.72);
-  if (r.mesale) { const a = [0.045 * s, -0.295 * s], hd = [0.25 * s, -0.37 * s]; kol(c, [...a, ...dirsek(...a, ...hd, LU, LF, 0)], [s * 0.038, s * 0.03, s * 0.027], { fill: uzR, line: S(robe0, 0.42), lw, shade: false }); if (o.elMesalesi) o.elMesalesi(c, hd[0] + s * 0.012, hd[1] - s * 0.03, s, t, skin); }
+  if (r.mesale) { const a = [0.045 * s, -0.295 * s], hd = [0.25 * s, -0.37 * s]; kol(c, [...a, ...dirsek(...a, ...hd, LU, LF, 0)], [s * 0.038, s * 0.03, s * 0.027], { fill: uzR, line: S(robe0, 0.42), lw, shade: false }); elMesalesi(c, hd[0] + s * 0.012, hd[1] - s * 0.03, s, t, skin); }
   else { const a = [0.045 * s, -0.295 * s], hd = [(EL[0] + 0.026) * s, (EL[1] - 0.016) * s]; kol(c, [...a, ...dirsek(...a, ...hd, LU, LF, 0)], [s * 0.038, s * 0.03, s * 0.026], { fill: uzR, line: S(robe0, 0.42), lw, shade: false, hand: { skin: S(ten, 0.84), len: s * 0.086, pose: "fist", side: 1, simple: !iri } }); }
   // gövde: sırt dik, göğüs dolgun, karın düz, bel ince
   const govde = () => { c.beginPath(); M(-0.08, -0.03); B(-0.092, -0.12, -0.098, -0.21, -0.07, -0.29); Q(-0.052, -0.338, 0.0, -0.352); L(0.046, -0.35); Q(0.082, -0.33, 0.09, -0.272); B(0.094, -0.2, 0.076, -0.13, 0.074, -0.07); L(0.078, -0.02); c.closePath(); };

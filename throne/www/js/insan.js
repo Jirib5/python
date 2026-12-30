@@ -55,7 +55,7 @@ export function kol(ctx, p, r, o = {}) {
   const H = o.hand;
   const el = () => {
     if (H.simple) { ctx.fillStyle = H.skin; ctx.beginPath(); ctx.ellipse(wx + ca * H.len * 0.3, wy + sa * H.len * 0.3, H.len * 0.38, H.len * 0.3, a, 0, TAU); ctx.fill(); }
-    else drawHand(ctx, wx - ca * H.len * 0.08, wy - sa * H.len * 0.08, a, H.len, H.pose || "rest", { skin: H.skin, side: H.side || 1 });
+    else drawHand(ctx, wx - ca * H.len * 0.08, wy - sa * H.len * 0.08, a + (H.don || 0), H.len, H.pose || "rest", { skin: H.skin, side: H.side || 1 });
   };
   if (H) el();   // el yenin içinden çıkar: önce el, üstüne yen
   path(); ctx.strokeStyle = o.line; ctx.lineWidth = lw * 2; ctx.stroke(); ctx.fillStyle = o.fill; ctx.fill();
