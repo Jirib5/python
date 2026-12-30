@@ -79,7 +79,7 @@ export function pof(c, x, y, r, a, rgb = "236,230,218") { if (a <= 0.004 || r <=
 // top ağzından çıkan duman: önce ileri fırlar, sonra havada asılı kalıp rüzgârla dağılır (u: atıştan bu yana geçen saniye)
 export function topDumani(c, x, y, s, u, dir = 1, o = {}) {
   if (u < 0 || u > (o.omur || 4)) return; const om = o.omur || 4, son = 1 - k01((u - om * 0.35) / (om * 0.65));
-  for (let i = 0; i < 13; i++) { const r = rs(i * 5 + (o.no || 0)), it = 1 - Math.exp(-u * (3 + r * 3)), X = x + dir * s * (0.12 + it * (0.35 + rs(i * 3) * 1.5)) + u * s * 0.12, Y = y + s * (rs(i * 7) - 0.5) * 0.42 * it - u * s * (0.1 + r * 0.12); pof(c, X, Y, s * (0.16 + it * 0.34 + u * 0.13) * (0.7 + r * 0.6), 0.5 * son * (0.6 + r * 0.4), o.rgb || "238,232,220"); }
+  for (let i = 0; i < 26; i++) { const r = rs(i * 5 + (o.no || 0)), z = i / 25, it = 1 - Math.exp(-u * (3 + r * 3)), X = x + dir * s * (0.08 + it * (0.2 + z * 1.55 + rs(i * 3) * 0.25)) + u * s * 0.12, Y = y + s * (rs(i * 7 + 2) - 0.56) * (0.24 + z * 0.62) * it - u * s * (0.08 + r * 0.16); pof(c, X, Y, s * (0.1 + it * (0.12 + z * 0.22) + u * 0.1) * (0.6 + r * 0.7), 0.42 * son * (0.55 + r * 0.45), o.rgb || "238,232,220"); }
 }
 // namlu alevi (u < 0.14)
 export function namlu(c, x, y, s, u, dir = 1) {

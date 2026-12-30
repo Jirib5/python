@@ -17,9 +17,16 @@ function su(c, t, L, x0, x1, y, hiz) {
   if (!hiz) return; const f = 0.5 + 0.5 * Math.sin(t * 2.4); c.fillStyle = `rgba(255,255,255,${0.5 + 0.3 * f})`; c.beginPath(); c.moveTo(x1 + 7 + f * 3, y + 2.6); c.quadraticCurveTo(x1 + 1, y - 2.600 - f * 2, x1 - 7, y - 1); c.quadraticCurveTo(x1 - 20, y + 1, x1 - 32, y + 3); c.quadraticCurveTo(x1 - 8, y + 4.6, x1 + 7 + f * 3, y + 2.6); c.fill();
   c.strokeStyle = "rgba(255,255,255,.55)"; for (const k of [0, 1]) { const u = (t * 0.4 + k * 0.5) % 1; c.globalAlpha = (1 - u) * 0.75; c.beginPath(); c.moveTo(x0 - u * 34, y + 2 + u * 3); c.quadraticCurveTo(x0 - 18 - u * 40, y + 5 + u * 5, x0 - 40 - u * 42, y + 3 + u * 6); c.stroke(); } c.globalAlpha = 1;
 }
+// su kesiminin altı: don yağı sürülmüş açık renk karina, omurga, dümen
+function karina(c, G) {
+  c.fillStyle = dusey(c, 8, 27, koyu(G, 0.3), [0.2, "#cdbf9c"], [0.7, "#b8a67e"], [1, "#8a7654"]); c.beginPath(); c.moveTo(-68, -4); c.quadraticCurveTo(-60, 20, -44, 25.500); c.lineTo(40, 25.500); c.quadraticCurveTo(58, 22, 68, -2); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(90,66,36,.45)"; c.lineWidth = 0.5; for (const d of [13.500, 17, 20.500]) { c.beginPath(); c.moveTo(-64 + d * 0.7, d - 5); c.quadraticCurveTo(-52, d, -40, d); c.lineTo(38, d); c.quadraticCurveTo(52, d - 1, 63 - d * 0.4, d - 6); c.stroke(); }
+  c.strokeStyle = koyu(G, 0.45); c.lineWidth = 2.6; c.beginPath(); c.moveTo(-69, -6); c.quadraticCurveTo(-61, 22, -44, 26.6); c.lineTo(41, 26.6); c.quadraticCurveTo(60, 23, 69, -4); c.stroke(); cokgen(c, koyu(G, 0.35), [[-70, -4], [-64, 14], [-70, 18], [-76, 0]]);
+}
+// o.sarili: demirli, yelken serende sarılı · o.kara: kızakta, su yok; karina (don yağlı alt gövde) ve omurga görünür · o.n: kürek sayısı (0 küreksiz)
 export function kadirga(c, x, y, s, t, dir = 1, o = {}) {
-  const px = boy(c, s), ince = px > 58, cok = px > 100, n = o.n || 15, G = o.hull || "#7c4b2a", B = o.band || KZL, w = Math.sin(t * 1.4 + x) * 1.6 + Math.sin(t * 3.3 + x) * 0.6, dem = !!o.sarili;
-  c.save(); c.translate(x, y + Math.sin(t * 1.1 + x) * s * 0.016); c.scale(dir * s / 100, s / 100); c.lineJoin = "round"; c.lineCap = "butt"; oval(c, "rgba(16,32,46,.24)", 4, 18, 80, 5.4); c.save(); c.rotate(Math.sin(t * 0.9 + x) * 0.014);
+  const px = boy(c, s), ince = px > 58, cok = px > 100, n = o.n ?? 15, G = o.hull || "#7c4b2a", B = o.band || KZL, w = Math.sin(t * 1.4 + x) * 1.6 + Math.sin(t * 3.3 + x) * 0.6, dem = !!o.sarili;
+  c.save(); c.translate(x, y + (o.kara ? 0 : Math.sin(t * 1.1 + x) * s * 0.016)); c.scale(dir * s / 100, s / 100); c.lineJoin = "round"; c.lineCap = "butt"; if (!o.kara) oval(c, "rgba(16,32,46,.24)", 4, 18, 80, 5.4); c.save(); if (o.kara) karina(c, G); else c.rotate(Math.sin(t * 0.9 + x) * 0.014);
   // direk, çarmıhlar, seren
   const A = [-46, -98], Z = [56, -19], C = [-37, -13], F = [16 + w * 2, -7 - w], yd = k => [A[0] + (Z[0] - A[0]) * k, A[1] + (Z[1] - A[1]) * k], ft = k => [(1 - k) * (1 - k) * C[0] + 2 * k * (1 - k) * F[0] + k * k * Z[0], (1 - k) * (1 - k) * C[1] + 2 * k * (1 - k) * F[1] + k * k * Z[1]];
   if (ince) { c.strokeStyle = "rgba(60,38,20,.7)"; c.lineWidth = 0.5; c.beginPath(); for (const X of [-16, -8, 24, 32]) { c.moveTo(9, -66); c.lineTo(X, 0); } c.stroke(); }
@@ -52,7 +59,7 @@ export function kadirga(c, x, y, s, t, dir = 1, o = {}) {
   sancak(c, -76.8, -49.5, 27, 15, t, "#bf2531", ince); c.restore();
   // kürekler: ıskarmozdan suya
   for (let i = 0; i < n; i++) { const X = ox(i), u = X - 9 + a, v = 21 - lift; cizgi(c, "#d3ab6c", 1.3, [X, 1.4], [u, v]); cizgi(c, "#c79c5c", 2.6, [u + 2.2, v - 4.6], [u, v]); if (!dem && lift < 1 && px > 40) { c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = 0.7; c.beginPath(); c.ellipse(u, v + 0.4, 3.2, 1, 0, 0, TAU); c.stroke(); } }
-  su(c, t, 100, -66, 62, 15, !dem); c.restore();
+  if (!o.kara) su(c, t, 100, -66, 62, 15, !dem); c.restore();
 }
 export function kalyon(c, x, y, s, t, dir = 1, o = {}) {
   const px = boy(c, s), ince = px > 60, dem = !!o.sarili, G = o.hull || "#6e4224", B = o.band || KZL, w = Math.sin(t * 1.5 + x) * 1.4; c.save(); c.translate(x, y + Math.sin(t * 1.2 + x) * s * 0.016); c.scale(dir * s / 100, s / 100); c.lineJoin = "round"; oval(c, "rgba(16,32,46,.26)", 2, 18, 76, 5.6); c.save(); c.rotate(Math.sin(t * 0.85 + x) * 0.014);
