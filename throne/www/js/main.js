@@ -112,7 +112,7 @@ import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
 import { throneRels, showThrone } from "./taht.js";
 import { realmSlotInfo, hasRealmSave } from "./realm.js";
-import { gerilimOn, kavgaUyum } from "./gerilim.js";
+import { gerilimOn, kavgaUyum, filmYukle } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
@@ -628,7 +628,7 @@ document.addEventListener("click", e => {
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
-setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }), 0);
+setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }).then(filmYukle), 0);
 window.addEventListener("resize", drawTitle);
 // Telefon çevrilince açık sekmenin resimleri yeni boyda yeniden çizilir (eski boyda kalıp yassı görünüyordu)
 let cevZ = 0; window.addEventListener("resize", () => { clearTimeout(cevZ); cevZ = setTimeout(() => { if (!S || !$("title").hidden || tahtta() || R.scene) return; R.html[R.tab] = ""; render(); }, 180); });

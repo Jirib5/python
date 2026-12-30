@@ -7,13 +7,12 @@ import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scale
 import { $, esc, firstSentence } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { toast } from "./ui.js";
-import { drawYilBg } from "./yillar.js";
 import { olc, etkiGoster } from "./karar.js";
 import { rehberGor } from "./sarayrehber.js";
 import { gelenekYaz, usulYaz, gecenYil } from "./gelenek.js";
 import { izOlc, izYaz } from "./rapor.js";
 import { tahmin, oyunMu } from "./tahmin.js";
-import { nesneCiz, sehpa } from "./nesne.js";
+import { nesneCiz } from "./nesne.js";
 import { esyaSec } from "./nesne3.js";
 import { vezirSec } from "./sade.js";
 import { gordu } from "./tazelik.js";
@@ -250,7 +249,7 @@ export function drawCourtFrame(now) {
   const pk = az ? 1 : cik(t / 1.5), zm = az ? 1 : 1.075 - 0.065 * pk + 0.03 * yumusak(t / 26), px = az ? 0 : Math.sin(t * 0.13) * W * 0.004;
   const kam = f => { const z = 1 + (zm - 1) * f; ctx.translate(W / 2 + px * f, H * 0.62); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.62); };
   const hava = havaBul(CU.scene, CU.g), CIZ = { divan: divanBg, sefer: seferBg, sehir: sokakBg, sokakgece: sokakGeceBg, kuyruk: kuyrukBg, tabut: tabutBg, kardes: kardesBg, liman: limanBg, harem: haremBg }[bg] || geceBg;
-  havaKoy(hava, disari(CU.g)); ctx.save(); kam(1); if (bg === "yil") drawYilBg(ctx, W, H, t, CU.scene.yil); else CIZ(ctx, W, H, t); havaKoy(); const tags = arkaSira(ctx, W, H, t, bg, now); onPlan(ctx, W, H, CIZ === geceBg && bg !== "yil" ? "gece" : bg, t); ctx.restore();   // sedirde oturanlar odayla birlikte kayar
+  havaKoy(hava, disari(CU.g)); ctx.save(); kam(1); CIZ(ctx, W, H, t); havaKoy(); const tags = arkaSira(ctx, W, H, t, bg, now); onPlan(ctx, W, H, CIZ === geceBg ? "gece" : bg, t); ctx.restore();   // sedirde oturanlar odayla birlikte kayar
   ctx.save(); kam(1.7); { const e = esyaSec(CU.scene); if (e) nesneCiz(ctx, e, W, H, t, sozUstu(W, H), icMi(bg) && (CU.scene.who || []).length > 1 ? (W < H * 1.4 ? 0.72 : 0.9) : 1, !icMi(bg)); }
   onKisi(ctx, W, H, t, now, tags); ctx.restore();
   if (hava) yagis(ctx, W, H, az ? 1 : t, hava); else if (!az) havada(ctx, W, H, t, bg);

@@ -1,10 +1,10 @@
 // filmkavga.js (2.71): taht kavgasının üç karşılaşması. Gece yolda atlı, Murad'ın mektubu, Kütahya sarayının avlusunda iki kardeş, zehirli şerbet, verilen karar.
 // Kareler filmkit tezgâhında çizilir (1200 × 800). Gündüz renkleriyle boyanır, üstüne gece çarpılır; meşale, mum ve şimşek en son yanar. Yüzler çerçeveye göre yerleşir (f: görünen parça).
 // gerilim.js bu dosyayı oyun açıldıktan sonra arkada indirir (filmYukle).
-import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, kirp, siva, tasDuvar, tahta, cini, ciniBordur, yaziKusak, kemerYol, kemerTas, sutun, direk, cati, kafes, pencere, sedir, yastik, selvi, agac, tasYer, bulutCiz, alev, alevGur, kivilcimlar, mum, buhar } from "./mimari.js";
-import { FW, FH, TAU, F, BOY, sahne, tabaka, arasi, orta, pof, TAKIM } from "./filmkit.js";
-import { KALE_TUR, surDuvar, surKule, kaleIci } from "./kaleart.js";
-import { sirt, KIR } from "./acikart.js";
+import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, kirp, siva, tasDuvar, tahta, cini, ciniBordur, yaziKusak, kemerYol, kemerTas, cati, kafes, pencere, selvi, agac, tasYer, bulutCiz, alevGur, mum } from "./mimari.js";
+import { FW, FH, TAU, F, BOY, sahne, tabaka, arasi, orta, TAKIM } from "./filmkit.js";
+import { KALE_TUR, surDuvar, surKule } from "./kaleart.js";
+import { sirt } from "./acikart.js";
 import { drawTalker } from "./talker.js";
 import { gallopHorse } from "./anim.js";
 import { flatHorse } from "./flat.js";
@@ -121,11 +121,11 @@ function mektupDur(c) {
   kemerTas(c, 626, 874, 134, 244, 24, 15, "#efe4cc", "#a8564a"); duvarMum(c, 520, 236); return [[520, 183]];
 }
 // kâğıdın yazısı gerçek Osmanlı Türkçesi: Birader · Babam nereye gitti · Öğrendiğini yalnız bana yaz · Başkasına söylersen bilirim · Murad
-function mektupYazi(c, W, H) {
+export function mektupYazi(c, W, H) {
   const r = "#2c1810"; hat(c, "huve", 0, -H * 0.42, W * 0.1, H * 0.045, r); [["mrd0", 0.16, -0.33, 0.34], ["mrd1", 0, -0.215, 0.78], ["mrd2", 0, -0.1, 0.84], ["mrd3", 0, 0.015, 0.84]].forEach(([ad, x, y, e]) => { c.save(); c.translate(W * x, H * y); c.rotate(0.035); hat(c, ad, 0, 0, W * e, H * 0.088, r); c.restore(); });
   hat(c, "mrd4", -W * 0.2, H * 0.17, W * 0.24, H * 0.075, r); const x = -W * 0.24, y = H * 0.3, a = W * 0.085; c.fillStyle = "rgba(34,22,30,.86)"; c.beginPath(); c.moveTo(x, y - a * 1.2); c.quadraticCurveTo(x + a, y - a * 0.8, x + a, y); c.quadraticCurveTo(x + a, y + a * 0.8, x, y + a * 1.2); c.quadraticCurveTo(x - a, y + a * 0.8, x - a, y); c.quadraticCurveTo(x - a, y - a * 0.8, x, y - a * 1.2); c.fill(); hat(c, "mrd4", x, y, a * 1.3, a * 1.1, "#eadbb6");      // mürekkep mühür
 }
-function kagitYuz(c, W, H, yol) {
+export function kagitYuz(c, W, H, yol) {
   c.save(); c.shadowColor = "rgba(8,2,2,.55)"; c.shadowBlur = 26; c.shadowOffsetX = 8; c.shadowOffsetY = 12; c.fillStyle = "#e9d9b4"; yol(); c.fill(); c.restore();
   c.save(); yol(); c.clip(); const g = c.createLinearGradient(-W / 2, -H / 2, W / 2, H / 2); g.addColorStop(0, "#f8eccd"); g.addColorStop(0.5, "#ecdcb6"); g.addColorStop(1, "#d3bc8a"); c.fillStyle = g; c.fillRect(-W, -H, W * 2, H * 2); for (let i = 0; i < 70; i++) cizgi(c, `rgba(150,112,60,${0.05 + rs(i) * 0.07})`, 1, [-W / 2 + rs(i * 3) * W, -H / 2 + rs(i * 7) * H], [-W / 2 + rs(i * 3) * W + 14 + rs(i) * 20, -H / 2 + rs(i * 7) * H + 2]);
   for (let i = 1; i < 7; i++) { const y = -H / 2 + i * H / 7; kut(c, dusey(c, y - 9, y, "rgba(120,84,40,0)", "rgba(120,84,40,.2)"), -W / 2, y - 9, W, 9); kut(c, "rgba(255,250,232,.5)", -W / 2, y, W, 2.4); }      // kat yerleri
@@ -135,11 +135,11 @@ const yanik = (W, H, k, t) => X => H * 0.55 - k * H * 1.2 + Math.sin(X * 0.045 +
 export function yananKagit(c, W, H, t, k, yazi) {
   const e = yanik(W, H, k, t), yol = () => { c.beginPath(); c.moveTo(-W / 2, -H / 2); c.quadraticCurveTo(0, -H / 2 - 5, W / 2, -H / 2); for (let i = 30; i >= 0; i--) { const X = -W / 2 + W * i / 30; c.lineTo(X, k > 0 ? Math.max(-H / 2, Math.min(H / 2, e(X))) : H / 2); } c.closePath(); };
   if (k < 1) { kagitYuz(c, W, H, yol); yazi(c, W, H); if (k > 0) for (const [lw, r] of [[H * 0.17, "rgba(70,34,10,.28)"], [H * 0.09, "rgba(30,12,4,.6)"], [H * 0.04, "rgba(14,6,4,.92)"], [H * 0.016, "#ff7a22"], [H * 0.007, "#ffe6a0"]]) { c.strokeStyle = r; c.lineWidth = lw; c.beginPath(); for (let i = 0; i <= 30; i++) { const X = -W / 2 + W * i / 30; c[i ? "lineTo" : "moveTo"](X, e(X)); } c.stroke(); } c.restore(); }
-  if (k > 0.01) { for (let i = 0; i < 6; i++) { const X = -W * 0.42 + W * 0.168 * i, Y = e(X); if (Y < H * 0.53 && Y > -H * 0.56) alevGur(c, X, Y + H * 0.02, W * 0.13, H * (0.26 + rs(i) * 0.16), t + i * 1.7, { n: 3 }); }
+  if (k > 0.01) { const n = Math.max(6, Math.round(W / 46)); for (let i = 0; i < n; i++) { const X = -W * 0.43 + W * 0.86 * i / (n - 1), Y = e(X); if (Y < H * 0.53 && Y > -H * 0.56) alevGur(c, X, Y + H * 0.02, W * 0.78 / n, Math.min(150, H * (0.26 + rs(i) * 0.16)), t + i * 1.7, { n: 3 }); }
     for (let i = 0; i < 26; i++) { const u = (t * (0.24 + rs(i) * 0.26) + rs(i + 8)) % 1, X = (rs(i + 30) - 0.5) * W * 1.1 + Math.sin(t * 2 + i) * 14, Y = Math.max(-H * 0.6, Math.min(H * 0.5, e(X))) - u * H * 0.7, a = (1 - u) * k01(k * 4); if (i % 3) oval(c, `rgba(255,${140 + rs(i) * 90},60,${a * 0.9})`, X, Y, 1.4 + rs(i + 2) * 1.6, 1.4 + rs(i + 2) * 1.4); else cokgen(c, `rgba(26,18,16,${a * 0.8})`, [[X, Y], [X + 7, Y - 3], [X + 11, Y + 4], [X + 4, Y + 7]]); } }      // kıvılcım ve kurum
 }
 // mektubu tutan el, bakanın kendi eli: d 1 sağ, -1 sol. (0,0) kâğıdın yan kenarı; başparmak kâğıdın üstünde, dört parmak arkasında
-function tutanEl(c, d, R, ten, on) {
+export function tutanEl(c, d, R, ten, on) {
   c.save(); c.scale(d, 1); const cz = koyu(ten, 0.42); c.strokeStyle = cz; c.lineWidth = 2; const dol = (r, yol) => { c.fillStyle = r; yol(); c.fill(); c.stroke(); };
   if (!on) { for (let i = 0; i < 4; i++) dol(koyu(ten, 0.16 + i * 0.03), () => { c.beginPath(); kapsul(c, 46, -44 + i * 27, 15, -26, -56 + i * 27, 12.5); }); }
   else {

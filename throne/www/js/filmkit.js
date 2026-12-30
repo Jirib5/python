@@ -23,7 +23,9 @@ export function kadraj(w, h, K = {}) {
   const k = Math.max(w / FW, h / FH) * (K.z || 1), vw = w / k, vh = h / k;
   return { k, vw, vh, x: sikis((K.x ?? 600) - vw / 2, 0, FW - vw), y: sikis(K.yt != null && w > h * 1.75 ? K.yt : (K.y ?? 400) - vh * (K.ust ?? 0.42), 0, FH - vh) };
 }
-const DEPO = new Map(); let OLC = 1; hatSonra(() => DEPO.clear());      // hat yazı tipi inince duran resimler yeniden boyanır
+const DEPO = new Map(), EK = []; let OLC = 1; hatSonra(() => DEPO.clear());      // hat yazı tipi inince duran resimler yeniden boyanır
+export const bosalirken = f => { EK.push(f); };
+export const depoBosalt = () => { for (const e of DEPO.values()) e.cv.width = 0; DEPO.clear(); for (const f of EK) f(); };      // film bitince (gerilim.js oynat) resimler bellekten iner
 function dur(ad, ciz, q) {
   const an = ad + "|" + q; let e = DEPO.get(an);
   if (e) { DEPO.delete(an); DEPO.set(an, e); return e; }
