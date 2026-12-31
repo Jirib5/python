@@ -10,6 +10,10 @@ import { speaker } from "./face.js";
 import { uyuyan } from "./uyuyan.js";
 import { SEN } from "./sehzadeler.js";
 import { S, hooks } from "./state.js";
+import * as M from "./mimari.js";
+import { AGIZ, mev, mutfakDur, mutfakCanli, mutfakOn } from "./icmekan.js";
+
+const { cizgi } = M;
 
 export function addScenes(SC, H) {
   const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, me } = H;
@@ -196,67 +200,23 @@ export function addScenes(SC, H) {
     E(ctx, "#8a6a3a", 470, 712, 16, 6); smoke(ctx, 470, 704, 30, t, 0.25);
   };
 
-  // ---------- mutfak: üç ocak, bakır kazanlar, kepçe sallayan aşçıbaşı, hamur açan çırak, tepsi taşıyan aşçı
+  // ---------- mutfak (çizimi icmekan.js): üç ocak, bakır kazanlar, kepçe sallayan aşçıbaşı, hamur açan çırak, tepsi taşıyan aşçı
   SC.mutfak = c => {
-    const { ctx, t } = c, hot = c.m >= 300 && c.m < 1260, busy = c.awake && !c.o.quiet;
-    R(ctx, "#6a5444", 0, 0, 1200, 520); R(ctx, "rgba(0,0,0,.18)", 0, 0, 1200, 120);
-    // bakır kapların asıldığı demir
-    R(ctx, "#3a2a1a", 60, 92, 1080, 8);
-    for (let i = 0; i < 12; i++) { const x = 90 + i * 90, sw = Math.sin(t * 0.7 + i) * 2;
-      ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x + sw, 122); ctx.stroke();
-      if (i % 3 === 1) { ctx.strokeStyle = "#b86a3a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + sw, 122); ctx.lineTo(x + sw, 170); ctx.stroke(); E(ctx, "#c87a44", x + sw, 176, 16, 9); }
-      else { E(ctx, i % 2 ? "#c87a44" : "#b86a3a", x + sw, 140, 22, 18); R(ctx, "#8a4a24", x + sw - 22, 138, 44, 5); } }
-    // ocaklar: kemer, ateş, kazan, buhar, üstünde davlumbaz
-    for (const cx of [320, 600, 880]) {
-      poly(ctx, "#5a4434", [[cx - 120, 200], [cx + 120, 200], [cx + 150, 270], [cx - 150, 270]], "#3a2a1a");
-      R(ctx, "#8a7a6a", cx - 130, 270, 260, 200, "#4a3a2a");
-      ctx.fillStyle = "#1a0e08"; ctx.beginPath(); archPath(ctx, cx - 95, cx + 95, 300, 350, 470); ctx.closePath(); ctx.fill();
-      if (hot) {
-        const fl = flicker(t, cx);
-        for (let i = 0; i < 6; i++) { const fx = cx - 70 + i * 28, hgt = 40 + Math.sin(t * 9 + i + cx) * 14;
-          ctx.fillStyle = i % 2 ? `rgba(255,170,60,${0.9 * fl})` : `rgba(255,220,120,${0.95 * fl})`; ctx.beginPath(); ctx.moveTo(fx - 14, 470); ctx.quadraticCurveTo(fx - 6, 470 - hgt * 0.6, fx, 470 - hgt); ctx.quadraticCurveTo(fx + 6, 470 - hgt * 0.6, fx + 14, 470); ctx.closePath(); ctx.fill(); }
-        c.lamps.push([cx, 440, 200]);
-      } else for (let i = 0; i < 5; i++) E(ctx, "#5a2a14", cx - 50 + i * 25, 462, 12, 6);
-      // kazan
-      ctx.fillStyle = "#b86a3a"; ctx.beginPath(); ctx.moveTo(cx - 80, 398); ctx.quadraticCurveTo(cx - 84, 452, cx, 456); ctx.quadraticCurveTo(cx + 84, 452, cx + 80, 398); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#7a3a1a"; ctx.lineWidth = 2; ctx.stroke();
-      E(ctx, "#d88a54", cx, 398, 82, 14); E(ctx, hot ? "#e8c890" : "#a87a54", cx, 398, 70, 10);
-      if (hot) smoke(ctx, cx, 380, 60, t + cx * 0.01, 0.3);
-    }
-    // yan duvarlarda raflar: üst üste seladon ve mavi-beyaz Çin tabakları, bakır sahanlar; askıda soğan ve sarımsak dizileri
-    for (const x0 of [14, 1046]) {
-      for (let r = 0; r < 3; r++) {
-        const y = 250 + r * 90; R(ctx, "#5a3a20", x0, y, 140, 8, "#2a1a0a");
-        for (let i = 0; i < 3; i++) { const px = x0 + 24 + i * 46, kind = (i + r + (x0 > 600 ? 1 : 0)) % 3;
-          for (let k = 0; k < 4; k++) { const col = kind === 0 ? "#a8c8b0" : kind === 1 ? "#f2f2f4" : "#c87a44"; E(ctx, col, px, y - 4 - k * 6, 20, 4); ctx.strokeStyle = kind === 1 ? "#2a5a9a" : "rgba(0,0,0,.25)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(px, y - 4 - k * 6, 20, 4, 0, 0, TAU); ctx.stroke(); }
-        }
-      }
-      for (let i = 0; i < 2; i++) { const sx = x0 + 40 + i * 60, sw = Math.sin(t * 0.6 + i + x0) * 2; ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, 132); ctx.lineTo(sx + sw, 220); ctx.stroke();
-        for (let k = 0; k < 6; k++) E(ctx, i ? "#efe6d8" : "#b8743a", sx + sw * k / 6 + (k % 2 ? 5 : -5), 146 + k * 12, 7, 6); }
-    }
-    tileBand(ctx, 500, 40);
-    R(ctx, "#8a7056", 0, 540, 1200, 260); ctx.strokeStyle = "rgba(40,24,10,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 580 + i * 50); ctx.lineTo(1200, 580 + i * 50); ctx.stroke(); }
-    // solda tezgâh: pideler, hamur, oklava; sağda un çuvalları
-    R(ctx, "#7a4a2a", 40, 610, 300, 22, "#3a2414"); R(ctx, "#5a3a20", 56, 632, 14, 110); R(ctx, "#5a3a20", 310, 632, 14, 110);
-    for (let i = 0; i < 3; i++) { E(ctx, "#d8a860", 90 + i * 70, 602, 30, 10); E(ctx, "#e8c078", 90 + i * 70, 598, 24, 6); }
-    E(ctx, "#f0e6cc", 280, 604, 36, 8);
-    // çuvallar: ağzı kıvrık, adı yazılı; önlerine dökülmüş tane
-    [[1000, _t("Pirinç"), "#f4efe4"], [1056, _t("Bulgur"), "#c8a060"], [1112, _t("Mercimek"), "#c8582a"], [944, _t("Un"), "#f8f4ec"]].forEach(([x, nm, gr], i) => {
-      ctx.fillStyle = "#e0d2b0"; ctx.beginPath(); ctx.moveTo(x - 26, 720); ctx.quadraticCurveTo(x - 32, 650, x - 20, 636); ctx.lineTo(x + 20, 636); ctx.quadraticCurveTo(x + 32, 650, x + 26, 720); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#9a8a6a"; ctx.lineWidth = 2; ctx.stroke();
-      E(ctx, "#d4c4a0", x, 636, 22, 6); E(ctx, gr, x, 634, 16, 4);
-      R(ctx, "#f6efdc", x - 22, 668, 44, 14, "#8a6a3a"); ctx.fillStyle = "#3a2414"; ctx.font = "600 9px Spectral, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x, 675.5);
-      for (let k = 0; k < 9; k++) E(ctx, gr, x - 16 + rnd(k + i * 9) * 40, 724 + rnd(k + 3 + i) * 10, 2.4, 1.6);
-    });
-    if (busy && hot) {
-      // aşçıbaşı ortadaki kazanı uzun kepçeyle karıştırır
-      if (SAHNE.kim !== "asci") { const a = t * 1.6, hxp = 600 + Math.cos(a) * 34, hyp = 372 + Math.sin(a) * 6, gx = 600 + Math.cos(a) * 14, gy = 500 + Math.sin(a) * 4;   // el omuz hizasında, uzun sapı kazana uzanır
-      person(ctx, 520, 760, 330, { act: "stand", t, dir: 1, robe: "#efe8dc", inner: "#d8ccb4", trim: "#a8452f", sash: "#a8452f", hat: "kavuk", hatColor: "#efe8dc", beard: "#3a2a1a", armTo: [(gx - 520) / 330, (gy - 760) / 330], elbowTo: [0.2, -0.6] });
-      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx - 8, gy + 14); ctx.lineTo(hxp + 10, hyp + 8); ctx.stroke(); E(ctx, "#b86a3a", hxp + 14, hyp + 6, 12, 6); }
-      // çırak tezgâhta hamur açar
-      person(ctx, 190, 760, 250, { act: "bend", t: t * 1.6, dir: 1, armTo: [0.27 + Math.sin(t * 3) * 0.035, -0.6], backTo: [0.17 + Math.sin(t * 3 + 0.8) * 0.035, -0.6], robe: "#8a6a4a", inner: "#efe3c8", hat: "takke", hatColor: "#efe8dc", sash: "#5a3a20", seed: 2 });
+    const { ctx, t } = c, yak = c.m >= 300 && c.m < 1260, is = c.awake && !c.o.quiet && yak, mv = mev();
+    M.sabit(ctx, `mutfak|${mv}|${yak}`, 1200, 800, g => mutfakDur(g, mv, yak)); mutfakCanli(ctx, t, yak, (performance.now() - (SAHNE.tava || -9999)) / 1000);
+    for (const x of AGIZ) c.lamps.push(yak ? [x, 580, 170] : [x, 590, 70]);   // gece külün altında kor kalır
+    if (is) {
+      // aşçıbaşı ortadaki kazanı uzun kepçeyle karıştırır: ocağın bir adım önünde
+      if (SAHNE.kim !== "asci") { const a = t * 1.6, kx = 602 + Math.cos(a) * 26, ky = 419 + Math.sin(a) * 5, gx = 576 + Math.cos(a) * 9, gy = 400 + Math.sin(a) * 3, s = 256, u = (gx - kx) / (ky - gy);
+        person(ctx, 500, 644, s, { act: "stand", t, dir: 1, robe: "#efe8dc", inner: "#d8ccb4", trim: "#a8452f", sash: "#a8452f", hat: "kavuk", hatColor: "#efe8dc", beard: "#3a2a1a", kilik: "onluk", armTo: [(gx - 500) / s, (gy - 644) / s] });
+        for (const [r, w] of [["#3e2412", 7], ["#a87a48", 4]]) cizgi(ctx, r, w, [gx + u * 28, gy - 28], [kx, ky]); }
       // tepsi taşıyan aşçı gidip gelir
-      const v = t * 0.045;
-      person(ctx, ping(v, 700, 960), 780, 280, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#e4dccc", inner: "#c8bca4", hat: "takke", hatColor: "#efe8dc", sash: "#7a3a2a", yuk: "tepsi", beard: "#6a4a2a", seed: 3 });
+      const v = t * 0.05; person(ctx, ping(v, 690, 930), 690, 285, { act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#e4dccc", inner: "#c8bca4", hat: "takke", hatColor: "#efe8dc", sash: "#7a3a2a", kilik: "onluk", yuk: "tepsi", beard: "#6a4a2a", seed: 3 });
+      // çırak tezgâhta hamur açar; oklava ellerinin altında
+      const q = Math.sin(t * 3) * 9; person(ctx, 190, 760, 250, { act: "bend", t: t * 1.6, dir: 1, armTo: [0.27 + q / 250, -0.62], backTo: [0.2 + q / 250, -0.625], robe: "#8a6a4a", inner: "#efe3c8", hat: "takke", hatColor: "#efe8dc", sash: "#5a3a20", kilik: "onluk", beard: null, biyik: null, sade: true, seed: 2 });
+      cizgi(ctx, "#6a4222", 9, [236 + q, 612], [272 + q, 588]); cizgi(ctx, "#d2a468", 5.4, [236 + q, 611], [272 + q, 587]);
     }
+    mutfakOn(ctx);
   };
 
   // ---------- selamlık: divanhanenin kapısı, sorguçlu muhafızlar, yanda rahlesinde kâtip

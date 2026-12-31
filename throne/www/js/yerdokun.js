@@ -54,7 +54,7 @@ const Y = {
     [370, 420, 80, "yel", (c, u) => z(c, 375, 395, 1.7, c => kuslar(c, 0, 0, u, 9)), () => _t("Güvercinlerin birinde bir mektup bağlıydı.")],
     [790, 560, 62, "pour", (c, u) => { sacil(c, 790, 560, u, 34, 190, SU, 190); isik(c, 790, 560, u, 90, "170,220,240"); }, () => _t("Çeşme taşında yazıyor: içen, yaptırana dua etsin.")]],
   mutfak: [
-    [545, 150, 95, "chime", (c, u) => { [[450, 1], [540, 0], [632, 0], [720, 1]].forEach(([x, kep], i) => { c.save(); c.translate(x, 100); c.rotate(Math.sin(u * 8 - i * 0.8) * 0.45 * k01((2.2 - u) * 0.8)); cizgi(c, "#3a2414", 3, [[0, 0], [0, kep ? 62 : 26]]); oval(c, "#e08a4a", 0, kep ? 76 : 42, kep ? 17 : 23, kep ? 9 : 17); c.restore(); }); nota(c, 585, 200, u, 7); }, () => _t("Bakırlar çalıyor: çınla, çınla. Aşçıbaşı kaşlarını çattı.")],
+    [456, 170, 95, "chime", (c, u) => { if (u < 0.1) SAHNE.tava = performance.now() - u * 1000; for (const x of [456, 744]) nota(c, x + 20, 190, u, 5); }, () => _t("Bakırlar çalıyor: çınla, çınla. Aşçıbaşı kaşlarını çattı.")],
     [320, 440, 92, "pour", (c, u) => { z(c, 320, 410, 1.6, c => duman(c, 0, 0, u, "255,255,255", 14, 60)); sacil(c, 320, 420, u, 16, 210, ["#c0502c", "#e8a03c", "#6a8a3a"], 150); }, () => _t("Kazanın dibinde altın bir kaşık parlıyor.")],
     [1010, 690, 80, "tik", (c, u) => { const v = k01(u / 1.9); fare(c, 1000 - 330 * v, 752 + Math.sin(u * 22) * 2, -1); for (let i = 0; i < 8; i++) oval(c, "#f6e8c8", 1000 - 330 * v * rnd(i), 756 + rnd(i + 3) * 8, 2.6, 2); }, () => _t("Mercimek çuvalından fare fırladı!")]],
   hamam: [

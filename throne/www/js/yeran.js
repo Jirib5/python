@@ -1,6 +1,6 @@
 // Sarayın anları (2.14.0): şehzadenin mekânlarında kendiliğinden olan küçük olaylar. Ekranı kesmez; görürsen dokunursun.
 //  Her mekânda günde bir kez, girişten birkaç saniye sonra. Görülenler S.w.anlar'da birikir. Koordinat: 1200×800 (flat.js SON.M).
-import { kedi } from "./hayvanart.js";
+import { kedi, tavuk } from "./hayvanart.js";
 import { _t } from "./i18n.js";
 import { S, dayIndex, mod } from "./state.js";
 import { SON } from "./flat.js";
@@ -25,11 +25,6 @@ function baykus(c, t, u) {
   if (u > 0) for (const d of [-1, 1]) yol(c, "#54381f", [[d * 14, -50], [d * (60 + 14 * Math.sin(u * 15)), -58 - 34 * Math.sin(u * 15)], [d * 44, -30], [d * 16, -22]]); else for (const d of [-1, 1]) oval(c, "#54381f", d * 20, -32, 8, 25, d * 0.16);
   c.save(); c.translate(0, -66); c.rotate(u > 0 ? 0 : Math.sin(t * 0.9) * 0.32); oval(c, "#6a4a30", 0, 0, 25, 21); for (const d of [-1, 1]) { yol(c, "#54381f", [[d * 9, -15], [d * 21, -31], [d * 22, -9]]); oval(c, "#e0c898", d * 9, 0, 11.5, 11.5); oval(c, "#ffc832", d * 9, 0, 8, kap ? 1 : 8); if (!kap) { oval(c, "#120a06", d * 9, 0, 4.4, 5); oval(c, "#fff", d * 9 + 2, -2.4, 1.5, 1.5); } } yol(c, "#e0a040", [[-4, 5], [4, 5], [0, 14]]); c.restore();
   if (u <= 0) for (const d of [-8, 8]) cizgi(c, "#e0a040", 3, [[d, -2], [d - 3, 3]]);
-}
-function tavuk(c, t, kos) {
-  golge(c, 26); const a = Math.sin(t * 17) * (kos ? 11 : 0); cizgi(c, "#e09a30", 3.4, [[-3, -17], [-3 + a, 0]]); cizgi(c, "#c88424", 3.4, [[5, -17], [5 - a, 0]]);
-  yol(c, "#8a3a1e", [[-20, -36], [-43, -62], [-34, -34], [-46, -44], [-20, -22]]); oval(c, "#c8622c", 0, -31, 28, 19, -0.12); const k = kos ? Math.sin(t * 22) * 9 : 0; yol(c, "#a04a20", [[-14, -39], [12, -39], [-20, -22 - k]]);
-  oval(c, "#d87434", 24, -51, 11, 15, 0.3); oval(c, "#d87434", 28, -63, 10, 9); for (let i = 0; i < 3; i++) oval(c, "#d8282c", 23 + i * 5, -73, 3.4, 4.4); yol(c, "#f0b040", [[36, -66], [48, -61], [36, -59]]); oval(c, "#d8282c", 36, -54, 3, 5); oval(c, "#120a06", 31, -65, 1.8, 1.8);
 }
 function keci(c, t, h) {
   golge(c, 34); c.translate(0, -h); const a = h > 4 ? 9 : 0, r = "#f4ecdc", k = "#cbb890"; for (const [x, d] of [[-18, -1], [-11, -1], [13, 1], [20, 1]]) cizgi(c, x === -11 || x === 13 ? k : r, 6, [[x, -26], [x + d * a, h > 4 ? -6 : 0]]);
@@ -60,7 +55,7 @@ const L = {
   hamam: { sa: () => true, ses: "damla", sn: 18, oz: "sosyal", d: () => _t("Köpükler patladıkça tellak güldü: \"Bizim şehzade hâlâ çocuk!\""), ...parca(kopuk, 5, 66),
     ciz(c, t, M) { kopuk(M).forEach(([x, y, r], i) => { const s = M.y[i]; if (s) { const q = (M.u - s) / 0.45; const p = M.p[i] || (M.p[i] = [x, y]); if (q < 1) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; oval(c, `rgba(120,190,220,${1 - q})`, p[0] + Math.cos(a) * r * (1 + q), p[1] + Math.sin(a) * r * (1 + q), 3.6, 3.6); } return; } c.fillStyle = "rgba(200,232,245,.42)"; c.strokeStyle = "rgba(90,150,185,.85)"; c.lineWidth = 2.4; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = "rgba(240,150,190,.7)"; c.beginPath(); c.arc(x, y, r * 0.8, 0.5, 1.7); c.stroke(); oval(c, "rgba(255,255,255,.95)", x - r * 0.35, y - r * 0.4, r * 0.24, r * 0.15, -0.6); }); } },
   mutfak: { sa: () => true, ses: "kos", sn: 11, oz: "cesaret", d: () => _t("Tavuğu kapının önünde yakaladın. Aşçıbaşı: \"Çorba kurtuldu!\""), yer: M => [M.x, 640, 92],
-    ciz(c, t, M, v) { if (v < 0) { const u = M.u * 0.14 % 1, d = u < 0.5 ? 1 : -1; M.d = d; M.x = 160 + 860 * (u < 0.5 ? u * 2 : 2 - u * 2); parla(c, M.x, 640, t, 84); } const h = v < 0 ? Math.abs(Math.sin(M.u * 9)) * 10 : Math.sin(Math.PI * k01(v / 0.8)) * 120; yer(c, M.x, 690 - h, 1.35 * (M.d || 1), 0, c => tavuk(c, t, v < 0 || v < 0.8)); if (v > 0) for (let i = 0; i < 12; i++) { const q = v * 0.9; oval(c, `rgba(216,116,52,${k01(1.9 - v)})`, M.x + (rnd(i) - 0.5) * 210 * q + Math.sin(v * 5 + i) * 12, 600 - 60 * q + 80 * q * q + rnd(i + 5) * 30, 9, 3.6, v * 3 + i); } } },
+    ciz(c, t, M, v) { if (v < 0) { const u = M.u * 0.14 % 1, d = u < 0.5 ? 1 : -1; M.d = d; M.x = 160 + 860 * (u < 0.5 ? u * 2 : 2 - u * 2); parla(c, M.x, 640, t, 84); } const h = v < 0 ? 0 : Math.sin(Math.PI * k01(v / 0.8)) * 90; tavuk(c, M.x, 690 - h, 1.62, t, { dir: M.d || 1, kos: v < 0, uc: h > 4 }); if (v > 0) for (let i = 0; i < 12; i++) { const q = v * 0.9; oval(c, `rgba(${i % 2 ? "168,90,40" : "208,138,60"},${k01(1.9 - v)})`, M.x + (rnd(i) - 0.5) * 190 * q + Math.sin(v * 5 + i) * 12, 622 - 60 * q + 80 * q * q + rnd(i + 5) * 26, 6.4, 2.2, v * 3 + i); } } },
   ahir: { sa: () => true, ses: "", sn: 13, oz: "binicilik", d: () => _t("Oğlak avucunu yaladı, tuzunu almış gibi keyifle zıpladı."), yer: M => [M.x, 640, 92],
     ciz(c, t, M, v) { if (v < 0) M.x = mix(1090, 880, M.u / 3) + Math.sin(M.u * 0.8) * 34; if (v < 0) parla(c, M.x, 640, t, 90); const h = Math.abs(Math.sin((v < 0 ? M.u : v * 1.6) * 4.2)) * (v < 0 ? 26 : 60 * k01(1.8 - v)); yer(c, M.x, 690, -1.4, 0, c => keci(c, t, h)); if (v > 0) for (let i = 0; i < 4; i++) { const q = v - i * 0.2; if (q > 0 && q < 1.5) { c.globalAlpha = 1 - q / 1.5; oval(c, "#e0445a", M.x - 46 + i * 20 - 5, 560 - q * 70, 7, 7); oval(c, "#e0445a", M.x - 46 + i * 20 + 5, 560 - q * 70, 7, 7); yol(c, "#e0445a", [[M.x - 57 + i * 20, 563 - q * 70], [M.x - 35 + i * 20, 563 - q * 70], [M.x - 46 + i * 20, 578 - q * 70]]); c.globalAlpha = 1; } } } },
   avlu: { sa: gunduz, ses: "yel", sn: 14, oz: "sabir", d: () => _t("İpi son anda tuttun. Surun dibindeki çocuk sana el salladı."), yer: M => [M.x, M.z, 100],

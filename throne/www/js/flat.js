@@ -203,8 +203,8 @@ function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   for (const [x, y, r] of L) { const q = Math.max(r * 1.9, 170), g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, `rgba(255,226,160,${0.95 * a})`); g.addColorStop(1, "rgba(255,200,120,0)"); ctx.fillStyle = g; ctx.fillRect(x - q, y - q, q * 2, q * 2); }
   ctx.restore();
 }
-// kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili, ocakta köz
-const GECE_KANDIL = { mutfak: [[320, 462, 150, 1], [600, 462, 150, 1], [880, 462, 150, 1], [460, 330, 120], [740, 330, 120]], hamam: [[245, 395, 170], [955, 395, 170], [600, 330, 200]], sifahane: [[478, 330, 190], [722, 330, 190]] };
+// kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili
+const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]], hamam: [[245, 395, 170], [955, 395, 170], [600, 330, 200]], sifahane: [[478, 330, 190], [722, 330, 190]] };
 function kandil(ctx, x, y) { R(ctx, "#6a4a22", x - 2, y, 4, 22); poly(ctx, "#c9a24a", [[x - 16, y], [x + 16, y], [x + 9, y + 11], [x - 9, y + 11]], "#6a4a1a"); E(ctx, "#ffd98a", x, y - 9, 5, 10); }
 // son çizilen sahne: dokunma (yerdokun.js) aynı ölçüyü kullanır
 export const SON = { id: null, M: null };
@@ -888,8 +888,7 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); if (kv && hooks.kisiCiz) hooks.kisiCiz(c, id); } catch (e) { CAMLAR.q = null; throw e; }
   c.ben();
   if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);
-  if (id !== "ruya" && id !== "masa") { if (day < 0.78) (GECE_KANDIL[id] || []).forEach(([x, y, r, kor], i) => { if (kor && c.m >= 300 && c.m < 1260) return;   // ocak yanıyorsa kendi ışığı yeter
-      if (!kor) kandil(ctx, x, y); else E(ctx, `rgba(255,120,40,${0.5 + 0.2 * flicker(t, i)})`, x, y, 60, 9); c.lamps.push([x, y, r]); });
+  if (id !== "ruya" && id !== "masa") { if (day < 0.78) (GECE_KANDIL[id] || []).forEach(([x, y, r]) => { kandil(ctx, x, y); c.lamps.push([x, y, r]); });
     gece(ctx, day, indoor); isikSer(ctx, c.lamps, day); geceCani(ctx, c, id, indoor, { oda: [410, 790, 110, 260, 540], yatak: [410, 790, 110, 260, 540], avlu: [278, 922, 106, 262, 800], okmeydani: [348, 1200, -400, -300, 800] }[id]); }
   CAMLAR.q = null;
   SON.id = id; SON.M = M;
