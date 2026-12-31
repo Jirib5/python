@@ -22,7 +22,7 @@ export const basNokta = (x, y, L, a) => (u, v) => [x + L * (u * Math.cos(a) - v 
 
 // o: { coat, mane, line, t, lw, geri: kulaklar geriye yatık (0…1), ruz: rüzgâr (0…1), kir(c): tüyün üstündeki kir }
 export function atBasi(c, x, y, L, a, o = {}) {
-  const C = o.cins, BAS = basYolu(C), coat = o.coat, mane = o.mane, line = o.line || dk(coat, 0.6), t = o.t || 0, lw = o.lw || Math.max(1, L * 0.012), pr = isikli(coat), ince = L > 26;
+  const C = o.cins, BAS = basYolu(C), coat = o.coat, mane = o.mane, line = o.line || dk(coat, 0.6), t = o.t || 0, lw = o.lw || Math.max(1, L * 0.012), pr = isikli(coat), ince = L > 26, ku = C && C.kul || 1;   // kul: kulağın boyu (eşek)
   c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = c.lineCap = "round";
   // kulak: kökten sivrilen yaprak; ara sıra oynar
   const kulak = (bx, by, uz, iç) => {
@@ -30,7 +30,7 @@ export function atBasi(c, x, y, L, a, o = {}) {
     smoothPath(c, [P(-0.12, -0.046), P(0.36, -0.062), P(0.74, -0.034), [...P(1, 0.012), 1], P(0.7, 0.045), P(0.34, 0.058), P(-0.12, 0.05)], L); c.fillStyle = iç ? dk(coat, 0.84) : coat; c.fill(); c.strokeStyle = line; c.lineWidth = lw; c.stroke();
     if (ince) { smoothPath(c, [P(0.1, 0.004), P(0.45, -0.012), [...P(0.86, 0.012), 1], P(0.5, 0.032), P(0.1, 0.034)], L); c.fillStyle = dk(coat, 0.55); c.fill(); }
   };
-  kulak(0.105, -0.06, 0.19, true);
+  kulak(0.105, -0.06, 0.19 * ku, true);
   smoothPath(c, BAS, L); c.fillStyle = coat; c.fill();
   if (ince) {
     c.save(); smoothPath(c, BAS, L); c.clip();
@@ -61,7 +61,7 @@ export function atBasi(c, x, y, L, a, o = {}) {
   c.fillStyle = pr > 0.35 ? "#3a2226" : "#0c0606"; c.beginPath(); c.moveTo(L * 0.905, L * 0.03); c.bezierCurveTo(L * 0.9, -L * 0.006, L * 0.945, -L * 0.008 * n, L * 0.957, L * 0.024); c.bezierCurveTo(L * 0.963, L * 0.05 * n, L * 0.935, L * 0.058 * n, L * 0.93, L * 0.04); c.quadraticCurveTo(L * 0.922, L * 0.026, L * 0.905, L * 0.03); c.fill();
   c.strokeStyle = dk(coat, 0.42); c.lineWidth = lw; c.beginPath(); c.moveTo(L * 0.972, L * 0.127); c.quadraticCurveTo(L * 0.9, L * 0.136, L * 0.835, L * 0.108); c.stroke();
   if (ince) { c.globalAlpha *= 0.45; c.lineWidth = lw * 0.8; c.beginPath(); c.moveTo(L * 0.44, L * 0.07); c.quadraticCurveTo(L * 0.56, L * 0.055, L * 0.7, L * 0.05); c.stroke(); c.globalAlpha /= 0.45; }   // elmacık çizgisi
-  kulak(0.03, -0.045, 0.205, false);
+  kulak(0.03, -0.045, 0.205 * ku, false);
   // perçem: iki kulağın arasından alına dökülür
   const w = (o.ruz || 0) * (0.05 + Math.sin(t * 9) * 0.02), r = i => Math.sin(t * 1.6 + i) * 0.008;
   smoothPath(c, [[-0.02, -0.07], [0.09, -0.125 - w], [0.2, -0.118 - w], [0.31, -0.058 - w + r(1), 1], [0.215, -0.066 - w], [0.225, -0.012 - w * 0.6 + r(2), 1], [0.13, -0.046], [0.1, 0.008 + r(3), 1], [0.03, -0.02]], L); c.fillStyle = mane; c.fill();

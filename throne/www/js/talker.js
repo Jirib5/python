@@ -57,6 +57,7 @@ export const LOOKS = {
   asci:     { name: _t("Hüseyin Usta"), skin: "#dca27c", robe: "#e6dcc6", trim: "#8a3a2a", inner: "#f6f0e2", hat: "sarik", beard: "#7a5236", beardLen: 0.5, mustache: true, age: 48, onluk: 1 },
   seyis:    { name: _t("Seyis Hasan"), skin: "#b87c52", robe: "#5a4a34", trim: "#8a6a3a", inner: "#d8c8a8", hat: "sarik", beard: "#4a3422", beardLen: 0.45, age: 44 },
   mahmud:   { name: _t("Kara Mahmud"), skin: "#a86c46", robe: "#3a2a2a", trim: "#8a2a30", inner: "#b8a488", hat: "takke", cap: "#2a2226", beard: "#120c08", beardLen: 0.4, mustache: true, age: 36 },
+  simitci:  { name: _t("Ali"), skin: "#c98e64", robe: "#9a6a3a", trim: "#7a2a2a", inner: "#e6d8b8", hat: "takke", cap: "#7a2a2a", age: 10 },   // çarşıdaki Ali; bahçıvanın çırağı Ali ayrı biridir
   hamdi:    { name: _t("Şeyh Hamdi"), skin: "#d8a888", robe: "#2f5a44", trim: "#d8cfa8", inner: "#efe8d8", hat: "orfi", beard: "#f0ece4", beardLen: 1.2, age: 70 },
   talebe:   { name: _t("Talebe"), skin: "#e0b090", robe: "#6a5a3a", trim: "#b8a47a", inner: "#efe8d8", hat: "sarik", beard: "#3a2414", beardLen: 0.08, age: 19 },
   musa:     { name: _t("Attar Musa"), skin: "#d6a07c", robe: "#7a5a1e", trim: "#2f5a3a", inner: "#efe4cc", hat: "sarik", beard: "#b8b0a4", beardLen: 0.8, age: 58 },

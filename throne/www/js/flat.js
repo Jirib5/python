@@ -397,13 +397,15 @@ export const flatIds = () => Object.keys(SC);
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
-const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 716, 206], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
+const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 716, 206], avlu: [230, 970, 716, 172], sehir_carsi: [160, 1040, 700, 159], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
 function meWalking(ctx, id, t, mw) {
   if (mw.yer) { const [x, y, s] = mw.yer; person(ctx, x, y, s, { ...ME, act: mw.dur ? "stand" : "walk", t: t * (mw.hiz || 1), dir: mw.dir || 1, scan: mw.dur }); return true; }
   const P = WALKPATH[id]; if (!P) return false;
   const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
-  const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];
-  person(ctx, x, P[2], s, { ...ME, act: "walk", t: mw.run ? t * 1.75 : t, run: mw.run, dir: mw.dir || 1, plume: lk.plume });
+  // işin süresi (mw.sure) belliyse o sürede gerçekten yürünecek kadar yol gidilir ve adımlar yola uyar: ayak kaymaz
+  const s = P[3], q = Math.max(0, Math.min(1, mw.q)), v = 0.476 * s, L = mw.sure ? Math.min(P[1] - P[0], v * mw.sure * (mw.run ? 2.3 : 1.3)) : P[1] - P[0], x = (P[0] + P[1] - L) / 2 + L * q, T = mw.sure ? L * q / v / (mw.run ? 1.35 : 1) : mw.run ? t * 1.75 : t, dir = mw.dir || 1;
+  if (mw.yoldas && hooks.yoldas) hooks.yoldas(ctx, x, P[2], s, T, dir);   // şehirde muhafızlar: biri önünde, biri arkanda
+  person(ctx, x, P[2], s, { ...ME, act: "walk", t: T, run: mw.run, dir, plume: lk.plume });
   return true;
 }
 export function drawFlat(ctx, w, h, m, id, o = {}) {

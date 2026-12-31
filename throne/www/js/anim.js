@@ -2,10 +2,9 @@
 // drawAction(ctx, w, h, m, id, t, look): t = animasyonun başından beri geçen saniye.
 import { deveCiz, DEVE_TUY } from "./deve.js";
 import { _t } from "./i18n.js";
-import { drawSky, drawHills, daylight, shade, nightVeil, lampGlow } from "./art.js";
-import { drawTalker, nameTag } from "./talker.js";
+import { daylight, shade, lampGlow } from "./art.js";
 import { kapsul } from "./insan.js";
-import { drawFlat, MEWALK, frame, sky, hills, castle, castleHill, cypress, flatHorse, smoothPath, VW, VH } from "./flat.js";
+import { drawFlat, MEWALK, SEAS, smoothPath } from "./flat.js";
 import { atBasi, atYulari, yele, kosanBacak } from "./atciz.js";
 import { letterScript } from "./lang.js";
 import { person, ME } from "./life.js";
@@ -193,32 +192,18 @@ function heart(ctx, x, y, s) {
 // ---------- canlı sahne: animasyonu olmayan her iş için tablo yavaşça yaklaşır, işe göre ayrıntı eklenir
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const TALK_WORDS = ["…", _t("Öyle mi?"), _t("Anlat bakalım."), _t("Hmm…"), _t("Doğru söylersin."), _t("Bilmem ki…"), _t("Evet, evet."), _t("Sonra?")];
-const INK = ["ا", "ب", "ت", "ج", "د", "ر", "س", "ع", "ق", "ل", "م", "ن", "و", "ه", "ی"];
 function life(ctx, w, h, m, t, look, ex = {}) {
   const mode = ex.mode || "toz", s = Math.min(w, h), dur = ex.dur || 6, p = Math.min(1, t / dur);
   ctx.save();
   if (mode === "yuru") { const z = 1.14; ctx.translate(-w * (z - 1) * p, -h * (z - 1) * 0.5); ctx.scale(z, z); }
   else { const z = 1 + 0.07 * p; ctx.translate(w * 0.5, h * 0.55); ctx.scale(z, z); ctx.translate(-w * 0.5, -h * 0.55); }
   const walkMe = mode === "yuru" && look;
-  if (walkMe) { MEWALK.on = true; MEWALK.q = clamp01(t / dur); MEWALK.look = look; MEWALK.drawn = false; }
+  if (walkMe) { MEWALK.on = true; MEWALK.q = clamp01(t / dur); MEWALK.sure = dur; MEWALK.look = look; MEWALK.drawn = false; }
   if (!ex.bg || ex.bg(ctx, w, h, m) === false) { ctx.fillStyle = "#3E0A17"; ctx.fillRect(0, 0, w, h); }
   MEWALK.on = false;
   ctx.restore();
   const day = daylight(m);
-  if (mode === "havuz") {
-    const cx = w * 0.2, cy = h * 0.74;
-    ctx.lineWidth = Math.max(1, s * 0.004);
-    for (let i = 0; i < 4; i++) {
-      const k = ((t * 0.45 + i / 4) % 1);
-      ctx.strokeStyle = `rgba(235,245,255,${0.8 * (1 - k)})`;
-      ctx.beginPath(); ctx.ellipse(cx, cy, s * (0.03 + k * 0.16), s * (0.01 + k * 0.045), 0, 0, TAU); ctx.stroke();
-    }
-    for (let i = 0; i < 9; i++) { // fıskiye damlaları
-      const k = (t * 1.3 + rnd(i)) % 1, a = rnd(i + 9) * TAU;
-      E(ctx, `rgba(230,240,255,${0.8 * (1 - k)})`, cx + Math.cos(a) * s * 0.05 * k, cy - s * 0.2 + s * 0.24 * k * k - s * 0.08 * Math.sin(k * Math.PI), s * 0.004, s * 0.006);
-    }
-  }
-  if (mode === "havuz" || mode === "yuru") { // süzülen gül yaprakları ve yapraklar
+  if ((mode === "havuz" || mode === "yuru") && ex.place === "bahce" && !SEAS.snowy && !SEAS.bare) { // süzülen gül yaprakları ve yapraklar
     for (let i = 0; i < 10; i++) {
       const y = ((t * 0.07 + rnd(i)) % 1) * h * 1.1 - h * 0.05, x = w * rnd(i + 3) + Math.sin(t * 1.4 + i) * s * 0.04;
       ctx.save(); ctx.translate(x, y); ctx.rotate(t * (0.8 + rnd(i))); E(ctx, i % 3 ? "rgba(200,70,80,.75)" : "rgba(170,150,60,.75)", 0, 0, s * 0.012, s * 0.006); ctx.restore();
@@ -257,14 +242,6 @@ function life(ctx, w, h, m, t, look, ex = {}) {
       const g = ctx.createRadialGradient(x, h * (1 - k), 0, x, h * (1 - k), s * (0.08 + k * 0.15));
       g.addColorStop(0, `rgba(255,255,255,${0.22 * Math.sin(k * Math.PI)})`); g.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    }
-  }
-  if (mode === "kalem") {
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let i = 0; i < 8; i++) {
-      const k = (t * 0.18 + rnd(i)) % 1, x = w * (0.15 + 0.7 * rnd(i + 2)), y = h * (0.75 - k * 0.45);
-      ctx.fillStyle = `rgba(244,215,150,${0.55 * Math.sin(k * Math.PI)})`;
-      ctx.font = _t`${Math.round(s * (0.05 + rnd(i + 7) * 0.04))}px serif`; ctx.fillText(INK[(i + Math.floor(t / 3)) % INK.length], x, y);
     }
   }
   if (mode === "toz" || mode === "kalem") { // ışıkta uçuşan toz

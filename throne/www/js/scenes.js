@@ -204,6 +204,7 @@ export function makeScene(def) {
     const kim = sc.speaker || sc.olayKim || null; sc.olayKim = null;   // olayKim: olayın son sayfasında da olayın kişisi konuşur
     const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, kim && { id: kim, ad: kisiAdi(kim) }, sc.lastSocial ? 0.2 : 0.6, kisiAdi);
     if (dl) {
+      if (sc.adas) for (const l of dl) if (sc.adas[l.id]) { l.id = sc.adas[l.id]; if (l.who) l.who = kisiAdi(l.id); }   // adaş: çarşıdaki Ali, sarayın çırağı Ali değildir
       const st = $("story"); st.classList.add("dlg", "dlg-play");
       $("sc-narr").innerHTML = `<p class="dlg-hint" data-replay="1">💬 ${esc(_t("Konuşma resimde: baloncuğa dokundukça ilerler."))} <u>${esc(_t("Baştan oku"))}</u></p>` + (dl.notes || []).map(n => `<p class="dlg-note">${esc(n)}</p>`).join("");
       if (!sc.speaker && !sc.artOn) {   // resimde duracak kişi: ilk tanıdık konuşan; kimse belli değilse o yerin sahibi
@@ -273,7 +274,7 @@ export function makeScene(def) {
     }
     if (a.anim !== "hediye") sc.yuz = null;
     const talky = a.kind === "sosyal" || /sohbet|konuş|soru|sorüyor|dinliyor|anlatıyor|chat|talk|ask|listen/i.test(a.title);
-    const who = a.who || (talky ? speakerOf(a.title) : null);
+    const bul = talky ? speakerOf(a.title) : null, who = a.who || (sc.adas && sc.adas[bul]) || bul;
     sc.speaker = who && hasTalker(who) ? who : null;
     sc.lastSocial = talky || !!who;
     dialogReset();
