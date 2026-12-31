@@ -252,7 +252,7 @@ export function minare(c, x, y, w, h, o = {}) {   // kesme taş minare: kürsü,
 }
 export function selvi(c, x, y, h, mv = "", toh = 1) {   // koyu, sivri; dalları yukarı toplanmış
   const r = mv === "kis" ? "#2c4a40" : mv === "guz" ? "#3a5030" : "#27492f", w = h * 0.105; kut(c, "#4a3020", x - h * 0.014, y - h * 0.09, h * 0.028, h * 0.09);
-  const g = yatay(c, x - w, x + w, acik(r, 0.14), [0.35, r], [1, koyu(r, 0.5)]); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.5, y - h * 0.07); c.bezierCurveTo(x - w * 1.5, y - h * 0.26, x - w * 0.95, y - h * 0.72, x, y - h); c.bezierCurveTo(x + w * 0.95, y - h * 0.72, x + w * 1.5, y - h * 0.26, x + w * 0.5, y - h * 0.07); c.closePath(); c.fill();
+  const g = yatay(c, x - w, x + w, acik(r, 0.14), [0.35, r], [1, koyu(r, 0.5)]); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.5, y - h * 0.07); c.bezierCurveTo(x - w * 1.5, y - h * 0.26, x - w * 0.95, y - h * 0.72, x, y - h); c.bezierCurveTo(x + w * 0.95, y - h * 0.72, x + w * 1.5, y - h * 0.26, x + w * 0.5, y - h * 0.07); c.quadraticCurveTo(x, y - h * 0.036, x - w * 0.5, y - h * 0.07); c.fill();
   c.lineWidth = Math.max(h * 0.006, 0.12); const n = h > 24 ? 34 : 12; for (let i = 0; i < n; i++) { const v = 0.1 + rs(i * 3 + toh) * 0.76, e = w * 1.05 * Math.min(1, (1 - v) * 1.9) * (rs(i * 7 + toh) * 2 - 1); c.strokeStyle = i % 3 ? "rgba(12,30,18,.42)" : "rgba(150,186,130,.3)"; c.beginPath(); c.moveTo(x + e, y - h * v); c.quadraticCurveTo(x + e * 0.9, y - h * (v + 0.05), x + e * 0.6, y - h * (v + 0.09)); c.stroke(); }
   if (mv === "kis") for (let i = 0; i < 8; i++) { const v = 0.18 + i * 0.095, e = w * Math.min(1, (1 - v) * 1.7); oval(c, "rgba(246,250,253,.92)", x - e * 0.35 + (i % 2) * e * 0.5, y - h * v, e * 0.5, h * 0.012); }
 }

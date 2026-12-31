@@ -10,12 +10,12 @@ import { daylight, lampGlow, sunWarp } from "./art.js";
 import { speaker } from "./face.js";
 import { biniciCiz, eyerCiz, SADE_TAKIM } from "./binici.js";
 import { cinsOf, boyunla, donCiz, bacakNisan, kuyrukYolu, siradan } from "./atcins.js";
-import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, ME, SAHNE } from "./life.js";
+import { person, chat, shadeHex, flicker, YARD_TALK, ME, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
 import { deveCiz } from "./deve.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
-import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
+import { mosque as cami } from "./bahceart.js";
 
 export const VW = 1200, VH = 800;
 const TAU = Math.PI * 2;
@@ -94,7 +94,7 @@ function hilal(ctx, x, y, r, a, hale = 0.34) {
   E(ctx, `rgba(210,220,255,${0.07 * a})`, x, y, r, r); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = `rgba(250,244,222,${a})`; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.44, Math.PI * 1.56); ctx.quadraticCurveTo(-r * 0.98, 0, Math.cos(Math.PI * 0.44) * r, Math.sin(Math.PI * 0.44) * r); ctx.fill(); ctx.restore();
 }
 // Gecenin canlıları: yanan pencereler, yarasalar, yerdeki sis, karanlıkta kırpılan gözler
-const GOZ = { bahce: [[1118, 318], [96, 322]], talim: [[70, 208]], avlu: [[178, 602]], okmeydani: [[60, 430], [1010, 452]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
+const GOZ = { bahce: [[158, 190], [1066, 398]], talim: [[70, 208]], avlu: [[178, 602]], okmeydani: [[60, 430], [1010, 452]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
 const YARASA = { avlu: [-60, 1260, 110], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], okmeydani: [-60, 1260, 130], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
 function yarasa(ctx, x, y, s, t) {
   const k = Math.sin(t * 17) * 0.55; ctx.fillStyle = "#05050f"; ctx.beginPath(); ctx.moveTo(x, y - s * 0.12); for (const d of [1, -1]) { const q = d > 0 ? [[0.45, -0.5 - k], [1, -k], [0.72, 0.06 - k * 0.5], [0.5, 0.22 - k * 0.4], [0.28, 0.1], [0, 0.26]] : [[-0.28, 0.1], [-0.5, 0.22 - k * 0.4], [-0.72, 0.06 - k * 0.5], [-1, -k], [-0.45, -0.5 - k], [0, -0.12]]; ctx.quadraticCurveTo(x + q[0][0] * s, y + q[0][1] * s, x + q[1][0] * s, y + q[1][1] * s); ctx.quadraticCurveTo(x + q[2][0] * s, y + q[2][1] * s, x + q[3][0] * s, y + q[3][1] * s); ctx.quadraticCurveTo(x + q[4][0] * s, y + q[4][1] * s, x + q[5][0] * s, y + q[5][1] * s); } ctx.fill();
@@ -325,83 +325,6 @@ function gul(ctx, x, y, s, c = "#c8384a") {
 }
 // ============================================================ sahneler (sanal 1200×800)
 const SC = {};
-SC.bahce = c => {
-  const { ctx, t, m } = c;
-  if (c.day < 0.5) for (const [x, y, r] of [[98, 214, 46], [235, 214, 46], [302, 214, 46], [436, 214, 46], [958, 203, 54], [900, 150, 26], [1016, 150, 26]]) c.lamps.push([x, y, r]);   // köşkte ve camide kandiller
-  sky(ctx, m, 0, 0, VW, 300, t);
-  // arkada: yan yana ağaçlar, solda süslü saray kanadı, sağda cami (minaresiyle)
-  treeRow(ctx, 470, 760, 290, t, { leaf: leafC("#3f6e34"), leaf2: leafC("#4f8040") });
-  palaceWing(ctx, 70, 470, 122, 280, { n: 7, door: false, skip: 3, snowy: SEAS.snowy });
-  cami(ctx, 960, 282, 230, { snowy: SEAS.snowy, mh: 1.02 });   // minarenin külahı ve alemi görünsün
-  // kuş köşkleri: pencerelerin üstüne değil, aralarındaki duvar ayaklarına; cami duvarında iki pencere arasında
-  const holes = [[127.1, 214, 20], [412.9, 214, 20], [1029, 196, 17], [891, 196, 17], [270, 224, 34]];
-  holes.forEach(([x, y, z], i) => birdhouse(ctx, x, y, z, i !== 1));
-  wallCren(ctx, 0, VW, 262, 350);
-  [30, 1170].forEach(x => cypress(ctx, x, 360, 250, t));
-  // zemin: taş döşeli yollar ve meydan; ağaç altı dar çimen; yeşil az
-  R(ctx, snowC("#d8c8a0"), 0, 350, VW, 450);
-  ctx.strokeStyle = "rgba(120,100,60,.16)"; ctx.lineWidth = 1.5;
-  for (let y = 380; y < 800; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VW, y); ctx.stroke(); }
-  for (let y = 380, r = 0; y < 800; y += 34, r++) for (let x = (r % 2) * 30; x < VW; x += 60) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 34); ctx.stroke(); }
-  R(ctx, grassC("#5a8a40"), 0, 350, VW, 62);
-  // arka sırada nar ağaçları ve serviler, duvar dibinde
-  for (const [x, k] of [[90, 0], [250, 1], [950, 2], [1110, 3]]) pomegranate(ctx, x, 410, 120, t, { bare: SEAS.bare, fall: SEAS.fall > 0.5, bloom: SEAS.bloom, fruit: !SEAS.bloom && !SEAS.bare && SEAS.fall > 0.2 });
-  for (const x of [400, 800]) cypress(ctx, x, 412, 170, t);
-  R(ctx, snowC("#cbb98c"), 0, 412, VW, 6);
-  // tarhlar: koyu toprak, şimşir kenar; solda güller, sağda lale, sümbül, karanfil
-  const bed = (x0, x1, kind) => {
-    R(ctx, SEAS.snowy ? "#eef2f3" : "#6a4a30", x0, 500, x1 - x0, 260);
-    ctx.fillStyle = SEAS.snowy ? "#dfe6e8" : SEAS.bare ? "#5a6a40" : "#3f6e2e";
-    for (let x = x0; x <= x1; x += 18) { E(ctx, ctx.fillStyle, x, 500, 11, 8); E(ctx, ctx.fillStyle, x, 760, 11, 8); }
-    for (let y = 500; y <= 760; y += 18) { E(ctx, ctx.fillStyle, x0, y, 8, 10); E(ctx, ctx.fillStyle, x1, y, 8, 10); }
-    if (SEAS.bare) return;   // kışın tarhlar boş
-    if (kind === "gul") {
-      const cols = ["#b3122b", "#d0314a", "#e8798f", "#f2b4c0", "#f6e7c8", "#e9c44a", "#c2185b", "#a0102a"];
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) roseBush(ctx, x0 + 40 + i * ((x1 - x0 - 80) / 4) + (j % 2) * 20, 590 + j * 72, 74, i * 13 + j * 7 + 1, t, cols);
-    } else {
-      const tl = ["#c0392b", "#e8c04a", "#d8402a", "#f4efe4", "#8a2a6a", "#e86a2a"];
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) {
-        const fx = x0 + 30 + i * ((x1 - x0 - 60) / 8) + (j % 2) * 12, fy = 570 + j * 78;
-        if (j === 1) hyacinth(ctx, fx, fy, 48, ["#5a4aa8", "#7a5ab8", "#e8a0c8", "#f4efe4"][(i + j) % 4], i * 3 + j, t);
-        else tulip(ctx, fx, fy, 56, tl[(i * 5 + j) % tl.length], i * 7 + j * 3, t);
-      }
-      for (let i = 0; i < 14; i++) carnation(ctx, x0 + 24 + i * ((x1 - x0 - 48) / 13), 736, 7, ["#e86a8a", "#c0392b", "#f4efe4", "#d0507a"][i % 4], i, t);
-    }
-  };
-  bed(30, 400, "gul"); bed(800, 1170, "lale");
-  seki(ctx, 470, 440, 110); seki(ctx, 620, 440, 110);
-  if (hooks.kisiArka) hooks.kisiArka(c, "bahce");   // havuzun gerisinde oturanlar (kimvar.js)
-  // fıskiye: yolun ortasında, sekizgen mermer havuz; tarhlara taşmaz
-  const fx0 = 600, fy0 = 630, prx = 150, pry = 54;
-  const oct = (rx, ry) => { const pts = []; for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; pts.push([fx0 + Math.cos(a) * rx, fy0 + Math.sin(a) * ry]); } return pts; };
-  poly(ctx, "#ece6d8", oct(prx + 16, pry + 8), "#a8a090"); poly(ctx, SEAS.snowy ? "#cfe0e8" : "#3f7fa0", oct(prx, pry), "#2a5a74");
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) { const k = (t * 0.35 + i / 4) % 1; ctx.strokeStyle = `rgba(225,240,250,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(fx0, fy0 + 4, 24 + k * (prx - 30), 7 + k * (pry - 12), 0, 0, TAU); ctx.stroke(); }
-  R(ctx, "#ece6d8", fx0 - 9, fy0 - 54, 18, 54, "#a8a090"); E(ctx, "#ece6d8", fx0, fy0 - 54, 34, 9); ctx.strokeStyle = "#a8a090"; ctx.stroke(); E(ctx, "#ece6d8", fx0, fy0 - 74, 9, 18);
-  if (!SEAS.snowy) for (let i = 0; i < 14; i++) { const k = (t * 1.1 + rnd(i)) % 1, a = rnd(i + 9) * TAU; E(ctx, `rgba(230,244,255,${0.9 * (1 - k)})`, fx0 + Math.cos(a) * 40 * k, fy0 - 92 - 40 * Math.sin(k * Math.PI) + 60 * k, 3, 4); }
-  // Osmanlı bahçe eşyaları: fenerler, çiçekli küpler, mermer seki
-  const lit = c.day < 0.5;
-  for (const x of [430, 770]) { const L = lantern(ctx, x, 520, 70, lit); if (lit) c.lamps.push([L[0], L[1], 90]); }
-  kup(ctx, 420, 790, 52, "#4a7a36", "#e8c04a"); kup(ctx, 780, 790, 52, "#4a7a36", "#c0392b");
-  birdsToHouses(ctx, t, holes);
-  if (c.day > 0.3) {
-    birdsV(ctx, wrap(t * 50, -100, 1300), 80, 4, 10, t);
-    if (!SEAS.bare && SEAS.fall < 0.6 && SEAS.over < 0.5) for (let i = 0; i < 3; i++) { const x = 220 + 760 * (0.5 + 0.5 * Math.sin(t * 0.3 + i * 2.1)), y = 540 + 60 * Math.sin(t * 0.8 + i), f = Math.abs(Math.sin(t * 12 + i)) * 9; E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x - f * 0.6, y, f, 6); E(ctx, ["#f6e7a8", "#f2b0c0", "#ffffff"][i], x + f * 0.6, y, f, 6); }
-  }
-  if (!c.awake || c.o.quiet) return;
-  const k = c.kv || { hanimlar: true, bostanci: "is", ali: "is" };   // kim ortada: kimvar.js
-  if (k.hanimlar) {
-    const u = t * 0.028, ax = ping(u, k.bekleyen && k.bekleyen.length ? 430 : 300, 900), d = pdir(u), sp = speaker(t, 0);   // ağacın dibinde bekleyenin önünde durmasınlar
-    person(ctx, ax, 466, 112, { act: "walk", t, dir: d, robe: "#7a2a3a", hat: "yasmak", veil: "#efe3cf", say: sp === 0 });
-    person(ctx, ax - 42 * d, 470, 108, { act: "walk", t: t + 0.4, dir: d, robe: "#2f4a6e", hat: "yasmak", say: sp === 1 });
-    c.talk.push([GARDEN_TALK, [ax, 466 - 128], [ax - 42 * d, 470 - 124], 0]);
-  }
-  if (k.bostanci === "is") {
-    person(ctx, 1010, 740, 140, { kim: "bostanci", act: "bend", t, dir: -1, robe: "#5a4630", hat: "sarik", sash: "#8a6a3a", beard: "#d8d0c0" });
-    if (Math.sin(t * 4) > 0.7 && SAHNE.kim !== "bostanci") for (let i = 0; i < 3; i++) E(ctx, "#5a8a3a", 950 - i * 8, 690 + Math.sin(t * 9 + i) * 6, 5, 3);
-  }
-  if (k.ali === "is") { const v = t * 0.04 + 0.3; person(ctx, ping(v, k.bostanci === "kar" ? 610 : 480, 720), 760, 126, { robe: "#6a7a4a", hat: "takke", ...(c.kv ? hooks.kucuk("ali") : null), kim: "ali", act: "carry", yuk: "kova", t: t + 1, dir: pdir(v), amp: pamp(v), item: "#a8743a" }); }   // çırak Ali su ve toprak taşır
-};
 SC.talim = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 330, t);
@@ -528,17 +451,17 @@ export const scene = id => SC[id];
 export const PARTS = { grassC, snowC, wallCren };
 export function addFlat(id, f, fy = 0.5, indoor = false) { SC[id] = f; DEF_FY[id] = fy; if (indoor) INDOOR_EXTRA.add(id); }
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt); saate göre değişiyorsa işlev (dakika) => oran
-const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
+const DEF_FY = { talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
 export const hasFlat = id => !!SC[id];
 export const flatIds = () => Object.keys(SC);
 
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
-const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
-function meWalking(ctx, id, t, mw, kv) {
+const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
+function meWalking(ctx, id, t, mw) {
   if (mw.yer) { const [x, y, s] = mw.yer; person(ctx, x, y, s, { ...ME, act: mw.dur ? "stand" : "walk", t: t * (mw.hiz || 1), dir: mw.dir || 1, scan: mw.dur }); return true; }
-  const P = id === "bahce" && kv && kv.baba ? [190, 1010, 462, 112] : WALKPATH[id]; if (!P) return false;   // baban gölgelikteyken şehzade arkasındaki yoldan geçer
+  const P = WALKPATH[id]; if (!P) return false;
   const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];
   person(ctx, x, P[2], s, { ...ME, act: "walk", t: mw.run ? t * 1.75 : t, run: mw.run, dir: mw.dir || 1, plume: lk.plume });
@@ -553,7 +476,7 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   if (hooks.flatSeason && !SEAS.lock) hooks.flatSeason();
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   // yürüyen şehzade kendi sırasında çizilir: önündekiler onu örter (sahneler c.ben() ile sırasını verir), sırası gelmezse en öne
-  const mw = o.meWalk || (MEWALK.on ? MEWALK : null); c.ben = () => { if (mw && !c.gecti) { c.gecti = true; MEWALK.drawn = meWalking(ctx, id, t, mw, kv); } };
+  const mw = o.meWalk || (MEWALK.on ? MEWALK : null); c.ben = () => { if (mw && !c.gecti) { c.gecti = true; MEWALK.drawn = meWalking(ctx, id, t, mw); } };
   CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); if (kv && hooks.kisiCiz) hooks.kisiCiz(c, id); } catch (e) { CAMLAR.q = null; throw e; }
   c.ben();
   if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);

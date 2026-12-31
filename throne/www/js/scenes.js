@@ -604,19 +604,19 @@ function gardenScene() {
       guz: {
         sabah: AY + _t(" sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor."),
         ogle: mo === 9 ? _t("Öğle güneşi hâlâ yakıyor. Hanımlar nar ağaçlarının gölgesinde ağır ağır yürüyor.") : _t("Öğle güneşi artık yakmıyor, ısıtıyor. Nar ağaçlarının yaprakları sararmış; yollar kuru yaprak dolu."),
-        ikindi: _t("İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor."),
+        ikindi: _t("İkindi ışığı kiremitleri ve uzaktaki dağları altına boyuyor. Bahçede ayak sesleri artıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor."),
       },
       kis: {
         sabah: AY + _t(" sabahı. Havuzun kıyısı buz tutmuş, fıskiye susmuş. Bahçıvanlar gül diplerine saman seriyor."),
         ogle: _t("Kış güneşi cılız. Herkes işini çabuk bitirip içeri dönmek istiyor."),
-        ikindi: _t("Gün erken kararıyor. Kalenin tepesinde ince bir kar örtüsü var."),
+        ikindi: _t("Gün erken kararıyor. Uzaktaki dağların başında kar var."),
         aksam: _t("Akşam iniyor. Kandiller erkenden yakılmış; soğuk taşların içine işliyor."),
       },
       bahar: {
         sabah: AY + _t(" sabahı. Erguvanlar açmış, havuzun fıskiyesi yeniden şırıldıyor. Bahçıvanlar fide dikiyor."),
         ogle: _t("Öğle güneşi tatlı. İlk açan güllerin kokusu bahçeye yayılmış."),
-        ikindi: _t("İkindi ışığı yeşeren tepeyi altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
+        ikindi: _t("İkindi ışığı uzaktaki yeşil yamaçları altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; bahar akşamı ılık."),
       },
       yaz: {

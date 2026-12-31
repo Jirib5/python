@@ -3,6 +3,7 @@
 import { GOZLER, NALIN, HAMAM, nalinTek } from "./sehzadehamam.js";
 import { HAVAN } from "./sehzadesifa.js";
 import { BURUN, FENER, SAMAN } from "./sehzadeahir.js";
+import { EV, LALE } from "./sehzadebahce.js";
 import { kedi } from "./hayvanart.js";
 import { _t } from "./i18n.js";
 import { R, S, hooks } from "./state.js";
@@ -78,9 +79,9 @@ const Y = {
     [330, 475, 66, "bow", (c, u) => { const v = k01(u / 0.28), x = 760 - 424 * v, y = 400 + 72 * v - Math.sin(v * Math.PI) * 30, t = v < 1 ? 0 : Math.sin(u * 60) * 4 * k01(0.9 - u); c.save(); c.translate(x, y + t); c.rotate(-0.17); cizgi(c, "#6a4020", 4.5, [[0, 0], [74, 0]]); yol(c, "#c0342c", [[62, 0], [82, -10], [76, 0], [82, 10]]); c.restore(); if (v >= 1) sacil(c, 336, 472, u - 0.28, 10, 90, ["#e8c95a", "#fff"], 120); }, () => _t("Tam ortadan! Oku atan görünmüyor.")],
     [990, 480, 84, "clang", (c, u) => { for (let i = 0; i < 5; i++) { c.save(); c.translate(998 + i * 26, 548); c.rotate(Math.sin(u * 9 - i * 0.7) * 0.16 * k01(1.9 - u)); cizgi(c, "#6a4020", 5, [[0, 0], [0, -170]]); yol(c, "#eef4fa", [[-7, -168], [7, -168], [0, -198]]); c.restore(); } isik(c, 1050, 370, u, 120, "255,250,220"); }, () => _t("Mızraklar titredi. Uzaktan atlılar geliyor.")]],
   bahce: [
-    [590, 610, 105, "pour", (c, u) => { for (let i = 0; i < 3; i++) { const v = k01(u * 0.8 - i * 0.18); if (v > 0 && v < 1) { const x = 510 + i * 44 + v * 90; balik(c, x, 640 - Math.sin(v * Math.PI) * (120 + i * 16), (v - 0.5) * 2.2, 1.5, i % 2 ? "#e8b03a" : "#e8683a"); } } sacil(c, 590, 630, u, 26, 190, SU, 190); }, () => _t("Havuzun dibinde bir yüzük parlıyor.")],
-    [270, 215, 78, "yel", (c, u) => z(c, 270, 205, 1.8, c => kuslar(c, 0, 0, u, 8)), () => _t("Kuşlara da saray yapılmış. Kapısı bile var.")],
-    [890, 520, 100, "chime", (c, u) => { for (let i = 0; i < 24; i++) { const v = u - rnd(i) * 0.5; if (v > 0) oval(c, ["#d8342c", "#e8a03c", "#f4e8e0", "#a03a8a"][i % 4], 820 + rnd(i + 4) * 170 + Math.sin(v * 3 + i) * 30, 540 - v * 120 + v * v * 34, 9 * k01(2.4 - u), 5 * k01(2.4 - u), v * 4 + i); } isik(c, 890, 510, u, 140); }, () => _t("Nadir bir lale: soğanı bir at değerinde.")]],
+    [600, 574, 112, "pour", (c, u) => { for (let i = 0; i < 3; i++) { const v = k01(u * 0.8 - i * 0.18); if (v > 0 && v < 1) { const x = 486 + i * 62 + v * 84; balik(c, x, 594 - Math.sin(v * Math.PI) * (118 + i * 16), (v - 0.5) * 2.2, 1.5, i % 2 ? "#e8b03a" : "#e8683a"); } } sacil(c, 600, 588, u, 26, 190, SU, 190); }, () => _t("Havuzun dibinde bir yüzük parlıyor.")],
+    [EV[0], EV[1], 58, "yel", (c, u) => z(c, EV[0], EV[1] - 8, 1.8, c => kuslar(c, 0, 0, u, 8)), () => _t("Kuşlara da saray yapılmış. Kapısı bile var.")],
+    [LALE[0], LALE[1], 92, "chime", (c, u) => { for (let i = 0; i < 24; i++) { const v = u - rnd(i) * 0.5; if (v > 0) oval(c, ["#d8342c", "#e8a03c", "#f4e8e0", "#a03a8a"][i % 4], LALE[0] - 80 + rnd(i + 4) * 170 + Math.sin(v * 3 + i) * 30, LALE[1] + 20 - v * 120 + v * v * 34, 9 * k01(2.4 - u), 5 * k01(2.4 - u), v * 4 + i); } isik(c, LALE[0], LALE[1] - 10, u, 140); }, () => _t("Nadir bir lale: soğanı bir at değerinde.")]],
   sifahane: [
     [353, 312, 84, "chime", (c, u) => { const r = ["#a8e06a", "#f0a03c", "#c86ae0"]; isik(c, 353, 270, u, 130, "190,250,160"); for (let i = 0; i < 14; i++) { const v = u - i * 0.1; if (v <= 0) continue; const a = (4 + rnd(i + 2) * 7) * k01(v * 4) * k01(2.2 - v), x = 353 + (rnd(i) - 0.5) * 90 * k01(v * 1.4) + Math.sin(v * 4 + i) * 6, y = 292 - v * 92; c.save(); c.globalAlpha = 0.62; oval(c, r[i % 3], x, y, a, a); c.restore(); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, a, 0, TAU); c.stroke(); oval(c, "rgba(255,255,255,.9)", x - a * 0.36, y - a * 0.4, a * 0.24, a * 0.18); } }, () => _t("Kavanozlardan biri etiketsiz. Kapağı yeni açılmış.")],
     [HAVAN[0], HAVAN[1] - 26, 56, "wood2", (c, u) => duman(c, HAVAN[0], HAVAN[1] - 44, u, "170,220,120", 14, 90), () => _t("Havanda nane, bal ve bir tutam sır.")],

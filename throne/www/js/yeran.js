@@ -21,7 +21,7 @@ const yer = (c, x, y, k, a, f) => { c.save(); c.translate(x, y); c.rotate(a); c.
 const parla = (c, x, y, t, r = 60) => { const g = c.createRadialGradient(x, y, 2, x, y, r), a = 0.36 + 0.18 * Math.sin(t * 3.2); g.addColorStop(0, `rgba(255,232,160,${a})`); g.addColorStop(1, "rgba(255,232,160,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 const golge = (c, w) => oval(c, "rgba(0,0,0,.24)", 0, 1, w, w * 0.16);
 // ---------- çok dokunuşlu anların parçaları
-const ucan = M => [0, 1, 2, 3, 4].map(i => [250 + rnd(i + 2) * 700 + Math.sin(M.u * 0.9 + i * 2) * 80, 330 + rnd(i + 8) * 190 + Math.sin(M.u * 1.7 + i) * 44]);
+const ucan = M => [0, 1, 2, 3, 4].map(i => [(i % 2 ? 940 : 120) + rnd(i + 2) * 170 + Math.sin(M.u * 0.9 + i * 2) * 70, 470 + rnd(i + 8) * 120 + Math.sin(M.u * 1.7 + i) * 40]);
 const kopuk = M => [0, 1, 2, 3, 4, 5, 6].map(i => [240 + i * 118 + Math.sin(M.u * 1.2 + i * 2) * 34, 610 - ((M.u * 42 + i * 97) % 430), 21 + rnd(i) * 13]);
 const parca = (yerler, n, r) => ({ n, vur: (M, x, y) => { let en = -1, u = r; yerler(M).forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (!M.y[i] && d < u) { u = d; en = i; } }); if (en < 0) return 0; yerler(M).forEach((p, i) => { if (!M.y[i]) M.y[i] = M.u + 0.001 + (i === en ? 0 : 0.12 + i * 0.05); }); return 2; } });   // tek dokunuş hepsini toplar
 // ad, sa (dakika), ses, sn, yer(M)→[x,y,r], ciz(c,t,M,v), oz: özellik, d(): söz. v: dokunuştan beri saniye, yoksa -1
