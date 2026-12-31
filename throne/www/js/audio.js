@@ -89,7 +89,6 @@ export function animSound(id, mode, place = "", { fast = false, hiz = 1 } = {}) 
   else if (kind === "tasi") { every(720, () => adim(1.1), 60); every(2600, () => cal("nefes", { v: .8, hiz: .9 }), 900); }
   else if (kind === "binis") { every(520, () => sound("nal")); every(5200, () => cal("soluma", { v: .7 }), 4000); }
   else if (kind === "disari") { every(3600, () => cal("serce", { v: .7, yan: r_(-.8, .8), uzak: .3 }), 3000); every(4600, () => cal("toynak", { v: .7, uzak: .4, yan: r_(-.7, .7) }), 3000); don.push(dongu("yaprak", { v: .4 })); }
-  else if (kind === "pencere") every(2400, () => cal(Math.random() < .6 ? "serce" : "ispinoz", { v: .9, uzak: .2, yan: r_(-.8, .8) }), 4200);
   else if (kind === "okuma" || kind === "kalem") { every(3400, () => sound("page"), 2600); if (kind === "kalem") every(1100, () => cal("kalem"), 700); }
   else if (kind === "mektup") {   // mektupfilm.js ile aynı saniyeler: kalem, mühür, katlanan kâğıt, avluda ulak
     const an = (sn, fn) => timers.push(setTimeout(() => { if (!document.hidden) fn(); }, sn * 1000 / hiz)); for (let s = 0.1; s < 2.9; s += 0.62 + Math.random() * 0.3) an(s, () => cal("kalem"));

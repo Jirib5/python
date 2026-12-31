@@ -443,7 +443,7 @@ SCENES.kutuphane = () => {
   async function read(b, fromShelf) {
     const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: _t`${b.name} okuyorsun`, minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: fromShelf ? 5 : 6 });
+    const r = await sc.run({ title: _t`${b.name} okuyorsun`, minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, mode: "okuma", real: 5 });   // kitap, rafın üstünde büyük durur (shelf.js); arkada kütüphane
     setFlag("oku_" + b.id);
     // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
     const counted = r.efficiency >= .5;

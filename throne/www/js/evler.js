@@ -44,11 +44,12 @@ export function ustKat(c, x, y, en, boy, m, o) {   // ahşap çatkılı üst kat
   for (const k of [0, 1]) kut(c, koyu(A, 0.05), x + (en - d) * k, y, d, boy); kut(c, koyu(A, 0.05), x, y, en, d * 0.9); kut(c, koyu(A, 0.12), x, y + boy - d * 1.2, en, d * 1.2); kut(c, "rgba(255,226,180,.22)", x, y + boy - d * 1.2, en, d * 0.25);
 }
 // ---------- cepheden ev. x, y: sol alt köşe · w: zemin katın eni · h: saçağa kadar · o: cati (kiremit rengi), toh, tip, siva, kar, isik(i) → bool, cam(x,y,w,h,i): yanabilecek pencere
+// o.zemin: zemin katın payı · o.m: bir metrenin boyu · o.cikma, o.sacak: çıkma ve saçak payı · o.kapi: kapının yeri (null: kapısız) · o.delik: zemin pencereleri (yoksa kendi seçer)
 // tip 0: ortada cumba · 1: boydan çıkma · 2: köşede cumba · 3: açık sofalı (hayat) · 4: tek katlı, bahçe duvarlı · 5: tahta kaplama
 export function ev(c, x, y, w, h, o = {}) {
   const T = o.toh ?? 1, px = w * olcek(c), tip = o.tip ?? [0, 1, 2, 3, 1, 5, 0, 4][Math.floor(rs(T * 3) * 8)], A = o.ahsap || AHSAP[Math.floor(rs(T + 7) * 4)], S = o.siva || (tip === 5 ? ["#8a6242", "#7a5638", "#97704c"][T % 3] : SIVA[Math.floor(rs(T + 5) * SIVA.length)]), tas = TAS[Math.floor(rs(T + 9) * 4)], R = o.cati || "#a9603f";
   if (tip === 4) return tekKat(c, x, y, w, h, o, { px, A, S, tas, R, T });
-  const g = h * 0.41, y1 = y - g, y0 = y - h, jet = w * (tip === 3 ? 0.04 : 0.07), x0 = x - jet, W = w + jet * 2, m = h / 6.1, ov = w * 0.115, rh = w * (0.19 + rs(T + 11) * 0.045), son = y0 + m * 0.02;
+  const g = h * (o.zemin || 0.41), y1 = y - g, y0 = y - h, jet = w * (o.cikma ?? (tip === 3 ? 0.04 : 0.07)), x0 = x - jet, W = w + jet * 2, m = o.m || h / 6.1, ov = w * (o.sacak || 0.115), rh = w * (0.19 + rs(T + 11) * 0.045), son = y0 + m * 0.02;
   // uzakta: birkaç parça yeter
   if (px < 30) {
     kut(c, tas, x, y1, w, g); kut(c, "rgba(46,24,14,.4)", x, y1, w, g * 0.24); if (px > 11) kut(c, koyu(A, 0.3), x + w * (rs(T) * 0.6 + 0.1), y - g * 0.7, w * 0.17, g * 0.7);
@@ -56,9 +57,9 @@ export function ev(c, x, y, w, h, o = {}) {
     const n = px > 16 ? 4 : 3, e = W / n; for (let i = 0; i < n; i++) { const X = x0 + (i + 0.5) * e - e * 0.21, Y = y0 + (y1 - y0) * 0.28, H = (y1 - y0) * 0.5; kut(c, o.isik && o.isik(i) ? "#ffcf74" : "#3a2a22", X, Y, e * 0.42, H); if (o.cam) o.cam(X, Y, e * 0.42, H, i); }
     const a = x0 - ov, b = x0 + W + ov, q = rh * 1.7; kut(c, "rgba(40,16,8,.5)", a, y0 - h * 0.012, b - a, h * 0.03); cokgen(c, o.kar ? "#eef2f6" : dusey(c, y0 - rh, y0, koyu(R, 0.12), acik(R, 0.06)), [[a, y0], [a + q, y0 - rh], [b - q, y0 - rh], [b, y0]]); cokgen(c, "rgba(40,12,8,.2)", [[b - q, y0 - rh], [b, y0], [b - q * 0.55, y0]]); if (px > 13) { const X = x0 + W * (0.25 + rs(T + 2) * 0.5); kut(c, "#dccdb0", X, y0 - rh * 1.35, w * 0.055, rh * 0.75); kut(c, koyu(R, 0.2), X - w * 0.01, y0 - rh * 1.4, w * 0.075, rh * 0.12); } return;
   }
-  const kx = tip === 2 ? (T % 2 ? 0.04 : 0.56) : 0.31, kw = tip === 2 ? 0.4 : 0.38, cumba = (tip === 0 || tip === 2) && px > 40, kp = tip === 1 || tip === 5 ? (T % 2 ? 0.12 : 0.88) : tip === 2 ? (T % 2 ? 0.82 : 0.16) : T % 2 ? 0.5 : 0.16;
+  const kx = tip === 2 ? (T % 2 ? 0.04 : 0.56) : 0.31, kw = tip === 2 ? 0.4 : 0.38, cumba = (tip === 0 || tip === 2) && px > 40, kp = o.kapi !== undefined ? o.kapi : tip === 1 || tip === 5 ? (T % 2 ? 0.12 : 0.88) : tip === 2 ? (T % 2 ? 0.82 : 0.16) : T % 2 ? 0.5 : 0.16;
   kut(c, "rgba(26,14,8,.26)", x - w * 0.03, y - h * 0.008, w * 1.1, h * 0.022);
-  altKat(c, x, y1, w, g, m, { toh: T, ahsap: A, tas, kapi: kp, delik: kp > 0.4 && kp < 0.6 ? [0.16, 0.86] : kp < 0.4 ? [0.58, 0.84] : [0.16, 0.42] });
+  altKat(c, x, y1, w, g, m, { toh: T, ahsap: A, tas, kapi: kp, delik: o.delik || (kp > 0.4 && kp < 0.6 ? [0.16, 0.86] : kp < 0.4 ? [0.58, 0.84] : [0.16, 0.42]) });
   kut(c, dusey(c, y1, y1 + g * 0.5, "rgba(26,10,6,.62)", "rgba(26,10,6,0)"), x, y1, w, g * 0.5);
   // eliböğründeler: çıkmayı taşıyan çapraz payandalar
   const pay = (X, d) => cokgen(c, yatay(c, X - m * 0.09, X + m * 0.09, acik(A, 0.16), koyu(A, 0.35)), [[X - m * 0.075, y1], [X + m * 0.075, y1], [X + m * 0.05 + d * jet * -0.5, y1 + m * 0.86], [X - m * 0.05 + d * jet * -0.5, y1 + m * 0.86]]); if (tip !== 3) { const n = Math.max(3, Math.round(w / (m * 1.5))); for (let i = 1; i < n; i++) pay(x + i * w / n, 0); } for (const d of [-1, 1]) { const X = d < 0 ? x : x + w; cokgen(c, koyu(A, d < 0 ? 0.05 : 0.3), [[X, y1], [X + d * jet * 0.94, y1], [X, y1 + m * 0.8], [X, y1 + m * 0.62], [X + d * jet * 0.5, y1 + m * 0.12], [X, y1 + m * 0.12]]); }

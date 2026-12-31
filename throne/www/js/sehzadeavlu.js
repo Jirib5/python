@@ -198,7 +198,7 @@ export function ates(ctx, t, X0 = 0, Z = 11.4) {
 }
 
 addFlat("avlu", c => {
-  const { ctx, t, m: dk } = c, s = mevsimAdi(), film = c.o.film, G = film ? GENIS : null, kapaliDk = film ? !c.o.kapi : !c.awake && !c.o.quiet, islak = SEAS.over > 0.6 && s !== "kis" ? 1 : 0; acikKapi = !kapaliDk;
+  const { ctx, t, m: dk } = c, s = mevsimAdi(), film = c.o.film, G = film && !c.o.dar ? GENIS : null, kapaliDk = film ? !c.o.kapi : !c.awake && !c.o.quiet, islak = SEAS.over > 0.6 && s !== "kis" ? 1 : 0; acikKapi = !kapaliDk;
   if (c.o.gok) c.o.gok(c); else sky(ctx, dk, 0, 0, W, 470, t); if (c.day > 0.3 && !islak) { birds(ctx, -60 + ((t * 34) % 1320), 128, 5, 10, t); birds(ctx, 1260 - ((t * 25 + 300) % 1320), 176, 3, 8, t + 1, -1); }
   kutahya(ctx, { ...(G ? { x0: G.x0, x1: G.x1, camX: [0, W] } : null), y: 458, tepe: 204, ev: 62, sira: 4, cami: 262, isik: c.day < 0.4, toh: 2 });
   if (c.day > 0.2) for (const [x, y, k] of [[318, 392, 11], [196, 368, 9], [884, 380, 10]]) M.buhar(ctx, x, y, k * 3.2, t + x, "ak", 0.4, 5);

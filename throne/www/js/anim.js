@@ -91,44 +91,6 @@ function bubble(ctx, x, y, text, a, fs) {
   ctx.restore();
 }
 
-// ============================================================ okuma: rahle, açık kitap, sayfa çevirme, kandil
-function reading(ctx, w, h, m, t) {
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#3a2418"); g.addColorStop(1, "#1e120b");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  const s = Math.min(w, h), cx = w / 2, cy = h * 0.6;
-  lampGlow(ctx, cx + s * 0.45, cy - s * 0.25, s * 0.6, 0.55 + Math.sin(t * 7) * 0.05);
-  // rahle
-  ctx.fillStyle = "#6b3f22";
-  ctx.beginPath(); ctx.moveTo(cx - s * 0.5, cy + s * 0.32); ctx.lineTo(cx, cy - s * 0.02); ctx.lineTo(cx + s * 0.5, cy + s * 0.32); ctx.lineTo(cx + s * 0.44, cy + s * 0.36); ctx.lineTo(cx, cy + s * 0.08); ctx.lineTo(cx - s * 0.44, cy + s * 0.36); ctx.fill();
-  // kitap: iki sayfa
-  const pw = s * 0.36, ph = s * 0.42;
-  const page = (x0, flip) => {
-    ctx.fillStyle = "#f3e6c4"; ctx.beginPath();
-    ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + (x0 - cx) * 0.5, cy - s * 0.04, x0, cy - s * 0.01);
-    ctx.lineTo(x0, cy - ph); ctx.quadraticCurveTo(cx + (x0 - cx) * 0.5, cy - ph - s * 0.04, cx, cy - ph); ctx.fill();
-    // satırlar
-    ctx.strokeStyle = "rgba(60,36,20,.55)"; ctx.lineWidth = 1.2;
-    for (let i = 0; i < 9; i++) { const yy = cy - ph + s * 0.05 + i * s * 0.035; ctx.beginPath(); ctx.moveTo(cx + (x0 - cx) * 0.12, yy); ctx.lineTo(cx + (x0 - cx) * (0.85 - (i % 3) * 0.08), yy); ctx.stroke(); }
-    ctx.strokeStyle = "rgba(160,30,40,.6)"; ctx.beginPath(); ctx.moveTo(cx + (x0 - cx) * 0.12, cy - ph + s * 0.03); ctx.lineTo(cx + (x0 - cx) * 0.5, cy - ph + s * 0.03); ctx.stroke();
-  };
-  page(cx - pw, 0); page(cx + pw, 0);
-  // çevrilen sayfa: her 3 saniyede bir
-  const p = (t % 3) / 3;
-  if (p < 0.4) {
-    const a = p / 0.4, x = cx + pw * Math.cos(a * Math.PI);
-    ctx.fillStyle = `rgba(250,240,214,.95)`;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo((cx + x) / 2, cy - s * 0.08 * Math.sin(a * Math.PI), x, cy - s * 0.01);
-    ctx.lineTo(x, cy - ph); ctx.quadraticCurveTo((cx + x) / 2, cy - ph - s * 0.1 * Math.sin(a * Math.PI), cx, cy - ph); ctx.fill();
-    ctx.strokeStyle = "rgba(90,60,30,.4)"; ctx.stroke();
-  }
-  // kandil
-  const lx = cx + s * 0.55, ly = cy - s * 0.05;
-  ctx.fillStyle = "#b8892e"; ctx.beginPath(); ctx.ellipse(lx, ly, s * 0.06, s * 0.025, 0, 0, TAU); ctx.fill();
-  E(ctx, "rgba(255,210,120,.95)", lx + s * 0.05, ly - s * 0.04 + Math.sin(t * 9) * 1.5, s * 0.012, s * 0.03);
-  E(ctx, "rgba(255,250,220,.95)", lx + s * 0.05, ly - s * 0.035, s * 0.005, s * 0.012);
-}
-
 function heart(ctx, x, y, s) {
   ctx.beginPath(); ctx.moveTo(x, y + s * 0.3);
   ctx.bezierCurveTo(x - s, y - s * 0.4, x - s * 0.4, y - s, x, y - s * 0.4);
@@ -219,7 +181,7 @@ export function drawSleep(ctx, w, h, m, e, look, dream, ex) {
   ctx.restore();
 }
 
-export const ACTION_ANIMS = { okuma: reading, sahne: life };   // disari, kosu, binis, hediye, timar, uyku: hareket.js · mektup: mektupfilm.js
+export const ACTION_ANIMS = { sahne: life };   // disari, kosu, binis, hediye, timar, uyku: hareket.js · mektup: mektupfilm.js
 export const PARCA = { bubble, heart, lampGlow, clamp01, ease, lerp };
 export function drawAction(ctx, w, h, m, id, t, look, extra) {
   const f = ACTION_ANIMS[id]; if (!f) return false;
