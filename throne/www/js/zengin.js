@@ -8,7 +8,7 @@ import { cami, selatin } from "./cami.js";
 const TAU = Math.PI * 2;
 // Gece yanan pencereler: evler çizilirken yerleri (ekran pikseli) buraya yazılır, karanlık indikten sonra flat.js yakar. Öne gelen ev arkasındakini örter.
 export const CAMLAR = { q: null };
-const camOrt = (c, x, y, w, h) => { const q = CAMLAR.q; if (!q || !q.length) return; const T = c.getTransform(), a = T.a * x + T.e, b = T.a * (x + w) + T.e, u = T.d * y + T.f, v = T.d * (y + h) + T.f, x0 = Math.min(a, b), x1 = Math.max(a, b); CAMLAR.q = q.filter(p => p[0] + p[2] < x0 || p[0] > x1 || p[1] + p[3] < u || p[1] > v); };
+export const camOrt = (c, x, y, w, h) => { const q = CAMLAR.q; if (!q || !q.length) return; const T = c.getTransform(), a = T.a * x + T.e, b = T.a * (x + w) + T.e, u = T.d * y + T.f, v = T.d * (y + h) + T.f, x0 = Math.min(a, b), x1 = Math.max(a, b); CAMLAR.q = q.filter(p => p[0] + p[2] < x0 || p[0] > x1 || p[1] + p[3] < u || p[1] > v); };
 const camYak = (c, x, y, w, h, k) => { const T = c.getTransform(); CAMLAR.q.push([Math.min(T.a * x + T.e, T.a * (x + w) + T.e), T.d * y + T.f, Math.abs(T.a) * w, T.d * h, k]); };
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const E = (c, col, x, y, rx, ry, a = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), a, 0, TAU); c.fill(); };

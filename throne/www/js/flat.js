@@ -2,6 +2,7 @@
 // Her sahne 1200×800'lük sanal bir sahnede çizilir, ekranı kaplayacak biçimde ölçeklenir.
 // Arka planda hayat hep akar: insanlar yürür, konuşur, çalışır; su halkalanır, kuşlar uçar.
 import { kutahya } from "./kutahya.js";
+import { bulutTek } from "./acikart.js";
 import { atBasi, atYulari, yele, yuruyenBacak } from "./atciz.js";
 import { seated } from "./oturan.js";
 import { addScenes } from "./flat2.js";
@@ -15,7 +16,6 @@ import { hooks } from "./state.js";
 import { hat } from "./hat.js";
 import { deveCiz, DEVE_TUY } from "./deve.js";
 import { kitaplik } from "./kitaplik.js";
-import { _t } from "./i18n.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
 import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
 
@@ -77,8 +77,8 @@ export function sky(ctx, m, x, y, w, h, t = 0, over = SEAS.over) {
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   if (d > 0.05 && over < 0.5) { // güneş
     const p = Math.max(0, Math.min(1, (sunWarp(m) - 330) / 840)), sx = x + w * (0.12 + 0.76 * p), sy = y + h * (0.85 - Math.sin(p * Math.PI) * 0.62);
-    E(ctx, `rgba(255,236,180,${0.25 * d})`, sx, sy, h * 0.13, h * 0.13);
-    E(ctx, mixc("#ffd27a", "#fff4c8", d), sx, sy, h * 0.07, h * 0.07); SUN.x = sx; SUN.y = sy; SUN.r = h * 0.13;
+    const R0 = h * 0.052, g = ctx.createRadialGradient(sx, sy, R0 * 0.7, sx, sy, R0 * 5.4); g.addColorStop(0, `rgba(255,240,190,${0.62 * d})`); g.addColorStop(0.24, `rgba(255,234,172,${0.26 * d})`); g.addColorStop(0.6, `rgba(255,232,170,${0.08 * d})`); g.addColorStop(1, "rgba(255,232,170,0)"); ctx.fillStyle = g; ctx.fillRect(sx - R0 * 5.4, sy - R0 * 5.4, R0 * 10.8, R0 * 10.8);
+    const q = ctx.createRadialGradient(sx, sy, 0, sx, sy, R0 * 1.06); q.addColorStop(0, "#fffdf0"); q.addColorStop(0.72, mixc("#ffd27a", "#fff3c4", d)); q.addColorStop(0.94, mixc("#ffc25a", "#ffeeb0", d)); q.addColorStop(1, "rgba(255,236,170,0)"); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(sx, sy, R0 * 1.06, 0, TAU); ctx.fill(); SUN.x = sx; SUN.y = sy; SUN.r = h * 0.13;
   }
   if (d < 0.6 && over < 0.5) { // ay ve yıldızlar
     const a2 = 1 - d / 0.6;
@@ -87,9 +87,9 @@ export function sky(ctx, m, x, y, w, h, t = 0, over = SEAS.over) {
     if (h > 300) { const k = (t % 19) / 0.9; if (k < 1) { const X = x + w * (0.15 + 0.5 * rnd(Math.floor(t / 19))) + k * 190, Y = y + h * 0.1 + k * 80, g = ctx.createLinearGradient(X - 90, Y - 38, X, Y); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(255,255,255,${a2 * Math.sin(k * Math.PI)})`); ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(X - 90, Y - 38); ctx.lineTo(X, Y); ctx.stroke(); } }   // kayan yıldız
   }
   if (over > 0) { // kalın, gri bulut örtüsü
-    for (let i = 0; i < 7; i++) { ctx.save(); ctx.globalAlpha = 0.55 + 0.3 * over; ctx.filter = "none"; cloud(ctx, x + wrap(w * (0.05 + i * 0.17) + t * 9, -w * 0.15, w * 1.15), y + h * (0.1 + (i % 3) * 0.09), h * (0.12 + (i % 2) * 0.05), 1); ctx.restore(); }
+    for (let i = 0; i < 9; i++) bulutTek(ctx, i, x + wrap(w * (0.03 + i * 0.137) + t * (7 + i % 3), -w * 0.24, w * 1.24), y + h * (0.06 + (i * 0.37 % 1) * 0.24), Math.max(h * 0.78, w * 0.3) * (0.8 + (i % 3) * 0.16), (0.5 + 0.4 * over) * (0.25 + 0.75 * d), 1);
     ctx.fillStyle = `rgba(70,76,84,${0.25 * over})`; ctx.fillRect(x, y, w, h);
-  } else if (d > 0.2) for (let i = 0; i < 3; i++) cloud(ctx, x + wrap(w * (0.15 + i * 0.37) + t * 6, -w * 0.15, w * 1.15), y + h * (0.16 + (i % 2) * 0.14), h * (0.09 + (i % 2) * 0.03), d);
+  } else if (d > 0.2) for (let i = 0; i < 4; i++) bulutTek(ctx, i, x + wrap(w * (0.1 + i * 0.31) + t * (3 + i % 2 * 1.6), -w * 0.2, w * 1.2), y + h * (0.13 + (i * 0.41 % 1) * 0.22), h * (0.36 + (i % 3) * 0.13), 0.94 * d);
 }
 function hilal(ctx, x, y, r, a, hale = 0.34) {
   const g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 4.2); g.addColorStop(0, `rgba(196,212,255,${hale * a})`); g.addColorStop(0.4, `rgba(180,200,255,${hale * 0.3 * a})`); g.addColorStop(1, "rgba(160,186,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - r * 4.2, y - r * 4.2, r * 8.4, r * 8.4);
@@ -104,7 +104,7 @@ function yarasa(ctx, x, y, s, t) {
 function geceCani(ctx, c, id, indoor, kirp) {
   const a = Math.min(1, (0.5 - c.day) / 0.3), t = c.t, q = CAMLAR.q; CAMLAR.q = null; if (a <= 0) return;
   if (q && q.length) {
-    ctx.save(); if (kirp) { ctx.beginPath(); archPath(ctx, ...kirp); ctx.clip(); } const T = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save(); if (kirp) { if (typeof kirp === "function") kirp(ctx); else { ctx.beginPath(); archPath(ctx, ...kirp); } ctx.clip(); } const T = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const [x, y, w, h, k] of q) { const f = a * (0.82 + 0.18 * Math.sin(t * 3 + k * 1.7)) * (Math.sin(t * 0.13 + k * 2.3) > -0.85 ? 1 : 0.12), r = Math.max(w, h) * 2.1, X = x + w / 2, Y = y + h / 2, g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,176,74,${0.42 * f})`); g.addColorStop(1, "rgba(255,150,50,0)"); ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, r * 2, r * 2); ctx.fillStyle = `rgba(255,${200 + (k % 3) * 10 | 0},110,${0.92 * f})`; ctx.fillRect(x, y, w, h); if (w > 7) { ctx.fillStyle = `rgba(90,46,16,${0.7 * a})`; ctx.fillRect(X - w * 0.05, y, w * 0.1, h); ctx.fillRect(x, Y - w * 0.05, w, w * 0.1); } }
     ctx.setTransform(T); ctx.restore();
   }
@@ -120,11 +120,6 @@ export function ates(ctx, x, y, w, h, t) {
     const n = 5, W = w * kw, b = x - W / 2, T = i => h * kh * (0.52 + 0.48 * Math.sin(Math.PI * (i + 0.5) / n)) * (0.78 + 0.22 * Math.sin(t * (6 + L) + i * 2.1 + L)), S = i => Math.sin(t * 4.2 + i * 1.7 + L) * w * 0.05; ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(b, y); ctx.quadraticCurveTo(b - W * 0.05, y - h * kh * 0.2, b + W * 0.03, y - h * kh * 0.3);
     for (let i = 0; i < n; i++) { const X = b + W * (i + 0.5) / n + S(i), Z = b + W * (i + 1) / n; ctx.quadraticCurveTo(X - W * 0.09, y - T(i) * 0.7, X, y - T(i)); ctx.quadraticCurveTo(X + W * 0.02, y - T(i) * 0.62, i < n - 1 ? Z : b + W * 0.98, y - h * kh * (i < n - 1 ? 0.36 : 0.26)); } ctx.quadraticCurveTo(b + W * 1.05, y - h * kh * 0.16, b + W, y); ctx.fill(); });
   for (let i = 0; i < 6; i++) { const k = (t * (0.5 + i * 0.07) + i * 0.31) % 1; E(ctx, `rgba(255,${190 - k * 90 | 0},80,${1 - k})`, x + Math.sin(i * 2.4 + t * 2) * w * 0.34, y - h * (0.4 + k * 0.85), 1.8, 1.8); }
-}
-function cloud(ctx, x, y, s, a) {
-  ctx.fillStyle = `rgba(255,255,255,${0.75 * a})`; ctx.beginPath();
-  ctx.arc(x - s * 0.9, y, s * 0.5, 0, TAU); ctx.arc(x, y - s * 0.3, s * 0.75, 0, TAU); ctx.arc(x + s, y, s * 0.55, 0, TAU);
-  ctx.rect(x - s * 0.9, y - s * 0.1, s * 1.9, s * 0.6); ctx.fill();   // tek yol: üst üste binen yerler koyulaşmaz
 }
 // kesintisiz, yumuşak tepeler (rastgele değil: sinüslerin toplamı)
 export function hills(ctx, col, x, y, w, amp, seed = 0, off = 0, bottom) {
@@ -204,6 +199,7 @@ function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   ctx.restore();
 }
 // kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili
+export const KEMER = { avlu: [278, 922, 106, 262, 800], okmeydani: [348, 1200, -400, -300, 800] };   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
 const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]], hamam: [[245, 395, 170], [955, 395, 170], [600, 330, 200]], sifahane: [[478, 330, 190], [722, 330, 190]] };
 function kandil(ctx, x, y) { R(ctx, "#6a4a22", x - 2, y, 4, 22); poly(ctx, "#c9a24a", [[x - 16, y], [x + 16, y], [x + 9, y + 11], [x - 9, y + 11]], "#6a4a1a"); E(ctx, "#ffd98a", x, y - 9, 5, 10); }
 // son çizilen sahne: dokunma (yerdokun.js) aynı ölçüyü kullanır
@@ -520,98 +516,6 @@ SC.kale = c => {
   if (c.awake) [[200, 600], [520, 660], [760, 590], [1080, 655]].forEach(([x, y]) => smoke(ctx, x, y - 50, 18, t + x));
   if (c.day > 0.3) { birdsV(ctx, wrap(t * 45, -100, 1300), 180, 4, 12, t); birdsV(ctx, wrap(900 - t * 30, -100, 1300), 110, 3, 9, t + 2, -1); }
 };
-// oda: kasabanın göründüğü sivri kemerli pencere, sedir, çini kuşak
-SC.oda = c => {
-  const { ctx, t } = c;
-  cityView(c);
-  veil(ctx, c.day, 0.35);
-  ctx.fillStyle = "#eadfc6"; ctx.beginPath(); ctx.rect(0, 0, VW, VH); archPath(ctx, 410, 790, 110, 260, 540); ctx.closePath(); ctx.fill("evenodd");
-  ctx.beginPath(); archPath(ctx, 410, 790, 110, 260, 540); ctx.closePath(); ctx.strokeStyle = "#6a4026"; ctx.lineWidth = 16; ctx.stroke();
-  ctx.save(); ctx.beginPath(); archPath(ctx, 410, 790, 110, 260, 540); ctx.clip();
-  ctx.strokeStyle = "#4a2c18"; ctx.lineWidth = 6; ctx.beginPath(); for (const x of [505, 600, 695]) { ctx.moveTo(x, 100); ctx.lineTo(x, 540); } ctx.moveTo(400, 400); ctx.lineTo(800, 400); ctx.stroke(); ctx.restore();
-  R(ctx, "#6a4026", 390, 538, 420, 24);
-  R(ctx, "#7a1f2b", 0, 0, VW, 34); for (let x = 20; x < VW; x += 40) E(ctx, "#c9a24a", x, 17, 4, 4);
-  niche(ctx, 100, 260, 200, 470); R(ctx, "#6a4026", 100, 440, 160, 10);
-  poly(ctx, "#c9a24a", [[160, 440], [200, 440], [190, 420], [170, 420]]); E(ctx, `rgba(255,214,130,${flicker(t)})`, 180, 410, 5, 9); c.lamps.push([180, 410, c.day < 0.5 ? 260 : 90]);
-  wallMap(ctx, 818, 110, 292, 360, t);
-  // duvarda çapraz asılı kılıç ve yay, altında kalkan; nişte kavukluk
-  ctx.save(); ctx.translate(335, 250);
-  for (const a of [-0.6, 0.6]) { ctx.save(); ctx.rotate(a); ctx.strokeStyle = "#c8ccd0"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, -110); ctx.quadraticCurveTo(10, -20, 0, 60); ctx.stroke(); R(ctx, "#c9a24a", -16, 60, 32, 6); R(ctx, "#4a2414", -4, 66, 8, 34); E(ctx, "#c9a24a", 0, 102, 6, 6); ctx.restore(); }
-  E(ctx, "#8a6a3a", 0, 40, 40, 40); E(ctx, "#c9a24a", 0, 40, 32, 32); E(ctx, "#7a1f2b", 0, 40, 22, 22); E(ctx, "#E8C27A", 0, 40, 7, 7);
-  for (let i = 0; i < 8; i++) { const a = i * TAU / 8; E(ctx, "#E8C27A", Math.cos(a) * 27, 40 + Math.sin(a) * 27, 2.5, 2.5); }
-  ctx.restore();
-  ctx.strokeStyle = "#6a3a1a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(335, 410, 60, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.strokeStyle = "#f4efe4"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(335 + 60 * Math.cos(Math.PI * 1.15), 410 + 60 * Math.sin(Math.PI * 1.15)); ctx.lineTo(335 + 60 * Math.cos(Math.PI * 1.85), 410 + 60 * Math.sin(Math.PI * 1.85)); ctx.stroke();
-  R(ctx, "#5a3420", 130, 330, 100, 8); ctx.fillStyle = "#f4efe4"; ctx.beginPath(); ctx.ellipse(180, 316, 26, 16, 0, Math.PI, 0); ctx.fill(); E(ctx, "#a8202a", 180, 302, 12, 8); E(ctx, "#E8C27A", 180, 310, 4, 4);
-  tileBand(ctx, 562, 40);
-  R(ctx, "#9a2a34", 0, 602, VW, 40); for (let x = 30; x < VW; x += 130) { ctx.fillStyle = "#7a1f2b"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 590, 110, 56, 14) : ctx.rect(x, 590, 110, 56); ctx.fill(); }
-  R(ctx, "#8a2430", 0, 642, VW, 80); R(ctx, "#E8C27A", 0, 642, VW, 5); R(ctx, "#E8C27A", 0, 716, VW, 3);
-  rug(ctx, 0, 722, VW, 120, "#6a1a24");
-  // yatak: halının üstüne serilmiş döşek, yastık ve yorgan; gece içinde sen uyursun
-  const lk = (hooks.playerLook && hooks.playerLook()) || {};
-  const asleep = c.o.asleep === undefined ? !c.awake : c.o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
-  if (c.o.room) { /* yatak bu odaya sahne2.js'te serilir */ }
-  else if (asleep && !c.o.empty) SC._lying(ctx, 760, 790, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: ME.sr.cap, skin: ME.skin, beard: ME.beard, brow: ME.brow, ben: true });
-  // yerde: rahle, kitaplar, mangal, ibrik-leğen, sandık
-  if (!c.o.room) {
-    if (!asleep) { rahle(ctx, 500, 786, 120); for (let i = 0; i < 4; i++) R(ctx, ["#7a1f2b", "#2f5a4a", "#24406e", "#8a6a3a"][i], 384 + (i % 2) * 4, 768 - i * 11, 58, 10, "rgba(0,0,0,.35)"); }
-    E(ctx, "rgba(0,0,0,.25)", 700, 786, 56, 7); poly(ctx, "#b8782e", [[652, 742], [748, 742], [730, 774], [670, 774]], "#6a4014"); E(ctx, "#d9a24a", 700, 742, 52, 12); E(ctx, "#3a2a22", 700, 742, 42, 9); for (let i = 0; i < 8; i++) E(ctx, `rgba(255,${110 + i * 14},40,${0.6 + 0.35 * flicker(t, i)})`, 670 + i * 8.6, 741 + (i % 2) * 3, 5, 3); for (const x of [670, 730]) R(ctx, "#8a5a1e", x - 4, 772, 8, 14);
-    if (!asleep) { // alçak sehpa: şerbet sürahisi, meyve tabağı
-    E(ctx, "rgba(0,0,0,.25)", 930, 786, 74, 7); for (const x of [884, 930, 976]) R(ctx, "#5a3420", x - 6, 748, 12, 36); R(ctx, "#6a4026", 862, 736, 136, 14, "#3a2010"); for (let i = 0; i < 9; i++) poly(ctx, "#f0e8d8", [[872 + i * 14.6, 743], [876 + i * 14.6, 739], [880 + i * 14.6, 743], [876 + i * 14.6, 747]]);
-    ctx.fillStyle = "#2a6fa0"; ctx.beginPath(); ctx.moveTo(888, 736); ctx.quadraticCurveTo(872, 712, 890, 702); ctx.lineTo(891, 688); ctx.lineTo(903, 688); ctx.lineTo(904, 702); ctx.quadraticCurveTo(922, 712, 906, 736); ctx.fill(); for (const y of [712, 722]) E(ctx, "#f4efe4", 897, y, 4, 3); E(ctx, "#f4efe4", 954, 732, 30, 7); for (const [a, b, q] of [[936, 724, "#c8322a"], [952, 721, "#d8862e"], [968, 724, "#8a9a3a"], [945, 714, "#d8a040"], [960, 713, "#c8322a"]]) E(ctx, q, a, b, 8, 7.5); }
-    E(ctx, "#b8683a", 1100, 712, 34, 10); ctx.fillStyle = "#c97a4a"; ctx.beginPath(); ctx.ellipse(1100, 690, 12, 18, 0, 0, TAU); ctx.fill(); R(ctx, "#a85a2e", 1095, 664, 10, 12);
-    R(ctx, "#5a2c18", 40, 690, 150, 86, "#2a1408"); R(ctx, "#6a3820", 34, 680, 162, 16, "#2a1408"); R(ctx, "#c9a24a", 104, 706, 22, 26, "#8a6a2a"); for (let i = 0; i < 6; i++) poly(ctx, "rgba(240,236,226,.85)", [[56 + i * 24, 746], [63 + i * 24, 754], [56 + i * 24, 762], [49 + i * 24, 754]]);
-  }
-  if (!asleep && !c.o.empty) me(ctx, 300, 662, 200, t, { cushion: "#7a1f2b" });   // sedirde sen
-};
-// Duvardaki harita: babanın hediyesi. Kütahya'da yanıp sönen bir işaret, Zigetvar'a akan yol, Akdeniz'de bir kadırga.
-function wallMap(ctx, x, y, w, h, t) {
-  const X = u => x + u * w, Y = v => y + v * h;
-  ctx.save();
-  R(ctx, "rgba(30,16,8,.35)", x + 8, y + 12, w, h);
-  R(ctx, "#e9d9b0", x, y, w, h);
-  // denizler
-  const sea = "#8fb3c0";
-  E(ctx, sea, X(.66), Y(.27), w * .2, h * .085);
-  poly(ctx, sea, [[0, .72], [.25, .66], [.42, .72], [.5, .62], [.58, .66], [.7, .64], [.85, .7], [1, .68], [1, 1], [0, 1]].map(([u, v]) => [X(u), Y(v)]));
-  poly(ctx, sea, [[.42, .72], [.44, .5], [.5, .46], [.52, .58], [.5, .62]].map(([u, v]) => [X(u), Y(v)]));
-  poly(ctx, sea, [[.1, .7], [.05, .42], [.12, .43], [.2, .67]].map(([u, v]) => [X(u), Y(v)]));
-  // Âl-i Osman'ın memleketleri
-  ctx.globalAlpha = .22;
-  poly(ctx, "#a8222e", [[.15, .2], [.4, .14], [.52, .3], [.98, .36], [.98, .64], [.58, .66], [.5, .62], [.2, .66]].map(([u, v]) => [X(u), Y(v)]));
-  ctx.globalAlpha = 1;
-  // dalgacıklar
-  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5;
-  for (let i = 0; i < 6; i++) { const u = .1 + i * .15, v = .84 + (i % 2) * .06, o = Math.sin(t * 1.5 + i) * 3; ctx.beginPath(); ctx.moveTo(X(u) + o, Y(v)); ctx.quadraticCurveTo(X(u) + 7 + o, Y(v) - 5, X(u) + 14 + o, Y(v)); ctx.stroke(); }
-  // yol: Kütahya → İstanbul → Zigetvar, akan kesik çizgi
-  const KU = [X(.58), Y(.52)], IS = [X(.52), Y(.42)], ZI = [X(.18), Y(.26)];
-  ctx.setLineDash([7, 7]); ctx.lineDashOffset = -t * 18; ctx.strokeStyle = "#7a1f2b"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(...KU); ctx.lineTo(...IS); ctx.quadraticCurveTo(X(.34), Y(.24), ...ZI); ctx.stroke(); ctx.setLineDash([]);
-  // şehirler
-  for (const [px, py] of [IS, ZI, [X(.95), Y(.55)]]) { E(ctx, "#5a2a1a", px, py, 4.5, 4.5); }
-  const pulse = (Math.sin(t * 3) + 1) / 2;
-  ctx.strokeStyle = `rgba(176,34,46,${0.8 - pulse * .6})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(...KU, 7 + pulse * 10, 0, TAU); ctx.stroke();
-  E(ctx, "#b0222e", KU[0], KU[1], 6, 6); E(ctx, "#f6e2a0", KU[0], KU[1], 2.5, 2.5);
-  // Zigetvar'da dalgalanan sancak
-  R(ctx, "#4a2c18", ZI[0] - 1, ZI[1] - 22, 2, 22); poly(ctx, "#b0222e", [[ZI[0] + 1, ZI[1] - 22], [ZI[0] + 16 + Math.sin(t * 4) * 2, ZI[1] - 18], [ZI[0] + 1, ZI[1] - 13]]);
-  // kadırga
-  const sx = X(.12 + ((t * .02) % .76)), sy = Y(.8) + Math.sin(t * 2) * 1.5;
-  poly(ctx, "#5a3a20", [[sx - 12, sy], [sx + 12, sy], [sx + 8, sy + 5], [sx - 8, sy + 5]]); R(ctx, "#4a2c18", sx - 1, sy - 16, 2, 16); poly(ctx, "#f3ead6", [[sx + 1, sy - 15], [sx + 10, sy - 6], [sx + 1, sy - 4]]);
-  // pusula
-  const cx = X(.86), cy = Y(.12);
-  ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, TAU); ctx.stroke();
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * .8) * .25); poly(ctx, "#b0222e", [[0, -14], [4, 0], [-4, 0]]); poly(ctx, "#5a3a20", [[0, 14], [4, 0], [-4, 0]]); ctx.restore();
-  // yazılar
-  ctx.fillStyle = "#4a2414"; ctx.font = "italic 600 15px 'Cormorant Garamond', Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText(_t("Kütahya"), KU[0] + 4, KU[1] + 22); ctx.fillText(_t("İstanbul"), IS[0] - 2, IS[1] - 10); ctx.fillText(_t("Zigetvar"), ZI[0] + 6, ZI[1] + 18);
-  ctx.font = "600 13px 'Cormorant Garamond', Georgia, serif"; ctx.fillStyle = "rgba(40,60,80,.8)"; ctx.fillText(_t("Bahr-i Sefid"), X(.3), Y(.92)); ctx.fillText(_t("Karadeniz"), X(.66), Y(.28));
-  // çerçeve ve çubuklar
-  ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 3; ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
-  R(ctx, "#5a3a1a", x - 14, y - 12, w + 28, 14); R(ctx, "#5a3a1a", x - 14, y + h - 2, w + 28, 14);
-  for (const ex of [x - 18, x + w + 10]) { E(ctx, "#c9a24a", ex + 4, y - 5, 7, 9); E(ctx, "#c9a24a", ex + 4, y + h + 5, 7, 9); }
-  // kandil ışığı titreşimi
-  ctx.fillStyle = `rgba(255,210,140,${0.05 + Math.sin(t * 7) * 0.02})`; ctx.fillRect(x, y, w, h);
-  ctx.restore();
-}
 SC.okmeydani = c => {
   const { ctx, t, m } = c;
   sky(ctx, m, 0, 0, VW, 470, t);
@@ -662,15 +566,6 @@ function windowArch(ctx, c, x0, x1, top, bot) {
   hills(ctx, "#7c9a5a", x0, bot - 30, x1 - x0, 12, 1, 0, bot); ctx.restore();
   ctx.beginPath(); archPath(ctx, x0, x1, top, top + (x1 - x0) * 0.55, bot); ctx.closePath(); ctx.strokeStyle = "#6a4026"; ctx.lineWidth = 10; ctx.stroke();
   ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo((x0 + x1) / 2, top); ctx.lineTo((x0 + x1) / 2, bot); ctx.stroke();
-}
-// Pencereden Kütahya: yamaca yaslanmış ahşap evler, bir cami kubbesi ve minaresi, selviler.
-function cityView(c) {
-  const { ctx, m, t } = c, lit = c.day < 0.45;
-  sky(ctx, m, 0, 0, VW, 560, t);
-  hills(ctx, SEAS.snowy ? "#c8d2dc" : "#93a6b0", 0, 300, VW, 40, 1.2);
-  hills(ctx, SEAS.snowy ? "#dfe6ea" : "#8aa070", 0, 360, VW, 30, 2.1, 0, 800);
-  mosque(ctx, 690, 330, 130, t);
-  if (hooks.mahalle) hooks.mahalle(ctx, { ...c, day: lit ? 0.2 : 1 }, 340, 860, 318, 520, 46, 92, (x, y, w) => y < 350 && x > 610 && x < 800);
 }
 function sedirSeat(ctx, t, x0, x1, FL = 566) {
     R(ctx, "#7a1f2b", x0, FL - 66, x1 - x0, 66, "#4a0a14");
@@ -857,7 +752,7 @@ addScenes(SC, H);
 const INDOOR_EXTRA = new Set();
 // sahne2.js için: eski çizim (genişletmek üzere) ve ortak parçalar
 export const scene = id => SC[id];
-export const PARTS = { grassC, snowC, wallCren, sedirSeat, rahle, cityView };
+export const PARTS = { grassC, snowC, wallCren, sedirSeat, rahle };
 export function addFlat(id, f, fy = 0.5, indoor = false) { SC[id] = f; DEF_FY[id] = fy; if (indoor) INDOOR_EXTRA.add(id); }
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt)
 const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ahir: 0.75, sofra: 0.9, anne: 0.9, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
@@ -889,7 +784,7 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   c.ben();
   if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);
   if (id !== "ruya" && id !== "masa") { if (day < 0.78) (GECE_KANDIL[id] || []).forEach(([x, y, r]) => { kandil(ctx, x, y); c.lamps.push([x, y, r]); });
-    gece(ctx, day, indoor); isikSer(ctx, c.lamps, day); geceCani(ctx, c, id, indoor, { oda: [410, 790, 110, 260, 540], yatak: [410, 790, 110, 260, 540], avlu: [278, 922, 106, 262, 800], okmeydani: [348, 1200, -400, -300, 800] }[id]); }
+    gece(ctx, day, indoor); isikSer(ctx, c.lamps, day); geceCani(ctx, c, id, indoor, KEMER[id]); }
   CAMLAR.q = null;
   SON.id = id; SON.M = M;
   c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));

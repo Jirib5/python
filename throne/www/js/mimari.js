@@ -268,7 +268,9 @@ export function agac(c, x, y, h, mv = "", toh = 1) {   // çınar: kalın çatal
   if (mv === "kis") { ciplakDal(c, x, y, h, kab, toh); return; }
   const T = mv === "guz" ? ["#7a4a20", "#b8702c", "#dca044"] : ["#2f5230", "#4c7a3c", "#83a858"], m = c.getTransform(), px = h * (Math.hypot(m.a, m.b) || 1);
   if (px > 150) { iriTac(c, x, y - h * 0.66, R, T, px, toh); return; }   // yakında: küme küme, küçük yapraklı taç
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 30; i++) { const a = rs(i * 3 + toh + k * 50) * TAU, q = Math.sqrt(rs(i * 5 + toh + k * 90)), X = x + Math.cos(a) * q * R * (1.12 - k * 0.12) - k * R * 0.07, Y = y - h * 0.66 + Math.sin(a) * q * R * (0.82 - k * 0.1) - k * R * 0.12; oval(c, kat(T[k], T[Math.min(2, k + 1)], rs(i + k) * 0.4), X, Y, R * (0.26 - k * 0.06), R * (0.19 - k * 0.05), rs(i) * 2); }
+  // uzakta: beş altı kümeden oluşan taç; kümelerin altı koyu, ışık sol üstten vurur, ağaçtan ağaca ton değişir
+  const ton = r => kat(r, mv === "guz" ? "#8f6a2c" : ["#5f7434", "#3d5f3c", "#7d8a46"][Math.abs(Math.floor(toh)) % 3], 0.12 + rs(toh + 3) * 0.34), sik = px > 40, n = sik ? 17 : 7, e = sik ? 0.115 : 0.17;
+  for (let k = 0; k < 7; k++) { const q = k / 7 * TAU + rs(toh) * 3, m = k ? 0.56 : 0, X = x + Math.cos(q) * R * m * 1.06, Y = y - h * 0.66 + Math.sin(q) * R * m * 0.74, r = R * (k ? 0.42 + rs(k + toh) * 0.12 : 0.56); oval(c, koyu(ton(T[0]), 0.22), X + r * 0.06, Y + r * 0.12, r, r * 0.86); for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) { const a = rs(i * 3 + toh + k * 50 + j * 17) * TAU, u = Math.sqrt(rs(i * 5 + toh + k * 90 + j * 31)) * (1 - j * 0.16); oval(c, kat(ton(T[j]), T[Math.min(2, j + 1)], rs(i + k + j) * 0.4), X + Math.cos(a) * u * r * 0.98 - j * r * 0.1, Y + Math.sin(a) * u * r * 0.84 - j * r * 0.16, R * e * (1 - j * 0.16), R * e * 0.76 * (1 - j * 0.16), rs(i) * 2); } }
 }
 // yakından ağaç tacı: on beş yaprak kümesi; her kümenin altı gölgede, üst solu ışıkta. px: ağacın ekrandaki boyu
 function iriTac(c, x, y, R, T, px, toh) {

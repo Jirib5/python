@@ -1,11 +1,10 @@
 // Zenginleştirilmiş sade mekânlar (1.16): okmeydanı, talim, yatak odası, selamlık, ders, ahır, yazı masası, ulak avlusu,
 // ve sofradaki yemekler. flat.js'teki eski hâllerinin yerine geçer; aynı 1200×800'lük sanal sahneyi kullanır.
 import { siradan } from "./atcins.js";
-import { _t } from "./i18n.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
 import { hat } from "./hat.js";
-import { ME, YARD_TALK, SAHNE } from "./life.js";
+import { YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
 hooks.sini = (...a) => sini(...a);
@@ -118,23 +117,6 @@ addFlat("talim", c => {
   const sp = speaker(t, 1.7); person(ctx, 780, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 }); person(ctx, 838, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
   c.talk.push([YARD_TALK, [780, 430], [838, 430], 1.7]);
 }, 0.7);
-
-// ---------- yatak odası = gündüzki odan: aynı pencere, aynı harita, aynı niş; gündüz yüklüğe kaldırılan yatak pencerenin önüne serilir
-const odaScene = scene("oda");
-addFlat("yatak", c => {
-  const { ctx } = c;
-  odaScene({ ...c, o: { ...c.o, empty: true, asleep: true, room: true } });
-  // yatak: kalın iki döşek, işlemeli çarşaf eteği; saçaklı kilimin üstünde
-  E(ctx, "rgba(20,4,4,.35)", 560, 690, 350, 16);
-  R(ctx, "#7a1f2b", 226, 636, 668, 46, "#3a0a10"); for (let x = 236; x < 884; x += 46) { poly(ctx, "#c9a24a", [[x + 23, 640], [x + 40, 659], [x + 23, 678], [x + 6, 659]]); poly(ctx, "#2f4a6e", [[x + 23, 647], [x + 33, 659], [x + 23, 671], [x + 13, 659]]); }
-  const mat = (y, h, col, ln) => { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(236, y, 650, h, 14) : ctx.rect(236, y, 650, h); ctx.fill(); ctx.strokeStyle = ln; ctx.lineWidth = 2; ctx.stroke(); };
-  mat(598, 40, "#e4d6b4", "#b8a47a"); mat(560, 42, "#f6f0e2", "#c8b898"); for (let x = 250; x < 876; x += 26) { E(ctx, "#b8323a", x, 594, 3.4, 3.4); line(ctx, "#4a7a4a", 1.6, [x + 6, 594], [x + 20, 594]); }
-  ctx.fillStyle = "#8a2a3a"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(236, 478, 66, 96, 18) : ctx.rect(236, 478, 66, 96); ctx.fill(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 3; ctx.stroke(); E(ctx, "#c9a24a", 269, 526, 10, 16);
-  E(ctx, "#f9f4e8", 330, 550, 64, 23); ctx.strokeStyle = "#c8b898"; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = "#8ab0c8"; ctx.beginPath(); ctx.ellipse(330, 550, 53, 15, 0, 0, TAU); ctx.stroke();
-  // şamdan (mumu drawSleep söndürür), terlikler
-  E(ctx, "#a8843a", 100, 700, 30, 8); poly(ctx, "#c9a24a", [[90, 698], [110, 698], [104, 640], [96, 640]], "#8a6a2a"); E(ctx, "#c9a24a", 100, 612, 16, 5); R(ctx, "#c9a24a", 96, 612, 8, 30); R(ctx, "#efe6d6", 95, 566, 10, 46);
-  for (const x of [560, 612]) { E(ctx, "#8a1f2b", x, 744, 34, 12); E(ctx, "#b8323a", x - 4, 741, 28, 9); E(ctx, "#e3c06a", x - 12, 739, 10, 5); }
-}, 0.9, true);
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri
 const babaScene = scene("baba");

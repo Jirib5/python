@@ -6,6 +6,7 @@ import { R, S, hooks } from "./state.js";
 import { $, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { SON, archPath } from "./flat.js";
+import { ODA, KILIC, MERCEK, MANGAL, haritaMercek } from "./sehzadeoda.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
 import { simgeSvg } from "./simge.js";
@@ -30,9 +31,9 @@ const camYolu = c => { c.beginPath(); archPath(c, 525, 675, 115, 203, 377); c.cl
 // yer → üç eşya: [x, y, yarıçap, ses, çizim(c, u saniye), söz]
 const Y = {
   oda: [
-    [335, 290, 78, "clang", (c, u) => { const v = k01(u / 0.4), a = (1 - v) * 1.2; for (const d of [-1, 1]) { c.save(); c.translate(335, 250); c.rotate(d * (0.62 + a * 0.6)); yol(c, "#eef4fa", [[-4, 26], [4, 26], [3, -108], [0, -122], [-3, -108]]); cizgi(c, "#c9a24a", 7, [[-13, 28], [13, 28]]); c.restore(); } if (u > 0.3) { isik(c, 335, 205, u - 0.3, 100, "255,250,220"); sacil(c, 335, 205, u - 0.3, 16, 170, KOR, 130); } }, () => _t("Dedenin kılıcı. Ağırlığı seni bekliyor.")],
-    [985, 290, 92, "step", (c, u) => { const P = [[985, 297], [968, 262], [930, 232], [905, 218], [871, 200]], v = k01(u / 1.9) * 4, i = Math.min(3, v | 0), q = v - i, x = P[i][0] + (P[i + 1][0] - P[i][0]) * q, y = P[i][1] + (P[i + 1][1] - P[i][1]) * q - Math.abs(Math.sin(u * 13)) * 9; cizgi(c, "#c0241c", 6, [...P.slice(0, i + 1), [x, y]]); isik(c, x, y, Math.min(1, u), 40); oval(c, "#5a3018", x, y - 8, 14, 7); oval(c, "#5a3018", x - 14, y - 15, 6, 5); oval(c, "#2f6b55", x + 1, y - 19, 6, 9); oval(c, "#f4f0e4", x + 1, y - 30, 6, 5); }, () => _t("Bu yoldan gidersen payitahta çıkarsın.")],
-    [700, 755, 74, "ates", (c, u) => { sacil(c, 700, 745, u, 30, 230, KOR, 60); isik(c, 700, 745, u, 170, "255,150,60"); }, () => _t("Mangalın altında yanık bir kâğıt var: \"...mührü sakla.\"")]],
+    [KILIC[0], KILIC[1] + 26, 84, "clang", (c, u) => { const v = k01(u / 0.4); ODA.kilic = (1 - v) * 0.72 + (u > 0.4 ? Math.sin((u - 0.4) * 46) * 0.05 * k01(1 - (u - 0.4) / 0.5) : 0); if (u > 0.3) { isik(c, KILIC[0], KILIC[1] - 4, u - 0.3, 90, "255,250,220"); sacil(c, KILIC[0], KILIC[1] - 4, u - 0.3, 16, 170, KOR, 130); } }, () => _t("Dedenin kılıcı. Ağırlığı seni bekliyor.")],
+    [MERCEK[0], MERCEK[1], 92, "step", (c, u) => haritaMercek(c, u), () => _t("Bu yoldan gidersen payitahta çıkarsın.")],
+    [MANGAL[0], MANGAL[1] - 34, 74, "ates", (c, u) => { sacil(c, MANGAL[0], MANGAL[1] - 56, u, 30, 230, KOR, 60); isik(c, MANGAL[0], MANGAL[1] - 56, u, 170, "255,150,60"); }, () => _t("Mangalın altında yanık bir kâğıt var: \"...mührü sakla.\"")]],
   ders: [
     [545, 185, 120, "page", (c, u) => { const v = k01(u / 1.3); isik(c, 440 + 220 * v, 185, Math.min(1, u), 90); c.save(); c.beginPath(); c.rect(436, 124, 220 * v, 124); c.clip(); c.globalAlpha = gir(u); cizgi(c, "#fff6c8", 7, [[478, 160], [474, 182], [480, 206]]); cizgi(c, "#fff6c8", 7, [[498, 162], [498, 208]]); cizgi(c, "#fff6c8", 7, [[519, 152], [519, 212]]); c.lineWidth = 7; c.beginPath(); c.moveTo(540, 190); c.bezierCurveTo(580, 260, 610, 130, 680, 196); c.stroke(); c.restore(); }, () => _t("Hoca der ki: kalem, kılıcın gidemediği yere gider.")],
     [907, 372, 46, "yel", (c, u) => { c.save(); c.beginPath(); c.arc(907, 368, 28, 0, TAU); c.clip(); c.fillStyle = "#3a7a9a"; c.fillRect(870, 330, 80, 80); const h = 22 * k01(2.4 - u) * u; for (let i = -1; i < 4; i++) { const x = 875 + ((i * 34 + h * 5) % 136 + 136) % 136 - 24; oval(c, "#d8a85a", x, 360 + (i % 2) * 14, 13, 10); } c.restore(); c.strokeStyle = "#fff2c0"; c.lineWidth = 4; c.beginPath(); c.arc(907, 368, 32, u * 5, u * 5 + 2); c.stroke(); }, () => _t("Piri Reis, dünyanın öbür ucunu da çizmişti.")],
