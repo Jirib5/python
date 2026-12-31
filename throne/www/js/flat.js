@@ -189,7 +189,7 @@ function veil(ctx, day, max) { const a = (1 - day) * max; if (a > 0.01) R(ctx, `
 // gece: gri perde yerine renkleri koyulaştıran çarpma; içeride sıcak, dışarıda ay mavisi. Gün batarken (w) içerisi kehribar, dışarısı gül kızılı. Kandiller renkleri geri getirir.
 function gece(ctx, day, ic) {
   const a = (1 - day) * 0.92; if (a < 0.01) return; const w = 4 * day * (1 - day), S = ic ? [226, 140, 72] : [214, 128, 122], K = (ic ? [92, 80, 112] : [74, 88, 150]).map((v, i) => v + (S[i] - v) * w), f = v => Math.round(255 - (255 - v) * a);
-  ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = `rgb(${K.map(f).join()})`; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = `rgb(${K.map(f).join()})`; ctx.fillRect(-300, -300, VW + 600, VH + 600); ctx.restore();
 }
 function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   const a = 1 - day; if (a < 0.1) return; ctx.save(); ctx.globalCompositeOperation = "soft-light";
@@ -479,26 +479,6 @@ SC.okmeydani = c => {
   if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 90, 3, 9, t);
   if (c.awake && !c.o.quiet) { person(ctx, 270, 500, 64, { act: "talk", t, robe: "#5a2a2a", hat: "bork" }); person(ctx, 300, 502, 64, { act: "stand", t, dir: -1, robe: "#2f4a6e" }); }
 };
-SC.ahir = c => {
-  const { ctx, t } = c;
-  R(ctx, "#8a5a34", 0, 0, VW, 560);
-  ctx.strokeStyle = "rgba(60,36,18,.35)"; ctx.lineWidth = 2; for (let x = 0; x < VW; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke(); }
-  R(ctx, "#5a3a20", 0, 60, VW, 36);
-  // pencere ve içeri düşen ışık
-  ctx.save(); ctx.beginPath(); ctx.rect(960, 140, 180, 160); ctx.clip(); sky(ctx, c.m, 960, 140, 180, 160, t); R(ctx, "#7c9a5a", 960, 260, 180, 40); ctx.restore();
-  ctx.strokeStyle = "#4a2c18"; ctx.lineWidth = 10; ctx.strokeRect(960, 140, 180, 160); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1050, 140); ctx.lineTo(1050, 300); ctx.moveTo(960, 220); ctx.lineTo(1140, 220); ctx.stroke();
-  R(ctx, "#5a3a20", 220, 0, 30, 640); R(ctx, "#5a3a20", 900, 0, 30, 640);
-  if (!c.o.more) R(ctx, "#6a4426", 300, 230, 200, 70, "#3a2414"); if (!c.o.more) for (let i = 0; i < 10; i++) { ctx.strokeStyle = "#d9b860"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(310 + i * 19, 232); ctx.lineTo(304 + i * 19 + Math.sin(t + i) * 2, 212); ctx.stroke(); }
-  if (c.o.more) c.o.more();
-  R(ctx, "#c9a65a", 0, 560, VW, 240);
-  for (let i = 0; i < 40; i++) { ctx.strokeStyle = "rgba(150,110,40,.5)"; ctx.lineWidth = 2; const x = rnd(i) * VW, y = 580 + rnd(i + 40) * 210; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y - 4); ctx.stroke(); }
-  R(ctx, "#d9b860", 960, 600, 200, 100, "#a8883a"); R(ctx, "#d9b860", 990, 540, 150, 62, "#a8883a");
-  R(ctx, "#5a3a20", 1040, 400, 12, 160); poly(ctx, "#7a1f2b", [[1000, 420], [1092, 420], [1080, 480], [1012, 480]]); R(ctx, "#E8C27A", 1012, 474, 68, 4);
-  ctx.fillStyle = "rgba(255,236,180,.13)"; ctx.beginPath(); ctx.moveTo(960, 140); ctx.lineTo(1140, 300); ctx.lineTo(820, 790); ctx.lineTo(520, 790); ctx.closePath(); ctx.fill();
-  for (let i = 0; i < 16; i++) { const k = (t * 0.05 + rnd(i)) % 1; E(ctx, `rgba(255,236,180,${0.6 * Math.sin(k * Math.PI)})`, 700 + rnd(i + 3) * 280 + Math.sin(t + i) * 10, 760 - k * 560, 2, 2); }
-  flatHorse(ctx, 560, 690, 420, t, { saddle: c.o.saddled, eat: c.o.eat, ...(c.o.horse || {}) });
-  if (c.awake && !c.o.quiet) { const v = t * 0.04; person(ctx, ping(v, 80, 300), 792, 290, { kim: "seyis", act: "carry", t, dir: pdir(v), amp: pamp(v), robe: "#5a4a34", skin: "#b87c52", hat: "sarik", yuk: "cuval", item: "#d9b860", beard: "#4a3422", beardLen: 0.6 }); }
-};
 SC.ruya = c => {
   const { ctx, t } = c;
   const g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#2a0a14"); g.addColorStop(0.6, "#9a3a24"); g.addColorStop(1, "#e08a44");
@@ -548,7 +528,7 @@ export const scene = id => SC[id];
 export const PARTS = { grassC, snowC, wallCren };
 export function addFlat(id, f, fy = 0.5, indoor = false) { SC[id] = f; DEF_FY[id] = fy; if (indoor) INDOOR_EXTRA.add(id); }
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt); saate göre değişiyorsa işlev (dakika) => oran
-const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ahir: 0.75, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
+const DEF_FY = { bahce: 0.85, talim: 0.7, avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
 export const hasFlat = id => !!SC[id];
 export const flatIds = () => Object.keys(SC);
 

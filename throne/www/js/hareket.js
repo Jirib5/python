@@ -1,6 +1,7 @@
 // Hareketli sahneler (1.16): kapıdan çıkış, koşu, at gezintisi, hediye, tımar ve yatağa uzanma.
 // Hepsinde sen ve karşındaki, öteki sahnelerdeki insanlarla aynı çizimle görünürsünüz.
 import { B as AVLU_B } from "./sehzadeavlu.js";
+import { tekne } from "./sehzadeahir.js";
 import { CINS } from "./atcins.js";
 import { VEZIR } from "./basliklar.js";
 import { _t } from "./i18n.js";
@@ -112,18 +113,20 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
 
 // ---------- tımar: atın yanında durur, kaşağıyı sağrısında, fırçayı boynunda gezdirirsin; sonra yem kovası
 function grooming(ctx, w, h, m, t, look, ex = {}) {
-  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, cins: ex.horse.cins, tack: {} } : null });
+  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, kir: 0.85 * (1 - clamp01(t / 6)), horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, cins: ex.horse.cins, tack: {} } : null });
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-  const mv = ease((t - 3.6) / 0.9), S = 400, px = lerp(400, 645, mv), py = 764, k = (Math.sin(t * 3.4) + 1) / 2, walking = mv > 0 && mv < 1;
+  const mv = ease((t - 3.6) / 0.9), S = 400, px = lerp(400, 645, mv) + 67 * fed, py = 764, k = (Math.sin(t * 3.4) + 1) / 2, walking = (mv > 0 && mv < 1) || (fed > 0 && fed < 1);
   const a = [lerp(478, 560, k), lerp(408, 432, k)], b = [lerp(735, 772, k), lerp(372, 338, k)], bx = lerp(a[0], b[0], mv), by = lerp(a[1], b[1], mv);
   if (fed <= 0) for (let i = 0; i < 5; i++) E(ctx, `rgba(255,250,235,${0.2 * (1 - i / 5)})`, bx - i * 8 * Math.cos(t * 3.4), by, 26, 9);
-  person(ctx, px, py, S, { ...ME, act: walking ? "walk" : "stand", t, dir: 1, armTo: fed > 0 ? [0.3, -0.5] : [(bx - px) / S, (by - py) / S], look: 0.8 });
+  person(ctx, px, py, S, { ...ME, act: walking ? "walk" : "stand", t, dir: 1, armTo: fed > 0 ? [lerp(0.2, 0.352, fed), -0.52] : [(bx - px) / S, (by - py) / S], backTo: fed > 0 ? [lerp(0.06, 0.268, fed), -0.565] : undefined, look: 0.8 });
   const ox = walking ? 0.08 : KOL.x, dx = bx - px - S * ox, dy = by - py - S * KOL.y, d = Math.hypot(dx, dy), mx = S * (KOL.ust + KOL.on) * 0.985, hx = d > mx ? px + S * ox + dx * mx / d : bx, hy = d > mx ? py + S * KOL.y + dy * mx / d : by;
   if (fed <= 0) {
     ctx.save(); ctx.translate(hx + 12, hy - 4); ctx.rotate(-0.35 + (k - 0.5) * 0.35); ctx.fillStyle = "#7a4a26"; ctx.fillRect(-24, -8, 48, 15); ctx.fillStyle = "#5a3218"; ctx.fillRect(-24, 3, 48, 4); ctx.fillStyle = mv < 0.5 ? "#aeb4ba" : "#e8d8a8"; for (let i = 0; i < 9; i++) ctx.fillRect(-22 + i * 5.2, -17, 2.4, 9); ctx.restore(); drawHand(ctx, hx, hy, -0.7, S * 0.088, "fist", { skin: ME.skin, side: 1 });
     for (let i = 0; i < 10; i++) { const q = (t * 1.2 + rnd(i)) % 1; E(ctx, `rgba(225,200,155,${0.65 * (1 - q)})`, hx + 12 + (rnd(i + 2) - 0.5) * 54, hy + q * 90, 2 + q * 3, 2 + q * 3); }
   } else {
-    const q = fed, kx = 862, ky = 712; ctx.globalAlpha = q; ctx.fillStyle = "#7a5230"; ctx.beginPath(); ctx.moveTo(kx - 48, ky - 72); ctx.lineTo(kx + 48, ky - 72); ctx.lineTo(kx + 38, ky); ctx.lineTo(kx - 38, ky); ctx.fill(); for (const y of [ky - 58, ky - 16]) R(ctx, "#4a4a4e", kx - 46, y, 92, 5); E(ctx, "#4a2c18", kx, ky - 72, 48, 11); E(ctx, ex.oats ? "#d9b860" : "#b8a050", kx, ky - 73, 42, 9); ctx.globalAlpha = 1;
+    // yem kovasını iki eliyle atın ağzına tutar
+    const kx = px + S * lerp(0.2, 0.352, fed) + 26, ky = py - S * 0.505; ctx.globalAlpha = clamp01(fed * 3); tekne(ctx, kx, ky, 46, 74, ex.oats ? "#d9b860" : "#b09a4c", false); ctx.globalAlpha = 1;
+    if (fed >= 1) for (const [x, y, a] of [[px + S * 0.352, py - S * 0.52, 0.35], [px + S * 0.268 + 6, py - S * 0.565, 0.1]]) drawHand(ctx, x, y, a, S * 0.08, "open", { skin: ME.skin, side: 1 });
   }
   ctx.restore();
   if (t > 7.6) { const [x, y] = M.P(880, 230); bubble(ctx, x, y, ex.oats ? _t("♥ Kişner!") : _t("Hıhh…"), clamp01((t - 7.6) / 0.5), Math.max(13, Math.min(w, h) * 0.045)); }

@@ -104,23 +104,6 @@ addFlat("talim", c => {
 }, 0.7);
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri
-// ---------- ahır: bölmelerde öteki atlar, eyerler, yem çuvalları, fener; seyis çalışır
-const ahirScene = scene("ahir");
-addFlat("ahir", c => {
-  const { ctx, t } = c, o = c.o;
-  ahirScene({ ...c, o: { ...o, more: () => {
-    // taş duvar etekliği, kemerli iki bölme ve içindeki atlar
-    R(ctx, "#b8a47e", 0, 430, 1200, 130); ctx.strokeStyle = "rgba(80,60,34,.45)"; ctx.lineWidth = 2; ctx.beginPath(); for (let r = 0; r < 4; r++) { ctx.moveTo(0, 430 + r * 33); ctx.lineTo(1200, 430 + r * 33); for (let x = (r % 2) * 40; x < 1200; x += 80) { ctx.moveTo(x, 430 + r * 33); ctx.lineTo(x, 463 + r * 33); } } ctx.stroke();
-    for (const [x0, no] of [[14, 2], [262, 3], [640, 1]]) { arch(ctx, "#2e1e12", x0, x0 + 200, 130, 210, 560, "#5a3a20", 12); ctx.save(); ctx.beginPath(); archPath(ctx, x0, x0 + 200, 130, 210, 560); ctx.clip(); R(ctx, "#8a6a34", x0, 500, 200, 60); flatHorse(ctx, x0 + 44, 556, 250, t + x0, siradan(no)); ctx.restore(); for (const y of [424, 476, 526]) R(ctx, "#6a4426", x0, y, 200, 14, "#3a2010"); }
-    // üst rafta eyerler, koşum takımları
-    for (let i = 0; i < 3; i++) { const x = 500 + i * 46; line(ctx, "#3a2010", 5, [x, 150], [x, 170]); ctx.strokeStyle = ["#7a2a1e", "#3a2414", "#8a5a2a"][i]; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, 214, 15, 44, 0, 0, TAU); ctx.stroke(); E(ctx, "#c9a24a", x, 258, 5, 5); }
-    line(ctx, "#3a2010", 3, [860, 96], [860, 150]); R(ctx, "#6a4a1a", 846, 150, 28, 40, "#2a1a0a"); E(ctx, `rgba(255,206,110,${0.7 + 0.3 * flicker(t)})`, 860, 171, 9, 13); c.lamps.push([860, 171, c.day < 0.5 ? 260 : 90]);
-    // yem çuvalları, su kovası, yaba, kaşağı rafı
-    for (const [x, col] of [[1096, "#d9b45a"], [1150, "#c8c08a"]]) { ctx.fillStyle = "#b89a68"; ctx.beginPath(); ctx.moveTo(x - 26, 612); ctx.quadraticCurveTo(x - 36, 560, x - 20, 540); ctx.lineTo(x + 20, 540); ctx.quadraticCurveTo(x + 36, 560, x + 26, 612); ctx.fill(); ctx.strokeStyle = "#7a6040"; ctx.lineWidth = 2; ctx.stroke(); E(ctx, "#a88a5a", x, 540, 23, 8); E(ctx, col, x, 537, 19, 7); }
-    line(ctx, "#7a5230", 7, [928, 600], [946, 380]); for (const k of [-10, 0, 10]) line(ctx, "#9aa0a8", 3, [946 + k, 380], [948 + k, 346]); line(ctx, "#9aa0a8", 3, [936, 380], [956, 380]);
-  } } });
-}, 0.75, true);
-
 // ---------- yazı masası: işlemeli örtü, hokka takımı, mühür, kum kabı, mum
 const masaScene = scene("masa");
 addFlat("masa", c => {

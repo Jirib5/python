@@ -20,16 +20,18 @@ export const isik = (c, x, y, r, rgb, a) => { const g = c.createRadialGradient(x
 export const kirp = (c, yol, f) => { c.save(); yol(); c.clip(); f(); c.restore(); };
 const kutuYol = (c, x, y, w, h, r = 0) => { c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 
-// ---------- duran resim: tuvalin o anki büyütmesinde bir kez boyanır; en son kullanılan beşi saklanır
-const SAKLI = new Map(); hatSonra(() => SAKLI.clear());
+// ---------- duran resim: tuvalin o anki büyütmesinde bir kez boyanır, sonra basılır
+// Kamera yaklaşırken (film, tımar oyunu) her karede yeniden boyanmaz: eldeki resim büyütülür, kamera durunca keskini boyanır
+const SAKLI = new Map(), ISTEK = new Map(); hatSonra(() => SAKLI.clear());
 export function sabit(c, ad, W, H, ciz) {
-  const m = c.getTransform(), q = Math.min(Math.hypot(m.a, m.b) || 1, 2600 / W), an = ad + "|" + Math.round(q * 50); let cv = SAKLI.get(an);
-  if (cv) { SAKLI.delete(an); SAKLI.set(an, cv); }
-  else {
-    for (const a of SAKLI.keys()) { if (SAKLI.size < 5) break; SAKLI.delete(a); }
-    cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(W * q)); cv.height = Math.max(1, Math.round(H * q)); const g = cv.getContext("2d"); g.scale(cv.width / W, cv.height / H); g.lineJoin = g.lineCap = "round"; ciz(g); SAKLI.set(an, cv);
-  }
-  c.drawImage(cv, 0, 0, W, H);
+  const m = c.getTransform(), q = Math.min(Math.hypot(m.a, m.b) || 1, 2600 / W), an = performance.now(), on = ISTEK.get(ad), oran = on && an - on.at < 300 ? Math.abs(on.q / q - 1) : 0; ISTEK.set(ad, { q, at: an });
+  let e = null, ea = ""; for (const [a, k] of SAKLI) if (k.ad === ad && k.W === W && (!e || Math.abs(k.q / q - 1) < Math.abs(e.q / q - 1))) { e = k; ea = a; }
+  if (!e || Math.abs(e.q / q - 1) > (oran > 0.003 && oran < 0.12 ? 0.7 : oran > 0 ? 0.04 : 0.012)) {
+    let top = 0; for (const k of SAKLI.values()) top += k.cv.width * k.cv.height;
+    for (const [a, k] of SAKLI) if (an - k.son > 150 && (k.ad === ad || SAKLI.size > 9 || top > 3e7)) { SAKLI.delete(a); top -= k.cv.width * k.cv.height; }
+    const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(W * q)); cv.height = Math.max(1, Math.round(H * q)); const g = cv.getContext("2d"); g.scale(cv.width / W, cv.height / H); g.lineJoin = g.lineCap = "round"; ciz(g); e = { ad, W, q, cv }; ea = `${ad}|${W}|${q}`;
+  } else SAKLI.delete(ea);
+  e.son = an; SAKLI.set(ea, e); c.drawImage(e.cv, 0, 0, W, H);
 }
 // ---------- derinlik: düz boyanan yüzey ince şeritlerle yamuğa oturur; uzaktaki parça gerçek oranla sıkışır
 const yuzey = (c, en, boy, yuk, ciz) => { const k = Math.hypot(c.getTransform().a, c.getTransform().b) || 1, q = Math.min(k * yuk / boy, 3000 / en, 3000 / boy), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(en * q)); cv.height = Math.max(1, Math.round(boy * q)); const g = cv.getContext("2d"); g.scale(cv.width / en, cv.height / boy); g.lineJoin = g.lineCap = "round"; ciz(g, en, boy); return [cv, k]; };

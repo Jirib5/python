@@ -9,26 +9,27 @@ import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
 import { ek } from "./ek.js";
 import { birakilir } from "./birak.js";
-import { R } from "./state.js";
+import { R, dayIndex } from "./state.js";
 import { paint } from "./art.js";
 import { drawFlat } from "./flat.js";
 import { sound, sfx } from "./audio.js";
 import { azHareket, k01, yumusak } from "./canli.js";
+import { cinsOf } from "./atcins.js";
+import { ATYERI, lekeler, camur, toz, bacakKir } from "./atkir.js";
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 
-// Geniş ekranda ahırın iki yanı boş kalmasın: sahnenin kenarı aynalanır, köşeye doğru kararır
+// Ekran ahırdan genişse ya da uzunsa kenarlar boş kalmasın: sahnenin kenarı aynalanır, köşeye doğru kararır (duvar ile döşeme iki yanda 100 birim fazladan çizili)
 function yanlar(ctx, w, h, M) {
-  const d = ctx.getTransform().a || 1, sag = M.ox + 1200 * M.s, yan = (x0, g, dx) => {
-    if (g < 1) return; ctx.save(); ctx.translate(dx, 0); ctx.scale(-1, 1); ctx.drawImage(ctx.canvas, x0 * d, 0, g * d, h * d, -g, 0, g, h); ctx.restore();
-    const G = ctx.createLinearGradient(dx, 0, dx + g, 0); G.addColorStop(dx ? 0 : 1, "rgba(20,8,6,0)"); G.addColorStop(dx ? 1 : 0, "rgba(20,8,6,.6)"); ctx.fillStyle = G; ctx.fillRect(dx, 0, g, h);
-  };
-  const sol = Math.max(0, Math.ceil(M.ox)); yan(sol, Math.min(sol, 500 * M.s), 0); const g = Math.max(0, w - Math.floor(sag)); yan(Math.floor(sag) - g, g, Math.floor(sag));
+  const d = ctx.getTransform().a || 1, G = (x0, y0, x1, y1, a = 0.6) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, "rgba(20,8,6,0)"); g.addColorStop(1, `rgba(20,8,6,${a})`); return g; };
+  const PAY = 100 * M.s, sag = M.ox + 1200 * M.s + PAY, yan = (x0, g, dx) => { if (g < 1) return; ctx.save(); ctx.translate(dx, 0); ctx.scale(-1, 1); ctx.drawImage(ctx.canvas, x0 * d, 0, g * d, h * d, -g, 0, g, h); ctx.restore(); ctx.fillStyle = dx ? G(dx, 0, dx + g, 0) : G(g, 0, 0, 0); ctx.fillRect(dx, 0, g, h); };
+  const ust = M.oy, alt = M.oy + 800 * M.s, boy = (y0, g, dy) => { if (g < 1) return; ctx.save(); ctx.translate(0, dy); ctx.scale(1, -1); ctx.drawImage(ctx.canvas, 0, y0 * d, w * d, g * d, 0, -g, w, g); ctx.restore(); ctx.fillStyle = dy ? G(0, dy, 0, dy + g, 0.7) : G(0, g, 0, 0, 0.7); ctx.fillRect(0, dy, w, g); };
+  const sol = Math.max(0, Math.ceil(M.ox - PAY)); yan(sol, Math.min(sol, 500 * M.s), 0); const g = Math.max(0, w - Math.floor(sag)); yan(Math.floor(sag) - g, g, Math.floor(sag));
+  const u = Math.max(0, Math.ceil(ust)); boy(u, Math.min(u, 500 * M.s), 0); const e = Math.max(0, h - Math.floor(alt)); boy(Math.floor(alt) - e, e, Math.floor(alt));
 }
-// Atın sahnedeki yeri: flat.js SC.ahir → flatHorse(ctx, 560, 690, 420)
-const HX = 560, HY = 690, HS = 420;
+const { x: HX, y: HY, s: HS } = ATYERI;
 const BODY = { x: HX, y: HY - HS * 0.62, rx: HS * 0.52, ry: HS * 0.19 };
 const inBody = (x, y, k = 1) => ((x - BODY.x) / (BODY.rx * k)) ** 2 + ((y - BODY.y) / (BODY.ry * k)) ** 2 <= 1;
 const PIVOT = [HX + HS * 0.36, HY - HS * 0.7];
@@ -44,25 +45,10 @@ const STEPS = [
 ];
 
 const shade2 = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.round(v * k); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
-// Çamur sıçraması: girintili leke, aşağı süzülen damlalar, çevresinde serpinti; ovaladıkça küçülür
-function mud(ctx, x, y, r, sd, a) {
-  const q = 0.45 + 0.55 * a, n = 13, R0 = i => r * q * (0.72 + 0.36 * Math.abs(Math.sin(sd * 3.1 + i * 2.4)));
-  ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 0.8); ctx.globalAlpha = 0.35 + 0.6 * a;
-  const blob = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i <= n; i++) { const a0 = i / n * TAU, a1 = (i + 0.5) / n * TAU, p = R0(i % n) * k, c = R0(i % n) * k * 1.12; i ? ctx.quadraticCurveTo(Math.cos(a1 - TAU / n) * c, Math.sin(a1 - TAU / n) * c, Math.cos(a0) * p, Math.sin(a0) * p) : ctx.moveTo(p, 0); } ctx.fill(); };
-  for (const [dx, l] of [[-0.45, 0.9], [0.1, 1.35], [0.5, 0.7]]) { ctx.strokeStyle = "#5c4022"; ctx.lineCap = "round"; ctx.lineWidth = r * 0.2 * q; ctx.beginPath(); ctx.moveTo(dx * r, 0); ctx.lineTo(dx * r * 1.05, l * r * q * 1.3); ctx.stroke(); }
-  blob(1, "#5c4022"); blob(0.74, "#735230"); ctx.fillStyle = "rgba(170,136,88,.55)"; ctx.beginPath(); ctx.ellipse(-r * 0.22 * q, -r * 0.24 * q, r * 0.26 * q, r * 0.13 * q, -0.4, 0, TAU); ctx.fill();
-  ctx.fillStyle = "#5c4022"; for (let i = 0; i < 8; i++) { const b = sd + i * 2.1, d = r * (1.25 + (i % 3) * 0.28); ctx.beginPath(); ctx.arc(Math.cos(b) * d, Math.sin(b) * d, r * (0.06 + (i % 3) * 0.04), 0, TAU); ctx.fill(); }
-  ctx.restore();
-}
 export function groomHorse(cv, o = {}) {
   const { m = 600, horse = {}, name = _t("At"), bond = 30, onEvent = () => {} } = o;
-  // çamur: gövdede 6, bacaklarda 2 leke
-  const spots = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + Math.random() * 0.5, k = 0.35 + Math.random() * 0.45;
-    spots.push({ x: BODY.x + Math.cos(a) * BODY.rx * k, y: BODY.y + Math.sin(a) * BODY.ry * k * 0.9, r: 17 + Math.random() * 9, hp: 1, seed: Math.random() * 9 });
-  }
-  spots.push({ x: HX - HS * 0.36, y: HY - HS * 0.3, r: 13, hp: 1, seed: 3, leg: 1 }, { x: HX + HS * 0.39, y: HY - HS * 0.22, r: 13, hp: 1, seed: 7, leg: 1 });
+  // çamur: gövdede 6, bacaklarda 2 leke; ahırdaki atın o günkü lekeleriyle aynı (atkir.js)
+  const CN = cinsOf(horse.cins), gun = dayIndex(), spots = lekeler(gun).map(p => ({ X: p.x * HS, Y: p.y * HS, x: HX + p.x * HS * (CN.en || 1), y: HY + p.y * HS * (CN.yk || 1), r: p.r * HS, hp: 1, seed: p.seed, leg: p.leg }));
   // yele düğümleri (baş koordinatlarında)
   const knots = [[0.115, -0.3], [-0.01, -0.215], [-0.13, -0.12]].map(([x, y]) => ({ lx: HS * x, ly: HS * y, hp: 1 }));
   const hooves = [-0.36, 0.3, -0.27, 0.39].map(lx => ({ x: HX + HS * lx, y: HY - HS * 0.03, done: false, hold: 0 }));
@@ -200,9 +186,8 @@ export function groomHorse(cv, o = {}) {
 
     // tüyün üstünde kurumuş toz ve çamur (gövdenin siluetiyle kırpılır)
     const coatDirt = (c, hs) => {
-      const dull = cur() === "kasagi" ? 1 : cur() === "firca" ? 1 - st.shine : 0;
-      if (dull > 0) for (let i = 0; i < 420; i++) { const u = ((i * 0.6180339) % 1), v = ((i * 0.7548776) % 1), x = (-0.5 + u * 1.36) * hs, y = (-1.12 + v * 0.7) * hs; if (i % 9 === 0) { const g = c.createRadialGradient(x, y, 2, x, y, 46); g.addColorStop(0, `rgba(140,112,74,${0.3 * dull})`); g.addColorStop(1, "rgba(140,112,74,0)"); c.fillStyle = g; c.fillRect(x - 46, y - 46, 92, 92); } else { c.strokeStyle = `rgba(112,88,56,${0.4 * dull})`; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y + 3); c.stroke(); } }
-      if (st.step === 0) for (const p of spots) if (!p.leg && p.hp > 0) mud(c, p.x - HX, p.y - HY, p.r * 1.25, p.seed, clamp(p.hp, 0, 1));
+      toz(c, hs, cur() === "kasagi" ? 1 : cur() === "firca" ? 1 - st.shine : 0);
+      if (st.step === 0) for (const p of spots) if (!p.leg && p.hp > 0) camur(c, p.X, p.Y, p.r * 1.25, p.seed, clamp(p.hp, 0, 1));
     };
     function draw(ctx, w, h) {
       W = w; H = h;
@@ -215,9 +200,7 @@ export function groomHorse(cv, o = {}) {
       const zoom = Math.max(0.7, want / base) * st.kam.k, s = base * zoom;
       const ox = w / 2 - st.kam.x * s, oy = top + (h - top) / 2 - st.kam.y * s;
       const fx = Math.abs(w - 1200 * s) < 0.5 ? 0.5 : ox / (w - 1200 * s), fy = Math.abs(h - 800 * s) < 0.5 ? 0.5 : oy / (h - 800 * s);
-      // sahnenin dışında kalan yer: duvar ve saman
-      ctx.fillStyle = "#8a5a34"; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#c9a65a"; ctx.fillRect(0, oy + 560 * s, w, h);
+      ctx.fillStyle = "#4a3a28"; ctx.fillRect(0, 0, w, h);
       const t = st.t0 + st.t;
       M = drawFlat(ctx, w, h, m, "ahir", { zoom, fx, fy, t, quiet: true, noTalk: true, eat: -st.toss, horse: { ...horse, overlay: coatDirt } });
       if (!M) return;
@@ -230,7 +213,7 @@ export function groomHorse(cv, o = {}) {
         for (const [dx, r, k] of [[-BODY.rx * 0.42, BODY.rx * 0.42, 0.34], [BODY.rx * 0.3, BODY.rx * 0.5, 0.26]]) { const g = ctx.createRadialGradient(dx, 0, 4, dx, 0, r); g.addColorStop(0, `rgba(255,244,214,${k * gloss})`); g.addColorStop(1, "rgba(255,244,214,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(dx, 0, r, 0, TAU); ctx.fill(); }
         ctx.restore();
       }
-      if (st.step === 0) for (const p of spots) if (p.leg && p.hp > 0) mud(ctx, p.x, p.y, p.r, p.seed, clamp(p.hp, 0, 1));
+      if (st.step === 0) { const b = spots.filter(p => p.leg).map(p => clamp(p.hp, 0, 1)), o = (b[0] + b[1]) / 2; bacakKir(ctx, HX, HY, HS, gun, horse.cins, [o, o, ...b]); }
       // yele düğümleri
       for (const k of knots) {
         if (k.hp <= 0) continue;

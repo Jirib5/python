@@ -648,7 +648,7 @@ SCENES.ahir = () => {
   const sc = placeScene("ahir", {
     intro: () => {
       const b = S.w.horse.bond, hz = curHorse();
-      let t = YERSOZ.ahir() + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
+      let t = YERSOZ.ahir() + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + (S.w.horse.fed === dayIndex() ? _t(" Tüyleri tertemiz, pırıl pırıl.") : _t(" Üstü başı toz çamur; tımar bekliyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
       const today = racesToday();
       if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? "the " + r.name.replace(/^The /, "") : r.name.toLocaleLowerCase(LOC)).join(_t(" ve ")) + _t(". İkindi vakti başlar.\"");
       if (here("ferhad", "ahir")) t += _t("\n\nFerhad Ağa atların arasında; dizginleri, nalları tek tek yokluyor.");

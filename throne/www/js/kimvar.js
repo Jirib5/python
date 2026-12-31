@@ -21,7 +21,7 @@ const bak = {}, kk = id => bak[id] ||= kisi(LOOKS[id], id);   // portredeki kıy
 // Bir olay ya da hikâye için bekleyenler: (yer, dk) => ["kişi", …] (events.js ekler)
 hooks.bekleyen = hooks.bekleyen || [];
 
-const ZATEN = { baba: ["baba", "katip"], kutuphane: ["abdi"], avlu: ["muhafiz"] };   // kendi yerinde zaten çizilen
+const ZATEN = { baba: ["baba", "katip"], kutuphane: ["abdi"], avlu: ["muhafiz"], ahir: ["seyis"] };   // kendi yerinde zaten çizilen
 export function kimVar(yer, m = mod()) {
   if (!S || !S.w || !S.w.counters || tahtta()) return null;
   const da = id => placeAt(id, m) === yer, k = { bekleyen: [] };
@@ -111,7 +111,6 @@ const CIZ = {
     if (k.ferhad) person(ctx, 446, 652, 182, { ...kk("ferhad"), kim: "ferhad", act: "stand", t, dir: 1, seed: 4, armTo: [0.075, -0.6], backTo: [-0.03, -0.585] });   // kollarını kavuşturmuş, güreşenleri değil kılıçları izler
     if (k.bali) person(ctx, 926, 650, 176, { ...kk("bali"), kim: "bali", act: "stand", sword: true, t, dir: -1, seed: 9 });
   },
-  ahir(c, k) { if (k.ferhad) person(c.ctx, 930, 790, 310, { ...kk("ferhad"), kim: "ferhad", act: "talk", t: c.t, dir: -1, seed: 4 }); },
   kutuphane(c, k) {
     if (!k.hoca) return; const { ctx, t } = c;
     seated(ctx, 980, 706, 234, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); acikRahle(ctx, 866, 726, 138);

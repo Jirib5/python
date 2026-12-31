@@ -24,6 +24,7 @@ import "./sehzadeselam.js";
 import "./sehzadekitap.js";
 import "./sehzadehamam.js";
 import "./sehzadesifa.js";
+import "./sehzadeahir.js";
 import "./hareket.js";
 import "./ruya2.js";
 import { placeIntro } from "./placeintro.js";
