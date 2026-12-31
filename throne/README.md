@@ -1,4 +1,4 @@
-# Emperia
+# Empeira
 
 **Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
 
@@ -565,7 +565,7 @@
 
 - **Dört ayrı şehzade:** Korkud, Ahmed, Orhan ve Yakub'un yüzü, kaftanı, sarığı ve duruşu ayrı. Seçme ekranında, odalarda, küçük oyunlarda ve tahtta hep kendi görünüşüyle.
 - **Herkesin kendi sözü:** her şehzadenin bir huyu var. Olaylarda, sohbetlerde, sofrada, babanın huzurunda, taht kavgasında ve padişahlığın on üç kararında yalnız ona özgü bir cevap çıkar; öbür cevaplar da durur.
-- **Oyunun kendi simgeleri:** telefonun emojileri yerine Emperia'nın çizimleri.
+- **Oyunun kendi simgeleri:** telefonun emojileri yerine Empeira'nın çizimleri.
 - **Eski kelimeler:** noktalı altı çizili kelimeye dokununca kısa açıklaması çıkar. Tam liste Ayarlar'da ve padişahlık menüsünde.
 - **Geçmişe dön:** bir karara dönünce öteki cevaplardan hangisini vereceğini artık sen seçersin.
 - **Savaş:** kanattan dolanan düşman önce dümdüz gelmiyor, okun gösterdiği yoldan gidiyor.

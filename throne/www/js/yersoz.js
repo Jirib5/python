@@ -7,7 +7,7 @@ export const YERSOZ = {
   oda: () => sec([
     () => _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya'nın damları ve Ulu Cami görünüyor."),
     () => _t("Yatağın düzeltilmiş, ibriğin dolmuş. Pencerenin önünde dün okuduğun kitap yüzüstü kapanmış duruyor."),
-    () => _t("Dün bıraktığın kâğıt hâlâ masada. Duvardaki haritada Sigetvar'a giden yol parmak izinden parlamış."),
+    () => _t("Dün bıraktığın kâğıt hâlâ masada. Duvardaki haritada Zigetvar'a giden yol parmak izinden parlamış."),
     () => _t("Kalfa sedirin minderlerini yeni çevirmiş. Oda sessiz; bir tek mangalın külü hışırdıyor."),
     () => _t("Kalfa odana taze lavanta bırakmış. Ulu Cami'nin kubbesinden bir güvercin sürüsü kalkıyor."),
   ]),

@@ -5,7 +5,7 @@ Son güncelleme: 2026-12-27, sürüm 2.70.1 (funny-archimedes; lucid-dirac 2.66.
 
 ## 01 Hedef
 
-Emperia'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı Claude oturumu birlikte geliştiriyor:
+Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı Claude oturumu birlikte geliştiriyor:
 
 - Depo sahibi Jirib5'in oturumu `claude/funny-archimedes-x110pj` dalında çalışıyor (main'e açık PR #1).
 - İkinci oturum `claude/lucid-dirac-2gqgjf` dalında çalışıyor ve öbür dalın değişikliklerini düzenli olarak kendi dalına alıyor.
@@ -14,7 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
-- 2.70.1 (lucid-dirac): 2.70.1: ad Empeira → Emperia, yalnız oyuncunun gördüğü yerlerde. Kod içi adlar BİLEREK aynı kaldı, değiştirmeyin (kayıtlar kaybolur): throne_*, empeira_sonlar, empeira_sonlar_kisa, empeira_olcum, empeira_akici, empeira.kelime, empeira.dik, "Empeira Simge" yazı tipi, bulut yolu "empeira". Yeni metinlerde "Emperia" yazın.
+- 2.70.1 (lucid-dirac): 2.70.1: ad Empeira → Emperia, yalnız oyuncunun gördüğü yerlerde. (2.71.0'da kullanıcının isteğiyle yeniden **Empeira** oldu; ad artık her yerde Empeira yazılır.) Kod içi adlar BİLEREK aynı kaldı, değiştirmeyin (kayıtlar kaybolur): throne_*, empeira_sonlar, empeira_sonlar_kisa, empeira_olcum, empeira_akici, empeira.kelime, empeira.dik, "Empeira Simge" yazı tipi, bulut yolu "empeira". Yeni metinlerde "Emperia" yazın.
 - 2.70.0 (funny-archimedes): `cifttik.js` (main.js'te ilk import): 320 ms içindeki ikinci dokunuşu paralı düğmede ve yeni açılan katmanda keser. Kendiliğinden başlayan oyunlar `callout.js` `sahneBos(sc, f)` ile açılır (yeni oyun eklenince aynısını kullan; doğrudan `setTimeout` yazma). `dokun.js` `kenar` oda resmini dik ekranda tavana ve zemine uzatır. Dik tablet düzeni ve bildirim yerleri `oyunlar.css` sonunda; telefon çevrilince açık sekme main.js'te yeniden çizilir.
 - 2.69.1 (funny-archimedes): `birak.js`: `#art` üstünde oynanan her küçük oyun `birakilir(resolve, dur)` ile başlar, `closeScene` `oyunuBirak()` çağırır (yeni oyun eklenince aynısını kullan). `oyunlar.css` sonunda 1500px üstü için `--bz` büyütmesi; saltanata yeni sayfa kapsayıcısı eklenirse `:is(...)` listesine yaz. `osmFlag` üç hilal.
 - 2.69.0 (funny-archimedes): Taraf kurma (`taraf.js` beş güç `GUC`, emir kilitleri `KUDRET`, karşı taraf; `tarafsayfa.js` taht salonu sayfası; kayıt `g.court` içinde), İngilizcede cümle içi güç adı `icAd`. Giriş sesleri `giris.js` (`YER`, `SAYFA`; yeni yer ya da sayfa eklenince buraya bir satır), ses modelleri `kapises.js`. `akici.js` yavaş telefon kademesini üç gün hatırlar; ayakta duran kişiler `seyrek` ile az çizilir.

@@ -7,6 +7,7 @@ import { kutahya, mevsimAdi } from "./kutahya.js";
 import * as M from "./mimari.js";
 import { UF, mev } from "./icmekan.js";
 import { _t } from "./i18n.js";
+import { sira } from "./yersoz.js";
 import { birds } from "./life.js";
 import { uyuyan } from "./uyuyan.js";
 import { SEN } from "./sehzadeler.js";
@@ -24,7 +25,7 @@ export const ODA = { kilic: 0 };   // kılıçların açısına eklenen: dokunun
 export const KILIC = [272, 214], HARITA = { x: 822, y: 96, w: 216, h: 250 };
 
 // ---------- pencerenin dışı: gök, şehir, saray bahçesinin ağaç tepeleri, duman, kuşlar
-function disari(c, id) {
+function disari(c, id, kus) {
   const { ctx, m, t } = c, L = GOZLER[id], P = PENCERE[id], Y = id === "yatak"; ctx.save(); gozYol(ctx, L); ctx.clip();
   sky(ctx, m, Y ? 100 : 180, Y ? -60 : 0, Y ? 900 : 640, Y ? 640 : 540, t);
   if (c.day > 0.3) { birds(ctx, 380 + ((t * 16) % 520), Y ? 120 : 176, 5, Y ? 7 : 5, t); birds(ctx, 860 - ((t * 11 + 200) % 560), Y ? 170 : 206, 3, Y ? 6 : 4, t + 2, -1); }
@@ -32,7 +33,7 @@ function disari(c, id) {
   if (c.awake) for (const [x, y, s] of Y ? [[350, 330, 16], [560, 352, 18], [660, 318, 14]] : [[446, 372, 10], [566, 384, 12], [612, 356, 9]]) M.buhar(ctx, x, y, s * 3, t + x, "ak", 0.42, 5);
   const mv = mevsimAdi(), k = `odabahce|${id}|${mv}`; M.sabit(ctx, k, W, H, g => bahceUcu(g, id, mv === "kis" ? "kis" : mv === "guz" ? "guz" : ""));
   { const [k, X, Y] = BAHCE[id]; for (const [x, w, h] of [[434, 18, 170], [470, 13, 122], [772, 62, 100], [590, 8, 70]]) camOrt(ctx, X(x) - w * k, Y - h * k, w * k * 2, h * k); camOrt(ctx, X(404), Y - 32 * k, X(796) - X(404), 40 * k); }   // ağacın ve duvarın ardındaki pencere parlamaz
-  ctx.fillStyle = `rgba(255,246,222,${0.1 * c.day})`; ctx.fillRect(P[0], P[2], P[1] - P[0], P[4] - P[2]); ctx.restore();   // dışarıdaki gün ışığının pusu
+  if (kus && c.day > 0.2) suru(ctx, t); ctx.fillStyle = `rgba(255,246,222,${0.1 * c.day})`; ctx.fillRect(P[0], P[2], P[1] - P[0], P[4] - P[2]); ctx.restore();   // dışarıdaki gün ışığının pusu
 }
 const BAHCE = { yatak: [1.5, x => 600 + (x - 600) * 1.62, 448], oda: [1, x => x, 458] };   // büyüklük, x, y
 function bahceUcu(c, id, mv) {   // pencerenin dibinde görünen saray bahçesi: çınar tepesi, selviler, duvarın kiremidi
@@ -145,13 +146,19 @@ export function nis(g, x, y, w, h, r = "#5c3218") { g.fillStyle = koyu(r, 0.1); 
 export function kundekari(g, x, y, w, h, r = "#6b3a1e") {   // geçme tabla: göbekte yıldız, sedef ve yaldız çıtalar
   M.tahta(g, x, y, w, h, r, w / 3.2, { dik: 1, uzun: 1, toh: x }); g.strokeStyle = koyu(r, 0.5); g.lineWidth = 2; g.strokeRect(x + 2, y + 2, w - 4, h - 4); g.strokeStyle = "#caa04c"; g.lineWidth = 1; g.strokeRect(x + 5, y + 5, w - 10, h - 10); const X = x + w / 2, Y = y + h / 2, q = Math.min(w, h) * 0.3; for (const [k, f] of [[1, "#caa04c"], [0.9, koyu(r, 0.2)], [0.62, "#e8dcc0"], [0.54, koyu(r, 0.35)], [0.3, "#caa04c"]]) { g.fillStyle = f; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, z = q * k * (i % 2 ? 0.72 : 1); g[i ? "lineTo" : "moveTo"](X + Math.cos(a) * z, Y + Math.sin(a) * z); } g.closePath(); g.fill(); } if (h > w * 1.3) for (const d of [-1, 1]) { cokgen(g, "#e8dcc0", [[X, Y + d * h * 0.34 - 5], [X + 6, Y + d * h * 0.34], [X, Y + d * h * 0.34 + 5], [X - 6, Y + d * h * 0.34]]); }
 }
-function yanSol(g, e, b) {
+function yanSol(g, e, b, acik1) {
   M.siva(g, 0, 0, e, b, "#d8c497", 1.1, 3); kalem(g, 0, e, 0, 26); M.cini(g, 0, b - 188, 84, 188, 22, 1, 3); M.ciniBordur(g, 0, b - 200, 84, 12);
   nis(g, 20, b - 232, 44, 96); { const x = 42, y = b - 139; oval(g, "#6a4a18", x, y, 11, 3); kut(g, yatay(g, x - 2, x + 2, "#8a6222", "#ffe49a", "#8a6222"), x - 2, y - 24, 4, 24); g.fillStyle = yatay(g, x - 14, x + 16, "#8a6222", [0.4, "#ffe49a"], [1, "#7a5420"]); g.beginPath(); g.moveTo(x - 13, y - 31); g.quadraticCurveTo(x - 8, y - 21, x + 2, y - 22); g.quadraticCurveTo(x + 12, y - 23, x + 19, y - 33); g.lineTo(x + 6, y - 32); g.closePath(); g.fill(); }   // pirinç kandil
   // yüklük: tavana yakın taçlı, iki kat kapaklı
   const y0 = b - 276; M.tahta(g, 86, y0, e - 84, 276, "#5f341a", 24, { dik: 1, uzun: 1, toh: 7 }); kut(g, "#caa04c", 86, y0 + 4, e, 3); for (let x = 92; x < e; x += 13) cokgen(g, x % 2 ? "#8a5a30" : "#a87a44", [[x, y0], [x + 6.5, y0 - 13], [x + 13, y0]], "#caa04c", 0.8);
   for (const x of [92, 150]) { kundekari(g, x, y0 + 16, 54, 92); kundekari(g, x, y0 + 116, 54, 146); for (const y of [y0 + 66, y0 + 186]) { g.strokeStyle = "#e0b85c"; g.lineWidth = 1.8; g.beginPath(); g.arc(x < 100 ? x + 46 : x + 8, y, 4, 0, TAU); g.stroke(); } } kut(g, "rgba(12,4,2,.5)", 86, y0 + 108, e, 4);
+  if (acik1) yuklukAcik(g, 92, y0 + 116, 112, 146);
   kut(g, yatay(g, 80, 92, "rgba(16,6,2,.4)", "rgba(16,6,2,0)"), 78, y0, 14, 276);
+}
+function yuklukAcik(g, x, y, w, h) {   // kapağı açık yüklük: sabah toplanan döşek, üstünde yorgan ve yastıklar
+  kut(g, dusey(g, y, y + h, "#160905", "#3a1e10"), x, y, w, h); let Y = y + h - 4; for (const [k, r, d] of [[25, "#e9dfc8", 0], [22, "#c9b48a", 1], [21, "#8a2436", 2], [19, "#2c5a78", 3], [17, "#f3ecdc", 4]]) { Y -= k; g.fillStyle = dusey(g, Y, Y + k, acik(r, 0.24), [0.4, r], [1, koyu(r, 0.4)]); g.beginPath(); g.roundRect(x + 5 + d, Y, w - 10 - d * 2, k - 1.4, 8); g.fill(); g.strokeStyle = koyu(r, 0.45); g.lineWidth = 0.9; g.stroke(); if (d === 2 || d === 3) for (let i = 0; i < 6; i++) { const X = x + 18 + i * 15; cokgen(g, "#e2bc68", [[X, Y + k * 0.24], [X + 4.6, Y + k * 0.48], [X, Y + k * 0.72], [X - 4.6, Y + k * 0.48]]); } else for (let i = 0; i < 9; i++) cizgi(g, "rgba(90,60,30,.2)", 0.9, [x + 14 + i * 10.6, Y + 3], [x + 14 + i * 10.6, Y + k - 4]); }
+  for (const d of [0, 1]) M.yastik(g, x + 14 + d * 44, Y - 21, 40, 22, d ? "#b4852c" : "#2f6a4c", d); kut(g, dusey(g, y, y + 30, "rgba(8,3,1,.75)", "rgba(8,3,1,0)"), x, y, w, 30);
+  for (const X of [x - 3, x + w - 3]) { M.tahta(g, X, y - 3, 7, h + 6, "#7a4828", 20, { dik: 1, uzun: 1, toh: X }); kut(g, "#caa04c", X + 3, y - 3, 1, h + 6); }   // iki yana açılmış kanatların kenarı
 }
 function yanSag(g, e, b) {
   M.siva(g, 0, 0, e, b, "#d2bd90", 1.1, 8); kalem(g, 0, e, 0, 26); M.cini(g, 0, b - 188, e, 188, 22, 1, 3); M.ciniBordur(g, 0, b - 200, e, 12);
@@ -165,7 +172,7 @@ export function kalem(c, x0, x1, y, h) {   // tavan dibinde kalem işi: koyu ye�
 export function kavuk(g, x, y, s) {   // kavukluktaki sarık: ahşap ayak, beyaz tülbent, kırmızı takke
   kut(g, "#8a5a30", x - s * 0.08, y - s * 0.4, s * 0.16, s * 0.4); oval(g, "#6a4020", x, y, s * 0.26, s * 0.07); oval(g, "#a8242e", x, y - s * 0.98, s * 0.22, s * 0.28); oval(g, "#c9bfa6", x, y - s * 0.62, s * 0.5, s * 0.34); oval(g, "#f6f0e0", x - s * 0.03, y - s * 0.65, s * 0.47, s * 0.31); g.strokeStyle = "rgba(150,130,96,.6)"; g.lineWidth = s * 0.025; for (const d of [-0.5, -0.2, 0.12, 0.42]) { g.beginPath(); g.moveTo(x - s * 0.44, y - s * (0.62 + d * 0.3)); g.quadraticCurveTo(x, y - s * (0.86 + d * 0.5), x + s * 0.42, y - s * (0.6 + d * 0.2)); g.stroke(); }
 }
-export function lalelik(g, x, y, s) { g.fillStyle = yatay(g, x - s * 0.2, x + s * 0.2, "#dfe6ea", "#ffffff", "#aab8c4"); g.beginPath(); g.moveTo(x - s * 0.07, y - s * 0.62); g.quadraticCurveTo(x - s * 0.05, y - s * 0.42, x - s * 0.24, y - s * 0.2); g.quadraticCurveTo(x - s * 0.26, y, x, y); g.quadraticCurveTo(x + s * 0.26, y, x + s * 0.24, y - s * 0.2); g.quadraticCurveTo(x + s * 0.05, y - s * 0.42, x + s * 0.07, y - s * 0.62); g.closePath(); g.fill(); for (const d of [-0.12, 0, 0.12]) { oval(g, "#1c4f96", x + d * s, y - s * 0.16, s * 0.045, s * 0.09); } for (const [d, h, r] of [[-0.24, 1.2, "#c8242c"], [0, 1.45, "#e0a52e"], [0.24, 1.16, "#c8242c"]]) { g.strokeStyle = "#3f6a3a"; g.lineWidth = s * 0.03; g.beginPath(); g.moveTo(x, y - s * 0.6); g.quadraticCurveTo(x + d * s * 0.3, y - s * 0.9, x + d * s, y - s * h); g.stroke(); oval(g, r, x + d * s, y - s * (h + 0.1), s * 0.075, s * 0.14); } }
+export function lalelik(g, x, y, s, bos) { g.fillStyle = yatay(g, x - s * 0.2, x + s * 0.2, "#dfe6ea", "#ffffff", "#aab8c4"); g.beginPath(); g.moveTo(x - s * 0.07, y - s * 0.62); g.quadraticCurveTo(x - s * 0.05, y - s * 0.42, x - s * 0.24, y - s * 0.2); g.quadraticCurveTo(x - s * 0.26, y, x, y); g.quadraticCurveTo(x + s * 0.26, y, x + s * 0.24, y - s * 0.2); g.quadraticCurveTo(x + s * 0.05, y - s * 0.42, x + s * 0.07, y - s * 0.62); g.closePath(); g.fill(); for (const d of [-0.12, 0, 0.12]) { oval(g, "#1c4f96", x + d * s, y - s * 0.16, s * 0.045, s * 0.09); } if (!bos) for (const [d, h, r] of [[-0.24, 1.2, "#c8242c"], [0, 1.45, "#e0a52e"], [0.24, 1.16, "#c8242c"]]) { g.strokeStyle = "#3f6a3a"; g.lineWidth = s * 0.03; g.beginPath(); g.moveTo(x, y - s * 0.6); g.quadraticCurveTo(x + d * s * 0.3, y - s * 0.9, x + d * s, y - s * h); g.stroke(); oval(g, r, x + d * s, y - s * (h + 0.1), s * 0.075, s * 0.14); } }
 
 // sedef kakmalı sekiz köşe sehpa: üstünde çini sürahi, bakır tabakta meyve; (x, y) taban
 export function sehpa(c, X0, Y0, k = 1) {
@@ -179,28 +186,51 @@ export function ibrik(c, X0, Y0, k = 1) {   // bakır leğen ve ibrik
 }
 
 // ---------- odanın duran resmi
-function odaDur(c, mv, gun) {
+function odaDur(c, mv, gun, g) {
   const b = 460;
-  M.odaIci(c, W, H, { x0: 150, x1: 1050, y0: 45, y1: 563, uf: UF, en: 200, boy: b, yan: yanSol, yan2: yanSag, yen: 800, yboy: 340,
+  M.odaIci(c, W, H, { x0: 150, x1: 1050, y0: 45, y1: 563, uf: UF, en: 200, boy: b, yan: (q, e, h) => yanSol(q, e, h, g === 1), yan2: yanSag, yen: 800, yboy: 340,
     yer: (g, e, q) => { M.tahta(g, 0, 0, e, q, "#8a5c36", 22, { dik: 1, toh: 4 }); kut(g, "rgba(40,18,8,.12)", 0, 0, e, q); },
     tavan: (g, e, q) => { M.tahta(g, 0, 0, e, q, "#6a3c20", 4, { dik: 1, uzun: 1 }); for (let i = 0; i < 20; i++) for (let j = 0; j < 5; j++) { const X = (i + 0.5) * e / 20, Y = (j + 0.5) * q / 5; cokgen(g, (i + j) % 2 ? "#1f5a54" : "#8a2a30", [[X, Y - 3.4], [X + 3.4, Y], [X, Y + 3.4], [X - 3.4, Y]], "#d9b25a", 0.5); oval(g, "#e6c67a", X, Y, 0.9); } kut(g, dusey(g, 0, q, "rgba(16,6,2,.5)", "rgba(16,6,2,.1)"), 0, 0, e, q); },
     arka: () => {
       M.siva(c, 150, 45, 900, 518, "#e2cfa2", 2.8, 5); kalem(c, 150, 1050, 45, 30); cinilik(c, 150, 900, 356, 563, 25);
       kut(c, dusey(c, 75, 120, "rgba(40,18,8,.24)", "rgba(40,18,8,0)"), 150, 75, 900, 45);
     } });
-  yay(c, KILIC[0], 122, 132); kalkan(c, KILIC[0], KILIC[1] + 56, 36); haritaDur(c); pencereCerceve(c, "oda");
+  yay(c, KILIC[0], 122, 132); kalkan(c, KILIC[0], KILIC[1] + 56, 36); haritaDur(c); if (g === 2) parmakIzi(c); pencereCerceve(c, "oda");
   // sedir: duvardan duvara; arkada çatma yastıklar
-  const L = ["#1f5068", "#8f3040", "#2f6a4c", "#b4852c", "#5a3a70"]; for (let i = 0; i < 11; i++) M.yastik(c, 152 + i * 81.6, 468 + (i % 2) * 2, 79, 50, L[(i * 2) % 5], i);
+  const L = ["#1f5068", "#8f3040", "#2f6a4c", "#b4852c", "#5a3a70"]; for (let i = 0; i < 11; i++) g === 3 ? M.yastik(c, 151 + i * 81.6, 460 + (i % 2), 81, 58, ["#c08a34", "#3a6f86", "#a83a46"][i % 3], i + 2) : M.yastik(c, 152 + i * 81.6, 468 + (i % 2) * 2, 79, 50, L[(i * 2) % 5], i);
   c.save(); c.beginPath(); c.moveTo(150, 514); c.lineTo(1050, 514); c.lineTo(1104, 546); c.lineTo(1104, 604); c.lineTo(96, 604); c.lineTo(96, 546); c.closePath(); c.clip(); M.sedir(c, 90, 1110, 546, { d: 32, h: 54, yh: 0 }); for (let i = 0; i < 24; i++) oval(c, "rgba(226,186,104,.4)", 170 + i * 37, 531 + (i % 2) * 6, 5, 2.4); c.restore();
   kut(c, dusey(c, 600, 622, "rgba(14,4,2,.5)", "rgba(14,4,2,0)"), 84, 600, 1032, 22);
   M.yerHali(c, 250, 950, 622, 830, "#8a2430", UF, 520, 250, { vx: 600, kenar: 0.13 });
   // kitaplar, sandık, ibrik ve leğen
   golge(c, 372, 712, 56, 9); for (const [i, r] of ["#7a1f2b", "#2f5a4a", "#24406e", "#8a6a3a"].entries()) { const X = 334 + (i % 2) * 5, Y = 698 - i * 12; kut(c, dusey(c, Y, Y + 12, acik(r, 0.16), koyu(r, 0.2)), X, Y, 74, 12); kut(c, "#f0e4c8", X + 70, Y + 2.4, 4, 7.4); kut(c, "#d9b25a", X + 8, Y, 2.4, 12); kut(c, "#d9b25a", X + 58, Y, 2.4, 12); }
   M.sandikTahta(c, 128, 734, 150, 84, { renk: "#6a3a1e" });
-  sehpa(c, 902, 742); ibrik(c, 1090, 690);
+  sehpa(c, 902, 742); ibrik(c, 1090, 690); if (g === 1) { oval(c, "#5f9aa8", 1090, 676, 34, 7.4); oval(c, "#cfe9ec", 1080, 674, 13, 2); oval(c, "#cfe9ec", 1105, 678, 7, 1.2); kitapYuzustu(c, 612, 540); } if (g === 4) lavantaSepeti(c, 742, 542);
   if (gun) for (const k of [0, 12, 24]) M.huzme(c, [430 + k, 770 - k, 452], [470 + k * 2, 1010 - k * 2, 800], 0.045); M.kenarGolge(c, W, H, 0.42);
-  c.globalCompositeOperation = "destination-out"; c.fillStyle = "#000"; gozYol(c, GOZLER.oda); c.fill(); c.globalCompositeOperation = "source-over"; lalelik(c, 510, 455, 44);
+  c.globalCompositeOperation = "destination-out"; c.fillStyle = "#000"; gozYol(c, GOZLER.oda); c.fill(); c.globalCompositeOperation = "source-over"; g === 4 ? lavantalik(c, 510, 455, 44) : lalelik(c, 510, 455, 44);
 }
+// ---------- o günün sözü (yersoz.js): 1 toplanmış döşek, dolu ibrik, yüzüstü kitap · 2 haritada parlayan yol · 3 çevrilmiş minderler, küllenen mangal · 4 lavanta ve güvercinler
+function kitapYuzustu(c, x, y) {   // açık bırakılıp yüzüstü kapanmış kitap: sırtı yukarıda, yapraklar altta
+  golge(c, x + 2, y + 1, 44, 6, 0.4); for (const d of [-1, 1]) { cokgen(c, "#f3e9cc", [[x, y - 17], [x + d * 35, y - 4], [x + d * 34, y], [x, y - 7]]); for (let i = 1; i < 4; i++) cizgi(c, "rgba(120,86,46,.5)", 0.8, [x, y - 17 + i * 2.6], [x + d * 34.6, y - 4 + i]); cokgen(c, dusey(c, y - 22, y - 2, "#a83440", "#6a1420"), [[x, y - 22], [x + d * 6, y - 21], [x + d * 40, y - 5], [x + d * 39, y - 1.6], [x, y - 17]], "#3a0a10", 0.9); cizgi(c, "#e2bc68", 1.2, [x + d * 8, y - 18.6], [x + d * 36, y - 5]); oval(c, "#e2bc68", x + d * 21, y - 11, 5, 2.4, d * 0.42); }
+  kut(c, yatay(c, x - 6, x + 6, "#6a1420", "#c4505a", "#6a1420"), x - 6, y - 23, 12, 4); cizgi(c, "#e8d08a", 1.6, [x + 5, y - 18], [x + 12, y + 3], [x + 10, y + 9]); }
+const LAV = ["#7a5ab0", "#8f6cc4", "#6a4a9c", "#a486d2"];
+function lavanta(c, x, y, h, a, i) {   // bir dal: ince yeşil sap, tepede kat kat mor başak
+  c.save(); c.translate(x, y); c.rotate(a); cizgi(c, "#6f8a5a", h * 0.035, [0, 0], [0, -h * 0.64]); for (let j = 0; j < 7; j++) { const Y = -h * (0.6 + j * 0.056), e = h * 0.052 * (1 - Math.abs(j - 2.4) * 0.11); for (const d of [-1, 1]) oval(c, LAV[(i + j) % 4], d * e * 0.62, Y, e * 0.74, h * 0.036, d * 0.5); } oval(c, LAV[3], 0, -h, h * 0.02, h * 0.03); c.restore(); }
+function lavantalik(c, x, y, s) { lalelik(c, x, y, s, 1); for (let i = 0; i < 11; i++) lavanta(c, x + (i - 5) * s * 0.012, y - s * 0.6, s * (0.92 + rs(i * 5) * 0.24), (i - 5) * 0.115, i); }
+function lavantaSepeti(c, x, y) {   // sedire bırakılmış sepet: bağ bağ lavanta
+  golge(c, x, y + 1, 50, 7, 0.4); for (let i = 0; i < 22; i++) lavanta(c, x - 26 + (i % 11) * 5.2, y - 14, 38 + rs(i * 3) * 12, (i % 11 - 5) * 0.13 + (rs(i) - 0.5) * 0.1, i); c.fillStyle = dusey(c, y - 24, y, "#c99a58", "#7a5226"); c.beginPath(); c.moveTo(x - 38, y - 24); c.lineTo(x + 38, y - 24); c.quadraticCurveTo(x + 36, y - 4, x + 28, y); c.lineTo(x - 28, y); c.quadraticCurveTo(x - 36, y - 4, x - 38, y - 24); c.fill(); for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) oval(c, (i + j) % 2 ? "rgba(255,226,160,.45)" : "rgba(70,38,12,.4)", x - 33 + i * 6 + (j % 2) * 2, y - 20 + j * 5.4, 2.9, 1.9); kut(c, "#a87838", x - 40, y - 26, 80, 4); }
+function parmakIzi(c) {   // sefer yolu parmak gezdirile gezdirile parlamış
+  const P = HNOKTA(SEFER); c.save(); c.lineCap = c.lineJoin = "round"; for (const [w, r] of [[17, "rgba(255,250,228,.2)"], [10, "rgba(255,252,236,.34)"], [4.4, "rgba(255,255,246,.6)"]]) { c.strokeStyle = r; c.lineWidth = w; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } const [x, y] = P[P.length - 1]; for (const [a, b, q] of [[0, 0, 0.6], [15, 9, 0.4], [-9, 13, 0.34]]) for (const k of [7, 5, 3]) { c.strokeStyle = `rgba(120,78,40,${q * 0.5})`; c.lineWidth = 0.9; c.beginPath(); c.ellipse(x + a, y + b, k * 0.72, k, 0.4, 0, TAU); c.stroke(); } c.restore(); }
+function gunCanli(c, g, on) {
+  const { ctx, t } = c;
+  if (g === 2) { const P = HNOKTA(SEFER), u = (t * 0.22) % 1.6; if (u < 1) { const k = u * (P.length - 1), i = Math.min(P.length - 2, Math.floor(k)), q = k - i, x = P[i][0] + (P[i + 1][0] - P[i][0]) * q, y = P[i][1] + (P[i + 1][1] - P[i][1]) * q; isik(ctx, x, y, 16, "255,250,220", 0.75 * Math.sin(u * Math.PI)); } }
+  if (g === 3 && on) for (let i = 0; i < 16; i++) { const q = (t * (0.1 + rs(i) * 0.05) + rs(i * 7)) % 1, x = MANGAL[0] + (rs(i * 3) - 0.5) * 74 + Math.sin(t * 0.9 + i * 2) * 14 * q, y = MANGAL[1] - 58 - q * 128; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.4 + i); ctx.fillStyle = `rgba(${i % 3 ? "232,226,218" : "150,142,136"},${0.85 * Math.sin(q * Math.PI)})`; ctx.fillRect(-2.6, -0.9, 5.2, 1.8); ctx.restore(); }   // külü savruluyor
+}
+function suru(ctx, t) {   // Ulu Cami'nin kubbesinden kalkan güvercinler: döne döne yükselir, yine kubbeye iner
+  for (let i = 0; i < 22; i++) { const u = ((t + rs(i * 3) * 1.5) % 13) / 13, q = u < 0.86 ? Math.sin(u / 0.86 * Math.PI) : 0, a = u * 9 + rs(i) * 1.5, R = 12 + q * (52 + rs(i * 5) * 40), x = 690 + Math.cos(a) * R - q * 46, y = 338 - q * (74 + rs(i * 7) * 50) + Math.sin(a) * R * 0.26; if (q <= 0) { oval(ctx, i % 4 ? "#5e6874" : "#eef2f4", 668 + i * 2.1, 341 - Math.sin(i / 21 * Math.PI) * 12, 1.6, 1.2); continue; } const f = Math.sin(t * 15 + i * 2) * 3.4, s = 4.2 + rs(i * 9) * 1.6; ctx.strokeStyle = i % 4 ? "rgba(72,82,96,.95)" : "rgba(248,250,250,.98)"; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * 0.4, y - 1, x, y + 1); ctx.quadraticCurveTo(x + s * 0.4, y - 1, x + s, y - f); ctx.stroke(); oval(ctx, i % 4 ? "#566270" : "#f4f6f6", x, y + 0.8, 2.1, 1.2); }
+}
+function kalemler(c) {   // rahlede çini kalemlik ile pirinç divit
+  const x = 443, y = 680; for (const [d, h, r] of [[-3, 40, "#b98a4c"], [1, 46, "#8a5a2c"], [4, 38, "#d0a868"], [7, 43, "#6a3f20"]]) cizgi(c, r, 2.4, [x + d * 0.5, y - 14], [x + d * 1.9, y - h]); c.fillStyle = yatay(c, x - 9, x + 11, "#cfdbe2", "#ffffff", "#93a8ba"); c.beginPath(); c.moveTo(x - 8, y - 19); c.lineTo(x + 10, y - 19); c.lineTo(x + 8, y); c.lineTo(x - 6, y); c.closePath(); c.fill(); kut(c, "#1c4f96", x - 7.6, y - 16, 17, 2.4); oval(c, "#b83a30", x + 1, y - 7.6, 3, 2.6); oval(c, "#1c4f96", x + 1, y - 7.6, 1.2, 1.1);
+  kut(c, dusey(c, 672, 680, "#f0cf80", "#8a6222"), 508, 672, 38, 7); oval(c, "#e2bc60", 508, 675.5, 2.6, 3.5); kut(c, dusey(c, 667, 681, "#e2bc60", "#8a6222"), 540, 667, 13, 14); oval(c, "#14100e", 546.5, 667, 5.6, 2); }
 // bakır mangal: ayaklı leğen, külün üstünde kor; (x, y) taban
 function mangal(c, x, y, t, dur) {
   if (dur) { golge(c, x, y, 64, 11, 0.4); for (const d of [-1, 1]) cokgen(c, yatay(c, x + d * 34 - 7, x + d * 34 + 7, "#a8703c", "#5a3216"), [[x + d * 28, y - 24], [x + d * 38, y - 24], [x + d * 46, y], [x + d * 38, y]]); c.fillStyle = yatay(c, x - 56, x + 56, "#7a4320", [0.3, "#eab27a"], [0.6, "#b87440"], [1, "#4e280e"]); c.beginPath(); c.moveTo(x - 58, y - 52); c.quadraticCurveTo(x - 46, y - 16, x - 20, y - 14); c.lineTo(x + 20, y - 14); c.quadraticCurveTo(x + 46, y - 16, x + 58, y - 52); c.closePath(); c.fill(); for (const d of [-1, 1]) { c.strokeStyle = "#8a5426"; c.lineWidth = 4; c.beginPath(); c.arc(x + d * 60, y - 42, 8, 0, TAU); c.stroke(); } oval(c, "#5a3014", x, y - 52, 62, 15); oval(c, "#e0a468", x, y - 54, 60, 14); oval(c, "#4a3a34", x, y - 53, 48, 10.4); oval(c, "#8a7c74", x - 4, y - 54, 40, 7.6); return; }
@@ -218,12 +248,12 @@ function yerYatagi(c, x, y, L, t) {   // yere serili döşekte uyuyan sen (uyuya
 }
 addFlat("oda", c => {
   const { ctx, t } = c, o = c.o, asleep = o.asleep === undefined ? !c.awake : o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
-  disari(c, "oda"); const mv = mev(), gun = c.day > 0.45 && SEAS.over < 0.5 ? 1 : 0; M.sabit(ctx, `sehzodasi|${mv}|${gun}|${_t("Akdeniz")}`, W, H, g => odaDur(g, mv, gun));
+  disari(c, "oda", !asleep && !o.empty && sira(5) === 4); const mv = mev(), gun = c.day > 0.45 && SEAS.over < 0.5 ? 1 : 0, v = asleep || o.empty ? 0 : sira(5); M.sabit(ctx, `sehzodasi|${mv}|${gun}|${v}|${_t("Akdeniz")}`, W, H, g => odaDur(g, mv, gun, v));
   kilicCifti(ctx, 0.62 + ODA.kilic); ODA.kilic = 0; haritaCanli(ctx, t);
   { const [x, y] = LAMBA.oda; oval(ctx, "#caa04c", x, y + 8, 8, 4); ctx.fillStyle = `rgba(255,214,130,${F.flicker(t)})`; ctx.beginPath(); ctx.ellipse(x + 3, y, 2.6, 6, 0, 0, TAU); ctx.fill(); c.lamps.push([x + 3, y, c.day < 0.5 ? 230 : 60]); }
   if (!asleep || o.empty) { mangalKat(ctx, ...MANGAL); mangal(ctx, ...MANGAL, t); if (c.day < 0.5) c.lamps.push([MANGAL[0], MANGAL[1] - 56, 120]); }   // yatarken mangal dışarı alınır
   if (!asleep && !o.empty) F.me(ctx, 300, 540, 186, t, { cushion: false });   // sedirde sen
-  if (!asleep) M.rahle(ctx, 486, 716, 96, { renk: "#7a4826" });
+  if (!asleep) { M.rahle(ctx, 486, 716, 96, { renk: "#7a4826", divit: false }); kalemler(ctx); if (v === 2) cizgi(ctx, "#8a5a2c", 2.4, [474, 681], [500, 671]); } gunCanli(c, v, !asleep || o.empty);
   if (c.day < 0.6) { const [x, y] = LAMBA.mum; semadan(ctx, x + 88, y + 44, 92); if (!asleep || o.empty) { M.mum(ctx, x + 88, y - 48, 10, t); c.lamps.push([x + 88, y - 54, 210]); } }
   if (asleep && !o.empty) yerYatagi(ctx, 440, 772, 400, t);
 }, 0.55, true);

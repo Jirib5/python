@@ -9,6 +9,7 @@ import { SAHNE } from "./life.js";
 import { minder } from "./oturan.js";
 import { S, hooks } from "./state.js";
 import { tugCiz } from "./cadirart.js";
+import { sira } from "./yersoz.js";
 
 const { kut, oval, cokgen, cizgi, dusey, yatay, isik, kirp, koyu, acik, kat, rs } = M, TAU = Math.PI * 2, W = 1200, H = 800;
 const golge = (c, x, y, a, b = a * 0.16, k = 0.34) => oval(c, `rgba(18,7,4,${k})`, x, y, a, b);
@@ -94,7 +95,8 @@ function selamlik(c) {
   disari(c, KAFES, "s"); M.sabit(ctx, `selamlik|${gun}|${acik_ ? 1 : 0}|${h.tasin ? 1 : 0}`, W, H, g => selamDur(g, mv, gun, acik_ ? 1 : 0, h.tasin));
   if (acik_) { kirp(ctx, () => { ctx.beginPath(); ctx.rect(518, 250, 164, 280); }, () => { if (ic) F.seated(ctx, 600, 416, 104, { kim: "baba", robe: "#7a1f2b", trim: "#E8C27A", rank: "padisah", beard: "#a8562e", beardLen: 1.2, t, seed: 2.6, dir: 0, cushion: "#a8402c" }); else for (const [x, y, o] of [[556, 416, { robe: "#2f5a4a", hat: "sarik", beard: "#6a4a30", dir: 1 }], [644, 416, { robe: "#3a4a7a", hat: "sarik", beard: "#1c1410", dir: -1 }]]) F.seated(ctx, x, y, 98, { ...o, t, seed: x, talk: true, cushion: "#a8402c" }); for (const x of [530, 670]) { semadan(ctx, x, 470, 46); M.mum(ctx, x, 424, 5, t + x); } }); if (c.day < 0.8) c.lamps.push([600, 390, 120]); }
   tugCiz(ctx, 1050, 592, 290, t, {}); for (const [i, [x, y]] of KANDIL.entries()) { const yan = !(SELAM.sonuk && SELAM.sonuk[i]); kandilCiz(ctx, x, y, t, i, yan); if (yan) c.lamps.push([x, y, c.day < 0.5 ? 230 : 90]); } SELAM.sallan = -1; SELAM.sonuk = null; SELAM.acik = acik_ ? 1 : 0;
-  for (const [x, y, d] of NOBET) F.person(ctx, x, y, 228, { act: "stand", t: t + (d < 0 ? 1.7 : 0), dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.19, -0.53], elbowTo: [0.145, -0.63], teber: true, scan: true, shoe: "#5a2a18" });
+  const one = !acik_ && c.awake && !c.o.quiet && sira(3) === 1;   // o gün çavuş kapının önüne geçer (yersoz.js, kapali)
+  for (const [x0, y0, d] of NOBET) { const x = one && d < 0 ? 662 : x0, y = one && d < 0 ? 612 : y0; F.person(ctx, x, y, one && d < 0 ? 236 : 228, { act: "stand", t: t + (d < 0 ? 1.7 : 0), dir: d, robe: "#2c4f7c", inner: "#e8dcc0", trim: "#c9a24a", sash: "#c9a24a", hat: "bork", plume: "#f4efe4", beard: "#2a1a12", seed: x, armTo: [0.19, -0.53], elbowTo: [0.145, -0.63], teber: true, scan: true, shoe: "#5a2a18" }); }
   const masa = () => M.sabit(ctx, "selammasa", W, H, g => { g.save(); g.translate(228, 726); g.scale(1.12, 1.12); yaziMasasi(g, 0, 0); g.restore(); });
   if (!c.awake || c.o.quiet) masa(); else {   // kâtip masasının başında; çırağı Yahya yanında, yerde
     F.seated(ctx, 214, 668, 222, { kim: "katip", robe: "#24325a", inner: "#efe3c8", trim: "#c9a24a", hat: "sarik", t, dir: 0.5, seed: 3, beard: "#14100c", brow: "#14100c", eye: "#1a1210", cushion: "#2f5a4a", tut: [[-0.13, -0.2], [0.17, -0.24], "rest", "fist"] });

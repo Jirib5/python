@@ -846,7 +846,7 @@ function reignEnd() {
   const heir = canContinue(G), dl = dynLine(G);
   if (dl && !heir) E.text += "\n\n" + dl;
   if (heir) E.text += "\n\n" + _t`Taht şimdi Şehzade ${heir.name} için bekliyor.`;
-  const sup = isSupporter() ? _t("\n\nEmperia'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
+  const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
   story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
     ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),

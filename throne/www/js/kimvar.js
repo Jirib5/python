@@ -2,6 +2,8 @@
 // Herkes günlük programına (config.js, sch) ve yerinin saatlerine göre gelir gider; ★ ile bekleyen de resimde durur.
 // Padişahlıkta kural işlemez (kimVar null döner): resimler eski düzeniyle çizilir.
 import { nobetci, tezgah } from "./sehzadeavlu.js";
+import { avluOn } from "./avlugun.js";
+import { sira } from "./yersoz.js";
 import { golge, golgelik } from "./sehzadebahce.js";
 import { ferhadCiz, baliCiz } from "./sehzadetalim.js";
 import { _t } from "./i18n.js";
@@ -113,8 +115,8 @@ const CIZ = {
   },
   anne(c, k) { if (k.kethuda) person(c.ctx, 966, 648, 256, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
   avlu(c, k) {
-    c.ben();
-    if (c.awake) for (const i of [0, 1]) nobetci(c, i);   // gündüz nöbeti: kapının iki yanında
+    const g = sira(5); if (c.awake) for (const i of [0, 1]) nobetci(c, i, 0, g === 3);   // gündüz nöbeti: kapının iki yanında
+    if (c.awake) avluOn(c, g); c.ben();
     if (k.omer) tezgah(c, kk("omer"));
   },
 };

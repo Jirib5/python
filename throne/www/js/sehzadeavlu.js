@@ -15,6 +15,8 @@ import { siradan } from "./atcins.js";
 import { person, birds, flicker, GATE_TALK, SAHNE } from "./life.js";
 import { speaker } from "./face.js";
 import { seated } from "./oturan.js";
+import { avluGun } from "./avlugun.js";
+import { sira } from "./yersoz.js";
 
 const { kut, oval, cokgen, cizgi, dusey, yatay, isik, kirp, koyu, acik, kat, rs } = M, TAU = Math.PI * 2, W = 1200, H = 800, UFUK = 476, m = 56.25, YD = 608.75;
 export const B = derin(600, UFUK, 900, 2.36);
@@ -169,9 +171,9 @@ function guvercinler(ctx, t, m) {
 
 // ---------- kapıdakiler ve Hacı Ömer'in tezgâhı (kimvar.js çağırır)
 export const NOBET = [[-3.35, 13.2, 1], [3.35, 13.2, -1]], NOBET_GECE = [[-2.35, 11.2, 1], [2.35, 11.2, -1]];
-export function nobetci(c, i, gece) {
+export function nobetci(c, i, gece, bakis) {   // bakis: iki nöbetçi birbirine bakar
   const { ctx, t } = c, [x, z, d] = (gece ? NOBET_GECE : NOBET)[i], [a, y] = B.P(x, 0, z), s = 1.84 * B.m(z), e = a + d * s * 0.24, yok = SAHNE.bos || (!i && SAHNE.kim === "muhafiz"); if (yok) return;
-  person(ctx, a, y, s, { act: "stand", kim: i ? undefined : "muhafiz", t: t + a, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: a, armTo: [0.24, -0.62], scan: true, sade: true });
+  person(ctx, a, y, s, { act: "stand", kim: i ? undefined : "muhafiz", t: t + a, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: a, armTo: [0.24, -0.62], scan: !bakis, look: bakis ? 1 : undefined, expr: bakis ? "supheli" : undefined, sade: true });
   cizgi(ctx, "#5a3a20", s * 0.022, [e, y - 1], [e, y - s * 1.2]); cokgen(ctx, "#dfe4ea", [[e, y - s * 1.38], [e - s * 0.034, y - s * 1.2], [e + s * 0.034, y - s * 1.2]]); cizgi(ctx, "#8a94a0", 1, [e, y - s * 1.36], [e, y - s * 1.2]); oval(ctx, "#b0302c", e, y - s * 1.17, s * 0.026, s * 0.034);
 }
 export function tezgah(c, kisi) {   // yere serili kilim, iki açık sandık, top top kumaş
@@ -205,7 +207,7 @@ addFlat("avlu", c => {
   if (c.o.quiet) return;
   if (c.awake) {
     yolcular(c, true); if (!SAHNE.bos) guvercinler(ctx, t, dk);
-    const k = speaker(t, 0), y = 688, h = boy(y); person(ctx, 884, y, h, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a", say: k === 0 }); person(ctx, 962, y + 2, h, { act: "talk", t, dir: -1, robe: "#3c5a6e", hat: "sarik", seed: 6, beard: "#4a3020", say: k === 1 }); c.talk.push([GATE_TALK, [884, y - h * 1.12], [962, y - h * 1.12], 0]);
+    const k = speaker(t, 0), y = 688, h = boy(y); c.sozYeri = [[884, y - h * 1.12], [962, y - h * 1.12]]; if (!avluGun(c, sira(5), k)) { person(ctx, 884, y, h, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a", say: k === 0 }); person(ctx, 962, y + 2, h, { act: "talk", t, dir: -1, robe: "#3c5a6e", hat: "sarik", seed: 6, beard: "#4a3020", say: k === 1 }); } c.talk.push([GATE_TALK, ...c.sozYeri, 0]);
   } else {   // gece: kapı kapalı, iki nöbetçi, ortada mangal
     c.ben(); const [x, y, k] = ates(ctx, t); M.alevGur(ctx, x, y + 2, k * 0.78, k * 1.05, t, { n: 7 }); c.lamps.push([x, y - 26, 230]); nobetci(c, 0, 1); nobetci(c, 1, 1);
   }
