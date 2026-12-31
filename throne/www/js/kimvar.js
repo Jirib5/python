@@ -32,7 +32,7 @@ export function kimVar(yer, m = mod()) {
   } else if (yer === "talim") { k.ferhad = da("ferhad"); k.bali = ic(m, 420, 1080); }
   else if (yer === "ahir") { k.acik = ic(m, 360, 1140); k.ferhad = da("ferhad"); }
   else if (yer === "kutuphane") { k.acik = ic(m, 480, 1080); k.hoca = da("hoca"); }
-  else if (yer === "anne") { k.kethuda = ic(m, 480, 1140); k.baba = da("baba"); }
+  else if (yer === "anne") { k.anne = freeAt("anne", m, "anne"); k.kethuda = ic(m, 480, 1140); k.baba = da("baba"); }
   else if (yer === "baba") { k.acik = ic(m, 360, 1260); k.yahya = ic(m, 480, 1080); }
   else if (yer === "avlu") { k.acik = ic(m, 390, 1170); k.omer = ic(m, 480, 1080); }   // kapı açıkken yol kalabalık; kapanınca iki nöbetçi ve ateş
   else if (yer === "mutfak") k.acik = ic(m, 300, 1260);
@@ -115,7 +115,7 @@ const CIZ = {
     if (!k.hoca) return; const { ctx, t } = c;
     seated(ctx, 946, 700, 205, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); PARTS.rahle(ctx, 842, 706, 104);
   },
-  anne(c, k) { if (k.kethuda) person(c.ctx, 962, 652, 292, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
+  anne(c, k) { if (k.kethuda) person(c.ctx, 966, 648, 256, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
   avlu(c, k) {
     c.ben();
     if (c.awake) for (const i of [0, 1]) nobetci(c, i);   // gündüz nöbeti: kapının iki yanında
@@ -127,7 +127,7 @@ const CIZ = {
 const YER = {
   bahce: [[306, 446, 92, 1, "otur"], [700, 470, 116, -1]],
   avlu: [[470, 752, 212, 1], [736, 756, 214, -1]], avlu_gece: [[500, 744, 206, 1], [702, 748, 208, -1]],
-  kutuphane: [[268, 704, 262, 1]], anne: [[186, 660, 290, 1]], baba: [[968, 748, 310, -1]],
+  kutuphane: [[268, 704, 262, 1]], anne: [[404, 652, 262, 1]], baba: [[968, 748, 310, -1]],
 };
 // SAHNE.bos: önde biri konuşurken arkadaki insanlar çizilmez ama gölgelik, sandıklar, rahle yerinde kalır
 hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet) return; if (!SAHNE.bos) agacAlti(c, k); if (k.baba) { c.ben(); meclis(c); } };

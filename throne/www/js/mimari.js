@@ -45,7 +45,7 @@ export function yerYuz(c, [ya, la, ra], [yb, lb, rb], en, boy, ciz) {   // iki y
 // ---------- yüzeyler (b: ayrıntının birimi; 400×200 odada 1)
 export function siva(c, x, y, w, h, r, b = 1, toh = 1) {   // el sıvası: hafif lekeler, mala izi
   kut(c, r, x, y, w, h); kirp(c, () => kutuYol(c, x, y, w, h), () => {
-    const n = Math.min(90, 10 + Math.round(w * h / (b * b * 260))); for (let i = 0; i < n; i++) oval(c, i % 2 ? "rgba(255,244,216,.055)" : "rgba(60,24,14,.045)", x + rs(i + toh) * w, y + rs(i * 3 + toh + 40) * h, b * (6 + rs(i * 7 + toh) * 20), b * (3 + rs(i * 5 + toh) * 9), rs(i + 9) * 0.6 - 0.3);
+    const n = Math.min(90, 10 + Math.round(w * h / (b * b * 260))); for (let i = 0; i < n; i++) { const A = b * (8 + rs(i * 7 + toh) * 26), g = c.createRadialGradient(0, 0, 0, 0, 0, A), f = i % 2 ? "255,244,216" : "70,30,16"; g.addColorStop(0, `rgba(${f},.085)`); g.addColorStop(0.5, `rgba(${f},.045)`); g.addColorStop(1, `rgba(${f},0)`); c.save(); c.translate(x + rs(i + toh) * w, y + rs(i * 3 + toh + 40) * h); c.rotate(rs(i + 9) * 0.6 - 0.3); c.scale(1, 0.42 + rs(i * 5 + toh) * 0.2); c.fillStyle = g; c.fillRect(-A, -A, A * 2, A * 2); c.restore(); }   // kenarı yumuşak
     for (let i = 0; i < n * 0.6; i++) { const X = x + rs(i * 11 + toh) * w, Y = y + rs(i * 13 + toh) * h; cizgi(c, "rgba(70,34,20,.05)", b * 0.4, [X, Y], [X + b * (4 + rs(i) * 9), Y + b * (rs(i + 3) - 0.5) * 2]); }
   });
 }

@@ -7,7 +7,6 @@ import { hat } from "./hat.js";
 import { YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
-hooks.sini = (...a) => sini(...a);
 const line = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); };
 const arch = (c, col, x0, x1, top, sp, bot, ln, lw = 3) => { c.fillStyle = col; c.beginPath(); archPath(c, x0, x1, top, sp, bot); c.closePath(); c.fill(); if (ln) { c.strokeStyle = ln; c.lineWidth = lw; c.stroke(); } };
 
@@ -24,19 +23,6 @@ export function yemek(ctx, x, y, s, kind, t = 0) {
   else if (kind === "ekmek") { for (const [dx, dy] of [[-0.16, 0.02], [0.16, 0.04], [0, -0.06]]) { E(ctx, "#8a5424", x + dx * s, y + dy * s, s * 0.25, s * 0.1); E(ctx, "#cf9040", x + dx * s, y + (dy - 0.025) * s, s * 0.23, s * 0.08); for (const k of [-1, 0, 1]) line(ctx, "#f0cf8c", s * 0.013, [x + (dx + k * 0.08) * s - s * 0.03, y + (dy - 0.06) * s], [x + (dx + k * 0.08) * s + s * 0.03, y + dy * s]); } }
   else if (kind === "yogurt") { pl("#c98a52", 0.8); E(ctx, "#fbf8f0", x, y - s * 0.03, s * 0.28, s * 0.09); line(ctx, "#e2dccb", s * 0.014, [x - s * 0.12, y - s * 0.03], [x, y - s * 0.05], [x + s * 0.12, y - s * 0.02]); for (let i = 0; i < 4; i++) E(ctx, "#5f8a3a", x - s * 0.08 + i * s * 0.05, y - s * 0.035, s * 0.014, s * 0.01); }
 }
-// Sini: kabartma işlemeli bakır tepsi, ortada kuzu; kaşıklar ve peşkir
-export function sini(ctx, x, y, w, t) {
-  const h = w * 0.235;
-  R(ctx, "#6a4026", x - w * 0.17, y, w * 0.34, h * 0.95); for (let i = 0; i < 5; i++) arch(ctx, "#3a2010", x - w * 0.15 + i * w * 0.062, x - w * 0.105 + i * w * 0.062, y + h * 0.35, y + h * 0.5, y + h * 0.95);
-  E(ctx, "rgba(30,8,6,.3)", x, y + h * 0.95, w * 0.42, h * 0.2);
-  E(ctx, "#8a5a24", x, y + h * 0.1, w * 0.5, h * 0.5); E(ctx, "#d3a24a", x, y, w * 0.5, h * 0.49); E(ctx, "#e3bb68", x, y - h * 0.02, w * 0.46, h * 0.44);
-  ctx.strokeStyle = "#a8782c"; ctx.lineWidth = 1.6; for (const k of [0.47, 0.43]) { ctx.beginPath(); ctx.ellipse(x, y - h * 0.01, w * k, h * k * 0.94, 0, 0, TAU); ctx.stroke(); }
-  for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; E(ctx, "#a8782c", x + Math.cos(a) * w * 0.45, y - h * 0.01 + Math.sin(a) * h * 0.42, 2.4, 1.6); }
-  const D = [["corba", -0.3, -0.13], ["pilav", 0, -0.24], ["dolma", 0.3, -0.13], ["ekmek", -0.33, 0.14], ["yogurt", 0.34, 0.13], ["baklava", -0.13, 0.27], ["hosaf", 0.14, 0.27]];
-  for (const [k, a, b] of D) yemek(ctx, x + a * w, y + b * h, w * 0.165, k, t); yemek(ctx, x, y + h * 0.01, w * 0.25, "kuzu", t);
-  for (const [a, b, r] of [[-0.22, 0.3, 0.5], [0.24, 0.31, -0.4], [-0.16, -0.36, 2.6], [0.17, -0.36, 0.4]]) { ctx.save(); ctx.translate(x + a * w, y + b * h); ctx.rotate(r); E(ctx, "#c98a3c", 0, 0, w * 0.018, w * 0.009); R(ctx, "#7a4a20", w * 0.012, -1.5, w * 0.055, 3); ctx.restore(); }
-}
-
 // ---------- hedefler: armut biçimli deri puta ve mermer nişan taşı (halkalı yuvarlak tahta yok)
 export function puta(ctx, x, y, s) {
   line(ctx, "#5a3a20", s * 0.07, [x - s * 0.34, y], [x - s * 0.1, y - s * 1.35]); line(ctx, "#5a3a20", s * 0.07, [x + s * 0.34, y], [x + s * 0.1, y - s * 1.35]); line(ctx, "#5a3a20", s * 0.05, [x - s * 0.3, y - s * 0.4], [x + s * 0.3, y - s * 0.4]);

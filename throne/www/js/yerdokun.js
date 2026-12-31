@@ -7,6 +7,7 @@ import { $, esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { SON, archPath } from "./flat.js";
 import { ODA, KILIC, MERCEK, MANGAL, haritaMercek } from "./sehzadeoda.js";
+import { OCAKB, TEPSI } from "./sehzadeanne.js";
 import { AVLU } from "./sehzadeavlu.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
@@ -44,9 +45,9 @@ const Y = {
     [735, 600, 60, "yel", (c, u) => { if (u < 1.3) duman(c, 732, 585, u, "210,210,220", 8, 26); else isik(c, 732, 590, u - 1.2, 190); c.globalAlpha = gir(u, 1.4); c.fillStyle = "rgba(8,6,20,.35)"; c.fillRect(0, 0, 1200, 800); }, () => _t("Mum söndü, sonra kendi kendine yandı.")],
     [950, 330, 90, "pour", (c, u) => { const v = k01(u / 2.2), y = 500 - 420 * v, x = 905 + (500 - y) * 0.2; kedi(c, x, y + Math.sin(u * 16) * 3, 1.5, u, { poz: "yur", kos: 1 }); }, () => _t("Kütüphanenin kedisi. Fareden çok kitap seviyor.")]],
   anne: [
-    [170, 500, 78, "ates", (c, u) => { sacil(c, 170, 500, u, 26, 200, KOR, 30); isik(c, 170, 490, u, 220, "255,150,60"); }, () => _t("Annen mektupları okuduktan sonra burada yakıyor.")],
-    [795, 325, 70, "chime", (c, u) => { duman(c, 795, 310, u, "255,190,210", 14, 100); for (let i = 0; i < 9; i++) { const v = u - i * 0.12; if (v > 0) oval(c, `rgba(220,80,120,${k01(2.2 - u)})`, 795 + Math.sin(v * 3 + i) * 70 + (i - 4) * 14, 300 + v * 90, 9, 5, v * 3 + i); } }, () => _t("Gül suyu. Bu koku sana hep anneni hatırlatacak.")],
-    [600, 660, 80, "pour", (c, u) => { const L = ["#f2b8c8", "#c0342c", "#f6efe0", "#8a3a5a", "#e8c46a"]; for (let i = 0; i < 9; i++) { const v = k01(u * 1.05 - i * 0.07); if (v > 0 && v < 1) { c.save(); c.translate(600 + (i - 4) * 22 * v, 655 - Math.sin(v * Math.PI) * (90 + rnd(i) * 60)); c.rotate(v * 6); c.fillStyle = L[i % 5]; c.fillRect(-9, -9, 18, 18); c.restore(); } } }, () => _t("Tepside bir lokum eksik. Senden önce biri gelmiş.")]],
+    [OCAKB[0], 500, 78, "ates", (c, u) => { const x = OCAKB[0]; c.save(); c.beginPath(); c.moveTo(x - 50, 558); c.lineTo(x - 50, 476); c.quadraticCurveTo(x - 44, 448, x, 440); c.quadraticCurveTo(x + 44, 448, x + 50, 476); c.lineTo(x + 50, 558); c.closePath(); c.clip(); sacil(c, x, 520, u, 26, 200, KOR, 30); c.restore(); isik(c, x, 510, u, 200, "255,150,60"); }, () => _t("Annen mektupları okuduktan sonra burada yakıyor.")],
+    [872, 200, 74, "chime", (c, u) => { duman(c, 843, 146, u, "255,190,210", 12, 70); for (let i = 0; i < 9; i++) { const v = u - i * 0.12; if (v > 0) oval(c, `rgba(220,80,120,${k01(2.2 - u)})`, 900 + Math.sin(v * 3 + i) * 46 + (i - 4) * 10, 214 + v * 88, 7, 4, v * 3 + i); } }, () => _t("Gül suyu. Bu koku sana hep anneni hatırlatacak.")],
+    [TEPSI[0], TEPSI[1] - 42, 74, "pour", (c, u) => { const L = ["#f2b8c8", "#fbf0dc", "#eea6b6"]; for (let i = 0; i < 7; i++) { const v = k01(u * 1.05 - i * 0.07); if (v > 0 && v < 1) { c.save(); c.translate(632 + (i - 3) * 15 * v, 666 - Math.sin(v * Math.PI) * (62 + rnd(i) * 44)); c.rotate(v * 6); c.fillStyle = L[i % 3]; c.fillRect(-6, -6, 12, 12); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(-6, -6, 12, 3); c.restore(); } } }, () => _t("Tepside bir lokum eksik. Senden önce biri gelmiş.")]],
   baba: [
     [170, 300, 85, "tik", (c, u) => { c.globalAlpha = gir(u); oval(c, "rgba(20,8,10,.85)", 170, 300, 56, 62); goz(c, 170, 288, u); }, () => _t("Kafesin ardından biri dinliyor. Göz göze geldiniz.")],
     [600, 360, 95, "kapi", (c, u) => { c.globalAlpha = gir(u); const g = c.createLinearGradient(0, 200, 0, 560); g.addColorStop(0, "#fff2c0"); g.addColorStop(1, "#ffb84a"); c.fillStyle = g; c.fillRect(600 - 7 * k01(u * 2), 190, 14 * k01(u * 2), 370); yol(c, "rgba(255,214,130,.35)", [[594, 560], [606, 560], [720, 800], [480, 800]]); }, () => _t("İçeriden fısıltı: \"Şehzade hazır mı?\"")],

@@ -12,7 +12,7 @@ import { ufuk } from "./ufuk.js";
 
 const yer = (id, kare, kim) => (c, w, h, t) => { YERIN.bos = true; try { drawFlat(c, w, h, mod(), id, { ...kare, ...kim(), t }); } finally { YERIN.bos = false; } };
 ART.ders = yer("ders", { zoom: 1.42, fx: 0.76, fy: 0.97 }, () => ({ hoca: CHAR.hoca.look || true }));
-ART.sofra = yer("sofra", { zoom: 1.24, fx: 0.5, fy: 0.97 }, () => ({ anne: CHAR.anne.look, baba: fatherAway() ? null : CHAR.baba.look }));
+ART.sofra = yer("sofra", { zoom: 1.5, fx: 0.5, fy: 0.9 }, () => ({ anne: CHAR.anne.look, baba: fatherAway() ? null : CHAR.baba.look }));
 
 // At koşusu: Porsuk çayırında dört binici; çadırlar, seyirciler ve şehir arkadan akar
 const ATLAR = [[4, "#7a1424"], [3, "#24406e"], [2, "#2f6b55"], [1, "#b8862a"]];
