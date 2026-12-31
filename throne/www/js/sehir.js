@@ -14,11 +14,10 @@ import { modal } from "./ui.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
 import { kendiSoz, kendiEtki, kendiSonuc } from "./huysoz.js";
-import "./sehirart.js";
-import "./sehirart2.js";
 import "./sahne2.js";
 import { CARSI_SHOPS, kamera } from "./sehircarsi.js";
 import { kameraCami } from "./sehircami.js";
+import { kameraHan } from "./sehirhan.js";
 import { SEHIR, sehirAn, camiIci } from "./sehiran.js";
 import { LOOKS } from "./talker.js";
 import { KISI_IS } from "./kimdir.js";
@@ -186,8 +185,8 @@ const YUK = [
 // ============================================================ sahne
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
-  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, adas: { ali: "simitci" }, draw: (ctx, w, h, m) => { const ic = spot === "cami" && camiIci(); drawFlat(ctx, w, h, m, "sehir_" + spot + (ic ? "ic" : ""), ic ? {} : spot === "carsi" ? kamera(w, h) : spot === "cami" ? kameraCami(w, h) : {}); } });
-  // sehirAn(olay, dükkân): yazıda anlatılan olay resimde de görünür (sehiran.js; çarşı carsihalk.js, cami camihalk.js)
+  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, adas: { ali: "simitci" }, draw: (ctx, w, h, m) => { const ic = spot === "cami" && camiIci(); drawFlat(ctx, w, h, m, "sehir_" + spot + (ic ? "ic" : ""), ic ? {} : spot === "carsi" ? kamera(w, h) : spot === "cami" ? kameraCami(w, h) : kameraHan(w, h)); } });
+  // sehirAn(olay, dükkân): yazıda anlatılan olay resimde de görünür (sehiran.js; çarşı carsihalk.js, cami camihalk.js, kervansaray hanhalk.js)
   const yuru = a => { sehirAn(); MEWALK.yoldas = true; return sc.run({ ...a, mode: "yuru" }).finally(() => { MEWALK.yoldas = false; }); };
   const setSpot = id => { if (id !== spot && R.scene === sc) enterSound("sehir_" + id); spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   // yer kartı varınca çıkar: yürürken ya da sahne açılırken konan kart görülmeden silinir
@@ -443,17 +442,19 @@ SCENES.sehir = () => {
   }
   async function haber() {
     const r = await sc.run({ title: _t("Kervancıları dinliyorsun"), minutes: 30, kind: "sosyal", mental: -2, physical: 0, traits: { siyasi: .15, gozlem: .12 } });
-    setFlag("sehir_haber"); const w = W(); w.yakub++;
+    setFlag("sehir_haber"); const w = W(); w.yakub++; sehirAn("haber" + (w.haber || 0) % HABER.length);
     if (w.yakub === 1) journal(_t("Kervansarayda Kervanbaşı Yakub'la tanıştın. Halep'ten Bursa'ya her yolu bilir."), "olay", ["sehir"]);
     sc.after(nextOf(HABER, "haber"), r);
   }
   async function fikra() {
-    const r = await sc.run({ title: _t("Dervişi dinliyorsun"), minutes: 20, kind: "sakin", mental: -6, physical: 0, traits: { zeka: .08, sabir: .08, sosyal: .05 } });
+    sehirAn("fikra" + (W().fikra || 0) % FIKRA.length);
+    const r = await sc.run({ title: _t("Dervişi dinliyorsun"), minutes: 20, kind: "sakin", mode: "sade", mental: -6, physical: 0, traits: { zeka: .08, sabir: .08, sosyal: .05 } });
     setFlag("sehir_fikra");
     sc.after(nextOf(FIKRA, "fikra") + _t("\n\nKervancılar kahkahayı basıyor; derviş gülmüyor, yalnızca gözleri gülüyor."), r);
   }
   async function yuk() {
-    const r = await sc.run({ title: _t("Yük indiriyorsun"), minutes: 20, kind: "bedensel", mental: -2, physical: 8, traits: { kuvvet: .2, dayaniklilik: .15 } });
+    sehirAn("yuk" + (W().yukT || 0) % YUK.length);
+    const r = await sc.run({ title: _t("Yük indiriyorsun"), minutes: 20, kind: "bedensel", mode: "sade", mental: -2, physical: 8, traits: { kuvvet: .2, dayaniklilik: .15 } });
     setFlag("sehir_yuk"); const w = W(); w.yuk = (w.yuk || 0) + 1;
     if (w.yuk === 1) { addItibar(1, _t("Deveciler senden söz ediyor.")); journal(_t("Kervansarayda devecilerle birlikte yük indirdin. Kervanbaşı Yakub bunu unutmayacağını söyledi."), "olay", ["sehir"]); }
     sc.after(nextOf(YUK, "yukT"), r);

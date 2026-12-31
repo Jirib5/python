@@ -9,6 +9,7 @@ import { kafa } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 import { kol, dirsek, kumas } from "./insan.js";
 import { alevGur } from "./mimari.js";
+import { halkBaslik } from "./halk.js";
 import { RANK, shadeHex } from "./life.js";
 
 const TAU = Math.PI * 2;
@@ -88,6 +89,7 @@ export function biniciCiz(c, s, r, o = {}) {
   }
   if (r.rank === "vezir" || VEZIR[hat]) baslikCiz(c, VEZIR[hat] ? hat : "kallavi", hx, hy, hr, bo);
   else if (hat === "bork") drawBork(c, hx, hy, hr, { plume: r.plume, en: bo.en });
+  else if (hat === "kalpak" || hat === "dolama" || hat === "keceli") halkBaslik(c, hat, hx, hy, hr, { hatColor: r.hatColor });
   else if (hat !== "sarik" && hat !== "kavuk" && baslikCiz(c, hat, hx, hy, hr, bo)) { /* külah, takke, miğfer, frenk… */ }
   else { const K = RANK[r.rank] || { w: 1, h: 0.95 }; drawSarik(c, hx, hy, hr, { cap: r.hatColor || K.cap || "#a8452f", w: K.w, h: K.h, en: bo.en, ...(r.sr || null), plume: r.plume ? "#fbf7ee" : K.plume, t, ry: hr * 1.13 }); }
   c.restore();

@@ -292,6 +292,11 @@ export function karSer(c, x, y, w, k, toh = 1) {   // düz kenarın üstünde ka
   c.fillStyle = "#f5f8fb"; c.beginPath(); c.moveTo(x - k * 0.3, y + k * 0.2); const n = Math.max(2, Math.round(w / (k * 3.2))); for (let i = 0; i < n; i++) c.quadraticCurveTo(x + (i + 0.5) * w / n, y + k * (0.5 + rs(i * 3 + toh) * 0.8), x + (i + 1) * w / n, y + k * 0.2); c.lineTo(x + w + k * 0.3, y - k * 0.6); c.quadraticCurveTo(x + w / 2, y - k * 1.1, x - k * 0.3, y - k * 0.6); c.closePath(); c.fill(); c.strokeStyle = "rgba(120,140,168,.4)"; c.lineWidth = k * 0.14; c.stroke();
 }
 
+export function karYama(c, x, y, a, b, toh = 1) {   // yerde kalmış kar: kenarı eğri büğrü, altı mavimsi gölgeli
+  const yol = (dx, dy, k) => { c.beginPath(); for (let i = 0; i <= 30; i++) { const q = i / 30 * TAU, e = k * (1 + 0.17 * Math.sin(q * 3 + toh) + 0.1 * Math.sin(q * 5 + toh * 2.3) + 0.06 * Math.sin(q * 9 + toh)); c.lineTo(x + dx + Math.cos(q) * a * e, y + dy + Math.sin(q) * b * e); } c.closePath(); };
+  yol(1, b * 0.3, 1); c.fillStyle = "rgba(142,160,184,.42)"; c.fill(); yol(0, 0, 0.98); const g = c.createRadialGradient(x, y - b * 0.3, a * 0.1, x, y, a * 1.15); g.addColorStop(0, "rgba(252,253,255,.96)"); g.addColorStop(0.7, "rgba(244,248,252,.9)"); g.addColorStop(1, "rgba(232,239,247,.5)"); c.fillStyle = g; c.fill();
+}
+
 // ---------- canlı parçalar
 let PUF = null; const puf = () => { if (PUF) return PUF; PUF = {}; for (const [ad, r] of [["ak", "255,252,246"], ["kara", "58,48,46"], ["tas", "214,200,176"]]) { const v = document.createElement("canvas"); v.width = v.height = 64; const x = v.getContext("2d"), g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, `rgba(${r},.62)`); g.addColorStop(0.5, `rgba(${r},.26)`); g.addColorStop(1, `rgba(${r},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); PUF[ad] = v; } return PUF; };
 export function buhar(c, x, y, s, t, ad = "ak", guc = 1, n = 6) {   // yukarı çıktıkça açılıp dağılan yumuşak duman

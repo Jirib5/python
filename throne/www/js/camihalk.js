@@ -66,6 +66,7 @@ function revaktakiler(c) {
 function muhafiz(c, x, y, d, act, n, o = {}) { const s = boy(y); kisi(c, x, y, { ...bak("muhafiz"), act, dir: d, seed: 5 + n * 3, rank: undefined, sade: true, kim: undefined, ...(act === "stand" ? n % 2 ? { armTo: [0.1, -0.49] } : KAVUS : {}), ...o }); if (!SAHNE.bos) kilic(c.ctx, x - d * s * 0.05, y - s * 0.485, d > 0 ? 2.55 : 0.59, s * 0.4, true); }
 function heyet(c, X, o = {}) {   // şehzade iki muhafızının arasında; yürüyerek gelir, durur
   if (MEWALK.on || c.o.meWalk || SAHNE.bos) return; const d = o.d || 1, y = o.y || 748, s = boy(y), yol = Math.max(0, (o.yol ?? 200) - 0.476 * s * c.T), yur = yol > 0.5, act = yur ? "walk" : "stand", x = X - d * yol;
+  if (SEHIR.an === "uyari") { muhafiz(c, X + 104, y - 12, -1, "stand", 1); if (SAHNE.kim !== "muhafiz") muhafiz(c, X - 88, y - 4, 1, "stand", 2, { say: Math.sin(c.t * 2) > -0.6, ...GOGUS, expr: "endiseli" }); kisi(c, X, y, { ...ben(), dir: -1, look: 0.7, ...KAVUS }); return; }   // akşam uyarısı: muhafızların büyüğü yanaşıp konuşur
   muhafiz(c, x - d * 96, y - 12, d, act, 2); if (!o.tek) muhafiz(c, x + d * 104, y - 10, d, act, 1); kisi(c, x, y, { ...ben(), act, dir: yur ? d : o.bak || d, look: yur ? undefined : 0.5, ...(yur ? {} : o.el || KAVUS) });
 }
 const tabure = (c, x, y, k) => { golge(c, x, y, 13 * k, 3 * k); cokgen(c, yatay(c, x - 11 * k, x + 11 * k, "#f0e8d6", "#a89a7c"), [[x - 9 * k, y - 13 * k], [x + 9 * k, y - 13 * k], [x + 11 * k, y], [x - 11 * k, y]]); oval(c, "#f6f0e2", x, y - 13 * k, 10 * k, 2.8 * k); };

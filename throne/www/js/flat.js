@@ -383,7 +383,7 @@ SC.ulak = c => {
 };
 export const H = { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp,
   castle, castleHill, cypress, tree, house, mosque, camel, birdsV, mixc, STONE, STONE_L, ROOF, WOOD, me, hooks };
-// Başka dosyalardan sade mekân eklemek için (sehirart.js): fy = geniş ekranda görünen yükseklik, indoor = gece karartması
+// Başka dosyalardan sade mekân eklemek için (sehirhan.js): fy = geniş ekranda görünen yükseklik, indoor = gece karartması
 const INDOOR_EXTRA = new Set();
 // sahne2.js için: eski çizim (genişletmek üzere) ve ortak parçalar
 export const scene = id => SC[id];
