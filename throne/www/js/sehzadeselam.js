@@ -19,10 +19,10 @@ const yolu = L => c => { c.beginPath(); for (const [a, b, u, v] of L) c.rect(a, 
 KEMER.baba = c => yolu(hooks.divan ? DPEN : KAFES)(c);
 
 // ---------- pencerenin dışı: selamlık bahçesi
-function disDur(c, L, mv) {
+export function bahceGor(c, L, mv) {   // L: [x0, x1, üst, alt] açıklıklar
   const kar = mv === "kis"; for (const [i, [a, b, u, v]] of L.entries()) kirp(c, () => { c.beginPath(); c.rect(a, u, b - a, v - u); }, () => { M.tasDuvar(c, a - 4, v - 66, b - a + 8, 30, "#cbb994", 7, i + 2, { derz: 0.22 }); for (let x = a; x < b + 6; x += 9) oval(c, kar ? "#f1f5f8" : "#a85238", x, v - 66, 5, 3.4); kut(c, dusey(c, v - 38, v, kar ? "#e6ecf2" : "#86a04e", kar ? "#f6f9fb" : "#5f8a3e"), a - 4, v - 38, b - a + 8, 42); M.agac(c, a + (b - a) * (i % 2 ? 0.74 : 0.26), v - 20, 122, mv, i * 3 + 2); M.selvi(c, a + (b - a) * (i % 2 ? 0.24 : 0.78), v - 26, 176, mv, i + 4); });
 }
-function disari(c, L, ad) { const { ctx, m, t } = c, mv = mev(); ctx.save(); yolu(L)(ctx); ctx.clip(); sky(ctx, m, 120, 150, 960, 290, t); M.sabit(ctx, `selamdis|${ad}|${mv}`, W, H, g => disDur(g, L, mv)); ctx.fillStyle = `rgba(255,246,222,${0.1 * c.day})`; ctx.fillRect(120, 180, 960, 260); ctx.restore(); }
+function disari(c, L, ad) { const { ctx, m, t } = c, mv = mev(); ctx.save(); yolu(L)(ctx); ctx.clip(); sky(ctx, m, 120, 150, 960, 290, t); M.sabit(ctx, `selamdis|${ad}|${mv}`, W, H, g => bahceGor(g, L, mv)); ctx.fillStyle = `rgba(255,246,222,${0.1 * c.day})`; ctx.fillRect(120, 180, 960, 260); ctx.restore(); }
 
 // ---------- duvar, döşeme
 function catma(c, x, y, w, h, r = "#7c1c2a", a = 80, b = 116) {   // duvara gerili çatma kumaş: sivri oval ağ, içinde karanfil
@@ -33,7 +33,7 @@ function catma(c, x, y, w, h, r = "#7c1c2a", a = 80, b = 116) {   // duvara geri
 function altigen(g, e, q) {   // perdahlı altıgen tuğla döşeme
   kut(g, "#5f3826", 0, 0, e, q); const r = 17, w = r * Math.sqrt(3); for (let j = 0; j * r * 1.5 < q + r * 2; j++) for (let i = -1; i * w < e + w; i++) { const X = i * w + (j % 2 ? w / 2 : 0), Y = j * r * 1.5, f = kat("#a5623f", kat("#8a4c32", "#bb7a52", rs(i * 7 + j * 3)), 0.8); g.fillStyle = f; g.beginPath(); for (let k = 0; k < 6; k++) { const z = Math.PI / 6 + k * Math.PI / 3; g[k ? "lineTo" : "moveTo"](X + Math.cos(z) * (r - 0.9), Y + Math.sin(z) * (r - 0.9)); } g.closePath(); g.fill(); g.strokeStyle = "rgba(255,214,170,.14)"; g.lineWidth = 0.8; g.stroke(); }
 }
-const TV = (g, e, q) => { M.tahta(g, 0, 0, e, q, "#5c3018", 4, { dik: 1, uzun: 1 }); for (let i = 0; i < 20; i++) for (let j = 0; j < 5; j++) { const X = (i + 0.5) * e / 20, Y = (j + 0.5) * q / 5; oval(g, "#d9b25a", X, Y, 3.4); oval(g, (i + j) % 2 ? "#8a2430" : "#1f3f6e", X, Y, 2.8); oval(g, "#e6c67a", X, Y, 0.9); } kut(g, dusey(g, 0, q, "rgba(16,6,2,.5)", "rgba(16,6,2,.1)"), 0, 0, e, q); };
+export const TV = (g, e, q) => { M.tahta(g, 0, 0, e, q, "#5c3018", 4, { dik: 1, uzun: 1 }); for (let i = 0; i < 20; i++) for (let j = 0; j < 5; j++) { const X = (i + 0.5) * e / 20, Y = (j + 0.5) * q / 5; oval(g, "#d9b25a", X, Y, 3.4); oval(g, (i + j) % 2 ? "#8a2430" : "#1f3f6e", X, Y, 2.8); oval(g, "#e6c67a", X, Y, 0.9); } kut(g, dusey(g, 0, q, "rgba(16,6,2,.5)", "rgba(16,6,2,.1)"), 0, 0, e, q); };
 function etek(g, e, b, h = 186) { catma(g, 0, 0, e, b - h, "#7c1c2a", 72, 104); kalem(g, 0, e, 0, 30); M.cini(g, 0, b - h, e, h, 40, 2, 3); M.ciniBordur(g, 0, b - h - 13, e, 13, "#8f2f36"); kut(g, "#d9b25a", 0, b - h - 16, e, 2.4); }
 const DEFTER = ["#7a1f2b", "#1f4a5e", "#5a4a22", "#2f5a3a", "#6a3a72", "#8a5a2c"];
 function dolap(g, e, b) {   // yan duvarda defterhane gözleri: üst üste yatık defterler, bağlı evrak, tomar

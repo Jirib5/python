@@ -104,24 +104,6 @@ addFlat("talim", c => {
 }, 0.7);
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri
-// ---------- ders odası: rasat aletleri, kürre, öteki iç oğlanları; hoca karşında
-const dersScene = scene("ders");
-addFlat("ders", c => {
-  const { ctx, t } = c, o = c.o;
-  dersScene({ ...c, o: { ...o, more: () => {
-    // sağda alçak dolap: kürre, usturlap, kum saati, kalemdan
-    R(ctx, "#5a3420", 866, 412, 214, 94, "#2a1408"); for (const x of [876, 950, 1024]) { R(ctx, "#6a4026", x, 424, 48, 72, "#3a2010"); poly(ctx, "#c9a24a", [[x + 24, 440], [x + 38, 460], [x + 24, 480], [x + 10, 460]]); }
-    line(ctx, "#6a4026", 6, [908, 412], [908, 392]); E(ctx, "#3f7a9a", 908, 366, 28, 28); ctx.fillStyle = "#c8a45a"; for (const [a, b, p, q] of [[-8, -8, 12, 8], [9, 6, 9, 7], [-10, 10, 6, 5]]) E(ctx, "#c8a45a", 908 + a, 366 + b, p, q); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(908, 366, 33, 33, 0, 0, TAU); ctx.moveTo(938, 352); ctx.lineTo(878, 380); ctx.stroke();
-    E(ctx, "#c9a24a", 984, 382, 26, 26); E(ctx, "#8a6a2a", 984, 382, 20, 20); ctx.strokeStyle = "#f0d88a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(984, 382, 14, 0, TAU); ctx.arc(988, 378, 8, 0, TAU); ctx.moveTo(966, 392); ctx.lineTo(1002, 370); ctx.stroke(); ctx.beginPath(); ctx.arc(984, 351, 6, 0, TAU); ctx.stroke();
-    R(ctx, "#6a4026", 1034, 406, 34, 6); R(ctx, "#6a4026", 1034, 356, 34, 6); poly(ctx, "rgba(220,236,240,.85)", [[1038, 362], [1064, 362], [1052, 384], [1064, 406], [1038, 406], [1050, 384]]); poly(ctx, "#d9a85a", [[1041, 406], [1061, 406], [1051, 394]]); line(ctx, "#d9a85a", 1.6, [1051, 384], [1051, 394]);
-    // duvarda kıbleyi gösteren şema ve küçük harita; alçak sedir ve minderler
-    R(ctx, "#c9a24a", 762, 150, 92, 112); R(ctx, "#efe2c0", 768, 156, 80, 100); ctx.strokeStyle = "#1f5fa8"; ctx.lineWidth = 2; for (const r of [32, 22]) { ctx.beginPath(); ctx.arc(808, 206, r, 0, TAU); ctx.stroke(); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; line(ctx, i % 3 ? "#8a7a5a" : "#c8322a", 1.6, [808 + Math.cos(a) * 22, 206 + Math.sin(a) * 22], [808 + Math.cos(a) * 32, 206 + Math.sin(a) * 32]); }
-    PARTS.sedirSeat(ctx, t, 360, 840, 500 + 66);
-    // arka sırada iki iç oğlanı, önlerinde küçük rahleler (kimvar.js: hocayla gelir giderler, cuma günü yoklar)
-    if ((c.kv ? o.hoca && c.kv.talebe !== false : c.awake) && !o.quiet) for (const [x, rb, d] of [[150, "#4a5a7a", 1], [1050, "#7a5a3a", -1]]) { seated(ctx, x, 690, 150, { robe: rb, trim: "#c9a24a", hat: "sarik", t: t + x, pose: "read", dir: d, seed: x, cushion: "#a8452f" }); PARTS.rahle(ctx, x + d * 84, 694, 84); }
-  } } });
-}, 0.9, true);
-
 // ---------- ahır: bölmelerde öteki atlar, eyerler, yem çuvalları, fener; seyis çalışır
 const ahirScene = scene("ahir");
 addFlat("ahir", c => {

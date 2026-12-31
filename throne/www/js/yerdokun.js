@@ -10,13 +10,14 @@ import { ODA, KILIC, MERCEK, MANGAL, haritaMercek } from "./sehzadeoda.js";
 import { OCAKB, TEPSI } from "./sehzadeanne.js";
 import { AVLU } from "./sehzadeavlu.js";
 import { KAFES, KANDIL, KAPI, SELAM, kafesTel } from "./sehzadeselam.js";
+import { LEVHA, KURE, KNIS, KMUM, MERD, kure, levhaYazi } from "./sehzadekitap.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
 import { simgeSvg } from "./simge.js";
 import { TRAITS, PLACES } from "./config.js";
 import { toast } from "./ui.js";
 import { callout } from "./callout.js";
-import { oval, cizgi, yol, kuslar, sacil, duman, isik, nota } from "./dokun.js";
+import { oval, cizgi, yol, kuslar, sacil, duman, isik, nota, tel } from "./dokun.js";
 import { SAHNE } from "./life.js";
 import { yanCiz, yanDokun, yanOyna, yanSay, YAN_SAY, YER_AN } from "./yeran.js";
 
@@ -38,13 +39,13 @@ const Y = {
     [MERCEK[0], MERCEK[1], 92, "step", (c, u) => haritaMercek(c, u), () => _t("Bu yoldan gidersen payitahta çıkarsın.")],
     [MANGAL[0], MANGAL[1] - 34, 74, "ates", (c, u) => { sacil(c, MANGAL[0], MANGAL[1] - 56, u, 30, 230, KOR, 60); isik(c, MANGAL[0], MANGAL[1] - 56, u, 170, "255,150,60"); }, () => _t("Mangalın altında yanık bir kâğıt var: \"...mührü sakla.\"")]],
   ders: [
-    [545, 185, 120, "page", (c, u) => { const v = k01(u / 1.3); isik(c, 440 + 220 * v, 185, Math.min(1, u), 90); c.save(); c.beginPath(); c.rect(436, 124, 220 * v, 124); c.clip(); c.globalAlpha = gir(u); cizgi(c, "#fff6c8", 7, [[478, 160], [474, 182], [480, 206]]); cizgi(c, "#fff6c8", 7, [[498, 162], [498, 208]]); cizgi(c, "#fff6c8", 7, [[519, 152], [519, 212]]); c.lineWidth = 7; c.beginPath(); c.moveTo(540, 190); c.bezierCurveTo(580, 260, 610, 130, 680, 196); c.stroke(); c.restore(); }, () => _t("Hoca der ki: kalem, kılıcın gidemediği yere gider.")],
-    [907, 372, 46, "yel", (c, u) => { c.save(); c.beginPath(); c.arc(907, 368, 28, 0, TAU); c.clip(); c.fillStyle = "#3a7a9a"; c.fillRect(870, 330, 80, 80); const h = 22 * k01(2.4 - u) * u; for (let i = -1; i < 4; i++) { const x = 875 + ((i * 34 + h * 5) % 136 + 136) % 136 - 24; oval(c, "#d8a85a", x, 360 + (i % 2) * 14, 13, 10); } c.restore(); c.strokeStyle = "#fff2c0"; c.lineWidth = 4; c.beginPath(); c.arc(907, 368, 32, u * 5, u * 5 + 2); c.stroke(); }, () => _t("Piri Reis, dünyanın öbür ucunu da çizmişti.")],
-    [195, 290, 105, "wood", (c, u) => { const v = cik(k01(u / 0.8)), x = 195 + 80 * v, y = 300 - Math.sin(k01(u / 2.4) * Math.PI) * 120; isik(c, x, y, Math.min(u, 1.1), 110); z(c, x, y, 1, c => kitap(c, 0, 0, 58, k01(u * 2) * (0.85 + 0.15 * Math.sin(u * 14)), "#7a1f2b")); }, () => _t("Kitabın arasından kurumuş bir lale düştü.")]],
+    [LEVHA.x, LEVHA.y, 112, "page", (c, u) => { const v = k01(u / 1.5), X = LEVHA.x - LEVHA.w / 2; c.save(); c.beginPath(); c.rect(X, LEVHA.y - 42, LEVHA.w * v, 84); c.clip(); c.globalAlpha = gir(u); levhaYazi(c, "#fffbe0"); c.restore(); isik(c, X + LEVHA.w * v, LEVHA.y, Math.min(1, u) * (v < 1 ? 1 : k01(2.2 - u)), 84); }, () => _t("Hoca der ki: kalem, kılıcın gidemediği yere gider.")],
+    [KURE[0], KURE[1], 46, "yel", (c, u) => { kure(c, ...KURE, 430, 1 - Math.pow(1 - k01(u / 2.3), 3)); c.strokeStyle = `rgba(255,242,192,${k01(2.2 - u)})`; c.lineWidth = 3; c.beginPath(); c.arc(KURE[0], KURE[1], 35, u * 5, u * 5 + 2); c.stroke(); }, () => _t("Piri Reis, dünyanın öbür ucunu da çizmişti.")],
+    [KNIS[0], KNIS[1], 95, "wood", (c, u) => { const v = cik(k01(u / 0.8)), x = KNIS[0] + 62 * v, y = KNIS[1] + 6 - Math.sin(k01(u / 2.4) * Math.PI) * 96; isik(c, x, y, Math.min(u, 1.1), 110); z(c, x, y, 1, c => kitap(c, 0, 0, 50, k01(u * 2) * (0.85 + 0.15 * Math.sin(u * 14)), "#7a1f2b")); }, () => _t("Kitabın arasından kurumuş bir lale düştü.")]],
   kutuphane: [
-    [280, 205, 105, "kapi", (c, u) => { const v = cik(k01(u / 0.8)) * k01((2.4 - u) * 2.4), w = 84 * v; c.fillStyle = "#0a0608"; c.fillRect(280 - w, 166, w * 2, 94); if (v > 0.4) { isik(c, 280, 214, Math.min(1, u), 90, "255,190,90"); goz(c, 280, 212, u); } }, () => _t("Rafın arkası boş. İçeriden biri bakıyordu.")],
-    [735, 600, 60, "yel", (c, u) => { if (u < 1.3) duman(c, 732, 585, u, "210,210,220", 8, 26); else isik(c, 732, 590, u - 1.2, 190); c.globalAlpha = gir(u, 1.4); c.fillStyle = "rgba(8,6,20,.35)"; c.fillRect(0, 0, 1200, 800); }, () => _t("Mum söndü, sonra kendi kendine yandı.")],
-    [950, 330, 90, "pour", (c, u) => { const v = k01(u / 2.2), y = 500 - 420 * v, x = 905 + (500 - y) * 0.2; kedi(c, x, y + Math.sin(u * 16) * 3, 1.5, u, { poz: "yur", kos: 1 }); }, () => _t("Kütüphanenin kedisi. Fareden çok kitap seviyor.")]],
+    [262, 262, 96, "kapi", (c, u) => { const v = cik(k01(u / 0.8)) * k01((2.4 - u) * 2.4), w = 78 * v; for (const [d, q] of [[10, 0.35], [5, 0.6], [0, 1]]) { c.fillStyle = `rgba(8,4,6,${q})`; c.beginPath(); c.roundRect(262 - w - d, 236 - d * 0.3, (w + d) * 2, 48 + d * 0.4, 6); c.fill(); } if (v > 0.4) { isik(c, 262, 262, Math.min(1, u), 70, "255,190,90"); goz(c, 262, 262, u); } }, () => _t("Rafın arkası boş. İçeriden biri bakıyordu.")],
+    [KMUM[0], KMUM[1] + 14, 60, "yel", (c, u) => { const a = c.globalAlpha; c.globalAlpha = a * gir(u, 1.4); c.fillStyle = "rgba(8,6,20,.42)"; c.fillRect(-300, 0, 1800, 800); if (u < 1.35) { oval(c, "#2a1a14", KMUM[0], KMUM[1] - 7, 5, 9); c.globalAlpha = a; tel(c, KMUM[0], KMUM[1] - 4, u); } else { c.globalAlpha = a; isik(c, KMUM[0], KMUM[1], u - 1.2, 190); } }, () => _t("Mum söndü, sonra kendi kendine yandı.")],
+    [MERD(330), 330, 88, "pour", (c, u) => { const v = k01(u / 2.2), y = 520 - 420 * v; c.save(); c.translate(MERD(y) + 14, y); c.rotate(-1.41 + Math.sin(u * 13) * 0.05); kedi(c, 0, 0, 1.6, u, { poz: "yur", kos: 1 }); c.restore(); }, () => _t("Kütüphanenin kedisi. Fareden çok kitap seviyor.")]],
   anne: [
     [OCAKB[0], 500, 78, "ates", (c, u) => { const x = OCAKB[0]; c.save(); c.beginPath(); c.moveTo(x - 50, 558); c.lineTo(x - 50, 476); c.quadraticCurveTo(x - 44, 448, x, 440); c.quadraticCurveTo(x + 44, 448, x + 50, 476); c.lineTo(x + 50, 558); c.closePath(); c.clip(); sacil(c, x, 520, u, 26, 200, KOR, 30); c.restore(); isik(c, x, 510, u, 200, "255,150,60"); }, () => _t("Annen mektupları okuduktan sonra burada yakıyor.")],
     [872, 200, 74, "chime", (c, u) => { duman(c, 843, 146, u, "255,190,210", 12, 70); for (let i = 0; i < 9; i++) { const v = u - i * 0.12; if (v > 0) oval(c, `rgba(220,80,120,${k01(2.2 - u)})`, 900 + Math.sin(v * 3 + i) * 46 + (i - 4) * 10, 214 + v * 88, 7, 4, v * 3 + i); } }, () => _t("Gül suyu. Bu koku sana hep anneni hatırlatacak.")],

@@ -6,7 +6,8 @@ import { _t } from "./i18n.js";
 import { S, hooks, mod, dayIndex, tahtta } from "./state.js";
 import { weekdayNo } from "./util.js";
 import { placeAt, placeNow, freeAt, isKnown } from "./sim.js";
-import { H, PARTS } from "./flat.js";
+import { H } from "./flat.js";
+import { acikRahle } from "./sehzadekitap.js";
 import { SAHNE } from "./life.js";
 import { speaker } from "./face.js";
 import { kisi } from "./hareket.js";
@@ -113,7 +114,7 @@ const CIZ = {
   ahir(c, k) { if (k.ferhad) person(c.ctx, 930, 790, 310, { ...kk("ferhad"), kim: "ferhad", act: "talk", t: c.t, dir: -1, seed: 4 }); },
   kutuphane(c, k) {
     if (!k.hoca) return; const { ctx, t } = c;
-    seated(ctx, 946, 700, 205, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); PARTS.rahle(ctx, 842, 706, 104);
+    seated(ctx, 980, 706, 234, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); acikRahle(ctx, 866, 726, 138);
   },
   anne(c, k) { if (k.kethuda) person(c.ctx, 966, 648, 256, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
   avlu(c, k) {
@@ -127,7 +128,7 @@ const CIZ = {
 const YER = {
   bahce: [[306, 446, 92, 1, "otur"], [700, 470, 116, -1]],
   avlu: [[470, 752, 212, 1], [736, 756, 214, -1]], avlu_gece: [[500, 744, 206, 1], [702, 748, 208, -1]],
-  kutuphane: [[268, 704, 262, 1]], anne: [[404, 652, 262, 1]], baba: [[968, 748, 310, -1]],
+  kutuphane: [[318, 716, 296, 1]], anne: [[404, 652, 262, 1]], baba: [[968, 748, 310, -1]],
 };
 // SAHNE.bos: önde biri konuşurken arkadaki insanlar çizilmez ama gölgelik, sandıklar, rahle yerinde kalır
 hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet) return; if (!SAHNE.bos) agacAlti(c, k); if (k.baba) { c.ben(); meclis(c); } };

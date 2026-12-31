@@ -205,7 +205,8 @@ function mangal(c, x, y, t, dur) {
   isik(c, x, y - 56, 120, "255,130,50", 0.2 + 0.03 * Math.sin(t * 5)); M.buhar(c, x, y - 66, 90, t, "ak", 0.22, 4);
 }
 export const MANGAL = [690, 720], LAMBA = { oda: [126, 366], mum: [935, 640] };
-const mangalKat = (c, x, y) => M.sabit(c, "mangal", W, H, g => mangal(g, x, y, 0, 1));
+const mangalKat = (c, x, y) => M.sabit(c, `mangal|${x}`, W, H, g => mangal(g, x, y, 0, 1));
+export function mangalKoy(c, x, y, t) { mangalKat(c, x, y); mangal(c, x, y, t); }
 export function semadan(c, x, y, h) { golge(c, x, y, h * 0.2, h * 0.04); cokgen(c, yatay(c, x - h * 0.16, x + h * 0.16, "#8a6222", [0.35, "#ffe49a"], [1, "#6a4a18"]), [[x - h * 0.16, y], [x + h * 0.16, y], [x + h * 0.05, y - h * 0.16], [x + h * 0.035, y - h * 0.6], [x - h * 0.035, y - h * 0.6], [x - h * 0.05, y - h * 0.16]]); for (const v of [0.24, 0.42]) oval(c, "#e6c06a", x, y - h * v, h * 0.065, h * 0.03); oval(c, "#caa04c", x, y - h * 0.62, h * 0.12, h * 0.035); kut(c, yatay(c, x - h * 0.036, x + h * 0.036, "#fffaf0", "#d8ccb0"), x - h * 0.036, y - h, h * 0.072, h * 0.38); }
 
 addFlat("oda", c => {
