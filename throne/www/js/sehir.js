@@ -30,7 +30,7 @@ import "./sehzadehamam.js";
 import "./sehzadesifa.js";
 import "./sehzadeahir.js";
 import "./sehzadebahce.js"; import "./sehzadetalim.js"; import "./sehzadeok.js"; import "./sehzademutfak.js";
-import "./hareket.js";
+import "./hareket.js"; import "./mektupfilm.js";
 import "./ruya2.js";
 import { placeIntro } from "./placeintro.js";
 

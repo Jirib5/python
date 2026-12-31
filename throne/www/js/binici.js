@@ -9,7 +9,7 @@ import { kafa } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 import { kol, dirsek, kumas } from "./insan.js";
 import { alevGur } from "./mimari.js";
-import { halkBaslik } from "./halk.js";
+import { halkBaslik, biyikCiz } from "./halk.js";
 import { RANK, shadeHex } from "./life.js";
 
 const TAU = Math.PI * 2;
@@ -88,7 +88,7 @@ export function biniciCiz(c, s, r, o = {}) {
   baslikArkasi(c, hat, hx, hy, hr, bo); const sakal = r.beard === null ? null : r.beard || "#3a2414";
   if (!(k > 0.97 && basPx(c, hr) >= YAKIN && basCiz(c, hx, hy, hr, { ...r, hat, skin: ten, beardLen: r.beardLen ?? 0.8, beard: sakal }, 0.3, { t, sd: r.seed || 0 }))) {
     if (r.yuz) { E(c, S(ten, 0.9), hx - hr * r.yuz.g * 0.9, hy + hr * 0.08, hr * 0.15, hr * 0.24); kafa(c, hx, hy, hr, hr * 1.13 * r.yuz.y, r.yuz); c.fillStyle = skin; c.fill(); } else { E(c, S(ten, 0.88), hx - hr * 0.72, hy + hr * 0.1, hr * 0.2, hr * 0.26); E(c, skin, hx, hy, hr, hr * 1.13); }
-    drawFace(c, { eye: r.eye, ks: r.ks, gz: r.gz, yuz: r.yuz, dd: r.dd, cil: r.cil, al: r.al, yara: r.yara, fx: hx, hc: hy, s: s * 0.99, hr, ry: hr * 1.13, ex: s * 0.028, skin, beard: sakal && S(sakal), beardLen: r.beardLen ?? 0.8, brow: r.brow, t, sd: r.seed || 0, detail: iri });
+    drawFace(c, { eye: r.eye, ks: r.ks, gz: r.gz, yuz: r.yuz, dd: r.dd, cil: r.cil, al: r.al, yara: r.yara, fx: hx, hc: hy, s: s * 0.99, hr, ry: hr * 1.13, ex: s * 0.028, skin, beard: sakal && S(sakal), beardLen: r.beardLen ?? 0.8, brow: r.brow, t, sd: r.seed || 0, detail: iri }); if (r.biyik && !sakal && iri) biyikCiz(c, s * 0.99, S(r.biyik), hx + s * 0.025, hy);
   }
   if (r.rank === "vezir" || VEZIR[hat]) baslikCiz(c, VEZIR[hat] ? hat : "kallavi", hx, hy, hr, bo);
   else if (hat === "bork") drawBork(c, hx, hy, hr, { plume: r.plume, en: bo.en });

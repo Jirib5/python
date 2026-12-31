@@ -32,13 +32,15 @@ export function kare(ctx, w, h, sahne, t, st, bos, R) {
 
 // ============================================================ avlu, gece: kapı açılır, meşaleli üç atlı tek sıra girer; öndeki muhafıza katlı kâğıdı gösterir
 // yol metreyle [X, Z]: surun dışından sağdan gelir, kapıdan geçer, sola kıvrılır
-const YOL = [[6, 20.5], [2.2, 19], [0.4, 16.4], [-1.4, 14.1], [-3.3, 12.3]], UZ = [0]; for (let i = 1; i < YOL.length; i++) UZ.push(UZ[i - 1] + Math.hypot(YOL[i][0] - YOL[i - 1][0], YOL[i][1] - YOL[i - 1][1]));
-const SONU = UZ[UZ.length - 1], ARA = 3;   // iki at arası, metre
-function yolda(d) {   // d metre ilerideki yer; köşeler yumuşak (Catmull-Rom)
-  d = Math.max(-6, Math.min(SONU, d)); if (d < 0) { const [a, b] = YOL, u = d / (UZ[1] - UZ[0]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
-  let i = 0; while (i < UZ.length - 2 && UZ[i + 1] < d) i++; const u = (d - UZ[i]) / (UZ[i + 1] - UZ[i]), P = j => YOL[Math.max(0, Math.min(YOL.length - 1, j))];
-  return [0, 1].map(k => { const [a, b, c, e] = [P(i - 1)[k], P(i)[k], P(i + 1)[k], P(i + 2)[k]]; return b + (c - a) / 2 * u + (a - 2.5 * b + 2 * c - 0.5 * e) * u * u + (1.5 * (b - c) + (e - a) / 2) * u * u * u; });
+export function yolBoyu(YOL) {   // d metre ilerideki yer; köşeler yumuşak (Catmull-Rom); .son yolun boyu
+  const UZ = [0]; for (let i = 1; i < YOL.length; i++) UZ.push(UZ[i - 1] + Math.hypot(YOL[i][0] - YOL[i - 1][0], YOL[i][1] - YOL[i - 1][1])); const son = UZ[UZ.length - 1];
+  return Object.assign(d => {
+    d = Math.max(-6, Math.min(son, d)); if (d < 0) { const [a, b] = YOL, u = d / (UZ[1] - UZ[0]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+    let i = 0; while (i < UZ.length - 2 && UZ[i + 1] < d) i++; const u = (d - UZ[i]) / (UZ[i + 1] - UZ[i]), P = j => YOL[Math.max(0, Math.min(YOL.length - 1, j))];
+    return [0, 1].map(k => { const [a, b, c, e] = [P(i - 1)[k], P(i)[k], P(i + 1)[k], P(i + 2)[k]]; return b + (c - a) / 2 * u + (a - 2.5 * b + 2 * c - 0.5 * e) * u * u + (1.5 * (b - c) + (e - a) / 2) * u * u * u; });
+  }, { son });
 }
+const yolda = yolBoyu([[6, 20.5], [2.2, 19], [0.4, 16.4], [-1.4, 14.1], [-3.3, 12.3]]), SONU = yolda.son, ARA = 3;   // iki at arası, metre
 const ATLI = [
   { at: 8, robe: "#8c4a1e", trim: "#e0bc62", beard: "#2a1a10", rank: "aga" },
   { at: 2, robe: "#2f4a72", trim: "#c9a24a", beard: "#5a3a20", hat: "dolama", hatColor: "#c8b48a" },

@@ -46,7 +46,8 @@ const onde = sc => { const l = bubble.current(); return (l && l.sahne) || sc.spe
 export function drawArt() {
   const sc = R.scene; if (!sc) return; const kim = onde(sc);
   paint($("art"), (ctx, w, h) => {
-    if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
+    if (sc.anim) { const n = performance.now(); sc.anim.t += Math.min(0.3, (n - sc.anim.an) / 1000) * (hooks.speedMult ? hooks.speedMult() : 1); sc.anim.an = n; }   // film oyunun hızıyla akar: hızlandırınca yarıda kesilmez
+    if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, sc.anim.t, playerLook(), sc.anim.extra)) return;
     SAHNE.sus = !!bubble.current();   // baloncuk ekrandayken gelip geçenler susar, balonları üst üste binmesin
     SAHNE.bos = !!kim && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
     SAHNE.kim = !kim ? null : typeof kim === "string" ? kim : "?";   // öne geçen kişi arkada bir daha oturmaz; sen de karşısındasın
@@ -290,9 +291,9 @@ export function makeScene(def) {
       const bg = (...q) => { SAHNE.bos = dolu; try { return sc.draw(...q); } finally { SAHNE.bos = false; } };
       a.anim = "sahne"; a.extra = { mode, bg, kisi: dolu, dur: a.real, seed: Math.floor(Math.random() * 50), place: sc.life };
     }
-    if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
+    if (a.anim) { sc.anim = { id: a.anim, t: 0, an: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, a.anim === "mektup" ? 9.1 : 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
-    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc) : () => {};
+    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc, { fast: !!(sc.anim.extra && sc.anim.extra.fast), hiz: hooks.speedMult ? hooks.speedMult() : 1 }) : () => {};
     let r; try { r = await perform(a); } finally { stopSnd(); }
     if (sc.anim) { sc.anim = null; if (!eski()) drawArt(); }
     if (!eski()) bl.hidden = true; sc.busy = false;

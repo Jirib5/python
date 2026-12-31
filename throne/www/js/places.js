@@ -243,7 +243,7 @@ SCENES.oda = () => {
   async function write(to, id) {
     const fast = has("ulak"), k = konuBul(to, id);
     sc.setText(_t("Kalemi mürekkebe batırıp yazmaya başlıyorsun…"));
-    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: 13, extra: { fast } });
+    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: fast ? 9.1 : 7.9, extra: { fast, kime: to, yazi: k.y } });
     take("ulak");
     writeLetter(to, id, fast); setFlag("mektup_yazildi");
     const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: isEN ? "to Sokollu Pasha" : "Sokollu Paşa'ya", baba: _t("babana") }[to];
