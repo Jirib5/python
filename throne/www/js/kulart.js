@@ -235,7 +235,7 @@ function ustalarCiz(c, t, D) {   // iskeledekiler
 }
 
 // ---------- Bugün kartı (karo.js): duran resim küçük kopyadan, önünde birkaç kişi
-const KART = {}, KD = { u: { cami: 1, medrese: 1, imaret: 1, darussifa: 1, hamam: 1 }, min: 4, cini: "#2f6fb0", ek: { lale: 1, sebil: 1 }, bit: true };
+const KART = {}, KD = { u: { cami: 1, medrese: 1, imaret: 1, darussifa: 1, hamam: 1 }, min: 4, cini: "#2f6fb0", ek: { kutup: 1, turbe: 1 }, bit: true };
 export function kulKart(c, t) {   // 240 × 130
   const kur = f => { f.save(); f.scale(0.2, 0.2); f.translate(0, -24); }; katman(KART, c, 240, 130, "kul", f => { kur(f); kulDur(f, KD, "istanbul", "yaz"); kulOn(f, KD, "yaz"); f.restore(); });
   kur(c); birds(c, ((t * 24) % 1400) - 100, 150, 5, 9, t); for (const [Z, v, faz, i] of [[86, 0.8, 0.1, 4], [73, 0.75, 0.8, 8]]) K.yurut(c, -18, 18, Z, v, faz, t, { ...halktan(i, t), Y: SET }); for (const [Z, v, faz, i] of [[55.5, 0.8, 0.15, 1], [52.5, -0.75, 0.6, 3], [40, 0.8, 0.3, 0]]) K.yurut(c, -18, 18, Z, v, faz, t, halktan(i, t)); c.restore();

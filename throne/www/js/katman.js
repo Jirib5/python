@@ -33,3 +33,11 @@ export function seyrek(ctx, ad, x, y, g, an, ciz, ara = 80) {
   }
   ctx.drawImage(q.cv, x - g[0], y - g[1], W / k, H / k);
 }
+// Dönüp duran hareket (kazma sallayan, kürek atan): turun n karesi bir kez çizilir, sonra sıradaki kare basılır. ad sahnede tek; u: turun neresi (0..1); g: [sol, üst, sağ, alt] pay; yon -1 aynalar.
+//  ciz(c, i / n): dayanağı (0, 0) olan çizim
+const DONGU = new Map();
+export function dongu(ctx, ad, n, u, x, y, g, ciz, yon = 1) {
+  const m = ctx.getTransform(), k = Math.ceil(Math.hypot(m.a, m.b) * 4) / 4, i = Math.floor((((u % 1) + 1) % 1) * n) % n, a = ad + "|" + i + "|" + k + "|" + Math.round(g[1]), w = g[0] + g[2], h = g[1] + g[3]; let v = DONGU.get(a);
+  if (!v) { if (DONGU.size > 420) DONGU.clear(); v = document.createElement("canvas"); v.width = Math.max(1, Math.ceil(w * k)); v.height = Math.max(1, Math.ceil(h * k)); const c = v.getContext("2d"); c.scale(k, k); c.translate(g[0], g[1]); ciz(c, i / n); DONGU.set(a, v); }
+  if (yon < 0) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(v, -g[0], -g[1], w, h); ctx.restore(); } else ctx.drawImage(v, x - g[0], y - g[1], w, h);
+}

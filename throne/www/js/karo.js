@@ -1,8 +1,9 @@
 // Canlı kutular (1.70): padişahın "Devlet" ve "Ordu" sayfalarındaki her kutu kendi küçük sahnesini oynatır; resim devletin hâlini gösterir.
 //  <canvas data-karo="ad" data-v="0..1" data-n="sayı" data-u="1: sıkıntı var"> · sanal ölçü 240 × 130, altta yazı için yer kalır
 import { kulKart } from "./kulart.js";
+import { kaziKart } from "./kaziart.js";
 import { person, flicker } from "./life.js";
-import { castle, house, mosque, cypress, tree } from "./zengin.js";
+import { castle, house, mosque } from "./zengin.js";
 import { kadirga as kadirga2 } from "./gemi.js";
 import { azHareket, k01, cik, yumusak, has as rnd } from "./canli.js";
 import { yavasKademe } from "./akici.js";
@@ -80,11 +81,7 @@ const K = {
     const a = Math.sin(t * 0.6) * 0.12, q = 0.5 + 0.5 * Math.sin(t * 0.9); C(c, "#5a3818", 5, [[186, 112], [186, 20]]); const tx = 186 - Math.cos(a) * 60, ty = 20 + Math.sin(a) * 20; C(c, "#5a3818", 4, [[206, 24], [tx, ty]]); C(c, "#5a3818", 2, [[186, 44], [160, 21]]); const iy = ty + 12 + q * 30; C(c, "#3a2a1a", 1, [[tx, ty], [tx, iy]]); R(c, "#cbb98e", tx - 9, iy, 18, 11); C(c, "#8a7448", 1, [[tx - 9, iy + 5], [tx + 9, iy + 5]]); c.save(); c.translate(204, 94); c.rotate(t * 1.4); c.strokeStyle = "#7a4a20"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 15, 0, TAU); c.stroke(); for (let i = 0; i < 6; i++) C(c, "#7a4a20", 1.8, [[0, 0], [Math.cos(i * 1.047) * 15, Math.sin(i * 1.047) * 15]]); c.restore(); person(c, 228, 120, 52, { act: "bend", robe: "#7a5a3a", hat: "takke", dir: -1, t }); person(c, 20, 121, 56, { act: "talk", robe: "#2f6b4a", hat: "sarik", beard: "#e6e0d4", beardLen: 0.8, dir: 1, t, seed: 3 });
   },
   kul: kulKart,
-  kazi(c, t) {
-    R(c, gd(c, 0, 60, "#6ab4d8", "#fbe2ac"), 0, 0, 240, 60); O(c, "#fff6d4", 200, 20, 9); R(c, "#4aa4c4", 0, 48, 240, 9); R(c, gd(c, 56, 130, "#ecca86", "#d0984c"), 0, 56, 240, 80); P(c, "#e2b870", [[2, 130], [112, 57], [130, 57], [238, 130]]); P(c, "#74461f", [[34, 130], [115, 57], [127, 57], [206, 130]]); P(c, "#4aa4c4", [[60, 130], [117, 57], [125, 57], [180, 130]]);
-    for (let i = 0; i < 6; i++) { const u = (i / 6 + t * 0.08) % 1, y = 60 + u * u * 70; C(c, "rgba(255,255,255,.65)", 0.8 + u, [[120 - u * 24, y], [120 + u * 14, y]]); } kadirga2(c, 121, 92, 64, t, -1);
-    [[30, 122, 62, 1, "#8a5a34"], [212, 122, 62, -1, "#5a6a7a"]].forEach(([x, y, s, d, r], i) => { const q = Math.max(0, Math.sin(t * 3.4 + i * 1.7)); person(c, x, y, s, { act: "bend", robe: r, hat: "takke", dir: d, t: t + i, seed: i + 2 }); c.save(); c.translate(x + d * 12, y - 26); c.scale(d, 1); c.rotate(-1.9 + q * 2.1); C(c, "#7a4e26", 2.4, [[0, 0], [28, 0]]); c.strokeStyle = "#d0d8de"; c.lineWidth = 3; c.beginPath(); c.arc(17, 0, 12, -0.75, 0.75); c.stroke(); c.restore(); });
-  },
+  kazi: kaziKart,
   enderun(c, t) {
     R(c, gd(c, 0, 130, "#eadbb8", "#d8c090"), 0, 0, 240, 130); for (const x of [40, 200]) { R(c, "#5a3418", x - 26, 8, 52, 62); for (let r = 0; r < 3; r++) { R(c, "#2a140a", x - 23, 11 + r * 20, 46, 17); for (let i = 0; i < 8; i++) R(c, ["#7a1f2b", "#2f5a4a", "#28527e", "#b8862e"][(i + r) % 4], x - 21 + i * 5.4, 13 + r * 20 + rnd(i + r * 9) * 3, 4.6, 15 - rnd(i + r * 9) * 3); } } kemer(c, "#6a4026", 120, 72, 28, 66); kemer(c, "#9ad0e8", 120, 70, 24, 58); C(c, "#6a4026", 2, [[120, 14], [120, 70]]); C(c, "#6a4026", 2, [[96, 44], [144, 44]]); P(c, "rgba(255,246,200,.34)", [[96, 40], [144, 40], [180, 130], [74, 130]]); R(c, "#8a2430", 0, 92, 240, 40); R(c, "#e3b84c", 0, 92, 240, 2);
     [[58, "#2f6b4a"], [120, "#a8282e"], [182, "#28527e"]].forEach(([x, r], i) => { const nod = Math.sin(t * 1.4 + i * 2) * 1.6; c.save(); O(c, "rgba(0,0,0,.25)", x, 120, 26, 4); c.fillStyle = r; c.beginPath(); c.moveTo(x - 24, 119); c.quadraticCurveTo(x - 22, 98, x - 11, 88); c.quadraticCurveTo(x, 80, x + 11, 88); c.quadraticCurveTo(x + 22, 98, x + 24, 119); c.fill(); C(c, "rgba(0,0,0,.25)", 1.2, [[x, 90], [x, 104]]); O(c, "#e0b08a", x, 74 + nod, 8.6, 9.6); O(c, "#f6f0e4", x, 65 + nod, 11, 6.4); O(c, "#c0212e", x, 60 + nod, 5, 3.6); for (const k of [-3, 3]) O(c, "#2a1a12", x + k, 75 + nod, 1.1, 0.8); C(c, "#a05a48", 1, [[x - 2, 79 + nod], [x + 2, 79 + nod]]); c.restore(); const s = (t * 0.45 + i * 0.37) % 1; P(c, "#6a4026", [[x - 17, 110], [x + 17, 110], [x + 12, 122], [x - 12, 122]]); P(c, kagit, [[x, 111], [x - 17, 105], [x - 17, 111], [x, 116]]); P(c, "#fff4d6", [[x, 111], [x + 17, 105], [x + 17, 111], [x, 116]]); if (s < 0.4) { const q = Math.cos(s / 0.4 * Math.PI); P(c, "#fffaf0", [[x, 111], [x + 17 * q, 104 - (1 - Math.abs(q)) * 8], [x + 17 * q, 110 - (1 - Math.abs(q)) * 8], [x, 116]]); } });

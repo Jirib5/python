@@ -116,7 +116,7 @@ export function hali(c, x, y, w, h, r = "#8a2430", o = {}) {
 
 // ---------- kemerler: x0, x1 iki ayak · tepe · uz: kemerin başladığı yükseklik · alt
 export function kemerYol(c, x0, x1, tepe, uz, alt, ekle) { const m = (x0 + x1) / 2, H = uz - tepe, W = m - x0; if (!ekle) c.beginPath(); c.moveTo(x0, alt); c.lineTo(x0, uz); c.bezierCurveTo(x0, uz - H * 0.6, x0 + W * 0.42, tepe + H * 0.13, m, tepe); c.bezierCurveTo(x1 - W * 0.42, tepe + H * 0.13, x1, uz - H * 0.6, x1, uz); c.lineTo(x1, alt); c.closePath(); }
-const kemerUc = (x0, x1, tepe, uz, u, d) => {   // kemer boyunca u (0 sol ayak … 1 sağ ayak), dışa doğru d
+export const kemerUc = (x0, x1, tepe, uz, u, d) => {   // kemer boyunca u (0 sol ayak … 1 sağ ayak), dışa doğru d
   const m = (x0 + x1) / 2, H = uz - tepe, W = m - x0, sag = u > 0.5, s = sag ? (1 - u) * 2 : u * 2, a = 1 - s, X = a * a * a * x0 + 3 * a * a * s * x0 + 3 * a * s * s * (x0 + W * 0.42) + s * s * s * m, Y = a * a * a * uz + 3 * a * a * s * (uz - H * 0.6) + 3 * a * s * s * (tepe + H * 0.13) + s * s * s * tepe;
   let dx = 3 * a * a * 0 + 6 * a * s * W * 0.42 + 3 * s * s * W * 0.58, dy = 3 * a * a * -H * 0.6 + 6 * a * s * (tepe + H * 0.13 - uz + H * 0.6) + 3 * s * s * -H * 0.13; const L = Math.hypot(dx, dy) || 1, X2 = X + dy / L * d, Y2 = Y - dx / L * d; return [sag ? 2 * m - X2 : X2, Y2]; };
 export function kemerTas(c, x0, x1, tepe, uz, kal, n = 13, r1 = "#efe4cc", r2 = "#a8483a") {   // almaşık taşlı kemer

@@ -20,6 +20,7 @@ import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { SAHNE } from "./life.js";
 import { yuzOf, anlatimYuz } from "./duygu.js";
+import { jestBul } from "./jest.js";
 import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
@@ -70,6 +71,15 @@ const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? 
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 // Konuşanın yüzü: yanındaki anlatım onu söylüyorsa o ("hafifçe gülümsüyor"), yoksa sözün kendisi; anlatım başka birini anlatıyorsa sayılmaz
 const sozYuz = (l, base) => { for (const n of [l.on, l.son]) { const k = n && speakerOf(n), y = n && (!k || !l.id || k === l.id) && anlatimYuz(n); if (y) return y; } return yuzOf(l.t, base); };
+// Anlatımdaki hareket resimde de görünür (jest.js): "önlüğüyle gözünü siliyor", "ağlıyor", "sakalını sıvazlıyor". Ağlayan, aynı konuşmanın sonraki sözlerinde de yaşlı gözlüdür.
+// l.jest: söz ekrana gelince başlar; l.jestSon: söz bitince (sözden sonraki anlatım)
+function jestKur(dl, sahibi) {
+  let agla = null; for (const l of dl) { const bak = n => { const k = n && speakerOf(n), kendi = l.me ? !k && /(?:yor|d[iıuü]|t[iıuü])(?:sun|n)?(?:[\s.,;:]|$)|\byou\b/iu.test(n || "") && /sun|you/iu.test(n) : !k || !(l.id || l.narr) || k === (l.id || sahibi); return n && kendi ? jestBul(n) : null; };
+    if (l.narr) { const j = speakerOf(l.t) ? bak(l.t) : null; if (j) l.jest = j; if (j && /sil|agla|dol/.test(j.ad)) agla = { kim: sahibi, ad: j.ad === "sil" ? "dol" : j.ad }; continue; }
+    l.jest = bak(l.on); l.jestSon = bak(l.son); const kim = l.me ? "ben" : l.id || l.who || sahibi; if (!l.jest && agla && agla.kim === kim) l.jest = { ad: agla.ad, bez: "mendil", surer: 1 };
+    for (const j of [l.jest, l.jestSon]) if (j && /sil|agla|dol/.test(j.ad)) agla = { kim, ad: j.ad === "sil" ? "dol" : j.ad }; }
+}
+const jestOf = (l, now) => { if (!l || !l.at) return null; const gec = agizSure(l.t) * 0.9, u = now - l.at; return l.jestSon && u > gec ? { ...l.jestSon, q: (u - gec) / 1000 } : l.jest ? { ...l.jest, q: u / 1000 + (l.jest.surer ? 9 : 0) } : null; };
 // düğmedeki yüz: yalnızca biriyle konuşma işlerinde
 const yuzlu = m => {   // sorulan değil konuşulan kişi: "Ask about your father", "Babandan haber var mı diye sor" babanın yüzünü getirmez
   m = String(m).trim(); if (/^["“★]*["“]/.test(m) || !/konuş|sohbet|\bsor\b|danış|ricası var|arz et|\biste(?![\p{L}])|\btalk|chat|\bask\b|speak|request to your/iu.test(m) || /[Bb]abandan haber|^Babanın /.test(m)) return null;
@@ -86,11 +96,11 @@ function speakerOn(cv, kim) {
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
-    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk && sure ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, jest: meTalk ? jestOf(cur, now) : null, talk: meTalk && sure ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null, hayirT: sc && sc.hayirAt ? (performance.now() - sc.hayirAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, jest: soz ? jestOf(soz, now) : l && l.narr ? jestOf(l, now) : null, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null, hayirT: sc && sc.hayirAt ? (performance.now() - sc.hayirAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -202,7 +212,7 @@ export function makeScene(def) {
         else if (yer && dl.some(l => !l.me && !l.narr && !l.yab && !l.yazi)) { sc.speaker = yer; for (const l of dl) if (!l.me && !l.narr && !l.yab && !l.yazi && !l.id) { l.id = yer; l.who = kisiAdi(yer); } }
       }
       if (sc.speaker || !sc.artOn) { let k = sc.speaker; for (const l of dl) { if (l.yab && l.who) k = { ad: l.who }; else if (l.id && hasTalker(l.id)) k = l.id; l.sahne = k; } }   // olayın kendi resmi varsa önüne kimse çizilmez
-      sc.dlg = dl;
+      jestKur(dl, sc.speaker && !sc.speaker.ad ? sc.speaker : null); sc.dlg = dl;
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");
         const nr = $("sc-narr"), h = nr.querySelector(".dlg-hint");   // konuşma bitti: ipucu kalkar, "Baştan oku" kazançların yanına geçer; cevaplara yer açılır

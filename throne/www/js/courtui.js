@@ -3,6 +3,7 @@
 import { _t, isEN } from "./i18n.js";
 import { drawTalker, nameTag } from "./talker.js";
 import { VEZIR } from "./basliklar.js";
+import { jestBul } from "./jest.js";
 import { PASHA_LOOK, exprOf, whoName, resolveChoice, choiceLock, chanceOf, scaledCost, TRAIT_TR, T as huyDeger } from "./court.js";
 import { $, esc, firstSentence } from "./util.js";
 import { sound, sfx } from "./audio.js";
@@ -298,6 +299,11 @@ function yuzT(id, ex, now) { const Y = CU.yuz || (CU.yuz = {}); if (!Y[id] || Y[
 function yerT(id, yer, now) { const Y = CU.yer || (CU.yer = {}); if (!Y[id] || Y[id].yer !== yer) Y[id] = { yer, t: now }; return azHareket() ? 9 : (now - Y[id].t) / 1000; }
 // ad etiketi başlığın hemen üstünde dursun: kavuğun boyu kişiye göre değişir
 const basBoy = id => { const L = PASHA_LOOK(id) || {}; return L.plume || VEZIR[L.hat] ? 1.06 : L.hat === "orfi" ? 1.02 : 0.92; };
+// Metin "ağlıyor", "başını eğiyor", "omuz silkiyor" diyorsa konuşan da öyle yapar (jest.js). Birden çok kişi varsa anlatımda onun adı geçmeli
+function jestC(s, sp) {
+  if (s.jestKim === sp) return s.jestC; s.jestKim = sp; s.jestC = null; const L = (s.who || []).filter(Boolean), ad = String(whoName(CU.g, sp)).split(" ")[0];
+  for (const p of String(s.x || s.t || "").replace(/"[^"]*"/g, "\n").split(/\n|(?<=[.!?…])\s+/)) { const j = (L.length < 2 || p.includes(ad)) && jestBul(p); if (j) { s.jestC = j; break; } } return s.jestC;
+}
 const kimler = () => { const list = (CU.scene.who || []).filter(Boolean).slice(0, 4), sp = CU.speaker && list.includes(CU.speaker) ? CU.speaker : null; return [sp, list.filter(id => id !== sp)]; };
 // arkadakiler: içeride sedirde, dışarıda ayakta (arkasira.js). Sırayla gelirler; konuşana bakar, arada bir baş sallarlar. Dönen: adları
 function arkaSira(ctx, w, h, t, bg, now) {
@@ -314,7 +320,7 @@ function onKisi(ctx, w, h, t, now, tags) {
     const x = w * 0.28, sz = h * 0.78;
     const ex = CU.result ? (CU.result.ok === false ? "endiseli" : CU.result.ok ? "mutlu" : faceOf(sp)) : faceOf(sp), gt = yerT(sp, "on", now), g = yay(gt / 0.6);
     ctx.save(); ctx.globalAlpha *= k01(gt / 0.22); ctx.translate((g - 1) * w * 0.1, (1 - g) * h * 0.07);   // öne çıkan yandan gelir, yerine oturur
-    drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: ex, exprT: yuzT(sp, ex, now) });
+    const j = !CU.result && !CU.tepki && jestC(CU.scene, sp); drawTalker(ctx, x, h * 1.02, sz, "sen", { t, look: PASHA_LOOK(sp), talk, expr: ex, exprT: yuzT(sp, ex, now), jest: j ? { ...j, q: (now - CU.talkT) / 1000 - 0.3 } : null });
     ctx.restore();
     nameTag(ctx, x, Math.max(h * 0.08, h * 1.02 - sz * basBoy(sp)), whoName(CU.g, sp), Math.max(12, h * 0.034));   // başının üstünde
   }
