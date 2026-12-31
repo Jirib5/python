@@ -552,7 +552,6 @@ SCENES.talim = () => {
     let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t`Beş oktan ${score} puan aldın.`;
     if (lv === 7 && score / 10 >= 3) t += _t(" Meydandaki askerler alkışlıyor: alevi okla söndürmek kemankeşlerin bile her gün yaptığı iş değil.");
     if (lv <= 5) t += score >= 45 ? _t(" Mükemmel!") : score >= 40 ? _t(" Çok iyi.") : score >= 35 ? _t(" İyi.") : lv < 5 ? _t(" Sonraki hedef için 35 puan gerekir.") : "";
-    if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
     if (score > best && best > 0 && lv <= 5) t += _t(" Bu senin en iyi atışın!");
     if (lv === 3 && unlocked) t += "\n\n" + _t("Ferhad Ağa bir direğin tepesine elma koyuyor: \"Kabağı vurduysan, sıra elmada.\" Yeni hedef: ") + ARCH_NAME[6] + ".";
     if (lv === 6 && score >= 20 && lvBest < 20) t += "\n\n" + _t("Yeni hedef açıldı: ") + ARCH_NAME[7] + ".";
@@ -589,7 +588,7 @@ SCENES.talim = () => {
     const rivals = [...RIVALS].sort(() => Math.random() - .5).slice(0, 3).map((n, i) => ({ n, s: Math.round(18 + Math.random() * 16 + i * 2 + Math.min(8, dayIndex() / 30)) }));
     sc.setText(_t("Davul vuruluyor. Rakiplerin sırayla atıyor:\n") + rivals.map(r => "• " + r.n + ": " + r.s).join("\n") + _t("\n\nŞimdi sıra sende. Basılı tut, nefesini tut, bırak."));
     sc.setChoices([]);
-    const res = await archery(document.getElementById("art"), { skill: archSkill(3), wind: archWind(), m: mod(), level: 3, title: _t("Okmeydanı müsabakası"), onShot: s => hooks.sound(s.score ? "hit" : "bow") });
+    const res = await archery(document.getElementById("art"), { skill: archSkill(3), wind: archWind(), m: mod(), level: 3, title: _t("Okmeydanı müsabakası"), halk: true, onShot: s => hooks.sound(s.score ? "hit" : "bow") });
     mini = false; sc.busy = false;
     const A = arch(); if (res.score > (A.best[3] || 0)) A.best[3] = res.score;
     if (res.score > S.w.best.archery) S.w.best.archery = res.score;

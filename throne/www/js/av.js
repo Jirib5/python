@@ -8,7 +8,7 @@ import { R, hooks } from "./state.js";
 import { paint } from "./art.js";
 import { H as H0 } from "./flat.js";
 import { hayvan, yabanVar, tazi } from "./yaban.js";
-import { okCiz, yay } from "./minigame.js";
+import { okCiz, yay } from "./yayel.js";
 import { azHareket, has as h01 } from "./canli.js";
 import { sfx } from "./audio.js";
 import { person } from "./life.js";

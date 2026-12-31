@@ -5,7 +5,6 @@ import { kutahya } from "./kutahya.js";
 import { bulutTek } from "./acikart.js";
 import { atBasi, atYulari, yele, yuruyenBacak } from "./atciz.js";
 import { seated } from "./oturan.js";
-import { addScenes } from "./flat2.js";
 import { daylight, lampGlow, sunWarp } from "./art.js";
 import { biniciCiz, eyerCiz, SADE_TAKIM } from "./binici.js";
 import { cinsOf, boyunla, donCiz, bacakNisan, kuyrukYolu, siradan } from "./atcins.js";
@@ -93,8 +92,8 @@ function hilal(ctx, x, y, r, a, hale = 0.34) {
   E(ctx, `rgba(210,220,255,${0.07 * a})`, x, y, r, r); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = `rgba(250,244,222,${a})`; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.44, Math.PI * 1.56); ctx.quadraticCurveTo(-r * 0.98, 0, Math.cos(Math.PI * 0.44) * r, Math.sin(Math.PI * 0.44) * r); ctx.fill(); ctx.restore();
 }
 // Gecenin canlıları: yanan pencereler, yarasalar, yerdeki sis, karanlıkta kırpılan gözler
-const GOZ = { bahce: [[158, 190], [1066, 398]], talim: [[94, 260]], avlu: [[178, 602]], okmeydani: [[60, 430], [1010, 452]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
-const YARASA = { avlu: [-60, 1260, 110], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], okmeydani: [-60, 1260, 130], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
+const GOZ = { bahce: [[158, 190], [1066, 398]], talim: [[94, 260]], avlu: [[178, 602]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
+const YARASA = { avlu: [-60, 1260, 110], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
 function yarasa(ctx, x, y, s, t) {
   const k = Math.sin(t * 17) * 0.55; ctx.fillStyle = "#05050f"; ctx.beginPath(); ctx.moveTo(x, y - s * 0.12); for (const d of [1, -1]) { const q = d > 0 ? [[0.45, -0.5 - k], [1, -k], [0.72, 0.06 - k * 0.5], [0.5, 0.22 - k * 0.4], [0.28, 0.1], [0, 0.26]] : [[-0.28, 0.1], [-0.5, 0.22 - k * 0.4], [-0.72, 0.06 - k * 0.5], [-1, -k], [-0.45, -0.5 - k], [0, -0.12]]; ctx.quadraticCurveTo(x + q[0][0] * s, y + q[0][1] * s, x + q[1][0] * s, y + q[1][1] * s); ctx.quadraticCurveTo(x + q[2][0] * s, y + q[2][1] * s, x + q[3][0] * s, y + q[3][1] * s); ctx.quadraticCurveTo(x + q[4][0] * s, y + q[4][1] * s, x + q[5][0] * s, y + q[5][1] * s); } ctx.fill();
 }
@@ -196,7 +195,7 @@ function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   ctx.restore();
 }
 // kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili
-export const KEMER = { okmeydani: [348, 1200, -400, -300, 800] };   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
+export const KEMER = {};   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
 const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]] };
 function kandil(ctx, x, y) { R(ctx, "#6a4a22", x - 2, y, 4, 22); poly(ctx, "#c9a24a", [[x - 16, y], [x + 16, y], [x + 9, y + 11], [x - 9, y + 11]], "#6a4a1a"); E(ctx, "#ffd98a", x, y - 9, 5, 10); }
 // son çizilen sahne: dokunma (yerdokun.js) aynı ölçüyü kullanır
@@ -343,27 +342,6 @@ SC.kale = c => {
   if (c.awake) [[200, 600], [520, 660], [760, 590], [1080, 655]].forEach(([x, y]) => smoke(ctx, x, y - 50, 18, t + x));
   if (c.day > 0.3) { birdsV(ctx, wrap(t * 45, -100, 1300), 180, 4, 12, t); birdsV(ctx, wrap(900 - t * 30, -100, 1300), 110, 3, 9, t + 2, -1); }
 };
-SC.okmeydani = c => {
-  const { ctx, t, m } = c;
-  sky(ctx, m, 0, 0, VW, 470, t);
-  hills(ctx, grassC("#98ac86"), 0, 420, VW, 40, 0.7);
-  castleHill(ctx, 1020, 404, 120, 470, "#8aa070");
-  castle(ctx, 1020, 404, 120, t);
-  R(ctx, grassC("#a7b46a"), 0, 462, VW, 338);
-  for (let i = 0; i < 4; i++) R(ctx, "rgba(255,255,255,.06)", 0, 520 + i * 70, VW, 34);
-  for (let i = 0; i < 9; i++) if (i !== 7) (i % 2 ? tree(ctx, 70 + i * 130, 470, 30, t) : cypress(ctx, 70 + i * 130, 470, 120, t));
-  // okçuların gölgeliği: ahşap direkli, kiremit örtülü çardak; yanında namazgâh taşı
-  R(ctx, "#5a3a20", 72, 420, 10, 62); R(ctx, "#5a3a20", 218, 420, 10, 62); R(ctx, "#5a3a20", 145, 424, 8, 58);
-  poly(ctx, "#a4492e", [[56, 424], [244, 424], [214, 396], [86, 396]], "#6a2a1a");
-  for (let x = 96; x < 210; x += 16) R(ctx, "rgba(0,0,0,.12)", x, 400, 3, 22);
-  R(ctx, "#d9cfb8", 84, 476, 132, 8, "#a89a80");
-  R(ctx, "#efe8da", 262, 456, 30, 26, "#a89a80"); poly(ctx, "#efe8da", [[262, 456], [292, 456], [277, 440]], "#a89a80");
-  flag(ctx, 150, 386, 30, t);
-  // nişan taşları: uzun atışların hatırasına dikilen ince mermer sütunlar
-  for (const [x, hh] of [[1080, 64], [1124, 52], [1162, 58]]) { R(ctx, "#efe8da", x, 524 - hh, 14, hh, "#a89a80"); poly(ctx, "#efe8da", [[x - 2, 524 - hh], [x + 16, 524 - hh], [x + 7, 510 - hh]], "#a89a80"); }
-  if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 90, 3, 9, t);
-  if (c.awake && !c.o.quiet) { person(ctx, 270, 500, 64, { act: "talk", t, robe: "#5a2a2a", hat: "bork" }); person(ctx, 300, 502, 64, { act: "stand", t, dir: -1, robe: "#2f4a6e" }); }
-};
 SC.ruya = c => {
   const { ctx, t } = c;
   const g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#2a0a14"); g.addColorStop(0.6, "#9a3a24"); g.addColorStop(1, "#e08a44");
@@ -405,7 +383,6 @@ SC.ulak = c => {
 };
 export const H = { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp,
   castle, castleHill, cypress, tree, house, mosque, camel, birdsV, mixc, STONE, STONE_L, ROOF, WOOD, me, hooks };
-addScenes(SC, H);
 // Başka dosyalardan sade mekân eklemek için (sehirart.js): fy = geniş ekranda görünen yükseklik, indoor = gece karartması
 const INDOOR_EXTRA = new Set();
 // sahne2.js için: eski çizim (genişletmek üzere) ve ortak parçalar
@@ -413,14 +390,14 @@ export const scene = id => SC[id];
 export const PARTS = { grassC, snowC, wallCren };
 export function addFlat(id, f, fy = 0.5, indoor = false) { SC[id] = f; DEF_FY[id] = fy; if (indoor) INDOOR_EXTRA.add(id); }
 // geniş ekranda sahnenin hangi yüksekliği görünsün (0 üst … 1 alt); saate göre değişiyorsa işlev (dakika) => oran
-const DEF_FY = { avlu: 0.5, kale: 0.28, oda: 0.5, okmeydani: 0.6, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, mutfak: 0.8, baba: 0.7 };
+const DEF_FY = { avlu: 0.5, kale: 0.28, oda: 0.5, ders: 0.9, kutuphane: 0.85, yatak: 0.9, ruya: 0.6, masa: 0.5, ulak: 0.5, hamam: 0.75, sifahane: 0.8, baba: 0.7 };
 export const hasFlat = id => !!SC[id];
 export const flatIds = () => Object.keys(SC);
 
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
-const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 716, 206], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
+const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 716, 206], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
 function meWalking(ctx, id, t, mw) {
   if (mw.yer) { const [x, y, s] = mw.yer; person(ctx, x, y, s, { ...ME, act: mw.dur ? "stand" : "walk", t: t * (mw.hiz || 1), dir: mw.dir || 1, scan: mw.dur }); return true; }
   const P = WALKPATH[id]; if (!P) return false;

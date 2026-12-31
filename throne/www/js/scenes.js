@@ -13,7 +13,7 @@ import {
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord, weekdayNo } from "./util.js";
-import { paint, drawGarden, drawDinner } from "./art.js";
+import { paint } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
@@ -24,7 +24,7 @@ import { jestBul } from "./jest.js";
 import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
-import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
+import { splitNarr, formatChoice, SIDE } from "./text.js";
 import { katla } from "./katla.js";
 import { parseDialog, makeBubble } from "./dialog.js";
 import { KISI_AD, KISI_IS } from "./kimdir.js";
@@ -501,7 +501,7 @@ const ALI = [
 ];
 function gardenScene() {
   let closing = false;
-  const sc = makeScene({ title: _t("İç bahçe"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
+  const sc = makeScene({ title: _t("İç bahçe"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") });
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
@@ -653,7 +653,7 @@ function dinnerScene() {
   const present = withFather ? ["anne", "baba"] : ["anne"];
   const sc = makeScene({
     title: _t("Akşam sofrası"), life: "sofra",
-    draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sofra", { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }) || drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
+    draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sofra", { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
   });
   sc.canLeave = () => done && !sc.busy;
 

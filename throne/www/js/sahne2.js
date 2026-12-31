@@ -1,8 +1,6 @@
 // Zenginleştirilmiş sade mekânlar (1.16): okmeydanı, talim, yatak odası, selamlık, ders, ahır, yazı masası, ulak avlusu,
 // ve sofradaki yemekler. flat.js'teki eski hâllerinin yerine geçer; aynı 1200×800'lük sanal sahneyi kullanır.
-import { siradan } from "./atcins.js";
-import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
-import { speaker } from "./face.js";
+import { addFlat, H, scene, PARTS } from "./flat.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
 const line = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); };
@@ -21,53 +19,7 @@ export function yemek(ctx, x, y, s, kind, t = 0) {
   else if (kind === "ekmek") { for (const [dx, dy] of [[-0.16, 0.02], [0.16, 0.04], [0, -0.06]]) { E(ctx, "#8a5424", x + dx * s, y + dy * s, s * 0.25, s * 0.1); E(ctx, "#cf9040", x + dx * s, y + (dy - 0.025) * s, s * 0.23, s * 0.08); for (const k of [-1, 0, 1]) line(ctx, "#f0cf8c", s * 0.013, [x + (dx + k * 0.08) * s - s * 0.03, y + (dy - 0.06) * s], [x + (dx + k * 0.08) * s + s * 0.03, y + dy * s]); } }
   else if (kind === "yogurt") { pl("#c98a52", 0.8); E(ctx, "#fbf8f0", x, y - s * 0.03, s * 0.28, s * 0.09); line(ctx, "#e2dccb", s * 0.014, [x - s * 0.12, y - s * 0.03], [x, y - s * 0.05], [x + s * 0.12, y - s * 0.02]); for (let i = 0; i < 4; i++) E(ctx, "#5f8a3a", x - s * 0.08 + i * s * 0.05, y - s * 0.035, s * 0.014, s * 0.01); }
 }
-// ---------- hedefler: armut biçimli deri puta ve mermer nişan taşı (halkalı yuvarlak tahta yok)
-export function puta(ctx, x, y, s) {
-  line(ctx, "#5a3a20", s * 0.07, [x - s * 0.34, y], [x - s * 0.1, y - s * 1.35]); line(ctx, "#5a3a20", s * 0.07, [x + s * 0.34, y], [x + s * 0.1, y - s * 1.35]); line(ctx, "#5a3a20", s * 0.05, [x - s * 0.3, y - s * 0.4], [x + s * 0.3, y - s * 0.4]);
-  const p = k => { ctx.beginPath(); ctx.moveTo(x, y - s * 0.8 - s * 0.56 * k); ctx.bezierCurveTo(x + s * 0.2 * k, y - s * 0.8 - s * 0.5 * k, x + s * 0.13 * k, y - s * 0.8 - s * 0.1 * k, x + s * 0.32 * k, y - s * 0.8 + s * 0.14 * k); ctx.bezierCurveTo(x + s * 0.42 * k, y - s * 0.8 + s * 0.42 * k, x + s * 0.2 * k, y - s * 0.8 + s * 0.52 * k, x, y - s * 0.8 + s * 0.52 * k); ctx.bezierCurveTo(x - s * 0.2 * k, y - s * 0.8 + s * 0.52 * k, x - s * 0.42 * k, y - s * 0.8 + s * 0.42 * k, x - s * 0.32 * k, y - s * 0.8 + s * 0.14 * k); ctx.bezierCurveTo(x - s * 0.13 * k, y - s * 0.8 - s * 0.1 * k, x - s * 0.2 * k, y - s * 0.8 - s * 0.5 * k, x, y - s * 0.8 - s * 0.56 * k); ctx.closePath(); };
-  ctx.fillStyle = "#7a4a26"; p(1); ctx.fill(); ctx.strokeStyle = "#3a2010"; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
-  ctx.fillStyle = "#c8975a"; p(0.84); ctx.fill(); ctx.setLineDash([s * 0.06, s * 0.045]); ctx.strokeStyle = "#f1dcb2"; ctx.lineWidth = Math.max(0.8, s * 0.018); p(0.74); ctx.stroke(); ctx.setLineDash([]);
-  E(ctx, "#8a1f2b", x, y - s * 0.62, s * 0.12, s * 0.15); E(ctx, "#e8c27a", x, y - s * 0.62, s * 0.045, s * 0.06);
-  for (const [a, b] of [[0.1, -0.72], [-0.07, -0.5]]) { line(ctx, "#d8c49a", s * 0.022, [x + a * s, y + b * s], [x + (a + 0.3) * s, y + (b - 0.1) * s]); poly(ctx, "#f4efe4", [[x + (a + 0.3) * s, y + (b - 0.14) * s], [x + (a + 0.38) * s, y + (b - 0.16) * s], [x + (a + 0.37) * s, y + (b - 0.08) * s], [x + (a + 0.3) * s, y + (b - 0.06) * s]]); }
-}
-export function nisanTasi(ctx, x, y, s, i = 0) {
-  E(ctx, "rgba(40,50,20,.22)", x + s * 0.1, y, s * 0.3, s * 0.05); R(ctx, "#d6ccb6", x - s * 0.17, y - s * 0.1, s * 0.34, s * 0.1); R(ctx, "#f0eadc", x - s * 0.09, y - s * 0.95, s * 0.18, s * 0.86); R(ctx, "#cfc5b0", x + s * 0.04, y - s * 0.95, s * 0.05, s * 0.86);
-  if (i % 2) { E(ctx, "#f0eadc", x, y - s * 1.06, s * 0.12, s * 0.11); line(ctx, "#cfc5b0", s * 0.02, [x - s * 0.1, y - s * 1.06], [x + s * 0.1, y - s * 1.02]); } else poly(ctx, "#f0eadc", [[x - s * 0.11, y - s * 0.95], [x + s * 0.11, y - s * 0.95], [x, y - s * 1.2]]);
-  for (let k = 0; k < 4; k++) R(ctx, "rgba(90,78,56,.55)", x - s * 0.055, y - s * (0.82 - k * 0.12), s * (0.08 + (k % 2) * 0.025), s * 0.025);
-}
-function otag(ctx, x, y, s, col, t) {   // çadır: dilimli, saçaklı
-  const w = s * 0.62; for (let i = 0; i < 6; i++) poly(ctx, i % 2 ? col : "#eee2c6", [[x, y - s], [x - w + i * w / 3, y - s * 0.42], [x - w + (i + 1) * w / 3, y - s * 0.42]]);
-  for (let i = 0; i < 6; i++) R(ctx, i % 2 ? dk(col, 0.88) : "#e0d3b4", x - w * 0.94 + i * w * 0.94 / 3, y - s * 0.42, w * 0.94 / 3 + 1, s * 0.42);
-  arch(ctx, "#2a1a14", x - s * 0.1, x + s * 0.1, y - s * 0.34, y - s * 0.22, y); for (let i = 0; i < 12; i++) E(ctx, "#c9a24a", x - w + (i + 0.5) * w / 6, y - s * 0.4, w / 13, s * 0.035); flag(ctx, x, y - s * 1.05, s * 0.18, t);
-}
-const grassTufts = (ctx, y0, y1, n, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < n; i++) { const x = rnd(i) * 1200, y = y0 + rnd(i + 70) * (y1 - y0), k = 0.5 + (y - y0) / (y1 - y0); for (const d of [-1, 0, 1]) { ctx.moveTo(x, y); ctx.lineTo(x + d * 5 * k, y - 11 * k); } } ctx.stroke(); };
 
-addFlat("okmeydani", c => {
-  const { ctx, t, m } = c, G = PARTS.grassC;
-  sky(ctx, m, 0, 0, 1200, 470, t); hills(ctx, G("#8fa2ae"), 0, 380, 1200, 44, 2.1); hills(ctx, G("#98ac86"), 0, 420, 1200, 40, 0.7);
-  castleHill(ctx, 930, 396, 170, 474, "#8aa070"); castle(ctx, 930, 396, 170, t);
-  for (let i = 0; i < 8; i++) if (i !== 5 && i !== 6) house(ctx, 280 + i * 66, 470 - (i % 2) * 7, 50, 38, ["#a8452f", "#9a3b2e", "#b0553a"][i % 3], c.day < 0.4);
-  mosque(ctx, 640, 470, 104, t);
-  R(ctx, G("#93a85c"), 0, 466, 1200, 334); for (let i = 0; i < 7; i++) R(ctx, i % 2 ? "rgba(255,255,255,.07)" : "rgba(40,70,20,.07)", 0, 480 + i * 46, 1200, 23 + i * 4);
-  grassTufts(ctx, 490, 790, 110, G("#6d8a3e")); if (!SEAS.bare) for (let i = 0; i < 44; i++) E(ctx, ["#c8322a", "#f4efe4", "#e8c04a"][i % 3], rnd(i + 5) * 1200, 500 + rnd(i + 90) * 290, 3, 2.6);
-  // atış yolu: çakıl serpilmiş, iki yanı ipli; ucunda putalar
-  poly(ctx, PARTS.snowC("#dccb9e"), [[520, 500], [640, 500], [900, 800], [300, 800]]); for (const [a, b] of [[520, 300], [640, 900]]) { for (let i = 0; i < 6; i++) { const k = i / 5, x = a + (b - a) * k * k, y = 500 + 300 * k * k; line(ctx, "#6a4426", 2 + k * 4, [x, y], [x, y - 16 - 26 * k]); } }
-  puta(ctx, 545, 536, 42); puta(ctx, 612, 536, 42);
-  for (const [i, [x, y, s]] of [[1096, 548, 84], [1150, 566, 98], [1040, 536, 66], [90, 560, 78]].entries()) nisanTasi(ctx, x, y, s, i);
-  // okçular tekkesi: kemerli taş yapı, önünde çardak
-  R(ctx, "#e4d6b6", 130, 372, 196, 108, "#a08a62"); for (let i = 0; i < 4; i++) arch(ctx, "#4a3a2c", 144 + i * 46, 176 + i * 46, 404, 420, 480, "#a8554a", 3); poly(ctx, "#a4492e", [[112, 374], [344, 374], [316, 334], [140, 334]], "#6a2a1a"); for (let x = 128; x < 334; x += 13) line(ctx, "rgba(70,20,10,.35)", 1.4, [x, 372], [140 + (x - 112) * 0.76, 336]); flag(ctx, 228, 322, 38, t);
-  cypress(ctx, 102, 486, 130, t); cypress(ctx, 356, 482, 116, t); tree(ctx, 1010, 500, 36, t); tree(ctx, 60, 498, 34, t); otag(ctx, 790, 512, 92, "#7a1f2b", t);
-  // yay ve sadak sehpası
-  R(ctx, "#5a3a20", 176, 560, 8, 92); R(ctx, "#5a3a20", 318, 560, 8, 92); R(ctx, "#6a4426", 168, 566, 166, 9);
-  for (let i = 0; i < 4; i++) { const x = 198 + i * 32; ctx.strokeStyle = "#8a3a1e"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 6, 576); ctx.quadraticCurveTo(x - 14, 590, x, 604); ctx.quadraticCurveTo(x - 14, 620, x + 6, 634); ctx.stroke(); line(ctx, "#f1ead8", 1.4, [x + 6, 576], [x + 6, 634]); }
-  if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 90, 5, 9, t);
-  if (c.awake && !c.o.quiet) {
-    person(ctx, 400, 596, 116, { act: "stand", t, robe: "#5a2a2a", hat: "bork", armTo: [0.3, -0.74], backTo: [0.02, -0.76], beard: "#2a1a10" }); bowIn(ctx, 400 + 116 * 0.31, 596 - 116 * 0.74, 34, t);
-    const sp = speaker(t, 1.7); person(ctx, 250, 700, 134, { act: "talk", t, dir: 1, robe: "#2f4a6e", hat: "sarik", seed: 3, beard: "#8a7a6a", say: sp === 0 }); person(ctx, 312, 700, 134, { act: "talk", t, dir: -1, robe: "#6a5a2a", hat: "bork", seed: 8, beard: "#3a2414", say: sp === 1 });
-    person(ctx, wrap(1180 - t * 16, 640, 1180), 600, 104, { act: "carry", t, dir: -1, robe: "#6a7a4a", hat: "takke", item: "#8a3a2a" }); flatHorse(ctx, 1000, 690, 150, t, { ...siradan(3), dir: -1, saddle: true });
-  }
-}, 0.6);
-function bowIn(ctx, x, y, s) { ctx.strokeStyle = "#7a3a1e"; ctx.lineWidth = s * 0.1; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - s * 0.3, y - s); ctx.quadraticCurveTo(x + s * 0.3, y - s * 0.5, x, y); ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.5, x - s * 0.3, y + s); ctx.stroke(); line(ctx, "#f4ecd8", 1.2, [x - s * 0.3, y - s], [x - s * 0.95, y], [x - s * 0.3, y + s]); line(ctx, "#d8c49a", 2, [x - s * 0.95, y], [x + s * 0.5, y]); }
 
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri

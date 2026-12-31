@@ -129,6 +129,8 @@ function kisiCiz(ctx, x, y, s, o) {
     } else if (egil) { const k = Math.sin(t * 4) * 0.5; ea = pose(ax, egil + 0.12 + k * 0.16, 0.3); eb = pose(bx, -egil - 0.02 - k * 0.12, 0, -1); eb[2] += s * 0.06; }
     else ea = [ax + Math.sin(0.075) * LU, SY + LU, ax + s * (0.018 + Math.sin(t * 0.8 + sd + 1) * 0.004), SY + LU + LF - s * 0.004];
   }
+  const sil = !moving && !o.arka && o.sil, SQ = sil ? Math.sin(t * 4.4 + sd) * s * 0.008 : 0;   // sil: "goz" gözünü, "ter" alnını mendille siler; kolu yüzünün önünde
+  if (sil) ea = sil === "ter" ? [s * 0.196, -s * 0.7, s * 0.092 + SQ, -s * 0.89] : [s * 0.176, -s * 0.648, s * 0.082 + SQ, -s * 0.836];
   if (o.sword || o.teber) pa = "fist";
   if (o.agla) { ea = [s * 0.142, -s * 0.61, s * 0.064, -s * 0.812]; eb = [-s * 0.134, -s * 0.61, -s * 0.044, -s * 0.812]; }   // dirsekler önde aşağıda, iki eli yüzünü örter
   if (kadin) ust(() => ortuArka(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.148 * W, shY: sh, drop: s * 0.34, lean: moving ? s * 0.05 : 0, on: moving ? 0.72 : 1, sway: Math.sin(t * (moving ? 6.5 : 1.1) + sd) * s * 0.008, lw }));
@@ -180,7 +182,7 @@ function kisiCiz(ctx, x, y, s, o) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
     if (yuk && yuk.yer !== "bas") yukCiz(ctx, s, o, "omuz");
-    if (!o.agla && !(yuk && yuk.yer === "bas")) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
+    if (!o.agla && !sil && !(yuk && yuk.yer === "bas")) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
     if (yuk && yuk.dirsek) yukCiz(ctx, s, o, "kol", ea);
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   });
@@ -219,6 +221,11 @@ function kisiCiz(ctx, x, y, s, o) {
   ctx.restore();   // baş
   if (yuk && yuk.yer === "bas") ust(() => arm(ax, ea, "fist", false, 1));   // tablayı başının yanından tutar
   if (o.agla) { arm(bx, eb, pb, false, -1); arm(ax, ea, pa, false, 1); }   // ağlayan: elleri yüzünün önünde
+  if (sil) {   // yanağından yaş, şakağından ter damlar; mendil elinde
+    for (let i = 0; i < 3; i++) { const u = (t * 0.55 + i / 3 + sd * 0.1) % 1, dx = sil === "ter" ? -s * 0.058 : i % 2 ? -s * 0.034 : -s * 0.026, dy = sil === "ter" ? -s * (0.95 - u * 0.09) : -s * (0.888 - u * 0.075), q = s * 0.0085 * Math.sin(Math.min(1, u * 1.6 + 0.2) * 2.4); if (q > 0) { E(ctx, "#5f9cc4", fx + dx, dy, q * 1.25, q * 1.6); E(ctx, "#d8f0fb", fx + dx - q * 0.2, dy - q * 0.3, q * 0.7, q * 0.95); } }
+    const [ex, ey, wx1, wy1] = ea, L = Math.hypot(wx1 - ex, wy1 - ey) || 1, hx1 = wx1 + (wx1 - ex) / L * s * 0.062, hy1 = wy1 + (wy1 - ey) / L * s * 0.062, m = (a, b) => [hx1 + a * s, hy1 + b * s]; arm(ax, ea, "fist", false, 1);
+    ctx.beginPath(); ctx.moveTo(...m(-0.03, -0.026)); ctx.quadraticCurveTo(...m(0.002, -0.04), ...m(0.03, -0.016)); ctx.quadraticCurveTo(...m(0.034, 0.018), ...m(0.022, 0.058)); ctx.quadraticCurveTo(...m(0.004, 0.046), ...m(-0.012, 0.07)); ctx.quadraticCurveTo(...m(-0.03, 0.03), ...m(-0.03, -0.026)); ctx.closePath(); ctx.fillStyle = "#fbf7ec"; ctx.fill(); ctx.strokeStyle = "#b9ab8a"; ctx.lineWidth = Math.max(0.7, s * 0.004); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...m(0.006, -0.02)); ctx.quadraticCurveTo(...m(0.012, 0.012), ...m(0.004, 0.044)); ctx.moveTo(...m(-0.014, -0.014)); ctx.quadraticCurveTo(...m(-0.012, 0.02), ...m(-0.014, 0.054)); ctx.stroke(); }
   ctx.restore();
 }
 // sarık, börk ve başörtüsü dışındaki başlıklar; ayakta ve oturan insan aynısını giyer (basliklar.js)

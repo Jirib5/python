@@ -36,7 +36,7 @@ const goz = (c, x, y, u) => { const k = Math.abs(u - 1.1) < 0.09 ? 0.1 : 1; for 
 const fare = (c, x, y, d) => { oval(c, "#6a5a50", x, y - 7, 15, 8); oval(c, "#6a5a50", x + 13 * d, y - 9, 7, 6); oval(c, "#c89a90", x + 10 * d, y - 15, 4.5, 4.5); oval(c, "#120a06", x + 16 * d, y - 10, 1.4, 1.4); cizgi(c, "#a87a70", 2.4, [[x - 14 * d, y - 6], [x - 26 * d, y - 9], [x - 36 * d, y - 3]]); };
 const balik = (c, x, y, a, s, r = "#e8783a") => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); oval(c, r, 0, 0, 17, 7.5); yol(c, r, [[-14, 0], [-27, -9], [-27, 9]]); oval(c, "#ffd9b0", 3, 3, 10, 3.4); oval(c, "#120a06", 10, -2, 1.8, 1.8); c.restore(); };
 
-// şifahanenin kemerli penceresi (flat2.js): cam çerçevenin içinde kalır
+// şifahanenin kemerli penceresi (sehzadesifa.js): cam çerçevenin içinde kalır
 const camYolu = c => { c.beginPath(); archPath(c, 525, 675, 115, 203, 377); c.closePath(); };
 // yer → üç eşya: [x, y, yarıçap, ses, çizim(c, u saniye), söz]
 const Y = {

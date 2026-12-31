@@ -77,7 +77,6 @@ import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace, golgeMi } from "./map.js";
-import { drawCourtyard } from "./art2.js";
 import { acilisCiz } from "./acilisciz.js";
 import { paint } from "./art.js";
 import { drawSleep, RUYA_T } from "./anim.js";
