@@ -13,7 +13,6 @@ import { cinsOf, boyunla, donCiz, bacakNisan, kuyrukYolu, siradan } from "./atci
 import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, ME, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
-import { hat } from "./hat.js";
 import { deveCiz } from "./deve.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
 import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
@@ -199,7 +198,7 @@ function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
 }
 // kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili
 export const KEMER = { okmeydani: [348, 1200, -400, -300, 800] };   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
-const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]], hamam: [[245, 395, 170], [955, 395, 170], [600, 330, 200]], sifahane: [[478, 330, 190], [722, 330, 190]] };
+const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]] };
 function kandil(ctx, x, y) { R(ctx, "#6a4a22", x - 2, y, 4, 22); poly(ctx, "#c9a24a", [[x - 16, y], [x + 16, y], [x + 9, y + 11], [x - 9, y + 11]], "#6a4a1a"); E(ctx, "#ffd98a", x, y - 9, 5, 10); }
 // son çizilen sahne: dokunma (yerdokun.js) aynı ölçüyü kullanır
 export const SON = { id: null, M: null };

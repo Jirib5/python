@@ -1,13 +1,16 @@
 // sehzadeoda.js (2.71): şehzadenin odası (oda) ve aynı odanın geceki yakın hâli (yatak), 1200 × 800.
 // oda: göz 2.87 m yüksekte, ufuk UF = 240; arka duvar 8 m ötede (bir metre 112.5 birim). Pencerenin üç gözü duran resimde boştur; ardında gök, dağ ve Kütahya (kutahya.js) canlı durur.
 // yatak: göz yere yakın, ufuk 372; arka duvarda bir metre 205 birim. Yatağın yeri uyuyan.js ile hareket.js'teki uyku anına göredir.
-import { addFlat, scene, KEMER, SEAS, H as F, sky, flatHorse } from "./flat.js";
+import { addFlat, KEMER, SEAS, H as F, sky, flatHorse } from "./flat.js";
 import { camOrt } from "./zengin.js";
 import { kutahya, mevsimAdi } from "./kutahya.js";
 import * as M from "./mimari.js";
 import { UF, mev } from "./icmekan.js";
 import { _t } from "./i18n.js";
-import { ME, birds } from "./life.js";
+import { birds } from "./life.js";
+import { uyuyan } from "./uyuyan.js";
+import { SEN } from "./sehzadeler.js";
+import { S, hooks } from "./state.js";
 
 const { kut, oval, cokgen, cizgi, dusey, yatay, isik, kirp, koyu, acik, kat, rs } = M, TAU = Math.PI * 2, W = 1200, H = 800;
 const golge = (c, x, y, a, b = a * 0.16, k = 0.34) => oval(c, `rgba(18,7,4,${k})`, x, y, a, b);
@@ -209,6 +212,10 @@ const mangalKat = (c, x, y) => M.sabit(c, `mangal|${x}`, W, H, g => mangal(g, x,
 export function mangalKoy(c, x, y, t) { mangalKat(c, x, y); mangal(c, x, y, t); }
 export function semadan(c, x, y, h) { golge(c, x, y, h * 0.2, h * 0.04); cokgen(c, yatay(c, x - h * 0.16, x + h * 0.16, "#8a6222", [0.35, "#ffe49a"], [1, "#6a4a18"]), [[x - h * 0.16, y], [x + h * 0.16, y], [x + h * 0.05, y - h * 0.16], [x + h * 0.035, y - h * 0.6], [x - h * 0.035, y - h * 0.6], [x - h * 0.05, y - h * 0.16]]); for (const v of [0.24, 0.42]) oval(c, "#e6c06a", x, y - h * v, h * 0.065, h * 0.03); oval(c, "#caa04c", x, y - h * 0.62, h * 0.12, h * 0.035); kut(c, yatay(c, x - h * 0.036, x + h * 0.036, "#fffaf0", "#d8ccb0"), x - h * 0.036, y - h, h * 0.072, h * 0.38); }
 
+function yerYatagi(c, x, y, L, t) {   // yere serili döşekte uyuyan sen (uyuyan.js)
+  golge(c, x + L * 0.5, y + L * 0.04, L * 0.56, L * 0.05, 0.24); c.beginPath(); c.roundRect(x, y - L * 0.08, L, L * 0.1, L * 0.03); c.fillStyle = dusey(c, y - L * 0.08, y + L * 0.02, "#f6efde", "#d3c5a4"); c.fill(); c.strokeStyle = "#b8a888"; c.lineWidth = 1.6; c.stroke();
+  c.save(); c.translate(x + L * 0.01, y - L * 0.08); c.scale(L / 680, L / 680); c.translate(-240, -560); uyuyan(c, { L: S && S.w.taht && hooks.tahtLook ? hooks.tahtLook() : SEN, t, renk: "#2f4a6e", gomlek: "#f1e8d4" }); c.restore();
+}
 addFlat("oda", c => {
   const { ctx, t } = c, o = c.o, asleep = o.asleep === undefined ? !c.awake : o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
   disari(c, "oda"); const mv = mev(), gun = c.day > 0.45 && SEAS.over < 0.5 ? 1 : 0; M.sabit(ctx, `sehzodasi|${mv}|${gun}|${_t("Akdeniz")}`, W, H, g => odaDur(g, mv, gun));
@@ -218,7 +225,7 @@ addFlat("oda", c => {
   if (!asleep && !o.empty) F.me(ctx, 300, 540, 186, t, { cushion: false });   // sedirde sen
   if (!asleep) M.rahle(ctx, 486, 716, 96, { renk: "#7a4826" });
   if (c.day < 0.6) { const [x, y] = LAMBA.mum; semadan(ctx, x + 88, y + 44, 92); if (!asleep || o.empty) { M.mum(ctx, x + 88, y - 48, 10, t); c.lamps.push([x + 88, y - 54, 210]); } }
-  if (asleep && !o.empty) scene("_lying")(ctx, 440, 772, 400, t, { quilt: "#2f4a6e", mat: "#efe6d2", cap: ME.sr.cap, skin: ME.skin, beard: ME.beard, brow: ME.brow, ben: true });
+  if (asleep && !o.empty) yerYatagi(ctx, 440, 772, 400, t);
 }, 0.55, true);
 
 // ---------- yatak: aynı oda, geceleyin yakından. Gündüz yüklüğe kaldırılan döşek pencerenin önüne serilir

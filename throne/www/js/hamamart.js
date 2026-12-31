@@ -40,7 +40,7 @@ export function bather(ctx, x, y, s, o = {}) {
   const pc = o.pest || "#b8353a", pc2 = o.pest2 || "#f2ebe0", sit = !!o.sit, U = sit ? s * 0.22 : 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(o.dir || 1, 1); ctx.lineCap = "round"; ctx.lineJoin = "round";
   E(ctx, "rgba(0,0,0,.18)", 0, 0, s * 0.2, s * 0.03);
-  const yW = -s * 0.5 + U, sh = -s * 0.79 + U, hc = -s * 0.905 + U, hr = s * 0.072;
+  const G = o.on || 1, yW = -s * 0.5 + U, sh = yW - s * 0.29 * G, hc = sh - s * 0.115 * (0.6 + 0.4 * G), hr = s * 0.072;   // o.on: bize doğru eğilince gövde kısalır, baş öne iner
   // bacaklar ve nalınlar
   const nalin = (fx) => {
     ctx.fillStyle = "#6a4426"; ctx.strokeStyle = "#3a2414"; ctx.lineWidth = Math.max(1, s * 0.005);
@@ -98,16 +98,21 @@ export function bather(ctx, x, y, s, o = {}) {
     ctx.fillStyle = "rgba(70,50,35,.28)"; ctx.beginPath(); ctx.ellipse(s * 0.01, hc - hr * 0.35, hr * 0.98, hr * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
   }
   ctx.restore();
-  // peştemal: belde sarılı, dize iner (oturanda kucakta toplanır)
-  const top = yW - s * 0.015, bot = sit ? -s * 0.2 : -s * 0.24;
-  pestemal(ctx, () => {
+  // peştemal: belde sarılı, dize iner; oturanda uylukların üstünü örtüp dizlerin altına sarkar
+  const top = yW - s * 0.015, bot = sit ? -s * 0.112 : -s * 0.24;
+  const etek = () => {
     ctx.beginPath(); ctx.moveTo(-s * 0.108, top); ctx.quadraticCurveTo(0, top + s * 0.016, s * 0.108, top);
-    if (sit) { ctx.quadraticCurveTo(s * 0.15, top + s * 0.03, s * 0.14, -s * 0.24); ctx.quadraticCurveTo(s * 0.07, -s * 0.19, 0, bot + s * 0.06); ctx.quadraticCurveTo(-s * 0.07, -s * 0.19, -s * 0.14, -s * 0.24); ctx.quadraticCurveTo(-s * 0.15, top + s * 0.03, -s * 0.108, top); }
+    if (sit) { ctx.bezierCurveTo(s * 0.15, top + s * 0.02, s * 0.156, -s * 0.21, s * 0.148, bot - s * 0.012); ctx.quadraticCurveTo(s * 0.1, bot + s * 0.012, s * 0.05, bot - s * 0.004); ctx.quadraticCurveTo(0, bot + s * 0.03, -s * 0.05, bot - s * 0.004); ctx.quadraticCurveTo(-s * 0.1, bot + s * 0.012, -s * 0.148, bot - s * 0.012); ctx.bezierCurveTo(-s * 0.156, -s * 0.21, -s * 0.15, top + s * 0.02, -s * 0.108, top); }
     else { ctx.quadraticCurveTo(s * 0.125, top + s * 0.1, s * 0.12, bot); ctx.quadraticCurveTo(0, bot + s * 0.02, -s * 0.12, bot); ctx.quadraticCurveTo(-s * 0.125, top + s * 0.1, -s * 0.108, top); }
     ctx.closePath();
-  }, pc, pc2, -s * 0.15, s * 0.15, top, sit ? -s * 0.15 : bot);
+  };
+  pestemal(ctx, etek, pc, pc2, -s * 0.15, s * 0.15, top, bot + (sit ? s * 0.012 : 0));
+  { ctx.save(); etek(); ctx.clip();   // kumaşın ışığı ve kıvrımları
+    if (sit) { for (const k of [-1, 1]) { const g = ctx.createRadialGradient(k * s * 0.088, -s * 0.2, s * 0.005, k * s * 0.088, -s * 0.18, s * 0.085); g.addColorStop(0, "rgba(255,255,255,.26)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(-s * 0.2, top, s * 0.4, s * 0.3); } const g = ctx.createLinearGradient(-s * 0.05, 0, s * 0.05, 0); g.addColorStop(0, "rgba(20,6,6,0)"); g.addColorStop(0.5, "rgba(20,6,6,.34)"); g.addColorStop(1, "rgba(20,6,6,0)"); ctx.fillStyle = g; ctx.fillRect(-s * 0.05, top + s * 0.06, s * 0.1, s * 0.2); const u = ctx.createLinearGradient(0, top, 0, top + s * 0.07); u.addColorStop(0, "rgba(20,6,6,.3)"); u.addColorStop(1, "rgba(20,6,6,0)"); ctx.fillStyle = u; ctx.fillRect(-s * 0.2, top, s * 0.4, s * 0.07); }
+    else { const g = ctx.createLinearGradient(-s * 0.13, 0, s * 0.13, 0); g.addColorStop(0, "rgba(20,6,6,.3)"); g.addColorStop(0.3, "rgba(255,255,255,.12)"); g.addColorStop(0.55, "rgba(20,6,6,.16)"); g.addColorStop(0.72, "rgba(255,255,255,.1)"); g.addColorStop(1, "rgba(20,6,6,.34)"); ctx.fillStyle = g; ctx.fillRect(-s * 0.15, top, s * 0.3, s * 0.32); }
+    ctx.restore(); }
   ctx.strokeStyle = dk(pc, 0.7); ctx.lineWidth = Math.max(1.5, s * 0.012); ctx.beginPath(); ctx.moveTo(-s * 0.1, top + s * 0.006); ctx.quadraticCurveTo(0, top + s * 0.022, s * 0.1, top + s * 0.006); ctx.stroke();   // belde kıvrılan kenar
-  ctx.strokeStyle = dk(pc, 0.6); ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(s * 0.03, top + s * 0.016); ctx.quadraticCurveTo(s * 0.05, top + s * 0.1, s * 0.035, sit ? -s * 0.22 : bot - s * 0.01); ctx.stroke();   // katlanan ucun izi
+  ctx.strokeStyle = dk(pc, 0.6); ctx.lineWidth = Math.max(1, s * 0.005); ctx.beginPath(); ctx.moveTo(s * 0.03, top + s * 0.016); if (sit) ctx.quadraticCurveTo(s * 0.046, top + s * 0.06, s * 0.02, bot - s * 0.02); else ctx.quadraticCurveTo(s * 0.05, top + s * 0.1, s * 0.035, bot - s * 0.01); ctx.stroke();   // katlanan ucun izi
   // ön kol en son (gövdenin önünde)
   ctx.save();
   if (o.bend) { ctx.translate(0, yW); ctx.rotate(o.bend); ctx.translate(0, -yW); }

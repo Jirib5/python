@@ -1,7 +1,8 @@
 // Yerlerin karşılama sözü (2.13): aynı kapıdan her gün girilir, aynı cümle her gün okunmaz. İlk gün asıl söz, sonra gün gün sıradaki.
 import { _t } from "./i18n.js";
 import { dayIndex } from "./state.js";
-const sec = L => L[Math.max(0, dayIndex()) % L.length]();
+export const sira = n => Math.max(0, dayIndex()) % n;   // o gün kaçıncı söz okunuyor: resim de ona uyar (sehzadesifa.js, sehzadehamam.js …)
+const sec = L => L[sira(L.length)]();
 export const YERSOZ = {
   oda: () => sec([
     () => _t("Odan derli toplu. Yazı masanda kalemlerin ve divitin duruyor; pencereden Kütahya'nın damları ve Ulu Cami görünüyor."),

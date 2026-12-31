@@ -35,7 +35,7 @@ export function plan(y, m, mo, wx) {
     case "ahir": O("soluma", 3, 9, { v: 1.5 }); O("toynak", 2.5, 7, { v: 1.5 }); O("saman", 4, 10, { v: 1.5 }); O("kisneme", 16, 44, { uzak: .15 }); break;
     case "hamam": D("kurna", .5); O("damla", .8, 2.8); O("tabak", 9, 24, { uzak: .3, hiz: .62 }); break;
     case "mutfak": if (m >= 300 && m < 1260) { D("ates", .5); D("kaynar", .3); D("kalabalik", .13, { alcak: 1200 }); O("bicak", 6, 15); O("tabak", 4, 12); O("havan", 16, 36, { uzak: .3 }); } else D("ates", .22); break;
-    case "sifahane": D("su", .22); O("havan", 16, 38, { uzak: .35 }); break;
+    case "sifahane": D("ates", .2); D("kaynar", .12); O("havan", 16, 38, { uzak: .35 }); break;
     case "kutuphane": O("page", 8, 20, { v: 1.2 }); O("kalem", 9, 22, { v: 1.2 }); break;
     case "ders": O("kalem", 4, 11, { v: 1.3 }); O("page", 10, 24, { v: 1.2 }); break;
     case "oda": O("gicirti", 50, 130, { uzak: .5, v: .6 }); break;
