@@ -474,15 +474,16 @@ export function drawHero() {
   paint($("hero"), (ctx, w, h) => drawPlace(ctx, w, h, mod(), S.p.state === "yolda" ? S.p.travel.to : S.p.loc));
 }
 
-// Harita: yürürken her karede, değilse dakikada bir çizilir.
+// Harita: yürürken her karede, değilse dakikada bir çizilir. Eylül'ün son haftasına kadar yapraklar yeşildir.
+const haritaMevsimi = D => D.mo === 9 && D.d < 25 ? "yaz" : ["kis", "kis", "bahar", "bahar", "bahar", "yaz", "yaz", "yaz", "guz", "guz", "guz", "kis"][D.mo - 1];
 const kimBurada = (id, loc) => placeNow(id) === loc && availableNow(id);
 export function drawMapNow() {
   if (R.scene || R.tab !== "saray" || !S) return;
   const tr = S.p.travel;
   const people = tahtta() ? hooks.tahtNokta() : MAP_PEOPLE.filter(id => PLACES[placeNow(id)])
-    .map(id => ({ loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? kisaAd(CHAR[id].name) : "?" }));
+    .map(id => ({ id, loc: placeNow(id), color: CHAR[id].look.robe, ad: isKnown(id) ? kisaAd(CHAR[id].name) : "?" }));
   paint($("map"), (ctx, w, h) => drawMap(ctx, w, h, mod(), {
-    sel: R.mapSel, yildiz: yildizlar(kimBurada), people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(), mevsim: ["kis", "kis", "bahar", "bahar", "bahar", "yaz", "yaz", "yaz", "guz", "guz", "guz", "kis"][dateFor(dayIndex()).mo - 1],
+    sel: R.mapSel, yildiz: yildizlar(kimBurada), people, player: S.p.loc, pulse: performance.now() / 300, babaDark: fatherAway(), mevsim: haritaMevsimi(dateFor(dayIndex())),
     travel: tr && S.p.state === "yolda" ? { from: tr.from, to: tr.to, t: Math.min(1, Math.max(0, (S.t + R.accum - tr.start) / tr.min)) } : null,
   }));
 }
