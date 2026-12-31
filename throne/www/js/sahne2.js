@@ -3,7 +3,6 @@
 import { siradan } from "./atcins.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
-import { hat } from "./hat.js";
 import { YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
@@ -105,25 +104,6 @@ addFlat("talim", c => {
 }, 0.7);
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri
-const babaScene = scene("baba");
-addFlat("baba", c => {
-  babaScene({ ...c, o: { ...c.o, bg: selamlikWall, front: selamlikFront } });
-}, 0.7, true);
-function selamlikWall(c) {
-  const { ctx, t } = c;
-  const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, "#6a1c28"); g.addColorStop(1, "#4e141e"); ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 560);
-  R(ctx, "#1f4a3a", 0, 0, 1200, 42); for (let i = 0; i < 30; i++) { const x = 20 + i * 40; E(ctx, "#c9a24a", x, 21, 13, 13); E(ctx, "#8a1f2b", x, 21, 8, 8); E(ctx, "#e8c27a", x, 21, 3, 3); } R(ctx, "#c9a24a", 0, 42, 1200, 6);
-  // duvar göbekleri: şemse ve kıvrım dal
-  for (const x of [330, 870]) { ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2.4; for (const r of [1, 0.8]) { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, q = r * (1 + 0.1 * Math.cos(a * 8)); ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * 44 * q, 292 + Math.sin(a) * 82 * q); } ctx.stroke(); } E(ctx, "#8a2a34", x, 292, 24, 46); E(ctx, "#c9a24a", x, 292, 9, 16); for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x, 292 + k * 90); ctx.quadraticCurveTo(x + 16, 292 + k * 108, x, 292 + k * 126); ctx.quadraticCurveTo(x - 16, 292 + k * 108, x, 292 + k * 90); ctx.stroke(); } }
-  tileBand(ctx, 500, 60);
-}
-export function selamlikFront(c) {   // kapının üstünde levha, pencerelerde perde, tavanda iki kandil
-  const { ctx, t } = c;
-  R(ctx, "#c9a24a", 470, 56, 260, 78); R(ctx, "#16382c", 478, 64, 244, 62); hat(ctx, "edeb", 600, 95, 196, 44);
-  for (const x0 of [70, 930]) { R(ctx, "#c9a24a", x0 - 20, 168, 240, 7); for (const k of [0, 1]) { const x = k ? x0 + 212 : x0 - 12, d = k ? -1 : 1; ctx.fillStyle = "#2f5a4a"; ctx.beginPath(); ctx.moveTo(x - d * 6, 174); ctx.lineTo(x + d * 62, 174); ctx.quadraticCurveTo(x + d * 30, 290, x + d * 8, 330); ctx.lineTo(x + d * 14, 440); ctx.lineTo(x - d * 8, 440); ctx.closePath(); ctx.fill(); line(ctx, "#1e4034", 2, [x + d * 14, 178], [x + d * 4, 330], [x + d * 4, 436]); line(ctx, "#1e4034", 2, [x + d * 34, 178], [x + d * 8, 322]); E(ctx, "#c9a24a", x + d * 2, 332, 10, 6); line(ctx, "#c9a24a", 3, [x + d * 2, 336], [x + d * 2, 356]); } }
-  for (const x of [330, 870]) { line(ctx, "#c9a24a", 2, [x, 48], [x, 118]); ctx.fillStyle = "rgba(210,232,236,.8)"; ctx.beginPath(); ctx.moveTo(x - 12, 118); ctx.lineTo(x + 12, 118); ctx.lineTo(x + 8, 130); ctx.quadraticCurveTo(x + 26, 150, x + 6, 170); ctx.lineTo(x - 6, 170); ctx.quadraticCurveTo(x - 26, 150, x - 8, 130); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#1f5fa8"; ctx.lineWidth = 2; ctx.stroke(); E(ctx, `rgba(255,214,130,${flicker(t, x)})`, x, 150, 6, 10); c.lamps.push([x, 150, c.day < 0.5 ? 240 : 110]); }
-}
-
 // ---------- ders odası: rasat aletleri, kürre, öteki iç oğlanları; hoca karşında
 const dersScene = scene("ders");
 addFlat("ders", c => {

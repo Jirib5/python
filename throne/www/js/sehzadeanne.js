@@ -104,7 +104,7 @@ function yanSag(g, e, b) {
 }
 
 // ---------- yerdekiler
-function yaziMasasi(c, x, y) {   // sedirin önünde sedefli alçak masa: açık hesap defteri, mühürlü mektuplar, divit
+export function yaziMasasi(c, x, y) {   // sedirin önünde sedefli alçak masa: açık hesap defteri, mühürlü mektuplar, divit
   const h = 46, a = 104, r = "#5a3018"; golge(c, x, y + 2, a * 1.1, 12, 0.42); for (const d of [-1, 1]) kut(c, yatay(c, x + d * (a - 12) - 11, x + d * (a - 12) + 11, acik(r, 0.12), koyu(r, 0.4)), x + d * (a - 12) - 11, y - h, 22, h); kut(c, "#1c0c06", x - a + 22, y - h + 14, a * 2 - 44, h - 18); for (let i = 0; i < 5; i++) { const X = x - 64 + i * 32; c.fillStyle = koyu(r, 0.1); c.beginPath(); c.moveTo(X - 17, y - h + 12); c.lineTo(X + 17, y - h + 12); c.lineTo(X + 17, y - h + 30); c.quadraticCurveTo(X + 12, y - h + 18, X, y - h + 16); c.quadraticCurveTo(X - 12, y - h + 18, X - 17, y - h + 30); c.fill(); }
   kut(c, dusey(c, y - h - 2, y - h + 13, acik(r, 0.1), koyu(r, 0.24)), x - a, y - h - 2, a * 2, 15); for (let i = 0; i < 16; i++) { const X = x - a + 7 + i * 13; cokgen(c, i % 2 ? "#cbbfa4" : "#f4ecd8", [[X, y - h + 1], [X + 4.4, y - h + 5.6], [X, y - h + 10.4], [X - 4.4, y - h + 5.6]]); } cokgen(c, dusey(c, y - h - 26, y - h, "#7c4a2a", "#9a643c"), [[x - a + 13, y - h - 26], [x + a - 13, y - h - 26], [x + a, y - h], [x - a, y - h]], "#e6d6b0", 1.4);
   const Y = y - h - 13;   // masanın üstü

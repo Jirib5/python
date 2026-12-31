@@ -9,6 +9,7 @@ import { SON, archPath } from "./flat.js";
 import { ODA, KILIC, MERCEK, MANGAL, haritaMercek } from "./sehzadeoda.js";
 import { OCAKB, TEPSI } from "./sehzadeanne.js";
 import { AVLU } from "./sehzadeavlu.js";
+import { KAFES, KANDIL, KAPI, SELAM, kafesTel } from "./sehzadeselam.js";
 import { growTrait } from "./sim.js";
 import { k01, cik, has as rnd } from "./canli.js";
 import { simgeSvg } from "./simge.js";
@@ -49,9 +50,9 @@ const Y = {
     [872, 200, 74, "chime", (c, u) => { duman(c, 843, 146, u, "255,190,210", 12, 70); for (let i = 0; i < 9; i++) { const v = u - i * 0.12; if (v > 0) oval(c, `rgba(220,80,120,${k01(2.2 - u)})`, 900 + Math.sin(v * 3 + i) * 46 + (i - 4) * 10, 214 + v * 88, 7, 4, v * 3 + i); } }, () => _t("Gül suyu. Bu koku sana hep anneni hatırlatacak.")],
     [TEPSI[0], TEPSI[1] - 42, 74, "pour", (c, u) => { const L = ["#f2b8c8", "#fbf0dc", "#eea6b6"]; for (let i = 0; i < 7; i++) { const v = k01(u * 1.05 - i * 0.07); if (v > 0 && v < 1) { c.save(); c.translate(632 + (i - 3) * 15 * v, 666 - Math.sin(v * Math.PI) * (62 + rnd(i) * 44)); c.rotate(v * 6); c.fillStyle = L[i % 3]; c.fillRect(-6, -6, 12, 12); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(-6, -6, 12, 3); c.restore(); } } }, () => _t("Tepside bir lokum eksik. Senden önce biri gelmiş.")]],
   baba: [
-    [170, 300, 85, "tik", (c, u) => { c.globalAlpha = gir(u); oval(c, "rgba(20,8,10,.85)", 170, 300, 56, 62); goz(c, 170, 288, u); }, () => _t("Kafesin ardından biri dinliyor. Göz göze geldiniz.")],
-    [600, 360, 95, "kapi", (c, u) => { c.globalAlpha = gir(u); const g = c.createLinearGradient(0, 200, 0, 560); g.addColorStop(0, "#fff2c0"); g.addColorStop(1, "#ffb84a"); c.fillStyle = g; c.fillRect(600 - 7 * k01(u * 2), 190, 14 * k01(u * 2), 370); yol(c, "rgba(255,214,130,.35)", [[594, 560], [606, 560], [720, 800], [480, 800]]); }, () => _t("İçeriden fısıltı: \"Şehzade hazır mı?\"")],
-    [870, 150, 62, "chime", (c, u) => { c.save(); c.translate(870, 48); c.rotate(Math.sin(u * 5) * 0.3 * k01(2.4 - u)); isik(c, 0, 100, u, 190); cizgi(c, "#c9a24a", 3, [[0, 0], [0, 70]]); yol(c, "#d8ecf0", [[-14, 70], [14, 70], [9, 84], [18, 104], [8, 126], [-8, 126], [-18, 104], [-9, 84]]); oval(c, "#ffd98a", 0, 104, 8, 13); c.restore(); }, () => _t("Kandil sallandı. Tavanın üstünde biri yürüyor.")]],
+    [(KAFES[0][0] + KAFES[0][1]) / 2, 316, 85, "tik", (c, u) => { const [a, b, v, w] = KAFES[0], X = (a + b) / 2 + 8 * Math.sin(u * 1.4); c.save(); c.beginPath(); c.rect(a, v, b - a, w - v); c.clip(); c.globalAlpha = gir(u); yol(c, "rgba(20,10,14,.92)", [[X - 62, w], [X - 54, 352], [X - 22, 336], [X + 22, 336], [X + 54, 352], [X + 62, w]]); oval(c, "rgba(20,10,14,.94)", X, 306, 27, 36); goz(c, X, 300, u); c.restore(); kafesTel(c, KAFES[0]); }, () => _t("Kafesin ardından biri dinliyor. Göz göze geldiniz.")],
+    [600, 392, 92, "kapi", (c, u) => { const k = gir(u), w = 9 * k01(u * 2); c.globalAlpha = k; if (!SELAM.acik) { const g = c.createLinearGradient(0, KAPI[2], 0, KAPI[3]); g.addColorStop(0, "#fff2c0"); g.addColorStop(1, "#ffb84a"); c.fillStyle = g; c.fillRect(600 - w / 2, KAPI[2], w, KAPI[3] - KAPI[2]); for (const [q, a] of [[1, 0.08], [0.82, 0.09], [0.62, 0.1], [0.4, 0.12]]) yol(c, `rgba(255,214,130,${a})`, [[600 - 5 * q, 542], [600 + 5 * q, 542], [600 + 92 * q, 800], [600 - 92 * q, 800]]); } isik(c, 600, SELAM.acik ? 400 : 420, u, 170, "255,206,120"); }, () => _t("İçeriden fısıltı: \"Şehzade hazır mı?\"")],
+    [KANDIL[1][0], KANDIL[1][1], 62, "chime", (c, u) => { SELAM.sallan = u; isik(c, KANDIL[1][0], KANDIL[1][1], u, 150); for (let i = 0; i < 16; i++) { const v = u - rnd(i) * 0.5; if (v > 0) oval(c, `rgba(226,206,170,${0.6 * k01(1.9 - v)})`, KANDIL[1][0] + (rnd(i + 3) - 0.5) * 150 + Math.sin(v * 3 + i) * 5, 34 + v * (70 + rnd(i + 7) * 60), 2.6, 2.2); } }, () => _t("Kandil sallandı. Tavanın üstünde biri yürüyor.")]],
   avlu: [
     [206, 236, 92, "gok", (c, u) => { if (u < 0.2) isik(c, 206, 240, 0.3, 120, "255,210,120"); const v = k01(u / 0.8); if (v < 1) oval(c, "#1a1410", 200 - v * 260, 238 - Math.sin(v * Math.PI) * 110, 5, 5); duman(c, 206, 238, u, "236,230,220", 14, 90); }, () => _t("Kale topu! Topçular hisarda talim yapıyor.")],
     [896, 722, 74, "yel", (c, u) => { AVLU.kus = u; }, () => _t("Güvercinlerin birinde bir mektup bağlıydı.")],
@@ -93,7 +94,7 @@ export const YER_TEST = Y;
 
 // drawArt'tan sonra: dokunulan eşya canlanır, bulunmamış olanlar usulca parlar
 export function yerCiz(c, id) {
-  const L = Y[id], M = SON.M; if (!L) { D.yer = null; return; } if (!M || SON.id !== id) return;
+  const L = Y[id], M = SON.M; if (!L || (hooks.divan && id === "baba")) { D.yer = null; return; } if (!M || SON.id !== id) return;
   const now = performance.now(), m = kayit()[id] || 0; if (D.yer !== id) { D.yer = id; D.i = -1; }
   c.save(); c.translate(M.ox, M.oy); c.scale(M.s, M.s);
   if (oynar()) { c.save(); L[D.i][4](c, (now - D.at) / 1000); c.restore(); }
@@ -110,7 +111,7 @@ function soz(t, yeni) {
 }
 // true: dokunuş bir eşyaya denk geldi
 export function yerDokun(ev) {
-  const sc = R.scene, id = sc && sc.life, L = Y[id], M = SON.M; if (!L || !M || SON.id !== id || sc.anim || sc.busy) return false;
+  const sc = R.scene, id = sc && sc.life, L = Y[id], M = SON.M; if (!L || !M || SON.id !== id || sc.anim || sc.busy || (hooks.divan && id === "baba")) return false;
   const b = $("art").getBoundingClientRect(), x = (ev.clientX - b.left - M.ox) / M.s, y = (ev.clientY - b.top - M.oy) / M.s;
   const an = yanDokun(x, y); if (an) { if (an.soz) soz(an.yeni ? `${an.soz} · ${an.n}/${YAN_SAY}` : an.soz, an.yeni); return true; }
   const once = kayit()[id] || 0;   // bulunan eşya bir daha oynamaz: her sır bir kez

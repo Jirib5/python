@@ -4,9 +4,10 @@ import { kedi, tavuk, baykus, oglak, enik, kurbaga, kelebek } from "./hayvanart.
 import { _t } from "./i18n.js";
 import { S, dayIndex, mod } from "./state.js";
 import { SON } from "./flat.js";
+import { KANDIL, SELAM } from "./sehzadeselam.js";
 import { growTrait } from "./sim.js";
 import { azHareket, k01, cik, yumusak, has as rnd } from "./canli.js";
-import { oval, cizgi, yol, sacil, isik, duman } from "./dokun.js";
+import { oval, cizgi, yol, sacil, isik } from "./dokun.js";
 import { DOKU, OLAY } from "./doku.js";
 import { cal } from "./seslendir.js";
 import { sound, sfx } from "./audio.js";
@@ -22,7 +23,6 @@ const golge = (c, w) => oval(c, "rgba(0,0,0,.24)", 0, 1, w, w * 0.16);
 // ---------- çok dokunuşlu anların parçaları
 const ucan = M => [0, 1, 2, 3, 4].map(i => [250 + rnd(i + 2) * 700 + Math.sin(M.u * 0.9 + i * 2) * 80, 330 + rnd(i + 8) * 190 + Math.sin(M.u * 1.7 + i) * 44]);
 const kopuk = M => [0, 1, 2, 3, 4, 5, 6].map(i => [240 + i * 118 + Math.sin(M.u * 1.2 + i * 2) * 34, 610 - ((M.u * 42 + i * 97) % 430), 21 + rnd(i) * 13]);
-const KANDIL = [[330, 152], [870, 152]];
 const parca = (yerler, n, r) => ({ n, vur: (M, x, y) => { let en = -1, u = r; yerler(M).forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (!M.y[i] && d < u) { u = d; en = i; } }); if (en < 0) return 0; yerler(M).forEach((p, i) => { if (!M.y[i]) M.y[i] = M.u + 0.001 + (i === en ? 0 : 0.12 + i * 0.05); }); return 2; } });   // tek dokunuş hepsini toplar
 // ad, sa (dakika), ses, sn, yer(M)→[x,y,r], ciz(c,t,M,v), oz: özellik, d(): söz. v: dokunuştan beri saniye, yoksa -1
 const L = {
@@ -47,7 +47,7 @@ const L = {
   talim: { sa: () => true, ses: "kos", sn: 12, oz: "dayaniklilik", d: () => _t("Enik oku ayağının dibine bıraktı. Yeni bir ok toplayıcın var!"), yer: M => [M.x, 640, 95],
     ciz(c, t, M, v) { if (v < 0) { const u = M.u * 0.12 % 1, d = u < 0.5 ? 1 : -1; M.d = d; M.x = 180 + 780 * (u < 0.5 ? u * 2 : 2 - u * 2); parla(c, M.x + d * 20, 640, t, 90); if (Math.random() < 0.3) M.toz = M.u; } enik(c, M.x, 685, 1.55, t, { dir: M.d || 1, kos: v < 0, ok: v < 0, zip: v < 0 ? 0 : Math.abs(Math.sin(v * 8)) * 13 * k01(1.6 - v) }); if (v > 0) { cizgi(c, "#a87a46", 2.6, [[M.x - 46, 706], [M.x + 58, 701]]); yol(c, "#c9ced4", [[M.x + 57, 698], [M.x + 68, 700.6], [M.x + 57, 704]]); for (const q of [-1, 1]) yol(c, q < 0 ? "#c8302c" : "#8e1c22", [[M.x - 46, 706], [M.x - 53, 706.4 + q * 4], [M.x - 34, 705.4 + q * 4], [M.x - 26, 705]]); } } },
   baba: { sa: () => true, ses: "yel", sn: 16, oz: "cesaret", d: () => _t("Kandiller yeniden yandı. Baban kapının ardından başını eğdi."), ...parca(() => KANDIL, 2, 105),
-    ciz(c, t, M) { const k = k01(M.u), hep = Object.keys(M.y).length; c.fillStyle = `rgba(10,4,16,${0.42 * k * (1 - hep / 2)})`; c.fillRect(-200, 0, 1600, 800); KANDIL.forEach(([x, y], i) => { const s = M.y[i]; if (s) { isik(c, x, y, Math.min(0.8, M.u - s + 0.1), 210, "255,206,120"); oval(c, "#ffd98a", x, y - Math.sin(t * 9) * 1.4, 7, 13); oval(c, "#fff6d0", x, y + 2, 3.6, 7); } else { parla(c, x, y, t + i, 72); duman(c, x, y - 14, (M.u * 0.5 + i * 0.4) % 1.5, "200,196,206", 5, 14); } }); } },
+    ciz(c, t, M) { const k = k01(M.u), hep = Object.keys(M.y).length; c.fillStyle = `rgba(10,4,16,${0.42 * k * (1 - hep / 2)})`; c.fillRect(-200, 0, 1600, 800); SELAM.sonuk = [!M.y[0], !M.y[1]]; KANDIL.forEach(([x, y], i) => { const s = M.y[i]; if (s) isik(c, x, y, Math.min(0.8, M.u - s + 0.1), 210, "255,206,120"); else { parla(c, x, y, t + i, 72); for (const [q, w] of [[0.2, 7], [0.42, 3]]) { const g = c.createLinearGradient(0, y - 96, 0, y - 6); g.addColorStop(0, "rgba(214,208,218,0)"); g.addColorStop(1, `rgba(214,208,218,${q})`); c.strokeStyle = g; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for (let k = 0; k <= 12; k++) c.lineTo(x + Math.sin(k * 0.55 - t * 2.2 + i * 2) * k * 0.9, y - 6 - k * 7.5); c.stroke(); } } }); } },
   anne: { sa: () => true, ses: "kedi", sn: 14, oz: "sosyal", d: () => _t("Yumağı annene uzattın. Kedi hâlâ kaçtığını sanıyor."), yer: M => [M.x, 720, 88],
     ciz(c, t, M, v) { const x = M.x = v < 0 ? 392 + 440 * k01(M.u / 11) + Math.sin(M.u * 3) * 12 : M.x, h = v > 0 ? Math.sin(Math.PI * k01(v / 0.9)) * 120 : Math.abs(Math.sin(M.u * 5)) * 7, K = [[312, 728], [330, 734]]; for (let i = 0; i <= 14; i++) K.push([mix(346, x, i / 14), 752 + Math.sin(i * 1.1) * 5 * (i < 14)]); cizgi(c, "#c0305a", 2.4, K); if (v < 0) parla(c, x, 734, t, 66); yer(c, x, 738 - h, 1, x / 18, c => { oval(c, "#7a1838", 1.4, 1.6, 17, 17); oval(c, "#c0305a", 0, 0, 16.4, 16.4); for (let i = 0; i < 5; i++) { c.strokeStyle = i % 2 ? "#e8709a" : "#8a1c3e"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, 15.6, 3 + i * 3, i * 0.8, 0, TAU); c.stroke(); } oval(c, "rgba(255,210,226,.5)", -6, -6, 4, 2.4, -0.6); }); kedi(c, x - 82, 756, 1.75, t, { poz: v < 0 ? "yur" : "otur", renk: "van", kos: 1 }); } },
   sifahane: { sa: () => true, ses: "", sn: 13, oz: "zeka", d: () => _t("Kurbağayı kavanozuna koydun. Hekim: \"O ilaç değil, dostum.\""), yer: M => [M.x, 625, 90],

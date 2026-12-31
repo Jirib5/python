@@ -978,6 +978,8 @@ SCENES.avlu = () => {
 // ============================================================ selamlık
 // baban dairesinde, uyanık ve divan kurulu değil: huzura çıkılabilir
 export const babaIceride = () => !fatherAway() && placeNow("baba") === "baba" && !(divanDay() && isBetween(420, 600)) && (isBetween(600, 780) || isBetween(1050, 1140));
+// resim yazıyla aynı olsun (sehzadeselam.js): dilekçeli köylüler kapıda mı, eşya sandıklanıyor mu
+hooks.selamHal = () => { try { const y = !!S && fatherAway(); return { koylu: y && ch() < 3 && isBetween(540, 750) && !(divanDay() && mod() < 600), tasin: y && ch() >= 3 }; } catch (e) { return {}; } };
 hooks.babaIceride = () => { try { return !!S && babaIceride(); } catch (e) { return false; } };
 hooks.simdiNe = id => id === "baba" && !fatherAway() && isBetween(480, 600) && (divanDay() || dayIndex() === 0) ? _t("Sancağın divanında, beylerle") : "";   // Aile sayfası: yalnız divan sabahında divanda
 SCENES.baba = () => {
