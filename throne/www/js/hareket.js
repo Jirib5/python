@@ -1,5 +1,6 @@
 // Hareketli sahneler (1.16): kapıdan çıkış, koşu, at gezintisi, hediye, tımar ve yatağa uzanma.
 // Hepsinde sen ve karşındaki, öteki sahnelerdeki insanlarla aynı çizimle görünürsünüz.
+import { B as AVLU_B } from "./sehzadeavlu.js";
 import { CINS } from "./atcins.js";
 import { VEZIR } from "./basliklar.js";
 import { _t } from "./i18n.js";
@@ -37,10 +38,10 @@ export function kisi(L, id) {
   return { ...o, hat: "sarik" };
 }
 
-// ---------- kapıdan dışarı: kemerin altından geçip kervan yoluna çıkarsın
-function outside(ctx, w, h, m, t, look) {
-  const q = clamp01(t / 6);
-  drawFlat(ctx, w, h, m, "avlu", { t, zoom: 1.05 + q * 0.12, fx: 0.35 + q * 0.3, fy: 0.62, meWalk: { q: 0.12 + q * 0.8, look } });
+// ---------- kapıdan dışarıyı izleme: ana kapıya yürür, kanadın yanında durup gelip geçene bakarsın; kamera kapıya yaklaşır
+function outside(ctx, w, h, m, t) {
+  const u = clamp01(t / 5.4), q = clamp01(t / 9), e = q * q * (3 - 2 * q), z = 8.6 + 4.7 * u, X = -4.3 + 2.9 * u, [x, y] = AVLU_B.P(X, 0, z);
+  drawFlat(ctx, w, h, m, "avlu", { t, zoom: 1.02 + e * 0.42, fx: 0.5, fy: 0.74 - e * 0.1, meWalk: { yer: [x, y, 1.72 * AVLU_B.m(z)], dur: u >= 1, hiz: 0.92 } });
 }
 // ---------- koşu: talim meydanında tur atarsın; kamera seninle gelir
 function running(ctx, w, h, m, t, look) {

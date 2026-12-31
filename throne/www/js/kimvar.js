@@ -1,6 +1,7 @@
 // Burada kim var? Resimde görünen kişi, menüde konuşulabilen kişi ve metin aynı kurala bakar.
 // Herkes günlük programına (config.js, sch) ve yerinin saatlerine göre gelir gider; ★ ile bekleyen de resimde durur.
 // Padişahlıkta kural işlemez (kimVar null döner): resimler eski düzeniyle çizilir.
+import { nobetci, tezgah } from "./sehzadeavlu.js";
 import { _t } from "./i18n.js";
 import { S, hooks, mod, dayIndex, tahtta } from "./state.js";
 import { weekdayNo } from "./util.js";
@@ -116,31 +117,16 @@ const CIZ = {
   },
   anne(c, k) { if (k.kethuda) person(c.ctx, 962, 652, 292, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
   avlu(c, k) {
-    const { ctx, t } = c;
     c.ben();
-    if (c.awake) for (const [x, d] of [[336, 1], [866, -1]]) {   // gündüz nöbeti: kemerin iki yanında
-      person(ctx, x, 748, 208, { act: "stand", kim: d > 0 ? "muhafiz" : undefined, t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62], scan: true });
-      if (d > 0 && (SAHNE.kim === "muhafiz" || SAHNE.bos) || SAHNE.bos) continue; const px = x + d * 50; R(ctx, "#5a3a20", px - 3, 522, 6, 228); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 524], [px + 8, 524]]);
-    }
-    if (k.omer) tezgah(c);
+    if (c.awake) for (const i of [0, 1]) nobetci(c, i);   // gündüz nöbeti: kapının iki yanında
+    if (k.omer) tezgah(c, kk("omer"));
   },
 };
-// Hacı Ömer'in sandıkları: yere serili kilim, iki açık sandık, top top kumaş
-function tezgah(c) {
-  const { ctx, t } = c;
-  poly(ctx, "#2f4a6e", [[128, 748], [386, 748], [406, 794], [108, 794]], "#c9a24a"); poly(ctx, "#8a2a34", [[142, 754], [372, 754], [388, 788], [126, 788]]);
-  for (const [x, a] of [[170, ["#7a1f2b", "#c9862e", "#2f5a4a"]], [344, ["#34466e", "#e8dcc0", "#7a2a5a"]]]) {
-    poly(ctx, "#6a4026", [[x - 38, 724], [x + 38, 724], [x + 32, 690], [x - 32, 690]], "#2a1408"); for (const q of [-18, 18]) R(ctx, "#c9a24a", x + q - 2, 691, 4, 33);   // açık kapak
-    a.forEach((r, i) => { ctx.fillStyle = r; ctx.beginPath(); ctx.ellipse(x - 21 + i * 21, 726, 13, 9, 0, Math.PI, Math.PI * 2); ctx.fill(); });
-    R(ctx, "#7a4a2a", x - 40, 726, 80, 40, "#2a1408"); R(ctx, "#c9a24a", x - 40, 742, 80, 4); R(ctx, "#c9a24a", x - 6, 738, 12, 12, "#6a4a1a");
-  }
-  seated(ctx, 257, 782, 172, { ...kk("omer"), kim: "omer", t, pose: "talk", dir: 1, seed: 7, cushion: "#2f5a4a" });
-}
 
 // Bekleyenlerin yeri: [x, y, boy, yön, "otur"]; gece avluda ateşin iki yanı
 const YER = {
   bahce: [[306, 446, 92, 1, "otur"], [700, 470, 116, -1]],
-  avlu: [[480, 762, 200, 1], [748, 762, 200, -1]], avlu_gece: [[520, 768, 190, 1], [686, 768, 190, -1]],
+  avlu: [[470, 752, 212, 1], [736, 756, 214, -1]], avlu_gece: [[500, 744, 206, 1], [702, 748, 208, -1]],
   kutuphane: [[268, 704, 262, 1]], anne: [[186, 660, 290, 1]], baba: [[968, 748, 310, -1]],
 };
 // SAHNE.bos: önde biri konuşurken arkadaki insanlar çizilmez ama gölgelik, sandıklar, rahle yerinde kalır

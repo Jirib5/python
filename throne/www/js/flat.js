@@ -10,11 +10,11 @@ import { daylight, lampGlow, sunWarp } from "./art.js";
 import { speaker } from "./face.js";
 import { biniciCiz, eyerCiz, SADE_TAKIM } from "./binici.js";
 import { cinsOf, boyunla, donCiz, bacakNisan, kuyrukYolu, siradan } from "./atcins.js";
-import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, GATE_TALK, ME, SAHNE } from "./life.js";
+import { person, chat, shadeHex, flicker, GARDEN_TALK, YARD_TALK, ME, SAHNE } from "./life.js";
 import { gallopHorse } from "./anim.js";
 import { hooks } from "./state.js";
 import { hat } from "./hat.js";
-import { deveCiz, DEVE_TUY } from "./deve.js";
+import { deveCiz } from "./deve.js";
 import { kitaplik } from "./kitaplik.js";
 import { cypress as zCypress, tree as zTree, castle as zCastle, house as zHouse, mosque as zMosque, tileBand as zTile, rug as zRug, CAMLAR } from "./zengin.js";
 import { roseBush, tulip, carnation, hyacinth, birdhouse, birdsToHouses, mosque as cami, palaceWing, lantern, kup, seki, treeRow, pomegranate } from "./bahceart.js";
@@ -96,8 +96,8 @@ function hilal(ctx, x, y, r, a, hale = 0.34) {
   E(ctx, `rgba(210,220,255,${0.07 * a})`, x, y, r, r); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = `rgba(250,244,222,${a})`; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.44, Math.PI * 1.56); ctx.quadraticCurveTo(-r * 0.98, 0, Math.cos(Math.PI * 0.44) * r, Math.sin(Math.PI * 0.44) * r); ctx.fill(); ctx.restore();
 }
 // Gecenin canlıları: yanan pencereler, yarasalar, yerdeki sis, karanlıkta kırpılan gözler
-const GOZ = { bahce: [[1118, 318], [96, 322]], talim: [[70, 208]], avlu: [[322, 646]], okmeydani: [[60, 430], [1010, 452]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
-const YARASA = { avlu: [330, 830, 170], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], okmeydani: [-60, 1260, 130], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
+const GOZ = { bahce: [[1118, 318], [96, 322]], talim: [[70, 208]], avlu: [[178, 602]], okmeydani: [[60, 430], [1010, 452]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
+const YARASA = { avlu: [-60, 1260, 110], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], okmeydani: [-60, 1260, 130], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
 function yarasa(ctx, x, y, s, t) {
   const k = Math.sin(t * 17) * 0.55; ctx.fillStyle = "#05050f"; ctx.beginPath(); ctx.moveTo(x, y - s * 0.12); for (const d of [1, -1]) { const q = d > 0 ? [[0.45, -0.5 - k], [1, -k], [0.72, 0.06 - k * 0.5], [0.5, 0.22 - k * 0.4], [0.28, 0.1], [0, 0.26]] : [[-0.28, 0.1], [-0.5, 0.22 - k * 0.4], [-0.72, 0.06 - k * 0.5], [-1, -k], [-0.45, -0.5 - k], [0, -0.12]]; ctx.quadraticCurveTo(x + q[0][0] * s, y + q[0][1] * s, x + q[1][0] * s, y + q[1][1] * s); ctx.quadraticCurveTo(x + q[2][0] * s, y + q[2][1] * s, x + q[3][0] * s, y + q[3][1] * s); ctx.quadraticCurveTo(x + q[4][0] * s, y + q[4][1] * s, x + q[5][0] * s, y + q[5][1] * s); } ctx.fill();
 }
@@ -199,7 +199,7 @@ function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   ctx.restore();
 }
 // kendi ışığı olmayan odalar: gece duvarda küçük yağ kandili
-export const KEMER = { avlu: [278, 922, 106, 262, 800], okmeydani: [348, 1200, -400, -300, 800] };   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
+export const KEMER = { okmeydani: [348, 1200, -400, -300, 800] };   // yanan pencereler bu açıklığın dışına taşmaz; işlevse yolu o çizer (sehzadeoda.js)
 const GECE_KANDIL = { mutfak: [[456, 316, 130], [744, 316, 130]], hamam: [[245, 395, 170], [955, 395, 170], [600, 330, 200]], sifahane: [[478, 330, 190], [722, 330, 190]] };
 function kandil(ctx, x, y) { R(ctx, "#6a4a22", x - 2, y, 4, 22); poly(ctx, "#c9a24a", [[x - 16, y], [x + 16, y], [x + 9, y + 11], [x - 9, y + 11]], "#6a4a1a"); E(ctx, "#ffd98a", x, y - 9, 5, 10); }
 // son çizilen sahne: dokunma (yerdokun.js) aynı ölçüyü kullanır
@@ -445,57 +445,6 @@ SC.talim = c => {
   c.talk.push([YARD_TALK, [800, 590 - 160], [858, 590 - 160], 1.7]);
 };
 // kapıdan dışarısı: kemerin ardında kasaba ve dağlar, meydanda hayat
-SC.avlu = c => {
-  const { ctx, t, m } = c;
-  sky(ctx, m, 0, 0, VW, 470, t);
-  kutahya(ctx, { y: 480, tepe: 250, ev: 68, sira: 3, cami: 800, isik: c.day < 0.4, camX: [285, 915] });   // saraydan görünen kasaba; kale içeriden görünmez
-  // yeşil Anadolu: tarlalar, kavaklar, yol kenarında güller ve bir çeşme
-  R(ctx, snowC("#8aa85a"), 0, 478, VW, 322);
-  for (let k = 0; k < 5; k++) poly(ctx, snowC(k % 2 ? "#9ab466" : "#7f9c50"), [[k * 260 - 60, 478], [k * 260 + 200, 478], [k * 300 + 120, 540], [k * 300 - 140, 540]]);
-  for (let k = 0; k < 7; k++) cypress(ctx, 140 + k * 150 + (k % 2) * 30, 488, 46 + (k % 3) * 8, t);
-  poly(ctx, snowC("#e4d4ae"), [[520, 478], [680, 478], [860, 800], [340, 800]]);
-  R(ctx, snowC("#d8c49a"), 0, 520, VW, 26);   // kervan yolu
-  if (c.day > 0.3) { birdsV(ctx, wrap(t * 60, -100, 1300), 120, 5, 11, t); birdsV(ctx, wrap(1100 - t * 40, -100, 1300), 170, 3, 9, t + 1, -1); }
-  if (c.awake && !c.o.quiet) {
-    ctx.save(); ctx.beginPath(); archPath(ctx, 262, 938, 90, 250, 800); ctx.clip();
-    if (!SEAS.snowy) { gul(ctx, 330, 610, 46); gul(ctx, 395, 640, 40, "#e87a8a"); gul(ctx, 880, 640, 44, "#f0e0e0"); gul(ctx, 820, 612, 38); }
-    cesme(ctx, 790, 590, 74, t);
-    // kervan: önde deveci, elinde ilk devenin yuları; develer birbirine bağlı, sonuncusunda çan
-    const cx = wrap(t * 26, 150, 1500), cs = 92;
-    const CLOTH = ["#8a2a2a", "#2c4f7c", "#6a5a2a", "#2f6b55", "#7a1f2b"], BALE = ["#d8c8a0", "#c4a878", "#e0d4b4", "#b89868", "#d0bc90"];
-    let tie = null, lead = null;
-    for (let i = 0; i < 5; i++) {
-      const r = deveCiz(ctx, cx - i * cs * 1.25, 538, cs, t + i * 0.37, { cloth: CLOTH[i], bale: BALE[i], bale2: ["#8a6a44", "#6a5a3a", "#7a4a2a", "#5a4a3a", "#8a7a5a"][i], load: [3, 2, 2, 1, 2][i], coat: DEVE_TUY[i % 5], rug: ["#7a1f2b", "#2c4f7c", "#6a2a5a", "#7a1f2b", "#2a5a4a"][i], rope: tie, bell: i === 4 });
-      if (!i) lead = r; tie = [r[2], r[3]];
-    }
-    const dx = lead[0] + 46;
-    person(ctx, dx, 540, 72, { act: "walk", t, robe: "#5a4a3a", hat: "sarik", beard: "#3a2a1a", armTo: [-0.16, -0.56] });
-    ctx.strokeStyle = "#6a4a2a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(dx - 72 * 0.16, 540 - 72 * 0.56); ctx.quadraticCurveTo((dx + lead[0]) / 2 - 6, lead[1] + 14, lead[0], lead[1]); ctx.stroke();
-    person(ctx, wrap(900 - t * 34, 200, 1000), 566, 90, { act: "walk", t, dir: -1, robe: "#5a2a4a", hat: "yasmak" });
-    person(ctx, wrap(300 + t * 26, 200, 1000), 578, 94, { act: "carry", t: t + 0.5, robe: "#8a6a3a", hat: "takke", item: "#7a5a3a" });
-    const rx = wrap(1300 - t * 130, -300, 1600);
-    gallopHorse(ctx, rx, 612, 110, t, { dir: -1, ...siradan(4), rider: { robe: "#7a1424", head: "sipahi", lance: true } });
-    for (let i = 0; i < 8; i++) E(ctx, `rgba(225,205,165,${(1 - i / 8) * 0.3})`, rx + 60 + i * 16, 616 - Math.sin(t * 3 + i) * 4, 10 + i * 3, 7 + i * 2);
-    const sp = speaker(t, 0);
-    person(ctx, 600, 672, 150, { act: "talk", t, dir: 1, robe: "#6b3a2a", seed: 1, sash: "#c9a24a", say: sp === 0 });
-    person(ctx, 672, 672, 150, { act: "talk", t, dir: -1, robe: "#3c5a6e", hat: "sarik", seed: 6, beard: "#4a3020", say: sp === 1 });
-    c.talk.push([GATE_TALK, [600, 672 - 168], [672, 672 - 168], 0]);
-    ctx.restore();
-  }
-  // ön planda kapı: alacalı taş kemer, çini panolar, kitabe
-  ctx.fillStyle = STONE; ctx.beginPath(); ctx.rect(0, 0, VW, VH); archPath(ctx, 262, 938, 90, 250, 800); ctx.closePath(); ctx.fill("evenodd");
-  ctx.beginPath(); archPath(ctx, 262, 938, 90, 250, 800);
-  ctx.lineWidth = 30; ctx.strokeStyle = "#a8453a"; ctx.stroke(); ctx.setLineDash([34, 34]); ctx.strokeStyle = "#efe2c6"; ctx.stroke(); ctx.setLineDash([]);
-  ctx.lineWidth = 3; ctx.strokeStyle = STONE_L; ctx.beginPath(); archPath(ctx, 238, 962, 60, 250, 800); ctx.stroke();
-  for (const x0 of [60, 1040]) { R(ctx, "#f1ebe0", x0, 300, 100, 380, "#1f5f9a"); for (let j = 0; j < 7; j++) tileBand(ctx, 304 + j * 53.4, 52, x0 + 2, x0 + 98); }
-  R(ctx, "#2f6b55", 480, 8, 240, 44, "#c9a24a"); R(ctx, "#c9a24a", 510, 28, 180, 4);
-  if (c.day < 0.5) [[262, 330], [938, 330]].forEach(([x, y]) => { E(ctx, "#ffcf6a", x, y, 9, 13); c.lamps.push([x, y, 130]); });
-  if (!c.awake && !c.o.quiet) {   // gece: kapıda iki nöbetçi, ortada mangal ateşi
-    c.ben();
-    E(ctx, "#2a1a12", 600, 704, 46, 12); R(ctx, "#4a3626", 560, 690, 80, 14); for (let i = 0; i < 7; i++) E(ctx, i % 2 ? "#ff8a2a" : "#ffd060", 572 + i * 9.4, 684 - flicker(t + i) * 9, 6, 11 + Math.sin(t * 9 + i) * 3); c.lamps.push([600, 676, 190]);
-    for (const [x, d] of [[430, 1], [770, -1]]) { person(ctx, x, 728, 190, { act: "stand", t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62] }); const px = x + d * 46; R(ctx, "#5a3a20", px - 3, 520, 6, 210); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 522], [px + 8, 522]]); }
-  }
-};
 // pencereden Kütahya: yamaçta kasaba ve Ulu Cami, arkada dağ, önde dere, duman, kuşlar
 SC.kale = c => {
   const { ctx, t, m } = c, lit = c.day < 0.4;
@@ -762,8 +711,9 @@ export const flatIds = () => Object.keys(SC);
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
-const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 160], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
+const WALKPATH = { bahce: [190, 1010, 478, 120], talim: [170, 1030, 712, 168], okmeydani: [160, 1040, 720, 160], avlu: [230, 970, 716, 172], sehir_carsi: [60, 1140, 760, 170], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
 function meWalking(ctx, id, t, mw, kv) {
+  if (mw.yer) { const [x, y, s] = mw.yer; person(ctx, x, y, s, { ...ME, act: mw.dur ? "stand" : "walk", t: t * (mw.hiz || 1), dir: mw.dir || 1, scan: mw.dur }); return true; }
   const P = id === "bahce" && kv && kv.baba ? [190, 1010, 462, 112] : WALKPATH[id]; if (!P) return false;   // baban gölgelikteyken şehzade arkasındaki yoldan geçer
   const lk = mw.look || (hooks.playerLook && hooks.playerLook()) || { robe: "#2f6b55", trim: "#E8C27A" };
   const q = Math.max(0, Math.min(1, mw.q)), x = P[0] + (P[1] - P[0]) * q, s = P[3];

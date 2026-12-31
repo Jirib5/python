@@ -18,6 +18,7 @@ import { CARSI_SHOPS } from "./sehirart.js";
 import "./sehirart2.js";
 import "./sahne2.js";
 import "./sehzadeoda.js";
+import "./sehzadeavlu.js";
 import "./hareket.js";
 import "./ruya2.js";
 import { placeIntro } from "./placeintro.js";
