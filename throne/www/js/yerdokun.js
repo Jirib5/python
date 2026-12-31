@@ -4,6 +4,8 @@ import { GOZLER, NALIN, HAMAM, nalinTek } from "./sehzadehamam.js";
 import { HAVAN } from "./sehzadesifa.js";
 import { BURUN, FENER, SAMAN } from "./sehzadeahir.js";
 import { EV, LALE } from "./sehzadebahce.js";
+import { KORK, HEDEF } from "./sehzadetalim.js";
+import { PUTA, ucanOk, saplanan } from "./talimart.js";
 import { kedi } from "./hayvanart.js";
 import { _t } from "./i18n.js";
 import { R, S, hooks } from "./state.js";
@@ -75,9 +77,9 @@ const Y = {
     [SAMAN[0], SAMAN[1], 84, "yel", (c, u) => { const v = cik(k01(u / 0.6)) * k01((2.4 - u) * 3); c.save(); c.beginPath(); c.moveTo(1010, 400); c.lineTo(1200, 400); c.lineTo(1200, 556); c.lineTo(1140, 543); c.lineTo(1094, 555); c.lineTo(1052, 574); c.lineTo(1010, 640); c.closePath(); c.clip(); kedi(c, 1108, 640 - 78 * v, 2.1, u, { renk: "kara", dir: -1 }); c.restore(); sacil(c, 1104, 560, u, 18, 150, ["#e8c95a", "#c9a03a"], 160); }, () => _t("Samanın içinde kara kedi, yanında dört yavru.")],
     [FENER[0], FENER[1], 58, "tik", (c, u) => { isik(c, FENER[0], FENER[1] + 2, u, 230); for (let i = 0; i < 3; i++) { const a = u * 5 + i * 2.1, x = FENER[0] + Math.cos(a) * 46, y = FENER[1] + 2 + Math.sin(a * 1.3) * 26, k = Math.abs(Math.sin(u * 22 + i)) * 9; oval(c, "#f4e6c0", x - 5, y, 6, 3 + k * 0.5, 0.5); oval(c, "#f4e6c0", x + 5, y, 6, 3 + k * 0.5, -0.5); } }, () => _t("Fenerin camında bir el izi. Dün gece burada biri vardı.")]],
   talim: [
-    [170, 500, 82, "hit", (c, u) => { sacil(c, 170, 470, u, 28, 190, ["#e8c95a", "#c9a03a", "#f2dc8a"], 170); }, () => _t("Korkuluğun içine biri para saklamış!")],
-    [330, 475, 66, "bow", (c, u) => { const v = k01(u / 0.28), x = 760 - 424 * v, y = 400 + 72 * v - Math.sin(v * Math.PI) * 30, t = v < 1 ? 0 : Math.sin(u * 60) * 4 * k01(0.9 - u); c.save(); c.translate(x, y + t); c.rotate(-0.17); cizgi(c, "#6a4020", 4.5, [[0, 0], [74, 0]]); yol(c, "#c0342c", [[62, 0], [82, -10], [76, 0], [82, 10]]); c.restore(); if (v >= 1) sacil(c, 336, 472, u - 0.28, 10, 90, ["#e8c95a", "#fff"], 120); }, () => _t("Tam ortadan! Oku atan görünmüyor.")],
-    [990, 480, 84, "clang", (c, u) => { for (let i = 0; i < 5; i++) { c.save(); c.translate(998 + i * 26, 548); c.rotate(Math.sin(u * 9 - i * 0.7) * 0.16 * k01(1.9 - u)); cizgi(c, "#6a4020", 5, [[0, 0], [0, -170]]); yol(c, "#eef4fa", [[-7, -168], [7, -168], [0, -198]]); c.restore(); } isik(c, 1050, 370, u, 120, "255,250,220"); }, () => _t("Mızraklar titredi. Uzaktan atlılar geliyor.")]],
+    [KORK[0], KORK[1] - KORK[2] * 1.05, 84, "hit", (c, u) => { sacil(c, KORK[0], KORK[1] - KORK[2] * 1.1, u, 28, 190, ["#e8c95a", "#c9a03a", "#f2dc8a"], 170); }, () => _t("Korkuluğun içine biri para saklamış!")],
+    [HEDEF[0][0], HEDEF[0][1] - PUTA * HEDEF[0][2], 62, "bow", (c, u) => { const [x, y, k] = HEDEF[0], v = k01(u / 0.34), Y = y - PUTA * k; if (v < 1) ucanOk(c, [900, 470], [x, Y], v, 46 - v * 18, 2.6 - v * 0.8); else { saplanan(c, x, Y, k, 1, Math.sin(u * 60) * 0.12 * k01(1 - u)); sacil(c, x, Y, u - 0.34, 10, 60, ["#e8c95a", "#fff"], 90); } }, () => _t("Tam ortadan! Oku atan görünmüyor.")],
+    [1036, 480, 84, "clang", (c, u) => { isik(c, 1036, 400, u, 120, "255,250,220"); }, () => _t("Mızraklar titredi. Uzaktan atlılar geliyor.")]],
   bahce: [
     [600, 574, 112, "pour", (c, u) => { for (let i = 0; i < 3; i++) { const v = k01(u * 0.8 - i * 0.18); if (v > 0 && v < 1) { const x = 486 + i * 62 + v * 84; balik(c, x, 594 - Math.sin(v * Math.PI) * (118 + i * 16), (v - 0.5) * 2.2, 1.5, i % 2 ? "#e8b03a" : "#e8683a"); } } sacil(c, 600, 588, u, 26, 190, SU, 190); }, () => _t("Havuzun dibinde bir yüzük parlıyor.")],
     [EV[0], EV[1], 58, "yel", (c, u) => z(c, EV[0], EV[1] - 8, 1.8, c => kuslar(c, 0, 0, u, 8)), () => _t("Kuşlara da saray yapılmış. Kapısı bile var.")],
@@ -121,7 +123,7 @@ export function yerDokun(ev) {
   const an = yanDokun(x, y); if (an) { if (an.soz) soz(an.yeni ? `${an.soz} · ${an.n}/${YAN_SAY}` : an.soz, an.yeni); return true; }
   const once = kayit()[id] || 0;   // bulunan eşya bir daha oynamaz: her sır bir kez
   const i = L.map((o, i) => [i, Math.hypot(o[0] - x, o[1] - y) / o[2]]).filter(a => a[1] < 1 && !(once >> a[0] & 1)).sort((a, b) => a[1] - b[1]).map(a => a[0])[0]; if (i == null) return false;
-  const K = kayit(), o = L[i]; D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at;
+  const K = kayit(), o = L[i]; D.yer = id; D.i = i; D.at = performance.now(); sound(o[3]); if (id === "talim" && i === 0) SAHNE.kukla = D.at; if (id === "talim" && i === 2) SAHNE.mizrak = D.at;
   K[id] = once | 1 << i; if (say(K[id]) === 3) tamam(id);
   soz(o[5](), true); return true;
 }

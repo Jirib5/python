@@ -3,7 +3,6 @@
 import { siradan } from "./atcins.js";
 import { addFlat, H, flatHorse, flag, SEAS, scene, PARTS } from "./flat.js";
 import { speaker } from "./face.js";
-import { YARD_TALK, SAHNE } from "./life.js";
 
 const { R, E, poly, archPath, niche, tileBand, rug, seated, person, dk, flicker, smoke, sky, hills, TAU, rnd, wrap, ping, pdir, pamp, castle, castleHill, cypress, tree, house, mosque, birdsV, mixc, me, hooks } = H;
 const line = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); };
@@ -70,38 +69,6 @@ addFlat("okmeydani", c => {
 }, 0.6);
 function bowIn(ctx, x, y, s) { ctx.strokeStyle = "#7a3a1e"; ctx.lineWidth = s * 0.1; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - s * 0.3, y - s); ctx.quadraticCurveTo(x + s * 0.3, y - s * 0.5, x, y); ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.5, x - s * 0.3, y + s); ctx.stroke(); line(ctx, "#f4ecd8", 1.2, [x - s * 0.3, y - s], [x - s * 0.95, y], [x - s * 0.3, y + s]); line(ctx, "#d8c49a", 2, [x - s * 0.95, y], [x + s * 0.5, y]); }
 
-addFlat("talim", c => {
-  const { ctx, t, m } = c;
-  sky(ctx, m, 0, 0, 1200, 330, t); hills(ctx, PARTS.grassC("#8fa58a"), 0, 230, 1200, 30, 1);
-  for (let i = 0; i < 9; i++) (i % 3 ? tree : cypress)(ctx, 50 + i * 142, 262, i % 3 ? 42 : 150, t);
-  PARTS.wallCren(ctx, 0, 1200, 236, 372); ctx.strokeStyle = "rgba(120,96,60,.3)"; ctx.lineWidth = 1.4; ctx.beginPath(); for (let r = 0; r < 5; r++) for (let x = (r % 2) * 32; x < 1200; x += 64) { ctx.moveTo(x, 246 + r * 25); ctx.lineTo(x, 271 + r * 25); if (!x || x < 40) { ctx.moveTo(0, 246 + r * 25); ctx.lineTo(1200, 246 + r * 25); } } ctx.stroke();
-  // kapı kulesi: mazgallı düz tepe, tuğla hatıllı; kemerin üstünde kitabe
-  R(ctx, "#dccaa4", 505, 104, 190, 268, "#8a7450"); for (const y of [160, 226]) R(ctx, "#b06a4c", 505, y, 190, 6); for (let i = 0; i < 6; i++) R(ctx, "#dccaa4", 500 + i * 34, 82, 22, 24, "#8a7450"); for (const x of [548, 630]) arch(ctx, "#3a2a1a", x, x + 22, 122, 134, 156);
-  R(ctx, "#1f4a3a", 548, 240, 104, 26, "#c9a24a"); for (let i = 0; i < 5; i++) line(ctx, "#e8c27a", 2.4, [560 + i * 19, 258], [566 + i * 19, 246], [572 + i * 19, 258]);
-  arch(ctx, "#6a4426", 556, 644, 278, 306, 372, "#a8554a", 7); line(ctx, "#2a160a", 3, [600, 284], [600, 372]); for (let r = 0; r < 4; r++) for (const x of [572, 588, 612, 628]) E(ctx, "#c9a24a", x, 306 + r * 18, 2.6, 2.6); flag(ctx, 600, 80, 60, t);
-  // duvar dibinde kemerli silah odaları
-  for (const x0 of [40, 170, 300, 770, 900, 1030]) { arch(ctx, "#4a3a2c", x0, x0 + 104, 288, 316, 372, "#a89268", 4); const k = x0 / 130 | 0; if (k % 3 === 0) for (let i = 0; i < 3; i++) { E(ctx, ["#7a1f2b", "#2f5a4a", "#24406e"][i], x0 + 24 + i * 28, 346, 13, 13); E(ctx, "#e8c27a", x0 + 24 + i * 28, 346, 4, 4); } else if (k % 3 === 1) for (let i = 0; i < 5; i++) line(ctx, "#cfd6dc", 3, [x0 + 20 + i * 15, 366], [x0 + 24 + i * 15, 318]); else for (let i = 0; i < 3; i++) { R(ctx, "#8a5a34", x0 + 14 + i * 28, 346, 25, 26, "#4a2a14"); } }
-  R(ctx, PARTS.snowC("#dcc59a"), 0, 372, 1200, 428); for (let i = 0; i < 26; i++) E(ctx, "rgba(150,120,70,.16)", rnd(i) * 1200, 400 + rnd(i + 30) * 380, 34 + rnd(i + 9) * 50, 7); for (let i = 0; i < 60; i++) E(ctx, "rgba(110,84,46,.4)", rnd(i + 11) * 1200, 390 + rnd(i + 77) * 400, 2.4, 1.6);
-  // talim kuklası: saman dolgulu, hasır zırhlı; yanında matrak
-  E(ctx, "rgba(0,0,0,.2)", 170, 632, 60, 9); { const u = (performance.now() - (SAHNE.kukla || -9999)) / 1000; ctx.save(); ctx.translate(170, 630); if (u < 2) ctx.rotate(Math.sin(u * 11) * 0.085 * (2 - u)); ctx.translate(-170, -630); }   // dokununca (yerdokun.js) bütünüyle sallanır
-  R(ctx, "#6a4426", 162, 430, 16, 200); R(ctx, "#6a4426", 108, 482, 124, 12);
-  ctx.fillStyle = "#c9a85a"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(136, 474, 68, 104, 16) : ctx.rect(136, 474, 68, 104); ctx.fill(); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < 4; i++) line(ctx, "#8a4a2a", 4, [138, 492 + i * 22], [202, 492 + i * 22]); E(ctx, "#d8ba70", 170, 448, 22, 25); E(ctx, "#8a8f96", 170, 430, 24, 13); poly(ctx, "#8a8f96", [[148, 432], [192, 432], [170, 400]]); for (let i = 0; i < 7; i++) line(ctx, "#d9b860", 2, [110, 484 + i], [96 - i * 2, 474 + i * 5]); ctx.restore();
-  // mızrak ve kalkan sehpası
-  R(ctx, "#6a4426", 975, 420, 12, 132); R(ctx, "#6a4426", 1135, 420, 12, 132); R(ctx, "#6a4426", 965, 432, 192, 10); R(ctx, "#6a4426", 965, 524, 192, 8);
-  for (let i = 0; i < 6; i++) { line(ctx, "#5a3a20", 4, [992 + i * 26, 552], [1000 + i * 26, 376]); poly(ctx, "#dfe4ea", [[1000 + i * 26, 352], [994 + i * 26, 378], [1006 + i * 26, 378]]); E(ctx, "#a8202a", 1000 + i * 26, 384, 4, 8); }
-  for (const [x, a] of [[1016, "#b0222e"], [1106, "#2f5a4a"]]) { E(ctx, dk(a, 0.6), x, 500, 28, 28); E(ctx, a, x, 500, 24, 24); ctx.strokeStyle = "#e8c27a"; ctx.lineWidth = 2; for (const r of [8, 16]) { ctx.beginPath(); ctx.arc(x, 500, r, 0, TAU); ctx.stroke(); } E(ctx, "#e8c27a", x, 500, 6, 6); }
-  puta(ctx, 330, 512, 72); puta(ctx, 420, 498, 58);
-  R(ctx, "#8a5a34", 868, 442, 54, 46, "#4a2a14"); R(ctx, "#5a3a20", 866, 452, 58, 5); R(ctx, "#5a3a20", 866, 474, 58, 5); E(ctx, "#6a9ab4", 895, 442, 27, 7);   // su fıçısı
-  if (c.day > 0.3) birdsV(ctx, wrap(t * 40, -100, 1300), 70, 3, 9, t);
-  if (!c.awake || c.o.quiet) { if (c.day < 0.5) [[520, 250], [680, 250]].forEach(([x, y]) => { E(ctx, "#ffb04a", x, y, 8, 12); c.lamps.push([x, y, 110]); }); return; }
-  const lunge = Math.sin(t * 2.4) * 18;
-  person(ctx, 545 + lunge, 660, 170, { act: "talk", t: t * 1.8, dir: 1, robe: "#4a5a2e", hat: "bork", seed: 1, sword: true, beard: "#2a1a12" });
-  person(ctx, 655 + lunge * 0.6, 660, 170, { act: "talk", t: t * 1.8 + 1.6, dir: -1, robe: "#3a4a6a", hat: "bork", seed: 2, sword: true, beard: "#5a3a22" });
-  if (Math.abs(Math.sin(t * 2.4)) > 0.95 && !SAHNE.bos) for (let i = 0; i < 6; i++) E(ctx, "#ffe6a0", 600 + lunge + (rnd(i + Math.floor(t * 3)) - 0.5) * 50, 540 + (rnd(i + 5) - 0.5) * 30, 3, 3);
-  const v = t * 0.05; person(ctx, ping(v, 120, 1080), 728, 170, { act: "walk", t, dir: pdir(v), amp: pamp(v), robe: "#6a5a3a", hat: "takke" });
-  const sp = speaker(t, 1.7); person(ctx, 780, 590, 140, { act: "talk", t, dir: 1, robe: "#5a2a2a", hat: "bork", seed: 3, beard: "#3a2414", say: sp === 0 }); person(ctx, 838, 590, 140, { act: "talk", t, dir: -1, robe: "#2a4a3a", hat: "sarik", seed: 8, beard: "#6a5a4a", say: sp === 1 });
-  c.talk.push([YARD_TALK, [780, 430], [838, 430], 1.7]);
-}, 0.7);
 
 // ---------- selamlık kapısı: kalem işi duvar, hat levhası, kandiller, sedir ve pencere perdeleri
 // ---------- yazı masası: işlemeli örtü, hokka takımı, mühür, kum kabı, mum

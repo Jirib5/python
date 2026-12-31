@@ -3,6 +3,7 @@
 // Padişahlıkta kural işlemez (kimVar null döner): resimler eski düzeniyle çizilir.
 import { nobetci, tezgah } from "./sehzadeavlu.js";
 import { golge, golgelik } from "./sehzadebahce.js";
+import { ferhadCiz, baliCiz } from "./sehzadetalim.js";
 import { _t } from "./i18n.js";
 import { S, hooks, mod, dayIndex, tahtta } from "./state.js";
 import { weekdayNo } from "./util.js";
@@ -102,9 +103,9 @@ const CIZ = {
     }
   },
   talim(c, k) {
-    const { ctx, t } = c; if (!c.awake) return;
-    if (k.ferhad) person(ctx, 446, 652, 182, { ...kk("ferhad"), kim: "ferhad", act: "stand", t, dir: 1, seed: 4, armTo: [0.075, -0.6], backTo: [-0.03, -0.585] });   // kollarını kavuşturmuş, güreşenleri değil kılıçları izler
-    if (k.bali) person(ctx, 926, 650, 176, { ...kk("bali"), kim: "bali", act: "stand", sword: true, t, dir: -1, seed: 9 });
+    if (!c.awake) return;
+    if (k.ferhad) ferhadCiz(c, kk("ferhad"));
+    if (k.bali) baliCiz(c, kk("bali"));
   },
   kutuphane(c, k) {
     if (!k.hoca) return; const { ctx, t } = c;

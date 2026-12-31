@@ -48,7 +48,7 @@ function outside(ctx, w, h, m, t) {
 function running(ctx, w, h, m, t, look) {
   const v = t * 0.17, k = v % 2, q = k < 1 ? k : 2 - k, dir = k < 1 ? 1 : -1;
   const M = drawFlat(ctx, w, h, m, "talim", { t, zoom: 1.5, fx: 0.12 + q * 0.76, fy: 0.96, noTalk: true, meWalk: { q, dir, run: true, look } });
-  const [x, y] = M.P(170 + 860 * q, 712);
+  const [x, y] = M.P(170 + 860 * q, 716);
   for (let i = 0; i < 9; i++) { const a = (t * 2.6 + i / 9) % 1; E(ctx, `rgba(200,172,120,${0.42 * (1 - a)})`, x - dir * (24 + a * 90 + rnd(i) * 14) * M.s, y - (4 + a * 22 * rnd(i + 5)) * M.s, (6 + a * 16) * M.s, (4 + a * 10) * M.s); }
   if (daylight(m) < 0.8 || SEAS.snowy) { const a = (t * 1.3) % 1; E(ctx, `rgba(255,255,255,${0.3 * (1 - a)})`, x + dir * (18 + a * 26) * M.s, y - (150 + a * 10) * M.s, (5 + a * 12) * M.s, (4 + a * 8) * M.s); }
 }
