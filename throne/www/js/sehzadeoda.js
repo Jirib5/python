@@ -19,7 +19,7 @@ const golge = (c, x, y, a, b = a * 0.16, k = 0.34) => oval(c, `rgba(18,7,4,${k})
 export const GOZLER = { oda: [[414, 528, 138, 176, 452], [540, 660, 104, 154, 452], [672, 786, 138, 176, 452]], yatak: [[300, 480, 64, 130, 442], [500, 700, 14, 96, 442], [720, 900, 64, 130, 442]] };
 export const PENCERE = { oda: [414, 786, 60, 160, 452], yatak: [300, 900, -60, 90, 442] };
 KEMER.oda = c => gozYol(c, GOZLER.oda); KEMER.yatak = c => gozYol(c, GOZLER.yatak);
-const gozYol = (c, L) => { c.beginPath(); for (const [a, b, t, u, y] of L) M.kemerYol(c, a, b, t, u, y, 1); };
+export const gozYol = (c, L) => { c.beginPath(); for (const [a, b, t, u, y] of L) M.kemerYol(c, a, b, t, u, y, 1); };
 // kılıç ve harita: dokunma yerleri (yerdokun.js) buradan okur
 export const ODA = { kilic: 0 };   // kılıçların açısına eklenen: dokununca (yerdokun.js) ayrılıp kavuşur
 export const KILIC = [272, 214], HARITA = { x: 822, y: 96, w: 216, h: 250 };
@@ -242,14 +242,14 @@ const mangalKat = (c, x, y) => M.sabit(c, `mangal|${x}`, W, H, g => mangal(g, x,
 export function mangalKoy(c, x, y, t) { mangalKat(c, x, y); mangal(c, x, y, t); }
 export function semadan(c, x, y, h) { golge(c, x, y, h * 0.2, h * 0.04); cokgen(c, yatay(c, x - h * 0.16, x + h * 0.16, "#8a6222", [0.35, "#ffe49a"], [1, "#6a4a18"]), [[x - h * 0.16, y], [x + h * 0.16, y], [x + h * 0.05, y - h * 0.16], [x + h * 0.035, y - h * 0.6], [x - h * 0.035, y - h * 0.6], [x - h * 0.05, y - h * 0.16]]); for (const v of [0.24, 0.42]) oval(c, "#e6c06a", x, y - h * v, h * 0.065, h * 0.03); oval(c, "#caa04c", x, y - h * 0.62, h * 0.12, h * 0.035); kut(c, yatay(c, x - h * 0.036, x + h * 0.036, "#fffaf0", "#d8ccb0"), x - h * 0.036, y - h, h * 0.072, h * 0.38); }
 
-function yerYatagi(c, x, y, L, t) {   // yere serili döşekte uyuyan sen (uyuyan.js)
+export function yerYatagi(c, x, y, L, t, o = {}) {   // yere serili döşekte uyuyan sen (uyuyan.js); o: uyuyan'ın seçenekleri
   golge(c, x + L * 0.5, y + L * 0.04, L * 0.56, L * 0.05, 0.24); c.beginPath(); c.roundRect(x, y - L * 0.08, L, L * 0.1, L * 0.03); c.fillStyle = dusey(c, y - L * 0.08, y + L * 0.02, "#f6efde", "#d3c5a4"); c.fill(); c.strokeStyle = "#b8a888"; c.lineWidth = 1.6; c.stroke();
-  c.save(); c.translate(x + L * 0.01, y - L * 0.08); c.scale(L / 680, L / 680); c.translate(-240, -560); uyuyan(c, { L: S && S.w.taht && hooks.tahtLook ? hooks.tahtLook() : SEN, t, renk: "#2f4a6e", gomlek: "#f1e8d4" }); c.restore();
+  c.save(); c.translate(x + L * 0.01, y - L * 0.08); c.scale(L / 680, L / 680); c.translate(-240, -560); uyuyan(c, { L: S && S.w.taht && hooks.tahtLook ? hooks.tahtLook() : SEN, t, renk: "#2f4a6e", gomlek: "#f1e8d4", ...o }); c.restore();
 }
 addFlat("oda", c => {
   const { ctx, t } = c, o = c.o, asleep = o.asleep === undefined ? !c.awake : o.asleep;   // gece uyanıksan sedirde, uyuyorsan yatakta
-  disari(c, "oda", !asleep && !o.empty && sira(5) === 4); const mv = mev(), gun = c.day > 0.45 && SEAS.over < 0.5 ? 1 : 0, v = asleep || o.empty ? 0 : sira(5); M.sabit(ctx, `sehzodasi|${mv}|${gun}|${v}|${_t("Akdeniz")}`, W, H, g => odaDur(g, mv, gun, v));
-  kilicCifti(ctx, 0.62 + ODA.kilic); ODA.kilic = 0; haritaCanli(ctx, t);
+  disari(c, "oda", !asleep && !o.empty && !o.film && sira(5) === 4); const mv = mev(), gun = c.day > 0.45 && SEAS.over < 0.5 ? 1 : 0, v = asleep || o.empty || o.film ? 0 : sira(5); M.sabit(ctx, `sehzodasi|${mv}|${gun}|${v}|${_t("Akdeniz")}`, W, H, g => odaDur(g, mv, gun, v));
+  kilicCifti(ctx, 0.62 + ODA.kilic); ODA.kilic = 0; if (o.film) return o.film(c); haritaCanli(ctx, t);
   { const [x, y] = LAMBA.oda; oval(ctx, "#caa04c", x, y + 8, 8, 4); ctx.fillStyle = `rgba(255,214,130,${F.flicker(t)})`; ctx.beginPath(); ctx.ellipse(x + 3, y, 2.6, 6, 0, 0, TAU); ctx.fill(); c.lamps.push([x + 3, y, c.day < 0.5 ? 230 : 60]); }
   if (!asleep || o.empty) { mangalKat(ctx, ...MANGAL); mangal(ctx, ...MANGAL, t); if (c.day < 0.5) c.lamps.push([MANGAL[0], MANGAL[1] - 56, 120]); }   // yatarken mangal dışarı alınır
   if (!asleep && !o.empty) F.me(ctx, 300, 540, 186, t, { cushion: false });   // sedirde sen

@@ -45,7 +45,10 @@ const STONE = "#dccaa4", STONE_L = "#9c8660", ROOF = "#a8452f", GRASS = "#6f9a4a
 // ---------- çerçeve: sanal sahne → ekran
 export function frame(w, h, o = {}) {
   const z = o.zoom || 1, s = Math.max(w / VW, h / VH) * z, fx = o.fx ?? 0.5, fy = o.fy ?? 0.5;
-  const ox = (w - VW * s) * fx, oy = (h - VH * s) * fy;
+  return kamera(s, (w - VW * s) * fx, (h - VH * s) * fy);
+}
+// s: bir birim kaç piksel · ox, oy: sahnenin sol üst köşesi (film kendi kamerasını kurar: gecefilm.js)
+export function kamera(s, ox, oy) {
   const M = (u, v) => [ox + u * VW * s, oy + v * VH * s];
   M.P = (x, y) => [ox + x * s, oy + y * s]; M.s = s; M.scale = VW * s; M.ox = ox; M.oy = oy;
   return M;
@@ -87,7 +90,7 @@ export function sky(ctx, m, x, y, w, h, t = 0, over = SEAS.over) {
     ctx.fillStyle = `rgba(70,76,84,${0.25 * over})`; ctx.fillRect(x, y, w, h);
   } else if (d > 0.2) for (let i = 0; i < 4; i++) bulutTek(ctx, i, x + wrap(w * (0.1 + i * 0.31) + t * (3 + i % 2 * 1.6), -w * 0.2, w * 1.2), y + h * (0.13 + (i * 0.41 % 1) * 0.22), h * (0.36 + (i % 3) * 0.13), 0.94 * d);
 }
-function hilal(ctx, x, y, r, a, hale = 0.34) {
+export function hilal(ctx, x, y, r, a, hale = 0.34) {
   const g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 4.2); g.addColorStop(0, `rgba(196,212,255,${hale * a})`); g.addColorStop(0.4, `rgba(180,200,255,${hale * 0.3 * a})`); g.addColorStop(1, "rgba(160,186,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - r * 4.2, y - r * 4.2, r * 8.4, r * 8.4);
   E(ctx, `rgba(210,220,255,${0.07 * a})`, x, y, r, r); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = `rgba(250,244,222,${a})`; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.44, Math.PI * 1.56); ctx.quadraticCurveTo(-r * 0.98, 0, Math.cos(Math.PI * 0.44) * r, Math.sin(Math.PI * 0.44) * r); ctx.fill(); ctx.restore();
 }
@@ -107,7 +110,7 @@ function geceCani(ctx, c, id, indoor, kirp) {
   const A = CAMLAR.ay; CAMLAR.ay = null; if (indoor) return;
   if (A && id !== "avlu" && id !== "bahce" && id !== "talim") hilal(ctx, ...A, 0.2);   // karanlık indikten sonra ay yeniden parlar
   const Y = YARASA[id]; if (Y && !SEAS.snowy && SEAS.over < 0.8) for (let i = 0; i < 4; i++) { const p = ((t * (0.05 + i * 0.013) + i * 0.29) % 1.5); if (p > 1) continue; const x = Y[0] + (Y[1] - Y[0]) * (i % 2 ? 1 - p : p), z = 11 + i * 3; ctx.save(); ctx.globalAlpha = a * Math.min(1, Math.sin(p * Math.PI) * 5); yarasa(ctx, x, Y[2] + i * 26 + Math.sin(t * 1.9 + i * 2) * 26, z, t + i); ctx.restore(); }
-  for (const [i, [x, y]] of (GOZ[id] || []).entries()) { const k = (t + i * 5.5) % 11; if (k > 5) continue; const ac = Math.min(1, k * 2, (5 - k) * 2) * (Math.abs(k - 2.4) < 0.09 ? 0.1 : 1); for (const d of [-7, 7]) { const g = ctx.createRadialGradient(x + d, y, 0, x + d, y, 11); g.addColorStop(0, `rgba(180,255,140,${0.5 * a * ac})`); g.addColorStop(1, "rgba(150,255,110,0)"); ctx.fillStyle = g; ctx.fillRect(x + d - 11, y - 11, 22, 22); E(ctx, `rgba(226,255,170,${a * ac})`, x + d, y, 3.6, 3 * ac); E(ctx, `rgba(10,20,10,${a * ac})`, x + d, y, 0.9, 2.4 * ac); } }
+  for (const [i, [x, y]] of (c.o.film ? [] : GOZ[id] || []).entries()) { const k = (t + i * 5.5) % 11; if (k > 5) continue; const ac = Math.min(1, k * 2, (5 - k) * 2) * (Math.abs(k - 2.4) < 0.09 ? 0.1 : 1); for (const d of [-7, 7]) { const g = ctx.createRadialGradient(x + d, y, 0, x + d, y, 11); g.addColorStop(0, `rgba(180,255,140,${0.5 * a * ac})`); g.addColorStop(1, "rgba(150,255,110,0)"); ctx.fillStyle = g; ctx.fillRect(x + d - 11, y - 11, 22, 22); E(ctx, `rgba(226,255,170,${a * ac})`, x + d, y, 3.6, 3 * ac); E(ctx, `rgba(10,20,10,${a * ac})`, x + d, y, 0.9, 2.4 * ac); } }
   for (let i = 0; i < 6; i++) { const x = wrap(i * 250 + t * (7 + i * 2), -260, 1460), y = 600 + (i % 3) * 62; ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.16); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 250); g.addColorStop(0, `rgba(178,196,240,${0.17 * a})`); g.addColorStop(1, "rgba(178,196,240,0)"); ctx.fillStyle = g; ctx.fillRect(-250, -250, 500, 500); ctx.restore(); }
 }
 // ocak ateşi: üst üste üç alev katı, kopan diller ve kıvılcım
@@ -187,7 +190,7 @@ function veil(ctx, day, max) { const a = (1 - day) * max; if (a > 0.01) R(ctx, `
 // gece: gri perde yerine renkleri koyulaştıran çarpma; içeride sıcak, dışarıda ay mavisi. Gün batarken (w) içerisi kehribar, dışarısı gül kızılı. Kandiller renkleri geri getirir.
 function gece(ctx, day, ic) {
   const a = (1 - day) * 0.92; if (a < 0.01) return; const w = 4 * day * (1 - day), S = ic ? [226, 140, 72] : [214, 128, 122], K = (ic ? [92, 80, 112] : [74, 88, 150]).map((v, i) => v + (S[i] - v) * w), f = v => Math.round(255 - (255 - v) * a);
-  ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = `rgb(${K.map(f).join()})`; ctx.fillRect(-300, -300, VW + 600, VH + 600); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = `rgb(${K.map(f).join()})`; ctx.fillRect(-900, -1100, VW + 1800, VH + 2200); ctx.restore();
 }
 function isikSer(ctx, L, day) {   // kandilin çevresi gece aydınlanır
   const a = 1 - day; if (a < 0.1) return; ctx.save(); ctx.globalCompositeOperation = "soft-light";
@@ -214,7 +217,7 @@ export function smoothPath(ctx, pts, s, closed = true) {
 }
 // Duran at, yandan: gerçek oranlar — omuz yüksekliği gövde boyu kadar, ince uzun bacak, dizli ön bacak,
 // geriye kırılan arka diz (aşık), eğik bilek, kama gibi baş, kavisli boyun. Toynak yerleri tımar oyunuyla aynı.
-// o: { coat, mane, cins (atcins.js), tack | saddle, eat, overlay, walk: yürüyüş hızı (1 = ağır adım), rider (binici.js), dir }
+// o: { coat, mane, cins (atcins.js), tack | saddle, eat, overlay, kopuk: ağzı köpüklü, toz: bacakları tozlu, walk: yürüyüş hızı (1 = ağır adım), rider (binici.js), dir }
 const DUR_GV = [[0.47, -0.62], [0.445, -0.53], [0.37, -0.455], [0.25, -0.402], [0.08, -0.405], [-0.08, -0.432], [-0.2, -0.476], [-0.27, -0.5], [-0.35, -0.485], [-0.43, -0.53], [-0.485, -0.59], [-0.515, -0.67], [-0.47, -0.785], [-0.32, -0.825], [-0.15, -0.795], [0.02, -0.775], [0.13, -0.81]];
 const DUR_NK = [[-0.14, -0.18], [-0.02, -0.268], [0.09, -0.345], [0.17, -0.39], [0.215, -0.392], [0.262, -0.34], [0.262, -0.27], [0.215, -0.215], [0.175, -0.165], [0.15, -0.09], [0.13, 0.0]], DUR_YL = [[0.185, -0.392], [0.1, -0.35], [0, -0.28], [-0.1, -0.212], [-0.2, -0.13], [-0.25, -0.085]], DUR_KOK = [0.0, -0.08], DUR_ENSE = [0.2, -0.385];
 export function flatHorse(ctx, x, y, s, t, o = {}) {
@@ -226,18 +229,19 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   const stroke = (col, pts, w) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * w); ctx.lineCap = "round"; smoothPath(ctx, pts, s, false); ctx.stroke(); };
   const hoof = (pts) => { ctx.fillStyle = "#2e2218"; ctx.beginPath(); pts.forEach(([a, b], i) => ctx[i ? "lineTo" : "moveTo"](a * s, b * s)); ctx.closePath(); ctx.fill(); };
   const kln = (P, h) => ky === 1 ? P : P.map(([a, b, e]) => [h + (a - h) * (1 + (ky - 1) * (b > -0.44 ? 1 : 0.4)), b, e]);
+  const bacak = k => o.toz ? mixc(dk(coat, k), dk("#cdb48a", k), o.toz) : dk(coat, k);   // toz: yoldan tozlanmış bacaklar (0…1)
   const front = (h, k, sek) => {
-    const col = dk(coat, k), P = kln([[h - 0.055, -0.52], [h - 0.042, -0.4], [h - 0.033, -0.31], [h - 0.027, -0.22], [h - 0.03, -0.105], [h - 0.012, -0.06], [h - 0.02, -0.01, 1], [h + 0.042, -0.01, 1], [h + 0.03, -0.05, 1], [h + 0.013, -0.085], [h + 0.018, -0.115], [h + 0.022, -0.22], [h + 0.03, -0.31], [h + 0.042, -0.41], [h + 0.05, -0.53]], h);
+    const col = bacak(k), P = kln([[h - 0.055, -0.52], [h - 0.042, -0.4], [h - 0.033, -0.31], [h - 0.027, -0.22], [h - 0.03, -0.105], [h - 0.012, -0.06], [h - 0.02, -0.01, 1], [h + 0.042, -0.01, 1], [h + 0.03, -0.05, 1], [h + 0.013, -0.085], [h + 0.018, -0.115], [h + 0.022, -0.22], [h + 0.03, -0.31], [h + 0.042, -0.41], [h + 0.05, -0.53]], h);
     fill(col, P, dk(coat, k * 0.62)); if (s > 24) bacakNisan(ctx, s, () => smoothPath(ctx, P, s), C, h, sek, k);
     hoof(kln([[h - 0.022, -0.035], [h + 0.034, -0.035], [h + 0.048, 0], [h - 0.024, 0]], h));
   };
   const hind = (h, k, sek) => {   // dik duran arka bacak: kalça gövdenin içinden iner, aşık hafifçe geride
-    const col = dk(coat, k), P = kln([[h + 0.06, -0.56], [h + 0.05, -0.42], [h + 0.032, -0.31], [h + 0.022, -0.22], [h + 0.02, -0.115], [h + 0.026, -0.08], [h + 0.04, -0.035, 1], [h - 0.022, -0.035, 1], [h - 0.03, -0.1], [h - 0.03, -0.22], [h - 0.042, -0.29], [h - 0.05, -0.33], [h - 0.055, -0.42], [h - 0.07, -0.56]], h);
+    const col = bacak(k), P = kln([[h + 0.06, -0.56], [h + 0.05, -0.42], [h + 0.032, -0.31], [h + 0.022, -0.22], [h + 0.02, -0.115], [h + 0.026, -0.08], [h + 0.04, -0.035, 1], [h - 0.022, -0.035, 1], [h - 0.03, -0.1], [h - 0.03, -0.22], [h - 0.042, -0.29], [h - 0.05, -0.33], [h - 0.055, -0.42], [h - 0.07, -0.56]], h);
     fill(col, P, dk(coat, k * 0.62)); if (s > 24) bacakNisan(ctx, s, () => smoothPath(ctx, P, s), C, h, sek, k);
     hoof(kln([[h - 0.022, -0.035], [h + 0.036, -0.035], [h + 0.05, 0], [h - 0.024, 0]], h));
   };
   // yürürken: dört ayak sırayla basar (uzak arka, uzak ön, yakın arka, yakın ön)
-  const adim = (h, p, arka, k, sek) => yuruyenBacak(ctx, s, h, arka ? -0.53 : -0.5, ph + p * TAU, arka, dk(coat, k), dk(coat, k * 0.62), "#2e2218", { ky, uc: C.uc && dk(C.uc, k), sek, ak: dk("#f3ece0", 0.72 + k * 0.28) });
+  const adim = (h, p, arka, k, sek) => yuruyenBacak(ctx, s, h, arka ? -0.53 : -0.5, ph + p * TAU, arka, bacak(k), dk(coat, k * 0.62), "#2e2218", { ky, uc: C.uc && dk(C.uc, k), sek, ak: dk("#f3ece0", 0.72 + k * 0.28) });
 
   // uzaktaki iki bacak koyu, yakındakiler açık
   if (yur) { adim(-0.35, 0, true, 0.8, SK[3]); adim(0.31, 0.25, false, 0.8, SK[1]); ctx.translate(0, Math.sin(ph * 2) * s * 0.006); } else { hind(-0.36, 0.8, SK[3]); front(0.3, 0.8, SK[1]); }
@@ -277,7 +281,7 @@ export function flatHorse(ctx, x, y, s, t, o = {}) {
   ctx.save(); ctx.translate(s * 0.36, -s * 0.7); ctx.rotate(nod);
   // baş (atciz.js): koyu, kadife burunlu gerçek at başı; yele boynun yanına tutam tutam dökülür
   yele(ctx, s, boyunla(DUR_YL, DUR_KOK, DUR_ENSE, C), mane, t, 0, 0.13, C.yl);
-  atBasi(ctx, ...HB, { coat, mane, line, t, lw: Math.max(1, s * 0.004), akitma: o.akitma, cins: C, kir: o.overlay && (c => { c.save(); c.rotate(-HB[3]); c.translate(-HB[0], -HB[1]); c.rotate(-nod); c.translate(-s * 0.36, s * 0.7); o.overlay(c, s); c.restore(); }) });
+  atBasi(ctx, ...HB, { coat, mane, line, t, lw: Math.max(1, s * 0.004), akitma: o.akitma, cins: C, kopuk: o.kopuk, kir: o.overlay && (c => { c.save(); c.rotate(-HB[3]); c.translate(-HB[0], -HB[1]); c.rotate(-nod); c.translate(-s * 0.36, s * 0.7); o.overlay(c, s); c.restore(); }) });
   if (tk.yular || tk.alin) { const [gx, gy] = atYulari(ctx, ...HB, tk, t); if (tk.yular) {   // dizgin: binicinin eline ya da eyerin kaşına gider
     const ex = o.rider ? -0.155 : -0.26, ey = o.rider ? -0.225 : -0.12, hd = [ex * cn + ey * sn, -ex * sn + ey * cn];
     ctx.strokeStyle = tk.yular.col; ctx.lineWidth = Math.max(1, s * (tk.yular.rope ? 0.01 : 0.013)); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(s * 0.12, s * (o.rider ? -0.06 : 0.02) + Math.sin(t * 1.4) * s * 0.008, s * hd[0], s * hd[1]); ctx.stroke(); } }
@@ -395,6 +399,7 @@ export const hasFlat = id => !!SC[id];
 export const flatIds = () => Object.keys(SC);
 
 // Sahneyi çizer; mekânın hayatı, konuşma balonları ve gece kandilleri dahil.
+// o.kam: hazır kamera · o.film: mekân boş çizilir, içindekileri film koyar (sahne o.film(c) ile sırasını verir) · o.ust(c): gece indikten sonra çizilenler (alev, ışık)
 // Şehzade sahnenin içinde yürür (bahçeyi keşfet, koşu, ok toplama): sahnenin kendi yolunda, öteki insanlarla aynı boyda
 export const MEWALK = { on: false, q: 0, look: null };
 const WALKPATH = { bahce: [150, 1050, 752, 223], talim: [170, 1030, 716, 206], avlu: [230, 970, 716, 172], sehir_carsi: [160, 1040, 700, 159], sehir_cami: [80, 1120, 760, 170], sehir_han: [60, 1100, 690, 150] };
@@ -410,7 +415,7 @@ function meWalking(ctx, id, t, mw) {
 }
 export function drawFlat(ctx, w, h, m, id, o = {}) {
   const f = SC[id]; if (!f) return null;
-  const Fy = DEF_FY[id], M = frame(w, h, { fy: (typeof Fy === "function" ? Fy(m) : Fy) ?? 0.5, ...o }), t = o.t ?? performance.now() / 1000, day = daylight(m);
+  const Fy = DEF_FY[id], M = o.kam || frame(w, h, { fy: (typeof Fy === "function" ? Fy(m) : Fy) ?? 0.5, ...o }), t = o.t ?? performance.now() / 1000, day = daylight(m);
   const kv = hooks.kimVar ? hooks.kimVar(id, m) : null;   // burada kim var (kimvar.js): menü ve metinle aynı kural
   const c = { ctx, m, t, day, awake: kv && kv.acik != null ? kv.acik : m >= 390 && m < 1170, kv, o, talk: [], lamps: [] };
   const indoor = ["oda", "sofra", "anne", "ders", "kutuphane", "ahir", "yatak", "masa", "hamam", "sifahane", "mutfak", "baba"].includes(id) || INDOOR_EXTRA.has(id);
@@ -418,14 +423,14 @@ export function drawFlat(ctx, w, h, m, id, o = {}) {
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   // yürüyen şehzade kendi sırasında çizilir: önündekiler onu örter (sahneler c.ben() ile sırasını verir), sırası gelmezse en öne
   const mw = o.meWalk || (MEWALK.on ? MEWALK : null); c.ben = () => { if (mw && !c.gecti) { c.gecti = true; MEWALK.drawn = meWalking(ctx, id, t, mw); } };
-  CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); if (kv && hooks.kisiCiz) hooks.kisiCiz(c, id); } catch (e) { CAMLAR.q = null; throw e; }
+  CAMLAR.q = day < 0.5 && id !== "ruya" && id !== "masa" ? [] : null; try { f(c); if (kv && hooks.kisiCiz && !o.film) hooks.kisiCiz(c, id); } catch (e) { CAMLAR.q = null; throw e; }
   c.ben();
   if (!indoor && id !== "ruya" && id !== "ulak" && hooks.flatWeather) hooks.flatWeather(ctx, c, id);
   if (id !== "ruya" && id !== "masa") { if (day < 0.78) (GECE_KANDIL[id] || []).forEach(([x, y, r]) => { kandil(ctx, x, y); c.lamps.push([x, y, r]); });
     gece(ctx, day, indoor); isikSer(ctx, c.lamps, day); geceCani(ctx, c, id, indoor, KEMER[id]); }
   CAMLAR.q = null;
-  SON.id = id; SON.M = M;
-  c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9));
+  if (!o.kam) { SON.id = id; SON.M = M; }
+  c.lamps.forEach(([x, y, r], i) => lampOn(ctx, x, y, r, t + i, 0.9)); if (o.ust) o.ust(c);
   ctx.restore();
   if (!o.noTalk && !SAHNE.bos && !SAHNE.sus) { const fs = Math.max(11, Math.min(15, Math.min(w, h) * 0.04)); c.talk.forEach(([pairs, a, b, seed]) => chat(ctx, t, pairs, M.P(...a), M.P(...b), fs, seed)); }
   return M;

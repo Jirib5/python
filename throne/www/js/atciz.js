@@ -61,6 +61,10 @@ export function atBasi(c, x, y, L, a, o = {}) {
   c.fillStyle = pr > 0.35 ? "#3a2226" : "#0c0606"; c.beginPath(); c.moveTo(L * 0.905, L * 0.03); c.bezierCurveTo(L * 0.9, -L * 0.006, L * 0.945, -L * 0.008 * n, L * 0.957, L * 0.024); c.bezierCurveTo(L * 0.963, L * 0.05 * n, L * 0.935, L * 0.058 * n, L * 0.93, L * 0.04); c.quadraticCurveTo(L * 0.922, L * 0.026, L * 0.905, L * 0.03); c.fill();
   c.strokeStyle = dk(coat, 0.42); c.lineWidth = lw; c.beginPath(); c.moveTo(L * 0.972, L * 0.127); c.quadraticCurveTo(L * 0.9, L * 0.136, L * 0.835, L * 0.108); c.stroke();
   if (ince) { c.globalAlpha *= 0.45; c.lineWidth = lw * 0.8; c.beginPath(); c.moveTo(L * 0.44, L * 0.07); c.quadraticCurveTo(L * 0.56, L * 0.055, L * 0.7, L * 0.05); c.stroke(); c.globalAlpha /= 0.45; }   // elmacık çizgisi
+  if (o.kopuk) {   // çok koşmuş atın ağzında köpük: dudakta birikir, çenesinden damlar
+    for (let i = 0; i < 11; i++) { const u = rnd(i * 3 + 5), v = rnd(i * 7 + 2), q = 0.012 + rnd(i + 9) * 0.014; c.fillStyle = i % 4 ? "rgba(253,251,245,.96)" : "rgba(214,216,214,.9)"; c.beginPath(); c.arc(L * (0.84 + u * 0.135), L * (0.1 + v * 0.05 + (1 - u) * 0.008), L * q * 1.3, 0, TAU); c.fill(); }
+    for (let i = 0; i < 2; i++) { const q = (t * 0.7 + i * 0.5) % 1; c.fillStyle = `rgba(253,251,245,${0.9 * (1 - q)})`; c.beginPath(); c.ellipse(L * (0.9 + i * 0.05), L * (0.16 + q * 0.16), L * 0.011, L * 0.02, -a, 0, TAU); c.fill(); }
+  }
   kulak(0.03, -0.045, 0.205 * ku, false);
   // perçem: iki kulağın arasından alına dökülür
   const w = (o.ruz || 0) * (0.05 + Math.sin(t * 9) * 0.02), r = i => Math.sin(t * 1.6 + i) * 0.008;

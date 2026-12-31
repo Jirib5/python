@@ -31,7 +31,7 @@ function catma(c, x, y, w, h, r = "#7c1c2a", a = 80, b = 116) {   // duvara geri
   kirp(c, () => { c.beginPath(); c.rect(x, y, w, h); }, () => { for (let j = 0; (j - 1) * b / 2 < h + b; j++) for (let i = -1; (i - 1) * a < w + a; i++) { const X = x + i * a + (j % 2 ? a / 2 : 0), Y = y + j * b / 2; og(X, Y, a / 2, b / 2); c.strokeStyle = "rgba(30,4,10,.5)"; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = "rgba(226,180,96,.66)"; c.lineWidth = 1.9; c.stroke(); og(X, Y, a * 0.36, b * 0.36); c.fillStyle = "rgba(40,6,14,.3)"; c.fill();
     for (let k = -2; k <= 2; k++) { c.save(); c.translate(X, Y + b * 0.1); c.rotate(k * 0.42); oval(c, "rgba(236,196,116,.74)", 0, -b * 0.17, a * 0.062, b * 0.1); oval(c, "rgba(150,44,52,.8)", 0, -b * 0.15, a * 0.028, b * 0.06); c.restore(); } oval(c, "rgba(70,136,128,.8)", X, Y + b * 0.1, a * 0.06, b * 0.055); cizgi(c, "rgba(226,180,96,.6)", 1.6, [X, Y + b * 0.14], [X, Y + b * 0.27]); } });
 }
-function altigen(g, e, q) {   // perdahlı altıgen tuğla döşeme
+export function altigen(g, e, q) {   // perdahlı altıgen tuğla döşeme
   kut(g, "#5f3826", 0, 0, e, q); const r = 17, w = r * Math.sqrt(3); for (let j = 0; j * r * 1.5 < q + r * 2; j++) for (let i = -1; i * w < e + w; i++) { const X = i * w + (j % 2 ? w / 2 : 0), Y = j * r * 1.5, f = kat("#a5623f", kat("#8a4c32", "#bb7a52", rs(i * 7 + j * 3)), 0.8); g.fillStyle = f; g.beginPath(); for (let k = 0; k < 6; k++) { const z = Math.PI / 6 + k * Math.PI / 3; g[k ? "lineTo" : "moveTo"](X + Math.cos(z) * (r - 0.9), Y + Math.sin(z) * (r - 0.9)); } g.closePath(); g.fill(); g.strokeStyle = "rgba(255,214,170,.14)"; g.lineWidth = 0.8; g.stroke(); }
 }
 export const TV = (g, e, q) => { M.tahta(g, 0, 0, e, q, "#5c3018", 4, { dik: 1, uzun: 1 }); for (let i = 0; i < 20; i++) for (let j = 0; j < 5; j++) { const X = (i + 0.5) * e / 20, Y = (j + 0.5) * q / 5; oval(g, "#d9b25a", X, Y, 3.4); oval(g, (i + j) % 2 ? "#8a2430" : "#1f3f6e", X, Y, 2.8); oval(g, "#e6c67a", X, Y, 0.9); } kut(g, dusey(g, 0, q, "rgba(16,6,2,.5)", "rgba(16,6,2,.1)"), 0, 0, e, q); };
@@ -49,7 +49,7 @@ function silahlik(g, e, b) {   // karşı duvarda: yay, sadak, kılıç; altınd
 }
 
 // ---------- kapı: mermer çerçeve, sivri kemer altında çini alınlık, geçme çift kanat
-function kapi(c, hal) {
+export function kapi(c, hal) {
   const [a, b, u, v] = KAPI, X = 600; kut(c, "rgba(18,4,6,.34)", 452, 118, 316, 412); M.mermer(c, 442, 104, 316, 426, "#dccfb4", 3, 6); kut(c, "rgba(255,255,255,.46)", 442, 104, 316, 3); for (const [k, r] of [[9, "rgba(120,94,60,.5)"], [30, "rgba(120,94,60,.5)"]]) { c.strokeStyle = r; c.lineWidth = 2; c.strokeRect(442 + k, 104 + k, 316 - k * 2, 440); }
   for (const x of [462, 738]) for (let y = 144; y < 520; y += 27) { oval(c, "#a8893e", x, y, 6.4, 6.4); oval(c, "#f2dc9a", x, y, 5, 5); oval(c, "#8f2f36", x, y, 2.4, 2.4); } for (let x = 489; x < 720; x += 27.7) { oval(c, "#a8893e", x, 124, 6.4, 6.4); oval(c, "#f2dc9a", x, 124, 5, 5); oval(c, "#1f4f78", x, 124, 2.4, 2.4); }
   for (let i = 0; i < 13; i++) { const x = 454 + i * 24.3; c.fillStyle = dusey(c, 78, 106, "#f6e2a6", "#a8782c"); c.beginPath(); c.moveTo(x - 11, 105); c.quadraticCurveTo(x - 13, 88, x, i % 2 ? 80 : 72); c.quadraticCurveTo(x + 13, 88, x + 11, 105); c.closePath(); c.fill(); oval(c, "#8f2f36", x, 95, 3, 4.6); }
@@ -69,7 +69,7 @@ function icOda(c) {
   isik(c, 600, 380, 160, "255,190,110", 0.34); kut(c, dusey(c, 246, 300, "rgba(14,4,2,.5)", "rgba(14,4,2,0)"), 480, 246, 240, 54);
 }
 export function kafesTel(c, [x0, x1, y0, y1]) { const X = (x0 + x1) / 2, a = 15.5, hh = y1 - y0; kirp(c, () => { c.beginPath(); c.rect(x0, y0, x1 - x0, hh); }, () => { for (const [f, w, d] of [["rgba(34,14,6,.92)", 5, 1.2], ["#80502c", 3.4, 0], ["rgba(255,222,170,.38)", 0.9, -0.9]]) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); for (let k = -22; k < 22; k++) { c.moveTo(X + k * a + d, y0 + d); c.lineTo(X + k * a + hh + d, y1 + d); c.moveTo(X + k * a + d, y0 + d); c.lineTo(X + k * a - hh + d, y1 + d); } c.stroke(); } }); kut(c, dusey(c, y0 + hh * 0.5 - 4, y0 + hh * 0.5 + 4, "#a8744a", "#5a3218"), x0, y0 + hh * 0.5 - 4, x1 - x0, 8); kut(c, yatay(c, X - 4, X + 4, "#a8744a", "#5a3218"), X - 4, y0, 8, hh); }   // baklava örgülü ahşap kafes
-function kafesli(c, [x0, x1, y0, y1], i) {   // mermer söveli, baştan başa kafesli pencere; üstünde renkli cam
+export function kafesli(c, [x0, x1, y0, y1], i) {   // mermer söveli, baştan başa kafesli pencere; üstünde renkli cam
   const X = (x0 + x1) / 2, r = "#5f341a"; kut(c, "rgba(18,4,6,.32)", x0 - 14, y0 - 118, x1 - x0 + 40, y1 - y0 + 136); M.mermer(c, x0 - 22, y0 - 126, x1 - x0 + 44, y1 - y0 + 140, "#dfd3ba", 2.8, 4 + i); kut(c, "rgba(255,255,255,.5)", x0 - 22, y0 - 126, x1 - x0 + 44, 2); c.strokeStyle = "#c99a3e"; c.lineWidth = 2; c.strokeRect(x0 - 16, y0 - 120, x1 - x0 + 32, y1 - y0 + 128); M.revzen(c, X - 33, y0 - 114, 66, 94, i + 2); for (const d of [-1, 1]) { oval(c, "#a8893e", X + d * 54, y0 - 66, 9, 9); oval(c, "#f2dc9a", X + d * 54, y0 - 66, 7, 7); oval(c, i ? "#1f4f78" : "#8f2f36", X + d * 54, y0 - 66, 3.6, 3.6); }
   kut(c, dusey(c, y1 + 5, y1 + 15, "#f4ecdc", "#bfae8c"), x0 - 28, y1 + 5, x1 - x0 + 56, 10); kut(c, "rgba(18,7,4,.34)", x0 - 26, y1 + 15, x1 - x0 + 52, 5); kut(c, koyu(r, 0.4), x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 14); kut(c, r, x0 - 7, y0 - 7, x1 - x0 + 14, y1 - y0 + 12); kut(c, "rgba(255,226,170,.3)", x0 - 7, y0 - 7, x1 - x0 + 14, 1.6);
   c.globalCompositeOperation = "destination-out"; kut(c, "#000", x0, y0, x1 - x0, y1 - y0); c.globalCompositeOperation = "source-over"; kafesTel(c, [x0, x1, y0, y1]);
@@ -114,7 +114,7 @@ const DV = {
   bayram: { robe: "#5a2a3a", rank: "vezir", beard: "#7a6a5a" }, kadi: { robe: "#2a3a5a", rank: "alim", beard: "#d8d0c0", inner: "#efe8d8" }, alaybey: { robe: "#7a2a1e", rank: "aga", beard: "#2a1a10" },
   subasi: { robe: "#3a4a2a", rank: "aga", beard: "#4a3020" }, katip: { robe: "#24325a", rank: "alim", beard: "#14100c" },
 };
-function divanDur(c, mv, gun) {
+export function divanDur(c, mv, gun) {
   const oyuk = (g, x, y, w, h) => { g.globalCompositeOperation = "destination-out"; kut(g, "#000", x, y, w, h); g.globalCompositeOperation = "source-over"; };
   M.odaIci(c, W, H, { x0: 90, x1: 1110, y0: 6, y1: 512, uf: UF, en: 160, boy: 534, yan: (g, e, b) => { etek(g, e, b, 176); nis(g, 60, b - 300, 48, 90); { const x = 84, y = b - 214; oval(g, "#6a4a18", x, y, 12, 3); kut(g, yatay(g, x - 2.6, x + 2.6, "#8a6222", "#ffe49a", "#8a6222"), x - 2.6, y - 28, 5.2, 28); kut(g, "#fbf3df", x - 3, y - 50, 6, 23); } }, yen: 1070, yboy: 470, yer: altigen, tavan: TV,
     arka: () => { catma(c, 90, 36, 1020, 350); kalem(c, 90, 1110, 6, 32); M.cini(c, 90, 398, 1020, 116, 42, 2, 3); M.ciniBordur(c, 90, 384, 1020, 14, "#8f2f36"); kut(c, "#d9b25a", 90, 381, 1020, 2.6); kut(c, dusey(c, 38, 84, "rgba(20,4,6,.4)", "rgba(20,4,6,0)"), 90, 38, 1020, 46); } });

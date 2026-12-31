@@ -108,11 +108,12 @@ function yorgan(c, x0, n, renk, motif) {
   c.restore();
 }
 
-// o: { L yüz (talker.js LOOKS biçimi), t, goz 1…0, ort yorgan 0 ayakucunda … 1 omuzda, dog doğruluk 1 oturur gibi … 0 yatık, renk yorgan, gomlek, motif, bos: yalnız yastık ve yorgan }
+// o: { L yüz (talker.js LOOKS biçimi), t, goz 1…0, ort yorgan 0 ayakucunda … 1 omuzda, dog doğruluk 1 oturur gibi … 0 yatık, renk yorgan, gomlek, motif, bos: yalnız yastık ve yorgan, oturan(c): yatakta doğrulup oturan kişiyi çizer (yorgan bacaklarını örter) }
 export function uyuyan(c, o) {
   const L = o.L, t = o.t || 0, n = Math.sin(t * 1.55) * 2.6 * (o.nefes ?? 1), gm = o.gomlek || "#f4eee0", ort = o.ort ?? 1, dog = o.dog || 0, sk = L.skin;
   c.save(); c.lineJoin = "round";
   yastik(c); if (o.bos) { yorgan(c, 702, 0, o.renk || "#8a1f2a", o.motif); c.restore(); return; }   // henüz yatılmamış yatak
+  if (o.oturan) { o.oturan(c); yorgan(c, 500, n * 0.4, o.renk || "#8a1f2a", o.motif); c.restore(); return; }
   c.save(); if (dog > 0) { c.beginPath(); c.rect(100, 0, 900, 602); c.clip(); c.translate(600, 560); c.rotate(dog * 0.5); c.translate(-600, -560); }   // uzanırken gövde kalçadan yastığa iner
   c.fillStyle = "rgba(60,30,14,.22)"; c.beginPath(); c.ellipse(352, 546, 58, 11, 0.06, 0, TAU); c.fill();   // başın yastıktaki gölgesi
   c.save(); if (dog > 0) { c.beginPath(); c.rect(200, 200, 440, 420); c.clip(); } gomlek(c, n, gm); c.restore();
