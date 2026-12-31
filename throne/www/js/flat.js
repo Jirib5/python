@@ -92,7 +92,7 @@ function hilal(ctx, x, y, r, a, hale = 0.34) {
   E(ctx, `rgba(210,220,255,${0.07 * a})`, x, y, r, r); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = `rgba(250,244,222,${a})`; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.44, Math.PI * 1.56); ctx.quadraticCurveTo(-r * 0.98, 0, Math.cos(Math.PI * 0.44) * r, Math.sin(Math.PI * 0.44) * r); ctx.fill(); ctx.restore();
 }
 // Gecenin canlıları: yanan pencereler, yarasalar, yerdeki sis, karanlıkta kırpılan gözler
-const GOZ = { bahce: [[158, 190], [1066, 398]], talim: [[94, 260]], avlu: [[178, 602]], sehir_cami: [[846, 596]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
+const GOZ = { bahce: [[158, 190], [1066, 398]], talim: [[94, 260]], avlu: [[178, 602]], sehir_cami: [[92, 638]], sehir_carsi: [[596, 806 - 40]], ulak: [[40, 300]] };
 const YARASA = { avlu: [-60, 1260, 110], bahce: [-60, 1260, 70], kale: [-60, 1260, 150], talim: [-60, 1260, 90], sehir_cami: [-60, 1260, 120], sehir_carsi: [-60, 1260, 60], sehir_han: [-60, 1260, 44], ulak: [-60, 1000, 90] };
 function yarasa(ctx, x, y, s, t) {
   const k = Math.sin(t * 17) * 0.55; ctx.fillStyle = "#05050f"; ctx.beginPath(); ctx.moveTo(x, y - s * 0.12); for (const d of [1, -1]) { const q = d > 0 ? [[0.45, -0.5 - k], [1, -k], [0.72, 0.06 - k * 0.5], [0.5, 0.22 - k * 0.4], [0.28, 0.1], [0, 0.26]] : [[-0.28, 0.1], [-0.5, 0.22 - k * 0.4], [-0.72, 0.06 - k * 0.5], [-1, -k], [-0.45, -0.5 - k], [0, -0.12]]; ctx.quadraticCurveTo(x + q[0][0] * s, y + q[0][1] * s, x + q[1][0] * s, y + q[1][1] * s); ctx.quadraticCurveTo(x + q[2][0] * s, y + q[2][1] * s, x + q[3][0] * s, y + q[3][1] * s); ctx.quadraticCurveTo(x + q[4][0] * s, y + q[4][1] * s, x + q[5][0] * s, y + q[5][1] * s); } ctx.fill();

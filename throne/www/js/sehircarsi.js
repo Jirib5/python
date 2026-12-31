@@ -10,7 +10,7 @@ import { kutahya, mevsimAdi } from "./kutahya.js";
 import { acikCuval, sepet } from "./icmekan.js";
 import { yayCiz, ok } from "./talimart.js";
 import { etiket, kavanoz, katli, rulo, tabak, surahi, somun, simit, incir, demetOt, KUMAS } from "./carsimal.js";
-import { SEHIR } from "./sehiran.js";
+import { SEHIR, yaklas } from "./sehiran.js";
 import { esnaf, sokak, gececi, koku } from "./carsihalk.js";
 import { CAMLAR, camOrt } from "./zengin.js";
 
@@ -191,9 +191,5 @@ addFlat("sehir_carsi", c => {
 }, 0.7);
 const yakinMi = ctx => { const T = ctx.getTransform(); return T.a * 500 > (ctx.canvas ? ctx.canvas.width : 0); };   // görünen en, çizilen parçadan dar
 // Dükkâna girince resim ona yaklaşır, çıkınca geri çekilir. Yatay telefonda yazı balonu resmin ortasını kapatır; orada bakış biraz yukarıda kalır ki dükkâncının yüzü balonun altında dursun.
-const KAM = { k: 0, id: "", at: 0 };
-export function kamera(w, h) {
-  const an = performance.now() / 1000, g = SEHIR.dukkan ? 1 : 0, dt = Math.min(0.1, an - KAM.at); KAM.at = an; if (g) KAM.id = SEHIR.dukkan; KAM.k = Math.max(0, Math.min(1, KAM.k + (g ? dt : -dt) / 0.9)); if (!KAM.k) return {};
-  const D = CARSI_SHOPS.find(x => x.id === KAM.id), k = KAM.k * KAM.k * (3 - 2 * KAM.k), yat = h < w * 0.55, zoom = 1 + (yat ? 1.62 : 1.7) * k, s0 = Math.max(w / W, h / H), s = s0 * zoom, c0 = (h / 2 - (h - H * s0) * 0.7) / s0, cx = 600 + (D.x + D.w / 2 - 600) * k, cy = c0 + ((yat ? 462 : 503) - c0) * k, yer = (en, bo, c0) => Math.max(0, Math.min(1, (en / 2 - c0 * s) / (en - bo * s || -1)));
-  return { zoom, fx: yer(w, W, cx), fy: yer(h, H, cy) };
-}
+const DHEDEF = Object.fromEntries(CARSI_SHOPS.map(D => [D.id, { id: D.id, x: D.x + D.w / 2, yatay: [2.62, 462], dikey: [2.7, 503] }]));
+export const kamera = (w, h) => yaklas(w, h, DHEDEF[SEHIR.dukkan] || null, 0.7);

@@ -18,7 +18,8 @@ import "./sehirart.js";
 import "./sehirart2.js";
 import "./sahne2.js";
 import { CARSI_SHOPS, kamera } from "./sehircarsi.js";
-import { SEHIR, sehirAn } from "./sehiran.js";
+import { kameraCami } from "./sehircami.js";
+import { SEHIR, sehirAn, camiIci } from "./sehiran.js";
 import { LOOKS } from "./talker.js";
 import { KISI_IS } from "./kimdir.js";
 import "./sehzadeoda.js";
@@ -185,8 +186,8 @@ const YUK = [
 // ============================================================ sahne
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
-  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, adas: { ali: "simitci" }, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot, spot === "carsi" ? kamera(w, h) : {}) });
-  // sehirAn(olay, dükkân): yazıda anlatılan olay resimde de görünür (sehiran.js; çarşı carsihalk.js)
+  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, adas: { ali: "simitci" }, draw: (ctx, w, h, m) => { const ic = spot === "cami" && camiIci(); drawFlat(ctx, w, h, m, "sehir_" + spot + (ic ? "ic" : ""), ic ? {} : spot === "carsi" ? kamera(w, h) : spot === "cami" ? kameraCami(w, h) : {}); } });
+  // sehirAn(olay, dükkân): yazıda anlatılan olay resimde de görünür (sehiran.js; çarşı carsihalk.js, cami camihalk.js)
   const yuru = a => { sehirAn(); MEWALK.yoldas = true; return sc.run({ ...a, mode: "yuru" }).finally(() => { MEWALK.yoldas = false; }); };
   const setSpot = id => { if (id !== spot && R.scene === sc) enterSound("sehir_" + id); spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   // yer kartı varınca çıkar: yürürken ya da sahne açılırken konan kart görülmeden silinir
@@ -387,37 +388,41 @@ SCENES.sehir = () => {
     return out;
   }
   async function namaz() {
-    const r = await sc.run({ title: _t("Namaz kılıyorsun"), minutes: 15, kind: "sakin", mental: -8, physical: 0, traits: { sabir: .1 } });
+    sehirAn("namaz");
+    const r = await sc.run({ title: _t("Namaz kılıyorsun"), mode: "sade", minutes: 15, kind: "sakin", mental: -8, physical: 0, traits: { sabir: .1 } });
     setFlag("sehir_namaz");
     sc.after(_t("Kalabalığın arasında, kimse sana yer açmadan saf tutuyorsun. Bir an yalnızca bir cemaat üyesisin; bu sana tuhaf bir huzur veriyor."), r);
   }
   async function vaaz() {
-    const r = await sc.run({ title: _t("Vaazı dinliyorsun"), minutes: 30, kind: "zihinsel", mental: 2, physical: 0, traits: { sabir: .2, zeka: .1, siyasi: .05 } });
+    const no = "vaaz" + (W().vaaz || 0) % VAAZ.length; sehirAn(no);
+    const r = await sc.run({ title: _t("Vaazı dinliyorsun"), mode: "sade", minutes: 30, kind: "zihinsel", mental: 2, physical: 0, traits: { sabir: .2, zeka: .1, siyasi: .05 } });
     setFlag("sehir_vaaz"); const w = W(); w.hamdi++;
     if (w.hamdi === 1) journal(_t("Ulu Cami'de Vaiz Şeyh Hamdi Efendi'yi dinledin. Sözünü sakınmayan biri."), "olay", ["sehir"]);
+    if (w.hamdi === 3) sehirAn(no + "s");   // kürsüden inip başını eğer
     sc.after(nextOf(VAAZ, "vaaz") + (w.hamdi === 3 ? _t("\n\nVaazdan sonra Şeyh Hamdi kürsüden inip sana doğru başını eğiyor. Bir dahaki sefere seninle konuşmak istiyor gibi.") : ""), r);
   }
   async function cuma() {
-    const r = await sc.run({ title: _t("Cuma namazı"), minutes: 45, kind: "sakin", mental: -6, physical: 1, traits: { sabir: .15, sosyal: .15 } });
+    sehirAn("cuma0");
+    const r = await sc.run({ title: _t("Cuma namazı"), mode: "sade", minutes: 45, kind: "sakin", mental: -6, physical: 1, traits: { sabir: .15, sosyal: .15 } });
     setFlag("sehir_cuma"); setFlag("sehir_namaz"); addCounter("sehir_cuma"); W().hamdi++;
     const first = counter("sehir_cuma") === 1;
     addItibar(first ? 2 : 1, _t("Cemaat seni gördü."));
     if (first) journal(_t("Kütahya Ulu Camii'nde halkla birlikte cuma namazı kıldın."), "olay", ["sehir"]);
-    sc.after(nextOf(CUMA, "cuma"), r);
+    sehirAn("cuma" + (W().cuma || 0) % CUMA.length); sc.after(nextOf(CUMA, "cuma"), r);
   }
   async function talebe() {
     const r = await sc.run({ title: _t("Talebelerle konuşuyorsun"), minutes: 20, kind: "sosyal", mental: 2, physical: 0, traits: { zeka: .2, sosyal: .1 } });
-    setFlag("sehir_talebe");
+    setFlag("sehir_talebe"); sehirAn("talebe" + (W().talebe || 0) % TALEBE.length);
     sc.after(nextOf(TALEBE, "talebe"), r);
   }
   async function hamdi() {
     const r = await sc.run({ title: _t("Şeyh Hamdi'yle konuşuyorsun"), minutes: 20, kind: "sosyal", mental: -3, physical: 0, traits: { sabir: .25, siyasi: .15 } });
     setFlag("sehir_hamdi"); const w = W(); w.hamdiTalk = (w.hamdiTalk || 0) + 1;
     if (w.hamdiTalk === 1) { addItibar(1); journal(_t("Vaiz Şeyh Hamdi Efendi seninle baş başa konuştu: \"Kimi dinleyeceğini şimdiden seç.\""), "olay", ["sehir"]); }
-    sc.after(nextOf(HAMDI, "hamdiSoz"), r);
+    sehirAn("hamdi" + (w.hamdiSoz || 0) % HAMDI.length); sc.after(nextOf(HAMDI, "hamdiSoz"), r);
   }
   async function sadaka() {
-    if (!pay(10)) return;
+    if (!pay(10)) return; sehirAn("sadaka");
     const r = await sc.run({ title: _t("Sadaka dağıtıyorsun"), minutes: 10, kind: "sosyal", mental: -3, physical: 0, traits: { sosyal: .1 } });
     const w = W(), wk = Math.floor(dayIndex() / 7), firstWk = w.sadakaWk !== wk;
     w.sadaka = dayIndex(); w.sadakaWk = wk;

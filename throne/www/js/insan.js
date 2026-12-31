@@ -129,9 +129,10 @@ export function ayakOn(ctx, x, y, s, side, pabuc, salvar, detail) {
 }
 // Arkadan görünen baş: ten, iki yanda kulak, sarığın altında kısacık tıraşlı ense saçı (yanlardan sarkan saç yoktur)
 export function ense(ctx, x, y, r, ry, skin, sac = "#2a1a10") {
+  if (/^#[0-9a-f]{6}$/i.test(sac) && parseInt(sac.slice(3, 5), 16) > 140) sac = ton(sac, 0.66);   // ak saç: tenle karışmasın, yüzsüz gibi durmasın
   const e = (f, a, b, p, q) => { ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(a, b, p, q, 0, 0, Math.PI * 2); ctx.fill(); };
   for (const k of [-1, 1]) e(ton(skin, k < 0 ? 0.9 : 0.78), x + k * r * 0.98, y + r * 0.12, r * 0.17, r * 0.27);
   ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = skin; ctx.fillRect(x - r, y - ry, r * 2, ry * 2);
-  ctx.globalAlpha *= 0.5; e(sac, x, y - ry * 0.36, r * 0.98, ry * 0.62); ctx.globalAlpha *= 0.7; e(sac, x, y - ry * 0.3, r * 0.92, ry * 0.68);
-  ctx.globalAlpha = 1; const g = ctx.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "rgba(255,226,190,.1)"); g.addColorStop(0.45, "rgba(60,24,12,0)"); g.addColorStop(1, "rgba(50,20,12,.34)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - ry, r * 2, ry * 2); ctx.restore();
+  const A = ctx.globalAlpha; ctx.globalAlpha = A * 0.5; e(sac, x, y - ry * 0.2, r * 1.02, ry * 0.78); ctx.globalAlpha = A * 0.55; e(sac, x, y - ry * 0.22, r * 0.9, ry * 0.7);
+  ctx.globalAlpha = A; ctx.strokeStyle = ton(skin, 0.72); ctx.lineWidth = Math.max(0.6, r * 0.05); ctx.beginPath(); for (const [q, k] of [[0.72, 0.42], [0.88, 0.5]]) { ctx.moveTo(x - r * k, y + ry * q); ctx.quadraticCurveTo(x, y + ry * (q + 0.07), x + r * k, y + ry * q); } ctx.stroke(); const g = ctx.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "rgba(255,226,190,.1)"); g.addColorStop(0.45, "rgba(60,24,12,0)"); g.addColorStop(1, "rgba(50,20,12,.34)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - ry, r * 2, ry * 2); ctx.restore();
 }

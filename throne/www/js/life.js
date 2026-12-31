@@ -113,7 +113,7 @@ function kisiCiz(ctx, x, y, s, o) {
     hand: { skin: far ? shadeHex(skin, 0.86) : skin, len: s * 0.1, pose: p, side, simple: !detail } });
   const kolR = o.kilik === "cubbe" || o.kilik === "ferace" ? o.ustRenk : o.kilik === "yelek" ? shadeHex(inner, 0.94) : null;   // cübbenin kolu üstlüğün renginde; yeleğin altından gömlek kolu çıkar
   // iki kolun duruşu
-  let ea, eb, pa = "rest", pb = o.backPose || "rest", ax, bx;
+  let ea, eb, pa = o.frontPose || "rest", pb = o.backPose || "rest", ax, bx;
   if (moving) {   // yandan: yakın kol gövdenin önünde, uzak kol arkasında; ikisi ters sallanır
     ax = NX; bx = FX; const k = o.run ? 0.75 : 0.5, f = o.run ? 1.35 : 0.26, far = o.armTo && o.armTo[0] > 0.17;
     const sal = Math.sin(ph * 2 - 0.5) * 0.004, A = yuk ? yuk.on && [yuk.on[0], yuk.on[1] + (yuk.yer === "kucak" ? sal : 0)] : o.asa ? [0.135, -0.5 + Math.cos(ph) * 0.012] : o.armTo && !far ? o.armTo : null, B = yuk ? yuk.ar && [yuk.ar[0], yuk.ar[1] + (yuk.yer === "kucak" ? sal : 0)] : o.backTo || (far ? o.armTo : null);
@@ -136,6 +136,8 @@ function kisiCiz(ctx, x, y, s, o) {
   if (kadin) ust(() => ortuArka(ctx, fx, hc, hr, hr * 1.13, { color: o.veil || "#efe6d6", sh: s * 0.148 * W, shY: sh, drop: s * 0.34, lean: moving ? s * 0.05 : 0, on: moving ? 0.72 : 1, sway: Math.sin(t * (moving ? 6.5 : 1.1) + sd) * s * 0.008, lw }));
   if (yuk) ust(() => yukCiz(ctx, s, o, "arka"));
   if (moving) arm(bx, eb, pb, true, -1);
+  const gizli = e => o.arka && !moving && !o.agla && Math.abs(e[2]) < s * 0.15 && e[3] > -s * 0.72, GA = gizli(ea), GB = gizli(eb);   // sırtı dönük: önde kavuşan eller gövdenin ardında kalır, yalnız dirsekler görünür
+  if (GA || GB) ust(() => { if (GB) arm(bx, eb, pb, false, -1); if (GA) arm(ax, ea, pa, false, 1); });
   boya(etek); const desenli = o.des && s >= 110, ox = moving ? s * 0.05 : 0, GY = { etek, gogus, wy, sh, hem, ox, W };
   if (desenli) { ctx.save(); etek(); ctx.clip(); kumasDeseni(ctx, o.des, [-hw * 1.1, wy + s * 0.02, hw * 1.1, hem + s * 0.03], s * 0.072, s * 0.032, o.trim, o.arka ? null : px => Math.abs(px - ox) < s * 0.052); ctx.restore(); }
   if (detail) { ctx.save(); etek(); ctx.clip(); ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = Math.max(1, s * 0.007); ctx.beginPath();   // etek kıvrımları
@@ -164,7 +166,7 @@ function kisiCiz(ctx, x, y, s, o) {
     else if (detail && !o.arka) { ctx.strokeStyle = shadeHex(sash, 0.72); ctx.beginPath(); ctx.moveTo(-wx, wy); ctx.quadraticCurveTo(0, wy + s * 0.016, wx, wy); ctx.stroke();
       ctx.save(); ctx.translate(-s * 0.058, wy + s * 0.02); ctx.rotate(sarkma(t, sd, moving ? ph * 2 : null, amp)); ctx.translate(s * 0.058, -wy - s * 0.02);
       ctx.fillStyle = shadeHex(sash, 0.9); ctx.beginPath(); ctx.moveTo(-s * 0.07, wy + s * 0.02); ctx.lineTo(-s * 0.045, wy + s * 0.022); ctx.lineTo(-s * 0.05, wy + s * 0.1); ctx.lineTo(-s * 0.078, wy + s * 0.095); ctx.closePath(); ctx.fill(); ctx.strokeStyle = shadeHex(sash, 0.6); ctx.stroke(); ctx.restore(); }
-    if (!moving && !o.agla) arm(bx, eb, pb, false, -1);
+    if (!moving && !o.agla && !GB) arm(bx, eb, pb, false, -1);
     const hx = ea[2], hy = ea[3];
   if (o.act === "carry" && o.kitap) o.kitap.forEach((c, i) => {   // kolunda üst üste yazmalar: kapak, sırt, sayfa kenarı
     const w = s * (0.17 - i * 0.022), kh = s * 0.042, bx0 = hx - s * 0.055 + i * s * 0.008, by = hy - s * 0.022 - (i + 1) * kh;
@@ -182,7 +184,7 @@ function kisiCiz(ctx, x, y, s, o) {
     ctx.beginPath(); ctx.moveTo(px, top - s * 0.02); ctx.lineTo(px - s * 0.05, top + s * 0.01); ctx.lineTo(px, top + s * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
     if (yuk && yuk.yer !== "bas") yukCiz(ctx, s, o, "omuz");
-    if (!o.agla && !sil && !(yuk && yuk.yer === "bas")) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
+    if (!o.agla && !sil && !GA && !(yuk && yuk.yer === "bas")) arm(ax, ea, pa, false, pa === "open" ? -1 : 1);
     if (yuk && yuk.dirsek) yukCiz(ctx, s, o, "kol", ea);
   if (o.sword) { const a = -1.2 + (o.act === "talk" ? Math.sin(t * 3 + sd) * 0.7 : 0); ctx.strokeStyle = "#dfe4ea"; ctx.lineWidth = Math.max(1, s * 0.022); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45); ctx.stroke(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.moveTo(hx - s * 0.03, hy + s * 0.02); ctx.lineTo(hx + s * 0.03, hy - s * 0.02); ctx.stroke(); }
   });
