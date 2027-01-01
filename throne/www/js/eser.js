@@ -12,6 +12,7 @@ import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
 import { azHareket } from "./canli.js";
 import { yagis } from "./sahnehava.js";
+import { ucAcik, ucAl, ucHata, ucYavasSoz } from "./ucyukle.js";
 
 const W = 400, H = 300, YER = 236, U = { sec: null, vur: 0, m: null, toz: [] };
 const is = (g, id) => ensurePad(g).work.find(w => w.id === id);
@@ -19,17 +20,33 @@ const tasVar = (g, w) => { const P = ensurePad(g), n = monthIdx(g); return !!w &
 const secili = g => { const P = ensurePad(g); if (!U.sec || !PROJ_BY[U.sec]) U.sec = (P.work[0] || PROJ.find(x => !projLock(g, x.id)) || PROJ.find(x => !P.done[x.id]) || PROJ[0]).id; return U.sec; };
 export const eserSec = id => { if (PROJ_BY[id]) { U.sec = id; U.vur = 0; } };
 
+// 3B şantiye (uc/yapi3.js): ilk bakışta iner, inene kadar ve inmezse aşağıdaki resim çizilir. Aynı kaydı (w.prog, P.done) gösterir, hiçbir şey yazmaz.
+const UC = { s: null, no: "", bek: false, son: 0, mod: null };
+export function eserKapat() { if (UC.s) { const s = UC.s; UC.s = null; UC.no = ""; s.birak(); } clearInterval(UC.nobet); UC.nobet = 0; }
+const ucDus = e => { ucHata("yapı", e); const k = document.querySelector(".im.esr.uc"); eserKapat(); if (k) k.classList.remove("uc"); };
+function ucCiz(cv, c, w, h, g, id, s, hal, p, parlak) {
+  if (!ucAcik()) { if (UC.s) { eserKapat(); cv.closest(".esr").classList.remove("uc"); } return false; } if (!UC.mod) { if (!UC.bek) { UC.bek = true; ucAl("yapi").then(m => { UC.mod = m; }, e => ucHata("yapı", e)).finally(() => { UC.bek = false; }); } return false; }
+  const no = id + "|" + s + "|" + (hal === "bit"), kap = cv.parentNode; UC.son = performance.now();
+  try {
+    if (UC.no !== no) { eserKapat(); UC.s = UC.mod.yapi3(kap, { id, mevsim: s, bitti: hal === "bit", dinle: cv, kayip: ucDus, yavas: ucYavasSoz }); UC.no = no; UC.nobet = setInterval(() => { if (performance.now() - UC.son > 1500) eserKapat(); }, 500); }   // sayfadan çıkılınca ekran kartı boşalır
+    UC.s.kap(kap); UC.s.dinleyici(cv); cv.closest(".esr").classList.add("uc"); UC.s.durum(hal, p); UC.s.parla(parlak); UC.s.ciz(performance.now(), azHareket()); c.clearRect(0, 0, w, h); return true;
+  } catch (e) { ucDus(e); return false; }
+}
+window.__esr3 = () => UC.s;
 // Resim: santiye.js (1200 × 900). Arka ve ön duran katmanlar bir kez çizilir; insanlar, kağnı, su aralarında akar.
 const ARKA = {}, ON = {};
 export function eserCiz(cv, c, w, h, t, g, ac) {
   const id = secili(g), k = is(g, id), bit = !!ensurePad(g).done[id], s = seasonOf(g.m).id, o = Math.max(w / W, h / H), ox = (w - W * o) / 2, oy = h - H * o; if (azHareket()) t = 1.3; U.m = { o, ox, oy, g, ac, id, k };
   const hal = bit ? "bit" : !k ? "yok" : k.stall ? "dur" : "is", p = k ? Math.max(0.06, k.prog) : 0, no = `${id}|${s}|${hal}|${Math.round(p * 60)}`, kur = f => { f.save(); f.translate(ox, oy); f.scale(o / 3, o / 3); };
+  if (!ucCiz(cv, c, w, h, g, id, s, hal, p, tasVar(g, k))) {
   katman(ARKA, c, w, h, no, f => { kur(f); santiyeDur(f, id, s, hal, p); f.restore(); });
   kur(c); santiyeCanli(c, t, id, s, hal, p, tasVar(g, k), () => { c.restore(); katman(ON, c, w, h, no, f => { kur(f); santiyeOn(f, id, s, hal); f.restore(); }); kur(c); });
   const now = performance.now(); U.toz = U.toz.filter(q => now - q < 600); for (const T of U.toz) toz(c, (now - T) / 600); c.restore();
+  }
   if (s === "kis") yagis(c, w, h, t, "kar");
   if (!cv.dataset.esr) { cv.dataset.esr = 1; cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), m = U.m, x = (e.clientX - r.left - m.ox) / m.o, y = (e.clientY - r.top - m.oy) / m.o;
-    if (tasVar(m.g, m.k) && Math.hypot(x - 200, y - YER - 30) < 56) { U.toz.push(performance.now()); titre(12); sound("pick"); U.vur = 0; m.ac("esr-tas", m.id); return; } sound(m.k ? "wood" : "tap"); }); }
+    const u3 = UC.s; if (u3 && u3.surdu) return; const ty = u3 && u3.tasYeri(); if (!u3 && e.target !== cv) return;
+    if (tasVar(m.g, m.k) && (u3 ? ty && Math.hypot(e.clientX - r.left - ty[0], e.clientY - r.top - ty[1]) < 44 : Math.hypot(x - 200, y - YER - 30) < 56)) { if (u3) u3.vur(); U.toz.push(performance.now()); titre(12); sound("pick"); U.vur = 0; m.ac("esr-tas", m.id); return; } sound(m.k ? "wood" : "tap"); }); }
 }
 // Taş yontuldu: iş bir ay ilerler; kalan bedel değişmez
 export function eserTas(g, id) { const w = is(g, id); if (!tasVar(g, w)) return false; ensurePad(g).tas = monthIdx(g); w.prog = Math.min(0.98, w.prog + 1 / w.mo); return true; }

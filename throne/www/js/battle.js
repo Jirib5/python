@@ -208,11 +208,14 @@ export function drawBattle(ctx, w, h, b, t) {
   else if (b.kind === "siege") siege(ctx, w, h, b, t);
   else land(ctx, w, h, b, t);
   ctx.restore();
-  // sonuç
+  savasUst(ctx, w, h, b, t);
+}
+// sonuç kartı: 2B çizimin de 3B sahnenin de üstüne aynı yazılır
+export function savasUst(ctx, w, h, b, t, uc) {
   const L = BATTLE_LEN[b.kind] || 6;
   if (t > L - 1 && b.kind !== "siege") {
     const a = Math.min(1, (t - (L - 1)) * 1.5);
-    const fs = Math.max(14, h * 0.03), cw = Math.min(w * 0.9, fs * 26), ch = fs * 7.4, x = (w - cw) / 2, y = h * 0.2;
+    const fs = Math.max(14, h * 0.03), cw = Math.min(w * 0.9, fs * 26), ch = fs * 7.4, x = (w - cw) / 2, y = uc ? Math.max(h * 0.2, 74) : h * 0.2;
     const ks = azHareket() ? 1 : 0.92 + 0.08 * yay((t - (L - 1)) * 1.8);
     ctx.save(); ctx.globalAlpha = a; ctx.translate(w / 2, y + ch / 2); ctx.scale(ks, ks); ctx.translate(-w / 2, -y - ch / 2);
     ctx.fillStyle = "rgba(26,6,10,.86)"; ctx.strokeStyle = "#d9b26a"; ctx.lineWidth = 2;

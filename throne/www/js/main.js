@@ -83,6 +83,7 @@ import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
 import { kayitYuzu } from "./sehzadesec.js";
 import { azHareket } from "./canli.js";
+import { ucKoy, ucIstek } from "./ucyukle.js";
 import { settings, saveSettings, setSound, setDuzey, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
@@ -577,6 +578,7 @@ document.addEventListener("click", e => {
   if (k === "duzey") { setDuzey(+v); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
+  if (k === "uc") { ucKoy(!ucIstek()); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }
   if (k === "text") { settings.bigText = v === "b"; saveSettings(); document.documentElement.classList.toggle("big", settings.bigText); return ACTIONS.settings(); }
   if (k === "lang") { if ((v === "en") === isEN) return; if (S) save(); settings.lang = v; saveSettings(); location.reload(); return; }

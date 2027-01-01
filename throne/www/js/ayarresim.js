@@ -9,7 +9,7 @@ const kut = (c, r, x, y, w, h, R = 0) => { c.fillStyle = r; if (!R) return c.fil
 const yay = (c, r, w, x, y, R, a, b) => { c.strokeStyle = r; c.lineWidth = w; c.beginPath(); c.arc(x, y, R, a, b); c.stroke(); };
 const yol = (c, r, w, d) => { const p = new Path2D(d); if (r) { c.fillStyle = r; c.fill(p); } if (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.stroke(p); } return p; };
 const ALT = ["#8a5a1c", "#f4d98a", "#d9a441", "#7a4c14"], altin = (c, x0, x1) => yatay(c, x0, x1, ALT[0], [0.3, ALT[1]], [0.6, ALT[2]], [1, ALT[3]]);
-const ZEMIN = { ses: ["#8a2f34", "#2b0a11"], duzey: ["#8a2f34", "#2b0a11"], ortam: ["#a9d3e2", "#e9dcb4"], muzik: ["#2f6a66", "#0c2426"], titresim: ["#3c5a86", "#10182c"], yazi: ["#7a4a2a", "#26120a"], dil: ["#2f5f8a", "#0e1e36"], mektup: ["#7a4a2a", "#26120a"], kisa: ["#5a3a6e", "#1a0d26"], guide: ["#8a2f34", "#2b0a11"], kelime: ["#2f6a66", "#0c2426"], ogretici: ["#3c5a86", "#10182c"], preview: ["#7a4a2a", "#26120a"], olcum: ["#c9a46a", "#7a5228"], save: ["#5a3a24", "#1c0e08"], title: ["#f0a860", "#7a3450"], new: ["#8a2f34", "#2b0a11"], nisan: ["#2f5f8a", "#0e1e36"], ihsan: ["#2f6a66", "#0c2426"], premium: ["#6a3a92", "#1f0c30"], oyun: ["#5a3a6e", "#1a0d26"], odul: ["#8a5a1c", "#2c1606"] };
+const ZEMIN = { uc: ["#c98a4a", "#5a2c22"], ses: ["#8a2f34", "#2b0a11"], duzey: ["#8a2f34", "#2b0a11"], ortam: ["#a9d3e2", "#e9dcb4"], muzik: ["#2f6a66", "#0c2426"], titresim: ["#3c5a86", "#10182c"], yazi: ["#7a4a2a", "#26120a"], dil: ["#2f5f8a", "#0e1e36"], mektup: ["#7a4a2a", "#26120a"], kisa: ["#5a3a6e", "#1a0d26"], guide: ["#8a2f34", "#2b0a11"], kelime: ["#2f6a66", "#0c2426"], ogretici: ["#3c5a86", "#10182c"], preview: ["#7a4a2a", "#26120a"], olcum: ["#c9a46a", "#7a5228"], save: ["#5a3a24", "#1c0e08"], title: ["#f0a860", "#7a3450"], new: ["#8a2f34", "#2b0a11"], nisan: ["#2f5f8a", "#0e1e36"], ihsan: ["#2f6a66", "#0c2426"], premium: ["#6a3a92", "#1f0c30"], oyun: ["#5a3a6e", "#1a0d26"], odul: ["#8a5a1c", "#2c1606"] };
 
 const R = {
   // pirinç boru: ağzından ses halkaları çıkar
@@ -53,6 +53,9 @@ const R = {
   },
   mektup(c) { kagit(c, 14, 12, 66, 78); for (let i = 0; i < 6; i++) cizgi(c, i ? "#5a3a22" : "#8a1f2a", i ? 2.2 : 3, [i ? 23 : 33, 27 + i * 9.4], [i === 5 ? 50 : i ? 71 : 61, 27 + i * 9.4]); oval(c, "#8a2a30", 64, 76, 6, 5); tuy(c, 60, 66, 0.95); },
   // kum saati
+  uc(c) {   // üç yüzü ışıklı taş ve üstünde küçük kubbe
+    oval(c, "rgba(0,0,0,.3)", 50, 84, 34, 7); yol(c, "#d9c79d", ["#5a3a22", 1.4], "M18 48 L50 62 V88 L18 72Z"); yol(c, "#b89c6c", ["#5a3a22", 1.4], "M82 48 L50 62 V88 L82 72Z"); yol(c, "#f3e6c4", ["#5a3a22", 1.4], "M18 48 L50 35 L82 48 L50 62Z"); yol(c, yatay(c, 32, 68, "#b4c6d2", [0.5, "#8296a6"], [1, "#4f616f"]), ["#3a4650", 1.2], "M32 46 Q32 22 50 20 Q68 22 68 46 Q50 54 32 46Z"); cizgi(c, "#e9be5c", 3, [50, 20], [50, 9]); oval(c, "#f0cf78", 50, 10, 3.4, 3.4);
+  },
   kisa(c) {
     oval(c, "rgba(0,0,0,.4)", 51, 90, 28, 5); for (const x of [27, 70]) { kut(c, altin(c, x, x + 4), x, 17, 4, 66); oval(c, "#f4d98a", x + 2, 50, 3.6, 5); }
     const cam = "M34 20 H66 C68 38 56 44 53 50 C56 56 68 62 66 80 H34 C32 62 44 56 47 50 C44 44 32 38 34 20Z"; yol(c, yatay(c, 32, 68, "rgba(214,236,244,.62)", [0.3, "rgba(255,255,255,.5)"], [1, "rgba(150,190,210,.5)"]), ["rgba(240,250,255,.9)", 1.6], cam);

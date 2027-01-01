@@ -237,7 +237,7 @@ function fit(c) {
 export function drawCourtFrame(now) {
   if (!CU.scene) return;
   const c = $("rwc-cv"); if (!c) return;
-  const [ctx, w, h] = fit(c);
+  const [ctx, w, h] = fit(c); if (!(w > 0 && h > 0)) return;   // ekran gizliyken tuval 0 boyutlu olur
   const t = (now - CU.t0) / 1000;
   // sahne alanı: geniş ekranda sol %58, dar ekranda üst
   const wide = w > h * 1.05 && (w > 760 || h < 520);

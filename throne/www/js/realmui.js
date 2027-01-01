@@ -130,7 +130,8 @@ import { dokun, sahneYer, odaGez, odaOn, odaKapat } from "./dokun.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
 import { haritaTazele, haritaAc, haritaKapat, haritaAcik } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
-import { drawBattle, BATTLE_LEN } from "./battle.js";
+import { BATTLE_LEN } from "./battle.js";
+import { savasAc, savasKapat, savasKare, savasSurdu } from "./savasyuz.js";
 import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
 import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
@@ -253,7 +254,7 @@ zehirBagla((sus, bit) => {
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || z.kurtuldu || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); savasKapat(); U.battle = null; haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -370,14 +371,11 @@ function loop(now) {
     const [ctx, w, h] = fit(el("rw-battle")); drawMontage(ctx, w, h, Math.max(0, (now - U.montage.t0) / 1000)); return;
   }
   if (U.battle) {
-    const [ctx, w, h] = fit(el("rw-battle")); const bt = (now - U.battle.t0) / 1000;
+    const [ctx, w, h] = fit(el("rw-battle")), B = U.battle;
     // savaşın ortasında anlık karar (1.15): oyuncunun meydan savaşında an donar, iki kısa seçenek
-    if (U.battle.b.kind === "land" && U.battle.dec !== "done" && bt > 2.6 && battleSide(U.battle.b)) {
-      if (!U.battle.dec) { U.battle.dec = "wait"; battleChoice(U.battle); }
-      U.battle.t0 = now - 2600;
-    }
-    drawBattle(ctx, w, h, U.battle.b, Math.max(0, Math.min(bt, (BATTLE_LEN[U.battle.b.kind] || 6) + 3)));
-    if (U.battle.b.kind === "siege" && bt > BATTLE_LEN.siege) nextBattle();
+    const don = B.b.kind === "land" && B.dec !== "done" && B.bt > 2.6 && battleSide(B.b); if (don && !B.dec) { B.dec = "wait"; battleChoice(B); }
+    const bt = savasKare(B, now, ctx, w, h, don);
+    if (B.b.kind === "siege" && bt > BATTLE_LEN.siege) nextBattle();
     return;
   }
   if (!G) return;
@@ -691,6 +689,10 @@ function battleChoice(B) {
     B.dec = "done"; setTimeout(() => { d.hidden = true; }, 1600);
   };
 }
+// dokununca sona atlar, sonda dokununca sıradakine geçer
+function savasGec() {
+  const B = U.battle; if (!B || B.dec === "wait") return; const L = BATTLE_LEN[B.b.kind] || 6; if (B.bt < L - 0.5) { B.bt = L - 0.4; B.dur = false; } else nextBattle();
+}
 function nextBattle() {
   { const d = document.getElementById("rw-bdec"); if (d) d.hidden = true; }
   if (U.battle && U.battle.b && G) {   // biten savaşın sonucu kulaktan: kös ve zurna ya da bozgun
@@ -698,8 +700,8 @@ function nextBattle() {
     if (mine && b0.win) sfx(b0.win === mine ? "zafer" : "bozgun");
   }
   const b = U.battleQ.shift();
-  if (b) { U.battle = { b, t0: performance.now() }; el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
-  U.battle = null; el("rw-battle").hidden = true;
+  if (b) { U.battle = savasAc(el("rw-battle"), b, G ? G.m : 5, savasGec); el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
+  U.battle = null; savasKapat(); el("rw-battle").hidden = true;
   processEvents();
 }
 function processEvents() {
@@ -2050,8 +2052,8 @@ export function initRealmUI() {
   el("rw-battle").addEventListener("click", () => {
     if (U.montage) { const M = U.montage; if (!M.tac) return; if (performance.now() - M.t0 > 2300) endMontage(); else M.t0 -= 2500; return; }
     if (!U.battle || U.battle.dec === "wait") return;
-    const L = BATTLE_LEN[U.battle.b.kind] || 6, bt = (performance.now() - U.battle.t0) / 1000;
-    if (bt < L - 0.5) U.battle.t0 = performance.now() - (L - 0.4) * 1000; else nextBattle();
+    if (savasSurdu()) return;   // kamerayı kaydıran parmak savaşı geçmez
+    savasGec();
   });
   // harita: sürükle, yakınlaştır, dokun
   const c = cv(); const ptrs = new Map(); let drag = null, pinch = null;
