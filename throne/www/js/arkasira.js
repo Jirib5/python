@@ -24,7 +24,7 @@ const tepe = (L, ot) => { const b = VEZIR[L.hat] ? 0.94 : L.plume ? 0.98 : L.hat
 export function siraKur(w, h, bg, ids, konusan, look) {
   const { k, x: X, y: Y } = olcu(w, h), ot = IC.has(bg) && !AYAK.has(bg), n = ids.length, en = ot ? 0.38 : 0.3;
   const zemin = ot ? Y + 640 * k : Math.min(h * 0.995, Y + 792 * k), tam = ot ? 436 * k : 484 * k;
-  const c0 = konusan ? w * 0.28 + h * 0.225 : w * 0.5 - Math.min(w * 0.5, tam * en * n * 0.62) + tam * en * 0.5, c1 = konusan ? w - tam * 0.17 : w - c0, ara = c1 - c0;
+  const c0 = konusan ? w * 0.28 + h * 0.225 : w * 0.5 - Math.min(w * 0.5, tam * en * n * 0.62) + tam * en * 0.5, c1 = konusan ? w - tam * (ot ? 0.212 : 0.17) : w - c0, ara = c1 - c0;
   const s = Math.min(tam, n > 1 ? Math.max(tam * 0.74, (ara / (n - 1)) / en) : tam);
   return ids.map((id, i) => {
     const q = n === 1 ? (konusan ? 0.72 : 0.5) : konusan && n === 2 ? 0.24 + i * 0.72 : i / (n - 1), L = look(id) || {}, cocuk = L.age && L.age < 13 ? 0.72 : 1;

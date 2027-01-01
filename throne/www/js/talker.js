@@ -14,6 +14,7 @@ import { duzen, ceneli, suratCiz, boyunCiz } from "./surat.js";
 import { kisiYuz, sacRengi } from "./kisiyuz.js";
 import { kumasDeseni, kolSerit, motif } from "./kumasdesen.js";
 import { jest, bezCiz, onlukCiz } from "./jest.js";
+import { giydir, caprazOn, cubbeOn, KADRO } from "./giysi.js";
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); ctx.fill(); };
 const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
@@ -65,6 +66,7 @@ export const LOOKS = {
   arzuhalci:{ name: _t("Köylü"), skin: "#b87e56", robe: "#6a5236", trim: "#8a6a3a", inner: "#d8c8a8", hat: "kulah", cap: "#b8a47c", egik: 0.2, hh: 0.84, beard: "#6a5a4a", beardLen: 0.6, age: 52 },
   sen: SEN,   // oyuncu: seçilen şehzadenin yüzü ve üstündeki kaftan (sehzadeler.js)
 };
+for (const id in LOOKS) if (id !== "sen") KADRO[id] ? Object.assign(LOOKS[id], KADRO[id]) : giydir(id, LOOKS[id]);   // herkesin kumaşı, yakası kendinin (giysi.js)
 export const hasTalker = id => !!LOOKS[id];
 // Ruh hâli → yüz ifadesi
 export const MOOD_EXPR = { neseli: "mutlu", memnun: "gururlu", endiseli: "endiseli", dalgin: "dusunceli", sert: "sogukkanli", ofkeli: "ofkeli", uzgun: "uzgun", saskin: "saskin", supheli: "supheli" };
@@ -76,6 +78,7 @@ const TABAN = { skin: "#ecc4a2", robe: "#2f6b55", trim: "#E8C27A", inner: "#f0e4
 // o: { t, talk (0–1 konuşma), expr, dir (1 sağa bakar), look (renk değişikliği), gesture }
 export function drawTalker(ctx, x, y, s, id, o = {}) {
   const L = { ...(id === "sen" && o.look && o.look.full ? TABAN : LOOKS[id] || TABAN), ...(o.look && o.look.robe ? { robe: o.look.robe, trim: o.look.trim || (LOOKS[id] || {}).trim } : {}), ...(o.look && o.look.full ? o.look : {}) };
+  if (id !== "sen" && o.look && o.look.full) giydir(typeof id === "string" ? id : (id && id.ad) || "", L, o.look);   // kumaşı, yakası seçilmemiş kişi işine göre giyinir (giysi.js)
   if (L.yaka && L.yaka !== "kurk" && L.yaka !== "kakum") L.fur = null;   // kürk yaka yalnız kürklü kaftanda
   // Osmanlı hanımları: saç ve kulak görünmez; hepsi başörtülü, hotozlular mücevherli hotozla
   if (L.woman && L.hat !== "yasmak") { if (L.hat === "hotoz") { L.jewel = true; L.scarf = L.scarf || "#f6efe2"; } else L.cap = false; L.hat = "yasmak"; }
@@ -120,7 +123,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   const EL = o.eller || [], ozel = k => EL[k < 0 ? 0 : 1];
   const el = (k, wx, wy, pose) => { const q = ozel(k), jq = !q && J.eller && J.eller[k < 0 ? 0 : 1]; let dx = q ? q[2] * s : k * (G.jx + s * 0.026), dy = q ? q[3] * s : -s * 0.012, don = q ? q[5] : 0; if (q) { wx = q[0] * s; wy = q[1] * s; pose = q[4] || "open"; }
     if (jq) { const e = jq.e; wx += (jq.w[0] * s - wx) * e; wy += (jq.w[1] * s - wy) * e; dx += (jq.d[0] * s - dx) * e; dy += (jq.d[1] * s - dy) * e; don = (jq.don || 0) * e; if (e > 0.35) pose = jq.poz; if (J.bez && e > 0.12) { const n = Math.hypot(wx - dx, wy - dy) || 1; bezCiz(ctx, J.bez, wx + (wx - dx) / n * jq.boy * s, wy + (wy - dy) / n * jq.boy * s, s, e, t); } }   // jest: el o anki yerinden duruşa geçer
-    kol(ctx, [k * G.jx, G.jy, dx, dy, wx, wy], [G.r, s * 0.056, s * 0.056], { fill, line, lw: lw * 0.8, trim: L.trim, fuse: G.yol, fuseR: 1.12, alt: false, yen: L.yaka === "kol" ? L.yen : null, kolcak: L.yaka === "kol" ? "#5a3420" : null, hand: { skin: L.skin, len: s * 0.175, pose, side: -k, don } }); };
+    kol(ctx, [k * G.jx, G.jy, dx, dy, wx, wy], [G.r, s * 0.056, s * 0.056], { fill, line, lw: lw * 0.8, trim: L.trim, fuse: G.yol, fuseR: 1.12, alt: false, yen: L.yaka === "kol" ? L.yen : null, kolcak: L.yaka === "kol" && L.kolcak !== false ? "#5a3420" : null, hand: { skin: L.skin, len: s * 0.175, pose, side: -k, don } }); };
   el(-1, -G.jx * 0.9, s * 0.26, "rest");
   el(1, G.jx * 0.95 + (sh * (0.62 + 0.16 * a) - G.jx * 0.95) * gg, s * 0.26 - s * (0.26 + 0.15 + 0.08 * a) * gg, gg > 0.3 ? "open" : "rest");
   const jk = k => J.eller && J.eller[k < 0 ? 0 : 1] && J.eller[k < 0 ? 0 : 1].e > 0.02;   // jestteki kolun kumaşı düz kalır
@@ -164,17 +167,22 @@ function bustBody(ctx, s, sh, top, L, G, fill, line, lw) {
   G.yol(); ctx.strokeStyle = line; ctx.lineWidth = lw * 1.6; ctx.stroke(); ctx.fillStyle = fill; ctx.fill();
   ctx.save(); G.yol(); ctx.clip();
   const st = s * 0.095;
-  if (L.des) kumasDeseni(ctx, L.des, [-jx, top + s * 0.02, jx, s * 0.02], st, s * DES_B, L.trim, px => Math.abs(px) < sh * (L.yaka === "dik" ? 0.52 : 0.42) || (L.des !== "cizgi" && L.des !== "serit" && Math.abs(px) > jx - G.r * 0.9));
+  if (L.des) kumasDeseni(ctx, L.des, [-jx, top + s * 0.02, jx, s * 0.02], st, s * DES_B, L.trim, px => Math.abs(px) < sh * (L.yaka === "dik" ? 0.52 : L.yaka === "capraz" ? 0 : L.yaka === "cubbe" ? 0.66 : 0.42) || (L.des !== "cizgi" && L.des !== "serit" && Math.abs(px) > jx - G.r * 0.9));
   else if (!L.mail) for (let yy = top + s * 0.11, row = 0; yy < 0; yy += st, row++) for (let xx = -jx; xx < jx; xx += st) { const px = xx + (row % 2 ? st / 2 : 0); if (Math.abs(px) > sh * 0.42 && Math.abs(px) < jx - G.r * 0.9) cintemani(ctx, px, yy, s); }
   // iç entari: boyundan aşağı hafifçe genişleyen şerit; zırhlıda zincir örgü
   if (L.yaka === "dik") { ctx.restore(); caprast(ctx, s, sh, top, L, lw); return; }
+  if (L.yaka === "capraz") { caprazOn(ctx, s, sh, top, L, line, lw); ctx.restore(); return; }
   const iw = sh * (L.mail ? 0.45 : 0.22), ib = sh * (L.mail ? 0.55 : 0.3), inner = L.inner || "#efe3c8";
   ctx.beginPath(); ctx.moveTo(-iw, top - s * 0.012); ctx.lineTo(-ib, s * 0.02); ctx.lineTo(ib, s * 0.02); ctx.lineTo(iw, top - s * 0.012); ctx.closePath();
   ctx.fillStyle = inner; ctx.fill(); ctx.strokeStyle = dk(inner, 0.8); ctx.lineWidth = lw * 0.7; ctx.stroke();
   if (L.mail) { ctx.strokeStyle = dk("#9aa0a8", 0.7); ctx.lineWidth = 1; for (let yy = top + s * 0.02; yy < 0; yy += s * 0.025) { ctx.beginPath(); for (let xx = -ib; xx < ib; xx += s * 0.025) { ctx.moveTo(xx + s * 0.008, yy); ctx.arc(xx, yy, s * 0.008, 0, Math.PI); } ctx.stroke(); } }
+  if (L.yaka === "cubbe") cubbeOn(ctx, s, sh, top, L, line, lw);
   ctx.restore();
   for (const k of [-1, 1]) { ctx.strokeStyle = dk(L.trim, 0.62); ctx.lineWidth = s * 0.02; ctx.beginPath(); ctx.moveTo(k * iw * 1.15, top - s * 0.008); ctx.lineTo(k * ib * 1.17, s * 0.02); ctx.stroke(); ctx.strokeStyle = L.trim; ctx.lineWidth = s * 0.014; ctx.stroke(); }
-  if (!L.mail) for (let i = 0; i < 6; i++) { const yy = top + s * (0.07 + i * 0.065); if (yy > -s * 0.01) break;
+  if (L.dugme === "bag") {   // iki çift kaytan bağ
+    ctx.lineCap = "round"; for (const u of [0.09, 0.24]) { const yy = top + s * u; ctx.strokeStyle = dk(L.trim, 0.72); ctx.lineWidth = s * 0.0075; ctx.beginPath(); ctx.moveTo(-ib * 0.9, yy - s * 0.01); ctx.quadraticCurveTo(0, yy + s * 0.014, ib * 0.9, yy - s * 0.01); ctx.moveTo(0, yy); ctx.quadraticCurveTo(-s * 0.014, yy + s * 0.02, -s * 0.012, yy + s * 0.044); ctx.moveTo(0, yy); ctx.quadraticCurveTo(s * 0.012, yy + s * 0.018, s * 0.016, yy + s * 0.038); ctx.stroke(); E(ctx, L.trim, 0, yy, s * 0.008, s * 0.007); } }
+  else if (L.dugme === "top") for (let i = 0; i < 8; i++) { const yy = top + s * (0.05 + i * 0.048); if (yy > -s * 0.01) break; E(ctx, dk(L.trim, 0.6), 0, yy + s * 0.001, s * 0.009, s * 0.009); E(ctx, dk(L.trim, 1.06), -s * 0.001, yy - s * 0.001, s * 0.0068, s * 0.0068); }
+  else if (!L.mail) for (let i = 0; i < 6; i++) { const yy = top + s * (0.07 + i * 0.065); if (yy > -s * 0.01) break;
     ctx.strokeStyle = dk(L.trim, 0.75); ctx.lineWidth = s * 0.005; ctx.beginPath(); ctx.moveTo(-s * 0.026, yy); ctx.lineTo(s * 0.026, yy); ctx.stroke();
     E(ctx, dk(L.trim, 0.62), 0, yy + s * 0.001, s * 0.012, s * 0.012); E(ctx, L.trim, -s * 0.001, yy - s * 0.001, s * 0.009, s * 0.009); }
 }
@@ -193,7 +201,7 @@ function hat(ctx, x, y, r, L, t, don) {
 export function nameTag(ctx, x, y, name, fs, alt) {
   const yazi = `600 ${fs}px "Cormorant Garamond", Georgia, serif`, ince = `italic 500 ${Math.max(11, fs * 0.82)}px "Cormorant Garamond", Georgia, serif`;
   ctx.font = yazi; let tw = ctx.measureText(name).width; if (alt) { ctx.font = ince; tw = Math.max(tw, ctx.measureText(alt).width); }
-  const b = fs * (alt ? 2.5 : 1.6); tw += fs * 1.4; if (alt) y -= fs * 0.9; const tx = x - tw / 2;
+  const b = fs * (alt ? 2.5 : 1.6); tw += fs * 1.4; if (alt) y -= fs * 0.9; const m = ctx.getTransform(), sag = (ctx.canvas.width - m.e) / m.a - 3, sol = -m.e / m.a + 3; if (m.a > 0 && tw < sag - sol) x = Math.max(sol + tw / 2, Math.min(sag - tw / 2, x)); const tx = x - tw / 2;   // ad resmin kenarında kesilmez
   ctx.fillStyle = "rgba(18,4,7,.86)"; ctx.fillRect(tx, y, tw, b);
   ctx.strokeStyle = "rgba(232,194,122,.7)"; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, y + 0.5, tw - 1, b - 1);
   ctx.fillStyle = "#F4E7CC"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = yazi; ctx.fillText(name, x, y + fs * 0.8);

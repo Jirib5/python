@@ -108,7 +108,7 @@ function kisiCiz(ctx, x, y, s, o) {
   const pose = (sx, a, b, m = 1) => { const ex = sx + Math.sin(a) * LU * m, ey = SY + Math.cos(a) * LU, f = a + Math.max(0, b); return [ex, ey, ex + Math.sin(f) * LF * m, ey + Math.cos(f) * LF]; };
   const reach = (sx, q, side) => { let x = q[0] * s, y = q[1] * s; if (egil) { const c = Math.cos(egil), n = Math.sin(egil), Y = y - wy; [x, y] = [x * c + Y * n, Y * c - x * n + wy]; } return dirsek(sx, SY, x, y, LU, LF, side); };
   const arm = (sx, e, p, far, side) => kol(ctx, [sx, SY, ...e], [s * 0.046, s * 0.036, s * 0.032], { fill: kolR ? (far ? shadeHex(kolR, 0.76) : kolR) : far ? shadeHex(robe, 0.76) : fill, line: kolR ? shadeHex(kolR, 0.55) : line, lw, trim: o.trim && detail ? (far ? shadeHex(o.trim, 0.8) : o.trim) : null, fuse: far ? null : gogus, shade: detail,
-    yen: o.yaka === "kol" && o.yen ? (far ? shadeHex(o.yen, 0.82) : o.yen) : null, kolcak: o.yaka === "kol" && detail ? "#5a3420" : null, des: o.des && s >= 110 ? o.des : null, desR: far ? shadeHex(o.trim || "#e8c27a", 0.8) : o.trim,
+    yen: o.yaka === "kol" && o.yen ? (far ? shadeHex(o.yen, 0.82) : o.yen) : null, kolcak: o.yaka === "kol" && detail && o.kolcak !== false ? "#5a3420" : null, des: o.des && s >= 110 && !/^(cizgi|serit|yok)$/.test(o.des) ? o.des : null, desR: far ? shadeHex(o.trim || "#e8c27a", 0.8) : o.trim,
     hand: { skin: far ? shadeHex(skin, 0.86) : skin, len: s * 0.1, pose: p, side, simple: !detail } });
   const kolR = o.kilik === "cubbe" || o.kilik === "ferace" ? o.ustRenk : o.kilik === "yelek" ? shadeHex(inner, 0.94) : null;   // cübbenin kolu üstlüğün renginde; yeleğin altından gömlek kolu çıkar
   // iki kolun duruşu

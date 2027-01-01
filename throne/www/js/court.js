@@ -1,5 +1,6 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
+import { giydir } from "./giysi.js";
 import { zehirSahne } from "./zehir.js";
 import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
 import { kendiYaz } from "./huysoz.js";
@@ -81,7 +82,7 @@ const KIYAFET = {
 const kiyafet = id => KIYAFET[id] || (KIYAFET[id] = (h => { const s = (k, L) => L[(h >>> k) % L.length]; const H = s(1, ["selimi", "mucevveze", "kavuk", "kallavi"]), y = s(5, ["kurk", "dik", null, "kakum"]), r = s(9, ["#a8323c", "#2a4a6a", "#2f5a46", "#6a3a7a", "#8a5a1c"]);
   return { hat: H, cap: r, top: r, des: s(12, ["nar", "bulut", "kaplan", "lale", "yaprak", "hilal", "nokta"]), ...(y === "kurk" ? { yaka: y } : y === "kakum" ? { yaka: y, fur: "#efe8da" } : { yaka: y || undefined, fur: null }), skin: s(16, ["#ecc4a2", "#dcae8c", "#cf9a74", "#b98258", "#e2b492"]), eye: s(19, ["#4a2c18", "#3a2212", "#5a7a3a", "#4a7aa0", "#6a4a22"]) }; })([...id].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)));
 // sorguç yalnız hanedanındır: görünüşünde açıkça yazmayan kimsenin sarığına konmaz
-export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : { ...b, plume: null }; };
+export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : giydir(id, { ...b, plume: null }); };
 const bakis = id => {
   if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];

@@ -1,3 +1,4 @@
+import { giydir } from "./giysi.js";
 // Adı olmayan konuşanın yüzü (2.5.2): köylü, çavuş, tüccar, yaşlı kadın… işine ve yaşına göre çizilir; aynı ad hep aynı yüzü alır.
 // Eskiden onların sözü, önde duran başka birinin (çoğu kez babanın) yüzünün yanında çıkıyordu. Adı kimdir.js bulur, scenes.js çizer.
 const TEN = ["#dcae8c", "#d2a07a", "#c8946a", "#b9805a"], YANIK = ["#c48a62", "#b87e56", "#a86e48", "#bc8660"], KIR = ["#6a5236", "#5a4a34", "#7a6a4a", "#4a4a38", "#5a3a34", "#3e4e56"], SAKAL = ["#2a1a10", "#4a3422", "#5a4a3a", "#3a2414", "#6e3e1e", "#1a120c"], GOZ = ["#4a3020", "#3a2a1a", "#5a6238", "#4a6272"];
@@ -52,5 +53,5 @@ export function yabYuz(ad) {
   if (/yaşlı|ihtiyar|koca |nine|dede|\bold\b|elder|white-bearded/.test(k)) { L.age = 68; if (!L.woman && L.beardLen) { L.beard = "#e6e1d8"; L.beardLen = Math.max(1, L.beardLen); } }
   else if (/genç|young/.test(k)) { L.age = 20; if (L.beardLen) L.beardLen = 0.08; }
   else if (/kız|girl|maid|cariye/.test(k)) L.age = 17; else if (/çıra[kğ]|apprentice|butcher's boy/.test(k)) L.age = 15; else if (/küçük|small|little/.test(k)) L.age = 9;
-  onbellek.set(ad, L); return L;
+  onbellek.set(ad, giydir(ad, L)); return L;
 }
