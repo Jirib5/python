@@ -83,7 +83,7 @@
 - **Yeni devrin sahneleri:** 1660'tan sonra 102 yeni sahne (`cag3.js`): matbaa, tulumba ocağı, çiçek aşısı, Paris elçisi, saatçiler, seyyahın on cildi gibi birkaç yıla yayılan 6 hikâye ve lale, kahve, kalyon, çini, kuyruklu yıldız üstüne tek tek sahneler. Her biri bir kez gelir; 23 yeni yüz.
 - **Eski sahnelerin yeni yüzleri:** bayramlaşma, ulufe, selamlık, zimmet, kafes, yılbaşı ve makam seçimleri için yeni anlatılar (`yuzler3.js`). İkinci yüzyılda törenler seyrekleşir, yılın niyeti üç yılda bir sorulur.
 - **Olaylar aniden gelir:** Bugün ekranındaki "vaktinde git" listesi kalktı. Baban divana çağırınca, bilmececi, derviş ya da cirit gelince ekrana o an düşer (`davet.js`).
-- **Saray çizimi:** şehzade sarayı, başlık resmi ve padişah sarayının yapıları fotoğraf gibi değil, 16. yüzyıl minyatürü gibi düz çizilir (`sarayminy.js`, `acilisciz.js`, `sarayart.js`).
+- **Saray çizimi:** şehzade sarayı (`sarayplan.js`), giriş ekranı (`acilisciz.js`) ve padişah sarayı (`avlu.js`, `yapiart.js`) aynı yapı takımıyla çizilir (`yapikit.js`, `mimari.js`): oranlar, ışık ve gölge gerçekçi, renkler oyunun renkleri.
 - **Açılış yazısı** baştan yazıldı.
 
 ## 2.66.1: Fetih hedefi olan yılda açılmayan sayfa düzeldi

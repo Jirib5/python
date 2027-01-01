@@ -207,7 +207,7 @@ const DUR_NK = [[-0.14, -0.18], [-0.02, -0.268], [0.09, -0.345], [0.17, -0.39], 
 export function flatHorse(ctx, x, y, s, t, o = {}) {
   const coat = o.coat || "#ece6da", line = dk(coat, 0.62), mane = o.mane || "#8a8274", C = cinsOf(o.cins), SK = C.seki || [0, 0, 0, 0], ky = C.ky;
   ctx.save(); ctx.translate(x, y); ctx.scale((o.dir || 1) * C.en, C.yk);
-  E(ctx, "rgba(0,0,0,.2)", 0, 0, s * 0.56, s * 0.045);
+  if (o.golge !== false) E(ctx, "rgba(0,0,0,.2)", 0, 0, s * 0.56, s * 0.045);
   const breathe = Math.sin(t * 1.6) * 0.006, yur = o.walk ? (o.walk === true ? 1 : o.walk) : 0, ph = o.faz != null ? o.faz * TAU : t * 4.4 * (yur || 1);   // faz: kaçıncı adım (yolu 0.484·s); hızı değişen at bunu yoldan hesaplar, ayağı kaymaz
   const fill = (col, pts, stroke = line) => { ctx.fillStyle = col; smoothPath(ctx, pts, s); ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, s * 0.004); ctx.lineJoin = "round"; ctx.stroke(); } };
   const stroke = (col, pts, w) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * w); ctx.lineCap = "round"; smoothPath(ctx, pts, s, false); ctx.stroke(); };

@@ -77,7 +77,7 @@ import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace, golgeMi } from "./map.js";
-import { acilisCiz } from "./acilisciz.js";
+import { acilisAc } from "./acilisciz.js";
 import { paint } from "./art.js";
 import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
@@ -485,10 +485,9 @@ function updateAmbient() {
 }
 
 // ---------- başlık ekranı
-let titleBg = 0;
 function drawTitle() {
   if ($("title").hidden) return;
-  paint($("title-bg"), (ctx, w, h) => acilisCiz(ctx, w, h));
+  acilisAc($("title-bg"), () => !$("title").hidden);
 }
 function showTitle() {
   halSec();

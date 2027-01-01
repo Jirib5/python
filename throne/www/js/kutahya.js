@@ -10,18 +10,22 @@ import { ev } from "./evler.js";
 import { cami } from "./cami.js";
 
 export const mevsimAdi = () => SEAS.snowy ? "kis" : SEAS.bloom > 0.3 ? "bahar" : SEAS.bare || SEAS.fall > 0.4 ? "guz" : "yaz";
+// sırttan inen burunlar: bir yüzü gölgede (a), öbürü aydınlık (b)
+export function burun(c, f, n, x0, x1, boy, T, a, b, guc = 1) {
+  for (let i = 0; i < n; i++) for (const [d, r, k] of [[1, a, guc], [-1, b, 0.7 * guc]]) { const z = i * 7 + d * 3 + T, x = x0 + (i + rs(z * 3)) * (x1 - x0) / n, v = f(x) + boy * 0.004, h = boy * (0.1 + rs(z * 7) * 0.24), w = h * (0.25 + rs(z * 5) * 0.95), e = 0.1 + rs(z * 11) * 0.5, q = c.createLinearGradient(0, v, 0, v + h); q.addColorStop(0, `rgba(${r},${(0.08 + rs(z) * 0.1) * k})`); q.addColorStop(1, `rgba(${r},0)`); c.fillStyle = q; c.beginPath(); c.moveTo(x, v); c.bezierCurveTo(x + d * w * 0.3, v + h * 0.3, x + d * w * 0.9, v + h * 0.36, x + d * w, v + h); c.lineTo(x + d * w * e, v + h); c.bezierCurveTo(x + d * w * e * 0.9, v + h * 0.6, x + d * w * e * 0.3, v + h * 0.4, x, v); c.fill(); }
+}
 // x0, x1 yatay sınırlar · y: öndeki evlerin yere bastığı çizgi · tepe: dağın üst çizgisi · ev: öndeki evin eni · sira: ev sırası · cami: Ulu Cami'nin x'i · s: mevsim
 // cam: yanabilecek pencereler buraya yazılır [x, y, w, h, k]; öne gelen ev arkadakinin penceresini siler
 export function kasaba(c, o, cam = []) {
   const { x0, x1, y, tepe, ev: E, sira, cami: cx, s } = o, kar = s === "kis", mv = mvs(s), boy = y - tepe, R = KIR[s], T = o.toh || 1;
   const d1 = x => y - boy * (0.82 + 0.11 * Math.sin(x * 0.0052 + T) + 0.05 * Math.sin(x * 0.0171 + 2 * T) + 0.018 * Math.sin(x * 0.049)), d2 = x => y - boy * (0.62 + 0.08 * Math.sin(x * 0.0079 + 3.4 * T) + 0.04 * Math.sin(x * 0.022 + 1) + 0.014 * Math.sin(x * 0.063));
-  const yam = x => y - boy * (0.46 + 0.045 * Math.sin(x * 0.0068 + T) + 0.018 * Math.sin(x * 0.021)), et = (f, n, a, b) => {   // sırttan inen burunlar: bir yüzü gölgede, öbürü aydınlık
-    for (let i = 0; i < n; i++) for (const [d, r, k] of [[1, a, 1], [-1, b, 0.7]]) { const z = i * 7 + d * 3 + T, x = x0 + (i + rs(z * 3)) * (x1 - x0) / n, v = f(x) + boy * 0.004, h = boy * (0.1 + rs(z * 7) * 0.24), w = h * (0.25 + rs(z * 5) * 0.95), e = 0.1 + rs(z * 11) * 0.5, q = c.createLinearGradient(0, v, 0, v + h); q.addColorStop(0, `rgba(${r},${(0.08 + rs(z) * 0.1) * k})`); q.addColorStop(1, `rgba(${r},0)`); c.fillStyle = q; c.beginPath(); c.moveTo(x, v); c.bezierCurveTo(x + d * w * 0.3, v + h * 0.3, x + d * w * 0.9, v + h * 0.36, x + d * w, v + h); c.lineTo(x + d * w * e, v + h); c.bezierCurveTo(x + d * w * e * 0.9, v + h * 0.6, x + d * w * e * 0.3, v + h * 0.4, x, v); c.fill(); } };
+  const yam = x => y - boy * (0.46 + 0.045 * Math.sin(x * 0.0068 + T) + 0.018 * Math.sin(x * 0.021)), et = (f, n, a, b) => burun(c, f, n, x0, x1, boy, T, a, b);
   // dağ: geniş, basık iki sırt; dere yatakları koyu, sırtlar aydınlık; eteği pusla ovaya karışır
   sirt(c, d1, x0, x1, y, dusey(c, tepe, y, kat(R.uzak, "#7f90a8", 0.4), acik(R.uzak, 0.36))); et(d1, Math.round((x1 - x0) / (boy * 0.17)), "52,64,92", "255,250,232");
   sirt(c, d2, x0, x1, y, dusey(c, y - boy * 0.72, y, kat(R.uzak, R.orta, 0.55), acik(R.orta, 0.24))); et(d2, Math.round((x1 - x0) / (boy * 0.15)), "44,60,48", "255,250,226");
   for (let i = 0, n = Math.round((x1 - x0) / (boy * 0.035)); i < n; i++) { const x = x0 + rs(i * 3 + 9) * (x1 - x0), k = Math.sin(x * 0.03 + T) + Math.sin(x * 0.011); if (k < 0.1) continue; const v = d2(x) + boy * (0.03 + rs(i * 7) * 0.2), r = boy * (0.008 + rs(i) * 0.01); oval(c, kar ? "rgba(150,168,184,.6)" : s === "guz" ? "rgba(112,98,56,.45)" : "rgba(66,96,62,.45)", x, v, r * 1.2, r); }   // çam korulukları
   kut(c, dusey(c, y - boy * 0.66, y - boy * 0.36, `rgba(${R.pus},0)`, `rgba(${R.pus},.42)`), x0, y - boy * 0.66, x1 - x0, boy * 0.3 + 1);
+  if (o.ara) o.ara(c);   // dağla yamacın arasına girecek şey (giriş ekranında kale tepesi)
   // yamaç: arkadan öne sıra sıra evler, aralarda bahçe duvarı, selvi, çınar
   sirt(c, yam, x0, x1, y + 6, dusey(c, y - boy * 0.52, y, kat(R.cayir[0], R.uzak, 0.42), kat(R.cayir[1], R.toprak[0], 0.3)));
   const ort = (a, b, u, v) => { for (let i = cam.length - 1; i >= 0; i--) { const p = cam[i]; if (p[0] + p[2] > a && p[0] < b && p[1] + p[3] > u && p[1] < v) cam.splice(i, 1); } };

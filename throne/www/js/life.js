@@ -60,7 +60,7 @@ function kisiCiz(ctx, x, y, s, o) {
   const t = o.t || 0, robe = o.robe || "#5a3a2a", skin = o.skin || "#d9a882", sd = o.seed || 0, line = shadeHex(robe, 0.55);
   const inner = o.inner || "#efe3c8", detail = s >= 46;
   ctx.save(); ctx.translate(x, y); ctx.scale((o.dir || 1) * (o.gen || 1), 1); ctx.lineCap = "round"; ctx.lineJoin = "round";
-  E(ctx, "rgba(0,0,0,.22)", 0, 0, s * 0.2, s * 0.035);
+  if (o.golge !== false) E(ctx, "rgba(0,0,0,.22)", 0, 0, s * 0.2, s * 0.035);
   const amp = o.amp ?? 1, moving = o.act === "walk" || o.act === "carry", W = moving ? 0.86 : 1;
   // o.say: true konuşuyor, false dinliyor (balonla eşzamanlı); yoksa act "talk" kendi temposunda konuşur
   const talking = o.say ?? (o.act === "talk" && Math.sin(t * 0.9 + sd) > 0), listening = o.say === false;
