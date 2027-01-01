@@ -65,7 +65,7 @@ export function sulhAc(g, c, teklif) {
     const de = m => { if (soz.textContent === m) return; soz.textContent = m; sozSon = performance.now() + agizSure(m); };
     const kapan = r => { if (cur !== me) return; sulhKapat(); ver(r); };
     const yaz = s => {
-      if (!st) yuz = sulhYuz(K); de(s || (sulhTop(K.S) === 0 && !Object.values(K.S).some(Boolean) ? _t("Efendim sulh diliyor. Şartın nedir?") : SOZ[yuz]));
+      if (!st) yuz = sulhYuz(K); de(s || (sulhTop(K.S) === 0 && !Object.values(K.S).some(Boolean) ? _t("Efendim barış diliyor. Şartın nedir?") : SOZ[yuz]));
       for (const d of D) { const b = kok.querySelector(`[data-k="${d[0]}"]`), n = K.S[d[0]] || 0; b.classList.toggle("on", n > 0); b.setAttribute("aria-pressed", n > 0); b.querySelector("small").textContent = d[3]() + (EN[d[0]] > 1 && n ? " ·" + "●".repeat(n) : ""); }
       const h = kok.querySelector('[data-k="hediye"]'), a = kok.querySelector('[data-k="altin"]'); h.disabled = !!K.S.altin || g.c[g.player].gold < K.ver; a.disabled = !!K.S.hediye;
     };
@@ -75,7 +75,7 @@ export function sulhAc(g, c, teklif) {
       if (k === "muhur") {
         kilit = true; kok.querySelector(".sl-b").style.visibility = kok.querySelector(".sl-x").style.visibility = "hidden";
         if (sulhTop(K.S) <= K.D.lim) {
-          mt = performance.now(); yuz = "mutlu"; st = 1; de(_t("Sulh olsun.")); sound("stone"); setTimeout(() => sfx("zafer"), 350);
+          mt = performance.now(); yuz = "mutlu"; st = 1; de(_t("Barış olsun.")); sound("stone"); setTimeout(() => sfx("zafer"), 350);
           setTimeout(() => { if (cur !== me) return; delete g.court.sulh[c]; kapan({ ok: true, text: sulhYaz(g, c, { altin: (K.S.altin || 0) * K.kese, hediye: (K.S.hediye || 0) * K.ver, harac: K.S.harac ? K.harac : 0, sehir: K.S.sehir ? K.sehir : null, esir: !!K.S.esir }) }); }, azHareket() ? 1200 : 2300);
         } else {
           K.D.mum--; sound("hit"); yuz = "ofkeli"; st = 1; de(K.D.mum > 0 ? _t("Hayır! Bunu imzalayamam.") : _t("Görüşme bitti!"));

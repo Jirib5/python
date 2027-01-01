@@ -9,7 +9,7 @@ import { _t } from "./i18n.js";
 const TAU = Math.PI * 2;
 const kisi = (id, ad, skin, robe, trim, hat, cap, beard, beardLen, age, ek) => { EXTRA_LOOKS[id] = { full: true, age, skin, robe, trim, inner: "#ece0c4", hat, cap, beard, beardLen, mustache: !!beard, ...ek }; WHO_NAME[id] = ad; };
 kisi("nfirin", _t("Fırıncı ustası"), "#d9a57c", "#e8dcc0", "#a87a3a", "takke", "#ffffff", "#4a3a2c", 0.4, 46);
-kisi("ndebbag", _t("Debbağ ustası"), "#b87a50", "#6a3a22", "#c08a4a", "takke", "#c8a878", "#1c120c", 0.55, 41);
+kisi("ndebbag", _t("Derici ustası"), "#b87a50", "#6a3a22", "#c08a4a", "takke", "#c8a878", "#1c120c", 0.55, 41);
 kisi("nkuyum", _t("Kuyumcubaşı"), "#e4ba96", "#3a2a5a", "#e8c25a", "orfi", "#efe6d0", "#8a8078", 0.7, 57);
 kisi("ncini", _t("Çırak"), "#dcab84", "#2a6a86", "#e8e0cc", "takke", "#e8f0f0", null, 0, 17);
 kisi("nkayik", _t("Kayıkçı kethüdası"), "#b06f48", "#24507a", "#e0c070", "kulah", "#c83a2a", "#2a1a10", 0.2, 38);

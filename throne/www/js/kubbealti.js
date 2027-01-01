@@ -24,7 +24,7 @@ const ciz = (c, r, w, L) => { c.strokeStyle = r; c.lineWidth = w; c.lineCap = c.
 const kutu = (c, r, x, y, w, h, q) => { c.fillStyle = r; c.beginPath(); c.roundRect(x, y, w, h, q); c.fill(); };
 const isik = (c, x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
 const duygu = s => s >= 72 ? "mutlu" : s >= 48 ? "sakin" : s >= 28 ? "supheli" : "ofkeli";
-const gorev = (g, id) => g.court.sadr === id ? _t("Sadrazam") : g.court.kaptan === id ? _t("Kaptan-ı derya") : _t("Vezir");
+const gorev = (g, id) => g.court.sadr === id ? _t("Sadrazam") : g.court.kaptan === id ? _t("Kaptan Paşa") : _t("Vezir");
 const burada = g => alivePashas(g).filter(id => !armyOfPasha(g, id));
 const YUZ = {};
 function yuz(id, sad) {
@@ -131,7 +131,7 @@ export function kubbeSayfa(g) {
     <div class="al-yz" data-bl="${esc(_t("Vezirler"))}" data-bi="konus">${L.map(q => `<button type="button" class="${q === id ? "on" : ""}" data-rw="kb-sec" data-arg="${q}" aria-label="${esc(PASHAS[q].name)}"><img src="${yuz(q, C.p[q].sad)}" alt=""></button>`).join("")}</div>
     <div class="al-k" data-bl="${esc(_t("Vezirler"))}" data-bi="tac"><div class="al-b"><img src="${yuz(id, P.sad)}" alt=""><div><b>${esc(PASHAS[id].name)}</b><small>${esc(gorev(g, id))} · ${esc(_t`${pashaAge(g, id)} yaşında`)}${A ? " · " + esc(PROV[A.p].name) : ""}</small></div></div>
       <div class="al-os">${o("hediye", _t("Sadakat"), P.sad, P.sad < 30)}</div><div class="kb-b">${b("kilic", _t("Sevk"), P.sevk)}${b("divan", _t("Siyaset"), P.siyaset)}${b("gemi", _t("Deniz"), P.deniz)}</div>
-      <div class="al-ds">${d("konus", "konus", _t("Baş başa konuş"), { s: " ana", k: pasaLock(g, id) })}${d("bahsis", "kese", _t("Bahşiş"), { c, k: g.c.osm.gold < c && _t("Hazine yetmiyor.") })}${C.sadr !== id ? d("sadr", "terazi", _t("Sadrazam yap")) : ""}${C.kaptan !== id ? d("kaptan", "gemi", _t("Kaptan yap")) : ""}${gm ? d("azl", "geri", _t("Azlet")) : ""}${d("katl", "kilic", _t("Katlettir"), { s: " kb-kan" })}</div></div>
+      <div class="al-ds">${d("konus", "konus", _t("Baş başa konuş"), { s: " ana", k: pasaLock(g, id) })}${d("bahsis", "kese", _t("Bahşiş"), { c, k: g.c.osm.gold < c && _t("Hazine yetmiyor.") })}${C.sadr !== id ? d("sadr", "terazi", _t("Sadrazam yap")) : ""}${C.kaptan !== id ? d("kaptan", "gemi", _t("Kaptan yap")) : ""}${gm ? d("azl", "geri", _t("Görevden al")) : ""}${d("katl", "kilic", _t("İdam ettir"), { s: " kb-kan" })}</div></div>
     <div class="al-m" data-bl="${esc(_t("Meclis"))}" data-bi="divan">${C.plot != null ? o("kulak", _t("Fesat"), C.plot, C.plot >= 30) : ""}<div class="al-ds">${t("pad", "tac", _t("Padişah"))}${t("tas", "harita", _t("Taşra"))}${t("mec", "cami", _t("Meclis"))}${t("sar", "kapi", _t("Saray"))}</div></div></div></div>`;
 }
 window.__kb = { U, ESYA, MY };

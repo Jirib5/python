@@ -1,5 +1,5 @@
 // eserresim.js (2.71): Yapılar sayfasının resmi. Mimarbaşının dokuz eseri kendi yerinde yükselir: Edirne ovasında Selimiye, Haliç ağzında Yeni Cami, Atmeydanı'nda altı minare,
-// orman vadisinde su kemeri, çarşı yanında darüşşifa, Galata yamacında Tophane, Kasımpaşa'da tersane gözleri, Yeni Odalar, saray bahçesinin üstünde Harem.
+// orman vadisinde su kemeri, çarşı yanında şifahane, Galata yamacında Tophane, Kasımpaşa'da tersane gözleri, Yeni Odalar, saray bahçesinin üstünde Harem.
 // Ölçü 1200 × 900; göz yerden 5 m yukarıda (B). cephe(c, id, x, y, q, kar): yapının önden görünüşü; q 1: resimdeki boyu, küçük verilirse aynı yapının ağaç maketi
 import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, kirp, selvi, agac, tasDuvar, almasik, siva, kemerYol, kemerTas, kubbe, kafes, cini, yaziKusak, cati, karSer } from "./mimari.js";
 import { selatin } from "./cami.js";

@@ -25,7 +25,7 @@ export const CARSI_SHOPS = [
   { id: "attar", x: 12, w: 184 }, { id: "kuru", x: 210, w: 184 }, { id: "bezzaz", x: 408, w: 184 },
   { id: "cini", x: 606, w: 184 }, { id: "yayci", x: 804, w: 184 }, { id: "firin", x: 1002, w: 186 },
 ];
-const SHOP_SIGN = { attar: _t("ATTAR"), kuru: _t("KURUYEMİŞ"), bezzaz: _t("BEZZAZ"), cini: _t("ÇİNİCİ"), yayci: _t("YAYCI"), firin: _t("FIRIN") };
+const SHOP_SIGN = { attar: _t("ATTAR"), kuru: _t("KURUYEMİŞ"), bezzaz: _t("KUMAŞÇI"), cini: _t("ÇİNİCİ"), yayci: _t("YAYCI"), firin: _t("FIRIN") };
 
 // ============================================================ dükkânların içi: arka duvar ve bir yan duvar; raf[id](c, x0, x1, y, m, sıra)
 const RAF = {

@@ -44,7 +44,7 @@ export const BOOK_INFO = {
     _t("Gözü keskin olan, divandan önce perde arkasından dinleyip kimin gizli bir çıkarı olduğunu öğrenir."),
     _t("Divanda desteklediğin görüşün sonucu iki gün sonra haber olarak gelir: iyi, kötü ya da karışık."),
     _t("Kafesli pencereden divanı izlersen söz söyleyemezsin; ama kimse seni görmeden herkesi görürsün."),
-    _t("Arzuhal meclisi 09:00–12:00 arası selamlıkta toplanır. Adil hüküm halkı sana bağlar."),
+    _t("Dilekçe meclisi 09:00–12:00 arası selamlıkta toplanır. Adil hüküm halkı sana bağlar."),
   ] },
   kitap_fuzuli: { author: _t("Fuzuli"), color: "#b0476e", perk: _t("Taht kavgasında annenden yardım yolu +%5."), tips: [
     _t("Akşam sofrası 19:00'da annenin dairesinde kurulur. Geç kalırsan annen söylenir."),
@@ -58,8 +58,8 @@ export const BOOK_INFO = {
     _t("Atına iyi bakarsan seni yarı yolda bırakmaz: Kırat'ı ahırda tımar et."),
     _t("Hacı Ömer'in kervanı on günde bir avluya gelir ve iki gün kalır; uzak diyarların malı ve haberi onunla gelir."),
   ] },
-  kitap_ahlak: { author: _t("Kınalızade"), color: "#5e4632", perk: _t("Arzuhal meclisinde verdiğin her adil hüküm iki sayılır."), tips: [
-    _t("Selamlıktaki arzuhal meclisinde dört adil hüküm verirsen Kütahya'da \"adil şehzade\" diye anılırsın."),
+  kitap_ahlak: { author: _t("Kınalızade"), color: "#5e4632", perk: _t("Dilekçe meclisinde verdiğin her adil hüküm iki sayılır."), tips: [
+    _t("Selamlıktaki dilekçe meclisinde dört adil hüküm verirsen Kütahya'da \"adil şehzade\" diye anılırsın."),
     _t("Adil şehzade şöhreti, taht gecesinde ulemayı ve yeniçeriyi senden yana çevirir."),
     _t("İtibar adaletle ve cömertlikle büyür; geri itilen bir bahşiş itibarını düşürür."),
     _t("Hastalara geçmiş olsun demek gönülleri kazanır ve itibarını artırır."),
@@ -95,8 +95,8 @@ export const BOOK_INFO = {
     _t("Hasat ağustosta kalkar. Ambar dolu değilse kıtlık yılında ekmek pahalanır, halk huzursuzlanır."),
   ] },
   kitap_kanunname: { author: _t("Fatih Sultan Mehmed"), color: "#2a1a12", perk: _t("Taht kavgasında ulema ve abine yalvarma yolları +%4."), tips: [
-    _t("\"Nizâm-ı âlem için kardeş katli\": kanun budur. Ama kanunu ulema yorumlar; ulemayı çeviren kanunu da çevirir."),
-    _t("Divanı dinlemek ve arzuhal meclisine katılmak siyaset becerini büyütür."),
+    _t("\"Dünyanın düzeni için kardeş katli\": kanun budur. Ama kanunu ulema yorumlar; ulemayı çeviren kanunu da çevirir."),
+    _t("Divanı dinlemek ve dilekçe meclisine katılmak siyaset becerini büyütür."),
     _t("Babanın gönlünü kazan: selamlığın kapısı ona yakın olana açılır."),
   ] },
   kitap_okculuk: { author: _t("Kemankeşler"), color: "#556b2f", perk: _t("Okçulukta nişanın daha sabit, rüzgâr daha az etkili."), tips: [

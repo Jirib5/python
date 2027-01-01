@@ -242,7 +242,7 @@ export const ODA = {
       P(262, 186, 94, { robe: "#2a4a6e", hat: "kallavi", rank: "vezir", beard: "#8a4a24", beardLen: 0.8, trim: "#d9b25a", act: "talk", dir: 1, skin: "#c98f66" }); P(300, 190, 90, { robe: "#7a3a2a", hat: "sarik", beard: "#3a2a1c", beardLen: 0.5, dir: -1, el: [286, 142], trim: "#c9a24a", sade: true }); cokgen(c, "#fbf3dc", [[274, 134], [292, 132], [293, 149], [275, 151]], "#c9b48c", 0.6); c.strokeStyle = "#7a5a3a"; c.lineWidth = 0.7; c.beginPath(); c.moveTo(277, 142); c.quadraticCurveTo(284, 149, 291, 139); c.lineTo(277, 142); c.stroke(); el(c, 287, 146, 90, 3, "#dcaa84", -1);
     },
   },
-  // ---------------- Matbah-ı Âmire: davlumbazların altında taş ocaklar, kaynayan kazanlar, hazırlık sofrası
+  // ---------------- Saray Mutfağı: davlumbazların altında taş ocaklar, kaynayan kazanlar, hazırlık sofrası
   matbah: {
     dur(c, mv) {
       ic(c, { x0: 30, x1: 370, y0: 0, y1: 128, uf: 30, yer: (g, e, b) => M.tasDuvar(g, 0, 0, e, b, "#a08a68", 14, 5), yan: (g, e, b) => { M.siva(g, 0, 0, e, b, "#cdb48a", 1, 3); M.pencere(g, 30, 30, 24, 32, { mv, kepenk: false }); kut(g, "#5a3420", 8, 84, e - 16, 3); for (let i = 0; i < 5; i++) { oval(g, "#8a4a2a", 18 + i * 14, 78, 5.4); oval(g, "#c97a48", 17.4 + i * 14, 77.4, 4.4); } },
@@ -366,7 +366,7 @@ export const ODA = {
       P(140, 188, 94, { robe: "#5a2a3a", hat: "sarik", beard: "#2a1a10", beardLen: 0.5, dir: 1, trim: "#c9a24a", el: [156, 134], sade: true, skin: "#d8a47a", kilik: "cubbe", ustRenk: "#3a2030" }); kgt(161, 130, 0.2); P(92, 190, 90, { robe: "#a8925a", hat: "takke", hatColor: "#8a3a2c", beard: null, biyik: "#5a3a1c", dir: 1, act: "carry", yuk: "kufe", amp: 0, skin: "#c08a60" }); P(44, 188, 92, { robe: "#4a5a3a", hat: "sarik", beard: "#8a5a30", beardLen: 0.4, dir: 1, act: "talk", skin: "#c98f66" });
     },
   },
-  // ---------------- Bâbüssaâde: üçüncü kapı; kubbeli sundurma, ak ağalar, sırada elçi hediyeleri
+  // ---------------- Saadet Kapısı: üçüncü kapı; kubbeli sundurma, ak ağalar, sırada elçi hediyeleri
   saadet: {
     dur(c, mv) {
       const kar = mv === "kis"; M.gok(c, W, 90, mv, { toh: 9, bulut: 4 }); for (const [x, h, k] of [[20, 60, 1], [48, 48, 2], [352, 50, 3], [382, 64, 4]]) M.selvi(c, x, 78, h, mv, k); for (const x of [96, 304]) M.kubbe(c, x, 52, 20, { kasnak: 6, kar, al: 0.34 });

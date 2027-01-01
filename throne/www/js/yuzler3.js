@@ -25,11 +25,11 @@ export const DAHA3 = {
     [_t("Yolun iki yanı bu cuma sessiz: meddah kaybolmuş, herkes onu arıyor. Yine de üç kâğıt uzandı. Birini alabilirsin.")],
     [_t("Köprünün üstünde alay durdu; altından geçen kayıktan bir kâğıt, korkuluktan ikisi uzanıyor. Yalnız birine yetişirsin.")],
   ],
-  [_t("Hazineden zimmet")]: [
+  [_t("Hazineden çalınan para")]: [
     [_t("Hazineden eksilen akçe, hazinenin duvarındaki bir delikten çıkıyormuş: bir saksağan yuva yapmış, içi pırıl pırıl. Kâtipler yıllardır birbirinden şüpheleniyor."), [_t("Yuvayı say, saksağana kira bağla"), "s4 n1 y-1", _t("Kâtipler ilk kez birlikte güldü. Saksağan her ay bir akçe getiriyor; genelde Venedik parası.")]],
-    [_t("Zimmeti bulan kâtip, bulan olduğu için korkuyor. Fail amiriymiş. Defteri göğsüne bastırmış, kapıda bekliyor; amiri de on adım arkasında."), [_t("Kâtibi amirinin sandalyesine oturt"), "y-4 n2 p1", _t("Sandalye bir ay gıcırdadı. Sonra alıştı, o da.")]],
+    [_t("Çalınan parayı bulan kâtip, bulan olduğu için korkuyor. Fail amiriymiş. Defteri göğsüne bastırmış, kapıda bekliyor; amiri de on adım arkasında."), [_t("Kâtibi amirinin sandalyesine oturt"), "y-4 n2 p1", _t("Sandalye bir ay gıcırdadı. Sonra alıştı, o da.")]],
     [_t("Eksik, tek bir defterden: yüz yıl önce ölmüş bir mimarın maaşı hâlâ ödeniyor. Alan, mimarın yaptığı köprünün bekçisiymiş; parayla köprüyü onarıyormuş."), [_t("Köprünün maaşı devam etsin"), "r5 u2", _t("Defterde artık köprünün adı var. Mimarın adının altına bir çizgi çekmediler.")]],
-    [_t("Zimmete geçen para bulundu: bir kâtip kırk yılda bir servet biriktirmiş, hiç harcamamış, sandığın altına dizmiş. \"Yarın lazım olur diye,\" diyor."), [_t("Yarın geldi: hepsini hazineye"), "y-2 g4", _t("Teslim etti, omuzları düştü. İlk kez erkenden eve gitmiş.")]],
+    [_t("Çalınan para bulundu: bir kâtip kırk yılda bir servet biriktirmiş, hiç harcamamış, sandığın altına dizmiş. \"Yarın lazım olur diye,\" diyor."), [_t("Yarın geldi: hepsini hazineye"), "y-2 g4", _t("Teslim etti, omuzları düştü. İlk kez erkenden eve gitmiş.")]],
   ],
   [_t("Kafesin ardında")]: [
     [_t("Aşağıda paşalar bir haritanın başında, bir köyün yerini tartışıyor. Üçüncü bir ses araya girdi; o sesin sahibini göremiyorsun. Ne yapacaksın?")],
@@ -42,12 +42,12 @@ export const DAHA3 = {
 };
 
 export const EK3 = {
-  [_t("Kaptan-ı deryalık kime?")]: [
+  [_t("Kaptan Paşa kim olsun?")]: [
     _t("Tersanenin iskelesinde bir kaftan asılı kaldı, kimse indirmiyor. Rüzgâr kollarını dolduruyor."), _t("Reisler limanda dizilmiş, hangi gemiye bakacaklarını bilmiyorlar."), _t("Donanmanın köpeği sancak gemisinin direğinin dibinde yatıyor, kalkmıyor."),
     _t("Kürekçiler iddiaya girmiş; ekmeklerini koymuşlar. Kazanan kim olursa olsun acıkacaklar."), _t("Eski kaptanın haritasının köşesinde küçük bir not: \"Burada dinlen.\" Açık denizin ortası."), _t("Sancak gemisinin düdüğü üç gündür kendi kendine çalıyor. Rüzgâr diyorlar."),
   ],
-  [_t("Sadaret mührü kime?")]: [
-    _t("Mühür kesesiyle masada duruyor. Herkes çevresinden dolaşıyor, sanki uyuyor."), _t("Bâbıâli'nin kapısı üç gündür açık; giren var, soran yok."), _t("Kâtipler boş fermana yer bırakmış: \"Sadrazamımız ___\". Mürekkep kurudu."),
+  [_t("Sadrazamlık mührü kime?")]: [
+    _t("Mühür kesesiyle masada duruyor. Herkes çevresinden dolaşıyor, sanki uyuyor."), _t("Sadrazam konağının kapısı üç gündür açık; giren var, soran yok."), _t("Kâtipler boş fermana yer bırakmış: \"Sadrazamımız ___\". Mürekkep kurudu."),
     _t("Eski sadrazamın gözlüğü rafta kalmış. Bir vezir taktı, çabucak geri koydu."), _t("Bu sabah altı vezirin altısı da erken gelmiş. İçlerinden biri iki saat önce gelmiş, gölgede bekliyor."), _t("Sadrazamın sandalyesine bir güvercin kondu. Kimse kovalamıyor; yakışmış."),
   ],
   [_t("Kazak akınları")]: [

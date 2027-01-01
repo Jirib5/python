@@ -30,13 +30,13 @@ const LAW = {
     mo: g => { rusvet(g, -0.2); adlK(g, "esnaf", -0.2); nizam(g, 0.1); } },
   yoklama: { n: _t("Tımar yoklaması"), d: _t("Sefere gelmeyen sipahinin tımarı elinden alınır. Ordu düzelir, sipahi kırılır."), cost: 6,
     mo: g => { disip(g, 0.25); adlK(g, "asker", -0.25); } },
-  avariz: { n: _t("Avarız artırımı"), d: _t("Olağanüstü vergi her yıl alınır olur. Hazine dolar, köylü ezilir."), cost: 0,
+  avariz: { n: _t("Ek vergi artırımı"), d: _t("Olağanüstü vergi her yıl alınır olur. Hazine dolar, köylü ezilir."), cost: 0,
     mo: g => { fx.gold(g, 0.6); adlK(g, "reaya", -0.35); fx.unrest(g, 0.0015); } },
   kahve: { n: _t("Kahve yasağı"), d: _t("Kahvehaneler fitne yuvası sayılır ve kapatılır. Ulema memnun, halk kırgın."), cost: 2, need: g => g.y >= 1580,
     mo: g => { ulema(g, 0.2); adlK(g, "reaya", -0.2); adlK(g, "esnaf", -0.15); } },
   tutun: { n: _t("Tütün yasağı"), d: _t("Tütün içmek yasaklanır; içen ağır cezalandırılır. Ulema memnun, gümrük geliri azalır."), cost: 2, need: g => g.y >= 1605,
     mo: g => { ulema(g, 0.2); fx.gold(g, -0.25); adlK(g, "asker", -0.1); } },
-  sikke: { n: _t("Sikke tashihi"), d: _t("Darphane ayarı düzeltir, kırpılmış akçe toplanır. Fiyatlar yavaş yavaş iner, hazine bunu öder."), cost: 10,
+  sikke: { n: _t("Akçe düzeltme"), d: _t("Darphane ayarı düzeltir, kırpılmış akçe toplanır. Fiyatlar yavaş yavaş iner, hazine bunu öder."), cost: 10,
     mo: g => { const M = g.court.mev; if (M) { M.ayar = Math.min(1, (M.ayar ?? 1) + 0.003); if (M.fiyat > 1) M.fiyat = Math.max(1, M.fiyat - 0.003); } fx.gold(g, -0.3); } },
 };
 const LAW_MAX = 5;
@@ -74,13 +74,13 @@ function sulhScene(g, foe) {
     { t: "⚖ " + _t("Pazarlığa otur"), main: true, sulh: foe, fx: () => _t("Terazi masaya kondu. Elçi karşına oturdu.") },
     { t: _t("Beyaz barış: herkes elindekiyle kalsın"), vezir: true, chance: clamp(base + 0.3, 0.3, 0.95), fx: (g2, ok) => {
       if (!ok) return _t("Elçi \"Efendim bunu kabul etmez\" dedi. Savaş sürecek.");
-      makePeace(g2, "osm", foe); fx.unrest(g2, -0.01); return _t`${CNc(foe)} ile sulh yazıldı. Askerler evlerine dönüyor.`; } },
+      makePeace(g2, "osm", foe); fx.unrest(g2, -0.01); return _t`${CNc(foe)} ile barış yazıldı. Askerler evlerine dönüyor.`; } },
     { t: _t("Savaşa devam"), fx: () => _t("Elçi eli boş gönderildi. Ordu sefere devam edecek.") },
   ];
   return {
-    bg: "divan", t: _t`${CNc(foe)} sulh istiyor`, who: ["elci", "reisul"],
-    x: _t`Savaş uzadı. ${CNc(foe)} elçisi Babüssaade'de; sulhun şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
-    adv: [["reisul", edge > 0.15 ? _t("Padişahım, el bizde. Şimdi istenen verilir.") : edge < -0.15 ? _t("Padişahım, kış yaklaşıyor ve ordu yorgun. Az da olsa kârlı bir sulh, büyük bir bozgundan iyidir.") : _t("Terazi dengede. Çok istersek elçi kalkar, az istersek divan güler.")]],
+    bg: "divan", t: _t`${CNc(foe)} barış istiyor`, who: ["elci", "reisul"],
+    x: _t`Savaş uzadı. ${CNc(foe)} elçisi Saadet Kapısı'nda; barışın şartlarını konuşmak istiyor.` + "\n\n" + _t`Ordumuz ${Math.round(us / 1000)} bin, onlarınki ${Math.round(them / 1000)} bin.`,
+    adv: [["reisul", edge > 0.15 ? _t("Padişahım, el bizde. Şimdi istenen verilir.") : edge < -0.15 ? _t("Padişahım, kış yaklaşıyor ve ordu yorgun. Az da olsa kârlı bir barış, büyük bir bozgundan iyidir.") : _t("Terazi dengede. Çok istersek elçi kalkar, az istersek divan güler.")]],
     ch,
   };
 }
@@ -112,8 +112,8 @@ function salStart(g) {
     adv: [["hekim", _t("Padişahım, yolları kesmek ticareti kesmektir. Ama kesmezsek hastalık İstanbul'a kadar yürür.")]],
     ch: [
       { t: _t("Karantina: yolları kes, gemileri beklet"), cost: 8, main: true, fx: g2 => { K(g2).sal.kar = 1; adlK(g2, "esnaf", -3); return _t`${PN(p)} kapılarına asker kondu; gemiler kırk gün açıkta bekleyecek. Esnaf homurdanıyor.`; } },
-      { t: _t("Tabip ve ilaç gönder"), cost: 4, fx: g2 => { K(g2).sal.tab = 1; adlK(g2, "reaya", 2); return _t("Darüşşifa'dan tabipler yola çıktı. Halk padişahın kendisini unutmadığını görüyor."); } },
-      { t: _t("Takdir-i ilahi: dua edilsin"), fx: g2 => { ulema(g2, 1); return _t("Camilerde salgın duası okundu. Kervanlar yola devam ediyor."); } },
+      { t: _t("Tabip ve ilaç gönder"), cost: 4, fx: g2 => { K(g2).sal.tab = 1; adlK(g2, "reaya", 2); return _t("Şifahane'den tabipler yola çıktı. Halk padişahın kendisini unutmadığını görüyor."); } },
+      { t: _t("Allah'ın takdiri: dua edilsin"), fx: g2 => { ulema(g2, 1); return _t("Camilerde salgın duası okundu. Kervanlar yola devam ediyor."); } },
     ],
   };
 }
@@ -186,9 +186,9 @@ export function kanunAct(g, kind, id) {
   }
   if (kind === "arz") {
     const [i, a] = String(id).split("."), n = +i, A = ARZ[n];
-    if (!A || !kn.arz.includes(n)) return { err: _t("Bu arz artık masada değil.") };
+    if (!A || !kn.arz.includes(n)) return { err: _t("Bu teklif artık masada değil.") };
     (a === "y" ? A.y : A.n)(g); kn.arz = kn.arz.filter(x => x !== n);
-    return { text: a === "y" ? _t("Arz kabul edildi; ferman yazıldı.") : _t("Arz reddedildi.") };
+    return { text: a === "y" ? _t("Teklif kabul edildi; ferman yazıldı.") : _t("Teklif reddedildi.") };
   }
   if (kind === "hint") {
     if (kn.hint) return { err: _t`Donanma yolda: ${kn.hint.end - now} ay.` };

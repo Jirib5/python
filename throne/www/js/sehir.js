@@ -73,8 +73,8 @@ const SPOT = {
 
 // ---------- çarşı (GEZI, MUSA, TEFTIS, VAAZ… sırası resimdeki olaylarla aynıdır: gez0, musa0, teftis0…)
 const GEZI = [
-  _t("Arastanın iki yanında dükkânlar dizili: attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı. Fırından taze ekmek kokusu bütün çarşıyı dolduruyor; çiniciler fırından yeni çıkmış tabakları güneşe dizmiş."),
-  _t("Bir bezzaz Bursa ipeğini açıp kapatıyor, alıcı kadınlar kumaşı parmaklarıyla yokluyor. Seni görünce bir an susuyorlar, sonra fısıldaşmaya başlıyorlar."),
+  _t("Arastanın iki yanında dükkânlar dizili: attar, kuruyemişçi, kumaşçı, çinici, yaycı, fırıncı. Fırından taze ekmek kokusu bütün çarşıyı dolduruyor; çiniciler fırından yeni çıkmış tabakları güneşe dizmiş."),
+  _t("Bir kumaşçı Bursa ipeğini açıp kapatıyor, alıcı kadınlar kumaşı parmaklarıyla yokluyor. Seni görünce bir an susuyorlar, sonra fısıldaşmaya başlıyorlar."),
   _t("Çiniciler sokağında çamur, sır ve odun kokusu var. Bir usta fırçasını mavi boyaya batırıp tabağa tek hamlede bir lale çiziyor. Çırağı nefesini tutmuş seyrediyor."),
   _t("Bakırcılar çarşısında bir usta kazanın dibini döverken bir yandan şarkı söylüyor; çekiç şarkının usulüne uyuyor. Kalaycı çırakları tencereleri ateşte döndürüyor."),
   _t("Bir köylü eşeğine yüklediği üzümleri satmaya çalışıyor; pazarlık uzadıkça fiyat düşüyor, köylünün yüzü asılıyor. Sonunda bir kadın hepsini alıyor."),
@@ -92,7 +92,7 @@ const MUSA = [
 const DUKKAN = {
   attar: { name: _t("Attar Musa'nın dükkânı"), who: _t("Attar Musa"), hi: _t("Musa kantarını siliyor: \"Hind'den, Seylan'dan, Sakız'dan… Yemeğe bir tutam katın, şehzadem; işiniz açılır.\"") },
   kuru: { name: _t("Kuruyemişçi Halil"), who: _t("Halil"), hi: _t("Halil avucuna fıstık dolduruyor: \"Tadına bakın! Mutfağa götürün, Hüseyin Usta bununla iki tepsi çıkarır.\"") },
-  bezzaz: { name: _t("Bezzaz İsmail"), who: _t("Bezzaz İsmail"), hi: _t("İsmail bir topu açıp ışığa tutuyor: \"Hind muslini, Tebriz atlası, Venedik kadifesi… Hepsi kervanla geldi.\"") },
+  bezzaz: { name: _t("Kumaşçı İsmail"), who: _t("Kumaşçı İsmail"), hi: _t("İsmail bir topu açıp ışığa tutuyor: \"Hind muslini, Tebriz atlası, Venedik kadifesi… Hepsi kervanla geldi.\"") },
   cini: { name: _t("Çinici Mehmed Usta"), who: _t("Mehmed Usta"), hi: _t("Usta fırından yeni çıkan bir kâseyi gösteriyor: \"Firuzesi Kütahya'nın, laleleri benim elimden.\"") },
   yayci: { name: _t("Yaycı Ahmed Usta"), who: _t("Ahmed Usta"), hi: _t("Usta bir yayı kurup kirişini çekiyor: \"Okçunun ne lazımsa burada, şehzadem.\"") },
   firin: { name: _t("Fırıncı Kara Hasan"), who: _t("Kara Hasan"), hi: _t("Hasan küreği fırından çekiyor; sıcak ekmek kokusu sokağa yayılıyor: \"Buyurun, yeni çıktı!\"") },
@@ -116,16 +116,16 @@ const TEFTIS = [
       { text: _t("\"Narh narhtır. Fazlasını geri versin.\""), tr: { siyasi: .3 }, it: 1,
         res: _t("Kasap söylene söylene parayı geri sayıyor. Alıcı sana dua ediyor. Muhtesip defterine bir not düşüyor: \"Bir daha olursa dükkânı mühürlenir.\"") },
       { text: _t("\"Haklı olabilir. Narhı kadıya yeniden sordurun.\""), tr: { zeka: .2, sosyal: .2 }, it: 0,
-        res: _t("Kasaplar birbirine bakıyor; kimse bir şehzadenin bunu söylemesini beklemiyordu. Muhtesip \"Kadı efendiye arz ederim,\" diyor. Alıcı memnun değil ama susuyor.") },
+        res: _t("Kasaplar birbirine bakıyor; kimse bir şehzadenin bunu söylemesini beklemiyordu. Muhtesip \"Kadı efendiye bildiririm,\" diyor. Alıcı memnun değil ama susuyor.") },
       { text: _t("\"Bu adam kâtibe dil uzattı. Sopa atılsın.\""), tr: { cesaret: .2, siyasi: .1 }, it: 1, cruel: 1,
         res: _t("Kasabı yere yatırıp ayak tabanına sopa atıyorlar. Çarşı susuyor. Muhtesip bile yüzünü buruşturuyor: \"Ağır oldu, şehzadem.\" Akşama kadar kimse senin önünde yüksek sesle konuşmuyor.") },
     ] },
-  { q: _t("Bir bezzazın dükkânında muhtesip kumaşı arşınla ölçüyor: top, söylenenden iki arşın kısa. Bezzaz yemin ediyor: \"Bursa'dan böyle geldi, ağam! Ben de aldatıldım!\" Elinde bir tüccar mektubu var."),
+  { q: _t("Bir kumaşçının dükkânında muhtesip kumaşı arşınla ölçüyor: top, söylenenden iki arşın kısa. Kumaşçı yemin ediyor: \"Bursa'dan böyle geldi, ağam! Ben de aldatıldım!\" Elinde bir tüccar mektubu var."),
     a: [
       { text: _t("\"Mektubu görelim.\""), tr: { gozlem: .25, zeka: .15 }, it: 1,
-        res: _t("Mektubu okuyorsun: Bursalı tüccar kırk arşın yazmış, mühürlemiş. Bezzaz doğru söylüyor. Muhtesip kadıya Bursa'ya bir yazı yazdıracak. Bezzaz sana dönüp eğiliyor: \"Allah adaletinizi artırsın.\"") },
+        res: _t("Mektubu okuyorsun: Bursalı tüccar kırk arşın yazmış, mühürlemiş. Kumaşçı doğru söylüyor. Muhtesip kadıya Bursa'ya bir yazı yazdıracak. Kumaşçı sana dönüp eğiliyor: \"Allah adaletinizi artırsın.\"") },
       { text: _t("\"Satan sorumludur. Cezasını ödesin.\""), tr: { siyasi: .2, cesaret: .1 }, it: 0,
-        res: _t("Bezzaz cezayı ödüyor, gözleri dolu. Muhtesip işini kısa kestiğin için memnun. Ama arkandan biri mırıldanıyor: \"Mektuba bakmadı bile.\"") },
+        res: _t("Kumaşçı cezayı ödüyor, gözleri dolu. Muhtesip işini kısa kestiğin için memnun. Ama arkandan biri mırıldanıyor: \"Mektuba bakmadı bile.\"") },
     ] },
 ];
 
@@ -152,7 +152,7 @@ const CUMA = [
 ];
 const TALEBE = [
   _t("Medresenin revakında üç talebe bir mesele tartışıyor: bir yolcu namazı kısaltır mı, yolu ne kadar uzunsa? Biri kitaptan okuyor, öteki itiraz ediyor. Sana da soruyorlar; cevabını dikkatle dinliyorlar."),
-  _t("Talebeler sana medresenin derslerini anlatıyor: sabah sarf ve nahiv, öğleden sonra mantık. \"Hocamız bir mantık sorusu sorar, cevap veremeyen akşam yemeğini kaçırır,\" diyorlar gülerek."),
+  _t("Talebeler sana medresenin derslerini anlatıyor: sabah Arapça dil bilgisi, öğleden sonra mantık. \"Hocamız bir mantık sorusu sorar, cevap veremeyen akşam yemeğini kaçırır,\" diyorlar gülerek."),
   _t("Genç bir talebe İstanbul'a, Süleymaniye medreselerine gitmek istediğini anlatıyor. \"Orada müderris olursam, belki bir gün kadı olurum,\" diyor. Gözleri parlıyor."),
 ];
 const HAMDI = [
@@ -342,10 +342,10 @@ SCENES.sehir = () => {
   function firstIntro() {
     const w = W(); if (w.intro) return; w.intro = 1;
     modal(_t("Çarşıda ne yapabilirsin?"), "<p>" + [
-      _t("Dükkânlara dokunarak gir: attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı."),
+      _t("Dükkânlara dokunarak gir: attar, kuruyemişçi, kumaşçı, çinici, yaycı, fırıncı."),
       _t("Baharatı mutfakta yemeğe katarsan bir süre işlerin daha verimli olur."),
       _t("Fıstık, pirinç, üzüm, buğday mutfakta yemeğe girer: iki kap çıkar."),
-      _t("Bezzazda başka diyarların kumaşından kaftanlar var."),
+      _t("Kumaşçıda başka diyarların kumaşından kaftanlar var."),
       _t("Attar Musa'yla dost olursan her şey beşte bir ucuzlar. Saat akar; akşam ezanında saraya dönülür."),
     ].join("</p><p>") + "</p>", [{ text: _t("Anladım"), main: true }], "", true);
   }
@@ -365,7 +365,7 @@ SCENES.sehir = () => {
         sc.after(a.res);
       } };
     }), { yap: o => {
-      kendiEtki({ tr: o.tr }); addItibar(o.it, _t("Çarşı senden söz ediyor.")); if (o.akce) earn(o.akce, _t("Çoban yevmiyesi:"));
+      kendiEtki({ tr: o.tr }); addItibar(o.it, _t("Çarşı senden söz ediyor.")); if (o.akce) earn(o.akce, _t("Çoban gündeliği:"));
       journal(_t("Kütahya çarşısında muhtesiple teftişe çıktın: ") + o.t.replace(/["“”]| \(.*\)$/g, ""), "olay", ["sehir"]);
       kendiSonuc(sc, o.r);
     } }));
@@ -434,8 +434,8 @@ SCENES.sehir = () => {
     const w = W(), out = [];
     out.push(flag("sehir_haber") ? lock(_t("Kervancılardan haber dinle"), _t("Bugün yeterince haber dinledin."))
       : { text: _t("Kervancılarla otur, haber dinle (30 dk)"), fn: haber, main: true });
-    out.push(flag("sehir_fikra") ? lock(_t("Seyyah dervişin hikâyesini dinle"), _t("Derviş uyukluyor."))
-      : { text: _t("Seyyah dervişin hikâyesini dinle (20 dk)"), fn: fikra });
+    out.push(flag("sehir_fikra") ? lock(_t("Gezgin dervişin hikâyesini dinle"), _t("Derviş uyukluyor."))
+      : { text: _t("Gezgin dervişin hikâyesini dinle (20 dk)"), fn: fikra });
     out.push(flag("sehir_yuk") ? lock(_t("Develerin yükünü indirmeye yardım et"), _t("Yükler indi."))
       : { text: _t("Develerin yükünü indirmeye yardım et (20 dk)"), fn: yuk, reason: w.yuk ? "" : _t("Bir şehzade için alışılmış iş değil.") });
     return out;

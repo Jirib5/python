@@ -24,7 +24,7 @@ const ZOR = { kolay: [_t("Kolay"), 0.6, -0.004], olagan: [_t("Olağan"), 0, 0], 
 const MEYDAN = {
   toprak: { i: "🛡", n: _t("Toprak kaybetme"), d: _t("Tek bir eyalet bile elden çıkmasın."), bad: (g, m) => provCount(g) < m.base },
   hazine: { i: "🪙", n: _t("Borçsuz hazine"), d: _t("Hazine hiç eksiye düşmesin."), bad: g => g.c.osm.gold < 0 },
-  nizam: { i: "⚖", n: _t("Sarsılmaz nizam"), d: _t("Nizam 30'un altına inmesin."), bad: g => g.court.nizam < 30 },
+  nizam: { i: "⚖", n: _t("Sarsılmaz düzen"), d: _t("Düzen 30'un altına inmesin."), bad: g => g.court.nizam < 30 },
   ocak: { i: "⚔", n: _t("Sadık ocak"), d: _t("Yeniçeri disiplini 25'in altına inmesin."), bad: g => g.court.disiplin < 25 },
 };
 const provCount = g => Object.values(g.owner).filter(o => o === "osm").length;
@@ -78,7 +78,7 @@ function iskanScene(g, p) {
     x: _t`${nm} artık Osmanlı'nın. Defterdar yeni yerin boş köylerini sayıyor. Anadolu'dan Yörük obaları, Rumeli'den sürgün aileler buraya yerleştirilebilir; ya da yerli halk kendi hâline bırakılır.`,
     ch: [
       { t: _t("Yörükleri ve dervişleri yerleştir"), main: true, fx: g => { adlMod(g, "reaya", -2); g.court.nizam = clamp((g.court.nizam || 50) + 3, 0, 100); fx.pres(g, 1); logEv(g, _t`${nm} iskân edildi`, _t("Yeni fethedilen yere Yörük obaları ve zaviye dervişleri yerleştirildi."), "olay", ["osm"]); return _t("Obalar göç yollarına düştü; dervişler boş köylerde zaviyeler kurdu. Birkaç yıl sonra burada Türkçe ezan okunacak."); } },
-      { t: _t("Yerli halkı koru, vergiyi hafiflet"), fx: g => { fx.unrest(g, -0.02); fx.gold(g, -2); adlMod(g, "reaya", 2); return _t("Yerli köylülere eski vergilerinden hafif bir istimâlet defteri verildi. Kiliselerin çanları susmadı; isyan da çıkmadı."); } },
+      { t: _t("Yerli halkı koru, vergiyi hafiflet"), fx: g => { fx.unrest(g, -0.02); fx.gold(g, -2); adlMod(g, "reaya", 2); return _t("Yerli köylülere eski vergilerinden daha hafif bir vergi defteri verildi. Kiliselerin çanları susmadı; isyan da çıkmadı."); } },
       { t: _t("Sürgünle eşkıya ve suçluları gönder"), fx: g => { g.court.rusvet = clamp((g.court.rusvet || 0) - 1, 0, 100); fx.unrest(g, 0.01); return _t("İstanbul'un zindanları boşaldı; yeni sınır boyu ise kavgacı yerleşimcilerle doldu."); } },
     ] };
 }
@@ -132,10 +132,10 @@ export function uzakHtml(g) {
   ].map(([k, v]) => `<span class="uz-k">${esc(k)}: <b>${esc(String(v))}</b></span>`).join("");
   const reh = [
     _t("Zaman kendiliğinden akar; her ay ordular yürür, hazine dolar ya da boşalır ve saraydan olaylar gelir. Soldaki paneldeki düğmeyle zamanı durdurur, yanındakiyle hızını seçersin. Bir pencere açıkken zaman bekler."),
-    _t("Nizam sıfıra inerse devlet çöker. Rüşvet ve huzursuzluk nizamı kemirir; adil hükümler, tahrir ve iyi kadılar onu güçlendirir."),
-    _t("Halk katmanları (reaya, esnaf, ulema, asker, saray) her kararınla değişir. Birini sürekli kırarsan isyan çıkar."),
+    _t("Düzen sıfıra inerse devlet çöker. Rüşvet ve huzursuzluk düzeni kemirir; adil hükümler, sayım ve iyi kadılar onu güçlendirir."),
+    _t("Halk katmanları (köylü, esnaf, ulema, asker, saray) her kararınla değişir. Birini sürekli kırarsan isyan çıkar."),
     _t("Saray kartları: Divan işleri, Saltanat, Saray ve hanedan, Ordu ve dış işler, Büyük işler. Her biri ayrı bir dairedir."),
-    _t("Sefer için önce Arz Odası'ndan savaş ilan et, sonra Babüsselam'dan orduyu yola çıkar. Padişah ordunun başındaysa savaş meclisi toplanır."),
+    _t("Sefer için önce Arz Odası'ndan savaş ilan et, sonra Orta Kapı'dan orduyu yola çıkar. Padişah ordunun başındaysa savaş meclisi toplanır."),
     _t("'Neden değişti?' satırı geçen aydan bu aya neyin değiştiğini gösterir; altındaki olaylar sebebini anlatır."),
   ].map(t => `<li>${esc(t)}</li>`).join("");
   return `<div class="rw-pal rw-uz"><b>${esc(_t("Büyük işler ve İstanbul"))}</b>`

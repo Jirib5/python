@@ -35,7 +35,7 @@ const kilic = () => ({
 const DILEK = [
   ["🌾", _t("Köylünün vergisi ağır"), g => { fx.gold(g, -14); fx.unrest(g, -0.04); adl(g, "reaya", 7); return _t("Köyün bir yıllık vergisi silindi."); }],
   ["🛡", _t("Yaşlı asker aç kalmış"), g => { fx.gold(g, -8); ocak(g, 6); return _t("İhtiyara maaş bağlandı. Ocak bunu duydu."); }],
-  ["⚖", _t("Kadı rüşvet istemiş"), g => { nizam(g, 3); adl(g, "reaya", 4); adl(g, "ulema", -3); return _t("Kadı azledildi."); }],
+  ["⚖", _t("Kadı rüşvet istemiş"), g => { nizam(g, 3); adl(g, "reaya", 4); adl(g, "ulema", -3); return _t("Kadı görevden alındı."); }],
   ["🧵", _t("Çarşıya mal gelmiyor"), g => { fx.gold(g, 10); adl(g, "esnaf", 6); return _t("Yol açıldı, çarşı canlandı."); }],
   ["📚", _t("Medrese yıkılıyor"), g => { fx.gold(g, -10); fx.pres(g, 3); adl(g, "ulema", 5); return _t("Medresenin kubbesi onarıldı."); }],
   ["💧", _t("Mahallenin çeşmesi kurumuş"), g => { fx.gold(g, -9); fx.unrest(g, -0.03); fx.pres(g, 1); return _t("Su yeniden aktı. Çocuklar koşuştu."); }],
@@ -81,7 +81,7 @@ function kafes(g) {
     bg: "divan", film: "kafes", soz: S, t: _t("Kafesin ardında"), who: [a, b], adv: [[a, S[0]], [b, S[1]]], x: _t("Seni görmüyorlar. Ne yapacaksın?"),
     ch: [
       { t: _t("Kafesi aç!"), main: true, film: "kafesac", fx: g => { fx.sad(g, a, 4); fx.sad(g, b, -16); nizam(g, 2); return S[2](g); } },
-      { t: _t("Gizli hatt-ı hümayun yaz"), film: "hat", chance: 0.75, fx: (g, ok) => { if (ok) { fx.sad(g, a, 8); fx.sad(g, b, -4); return S[2](g); } if (g.court.sadr) fx.sad(g, g.court.sadr, -8); return _t("Emir sadrazamın eline geçti. Gücendi."); } },
+      { t: _t("Kendi elinle gizli emir yaz"), film: "hat", chance: 0.75, fx: (g, ok) => { if (ok) { fx.sad(g, a, 8); fx.sad(g, b, -4); return S[2](g); } if (g.court.sadr) fx.sad(g, g.court.sadr, -8); return _t("Emir sadrazamın eline geçti. Gücendi."); } },
       { t: _t("Sus ve aklında tut"), fx: g => { const T = g.court.traits; if (T) T.gozlem = clamp((T.gozlem || 10) + 2, 0, 100); fx.sad(g, b, 5); return _t("Artık kimin ne olduğunu biliyorsun."); } },
     ],
   };

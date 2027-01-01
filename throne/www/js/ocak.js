@@ -29,13 +29,13 @@ const LAWSIM = { ihtisab: "terazi", kahve: "tabak", gumruk: "gemi", azap: "kilic
 export const LAWS = [
   { id: "ihtisab", t: _t("İhtisab kanunu"), x: _t("Narh ve terazi denetimi sıkılaşır; muhtesiplerin rüşveti cezalanır."), zor: 0, k: { reaya: 0.4, esnaf: -0.2 }, rusvet: -0.03 },
   { id: "kahve", t: _t("Kahvehaneler kapatılsın"), x: _t("Kahvehaneler fitne yuvası diyen ulemaya uyulur. Ulema sevinir, esnaf ve halk kızar."), zor: -0.05, pref: { muhafazakar: 0.25, ilimli: -0.12 }, k: { ulema: 0.6, esnaf: -0.45, reaya: -0.2 } },
-  { id: "gumruk", t: _t("Ecnebi tüccara ek gümrük"), x: _t("Venedik, Fransa ve Ragusa tüccarı daha fazla öder. Hazine kazanır, dostluklar soğur."), zor: 0.05, k: { esnaf: 0.2 }, gold: 0.02, rel: -0.08 },
-  { id: "azap", t: _t("Reayadan azap yazımı"), x: _t("Her köyden sefere yaya asker yazılır. Ordunun kaynağı artar, köylü huzursuz olur."), zor: 0.1, k: { reaya: -0.5, asker: 0.2 }, mp: 350 },
+  { id: "gumruk", t: _t("Yabancı tüccara ek gümrük"), x: _t("Venedik, Fransa ve Ragusa tüccarı daha fazla öder. Hazine kazanır, dostluklar soğur."), zor: 0.05, k: { esnaf: 0.2 }, gold: 0.02, rel: -0.08 },
+  { id: "azap", t: _t("Köylüden azap yazımı"), x: _t("Her köyden sefere yaya asker yazılır. Ordunun kaynağı artar, köylü huzursuz olur."), zor: 0.1, k: { reaya: -0.5, asker: 0.2 }, mp: 350 },
   { id: "timar", t: _t("Tımar babadan oğula"), x: _t("Sipahinin oğlu babasının tımarına doğrudan geçer. Sipahi memnun; ama ehliyetsiz ellere toprak düşer."), zor: 0.15, pref: { muhafazakar: -0.1 }, k: { asker: 0.5 }, nizam: -0.03 },
 ];
 export const KULLIYE = [
   { id: "cami", t: _t("Cami"), cost: 60, mo: 10 }, { id: "medrese", t: _t("Medrese"), cost: 30, mo: 6 }, { id: "imaret", t: _t("İmaret"), cost: 18, mo: 4 },
-  { id: "darussifa", t: _t("Darüşşifa"), cost: 22, mo: 5 }, { id: "hamam", t: _t("Hamam"), cost: 12, mo: 3 },
+  { id: "darussifa", t: _t("Şifahane"), cost: 22, mo: 5 }, { id: "hamam", t: _t("Hamam"), cost: 12, mo: 3 },
 ];
 export const KUL_CITY = ["istanbul", "edirne", "bursa", "konya"];
 const KUL_IN = { istanbul: _t("İstanbul'da"), edirne: _t("Edirne'de"), bursa: _t("Bursa'da"), konya: _t("Konya'da") };
@@ -55,26 +55,26 @@ function kazanScene(g) {
   const C = g.court, O = C.ocak;
   const victim = C.sadr && PASHAS[C.sadr] ? C.sadr : null;
   return { bg: "gece", film: "kazan", t: _t("Kazan kaldırdılar!"), who: ["orta", "yeniceri", "bostanci"],
-    x: _t("Atmeydanı'nda ortaların kazanları ters çevrildi: yeniçeri padişahın çorbasını içmeyecek. Binlerce asker saray kapısına yürüyor; ellerinde bozuk akçeler, ağızlarında tek söz: \"Bu akçeyi verenin başını isteriz!\""),
+    x: _t("At Meydanı'nda ortaların kazanları ters çevrildi: yeniçeri padişahın çorbasını içmeyecek. Binlerce asker saray kapısına yürüyor; ellerinde bozuk akçeler, ağızlarında tek söz: \"Bu akçeyi verenin başını isteriz!\""),
     adv: [["orta", _t("Ulufemiz ya tam ya hiç! Bizi kalaycı akçesiyle mi kandıracaksınız?")], ["bostanci", _t("Saray kapıları sağlam, padişahım. Ama içeride kaç kişinin onlardan yana olduğunu bilmiyorum.")]],
     ch: [
-      { t: _t("Hazineden tam ulufe ve bahşiş dağıt"), cost: 45, fx: g => { O.moral = clamp(O.moral + 35, 0, 100); O.gecik = 0; O.bozukSeen = 0; return _t("Keseler Atmeydanı'na taşındı. Kazanlar yeniden doğruldu; ama ocak bir kez daha öğrendi: bağırınca para geliyor."); } },
-      ...(victim ? [{ t: _t`İstediklerini ver: ${PASHAS[victim].short} feda edilsin`, fx: g => { const P = C.p[victim]; P.alive = false; P.cause = "idam"; if (C.sadr === victim) C.sadr = null; if (C.kaptan === victim) C.kaptan = null; for (const a of g.armies) if (a.gen === victim) a.gen = null; O.moral = clamp(O.moral + 28, 0, 100); C.nizam = clamp(C.nizam - 3, 0, 100); fx.allSad(g, -10); const A = A_(g); if (A) A.v = clamp(A.v - 10, 0, 100); logEv(g, PASHAS[victim].short + _t(" ocağa feda edildi"), _t`Asker ${PASHAS[victim].name} için idam istedi ve aldı.`, "hukumdar", ["osm"]); return _t`Kesik baş saray kapısından Atmeydanı'na atıldı. Asker dağıldı. Bütün paşalar artık biliyor: padişah onları korumaz.`; } }] : []),
+      { t: _t("Hazineden tam ulufe ve bahşiş dağıt"), cost: 45, fx: g => { O.moral = clamp(O.moral + 35, 0, 100); O.gecik = 0; O.bozukSeen = 0; return _t("Keseler At Meydanı'na taşındı. Kazanlar yeniden doğruldu; ama ocak bir kez daha öğrendi: bağırınca para geliyor."); } },
+      ...(victim ? [{ t: _t`İstediklerini ver: ${PASHAS[victim].short} feda edilsin`, fx: g => { const P = C.p[victim]; P.alive = false; P.cause = "idam"; if (C.sadr === victim) C.sadr = null; if (C.kaptan === victim) C.kaptan = null; for (const a of g.armies) if (a.gen === victim) a.gen = null; O.moral = clamp(O.moral + 28, 0, 100); C.nizam = clamp(C.nizam - 3, 0, 100); fx.allSad(g, -10); const A = A_(g); if (A) A.v = clamp(A.v - 10, 0, 100); logEv(g, PASHAS[victim].short + _t(" ocağa feda edildi"), _t`Asker ${PASHAS[victim].name} için idam istedi ve aldı.`, "hukumdar", ["osm"]); return _t`Kesik baş saray kapısından At Meydanı'na atıldı. Asker dağıldı. Bütün paşalar artık biliyor: padişah onları korumaz.`; } }] : []),
       { t: _t("Ağalarını tek tek kazan"), need: ["siyasi", 40], cost: 15, fx: g => { O.moral = clamp(O.moral + 20, 0, 100); return _t("Ortaların çorbacıları gece gece saraya getirildi, birer kese ve birer söz aldılar. Sabaha karşı kazanlar doğruldu."); } },
       { t: _t("Meydana in, onlarla konuş"), huy: "ikna", chance: g => clamp(0.15 + T(g, "ikna") / 220 + T(g, "cesaret") / 420 + (g.court.disiplin - 45) / 160, 0.08, 0.8), fx: (g, ok) => { const O = g.court.ocak, C = g.court; if (ok) { O.moral = clamp(O.moral + 26, 0, 100); O.bozukSeen = 0; O.gecik = 0; fx.pres(g, 6); return _t("Ters duran bir kazanın üstüne çıktın. \"Bu akçe bozuksa benimki de bozuk,\" dedin ve kendi keseni ortaya döktün. Önce bir nefer güldü. Sonra kazanlar tek tek doğruldu."); } C.nizam = clamp(C.nizam - 5, 0, 100); fx.pres(g, -6); O.moral = clamp(O.moral + 8, 0, 100); return _t("Sözün uğultuda kayboldu. Bostancılar seni kapıdan içeri güçlükle aldı. Ertesi gün borçla maaş dağıtıldı."); } },
-      { t: _t("Bostancılar ve sipahilerle direnin"), chance: g => clamp(0.25 + (g.court.guard > 0 ? 0.15 : 0) + T(g, "cesaret") / 300 + (g.court.disiplin - 40) / 200, 0.1, 0.7), fx: (g, ok) => { if (ok) { O.moral = clamp(O.moral + 8, 0, 100); C.disiplin = clamp(C.disiplin + 12, 0, 100); return _t("Sipahiler Atmeydanı'nı kuşattı; elebaşları yakalandı. Ocak sindi. Ama bu kin unutulmaz."); } C.nizam = clamp(C.nizam - 8, 0, 100); fx.unrest(g, 0.08, 12); O.moral = clamp(O.moral + 10, 0, 100); fx.gold(g, -40); return _t("Asker sarayın dış kapısını kırdı, hazine yağmalandı. Sonunda ulufe zorla ödendi. Devletin başı eğildi."); } },
+      { t: _t("Bostancılar ve sipahilerle direnin"), chance: g => clamp(0.25 + (g.court.guard > 0 ? 0.15 : 0) + T(g, "cesaret") / 300 + (g.court.disiplin - 40) / 200, 0.1, 0.7), fx: (g, ok) => { if (ok) { O.moral = clamp(O.moral + 8, 0, 100); C.disiplin = clamp(C.disiplin + 12, 0, 100); return _t("Sipahiler At Meydanı'nı kuşattı; elebaşları yakalandı. Ocak sindi. Ama bu kin unutulmaz."); } C.nizam = clamp(C.nizam - 8, 0, 100); fx.unrest(g, 0.08, 12); O.moral = clamp(O.moral + 10, 0, 100); fx.gold(g, -40); return _t("Asker sarayın dış kapısını kırdı, hazine yağmalandı. Sonunda ulufe zorla ödendi. Devletin başı eğildi."); } },
     ] };
 }
 function fetvaScene(g, law) {
   const C = g.court, U = C.ulema, ch = fetvaChance(g, law);
   return { bg: "divan", t: _t`Fetva: ${law.t}`, who: ["seyhulislam", ...(C.sadr && PASHAS[C.sadr] ? [C.sadr] : [])],
-    x: _t`${law.x}\n\nKanun ilan edilmeden önce Şeyhülislam ${ek(U.seyh.name, "den")} fetva istenir. Ulemayla ilişkin ve Şeyhülislam'ın meşrebi cevabı belirler.`,
-    adv: [["seyhulislam", U.seyh.tutum === "muhafazakar" ? _t("Kanun-ı kadîmi değiştirmek kolay iş değildir, padişahım. Gerekçeleri dinleyelim.") : U.seyh.tutum === "saray" ? _t("Padişahımızın maslahatı neyse, şer-i şerife aykırı olmadıkça biz de onu görürüz.") : _t("Halkın maslahatına uygunsa, şeriat yol bulur.")]],
+    x: _t`${law.x}\n\nKanun ilan edilmeden önce Şeyhülislam ${ek(U.seyh.name, "den")} fetva istenir. Ulemayla ilişkin ve Şeyhülislam'ın huyu cevabı belirler.`,
+    adv: [["seyhulislam", U.seyh.tutum === "muhafazakar" ? _t("Eski kanunu değiştirmek kolay iş değildir, padişahım. Gerekçeleri dinleyelim.") : U.seyh.tutum === "saray" ? _t("Padişahımızın dileği neyse, şeriata aykırı olmadıkça biz de onu görürüz.") : _t("Halkın yararına uygunsa, şeriat yol bulur.")]],
     ch: [
       { t: _t("Fetva iste"), chance: ch, main: true, fx: (g, ok) => { U.ask[law.id] = monthIdx(g); if (ok) { U.laws[law.id] = monthIdx(g); U.rel = clamp(U.rel + 2, 0, 100); logEv(g, law.t, _t`Şeyhülislam fetva verdi; kanun ilan edildi.`, "hukumdar", ["osm"]); return _t`"Olur." Tek kelimelik fetva divanda okundu. ${law.t} artık devletin kanunudur.`; }
-        return { text: _t`"Olmaz." Şeyhülislam fetva vermedi. Kanundan vazgeçebilir ya da onu azledip yerine fetva verecek birini getirebilirsin.`, next: { bg: "divan", t: _t("Fetva çıkmadı"), who: ["seyhulislam"], x: _t("Divanda sessizlik. Şeyhülislam'ı azletmek ulemayı kızdırır; ama yeni gelen fetvayı verir."),
+        return { text: _t`"Olmaz." Şeyhülislam fetva vermedi. Kanundan vazgeçebilir ya da onu görevden alıp yerine fetva verecek birini getirebilirsin.`, next: { bg: "divan", t: _t("Fetva çıkmadı"), who: ["seyhulislam"], x: _t("Divanda sessizlik. Şeyhülislam'ı görevden almak ulemayı kızdırır; ama yeni gelen fetvayı verir."),
           ch: [{ t: _t("Kanundan vazgeç"), fx: g => { U.rel = clamp(U.rel + 3, 0, 100); return _t("Kanun rafa kalktı. Ulema senin şeriata saygını konuşuyor."); } },
-            { t: _t("Şeyhülislam'ı azlet, kanunu çıkar"), fx: g => { newSeyh(g, "saray"); U.rel = clamp(U.rel - 15, 0, 100); mod(g, "ulema", -6); U.laws[law.id] = monthIdx(g); logEv(g, law.t, _t("Şeyhülislam azledildi; yerine gelen fetvayı verdi."), "hukumdar", ["osm"]); return _t`Yeni Şeyhülislam ${U.seyh.name} ilk iş fetvayı yazdı. Medreselerde öfke var: "Fetva saraydan satın alınır oldu."`; } }] } };
+            { t: _t("Şeyhülislam'ı görevden al, kanunu çıkar"), fx: g => { newSeyh(g, "saray"); U.rel = clamp(U.rel - 15, 0, 100); mod(g, "ulema", -6); U.laws[law.id] = monthIdx(g); logEv(g, law.t, _t("Şeyhülislam görevden alındı; yerine gelen fetvayı verdi."), "hukumdar", ["osm"]); return _t`Yeni Şeyhülislam ${U.seyh.name} ilk iş fetvayı yazdı. Medreselerde öfke var: "Fetva saraydan satın alınır oldu."`; } }] } };
       } },
       { t: _t("Şimdilik vazgeç"), fx: () => _t("Mesele bir süre daha bekleyecek.") },
     ] };
@@ -88,14 +88,14 @@ function newSeyh(g, want) {
 function seyhScene(g, died) {
   const U = g.court.ulema;
   const cands = ["ilimli", "muhafazakar", "saray"].map(t => seyhAday(g.y, t, U.used));
-  return { bg: "divan", sor: 1, t: _t("Meşihat makamı boş"), who: ["kazasker"],
-    x: (died ? _t`Şeyhülislam ${U.seyh.name} vefat etti. ` : "") + _t("Ulemanın başına kimi getireceksin? Meşihat makamı her fetvanın kapısıdır; seçimin ulemanın gönlünü ve kanunlarının yolunu belirler."),
-    ch: cands.map(s => ({ t: _t`${s.name} (${TUTUM[s.tutum]})`, fx: g => { U.seyh = { ...s, since: monthIdx(g), age: 60 + Math.floor(Math.random() * 8) }; U.used.push(s.name); if (s.tutum === "muhafazakar") U.rel = clamp(U.rel + 6, 0, 100); if (s.tutum === "saray") U.rel = clamp(U.rel - 6, 0, 100); return _t`${s.name} meşihat makamına getirildi.`; } })) };
+  return { bg: "divan", sor: 1, t: _t("Şeyhülislamlık boş"), who: ["kazasker"],
+    x: (died ? _t`Şeyhülislam ${U.seyh.name} vefat etti. ` : "") + _t("Ulemanın başına kimi getireceksin? Şeyhülislamlık her fetvanın kapısıdır; seçimin ulemanın gönlünü ve kanunlarının yolunu belirler."),
+    ch: cands.map(s => ({ t: _t`${s.name} (${TUTUM[s.tutum]})`, fx: g => { U.seyh = { ...s, since: monthIdx(g), age: 60 + Math.floor(Math.random() * 8) }; U.used.push(s.name); if (s.tutum === "muhafazakar") U.rel = clamp(U.rel + 6, 0, 100); if (s.tutum === "saray") U.rel = clamp(U.rel - 6, 0, 100); return _t`${s.name} şeyhülislamlığa getirildi.`; } })) };
 }
 function kulliyeDone(g, K) {
   const city = KUL_IN[K.p] || K.p;
   return { bg: "divan", t: _t("Külliye tamamlandı"), who: ["mimar", "seyhulislam"],
-    x: _t`${city} yaptırdığın külliye bitti: kubbesi şehrin üstünde yükseliyor; medresesinde talebe, imaretinde yoksul, darüşşifasında hasta. Kitabesinde senin adın yazılı. Açılış cuması için ne emredersin?`,
+    x: _t`${city} yaptırdığın külliye bitti: kubbesi şehrin üstünde yükseliyor; medresesinde talebe, imaretinde yoksul, şifahanesinde hasta. Kitabesinde senin adın yazılı. Açılış cuması için ne emredersin?`,
     ch: [
       { t: _t("Büyük bir açılış: ziyafet ve sadaka"), cost: 20, fx: g => { fx.pres(g, 8); mod(g, "reaya", 8); mod(g, "ulema", 6); return _t("Binlerce kişi imaretten pilav yedi. Cuma namazında hutbe senin adınla okundu; kalabalık caminin avlusuna sığmadı."); } },
       { t: _t("Sade bir cuma namazı yeter"), fx: g => { fx.pres(g, 4); mod(g, "ulema", 3); return _t("İlk cuma namazı kılındı. Taş, adını senden sonrakilere de söyleyecek."); } },
@@ -179,7 +179,7 @@ export function ocakAct(g, kind, arg) {
     const cost = scaledCost(g, 8); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
     g.c.osm.gold -= cost; U.ask.ihsan = now; U.rel = clamp(U.rel + 4, 0, 100); return { text: _t("Medreselere kitap, müderrislere kese gönderildi.") };
   }
-  if (kind === "azl") { const old = U.seyh.name; newSeyh(g); U.rel = clamp(U.rel - 12, 0, 100); return { text: _t`${old} azledildi; yerine ${U.seyh.name} getirildi.` }; }
+  if (kind === "azl") { const old = U.seyh.name; newSeyh(g); U.rel = clamp(U.rel - 12, 0, 100); return { text: _t`${old} görevden alındı; yerine ${U.seyh.name} getirildi.` }; }
   if (kind === "kanun") { const L = LAWS.find(x => x.id === arg); if (!L || U.laws[L.id] != null) return {}; if (U.ask[L.id] != null && now - U.ask[L.id] < 6) return { err: _t("Bu kanun için fetva yakın zamanda istendi. Biraz bekle.") }; return { scene: fetvaScene(g, L) }; }
   if (kind === "kulliye") {
     if (C.kul) return { err: _t("Bir külliye zaten yapılıyor.") };
@@ -207,17 +207,17 @@ export function ocakHtml(g) {
     + `</div>`;
   const r = Math.round(U.rel);
   h += `<div class="hk-adl"><div><b>${esc(_t("Ulema"))}</b> ${bar(r, r < 30 ? "#c0392b" : "#7fa6c9")} <span>${r} · ${esc(r >= 60 ? _t("yanında") : r >= 30 ? _t("mesafeli") : _t("küskün"))}</span></div>
-    <p class="rw-tip">${esc(_t("Ulemayla ilişkin fetvanın çıkmasını, nizamı ve ulemanın gönlünü belirler. Medreseler ve adil hükümler yükseltir; Şeyhülislam azli düşürür."))}</p></div>
+    <p class="rw-tip">${esc(_t("Ulemayla ilişkin fetvanın çıkmasını, düzeni ve ulemanın gönlünü belirler. Medreseler ve adil hükümler yükseltir; Şeyhülislam görevden alınması düşürür."))}</p></div>
     <div class="pn-satlar">`
     + satir("📚", _t("Medreselere ihsan"), _t("Ulemayla aranı düzeltir"), b(esc(_t("İhsan gönder")) + bedel(scaledCost(g, 8)), "ihsan:x", false, U.ask.ihsan === now && _t("Bu ay ihsan verildi.")), _t("Ayda bir kez."))
-    + satir("📿", _t`Şeyhülislam ${U.seyh.name}`, _t`${TUTUM[U.seyh.tutum]} · ${U.seyh.age} yaşında`, b(esc(_t("Azlet")), "azl:x"), _t("Fetvaları o verir. Azledersen ulema kırılır, yerine yenisi gelir."))
+    + satir("📿", _t`Şeyhülislam ${U.seyh.name}`, _t`${TUTUM[U.seyh.tutum]} · ${U.seyh.age} yaşında`, b(esc(_t("Görevden al")), "azl:x"), _t("Fetvaları o verir. Görevden alırsan ulema kırılır, yerine yenisi gelir."))
     + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Kanunname"))}</h3><div class="hk-ks">` + LAWS.map(L => {
     const on = U.laws[L.id] != null;
     return `<div class="hk-k ok-law${on ? " heir" : ""}" data-sim="${LAWSIM[L.id] || "kitap"}"><b>${esc(L.t)}</b><small>${esc(L.x)}</small>${on ? `<span>${esc(_t("Yürürlükte"))}</span>` : `<span>${esc(_t("Fetva ihtimali"))} ${yuzde(Math.round(fetvaChance(g, L) * 100))}</span>${b(esc(_t("Fetva iste ve ilan et")), "kanun:" + L.id)}`}</div>`;
   }).join("") + `</div>`;
   const K = C.kul;
-  h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3><p class="pn-not">${esc(K ? (K.done ? _t("Tamamlandı") : KULLIYE.find(x => !K.parts[x.id]).t) : _t("Adını yaşatacak cami, medrese, imaret, darüşşifa ve hamam."))}</p><div class="hm-mas"><button type="button" class="b s" data-rw="kul">${esc(_t("Külliyeye git"))}</button></div>`;
+  h += `<h3 class="hk-h">${esc(_t("Sultan külliyesi"))}</h3><p class="pn-not">${esc(K ? (K.done ? _t("Tamamlandı") : KULLIYE.find(x => !K.parts[x.id]).t) : _t("Adını yaşatacak cami, medrese, imaret, şifahane ve hamam."))}</p><div class="hm-mas"><button type="button" class="b s" data-rw="kul">${esc(_t("Külliyeye git"))}</button></div>`;
   return h;
 }
 void alivePashas;

@@ -83,7 +83,7 @@ ekle("hirsiz", "start", {
     r: _t("Çocuk ayaklarına bakıp parmaklarını büzüyor. \"Kızıl toprak yalnız Murat Dağı'nın eteğinde olur. İki gün yürümüşsün. At hırsızı yürümez, başka bir atla gelir,\" diyorsun. Dudağı titriyor: \"Hırsız değilim ben. Başka yol bulamadım.\"") },
 });
 ekle("hirsiz", "neden", {
-  Korkud: { t: _t("\"Hazret-i Ömer kıtlık yılında hırsızın elini kesmedi. Bu da kıtlık yılı.\""), min: 5, kind: "sosyal", tr: { zeka: .3, sosyal: .3 },
+  Korkud: { t: _t("\"Hazreti Ömer kıtlık yılında hırsızın elini kesmedi. Bu da kıtlık yılı.\""), min: 5, kind: "sosyal", tr: { zeka: .3, sosyal: .3 },
     r: _t("Seyis Hasan'ın eli çocuğun yakasından düşüyor: \"Kitap böyle diyorsa…\" Köşedeki yaşlı yük beygirini gösterip diyorsun ki: \"Onu al, baharda geri getir. Adını da deftere yazdır: ödünç.\" Kerem adını ilk kez yazılı görüyor; parmağıyla harflere dokunuyor: \"Getireceğim, şehzadem. Bak, burada yazıyor.\""),
     ani: [_t("Gece ahırda yakalanan Yörük çocuğu Kerem'e yaşlı bir yük beygirini ödünç verdin; baharda geri getirecek.")], fx: () => { addCounter("yoruk_cocuk"); changeRel("hoca", "saygi", 1); } },
 });
@@ -185,7 +185,7 @@ ekle("yoruk", "dert", {
 const daire = () => EVT.munazara.n.daire.fx();
 ekle("munazara", "start", {
   Korkud: { t: _t("\"Kınalızâde'nin dairesiyle, efendim: adaletten başlar, yine adalete döner.\""), min: 5, kind: "sosyal", tr: { zeka: .6, siyasi: .5 }, next: "daire2",
-    r: _t("Müderrisin eli havada kalıyor: \"Ahlâk-ı Alâî mi? O kitabın mürekkebi daha iki yıllık!\" Hocan Sinan Efendi öksürüyor; kulakları kızarmış, ama gururdan. Müderris gülerek pes ediyor: \"Asker, hazine, reaya, adalet; biri kopsa hepsi dağılır. Ben bu soruyu akşama kadar sürdürecektim, şehzadem!\""),
+    r: _t("Müderrisin eli havada kalıyor: \"Ahlâk-ı Alâî mi? O kitabın mürekkebi daha iki yıllık!\" Hocan Sinan Efendi öksürüyor; kulakları kızarmış, ama gururdan. Müderris gülerek pes ediyor: \"Asker, hazine, köylü, adalet; biri kopsa hepsi dağılır. Ben bu soruyu akşama kadar sürdürecektim, şehzadem!\""),
     fx: () => { daire(); changeRel("hoca", "saygi", 1); } },
   Ahmed: { t: _t("\"İnsanla, efendim. Kılıcı da kalemi de insan tutar.\""), min: 5, kind: "sosyal", tr: { sosyal: .5, siyasi: .5 }, next: "daire2",
     r: _t("Müderris kaşını kaldırıyor: \"Peki insanı ne tutar?\" \"Gönlü,\" diyorsun. Müderris bir adım yaklaşıyor: \"Gönlü ne kırar?\" \"Haksızlık,\" diyorsun. Müderris susuyor, sonra hocana dönüp gülüyor: \"Adalete arka kapıdan girdi, Sinan Efendi! Biz sabahtan beri ön kapıda itişiyoruz.\""),
@@ -193,7 +193,7 @@ ekle("munazara", "start", {
   Orhan: { t: _t("\"Yürümekle, efendi. Duran devlet yıkılır.\""), min: 5, kind: "sosyal", tr: { cesaret: .3, siyasi: .2 }, c: "kilic",
     r: _t("Hocan gözlerini tavana dikiyor. Müderris ise öne eğiliyor: \"Nereye yürür?\" \"İleri,\" diyorsun. Müderris gülmemek için sakalını tutuyor: \"Güzel. At da ileri yürür, şehzadem, ama akşam yem ister. Yürüyen asker neyle beslenir?\"") },
   Yakub: { t: _t("\"Önce siz söyleyin: hanginiz neyi savunuyor?\""), min: 5, kind: "sosyal", tr: { gozlem: .5, siyasi: .5 }, next: "daire2",
-    r: _t("Müderris duraksıyor: \"Ben kılıç dedim. Hocanız adalet dedi.\" Birinden ötekine bakıp diyorsun ki: \"Kılıcı reaya besler, reayayı adalet tutar, adaleti de kılıç korur. Siz aynı daireyi iki ucundan tutmuşsunuz.\" Uzun bir sessizlik. Müderris iç çekiyor: \"Bizi dinlemiş, Sinan Efendi. Biz birbirimizi dinlememişiz.\""),
+    r: _t("Müderris duraksıyor: \"Ben kılıç dedim. Hocanız adalet dedi.\" Birinden ötekine bakıp diyorsun ki: \"Kılıcı köylü besler, köylüyü adalet tutar, adaleti de kılıç korur. Siz aynı daireyi iki ucundan tutmuşsunuz.\" Uzun bir sessizlik. Müderris iç çekiyor: \"Bizi dinlemiş, Sinan Efendi. Biz birbirimizi dinlememişiz.\""),
     fx: () => { daire(); changeRel("hoca", "guven", 2); } },
 });
 ekle("munazara", "daire2", {

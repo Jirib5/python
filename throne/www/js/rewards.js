@@ -150,9 +150,9 @@ export const NISAN = [
   { id: "c_fetih10", g: "c", name: _t("Cihangir"), desc: _t("Padişahken on şehir fethet."), test: () => G && G.stats && G.stats.taken >= 10 },
   { id: "c_ahd", g: "c", name: _t("Ahdname"), desc: _t("Padişahken bir ittifak ya da ticaret antlaşması yap."), test: () => G && G.stats && ((G.stats.ally || 0) + (G.stats.trade || 0)) >= 1 },
   { id: "c_on_yil", g: "c", name: _t("On yıllık saltanat"), desc: _t("On yıl hüküm sür."), test: () => G && G.turn >= 120 },
-  { id: "c_nizam", g: "c", name: _t("Nizam-ı âlem"), desc: _t("Devlet nizamını 75'in üstüne çıkar."), test: () => G && G.court && G.court.nizam >= 75 },
+  { id: "c_nizam", g: "c", name: _t("Dünyanın düzeni"), desc: _t("Devlet düzenini 75'in üstüne çıkar."), test: () => G && G.court && G.court.nizam >= 75 },
   { id: "c_hazine", g: "c", secret: true, name: _t("Borçsuz hazine"), desc: _t("Hiç borcun yokken hazineyi 1.000 bin altının üstüne çıkar."), test: () => G && me() && me().gold >= 1000 && !(G.court && G.court.debt > 0) },
-  { id: "c_vazife", g: "c", name: _t("Vazifeşinas"), desc: _t("On saltanat vazifesini yerine getir."), test: () => G && G.court && G.court.vz && G.court.vz.ok >= 10 },
+  { id: "c_vazife", g: "c", name: _t("Görevine bağlı"), desc: _t("On saltanat görevini yerine getir."), test: () => G && G.court && G.court.vz && G.court.vz.ok >= 10 },
   { id: "c_enderun", g: "c", name: _t("Enderun'un hocası"), desc: _t("Enderun'dan bir vezir yetiştir."), test: () => G && G.court && G.court.end && G.court.end.grads.length >= 1 },
   { id: "c_selimiye", g: "c", name: _t("Ustalık eseri"), desc: _t("Selimiye Camii'ni tamamlat."), test: () => G && G.court && G.court.pad && !!G.court.pad.done.selimiye },
   { id: "c_sefer3", g: "c", name: _t("Gazi padişah"), desc: _t("Üç seferden zaferle dön."), test: () => G && G.court && G.court.pad && (G.court.pad.seferW || 0) >= 3 },
@@ -167,7 +167,7 @@ const GROUPS = { s: _t("Şehzade"), c: _t("Saltanat"), b: _t("Bağlılık") };
 export const nisanGot = () => rd(NK);
 export const nisanCount = () => NISAN.filter(n => nisanGot()[n.id]).length;
 
-const UNVAN = [[0, _t("Acemi")], [3, _t("Meraklı şehzade")], [6, _t("Gözü açık şehzade")], [10, _t("Sarayın umudu")], [15, _t("Devlet adamı adayı")], [20, _t("Cihan şehzadesi")], [25, _t("Âl-i Osman'ın gözbebeği")]];
+const UNVAN = [[0, _t("Acemi")], [3, _t("Meraklı şehzade")], [6, _t("Gözü açık şehzade")], [10, _t("Sarayın umudu")], [15, _t("Devlet adamı adayı")], [20, _t("Cihan şehzadesi")], [25, _t("Osmanoğulları'nın gözbebeği")]];
 export function unvan(n = nisanCount()) { let t = UNVAN[0][1]; for (const [k, v] of UNVAN) if (n >= k) t = v; return t; }
 export function nextUnvan(n = nisanCount()) { const x = UNVAN.find(([k]) => k > n); return x ? { need: x[0] - n, name: x[1] } : null; }
 

@@ -41,7 +41,7 @@ const ADIM = [
 // ---------- kim, nerede? [simge, ad, kim, ne yapılır, ne zaman gidilir, komut]
 const YERLER = () => [
   ["tac", _t("Taht salonu"), _t("Beş güç"), _t("Kim yanında, kim uzakta? İsteklerini görür, sözlerini alır, karşı tarafı dinletirsin."), _t("Bir emrin yürümediğinde ve ilk iki yıl her ay."), "taraf"],
-  ["divan", _t("Kubbealtı"), _t("Paşalar"), _t("Paşalarla konuşursun, sadrazamı ve kaptanı seçersin, bahşiş verir ya da azledersin."), _t("Bir paşa küstüğünde ya da makam boşaldığında."), "s-divan"],
+  ["divan", _t("Kubbealtı"), _t("Paşalar"), _t("Paşalarla konuşursun, sadrazamı ve kaptanı seçersin, bahşiş verir ya da görevden alırsın."), _t("Bir paşa küstüğünde ya da makam boşaldığında."), "s-divan"],
   ["kese", _t("Hazine"), _t("Defterdar"), _t("Vergiler, borç, saray masrafı, çarşı denetimi."), _t("Altının yanındaki sayı kırmızıya dönünce."), "s-hazine"],
   ["basak", _t("Ambar"), _t("Ambar emini"), _t("Buğday alır, satar, dağıtırsın. Akçenin ayarı ve fiyatlar da burada."), _t("Harman sonunda ve kıtlıkta."), "s-ambar"],
   ["terazi", _t("Adalet Meydanı"), _t("Kazasker"), _t("Dava dinler, halka konuşur, kese dağıtır, kadılara müfettiş yollarsın."), _t("İki üç ayda bir, dava biriktikçe."), "s-halk"],
@@ -69,7 +69,7 @@ const DERT = () => [
   { ic: "terazi", ad: _t("Halk kızgın"), v: g => g.c.osm.unrest > 0.18 || (g.court.adl && Math.min(g.court.adl.k.reaya, g.court.adl.k.esnaf) < 35), x: [_t("Adalet Meydanı'nda halka konuş."), _t("En dertli topluluğa kese yolla."), _t("En çok kızdıran vergiyi bir iki puan indir."), _t("Ambardan buğday dağıt.")], git: "s-halk" },
   { ic: "kazan", ad: _t("Yeniçeriler homurdanıyor"), v: g => (g.court.ocak && g.court.ocak.moral < 45) || g.court.disiplin < 35, x: [_t("Maaşı \"Tam öde\"ye al."), _t("Askere konuş: cesaretin yüksekse aralarına in."), _t("Kazandan çorba iç. Küçük iştir ama unutmazlar.")], git: "s-ocak" },
   { ic: "divan", ad: _t("Bir paşa bana küs"), v: g => alivePashas(g).some(id => g.court.p[id].sad < 40), x: [_t("Kubbealtı'nda yüzüne bas, baş başa konuş."), _t("Olmazsa bahşiş ver; ama her bahşiş rüşveti de artırır."), _t("Hâlâ küsse makamını elinden al. Fazla bekletme.")], git: "s-divan" },
-  { ic: "kulak", ad: _t("Arkamdan iş çeviriyorlar"), v: g => (g.court.plot || 0) >= 30, x: [_t("Has odabaşına ihsan ver: kapını o bekler."), _t("Kubbealtı'nda kulak kabart, konuşanı bul."), _t("En sadakatsiz paşayla konuş ya da onu azlet.")], git: "s-divan" },
+  { ic: "kulak", ad: _t("Arkamdan iş çeviriyorlar"), v: g => (g.court.plot || 0) >= 30, x: [_t("Has odabaşına ihsan ver: kapını o bekler."), _t("Kubbealtı'nda kulak kabart, konuşanı bul."), _t("En sadakatsiz paşayla konuş ya da onu görevden al.")], git: "s-divan" },
   { ic: "basak", ad: _t("Ekmek pahalı, buğday bitiyor"), v: g => g.court.mev && g.court.mev.ambar < 6, x: [_t("Ambara buğday al."), _t("Fiyatlara sınır koy."), _t("Ambarı büyüt: bir dahaki kışa hazır olursun.")], git: "s-ambar" },
   { ic: "kilic", ad: _t("Savaştayım, ne yapayım?"), v: g => g.c.osm.wars.length > 0, x: [_t("Ordugâhta hedef seç, serdar ata."), _t("Tophanede top ve silah yap."), _t("Hazine eriyorsa Dış ilişkilerden barış iste.")], git: "sefer" },
   { ic: "cekic", ad: _t("Bir silah ya da gemi kilitli"), v: () => false, x: [_t("Kilidin altında hangi atölyenin kaçıncı kademesi gerektiği yazar."), _t("Top, tüfek ve silah için fırını; gemi için kızağı; harita için harita odasını büyüt."), _t("Büyütmenin bedeli düğmede yazar. Yıl beklemen gerekmez.")], git: "s-tophane" },
@@ -85,7 +85,7 @@ export function rehberBak(g) {
   if (!g || !g.court || g.over) return false; const r = R(g); if (r.bit) return false;
   const a = ADIM.find(q => r.d[q.id] == null && q.ok(g, r)); if (!a) return false;
   r.d[a.id] = monthIdx(g); const od = scaledCost(g, 3), [n, t] = rehberSay(g); g.c.osm.gold += od; sound("tamam");
-  if (n >= t) { r.bit = 1; fx.pres(g, 8); g.court.nizam = Math.min(100, g.court.nizam + 4); toast(_t("Rehber tamam: artık sarayın her kapısını biliyorsun. Şan +8, nizam +4"), 5200); }
+  if (n >= t) { r.bit = 1; fx.pres(g, 8); g.court.nizam = Math.min(100, g.court.nizam + 4); toast(_t("Rehber tamam: artık sarayın her kapısını biliyorsun. Şan +8, düzen +4"), 5200); }
   else toast(_t`Rehber ${n}/${t}: ${a.ad()} · altın +${od}`, 3600);
   return true;
 }

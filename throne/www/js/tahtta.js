@@ -108,7 +108,7 @@ export function kur(o = {}) {
 export async function tahtaCik(yol) {
   await atlama({ yol });
   const { drawCulus } = await import("./culusart.js");   // biat töreninin resmi filmden önce iner
-  await oynat([{ len: 8, ciz: (x, w, h, u) => drawCulus(x, w, h, u, ad(), id => ({ sokollu: _t("Sokollu") })[id] || (PLACES[id] || {}).name || ""), yazi: [[0.4, _t("Cülûs-ı Hümayun") + " · 1574"], [3, _t("\"Padişahım, devletinle bin yaşa!\"")]], ses: [[0, "story"], [3, "davul"]] }]);
+  await oynat([{ len: 8, ciz: (x, w, h, u) => drawCulus(x, w, h, u, ad(), id => ({ sokollu: _t("Sokollu") })[id] || (PLACES[id] || {}).name || ""), yazi: [[0.4, _t("Tahta Çıkış") + " · 1574"], [3, _t("\"Padişahım, devletinle bin yaşa!\"")]], ses: [[0, "story"], [3, "davul"]] }]);
   kur({ yol }); ac(true);
 }
 // saray ekranını padişah olarak açar
@@ -117,7 +117,7 @@ export function ac(ilk) {
   if (T().son) return sonGoster();
   if (!kalan().length) return yillarGecsin();
   if (!ilk) return;
-  callout({ kind: "gold", kicker: _t("Cülûs-ı Hümayun"), title: _t("Artık padişahsın."), text: _t("Tahta çıkış yolun: ") + (YOLLAR[T().yol] || YOLLAR.sadakat).ad() });
+  callout({ kind: "gold", kicker: _t("Tahta Çıkış"), title: _t("Artık padişahsın."), text: _t("Tahta çıkış yolun: ") + (YOLLAR[T().yol] || YOLLAR.sadakat).ad() });
   const L = T().miras || []; if (L.length) callout({ kind: "done", kicker: _t("Şehzadeliğin boşa gitmedi"), title: _t("Kütahya'dan getirdiklerin"), gains: L.map(([n, g, v]) => [n, AD[g] + " +" + v]) });
   callout({ kind: "new", kicker: _t("Aynı saray, aynı saat"), title: _t("Seni bekleyenler var"), text: _t("Odalarına git, dinle, karar ver. Hepsi bitince yıllar kendiliğinden akar.") });
 }

@@ -3,7 +3,7 @@
 //   kereste ve zift harcayarak onarılır. Çürük gövde deniz gücünü düşürür, fırtınada gemi batırır.
 //  Kürekçi: kadırgalar kürekle yürür. Kürek ehli (C.dn.kur, 0-100) esir, mahkûm ya da ücretli azap ve leventlerle dolar.
 //  Tersane tedariki: kereste ve zift (C.dn.ted, 0-100). Kızaktaki gemiler ve onarım bundan yer; azalınca kızaklar durur.
-//  Fırtına rotası: Akdeniz seferine çıkarken kaptan-ı derya rota sorar: kıyı boyunca, açık deniz ya da erken dönüş.
+//  Fırtına rotası: Akdeniz seferine çıkarken Kaptan Paşa rota sorar: kıyı boyunca, açık deniz ya da erken dönüş.
 // Durum G.court.dn; aylık işler donanmaMonth, kart donanmaHtml, gemi kartına gövde satırı govHtml.
 import { kis } from "./meclikis.js";
 import { sira } from "./varyant.js";
@@ -53,7 +53,7 @@ function kurScene(g, D) {
   const v = sira(g, "kurek", KUREK.length + 1); if (v) return { bg: "divan", who: [g.court.kaptan || "ktersane"], ...KUREK[v - 1](g, D) };
   const set = (k, t, extra) => g => { D.us = k; if (extra) extra(g); return t; };
   return { bg: "divan", t: _t("Kürek ehli eksik"), who: [g.court.kaptan],
-    x: _t`Kaptan-ı derya Divan'a geldi: kadırgaların kürek sıraları yarı boş. Kürek ehli yüzde ${Math.round(D.kur)}. "Kürekçi olmadan kadırga tahta yığınıdır" diyor. Nereden bulalım?`,
+    x: _t`Kaptan Paşa Divan'a geldi: kadırgaların kürek sıraları yarı boş. Kürek ehli yüzde ${Math.round(D.kur)}. "Kürekçi olmadan kadırga tahta yığınıdır" diyor. Nereden bulalım?`,
     ch: [
       { t: _t("Esirleri küreğe zincirle"), main: true, fx: set("esir", _t("Esir pazarlarından ve kale zindanlarından kürekçi toplandı. Kölelerin iniltisi kadırgalardan eksik olmayacak."), g => { D.kur = clamp(D.kur + 8, 0, 100); usAdd(g, "sert", 1); }) },
       { t: _t("Kadılara yaz: suçlular küreğe"), fx: set("mahkum", _t("Ferman kadılara gitti: hırsız, kalpazan, eşkıya artık küreğe mahkûm. Kadırgalar dolacak; ama kadılar adaletin ağırlaştığını söylüyor."), g => { D.kur = clamp(D.kur + 12, 0, 100); adlMod(g, "reaya", -3); usAdd(g, "sert", 2); }) },
@@ -82,11 +82,11 @@ function bakimScene(g, D) {
 function rotaScene(g, Q) {
   const late = g.m >= 6;
   return { bg: "divan", t: _t("Fırtına mevsiminden önce rota"), who: [g.court.kaptan],
-    x: _t`Donanma ${Q.f.n} gemiyle demir aldı. Kaptan-ı derya haritayı açtı: ${late ? _t("Ağustos fırtınaları yaklaşıyor.") : _t("Yaz henüz başında.")} Kıyıyı izlersek limanlar yakın, ganimet az; açık denize çıkarsak tüccar gemileri bol, fırtına da.`,
+    x: _t`Donanma ${Q.f.n} gemiyle demir aldı. Kaptan Paşa haritayı açtı: ${late ? _t("Ağustos fırtınaları yaklaşıyor.") : _t("Yaz henüz başında.")} Kıyıyı izlersek limanlar yakın, ganimet az; açık denize çıkarsak tüccar gemileri bol, fırtına da.`,
     ch: [
       { t: _t("Kıyı boyunca, liman liman"), main: true, fx: g => { Q.rota = "kiyi"; grow(g, "sabir", 0.4); return _t("Donanma Mora ve Ege kıyılarını izleyecek; her akşam bir koya sığınacak."); } },
       { t: _t("Açık denize, Sicilya'ya kadar"), fx: g => { Q.rota = "acik"; grow(g, "cesaret", 0.5); usAdd(g, "sefer", 1); return _t("Yelkenler açıldı; donanma karayı gözden kaybetti. Ya büyük ganimet ya büyük fırtına."); } },
-      { t: _t("Ağustos'tan önce dön"), fx: g => { Q.rota = "erken"; Q.left = Math.min(Q.left, 2); return _t("Kaptan-ı derya emri aldı: fırtına çıkmadan donanma Haliç'te olacak."); } },
+      { t: _t("Ağustos'tan önce dön"), fx: g => { Q.rota = "erken"; Q.left = Math.min(Q.left, 2); return _t("Kaptan Paşa emri aldı: fırtına çıkmadan donanma Haliç'te olacak."); } },
     ] };
 }
 

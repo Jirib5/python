@@ -34,7 +34,7 @@ export function ajanda(g) {
   if (k.wars.length && !P.sefer && seferTargets(g).length && seferArmies(g).length) acil.push({ i: "⚔", t: _t("Savaş sürüyor ama sefer hedefi seçilmedi"), act: "sefer" });
   { const d = golgeAcil(g); if (d) acil.push({ i: "👁", t: d, act: "court-tam" }); }
   { const d = devranAcil(g); if (d) acil.push({ i: "🚩", t: d, act: "sefer" }); }
-  if (C.nizam < 35) acil.push({ i: "📉", t: _t`Nizam düşük: ${Math.round(C.nizam)}`, act: "halk" });
+  if (C.nizam < 35) acil.push({ i: "📉", t: _t`Düzen düşük: ${Math.round(C.nizam)}`, act: "halk" });
   if (C.disiplin < 35) acil.push({ i: "🛡", t: _t("Yeniçeri Ocağı kızgın"), act: "ocak" });
   if (k.unrest > 0.25) acil.push({ i: "🔥", t: _t("Taşrada huzursuzluk büyüyor"), act: "eyalet" });
   if (P.work.some(w => w.stall)) acil.push({ i: "🧱", t: _t("Bir inşaat durdu"), act: "hassa" });
@@ -78,5 +78,5 @@ export function ajandaHtml(g) {
   const satir = x => `<button type="button" class="aj-s${x.ok ? " ok" : ""}" data-aj="${x.act}"${x.ok ? " disabled" : ""}><i>${x.i}</i><span>${esc(x.t)}</span>${x.ok ? "" : "<em>›</em>"}</button>`;
   const bolum = (ad, l, cls = "") => l.length ? `<section class="aj-b ${cls}"><h3>${esc(ad)}</h3>${l.map(satir).join("")}</section>` : "";
   const sol = (A.acil.length ? bolum(_t("Bekleyen işler"), A.acil, "acil") : `<p class="aj-yok">✓ ${esc(_t("Bekleyen acil iş yok."))}</p>`) + bolum(_t("Şimdi yapılabilir"), A.firsat);
-  return `<div class="aj"><div>${sol}</div><div>${bolum(_t`${g.y} yılının vazifeleri`, A.vazife)}</div></div>`;
+  return `<div class="aj"><div>${sol}</div><div>${bolum(_t`${g.y} yılının görevleri`, A.vazife)}</div></div>`;
 }

@@ -170,9 +170,9 @@ cagriDinle(() => {   // günde bir kez haber verir
 });
 
 // ---------------------------------------------------------------- 1579: aynı masa, tahttaki el
-export const karaTaht = (g, r) => { const C = g.court; if (r) { fx.pres(g, 5); C.nizam = Math.min(100, C.nizam + 6); C.karaYaz = 1; return _t("Mektubu kapının altına ittin. Öte yandan küçük ayak sesleri geldi. (Nizam +6)"); } return _t("Kalem elinden düştü. Kâğıt boş kaldı."); };
+export const karaTaht = (g, r) => { const C = g.court; if (r) { fx.pres(g, 5); C.nizam = Math.min(100, C.nizam + 6); C.karaYaz = 1; return _t("Mektubu kapının altına ittin. Öte yandan küçük ayak sesleri geldi. (Düzen +6)"); } return _t("Kalem elinden düştü. Kâğıt boş kaldı."); };
 TIMED.push({ id: "kara79", y: 1579, m: 2, ok: g => !!(g.court && g.court.kara), sc: g => ({ bg: "gece", who: [], nes: "mektup", t: _t("Gece yarısı. Masanda kara bir mum, boş bir kâğıt. Bu geceyi tanıyorsun."),
   x: g.court.kara === "yak" ? _t("Yaktığın beş mektup da orada, tek leke yok. Kapının altından çocuk nefesi geliyor.") : _t("Kapının altından bir çocuğun nefesi geliyor. Kütahya'daki odanın kapısı bu."), ch: [
     { t: _t("Otur, ona yaz"), main: true, oyun: "kara" },
     { t: _t("Kapıyı aç"), fx: g => { fx.pres(g, 2); return _t("Koridor boş. Yerde bir çocuk terliği duruyor: seninki."); } },
-    { t: _t("Mumu söndür"), fx: g => { g.court.nizam = Math.max(5, g.court.nizam - 3); return _t("Karanlıkta biri güldü: \"Geçen sefer de böyle yaptın.\" (Nizam -3)"); } }] }) });
+    { t: _t("Mumu söndür"), fx: g => { g.court.nizam = Math.max(5, g.court.nizam - 3); return _t("Karanlıkta biri güldü: \"Geçen sefer de böyle yaptın.\" (Düzen -3)"); } }] }) });

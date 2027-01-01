@@ -58,25 +58,25 @@ async function ferhad1(sc) {
 // ============================================================ Deli Hüsrev'i Zigetvar'dan getirtmek
 // Tarihte Zigetvar'ın son hücumunda şehit düşer. Oyunda şehzade babasına arz ederse kurtulabilir.
 defineQuest("husrev", {
-  t: () => _t("Babana Ferhad Ağa'nın ricasını arz et"), who: () => _t("Ferhad Ağa"),
+  t: () => _t("Babana Ferhad Ağa'nın ricasını ilet"), who: () => _t("Ferhad Ağa"),
   how: () => _t("Selamlıkta babanın huzuruna çık; Zigetvar'dan haber gelmeden."),
   state: () => { const st = arc("husrev").st; return st >= 9 || st < 0 ? "lost" : st >= 2 ? "done" : ""; },
 });
 async function husrevRica(sc) {
   const r = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 10, kind: "sosyal", mental: 1, physical: 0, traits: { sosyal: .2 } });
-  sc.setText(withGains(_t("Ferhad Ağa elini göğsüne koyup eğiliyor. Sesi titrek:\n\n\"Şehzadem, haddimi aşarsam affola. Zigetvar'dan gelen haberler kötü; kale her gün biraz daha yanıyor. Hüsrev oradan sağ çıkmaz, bilirim onu.\"\n\n\"Pederiniz sancakbeyi hazretleri bir tezkere yazsa, 'Kütahya sarayına bir talim ağası lazımdır' dese, Hüsrev'i kaleden çekerler. Bu ricamı pederinize arz etmek lütfunda bulunur musunuz?\""), r));
+  sc.setText(withGains(_t("Ferhad Ağa elini göğsüne koyup eğiliyor. Sesi titrek:\n\n\"Şehzadem, haddimi aşarsam affola. Zigetvar'dan gelen haberler kötü; kale her gün biraz daha yanıyor. Hüsrev oradan sağ çıkmaz, bilirim onu.\"\n\n\"Pederiniz sancakbeyi hazretleri bir tezkere yazsa, 'Kütahya sarayına bir talim ağası lazımdır' dese, Hüsrev'i kaleden çekerler. Bu ricamı pederinize iletmek lütfunda bulunur musunuz?\""), r));
   sc.setChoices(kendiSoz("husrevRica", sc, [
-    { text: _t("✔ \"Başüstüne, Ağa. Ricanı pederime ben arz ederim.\""), main: true, fn: () => {
+    { text: _t("✔ \"Başüstüne, Ağa. Ricanı pederime ben iletirim.\""), main: true, fn: () => {
       set("husrev", 1);
       changeRel("ferhad", "sevgi", 4); changeRel("ferhad", "guven", 4);
-      journal(_t("Ferhad Ağa'nın ricası: babandan, Deli Hüsrev'i Zigetvar'dan Kütahya sarayına getirtmesini isteyeceksin. Selamlıkta babana arz et; Zigetvar'dan haber gelmeden."), "olay", ["ferhad", "gorev"]);
+      journal(_t("Ferhad Ağa'nın ricası: babandan, Deli Hüsrev'i Zigetvar'dan Kütahya sarayına getirtmesini isteyeceksin. Selamlıkta babana ilet; Zigetvar'dan haber gelmeden."), "olay", ["ferhad", "gorev"]);
       takeQuest("husrev");
       sc.after(_t("Ferhad Ağa'nın gözleri doluyor. \"Allah razı olsun, şehzadem. Ömrüm oldukça bu iyiliği unutmam.\" Sonra kendini toparlıyor: \"Yalnız acele edin. Kale fazla dayanmaz.\""));
     } },
     { text: _t("✖ \"Sefer işine karışmak bana düşmez, Ağa. Kusura bakma.\""), fn: () => {
       set("husrev", -1);
       changeRel("ferhad", "sevgi", -3); changeRel("ferhad", "saygi", 1);
-      journal(_t("Ferhad Ağa, dostu Hüsrev için babana arz etmeni rica etti. Sefer işine karışmadın."), "olay", ["ferhad"]);
+      journal(_t("Ferhad Ağa, dostu Hüsrev için babana söylemeni rica etti. Sefer işine karışmadın."), "olay", ["ferhad"]);
       sc.after(_t("Ferhad Ağa başını eğiyor. \"Haklısınız, şehzadem. Haddimi bildim.\" Yayını alıp meydanın öbür ucuna yürüyor. Sırtı her zamankinden kambur."));
     } },
     { text: _t("\"Biraz düşüneyim, Ağa.\""), small: true, fn: () => {
@@ -91,19 +91,19 @@ sceneExtras.push((sc, place, here) => {
   if (place !== "baba" || arc("husrev").st !== 1) return null;
   if (placeNow("baba") !== "baba") return null;   // divanda olsa da huzura çıkılır
   const tried = c()["husrev_arz_" + dayIndex()];
-  return { text: _t("Babana Ferhad Ağa'nın ricasını arz et (15 dk)"), fn: () => babaArz(sc), main: !tried, disabled: !!tried, reason: tried ? _t("Baban bugün bu konuyu kapattı. Yarın yeniden dene.") : _t("Zigetvar'dan haber gelmeden.") };
+  return { text: _t("Babana Ferhad Ağa'nın ricasını ilet (15 dk)"), fn: () => babaArz(sc), main: !tried, disabled: !!tried, reason: tried ? _t("Baban bugün bu konuyu kapattı. Yarın yeniden dene.") : _t("Zigetvar'dan haber gelmeden.") };
 });
 const odds = p => p >= .6 ? _t("şansı yüksek") : p >= .4 ? _t("şansı orta") : _t("şansı düşük");
 async function babaArz(sc) {
   const r = await sc.run({ title: _t("Babanın huzurundasın"), minutes: 15, kind: "sosyal", mental: 3, physical: 0, traits: { ikna: .3, siyasi: .2 } });
   c()["husrev_arz_" + dayIndex()] = 1;
   const pI = Math.min(.85, .3 + (T("ikna") - 6) * .05), pS = Math.min(.85, .3 + (T("siyasi") - 6) * .05), pG = Math.min(.85, .15 + rel("baba", "sevgi") * .007);
-  sc.setText(withGains(_t("Babanın elini öpüp divanın ucuna diz çöküyorsun. Kâtipler susuyor.\n\n\"Söyle oğlum. Yüzünden bir derdin olduğu belli.\"\n\nFerhad Ağa'nın ricasını nasıl arz edeceksin?"), r));
+  sc.setText(withGains(_t("Babanın elini öpüp divanın ucuna diz çöküyorsun. Kâtipler susuyor.\n\n\"Söyle oğlum. Yüzünden bir derdin olduğu belli.\"\n\nFerhad Ağa'nın ricasını nasıl ileteceksin?"), r));
   const done = ok => {
     if (ok) {
       set("husrev", 2);
       changeRel("baba", "saygi", 3);
-      journal(_t("Babana Ferhad Ağa'nın ricasını arz ettin. Baban Zigetvar'a tezkere yazdırdı: Deli Hüsrev Kütahya sarayına çağrılıyor."), "olay", ["baba", "ferhad", "gorev"]);
+      journal(_t("Babana Ferhad Ağa'nın ricasını ilettin. Baban Zigetvar'a tezkere yazdırdı: Deli Hüsrev Kütahya sarayına çağrılıyor."), "olay", ["baba", "ferhad", "gorev"]);
       hooks.toast(_t("Babanın tezkeresi Zigetvar yoluna çıktı."));
       sc.after(_t("Baban bir süre susuyor, sonra kâtibe dönüyor: \"Yaz. Serdar paşaya: Kütahya sarayına talim için Deli Hüsrev nam yiğit lazımdır; kaleden çekilip bu yana gönderile.\"\n\nTezkereyi mühürlüyor. \"Ulak bu gece yola çıkar. Yetişir mi bilmem, oğlum. Gerisi Allah'ın takdiri.\""));
     } else {
@@ -160,7 +160,7 @@ async function ferhad2(sc) {
   const gec = arc("husrev").st === 1;   // ricayı kabul ettin ama babana arz edemedin
   if (gec) set("husrev", 9);
   mapLearn("zig");
-  sc.setText(withGains((gec ? _t("Babana zamanında arz edemedin.\n\n") : "") + _t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
+  sc.setText(withGains((gec ? _t("Babana zamanında iletemedin.\n\n") : "") + _t("Ferhad Ağa'nın elinde buruşuk bir kâğıt. \"Zigetvar düşmüş, şehzadem. Son hücumda…\" Sesi kırılıyor. \"Hüsrev surun dibinde kalmış. Bıçağım da onunla.\"\n\nSipahiler uzaktan bakıyor; kimse yaklaşamıyor."), r));
   sc.setChoices(kendiSoz("ferhad2", sc, [
     { text: _t("Yanına otur, sessizce dinle (30 dk)"), fn: async () => {
       const r2 = await sc.run({ title: _t("Ferhad Ağa'yı dinliyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 0, traits: { sosyal: .6, sabir: .4 } });
@@ -263,7 +263,7 @@ async function hoca1(sc) {
   sc.setChoices(kendiSoz("hoca1", sc, [
     { text: _t("\"Önce sarayın masrafını kısarım, kendi soframdan başlarım.\""), fn: answer("israf", _t("Hocanın yüzü aydınlanıyor. \"Devlet bir evin büyüğüdür. Kendi lokmasını kısmadan kimseden fedakârlık isteyemez.\" Parmağını kaldırıyor. \"Ama masraf kısmak hazineyi doldurmaz; zaman kazandırır. O zamanı iyi kullan.\""),
       () => { growTrait("siyasi", .8); growTrait("zeka", .4); changeRel("hoca", "saygi", 3); changeRel("hoca", "sevgi", 2); }) },
-    { text: _t("\"Vergiyi artırırım.\""), fn: answer("vergi", _t("Hoca kaşlarını çatıyor. \"Kolay cevap. Vergiyi kim öder? Reaya. Reaya ezilirse toprağını bırakıp kaçar; ertesi yıl vergi verecek kimse kalmaz. Bazen gerekir, şehzadem, ama ilk çare değil, son çare olmalı.\""),
+    { text: _t("\"Vergiyi artırırım.\""), fn: answer("vergi", _t("Hoca kaşlarını çatıyor. \"Kolay cevap. Vergiyi kim öder? Köylü. Köylü ezilirse toprağını bırakıp kaçar; ertesi yıl vergi verecek kimse kalmaz. Bazen gerekir, şehzadem, ama ilk çare değil, son çare olmalı.\""),
       () => { growTrait("siyasi", .4); changeRel("hoca", "saygi", -1); }) },
     brave(_t("\"Sefere çıkar, hazineyi ganimetle doldururum.\""), answer("sefer", _t("Hoca gülümsüyor. \"Cesur cevap. Ama ganimet bir kerelik, ulufe her ay. Üstelik sefer de akçe ister: hazinesi boş padişah borçla sefere çıkar. Ya yenilirsen?\" Parmağını kaldırıyor. \"Yine de korkak bir cevaptan iyidir.\""),
       () => { growTrait("cesaret", .3); growTrait("siyasi", .3); }), 12),
@@ -289,7 +289,7 @@ async function hoca2(sc) {
 
 async function hoca3(sc) {
   const r = await sc.run({ title: _t("Hocanın sorusunu dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 4, physical: 0, traits: { siyasi: .4, sabir: .3 } });
-  sc.setText(withGains(_t("Hoca pencereden dönüyor; sesi çok ağır:\n\n\"Fatih'in kanunnamesini okuduk: 'Nizâm-ı âlem için…' Devamını biliyorsun. Bir gün ağabeyin tahta çıkar. Ya da sen. O gün kardeşlerine ne yaparsın, şehzadem?\""), r));
+  sc.setText(withGains(_t("Hoca pencereden dönüyor; sesi çok ağır:\n\n\"Fatih'in kanunnamesini okuduk: 'Dünyanın düzeni için…' Devamını biliyorsun. Bir gün ağabeyin tahta çıkar. Ya da sen. O gün kardeşlerine ne yaparsın, şehzadem?\""), r));
   const way = (k, text, fx, son) => () => {
     set("hoca", 3, { yol: k }); c()["yol_" + k] = 1; fx();
     journal(_t("Hocanın son sorusuna cevap verdin: bir gün tahta çıkarsan kardeşlerine ne yapacağını."), "olay", ["hoca", "sir"]);
@@ -310,7 +310,7 @@ async function ezher(sc) {
   set("ezher", 1); learn("hoca_misir", "hoca");
   changeRel("hoca", "sevgi", 3); changeRel("hoca", "guven", 3);
   c().siyasetname = 1;
-  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle istinsah ettiği Siyasetname'yi emanet etti."), "olay", ["hoca", "kitap"]);
+  journal(_t("Hoca Sinan Efendi Kahire'deki talebelik yıllarını anlattı ve sana kendi eliyle yazdığı Siyasetname'yi emanet etti."), "olay", ["hoca", "kitap"]);
   sc.after(_t("Hoca Kahire'yi anlatıyor: Nil'i, Ezher'in avlusunu, kitapçılar çarşısının mürekkep kokusunu.\n\nSonra deri kaplı eski bir kitap çıkarıyor: \"Bunu orada kendi elimle yazdım: Nizâmülmülk'ün Siyasetname'si. Selçuklu veziri, devletin nasıl yönetileceğini yazmış. Sana emanet.\"\n\nKütüphanede okuyabilirsin. Zor bir kitap, ama siyasette eşi yok."), r);
 }
 

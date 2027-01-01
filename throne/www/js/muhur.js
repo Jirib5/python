@@ -56,6 +56,6 @@ export function muhurHtml(g) {
 // Mühür iner, basılır, dağılır: ekranı kesmez, dokunuşu engellemez
 export function muhurBas(g, r) {
   const M = g.court.muh, d = document.createElement("div"); d.className = "mu-bas" + (r === 2 ? " altin" : ""); d.setAttribute("role", "status");
-  d.innerHTML = `${svg(M.i, 1)}<b>${esc(r === 2 ? _t("Altın yıl!") : _t`${AD[M.i]()} mührü`)}</b><small>${esc(r === 2 ? _t`Şan +7, altın +${altin(g)}` : _t("Şan +2, nizam +1"))}</small>`;
+  d.innerHTML = `${svg(M.i, 1)}<b>${esc(r === 2 ? _t("Altın yıl!") : _t`${AD[M.i]()} mührü`)}</b><small>${esc(r === 2 ? _t`Şan +7, altın +${altin(g)}` : _t("Şan +2, düzen +1"))}</small>`;
   document.querySelectorAll(".mu-bas").forEach(x => x.remove()); document.getElementById("realm").appendChild(d); setTimeout(() => sound("def"), azHareket() ? 0 : 320); if (r === 2) setTimeout(() => sound("alkis"), 700); setTimeout(() => d.remove(), 2900);
 }

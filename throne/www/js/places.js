@@ -349,9 +349,9 @@ SCENES.hamam = () => {
 
 // ============================================================ ders odası
 const LESSONS = [
-  { id: "arapca", name: _t("Arapça ve Kur'an"), traits: { zeka: 1.2, sabir: .5 }, text: [_t("Hoca Sinan Efendi Arapça sarf kurallarını tahtaya yazdırıyor. Fiillerin çekimleri kafanda dönüp duruyor."), _t("Bugün Kur'an'dan bir sure okuyup anlamını konuşuyorsunuz. Hoca okuyuşunu düzeltiyor.")] },
+  { id: "arapca", name: _t("Arapça ve Kur'an"), traits: { zeka: 1.2, sabir: .5 }, text: [_t("Hoca Sinan Efendi Arapça dil kurallarını tahtaya yazdırıyor. Fiillerin çekimleri kafanda dönüp duruyor."), _t("Bugün Kur'an'dan bir sure okuyup anlamını konuşuyorsunuz. Hoca okuyuşunu düzeltiyor.")] },
   { id: "tarih", name: _t("Tarih"), traits: { siyasi: 1, zeka: .7 }, text: [_t("Hoca, Osman Gazi'nin rüyasını ve Söğüt'ten çıkan beyliği anlatıyor."), _t("Bugünün konusu Fatih'in İstanbul'u alışı. Hoca topların döküldüğü yeri haritada gösteriyor."), _t("Hoca Yavuz Sultan Selim'in Mısır seferini anlatıyor; deden Süleyman'ın babası.")] },
-  { id: "siir", name: _t("Şiir ve hat"), traits: { zeka: .6, sabir: .8, sosyal: .2 }, text: [_t("Hoca bir gazelin vezinini çözdürüyor, sonra senden bir beyit yazmanı istiyor."), _t("Kamış kalemle harfleri çiziyorsun; hoca elif'in nasıl dik durması gerektiğini gösteriyor.")] },
+  { id: "siir", name: _t("Şiir ve hat"), traits: { zeka: .6, sabir: .8, sosyal: .2 }, text: [_t("Hoca bir gazelin ölçüsünü çözdürüyor, sonra senden bir beyit yazmanı istiyor."), _t("Kamış kalemle harfleri çiziyorsun; hoca elif'in nasıl dik durması gerektiğini gösteriyor.")] },
 ];
 SCENES.ders = () => {
   const sc = placeScene("ders", {
@@ -393,7 +393,7 @@ SCENES.ders = () => {
     const r = await sc.run({ title: _t("Hocanla konuşuyorsun"), minutes: 20, kind: "zihinsel", mental: 2, physical: 0, traits: { siyasi: .8, zeka: .3 } });
     addCounter("hoca_haber"); changeRel("hoca", "guven", 2);
     journal(_t("Hoca Sinan Efendi, Fatih'in kanunnamesinden ve şehzadelerin kaderinden çekinerek söz etti. Seni sabırlı ve sadık olmaya çağırdı."), "olay", ["taht"]);
-    sc.after(_t("Hoca kapıyı kapatıyor. \"Fatih'in kanunnamesini okuduk, hatırlar mısın? Nizam-ı âlem için…\" Cümleyi bitirmiyor.\n\n\"İlmine sarıl, oğlum. Ağabeyine sadık ol, kimsenin oyununa alet olma. Kalemle de devlete hizmet edilir.\""), r);
+    sc.after(_t("Hoca kapıyı kapatıyor. \"Fatih'in kanunnamesini okuduk, hatırlar mısın? Dünyanın düzeni için…\" Cümleyi bitirmiyor.\n\n\"İlmine sarıl, oğlum. Ağabeyine sadık ol, kimsenin oyununa alet olma. Kalemle de devlete hizmet edilir.\""), r);
   }
   return sc;
 };
@@ -562,7 +562,7 @@ SCENES.talim = () => {
       setFlag("ok_odul");
       const prize = score >= 45 ? 30 : score >= 40 ? 20 : 10;
       earn(prize, _t("Babanın ihsanı:"));
-      t += _t(" \"Bunu babanıza arz edeceğim.\" Akşamüstü babandan bir kese geliyor: ") + prize + _t(" akçe, okçuluğuna ihsan.");
+      t += _t(" \"Bunu babanıza bildireceğim.\" Akşamüstü babandan bir kese geliyor: ") + prize + _t(" akçe, okçuluğuna ihsan.");
     }
     journal(_t`Talim meydanında ok attın: ${score} puan.`, "olay", ["talim"]);
     t += streakNote(st, "ferhad");
@@ -927,7 +927,7 @@ SCENES.avlu = () => {
     const events = kapali(m) ? [_t("Gece sessiz. Yalnızca nöbet değişimini görüyorsun.")]
       : [_t("Bir çömlekçi, sarayın mutfağı için çini kâseler getiriyor. Muhafızlar sandıkları tek tek açıyor."),
         wet ? _t("Sırılsıklam bir ulak geliyor; mektubunu kâtibe verip hemen geri dönüyor.") : _t("Toz içinde bir ulak geliyor; mektubunu kâtibe verip hemen geri dönüyor."),
-        _t("Köylüler arzuhal getirmiş. Kâtip onları sıraya diziyor, çoğunu yarına bırakıyor."),
+        _t("Köylüler dilekçe getirmiş. Kâtip onları sıraya diziyor, çoğunu yarına bırakıyor."),
         _t("Bir grup sipahi atlarını sulamak için avluya giriyor. Seni görünce selama duruyorlar."),
         _t("Bursa'dan bir kervan geçiyor: develer ipek ve kumaş yüklü. Kervancı başı kapıda yol izni gösteriyor."),
         wet ? _t("İki sipahi dörtnala kapıdan çıkıyor; nallar çamur sıçratıyor. Ovada kuşlar havalanıyor.") : _t("İki sipahi dörtnala kapıdan çıkıyor; arkalarında toz bulutu. Ovada kuşlar havalanıyor.")];
@@ -999,7 +999,7 @@ SCENES.baba = () => {
           : _t("Selamlığın kapısı kapalı. Çavuş eğiliyor: \"Babanız meşgul, şehzadem. Çağırırsa haber veririm.\"");
       if (divanDay() && mod() < 600) return _t("Bugün divan günü. Babanın yokluğunda divanı kethüda Bayram Ağa topluyor; kâtipler minderleri diziyor.");
       if (ch() >= 3) return _t("Selamlıkta sandıklar hazırlanıyor. Kâtipler defterleri bağlıyor; herkes İstanbul'a taşınmanın telaşında.");
-      if (isBetween(540, 750)) return _t("Selamlığın önünde dilekçeli köylüler birikmiş. Babanın minderi boş; kâtip Mehmed Efendi arzuhalleri sıraya diziyor.");
+      if (isBetween(540, 750)) return _t("Selamlığın önünde dilekçeli köylüler birikmiş. Babanın minderi boş; kâtip Mehmed Efendi dilekçeleri sıraya diziyor.");
       return _t("Selamlık bomboş. Babanın minderi yerinde ama divan kurulmuyor. Yalnızca yaşlı kâtip Mehmed Efendi defterlerin başında.");
     },
     choices: () => {
@@ -1035,7 +1035,7 @@ SCENES.baba = () => {
   async function listen() {
     const r = await sc.run({ title: _t("Kapı aralığından dinliyorsun"), minutes: 20, kind: "zihinsel", mental: 3, physical: 0, traits: { siyasi: .8, gozlem: .3 } });
     setFlag("divan");
-    sc.after(pick([_t("Beyler bir köyün vergisini tartışıyor. Baban kısa kesiyor: \"Reaya ezilmesin.\""), _t("Bir tımar davası görülüyor. İki sipahi aynı köyü istiyor; baban defterleri getirtiyor."), _t("Kütahya kadısı çarşıdaki narh fiyatlarını okuyor. Baban dikkatle dinliyor.")]), r);
+    sc.after(pick([_t("Beyler bir köyün vergisini tartışıyor. Baban kısa kesiyor: \"Köylü ezilmesin.\""), _t("Bir tımar davası görülüyor. İki sipahi aynı köyü istiyor; baban defterleri getirtiyor."), _t("Kütahya kadısı çarşıdaki narh fiyatlarını okuyor. Baban dikkatle dinliyor.")]), r);
   }
   async function clerk() {
     const r = await sc.run({ title: _t("Kâtiple konuşuyorsun"), minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { siyasi: .3, sosyal: .2 } });

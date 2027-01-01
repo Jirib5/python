@@ -5,7 +5,7 @@ import { olc } from "./karar.js";
 import { scaledCost, whoName } from "./court.js";
 import { COUNTRIES } from "./world.js";
 
-const AD = { gold: _t("Hazine"), nizam: _t("Nizam"), halk: _t("Halk"), pres: _t("Şan"), ocak: _t("Yeniçeri"), ordu: _t("Ordu"), reaya: _t("Köylü"), esnaf: _t("Esnaf"), ulema: _t("Ulema"), asker: _t("Asker"), saray: _t("Saray") };
+const AD = { gold: _t("Hazine"), nizam: _t("Düzen"), halk: _t("Halk"), pres: _t("Şan"), ocak: _t("Yeniçeri"), ordu: _t("Ordu"), reaya: _t("Köylü"), esnaf: _t("Esnaf"), ulema: _t("Ulema"), asker: _t("Asker"), saray: _t("Saray") };
 // bir okun ağırlığı: bu kadar değişim bir ok, iki katından çoğu iki, beş katından çoğu üç
 const BIR = { nizam: 1, halk: 1.2, pres: 2, ocak: 2, reaya: 2, esnaf: 2, ulema: 2, asker: 2, saray: 2, sad: 3, rel: 5 };
 function kopar(g) {

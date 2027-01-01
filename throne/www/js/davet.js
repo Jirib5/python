@@ -18,9 +18,9 @@ const CAGRI = {
     _t`Ahır tarafından toz kalkıyor, atlar kişniyor. Ferhad Ağa sesleniyor: "Cirit başladı. Seyredecek misiniz, binecek misiniz?"`,
     _t`Bir seyis koşarak geldi: "Karşı takım meydan okuyor, şehzadem. 'Şehzade korktu mu?' diyorlar." Ferhad Ağa arkasında bıyığını buruyor.`] },
   arzuhal: { who: "bayram", ara: 2, t: [
-    _t`Selamlığın kapısında kalabalık var. Bayram Ağa eğiliyor: "Arzuhalciler geldi, şehzadem. İçlerinden biri dün geceden beri yolda."`,
+    _t`Selamlığın kapısında kalabalık var. Bayram Ağa eğiliyor: "Dilekçeciler geldi, şehzadem. İçlerinden biri dün geceden beri yolda."`,
     _t`"Bir kadın derdini yalnız size söyleyecekmiş," diyor Bayram Ağa. "Kapıdan ayırmak mümkün olmadı."`,
-    _t`Bayram Ağa elinde katlanmış kâğıtlarla geldi: "Bugün arz çok, şehzadem. Dinleyen kulak az."`] },
+    _t`Bayram Ağa elinde katlanmış kâğıtlarla geldi: "Bugün dilekçe çok, şehzadem. Dinleyen kulak az."`] },
   akil: { who: "abdi", yuz: "mutlu", ara: 2, t: [
     _t`Kapının altından bir kâğıt kaydı. Üstünde tek satır: "Cevabını bilen kütüphaneye gelsin." Altında Abdi Efendi'nin titrek imzası.`,
     _t`Abdi Efendi eşikte belirdi, gözlüğünün üstünden bakıyor: "Dün gece aklıma bir soru düştü, şehzadem. Uyku tutmadı. Bir de siz deneyin."`,

@@ -1,4 +1,4 @@
-// Divan-ı Hümayun'un gündelik işleri (0.76.0). Kerem Kaya'nın "padişahlık: yapılmamış özellikler" listesinden:
+// Divan'un gündelik işleri (0.76.0). Kerem Kaya'nın "padişahlık: yapılmamış özellikler" listesinden:
 //  kadı tayinleri, mukataa ihaleleri, bezirgânbaşı ve saray alımları, humbaracı ve lağımcı ocakları,
 //  giden elçiler ve sefaretname, zaferden sonra tımar dağıtımı ve fetih şenliği, tarikat şeyhleri,
 //  Rum patriği ve hahambaşı seçimi, basma kitap fermanı.
@@ -65,7 +65,7 @@ function timarScene(g) {
 function senlikScene(g, kind) {
   const M = ensureMc(g);
   const T = kind === "donanma" ? [_t("Donanma şenliği"), _t("Haliç'te kadırgalar fenerlerle donatıldı; Tophane'den Sarayburnu'na top atışları. Gece boyunca deniz ışık içinde.")]
-    : [_t("Zafer şenliği"), _t("Atmeydanı'nda üç gün üç gece şenlik: cambazlar, ateş oyunları, esnaf alayı ve fakirlere pilav. Ganimet develeri Edirnekapı'dan girer.")];
+    : [_t("Zafer şenliği"), _t("At Meydanı'nda üç gün üç gece şenlik: cambazlar, ateş oyunları, esnaf alayı ve fakirlere pilav. Ganimet develeri Edirnekapı'dan girer.")];
   return { bg: "divan", t: T[0], ...kis(g, "senlik"), x: T[1],
     ch: [
       { t: _t("Büyük şenlik yap"), cost: 20, main: true, fx: g => { M.senlikAt = monthIdx(g); fx.pres(g, 4); fx.unrest(g, -0.04); adlMod(g, "reaya", 5); adlMod(g, "esnaf", 4); logEv(g, T[0], _t("İstanbul günlerce şenlik yaptı."), "olay", ["osm"]); return _t("İstanbul üç gün uyumadı. Çocuklar yıllarca \"padişahın şenliği\"ni anlatacak."); } },
@@ -80,7 +80,7 @@ function tarikatScene(g) {
   const opts = [
     ["halvet", _t("Halvetî şeyhi"), _t("Sünbül Efendi'nin halifelerinden biri; Koca Mustafa Paşa tekkesinin şeyhi. Medreseyle arası iyidir, halk onu sever.")],
     ["bektas", _t("Bektaşî babası"), _t("Hacı Bektaş dergâhından gelir; yeniçeri ocağı onu kendi babası bilir. Ulema ise ona şüpheyle bakar.")],
-    ["mevlev", _t("Mevlevî şeyhi"), _t("Galata Mevlevîhanesi'nin şeyhi; neyzenleri ve şairleri yanında. Saray erkânı onun semalarına gider.")],
+    ["mevlev", _t("Mevlevî şeyhi"), _t("Galata Mevlevîhanesi'nin şeyhi; neyzenleri ve şairleri yanında. Saray ileri gelenleri onun semalarına gider.")],
   ];
   const [id, n, d] = pick(opts);
   return { bg: "divan", t: _t`${n} huzurda`, ...kis(g, "tekke"), nes: "fener", x: _t`${d} Tekkesinin vakfı için yardım ve bir ferman istiyor.`,
@@ -89,7 +89,7 @@ function tarikatScene(g) {
         if (id === "bektas") { g.court.disiplin = clamp(g.court.disiplin + 3, 0, 100); adlMod(g, "asker", 3); adlMod(g, "ulema", -2); }
         else if (id === "halvet") { adlMod(g, "reaya", 3); adlMod(g, "ulema", 2); } else { adlMod(g, "saray", 3); grow(g, "sabir", 0.4); }
         return _t`${n} dua ederek çekildi. Dergâhında bu iyilik uzun yıllar anılacak.`; } },
-      { t: _t("Hürmetle dinle, kese ver"), cost: 3, fx: g => { T[id] = clamp(T[id] + 5, 0, 100); return _t`${n} keseyi tekkenin fakirlerine dağıtacağını söyledi.`; } },
+      { t: _t("Saygıyla dinle, kese ver"), cost: 3, fx: g => { T[id] = clamp(T[id] + 5, 0, 100); return _t`${n} keseyi tekkenin fakirlerine dağıtacağını söyledi.`; } },
       { t: _t("Tekkeleri denetlet"), fx: g => { T[id] = clamp(T[id] - 15, 0, 100); adlMod(g, "ulema", 3); if (id === "bektas") { g.court.disiplin = clamp(g.court.disiplin - 4, 0, 100); g.court.plot = clamp((g.court.plot || 0) + 4, 0, 100); } else adlMod(g, "reaya", -2); return id === "bektas" ? _t("Ulema sevindi; ama ocak kışlalarında \"Babamıza el uzattılar\" diye homurdanılıyor.") : _t`${n} kırgın döndü. Müritleri sessiz ama gözleri konuşuyor.`; } },
     ] };
 }
@@ -98,10 +98,10 @@ function tarikatScene(g) {
 function cemaatScene(g) {
   const rum = roll(0.6);
   return rum ? { bg: "divan", t: _t("Rum patriği seçimi"), ...kis(g, "patrik"),
-    x: _t("Fener'de patrik öldü. Metropolitler iki aday arasında bölündü; ikisi de beratı için Divan'a başvurdu. Biri pîşkeşi iki katına çıkarmayı teklif ediyor. Rumeli'nin reayası kimin seçildiğini dikkatle bekliyor."),
+    x: _t("Fener'de patrik öldü. Metropolitler iki aday arasında bölündü; ikisi de beratı için Divan'a başvurdu. Biri armağanını iki katına çıkarmayı teklif ediyor. Rumeli'nin köylüsü kimin seçildiğini dikkatle bekliyor."),
     ch: [
       { t: _t("Cemaatin seçtiğini onayla"), main: true, fx: g => { adlMod(g, "reaya", 4); fx.unrest(g, -0.01); return _t("Berat cemaatin seçtiği metropolite verildi. Rumeli kiliselerinde padişah için dua edildi."); } },
-      { t: _t("Pîşkeşi yüksek olanı onayla"), fx: g => { fx.gold(g, 10); rus(g, 2); adlMod(g, "reaya", -4); return _t("Hazine kesesini doldurdu. Fener'de ise patrikhane kapısında borç senetleri birikiyor; o borç da cemaatten toplanacak."); } },
+      { t: _t("Armağanı yüksek olanı onayla"), fx: g => { fx.gold(g, 10); rus(g, 2); adlMod(g, "reaya", -4); return _t("Hazine kesesini doldurdu. Fener'de ise patrikhane kapısında borç senetleri birikiyor; o borç da cemaatten toplanacak."); } },
     ] }
     : { bg: "divan", t: _t("Hahambaşı ve cemaat"), ...kis(g, "haham"),
     x: _t("İstanbul'un Yahudi cemaati yeni bir hahambaşı için berat istiyor; Balat'ta yanan havranın onarım izni de dilekçede. Cemaatin sarrafları hazineye borç veren adamlardır."),
@@ -115,10 +115,10 @@ function cemaatScene(g) {
 function basmaScene(g) {
   const M = ensureMc(g);
   return { bg: "divan", t: _t("Basma kitaplar"), ...kis(g, "basma"), nes: "kitap",
-    x: _t("Gümrükte Frenk tüccarlarının getirdiği basma Arapça kitaplar bekliyor: tıp, hendese, İbn Sînâ. Müstensihler esnafı \"rızkımız kesilir\" diyor; bazı ulema ise basmayı caiz görmüyor. Müderrisler ucuz kitap istiyor."),
+    x: _t("Gümrükte Frenk tüccarlarının getirdiği basma Arapça kitaplar bekliyor: tıp, geometri, İbn Sînâ. Hattatlar esnafı \"rızkımız kesilir\" diyor; bazı ulema ise basmayı caiz görmüyor. Müderrisler ucuz kitap istiyor."),
     ch: [
-      { t: _t("Satışına izin veren ferman çıkar"), main: true, fx: g => { M.basma = 1; grow(g, "zeka", 0.5); adlMod(g, "ulema", -3); adlMod(g, "esnaf", -2); fx.pres(g, 1); logEv(g, _t("Basma kitap fermanı"), _t("Basma Arapça kitapların satışına izin verildi."), "olay", ["osm"]); return _t("Ferman çıktı. Medrese talebeleri ucuz kitaba kavuştu; müstensihler çarşıda söyleniyor."); } },
-      { t: _t("Yasakla, kitapları geri gönder"), fx: g => { M.basma = 2; adlMod(g, "ulema", 3); adlMod(g, "esnaf", 2); return _t("Kitaplar gemiye geri yüklendi. Müstensihler dua etti; müderrisler ise başlarını salladı."); } },
+      { t: _t("Satışına izin veren ferman çıkar"), main: true, fx: g => { M.basma = 1; grow(g, "zeka", 0.5); adlMod(g, "ulema", -3); adlMod(g, "esnaf", -2); fx.pres(g, 1); logEv(g, _t("Basma kitap fermanı"), _t("Basma Arapça kitapların satışına izin verildi."), "olay", ["osm"]); return _t("Ferman çıktı. Medrese talebeleri ucuz kitaba kavuştu; hattatlar çarşıda söyleniyor."); } },
+      { t: _t("Yasakla, kitapları geri gönder"), fx: g => { M.basma = 2; adlMod(g, "ulema", 3); adlMod(g, "esnaf", 2); return _t("Kitaplar gemiye geri yüklendi. Hattatlar dua etti; müderrisler ise başlarını salladı."); } },
     ] };
 }
 
@@ -133,7 +133,7 @@ function elciScene(g, to) {
   const M = ensureMc(g), c = g.c[to];
   return { bg: "divan", t: _t`${CNc(to)} için elçi heyeti`, ...kis(g, "heyet"),
     x: _t`Heyetin başına kim geçecek? Elçinin rütbesi ve getirdiği hediye ${CNc(to)} sarayında nasıl karşılanacağını belirler. Heyet yolda aylar geçirecek; döndüğünde bir sefaretname yazacak.`,
-    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CNc(to)}`, _t`${e.n} başında bir heyet ${CNc(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Babüsselam'ından törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
+    ch: ENVOY.map(e => ({ t: e.n + " (" + e.d + ")", cost: e.cost, fx: g => { M.elci = { to, k: e.k, back: monthIdx(g) + 3 + Math.floor(Math.random() * 3), at: monthIdx(g) }; logEv(g, _t`Elçi yola çıktı: ${CNc(to)}`, _t`${e.n} başında bir heyet ${CNc(to)} yoluna çıktı.`, "olay", ["osm", to]); return _t`Heyet Üsküdar'dan değil, Topkapı'nın Orta Kapısı'ndan törenle çıktı. Haberini birkaç ay sonra alacaksın.`; } })).concat([{ t: _t("Vazgeç"), small: true }]),
   };
 }
 function sefaretname(g) {
@@ -152,7 +152,7 @@ function sefaretname(g) {
     isp: _t("İspanya kralı elçiyi Escorial'de kabul etmedi; vezirleriyle görüştürdü. Elçi, Amerika gümüşünün bu sarayı nasıl şişirdiğini uzun uzun anlatıyor."),
     pap: _t("Papa elçiyi kabul etmedi; elçi Roma'da bir kardinalle gizlice görüştü. Kutsal ittifakın yeniden kurulmasına kimsenin hevesli olmadığını yazıyor."),
   };
-  const t = _t`Sefaretname: ${CNc(to)}`, x = (notes[to] || "") + "\n\n" + (good ? _t("Elçi hürmetle karşılandı; iki devletin arası ısındı.") : _t("Elçi soğuk karşılandı; hediyeler pek beğenilmedi."));
+  const t = _t`Sefaretname: ${CNc(to)}`, x = (notes[to] || "") + "\n\n" + (good ? _t("Elçi saygıyla karşılandı; iki devletin arası ısındı.") : _t("Elçi soğuk karşılandı; hediyeler pek beğenilmedi."));
   logEv(g, t, x, "olay", ["osm", to]);
   return { t, x };
 }

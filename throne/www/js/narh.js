@@ -26,7 +26,7 @@ export function narhYaz(g, r) {
   const A = g.court.adl, adl = (k, v) => { if (A && A.k && A.k[k] != null) A.k[k] = clamp(A.k[k] + v, 0, 100); }, san = r.yakala + (r.dogru === 3 ? 1 : 0) - r.iftira, halk = r.dogru * 2 - (r.yanlis - r.iftira);
   if (san) fx.pres(g, san); fx.unrest(g, -0.006 * r.dogru); adl("reaya", halk); adl("esnaf", r.iftira ? -3 * r.iftira : r.dogru === 3 ? 1 : 0); if (r.dogru === 3) g.court.nizam = clamp(g.court.nizam + 1, 0, 100); grow(g, "gozlem", 0.4 * r.dogru); grow(g, "sosyal", 0.3);
   if (r.yakala) logEv(g, _t("Padişah çarşıda"), _t`Padişah kılık değiştirip çarşıya indi, hileli tartan ${r.yakala} esnafı kendi eliyle yakaladı.`, "olay");
-  return [["⭐", _t("Şan"), san], ["🌾", _t("Reaya"), halk]].filter(x => x[2]);
+  return [["⭐", _t("Şan"), san], ["🌾", _t("Köylü"), halk]].filter(x => x[2]);
 }
 const TUR = ["ekmek", "kumas", "bal", "akce"];
 const NE = { ekmek: () => _t("Dirhemini boş kefeye koy"), kumas: () => _t("Arşınını onunkinin yanına koy"), bal: () => _t("Kaşığı bala daldır, sonra kaldır"), akce: () => _t("Akçeni onunkinin üstüne koy") };

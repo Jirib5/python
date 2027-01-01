@@ -1,4 +1,4 @@
-// Tophâne-i Amire (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
+// Tophane (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
 // Körüğe basınca ocak kızar, sıradaki iş ucuzlar. Topa dokununca karşı sırta ateş eder. Kurallar court.js'te (upgradeTech, korukBas).
 import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
@@ -114,7 +114,7 @@ function silahListe(g) {
 }
 export function tophaneSayfa(g) {
   const sl = U.sec === "silah", k = sl ? "top" : U.sec, X = TECH[k], T = g.court.tech, lv = T[k] || 0, ek = atolyeEksik(g, k), lk = techLock(g, k), mx = lv >= X.max, f = techCost(g, k), yok = g.c.osm.gold < f;
-  return `<div class="im al tf"><div class="im-l"><canvas id="tf-cv" aria-label="${esc(_t("Tophâne-i Amire"))}"></canvas></div><div class="im-r">
+  return `<div class="im al tf"><div class="im-l"><canvas id="tf-cv" aria-label="${esc(_t("Tophane"))}"></canvas></div><div class="im-r">
     <div class="tf-l" role="group" aria-label="${esc(_t("Sanatlar"))}">${[...IS, "silah"].map(q => `<button type="button" class="${q === U.sec ? "on" : ""}" aria-pressed="${q === U.sec}" data-rw="tf-ver" data-arg="sec:${q}">${simgeSvg(q === "silah" ? "kilic" : SIM[q])}<b>${esc(q === "silah" ? _t("Silah") : AD[q]())}</b></button>`).join("")}</div>
     ${sl ? silahListe(g) : `<div class="al-k"><b class="al-b">${esc(X.name)}</b><ol class="tf-b">${X.levels.map((a, i) => `<li class="${i < lv ? "ok" : i === lv ? "su" : ""}">${simgeSvg(i < lv ? "yildiz" : i === lv && !lk ? "cekic" : "kilit")}<span>${esc(a)}</span></li>`).join("")}</ol>
       <p class="cz-r">${esc(ek && !mx ? _t`${X.levels[lv]} için önce atölye büyümeli (${ek.lv}. kademe).` : X.info)}</p>${mx || ek ? "" : `<div class="al-ds"><button type="button" class="al-d ana" data-rw="tf-ver" data-arg="${k}"${lk || yok ? " disabled" : ""}>${simgeSvg(lk ? "kilit" : "cekic")}<b>${esc(lk || _t("Döküme başla"))}</b>${lk ? "" : `<u>${sayi(f)}</u>`}</button></div>`}${serit(g, HANGI[k], ek && !mx)}</div>`}

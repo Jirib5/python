@@ -68,8 +68,8 @@ const TALKS = [
     ] },
   { q: _t("Baban Manisa'dan gelen bir mektubu katlıyor. \"Ağabeyin Murad yazmış. Sancağında işler yolundaymış.\" Sana bakıyor: \"Sen ona ne yazardın?\""),
     a: [
-      { text: _t("\"Selamımı, hürmetimi yazardım.\""), rel: [["guven", 2], ["sadakat", 2]], tr: { siyasi: .1 },
-        res: _t("Baban onaylıyor: \"Kardeşler birbirine hürmet ederse devlet yıkılmaz. Bunu unutma.\"") },
+      { text: _t("\"Selamımı, saygımı yazardım.\""), rel: [["guven", 2], ["sadakat", 2]], tr: { siyasi: .1 },
+        res: _t("Baban onaylıyor: \"Kardeşler birbirine saygı gösterirse devlet yıkılmaz. Bunu unutma.\"") },
       { text: _t("\"Bana da bir sancak gerek, derdim.\""), rel: [["saygi", 2], ["korku", 1]], tr: { cesaret: .2, siyasi: .1 },
         res: _t("Baban bir an susuyor, sonra kısa bir kahkaha atıyor: \"Aslan! Sırası gelince olur. Önce kendi atını idare et, sonra sancağı.\"") },
       { text: _t("\"Bilmiyorum, onu pek tanımıyorum.\""), rel: [["guven", 1], ["sevgi", 1]], tr: { gozlem: .1 },
@@ -106,7 +106,7 @@ hooks.babaSohbet = () => {
 // Gece meclisi: şairler ve sazendeler. Baban şiire düşkün.
 const MECLIS = [
   _t("Meclisin kapısı aralık. İçeride bir neyzen üflüyor; baban gözlerini kapamış dinliyor. Sonra bir şair gazel okuyor, herkes bir mısraı tekrarlıyor."),
-  _t("Baban bir beyit okuyor, musahipleri nazire yapmaya çalışıyor. Biri vezni kaçırınca baban gülüyor: \"Kalemini sudan değil mürekkepten doldur!\""),
+  _t("Baban bir beyit okuyor, musahipleri benzerini söylemeye çalışıyor. Biri ölçüyü kaçırınca baban gülüyor: \"Kalemini sudan değil mürekkepten doldur!\""),
   _t("Bir meddah İstanbul'dan duyduğu bir hikâyeyi anlatıyor; elindeki mendili bir gelin, sopasını bir paşa yapıyor. Kahkahalar avluya kadar taşıyor."),
 ];
 sceneExtras.push((sc, place) => {

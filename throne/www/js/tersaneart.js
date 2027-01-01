@@ -1,4 +1,4 @@
-// tersaneart.js (2.72): Tersâne-i Amire'nin resmi, 1200 × 900. Kasımpaşa kıyısında, kaptan paşanın köşkünden Haliç'e bakılır:
+// tersaneart.js (2.72): Tersane'nin resmi, 1200 × 900. Kasımpaşa kıyısında, kaptan paşanın köşkünden Haliç'e bakılır:
 // kızaklarda burnu bize dönük gövdeler (omurga, kaburga, kaplama, güverte), karşıda İstanbul sırtları, solda Haliç'in ağzını kapatan zincir, sağda tersane gözleri.
 // Ölçü: göz 20 m yukarıda, ufuk 262'de (B); rıhtımın ucu 74 m ötede. Önde model tezgâhı. Kurallar ve dokunma tersanesayfa.js'te.
 import { kut, oval, cokgen, cizgi, dusey, yatay, koyu, acik, kat, rs, gok, selvi, agac, tasDuvar, kemerYol, cati, karYama, buhar, alev } from "./mimari.js";

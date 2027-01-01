@@ -49,10 +49,10 @@ const EV = {
         x: _t`Yeniçeriler Ortacami'de toplandı, kazanlar meydana çıktı. Yanlarında birkaç müderris ve bir kazasker var. İstekleri açık: ${nm} ile musahiplerin başları.` + "\n\n" + _t("Ağalar fısıldıyor: \"İstediğimiz olmazsa, Kafes'te başka şehzade de var.\""),
         adv: [["yeniceri", _t("Padişahım, ocak ekmeğini helal etmez. Başlar gelsin, kazanlar yerine dönsün.")], ["kazasker", _t("Bir fetva yazılmak üzere. Yazılırsa geri alınmaz.")]],
         ch: [
-          { t: _t`${nm} azledilsin, başları verilsin`, main: true, fx: g2 => { if (sadr) dismiss(g2, sadr); disip(g2, 6); fx.unrest(g2, -0.05); nizam(g2, -3); fx.pres(g2, -6); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 20); return _t("Başlar Bâb-ı Hümayun'un önüne kondu. Kazanlar yerine döndü. Ocak bu yolu artık biliyor."); } },
+          { t: _t`${nm} görevden alınsın, başları verilsin`, main: true, fx: g2 => { if (sadr) dismiss(g2, sadr); disip(g2, 6); fx.unrest(g2, -0.05); nizam(g2, -3); fx.pres(g2, -6); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 20); return _t("Başlar Saltanat Kapısı'nın önüne kondu. Kazanlar yerine döndü. Ocak bu yolu artık biliyor."); } },
           { t: _t("Bahşiş dağıt, ağaları satın al"), cost: 30, fx: g2 => { fx.unrest(g2, -0.04); disip(g2, -3); g2.court.rusvet = clamp((g2.court.rusvet || 0) + 3, 0, 100); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 12); return _t("Keseler ağaların koynuna girdi. Kalabalık dağıldı; ama gelecek sefer daha çok isteyecekler."); } },
           { t: _t("Bostancılar ve sipahilerle bastır"), chance: quell, fx: (g2, ok) => {
-            if (ok) { disip(g2, 8); nizam(g2, 6); fx.pres(g2, 8); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 30); return _t("Sipahiler Atmeydanı'nı tuttu, bostancılar Ortacami'nin kapısını kırdı. Elebaşları Yedikule'ye gitti. Ocak sustu."); }
+            if (ok) { disip(g2, 8); nizam(g2, 6); fx.pres(g2, 8); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 30); return _t("Sipahiler At Meydanı'nı tuttu, bostancılar Ortacami'nin kapısını kırdı. Elebaşları Yedikule'ye gitti. Ocak sustu."); }
             return halNext(g2, _t("Sipahiler gelmedi; bostancılar kapıda dağıldı. Fetva yazıldı, mühürlendi.")); } },
           { t: _t("Ayak divanına kendin çık"), need: ["ikna", 40], chance: clamp(0.3 + tr(g, "ikna") / 140 + tr(g, "cesaret") / 300, 0.2, 0.85), fx: (g2, ok) => {
             if (ok) { fx.unrest(g2, -0.06); disip(g2, 4); fx.pres(g2, 10); g2.court.plot = Math.max(0, (g2.court.plot || 0) - 25); return _t("Atını Ortacami'nin avlusuna sürdün, kazanın başında konuştun. Önce sessizlik, sonra \"Padişahım çok yaşa!\". Ağalar el öptü."); }
@@ -79,12 +79,12 @@ const EV = {
     follow: 1,
     sc: g => ({
       bg: "gece", t: _t("Haile"), who: ["yeniceri", "valide"],
-      x: _t("Plan duyuldu. Yeniçeriler ve sipahiler Atmeydanı'nda birleşti: \"Padişah ocağı kırıp Anadolu'ya kaçacak!\" Saray kuşatıldı; Valide Sultan seni bekliyor.") + "\n\n" + _t("Bu gece ya Ocak kırılacak ya da taht el değiştirecek."),
+      x: _t("Plan duyuldu. Yeniçeriler ve sipahiler At Meydanı'nda birleşti: \"Padişah ocağı kırıp Anadolu'ya kaçacak!\" Saray kuşatıldı; Valide Sultan seni bekliyor.") + "\n\n" + _t("Bu gece ya Ocak kırılacak ya da taht el değiştirecek."),
       adv: [["valide", _t("Oğlum, inat etme. Planı bırak, ağalara yemin et. Tahtın gitsin, canın gitmesin.")]],
       ch: [
         { t: _t("Planı bırak, Ocağa yemin et"), main: true, fx: g2 => { fx.pres(g2, -12); disip(g2, -4); fx.unrest(g2, -0.04); return _t("Hac iptal edildi; hazine geri getirildi. Ağalar el öptü. Ama artık herkes biliyor: bu sarayda son sözü kazan söylüyor."); } },
         { t: _t("Hassa askeri ve sekbanlarla direniş"), chance: clamp(0.2 + tr(g, "cesaret") / 250 + (g.court.disiplin ?? 55) / 400, 0.15, 0.55), fx: (g2, ok) => {
-          if (ok) { disip(g2, 30); nizam(g2, 12); fx.mor(g2, 0.15); fx.pres(g2, 20); logEv(g2, _t("Ocak kırıldı"), _t("Yeniçeri ayaklanması bastırıldı; ocak yeni bir nizamla yeniden kuruldu."), "saray", ["osm"]); return _t("Sekbanlar Atmeydanı'na girdi. Sabaha kazanlar devrilmiş, ağalar zincirdeydi. Ocak yeni kanunla yeniden yazılacak: sayılı, yoklamalı, talimli."); }
+          if (ok) { disip(g2, 30); nizam(g2, 12); fx.mor(g2, 0.15); fx.pres(g2, 20); logEv(g2, _t("Ocak kırıldı"), _t("Yeniçeri ayaklanması bastırıldı; ocak yeni bir düzenle yeniden kuruldu."), "saray", ["osm"]); return _t("Sekbanlar At Meydanı'na girdi. Sabaha kazanlar devrilmiş, ağalar zincirdeydi. Ocak yeni kanunla yeniden yazılacak: sayılı, yoklamalı, talimli."); }
           return halNext(g2, _t("Sekbanlar gelmedi. Ocak sarayın kapısını kırdı. Sabaha karşı ayak divanı fetvayı aldı."));
         } },
       ],
@@ -112,7 +112,7 @@ const EV = {
       ch: [
         { t: _t("Donanmayı Özi ağzına gönder"), cost: 14, chance: 0.6, main: true, fx: (g2, ok) => { if (ok) { fx.pres(g2, 8); return _t("Kadırgalar şaykaları Özi ağzında sıkıştırdı. Yahya kaçtı, Kazaklar dağıldı."); } fx.unrest(g2, 0.04, 8); fx.pres(g2, -6); return _t("Şaykalar sazlıklara kaçtı; kadırgalar sığ suda karaya oturdu. Kıyı köyleri yine yandı."); } },
         { t: _t("Hatmana kese gönder, Yahya'yı versin"), cost: 18, fx: g2 => { if (roll(0.55)) return _t("Hatman keseyi aldı; Yahya Kazak sürüsünden kovuldu. Şimdi kimsenin şehzadesi değil."); fx.unrest(g2, 0.02, 6); return _t("Hatman keseyi aldı, Yahya'yı vermedi. Kazak sözü rüzgâra yazılır."); } },
-        { t: _t("Kıyı kalelerini tahkim et, bekle"), fx: g2 => { fx.unrest(g2, 0.03, 8); return _t("Kıyı kalelerine azap yazıldı. Yahya'nın sesi bir süre sonra kesildi; Kazakların sesi kesilmedi."); } },
+        { t: _t("Kıyı kalelerini güçlendir, bekle"), fx: g2 => { fx.unrest(g2, 0.03, 8); return _t("Kıyı kalelerine azap yazıldı. Yahya'nın sesi bir süre sonra kesildi; Kazakların sesi kesilmedi."); } },
       ],
     }),
   },
@@ -121,12 +121,12 @@ const EV = {
     ok: g => g.y >= 1575 && g.owner.mekke === "osm", cd: 96, w: 2,
     sc: g => ({
       bg: "divan", t: _t("Hac kervanı basıldı"), who: ["kazasker", "yeniceri"],
-      x: _t("Şam'dan çıkan hac kervanı Medine'ye iki konak kala Bedevî aşiretlerince basıldı. Hacılar soyuldu, suyu tükenenler çölde kaldı. Ulema cuma hutbelerinde \"Hâdimü'l-Haremeyn\" unvanını soruyor.") + "\n\n" + _t("Padişahın en büyük unvanı yolun güvenliğidir."),
+      x: _t("Şam'dan çıkan hac kervanı Medine'ye iki konak kala Bedevî aşiretlerince basıldı. Hacılar soyuldu, suyu tükenenler çölde kaldı. Ulema cuma hutbelerinde \"Kutsal Şehirlerin Hizmetkârı\" unvanını soruyor.") + "\n\n" + _t("Padişahın en büyük unvanı yolun güvenliğidir."),
       adv: [["kazasker", _t("Padişahım, hacının kanı yerde kalırsa minberler sizi sorar.")]],
       ch: [
         { t: _t("Aşiret şeyhlerinin surresini artır"), cost: 10, main: true, fx: g2 => { ulema(g2, 4); return _t("Şeyhlere kese ve kaftan gitti. Yol bir süre güvende; ama surre her yıl biraz daha artacak."); } },
-        { t: _t("Şam beylerbeyine tedip emri ver"), cost: 15, chance: 0.6, fx: (g2, ok) => { if (ok) { ulema(g2, 6); fx.pres(g2, 8); return _t("Şam askeri aşiretin kuyularını tuttu. Şeyhler kılıçlarını boyunlarına asıp affa geldi."); } ulema(g2, -4); fx.pres(g2, -6); return _t("Asker çölde susuz kaldı, aşiret dağıldı ve kayboldu. Gelecek yılın kervanı korkuyla yola çıkacak."); } },
-        { t: _t("Emirü'l-haccı azlet, suçu ona yükle"), fx: g2 => { ulema(g2, -3); fx.pres(g2, -4); return _t("Emirü'l-hac azledildi. Divanda kimse ikna olmadı; yol da güvenli olmadı."); } },
+        { t: _t("Şam beylerbeyine cezalandırma emri ver"), cost: 15, chance: 0.6, fx: (g2, ok) => { if (ok) { ulema(g2, 6); fx.pres(g2, 8); return _t("Şam askeri aşiretin kuyularını tuttu. Şeyhler kılıçlarını boyunlarına asıp affa geldi."); } ulema(g2, -4); fx.pres(g2, -6); return _t("Asker çölde susuz kaldı, aşiret dağıldı ve kayboldu. Gelecek yılın kervanı korkuyla yola çıkacak."); } },
+        { t: _t("Hac başını görevden al, suçu ona yükle"), fx: g2 => { ulema(g2, -3); fx.pres(g2, -4); return _t("Hac başı görevden alındı. Divanda kimse ikna olmadı; yol da güvenli olmadı."); } },
       ],
     }),
   },
@@ -135,7 +135,7 @@ const EV = {
     ok: g => g.y >= 1610, once: 1, w: 1,
     sc: g => ({
       bg: "divan", t: _t("Felemenk ahdnamesi"), who: ["elci", "reisul"],
-      x: _t("İspanya'ya karşı ayaklanmış Felemenk eyaletlerinin elçisi Cornelis Haga Babüssaade'de. Bayraklarıyla ticaret ve konsolos istiyorlar; karşılığında İspanya'nın düşmanı bir dost ve kalay, kumaş, barut vaat ediyorlar.") + "\n\n" + _t("Venedik ve Fransa elçileri bu kapıyı kapatmak için kese açmış."),
+      x: _t("İspanya'ya karşı ayaklanmış Felemenk eyaletlerinin elçisi Cornelis Haga Saadet Kapısı'nda. Bayraklarıyla ticaret ve konsolos istiyorlar; karşılığında İspanya'nın düşmanı bir dost ve kalay, kumaş, barut vaat ediyorlar.") + "\n\n" + _t("Venedik ve Fransa elçileri bu kapıyı kapatmak için kese açmış."),
       ch: [
         { t: _t("Ahdnameyi ver"), main: true, fx: g2 => { fx.gold(g2, 12); fx.rel(g2, "ven", -8); fx.rel(g2, "fra", -6); fx.rel(g2, "isp", -10); g2.court.sat && (g2.court.sat.ticaret = clamp(g2.court.sat.ticaret + 5, 0, 100)); return _t("Ahdname mühürlendi. Felemenk gemileri Galata'ya bayrakla giriyor; gümrük doluyor."); } },
         { t: _t("Venedik ve Fransa'yı kırma, reddet"), fx: g2 => { fx.gold(g2, 6); fx.rel(g2, "ven", 6); fx.rel(g2, "fra", 6); return _t("Haga eli boş döndü. Venedik balyosu teşekkür kesesini divana gönderdi."); } },
@@ -202,10 +202,10 @@ const EV = {
     ok: g => g.y >= 1603 && g.owner.kahire === "osm", once: 1, w: 2,
     sc: g => ({
       bg: "divan", t: _t("Mısır'da sipahi isyanı"), who: ["reisul", "kazasker"],
-      x: _t("Kahire'de sipahiler köylülerden \"tulba\" denen haracı zorla alıyordu; vali yasaklayınca onu Şubra'da öldürdüler. Mısır irsaliyesi gelmedi.") + "\n\n" + _t("Mısır'ın hazinesi gelmezse İstanbul'un ekmeği gelmez."),
+      x: _t("Kahire'de sipahiler köylülerden \"tulba\" denen haracı zorla alıyordu; vali yasaklayınca onu Şubra'da öldürdüler. Mısır'ın altını gelmedi.") + "\n\n" + _t("Mısır'ın hazinesi gelmezse İstanbul'un ekmeği gelmez."),
       ch: [
-        { t: _t("Sert bir vali gönder: Kul Kıran"), cost: 12, chance: 0.65, main: true, fx: (g2, ok) => { if (ok) { fx.gold(g2, 20); nizam(g2, 3); return _t("Yeni vali sipahi ağalarını Kahire kalesinde topladı; elebaşları asıldı. İrsaliye yeniden yolda."); } fx.unrest(g2, 0.03, 8); return _t("Vali Kahire'ye giremedi; sipahiler Nil'i tuttu. Bir yıllık irsaliye kayıp."); } },
-        { t: _t("Afv ilan et, tulbayı kaldır, irsaliyeyi iste"), fx: g2 => { fx.gold(g2, 8); fx.pres(g2, -5); return _t("Sipahiler affedildi ve irsaliyenin yarısını yolladı. Mısır'da kimin sözü geçtiği artık belli."); } },
+        { t: _t("Sert bir vali gönder: Kul Kıran"), cost: 12, chance: 0.65, main: true, fx: (g2, ok) => { if (ok) { fx.gold(g2, 20); nizam(g2, 3); return _t("Yeni vali sipahi ağalarını Kahire kalesinde topladı; elebaşları asıldı. Yıllık altın yeniden yolda."); } fx.unrest(g2, 0.03, 8); return _t("Vali Kahire'ye giremedi; sipahiler Nil'i tuttu. Bir yıllık altın kayıp."); } },
+        { t: _t("Afv ilan et, tulbayı kaldır, yıllık altını iste"), fx: g2 => { fx.gold(g2, 8); fx.pres(g2, -5); return _t("Sipahiler affedildi ve yıllık altının yarısını yolladı. Mısır'da kimin sözü geçtiği artık belli."); } },
       ],
     }),
   },

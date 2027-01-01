@@ -29,7 +29,7 @@ export const GUC = {
       { t: () => _t("İki paşayla baş başa konuş"), git: "s-divan", ok: g => Object.values(ik(g).p || {}).filter(a => a >= R(g).cul).length >= 2 },
       { t: () => _t("Önüne gelen dört işi kendin karara bağla"), git: "s-bugun", ok: g => say(g, "karar") >= 4, n: g => [Math.min(4, say(g, "karar")), 4] },
       { t: () => _t("Divanda küs paşa kalmasın"), git: "s-divan", ok: g => alivePashas(g).every(id => g.court.p[id].sad >= 58) }],
-    sart: { t: () => _t("Bir yıl hiçbir paşayı azletme"), x: () => _t("Mührü bir yıl kimsenin elinden alma, hünkârım. Başını düşünen vezir devleti düşünemez.") } },
+    sart: { t: () => _t("Bir yıl hiçbir paşayı görevden alma"), x: () => _t("Mührü bir yıl kimsenin elinden alma, hünkârım. Başını düşünen vezir devleti düşünemez.") } },
   ocak: { ad: () => _t("Yeniçeri Ocağı"), kim: () => "yeniceri", ic: "kazan", huy: "cesaret", olcu: g => { const O = ensureOcak(g); return O.moral * 0.55 + g.court.disiplin * 0.45; },
     ne: () => _t("Saray kapısını da onlar bekler, sefere de onlar yürür."),
     is: [
@@ -62,13 +62,13 @@ export const GUC = {
 export const SIRA = ["divan", "ocak", "ulema", "saray", "halk"];
 // ---------- kudretler: hangi güç yanındaysa hangi emir yürür
 export const KUDRET = {
-  atama: { ic: "divan", ad: () => _t("Sadrazamı ve kaptanı değiştirmek, vezir azletmek"), g: ["divan"], red: () => _t("Mühür yerinden oynamadı. Divan bu emri duymazdan geldi.") },
+  atama: { ic: "divan", ad: () => _t("Sadrazamı ve kaptanı değiştirmek, vezir görevden almak"), g: ["divan"], red: () => _t("Mühür yerinden oynamadı. Divan bu emri duymazdan geldi.") },
   sefer: { ic: "kilic", ad: () => _t("Savaş açmak"), g: ["ocak"], red: () => _t("Sancaklar çıkmadı. Ocak yanında olmadan ordu yürümez.") },
   kanun: { ic: "kalem", ad: () => _t("Kanun koymak, devletin düzenini değiştirmek"), g: ["ulema"], red: () => _t("Kâtip kalemi bıraktı. Fetvası olmayan kanunu kadılar okumaz.") },
   casus: { ic: "goz", ad: () => _t("Yabancı saraylara casus salmak"), g: ["saray"], red: () => _t("Adam yola çıkmadan adı çarşıda dolaştı. Kendi sarayın sır tutmuyor.") },
   vergi: { ic: "kese", ad: () => _t("Vergiyi artırmak"), g: ["halk"], red: () => _t("Tahsildarlar eli boş döner. Halk yanında değilken vergi artmaz, ama indirebilirsin.") },
   eser: { ic: "cami", ad: () => _t("Mimarlara büyük eser yaptırmak"), n: 2, red: () => _t("Mimarbaşı çizimi topladı. Bu kadar akçeyi harcatacak sözün henüz yok.") },
-  katl: { ic: "tac", ad: () => _t("Siyaseten katl: bir vezirin canına hükmetmek"), g: ["ulema"], n: 3, red: () => _t("Fermanı gören cellat başını eğdi, ama yerinden kalkmadı.") },
+  katl: { ic: "tac", ad: () => _t("İdam: bir vezirin canına hükmetmek"), g: ["ulema"], n: 3, red: () => _t("Fermanı gören cellat başını eğdi, ama yerinden kalkmadı.") },
 };
 
 // ============================================================ kayıt
@@ -195,7 +195,7 @@ function fermanSahne(g) {
 // Ayak divanı: yalnız padişahın sınavı. İlki uyarıdır; ikincisinde taht gider.
 function tahtGitti(g, x) {
   const C = g.court, M = C.murad; logEv(g, _t("Yalnız padişah"), _t("Yanında kimse kalmayan padişah ayak divanında tahttan indirildi."), "hukumdar", ["osm"]);
-  if (M && M.st !== "olu" && !(C.dyn || []).length) { C.sonu = "kanun"; return { text: x + "\n\n" + _t("Sabaha karşı Bâb-ı Hümayun açıldı. İçeri giren alayın önünde ağabeyin Murad vardı. Sana bakmadı."), died: true, gameover: true }; }
+  if (M && M.st !== "olu" && !(C.dyn || []).length) { C.sonu = "kanun"; return { text: x + "\n\n" + _t("Sabaha karşı Saltanat Kapısı açıldı. İçeri giren alayın önünde ağabeyin Murad vardı. Sana bakmadı."), died: true, gameover: true }; }
   const sc = depose(g) || (canContinue(g) ? continueDynasty(g, { hal: 1 }) : null); if (sc) return { text: x, next: sc };
   C.nizam = clamp(C.nizam - 14, 0, 100); R(g).rk = 60; return x + "\n\n" + _t("Ama tahta çıkarılacak bir şehzade bulamadılar. Kalabalık şaşkın dağıldı. Sana bir gün daha kaldı.");
 }

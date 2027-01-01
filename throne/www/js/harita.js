@@ -28,7 +28,7 @@ const ST = [
       [45.6, 51.4], [46.6, 49.2], [47.3, 47.2], [47.6, 46.0], [48.9, 46.2], [48.2, 47.4], [46.9, 49.6], [46.2, 51.4], [49.5, 53.0], [52, 53.6], [54.5, 56], [58, 57.6], [60, 59], [62, 62.5], [30.4, 62.5], [30.0, 61.2], [28.9, 60.6]]] },
   { id: "nog", n: _t("Nogay Ordası"), r: _t("Nogay mirzaları"), x: _t("İdil ile Yayık arasında göçebe ordalar."), c: "#b6a37c", l: [51.0, 49.6, 12],
     p: [[[48.9, 46.2], [51, 46.6], [53.5, 47], [55.5, 49.5], [56.5, 52], [52, 53.6], [49.5, 53.0], [46.2, 51.4], [46.9, 49.6], [48.2, 47.4]]] },
-  { id: "osm", n: _t("Memâlik-i Osmâniye"), r: _t("Sultan Süleyman Han"), x: _t("Üç kıtaya yayılan devlet. Padişah 1566 baharında Zigetvar seferine çıktı."), c: "#b9473a", l: [36.4, 38.45, 26],
+  { id: "osm", n: _t("Osmanlı Ülkesi"), r: _t("Sultan Süleyman Han"), x: _t("Üç kıtaya yayılan devlet. Padişah 1566 baharında Zigetvar seferine çıktı."), c: "#b9473a", l: [36.4, 38.45, 26],
     p: [[[14.5, 44.0], [15.2, 44.7], [15.8, 45.1], [16.4, 45.3], [16.9, 45.7], [17.4, 46.0], [17.6, 46.3], [17.3, 46.8], [17.9, 47.1], [18.3, 47.6], [18.8, 47.85], [19.4, 47.95], [19.9, 47.85], [20.1, 47.5], [20.6, 47.3], [21.3, 46.9], [21.6, 46.4], [22.3, 46.1],
       [24.0, 46.5], [27.0, 47.0], [28.4, 46.5], [29.4, 47.0], [30.3, 46.9], [31.8, 46.7], [32.5, 44.0], [40.5, 41.75], [41.6, 41.6], [42.5, 41.5], [43.2, 41.2], [43.5, 40.6], [44.2, 39.8], [44.2, 39.2], [44.4, 38.4], [44.9, 37.7], [45.3, 36.6],
       [45.6, 35.6], [46.0, 35.0], [45.9, 34.2], [46.6, 33.4], [47.5, 32.5], [48.0, 31.2], [48.6, 30.2], [49.0, 29.4], [50.0, 26.6], [50.6, 25.0], [50.0, 24.3], [48.0, 25.5], [47.0, 28.0], [44.0, 29.8], [40.0, 29.5], [38.6, 28.2],
@@ -124,7 +124,7 @@ const OSM = SID.osm;
 
 // ============================================================ şehirler (o = sahibi; n = not; t: 1 payitaht, 2 kale, 3 savaş yeri)
 const CT = [
-  ["İstanbul", 28.98, 41.01, "osm", 1, _t("Dersaadet. 1453'te Fatih Sultan Mehmed aldı. Padişahın payitahtı.")],
+  ["İstanbul", 28.98, 41.01, "osm", 1, _t("İstanbul. 1453'te Fatih Sultan Mehmed aldı. Padişahın payitahtı.")],
   ["Edirne", 26.56, 41.68, "osm", 0, _t("1361'den beri Osmanlı'nın. Eski payitaht; seferler buradan başlar.")],
   ["Bursa", 29.06, 40.19, "osm", 0, _t("İlk payitaht (1326). İpek ticaretinin merkezi.")],
   ["Kütahya", 29.98, 39.42, "osm", 0, _t("Babanın sancağı. Sen buradasın."), 1],
@@ -201,7 +201,7 @@ const CT = [
   ["Lefkoşa", 33.36, 35.17, "ven", 0, _t("Kıbrıs adası Venedik'in elinde.")],
   ["Korfu", 19.92, 39.62, "ven", 2, _t("1537'de Osmanlı kuşattı, alamadı.")],
   ["Roma", 12.5, 41.9, "pap", 1, _t("Papanın şehri.")],
-  ["Napoli", 14.25, 40.85, "isp", 0, _t("İspanya kralının naibi yönetir.")],
+  ["Napoli", 14.25, 40.85, "isp", 0, _t("İspanya kralının valisi yönetir.")],
   ["Palermo", 13.36, 38.12, "isp", 0, _t("Sicilya İspanya'nın elinde.")],
   ["Floransa", 11.25, 43.77, "tos", 1, _t("Medici dükünün şehri.")],
   ["Cenova", 8.93, 44.41, "cen", 1, _t("Bankerler ve kadırgalar şehri.")],
@@ -301,16 +301,16 @@ function applyMarks() {
 const REPAINT = [["kibris", "ven", 6], ["tunus", "tun", 0]];
 const baseKey = () => REPAINT.filter(r => marked(r[0])).map(r => r[0]).join(",");
 
-// 1566 Sefer-i Hümayun yolu
+// 1566 Büyük Sefer yolu
 const ROUTE = [[28.98, 41.01], [26.56, 41.68], [24.75, 42.15], [23.32, 42.7], [21.9, 43.32], [20.46, 44.82], [19.6, 45.25], [18.68, 45.99], [17.79, 46.05]].map(([a, b]) => P(a, b));
 
 const SEAS = [
-  [_t("Bahr-i Siyah"), 34.0, 43.3, 15], [_t("Bahr-i Sefîd"), 18.0, 34.3, 17], [_t("Adalar Denizi"), 25.2, 39.3, 10], [_t("Bahr-i Hazar"), 50.9, 42.3, 12], [_t("Bahr-i Ahmer"), 38.2, 20.3, 11],
-  [_t("Basra Körfezi"), 51.6, 27.3, 10], [_t("Bahr-i Muhît"), -11.5, 45.5, 14], [_t("Baltık Denizi"), 19.5, 56.0, 11], [_t("Şimal Denizi"), 3.5, 56.3, 11], [_t("Adriya"), 15.4, 42.9, 9], [_t("Azak Denizi"), 36.6, 46.15, 8], [_t("Bahr-i Umman"), 62.5, 19.5, 12],
+  [_t("Karadeniz"), 34.0, 43.3, 15], [_t("Akdeniz"), 18.0, 34.3, 17], [_t("Adalar Denizi"), 25.2, 39.3, 10], [_t("Hazar Denizi"), 50.9, 42.3, 12], [_t("Kızıldeniz"), 38.2, 20.3, 11],
+  [_t("Basra Körfezi"), 51.6, 27.3, 10], [_t("Atlas Okyanusu"), -11.5, 45.5, 14], [_t("Baltık Denizi"), 19.5, 56.0, 11], [_t("Şimal Denizi"), 3.5, 56.3, 11], [_t("Adriya"), 15.4, 42.9, 9], [_t("Azak Denizi"), 36.6, 46.15, 8], [_t("Umman Denizi"), 62.5, 19.5, 12],
 ];
 const REGIONS = [
-  [_t("Rumeli"), 24.2, 42.2], [_t("Anadolu"), 31.0, 39.4], [_t("Bosna"), 17.6, 44.4], [_t("Mora"), 22.1, 37.4], [_t("Budin"), 19.4, 46.7], [_t("Mısır"), 30.0, 26.6], [_t("Şam"), 37.6, 34.8], [_t("Irak-ı Arab"), 44.4, 31.8], [_t("Kürdistan"), 42.6, 37.3],
-  [_t("Yemen"), 44.6, 14.6], [_t("Hicaz"), 40.0, 23.2], [_t("Necd çölü"), 45.5, 24.2], [_t("Trablusgarp"), 15.2, 30.4], [_t("Cezayir-i Garb"), 3.4, 34.2], [_t("Habeş"), 41.2, 15.6], [_t("Lahsa"), 48.6, 26.7], [_t("Çerkes"), 39.4, 44.6], [_t("Deşt-i Kıpçak"), 37.0, 49.6], [_t("Flandre"), 4.6, 51.0], [_t("İrlanda"), -8.0, 53.2],
+  [_t("Rumeli"), 24.2, 42.2], [_t("Anadolu"), 31.0, 39.4], [_t("Bosna"), 17.6, 44.4], [_t("Mora"), 22.1, 37.4], [_t("Budin"), 19.4, 46.7], [_t("Mısır"), 30.0, 26.6], [_t("Şam"), 37.6, 34.8], [_t("Irak"), 44.4, 31.8], [_t("Kürdistan"), 42.6, 37.3],
+  [_t("Yemen"), 44.6, 14.6], [_t("Hicaz"), 40.0, 23.2], [_t("Necd çölü"), 45.5, 24.2], [_t("Trablusgarp"), 15.2, 30.4], [_t("Cezayir"), 3.4, 34.2], [_t("Habeş"), 41.2, 15.6], [_t("Lahsa"), 48.6, 26.7], [_t("Çerkes"), 39.4, 44.6], [_t("Kıpçak Bozkırı"), 37.0, 49.6], [_t("Flandre"), 4.6, 51.0], [_t("İrlanda"), -8.0, 53.2],
 ];
 
 // ============================================================ geometri yardımcıları
@@ -552,7 +552,7 @@ function ensureDom() {
   if (el("hm")) return;
   const d = document.createElement("div"); d.id = "hm"; d.hidden = true;
   d.innerHTML = `<canvas id="hm-cv"></canvas>
-  <div id="hm-cart"><small>${esc(_t("Babanın hediyesi"))}</small><b>${esc(_t("Memâlik-i Mahrûse ve Etrâfı"))}</b><span>${esc(_t("Eylül 1566 · Sultan Süleyman Han devri"))}</span></div>
+  <div id="hm-cart"><small>${esc(_t("Babanın hediyesi"))}</small><b>${esc(_t("Osmanlı Ülkesi ve Çevresi"))}</b><span>${esc(_t("Eylül 1566 · Sultan Süleyman Han devri"))}</span></div>
   <button type="button" id="hm-back" class="b">${esc(_t("Geri dön"))}</button>
   <div id="hm-zoom"><button type="button" data-hm="in" aria-label="+">+</button><button type="button" data-hm="out" aria-label="−">−</button><button type="button" data-hm="home" title="${esc(_t("Kütahya"))}">⌖</button></div>
   <button type="button" id="hm-legbtn" data-hm="leg">${esc(_t("İşaretler"))}</button>
@@ -698,7 +698,7 @@ function draw(now) {
   c.drawImage(BASE, x0 * S, y0 * S, U.w / z * S, U.h / z * S, 0, 0, U.w, U.h);
   drawBorders(c);
   const ls = Math.min(1.5, Math.max(.75, z / fz / 1.6));   // yazı ölçeği
-  // pusula (Bahr-i Muhît'te)
+  // pusula (Atlas Okyanusu'te)
   { const [x, y] = w2s(...P(-10.5, 49.5)); compass(c, x, y, 34 * Math.min(1.6, z / fz), 0); }
   // sefer yolu
   c.save(); c.lineCap = "round"; c.lineJoin = "round";
@@ -706,7 +706,7 @@ function draw(now) {
   c.strokeStyle = "rgba(255,240,210,.7)"; c.lineWidth = 5; c.stroke();
   c.setLineDash([9, 7]); c.lineDashOffset = 0; c.strokeStyle = "#9a2a1e"; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]);
   const zigDone = marked("zig");
-  { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Sefer-i Hümayun"), mx, my); }
+  { const [mx, my] = w2s(...P(22.2, 44.1)); c.fillStyle = "#7a1e16"; c.font = `italic 600 ${Math.round(12 * ls)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(_t("1566 Büyük Sefer"), mx, my); }
   c.restore();
   // Zigetvar kuşatması: kalenin çevresinde otağlar (haritaya düşüşü işlenene dek)
   if (!zigDone) { const [x, y] = w2s(...P(17.79, 46.05)); const s = Math.min(1.6, z / fz) * .6;

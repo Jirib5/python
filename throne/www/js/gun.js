@@ -12,7 +12,7 @@ export const GUN = {
   harem: { n: () => _t("Harem"), d: () => _t("Sabahları çocuklarınla, akşamları Valide ve Haseki ile geçer. Saray içi sakinleşir; divan seni daha az görür."), fx: g => { const C = g.court, H = C.harem; if (H) { H.huzur = clamp(H.huzur + 0.35, 0, 100); if (H.haseki && H.haseki.alive) H.haseki.sev = clamp(H.haseki.sev + 0.4, 0, 100); if (H.valide && H.valide.alive) H.valide.sev = clamp(H.valide.sev + 0.2, 0, 100); } C.nizam = clamp(C.nizam - 0.05, 0, 100); grow(g, "sosyal", 0.06); } },
   av: { n: () => _t("Av"), d: () => _t("Şafakta atlar eyerlenir; Kâğıthane'de, Halkalı'da doğan uçurur, sürek avına çıkarsın. Bedenin güçlenir; devlet işi beklemede."), fx: g => { const C = g.court; grow(g, "binicilik", 0.1); grow(g, "kuvvet", 0.07); grow(g, "cesaret", 0.04); grow(g, "dayaniklilik", 0.05); C.nizam = clamp(C.nizam - 0.08, 0, 100); fx.gold(g, -1); } },
   ilim: { n: () => _t("İlim meclisi"), d: () => _t("Öğleden sonra Has Oda'da hocalar ve müderrislerle sohbet; akşamları kütüphanede kitap okursun."), fx: g => { const A = g.court.adl; if (A) A.k.ulema = clamp(A.k.ulema + 0.15, 0, 100); grow(g, "zeka", 0.08); grow(g, "gozlem", 0.04); grow(g, "ikna", 0.03); } },
-  ocak: { n: () => _t("Ocak teftişi"), d: () => _t("Atmeydanı'nda cirit, kışlalarda kazan teftişi; askerin arasına girer, ağaların yüzüne bakarsın."), fx: g => { const C = g.court; C.disiplin = clamp((C.disiplin || 55) + 0.2, 0, 100); if (C.ocak) C.ocak.moral = clamp(C.ocak.moral + 0.15, 0, 100); grow(g, "cesaret", 0.05); grow(g, "kuvvet", 0.04); } },
+  ocak: { n: () => _t("Ocak teftişi"), d: () => _t("At Meydanı'nda cirit, kışlalarda kazan teftişi; askerin arasına girer, ağaların yüzüne bakarsın."), fx: g => { const C = g.court; C.disiplin = clamp((C.disiplin || 55) + 0.2, 0, 100); if (C.ocak) C.ocak.moral = clamp(C.ocak.moral + 0.15, 0, 100); grow(g, "cesaret", 0.05); grow(g, "kuvvet", 0.04); } },
 };
 
 export function ensureGun(g) {
@@ -24,9 +24,9 @@ const away = g => { const P = g.court.pad; return !!(P && P.sefer && P.sefer.sul
 
 // ---------- günün içinden küçük sahneler (her biri bir kez)
 const SC = {
-  divan: g => ({ bg: "divan", t: _t("Divanda bir arz"), who: ["sokollu"], x: _t("Kubbealtı'nda bir Anadolu sancakbeyinin arzı okunuyor: köprü yıkılmış, kervanlar dolanıyor. Vezirler birbirine bakıyor; kimse masrafı üstlenmek istemiyor."), ch: [
+  divan: g => ({ bg: "divan", t: _t("Divanda bir arz"), who: ["sokollu"], x: _t("Kubbealtı'nda bir Anadolu sancakbeyinin raporu okunuyor: köprü yıkılmış, kervanlar dolanıyor. Vezirler birbirine bakıyor; kimse masrafı üstlenmek istemiyor."), ch: [
     { t: _t("Köprüyü hazineden yaptır"), cost: 10, main: true, fx: g => { g.court.nizam = clamp(g.court.nizam + 2, 0, 100); fx.pres(g, 1); return _t("Ferman o gün yazıldı. Üç ay sonra kervanlar yeni köprüden geçiyordu."); } },
-    { t: _t("Sancakbeyi kendi yaptırsın"), fx: g => { grow(g, "siyasi", 0.5); return _t("Sancakbeyi başını eğdi. Köprü yapıldı; ama reaya üç yıl salma ödedi."); } },
+    { t: _t("Sancakbeyi kendi yaptırsın"), fx: g => { grow(g, "siyasi", 0.5); return _t("Sancakbeyi başını eğdi. Köprü yapıldı; ama köylü üç yıl salma ödedi."); } },
   ] }),
   harem: g => ({ bg: "gece", t: _t("Haremde bir akşam"), who: ["valide"], x: _t("Valide Sultan'ın odasında sofra kurulmuş. Çocuklar uyumuş; Valide bir süre susup söze giriyor: \"Oğlum, saray seni son zamanlarda çok az görüyor. Paşalar bunu konuşuyor.\""), ch: [
     { t: _t("\"Haklısın anne, yarın divandayım\""), main: true, fx: g => { const G = ensureGun(g); G.m = "divan"; const H = g.court.harem; if (H && H.valide) H.valide.sev = clamp(H.valide.sev + 3, 0, 100); return _t("Valide gülümsedi. Ertesi sabah kubbealtında paşalar ayağa kalktı."); } },
@@ -41,7 +41,7 @@ const SC = {
     { t: _t("Hocaların sözünü dinle"), fx: g => { const A = g.court.adl; if (A) A.k.ulema = clamp(A.k.ulema + 3, 0, 100); return _t("Yaşlı hocalar dua etti. Genç müderris bir daha söz istemedi."); } },
   ] }),
   ocak: g => ({ bg: "sefer", t: _t("Kışlada kazan"), who: ["yeniceri"], x: _t("Bir ortanın kazanına bakıyorsun: çorba sulu, et yok. Aşçıbaşı terliyor; arkada odabaşı gözlerini kaçırıyor."), ch: [
-    { t: _t("Odabaşını azlet, tayını kendin ver"), cost: 6, main: true, fx: g => { const C = g.court; C.disiplin = clamp(C.disiplin + 3, 0, 100); if (C.ocak) C.ocak.moral = clamp(C.ocak.moral + 4, 0, 100); return _t("Akşam kazanlar etle kaynadı. Orta sana \"Padişahım çok yaşa!\" diye bağırdı."); } },
+    { t: _t("Odabaşını görevden al, tayını kendin ver"), cost: 6, main: true, fx: g => { const C = g.court; C.disiplin = clamp(C.disiplin + 3, 0, 100); if (C.ocak) C.ocak.moral = clamp(C.ocak.moral + 4, 0, 100); return _t("Akşam kazanlar etle kaynadı. Orta sana \"Padişahım çok yaşa!\" diye bağırdı."); } },
     { t: _t("Görmezden gel"), fx: g => { g.court.rusvet = clamp((g.court.rusvet || 0) + 1, 0, 100); return _t("Kalktın, gittin. Odabaşı rahat bir nefes aldı."); } },
   ] }),
 };

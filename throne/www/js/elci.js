@@ -38,9 +38,9 @@ export const BAYRAM = { ramazan: _t("Ramazan Bayramı"), kurban: _t("Kurban Bayr
 export const UNVAN = [
   { id: "gazi", t: _t("Gazi"), x: _t("Üç meydan muharebesi kazan."), ok: (g, E) => E.st.zafer >= 3, n: (g, E) => [E.st.zafer, 3], good: 1 },
   { id: "fatih", t: _t("Fâtih"), x: _t("Üç şehir fethet."), ok: (g, E) => E.st.feth >= 3, n: (g, E) => [E.st.feth, 3], good: 1 },
-  { id: "sahibkiran", t: _t("Sâhib-kırân"), x: _t("Sekiz zafer ve sekiz fetih."), ok: (g, E) => E.st.zafer >= 8 && E.st.feth >= 8, n: (g, E) => [Math.min(8, E.st.zafer) + Math.min(8, E.st.feth), 16], good: 1 },
+  { id: "sahibkiran", t: _t("Yenilmez"), x: _t("Sekiz zafer ve sekiz fetih."), ok: (g, E) => E.st.zafer >= 8 && E.st.feth >= 8, n: (g, E) => [Math.min(8, E.st.zafer) + Math.min(8, E.st.feth), 16], good: 1 },
   { id: "kanuni", t: _t("Kanun koyucu"), x: _t("Üç kanunu fetvayla yürürlüğe koy."), ok: g => g.court.ulema && Object.keys(g.court.ulema.laws).length >= 3, n: g => [g.court.ulema ? Object.keys(g.court.ulema.laws).length : 0, 3], good: 1 },
-  { id: "adil", t: _t("Adil"), x: _t("Divan-ı Mezalim'de adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
+  { id: "adil", t: _t("Adil"), x: _t("Adalet Divanı'nda adaletin dilden dile dolaşsın."), ok: g => g.court.adl && g.court.adl.title === "adil", good: 1 },
   { id: "bani", t: _t("Hayrat sahibi"), x: _t("Bir sultan külliyesini tamamla."), ok: g => (g.court.kul && g.court.kul.done) || (g.court.kulEs || []).length > 0, good: 1 },
   { id: "comert", t: _t("Eli açık"), x: _t("Dört bayramda halka ve askere cömert davran."), ok: (g, E) => E.st.comert >= 4, n: (g, E) => [E.st.comert, 4], good: 1 },
   { id: "dost", t: _t("Elçilerin padişahı"), x: _t("Beş elçiyi büyük törenle kabul et."), ok: (g, E) => E.st.toren >= 5, n: (g, E) => [E.st.toren, 5], good: 1 },
@@ -67,7 +67,7 @@ const whoFor = c => EAST.includes(c) ? "elcidogu" : "elci";
 function ceremony(g, c, extra) {
   // her elçinin istediği bir şey var; ama önce nasıl karşılanacağı seçilir
   return [
-    { t: _t("Büyük kabul: Divan'da ziyafet, hil'at ve ulufe günü gösterisi"), cost: 10, fx: g => { const E = g.court.elc; E.st.toren++; fx.pres(g, 3); fx.rel(g, c, 10); elog(g, _t`${CNs(c)} elçisi büyük törenle kabul edildi`); return { text: _t("Elçi, yeniçerilerin ulufe için koşuşunu ve divandaki ziyafeti hayretle seyretti. Arzuhalini sunarken eli titriyordu."), next: extra(g, true) }; } },
+    { t: _t("Büyük kabul: Divan'da ziyafet, hil'at ve ulufe günü gösterisi"), cost: 10, fx: g => { const E = g.court.elc; E.st.toren++; fx.pres(g, 3); fx.rel(g, c, 10); elog(g, _t`${CNs(c)} elçisi büyük törenle kabul edildi`); return { text: _t("Elçi, yeniçerilerin ulufe için koşuşunu ve divandaki ziyafeti hayretle seyretti. Dilekçesini sunarken eli titriyordu."), next: extra(g, true) }; } },
     { t: _t("Olağan kabul"), fx: g => { fx.rel(g, c, 3); elog(g, _t`${CNs(c)} elçisi kabul edildi`); return { text: _t("Elçi kapıcıların koltuğunda huzura getirildi, eteğini öptü, mektubunu sundu."), next: extra(g, false) }; } },
     { t: _t("Elçiyi haftalarca beklet"), fx: g => { fx.pres(g, 1); fx.rel(g, c, -6); elog(g, _t`${CNs(c)} elçisi bekletildi`); return { text: _t("Elçi Galata'daki konağında üç hafta bekletildi. Sonunda huzura alındığında kibri kırılmıştı."), next: extra(g, false) }; } },
   ];
@@ -82,10 +82,10 @@ const AHD_GIFT = {
   dan: _t("Elçi kapıda bekliyor, padişahım. Danimarka kralının hediyeleri avluda: Norveç'ten ak şahinler, mors dişi ve tuzlu balık fıçıları."),
 };
 const AHD_ASK = {
-  ven: _t("Balyos eskiden kalma imtiyazların yenilenmesini, Kıbrıs ve Girit yolunda korsanlara karşı güvence istiyor."),
+  ven: _t("Balyos eskiden kalma ayrıcalıkların yenilenmesini, Kıbrıs ve Girit yolunda korsanlara karşı güvence istiyor."),
   fra: _t("Elçi, başka Frenk tüccarlarının da Fransız bayrağı altında gelebilmesini istiyor."),
   ing: _t("Elçi, İngiliz gemilerinin Venedik ve Fransa bayrağına muhtaç olmadan kendi bayraklarıyla gelmesini istiyor."),
-  leh: _t("Elçi, Leh tüccarlarının Kefe ve Akkerman yolundan geçerken Kırım beylerine bac ödememesini istiyor."),
+  leh: _t("Elçi, Leh tüccarlarının Kefe ve Akkerman yolundan geçerken Kırım beylerine geçiş parası ödememesini istiyor."),
   isv: _t("Elçi, İsveç tüccarlarının Leh topraklarını aşarak Karadeniz'e inebilmesini istiyor."),
   dan: _t("Elçi, Danimarka'nın Sund boğazında aldığı geçiş akçesine karşılık Akdeniz'de serbest ticaret istiyor."),
 };
@@ -93,11 +93,11 @@ const ENVOY = {
   // Venedik, Fransa, İngiltere, Lehistan: ticaret ayrıcalığı ister
   ahidname: { can: (g, c) => ["ven", "fra", "ing", "leh", "isv", "dan"].includes(c) && !atWar(g, "osm", c) && !tradeWith(g, "osm", c),
     scene: (g, c) => ({ bg: "divan", sor: 1, t: _t`${CNs(c)} elçisi: ahidname`, who: [whoFor(c), "cavus"],
-      x: _t`${DN(c)} elçisi huzura çıkmak istiyor. Tüccarları için ahidname, yani Osmanlı limanlarında ticaret izni ve imtiyaz isteyecek. Önce nasıl kabul edileceğine karar ver.`,
+      x: _t`${DN(c)} elçisi huzura çıkmak istiyor. Tüccarları için ahidname, yani Osmanlı limanlarında ticaret izni ve ayrıcalık isteyecek. Önce nasıl kabul edileceğine karar ver.`,
       adv: [["cavus", AHD_GIFT[c] || _t("Elçi kapıda bekliyor, padişahım. Hediyeleri saray avlusunda: kumaş, saat ve av köpekleri.")]],
       ch: ceremony(g, c, (g, big) => ({ bg: "divan", t: _t`Ahidname: ${CNc(c)}`, who: [whoFor(c)],
-        x: _t`Elçi isteğini sundu: ${CNc(c)} tüccarları Osmanlı limanlarında serbestçe alışveriş edebilsin, konsolosları kendi tebaasını yargılasın.` + (AHD_ASK[c] ? "\n\n" + AHD_ASK[c] : ""),
-        adv: [[whoFor(c), big ? _t("Bu cömert kabulden sonra efendim size ebedî dostluk yemin eder.") : _t("Efendim bu imtiyazı padişahın dostluğunun nişanı sayacaktır.")]],
+        x: _t`Elçi isteğini sundu: ${CNc(c)} tüccarları Osmanlı limanlarında serbestçe alışveriş edebilsin, konsolosları kendi halkını yargılasın.` + (AHD_ASK[c] ? "\n\n" + AHD_ASK[c] : ""),
+        adv: [[whoFor(c), big ? _t("Bu cömert kabulden sonra efendim size ebedî dostluk yemin eder.") : _t("Efendim bu ayrıcalığı padişahın dostluğunun nişanı sayacaktır.")]],
         ch: [
           { t: _t("Ahidnameyi ver"), main: true, fx: g => { const amt = Math.max(0.4, Math.round((incomeBase(g, "osm") + incomeBase(g, c)) * 0.018 * 10) / 10); (g.trade = g.trade || []).push({ a: "osm", b: c, amt, until: monthIdx(g) + 120 }); fx.rel(g, c, 12); const A = g.court.adl; if (A) A.mod.esnaf = clamp(A.mod.esnaf - 3, -30, 30); logEv(g, _t`Ahidname: ${CNc(c)}`, _t`${DN(c)} tüccarlarına ahidname verildi.`, "olay", ["osm", c]); return _t`Ahidname tuğrayla mühürlendi. ${CNc(c)} gemileri limanlara akacak; ama yerli tüccar homurdanıyor.`; } },
           { t: _t("Ver, ama gümrüğü yüksek tut"), need: ["ikna", 30], fx: g => { const amt = Math.max(0.3, Math.round((incomeBase(g, "osm") + incomeBase(g, c)) * 0.012 * 10) / 10); (g.trade = g.trade || []).push({ a: "osm", b: c, amt, until: monthIdx(g) + 120 }); fx.rel(g, c, 5); fx.gold(g, 6); return _t("Pazarlık uzun sürdü. Ahidname verildi ama yüzde beş gümrükle. Hazine memnun."); } },
@@ -107,11 +107,11 @@ const ENVOY = {
   baris: { can: (g, c) => atWar(g, "osm", c) && monthIdx(g) - ((g.c.osm.warStart || {})[c] || 0) >= 10,
     scene: (g, c) => { const pay = scaledCost(g, power(g, "osm") > power(g, c) * 1.3 ? 24 : 12);
       return { bg: "divan", sor: 1, t: _t`${CNs(c)} elçisi: barış`, who: [whoFor(c), "cavus"],
-        x: _t`${DN(c)} savaştan yoruldu. Elçileri sulh istemeye geldi; yanlarında ${pay} bin altınlık bir barış hediyesi getiriyorlar.`,
-        ch: ceremony(g, c, (g) => ({ bg: "divan", t: _t`Sulh: ${CNc(c)}`, who: [whoFor(c)],
-          x: _t("Elçi diz çöktü: \"Efendim savaşın sona ermesini, iki devlet arasında sulh olmasını diliyor.\""),
+        x: _t`${DN(c)} savaştan yoruldu. Elçileri barış istemeye geldi; yanlarında ${pay} bin altınlık bir barış hediyesi getiriyorlar.`,
+        ch: ceremony(g, c, (g) => ({ bg: "divan", t: _t`Barış: ${CNc(c)}`, who: [whoFor(c)],
+          x: _t("Elçi diz çöktü: \"Efendim savaşın sona ermesini, iki devlet arasında barış olmasını diliyor.\""),
           ch: [
-            { t: _t("Barışı kabul et"), main: true, fx: g => { makePeace(g, "osm", c); g.c.osm.gold += pay; fx.pres(g, 3); return _t`Sulhname imzalandı. Hazineye ${pay} bin altın girdi.`; } },
+            { t: _t("Barışı kabul et"), main: true, fx: g => { makePeace(g, "osm", c); g.c.osm.gold += pay; fx.pres(g, 3); return _t`Barış antlaşması imzalandı. Hazineye ${pay} bin altın girdi.`; } },
             { t: "⚖ " + _t("Pazarlığa otur"), sulh: c, fx: () => _t("Terazi masaya kondu. Elçi karşına oturdu.") },
             { t: _t("Savaşa devam"), fx: g => { fx.rel(g, c, -5); return _t("Elçi geri gönderildi. Kılıç konuşmaya devam edecek."); } },
           ] })) }; } },
@@ -147,7 +147,7 @@ const ENVOY = {
         ] } : { bg: "divan", t: _t("Hint'ten elçi"), who: ["elcidogu", "cavus"],
         x: _t("Hindistan'daki Babür sarayından bir elçi geldi. Fil dişi, değerli taşlar ve bir mektup getirdi; mektupta padişaha \"Halifeliğin sahibi\" diye hitap ediliyor."),
         ch: [
-          { t: _t("Karşılığında değerli hediyeler gönder"), cost: 8, fx: g => { fx.pres(g, 5); return _t("Elçi, atlar, zırhlar ve bir Kur'an-ı Kerim ile uğurlandı. Doğuda padişahın adı büyüyor."); } },
+          { t: _t("Karşılığında değerli hediyeler gönder"), cost: 8, fx: g => { fx.pres(g, 5); return _t("Elçi, atlar, zırhlar ve bir Kur'an ile uğurlandı. Doğuda padişahın adı büyüyor."); } },
           { t: _t("Hediyeleri kabul et, mektubu cevapla"), fx: g => { fx.pres(g, 2); return _t("Divan kâtipleri süslü bir cevap mektubu yazdı."); } },
         ] }; } },
 };
@@ -157,18 +157,18 @@ function bayramScene(g, id) {
   const kur = id === "kurban";
   const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84 && (g.y * 12 + g.m - k.born) <= 156) : [];
   return { bg: "divan", t: BAYRAM[id], gel: id, who: ["cavus", "yeniceri"],
-    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Babüssaade'nin önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
+    x: kur ? _t("Kurban Bayramı geldi. Saray avlusunda kurbanlar kesiliyor; bayram namazından sonra vezirler, ulema ve ocak ağaları bayramlaşmak için Saadet Kapısı'nın önünde sıraya girdi.") : _t("Ramazan bitti, bayram geldi. Top atışlarıyla bayram namazı kılındı; şimdi bayram alayı ve bayramlaşma töreni var. Herkes padişahın elini öpmeyi bekliyor."),
     adv: [["cavus", _t("Bayram harçlığı ve bahşiş bekleniyor, padişahım. Ne buyurursunuz?")]],
     ch: [
       { t: kur ? _t("Kurban etini ve sadakayı yoksullara dağıt") : _t("Bayram sadakası ve yoksul doyurma"), cost: 6, fx: g => { const A = g.court.adl; if (A) { A.mod.reaya = clamp(A.mod.reaya + 6, -30, 30); A.mod.ulema = clamp(A.mod.ulema + 2, -30, 30); } g.court.elc.st.comert++; return _t("İmaretlerin kazanları bayram boyunca kaynadı. Mahallelerde padişaha dua ediliyor."); } },
       { t: _t("Kapıkuluna bayram bahşişi dağıt"), cost: 8, fx: g => { const A = g.court.adl; if (A) { A.mod.asker = clamp(A.mod.asker + 6, -30, 30); A.mod.saray = clamp(A.mod.saray + 3, -30, 30); } if (g.court.ocak) g.court.ocak.moral = clamp(g.court.ocak.moral + 6, 0, 100); g.court.elc.st.comert++; return _t("Keseler dağıtıldı. Ocakta bayram sevinci; kazanlar şenlikle çalındı."); } },
       { t: _t("Sade bir bayramlaşma yeter"), fx: () => _t("Tören kısa sürdü. Herkes elini öpüp çekildi.") },
-      ...(kids.length && !g.court.elc.sur ? [{ t: _t("Bu bayramda şehzadelerin sünnet düğününü ilan et"), fx: g => ({ text: _t("Ferman okundu: Atmeydanı'nda şehzadeler için büyük bir sur-i hümayun yapılacak."), next: surScene(g) }) }] : []),
+      ...(kids.length && !g.court.elc.sur ? [{ t: _t("Bu bayramda şehzadelerin sünnet düğününü ilan et"), fx: g => ({ text: _t("Ferman okundu: At Meydanı'nda şehzadeler için büyük bir şenlik yapılacak."), next: surScene(g) }) }] : []),
     ] };
 }
 function surScene(g) {
-  return { bg: "divan", t: _t("Sur-i Hümayun"), who: ["cavus", "yeniceri", "elci"],
-    x: _t("Atmeydanı'nda haftalarca sürecek bir şenlik: esnaf alayları, hokkabazlar, cambazlar, havai fişekler, şeker bahçeleri. Yabancı elçiler davetli; şehzadelerin sünnet düğünü bütün dünyaya padişahın gücünü gösterecek. Ne kadar büyük olsun?"),
+  return { bg: "divan", t: _t("Büyük Şenlik"), who: ["cavus", "yeniceri", "elci"],
+    x: _t("At Meydanı'nda haftalarca sürecek bir şenlik: esnaf alayları, hokkabazlar, cambazlar, havai fişekler, şeker bahçeleri. Yabancı elçiler davetli; şehzadelerin sünnet düğünü bütün dünyaya padişahın gücünü gösterecek. Ne kadar büyük olsun?"),
     ch: [
       { t: _t("Elli iki gün: dünyanın konuşacağı bir şenlik"), cost: 40, fx: g => sur(g, 3) },
       { t: _t("On beş gün: görkemli ama ölçülü"), cost: 18, fx: g => sur(g, 2) },
@@ -182,8 +182,8 @@ function sur(g, lv) {
   fx.pres(g, [0, 2, 6, 12][lv]);
   if (A) for (const key of ["reaya", "esnaf", "asker", "saray", "ulema"]) A.mod[key] = clamp(A.mod[key] + [0, 1, 4, 8][lv], -30, 30);
   for (const c of ["ven", "fra", "hab", "leh"]) if (g.c[c] && g.c[c].alive && !atWar(g, "osm", c)) fx.rel(g, c, lv * 2);
-  logEv(g, _t("Sur-i Hümayun"), _t("Şehzadelerin sünnet düğünü yapıldı."), "olay", ["osm"]); elog(g, _t("Sur-i Hümayun yapıldı"));
-  return lv === 3 ? _t("Şenlik elli iki gün sürdü. Esnaf loncaları sırayla geçti, gece gökyüzü fişeklerle aydınlandı. Elçiler ülkelerine hayretle dolu mektuplar yazdı.") : lv === 2 ? _t("On beş gün boyunca Atmeydanı şenlik yeri oldu. Halk eğlendi, elçiler etkilendi.") : _t("Düğün sarayda sade bir törenle yapıldı.");
+  logEv(g, _t("Büyük Şenlik"), _t("Şehzadelerin sünnet düğünü yapıldı."), "olay", ["osm"]); elog(g, _t("Büyük Şenlik yapıldı"));
+  return lv === 3 ? _t("Şenlik elli iki gün sürdü. Esnaf loncaları sırayla geçti, gece gökyüzü fişeklerle aydınlandı. Elçiler ülkelerine hayretle dolu mektuplar yazdı.") : lv === 2 ? _t("On beş gün boyunca At Meydanı şenlik yeri oldu. Halk eğlendi, elçiler etkilendi.") : _t("Düğün sarayda sade bir törenle yapıldı.");
 }
 function unvanScene(g, U) {
   return { bg: "divan", t: _t`Yeni unvan: ${U.t}`, who: ["cavus"],
@@ -243,7 +243,7 @@ export function elciAct(g, kind) {
   if (kind === "sur") {
     const kids = g.court.harem ? g.court.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84) : [];
     if (!kids.length) return { err: _t("Sünnet çağına gelmiş şehzade yok.") };
-    if (E.sur && now - E.sur < 60) return { err: _t("Yakın zamanda bir sur-i hümayun yapıldı.") };
+    if (E.sur && now - E.sur < 60) return { err: _t("Yakın zamanda büyük bir şenlik yapıldı.") };
     return { scene: surScene(g) };
   }
   return {};
@@ -257,7 +257,7 @@ export function elciHtml(g) {
   const kids = C.harem ? C.harem.kids.filter(k => k.alive && k.g === "e" && !k.sunnet && (g.y * 12 + g.m - k.born) >= 84) : [];
   let h = `<div class="hk-adl"><div><b>${esc(_t("Bayramlar"))}</b></div><p>${up.map(([x, y]) => esc(_t`${BAYRAM[x.id]}: ${M[x.m]} ${y}`)).join("<br>")}</p>
     <p class="rw-tip">${esc(_t("Bayramlar hicri takvime göre her yıl on bir gün kadar geri kayar. Bayram sabahı bayramlaşma töreni yapılır; sadaka ve bahşiş halkın ve ocağın gönlünü kazanır."))}</p></div>`;
-  if (C.harem) h += `<div class="pn-satlar">` + satir("🎪", _t("Sur-i Hümayun (sünnet şenliği)"), kids.length ? _t`Sünnet çağında ${kids.length} şehzade var` : _t("Sünnet çağında şehzade yok"), b(esc(_t("Şenlik düzenle")), "sur", !kids.length ? _t("Sur-i hümayun, şehzadeler yedi yaşını geçince yapılabilir.") : E.sur && now - E.sur < 60 ? _t("Yakın zamanda bir sur-i hümayun yapıldı.") : ""), _t("Halkın gönlünü kazanır, yabancı elçileri etkiler. Ne kadar harcayacağını sonra seçersin.")) + `</div>`;
+  if (C.harem) h += `<div class="pn-satlar">` + satir("🎪", _t("Büyük Şenlik (sünnet düğünü)"), kids.length ? _t`Sünnet çağında ${kids.length} şehzade var` : _t("Sünnet çağında şehzade yok"), b(esc(_t("Şenlik düzenle")), "sur", !kids.length ? _t("Büyük şenlik, şehzadeler yedi yaşını geçince yapılabilir.") : E.sur && now - E.sur < 60 ? _t("Yakın zamanda büyük bir şenlik yapıldı.") : ""), _t("Halkın gönlünü kazanır, yabancı elçileri etkiler. Ne kadar harcayacağını sonra seçersin.")) + `</div>`;
   h += `<div class="hk-adl bos"><div><b>${esc(_t("Yabancı elçiler"))}</b></div><p class="rw-tip">${esc(_t("Elçiler kendi istekleriyle gelir: ahidname, barış, ittifak, haraç. Kabul töreni de siyasettir: büyük tören ilişkiyi ısıtır, bekletmek kibri kırar."))}</p></div>
     <div class="pn-satlar">` + satir("🕊", _t("Bekleyen elçiler"), _t("Barış, ittifak, ahidname ya da haraç için gelirler"), b(esc(_t("Divana çağır")), "cagir", now - E.cagir < 6 && _t`Elçiler yeni dinlendi. ${6 - (now - E.cagir)} ay sonra yeniden çağırabilirsin.`)) + `</div>
     <p class="pn-not el-not"><b>${esc(_t("Kendi elçini gönder"))}</b> ${bedel(scaledCost(g, 5))}<br>${esc(_t("Hediyeli heyet ilişkiyi ısıtır; altı ayda bir yola çıkar. Sayı, o devletin sana bakışıdır: eksi düşmanca, artı dostça."))}</p>

@@ -283,7 +283,7 @@ export const YARD_TALK = [
 ];
 export const GATE_TALK = [
   [_t("Hacı Ömer'in sandıkları geldi."), _t("Bursa ipeği var mı?")],
-  [_t("Arzuhalim kabul olur mu?"), _t("Kâtip efendiye götür.")],
+  [_t("Dilekçem kabul olur mu?"), _t("Kâtip efendiye götür.")],
   [_t("Kervan Bursa'dan geliyor."), _t("Yollar kurumuş, iyi.")],
 ];
 

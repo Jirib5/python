@@ -26,7 +26,7 @@ export const QUIZ = {
     Q(_t("Bilgili bir adama bahşiş uzatırsan ne olabilir?"), _t("Gücenir"), _t("İki katını ister"), _t("Seni hocana şikâyet eder")),
   ],
   siyer: [
-    Q(_t("Siyer-i Nebî kimin hayatını anlatır?"), _t("Peygamberin"), _t("Osman Gazi'nin"), _t("Rüstem'in")),
+    Q(_t("Siyer kitabı kimin hayatını anlatır?"), _t("Peygamberin"), _t("Osman Gazi'nin"), _t("Rüstem'in")),
     Q(_t("Zekânı en hızlı büyüten iş hangisidir?"), _t("Her sabah ders almak"), _t("Bahçede oturmak"), _t("At yarışı")),
     Q(_t("Aynı kitap aynı gün kaç kez okunabilir?"), _t("Bir kez"), _t("İki kez"), _t("İstediğin kadar")),
   ],
@@ -52,7 +52,7 @@ export const QUIZ = {
   kitap_ahlak: [
     Q(_t("Ahlâk-ı Alâî'nin yazarı kimdir?"), _t("Kınalızade Ali Efendi"), _t("Nizâmülmülk"), _t("Keykâvus")),
     Q(_t("Kınalızade'ye göre mülkün temeli nedir?"), _t("Adalet"), _t("Hazine"), _t("Ordu")),
-    Q(_t("\"Adil şehzade\" diye anılmak için arzuhal meclisinde kaç adil hüküm vermelisin?"), _t("4"), _t("1"), _t("10")),
+    Q(_t("\"Adil şehzade\" diye anılmak için dilekçe meclisinde kaç adil hüküm vermelisin?"), _t("4"), _t("1"), _t("10")),
   ],
   kitap_humayun: [
     Q(_t("Hümayunname hangi kitabın Türkçesidir?"), _t("Kelile ve Dimne"), _t("Gülistan"), _t("Şehname")),

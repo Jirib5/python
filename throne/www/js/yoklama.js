@@ -26,7 +26,7 @@ const NEW_LAWS = {
     mo: g => { fx.gold(g, -0.25); adlK(g, "reaya", 0.15); const E = g.court.cel; if (E && E.g > 0) E.g = Math.max(0, E.g - 0.06); } },
   yetim: { n: _t("Şehit yetimleri kanunu"), d: _t("Seferde düşen askerin dul ve yetimlerine ölünceye dek aylık bağlanır. Asker gönül rahatlığıyla savaşır; hazine her ay öder."), cost: 4,
     mo: g => { fx.gold(g, -0.35); disip(g, 0.1); adlK(g, "asker", 0.3); const O = g.court.ocak; if (O) O.moral = clamp(O.moral + 0.1, 0, 100); } },
-  ebniye: { n: _t("Ebniye nizamı"), d: _t("Şehirlerde ahşap ev yan yana yapılmaz; kâgir duvar, geniş sokak, depreme karşı hatıl zorunlu. Yangın ve deprem felaketi seyrekleşir; esnaf pahalılıktan söylenir."), cost: 8,
+  ebniye: { n: _t("Yapı düzeni"), d: _t("Şehirlerde ahşap ev yan yana yapılmaz; kâgir duvar, geniş sokak, depreme karşı hatıl zorunlu. Yangın ve deprem felaketi seyrekleşir; esnaf pahalılıktan söylenir."), cost: 8,
     mo: g => { adlK(g, "esnaf", -0.15); nizam(g, 0.05); g.court.flags = g.court.flags || {}; g.court.flags.kagir = 1; } },
   ases: { n: _t("Asesbaşı ve gece bekçileri"), d: _t("Her mahalleye gece bekçisi, çarşıya asesbaşı. Hırsız ve kabadayı sinir, esnaf geceleri rahat uyur."), cost: 4,
     mo: g => { fx.gold(g, -0.2); rusvet(g, -0.05); nizam(g, 0.08); fx.unrest(g, -0.001); adlK(g, "esnaf", 0.1); } },
@@ -43,22 +43,22 @@ export function ensureYk(g) {
 // ---------- sahneler
 function yoklamaScene(g, Y) {
   const O = g.court.ocak, ghost = Math.round(O.mevcud * Y.esame / 100);
-  return { bg: "divan", t: _t("Esame defteri"), who: ["yeniceri"],
-    x: _t`Defterdar ulufe defterini açtı: ocakta ${fmtN(O.mevcud)} nefer yazılı. Ama kâtipler fısıldıyor: ölenlerin adı silinmemiş, esame kâğıtları çarşıda alınıp satılıyor. Tahmine göre her yüz neferden ${Math.round(Y.esame)} tanesi yalnızca kâğıtta var; yaklaşık ${fmtN(ghost)} kişilik ulufe boşa gidiyor.`,
+  return { bg: "divan", t: _t("Asker defteri"), who: ["yeniceri"],
+    x: _t`Defterdar ulufe defterini açtı: ocakta ${fmtN(O.mevcud)} nefer yazılı. Ama kâtipler fısıldıyor: ölenlerin adı silinmemiş, maaş kâğıtları çarşıda alınıp satılıyor. Tahmine göre her yüz neferden ${Math.round(Y.esame)} tanesi yalnızca kâğıtta var; yaklaşık ${fmtN(ghost)} kişilik ulufe boşa gidiyor.`,
     ch: [
-      { t: _t("Atmeydanı'nda tek tek yoklama yap"), main: true, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 100); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = 2; O.moral = clamp(O.moral - 10, 0, 100); adlK(g, "asker", -3); disip(g, 4); usAdd(g, "sert", 2); grow(g, "cesaret", 0.4);
+      { t: _t("At Meydanı'nda tek tek yoklama yap"), main: true, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 100); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = 2; O.moral = clamp(O.moral - 10, 0, 100); adlK(g, "asker", -3); disip(g, 4); usAdd(g, "sert", 2); grow(g, "cesaret", 0.4);
         if (O.moral < 35 && roll(0.4)) { rusvet(g, -2); fx.unrest(g, 0.02, 6); return _t`Neferler sıraya dizildi, adları tek tek okundu. ${fmtN(cut)} isim defterden silindi. Ortalarda homurtu büyüdü; çorbacılar "padişah bize hırsız diyor" diye bağırıyor.`; }
         return _t`Neferler sıraya dizildi, adları tek tek okundu. ${fmtN(cut)} isim defterden silindi; ulufe bundan sonra yalnızca gerçek askere gidecek.`; } },
       { t: _t("Ağa ile pazarlık: yarısını sessizce sil"), cost: 4, fx: g => { const cut = Math.round(O.mevcud * Y.esame / 200); O.mevcud = Math.max(4000, O.mevcud - cut); Y.esame = Y.esame / 2; O.moral = clamp(O.moral - 2, 0, 100); usAdd(g, "uzlas", 1); return _t`Yeniçeri ağası bir kese aldı, kâtiplerine işaret verdi. ${fmtN(cut)} isim gürültüsüz silindi; gerisine kimse dokunmadı.`; } },
-      { t: _t("Defteri karıştırma"), fx: g => { Y.esame = clamp(Y.esame + 3, 0, 40); rusvet(g, 2); O.moral = clamp(O.moral + 3, 0, 100); return _t("Defter kapandı. Ocak memnun; esame kâğıtları çarşıda daha da pahalı satılıyor."); } },
+      { t: _t("Defteri karıştırma"), fx: g => { Y.esame = clamp(Y.esame + 3, 0, 40); rusvet(g, 2); O.moral = clamp(O.moral + 3, 0, 100); return _t("Defter kapandı. Ocak memnun; maaş kâğıtları çarşıda daha da pahalı satılıyor."); } },
     ] };
 }
 function suScene(g, Y) {
   return { bg: "sehir", t: _t("Su yolları bakım istiyor"), ...kis(g, "suyolu"), nes: "cesme",
-    x: _t("Suyolu nazırı geldi: Belgrad ormanından gelen kemerlerin taşları gevşemiş, künkleri kök sarmış. Bu yaz bakılmazsa çeşmelerin yarısı kuruyacak."),
+    x: _t("Su yolları ağası geldi: Belgrad ormanından gelen kemerlerin taşları gevşemiş, su borularını kök sarmış. Bu yaz bakılmazsa çeşmelerin yarısı kuruyacak."),
     ch: [
-      { t: _t("Kemerleri onart"), cost: 5, main: true, fx: g => { Y.suBoz = 0; nizam(g, 0.5); return _t("Suyolcular künkleri temizledi, kemerlerin taşları yeniden harçlandı. Çeşmelerden su gürül gürül akıyor."); } },
-      { t: _t("Gelecek yıla bırak"), fx: g => { Y.suBoz = 1; return _t("Bakım ertelendi. Suyolu nazırı başını salladı: \"Su beklemez, efendim.\""); } },
+      { t: _t("Kemerleri onart"), cost: 5, main: true, fx: g => { Y.suBoz = 0; nizam(g, 0.5); return _t("Suyolcular su borularını temizledi, kemerlerin taşları yeniden harçlandı. Çeşmelerden su gürül gürül akıyor."); } },
+      { t: _t("Gelecek yıla bırak"), fx: g => { Y.suBoz = 1; return _t("Bakım ertelendi. Su yolları ağası başını salladı: \"Su beklemez, efendim.\""); } },
     ] };
 }
 function kurakScene(g, Y) {
@@ -92,6 +92,6 @@ export function yoklamaMonth(g, R) {
 export function yoklamaHtml(g) {
   const Y = g.court && g.court.yk, O = g.court && g.court.ocak; if (!Y || !O) return "";
   const e = Math.round(Y.esame), col = e < 8 ? "#9db37a" : e < 16 ? "#d9a04a" : "#d0574a";
-  return `<div class="rw-pal"><b>📜 ${esc(_t("Esame (tahmini sahte nefer)"))}</b><small>${esc(_t("Defterde adı var, kışlada kendisi yok. Maaşı yine hazineden çıkar."))}</small><p class="ik-l"><span class="pn-mb" style="flex:1"><i style="width:${Math.min(100, e * 2.5)}%;background:${col}"></i></span> <em>${yuzde(e)}</em>${Y.suBoz ? " · 🚰 " + esc(_t("su yolları bakımsız")) : ""}</p></div>`;
+  return `<div class="rw-pal"><b>📜 ${esc(_t("Sahte nefer (tahmini)"))}</b><small>${esc(_t("Defterde adı var, kışlada kendisi yok. Maaşı yine hazineden çıkar."))}</small><p class="ik-l"><span class="pn-mb" style="flex:1"><i style="width:${Math.min(100, e * 2.5)}%;background:${col}"></i></span> <em>${yuzde(e)}</em>${Y.suBoz ? " · 🚰 " + esc(_t("su yolları bakımsız")) : ""}</p></div>`;
 }
 export const _ykScenes = { yoklamaScene, suScene, kurakScene, NEW_LAWS };

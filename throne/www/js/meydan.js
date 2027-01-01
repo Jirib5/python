@@ -252,7 +252,7 @@ export function meydanAc(o) {
       const al = o.para, dugme = (u, ad) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", ad); const q = 2, z = document.createElement("canvas"); z.width = z.height = 48 * q; const c = z.getContext("2d"); c.scale(q, q); c.beginPath(); c.rect(0, 0, 48, 48); c.clip(); birlik(c, { ...u, kom: false, hp: u.sinif === "at" || M.deniz ? 1 : u.max * 0.5, vt: 0, st: 0, t0: 0 }, u.sinif === "top" ? 20 : 24, M.deniz ? 46 : 38, { cw: 44, ch: 48 }, 0.4, u.renk || COUNTRIES[o.ben.o].col, 0); b.appendChild(z); const i = document.createElement("i"); b.appendChild(i); tepsi.appendChild(b); return [b, i]; };
       for (const u of M.el) { const [b, i] = dugme(u, u.ad); b.dataset.u = u.id; if (M.tut === u) b.className = "on"; i.textContent = "★".repeat(u.sev); }
       if (!M.deniz && al && !M.para) for (const [k, p] of Object.entries(PARA)) { const tut = Math.round(p.c * al.k), [b, i] = dugme({ ...TIP[p.tip], cult: p.cult, renk: p.renk, max: TIP[p.tip].hp, ph: 1 }, p.ad + " " + tut); b.dataset.p = k; b.title = p.ad; b.classList.add("pr"); b.disabled = al.altin < tut; i.textContent = "🪙" + tut; }
-      alt.innerHTML = `<button type="button" class="m" data-m="hucum"${canli(M, 0).length < 3 ? " disabled" : ""}>⚔ ${M.el.length && canli(M, 0).length >= 3 ? _t("İhtiyatla başla") : _t("Hücum!")}</button>`;
+      alt.innerHTML = `<button type="button" class="m" data-m="hucum"${canli(M, 0).length < 3 ? " disabled" : ""}>⚔ ${M.el.length && canli(M, 0).length >= 3 ? _t("Temkinli başla") : _t("Hücum!")}</button>`;
     };
     const plana = () => { M.diz = true; kart.hidden = true; ust.hidden = sagu.hidden = tepsi.hidden = alt.hidden = false; bil.innerHTML = ""; me.mesgul = false; M.tut = M.el[0] || null; planYaz(); sfx("davul"); };
     const yerOlur = (x, y) => x >= 0 && x < 3 && y >= 0 && y < H && M.ter[y][x] !== "su" && M.ter[y][x] !== "ada";
@@ -309,7 +309,7 @@ export function meydanAc(o) {
       for (const u of canli(M, 1)) { if (cur !== me) return; if (u.oldu) continue; const h = yzHamle(M, u); await yuru(u, h.k); if (h.d) await vurus(u, h.d); if (cur !== me) return; if (son()) return; }
       M.tur++; if (M.tur > TUR && son(true)) return; if (don(M)) M.fx.push({ t: "duyuru", s: _t("Rüzgâr döndü") + " " + OK[M.ruz], t0: performance.now(), len: 1300 });
       M.sira = 0; for (const b of M.B) b.yaptı = false; alt.hidden = false; emir.hidden = false;
-      if (M.tur >= 3 && M.el.length) { const G = ihtiyat(M); if (G.length) { const t = performance.now(); G.forEach((u, i) => { u.gx = -1.2; u.gy = u.y; u.t0 = t; u.sure = 700 + i * 120; }); duyur(_t("İhtiyat yetişti!")); sfx("yuksel"); sound("nal"); await bek(760 + G.length * 120); G.forEach(u => u.t0 = 0); if (cur !== me) return; } } me.mesgul = false; sonraki();
+      if (M.tur >= 3 && M.el.length) { const G = ihtiyat(M); if (G.length) { const t = performance.now(); G.forEach((u, i) => { u.gx = -1.2; u.gy = u.y; u.t0 = t; u.sure = 700 + i * 120; }); duyur(_t("Yedekler yetişti!")); sfx("yuksel"); sound("nal"); await bek(760 + G.length * 120); G.forEach(u => u.t0 = 0); if (cur !== me) return; } } me.mesgul = false; sonraki();
     }
     function son(zaman) {
       const r = M.bitti || bitisBak(M, zaman); if (!r) return false;

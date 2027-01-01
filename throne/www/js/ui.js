@@ -152,7 +152,7 @@ const mektupYer = l => l.from === "sokollu" && !S.w.counters.taht ? _t("Zigetvar
 const mektupKonu = l => { const k = l.konu && konuBul(l.from, l.konu); return k ? `<div class="lkonu">${esc(k.ad)}${l.yk && l.yk[1] > l.yk[0] ? ` <i>${esc(_t`Yakınlık ${l.yk[0]} → ${l.yk[1]}`)}</i>` : ""}</div>` : ""; };
 export function letterHtml(l) {
   const s = SENDER[l.from] || [l.from, l.from, ""];
-  return _t`<div class="scroll"><div class="rod"></div><div class="sheet"><div class="besmele">Bismillâhirrahmânirrahîm</div>`
+  return _t`<div class="scroll"><div class="rod"></div><div class="sheet"><div class="besmele">Allah'ın adıyla</div>`
     + `<div class="lhead">${esc(mektupYer(l))} · ${esc(fmtDate(l.day))}</div>${mektupKonu(l)}<p class="ltext">${esc(l.text)}</p>`
     + `<div class="sign">${esc(s[1])}</div><div class="wax" aria-hidden="true"><span>${esc(s[1][0])}</span></div></div><div class="rod"></div></div>`;
 }

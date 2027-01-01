@@ -1,4 +1,4 @@
-// Divan-ı Mezalim ve halk (0.38): padişah iki üç ayda bir halkın şikâyetini bizzat dinler.
+// Adalet Divanı ve halk (0.38): padişah iki üç ayda bir halkın şikâyetini bizzat dinler.
 // Her davanın gizli bir doğrusu vardır; şahit dinleyip defter getirtirsen öğrenebilirsin. Hükümlerin adalet puanını,
 // adalet puanı da halkın beş katmanının (reaya, esnaf, ulema, asker, saray) gönlünü belirler.
 import { _t } from "./i18n.js";
@@ -16,8 +16,8 @@ const man = () => { let n, i = 0; do n = pick(MEN); while (lastMen.includes(n) &
 const roll = p => Math.random() < p;
 
 export const LAYERS = [
-  ["reaya", _t("Reaya"), _t("Köylü ve çiftçi: hafif öşür, adil kadı, güvenli yol ister."), "#9db37a"],
-  ["esnaf", _t("Esnaf ve tüccar"), _t("Çarşı: makul bac, sağlam akçe, dürüst narh ister."), "#d8b060"],
+  ["reaya", _t("Köylü"), _t("Köylü ve çiftçi: hafif öşür, adil kadı, güvenli yol ister."), "#9db37a"],
+  ["esnaf", _t("Esnaf ve tüccar"), _t("Çarşı: makul vergi, sağlam akçe, dürüst narh ister."), "#d8b060"],
   ["ulema", _t("Ulema"), _t("Medrese ve cami ehli: şeriata uygun hüküm, vakıflara saygı ister."), "#7fa6c9"],
   ["asker", _t("Asker"), _t("Yeniçeri ve sipahi: zamanında ulufe, talim, itibar ister."), "#c97a5a"],
   ["saray", _t("Saray çevresi"), _t("Paşalar ve ağalar: makam, ihsan, padişahın teveccühü ister."), "#b48ac9"],
@@ -60,7 +60,7 @@ const CASES = [
     id: "toprak", la: _t("O tarlayı dedem taşından ayıkladı, padişahım. Toprağım elimden gitti."), lb: _t("Ekilmeyen toprak vergi vermez, padişahım; vergi vermeyen toprak asker beslemez."), t: _t("Tarla davası"), A: [a, L.koylu()], B: [b, L.sipahi()], ta: 0.6,
     x: _t`${town} köylerinden ${a} huzura çıktı: "Babamdan kalma tarlamı tımar sahibi ${b} 'boş kaldı' diye elimden aldı, başkasına verdi." Sipahi ise "Üç yıl ekilmedi; kanun böyle" diyor.`,
     kadi: _t("Kanunnameye göre üç yıl sebepsiz ekilmeyen toprak geri alınır. Ama sebep varsa, hastalık, sefer, kıtlık, hak köylünündür."),
-    probe: _t("Tahrir defterini ve köyün imamını getirt"),
+    probe: _t("Sayım defterini ve köyün imamını getirt"),
     pa: _t("Köyün imamı yemin etti: köylü o yıllarda Kıbrıs seferinde azaplık etmiş. Tarla bu yüzden boş kalmış. Sipahi bunu bile bile toprağı yeğenine vermiş."),
     pb: _t("Defterde köylünün adı üç yıldır öşür vermeyenler arasında. Komşular da söylüyor: tarlayı bırakıp şehre gitmiş, şimdi geri dönünce hak arıyor."),
     o: [
@@ -70,15 +70,15 @@ const CASES = [
     ] }; },
   () => { const a = _t`Kethüda ${man()} Usta`, b = _t`Mültezim ${man()} Ağa`; return {
     id: "vergi", la: _t("Bugün dükkânı kapatan yarın dileniyor, padişahım."), lb: _t("Defterini saklayan esnaf, vergisini de saklar, hünkârım."), t: _t("Esnafın vergi şikâyeti"), A: [a, L.esnaf()], B: [b, L.memur()], ta: 0.55,
-    x: _t`Saraçlar loncasından ${a} şikâyetçi: "${b} kanunda yazandan iki kat bac alıyor. Dükkân kapatan kapatana." Mültezim "Esnaf malını saklıyor, defterden kaçıyor" diye karşılık veriyor.`,
-    kadi: _t("Bac, kanunnamede yazılı olandan fazla alınamaz. Ama esnaf malını saklamışsa ceza gerekir."),
+    x: _t`Saraçlar loncasından ${a} şikâyetçi: "${b} kanunda yazandan iki kat vergi alıyor. Dükkân kapatan kapatana." Mültezim "Esnaf malını saklıyor, defterden kaçıyor" diye karşılık veriyor.`,
+    kadi: _t("Vergi, kanunnamede yazılı olandan fazla alınamaz. Ama esnaf malını saklamışsa ceza gerekir."),
     probe: _t("Gümrük defterleriyle loncanın kayıtlarını karşılaştırt"),
     pa: _t("Kâtipler buldu: mültezim makbuzlara bir rakam, deftere başka rakam yazmış. Farkı kendi kesesine atmış."),
-    pb: _t("Loncanın ambarında defterde olmayan yüz top sahtiyan çıktı. Esnaf gerçekten mal saklıyormuş."),
+    pb: _t("Loncanın ambarında defterde olmayan yüz top işlenmiş deri çıktı. Esnaf gerçekten mal saklıyormuş."),
     o: [
-      { side: "a", t: _t("Mültezim fazlayı geri ödesin, azledilsin"), k: { esnaf: 7 }, rusvet: -1.5, gold: -4, r: _t("Mültezimin malları satılıp esnafa iade yapıldı. Çarşıda padişaha dualar okundu.") },
+      { side: "a", t: _t("Mültezim fazlayı geri ödesin, görevden alınsın"), k: { esnaf: 7 }, rusvet: -1.5, gold: -4, r: _t("Mültezimin malları satılıp esnafa iade yapıldı. Çarşıda padişaha dualar okundu.") },
       { side: "b", t: _t("Esnaf saklanan malın cezasını ödesin"), k: { esnaf: -6 }, gold: 5, r: _t("Lonca cezayı ödedi. Kethüda başını eğdi; ama çarşıda homurtu var.") },
-      { side: "m", t: _t("Bac yeniden yazılsın, iki taraf da defterlensin"), need: ["siyasi", 30], k: { esnaf: 3 }, rusvet: -0.5, r: _t("Yeni bir bac defteri yazıldı. Kimse tam kazanmadı, ama çarşı rahatladı.") },
+      { side: "m", t: _t("Vergi yeniden yazılsın, iki taraf da defterlensin"), need: ["siyasi", 30], k: { esnaf: 3 }, rusvet: -0.5, r: _t("Yeni bir vergi defteri yazıldı. Kimse tam kazanmadı, ama çarşı rahatladı.") },
     ] }; },
   () => { const a = son(), b = son(), town = pick(TOWN); return {
     id: "cinayet", la: _t("Kardeşimin kanı daha yerde, padişahım. Kısas isterim!"), lb: _t("Vallahi ben vurmadım! Eğildim, belki nefesi vardır diye baktım…"), t: _t("Bir kan davası"), A: [a, L.koylu()], B: [b, L.genc()], ta: 0.5,
@@ -95,7 +95,7 @@ const CASES = [
   () => { const a = _t`Tüccar ${man()} Çelebi`, b = son(); return {
     id: "hirsiz", la: _t("Şamdan gitti, itibarım gitti. Bedesten kilitsiz kapı olur mu, padişahım?"), lb: _t("Aç olduğumu saklamam, padişahım. Ama hırsız değilim."), t: _t("Bedestende hırsızlık"), A: [a, L.esnaf()], B: [b, L.genc()], ta: 0.65,
     x: _t`Bedestenden ${a} bir genci sürükleyerek getirdi: "Dükkânımdan gümüş şamdan çaldı!" Genç ${b}: "Üç gündür ağzıma lokma girmedi; ama şamdana el sürmedim."`,
-    kadi: _t("Açlıktan çalanın haddi düşer; Hazret-i Ömer kıtlık yılında el kesmeyi kaldırmıştı. Ama hırsızlık sabitse ceza gerekir."),
+    kadi: _t("Açlıktan çalanın haddi düşer; Hazreti Ömer kıtlık yılında el kesmeyi kaldırmıştı. Ama hırsızlık sabitse ceza gerekir."),
     probe: _t("Gencin üstünü ve dükkânın çırağını sorgulat"),
     pa: _t("Şamdan gencin kuşağına sarılı bulundu. Çırak da onu dükkândan kaçarken görmüş."),
     pb: _t("Çırak itiraf etti: şamdanı kendisi alıp sattı, suçu kapıda dolaşan aç gence attı."),
@@ -114,25 +114,25 @@ const CASES = [
     pb: _t("Defterde 'tamir' diye yazılan paralar mütevellinin yeni konağının kerestesine gitmiş."),
     o: [
       { side: "a", t: _t("Mütevelli haklı; dükkânlar hazineden onarılsın"), k: { ulema: 4, reaya: 1 }, gold: -4, r: _t("Dükkânlar onarıldı; imaretin kazanı yeniden kaynıyor.") },
-      { side: "b", t: _t("Mütevelli azledilsin, mal vakfa dönsün"), k: { reaya: 4, ulema: -2 }, rusvet: -1, r: _t("Mütevellinin konağı satıldı, parası vakfa döndü. Ulemadan bazıları 'vakıf işine saray karıştı' diye söyleniyor.") },
+      { side: "b", t: _t("Mütevelli görevden alınsın, mal vakfa dönsün"), k: { reaya: 4, ulema: -2 }, rusvet: -1, r: _t("Mütevellinin konağı satıldı, parası vakfa döndü. Ulemadan bazıları 'vakıf işine saray karıştı' diye söyleniyor.") },
       { side: "m", t: _t("Vakfı kazaskerin teftişine bağla"), need: ["siyasi", 25], k: { ulema: 2, reaya: 2 }, r: _t("Vakıf artık her yıl kazaskerin kâtiplerince denetlenecek.") },
     ] }; },
   () => { const a = son(), b = _t`${pick(TOWN)} Sancakbeyi ${man()} Bey`; return {
     id: "yolsuz", la: _t("Bu mektubu getirmek için üç gece dağdan yürüdüm, padişahım."), lb: _t("Mührü taklit etmek kolaydır, hünkârım. Yazana değil, taşıyana sorun."), t: _t("Bir ihbar"), A: [a, L.koylu()], B: [b, L.sipahi()], ta: 0.5,
-    x: _t`Bir köylü elinde mühürlü bir mektupla geldi: "${b} her köyden 'avarız' adıyla kanunsuz para topluyor. Bu mektup onun kâhyasının eli." Sancakbeyinin adamı "İftira! Bu adam kâhyadan intikam alıyor" diyor.`,
-    kadi: _t("Mektup sahte olabilir. Ama doğruysa sancakbeyinin cezası azildir."),
+    x: _t`Bir köylü elinde mühürlü bir mektupla geldi: "${b} her köyden 'ek vergi' adıyla kanunsuz para topluyor. Bu mektup onun kâhyasının eli." Sancakbeyinin adamı "İftira! Bu adam kâhyadan intikam alıyor" diyor.`,
+    kadi: _t("Mektup sahte olabilir. Ama doğruysa sancakbeyinin cezası görevden alınmaktır."),
     probe: _t("Bir müfettiş gönder, köyleri dolaştır"),
     pa: _t("Müfettiş on iki köyde aynı şeyi duydu. Sancakbeyinin konağında kanunsuz toplanan paranın defteri bile çıktı."),
     pb: _t("Mektuptaki mühür sahte. İhbarcı, kâhyanın elinden tarlası alınmış biri; öç almak istemiş."),
     o: [
-      { side: "a", t: _t("Sancakbeyi azledilsin, malı hazineye"), k: { reaya: 5, saray: -3 }, rusvet: -2, gold: 6, r: _t("Sancakbeyinin malları müsadere edildi. Taşradaki beyler bu hükmü uzun süre konuşacak.") },
+      { side: "a", t: _t("Sancakbeyi görevden alınsın, malı hazineye"), k: { reaya: 5, saray: -3 }, rusvet: -2, gold: 6, r: _t("Sancakbeyinin mallarına el konuldu. Taşradaki beyler bu hükmü uzun süre konuşacak.") },
       { side: "b", t: _t("İhbarcı iftiradan cezalandırılsın"), k: { reaya: -4, saray: 2 }, rusvet: 0.8, r: _t("İhbarcı zindana atıldı. Köylerde artık kimse ağzını açmayacak.") },
       { side: "m", t: _t("Sancakbeyini uyar, gözünü üstünden ayırma"), k: { saray: 1 }, rusvet: 0.3, r: _t("Sancakbeyine sert bir mektup gitti. Ne kadar işe yarayacak, belli değil.") },
     ] }; },
   () => { const a = hatun(), b = son(); return {
     id: "miras", la: _t("Çocuklarım bu gece de kapı önünde uyudu, padişahım."), lb: _t("Ağabeyimin alacaklıları kapıma dayandı. Borcu ödeyen benim, padişahım."), t: _t("Dul kadının mirası"), A: [a, L.kadin()], B: [b, L.esnaf()], ta: 0.7,
     x: _t`Dul ${a} ağlayarak huzura geldi: "Kocam öldü; kayınbiraderim ${b} evi, bağı, her şeyi aldı. Çocuklarımla sokakta kaldık." Kayınbirader "Ağabeyim borçluydu, borcunu ben ödedim" diyor.`,
-    kadi: _t("Ferâiz ilmi açıktır: dul kadının ve yetimlerin payı kimse tarafından alınamaz. Borç varsa önce o ödenir."),
+    kadi: _t("Miras hukuku açıktır: dul kadının ve yetimlerin payı kimse tarafından alınamaz. Borç varsa önce o ödenir."),
     probe: _t("Kadı sicilini ve borç senetlerini getirt"),
     pa: _t("Sicilde böyle bir borç yok. Senet sonradan yazılmış; mürekkebi bile taze."),
     pb: _t("Senetler gerçek: merhum ağır borç içindeymiş, kardeşi de alacaklıları bizzat ödemiş."),
@@ -145,8 +145,8 @@ const CASES = [
     id: "kilise", la: _t("Yağmur ayinin ortasına yağıyor, hünkârım. Yalnız bir dam isteriz."), lb: _t("Dam derler, duvar çıkar; duvar derler, kubbe çıkar, padişahım."), t: _t("Bir kilisenin damı"), A: [a, L.papaz()], B: [b, L.imam()], ta: 0.6,
     x: _t`${town} Rum cemaatinden ${a}: "Kilisemizin damı çöktü; onarmak istiyoruz ama ${b} izin vermiyor." İmam: "Bu yeni bir yapı; eskiden burada kilise yoktu."`,
     kadi: _t("Ahidnameye göre eski kiliseler onarılabilir, yenisi yapılamaz. Mesele, yapının eski olup olmadığıdır."),
-    probe: _t("Eski tahrir defterlerinde kiliseyi arat"),
-    pa: _t("Fatih devrinin tahririnde kilise yazılı: cemaatin hakkı açık."),
+    probe: _t("Eski sayım defterlerinde kiliseyi arat"),
+    pa: _t("Fatih devrinin sayımında kilise yazılı: cemaatin hakkı açık."),
     pb: _t("Eski defterlerde orada bir ahır yazılı. Cemaat yeni bir kilise yapmaya çalışıyor."),
     o: [
       { side: "a", t: _t("Onarıma izin ver"), k: { ulema: -2, esnaf: 2 }, sat: ["cizye", 5], r: _t("Cemaat damı onardı. Cizye defterlerinde o yıl tek bir kaçak yok.") },
@@ -179,8 +179,8 @@ const CASES = [
     ] }; },
   () => { const a = son(), n = pick(ZIMMI), b = _t`Sarraf ${n}`; return {
     id: "tefeci", la: _t("On altın aldım, kırk altın oldu. Bu nasıl hesaptır, padişahım?"), lb: _t("İmzası var, şahidi var. Senedi yırtarsanız kim kime borç verir, hünkârım?"), t: _t("Faiz borcu"), A: [a, L.koylu()], B: [b, L.sarraf()], ta: 0.55,
-    x: _t`Köylü ${a} ağlıyor: "Galata sarrafı ${n} on altın borç verdi; iki yılda borç kırka çıktı, şimdi tarlama el koyacak." Sarraf senedi gösteriyor: "Muamele-i şer'iyye, kadı huzurunda yazıldı."`,
-    kadi: _t("Kanun yüzde on beşe kadar muameleye izin verir. Fazlası ribâdır, geçersizdir."),
+    x: _t`Köylü ${a} ağlıyor: "Galata sarrafı ${n} on altın borç verdi; iki yılda borç kırka çıktı, şimdi tarlama el koyacak." Sarraf senedi gösteriyor: "Şeriata uygun; kadının önünde yazıldı."`,
+    kadi: _t("Kanun yüzde on beşe kadar faize izin verir. Fazlası yasaktır, geçersizdir."),
     probe: _t("Senedi ve hesabı kâtiplere yeniden yaptır"),
     pa: _t("Hesap açık: yıllık yüzde altmış faiz işletilmiş. Kanunun dört katı."),
     pb: _t("Hesap kanuna uygun. Köylü aldığı borcu iki kez daha yenilemiş; borç bundan büyümüş."),
@@ -190,14 +190,14 @@ const CASES = [
       { side: "m", t: _t("Borcu hazine üstlensin, taksitle alsın"), k: { reaya: 3, esnaf: 1 }, gold: -3, r: _t("Hazine sarrafa ödedi; köylü borcunu hazineye beş yılda ödeyecek.") },
     ] }; },
   () => { const a = son(), b = _t`Kadı ${man()} Efendi`, town = pick(TOWN); return {
-    id: "kadi", la: _t("Kadının kapısında önce kese sorulur, sonra dava, padişahım."), lb: _t("Azlettiğim naip iftira atıyor, hünkârım. Hükümlerim defterde durur."), t: _t("Kadıdan şikâyet"), A: [a, L.koylu()], B: [b, L.kadi()], ta: 0.5,
-    x: _t`${town} kazasından gelen köylüler toplu dilekçe verdi: "${b} rüşvetsiz hüküm vermiyor. Parası olan haklı çıkıyor." Kadı "Beni azledilen naibim karalıyor" diyor.`,
-    kadi: _t("Bir kadıyı azletmek ulemanın gücüne dokunur. Ama rüşvet sabitse onu korumak bütün kadıları kirletir."),
+    id: "kadi", la: _t("Kadının kapısında önce kese sorulur, sonra dava, padişahım."), lb: _t("Görevden aldığım vekil iftira atıyor, hünkârım. Hükümlerim defterde durur."), t: _t("Kadıdan şikâyet"), A: [a, L.koylu()], B: [b, L.kadi()], ta: 0.5,
+    x: _t`${town} kazasından gelen köylüler toplu dilekçe verdi: "${b} rüşvetsiz hüküm vermiyor. Parası olan haklı çıkıyor." Kadı "Beni görevden alınan vekilim karalıyor" diyor.`,
+    kadi: _t("Bir kadıyı görevden almak ulemanın gücüne dokunur. Ama rüşvet sabitse onu korumak bütün kadıları kirletir."),
     probe: _t("Gizlice bir müfettiş gönder, sicilleri incele"),
     pa: _t("Sicillerde aynı davada iki ayrı hüküm, araya sıkıştırılmış satırlar… Kadının hizmetkârı da rüşvet keselerini itiraf etti."),
-    pb: _t("Sicil temiz. Dilekçeyi yazdıran azledilmiş naip; köylülere 'kadıyı şikâyet edin, vergi düşer' demiş."),
+    pb: _t("Sicil temiz. Dilekçeyi yazdıran görevden alınmış vekil; köylülere 'kadıyı şikâyet edin, vergi düşer' demiş."),
     o: [
-      { side: "a", t: _t("Kadı azledilsin, sicil yeniden görülsün"), k: { reaya: 5, ulema: -3 }, rusvet: -2, r: _t("Kadı azledildi. Yerine gönderilen genç kadı ilk hafta otuz dava gördü.") },
+      { side: "a", t: _t("Kadı görevden alınsın, sicil yeniden görülsün"), k: { reaya: 5, ulema: -3 }, rusvet: -2, r: _t("Kadı görevden alındı. Yerine gönderilen genç kadı ilk hafta otuz dava gördü.") },
       { side: "b", t: _t("Kadıya güvenim tam; şikâyet reddedildi"), k: { reaya: -3, ulema: 3 }, rusvet: 0.6, r: _t("Köylüler eli boş döndü. Kadı efendi sarayın arkasında olduğunu artık biliyor.") },
       { side: "m", t: _t("Kadının yerini değiştir, soruşturma sürsün"), need: ["siyasi", 25], k: { reaya: 2, ulema: 1 }, rusvet: -0.5, r: _t("Kadı başka bir kazaya gönderildi. Müfettişler işini bitirince karar verilecek.") },
     ] }; },
@@ -205,12 +205,12 @@ const CASES = [
     id: "su", la: _t("Bostanda kabak kurudu, çocuklar suyu iki saat uzaktan taşıyor, padişahım."), lb: _t("Değirmen dönmezse onların buğdayını kim öğütecek, padişahım?"), t: _t("Su hakkı"), A: [a, L.koylu()], B: [b, L.esnaf()], ta: 0.55,
     x: _t`${a} şikâyetçi: "${b} dereye bent çekti, değirmenine su topluyor. Aşağıdaki bostanlarımız kurudu." Değirmenci "Bent atamdan kalma; köylüler suyu israf ediyor" diyor.`,
     kadi: _t("Su, eskiden nasıl paylaşılıyorsa öyle paylaşılır. Yeni bent eski hakkı bozamaz; ama eski bendi kimse yıkamaz."),
-    probe: _t("Köyün yaşlılarını ve eski hüccetleri getirt"),
-    pa: _t("Yaşlılar tek ağızdan söyledi: bent geçen yıl yükseltilmiş. Eski hüccette suyun yarısı aşağı köyün."),
-    pb: _t("Hüccet bulundu: bent yüz yıllık, değirmenin hakkı yazılı. Köylüler suyu kendi aralarında kavga edip harcamış."),
+    probe: _t("Köyün yaşlılarını ve eski belgeleri getirt"),
+    pa: _t("Yaşlılar tek ağızdan söyledi: bent geçen yıl yükseltilmiş. Eski belgede suyun yarısı aşağı köyün."),
+    pb: _t("Belge bulundu: bent yüz yıllık, değirmenin hakkı yazılı. Köylüler suyu kendi aralarında kavga edip harcamış."),
     o: [
       { side: "a", t: _t("Bent eski yüksekliğine indirilsin"), k: { reaya: 6, esnaf: -2 }, r: _t("Mimarlar gidip bendi ölçtü, fazlası söküldü. Su aşağı köye yeniden aktı.") },
-      { side: "b", t: _t("Bent eskidir; değirmencinin hakkı"), k: { reaya: -4, esnaf: 3 }, r: _t("Değirmenci hücceti göğsüne bastı. Köylüler başları önde döndü.") },
+      { side: "b", t: _t("Bent eskidir; değirmencinin hakkı"), k: { reaya: -4, esnaf: 3 }, r: _t("Değirmenci belgeyi göğsüne bastı. Köylüler başları önde döndü.") },
       { side: "m", t: _t("Su günlere bölünsün, nöbetle kullanılsın"), need: ["zeka", 30], k: { reaya: 3, esnaf: 1 }, r: _t("Kadı bir su nöbeti defteri yazdı: üç gün değirmene, dört gün bostanlara.") },
     ] }; },
   () => { const a = _t`Tüccar ${man()} Çelebi`, b = _t`Derbentçi ${man()} Ağa`; return {
@@ -221,7 +221,7 @@ const CASES = [
     pa: _t("Öbür tüccarlar da aynı şeyi anlattı: derbentçi her kervandan para alıyor, eşkıyayla da iş birliği yapıyormuş."),
     pb: _t("Sancakbeyi yazmış: o ay geçitte gerçekten eşkıya baskını olmuş, derbentçi iki adamını kaybetmiş. Tüccar korumanın bedelini vermek istememiş."),
     o: [
-      { side: "a", t: _t("Derbentçi azledilsin, alınan geri verilsin"), k: { esnaf: 6, asker: -2 }, rusvet: -1, r: _t("Derbentçinin muafiyeti kaldırıldı. Kervancılar haberi Halep'ten Bursa'ya taşıdı.") },
+      { side: "a", t: _t("Derbentçi görevden alınsın, alınan geri verilsin"), k: { esnaf: 6, asker: -2 }, rusvet: -1, r: _t("Derbentçinin muafiyeti kaldırıldı. Kervancılar haberi Halep'ten Bursa'ya taşıdı.") },
       { side: "b", t: _t("Derbentçi yolu korudu; tüccar ödesin"), k: { esnaf: -4, asker: 2 }, r: _t("Tüccar parayı saydı, yüzü kıpkırmızı. Derbentçi selam verip çıktı.") },
       { side: "m", t: _t("Geçide hazineden muhafız ücreti bağlansın"), gold: -3, k: { esnaf: 3, asker: 2 }, r: _t("Derbentçilere hazineden ücret bağlandı; artık kervandan tek akçe alamayacaklar.") },
     ] }; },
@@ -246,7 +246,7 @@ const CASES = [
     pb: _t("Paralar on yıllık. Ev sahibinin babası onları yangın korkusuyla gömmüş; defterde kaydı var."),
     o: [
       { side: "a", t: _t("Küp kuyucunun, beşte biri hazinenin"), k: { reaya: 5 }, gold: 4, r: _t("Kuyucu küpü kucağına aldı, sevincinden kazmasını unuttu.") },
-      { side: "b", t: _t("Küp ev sahibine dönsün"), k: { reaya: -3, saray: 3 }, r: _t("Ev sahibi küpü sardırıp götürdü. Kuyucuya yevmiyesi kaldı.") },
+      { side: "b", t: _t("Küp ev sahibine dönsün"), k: { reaya: -3, saray: 3 }, r: _t("Ev sahibi küpü sardırıp götürdü. Kuyucuya gündeliği kaldı.") },
       { side: "m", t: _t("Altın ikiye bölünsün"), need: ["zeka", 25], k: { reaya: 2, saray: 1 }, r: _t("Altınlar huzurda tek tek sayıldı. İkisi de gülerek çıktı.") },
     ] }; },
   () => { const a = _t`Sipahi ${man()} Bey`, b = _t`Cambaz ${man()}`; return {
@@ -353,7 +353,7 @@ export function mezalimScene(g) {
   const known = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: cs.truth === "a" ? cs.pa : cs.pb, adv: [["kazasker", cs.kadi]], ch: optList(g, cs, true) };
   const fog = { bg: "divan", t: cs.t, who: [cs.ia, cs.ib, "kazasker"], x: _t("Şahitler birbirini tutmadı, defterler eksik çıktı. Gerçek bulanık kaldı; hükmü yine de sen vereceksin."), adv: [["kazasker", cs.kadi]], ch: [...optList(g, cs, false), reject()] };
   return {
-    bg: "divan", t: _t("Divan-ı Mezalim: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1, dava: cs,
+    bg: "divan", t: _t("Adalet Divanı: ") + cs.t, who: [cs.ia, cs.ib, "kazasker"], mezalim: 1, dava: cs,
     x: cs.x, adv: [[cs.ia, cs.la || _t("Hakkımı ancak padişahım verir!")], [cs.ib, cs.lb || _t("Padişahım, ben kanuna uydum.")], ["kazasker", cs.kadi]],
     ch: [
       { t: cs.probe, chance, main: true, delil: cs.id, fx: (g, ok) => ({ text: ok ? _t("Bostancılar ve kâtipler işe koyuldu. Akşama doğru sonuç geldi.") : _t("Bostancılar ve kâtipler bütün gün uğraştı…"), next: ok ? known : fog }) },
@@ -364,7 +364,7 @@ export function mezalimScene(g) {
 // ---------- halkın ayağa kalkması (zalim padişah)
 function crowdScene(g) {
   return { bg: "divan", t: _t("Saray kapısında kalabalık"), who: ["bostanci", "kazasker"],
-    x: _t("Bab-ı Hümayun'un önünde yüzlerce kişi toplandı. Ellerinde dilekçeler, ağızlarında tek söz: \"Zulme son!\" Bostancıbaşı emir bekliyor."),
+    x: _t("Saltanat Kapısı'nın önünde yüzlerce kişi toplandı. Ellerinde dilekçeler, ağızlarında tek söz: \"Zulme son!\" Bostancıbaşı emir bekliyor."),
     adv: [["bostanci", _t("Bir emrinizle meydanı boşaltırız, padişahım.")], ["kazasker", _t("Halkın feryadı arşa çıkar. Dinlemek, susturmaktan ucuzdur.")]],
     ch: [
       { t: _t("Kapıyı aç, dilekçeleri bizzat topla"), fx: g => { const A = ensureAdl(g); A.v = clamp(A.v + 6, 0, 100); A.mod.reaya = clamp(A.mod.reaya + 6, -30, 30); fx.unrest(g, -0.03); return _t("Bütün gün kapıda durdun. Yüzlerce dilekçe kâtiplere dağıtıldı. Kalabalık dualarla dağıldı."); } },
@@ -434,7 +434,7 @@ export function teftis(g) {
   const n = 2 + Math.floor(rnd(0, 4)), cut = 6 + n * 2;
   C.rusvet = clamp(C.rusvet - cut, 0, 100); A.v = clamp(A.v + 2, 0, 100); grow(g, "gozlem", 0.6);
   A.mod.reaya = clamp(A.mod.reaya + 4, -30, 30); A.mod.esnaf = clamp(A.mod.esnaf + 2, -30, 30); A.mod.saray = clamp(A.mod.saray - 3, -30, 30);
-  const t = _t`Müfettişler ${n} kadıyı rüşvetten azletti. Rüşvet ${cut} puan düştü; reaya sevindi, kadıları kayıran paşalar somurttu.`;
+  const t = _t`Müfettişler ${n} kadıyı rüşvetten görevden aldı. Rüşvet ${cut} puan düştü; köylü sevindi, kadıları kayıran paşalar somurttu.`;
   g.log.push({ y: g.y, m: g.m, t: _t("Kadılar teftiş edildi"), x: t });
   return { text: t };
 }
@@ -458,17 +458,17 @@ export function halkHtml(g) {
   const v = Math.round(A.v);
   const lk = A.title === "adil" ? `<em class="hk-lak ok">${esc(_t("Lakabın: Adil"))}</em>` : A.title === "zalim" ? `<em class="hk-lak bad">${esc(_t("Lakabın: Zalim"))}</em>` : "";
   let h = `<div class="hk-adl"><div><b>${esc(_t("Adalet"))}</b> ${bar(v, v < 30 ? "#c0392b" : v >= 70 ? "#9db37a" : "#d8b060")} <span>${v} · ${esc(adlWord(v))}</span>${lk}</div>
-    <p class="rw-tip">${esc(_t("Divan-ı Mezalim'de verdiğin hükümler adaleti belirler. Gerçeği bilerek doğru hüküm vermek en çok yükseltir; bile bile haksızlık en çok düşürür. 80'in üstü \"Adil\", 20'nin altı \"Zalim\" lakabı getirir."))}</p></div>`;
+    <p class="rw-tip">${esc(_t("Adalet Divanı'nda verdiğin hükümler adaleti belirler. Gerçeği bilerek doğru hüküm vermek en çok yükseltir; bile bile haksızlık en çok düşürür. 80'in üstü \"Adil\", 20'nin altı \"Zalim\" lakabı getirir."))}</p></div>`;
   const wait = Math.max(0, A.next - monthIdx(g));
-  h += `<div class="pn-satlar">` + satir("⚖", _t("Divan-ı Mezalim"), wait ? _t`${wait} ay sonra kendiliğinden toplanacak` : _t("Bu ay toplanacak"), `<button type="button" class="b s main" data-rw="mezalim"${kapali(!canConvene(g) && _t("Divan bu ay toplandı. Gelecek ay yeniden toplayabilirsin."))}>${esc(_t("Şimdi topla"))}</button>`, _t("Halkın şikâyetini dinler, hükmü sen verirsin. Doğru hüküm adaleti yükseltir.")) + `</div>`;
+  h += `<div class="pn-satlar">` + satir("⚖", _t("Adalet Divanı"), wait ? _t`${wait} ay sonra kendiliğinden toplanacak` : _t("Bu ay toplanacak"), `<button type="button" class="b s main" data-rw="mezalim"${kapali(!canConvene(g) && _t("Divan bu ay toplandı. Gelecek ay yeniden toplayabilirsin."))}>${esc(_t("Şimdi topla"))}</button>`, _t("Halkın şikâyetini dinler, hükmü sen verirsin. Doğru hüküm adaleti yükseltir.")) + `</div>`;
   h += `<h3 class="hk-h">${esc(_t("Halkın gönlü"))}</h3><div class="hk-ks">`;
   for (const [k, n, d, col] of LAYERS) {
     const x = Math.round(A.k[k]), w = x >= 75 ? _t("memnun") : x >= 50 ? _t("razı") : x >= 25 ? _t("huzursuz") : _t("öfkeli");
     h += `<div class="hk-k${x < 25 ? " bad" : ""}" data-sim="${KATSIM[k]}" data-dol="${x}" data-renk="${x < 25 ? "#c0392b" : col}"><b>${esc(n)}</b>${bar(x, x < 25 ? "#c0392b" : col)}<span>${x} · ${esc(w)}</span><small>${esc(d)}</small></div>`;
   }
-  h += `</div><p class="rw-tip">${esc(_t("Öfkeli reaya isyanı büyütür, öfkeli esnaf hazineyi kurutur, küskün ulema nizamı aşındırır, huzursuz asker disiplini bozar, küskün saray tertip kurar. Memnun olanlar tersini yapar."))}</p>`;
+  h += `</div><p class="rw-tip">${esc(_t("Öfkeli köylü isyanı büyütür, öfkeli esnaf hazineyi kurutur, küskün ulema düzeni aşındırır, huzursuz asker disiplini bozar, küskün saray tertip kurar. Memnun olanlar tersini yapar."))}</p>`;
   if (A.log.length) h += `<h3 class="hk-h">${esc(_t("Son hükümler"))}</h3><div class="hk-log">` + A.log.map(e => `<p><span>${MONTH3(e.i)}</span> <b>${esc(e.t)}</b> — ${esc(e.v)} ${e.known ? (e.d > 0 ? "<i class='ok'>⚖ +" + e.d + "</i>" : "<i class='bad'>⚖ " + e.d + "</i>") : "<i>⚖ ?</i>"}</p>`).join("") + `</div>`;
   const pn = (A.pend || []).length; if (pn) h += `<p class="rw-tip">${esc(_t`Gerçeği bulanık kalan ${pn} hükmün aslı zamanla ortaya çıkacak.`)}</p>`;
-  h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><div class="pn-satlar">` + satir("🔍", _t("Kadıları teftiş ettir"), _t`Rüşvet şu an ${Math.round(g.court.rusvet)}/100`, `<button type="button" class="b s main" data-rw="teftis"${kapali(teftisLock(g))}>${esc(_t("Müfettiş gönder"))}${bedel(teftisCost(g))}</button>`, _t("Rüşvet alan kadılar azledilir: rüşvet düşer, reaya sevinir; onları kayıran saray çevresi bozulur. Yılda bir kez.")) + `</div>`;
+  h += `<h3 class="hk-h">${esc(_t("Kadı teftişi"))}</h3><div class="pn-satlar">` + satir("🔍", _t("Kadıları teftiş ettir"), _t`Rüşvet şu an ${Math.round(g.court.rusvet)}/100`, `<button type="button" class="b s main" data-rw="teftis"${kapali(teftisLock(g))}>${esc(_t("Müfettiş gönder"))}${bedel(teftisCost(g))}</button>`, _t("Rüşvet alan kadılar görevden alınır: rüşvet düşer, köylü sevinir; onları kayıran saray çevresi bozulur. Yılda bir kez.")) + `</div>`;
   return h;
 }

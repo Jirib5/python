@@ -1,4 +1,4 @@
-// tophaneart.js (2.72): Tophâne-i Amire'nin dökümhanesi, 1200 × 900. Solda tuğla ocak ve körükleri, tavanda potanın yürüdüğü makara kirişi, ortada döküm çukuru ve
+// tophaneart.js (2.72): Tophane'nin dökümhanesi, 1200 × 900. Solda tuğla ocak ve körükleri, tavanda potanın yürüdüğü makara kirişi, ortada döküm çukuru ve
 // namlusu kapıdan karşı sırttaki nişan duvarına bakan top, asma katta tüfeklik, sağda deniz haritası ile pusula masası, önde gemi modeli.
 // Ölçü: göz 2,6 m yukarıda, ufuk 420'de, arka duvar 10,2 m ötede (B). Kurallar ve dokunma tophanesayfa.js'te.
 import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, kirp, gok, tasDuvar, almasik, tahta, kemerYol, kemerTas, direk, cuval, alevGur, buhar, karYama } from "./mimari.js";

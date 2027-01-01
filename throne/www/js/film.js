@@ -25,7 +25,7 @@ export const FILM2 = {
     { len: 4.2, yazi: [[1.6, _t("Sur çöktü.")]], ses: [[0.25, "gok"], [1.3, "kalabalik"]], ciz: kare(lagimPatla, g) }],
   amanok: g => [{ len: 4.6, yazi: [[0.8, _t("Anahtarlar gümüş tepside.")]], ses: [[0.3, "kapi"], [1.6, "chime"]], ciz: kare(amanVer, g) }],
   amanyok: g => [{ len: 4, yazi: [[0.8, _t("“Gelin de alın!”")]], ses: [[0.6, "page"], [1.4, "davul"]], ciz: kare(amanYirt, g) }],
-  kazan: g => [{ len: 5, yazi: [[0.3, _t("Atmeydanı. Gece.")], [2.4, _t("Yeniçeri çorbanı içmiyor.")]], ses: [[0.1, "kalabalik"], [0.9, "clang"], [1.4, "clang"], [2, "clang"], [3.2, "davul"]], ciz: kare(kazanKaldir, g) }],
+  kazan: g => [{ len: 5, yazi: [[0.3, _t("At Meydanı. Gece.")], [2.4, _t("Yeniçeri çorbanı içmiyor.")]], ses: [[0.1, "kalabalik"], [0.9, "clang"], [1.4, "clang"], [2, "clang"], [3.2, "davul"]], ciz: kare(kazanKaldir, g) }],
   coktu: g => [
     { len: 4.4, yazi: [[0.3, _t("Kapı dayanmayacak.")]], ses: [[0.4, "stone"], [1, "stone"], [1.6, "kapi"], [2.2, "kalabalik"]], ciz: kare(kapiZorla, g) },
     { len: 4.2, yazi: [[0.6, _t("Taht boş kaldı.")]], ses: [[0.4, "nefes"], [2.2, "kalp"]], ciz: kare(bosTaht, g) }],

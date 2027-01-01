@@ -25,7 +25,7 @@ const TW = KW, TH = KH;   // kasaba resminin ölçüsü (kasaba.js)
 // ------------------------------------------------------------ yapı listesi
 // area: in (sur içi), out (tarla), sea (rıhtım) · st: devletin imar listesindeki yapı
 const K = {
-  ev: { n: () => _t("Mahalle evleri"), area: "in", cost: 3, mo: 2, fx: { inc: 0.035 }, i: () => _t("Yeni bir mahalle: nüfus artar, avarız vergisi gelir.") },
+  ev: { n: () => _t("Mahalle evleri"), area: "in", cost: 3, mo: 2, fx: { inc: 0.035 }, i: () => _t("Yeni bir mahalle: nüfus artar, ek vergi gelir.") },
   dukkan: { n: () => _t("Dükkânlar"), area: "in", cost: 5, mo: 3, fx: { inc: 0.07, zanaat: 0.6 }, i: () => _t("Bir sıra dükkân: esnaf kira öder, zanaat canlanır.") },
   mescid: { n: () => _t("Mahalle mescidi"), area: "in", cost: 4, mo: 3, fx: { unrest: -0.0015 }, i: () => _t("Mahallenin imamı halkı yatıştırır.") },
   cesme: { n: () => _t("Çeşme"), area: "in", cost: 2, mo: 1, fx: { unrest: -0.001, ticaret: 0.2 }, i: () => _t("Mermer çeşme: su başında dua edilir.") },
@@ -33,7 +33,7 @@ const K = {
   cami: { st: 1, area: "in", mo: 8 }, medrese: { st: 1, area: "in", mo: 5 }, imaret: { st: 1, area: "in", mo: 4 },
   kervansaray: { st: 1, area: "in", mo: 4 }, bedesten: { st: 1, area: "in", mo: 6 }, kisla: { st: 1, area: "in", mo: 4 }, tophane: { st: 1, area: "in", mo: 6 },
   tersane: { st: 1, area: "sea", mo: 6 },
-  tarla: { n: () => _t("Buğday tarlası"), area: "out", cost: 2, mo: 1, fx: { inc: 0.03, tarim: 0.6 }, i: () => _t("Mîrî toprakta buğday: öşür ve ambar dolar.") },
+  tarla: { n: () => _t("Buğday tarlası"), area: "out", cost: 2, mo: 1, fx: { inc: 0.03, tarim: 0.6 }, i: () => _t("Devlet toprağında buğday: öşür ve ambar dolar.") },
   bag: { n: () => _t("Bağ"), area: "out", cost: 3, mo: 2, fx: { inc: 0.04, tarim: 0.3, ticaret: 0.2 }, i: () => _t("Üzüm, pekmez ve kuru üzüm: kervanlara yük.") },
   bostan: { n: () => _t("Bostan"), area: "out", cost: 2, mo: 1, fx: { tarim: 0.5, unrest: -0.0005 }, i: () => _t("Sebze bahçesi: çarşıda ucuz sebze.") },
   degirmen: { n: () => _t("Su değirmeni"), area: "out", cost: 4, mo: 2, fx: { tarim: 0.9, inc: 0.02 }, i: () => _t("Köylü buğdayını uzağa taşımaz.") },
@@ -48,7 +48,7 @@ const ORDER = { in: ["ev", "dukkan", "mescid", "cesme", "hamam", "cami", "medres
 // ------------------------------------------------------------ kasabanın arsaları (şehrin adından türetilir, kayda girmez)
 const IN_SLOTS = [[280, 166], [375, 166], [535, 166], [630, 166], [210, 252], [660, 252], [760, 252], [210, 360], [530, 360], [640, 360], [750, 360], [270, 450], [380, 450], [535, 450], [640, 450]];
 const OUT_SLOTS = [[30, 420, 140, 90], [30, 530, 150, 92], [200, 566, 150, 66], [650, 566, 150, 66], [820, 530, 150, 92], [830, 420, 140, 90], [30, 160, 130, 96], [840, 160, 130, 96]];
-const OWNERS = [() => _t("Hacı Ömer"), () => _t("Kara Yusuf"), () => _t("Rum tüccar Yorgi"), () => _t("Sarraf Salamon"), () => _t("Sipahi Hasan Bey"), () => _t("Dul Fatma Hatun"), () => _t("Debbağ loncası"), () => _t("Ermeni kuyumcu Agop"), () => _t("Molla Mustafa"), () => _t("Kethüda Bayram")];
+const OWNERS = [() => _t("Hacı Ömer"), () => _t("Kara Yusuf"), () => _t("Rum tüccar Yorgi"), () => _t("Sarraf Salamon"), () => _t("Sipahi Hasan Bey"), () => _t("Dul Fatma Hatun"), () => _t("Derici loncası"), () => _t("Ermeni kuyumcu Agop"), () => _t("Molla Mustafa"), () => _t("Kethüda Bayram")];
 const VAKIF = [() => _t("Mihrimah Sultan Vakfı"), () => _t("Rüstem Paşa Vakfı"), () => _t("Eski Ulu Cami Vakfı"), () => _t("Zaviye Vakfı")];
 const seedOf = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const rng = s => () => (s = (Math.imul(s, 48271) + 11) % 2147483647) / 2147483647;
@@ -161,7 +161,7 @@ function istimlak(g, p, i, id, done) {
   const T = town(p), pl = T.plots[i], cost = kCost(g, id), who = ownerWho(pl), nm = ownerName(pl), vak = pl.kind === "vakif";
     const take = (extra) => { start(g, p, i, id, extra); };
   const sc = {
-    bg: "divan", t: vak ? _t("Vakıf arsası") : _t("İstimlak"), who: ["sehremini", who],
+    bg: "divan", t: vak ? _t("Vakıf arsası") : _t("Başkasının arsası"), who: ["sehremini", who],
     x: (vak ? _t`${PROV[p].name} şehrinde ${kName(id)} için seçilen arsa ${nm} malı. Vakıf malı satılmaz; ancak trampa edilir ya da Şeyhülislam fetva verir.`
       : _t`${PROV[p].name} şehrinde ${kName(id)} için seçilen arsa ${nm} mülkü. Sahibi arsasını vermek istemiyor; dedesinden kalmış.`)
       + "\n\n" + _t("Şehremini kararı bekliyor."),
@@ -173,11 +173,11 @@ function istimlak(g, p, i, id, done) {
       { t: vak ? _t("Şeyhülislamdan fetva iste") : _t("Kadının hükmüne bırak"),
         fx: g2 => {
           const A = g2.court.adl, U = g2.court.ulema, ch = vak ? clamp(0.25 + (U ? U.rel : 50) / 160, 0.2, 0.85) : clamp(0.45 + (A ? A.v : 50) / 300, 0.35, 0.8);
-          if (Math.random() < ch) { take(0.15); return vak ? _t("Fetva çıktı: \"Maslahat-ı âmme için vakıf istibdal olunur.\" Vakfa küçük bir bedel ödendi.") : _t("Kadı, devletin maslahatına hükmetti. Sahibine bedelin bir kısmı ödendi; arsa devletin oldu."); }
+          if (Math.random() < ch) { take(0.15); return vak ? _t("Fetva çıktı: \"Halkın yararı için vakıf yeri değiştirilebilir.\" Vakfa küçük bir bedel ödendi.") : _t("Kadı, devletin yararına hükmetti. Sahibine bedelin bir kısmı ödendi; arsa devletin oldu."); }
           tst(g2, p).pl[i] = { no: monthIdx(g2) + 12 };
           return vak ? _t("Şeyhülislam fetva vermedi: \"Vakfa el uzatılmaz.\" Arsa bir yıl el değmeden kalacak.") : _t`Kadı ${nm} lehine hükmetti. Şer'i hüküm çiğnenmez; arsa bir yıl el değmeden kalacak.`;
         } },
-      { t: _t("Emr-i şerifle zorla al"),
+      { t: _t("Fermanla zorla al"),
         fx: g2 => {
           take(0); courtFx.unrest(g2, vak ? 0.02 : 0.012, 6); adlK(g2, vak ? "ulema" : "reaya", vak ? -6 : -4); if (vak) ulemaRel(g2, -6);
           ensureIm(g2).zor.push({ p, nm, vak: vak ? 1 : 0, w: pl.own % OWNERS.length === 5 ? 1 : 0 });
@@ -205,10 +205,10 @@ function grievance(g, z) {
   return {
     bg: "divan", t: _t("Arsası alınanın şikâyeti"), who: [id, "sehremini"],
     x: (z.vak ? _t`${PROV[z.p].name} şehrinde ferman ile alınan vakıf arsasının mütevellisi divana geldi. Elinde vakfiye var.`
-      : _t`${PROV[z.p].name} şehrinde arsası zorla alınan ${z.nm} Divan-ı Hümayun kapısında dilekçe uzatıyor.`) + "\n\n" + _t("Divanda herkes padişahın ne diyeceğini bekliyor."),
+      : _t`${PROV[z.p].name} şehrinde arsası zorla alınan ${z.nm} Divan kapısında dilekçe uzatıyor.`) + "\n\n" + _t("Divanda herkes padişahın ne diyeceğini bekliyor."),
     adv: [[id, z.vak ? _t("Vakfın hakkı Allah'ın hakkıdır, padişahım.") : _t("Padişahım, ekmeğim o topraktaydı. Adaletinize sığındım.")]],
     ch: [
-      { t: _t("Bedelini iki katıyla öde"), cost: 8, main: true, fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", 6); if (z.vak) ulemaRel(g2, 4); courtFx.unrest(g2, -0.006); return _t("Bedel iki katıyla ödendi. Divan kâtipleri bu kararı \"adl-i hümayun\" diye deftere geçti."); } },
+      { t: _t("Bedelini iki katıyla öde"), cost: 8, main: true, fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", 6); if (z.vak) ulemaRel(g2, 4); courtFx.unrest(g2, -0.006); return _t("Bedel iki katıyla ödendi. Divan kâtipleri bu kararı \"padişah adaleti\" diye deftere geçti."); } },
       { t: _t("Şehremininden hesap sor"), fx: g2 => { adlK(g2, "reaya", 3); adlK(g2, "saray", -3); return _t("Şehremini azarlandı, maaşından kesildi. Halk memnun; kalemiye tedirgin."); } },
       { t: _t("Devletin işi devletindir: reddet"), fx: g2 => { adlK(g2, z.vak ? "ulema" : "reaya", -5); courtFx.unrest(g2, 0.008, 6); return _t("Dilekçe yırtıldı. Kapının önündeki kalabalık sessizce dağıldı; sessizlik daha kötüydü."); } },
     ],
@@ -375,7 +375,7 @@ function changed() { setHead(); if (V.onChange) V.onChange(); }
 
 // ---------- arsa paneli: önce arsa anlatılır, sonra yapı seçilir; seçilen yapı arsanın üstünde hayal gibi belirir
 const BOY = [null, () => _t("Küçük arsa"), () => _t("Orta arsa"), () => _t("Büyük arsa")];
-const FXI = { inc: ["kese", () => _t("gelir")], tarim: ["yem", () => _t("tarım")], ticaret: ["gemi", () => _t("ticaret")], zanaat: ["kazan", () => _t("zanaat")], nizam: ["divan", () => _t("nizam")], pres: ["yildiz", () => _t("şan")], rusvet: ["kalem", () => _t("adalet")], mp: ["kilic", () => _t("asker")], ship: ["gemi", () => _t("gemi")], top: ["mum", () => _t("top")], disiplin: ["kalem", () => _t("disiplin")] };
+const FXI = { inc: ["kese", () => _t("gelir")], tarim: ["yem", () => _t("tarım")], ticaret: ["gemi", () => _t("ticaret")], zanaat: ["kazan", () => _t("zanaat")], nizam: ["divan", () => _t("düzen")], pres: ["yildiz", () => _t("şan")], rusvet: ["kalem", () => _t("adalet")], mp: ["kilic", () => _t("asker")], ship: ["gemi", () => _t("gemi")], top: ["mum", () => _t("top")], disiplin: ["kalem", () => _t("disiplin")] };
 export const FXC = f => Object.keys(f).map(k => k === "unrest" ? (f[k] < 0 ? ["lale", _t("huzur")] : null) : FXI[k] ? [FXI[k][0], FXI[k][1]()] : null).filter(Boolean).map(([ic, ad]) => `<i>${simgeSvg(ic)}${esc(ad)}</i>`).join("");
 const pul = n => `<em class="rwi-pul">${"<u class='on'></u>".repeat(n)}${"<u></u>".repeat(3 - n)}</em>`;
 function kapatSec() { V.sec = -1; V.hay = null; const b = $("rwi-sec"); if (b) b.hidden = true; $("rw-imar").classList.remove("sec"); }
@@ -410,7 +410,7 @@ function cekicVur(i) {
 function fxText(f) {
   const o = [];
   if (f.inc) o.push(_t("gelir")); if (f.tarim) o.push(_t("tarım")); if (f.ticaret) o.push(_t("ticaret")); if (f.zanaat) o.push(_t("zanaat"));
-  if (f.unrest < 0) o.push(_t("huzur")); if (f.nizam) o.push(_t("nizam")); if (f.pres) o.push(_t("şan")); if (f.rusvet) o.push(_t("adalet")); if (f.mp) o.push(_t("asker")); if (f.ship) o.push(_t("gemi")); if (f.top) o.push(_t("top"));
+  if (f.unrest < 0) o.push(_t("huzur")); if (f.nizam) o.push(_t("düzen")); if (f.pres) o.push(_t("şan")); if (f.rusvet) o.push(_t("adalet")); if (f.mp) o.push(_t("asker")); if (f.ship) o.push(_t("gemi")); if (f.top) o.push(_t("top"));
   return "+" + o.join(", +");
 }
 
@@ -468,6 +468,6 @@ function drawTown(ctx, w, h, t) {
 }
 // şehre inerken önü bulut kaplar (k 1: her yer bulut)
 function bulut(c, w, h, k) { for (let i = 0; i < 26; i++) { const yon = i % 2 ? 1 : -1, r = Math.max(w, h) * (0.16 + rnd(i) * 0.12), x = w / 2 + yon * (rnd(i + 5) * w * 0.5 + (1 - k) * w * 0.75), y = rnd(i + 11) * h; c.fillStyle = `rgba(${250 - i % 5 * 6},${240 - i % 5 * 8},${224 - i % 5 * 10},${Math.min(1, k * 1.6) * 0.8})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } }
-const LANDMARK = { istanbul: { n: () => _t("Ayasofya") }, edirne: { from: 1575, n: () => _t("Selimiye Camii") }, bursa: { n: () => _t("Ulu Cami (yirmi kubbe)") }, konya: { n: () => _t("Mevlânâ Dergâhı") }, kudus: { n: () => _t("Kubbetüssahra") }, mekke: { n: () => _t("Kâbe ve Mescid-i Haram") }, sam: { n: () => _t("Emevî Camii") }, kahire: { n: () => _t("Ezher Camii") } };
+const LANDMARK = { istanbul: { n: () => _t("Ayasofya") }, edirne: { from: 1575, n: () => _t("Selimiye Camii") }, bursa: { n: () => _t("Ulu Cami (yirmi kubbe)") }, konya: { n: () => _t("Mevlânâ Dergâhı") }, kudus: { n: () => _t("Kubbetüssahra") }, mekke: { n: () => _t("Kâbe") }, sam: { n: () => _t("Emevî Camii") }, kahire: { n: () => _t("Ezher Camii") } };
 const MERKEZ = [[352, 250, 144, 78, p => { const L = LANDMARK[p]; return L && !(L.from && V.g.y < L.from) ? L.n() : _t("Ulu Cami"); }, "chime"], [520, 262, 120, 64, () => _t("Çarşı"), "kalabalik"], [374, 358, 104, 62, () => _t("Kadı konağı"), "page"]];
 export const IMAR_TEST = { PROV, V, town, settle, enterTown, plotModal, order, start, K };

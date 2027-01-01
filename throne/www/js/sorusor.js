@@ -37,8 +37,8 @@ const ESKI = [
   [/şah(?!i[nr])|iran|tebriz|acem|kızılbaş|persia|shah/i, _t("İran'la otuz yıl uğraşıldı, sonra Amasya'da bir masaya oturuldu. Yıl 1555'ti. Sınır çizildi, hacıların yolu açıldı. O imza, birkaç seferden çok iş gördü.")],
   [/ipek|tüccar|ticaret|gümrük|kervan|silk|merchant|trade|caravan/i, _t("Yavuz Han İran ipeğini yasaklamıştı, düşman kazanmasın diye. Ama Bursa'nın tezgâhları da sustu. Deden tahta çıkınca yasağı kaldırdı, tüccarın malını da geri verdi.")],
   [/yangın|ateş|tulumba|fire\b|blaze/i, _t("1569'daki yangını hatırlayan çoktur. Yeniçeri ağası hastaydı, ocak geç kaldı, mahalleler gitti. Yangında yitirilen ilk şey ev değil, vakittir.")],
-  [/deprem|zelzele|yıkıl|earthquake|collaps/i, _t("1509'un zelzelesine halk hâlâ ‘küçük kıyamet’ der. Bayezid Han ülkenin dört yanından usta topladı; surlar birkaç ayda ayağa kalktı. Halk, padişahın enkaza geldiğini unutmadı.")],
-  [/hasta|veba|hekim|şifahane|salgın|plague|sick|physician|hospital/i, _t("Bayezid Han Edirne'de bir şifahane yaptırdı, padişahım. Aklı yorulanı zincirle değil, su sesi ve musikiyle iyi ederler. Yabancı elçiler gelip şaşar.")],
+  [/deprem|zelzele|yıkıl|earthquake|collaps/i, _t("1509'un depremine halk hâlâ ‘küçük kıyamet’ der. Bayezid Han ülkenin dört yanından usta topladı; surlar birkaç ayda ayağa kalktı. Halk, padişahın enkaza geldiğini unutmadı.")],
+  [/hasta|veba|hekim|şifahane|salgın|plague|sick|physician|hospital/i, _t("Bayezid Han Edirne'de bir şifahane yaptırdı, padişahım. Aklı yorulanı zincirle değil, su sesi ve müzikle iyi ederler. Yabancı elçiler gelip şaşar.")],
   [/kadı(?!r|n)|dava|hüküm|adalet|suçlu|idam|judge|verdict|justice|court case|execut/i, _t("Yavuz Han hazineden yüz elli kişiyi idam ettirecekti. Müftü Zenbilli Ali Efendi huzuruna girdi, ‘Bu hüküm senin ahiretine dokunur’ dedi. Padişah öfkelendi, sonra vazgeçti. İkisi de o gün büyüdü.")],
   [/molla|ulema|medrese|hoca|kitap|müderris|scholar|school|book/i, _t("Fatih Han, Ali Kuşçu'yu Semerkant ellerinden çağırttı; yolda her konağa bin akçe verdiği söylenir. ‘Pahalı’ dediler. Bugün İstanbul'un çocukları gökyüzünü onun kitabından öğrenir.")],
   [/yapı|cami|köprü|mimar|su yolu|kemer|çeşme|mosque|bridge|architect|aqueduct|fountain/i, _t("1563'te sel, Mimar Sinan'ın yeni bitirdiği su kemerlerini yıktı. Deden sordu: ‘Yeniden yapılır mı?’ Yapıldı, hem de daha sağlam. İstanbul hâlâ o suyu içiyor.")],
@@ -57,7 +57,7 @@ const eskiBul = (g, s) => { const C = g.court, K = C.sorE || {}; let en = -1, p 
 
 const NEDEN = {   // kararın en belirgin iyi yanına göre gerekçe
   gold: [_t("Boş hazineyle ne ordu yürür ne söz dinlenir."), _t("Önce kese dolsun, öfkenin çaresi sonra bulunur."), _t("Dolu kasa, bağırmadan sözünü geçirir.")],
-  nizam: [_t("Nizam bir kere bozulursa, toplamak on yıl sürer."), _t("Herkes yerini bilirse, siz de geceleri uyursunuz."), _t("Kural herkese aynıysa kimse kapınıza dayanmaz.")],
+  nizam: [_t("Düzen bir kere bozulursa, toplamak on yıl sürer."), _t("Herkes yerini bilirse, siz de geceleri uyursunuz."), _t("Kural herkese aynıysa kimse kapınıza dayanmaz.")],
   halk: [_t("Duası alınan padişahın ordusu eksilmez."), _t("Halk sizi severse, taşra kendi kendini bekler."), _t("Sokaktaki adam bugünü yıllarca anlatır.")],
   pres: [_t("Bunu yalnız İstanbul değil, bütün elçiler konuşur."), _t("Şan bir ordudur, padişahım; yürümeden kazanır."), _t("Adınız büyürse, işiniz küçülür.")],
   ocak: [_t("Kışla sustuğunda şehir rahat uyur."), _t("Asker sizden yana olursa, kimse sesini yükseltmez."), _t("Ocağın gönlü bugün ucuz; yarın pahalanır.")],

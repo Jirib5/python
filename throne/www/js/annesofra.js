@@ -33,7 +33,7 @@ export const IKILEM = [
     [_t("\"Susarım, sonra düzeltirim.\""), { siyasi: .3 }, _t("\"Sonra,\" diyor annen, \"sarayın en kalabalık odasıdır. Herkes oraya bir şey bırakır.\"")],
     [_t("\"Demek ki haklıyım, derim.\""), { sosyal: .2 }, _t("Annen gülmüyor: \"İşte tahtın en tatlı zehri bu, oğlum. İlk yudumu burada içtin; ikincisini içme.\"")]] },
   { q: _t("\"Düşmanın kapına yaralı gelse?\""), a: [
-    [_t("\"Yarasını sararım, sonra konuşuruz.\""), { sosyal: .3, sabir: .1 }, _t("Annen elini yanağına koyuyor: \"Sardığın yara, imzaladığın sulhtan sağlamdır.\"")],
+    [_t("\"Yarasını sararım, sonra konuşuruz.\""), { sosyal: .3, sabir: .1 }, _t("Annen elini yanağına koyuyor: \"Sardığın yara, imzaladığın barıştan sağlamdır.\"")],
     [_t("\"Kılıcını alır, içeri alırım.\""), { gozlem: .3 }, _t("\"Hem merhamet hem akıl,\" diyor annen. \"İkisi aynı eve sığıyorsa o ev ayakta kalır.\"")],
     [_t("\"Kapıyı açmam.\""), { siyasi: .2 }, _t("Annen bir an susuyor: \"Güvenli. Ama kapının ardında ne kaldığını bütün gece düşünürsün.\"")]] },
   { q: _t("\"Bir dileğin olsa, ama bedelini başkası ödese?\""), a: [

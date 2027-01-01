@@ -120,9 +120,9 @@ const EVENTS = [
     } },
 
   // ---------------------------------------------------------- 2. gün: arzuhal divanı (siyaset)
-  { id: "divan", planned: true, day: 1, place: "baba", from: 570, to: 750, who: "bayram", title: _t("Arzuhal divanı"),
-    invite: _t`Babanın yokluğunda sancağın kethüdası Bayram Ağa selamlıkta arzuhal dinleyecek. Bir çavuş geldi: "Ağa, şehzademiz de teşrif etsin, halk onu görsün, diyor."`,
-    star: _t("Bayram Ağa'nın arzuhal divanına katıl"),
+  { id: "divan", planned: true, day: 1, place: "baba", from: 570, to: 750, who: "bayram", title: _t("Dilekçe divanı"),
+    invite: _t`Babanın yokluğunda sancağın kethüdası Bayram Ağa selamlıkta dilekçe dinleyecek. Bir çavuş geldi: "Ağa, şehzademiz de teşrif etsin, halk onu görsün, diyor."`,
+    star: _t("Bayram Ağa'nın dilekçe divanına katıl"),
     n: {
       start: { t: _t`Selamlığın önü dilekçeli köylülerle dolu. Babanın minderi boş; Bayram Ağa yanında ayakta.\n\n"Babanızın yerine siz oturun, şehzadem. Halk adaleti bir yüzde görmek ister."`,
         c: [
@@ -135,7 +135,7 @@ const EVENTS = [
           + _t`\n\nİlk dava: İki köy, Porsuk'tan ayrılan bir ark için kavgalı. Yukarı köyün ağası arkı kesmiş, aşağı köyün bostanları kuruyor.\n\n"Ark bizim toprağımızdan geçer!" diye bağırıyor ağa. Aşağı köyün ak sakallı ihtiyarı sakin: "Su Allah'ın malıdır, ağa."`,
         c: [
           { t: _t`"Suyu gün aşırı paylaşın."`, to: "su_pay", min: 15, tr: { siyasi: .4, sabir: .2 } },
-          { t: _t`"Tahrir defterine bakalım: ark kimin adına yazılı?"`, to: "defter", min: 20, tr: { siyasi: .5, zeka: .3 }, need: ["zeka", 11], main: true },
+          { t: _t`"Sayım defterine bakalım: ark kimin adına yazılı?"`, to: "defter", min: 20, tr: { siyasi: .5, zeka: .3 }, need: ["zeka", 11], main: true },
           { t: _t`"Toprak kimin, su onundur."`, to: "su_zalim", min: 10, tr: { siyasi: -0.2 }, itb: -1 },
         ] },
       su_pay: { t: _t`İki taraf da homurdanıyor ama boyun eğiyor. Bayram Ağa kulağına eğiliyor: "Fena değil, şehzadem. Yarı yarıya razı olan, kavgayı yarıda bırakır."`, fx: () => adil(), next: "vergi" },
@@ -158,7 +158,7 @@ const EVENTS = [
           { t: _t`"Fazlayı bugün geri ver; yoksa tımarını babama yazarım!"`, to: "tehdit", min: 10, tr: { cesaret: .5, siyasi: .2 }, need: ["cesaret", 13], fx: () => { adil(); addItibar(2, _t("Sipahiye diklendin:")); addCounter("sipahi_kin"); } },
           { t: _t`Hızır Bey'in kulağına eğil: "Yarısını geri ver, mesele kapansın."`, to: "pazarlik", min: 15, tr: { siyasi: .3, ikna: .4, sosyal: .1 }, need: ["siyasi", 9] },
         ] },
-      kadi: { t: _t`Ertesi sabah Kütahya kadısının mührüyle bir hüccet geliyor: Fazla alınan öşür geri verilecek. Kadın, kapıda senin için dua etmiş.\n\nHızır Bey'in seni selamlarken başını biraz daha az eğdiğini fark ediyorsun.`, next: "rusvet" },
+      kadi: { t: _t`Ertesi sabah Kütahya kadısının mührüyle bir karar geliyor: Fazla alınan öşür geri verilecek. Kadın, kapıda senin için dua etmiş.\n\nHızır Bey'in seni selamlarken başını biraz daha az eğdiğini fark ediyorsun.`, next: "rusvet" },
       tehdit: { t: _t`Hızır Bey'in yüzü kıpkırmızı oluyor ama keseyi çıkarıp kadının önüne atıyor. Divan buz kesiyor. Kapıdaki sipahiler birbirine bakıyor.\n\nBayram Ağa fısıldıyor: "Doğru yaptınız. Ama sipahi kinini unutmaz, şehzadem."`, next: "rusvet" },
       pazarlik: { t: _t`Hızır Bey bir an düşünüyor, sonra omuz silkiyor: "Şehzadem hatırına." Kadın ağlayarak elini öpmeye uzanıyor. Kimse kazanmadı, kimse kaybetmedi; ama herkes yüzünü kurtardı.`, fx: () => adil(), next: "rusvet" },
       kese: { t: _t`Kadın akçeleri alıp elini öpüyor. Bayram Ağa kaşlarını kaldırıyor: "Kendi harçlığınızdan adalet olmaz, şehzadem. Sipahi gelecek yıl yine iki kat alır."`, next: "rusvet" },
@@ -173,8 +173,8 @@ const EVENTS = [
         fx: () => journal(_t("Divandan sonra bir tüccardan narh için rüşvet aldın."), "olay", ["sir"]), next: "bitti" },
       itti: { t: _t`Keseyi geri itiyorsun. Tüccar bozuluyor, sonra yüzüne bir gülümseme yapıştırıp eğiliyor. Arkandan Bayram Ağa'nın memnun öksürüğünü duyuyorsun.`, next: "bitti" },
       ihbar: { t: _t`Bayram Ağa tüccarı yakasından tutup muhtesibe gönderiyor. Çarşıda ertesi gün herkes bunu konuşuyor: "Şehzade keseyi geri itmiş, üstelik ihbar etmiş!"`, next: "bitti" },
-      bitti: { t: _t`Bayram Ağa seni kapıya kadar geçiriyor. "Her sabah arzuhal dinlenir, şehzadem. Babanız dönene kadar gelirseniz kapı size açık." Eğilip ekliyor: "Halk adaleti bir kez görünce, hep onu arar."`,
-        fx: () => journal(_t("Babanın yokluğunda arzuhal divanına katıldın. Kethüda Bayram Ağa her sabah selamlıkta arzuhal meclisine gelebileceğini söyledi."), "olay", ["siyaset"]) },
+      bitti: { t: _t`Bayram Ağa seni kapıya kadar geçiriyor. "Her sabah dilekçe dinlenir, şehzadem. Babanız dönene kadar gelirseniz kapı size açık." Eğilip ekliyor: "Halk adaleti bir kez görünce, hep onu arar."`,
+        fx: () => journal(_t("Babanın yokluğunda dilekçe divanına katıldın. Kethüda Bayram Ağa her sabah selamlıkta dilekçe meclisine gelebileceğini söyledi."), "olay", ["siyaset"]) },
     } },
 
   // ---------------------------------------------------------- 2. gün gecesi: ahırda hırsız
@@ -310,7 +310,7 @@ const EVENTS = [
           { t: _t("Zararlarını kendi kesenden öde"), cost: 30, to: "kese", tr: { sosyal: .4 }, fx: () => addItibar(2) },
           { t: _t`"Çarşı kurtuldu; bu kadarı kader."`, to: "sonra", small: true, tr: { sosyal: -0.2 }, itb: -1 },
         ] },
-      vakif: { t: _t`Kadı efendi ertesi gün hüccet yazıyor: yıkılan dükkânların zararı çarşı vakfından ödenecek. Dükkân sahipleri kapına gelip dua ediyor.`, next: "sonra" },
+      vakif: { t: _t`Kadı efendi ertesi gün karar yazıyor: yıkılan dükkânların zararı çarşı vakfından ödenecek. Dükkân sahipleri kapına gelip dua ediyor.`, next: "sonra" },
       kese: { t: _t`Kesenden otuz akçe sayıp dükkân sahiplerine veriyorsun. Biri, yaşlı bir semerci, akçeleri avucunda tutup ağlıyor: "Babanız da böyle yapardı."`, next: "sonra" },
       sonra: { art: "yangin_son", t: () => _t`Sonunda yangın sönüyor. Agop Usta, yüzü is içinde, önünde diz çöküyor.` + (st("yangin").kurtardi ? _t` "Garabet benim kardeşimin oğlu, şehzadem. Size bir borcum var; ömrüm yeter mi bilmem."` : ``)
           + _t`\n\nCebinden yangından kurtardığı tek şeyi çıkarıyor: lacivert, mercan kırmızısı bir çini kâse.`,
@@ -389,15 +389,15 @@ const EVENTS = [
         ] },
       kilic: { t: _t`"Peki kılıcı tutan asker neyle beslenir?"`, c: [{ t: _t`"Hazineyle."`, to: "hazine" }, { t: _t`"Ganimetle."`, to: "ganimet" }] },
       ganimet: { t: _t`Müderris gülüyor: "Ganimet her yıl gelmez, şehzadem. Sefer biter, asker kalır. Asker neyle beslenir?"`, c: [{ t: _t`"Hazineyle."`, to: "hazine" }] },
-      hazine: { t: _t`"Hazine neyle dolar?"`, c: [{ t: _t`"Reayanın vergisiyle."`, to: "reaya" }, { t: _t`"Fetihle."`, to: "fetih" }] },
-      fetih: { t: _t`"Fethedilen yerden de vergi alınır, şehzadem; orada da reaya yaşar. Hazine neyle dolar?"`, c: [{ t: _t`"Reayanın vergisiyle."`, to: "reaya" }] },
-      reaya: { t: _t`"Peki reaya neyle durur? Neden kaçmaz, neden isyan etmez, neden ekip biçer?"`, c: [{ t: _t`"Adaletle."`, to: "daire", tr: { siyasi: .6, zeka: .4 } }, { t: _t`"Korkuyla."`, to: "korku" }] },
-      korku: { t: _t`Hocan Sinan Efendi araya giriyor: "Korkuyla ekilen tarla bir yıl verir, şehzadem; ikinci yıl köy boşalır." Müderris başını sallıyor: "Reaya neyle durur?"`, c: [{ t: _t`"Adaletle."`, to: "daire", tr: { siyasi: .5, zeka: .3 } }] },
+      hazine: { t: _t`"Hazine neyle dolar?"`, c: [{ t: _t`"Köylünün vergisiyle."`, to: "reaya" }, { t: _t`"Fetihle."`, to: "fetih" }] },
+      fetih: { t: _t`"Fethedilen yerden de vergi alınır, şehzadem; orada da köylü yaşar. Hazine neyle dolar?"`, c: [{ t: _t`"Köylünün vergisiyle."`, to: "reaya" }] },
+      reaya: { t: _t`"Peki köylü neyle durur? Neden kaçmaz, neden isyan etmez, neden ekip biçer?"`, c: [{ t: _t`"Adaletle."`, to: "daire", tr: { siyasi: .6, zeka: .4 } }, { t: _t`"Korkuyla."`, to: "korku" }] },
+      korku: { t: _t`Hocan Sinan Efendi araya giriyor: "Korkuyla ekilen tarla bir yıl verir, şehzadem; ikinci yıl köy boşalır." Müderris başını sallıyor: "Köylü neyle durur?"`, c: [{ t: _t`"Adaletle."`, to: "daire", tr: { siyasi: .5, zeka: .3 } }] },
       adalet: { t: _t`Müderris kaşını kaldırıyor: "Doğrudan sona atladınız. Peki adaleti kim korur?"`, c: [{ t: _t`"Kılıç; yani asker."`, to: "daire", tr: { siyasi: .6, zeka: .5 } }, { t: _t`"Kadılar."`, to: "kadilar" }] },
       kadilar: { t: _t`"Kadının hükmünü kim yürütür, şehzadem? Kâğıdı kim kapıya kadar götürür?"`, c: [{ t: _t`"Asker, yani kılıç."`, to: "daire", tr: { siyasi: .5, zeka: .4 } }] },
-      ogret: { t: _t`Müderris parmaklarıyla bir daire çiziyor havada: "Asker olmadan mülk olmaz, mal olmadan asker olmaz, reaya olmadan mal olmaz, adalet olmadan reaya olmaz. Daire-i adliye derler buna, şehzadem. Biri kopsa hepsi dağılır."`, next: "daire2" },
-      daire: { t: _t`Müderris ellerini çırpıyor: "İşte! Dairenin etrafını dolaştınız: asker, hazine, reaya, adalet ve yine asker. Daire-i adliye derler buna. Biri kopsa hepsi dağılır." Hocan Sinan Efendi'nin gözlerinde gizli bir gurur.`,
-        fx: () => { addCounter("daire_adliye"); changeRel("hoca", "saygi", 2); journal(_t("Bursalı müderrisle münazarada daire-i adliyeyi kendin kurdun: asker, hazine, reaya, adalet."), "olay", ["siyaset"]); }, next: "daire2" },
+      ogret: { t: _t`Müderris parmaklarıyla bir daire çiziyor havada: "Asker olmadan mülk olmaz, mal olmadan asker olmaz, köylü olmadan mal olmaz, adalet olmadan köylü olmaz. Adalet çemberi derler buna, şehzadem. Biri kopsa hepsi dağılır."`, next: "daire2" },
+      daire: { t: _t`Müderris ellerini çırpıyor: "İşte! Dairenin etrafını dolaştınız: asker, hazine, köylü, adalet ve yine asker. Adalet çemberi derler buna. Biri kopsa hepsi dağılır." Hocan Sinan Efendi'nin gözlerinde gizli bir gurur.`,
+        fx: () => { addCounter("daire_adliye"); changeRel("hoca", "saygi", 2); journal(_t("Bursalı müderrisle münazarada adalet çemberini kendin kurdun: asker, hazine, köylü, adalet."), "olay", ["siyaset"]); }, next: "daire2" },
       daire2: { t: _t`Müderris bir soru daha soruyor; bu kez sesi tehlikeli derecede yumuşak:\n\n"Peki şehzadem, kanun mu üstündür, şeriat mı?"\n\nHocan sana dikkatle bakıyor. Bu sorunun yanlış cevabı yalnızca bir münazarayı kaybettirmez.`,
         c: [
           { t: _t`"Şeriat; kanun onun gölgesidir."`, to: "seriat", tr: { siyasi: .3 } },
@@ -455,7 +455,7 @@ const EVENTS = [
           { t: _t("Kılıcı al, sorulara kaçamak cevap ver"), to: "kacamak", tr: { siyasi: .4, ikna: .3 }, need: ["siyasi", 11], main: true },
           { t: _t("⚔ Kılıcı geri ver: \"Ağabeyim casusla mı hediye yollar?\""), to: "red", tr: { cesaret: .5 }, need: ["cesaret", 16] },
         ] },
-      icten: { t: _t`Bayram Ağa'yı, arzuhal divanını, yangını anlatıyorsun. Hüseyin Ağa dikkatle dinliyor; annenin yüzü gölgeleniyor.\n\nElçi gidince annen fısıldıyor: "Ağabeyin seni sever. Ama adamları her sözü Manisa'da tartar."`, fx: () => { changeRel("anne", "guven", -1); journal(_t("Murad'ın elçisine Kütahya'daki işleri olduğu gibi anlattın."), "olay", ["murad"]); } },
+      icten: { t: _t`Bayram Ağa'yı, dilekçe divanını, yangını anlatıyorsun. Hüseyin Ağa dikkatle dinliyor; annenin yüzü gölgeleniyor.\n\nElçi gidince annen fısıldıyor: "Ağabeyin seni sever. Ama adamları her sözü Manisa'da tartar."`, fx: () => { changeRel("anne", "guven", -1); journal(_t("Murad'ın elçisine Kütahya'daki işleri olduğu gibi anlattın."), "olay", ["murad"]); } },
       kacamak: { t: _t`"Kütahya sakin, Ağa. Kitap okuyorum, ata biniyorum. Ağabeyime söyle, kılıcını hak etmeye çalışıyorum."\n\nHüseyin Ağa'nın gülümsemesi donuyor. Annen tespihini çekerken belli belirsiz gülümsüyor.`,
         fx: () => { changeRel("anne", "guven", 3); changeRel("anne", "saygi", 2); journal(_t("Murad'ın elçisinin sorularını kaçamak cevaplarla savuşturdun."), "olay", ["murad", "siyaset"]); } },
       red: { t: _t`Daire buz kesiyor. Annen ayağa kalkıyor: "Oğlum yorgun, Ağa. Selamımızı götür." Elçi gidince sana dönüyor:\n\n"Cesaretin babandan. Ama ağabeyine düşman olmak için erken. Bugün kılıç değil, dil lazım."`,
@@ -578,7 +578,7 @@ hooks.todayEvents = () => {
   const list = todayEvents().map(e => ({ ...e, placeName: PLACES[e.place].name, when: fmtTime(e.from) + "–" + fmtTime(e.to) }));
   // tekrar eden işler
   const m = mod();
-  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", from: ARZ_FROM, to: ARZ_TO, title: _t("Arzuhal meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true, star: true });
+  if (arzuhalOpen() && !flag("arzuhal") && m < ARZ_TO) list.push({ id: "arzuhal", from: ARZ_FROM, to: ARZ_TO, title: _t("Dilekçe meclisi"), place: "baba", placeName: PLACES.baba.name, when: fmtTime(ARZ_FROM) + "–" + fmtTime(ARZ_TO), now: isBetween(ARZ_FROM, ARZ_TO), daily: true, star: true });
   if (!flag("akil") && m < AKIL_TO) list.push({ id: "akil", from: AKIL_FROM, to: AKIL_TO, title: _t("Abdi Efendi'nin akıl oyunu"), place: "kutuphane", placeName: PLACES.kutuphane.name, when: fmtTime(AKIL_FROM) + "–" + fmtTime(AKIL_TO), now: isBetween(AKIL_FROM, AKIL_TO), daily: true });
   for (const f of hooks.dailyMore || []) { const x = f(); if (x) list.push({ daily: true, placeName: PLACES[x.place].name, when: fmtTime(x.from) + "–" + fmtTime(x.to), now: isBetween(x.from, x.to), ...x }); }
   return list;
@@ -645,7 +645,7 @@ minuteListeners.push(() => {
 const MISSED = {
   babadivan: _t("Babanın divanına gitmedin. Kıtlıkta tohumluğunu yiyen köye ambardan ödünç tohum verildi; baban seni sordu."),
   dervis: _t("Bahçedeki keçe külahlı derviş akşama kadar bekledi, sonra asasını alıp yoluna gitti. Bilmecelerini başkası da bilemedi."),
-  divan: _t`Bayram Ağa arzuhal divanını sensiz topladı. Halk şehzadeyi görmek istemişti; "Belki başka sefere," dediler.`,
+  divan: _t`Bayram Ağa dilekçe divanını sensiz topladı. Halk şehzadeyi görmek istemişti; "Belki başka sefere," dediler.`,
   hirsiz: _t("Gece ahırda bir hırsız yakalandı; sen gelmeden muhafızlar işi kendi aralarında hallettiler."),
   satranc: _t("Tebrizli tüccar satranç tahtasını toplayıp kervanıyla Bursa'ya gitti. İpek mendil kimseye kısmet olmadı."),
   ulak: _t("İstanbul'dan gelen ulak geceyi kapıda bekleyerek geçirdi; sabah mektubu kethüdanın kâtibine bırakıp döndü."),
@@ -691,7 +691,7 @@ function inviteHtml(ev, m) {
 sceneExtras.push((sc, place) => {
   const out = [];
   for (const ev of EVENTS) if (ev.place === place && open(ev)) out.push({ text: "★ " + ev.star, main: true, fn: () => { play(sc, ev, "start", null); } });
-  if (place === "baba" && arzuhalOpen() && isBetween(ARZ_FROM, ARZ_TO)) out.push(flag("arzuhal") ? { text: _t("Arzuhal meclisi"), disabled: true, reason: _t("Bugünkü arzuhaller dinlendi. Yarın sabah yine gel.") } : { text: _t("Arzuhal meclisine otur (30 dk)"), gun: "arzuhal", fn: () => arzuhal(sc), main: !open(EVT.divan) });
+  if (place === "baba" && arzuhalOpen() && isBetween(ARZ_FROM, ARZ_TO)) out.push(flag("arzuhal") ? { text: _t("Dilekçe meclisi"), disabled: true, reason: _t("Bugünkü dilekçeler dinlendi. Yarın sabah yine gel.") } : { text: _t("Dilekçe meclisine otur (30 dk)"), gun: "arzuhal", fn: () => arzuhal(sc), main: !open(EVT.divan) });
   if (place === "kutuphane" && isBetween(AKIL_FROM, AKIL_TO)) out.push(flag("akil") ? { text: _t("Abdi Efendi'nin akıl oyunu"), disabled: true, reason: _t("Abdi Efendi: \"Akıl da at gibidir, şehzadem; fazla koşturulmaz.\"") } : { text: _t("Abdi Efendi'yle akıl oyunu (20 dk)"), gun: "akil", fn: () => akil(sc) });
   return out;
 });
@@ -717,9 +717,9 @@ const ARZ = [
       { t: _t("Kendi kesenden öde (8 akçe)"), cost: 8, tr: { sosyal: .2 }, r: _t`Kaftancı parasını alıp sevinçle çıkıyor. Bayram Ağa başını sallıyor: "Yeniçeri yarın bir kaftan daha giyer."` },
       { t: _t("Yeniçeriyle uğraşılmaz; sustur"), tr: {}, r: _t`Kaftancı başını eğip çıkıyor. Çarşıda yarın herkes bilecek: Kütahya'da yeniçeriye söz geçmez.` },
     ] },
-  { t: _t`Rum köyünün papazı eğilip bir arzuhal sunuyor: "Kilisemizin damı çöktü. Onarmak için izninizi istiyoruz."`,
+  { t: _t`Rum köyünün papazı eğilip bir dilekçe sunuyor: "Kilisemizin damı çöktü. Onarmak için izninizi istiyoruz."`,
     c: [
-      { t: _t("Kanun böyle: eskisini onarmaya izin ver"), fair: 1, tr: { siyasi: .3 }, r: _t`Kâtip izni yazıyor: eski temel üstüne, eski ölçüde onarım. Papaz eğilip teşekkür ediyor. Bayram Ağa kulağına: "Zimmînin hakkı da emanettir, şehzadem."` },
+      { t: _t("Kanun böyle: eskisini onarmaya izin ver"), fair: 1, tr: { siyasi: .3 }, r: _t`Kâtip izni yazıyor: eski temel üstüne, eski ölçüde onarım. Papaz eğilip teşekkür ediyor. Bayram Ağa kulağına: "Hristiyan'ın, Yahudi'nin hakkı da emanettir, şehzadem."` },
       { t: _t("Reddet"), tr: {}, r: _t`Papaz bir şey demeden çıkıyor. Bayram Ağa sessizce not alıyor: Kanunnamede bu iznin verileceği yazar.` },
     ] },
   { t: _t`Bir Halepli tüccar: "Kervansarayda yükümden iki top kumaş çalındı. Kervansaraycı 'bana ne' diyor!"`,
@@ -735,12 +735,12 @@ const ARZ = [
     ] },
   { t: _t`İki sipahi aynı köyün öşrü için kavgalı: "Köy benim tımarımda!" "Hayır, sınır derenin öbür yakasında!"`,
     c: [
-      { t: _t("Tahrir defterini getirt, sınıra bak"), fair: 1, tr: { zeka: .2, siyasi: .2 }, r: _t`Defter açılıyor: sınır eski değirmenin taşından geçer. Köy ikinciye düşüyor; birincisi dişlerini sıkarak boyun eğiyor.` },
+      { t: _t("Sayım defterini getirt, sınıra bak"), fair: 1, tr: { zeka: .2, siyasi: .2 }, r: _t`Defter açılıyor: sınır eski değirmenin taşından geçer. Köy ikinciye düşüyor; birincisi dişlerini sıkarak boyun eğiyor.` },
       { t: _t("Öşrü yarı yarıya bölün"), tr: { sosyal: .2 }, r: _t`İkisi de memnun değil ama kavga bitiyor. Gelecek yıl aynı kavga yine gelecek.` },
     ] },
   { t: _t`Bir köyün ihtiyarları: "Kuraklık oldu, ağam. Buğday yanmış. Bu yıl vergiyi veremeyiz."`,
     c: [
-      { t: _t("Kadıya keşif yaptır; zarar kadar indir"), fair: 1, tr: { siyasi: .3 }, r: _t`Kadının naibi köye gidiyor: tarlaların yarısı gerçekten yanmış. Vergi yarıya iniyor. Köy kışı çıkaracak.` },
+      { t: _t("Kadıya keşif yaptır; zarar kadar indir"), fair: 1, tr: { siyasi: .3 }, r: _t`Kadının vekili köye gidiyor: tarlaların yarısı gerçekten yanmış. Vergi yarıya iniyor. Köy kışı çıkaracak.` },
       { t: _t("Vergi vergidir"), tr: {}, r: _t`İhtiyarlar boyunlarını büküyor. Bahara kadar köyden üç aile kaçacak; tarla boş kalacak.` },
       { t: _t("Bu yıl hepsini affet"), tr: { sosyal: .2 }, r: _t`Köylüler sevinçten ağlıyor. Ama Bayram Ağa kaşlarını çatıyor: "Hazine de bir köydür, şehzadem. Her kuraklıkta affederseniz asker aç kalır."` },
     ] },
@@ -750,8 +750,8 @@ async function arzuhal(sc) {
   setFlag("arzuhal");
   const i = counter("arzuhal_sira") % ARZ.length; addCounter("arzuhal_sira");
   const k = ARZ[i];
-  const r = await sc.run({ title: _t("Arzuhalleri dinliyorsun"), minutes: 30, kind: "sosyal", mental: 4, physical: 0, traits: { siyasi: .4, sabir: .1 }, who: "bayram" });
-  sc.setText(withGains(_t("Bayram Ağa'nın yanında oturuyorsun; arzuhaller birer birer okunuyor.\n\n") + k.t, r));
+  const r = await sc.run({ title: _t("Dilekçeleri dinliyorsun"), minutes: 30, kind: "sosyal", mental: 4, physical: 0, traits: { siyasi: .4, sabir: .1 }, who: "bayram" });
+  sc.setText(withGains(_t("Bayram Ağa'nın yanında oturuyorsun; dilekçeler birer birer okunuyor.\n\n") + k.t, r));
   const rot = i % k.c.length;   // adil hüküm hep ilk sırada durmasın
   sc.setChoices([...k.c.slice(rot), ...k.c.slice(0, rot)].map(o => {
     const why = blockOf(o);
@@ -761,7 +761,7 @@ async function arzuhal(sc) {
       const it0 = itibar();
       if (o.fair) { adil(); if (counter("adalet") === 4) addItibar(2, _t("Kütahya'da \"adil şehzade\" diye anılıyorsun:")); }
       else if (!Object.keys(o.tr || {}).length) { addItibar(-1); gains.siyasi = growTrait("siyasi", -0.2); }   // halkı geri çevirmek: ad gider
-      journal(_t("Arzuhal meclisinde bir davaya hüküm verdin") + (o.fair ? _t("; hakkı gözettin.") : "."), "olay", ["siyaset"]);
+      journal(_t("Dilekçe meclisinde bir davaya hüküm verdin") + (o.fair ? _t("; hakkı gözettin.") : "."), "olay", ["siyaset"]);
       sc.after(o.r + (o.fair ? _t("\n\n(Adil hüküm: ") + Math.min(counter("adalet"), 99) + ")" : ""), { gains, itb: Math.round(itibar() - it0) });
     } };
   }));

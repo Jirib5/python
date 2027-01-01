@@ -48,7 +48,7 @@ export const VAULTS = {
   },
   gozlemevi: {
     name: _t("Müneccim kulesi"), short: _t("Müneccim kulesi"), parent: "oda", simge: "yildiz", x: 12, y: 12, w: 50, h: 50,
-    info: _t("Odanın üstündeki köşe burcu: kubbesinde bir yarık, içinde eski bir usturlab, rubu tahtası ve tozlu bir müneccim defteri."),
+    info: _t("Odanın üstündeki köşe burcu: kubbesinde bir yarık, içinde eski bir usturlab, yıldız ölçme tahtası ve tozlu bir müneccim defteri."),
     hint: _t("Kütüphanedeki bütün kitapları bitiren ve aklı keskin bir şehzadeye açılır."),
     unlock: () => BOOKS.every(b => (S.w.books[b.id] || 0) >= b.days) && T("zeka") >= 25,
   },
@@ -145,7 +145,7 @@ PLACE_ALIAS.hazine = {
 const DOCS = [
   { id: "ceyiz", t: _t("Germiyan çeyiz defteri (1381)"), x: _t("Sararmış bir defter. Germiyanoğlu Süleyman Şah, kızı Devlet Hatun'u Yıldırım Bayezid'e verirken Kütahya'yı da çeyiz olarak vermiş. Şehrin o günkü gelirleri tek tek yazılı: bağlar, değirmenler, hamamlar. Bu saray bir düğün hediyesiymiş.") },
   { id: "yakub", t: _t("II. Yakub Bey'in vasiyeti"), x: _t("Son Germiyan beyi II. Yakub Bey'in vasiyetinin bir sureti. Oğlu olmayan bey, beyliğini Sultan II. Murad'a bırakmış. Kan dökülmeden el değiştiren bir ülke; satırları iki kez okuyorsun.") },
-  { id: "tahrir", t: _t("Kütahya sancağının tahrir defteri"), x: _t("Köy köy hane sayıları, tımarlar, vakıflar, bacların miktarı. Divanda avarızın neden hane sayısına göre bölündüğünü şimdi daha iyi anlıyorsun: her şey bu defterde yazılı.") },
+  { id: "tahrir", t: _t("Kütahya sancağının sayım defteri"), x: _t("Köy köy hane sayıları, tımarlar, vakıflar, pazar vergilerinin miktarı. Divanda ek verginin neden hane sayısına göre bölündüğünü şimdi daha iyi anlıyorsun: her şey bu defterde yazılı.") },
   { id: "caldiran", t: _t("Çaldıran fetihnamesi (1514)"), x: _t("Yavuz Sultan Selim'in Çaldıran zaferini sancaklara bildiren fetihnamenin bir sureti. Toplar, arabalar, kaçan Şah İsmail… Altında Kütahya sancakbeyinin, 'okundu' notu ve mührü var.") },
   { id: "bayezid", t: _t("Amcan Şehzade Bayezid'in mektup müsveddesi"), x: _t("Amcan Bayezid de bir zamanlar bu sarayda sancakbeyiymiş. Babasına yazdığı bir mektubun müsveddesi: satırların arası kırgınlık dolu, bazı kelimelerin üstü çizilmiş. Sonunu biliyorsun. Kâğıdı yavaşça katlıyorsun.") },
   { id: "piri", t: _t("Piri Reis'in bir harita sureti"), x: _t("Ceylan derisine çizilmiş bir kıyı haritası: Ege'nin adaları, limanlar, sığlıklar, rüzgâr gülleri. Köşesinde Piri Reis'in adı. Denizi hiç görmemiş biri için bile, kıyıların ne kadar değerli olduğu belli.") },
@@ -153,7 +153,7 @@ const DOCS = [
   { id: "venedik", t: _t("Venedik balyosunun mektubu"), x: _t("İtalyanca yazılmış, yanına Türkçesi eklenmiş bir mektup. Balyos, buğday fiyatlarını ve Akdeniz'deki korsanları soruyor; satır aralarında Venedik'in en çok neyden korktuğu belli: ticaret yollarının kapanmasından.") },
   { id: "darphane", t: _t("Darphane defteri"), x: _t("Akçenin kaç dirhem gümüşle basıldığını gösteren bir defter. Kenarda bir not: 'Ayar düşerse çarşı önce duyar, asker sonra.' Bir akçenin içinde bir devletin sağlığı saklıymış.") },
   { id: "cem", t: _t("Cem Sultan'ın gazeli"), x: _t("Taht kavgasını kaybedip gurbette ölen Cem Sultan'ın bir gazelinin sureti. Bu dünyanın mülkünün kimseye kalmadığını yazmış. Kâğıdın kenarı yıpranmış; çok okunmuş belli.") },
-  { id: "berat", t: _t("Bir tımar beratı"), x: _t("Padişahın tuğrasıyla bir sipahiye verilmiş tımar beratı: hangi köyün öşrünü alacağı, savaşta kaç cebelü getireceği. Tuğranın kıvrımlarına uzun uzun bakıyorsun. Bir kâğıt parçası bir ailenin geçimi."), },
+  { id: "berat", t: _t("Bir tımar beratı"), x: _t("Padişahın tuğrasıyla bir sipahiye verilmiş tımar beratı: hangi köyün öşrünü alacağı, savaşta kaç zırhlı asker getireceği. Tuğranın kıvrımlarına uzun uzun bakıyorsun. Bir kâğıt parçası bir ailenin geçimi."), },
   { id: "anahtar", t: _t("Mühürlü sandıktaki demir anahtar"), key: true, x: _t("Köşedeki küçük sandığın dibinde, bir kese ve bir not arasında paslı bir demir anahtar. Üstünde eski bir Germiyan mührü var. Not tek satır: 'Aşağıdaki kapı için. Kimseye.' Anahtarı kuşağına sokuyorsun.") },
 ];
 const doc = id => DOCS.find(d => d.id === id);
@@ -347,11 +347,11 @@ const PAGES = [
   { q: _t("Birinci sayfa: \"Kamerî ay ne zaman başlar? Ne güneşe bak ne takvime; batıya, akşamın ilk ışığına bak.\""), a: [_t("Akşam hilal görülünce"), _t("Güneş doğarken"), _t("Gece yarısında")] },
   { q: _t("İkinci sayfa: \"Güneş yılı üç yüz altmış beş gün; kamerî yıl üç yüz elli dört. Ramazan her yıl kaç gün öne gelir?\""), a: [_t("On bir gün"), _t("Beş gün"), _t("Otuz gün")] },
   { q: _t("Üçüncü sayfa: \"Yedi Kardeş'in (Büyükayı) kepçesinin ucundaki iki yıldızı çizgiyle uzat; seni kıpırdamayan yıldıza götürür.\" O yıldız hangisi?"), a: [_t("Kutup Yıldızı"), _t("Zühre"), _t("Ülker")] },
-  { q: _t("Dördüncü sayfa: \"Uluğ Bey'in zîci benim kitabımdır; rasathanesi Timur'un başkentindeydi.\" Hangi şehir?"), a: [_t("Semerkant"), _t("Bağdat"), _t("Tebriz")] },
+  { q: _t("Dördüncü sayfa: \"Uluğ Bey'in yıldız kitabı benim kitabımdır; rasathanesi Timur'un başkentindeydi.\" Hangi şehir?"), a: [_t("Semerkant"), _t("Bağdat"), _t("Tebriz")] },
   { q: _t("Beşinci sayfa: \"Uluğ Bey'in talebesi Ali Kuşçu, İstanbul'u alan padişahın davetiyle Ayasofya'da ders verdi.\" Hangi padişah?"), a: [_t("Fatih Sultan Mehmed"), _t("Yavuz Sultan Selim"), _t("Kanuni Sultan Süleyman")] },
   { q: _t("Altıncı sayfa: \"Ay kendi ışığıyla değil, güneşin ışığıyla parlar. Yer, ikisinin arasına girince ne olur?\""), a: [_t("Ay tutulur"), _t("Güneş tutulur"), _t("Yeni ay doğar")] },
   { q: _t("Yedinci sayfa: \"Bu pirinç levhanın halkasından tutup asarsın; alidadla yıldızın yüksekliğini ölçer, gecenin saatini bulursun.\" Bu alet hangisi?"), a: [_t("Usturlab"), _t("Kum saati"), _t("Pusula")] },
-  { q: _t("Sekizinci sayfa: \"Camilerin yanında bir oda vardır; orada oturan, güneşin gölgesinden namaz vakitlerini hesaplar.\" Ona ne denir?"), a: [_t("Muvakkit"), _t("Müezzin"), _t("Kadı")] },
+  { q: _t("Sekizinci sayfa: \"Camilerin yanında bir oda vardır; orada oturan, güneşin gölgesinden namaz vakitlerini hesaplar.\" Ona ne denir?"), a: [_t("Vakit ustası"), _t("Müezzin"), _t("Kadı")] },
   { q: _t("Dokuzuncu sayfa: \"Dolunay her gece değil; kamerî ayın ortasında olur.\" Kamerî ayın kaçıncı gecesi?"), a: [_t("On dördüncü gecesi"), _t("Birinci gecesi"), _t("Yirmi yedinci gecesi")] },
   { q: _t("Onuncu sayfa: \"Kırk yıl göğe baktım, şehzadem. Öğrendiğim şu: yıldızlar yolu gösterir, yürüyen insandır.\" Müneccim son sayfada ne der?"), a: [_t("Yıldız yol gösterir, hükmü insan verir"), _t("Her şey yıldızlarda yazılıdır"), _t("Yıldızlara bakmak boşunadır")] },
 ];
@@ -364,7 +364,7 @@ SCENES.gozlemevi = () => {
     draw: drawGozlemevi,
     intro: () => {
       const first = !g.in; g.in++;
-      const base = first ? _t("Dar, döner bir merdivenden burca çıkıyorsun. Kubbenin bir yanında uzun bir yarık; içeride pirinç bir usturlab, duvara çakılı büyük bir rubu tahtası ve masada deri kaplı bir defter. Kapağında solmuş bir yazı: \"Müneccimin defteri. Okuyan çözsün.\"")
+      const base = first ? _t("Dar, döner bir merdivenden burca çıkıyorsun. Kubbenin bir yanında uzun bir yarık; içeride pirinç bir usturlab, duvara çakılı büyük bir yıldız ölçme tahtası ve masada deri kaplı bir defter. Kapağında solmuş bir yazı: \"Müneccimin defteri. Okuyan çözsün.\"")
         : night() ? _t("Kubbenin yarığından gece göğü görünüyor. Usturlabın pirinci kandilin ışığında parlıyor.") : daylight(mod()) <= 0.5 ? (mod() > 720 ? _t("Yarıktan akşamın kızıl göğü görünüyor. Masadaki mum yanıyor. Yıldızlar için gecenin inmesini bekle; hesap şimdi de yapılır.") : _t("Yarıktan şafağın kızıl göğü görünüyor. Son yıldızlar da sönmüş; ama hesap şimdi de yapılır.")) : _t("Gündüz yarıktan yalnızca mavi bir şerit görünüyor. Yıldızlar için gece gelmek gerek; ama hesap gündüz de yapılır.");
       return base + (eclNight() ? _t("\n\nAy kızıla dönmüş, kararıyor! Aşağıda şehirde davullar çalınıyor, birileri havaya tüfek atıyor: halk tutulmayı kötü bir şeye yoruyor.") : "");
     },
@@ -389,7 +389,7 @@ SCENES.gozlemevi = () => {
     g.calc = dayIndex(); g.calcN++;
     const r = await sc.run({ title: _t("Takvimi hesaplıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { zeka: .3, sabir: .2 } });
     const h = hijri(), len = h.m === 12 ? 30 : h.m % 2 ? 30 : 29, toNew = len - h.d + 1, nx = upcoming(1)[0];
-    let t = _t("Rubu tahtasıyla güneşin yüksekliğini ölçüp cetveli açıyorsun. Bugün ") + h.d + " " + HMONTHS[h.m - 1] + " " + h.y + _t(". Ay: ") + MOON(h.d) + _t(". Yeni ay (") + HMONTHS[h.m % 12] + _t`) yaklaşık ${toNew} gün sonra doğacak.`;
+    let t = _t("Yıldız ölçme tahtasıyla güneşin yüksekliğini ölçüp cetveli açıyorsun. Bugün ") + h.d + " " + HMONTHS[h.m - 1] + " " + h.y + _t(". Ay: ") + MOON(h.d) + _t(". Yeni ay (") + HMONTHS[h.m % 12] + _t`) yaklaşık ${toNew} gün sonra doğacak.`;
     if (nx) t += _t(" Sıradaki mübarek gün: ") + nx.name + " (" + (nx.in === 1 ? _t("yarın") : nx.in + _t(" gün sonra")) + ").";
     if (g.ecl > dayIndex() || g.ecl === dayIndex() && mod() < 1260) t += _t("\n\nHesabın bir şey daha söylüyor: dolunay gecesi Ay, Yer'in gölgesine girecek. ") + (g.ecl === dayIndex() ? _t("Bu gece") : _t("Yarın gece")) + _t(" ay tutulacak!");
     R.html.bugun = null;

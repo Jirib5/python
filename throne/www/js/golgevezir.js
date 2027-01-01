@@ -16,7 +16,7 @@ donusKapi.golge = (g, s, c) => { if (!g || !g.court || !s || s.golge || (s.ch ||
 
 const uzar = g0 => ({ golge: 1, bg: "divan", sor: 1, tam: 1, t: _t("Uzayan gölge"), ...kis(g0, "golge1"), nes: "mum", x: _t("Arzlar artık önce sadrazamın konağına gidiyor. Çarşıda ona “küçük sultan” diyorlar."),
   ch: [{ t: _t("O baksın, ben dinleneyim"), main: true, fx: g => { ekle(g, 8); fx.gold(g, 6); return _t("Sadrazam yerlere kadar eğildi. Kalkarken gözü tahttaydı."); } },
-    { t: _t("Bu ay her arzı kendim okurum"), fx: g => { ekle(g, -32); kus(g, -6); g.court.nizam = clamp(g.court.nizam + 2, 0, 100); return _t("Kandilin sabaha kadar yandı. Ertesi gün divanda herkes önce sana baktı."); } },
+    { t: _t("Bu ay her raporu kendim okurum"), fx: g => { ekle(g, -32); kus(g, -6); g.court.nizam = clamp(g.court.nizam + 2, 0, 100); return _t("Kandilin sabaha kadar yandı. Ertesi gün divanda herkes önce sana baktı."); } },
     { t: _t("Konağını gizlice gözet"), chance: 0.6, fx: (g, ok) => { ekle(g, ok ? -20 : 6); if (!ok) kus(g, -8); return ok ? _t("Gece yarısı konaktan çıkan üç zarf ele geçti. Hepsinde “bizim” yazıyor, “padişahın” değil.") : _t("Gözcün sabah kapına bırakıldı. Cebinde bir not: “Merak ettiyseniz sorsaydınız.”"); } }] });
 const ikiMuhur = g0 => ({ golge: 1, bg: "gece", sor: 1, tam: 1, t: _t("İki mühür"), ...kis(g0, "golge2"), nes: "muhur", x: _t("Mührün kemerinde duruyor. Ama bu sabah, senin basmadığın bir fermanda aynı mühür vardı."),
   ch: [{ t: _t("Bir yanlışlık olmuştur"), main: true, fx: g => { ekle(g, 14); fx.pres(g, -4); return _t("Ferman yürürlüğe girdi. İçinde ne yazdığını kimse sana söylemedi."); } },

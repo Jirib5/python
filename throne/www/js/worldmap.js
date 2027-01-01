@@ -141,7 +141,7 @@ function buildTerr(G, hi) {
   c.beginPath(); for (let i = 1; i < LAND.length; i++) tracePoly(c, LAND[i]); c.stroke();
   // deniz adları
   c.fillStyle = "rgba(40,70,70,.5)"; c.textAlign = "center"; c.font = "italic 22px Spectral, Georgia, serif";
-  for (const [t, lo, la, s] of [[_t("Akdeniz"), 17.5, 35.2, 26], [_t("Karadeniz"), 34, 43.3, 22], [_t("Bahr-i Muhit"), -12, 41, 20], [_t("Hazar Denizi"), 51, 42.2, 16], [_t("Kızıldeniz"), 38, 21.5, 15], [_t("Basra Körfezi"), 51.5, 27.4, 14], [_t("Baltık"), 19, 57.3, 16], [_t("Adalar Denizi"), 25.2, 38.8, 13], [_t("Bahr-i Umman"), 60, 16, 18], [_t("Kuzey Denizi"), 3.5, 55.6, 15]]) {
+  for (const [t, lo, la, s] of [[_t("Akdeniz"), 17.5, 35.2, 26], [_t("Karadeniz"), 34, 43.3, 22], [_t("Atlas Okyanusu"), -12, 41, 20], [_t("Hazar Denizi"), 51, 42.2, 16], [_t("Kızıldeniz"), 38, 21.5, 15], [_t("Basra Körfezi"), 51.5, 27.4, 14], [_t("Baltık"), 19, 57.3, 16], [_t("Adalar Denizi"), 25.2, 38.8, 13], [_t("Umman Denizi"), 60, 16, 18], [_t("Kuzey Denizi"), 3.5, 55.6, 15]]) {
     const [x, y] = P(lo, la); c.font = "italic " + s + _t("px Spectral, Georgia, serif"); c.fillText(t, x, y);
   }
   // pusula gülü

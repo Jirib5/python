@@ -228,7 +228,7 @@ sohbet("bostanci", {
 // ============================================================ kütüphaneci, seyis, aşçı
 sohbet("abdi", {
   Korkud: [{ t: _t("\"Abdi Efendi, her kitabın başında ‘Yâ Kebîkeç’ yazıyor. Kim bu?\""),
-    r: _t("Abdi Efendi fısıldıyor: \"Kitap kurtlarının padişahı, şehzadem. Kurt sayfaya gelir, hünkârının adını görür, hürmeten yemeden gider.\"\n\n\"İşe yarıyor mu?\" diyorsun.\n\nAbdi Efendi rafın arkasından delik deşik bir cilt çıkarıyor: \"Çoğu kurt okuma bilmiyor.\""),
+    r: _t("Abdi Efendi fısıldıyor: \"Kitap kurtlarının padişahı, şehzadem. Kurt sayfaya gelir, hünkârının adını görür, saygısından yemeden gider.\"\n\n\"İşe yarıyor mu?\" diyorsun.\n\nAbdi Efendi rafın arkasından delik deşik bir cilt çıkarıyor: \"Çoğu kurt okuma bilmiyor.\""),
     j: _t("Kitapların başındaki ‘Yâ Kebîkeç’, kitap kurtlarının padişahına yazılmış bir ricaymış."), tr: { zeka: .3, gozlem: .2 } }],
   Ahmed: [{ t: _t("\"Abdi Efendi, fısıldaya fısıldaya sesini unutmadın mı?\""),
     r: _t("Abdi Efendi parmağını dudağına götürüyor: \"Şşş! Burada yalnız kitaplar konuşur, şehzadem.\" Sonra etrafına bakıyor; kimse yok. Derin bir nefes alıp bağırıyor: \"Kitaaaap!\" Raflardan toz iniyor, uzakta bir cilt yere düşüyor.\n\nAbdi Efendi ağzını iki eliyle kapatıyor; omuzları sarsılıyor: \"On dokuz yıldır içimdeydi, şehzadem.\""),
@@ -262,7 +262,7 @@ sohbet("asci", {
     r: _t("Hüseyin Usta parmaklarıyla sayıyor: \"Anneniz hafif bir şey ister. Hoca Efendi'nin dişi ağrıyor, ona çorba. Ferhad Ağa ne koysam yer.\"\n\n\"Ya senin canın ne çekiyor?\" diyorsun.\n\nHüseyin Usta'nın eli havada kalıyor: \"Benim mi? Anamın tarhanası…\" Önlüğü bağlayıp ocağın başına geçiyorsun; o tarif ediyor, sen karıştırıyorsun. Çorba biraz yanıyor. Hüseyin Usta bir kaşık alıp uzun uzun susuyor: \"Anam da yakardı.\""),
     j: _t("Hüseyin Usta'ya anasının tarhanasını pişirdin. Yaktın; tam öyleymiş."), tr: { sosyal: .4 } }],
   Orhan: [{ t: _t("\"Hüseyin Usta, talimden geldim. Bir koyun yerim!\""),
-    r: _t("Hüseyin Usta önüne bir lenger pilav koyuyor: \"Koyun kalmadı, bununla idare edin.\" İki tabak, üç tabak; çıraklar işi bırakmış seni sayıyor. Köşede kazan ovan küçük çırağın gözü tabağında.\n\n\"Gel, otur. Tek başıma yenmiyor,\" diyorsun.\n\nÇırak ustasına bakıyor. Hüseyin Usta kaşığı ona kendi eliyle uzatıyor: \"Şehzade emretti, oğlum. Otur.\""),
+    r: _t("Hüseyin Usta önüne bir tepsi pilav koyuyor: \"Koyun kalmadı, bununla idare edin.\" İki tabak, üç tabak; çıraklar işi bırakmış seni sayıyor. Köşede kazan ovan küçük çırağın gözü tabağında.\n\n\"Gel, otur. Tek başıma yenmiyor,\" diyorsun.\n\nÇırak ustasına bakıyor. Hüseyin Usta kaşığı ona kendi eliyle uzatıyor: \"Şehzade emretti, oğlum. Otur.\""),
     j: _t("Mutfakta üç tabak pilav yedin. Dördüncüyü kazan ovan küçük çırakla paylaştın."), tr: { dayaniklilik: .3, sosyal: .2 } }],
   Yakub: [{ t: _t("\"Hüseyin Usta, dün akşam sofradan bir tabak eksik döndü.\""),
     r: _t("Hüseyin Usta kepçeyi sıkı sıkı tutuyor: \"Kırıldı, şehzadem.\"\n\n\"Kırılsa sesini duyardım. Arka kapıdan bir kadın çıktı, önlüğünün altında bir şey vardı,\" diyorsun.\n\nHüseyin Usta bir tabureye çöküyor: \"Çocuğu hasta. Tabağı da götürsün dedim, yemek soğumasın.\"\n\n\"Yarın iki tabak eksilsin,\" diyorsun.\n\nHüseyin Usta önlüğüyle gözünü siliyor: \"Soğandan, şehzadem. Soğandan.\""),
@@ -272,7 +272,7 @@ sohbet("asci", {
 // ============================================================ babasıyla (haber gelmeden önceki tek gün)
 sohbet("baba", {
   Korkud: [{ t: _t("\"Baba, senin şiirlerini ben de okuyabilir miyim?\""),
-    r: _t("Baban bir an sertleşiyor, sonra koynundan katlanmış bir kâğıt çıkarıp sana uzatıyor. Kâğıtta tek bir beyit var: \"Biz bülbül-i muhrik-dem-i gülzâr-ı firâkız / Âteş kesilir geçse sabâ gülşenimizden.\"\n\nBaban gözünü yüzünden ayırmıyor: \"Ne dersin?\"\n\n\"İkinci mısra yakıyor, baba. Esen rüzgâr bile tutuşuyor,\" diyorsun.\n\nBaban kâğıdı geri alıp katlıyor: \"Musahiplerim her şiirime ‘şaheser’ der. Neresinin yandığını ilk defa biri söyledi.\""),
+    r: _t("Baban bir an sertleşiyor, sonra koynundan katlanmış bir kâğıt çıkarıp sana uzatıyor. Kâğıtta tek bir beyit var: \"Biz ayrılık bahçesinin yanık sesli bülbülüyüz; / sabah rüzgârı geçse bizim bahçeden, ateş kesilir.\"\n\nBaban gözünü yüzünden ayırmıyor: \"Ne dersin?\"\n\n\"İkinci mısra yakıyor, baba. Esen rüzgâr bile tutuşuyor,\" diyorsun.\n\nBaban kâğıdı geri alıp katlıyor: \"Musahiplerim her şiirime ‘şaheser’ der. Neresinin yandığını ilk defa biri söyledi.\""),
     j: _t("Baban kimseye göstermediği bir beytini sana okuttu."), tr: { zeka: .4, sosyal: .2 }, rel: { sevgi: 3, saygi: 2 } }],
   Ahmed: [{ t: _t("\"Baba, bugün seni kim güldürdü?\""),
     r: _t("Baban yüzüğünü parmağında çeviriyor: \"Kimse. Sabahtan beri dert dinliyorum.\"\n\n\"Öyleyse sıra bende,\" diyorsun. Omuzlarını düşürüp Bayram Ağa oluyorsun. \"Devletlim, ambar… Devletlim, defter… Devletlim, belim!\" diyorsun.\n\nBaban gülmekten yastığına yaslanıyor. Arkadan bir öksürük geliyor; Bayram Ağa orada duruyor: \"Belim gerçekten ağrıyor, şehzadem.\" Baban bu sefer gözlerini siliyor."),
@@ -281,6 +281,6 @@ sohbet("baba", {
     r: _t("Babanın eli yüzüğünde duruyor: \"Altı.\" Uzun bir sessizlik oluyor. Baban sesini alçaltıyor: \"Ben bir kere kılıç çektim, oğlum. O da kardeşime.\" Dilinin ucundaki söz geri gidiyor. Kılıcını çıkarıp yere bırakıyor, yanına oturuyorsun.\n\nBaban elini omzuna koyuyor: \"Senin yaşında ben de seferleri sayardım. Şimdi dönmeyenleri sayıyorum.\""),
     j: _t("Baban hayatında bir kere kılıç çekmiş, o da kardeşine. Bunu sana kendisi söyledi."), tr: { siyasi: .3, sabir: .3 }, rel: { guven: 4, sevgi: 2 } }],
   Yakub: [{ t: _t("\"Baba, divanda karar vermeden önce hep Bayram Ağa'ya bakıyorsun.\""),
-    r: _t("Babanın kaşları kalkıyor: \"Bakıyor muyum?\"\n\n\"O burnunu kaşırsa arzuhali geri çeviriyorsun,\" diyorsun.\n\nBaban bir an donup kalıyor, sonra gür bir kahkaha atıyor: \"Dört yıldır kimse çözemedi sanıyordum!\" Baban sana eğilip sesini alçaltıyor: \"İşareti yarın değiştiririz. Yenisini de bulursan bir dileğin benden.\""),
+    r: _t("Babanın kaşları kalkıyor: \"Bakıyor muyum?\"\n\n\"O burnunu kaşırsa dilekçeyi geri çeviriyorsun,\" diyorsun.\n\nBaban bir an donup kalıyor, sonra gür bir kahkaha atıyor: \"Dört yıldır kimse çözemedi sanıyordum!\" Baban sana eğilip sesini alçaltıyor: \"İşareti yarın değiştiririz. Yenisini de bulursan bir dileğin benden.\""),
     j: _t("Babanla Bayram Ağa'nın gizli işaretini çözdün: burun kaşımak, ‘hayır’ demek."), tr: { gozlem: .4, siyasi: .3 }, rel: { saygi: 5 } }],
 });

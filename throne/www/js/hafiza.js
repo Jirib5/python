@@ -40,21 +40,21 @@ function sozBreak(g, key, why) {
 
 // ---------- sahneler
 function muhacirScene(g, Z) {
-  return { bg: "divan", t: _t("Endülüs muhacirleri"), who: ["kaptan"],
+  return { bg: "divan", t: _t("Endülüs göçmenleri"), who: ["kaptan"],
     x: _t("İspanya kralı Moriskoları, yani Endülüs'te kalmış son Müslümanları ülkesinden sürdü. Binlercesi Kuzey Afrika kıyılarına, Tunus'a, Cezayir'e döküldü; bir kısmı Selanik ve İstanbul limanlarında. Kimi usta dokumacı, kimi bahçıvan, kimi topçu. Hepsi padişahın kapısında."),
     ch: [
-      { t: _t("Yerleştir, on yıl vergiden muaf tut"), cost: 6, main: true, fx: g => { Z.muh = { at: monthIdx(g), muaf: 1 }; sozAdd(g, "muhacir", _t("Endülüs muhacirlerine on yıl vergi muafiyeti"), monthIdx(g) + 120); fx.pres(g, 5); fx.rel(g, "isp", -10); adlK(g, "ulema", 3); usAdd(g, "uzlas", 2);
-        return _t("Muhacirler Tunus'ta, Cezayir'de, Rumeli'nin boş köylerinde toprak aldı. Ferman okundu: on yıl hiçbir vergi istenmeyecek. Camilerde padişaha dua edildi."); } },
-      { t: _t("Yerleştir, ama vergiyi herkes gibi versinler"), fx: g => { Z.muh = { at: monthIdx(g), muaf: 0 }; fx.pres(g, 2); fx.rel(g, "isp", -6); return _t("Muhacirler kıyı kasabalarına dağıtıldı. Vergi defterlerine yazıldılar; bazıları daha ilk yıl borca girdi."); } },
-      { t: _t("Kapıyı kapat: herkesin derdi kendine"), fx: g => { fx.pres(g, -4); adlK(g, "ulema", -4); return _t("Gemiler limana yanaşamadı. Muhacirler Fas'a ve Fransa'ya dağıldı; ulema \"din kardeşlerini denize bıraktı\" diye söyleniyor."); } },
+      { t: _t("Yerleştir, on yıl vergiden muaf tut"), cost: 6, main: true, fx: g => { Z.muh = { at: monthIdx(g), muaf: 1 }; sozAdd(g, "muhacir", _t("Endülüs göçmenlerine on yıl vergi muafiyeti"), monthIdx(g) + 120); fx.pres(g, 5); fx.rel(g, "isp", -10); adlK(g, "ulema", 3); usAdd(g, "uzlas", 2);
+        return _t("Göçmenler Tunus'ta, Cezayir'de, Rumeli'nin boş köylerinde toprak aldı. Ferman okundu: on yıl hiçbir vergi istenmeyecek. Camilerde padişaha dua edildi."); } },
+      { t: _t("Yerleştir, ama vergiyi herkes gibi versinler"), fx: g => { Z.muh = { at: monthIdx(g), muaf: 0 }; fx.pres(g, 2); fx.rel(g, "isp", -6); return _t("Göçmenler kıyı kasabalarına dağıtıldı. Vergi defterlerine yazıldılar; bazıları daha ilk yıl borca girdi."); } },
+      { t: _t("Kapıyı kapat: herkesin derdi kendine"), fx: g => { fx.pres(g, -4); adlK(g, "ulema", -4); return _t("Gemiler limana yanaşamadı. Göçmenler Fas'a ve Fransa'ya dağıldı; ulema \"din kardeşlerini denize bıraktı\" diye söyleniyor."); } },
     ] };
 }
 function muafScene(g, Z) {
-  return { bg: "divan", t: _t("Muhacirlerin muafiyeti"), ...kis(g, "muhacir"),
-    x: _t("Defterdar arz etti: Endülüs muhacirlerinin köyleri bereketlendi, tezgâhları işliyor. \"Muafiyetin vadesi daha dolmadı ama hazine sıkışık; vergiye bağlayalım mı?\" diye soruyor."),
+  return { bg: "divan", t: _t("Göçmenlerin muafiyeti"), ...kis(g, "muhacir"),
+    x: _t("Defterdar bildirdi: Endülüs göçmenlerinin köyleri bereketlendi, tezgâhları işliyor. \"Muafiyetin vadesi daha dolmadı ama hazine sıkışık; vergiye bağlayalım mı?\" diye soruyor."),
     ch: [
-      { t: _t("Söz sözdür: muafiyet vadesine kadar sürsün"), main: true, fx: g => { grow(g, "sabir", 0.4); return _t("Defterdar boynunu büktü. Muhacirlerin kethüdası bunu duyunca saraya bir halı gönderdi."); } },
-      { t: _t("Vergiye bağla"), fx: g => { Z.muh.muaf = 0; fx.gold(g, 6); sozBreak(g, "muhacir", _t("Endülüs muhacirlerine verilen on yıllık muafiyet vadesinden önce kaldırıldı.")); usAdd(g, "sert", 1); return _t("Tahsildarlar muhacir köylerine girdi. Kethüdaları divan kapısında bekledi, içeri alınmadı. \"Padişahın sözü buymuş\" dediler."); } },
+      { t: _t("Söz sözdür: muafiyet vadesine kadar sürsün"), main: true, fx: g => { grow(g, "sabir", 0.4); return _t("Defterdar boynunu büktü. Göçmenlerin kethüdası bunu duyunca saraya bir halı gönderdi."); } },
+      { t: _t("Vergiye bağla"), fx: g => { Z.muh.muaf = 0; fx.gold(g, 6); sozBreak(g, "muhacir", _t("Endülüs göçmenlerine verilen on yıllık muafiyet vadesinden önce kaldırıldı.")); usAdd(g, "sert", 1); return _t("Tahsildarlar göçmen köylerine girdi. Kethüdaları divan kapısında bekledi, içeri alınmadı. \"Padişahın sözü buymuş\" dediler."); } },
     ] };
 }
 function ahdScene(g, Z, t, culus) {
@@ -70,12 +70,12 @@ function ahdScene(g, Z, t, culus) {
 function sarrafScene(g, Z) {
   const C = g.court, d = Math.round(C.debt);
   return { bg: "divan", t: _t("Galata sarrafları kapıda"), ...kis(g, "sarraf"),
-    x: _t`Galata'nın sarrafları divana arzuhal verdi: hazinenin onlara borcu ${d} bin altın; vade geçti, faiz işliyor. Paralarına karşılık bir şey istiyorlar: ya bir eyaletin iltizamı, ya tuz ve sabun tekeli.`,
+    x: _t`Galata'nın sarrafları divana dilekçe verdi: hazinenin onlara borcu ${d} bin altın; vade geçti, faiz işliyor. Paralarına karşılık bir şey istiyorlar: ya bir eyaletin iltizamı, ya tuz ve sabun tekeli.`,
     ch: [
       { t: _t("Bir eyaletin vergisini iltizama ver"), main: true, fx: g => { const cut = Math.round(d * 0.4); C.debt = Math.max(0, C.debt - cut); adlK(g, "reaya", -5); C.rusvet = clamp((C.rusvet ?? 20) + 2, 0, 100); sozAdd(g, "sarraf", _t("Galata sarraflarına üç yıllık iltizam"), monthIdx(g) + 36); return _t`Sarraflar mültezim oldu; borcun ${cut} bin altını silindi. Köylü artık vergiyi sarrafın adamına ödeyecek; o adam merhamet bilmez.`; } },
       { t: _t("Tuz ve sabun tekelini ver"), fx: g => { const cut = Math.round(d * 0.3); C.debt = Math.max(0, C.debt - cut); adlK(g, "esnaf", -5); if (C.sat) C.sat.ticaret = clamp(C.sat.ticaret - 4, 0, 100); return _t`Tekel fermanı yazıldı; borcun ${cut} bin altını silindi. Çarşıda tuzun fiyatı ertesi hafta iki katına çıktı.`; } },
       { t: _t("Borcun beşte birini öde, kalanına yeni vade iste"), fx: g => { const cut = Math.max(0, Math.min(Math.floor(g.c.osm.gold), Math.round(d * 0.2))); g.c.osm.gold -= cut; C.debt = Math.max(0, C.debt - cut); sozAdd(g, "sarrafVade", _t("Galata sarraflarına iki yıl içinde ödeme sözü"), monthIdx(g) + 24); Z.sarDebt = C.debt; return _t("Sarraflar keseyi aldı, yeni vadeyi deftere yazdı. İki yıl sonra yine kapıda olacaklar."); } },
-      { t: _t("Müsadere et: hazineye borç değil, sarraf hazineye borçlu"), fx: g => { const was = C.debt; C.debt = 0; Z.sarBan = monthIdx(g) + 60; if (C.sat) C.sat.ticaret = clamp(C.sat.ticaret - 10, 0, 100); adlK(g, "esnaf", -6); usAdd(g, "sert", 3); fx.gold(g, 4); return _t`Sarrafların mallarına el kondu; ${Math.round(was)} bin altınlık borç bir gecede silindi. Galata'da kepenkler indi. Beş yıl kimse padişaha borç vermez.`; } },
+      { t: _t("El koy: hazineye borç değil, sarraf hazineye borçlu"), fx: g => { const was = C.debt; C.debt = 0; Z.sarBan = monthIdx(g) + 60; if (C.sat) C.sat.ticaret = clamp(C.sat.ticaret - 10, 0, 100); adlK(g, "esnaf", -6); usAdd(g, "sert", 3); fx.gold(g, 4); return _t`Sarrafların mallarına el kondu; ${Math.round(was)} bin altınlık borç bir gecede silindi. Galata'da kepenkler indi. Beş yıl kimse padişaha borç vermez.`; } },
     ] };
 }
 
@@ -86,8 +86,8 @@ function ictihat(g, Z, R) {
     const key = e.i + "|" + e.t; if (Z.seen[key]) continue; Z.seen[key] = 1;
     const prev = Z.ict[e.t];
     if (prev && prev !== e.v) { Z.tsz++; A.v = clamp(A.v - 2, 0, 100); adlK(g, "ulema", -1);
-      if (Z.tsz > 2) { if (R) (R.satir = R.satir || []).push(_t`İçtihat sarsıldı: ${e.t}`); }   // ilk ikisi pencereyle anlatılır, sonrası tek satır
-      else if (R && R.events) R.events.push({ t: _t("İçtihat sarsıldı"), x: _t`Kazasker hatırlattı: geçen sefer "${e.t}" davasında başka hükmetmiştin. Kadılar hangi hükme uyacaklarını bilemiyor.` }); }
+      if (Z.tsz > 2) { if (R) (R.satir = R.satir || []).push(_t`Eski hüküm çiğnendi: ${e.t}`); }   // ilk ikisi pencereyle anlatılır, sonrası tek satır
+      else if (R && R.events) R.events.push({ t: _t("Eski hüküm çiğnendi"), x: _t`Kazasker hatırlattı: geçen sefer "${e.t}" davasında başka hükmetmiştin. Kadılar hangi hükme uyacaklarını bilemiyor.` }); }
     else if (prev) { Z.tut++; A.v = clamp(A.v + 1.5, 0, 100); adlK(g, "ulema", 1); }
     Z.ict[e.t] = e.v;
   }

@@ -47,8 +47,8 @@ const KAPI = [
     ["ist", "goz", () => _t("Casuslar"), () => _t("Sırlar ve ticaret yolu")]] },
   { id: "sen", ad: () => _t("Harem ağası"), ne: () => _t("Ailen ve anıların"), soz: () => _t("Aileniz sizi sordu, hünkârım."), L: [
     ["s-harem", "lale", () => _t("Aile"), () => _t("Eşin, annen, çocukların"), null, g => !!(g.court.harem && g.court.harem.huzur < 30) && _t("Haremde huzur kaçtı. Yüzünüzü görmek isterler.")],
-    ["s-gorev", "onay", () => _t("Vazifeler"), () => _t("Bu yılın hedefleri"), g => vaz(g).filter(x => x.ok).length + "/" + vaz(g).length],
-    ["chron", "kalem", () => _t("Vakayiname"), () => _t("Saltanatın defteri")],
+    ["s-gorev", "onay", () => _t("Görevler"), () => _t("Bu yılın hedefleri"), g => vaz(g).filter(x => x.ok).length + "/" + vaz(g).length],
+    ["chron", "kalem", () => _t("Tarih defteri"), () => _t("Saltanatın defteri")],
     ["hatira", "sandik", () => _t("Hatıra sandığı"), () => _t("Oyunları yeniden oyna"), g => hatiraSay(g).join("/")]] },
 ];
 const SAYFA = { hazine: "para", ambar: "para", eyalet: "para", otag: "ordu", tersane: "ordu", tophane: "ordu", ocak: "ordu", ordu: "ordu", halk: "halk", divan: "halk", taraf: "halk", enderun: "halk", devlet: "para", imar: "yapi", eser: "yapi", kazi: "yapi", kul: "yapi", arz: "dunya", elci: "dunya", ist: "dunya", harem: "sen", gorev: "sen", vaka: "sen" };

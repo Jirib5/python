@@ -77,7 +77,7 @@ export function vakaCiz(cv, c, w, h, t, g, ac) {
 }
 export function vakaSayfa(g) {
   const y = yil(g), Y = yillar(g), i = Y.indexOf(y), L = yilin(g, y); if (!L.includes(U.sec)) U.sec = null; const S = U.sec, ok = (d, yon) => `<button type="button" aria-label="${esc(d < 0 ? _t("Önceki yıl") : _t("Sonraki yıl"))}" data-rw="vk-ver" data-arg="yil:${Y[i + d]}"${Y[i + d] == null ? " disabled" : ""}>${yon}</button>`;
-  return `<div class="im al vk"><div class="im-l"><canvas id="vk-cv" aria-label="${esc(_t("Vakayiname"))}"></canvas></div><div class="im-r">
+  return `<div class="im al vk"><div class="im-l"><canvas id="vk-cv" aria-label="${esc(_t("Tarih defteri"))}"></canvas></div><div class="im-r">
     <div class="vk-y">${ok(-1, "‹")}<b>${y}</b>${ok(1, "›")}</div>
     ${S ? `<div class="al-k"><b class="al-b">${esc(S.t)}</b><p class="cz-r">${esc(MONTHS_TR[S.m])} ${S.y}${S.yl ? " · " + esc(_t("altın yaldızlı")) : ""}</p>${S.x ? `<p class="vk-x">${esc(S.x)}</p>` : ""}</div>` : ""}
     <div class="al-k vk-l">${L.length ? L.map(e => `<button type="button" class="${e === S ? "on" : ""}${e.yl ? " yl" : ""}" data-rw="vk-ver" data-arg="sec:${g.log.indexOf(e)}">${simgeSvg(SIM[tur(e)])}<small>${esc(MONTHS_TR[e.m].slice(0, 3))}</small><span>${esc(e.t)}</span></button>`).join("") : `<p class="cz-r">${esc(_t("Henüz kayda geçen bir şey yok."))}</p>`}</div>

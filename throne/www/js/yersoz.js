@@ -19,11 +19,11 @@ export const YERSOZ = {
     () => _t("Yeni ciltlenen bir kitabın tutkalı daha kurumamış. Kokusu bütün odayı tutmuş."),
   ]),
   avlu: () => sec([
-    () => _t("Kapıda muhafızlar, avluda ulaklar ve arzuhalciler."),
+    () => _t("Kapıda muhafızlar, avluda ulaklar ve dilekçeciler."),
     () => _t("Çeşmenin başında testiler sıra bekliyor. Kapıda bir köylü, elindeki kâğıdı evirip çeviriyor."),
     () => _t("Avlunun taşları yeni süpürülmüş. Kapıdan giren her yük tek tek açılıp bakılıyor."),
     () => _t("Bir ulak atından iner inmez kaleme koşuyor. Nöbetçiler birbirine bakıyor: haber ne ki?"),
-    () => _t("Kapının önünde iki arzuhalci sıra yüzünden tartışıyor. Muhafızbaşı kaşını kaldırınca ikisi de susuyor."),
+    () => _t("Kapının önünde iki dilekçeci sıra yüzünden tartışıyor. Muhafızbaşı kaşını kaldırınca ikisi de susuyor."),
   ]),
   hamam: () => sec([
     () => _t("Kubbenin yıldız biçimli ışık gözlerinden buhar yükseliyor. Kurnalardan sıcak su akıyor; tellak seni bekliyor."),

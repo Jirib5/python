@@ -1,5 +1,5 @@
 // Divan sahnelerinin kişileri: kimsesiz açılan padişahlık sahnelerinde kim konuşuyor, ne diyor.
-// kis(g, anahtar) → { who, adv }: sahneye serpilir. SADR ve KAPT o günkü sadrazam ile kaptan-ı derya olur; makam boşsa vekili gelir.
+// kis(g, anahtar) → { who, adv }: sahneye serpilir. SADR ve KAPT o günkü sadrazam ile Kaptan Paşa olur; makam boşsa vekili gelir.
 import { EXTRA_LOOKS, WHO_NAME } from "./court.js";
 import { _t } from "./i18n.js";
 
@@ -16,8 +16,8 @@ kisi("ksafevi", _t("Safevî şehzadesi"), { age: 24, robe: "#1f5a6a", trim: "#e3
 kisi("kboyar", _t("Rus boyarı"), { age: 50, skin: "#ecc8ac", robe: "#6a2a2a", trim: "#b8925a", hat: "kulah", cap: "#4a3020", beard: "#a8763e", beardLen: 1 });
 kisi("kerdel", _t("Erdelli bey"), { age: 38, skin: "#e8c4a8", robe: "#3a4a6a", trim: "#d0b070", hat: "takke", cap: "#6a1f2b", beard: "#5a3a20", beardLen: 0.2, mustache: true });
 kisi("kmaden", _t("Maden emini"), { age: 48, skin: "#c08a64", robe: "#4a4640", trim: "#8a8070", hat: "sarik", beard: "#4a4038" });
-kisi("kzahire", _t("Zahire nazırı"), { age: 53, robe: "#7a5a2a", hat: "sarik", beard: "#8a7a62" });
-kisi("knuzul", _t("Nüzul emini"), { age: 45, skin: "#c99064", robe: "#5a5a3a", hat: "sarik", beard: "#3a2a1a", beardLen: 0.5 });
+kisi("kzahire", _t("Erzak ağası"), { age: 53, robe: "#7a5a2a", hat: "sarik", beard: "#8a7a62" });
+kisi("knuzul", _t("Erzak emini"), { age: 45, skin: "#c99064", robe: "#5a5a3a", hat: "sarik", beard: "#3a2a1a", beardLen: 0.5 });
 kisi("kharita", _t("Haritacı"), { age: 37, robe: "#2f5a62", hat: "takke", beard: "#2a1a10", beardLen: 0.4 });
 kisi("kkerem", _t("Kerem Bey"), { age: 26, skin: "#c08a64", robe: "#7a3a22", trim: "#d8b060", inner: "#e6d2a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#2a1a10", beardLen: 0.25 });
 kisi("ktuccar", _t("Tüccar"), { age: 46, robe: "#5a2a4a", hat: "sarik", beard: "#3a2a1a", beardLen: 0.5 });
@@ -31,7 +31,7 @@ kisi("kulak", _t("Ulak"), { age: 27, skin: "#c98e68", robe: "#6a4a22", hat: "kul
 kisi("ksair", _t("Şair"), { age: 40, robe: "#5a3a6a", hat: "sarik", beard: "#3a2a1a", beardLen: 0.5 });
 kisi("klonca", _t("Lonca kethüdası"), { age: 56, skin: "#c99064", robe: "#6a4a2a", hat: "sarik", beard: "#a89a86", beardLen: 0.7 });
 kisi("kgumruk", _t("Gümrük emini"), { age: 50, robe: "#3a4a5a", hat: "sarik", beard: "#4a3a2a", beardLen: 0.5 });
-kisi("ksuyolu", _t("Suyolu nazırı"), { age: 55, robe: "#2a5a6a", hat: "sarik", beard: "#9a9080" });
+kisi("ksuyolu", _t("Su yolları ağası"), { age: 55, robe: "#2a5a6a", hat: "sarik", beard: "#9a9080" });
 kisi("kcerrah", _t("Cerrahbaşı"), { age: 49, robe: "#5a2a3a", hat: "orfi", beard: "#4a3a2a", beardLen: 0.6 });
 kisi("kakinci", _t("Akıncı beyi"), { age: 34, skin: "#c48a62", robe: "#3a4a2a", hat: "kulah", cap: "#7a1f2b", mustache: true, beard: "#1a1410", beardLen: 0.2 });
 kisi("kboluk", _t("Elebaşı"), { age: 33, skin: "#c08a64", robe: "#4a2a22", trim: "#7a6a4a", hat: "sarik", beard: "#1a1410", beardLen: 0.4, mustache: true });
@@ -48,7 +48,7 @@ const K = {
   beylerbeyi: () => [["SADR"], [["SADR", _t("Üçü de iş görür. Hangisi sana sadık, onu sen bilirsin.")]]],
   arzuhal: () => [["kihtiyar", "SADR"], [["kihtiyar", _t("On gün yürüdük, padişahım. Kapını kapatma bize.")]]],
   mufettis: () => [["kmufettis"], [["kmufettis", _t("Gördüğümü yazdım, padişahım.")]]],
-  asivali: () => [["SADR", "kdefter"], [["SADR", _t("Bugün akçeyi keser, yarın yolu.")], ["kdefter", _t("O irsaliye olmadan ulufe çıkmaz.")]]],
+  asivali: () => [["SADR", "kdefter"], [["SADR", _t("Bugün akçeyi keser, yarın yolu.")], ["kdefter", _t("O altın gelmeden ulufe çıkmaz.")]]],
   halk: () => [["kihtiyar", "kdul"], [["kihtiyar", _t("Dedem senin dedeni böyle görmüştü, padişahım.")]]],
   muhacir: () => [["kdefter"], []],
   sarraf: () => [["ksarraf", "kdefter"], [["ksarraf", _t("Biz bekleriz, padişahım; faiz beklemez.")], ["kdefter", _t("Tekel verirsek bir daha geri alamayız.")]]],

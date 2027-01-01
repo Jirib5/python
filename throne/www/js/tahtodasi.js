@@ -22,8 +22,8 @@ export const SPOTS = [
   { id: "court", x: 84, y: 286, w: 98, h: 266, n: () => _t("Divan kapısı"), s: () => _t("Kubbealtı'na geç") },
   { id: "harem", x: 818, y: 286, w: 98, h: 266, n: () => _t("Harem kapısı"), s: () => _t("Valide, Haseki, şehzadeler") },
   { id: "imar", x: 208, y: 100, w: 122, h: 376, n: () => _t("Pencere"), s: () => _t("Şehirlere bak: İmar Dairesi") },
-  { id: "chron", x: 670, y: 100, w: 118, h: 376, n: () => _t("Vakayiname"), s: () => _t("Saltanatın kaydı") },
-  { id: "halk", x: 204, y: 490, w: 116, h: 86, n: () => _t("Arzuhal rahlesi"), s: () => _t("Halkın dilekçeleri") },
+  { id: "chron", x: 670, y: 100, w: 118, h: 376, n: () => _t("Tarih defteri"), s: () => _t("Saltanatın kaydı") },
+  { id: "halk", x: 204, y: 490, w: 116, h: 86, n: () => _t("Dilekçe rahlesi"), s: () => _t("Halkın dilekçeleri") },
   { id: "finance", x: 680, y: 464, w: 112, h: 110, n: () => _t("Hazine sandığı"), s: () => _t("Gelir ve gider") },
   { id: "dolap", x: 774, y: 428, w: 64, h: 124, n: () => _t("Kütahya dolabı"), s: () => _t("Çözdüğün eski sırlar"), ok: g => !!(g.court && g.court.sirlar) },
   { id: "tunc", x: 160, y: 392, w: 62, h: 162, n: () => _t("Tunç baş"), s: () => _t("Haliç'in dibinden çıktı"), ok: g => !!(g.court && g.court.batik && g.court.batik.bas) },
@@ -62,7 +62,7 @@ function showInfo() {
   const top = Object.entries(tr).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, v]) => `${esc(TRN[n] ? TRN[n]() : n)} ${Math.round(v)}`).join(" · ");
   const box = $("rwt-info"); box.hidden = false; T.info = true;
   box.innerHTML = `<b>${esc(k.ruler[0])}</b><small>${esc(_t`${age} yaşında`)} · ${esc(reignStr(g))}</small>
-  <p>${esc(_t("Öne çıkan yönleri"))}: ${top || "—"}</p><p>${esc(_t("Şan"))} ${Math.round(k.pres || 0)} · ${esc(_t("Nizam"))} ${Math.round(C.nizam || 0)} · ${esc(_t("Huzursuzluk"))} ${Math.round((k.unrest || 0) * 100)}</p>
+  <p>${esc(_t("Öne çıkan yönleri"))}: ${top || "—"}</p><p>${esc(_t("Şan"))} ${Math.round(k.pres || 0)} · ${esc(_t("Düzen"))} ${Math.round(C.nizam || 0)} · ${esc(_t("Huzursuzluk"))} ${Math.round((k.unrest || 0) * 100)}</p>
   <button type="button" class="b s" data-rwt="x">${esc(_t("Kapat"))}</button>`;
 }
 const TRN = { zeka: () => _t("Zekâ"), gozlem: () => _t("Gözlem"), sabir: () => _t("Sabır"), kuvvet: () => _t("Kuvvet"), dayaniklilik: () => _t("Dayanıklılık"), binicilik: () => _t("Binicilik"), cesaret: () => _t("Cesaret"), sosyal: () => _t("Sohbet becerisi"), ikna: () => _t("İkna"), siyasi: () => _t("Siyaset") };

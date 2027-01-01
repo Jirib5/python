@@ -9,10 +9,10 @@ import { defineQuest, takeQuest, questTaken } from "./gorevler.js";
 
 // p: [boylam, enlem] çokgeni; l: yazının yeri. Hepsi 1566'da Osmanlı sarayında bilinen adlarla.
 export const FOG = [
-  { id: "sudan", n: _t("Bilâdü's-Sûdan"), l: [8, 12.5],
+  { id: "sudan", n: _t("Sudan"), l: [8, 12.5],
     hint: _t("Mısır'dan güneye inen kervanları bilen biri anlatabilir. Avluda sandık açan bir tüccar gibi."),
     p: [[-14, 18.2], [-8, 17.6], [0, 18.6], [10, 19.2], [20, 19.4], [28.3, 17.5], [29.4, 12], [28, 7], [-14, 7]] },
-  { id: "rub", n: _t("Rub'ü'l-Hâlî"), l: [50.2, 19.6],
+  { id: "rub", n: _t("Rub'ul Hali"), l: [50.2, 19.6],
     hint: _t("Hacca gitmiş bir âlim Arabistan'ın içini bilir."),
     p: [[43.6, 20.4], [45.5, 22.6], [48.5, 23.4], [52, 23.2], [55.4, 22.6], [55.6, 20], [53.5, 17.6], [50, 17], [46.5, 17.2], [44, 18]] },
   { id: "hind", n: _t("Sind ve Hind"), l: [64.6, 24.5],
@@ -79,21 +79,21 @@ sceneExtras.push((sc, place) => {
     return { text: _t("🗺 Hocaya Arabistan'ın içini sor (30 dk)"), disabled: !!why, reason: why || _t("Hoca Sinan Efendi gençliğinde hacca gitmiş."),
       fn: async () => {
         const r = await RUN(sc, _t("Hocanı dinliyorsun"), { zeka: .3, siyasi: .1, gozlem: .1 });
-        sc.after(learn("rub", _t("Hoca Sinan Efendi haritayı önüne açıyor: \"Gençken hacca gittim, oğlum. Şam'dan yola çıkan kervan kırk gün çölde yürür, sonra Medine'ye varır. Ben oradan öteye geçmedim ama çölde yaşayan bedeviler bana anlattı.\"\n\nParmağıyla gösteriyor: \"Medine'nin doğusu Necd: kuyuların başında yaşayan aşiretler. Daha güneyi ise Rub'ü'l-Hâlî, yani Boş Çeyrek. Orada kum tepeleri rüzgârla yer değiştirir; su yoktur, kuş bile uçmaz.\"\n\nGülümsüyor: \"Haritacılar orayı boş bırakmış. Bilerek boş bırakmak ayıp değil; bilmeden boş bırakmak ayıp.\"")), r);
+        sc.after(learn("rub", _t("Hoca Sinan Efendi haritayı önüne açıyor: \"Gençken hacca gittim, oğlum. Şam'dan yola çıkan kervan kırk gün çölde yürür, sonra Medine'ye varır. Ben oradan öteye geçmedim ama çölde yaşayan bedeviler bana anlattı.\"\n\nParmağıyla gösteriyor: \"Medine'nin doğusu Necd: kuyuların başında yaşayan aşiretler. Daha güneyi ise Rub'ul Hali, yani Boş Çeyrek. Orada kum tepeleri rüzgârla yer değiştirir; su yoktur, kuş bile uçmaz.\"\n\nGülümsüyor: \"Haritacılar orayı boş bırakmış. Bilerek boş bırakmak ayıp değil; bilmeden boş bırakmak ayıp.\"")), r);
       } };
   }
   if (place === "kutuphane" && open("hind")) {
-    return { text: _t("🗺 Seydi Ali Reis'in kitabını oku (30 dk)"), reason: _t("Mir'âtü'l-Memâlik: Hint denizinden dönen kaptanın yolculuğu."),
+    return { text: _t("🗺 Seydi Ali Reis'in kitabını oku (30 dk)"), reason: _t("Ülkelerin Aynası: Hint denizinden dönen kaptanın yolculuğu."),
       fn: async () => {
-        const r = await RUN(sc, _t("Mir'âtü'l-Memâlik'i okuyorsun"), { zeka: .3, siyasi: .2, cesaret: .1 });
+        const r = await RUN(sc, _t("Ülkelerin Aynası'nı okuyorsun"), { zeka: .3, siyasi: .2, cesaret: .1 });
         sc.after(learn("hind", _t("Seydi Ali Reis, Hint denizindeki donanmanın kaptanıymış. Fırtına gemilerini Gucerat kıyısına atmış. Geri dönemeyince karadan yola çıkmış: Lahor, Delhi'de Hümayun Şah'ın sarayı, Kâbil, Semerkand, Buhara, Meşhed, Kazvin, Bağdat... Üç yıl sonra İstanbul'a varmış.\n\nSind'in ırmaklarını, Hind'in fillerini anlatıyor. Sayfaların kenarına kendi notlarını düşüyorsun.")), r);
       } };
   }
   if (place === "gozlemevi" && open("turan")) {
-    return { text: _t("🗺 Uluğ Bey'in zîcinde şehir cetvelini çöz (30 dk)"), reason: _t("Semerkand'ın müneccim hükümdarı şehirlerin yerini yazmış."),
+    return { text: _t("🗺 Uluğ Bey'in yıldız kitabında şehir cetvelini çöz (30 dk)"), reason: _t("Semerkand'ın müneccim hükümdarı şehirlerin yerini yazmış."),
       fn: async () => {
-        const r = await RUN(sc, _t("Zîcin cetvelini çözüyorsun"), { zeka: .4, sabir: .2 });
-        sc.after(learn("turan", _t("Müneccimin defterinin arasında Uluğ Bey'in zîcinden bir cetvel çıkıyor: Semerkand, Buhara, Hârezm, Taşkent, Fergana... Her şehrin yanında iki sayı: güneşin öğle yüksekliği ve doğu-batı uzaklığı.\n\nSayıları tek tek haritaya taşıyorsun. Ceyhun ile Seyhun'un arası, Özbek hanlarının memleketi, kâğıtta yerini buluyor.")), r);
+        const r = await RUN(sc, _t("Yıldız cetvelini çözüyorsun"), { zeka: .4, sabir: .2 });
+        sc.after(learn("turan", _t("Müneccimin defterinin arasında Uluğ Bey'in yıldız kitabından bir cetvel çıkıyor: Semerkand, Buhara, Hârezm, Taşkent, Fergana... Her şehrin yanında iki sayı: güneşin öğle yüksekliği ve doğu-batı uzaklığı.\n\nSayıları tek tek haritaya taşıyorsun. Ceyhun ile Seyhun'un arası, Özbek hanlarının memleketi, kâğıtta yerini buluyor.")), r);
       } };
   }
   if (place === "baba" && open("sibir")) {

@@ -11,7 +11,7 @@ const q = s => document.querySelector("#m-body " + s);
 // düğmenin adı ve bedeli: bedel ya .bd içindedir ya da yazının sonundaki sayıdır
 const oku = b => { const k = b.cloneNode(true); let p = ""; k.querySelectorAll(".bd").forEach(x => { p = x.textContent.trim(); x.remove(); }); let t = k.textContent.replace(/[^\p{L}\p{N}\s'’.,-]/gu, "").replace(/\s+/g, " ").trim(); const m = t.match(/\s*(\d[\d.,]*)$/); if (m) { p = p || m[1]; t = t.slice(0, m.index); } return [t, p, parseFloat(p.replace(/\./g, "").replace(",", ".")) || 0]; };
 // her öğüt: [koşul, söz, basılacak düğme]. İlk uyan ve düğmesi açık olan söylenir; düğmesiz olan son sözdür.
-const AD = { finance: () => _t("Hazine ve devlet idaresi"), halk: () => _t("Halk ve adalet"), ocak: () => _t("Ocak ve ulema"), tech: () => _t("Ordu ve donanma"), rels: () => _t("Dış ilişkiler"), harem: () => _t("Harem ve hanedan"), fleet: () => _t("Tersâne-i Amire"), hassa: () => _t("Hassa Mimarları"), eyalet: () => _t("Eyaletler") };
+const AD = { finance: () => _t("Hazine ve devlet idaresi"), halk: () => _t("Halk ve adalet"), ocak: () => _t("Ocak ve ulema"), tech: () => _t("Ordu ve donanma"), rels: () => _t("Dış ilişkiler"), harem: () => _t("Harem ve hanedan"), fleet: () => _t("Tersane"), hassa: () => _t("Hassa Mimarları"), eyalet: () => _t("Eyaletler") };
 const O = {
   finance: (g, C, k) => [
     [C.debt > 0 && k.gold > 60, _t("Borç faiz yiyor. Kapatalım."), '[data-fin="repay"]'],

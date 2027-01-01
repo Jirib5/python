@@ -86,7 +86,7 @@ const YAPI = {
     yan(yanX(0, 126), 0, 44, 32, c => { tasYuz(c, 44, 32, { toh: 9, renk: "#d3c39a" }); pen(c, 22, -10, 7, 11); }); kirma(0, 0, 126, 44, 32, 20, "kiremit", { s: 7, b: 4.2 }); baca(100, 28, 42, 8);
     on(-9, -4, c => { oval(c, "rgba(22,20,44,.22)", 5, 0.4, 13, 2.4); for (let i = 0; i < 26; i++) cizgi(c, i % 3 ? "#d8b056" : "#a87f34", 0.9, [-6 + rs(i * 3) * 18, -rs(i * 7) * 9], [-8 + rs(i * 3) * 22, -rs(i * 7) * 9 - 2.4]); });
   },
-  sifahane(c) {   // küçük darüşşifa: ortada büyük kubbe, iki yanda oda
+  sifahane(c) {   // küçük şifahane: ortada büyük kubbe, iki yanda oda
     golge(0, 0, 92, 34, 20); duvar(0, 0, 92, 34, 21, c => { cini(c, 0, -20, 92, 4, 3, 0, 2); kapi(c, 46, 0, 10, 15, { acik: 1 }); for (const x of [10, 26, 66, 82]) pen(c, x, -5, 5.6, 9); }, c => pen(c, 17, -5, 5.6, 9), { toh: 7, renk: "#e4dfc6" }); ust(-1, -1, 94, 36, 21); kubbe(16, 17, 21, 11, { kasnak: 3, al: 0.3 }); kubbe(76, 17, 21, 11, { kasnak: 3, al: 0.3 }); kubbe(46, 17, 21, 15, { kasnak: 5, al: 0.34 });
   },
 };

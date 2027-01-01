@@ -32,7 +32,7 @@ const active = (g, d) => { const h = g.court && g.court.hr; return h && h.duzen 
 function meclisScene(g, foe) {
   const hr = H(g), to = monthIdx(g) + 10;
   return { bg: "sefer", t: _t("Savaş meclisi"), ...kis(g, "savas"),
-    x: _t`Otağ-ı hümayunda savaş meclisi toplandı. ${CNs(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
+    x: _t`Padişahın otağında savaş meclisi toplandı. ${CNs(foe)} ordusu karşıda. Serdarlar haritanın başında: kimi meydan muharebesi, kimi önce kaleleri düşürmeyi, kimi akıncıları ileri salmayı istiyor. Son söz senin.`,
     ch: [
       { t: _t("Hilal düzeni: meydan muharebesi ara"), main: true, fx: g => { hr.duzen = "hilal"; hr.duzenTo = to; grow(g, "cesaret", 0.4); return _t("Sağ ve sol kollar ileri, merkezde yeniçeriler ve toplar. Düşman ortaya çekilirse kanatlar kapanacak."); } },
       { t: _t("Önce kaleler: kuşatmaya ağırlık ver"), fx: g => { hr.duzen = "kale"; hr.duzenTo = to; grow(g, "sabir", 0.4); return _t("Toplar öne alındı, lağımcılar ve humbaracılar kalelerin önüne gönderildi. Yavaş ama sağlam."); } },
@@ -46,9 +46,9 @@ function serhadScene(g) {
   const own = PIDS.filter(p => g.owner[p] === "osm" && !PROV[p].cap && (g.fort[p] || 0) < 4 && border(p));
   const p = own.length ? pick(own) : null; if (!p) return null;
   return { bg: "divan", t: _t`Serhad: ${PROV[p].name}`, ...kis(g, "serhad"), nes: "harita",
-    x: _t`${PROV[p].name} dizdarından arz geldi: surlar yıpranmış, azaplar ve martoloslar üç aydır ulufe alamamış. Sınırın öbür yanında düşman kalelerini onarıyormuş.`,
+    x: _t`${PROV[p].name} dizdarından haber geldi: surlar yıpranmış, azaplar ve martoloslar üç aydır ulufe alamamış. Sınırın öbür yanında düşman kalelerini onarıyormuş.`,
     ch: [
-      { t: _t("Kaleyi tahkim et, ulufeleri öde"), cost: 12, main: true, fx: g => { g.fort[p] = (g.fort[p] || 0) + 1; adlMod(g, "asker", 2); logEv(g, _t`${PROV[p].name} kalesi onarıldı`, _t("Serhad kalesinin surları yükseltildi."), "olay", ["osm"]); return _t("Mimarlar ve taşçılar yola çıktı. Bir yıl içinde surlar bir kat yükselecek; dizdar padişaha dua ediyor."); } },
+      { t: _t("Kaleyi güçlendir, ulufeleri öde"), cost: 12, main: true, fx: g => { g.fort[p] = (g.fort[p] || 0) + 1; adlMod(g, "asker", 2); logEv(g, _t`${PROV[p].name} kalesi onarıldı`, _t("Serhad kalesinin surları yükseltildi."), "olay", ["osm"]); return _t("Mimarlar ve taşçılar yola çıktı. Bir yıl içinde surlar bir kat yükselecek; dizdar padişaha dua ediyor."); } },
       { t: _t("Yalnız ulufeleri öde"), cost: 4, fx: g => { adlMod(g, "asker", 1); return _t("Ulufeler ödendi; martoloslar kalede kaldı. Surlar ise bir kış daha böyle dayanacak."); } },
       { t: _t("Sınır beyleri kendi başının çaresine baksın"), fx: g => { adlMod(g, "asker", -3); if (roll(0.3)) { g.fort[p] = Math.max(0, (g.fort[p] || 0) - 1); return _t("Martolosların yarısı kaleyi bırakıp gitti. Bir yağmurlu gece surun bir köşesi çöktü."); } return _t("Dizdar sesini kesti. Serhad halkı İstanbul'un kendilerini unuttuğunu söylüyor."); } },
     ] };
@@ -88,10 +88,10 @@ function madenScene(g) {
 // ---------- İstanbul'un iaşesi: ambar azalınca
 function iaseScene(g) {
   const v = sira(g, "iase", IASE.length + 1); if (v) return IASE[v - 1](g);
-  return { bg: "sehir", t: _t("İstanbul'un iaşesi"), ...kis(g, "iase"), nes: "ekmek",
-    x: _t("Kapan hanlarında buğday azaldı; fırınların önünde kuyruklar uzuyor. İstanbul kalabalık bir şehirdir ve aç kaldığında sabrı kısadır. Zahire nazırı üç yol gösteriyor."),
+  return { bg: "sehir", t: _t("İstanbul'un yiyeceği"), ...kis(g, "iase"), nes: "ekmek",
+    x: _t("Kapan hanlarında buğday azaldı; fırınların önünde kuyruklar uzuyor. İstanbul kalabalık bir şehirdir ve aç kaldığında sabrı kısadır. Erzak ağası üç yol gösteriyor."),
     ch: [
-      { t: _t("Rumeli'den mîrî fiyatla zahire topla"), main: true, fx: g => { const M = g.court.mev; if (M) M.ambar = (M.ambar || 0) + 4; adlMod(g, "reaya", -3); fx.unrest(g, -0.02); return _t("Rumeli köylerinden ucuz fiyatla buğday toplandı. İstanbul doydu; Rumeli köylüsü ise bu kışı dar geçirecek."); } },
+      { t: _t("Rumeli'den devletin fiyatıyla zahire topla"), main: true, fx: g => { const M = g.court.mev; if (M) M.ambar = (M.ambar || 0) + 4; adlMod(g, "reaya", -3); fx.unrest(g, -0.02); return _t("Rumeli köylerinden ucuz fiyatla buğday toplandı. İstanbul doydu; Rumeli köylüsü ise bu kışı dar geçirecek."); } },
       { t: _t("Mısır'dan gemilerle buğday getirt"), cost: 9, fx: g => { const M = g.court.mev; if (M) M.ambar = (M.ambar || 0) + 5; fx.unrest(g, -0.03); return _t("Mısır gemileri Unkapanı'na yanaştı. Ekmeğin narhı yerinde kaldı."); } },
       { t: _t("Fiyatlar kendiliğinden düzelsin"), fx: g => { fx.unrest(g, 0.04); adlMod(g, "reaya", -4); adlMod(g, "esnaf", 2); return _t("Ekmek pahalandı. Mahallelerde \"saray tok, biz açız\" deniyor."); } },
     ] };
@@ -117,14 +117,14 @@ export function harpMonth(g, R) {
   if (now >= hr.sigAt) { hr.sigAt = now + 48 + Math.floor(Math.random() * 30); const s = sigScene(g); if (s) { R.events.push({ court: s }); return; } }
 }
 
-const DRAG = { rum: [_t("Fenerli bir Rum"), _t("Avrupa dillerini bilir; ilişkileri yavaşça ısıtır.")], donme: [_t("Venedikli bir mühtedi"), _t("Frenk saraylarını içeriden bilir; ilişkileri hızla ısıtır ama kesesi açıktır.")], saray: [_t("Enderun yetiştirmesi"), _t("Sadakati tam; ulema güvenir, Frenkler biraz soğuk bulur.")] };
+const DRAG = { rum: [_t("Fenerli bir Rum"), _t("Avrupa dillerini bilir; ilişkileri yavaşça ısıtır.")], donme: [_t("Din değiştirmiş bir Venedikli"), _t("Frenk saraylarını içeriden bilir; ilişkileri hızla ısıtır ama kesesi açıktır.")], saray: [_t("Enderun yetiştirmesi"), _t("Sadakati tam; ulema güvenir, Frenkler biraz soğuk bulur.")] };
 export function harpAct(g, kind, id) {
   const hr = ensureHr(g), now = monthIdx(g);
   if (kind === "tatar") { const k = g.c.kir; if (!k || !k.alive) return { err: _t("Kırım Hanlığı ayakta değil.") }; if (!g.c.osm.wars.length) return { err: _t("Savaşta değilsin; han atlılarını boşuna yollamaz.") }; if (now - hr.tatarAt < 12) return { err: _t("Han bu yıl atlılarını zaten yolladı.") };
     const cost = scaledCost(g, 8); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") }; g.c.osm.gold -= cost; hr.tatarAt = now; hr.tatar = now + 4; fx.mor(g, 0.04); fx.rel(g, "kir", 3);
     logEv(g, _t("Kırım atlıları sefere katıldı"), _t("Han, padişahın çağrısıyla atlılarını yolladı."), "savas", ["osm", "kir"]);
     return { text: _t("Han'a samur kürk, kılıç ve kese yollandı. Bir ay içinde Tatar atlıları ordunun kanatlarında olacak; dört ay boyunca savaşta yanında.") }; }
-  if (kind === "drag") { if (now - hr.dragAt < 12) return { err: _t("Baş tercüman yeni atandı.") }; const k = Object.keys(DRAG), i = k.indexOf(hr.drag); hr.drag = k[(i + 1) % k.length]; hr.dragAt = now; return { text: _t`Divan-ı Hümayun tercümanı artık ${DRAG[hr.drag][0]}. ${DRAG[hr.drag][1]}` }; }
+  if (kind === "drag") { if (now - hr.dragAt < 12) return { err: _t("Baş tercüman yeni atandı.") }; const k = Object.keys(DRAG), i = k.indexOf(hr.drag); hr.drag = k[(i + 1) % k.length]; hr.dragAt = now; return { text: _t`Divan tercümanı artık ${DRAG[hr.drag][0]}. ${DRAG[hr.drag][1]}` }; }
   return { err: "?" };
 }
 

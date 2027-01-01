@@ -25,7 +25,7 @@ const yapi = g => { const W = g.court.pad && g.court.pad.work; if (W && W.length
 // [ihsan işi, ihsan sözü, gazap işi, gazap sözü]
 const ISI = {
   divan: [g => fx.allSad(g, 4), () => _t("Paşalar etek öptü."), g => { C100(g, "rusvet", -4); fx.allSad(g, -4); }, () => _t("Paşaların rengi attı. Rüşvet azaldı.")],
-  hazine: [g => { C100(g, "rusvet", -2); C100(g, "nizam", 1); }, () => _t("Kâtipler defteri iki kez saydı."), g => { g.c.osm.gold += Math.round(scaledCost(g, 4)); C100(g, "nizam", -2); }, () => _t("Zimmet geri geldi. Kâtipler korktu.")],
+  hazine: [g => { C100(g, "rusvet", -2); C100(g, "nizam", 1); }, () => _t("Kâtipler defteri iki kez saydı."), g => { g.c.osm.gold += Math.round(scaledCost(g, 4)); C100(g, "nizam", -2); }, () => _t("Çalınan para geri geldi. Kâtipler korktu.")],
   harem: [g => huzur(g, 8), () => _t("Harem o gece saz dinledi."), g => { C100(g, "plot", -8); huzur(g, -8); }, () => _t("Fısıltı kesildi. Harem sustu.")],
   ocak: [g => { C100(g, "disiplin", 3); adl(g, "asker", 4); }, () => _t("Ocak hep bir ağızdan çok yaşa diye gürledi."), g => { C100(g, "disiplin", 6); adl(g, "asker", -6); }, () => _t("Saflar düzeldi. Bakışlar sertleşti.")],
   tersane: [g => filo(g, 0.1), () => _t("Leventler türkü tutturdu."), g => { C100(g, "rusvet", -3); filo(g, -0.05); }, () => _t("Çalınan keresteler geri geldi.")],

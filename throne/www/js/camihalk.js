@@ -34,7 +34,7 @@ export const CAMI_TALK = [
 ];
 const TALEBE_TALK = [
   [[_t("Yolcu namazı kısaltır."), _t("Yol ne kadar uzunsa?")], [_t("Kitapta üç günlük yol yazıyor."), _t("Yaya mı, atlı mı?")]],
-  [[_t("Sabahları sarf ve nahiv."), _t("Öğleden sonra mantık!")], [_t("Bilemeyen yemeği kaçırır."), _t("Dün akşam aç yattı!")]],
+  [[_t("Sabahları Arapça dil bilgisi."), _t("Öğleden sonra mantık!")], [_t("Bilemeyen yemeği kaçırır."), _t("Dün akşam aç yattı!")]],
   [[_t("Süleymaniye'de okumak isterim."), _t("Sonra kadı olacakmış!")]],
 ];
 const T1 = { robe: "#4a5a3a", hat: "sarik", beard: null, biyik: null, genc: true, seed: 3, skin: "#d8a47c" }, T2 = { robe: "#5a3f5a", hat: "sarik", beard: "#3a2414", beardLen: 0.12, seed: 8, skin: "#c98f63" }, T3 = { robe: "#6a5a3a", hat: "takke", hatColor: "#e8dcc0", beard: null, biyik: null, genc: true, seed: 12, skin: "#dcae88" };

@@ -31,7 +31,7 @@ const GOALS = {
   hazine: { ic: "💰", need: (b, g) => b.gold < income(g, "osm") * 6 ? 14 : 4, mk: (b, g) => Math.max(Math.round(b.gold * 1.8), b.gold + scaledCost(g, 60)), t: v => _t`Hazinede en az ${v} bin altın olsun`, ok: (m, v) => m.gold >= v, cur: m => m.gold },
   fetih: { ic: "🏰", need: () => 9, mk: b => b.cities + 3, t: v => _t`Devlete üç şehir kat (${v} şehir)`, ok: (m, v) => m.cities >= v, cur: m => m.cities },
   adalet: { ic: "⚖", need: b => 70 - b.adl, mk: b => clamp(Math.max(70, b.adl + 12), 0, 90), t: v => _t`Adalet en az ${v} olsun`, ok: (m, v) => m.adl >= v, cur: m => m.adl },
-  nizam: { ic: "📜", need: b => 70 - b.niz, mk: b => clamp(Math.max(70, b.niz + 10), 0, 90), t: v => _t`Devlet nizamı en az ${v} olsun`, ok: (m, v) => m.niz >= v, cur: m => m.niz },
+  nizam: { ic: "📜", need: b => 70 - b.niz, mk: b => clamp(Math.max(70, b.niz + 10), 0, 90), t: v => _t`Devlet düzeni en az ${v} olsun`, ok: (m, v) => m.niz >= v, cur: m => m.niz },
   ocak: { ic: "🛡", need: b => 72 - b.dis, mk: b => clamp(Math.max(72, b.dis + 10), 0, 92), t: v => _t`Ocağın disiplini en az ${v} olsun`, ok: (m, v) => m.dis >= v, cur: m => m.dis },
   celali: { ic: "🔥", need: b => b.cel >= 15 ? b.cel : -99, mk: () => 3, t: () => _t("Anadolu'yu celalilerden temizle"), ok: (m, v) => m.cel <= v, cur: m => m.cel },
   imar: { ic: "🕌", need: () => 7, mk: b => b.proj + 2, t: () => _t("Hassa Mimarları'na iki büyük eser yaptır"), ok: (m, v) => m.proj >= v, cur: m => m.proj },
@@ -77,7 +77,7 @@ export function kurumlar(g) { const m = measure(g); return Object.keys(KURUM).ma
 function bilancoScene(g, a, b) {
   const D = [
     ["gold", _t("Hazine"), b.gold - a.gold, Math.max(1, income(g, "osm")) * 3],
-    ["niz", _t("Nizam"), b.niz - a.niz, 6], ["adl", _t("Adalet"), b.adl - a.adl, 6], ["unr", _t("Huzursuzluk"), b.unr - a.unr, 4],
+    ["niz", _t("Düzen"), b.niz - a.niz, 6], ["adl", _t("Adalet"), b.adl - a.adl, 6], ["unr", _t("Huzursuzluk"), b.unr - a.unr, 4],
     ["cities", _t("Şehirler"), b.cities - a.cities, 1], ["army", _t("Ordu"), b.army - a.army, 15000], ["fleet", _t("Donanma"), b.fleet - a.fleet, 15],
     ["dis", _t("Ocağın disiplini"), b.dis - a.dis, 6], ["duz", _t("Eyaletlerin düzeni"), b.duz - a.duz, 6], ["cel", _t("Celali gücü"), b.cel - a.cel, 6],
   ].map(x => [x[0], x[1], x[0] === "army" ? Math.round(x[2] / 100) * 100 : Math.round(x[2]), x[3]]).filter(x => x[2]).sort((x, y) => Math.abs(y[2]) / y[3] - Math.abs(x[2]) / x[3]).slice(0, 3);
@@ -129,7 +129,7 @@ export function ahdEpilogue(g) {
   const A = C.ahd, out = [];
   if (A && A.culus === C.culus && A.goals.length) {
     const ok = A.goals.filter(x => x.ok), no = A.goals.filter(x => !x.ok);
-    out.push(no.length === 0 ? (A.all ? _t("Cülusta üç ahit etti ve üçünü de tuttu. Vakanüvisler onu \"sözünün eri\" diye andı.") : _t("Cülusta ettiği iki ahdi de tuttu.")) + " " + ok.map(x => GOALS[x.id].t(x.v)).join("; ") + "."
+    out.push(no.length === 0 ? (A.all ? _t("Cülusta üç ahit etti ve üçünü de tuttu. Tarihçiler onu \"sözünün eri\" diye andı.") : _t("Cülusta ettiği iki ahdi de tuttu.")) + " " + ok.map(x => GOALS[x.id].t(x.v)).join("; ") + "."
       : ok.length ? _t`Cülusta ettiği ahitlerden ${ok.length} tanesini tuttu (${ok.map(x => GOALS[x.id].t(x.v)).join("; ")}); tutamadığı: ${no.map(x => GOALS[x.id].t(x.v)).join("; ")}.`
       : _t`Cülusta ettiği ahitlerin hiçbirini tutamadı: ${no.map(x => GOALS[x.id].t(x.v)).join("; ")}.` + (A.all ? " " + _t("Üçüne birden söz vermişti; meyhanelerde bunu alaya alan şarkılar yakıldı.") : ""));
   }

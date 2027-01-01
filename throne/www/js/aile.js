@@ -192,7 +192,7 @@ export function aileSayfa(g) {
   let alt = "", yer = p ? p.alt : "", o = "", k = p && p.k;
   if (!p) return "";
   if (p.id === "aga") {
-    const K = kiz(g), a = now - K.haber < 3, b = now - K.hed < 6, c = scaledCost(g, 4); o = olc("kalkan", _t("Sadakat"), K.sad) + olc("tac", _t("Nüfuz"), K.nufuz, 1); if (K.vakif) yer += " · " + _t("Haremeyn vakıfları onda");
+    const K = kiz(g), a = now - K.haber < 3, b = now - K.hed < 6, c = scaledCost(g, 4); o = olc("kalkan", _t("Sadakat"), K.sad) + olc("tac", _t("Nüfuz"), K.nufuz, 1); if (K.vakif) yer += " · " + _t("Mekke ve Medine vakıfları onda");
     alt = dug("kizhaber:0", "kulak", _t("Haber al"), { ana: !a, kapali: a && _t("Ağa daha yeni haber getirdi."), not: _t`${3 - now + K.haber} ay sonra` }) + dug("kizhediye:0", "kaftan", _t("Kürk hediye et"), { c: b ? 0 : c, kapali: b ? _t("Ağaya yakın zamanda hediye verildi.") : az(c) && _t("Hazine yetmiyor."), not: _t`${6 - now + K.hed} ay sonra` });
   } else if (!k) {
     const z = Hr.done["z_" + p.id] === now; o = olc("hediye", _t("Gönlü"), p.sev) + olc("tac", _t("Nüfuz"), p.nuf); alt = dug("ziyaret:" + p.id, p.id === "valide" ? "sofra" : "lale", p.id === "valide" ? _t("Şerbet iç") : _t("Bahçede yürü"), { ana: !z, kapali: z && _t("Bu ay zaten ziyaret ettin."), not: _t("Gelecek ay") });

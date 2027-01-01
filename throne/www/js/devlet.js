@@ -3,11 +3,11 @@
 // [id, adı, gelirdeki payı, olağan oran %, açıklama]
 import { _t } from "./i18n.js";
 export const SECTORS = [
-  ["tarim", _t("Tarım (öşür ve resm-i çift)"), 0.34, 10, _t("Köylünün ürününden alınan onda bir. Tımarlı sipahinin geliri de buradan gelir.")],
-  ["ticaret", _t("Çarşı ve dükkanlar (bac)"), 0.15, 4, _t("Pazar ve dükkan vergisi. Muhtesib denetler; narhı o koyar.")],
-  ["zanaat", _t("Esnaf ve loncalar (ihtisab)"), 0.11, 3, _t("Dokumacı, demirci, debbağ… Loncaların ödediği resimler.")],
+  ["tarim", _t("Tarım (öşür ve çift vergisi)"), 0.34, 10, _t("Köylünün ürününden alınan onda bir. Tımarlı sipahinin geliri de buradan gelir.")],
+  ["ticaret", _t("Çarşı ve dükkanlar"), 0.15, 4, _t("Pazar ve dükkan vergisi. Muhtesib denetler; narhı o koyar.")],
+  ["zanaat", _t("Esnaf ve loncalar (ihtisab)"), 0.11, 3, _t("Dokumacı, demirci, derici… Loncaların ödediği resimler.")],
   ["gumruk", _t("Gümrük ve iskeleler"), 0.14, 5, _t("Limanlardan geçen maldan alınan pay. Çok artarsa kaçakçılık başlar.")],
-  ["cizye", _t("Cizye"), 0.16, 8, _t("Gayrimüslim tebaanın baş vergisi. Balkan köylerinin sabrı sınırlıdır.")],
+  ["cizye", _t("Cizye"), 0.16, 8, _t("Gayrimüslim halkın kişi başı vergisi. Balkan köylerinin sabrı sınırlıdır.")],
   ["maden", _t("Madenler ve darphane"), 0.10, 6, _t("Sırp ve Bosna gümüş madenleri, darphane kârı.")],
 ];
 // oran olağanın üstüne çıktıkça bir kısmı kaçar
@@ -16,7 +16,7 @@ export const satTarget = (rate, def) => Math.max(0, Math.min(100, 74 - (rate - d
 
 // imar: [id, adı, fiyat (gelir katı), şartlar, etkiler]
 export const BUILDINGS = [
-  { id: "cami", name: _t("Selâtin camii"), icon: "cami", cost: 22, max: 1, info: _t("Padişah adına cami ve külliye. Huzur ve şan getirir, devlet nizamını yükseltir."), fx: { unrest: -0.012, nizam: 0.04, pres: 0.08 } },
+  { id: "cami", name: _t("Padişah camisi"), icon: "cami", cost: 22, max: 1, info: _t("Padişah adına cami ve külliye. Huzur ve şan getirir, devlet düzenini yükseltir."), fx: { unrest: -0.012, nizam: 0.04, pres: 0.08 } },
   { id: "medrese", name: _t("Medrese"), icon: "medrese", cost: 12, max: 1, info: _t("Kadı ve müderris yetiştirir. Rüşveti azaltır, adaleti güçlendirir."), fx: { rusvet: -0.08, nizam: 0.02 } },
   { id: "imaret", name: _t("İmaret ve aşevi"), icon: "imaret", cost: 9, max: 1, info: _t("Fakire sıcak çorba. Kıtlıkta halkı ayakta tutar."), fx: { unrest: -0.015, tarim: 2 } },
   { id: "kervansaray", name: _t("Kervansaray"), icon: "han", cost: 10, max: 1, info: _t("Kervan yolunda güvenli konak. Şehrin ticaret gelirini artırır."), fx: { inc: 0.22, ticaret: 2 } },

@@ -44,7 +44,7 @@ addKaos({
       adv: [["kazasker", _t("Hünkârım, suret çizmek ulemanın gözünde mekruhtur. Kitaplarda çiçek ve bahçe yeter.")], ["nakkas", _t("Efendim, atalarınızın yüzlerini biz yaşatıyoruz. Fatih Han'ın portresini Frenk ressamı yapmıştı.")]],
       ch: [
         { t: _t("Nakkaşlar çizmeye devam etsin"), main: true, fx: g2 => { ulema(g2, -4); fx.pres(g2, 2); return _t("Padişah vaizi divana çağırttı, uzun uzun dinledi, sonra nakkaşhaneye bir kese altın gönderdi. Portreler sürüyor."); } },
-        { t: _t("Portreler yalnız Has Oda'da kalsın"), fx: g2 => { ulema(g2, 3); return _t("Silsilename Has Oda'nın sandığına kilitlendi. Elçilere artık yalnızca çiçekli sayfalar gösteriliyor."); } },
+        { t: _t("Portreler yalnız Has Oda'da kalsın"), fx: g2 => { ulema(g2, 3); return _t("Soy kitabı Has Oda'nın sandığına kilitlendi. Elçilere artık yalnızca çiçekli sayfalar gösteriliyor."); } },
         { t: _t("Vaizi sürgüne gönder"), fx: g2 => { ulema(g2, -8); nizam(g2, 2); fx.unrest(g2, 0.01, 4); return _t("Vaiz Limni'ye sürüldü. Kürsüler bir süre sustu, ama medresede padişahın adı fısıltıyla anılıyor."); } },
       ],
     }),
@@ -68,11 +68,11 @@ addKaos({
     ok: g => { const P = pad(g); return !!(P.done.selatin || (P.work || []).some(w => w.id === "selatin")); }, once: 1, w: 3,
     sc: g => ({
       bg: "divan", t: _t("Altı minare"), who: ["kazasker", "sultan"],
-      x: _t("Atmeydanı'ndaki selâtin camiine altı minare çiziliyor. Mekke'den haber geldi: Mescid-i Haram'ın minareleri de altıdır. Ulema \"Haremeyn ile yarışılmaz\" diye kürsülerde konuşuyor.") + "\n\n" + _t("Mimarbaşı çizimi bekliyor."),
+      x: _t("At Meydanı'ndaki padişah camisine altı minare çiziliyor. Mekke'den haber geldi: Kâbe'nin çevresindeki minareler de altıdır. Ulema \"Kâbe ile yarışılmaz\" diye kürsülerde konuşuyor.") + "\n\n" + _t("Mimarbaşı çizimi bekliyor."),
       adv: [["kazasker", _t("Padişahım, Allah'ın evinden büyük bir ev olmaz. Ama Kâbe'ye bir minare daha yaptırırsanız iş biter.")]],
       ch: [
-        { t: _t("Mekke'ye yedinci minareyi yaptır"), cost: 12, main: true, fx: g2 => { ulema(g2, 6); fx.pres(g2, 6); return _t("Harem-i Şerif'e yedinci minarenin temeli atıldı. Atmeydanı'nın altı minaresi artık bir hürmetin işareti sayılıyor."); } },
-        { t: _t("Minareleri dörde indir"), fx: g2 => { ulema(g2, 4); fx.pres(g2, -6); return _t("Çizim değişti, cami dört minareyle yükselecek. Ulema memnun; Atmeydanı'nın kahvecileri padişahın geri adımını konuşuyor."); } },
+        { t: _t("Mekke'ye yedinci minareyi yaptır"), cost: 12, main: true, fx: g2 => { ulema(g2, 6); fx.pres(g2, 6); return _t("Kâbe'nin çevresine yedinci minarenin temeli atıldı. At Meydanı'nın altı minaresi artık bir saygının işareti sayılıyor."); } },
+        { t: _t("Minareleri dörde indir"), fx: g2 => { ulema(g2, 4); fx.pres(g2, -6); return _t("Çizim değişti, cami dört minareyle yükselecek. Ulema memnun; At Meydanı'nın kahvecileri padişahın geri adımını konuşuyor."); } },
         { t: _t("Padişahın camiine kimse karışamaz"), fx: g2 => { ulema(g2, -8); fx.pres(g2, 4); nizam(g2, -2); return _t("Altı minare yerinde kaldı. Cuma hutbelerinde dualar biraz daha kısa okunuyor."); } },
       ],
     }),
@@ -83,7 +83,7 @@ addKaos({
     sc: g => ({
       bg: "sehir", t: _t("Büyük kaçgun"), who: ["kazasker", "reisul"],
       x: _t("Celali bölüklerinden kaçan Anadolu köylüleri kafile kafile Üsküdar'a dayandı. Köyler boş, tarlalar ekilmiyor; İstanbul'da ekmek pahalandı, hanlar ve cami avluları dolu.") + "\n\n" + _t("Kadılar soruyor: bu insanlar ne olacak?"),
-      adv: [["kazasker", _t("Kaçan reaya on yıl geçmeden geri döndürülürse kanun böyledir, padişahım.")], ["reisul", _t("Boş köy vergi vermez. Dönenlere bir şey vaat etmek gerek.")]],
+      adv: [["kazasker", _t("Kaçan köylü on yıl geçmeden geri döndürülürse kanun böyledir, padişahım.")], ["reisul", _t("Boş köy vergi vermez. Dönenlere bir şey vaat etmek gerek.")]],
       ch: [
         { t: _t("Dönenlere üç yıl vergi muafiyeti"), cost: 14, main: true, fx: g2 => { adlK(g2, "reaya", 6); tarim(g2, 6); fx.unrest(g2, -0.02); return _t("Muafiyet beratları köy köy okundu. Kafileler yavaş yavaş Anadolu yoluna döndü."); } },
         { t: _t("Kadılara emir: zorla geri gönderilsin"), fx: g2 => { adlK(g2, "reaya", -5); tarim(g2, 3); fx.unrest(g2, 0.02, 6); return _t("Subaşılar kafileleri Üsküdar iskelesinden geri çevirdi. Köye dönenler oldu; dağa çıkıp Celaliye katılanlar da."); } },
@@ -96,7 +96,7 @@ addKaos({
     ok: g => g.y >= 1600 && atWar(g, "osm", "saf"), cd: 48, w: 3,
     sc: g => ({
       bg: "divan", t: _t("Şah'ın barış teklifi"), who: ["elci", "reisul"],
-      x: _t("Şah Abbas'ın elçisi Babüssaade'de: Şah her yıl iki yüz yük ham ipek göndermeye razı, karşılığında eski sınır ve barış istiyor. Sınır boylarında ordular yıllardır yorgun.") + "\n\n" + _t("Divanda kimi paşa ipeği, kimi Tebriz'i istiyor."),
+      x: _t("Şah Abbas'ın elçisi Saadet Kapısı'nda: Şah her yıl iki yüz yük ham ipek göndermeye razı, karşılığında eski sınır ve barış istiyor. Sınır boylarında ordular yıllardır yorgun.") + "\n\n" + _t("Divanda kimi paşa ipeği, kimi Tebriz'i istiyor."),
       adv: [["reisul", _t("İpek Bursa tezgâhlarını doyurur, padişahım. Kılıç ise hazineyi kurutuyor.")]],
       ch: [
         { t: _t("Barışı imzala, ipeği al"), main: true, fx: g2 => { makePeace(g2, "osm", "saf"); fx.gold(g2, 20); ticaret(g2, 6); fx.unrest(g2, -0.02); return _t("Ahdname mühürlendi. İlk ipek kervanı Erzurum yolunda; Bursa'nın tezgâhları yeniden ötmeye başlayacak."); } },
@@ -117,7 +117,7 @@ addKaos({
       ch: [
         { t: _t("Lehistan'a sefer, padişah başta"), need: ["cesaret", 40], fx: g2 => { declare(g2, "osm", "leh"); fx.pres(g2, 10); fx.mor(g2, 0.1);
           if ((g2.court.disiplin ?? 55) < 45 && !ks(g2).done.reform) { ks(g2).done.reform = 1; later(g2, "haile", 14); }
-          return _t("Sancak-ı şerif çıkarıldı; ordu Edirne yolunda. Hotin önünde kış gelmeden kalenin düşmesi gerek."); } },
+          return _t("Kutsal sancak çıkarıldı; ordu Edirne yolunda. Hotin önünde kış gelmeden kalenin düşmesi gerek."); } },
         { t: _t("Kırım hanını Lehistan'a salıver"), cost: 10, fx: g2 => { fx.rel(g2, "kir", 8); fx.rel(g2, "leh", -15); fx.pres(g2, 3); return _t("Tatar akıncıları Podolya'yı yaktı. Kral Kazaklarını bir süre geri çekti."); } },
         { t: _t("Krala sert bir name yaz"), fx: g2 => { fx.pres(g2, -3); fx.unrest(g2, 0.01, 4); return _t("Name gitti, cevap gelmedi. Kazaklar yeniden denizde."); } },
       ],

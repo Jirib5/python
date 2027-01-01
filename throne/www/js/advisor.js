@@ -15,7 +15,7 @@ function tips(G) {
   const k = G.c.osm, C = G.court, out = [];
   const net = income(G, "osm") - upkeep(G, "osm");
   if (net < 0 && k.gold > 0) { const n = Math.max(1, Math.floor(k.gold / -net)); if (n <= 6) out.push(["hazine", "defterdar", _t("Defterdar"), n === 1 ? _t("Hazine bir ay daha zor dayanır, padişahım.") : _t`Hazine ${n} ay daha dayanır, padişahım.`, "endiseli"]); }
-  if (C && C.nizam < 35) out.push(["nizam", C.sadr, null, _t("Nizam sarsılıyor, padişahım. Halk adalet bekliyor."), "endiseli"]);
+  if (C && C.nizam < 35) out.push(["nizam", C.sadr, null, _t("Düzen sarsılıyor, padişahım. Halk adalet bekliyor."), "endiseli"]);
   if (C && C.disiplin < 35) out.push(["ocak", "agha", _t("Yeniçeri ağası"), _t("Kışlada homurtu var, padişahım."), "supheli"]);
   if (k.unrest > 0.25) out.push(["isyan", C && C.sadr, null, _t("Taşrada huzursuzluk büyüyor."), "endiseli"]);
   if (C && C.kaptan && fleetTotal(G, "osm") >= 60 && G.m >= 3 && G.m <= 7 && !(C.pad && C.pad.cruise) && !(k.wars && k.wars.length)) out.push(["donanma", C.kaptan, null, _t("Donanma hazır, emrini bekliyoruz."), "gururlu"]);

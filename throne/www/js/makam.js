@@ -17,7 +17,7 @@ const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export const MK = {
   def: { t: () => _t("Defterdar"), d: () => _t("Hazinenin defterleri onda. Hüneri geliri artırır; dürüst değilse kese kese altın kaybolur.") },
-  nis: { t: () => _t("Nişancı"), d: () => _t("Fermanlara tuğrayı o çeker, kanunnameleri o yazar. Hüneri devlet nizamını her ay biraz düzeltir.") },
+  nis: { t: () => _t("Nişancı"), d: () => _t("Fermanlara tuğrayı o çeker, kanunnameleri o yazar. Hüneri devlet düzenini her ay biraz düzeltir.") },
   kaz: { t: () => _t("Kazasker"), d: () => _t("Kadıları o atar. Hüneri adalet ününü yükseltir; rüşvetçi bir kazasker kadılıkları satar.") },
 };
 const NM = {
@@ -82,18 +82,18 @@ function mussadereScene(g) {
     bg: "gece", t: _t("Defterdarın konağı"), ...kis(g, "konak"),
     x: _t`Has odabaşı fısıldıyor: Defterdar ${D.nm}, Eyüp'teki konağına her gece sandık taşıtıyor. Hazine defterlerinde açıklar var; ama kimse bir şey söylemeye cesaret edemiyor.`,
     ch: [
-      { t: _t("Malını müsadere et ve azlet"), main: true, fx: g => { g.c.osm.gold += loot; fx.pres(g, -1); g.court.nizam = clamp(g.court.nizam + 2, 0, 100); vacate(g, "def", _t("müsadere edildi.")); return _t`Bostancılar gece konağı bastı. Sandıklardan ${loot} bin altın çıktı ve hazineye taşındı. Kalemiye korkuyla sustu.`; } },
-      { t: _t("Sessizce azlet"), fx: g => { vacate(g, "def", _t("sessizce azledildi.")); return _t("Defterdar hasta olduğunu söyleyip çekildi. Sandıklar onunla gitti."); } },
+      { t: _t("Malına el koy ve görevden al"), main: true, fx: g => { g.c.osm.gold += loot; fx.pres(g, -1); g.court.nizam = clamp(g.court.nizam + 2, 0, 100); vacate(g, "def", _t("malına el konuldu.")); return _t`Bostancılar gece konağı bastı. Sandıklardan ${loot} bin altın çıktı ve hazineye taşındı. Kalemiye korkuyla sustu.`; } },
+      { t: _t("Sessizce görevden al"), fx: g => { vacate(g, "def", _t("sessizce görevden alındı.")); return _t("Defterdar hasta olduğunu söyleyip çekildi. Sandıklar onunla gitti."); } },
       { t: _t("Görmezden gel"), fx: g => { D.dur = clamp(D.dur - 6, 0, 100); g.court.nizam = clamp(g.court.nizam - 2, 0, 100); return _t("Bir şey demedin. Defterdarın konağına sandık taşınmaya devam ediyor; bunu bütün kalemiye biliyor."); } },
     ],
   };
 }
 function kadiScene(g) {
   return {
-    bg: "divan", t: _t("Kazaskerin arzı"), arz: 1, ...kis(g, "arz"), nes: "rulo",
+    bg: "divan", t: _t("Kazaskerin raporu"), arz: 1, ...kis(g, "arz"), nes: "rulo",
     x: _t`Kazasker ${g.court.mk.kaz.nm} bir defter sundu: Rumeli kazalarında kadılıklar el altından satılıyor. "Teftiş için müfettişler göndermeme izin ver, padişahım."`,
     ch: [
-      { t: _t("Müfettişleri gönder"), main: true, cost: 12, fx: g => { if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 4, 0, 100); fx.unrest(g, -0.02); return _t("Üç kadı azledildi, biri hapse atıldı. Rumeli kazalarında halk, padişahın adaletinden söz ediyor."); } },
+      { t: _t("Müfettişleri gönder"), main: true, cost: 12, fx: g => { if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 4, 0, 100); fx.unrest(g, -0.02); return _t("Üç kadı görevden alındı, biri hapse atıldı. Rumeli kazalarında halk, padişahın adaletinden söz ediyor."); } },
       { t: _t("Şimdi değil"), fx: g => { if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v - 1, 0, 100); return _t("Kazasker defterini kapattı. Kadılıklar satılmaya devam edecek."); } },
     ],
   };
@@ -116,7 +116,7 @@ export function makamMonth(g, R) {
 }
 export function makamAct(g, kind, k) {
   const M = ensureMk(g);
-  if (kind === "mkazl" && M[k]) { vacate(g, k, _t("azledildi.")); M.vac[k] = monthIdx(g) - 1; return _t`${MK[k].t()} azledildi. Divan gelecek ay yeni adaylar sunacak.`; }
+  if (kind === "mkazl" && M[k]) { vacate(g, k, _t("görevden alındı.")); M.vac[k] = monthIdx(g) - 1; return _t`${MK[k].t()} görevden alındı. Divan gelecek ay yeni adaylar sunacak.`; }
   return null;
 }
 const star = v => "★".repeat(Math.round(v / 2)) + "☆".repeat(5 - Math.round(v / 2));
@@ -125,7 +125,7 @@ export function makamHtml(g) {
   const rows = Object.keys(MK).map(k => {
     const o = M[k];
     if (!o) return `<div class="mk-r"><b>${esc(MK[k].t())}</b><span>${esc(_t("boş · divan aday arıyor"))}</span></div>`;
-    return `<div class="mk-r"><b>${esc(MK[k].t())}</b><span>${esc(o.nm)}${o.kut ? ` <em>${esc(_t("Kütahya'dan"))}</em>` : ""}</span><small>${esc(_t("Hüner"))} ${star(o.hb)} · ${esc(durWord(o.dur))}</small><button type="button" class="b s" data-rwp="mkazl:${k}">${esc(_t("Azlet"))}</button></div>`;
+    return `<div class="mk-r"><b>${esc(MK[k].t())}</b><span>${esc(o.nm)}${o.kut ? ` <em>${esc(_t("Kütahya'dan"))}</em>` : ""}</span><small>${esc(_t("Hüner"))} ${star(o.hb)} · ${esc(durWord(o.dur))}</small><button type="button" class="b s" data-rwp="mkazl:${k}">${esc(_t("Görevden al"))}</button></div>`;
   }).join("");
   return `<div class="rw-pal rw-mk"><b>${esc(_t("Kalemiye ve ilmiye"))}</b><small>${esc(_t("Defterdar, nişancı, kazasker"))}</small>${rows}</div>`;
 }

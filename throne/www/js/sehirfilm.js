@@ -31,7 +31,7 @@ const ESER = {
     const x = 526, w = 126, y = 520, e = w / 9; for (let i = 0; i < 9; i++) { if (i % 2) { kut(c, "#cfc1a4", x + i * e - 2, y - 46, 4, 12); kubbe(c, x + i * e, y - 45, 3, { alem: false, y: 1, kar: k }); } kubbe(c, x + (i + 0.5) * e, y - 30, e * 0.47, { y: 0.7, kar: k, alem: false, ince: 5 }); }
     govde(c, x, y, w, 30); kut(c, acik(TAS, 0.4), x - 2, y - 32, w + 4, 3.4); for (let i = 0; i < 9; i++) if (i !== 4) pen(c, x + (i + 0.5) * e, y - 7, 5.4, 13, "#47423e"); const m = x + w / 2; kubbe(c, m, y - 50, 20, { kasnak: 7, y: 0.86, kar: k }); govde(c, m - 20, y, 40, 46, acik(TAS, 0.16)); kut(c, acik(TAS, 0.5), m - 22, y - 49, 44, 4); for (const d of [-13, 13]) pen(c, m + d, y - 28, 5, 10, "#47423e"); pen(c, m, y, 15, 32, "#3a2418"); kemerTas(c, m - 7.5, m + 7.5, y - 32, y - 20, 2.8, 9, "#efe4ca", "#b0584a");
   },
-  sifahane(c, k) {   // darüşşifa: iki avlu, büyük kubbeli hasta koğuşu
+  sifahane(c, k) {   // şifahane: iki avlu, büyük kubbeli hasta koğuşu
     const x = 676, w = 124, y = 526; for (const [q, r] of [[0.16, 13], [0.84, 13], [0.35, 9], [0.65, 9]]) kubbe(c, x + w * q, y - 32, r, { kasnak: 4, y: 0.8, kar: k, alem: r > 10 }); kubbe(c, x + w / 2, y - 42, 24, { kasnak: 8, y: 0.84, kar: k }); govde(c, x + w / 2 - 25, y, 50, 40, "#e6dcc4"); govde(c, x, y, w, 31, "#e2d7bd"); kut(c, acik(TAS, 0.5), x - 2, y - 33, w + 4, 3.4);
     for (let i = 0; i < 9; i++) if (i !== 4) { pen(c, x + 10 + i * 13, y - 18, 5, 7, "#4c5a58"); pen(c, x + 10 + i * 13, y - 4, 6, 10, "#3f4a4a"); } pen(c, x + w / 2, y, 14, 25, "#3a2418"); for (const d of [-1, 1]) selvi(c, x + w / 2 + d * 74, y + 4, 44, k ? "kis" : "", 5 + d);
   },

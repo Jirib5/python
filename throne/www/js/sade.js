@@ -33,7 +33,7 @@ import { vazifeBagis } from "./vazife.js";
 const B = { g: null, l: [], sira: [], halletti: [] };
 const EN = 2;   // aynı anda bekleyen sıradan iş
 const YER = {
-  taraf: ["👑", () => _t("Taht salonu")], court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Haremeyn")], donanma: ["⚓", () => _t("Tersane")],
+  taraf: ["👑", () => _t("Taht salonu")], court: ["👑", () => _t("Divan")], toren: ["🎺", () => _t("Tören")], adalet: ["⚖", () => _t("Adalet Kulesi")], ahval: ["🕌", () => _t("Mekke ve Medine")], donanma: ["⚓", () => _t("Tersane")],
   elci: ["🕊", () => _t("Arz Odası")], enderun: ["🎓", () => _t("Enderun")], eyalet: ["🏞", () => _t("Taşra")], harem: ["🌹", () => _t("Harem")], kizlar: ["🌹", () => _t("Harem")],
   harp: ["⚔", () => _t("Serhad")], ist: ["⛵", () => _t("Deniz haberi")], kaos: ["🔥", () => _t("İstanbul")], mevsim: ["🌾", () => _t("Ambar")], ocak: ["🛡", () => _t("Yeniçeri Ocağı")],
   yoklama: ["🛡", () => _t("Yeniçeri Ocağı")], meclis: ["📿", () => _t("Ulema")], saray: ["🎨", () => _t("Has Oda")], salt: ["🕌", () => _t("Saray")], uzak: ["🌍", () => _t("Arz Odası")],
@@ -125,7 +125,7 @@ const git = (act, ad, main) => `<button type="button" class="b s${main ? " main"
 // 2.66: oyunun mantığı tek kartta: bu yıl neyin peşindeyiz. En yakın vazife resmiyle durur, dokununca yerine götürür.
 function hedefHtml(g, A) {
   const L = A.vazife, n = L.filter(x => x.ok).length, x = L.filter(q => !q.ok).sort((a, b) => b.p - a.p)[0]; if (!L.length) return "";
-  return `<div class="card hdf"><div class="sd-bas"><h3>${esc(_t("Bu yılın hedefi"))}</h3><button type="button" class="b s hdf-n" data-rw="gorev" aria-label="${esc(_t("Vazifeler"))}">${L.map(q => `<i class="${q.ok ? "on" : ""}"></i>`).join("")}<span>${n}/${L.length}</span></button></div>${x ? `<button type="button" class="gvk" data-rw="${x.act}">${karoHtml(x.act, x.p)}<span><b>${esc(x.t)}</b></span><u class="pip"><i style="width:${Math.round(Math.max(0.03, x.p) * 100)}%"></i></u></button>` : `<p class="sd-yok">✓ ${esc(_t("Bu yılın hedefleri tamam. Halk seni konuşuyor."))}</p>`}</div>`;
+  return `<div class="card hdf"><div class="sd-bas"><h3>${esc(_t("Bu yılın hedefi"))}</h3><button type="button" class="b s hdf-n" data-rw="gorev" aria-label="${esc(_t("Görevler"))}">${L.map(q => `<i class="${q.ok ? "on" : ""}"></i>`).join("")}<span>${n}/${L.length}</span></button></div>${x ? `<button type="button" class="gvk" data-rw="${x.act}">${karoHtml(x.act, x.p)}<span><b>${esc(x.t)}</b></span><u class="pip"><i style="width:${Math.round(Math.max(0.03, x.p) * 100)}%"></i></u></button>` : `<p class="sd-yok">✓ ${esc(_t("Bu yılın hedefleri tamam. Halk seni konuşuyor."))}</p>`}</div>`;
 }
 export function bugunHtml(g, ozet) {
   const S = bekleyen(g), A = ajanda(g), i = Math.max(0, S.l.findIndex(x => x.y)), it = S.l[i], yn = it ? null : yeniKisi(g), o = it || yn ? null : A.acil[0] || A.firsat[0];
@@ -141,7 +141,7 @@ export function gorevHtml(g) {
   const A = ajanda(g), n = A.vazife.filter(x => x.ok).length, gd = gidisat(g), m = reignMonths(g), k = Math.min(1, m / 360);
   const li = x => `<button type="button" class="gvk${x.ok ? " tm" : ""}" data-rw="${x.act}">${karoHtml(x.act, x.p)}<span><b>${esc(x.t)}</b><em>${x.ok ? simgeSvg("onay") : `${simgeSvg("yildiz")}+${x.od}`}</em></span><u class="pip"><i style="width:${Math.round(Math.max(0.03, x.p) * 100)}%"></i></u></button>`;
   const yap = [...A.acil, ...A.firsat], an = anSay(g) + avSay(g) + evSay(g), ht = hatiraSay(g);
-  return bk(_t("Vazifeler"), "onay", muhurHtml(g) + kart(`${esc(_t`${g.y} yılının vazifeleri`)} · ${n}/${A.vazife.length}`, `<div class="gvk-g">${A.vazife.map(li).join("")}</div><p class="gvk-o">${simgeSvg("kese")}${esc(_t`Hepsi bitince hazineye ${vazifeBagis(g)} bin altın`)}</p>`, "chap gvk-c"))
+  return bk(_t("Görevler"), "onay", muhurHtml(g) + kart(`${esc(_t`${g.y} yılının görevleri`)} · ${n}/${A.vazife.length}`, `<div class="gvk-g">${A.vazife.map(li).join("")}</div><p class="gvk-o">${simgeSvg("kese")}${esc(_t`Hepsi bitince hazineye ${vazifeBagis(g)} bin altın`)}</p>`, "chap gvk-c"))
     + (yap.length ? bk(_t("Yapılabilir"), "ok", kart(esc(_t("Şimdi yapılabilir")), `<div class="gvk-g kck">${yap.slice(0, 6).map(x => `<button type="button" class="gvk${karoVar(x.act) ? "" : " sade"}" data-rw="${x.act}">${karoVar(x.act) ? karoHtml(x.act) : ""}<span><b>${esc(x.t)}</b></span></button>`).join("")}</div>`, "gvk-c")) : "")
     + bk(_t("Saltanat"), "tac", `<div class="sln"><div class="card sln-s"><h3>${esc(_t("Saltanat"))} · ${esc(_t`${reignYear(g)}. yıl`)}</h3><div class="sln-t">${[0, 1, 2, 3, 4].map(i => `<i style="--d:${Math.round(Math.max(0, Math.min(1, k * 5 - i)) * 100)}%">${simgeSvg("tac")}</i>`).join("")}</div>
       ${gd ? `<p><b>${gd[0]} ${esc(gd[1])}</b></p>` : ""}${niyetLine(g) ? `<p class="small">🎯 ${esc(niyetLine(g))}</p>` : ""}

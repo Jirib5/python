@@ -16,10 +16,10 @@ kisi("ymuneccim", _t("Müneccimbaşı"), { age: 60, robe: "#22305a", trim: "#d8c
 kisi("ybahcivan", _t("Çiçekçibaşı"), { age: 49, skin: "#b87a50", robe: "#3a6a4a", hat: "takke", cap: "#d8b45a", beard: "#7a6a5a", beardLen: 0.35 });
 kisi("yneyzen", _t("Neyzen"), { age: 44, robe: "#6a5a42", hat: "kulah", cap: "#a88a5a", beard: "#4a3a2a", beardLen: 0.4 });
 kisi("ysaatci", _t("Saatçi usta"), { age: 53, skin: "#ecc8ac", robe: "#2a3a4a", hat: "takke", cap: "#3a2a22", beard: "#a8763e", beardLen: 0.3 });
-kisi("yseyyah", _t("Seyyah"), { age: 47, skin: "#b87a50", robe: "#7a5a32", beard: "#5a4630", beardLen: 0.5 });
+kisi("yseyyah", _t("Gezgin"), { age: 47, skin: "#b87a50", robe: "#7a5a32", beard: "#5a4630", beardLen: 0.5 });
 kisi("yesnaf", _t("Esnaf kethüdası"), { age: 52, robe: "#6a4a2a", beard: "#8a8074", beardLen: 0.4 });
 kisi("ymuhtesib", _t("Muhtesib"), { age: 43, robe: "#2a4a4a", beard: "#1c120c", beardLen: 0.2 });
-kisi("ymuvakkit", _t("Muvakkit"), { age: 63, robe: "#3a3a52", beard: "#d8d2c6", beardLen: 0.55 });
+kisi("ymuvakkit", _t("Vakit ustası"), { age: 63, robe: "#3a3a52", beard: "#d8d2c6", beardLen: 0.55 });
 kisi("ykadin", _t("Dul kadın"), { age: 50, woman: true, hair: "#3a2418", robe: "#4a4a52", trim: "#8a8a92", inner: "#d8ccb8", hat: "yasmak", cap: "#f2ece0", veil: true, mustache: false });
 
 // yaradılış: [kimlik, ad, cülusta söylenen söz, her yılın etkisi, üç sahne: [yer, kişiler, nesne, başlık, anlatı, seçenekler]]
@@ -36,10 +36,10 @@ export const YAR = [
     ["sehir", ["yavci", "dgenc"], "dogan", _t("Yaralı doğan"), _t("Bir çocuk, kanadı kırık bir doğan getirdi. Ayağındaki halkada senin tuğran var; geçen kış kaybettiğin kuş."), [
       [_t("Çocuğu doğancı çırağı yap"), "r4 p2", _t("Kuş baharda uçtu, çocuğun omzuna döndü. Senin koluna artık yalnız selam vermeye geliyor.")],
       [_t("Ödülünü ver, kuşu al"), "r2", _t("Çocuk keseyi aldı ama gözü kuşta kaldı."), 4]]]]],
-  ["sair", _t("Şair"), _t("Divan yapraklarının arkasına beyit yazar; gizli bir mahlası olduğu söylenir."), "u2 p1 a-1", [
+  ["sair", _t("Şair"), _t("Divan yapraklarının arkasına beyit yazar; gizli bir takma adı olduğu söylenir."), "u2 p1 a-1", [
     ["divan", ["ysair"], "divit", _t("İmzasız gazel"), _t("Şehirde imzasız bir gazel dolaşıyor. Şair okurken yüzüne bakıyor: \"Kim yazdıysa, hünkârım, çok yalnız biri.\" Gazel senin."), [
-      [_t("\"Kötü bir gazel değil,\" de, sus"), "p2 s2", _t("Şair eğildi. Ertesi gün sana bir nazire yolladı; o da imzasızdı.")],
-      [_t("Mahlasını açıkla"), "u4 p3 a-2", _t("Medreselerde elden ele dolaştı. Yeniçeri kahvesinde ise \"Kılıcı da kafiyeli mi?\" diye gülüştüler.")]]],
+      [_t("\"Kötü bir gazel değil,\" de, sus"), "p2 s2", _t("Şair eğildi. Ertesi gün sana karşılık bir şiir yolladı; o da imzasızdı.")],
+      [_t("Takma adını açıkla"), "u4 p3 a-2", _t("Medreselerde elden ele dolaştı. Yeniçeri kahvesinde ise \"Kılıcı da kafiyeli mi?\" diye gülüştüler.")]]],
     ["divan", ["ysair", "kazasker"], "rulo", _t("Zehir gibi bir hiciv"), _t("Bir şair, vezirlerini bir bir taşlayan bir hiciv yazmış. Son beyitte sen varsın: \"Bahçıvan uyur, güller hırsızın.\" Vezirler boynunu istiyor."), [
       [_t("Şairi çağır, yüzüme okusun"), "n3 y-4 p3", _t("Sesi titreyerek okudu. Son beyitte durdu. \"Devam et,\" dedin. O gece iki vezirin defteri istendi.")],
       [_t("Uzak bir şehre kadı yap"), "s2 u1", _t("Hem ödül hem sürgün. Üç yıl sonra oradan yeni bir divan geldi; içinde tek hiciv yoktu.")],
@@ -116,10 +116,10 @@ export const YAR = [
     ["sokakgece", ["ymuhtesib", "dkumas"], "sikke", _t("Rüşvet isteyen el"), _t("Kumaşçı kadının tezgâhında zabıta sana elini uzattı: \"Derviş baba, burada durmanın da bir bedeli var.\" Avucunda altı akçe parlıyor."), [
       [_t("Yedinciyi ver, yüzünü ezberle"), "y-6 e4", _t("Ertesi sabah divana çağrıldı. Tahttaki yüzü görünce cebindeki yedi akçeyi yere bıraktı.")],
       [_t("Hemen orada kimliğini aç"), "e5 p3 f3", _t("Bütün sokak yere kapandı. Artık her derviş biraz padişah gibi karşılanıyor; tebdil gezmek zorlaştı.")]]],
-    ["gece", ["bostanci", "yseyyah"], "cubuk", _t("Kahvedeki söz"), _t("Kahvede bir seyyah padişahı anlatıyor: \"İyi adam derler. Ama iyi adamlar geç duyar.\" Yanındaki sana dönüyor: \"Sen ne dersin, derviş?\""), [
-      [_t("\"Belki de kapısını kimse çalmıyor\" de"), "r4 n2", _t("Seyyah durdu. Ertesi sabah sarayın kapısında kırk kişilik bir sıra vardı; en önde o.")],
+    ["gece", ["bostanci", "yseyyah"], "cubuk", _t("Kahvedeki söz"), _t("Kahvede bir gezgin padişahı anlatıyor: \"İyi adam derler. Ama iyi adamlar geç duyar.\" Yanındaki sana dönüyor: \"Sen ne dersin, derviş?\""), [
+      [_t("\"Belki de kapısını kimse çalmıyor\" de"), "r4 n2", _t("Gezgin durdu. Ertesi sabah sarayın kapısında kırk kişilik bir sıra vardı; en önde o.")],
       [_t("\"Haklısın\" de, hesabı öde"), "p2 r3", _t("Kahveci parayı sayarken bir altın buldu. Kapıya koştu; sokak boştu."), 1]]]]],
-  ["musiki", _t("Musikişinas"), _t("Divandan çok meşk odasında bulunur; ney üflerken saat sormaz."), "s2 u1 m-1", [
+  ["musiki", _t("Müzisyen"), _t("Divandan çok meşk odasında bulunur; ney üflerken saat sormaz."), "s2 u1 m-1", [
     ["harem", ["yneyzen"], "ney", _t("Çatlak ney"), _t("Neyzen yeni bestene kulak verdi, uzun uzun sustu. \"Üçüncü hanede yalan var,\" dedi. \"Orada ağlamak istemişsiniz, süslemişsiniz.\""), [
       [_t("Süsü çıkar, yalın çal"), "s4 p2", _t("Koridorda yürüyenler durdu. Kimse alkışlamadı; bu, alkıştan iyiydi.")],
       [_t("Olduğu gibi kalsın"), "s1", _t("Beste düğünlerde çok çalındı. Üçüncü hanede hep birileri konuşuyordu.")]]],
@@ -133,8 +133,8 @@ export const YAR = [
     ["divan", ["ysaatci"], "saat", _t("Geç kalan saat"), _t("Sarayın büyük saati her gün altı dakika geri kalıyor. Saatçi içini açtı: çarkların arasında küçük, katlanmış bir kâğıt var."), [
       [_t("Kâğıdı aç"), "f-5 n2", _t("İçinde nöbet değişim saatleri yazılı. Biri altı dakikaya ihtiyaç duymuş. O gece nöbetçiler iki katına çıktı.")],
       [_t("Yerine koy, kimin alacağını gözle"), "f-8 p2", _t("Üçüncü gece bir içoğlanı geldi. Arkasındaki isim çok daha büyüktü."), ["gozlem", "f4", _t("Kimse gelmedi. Kâğıt bir sabah kendiliğinden kayboldu.")]]]],
-    ["sehir", ["ysaatci", "ymuvakkit"], "saat", _t("Meydandaki saat"), _t("Saatçi, meydana herkesin göreceği bir saat koymak istiyor. Muvakkitler karşı çıkıyor: \"Vakti minareden öğreniriz, kutudan değil.\""), [
-      [_t("Saati muvakkithanenin içine koy"), "u3 e3", _t("Muvakkit her sabah onu güneşe göre ayarlıyor ve bundan gizlice zevk alıyor."), 6],
+    ["sehir", ["ysaatci", "ymuvakkit"], "saat", _t("Meydandaki saat"), _t("Saatçi, meydana herkesin göreceği bir saat koymak istiyor. Vakit ustaları karşı çıkıyor: \"Vakti minareden öğreniriz, kutudan değil.\""), [
+      [_t("Saati muvakkithanenin içine koy"), "u3 e3", _t("Vakit ustası her sabah onu güneşe göre ayarlıyor ve bundan gizlice zevk alıyor."), 6],
       [_t("Meydana dik"), "e5 u-4 p2", _t("İlk hafta herkes altında bekledi. İkinci hafta esnaf, \"Saat beşte görüşelim,\" demeye başladı."), 9]]],
     ["gece", ["ysaatci"], "saat", _t("Yirminci saat"), _t("Bütün saatler bir gece aynı anda durdu. Yirmisi birden. Saatçi yüzü bembeyaz, sana bakıyor: \"Ben dokunmadım.\""), [
       [_t("Tek tek yeniden kur"), "s2 n2", _t("Sabaha karşı hepsi yeniden tıkırdadı. İlk kez hepsi aynı vakti gösterdi. Bu, bir gün sürdü.")],
@@ -143,7 +143,7 @@ export const YAR = [
     ["liman", ["reis"], "gemi", _t("Kayıktaki padişah"), _t("Boğazda küreğe kendin asıldın. Akıntı Sarayburnu'nda kayığı çevirdi. Yaşlı reis dümende, tek söz söylemeden bekliyor."), [
       [_t("Reise sor, dediğini yap"), "e3 p2", _t("\"Akıntıyla kavga edilmez,\" dedi, \"kıyıdan dolan.\" Bunu divanda da çok kullandın.")],
       [_t("Bütün gücünle kürek çek"), "m4 p3", _t("Kollar yandı, ama kayık burnu döndü. Kıyıdaki balıkçılar külahlarını salladı."), ["kuvvet", "p-2", _t("Kayık Üsküdar'a sürüklendi. Eve yük mavnasıyla, soğanların arasında döndün.")]]]],
-    ["divan", ["yseyyah"], "harita", _t("Haritanın dışı"), _t("Bir seyyah, bilinen bütün haritalardan büyük bir harita getirdi. Kenarında, kimsenin adını bilmediği bir kıyı var. \"Orayı ben çizdim,\" diyor, \"ama kimse inanmıyor.\""), [
+    ["divan", ["yseyyah"], "harita", _t("Haritanın dışı"), _t("Bir gezgin, bilinen bütün haritalardan büyük bir harita getirdi. Kenarında, kimsenin adını bilmediği bir kıyı var. \"Orayı ben çizdim,\" diyor, \"ama kimse inanmıyor.\""), [
       [_t("Bir gemi ver, gidip göstersin"), "p5 u2", _t("İki yıl sonra döndü. Yanında kimsenin bilmediği bir tohum ve kıyının gerçek şekli vardı."), ["gozlem", "p-1", _t("Gemi dönmedi. Haritadaki kıyı orada duruyor; belki de haklıydı.")]],
       [_t("Haritayı satın al, çoğalt"), "u3 e2", _t("Tersanede her kaptana bir tane verildi. O kıyının üstüne biri kömür kalemle soru işareti koymuş."), 5]]],
     ["liman", ["reis", "ddeniz"], "gemi", _t("Adını taşıyan kadırga"), _t("Tersanede yeni bir kadırga kızakta. Başına senin adını yazmak istiyorlar. Ustalardan biri mırıldandı: \"Bu omurga eğri. Altı yıl dayanmaz.\""), [

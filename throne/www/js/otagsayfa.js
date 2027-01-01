@@ -1,4 +1,4 @@
-// Otağ-ı Hümayun (2.3): sefer sayfası. Barışta boş harita masası; savaşta tuğu düşman kalesine sürükleyince sefer başlar.
+// Padişahın Otağı (2.3): sefer sayfası. Barışta boş harita masası; savaşta tuğu düşman kalesine sürükleyince sefer başlar.
 // Sefer sürerken ordunun yürüyüşü ve kuşatma canlı görünür; çuvalı orduya sürükle (zahire), ateşe dokun (moral). Kurallar padisah.js'te.
 import { ipucuEl } from "./el.js";
 import { _t } from "./i18n.js";
@@ -113,7 +113,7 @@ export function otagSayfa(g) {
       <div class="al-ds">${d("yol:" + n.p, "kilic", !L.length ? _t("Ordu seç") : _t("Tuğları dik"), b, !L.length || me.gold < b, 1)}</div><div class="al-ds">${d("sultan", U.sul ? "tac" : "at", U.sul ? _t("Sen de gidiyorsun") : _t("Sen de git"))}</div><p class="cz-r">${esc(U.sul ? _t("Asker coşar; ama saray başsız kalır.") : _t("Sen İstanbul'da kalırsın."))}</p></div>`
       : masaBos(g) ? tatHtml(g) : `<div class="al-k"><b class="al-b">${esc(me.wars.length ? _t("Yol kapalı") : _t("Barış zamanı"))}</b><p class="cz-r">${esc(me.wars.length ? _t("Düşmana karadan yol yok. Donanmayı dene.") : _t("Sefer için önce savaş gerekir."))}</p><div class="al-ds"><button type="button" class="al-d ana" data-rw="${me.wars.length ? "fleet" : "rels"}">${simgeSvg(me.wars.length ? "gemi" : "mektup")}<b>${esc(me.wars.length ? _t("Tersane") : _t("Dış ilişkiler"))}</b></button></div></div>`;
     if (P.last) ic += `<div class="al-k"><div class="ey-s">${simgeSvg(P.last.ok ? "yildiz" : "ayak")}<span>${esc(_t("Son sefer"))}: ${esc(PROV[P.last.p].name)}</span><u class="ot-y">${esc(P.last.ok ? _t("zafer") : _t("sonuçsuz"))}</u></div></div>`; }
-  return `<div class="im al ot"><div class="im-l"><canvas id="ot-cv" aria-label="${esc(_t("Otağ-ı Hümayun"))}"></canvas></div><div class="im-r">${ic}${S || tatOyunda() ? "" : `<div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="sefer-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>`}</div></div>`;
+  return `<div class="im al ot"><div class="im-l"><canvas id="ot-cv" aria-label="${esc(_t("Padişahın Otağı"))}"></canvas></div><div class="im-r">${ic}${S || tatOyunda() ? "" : `<div class="al-k"><div class="al-ds"><button type="button" class="al-d ey-df" data-rw="sefer-tam">${simgeSvg("kitap")}<b>${esc(_t("Defter"))}</b></button></div></div>`}</div></div>`;
 }
 export const otagTut = () => !!(U.el && U.el.mov) || tatTut();
 export const otagBirak = () => { U.el = null; U.soz = null; tatBirak(); };

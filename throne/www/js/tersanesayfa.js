@@ -1,4 +1,4 @@
-// Tersâne-i Amire (2.1): Kasımpaşa kıyısı. Tezgâhtaki gemi modelini boş kızağa bırakınca yapımı başlar; suda bekleyen donanmayı zincire çekince
+// Tersane (2.1): Kasımpaşa kıyısı. Tezgâhtaki gemi modelini boş kızağa bırakınca yapımı başlar; suda bekleyen donanmayı zincire çekince
 // Akdeniz'e açılır. Kereste istifine ve zift ocağına dokunulur, yıldızlı kızağa çekiç vurulur. Resmi tersaneart.js çizer; kurallar padisah.js ve donanma.js'te.
 import { ipucuEl } from "./el.js";
 import { katman, seyrek } from "./katman.js";
@@ -90,7 +90,7 @@ function dokun(x, y, model, filo) {
 export function tersaneSayfa(g) {
   const p = liman(g), P = ensurePad(g), D = ensureDn(g), L = tersaneler(g), gold = g.c[g.player].gold, ay = monthIdx(g), av = Math.round(avgGov(g)), k1 = 12 - (ay - (D.kalAt ?? -99)), k2 = 6 - (ay - (D.kerAt ?? -99)), F = g.fleets.filter(f => f.o === g.player), kap = g.court.kaptan, cs = P.cruise, son = P.lastCruise, cc = cruiseCost(g), hz = !cs && cruiseSeason(g) ? demirli(g, p).find(f => f.n >= 20 && !(f.carry && f.carry.length)) : null;
   const cub = (s, ad, v, dug) => `<div class="al-o${v < 35 ? " az" : ""}">${simgeSvg(s)}<span>${esc(ad)}</span><i style="--k:${Math.round(v)}%"></i>${dug || ""}</div>`, d = (arg, s, ad, u, kap, ana) => `<button type="button" class="al-d${ana ? " ana" : ""}" data-rw="tn-ver" data-arg="${arg}"${kap ? " disabled" : ""}>${simgeSvg(s)}<b>${esc(ad)}</b>${u != null ? `<u>${sayi(u)}</u>` : ""}</button>`;
-  return `<div class="im al tn"><div class="im-l"><canvas id="ts-cv" aria-label="${esc(_t("Tersâne-i Amire"))}"></canvas></div><div class="im-r">
+  return `<div class="im al tn"><div class="im-l"><canvas id="ts-cv" aria-label="${esc(_t("Tersane"))}"></canvas></div><div class="im-r">
     ${L.length > 1 ? `<div class="tn-l" role="group" aria-label="${esc(_t("Tersaneler"))}">${L.map(q => `<button type="button" class="${q === p ? "on" : ""}" aria-pressed="${q === p}" data-rw="tn-ver" data-arg="git:${q}">${esc(PROV[q].name)}</button>`).join("")}</div>` : ""}
     <div class="al-k" data-bl="${esc(_t("Gemiler"))}" data-bi="gemi"><b class="al-b">${esc(_t`${sayi(fleetTotal(g, g.player) + (cs ? cs.f.n : 0))} gemi`)}${PASHAS[kap] ? ` <small>${esc(PASHAS[kap].short)}</small>` : ""}</b>
       ${cub("gemi", _t("Gövdeler"), av)}${cub("agac", _t("Kereste"), D.ted)}${cub("kos", _t("Kürekçi"), D.kur)}

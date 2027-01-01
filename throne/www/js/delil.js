@@ -1,4 +1,4 @@
-// Delil (2.21): Divan-ı Mezalim'de gerçeği artık zar değil padişahın eli bulur. Dört kısa iş, dava türüne göre:
+// Delil (2.21): Adalet Divanı'nda gerçeği artık zar değil padişahın eli bulur. Dört kısa iş, dava türüne göre:
 //  yirtik (yırtık mektubu birleştir) · defter (mum ışığında üç bozuk satır) · sahit (sözü farklı şahit) · terazi (tartıyı dengele).
 //  delilAc(g, tur) → true gerçek bulundu, false bulunamadı, null "kâtiplere bırak" (eski usul: zar atılır).
 import { _t } from "./i18n.js";

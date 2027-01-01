@@ -38,8 +38,8 @@ export const ARZ = [
     { t: _t("Ölçeği meydanda kırdır"), main: true, fx: g => { ek(x, { sik: -15, gel: -3 }); adl(g, "reaya", 4); return _t("Kile baltayla yarıldı. Altından ikinci bir dip çıktı, onun altından da tahsildarın kesesi."); } },
     { t: _t("Bütün eyalete mühürlü ölçek yolla"), cost: 5, fx: g => { ek(x, { sik: -12, duz: 6, gel: 4 }); g.court.nizam = clamp((g.court.nizam || 0) + 2, 5, 100); return _t("Tuğralı ölçekler kadıların kapısına zincirlendi. Artık herkes kendi buğdayını kendi sayıyor."); } },
     { t: _t("Dedelerininki küçükmüş"), fx: g => { ek(x, { sik: 6, gel: 4 }, 0.6); adl(g, "reaya", -4); return _t("İhtiyarlar kileyi alıp gitti. Seneye buğday yerine arpa geldi."); } }] }),
-  (g, x, nm) => ({ t: _t`${nm}: mektepteki atlar`, who: ["ncocuk", "kmuderris"], nes: "kitap", x: _t("Bu arzuhali çocuklar yazmış; harfler eğri. Vali mektebi ahır yapmış, hoca derenin kıyısında ders veriyor."), ch: [
+  (g, x, nm) => ({ t: _t`${nm}: mektepteki atlar`, who: ["ncocuk", "kmuderris"], nes: "kitap", x: _t("Bu dilekçeyi çocuklar yazmış; harfler eğri. Vali mektebi ahır yapmış, hoca derenin kıyısında ders veriyor."), ch: [
     { t: _t("Atları çıkar, valiyi ilk derse oturt"), main: true, fx: g => { ek(x, { sik: -10, bag: -5 }); adl(g, "ulema", 4); fx.pres(g, 2); return _t("Vali ön sırada elif çizdi. Çocuklar notunu yüksek sesle okudu."); } },
-    { t: _t("Yeni bir mektep yaptır"), cost: 9, fx: g => { ek(x, { duz: 6, gel: 4 }); adl(g, "ulema", 5); return _t("Mektebin kapısına çocukların arzuhali kazındı; eğri harfler de olduğu gibi."); } },
-    { t: _t("Yazıları güzelleşsin, sonra bakarız"), fx: g => { ek(x, { sik: 4 }, 0.6); adl(g, "ulema", -3); return _t("Seneye daha düzgün yazılmış bir arzuhal geldi. İçinde yalnız senin adın vardı."); } }] }),
+    { t: _t("Yeni bir mektep yaptır"), cost: 9, fx: g => { ek(x, { duz: 6, gel: 4 }); adl(g, "ulema", 5); return _t("Mektebin kapısına çocukların dilekçesi kazındı; eğri harfler de olduğu gibi."); } },
+    { t: _t("Yazıları güzelleşsin, sonra bakarız"), fx: g => { ek(x, { sik: 4 }, 0.6); adl(g, "ulema", -3); return _t("Seneye daha düzgün yazılmış bir dilekçe geldi. İçinde yalnız senin adın vardı."); } }] }),
 ];

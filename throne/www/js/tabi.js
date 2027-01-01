@@ -89,7 +89,7 @@ export function tabiMonth(g, R) {
     if (V.sad < 22 && roll(0.015)) {
       if (R && R.events) R.events.push({ court: { bg: "sefer", t: _t`${PROV[k].name} baş kaldırıyor`, who: ["cavus"], x: _t`${_t(V.nm)} haracı kesti; boyarlar kalelere asker yığıyor.`, ch: [
         { t: _t("Hil'at ve af gönder"), cost: 12, chance: 0.6, fx: (g2, ok) => { if (ok) { V.sad = 40; return _t("Bey hil'ati giydi ve haracı yolladı. Ama bu bir ateşkes, barış değil."); } rebel(g2, k, _t(V.nm)); return _t("Hil'ati geri yolladı. Beylik isyanda."); } },
-        { t: _t("Azlet, yerine yenisini ata"), main: true, fx: g2 => ({ text: _t("Azil fermanı yola çıktı. Divan yeni bey arıyor."), next: appointScene(g2, k, _t`${_t(V.nm)} azledildi.`) }) },
+        { t: _t("Görevden al, yerine yenisini ata"), main: true, fx: g2 => ({ text: _t("Görevden alma fermanı yola çıktı. Divan yeni bey arıyor."), next: appointScene(g2, k, _t`${_t(V.nm)} görevden alındı.`) }) },
       ] } });
       else rebel(g, k, _t(V.nm));
       V.sad = 30;
@@ -117,7 +117,7 @@ export function tabiAct(g, kind, k) {
   }
   if (kind === "tazl") {
     const V = T.v[k]; if (!V || !mine(g, k)) return null;
-    return { scene: appointScene(g, k, _t`${_t(V.nm)} azledildi; İstanbul'a çağrıldı.`) };
+    return { scene: appointScene(g, k, _t`${_t(V.nm)} görevden alındı; İstanbul'a çağrıldı.`) };
   }
   if (kind === "hhed") {
     if (now - T.hed < 12) return { err: _t("Hana yılda bir hediye gider.") };
@@ -146,7 +146,7 @@ export function tabiHtml(g) {
   const now = monthIdx(g);
   const rows = Object.keys(TB).filter(k => mine(g, k)).map(k => {
     const V = T.v[k], har = V.noHar && g.y < V.noHar ? _t("haraç bağışlandı") : _t`haraç ${Math.round(TB[k].har * (0.6 + V.sad / 125))} bin`;
-    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(_t(V.nm))}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${kapali(now - V.hil < 12 && _t("Yılda bir hil'at yeter."))}>${esc(_t("Hil'at"))}${bedel(scaledCost(g, 5))}</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Azlet"))}</button></span></div>`;
+    return `<div class="mk-r"><b>${esc(TB[k].t())}</b><span>${esc(_t(V.nm))}</span><small>${esc(sadWord(V.sad))} · ${esc(har)}</small><span class="tb-b"><button type="button" class="b s" data-rwp="thil:${k}"${kapali(now - V.hil < 12 && _t("Yılda bir hil'at yeter."))}>${esc(_t("Hil'at"))}${bedel(scaledCost(g, 5))}</button><button type="button" class="b s" data-rwp="tazl:${k}">${esc(_t("Görevden al"))}</button></span></div>`;
   }).join("");
   const kir = g.c.kir && g.c.kir.alive ? `<div class="mk-r"><b>${esc(_t("Kırım hanı"))}</b><span>${esc(g.c.kir.ruler[0])}</span><small>${esc(sadWord(T.hanSad))}${g.c.osm.allies.includes("kir") ? "" : " · " + esc(_t("ittifak yok"))}</small><span class="tb-b"><button type="button" class="b s" data-rwp="hhed:x"${kapali(now - T.hed < 12 && _t("Han'a yılda bir hediye gider."))}>${esc(_t("Hediye"))}${bedel(scaledCost(g, 8))}</button><button type="button" class="b s" data-rwp="akin:x"${kapali(now - T.akin < 12 && _t("Han bu yıl atlılarını zaten yolladı."))}>${esc(_t("Akıncı iste"))}</button></span></div>` : "";
   if (!rows && !kir) return "";

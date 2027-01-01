@@ -75,12 +75,12 @@ const IKLIM = {
       { t: _t("Kış biter, bekle"), fx: g => { mod(g, "reaya", -4); g.court.mev.ambar = Math.max(0, g.court.mev.ambar - 1.5); g.court.mev.sert = monthIdx(g) + 2; return _t("Kış uzun ve acımasız geçti. Mezarlıklar doldu."); } },
     ] }), fx: (M, g) => { M.sert = monthIdx(g) + 1; } },
   veba: { mo: [5, 6, 7], scene: g => { const ds = !!(g.court.pad && g.court.pad.done && g.court.pad.done.darussifa != null); return { bg: "divan", t: _t("Veba"), who: ["hekim", adv(g)].filter(Boolean),
-    x: _t("Galata'ya yanaşan bir gemiyle gelen veba İstanbul'un mahallelerine yayıldı. Her sabah mezarlıklara yeni tabutlar taşınıyor; çarşıda dükkânların yarısı kapalı.") + (ds ? " " + _t("Darüşşifa'nın hekimleri gece gündüz çalışıyor; şehir öbür salgınlara göre daha dayanıklı.") : ""),
-    adv: [["hekim", ds ? _t("Darüşşifa hazır, padişahım. Hastaları ayırırsak salgını yavaşlatırız.") : _t("Hastaları ayıracak bir yerimiz yok, padişahım. Hiç değilse limanı kapatalım.")]],
+    x: _t("Galata'ya yanaşan bir gemiyle gelen veba İstanbul'un mahallelerine yayıldı. Her sabah mezarlıklara yeni tabutlar taşınıyor; çarşıda dükkânların yarısı kapalı.") + (ds ? " " + _t("Şifahane'nin hekimleri gece gündüz çalışıyor; şehir öbür salgınlara göre daha dayanıklı.") : ""),
+    adv: [["hekim", ds ? _t("Şifahane hazır, padişahım. Hastaları ayırırsak salgını yavaşlatırız.") : _t("Hastaları ayıracak bir yerimiz yok, padişahım. Hiç değilse limanı kapatalım.")]],
     ch: [
       { t: _t("Limanı ve kapıları kapat, hastaları ayır"), fx: g => { fx.gold(g, -6); mod(g, "esnaf", -4); mod(g, "reaya", 2); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.99 : 0.97)); return _t("Gemiler açıkta bekletildi, hastalar Yedikule dışındaki çadırlara ayrıldı. Ticaret durdu; ama salgın yavaşladı."); } },
-      { t: ds ? _t("Darüşşifa'yı herkese aç, ilaç dağıt") : _t("Hekimleri mahallelere gönder"), cost: ds ? 6 : 10, fx: g => { mod(g, "reaya", 5); mod(g, "ulema", 1); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.985 : 0.96)); fx.pres(g, ds ? 2 : 0); return ds ? _t("Darüşşifa'nın kapıları gece gündüz açık kaldı. Halk \"padişahın hastanesi\" diye dua ediyor.") : _t("Hekimler mahalle mahalle dolaştı; elleri yetmedi ama halk yalnız bırakılmadığını gördü."); } },
-      { t: _t("Takdir-i İlahî; tevekkül et"), fx: g => { mod(g, "reaya", -3); fx.unrest(g, 0.02, 6); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.96 : 0.92)); return _t("Salgın yazın sonuna kadar sürdü. Binlerce kişi öldü; asker kaynağı da eridi."); } },
+      { t: ds ? _t("Şifahane'yi herkese aç, ilaç dağıt") : _t("Hekimleri mahallelere gönder"), cost: ds ? 6 : 10, fx: g => { mod(g, "reaya", 5); mod(g, "ulema", 1); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.985 : 0.96)); fx.pres(g, ds ? 2 : 0); return ds ? _t("Şifahane'nin kapıları gece gündüz açık kaldı. Halk \"padişahın hastanesi\" diye dua ediyor.") : _t("Hekimler mahalle mahalle dolaştı; elleri yetmedi ama halk yalnız bırakılmadığını gördü."); } },
+      { t: _t("Allah'ın takdiri; sabret"), fx: g => { mod(g, "reaya", -3); fx.unrest(g, 0.02, 6); g.c.osm.mp = Math.round(g.c.osm.mp * (ds ? 0.96 : 0.92)); return _t("Salgın yazın sonuna kadar sürdü. Binlerce kişi öldü; asker kaynağı da eridi."); } },
     ] }; }, fx: (M, g) => { g.c.osm.unrest = clamp(g.c.osm.unrest + 0.01, 0, 0.6); } },
   bereket: { mo: [2, 3, 4], scene: g => ({ bg: "divan", t: _t("Bahar yağmurları"), who: ["koylu"],
     x: _t("Bu bahar yağmurlar tam vaktinde ve bol yağdı. Ekinler diz boyu; köylüler yılların en iyi harmanını bekliyor."),
@@ -175,7 +175,7 @@ export function mevsimAct(g, kind) {
     if (now - M.ownTag < 24) return { err: _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar.") };
     const gain = Math.round(incomeBase(g, "osm") * 2.5); k.gold += gain; M.ownTag = now; C.flags.tagsis = now; M.tagT = now; M.ayar = Math.max(40, M.ayar - 15);
     C.nizam = clamp(C.nizam - 4, 0, 100); mod(g, "esnaf", -6); note(g, _t("Akçenin ayarı düşürüldü"));
-    logEv(g, _t("Tağşiş"), _t("Darphane daha hafif, daha bakırlı akçe basmaya başladı."), "olay", ["osm"]);
+    logEv(g, _t("Hafif akçe"), _t("Darphane daha hafif, daha bakırlı akçe basmaya başladı."), "olay", ["osm"]);
     return { text: _t`Darphane daha hafif akçe basıyor: hazineye ${gain} bin altın girdi. Ama fiyatlar artık daha hızlı yükselecek.` };
   }
   if (kind === "tashih") {
@@ -212,8 +212,8 @@ export function mevsimHtml(g) {
     <p class="rw-tip">${esc(_t("Amerika'dan gelen gümüş akçenin değerini yavaşça eritiyor. Pahalılık halkı, esnafı ve ulufesi eriyen askeri kızdırır; ulufe gideri de fiyatlarla birlikte artar."))}</p></div>
     <div class="pn-satlar">`
     + satir("🏷", _t("Narh (fiyat sınırı)"), M.narh ? _t("Yürürlükte") : _t("Yok"), b(esc(M.narh ? _t("Narhı kaldır") : _t("Narh koy")), "narh", M.narh), _t("Fiyatlar yavaşlar, halk sevinir; esnaf kızar, muhtesiplerin rüşveti artar."))
-    + satir("⬇", _t("Tağşiş (akçeyi hafiflet)"), _t`Hazineye hemen ${Math.round(incomeBase(g, "osm") * 2.5)} bin altın girer`, b(esc(_t("Hafiflet")), "tagsis", false, now - M.ownTag < 24 && _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar.")), _t("Ama fiyatlar hızlanır; esnaf ve asker kızar, nizam düşer."))
-    + satir("⬆", _t("Tashih (akçeyi düzelt)"), _t("Akçenin ayarı 10 artar"), b(esc(_t("Düzelt")) + bedel(scaledCost(g, 30)), "tashih", false, M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : now - M.tasT < 12 && _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle.")), _t("Esnaf ve asker rahatlar, nizam artar."))
+    + satir("⬇", _t("Akçeyi hafiflet"), _t`Hazineye hemen ${Math.round(incomeBase(g, "osm") * 2.5)} bin altın girer`, b(esc(_t("Hafiflet")), "tagsis", false, now - M.ownTag < 24 && _t("Akçenin ayarı yeni düşürüldü. Bir daha denersen kıyamet kopar.")), _t("Ama fiyatlar hızlanır; esnaf ve asker kızar, düzen düşer."))
+    + satir("⬆", _t("Akçeyi düzelt"), _t("Akçenin ayarı 10 artar"), b(esc(_t("Düzelt")) + bedel(scaledCost(g, 30)), "tashih", false, M.ayar >= 100 ? _t("Akçenin ayarı zaten tam.") : now - M.tasT < 12 && _t("Darphane hâlâ eski akçeleri topluyor. Biraz bekle.")), _t("Esnaf ve asker rahatlar, düzen artar."))
     + `</div>`;
   if (M.last.length) h += `<h3 class="hk-h">${esc(_t("Son olaylar"))}</h3><div class="hk-log">${M.last.map(l => `<p>${esc(l.t)}</p>`).join("")}</div>`;
   void T;

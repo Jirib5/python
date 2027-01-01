@@ -52,12 +52,12 @@ function gucScene(g) {
 export function vakifScene(g) {
   const K = kiz(g), n = kizName(K);
   return {
-    bg: "divan", t: _t("Haremeyn vakıfları"), who: ["kizlaragasi", "defteremin"],
-    x: _t("Mekke ve Medine'ye giden vakıfların hesabı karışık: köyler, hamamlar, dükkânlar, her yıl surre alayıyla giden altın. Şimdiye dek Babüssaade Ağası bakıyordu. Valide Sultan bu işin harem kapısındaki ağaya verilmesini istiyor.") + "\n\n" + _t`${n} bu yükü almaya hazır.`,
-    adv: [["kizlaragasi", _t("Haremeyn'in hizmeti en büyük şereftir, hünkârım. Kuşku duymayın.")], ["defteremin", _t("Bu vakıflar Mısır'dan Rumeli'ye yayılır. Kimin elindeyse, gücü de onun olur.")]],
+    bg: "divan", t: _t("Mekke ve Medine vakıfları"), who: ["kizlaragasi", "defteremin"],
+    x: _t("Mekke ve Medine'ye giden vakıfların hesabı karışık: köyler, hamamlar, dükkânlar, her yıl surre alayıyla giden altın. Şimdiye dek Kapı Ağası bakıyordu. Valide Sultan bu işin harem kapısındaki ağaya verilmesini istiyor.") + "\n\n" + _t`${n} bu yükü almaya hazır.`,
+    adv: [["kizlaragasi", _t("Mekke ve Medine'nin hizmeti en büyük şereftir, hünkârım. Kuşku duymayın.")], ["defteremin", _t("Bu vakıflar Mısır'dan Rumeli'ye yayılır. Kimin elindeyse, gücü de onun olur.")]],
     ch: [
-      { t: _t("Vakıflar Kızlarağası'na verilsin"), main: true, fx: g2 => { K.vakif = 1; K.nufuz = clamp(K.nufuz + 15, 0, 100); K.sad = clamp(K.sad + 10, 0, 100); huzur(g2, 6); return _t("Ferman yazıldı: Haremeyn evkafının nezareti artık Darüssaade Ağası'nda. Harem bayram ediyor; ağanın kapısı hiç boş kalmayacak."); } },
-      { t: _t("Babüssaade Ağası'nda kalsın"), fx: g2 => { K.sad = clamp(K.sad - 10, 0, 100); huzur(g2, -3); return _t("Eski düzen sürdü. Kızlarağası eğilip çekildi; Valide'nin dudakları büzüldü."); } },
+      { t: _t("Vakıflar Kızlarağası'na verilsin"), main: true, fx: g2 => { K.vakif = 1; K.nufuz = clamp(K.nufuz + 15, 0, 100); K.sad = clamp(K.sad + 10, 0, 100); huzur(g2, 6); return _t("Ferman yazıldı: Mekke ve Medine vakıflarının yönetimi artık Kızlarağası'nda. Harem bayram ediyor; ağanın kapısı hiç boş kalmayacak."); } },
+      { t: _t("Kapı Ağası'nda kalsın"), fx: g2 => { K.sad = clamp(K.sad - 10, 0, 100); huzur(g2, -3); return _t("Eski düzen sürdü. Kızlarağası eğilip çekildi; Valide'nin dudakları büzüldü."); } },
       { t: _t("Defterdara bağla, artanı hazineye"), fx: g2 => { fx.gold(g2, 12); K.sad = clamp(K.sad - 14, 0, 100); huzur(g2, -5); return _t("Vakıfların fazlası Hazine'ye yazıldı. Defterdar memnun; haremde ise padişahın cimriliği konuşuluyor."); } },
     ],
   };
@@ -88,7 +88,7 @@ const bar = (v, col) => `<span class="rw-bar"><i style="width:${Math.round(clamp
 export function kizlarHtml(g) {
   const K = kiz(g); if (!K || !g.court.harem) return "";
   const t = monthIdx(g), hc = t - K.haber < 3, dc = t - K.hed < 6;
-  return `<div class="hk-ks"><div class="hk-k"><b>${esc(kizName(K))}</b><span>${esc(_t("Kızlarağası (Darüssaade Ağası)"))}${K.vakif ? " · " + esc(_t("Haremeyn vakıfları onda")) : ""}</span>
+  return `<div class="hk-ks"><div class="hk-k"><b>${esc(kizName(K))}</b><span>${esc(_t("Kızlarağası"))}${K.vakif ? " · " + esc(_t("Mekke ve Medine vakıfları onda")) : ""}</span>
     <span>${esc(_t("Nüfuz"))} ${bar(K.nufuz, K.nufuz >= 70 ? "#c0392b" : "#b48ac9")}</span><span>${esc(_t("Sadakat"))} ${bar(K.sad, K.sad < 35 ? "#c0392b" : "#9db37a")}</span></div></div>
     <div class="pn-satlar">${satir("👂", _t("Haremden haber al"), _t("Sarayda ne konuşulduğunu öğrenirsin"), `<button type="button" class="b s" data-hrm="kizhaber:0"${kapali(hc && _t("Ağa daha yeni haber getirdi."))}>${esc(_t("Haber al"))}</button>`, _t("Sadık ağa fesadı da biraz söndürür. Üç ayda bir."))}${satir("🧥", _t("Samur kürk hediye et"), _t("Ağanın sadakati artar"), `<button type="button" class="b s" data-hrm="kizhediye:0"${kapali(dc && _t("Ağaya yakın zamanda hediye verildi."))}>${esc(_t("Hediye et"))}${bedel(scaledCost(g, 4))}</button>`, _t("Altı ayda bir."))}</div>
     <p class="rw-tip">${esc(_t("Sadık bir ağa saraydaki fesadı her ay biraz söndürür. Nüfuzu çok artan ağa vezirlerle yarışır."))}</p>`;

@@ -62,14 +62,14 @@ function hocaScene(g, k) {
     ch: [
       { t: _t("Âlim bir müderris: ilim"), fx: set("alim", _t("Şehzade sabahları Kur'an, öğleden sonra hesap ve tarih okuyor. Hocası 'zihni keskin' diyor.")) },
       { t: _t("Tecrübeli bir lala: siyaset"), fx: set("lala", _t("Lala Paşa şehzadeyi divan kapısında bekletiyor, kimin ne dediğini sonra ona soruyor.")) },
-      { t: _t("Enderun'un talim ağası: kılıç ve at"), fx: set("talim", _t("Şehzade her sabah Atmeydanı'nda; ilk okunu bir kabağa saplayınca bütün saray alkışladı.")) },
+      { t: _t("Enderun'un talim ağası: kılıç ve at"), fx: set("talim", _t("Şehzade her sabah At Meydanı'nda; ilk okunu bir kabağa saplayınca bütün saray alkışladı.")) },
     ] };
 }
 function sancakScene(g, H, k) {
   const id = showKid(g, k), rival = sons(H).filter(x => x !== k && x.sancak && x.sancak !== "saray").length, manisa = sons(H).some(x => x !== k && x.sancak === "manisa");
   const go = (p, txt, extra) => g => { k.sancak = p; if (extra) extra(g); logEv(g, _t`${kidName(k)} sancağa çıktı`, _t`${kidName(k)}, ${SNAME[p] || p} sancağına gönderildi.`, "hukumdar", ["osm"]); return txt; };
   return { bg: "divan", t: _t`${kidName(k)} on beşinde`, who: [id, "valide", "haseki"].filter(w => w !== "haseki" || (H.haseki && H.haseki.alive)),
-    x: _t`${kidName(k)} artık bir delikanlı. Kanun-ı kadîm, şehzadenin bir sancağa çıkıp devlet yönetmeyi öğrenmesini ister. Hangi sancağa gideceği herkes için bir işarettir: Manisa veliahtın sancağıdır.` + (manisa ? _t("\n\nManisa'da şimdi başka bir şehzaden var.") : "") + (rival ? _t`\n\nŞu an sancakta başka şehzade de var. İki şehzade taşrada asker ve adam toplarsa, ileride taht kavgası çıkabilir.` : ""),
+    x: _t`${kidName(k)} artık bir delikanlı. Eski kanun, şehzadenin bir sancağa çıkıp devlet yönetmeyi öğrenmesini ister. Hangi sancağa gideceği herkes için bir işarettir: Manisa veliahtın sancağıdır.` + (manisa ? _t("\n\nManisa'da şimdi başka bir şehzaden var.") : "") + (rival ? _t`\n\nŞu an sancakta başka şehzade de var. İki şehzade taşrada asker ve adam toplarsa, ileride taht kavgası çıkabilir.` : ""),
     adv: [["valide", _t("Sen de Manisa'ya gidecektin, oğlum. Ne demek olduğunu iyi bilirsin.")], ...(H.haseki && H.haseki.alive ? [["haseki", _t("Oğlumu benden uzağa göndermeyin, padişahım. Saraydaki düşmanları onu orada daha kolay vurur.")]] : [])],
     ch: [
       manisa ? { t: _t("Kütahya: senin büyüdüğün saray"), fx: go("kutahya", _t("Kütahya'daki eski sarayına şimdi oğlun yerleşti. Senin gençliğinin bahçesinde, senin okuduğun rahlenin başında.")) }
@@ -91,7 +91,7 @@ function damatScene(g, H, k) {
     x: _t`${kidName(k)} on dördünde. Saray âdetince bir sultanın kocası devletin en güvenilir adamlarından biri olur; damat padişahın ailesine girer, sadakati sağlamlaşır. Ama bir paşayı yüceltmek, ötekileri kıskandırır.`,
     adv: [["valide", _t("Kızımız sevilecek bir yuvaya gitsin. Ama damadın devlete de faydası olsun.")]],
     ch: [
-      ...cands.map(pid => ({ t: _t`${PASHAS[pid].short} Paşa'ya ver`, cost: 25, fx: g => { k.wed = pid; fx.sad(g, pid, 22); fx.bond(g, pid, { guv: 12, sev: 15 }); fx.allSad(g, -3, pid); fx.pres(g, 2); logEv(g, _t("Sultan düğünü"), _t`${kidName(k)}, ${PASHAS[pid].name} ile evlendi. Düğün yedi gün sürdü.`, "hukumdar", ["osm"]); return _t`Atmeydanı'nda yedi gün yedi gece düğün yapıldı. ${PASHAS[pid].short} Paşa artık damat-ı şehriyarî; sadakati bir aile bağıyla sağlamlaştı.`; } })),
+      ...cands.map(pid => ({ t: _t`${PASHAS[pid].short} Paşa'ya ver`, cost: 25, fx: g => { k.wed = pid; fx.sad(g, pid, 22); fx.bond(g, pid, { guv: 12, sev: 15 }); fx.allSad(g, -3, pid); fx.pres(g, 2); logEv(g, _t("Sultan düğünü"), _t`${kidName(k)}, ${PASHAS[pid].name} ile evlendi. Düğün yedi gün sürdü.`, "hukumdar", ["osm"]); return _t`At Meydanı'nda yedi gün yedi gece düğün yapıldı. ${PASHAS[pid].short} Paşa artık damadın; sadakati bir aile bağıyla sağlamlaştı.`; } })),
       { t: _t("Kırım hanının oğluna ver"), cost: 15, fx: g => { k.wed = "kirim"; fx.rel(g, "kir", 30); return _t("Bahçesaray'a görkemli bir gelin alayı gitti. Giray hanedanı Osmanlı'ya bir kez daha bağlandı."); } },
       { t: _t("Henüz erken, beklesin"), fx: g => { k.wedWait = monthIdx(g); return _t("Sultan bir süre daha annesinin yanında kalacak."); } },
     ] };
@@ -164,7 +164,7 @@ function plotScene(g, H) {
     x: _t("Kulağına geldi: Darüssaade ağası, haremden çıkan cariyelerin evlenmesini, hatta bazı sancak beyliklerini kesesine para koyanlara göre ayarlıyormuş. Haremin kapısı onun elinde; bir sözüyle kimin huzura çıkacağını o belirliyor."),
     adv: [["kizlaragasi", _t("Padişahım, ben yalnızca hediyeleri kabul ettim. Saray âdeti böyle.")]],
     ch: [
-      { t: _t("Azlet, Mısır'a sürgün et"), fx: g => { kizSurgun(g); g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
+      { t: _t("Görevden al, Mısır'a sürgün et"), fx: g => { kizSurgun(g); g.court.rusvet = clamp(g.court.rusvet - 2, 0, 100); H.huzur = clamp(H.huzur - 4, 0, 100); const A = g.court.adl; if (A) A.mod.saray = clamp(A.mod.saray - 5, -30, 30); return _t("Ağa bir gece Mısır gemisine bindirildi. Yerine gelen genç ağa çekingen; harem biraz şaşkın."); } },
       { t: _t("Malının yarısı hazineye, yerinde kalsın"), fx: g => { fx.gold(g, 18); g.court.rusvet = clamp(g.court.rusvet + 0.5, 0, 100); return _t("Ağa keselerini getirdi ve yeniden eğildi. Hazine doldu; ağa ise artık sana borçlu."); } },
       { t: _t("Görmezden gel"), fx: g => { g.court.rusvet = clamp(g.court.rusvet + 1.5, 0, 100); return _t("Harem kapısında keseler el değiştirmeye devam ediyor."); } },
     ] };
@@ -186,7 +186,7 @@ function plotScene(g, H) {
   const sz = sons(H).filter(s => s.sancak && s.sancak !== "saray"), a = sz[0], b = sz[1], ia = showKid(g, a);
   return { bg: "gece", t: _t("Haremde fısıltı"), who: ["kizlaragasi", ia],
     x: _t`Darüssaade ağası gece yarısı kapını çaldı: "${kidName(a)} sancağında adam topluyor, ${kidName(b)} için 'tahta o geçerse hepimizi boğdurur' diyormuş." Kanıt yok; ama harem bunu konuşuyor.`,
-    adv: [["kizlaragasi", _t("Şehzadeler büyüdü, padişahım. Kanun-ı kadîmi siz de bilirsiniz.")]],
+    adv: [["kizlaragasi", _t("Şehzadeler büyüdü, padişahım. Eski kanunu siz de bilirsiniz.")]],
     ch: [
       { t: _t("İkisine de birer mektup: kardeşlik nasihati"), need: ["ikna", 30], fx: g => { a.sad = clamp(a.sad + 6, 0, 100); b.sad = clamp(b.sad + 6, 0, 100); return _t("Mektuplarına ikisi de saygıyla cevap verdi. Kardeşler bir süre birbirine hediye gönderdi."); } },
       { t: _t`${kidName(a)} saraya çağrılsın`, fx: g => { a.sancak = "saray"; a.sad = clamp(a.sad - 18, 0, 100); return _t("Şehzade sancağından alındı; sarayda gözetim altında. Taşradaki adamları dağıldı ama gönlü kırık."); } },

@@ -11,7 +11,7 @@ export const YUZ2 = {
   ],
   [_t("Yer sarsıldı")]: [
     [_t("Öğle vakti yer inledi. Ayasofya'nın avizesi bir saat sallandı durdu; altında kimse kalmadı. Galata'da iki sokak yok."), [_t("Mimarları kubbelerin altına yolla"), "u4 n2", _t("Üç gün kubbeye baktılar. \"Dayanır,\" dedi en yaşlısı, sonra gidip altında namaz kıldı."), 6]],
-    [_t("Gece iki sarsıntı geldi. İlkinde herkes sokağa çıktı; ikincisi onları kurtardı. Şimdi kimse evine girmek istemiyor."), [_t("Ordunun çadırlarını meydana kur"), "r6 a2 p2", _t("Atmeydanı bir ay ordugâh oldu. Çocuklar taşınmak istemedi.")]],
+    [_t("Gece iki sarsıntı geldi. İlkinde herkes sokağa çıktı; ikincisi onları kurtardı. Şimdi kimse evine girmek istemiyor."), [_t("Ordunun çadırlarını meydana kur"), "r6 a2 p2", _t("At Meydanı bir ay ordugâh oldu. Çocuklar taşınmak istemedi.")]],
     [_t("Kuyular bir gün önce bulanmış, köpekler susmamış. Sonra Edirne yolu yarıldı; köprünün ortasında bir araba kalmış."), [_t("Menzil yolunu gece gündüz onart"), "e4 n2", _t("On gün sonra ilk ulak geçti. Köprünün ortasındaki tekerlek izi hâlâ duruyor."), 9]],
     [_t("Sarsıntı kısa sürdü ama Yedikule'de bir burç denize indi. Enkazdan bir ses geliyor; kimse yerini bulamıyor."), [_t("Herkesi sustur, sesi dinle"), "p4 r5", _t("Bütün şehir nefesini tuttu. Üç saat sonra bir çocuk çıktı, elinde bir kuş kafesi."), ["gozlem", "r3", _t("Ses sabaha karşı kesildi. Ertesi gün o yere bir çeşme istediler; suyu hep akıyor.")]]],
   ],

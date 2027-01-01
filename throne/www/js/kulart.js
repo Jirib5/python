@@ -1,5 +1,5 @@
 // kulart.js (2.71): Külliye sayfasının resmi. Padişahın vakfı iki katlı bir arsada yükselir: aşağıda taş yollu avlu, iki yanında revaklı kanatlar (medrese, imaret);
-// merdivenle çıkılan sette cami, solunda darüşşifa, sağında hamam. Biten bölüm tam, süren bölüm iskelesiyle, başlanmamış bölüm ipli arsa olarak görünür.
+// merdivenle çıkılan sette cami, solunda şifahane, sağında hamam. Biten bölüm tam, süren bölüm iskelesiyle, başlanmamış bölüm ipli arsa olarak görünür.
 // Ölçü 1200 × 900; göz yerden 11 m yukarıda (B), set avludan SET metre yüksek.
 // D = { u: { cami, medrese, imaret, darussifa, hamam } (0..1), min: 2|4|6, cini: renk, ek: { sebil, lale, kutup, turbe, arasta }, bit, bos }
 // kulDur(c, D, p, s): duran arka · kulOn(c, D, s): duran ön (saydam) · kulCanli(c, t, D, p, s, on): insanlar, duman · vincCanli: ip ve taş

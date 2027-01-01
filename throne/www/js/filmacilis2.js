@@ -1,5 +1,5 @@
 // filmacilis2.js (2.71): açılış filmlerinin ikinci yarısı: tersanede kadırganın kızaktan inişi, Tophane'de tunç dökümü ve ilk atış,
-// darüşşifa, Yeni Odalar ve harem kapılarının açılışı. Kareler filmkit tezgâhında 1200 × 800 çizilir; basla: oyuncu düğmeye bastı.
+// şifahane, Yeni Odalar ve harem kapılarının açılışı. Kareler filmkit tezgâhında 1200 × 800 çizilir; basla: oyuncu düğmeye bastı.
 import { kut, oval, cokgen, cizgi, dusey, yatay, isik, koyu, acik, kat, rs, kirp, gok, selvi, agac, tasDuvar, almasik, kemerYol, kemerTas, kubbe, minare, cini, ciniBordur, yaziKusak, cati, alev, kivilcimlar, buhar, huzme, karSer } from "./mimari.js";
 import { mvs, KIR, deniz, denizCanli, bulutlar, yamac } from "./acikart.js";
 import { FW, FH, TAU, F, BOY, sahne, tabaka, mevsimi, arasi, orta, halktan, elKaldir, pof, topDumani, namlu } from "./filmkit.js";
@@ -160,7 +160,7 @@ export function ilkTopFilm(c, w, h, t, g) {
   });
 }
 
-// ============================================================ 3. Kapılar: darüşşifa, Yeni Odalar, harem
+// ============================================================ 3. Kapılar: şifahane, Yeni Odalar, harem
 const PZ = 16.5, PM = F.m(PZ), PY = F.P(0, 0, PZ)[1], PX = m => 600 + m * PM, KE = 1.5, KM = 2.9, KH = 4.4;
 const KTUR = { darussifa: { duvar: "#dccfae", kemer: ["#efe6cf", "#a8c0b4"], kanat: "#7a4c2a", pano: 1, yazi: ["#1f4a3a", "sifa"] }, yeniodalar: { duvar: "#c2ae88", kemer: ["#efe4cc", "#a8483a"], kanat: "#5e3a20", pano: 0, yazi: ["#7a1f2b", "ocak"] }, harem: { duvar: "#e2d8c2", kemer: ["#f4eee0", "#3f7a8a"], kanat: "#6e3f22", pano: 2, yazi: ["#173a6a", "kapi"] } };
 const kapiYolu = c => kemerYol(c, PX(-KE), PX(KE), PY - KH * PM, PY - KM * PM, PY + 1);

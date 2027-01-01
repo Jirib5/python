@@ -150,11 +150,11 @@ function cikisYolu(s, g) {
 // Kilitli seçeneğe basınca: hangi yetenek, ne kadar, nasıl gelişir
 const HOW = {
   zeka: () => _t("Zekâ, \"Padişahın bir günü\"nde İlim meclisini seçince gelişir: hocalarla sohbet, kütüphanede kitap."),
-  gozlem: () => _t("Gözlem, İlim meclisiyle ve tebdil-i kıyafetle çarşıyı dinleyince gelişir."),
+  gozlem: () => _t("Gözlem, İlim meclisiyle ve kılık değiştirip çarşıyı dinleyince gelişir."),
   ikna: () => _t("İkna, İlim meclisinde tartışarak ve elçi gönderip kabul ederek gelişir."),
   siyasi: () => _t("Siyasi bilgi, \"Padişahın bir günü\"nde Divan'ı seçince ve divan kararlarıyla gelişir."),
   sabir: () => _t("Sabır, Divan'da uzun davaları dinledikçe ve kuşatmalarda gelişir."),
-  sosyal: () => _t("Sohbet becerisi, \"Padişahın bir günü\"nde Harem'i seçince, elçilerle ve tebdil-i kıyafetle gelişir."),
+  sosyal: () => _t("Sohbet becerisi, \"Padişahın bir günü\"nde Harem'i seçince, elçilerle konuşunca ve kılık değiştirip halka karışınca gelişir."),
   kuvvet: () => _t("Kuvvet, \"Padişahın bir günü\"nde Av ya da Ocak teftişiyle gelişir."),
   dayaniklilik: () => _t("Dayanıklılık, \"Padişahın bir günü\"nde Av'la gelişir."),
   binicilik: () => _t("Binicilik, \"Padişahın bir günü\"nde Av'la gelişir."),

@@ -98,7 +98,7 @@ function motif(c, x, y, a, v, sag, alt) { const s = a * 0.46; c.save(); c.transl
 export const ZANAAT = {
   ekmek: { Y: EKMEK, ad: () => _t("Nar gibi olunca çek"), sure: 60, ok: () => _t("Altı ekmek de nar gibi! Fırıncılar alkışladı.") },
   kuyum: { Y: KUYUM, ad: () => _t("Taşların sırasını hatırla"), sure: 55, ok: () => _t("Taç kusursuz. Kuyumcular birbirine baktı.") },
-  deri: { Y: DERI, ad: () => _t("İpteki rengi tuttur"), sure: 70, ok: () => _t("Üç renk de tuttu. Debbağlar elini boyalı elleriyle sıktı.") },
+  deri: { Y: DERI, ad: () => _t("İpteki rengi tuttur"), sure: 70, ok: () => _t("Üç renk de tuttu. Dericiler elini boyalı elleriyle sıktı.") },
   cini: { Y: CINI, ad: () => _t("Deseni aynala"), sure: 75, ok: () => _t("Çini fırına girdi. Adın arkasına yazıldı.") },
 };
 export const tezgahSec = ad => ({ t: _t("Peştamalı kuşan, tezgâha geç"), main: true, oyun: "tezgah-" + ad });

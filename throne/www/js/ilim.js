@@ -5,7 +5,7 @@
 //   Memalik atlası ve deniz haritaları: haritacılar eyaletleri, kaptanlar kıyıları çizer. Seferde zahire daha yavaş tükenir,
 //    gemiler daha az yıpranır.
 //   Has bahçede tohum denemesi: yeni ekinler denenir. Bitince her yıl hasat artar.
-//   Tıp mecmuası: darüşşifa hekimleri bildiklerini yazar. Salgın daha yavaş yayılır, daha çabuk söner.
+//   Tıp mecmuası: şifahane hekimleri bildiklerini yazar. Salgın daha yavaş yayılır, daha çabuk söner.
 // Durum G.court.il; aylık işler ilimMonth, kart ilimHtml, düğmeler ilimAct; faydalar ilimDone(g, id).
 import { kis } from "./meclikis.js";
 import { _t, yuzde } from "./i18n.js";
@@ -29,9 +29,9 @@ export const ILIM = {
   tohum: { ic: "🌱", mo: 30, cost: 5, run: 0.2, t: () => _t("Has bahçede tohum denemesi"),
     d: () => _t("Bostancılar has bahçede yeni ekinler dener; birkaç hasat sonra sonuç alınır. Bitince her yıl hasat artar."),
     fin: () => _t("Has bahçenin denemesi bitti; tohumlar sandıklarla Anadolu'ya, Rumeli'ye yollandı. Köylü yeni ekini önce şüpheyle, sonra sevinçle karşıladı.") },
-  tip: { ic: "⚕", mo: 20, cost: 8, run: 0.3, t: () => _t("Tıp mecmuası"),
-    d: () => _t("Darüşşifa hekimleri bildiklerini tek bir mecmuada toplar. Bitince salgın daha yavaş yayılır, daha çabuk söner."),
-    fin: () => _t("Tıp mecmuası tamamlandı: ateşin, vebanın, yaraların ilacı tek ciltte. Kopyaları bütün darüşşifalara gönderildi.") },
+  tip: { ic: "⚕", mo: 20, cost: 8, run: 0.3, t: () => _t("Tıp kitabı"),
+    d: () => _t("Şifahane hekimleri bildiklerini tek bir kitapta toplar. Bitince salgın daha yavaş yayılır, daha çabuk söner."),
+    fin: () => _t("Tıp kitabı tamamlandı: ateşin, vebanın, yaraların ilacı tek ciltte. Kopyaları bütün şifahanelere gönderildi.") },
 };
 export const ILIM_IDS = Object.keys(ILIM);
 
@@ -47,11 +47,11 @@ const active = I => ILIM_IDS.filter(id => I.p[id] && !I.done[id]);
 function midScene(g, id, P) {
   const I = g.court.il;
   if (id === "tercume") return { bg: "divan", t: _t("Tercüme odasında Frenk kitapları"), who: ["seyhulislam"],
-    x: _t("Mütercimler Latince bir hey'et kitabını çevirmeye başladı: yeryüzünün döndüğünü söyleyen bir Frenk risalesi. Medreselerde söylenti yayıldı; Şeyhülislam soruyor: \"Küfür kitapları sarayda mı okunuyor?\""),
+    x: _t("Çevirmenler Latince bir gök bilimi kitabını çevirmeye başladı: yeryüzünün döndüğünü söyleyen bir Frenk risalesi. Medreselerde söylenti yayıldı; Şeyhülislam soruyor: \"Küfür kitapları sarayda mı okunuyor?\""),
     ch: [
-      { t: _t("Çeviriye devam: ilmin dini yoktur"), main: true, fx: g => { P.prog += 3; ulema(g, -6); grow(g, "zeka", 0.6); return _t("Kitap çevrildi; ama hamişine \"ehl-i İslam'ın kavli değildir\" diye not düşüldü. Ulema yine de kırgın."); } },
-      { t: _t("O kitabı bırak, tıp ve coğrafyayı çevir"), fx: g => { ulema(g, 2); return _t("Risale rafa kalktı. Mütercimler İbn Sina'ya ve Batlamyus'a döndü; medreseler sakinledi."); } },
-      { t: _t("Şeyhülislam'ı tercüme odasına davet et"), fx: g => { if (Math.random() < 0.55) { ulema(g, 3); P.prog += 2; return _t("Şeyhülislam mütercimlerle bir öğleden sonra geçirdi; çıkarken \"hikmet müminin yitiğidir\" dedi."); } ulema(g, -3); return _t("Şeyhülislam kitaplara bakıp yüzünü buruşturdu. Söylenti büyüdü."); } },
+      { t: _t("Çeviriye devam: ilmin dini yoktur"), main: true, fx: g => { P.prog += 3; ulema(g, -6); grow(g, "zeka", 0.6); return _t("Kitap çevrildi; ama kenarına \"Bu sözler yabancılarındır\" diye not düşüldü. Ulema yine de kırgın."); } },
+      { t: _t("O kitabı bırak, tıp ve coğrafyayı çevir"), fx: g => { ulema(g, 2); return _t("Risale rafa kalktı. Çevirmenler İbn Sina'ya ve Batlamyus'a döndü; medreseler sakinledi."); } },
+      { t: _t("Şeyhülislam'ı tercüme odasına davet et"), fx: g => { if (Math.random() < 0.55) { ulema(g, 3); P.prog += 2; return _t("Şeyhülislam çevirmenlerle bir öğleden sonra geçirdi; çıkarken \"hikmet müminin yitiğidir\" dedi."); } ulema(g, -3); return _t("Şeyhülislam kitaplara bakıp yüzünü buruşturdu. Söylenti büyüdü."); } },
     ] };
   if (id === "atlas") return { bg: "divan", t: _t("Haritacılar yolda"), ...kis(g, "harita"), nes: "harita",
     x: _t("Haritacılar sancak sancak dolaşıyor. Beylerbeyiler kalelerinin, derbendlerinin çizilmesinden hoşlanmıyor: \"Bu kâğıt düşmanın eline geçerse?\""),
@@ -66,10 +66,10 @@ function midScene(g, id, P) {
       { t: _t("Pirinç: Filibe ve Tosya ovalarına"), fx: g => { I.crop = "pirinc"; return _t("Pirinç tarlaları sulak ovalara açılacak. İmaretlerin pilavı ucuzlayacak."); } },
     ] };
   if (id === "tip") return { bg: "divan", t: _t("Hekimler tartışıyor"), who: ["hekim"],
-    x: _t("Mecmuaya ne yazılacağında hekimler anlaşamıyor. Yaşlılar Calinos ve İbn Sina'dan şaşmak istemiyor; gençler Frenk cerrahlarının yeni usullerini yazmak istiyor."),
+    x: _t("Kitaba ne yazılacağında hekimler anlaşamıyor. Yaşlılar Calinos ve İbn Sina'dan şaşmak istemiyor; gençler Frenk cerrahlarının yeni usullerini yazmak istiyor."),
     ch: [
-      { t: _t("İkisini de yazsınlar, tecrübe karar versin"), main: true, fx: g => { P.prog += 2; grow(g, "zeka", 0.4); return _t("Mecmuaya iki usul yan yana yazıldı; her ilacın altına darüşşifada denendiği gün not düşüldü."); } },
-      { t: _t("Eski usulden şaşmasınlar"), fx: g => { ulema(g, 2); return _t("Mecmua Calinos'un ve İbn Sina'nın yolundan gidecek. Yaşlı hekimler memnun."); } },
+      { t: _t("İkisini de yazsınlar, tecrübe karar versin"), main: true, fx: g => { P.prog += 2; grow(g, "zeka", 0.4); return _t("Kitaba iki usul yan yana yazıldı; her ilacın altına şifahanede denendiği gün not düşüldü."); } },
+      { t: _t("Eski usulden şaşmasınlar"), fx: g => { ulema(g, 2); return _t("Kitap Calinos'un ve İbn Sina'nın yolundan gidecek. Yaşlı hekimler memnun."); } },
     ] };
   return null;
 }

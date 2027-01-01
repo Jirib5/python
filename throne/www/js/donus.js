@@ -184,7 +184,7 @@ export const DONUS = [
       [_t("Mahallesine bir şifa odası aç"), "r8", _t("Kapıda para sorulmuyor. Yalnız bir kural var: çocuklar önce."), 5]]],
     f: ["sehir", ["kfirinci"], "ekmek", _t("Gece fırınları"), _t("Yıllar önce \"gece de çalışsın\" dediğin fırınlar hâlâ çalışıyor. Ama fırıncıların çocukları babalarını uyurken görüyor yalnız."), [
       [_t("Fırınlar sırayla uyusun"), "e6 r2", _t("Her mahallede haftada bir gece ışık sönüyor. O geceler çocuklar uyumuyor.")],
-      [_t("Gece işine iki kat yevmiye"), "e5 r3", _t("Fırıncılar kendi aralarında geceyi paylaştı. Kuyruk hâlâ yok."), 5]]] }],
+      [_t("Gece işine iki kat gündelik"), "e5 r3", _t("Fırıncılar kendi aralarında geceyi paylaştı. Kuyruk hâlâ yok."), 5]]] }],
 
   ["dul", _t("Dul kadının mirası"), [5, 10], { a: [_t("Ev ve bağ dul kadına ve yetimlere"), 1] }, {
     a: ["divan", ["kaltmis"], "somun", _t("Bağın üzümü"), _t("Evini geri verdiğin dul kadın bir sepet üzümle geldi. Arkasında üç kişi: biri kadı kâtibi, biri marangoz, en küçüğü asker. \"Yetimlerim,\" dedi."), [
@@ -219,7 +219,7 @@ export const DONUS = [
       [_t("Bir gün daha bekle"), "y5 f-1", _t("Defter emini kâğıdı katladı. Yüzünde bir şey kapandı.")]]] }],
 
   ["basma", _t("Basma kitaplar"), [3, 8], { i: [_t("Satışına izin veren ferman çıkar"), 1], y: [_t("Yasakla, kitapları geri gönder"), 1] }, {
-    i: ["sehir", ["nsahaf"], "kitap", _t("Müstensihin dükkânı"), _t("Basma kitaptan korkan yaşlı müstensihin önünde kuyruk var. \"Herkesin kitabı olunca,\" diyor, \"herkes bir tane de güzelini istedi.\""), [
+    i: ["sehir", ["nsahaf"], "kitap", _t("Hattatın dükkânı"), _t("Basma kitaptan korkan yaşlı hattatın önünde kuyruk var. \"Herkesin kitabı olunca,\" diyor, \"herkes bir tane de güzelini istedi.\""), [
       [_t("Senin için bir sayfa yazsın"), "p2 e4", _t("Bir sayfa istedin, yazdığı kelime birdi: \"Yanılmışım.\" Çok güzel yazmış."), 1],
       [_t("Çıraklarına medresede yer aç"), "u4 e3", _t("Medresede artık iki ders var: okumak ve güzel yazmak."), 3]]],
     y: ["gece", ["kmuderris"], "kitap", _t("Geri dönmeyen sandık"), _t("Bir müderris gece kitap getirdi. Kapağı yıpranmış, basma. \"Gemiye yüklediğiniz sandıklardan biri eksikti,\" dedi. \"Yıllardır yirmi kişi sırayla okuyoruz.\""), [

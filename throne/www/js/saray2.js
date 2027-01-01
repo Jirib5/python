@@ -45,17 +45,17 @@ export function ensureSr(g) {
 function dusScene(g) {
   const sr = g.court.sr, v = sira(g, "aga", AGAY.length + 1); if (v) return AGAY[v - 1](g);
   return { bg: "divan", t: _t("Darüssaade ağası"), ...kis(g, "kizlar"),
-    x: _t("Kızlar ağası huzura geldi. Haremin bütün kapıları, Haremeyn vakıflarının bütün gelirleri onun elinden geçer. Bu kez bir istekle geldi: Haremeyn vakıflarının mütevelliliği kendi adamlarına verilsin. Valide Sultan bu isteği destekliyor."),
+    x: _t("Kızlar ağası huzura geldi. Haremin bütün kapıları, Mekke ve Medine vakıflarının bütün gelirleri onun elinden geçer. Bu kez bir istekle geldi: Mekke ve Medine vakıflarının mütevelliliği kendi adamlarına verilsin. Valide Sultan bu isteği destekliyor."),
     ch: [
       { t: _t("İsteğini kabul et"), main: true, fx: g => { sr.dus = clamp(sr.dus + 15, 0, 100); adlMod(g, "saray", 4); g.court.rusvet = clamp((g.court.rusvet || 0) + 2, 0, 100); if (g.court.harem && g.court.harem.valide) g.court.harem.valide.sev = clamp((g.court.harem.valide.sev || 50) + 4, 0, 100); return _t("Ağa yerlere kadar eğildi. Harem bu ay sessiz ve memnun; vakıf defterleri ise artık onun kâtiplerinde."); } },
       { t: _t("Vakıflar Divan'ın denetiminde kalsın"), fx: g => { sr.dus = clamp(sr.dus - 10, 0, 100); adlMod(g, "ulema", 3); adlMod(g, "saray", -3); plot(g, 1); return _t("Ağa sessizce çekildi. Haremin koridorlarında fısıltılar başladı; ama vakıfların hesabı açık kaldı."); } },
-      { t: _t("Ağayı Mısır'a sürgün et, yerine yenisini getir"), fx: g => { sr.dus = 40; adlMod(g, "saray", -6); plot(g, -3); grow(g, "cesaret", 0.4); logEv(g, _t("Darüssaade ağası sürüldü"), _t("Kızlar ağası azledilip Mısır'a gönderildi."), "olay", ["osm"]); return _t("Ağa bir gecede Kahire yoluna çıkarıldı. Yeni ağa sana her şeyini borçlu; ve bunu biliyor."); } },
+      { t: _t("Ağayı Mısır'a sürgün et, yerine yenisini getir"), fx: g => { sr.dus = 40; adlMod(g, "saray", -6); plot(g, -3); grow(g, "cesaret", 0.4); logEv(g, _t("Darüssaade ağası sürüldü"), _t("Kızlar ağası görevden alınıp Mısır'a gönderildi."), "olay", ["osm"]); return _t("Ağa bir gecede Kahire yoluna çıkarıldı. Yeni ağa sana her şeyini borçlu; ve bunu biliyor."); } },
     ] };
 }
 
 // ---------- şairlerin himayesi
 const SAIR = [
-  { id: "baki", n: _t("Bâkî"), d: _t("Sultanü'ş-şuarâ; Kanuni'ye mersiye yazan büyük şair. Kadılık ve müderrislik istiyor."), to: 1600 },
+  { id: "baki", n: _t("Bâkî"), d: _t("Şairler sultanı; Kanuni'ye ağıt yazan büyük şair. Kadılık ve müderrislik istiyor."), to: 1600 },
   { id: "nevi", n: _t("Nev'î"), d: _t("Âlim bir şair; şehzadelere hocalık etmek istiyor."), to: 1599 },
   { id: "genc", n: _t("Genç bir şair"), d: _t("Kahvehanelerde okunan gazelleri dilden dile dolaşıyor; hicvi keskin."), to: 9999 },
 ];
@@ -75,7 +75,7 @@ function sairScene(g) {
 function loncaScene(g) {
   const LL = [
     [_t("Ekmekçiler loncası"), _t("Un pahalandı; ekmekçiler narhın artırılmasını istiyor. Kadı narhı artırırsa yoksul aç kalır, artırmazsa fırınlar kapanır."), "ekmek"],
-    [_t("Debbağlar loncası"), _t("Debbağlar, şehrin dışından gelen deri tüccarlarının çarşıya girmesini yasaklatmak istiyor."), "deri"],
+    [_t("Dericiler loncası"), _t("Dericiler, şehrin dışından gelen deri tüccarlarının çarşıya girmesini yasaklatmak istiyor."), "deri"],
     [_t("Kuyumcular loncası"), _t("Kuyumcular, kethüdalarının seçiminde Divan'ın karışmamasını istiyor; adaylardan biri sarayın sarrafı."), "kuyum"],
   ], v = sira(g, "lonca", LL.length + LONCA.length); if (v >= LL.length) return LONCA[v - LL.length](g);
   const L = LL[v];
@@ -84,7 +84,7 @@ function loncaScene(g) {
       tezgahSec(L[2]),
       { t: _t("Loncanın dediği olsun"), fx: g => { adlMod(g, "esnaf", 5); adlMod(g, "reaya", -2); return _t("Lonca ihtiyarları dua ederek çekildi. Çarşıda düzen sürüyor; yeni gelenler ise kapıda kaldı."); } },
       { t: _t("Kadı karar versin, narh ve kanun gözetilsin"), fx: g => { adlMod(g, "reaya", 2); adlMod(g, "esnaf", 1); if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 1, 0, 100); return _t("Kadı iki tarafı dinledi, defteri açtı, kanunu okudu. Kimse tam memnun değil; kimse de haksızlığa uğramadı."); } },
-      { t: _t("Loncayı dağıt, çarşı serbest olsun"), fx: g => { adlMod(g, "esnaf", -7); fx.gold(g, 4); fx.unrest(g, 0.01); return _t("Lonca mührü kırıldı. Fiyatlar biraz düştü; ama ustalar dükkânlarını kapatıp Atmeydanı'nda toplandı."); } },
+      { t: _t("Loncayı dağıt, çarşı serbest olsun"), fx: g => { adlMod(g, "esnaf", -7); fx.gold(g, 4); fx.unrest(g, 0.01); return _t("Lonca mührü kırıldı. Fiyatlar biraz düştü; ama ustalar dükkânlarını kapatıp At Meydanı'nda toplandı."); } },
     ] };
 }
 
@@ -145,7 +145,7 @@ export function sarayAct(g, kind, id) {
     return { text: _t`${AGA[id].n} artık ${n} (${HUY[h]}).` }; }
   if (kind === "ver") { sr.ver = sr.ver === "sancak" ? "saray" : "sancak"; plot(g, 2);
     logEv(g, _t("Veraset usulü değişti"), sr.ver === "sancak" ? _t("Şehzadeler yeniden sancağa çıkacak.") : _t("Şehzadeler artık sarayda, gözetim altında büyüyecek."), "hukumdar", ["osm"]);
-    return { text: sr.ver === "sancak" ? _t("Kanun-ı kadîm: şehzadeler sancakta yönetmeyi öğrenecek. Ama sancaktaki her şehzadenin etrafında bir kapı halkı toplanır.") : _t("Şehzadeler sarayda kalacak. Taht kavgası azalır; ama devlet görmemiş bir şehzade tahta çıkabilir.") }; }
+    return { text: sr.ver === "sancak" ? _t("Eski kanun: şehzadeler sancakta yönetmeyi öğrenecek. Ama sancaktaki her şehzadenin etrafında bir kapı halkı toplanır.") : _t("Şehzadeler sarayda kalacak. Taht kavgası azalır; ama devlet görmemiş bir şehzade tahta çıkabilir.") }; }
   if (kind === "kosk") { const K = KOSK[id]; if (!K) return { err: "?" }; if (sr.kosk[id]) return { err: _t("Bu köşk zaten yapıldı.") }; const cost = scaledCost(g, K.cost); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };
     g.c.osm.gold -= cost; sr.kosk[id] = now; fx.pres(g, 2); logEv(g, _t`${K.n} yapıldı`, K.d, "olay", ["osm"]); return { text: _t`Hassa mimarları ${K.n} için temel attı. ${K.d}` }; }
   if (kind === "portre") { if (now - sr.port < 60) return { err: _t("Nakkaşhane son portreni daha yeni bitirdi.") }; const cost = scaledCost(g, 5); if (g.c.osm.gold < cost) return { err: _t("Hazine yetmiyor.") };

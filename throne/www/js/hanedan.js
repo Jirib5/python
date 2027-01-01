@@ -38,7 +38,7 @@ const T = v => clamp(Math.round(v), 5, 95);
 // çöken devlet de yeni bir cülusla nefes alır. Dönen metin cülus sahnesine eklenir.
 function devral(g) {
   const C = g.court, k = g.c.osm, base = incomeBase(g, "osm"), now0 = monthIdx(g); let x = "";
-  if (k.gold < 0) { C.debt = Math.max(C.debt || 0, Math.round(Math.min(-k.gold, base * 6))); k.gold = Math.round(base * 2); x = _t("Eski padişahın vezirlerinin malı müsadere edildi. Hazinenin açığı kapandı; kalanı Galata sarraflarına borç yazıldı."); }
+  if (k.gold < 0) { C.debt = Math.max(C.debt || 0, Math.round(Math.min(-k.gold, base * 6))); k.gold = Math.round(base * 2); x = _t("Eski padişahın vezirlerinin malına el konuldu. Hazinenin açığı kapandı; kalanı Galata sarraflarına borç yazıldı."); }
   if (C.collapsed) { C.collapsed = 0; C.overShown = 0; }
   // eski padişahın kayıp şehirlerinin yarası ve rüşvet düzeni yeni devre taşınmaz; her saltanatta bir kez olan işler yeniden açılır
   C.enSehir = Object.values(g.owner).filter(o => o === "osm").length; C.rusvet = Math.min(C.rusvet ?? 34, 40);
@@ -84,7 +84,7 @@ export function continueDynasty(g, o = {}) {
   if (o.hal) C.kafes.push(old);
   logEv(g, _t`Cülus: Sultan ${nm}`, o.hal ? _t`Sultan ${old} tahttan indirildi. Oğlu ${nm} tahta çıktı.` : heir.uzak ? _t`Sultan ${old} vefat etti. ${nm} tahta çıktı.` : _t`Sultan ${old} vefat etti. Oğlu ${nm} tahta çıktı.`, "saray", ["osm"]);
   const naib = age < 16, uzak = heir.uzak ? "\n\n" + _t`${old} ardında oğul bırakmadı. Taht hanedanın öteki kolundan ${heir.name} için boşaltıldı; yıllarca kapalı bir dairede yaşamış, kimse yüzünü tanımıyor.` : "";
-  const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Babüssaade önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Babüssaade kapısının önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
+  const x = (o.hal ? _t`Sultan ${old} Ortacami'deki ayak divanının fetvasıyla tahttan indirildi ve Kafes'e kapatıldı. Saadet Kapısı'nın önüne yeni taht kuruldu.` : _t`Sultan ${old} toprağa verildi. Topkapı'nın Saadet Kapısı'nın önüne taht kuruldu; vezirler, ulema ve ağalar sırayla el öptü.`) + "\n\n" +
     (naib ? _t`Yeni padişah ${nm} henüz ${age} yaşında. Valide Sultan perde arkasından devleti yönetecek; divan buna alışık değil.` : _t`Yeni padişah ${nm} ${age} yaşında; şehzadeliğinde aldığı terbiye artık devletin kaderi.`) +
     (brothers.length ? "\n\n" + _t`Kardeşleri boğdurulmadı: ${brothers.map(b => b.name).join(", ")} Kafes'e, harem dairesinin içindeki odalara alındı.` : "") +
     uzak + "\n\n" + yarSec(g)[2] + mal + "\n\n" + _t("Yeniçeriler kazanları ters çevirdi: cülus bahşişi isteniyor.");

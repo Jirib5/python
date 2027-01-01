@@ -374,14 +374,14 @@ export function sulhSehir(g, c) {
 }
 export function sulhYaz(g, c, r) {
   const pl = g.player, A = g.c[pl], B = g.c[c], ad = COUNTRIES[c].short, L = [];
-  if (r.sehir && g.owner[r.sehir] === c) { setOwner(g, r.sehir, pl); g.stats.taken = (g.stats.taken || 0) + 1; L.push(PROV[r.sehir].name); logEv(g, PROV[r.sehir].name + _t(" sulhla alındı"), _t`${PROV[r.sehir].name} barış masasında devletin oldu.`, "fetih", [pl, c]); }
+  if (r.sehir && g.owner[r.sehir] === c) { setOwner(g, r.sehir, pl); g.stats.taken = (g.stats.taken || 0) + 1; L.push(PROV[r.sehir].name); logEv(g, PROV[r.sehir].name + _t(" barışla alındı"), _t`${PROV[r.sehir].name} barış masasında devletin oldu.`, "fetih", [pl, c]); }
   makePeace(g, pl, c);
   if (r.altin) { A.gold += r.altin; B.gold = Math.max(0, B.gold - r.altin); L.push("+" + fmtN(r.altin) + _t(" bin altın")); }
   if (r.hediye) { A.gold -= r.hediye; B.gold += r.hediye; L.push("−" + fmtN(r.hediye) + _t(" bin altın")); }
   if (r.harac) { g.tributes.push({ from: c, to: pl, amt: r.harac, until: monthIdx(g) + 120 }); L.push(_t`yılda ${fmtN(r.harac)} bin haraç`); }
   if (r.esir) { A.unrest = Math.max(0, A.unrest - 0.02); L.push(_t("esirler döndü")); }
   A.pres += 2 + (r.esir ? 2 : 0) + (r.sehir ? 4 : 0) + (r.harac ? 3 : 0) - (r.hediye ? 4 : 0);
-  return _t`${ad} ile sulh imzalandı.` + (L.length ? " " + L.join(" · ") : "");
+  return _t`${ad} ile barış imzalandı.` + (L.length ? " " + L.join(" · ") : "");
 }
 // Diplomasi — dönüş: {ok, text}
 export function diplo(g, kind, a, b) {

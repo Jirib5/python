@@ -62,7 +62,7 @@ const kisiAdi = id => (CHAR[id] ? CHAR[id].name : INFORMANTS[id] ? INFORMANTS[id
 // Adın altında yakınlığı ya da işi: "Selim — baban", "Abdi Efendi — kütüphaneci". Adın kendisi zaten söylüyorsa ("Annen") yazılmaz.
 const kimin = id => { const o = (CHAR[id] || {}).role, r = tahtta() ? "" : (o || (INFORMANTS[id] || {}).role || KISI_IS[id] || "").split(",")[0].trim(), k = x => x.toLocaleLowerCase(isEN ? "en" : "tr"); return r && !k(kisiAdi(id)).includes(k(r)) ? (o ? k(r[0]) : r[0]) + r.slice(1) : ""; };   // CHAR'ın "Baban"ı küçülür, ötekiler yazıldığı gibi kalır: "Yörük beyi", "Yusuf Usta'nın çırağı"
 // Konuşulan kişiyi işin başlığından bul: "Hocana soru…", "Kethüda Hatun ile…"
-const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a|dan)(?!\p{L})|[Yy]our father/u, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor|[Yy]our teacher/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâti[pb]|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
+const SPEAKERS = [[/Davud|[Nn]öbetçi|[Ss]entry|[Nn]ight (guard|watch)/, "davud"], [/Muhafız|[Gg]uard(?!en)/, "muhafiz"], [/Hüseyin Usta|[Aa]şçı|[Cc]ook/, "asci"], [/[Ss]eyis|Hasan|[Gg]room/, "seyis"], [/Kara Mahmud/, "mahmud"], [/Hamdi/, "hamdi"], [/[Tt]alebe|[Ss]tudents/, "talebe"], [/Attar|Musa/, "musa"], [/[Kk]ervanc|[Cc]aravan/, "kervanci"], [/[Mm]uhtesi[bp]/, "muhtesip"], [/[Hh]ekim|[Pp]hysician/, "hekim"], [/[Hh]astalar|[Pp]atients/, "hasta"], [/[Aa]rzuhal|[Dd]ilekçe|[Pp]etition/, "arzuhalci"], [/[Bb]aban(ın|la|a|dan)(?!\p{L})|[Yy]our father/u, "baba"], [/Sokollu/, "sokollu"], [/Yahya/, "yahya"], [/Hoca|[Tt]utor|[Yy]our teacher/, "hoca"], [/Annen|[Mm]other/, "anne"], [/Bahçıvan|Yusuf|[Gg]ardener/, "bostanci"], [/Ferhad/, "ferhad"], [/Kethüda|[Ss]tewardess/, "kethuda"], [/Abdi/, "abdi"], [/Bali/, "bali"], [/Ali\b/, "ali"], [/Kâti[pb]|[Cc]lerk|[Ss]cribe/, "katip"], [/Ömer/, "omer"]];
 // adı geçmeyen söz o yerin sahibinindir
 const YER_KISI = { mutfak: "asci", sifahane: "hekim", ahir: "seyis", kutuphane: "abdi", avlu: "muhafiz", talim: "ferhad", ders: "hoca", anne: "anne", bahce: "bostanci" };
 const exprOf = id => (CHAR[id] && CHAR[id].moods ? MOOD_EXPR[mood(id)] : null) || "sakin";
@@ -376,13 +376,13 @@ export function informantChoice(sc, src, done, gossip) {
     const need = ((S.w.books || {}).gulistan || 0) >= 3 ? 8 : 12, v = Math.floor(S.p.traits.ikna || 0);   // Gülistan: gönül almayı öğretir
     return {
       text: _t`${ek(inf.name, "in")} gönlünü al, özür dileyip rica et (15 dk)`, disabled: !meets(v, need),
-      reason: !meets(v, need) ? needWord(_t("İkna"), need, v) + _t(" Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, hürmet ister."),
+      reason: !meets(v, need) ? needWord(_t("İkna"), need, v) + _t(" Akçeyi geri itmişti; şimdi sözüne bakacak.") : _t("Akçe değil, saygı ister."),
       fn: async () => {
         const r = await sc.run({ title: _t`${inf.name} ile konuşuyorsun`, minutes: 15, kind: "sosyal", mental: 1, physical: 0, traits: { ikna: .4, sosyal: .2, sabir: .1 }, rep: "bilgi" });
         setFlag("bahsis_" + src); delete S.w.kirgin[src];
         if (inf.kirar) changeRel(inf.kirar, "saygi", 1);
         const f = nextFrom(src);
-        let t = _t`"Dünkü akçe için özür dilerim, ${inf.name}. Sizi tartmadım; yanıldım."\n\n` + inf.name + _t(" bir süre susuyor, sonra yumuşuyor: \"Hürmet eden hürmet görür, şehzadem.\" ");
+        let t = _t`"Dünkü akçe için özür dilerim, ${inf.name}. Sizi tartmadım; yanıldım."\n\n` + inf.name + _t(" bir süre susuyor, sonra yumuşuyor: \"Saygı gösteren saygı görür, şehzadem.\" ");
         if (f) { learn(f.id); t += f.say + _t("\n\nÖğrendin: ") + whoName(f.about) + ": " + f.short; } else t += pick(gossip);
         journal(_t`${inf.name} ile barıştın.`, "olay", ["bahsis"]);
         done(t, r);
@@ -853,7 +853,7 @@ function dinnerScene() {
     const t = turn("sofra_divan", [
       _t("Baban sancağın işlerini anlatıyor: bir köyde köprü yıkılmış, iki köy su yüzünden kavgalı. \"Bir sancakbeyi önce suyu düşünür, sonra yolu, sonra adaleti,\" diyor. \"Susuz köyde adalet de kurur.\""),
       _t("\"Bugün bir tımar davası gördük,\" diyor baban. \"İki sipahi aynı köyü istiyor. İkisi de haklı, ikisi de haksız. Defterler olmasa kılıçlar konuşurdu.\""),
-      _t("Baban kaşını kaldırıyor: \"Sancağın vergisi geçen yıldan az. Kıtlık değil, kaçak. Reaya ağır vergiden kaçarsa toprağı boş kalır, oğlum. Boş toprak da vergi vermez.\""),
+      _t("Baban kaşını kaldırıyor: \"Sancağın vergisi geçen yıldan az. Kıtlık değil, kaçak. Köylü ağır vergiden kaçarsa toprağı boş kalır, oğlum. Boş toprak da vergi vermez.\""),
     ]);
     changeRel("baba", "guven", 1);
     say(t, r, _t("Babana sancağın işlerini sordun."));
@@ -961,7 +961,7 @@ function dinnerScene() {
     changeRel("anne", "sevgi", 2);
     say(turn("sofra_kanuni", [
       _t("Annen uzun süre susuyor. \"Ölümünü kırk günden fazla sakladılar, biliyor musun? Ordu her sabah bir ölüyü padişah diye selamladı. Sokollu'nun aklı olmasa ordu dağılırdı.\" Başını sallıyor. \"Deden ölürken bile devleti düşündü; ya da devlet onu.\""),
-      _t("\"Deden şiir de yazardı,\" diyor annen. \"Muhibbî mahlasıyla. 'Halk içinde muteber bir nesne yok devlet gibi' diye başlar bir beyti. Devlet… Hep devlet.\""),
+      _t("\"Deden şiir de yazardı,\" diyor annen. \"Muhibbî takma adıyla. 'Halk içinde muteber bir nesne yok devlet gibi' diye başlar bir beyti. Devlet… Hep devlet.\""),
     ]), r, _t("Sofrada dedeni andın."));
   }
   async function askHeir() {
@@ -1051,7 +1051,7 @@ function dinnerScene() {
         [_t("\"Kendi kesemden yenisini aldırırım, kimseye söylemem.\""), { sabir: .3 }, _t("Annen şaşırıyor, sonra gülüyor: \"Sessiz iyilik en uzun hatırlanandır.\"")]] },
       { q: _t("\"İki ağa aynı köy için kavga etse, kime hak verirsin?\""), a: [
         [_t("\"Defterlere bakarım.\""), { siyasi: .4 }, _t("\"Akıllı cevap,\" diyor annen. \"Kanun kâğıtta yazılıdır; kâğıt yalan söylemez, ama kâğıdı yazan söyleyebilir.\"")],
-        [_t("\"Köylülere sorarım.\""), { sosyal: .3, gozlem: .2 }, _t("Annen düşünüyor: \"Reayayı dinleyen bey az bulunur. İyi bir bey olurdun.\"")],
+        [_t("\"Köylülere sorarım.\""), { sosyal: .3, gozlem: .2 }, _t("Annen düşünüyor: \"Köylüyü dinleyen bey az bulunur. İyi bir bey olurdun.\"")],
         [_t("\"Köyü ikisine de vermem, kendime alırım.\""), { cesaret: .2 }, _t("Annen kahkahayı basıyor: \"Baban da gençken böyle konuşurdu!\" Sonra ciddileşiyor: \"Ama bu cevap düşman kazandırır, oğlum.\"")]] },
       ...ANNE.IKILEM,
     ]);

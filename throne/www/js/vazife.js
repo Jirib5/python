@@ -24,7 +24,7 @@ const POOL = {
     ok: g => g.court.nizam < 84,
     mk: g => ({ to: Math.min(90, Math.round(g.court.nizam) + 6) }),
     test: (g, v) => g.court.nizam >= v.to,
-    t: v => _t`Devlet nizamını yükselt: en az ${v.to}`,
+    t: v => _t`Devlet düzenini yükselt: en az ${v.to}`,
     rw: g => { fx.pres(g, 4); },
   },
   huzur: {
@@ -38,7 +38,7 @@ const POOL = {
     ok: g => !!g.court.adl,
     mk: g => ({ b: g.court.adl.n || 0, n: 3 }),
     test: (g, v) => (g.court.adl.n || 0) - v.b >= v.n,
-    t: v => _t`Divan-ı Hümayun'da ${v.n} davaya bak`,
+    t: v => _t`Divan'da ${v.n} davaya bak`,
     rw: g => { fx.pres(g, 2); if (g.court.adl) g.court.adl.v = clamp(g.court.adl.v + 2, 0, 100); },
   },
   elci: {
@@ -117,7 +117,7 @@ export function vazifeMonth(g, R) {
     // geçen yılın düşen vazifeleri
     const miss = V.list.filter(x => !x.st);
     if (V.y && V.list.length) { V.fail += miss.length; V.hist.unshift({ y: V.y, ok: V.list.length - miss.length, n: V.list.length }); V.hist = V.hist.slice(0, 6); }
-    if (V.y && miss.length === V.list.length && V.list.length) { fx.pres(g, -2); logEv(g, _t("Vazifeler yarım kaldı"), _t`${V.y} yılının saltanat vazifelerinden hiçbiri yapılamadı. Divanda fısıltılar başladı.`, "olay", ["osm"]); }
+    if (V.y && miss.length === V.list.length && V.list.length) { fx.pres(g, -2); logEv(g, _t("Görevler yarım kaldı"), _t`${V.y} yılının saltanat görevlerinden hiçbiri yapılamadı. Divanda fısıltılar başladı.`, "olay", ["osm"]); }
     deal(g);
     return;
   }
@@ -127,8 +127,8 @@ export function vazifeMonth(g, R) {
     if (!ok) continue;
     x.st = monthIdx(g); V.ok++;
     POOL[x.k].rw(g);
-    logEv(g, _t("Saltanat vazifesi"), _t`Yerine getirildi: ${POOL[x.k].t(x.v)}.`, "olay", ["osm"]);
-    if (V.list.every(y => y.st)) { fx.pres(g, 3); fx.gold(g, 30); logEv(g, _t("Bütün vazifeler tamam"), _t`${g.y} yılının bütün saltanat vazifeleri yerine getirildi. Divan padişahına dua etti; hazineye bağışlar geldi.`, "olay", ["osm"]); }
+    logEv(g, _t("Saltanat görevi"), _t`Yerine getirildi: ${POOL[x.k].t(x.v)}.`, "olay", ["osm"]);
+    if (V.list.every(y => y.st)) { fx.pres(g, 3); fx.gold(g, 30); logEv(g, _t("Bütün görevler tamam"), _t`${g.y} yılının bütün saltanat görevleri yerine getirildi. Divan padişahına dua etti; hazineye bağışlar geldi.`, "olay", ["osm"]); }
   }
 }
 export function vazifeHtml(g) {
@@ -136,7 +136,7 @@ export function vazifeHtml(g) {
   if (V.y !== g.y || !V.list.length) deal(g);
   const rows = V.list.map(x => `<li class="${x.st ? "ok" : ""}">${x.st ? "✓" : "○"} ${esc(POOL[x.k].t(x.v))}</li>`).join("");
   const done = V.list.filter(x => x.st).length;
-  return `<div class="rw-pal rw-vz"><b>${esc(_t`${g.y} yılının vazifeleri`)}</b><small>${esc(_t`${done} / ${V.list.length} tamam · toplam ${V.ok} vazife`)}</small><ul>${rows}</ul><p>${esc(_t("Her vazife şan getirir; üçü birden yapılırsa hazineye bağış da gelir. Yapılamayan vazife yıl sonunda düşer."))}</p></div>`;
+  return `<div class="rw-pal rw-vz"><b>${esc(_t`${g.y} yılının görevleri`)}</b><small>${esc(_t`${done} / ${V.list.length} tamam · toplam ${V.ok} görev`)}</small><ul>${rows}</ul><p>${esc(_t("Her görev şan getirir; üçü birden yapılırsa hazineye bağış da gelir. Yapılamayan görev yıl sonunda düşer."))}</p></div>`;
 }
 // karttaki çubuk (2.47): ne kadar yaklaşıldı, bitince kaç şan gelir (rw ile aynı sayılar)
 const SAN = { hazine: 3, nizam: 4, huzur: 3, dava: 2, elci: 3, sefer: 5, fetih: 6, deniz: 5, yapi: 4, ambar: 2, ocak: 2, enderun: 2 };

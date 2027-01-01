@@ -19,7 +19,7 @@ export function seyirMonth(g) {
 
 const SER = [
   { k: "gold", n: () => _t("Hazine"), u: () => _t("bin altın"), fix: false },
-  { k: "niz", n: () => _t("Nizam"), u: () => "/100", fix: true },
+  { k: "niz", n: () => _t("Düzen"), u: () => "/100", fix: true },
   { k: "adl", n: () => _t("Adalet"), u: () => "/100", fix: true },
   { k: "unr", n: () => _t("Huzursuzluk"), u: () => "", yz: true, fix: true },
 ];

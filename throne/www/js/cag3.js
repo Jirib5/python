@@ -99,9 +99,9 @@ const ZINCIR = {
     ["liman", ["ysaatci"], "saat", _t("Denizde şaşmayan saat"), _t("Galata'da bir saatçi yemin etmiş: gemide bile şaşmayan bir saat yapacak. İlkini limanda denedi; dalga sandalı salladı, saat ezanla kavga etti."), [
       [_t("Bir gemi ver, denesin"), "m4 u2", _t("Üç hafta sonra yeşil bir yüzle döndü. Saat on dakika şaşmış, o on beş gün kusmuş."), 5],
       [_t("Karada ne işe yarar, onu bul"), "e4 u2", _t("Bir ay sonra posta tatarlarına taktı. Artık kimin yolda uyuduğu biliniyor.")]]],
-    ["divan", ["ysaatci", "ymuvakkit"], "saat", _t("Muvakkitle saatçi"), _t("Muvakkit usturlabıyla, saatçi saatiyle geldi. Yarın güneş tutulacakmış; ikisi başka dakika söylüyor. Aralarında on iki adım mesafe var, konuşmuyorlar."), [
+    ["divan", ["ysaatci", "ymuvakkit"], "saat", _t("Vakit ustasıyla saatçi"), _t("Vakit ustası usturlabıyla, saatçi saatiyle geldi. Yarın güneş tutulacakmış; ikisi başka dakika söylüyor. Aralarında on iki adım mesafe var, konuşmuyorlar."), [
       [_t("İkisi aynı damda beklesin"), "u5", _t("Güneş ikisinin tam ortasında tutuldu. Karanlıkta el sıkıştıkları görülmüş.")],
-      [_t("Tahminini halka ilan et"), "p4 u3", _t("Senin söylediğin dakika tuttu. Muvakkit şaşırdı, saatçi hesabını istedi. Sadece uğurlu rakamındı."), ["zeka", "p-2 r2", _t("Halk erken toplandı, uzun bekledi. Simitçiler o günü hâlâ hayırla anıyor.")]]]],
+      [_t("Tahminini halka ilan et"), "p4 u3", _t("Senin söylediğin dakika tuttu. Vakit ustası şaşırdı, saatçi hesabını istedi. Sadece uğurlu rakamındı."), ["zeka", "p-2 r2", _t("Halk erken toplandı, uzun bekledi. Simitçiler o günü hâlâ hayırla anıyor.")]]]],
     ["gece", ["ysaatci"], "saat", _t("Saatçinin son çarkı"), _t("Saatçi hasta, eli titriyor. Kırk yıldır yaptığı saat bitmedi, tek çark eksik. O çarkı yalnız çırağı takabilir; ama çırağı yıllar önce küsüp gitmiş."), [
       [_t("Çırağı buldur"), "r4 u3", _t("Çırak geldi, hiçbir şey demedi, çarkı cebinden çıkardı. Yıllar önce kesmiş, yanında taşıyormuş.")],
       [_t("Saati çırağın dükkânına yolla"), "e3 u2", _t("Üç gün sonra saat geri geldi, işliyordu. İçinde bir kâğıt: \"Usta, dört dakika geri.\" Usta güldü, düzeltmedi.")]]]]],
@@ -150,7 +150,7 @@ const TEK = [
     [_t("Dairesinin duvarına bir pencere aç"), "s5 u2", _t("Pencere bahçeye bakıyor. İlk yolladığı yeni oyma bir ağaçtı; çok uzun zamandır görmemiş gibi yapılmış.")]]],
   [1661, 1720, "sehir", ["ckoylu", "yavci"], "basak", _t("Avcı kuyusu"), _t("Edirne kırında sürek avına on bin köylü çağrılmış. Hasat tarlada kaldı. Bir köylü av yolunun ortasına oturmuş, kımıldamıyor; yanında oğlu, kucağında orak."), [
     [_t("Avı bırak, herkes hasada"), "r8 p1", _t("On bin kişi iki günde kırk köyün ekinini biçti. O gün kimse tavşan vurmadı; tavşanlar da seyretti.")],
-    [_t("Avı kısa tut, yevmiye öde"), "r4 g-3", _t("Akşama av bitti. Köylü kesesini saydı, oğluna bir düdük aldı.")]]],
+    [_t("Avı kısa tut, gündelik öde"), "r4 g-3", _t("Akşama av bitti. Köylü kesesini saydı, oğluna bir düdük aldı.")]]],
   [1660, 0, "divan", ["ckenet", "elci"], "tas", _t("Çin'den gelen kırık"), _t("Doğudan bir sandık porselen geldi, yolda yarısı kırılmış. Yaşlı bir kenetçi kırıkları altın telle dikiyor. \"Kırığı saklamam,\" diyor, \"kırık da onun yolu.\""), [
     [_t("Dikilmiş olanları sofraya koy"), "s4 p3", _t("Elçiler sağlam tabakları değil, onları sordu. Kenetçiye altı ülkeden iş geldi.")],
     [_t("Kenetçiye üç çırak ver"), "e4", _t("Çıraklar önce kırmayı öğrendi. \"Nereden kırılacağını bilen dikebilir,\" diyor usta.")]]],
@@ -182,7 +182,7 @@ const TEK = [
     [_t("Herkes sussun, suyu dinlesin"), "r5 u3", _t("Meydan sustu. Önce bir hırıltı, sonra bir damla, sonra alkış. Çeşme ilk suyunu bir çocuğun avucuna verdi.")],
     [_t("Testiyle ilk suyu sen dök"), "r6 p3", _t("Su altına yayılırken asıl su da geldi. Şair kasidesine bir mısra eklemek zorunda kaldı.")]]],
   [1731, 1760, "sefer", ["cbonolu"], "top", _t("Bonolu paşa"), _t("Fransız bir general sığındı, sakal bıraktı, humbaracıların başına geçti. Askere Fransızca bağırıyor, ortalar Türkçe cevap veriyor. Topçular birbirinin dilini öğreniyor."), [
-    [_t("Ona bir hendese mektebi kurdur"), "a5 u4", _t("İlk ders üçgenmiş. Yeniçeriler kapıda dinledi; \"Üç köşeli düzen,\" dedi biri, \"fena değil.\""), 10],
+    [_t("Ona bir geometri mektebi kurdur"), "a5 u4", _t("İlk ders üçgenmiş. Yeniçeriler kapıda dinledi; \"Üç köşeli düzen,\" dedi biri, \"fena değil.\""), 10],
     [_t("Emirleri iki dilde yazdır"), "a4 n2", _t("Cep defterleri dağıtıldı. En çok kullanılan kelime iki dilde de aynı çıktı: \"dur\".")]]],
   [1748, 1775, "sehir", ["dmarangoz", "kmuderris"], "divit", _t("Yuvarlak avlu"), _t("Yeni camiyi yapan kalfa, avluyu dört köşe değil at nalı gibi yuvarlak çizmiş. Ulema şaşkın: \"Köşesi olmayan avluda insan nerede durur?\""), [
     [_t("Yapılsın, durulacak yer bulunur"), "u-2 e4 p5", _t("Bitince ihtiyarlar ortada durdu, ses her yerden aynı geliyordu. En çok onlar sevdi."), 13],
@@ -226,7 +226,7 @@ const TEK = [
   [1660, 0, "gece", ["dbekci", "kaltmis"], "fener", _t("Yanan pencere"), _t("Bekçi haber verdi: şehrin sonundaki bir evde bir pencere kırk yıldır her gece yanıyormuş. Bu gece ilk kez karanlık. Mahalle kapının önünde, kimse çalamıyor."), [
     [_t("Kapıyı sen çal"), "r6 p3", _t("İhtiyar bir kadın açtı: \"Yağ bitti,\" dedi. Kırk yıldır denize giden oğlunu bekliyormuş. O gece bütün mahalle yağ getirdi.")],
     [_t("Bir kandil yak, pencereye koy, dön"), "r5 s2", _t("Sabah o kandilin yanında bir not vardı: \"Oğlum sandım, uyudum. Kırk yıldır ilk kez.\"")]]],
-  [1660, 0, "divan", ["dsipahi", "kdul"], "defter", _t("Ölülerin maaşı"), _t("Esame defterinde ölmüş üç yüz askerin adı var; maaşları hâlâ ödeniyor. Parayı kim alıyor diye bakıldı: hepsi dul ve yetim evlerine gidiyormuş. Kâtip bunu yirmi yıldır biliyormuş."), [
+  [1660, 0, "divan", ["dsipahi", "kdul"], "defter", _t("Ölülerin maaşı"), _t("Asker defterinde ölmüş üç yüz askerin adı var; maaşları hâlâ ödeniyor. Parayı kim alıyor diye bakıldı: hepsi dul ve yetim evlerine gidiyormuş. Kâtip bunu yirmi yıldır biliyormuş."), [
     [_t("Deftere dullar kendi adıyla yazılsın"), "r7 a2 y-2", _t("Üç yüz ad silindi, üç yüz ad yazıldı. Kâtip kalemini bırakıp ağladı."), 8],
     [_t("Kâtip bu işin başına geçsin"), "r5 n3", _t("Artık gizli değil. Kapısında \"Hatıra Kalemi\" yazıyor; sadrazam da ara sıra uğruyor.")]]],
   [1660, 0, "sehir", ["ccocuk", "cavus"], "kus", _t("Uçurtma yasağı"), _t("Kadı uçurtmaları yasaklamış: minareye takılan bir uçurtma ezanı geciktirmiş. Şehrin bütün çocukları saray kapısında, ellerinde ipler, ucunda hiçbir şey yok."), [
@@ -298,7 +298,7 @@ const TEK = [
   [1660, 0, "gece", ["ysair"], "divit", _t("Yasak şiir"), _t("Şehirde bir şiir dolaşıyor, seninle alay ediyor. Komik ve doğru. Kâtip en komik yerini okurken sesini alçalttı; vezirler ayakkabılarına bakıyor. Şair bulundu, kapıda."), [
     [_t("Son beyti ona okut"), "p6 u3", _t("Okudu, sesi titredi. Güldün. Şiir ertesi gün bitti; çünkü artık gizli değildi.")],
     [_t("Karşılık yaz, çarşıya sal"), "p5 u2", _t("Seninki daha kısa ve daha komikti. Şair cevap yazamadı, el öpmeye geldi."), ["zeka", "p-2 u2", _t("Seninki kafiyeyi kaçırdı. Şair nazikçe düzeltip geri yolladı; şimdi ikisi birlikte okunuyor.")]]]],
-  [1660, 0, "sehir", ["ndebbag", "yesnaf"], "deri", _t("Yılın çırağı"), _t("Esnaf bayramında çıraklar ustalığa geçiyor. Bir debbağ çırağı peştamalını almadı: \"Ustam hâlâ benden iyi.\" Usta kızgın, seksen yaşında ve artık dinlenmek istiyor."), [
+  [1660, 0, "sehir", ["ndebbag", "yesnaf"], "deri", _t("Yılın çırağı"), _t("Esnaf bayramında çıraklar ustalığa geçiyor. Bir derici çırağı peştamalını almadı: \"Ustam hâlâ benden iyi.\" Usta kızgın, seksen yaşında ve artık dinlenmek istiyor."), [
     [_t("İkisine birden kuşat"), "e5 r3", _t("Peştamalın iki ucunu tuttular. Usta o akşam erken yattı, kırk yıldır ilk kez.")],
     [_t("İkisi birer post işlesin, körü körüne seçelim"), "e4 p2", _t("Seçilen çırağınkiydi. Usta en yüksek sesle alkışladı, sonra kulağına bir kusur söyledi.")]]],
   [1660, 0, "sefer", ["ckoylu", "dsipahi"], "kopru", _t("Bir gecelik köprü"), _t("Nehir taştı, ordu karşıya geçemiyor. Köylüler kapılarını söküp getirdi: üç yüz kapı, birbirine bağlı, suyun üstünde. Üstünden at geçer mi, kimse bilmiyor."), [
@@ -337,7 +337,7 @@ const TEK = [
   [1730, 0, "sehir", ["ctellak"], "kese", _t("Hamamın padişahı"), _t("Bir tellak bütün şehrin sırrını biliyor: insanlar sırtını ona dönüp her şeyi anlatıyormuş. Bugün saraya geldi. \"Bir şey duydum,\" diyor, \"ama söylersem bir daha kimse anlatmaz.\""), [
     [_t("Söyletme, teşekkür et"), "r5 p4", _t("Üç gün sonra aynı haber kendiliğinden geldi. Tellak işine döndü; güveni ağırlığınca altın.")],
     [_t("\"Tehlikeyse bir kere öksür\" de"), "f-6 p2", _t("Öksürdü. O gece iki nöbetçi fazla koydun, sabaha karşı bir gölge geri döndü."), ["siyasi", "f-2 r-1", _t("Üşütmüş. Bütün gün öksürdü; sarayda kimse uyumadı.")]]]],
-  [1730, 0, "divan", ["elci", "kmuderris"], "harita", _t("Dünyanın basılı resmi"), _t("Batılı bir haritacı saraya koca bir küre hediye etti. Küre İstanbul'dan geçerken hafifçe takılıyor. Vezirler tartışıyor: hata mı, hürmet mi?"), [
+  [1730, 0, "divan", ["elci", "kmuderris"], "harita", _t("Dünyanın basılı resmi"), _t("Batılı bir haritacı saraya koca bir küre hediye etti. Küre İstanbul'dan geçerken hafifçe takılıyor. Vezirler tartışıyor: hata mı, saygı mı?"), [
     [_t("Takıldığı yeri törpületme"), "p5 u2", _t("Kim çevirse küre senin şehrinde bir an duruyor. Elçiler parmaklarını çabuk çekiyor.")],
     [_t("Küreyi çocuk mektebine yolla"), "u5 r4", _t("İlk gün düşürdüler; Okyanus biraz ezildi. O zamandan beri hiçbiri dünyanın düz olduğunu söylemiyor.")]]],
   [1740, 0, "liman", ["ysaatci", "reis"], "saat", _t("Öğle topu"), _t("Kaptanlar saatlerini neye göre kuracaklarını bilmiyor; her caminin vakti biraz başka. Bir reis öneriyor: her öğle Tophane'den bir top atılsın."), [

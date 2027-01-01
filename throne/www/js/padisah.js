@@ -12,7 +12,7 @@ import { acilisScene } from "./acilis.js";
 // ------------------------------------------------------------ birlikler
 // w: meydan gücü katsayısı, cost: 1.000 kişi için bin altın (ölçeksiz, eski toplama bedeliyle aynı birim)
 export const UNITS = [
-  { id: "yen", n: () => _t("Yeniçeri"), cost: 12, w: 1.4, need: "kapi", info: () => _t("Kapıkulu piyadesi, tüfekli ve talimli. Meydanın belkemiği. Yalnız İstanbul'da ya da kışlası olan şehirde yazılır; çok yazılırsa ocağa ecnebi karışır, disiplin düşer.") },
+  { id: "yen", n: () => _t("Yeniçeri"), cost: 12, w: 1.4, need: "kapi", info: () => _t("Kapıkulu piyadesi, tüfekli ve talimli. Meydanın belkemiği. Yalnız İstanbul'da ya da kışlası olan şehirde yazılır; çok yazılırsa ocağa yabancı karışır, disiplin düşer.") },
   { id: "sip", n: () => _t("Tımarlı sipahi"), cost: 4, w: 1.1, winter: 0.6, info: () => _t("Dirliği karşılığı sefere gelen atlı. Ucuzdur; ama kışın tımarına döner. Kasım'dan Mart'a yazılmaz, kışın gücü azalır.") },
   { id: "top", n: () => _t("Topçu ve cebeci"), cost: 10, w: 1.05, need: "tophane", info: () => _t("Top döker, top çeker. Meydanda az, kuşatmada çok iş görür. Tophanesi olan şehirde ya da İstanbul'da yazılır.") },
   { id: "aza", n: () => _t("Azap ve levend"), cost: 3, w: 0.72, info: () => _t("Ücretli hafif piyade ve gönüllü. Ucuz ve çok; ama ilk saldırıda dağılabilir.") },
@@ -71,7 +71,7 @@ export function recruitType(g, p, id, n) {
 // ------------------------------------------------------------ gemiler ve tersane
 export const SHIPS = [
   { id: "kad", n: () => _t("Kadırga"), cost: 2.5, mo: 2, batch: 10, w: 1, info: () => _t("Kürekli savaş gemisi; donanmanın çoğu budur.") },
-  { id: "bas", n: () => _t("Baştarda"), cost: 7, mo: 3, batch: 1, w: 2.4, info: () => _t("Kaptan-ı deryanın büyük kadırgası. Fenerli, kalabalık, ağır toplu.") },
+  { id: "bas", n: () => _t("Baştarda"), cost: 7, mo: 3, batch: 1, w: 2.4, info: () => _t("Kaptan Paşa'nın büyük kadırgası. Fenerli, kalabalık, ağır toplu.") },
   { id: "mav", n: () => _t("Mavna"), cost: 5, mo: 3, batch: 3, w: 2, tech: 2, info: () => _t("Ağır kadırga: yandan da top atar. Gemi inşasının ikinci seviyesi gerekir.") },
   { id: "kal", n: () => _t("Kalyon"), cost: 8, mo: 5, batch: 2, w: 3, tech: 3, info: () => _t("Yelkenli, yüksek bordalı. Açık denizde üstün. Gemi inşasının son seviyesi gerekir.") },
 ];
@@ -111,15 +111,15 @@ export function cekicVur(g, o) { if (!o || cekicVar(g) !== o) return false; ensu
 // ------------------------------------------------------------ Hassa Mimarları: büyük yapılar
 // cost: ölçekli (gelir katı), mo: ay, from: en erken yıl
 export const PROJ = [
-  { id: "selimiye", n: () => _t("Selimiye Camii (Edirne)"), cost: 70, mo: 9, info: () => _t("Mimar Sinan'ın 'ustalık eserim' dediği cami. Kubbesi Ayasofya'nınkini geçecek. Şan, huzur ve devlet nizamı getirir."), done: () => _t("Edirne'de Selimiye'nin kubbesi kapandı. Dört minaresi ovanın her yanından görünüyor.") },
+  { id: "selimiye", n: () => _t("Selimiye Camii (Edirne)"), cost: 70, mo: 9, info: () => _t("Mimar Sinan'ın 'ustalık eserim' dediği cami. Kubbesi Ayasofya'nınkini geçecek. Şan, huzur ve devlet düzeni getirir."), done: () => _t("Edirne'de Selimiye'nin kubbesi kapandı. Dört minaresi ovanın her yanından görünüyor.") },
   { id: "kirkcesme", n: () => _t("Kırkçeşme su yolları"), cost: 16, mo: 4, info: () => _t("Belgrad ormanından şehre su getiren kemerlerin onarımı. Yazın susuzluk biter, halk rahatlar."), done: () => _t("Kırkçeşme sularına yeniden bol su aktı; çeşmelerin başında dualar okundu.") },
-  { id: "darussifa", n: () => _t("Darüşşifa"), cost: 18, mo: 5, info: () => _t("Hekimbaşının idaresinde hastane. Salgında ölümleri ve halkın huzursuzluğunu azaltır."), done: () => _t("Darüşşifa kapılarını açtı. İlk hastalara şerbet ve ilaç dağıtıldı.") },
-  { id: "tophane", n: () => _t("Tophane-i Amire'nin genişletilmesi"), cost: 30, mo: 6, info: () => _t("Yeni ocaklar ve kalıplar. Topçu %30 ucuzlar, kuşatmalar hızlanır, topçuluk geliştirilebilir."), done: () => _t("Tophane'nin yeni ocaklarında ilk balyemez döküldü.") },
+  { id: "darussifa", n: () => _t("Şifahane"), cost: 18, mo: 5, info: () => _t("Hekimbaşının idaresinde hastane. Salgında ölümleri ve halkın huzursuzluğunu azaltır."), done: () => _t("Şifahane kapılarını açtı. İlk hastalara şerbet ve ilaç dağıtıldı.") },
+  { id: "tophane", n: () => _t("Tophane'nin genişletilmesi"), cost: 30, mo: 6, info: () => _t("Yeni ocaklar ve kalıplar. Topçu %30 ucuzlar, kuşatmalar hızlanır, topçuluk geliştirilebilir."), done: () => _t("Tophane'nin yeni ocaklarında ilk balyemez döküldü.") },
   { id: "kasimpasa", n: () => _t("Kasımpaşa tersane gözleri"), cost: 34, mo: 6, info: () => _t("Haliç kıyısına yeni kızaklar. İstanbul'da 4 kızak daha açılır; gemiler bir ay erken ve daha ucuza yapılır."), done: () => _t("Kasımpaşa'da yeni gözler tamam. Haliç baştan başa kızak oldu.") },
   { id: "yeniodalar", n: () => _t("Yeni Odalar kışlası"), cost: 22, mo: 5, info: () => _t("Yeniçeriler için yeni koğuşlar. Disiplin artar, asker kaynağı büyür, yeni yazılan yeniçeri ocağı daha az bozar."), done: () => _t("Yeni Odalar'a ilk ortalar yerleşti. Kazanlar yeni ocaklarda kaynıyor.") },
-  { id: "harem", n: () => _t("Harem-i Hümayun'un genişletilmesi"), cost: 20, mo: 5, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
+  { id: "harem", n: () => _t("Harem'in genişletilmesi"), cost: 20, mo: 5, info: () => _t("Sinan'ın elinden yeni daireler, hamam ve Hünkâr Sofası. Saltanatın şanı artar; ama sarayın masrafı da büyür."), done: () => _t("Harem'in yeni daireleri tamam; Hünkâr Sofası'nın kubbesi altında ilk meclis kuruldu.") },
   { id: "yenicami", n: () => _t("Yeni Cami (Eminönü)"), cost: 40, mo: 8, once: "kirkcesme", info: () => _t("Eminönü'nde, Haliç'in ağzında Valide Sultan'ın camii. Mimarbaşının planı; çarşı ve hünkâr kasrıyla. Şan getirir, Valide'nin nüfuzunu artırır."), done: () => _t("Eminönü'nde Yeni Cami'nin kubbesi kapandı. Haliç'ten bakan herkes onu görüyor.") },
-  { id: "selatin", n: () => _t("Atmeydanı Selâtin Camii"), cost: 85, mo: 10, once: "selimiye", info: () => _t("Atmeydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("Atmeydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
+  { id: "selatin", n: () => _t("At Meydanı Padişah Camii"), cost: 85, mo: 10, once: "selimiye", info: () => _t("At Meydanı'nda, Ayasofya'nın karşısında altı minareli büyük bir cami. İçi İznik çinileriyle mavi. Büyük şan, huzur ve ulemanın gönlü; ama hazineye ağır gelir."), done: () => _t("At Meydanı'nda altı minare göğe yükseldi. İçeri giren yolcular mavi çinilerin arasında sustu.") },
 ];
 export const PROJ_BY = Object.fromEntries(PROJ.map(x => [x.id, x]));
 // Son söz için padişahlık yılları: eserler, seferler, deniz, ambar ve hanedan
@@ -127,17 +127,17 @@ export function padEpilogue(g) {
   const C = g.court, P = C && C.pad, out = []; if (!P) return out;
   const done = Object.keys(P.done || {}).filter(id => PROJ_BY[id]);
   if (done.includes("selimiye")) out.push(_t("Edirne'de Selimiye'nin kubbesi gökyüzüne açıldı. Sinan ona \"ustalık eserim\" dedi; yüzyıllar sonra da yolcular Edirne'ye varmadan minarelerini görecek."));
-  if (done.includes("selatin")) out.push(_t("Atmeydanı'nda altı minareli selâtin camiin yükseldi; Ayasofya'nın karşısında, mavi çinileriyle."));
+  if (done.includes("selatin")) out.push(_t("At Meydanı'nda altı minareli padişah camisin yükseldi; Ayasofya'nın karşısında, mavi çinileriyle."));
   const rest = done.filter(id => id !== "selimiye" && id !== "selatin");
   if (rest.length) out.push(_t("Hassa Mimarları senin fermanınla şunları yaptı: ") + rest.map(id => PROJ_BY[id].n()).join(", ") + ".");
   const w = P.seferW || 0, l = P.seferL || 0;
-  if (w || l) out.push(w > l ? _t`Ordu-yı Hümayun ${w} seferden zaferle döndü` + (P.seferP && P.seferP.length ? _t(": ") + P.seferP.map(p => PROV[p] ? PROV[p].name : p).join(", ") : "") + (l ? _t`; ${l} sefer bozgunla bitti.` : ".")
+  if (w || l) out.push(w > l ? _t`Padişahın ordusu ${w} seferden zaferle döndü` + (P.seferP && P.seferP.length ? _t(": ") + P.seferP.map(p => PROV[p] ? PROV[p].name : p).join(", ") : "") + (l ? _t`; ${l} sefer bozgunla bitti.` : ".")
     : _t`Seferlerin talihsizdi: ${l} bozgun, ${w} zafer. Tuğların dönüşünde davul çalınmadı.`);
-  if ((P.navWins || 0) >= 3) out.push(_t`Donanma-yı Hümayun ${P.navWins} deniz savaşı kazandı; Akdeniz yine "Türk gölü" diye anıldı.`);
+  if ((P.navWins || 0) >= 3) out.push(_t`Padişahın donanması ${P.navWins} deniz savaşı kazandı; Akdeniz yine "Türk gölü" diye anıldı.`);
   const kz = Object.values((C.uz && C.uz.kanal) || {}).filter(k => k.done === 1).length;
   if (kz) out.push(kz >= 4 ? _t("Senden öncekilerin yalnızca düşlediği dört büyük işi bitirdin. Haritayı değiştiren padişah diye anıldın.") : _t`Büyük kazılardan ${kz} tanesini bitirdin; haritacılar yeni çizgiler çekti.`);
   const M = C.mev; if (M && (M.kitN || 0) >= 2) out.push(_t`${M.kitN} yıl kıtlık yaşandı; ` + ((M.ambar || 0) > 20 ? _t("ama ambarlar hiç boşalmadı, açlıktan ölen olmadı.") : _t("köylerde açlık uzun yıllar unutulmadı.")));
-  if (M && M.vebaN) out.push(P.done.darussifa != null ? _t("Veba geldiğinde Darüşşifa'nın kapıları açıktı; salgın şehri yıkmadan geçti.") : _t("Veba yıllarında İstanbul'un mezarlıkları genişledi."));
+  if (M && M.vebaN) out.push(P.done.darussifa != null ? _t("Veba geldiğinde Şifahane'nin kapıları açıktı; salgın şehri yıkmadan geçti.") : _t("Veba yıllarında İstanbul'un mezarlıkları genişledi."));
   const H = C.harem; if (H && H.kids) { const s = H.kids.filter(k => k.alive && k.g === "e").length, d = H.kids.filter(k => k.alive && k.g !== "e").length;
     if (s + d) out.push(_t`Ardında kalan hanedan: ${s} şehzade, ${d} sultan.`); }
   return out;
@@ -150,7 +150,7 @@ export const ARCH = [
   { from: 0, n: () => _t("Koca Sinan Ağa"), mul: 1, d: () => _t("Yaşı seksenin üstünde; ama eli hâlâ cetvelde.") },
   { from: SINAN_DIES, n: () => _t("Davud Ağa"), mul: 1.15, d: () => _t("Sinan'ın çırağı, su yollarının ustası. Yapılar Sinan'ınkinden biraz uzun sürüyor.") },
   { from: 1599 * 12 + 1, n: () => _t("Dalgıç Ahmed Ağa"), mul: 1.25, d: () => _t("Eskiden dalgıçmış, sonra Sinan'ın yanında taş işçisi. Dikkatli ama yavaş.") },
-  { from: 1606 * 12 + 6, n: () => _t("Sedefkâr Mehmed Ağa"), mul: 1.1, d: () => _t("Sedef kakmacısıyken mimar oldu; Sinan'ın son çırağı. Büyük bir selâtin camii için sabırsızlanıyor.") },
+  { from: 1606 * 12 + 6, n: () => _t("Sedefkâr Mehmed Ağa"), mul: 1.1, d: () => _t("Sedef kakmacısıyken mimar oldu; Sinan'ın son çırağı. Büyük bir padişah camisi için sabırsızlanıyor.") },
   { from: 1617 * 12 + 8, n: () => _t("Kasım Ağa"), mul: 1.15, d: () => _t("Çiniyi taş kadar iyi bilir. Çizimden önce uzun uzun ışığa bakar.") },
   { from: 1652 * 12 + 4, n: () => _t("Mustafa Ağa"), mul: 1.1, d: () => _t("Eski yapıları onararak yetişti; bir duvarın neresinden çatlayacağını önceden bilir.") },
   { from: 1688 * 12 + 2, n: () => _t("Hüseyin Ağa"), mul: 1.2, d: () => _t("Az konuşur, çok ölçer. Kalfaları onun ipini saat gibi bekler.") },
@@ -241,7 +241,7 @@ export function padisahMonth(g, R) {
   if (P.done.kirkcesme && !(g.court.yk && g.court.yk.suBoz) && g.m >= 5 && g.m <= 7) k.unrest = Math.max(0, k.unrest - 0.004);
   if (P.done.harem) k.gold -= 1;   // genişleyen sarayın masrafı
 }
-// ------------------------------------------------------------ Sefer-i Hümayun: ordular tek hedefe yürür
+// ------------------------------------------------------------ Büyük Sefer: ordular tek hedefe yürür
 export const seferCost = g => scaledCost(g, 6);
 // casus ağı (istihbarat) 2. seviyedeyse sefer hedefinin kale planları elimizde: kuşatma hızlanır
 export function spyMap(g, p) { const C = g.court, S = C && C.pad && C.pad.sefer, foe = g.owner[p]; return !!(S && S.p === p && C.ist && (C.ist.net[foe] || 0) >= 2); }
@@ -265,7 +265,7 @@ export function startSefer(g, p, ids, sultan) {
   if (g.court) g.court.disiplin = clamp(g.court.disiplin + 3, 0, 100);
   if (sultan) { const big = go.slice().sort((a, b) => b.n - a.n)[0]; assignGen(g, big.id, "sultan"); }
   P.sefer = { p, foe, start: monthIdx(g), ids: go.map(a => a.id), sultan: !!sultan, yol: Math.max(1, ...go.map(a => (a.path || []).length)) };
-  logEv(g, _t("Sefer-i Hümayun"), _t("Tuğlar Üsküdar'a dikildi. Ordu-yı Hümayun ") + PROV[p].name + _t(" üzerine yürüyor."), "savas", [pl, foe]);
+  logEv(g, _t("Büyük Sefer"), _t("Tuğlar Üsküdar'a dikildi. Padişahın ordusu ") + PROV[p].name + _t(" üzerine yürüyor."), "savas", [pl, foe]);
   return null;
 }
 // Seferde el uzatma (2.3): üç ayda bir zahire kafilesi, üç ayda bir ateş başı
@@ -282,7 +282,7 @@ function seferMonth(g, R) {
   const pl = g.player, k = g.c[pl], C = g.court;
   const alive = S.ids.map(id => g.armies.find(a => a.id === id)).filter(Boolean);
   const end = (t, x, good, lost) => { if (S.sultan && S.kay && S.kay !== "valide" && C.p[S.kay] && C.p[S.kay].alive) { const K = C.p[S.kay]; if (K.sad >= 45) { courtFx.sad(g, S.kay, 5); x += _t`\n\nKaymakam ${PASHAS[S.kay].short} İstanbul'u iyi korudu.`; } } P.sefer = null; P.last = { p: S.p, ok: good, at: monthIdx(g) }; if (good) P.seferW = (P.seferW || 0) + 1; else if (lost) P.seferL = (P.seferL || 0) + 1; if (good) P.seferP = (P.seferP || []).concat(S.p).slice(-6); logEv(g, t, x, "savas", [pl, S.foe]); if (R && R.events) R.events.push({ t, x }); };
-  if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); if (S.sultan) { grow(g, "cesaret", 1.5); grow(g, "kuvvet", 0.5); } return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Ordu-yı Hümayun davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
+  if (g.owner[S.p] === pl) { k.pres += 8; C.nizam = clamp(C.nizam + 3, 0, 100); if (S.sultan) { grow(g, "cesaret", 1.5); grow(g, "kuvvet", 0.5); } return end(_t("Sefer zaferle bitti"), PROV[S.p].name + _t(" alındı. Padişahın ordusu davullar ve mehterle dönüyor; şehirde donanma kuruldu."), true); }
   if (!atWar(g, pl, S.foe) && g.owner[S.p] !== pl) { for (const a of alive) a.path = []; return end(_t("Sefer barışla bitti"), _t("Barış yapıldı; tuğlar indirildi. Ordular bulundukları yerde konakladı, kimse gazi olmadan döndü."), false); }
   if (!alive.length) { k.pres -= 5; C.nizam = clamp(C.nizam - 3, 0, 100); return end(_t("Sefer bozgunla bitti"), _t("Sefere çıkan ordulardan geriye bir şey kalmadı. İstanbul'da kahvehanelerde fısıltı, Divan'da sessizlik."), false, true); }
   if (monthIdx(g) - S.start >= 10) { C.nizam = clamp(C.nizam - 2, 0, 100); return end(_t("Sefer uzadı"), _t("On ay sonra ordu hedefe varamadan kışlağa çekildi. Asker yorgun, hazine boş; sefer sonuçsuz kaldı."), false); }
@@ -304,7 +304,7 @@ function kaymakamScene(g, S) {
   const H = C.harem, val = H && H.valide && H.valide.alive;
   return {
     bg: "sefer", t: _t("İstanbul kime emanet?"), who: list.slice(0, 2),
-    x: _t("Tuğlar Üsküdar'a dikildi; Ordu-yı Hümayun yola çıkmak üzere. Padişah sefere çıkarken payitahtı bir kaymakama bırakır: mührün gölgesi onda olur, divanı o toplar. Kaymakamın becerisi İstanbul'un düzenini korur; ama sadakatsiz bir kaymakam, padişahın yokluğunda kendi işini görebilir."),
+    x: _t("Tuğlar Üsküdar'a dikildi; padişahın ordusu yola çıkmak üzere. Padişah sefere çıkarken payitahtı bir kaymakama bırakır: mührün gölgesi onda olur, divanı o toplar. Kaymakamın becerisi İstanbul'un düzenini korur; ama sadakatsiz bir kaymakam, padişahın yokluğunda kendi işini görebilir."),
     ch: [
       ...list.map((id, i) => ({ t: _t`${PASHAS[id].short} (siyaset ${C.p[id].siyaset}, sadakat ${Math.round(C.p[id].sad)})`, main: i === 0, fx: g => { S.kay = id; courtFx.sad(g, id, 4); logEv(g, _t("Kaymakam paşa"), _t`${PASHAS[id].name} padişah seferdeyken İstanbul'a kaymakam bırakıldı.`, "hukumdar", [g.player]); return _t`${PASHAS[id].name} kaymakamlık mührünü aldı. "Payitaht emin ellerde, padişahım; siz zaferle dönün."`; } })),
       ...(val ? [{ t: _t("Valide Sultan'a emanet et"), fx: g => { S.kay = "valide"; logEv(g, _t("Valide Sultan İstanbul'da"), _t("Padişah seferdeyken payitahtın işleri Valide Sultan'a emanet edildi."), "hukumdar", [g.player]); return _t("Valide Sultan perde arkasından divanı yönetecek. Paşalar bundan hoşlanmadı; ama kimse annesinin sözünden çıkmaya cesaret edemez."); } }] : []),
@@ -317,14 +317,14 @@ function fesatScene(g, S) {
     bg: "gece", t: _t("Kaymakamın fesadı"), who: [id],
     x: _t`Ordugâha İstanbul'dan gizli bir ulak geldi. Kaymakam ${nm} yeniçeri ağalarına bahşiş dağıtıyor, şehzadelerin hocalarıyla görüşüyormuş. "Padişah seferden dönmezse..." diye konuşulduğunu duyan olmuş.`,
     ch: [
-      { t: _t("Azlet; yerine sadık bir paşa gönder"), main: true, fx: g => { courtFx.sad(g, id, -15); delete S.kay; S.fesat = 0; S.fired = (S.fired || []).concat(id); C.nizam = clamp(C.nizam - 1, 0, 100); return _t`Ulak hatt-ı hümayunla geri döndü: ${nm} azledildi. Kaymakamlık için yeni bir paşa seçeceksin.`; } },
+      { t: _t("Görevden al; yerine sadık bir paşa gönder"), main: true, fx: g => { courtFx.sad(g, id, -15); delete S.kay; S.fesat = 0; S.fired = (S.fired || []).concat(id); C.nizam = clamp(C.nizam - 1, 0, 100); return _t`Ulak senin elinle yazdığın emirle geri döndü: ${nm} görevden alındı. Kaymakamlık için yeni bir paşa seçeceksin.`; } },
       { t: _t("Muhafızları artır, onu gözlet"), cost: 8, fx: g => { C.plot = clamp((C.plot || 0) - 6, 0, 100); return _t("Bostancıbaşı kaymakamın konağını gece gündüz gözlüyor. Fısıltılar kesildi; ama güven de kalmadı."); } },
       { t: _t("Ulağa inanma"), fx: g => { C.plot = clamp((C.plot || 0) + 12, 0, 100); return _t("Ulak zindana atıldı. Kaymakam İstanbul'da rahat; sarayda kimin kime ne söylediğini artık bilmiyorsun."); } },
     ],
   };
 }
 
-// ------------------------------------------------------------ Donanma-yı Hümayun'un yaz seferi
+// ------------------------------------------------------------ Padişahın donanması'un yaz seferi
 export const cruiseCost = g => scaledCost(g, 4);
 export const cruiseSeason = g => g.m >= 3 && g.m <= 7;   // Nisan–Ağustos
 export function cruiseFleets(g) { return g.fleets.filter(f => f.o === g.player && !f.path && f.n >= 20 && !(f.carry && f.carry.length)); }

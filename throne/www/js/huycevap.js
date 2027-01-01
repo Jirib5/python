@@ -31,7 +31,7 @@ kendiEkle("husrevRica", {
 // k: şansı belirleyen özellik
 kendiEkle("mektupArz", {
   Korkud: { k: "zeka", t: _t("\"Bir beyitle başla, efendi. Babam beyti cevapsız bırakamaz.\""), ad: _t("zekâ"),
-    r: _t("Akşama doğru ulak döndü. Kâğıdın arkasında babanın eliyle ikinci bir beyit var, altında da tek satır: \"Hüsrev'i istettim. Vezni de düzelttim, oğlum.\"") },
+    r: _t("Akşama doğru ulak döndü. Kâğıdın arkasında babanın eliyle ikinci bir beyit var, altında da tek satır: \"Hüsrev'i istettim. Ölçüsünü de düzelttim, oğlum.\"") },
   Ahmed: { k: "sosyal", t: _t("\"Şunu yaz: ‘Ferhad Ağa kaç gecedir uyumuyor, baba.’\""), ad: _t("insan ilişkileri"),
     r: _t("Akşama doğru ulak döndü. Kâğıdın arkasında babanın eliyle iki satır: \"Hüsrev'i istettim. Ferhad'a söyle, bu gece uyusun.\"") },
   Orhan: { k: "cesaret", t: _t("\"Tek satır yeter: ‘Baba, bir yiğit ölüyor. Kurtaralım.’\""), ad: _t("cesaret"),
@@ -347,7 +347,7 @@ kendiEkle("teftis_1", {
     r: _t("Kasabın çarıkları delik, topukları sargılı. Alıcı bağırmayı kesiyor; parayı uzatıp üstünü istemiyor. Kasap geri itiyor. Kese ikisinin arasında üç kere gidip geliyor.\n\nMuhtesip sonunda patlıyor: \"Yeter! Kavga ederken daha çabuk anlaşıyordunuz!\""),
     tr: { sosyal: .4, gozlem: .1 }, it: 1 },
   Orhan: { t: _t("\"Kâtip niye etsin? O çobanlığı bir gün ben ederim!\""),
-    r: _t("Kasabın kalan koyunlarını şehir kapısından ağıla kadar sen güdüyorsun. Üçü kaçıyor; birini omzunda geri getiriyorsun, çarşının bütün çocukları peşinde.\n\nKasap avucuna bir akçe koyuyor: \"Çobanın yevmiyesi, şehzadem. Narhı budur.\""),
+    r: _t("Kasabın kalan koyunlarını şehir kapısından ağıla kadar sen güdüyorsun. Üçü kaçıyor; birini omzunda geri getiriyorsun, çarşının bütün çocukları peşinde.\n\nKasap avucuna bir akçe koyuyor: \"Çobanın gündeliği, şehzadem. Narhı budur.\""),
     tr: { cesaret: .2, dayaniklilik: .3 }, it: 1, akce: 1 },
   Yakub: { t: _t("\"Narhı yazan kâtip etini nereden alıyor?\""),
     r: _t("Herkes önce birbirine, sonra karşı dükkâna bakıyor: oradaki kasap kâtibin kayınbiraderi. Koyununu Kütahya'dan alır, yol parası da vermez.\n\nKarşıdaki kasap birden tezgâhını silmeye başlıyor. Muhtesip defterini kapatıyor: \"Bu narhı yeniden yazacağız, şehzadem. Bu sefer ben de başında duracağım.\""),
@@ -355,16 +355,16 @@ kendiEkle("teftis_1", {
 });
 kendiEkle("teftis_2", {
   Korkud: { t: _t("\"Bursa'nın arşınıyla bizimki bir mi? Yan yana koyun.\""),
-    r: _t("Handaki Bursalı bir yolcunun arşını getiriliyor. İki değnek yan yana konunca dükkân susuyor: arada bir parmak var, kırk arşında iki arşına yakın eder.\n\nBezzaz mektubu öpüp başına koyuyor: \"Kimse yalan söylememiş, şehzadem. Değnekler söylemiş.\""),
+    r: _t("Handaki Bursalı bir yolcunun arşını getiriliyor. İki değnek yan yana konunca dükkân susuyor: arada bir parmak var, kırk arşında iki arşına yakın eder.\n\nKumaşçı mektubu öpüp başına koyuyor: \"Kimse yalan söylememiş, şehzadem. Değnekler söylemiş.\""),
     tr: { zeka: .5 }, it: 2 },
   Ahmed: { t: _t("\"Bu toptan alan oldu mu? Neye yetmedi?\""),
-    r: _t("Kalabalıktan bir kadın elini kaldırıyor: \"Kızımın düğününe aldım, şehzadem. Üstüne yetti, eteğine yetmedi.\"\n\nBezzaz merdivene çıkıp en üst raftan bir top daha indiriyor: \"Bursa'yla ben hesaplaşırım. Düğün beklemez.\""),
+    r: _t("Kalabalıktan bir kadın elini kaldırıyor: \"Kızımın düğününe aldım, şehzadem. Üstüne yetti, eteğine yetmedi.\"\n\nKumaşçı merdivene çıkıp en üst raftan bir top daha indiriyor: \"Bursa'yla ben hesaplaşırım. Düğün beklemez.\""),
     tr: { sosyal: .5 }, it: 1 },
   Orhan: { t: _t("\"Tüccarı Bursa'dan getirin, topunu kendi ölçsün!\""),
-    r: _t("Muhtesip gülmemek için öksürüyor: \"Bir haftayı bulur, şehzadem.\"\n\n\"Bir hafta beklerim,\" diyorsun.\n\nBunu duyan bezzazlar akşama kadar kendi toplarını ölçüyor. Dört dükkânda dört kısa top daha çıkıyor."),
+    r: _t("Muhtesip gülmemek için öksürüyor: \"Bir haftayı bulur, şehzadem.\"\n\n\"Bir hafta beklerim,\" diyorsun.\n\nBunu duyan kumaşçılar akşama kadar kendi toplarını ölçüyor. Dört dükkânda dört kısa top daha çıkıyor."),
     tr: { cesaret: .3, siyasi: .2 }, it: 1 },
   Yakub: { t: _t("\"Topun öbür ucunu gösterin.\""),
-    r: _t("Öbür uçtaki kesik yeni; iplikleri daha sararmamış. Bezzaz önce kumaşa bakıyor, sonra çırağına.\n\nÇırak başını eğiyor: \"Anama yelek diktim, ağam. Kışlığı yoktu.\" Bezzaz yutkunuyor: \"İsteseydin verirdim be oğlum.\" Muhtesip defterine hiçbir şey yazmıyor."),
+    r: _t("Öbür uçtaki kesik yeni; iplikleri daha sararmamış. Kumaşçı önce kumaşa bakıyor, sonra çırağına.\n\nÇırak başını eğiyor: \"Anama yelek diktim, ağam. Kışlığı yoktu.\" Kumaşçı yutkunuyor: \"İsteseydin verirdim be oğlum.\" Muhtesip defterine hiçbir şey yazmıyor."),
     tr: { gozlem: .5, sosyal: .1 }, it: 1 },
 });
 

@@ -15,7 +15,7 @@ const kisi = (id, ad, o) => { WHO_NAME[id] = ad; EXTRA_LOOKS[id] = { full: true,
 const K = {
   tarim: [kisi("ikk1", _t("Köy kethüdası"), { skin: "#b9835c", age: 62, robe: "#6e5a3c", hat: "sarik", top: "#e8dcc4", beard: "#d8d2c6", beardLen: 0.9 }), kisi("ikk2", _t("Genç çiftçi"), { skin: "#c48a62", age: 26, robe: "#8a6a44", hat: "takke", cap: "#d9c9a4", beard: "#3a2416", beardLen: 0.2 })],
   ticaret: [kisi("ikt1", _t("Çarşı yiğitbaşısı"), { skin: "#dcae8c", age: 47, robe: "#2f5a50", hat: "sarik", top: "#f0e6d0", beard: "#5a3a22", beardLen: 0.6 }), kisi("ikt2", _t("Kumaşçı"), { skin: "#cf9a72", age: 38, robe: "#7a3a5a", hat: "takke", cap: "#efe0c0", beard: "#2a1a10", beardLen: 0.4 })],
-  zanaat: [kisi("ikz1", _t("Bakırcı ustası"), { skin: "#c08a62", age: 55, robe: "#8a4a2a", hat: "takke", cap: "#e0d0b0", beard: "#9a8a7a", beardLen: 0.7 }), kisi("ikz2", _t("Debbağ ustası"), { skin: "#a8744e", age: 41, robe: "#4a4a36", hat: "sarik", top: "#dccfae", beard: "#1f140c", beardLen: 0.5 })],
+  zanaat: [kisi("ikz1", _t("Bakırcı ustası"), { skin: "#c08a62", age: 55, robe: "#8a4a2a", hat: "takke", cap: "#e0d0b0", beard: "#9a8a7a", beardLen: 0.7 }), kisi("ikz2", _t("Derici ustası"), { skin: "#a8744e", age: 41, robe: "#4a4a36", hat: "sarik", top: "#dccfae", beard: "#1f140c", beardLen: 0.5 })],
   gumruk: [kisi("ikg1", _t("Gemi reisi"), { skin: "#b07a54", age: 50, robe: "#2a4a6e", hat: "sarik", top: "#e8d8b4", beard: "#4a3a2c", beardLen: 0.6 }), kisi("ikg2", _t("Baharat tüccarı"), { skin: "#9a6a48", age: 45, robe: "#a06a2a", hat: "sarik", top: "#f2e8d2", beard: "#2a1a10", beardLen: 0.7 })],
   cizye: [kisi("ikc1", _t("Kocabaşı Mihal"), { skin: "#dcb494", age: 58, robe: "#3a4434", hat: "takke", cap: "#4a2a20", beard: "#c8c0b4", beardLen: 0.3 }), kisi("ikc2", _t("Papaz Yani"), { skin: "#e0bc9e", age: 60, robe: "#24242c", trim: "#5a5a60", inner: "#30303a", hat: "takke", cap: "#1a1a1e", beard: "#bdb6aa", beardLen: 1.1 })],
   asker: [kisi("ika1", _t("Çorbacı"), { skin: "#c98e68", age: 44, robe: "#7a2a2a", hat: "kulah", cap: "#f4ede0", beard: "#3a2416", beardLen: 0.2 }), kisi("ika2", _t("Eski nefer"), { skin: "#b47c56", age: 56, robe: "#2a4a7a", hat: "kulah", cap: "#efe6d0", beard: "#b8b0a4", beardLen: 0.15 })],
@@ -81,8 +81,8 @@ const halkGuven = (g, k) => { const A = ensureAdl(g); return A ? A.k[k] : 50; };
 const KATMAN = { tarim: "reaya", ticaret: "esnaf", zanaat: "esnaf", gumruk: "esnaf", cizye: "reaya" };
 const DERT = {
   tarim: [_t("Kapıda köyden gelen bir heyet var. Ayakkabılarını eşikte çıkarmışlar. \"Hünkârım, öşür arttı. Harman aynı harman,\" diyor kethüda."), _t("Üç köyün kethüdası yan yana duruyor. Biri avucunu açtı: içinde bir avuç buğday. \"Vergiden sonra kalan bu.\""), _t("Genç bir çiftçi ihtiyarın önüne geçti: \"Yük artarsa tarlayı bırakır, şehre gelirim. Benim gibi yüz kişi var.\"")],
-  ticaret: [_t("Çarşının yiğitbaşısı kepenk anahtarlarını masaya koydu. \"Bac bu kadar olursa biz açmayalım, siz açın.\""), _t("Kumaşçı bir top kumaş serdi. \"Şu kadarı vergi,\" dedi ve yarısını katladı."), _t("Dükkâncılar sırayla konuşuyor. Hepsinin sözü aynı: \"Vergiyi müşteriye yazsak müşteri kaçıyor.\"")],
-  zanaat: [_t("Lonca ustaları önlükleriyle gelmiş. En yaşlısı çekicini yere bıraktı: \"Bu vergiyle iki çırağı salmam gerek.\""), _t("Debbağların kokusu divana kadar geldi. Usta mahcup ama kararlı: \"İhtisab artınca deriyi zararına veriyoruz.\"")],
+  ticaret: [_t("Çarşının yiğitbaşısı kepenk anahtarlarını masaya koydu. \"Vergi bu kadar olursa biz açmayalım, siz açın.\""), _t("Kumaşçı bir top kumaş serdi. \"Şu kadarı vergi,\" dedi ve yarısını katladı."), _t("Dükkâncılar sırayla konuşuyor. Hepsinin sözü aynı: \"Vergiyi müşteriye yazsak müşteri kaçıyor.\"")],
+  zanaat: [_t("Lonca ustaları önlükleriyle gelmiş. En yaşlısı çekicini yere bıraktı: \"Bu vergiyle iki çırağı salmam gerek.\""), _t("Dericilerin kokusu divana kadar geldi. Usta mahcup ama kararlı: \"İhtisab artınca deriyi zararına veriyoruz.\"")],
   gumruk: [_t("Gemi reisleri limandan geldi. \"Gümrük böyle giderse yükü başka limana indiririz,\" diyorlar."), _t("Baharat tüccarı küçük bir kese uzattı. \"Koklayın hünkârım. Bu fiyata bunu kimse almaz.\"")],
   cizye: [_t("Balkan köylerinden kocabaşılar geldi. \"Cizye arttı,\" diyorlar. \"Çocuklar için de isteniyor.\""), _t("Papaz elinde bir defterle geldi. İçinde evini bırakıp giden ailelerin adları var.")],
 };
@@ -135,7 +135,7 @@ export function halkKonus(g) {
 export const HUY_IS = {
   zeka: () => _t("Hesabı iyi tutarsın: hazineye her ay biraz daha akçe girer."), gozlem: () => _t("Fısıltıları erken duyarsın: sana karşı kurulan düzenler yavaşlar."),
   sabir: () => _t("Önce dinlersin: karşındakini ikna etmek kolaylaşır, ocak sakin kalır."), cesaret: () => _t("Asker seni sayar: ordunun morali yükselir, ocağa sözün geçer."),
-  kuvvet: () => _t("Kılıç çekmen gereken anda ayakta kalırsın."), siyasi: () => _t("Devletin hâlini anlatırsın: divanı ve tüccarı ikna eder, nizamı korursun."),
+  kuvvet: () => _t("Kılıç çekmen gereken anda ayakta kalırsın."), siyasi: () => _t("Devletin hâlini anlatırsın: divanı ve tüccarı ikna eder, düzeni korursun."),
   ikna: () => _t("Sözün tutulur: paşaların sadakati ağır ağır artar, elçiler yumuşar."), sosyal: () => _t("Gönül alırsın: köylü ve esnaf yeni vergiye daha kolay razı olur."),
 };
 function huyAy(g) {

@@ -90,7 +90,7 @@ export const ITEMS = [
   // Çarşıda satılmaz: yakınların, hediyelerine karşılık verir (karsilik.js)
   { id: "kitap_leyla", cat: "kitap", kind: "book", rare: true, name: _t("Leylâ vü Mecnun"), price: 0, book: { days: 5, traits: { sosyal: 1.5, sabir: 1.2, ikna: .8 }, info: _t("Fuzuli'nin otuz yıl önce Bağdat'ta yazdığı mesnevi. Annenin kendi rahlesinden, kenarlarında onun notları var."), done: _t("Leylâ vü Mecnun'u bitirdin. Annenin kenara düştüğü notlar, kitaptan bile güzeldi.") }, info: _t("Annenin hediyesi. Çarşıda bulunmaz.") },
   { id: "kitap_mukaddime", cat: "kitap", kind: "book", rare: true, name: _t("Mukaddime"), price: 0, book: { days: 10, traits: { siyasi: 2.5, zeka: 2 }, info: _t("İbn Haldun'un tarih ve devlet üzerine büyük eseri (1377). Hoca Sinan Efendi'nin Kahire'den getirdiği Arapça nüsha."), done: _t("Mukaddime'yi bitirdin. Devletlerin neden doğup neden öldüğünü artık başka gözle görüyorsun.") }, info: _t("Hocanın hediyesi. Çarşıda bulunmaz.") },
-  { id: "kitap_kanunname", cat: "kitap", kind: "book", rare: true, name: _t("Kanunname-i Âl-i Osman"), price: 0, book: { days: 3, traits: { siyasi: 2, zeka: .5 }, info: _t("Fatih'in teşkilat kanunnamesi: vezirler, divan, teşrifat ve tahta çıkan şehzadenin kardeşlerine ne yapacağı."), done: _t("Kanunname'yi bitirdin. Kardeş katlinin yazıldığı satırı iki kez okudun.") }, info: _t("Babanın hediyesi. Çarşıda bulunmaz.") },
+  { id: "kitap_kanunname", cat: "kitap", kind: "book", rare: true, name: _t("Osmanlı Kanunnamesi"), price: 0, book: { days: 3, traits: { siyasi: 2, zeka: .5 }, info: _t("Fatih'in teşkilat kanunnamesi: vezirler, divan, tören düzeni ve tahta çıkan şehzadenin kardeşlerine ne yapacağı."), done: _t("Kanunname'yi bitirdin. Kardeş katlinin yazıldığı satırı iki kez okudun.") }, info: _t("Babanın hediyesi. Çarşıda bulunmaz.") },
   { id: "kitap_okculuk", cat: "kitap", kind: "book", rare: true, name: _t("Kemankeşler Risalesi"), price: 0, book: { days: 3, traits: { kuvvet: .8, gozlem: 1.5, sabir: .5 }, info: _t("Okmeydanı kemankeşlerinin el yazması risalesi: yay germe, nefes, rüzgâr okuma. Ferhad Ağa'nın gençliğinde ustasından aldığı nüsha."), done: _t("Kemankeşler Risalesi'ni bitirdin. Bir dahaki atışta rüzgârı başka türlü okuyacaksın.") }, info: _t("Ferhad Ağa'nın hediyesi. Çarşıda bulunmaz.") },
   // talim
   { id: "yay", cat: "talim", kind: "gear", name: _t("Usta işi Türk yayı"), price: 150, info: _t("Boynuz ve sinirden kat kat yapılmış. Nişangâh daha az titrer.") },
@@ -134,7 +134,7 @@ export const ITEMS = [
   { id: "ulak", cat: "hizmet", kind: "food", name: _t("Atlı ulak"), price: 25, info: _t("Bir sonraki mektubun menzil atlarıyla gider; cevap 1–2 günde gelir.") },
   { id: "seyis_bahsis", cat: "hizmet", kind: "service", name: _t("Seyis Hasan'a bahşiş"), price: 15, info: _t("Seyis atına bir gün fazladan bakar ve yarış rakiplerinin atları hakkında ne biliyorsa anlatır. Atınla bağın güçlenir.") },
   { id: "bileyci", cat: "hizmet", kind: "service", name: _t("Demirci: kılıcı bileylet"), price: 10, info: _t("Kılıcın on talimde bir körelir; körelmiş kılıcın etkisi yarıya iner. Demirci bileyler, ilk günkü gibi olur.") },
-  { id: "muzisyen", cat: "hizmet", kind: "service", name: _t("Odana musikişinas çağır"), price: 80, info: _t("Bir neyzen ile bir udi odanda çalar. Zihin yorgunluğu −20, beden −5. Günde bir kez.") },
+  { id: "muzisyen", cat: "hizmet", kind: "service", name: _t("Odana çalgıcı çağır"), price: 80, info: _t("Bir neyzen ile bir udi odanda çalar. Zihin yorgunluğu −20, beden −5. Günde bir kez.") },
   { id: "hekimbasi", cat: "hizmet", kind: "service", name: _t("Hekimbaşını özel çağır"), price: 50, info: _t("Şifahanede olmayan ilaçlarla özel tedavi: sağlık +15. Günde bir kez.") },
   { id: "hamam_kese", cat: "hizmet", kind: "service", name: _t("Hamamcıya bahşiş: kese ve masaj"), price: 20, info: _t("Yorgun bedenini usta bir tellak ovar: beden yorgunluğun hemen azalır.") },
   // ---------- Kütahya çarşısının dükkânları (yalnız şehirde satılır; shop: dükkân, art: küçük resim)
@@ -164,7 +164,7 @@ export const ITEMS = [
   { id: "c_karo", cat: "hediye", kind: "gift", special: "sehir", shop: "cini", name: _t("Karanfilli çini karo"), price: 15, taste: { anne: 1, bostanci: 1 }, info: _t("Tek karo; odana süs.") },
   // yaycı: okçunun takımı
   { id: "y_zihgir", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Boynuz zihgir"), price: 20, taste: { ferhad: 2, baba: 1 }, info: _t("Başparmağa takılan okçu yüzüğü.") },
-  { id: "y_tirkes", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Deri tirkeş"), price: 35, taste: { ferhad: 2 }, info: _t("İşlemeli ok kılıfı.") },
+  { id: "y_tirkes", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Deri ok kabı"), price: 35, taste: { ferhad: 2 }, info: _t("İşlemeli ok kılıfı.") },
   { id: "y_yelek", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Kartal tüyü ok yeleği"), price: 18, taste: { ferhad: 1, baba: 1 }, info: _t("Okun kuyruğuna takılır.") },
   { id: "y_puta", cat: "hediye", kind: "gift", special: "sehir", shop: "yayci", name: _t("Nişan putası"), price: 12, taste: { ferhad: 1, bostanci: 1 }, info: _t("Talim için deri hedef.") },
   // fırıncı: sıcak ekmek ve çörek
@@ -351,7 +351,7 @@ const SECRET_SAY = {
 const DISH_SAY = {
   anne: [_t("Annen kabın örtüsünü kaldırıyor: \"Bunu sen mi pişirdin? Kendi ellerinle mi?\" Tadına bakıyor, gözleri parlıyor: \"Mutfakta vakit geçiriyormuşsun, duydum. İyi, şehzade dediğin halkının ne yediğini de bilmeli.\""), _t("Annen yemeği tadıyor, gülümsüyor: \"Emeğine sağlık, oğlum.\"")],
   baba: [_t("Baban şaşırıyor: \"Şehzade mutfakta, ha?\" Bir lokma alıyor, bir daha. \"Fena değil. Seferde aşçı ölünce ordu açlıktan ölür; bilmek iyidir.\""), _t("Baban bir lokma alıp kâtibine uzatıyor: \"Şehzadenin eli lezzetli,\" diyor kuru bir sesle.")],
-  hoca: [_t("Hoca sıcak tası avuçlarına alıyor: \"Ah, şehzadem… Medresede talebeyken her akşam böyle bir tas çorba hayal ederdim.\" Gözleri nemleniyor."), _t("Hoca yemeği besmeleyle tadıyor: \"Emeğe hürmet gerek, şehzadem. Elinize sağlık.\"")],
+  hoca: [_t("Hoca sıcak tası avuçlarına alıyor: \"Ah, şehzadem… Medresede talebeyken her akşam böyle bir tas çorba hayal ederdim.\" Gözleri nemleniyor."), _t("Hoca yemeği besmeleyle tadıyor: \"Emeğe saygı gerek, şehzadem. Elinize sağlık.\"")],
   ferhad: [_t("Ferhad Ağa kabı görünce sipahileri çağırıyor: \"Gelin, şehzademiz kendi eliyle pişirmiş!\" Bir lokma alıp gözlerini kapatıyor: \"Zigetvar'dan beri böylesini yemedim.\""), _t("Ferhad Ağa yemeği afiyetle yiyor: \"Asker karnını doyuranı unutmaz, şehzadem.\"")],
   bostanci: [_t("Yusuf Usta kabı çırağıyla paylaşıyor: \"Şehzade eli değmiş yemek! Ali, bunu köyde anlatsan kimse inanmaz.\""), _t("Yusuf Usta yemeği bahçe duvarında oturup yiyor: \"Allah razı olsun, şehzadem.\"")],
 };

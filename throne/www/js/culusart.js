@@ -1,4 +1,4 @@
-// Cülûs-ı Hümayun (2.71'de yeniden çizildi): biat töreni Topkapı'nın ikinci avlusunda, Babüssaâde'nin geniş saçağının altına konan altın Bayram tahtının önünde yapılırdı.
+// Tahta Çıkış (2.71'de yeniden çizildi): biat töreni Topkapı'nın ikinci avlusunda, Saadet Kapısı'nın geniş saçağının altına konan altın Bayram tahtının önünde yapılırdı.
 // Paşalar ve kazaskerler sırayla gelir, diz çöküp padişahın eteğini öper, arkasını dönmeden yerine çekilir; yeniçeriler revakların önünde sessizce saf tutar. 22 Aralık 1574, kar.
 // drawCulus(ctx, w, h, u, ruler, nameOf): u törenin saniyesi. Sıra bitince (yaklaşık yarım dakika) herkes yerinde durur.
 import { nameTag } from "./talker.js";

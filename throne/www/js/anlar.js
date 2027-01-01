@@ -66,7 +66,7 @@ const L = {
       for (let i = 0; i < 4; i++) { const [x, y] = sonukYer(i), on = (M.y || [])[i], asma = i > 1; if (M.kare && asma) continue;
         if (on) { isik(c, x, y - 10, 0.5, asma ? 96 : 74); if (M.kare || !asma) { oval(c, "#ffb43c", x, y - 11 - Math.sin(t * 9 + i) * 1.2, 4, 9); oval(c, "#fff2c0", x, y - 8, 2, 5); } continue; }
         cizgi(c, "#3a2a1a", 2, [[x, y], [x + 2, y - 7]]); for (let k = 0; k < 3; k++) { const v = (t * 0.5 + k / 3 + i * 0.2) % 1; oval(c, `rgba(214,208,198,${0.5 * (1 - v) * k01(M.u / 0.6)})`, x + Math.sin(v * 7 + i) * 7, y - 10 - v * 52, 4 + v * 8, 4 + v * 6); } parla(c, x, y - 2, t + i, asma ? 46 : 36); } },
-    dok: g => { nizam(g, 1); return _t("Oda yeniden aydınlandı. Nizam +1"); } },
+    dok: g => { nizam(g, 1); return _t("Oda yeniden aydınlandı. Düzen +1"); } },
   sikke: { n: () => _t("Yuvarlanan sikke"), ip: () => _t("Hazine doluyken"), sa: her, ok: g => g.c.osm.gold > 600, sn: 9, ses: "coin",
     yer: M => [M.x || 700, sikkeY(M.x || 700) - 14, 74],
     ciz(c, t, M) { if (M.b == null) M.x = 742 - 542 * k01(M.u / 8); const v = M.b != null ? t - M.b : -1, y = sikkeY(M.x) - 15 - (v > 0 ? Math.sin(Math.PI * k01(v / 1)) * 150 : 0), w = Math.abs(Math.cos(v > 0 ? v * 14 : 0)); if (v < 0) parla(c, M.x, y, t, 40); oval(c, "rgba(16,4,6,.28)", M.x, sikkeY(M.x), 12, 3); c.save(); c.translate(M.x, y); c.rotate(v < 0 ? -M.x / 15 : 0); c.scale(Math.max(0.1, w), 1); oval(c, "#a8741c", 0, 0, 16, 16); oval(c, "#f2c14e", 0, 0, 14, 14); cizgi(c, "#a8741c", 2, [[-6, 4], [-2, -6], [2, 5], [7, -5]]); c.restore(); if (v > 0) sacil(c, M.x, YR - 40, v, 10, 80, ["#ffd25a", "#fff2b8"], 100); },
@@ -75,7 +75,7 @@ const L = {
     vur: (M, x, y) => { M.y = M.y || []; const P = kagitYer(M); let en = -1, u = 60; P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (!M.y[i] && d < u) { u = d; en = i; } }); if (en < 0) return 0; M.y[en] = 1; return M.y.filter(Boolean).length >= 5 ? 2 : 1; },
     yer: () => [500, 400, 0],
     ciz(c, t, M) { kagitYer(M).forEach(([x, y, a], i) => { if ((M.y || [])[i]) return; parla(c, x, y, t + i, 32); kagitCiz(c, x, y, a, i % 2); }); const n = (M.y || []).filter(Boolean).length; for (let i = 0; i < n; i++) kagitCiz(c, 500, YR - 6 - i * 5, (i % 3 - 1) * 0.07, 0); for (let i = 0; i < 4; i++) { const v = (M.u * 0.5 + i / 4) % 1; cizgi(c, `rgba(255,255,255,${0.22 * Math.sin(v * Math.PI)})`, 2, [[260 + v * 520, 240 + i * 70 + Math.sin(v * 6) * 20], [330 + v * 520, 236 + i * 70 + Math.sin(v * 6 + 1) * 20]]); } },
-    dok: g => { nizam(g, 1); g.court.rusvet = clamp((g.court.rusvet || 0) - 1, 0, 100); return _t("Evrak tamam, tek yaprak eksilmedi. Nizam +1"); } },
+    dok: g => { nizam(g, 1); g.court.rusvet = clamp((g.court.rusvet || 0) - 1, 0, 100); return _t("Evrak tamam, tek yaprak eksilmedi. Düzen +1"); } },
   serce: { n: () => _t("İçeri giren serçe"), ip: () => _t("Bahar ya da yaz"), sa: gunduz, ok: g => g.m >= 3 && g.m < 9, sn: 16, ses: "ispinoz", adet: 3,
     yer: M => [...serceYer(M), 66],
     vur: (M, x, y) => { const [a, b] = serceYer(M); if (Math.hypot(a - x, b - y) > 74) return 0; M.k = (M.k || 0) + 1; M.kt = M.u; return M.k >= 3 ? 2 : 1; },

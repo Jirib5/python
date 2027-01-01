@@ -64,8 +64,8 @@ export const FACTS = [
   { id: "yusuf_saat", about: "bostanci", src: "ali", hate: "frenk_saati", short: _t("Tıkırdayan Frenk işlerinden korkar; \"şeytan işi\" der."),
     say: _t("Ali: \"Ustam bir keresinde bir Frenk tüccarının saatini duydu, 'içinde cin var' diye kaçtı! Vakti güneşten okur.\"") },
   // baban
-  { id: "baba_siir", about: "baba", src: "katip", short: _t("\"Selîmî\" mahlasıyla şiir yazar, kimseye göstermez."),
-    say: _t("Kâtip Mehmed Efendi etrafına bakıp fısıldıyor: \"Babanız şiir yazar, şehzadem. 'Selîmî' mahlasıyla. Kimseye göstermez ama defterini ben ciltledim.\"") },
+  { id: "baba_siir", about: "baba", src: "katip", short: _t("\"Selîmî\" takma adıyla şiir yazar, kimseye göstermez."),
+    say: _t("Kâtip Mehmed Efendi etrafına bakıp fısıldıyor: \"Babanız şiir yazar, şehzadem. 'Selîmî' takma adıyla. Kimseye göstermez ama defterini ben ciltledim.\"") },
   { id: "baba_bahce", about: "baba", src: "katip", short: _t("Akşamüstü bahçede yalnız yürümeyi sever."),
     say: _t("Kâtip gülümsüyor: \"Divandan sonra babanız bahçede yalnız yürümeyi sever. O saatlerde keyfi yerinde olur.\"") },
 ];
