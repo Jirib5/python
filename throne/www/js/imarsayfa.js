@@ -2,7 +2,7 @@
 import { _t } from "./i18n.js";
 import { esc, sayi } from "./util.js";
 import { ensureIm, DUZ, duzCost, duzMo, duzBasla, FXC, ayYaz } from "./imar.js";
-import { maket, duzResmi } from "./kasaba.js";
+import { maket, duzResmi } from "./izomaket.js";
 import { simgeSvg } from "./simge.js";
 import { drawTalker } from "./talker.js";
 import { monthIdx } from "./realm.js";

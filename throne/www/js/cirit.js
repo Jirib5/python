@@ -5,15 +5,16 @@
 // Savunma: arkandaki rakip ciridini fırlatır. Halka daralıp sana gelince bas:
 //   tam anında = ciridi havada yakalarsın (2 puan), biraz önce/sonra = eğilip savuşturursun,
 //   kaçırırsan = vurulursun (rakibe 1 puan).
+import { binekAti } from "./atcins.js";
 import { _t, isEN } from "./i18n.js";
 import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
-import { sky, hills } from "./flat.js";
-import { ufuk } from "./ufuk.js";
+import { sky } from "./flat.js";
+import { ufuk, zemin, ipCek, seyirci, kenarda, aksamTon, bosalt, adYaz } from "./kosuart.js";
 import { ME } from "./life.js";
 import { gallopHorse } from "./anim.js";
-import { crowd, rail, weatherFx, BINICI } from "./race.js";
+import { weatherFx, BINICI } from "./race.js";
 import { azHareket, has } from "./canli.js";
 import { sound } from "./audio.js";
 
@@ -36,7 +37,7 @@ export function ciritGame(cv, o) {
   let raf = 0, last = performance.now();
 
   return new Promise(coz => {
-    const resolve = birakilir(coz, () => { cancelAnimationFrame(raf); cleanup(); });
+    const resolve = birakilir(coz, () => { cancelAnimationFrame(raf); cleanup(); bosalt(); });
     R.hold = true;
     const sn = () => performance.now() / 1000;   // yazılar gerçek saatle söner: tur değişince st.t sıfırlanıyordu
     const say = (text, col = "#F4E7CC", big = 1) => { if (st.msgs.some(q => q.text === text && Math.abs(sn() - q.at) < 1)) return; st.msgs.push({ text, col, big, at: sn() }); };
@@ -148,17 +149,12 @@ export function ciritGame(cv, o) {
       { const hk = az || st.done ? 1 : ucu ? 1.42 : gel ? 1.36 : 1 + 0.16 * yak; st.kam += (hk - st.kam) * 0.1;
         const ox = ucu ? (st.fX || 0.6) : st.phase === "def" ? 0.62 : 0.45; st.ox += (ox - st.ox) * 0.12; }
       ctx.save(); ctx.translate(w * clamp(st.ox, 0.05, 0.95) * (1 - st.kam) + Math.sin(sN / 11) * sarsK * h * 0.013, h * 0.72 * (1 - st.kam) + Math.cos(sN / 14) * sarsK * h * 0.01); ctx.scale(st.kam, st.kam);
-      sky(ctx, m, 0, 0, w, h * 0.6, t);
-      hills(ctx, "#9aaab2", 0, h * 0.44, w, h * 0.05, 1, cam * 0.04);
-      ufuk(ctx, w, h, cam * 0.07 + w * 0.7, "cirit");
-      ctx.fillStyle = "#a7b46a"; ctx.fillRect(0, h * 0.565, w, h * 0.44);
-      ctx.fillStyle = "#c9b383"; ctx.fillRect(0, h * 0.6, w, h * 0.27);
-      rail(ctx, w, h * 0.6, px, st.camX, 0.75);
-      // seyirci otağları ara ara geçer
-      const cx = ((w * 1.6 - cam * 0.9) % (w * 2.2) + w * 2.2) % (w * 2.2) - w * 0.4;
-      crowd(ctx, cx, h * 0.595, px, t, "#7a1f2b");
+      const y = h * 0.78, s = Math.min(h * 0.22, w * (narrow ? 0.22 : 0.15)), b = s / 1.88 * 0.76, D = Math.max(w * 1.25, b * 27);
+      sky(ctx, m, 0, 0, w, h * 0.6, t, wet ? 1 : 0); ufuk(ctx, w, h, cam, "cirit"); zemin(ctx, w, h, cam, { ust: 0.602, alt: 0.872, izler: [y + s * 0.19, y + s * 0.23, h * 0.7], islak: weather.id === "yagmur" ? 1 : 0 });
+      // ipin ardında otağlar ve halk ara ara geçer
+      for (let k = Math.floor((cam - w * 0.5) / D) - 1; k * D < cam + w; k++) { const X = k * D + w * 0.5 - cam; if (k % 2) kenarda(ctx, (k - 1) / 2 + 2, X, h * 0.588, b, t, w); else seyirci(ctx, X, h * 0.588, b, t, k % 4 ? "#24406e" : "#7a1f2b", { yon: -1, son: k % 4 ? 0 : 1, w }); }
+      ipCek(ctx, w, h * 0.601, cam, 24 * px, b, t);
       // biniciler
-      const y = h * 0.78, s = Math.min(h * 0.22, w * (narrow ? 0.22 : 0.15));
       const me = { robe: rider.look.robe, trim: rider.look.trim, plume: rider.look.plume };
       const foe = st.foe;
       let meX, foeX;
@@ -166,7 +162,7 @@ export function ciritGame(cv, o) {
       else { meX = w * (narrow ? 0.24 : 0.26); foeX = meX + dist() * px * (narrow ? 0.9 : 0.75); }
       st.fX = foeX / w;
       const ph = t * 1.6;
-      const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { coat: you ? horse.coat : col.coat, mane: you ? horse.mane : col.mane, tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
+      const drawRider = (x, col, you, k) => gallopHorse(ctx, x, y, s, ph + k, { ...(you ? { coat: horse.coat, mane: horse.mane, cins: horse.cins } : binekAti(col)), tack: you ? horse.tack : { cul: { col: col.robe, trim: "#e8dcc0" }, yular: { col: "#5a3420", metal: "#c0c4c8" } }, speed: 1,
         rider: you ? { ...ME, robe: me.robe, trim: me.trim, plume: me.plume } : { ...BINICI[(col.short || "a").length % 4], robe: col.robe, trim: "#e3c06a" } });
       E(ctx, "rgba(0,0,0,.18)", foeX, y + s * 0.18, s * 0.5, s * 0.05); E(ctx, "rgba(0,0,0,.18)", meX, y + s * 0.18, s * 0.5, s * 0.05);
       if (st.phase === "def") { drawRider(foeX, foe, false, 0.7); drawRider(meX, null, true, 0); }
@@ -176,7 +172,7 @@ export function ciritGame(cv, o) {
       if (st.phase === "atk" && !st.thrown) hand(meX, 1);
       if (st.phase === "def" && !st.jav) hand(foeX, 1);
       // ad etiketi
-      tag(ctx, foe.short, foeX, y - s * 1.35, h);
+      adYaz(ctx, foe.short, foeX, y - s * 1.35, h);
       ctx.fillStyle = "#E8C27A"; ctx.beginPath(); ctx.moveTo(meX, y - s * 1.3); ctx.lineTo(meX - 7, y - s * 1.43); ctx.lineTo(meX + 7, y - s * 1.43); ctx.fill();
       // hücum: nişan çizelgesi rakibin üstünde
       if (st.phase === "atk" && !st.jav && st.t < ATK_T) {
@@ -223,7 +219,7 @@ export function ciritGame(cv, o) {
         }
       }
       if (st.par && pq < 1) { const X = st.phase === "atk" ? foeX : meX, Y = y - s * 0.85, kr = st.parT === "kritik", vu = st.parT === "vurul"; ctx.strokeStyle = vu ? `rgba(230,70,50,${0.9 * (1 - pq)})` : `rgba(255,222,120,${0.9 * (1 - pq)})`; ctx.lineWidth = s * 0.06 * (1 - pq); ctx.beginPath(); ctx.arc(X, Y, s * (0.15 + pq * (kr ? 1 : 0.6)), 0, TAU); ctx.stroke(); for (let i = 0; i < (kr ? 26 : 12); i++) { const g = has(i) * TAU, d = s * (0.15 + has(i + 40) * 0.9) * (1 - (1 - pq) * (1 - pq)); E(ctx, vu ? `rgba(214,90,60,${1 - pq})` : `rgba(255,${200 + i % 3 * 20},100,${1 - pq})`, X + Math.cos(g) * d, Y + Math.sin(g) * d * 0.8 + pq * pq * s * 0.4, s * 0.026, s * 0.026); } }
-      ctx.restore();
+      ctx.restore(); aksamTon(ctx, w, h, m);
       if (!az && !st.done) {
         const g = ucu ? 0.9 : gel ? 0.6 : 0.25 + 0.4 * yak; ctx.lineCap = "round";
         for (let i = 0; i < Math.round(g * 20); i++) { const q = (has(i * 5) + t * (1.4 + has(i))) % 1, Y = h * (0.2 + 0.68 * has(i * 9)), L = w * (0.05 + 0.12 * has(i + 3)); ctx.strokeStyle = `rgba(255,250,232,${0.34 * g * Math.sin(q * Math.PI)})`; ctx.lineWidth = 1 + 1.5 * has(i + 7); ctx.beginPath(); ctx.moveTo(w * 1.15 - q * w * 1.4, Y); ctx.lineTo(w * 1.15 - q * w * 1.4 + L, Y); ctx.stroke(); }
@@ -317,7 +313,7 @@ export function ciritGame(cv, o) {
       st.done = true; st.endAt = performance.now();
       st.result = { us: st.us, them: st.them, win: st.us > st.them, draw: st.us === st.them, hits: st.hits, catches: st.catches, dodges: st.dodges, hitBy: st.hitBy, fouls: st.fouls, misses: st.misses, weather: weather.id };
       cleanup();
-      setTimeout(() => resolve(st.result), 2800);
+      setTimeout(() => { bosalt(); resolve(st.result); }, 2800);
     }
     const onDown = e => { e.preventDefault(); press(); };
     const onKey = e => {
@@ -336,13 +332,6 @@ function javelin(ctx, x, y, ang, s) {
   ctx.beginPath(); ctx.moveTo(-s * 0.3, 0); ctx.lineTo(s * 0.3, 0); ctx.stroke();
   ctx.strokeStyle = "#7a1f2b"; ctx.beginPath(); ctx.moveTo(-s * 0.3, 0); ctx.lineTo(-s * 0.22, 0); ctx.stroke();
   ctx.restore();
-}
-function tag(ctx, text, x, y, h) {
-  const fs = Math.max(10, Math.round(h * 0.024));
-  ctx.font = `600 ${fs}px Spectral, Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const tw = ctx.measureText(text).width + 10;
-  ctx.fillStyle = "rgba(18,4,7,.6)"; ctx.fillRect(x - tw / 2, y - fs * 0.7, tw, fs * 1.4);
-  ctx.fillStyle = "#f4e8cc"; ctx.fillText(text, x, y);
 }
 function wrap(ctx, text, maxW) {
   const words = text.split(" "), out = []; let line = "";

@@ -1,5 +1,6 @@
 // El masası (2.24): kısa el işlerinin ortak tam ekran kabuğu. delil.js, tezgah.js, yillik.js ve şehzadenin mektupları (karamektup.js) kullanır.
 //  Çizim yardımcıları burada tekrar yazılıdır ki şehzade paketi padişahlık sayfalarını çekmesin.
+import { ipucuEl } from "./el.js";
 import { sound } from "./audio.js";
 import { k01, has } from "./canli.js";
 
@@ -33,7 +34,7 @@ export function masaOyunu(g, { tur, esya, Y, bas: baslik, iyi, kotu, cik: cikis,
   const yer = e => [(e.clientX - M.ox) / M.s, (e.clientY - M.oy) / M.s]; let bas = 0; cv.addEventListener("pointerdown", e => { if (O.son) return; bas = 1; O.dok = 1; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* yok */ } Y.bas(O, ...yer(e)); }); cv.addEventListener("pointermove", e => { if (bas && !O.son) Y.oyna(O, ...yer(e)); }); for (const k of ["pointerup", "pointercancel"]) cv.addEventListener(k, e => { if (bas && !O.son) Y.birak(O, ...yer(e)); bas = 0; });
   const don = now => { if (cur !== me) return; requestAnimationFrame(don); const dt = Math.min(0.05, (now - on) / 1000); on = now; O.t += dt; if (O.dok && !O.son) { O.kalan -= dt; if (O.kalan <= 0) O.bit(false); } bar.style.transform = `scaleX(${k01(O.kalan / sure)})`; const N = olcu(); if (N.b[0] !== M.b[0]) { O.b = N.b; O.el = null; Y.kur(O); } M = N;
     const q = Math.min(2, devicePixelRatio || 1), W = Math.round(M.w * q), H = Math.round(M.h * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const c = cv.getContext("2d"); c.setTransform(q * M.s, 0, 0, q * M.s, q * M.ox, q * M.oy); if (zemin) { masa(c, ...M.b); if (tur === "yirtik") isik(c, M.b[0] / 2, M.b[1] / 2, 330, "255,190,90", 0.25); } Y.ciz(c, O, O.t);
-    const ip = !O.dok && !O.son && Y.ipucu(O); if (ip) { const u = (O.t * 0.45) % 1, k = k01(u * 1.4), x = ip[0][0] + (ip[1][0] - ip[0][0]) * k, y = ip[0][1] + (ip[1][1] - ip[0][1]) * k; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 7, y + 12, 10, 12, -0.4); ciz(c, "#fff6e0", 8, [[x + 2, y + 8], [x - 3, y - 8]]); c.globalAlpha = 1; }
+    const ip = !O.dok && !O.son && Y.ipucu(O); if (ip) { const u = (O.t * 0.45) % 1, k = k01(u * 1.4), x = ip[0][0] + (ip[1][0] - ip[0][0]) * k, y = ip[0][1] + (ip[1][1] - ip[0][1]) * k; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y, 1.6); c.globalAlpha = 1; }
     if (O.mesaj && O.t - O.mesaj[1] < 1.6) { c.font = '700 22px "Cormorant Garamond", Georgia, serif'; c.textAlign = "center"; c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = 5; c.fillStyle = "#ffe9b0"; c.strokeText(O.mesaj[0], M.b[0] / 2, M.b[1] * 0.5); c.fillText(O.mesaj[0], M.b[0] / 2, M.b[1] * 0.5); } };
   me.Y = Y; requestAnimationFrame(don); window.__dl = me; return new Promise(r => { ver = r; });
 }

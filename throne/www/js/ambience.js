@@ -32,10 +32,10 @@ export function plan(y, m, mo, wx) {
     case "bahce": D("su", .45); if (gun && !yag) { D("yaprak", .16); O("serce", 2, 6); O("ispinoz", 6, 15); O("bulbul", bahar ? 8 : 24, bahar ? 20 : 60, { uzak: .1 }); } else if (gece && bahar && !yag) O("bulbul", 9, 24, { uzak: .3 }); break;
     case "avlu": O("guvercin", 6, 16, { uzak: .2 }); if (gun) { D("kalabalik", .26, { alcak: 1100 }); O("toynak", 14, 32, { uzak: .45 }); O("cekic", 18, 45, { uzak: .74 }); } break;
     case "talim": case "okmeydani": if (gun) { O("clang", 5, 13, { uzak: .6 }); O("bow", 7, 18, { uzak: .4 }); O("kisneme", 30, 70, { uzak: .6 }); } break;
-    case "ahir": O("soluma", 3, 9, { v: 1.5 }); O("toynak", 2.5, 7, { v: 1.5 }); O("saman", 4, 10, { v: 1.5 }); O("kisneme", 16, 44, { uzak: .15 }); break;
+    case "ahir": O("soluma", 3, 9, { v: 1.5 }); O("toynak", 2.5, 7, { v: 1.5 }); O("saman", 4, 10, { v: 1.5 }); O("kisneme", 16, 44, { uzak: .15 }); if (m >= 360 && m < 1140) { O("cekic", 5, 14, { uzak: .3 }); D("ates", .1); } break;
     case "hamam": D("kurna", .5); O("damla", .8, 2.8); O("tabak", 9, 24, { uzak: .3, hiz: .62 }); break;
     case "mutfak": if (m >= 300 && m < 1260) { D("ates", .5); D("kaynar", .3); D("kalabalik", .13, { alcak: 1200 }); O("bicak", 6, 15); O("tabak", 4, 12); O("havan", 16, 36, { uzak: .3 }); } else D("ates", .22); break;
-    case "sifahane": D("su", .22); O("havan", 16, 38, { uzak: .35 }); break;
+    case "sifahane": D("ates", .2); D("kaynar", .12); O("havan", 16, 38, { uzak: .35 }); break;
     case "kutuphane": O("page", 8, 20, { v: 1.2 }); O("kalem", 9, 22, { v: 1.2 }); break;
     case "ders": O("kalem", 4, 11, { v: 1.3 }); O("page", 10, 24, { v: 1.2 }); break;
     case "oda": O("gicirti", 50, 130, { uzak: .5, v: .6 }); break;

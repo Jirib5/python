@@ -1,7 +1,6 @@
 // Padişahlıkta her sayfanın kendi arka planı (2.3.1). Önceden bütün sayfalarda aynı güvercin sesi ve kanun çalıyordu; şimdi resimde
 // ne varsa kulakta o var: tersanede deniz, çekiç ve martı, tophanede ocak ve örs, ambarda deve çanı, kışlada kazan ve talim.
 // Mevsim de duyulur: kışın kar yeli, güzün esinti ve yaprak, yazın böcek. ambience.js `plan` içinden, main.js yer sorarken çağırır.
-import { ensurePad } from "./padisah.js";
 import { havaBul } from "./sahnehava.js";
 
 const SAYFA = { bugun: "taht", gorev: "taht", saray: "taht", devlet: "taht", imar: "t_yapi", harem: "t_harem", hazine: "t_kasa", ocak: "t_kisla", ordu: "t_kisla", divan: "t_divan", ist: "t_gizli",
@@ -17,7 +16,7 @@ export function tahtYeri({ g, sahne, sek, oyun, savas, dk = 720 }, harita) {
   const q = sahne && SAHNE[sahne.bg]; if (q && g) return [q[0], q[1] || 720, g.m + 1, q[2] || havaBul(sahne, g) || (g.m === 11 || g.m <= 1 ? "kar" : "acik"), .85];
   if (savas) return [savas === "naval" ? "t_deniz" : "kusatma", 720, 5, "acik", 1];
   if (!oyun || !g || harita) return ["taht_harita", 720, 5, "acik", .8];   // film ve harita: deniz
-  let y = SAYFA[sek] || "taht"; const S = y === "t_cadir" && ensurePad(g).sefer, k = S && g.siege && g.siege[S.p];
+  let y = SAYFA[sek] || "taht"; const S = y === "t_cadir" && ((g.court || {}).pad || {}).sefer, k = S && g.siege && g.siege[S.p];
   if (S) y = k && k.by === g.player ? "kusatma" : "ordugah";   // sefere çıkınca çadırın yerini yol ve ordugâh alır
   return [y, y === "t_gizli" ? 1380 : dk, g.m + 1, g.m === 11 || g.m <= 1 ? "kar" : g.m >= 8 ? "ruzgar" : "acik", .8];
 }

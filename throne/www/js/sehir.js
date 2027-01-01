@@ -6,19 +6,32 @@ import { _t } from "./i18n.js";
 import { S, R, hooks, mod, dayIndex, isBetween, journal, flag, setFlag, counter, addCounter } from "./state.js";
 import { enterSound } from "./yerses.js";
 import { SCENES, makeScene, withGains, sceneExtras, openScene, closeScene } from "./scenes.js";
-import { drawFlat, frame } from "./flat.js";
-import { pick, $ } from "./util.js";
+import { drawFlat, frame, MEWALK } from "./flat.js";
+import { $ } from "./util.js";
 import { ITEM, ITEMS, akce, pay, earn, count, FRIDAY } from "./shop.js";
 import { needBlock } from "./horse.js";
 import { modal } from "./ui.js";
 import { addItibar, weekdayIdx } from "./horse.js";
 import { growTrait } from "./sim.js";
 import { kendiSoz, kendiEtki, kendiSonuc } from "./huysoz.js";
-import { CARSI_SHOPS } from "./sehirart.js";
-import "./sehirart2.js";
 import "./sahne2.js";
-import "./hareket.js";
-import "./ruya2.js";
+import { CARSI_SHOPS, kamera } from "./sehircarsi.js";
+import { kameraCami } from "./sehircami.js";
+import { kameraHan } from "./sehirhan.js";
+import { SEHIR, sehirAn, camiIci } from "./sehiran.js";
+import { LOOKS } from "./talker.js";
+import { KISI_IS } from "./kimdir.js";
+import "./sehzadeoda.js";
+import "./sehzadeavlu.js";
+import "./sehzadeanne.js";
+import "./sehzadeselam.js";
+import "./sehzadekitap.js";
+import "./sehzadehamam.js";
+import "./sehzadesifa.js";
+import "./sehzadeahir.js";
+import "./sehzadebahce.js"; import "./sehzadetalim.js"; import "./sehzadeok.js"; import "./sehzademutfak.js";
+import "./hareket.js"; import "./mektupfilm.js";
+import "./ruyaart2.js";
 import { placeIntro } from "./placeintro.js";
 
 const ch = () => S.w.chapter;
@@ -41,10 +54,11 @@ sceneExtras.push((sc, place) => {
     reason: why || _t("Çarşı, Ulu Cami, kervansaray. Akşam ezanından önce dön."),
     fn: async () => {
       const first = !W().n;
+      MEWALK.yoldas = true;   // muhafızlar yanında yürür
       const r = await sc.run({ title: _t("Şehre iniyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -2, physical: 3, traits: { dayaniklilik: .05 } });
       setFlag("sehir_gun"); W().n++; addCounter("sehir_cikis");
       if (first) journal(_t("İlk kez muhafızlarla Kütahya'ya indin. Sarayın kapısından çıkınca başka bir dünya başlıyor."), "olay", ["sehir", "kesif"]);
-      void r; sc.leave(); setTimeout(() => openScene("sehir"), 60);
+      MEWALK.yoldas = false; void r; sc.leave(); setTimeout(() => openScene("sehir"), 60);
     } };
 });
 (hooks.dailyMore = hooks.dailyMore || []).push(
@@ -57,8 +71,8 @@ const SPOT = {
   han: { name: _t("Kervansaray"), walk: _t("Kervansaraya yürü (10 dk)") },
 };
 
-// ---------- çarşı
-const CARSI = [
+// ---------- çarşı (GEZI, MUSA, TEFTIS, VAAZ… sırası resimdeki olaylarla aynıdır: gez0, musa0, teftis0…)
+const GEZI = [
   _t("Arastanın iki yanında dükkânlar dizili: attar, kuruyemişçi, bezzaz, çinici, yaycı, fırıncı. Fırından taze ekmek kokusu bütün çarşıyı dolduruyor; çiniciler fırından yeni çıkmış tabakları güneşe dizmiş."),
   _t("Bir bezzaz Bursa ipeğini açıp kapatıyor, alıcı kadınlar kumaşı parmaklarıyla yokluyor. Seni görünce bir an susuyorlar, sonra fısıldaşmaya başlıyorlar."),
   _t("Çiniciler sokağında çamur, sır ve odun kokusu var. Bir usta fırçasını mavi boyaya batırıp tabağa tek hamlede bir lale çiziyor. Çırağı nefesini tutmuş seyrediyor."),
@@ -150,7 +164,7 @@ const HAMDI = [
 // ---------- kervansaray
 const HABER = [
   _t("Kervanbaşı Yakub, Halep'ten gelmiş: \"Ordu Macar diyarında, Zigetvar önünde diyorlar. Biz Halep'te duyduk, siz burada duymuşsunuzdur. Kervanlar yine de yürür; savaş uzakta.\""),
-  _t("Bir Bursalı tüccar Venedik gemilerini anlatıyor: \"Galata'ya her ay bir gemi gelir; Frenk kumaşı getirir, ipek alır götürür. Venedikliler para konusunda Yahudilerden bile titizdir.\""),
+  _t("Bir Bursalı tüccar Venedik gemilerini anlatıyor: \"Galata'ya her ay bir gemi gelir; Frenk kumaşı getirir, ipek alır götürür. Venedikliler hesabı akçesi akçesine tutar; bir akçe eksiği bile sorarlar.\""),
   _t("Kırım'dan gelen bir kervancı anlatıyor: \"Han'ın atlıları bir günde altmış fersah gider. Kefe limanında köle pazarı kurulur; görmeyin, iyi değil.\""),
   _t("Tebriz yolundan dönen bir tüccar: \"Amasya'da yapılan barıştan beri yol sakin. Acem tüccarları ipeğini Bursa'ya rahat getiriyor. Allah barışı uzun etsin.\""),
   _t("Mısır'dan gelen bir kervancı Nil'i anlatıyor: \"Su her yıl taşar, bütün ova göle döner. Su çekilince toprak kara ve yağlıdır; ne ekersen biter. Mısır'ın hazinesi buradan gelir.\""),
@@ -171,14 +185,16 @@ const YUK = [
 // ============================================================ sahne
 SCENES.sehir = () => {
   let spot = "carsi", back = false, warned = false;
-  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sehir_" + spot) });
+  const sc = makeScene({ title: SPOT.carsi.name, life: "avlu", flow: true, adas: { ali: "simitci" }, draw: (ctx, w, h, m) => { const ic = spot === "cami" && camiIci(); drawFlat(ctx, w, h, m, "sehir_" + spot + (ic ? "ic" : ""), ic ? {} : spot === "carsi" ? kamera(w, h) : spot === "cami" ? kameraCami(w, h) : kameraHan(w, h)); } });
+  // sehirAn(olay, dükkân): yazıda anlatılan olay resimde de görünür (sehiran.js; çarşı carsihalk.js, cami camihalk.js, kervansaray hanhalk.js)
+  const yuru = a => { sehirAn(); MEWALK.yoldas = true; return sc.run({ ...a, mode: "yuru" }).finally(() => { MEWALK.yoldas = false; }); };
   const setSpot = id => { if (id !== spot && R.scene === sc) enterSound("sehir_" + id); spot = id; sc.amb = "sehir_" + id; sc.title = SPOT[id].name; sc.city = _t("Kütahya şehri") + " · " + SPOT[id].name; const el = $("sc-title"); if (el) el.textContent = SPOT[id].name; };
   // yer kartı varınca çıkar: yürürken ya da sahne açılırken konan kart görülmeden silinir
   const kart = (id, ms = 0) => setTimeout(() => { if (R.scene === sc && spot === id) placeIntro("sehir_" + id); }, ms);
   const T = id => S.p.traits[id] || 0;
   const goBack = async () => {
     if (sc.busy || back) return; back = true;
-    const r = await sc.run({ title: _t("Saraya dönüyorsun"), mode: "yuru", minutes: 20, kind: "bedensel", mental: -1, physical: 3, traits: {} });
+    const r = await yuru({ title: _t("Saraya dönüyorsun"), minutes: 20, kind: "bedensel", mental: -1, physical: 3, traits: {} });
     void r; closeScene();
   };
   sc.leave = goBack;   // şehirden saraya kendi yolundan dönülür
@@ -186,7 +202,7 @@ SCENES.sehir = () => {
 
   const walkTo = id => async () => {
     setSpot(id);   // gideceğin yerin sokağında yürürken görünürsün
-    const r = await sc.run({ title: _t("Şehirde yürüyorsun"), mode: "yuru", minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
+    const r = await yuru({ title: _t("Şehirde yürüyorsun"), minutes: 10, kind: "bedensel", mental: -1, physical: 1, traits: { gozlem: .03 } });
     sc.setText(intro()); void r; sc.menu(); kart(id);
   };
   // Çarşı her gelişte başka bir anıyla karşılar
@@ -199,8 +215,11 @@ SCENES.sehir = () => {
   ]; let gelis = null;
   const intro = () => {
     const m = mod();
-    if (spot === "carsi") return (m < 480 || m >= 1080) ? _t("Çarşının kepenkleri inik. Yalnızca bekçi feneriyle dolaşıyor.")
-      : CARSI[(gelis = gelis ?? (S.w.counters.arasta_n = (S.w.counters.arasta_n || 0) + 1) - 1) % CARSI.length];
+    if (spot === "carsi") {
+      if (m < 480 || m >= 1080) { sehirAn(); return _t("Çarşının kepenkleri inik. Yalnızca bekçi feneriyle dolaşıyor."); }
+      const i = (gelis = gelis ?? (S.w.counters.arasta_n = (S.w.counters.arasta_n || 0) + 1) - 1) % CARSI.length; sehirAn("gelis" + i); return CARSI[i];
+    }
+    sehirAn();
     if (spot === "cami") return _t("Ulu Cami'nin avlusu serin. Şadırvanın başında abdest alanlar, revakta kitap okuyan talebeler, kubbenin üstünde güvercinler.")
       + (weekdayIdx() === FRIDAY && m < 810 ? _t(" Bugün cuma; avlu yavaş yavaş doluyor.") : "");
     return _t("Kervansarayın büyük kapısından giriyorsun. Avluda çökmüş develer, denkler, bir ocağın dumanı; revaklardan Arapça, Farsça, Rumca sesler geliyor.");
@@ -209,7 +228,7 @@ SCENES.sehir = () => {
   const WARN = _t("Muhafızların büyüğü yanına geliyor: \"Şehzadem, akşam ezanı yaklaştı. Sizi saraya karanlıktan önce götürmezsem Ferhad Ağa kellemi alır.\"");
   sc.menu = () => {
     if (back) return;
-    if (!warned && mod() >= SEHIR_UNTIL) { warned = true; sc.setText(WARN + (sc.text ? "\n\n" + sc.text : "")); }
+    if (!warned && mod() >= SEHIR_UNTIL) { warned = true; sehirAn("uyari"); sc.setText(WARN + (sc.text ? "\n\n" + sc.text : "")); }
     if (warned) { sc.setChoices([{ text: _t("Saraya dön (20 dk)"), fn: goBack, exit: true }]); return; }
     const list = spot === "carsi" ? carsiChoices() : spot === "cami" ? camiChoices() : hanChoices();
     for (const id of Object.keys(SPOT)) if (id !== spot) list.push({ text: SPOT[id].walk, fn: walkTo(id), small: true });
@@ -218,12 +237,13 @@ SCENES.sehir = () => {
   };
   sc.onMinute = () => {
     if (sc.busy || back || warned || mod() < SEHIR_UNTIL) return;
-    warned = true; sc.setText(WARN); sc.menu();
+    warned = true; sehirAn("uyari"); sc.setText(WARN); sc.menu();
   };
   sc.enter = () => { setSpot("carsi"); sc.setText(intro()); sc.menu(); kart("carsi", 500); setTimeout(firstIntro, 400); };
 
   // ---------------------------------------------------------- çarşı
   function carsiChoices() {
+    KISI_IS.simitci = W().ali >= 2 ? _t("Attar Musa'nın çırağı") : _t("simitçi çırağı"); LOOKS.simitci.robe = W().ali >= 2 ? "#4a5a6a" : "#9a6a3a";
     const open = isBetween(480, 1080), w = W(), out = [];
     out.push(flag("sehir_gez") ? lock(_t("Dükkânları gez"), _t("Çarşıyı bugün baştan sona dolaştın."))
       : { text: _t("Dükkânları gez (20 dk)"), main: true, fn: gez });
@@ -232,27 +252,30 @@ SCENES.sehir = () => {
       : { text: _t("Attar Musa'yla sohbet et (15 dk)"), fn: musa, disabled: !open, reason: open ? "" : _t("Dükkân kapalı.") });
     if (open && !flag("sehir_teftis") && dayIndex() - (w.tefDay ?? -9) >= 3)
       out.push({ text: _t("★ Muhtesibin teftişine katıl (30 dk)"), fn: teftis, reason: _t("Ölçüyü, tartıyı denetleyen muhtesip bugün turda.") });
-    if (w.ali === 1 && !flag("sehir_ali")) out.push({ text: _t("★ Simitçi çırağı Ali'yle konuş (10 dk)"), fn: aliKonus });
-    if (w.ali >= 2 && !flag("sehir_ali")) out.push({ text: _t("Ali'den şehrin haberlerini al (10 dk)"), fn: aliHaber, reason: _t("Musa'nın çırağı artık çarşının kulağı.") });
+    if (w.ali === 1 && !flag("sehir_ali")) out.push({ text: _t("★ Simitçi çırağı Ali'yle konuş (10 dk)"), yuz: "simitci", fn: aliKonus });
+    if (w.ali >= 2 && !flag("sehir_ali")) out.push({ text: _t("Ali'den şehrin haberlerini al (10 dk)"), yuz: "simitci", fn: aliHaber, reason: _t("Musa'nın çırağı artık çarşının kulağı.") });
     return out;
   }
   async function gez() {
+    sehirAn("geziyor");
     const r = await sc.run({ title: _t("Çarşıyı geziyorsun"), minutes: 20, kind: "sakin", mental: -3, physical: 2, traits: { gozlem: .15, sosyal: .1 } });
     setFlag("sehir_gez"); addCounter("sehir_gez");
     const w = W();
     if (w.ali === 0 && counter("sehir_gez") >= 2 && isBetween(480, 1080)) return aliOlay(r);
-    sc.after(pick(CARSI), r);
+    const i = Math.floor(Math.random() * GEZI.length); sehirAn("gez" + i); sc.after(GEZI[i], r);
   }
   function aliOlay(r) {
+    sehirAn("ali");
     sc.setText(withGains(_t("Bir meyvecinin önünden geçerken küçük bir çocuk tezgâhtan bir elma kapıp kaçıyor; doğruca senin ayaklarının dibine çarpıp yere düşüyor. Simit tablası dağılmış, yüzü kül gibi. Meyveci arkasından koşarak geliyor: \"Tutun şu hırsızı!\" Çocuk sana bakıyor; on yaşında ya var ya yok."), r));
     const w = W();
     sc.setChoices([
-      { text: _t("Çocuğu meyveciye teslim et"), fn: () => { w.ali = -1; growTrait("siyasi", .1); journal(_t("Çarşıda elma çalan bir çocuğu meyveciye teslim ettin."), "olay", ["sehir"]); sc.after(_t("Çocuğu yakasından tutup meyveciye veriyorsun. Meyveci bir tokat atıyor, çocuk ağlayarak kaçıyor. Muhafızlar onaylıyor; çarşı bir süre senden söz ediyor. Akşam aklına o yüz geliyor.")); } },
-      { text: _t("Elmanın parasını öde (2 akçe)"), disabled: akce() < 2, reason: akce() < 2 ? _t("Kesende iki akçe bile yok.") : "", fn: () => { pay(2); w.ali = 1; setFlag("sehir_ali"); growTrait("sosyal", .15); journal(_t("Çarşıda elma çalan bir çocuğun borcunu ödedin. Adı Ali; simitçi çırağıymış."), "olay", ["sehir"]); sc.after(_t("İki akçeyi meyveciye uzatıyorsun. Meyveci şaşırıp eğiliyor, söylene söylene gidiyor. Çocuk simitlerini toplarken \"Adım Ali,\" diyor, \"Simitçi Kara Hasan'ın çırağıyım.\" Sonra kalabalığın içinde kayboluyor.")); } },
-      { text: _t("Görmezden gel"), small: true, fn: () => { sc.after(_t("Başını çeviriyorsun. Meyveci çocuğu köşede yakalıyor; bağırışlar uzaklaşıyor.")); } },
+      { text: _t("Çocuğu meyveciye teslim et"), fn: () => { w.ali = -1; sehirAn("ali_kac"); growTrait("siyasi", .1); journal(_t("Çarşıda elma çalan bir çocuğu meyveciye teslim ettin."), "olay", ["sehir"]); sc.after(_t("Çocuğu yakasından tutup meyveciye veriyorsun. Meyveci bir tokat atıyor, çocuk ağlayarak kaçıyor. Muhafızlar onaylıyor; çarşı bir süre senden söz ediyor. Akşam aklına o yüz geliyor.")); } },
+      { text: _t("Elmanın parasını öde (2 akçe)"), disabled: akce() < 2, reason: akce() < 2 ? _t("Kesende iki akçe bile yok.") : "", fn: () => { pay(2); w.ali = 1; sehirAn("ali_topla"); setFlag("sehir_ali"); growTrait("sosyal", .15); journal(_t("Çarşıda elma çalan bir çocuğun borcunu ödedin. Adı Ali; simitçi çırağıymış."), "olay", ["sehir"]); sc.after(_t("İki akçeyi meyveciye uzatıyorsun. Meyveci şaşırıp eğiliyor, söylene söylene gidiyor. Çocuk simitlerini toplarken \"Adım Ali,\" diyor, \"Simitçi Kara Hasan'ın çırağıyım.\" Sonra kalabalığın içinde kayboluyor.")); } },
+      { text: _t("Görmezden gel"), small: true, fn: () => { sehirAn("ali_gec"); sc.after(_t("Başını çeviriyorsun. Meyveci çocuğu köşede yakalıyor; bağırışlar uzaklaşıyor.")); } },
     ]);
   }
   async function aliKonus() {
+    sehirAn("ali1");
     const r = await sc.run({ title: _t("Ali'yle konuşuyorsun"), minutes: 10, kind: "sosyal", mental: -1, physical: 0, traits: { sosyal: .1, gozlem: .05 } });
     setFlag("sehir_ali");
     const w = W();
@@ -260,12 +283,13 @@ SCENES.sehir = () => {
     sc.setChoices([
       { text: _t("Ona biraz akçe ver (5 akçe)"), disabled: akce() < 5, reason: akce() < 5 ? _t("Kesende yeterince akçe yok.") : "", fn: () => { pay(5); growTrait("sosyal", .05); sc.after(_t("Ali akçeleri avucunda sıkıyor, sonra kuşağının içine saklıyor. \"Hasan Usta görmesin,\" diyor gülümseyerek.")); } },
       w.musa >= 2
-        ? { text: _t("★ Musa'dan onu çırak almasını iste"), fn: () => { w.ali = 2; w.musa++; addItibar(1); journal(_t("Çarşıdaki yetim Ali'yi Attar Musa'nın yanına çırak verdirdin."), "olay", ["sehir"]); sc.after(_t("Ali'yi elinden tutup Musa'nın dükkânına götürüyorsun. Musa bir süre çocuğa bakıyor, sonra sana: \"Şehzadem söylüyorsa olur. Okuma yazma da öğretirim, terazi tutmayı da.\" Ali'nin gözleri doluyor. Kara Hasan'a giden muhafız döndüğünde Hasan'ın itiraz etmediğini söylüyor.")); } }
+        ? { text: _t("★ Musa'dan onu çırak almasını iste"), fn: () => { w.ali = 2; w.musa++; sehirAn("ali2"); addItibar(1); journal(_t("Çarşıdaki yetim Ali'yi Attar Musa'nın yanına çırak verdirdin."), "olay", ["sehir"]); sc.after(_t("Ali'yi elinden tutup Musa'nın dükkânına götürüyorsun. Musa bir süre çocuğa bakıyor, sonra sana: \"Şehzadem söylüyorsa olur. Okuma yazma da öğretirim, terazi tutmayı da.\" Ali'nin gözleri doluyor. Kara Hasan'a giden muhafız döndüğünde Hasan'ın itiraz etmediğini söylüyor.")); } }
         : lock(_t("Musa'dan onu çırak almasını iste"), _t("Önce Attar Musa'yla tanış; sözünü dinletecek kadar.")),
       { text: _t("Ona iyi bak demekle yetin"), small: true, fn: () => sc.after(_t("Ali başını sallıyor ve kalabalığa karışıyor.")) },
     ]);
   }
   async function aliHaber() {
+    sehirAn("ali2");
     const r = await sc.run({ title: _t("Ali'yi dinliyorsun"), minutes: 10, kind: "sosyal", mental: -1, physical: 0, traits: { gozlem: .15, siyasi: .05 } });
     setFlag("sehir_ali");
     sc.after(nextOf(ALI_HABER, "aliHaber"), r);
@@ -274,12 +298,14 @@ SCENES.sehir = () => {
     const r = await sc.run({ title: _t("Attar Musa'yla konuşuyorsun"), minutes: 15, kind: "sosyal", mental: -2, physical: 0, traits: { sosyal: .12, zeka: .05 } });
     setFlag("sehir_musa"); const w = W(); w.musa++;
     if (w.musa === 1) journal(_t("Kütahya çarşısında Attar Musa'yla tanıştın. Baharatın yolunu Hind'den Halep'e bilir."), "olay", ["sehir"]);
+    sehirAn("musa" + (w.musaTalk || 0) % MUSA.length, "attar");
     sc.after(nextOf(MUSA, "musaTalk") + (w.musa === 3 ? _t("\n\nMusa elini göğsüne koyuyor: \"Bundan sonra size dostluk fiyatı, şehzadem.\"") : ""), r);
   }
   // Dükkâna gir: dükkâncı selam verir, mallar kısa açıklamalarıyla sıralanır.
   function dukkan(id) {
     const D = DUKKAN[id];
     if (!isBetween(480, 1080)) { sc.setText(_t("Bu dükkânın kepenkleri inik.")); return sc.menu(); }
+    sehirAn("", id);
     const list = shopItems(id).map(it => {
       const p = priceOf(it.id), n = count(it.id), nb = needBlock(it), own = it.kind === "outfit" && n > 0;
       return { text: it.name + " · " + p + _t(" akçe") + (n && !own ? " (" + n + ")" : ""), disabled: akce() < p || !!nb || own,
@@ -295,6 +321,7 @@ SCENES.sehir = () => {
   }
   const R_ok = () => !back && spot === "carsi";
   function alis() {
+    sehirAn();
     sc.setText(_t("Hangi dükkâna gireceksin? Resimdeki dükkânlara dokunarak da girebilirsin."));
     sc.setChoices([...CARSI_SHOPS.map(x => ({ text: DUKKAN[x.id].name, reason: shopItems(x.id).map(i => i.name).slice(0, 3).join(", ") + "…", fn: () => dukkan(x.id) })),
       { text: _t("Geri"), small: true, exit: true, fn: () => { sc.setText(intro()); sc.menu(); } }]);
@@ -303,7 +330,7 @@ SCENES.sehir = () => {
   const art = $("art");
   const onArt = e => {
     if (R.scene !== sc) { art.removeEventListener("click", onArt, true); return; }
-    if (spot !== "carsi" || sc.busy || back || warned || !isBetween(480, 1080)) return;
+    if (spot !== "carsi" || sc.busy || back || warned || SEHIR.dukkan || !isBetween(480, 1080)) return;
     const r = art.getBoundingClientRect(), M = frame(r.width, r.height, { fy: 0.7 });
     const vx = (e.clientX - r.left - M.ox) / M.s, vy = (e.clientY - r.top - M.oy) / M.s;
     if (vy < 170 || vy > 600) return;
@@ -323,10 +350,10 @@ SCENES.sehir = () => {
     ].join("</p><p>") + "</p>", [{ text: _t("Anladım"), main: true }], "", true);
   }
   async function teftis() {
-    const w = W(), cs = TEFTIS[(w.tef || 0) % TEFTIS.length];
+    const w = W(), cs = TEFTIS[(w.tef || 0) % TEFTIS.length]; sehirAn("teftise");
     const r = await sc.run({ title: _t("Muhtesiple çarşıyı dolaşıyorsun"), minutes: 30, kind: "sosyal", mental: 3, physical: 2, traits: { siyasi: .1, gozlem: .1 } });
     setFlag("sehir_teftis"); w.tefDay = dayIndex(); w.tef = (w.tef || 0) + 1;
-    const no = (w.tef - 1) % TEFTIS.length, ilk = w.tef <= TEFTIS.length;   // aynı olaya ikinci gelişte kendi cevabın yok
+    const no = (w.tef - 1) % TEFTIS.length, ilk = w.tef <= TEFTIS.length; sehirAn("teftis" + no);   // aynı olaya ikinci gelişte kendi cevabın yok
     sc.setText(withGains(cs.q, r));
     sc.setChoices(kendiSoz(ilk ? "teftis_" + no : "", sc, cs.a.map(a => {
       const nb = a.need && Object.entries(a.need).find(([k, v]) => T(k) < v);
@@ -360,37 +387,41 @@ SCENES.sehir = () => {
     return out;
   }
   async function namaz() {
-    const r = await sc.run({ title: _t("Namaz kılıyorsun"), minutes: 15, kind: "sakin", mental: -8, physical: 0, traits: { sabir: .1 } });
+    sehirAn("namaz");
+    const r = await sc.run({ title: _t("Namaz kılıyorsun"), mode: "sade", minutes: 15, kind: "sakin", mental: -8, physical: 0, traits: { sabir: .1 } });
     setFlag("sehir_namaz");
     sc.after(_t("Kalabalığın arasında, kimse sana yer açmadan saf tutuyorsun. Bir an yalnızca bir cemaat üyesisin; bu sana tuhaf bir huzur veriyor."), r);
   }
   async function vaaz() {
-    const r = await sc.run({ title: _t("Vaazı dinliyorsun"), minutes: 30, kind: "zihinsel", mental: 2, physical: 0, traits: { sabir: .2, zeka: .1, siyasi: .05 } });
+    const no = "vaaz" + (W().vaaz || 0) % VAAZ.length; sehirAn(no);
+    const r = await sc.run({ title: _t("Vaazı dinliyorsun"), mode: "sade", minutes: 30, kind: "zihinsel", mental: 2, physical: 0, traits: { sabir: .2, zeka: .1, siyasi: .05 } });
     setFlag("sehir_vaaz"); const w = W(); w.hamdi++;
     if (w.hamdi === 1) journal(_t("Ulu Cami'de Vaiz Şeyh Hamdi Efendi'yi dinledin. Sözünü sakınmayan biri."), "olay", ["sehir"]);
+    if (w.hamdi === 3) sehirAn(no + "s");   // kürsüden inip başını eğer
     sc.after(nextOf(VAAZ, "vaaz") + (w.hamdi === 3 ? _t("\n\nVaazdan sonra Şeyh Hamdi kürsüden inip sana doğru başını eğiyor. Bir dahaki sefere seninle konuşmak istiyor gibi.") : ""), r);
   }
   async function cuma() {
-    const r = await sc.run({ title: _t("Cuma namazı"), minutes: 45, kind: "sakin", mental: -6, physical: 1, traits: { sabir: .15, sosyal: .15 } });
+    sehirAn("cuma0");
+    const r = await sc.run({ title: _t("Cuma namazı"), mode: "sade", minutes: 45, kind: "sakin", mental: -6, physical: 1, traits: { sabir: .15, sosyal: .15 } });
     setFlag("sehir_cuma"); setFlag("sehir_namaz"); addCounter("sehir_cuma"); W().hamdi++;
     const first = counter("sehir_cuma") === 1;
     addItibar(first ? 2 : 1, _t("Cemaat seni gördü."));
     if (first) journal(_t("Kütahya Ulu Camii'nde halkla birlikte cuma namazı kıldın."), "olay", ["sehir"]);
-    sc.after(nextOf(CUMA, "cuma"), r);
+    sehirAn("cuma" + (W().cuma || 0) % CUMA.length); sc.after(nextOf(CUMA, "cuma"), r);
   }
   async function talebe() {
     const r = await sc.run({ title: _t("Talebelerle konuşuyorsun"), minutes: 20, kind: "sosyal", mental: 2, physical: 0, traits: { zeka: .2, sosyal: .1 } });
-    setFlag("sehir_talebe");
+    setFlag("sehir_talebe"); sehirAn("talebe" + (W().talebe || 0) % TALEBE.length);
     sc.after(nextOf(TALEBE, "talebe"), r);
   }
   async function hamdi() {
     const r = await sc.run({ title: _t("Şeyh Hamdi'yle konuşuyorsun"), minutes: 20, kind: "sosyal", mental: -3, physical: 0, traits: { sabir: .25, siyasi: .15 } });
     setFlag("sehir_hamdi"); const w = W(); w.hamdiTalk = (w.hamdiTalk || 0) + 1;
     if (w.hamdiTalk === 1) { addItibar(1); journal(_t("Vaiz Şeyh Hamdi Efendi seninle baş başa konuştu: \"Kimi dinleyeceğini şimdiden seç.\""), "olay", ["sehir"]); }
-    sc.after(nextOf(HAMDI, "hamdiSoz"), r);
+    sehirAn("hamdi" + (w.hamdiSoz || 0) % HAMDI.length); sc.after(nextOf(HAMDI, "hamdiSoz"), r);
   }
   async function sadaka() {
-    if (!pay(10)) return;
+    if (!pay(10)) return; sehirAn("sadaka");
     const r = await sc.run({ title: _t("Sadaka dağıtıyorsun"), minutes: 10, kind: "sosyal", mental: -3, physical: 0, traits: { sosyal: .1 } });
     const w = W(), wk = Math.floor(dayIndex() / 7), firstWk = w.sadakaWk !== wk;
     w.sadaka = dayIndex(); w.sadakaWk = wk;
@@ -411,17 +442,19 @@ SCENES.sehir = () => {
   }
   async function haber() {
     const r = await sc.run({ title: _t("Kervancıları dinliyorsun"), minutes: 30, kind: "sosyal", mental: -2, physical: 0, traits: { siyasi: .15, gozlem: .12 } });
-    setFlag("sehir_haber"); const w = W(); w.yakub++;
+    setFlag("sehir_haber"); const w = W(); w.yakub++; sehirAn("haber" + (w.haber || 0) % HABER.length);
     if (w.yakub === 1) journal(_t("Kervansarayda Kervanbaşı Yakub'la tanıştın. Halep'ten Bursa'ya her yolu bilir."), "olay", ["sehir"]);
     sc.after(nextOf(HABER, "haber"), r);
   }
   async function fikra() {
-    const r = await sc.run({ title: _t("Dervişi dinliyorsun"), minutes: 20, kind: "sakin", mental: -6, physical: 0, traits: { zeka: .08, sabir: .08, sosyal: .05 } });
+    sehirAn("fikra" + (W().fikra || 0) % FIKRA.length);
+    const r = await sc.run({ title: _t("Dervişi dinliyorsun"), minutes: 20, kind: "sakin", mode: "sade", mental: -6, physical: 0, traits: { zeka: .08, sabir: .08, sosyal: .05 } });
     setFlag("sehir_fikra");
     sc.after(nextOf(FIKRA, "fikra") + _t("\n\nKervancılar kahkahayı basıyor; derviş gülmüyor, yalnızca gözleri gülüyor."), r);
   }
   async function yuk() {
-    const r = await sc.run({ title: _t("Yük indiriyorsun"), minutes: 20, kind: "bedensel", mental: -2, physical: 8, traits: { kuvvet: .2, dayaniklilik: .15 } });
+    sehirAn("yuk" + (W().yukT || 0) % YUK.length);
+    const r = await sc.run({ title: _t("Yük indiriyorsun"), minutes: 20, kind: "bedensel", mode: "sade", mental: -2, physical: 8, traits: { kuvvet: .2, dayaniklilik: .15 } });
     setFlag("sehir_yuk"); const w = W(); w.yuk = (w.yuk || 0) + 1;
     if (w.yuk === 1) { addItibar(1, _t("Deveciler senden söz ediyor.")); journal(_t("Kervansarayda devecilerle birlikte yük indirdin. Kervanbaşı Yakub bunu unutmayacağını söyledi."), "olay", ["sehir"]); }
     sc.after(nextOf(YUK, "yukT"), r);

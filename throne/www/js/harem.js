@@ -21,10 +21,10 @@ const DAUGHTERS = ["Ayşe", "Fatma", "Hümaşah", "Mihrimah", "Hatice", "Gevherh
 const HASEKI = { safiye: _t("Raziye"), kirim: _t("Hanzade Hanım"), sokollu: _t("Ayşe Hanım"), safevi: _t("Pervin Begüm") };
 EXTRA_LOOKS.haseki = { full: true, age: 26, woman: true, skin: "#f0d2b8", hair: "#6a2a1a", robe: "#2a5a6a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#9a2f45", veil: true, pearls: true };
 EXTRA_LOOKS.kizlaragasi = { full: true, age: 50, skin: "#6a4a3a", robe: "#4a2a5a", trim: "#e3c06a", inner: "#efe4cc", hat: "kulah", cap: "#f4ede0" };
-EXTRA_LOOKS.lala = { full: true, age: 58, skin: "#d6a684", robe: "#3a4a2a", trim: "#c9a24a", inner: "#e8e0cc", hat: "kallavi", beard: "#d8d4cc", beardLen: 0.9 };
+EXTRA_LOOKS.slala = { full: true, age: 58, skin: "#d6a684", robe: "#3a4a2a", trim: "#c9a24a", inner: "#e8e0cc", hat: "selimi", cap: "#2f5a46", beard: "#d8d4cc", beardLen: 0.9 };   // şehzadenin lalası; "lala" Lala Mustafa Paşa'dır
 WHO_NAME.haseki = _t("Haseki Sultan");
 WHO_NAME.kizlaragasi = _t("Darüssaade ağası");
-WHO_NAME.lala = _t("Şehzade lalası");
+WHO_NAME.slala = _t("Şehzade lalası");
 const SNAME = { manisa: _t("Manisa"), amasya: _t("Amasya"), konya: _t("Konya"), kutahya: _t("Kütahya") };
 export const MASRAF = { az: [0.6, 35, _t("Tutumlu")], olagan: [1.4, 60, _t("Olağan")], bol: [3, 85, _t("Bol")] };
 
@@ -56,9 +56,9 @@ function addKid(g, H, gender, name) {
 function hocaScene(g, k) {
   const id = showKid(g, k);
   const set = (h, txt) => g => { k.hoca = h; return txt; };
-  return { bg: "divan", t: _t`${kidName(k)} yedi yaşında`, who: [id, "valide", "lala"],
+  return { bg: "divan", t: _t`${kidName(k)} yedi yaşında`, who: [id, "valide", "slala"],
     x: _t`${kidName(k)} yedi yaşına bastı. Saray âdetince mektebe başlar, bir hocaya ve bir lalaya teslim edilir. Kimin elinde yetişeceğine sen karar vereceksin; bu seçim onun nasıl bir adam olacağını belirler.`,
-    adv: [["valide", _t("Ben seni Kütahya'da kitapla büyüttüm. Torunum da ilimle büyüsün.")], ["lala", _t("Bir şehzade önce adam tanımayı öğrenmeli, padişahım. Kitap sonra gelir.")]],
+    adv: [["valide", _t("Ben seni Kütahya'da kitapla büyüttüm. Torunum da ilimle büyüsün.")], ["slala", _t("Bir şehzade önce adam tanımayı öğrenmeli, padişahım. Kitap sonra gelir.")]],
     ch: [
       { t: _t("Âlim bir müderris: ilim"), fx: set("alim", _t("Şehzade sabahları Kur'an, öğleden sonra hesap ve tarih okuyor. Hocası 'zihni keskin' diyor.")) },
       { t: _t("Tecrübeli bir lala: siyaset"), fx: set("lala", _t("Lala Paşa şehzadeyi divan kapısında bekletiyor, kimin ne dediğini sonra ona soruyor.")) },

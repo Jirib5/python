@@ -4,19 +4,20 @@ import { _t } from "./i18n.js";
 import { person } from "./life.js";
 import { PASHA_LOOK, whoName } from "./court.js";
 import { bekleyen, yer } from "./sade.js";
-import { tahtCiz, SPOTS } from "./tahtodasi.js";
+import { tahtCiz, yerBul } from "./tahtodasi.js";
+import { boyu, yolY, KAPI } from "./tahtart.js";
+import { kisi } from "./hareket.js";
 import { fmtN, monthIdx } from "./realm.js";
 import { azHareket, k01, yumusak } from "./canli.js";
+import { seyrek } from "./katman.js";
 import { sound } from "./audio.js";
 import { anCiz, anTut, anUstu, anYut } from "./anlar.js";
 
-const TAU = Math.PI * 2, YER = [400, 600, 255, 745, 500], ZEMIN = 648, BOY = 200;
+// gelen Divan kapısının (KAPI) loşluğundan çıkar, halının önündeki yerine yürür; işi bitince aynı kapıdan gider
+const TAU = Math.PI * 2, YER = [386, 614, 268, 732, 160], ZEMIN = 648, BOY = boyu(ZEMIN);
+const yerY = x => yolY(x, ZEMIN);
 const S = { g: null, A: [], v: { s: 1, ox: 0, oy: 0 }, t: 0, son: 0, altin: null, ay: 0, para: null, ac: null, is: null };
-const SAPKA = { kulah: "takke", orfi: "kavuk", hotoz: "yasmak" };
-function kilik(id) {
-  const L = PASHA_LOOK(id) || {}, hat = id === "yeniceri" ? "bork" : L.woman ? "yasmak" : SAPKA[L.hat] || L.hat || "sarik";
-  return { robe: L.robe || "#5a3a2a", inner: L.inner, skin: L.skin, hat, beard: L.woman ? null : L.beard, beardLen: L.beardLen, sash: L.trim, trim: L.trim };
-}
+const kilik = id => { const o = kisi(PASHA_LOOK(id), id); delete o.seed; return o; };
 const kimi = it => it.s.dead ? "cavus" :   // ölüm haberini çavuşbaşı getirir; ölen kendisi kapıda beklemez
   (it.s.adv && it.s.adv[0] && it.s.adv[0][0]) || (it.s.who || [])[0] || "bostanci";
 // ---------- yankı: önemli kararın üç dört ay sonra kapıya gelen izi. Kayda yazılır.
@@ -39,9 +40,11 @@ function kadro(g) {
   for (const a of S.A) if (!a.cik && !L.some(x => x.k === a.k)) { a.cik = true; a.eg = 0; }
   for (const x of L) if (!S.A.some(a => a.k === x.k)) {
     const dolu = S.A.filter(a => !a.cik).map(a => a.yr), yr = [0, 1, 2, 3, 4].find(i => !dolu.includes(i)); if (yr == null) continue;
-    S.A.push({ ...x, yr, x: azHareket() ? YER[yr] : 20 - S.A.length * 60, eg: 0, sd: S.A.length * 3 + yr, look: kilik(x.kim), ad: x.yanki ? "" : whoName(g, x.kim) });
+    S.A.push({ ...x, yr, x: azHareket() ? YER[yr] : KAPI - 20 - S.A.length * 60, eg: 0, sd: S.A.length * 3 + yr, look: kilik(x.kim), ad: x.yanki ? "" : whoName(g, x.kim) });
   }
 }
+// bekleyenlerin duruşu: eller önde kavuşmuş, kuşakta, göğüste
+const DUR = [{ armTo: [0.035, -0.5], backTo: [-0.03, -0.495] }, { armTo: [0.1, -0.49] }, { armTo: [0.03, -0.565], backTo: [-0.035, -0.555] }];
 function balon(c, a, t) {
   const y = ZEMIN - BOY - 34 - Math.abs(Math.sin(t * 2.4 + a.sd)) * (a.y ? 9 : 3), r = a.y ? 27 : 21;
   c.save(); c.translate(a.x, y);
@@ -50,11 +53,13 @@ function balon(c, a, t) {
   c.fillStyle = "#8a1f22"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${r * 1.15}px Spectral, Georgia, serif`; c.fillText(a.i, 0, 2); c.restore();
 }
 function yazi(c, tx, x, y, fs, renk) { c.font = `600 ${fs}px Spectral, Georgia, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = fs * 0.28; c.lineJoin = "round"; c.strokeStyle = "rgba(20,4,8,.85)"; c.strokeText(tx, x, y); c.fillStyle = renk; c.fillText(tx, x, y); }
+// ad: komşusunun yerine taşmaz, resmin kenarında kesilmez
+function adYaz(c, a, fs, w, v) { c.font = `600 ${fs}px Spectral, Georgia, serif`; const kom = S.A.some(b => b !== a && !b.cik && Math.abs(YER[b.yr] - YER[a.yr]) < 130), e = c.measureText(a.ad).width, q = Math.max(0.62, Math.min(1, (kom ? 122 : 210) / e)), y = e * q / 2 + 6, L = -v.ox / v.s, R = (w - v.ox) / v.s; yazi(c, a.ad, Math.max(L + y, Math.min(R - y, a.x)), ZEMIN + 26, fs * q, "#fbeecb"); }
 // gelir: ay dönünce keseler Divan kapısından sandığa uçar
 function gelir(c, t, fs) {
   const u = t - S.para.t0; if (u > 2.2) { S.para = null; return; }
-  for (let i = 0; i < 12; i++) { const k = k01((u - i * 0.06) / 0.95); if (k <= 0 || k >= 1) continue; const q = yumusak(k), x = 130 + (765 - 130) * q, y = 420 + 70 * q - Math.sin(Math.PI * k) * (170 + (i % 4) * 18); c.save(); c.translate(x, y); c.scale(Math.cos(u * 12 + i), 1); c.fillStyle = "#f2c14e"; c.strokeStyle = "#8a5a16"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill(); c.stroke(); c.restore(); }
-  const k = k01((u - 0.8) / 1.4); if (k > 0) { c.globalAlpha = 1 - k * k; yazi(c, "+" + fmtN(S.para.n), 765, 440 - 50 * yumusak(k), fs * 1.35, "#ffe08a"); c.globalAlpha = 1; }
+  for (let i = 0; i < 12; i++) { const k = k01((u - i * 0.06) / 0.95); if (k <= 0 || k >= 1) continue; const q = yumusak(k), x = 136 + (738 - 136) * q, y = 440 + 74 * q - Math.sin(Math.PI * k) * (170 + (i % 4) * 18); c.save(); c.translate(x, y); c.scale(Math.cos(u * 12 + i), 1); c.fillStyle = "#f2c14e"; c.strokeStyle = "#8a5a16"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+  const k = k01((u - 0.8) / 1.4); if (k > 0) { c.globalAlpha = 1 - k * k; yazi(c, "+" + fmtN(S.para.n), 738, 440 - 50 * yumusak(k), fs * 1.35, "#ffe08a"); c.globalAlpha = 1; }
 }
 export function sahneCiz(cv, ctx, w, h, t, g, o) {
   S.ac = o.ac; S.is = o.is; S.an = o.an; bagla(cv);
@@ -64,20 +69,24 @@ export function sahneCiz(cv, ctx, w, h, t, g, o) {
   const c = ctx, fs = Math.max(17, 11.5 / s); c.save(); c.translate(v.ox, v.oy); c.scale(s, s);
   if (S.para) gelir(c, t, fs);
   for (const a of S.A) {
-    const hx = a.cik ? -60 : YER[a.yr], d = hx - a.x, adim = (a.cik ? 330 : 270) * dt, yur = Math.abs(d) > 2; a.x += azHareket() ? d : Math.sign(d) * Math.min(Math.abs(d), adim);
+    const hx = a.cik ? KAPI - 24 : YER[a.yr], d = hx - a.x, adim = (a.cik ? 300 : 240) * dt, yur = Math.abs(d) > 2; a.x += azHareket() ? d : Math.sign(d) * Math.min(Math.abs(d), adim);
     if (a.eg && t > a.eg + 0.5 && !a.cik) { a.eg = 0; const f = a; setTimeout(() => S.is && S.is(f.k, !!f.yanki), 0); }
-    if (a.y && !a.cik && !yur) { c.fillStyle = `rgba(255,214,110,${0.2 + 0.1 * Math.sin(t * 3)})`; c.beginPath(); c.ellipse(a.x, ZEMIN, 66, 13, 0, 0, TAU); c.fill(); }
-    const yol = k01((a.x - 40) / 200), y = ZEMIN - (1 - yol) * 60, dir = yur ? Math.sign(d) : a.x > 500 ? -1 : 1;
-    person(c, a.x, y, BOY * (0.9 + 0.1 * yol), { ...a.look, t: t + a.sd, seed: a.sd, dir, act: yur ? (a.yanki && a.yanki.iyi && !a.cik ? "carry" : "walk") : a.eg ? "bend" : a.yanki ? (a.yanki.iyi ? "carry" : "talk") : "stand", yuk: a.yanki && a.yanki.iyi ? "bohca" : null, amp: yur ? 1 : 0 });
   }
-  for (const a of S.A) if (!a.cik && Math.abs(YER[a.yr] - a.x) <= 2) { balon(c, a, t); if (a.ad) yazi(c, a.ad, a.x, ZEMIN + 26, fs, "#fbeecb"); }
-  S.A = S.A.filter(a => !(a.cik && a.x <= -55)); anCiz(c, t, g, o.dk, o.akis, yazi, fs); c.restore();
+  // uzaktaki önce çizilir; eşikteki kişi loşluktan belirir
+  for (const a of [...S.A].sort((p, q) => yerY(p.x) - yerY(q.x))) {
+    const gor = k01((a.x - KAPI + 22) / 26); if (gor <= 0) continue; const hx = a.cik ? KAPI - 24 : YER[a.yr], yur = Math.abs(hx - a.x) > 2, y = yerY(a.x), boy = boyu(y) * (a.kisa || 1), dir = yur ? Math.sign(hx - a.x) : a.x > 500 ? -1 : 1;
+    if (a.y && !a.cik && !yur) { c.fillStyle = `rgba(255,214,110,${0.2 + 0.1 * Math.sin(t * 3)})`; c.beginPath(); c.ellipse(a.x, y, 66, 13, 0, 0, TAU); c.fill(); }
+    const kisiCiz = k => person(k, 0, 0, boy, { ...a.look, t: t + a.sd, seed: a.sd, dir, act: yur ? (a.yanki && a.yanki.iyi && !a.cik ? "carry" : "walk") : a.eg ? "bend" : a.yanki ? (a.yanki.iyi ? "carry" : "talk") : "stand", ...(!yur && !a.eg && !a.yanki ? DUR[a.sd % 3] : null), yuk: a.yanki && a.yanki.iyi ? "bohca" : null, amp: yur ? 1 : 0 });
+    if (gor < 1) { c.globalAlpha = gor; seyrek(c, "esik" + a.sd, a.x, y, [90, 260, 90, 14], t.toFixed(2), k => { kisiCiz(k); k.globalCompositeOperation = "source-atop"; k.fillStyle = `rgba(20,8,8,${(1 - gor) * 0.85})`; k.fillRect(-90, -260, 180, 274); }, 0); c.globalAlpha = 1; } else { c.save(); c.translate(a.x, y); kisiCiz(c); c.restore(); }
+  }
+  for (const a of S.A) if (!a.cik && Math.abs(YER[a.yr] - a.x) <= 2) { balon(c, a, t); if (a.ad) adYaz(c, a, fs, w, v); }
+  S.A = S.A.filter(a => !(a.cik && a.x <= KAPI - 22)); anCiz(c, t, g, o.dk, o.akis, yazi, fs); c.restore();
 }
 const nokta = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - S.v.ox) / S.v.s, (e.clientY - r.top - S.v.oy) / S.v.s]; };
 function neVar(cv, e) {
   const [x, y] = nokta(cv, e);
   let en = null, u = 75; for (const a of S.A) { const d = Math.abs(a.x - x); if (!a.cik && d < u && y > ZEMIN - BOY - 80) { u = d; en = a; } }
-  return en ? { a: en } : { s: SPOTS.find(q => (!q.ok || q.ok(S.g)) && x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) };
+  return en ? { a: en } : { s: yerBul(x, y, S.g) };
 }
 function bagla(cv) {
   if (cv.dataset.on) return; cv.dataset.on = 1;

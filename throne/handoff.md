@@ -1,11 +1,11 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2026-12-27, sürüm 2.70.1 (funny-archimedes; lucid-dirac 2.66.1 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.71.0 (funny-archimedes; lucid-dirac 2.70.1 alındı).
 
 ## 01 Hedef
 
-Emperia'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı Claude oturumu birlikte geliştiriyor:
+Empeira'yı (Kütahya 1566, şehzade hayatı ve hanedan simülasyonu) iki ayrı Claude oturumu birlikte geliştiriyor:
 
 - Depo sahibi Jirib5'in oturumu `claude/funny-archimedes-x110pj` dalında çalışıyor (main'e açık PR #1).
 - İkinci oturum `claude/lucid-dirac-2gqgjf` dalında çalışıyor ve öbür dalın değişikliklerini düzenli olarak kendi dalına alıyor.
@@ -14,7 +14,8 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
-- 2.70.1 (lucid-dirac): 2.70.1: ad Empeira → Emperia, yalnız oyuncunun gördüğü yerlerde. Kod içi adlar BİLEREK aynı kaldı, değiştirmeyin (kayıtlar kaybolur): throne_*, empeira_sonlar, empeira_sonlar_kisa, empeira_olcum, empeira_akici, empeira.kelime, empeira.dik, "Empeira Simge" yazı tipi, bulut yolu "empeira". Yeni metinlerde "Emperia" yazın.
+- 2.71.0 (funny-archimedes): **Oyunun adı oyuncunun gördüğü her yerde Empeira** (kod içi adlar yine aynı). **Resimler baştan çizildi**; ortak araçlar: `mimari.js` (duvar, kemer, çini, halı, ateş, `sabit` duran resim), `derin.js` (kaçışlı ölçü), `katman.js` (`dongu`, `seyrek`, `adimli`: hazır kalıp), `filmkit.js` (film sahnesi, kalabalık), `evler.js`, `cami.js`, `cadirart.js`, `acikart.js` (kır, deniz, köy), `yapikit.js`. Şehzade sarayı `sehzade*.js` (oda, avlu, anne, selam, kitap, mutfak, hamam, sifa, ahir, bahce, talim, ok), şehir `sehir*.js`, harita `sarayplan.js`, dokunma yerleri `yerdokun.js`, küçük olaylar `yeran.js`. Rüyalar `ruyaart.js`/`ruyaart2.js`, ilk gece `ilkgeceart.js`, gece takibi `takipart.js`, gizli oyunlar `geceart.js`, `zirhart.js`, `kurtart.js`, `golgeart.js`, koşu `kosuart.js`, mektup filmi `mektupfilm.js`, giriş ekranı `acilisciz.js` (`sarayminy.js` kalktı). Filmler `filmacilis*.js`, `filmalay.js`, `filmsaray.js`, `filmkale.js`, `filmisyan.js`, `filmkavga*.js`; sonlar `sondis.js`/`sonic.js`. **Resim o günün yazısını gösterir:** karşılama metni değişirse resim değişkesi de değişmeli (`yersoz.js` `sira(n)` ile aynı sayı). Ağlama ve el hareketleri `jest.js` (yazıdan okur). Mektup konuları yakınlığa ve öğrenilene göre açılır. Yeni çizimlerde Arap harfli yazı ve ay yıldızlı kırmızı bayrak kullanma (`sancakCiz`)
+- 2.70.1 (lucid-dirac): 2.70.1: ad Empeira → Emperia, yalnız oyuncunun gördüğü yerlerde. (2.71.0'da kullanıcının isteğiyle yeniden **Empeira** oldu; ad artık her yerde Empeira yazılır.) Kod içi adlar BİLEREK aynı kaldı, değiştirmeyin (kayıtlar kaybolur): throne_*, empeira_sonlar, empeira_sonlar_kisa, empeira_olcum, empeira_akici, empeira.kelime, empeira.dik, "Empeira Simge" yazı tipi, bulut yolu "empeira". Yeni metinlerde "Emperia" yazın.
 - 2.70.0 (funny-archimedes): `cifttik.js` (main.js'te ilk import): 320 ms içindeki ikinci dokunuşu paralı düğmede ve yeni açılan katmanda keser. Kendiliğinden başlayan oyunlar `callout.js` `sahneBos(sc, f)` ile açılır (yeni oyun eklenince aynısını kullan; doğrudan `setTimeout` yazma). `dokun.js` `kenar` oda resmini dik ekranda tavana ve zemine uzatır. Dik tablet düzeni ve bildirim yerleri `oyunlar.css` sonunda; telefon çevrilince açık sekme main.js'te yeniden çizilir.
 - 2.69.1 (funny-archimedes): `birak.js`: `#art` üstünde oynanan her küçük oyun `birakilir(resolve, dur)` ile başlar, `closeScene` `oyunuBirak()` çağırır (yeni oyun eklenince aynısını kullan). `oyunlar.css` sonunda 1500px üstü için `--bz` büyütmesi; saltanata yeni sayfa kapsayıcısı eklenirse `:is(...)` listesine yaz. `osmFlag` üç hilal.
 - 2.69.0 (funny-archimedes): Taraf kurma (`taraf.js` beş güç `GUC`, emir kilitleri `KUDRET`, karşı taraf; `tarafsayfa.js` taht salonu sayfası; kayıt `g.court` içinde), İngilizcede cümle içi güç adı `icAd`. Giriş sesleri `giris.js` (`YER`, `SAYFA`; yeni yer ya da sayfa eklenince buraya bir satır), ses modelleri `kapises.js`. `akici.js` yavaş telefon kademesini üç gün hatırlar; ayakta duran kişiler `seyrek` ile az çizilir.

@@ -160,4 +160,6 @@ TIMED.push({ id: "minya77", y: 1577, m: 9, ok: g => !!(g.court && g.court.minya)
     { t: _t("Farkları bul"), main: true, oyun: "minya" },
     { t: _t("Has Oda'ya as"), fx: g => { fx.pres(g, 3); return _t("Resim yatağının karşısına asıldı. O geceden sonra perdeleri açık uyudun."); } },
     { t: _t("Nakkaşı saraya çağır"), cost: 5, vezir: true, fx: g => { fx.pres(g, 5); g.court.plot = Math.max(0, (g.court.plot || 0) - 6); return _t("Yaşlı adam geldi, çatıya çıktı ve bir daha inmedi. Her sabah kapında küçük bir resim var."); } }] }) });
+// kütüphanenin duvarında asılı duran resim (sehzadekitap.js): sayıyı verir, c gelirse çizer
+hooks.duvarResmi = c => { const n = Math.min(5, (K() ? K().n : 0) + (minyaVar() ? 1 : 0)); if (c) resim(c, HAL[n]); return n; };
 if (typeof window !== "undefined") window.__mn = { HAL, resim, farklar, minyaOyna, minyaVar, minyaTaht, sonu };

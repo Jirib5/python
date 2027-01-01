@@ -26,7 +26,8 @@ import { weatherOf } from "./calendar.js";
 import { ciritGame, CIRIT } from "./cirit.js";
 import { groomHorse } from "./groom.js";
 import { RACES, racesToday, raceBlock, raceDayNames, raceReward, raceState, curHorse, horseDraw, horseState, tackFx, worn, itibar, itibarWord, addItibar, RACE_FROM } from "./horse.js";
-import { writeLetter, RECIPIENTS, TONES, recipients } from "./letters.js";
+import { writeLetter, RECIPIENTS, recipients, bugunYazildi } from "./letters.js";
+import { KONU, konuBul, acikKonular, kapaliKonular, konuNeden, konuSayi } from "./mektupkonu.js";
 import { useTalk } from "./talks.js";
 import { clues, CLUE_KISA } from "./story.js";
 import { bookDone, bookTip, BOOK_INFO } from "./books.js";
@@ -132,9 +133,9 @@ SCENES.oda = () => {
     },
     choices: () => {
       const s = sleepBlock(), r = restBlock(5);
-      const sentToday = flag("mektup_yazildi");
+      const sentToday = recipients().every(bugunYazildi);
       return [
-        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün mektup gönderdin. Ulak yarın yine gelir.") : "" },
+        { text: _t("Mektup yaz (30 dk)"), fn: letter, disabled: sentToday, reason: sentToday ? _t("Bugün mektup gönderdin. Ulak yarın yine gelir.") : _t("Yakınlaştıkça ve öğrendikçe yazacak konun artar.") },
         mapPending().length ? { text: _t("Duvardaki haritayı düzelt (15 dk)"), fn: fixMap, main: true, reason: _t("Duyduğun haber haritada yok: ") + mapPending().map(mapNewsTitle).join(", ") + "." } : null,
         { text: _t("Duvardaki haritaya bak"), fn: lookMap, reason: _t("Babanın hediyesi: Osmanlı ülkesi ve komşuları.") },
         { text: _t("Sedire uzan"), fn: restMenu, disabled: !!r, reason: r || _t("Ne kadar uzanacağını seç (en çok ") + restRemaining() + _t(" dk)") },
@@ -224,25 +225,29 @@ SCENES.oda = () => {
   function letter() {
     sc.setText(_t("Kime yazacaksın? Mektup ulakla gider; cevabın gelmesi birkaç gün sürer."));
     sc.setChoices([
-      ...recipients().map(to => ({ text: RECIPIENTS[to], fn: () => tone(to) })),
+      ...recipients().map(to => { const g = bugunYazildi(to), [a, n] = konuSayi(to); return { text: RECIPIENTS[to], fn: () => konu(to), disabled: g, reason: g ? _t("Bugünkü mektubun ulakta. Yarın yine yazabilirsin.") : _t`Açık konu: ${a}/${n}` }; }),
       { text: _t("Vazgeç"), fn: () => sc.after(_t("Kalemi bıraktın.")), small: true },
     ]);
   }
-  function tone(to) {
-    sc.setText(_t("Mektubun nasıl olsun?"));
+  // Konular: yazılabilenler, altta açılmaya en yakın iki kapalı konu ve nasıl açılacağı
+  const USLUP = { sokollu: _t("Paşa bir sadrazamdır; mektubunu ondan önce kâtipler görür. Ona ölçülü ve saygılı yazılır. Ne hakkında yazacaksın?"), murad: _t("Ağabeyine ne yazacaksın?"), ismihan: _t("Ablana ne yazacaksın?"), baba: _t("Babana ne yazacaksın?") };
+  function konu(to) {
+    const L = acikKonular(to), kp = kapaliKonular(to), son = S.w.letters.inbox.filter(l => l.from === to).pop();
+    sc.setText(USLUP[to] + (son && !S.w.letters.out.some(l => l.to === to && l.day >= son.day) ? "\n\n" + _t("Son mektubu masanda duruyor; cevap bekliyor.") : ""));
     sc.setChoices([
-      ...Object.keys(TONES).map(k => ({ text: TONES[k], fn: () => write(to, k) })),
+      ...L.map(k => ({ text: k.ad, sim: k.sim, yuz: k.yuz, fn: () => write(to, k.id) })),
+      ...kp.slice(0, 2).map(k => ({ text: k.bil && !k.bil() ? _t("Yeni bir konu") : k.ad, sim: "kilit", disabled: true, reason: konuNeden(to, k) })),
       { text: _t("Vazgeç"), fn: () => sc.after(_t("Kalemi bıraktın.")), small: true },
     ]);
   }
-  async function write(to, k) {
-    const fast = has("ulak");
+  async function write(to, id) {
+    const fast = has("ulak"), k = konuBul(to, id);
     sc.setText(_t("Kalemi mürekkebe batırıp yazmaya başlıyorsun…"));
-    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: 13, extra: { fast } });
+    const r = await sc.run({ title: _t("Mektup yazıyorsun"), minutes: 30, kind: "zihinsel", mental: 3, physical: 0, traits: { sosyal: .3, ikna: .2, zeka: .2 }, anim: "mektup", real: fast ? 9.1 : 7.9, extra: { fast, kime: to, yazi: k.y } });
     take("ulak");
-    writeLetter(to, k, fast); setFlag("mektup_yazildi");
-    const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: _t("Sokollu Paşa'ya"), baba: _t("babana") }[to];
-    sc.after(_t("Mektubunu ") + name + _t(" yazıp mühürledin. ") + (fast ? _t("Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir.") : _t("Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)")), r);
+    writeLetter(to, id, fast); setFlag("mektup_yazildi");
+    const name = { murad: _t("ağabeyin Murad'a"), ismihan: _t("ablan İsmihan'a"), sokollu: isEN ? "to Sokollu Pasha" : "Sokollu Paşa'ya", baba: _t("babana") }[to];
+    sc.after("“" + k.y + "”\n\n" + _t("Mektubunu ") + name + _t(" yazıp mühürledin. ") + (fast ? _t("Atlı ulak menzil atlarıyla hemen yola çıktı; cevap bir iki günde gelir.") : _t("Ulak yarın sabah yola çıkacak; cevap birkaç gün içinde gelir. (Çarşıdan atlı ulak tutarsan daha hızlı gider.)")), r);
   }
   return sc;
 };
@@ -438,7 +443,7 @@ SCENES.kutuphane = () => {
   async function read(b, fromShelf) {
     const before = Math.floor(S.w.books[b.id] || 0);
     const traits = {}; for (const k in b.traits) traits[k] = b.traits[k] * .35;
-    const r = await sc.run({ title: _t`${b.name} okuyorsun`, minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, anim: "okuma", real: fromShelf ? 5 : 6 });
+    const r = await sc.run({ title: _t`${b.name} okuyorsun`, minutes: 60, kind: "zihinsel", mental: bookDone("kitap_mesnevi") ? 3 : 6, physical: 0, traits, mode: "okuma", real: 5 });   // kitap, rafın üstünde büyük durur (shelf.js); arkada kütüphane
     setFlag("oku_" + b.id);
     // Çok yorgunken okunan bölüm akılda kalmaz, gün sayılmaz.
     const counted = r.efficiency >= .5;
@@ -547,7 +552,6 @@ SCENES.talim = () => {
     let t = lv === 6 ? _t("Beş oktan ") + score / 10 + _t(" elmayı direğin tepesinden düşürdün.") : lv === 7 ? _t("Beş oktan ") + score / 10 + _t(" mumu söndürdün.") : _t`Beş oktan ${score} puan aldın.`;
     if (lv === 7 && score / 10 >= 3) t += _t(" Meydandaki askerler alkışlıyor: alevi okla söndürmek kemankeşlerin bile her gün yaptığı iş değil.");
     if (lv <= 5) t += score >= 45 ? _t(" Mükemmel!") : score >= 40 ? _t(" Çok iyi.") : score >= 35 ? _t(" İyi.") : lv < 5 ? _t(" Sonraki hedef için 35 puan gerekir.") : "";
-    if (res.bonus) t += _t(" Altın halkayı ") + res.bonus + _t(" kez vurdun.");
     if (score > best && best > 0 && lv <= 5) t += _t(" Bu senin en iyi atışın!");
     if (lv === 3 && unlocked) t += "\n\n" + _t("Ferhad Ağa bir direğin tepesine elma koyuyor: \"Kabağı vurduysan, sıra elmada.\" Yeni hedef: ") + ARCH_NAME[6] + ".";
     if (lv === 6 && score >= 20 && lvBest < 20) t += "\n\n" + _t("Yeni hedef açıldı: ") + ARCH_NAME[7] + ".";
@@ -584,7 +588,7 @@ SCENES.talim = () => {
     const rivals = [...RIVALS].sort(() => Math.random() - .5).slice(0, 3).map((n, i) => ({ n, s: Math.round(18 + Math.random() * 16 + i * 2 + Math.min(8, dayIndex() / 30)) }));
     sc.setText(_t("Davul vuruluyor. Rakiplerin sırayla atıyor:\n") + rivals.map(r => "• " + r.n + ": " + r.s).join("\n") + _t("\n\nŞimdi sıra sende. Basılı tut, nefesini tut, bırak."));
     sc.setChoices([]);
-    const res = await archery(document.getElementById("art"), { skill: archSkill(3), wind: archWind(), m: mod(), level: 3, title: _t("Okmeydanı müsabakası"), onShot: s => hooks.sound(s.score ? "hit" : "bow") });
+    const res = await archery(document.getElementById("art"), { skill: archSkill(3), wind: archWind(), m: mod(), level: 3, title: _t("Okmeydanı müsabakası"), halk: true, onShot: s => hooks.sound(s.score ? "hit" : "bow") });
     mini = false; sc.busy = false;
     const A = arch(); if (res.score > (A.best[3] || 0)) A.best[3] = res.score;
     if (res.score > S.w.best.archery) S.w.best.archery = res.score;
@@ -643,7 +647,7 @@ SCENES.ahir = () => {
   const sc = placeScene("ahir", {
     intro: () => {
       const b = S.w.horse.bond, hz = curHorse();
-      let t = YERSOZ.ahir() + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
+      let t = YERSOZ.ahir() + hz.name + _t(" seni görünce ") + (b >= 60 ? _t("kişneyip başını omzuna dayıyor.") : b >= 40 ? _t("kulaklarını dikip sana dönüyor.") : _t("huysuzca başını sallıyor.")) + (S.w.horse.fed === dayIndex() ? _t(" Tüyleri tertemiz, pırıl pırıl.") : _t(" Üstü başı toz çamur; tımar bekliyor.")) + "\n\n" + _t`${hz.name} ile bağın: ${bondWord(b)}.`;
       const today = racesToday();
       if (today.length && mod() < 1050) t += _t("\n\nSeyis Hasan: \"Bugün Porsuk çayırında koşu var, şehzadem: ") + today.map(r => isEN ? "the " + r.name.replace(/^The /, "") : r.name.toLocaleLowerCase(LOC)).join(_t(" ve ")) + _t(". İkindi vakti başlar.\"");
       if (here("ferhad", "ahir")) t += _t("\n\nFerhad Ağa atların arasında; dizginleri, nalları tek tek yokluyor.");
@@ -768,7 +772,7 @@ SCENES.ahir = () => {
     sc.amb = "cayir";
     const res = await horseRace(document.getElementById("art"), {
       race: r, m: Math.max(mod(), RACE_FROM), fx, nal, weather: wx,
-      horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      horse: { name: hz.name, hiz: hz.hiz, dayan: hz.dayan, uysal: hz.uysal, coat: hd.coat, mane: hd.mane, cins: hd.cins, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, dayaniklilik: S.p.traits.dayaniklilik, bond: S.w.horse.bond, look: playerLook() },
       onEvent: k => hooks.sound(k === "fall" || k === "stumble" || k === "winded" ? "hit" : k === "perfect" ? "coin" : k === "jump" || k === "whip" ? "click" : "chime"),
     });
@@ -830,7 +834,7 @@ SCENES.ahir = () => {
     sc.amb = "cayir";
     const res = await ciritGame(document.getElementById("art"), {
       m: Math.max(mod(), 540), weather: wx, mates, foes: g.foes,
-      horse: { coat: hd.coat, mane: hd.mane, tack: hd.tack },
+      horse: { coat: hd.coat, mane: hd.mane, cins: hd.cins, tack: hd.tack },
       rider: { binicilik: S.p.traits.binicilik, cesaret: S.p.traits.cesaret, gozlem: S.p.traits.gozlem, kuvvet: S.p.traits.kuvvet, bond: S.w.horse.bond, look: playerLook(), javelin: has("cirit_takimi") },
       onEvent: k => hooks.sound(k === "struck" || k === "foul" ? "hit" : k === "catch" || k === "hit" ? "coin" : k === "throw" ? "click" : "chime"),
     });
@@ -973,6 +977,8 @@ SCENES.avlu = () => {
 // ============================================================ selamlık
 // baban dairesinde, uyanık ve divan kurulu değil: huzura çıkılabilir
 export const babaIceride = () => !fatherAway() && placeNow("baba") === "baba" && !(divanDay() && isBetween(420, 600)) && (isBetween(600, 780) || isBetween(1050, 1140));
+// resim yazıyla aynı olsun (sehzadeselam.js): dilekçeli köylüler kapıda mı, eşya sandıklanıyor mu
+hooks.selamHal = () => { try { const y = !!S && fatherAway(); return { koylu: y && ch() < 3 && isBetween(540, 750) && !(divanDay() && mod() < 600), tasin: y && ch() >= 3 }; } catch (e) { return {}; } };
 hooks.babaIceride = () => { try { return !!S && babaIceride(); } catch (e) { return false; } };
 hooks.simdiNe = id => id === "baba" && !fatherAway() && isBetween(480, 600) && (divanDay() || dayIndex() === 0) ? _t("Sancağın divanında, beylerle") : "";   // Aile sayfası: yalnız divan sabahında divanda
 SCENES.baba = () => {

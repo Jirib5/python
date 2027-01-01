@@ -21,7 +21,8 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
-- 2.70.1: oyunun adı Emperia.
+- 2.71.0: baştan çizilen saray, şehir ve geceler; adı yeniden Empeira.
+- 2.70.1: oyunun adı Emperia. (2.71.0'da yeniden Empeira.)
 - 2.70.0: Aynı anda dokununca çıkan hatalar.
 - 2.69.1: Büyük ekran, dik telefon ve takılan küçük oyun düzeltmeleri.
 - 2.69.0: Önce tarafını kur: beş güç, karşı taraf ve yeni sesler.

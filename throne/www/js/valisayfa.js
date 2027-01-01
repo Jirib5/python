@@ -1,5 +1,6 @@
 // Eyalet Haritası (2.2): altı eyalet parşömen haritada yaşar. Tepsideki mührü (müfettiş, hil'at, ferman) eyalete bırakınca atlı yola çıkar.
 // Duman eşkıyayı, kalabalık şikâyeti, altın geliri, sancak valinin sadakatini gösterir. Kapıdaki köylüye dokununca gerçeği söyler. Kurallar eyalet.js'te.
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { unvan } from "./ek.js";
@@ -84,7 +85,7 @@ export function valiCiz(cv, c, w, h, t, g, ac) {
   for (const [i, k] of TEPSI.entries()) { const yok = altin < paha(g, k); if (sur !== k) muhur(c, k, TX[k], TY - 3, 14.5, yok); ad(c, TY_[i], TX[k], TY + 19, { f: tf, en: 65, bg: "rgba(20,6,8,.75)", r: yok ? "#ff9a8a" : "#ffe6a8" }); }
   // kapıdaki köylü
   const dv = dertVar(g), kd = dv || (U.soz && U.soz.koylu); { const [x, y] = KOYLU, z = 50; kutu(c, "#5a3018", 350, 284, 50, 16, 3); if (dv) isik(c, x, 258, 34, "255,232,140", 0.5 + 0.2 * Math.sin(t * 5)); if (kd) { person(c, x, 290, z, { act: "talk", t, seed: 21, dir: -1, robe: "#7a5a34", trim: "#c8a878", sash: "#8a3a2a", hat: "takke", hatColor: "#e8dcc0", beard: "#9a8a78", beardLen: 1, kal: 1 }); const n = Math.sin(t * 3) * 2; if (dv) { yildiz(c, x, 228 + n, 9.6, t * 0.8, "#8a4a10"); yildiz(c, x, 228 + n, 8, t * 0.8, "#ffdf5a"); } } else { oval(c, "#4a2412", x, 283, 15, 4); oval(c, "#a8683a", x, 280, 15, 5); } }
-  if (!U.ogr && !D && L.length) { const k = "muf", id = L.find(q => !yasak(g, k, q)); if (id && altin >= paha(g, k)) { const [bx, by] = YER[id], u = (t * 0.32) % 1, q = k01(u * 1.3), x = TX[k] + (bx - TX[k]) * q, y = TY + (by - TY) * q; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
+  if (!U.ogr && !D && L.length) { const k = "muf", id = L.find(q => !yasak(g, k, q)); if (id && altin >= paha(g, k)) { const [bx, by] = YER[id], u = (t * 0.32) % 1, q = k01(u * 1.3), x = TX[k] + (bx - TX[k]) * q, y = TY + (by - TY) * q; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
   if (sur) { muhur(c, sur, D.x, D.y - 14, 18); if (hd) ad(c, eyName(hd), D.x, D.y - 42, { f: 12, on: 1 }); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, U.m.sol + 16, U.m.sag - 16), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.vl) { cv.dataset.vl = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };

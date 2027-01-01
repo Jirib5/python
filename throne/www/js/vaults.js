@@ -6,9 +6,9 @@ import { PLACES, BOOKS } from "./config.js";
 import { S, R, hooks, mod, dayIndex, journal, tahtta } from "./state.js";
 import { changeRel, minuteListeners, placeNow, availableNow, growTrait, fatherAway, isKnown } from "./sim.js";
 import { earn } from "./shop.js";
-import { kuleCiz } from "./sarayminy.js";
+import { gizliYapi } from "./sarayplan.js";
 import { SCENES, PLACE_ALIAS, openScene, makeScene, sceneExtras, withGains } from "./scenes.js";
-import { MAP_EXTRAS } from "./map.js";
+import { MAP_EXTRAS, levha, darHarita } from "./map.js";
 import { modal } from "./ui.js";
 import { esc } from "./util.js";
 import { todayIssue, divanDay, DIVAN_TO, divanState } from "./divan.js";
@@ -35,19 +35,19 @@ const note = (title, text, kind = "gold") => { if (hooks.notice) hooks.notice(ti
 // x,y,w,h harita birimleri (1000×620); tower: daire (cx,cy,r)
 export const VAULTS = {
   hazine: {
-    name: _t("Hazine Dairesi"), short: _t("Hazine"), parent: "baba", x: 770, y: 263, w: 166, h: 34,
+    name: _t("Hazine Dairesi"), short: _t("Hazine"), parent: "baba", simge: "sandik", x: 770, y: 263, w: 166, h: 34,
     info: _t("Selamlığın arkasında kalın duvarlı, kubbeli taş oda: sancağın defterleri, eski padişahların mektupları, mühürlü sandıklar. Kapısında bostancı nöbet tutar."),
     hint: _t("Sessiz sarayın sırrını kendi başına çözen şehzadeye açılır."),
     unlock: () => !!c().tahmin_dogru,
   },
   mahzen: {
-    name: _t("Mahzen"), short: _t("Mahzen"), parent: "avlu", x: 74, y: 420, w: 118, h: 56,
+    name: _t("Mahzen"), short: _t("Mahzen"), parent: "avlu", simge: "fener", x: 74, y: 420, w: 118, h: 56,
     info: _t("Dış avlunun köşesinde, külhanın arkasındaki taş kapak: aşağıda kemerli bir mahzen ve sarayın altından üç yöne giden dar tüneller."),
     hint: _t("Saraydaki kulağın izini sonuna kadar süren şehzadeye açılır."),
     unlock: () => ((((S.w.arcs || {}).casus) || {}).st || 0) >= 4,
   },
   gozlemevi: {
-    name: _t("Müneccim kulesi"), short: _t("Müneccim kulesi"), parent: "oda", x: 12, y: 12, w: 50, h: 50, tagDx: 40,
+    name: _t("Müneccim kulesi"), short: _t("Müneccim kulesi"), parent: "oda", simge: "yildiz", x: 12, y: 12, w: 50, h: 50,
     info: _t("Odanın üstündeki köşe burcu: kubbesinde bir yarık, içinde eski bir usturlab, rubu tahtası ve tozlu bir müneccim defteri."),
     hint: _t("Kütüphanedeki bütün kitapları bitiren ve aklı keskin bir şehzadeye açılır."),
     unlock: () => BOOKS.every(b => (S.w.books[b.id] || 0) >= b.days) && T("zeka") >= 25,
@@ -55,22 +55,7 @@ export const VAULTS = {
 };
 const isOpen = id => !!V().open[id];
 
-// ---------- haritada çizim
-function lockIcon(ctx, x, y, s) {
-  ctx.fillStyle = "#ecd08c"; ctx.strokeStyle = "#ecd08c"; ctx.lineWidth = s * 0.22;
-  ctx.beginPath(); ctx.arc(x, y - s * 0.35, s * 0.42, Math.PI, 0); ctx.stroke();
-  ctx.fillRect(x - s * 0.6, y - s * 0.35, s * 1.2, s * 0.95);
-  ctx.fillStyle = "#2a0810"; ctx.beginPath(); ctx.arc(x, y + 0.05 * s, s * 0.16, 0, Math.PI * 2); ctx.fill();
-}
-function tag(ctx, text, cx, cy, on) {
-  ctx.font = "600 20px Cormorant Garamond, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const tw = ctx.measureText(text).width + 18;
-  ctx.fillStyle = on ? "rgba(236,208,140,.95)" : "rgba(28,6,10,.78)";
-  const x = cx - tw / 2, y = cy - 14, w = tw, h = 28, r = 8;
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = on ? "#2a0810" : "#f4e8cc"; ctx.fillText(text, cx, cy + 1);
-}
-const sh = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.round(v * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+// ---------- haritada çizim: yapı sarayplan.js'ten; kilitliyken karanlık siluet, levhasında kilit
 function glow(ctx, id, cx, cy, r) {
   const t0 = V().flash[id]; if (!t0) return;
   const age = (performance.now() - t0) / 1000;
@@ -81,48 +66,16 @@ function glow(ctx, id, cx, cy, r) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
   for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + age; ctx.fillStyle = `rgba(255,245,200,${a})`; ctx.beginPath(); ctx.arc(cx + Math.cos(an) * r * 0.7, cy + Math.sin(an) * r * 0.5, 2.5, 0, Math.PI * 2); ctx.fill(); }
 }
-const DRAW = {
-  gozlemevi(ctx, b, k, open) {
-    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-    if (open) { kuleCiz(ctx, k, cx, cy + 27); return; }
-    ctx.fillStyle = "rgba(24,16,22,.82)"; ctx.fillRect(cx - 19, cy - 7, 38, 34); ctx.beginPath(); ctx.ellipse(cx, cy - 7, 19, 18, 0, Math.PI, 0); ctx.fill();
-  },
-  mahzen(ctx, b, k, open) {
-    const { x, y, w, h } = b, cx = x + w / 2, cy = y + h / 2;
-    ctx.fillStyle = open ? sh("#a8946f", k) : "rgba(24,16,22,.7)";
-    ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.fill();
-    if (!open) return;
-    ctx.fillStyle = sh("#2a1e16", k); ctx.fillRect(cx - 24, cy - 14, 48, 28);
-    ctx.fillStyle = sh("#6b5a44", k); for (let i = 0; i < 4; i++) ctx.fillRect(cx - 20 + i * 3, cy - 10 + i * 6, 40 - i * 6, 4);   // basamaklar
-    ctx.fillStyle = sh("#7a5634", k); ctx.save(); ctx.translate(cx - 24, cy - 14); ctx.rotate(-0.5); ctx.fillRect(0, -6, 48, 6); ctx.restore();   // açık kapak
-  },
-  hazine(ctx, b, k, open) {
-    const { x, y, w, h } = b;
-    if (!open) {
-      ctx.fillStyle = "rgba(24,16,22,.78)"; ctx.fillRect(x, y + 8, w, h - 8);
-      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + w * (i + 0.5) / 3, y + 9, 13, Math.PI, 0); ctx.fill(); }
-      return;
-    }
-    ctx.fillStyle = sh("#b9b09c", k); ctx.fillRect(x, y + 8, w, h - 8);
-    ctx.strokeStyle = sh("#7c705a", k); ctx.lineWidth = 2; ctx.strokeRect(x, y + 8, w, h - 8);
-    ctx.fillStyle = sh("#8c9096", k);
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + w * (i + 0.5) / 3, y + 9, 13, Math.PI, 0); ctx.fill(); }
-    ctx.fillStyle = sh("#5a3a22", k); ctx.fillRect(x + 6, y + 14, 10, h - 14);   // demir kapı
-  },
-};
+const YERI = { hazine: [790, 296, 853, 306], gozlemevi: [37, 64, 90, 28], mahzen: [133, 468, 133, 484] };   // ön duvarın dibi; açıkken levhanın ortası
 for (const id in VAULTS) {
-  const b = VAULTS[id];
+  const b = VAULTS[id], [x, y, lx, ly] = YERI[id];
   MAP_EXTRAS.push({
     id, visible: () => !!S && !tahtta(),
     hit: (x, y) => x >= b.x && x <= b.x + b.w && y >= b.y - 6 && y <= b.y + b.h,
-    draw(ctx, k, o) {
-      const open = isOpen(id), cx = b.x + b.w / 2, cy = b.y + b.h / 2 + 4;
-      glow(ctx, id, cx, cy, 90);
-      DRAW[id](ctx, b, k, open);
-      if (o.sel === id) { ctx.strokeStyle = "#ecd08c"; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.strokeRect(b.x - 5, b.y - 6, b.w + 10, b.h + 11); ctx.setLineDash([]); }
-      const tx = cx + (b.tagDx || 0);   // köşe burcunun etiketi haritanın kenarından taşmasın
-      if (open) tag(ctx, b.short, tx, cy + 2, o.sel === id);
-      else { tag(ctx, "   ???", tx, cy + 2, o.sel === id); lockIcon(ctx, tx - 22, cy + 2, 9); }
+    draw(ctx, mevsim) { glow(ctx, id, b.x + b.w / 2, b.y + b.h / 2 + 4, 90); gizliYapi(ctx, id, x, y, mevsim, isOpen(id)); },
+    yaz(ctx, o) {
+      if (o.sel === id) { ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.strokeRect(b.x - 5, b.y - 6, b.w + 10, b.h + 11); ctx.setLineDash([]); }
+      const ac = isOpen(id), uzun = ac && !(id === "gozlemevi" && darHarita()); levha(ctx, uzun ? b.short : "", ...(uzun ? [lx, ly] : [b.x + b.w / 2, b.y + b.h / 2 + 2]), { sec: o.sel === id, simge: ac ? b.simge : "kilit" });   // kilitliyken yalnız kilit
     },
   });
 }

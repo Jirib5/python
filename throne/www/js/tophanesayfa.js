@@ -1,5 +1,6 @@
 // Tophâne-i Amire (2.3): dökümhane. Ocaktaki kızgın potayı topa, tüfeğe, gemi modeline ya da haritaya bırakınca o sanat ilerler.
 // Körüğe basınca ocak kızar, sıradaki iş ucuzlar. Topa dokununca karşı sırta ateş eder. Kurallar court.js'te (upgradeTech, korukBas).
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { disari, DIS_RENK, pencereden } from "./sahnehava.js";
 import { _t } from "./i18n.js";
@@ -79,7 +80,7 @@ export function tophaneCiz(cv, c, w, h, t, g, ac) {
   // pota
   if (!sur) { const p = Math.min(...IS.map(k => gec("k" + k))); if (p > 0.9) pota(c, POTA[0], POTA[1], t); }
   for (const k of IS) { const p = gec("k" + k); if (p < 0.9) { pota(c, YER[k][0] - 12, YER[k][1] - 34, t, k01(p / 0.4) * 0.9); ciz(c, "#ffb03a", 4, [[YER[k][0], YER[k][1] - 38], [YER[k][0] + 1, YER[k][1] - 10]]); } }
-  if (!U.ogr && !E) { const k = IS.find(q => !techLock(g, q) && altin >= techCost(g, q)); if (k) { const [bx, by] = YER[k], u = (t * 0.32) % 1, q = k01(u * 1.3), x = POTA[0] + (bx - POTA[0]) * q, y = POTA[1] + (by - 10 - POTA[1]) * q; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
+  if (!U.ogr && !E) { const k = IS.find(q => !techLock(g, q) && altin >= techCost(g, q)); if (k) { const [bx, by] = YER[k], u = (t * 0.32) % 1, q = k01(u * 1.3), x = POTA[0] + (bx - POTA[0]) * q, y = POTA[1] + (by - 10 - POTA[1]) * q; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; } }
   if (sur) pota(c, E.x, E.y - 8, t);
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, 96, 304), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.tf) { cv.dataset.tf = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };

@@ -3,7 +3,7 @@
 // Kayıt: S.w.sandik = { n: açılan kilit, son: gün, bitti }
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
-import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
+import { S, R, hooks, journal, dayIndex, addCounter, save } from "./state.js";
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
@@ -12,6 +12,7 @@ import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
+import { sandikArt, sandikSon } from "./geceart.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k, DIS = TAU / 12;
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -190,11 +191,7 @@ function sonu(k) {
     { text: _t("Aynanın üstünü ört"), fn: () => { growTrait("sabir", 2.5); ver(_t("Örtü indi. Ama gece boyunca kumaşın altında bir ışık yandı.\n\nBazı cevaplar vaktini bekler.")); } },
   ] }));
 }
-function oda(c, w, h) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1a0e1c"); g.addColorStop(1, "#3a1c18"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "#24121a"; c.fillRect(0, h * 0.78, w, h * 0.22); }
-function sonArt(c, w, h, t) { oda(c, w, h); const s = h * 0.5, x = w * 0.68, y = h * 0.5; isik(c, x, y, s * 1.7, 0.5, "170,200,255"); oval(c, "#d8a848", x, y, s * 0.66, s * 0.9); c.save(); c.beginPath(); c.ellipse(x, y, s * 0.58, s * 0.82, 0, 0, TAU); c.clip(); c.fillStyle = "#33405e"; c.fillRect(x - s, y - s, s * 2, s * 2); drawTalker(c, x, y + s * 1.02, s * 1.9, "sen", { expr: "mutlu", exprT: 9, t, seed: 9, talk: 0, dir: -1, look: YASLI }); c.fillStyle = "rgba(150,190,255,.14)"; c.fillRect(x - s, y - s, s * 2, s * 2); c.restore(); drawTalker(c, w * 0.24, h * 1.08, h, "sen", { expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); }
-function cagriArt(c, w, h, t) {   // yatağın altı: sandık ve aralığından sızan ışık
-  oda(c, w, h); c.fillStyle = "#5a1a24"; c.fillRect(0, 0, w, h * 0.34); c.fillStyle = "#c8963e"; c.fillRect(0, h * 0.33, w, h * 0.025); for (let i = 0; i < 24; i++) cizgi(c, "#c8963e", 2, [[(i + 0.5) * w / 24, h * 0.35], [(i + 0.5) * w / 24 + Math.sin(t * 2 + i) * 2, h * 0.43]]); const s = h * 0.42, x = w / 2, y = h * 0.86, u = 0.55 + 0.45 * Math.sin(t * 2.2); isik(c, x, y - s * 0.55, s * 2, 0.5 * u, "255,120,60"); c.fillStyle = "#4a2818"; c.fillRect(x - s * 0.8, y - s * 0.55, s * 1.6, s * 0.55); c.fillStyle = "#5e3420"; c.beginPath(); c.moveTo(x - s * 0.84, y - s * 0.58); c.quadraticCurveTo(x, y - s * 1.12, x + s * 0.84, y - s * 0.58); c.fill(); c.fillStyle = `rgba(255,190,90,${0.6 + 0.4 * u})`; c.fillRect(x - s * 0.8, y - s * 0.6, s * 1.6, s * 0.05); c.fillStyle = "#d8a848"; for (const k of [-0.62, 0.62]) c.fillRect(x + k * s - s * 0.05, y - s * 0.72, s * 0.1, s * 0.72); oval(c, "#d8a848", x, y - s * 0.42, s * 0.14); oval(c, "#1a0c0a", x, y - s * 0.42, s * 0.05, s * 0.07); if ((K() || { n: 0 }).n > 1) for (const k of [-1, 1]) { isik(c, w * 0.16 + k * 9, h * 0.62, 14, 0.7 * u, "255,60,40"); oval(c, "#ff6a48", w * 0.16 + k * 9, h * 0.62, 3.2); }
-}
+const cagriArt = (c, w, h, t) => sandikArt(c, w, h, t, K() && K().bitti == null ? Math.min(3, K().n) : 0), sonArt = (c, w, h, t) => sandikSon(c, w, h, t, YASLI);
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Sır sandığı"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "oda" && R.sandik) { R.sandik = 0; if (sandikVar()) sahneBos(sc, () => !sandikOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "oda" || !sandikVar() ? null : { text: "★ " + (K() && K().n ? _t("Sandığın sıradaki kilidini aç") : _t("Yatağın altındaki sandığı aç")), fn: () => oyna(sc) });

@@ -102,7 +102,7 @@ const serit = o => (o.kind || "new") === "new" && !o.art && !(o.buttons && o.but
 function seritGel() {
   clearTimeout(seritZ);
   if (!SQ.length || seritEl) return;
-  if (cur || Q.length || SQ.some(blocked) || document.querySelector("#story.dlg-play, .bov, #rw-court:not([hidden])")) { seritZ = setTimeout(seritGel, 500); return; }
+  if (cur || Q.length || SQ.some(blocked) || document.querySelector("#story.dlg-play, .bov, #rw-court:not([hidden]), #busyov.sleep:not([hidden]), #toasts .toast.notice")) { seritZ = setTimeout(seritGel, 500); return; }
   const L = SQ.splice(0), a = L[0], cok = L.length > 1, d = seritEl = document.createElement("button");
   d.type = "button"; d.id = "co-serit"; d.setAttribute("aria-live", "polite");
   const ust = a.kicker || _t("Yeni görev"), od = (a.gains || []).filter(g => g && g[1]).map(g => g[0] + " " + g[1]).join(" · ");

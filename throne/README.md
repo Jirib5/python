@@ -1,4 +1,4 @@
-# Emperia
+# Empeira
 
 **Yapımcılar:** Şeref Ali Kalaycı ve Kerem Kaya
 
@@ -22,6 +22,22 @@
 - Kodla üretilen sesler (tık, çan, ok, sayfa, havuz suyu, kuş sesleri); dosya yok.
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
+
+## 2.71.0: baştan çizilen saray, şehir ve geceler; adı yeniden Empeira
+
+- **Ad:** Oyunun adı her yerde yeniden Empeira (başlık, sekme, menüler, Premium; Türkçe ve İngilizce). Kayıtlar olduğu gibi açılır.
+- **Giriş ekranı:** Akşam vakti Kütahya: tepede kale, yamaçta ışıkları yanan evler, Ulu Cami, önde atının üstünde şehzade ve fenerli yaveri. Yazı ekranın tam ortasında.
+- **Şehzade sarayı:** Avlu, oda, annenin dairesi, selamlık, dershane, kütüphane, mutfak, hamam, şifahane, ahır, bahçe, talim meydanı ve okmeydanı baştan çizildi. Resim, o gün okuduğun yazıda ne varsa onu gösterir; mevsime ve saate göre değişir.
+- **Kütahya:** Saray haritası, çarşı, Ulu Cami ve kervansaray yeniden çizildi.
+- **Geceler:** İlk gece, gece takibi, rüyalar, gölge oyunu ve bütün gizli gece oyunları baştan çizildi. Seçtiğin rüya artık daha uzun sürer.
+- **At koşusu ve cirit:** Porsuk çayırında seyirciler, otağlar ve kavaklarla yeni bir meydan.
+- **İnsanlar:** Dört şehzadenin yüzü ayrı ayrı elden geçti; Ahmed genç, Korkud'un sarığı başına oturuyor. Kollar gövdeye bağlı, oturanlar ince, ata binenin bacağı gerçek boyunda.
+- **Yazı ne diyorsa resim de onu yapar:** Ağlayan gözünü siler, sakalını sıvazlayan sıvazlar, omuz silken omzunu oynatır.
+- **Atlar:** Arka plandaki atlar on iki ayrı cins; çarşıdan alınan atlar onlardan farklı. Tımar edilmemiş at tozlu durur, temizlenince parlar.
+- **Mektuplar:** Herkese her şey yazılmaz. Yakınlaştıkça ve öğrendikçe yazabileceğin konular çoğalır; Sokollu Paşa'ya resmî dille yazılır.
+- **Padişahlık:** Taht odası, sarayın 21 odası, Divan, konuşma sahneleri, İmar, Ocak, Ambar, Yapılar, Külliye, Büyük Kazılar, bütün ara filmler, taht kavgası ve on üç son baştan çizildi. Divanda oturanların yüzü, boyu ve kıyafeti birbirinden farklı.
+- **Örtülen yüzler:** Sancak, tuğ ve perde artık kimsenin yüzünü kapatmıyor.
+- **Bilgisayar ve tablet:** Resimler ekranı dolduruyor; dik tablette sayfalar kesilmiyor.
 
 ## 2.70.1: oyunun adı Emperia
 
@@ -83,7 +99,7 @@
 - **Yeni devrin sahneleri:** 1660'tan sonra 102 yeni sahne (`cag3.js`): matbaa, tulumba ocağı, çiçek aşısı, Paris elçisi, saatçiler, seyyahın on cildi gibi birkaç yıla yayılan 6 hikâye ve lale, kahve, kalyon, çini, kuyruklu yıldız üstüne tek tek sahneler. Her biri bir kez gelir; 23 yeni yüz.
 - **Eski sahnelerin yeni yüzleri:** bayramlaşma, ulufe, selamlık, zimmet, kafes, yılbaşı ve makam seçimleri için yeni anlatılar (`yuzler3.js`). İkinci yüzyılda törenler seyrekleşir, yılın niyeti üç yılda bir sorulur.
 - **Olaylar aniden gelir:** Bugün ekranındaki "vaktinde git" listesi kalktı. Baban divana çağırınca, bilmececi, derviş ya da cirit gelince ekrana o an düşer (`davet.js`).
-- **Saray çizimi:** şehzade sarayı, başlık resmi ve padişah sarayının yapıları fotoğraf gibi değil, 16. yüzyıl minyatürü gibi düz çizilir (`sarayminy.js`, `acilisciz.js`, `sarayart.js`).
+- **Saray çizimi:** şehzade sarayı (`sarayplan.js`), giriş ekranı (`acilisciz.js`) ve padişah sarayı (`avlu.js`, `yapiart.js`) aynı yapı takımıyla çizilir (`yapikit.js`, `mimari.js`): oranlar, ışık ve gölge gerçekçi, renkler oyunun renkleri.
 - **Açılış yazısı** baştan yazıldı.
 
 ## 2.66.1: Fetih hedefi olan yılda açılmayan sayfa düzeldi
@@ -565,7 +581,7 @@
 
 - **Dört ayrı şehzade:** Korkud, Ahmed, Orhan ve Yakub'un yüzü, kaftanı, sarığı ve duruşu ayrı. Seçme ekranında, odalarda, küçük oyunlarda ve tahtta hep kendi görünüşüyle.
 - **Herkesin kendi sözü:** her şehzadenin bir huyu var. Olaylarda, sohbetlerde, sofrada, babanın huzurunda, taht kavgasında ve padişahlığın on üç kararında yalnız ona özgü bir cevap çıkar; öbür cevaplar da durur.
-- **Oyunun kendi simgeleri:** telefonun emojileri yerine Emperia'nın çizimleri.
+- **Oyunun kendi simgeleri:** telefonun emojileri yerine Empeira'nın çizimleri.
 - **Eski kelimeler:** noktalı altı çizili kelimeye dokununca kısa açıklaması çıkar. Tam liste Ayarlar'da ve padişahlık menüsünde.
 - **Geçmişe dön:** bir karara dönünce öteki cevaplardan hangisini vereceğini artık sen seçersin.
 - **Savaş:** kanattan dolanan düşman önce dümdüz gelmiyor, okun gösterdiği yoldan gidiyor.

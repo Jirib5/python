@@ -78,7 +78,7 @@ export function sound(kind, arg) {
 }
 
 // Animasyonların sesi: her canlı sahne kendi küçük ses döngüsünü çalar. Durdurmak için dönen işlevi çağır.
-export function animSound(id, mode, place = "") {
+export function animSound(id, mode, place = "", { fast = false, hiz = 1 } = {}) {
   if (!ac || !settings.sound) return () => {};
   const timers = [], don = [];
   const every = (ms, fn, jitter = 0) => { const go = () => { if (!document.hidden) fn(); timers.push(setTimeout(go, ms + Math.random() * jitter)); }; timers.push(setTimeout(go, 120)); };
@@ -89,9 +89,12 @@ export function animSound(id, mode, place = "") {
   else if (kind === "tasi") { every(720, () => adim(1.1), 60); every(2600, () => cal("nefes", { v: .8, hiz: .9 }), 900); }
   else if (kind === "binis") { every(520, () => sound("nal")); every(5200, () => cal("soluma", { v: .7 }), 4000); }
   else if (kind === "disari") { every(3600, () => cal("serce", { v: .7, yan: r_(-.8, .8), uzak: .3 }), 3000); every(4600, () => cal("toynak", { v: .7, uzak: .4, yan: r_(-.7, .7) }), 3000); don.push(dongu("yaprak", { v: .4 })); }
-  else if (kind === "pencere") every(2400, () => cal(Math.random() < .6 ? "serce" : "ispinoz", { v: .9, uzak: .2, yan: r_(-.8, .8) }), 4200);
   else if (kind === "okuma" || kind === "kalem") { every(3400, () => sound("page"), 2600); if (kind === "kalem") every(1100, () => cal("kalem"), 700); }
-  else if (kind === "mektup") every(950, () => cal("kalem"), 600);
+  else if (kind === "mektup") {   // mektupfilm.js ile aynı saniyeler: kalem, mühür, katlanan kâğıt, avluda ulak
+    const an = (sn, fn) => timers.push(setTimeout(() => { if (!document.hidden) fn(); }, sn * 1000 / hiz)); for (let s = 0.1; s < 2.9; s += 0.62 + Math.random() * 0.3) an(s, () => cal("kalem"));
+    an(3.32, () => cal("wood2", { v: .7 })); an(3.72, () => sound("page")); an(4, () => sound("page")); for (const s of [4.5, 4.8]) an(s, () => cal("adimtas", { v: .8 })); an(5.3, () => cal("page", { v: .7 })); an(6.6, () => cal("soluma", { v: .7 }));
+    if (fast) for (let s = 7.5; s < 9; s += 0.29) an(s, () => cal("toynak", { v: 1, uzak: Math.min(.6, (s - 7.4) * .4) }));
+  }
   else if (kind === "timar") { every(620, () => cal("saman", { v: .9, hiz: r_(1.1, 1.4) }), 200); every(4200, () => cal("soluma", { v: .6 }), 4000); }
   else if (kind === "buhar" || kind === "havuz") don.push(dongu(kind === "havuz" ? "su" : "kurna", { v: .55 }));
   else if (kind === "toz") don.push(dongu("yel", { v: .3 }));

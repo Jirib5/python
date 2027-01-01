@@ -71,7 +71,7 @@ import { ambarSayfa, ambarCiz, ambarTut, ambarBirak, ambarOldu, ambarKus } from 
 import { gizliSayfa, gizliCiz, gizliTut, gizliBirak, gizliSec, gizliKon } from "./gizlioda.js";
 import { kubbeSayfa, kubbeCiz, kubbeTut, kubbeBirak, kubbeIs } from "./kubbealti.js";
 import { kislaSayfa, kislaCiz, kislaTut, kislaBirak, kislaTepki, kislaIs } from "./kisla.js";
-import { tarafMonth, kilit, kilitSoz, sozSahne, bahOde, dinle, R as tarafR, KUDRET, yanSay } from "./taraf.js";
+import { tarafMonth, kilit, kilitSoz, sozSahne, bahOde, dinle, R as tarafR, KUDRET } from "./taraf.js";
 import { tarafSayfa, tarafCiz, tarafSec, tarafBirak, tarafAc } from "./tarafsayfa.js";
 import { iknaMonth, ocakKonus, halkKonus, pasaKonus, HUY_IS } from "./ikna.js";
 import { kasaSayfa, kasaCiz, kasaKaydir, kasaTut, kasaIs } from "./kasa.js";
@@ -134,14 +134,13 @@ import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
 import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
-import { person } from "./life.js";
 import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { yanDiz, bolgeBar } from "./yandiz.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
-import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
+import { sound, sfx } from "./audio.js";
 import { cagAy } from "./cag2.js";
 import { yarAy, yaradilis } from "./yaradilis.js";
 import { defterAy } from "./defter.js";
@@ -151,7 +150,7 @@ import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
-import { haremMonth, haremHtml, haremAct, ensureHarem, kidName, valAd } from "./harem.js";
+import { haremMonth, haremHtml, haremAct, ensureHarem, valAd } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
 import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
 import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
@@ -164,15 +163,16 @@ import { bulAc } from "./bulucu.js";
 import { rehberAc, rehberGor, rehberBak } from "./sarayrehber.js";
 import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
-import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
+import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluResim, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
 import { evSay, EV_SAY, evOdul, evlerHtml, evlerCiz } from "./evan.js";
 import { avCiz, avSoz, avTut, avSay, AV_SAY, avOdul, avlarHtml, avlarCiz } from "./avluan.js";
-import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
+import { UNITS, canRecruit, unitCost, recruitType, armyMul, SHIPS, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
 import { buyut } from "./yillar.js";
 import { atlama, gerilimKapat, YOLLAR } from "./gerilim.js";
+import { depoBosalt } from "./filmkit.js";
 import { gundemYuz } from "./varyant2.js";
 import { HANGI, ATOLYE, atolyeEksik, katAd } from "./atolye.js";
 import { KANCA as KANCA_ } from "./court.js";
@@ -333,21 +333,21 @@ function startMontage(o) {
 function drawMontage(ctx, w, h, u) {
   // Babüssaâde önünde biat: altın Bayram tahtı, sırayla etek öpen vezirler, saf tutmuş yeniçeriler
   drawCulus(ctx, w, h, u, G.c.osm.ruler[0], id => whoName(G, id));
-  const band = ctx.createLinearGradient(0, 0, 0, h * 0.34); band.addColorStop(0, "rgba(26,8,10,.78)"); band.addColorStop(1, "rgba(26,8,10,0)");
-  ctx.fillStyle = band; ctx.fillRect(0, 0, w, h * 0.34);
-  ctx.textAlign = "center";
-  const a = Math.min(1, u / 1.2);
-  ctx.globalAlpha = a; ctx.fillStyle = "#f4e2b0"; ctx.font = "600 " + Math.min(w * 0.1, Math.max(26, h * 0.075)) + _t("px Cormorant Garamond, Georgia, serif");
-  ctx.fillText(_t("Cülûs-ı Hümayun"), w / 2, h * 0.13);
-  ctx.font = "italic " + Math.min(w * 0.05, Math.max(15, h * 0.035)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#e8d2a0";
-  ctx.fillText(G.c.osm.ruler[0] + _t(" · Aralık 1574"), w / 2, h * 0.13 + Math.max(26, h * 0.055));
-  if (u > 2.5) { ctx.globalAlpha = Math.min(1, (u - 2.5)); ctx.font = Math.min(w * 0.045, Math.max(15, h * 0.032)) + _t("px Spectral, Georgia, serif"); ctx.fillStyle = "#f4e7cc"; ctx.fillText(_t("\"Padişahım, devletinle bin yaşa!\""), w / 2, h * 0.27); }
-  if (u > 4.5) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3); ctx.font = "italic " + Math.max(13, h * 0.026) + _t("px Spectral, Georgia, serif"); ctx.fillText(_t("Devam etmek için dokun"), w / 2, h * 0.96); }
-  ctx.globalAlpha = 1;
+  // başlık üstte, söz ve dokunma yazısı altta: ikisi de karanlık şeridin üstünde okunur, tahtı örtmez; sığmayan söz küçülür
+  const serit = (y0, y1, a, b) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(20,6,8,${a})`); g.addColorStop(1, `rgba(20,6,8,${b})`); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), w, Math.abs(y1 - y0)); };
+  serit(0, h * 0.3, 0.9, 0); serit(h, h * 0.72, 0.9, 0);
+  const yaz = (soz, y, px, bic, aile, renk, a) => { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = renk; ctx.font = `${bic} ${px}px ${aile}, Georgia, serif`; const en = ctx.measureText(soz).width; if (en > w * 0.92) ctx.font = `${bic} ${px * w * 0.92 / en}px ${aile}, Georgia, serif`; ctx.fillText(soz, w / 2, y); };
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.shadowColor = "rgba(10,2,4,.9)"; ctx.shadowBlur = 8;
+  const a = u / 1.2, b1 = Math.min(w * 0.1, Math.max(26, h * 0.075)), y1 = Math.max(b1 * 1.25, h * 0.1);
+  yaz(_t("Cülûs-ı Hümayun"), y1, b1, "600", "Cormorant Garamond", "#f4e2b0", a);
+  yaz(G.c.osm.ruler[0] + _t(" · Aralık 1574"), y1 + Math.max(23, h * 0.05), Math.min(w * 0.05, Math.max(15, h * 0.035)), "italic", "Spectral", "#e8d2a0", a);
+  yaz(_t("\"Padişahım, devletinle bin yaşa!\""), h - Math.max(46, h * 0.085), Math.min(w * 0.06, Math.max(17, h * 0.038)), "500", "Spectral", "#fbf0d8", u - 2.5);
+  if (u > 4.5) yaz(_t("Devam etmek için dokun"), h - Math.max(18, h * 0.03), Math.max(13, h * 0.022), "italic", "Spectral", "#e8d2a0", 0.6 + 0.35 * Math.sin(u * 3));
+  ctx.restore();
   if (u < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - u / 0.8})`; ctx.fillRect(0, 0, w, h); }
 }
 function endMontage() {
-  gerilimKapat(); U.montage = null; el("rw-battle").hidden = true;
+  gerilimKapat(); depoBosalt(); U.montage = null; el("rw-battle").hidden = true;
   startPlay(true);
 }
 // ============================================================ döngü
@@ -742,7 +742,7 @@ function evOldu(ilk, hep) {
   if (hep) { sound("nareke"); logEv(G, _t("Aile odasındaki bütün anları yaşadın.")); toast(_t`Aile odasının ${EV_SAY} anı tamam! Ev şenlendi, altın +${evOdul(G)}`, 5200); } else toast(_t`Ailede yeni an: ${evSay(G)}/${EV_SAY}`);
 }
 function anlarModal() {
-  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }, { id: "ev", icon: "🏠", label: _t("Aile"), badge: `${evSay(G)}/${EV_SAY}`, html: evlerHtml(G) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G); evlerCiz($("modal"), G);
+  modal(_t("Sarayın anları"), `<div class="pn">${hub("anlar", [{ id: "oda", icon: "👑", label: _t("Has Oda"), badge: `${anSay(G)}/${AN_SAY}`, html: anlarHtml(G) }, { id: "avlu", icon: "🏛", label: _t("Avlular"), badge: `${avSay(G)}/${AV_SAY}`, html: avlarHtml(G, av => AVLU.find(a => a.id === av).ad()) }, { id: "ev", icon: "🏠", label: _t("Aile"), badge: `${evSay(G)}/${EV_SAY}`, html: evlerHtml(G) }])}</div>`, [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm"); anlarCiz($("modal"), G); avlarCiz($("modal"), G, avluResim); evlerCiz($("modal"), G);
 }
 function sahneIs(k, yanki) {
   if (U.busy || courtActive() || U.sek !== "bugun" || !$("modal").hidden) return;
@@ -845,7 +845,7 @@ function reignEnd() {
   const heir = canContinue(G), dl = dynLine(G);
   if (dl && !heir) E.text += "\n\n" + dl;
   if (heir) E.text += "\n\n" + _t`Taht şimdi Şehzade ${heir.name} için bekliyor.`;
-  const sup = isSupporter() ? _t("\n\nEmperia'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
+  const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
   story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
     ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
@@ -1844,7 +1844,7 @@ function act0(name, arg) {
   if (name === "hatira") return G.court ? hatiraModal() : null;
   if (name === "tunc") return toast(tuncSoz(G, saatDk()), 5200);
   if (name === "dolap") return G.court ? dolapAc(G) : null;
-  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll() }) : null;
+  if (name === "hasoda") return G.court ? openTaht(G, { go: id => { if (id === "dolap") { dolapAc(G); return; } if (id === "harem" && !G.court.sehzade) { toast(_t("Harem kapıları bu saltanatta kapalı.")); return; } act(id); }, onClose: () => renderAll(), dk: saatDk() }) : null;
 }
 function menu() {
   const tp = tipsOn();
@@ -2103,7 +2103,7 @@ export function initRealmUI() {
   });
 }
 // arka plan sesi hangi sayfada, hangi savaşta olduğumuzu buradan öğrenir (tahtses.js)
-export const tahtDurum = () => ({ g: G, sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
+export const tahtDurum = () => ({ g: G, harita: haritaAcik(), sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
 // Deneme kancaları
 export const REALM_TEST = { saatKoy: k => { flowT = k * FLOW.ay; if (G) G.saat = k; navTick(true); }, renderAll: () => renderAll(), U, nextEvent, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

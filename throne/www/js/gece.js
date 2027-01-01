@@ -16,7 +16,7 @@ const T = id => S.p.traits[id] || 0;
 const lock = (text, reason) => ({ text, disabled: true, reason });
 
 // ============================================================ hamam
-// resimdeki kuralın aynısı (flat2.js busyH): yıkananlar ve sohbet edenler görünüyorsa dolu
+// resimdeki kuralın aynısı (sehzadehamam.js): yıkananlar ve sohbet edenler görünüyorsa dolu
 const hamamDolu = () => { const m = mod(), k = hooks.kimVar && hooks.kimVar("hamam", m); return m >= 360 && m < 1200 && (k && k.acik != null ? k.acik : m >= 390 && m < 1170); };
 const GOSSIP = [
   _t("Köşede iki çinici ustası peştemallerine sarınmış, fırın sırasını tartışıyor: \"Bu ay lonca yine Bursa'ya iki yüz tabak yollayacak; çamur yetişmez.\""),

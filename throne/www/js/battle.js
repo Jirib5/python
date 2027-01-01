@@ -1,4 +1,5 @@
 // Savaş sahneleri: meydan muharebesi, deniz savaşı ve kale fethi — düz, sıcak renkli, kısa animasyonlar.
+import { atliAsker } from "./atliasker.js";
 import { atBasi, kosanBacak, yele } from "./atciz.js";
 import { smoothPath } from "./flat.js";
 import { _t } from "./i18n.js";
@@ -28,22 +29,8 @@ export function cannon(ctx, x, y, s, dir, recoil) {
   ctx.strokeStyle = "#5e4226"; ctx.lineWidth = s * 0.055; ctx.beginPath(); ctx.arc(-s * 0.02, -s * 0.2, s * 0.2, 0, TAU); ctx.stroke(); ctx.lineWidth = s * 0.03; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4 + recoil * 0.8; ctx.moveTo(-s * 0.02 - Math.cos(a) * s * 0.19, -s * 0.2 - Math.sin(a) * s * 0.19); ctx.lineTo(-s * 0.02 + Math.cos(a) * s * 0.19, -s * 0.2 + Math.sin(a) * s * 0.19); } ctx.stroke();
   ctx.restore();
 }
-// Muharebe atı: koşan atın (anim.js) gövde silüeti ve bacakları, sade boyayla (meydanda onlarcası birden koşar)
-const AT_GOVDE = [[0.52, -0.34], [0.47, -0.2], [0.34, -0.13], [0.12, -0.1], [-0.08, -0.115], [-0.26, -0.165], [-0.42, -0.16], [-0.54, -0.27], [-0.54, -0.4], [-0.42, -0.49], [-0.26, -0.495], [-0.08, -0.455], [0.08, -0.46], [0.2, -0.505], [0.32, -0.59], [0.45, -0.7], [0.57, -0.8], [0.655, -0.855], [0.7, -0.85], [0.745, -0.79], [0.74, -0.72], [0.69, -0.66], [0.625, -0.6], [0.575, -0.51], [0.545, -0.42]];
-export function horse(ctx, x, y, s, col, cult, t, run, dir) {
-  const q = s * 0.86, ph = t * 11, zip = Math.abs(Math.sin(ph + 0.7)) * run * s * 0.07, coat = "#7a4e2c", koyu = "#5f3b20", mane = "#2a180d", kenar = "#46290f", tir = "#1e140c";   // dörtnalda gövde ve binici birlikte yükselir
-  const bacak = (bx, by, f, arka, r) => kosanBacak(ctx, q, bx, by, run > 0.3 ? ph + f : Math.PI + (arka ? -0.12 : 0.1), arka, r, kenar, tir);
-  ctx.save(); ctx.translate(x, y - q * 0.21 - zip * 0.5); ctx.scale(dir, 1); ctx.lineCap = ctx.lineJoin = "round";
-  bacak(-0.4, -0.25, 0, true, koyu); bacak(0.33, -0.2, Math.PI, false, koyu);
-  const d = Math.sin(t * (run ? 9 : 1.6)) * 0.03, K = run ? [[-0.5, -0.45], [-0.62, -0.5 + d], [-0.8, -0.42 + d], [-0.96, -0.24 + d, 1], [-0.72, -0.26 + d], [-0.54, -0.33]] : [[-0.5, -0.45], [-0.6, -0.42], [-0.66 + d * 0.5, -0.2], [-0.64 + d, 0.06, 1], [-0.57 + d * 0.5, -0.1], [-0.52, -0.32]];
-  ctx.fillStyle = mane; smoothPath(ctx, K, q); ctx.fill();   // kuyruk
-  ctx.fillStyle = coat; smoothPath(ctx, AT_GOVDE, q); ctx.fill(); if (q > 40) { ctx.strokeStyle = kenar; ctx.lineWidth = Math.max(0.8, q * 0.006); ctx.stroke(); }
-  bacak(-0.38, -0.26, 0.6, true, coat); bacak(0.38, -0.2, Math.PI + 0.6, false, coat);
-  yele(ctx, q, [[0.655, -0.862], [0.56, -0.803], [0.45, -0.712], [0.34, -0.612], [0.23, -0.528]], mane, t, run ? 1 : 0, 0.15);
-  atBasi(ctx, q * 0.665, -q * 0.848, q * 0.365, 0.66, { coat, mane, line: kenar, geri: run * 0.5, ruz: run ? 1 : 0, t, lw: Math.max(0.7, q * 0.007) });
-  ctx.restore();
-  soldier(ctx, x - dir * s * 0.05, y - s * 0.2 - zip * 0.5, s * 0.8, col, cult, t, 0, { ata: true });
-}
+// Atlı (atliasker.js): her birinin atı başka dondadır
+export const horse = (ctx, x, y, s, col, cult, t, run, dir, no = 0) => atliAsker(ctx, x, y, s, col, cult, t, run, dir, no);
 
 // ---------- canlandırma parçaları (1.17)
 // Top patladıkça ve saflar çarpıştıkça kamera sarsılır (hareketi azalt açıksa sarsılmaz)
@@ -103,14 +90,14 @@ function land(ctx, w, h, b, t) {
       const sevinc = S.win && t > 4.9 ? Math.abs(Math.sin(t * 6 + i * 1.3)) * size * 0.16 : 0;
       if (!S.win && t > 4.6) { dir = -S.dir; x -= S.dir * rout * w * 0.35; walk = 1; }
       if (dies) {
-        ctx.save(); ctx.translate(x, y); { const dk = k01((t - dt) / 0.45); ctx.rotate(S.dir * -1.42 * dk * dk); ctx.translate(0, -Math.sin(dk * Math.PI) * size * 0.12); ctx.globalAlpha = 1 - 0.2 * dk; } soldier(ctx, 0, 0, size, col, cult, 0, 0); ctx.restore();
+        ctx.save(); ctx.translate(x, y); { const dk = k01((t - dt) / 0.45); ctx.rotate(S.dir * -1.42 * dk * dk); ctx.translate(0, -Math.sin(dk * Math.PI) * size * 0.12); ctx.globalAlpha = 1 - 0.2 * dk; } soldier(ctx, 0, 0, size, col, cult, 0, 0, { no: i }); ctx.restore();
         continue;
       }
       ctx.save(); if (dir < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
       if (egim || sevinc) { ctx.translate(x, y - sevinc); ctx.rotate(egim); ctx.translate(-x, -y); }
       const cav = (cult === "tatar" || (cult === "osm" && row === 3) || (cult === "saf" && row >= 2));
-      if (cav) horse(ctx, x, y, size * 1.05, col, cult, t + i, walk, 1);
-      else soldier(ctx, x, y, size, col, cult, t + i * 0.2, walk);
+      if (cav) horse(ctx, x, y, size * 1.05, col, cult, t + i, walk, 1, i * 5 + row + (S.dir < 0 ? 3 : 0));
+      else soldier(ctx, x, y, size, col, cult, t + i * 0.2, walk, { no: i });
       ctx.restore();
     }
     // sancak

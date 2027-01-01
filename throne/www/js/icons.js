@@ -1,4 +1,5 @@
 // Çarşıdaki eşyaların küçük resimleri (kodla çizilir).
+import { CINS } from "./atcins.js";
 import { drawSarik } from "./sarik.js";
 import { ben } from "./sehzadeler.js";
 import { kumasDeseni } from "./kumasdesen.js";
@@ -57,10 +58,11 @@ function kaftan(ctx, w, h, lk) {
 
 // Çarşıda satılan atlar: ahır bölmesinde, ayakta, kendi çulu ve yularıyla
 const HORSE_PIC = {
-  at_turkmen:  { coat: "#7a4a2a", mane: "#2a1a10", cul: "#2c4f7c", trim: "#e3c06a", sock: true },
-  at_arap:     { coat: "#f0ebe0", mane: "#9a9284", cul: "#7a1f2b", trim: "#e3c06a", dapple: true },
-  at_kuheylan: { coat: "#2f241e", mane: "#100a06", cul: "#1e4a2e", trim: "#f0d79a", star: true, sock: true },
+  at_turkmen:  { coat: "#7a4a2a", mane: "#2a1a10", cul: "#2c4f7c", trim: "#e3c06a", cins: CINS.at_turkmen },
+  at_arap:     { coat: "#f0ebe0", mane: "#b0a898", cul: "#7a1f2b", trim: "#e3c06a", cins: CINS.at_arap },
+  at_kuheylan: { coat: "#2f241e", mane: "#100a06", cul: "#1e4a2e", trim: "#f0d79a", cins: CINS.at_kuheylan },
 };
+const TAKIM_ATI = { by: 1.02, kv: 0.2, yl: "kisa", bn: "#7a6a5e" };   // takım resimlerindeki at: sade, takımı öne çıkarır
 function horseStall(ctx, w, h, P) {
   // tahta duvar, kirişler, pencereden ışık
   ctx.fillStyle = "#6a4426"; ctx.fillRect(0, 0, w, h);
@@ -81,7 +83,7 @@ function horseStall(ctx, w, h, P) {
   for (let k = 0; k < 40; k++) { const x = ((k * 37) % 100) / 100 * w, y = h * 0.82 + ((k * 61) % 100) / 100 * h * 0.16; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.03 * (k % 2 ? 1 : -1), y - h * 0.01); ctx.stroke(); }
   // at: ayakta, çullu
   const sz = Math.min(w * 0.6, h * 0.76), hx = w * 0.44, hy = h * 0.9;
-  flatHorse(ctx, hx, hy, sz, 1.2, { coat: P.coat, mane: P.mane, tack: { cul: { col: P.cul, trim: P.trim } } });
+  flatHorse(ctx, hx, hy, sz, 1.2, { coat: P.coat, mane: P.mane, cins: P.cins, tack: { yular: { col: P.cul, metal: P.trim } } });
   // çerçeve gölgesi
   const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
 }
@@ -105,13 +107,10 @@ export function drawItem(ctx, w, h, it) {
   if (it.kind === "tack") {
     const aim = { yular: [0.84, -0.66, 1.15], alin: [0.68, -0.86, 1.1], gogus: [0.5, -0.38, 0.95], eyer: [-0.02, -0.5, 0.95], cul: [-0.04, -0.38, 0.85] }[it.slot];
     const sz = h * aim[2];
-    gallopHorse(ctx, w / 2 - aim[0] * sz, h / 2 - aim[1] * sz, sz, 0.5, { coat: "#c9b89c", mane: "#6a5a4a", tack: { [it.slot]: it.tack }, speed: 0.01 });
+    gallopHorse(ctx, w / 2 - aim[0] * sz, h / 2 - aim[1] * sz, sz, 0.5, { coat: "#c9b89c", mane: "#6a5a4a", cins: TAKIM_ATI, tack: { [it.slot]: it.tack }, speed: 0.01 });
     return;
   }
   if (HORSE_PIC[id]) { horseStall(ctx, w, h, HORSE_PIC[id]); return; }
-  if (id === "at_kuheylan") { gallopHorse(ctx, w * .42, h * .78, h * .5, 0.8, { coat: "#2f241e", mane: "#100a06" }); E(ctx, "#e3c06a", w * .72, h * .28, w * .03, w * .03); return; }
-  if (id === "at_turkmen") { gallopHorse(ctx, w * .42, h * .78, h * .5, 0.4, { coat: "#7a4a2a", mane: "#2a1a10" }); return; }
-  if (id === "at_arap") { gallopHorse(ctx, w * .42, h * .78, h * .5, 1.1, { coat: "#f0ebe0", mane: "#9a9284" }); E(ctx, "#7a1f2b", w * .4, h * .5, w * .1, h * .045); return; }
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   if (drawEsya(ctx, w, h, id) || carsiItem(ctx, w, h, id)) return;
   switch (id) {

@@ -1,5 +1,6 @@
 // Otağ-ı Hümayun (2.3): sefer sayfası. Barışta boş harita masası; savaşta tuğu düşman kalesine sürükleyince sefer başlar.
 // Sefer sürerken ordunun yürüyüşü ve kuşatma canlı görünür; çuvalı orduya sürükle (zahire), ateşe dokun (moral). Kurallar padisah.js'te.
+import { ipucuEl } from "./el.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
 import { esc, clamp, sayi } from "./util.js";
@@ -70,7 +71,7 @@ function masaCiz(c, t, g, _, az, now) {
   if (!sur) tug(c, TUG[0], TUG[1], 0.95, t); if (M.T.length) ad(c, _t("Tuğ"), TUG[0], 291, { f: 10 });
   M.O.forEach((q, i) => { const a = g.armies.find(z => z.id === q.id); if (!a) return; const x = orduX(i), on = L.includes(q.id); c.globalAlpha = on ? 1 : 0.42; if (on) isik(c, x, 262, 24, "255,226,140", 0.35); for (const [d, y] of [[-8, 0], [8, 0], [0, 4]]) person(c, x + d, 274 + y, 34, { act: "talk", say: true, sword: d === 0, t: t + i + d, seed: i * 3 + d + 9, dir: 1, robe: d ? "#8a2a2a" : "#2f5a86", hat: "bork", hatColor: "#f4ecd8", kal: 1 }); c.globalAlpha = 1; ad(c, kfmt(a.n), x, 290, { f: 10, on }); if (on) { oval(c, "#3f8a4a", x + 14, 234, 6.4, 6.4); ciz(c, "#fff", 2, [[x + 11, 234], [x + 13.4, 236.6], [x + 17.4, 231.4]]); } });
   { const [x, y] = ATIM; if (U.sul) isik(c, x, y, 34, "255,226,140", 0.6); c.globalAlpha = U.sul ? 1 : 0.5; atli(c, x, y + 12, 1.02, U.sul ? t * 0.5 : 0, -1, null, "#f0e8dc", "#a01e2c"); if (U.sul) { yildiz(c, x - 1, y - 28, 6, -Math.PI / 2 + Math.sin(t * 2) * 0.1, "#ffd860"); } c.globalAlpha = 1; ad(c, U.sul ? _t("Sen de") : _t("Sen?"), x, 291, { f: 10, on: U.sul }); }
-  if (!U.ogr && !E && M.T.length && L.length) { const n = M.T.find(q => q.p === U.hd) || M.T[0], u = (t * 0.32) % 1, q = k01(u * 1.3), x = TUG[0] + (n.x - TUG[0]) * q, y = TUG[1] + (n.y - TUG[1]) * q; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; }
+  if (!U.ogr && !E && M.T.length && L.length) { const n = M.T.find(q => q.p === U.hd) || M.T[0], u = (t * 0.32) % 1, q = k01(u * 1.3), x = TUG[0] + (n.x - TUG[0]) * q, y = TUG[1] + (n.y - TUG[1]) * q; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.6)", x - 3, y - 7, 8); c.globalAlpha = 1; }
   if (sur) { tug(c, E.x, E.y - 10, 1.15, t * 1.6); if (hd) ad(c, PROV[hd.p].name, E.x, E.y - 66, { f: 12, on: 1 }); } void now; void az;
 }
 let YOL = null;

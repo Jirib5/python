@@ -4,7 +4,7 @@
 import { _t } from "./i18n.js";
 import { ek } from "./ek.js";
 import { C, PLACES, LOCATIONS } from "./config.js";
-import { S, R, hooks, save, mod, dayIndex, tahtta, journal } from "./state.js";
+import { S, R, hooks, save, mod, tahtta, journal } from "./state.js";
 import { esc, fmtTime, fmtDate } from "./util.js";
 import { setLoc, rest, restBlock, restRemaining, sleep, sleepBlock, sleepOptions, placeBlock, walkMinutes } from "./sim.js";
 import { makeScene, closeScene } from "./scenes.js";
@@ -19,11 +19,9 @@ import { PASHA_LOOK } from "./court.js";
 import { tahtGorunus, benKim } from "./sehzadeler.js";
 import { huy } from "./huy.js";
 import { tahtSoz } from "./huytaht.js";
-import { drawCulus } from "./culusart.js";
 import { kisaAd } from "./kimdir.js";
 import { atlama, oynat, YOLLAR } from "./gerilim.js";
-import { sehirSahne } from "./istanbul.js";
-import { yolCiz, yolSoz } from "./manzara.js";
+import { yolSoz } from "./manzara.js";
 import { miras, zorBas, zorYip, yaslandir, sonYaz, sonSayi } from "./miras.js";
 import { KARTLAR, KRIZ, DUSUS, YAPILAR, KISI, K, c } from "./tahtkart.js";
 
@@ -109,6 +107,7 @@ export function kur(o = {}) {
 }
 export async function tahtaCik(yol) {
   await atlama({ yol });
+  const { drawCulus } = await import("./culusart.js");   // biat töreninin resmi filmden önce iner
   await oynat([{ len: 8, ciz: (x, w, h, u) => drawCulus(x, w, h, u, ad(), id => ({ sokollu: _t("Sokollu") })[id] || (PLACES[id] || {}).name || ""), yazi: [[0.4, _t("Cülûs-ı Hümayun") + " · 1574"], [3, _t("\"Padişahım, devletinle bin yaşa!\"")]], ses: [[0, "story"], [3, "davul"]] }]);
   kur({ yol }); ac(true);
 }
@@ -136,6 +135,7 @@ function ilerle() {
   dip.forEach(o => { t[o] = 0; });
   t.n++; donemKur();
 }
+const sehirYukle = () => import("./sehirfilm.js");   // şehrin ve yolların resimleri filmden hemen önce iner
 async function yillarGecsin() {
   if (geciyor || !tahtta() || T().son) return; geciyor = true;
   try {
@@ -144,11 +144,12 @@ async function yillarGecsin() {
     if (dustu) { t.son = "d_" + dustu; save(); await sonSahne(); return; }
     if (t.n >= DEVIR.length - 1) { t.son = sonBul(); save(); await sonSahne(); return; }
     const a = t.y, b = DEVIR[t.n + 1], uc = OLC.slice().sort((x, y) => Math.abs(t[y] - 50) - Math.abs(t[x] - 50))[0], v = t[uc], yp = t.yapi.slice();
-    const yaz = (x, w, h, s) => { x.save(); x.textAlign = "center"; x.fillStyle = "#fff3cf"; x.shadowColor = "rgba(40,10,0,.8)"; x.shadowBlur = 14; x.font = `700 ${Math.round(Math.min(h * 0.17, w * 0.16))}px Cormorant Garamond, Georgia, serif`; x.fillText(Math.min(b, Math.round(a + (b - a) * Math.min(1, s / 3.4))), w / 2, h * 0.27); x.restore(); };
+    const yaz = (x, w, h, s) => { x.save(); x.textAlign = "center"; x.fillStyle = "#fff3cf"; x.shadowColor = "rgba(40,10,0,.8)"; x.shadowBlur = 14; x.font = `700 ${Math.round(Math.min(h * 0.17, w * 0.16))}px Cormorant Garamond, Georgia, serif`; x.fillText(Math.min(b, Math.round(a + (b - a) * Math.min(1, s / 3.4))), w < h * 1.4 ? w / 2 : w * 0.285, h * (w < h * 1.4 ? 0.2 : 0.3)); x.restore(); };   // yatayda iki tepe arasındaki göğe, dikte minarelerin üstüne
+    const [{ sehirSahne, mevsimAk }, { yolCiz }] = await Promise.all([sehirYukle(), import("./yolfilm.js")]);
     // önce geçiş oynar, sonra yeni dönem kurulur: yarıda kapatılırsa aynı yerden yeniden geçer
     await oynat([
-      { len: 4.6, ciz: (x, w, h, s) => { sehirSahne(x, w, h, s * 3, yp, { kis: Math.floor(s / 1.15) % 2 }); yaz(x, w, h, s); }, yazi: [[0.4, _t("Yıllar geçiyor…")]], ses: [[0, "yel"], ...Array.from({ length: 6 }, (_, i) => [0.4 + i * 0.5, "tik"])] },
-      { len: 4.2, ciz: (x, w, h, s) => yolCiz(x, w, h, s, { yer: uc, v, u: 0.5, kis: 0 }, a, yp), yazi: [[0.3, yolSoz(uc, v)]], ses: [[0, "story"]] },
+      { len: 4.6, ciz: (x, w, h, s) => { sehirSahne(x, w, h, s * 3, yp, { ...mevsimAk(s), iki: true }); yaz(x, w, h, s); }, yazi: [[0.4, _t("Yıllar geçiyor…")]], ses: [[0, "yel"], ...Array.from({ length: 6 }, (_, i) => [0.4 + i * 0.5, "tik"])] },
+      { len: 4.2, ciz: (x, w, h, s) => yolCiz(x, w, h, s, { yer: uc, v }, a), yazi: [[0.3, yolSoz(uc, v)]], ses: [[0, "story"]] },
     ]);
     ilerle(); yeniGun(); earn(200, _t("Has hazineden:")); R.html = {}; save(); showTab("bugun"); hooks.render();
     callout({ kind: "new", kicker: String(t.y) + " · " + S.p.age + _t(" yaşında"), title: kalan().length === 1 ? _t("Bir kişi seni bekliyor") : kalan().length + _t(" kişi seni bekliyor"), text: kalan().map(g => KISI[g.w].ad).join(" · ") });
@@ -284,7 +285,8 @@ const sonBul = () => { const t = T(); if (OLC.every(o => t[o] >= 55)) return "de
 const sonAd = k => k[1] === "_" ? [_t("Tahttan indirildin"), DUSUS[k[2]]] : SON[k];
 async function sonSahne() {
   const t = T(), [bas, soz] = sonAd(t.son), yp = t.yapi.slice(), dus = t.son[1] === "_";
-  await oynat([{ len: 7, ciz: (x, w, h, s) => { sehirSahne(x, w, h, s, yp, { kis: dus ? 1 : 0 }); if (dus) { x.fillStyle = "rgba(20,6,10,.45)"; x.fillRect(0, 0, w, h); } }, yazi: [[0.5, dus ? String(t.y) : _t("Aralık 1622.")], [2.6, bas + "."], [4.6, soz]], ses: [[0, dus ? "yel" : "story"], [2.6, "davul"]] }]);
+  const { sehirSahne } = await sehirYukle();
+  await oynat([{ len: 7, ciz: (x, w, h, s) => { sehirSahne(x, w, h, s, yp, { kis: dus ? 1 : 0, guz: dus ? 0 : 0.8 }); if (dus) { x.fillStyle = "rgba(20,6,10,.45)"; x.fillRect(0, 0, w, h); } }, yazi: [[0.5, dus ? String(t.y) : _t("Aralık 1622.")], [2.6, bas + "."], [4.6, soz]], ses: [[0, dus ? "yel" : "story"], [2.6, "davul"]] }]);
   sonGoster();
 }
 function sonGoster() {
@@ -316,7 +318,8 @@ function defter() {
 export async function geriDon(i, cevap) {
   const t = T(), x = t.iz[i], iz = t.iz.slice(0, i); S.w.taht = { ...JSON.parse(x.once), iz };
   const g = T().is.find(q => q.id === x.id), s = uygula(g, cevap ?? digerleri(x)[0]); S.t = 0; yeniGun(); save();
-  await oynat([{ len: 5, ciz: (c2, w, h, u) => { sehirSahne(c2, w, h, 40 - u * 5, T().yapi, { kis: Math.floor(u * 2) % 2 }); }, yazi: [[0.3, _t("Yıllar geri akıyor…")], [2.4, x.y + ". " + s.t]], ses: [[0, "yel"], [2.4, "davul"]] }]);
+  const { sehirSahne, mevsimAk } = await sehirYukle();
+  await oynat([{ len: 5, ciz: (c2, w, h, u) => { sehirSahne(c2, w, h, 40 - u * 5, T().yapi, { ...mevsimAk(u, -2.5), iki: true }); }, yazi: [[0.3, _t("Yıllar geri akıyor…")], [2.4, x.y + ". " + s.t]], ses: [[0, "yel"], [2.4, "davul"]] }]);
   ac();
 }
 

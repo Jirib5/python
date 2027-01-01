@@ -10,10 +10,9 @@ import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
-import { person } from "./life.js";
-import { ME } from "./sehzadeler.js";
 import { clamp, dateFor } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
+import { buzArt, buzSon } from "./geceart.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -149,16 +148,15 @@ export function buzAc(n) {
 }
 
 // ---- hikâye
-function bahceArt(c, w, h, t, o = {}) {   // karlı gece bahçesi, donmuş havuz
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0a1230"); g.addColorStop(0.55, "#2a3a6a"); g.addColorStop(1, "#46587e"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) oval(c, `rgba(255,248,226,${0.3 + 0.5 * Math.abs(Math.sin(t + i))})`, has(i) * w, has(i + 40) * h * 0.45, 1); const mx = w * 0.8, my = h * 0.18; isik(c, mx, my, h * 0.42, 0.35, "214,228,255"); oval(c, "#f0f4ff", mx, my, h * 0.075);
-  for (let i = 0; i < 9; i++) { const x = w * (i + 0.4) / 9, s = h * (0.3 + has(i + 3) * 0.16), y = h * 0.62; c.fillStyle = "#101c34"; c.beginPath(); c.moveTo(x - s * 0.13, y); c.quadraticCurveTo(x - s * 0.12, y - s * 0.7, x, y - s); c.quadraticCurveTo(x + s * 0.12, y - s * 0.7, x + s * 0.13, y); c.fill(); c.strokeStyle = "rgba(226,238,255,.7)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - s * 0.1, y - s * 0.5); c.quadraticCurveTo(x - s * 0.06, y - s * 0.8, x, y - s); c.stroke(); }
-  c.fillStyle = "#b8c8e4"; c.fillRect(0, h * 0.6, w, h); const G = c.createLinearGradient(0, h * 0.6, 0, h); G.addColorStop(0, "rgba(60,80,130,.5)"); G.addColorStop(1, "rgba(200,216,240,.2)"); c.fillStyle = G; c.fillRect(0, h * 0.6, w, h);
-  const px = w * 0.56, py = h * 0.82, rx = Math.min(w * 0.34, h * 0.8), ry = h * 0.13; oval(c, "#5a6884", px, py + 5, rx * 1.07, ry * 1.18); oval(c, "#eef5ff", px, py - 1, rx * 1.06, ry * 1.13); oval(c, "#12384e", px, py + 1, rx, ry); c.save(); c.beginPath(); c.ellipse(px, py + 1, rx, ry, 0, 0, TAU); c.clip(); const bx = px + Math.cos(t * 0.6) * rx * 0.45, by = py + Math.sin(t * 0.9) * ry * 0.4; if (o.balik) { const N = []; for (let i = 0; i < 12; i++) N.push([bx + i * h * 0.052, by + Math.sin(t * 2 - i * 0.5) * h * 0.016 * i * 0.4]); isik(c, px, py, rx * 0.9, 0.5, "90,170,190"); c.save(); c.translate(0, by * 0.4); c.scale(1, 0.6); dede(c, N, h * 0.62, t); c.restore(); } isik(c, bx, by, rx * 0.55, 0.85); oval(c, "rgba(255,244,196,.9)", bx, by, h * 0.012, h * 0.008); cizgi(c, "rgba(230,246,255,.5)", 1.6, [[px - rx, py - ry * 0.3], [px - rx * 0.3, py], [px + rx * 0.2, py - ry * 0.4], [px + rx, py + ry * 0.2]]); c.restore();
-  if (!o.bos) person(c, px - rx * 1.02, h * 0.95, h * 0.5, { ...ME, act: "stand", t, dir: 1 }); for (let i = 0; i < 40; i++) { const p = (t * (0.06 + has(i) * 0.07) + has(i + 60)) % 1; oval(c, "rgba(255,255,255,.8)", ((has(i + 80) + Math.sin(t * 0.6 + i) * 0.02) % 1) * w, p * h, 1 + has(i) * 1.4); }
+// Mühür kalıbı: iki yarım taş; birinde ters oyulmuş mühür ve madenin aktığı kanal, öbüründe tutan pimler (Sır Duvarı da bunu asar). −1…1 birim
+export function kalip(c, t = 0, es = 0) {
+  const g = (a, b, ...q) => { const k = c.createLinearGradient(-0.3, a, 0.3, b); q.forEach((r, i) => k.addColorStop(i / (q.length - 1), r)); return k; }, yuz = [[-0.72, -0.62], [-0.2, -0.65], [0.72, -0.66], [0.75, 0.2], [0.75, 0.66], [0.1, 0.68], [-0.7, 0.7], [-0.73, 0]];
+  yol(c, "#161c26", [[-0.78, -0.7], [0.8, -0.74], [0.86, 0.8], [-0.76, 0.86]]); yol(c, g(0.6, 0.86, "#4c586c", "#2a3342"), [[-0.7, 0.7], [0.75, 0.66], [0.84, 0.78], [-0.74, 0.84]]); yol(c, g(-0.7, 0.7, "#a6b4c8", "#8494aa", "#64738a"), yuz); cizgi(c, "rgba(230,240,255,.6)", 0.03, [[-0.71, 0.6], [-0.71, -0.6], [0.7, -0.64]]); cizgi(c, "rgba(24,30,44,.4)", 0.035, [[0.73, -0.6], [0.73, 0.64], [-0.68, 0.68]]);
+  for (let i = 0; i < 26; i++) oval(c, i % 2 ? "rgba(30,38,54,.16)" : "rgba(230,238,250,.16)", (has(i) - 0.5) * 1.36, (has(i + 40) - 0.5) * 1.24, 0.015 + has(i + 9) * 0.05, 0.012 + has(i + 5) * 0.03); for (const [x, y] of [[-0.56, -0.48], [0.58, -0.5], [0.58, 0.5]]) { oval(c, "rgba(16,20,30,.55)", x + 0.012, y + 0.014, 0.075); oval(c, es ? "#d8b060" : "#1c2432", x, y, 0.062); if (es) oval(c, "#fff0c0", x - 0.018, y - 0.02, 0.02); }
+  if (es) return; yol(c, "#2c3646", [[-0.09, -0.655], [0.11, -0.66], [0.05, -0.34], [-0.04, -0.34]]); yol(c, "#4a586e", [[-0.05, -0.65], [0.02, -0.655], [0, -0.36], [-0.03, -0.36]]); oval(c, "rgba(236,244,255,.5)", 0.012, 0.075, 0.49, 0.45); oval(c, g(-0.4, 0.5, "#1e2634", "#4a586e"), 0, 0.05, 0.48, 0.44); oval(c, g(-0.3, 0.5, "#2c3748", "#586780"), 0, 0.06, 0.41, 0.37);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; oval(c, "#1a2230", Math.cos(a) * 0.445, 0.055 + Math.sin(a) * 0.405, 0.018); } for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, x = Math.cos(a) * 0.2, y = 0.06 + Math.sin(a) * 0.18; oval(c, "#161d2a", x, y, 0.125, 0.052, a); oval(c, "#8c9cb4", x + 0.008, y + 0.014, 0.09, 0.026, a); } oval(c, "#161d2a", 0, 0.06, 0.055); oval(c, `rgba(255,220,130,${0.45 + 0.3 * Math.sin(t * 2)})`, 0, 0.06, 0.03);
 }
-// Mühür kalıbı: iki yarım taş, ortasında ters oyulmuş mühür (Sır Duvarı da bunu asar). −1…1 birim
-export function kalip(c, t = 0) { yol(c, "#1c232e", [[-0.8, -0.7], [0.8, -0.74], [0.84, 0.74], [-0.78, 0.78]]); yol(c, "#7c8ca2", [[-0.72, -0.62], [0.72, -0.66], [0.75, 0.66], [-0.7, 0.7]]); yol(c, "#94a6bc", [[-0.72, -0.62], [0.72, -0.66], [0.66, -0.5], [-0.62, -0.48]]); oval(c, "#3a4658", 0, 0.04, 0.5, 0.44); oval(c, "#232c3a", 0, 0.07, 0.43, 0.37); cizgi(c, "#a8bacf", 0.06, [[0.26, 0.18], [0.08, 0.02], [-0.05, 0.2], [-0.27, 0]]); cizgi(c, "#a8bacf", 0.05, [[0.2, -0.12], [-0.12, -0.14]]); oval(c, `rgba(255,220,130,${0.5 + 0.3 * Math.sin(t * 2)})`, 0.02, 0.32, 0.05); cizgi(c, "#3a4658", 0.09, [[0, -0.36], [0.02, -0.68]]); }
-function sonArt(c, w, h, t) { bahceArt(c, w, h, t, { balik: 1, bos: 1 }); isik(c, w * 0.22, h * 0.52, h * 0.46, 0.5, "255,220,130"); nesne(c, "sandik", w * 0.22, h * 0.78, h * 0.18); c.save(); c.translate(w * 0.22, h * 0.42 + Math.sin(t * 1.4) * 4); c.rotate(Math.sin(t * 0.8) * 0.06); c.scale(h * 0.19, h * 0.19); kalip(c, t); c.restore(); }
+const bahceArt = (c, w, h, t, o = {}) => buzArt(c, w, h, t, o.balik ? dede : null), sonArt = (c, w, h, t) => buzSon(c, w, h, t, kalip);
 async function kat() {
   const k0 = K() || { n: 0, son: -1 }, n = k0.n, r = await buzAc(n); if (!r) return null; const k = S.w.buz ||= k0; let s; k.n = n + 1; k.son = dayIndex(); addCounter("buz"); growTrait("gozlem", 1.2); growTrait("sabir", 1); if (r.hata) addFatigue(0, Math.min(8, r.hata * 1.5));
   if (n === 0) { earn(12, _t("Buzun altı")); journal(_t("Donmuş havuzun altında bir ışık yüzüyordu. Peşinden gidince bir oyuncak kayık, bir tarak ve küçük bir anahtar buldum."), "olay", ["sir"]); s = _t("Kayığın altında kazılı bir ad var: Mehmed. Bu bahçede büyümüş bir çocuk.\n\nAnahtar bir kapıya değil, bir kutuya göre."); }

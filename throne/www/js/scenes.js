@@ -13,17 +13,18 @@ import {
   joinDinner, dinnerJoinReason, dinnerOpen, placeBlock, placeClosedOnly, travel, fatherAway,
 } from "./sim.js";
 import { $, esc, lower, num1, fmtDur, pick, dateFor, meets, needWord, weekdayNo } from "./util.js";
-import { paint, drawGarden, drawDinner } from "./art.js";
+import { paint } from "./art.js";
 import { modal, render, showTab } from "./ui.js";
 import { giftsOwned, giveGift, playerLook, ITEM, tasteOf, triedTaste } from "./shop.js";
 import { drawAction } from "./anim.js";
 import { drawFlat } from "./flat.js";
 import { SAHNE } from "./life.js";
 import { yuzOf, anlatimYuz } from "./duygu.js";
+import { jestBul } from "./jest.js";
 import { LOOKS, drawSpeakerFlat, drawTalker, nameTag, hasTalker, talkerCanvas, MOOD_EXPR } from "./talker.js";
 import { INFORMANTS, nextFrom, hasMoreFrom, learn, FACT, whoName } from "./facts.js";
 import { addItibar } from "./horse.js";
-import { formatNarr, splitNarr, formatChoice, SIDE } from "./text.js";
+import { splitNarr, formatChoice, SIDE } from "./text.js";
 import { katla } from "./katla.js";
 import { parseDialog, makeBubble } from "./dialog.js";
 import { KISI_AD, KISI_IS } from "./kimdir.js";
@@ -45,7 +46,8 @@ const onde = sc => { const l = bubble.current(); return (l && l.sahne) || sc.spe
 export function drawArt() {
   const sc = R.scene; if (!sc) return; const kim = onde(sc);
   paint($("art"), (ctx, w, h) => {
-    if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, (performance.now() - sc.anim.t0) / 1000, playerLook(), sc.anim.extra)) return;
+    if (sc.anim) { const n = performance.now(); sc.anim.t += Math.min(0.3, (n - sc.anim.an) / 1000) * (hooks.speedMult ? hooks.speedMult() : 1); sc.anim.an = n; }   // film oyunun hızıyla akar: hızlandırınca yarıda kesilmez
+    if (sc.anim && drawAction(ctx, w, h, mod(), sc.anim.id, sc.anim.t, playerLook(), sc.anim.extra)) return;
     SAHNE.sus = !!bubble.current();   // baloncuk ekrandayken gelip geçenler susar, balonları üst üste binmesin
     SAHNE.bos = !!kim && (bubble.active() || !!sc.anim) && !(sc.anim && sc.anim.id === "hediye");
     SAHNE.kim = !kim ? null : typeof kim === "string" ? kim : "?";   // öne geçen kişi arkada bir daha oturmaz; sen de karşısındasın
@@ -70,6 +72,15 @@ const yuz = id => { const y = R.scene && R.scene.yuz; return y && y.id === id ? 
 const speakerOf = title => { for (const [re, id] of SPEAKERS) if (re.test(title)) return id; return null; };
 // Konuşanın yüzü: yanındaki anlatım onu söylüyorsa o ("hafifçe gülümsüyor"), yoksa sözün kendisi; anlatım başka birini anlatıyorsa sayılmaz
 const sozYuz = (l, base) => { for (const n of [l.on, l.son]) { const k = n && speakerOf(n), y = n && (!k || !l.id || k === l.id) && anlatimYuz(n); if (y) return y; } return yuzOf(l.t, base); };
+// Anlatımdaki hareket resimde de görünür (jest.js): "önlüğüyle gözünü siliyor", "ağlıyor", "sakalını sıvazlıyor". Ağlayan, aynı konuşmanın sonraki sözlerinde de yaşlı gözlüdür.
+// l.jest: söz ekrana gelince başlar; l.jestSon: söz bitince (sözden sonraki anlatım)
+function jestKur(dl, sahibi) {
+  let agla = null; for (const l of dl) { const bak = n => { const k = n && speakerOf(n), kendi = l.me ? !k && /(?:yor|d[iıuü]|t[iıuü])(?:sun|n)?(?:[\s.,;:]|$)|\byou\b/iu.test(n || "") && /sun|you/iu.test(n) : !k || !(l.id || l.narr) || k === (l.id || sahibi); return n && kendi ? jestBul(n) : null; };
+    if (l.narr) { const j = speakerOf(l.t) ? bak(l.t) : null; if (j) l.jest = j; if (j && /sil|agla|dol/.test(j.ad)) agla = { kim: sahibi, ad: j.ad === "sil" ? "dol" : j.ad }; continue; }
+    l.jest = bak(l.on); l.jestSon = bak(l.son); const kim = l.me ? "ben" : l.id || l.who || sahibi; if (!l.jest && agla && agla.kim === kim) l.jest = { ad: agla.ad, bez: "mendil", surer: 1 };
+    for (const j of [l.jest, l.jestSon]) if (j && /sil|agla|dol/.test(j.ad)) agla = { kim, ad: j.ad === "sil" ? "dol" : j.ad }; }
+}
+const jestOf = (l, now) => { if (!l || !l.at) return null; const gec = agizSure(l.t) * 0.9, u = now - l.at; return l.jestSon && u > gec ? { ...l.jestSon, q: (u - gec) / 1000 } : l.jest ? { ...l.jest, q: u / 1000 + (l.jest.surer ? 9 : 0) } : null; };
 // düğmedeki yüz: yalnızca biriyle konuşma işlerinde
 const yuzlu = m => {   // sorulan değil konuşulan kişi: "Ask about your father", "Babandan haber var mı diye sor" babanın yüzünü getirmez
   m = String(m).trim(); if (/^["“★]*["“]/.test(m) || !/konuş|sohbet|\bsor\b|danış|ricası var|arz et|\biste(?![\p{L}])|\btalk|chat|\bask\b|speak|request to your/iu.test(m) || /[Bb]abandan haber|^Babanın /.test(m)) return null;
@@ -86,11 +97,11 @@ function speakerOn(cv, kim) {
   // Konuşmada sen de oradasın: sağ önde, konuşana dönük (biraz daha küçük, omuz üstü)
   if (cur || (sc && sc.anim)) {
     const s = Math.min(h * 0.76, w * 0.54), lk = playerLook(), px = w - Math.max(s * 0.3, w * 0.17);
-    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, talk: meTalk && sure ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
+    drawTalker(ctx, px, h + s * 0.05, s, "sen", { t: t + 1.3, jest: meTalk ? jestOf(cur, now) : null, talk: meTalk && sure ? 1 : 0, dir: -1, expr: meTalk ? yuzOf(cur.t) : dinle(cur), look: tahtta() ? hooks.tahtLook() : { robe: lk.robe, trim: lk.trim } });
     const fs = Math.max(12, Math.min(16, s * 0.05)); nameTag(ctx, px, h - fs * 2.1, _t("Sen"), fs);
   }
   const l = bubble.current(), soz = l && !l.me && !l.narr && !l.yazi && (cur || !sc || !sc.busy) ? l : null;   // son baloncuk dururken yüz de o sözde kalır
-  drawSpeakerFlat(ctx, w, h, id, ad, { t, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null, hayirT: sc && sc.hayirAt ? (performance.now() - sc.hayirAt) / 1000 : null });
+  drawSpeakerFlat(ctx, w, h, id, ad, { t, jest: soz ? jestOf(soz, now) : l && l.narr ? jestOf(l, now) : null, kim: yab ? "" : kimin(id), look: yab, talk: npcTalk ? 1 : 0, expr: soz ? sozYuz(soz, yuz(id)) : yuz(id), seed: ad.length, goz: sc && sc.goz && sc.goz.id === id ? sc.goz.e : null, nodT: sc && sc.nodAt ? (performance.now() - sc.nodAt) / 1000 : null, hayirT: sc && sc.hayirAt ? (performance.now() - sc.hayirAt) / 1000 : null });
 }
 // Animasyon sırasında sahneye dokunmak: Premium'da iş hızlanır ("fast"); ücretsiz oyunda
 // reklamla hızlandırma önerisi açılır ("offer"). Hızlandırılacak bir iş yoksa "none".
@@ -194,6 +205,7 @@ export function makeScene(def) {
     const kim = sc.speaker || sc.olayKim || null; sc.olayKim = null;   // olayKim: olayın son sayfasında da olayın kişisi konuşur
     const dl = settings.bubbles === false || sc.noDialog || sc.busy ? null : parseDialog(raw, kim && { id: kim, ad: kisiAdi(kim) }, sc.lastSocial ? 0.2 : 0.6, kisiAdi);
     if (dl) {
+      if (sc.adas) for (const l of dl) if (sc.adas[l.id]) { l.id = sc.adas[l.id]; if (l.who) l.who = kisiAdi(l.id); }   // adaş: çarşıdaki Ali, sarayın çırağı Ali değildir
       const st = $("story"); st.classList.add("dlg", "dlg-play");
       $("sc-narr").innerHTML = `<p class="dlg-hint" data-replay="1">💬 ${esc(_t("Konuşma resimde: baloncuğa dokundukça ilerler."))} <u>${esc(_t("Baştan oku"))}</u></p>` + (dl.notes || []).map(n => `<p class="dlg-note">${esc(n)}</p>`).join("");
       if (!sc.speaker && !sc.artOn) {   // resimde duracak kişi: ilk tanıdık konuşan; kimse belli değilse o yerin sahibi
@@ -202,7 +214,7 @@ export function makeScene(def) {
         else if (yer && dl.some(l => !l.me && !l.narr && !l.yab && !l.yazi)) { sc.speaker = yer; for (const l of dl) if (!l.me && !l.narr && !l.yab && !l.yazi && !l.id) { l.id = yer; l.who = kisiAdi(yer); } }
       }
       if (sc.speaker || !sc.artOn) { let k = sc.speaker; for (const l of dl) { if (l.yab && l.who) k = { ad: l.who }; else if (l.id && hasTalker(l.id)) k = l.id; l.sahne = k; } }   // olayın kendi resmi varsa önüne kimse çizilmez
-      sc.dlg = dl;
+      jestKur(dl, sc.speaker && !sc.speaker.ad ? sc.speaker : null); sc.dlg = dl;
       bubble.start(dl, sc.dlgEnd = () => {
         st.classList.remove("dlg-play");
         const nr = $("sc-narr"), h = nr.querySelector(".dlg-hint");   // konuşma bitti: ipucu kalkar, "Baştan oku" kazançların yanına geçer; cevaplara yer açılır
@@ -231,7 +243,7 @@ export function makeScene(def) {
     const genis = c => c.kendi || String(c.text).length + String(c.reason || "").length * 0.8 > 72; let tekKalan = null;   // ikişer dizilen işlerden tek kalan da satırı kaplar, yanında boşluk durmaz
     const h = R.hedef, hedef = c => !!(h && h.gun && c.gun === h.gun && !c.disabled);   // "Bugün" sayfasından bu iş için gelindi
     const one = (c, i, exit, on) => `<button type="button" class="b${on ? " cs-one" : ""}${exit ? " exit" : c.small ? " s" : ""}${!exit && (hedef(c) || /^\s*★/.test(String(c.text))) ? " star" : ""}${!exit && /^\s*["“]/.test(String(c.text)) ? " uz" : ""}${!exit && genis(c) ? " gn" : ""}${c === tekKalan ? " tamsat" : ""}${c.kendi ? " kendi" : ""}"${c.kendi ? kendiStil() : ""} data-choice="${i}"${c.disabled || sc.busy ? " disabled" : ""}>`
-      + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : simge(c.text, exit ? null : yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket(c.dk) : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
+      + (c.kendi ? kendiSimge(c) : c.sik ? sikSimge(list, c) : c.sim ? `<i class="sm-k">${simgeSvg(c.sim)}</i>` : simge(c.text, exit ? null : c.yuz || yuzlu(c.text))) + `<span class="ch-m">${c.kendi ? kendiEtiket(c.dk) : ""}<span class="ch-t">${formatChoice(c.text)}</span>`
       + (c.reason ? `<small class="ch-why">${esc(c.reason)}</small>` : "") + `</span></button>`;
     // Yer menüsünde o an önemli olan iş (★ olay, süren oyun, hikâye), sonra şehzadenin kendi sözü listenin başında durur; telefonda aşağıda kalıp kaçmasın. Sıra yalnız görünüşte değişir, numaralar aynı kalır.
     const menuMu = list.some(c => c.fn === sc.leave), sira = c => !menuMu || c.disabled ? 2 : hedef(c) || /^\s*★/.test(String(c.text)) ? 0 : c.main ? 1 : c.kendi ? 1.5 : 2;
@@ -263,7 +275,7 @@ export function makeScene(def) {
     }
     if (a.anim !== "hediye") sc.yuz = null;
     const talky = a.kind === "sosyal" || /sohbet|konuş|soru|sorüyor|dinliyor|anlatıyor|chat|talk|ask|listen/i.test(a.title);
-    const who = a.who || (talky ? speakerOf(a.title) : null);
+    const bul = talky ? speakerOf(a.title) : null, who = a.who || (sc.adas && sc.adas[bul]) || bul;
     sc.speaker = who && hasTalker(who) ? who : null;
     sc.lastSocial = talky || !!who;
     dialogReset();
@@ -279,9 +291,9 @@ export function makeScene(def) {
       const bg = (...q) => { SAHNE.bos = dolu; try { return sc.draw(...q); } finally { SAHNE.bos = false; } };
       a.anim = "sahne"; a.extra = { mode, bg, kisi: dolu, dur: a.real, seed: Math.floor(Math.random() * 50), place: sc.life };
     }
-    if (a.anim) { sc.anim = { id: a.anim, t0: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, 8); }
+    if (a.anim) { sc.anim = { id: a.anim, t: 0, an: performance.now(), extra: a.extra }; a.real = Math.min(a.real || 6, a.anim === "mektup" ? 9.1 : 8); }
     bl.textContent = a.title + " (" + fmtDur(a.minutes) + ")" + (a.anim && isPremium() ? _t(" · hızlandırmak için resme dokun") : ""); bl.hidden = false;
-    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc) : () => {};
+    const stopSnd = sc.anim ? animSound(sc.anim.id, sc.anim.extra && sc.anim.extra.mode, S.p.loc, { fast: !!(sc.anim.extra && sc.anim.extra.fast), hiz: hooks.speedMult ? hooks.speedMult() : 1 }) : () => {};
     let r; try { r = await perform(a); } finally { stopSnd(); }
     if (sc.anim) { sc.anim = null; if (!eski()) drawArt(); }
     if (!eski()) bl.hidden = true; sc.busy = false;
@@ -491,7 +503,7 @@ const ALI = [
 ];
 function gardenScene() {
   let closing = false;
-  const sc = makeScene({ title: _t("İç bahçe"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") || drawGarden(ctx, w, h, m) });
+  const sc = makeScene({ title: _t("İç bahçe"), life: "bahce", draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "bahce") });
   const menu = () => {
     if (closing) return;
     const talked = flag("bostanci_konustu"), avail = availableNow("bostanci");
@@ -594,19 +606,19 @@ function gardenScene() {
       guz: {
         sabah: AY + _t(" sabahının serinliği taşların üstünde. Bahçıvanlar çoktan işe koyulmuş; havuzun fıskiyesi sessizce şırıldıyor."),
         ogle: mo === 9 ? _t("Öğle güneşi hâlâ yakıyor. Hanımlar nar ağaçlarının gölgesinde ağır ağır yürüyor.") : _t("Öğle güneşi artık yakmıyor, ısıtıyor. Nar ağaçlarının yaprakları sararmış; yollar kuru yaprak dolu."),
-        ikindi: _t("İkindi ışığı, kalenin oturduğu tepeyi altına boyuyor. Bahçede ayak sesleri artıyor."),
+        ikindi: _t("İkindi ışığı kiremitleri ve uzaktaki dağları altına boyuyor. Bahçede ayak sesleri artıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; güz serinliği çabuk çöküyor."),
       },
       kis: {
         sabah: AY + _t(" sabahı. Havuzun kıyısı buz tutmuş, fıskiye susmuş. Bahçıvanlar gül diplerine saman seriyor."),
         ogle: _t("Kış güneşi cılız. Herkes işini çabuk bitirip içeri dönmek istiyor."),
-        ikindi: _t("Gün erken kararıyor. Kalenin tepesinde ince bir kar örtüsü var."),
+        ikindi: _t("Gün erken kararıyor. Uzaktaki dağların başında kar var."),
         aksam: _t("Akşam iniyor. Kandiller erkenden yakılmış; soğuk taşların içine işliyor."),
       },
       bahar: {
         sabah: AY + _t(" sabahı. Erguvanlar açmış, havuzun fıskiyesi yeniden şırıldıyor. Bahçıvanlar fide dikiyor."),
         ogle: _t("Öğle güneşi tatlı. İlk açan güllerin kokusu bahçeye yayılmış."),
-        ikindi: _t("İkindi ışığı yeşeren tepeyi altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
+        ikindi: _t("İkindi ışığı uzaktaki yeşil yamaçları altına boyuyor. Kırlangıçlar saçakların altına yuva yapıyor."),
         aksam: _t("Akşam iniyor. Kandiller yakılmaya başlanmış; bahar akşamı ılık."),
       },
       yaz: {
@@ -643,7 +655,7 @@ function dinnerScene() {
   const present = withFather ? ["anne", "baba"] : ["anne"];
   const sc = makeScene({
     title: _t("Akşam sofrası"), life: "sofra",
-    draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sofra", { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }) || drawDinner(ctx, w, h, m, { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
+    draw: (ctx, w, h, m) => drawFlat(ctx, w, h, m, "sofra", { anne: CHAR.anne.look, baba: withFather ? CHAR.baba.look : null }),
   });
   sc.canLeave = () => done && !sc.busy;
 

@@ -2,11 +2,13 @@
 // İznik çinisi kuşak, Uşak halısı, yapraklı ağaçlar. flat.js bunları bütün mekânlarda kullanır.
 // Çini ve halı bir kez çizilip saklanır (her karede yeniden çizilmez).
 import { SEAS, mixc } from "./flat.js";
+import { ev } from "./evler.js";
+import { cami, selatin } from "./cami.js";
 
 const TAU = Math.PI * 2;
 // Gece yanan pencereler: evler çizilirken yerleri (ekran pikseli) buraya yazılır, karanlık indikten sonra flat.js yakar. Öne gelen ev arkasındakini örter.
 export const CAMLAR = { q: null };
-const camOrt = (c, x, y, w, h) => { const q = CAMLAR.q; if (!q || !q.length) return; const T = c.getTransform(), a = T.a * x + T.e, b = T.a * (x + w) + T.e, u = T.d * y + T.f, v = T.d * (y + h) + T.f, x0 = Math.min(a, b), x1 = Math.max(a, b); CAMLAR.q = q.filter(p => p[0] + p[2] < x0 || p[0] > x1 || p[1] + p[3] < u || p[1] > v); };
+export const camOrt = (c, x, y, w, h) => { const q = CAMLAR.q; if (!q || !q.length) return; const T = c.getTransform(), a = T.a * x + T.e, b = T.a * (x + w) + T.e, u = T.d * y + T.f, v = T.d * (y + h) + T.f, x0 = Math.min(a, b), x1 = Math.max(a, b); CAMLAR.q = q.filter(p => p[0] + p[2] < x0 || p[0] > x1 || p[1] + p[3] < u || p[1] > v); };
 const camYak = (c, x, y, w, h, k) => { const T = c.getTransform(); CAMLAR.q.push([Math.min(T.a * x + T.e, T.a * (x + w) + T.e), T.d * y + T.f, Math.abs(T.a) * w, T.d * h, k]); };
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const E = (c, col, x, y, rx, ry, a = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), a, 0, TAU); c.fill(); };
@@ -129,57 +131,22 @@ export function castle(ctx, x, y, s, t = 0, flagOn = true, flag, cami = true) {
   const gx = x - s * 0.083; R(ctx, lt(W, 0.1), gx - s * 0.055, y - s * 0.21, s * 0.11, s * 0.21); ctx.fillStyle = "#3a2414"; arch(ctx, gx - s * 0.032, gx + s * 0.032, y - s * 0.16, y); ctx.fill();
   if (flagOn && flag) flag(ctx, x, y - s * 0.49 - s * 0.05, s * 0.16, t);
 }
-// ---------- Osmanlı evi: taş zemin kat, ahşap iskeletli çıkmalı üst kat, kafesli pencereler, geniş saçak. Her ev başka.
-const SIVA = ["#f3ead6", "#ead2a8", "#e6c4a0", "#dfe0cc", "#efdcc0", "#d9b890", "#cfd6d2"];
+// ---------- Osmanlı evi (çizimi evler.js). Aynı ev ikinci kez istenince saklanan resmi basılır; yanabilecek pencerelerinin yeri de saklanır.
+const EVLER = new Map();
 export function house(ctx, x, y, w, h, roof = "#a8452f", lit = false) {
-  const id = Math.round(x * 7 + y * 3 + w), v = Math.floor(rnd(id) * 4), wall = SIVA[Math.floor(rnd(id + 5) * SIVA.length)], wd = ["#5a3a22", "#6a4426", "#4a3020"][Math.floor(rnd(id + 7) * 3)];
-  const big = w > 34, top = y - h, mid = y - h * 0.44, jet = w * (v === 3 ? 0.02 : 0.07), x0 = x - jet, W2 = w + jet * 2;
-  camOrt(ctx, x0 - w * 0.08, top - w * 0.3, W2 + w * 0.16, h + w * 0.3);
-  R(ctx, "#b5a485", x, mid, w, h * 0.44);
-  if (big) { ctx.fillStyle = "rgba(80,64,44,.25)"; for (let i = 0; i < 9; i++) ctx.fillRect(x + rnd(id + i) * w * 0.86, mid + rnd(id + i + 30) * h * 0.4, w * 0.12, 1.4); }
-  const dx = x + w * (v % 2 ? 0.14 : 0.62); ctx.fillStyle = wd; arch(ctx, dx, dx + w * 0.2, y - h * 0.33, y); ctx.fill(); if (big) { ctx.strokeStyle = dk(wd, 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(dx + w * 0.1, y - h * 0.3); ctx.lineTo(dx + w * 0.1, y); ctx.stroke(); }
-  R(ctx, "#3a2c20", x + w * (v % 2 ? 0.6 : 0.18), y - h * 0.31, w * 0.12, h * 0.1);
-  // üst kat
-  R(ctx, wall, x0, top, W2, mid - top); ctx.fillStyle = "rgba(0,0,0,.09)"; ctx.fillRect(x0 + W2 * 0.82, top, W2 * 0.18, mid - top);
-  R(ctx, wd, x0, mid - Math.max(1.4, h * 0.03), W2, Math.max(1.4, h * 0.03));
-  if (big) { ctx.strokeStyle = wd; ctx.lineWidth = Math.max(1, w * 0.016); ctx.beginPath(); for (const k of [0, 1]) { const px = k ? x0 + W2 : x0; ctx.moveTo(px, top); ctx.lineTo(px, mid); ctx.moveTo(px, mid); ctx.lineTo(k ? x + w : x, mid + h * 0.1); } if (v === 1) { ctx.moveTo(x0, mid); ctx.lineTo(x0 + W2 * 0.2, top); ctx.moveTo(x0 + W2, mid); ctx.lineTo(x0 + W2 * 0.8, top); } ctx.stroke(); }
-  const n = v === 2 ? 4 : 3, ph = (mid - top) * (v === 0 ? 0.6 : 0.52), py = top + (mid - top) * 0.24, pw = W2 * (v === 2 ? 0.13 : 0.16);
-  for (let i = 0; i < n; i++) {
-    const px = x0 + W2 * ((i + 0.5) / n) - pw / 2, on = lit && rnd(id + i * 3) > 0.35;
-    if (CAMLAR.q && rnd(id + i * 5 + 2) > (id % 3 ? 0.72 : 0.42)) camYak(ctx, px, py, pw, ph, id + i);
-    if (big) R(ctx, wd, px - 1.4, py - 1.4, pw + 2.8, ph + 2.8);
-    ctx.fillStyle = on ? "#ffcf6a" : "#4a4038"; if (v === 0) { arch(ctx, px, px + pw, py, py + ph); ctx.fill(); } else ctx.fillRect(px, py, pw, ph);
-    if (big) { ctx.strokeStyle = on ? "rgba(120,70,20,.7)" : "rgba(214,184,132,.6)"; ctx.lineWidth = 0.8; ctx.beginPath(); for (let q = 1; q < 4; q++) { ctx.moveTo(px, py + ph * q / 4); ctx.lineTo(px + pw, py + ph * q / 4); } ctx.moveTo(px + pw / 2, py); ctx.lineTo(px + pw / 2, py + ph); ctx.stroke(); if (v === 3) { R(ctx, "#5a7a58", px - pw * 0.42, py, pw * 0.36, ph); R(ctx, "#5a7a58", px + pw * 1.06, py, pw * 0.36, ph); } }
-  }
-  // çatı: geniş saçak, kiremit sıraları, baca
-  const ov = w * 0.13, rh = w * (0.25 + rnd(id + 11) * 0.09), rx0 = x0 - ov, rx1 = x0 + W2 + ov;
-  R(ctx, "#c9b390", x0 + W2 * (v % 2 ? 0.24 : 0.68), top - rh * 1.15, w * 0.08, rh * 0.7); R(ctx, "#8a4a34", x0 + W2 * (v % 2 ? 0.24 : 0.68) - 1, top - rh * 1.2, w * 0.08 + 2, Math.max(1.5, rh * 0.1));
-  P(ctx, dk(roof, 0.55), [[rx0, top], [rx1, top], [rx1, top + h * 0.035], [rx0, top + h * 0.035]]);
-  const ridge0 = x0 + W2 * 0.2, ridge1 = x0 + W2 * 0.8; P(ctx, roof, [[rx0, top], [rx1, top], [ridge1, top - rh], [ridge0, top - rh]]);
-  P(ctx, "rgba(0,0,0,.14)", [[ridge1, top - rh], [rx1, top], [x0 + W2 * 0.86, top]]);
-  if (big) { ctx.strokeStyle = dk(roof, 0.72); ctx.lineWidth = 0.9; ctx.beginPath(); const m = Math.max(6, Math.round(w / 7)); for (let i = 1; i < m; i++) { ctx.moveTo(rx0 + (rx1 - rx0) * i / m, top); ctx.lineTo(ridge0 + (ridge1 - ridge0) * i / m, top - rh); } for (const k of [0.36, 0.7]) { ctx.moveTo(rx0 + (ridge0 - rx0) * k, top - rh * k); ctx.lineTo(rx1 + (ridge1 - rx1) * k, top - rh * k); } ctx.stroke(); }
-  if (SEAS.snowy) P(ctx, "#f2f5f7", [[rx0 + ov * 0.8, top - rh * 0.25], [rx1 - ov * 0.8, top - rh * 0.25], [ridge1, top - rh], [ridge0, top - rh]]);
+  const id = Math.abs(Math.round(x * 97 + y * 3 + w)), boy = h * (0.93 + rnd(id + 4) * 0.17), T = ctx.getTransform(), q = Math.hypot(T.a, T.b) || 1, kar = !!SEAS.snowy, yan = lit ? i => rnd(id + i * 3) > 0.35 : null;
+  const L = w * 0.24, U = w * 0.42, ciz = (c, X, Y, cam) => ev(c, X, Y, w, boy, { cati: roof, toh: id % 997, kar, isik: yan, cam });
+  camOrt(ctx, x - L * 0.7, y - boy - w * 0.2, w + L * 1.4, boy + w * 0.2);
+  const an = [id, w.toFixed(2), boy.toFixed(2), roof, lit ? 1 : 0, kar ? 1 : 0, Math.round(q * 40)].join("|"); let k = EVLER.get(an); if (k) { EVLER.delete(an); EVLER.set(an, k); } else { while (EVLER.size >= 160) EVLER.delete(EVLER.keys().next().value); EVLER.set(an, k = { n: 0 }); }
+  if (!k.cam) { k.cam = []; if (k.n++ < 1) ciz(ctx, x, y, (a, b, p, r, i) => k.cam.push([a - x, b - y, p, r, i])); }
+  else { if (!k.cv) { const cv = k.cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = Math.max(1, Math.ceil((w + L * 2) * q)); cv.height = Math.max(1, Math.ceil((boy + U + h * 0.03) * q)); g.scale(q, q); ciz(g, L, boy + U); } ctx.drawImage(k.cv, x - L, y - boy - U, k.cv.width / q, k.cv.height / q); }
+  if (CAMLAR.q) for (const [a, b, p, r, i] of k.cam) if (rnd(id + i * 5 + 2) > (id % 3 ? 0.72 : 0.42)) camYak(ctx, x + a, y + b, p, r, id + i);
 }
-// ---------- Cami: kesme taş gövde, kasnaklı kurşun kubbe, yanlarda küçük kubbeler, son cemaat yeri, şerefeli minare
-export function mosque(ctx, x, y, s, t) {
-  const st = "#e9dcc0", ln = "#a89268", lead = "#8b95a1", big = s > 55;
-  const dome = (cx, cy, r, h2) => { const g = ctx.createLinearGradient(cx - r, 0, cx + r, 0); g.addColorStop(0, lt(lead, 0.3)); g.addColorStop(0.5, lead); g.addColorStop(1, dk(lead, 0.68)); ctx.fillStyle = SEAS.snowy ? "#e9eef2" : g; ctx.beginPath(); ctx.ellipse(cx, cy, r, h2, 0, Math.PI, 0); ctx.fill();
-    if (r > 16) { ctx.strokeStyle = "rgba(50,60,72,.35)"; ctx.lineWidth = 1; for (const k of [-0.6, -0.2, 0.2, 0.6]) { ctx.beginPath(); ctx.moveTo(cx + r * k, cy); ctx.quadraticCurveTo(cx + r * k * 0.8, cy - h2 * 0.8, cx, cy - h2); ctx.stroke(); } } };
-  const alem = (cx, cy, k) => { ctx.strokeStyle = "#d2a93e"; ctx.lineWidth = Math.max(1, k * 0.12); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - k); ctx.stroke(); E(ctx, "#d2a93e", cx, cy - k * 0.4, k * 0.13, k * 0.15); ctx.beginPath(); ctx.arc(cx, cy - k * 1.12, k * 0.2, -0.9, Math.PI + 0.9); ctx.stroke(); };
+// ---------- Cami (çizimi cami.js). İkinci istekten sonra saklanan resmi basılır.
+export function mosque(ctx, x, y, s, t, o = {}) {
+  const T = ctx.getTransform(), q = Math.hypot(T.a, T.b) || 1, kar = !!SEAS.snowy, an = ["cami", s.toFixed(2), kar ? 1 : 0, Math.round(q * 40), o.selatin ? 1 : 0].join("|"), U = s * 1.42, L = s * 0.66, ciz = (c, X, Y) => (o.selatin ? selatin : cami)(c, X, Y, s, { ...o, kar });
   camOrt(ctx, x - s * 0.44, y - s * 0.62, s * 0.88, s * 0.62);
-  // minare
-  const mx = x + s * 0.5, mw = s * 0.075, mh = s * 1.42;
-  const gm = ctx.createLinearGradient(mx - mw / 2, 0, mx + mw / 2, 0); gm.addColorStop(0, lt(st, 0.3)); gm.addColorStop(1, dk(st, 0.74));
-  ctx.fillStyle = gm; ctx.fillRect(mx - mw * 0.75, y - s * 0.34, mw * 1.5, s * 0.34); ctx.fillRect(mx - mw / 2, y - mh * 0.78, mw, mh * 0.78);
-  P(ctx, dk(st, 0.88), [[mx - mw * 0.5, y - mh * 0.55], [mx + mw * 0.5, y - mh * 0.55], [mx + mw, y - mh * 0.6], [mx - mw, y - mh * 0.6]]); R(ctx, st, mx - mw * 1.05, y - mh * 0.64, mw * 2.1, mh * 0.04);
-  P(ctx, SEAS.snowy ? "#e9eef2" : lead, [[mx - mw * 0.68, y - mh * 0.78], [mx + mw * 0.68, y - mh * 0.78], [mx, y - mh * 0.95]]); alem(mx, y - mh * 0.95, s * 0.06);
-  // yan kubbeler ve ana kubbe
-  dome(x - s * 0.3, y - s * 0.35, s * 0.1, s * 0.09); dome(x + s * 0.3, y - s * 0.35, s * 0.1, s * 0.09);
-  R(ctx, st, x - s * 0.27, y - s * 0.45, s * 0.54, s * 0.12); dome(x, y - s * 0.45, s * 0.27, s * 0.25); alem(x, y - s * 0.7, s * 0.1);
-  for (let i = 0; i < 7; i++) { ctx.fillStyle = "#4a4a50"; const px = x - s * 0.24 + i * s * 0.074; arch(ctx, px, px + s * 0.034, y - s * 0.43, y - s * 0.36); ctx.fill(); }
-  R(ctx, st, x - s * 0.42, y - s * 0.35, s * 0.84, s * 0.35); R(ctx, dk(st, 0.85), x - s * 0.44, y - s * 0.355, s * 0.88, Math.max(1.5, s * 0.016));
-  if (CAMLAR.q) { for (const k of [-0.24, 0, 0.24]) camYak(ctx, x + k * s - s * 0.018, y - s * 0.31, s * 0.036, s * 0.055, x + k * 9); for (const i of [1, 3, 5]) camYak(ctx, x - s * 0.24 + i * s * 0.074, y - s * 0.42, s * 0.034, s * 0.055, x + i); camYak(ctx, mx - mw * 0.8, y - mh * 0.655, mw * 1.6, mh * 0.016, x + 4); }
-  // son cemaat yeri
-  for (let i = 0; i < 5; i++) { const a = x - s * 0.36 + i * s * 0.144; if (big) dome(a + s * 0.072, y - s * 0.205, s * 0.06, s * 0.045); ctx.fillStyle = "#5a4a3a"; arch(ctx, a + s * 0.014, a + s * 0.13, y - s * 0.18, y); ctx.fill(); if (big) { ctx.strokeStyle = "#a8554a"; ctx.lineWidth = Math.max(1, s * 0.01); ctx.setLineDash([s * 0.02, s * 0.02]); ctx.stroke(); ctx.setLineDash([]); } }
-  if (big) { for (const k of [-0.24, 0, 0.24]) { ctx.fillStyle = "#3f5a72"; arch(ctx, x + k * s - s * 0.022, x + k * s + s * 0.022, y - s * 0.32, y - s * 0.255); ctx.fill(); } ctx.fillStyle = "#6a4426"; arch(ctx, x - s * 0.03, x + s * 0.03, y - s * 0.12, y); ctx.fill(); ctx.strokeStyle = ln; ctx.lineWidth = 1; ctx.strokeRect(x - s * 0.42, y - s * 0.35, s * 0.84, s * 0.35); }
+  let k = EVLER.get(an); if (k) { EVLER.delete(an); EVLER.set(an, k); } else { while (EVLER.size >= 160) EVLER.delete(EVLER.keys().next().value); EVLER.set(an, k = { n: 0 }); }
+  if (k.n++ < 1) ciz(ctx, x, y); else { if (!k.cv) { const cv = k.cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = Math.max(1, Math.ceil(L * 2 * q)); cv.height = Math.max(1, Math.ceil((U + s * 0.03) * q)); g.scale(q, q); ciz(g, L, U); } ctx.drawImage(k.cv, x - L, y - U, k.cv.width / q, k.cv.height / q); }
+  if (CAMLAR.q) { for (const i of [-0.32, 0, 0.16]) camYak(ctx, x + i * s - s * 0.022, y - s * 0.325, s * 0.044, s * 0.069, x + i * 9); for (const i of [-0.16, 0.02, 0.18]) camYak(ctx, x + i * s, y - s * 0.455, s * 0.028, s * 0.045, x + i); camYak(ctx, x + s * 0.5 - s * 0.066, y - s * 0.885, s * 0.132, s * 0.022, x + 4); }
 }

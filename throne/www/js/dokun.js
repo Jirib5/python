@@ -6,9 +6,7 @@ import { esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { azHareket, k01, cik, has as rnd } from "./canli.js";
 import { scaledCost } from "./court.js";
-import { daireCiz } from "./canlidaire.js";
 import { simgeSvg } from "./simge.js";
-import { HALLS } from "./sarayview.js";
 
 const TAU = Math.PI * 2, W = 400, H = 200;
 const oval = (c, r, x, y, a, b, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -21,7 +19,8 @@ const sacil = (c, x, y, u, n, R, L, g = 90) => { for (let i = 0; i < n; i++) { c
 const duman = (c, x, y, u, r = "240,234,220", n = 9, R = 60) => { for (let i = 0; i < n; i++) { const a = rnd(i) * TAU, q = cik(k01(u / 1.4)); oval(c, `rgba(${r},${0.6 * k01(1.6 - u)})`, x + Math.cos(a) * R * q * rnd(i + 3), y + Math.sin(a) * R * 0.4 * q - 34 * q * rnd(i + 8), 7 + 15 * q, 6 + 13 * q); } };
 const isik = (c, x, y, u, R, r = "255,226,140") => { const g = c.createRadialGradient(x, y, 2, x, y, R), a = 0.85 * k01(u * 5) * k01((1.7 - u) * 1.4); g.addColorStop(0, `rgba(${r},${a})`); g.addColorStop(1, `rgba(${r},0)`); c.fillStyle = g; c.fillRect(x - R, y - R, R * 2, R * 2); };
 const nota = (c, x, y, u, n = 6) => { for (let i = 0; i < n; i++) { const v = u - i * 0.13; if (v < 0 || v > 1.4) continue; const X = x + (i - n / 2) * 15 + Math.sin(v * 5 + i) * 7, Y = y - v * 58; c.globalAlpha = k01((1.4 - v) * 2); oval(c, "#ffe2a0", X, Y, 4, 3, -0.4); cizgi(c, "#ffe2a0", 1.6, [[X + 3.6, Y], [X + 3.6, Y - 13], [X + 9, Y - 10]]); c.globalAlpha = 1; } };
-export { oval, cizgi, yol, kuslar, sacil, duman, isik, nota };
+const tel = (c, x, y, u, n = 0) => { for (const [q, w] of [[0.24, 7], [0.5, 2.6]]) { const g = c.createLinearGradient(0, y - 92, 0, y); g.addColorStop(0, "rgba(214,208,218,0)"); g.addColorStop(1, `rgba(214,208,218,${q * k01(u * 5)})`); c.strokeStyle = g; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for (let k = 0; k <= 12; k++) c.lineTo(x + Math.sin(k * 0.55 - u * 2.2 + n * 2) * k * 0.9, y - k * 7.6 * Math.min(1, 0.3 + u)); c.stroke(); } };   // sönen fitilden yükselen ince duman
+export { oval, cizgi, yol, kuslar, sacil, duman, isik, nota, tel };
 // oda: [x, y, yarıçap, ses, çizim, sır, sözler]
 const O = {
   divan: [200, 47, 24, "yel", (c, u) => { const k = k01(u * 3) * k01((1.8 - u) * 3); c.globalAlpha = k; oval(c, "#4a2c24", 200, 50, 9, 11); oval(c, "#f4f0e4", 196, 48, 2.6, 1.8 * (Math.abs(u - 0.9) < 0.08 ? 0.1 : 1)); oval(c, "#f4f0e4", 204, 48, 2.6, 1.8 * (Math.abs(u - 0.9) < 0.08 ? 0.1 : 1)); oval(c, "#1a1008", 196 + Math.sin(u * 5), 48, 1.1, 1.4); oval(c, "#1a1008", 204 + Math.sin(u * 5), 48, 1.1, 1.4); c.globalAlpha = 1; isik(c, 200, 47, u, 34); },
@@ -58,7 +57,7 @@ const O = {
     () => _t("Fatih'in ilk saltanatında akçenin gümüşü azalınca yeniçeriler ayaklandı."), () => [_t("Gümüşü tam koy!"), _t("Her vuruşta bir akçe."), _t("Örsün sesi güzel.")]],
   defter: [200, 62, 60, "page", (c, u) => { for (let i = 0; i < 5; i++) { const v = u - i * 0.1; if (v < 0) continue; const x = 160 + i * 20 + Math.sin(v * 4 + i) * 12, y = 50 + v * v * 40 + v * 20; if (y > 190) continue; c.save(); c.translate(x, y); c.rotate(Math.sin(v * 5 + i) * 0.6); c.fillStyle = "#fbf3de"; c.fillRect(-9, -7, 18, 14); cizgi(c, "#8a6a4a", 1, [[-6, -3], [6, -3]]); cizgi(c, "#8a6a4a", 1, [[-6, 1], [4, 1]]); c.restore(); } const a = u * 5, bx = 210 + Math.cos(a) * 60, by = 80 + Math.sin(a * 2) * 24; oval(c, "#f2b52e", bx, by, 5, 3.4); cizgi(c, "#2a1a08", 1.4, [[bx - 1, by - 3], [bx - 1, by + 3]]); oval(c, "rgba(255,255,255,.7)", bx, by - 4, 3, 2.6); },
     () => _t("Tahrir defterlerine köyün arı kovanları bile yazılırdı."), () => [_t("Bir kovan eksik çıktı!"), _t("Mürekkep bitti."), _t("Yaz: iki değirmen.")]],
-  yali: [264, 104, 40, "pour", (c, u) => { for (let i = 0; i < 3; i++) { const v = k01(u * 0.9 - i * 0.2); if (v <= 0 || v >= 1) continue; const x = 90 + i * 110 + v * 60, y = 172 - Math.sin(v * Math.PI) * 74, a = (v - 0.5) * 2; c.save(); c.translate(x, y); c.rotate(a); oval(c, "#8fb8c8", 0, 0, 13, 5); yol(c, "#6a98a8", [[-11, 0], [-20, -6], [-20, 6]]); oval(c, "#1a1008", 8, -1.5, 1.2, 1.2); c.restore(); if (v < 0.25 || v > 0.8) sacil(c, x, 172, 0.2, 6, 60, ["#e8f8ff"], 40); } },
+  yali: [287, 104, 40, "pour", (c, u) => { for (let i = 0; i < 3; i++) { const v = k01(u * 0.9 - i * 0.2); if (v <= 0 || v >= 1) continue; const x = 90 + i * 110 + v * 60, y = 172 - Math.sin(v * Math.PI) * 74, a = (v - 0.5) * 2; c.save(); c.translate(x, y); c.rotate(a); oval(c, "#8fb8c8", 0, 0, 13, 5); yol(c, "#6a98a8", [[-11, 0], [-20, -6], [-20, 6]]); oval(c, "#1a1008", 8, -1.5, 1.2, 1.2); c.restore(); if (v < 0.25 || v > 0.8) sacil(c, x, 172, 0.2, 6, 60, ["#e8f8ff"], 40); } },
     () => _t("Saltanat kayığının dümenini bostancıbaşı tutardı."), () => [_t("Çek, bir, iki!"), _t("Rüzgâr lodosa döndü."), _t("Balık bol bu yıl.")]],
   nakkas: [150, 128, 32, "chime", (c, u) => { const v = u; kus(c, 150 + v * 70 + Math.sin(v * 4) * 20, 126 - v * 60, 13, v, "#2f7aa8"); kus(c, 156 + v * 30, 122 - v * 74, 9, v + 1, "#d8354a"); for (let i = 0; i < 14; i++) { const q = k01(u - i * 0.05); if (q > 0 && q < 1) { c.globalAlpha = 1 - q; oval(c, ["#d8354a", "#2f7aa8", "#e3b54a", "#3a8a5a"][i % 4], 150 + v * 60 * q + (rnd(i) - 0.5) * 40, 126 - 50 * q + rnd(i + 4) * 30, 3, 3); c.globalAlpha = 1; } } },
     () => _t("Nakkaş Osman, Kanuni'nin son seferini resimledi."), () => [_t("Laleyi biraz daha kırmızı."), _t("Altını nefesinle yapıştır."), _t("Bu kuş uçacak gibi.")]],
@@ -70,7 +69,9 @@ const O = {
 const S = { id: "", kisi: [], v: null, soz: null, el: null, son: 0 };
 const temiz = id => { if (S.id !== id) { S.id = id; S.kisi = []; S.v = null; S.soz = null; S.dedi = {}; } };
 export const sirSay = g => Object.keys((g && g.court && g.court.srr) || {}).length;
-export const sirTop = () => HALLS.filter(h => O[h.id]).length;
+// Oda resmi ve salon listesi padişahlık paketinden gelir (canlidaire.js yüklenince doldurur): şehzade tarafı onları indirmez
+export const DAIRE = { ciz: null, salon: [] };
+export const sirTop = () => DAIRE.salon.filter(h => O[h.id]).length;
 export const sirAcik = (g, id) => !!(g && g.court && g.court.srr && g.court.srr[id]);
 export const dokunur = id => !!O[id];
 // canlidaire.js çizerken: kişilerin yeri kaydedilir, dokunulan kişi sıçrar ya da eğilir
@@ -114,7 +115,7 @@ function kenar(c, cv, q, m, u) {
 }
 export function odaKapat() { if (kok) { const k = kok, f = bit; kok = bit = null; k.remove(); if (f) f(); } }
 export function odaGez(g, id, sirda, bitince) {
-  odaKapat(); bit = bitince || null; const L = HALLS.filter(h => O[h.id]); let i = Math.max(0, L.findIndex(h => h.id === id));
+  odaKapat(); bit = bitince || null; const L = DAIRE.salon.filter(h => O[h.id]); let i = Math.max(0, L.findIndex(h => h.id === id));
   const el = kok = document.createElement("div"); el.id = "odk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", _t("Sarayı gez"));
   el.innerHTML = `<canvas></canvas><div class="od-u"><b></b><span></span></div><p class="od-s" role="status" hidden></p><button type="button" class="od-g" data-o="-1" aria-label="${_t("Önceki oda")}">‹</button><button type="button" class="od-g r" data-o="1" aria-label="${_t("Sonraki oda")}">›</button><button type="button" class="od-x" data-o="x" aria-label="${_t("Kapat")}">✕</button>`;
   document.body.appendChild(el); const cv = el.querySelector("canvas"), soz = el.querySelector(".od-s"); let t0 = performance.now(), zt = 0;
@@ -131,7 +132,7 @@ export function odaGez(g, id, sirda, bitince) {
   const dongu = now => {
     if (kok !== el) return; requestAnimationFrame(dongu); const m = olcu(), q = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(m.w * q) || cv.height !== Math.round(m.h * q)) { cv.width = Math.round(m.w * q); cv.height = Math.round(m.h * q); }
     const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = "#14060a"; c.fillRect(0, 0, m.w, m.h); const u = azHareket() ? 1 : cik(k01((now - t0) / 420));
-    c.save(); c.globalAlpha = u; c.translate(m.x, m.y); c.beginPath(); c.rect(0, 0, W * m.s, H * m.s); c.clip(); daireCiz(c, W * m.s, H * m.s, now / 1000, L[i].id, null, now, g); c.restore();
+    c.save(); c.globalAlpha = u; c.translate(m.x, m.y); c.beginPath(); c.rect(0, 0, W * m.s, H * m.s); c.clip(); DAIRE.ciz(c, W * m.s, H * m.s, now / 1000, L[i].id, null, now, g); c.restore();
     kenar(c, cv, q, m, u);
   };
   yaz(); requestAnimationFrame(dongu); el.querySelector(".od-x").focus(); sound("kapi");

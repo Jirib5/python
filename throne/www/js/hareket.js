@@ -1,5 +1,9 @@
 // Hareketli sahneler (1.16): kapıdan çıkış, koşu, at gezintisi, hediye, tımar ve yatağa uzanma.
 // Hepsinde sen ve karşındaki, öteki sahnelerdeki insanlarla aynı çizimle görünürsünüz.
+import { B as AVLU_B } from "./sehzadeavlu.js";
+import { tekne } from "./sehzadeahir.js";
+import { CINS } from "./atcins.js";
+import { VEZIR } from "./basliklar.js";
 import { _t } from "./i18n.js";
 import { ACTION_ANIMS, PARCA, gallopHorse } from "./anim.js";
 import { drawFlat, H, PARTS, SEAS } from "./flat.js";
@@ -12,6 +16,7 @@ import { CHAR } from "./config.js";
 import { LOOKS } from "./talker.js";
 import { drawEsya } from "./esyaart.js";
 import { uyuyan } from "./uyuyan.js";
+import { KEREVET } from "./sehzadeoda.js";
 
 const { R, E, poly, seated, dk, sky, hills, TAU, rnd, wrap, castle, castleHill, cypress, tree, house, mosque, birdsV, hooks } = H;
 const { bubble, heart, lampGlow, clamp01, ease, lerp } = PARCA;
@@ -22,10 +27,12 @@ const gece = (ctx, w, h, m, k = 0.5) => { const d = daylight(m); if (d < 1) { ct
 export function kisi(L, id) {
   if (id === "sen" || !L) return { ...ME };
   if (LOOKS[id]) L = { ...LOOKS[id], robe: L.robe || LOOKS[id].robe, trim: L.trim || LOOKS[id].trim };   // CHAR yalnız renk taşır; başlık, sakal, yüz portredekinin aynı
-  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard, beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
+  const o = { robe: L.robe, trim: L.trim, inner: L.inner, skin: L.skin, sash: L.trim, beard: L.beard || null, biyik: !L.beard && L.mustache ? "#2a1a10" : "", beardLen: L.beardLen, brow: L.brow, eye: L.eye, gozluk: L.gozluk, seed: (id || "").length * 1.7 + ((id || "a").charCodeAt(0) % 9) };
+  if (L.des && L.des !== "yok") o.des = L.des; if (L.yaka) { o.yaka = L.yaka; if (L.fur) o.fur = L.fur; if (L.yen) o.yen = L.yen; if (L.astar) o.astar = L.astar; if (L.kolcak === false) o.kolcak = false; }
   if (L.woman || L.veil || L.hat === "yasmak" || L.hat === "hotoz") return { ...o, hat: "yasmak", beard: null, hotoz: L.cap || "#a8452f" };
   if (L.hat === "orfi") return { ...o, hat: "sarik", rank: "alim" };
-  if (L.hat === "kavuk") return { ...o, hat: "kavuk", rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
+  if (L.hat === "kavuk") return { ...o, hat: "kavuk", ...(L.top && !L.plume ? { cap: L.top, hatColor: L.top } : null), rank: L.plume ? (id === "baba" ? "padisah" : "sehzade") : L.rank || "aga" };
+  if (L.hat === "bork" || L.hat === "barata" || L.hat === "frenk" || L.hat === "tac" || VEZIR[L.hat]) return { ...o, hat: L.hat, hatColor: L.cap };
   if (L.hat === "takke") return { ...o, hat: "takke", hatColor: L.cap };
   if (L.hat === "kulah") return L.cap && /^#(e|f)/i.test(L.cap) && !/yoruk/.test(id || "") ? { ...o, hat: "bork" } : { ...o, hat: "kulah", hatColor: L.cap };
   if (L.hat === "migfer") return { ...o, hat: "migfer" };
@@ -33,16 +40,16 @@ export function kisi(L, id) {
   return { ...o, hat: "sarik" };
 }
 
-// ---------- kapıdan dışarı: kemerin altından geçip kervan yoluna çıkarsın
-function outside(ctx, w, h, m, t, look) {
-  const q = clamp01(t / 6);
-  drawFlat(ctx, w, h, m, "avlu", { t, zoom: 1.05 + q * 0.12, fx: 0.35 + q * 0.3, fy: 0.62, meWalk: { q: 0.12 + q * 0.8, look } });
+// ---------- kapıdan dışarıyı izleme: ana kapıya yürür, kanadın yanında durup gelip geçene bakarsın; kamera kapıya yaklaşır
+function outside(ctx, w, h, m, t) {
+  const u = clamp01(t / 5.4), q = clamp01(t / 9), e = q * q * (3 - 2 * q), z = 8.6 + 4.7 * u, X = -4.3 + 2.9 * u, [x, y] = AVLU_B.P(X, 0, z);
+  drawFlat(ctx, w, h, m, "avlu", { t, zoom: 1.02 + e * 0.42, fx: 0.5, fy: 0.74 - e * 0.1, meWalk: { yer: [x, y, 1.72 * AVLU_B.m(z)], dur: u >= 1, hiz: 0.92 } });
 }
 // ---------- koşu: talim meydanında tur atarsın; kamera seninle gelir
 function running(ctx, w, h, m, t, look) {
   const v = t * 0.17, k = v % 2, q = k < 1 ? k : 2 - k, dir = k < 1 ? 1 : -1;
   const M = drawFlat(ctx, w, h, m, "talim", { t, zoom: 1.5, fx: 0.12 + q * 0.76, fy: 0.96, noTalk: true, meWalk: { q, dir, run: true, look } });
-  const [x, y] = M.P(170 + 860 * q, 712);
+  const [x, y] = M.P(170 + 860 * q, 716);
   for (let i = 0; i < 9; i++) { const a = (t * 2.6 + i / 9) % 1; E(ctx, `rgba(200,172,120,${0.42 * (1 - a)})`, x - dir * (24 + a * 90 + rnd(i) * 14) * M.s, y - (4 + a * 22 * rnd(i + 5)) * M.s, (6 + a * 16) * M.s, (4 + a * 10) * M.s); }
   if (daylight(m) < 0.8 || SEAS.snowy) { const a = (t * 1.3) % 1; E(ctx, `rgba(255,255,255,${0.3 * (1 - a)})`, x + dir * (18 + a * 26) * M.s, y - (150 + a * 10) * M.s, (5 + a * 12) * M.s, (4 + a * 8) * M.s); }
 }
@@ -71,7 +78,7 @@ function ride(ctx, w, h, m, t, look, extra) {
   const hd = (extra && extra.horse) || {}, hx = w * 0.44, hy = h * 0.835, hs = s * 0.38;
   E(ctx, "rgba(60,44,20,.25)", hx, hy + hs * 0.2, hs * 0.55, hs * 0.05);
   for (let i = 0; i < 10; i++) { const a = (t * 1.8 + i / 10) % 1; E(ctx, `rgba(205,180,132,${0.45 * (1 - a)})`, hx - hs * (0.35 + a * 0.9), hy + hs * (0.16 - a * 0.12 * rnd(i)), hs * (0.04 + a * 0.1), hs * (0.03 + a * 0.06)); }
-  gallopHorse(ctx, hx, hy, hs, t, { k: 1, coat: hd.coat || "#e6e0d4", mane: hd.mane || "#8a8274", tack: hd.tack || { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, speed: 9, rider: { ...ME, plume: true } });
+  gallopHorse(ctx, hx, hy, hs, t, { k: 1, coat: hd.coat || "#e6e0d4", mane: hd.mane || "#8a8274", cins: hd.cins || CINS.kirat, tack: hd.tack || { eyer: { col: "#7a1f2b", trim: "#E8C27A" }, yular: { col: "#5a2a1a", metal: "#c9a24a" } }, speed: 9, rider: { ...ME, plume: true } });
   near(h * 1.0, 0.72, 14, s * 0.06, 60);
   gece(ctx, w, h, m);
 }
@@ -107,18 +114,20 @@ function giving(ctx, w, h, m, t, look, ex = {}) {
 
 // ---------- tımar: atın yanında durur, kaşağıyı sağrısında, fırçayı boynunda gezdirirsin; sonra yem kovası
 function grooming(ctx, w, h, m, t, look, ex = {}) {
-  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, tack: {} } : null });
+  const fed = clamp01((t - 6.8) / 0.8), M = drawFlat(ctx, w, h, m, "ahir", { t, quiet: true, saddled: false, eat: fed * 0.5, fx: 0.42, kir: 0.85 * (1 - clamp01(t / 6)), horse: ex.horse ? { coat: ex.horse.coat, mane: ex.horse.mane, cins: ex.horse.cins, tack: {} } : null });
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-  const mv = ease((t - 3.6) / 0.9), S = 400, px = lerp(400, 645, mv), py = 764, k = (Math.sin(t * 3.4) + 1) / 2, walking = mv > 0 && mv < 1;
+  const mv = ease((t - 3.6) / 0.9), S = 400, px = lerp(400, 645, mv) + 67 * fed, py = 764, k = (Math.sin(t * 3.4) + 1) / 2, walking = (mv > 0 && mv < 1) || (fed > 0 && fed < 1);
   const a = [lerp(478, 560, k), lerp(408, 432, k)], b = [lerp(735, 772, k), lerp(372, 338, k)], bx = lerp(a[0], b[0], mv), by = lerp(a[1], b[1], mv);
   if (fed <= 0) for (let i = 0; i < 5; i++) E(ctx, `rgba(255,250,235,${0.2 * (1 - i / 5)})`, bx - i * 8 * Math.cos(t * 3.4), by, 26, 9);
-  person(ctx, px, py, S, { ...ME, act: walking ? "walk" : "stand", t, dir: 1, armTo: fed > 0 ? [0.3, -0.5] : [(bx - px) / S, (by - py) / S], look: 0.8 });
+  person(ctx, px, py, S, { ...ME, act: walking ? "walk" : "stand", t, dir: 1, armTo: fed > 0 ? [lerp(0.2, 0.352, fed), -0.52] : [(bx - px) / S, (by - py) / S], backTo: fed > 0 ? [lerp(0.06, 0.268, fed), -0.565] : undefined, look: 0.8 });
   const ox = walking ? 0.08 : KOL.x, dx = bx - px - S * ox, dy = by - py - S * KOL.y, d = Math.hypot(dx, dy), mx = S * (KOL.ust + KOL.on) * 0.985, hx = d > mx ? px + S * ox + dx * mx / d : bx, hy = d > mx ? py + S * KOL.y + dy * mx / d : by;
   if (fed <= 0) {
     ctx.save(); ctx.translate(hx + 12, hy - 4); ctx.rotate(-0.35 + (k - 0.5) * 0.35); ctx.fillStyle = "#7a4a26"; ctx.fillRect(-24, -8, 48, 15); ctx.fillStyle = "#5a3218"; ctx.fillRect(-24, 3, 48, 4); ctx.fillStyle = mv < 0.5 ? "#aeb4ba" : "#e8d8a8"; for (let i = 0; i < 9; i++) ctx.fillRect(-22 + i * 5.2, -17, 2.4, 9); ctx.restore(); drawHand(ctx, hx, hy, -0.7, S * 0.088, "fist", { skin: ME.skin, side: 1 });
     for (let i = 0; i < 10; i++) { const q = (t * 1.2 + rnd(i)) % 1; E(ctx, `rgba(225,200,155,${0.65 * (1 - q)})`, hx + 12 + (rnd(i + 2) - 0.5) * 54, hy + q * 90, 2 + q * 3, 2 + q * 3); }
   } else {
-    const q = fed, kx = 862, ky = 712; ctx.globalAlpha = q; ctx.fillStyle = "#7a5230"; ctx.beginPath(); ctx.moveTo(kx - 48, ky - 72); ctx.lineTo(kx + 48, ky - 72); ctx.lineTo(kx + 38, ky); ctx.lineTo(kx - 38, ky); ctx.fill(); for (const y of [ky - 58, ky - 16]) R(ctx, "#4a4a4e", kx - 46, y, 92, 5); E(ctx, "#4a2c18", kx, ky - 72, 48, 11); E(ctx, ex.oats ? "#d9b860" : "#b8a050", kx, ky - 73, 42, 9); ctx.globalAlpha = 1;
+    // yem kovasını iki eliyle atın ağzına tutar
+    const kx = px + S * lerp(0.2, 0.352, fed) + 26, ky = py - S * 0.505; ctx.globalAlpha = clamp01(fed * 3); tekne(ctx, kx, ky, 46, 74, ex.oats ? "#d9b860" : "#b09a4c", false); ctx.globalAlpha = 1;
+    if (fed >= 1) for (const [x, y, a] of [[px + S * 0.352, py - S * 0.52, 0.35], [px + S * 0.268 + 6, py - S * 0.565, 0.1]]) drawHand(ctx, x, y, a, S * 0.08, "open", { skin: ME.skin, side: 1 });
   }
   ctx.restore();
   if (t > 7.6) { const [x, y] = M.P(880, 230); bubble(ctx, x, y, ex.oats ? _t("♥ Kişner!") : _t("Hıhh…"), clamp01((t - 7.6) / 0.5), Math.max(13, Math.min(w, h) * 0.045)); }
@@ -131,7 +140,7 @@ hooks.uykuBitti = uykuBitti;
 hooks.uyku = (ctx, w, h, m, e, robe, trim, L) => {
   // bakış odadan yatağa yaklaşır: dik ekranda baş, omuz ve kol; yan ekranda bütün yatak
   const s0 = Math.max(w / 1200, h / 800), dik = w / h < 0.9, hedef = Math.max(s0 * 1.04, Math.min(w / (dik ? 330 : 700), h / 300)), k = ease((e - 0.7) / 2.6), sc = lerp(s0, hedef, k);
-  const gen = w / sc, boy = h / sc, cx = lerp(Math.max(gen / 2, Math.min(600, 250 + gen / 2)), dik ? 232 + gen / 2 : 556, k), cy = lerp(Math.min(800 - boy / 2 - (800 - boy) * 0.1, 212 + boy / 2), 505, k);
+  const gen = w / sc, boy = h / sc, cx = lerp(Math.max(gen / 2, Math.min(600, 250 + gen / 2)), dik ? 232 + gen / 2 : 556, k), cy = lerp(Math.min(800 - boy / 2 - (800 - boy) * 0.1, 212 + boy / 2), 505 - KEREVET, k);
   const pay = (c, tam, ek) => tam * sc - ek > 1 ? clamp01((c * sc - ek / 2) / (tam * sc - ek)) : 0.5;
   const oda = c => drawFlat(c, w, h, m, "yatak", { t: e, zoom: sc / s0, fx: pay(cx, 1200, w), fy: pay(cy, 800, h), robe, trim });
   let M; const cv = ctx.canvas;
@@ -140,13 +149,14 @@ hooks.uyku = (ctx, w, h, m, e, robe, trim, L) => {
     odaKat.e = e; M = odaKat.M; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(odaKat.c, 0, 0); ctx.restore();
   } else { odaKat = null; M = oda(ctx); }
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-  const sit = 1 - ease((e - 0.9) / 0.3), GO = "#f4eee0", mum = 1 - ease((e - 2.7) / 0.6);
-  ctx.save(); ctx.translate(290, 607); ctx.scale(0.88, 0.88); ctx.translate(-290, -607);   // oturan hâliyle aynı boyda
-  uyuyan(ctx, sit === 1 ? { L, bos: true } : { L, t: e, goz: 1 - ease((e - 2.1) / 0.9), dog: 1 - ease((e - 0.95) / 0.75), ort: ease((e - 1.75) / 0.8), cek: e < 1.7 ? 0 : 1 - ease((e - 2.6) / 0.6) });
-  ctx.restore();
-  if (sit > 0) { ctx.globalAlpha = sit; seated(ctx, 500, 578, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false }); ctx.globalAlpha = 1; }
+  const sit = 1 - ease((e - 1) / 0.15), yat = ease((e - 0.94) / 0.14), eg = ease((e - 0.62) / 0.5), GO = "#f4eee0", mum = 1 - ease((e - 2.7) / 0.6);
+  ctx.save(); ctx.translate(290, 607 - KEREVET); ctx.scale(0.88, 0.88); ctx.translate(-290, -607);   // oturan hâliyle aynı boyda
+  if (yat < 1) uyuyan(ctx, { L, bos: true }); ctx.globalAlpha = yat;
+  if (yat > 0) uyuyan(ctx, { L, t: e, goz: 1 - ease((e - 2.1) / 0.9), dog: 1 - ease((e - 0.95) / 0.75), ort: ease((e - 1.75) / 0.8), cek: e < 1.7 ? 0 : 1 - ease((e - 2.6) / 0.6) });
+  ctx.restore();   // oturan yastığa doğru eğilir, yatan onun yerini alır
+  if (sit > 0) { ctx.save(); ctx.globalAlpha = sit; ctx.translate(500 - 46 * eg, 578 - KEREVET); ctx.rotate(-0.5 * eg); seated(ctx, 0, 0, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false, shoe: "#efe4cf" }); ctx.restore(); }
   // gecenin ışığı: önce mumun sıcağı, sonra pencereden yatağa düşen ay
-  const ay = 1 - mum, gec = ctx.createRadialGradient(400, 505, 40, 430, 520, 520); gec.addColorStop(0, `rgba(14,18,52,${lerp(0.02, 0.26, ay)})`); gec.addColorStop(0.45, `rgba(12,14,44,${lerp(0.1, 0.5, ay)})`); gec.addColorStop(1, `rgba(6,8,28,${lerp(0.2, 0.74, ay)})`); ctx.fillStyle = gec; ctx.fillRect(0, 0, 1200, 800);
+  const ay = 1 - mum, gec = ctx.createRadialGradient(400, 505 - KEREVET, 40, 430, 520 - KEREVET, 520); gec.addColorStop(0, `rgba(14,18,52,${lerp(0.02, 0.26, ay)})`); gec.addColorStop(0.45, `rgba(12,14,44,${lerp(0.1, 0.5, ay)})`); gec.addColorStop(1, `rgba(6,8,28,${lerp(0.2, 0.74, ay)})`); ctx.fillStyle = gec; ctx.fillRect(0, 0, 1200, 800);
   if (ay > 0) { ctx.save(); ctx.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const q = 60 - i * 34; const g = ctx.createLinearGradient(560, 240, 400, 610); g.addColorStop(0, "rgba(130,160,220,0)"); g.addColorStop(1, `rgba(150,180,235,${0.062 * ay})`); poly(ctx, g, [[430 - q, 240], [680 + q, 240], [640 + q, 640], [250 - q, 640]]); } ctx.restore(); }
   if (mum > 0) { E(ctx, `rgba(255,214,130,${mum})`, 100, 556, 7, 12); lampGlow(ctx, 100, 556, 360, mum * 0.8); }
   else if (e < 5) { ctx.strokeStyle = `rgba(200,200,215,${0.3 * (1 - (e - 3.3) / 1.7)})`; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 14; i++) ctx[i ? "lineTo" : "moveTo"](100 + Math.sin(i * 0.6 + e * 3) * i * 0.7, 560 - i * 7); ctx.stroke(); }   // sönen mumun dumanı

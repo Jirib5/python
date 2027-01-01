@@ -1,5 +1,6 @@
 // Osmanlı Divanı: paşalar, divan toplantıları, kurtarılabilir ölümler, taht kavgası ve kardeş meselesi.
 // Tarih kendi yolunda akar; ama kararların onu değiştirir. Sahneler courtui.js'te çizilir.
+import { giydir } from "./giysi.js";
 import { zehirSahne } from "./zehir.js";
 import { kendiPadisah, tahtGorunus } from "./sehzadeler.js";
 import { kendiYaz } from "./huysoz.js";
@@ -66,8 +67,22 @@ export const PASHAS = {
     bio: _t("Kaba görünüşlü ama sabırlı bir vezir. Lakabını iri yapısından almış; divanda acele etmez.") },
 };
 export const EXTRA_LOOKS = {};   // başka dosyaların eklediği kişiler (davacılar, harem…)
+// Kıyafet (2.71): divanda kimse ötekine benzemez. Kavuğu, teni, gözü, kumaşı ve yakası kendinindir; robe, sakal ve kürk rengi yukarıdaki listededir.
+//  kavuklar: kallavi (sadrazamınki, altın telli) · mucevveze (dik, silindir) · selimi (yukarı genişler) · kavuk (yuvarlak sarık, top tepesinin rengi)
+const KIYAFET = {
+  sokollu: { hat: "kallavi", des: "yaprak", yaka: "kurk", eye: "#5a6a4a" }, lala: { hat: "selimi", cap: "#2f5a46", des: "nar", yaka: "kurk", skin: "#c9946e", trim: "#d8a83e" },
+  piyale: { hat: "mucevveze", cap: "#a8323c", des: "bulut", yaka: "dik", fur: null, skin: "#ecc2a0", eye: "#4a7aa0", trim: "#e8e0c8" }, kilicali: { hat: "kavuk", top: "#8a2430", des: "nokta", fur: null, skin: "#b07a52", trim: "#e3b54a", inner: "#e6d2a8", yara: true },
+  sinan: { hat: "mucevveze", cap: "#2a4a6a", des: "kaplan", yaka: "kakum", fur: "#efe8da", skin: "#d8a07a" }, ozdemir: { hat: "kavuk", top: "#2f4a72", des: "hilal", fur: null, skin: "#a8734c", trim: "#d9b25a", inner: "#efe0bc" },
+  siyavus: { hat: "selimi", cap: "#6a3a7a", des: "lale", yaka: "kurk", skin: "#ecc6a8", eye: "#5a7a3a" },
+  cigala: { hat: "mucevveze", cap: "#1f6a6a", des: "bulut", yaka: "dik", fur: null, skin: "#dca684", trim: "#e8d8a8" }, tiryaki: { hat: "kavuk", top: "#3f6a3a", des: "nokta", fur: null, skin: "#c08a62", inner: "#e2d0a6" },
+  kuyucu: { hat: "selimi", cap: "#8a2430", des: "kaplan", yaka: "kurk", skin: "#cf9a74", yara: true }, nasuh: { hat: "mucevveze", cap: "#a8323c", des: "nar", yaka: "kakum", fur: "#efe8da", skin: "#e4b592" },
+  halil: { hat: "kavuk", top: "#1f4a7a", des: "yaprak", fur: null, skin: "#d0986e" }, okuz: { hat: "selimi", cap: "#6a3a1c", yaka: "kurk", skin: "#b07c54" },
+};
+// sonradan yetişenler (Enderun, 1623 sonrası): adından türer, her seferinde aynı çıkar
+const kiyafet = id => KIYAFET[id] || (KIYAFET[id] = (h => { const s = (k, L) => L[(h >>> k) % L.length]; const H = s(1, ["selimi", "mucevveze", "kavuk", "kallavi"]), y = s(5, ["kurk", "dik", null, "kakum"]), r = s(9, ["#a8323c", "#2a4a6a", "#2f5a46", "#6a3a7a", "#8a5a1c"]);
+  return { hat: H, cap: r, top: r, des: s(12, ["nar", "bulut", "kaplan", "lale", "yaprak", "hilal", "nokta"]), ...(y === "kurk" ? { yaka: y } : y === "kakum" ? { yaka: y, fur: "#efe8da" } : { yaka: y || undefined, fur: null }), skin: s(16, ["#ecc4a2", "#dcae8c", "#cf9a74", "#b98258", "#e2b492"]), eye: s(19, ["#4a2c18", "#3a2212", "#5a7a3a", "#4a7aa0", "#6a4a22"]) }; })([...id].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)));
 // sorguç yalnız hanedanındır: görünüşünde açıkça yazmayan kimsenin sarığına konmaz
-export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : { ...b, plume: null }; };
+export const PASHA_LOOK = id => { const b = bakis(id); return b.plume ? b : giydir(id, { ...b, plume: null }); };
 const bakis = id => {
   if (EXTRA_LOOKS[id]) return EXTRA_LOOKS[id];
   const d = PASHAS[id];
@@ -75,18 +90,18 @@ const bakis = id => {
   if (id === "sultan") return { full: true, age: 30, beard: "#4a2a16", beardLen: 0.55, mustache: true, hat: "kavuk", top: "#f4ede0", robe: "#7a1f2b", trim: "#e8c27a", fur: "#e8e0d0", plume: true, skin: "#ecc4a2", inner: "#f0e4c8" };
   if (id === "murad") return { full: true, age: 28, skin: "#ebc2a0", robe: "#2c4f7c", trim: "#e3c06a", inner: "#efe4cc", hat: "kavuk", top: "#7a1f2b", plume: true, beard: "#8a4a22", beardLen: 0.5, fur: "#5a3a22" };
   if (id === "sultanMurad") return { full: true, age: 28, skin: "#ebc2a0", robe: "#7a1f2b", trim: "#e8c27a", inner: "#efe4cc", hat: "kavuk", top: "#f4ede0", plume: true, beard: "#8a4a22", beardLen: 0.55, fur: "#e8e0d0" };
-  if (id === "kementci") return { full: true, age: 30, skin: "#b9805a", robe: "#2a2420", trim: "#5a4a3a", inner: "#4a3a2a", hat: "kulah", cap: "#7a1a1a", mustache: true, beard: "#1a1410", beardLen: 0.2 };
+  if (id === "kementci") return { full: true, age: 30, skin: "#b9805a", robe: "#2a2420", trim: "#5a4a3a", inner: "#4a3a2a", hat: "kulah", cap: "#5a1a1c", hh: 0.86, wrap: false, mustache: true, beard: "#1a1410", beardLen: 0.2 };
   if (id === "dervis") return { full: true, age: 40, skin: "#c99a74", robe: "#6a5a44", trim: "#8a7a5a", inner: "#d8ccb0", hat: "takke", cap: "#efe6d0", beard: "#2a1a10", beardLen: 0.9 };
-  if (id === "bostanci") return { full: true, age: 45, skin: "#c48a62", robe: "#5a4630", trim: "#8a6a3a", inner: "#e0d4b8", hat: "kulah", cap: "#a8282a", beard: "#3a2a1a", beardLen: 0.4, mustache: true };
+  if (id === "bostanci") return { full: true, age: 45, skin: "#c48a62", robe: "#5a4630", trim: "#8a6a3a", inner: "#e0d4b8", hat: "barata", cap: "#a8282a", beard: "#3a2a1a", beardLen: 0.4, mustache: true };
   if (id === "hekim") return { full: true, age: 55, skin: "#d6a684", robe: "#24325a", trim: "#c9a24a", inner: "#e8e0cc", hat: "orfi", beard: "#cfcac0", beardLen: 0.9 };
   if (id === "valide") return { full: true, age: 50, woman: true, skin: "#ecc9ad", hair: "#5a2a1a", robe: "#9a2f45", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#7a1f3a", veil: true, pearls: true };
-  if (id === "elci") return { full: true, age: 38, skin: "#e8c4a8", robe: "#2a2a2a", trim: "#c9c9c9", inner: "#efe4cc", hat: "takke", cap: "#1a1a1a", beard: "#6a4a2a", beardLen: 0.3, mustache: true };
+  if (id === "elci") return { full: true, age: 38, skin: "#e8c4a8", robe: "#2a2a2a", trim: "#c9c9c9", inner: "#efe4cc", hat: "frenk", cap: "#1f1b22", beard: "#6a4a2a", beardLen: 0.3, mustache: true };
   if (id === "ferhad") return { full: true, age: 47, skin: "#c99064", robe: "#6e2a1a", trim: "#c9a24a", inner: "#e0d0b0", hat: "kavuk", top: "#6e2a1a", mustache: true, beard: "#5a5048", beardLen: 0.35 };
   if (id === "yoruk") return { full: true, age: 52, skin: "#b9805a", robe: "#7a3a22", trim: "#d8b060", inner: "#e6d2a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#d8d0c4", beardLen: 0.6 };
   if (id === "yahya") return { full: true, age: 26, skin: "#e0b896", robe: "#4a4a5a", trim: "#9a9a8a", inner: "#ece2cc", hat: "takke", cap: "#efe6d0", beard: "#4a2a16", beardLen: 0.15 };
-  if (id === "hasoda") return { full: true, age: 40, skin: "#d2a07a", robe: "#3a5a3a", trim: "#d8b060", inner: "#ece0c4", hat: "kulah", cap: "#f4ede0", mustache: true, beard: "#3a2a1a", beardLen: 0.3 };
-  if (id === "yeniceri") return { full: true, age: 35, skin: "#c98e68", robe: "#2a4a7a", trim: "#c9a24a", inner: "#d8c8a8", hat: "kulah", cap: "#efe6d0", mustache: true, beard: "#2a1a10", beardLen: 0.1 };
-  return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? d.look : {}) };
+  if (id === "hasoda") return { full: true, age: 40, skin: "#d2a07a", robe: "#3a5a3a", trim: "#d8b060", inner: "#ece0c4", hat: "kulah", cap: "#c79a3a", hh: 0.9, mustache: true, beard: "#3a2a1a", beardLen: 0.3 };
+  if (id === "yeniceri") return { full: true, age: 35, skin: "#c98e68", robe: "#2a4a7a", trim: "#c9a24a", inner: "#d8c8a8", hat: "bork", mustache: true, beard: "#2a1a10", beardLen: 0.1 };
+  return { full: true, age: d ? 1566 - d.born + 10 : 50, skin: "#dcae8c", trim: "#e3c06a", inner: "#efe4cc", ...(d ? { ...d.look, ...kiyafet(id) } : {}) };
 };
 export const WHO_NAME = { sultanMurad: _t("Sultan Murad"), kementci: _t("Dilsiz cellat"), hasoda: _t("Has odabaşı"), sultan: _t("Padişah"), murad: _t("Şehzade Murad"), dervis: _t("Derviş"), bostanci: _t("Bostancıbaşı"), hekim: _t("Hekimbaşı"), valide: _t("Valide Sultan"), elci: _t("Elçi"), yeniceri: _t("Yeniçeri ağası"), ferhad: _t("Ferhad Ağa"), yahya: _t("Kâtip Yahya"), yoruk: _t("Yörük beyi") };
 export const whoName = (g, id) => (g.court && g.court.p[id] && PASHAS[id]) ? PASHAS[id].short : (WHO_NAME[id] || id);

@@ -1,11 +1,17 @@
 // Burada kim var? Resimde görünen kişi, menüde konuşulabilen kişi ve metin aynı kurala bakar.
 // Herkes günlük programına (config.js, sch) ve yerinin saatlerine göre gelir gider; ★ ile bekleyen de resimde durur.
 // Padişahlıkta kural işlemez (kimVar null döner): resimler eski düzeniyle çizilir.
+import { nobetci, tezgah } from "./sehzadeavlu.js";
+import { avluOn } from "./avlugun.js";
+import { sira } from "./yersoz.js";
+import { golge, golgelik } from "./sehzadebahce.js";
+import { ferhadCiz, baliCiz } from "./sehzadetalim.js";
 import { _t } from "./i18n.js";
 import { S, hooks, mod, dayIndex, tahtta } from "./state.js";
 import { weekdayNo } from "./util.js";
 import { placeAt, placeNow, freeAt, isKnown } from "./sim.js";
-import { H, PARTS } from "./flat.js";
+import { H } from "./flat.js";
+import { acikRahle } from "./sehzadekitap.js";
 import { SAHNE } from "./life.js";
 import { speaker } from "./face.js";
 import { kisi } from "./hareket.js";
@@ -19,7 +25,7 @@ const bak = {}, kk = id => bak[id] ||= kisi(LOOKS[id], id);   // portredeki kıy
 // Bir olay ya da hikâye için bekleyenler: (yer, dk) => ["kişi", …] (events.js ekler)
 hooks.bekleyen = hooks.bekleyen || [];
 
-const ZATEN = { baba: ["baba", "katip"], kutuphane: ["abdi"], avlu: ["muhafiz"] };   // kendi yerinde zaten çizilen
+const ZATEN = { baba: ["baba", "katip"], kutuphane: ["abdi"], avlu: ["muhafiz"], ahir: ["seyis"] };   // kendi yerinde zaten çizilen
 export function kimVar(yer, m = mod()) {
   if (!S || !S.w || !S.w.counters || tahtta()) return null;
   const da = id => placeAt(id, m) === yer, k = { bekleyen: [] };
@@ -31,7 +37,7 @@ export function kimVar(yer, m = mod()) {
   } else if (yer === "talim") { k.ferhad = da("ferhad"); k.bali = ic(m, 420, 1080); }
   else if (yer === "ahir") { k.acik = ic(m, 360, 1140); k.ferhad = da("ferhad"); }
   else if (yer === "kutuphane") { k.acik = ic(m, 480, 1080); k.hoca = da("hoca"); }
-  else if (yer === "anne") { k.kethuda = ic(m, 480, 1140); k.baba = da("baba"); }
+  else if (yer === "anne") { k.anne = freeAt("anne", m, "anne"); k.kethuda = ic(m, 480, 1140); k.baba = da("baba"); }
   else if (yer === "baba") { k.acik = ic(m, 360, 1260); k.yahya = ic(m, 480, 1080); }
   else if (yer === "avlu") { k.acik = ic(m, 390, 1170); k.omer = ic(m, 480, 1080); }   // kapı açıkken yol kalabalık; kapanınca iki nöbetçi ve ateş
   else if (yer === "mutfak") k.acik = ic(m, 300, 1260);
@@ -64,33 +70,27 @@ const MECLIS_TALK = [
   [_t("O keklik nasıl da kaçtı!"), _t("Siz gülünce ürktü, devletlüm.")],
   [_t("Bursa'dan yeni bir divan geldi."), _t("Akşam mecliste okuruz.")],
 ];
-// gölgelik: iki direk üstünde kırmızı kumaş, altın saçak; altında halı, baban ve iki musahibi
+// gölgelik (sehzadebahce.js) havuzun ardında; altında baban ve iki musahibi, önlerinde şerbet tepsisi
 function meclis(c) {
-  const { ctx, t } = c, sp = SAHNE.kim ? -1 : speaker(t, 2.3), d = Math.sin(t * 0.9) * 2;
-  poly(ctx, "#5a1420", [[470, 488], [730, 488], [758, 516], [442, 516]], "#c9a24a"); poly(ctx, "#8a2a34", [[482, 492], [718, 492], [740, 511], [460, 511]], "#e8c27a");
-  for (const x of [482, 718]) { R(ctx, "#6a4426", x - 3, 366, 6, 130, "#3a2414"); E(ctx, "#e8c27a", x, 362, 4, 6); }
-  poly(ctx, "#8a1f2b", [[498, 352], [702, 352], [736, 384 + d], [464, 384 + d]], "#4a1018");
-  for (let i = 1; i < 8; i++) { ctx.strokeStyle = i % 2 ? "rgba(232,194,122,.75)" : "rgba(60,8,16,.5)"; ctx.lineWidth = i % 2 ? 3 : 2; ctx.beginPath(); ctx.moveTo(498 + i * 25.5, 352); ctx.lineTo(464 + i * 34, 384 + d); ctx.stroke(); }
-  for (let i = 0; i < 16; i++) { const x = 472.5 + i * 17; ctx.fillStyle = i % 2 ? "#e8c27a" : "#8a1f2b"; ctx.beginPath(); ctx.moveTo(x - 8.5, 384 + d); ctx.lineTo(x + 8.5, 384 + d); ctx.quadraticCurveTo(x + 7, 397 + d + Math.sin(t * 1.6 + i) * 1.4, x, 399 + d); ctx.quadraticCurveTo(x - 7, 397 + d, x - 8.5, 384 + d); ctx.fill(); }
-  seated(ctx, 520, 503, 84, { robe: "#2f5a4a", trim: "#c9a24a", hat: "sarik", beard: "#5a4030", beardLen: 0.9, t, pose: "talk", dir: 1, seed: 5, cushion: "#c9862e", say: sp === 0 });
-  seated(ctx, 680, 503, 84, { robe: "#34466e", trim: "#c9a24a", hat: "kavuk", rank: "aga", beard: "#2a1a12", beardLen: 0.5, t, pose: "talk", dir: -1, seed: 8, cushion: "#c9862e", say: sp === 1 });
-  seated(ctx, 600, 500, 98, { ...kk("baba"), kim: "baba", rank: "padisah", t, dir: 0, seed: 2.6, cushion: "#2f5a4a" });
-  E(ctx, "#8a6a2a", 600, 509, 25, 5); E(ctx, "#d8b45a", 600, 507.5, 22, 4); for (const x of [590, 600, 610]) { R(ctx, "#c8384a", x - 2, 500, 4, 6); }
-  c.talk.push([MECLIS_TALK, [520, 418], [680, 418], 2.3]);
+  const { ctx, t } = c, sp = SAHNE.kim ? -1 : speaker(t, 2.3); golgelik(c, false);
+  seated(ctx, 512, 489, 89, { robe: "#2f5a4a", trim: "#c9a24a", hat: "sarik", beard: "#5a4030", beardLen: 0.9, t, pose: "talk", dir: 1, seed: 5, cushion: "#c9862e", say: sp === 0 });
+  seated(ctx, 688, 489, 89, { robe: "#34466e", trim: "#c9a24a", hat: "kavuk", rank: "aga", beard: "#2a1a12", beardLen: 0.5, t, pose: "talk", dir: -1, seed: 8, cushion: "#c9862e", say: sp === 1 });
+  seated(ctx, 600, 483, 95, { ...kk("baba"), kim: "baba", rank: "padisah", t, dir: 0, seed: 2.6, cushion: "#2f5a4a" }); golgelik(c, true);
+  c.talk.push([MECLIS_TALK, [512, 398], [688, 398], 2.3]);
 }
 const onde = { armTo: [0.035, -0.525], backTo: [-0.01, -0.535] };   // el pençe divan: iki el önde kavuşur
 // Bahçenin arka sırası: nar ağaçlarının dibindekiler ve gölgelik; havuzdan ve gelip geçenlerden önce çizilir
 function agacAlti(c, k) {
     const { ctx, t } = c;
     // öğle: bahçıvan nar ağacının gölgesinde çıkınını açmış
-    if (k.bostanci === "yemek") { seated(ctx, 912, 446, 92, { ...kk("bostanci"), kim: "bostanci", t, dir: -1, seed: 3, cushion: false }); poly(ctx, "#e8dcc0", [[846, 446], [884, 446], [890, 455], [840, 455]], "#b8a47a"); E(ctx, "#c98a4a", 858, 446, 9, 5); E(ctx, "#f6f0dc", 873, 447, 5, 3); E(ctx, "#a8602a", 834, 442, 7, 9); R(ctx, "#a8602a", 831, 429, 6, 7); }
-    if (k.bostanci === "siginmis") person(ctx, 912, 446, 112, { ...kk("bostanci"), ...onde, kim: "bostanci", act: "stand", t, dir: -1, seed: 3 });
-    if (k.ali === "siginmis") person(ctx, 984, 448, 96, { ...kk("ali"), kim: "ali", act: "stand", t, dir: -1, seed: 6 });
-    if (k.ali === "bekliyor") person(ctx, 214, 446, 98, { ...kk("ali"), ...onde, kim: "ali", act: "stand", t, dir: 1, seed: 6, scan: true });
+    if (k.bostanci === "yemek") { golge(ctx, 992, 477, 62, 9); seated(ctx, 1012, 474, 86, { ...kk("bostanci"), kim: "bostanci", t, dir: -1, seed: 3, cushion: false }); poly(ctx, "#e8dcc0", [[942, 472], [984, 472], [980, 484], [932, 484]], "#b8a47a"); for (const y of [474.5, 480.5]) R(ctx, "rgba(168,58,46,.5)", 939, y, 43, 1.4); E(ctx, "#b87838", 956, 475, 10, 5.4); E(ctx, "#d89a52", 954, 473.6, 7, 3.2); E(ctx, "#fbf6e4", 971, 477, 5.4, 3.2); E(ctx, "#a8562a", 925, 474, 7.4, 9); E(ctx, "#c47a48", 922.6, 472, 3, 5); R(ctx, "#a8562a", 922, 460, 6, 7); }
+    if (k.bostanci === "siginmis") person(ctx, 998, 474, 103, { ...kk("bostanci"), ...onde, kim: "bostanci", act: "stand", t, dir: -1, seed: 3 });
+    if (k.ali === "siginmis") person(ctx, 1052, 478, 94, { ...kk("ali"), kim: "ali", act: "stand", t, dir: -1, seed: 6 });
+    if (k.ali === "bekliyor") person(ctx, 1106, 490, 93, { ...kk("ali"), ...onde, kim: "ali", act: "stand", t, dir: -1, seed: 6, scan: true });
     // borcu yüzünden ağlayan çırak: ağacın dibine çökmüş, yüzü avuçlarında
     if (k.ali === "agliyor") {
-      ctx.save(); ctx.translate(214, 446); ctx.rotate(0.05 + Math.sin(t * 5.2) * 0.008); person(ctx, 0, 0, 98, { ...kk("ali"), kim: "ali", act: "stand", agla: true, t, dir: 1, seed: 6, look: 0 }); ctx.restore();
-      if (SAHNE.kim !== "ali" && !SAHNE.bos) for (const s of [-1, 1]) { const q = (t * 0.6 + (s > 0 ? 0.5 : 0)) % 1; E(ctx, `rgba(120,190,230,${0.95 * (1 - q)})`, 218.6 + s * 4.6, 366 + q * 13, 1.3, 2.1); }
+      ctx.save(); ctx.translate(1106, 490); ctx.rotate(0.05 + Math.sin(t * 5.2) * 0.008); person(ctx, 0, 0, 94, { ...kk("ali"), kim: "ali", act: "stand", agla: true, t, dir: 1, seed: 6, look: 0 }); ctx.restore();
+      if (SAHNE.kim !== "ali" && !SAHNE.bos) for (const s of [-1, 1]) { const q = (t * 0.6 + (s > 0 ? 0.5 : 0)) % 1; E(ctx, `rgba(120,190,230,${0.95 * (1 - q)})`, 1110.4 + s * 4.4, 413 + q * 13, 1.3, 2.1); }
     }
   beklet(c, k, "bahce", 0);
 }
@@ -99,52 +99,36 @@ const CIZ = {
     const { ctx, t } = c;
     // kar: bahçıvan kürekle yolu açar, kar kenarda birikir
     if (k.bostanci === "kar") {
-      const q = Math.sin(t * 1.5), x = 500 + q * 10; E(ctx, "#f4f8fb", 424, 772, 44, 15); E(ctx, "#e6eef4", 398, 766, 28, 12);
-      person(ctx, x, 774, 140, { ...kk("bostanci"), kim: "bostanci", act: "stand", t, dir: -1, seed: 3, armTo: [0.24, -0.42 + q * 0.02], backTo: [0.1, -0.55] });
-      if (SAHNE.kim !== "bostanci" && !SAHNE.bos) { ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 4, 774 - 90); ctx.lineTo(x - 52, 774 - 22); ctx.stroke(); poly(ctx, "#a8784a", [[x - 46, 744], [x - 62, 740], [x - 80, 768], [x - 62, 774]], "#5a3a20"); if (q < -0.2) for (let i = 0; i < 5; i++) E(ctx, "#ffffff", x - 76 - rnd(i) * 26, 752 - rnd(i + 4) * 26, 3, 3); }
+      const q = Math.sin(t * 1.5), h = 210, y = 728, x = 470 + q * 14; for (const [a, b, r] of [[330, 738, 74], [286, 730, 46], [372, 744, 40]]) { E(ctx, "rgba(120,140,170,.3)", a + 6, b + 6, r, r * 0.24); E(ctx, "#e8f0f5", a, b - r * 0.14, r, r * 0.34); E(ctx, "#ffffff", a - r * 0.1, b - r * 0.24, r * 0.74, r * 0.22); }
+      person(ctx, x, y, h, { ...kk("bostanci"), kim: "bostanci", act: "stand", t, dir: -1, seed: 3, armTo: [0.24, -0.42 + q * 0.02], backTo: [0.1, -0.55] });
+      if (SAHNE.kim !== "bostanci" && !SAHNE.bos) { ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 6, y - 134); ctx.lineTo(x - 82, y - 30); ctx.stroke(); poly(ctx, "#a8784a", [[x - 72, y - 46], [x - 96, y - 52], [x - 124, y - 8], [x - 96, y]], "#5a3a20"); E(ctx, "#ffffff", x - 104, y - 26, 20, 11); if (q < -0.2) for (let i = 0; i < 7; i++) E(ctx, "#ffffff", x - 118 - rnd(i) * 44, y - 34 - rnd(i + 4) * 40, 3.6, 3.6); }
     }
   },
   talim(c, k) {
-    const { ctx, t } = c; if (!c.awake) return;
-    if (k.ferhad) person(ctx, 446, 652, 182, { ...kk("ferhad"), kim: "ferhad", act: "stand", t, dir: 1, seed: 4, armTo: [0.075, -0.6], backTo: [-0.03, -0.585] });   // kollarını kavuşturmuş, güreşenleri değil kılıçları izler
-    if (k.bali) person(ctx, 926, 650, 176, { ...kk("bali"), kim: "bali", act: "stand", sword: true, t, dir: -1, seed: 9 });
+    if (!c.awake) return;
+    if (k.ferhad) ferhadCiz(c, kk("ferhad"));
+    if (k.bali) baliCiz(c, kk("bali"));
   },
-  ahir(c, k) { if (k.ferhad) person(c.ctx, 930, 790, 310, { ...kk("ferhad"), kim: "ferhad", act: "talk", t: c.t, dir: -1, seed: 4 }); },
   kutuphane(c, k) {
     if (!k.hoca) return; const { ctx, t } = c;
-    seated(ctx, 946, 700, 205, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); PARTS.rahle(ctx, 842, 706, 104);
+    seated(ctx, 980, 706, 234, { ...kk("hoca"), kim: "hoca", rank: "alim", t, pose: "read", dir: -1, seed: 1, cushion: "#2f5a4a" }); acikRahle(ctx, 866, 726, 138);
   },
-  anne(c, k) { if (k.kethuda) person(c.ctx, 962, 652, 292, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
+  anne(c, k) { if (k.kethuda) person(c.ctx, 966, 648, 256, { ...kk("kethuda"), ...onde, kim: "kethuda", act: "stand", t: c.t, dir: -1, seed: 5 }); },
   avlu(c, k) {
-    const { ctx, t } = c;
-    c.ben();
-    if (c.awake) for (const [x, d] of [[336, 1], [866, -1]]) {   // gündüz nöbeti: kemerin iki yanında
-      person(ctx, x, 748, 208, { act: "stand", kim: d > 0 ? "muhafiz" : undefined, t: t + x, dir: d, robe: "#24406e", hat: "bork", sash: "#c9a24a", beard: "#2a1a10", seed: x, armTo: [0.24, -0.62], scan: true });
-      if (d > 0 && (SAHNE.kim === "muhafiz" || SAHNE.bos) || SAHNE.bos) continue; const px = x + d * 50; R(ctx, "#5a3a20", px - 3, 522, 6, 228); poly(ctx, "#dfe4ea", [[px, 488], [px - 8, 524], [px + 8, 524]]);
-    }
-    if (k.omer) tezgah(c);
+    const g = sira(5); if (c.awake) for (const i of [0, 1]) nobetci(c, i, 0, g === 3);   // gündüz nöbeti: kapının iki yanında
+    if (c.awake) avluOn(c, g); c.ben();
+    if (k.omer) tezgah(c, kk("omer"));
   },
 };
-// Hacı Ömer'in sandıkları: yere serili kilim, iki açık sandık, top top kumaş
-function tezgah(c) {
-  const { ctx, t } = c;
-  poly(ctx, "#2f4a6e", [[128, 748], [386, 748], [406, 794], [108, 794]], "#c9a24a"); poly(ctx, "#8a2a34", [[142, 754], [372, 754], [388, 788], [126, 788]]);
-  for (const [x, a] of [[170, ["#7a1f2b", "#c9862e", "#2f5a4a"]], [344, ["#34466e", "#e8dcc0", "#7a2a5a"]]]) {
-    poly(ctx, "#6a4026", [[x - 38, 724], [x + 38, 724], [x + 32, 690], [x - 32, 690]], "#2a1408"); for (const q of [-18, 18]) R(ctx, "#c9a24a", x + q - 2, 691, 4, 33);   // açık kapak
-    a.forEach((r, i) => { ctx.fillStyle = r; ctx.beginPath(); ctx.ellipse(x - 21 + i * 21, 726, 13, 9, 0, Math.PI, Math.PI * 2); ctx.fill(); });
-    R(ctx, "#7a4a2a", x - 40, 726, 80, 40, "#2a1408"); R(ctx, "#c9a24a", x - 40, 742, 80, 4); R(ctx, "#c9a24a", x - 6, 738, 12, 12, "#6a4a1a");
-  }
-  seated(ctx, 257, 782, 172, { ...kk("omer"), kim: "omer", t, pose: "talk", dir: 1, seed: 7, cushion: "#2f5a4a" });
-}
 
 // Bekleyenlerin yeri: [x, y, boy, yön, "otur"]; gece avluda ateşin iki yanı
 const YER = {
-  bahce: [[306, 446, 92, 1, "otur"], [700, 470, 116, -1]],
-  avlu: [[480, 762, 200, 1], [748, 762, 200, -1]], avlu_gece: [[520, 768, 190, 1], [686, 768, 190, -1]],
-  kutuphane: [[268, 704, 262, 1]], anne: [[186, 660, 290, 1]], baba: [[968, 748, 310, -1]],
+  bahce: [[166, 449, 84, 1, "otur"], [334, 476, 104, 1]],   // çınarın altındaki kerevette oturan, yanında duran
+  avlu: [[470, 752, 212, 1], [736, 756, 214, -1]], avlu_gece: [[500, 744, 206, 1], [702, 748, 208, -1]],
+  kutuphane: [[318, 716, 296, 1]], anne: [[404, 652, 262, 1]], baba: [[968, 748, 310, -1]],
 };
 // SAHNE.bos: önde biri konuşurken arkadaki insanlar çizilmez ama gölgelik, sandıklar, rahle yerinde kalır
-hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet) return; if (!SAHNE.bos) agacAlti(c, k); if (k.baba) { c.ben(); meclis(c); } };
+hooks.kisiArka = (c, yer) => { const k = c.kv; if (yer !== "bahce" || !k || !k.bekleyen || c.o.quiet) return; if (!SAHNE.bos) agacAlti(c, k); if (k.baba) meclis(c); };
 hooks.kisiCiz = (c, yer) => {
   const k = c.kv; if (!k || !k.bekleyen || c.o.quiet) return;
   if (CIZ[yer]) CIZ[yer](c, k);
@@ -155,7 +139,7 @@ function beklet(c, k, yer, a = 0, b = a + 1) {
   k.bekleyen.slice(0, L.length).forEach((id, i) => {
     if (i < a || i >= b) return;
     const [x, y, s, d, otur] = L[i], g = LOOKS[id].age && LOOKS[id].age < 16 ? 0.84 : 1, o = { ...kk(id), kim: id, t: c.t + i, dir: d };
-    if (otur) { seated(c.ctx, x, y, s, { ...o, cushion: "#8a7a5a" }); if (id === "dervis" && SAHNE.kim !== id) { c.ctx.strokeStyle = "#6a4a2a"; c.ctx.lineWidth = 3; c.ctx.lineCap = "round"; c.ctx.beginPath(); c.ctx.moveTo(x - 30, y - 2); c.ctx.lineTo(x + 34, y - 34); c.ctx.stroke(); } }
+    if (otur) { seated(c.ctx, x, y, s, { ...o, cushion: "#8a7a5a" }); if (id === "dervis" && SAHNE.kim !== id) { c.ctx.strokeStyle = "#6a4a2a"; c.ctx.lineWidth = 3; c.ctx.lineCap = "round"; c.ctx.beginPath(); c.ctx.moveTo(x - 32, y - 3); c.ctx.lineTo(x + 36, y - 33); c.ctx.stroke(); } }
     else person(c.ctx, x, y, s * g, { ...o, act: "stand", scan: true });
   });
 }

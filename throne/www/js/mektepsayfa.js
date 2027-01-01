@@ -1,5 +1,6 @@
 // Enderun Mektebi (2.0): iç oğlanları avluda ders görür. Oğlanı tutup rahleye, talim direğine ya da gemi havuzuna bırakınca dersi değişir;
 // altın kapıya bırakınca Has Oda'ya girer, tuğlu kapıya bırakınca vezir çıkar. Başında yıldız parlayana dokunup aferin dersin. Kurallar enderun.js'te.
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -10,7 +11,7 @@ import { ensureEnd, enderunIhsanCost, aferinVar, enIyi, HUY } from "./enderun.js
 import { seasonOf } from "./mevsim.js";
 import { person, bubble } from "./life.js";
 import { drawTalker } from "./talker.js";
-import { kadirga2 } from "./sarayart.js";
+import { kadirga as kadirga2 } from "./gemi.js";
 import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
@@ -113,7 +114,7 @@ export function mektepCiz(cv, c, w, h, t, g, ac) {
   C.sort((a, b) => a.y - b.y).forEach(q => q.f()); for (const { p, x, y } of L) ad(c, p.nm, x, y + 11, { f: 10, on: U.sec === p.id, bg: p.has ? "rgba(140,90,16,.95)" : undefined });
   if (KF) kafileCiz(c, t, E, now);
   else if (!E.pupils.length) ad(c, (E.next > ai ? _t`Yeni oğlanlar ${E.next - ai} ay sonra` : _t("Yeni oğlanlar yolda")), 200, 262, { f: 13 });
-  else if (!U.ogr && !sur && L.length) { const q = L[0], T = p => YER[DERS[(DERS.indexOf(q.p.foc) + 1) % 3]], u = (t * 0.35) % 1, k = k01(u * 1.3), [tx, ty] = T(), x = q.x + (tx - q.x) * k, y = q.y - 20 + (ty - 10 - q.y + 20) * k - Math.sin(k * Math.PI) * 26; c.globalAlpha = Math.sin(u * Math.PI); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 3, y - 6]]); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
+  else if (!U.ogr && !sur && L.length) { const q = L[0], T = p => YER[DERS[(DERS.indexOf(q.p.foc) + 1) % 3]], u = (t * 0.35) % 1, k = k01(u * 1.3), [tx, ty] = T(), x = q.x + (tx - q.x) * k, y = q.y - 20 + (ty - 10 - q.y + 20) * k - Math.sin(k * Math.PI) * 26; c.globalAlpha = Math.sin(u * Math.PI); ipucuEl(c, x, y); oval(c, "rgba(255,230,150,.5)", x - 3, y - 7, 8); c.globalAlpha = 1; }
   if (s === "kis" && !az) for (let i = 0; i < 36; i++) { const u = (t * (0.07 + has(i) * 0.05) + has(i * 3)) % 1; oval(c, "rgba(255,255,255,.9)", (has(i * 5) * 430 + Math.sin(t + i) * 9 - u * 24 + 400) % 400, u * 300, 1 + has(i + 2) * 1.4); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, Z.x, Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.nd) { cv.dataset.nd = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; }, bul = (x, y) => { if (kafMi(U.m.g)) return null; let b = null, m = 30; for (const [id, [X, Y, z]] of Object.entries(U.yer)) { const d = Math.hypot((x - X) * 1.1, (y - (Y - z * 0.45)) * 0.7); if (d < m) { m = d; b = +id; } } return b; };

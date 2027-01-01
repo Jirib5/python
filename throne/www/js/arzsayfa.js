@@ -1,6 +1,7 @@
 // Arz Odası (2.7): dış ilişkiler sayfası. Pirinç çemberli yerküre elle döner; her devletin başkentinde bayrağı dikilidir.
 // Bayrağa dokun: küre onu önüne getirir. Tepsiden eşyayı bayrağa sürükle: hediye, ticaret, ittifak, casus, savaş ya da barış.
 // Altın ip ittifak, mavi ip ticaret, kızıl ip savaştır. Kurallar realm.js `diplo` içinde; bu dosya yalnız gösterir ve sorar.
+import { ipucuEl } from "./el.js";
 import { zemin as zeminBas } from "./katman.js";
 import { _t, isEN } from "./i18n.js";
 import { sozSure } from "./sozsure.js";
@@ -116,7 +117,7 @@ export function arzCiz(cv, c, w, h, t, g, ac) {
   c.restore(); c.drawImage(on(), 0, 0, W, H);
   // tepsi
   tepsi(g).forEach((k, i) => { const x = tx(g, i), kul = U.sec ? uygun(g, k, U.sec) : L.some(q => uygun(g, k, q)); if (sur && E.k === k) { c.strokeStyle = "rgba(255,226,140,.5)"; c.setLineDash([3, 3]); c.lineWidth = 1.4; c.beginPath(); c.arc(x, TY, 16, 0, TAU); c.stroke(); c.setLineDash([]); } else { if (kul) isik(c, x, TY, 25, "255,226,140", 0.3); c.globalAlpha = kul ? 1 : 0.42; mad(c, k, x, TY, 16.500); c.globalAlpha = 1; } const b = ESYA[k].b; ad(c, ESYA[k].ad() + (b ? " · " + b : ""), x, 290, { f: 10, bg: "rgba(26,6,10,.85)" }); });
-  if (!U.ogr && !E && L.length) { const k = U.sec || B[0] && B[0][0], n = k && nok(BAS[k]); if (n && n[2] > 0.1) { const u = (t * 0.3) % 1, q = k01(u * 1.35), x0 = tx(g, 0), x = x0 + (n[0] - x0) * q, y = TY + (n[1] - 10 - TY) * q; c.globalAlpha = Math.sin(u * Math.PI); mad(c, "gift", x, y - 8, 11); oval(c, "#fff6e0", x + 5, y + 8, 6, 7, -0.4); ciz(c, "#fff6e0", 5, [[x + 1, y + 5], [x - 2, y - 5]]); c.globalAlpha = 1; } }
+  if (!U.ogr && !E && L.length) { const k = U.sec || B[0] && B[0][0], n = k && nok(BAS[k]); if (n && n[2] > 0.1) { const u = (t * 0.3) % 1, q = k01(u * 1.35), x0 = tx(g, 0), x = x0 + (n[0] - x0) * q, y = TY + (n[1] - 10 - TY) * q; c.globalAlpha = Math.sin(u * Math.PI); mad(c, "gift", x, y - 8, 11); ipucuEl(c, x, y); c.globalAlpha = 1; } }
   if (sur) { mad(c, E.k, E.x, E.y - 12, 19); if (hd) ad(c, uygun(g, E.k, hd) ? COUNTRIES[hd].short : _t("Olmaz"), E.x, E.y - 42, { f: 12, on: uygun(g, E.k, hd), r: uygun(g, E.k, hd) ? "#fff0d0" : "#ff9a86" }); }
   const Z = U.soz; if (Z) { const u = now - Z.t; if (u > Z.n) U.soz = null; else bubble(c, clamp(Z.x, U.m.sol + 96, U.m.sag - 96), Math.max(-oy / o + 40, Z.y), Z.s, Math.min(1, u / 160, (Z.n - u) / 300), 12.5); } c.restore();
   if (!cv.dataset.az) { cv.dataset.az = 1; const q = e => { const r = cv.getBoundingClientRect(), m = U.m; return [(e.clientX - r.left - m.ox) / m.s, (e.clientY - r.top - m.oy) / m.s]; };

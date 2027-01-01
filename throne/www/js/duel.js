@@ -4,7 +4,6 @@ import { _t } from "./i18n.js";
 import { birakilir } from "./birak.js";
 import { R } from "./state.js";
 import { paint } from "./art.js";
-import { drawTraining } from "./art2.js";
 import { drawFlat } from "./flat.js";
 import { kol, kapsul, kumas } from "./insan.js";
 import { drawSarik } from "./sarik.js";
@@ -80,7 +79,7 @@ export function swordDuel(cv, { skill = 10, courage = 10, endurance = 10, m = 72
         const dt = now - t0, u = Math.min(w, h);
         ctx.save();
         if (shake > 0) { ctx.translate((Math.random() - 0.5) * 14 * shake, (Math.random() - 0.5) * 10 * shake); shake = Math.max(0, shake - 0.06); }
-        if (!drawFlat(ctx, w, h, m, "talim", { quiet: true, noTalk: true })) drawTraining(ctx, w, h, m, { noTargets: true });
+        drawFlat(ctx, w, h, m, "talim", { quiet: true, noTalk: true });
         // zemin gölgesi ve toz
         ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.86, u * 0.16, u * 0.035, 0, 0, Math.PI * 2); ctx.fill();
 

@@ -249,7 +249,8 @@ export async function sleep(minutes) {
   R.sleepWoke = false;
   const first = Math.min(10, minutes);
   await spend(first, first / 7.2);
-  if (!R.sleepWoke && minutes > first) await spend(minutes - first, Math.max(30, (minutes - first) / 9));
+  // rüya on dört saniye sürer (kapanan kapı, sönen mum görülsün); rüyasız gece ve kâbus dokuz
+  const uzun = R.dream && R.dream !== "kabus" && !tahtta(); if (!R.sleepWoke && minutes > first) await spend(minutes - first, Math.max(uzun ? 16 : 30, (minutes - first) / (uzun ? 14 : 9)));
   const slept = S.t - bedAt;
   setState("uyanik");
   let text = _t("Yatış ") + fmtTime(bedAt) + _t(", kalkış ") + fmtTime(S.t) + ": " + fmtDur(slept) + _t(" uyku.");

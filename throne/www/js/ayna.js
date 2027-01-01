@@ -12,11 +12,12 @@ import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
+import { aynaArt, aynaSon, aynaDuvar, aynaCerceve, aynaYansi } from "./geceart.js";
+import { kandil } from "./mimari.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
 const isik = (c, x, y, r, a, k = "255,190,96") => { if (!(r > 0) || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${k},${a})`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
-const kemer = (c, x, y0, y1, w) => { c.beginPath(); c.moveTo(x - w, y1); c.lineTo(x - w, y0 + w); c.quadraticCurveTo(x - w * 0.9, y0 + w * 0.2, x, y0); c.quadraticCurveTo(x + w * 0.9, y0 + w * 0.2, x + w, y0 + w); c.lineTo(x + w, y1); c.closePath(); };
 
 const K = () => S && S.w.ayna, SOZCUK = [() => _t("ARKANDA"), () => _t("KÜLHAN"), () => _t("ZEHİR")], SURE = [8, 7, 6];
 export function aynaVar() { if (!S || S.w.taht || S.p.state !== "uyanik" || dayIndex() < 4 || S.w.chapter >= 3) return false; const m = mod(); if (m < 930 || m > 1165) return false; const k = K(); return !k || k.bitti == null && k.son !== dayIndex(); }
@@ -76,20 +77,15 @@ export function aynaAc(n) {
   }
   // --- çizim
   let AR = null;
-  function arka(b) {   // yansımadaki hamam
-    if (AR && AR.w === b.mw && AR.h === b.mh) return AR.cv; const q = 1.5, cvs = document.createElement("canvas"); cvs.width = b.mw * q; cvs.height = b.mh * q; const c = cvs.getContext("2d"), w = b.mw, h = b.mh, m = Math.min(w, h); c.scale(q, q); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#10222c"); g.addColorStop(0.7, "#2a4a54"); g.addColorStop(1, "#14262e"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let y = 0; y < 12; y++) for (let x = -1; x < 14; x++) { const e = m * 0.13; c.fillStyle = `rgba(170,210,214,${0.02 + has(x * 5 + y * 17) * 0.05})`; c.fillRect(x * e + (y % 2) * e / 2 + 1, y * e * 0.62 + 1, e - 2, e * 0.62 - 2); }
-    for (const x of [0.17, 0.5, 0.83]) { kemer(c, x * w, h * 0.12, h * 0.86, m * 0.17); c.fillStyle = "#7c959a"; c.fill(); kemer(c, x * w, h * 0.155, h * 0.86, m * 0.142); const a = c.createLinearGradient(0, h * 0.15, 0, h * 0.86); a.addColorStop(0, "#04080c"); a.addColorStop(1, "#1c3038"); c.fillStyle = a; c.fill(); }
-    for (const x of [0.335, 0.665]) { c.fillStyle = "#93aaae"; c.fillRect(x * w - m * 0.026, h * 0.2, m * 0.052, h * 0.66); c.fillStyle = "#c8a85c"; c.fillRect(x * w - m * 0.042, h * 0.18, m * 0.084, h * 0.025); c.fillStyle = "#e8e0cc"; c.fillRect(x * w - m * 0.012, h * 0.36, m * 0.024, h * 0.05); isik(c, x * w, h * 0.34, m * 0.4, 0.55); oval(c, "#ffe6a0", x * w, h * 0.34, m * 0.011, m * 0.026); }
-    for (let i = 0; i < 9; i++) { const X = (0.1 + 0.1 * i) * w, Y = h * (0.045 + 0.025 * (i % 2)); isik(c, X, Y, m * 0.09, 0.4, "170,220,255"); oval(c, "#d8f0ff", X, Y, m * 0.014); }
-    c.fillStyle = "#20383f"; c.fillRect(0, h * 0.84, w, h * 0.16); isik(c, w * 0.5, h * 0.9, m * 0.5, 0.2, "160,210,220"); AR = { w, h, cv: cvs }; AR.w = b.mw; AR.h = b.mh; return cvs;
+  function arka(b, q) {   // bir kez boyananlar: yansımadaki hamam, mermer duvar, çerçeve
+    if (AR && AR.w === b.w && AR.h === b.h && AR.q === q) return AR; const tuval = (w, h, f) => { const k = document.createElement("canvas"); k.width = Math.ceil(w * q); k.height = Math.ceil(h * q); const g = k.getContext("2d"); g.scale(q, q); f(g); return k; }, pay = Math.min(b.mw, b.mh) * 0.17;
+    return AR = { w: b.w, h: b.h, q, pay, yansi: aynaYansi(Math.round(b.mw * q), Math.round(b.mh * q)), duvar: tuval(b.w, b.h, g => aynaDuvar(g, b)), cer: tuval(b.mw + pay * 2, b.mh + pay * 2, g => { g.translate(pay, pay); aynaCerceve(g, b.mw, b.mh); }) };
   }
   function ciz() {
-    const b = boy(), { w, h, mw, mh } = b, m = Math.min(mw, mh), c = cv.getContext("2d"), q = cv.width / w, t = O.t; c.setTransform(q, 0, 0, q, 0, 0); const bg = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.7); bg.addColorStop(0, "#2a4a50"); bg.addColorStop(1, "#060d11"); c.fillStyle = bg; c.fillRect(0, 0, w, h);
-    const e = Math.max(34, Math.min(w, h) * 0.13); for (let y = -1; y < h / e + 1; y++) for (let x = -1; x < w / e + 1; x++) { c.strokeStyle = "rgba(190,226,226,.09)"; c.lineWidth = 1.2; c.beginPath(); const X = x * e + (y % 2 ? e / 2 : 0), Y = y * e; c.moveTo(X, Y - e * 0.48); c.lineTo(X + e * 0.48, Y); c.lineTo(X, Y + e * 0.48); c.lineTo(X - e * 0.48, Y); c.closePath(); c.stroke(); }
+    const b = boy(), { w, h, mw, mh } = b, m = Math.min(mw, mh), c = cv.getContext("2d"), q = cv.width / w, t = O.t; c.setTransform(q, 0, 0, q, 0, 0); const A = arka(b, q); c.drawImage(A.duvar, 0, 0, w, h); if (w > h) for (const x of [0.075, 0.925]) kandil(c, x * w, h * 0.3, m * 0.062, t + x, 0);
     c.save(); if (O.sars && !az) c.translate(Math.sin(t * 90) * O.sars * 8, Math.cos(t * 77) * O.sars * 6); c.translate(b.x, b.y);
-    const f = m * 0.045; c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = 26; c.fillStyle = "#6a4416"; c.beginPath(); c.roundRect(-f * 1.4, -f * 1.4, mw + f * 2.8, mh + f * 2.8, m * 0.09); c.fill(); c.shadowBlur = 0; c.fillStyle = "#d8a848"; c.beginPath(); c.roundRect(-f * 1.15, -f * 1.15, mw + f * 2.3, mh + f * 2.3, m * 0.08); c.fill(); c.fillStyle = "#7a5018"; c.beginPath(); c.roundRect(-f * 0.4, -f * 0.4, mw + f * 0.8, mh + f * 0.8, m * 0.065); c.fill(); for (let i = 0; i <= 14; i++) for (const y of [-f * 0.78, mh + f * 0.78]) oval(c, i % 2 ? "#fff0b8" : "#8a1a24", m * 0.05 + (mw - m * 0.1) * i / 14, y, f * 0.2); for (let i = 0; i <= 10; i++) for (const x of [-f * 0.78, mw + f * 0.78]) oval(c, i % 2 ? "#8a1a24" : "#fff0b8", x, m * 0.05 + (mh - m * 0.1) * i / 10, f * 0.2);
-    c.beginPath(); c.roundRect(0, 0, mw, mh, m * 0.055); c.clip(); c.drawImage(arka(b), 0, 0, mw, mh);
+    c.drawImage(A.cer, -A.pay, -A.pay, mw + A.pay * 2, mh + A.pay * 2);
+    c.beginPath(); c.roundRect(0, 0, mw, mh, m * 0.055); c.clip(); c.drawImage(A.yansi, 0, 0, mw, mh);
     const G = O.G; if (G) { const u = G.kac ? 1 : k01(G.u || 0), ka = G.kac ? 1 - k01((t - G.kac - 0.35) / 0.6) : 1, s = m * lerp(0.34, 0.72, u * u); c.globalAlpha = ka; maskeli(c, G.x * mw + (G.kac ? (G.x < 0.5 ? -1 : 1) * (1 - ka) * mw * 0.3 : 0), G.y * mh + s * 0.75, s, t, 0.5 + u * 0.5); c.globalAlpha = 1; }
     const dn = O.evre === "don" || n === 2 && O.evre === "bitti"; if (dn) { const u = k01((t - O.td - 0.5) / 0.9), kc = O.evre === "bitti" ? k01((t - O.tb) / 0.6) : 0; c.globalAlpha = u * (1 - kc); if (kc < 1) maskeli(c, mw * (0.66 + kc * 0.2), mh * 0.98, m * 0.98, t, 1 - kc); c.globalAlpha = 1; if (kc > 0) { const z = m * 0.98; c.save(); c.translate(mw * lerp(0.66, 0.6, kc), lerp(mh * 0.98 - z * 0.73, mh * 0.52, kc)); c.rotate(kc * 0.35); c.beginPath(); c.ellipse(0, 0, z * 0.142, z * 0.205, 0, 0, TAU); c.clip(); maskeli(c, 0, z * 0.73, z, 0, 0); c.restore(); } }
     const ss = m * 0.78; drawTalker(c, mw * (dn ? 0.36 : 0.5), mh * 1.06, ss, "sen", { t, seed: 9, talk: 0, dir: dn ? 1 : -1, expr: O.G && !O.G.kac || dn || t - O.atl < 2 ? "saskin" : "supheli", exprT: 9 });
@@ -134,9 +130,7 @@ function sonu(k) {
   ] }));
 }
 const YUNUS = { full: true, skin: "#c98e68", robe: "#5a4634", trim: "#8a6a3a", inner: "#b8a888", hat: "takke", cap: "#4a3a30", age: 12, hair: "#1e1410" };
-function hamamArt(c, w, h) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0c1c24"); g.addColorStop(1, "#2c4a52"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (const x of [0.12, 0.5, 0.88]) { kemer(c, x * w, h * 0.06, h * 1.1, h * 0.3); c.fillStyle = "#5f7a80"; c.fill(); kemer(c, x * w, h * 0.13, h * 1.1, h * 0.24); c.fillStyle = "#081218"; c.fill(); } }
-function sonArt(c, w, h, t) { hamamArt(c, w, h); isik(c, w * 0.7, h * 0.5, h * 0.9, 0.5, "255,150,70"); drawTalker(c, w * 0.7, h * 1.08, h, "sen", { look: YUNUS, expr: "endiseli", exprT: 9, t, seed: 5, talk: 0, dir: -1 }); drawTalker(c, w * 0.26, h * 1.08, h, "sen", { expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); c.save(); c.beginPath(); c.rect(w * 0.4, h * 0.5, w * 0.2, h * 0.5); c.clip(); c.translate(w * 0.485, h * 1.32); c.rotate(0.2); maskeli(c, 0, 0, h * 0.7, 0, 0); c.restore(); }
-function cagriArt(c, w, h, t) { hamamArt(c, w, h); const u = 0.5 + 0.5 * Math.sin(t * 0.8); c.globalAlpha = 0.4 + 0.6 * u; maskeli(c, w * 0.5, h * 0.98, h * 0.8, t, u); c.globalAlpha = 1; c.fillStyle = `rgba(170,192,200,${0.42 - 0.2 * u})`; c.fillRect(0, 0, w, h); elIzi(c, w * 0.76, h * 0.46, h * 0.42, 0.9); for (let i = 0; i < 5; i++) isik(c, w * (0.1 + 0.2 * i) + Math.sin(t * 0.5 + i) * 14, h * 0.86, h * 0.5, 0.3, "214,234,238"); }
+const cagriArt = (c, w, h, t) => aynaArt(c, w, h, t, maskeli, elIzi, K() ? Math.min(2, K().n) : 0), sonArt = (c, w, h, t) => aynaSon(c, w, h, t, YUNUS);
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Buğulu ayna"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "hamam" && R.ayna) { R.ayna = 0; if (aynaVar()) sahneBos(sc, () => !aynaOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "hamam" || !aynaVar() ? null : { text: "★ " + (K() && K().n ? _t("Buğulu aynaya yine bak") : _t("Buğulanan aynayı sil")), fn: () => oyna(sc) });

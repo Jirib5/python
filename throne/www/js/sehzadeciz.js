@@ -10,51 +10,33 @@ export function yuzEn(Y, r, q) {
   const uc = q > 0.5 ? 1 + (Y.u - 0.36) * 1.5 * ((q - 0.5) / 0.5) ** 2 : 1;
   return r * Y.g * e * uc * (1 + Y.c * Math.exp(-(((q - 0.62) / 0.27) ** 2)) + Y.e * Math.exp(-(((q - 0.14) / 0.26) ** 2)));
 }
-export function kafa(c, x, y, r, ry, Y) {
-  c.beginPath(); const N = 26;
-  for (let i = 0; i <= N; i++) { const q = -Math.cos(Math.PI * i / N); i ? c.lineTo(x + yuzEn(Y, r, q), y + q * ry) : c.moveTo(x, y - ry); }
-  for (let i = N; i >= 0; i--) { const q = -Math.cos(Math.PI * i / N); c.lineTo(x - yuzEn(Y, r, q), y + q * ry); }
-  c.closePath();
-}
-
-// Kaş: iç ucu kalın, dışa doğru incelir. (x0, y0) iç uç, (x1, y1) dış uç
-export function kas(c, renk, x0, y0, x1, y1, w, yay) {
-  const mx = (x0 + x1) / 2 + (x1 - x0) * 0.1, my = (y0 + y1) / 2 - yay; c.fillStyle = renk; c.beginPath();
-  c.moveTo(x0, y0 - w * 0.5); c.quadraticCurveTo(mx, my - w * 0.62, x1, y1 - w * 0.1); c.quadraticCurveTo(mx, my + w * 0.42, x0, y0 + w * 0.5); c.quadraticCurveTo(x0 - Math.sign(x1 - x0) * w * 0.3, y0, x0, y0 - w * 0.5); c.closePath(); c.fill();
-}
-// Burun: (x, ey) gözlerin arası, y yüzün ortası
-export function burun(c, tur, x, y, ey, r, skin, lw) {
-  c.strokeStyle = dk(skin, 0.64); c.lineWidth = lw; c.beginPath();
-  if (tur === "kalkik") { c.moveTo(x + r * 0.01, ey + r * 0.14); c.quadraticCurveTo(x + r * 0.05, y + r * 0.16, x + r * 0.11, y + r * 0.22); c.quadraticCurveTo(x + r * 0.09, y + r * 0.31, x - r * 0.05, y + r * 0.29); c.stroke(); oval(c, "rgba(255,255,255,.3)", x + r * 0.035, y + r * 0.2, r * 0.03, r * 0.022); }
-  else if (tur === "genis") { c.moveTo(x - r * 0.03, ey + r * 0.02); c.quadraticCurveTo(x + r * 0.05, y + r * 0.1, x + r * 0.13, y + r * 0.24); c.quadraticCurveTo(x + r * 0.15, y + r * 0.35, x + r * 0.03, y + r * 0.35); c.quadraticCurveTo(x - r * 0.05, y + r * 0.38, x - r * 0.12, y + r * 0.32); c.stroke(); }
-  else if (tur === "kemer") { c.moveTo(x - r * 0.02, ey + r * 0.0); c.quadraticCurveTo(x + r * 0.11, ey + r * 0.13, x + r * 0.1, y + r * 0.18); c.quadraticCurveTo(x + r * 0.13, y + r * 0.36, x - r * 0.05, y + r * 0.34); c.stroke(); }
-  else { c.moveTo(x - r * 0.02, ey + r * 0.06); c.quadraticCurveTo(x + r * 0.07, y + r * 0.24, x + r * 0.075, y + r * 0.29); c.quadraticCurveTo(x + r * 0.03, y + r * 0.35, x - r * 0.05, y + r * 0.33); c.stroke(); }
-}
-// Yüzdeki izler: çil, kaştaki kılıç izi, al yanak
-export function izler(c, x, y, r, L, ey, ex) {
-  if (L.al) for (const k of [-1, 1]) oval(c, `rgba(226,104,88,${L.al})`, x + k * r * 0.56, y + r * 0.3, r * 0.2, r * 0.13);
-  if (L.cil) { c.fillStyle = "rgba(176,104,52,.5)"; for (const [a, b] of [[-0.42, 0.13], [-0.32, 0.2], [-0.52, 0.22], [-0.4, 0.29], [-0.24, 0.1], [0.42, 0.13], [0.32, 0.2], [0.52, 0.22], [0.4, 0.29], [0.24, 0.1], [-0.06, 0.08], [0.1, 0.06]]) { c.beginPath(); c.arc(x + a * r, y + b * r, Math.max(0.5, r * 0.019), 0, TAU); c.fill(); } }
-  if (L.yara) { const a = x - ex; c.strokeStyle = dk(L.skin, 1.16); c.lineWidth = r * 0.055; c.lineCap = "round"; c.beginPath(); c.moveTo(a - r * 0.02, ey - r * 0.42); c.lineTo(a - r * 0.1, ey - r * 0.16); c.stroke(); c.strokeStyle = dk(L.skin, 0.74); c.lineWidth = r * 0.018; c.beginPath(); c.moveTo(a + r * 0.015, ey - r * 0.42); c.lineTo(a - r * 0.065, ey - r * 0.16); c.moveTo(a - r * 0.15, ey + r * 0.2); c.lineTo(a - r * 0.18, ey + r * 0.32); c.stroke(); }
-}
 
 // ---------- yarım boy kaftanın yakası (talker.js bustBody). top: omuz hizası, sh: omuz genişliği
 export function caprast(c, s, sh, top, L, lw) {   // dik yakalı, önü kapalı kaftan: göğüste gümüş çapraz bağlar
-  const T = L.trim, D = dk(T, 0.6), ic = L.inner || "#efe3c8";
+  const T = L.trim, D = dk(T, 0.6);
   c.strokeStyle = "rgba(0,0,0,.34)"; c.lineWidth = lw * 1.2; c.beginPath(); c.moveTo(0, top + s * 0.03); c.lineTo(0, s * 0.02); c.stroke();
   c.lineCap = "round";
   for (let i = 0; i < 6; i++) { const y = top + s * (0.085 + i * 0.062), w = sh * (0.46 - i * 0.012); if (y > -s * 0.012) break;
     for (const [r, k] of [[D, s * 0.017], [T, s * 0.011]]) { c.strokeStyle = r; c.lineWidth = k; c.beginPath(); c.moveTo(-w, y); c.lineTo(w, y); c.stroke(); }
     for (const q of [-1, 1]) { c.strokeStyle = D; c.lineWidth = s * 0.004; c.fillStyle = T; c.beginPath(); c.moveTo(q * w, y - s * 0.012); c.lineTo(q * (w + s * 0.026), y); c.lineTo(q * w, y + s * 0.012); c.closePath(); c.fill(); c.stroke(); }
     oval(c, D, 0, y, s * 0.014, s * 0.014); oval(c, T, -s * 0.001, y - s * 0.0015, s * 0.0105, s * 0.0105); }
-  // boynu saran dik yaka; içinden entarinin ince kenarı görünür
-  c.fillStyle = ic; c.beginPath(); c.moveTo(-s * 0.056, top - s * 0.046); c.quadraticCurveTo(0, top - s * 0.018, s * 0.056, top - s * 0.046); c.lineTo(s * 0.05, top - s * 0.01); c.lineTo(-s * 0.05, top - s * 0.01); c.closePath(); c.fill();
-  c.fillStyle = dk(L.robe, 0.86); c.strokeStyle = dk(L.robe, 0.5); c.lineWidth = lw; c.beginPath(); c.moveTo(-s * 0.062, top - s * 0.034); c.quadraticCurveTo(-s * 0.03, top - s * 0.012, 0, top - s * 0.006); c.quadraticCurveTo(s * 0.03, top - s * 0.012, s * 0.062, top - s * 0.034); c.lineTo(s * 0.072, top + s * 0.014); c.quadraticCurveTo(0, top + s * 0.05, -s * 0.072, top + s * 0.014); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle = T; c.lineWidth = s * 0.007; c.beginPath(); c.moveTo(-s * 0.062, top - s * 0.032); c.quadraticCurveTo(-s * 0.03, top - s * 0.01, 0, top - s * 0.004); c.quadraticCurveTo(s * 0.03, top - s * 0.01, s * 0.062, top - s * 0.032); c.stroke();
+}
+// boynu saran dik yaka: boyundan sonra, baştan önce çizilir; boyun yakanın içinde kalır, çene üstüne gelir
+export function dikYaka(c, s, top, L, lw) {
+  const T = L.trim;
+  c.fillStyle = dk(L.robe, 0.86); c.strokeStyle = dk(L.robe, 0.5); c.lineWidth = lw; c.beginPath(); c.moveTo(-s * 0.071, top - s * 0.034); c.quadraticCurveTo(-s * 0.034, top - s * 0.004, 0, top + s * 0.002); c.quadraticCurveTo(s * 0.034, top - s * 0.004, s * 0.065, top - s * 0.034); c.lineTo(s * 0.072, top + s * 0.014); c.quadraticCurveTo(0, top + s * 0.05, -s * 0.072, top + s * 0.014); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = T; c.lineWidth = s * 0.007; c.beginPath(); c.moveTo(-s * 0.052, top - s * 0.016); c.quadraticCurveTo(-s * 0.03, top + s * 0.001, 0, top + s * 0.005); c.quadraticCurveTo(s * 0.03, top + s * 0.001, s * 0.05, top - s * 0.016); c.stroke();
 }
 // ---------- ayaktaki figürde aynı yakalar (life.js person). sh omuz, wy bel, ox kaftanın açık önü, gogus göğüs yolu
 export function figurYaka(c, s, o, { sh, wy, ox, gogus, lw }) {
   c.save(); gogus(); c.clip();
   if ((o.yaka === "kurk" || o.yaka === "kakum") && o.fur) { for (const k of [-1, 1]) { c.fillStyle = o.fur; c.beginPath(); c.moveTo(ox + k * s * 0.036, sh - s * 0.03); c.bezierCurveTo(ox + k * s * 0.088, sh - s * 0.01, ox + k * s * 0.082, sh + s * 0.1, ox + k * s * 0.058, wy + s * 0.03); c.lineTo(ox + k * s * 0.03, wy + s * 0.03); c.lineTo(ox + k * s * 0.04, sh); c.closePath(); c.fill(); c.strokeStyle = dk(o.fur, 0.6); c.lineWidth = lw * 0.8; c.stroke(); if (o.yaka === "kakum") for (let i = 0; i < 5; i++) oval(c, "#2a2228", ox + k * s * (i % 2 ? 0.05 : 0.064), sh + s * (0.025 + i * 0.055), s * 0.004, s * 0.0085); } }
+  else if (o.yaka === "cubbe") for (const k of [-1, 1]) {   // devrik yaka: astarın rengi görünür
+    c.fillStyle = o.astar || dk(o.robe, 1.3); c.strokeStyle = dk(o.robe, 0.5); c.lineWidth = lw * 0.8; c.beginPath(); c.moveTo(ox + k * s * 0.034, sh - s * 0.03); c.bezierCurveTo(ox + k * s * 0.09, sh - s * 0.012, ox + k * s * 0.088, sh + s * 0.09, ox + k * s * 0.05, wy + s * 0.03); c.lineTo(ox + k * s * 0.028, wy + s * 0.03); c.lineTo(ox + k * s * 0.04, sh); c.closePath(); c.fill(); c.stroke(); }
+  else if (o.yaka === "capraz") {   // çapraz kapanan mintan: boyunda gömlek üçgeni, kenar şeridi yandan beline iner
+    const T = o.trim || dk(o.robe, 1.35), ay = sh + s * 0.088; c.fillStyle = o.fill; c.fillRect(ox - s * 0.06, sh - s * 0.04, s * 0.12, wy - sh + s * 0.08); c.fillStyle = o.inner || "#e6dcc6"; c.beginPath(); c.moveTo(ox - s * 0.044, sh - s * 0.03); c.lineTo(ox - s * 0.006, ay); c.lineTo(ox + s * 0.044, sh - s * 0.03); c.closePath(); c.fill();
+    const yol = () => { c.beginPath(); c.moveTo(ox - s * 0.046, sh - s * 0.03); c.quadraticCurveTo(ox - s * 0.034, sh + s * 0.04, ox - s * 0.006, ay); c.moveTo(ox + s * 0.046, sh - s * 0.03); c.quadraticCurveTo(ox + s * 0.03, sh + s * 0.05, ox - s * 0.006, ay); c.quadraticCurveTo(ox - s * 0.034, sh + s * 0.18, ox - s * 0.07, wy + s * 0.03); };
+    yol(); c.strokeStyle = dk(o.robe, 0.55); c.lineWidth = Math.max(1.6, s * 0.018); c.stroke(); c.strokeStyle = T; c.lineWidth = Math.max(1, s * 0.011); c.stroke(); }
   else if (o.yaka === "dik") {
     const T = o.trim || "#cfd3dc"; c.fillStyle = o.fill; c.fillRect(ox - s * 0.05, sh - s * 0.04, s * 0.1, wy - sh + s * 0.08); c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = lw; c.beginPath(); c.moveTo(ox, sh); c.lineTo(ox, wy); c.stroke();
     for (let i = 0; i < 5; i++) { const y = sh + s * (0.045 + i * 0.052), w = s * (0.078 - i * 0.004); c.strokeStyle = dk(T, 0.62); c.lineWidth = Math.max(1.2, s * 0.013); c.beginPath(); c.moveTo(ox - w, y); c.lineTo(ox + w, y); c.stroke(); c.strokeStyle = T; c.lineWidth = Math.max(0.8, s * 0.008); c.stroke(); oval(c, T, ox, y, s * 0.009, s * 0.009); }

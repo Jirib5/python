@@ -6,7 +6,7 @@ import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, 
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
 import { growTrait, placeNow, availableNow, cagriSor } from "./sim.js";
-import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
+import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
@@ -77,8 +77,7 @@ import "./sehir.js";
 import "./mevsimart.js";
 import { dreamCaption } from "./dream.js";
 import { hitPlace, golgeMi } from "./map.js";
-import { drawCourtyard } from "./art2.js";
-import { acilisCiz } from "./acilisciz.js";
+import { acilisAc } from "./acilisciz.js";
 import { paint } from "./art.js";
 import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
@@ -99,7 +98,6 @@ import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
 import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
 import { tahtYeri } from "./tahtses.js";
-import { haritaAcik } from "./cihanharita.js";
 import "./ticker.js";
 import "./davet.js";
 import "./advisor.js";
@@ -112,7 +110,7 @@ import { grantSupporter } from "./shop.js";
 import { showIhsan, showNisan, ihsanDue } from "./rewards.js";
 import { throneRels, showThrone } from "./taht.js";
 import { realmSlotInfo, hasRealmSave } from "./realm.js";
-import { gerilimOn, kavgaUyum } from "./gerilim.js";
+import { gerilimOn, kavgaUyum, filmYukle } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
@@ -236,7 +234,7 @@ const ACTIONS = {
       + `</section>`
       + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
         + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Emperia Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
+      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
       + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
       + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
       + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
@@ -249,7 +247,7 @@ const ACTIONS = {
       + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
       + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
       + `<button type="button" class="b s danger" data-set="new">${_t("Yeni oyun")}</button></div></section>`;
-    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Emperia ${VERSION}</p></div>`;
+    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${VERSION}</p></div>`;
     modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
     $("modal").classList.add("setm");
   },
@@ -258,7 +256,7 @@ const ACTIONS = {
       { text: _t("Kopyala"), small: true, fn: () => { try { navigator.clipboard.writeText(olcumMetni()).then(() => toast(_t("Kopyalandı.")), () => {}); } catch (e) {} } }, { text: _t("Sil"), small: true, fn: () => { olcumSil(); toast(_t("Silindi.")); } }]);
   },
   about() {
-    modal("Emperia " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
+    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
   },
   save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -280,7 +278,7 @@ const ACTIONS = {
     const vote = myVote();
     const body = _t`<div class="pm">
       <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
-        <h2>${on ? _t("Premium açık") : _t("Emperia Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
+        <h2>${on ? _t("Premium açık") : _t("Empeira Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
       <div class="pm-grid">
         ${tile("»", _t("3× ve 5× hız"), _t("Saatin üstündeki düğmeyle"))}
         ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
@@ -477,7 +475,7 @@ function updateAmbient() {
   // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
   const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
   if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);
-  if (taht && TAHT.durum) return ambience(...tahtYeri(TAHT.durum, haritaAcik()));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
+  const td = taht && TAHT.durum; if (td) return ambience(...tahtYeri(td, td.harita));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
   if (!S) return ambience("");
   let di = 0; try { di = dayIndex(); } catch (e) { return; }
   if (ust) return ambience(ust[1], ust[2] || mod(), dateFor(di).mo, weatherOf(di).id, 1);
@@ -486,10 +484,9 @@ function updateAmbient() {
 }
 
 // ---------- başlık ekranı
-let titleBg = 0;
 function drawTitle() {
   if ($("title").hidden) return;
-  paint($("title-bg"), (ctx, w, h) => acilisCiz(ctx, w, h));
+  acilisAc($("title-bg"), () => !$("title").hidden);
 }
 function showTitle() {
   halSec();
@@ -628,7 +625,7 @@ document.addEventListener("click", e => {
 });
 hooks.dark = (o, done) => { R.hold = true; darkAnnounce(o, () => { R.hold = false; last = performance.now(); done && done(); }); };
 $("t-rcont").addEventListener("click", () => { sound("click"); $("title").hidden = true; R.hold = true; openRealm({ mode: "continue", onClose: showTitle }); });
-setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }), 0);
+setTimeout(() => tahtYukle().catch(() => { /* tahta çıkarken yeniden denenir */ }).then(filmYukle), 0);
 window.addEventListener("resize", drawTitle);
 // Telefon çevrilince açık sekmenin resimleri yeni boyda yeniden çizilir (eski boyda kalıp yassı görünüyordu)
 let cevZ = 0; window.addEventListener("resize", () => { clearTimeout(cevZ); cevZ = setTimeout(() => { if (!S || !$("title").hidden || tahtta() || R.scene) return; R.html[R.tab] = ""; render(); }, 180); });
@@ -641,7 +638,7 @@ if (window.ResizeObserver && document.getElementById("top")) new ResizeObserver(
 let sleepT0 = 0, sleepT = 0;
 function sleepFrame(now) {
   const ov = $("busyov");
-  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; if (hooks.uykuBitti) hooks.uykuBitti(); ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
+  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; if (hooks.uykuBitti) hooks.uykuBitti(); if (hooks.ruyaBosalt) hooks.ruyaBosalt(); ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
   if (!sleepT0) { sleepT0 = now; ov.classList.add("sleep"); }
   if (now - sleepT < 33) return; sleepT = now;
   const e = (now - sleepT0) / 1000;
