@@ -70,9 +70,14 @@ export function ruyaCiz(c, w, h) {
   else if (t > 1 && t < 4.6 && !D.p.length && !D.al && (D.id === "kabus" || muhurSay() < 2)) yazi(c, w, w / 2, h * 0.9, D.id === "kabus" ? _t("Işığı üstlerine tut!") : _t("Rüyana dokun"), u * 0.06, "#f8ecd2", Math.min(1, (t - 1) * 2, (4.6 - t) * 2)); c.restore();
 }
 // toplanan parçalarla mühür; ad: tam olunca okunan ad
+// tamamlanan mühürde okunur yazı: Sultan ve şehzadenin adı, altında küçük bir dal
+function muhurYazi(c, r) {
+  const ad = S.p.given || "Korkud", F = '"Cormorant Garamond", Georgia, serif'; c.textAlign = "center"; c.textBaseline = "middle"; let b = r * 0.56; c.font = `700 ${b}px ${F}`; b *= Math.min(1, r * 1.34 / c.measureText(ad).width);
+  for (const [d, renk] of [[r * 0.022, "rgba(255,248,206,.8)"], [0, "#5a3606"]]) { c.fillStyle = c.strokeStyle = renk; c.font = `700 ${r * 0.27}px ${F}`; c.fillText(_t("Sultan"), d, -r * 0.36 + d); c.font = `700 ${b}px ${F}`; c.fillText(ad, d, r * 0.06 + d); c.lineWidth = r * 0.035; c.beginPath(); c.moveTo(-r * 0.36 + d, r * 0.48 + d); c.quadraticCurveTo(d, r * 0.62 + d, r * 0.36 + d, r * 0.48 + d); c.stroke(); for (const k of [-0.22, 0, 0.22]) oval(c, renk, k * r + d, r * (0.5 + 0.04 * (1 - Math.abs(k) * 4)) + d, r * 0.045); }
+}
 function muhur(c, x, y, r, t, tam = 0) {
   const n = tam ? TAM : Math.min(TAM, muhurSay()); c.save(); c.translate(x, y); oval(c, "rgba(20,10,8,.55)", 0, 0, r * 1.05); for (let i = 0; i < TAM; i++) { const a = -Math.PI / 2 + i * TAU / TAM, b = a + TAU / TAM; if (i >= n) { c.strokeStyle = "rgba(255,230,160,.35)"; c.lineWidth = r * 0.03; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a, b); c.closePath(); c.stroke(); continue; } const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, "#fff0b0"); g.addColorStop(0.5, "#e0a830"); g.addColorStop(1, "#9a6a14"); c.fillStyle = g; c.strokeStyle = "#6a4408"; c.lineWidth = r * 0.03; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a, b); c.closePath(); c.fill(); if (!tam) c.stroke(); }
-  if (n === TAM) { c.strokeStyle = "#6a4408"; c.lineWidth = r * 0.05; c.beginPath(); c.arc(0, 0, r * 0.84, 0, TAU); c.stroke(); c.lineCap = "round"; c.lineWidth = r * 0.075; c.beginPath(); for (const k of [-0.22, 0, 0.22]) { c.moveTo(r * k, r * 0.2); c.lineTo(r * (k + 0.02), -r * 0.56); } c.moveTo(-r * 0.5, r * 0.3); c.bezierCurveTo(-r * 0.6, -r * 0.2, r * 0.3, -r * 0.2, r * 0.52, r * 0.24); c.moveTo(-r * 0.46, r * 0.34); c.quadraticCurveTo(0, r * 0.52, r * 0.56, r * 0.2); c.stroke(); } if (tam) isik(c, 0, 0, r * 1.7, 0.25 + 0.1 * Math.sin(t * 2), "255,224,140"); c.restore();
+  if (n === TAM) { c.strokeStyle = "#6a4408"; c.lineWidth = r * 0.05; c.beginPath(); c.arc(0, 0, r * 0.84, 0, TAU); c.stroke(); muhurYazi(c, r); } if (tam) isik(c, 0, 0, r * 1.7, 0.25 + 0.1 * Math.sin(t * 2), "255,224,140"); c.restore();
 }
 // dream.js uyanınca çağırır
 export function ruyaUyan() {

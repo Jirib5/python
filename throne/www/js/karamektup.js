@@ -15,6 +15,7 @@ import { k01, has, azHareket } from "./canli.js";
 import { TIMED, courtFx as fx } from "./court.js";
 import { masaOyunu, masa, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
 import { karaKapi } from "./geceart.js";
+import { imza, imzaCiz, murekkep } from "./imza.js";
 
 const TAU = Math.PI * 2, YAZI = '"Cormorant Garamond", Georgia, serif', ARA = [0, 2, 4, 6, 9];
 const K = () => S && S.w.kara;
@@ -118,21 +119,19 @@ const GOLGE = {
 };
 
 // ---------------------------------------------------------------- 5: yazının üstünden geç (tahtta da bu oynanır)
-const duz = Q => { const L = []; for (let i = 0; i < Q.length - 1; i++) { const a = Q[Math.max(0, i - 1)], b = Q[i], d = Q[i + 1], e = Q[Math.min(Q.length - 1, i + 2)]; for (let k = 0; k < 9; k++) { const u = k / 9, f = j => 0.5 * (2 * b[j] + (d[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * u * u + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * u ** 3); L.push([f(0), f(1)]); } } L.push(Q[Q.length - 1]); return L; };
-const TUGRA = [[[78, 118], [104, 138], [150, 142], [198, 132], [232, 108], [222, 92], [196, 104], [176, 124]], [[150, 122], [148, 74], [150, 22], [164, 34], [166, 108], [172, 60], [176, 18], [190, 32], [192, 100], [198, 56], [204, 24], [218, 40], [220, 92]], [[214, 88], [150, 62], [70, 54], [22, 84], [30, 128], [84, 154], [170, 158], [250, 134], [292, 92]]].map(duz);
-export function tugraCiz(c, x, y, s, r, kac = 99, w = 5) { c.save(); c.translate(x, y); c.scale(s, s); let n = 0; for (const Q of TUGRA) { const L = Q.slice(0, Math.max(0, Math.ceil((kac - n) * Q.length))); if (L.length > 1) ciz(c, r, w, L); n++; } c.restore(); }
+const AD = () => S && S.p && S.p.given || "Korkud", IMZA = () => imza(AD());   // adın üç çizgisi: baş harf, gerisi, kuyruk
 const EL = {
   kur(O) { const [w, h] = O.b, dik = h > w; O.s = dik ? 1.02 : 1.3; O.o = dik ? [20, 226] : [118, 76]; O.i ||= 0; O.k ||= 0; },
-  nok(O, i, k) { const p = TUGRA[i][k]; return [O.o[0] + p[0] * O.s, O.o[1] + p[1] * O.s]; },
+  nok(O, i, k) { const p = IMZA()[i][k]; return [O.o[0] + p[0] * O.s, O.o[1] + p[1] * O.s]; },
   ciz(c, O, t) {
     const [w, h] = O.b, dik = h > w; oda(c, w, h); mum(c, dik ? 44 : 40, dik ? 96 : 110, t); kagit(c, dik ? 12 : 84, dik ? 160 : 54, dik ? 336 : 472, dik ? 262 : 246); c.font = `italic 600 ${dik ? 17 : 19}px ${YAZI}`; c.textAlign = "center"; c.fillStyle = "rgba(74,44,24,.75)"; c.fillText(O.esya === "taht" ? _t("Bu gece uyuma.") : _t("Mart 1579, Topkapı"), dik ? 180 : 320, dik ? 196 : 82);
-    c.save(); c.setLineDash([2, 9]); TUGRA.forEach((Q, i) => ciz(c, i === O.i ? "rgba(120,60,20,.75)" : "rgba(120,60,20,.32)", 3.4, Q.map((_, k) => this.nok(O, i, k)))); c.restore();
-    for (let i = 0; i <= Math.min(O.i, 2); i++) { const L = TUGRA[i].slice(0, i < O.i ? 999 : O.k + 1).map((_, k) => this.nok(O, i, k)); if (L.length > 1) { ciz(c, "#1a0c08", 7.6, L); ciz(c, O.son && O.ok ? `rgba(255,${120 + Math.sin(t * 8) * 40},40,.95)` : "#6a2a12", 2.4, L); } }
+    c.save(); c.setLineDash([2, 9]); IMZA().forEach((Q, i) => ciz(c, i === O.i ? "rgba(120,60,20,.75)" : "rgba(120,60,20,.32)", 3.2, Q.map((_, k) => this.nok(O, i, k)))); c.restore();
+    for (let i = 0; i <= Math.min(O.i, 2); i++) { const L = IMZA()[i].slice(0, i < O.i ? 999 : O.k + 1).map((_, k) => this.nok(O, i, k)); murekkep(c, L, 8.4, "#1a0c08"); if (L.length > 1 && O.son && O.ok) ciz(c, `rgba(255,${120 + Math.sin(t * 8) * 40},40,.95)`, 2, L); }
     if (O.i < 3) { const [x, y] = this.nok(O, O.i, O.k), v = 0.5 + 0.5 * Math.sin(t * 5); c.strokeStyle = "#c8202a"; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 12 + v * 5, 0, TAU); c.stroke(); oval(c, "rgba(200,32,42,.35)", x, y, 9); const e = O.el || [x + 4, y - 4]; c.save(); c.translate(e[0], e[1]); c.rotate(0.7); cokgen(c, "#2a1408", [[0, 0], [-4, -16], [4, -16]]); kutu(c, "#c8923a", -4.5, -78, 9, 63, 3); kutu(c, "#ffdf9a", -2.5, -76, 2.6, 58, 1); c.restore(); }
   },
-  yuru(O, x, y) { O.el = [x, y]; if (O.i > 2) return; let n = 0; while (O.i < 3 && n++ < 14) { const [a, b] = this.nok(O, O.i, O.k); if (Math.hypot(a - x, b - y) > 24) break; O.k++; if (O.k % 9 === 0) sound("page"); if (O.k >= TUGRA[O.i].length - 1) { O.i++; O.k = 0; O.el = null; sound("chime"); titre("tik"); if (O.i > 2) O.bit(true); break; } } },
+  yuru(O, x, y) { O.el = [x, y]; if (O.i > 2) return; let n = 0; while (O.i < 3 && n++ < 14) { const [a, b] = this.nok(O, O.i, O.k); if (Math.hypot(a - x, b - y) > 23) break; O.k++; if (O.k % 9 === 0) sound("page"); if (O.k >= IMZA()[O.i].length - 1) { O.i++; O.k = 0; O.el = null; sound("chime"); titre("tik"); if (O.i > 2) O.bit(true); break; } } },
   bas(O, x, y) { O.bk = O.i; this.yuru(O, x, y); }, oyna(O, x, y) { if (O.bk !== O.i) return; this.yuru(O, x, y); }, birak(O) { O.el = null; },
-  ipucu(O) { return [this.nok(O, 0, 0), this.nok(O, 0, 24)]; },
+  ipucu(O) { return [this.nok(O, 0, 0), this.nok(O, 0, Math.min(18, IMZA()[0].length - 1))]; },
 };
 
 const OYN = [ISI, AYNA, KAFES, GOLGE, EL], BAS = [() => _t("Mumu kâğıdın altında gezdir"), () => _t("Aynayı yazının üstünde gezdir"), () => _t("Çarkı çevir, kelimeyi bul"), () => _t("Feneri gezdir, gölgeyi birleştir"), () => _t("İmzanın üstünden geç")];
@@ -140,7 +139,7 @@ const IYI = [() => _t("Yazı ortaya çıktı!"), () => _t("Kelime tamam!"), () =
 export const karaOyna = (n, o = {}) => masaOyunu(null, { tur: "kara", esya: o.taht ? "taht" : "", Y: OYN[n], bas: BAS[n](), iyi: o.taht ? _t("Mektup hazır") : IYI[n](), kotu: _t("Mum söndü."), cik: _t("Bırak"), sure: [55, 60, 75, 60, 60][n] });
 
 // ---------------------------------------------------------------- hikâye
-function sonArt(c, w, h, t) { c.fillStyle = "#1a0a0c"; c.fillRect(0, 0, w, h); c.save(); const s = Math.min(w / 380, h / 250); c.translate(w / 2 - 190 * s, h / 2 - 125 * s); c.scale(s, s); isik(c, 190, 120, 260, "255,170,70", 0.4); kagit(c, 26, 18, 328, 206); c.font = `italic 600 18px ${YAZI}`; c.textAlign = "center"; c.fillStyle = "#5a3a20"; c.fillText(_t("Mart 1579, Topkapı"), 190, 44); tugraCiz(c, 40, 48, 1, "#1a0c08", azHareket() ? 99 : Math.min(3, t * 1.1), 6); mum(c, 336, 172, t, 0.8); c.restore(); }
+function sonArt(c, w, h, t) { c.fillStyle = "#1a0a0c"; c.fillRect(0, 0, w, h); c.save(); const s = Math.min(w / 380, h / 250); c.translate(w / 2 - 190 * s, h / 2 - 125 * s); c.scale(s, s); isik(c, 190, 120, 260, "255,170,70", 0.4); kagit(c, 26, 18, 328, 206); c.font = `italic 600 18px ${YAZI}`; c.textAlign = "center"; c.fillStyle = "#5a3a20"; c.fillText(_t("Mart 1579, Topkapı"), 190, 44); imzaCiz(c, AD(), 58, 62, 264, 138, "#1a0c08", azHareket() ? 9 : Math.min(3, t * 1.1), 7.5); mum(c, 336, 172, t, 0.8); c.restore(); }
 const SOZ = [
   () => _t("Tek satır: \"Bu gece uyuma.\" Altında bir göz.\n\nKapıyı açtın. Koridor bomboş."),
   () => _t("Aynada tek kelime kaldı: GÖLGE.\n\nBiri seni uyarıyor. Adını yazmaya korkuyor."),
