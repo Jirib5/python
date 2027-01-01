@@ -162,7 +162,7 @@ export function ilkTopFilm(c, w, h, t, g) {
 
 // ============================================================ 3. Kapılar: darüşşifa, Yeni Odalar, harem
 const PZ = 16.5, PM = F.m(PZ), PY = F.P(0, 0, PZ)[1], PX = m => 600 + m * PM, KE = 1.5, KM = 2.9, KH = 4.4;
-const KTUR = { darussifa: { duvar: "#dccfae", kemer: ["#efe6cf", "#a8c0b4"], kanat: "#7a4c2a", pano: 1, yazi: ["#1f4a3a", "bab"] }, yeniodalar: { duvar: "#c2ae88", kemer: ["#efe4cc", "#a8483a"], kanat: "#5e3a20", pano: 0, yazi: ["#7a1f2b", "mulk"] }, harem: { duvar: "#e2d8c2", kemer: ["#f4eee0", "#3f7a8a"], kanat: "#6e3f22", pano: 2, yazi: ["#173a6a", "bab"] } };
+const KTUR = { darussifa: { duvar: "#dccfae", kemer: ["#efe6cf", "#a8c0b4"], kanat: "#7a4c2a", pano: 1, yazi: ["#1f4a3a", "sifa"] }, yeniodalar: { duvar: "#c2ae88", kemer: ["#efe4cc", "#a8483a"], kanat: "#5e3a20", pano: 0, yazi: ["#7a1f2b", "ocak"] }, harem: { duvar: "#e2d8c2", kemer: ["#f4eee0", "#3f7a8a"], kanat: "#6e3f22", pano: 2, yazi: ["#173a6a", "kapi"] } };
 const kapiYolu = c => kemerYol(c, PX(-KE), PX(KE), PY - KH * PM, PY - KM * PM, PY + 1);
 function kapiDuvari(c, s, id) {
   const kar = s === "kis", T = KTUR[id], y = PY, m = PM; gok(c, FW, y, mvs(s), { bulut: 4, toh: 3 });

@@ -39,7 +39,7 @@ export const ITEMS = [
   { id: "kalemlik", cat: "hediye", kind: "gift", name: _t("Sedef kakmalı kalem kutusu"), price: 60, fav: ["hoca"], taste: { hoca: 2, anne: 1 }, info: _t("Sedef işçiliği; bir âlimin masasına yakışır.") },
   { id: "bicak", cat: "hediye", kind: "gift", name: _t("Gümüş kabzalı bıçak"), price: 70, fav: ["ferhad"], taste: { ferhad: 2, anne: -1, hoca: -1 }, info: _t("Şam çeliğinden, gümüş kabzalı. Eski bir inanış vardır: bıçak hediye edilirse dostluğu keser.") },
   { id: "gulyagi", cat: "hediye", kind: "gift", name: _t("Edirne gül yağı"), price: 40, fav: ["anne"], taste: { anne: 2, hoca: 1, ferhad: -1 }, info: _t("Küçük bir billur şişede, ağır kokulu gül yağı.") },
-  { id: "hat_levha", cat: "hediye", kind: "gift", name: _t("Hat levhası"), price: 85, fav: ["hoca"], taste: { hoca: 2, anne: 1 }, info: _t("Bir hattat elinden, altın tezhipli bir besmele levhası.") },
+  { id: "hat_levha", cat: "hediye", kind: "gift", name: _t("Hat levhası"), price: 85, fav: ["hoca"], taste: { hoca: 2, anne: 1 }, info: _t("Bir hattat elinden, altın süslü levha: \"İlim ilim bilmektir.\"") },
   { id: "dogan", cat: "hediye", kind: "gift", name: _t("Av doğanı"), price: 260, fav: ["ferhad", "baba"], taste: { ferhad: 2, baba: 2, bostanci: -1 }, info: _t("Eğitilmiş bir doğan. Avcı bir yiğidin en sevdiği hediye.") },
   { id: "lale", cat: "hediye", kind: "gift", name: _t("Bir kese lale soğanı"), price: 15, fav: ["bostanci"], taste: { bostanci: 2, anne: 1 }, info: _t("İstanbul'dan gelmiş nadir laleler.") },
   { id: "iznik_tabak", cat: "hediye", kind: "gift", name: _t("İznik çini tabak"), price: 75, taste: { anne: 1, hoca: 1 }, info: _t("Mercan kırmızısı lalelerle bezeli, İznik'in en parlak devrinden bir tabak. Saraylar bunları yüzlerle ısmarlar.") },

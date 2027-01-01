@@ -34,9 +34,9 @@ export function sabit(c, ad, W, H, ciz) {
   e.son = an; SAKLI.set(ea, e); c.drawImage(e.cv, 0, 0, W, H);
 }
 // ---------- derinlik: düz boyanan yüzey ince şeritlerle yamuğa oturur; uzaktaki parça gerçek oranla sıkışır
-const yuzey = (c, en, boy, yuk, ciz) => { const k = Math.hypot(c.getTransform().a, c.getTransform().b) || 1, q = Math.min(k * yuk / boy, 3000 / en, 3000 / boy), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(en * q)); cv.height = Math.max(1, Math.round(boy * q)); const g = cv.getContext("2d"); g.scale(cv.width / en, cv.height / boy); g.lineJoin = g.lineCap = "round"; ciz(g, en, boy); return [cv, k]; };
+const yuzey = (c, en, boy, yuk, ciz, ters) => { const k = Math.hypot(c.getTransform().a, c.getTransform().b) || 1, q = Math.min(k * yuk / boy, 3000 / en, 3000 / boy), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(en * q)); cv.height = Math.max(1, Math.round(boy * q)); const g = cv.getContext("2d"); g.scale(cv.width / en, cv.height / boy); g.lineJoin = g.lineCap = "round"; g.ters = ters; ciz(g, en, boy); return [cv, k]; };   // g.ters: resim aynada görünecek, yazı ona göre çevrilir (hat.js)
 export function yanYuz(c, [xa, ta, ba], [xb, tb, bb], en, boy, ciz) {   // iki dik kenar: [x, üst, alt]
-  const ha = ba - ta, hb = bb - tb, [cv, k] = yuzey(c, en, boy, Math.max(ha, hb), ciz), n = Math.max(2, Math.ceil(Math.abs(xb - xa) * k)), u = s => s * hb / (ha + (hb - ha) * s) * cv.width, pay = 0.7 / k;
+  const ha = ba - ta, hb = bb - tb, m = c.getTransform(), [cv, k] = yuzey(c, en, boy, Math.max(ha, hb), ciz, (xb < xa) !== (m.a * m.d - m.b * m.c < 0) !== !!c.ters), n = Math.max(2, Math.ceil(Math.abs(xb - xa) * k)), u = s => s * hb / (ha + (hb - ha) * s) * cv.width, pay = 0.7 / k;
   for (let i = 0; i < n; i++) { const s = i / n, z = (i + 1) / n, o = (s + z) / 2, X = xa + (xb - xa) * s, Y = xa + (xb - xa) * z, t = ta + (tb - ta) * o, a = Math.min(u(s), cv.width - 1); c.drawImage(cv, a, 0, Math.max(0.5, Math.min(cv.width - a, u(z) - u(s))), cv.height, Math.min(X, Y), t, Math.abs(Y - X) + pay, ba + (bb - ba) * o - t); }
 }
 export function yerYuz(c, [ya, la, ra], [yb, lb, rb], en, boy, ciz) {   // iki yatay kenar: [y, sol, sağ]
@@ -96,9 +96,11 @@ export function ciniBordur(c, x, y, w, h, r = KOB) {   // lacivert kuşak: beyaz
   c.strokeStyle = "#8fc4c8"; c.lineWidth = h * 0.05; c.beginPath(); for (let i = 0; i <= n * 6; i++) { const X = x + i * a / 6, Y = y + h * 0.5 + Math.sin(i / 6 * TAU) * h * 0.16; i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke();
   for (let i = 0; i < n; i++) { const X = x + (i + 0.25) * a; for (let k = 0; k < 5; k++) { const q = k / 5 * TAU; oval(c, SIR, X + Math.cos(q) * h * 0.13, y + h * 0.5 + Math.sin(q) * h * 0.13, h * 0.09, h * 0.09); } oval(c, DOM, X, y + h * 0.5, h * 0.07, h * 0.07); oval(c, DOM, X + a * 0.5, y + h * 0.5, h * 0.1, h * 0.08); }
 }
-export function yaziKusak(c, x, y, w, h, zem = "#173a6a", alt = "#f0d68a", ad = "mulk") {   // yazı kuşağı: gerçek söz (hat.js). mulk çini kuşakta yinelenir, öbürleri tek satır ortada durur
-  kut(c, zem, x, y, w, h); kut(c, "#d9b25a", x, y, w, h * 0.08); kut(c, "#d9b25a", x, y + h * 0.92, w, h * 0.08); if (ad !== "mulk") return hat(c, ad, x + w / 2, y + h * 0.5, w * 0.94, h * 0.74, alt);
-  const n = Math.max(1, Math.round(w / (h * 3.9))), e = w / n; for (let i = 0; i < n; i++) { const X = x + (i + 0.5) * e; hat(c, ad, X, y + h * 0.5, e * 0.72, h * 0.7, alt); if (i) { oval(c, alt, x + i * e, y + h * 0.5, h * 0.13, h * 0.13); oval(c, zem, x + i * e, y + h * 0.5, h * 0.05, h * 0.05); } }
+export function yaziKusak(c, x, y, w, h, zem = "#173a6a", alt = "#f0d68a", ad = "mulk") {   // yazı kuşağı (sözler hat.js'de). mulk, mulk1, mulk2: çini kuşağında sözler çiçekle ayrılıp yan yana gider · sus: yazısız, yalnız yaldız dal · öbürleri tek söz, ortada
+  kut(c, zem, x, y, w, h); kut(c, "#d9b25a", x, y, w, h * 0.08); kut(c, "#d9b25a", x, y + h * 0.92, w, h * 0.08); const cicek = (X, k) => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; oval(c, alt, X + Math.cos(a) * h * 0.11 * k, y + h * 0.5 + Math.sin(a) * h * 0.11 * k, h * 0.075 * k, h * 0.075 * k); } oval(c, zem, X, y + h * 0.5, h * 0.05 * k, h * 0.05 * k); };
+  if (ad === "sus") { const n = Math.max(2, Math.round(w / (h * 1.5))), e = w / n; c.strokeStyle = alt; c.lineWidth = h * 0.05; c.beginPath(); for (let i = 0; i < n; i++) { const X = x + i * e, d = i % 2 ? 1 : -1; c.moveTo(X, y + h * 0.5); c.quadraticCurveTo(X + e * 0.5, y + h * (0.5 + d * 0.5), X + e, y + h * 0.5); c.moveTo(X + e * 0.24, y + h * (0.5 + d * 0.17)); c.quadraticCurveTo(X + e * 0.3, y + h * (0.5 - d * 0.16), X + e * 0.54, y + h * (0.5 - d * 0.12)); } c.stroke(); for (let i = 0; i < n; i++) cicek(x + (i + 0.5) * e, i % 2 ? 1.1 : 1.5); return; }
+  const k = /^mulk(\d?)$/.exec(ad); if (!k) return hat(c, ad, x + w / 2, y + h * 0.5, w * 0.94, h * 0.74, alt);
+  const n = Math.max(1, Math.round(w / (h * 11.5))), e = w / n; for (let i = 0; i < n; i++) { hat(c, ["insan", "adl", "halk"][(i + +k[1]) % 3], x + (i + 0.5) * e, y + h * 0.5, e * 0.86, h * 0.74, alt); if (i) cicek(x + i * e, 1.5); }
 }
 
 // ---------- Uşak halısı (düz; döşemeye yerYuz ile serilir)

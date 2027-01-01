@@ -2,6 +2,7 @@
 // Oda metreyle kurulur: göz döşemeden 4,86 m yukarıda, arka duvar 16 m ötede (orada 1 m = 87 birim), kaçış noktası (500, 100).
 // Döşemede y'de duran yetişkinin boyu boyu(y); arka duvar x 190–810, iki yanında 45° dönen kapılı duvarlar, sonra yan duvarlar.
 import * as M from "./mimari.js";
+import { hat } from "./hat.js";
 import { altinTaht } from "./tahtciz.js";
 const { rs, kut, oval, cokgen, cizgi, dusey, yatay, isik, kirp, koyu, acik } = M, TAU = Math.PI * 2, F = 1392, UF = 100, GOZ = 4.86, KX = 3.563, BX = KX + 1.42, BZ = 16 - 1.42;
 export const nok = (X, Y, Z) => [500 + X * F / Z, UF + (GOZ - Y) * F / Z];
@@ -16,14 +17,14 @@ export const TAHTYER = { x: 500, y: 534, k: 0.84 };                  // taht (ta
 
 // ---------- duvarın düz resmi: santimetreyle, y 0 tavan … 540 döşeme
 const Y = m => 540 - m * 100;
-// ters: sol duvarın resmi köşeden dışarı doğru boyanır, yazı düz okunsun diye kuşak aynada yazılır
+// ters: sol duvar (kuşağın sözü iki yanda başka olsun)
 function duvar(g, en, toh = 1, ters = 0) {
   const u = Y(3.02); kut(g, dusey(g, 0, u, "#4c141c", [0.5, "#6a2026"], [1, "#7c2c2e"]), 0, 0, en, u);
   // üst duvar: aşı boyası üstünde yaldız dallar
   g.lineWidth = 1.5; const n = Math.ceil(en / 46) + 1; for (let j = 0; j < 5; j++) for (let i = -1; i < n; i++) { const X = i * 46 + (j % 2 ? 23 : 0), V = 34 + j * 48; g.strokeStyle = "rgba(222,178,92,.34)"; g.beginPath(); g.moveTo(X, V + 24); g.bezierCurveTo(X - 21, V + 8, X - 13, V - 14, X, V - 22); g.bezierCurveTo(X + 13, V - 14, X + 21, V + 8, X, V + 24); g.stroke(); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(X, V + 12); g.quadraticCurveTo(X + d * 9, V + 6, X + d * 6, V - 5); g.stroke(); } oval(g, "rgba(230,190,104,.5)", X, V - 4, 2.6, 4.4); }
   // mukarnaslı korniş
   kut(g, dusey(g, 0, 16, "#8a6424", "#e6c06a", "#94692a"), 0, 0, en, 9); for (let i = 0; i < en / 11; i++) { g.fillStyle = i % 2 ? "#caa04c" : "#efe0b8"; g.beginPath(); g.moveTo(i * 11, 9); g.lineTo(i * 11 + 11, 9); g.quadraticCurveTo(i * 11 + 9, 17, i * 11 + 5.5, 21); g.quadraticCurveTo(i * 11 + 2, 17, i * 11, 9); g.fill(); }
-  if (ters) { g.save(); g.translate(en, 0); g.scale(-1, 1); } M.yaziKusak(g, 0, u, en, 31, "#173a6a", "#f6e6b6"); if (ters) g.restore(); M.ciniBordur(g, 0, Y(2.71), en, 13);
+  M.yaziKusak(g, 0, u, en, 31, "#173a6a", "#f6e6b6", toh === 1 ? " " : "mulk" + (ters ? 2 : 0)); if (toh === 1) { hat(g, "adalet", 64, u + 15.5, 110, 23, "#f6e6b6"); hat(g, "merhamet", en - 64, u + 15.5, 110, 23, "#f6e6b6"); }   /* karşı duvarın ortası tahtın kubbesinin ardında kalır: sözler iki yanda */ M.ciniBordur(g, 0, Y(2.71), en, 13);
   M.cini(g, 0, Y(2.58), en, 214, 17, 2, toh); M.ciniBordur(g, 0, Y(0.44), en, 11); M.mermer(g, 0, Y(0.33), en, 33, "#ddd3c0", 1.4, toh); kut(g, "rgba(60,30,18,.35)", 0, Y(0.33), en, 1.6); kut(g, "rgba(40,18,12,.3)", 0, 534, en, 6);
 }
 // ---------- bahar dalı: beyaz çini panoda gövdesi kıvrılan çiçekli ağaç

@@ -1,7 +1,6 @@
-// tugra.js (2.71): padişah tuğrası. Üç tuğ ve zülfeleri, iç içe iki beyze, sağa uzanan kollar, altta istifli yazı (el-muzaffer dâimâ); istenirse beyzelerin içi tezhiple dolar.
+// tugra.js (2.71): padişah tuğrası. Üç tuğ ve zülfeleri, iç içe iki beyze, sağa uzanan kollar, altta kavisli taban; yazı yoktur; istenirse beyzelerin içi tezhiple dolar.
 // Kalem izi eğri boyunca kalınlaşıp incelir. Ölçü: birim boyda eni 330, yüksekliği 190; başlangıç noktası yazının (serenin) ortası.
 import { oval } from "./mimari.js";
-import { hat } from "./hat.js";
 const TAU = Math.PI * 2;
 // B: [[x, y], [a, b, c, d, x, y] …] kübik parçalar; en(u): u boyunca kalem eni
 function noktalar(B, n = 26) { const L = []; let [x, y] = B[0]; for (const [a, b, d, e, p, q] of B.slice(1)) { for (let i = L.length ? 1 : 0; i <= n; i++) { const t = i / n, s = 1 - t; L.push([s * s * s * x + 3 * s * s * t * a + 3 * s * t * t * d + t * t * t * p, s * s * s * y + 3 * s * s * t * b + 3 * s * t * t * e + t * t * t * q]); } x = p; y = q; } return L; }
@@ -24,6 +23,6 @@ export function tugra(c, x, y, s, o = {}) {
     for (const q of TUG) { const [X, Y] = q[q.length - 1]; for (let i = -2; i <= 2; i++) { c.strokeStyle = al; c.lineWidth = 0.9; c.beginPath(); c.moveTo(X + i * 3.4, Y - 5 + Math.abs(i) * 1.6); c.lineTo(X + i * 4.6, Y - 15 + Math.abs(i) * 4); c.stroke(); } oval(c, "#a8242e", X, Y - 18, 1.8, 1.8); }
   }
   for (const [L, en] of CIZ) kalem(c, al, L, en, 1.15); for (const [L, en] of CIZ) kalem(c, r, L, en);
-  hat(c, "muzaffer", 28, -8, 98, 34, al); c.save(); c.translate(-0.8, -0.8); hat(c, "muzaffer", 28, -8, 98, 34, r); c.restore(); kalem(c, r, noktalar([[74, 6], [44, 13, 6, 14, -30, 4]]), dolgun(2, 5)); for (const [a, b] of [[74, -30], [80, -24], [-14, -20]]) oval(c, r, a, b, 2.4, 2.4, 0.6);
+  kalem(c, r, noktalar([[74, 6], [44, 13, 6, 14, -30, 4]]), dolgun(2, 5)); for (const [a, b] of [[74, -30], [80, -24], [-14, -20]]) oval(c, r, a, b, 2.4, 2.4, 0.6);
   c.restore();
 }

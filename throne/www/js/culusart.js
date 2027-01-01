@@ -33,7 +33,7 @@ function kapi(c) {
   // ---- kapının duvarı (saçağın dibinde)
   mermer(c, X(-262), 200, 524, 276, "#eee5d3", 2.6, 6);
   for (const d of [-1, 1]) { const m = X(d * 166); cini(c, m - 66, 262, 132, 112, 22, 0, 3 + d); ciniBordur(c, m - 66, 250, 132, 12); c.strokeStyle = "#b98f42"; c.lineWidth = 2.4; c.strokeRect(m - 67, 249, 134, 126); mermer(c, m - 66, 380, 132, 92, "#e2d6c0", 2, 9 + d); for (const k of [-33, 33]) { c.strokeStyle = "rgba(120,92,60,.4)"; c.lineWidth = 1.6; c.strokeRect(m + k - 27, 390, 54, 72); } }
-  yaziKusak(c, X(-92), 214, 184, 40, "#173f34", "#f0d68a", "besmele"); c.strokeStyle = "#c99a3e"; c.lineWidth = 2; c.strokeRect(X(-92), 214, 184, 40);
+  yaziKusak(c, X(-92), 214, 184, 40, "#173f34", "#f0d68a", "saadet"); c.strokeStyle = "#c99a3e"; c.lineWidth = 2; c.strokeRect(X(-92), 214, 184, 40);
   const yol = () => kemerYol(c, X(-68), X(68), 266, 330, 476); c.fillStyle = "#efe6d2"; kemerYol(c, X(-80), X(80), 254, 326, 476); c.fill(); yol(); c.fillStyle = "#170b0c"; c.fill();
   kirp(c, yol, () => { kut(c, dusey(c, 266, 476, "#241216", "#4a2a20"), X(-68), 260, 136, 216); isik(c, 600, 420, 90, "255,196,110", 0.5); for (const d of [-1, 1]) { const a = X(d * 68), b = X(d * 36); cokgen(c, yatay(c, Math.min(a, b), Math.max(a, b), d < 0 ? "#7c4a2a" : "#3c1f14", d < 0 ? "#4a2616" : "#6e4026"), [[a, 262], [b, 290], [b, 466], [a, 478]]); for (const y of [320, 362, 404, 446]) { cizgi(c, "#d9b25a", 2.4, [a, y], [b, y - (y - 380) * 0.12]); oval(c, "#f2d488", (a + b) / 2, y - (y - 380) * 0.06, 3, 3.6); } } });
   kemerTas(c, X(-68), X(68), 266, 330, 13, 19, "#f1e9d8", "#a5503f");

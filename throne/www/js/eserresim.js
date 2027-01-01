@@ -21,7 +21,7 @@ export function tacKapi(c, x, w, h, k, o = {}) {
   silme(c, x - w / 2, -h, w, k, T); if (o.tepelik !== false) for (let i = 0; i < 9; i++) { const X = x - w / 2 + (i + 0.5) * w / 9; c.fillStyle = k ? "#f4f7fa" : acik(T, 0.34); c.beginPath(); c.moveTo(X - w * 0.045, -h - 4); c.quadraticCurveTo(X - w * 0.04, -h - w * 0.11, X, -h - w * 0.15); c.quadraticCurveTo(X + w * 0.04, -h - w * 0.11, X + w * 0.045, -h - 4); c.fill(); }
   const nw = w * 0.3, nt = -h * 0.82, nu = -h * 0.54; c.fillStyle = dusey(c, nt, 0, koyu(T, 0.4), [0.5, koyu(T, 0.22)], [1, koyu(T, 0.3)]); kemerYol(c, x - nw, x + nw, nt, nu, 0); c.fill();
   kirp(c, () => kemerYol(c, x - nw, x + nw, nt, nu, 0), () => { for (let j = 0; j < 5; j++) { const Y = nt + (nu - nt) * (0.1 + j * 0.2), g = nw * (0.28 + j * 0.18), n = 3 + j * 2; for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * g * 2 / n; c.fillStyle = (i + j) % 2 ? acik(T, 0.34) : koyu(T, 0.1); c.beginPath(); c.moveTo(X - g / n, Y); c.quadraticCurveTo(X, Y - w * 0.08, X + g / n, Y); c.lineTo(X, Y + w * 0.05); c.fill(); } } kut(c, "rgba(30,18,12,.3)", x + nw - w * 0.05, nt, w * 0.05, h); });
-  kemerTas(c, x - nw, x + nw, nt, nu, w * 0.055, 15, "#f0e6cc", o.al || "#a8584a"); yaziKusak(c, x - w * 0.24, -h * 0.545, w * 0.48, h * 0.062, o.yazi || "#1f4a3a", "#e6bf62", o.ad || "bab");
+  kemerTas(c, x - nw, x + nw, nt, nu, w * 0.055, 15, "#f0e6cc", o.al || "#a8584a"); yaziKusak(c, x - w * 0.24, -h * 0.545, w * 0.48, h * 0.062, o.yazi || "#1f4a3a", "#e6bf62", o.ad || "kapi");
   c.fillStyle = "#20140f"; kemerYol(c, x - kw / 2, x + kw / 2, -kh * 0.86, -kh * 0.68, 0); c.fill(); if (!o.acik) for (const d of [-1, 1]) { const r = "#7a4c2a"; kirp(c, () => kemerYol(c, x - kw / 2, x + kw / 2, -kh * 0.86, -kh * 0.68, 0), () => { kut(c, yatay(c, x + (d < 0 ? -kw / 2 : 0), x + (d < 0 ? 0 : kw / 2), acik(r, 0.16), koyu(r, 0.2)), x + (d < 0 ? -kw / 2 : 0.4), -kh, kw / 2 - 0.4, kh); for (let j = 0; j < 4; j++) { c.strokeStyle = "rgba(30,14,6,.5)"; c.lineWidth = w * 0.007; c.strokeRect(x + (d < 0 ? -kw * 0.44 : kw * 0.07), -kh * (0.2 + j * 0.19), kw * 0.37, kh * 0.14); } oval(c, "#d8ac48", x + d * kw * 0.05, -kh * 0.36, w * 0.012); }); }
   kemerTas(c, x - kw / 2, x + kw / 2, -kh * 0.86, -kh * 0.68, w * 0.035, 9, "#f0e6cc", o.al || "#a8584a"); for (const d of [-1, 1]) { const X = x + d * w * 0.41, g = w * 0.045; c.fillStyle = koyu(T, 0.32); kemerYol(c, X - g, X + g, -h * 0.4, -h * 0.32, -h * 0.13); c.fill(); }
 }
@@ -38,7 +38,7 @@ const CIZ = {
     kubbe(c, 0, -104, 40, { kasnak: 12, y: 0.84, kar: k }); for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { baca(c, d * (92 + i * 54), -56, 26 + (i % 2) * 6, k); kubbe(c, d * (66 + i * 54), -58, 24.500, { kasnak: 5, y: 0.7, kar: k, alem: false }); }
     yuz(c, -330, 0, 660, 56, TAS, 4.4, 4); silme(c, -330, -56, 660, k); kut(c, koyu(TAS, 0.16), -330, -6, 660, 6);
     for (let i = 0; i < 7; i++) for (const d of [-1, 1]) { const x = d * (70 + i * 39); altPen(c, x, -8, 12, 17, TAS, "#7f978b"); ustPen(c, x, -42.5, 6, 8); }
-    tacKapi(c, 0, 92, 106, k, { al: "#8aa89a", yazi: "#1f4a3a" });
+    tacKapi(c, 0, 92, 106, k, { al: "#8aa89a", yazi: "#1f4a3a", ad: "sifa" });
   },
   tophane(c, k) {
     // solda eritme ocağının tuğla bacası, ardında kubbeler; kubbelerin tepesinde duman delikleri
@@ -51,7 +51,7 @@ const CIZ = {
         else if (dolu) for (let j = 0; j < 4; j++) { const Y = -5 - (j > 2 ? 10 : 0), X = x - 18 + (j % 3) * 18 + (j > 2 ? 9 : 0); oval(c, "#7a5a26", X, Y, 8, 8); oval(c, "#d9ae56", X - 0.8, Y - 0.8, 6.600, 6.600); oval(c, "#1c1210", X, Y, 3.2, 3.2); } });
       kemerTas(c, x - w, x + w, t, t + 28, 7, 17, "#efe4cc", "#a8584a"); }
     for (let i = 0; i <= 5; i++) { const x = -285 + i * 114; const X = Math.max(-292, Math.min(284, x - 5)); yuz(c, X, 0, 11, 88, acik(T, 0.12), 6, i); cokgen(c, k ? "#f4f7fa" : acik(T, 0.3), [[X, -88], [X + 11, -88], [X + 9, -95], [X + 2, -95]]); }
-    yaziKusak(c, -26, -92, 52, 11, "#7a1f2b", "#e6bf62", "bab");
+    yaziKusak(c, -26, -92, 52, 11, "#7a1f2b", "#e6bf62", "tophane");
   },
   kasimpasa(c, k) {
     // yan yana beş göz: taş ayaklar, sivri kemer, kiremit çatı; içlerinde kızakta kadırgalar
@@ -73,7 +73,7 @@ const CIZ = {
     siva(c, -310, -86, 620, 40, "#eadfc6", 1.4, 6); kut(c, "#7a5232", -312, -50, 624, 4.4); kut(c, "#5e3c22", -312, -46, 624, 1.4); kut(c, "#7a5232", -310, -68, 620, 1.6); for (let i = 0; i < 32; i++) { const x = -310 + i * 20; kut(c, "#8a6040", x - 1, -86, 2.2, 37); }
     for (let i = 0; i < 31; i++) { const x = -300 + i * 20; if (i % 2 || Math.abs(x) < 50) { if (Math.abs(x) >= 50) cizgi(c, "#8a6040", 1.6, [x - 9, -50], [x + 9, -84]); continue; } kut(c, "#6a4528", x - 6.6, -80, 13.2, 22); kut(c, "#231814", x - 5, -78.4, 10, 19); for (const q of [-2.5, 0, 2.5]) cizgi(c, "#8a6040", 0.8, [x + q, -78], [x + q, -59.6]); for (const d of [-1, 1]) kut(c, d < 0 ? "#9a6a40" : "#6e4826", x + d * 8.2 - 1.7, -80, 3.4, 22); }
     kut(c, "rgba(40,22,12,.4)", -310, -86, 620, 6); for (let i = 0; i < 22; i++) { const x = -308 + i * 29.4; cizgi(c, "#6a4528", 1.8, [x, -76], [x - 5, -86]); } cati(c, -326, 326, -84, 36, { gir: 38, b: 6, kar: k }); for (const x of [-268, -176, 96, 188, 262]) baca(c, x, -98, 32, k);
-    tacKapi(c, 0, 90, 120, k, { almasik: 1, r: "#dccba4", yazi: "#7a1f2b", ad: "mulk", al: "#a8483a", tepelik: false }); kubbe(c, 0, -128, 38, { kasnak: 9, y: 0.76, kar: k });
+    tacKapi(c, 0, 90, 120, k, { almasik: 1, r: "#dccba4", yazi: "#7a1f2b", ad: "ocak", al: "#a8483a", tepelik: false }); kubbe(c, 0, -128, 38, { kasnak: 9, y: 0.76, kar: k });
   },
   harem(c, k) {
     const T = "#e8dec8", mv = mvK(k);

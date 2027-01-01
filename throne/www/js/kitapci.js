@@ -1,24 +1,21 @@
 // Gerçek kitap (1.57): raftan uçan ciltli yazma önünde açılır. Sayfalar kıvrılarak döner, parmakla da çevrilir;
-// yazma satırları mürekkeple sağdan sola yazılır, öğrendiğin söz kenara Türkçe düşülür. Kitabın üstünde düğme yoktur.
+// kitabın yazısı okurken mürekkeple belirir, öğrendiğin söz sayfanın altına düşülür. Kitabın üstünde düğme yoktur.
 import { bookEmblem, BOOK_INFO } from "./books.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
 import { sound } from "./audio.js";
+import { KITAP_YAZI } from "./kitapyazi.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k, yum = k => { k = k01(k); return k * k * (3 - 2 * k); };
 const SERIF = `"Cormorant Garamond", Georgia, serif`, GOV = `"Spectral", Georgia, serif`;
 const tuval = (w, h, q) => { const c = document.createElement("canvas"); c.width = Math.round(w * q); c.height = Math.round(h * q); const x = c.getContext("2d"); x.scale(q, q); return [c, x]; };
 const koyu = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 
-// ---- yazma satırı: bağlı harfler, dik çekişler, noktalar; sağdan sola. k: satırın ne kadarı yazıldı
-function satir(c, xSag, y, en, s, tohum, renk, k = 1) {
-  c.save(); c.beginPath(); c.rect(xSag - en * k, y - s * 2, en * k + 2, s * 3.2); c.clip(); c.strokeStyle = c.fillStyle = renk; c.lineCap = "round"; c.lineJoin = "round";
-  let x = xSag, i = 0; const son = xSag - en;
-  while (x > son + s * 1.4) {
-    const n = 2 + Math.floor(rnd(tohum + i * 7) * 4), kel = Math.min(x - son, s * (n * 0.62 + 0.5)); c.lineWidth = Math.max(0.8, s * 0.15); c.beginPath(); c.moveTo(x, y - s * 0.1); let px = x;
-    for (let j = 0; j < n; j++) { const nx = x - kel * (j + 1) / n, r = rnd(tohum + i * 13 + j * 3); if (r < 0.28) { c.lineTo(px - s * 0.12, y - s * (0.95 + r)); c.moveTo(px - s * 0.12, y - s * 0.05); c.lineTo(nx, y); } else if (r < 0.55) c.quadraticCurveTo((px + nx) / 2, y - s * 0.62, nx, y); else if (r < 0.8) c.quadraticCurveTo((px + nx) / 2, y + s * 0.42, nx, y - s * 0.06); else { c.quadraticCurveTo(px - s * 0.1, y + s * 0.95, nx - s * 0.14, y + s * 0.4); c.moveTo(nx, y); } px = nx; }
-    c.stroke(); for (let j = 0; j < n; j++) { const r = rnd(tohum + i * 17 + j); if (r > 0.45) { const nx = x - kel * (j + 0.5) / n, yy = r > 0.72 ? y - s * 0.72 : y + s * 0.52; c.save(); c.translate(nx, yy); c.rotate(0.78); c.fillRect(-s * 0.09, -s * 0.09, s * 0.18, s * 0.18); c.restore(); } }
-    x -= kel + s * 0.42; i++;
-  }
+// ---- kitabın yazısı (kitapyazi.js): satırlara bölünür, sayfadan sayfaya sürer, bitince baştan başlar; ilk harf kırmızıdır. bas: ilk satır · n: satır sayısı · k: ne kadarı yazıldı
+const ARA = 1.32, SATIR = new Map();
+function satirlar(c, id, en, p) { const a = `${id}|${Math.round(en)}|${p}`; let L = SATIR.get(a); if (!L) { L = (KITAP_YAZI[id] || []).flatMap(m => [...sarM(c, m, en), ""]); if (SATIR.size > 30) SATIR.clear(); SATIR.set(a, L); } return L; }
+function yazma(c, x, y, en, p, id, bas, n, k = 1) {
+  c.save(); c.font = `500 ${p}px ${SERIF}`; c.textAlign = "left"; const L = satirlar(c, id, en, p), son = L.length ? n * k : 0;
+  for (let i = 0; i < Math.min(n, Math.ceil(son)); i++) { const j = (bas + i) % L.length, t = L[j], s = t.slice(0, Math.ceil(t.length * Math.min(1, son - i))), Y = y + i * p * ARA; if (!t) { for (const d of [-1, 0, 1]) gul(c, x + en / 2 + d * p * 1.5, Y - p * 0.3, p * (d ? 0.18 : 0.28)); continue; } c.fillStyle = "#2a1a10"; if (!s || (j && L[j - 1])) { c.fillText(s, x, Y); continue; } const h = c.measureText(s[0]).width; c.fillStyle = "#a81e22"; c.fillText(s[0], x, Y); c.fillStyle = "#2a1a10"; c.fillText(s.slice(1), x + h, Y); }
   c.restore();
 }
 function gul(c, x, y, r) { c.fillStyle = "#c9962e"; c.beginPath(); for (let i = 0; i <= 32; i++) { const a = i / 32 * TAU, q = r * (1 + 0.16 * Math.cos(a * 8)); c[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); c.fillStyle = "#1f4a8a"; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill(); c.fillStyle = "#b8322c"; c.beginPath(); c.arc(x, y, r * 0.24, 0, TAU); c.fill(); }
@@ -41,12 +38,12 @@ function sayfaCiz(W, H, q, sol, P, b, renk, k = 1) {
     const cx = W / 2, cy = H * 0.385, r = Math.min(W * 0.31, H * 0.205); c.save(); c.translate(cx, cy); for (const [a, col] of [[1.28, "#c9962e"], [1.2, "#173a72"], [0.98, "#c9962e"], [0.92, "#7a1a1c"]]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 96; i++) { const o = i / 96 * TAU, z = r * a * (1 + 0.055 * Math.cos(o * 16)); c[i ? "lineTo" : "moveTo"](Math.cos(o) * z * 0.9, Math.sin(o) * z); } c.fill(); } for (let i = 0; i < 16; i++) { const o = i / 16 * TAU; c.fillStyle = i % 2 ? "#e8c464" : "#d8584a"; c.beginPath(); c.arc(Math.cos(o) * r * 0.98, Math.sin(o) * r * 1.09, r * 0.05, 0, TAU); c.fill(); } bookEmblem(c, 0, 0, r * 0.62, b.id); c.restore();
     let p = Math.min(24, W * 0.105); c.fillStyle = "#7a1712"; do c.font = `700 ${p}px ${SERIF}`; while (sarM(c, b.name, en * 0.94).length > 2 && p-- > 11); const L = sarM(c, b.name, en * 0.94); L.forEach((l, i) => c.fillText(l, cx, H * 0.755 + i * p * 1.02)); const y = (BOOK_INFO[b.id] || {}).author; if (y) { c.font = `italic ${Math.max(10.5, p * 0.6)}px ${GOV}`; c.fillStyle = "#5a3a1a"; sarM(c, y, en).slice(0, 2).forEach((l, i) => c.fillText(l, cx, H * 0.755 + L.length * p * 1.02 + i * p * 0.68)); }
   } else {
-    let y = y0 + H * 0.05, alt = y1 - H * 0.035; const s = Math.max(6.2, Math.min(9.5, W * 0.04)), ara = s * 2.55; if (P.bas) { unvan(c, x0, y, en, H * 0.075); y += H * 0.105; }
+    let y = y0 + H * 0.05, alt = y1 - H * 0.035; const s = Math.round(Math.max(8.6, Math.min(15, W * 0.052)) * 2) / 2, ara = s * ARA; if (P.bas) { unvan(c, x0, y, en, H * 0.075); y += H * 0.105; }
     if (P.tur === "soz") {   // önce söz ölçülür, kalan yer yazmayla dolar
-      let p = Math.min(17.5, W * 0.078), L; const yer = (alt - y) * 0.86; do { c.font = `600 ${p}px ${GOV}`; L = sarM(c, P.soz, en - 6); } while (L.length * p * 1.32 > yer && (p -= 0.5) > 8); const hS = L.length * p * 1.32, bas = alt - hS + p * 0.8; const n = Math.max(0, Math.floor((bas - p * 1.6 - y) / ara)); for (let i = 0; i < n; i++) satir(c, x0 + en - 3, y + s * 1.4 + i * ara, en - 6, s, t + i * 31, "#2a1a10");
+      let p = Math.min(17.5, W * 0.078), L; const yer = (alt - y) * 0.86; do { c.font = `600 ${p}px ${GOV}`; L = sarM(c, P.soz, en - 6); } while (L.length * p * 1.32 > yer && (p -= 0.5) > 8); const hS = L.length * p * 1.32, bas = alt - hS + p * 0.8; const n = Math.max(0, Math.floor((bas - p * 2.1 - y) / ara)); yazma(c, x0 + 3, y + s, en - 6, s, b.id, ((P.no || 1) - 1) * 6, n);
       gul(c, W / 2, bas - p * 1.35, p * 0.36); c.strokeStyle = "rgba(168,40,30,.5)"; c.lineWidth = 0.8; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(W / 2 + d * p * 0.7, bas - p * 1.35); c.lineTo(W / 2 + d * en * 0.42, bas - p * 1.35); c.stroke(); }
       const gor = Math.ceil(P.soz.length * k); let sy = 0; c.textAlign = "left"; L.forEach((l, i) => { const z = l.slice(0, Math.max(0, gor - sy)); sy += l.length + 1; c.fillStyle = "#2e1a0a"; c.fillText(z, x0 + 3, bas + i * p * 1.32); });
-    } else { const n = Math.floor((alt - y) / ara); for (let i = 0; i < n; i++) { const kk = k01(k * n - i); if (kk > 0) satir(c, x0 + en - 3, y + s * 1.4 + i * ara, en - 6, s, t + i * 31, "#2a1a10", kk); if (k * n > i + 0.9 && i % 4 === 2) gul(c, x0 + en * (0.2 + 0.6 * rnd(t + i)), y + s * 1.1 + i * ara, s * 0.5); } }
+    } else { const n = Math.floor((alt - y) / ara); yazma(c, x0 + 3, y + s, en - 6, s, b.id, ((P.no || 1) - 1) * n, n, k); }
   }
   c.fillStyle = "rgba(90,50,20,.7)"; c.font = `${Math.max(8, W * 0.045)}px ${SERIF}`; c.textAlign = "center"; if (P.no != null && P.tur !== "levha") c.fillText(String(P.no), W / 2, H * 0.972);
   return cv;
@@ -92,7 +89,7 @@ export function kitapAc({ host, b, renk, r, sozler }) {
     if (v) { const gl = Math.sin(Math.PI * k01(u)); for (const d of [1, -1]) { const g = c.createLinearGradient(cx, 0, cx + d * W, 0), a = d > 0 ? gl * (1 - u) : gl * u; g.addColorStop(0, `rgba(40,16,0,${0.5 * a})`); g.addColorStop(1, "rgba(40,16,0,0)"); c.fillStyle = g; c.fillRect(d > 0 ? cx : cx - W, y, W, H); } yaprak(c, u, sf(sol * 2 + 1), sf(sag * 2)); }
     if (ac < 1) yaprak(c, ac, K.kapak, sf(K.y * 2), true);
     if (solK) { const g = c.createLinearGradient(cx - W * 0.12, 0, cx + W * 0.12, 0); g.addColorStop(0, "rgba(60,28,4,0)"); g.addColorStop(0.5, "rgba(50,22,0,.55)"); g.addColorStop(1, "rgba(60,28,4,0)"); c.fillStyle = g; c.fillRect(cx - W * 0.12, y, W * 0.24, H); c.fillStyle = "#a81e22"; const s = az ? 0 : Math.sin(t * 1.3) * 3; c.beginPath(); c.moveTo(cx + 4, y - 3); c.lineTo(cx + 12, y - 3); c.lineTo(cx + 13 + s * 0.3, y + H + 14); c.lineTo(cx + 8 + s * 0.3, y + H + 9); c.lineTo(cx + 3 + s * 0.3, y + H + 14); c.fill(); }
-    if (okuyor && !v) { const n = 9, q = (okuT * 1.5) % n, yy = y + H * (0.16 + 0.7 * (Math.floor(q) / n)), sx = okuT % 3 < 1.5 ? cx + W : cx, xx = sx - W * (0.1 + 0.8 * (q % 1)), g = c.createRadialGradient(xx, yy, 0, xx, yy, W * 0.24); g.addColorStop(0, "rgba(255,214,110,.5)"); g.addColorStop(1, "rgba(255,200,90,0)"); c.fillStyle = g; c.fillRect(xx - W * 0.3, yy - W * 0.3, W * 0.6, W * 0.6); }
+    if (okuyor && !v) { const n = 9, q = (okuT * 1.5) % n, yy = y + H * (0.16 + 0.7 * (Math.floor(q) / n)), sx = okuT % 3 < 1.5 ? cx - W : cx, xx = sx + W * (0.1 + 0.8 * (q % 1)), g = c.createRadialGradient(xx, yy, 0, xx, yy, W * 0.24); g.addColorStop(0, "rgba(255,214,110,.5)"); g.addColorStop(1, "rgba(255,200,90,0)"); c.fillStyle = g; c.fillRect(xx - W * 0.3, yy - W * 0.3, W * 0.6, W * 0.6); }
     c.restore();
     if (!az) for (let i = 0; i < 26; i++) { const k = (t * (0.03 + rnd(i) * 0.04) + rnd(i + 4)) % 1, x = cx + (rnd(i + 8) - 0.5) * W * 2.8 + Math.sin(t + i) * 12; c.fillStyle = `rgba(255,220,150,${Math.sin(k * Math.PI) * 0.6 * uc})`; c.beginPath(); c.arc(x, y + H * (1.1 - k * 1.2), 0.7 + rnd(i) * 1.2, 0, TAU); c.fill(); }
     // köşede yanan mum
