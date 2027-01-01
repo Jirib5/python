@@ -149,11 +149,12 @@ hooks.uyku = (ctx, w, h, m, e, robe, trim, L) => {
     odaKat.e = e; M = odaKat.M; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(odaKat.c, 0, 0); ctx.restore();
   } else { odaKat = null; M = oda(ctx); }
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
-  const sit = 1 - ease((e - 0.9) / 0.3), GO = "#f4eee0", mum = 1 - ease((e - 2.7) / 0.6);
+  const sit = 1 - ease((e - 1) / 0.15), yat = ease((e - 0.94) / 0.14), eg = ease((e - 0.62) / 0.5), GO = "#f4eee0", mum = 1 - ease((e - 2.7) / 0.6);
   ctx.save(); ctx.translate(290, 607 - KEREVET); ctx.scale(0.88, 0.88); ctx.translate(-290, -607);   // oturan hâliyle aynı boyda
-  uyuyan(ctx, sit === 1 ? { L, bos: true } : { L, t: e, goz: 1 - ease((e - 2.1) / 0.9), dog: 1 - ease((e - 0.95) / 0.75), ort: ease((e - 1.75) / 0.8), cek: e < 1.7 ? 0 : 1 - ease((e - 2.6) / 0.6) });
-  ctx.restore();
-  if (sit > 0) { ctx.globalAlpha = sit; seated(ctx, 500, 578 - KEREVET, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false }); ctx.globalAlpha = 1; }
+  if (yat < 1) uyuyan(ctx, { L, bos: true }); ctx.globalAlpha = yat;
+  if (yat > 0) uyuyan(ctx, { L, t: e, goz: 1 - ease((e - 2.1) / 0.9), dog: 1 - ease((e - 0.95) / 0.75), ort: ease((e - 1.75) / 0.8), cek: e < 1.7 ? 0 : 1 - ease((e - 2.6) / 0.6) });
+  ctx.restore();   // oturan yastığa doğru eğilir, yatan onun yerini alır
+  if (sit > 0) { ctx.save(); ctx.globalAlpha = sit; ctx.translate(500 - 46 * eg, 578 - KEREVET); ctx.rotate(-0.5 * eg); seated(ctx, 0, 0, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false, shoe: "#efe4cf" }); ctx.restore(); }
   // gecenin ışığı: önce mumun sıcağı, sonra pencereden yatağa düşen ay
   const ay = 1 - mum, gec = ctx.createRadialGradient(400, 505 - KEREVET, 40, 430, 520 - KEREVET, 520); gec.addColorStop(0, `rgba(14,18,52,${lerp(0.02, 0.26, ay)})`); gec.addColorStop(0.45, `rgba(12,14,44,${lerp(0.1, 0.5, ay)})`); gec.addColorStop(1, `rgba(6,8,28,${lerp(0.2, 0.74, ay)})`); ctx.fillStyle = gec; ctx.fillRect(0, 0, 1200, 800);
   if (ay > 0) { ctx.save(); ctx.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const q = 60 - i * 34; const g = ctx.createLinearGradient(560, 240, 400, 610); g.addColorStop(0, "rgba(130,160,220,0)"); g.addColorStop(1, `rgba(150,180,235,${0.062 * ay})`); poly(ctx, g, [[430 - q, 240], [680 + q, 240], [640 + q, 640], [250 - q, 640]]); } ctx.restore(); }
