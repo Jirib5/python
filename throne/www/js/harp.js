@@ -77,7 +77,7 @@ function madenScene(g) {
   const hr = H(g);
   const M = pick([[_t("Sidrekapsı gümüş madeni"), _t("Selanik yakınındaki Sidrekapsı madeninde yeni bir damar bulundu; emin, ocakları derinleştirmek için para ve işçi istiyor.")],
     [_t("Kratova ve Novobrdo madenleri"), _t("Rumeli madenlerinde sular ocakları bastı. Emin, Sakson ustalarının su çarkları kurmasını öneriyor.")]]);
-  return { bg: "divan", t: M[0], ...kis(g, "maden"), nes: "cevher", x: M[1],
+  return { bg: "divan", t: M[0], soy: "maden", ...kis(g, "maden"), nes: "cevher", x: M[1],
     ch: [
       { t: _t("Yatırım yap, ustalar getirilsin"), cost: 10, main: true, fx: g => { hr.maden++; grow(g, "zeka", 0.3); return _t("Ustalar yola çıktı. Gelecek yıllarda darphaneye daha çok gümüş akacak."); } },
       { t: _t("Madenciler köylerden zorla toplansın"), fx: g => { hr.maden++; adlMod(g, "reaya", -5); return _t("Köylerden adam toplandı. Ocaklar işliyor; ama köylerde tarlalar boş kaldı."); } },

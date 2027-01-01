@@ -109,7 +109,7 @@ function cumaScene(g, id) {
 }
 function kandilScene(g) {
   const sl = S(g), n = pick([_t("Mevlid Kandili"), _t("Berat Kandili"), _t("Miraç Kandili"), _t("Regaib Kandili")]);
-  return { bg: "gece", t: n, ...kis(g, "kandil"),
+  return { bg: "gece", t: n, soy: "kandil", ...kis(g, "kandil"),
     x: _t`${n} geliyor. Minarelerin şerefelerine kandil asılacak; selâtin camilerde mevlid okunacak. Saraydan helva ve şerbet dağıtılması âdettir.`,
     ch: [
       { t: _t("Mahyalar kurulsun, helva dağıtılsın"), cost: 5, main: true, fx: g => { sl.kandilAt = monthIdx(g); adlMod(g, "reaya", 3); adlMod(g, "ulema", 3); fx.unrest(g, -0.01); return _t("Minareler arasına gerilen iplerde ışıktan yazılar parladı. Halk gece yarısına kadar sokaklardaydı."); } },
@@ -186,7 +186,12 @@ export function saltMonth(g, R) {
   if (sl.tahrirN) fx.gold(g, 0.25 * sl.tahrirN);
   if (!R || !R.events) return;
   if (!sl.culus) { sl.culus = -1; R.events.push({ court: culusSikke(g) }); return; }
-  if (sl.saglik < 40 && now - sl.hastaAt > 10 && roll(0.3)) { sl.hastaAt = now; R.events.push({ court: hastaScene(g) }); return; }
+  if (sl.saglik < 40 && now - sl.hastaAt > 10 && roll(0.3)) {
+    sl.hastaAt = now;
+    // uzun saltanatta (2.72) aynı hastalık her yıl kapıya gelmez: arada hekimbaşı perhizi kendisi yazar
+    if (now - (sl.hastaSor || -999) > (g.y >= 1700 ? 110 : g.y >= 1640 ? 54 : 10)) { sl.hastaSor = now; R.events.push({ court: hastaScene(g) }); return; }
+    sl.perhiz = 1; sl.saglik = clamp(sl.saglik + 12, 0, 100); (R.satir = R.satir || []).push(_t("Hekimbaşı yine perhiz yazdı: iki hafta sade sofra, erken uyku"));
+  }
   if (P && P.last && P.last.ok && now - P.last.at >= 1 && now - P.last.at <= 3 && sl.esirAt < P.last.at && roll(0.6)) { sl.esirAt = P.last.at; R.events.push({ court: esirScene(g) }); return; }
   if (P && P.sefer && P.sefer.sultan && now - sl.ordAt >= 2 && roll(0.35)) { sl.ordAt = now; R.events.push({ court: pick(ORDU)(g) }); return; }
   if (now >= sl.irsAt) { sl.irsAt = now + 12; if (g.owner && g.owner.kahire === "osm") { R.events.push({ court: irsaliye(g) }); return; } }

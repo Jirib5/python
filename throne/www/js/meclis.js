@@ -45,7 +45,7 @@ const KADI = [   // adı her seferinde başka; huyu burada
 const CITY = [_t("Bursa"), _t("Edirne"), _t("Şam"), _t("Kahire"), _t("Selanik"), _t("Halep"), _t("Üsküdar"), _t("Sofya")];
 function kadiScene(g) {
   const M = ensureMc(g), city = pick(CITY), ad = [], c = KADI.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(k => { const n = ilimAdi(ad); ad.push(n); return { ...k, n: _t`Mevlânâ ${n} Efendi` }; });
-  return { bg: "divan", t: _t`${city} kadılığı boş`, ...kis(g, "kadi"),
+  return { bg: "divan", t: _t`${city} kadılığı boş`, soy: "kadılık", ...kis(g, "kadi"),
     x: _t`${city} kadısı öldü. Kazasker üç ismi huzura getirdi. Kadı şehrin hem hâkimi hem belediyesidir: iyi kadı rüşveti ve dilekçe yığınlarını azaltır, kötü kadı İstanbul'a şikâyet yağdırır.`,
     ch: c.map(k => ({ t: k.n + ": " + k.d, fx: g => { M.kadi = Math.round(M.kadi * 0.6 + k.q * 0.4); if (k.gift) { fx.gold(g, k.gift); rus(g, 2); } logEv(g, _t`${city} kadılığına tayin`, _t`${k.n} ${city} kadısı oldu.`, "olay", ["osm"]);
       return k.q >= 70 ? _t`${k.n} beratını aldı. ${city} halkı ilk cuma onun hutbeden sonra herkesi dinlediğini gördü.` : k.q >= 50 ? _t`${k.n} yola çıktı. İşler eskisi gibi yürüyecek, ne daha iyi ne daha kötü.` : _t`${k.n} teşekkür için bir kese yolladı. Şehrin mahkemesinin kapısında şimdiden kese tartılıyor.`; } })) };

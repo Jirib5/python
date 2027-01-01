@@ -1,15 +1,20 @@
 // Yılda bir gelen işlerin başka yüzleri (2.21): aynı iş art arda aynı sahneyle gelmesin.
-//  sira(g, ad, n): 0..n-1 arasından sıradaki yüz; hepsi görülmeden hiçbiri tekrar etmez.
+//  sira(g, ad, n): 0..n-1 arasından sıradaki yüz; hepsi görülmeden hiçbiri tekrar etmez. Yeni tur kurulurken geçen turun son yarısı en sona kalır (2.72).
+//  ilk: destenin eski boyu. Yeni sürümde büyüyen destenin yeni yüzleri eski kayıtta öne geçer.
 import { _t } from "./i18n.js";
 import { clamp } from "./util.js";
 import { courtFx as fx, T } from "./court.js";
 import { tezgahSec } from "./tezgah.js";
 import { ensureAdl } from "./adalet.js";
 
-export function sira(g, ad, n) {
-  const V = g.court.vry || (g.court.vry = {}); let L = (V[ad] || []).filter(i => i < n);
-  if (!L.length) { L = [...Array(n).keys()].sort(() => Math.random() - 0.5); if (n > 1 && L[L.length - 1] === V[ad + "_"]) L.unshift(L.pop()); }
-  const i = L.pop(); V[ad] = L; V[ad + "_"] = i; return i;
+const kar = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+export function sira(g, ad, n, ilk = n) {
+  const V = g.court.vry || (g.court.vry = {}), b = V[ad] ? V[ad + "#"] || ilk : n; let L = (V[ad] || []).filter(i => i < n);
+  if (n > b) L.push(...kar([...Array(n - b).keys()].map(i => i + b)));
+  if (ilk !== n) V[ad + "#"] = n;
+  const son = (V[ad + "~"] || [V[ad + "_"]]).filter(i => i < n);
+  if (!L.length) L = [...kar(son.slice()), ...kar([...Array(n).keys()].filter(i => !son.includes(i)))];
+  const i = L.pop(); V[ad] = L; V[ad + "_"] = i; if (n > 2) V[ad + "~"] = [...son.filter(x => x !== i), i].slice(-(n >> 1)); return i;
 }
 const adlMod = (g, k, v) => { const A = ensureAdl(g); if (A) A.mod[k] = clamp((A.mod[k] || 0) + v, -30, 30); };
 const rusvet = (g, v) => { g.court.rusvet = clamp((g.court.rusvet || 0) + v, 0, 100); };
