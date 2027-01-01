@@ -83,7 +83,7 @@ import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
 import { kayitYuzu } from "./sehzadesec.js";
 import { azHareket } from "./canli.js";
-import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
+import { settings, saveSettings, setSound, setDuzey, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
 import { VERSION, princeName } from "./config.js";
@@ -93,7 +93,7 @@ import { buy, buyBlock, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
 import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
-import { LANGS, lang } from "./lang.js";
+import { ayarlarAc } from "./ayarlar.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from "./util.js";
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
 import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
@@ -113,6 +113,7 @@ import { realmSlotInfo, hasRealmSave } from "./realm.js";
 import { gerilimOn, kavgaUyum, filmYukle } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
+const tahtKipi = () => document.documentElement.classList.contains("realm-on");   // saltanat ekranı açık
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
@@ -216,40 +217,8 @@ const ACTIONS = {
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
   preview: () => { closeModal(); showPreview(); },
   letter: i => openLetter(+i),
-  settings() {
-    // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
-    const sw = (id, label, on, sub = "") => `<button type="button" class="st-row" data-set="${id}" role="switch" aria-checked="${on}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="st-sw${on ? " on" : ""}" aria-hidden="true"></i></button>`;
-    const seg = (id, label, opts, cur) => `<div class="st-row st-segrow"><span><b>${label}</b></span><span class="st-seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-set="${id}:${v}" class="${v === cur ? "on" : ""}" aria-pressed="${v === cur}">${t}</button>`).join("")}</span></div>`;
-    const tile = (id, ic, label, sub) => `<button type="button" class="st-tile" data-set="${id}"><i aria-hidden="true">${ic}</i><b>${label}</b><small>${sub}</small></button>`;
-    const prem = isPremium();
-    let h = `<div class="st">`
-      + `<section><h4>${_t("Ses ve görünüm")}</h4>`
-      + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
-      + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
-        + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
-      + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
-      + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
-      + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
-      + `<button type="button" class="st-row" data-set="kelime"><span><b>${_t("Eski kelimeler")}</b><small>${_t("Oyunda geçen Osmanlı sözlerinin anlamı")}</small></span><i class="st-ok" aria-hidden="true">›</i></button>`
-      + `</section>`
-      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
-        + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
-      + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
-      + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
-      + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
-      + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("Başlangıç görevleri"), settings.guide !== false, _t("İlk günlerde birer birer verilen görevler")) + `<div class="st-acts">`
-      + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
-      + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
-      + `<button type="button" class="b s" data-set="olcum">${_t("Oyun izi")}</button>`
-      + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
-      + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
-      + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
-      + `<button type="button" class="b s danger" data-set="new">${_t("Yeni oyun")}</button></div></section>`;
-    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${VERSION}</p></div>`;
-    modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
-    $("modal").classList.add("setm");
+  settings() {   // görünüşü ayarlar.js'te; düğmelerin işi aşağıda (data-set)
+    ayarlarAc({ sehzade: !!S && !tahtKipi(), saltanat: tahtKipi(), prem: isPremium(), surum: VERSION, titrer: titrerMi() && matchMedia("(pointer: coarse)").matches, ios: IOS, dev: DEV, hiz: S ? S.speed : 1 });
   },
   olcum() {
     modal(_t("Oyun izi"), olcumMetni() + "\n\n" + _t("Bu bilgiler yalnız bu cihazda durur, hiçbir yere gönderilmez."), [{ text: _t("Kapat"), main: true },
@@ -320,7 +289,7 @@ document.addEventListener("click", e => {
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
 olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
-hooks.yeniOyun = () => showSlots();
+hooks.yeniOyun = () => showSlots(); hooks.ayarlar = () => ACTIONS.settings();
 // Şehzadelikten padişahlığa: sorulmaz. Kayıt "cag" ile işaretlenir; o kayda dönülünce kaldığı saltanat açılır.
 // Asıl padişahlık şehzade düzenindeki uzun saltanattır (realmui.js); iki cevaplı kısa hâli (tahtta.js) Ayarlar'dan açılır.
 const detayli = () => settings.kisa !== true && !/[?&]kisa=1/.test(location.search);
@@ -605,6 +574,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "duzey") { setDuzey(+v); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }

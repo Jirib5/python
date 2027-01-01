@@ -2,7 +2,7 @@
 // en sonda sınırlayıcı taşmayı önler. Açma kapama da buradadır.
 import { yanki as yankiYap } from "./tini.js";
 import { iste } from "./isci.js";
-let M = null;
+let M = null, DZ = 1;
 // yankı: sn = sönme süresi, tiz = yankının parlaklığı (Hz), pay = ne kadar duyulur, ilk = duvarlardan ilk dönüşler [sn, güç]
 const MEKAN = {
   oda:    { sn: .36, tiz: 3000, pay: .13, ilk: [[.007, .5], [.013, .36], [.021, .24]] },
@@ -22,7 +22,7 @@ const IZ = new Map();   // yankı bir kez hesaplanır; sayfadan sayfaya geçince
 const DUZEY = { efekt: .62, ortam: .62, muzik: .62 }, GONDER = { efekt: .8, ortam: .35, muzik: 1 };
 export function miksKur(ac, acik) {
   const ana = ac.createGain(), sinir = ac.createDynamicsCompressor(), yanki = ac.createGain();
-  ana.gain.value = acik ? 1 : 0; sinir.threshold.value = -9; sinir.knee.value = 8; sinir.ratio.value = 12; sinir.attack.value = .002; sinir.release.value = .17;
+  ana.gain.value = acik ? DZ : 0; sinir.threshold.value = -9; sinir.knee.value = 8; sinir.ratio.value = 12; sinir.attack.value = .002; sinir.release.value = .17;
   // sıcaklık (2.69): bas biraz dolar, kulağı tırmalayan tizler yumuşar
   const suz = (tip, hz, db, q = .7) => { const f = ac.createBiquadFilter(); f.type = tip; f.frequency.value = hz; f.gain.value = db; f.Q.value = q; return f; }, bas = suz("lowshelf", 190, 2.2), orta = suz("peaking", 3300, -1.8, .8), tiz = suz("highshelf", 7200, -3);
   yanki.connect(ana); ana.connect(bas); bas.connect(orta); orta.connect(tiz); tiz.connect(sinir); sinir.connect(ac.destination);
@@ -31,7 +31,8 @@ export function miksKur(ac, acik) {
   miksYer("oda"); return M;
 }
 export const miks = () => M;
-export function miksSes(on) { if (M) M.ana.gain.setTargetAtTime(on ? 1 : 0, M.ac.currentTime, .05); }
+export function miksSes(on) { if (M) M.ana.gain.setTargetAtTime(on ? DZ : 0, M.ac.currentTime, .05); }
+export function miksDuzey(n) { DZ = Math.pow(n / 5, 1.7); if (M && M.ana.gain.value > 0) M.ana.gain.setTargetAtTime(DZ, M.ac.currentTime, .05); }   // kulak eşit adım duysun diye üslü
 export function kanalAc(ad, on) { if (M && M[ad]) M[ad].gain.setTargetAtTime(on ? DUZEY[ad] : 0, M.ac.currentTime, .12); }
 export function kanalKapali(ad, kapali) { if (!M) return; M[ad + "_"] = !kapali; kanalAc(ad, !kapali); }
 // bulunulan yer değişince yankı yumuşakça değişir. Yankı işçide hesaplanır; gelene kadar eski yerin yankısı sürer

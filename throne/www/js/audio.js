@@ -1,6 +1,6 @@
 // Sesler: tamamen kodla üretilir (dosya yok). İlk dokunuşta açılır. Kanallar ve yankı miks.js'te, seslerin kendisi tini.js ile
 // doku.js'te, çalan yer seslendir.js'te. Burada ayarlar ve "hangi an hangi ses" listesi durur.
-import { miksKur, miksSes, kanalKapali } from "./miks.js";
+import { miksKur, miksSes, miksDuzey, kanalKapali } from "./miks.js";
 import { cal, dongu, isit } from "./seslendir.js";
 const SETTINGS_KEY = "throne_settings";
 export const settings = { sound: true, bigText: false };
@@ -13,13 +13,14 @@ export function initAudio() {
   if (ac) { if (ac.state !== "running" && ac.state !== "closed" && !document.hidden) ac.resume().catch(() => {}); return; }
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    const M = miksKur(ac, settings.sound); master = M.efekt; if (settings.ortam === false) kanalKapali("ortam", true); if (settings.muzik === false) kanalKapali("muzik", true);
+    miksDuzey(settings.duzey || 5); const M = miksKur(ac, settings.sound); master = M.efekt; if (settings.ortam === false) kanalKapali("ortam", true); if (settings.muzik === false) kanalKapali("muzik", true);
     // uygulama arkaya geçince bütün sesler susar, dönünce sürer
     document.addEventListener("visibilitychange", () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
     isit("tus", "page", "chime", "coin", "hit", "adimtas", "adimtahta", "gicirti", "kapikapan", "wood", "wood2", "pick", "sahcek", "hazbir", "alkis");
   } catch (e) { ac = null; }
 }
 initAudio.kur = () => ac && ac.state === "running";
+export function setDuzey(n) { settings.duzey = Math.max(1, Math.min(5, n)); saveSettings(); miksDuzey(settings.duzey); }   // ses yüksekliği 1–5
 export function setSound(on) {
   settings.sound = on; saveSettings();
   miksSes(on);

@@ -1848,7 +1848,7 @@ function act0(name, arg) {
 }
 function menu() {
   const tp = tipsOn();
-  modal(_t("Menü"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
+  modal(_t("Menü"), `<div class="pn">${tiles(tile("⚙", _t("Ayarlar"), `data-mn="ayar"`) + tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
     + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
     + tile("🧭", _t("Saray rehberi"), `data-mn="rehber"`) + tile("🔍", _t("Bul"), `data-mn="bul"`) + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)
@@ -1858,6 +1858,7 @@ function menu() {
   $("modal").classList.add("rwm");
 }
 function menuAct(k) {
+  if (k === "ayar") return hooks.ayarlar && hooks.ayarlar();
   if (k === "slots") return slotMenu();
   if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (s === "yok") toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
   if (k === "isler") { cokIsYaz(!cokIs()); return menu(); }
