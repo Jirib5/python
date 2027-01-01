@@ -9,6 +9,7 @@ import { basCiz, donus } from "./basciz.js";
 import { baslikArkasi, VEZIR } from "./basliklar.js";
 import { baslik, shadeHex as dk, RANK, SAHNE } from "./life.js";
 import { drawSarik } from "./sarik.js";
+import { cesitOtur, halkBaslik } from "./halk.js";
 import { figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 
@@ -29,7 +30,7 @@ export function minder(c, x, y, s, renk = "#7a1f2b", en = 0.36) {
 }
 
 export function seated(ctx, x, y, s, o = {}) {
-  if (SAHNE.bos && !o.kal) return;
+  if (SAHNE.bos && !o.kal) return; o = cesitOtur(o);
   const robe = o.robe || "#5a3a2a", t = o.t || 0, skin = o.skin || "#dcaa84", dir = o.dir || 0, line = dk(robe, 0.55), sd = o.seed || 0, h = kar(sd + (o.kim ? o.kim.length : 0));
   const inner = o.inner || "#efe3c8", sash = o.sash || o.trim || "#c9a24a", serit = o.trim || "#c9a24a", pose = o.pose || (o.talk ? "talk" : "lap"), kadin = o.hat === "yasmak", iri = s > 62;
   const nefes = Math.sin(t * 1.4 + sd) * 0.0035, talking = o.say ?? (pose === "talk" && Math.sin(t * 0.9 + sd) > 0);
@@ -121,10 +122,11 @@ export function seated(ctx, x, y, s, o = {}) {
   ctx.save(); ctx.translate(0, nod); if (o.gen) { ctx.translate(fx, 0); ctx.scale(1 / o.gen, 1); ctx.translate(-fx, 0); }
   const psi = donus((dir || (sd % 2 ? -0.85 : 0)) * 0.55 + (typeof o.don === "number" ? o.don : 0));   // kimse tam önden bakmaz: hafifçe yanındakine dönük
   if (o.hat === "bork" || o.hat === "barata") baslikArkasi(ctx, o.hat, fx, hy0, hr, { cap: o.hatColor, don: psi });
-  const D = basCiz(ctx, fx, hy0, hr, { ...o, skin, beardLen: o.beardLen ?? (o.big ? 1.6 : 1) }, psi, { t, talk: talking ? 1 : 0, sd, expr: o.expr, acik: o.hat === "none" });
+  const D = basCiz(ctx, fx, hy0, hr, { ...o, skin, beardLen: o.beardLen ?? (o.big ? 1.6 : 1) }, psi, { t, talk: talking ? 1 : 0, sd, expr: o.expr, gaze: o.gaze, acik: o.hat === "none" });
   // başlık
   if (kadin) basortuFront(ctx, fx, hy0, hr, ry, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)), D });
   else if (o.rank === "vezir" || VEZIR[o.hat]) baslik(ctx, VEZIR[o.hat] ? o.hat : "kallavi", fx, hy0, hr, { yuz: o.yuz, hatColor: o.hatColor, don: psi });
+  else if (o.hat === "sivri" || o.hat === "altinbas") halkBaslik(ctx, o.hat, fx, hy0, hr, { ...o, don: psi });
   else if (o.hat && o.hat !== "sarik" && o.hat !== "kavuk") baslik(ctx, o.hat, fx, hy0, hr, { ...o, don: psi });
   else { const rk = RANK[o.rank]; drawSarik(ctx, fx, hy0, hr, { cap: o.cap === false ? false : (o.cap || (rk && rk.cap) || "#a8452f"), w: rk ? rk.w : o.big ? 1.2 : 1, h: rk ? rk.h : o.big ? 1.25 : 0.95, en: o.yuz ? o.yuz.g : 1, ...(o.sr || null), plume: o.plume || (rk && rk.plume), t, ry, don: psi }); }
   if (o.plume && kadin) { E(ctx, o.plume, fx + P(0.045), hy0 - P(0.23), P(0.022), P(0.08)); E(ctx, "#E8C27A", fx + P(0.045), hy0 - P(0.15), P(0.016), P(0.016)); }

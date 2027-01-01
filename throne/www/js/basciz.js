@@ -7,7 +7,7 @@ import { eyeColor } from "./face.js";
 const IKI = v => Math.max(0, Math.min(255, Math.round(+v))).toString(16).padStart(2, "0");
 export const hex6 = h => { if (typeof h !== "string") return null; if (h[0] === "#") return h.length === 7 ? h : h.length === 4 ? "#" + [...h.slice(1)].map(q => q + q).join("") : null; const m = h.match(/[\d.]+/g); return m && m.length > 2 ? "#" + IKI(m[0]) + IKI(m[1]) + IKI(m[2]) : null; };
 const yasi = o => o.age || (o.cocuk ? 9 : 0) || (o.beard && /^#([b-f])/i.test(o.beard) && parseInt(o.beard.slice(3, 5), 16) > 160 ? 64 : o.genc ? 18 : o.beard ? 38 : 24);
-const YUZ = new Map();   // kişinin yüz bilgisi: her karede yeniden kurulmasın
+const ASAGI = [0, 0.6], YUZ = new Map();   // kişinin yüz bilgisi: her karede yeniden kurulmasın
 function yuzu(o, sd) {
   const ak = (o.yuzId || (typeof o.kim === "string" ? o.kim : "") || (o.yuz && o.yuz.g + "," + o.yuz.y + (o.ks ? o.ks.w : "")) || "f" + sd) + "|" + o.skin + o.beard + o.beardLen + o.biyik + o.brow + o.eye + o.hat + o.age + o.genc + o.cocuk + o.sac + o.gozluk; let L = YUZ.get(ak); if (L) return L;
   const beard = hex6(o.beard), biyik = hex6(o.biyik), kadin = o.hat === "yasmak";
@@ -22,7 +22,7 @@ function yuzu(o, sd) {
 export function basCiz(c, x, y, r, o, psi, s) {
   const L = yuzu(o, s.sd || 0), m = c.getTransform(), R = r * Math.hypot(m.a, m.b), D = duzen(L.yuz, psi, s.th || 0, ceneli(L)), uyku = s.expr === "uyku";
   c.save(); c.translate(x, y); c.scale(r, r);
-  suratCiz(c, D, L, { R, t: s.t || 0, talk: s.talk || 0, seed: s.sd || 0, expr: uyku ? "sakin" : s.expr || "sakin", gaze: s.gaze, goz: uyku ? "kapali" : undefined, sac: sacRengi(L), ortu: L.woman, acik: s.acik });
+  suratCiz(c, D, L, { R, t: s.t || 0, talk: s.talk || 0, seed: s.sd || 0, expr: uyku ? "sakin" : s.expr || "sakin", gaze: s.gaze === "asagi" ? ASAGI : typeof s.gaze === "string" ? undefined : s.gaze, goz: uyku ? "kapali" : undefined, sac: sacRengi(L), ortu: L.woman, acik: s.acik });
   c.restore(); return D;
 }
 // Bakış −1…1 → başın dönüşü: kimse tam önden bakmaz, yürüyen gittiği yöne döner

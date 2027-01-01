@@ -196,9 +196,9 @@ function kisiCiz(ctx, x, y, s, o) {
   if (o.scan) { const q = ((t * 0.11 + sd * 0.37) % 1 + 1) % 1, bump = (a, b) => q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) : 0; look = Math.min(1, 1.6 * bump(0.1, 0.26)) - Math.min(1, 1.6 * bump(0.55, 0.7)); }
   const psi = o.arka ? null : donus(look); let D = null;
   if (o.arka) ense(ctx, fx, hc, hr, hr * 1.13, skin, typeof o.beard === "string" && o.beard ? o.beard : "#2a1a10");   // ense: ten, kısa tıraşlı saç, kulaklar
-  else { baslikArkasi(ctx, hat, fx, hc, hr, { cap: o.hatColor, don: psi }); D = basCiz(ctx, fx, hc, hr, { ...o, skin, hat, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)) }, psi, { t, talk: talking ? 1 : 0, sd, expr: o.expr, acik: hat === "none" }); }
+  else { baslikArkasi(ctx, hat, fx, hc, hr, { cap: o.hatColor, don: psi }); D = basCiz(ctx, fx, hc, hr, { ...o, skin, hat, beardLen: o.beardLen ?? (0.8 + 0.5 * ((sd * 0.618) % 1)) }, psi, { t, talk: talking ? 1 : 0, sd, expr: o.expr, gaze: o.gaze, acik: hat === "none" }); }
   // başlık
-  const bo = { cap: o.hatColor, en: o.yuz ? o.yuz.g : 1, ry: hr * 1.13, arka: o.arka, plume: o.plume, h: o.hatH, egik: o.egik, dol: o.dol, don: psi };
+  const bo = { cap: o.hatColor, en: o.yuz ? o.yuz.g : 1, ry: hr * 1.13, arka: o.arka, plume: o.plume, h: o.hatH, egik: o.egik, dol: o.dol, dolRenk: o.dolRenk, destar: o.destar, don: psi };
   if ((o.rank === "vezir" || VEZIR[hat]) && hat !== "yasmak") baslikCiz(ctx, VEZIR[hat] ? hat : "kallavi", fx, hc, hr, bo);
   else if (hat === "sarik" || hat === "kavuk") {
     // Rütbeye göre sarık: padişahın kallavisi en büyük, şehzadeninki sorguçlu; vezir yüksek kallavi, âlim geniş örfi, halk küçük sarık.
@@ -224,7 +224,7 @@ function kisiCiz(ctx, x, y, s, o) {
   ctx.restore();
 }
 // sarık, börk ve başörtüsü dışındaki başlıklar; ayakta ve oturan insan aynısını giyer (basliklar.js)
-export function baslik(ctx, hat, fx, hc, hr, o = {}) { baslikCiz(ctx, hat, fx, hc, hr, { cap: o.hatColor, en: o.yuz ? o.yuz.g : 1, ry: hr * 1.13, h: o.hatH, egik: o.egik, dol: o.dol, don: o.don }); }
+export function baslik(ctx, hat, fx, hc, hr, o = {}) { baslikCiz(ctx, hat, fx, hc, hr, { cap: o.hatColor, en: o.yuz ? o.yuz.g : 1, ry: hr * 1.13, h: o.hatH, egik: o.egik, dol: o.dol, dolRenk: o.dolRenk, destar: o.destar, don: o.don }); }
 
 export function bubble(ctx, x, y, text, a, fs, sol = 0) {
   if (a <= 0 || !text) return;

@@ -13,17 +13,19 @@ export function yuzEn(Y, r, q) {
 
 // ---------- yarım boy kaftanın yakası (talker.js bustBody). top: omuz hizası, sh: omuz genişliği
 export function caprast(c, s, sh, top, L, lw) {   // dik yakalı, önü kapalı kaftan: göğüste gümüş çapraz bağlar
-  const T = L.trim, D = dk(T, 0.6), ic = L.inner || "#efe3c8";
+  const T = L.trim, D = dk(T, 0.6);
   c.strokeStyle = "rgba(0,0,0,.34)"; c.lineWidth = lw * 1.2; c.beginPath(); c.moveTo(0, top + s * 0.03); c.lineTo(0, s * 0.02); c.stroke();
   c.lineCap = "round";
   for (let i = 0; i < 6; i++) { const y = top + s * (0.085 + i * 0.062), w = sh * (0.46 - i * 0.012); if (y > -s * 0.012) break;
     for (const [r, k] of [[D, s * 0.017], [T, s * 0.011]]) { c.strokeStyle = r; c.lineWidth = k; c.beginPath(); c.moveTo(-w, y); c.lineTo(w, y); c.stroke(); }
     for (const q of [-1, 1]) { c.strokeStyle = D; c.lineWidth = s * 0.004; c.fillStyle = T; c.beginPath(); c.moveTo(q * w, y - s * 0.012); c.lineTo(q * (w + s * 0.026), y); c.lineTo(q * w, y + s * 0.012); c.closePath(); c.fill(); c.stroke(); }
     oval(c, D, 0, y, s * 0.014, s * 0.014); oval(c, T, -s * 0.001, y - s * 0.0015, s * 0.0105, s * 0.0105); }
-  // boynu saran dik yaka; içinden entarinin ince kenarı görünür
-  c.fillStyle = ic; c.beginPath(); c.moveTo(-s * 0.056, top - s * 0.046); c.quadraticCurveTo(0, top - s * 0.018, s * 0.056, top - s * 0.046); c.lineTo(s * 0.05, top - s * 0.01); c.lineTo(-s * 0.05, top - s * 0.01); c.closePath(); c.fill();
-  c.fillStyle = dk(L.robe, 0.86); c.strokeStyle = dk(L.robe, 0.5); c.lineWidth = lw; c.beginPath(); c.moveTo(-s * 0.062, top - s * 0.034); c.quadraticCurveTo(-s * 0.03, top - s * 0.012, 0, top - s * 0.006); c.quadraticCurveTo(s * 0.03, top - s * 0.012, s * 0.062, top - s * 0.034); c.lineTo(s * 0.072, top + s * 0.014); c.quadraticCurveTo(0, top + s * 0.05, -s * 0.072, top + s * 0.014); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle = T; c.lineWidth = s * 0.007; c.beginPath(); c.moveTo(-s * 0.062, top - s * 0.032); c.quadraticCurveTo(-s * 0.03, top - s * 0.01, 0, top - s * 0.004); c.quadraticCurveTo(s * 0.03, top - s * 0.01, s * 0.062, top - s * 0.032); c.stroke();
+}
+// boynu saran dik yaka: boyundan sonra, baştan önce çizilir; boyun yakanın içinde kalır, çene üstüne gelir
+export function dikYaka(c, s, top, L, lw) {
+  const T = L.trim;
+  c.fillStyle = dk(L.robe, 0.86); c.strokeStyle = dk(L.robe, 0.5); c.lineWidth = lw; c.beginPath(); c.moveTo(-s * 0.071, top - s * 0.034); c.quadraticCurveTo(-s * 0.034, top - s * 0.004, 0, top + s * 0.002); c.quadraticCurveTo(s * 0.034, top - s * 0.004, s * 0.065, top - s * 0.034); c.lineTo(s * 0.072, top + s * 0.014); c.quadraticCurveTo(0, top + s * 0.05, -s * 0.072, top + s * 0.014); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = T; c.lineWidth = s * 0.007; c.beginPath(); c.moveTo(-s * 0.052, top - s * 0.016); c.quadraticCurveTo(-s * 0.03, top + s * 0.001, 0, top + s * 0.005); c.quadraticCurveTo(s * 0.03, top + s * 0.001, s * 0.05, top - s * 0.016); c.stroke();
 }
 // ---------- ayaktaki figürde aynı yakalar (life.js person). sh omuz, wy bel, ox kaftanın açık önü, gogus göğüs yolu
 export function figurYaka(c, s, o, { sh, wy, ox, gogus, lw }) {

@@ -13,7 +13,7 @@ const alinGolge = (c, B, r, en, ry) => { c.save(); c.beginPath(); c.ellipse(0, 0
 const hacim = (c, x0, x1, y0, y1, a = 0.3, b = 0.3) => { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, `rgba(0,0,0,${a * 0.28})`); g.addColorStop(0.24, `rgba(255,255,255,${b})`); g.addColorStop(0.55, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0); };
 
 // alnı saran tülbent dolaması (külahın, kavuğun dibi): h yüksekliği, n kat
-function dolama(c, B, r, h, n, col = "#f2ebdc") {
+function dolama(c, B, r, h, n, col = "#f2ebdc", ln = "#a3957a") {
   const ince = r > 13, yb = -0.17 * r, dis = B + 0.16 * r, tepe = -0.55 * r - h;
   const yol = () => { c.beginPath(); alin(c, B, r); c.bezierCurveTo(B + 0.05 * r, yb + 0.07 * r, dis - 0.02 * r, yb + 0.05 * r, dis, yb - 0.05 * r); c.bezierCurveTo(dis + 0.04 * r, yb - h * 0.55, dis - 0.02 * r, yb - h * 0.9, B + 0.02 * r, yb - h * 1.05); c.bezierCurveTo(B * 0.72, tepe + 0.1 * r, B * 0.36, tepe, 0, tepe); c.bezierCurveTo(-B * 0.36, tepe, -B * 0.72, tepe + 0.1 * r, -B - 0.02 * r, yb - h * 1.05); c.bezierCurveTo(-dis + 0.02 * r, yb - h * 0.9, -dis - 0.04 * r, yb - h * 0.55, -dis, yb - 0.05 * r); c.bezierCurveTo(-dis + 0.02 * r, yb + 0.05 * r, -B - 0.05 * r, yb + 0.07 * r, -B, yb); c.closePath(); };
   yol(); c.fillStyle = col; c.fill(); c.save(); yol(); c.clip();
@@ -21,7 +21,7 @@ function dolama(c, B, r, h, n, col = "#f2ebdc") {
     if (ince) for (const [d, k, a] of [[-0.03, 0.1, 0.1], [-0.015, 0.05, 0.14]]) { kat(d * r); c.strokeStyle = `rgba(118,96,66,${a})`; c.lineWidth = r * k; c.stroke(); }
     if (ince) { kat(0.045 * r); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = r * 0.05; c.stroke(); } kat(); c.strokeStyle = "#c0b192"; c.lineWidth = Math.max(0.7, r * (ince ? 0.024 : 0.05)); c.stroke(); }
   if (ince) hacim(c, -dis - 0.05 * r, dis + 0.05 * r, tepe - r, r, 0.26, 0.24); c.restore();
-  yol(); c.strokeStyle = "#a3957a"; c.lineWidth = Math.max(0.7, r * 0.036); c.stroke();
+  yol(); c.strokeStyle = ln; c.lineWidth = Math.max(0.7, r * 0.036); c.stroke();
 }
 
 // Vezir kavuğu (kallavi): dibi dolama tülbent, yukarı doğru daralan yüksek gövde, önünü çapraz geçen enli altın tel
@@ -115,6 +115,43 @@ export function kulah(c, x, y, r, o = {}) {
   if (o.dol !== false) dolama(c, B, r, 0.34 * r, 3, o.dolRenk || "#efe7d6"); c.restore();
 }
 
+// Keçe başlık: alçak, yumuşak tepe; kenarı dışa kıvrılmış
+export function keceli(c, x, y, r, o = {}) {
+  const B = agiz(r, o), ince = r > 13, col = (o.cap && o.cap[0] === "#" ? o.cap : null) || "#8a6a40", e = (o.egik ?? 0.1) * r; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; egikTak(c, o.don); if (!o.arka && o.don == null) alinGolge(c, B, r, o.en || 1, o.ry || r * 1.14);
+  const g = () => { c.beginPath(); alin(c, B, r); c.bezierCurveTo(B + 0.06 * r, -0.9 * r, 0.7 * r + e * 0.5, -1.56 * r, 0.1 * r + e, -1.62 * r); c.bezierCurveTo(-0.5 * r + e, -1.68 * r, -B - 0.02 * r, -1.16 * r, -B, -0.17 * r); c.closePath(); };
+  g(); c.fillStyle = col; c.fill(); c.save(); g(); c.clip(); if (ince) { hacim(c, -B - 0.1 * r, B + 0.1 * r, -1.9 * r, 0, 0.32, 0.2); for (const [a, b, w, k] of [[-0.5, -0.12, 0.05, 0.16], [0.16, 0.34, 0.04, 0.13], [0.62, 0.5, 0.05, 0.12]]) { c.strokeStyle = `rgba(20,10,4,${k})`; c.lineWidth = w * r; c.beginPath(); c.moveTo(a * r, -0.78 * r); c.quadraticCurveTo((a + b) * 0.5 * r - 0.06 * r, -1.2 * r, b * r + e, -1.5 * r); c.stroke(); } }
+  c.restore(); g(); c.strokeStyle = koyu(col, 0.56); c.lineWidth = Math.max(0.8, r * 0.036); c.stroke(); dolama(c, B, r, 0.24 * r, 1, koyu(col, 1.13), koyu(col, 0.58)); c.restore();
+}
+
+// Dolama: renkli takkenin çevresine sarılmış çizgili bez, ucu kıvrıma sokulu
+export function dolamali(c, x, y, r, o = {}) {
+  const B = agiz(r, o), ince = r > 13, col = (o.cap && o.cap[0] === "#" ? o.cap : null) || "#8a3a2a"; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; egikTak(c, o.don); if (!o.arka && o.don == null) alinGolge(c, B, r, o.en || 1, o.ry || r * 1.14);
+  const g = () => { c.beginPath(); c.moveTo(-0.84 * r, -0.72 * r); c.bezierCurveTo(-0.84 * r, -1.28 * r, -0.44 * r, -1.58 * r, 0, -1.58 * r); c.bezierCurveTo(0.44 * r, -1.58 * r, 0.84 * r, -1.28 * r, 0.84 * r, -0.72 * r); c.closePath(); };
+  g(); c.fillStyle = col; c.fill(); if (ince) { c.save(); g(); c.clip(); hacim(c, -0.9 * r, 0.9 * r, -1.8 * r, -0.5 * r, 0.34, 0.22); c.strokeStyle = koyu(col, 0.7); c.lineWidth = r * 0.024; for (const k of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(k * r, -0.7 * r); c.quadraticCurveTo(k * 0.9 * r, -1.3 * r, 0, -1.57 * r); c.stroke(); } c.restore(); } g(); c.strokeStyle = koyu(col, 0.54); c.lineWidth = Math.max(0.8, r * 0.036); c.stroke();
+  const bez = o.dolRenk || "#eadfc6", uc = () => { c.beginPath(); c.moveTo(-0.5 * r, -0.96 * r); c.bezierCurveTo(-0.62 * r, -1.2 * r, -0.86 * r, -1.36 * r, -1.04 * r, -1.34 * r); c.bezierCurveTo(-1.06 * r, -1.12 * r, -0.98 * r, -0.92 * r, -0.84 * r, -0.78 * r); c.closePath(); };
+  uc(); c.fillStyle = koyu(bez, 0.93); c.fill(); c.strokeStyle = "#a3957a"; c.lineWidth = Math.max(0.7, r * 0.034); c.stroke(); dolama(c, B, r, 0.46 * r, 3, bez); c.restore();
+}
+
+// Kalpak: çuha tepe, kabarık kürk kenar
+export function kalpak(c, x, y, r, o = {}) {
+  const B = agiz(r, o), ince = r > 13, col = (o.cap && o.cap[0] === "#" ? o.cap : null) || "#3a2a20", T = "#8a2f2c"; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; egikTak(c, o.don); if (!o.arka && o.don == null) alinGolge(c, B, r, o.en || 1, o.ry || r * 1.14);
+  const g = () => { c.beginPath(); c.moveTo(-0.9 * r, -0.95 * r); c.bezierCurveTo(-0.84 * r, -1.5 * r, -0.4 * r, -1.78 * r, 0.06 * r, -1.76 * r); c.bezierCurveTo(0.52 * r, -1.74 * r, 0.88 * r, -1.46 * r, 0.9 * r, -0.95 * r); c.closePath(); };
+  g(); c.fillStyle = T; c.fill(); if (ince) { c.save(); g(); c.clip(); hacim(c, -r, r, -1.9 * r, -0.6 * r, 0.36, 0.2); c.restore(); } g(); c.strokeStyle = koyu(T, 0.5); c.lineWidth = Math.max(0.8, r * 0.036); c.stroke();
+  // kürk: kenarı tüylü
+  const dis = B + 0.14 * r, N = ince ? 46 : 18, kur = () => { c.beginPath(); alin(c, B, r); const U = []; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI, q = (i % 2 ? 1.035 : 0.975) + (ince ? 0.02 * Math.sin(i * 2.7) : 0); U.push([Math.cos(a) * dis * q, -0.46 * r - Math.pow(Math.sin(a), 0.62) * 0.74 * r * q]); } for (const [a, b] of U) c.lineTo(a, b); c.closePath(); };
+  kur(); c.fillStyle = col; c.fill(); c.strokeStyle = koyu(col, 0.55); c.lineWidth = Math.max(0.7, r * 0.03); c.stroke();
+  if (ince) { c.save(); kur(); c.clip(); hacim(c, -dis, dis, -1.4 * r, 0, 0.3, 0.16); for (let i = 0; i < 64; i++) { const u = (i * 0.618) % 1, v = (i * 0.381) % 1, X = (u * 2 - 1) * B, Y = (-0.62 - v * 0.56 + 0.34 * Math.pow(Math.abs(u * 2 - 1), 2.4)) * r; c.strokeStyle = i % 3 ? "rgba(255,236,208,.13)" : "rgba(0,0,0,.22)"; c.lineWidth = r * 0.028; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + (u - 0.5) * 0.1 * r, Y + 0.05 * r, X + (u - 0.5) * 0.16 * r, Y + 0.13 * r); c.stroke(); } c.restore(); }
+  c.restore();
+}
+
+// Mevlevî sikkesi: uzun, bal rengi dövme keçe; şeyhinkine destar sarılı (o.destar)
+export function sikke(c, x, y, r, o = {}) {
+  const B = agiz(r, o), ince = r > 13, col = (o.cap && o.cap[0] === "#" ? o.cap : null) || "#b28c56"; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; egikTak(c, o.don); if (!o.arka && o.don == null) alinGolge(c, B, r, o.en || 1, o.ry || r * 1.14);
+  const g = () => { c.beginPath(); alin(c, B, r); c.bezierCurveTo(B + 0.02 * r, -0.9 * r, 0.84 * r, -1.9 * r, 0.77 * r, -2.34 * r); c.bezierCurveTo(0.72 * r, -2.62 * r, 0.36 * r, -2.7 * r, 0, -2.7 * r); c.bezierCurveTo(-0.36 * r, -2.7 * r, -0.72 * r, -2.62 * r, -0.77 * r, -2.34 * r); c.bezierCurveTo(-0.84 * r, -1.9 * r, -B - 0.02 * r, -0.9 * r, -B, -0.17 * r); c.closePath(); };
+  g(); c.fillStyle = col; c.fill(); c.save(); g(); c.clip(); if (ince) { hacim(c, -B, B, -2.8 * r, 0, 0.36, 0.26); const q = c.createLinearGradient(0, -2.72 * r, 0, -2.2 * r); q.addColorStop(0, "rgba(255,244,214,.3)"); q.addColorStop(1, "rgba(255,244,214,0)"); c.fillStyle = q; c.fillRect(-B, -2.8 * r, B * 2, r); c.strokeStyle = "rgba(70,40,14,.2)"; c.lineWidth = r * 0.03; c.beginPath(); c.moveTo(-0.78 * r, -2.28 * r); c.quadraticCurveTo(0, -2.14 * r, 0.78 * r, -2.28 * r); c.stroke(); } else { c.fillStyle = "rgba(60,34,14,.16)"; c.fillRect(0.3 * r, -2.8 * r, r, 2.8 * r); }
+  c.restore(); g(); c.strokeStyle = koyu(col, 0.56); c.lineWidth = Math.max(0.8, r * 0.036); c.stroke(); if (o.destar) dolama(c, B, r, 0.72 * r, 4, o.destar); c.restore();
+}
+
 // İşlemeli takke: başı saran kubbe, kenarında nakışlı şerit
 export function takke(c, x, y, r, o = {}) {
   const en = o.en || 1, B = agiz(r, o), ince = r > 13, col = (o.cap && o.cap[0] === "#" ? o.cap : null) || "#7a5a3a"; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round"; egikTak(c, o.don); if (!o.arka && o.don == null) alinGolge(c, B, r, en, o.ry || r * 1.14);
@@ -171,7 +208,7 @@ export function firfir(c, x, y, r, o = {}) {
   c.restore();
 }
 
-const CIZ = { kallavi, mucevveze, selimi, bork, barata, kulah, takke, migfer, tac, frenk };
+const CIZ = { kallavi, mucevveze, selimi, bork, barata, kulah, takke, migfer, tac, frenk, keceli, dolama: dolamali, kalpak, sikke };
 // başın ardında kalan parça (börkün yatırması, baratanın ucu): başı çizmeden önce çağrılır
 export function baslikArkasi(c, hat, x, y, r, o = {}) { if (hat === "bork") borkArka(c, x, y, r, o); else if (hat === "barata") barataArka(c, x, y, r, o); }
 export const VEZIR = { kallavi: 1, mucevveze: 1, selimi: 1 };   // vezirlerin giydiği kavuklar

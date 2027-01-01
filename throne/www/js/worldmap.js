@@ -405,8 +405,8 @@ export function drawWorld(ctx, w, h, G, st) {
     if (sel) { ctx.fillStyle = "rgba(244,213,138,.35)"; ctx.strokeStyle = "#f4d58a"; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.ellipse(x, y, sz * 1.1, sz * 0.45, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
     ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y, sz * 0.7, sz * 0.2, 0, 0, TAU); ctx.fill();
     banner(ctx, x - sz * 0.45, y, sz * 0.9, col, t + a.id, cult);
-    soldier(ctx, x, y, sz, col, cult, t + a.id * 0.3, walk);
-    if (a.n >= 15000) soldier(ctx, x + sz * 0.4, y + sz * 0.1, sz * 0.85, col, cult, t + a.id * 0.3 + 0.4, walk);
+    soldier(ctx, x, y, sz, col, cult, t + a.id * 0.3, walk, { no: a.id });
+    if (a.n >= 15000) soldier(ctx, x + sz * 0.4, y + sz * 0.1, sz * 0.85, col, cult, t + a.id * 0.3 + 0.4, walk, { no: a.id + 5 });
     badge(ctx, x + sz * 0.1, y + sz * 0.42, kfmt(a.n), col, 10 * S, sel);
   }
   // fetih ve savaş işaretleri

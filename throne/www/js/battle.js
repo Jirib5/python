@@ -90,14 +90,14 @@ function land(ctx, w, h, b, t) {
       const sevinc = S.win && t > 4.9 ? Math.abs(Math.sin(t * 6 + i * 1.3)) * size * 0.16 : 0;
       if (!S.win && t > 4.6) { dir = -S.dir; x -= S.dir * rout * w * 0.35; walk = 1; }
       if (dies) {
-        ctx.save(); ctx.translate(x, y); { const dk = k01((t - dt) / 0.45); ctx.rotate(S.dir * -1.42 * dk * dk); ctx.translate(0, -Math.sin(dk * Math.PI) * size * 0.12); ctx.globalAlpha = 1 - 0.2 * dk; } soldier(ctx, 0, 0, size, col, cult, 0, 0); ctx.restore();
+        ctx.save(); ctx.translate(x, y); { const dk = k01((t - dt) / 0.45); ctx.rotate(S.dir * -1.42 * dk * dk); ctx.translate(0, -Math.sin(dk * Math.PI) * size * 0.12); ctx.globalAlpha = 1 - 0.2 * dk; } soldier(ctx, 0, 0, size, col, cult, 0, 0, { no: i }); ctx.restore();
         continue;
       }
       ctx.save(); if (dir < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
       if (egim || sevinc) { ctx.translate(x, y - sevinc); ctx.rotate(egim); ctx.translate(-x, -y); }
       const cav = (cult === "tatar" || (cult === "osm" && row === 3) || (cult === "saf" && row >= 2));
       if (cav) horse(ctx, x, y, size * 1.05, col, cult, t + i, walk, 1, i * 5 + row + (S.dir < 0 ? 3 : 0));
-      else soldier(ctx, x, y, size, col, cult, t + i * 0.2, walk);
+      else soldier(ctx, x, y, size, col, cult, t + i * 0.2, walk, { no: i });
       ctx.restore();
     }
     // sancak

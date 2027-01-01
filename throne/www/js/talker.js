@@ -9,7 +9,7 @@ import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas } from "./insan.js";
 import { eyeColor } from "./face.js";
 import { SEN } from "./sehzadeler.js";
-import { caprast } from "./sehzadeciz.js";
+import { caprast, dikYaka } from "./sehzadeciz.js";
 import { duzen, ceneli, suratCiz, boyunCiz } from "./surat.js";
 import { kisiYuz, sacRengi } from "./kisiyuz.js";
 import { kumasDeseni, kolSerit, motif } from "./kumasdesen.js";
@@ -112,7 +112,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   ctx.save(); ctx.translate(hayir * s * 0.008, top + omz * 1.12 + s * 0.02 + evet * s * 0.012); ctx.rotate(nod * (1 - Math.min(1, Math.abs(hayir) + evet) * 0.7) + hayir * 0.03);
   const yetiskin = L.age >= 18, kal = (L.gen > 1.05 ? 1.14 : 1) * (L.woman || L.age < 15 ? 0.88 : yetiskin ? (L.age > 60 ? 1 : 1.08) : 0.94);
   if (L.hat === "frenk") firfir(ctx, 0, -s * 0.022, HR, {});   // Frenk elçisinin kolalı yakası: çenenin altında
-  basTam(ctx, 0, -s * 0.165, HR, L, { ...o, t, talk, expr, psi: (o.don ?? (kadin ? 0.27 : DON)) + hayir * 0.3, th: evet * 0.17, boyun: kadin || L.hat === "frenk" ? 0 : s * 0.158 / HR, kal, ...(o.jest ? { yas: J.yas, ter: J.ter, kis: J.kis, silen: J.silen } : null) });
+  basTam(ctx, 0, -s * 0.165, HR, L, { ...o, t, talk, expr, psi: (o.don ?? (kadin ? 0.27 : DON)) + hayir * 0.3, th: evet * 0.17, boyun: kadin || L.hat === "frenk" ? 0 : s * 0.158 / HR, kal, yaka: L.yaka === "dik" ? c => { c.save(); c.translate(0, -top - s * 0.02); dikYaka(c, s, top, L, lw); c.restore(); } : null, ...(o.jest ? { yas: J.yas, ter: J.ter, kis: J.kis, silen: J.silen } : null) });
   ctx.restore();
   // kollar: omuzdan dirseğe hep görünür. Konuşurken ön kol dirsekten kalkar, el göğsün önünde sözü vurgular; susunca iner.
   const g = Math.min(1, Math.max(talk, o.gesture || 0)) * (J.eller && J.eller[0] && !J.eller[1] ? 1 - J.eller[0].e : 1), gg = g * g * (3 - 2 * g), a = Math.sin(t * 2.6 + (o.seed || 0)) * 0.5 + 0.5;
@@ -146,7 +146,7 @@ export const DON = 0.34;   // baş dörtte üç döner (radyan): minyatürlerdek
 export function basTam(ctx, x, y, r, L, o = {}) {
   const psi = o.psi ?? (L.hat === "yasmak" ? 0.27 : DON), th = o.th || 0, D = duzen(L.yuz, psi, th, ceneli(L)), m = ctx.getTransform(), R = r * Math.hypot(m.a, m.b), kadin = L.hat === "yasmak";
   ctx.save(); ctx.translate(x, y); ctx.scale(r, r);
-  if (o.boyun) boyunCiz(ctx, D, L, R, o.boyun, o.kal);
+  if (o.boyun) boyunCiz(ctx, D, L, R, o.boyun, o.kal); if (o.yaka) { ctx.restore(); o.yaka(ctx); ctx.save(); ctx.translate(x, y); ctx.scale(r, r); }
   suratCiz(ctx, D, L, { ...o, R, sac: sacRengi(L), ortu: kadin, acik: !L.hat || o.sapka === false });
   ctx.restore(); if (o.sapka === false) return;
   y += th * r * 0.6;
